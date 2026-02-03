@@ -1,0 +1,401 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+
+# ---------- Modelos (por enquanto aqui; depois você move para timetable/models) ----------
+
+@dataclass(frozen=True)
+class Curso:
+    codigo: str
+    periodo: int                 # o 2º campo (ex.: 1, 2, ...)
+    professor: str               # pode ter espaços
+    aulas: int                   # nº de aulas
+    min_dias_trabalho: int
+    alunos: int
+    tipo: str                    # 'S' (sala) ou 'L' (lab)
+
+
+@dataclass(frozen=True)
+class Sala:
+    codigo: str
+    capacidade: int
+
+
+@dataclass(frozen=True)
+class Laboratorio:
+    codigo: str
+    capacidade: int
+
+
+@dataclass(frozen=True)
+class Turno:
+    nome: str
+    periodo_inicio: int
+    periodo_fim: int
+
+
+@dataclass(frozen=True)
+class Curriculo:
+    codigo: str
+    turno: str                   # Mat/Vesp (do arquivo)
+    codigos_cursos: List[str]    # lista “achatada”
+
+
+@dataclass(frozen=True)
+class AulaFixa:
+    codigo_curso: str
+    dia: int
+    periodo: int
+
+
+@dataclass(frozen=True)
+class Indisponibilidade:
+    codigo_curso: str
+    dia: int
+    periodo: int
+
+
+@dataclass
+class Problema:
+    nome: str
+    dias: int
+    periodos_por_dia: int
+    cursos: Dict[str, Curso]
+    salas: Dict[str, Sala]
+    laboratorios: Dict[str, Laboratorio]
+    turnos: Dict[str, Turno]
+    curriculos: Dict[str, Curriculo]
+    aulas_fixas: List[AulaFixa]
+    indisponibilidades: List[Indisponibilidade]
+    pesos: List[int]
+
+    @property
+    def total_periodos(self) -> int:
+        return self.dias * self.periodos_por_dia
+
+
+# ---------- Utilitários ----------
+
+def _remover_comentario(linha: str) -> str:
+    linha = linha.split("#", 1)[0]
+    linha = linha.split("//", 1)[0]
+    return linha.strip()
+
+
+def _parse_header_kv(linha: str) -> Tuple[str, str]:
+    if ":" not in linha:
+        raise ValueError(f"Header inválido (esperado 'Chave: Valor'): {linha!r}")
+    k, v = linha.split(":", 1)
+    return k.strip(), v.strip()
+
+
+def _int_obrigatorio(header: Dict[str, str], chave: str) -> int:
+    if chave not in header:
+        raise KeyError(f"Header sem a chave obrigatória: {chave}")
+    try:
+        return int(header[chave])
+    except ValueError as e:
+        raise ValueError(f"Header {chave!r} precisa ser inteiro, veio: {header[chave]!r}") from e
+
+
+def _int_header(header: Dict[str, str], chave: str, padrao: int) -> int:
+    if chave not in header:
+        return padrao
+    try:
+        return int(header[chave])
+    except ValueError as e:
+        raise ValueError(f"Header {chave!r} precisa ser inteiro, veio: {header[chave]!r}") from e
+
+
+# ---------- Parser ----------
+
+def carregar_ctt(path: str | Path, debug: bool = False) -> Problema:
+    """
+    Lê um arquivo .ctt (variação PT do CCTT/ITC-2007) e retorna um objeto Problema.
+
+    - Ignora comentários (# e //)
+    - Remove linhas vazias
+    - Corta tudo após 'FIM.' (inclusive)
+    - Faz validações de contagem e consistência
+    - Se debug=True, imprime um resumo de parsing
+    """
+    path = Path(path)
+
+    linhas_raw = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    linhas = [_remover_comentario(linha) for linha in linhas_raw]
+    linhas = [linha for linha in linhas if linha]
+
+    # corta no "FIM." (ignora o que vier abaixo)
+    corte: Optional[int] = None
+    for idx, linha in enumerate(linhas):
+        if linha.strip().upper() == "FIM.":
+            corte = idx
+            break
+    if corte is not None:
+        linhas = linhas[:corte]
+
+    header: Dict[str, str] = {}
+
+    cursos: Dict[str, Curso] = {}
+    salas: Dict[str, Sala] = {}
+    laboratorios: Dict[str, Laboratorio] = {}
+    turnos: Dict[str, Turno] = {}
+    curriculos: Dict[str, Curriculo] = {}
+    aulas_fixas: List[AulaFixa] = []
+    indisps: List[Indisponibilidade] = []
+    pesos: List[int] = []
+
+    # Para não “perder” conteúdo silenciosamente
+    linhas_desconhecidas: List[Tuple[Optional[str], str]] = []
+    secoes_vistas: List[str] = []
+
+    secao: Optional[str] = None
+
+    def _set_secao(s: str) -> None:
+        nonlocal secao
+        secao = s.strip().rstrip(":").upper()
+        secoes_vistas.append(secao)
+
+    i = 0
+
+    # --- HEADER: até a primeira seção (linha terminando com ':')
+    while i < len(linhas) and not linhas[i].endswith(":"):
+        k, v = _parse_header_kv(linhas[i])
+        header[k] = v
+        i += 1
+
+    # campos obrigatórios
+    dias = _int_obrigatorio(header, "Dias")
+    periodos_por_dia = _int_obrigatorio(header, "Periodos_por_dia")
+    nome = header.get("Nome", path.stem)
+
+    # --- SEÇÕES
+    while i < len(linhas):
+        linha = linhas[i]
+
+        if linha.endswith(":"):
+            _set_secao(linha)
+            i += 1
+            continue
+
+        if secao == "CURSOS":
+            partes = linha.split()
+            if len(partes) < 7:
+                raise ValueError(f"Linha inválida em CURSOS: {linha!r}")
+
+            codigo = partes[0]
+            if codigo in cursos:
+                raise ValueError(f"Curso duplicado em CURSOS: {codigo!r}")
+
+            periodo = int(partes[1])
+            tipo = partes[-1]
+            alunos = int(partes[-2])
+            min_dias = int(partes[-3])
+            aulas = int(partes[-4])
+
+            professor = " ".join(partes[2:-4]).strip() or "N/A"
+
+            cursos[codigo] = Curso(
+                codigo=codigo,
+                periodo=periodo,
+                professor=professor,
+                aulas=aulas,
+                min_dias_trabalho=min_dias,
+                alunos=alunos,
+                tipo=tipo,
+            )
+
+        elif secao == "SALAS":
+            partes = linha.split()
+            if len(partes) != 2:
+                raise ValueError(f"Linha inválida em SALAS: {linha!r}")
+            cod_sala, cap = partes
+            if cod_sala in salas:
+                raise ValueError(f"Sala duplicada em SALAS: {cod_sala!r}")
+            salas[cod_sala] = Sala(cod_sala, int(cap))
+
+        elif secao == "LABS":
+            partes = linha.split()
+            if len(partes) != 2:
+                raise ValueError(f"Linha inválida em LABS: {linha!r}")
+            cod_lab, cap = partes
+            if cod_lab in laboratorios:
+                raise ValueError(f"Laboratório duplicado em LABS: {cod_lab!r}")
+            laboratorios[cod_lab] = Laboratorio(cod_lab, int(cap))
+
+        elif secao == "TURNOS":
+            partes = linha.split()
+            if len(partes) != 3:
+                raise ValueError(f"Linha inválida em TURNOS: {linha!r}")
+            nome_turno, ini, fim = partes
+            if nome_turno in turnos:
+                raise ValueError(f"Turno duplicado em TURNOS: {nome_turno!r}")
+            turnos[nome_turno] = Turno(nome_turno, int(ini), int(fim))
+
+        elif secao == "CURRICULA":
+            partes = linha.split()
+            if len(partes) < 4:
+                raise ValueError(f"Linha inválida em CURRICULA: {linha!r}")
+
+            cod_cur = partes[0]
+            if cod_cur in curriculos:
+                raise ValueError(f"Currículo duplicado em CURRICULA: {cod_cur!r}")
+
+            turno_nome = partes[2]
+
+            resto = partes[3:]
+            codigos_cursos: List[str] = []
+            j = 0
+            while j < len(resto):
+                token = resto[j]
+                try:
+                    n: int = int(token)
+                except ValueError as e:
+                    raise ValueError(
+                        f"CURRICULA {cod_cur}: esperado inteiro (quantidade) em {token!r}"
+                    ) from e
+                j += 1
+                if j + n > len(resto):
+                    raise ValueError(f"CURRICULA {cod_cur}: quantidade {n} extrapola o fim da linha")
+                codigos_cursos.extend(resto[j:j + n])
+                j += n
+
+            curriculos[cod_cur] = Curriculo(cod_cur, turno_nome, codigos_cursos)
+
+        elif secao == "AULAS_FIXAS":
+            partes = linha.split()
+            if len(partes) != 3:
+                raise ValueError(f"Linha inválida em AULAS_FIXAS: {linha!r}")
+            codigo_curso, dia_s, periodo_s = partes
+            dia = int(dia_s)
+            periodo = int(periodo_s)
+            aulas_fixas.append(AulaFixa(codigo_curso, dia, periodo))
+
+        elif secao == "INDISPONIBILIDADES":
+            partes = linha.split()
+            if len(partes) != 3:
+                raise ValueError(f"Linha inválida em INDISPONIBILIDADES: {linha!r}")
+            codigo_curso, dia_s, periodo_s = partes
+            dia = int(dia_s)
+            periodo = int(periodo_s)
+            indisps.append(Indisponibilidade(codigo_curso, dia, periodo))
+
+        elif secao == "PESOS":
+            partes = linha.split()
+            try:
+                pesos.extend(int(x) for x in partes)
+            except ValueError as e:
+                raise ValueError(f"Linha inválida em PESOS (esperado ints): {linha!r}") from e
+
+        else:
+            linhas_desconhecidas.append((secao, linha))
+
+        i += 1
+
+    # --------- Validações com header (sempre ativas) ---------
+
+    exp_cursos = _int_header(header, "Disciplinas", len(cursos))
+    exp_salas = _int_header(header, "Salas", len(salas))
+    exp_labs = _int_header(header, "Labs", len(laboratorios))
+    exp_turnos = _int_header(header, "Turnos", len(turnos))
+    exp_curriculos = _int_header(header, "Curriculos", len(curriculos))
+    exp_fix = _int_header(header, "Aulas_Fixas", len(aulas_fixas))
+    exp_ind = _int_header(header, "Indisponibilidades", len(indisps))
+    exp_pesos = _int_header(header, "Pesos", len(pesos))
+
+    if len(cursos) != exp_cursos:
+        raise ValueError(f"CURSOS lidos={len(cursos)} esperado={exp_cursos}")
+    if len(salas) != exp_salas:
+        raise ValueError(f"SALAS lidas={len(salas)} esperado={exp_salas}")
+    if len(laboratorios) != exp_labs:
+        raise ValueError(f"LABS lidos={len(laboratorios)} esperado={exp_labs}")
+    if len(turnos) != exp_turnos:
+        raise ValueError(f"TURNOS lidos={len(turnos)} esperado={exp_turnos}")
+    if len(curriculos) != exp_curriculos:
+        raise ValueError(f"CURRICULA lidos={len(curriculos)} esperado={exp_curriculos}")
+    if len(aulas_fixas) != exp_fix:
+        raise ValueError(f"AULAS_FIXAS lidas={len(aulas_fixas)} esperado={exp_fix}")
+    if len(indisps) != exp_ind:
+        raise ValueError(f"INDISPONIBILIDADES lidas={len(indisps)} esperado={exp_ind}")
+    if len(pesos) != exp_pesos:
+        raise ValueError(f"PESOS lidos={len(pesos)} esperado={exp_pesos}")
+
+    # --------- Sanity checks ---------
+
+    # currículos não podem referenciar cursos inexistentes
+    for cur in curriculos.values():
+        for codigo_curso in cur.codigos_cursos:
+            if codigo_curso not in cursos:
+                raise ValueError(f"Currículo {cur.codigo!r} referencia curso inexistente: {codigo_curso!r}")
+
+    # aulas fixas / indisponibilidades dentro do range
+    for af in aulas_fixas:
+        if af.codigo_curso not in cursos:
+            raise ValueError(f"AULAS_FIXAS referencia curso inexistente: {af.codigo_curso!r}")
+        if not (0 <= af.dia < dias):
+            raise ValueError(f"Aula fixa com dia fora do range: {af}")
+        if not (0 <= af.periodo < periodos_por_dia):
+            raise ValueError(f"Aula fixa com período fora do range: {af}")
+
+    for ind in indisps:
+        if ind.codigo_curso not in cursos:
+            raise ValueError(f"INDISPONIBILIDADES referencia curso inexistente: {ind.codigo_curso!r}")
+        if not (0 <= ind.dia < dias):
+            raise ValueError(f"Indisponibilidade com dia fora do range: {ind}")
+        if not (0 <= ind.periodo < periodos_por_dia):
+            raise ValueError(f"Indisponibilidade com período fora do range: {ind}")
+
+    # aula fixa não pode coincidir com indisponibilidade
+    set_ind = {(u.codigo_curso, u.dia, u.periodo) for u in indisps}
+    for af in aulas_fixas:
+        if (af.codigo_curso, af.dia, af.periodo) in set_ind:
+            raise ValueError(f"Aula fixa em período indisponível: {(af.codigo_curso, af.dia, af.periodo)}")
+
+    # --------- Debug opcional ---------
+
+    if debug:
+        print("\n--- DEBUG PARSER CTT ---")
+        print("Arquivo:", path)
+        print("Instância:", nome)
+        print("Dias:", dias, "Períodos/dia:", periodos_por_dia, "Total:", dias * periodos_por_dia)
+        print("Seções vistas:", secoes_vistas)
+        print("Cursos:", len(cursos))
+        for cod in sorted(cursos.keys()):
+            c = cursos[cod]
+            print(
+                f"  {cod}: periodo={c.periodo}, professor={c.professor}, aulas={c.aulas}, "
+                f"min_dias={c.min_dias_trabalho}, alunos={c.alunos}, tipo={c.tipo}"
+            )
+        print("Salas:", len(salas), {k: v.capacidade for k, v in salas.items()})
+        print("Labs:", len(laboratorios), {k: v.capacidade for k, v in laboratorios.items()})
+        print("Turnos:", len(turnos), {k: (v.periodo_inicio, v.periodo_fim) for k, v in turnos.items()})
+        print("Currículos:", len(curriculos), {k: (v.turno, v.codigos_cursos) for k, v in curriculos.items()})
+        print("Aulas fixas:", len(aulas_fixas), aulas_fixas[:10])
+        print("Indisp.:", len(indisps), indisps[:10])
+        print("Pesos:", len(pesos), pesos)
+        if linhas_desconhecidas:
+            print("\nLinhas desconhecidas (até 20):")
+            for s, ln in linhas_desconhecidas[:20]:
+                print(f"  secao={s!r} -> {ln!r}")
+        print("--- FIM DEBUG ---\n")
+
+    return Problema(
+        nome=nome,
+        dias=dias,
+        periodos_por_dia=periodos_por_dia,
+        cursos=cursos,
+        salas=salas,
+        laboratorios=laboratorios,
+        turnos=turnos,
+        curriculos=curriculos,
+        aulas_fixas=aulas_fixas,
+        indisponibilidades=indisps,
+        pesos=pesos,
+    )
+
+
+# Alias para compatibilidade
+load_ctt = carregar_ctt
