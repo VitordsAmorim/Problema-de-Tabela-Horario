@@ -11,9 +11,12 @@ Execução recomendada (a partir da raiz do projeto):
     python -m timetable.cli
 """
 
+
 from __future__ import annotations
 
+from timetable.expansion.expandir_aulas import expandir_aulas
 from pathlib import Path
+from timetable.domain.dominio import dominios
 
 # Você pode importar pelo alias (compatibilidade) OU pelo nome novo.
 # Mantendo o alias, o CLI não quebra se você ainda tiver referências antigas.
@@ -34,28 +37,6 @@ def _imprimir_resumo(problema) -> None:
     # print(f"Pesos={len(problema.pesos)} -> {problema.pesos}")
 
 
-def _imprimir_sanity_check(problema, max_itens: int = 10) -> None:
-    """
-    Imprime uma checagem mais detalhada (sanity check).
-
-    Útil para inspecionar rapidamente se os objetos estão coerentes:
-    - ids de cursos
-    - capacidades de salas e labs
-    - turnos
-    - currículos
-    - amostras de aulas fixas e indisponibilidades
-    """
-    # print("\n--- SANITY CHECK ---")
-    # print("Cursos:", sorted(problema.cursos.keys()))
-    # print("Salas:", {k: v.capacidade for k, v in problema.salas.items()})
-    # print("Labs:", {k: v.capacidade for k, v in problema.laboratorios.items()})
-    # print("Turnos:", {k: (v.periodo_inicio, v.periodo_fim) for k, v in problema.turnos.items()})
-    # print("Currículos:", {k: (v.turno, v.codigos_cursos) for k, v in problema.curriculos.items()})
-    # print(f"Aulas fixas (primeiras {max_itens}):", problema.aulas_fixas[:max_itens])
-    # print(f"Indisp. (primeiras {max_itens}):", problema.indisponibilidades[:max_itens])
-    # print("Pesos:", problema.pesos)
-
-
 def main() -> None:
     """
     Função principal do CLI.
@@ -64,12 +45,6 @@ def main() -> None:
     resumidas da instância carregada. Esta etapa serve como validação inicial da infraestrutura de parsing,
     antes da implementação dos algoritmos de resolução.
     """
-
-    # Controle simples do nível de saída no terminal:
-    # - VERBOSO=False -> imprime só resumo (recomendado para uso normal)
-    # - VERBOSO=True  -> imprime também sanity check e debug do parser
-    VERBOSO = True
-
     # Diretório raiz do repositório.
     # Como este arquivo está em timetable/cli.py, o root está dois níveis acima.
     raiz = Path(__file__).resolve().parent.parent  # .../Problema-de-Tabela-Horario
@@ -82,15 +57,32 @@ def main() -> None:
     print("Existe:", caminho_instancia.exists(), "\n")
 
     # Leitura da instância no formato CCTT
-    # Observação: se VERBOSO=True, o parser imprime seu próprio debug detalhado.
-    problema = carregar_ctt(caminho_instancia, debug=VERBOSO)
+    # Observação: se True, o parser imprime seu próprio debug detalhado.
+    problema = carregar_ctt(caminho_instancia, debug=True)
 
     # Sempre imprime o resumo (curto)
     _imprimir_resumo(problema)
 
-    # Só imprime detalhamento adicional quando VERBOSO=True
-    if VERBOSO:
-        _imprimir_sanity_check(problema)
+
+    aulas = expandir_aulas(problema)
+    print("\n--- EXPANSÃO DE AULAS ---")
+    print("Total de aulas:", len(aulas))
+    for a in aulas[:len(aulas)]:
+        print(
+            f"{a.id_aula} | curso={a.codigo_curso} | prof={a.professores} | "
+            f"tipo={a.tipo} | alunos={a.alunos} | currículos={a.curriculos}"
+        )
+
+
+    doms = dominios(problema, aulas)
+    print("\n--- DOMÍNIOS ---")
+    for a in aulas[:16]:
+        op = doms[a.id_aula]
+        print(a.id_aula, "->", len(op), "opções")
+        if op:
+            exemplo = op[0]
+            print("   exemplo:", (exemplo.slot.dia, exemplo.slot.periodo), exemplo.recurso.tipo, exemplo.recurso.codigo)
+
 
 
 if __name__ == "__main__":

@@ -5,13 +5,13 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 
-# ---------- Modelos (por enquanto aqui; depois você move para timetable/models) ----------
+# ---------- Modelos (por enquanto aqui; tenho que mover para timetable/models) ----------
 
 @dataclass(frozen=True)
 class Curso:
     codigo: str
     periodo: int                 # o 2º campo (ex.: 1, 2, ...)
-    professor: str               # pode ter espaços
+    professores: List[str]       # pode ter espaços
     aulas: int                   # nº de aulas
     min_dias_trabalho: int
     alunos: int
@@ -196,12 +196,18 @@ def carregar_ctt(path: str | Path, debug: bool = False) -> Problema:
             min_dias = int(partes[-3])
             aulas = int(partes[-4])
 
-            professor = " ".join(partes[2:-4]).strip() or "N/A"
+            # professor = " ".join(partes[2:-4]).strip() or "N/A"
+            tokens_prof = partes[2:-4]
+            if not tokens_prof:
+                professores = ["N/A"]
+            else:
+                # Regra UFES: múltiplos tokens = múltiplos professores possíveis
+                professores = tokens_prof
 
             cursos[codigo] = Curso(
                 codigo=codigo,
                 periodo=periodo,
-                professor=professor,
+                professores=professores,
                 aulas=aulas,
                 min_dias_trabalho=min_dias,
                 alunos=alunos,
@@ -366,7 +372,7 @@ def carregar_ctt(path: str | Path, debug: bool = False) -> Problema:
         for cod in sorted(cursos.keys()):
             c = cursos[cod]
             print(
-                f"  {cod}: periodo={c.periodo}, professor={c.professor}, aulas={c.aulas}, "
+                f"  {cod}: periodo={c.periodo}, professores={c.professores}, aulas={c.aulas}, "
                 f"min_dias={c.min_dias_trabalho}, alunos={c.alunos}, tipo={c.tipo}"
             )
         print("Salas:", len(salas), {k: v.capacidade for k, v in salas.items()})
