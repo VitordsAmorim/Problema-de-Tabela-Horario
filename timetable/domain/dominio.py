@@ -18,6 +18,38 @@ class OpcaoAlocacao:
     recurso: Recurso
 
 
+def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Slot]:
+    """
+    Cria um mapa id_aula -> Slot fixo.
+
+    Regra:
+    - agrupa fixas por curso, na ordem que aparecem no arquivo;
+    - a 1ª fixa do curso vai para Curso#1, a 2ª para Curso#2, etc.
+    - se houver mais fixas do que aulas do curso, lança erro (instância inconsistente).
+    """
+    por_curso: Dict[str, List[Slot]] = {}
+    for af in problema.aulas_fixas:
+        por_curso.setdefault(af.codigo_curso, []).append(Slot(af.dia, af.periodo))
+
+    fixas_por_aula: Dict[str, Slot] = {}
+    for cod_curso, slots in por_curso.items():
+        if cod_curso not in problema.cursos:
+            raise ValueError(f"AULAS_FIXAS referencia curso inexistente: {cod_curso!r}")
+
+        total_aulas = problema.cursos[cod_curso].aulas
+        if len(slots) > total_aulas:
+            raise ValueError(
+                f"Curso {cod_curso!r} tem {total_aulas} aulas, mas {len(slots)} aulas fixas."
+            )
+
+        for idx, slot in enumerate(slots, start=1):
+            id_aula = f"{cod_curso}#{idx}"
+            fixas_por_aula[id_aula] = slot
+
+    return fixas_por_aula
+
+
+
 def _mapa_aulas_fixas(problema: Problema) -> Dict[str, Slot]:
     """
     Mapa: codigo_curso -> Slot fixo
@@ -63,7 +95,7 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
     - ainda NÃO checa conflitos com outras aulas (isso é no solver/solução).
     """
     indisp = _set_indisponibilidades(problema)
-    fixas_unicas = _mapa_aulas_fixas(problema)
+    fixas_por_aula = _mapa_aulas_fixas_por_aula(problema)
 
     recursos = recursos_eligiveis(problema, aula)
     if not recursos:
@@ -77,8 +109,8 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
         slots_possiveis.append(slot)
 
     # se houver 1 fixa única por curso, força o slot
-    if aula.codigo_curso in fixas_unicas:
-        slot_fixo = fixas_unicas[aula.codigo_curso]
+    if aula.id_aula in fixas_por_aula:
+        slot_fixo = fixas_por_aula[aula.id_aula]
         slots_possiveis = [slot_fixo] if slot_fixo in slots_possiveis else []
 
     opcoes: List[OpcaoAlocacao] = []

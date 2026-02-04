@@ -140,11 +140,11 @@ def carregar_ctt(path: str | Path, debug: bool = False) -> Problema:
     header: Dict[str, str] = {}
 
     cursos: Dict[str, Curso] = {}
-    salas: Dict[str, Sala] = {}
+    salas: Dict[str, Sala]   = {}
     laboratorios: Dict[str, Laboratorio] = {}
     turnos: Dict[str, Turno] = {}
     curriculos: Dict[str, Curriculo] = {}
-    aulas_fixas: List[AulaFixa] = []
+    aulas_fixas: List[AulaFixa]      = []
     indisps: List[Indisponibilidade] = []
     pesos: List[int] = []
 
@@ -375,11 +375,11 @@ def carregar_ctt(path: str | Path, debug: bool = False) -> Problema:
                 f"  {cod}: periodo={c.periodo}, professores={c.professores}, aulas={c.aulas}, "
                 f"min_dias={c.min_dias_trabalho}, alunos={c.alunos}, tipo={c.tipo}"
             )
-        print("Salas:", len(salas), {k: v.capacidade for k, v in salas.items()})
+        print("\nSalas:", len(salas), {k: v.capacidade for k, v in salas.items()})
         print("Labs:", len(laboratorios), {k: v.capacidade for k, v in laboratorios.items()})
         print("Turnos:", len(turnos), {k: (v.periodo_inicio, v.periodo_fim) for k, v in turnos.items()})
         print("Currículos:", len(curriculos), {k: (v.turno, v.codigos_cursos) for k, v in curriculos.items()})
-        print("Aulas fixas:", len(aulas_fixas), aulas_fixas[:10])
+        print("\nAulas fixas:", len(aulas_fixas), aulas_fixas[:10])
         print("Indisp.:", len(indisps), indisps[:10])
         print("Pesos:", len(pesos), pesos)
         if linhas_desconhecidas:
