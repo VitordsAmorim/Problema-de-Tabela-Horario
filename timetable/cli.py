@@ -14,30 +14,22 @@ Execução recomendada (a partir da raiz do projeto):
 
 from __future__ import annotations
 
-from timetable.expansion.expandir_aulas import expandir_aulas
 from pathlib import Path
+
+from timetable.expansion.expandir_aulas import expandir_aulas
 from timetable.domain.dominio import dominios
 
 from timetable.solution.solucao import Solucao
-from timetable.solution.operacoes import pode_alocar, alocar
+from timetable.solution.operacoes import alocar
 
-# Você pode importar pelo alias (compatibilidade) OU pelo nome novo.
-# Mantendo o alias, o CLI não quebra se você ainda tiver referências antigas.
 from timetable.parsing.parser_ctt import carregar_ctt
 
+from timetable.constraints.hard_preprocess import construir_cache_hard
 
-def _imprimir_resumo(problema) -> None:
-    """
-    Imprime um resumo curto da instância carregada.
+from timetable.constraints.hard_checks import violacoes_hard
 
-    A ideia é dar uma validação inicial do parsing sem poluir o terminal.
-    """
-    # print(f"Instância: {problema.nome}")
-    # print(f"Dias={problema.dias}, períodos/dia={problema.periodos_por_dia}, total de períodos={problema.total_periodos}")
-    # print(f"Cursos={len(problema.cursos)}, Salas={len(problema.salas)}, Labs={len(problema.laboratorios)}")
-    # print(f"Turnos={len(problema.turnos)}, Currículos={len(problema.curriculos)}")
-    # print(f"Aulas fixas={len(problema.aulas_fixas)}, Indisponibilidades={len(problema.indisponibilidades)}")
-    # print(f"Pesos={len(problema.pesos)} -> {problema.pesos}")
+from timetable.solver.construtivo import construir_solucao_gulosa
+
 
 
 def main() -> None:
@@ -63,9 +55,6 @@ def main() -> None:
     # Observação: se True, o parser imprime seu próprio debug detalhado.
     problema = carregar_ctt(caminho_instancia, debug=True)
 
-    # Sempre imprime o resumo (curto)
-    _imprimir_resumo(problema)
-
 
     aulas = expandir_aulas(problema)
     print("\n--- EXPANSÃO DE AULAS ---")
@@ -86,20 +75,81 @@ def main() -> None:
             exemplo = op[0]
             print("   exemplo:", (exemplo.slot.dia, exemplo.slot.periodo), exemplo.recurso.tipo, exemplo.recurso.codigo)
 
+
+
+
     sol = Solucao()
+    # Pré-processa hard constraints
+    cache = construir_cache_hard(problema)
 
     # exemplo: tenta alocar a primeira aula na primeira opção do domínio
     a0 = aulas[0]
     op0 = doms[a0.id_aula][0]
+    prof0 = a0.professores[0] # escolhe o primeiro professor apto
 
-    # escolhe o primeiro professor apto
-    prof0 = a0.professores[0]
+    # if pode_alocar(sol, problema, a0, op0.slot, op0.recurso, prof0):
+    #     alocar(sol, problema, a0, op0.slot, op0.recurso, prof0)
 
-    if pode_alocar(sol, problema, a0, op0.slot, op0.recurso, prof0):
+    # -------------------------------
+    # CHECAGEM HARD 
+    # -------------------------------
+    erros = violacoes_hard(
+        sol=sol,
+        problema=problema,
+        aula=a0,
+        slot=op0.slot,
+        recurso=op0.recurso,
+        professor=prof0,
+        cache=cache,
+    )
+
+    if erros:
+        print("❌ Não pode alocar:")
+        for e in erros:
+            print(" -", e)
+
+    else:
+        print("✅ Pode alocar — realizando alocação...")
         alocar(sol, problema, a0, op0.slot, op0.recurso, prof0)
 
-    print("Total alocadas:", sol.total_alocadas())
-    print("Alocação da primeira:", sol.obter(a0.id_aula))
+    print("\nTotal de aulas alocadas:", sol.total_alocadas())
+    # print("Alocação da primeira:", sol.obter(a0.id_aula))
+
+    al0 = sol.obter(a0.id_aula)
+
+    if al0 is None:
+        print(f"Aula {a0.id_aula} não foi alocada.")
+    else:
+        print(f"""
+        Aula alocada: {a0.id_aula}
+        Slot: dia={al0.slot.dia}, período={al0.slot.periodo}
+        Recurso: {al0.recurso.tipo} {al0.recurso.codigo} (capacidade={al0.recurso.capacidade})
+        Professor: {al0.professor}
+        Alunos: {a0.alunos}
+        Currículos: {", ".join(a0.curriculos)}
+        """)
+
+
+
+
+
+    
+    print("\n--- CONSTRUTIVO GULOSO ---")
+    resultado = construir_solucao_gulosa(problema, aulas, doms, debug=True)
+
+    sol = resultado.solucao
+    falhas = resultado.falhas
+
+    print("\n--- RESULTADO ---")
+    print(f"Total de aulas: {len(aulas)}")
+    print(f"Alocadas: {sol.total_alocadas()}")
+    print(f"Não alocadas: {len(falhas)}")
+
+    if falhas:
+        print("\nExemplos de falhas (até 10):")
+        for f in falhas[:10]:
+            print(f" - {f.id_aula} | tentativas={f.tentativas} | motivo={f.motivo_exemplo}")
+
 
     
 
