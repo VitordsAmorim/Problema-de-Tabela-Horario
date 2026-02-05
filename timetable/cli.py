@@ -18,6 +18,9 @@ from timetable.expansion.expandir_aulas import expandir_aulas
 from pathlib import Path
 from timetable.domain.dominio import dominios
 
+from timetable.solution.solucao import Solucao
+from timetable.solution.operacoes import pode_alocar, alocar
+
 # Você pode importar pelo alias (compatibilidade) OU pelo nome novo.
 # Mantendo o alias, o CLI não quebra se você ainda tiver referências antigas.
 from timetable.parsing.parser_ctt import carregar_ctt
@@ -82,6 +85,23 @@ def main() -> None:
         if op:
             exemplo = op[0]
             print("   exemplo:", (exemplo.slot.dia, exemplo.slot.periodo), exemplo.recurso.tipo, exemplo.recurso.codigo)
+
+    sol = Solucao()
+
+    # exemplo: tenta alocar a primeira aula na primeira opção do domínio
+    a0 = aulas[0]
+    op0 = doms[a0.id_aula][0]
+
+    # escolhe o primeiro professor apto
+    prof0 = a0.professores[0]
+
+    if pode_alocar(sol, problema, a0, op0.slot, op0.recurso, prof0):
+        alocar(sol, problema, a0, op0.slot, op0.recurso, prof0)
+
+    print("Total alocadas:", sol.total_alocadas())
+    print("Alocação da primeira:", sol.obter(a0.id_aula))
+
+    
 
 
 
