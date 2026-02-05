@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 
-# ---------- Modelos (por enquanto aqui; tenho que mover para timetable/models) ----------
+# ---------- Modelos (por enquanto aqui; tenho que mover para timetable/models depois para ficar melhor organizado o código) ----------
 
 @dataclass(frozen=True)
 class Curso:
@@ -140,15 +140,15 @@ def carregar_ctt(path: str | Path, debug: bool = False) -> Problema:
     header: Dict[str, str] = {}
 
     cursos: Dict[str, Curso] = {}
-    salas: Dict[str, Sala]   = {}
+    salas:  Dict[str, Sala]  = {}
     laboratorios: Dict[str, Laboratorio] = {}
     turnos: Dict[str, Turno] = {}
     curriculos: Dict[str, Curriculo] = {}
     aulas_fixas: List[AulaFixa]      = []
     indisps: List[Indisponibilidade] = []
-    pesos: List[int] = []
+    pesos:   List[int] = []
 
-    # Para não “perder” conteúdo silenciosamente
+    # Para não “perder” conteúdo
     linhas_desconhecidas: List[Tuple[Optional[str], str]] = []
     secoes_vistas: List[str] = []
 
@@ -360,7 +360,7 @@ def carregar_ctt(path: str | Path, debug: bool = False) -> Problema:
         if (af.codigo_curso, af.dia, af.periodo) in set_ind:
             raise ValueError(f"Aula fixa em período indisponível: {(af.codigo_curso, af.dia, af.periodo)}")
 
-    # --------- Debug opcional ---------
+    # --------- Debug  ---------
 
     if debug:
         print("\n--- DEBUG PARSER CTT ---")
