@@ -29,7 +29,7 @@ def construir_grade_recurso(sol: Solucao, recurso_codigo: str, dias: int, period
     df = pd.DataFrame(
         grade,
         columns=[f"D{d}" for d in range(dias)],         # dias no topo
-        index=[f"{p}" for p in range(periodos)],       # períodos na vertical
+        index=[f"{p}" for p in range(periodos)],        # períodos na vertical
     )
 
     return df
