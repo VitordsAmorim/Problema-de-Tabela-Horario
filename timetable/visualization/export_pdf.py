@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-import matplotlib.colors as mcolors
+from matplotlib.backends.backend_pdf import PdfPages
 
 
 def _extrair_disciplina_base(valor: str) -> str | None:
@@ -17,7 +17,13 @@ def _extrair_disciplina_base(valor: str) -> str | None:
     return s.split("#", 1)[0].strip() if "#" in s else s
 
 
-def salvar_grade_pdf(df, titulo: str, caminho_pdf: str, professor_por_aula: dict[str, str] | None = None):
+def salvar_grade_pdf(
+        df,
+        titulo: str,
+        caminho_pdf: str | None = None,
+        professor_por_aula: dict[str, str] | None = None,
+        pdf: PdfPages | None = None,
+        ):
     """
     Salva a grade como tabela visual em PDF.
 
@@ -106,5 +112,16 @@ def salvar_grade_pdf(df, titulo: str, caminho_pdf: str, professor_por_aula: dict
     tabela.scale(1, 1.9)  # um pouco mais alto pra caber 2 linhas
 
     plt.title(titulo)
-    plt.savefig(caminho_pdf, bbox_inches="tight")
+
+    # plt.savefig(caminho_pdf, bbox_inches="tight")
+    # plt.close(fig)
+
+    # === Unificar todos os pdf em um único arquivo de saída ===
+    if pdf is not None:
+        pdf.savefig(fig, bbox_inches="tight")  # salva como uma página
+    else:
+        if caminho_pdf is None:
+            raise ValueError("Informe caminho_pdf ou pdf=PdfPages(...)")
+        plt.savefig(caminho_pdf, bbox_inches="tight")
+
     plt.close(fig)

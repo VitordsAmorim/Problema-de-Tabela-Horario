@@ -74,22 +74,25 @@ def violacoes_hard(
                 f"RFt8 Capacidade insuficiente: {recurso.codigo} cap={recurso.capacidade} < alunos={aula.alunos}"
             )
 
-        # RFt7: obrigatórias no turno do currículo
-        # Se a aula pertence a um currículo com turno X, o slot precisa cair no range daquele turno.
-        for cur in aula.curriculos:
-            turno_cur = cache.curriculo_para_turno.get(cur)
-            if turno_cur is None:
-                continue
-            turno = problema.turnos.get(turno_cur)
-            if turno is None:
-                erros.append(f"RFt7 Currículo {cur} referencia turno inexistente: {turno_cur}")
-                continue
-            if not (turno.periodo_inicio <= slot.periodo <= turno.periodo_fim):
-                erros.append(
-                    f"RFt7 Fora do turno: curr={cur} turno={turno_cur} "
-                    f"exige [{turno.periodo_inicio},{turno.periodo_fim}] "
-                    f"mas slot.periodo={slot.periodo}"
-                )
+        #TODO Vou remover das hard, e colocar como soft constrains. 
+
+
+        # # RFt7: obrigatórias no turno do currículo
+        # # Se a aula pertence a um currículo com turno X, o slot precisa cair no range daquele turno.
+        # for cur in aula.curriculos:
+        #     turno_cur = cache.curriculo_para_turno.get(cur)
+        #     if turno_cur is None:
+        #         continue
+        #     turno = problema.turnos.get(turno_cur)
+        #     if turno is None:
+        #         erros.append(f"RFt7 Currículo {cur} referencia turno inexistente: {turno_cur}")
+        #         continue
+        #     if not (turno.periodo_inicio <= slot.periodo <= turno.periodo_fim):
+        #         erros.append(
+        #             f"RFt7 Fora do turno: curr={cur} turno={turno_cur} "
+        #             f"exige [{turno.periodo_inicio},{turno.periodo_fim}] "
+        #             f"mas slot.periodo={slot.periodo}"
+        #         )
 
     return erros
 

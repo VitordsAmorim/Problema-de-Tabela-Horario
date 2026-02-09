@@ -28,7 +28,7 @@ class ResultadoConstrutivo:
 
 
 # ---------------------------
-# Ordenação MRV (como você já fez)
+# Ordenação MRV 
 # ---------------------------
 
 def _ordenar_aulas_mrv(aulas: List[Aula], doms: Dict[str, List[OpcaoAlocacao]]) -> List[Aula]:
