@@ -5,10 +5,8 @@ from typing import Dict, List, Optional, Tuple
 
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
-
 from timetable.solution.solucao import Solucao
 from timetable.solution.operacoes import alocar
-
 from timetable.domain.dominio import OpcaoAlocacao
 from timetable.constraints.hard_preprocess import construir_cache_hard, HardCache
 from timetable.constraints.hard_checks import violacoes_hard
@@ -16,6 +14,31 @@ from timetable.constraints.hard_checks import violacoes_hard
 
 @dataclass
 class FalhaAlocacao:
+    """
+    Representar o registro de falha de alocação de uma aula no construtivo.
+
+    Estrutura conceitual (equivalente a uma `struct` em C):
+
+        FalhaAlocacao {
+            id_aula        : str
+            tentativas     : int
+            motivo_exemplo : Optional[str]
+        }
+
+    Esta estrutura registra a quantidade de tentativas realizadas para alocar uma
+    determinada aula e um motivo exemplificativo (normalmente a primeira violação
+    HARD encontrada) para auxiliar diagnóstico.
+
+    Attributes:
+        id_aula:
+            Identificador da aula não alocada.
+        tentativas:
+            Quantidade de candidatos testados para a aula.
+        motivo_exemplo:
+            Exemplo de motivo que impediu a alocação (primeira violação registrada),
+            ou None quando não foi possível determinar um motivo.
+    """
+
     id_aula: str
     tentativas: int
     motivo_exemplo: Optional[str] = None
@@ -23,20 +46,50 @@ class FalhaAlocacao:
 
 @dataclass
 class ResultadoConstrutivo:
+    """
+    Representar o resultado consolidado da execução do construtivo.
+
+    Estrutura conceitual (equivalente a uma `struct` em C):
+
+        ResultadoConstrutivo {
+            solucao : Solucao
+            falhas  : List[FalhaAlocacao]
+        }
+
+    Attributes:
+        solucao:
+            Solução construída (possivelmente parcial).
+        falhas:
+            Lista de falhas de alocação para as aulas que não puderam ser inseridas.
+    """
+
     solucao: Solucao
     falhas: List[FalhaAlocacao]
 
 
-# ---------------------------
-# Ordenação MRV 
-# ---------------------------
-
-def _ordenar_aulas_mrv(aulas: List[Aula], doms: Dict[str, List[OpcaoAlocacao]]) -> List[Aula]:
+def _ordenar_aulas_mrv(
+    aulas: List[Aula],
+    doms: Dict[str, List[OpcaoAlocacao]],
+) -> List[Aula]:
     """
-    MRV (Minimum Remaining Values): aloca primeiro quem tem menos opções de domínio.
-    Em empate, prioriza:
-      - mais currículos (conflita com mais coisas)
-      - mais alunos (pode restringir mais por capacidade)
+    Ordenar aulas por MRV (Minimum Remaining Values).
+
+    A heurística MRV prioriza a alocação das aulas com menor quantidade de opções
+    de domínio, reduzindo a chance de “congelar” o construtivo mais adiante.
+
+    Critério de ordenação (em ordem de prioridade):
+        1) Menor tamanho do domínio (menos opções primeiro);
+        2) Maior número de currículos (maior potencial de conflito);
+        3) Maior número de alunos (potencialmente mais restrição por capacidade).
+
+    Args:
+        aulas:
+            Lista de aulas a ordenar.
+        doms:
+            Dicionário `{id_aula: List[OpcaoAlocacao]}` contendo o domínio de cada aula.
+
+    Returns:
+        Nova lista de aulas ordenada segundo a heurística MRV.
     """
     return sorted(
         aulas,
@@ -44,14 +97,26 @@ def _ordenar_aulas_mrv(aulas: List[Aula], doms: Dict[str, List[OpcaoAlocacao]]) 
     )
 
 
-# ---------------------------
-# Heurística para RFt7 (turno)
-# ---------------------------
-
-def _intervalo_turno_curriculo(problema: Problema, cod_curriculo: str) -> Optional[Tuple[int, int]]:
+def _intervalo_turno_curriculo(
+    problema: Problema,
+    cod_curriculo: str,
+) -> Optional[Tuple[int, int]]:
     """
-    Retorna (inicio, fim) do turno do currículo, em termos de 'periodo'.
-    Se não achar informações, retorna None (não impõe preferência).
+    Obter o intervalo de períodos associado ao turno de um currículo.
+
+    A função retorna o intervalo (periodo_inicio, periodo_fim) definido para o turno
+    ao qual o currículo pertence. Caso a instância não forneça as informações
+    necessárias, retorna None.
+
+    Args:
+        problema:
+            Instância do problema, contendo mapeamentos de currículos e turnos.
+        cod_curriculo:
+            Código do currículo para o qual o intervalo será consultado.
+
+    Returns:
+        Tupla `(inicio, fim)` representando os limites do turno em termos de período,
+        ou None quando as informações não estão disponíveis.
     """
     cur = problema.curriculos.get(cod_curriculo)
     if cur is None:
@@ -67,9 +132,29 @@ def _intervalo_turno_curriculo(problema: Problema, cod_curriculo: str) -> Option
 
 def _slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
     """
-    RFt7: para cada currículo da aula, o período precisa cair dentro do turno do currículo.
-    Se não houver currículos, consideramos True.
-    Se faltar info do currículo/turno, não bloqueia (retorna True).
+    Verificar compatibilidade de um período com os turnos dos currículos da aula.
+
+    A verificação segue a lógica da regra RFt7 (turno por currículo), porém nesta
+    implementação a regra é tratada como critério heurístico (preferência), e não
+    como restrição HARD.
+
+    Regras:
+        - Se a aula não possui currículos associados, retorna True.
+        - Para cada currículo, se não houver informações do currículo/turno, não impõe
+          restrição (considera True para aquele currículo).
+        - Se houver intervalo de turno, o período deve pertencer a [inicio, fim].
+          Caso contrário, retorna False.
+
+    Args:
+        problema:
+            Instância do problema contendo currículos e turnos.
+        aula:
+            Aula a ser considerada (fornece os currículos associados).
+        periodo:
+            Período do slot sendo avaliado.
+
+    Returns:
+        True se o período for compatível com todos os turnos aplicáveis; False caso contrário.
     """
     if not aula.curriculos:
         return True
@@ -77,7 +162,7 @@ def _slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
     for cod_cur in aula.curriculos:
         intervalo = _intervalo_turno_curriculo(problema, cod_cur)
         if intervalo is None:
-            continue  # não impõe
+            continue
         ini, fim = intervalo
         if not (ini <= periodo <= fim):
             return False
@@ -85,24 +170,40 @@ def _slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
     return True
 
 
-# ---------------------------
-# Etapa 2: domínio = (opção, professor) + ordenação
-# ---------------------------
-
 def _candidatos_ordenados(
     problema: Problema,
     aula: Aula,
     opcoes: List[OpcaoAlocacao],
 ) -> List[Tuple[OpcaoAlocacao, str]]:
     """
-    Expande domínio para (opcao, professor) e ordena tentando primeiro
-    candidatos que têm mais chance de passar nas HARD.
+    Expandir e ordenar candidatos no nível (opção de alocação, professor).
 
-    Prioridades:
-      1) Respeita RFt7 (turno) -> primeiro
-      2) Período menor -> primeiro (só para dar previsibilidade)
-      3) Dia menor -> primeiro
-      4) Professor (ordem estável)
+    O domínio calculado anteriormente fornece opções do tipo (slot, recurso).
+    Entretanto, a tentativa de alocação precisa considerar também a escolha de professor
+    (quando a aula possui múltiplos docentes possíveis).
+
+    Esta função:
+        1) Expande o conjunto de `opcoes` para candidatos (opcao, professor);
+        2) Ordena os candidatos priorizando aqueles com maior chance de serem viáveis
+           e com comportamento determinístico.
+
+    Critério de ordenação (em ordem de prioridade):
+        1) Candidatos que respeitam RFt7 (turno) vêm primeiro (preferência heurística);
+        2) Menor período (para previsibilidade);
+        3) Menor dia (para previsibilidade);
+        4) Ordem estável por professor.
+
+    Args:
+        problema:
+            Instância do problema, necessária para avaliar turnos por currículo.
+        aula:
+            Aula em processamento (fornece professores e currículos).
+        opcoes:
+            Lista de opções (slot, recurso) admissíveis para a aula.
+
+    Returns:
+        Lista de candidatos, cada um no formato `(OpcaoAlocacao, professor)`,
+        ordenada de acordo com as prioridades descritas.
     """
     candidatos: List[Tuple[OpcaoAlocacao, str]] = []
     for op in opcoes:
@@ -112,16 +213,11 @@ def _candidatos_ordenados(
     def chave(cand: Tuple[OpcaoAlocacao, str]) -> Tuple[int, int, int, str]:
         op, prof = cand
         ok_turno = _slot_respeita_turnos(problema, aula, op.slot.periodo)
-        # ok_turno True deve vir primeiro => usamos 0 para True, 1 para False
         return (0 if ok_turno else 1, op.slot.periodo, op.slot.dia, prof)
 
     candidatos.sort(key=chave)
     return candidatos
 
-
-# ---------------------------
-# Construtivo
-# ---------------------------
 
 def construir_solucao_gulosa(
     problema: Problema,
@@ -133,35 +229,71 @@ def construir_solucao_gulosa(
     checar_regras_de_dominio: bool = True,
 ) -> ResultadoConstrutivo:
     """
-    Construtivo guloso (greedy) com melhorias:
-    - ordena aulas por MRV (menos opções primeiro)
-    - trata cada candidato como (opção, professor)
-    - ordena candidatos priorizando os que respeitam RFt7 (turno)
-    - respeita HARD via violacoes_hard()
+    Construir uma solução inicial por meio de um construtivo guloso (greedy).
 
-    Retorna:
-      - solucao (com o que conseguiu alocar)
-      - falhas (aulas não alocadas + motivo exemplo)
+    O construtivo busca alocar as aulas incrementalmente, escolhendo para cada aula
+    o primeiro candidato viável segundo uma ordenação heurística, validando as
+    restrições HARD via `violacoes_hard`.
+
+    Estratégias incorporadas:
+        - MRV (Minimum Remaining Values): aloca primeiro aulas com menor domínio;
+        - Expansão de candidatos para (opção, professor);
+        - Ordenação de candidatos com preferência por slots compatíveis com turnos
+          (RFt7 tratada como heurística);
+        - Validação de admissibilidade por checagens HARD.
+
+    Args:
+        problema:
+            Instância do problema.
+        aulas:
+            Lista de aulas (entidades elementares) a serem alocadas.
+        doms:
+            Domínios por aula no formato `{id_aula: List[OpcaoAlocacao]}`.
+        cache:
+            Cache de estruturas auxiliares para checagens HARD. Caso não seja
+            fornecido, é construído internamente a partir de `problema`.
+        debug:
+            Se True, imprime logs de alocação e falhas para inspeção.
+        checar_regras_de_dominio:
+            Se True, revalida regras que usualmente já foram tratadas no domínio
+            durante as checagens HARD. É útil para depuração e consistência.
+
+    Returns:
+        `ResultadoConstrutivo` contendo:
+            - a solução construída (possivelmente parcial);
+            - a lista de aulas que não puderam ser alocadas, com informações
+              resumidas de falha.
+
+    Notes:
+        - O método não executa backtracking: uma decisão tomada não é revisitada.
+          Portanto, o resultado pode ser parcial mesmo quando existe solução viável.
+        - A qualidade da solução depende fortemente das heurísticas de ordenação
+          e da ordem de varredura dos candidatos.
     """
     sol = Solucao()
     if cache is None:
         cache = construir_cache_hard(problema)
 
     aulas_ord = _ordenar_aulas_mrv(aulas, doms)
-
     falhas: List[FalhaAlocacao] = []
 
-    W_AULA   = 9    # ex.: TecCos#12
-    W_SLOT   = 7    # ex.: (3,12)
-    W_RECUR  = 9    # ex.: S=rB203
-    W_CAP    = 7    # ex.: cap=120
-    W_PROF   = 12
-
+    # Larguras para logs alinhados quando debug=True
+    W_AULA = 9
+    W_SLOT = 7
+    W_RECUR = 9
+    W_CAP = 7
+    W_PROF = 12
 
     for aula in aulas_ord:
         opcoes = doms.get(aula.id_aula, [])
         if not opcoes:
-            falhas.append(FalhaAlocacao(aula.id_aula, tentativas=0, motivo_exemplo="Domínio vazio"))
+            falhas.append(
+                FalhaAlocacao(
+                    aula.id_aula,
+                    tentativas=0,
+                    motivo_exemplo="Domínio vazio",
+                )
+            )
             continue
 
         candidatos = _candidatos_ordenados(problema, aula, opcoes)
@@ -190,7 +322,7 @@ def construir_solucao_gulosa(
 
                 if debug:
                     print(
-                        f"✅ {aula.id_aula:<{W_AULA}} -> "
+                        f"{aula.id_aula:<{W_AULA}} -> "
                         f"{f'({op.slot.dia},{op.slot.periodo})':<{W_SLOT}} "
                         f"{f'{op.recurso.tipo}={op.recurso.codigo}':<{W_RECUR}} "
                         f"{f'cap={op.recurso.capacidade}':<{W_CAP}} "
@@ -210,6 +342,8 @@ def construir_solucao_gulosa(
                 )
             )
             if debug:
-                print(f"❌ Falhou {aula.id_aula} | tentativas={tentativas} | motivo={primeiro_motivo}")
+                print(
+                    f"Falhou {aula.id_aula} | tentativas={tentativas} | motivo={primeiro_motivo}"
+                )
 
     return ResultadoConstrutivo(solucao=sol, falhas=falhas)
