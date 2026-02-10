@@ -6,15 +6,96 @@ from typing import List
 @dataclass(frozen=True)
 class Aula:
     """
-    Representa uma aula individual (lecture/event no ITC).
+    Estrutura conceitual da entidade Aula:
 
-    Exemplo de id:
-        TecCos#1, TecCos#2, Prog#1, ...
+        Aula {
+            id_aula       : str
+            codigo_curso  : str
+            indice        : int
+            professores   : List[str]
+            tipo           str
+            alunos        : int
+            curriculos    : List[str]
+        }
+
+
+    Entidade de domínio que representa uma aula individual do problema
+    de tabela-horário.
+
+    Uma aula corresponde a uma ocorrência específica de ensino que deve ser alocada exatamente uma vez em um par (slot, recurso). 
+    
+    No modelo adotado, a aula é a unidade atômica de decisão do problema, sendo derivada da expansão de um curso que possui múltiplas aulas.
+
+    A nomenclatura e a granularidade seguem a convenção do problema ITC,
+    no qual cada curso pode gerar diversas aulas independentes
+    (lecture/event).
+
+    Examples:
+        Exemplos de identificadores válidos de aula::
+
+            TecCos#1
+            TecCos#2
+            Prog#1
+            Calc#3
     """
-    id_aula: str           # TecCos#1
+
+    id_aula: str
+    """
+    Identificador único da aula.
+
+    É composto pelo código do curso seguido de um índice sequencial,
+    separado pelo caractere '#'. Esse identificador é utilizado como chave principal em estruturas como domínios, alocações e caches.
+    """
+
     codigo_curso: str      # TecCos
+    """
+    Código do curso ao qual a aula pertence.
+
+    Esse atributo permite rastrear a origem da aula e associá-la a
+    restrições e parâmetros definidos no nível do curso.
+    """
+
     indice: int            # 1, 2, 3, ...
+    """
+    Índice sequencial da aula dentro do curso.
+
+    Indica qual ocorrência da disciplina esta aula representa
+    (1ª aula, 2ª aula, etc.).
+
+    Esse atributo permite rastrear a origem da aula e associá-la a
+    restrições e parâmetros definidos no nível do curso.
+    """
+
+
     professores: List[str]
+    """
+    Lista de professores associados à aula.
+
+    Em geral, contém apenas um professor, mas é mantida como lista para
+    permitir extensões futuras ou instâncias com múltiplos docentes.
+    """
+
     tipo: str              # 'S' (sala) ou 'L' (laboratório)
+    """
+    Tipo de recurso requerido pela aula.
+
+    Valores esperados:
+        - 'S': aula em sala comum
+        - 'L': aula em laboratório
+    """
+
     alunos: int
+    """
+    Número de alunos matriculados na aula.
+
+    Esse valor é utilizado principalmente para verificar compatibilidade
+    com a capacidade dos recursos disponíveis.
+    """
+
     curriculos: List[str] # currículos aos quais a aula pertence
+    """
+    Lista de currículos aos quais a aula pertence.
+
+    Esse atributo é relevante para restrições relacionadas a conflitos
+    de currículo e para a geração de grades específicas por currículo.
+    """

@@ -1,82 +1,175 @@
 """
+timetable.cli
+=============
+
 CLI (Command Line Interface) do projeto de Tabela-Horário.
 
-Este módulo é o ponto de entrada do sistema. Ele é responsável por:
-- localizar o diretório raiz do projeto;
-- carregar um arquivo de instância no formato CCTT (ITC-2007);
-- expandir cursos em aulas individuais;
-- construir o domínio (slot, recurso) por aula;
-- executar um construtivo guloso respeitando restrições HARD;
-- exibir um resumo do resultado (alocadas / não alocadas).
+Este módulo é o ponto de entrada do sistema. Seu papel é orquestrar as etapas do processo, desde a leitura da instância até a geração de artefatos de saída (grades em PDF). Ele roda um pipeline completo:
 
-Execução recomendada (a partir da raiz do projeto):
+1) Ler instância (arquivo .ctt no formato do ITC-2007 / CCTT).
+2) Parsear o arquivo em um objeto `Problema` (estrutura interna do projeto).
+3) Expandir cursos em aulas individuais (ex.: "TecCos" vira "TecCos#1", "TecCos#2"...).
+4) Construir o domínio de alocação de cada aula (quais slots e recursos são possíveis).
+5) Pré-processar estruturas para checagens HARD (cache para validações rápidas).
+6) Executar um algoritmo construtivo guloso para montar uma solução inicial.
+7) Exportar grades em PDF (por sala/lab, por currículo e por professor).
+
+Como executar (na raiz do repositório):
     python -m timetable.cli
-"""
 
+Observações:
+- O trabalho não está finalizado, não foi realizada a construção da “solução” em si: o presente código apenas orquestra as etapas, desde a leitura, até uma primeira solução, para a partir daí, desenvolver uma solução completa.
+- Para melhorar, o próximo passo natural consiste em implementar movimentações e melhora da solução, bem como, trocar prints por logging e parametrizar a instância/saídas via argumentos.
+"""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from timetable.parsing.parser_ctt import carregar_ctt
-from timetable.expansion.expandir_aulas import expandir_aulas
-from timetable.domain.dominio import dominios
-from timetable.constraints.hard_preprocess import construir_cache_hard
-from timetable.solver.construtivo import construir_solucao_gulosa
-
 from matplotlib.backends.backend_pdf import PdfPages
 
-
-# from timetable.solution.solucao import Solucao
-# from timetable.solution.operacoes import alocar
-# from timetable.constraints.hard_checks import violacoes_hard
-
-from timetable.visualization.grade import construir_grade_recurso, construir_grade_curriculo, construir_grade_professor
+from timetable.constraints.hard_preprocess import construir_cache_hard
+from timetable.domain.dominio import dominios
+from timetable.expansion.expandir_aulas import expandir_aulas
+from timetable.parsing.parser_ctt import load_ctt
+from timetable.solver.construtivo import construir_solucao_gulosa
 from timetable.visualization.export_pdf import salvar_grade_pdf
-
+from timetable.visualization.grade import (
+    construir_grade_curriculo,
+    construir_grade_professor,
+    construir_grade_recurso,
+)
 
 
 def main() -> None:
     """
-    Executa o pipeline principal:
-      parse -> expandir -> domínio -> cache hard -> construtivo -> resumo
+    Executar o pipeline principal do projeto.
+
+    Esta função funciona como “script executável” e demonstra, em sequência,
+    como as partes do projeto se conectam:
+
+    - Localiza a raiz do repositório a partir deste arquivo.
+    - Lê uma instância `.ctt` (neste momento fixa em `data/brutos/toy_UFES.ctt`).
+    - Constrói a solução inicial usando um construtivo guloso.
+    - Gera PDFs com grades para análise visual.
+
+    Saídas geradas:
+        outputs/horarios_pdf/horarios_por_sala.pdf
+        outputs/horarios_pdf/grades_curriculos.pdf
+        outputs/horarios_pdf/grades_professores.pdf
+
+    Notes:
+        - O modo debug está ligado em algumas etapas para facilitar inspeção.
+        - O construtivo guloso tenta alocar aulas respeitando restrições HARD;
+          quando falha, registra motivos e número de tentativas.
+
+    Returns:
+        None. (Efeitos colaterais: prints no console e arquivos PDF no disco.)
     """
-    # Raiz do repositório (arquivo está em timetable/cli.py)
+    # ---------------------------------------------------------------------
+    # 0) Descobrir caminhos do projeto
+    # ---------------------------------------------------------------------
+    # Este arquivo está em: timetable/cli.py
+    # parent = timetable/
+    # parent.parent = raiz do repositório
     raiz = Path(__file__).resolve().parent.parent
 
-    # Caminho para a instância de entrada
+    # Instância de entrada
     caminho_instancia = raiz / "data" / "brutos" / "toy_UFES.ctt"
 
     print("Lendo:", caminho_instancia)
     print("Existe:", caminho_instancia.exists(), "\n")
 
-    # 1) Parse
-    problema = carregar_ctt(caminho_instancia, debug=True)
+    # ---------------------------------------------------------------------
+    # 1) Parse da instância .ctt -> objeto Problema
+    # ---------------------------------------------------------------------
+    # `load_ctt` converte o arquivo ITC-2007 (CCTT) para estruturas internas.
+    problema = load_ctt(caminho_instancia, debug=True)
 
-    # 2) Expansão de aulas
+    print("\n--- SALAS LIDAS DO PROBLEMA ---")
+    for cod, sala in problema.salas.items():
+        print(f"{cod} | capacidade={sala.capacidade}")
+
+
+    # ---------------------------------------------------------------------
+    # 2) Expansão: cursos -> aulas individuais
+    # ---------------------------------------------------------------------
+    # Exemplo conceitual:
+    #   curso "ArcTec" com 3 aulas vira: ArcTec#1, ArcTec#2, ArcTec#3
+    # A variável `aulas` contém entidades do tipo Aula.
+    #
+    # Cada Aula representa uma ocorrência específica que deve ser alocada
+    # exatamente uma vez em um slot de tempo e em um recurso compatível.
+    #
+    # Embora seja implementada como um objeto Python, conceitualmente trata-se
+    # de uma entidade do modelo de domínio.
     aulas = expandir_aulas(problema)
-    print("\n--- EXPANSÃO DE AULAS ---")
+
+    print("\n--- EXPANSÃO DAS AULAS ---")
     print("Total de aulas:", len(aulas))
-    for a in aulas[:len(aulas)]:
+    print()
+
+    W_ID     = max(len(a.id_aula) for a in aulas)
+    W_CURSO  = max(len(a.codigo_curso) for a in aulas)
+    W_PROF   = max(len(str(a.professores)) for a in aulas)
+    W_TIPO   = 4
+    W_ALUNOS = max(len(str(a.alunos)) for a in aulas)
+    W_CURR   = max(len(str(a.curriculos)) for a in aulas)
+    
+    for a in aulas:
         print(
-            f"{a.id_aula} | curso={a.codigo_curso} | prof={a.professores} | "
-            f"tipo={a.tipo} | alunos={a.alunos} | currículos={a.curriculos}"
+            f"{a.id_aula:<{W_ID}} | "
+            f"curso={a.codigo_curso:<{W_CURSO}} | "
+            f"prof={str(a.professores):<{W_PROF}} | "
+            f"tipo={a.tipo:<{W_TIPO}} | "
+            f"alunos={a.alunos:>{W_ALUNOS}} | "
+            f"currículos={str(a.curriculos):<{W_CURR}}"
         )
 
-    # 3) Domínios
+    # ---------------------------------------------------------------------
+    # 3) Construção de domínios: opções possíveis de (slot, recurso) por aula
+    # ---------------------------------------------------------------------
+    # O domínio define “onde cada aula pode acontecer” (com base em regras e recursos -que são capacidade das salas de aula, quantidade de professores disponíveis para lecionar a data disciplina, e assim por diante -).
     doms = dominios(problema, aulas)
-    print("\n--- DOMÍNIOS ---")
-    for a in aulas[:16]:
-        opcoes = doms[a.id_aula]
-        print(a.id_aula, "->", len(opcoes), "opções")
-        if opcoes:
-            exemplo = opcoes[0]
-            print("   exemplo:", (exemplo.slot.dia, exemplo.slot.periodo), exemplo.recurso.tipo, exemplo.recurso.codigo)
 
-    # 4) Cache HARD (construir uma vez e reutilizar)
+    print("\n--- VERIFICAÇÃO DE USO DA SALA rC NOS DOMÍNIOS ---")
+    cont = 0
+    for aula in aulas:
+        for op in doms[aula.id_aula]:
+            if op.recurso.codigo == "rC":
+                cont += 1
+                break
+
+    print("Quantidade de aulas com rC no domínio:", cont)
+
+
+    largura_id = max(len(a.id_aula) for a in aulas) # Formatação do print
+
+    print("\n--- DOMÍNIOS ---")
+    for a in aulas:
+        opcoes = doms[a.id_aula]
+        print(f"{a.id_aula:<{largura_id}} -> {len(opcoes):>4} opções")
+        # if opcoes:
+        #     exemplo = opcoes[0]
+        #     print(
+        #         "   exemplo:",
+        #         (exemplo.slot.dia, exemplo.slot.periodo),
+        #         exemplo.recurso.tipo,
+        #         exemplo.recurso.codigo,
+        #     )
+
+    # ---------------------------------------------------------------------
+    # 4) Pré-processamento HARD: cache para checagens rápidas
+    # ---------------------------------------------------------------------
+    # Esse cache evita recomputar estruturas usadas em validações HARD.
     cache = construir_cache_hard(problema)
 
-    # 5) Construtivo guloso
+    # ---------------------------------------------------------------------
+    # 5) Construtivo guloso: montar uma solução inicial
+    # ---------------------------------------------------------------------
+    # - tenta alocar aulas uma a uma;
+    # - valida restrições HARD;
+    # - registra falhas (quando não encontra alocação viável).
     print("\n--- CONSTRUTIVO GULOSO ---")
     resultado = construir_solucao_gulosa(
         problema,
@@ -90,29 +183,34 @@ def main() -> None:
     sol = resultado.solucao
     falhas = resultado.falhas
 
-    
-
-    # 6) Resumo
+    # ---------------------------------------------------------------------
+    # 6) Resumo do resultado no terminal
+    # ---------------------------------------------------------------------
     print("\n--- RESULTADO ---")
     print(f"Total de aulas: {len(aulas)}")
     print(f"Alocadas: {sol.total_alocadas()}")
     print(f"Não alocadas: {len(falhas)}")
 
     if falhas:
-        print("\nExemplos de falhas (até 10):")
+        print("\nExemplos de falhas:")
         for f in falhas[:10]:
             print(f" - {f.id_aula} | tentativas={f.tentativas} | motivo={f.motivo_exemplo}")
 
-
-
+    # ---------------------------------------------------------------------
+    # 7) Exportação de PDFs (grades) para inspeção visual
+    # ---------------------------------------------------------------------
     print("\n--- EXPORTANDO GRADES ---")
     dir_pdf = raiz / "outputs" / "horarios_pdf"
     dir_pdf.mkdir(parents=True, exist_ok=True)
-    print("PDFs serão salvos em:", dir_pdf)
+    print("PDFs salvos em:", dir_pdf)
 
+    # Mapeamento para enriquecer a renderização da grade:
+    # (id_aula -> professor). É usado na segunda linha/célula dos PDFs.
     prof_por_aula = {id_aula: al.professor for id_aula, al in sol.alocacoes.items()}
 
-    # único PDF
+    # ------------------------------------------------------------------
+    # 7.1) PDF único: grades por recurso (salas + laboratórios)
+    # ------------------------------------------------------------------
     arquivo_unico = dir_pdf / "horarios_por_sala.pdf"
 
     with PdfPages(str(arquivo_unico)) as pdf:
@@ -131,7 +229,7 @@ def main() -> None:
                 professor_por_aula=prof_por_aula,
             )
 
-        # Labs
+        # Laboratórios
         for cod in problema.laboratorios:
             df = construir_grade_recurso(
                 sol,
@@ -146,42 +244,16 @@ def main() -> None:
                 professor_por_aula=prof_por_aula,
             )
 
-    print("PDF único gerado em:", arquivo_unico)
+    print("PDF - Horário por sala - gerado em:", arquivo_unico)
 
-    # for cod in problema.salas:
-    #     df = construir_grade_recurso(
-    #         sol,
-    #         cod,
-    #         problema.dias,
-    #         problema.periodos_por_dia,
-    #     )
-
-    #     salvar_grade_pdf(
-    #         df,
-    #         titulo=f"Grade Sala {cod}",
-    #         caminho_pdf=str(dir_pdf / f"grade_{cod}.pdf"),
-    #         professor_por_aula=prof_por_aula,
-    #     )
-
-    # for cod in problema.laboratorios:
-    #     df = construir_grade_recurso(
-    #         sol,
-    #         cod,
-    #         problema.dias,
-    #         problema.periodos_por_dia,
-    #     )
-
-    #     salvar_grade_pdf(
-    #         df,
-    #         titulo=f"Grade Lab {cod}",
-    #         caminho_pdf=str(dir_pdf / f"grade_{cod}.pdf"),
-    #         professor_por_aula=prof_por_aula,
-    #     )
-
+    # ------------------------------------------------------------------
+    # 7.2) PDF por currículo
+    # ------------------------------------------------------------------
     aula_por_id = {a.id_aula: a for a in aulas}
     arquivo_curriculos = dir_pdf / "grades_curriculos.pdf"
+
     with PdfPages(str(arquivo_curriculos)) as pdf:
-        # supondo que problema.curriculos seja um iterável de códigos
+        # `problema.curriculos` é iterável (códigos). Cada currículo vira uma página.
         for cur in problema.curriculos:
             df = construir_grade_curriculo(
                 sol,
@@ -195,19 +267,23 @@ def main() -> None:
                 df,
                 titulo=f"Grade Currículo {cur}",
                 pdf=pdf,
-                professor_por_aula=prof_por_aula,  # aqui faz sentido mostrar professor
+                professor_por_aula=prof_por_aula,
             )
 
-    print("PDF currículos:", arquivo_curriculos)
+    print("PDF - currículos:", arquivo_curriculos)
 
-
+    # ------------------------------------------------------------------
+    # 7.3) PDF por professor
+    # ------------------------------------------------------------------
     arquivo_professores = dir_pdf / "grades_professores.pdf"
+
     with PdfPages(str(arquivo_professores)) as pdf:
+        # Lista única de professores com base nas alocações existentes
+        professores = sorted(
+            {al.professor for al in sol.alocacoes.values() if getattr(al, "professor", None)}
+        )
 
-        # lista única de professores (usando aloc.professor)
-        professores = sorted({al.professor for al in sol.alocacoes.values() if getattr(al, "professor", None)})
-
-        # dicionário: aula -> sala/lab (pra aparecer na 2ª linha)
+        # Aqui a “segunda linha” da célula vira o recurso (sala/lab) ao invés de professor.
         recurso_por_aula = {id_aula: al.recurso.codigo for id_aula, al in sol.alocacoes.items()}
 
         for prof in professores:
@@ -224,7 +300,6 @@ def main() -> None:
                 pdf=pdf,
                 professor_por_aula=recurso_por_aula,  # aqui vira "Recurso" na 2ª linha
             )
-
     print("PDF professores:", arquivo_professores)
 
 

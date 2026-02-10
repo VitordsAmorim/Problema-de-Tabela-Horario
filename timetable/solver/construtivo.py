@@ -151,6 +151,13 @@ def construir_solucao_gulosa(
 
     falhas: List[FalhaAlocacao] = []
 
+    W_AULA   = 9    # ex.: TecCos#12
+    W_SLOT   = 7    # ex.: (3,12)
+    W_RECUR  = 9    # ex.: S=rB203
+    W_CAP    = 7    # ex.: cap=120
+    W_PROF   = 12
+
+
     for aula in aulas_ord:
         opcoes = doms.get(aula.id_aula, [])
         if not opcoes:
@@ -183,11 +190,11 @@ def construir_solucao_gulosa(
 
                 if debug:
                     print(
-                        f"✅ {aula.id_aula} -> "
-                        f"({op.slot.dia},{op.slot.periodo}) "
-                        f"{op.recurso.tipo}={op.recurso.codigo} "
-                        f"cap={op.recurso.capacidade} "
-                        f"prof={prof}"
+                        f"✅ {aula.id_aula:<{W_AULA}} -> "
+                        f"{f'({op.slot.dia},{op.slot.periodo})':<{W_SLOT}} "
+                        f"{f'{op.recurso.tipo}={op.recurso.codigo}':<{W_RECUR}} "
+                        f"{f'cap={op.recurso.capacidade}':<{W_CAP}} "
+                        f"{f'prof={prof}':<{W_PROF}}"
                     )
                 break
             else:

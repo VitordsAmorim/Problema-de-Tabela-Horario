@@ -112,7 +112,7 @@ def _int_header(header: Dict[str, str], chave: str, padrao: int) -> int:
 
 # ---------- Parser ----------
 
-def carregar_ctt(path: str | Path, debug: bool = False) -> Problema:
+def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     """
     Lê um arquivo .ctt (variação PT do CCTT/ITC-2007) e retorna um objeto Problema.
 
@@ -401,7 +401,3 @@ def carregar_ctt(path: str | Path, debug: bool = False) -> Problema:
         indisponibilidades=indisps,
         pesos=pesos,
     )
-
-
-# Alias para compatibilidade
-load_ctt = carregar_ctt

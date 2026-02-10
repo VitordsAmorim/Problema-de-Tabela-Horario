@@ -4,7 +4,6 @@ from typing import Dict, List, Set, Tuple
 
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
-
 from timetable.domain.slots import Slot, gerar_slots, chave_slot
 from timetable.domain.recursos import Recurso, recursos_eligiveis
 
@@ -12,20 +11,55 @@ from timetable.domain.recursos import Recurso, recursos_eligiveis
 @dataclass(frozen=True)
 class OpcaoAlocacao:
     """
-    Uma opção possível para alocar uma aula: (slot, recurso).
+    Representar uma opção de alocação para uma aula.
+
+    Estrutura conceitual (equivalente a uma `struct` em C):
+
+        OpcaoAlocacao {
+            slot   : Slot
+            recurso: Recurso
+        }
+
+    Uma opção de alocação é uma combinação (slot, recurso) considerada
+    admissível para uma aula, após a aplicação das regras de domínio.
+
+    No modelo adotado, o conjunto de opções por aula define o espaço de
+    busca inicial do problema. Restrições que dependem de interação entre múltiplas aulas (por exemplo, conflitos simultâneos) não são tratadas aqui, ficando sob responsabilidade do solver/checagens de solução.
+
+    Attributes:
+        slot:
+            Slot de tempo candidato para alocação.
+        recurso:
+            Recurso físico candidato para alocação.
     """
+
     slot: Slot
     recurso: Recurso
 
 
 def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Slot]:
     """
-    Cria um mapa id_aula -> Slot fixo.
+    Construir um mapeamento de aulas fixas no nível de aula (id_aula -> Slot).
 
-    Regra:
-    - agrupa fixas por curso, na ordem que aparecem no arquivo;
-    - a 1ª fixa do curso vai para Curso#1, a 2ª para Curso#2, etc.
-    - se houver mais fixas do que aulas do curso, lança erro (instância inconsistente).
+    A instância pode especificar aulas fixas no nível de curso. Entretanto, como o modelo interno trabalha com aulas expandidas (Curso#1, Curso#2, ...), é necessário transformar as entradas fixas em um mapeamento diretamente endereçável por `id_aula`.
+
+    Regra de associação adotada:
+        - Agrupa-se as fixas por código de curso, preservando a ordem de leitura.
+        - A primeira fixa do curso é associada a `Curso#1`, a segunda a `Curso#2`,e assim por diante.
+        - Se um curso possuir mais entradas de fixas do que o número total de aulas declarado para o curso, a instância é considerada inconsistente.
+
+    Args:
+        problema:
+            Instância do problema contendo cursos e a lista de aulas fixas.
+
+    Returns:
+        Dicionário no formato `{id_aula: Slot}`, contendo as fixações
+        aplicáveis às aulas expandidas.
+
+    Raises:
+        ValueError:
+            Se houver referência a curso inexistente em `problema.aulas_fixas`
+            ou se a quantidade de fixas exceder o número de aulas do curso.
     """
     por_curso: Dict[str, List[Slot]] = {}
     for af in problema.aulas_fixas:
@@ -49,22 +83,27 @@ def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Slot]:
     return fixas_por_aula
 
 
-
 def _mapa_aulas_fixas(problema: Problema) -> Dict[str, Slot]:
     """
-    Mapa: codigo_curso -> Slot fixo
-    OBS: no seu toy, há mais de uma linha de aula fixa para o mesmo curso.
-         Isso indica múltiplas aulas fixas. Como ainda estamos no nível "curso",
-         a gente vai tratar isso no nível "Aula" mais adiante.
+    Construir um mapeamento de aulas fixas no nível de curso (codigo_curso -> Slot).
 
-    Por enquanto: retorna mapa por (curso) apenas se houver 1 fixo.
-    Se houver múltiplos fixos no mesmo curso, a gente NÃO força aqui.
+    Esta função preserva uma visão agregada (por curso) e mantém apenas os casos
+    em que existe exatamente uma fixa para o curso. Cursos com múltiplas fixas
+    não são representados aqui, pois a decisão correta depende do nível de aula
+    (Curso#1, Curso#2, ...), tratado em `_mapa_aulas_fixas_por_aula`.
+
+    Args:
+        problema:
+            Instância do problema contendo a lista de aulas fixas.
+
+    Returns:
+        Dicionário `{codigo_curso: Slot}` apenas para cursos com uma única
+        aula fixa registrada.
     """
     por_curso: Dict[str, List[Slot]] = {}
     for af in problema.aulas_fixas:
         por_curso.setdefault(af.codigo_curso, []).append(Slot(af.dia, af.periodo))
 
-    # Mantém somente cursos com exatamente 1 aula fixa.
     fixas_unicas: Dict[str, Slot] = {}
     for cod, slots in por_curso.items():
         if len(slots) == 1:
@@ -74,7 +113,21 @@ def _mapa_aulas_fixas(problema: Problema) -> Dict[str, Slot]:
 
 def _set_indisponibilidades(problema: Problema) -> Set[Tuple[str, Tuple[int, int]]]:
     """
-    Conjunto de (codigo_curso, (dia, periodo)) indisponíveis.
+    Construir o conjunto de indisponibilidades no nível de curso e slot.
+
+    A estrutura retornada tem o formato:
+
+        (codigo_curso, (dia, periodo))
+
+    Isso permite consulta O(1) durante o filtro de slots do domínio.
+
+    Args:
+        problema:
+            Instância do problema contendo as indisponibilidades.
+
+    Returns:
+        Conjunto de pares `(codigo_curso, (dia, periodo))` que indicam slots
+        indisponíveis para aulas daquele curso.
     """
     s: Set[Tuple[str, Tuple[int, int]]] = set()
     for ind in problema.indisponibilidades:
@@ -84,15 +137,43 @@ def _set_indisponibilidades(problema: Problema) -> Set[Tuple[str, Tuple[int, int
 
 def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
     """
-    Calcula o domínio para UMA aula.
+    Calcular o domínio de alocação para uma única aula.
 
-    Regras aplicadas:
-    - tipo e capacidade do recurso (salas/labs)
-    - indisponibilidades do curso
-    - (opcional simples) se o curso tiver exatamente 1 aula fixa, força o slot
+    O domínio de uma aula é o conjunto de opções (slot, recurso) admissíveis
+    após a aplicação de regras locais, ou seja, regras que não dependem de
+    interação com outras aulas.
 
-    Importante:
-    - ainda NÃO checa conflitos com outras aulas (isso é no solver/solução).
+    Regras consideradas nesta função:
+        1) Compatibilidade de recurso:
+           - tipo da aula (sala vs laboratório);
+           - capacidade do recurso (`capacidade >= aula.alunos`).
+        2) Indisponibilidade do curso:
+           - remove slots marcados como indisponíveis para o curso.
+        3) Fixação de aula (quando aplicável):
+           - se a aula possuir slot fixo (no nível `id_aula`), restringe o domínio
+             exclusivamente a esse slot, desde que ele não tenha sido removido
+             por indisponibilidade.
+
+    Args:
+        problema:
+            Instância do problema com a descrição completa de dias, períodos,
+            recursos e restrições locais (indisponibilidades, fixas).
+        aula:
+            Aula para a qual o domínio será calculado.
+
+    Returns:
+        Lista de `OpcaoAlocacao` admissíveis para a aula. Pode ser vazia quando:
+            - não há recursos elegíveis por tipo/capacidade; ou
+            - todos os slots possíveis são removidos por indisponibilidade/fixação.
+
+    Notes:
+        - Restrições dependentes de solução (por exemplo, dois eventos no mesmo
+          recurso no mesmo slot, ou conflitos de professor/currículo entre aulas)
+          não são verificadas aqui. Essas restrições devem ser tratadas no solver
+          ou em checagens sobre a solução construída.
+        - As estruturas de indisponibilidades e fixações são reconstruídas a cada
+          chamada. Para uso intensivo (como em heurísticas), recomenda-se cache
+          (por exemplo, via `hard_preprocess`).
     """
     indisp = _set_indisponibilidades(problema)
     fixas_por_aula = _mapa_aulas_fixas_por_aula(problema)
@@ -101,14 +182,12 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
     if not recursos:
         return []
 
-    # slots possíveis (todos, filtrando indisponibilidade)
-    slots_possiveis = []
+    slots_possiveis: List[Slot] = []
     for slot in gerar_slots(problema):
         if (aula.codigo_curso, chave_slot(slot)) in indisp:
             continue
         slots_possiveis.append(slot)
 
-    # se houver 1 fixa única por curso, força o slot
     if aula.id_aula in fixas_por_aula:
         slot_fixo = fixas_por_aula[aula.id_aula]
         slots_possiveis = [slot_fixo] if slot_fixo in slots_possiveis else []
@@ -123,8 +202,23 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
 
 def dominios(problema: Problema, aulas: List[Aula]) -> Dict[str, List[OpcaoAlocacao]]:
     """
-    Calcula o domínio para TODAS as aulas.
-    Retorna um dict: id_aula -> lista de opções.
+    Calcular o domínio de alocação para todas as aulas.
+
+    Args:
+        problema:
+            Instância do problema com a descrição completa do horizonte e recursos.
+        aulas:
+            Lista de aulas para as quais o domínio será calculado.
+
+    Returns:
+        Dicionário no formato `{id_aula: List[OpcaoAlocacao]}`.
+        Cada chave é o identificador da aula e o valor é a lista de opções
+        admissíveis (slot, recurso) para aquela aula.
+
+    Notes:
+        - A construção é feita aula a aula chamando `dominio_por_aula`.
+        - Em cenários de grande escala, esta etapa tende a ser custosa, sendo
+          comum aplicar pré-processamentos e caches para evitar recomputações.
     """
     d: Dict[str, List[OpcaoAlocacao]] = {}
     for a in aulas:

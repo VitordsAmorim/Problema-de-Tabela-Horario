@@ -7,24 +7,69 @@ from timetable.parsing.parser_ctt import Problema
 
 
 TipoRecurso = Literal["SALA", "LAB"]
+"""
+Tipo de recurso físico.
+
+Valores possíveis:
+    - "SALA": sala de aula
+    - "LAB": laboratório
+"""
 
 
 @dataclass(frozen=True)
 class Recurso:
     """
-    Recurso físico onde uma aula ocorre.
-    Pode ser uma Sala ou um Laboratório.
+    Representar um recurso físico no qual uma aula pode ser alocada.
+
+    Estrutura conceitual da entidade Recurso (equivalente a uma `struct` em C):
+
+        Recurso {
+            tipo       : TipoRecurso
+            codigo     : str
+            capacidade : int
+        }
+
+    Um recurso representa um local físico disponível para alocação (por exemplo, uma sala de aula ou um laboratório). No modelo adotado, o recurso define o aspecto espacial da decisão de alocação, sendo combinado com uma aula e um slot para formar uma alocação completa.
+
+    Attributes:
+        tipo:
+            Tipo do recurso físico. Deve assumir um dos valores definidos em `TipoRecurso`: "SALA" ou "LAB".
+        codigo:
+            Identificador do recurso na instância do problema (por exemplo, "rA","rB", "lab1").
+        capacidade:
+            Capacidade máxima do recurso (por exemplo, número de lugares).
     """
-    tipo: TipoRecurso     # "SALA" ou "LAB"
-    codigo: str           # ex.: rA, rB, lab1
+
+    tipo: TipoRecurso
+    codigo: str
     capacidade: int
 
 
 def recursos_eligiveis(problema: Problema, aula: Aula) -> List[Recurso]:
     """
-    Retorna os recursos possíveis para a aula, considerando:
-    - tipo da aula (S -> salas, L -> labs)
-    - capacidade >= alunos
+    Determinar os recursos físicos elegíveis para uma aula.
+
+    A elegibilidade é definida por dois critérios:
+    1) Compatibilidade de tipo:
+       - aulas do tipo "S" utilizam salas ("SALA");
+       - aulas do tipo "L" utilizam laboratórios ("LAB").
+    2) Capacidade:
+       - o recurso deve possuir `capacidade >= aula.alunos`.
+
+    Args:
+        problema:
+            Instância do problema contendo os recursos físicos disponíveis,
+            incluindo salas e laboratórios.
+        aula:
+            Aula para a qual se deseja obter os recursos elegíveis.
+
+    Returns:
+        Lista de `Recurso` compatíveis com a aula, filtrados por tipo e capacidade.
+        A lista pode ser vazia caso não existam recursos que atendam aos critérios.
+
+    Raises:
+        ValueError:
+            Se `aula.tipo` não for um valor esperado ("S" ou "L").
     """
     if aula.tipo == "S":
         candidatos = [
@@ -39,6 +84,5 @@ def recursos_eligiveis(problema: Problema, aula: Aula) -> List[Recurso]:
     else:
         raise ValueError(f"Tipo de aula inválido: {aula.tipo!r} em {aula.id_aula}")
 
-    # filtra por capacidade
     elegiveis = [r for r in candidatos if r.capacidade >= aula.alunos]
     return elegiveis
