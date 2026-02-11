@@ -207,31 +207,6 @@ python -m timetable.cli caminho/para/arquivo.ctt
 
 ---
 
-## Principais entidades do modelo
-
-### Aula
-- Unidade atômica de decisão.
-- Identificada por `id_aula` (ex.: `TecCos#1`).
-- Possui professores possíveis, tipo (S/L), número de alunos e currículos associados.
-
-### Slot
-- Representa um intervalo de tempo `(dia, período)`.
-- Não contém informação de recurso ou aula.
-
-### Recurso
-- Representa um ambiente físico (sala ou laboratório).
-- Possui tipo e capacidade.
-
-### Opção de alocação
-- Combinação `(slot, recurso)`.
-- Expandida posteriormente para `(slot, recurso, professor)`.
-
-### Solução
-- Mapeia `id_aula → Alocacao`.
-- Mantém índices auxiliares para checagem HARD em O(1).
-
----
-
 ## Restrições HARD implementadas
 
 As seguintes restrições obrigatórias são consideradas:
