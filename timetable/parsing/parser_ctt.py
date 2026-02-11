@@ -1,3 +1,84 @@
+
+"""
+    Parser do formato `.ctt` utilizado no projeto de tabela-horário.
+
+    Este módulo implementa a leitura de uma variação em português do formato CCTT/ITC (comumente associado ao ITC-2007), produzindo como saída uma instância `Problema` contendo todos os dados necessários para a etapa de construção/otimização da solução.
+
+    Visão geral do formato
+    ----------------------
+    O arquivo é composto por:
+    1) Header (linhas no formato "Chave: Valor"), antes da primeira seção.
+    2) Seções, identificadas por uma linha terminando com ":".
+    3) Um marcador opcional "FIM.", após o qual o parser ignora o restante.
+
+    Regras de pré-processamento
+    ---------------------------
+    Antes do parsing estrutural, as linhas passam por limpeza:
+    - Comentários são removidos: tudo após '#' ou '//' é descartado.
+    - Linhas vazias são ignoradas.
+    - Se existir uma linha "FIM.", o conteúdo abaixo dela não é processado.
+
+    Seções suportadas
+    -----------------
+    As seções reconhecidas por este parser são:
+
+    - CURSOS:
+        Define os cursos (disciplinas) disponíveis.
+        Cada linha contém campos como código do curso, período, professores possíveis, número de aulas do curso, parâmetros adicionais, número de alunos e tipo
+        (sala/laboratório).
+
+    - SALAS:
+        Define salas físicas e suas capacidades.
+
+    - LABS:
+        Define laboratórios físicos e suas capacidades.
+
+    - TURNOS:
+        Define intervalos de períodos associados a um turno (por exemplo, Mat/Vesp/Not),
+        permitindo mapear currículos para faixas de horários.
+
+    - CURRICULA:
+        Define currículos, associando:
+            - um código de currículo,
+            - um turno,
+            - e uma lista de cursos pertencentes ao currículo.
+        O formato desta seção inclui blocos "quantidade + lista de códigos", que são acumulados em uma lista única.
+
+    - AULAS_FIXAS:
+        Define fixações no nível de curso (curso, dia, período).
+        A conversão para o nível de aula expandida (Curso#1, Curso#2, ...) é realizada posteriormente por módulos de domínio/checagem.
+
+    - INDISPONIBILIDADES:
+        Define slots (dia, período) indisponíveis para cada curso.
+
+    - PESOS:
+        Lista de pesos normalmente associados a soft constraints em instâncias ITC.
+        Neste estágio, o parser apenas lê e valida as contagens.
+
+    Validações realizadas
+    ---------------------
+    O parser executa validações para garantir consistência mínima da instância:
+    - Contagens lidas por seção podem ser comparadas aos valores declarados no header
+    (quando presentes).
+    - Currículos não podem referenciar cursos inexistentes.
+    - Aulas fixas e indisponibilidades devem estar dentro do intervalo válido de dias
+    e períodos.
+    - Uma aula fixa não pode coincidir com uma indisponibilidade do mesmo curso.
+
+    Observações de modelagem
+    ------------------------
+    - O parser lê cursos no nível do arquivo. A expansão em aulas (Curso#i) é feita
+    posteriormente, pois o solver opera no nível de aula.
+    - Professores em CURSOS são interpretados como uma lista de opções: múltiplos tokens
+    são considerados múltiplos professores possíveis para o curso.
+    - Linhas em seções desconhecidas são armazenadas em memória durante o parsing para
+    apoiar depuração e evolução do formato.
+
+    Função principal
+    ----------------
+    A função `load_ctt(...)` é a entrada principal do módulo e retorna um objeto `Problema`.
+"""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -5,7 +86,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 
-# ---------- Modelos (por enquanto aqui; tenho que mover para timetable/models depois para ficar melhor organizado o código) ----------
+# ---------- Modelos (tenho que mover para timetable/models depois para ficar melhor organizado o código) ----------
 
 @dataclass(frozen=True)
 class Curso:
@@ -190,11 +271,11 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
             if codigo in cursos:
                 raise ValueError(f"Curso duplicado em CURSOS: {codigo!r}")
 
-            periodo = int(partes[1])
-            tipo = partes[-1]
-            alunos = int(partes[-2])
+            periodo  = int(partes[1])
+            tipo     = partes[-1]
+            alunos   = int(partes[-2])
             min_dias = int(partes[-3])
-            aulas = int(partes[-4])
+            aulas    = int(partes[-4])
 
             # professor = " ".join(partes[2:-4]).strip() or "N/A"
             tokens_prof = partes[2:-4]
@@ -205,7 +286,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
                 professores = tokens_prof
 
             cursos[codigo] = Curso(
-                codigo=codigo,
+                codigo =codigo,
                 periodo=periodo,
                 professores=professores,
                 aulas=aulas,
