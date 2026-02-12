@@ -48,7 +48,8 @@ class HardCache:
 
     indisps: Set[Tuple[str, int, int]]
     fixas_por_aula: Dict[str, Slot]
-    curriculo_para_turno: Dict[str, str]
+    curriculo_para_turnos: Dict[str, List[str]]
+
 
 
 def construir_cache_hard(problema: Problema) -> HardCache:
@@ -121,12 +122,12 @@ def construir_cache_hard(problema: Problema) -> HardCache:
     # --------------------------------------------------------------
     # Currículo -> turno
     # --------------------------------------------------------------
-    curriculo_para_turno = {
-        c.codigo: c.turno for c in problema.curriculos.values()
+    curriculo_para_turnos = {
+        c.codigo: c.turnos for c in problema.curriculos.values()
     }
 
     return HardCache(
         indisps=indisps,
         fixas_por_aula=fixas_por_aula,
-        curriculo_para_turno=curriculo_para_turno,
+        curriculo_para_turnos=curriculo_para_turnos,
     )

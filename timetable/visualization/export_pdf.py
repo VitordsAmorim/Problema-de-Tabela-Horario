@@ -22,6 +22,7 @@ def salvar_grade_pdf(
         titulo: str,
         caminho_pdf: str | None = None,
         professor_por_aula: dict[str, str] | None = None,
+        alunos_por_aula: dict[str, int] | None = None,   # <<< add
         pdf: PdfPages | None = None,
         ):
     """
@@ -31,6 +32,7 @@ def salvar_grade_pdf(
     - Opcional: mostra o professor abaixo do id da aula, usando professor_por_aula[id_aula] = "Nome".
     """
     professor_por_aula = professor_por_aula or {}
+    alunos_por_aula = alunos_por_aula or {}
 
     fig, ax = plt.subplots(figsize=(12, 6))
     ax.axis("off")
@@ -99,13 +101,23 @@ def salvar_grade_pdf(
             celula.set_facecolor(cor_por_disciplina[disciplina])
 
             # texto em 2 linhas: "ArcTec#3\nIndaco"
-            prof = professor_por_aula.get(texto, "")
-            if prof:
-                celula.get_text().set_text(f"{texto}\n{prof}")
-            else:
-                celula.get_text().set_text(texto)
+            # prof = professor_por_aula.get(texto, "")
+            # if prof:
+            #     celula.get_text().set_text(f"{texto}\n{prof}")
+            # else:
+            #     celula.get_text().set_text(texto)
 
-            celula.get_text().set_fontweight("bold")
+            # celula.get_text().set_fontweight("bold")
+
+            prof = professor_por_aula.get(texto, "")
+            alunos = alunos_por_aula.get(texto, None)
+
+            linha1 = texto if alunos is None else f"{texto} ({alunos})"
+
+            if prof:
+                celula.get_text().set_text(f"{linha1}\n{prof}")
+            else:
+                celula.get_text().set_text(linha1)
 
     tabela.auto_set_font_size(False)
     tabela.set_fontsize(8)

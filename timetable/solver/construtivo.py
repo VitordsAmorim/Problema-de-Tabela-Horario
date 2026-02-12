@@ -97,77 +97,57 @@ def _ordenar_aulas_mrv(
     )
 
 
-def _intervalo_turno_curriculo(
-    problema: Problema,
-    cod_curriculo: str,
-) -> Optional[Tuple[int, int]]:
-    """
-    Obter o intervalo de períodos associado ao turno de um currículo.
+# def _intervalo_turno_curriculo(
+#     problema: Problema,
+#     cod_curriculo: str,
+# ) -> Optional[Tuple[int, int]]:
+#     """
+#     Obter o intervalo de períodos associado ao turno de um currículo.
 
-    A função retorna o intervalo (periodo_inicio, periodo_fim) definido para o turno
-    ao qual o currículo pertence. Caso a instância não forneça as informações
-    necessárias, retorna None.
+#     A função retorna o intervalo (periodo_inicio, periodo_fim) definido para o turno
+#     ao qual o currículo pertence. Caso a instância não forneça as informações
+#     necessárias, retorna None.
 
-    Args:
-        problema:
-            Instância do problema, contendo mapeamentos de currículos e turnos.
-        cod_curriculo:
-            Código do currículo para o qual o intervalo será consultado.
+#     Args:
+#         problema:
+#             Instância do problema, contendo mapeamentos de currículos e turnos.
+#         cod_curriculo:
+#             Código do currículo para o qual o intervalo será consultado.
 
-    Returns:
-        Tupla `(inicio, fim)` representando os limites do turno em termos de período,
-        ou None quando as informações não estão disponíveis.
-    """
-    cur = problema.curriculos.get(cod_curriculo)
-    if cur is None:
-        return None
+#     Returns:
+#         Tupla `(inicio, fim)` representando os limites do turno em termos de período,
+#         ou None quando as informações não estão disponíveis.
+#     """
+#     cur = problema.curriculos.get(cod_curriculo)
+#     if cur is None:
+#         return None
 
-    turno_nome = cur.turno
-    turno = problema.turnos.get(turno_nome)
-    if turno is None:
-        return None
+#     turno_nome = cur.turno
+#     turno = problema.turnos.get(turno_nome)
+#     if turno is None:
+#         return None
 
-    return (turno.periodo_inicio, turno.periodo_fim)
+#     return (turno.periodo_inicio, turno.periodo_fim)
 
 
 def _slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
     """
-    Verificar compatibilidade de um período com os turnos dos currículos da aula.
-
-    A verificação segue a lógica da regra RFt7 (turno por currículo), porém nesta
-    implementação a regra é tratada como critério heurístico (preferência), e não
-    como restrição HARD.
-
-    Regras:
-        - Se a aula não possui currículos associados, retorna True.
-        - Para cada currículo, se não houver informações do currículo/turno, não impõe
-          restrição (considera True para aquele currículo).
-        - Se houver intervalo de turno, o período deve pertencer a [inicio, fim].
-          Caso contrário, retorna False.
-
-    Args:
-        problema:
-            Instância do problema contendo currículos e turnos.
-        aula:
-            Aula a ser considerada (fornece os currículos associados).
-        periodo:
-            Período do slot sendo avaliado.
-
-    Returns:
-        True se o período for compatível com todos os turnos aplicáveis; False caso contrário.
+    Turno HARD baseado na própria aula.
+    Semântica:
+      - aula.turnos_curriculos == [] -> não restringe (qualquer turno)
+      - caso contrário -> periodo deve pertencer a pelo menos um dos turnos listados
     """
-    if not aula.curriculos:
+    if not aula.turnos_curriculos:
         return True
 
-    for cod_cur in aula.curriculos:
-        intervalo = _intervalo_turno_curriculo(problema, cod_cur)
-        if intervalo is None:
+    for nome_turno in aula.turnos_curriculos:
+        t = problema.turnos.get(nome_turno)
+        if t is None:
             continue
-        ini, fim = intervalo
-        if not (ini <= periodo <= fim):
-            return False
+        if t.periodo_inicio <= periodo <= t.periodo_fim:
+            return True
 
-    return True
+    return False
 
 
 def _candidatos_ordenados(

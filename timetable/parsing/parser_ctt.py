@@ -38,6 +38,9 @@
         permitindo mapear currículos para faixas de horários.
 
     - CURRICULA:
+    Nova estrutura, digo, corrigida:
+    <curriculo> <n_turnos> <turno1 ... turnoN> <n_obrig> <obrig...> <n_opt> <opt...>
+
         Define currículos, associando:
             - um código de currículo,
             - um turno,
@@ -121,8 +124,14 @@ class Turno:
 @dataclass(frozen=True)
 class Curriculo:
     codigo: str
-    turno: str                   # Mat/Vesp (do arquivo)
-    codigos_cursos: List[str]    # lista “achatada”
+    turnos: List[str]                 # ex.: ["Mat"] ou ["Mat","Vesp"]
+    cursos_obrigatorios: List[str]
+    cursos_optativos: List[str]
+
+    @property
+    def codigos_cursos(self) -> List[str]:
+        # compatibilidade com o resto do código
+        return self.cursos_obrigatorios + self.cursos_optativos
 
 
 @dataclass(frozen=True)
@@ -324,33 +333,79 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
         elif secao == "CURRICULA":
             partes = linha.split()
-            if len(partes) < 4:
+            if len(partes) < 6:
                 raise ValueError(f"Linha inválida em CURRICULA: {linha!r}")
 
             cod_cur = partes[0]
             if cod_cur in curriculos:
                 raise ValueError(f"Currículo duplicado em CURRICULA: {cod_cur!r}")
 
-            turno_nome = partes[2]
+            # <n_turnos> <turno1...turnoN>
+            try:
+                n_turnos = int(partes[1])
+            except ValueError as e:
+                raise ValueError(f"CURRICULA {cod_cur}: n_turnos inválido: {partes[1]!r}") from e
 
-            resto = partes[3:]
-            codigos_cursos: List[str] = []
-            j = 0
-            while j < len(resto):
-                token = resto[j]
-                try:
-                    n: int = int(token)
-                except ValueError as e:
-                    raise ValueError(
-                        f"CURRICULA {cod_cur}: esperado inteiro (quantidade) em {token!r}"
-                    ) from e
-                j += 1
-                if j + n > len(resto):
-                    raise ValueError(f"CURRICULA {cod_cur}: quantidade {n} extrapola o fim da linha")
-                codigos_cursos.extend(resto[j:j + n])
-                j += n
+            if n_turnos <= 0:
+                raise ValueError(f"CURRICULA {cod_cur}: n_turnos deve ser >= 1, veio {n_turnos}")
 
-            curriculos[cod_cur] = Curriculo(cod_cur, turno_nome, codigos_cursos)
+            if len(partes) < 2 + n_turnos + 1:
+                raise ValueError(f"CURRICULA {cod_cur}: faltam tokens para os turnos: {linha!r}")
+
+            turnos_cur = partes[2:2 + n_turnos]
+
+            # valida se turnos existem na seção TURNOS
+            for t in turnos_cur:
+                if t not in turnos:
+                    raise ValueError(f"CURRICULA {cod_cur}: turno {t!r} não existe em TURNOS")
+
+            k = 2 + n_turnos  # próximo token após os turnos
+
+            # <n_obrig> <obrig...>
+            try:
+                n_obrig = int(partes[k])
+            except ValueError as e:
+                raise ValueError(f"CURRICULA {cod_cur}: n_obrig inválido: {partes[k]!r}") from e
+            k += 1
+
+            if n_obrig < 0:
+                raise ValueError(f"CURRICULA {cod_cur}: n_obrig não pode ser negativo: {n_obrig}")
+
+            if k + n_obrig > len(partes):
+                raise ValueError(f"CURRICULA {cod_cur}: n_obrig={n_obrig} extrapola o fim da linha")
+
+            obrig = partes[k:k + n_obrig]
+            k += n_obrig
+
+            # <n_opt> <opt...>
+            if k >= len(partes):
+                raise ValueError(f"CURRICULA {cod_cur}: faltou n_opt e optativas: {linha!r}")
+
+            try:
+                n_opt = int(partes[k])
+            except ValueError as e:
+                raise ValueError(f"CURRICULA {cod_cur}: n_opt inválido: {partes[k]!r}") from e
+            k += 1
+
+            if n_opt < 0:
+                raise ValueError(f"CURRICULA {cod_cur}: n_opt não pode ser negativo: {n_opt}")
+
+            if k + n_opt > len(partes):
+                raise ValueError(f"CURRICULA {cod_cur}: n_opt={n_opt} extrapola o fim da linha")
+
+            opt = partes[k:k + n_opt]
+            k += n_opt
+
+            # sobrou lixo?
+            if k != len(partes):
+                raise ValueError(f"CURRICULA {cod_cur}: tokens extras no fim da linha: {partes[k:]}")
+
+            curriculos[cod_cur] = Curriculo(
+                codigo=cod_cur,
+                turnos=turnos_cur,
+                cursos_obrigatorios=obrig,
+                cursos_optativos=opt,
+            )
 
         elif secao == "AULAS_FIXAS":
             partes = linha.split()
@@ -459,7 +514,13 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
         print("\nSalas:", len(salas), {k: v.capacidade for k, v in salas.items()})
         print("Labs:", len(laboratorios), {k: v.capacidade for k, v in laboratorios.items()})
         print("Turnos:", len(turnos), {k: (v.periodo_inicio, v.periodo_fim) for k, v in turnos.items()})
-        print("Currículos:", len(curriculos), {k: (v.turno, v.codigos_cursos) for k, v in curriculos.items()})
+        print(
+            "Currículos:", len(curriculos),
+            {
+                k: (v.turnos, v.cursos_obrigatorios, v.cursos_optativos)
+                for k, v in curriculos.items()
+            }
+        )
         print("\nAulas fixas:", len(aulas_fixas), aulas_fixas[:10])
         print("Indisp.:", len(indisps), indisps[:10])
         print("Pesos:", len(pesos), pesos)

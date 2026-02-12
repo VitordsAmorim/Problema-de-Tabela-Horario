@@ -134,6 +134,25 @@ def _set_indisponibilidades(problema: Problema) -> Set[Tuple[str, Tuple[int, int
         s.add((ind.codigo_curso, (ind.dia, ind.periodo)))
     return s
 
+def _slot_respeita_turno(problema: Problema, aula: Aula, slot: Slot) -> bool:
+    """
+    Regra HARD de turno para o domínio:
+      - se aula.turnos_curriculos == [], não restringe (qualquer turno)
+      - caso contrário, slot.periodo deve pertencer a pelo menos um dos turnos listados
+    """
+    if not aula.turnos_curriculos:
+        return True
+
+    for nome_turno in aula.turnos_curriculos:
+        t = problema.turnos.get(nome_turno)
+        if t is None:
+            # isso idealmente não acontece se parser/expansão validarem,
+            # mas deixo seguro
+            continue
+        if t.periodo_inicio <= slot.periodo <= t.periodo_fim:
+            return True
+
+    return False
 
 def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
     """
@@ -144,6 +163,7 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
     interação com outras aulas.
 
     Regras consideradas nesta função:
+        0) Turno HARD da aula (quando turnos_curriculos não é vazio)
         1) Compatibilidade de recurso:
            - tipo da aula (sala vs laboratório);
            - capacidade do recurso (`capacidade >= aula.alunos`).
@@ -184,13 +204,21 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
 
     slots_possiveis: List[Slot] = []
     for slot in gerar_slots(problema):
+        # 0) Turno HARD
+        if not _slot_respeita_turno(problema, aula, slot):
+            continue
+
+        # 1) Indisponibilidade do curso
         if (aula.codigo_curso, chave_slot(slot)) in indisp:
             continue
+
         slots_possiveis.append(slot)
 
     if aula.id_aula in fixas_por_aula:
         slot_fixo = fixas_por_aula[aula.id_aula]
-        slots_possiveis = [slot_fixo] if slot_fixo in slots_possiveis else []
+        if slot_fixo not in slots_possiveis:
+            return []
+        slots_possiveis = [slot_fixo]
 
     opcoes: List[OpcaoAlocacao] = []
     for slot in slots_possiveis:

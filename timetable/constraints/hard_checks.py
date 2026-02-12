@@ -129,8 +129,7 @@ def violacoes_hard(
                 f"cap={recurso.capacidade} < alunos={aula.alunos}"
             )
 
-        # RFt7 (turno por currículo) está planejada para virar soft constraint e,
-        # portanto, encontra-se desativada.
+        # RFt7 (turno por currículo) está planejada para virar soft constraint e, portanto, encontra-se desativada.
 
     return erros
 

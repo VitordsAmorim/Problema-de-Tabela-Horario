@@ -16,6 +16,10 @@ class Aula:
             tipo           str
             alunos        : int
             curriculos    : List[str]
+
+            # turno HARD:
+            # - se turnos_curriculos == [], não há restrição de turno
+            # - caso contrário, a aula só pode ser alocada em períodos pertencentes a pelo menos um dos turnos listados
         }
 
 
@@ -76,20 +80,12 @@ class Aula:
     """
 
     tipo: str              # 'S' (sala) ou 'L' (laboratório)
-    """
-    Tipo de recurso requerido pela aula.
-
-    Valores esperados:
-        - 'S': aula em sala comum
-        - 'L': aula em laboratório
-    """
 
     alunos: int
     """
     Número de alunos matriculados na aula.
 
-    Esse valor é utilizado principalmente para verificar compatibilidade
-    com a capacidade dos recursos disponíveis.
+    Esse valor é utilizado principalmente para verificar compatibilidade com a capacidade dos recursos disponíveis.
     """
 
     curriculos: List[str] # currículos aos quais a aula pertence
@@ -99,3 +95,15 @@ class Aula:
     Esse atributo é relevante para restrições relacionadas a conflitos
     de currículo e para a geração de grades específicas por currículo.
     """
+
+    # turno HARD (inclusive)
+    periodo_inicio: int
+    periodo_fim: int
+    turnos_curriculos: List[str]
+
+    # relação obrigatória/optativa (para debug/relatórios/heurísticas)
+    curriculos_obrigatorios: List[str]
+    curriculos_optativos: List[str]
+
+
+    eh_fixa: bool

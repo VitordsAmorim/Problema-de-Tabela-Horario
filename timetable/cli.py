@@ -115,7 +115,11 @@ def main() -> None:
     W_TIPO   = 4
     W_ALUNOS = max(len(str(a.alunos)) for a in aulas)
     W_CURR   = max(len(str(a.curriculos)) for a in aulas)
-    
+    W_OBRIG  = max(len(str(getattr(a, "curriculos_obrigatorios", []))) for a in aulas)
+    W_OPT    = max(len(str(getattr(a, "curriculos_optativos", []))) for a in aulas)
+    W_TURNO  = max(len(str(getattr(a, "turnos_curriculos", []))) for a in aulas)
+    W_FIXA   = 5  # True/False
+
     for a in aulas:
         print(
             f"{a.id_aula:<{W_ID}} | "
@@ -123,7 +127,11 @@ def main() -> None:
             f"prof={str(a.professores):<{W_PROF}} | "
             f"tipo={a.tipo:<{W_TIPO}} | "
             f"alunos={a.alunos:>{W_ALUNOS}} | "
-            f"currículos={str(a.curriculos):<{W_CURR}}"
+            f"curr={str(a.curriculos):<{W_CURR}} | "
+            f"obrig={str(getattr(a, 'curriculos_obrigatorios', [])):<{W_OBRIG}} | "
+            # f"opt={str(getattr(a, 'curriculos_optativos', [])):<{W_OPT}} | "
+            f"turnoH={str(getattr(a, 'turnos_curriculos', [])):<{W_TURNO}} | "
+            f"fixa={str(getattr(a, 'eh_fixa', False)):<{W_FIXA}}"
         )
 
     # ---------------------------------------------------------------------
@@ -208,6 +216,8 @@ def main() -> None:
     # (id_aula -> professor). É usado na segunda linha/célula dos PDFs.
     prof_por_aula = {id_aula: al.professor for id_aula, al in sol.alocacoes.items()}
 
+    alunos_por_aula = {a.id_aula: a.alunos for a in aulas}
+
     # ------------------------------------------------------------------
     # 7.1) PDF único: grades por recurso (salas + laboratórios)
     # ------------------------------------------------------------------
@@ -222,11 +232,13 @@ def main() -> None:
                 problema.dias,
                 problema.periodos_por_dia,
             )
+            cap = problema.salas[cod].capacidade
             salvar_grade_pdf(
                 df,
-                titulo=f"Grade Sala {cod}",
+                titulo=f"Grade Sala {cod} (cap. {cap})",
                 pdf=pdf,
                 professor_por_aula=prof_por_aula,
+                alunos_por_aula=alunos_por_aula,
             )
 
         # Laboratórios
@@ -237,11 +249,13 @@ def main() -> None:
                 problema.dias,
                 problema.periodos_por_dia,
             )
+            cap = problema.laboratorios[cod].capacidade
             salvar_grade_pdf(
                 df,
-                titulo=f"Grade Lab {cod}",
+                titulo=f"Grade Lab {cod} (cap. {cap})",
                 pdf=pdf,
                 professor_por_aula=prof_por_aula,
+                alunos_por_aula=alunos_por_aula,
             )
 
     print("PDF - Horário por sala - gerado em:", arquivo_unico)
@@ -268,6 +282,7 @@ def main() -> None:
                 titulo=f"Grade Currículo {cur}",
                 pdf=pdf,
                 professor_por_aula=prof_por_aula,
+                alunos_por_aula=alunos_por_aula,
             )
 
     print("PDF - currículos:", arquivo_curriculos)
@@ -298,7 +313,8 @@ def main() -> None:
                 df,
                 titulo=f"Grade Professor {prof}",
                 pdf=pdf,
-                professor_por_aula=recurso_por_aula,  # aqui vira "Recurso" na 2ª linha
+                professor_por_aula=recurso_por_aula,
+                alunos_por_aula=alunos_por_aula,
             )
     print("PDF professores:", arquivo_professores)
 
