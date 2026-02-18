@@ -1,0 +1,16 @@
+{
+  "run_id": "20260218_003007_121639_seed42",
+  "seed": 42,
+  "instancia": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\brutos\\toy_UFES.ctt",
+  "tempos_s": {
+    "Parsing instância": 0.0029145999578759074,
+    "Construção de domínios": 0.001044199918396771,
+    "Construtivo guloso": 0.0028020000318065286,
+    "Exportando PDFs": 2.013245000038296
+  },
+  "resultado": {
+    "total_aulas": 16,
+    "alocadas": 16,
+    "nao_alocadas": 0
+  }
+}

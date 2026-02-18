@@ -25,20 +25,17 @@ Observações:
 from __future__ import annotations
 
 from pathlib import Path
-
-from matplotlib.backends.backend_pdf import PdfPages
-
 from timetable.constraints.hard_preprocess import construir_cache_hard
 from timetable.domain.dominio import dominios
 from timetable.expansion.expandir_aulas import expandir_aulas
 from timetable.parsing.parser_ctt import load_ctt
 from timetable.solver.construtivo import construir_solucao_gulosa
-from timetable.visualization.export_pdf import salvar_grade_pdf
-from timetable.visualization.grade import (
-    construir_grade_curriculo,
-    construir_grade_professor,
-    construir_grade_recurso,
-)
+
+from timetable.utils.random_utils import configurar_seed
+from timetable.utils.metrics import Timer
+from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
+from timetable.visualization.export_pipeline import exportar_pdfs
+
 
 
 def main() -> None:
@@ -67,11 +64,28 @@ def main() -> None:
         None. (Efeitos colaterais: prints no console e arquivos PDF no disco.)
     """
     # ---------------------------------------------------------------------
+    # CONFIG DE LOGS (mude aqui quando quiser)
+    # ---------------------------------------------------------------------
+    ENABLE_RUN_LOGS = True   # durante desenvolvimento: False
+    MAX_RUN_LOGS = 2          # guarda só os últimos 20
+
+    # ---------------------------------------------------------------------
+    # SEED + MÉTRICAS
+    # ---------------------------------------------------------------------
+    timer = Timer()
+
+    seed_utilizada = configurar_seed(seed=42)  # pode trocar depois
+    print(f"Seed utilizada: {seed_utilizada}")
+    run_id = gerar_run_id(seed_utilizada)
+
+
+    # ---------------------------------------------------------------------
     # 0) Descobrir caminhos do projeto
     # ---------------------------------------------------------------------
     # Este arquivo está em: timetable/cli.py
     # parent = timetable/
     # parent.parent = raiz do repositório
+
     raiz = Path(__file__).resolve().parent.parent
 
     # Instância de entrada
@@ -80,11 +94,16 @@ def main() -> None:
     print("Lendo:", caminho_instancia)
     print("Existe:", caminho_instancia.exists(), "\n")
 
+    dir_logs = raiz / "outputs" / "logs"
+    dir_logs.mkdir(parents=True, exist_ok=True)
+
     # ---------------------------------------------------------------------
     # 1) Parse da instância .ctt -> objeto Problema
     # ---------------------------------------------------------------------
     # `load_ctt` converte o arquivo ITC-2007 (CCTT) para estruturas internas.
+    timer.start("Parsing instância")
     problema = load_ctt(caminho_instancia, debug=True)
+    timer.stop("Parsing instância")
 
     print("\n--- SALAS LIDAS DO PROBLEMA ---")
     for cod, sala in problema.salas.items():
@@ -103,7 +122,9 @@ def main() -> None:
     #
     # Embora seja implementada como um objeto Python, conceitualmente trata-se
     # de uma entidade do modelo de domínio.
+    timer.start("Expansão de aulas")
     aulas = expandir_aulas(problema)
+    timer.stop("Parsing instância")
 
     print("\n--- EXPANSÃO DAS AULAS ---")
     print("Total de aulas:", len(aulas))
@@ -116,7 +137,7 @@ def main() -> None:
     W_ALUNOS = max(len(str(a.alunos)) for a in aulas)
     W_CURR   = max(len(str(a.curriculos)) for a in aulas)
     W_OBRIG  = max(len(str(getattr(a, "curriculos_obrigatorios", []))) for a in aulas)
-    W_OPT    = max(len(str(getattr(a, "curriculos_optativos", []))) for a in aulas)
+    # W_OPT    = max(len(str(getattr(a, "curriculos_optativos", []))) for a in aulas)
     W_TURNO  = max(len(str(getattr(a, "turnos_curriculos", []))) for a in aulas)
     W_FIXA   = 5  # True/False
 
@@ -138,7 +159,10 @@ def main() -> None:
     # 3) Construção de domínios: opções possíveis de (slot, recurso) por aula
     # ---------------------------------------------------------------------
     # O domínio define “onde cada aula pode acontecer” (com base em regras e recursos -que são capacidade das salas de aula, quantidade de professores disponíveis para lecionar a data disciplina, e assim por diante -).
+    timer.start("Construção de domínios")
     doms = dominios(problema, aulas)
+    timer.stop("Construção de domínios")
+
 
     print("\n--- VERIFICAÇÃO DE USO DA SALA rC NOS DOMÍNIOS ---")
     cont = 0
@@ -178,6 +202,7 @@ def main() -> None:
     # - tenta alocar aulas uma a uma;
     # - valida restrições HARD;
     # - registra falhas (quando não encontra alocação viável).
+    timer.start("Construtivo guloso")
     print("\n--- CONSTRUTIVO GULOSO ---")
     resultado = construir_solucao_gulosa(
         problema,
@@ -187,6 +212,8 @@ def main() -> None:
         debug=True,
         checar_regras_de_dominio=True,
     )
+    timer.stop("Construtivo guloso")
+
 
     sol = resultado.solucao
     falhas = resultado.falhas
@@ -204,119 +231,52 @@ def main() -> None:
         for f in falhas[:10]:
             print(f" - {f.id_aula} | tentativas={f.tentativas} | motivo={f.motivo_exemplo}")
 
-    # ---------------------------------------------------------------------
-    # 7) Exportação de PDFs (grades) para inspeção visual
-    # ---------------------------------------------------------------------
+    # # ---------------------------------------------------------------------
+    # # 7) Exportação de PDFs (grades) para inspeção visual
+    # # ---------------------------------------------------------------------
+
+    timer.start("Exportando PDFs")
     print("\n--- EXPORTANDO GRADES ---")
+
     dir_pdf = raiz / "outputs" / "horarios_pdf"
-    dir_pdf.mkdir(parents=True, exist_ok=True)
-    print("PDFs salvos em:", dir_pdf)
+    saidas = exportar_pdfs(problema, aulas, sol, dir_pdf)
 
-    # Mapeamento para enriquecer a renderização da grade:
-    # (id_aula -> professor). É usado na segunda linha/célula dos PDFs.
-    prof_por_aula = {id_aula: al.professor for id_aula, al in sol.alocacoes.items()}
+    print("PDF - Horário por sala:", saidas["por_sala"])
+    print("PDF - Currículos:", saidas["curriculos"])
+    print("PDF - Professores:", saidas["professores"])
 
-    alunos_por_aula = {a.id_aula: a.alunos for a in aulas}
+    timer.stop("Exportando PDFs")
 
-    # ------------------------------------------------------------------
-    # 7.1) PDF único: grades por recurso (salas + laboratórios)
-    # ------------------------------------------------------------------
-    arquivo_unico = dir_pdf / "horarios_por_sala.pdf"
 
-    with PdfPages(str(arquivo_unico)) as pdf:
-        # Salas
-        for cod in problema.salas:
-            df = construir_grade_recurso(
-                sol,
-                cod,
-                problema.dias,
-                problema.periodos_por_dia,
-            )
-            cap = problema.salas[cod].capacidade
-            salvar_grade_pdf(
-                df,
-                titulo=f"Grade Sala {cod} (cap. {cap})",
-                pdf=pdf,
-                professor_por_aula=prof_por_aula,
-                alunos_por_aula=alunos_por_aula,
-            )
+    # # ---------------------------------------------------------------------
+    # # 8) Resumo do que compoem o arquivo de log da execução
+    # # ---------------------------------------------------------------------
 
-        # Laboratórios
-        for cod in problema.laboratorios:
-            df = construir_grade_recurso(
-                sol,
-                cod,
-                problema.dias,
-                problema.periodos_por_dia,
-            )
-            cap = problema.laboratorios[cod].capacidade
-            salvar_grade_pdf(
-                df,
-                titulo=f"Grade Lab {cod} (cap. {cap})",
-                pdf=pdf,
-                professor_por_aula=prof_por_aula,
-                alunos_por_aula=alunos_por_aula,
-            )
+    summary = {
+        "run_id": run_id,
+        "seed": seed_utilizada,
+        "instancia": str(caminho_instancia),
+        "tempos_s": timer.as_dict(),
+        "resultado": {
+            "total_aulas": len(aulas),
+            "alocadas": sol.total_alocadas(),
+            "nao_alocadas": len(falhas),
+        },
+    }
 
-    print("PDF - Horário por sala - gerado em:", arquivo_unico)
+    path_run = salvar_run_summary(
+        dir_logs=dir_logs,
+        run_id=run_id,
+        payload=summary,
+        enabled=ENABLE_RUN_LOGS,
+        salvar_latest=True,
+        max_runs=MAX_RUN_LOGS,
+    )
 
-    # ------------------------------------------------------------------
-    # 7.2) PDF por currículo
-    # ------------------------------------------------------------------
-    aula_por_id = {a.id_aula: a for a in aulas}
-    arquivo_curriculos = dir_pdf / "grades_curriculos.pdf"
+    if path_run is not None:
+        print("Log da execução salvo em:", path_run)
 
-    with PdfPages(str(arquivo_curriculos)) as pdf:
-        # `problema.curriculos` é iterável (códigos). Cada currículo vira uma página.
-        for cur in problema.curriculos:
-            df = construir_grade_curriculo(
-                sol,
-                curriculo_codigo=cur,
-                dias=problema.dias,
-                periodos=problema.periodos_por_dia,
-                aula_por_id=aula_por_id,
-            )
-
-            salvar_grade_pdf(
-                df,
-                titulo=f"Grade Currículo {cur}",
-                pdf=pdf,
-                professor_por_aula=prof_por_aula,
-                alunos_por_aula=alunos_por_aula,
-            )
-
-    print("PDF - currículos:", arquivo_curriculos)
-
-    # ------------------------------------------------------------------
-    # 7.3) PDF por professor
-    # ------------------------------------------------------------------
-    arquivo_professores = dir_pdf / "grades_professores.pdf"
-
-    with PdfPages(str(arquivo_professores)) as pdf:
-        # Lista única de professores com base nas alocações existentes
-        professores = sorted(
-            {al.professor for al in sol.alocacoes.values() if getattr(al, "professor", None)}
-        )
-
-        # Aqui a “segunda linha” da célula vira o recurso (sala/lab) ao invés de professor.
-        recurso_por_aula = {id_aula: al.recurso.codigo for id_aula, al in sol.alocacoes.items()}
-
-        for prof in professores:
-            df = construir_grade_professor(
-                sol,
-                professor=prof,
-                dias=problema.dias,
-                periodos=problema.periodos_por_dia,
-            )
-
-            salvar_grade_pdf(
-                df,
-                titulo=f"Grade Professor {prof}",
-                pdf=pdf,
-                professor_por_aula=recurso_por_aula,
-                alunos_por_aula=alunos_por_aula,
-            )
-    print("PDF professores:", arquivo_professores)
+    timer.resumo()
 
 
 if __name__ == "__main__":
