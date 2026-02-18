@@ -36,6 +36,8 @@ from timetable.utils.metrics import Timer
 from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
 from timetable.visualization.export_pipeline import exportar_pdfs
 
+from timetable.evaluation.avaliador import Avaliador
+
 
 
 def main() -> None:
@@ -64,7 +66,7 @@ def main() -> None:
         None. (Efeitos colaterais: prints no console e arquivos PDF no disco.)
     """
     # ---------------------------------------------------------------------
-    # CONFIG DE LOGS (mude aqui quando quiser)
+    # CONFIG DE LOGS 
     # ---------------------------------------------------------------------
     ENABLE_RUN_LOGS = True   # durante desenvolvimento: False
     MAX_RUN_LOGS = 2          # guarda só os últimos 20
@@ -218,6 +220,16 @@ def main() -> None:
     sol = resultado.solucao
     falhas = resultado.falhas
 
+
+    avaliador = Avaliador(
+        problema,
+        aulas,
+        cache_hard=cache,
+        pesos_soft={"estabilidade_sala": 1.0},
+    )
+    res = avaliador.avaliar(sol)
+
+
     # ---------------------------------------------------------------------
     # 6) Resumo do resultado no terminal
     # ---------------------------------------------------------------------
@@ -272,6 +284,14 @@ def main() -> None:
         salvar_latest=True,
         max_runs=MAX_RUN_LOGS,
     )
+
+    summary["avaliacao"] = {
+        "hard_ok": res.hard_ok,
+        "violacoes_hard": res.violacoes_hard[:50],  # evita log gigante
+        "soft_total": res.soft_total,
+        "soft_breakdown": res.soft_breakdown,
+    }
+
 
     if path_run is not None:
         print("Log da execução salvo em:", path_run)
