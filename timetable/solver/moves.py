@@ -1,125 +1,84 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Optional
 
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
-from timetable.solution.solucao import Solucao, Alocacao
-from timetable.domain.slots import Slot
-from timetable.domain.recursos import Recurso
+from timetable.solution.solucao import Solucao
 from timetable.constraints.hard_preprocess import HardCache
-from timetable.constraints.hard_checks import violacoes_hard
-from timetable.solution.operacoes import alocar, desalocar
-from timetable.domain.dominio import OpcaoAlocacao
+
+from timetable.constraints.hard_checks import pode_alocar  # usa seu hard_checks.py
+from timetable.solution.operacoes import alocar, desalocar  # operações na solução
 
 
 @dataclass(frozen=True)
 class SwapResult:
     ok: bool
-    motivo: str = ""
+    motivo: Optional[str] = None
 
 
-def _opcao_no_dominio(
-    doms: Dict[str, List[OpcaoAlocacao]],
-    id_aula: str,
-    slot: Slot,
-    recurso: Recurso,
-) -> bool:
-    """
-    True se (slot, recurso) pertence ao domínio daquela aula.
-    """
-    opcoes = doms.get(id_aula)
-    if not opcoes:
-        return False
-    for op in opcoes:
-        if op.slot == slot and op.recurso.codigo == recurso.codigo:
-            return True
-    return False
-
-
-def swap_alocacoes(
-    problema: Problema,
+def tentar_swap_completo(
     sol: Solucao,
+    problema: Problema,
     aula_a: Aula,
     aula_b: Aula,
-    doms: Dict[str, List[OpcaoAlocacao]],
     cache: HardCache,
     checar_regras_de_dominio: bool = True,
 ) -> SwapResult:
     """
-    Swap completo (slot,recurso) entre duas aulas já alocadas.
+    Swap completo (slot+recurso) entre duas aulas já alocadas.
 
     Regras:
-      - Só tenta se as duas aulas estiverem alocadas.
-      - Só aceita se os novos pares (slot,recurso) estiverem no DOMÍNIO de cada aula.
-      - Só aceita se NÃO violar HARD (incluindo conflitos de recurso/prof/currículo/curso
-        e as regras locais: fixa/indisp/tipo/capacidade etc).
-      - Professores permanecem os mesmos (professor escolhido para cada aula).
+      - Só tenta swap se ambas estiverem alocadas.
+      - Remove as duas alocações.
+      - Tenta realocar A no (slot,recurso) de B e B no (slot,recurso) de A
+        mantendo o professor original de cada aula.
+      - Só confirma se ambos os lados respeitarem HARD (pode_alocar).
+      - Se falhar, faz rollback exatamente para o estado original.
 
-    Estratégia:
-      - Desaloca temporariamente as duas (pra não acusar conflito entre elas mesmas).
-      - Checa HARD para as duas propostas.
-      - Se ok, aplica; se não, reverte.
+    Observação:
+      - "swap completo" permite recursos diferentes.
+      - Preserva HARD sempre (não faz "quebra e repara").
     """
-    id_a = aula_a.id_aula
-    id_b = aula_b.id_aula
+    if aula_a.id_aula == aula_b.id_aula:
+        return SwapResult(False, "Mesma aula (id igual)")
 
-    al_a = sol.obter(id_a)
-    al_b = sol.obter(id_b)
+    al_a = sol.alocacoes.get(aula_a.id_aula)
+    al_b = sol.alocacoes.get(aula_b.id_aula)
 
-    if al_a is None or al_b is None:
-        return SwapResult(False, "swap exige as duas aulas alocadas")
+    if al_a is None:
+        return SwapResult(False, f"{aula_a.id_aula} não está alocada")
+    if al_b is None:
+        return SwapResult(False, f"{aula_b.id_aula} não está alocada")
 
-    # Propostas (swap completo)
-    novo_a_slot, novo_a_recurso, novo_a_prof = al_b.slot, al_b.recurso, al_a.professor
-    novo_b_slot, novo_b_recurso, novo_b_prof = al_a.slot, al_a.recurso, al_b.professor
+    slot_a, recurso_a, prof_a = al_a.slot, al_a.recurso, al_a.professor
+    slot_b, recurso_b, prof_b = al_b.slot, al_b.recurso, al_b.professor
 
-    # 1) domínios
-    if not _opcao_no_dominio(doms, id_a, novo_a_slot, novo_a_recurso):
-        return SwapResult(False, f"novo par de A fora do domínio: {id_a} -> ({novo_a_slot},{novo_a_recurso.codigo})")
-    if not _opcao_no_dominio(doms, id_b, novo_b_slot, novo_b_recurso):
-        return SwapResult(False, f"novo par de B fora do domínio: {id_b} -> ({novo_b_slot},{novo_b_recurso.codigo})")
+    # Se for exatamente o mesmo par (slot,recurso), o swap não muda nada
+    if (slot_a.dia == slot_b.dia) and (slot_a.periodo == slot_b.periodo) and (recurso_a.codigo == recurso_b.codigo):
+        return SwapResult(False, "As duas aulas já estão no mesmo (slot,recurso)")
 
-    # 2) tira as duas do estado atual
+    # 1) remove as duas
     desalocar(sol, problema, aula_a)
     desalocar(sol, problema, aula_b)
 
-    # 3) checa HARD simultâneo no estado "sem elas"
-    erros_a = violacoes_hard(
-        sol=sol,
-        problema=problema,
-        aula=aula_a,
-        slot=novo_a_slot,
-        recurso=novo_a_recurso,
-        professor=novo_a_prof,
-        cache=cache,
-        checar_regras_de_dominio=checar_regras_de_dominio,
-    )
-    if erros_a:
+    # 2) tenta A -> posição de B
+    if not pode_alocar(sol, problema, aula_a, slot_b, recurso_b, prof_a, cache, checar_regras_de_dominio):
         # rollback
-        alocar(sol, problema, aula_a, al_a.slot, al_a.recurso, al_a.professor)
-        alocar(sol, problema, aula_b, al_b.slot, al_b.recurso, al_b.professor)
-        return SwapResult(False, f"HARD falhou para A: {erros_a[0]}")
+        alocar(sol, problema, aula_a, slot_a, recurso_a, prof_a)
+        alocar(sol, problema, aula_b, slot_b, recurso_b, prof_b)
+        return SwapResult(False, f"HARD falhou: {aula_a.id_aula} não pode ir para posição de {aula_b.id_aula}")
 
-    erros_b = violacoes_hard(
-        sol=sol,
-        problema=problema,
-        aula=aula_b,
-        slot=novo_b_slot,
-        recurso=novo_b_recurso,
-        professor=novo_b_prof,
-        cache=cache,
-        checar_regras_de_dominio=checar_regras_de_dominio,
-    )
-    if erros_b:
-        # rollback
-        alocar(sol, problema, aula_a, al_a.slot, al_a.recurso, al_a.professor)
-        alocar(sol, problema, aula_b, al_b.slot, al_b.recurso, al_b.professor)
-        return SwapResult(False, f"HARD falhou para B: {erros_b[0]}")
+    alocar(sol, problema, aula_a, slot_b, recurso_b, prof_a)
 
-    # 4) aplica swap
-    alocar(sol, problema, aula_a, novo_a_slot, novo_a_recurso, novo_a_prof)
-    alocar(sol, problema, aula_b, novo_b_slot, novo_b_recurso, novo_b_prof)
+    # 3) tenta B -> posição de A (agora com A já realocada)
+    if not pode_alocar(sol, problema, aula_b, slot_a, recurso_a, prof_b, cache, checar_regras_de_dominio):
+        # rollback completo
+        desalocar(sol, problema, aula_a)
+        alocar(sol, problema, aula_a, slot_a, recurso_a, prof_a)
+        alocar(sol, problema, aula_b, slot_b, recurso_b, prof_b)
+        return SwapResult(False, f"HARD falhou: {aula_b.id_aula} não pode ir para posição de {aula_a.id_aula}")
 
-    return SwapResult(True, "ok")
+    alocar(sol, problema, aula_b, slot_a, recurso_a, prof_b)
+    return SwapResult(True, None)

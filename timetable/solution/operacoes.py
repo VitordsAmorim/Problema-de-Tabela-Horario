@@ -131,7 +131,8 @@ def alocar(
 
     sol.ocupado_recurso[(t, recurso.codigo)] = aula.id_aula
     sol.ocupado_professor[(t, professor)] = aula.id_aula
-    sol.ocupado_curso[(t, aula.codigo_curso)] = aula.id_aula
+    if hasattr(sol, "ocupado_curso"):
+        sol.ocupado_curso[(t, aula.codigo_curso)] = aula.id_aula
 
     for cur in aula.curriculos:
         sol.ocupado_curriculo[(t, cur)] = aula.id_aula
@@ -169,7 +170,8 @@ def desalocar(sol: Solucao, problema: Problema, aula: Aula) -> None:
 
     sol.ocupado_recurso.pop((t, al.recurso.codigo), None)
     sol.ocupado_professor.pop((t, al.professor), None)
-    sol.ocupado_curso.pop((t, aula.codigo_curso), None)
+    if hasattr(sol, "ocupado_curso"):
+        sol.ocupado_curso.pop((t, aula.codigo_curso), None)
 
     for cur in aula.curriculos:
         sol.ocupado_curriculo.pop((t, cur), None)

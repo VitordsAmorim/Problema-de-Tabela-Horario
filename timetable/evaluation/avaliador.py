@@ -4,16 +4,27 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from timetable.constraints.hard_preprocess import HardCache
-from timetable.parsing.parser_ctt import Problema
 from timetable.models.aula import Aula
+from timetable.parsing.parser_ctt import Problema
+
+from timetable.evaluation.components import SoftResult
+from timetable.evaluation.estabilidade_sala import estabilidade_sala
+from timetable.evaluation.f_objetivo import combinar_softs
 
 
 @dataclass(frozen=True)
 class ResultadoAvaliacao:
+    # HARD
     hard_ok: bool
     violacoes_hard: List[str]
-    soft_total: float
-    soft_breakdown: Dict[str, float]
+
+    # SOFT (função objetivo)
+    objetivo: float  # soma ponderada (o que você vai minimizar)
+    soft_custos: Dict[str, float]  # custo ponderado por componente
+    soft_penalidades: Dict[str, float]  # penalidade "crua" por componente
+    soft_detalhes: Dict[str, Any]  # breakdown detalhado por componente
+
+    # stats gerais
     stats: Dict[str, Any]
 
 
@@ -29,16 +40,18 @@ class Avaliador:
         self.aulas = aulas
         self.aula_por_id: Dict[str, Aula] = {a.id_aula: a for a in aulas}
         self.cache = cache_hard
-        self.pesos = pesos_soft or {}
+        self.pesos_soft = pesos_soft or {}
 
     # -------------------- HARD --------------------
 
     def checar_hard(self, sol) -> Tuple[bool, List[str]]:
         viol: List[str] = []
 
-        # recurso/professor não podem repetir no mesmo (dia,periodo)
+        # conflitos no mesmo (dia,periodo)
         ocupado_recurso: set[Tuple[str, int, int]] = set()
         ocupado_prof: set[Tuple[str, int, int]] = set()
+        ocupado_curr: set[Tuple[str, int, int]] = set()
+        ocupado_curso: set[Tuple[str, int, int]] = set()
 
         indisps = self.cache.indisps if self.cache else None
         fixas_por_aula = self.cache.fixas_por_aula if self.cache else None
@@ -49,43 +62,59 @@ class Avaliador:
 
             aula = self.aula_por_id.get(id_aula)
             if aula is None:
-                viol.append(f"RF: Aula desconhecida no solucao: {id_aula}")
+                viol.append(f"RF: Aula desconhecida na solução: {id_aula}")
                 continue
 
             dia = al.slot.dia
             periodo = al.slot.periodo
             rec = al.recurso.codigo
+            prof = getattr(al, "professor", None)
 
-            # recurso
+            # RFt3: recurso não pode repetir no mesmo slot
             krec = (rec, dia, periodo)
             if krec in ocupado_recurso:
-                viol.append(f"RF: Recurso duplo | {rec} em ({dia},{periodo})")
+                viol.append(f"RFt3: Recurso duplo | {rec} em ({dia},{periodo})")
             else:
                 ocupado_recurso.add(krec)
 
-            # professor
-            prof = getattr(al, "professor", None)
+            # RFt2: professor não pode repetir no mesmo slot
             if prof:
                 kprof = (prof, dia, periodo)
                 if kprof in ocupado_prof:
-                    viol.append(f"RF: Professor duplo | {prof} em ({dia},{periodo})")
+                    viol.append(f"RFt2: Professor duplo | {prof} em ({dia},{periodo})")
                 else:
                     ocupado_prof.add(kprof)
 
-            # indisponibilidade curso
+            # RFt2: currículo não pode ter duas aulas no mesmo slot
+            for cur in getattr(aula, "curriculos", []):
+                kcur = (cur, dia, periodo)
+                if kcur in ocupado_curr:
+                    viol.append(f"RFt2: Currículo duplo | {cur} em ({dia},{periodo})")
+                else:
+                    ocupado_curr.add(kcur)
+
+            # RFt1: curso não pode ter duas aulas no mesmo slot
+            kcurso = (aula.codigo_curso, dia, periodo)
+            if kcurso in ocupado_curso:
+                viol.append(f"RFt1: Curso duplo | {aula.codigo_curso} em ({dia},{periodo})")
+            else:
+                ocupado_curso.add(kcurso)
+
+            # RFt4: indisponibilidade do curso
             if indisps is not None:
                 if (aula.codigo_curso, dia, periodo) in indisps:
-                    viol.append(f"RF: Indisp | {aula.codigo_curso} em ({dia},{periodo})")
+                    viol.append(f"RFt4: Indisp | {aula.codigo_curso} em ({dia},{periodo})")
 
-            # aula fixa
-            if fixas_por_aula is not None and id_aula in fixas_por_aula:
-                slot_fixo = fixas_por_aula[id_aula]
-                if slot_fixo.dia != dia or slot_fixo.periodo != periodo:
-                    viol.append(
-                        f"RF: Fixa | {id_aula} deveria ({slot_fixo.dia},{slot_fixo.periodo})"
-                    )
+            # RFt5: aula fixa
+            if fixas_por_aula is not None:
+                slot_fixo = fixas_por_aula.get(id_aula)
+                if slot_fixo is not None:
+                    if slot_fixo.dia != dia or slot_fixo.periodo != periodo:
+                        viol.append(
+                            f"RFt5: Fixa | {id_aula} deveria ({slot_fixo.dia},{slot_fixo.periodo})"
+                        )
 
-            # turno hard (se aula.turnos_curriculos não vazio)
+            # RFt7: turno HARD (hoje você está usando como hard; ok manter por enquanto)
             turnos = getattr(aula, "turnos_curriculos", [])
             if turnos:
                 ok = False
@@ -95,21 +124,36 @@ class Avaliador:
                         ok = True
                         break
                 if not ok:
-                    viol.append(f"RF: Turno | {id_aula} periodo={periodo} fora {turnos}")
+                    viol.append(f"RFt7: Turno | {id_aula} periodo={periodo} fora {turnos}")
 
         return (len(viol) == 0), viol
 
-    # -------------------- SOFT (vai abaixo) --------------------
+    # -------------------- SOFT --------------------
 
-    def custo_soft(self, sol) -> Tuple[float, Dict[str, float]]:
-        # placeholder: vamos implementar já a primeira soft abaixo
-        return 0.0, {}
+    def avaliar_soft(self, sol) -> Tuple[float, Dict[str, float], Dict[str, float], Dict[str, Any]]:
+        """
+        Avalia soft via componentes + função objetivo.
+        Retorna:
+            objetivo_total, custos_ponderados, penalidades_puras, detalhes
+        """
+        resultados: List[SoftResult] = []
+
+        # 1) estabilidade de sala
+        resultados.append(estabilidade_sala(sol, self.aula_por_id))
+
+        # (daqui a pouco você vai adicionar:)
+        # resultados.append(aulas_isoladas(...))
+        # resultados.append(janelas_professor(...))
+        # resultados.append(estabilidade_horario(...))
+        # resultados.append(optativas_turno(...))
+
+        return combinar_softs(resultados, pesos_soft=self.pesos_soft)
 
     # -------------------- FULL --------------------
 
     def avaliar(self, sol) -> ResultadoAvaliacao:
         hard_ok, viol = self.checar_hard(sol)
-        soft_total, breakdown = self.custo_soft(sol)
+        objetivo, soft_custos, soft_penalidades, soft_detalhes = self.avaliar_soft(sol)
 
         stats = {
             "total_aulas": len(self.aulas),
@@ -119,7 +163,9 @@ class Avaliador:
         return ResultadoAvaliacao(
             hard_ok=hard_ok,
             violacoes_hard=viol,
-            soft_total=soft_total,
-            soft_breakdown=breakdown,
+            objetivo=float(objetivo),
+            soft_custos=soft_custos,
+            soft_penalidades=soft_penalidades,
+            soft_detalhes=soft_detalhes,
             stats=stats,
         )

@@ -36,7 +36,7 @@ from timetable.utils.metrics import Timer
 from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
 from timetable.visualization.export_pipeline import exportar_pdfs
 
-from timetable.evaluation.avaliador import Avaliador
+from timetable.evaluation.avaliador import Avaliador 
 
 
 
@@ -126,7 +126,7 @@ def main() -> None:
     # de uma entidade do modelo de domínio.
     timer.start("Expansão de aulas")
     aulas = expandir_aulas(problema)
-    timer.stop("Parsing instância")
+    timer.stop("Expansão de aulas")
 
     print("\n--- EXPANSÃO DAS AULAS ---")
     print("Total de aulas:", len(aulas))
@@ -225,7 +225,7 @@ def main() -> None:
         problema,
         aulas,
         cache_hard=cache,
-        pesos_soft={"estabilidade_sala": 1.0},
+        pesos_soft={"estabilidade_sala": 5.0},
     )
     res = avaliador.avaliar(sol)
 
@@ -274,6 +274,23 @@ def main() -> None:
             "alocadas": sol.total_alocadas(),
             "nao_alocadas": len(falhas),
         },
+        "saidas": {
+            "por_sala": str(saidas.get("por_sala")),
+            "curriculos": str(saidas.get("curriculos")),
+            "professores": str(saidas.get("professores")),
+        },
+        "avaliacao": {
+            "hard_ok": res.hard_ok,
+            "violacoes_hard": res.violacoes_hard[:50],  # evita log gigante
+
+            # função objetivo (soma ponderada)
+            "objetivo": res.objetivo,
+
+            # soft detalhado
+            "soft_custos": res.soft_custos,               # custo ponderado por componente
+            "soft_penalidades": res.soft_penalidades,     # penalidade crua por componente
+            "soft_detalhes": res.soft_detalhes,           # breakdown completo
+        },
     }
 
     path_run = salvar_run_summary(
@@ -284,14 +301,6 @@ def main() -> None:
         salvar_latest=True,
         max_runs=MAX_RUN_LOGS,
     )
-
-    summary["avaliacao"] = {
-        "hard_ok": res.hard_ok,
-        "violacoes_hard": res.violacoes_hard[:50],  # evita log gigante
-        "soft_total": res.soft_total,
-        "soft_breakdown": res.soft_breakdown,
-    }
-
 
     if path_run is not None:
         print("Log da execução salvo em:", path_run)
