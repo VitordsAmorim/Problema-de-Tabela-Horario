@@ -8,7 +8,8 @@ from timetable.parsing.parser_ctt import Problema
 from timetable.solution.solucao import Solucao
 from timetable.constraints.hard_preprocess import HardCache
 
-from timetable.constraints.hard_checks import pode_alocar  # usa seu hard_checks.py
+# from timetable.constraints.hard_checks import pode_alocar  #  hard_checks.py
+from timetable.constraints.hard_checks import pode_alocar as pode_alocar_hard
 from timetable.solution.operacoes import alocar, desalocar  # operações na solução
 
 
@@ -56,7 +57,7 @@ def tentar_swap_completo(
     slot_b, recurso_b, prof_b = al_b.slot, al_b.recurso, al_b.professor
 
     # Se for exatamente o mesmo par (slot,recurso), o swap não muda nada
-    if (slot_a.dia == slot_b.dia) and (slot_a.periodo == slot_b.periodo) and (recurso_a.codigo == recurso_b.codigo):
+    if slot_a == slot_b and recurso_a.codigo == recurso_b.codigo:
         return SwapResult(False, "As duas aulas já estão no mesmo (slot,recurso)")
 
     # 1) remove as duas
@@ -64,7 +65,7 @@ def tentar_swap_completo(
     desalocar(sol, problema, aula_b)
 
     # 2) tenta A -> posição de B
-    if not pode_alocar(sol, problema, aula_a, slot_b, recurso_b, prof_a, cache, checar_regras_de_dominio):
+    if not pode_alocar_hard(sol, problema, aula_a, slot_b, recurso_b, prof_a, cache, checar_regras_de_dominio):
         # rollback
         alocar(sol, problema, aula_a, slot_a, recurso_a, prof_a)
         alocar(sol, problema, aula_b, slot_b, recurso_b, prof_b)
@@ -73,7 +74,7 @@ def tentar_swap_completo(
     alocar(sol, problema, aula_a, slot_b, recurso_b, prof_a)
 
     # 3) tenta B -> posição de A (agora com A já realocada)
-    if not pode_alocar(sol, problema, aula_b, slot_a, recurso_a, prof_b, cache, checar_regras_de_dominio):
+    if not pode_alocar_hard(sol, problema, aula_b, slot_a, recurso_a, prof_b, cache, checar_regras_de_dominio):
         # rollback completo
         desalocar(sol, problema, aula_a)
         alocar(sol, problema, aula_a, slot_a, recurso_a, prof_a)
