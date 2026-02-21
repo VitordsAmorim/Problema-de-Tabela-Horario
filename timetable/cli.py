@@ -37,7 +37,7 @@ from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
 from timetable.visualization.export_pipeline import exportar_pdfs
 
 from timetable.evaluation.avaliador import Avaliador
-from timetable.solver.busca_local import melhorar_por_swaps 
+from timetable.solver.busca_local import melhorar_busca_local 
 
 
 
@@ -71,6 +71,12 @@ def main() -> None:
     # ---------------------------------------------------------------------
     ENABLE_RUN_LOGS = True   # durante desenvolvimento: False
     MAX_RUN_LOGS = 2          # guarda só os últimos 20
+
+    # ---------------------------------------------------------------------
+    # CONFIG DE EXPORTAÇÃO DE PDFs (para acelerar testes)
+    # ---------------------------------------------------------------------
+    EXPORTAR_PDF_GULOSO = False      # exporta logo após o construtivo guloso
+    EXPORTAR_PDF_FINAL  = False      # exporta após a busca local
 
     # ---------------------------------------------------------------------
     # SEED + MÉTRICAS
@@ -219,6 +225,26 @@ def main() -> None:
 
 
     sol = resultado.solucao
+
+    # ---------------------------------------------------------------------
+    # PDFs - solução gulosa (antes da busca local)
+    # ---------------------------------------------------------------------
+    saidas_guloso = {}
+
+    if EXPORTAR_PDF_GULOSO:
+        timer.start("Exportando PDFs (guloso)")
+        print("\n--- EXPORTANDO GRADES (GULOSO) ---")
+
+        dir_pdf_base = raiz / "outputs" / "horarios_pdf"
+        dir_pdf_guloso = dir_pdf_base / "01_guloso"
+        saidas_guloso = exportar_pdfs(problema, aulas, sol, dir_pdf_guloso)
+
+        print("PDF[GULOSO] - Horário por sala:", saidas_guloso["por_sala"])
+        print("PDF[GULOSO] - Currículos:", saidas_guloso["curriculos"])
+        print("PDF[GULOSO] - Professores:", saidas_guloso["professores"])
+
+        timer.stop("Exportando PDFs (guloso)")
+
     falhas = resultado.falhas
 
     avaliador = Avaliador(
@@ -239,14 +265,16 @@ def main() -> None:
     timer.start("Busca local (swaps)")
     print("\n--- BUSCA LOCAL (SWAPS) ---")
 
-    bl = melhorar_por_swaps(
+    bl = melhorar_busca_local(
         sol=sol,
         problema=problema,
         aulas=aulas,
+        doms=doms,
         avaliador=avaliador,
         cache=cache,
-        max_iter=500,
-        vizinhanca_por_iter=4000,
+        max_iter=50,
+        vizinhanca_por_iter=400,
+        p_relocate=0.5,
         debug=True,
         checar_regras_de_dominio=True,
     )
@@ -260,6 +288,25 @@ def main() -> None:
     print(
         f"Swaps tentados={bl.swaps_tentados} | viáveis={bl.swaps_viaveis} | aceitos={bl.swaps_aceitos} | melhorias={bl.melhorias}"
     )
+
+    # ---------------------------------------------------------------------
+    # PDFs - solução final (após busca local)
+    # ---------------------------------------------------------------------
+    saidas_final = {}
+
+    if EXPORTAR_PDF_FINAL:
+        timer.start("Exportando PDFs (final)")
+        print("\n--- EXPORTANDO GRADES (FINAL) ---")
+
+        dir_pdf_base = raiz / "outputs" / "horarios_pdf"
+        dir_pdf_final = dir_pdf_base / "02_final"
+        saidas_final = exportar_pdfs(problema, aulas, sol, dir_pdf_final)
+
+        print("PDF[FINAL] - Horário por sala:", saidas_final["por_sala"])
+        print("PDF[FINAL] - Currículos:", saidas_final["curriculos"])
+        print("PDF[FINAL] - Professores:", saidas_final["professores"])
+
+        timer.stop("Exportando PDFs (final)")
 
     def print_estabilidade(det, titulo):
         if not det:
@@ -447,17 +494,17 @@ def main() -> None:
     # # 7) Exportação de PDFs (grades) para inspeção visual
     # # ---------------------------------------------------------------------
 
-    timer.start("Exportando PDFs")
-    print("\n--- EXPORTANDO GRADES ---")
+    # timer.start("Exportando PDFs")
+    # print("\n--- EXPORTANDO GRADES ---")
 
-    dir_pdf = raiz / "outputs" / "horarios_pdf"
-    saidas = exportar_pdfs(problema, aulas, sol, dir_pdf)
+    # dir_pdf = raiz / "outputs" / "horarios_pdf"
+    # saidas = exportar_pdfs(problema, aulas, sol, dir_pdf)
 
-    print("PDF - Horário por sala:", saidas["por_sala"])
-    print("PDF - Currículos:", saidas["curriculos"])
-    print("PDF - Professores:", saidas["professores"])
+    # print("PDF - Horário por sala:", saidas["por_sala"])
+    # print("PDF - Currículos:", saidas["curriculos"])
+    # print("PDF - Professores:", saidas["professores"])
 
-    timer.stop("Exportando PDFs")
+    # timer.stop("Exportando PDFs")
 
 
     # # ---------------------------------------------------------------------
@@ -475,9 +522,16 @@ def main() -> None:
             "nao_alocadas": len(falhas),
         },
         "saidas": {
-            "por_sala": str(saidas.get("por_sala")),
-            "curriculos": str(saidas.get("curriculos")),
-            "professores": str(saidas.get("professores")),
+            "guloso": {
+                "por_sala": str(saidas_guloso.get("por_sala", "")),
+                "curriculos": str(saidas_guloso.get("curriculos", "")),
+                "professores": str(saidas_guloso.get("professores", "")),
+            },
+            "final": {
+                "por_sala": str(saidas_final.get("por_sala", "")),
+                "curriculos": str(saidas_final.get("curriculos", "")),
+                "professores": str(saidas_final.get("professores", "")),
+            },
         },
         "avaliacao": {
             "antes": {

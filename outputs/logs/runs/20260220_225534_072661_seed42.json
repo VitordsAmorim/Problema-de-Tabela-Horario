@@ -1,14 +1,13 @@
 {
-  "run_id": "20260220_212827_125830_seed42",
+  "run_id": "20260220_225534_072661_seed42",
   "seed": 42,
   "instancia": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\brutos\\toy_UFES.ctt",
   "tempos_s": {
-    "Parsing instância": 0.0016923000002861954,
-    "Expansão de aulas": 6.740000389982015e-05,
-    "Construção de domínios": 0.000807099997473415,
-    "Construtivo guloso": 0.00246500000503147,
-    "Busca local (swaps)": 0.06640969999716617,
-    "Exportando PDFs": 3.8337135999972816
+    "Parsing instância": 0.0034387000050628558,
+    "Expansão de aulas": 0.00011600000289035961,
+    "Construção de domínios": 0.0016828000007080846,
+    "Construtivo guloso": 0.0029434000025503337,
+    "Busca local (swaps)": 0.02147279999917373
   },
   "resultado": {
     "total_aulas": 16,
@@ -16,9 +15,16 @@
     "nao_alocadas": 0
   },
   "saidas": {
-    "por_sala": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\horarios_por_sala.pdf",
-    "curriculos": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\grades_curriculos.pdf",
-    "professores": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\grades_professores.pdf"
+    "guloso": {
+      "por_sala": "",
+      "curriculos": "",
+      "professores": ""
+    },
+    "final": {
+      "por_sala": "",
+      "curriculos": "",
+      "professores": ""
+    }
   },
   "avaliacao": {
     "antes": {
@@ -39,22 +45,22 @@
     "depois": {
       "hard_ok": true,
       "violacoes_hard": [],
-      "objetivo": 10.0,
+      "objetivo": 8.0,
       "soft_custos": {
         "estabilidade_sala": 0.0,
         "janelas_professor": 0.0,
-        "estabilidade_horario": 10.0
+        "estabilidade_horario": 8.0
       },
       "soft_penalidades": {
         "estabilidade_sala": 0.0,
         "janelas_professor": 0.0,
-        "estabilidade_horario": 5.0
+        "estabilidade_horario": 4.0
       }
     },
     "busca_local": {
-      "melhorias": 0,
-      "swaps_tentados": 4000,
-      "swaps_viaveis": 392,
+      "melhorias": 1,
+      "swaps_tentados": 239,
+      "swaps_viaveis": 32,
       "swaps_aceitos": 0
     }
   }

@@ -2,62 +2,173 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
-from typing import Dict, List
+from typing import Dict, List, Optional, Tuple
 
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.solution.solucao import Solucao
 from timetable.constraints.hard_preprocess import HardCache
-from timetable.solver.moves import tentar_swap_completo  # seu módulo de swap completo
+from timetable.constraints.hard_checks import pode_alocar as pode_alocar_hard
+from timetable.solution.operacoes import alocar, desalocar
+from timetable.domain.dominio import OpcaoAlocacao
+
+# Swap completo (slot+recurso) com rollback interno
+from timetable.solver.moves import tentar_swap_completo
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
 
+
+# ---------------------------------------------------------------------
+# Resultados
+# ---------------------------------------------------------------------
 
 @dataclass
 class ResultadoBuscaLocal:
     avaliacao_inicial: ResultadoAvaliacao
     avaliacao_final: ResultadoAvaliacao
+
     melhorias: int
+    movimentos_tentados: int
+    movimentos_viaveis: int
+    movimentos_aceitos: int
+
     swaps_tentados: int
     swaps_viaveis: int
     swaps_aceitos: int
 
+    relocates_tentados: int
+    relocates_viaveis: int
+    relocates_aceitos: int
 
-def melhorar_por_swaps(
+
+# ---------------------------------------------------------------------
+# Relocate (move 1 aula para um slot vazio/compatível)
+# ---------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class RelocateResult:
+    ok: bool
+    motivo: Optional[str] = None
+
+
+def _tentar_relocate_preservando_professor(
+    sol: Solucao,
+    problema: Problema,
+    aula: Aula,
+    op: OpcaoAlocacao,
+    cache: HardCache,
+    *,
+    checar_regras_de_dominio: bool = True,
+) -> Tuple[RelocateResult, Optional[Tuple]]:
+    """
+    Tenta mover uma aula já alocada para (op.slot, op.recurso), preservando professor.
+    Retorna também o "estado anterior" necessário para rollback, se aplicável.
+    """
+    al_ant = sol.alocacoes.get(aula.id_aula)
+    if al_ant is None:
+        return RelocateResult(False, f"{aula.id_aula} não está alocada"), None
+
+    slot_ant, recurso_ant, prof_ant = al_ant.slot, al_ant.recurso, al_ant.professor
+
+    # Se não muda nada, não conta como viável
+    if slot_ant == op.slot and recurso_ant.codigo == op.recurso.codigo:
+        return RelocateResult(False, "Relocate não muda nada"), None
+
+    # remove
+    desalocar(sol, problema, aula)
+
+    # tenta alocar no novo lugar (HARD + regras de domínio)
+    ok = pode_alocar_hard(
+        sol,
+        problema,
+        aula,
+        op.slot,
+        op.recurso,
+        prof_ant,
+        cache,
+        checar_regras_de_dominio,
+    )
+
+    if not ok:
+        # rollback imediato
+        alocar(sol, problema, aula, slot_ant, recurso_ant, prof_ant)
+        return RelocateResult(False, "HARD falhou no relocate"), None
+
+    # confirma
+    alocar(sol, problema, aula, op.slot, op.recurso, prof_ant)
+
+    # estado anterior p/ rollback posterior (caso objetivo não melhore)
+    estado_anterior = (slot_ant, recurso_ant, prof_ant)
+    return RelocateResult(True, None), estado_anterior
+
+
+def _rollback_relocate(
+    sol: Solucao,
+    problema: Problema,
+    aula: Aula,
+    estado_anterior: Tuple,
+) -> None:
+    """
+    Faz rollback do relocate voltando a aula para (slot_ant, recurso_ant, prof_ant).
+    """
+    slot_ant, recurso_ant, prof_ant = estado_anterior
+    # remove de onde está agora e volta
+    desalocar(sol, problema, aula)
+    alocar(sol, problema, aula, slot_ant, recurso_ant, prof_ant)
+
+
+# ---------------------------------------------------------------------
+# Busca local (Swap + Relocate)
+# ---------------------------------------------------------------------
+
+def melhorar_busca_local(
     sol: Solucao,
     problema: Problema,
     aulas: List[Aula],
+    doms: Dict[str, List[OpcaoAlocacao]],
     avaliador: Avaliador,
     cache: HardCache,
     *,
-    max_iter: int = 50,
-    vizinhanca_por_iter: int = 400,
+    max_iter: int = 200,
+    vizinhanca_por_iter: int = 3000,
+    p_relocate: float = 0.6,
     eps: float = 1e-9,
     debug: bool = False,
     checar_regras_de_dominio: bool = True,
 ) -> ResultadoBuscaLocal:
     """
-    Busca local simples (Hill Climbing) usando movimentos de SWAP completo.
+    Busca local simples (Hill Climbing) usando dois movimentos:
+      - SWAP completo (slot+recurso) entre 2 aulas já alocadas;
+      - RELOCATE (mover 1 aula para (slot,recurso) do seu domínio), preservando professor.
 
-    - Gera pares aleatórios de aulas já alocadas.
-    - Tenta swap completo (slot+recurso) preservando professor.
-    - Se objetivo (soft) melhora, aceita; senão faz rollback (swap de volta).
+    Regra de aceitação:
+      - aceita apenas se o objetivo (soft ponderado) diminuir estritamente.
 
-    Para quando não encontra melhoria em uma iteração.
+    Observação:
+      - Swap já faz rollback interno quando HARD falha.
+      - Relocate faz rollback se HARD falha e também se a solução não melhorar.
     """
     aula_por_id: Dict[str, Aula] = {a.id_aula: a for a in aulas}
 
-    # aval inicial
+    def ids_alocadas() -> List[str]:
+        return list(sol.alocacoes.keys())
+
+    # Avaliação inicial
     best = avaliador.avaliar(sol)
     inicial = best
 
     melhorias = 0
+
+    movimentos_tentados = 0
+    movimentos_viaveis = 0
+    movimentos_aceitos = 0
+
     swaps_tentados = 0
     swaps_viaveis = 0
     swaps_aceitos = 0
 
-    def ids_alocadas() -> List[str]:
-        # solução guarda só alocadas; isso é o que queremos para swap
-        return list(sol.alocacoes.keys())
+    relocates_tentados = 0
+    relocates_viaveis = 0
+    relocates_aceitos = 0
 
     for it in range(1, max_iter + 1):
         ids = ids_alocadas()
@@ -67,47 +178,92 @@ def melhorar_por_swaps(
         melhorou_nessa_iter = False
 
         for _ in range(vizinhanca_por_iter):
-            swaps_tentados += 1
+            movimentos_tentados += 1
 
-            a_id, b_id = random.sample(ids, 2)
-            aula_a = aula_por_id.get(a_id)
-            aula_b = aula_por_id.get(b_id)
-            if aula_a is None or aula_b is None:
-                continue
+            # decide movimento
+            usar_relocate = (random.random() < p_relocate)
 
-            # tenta swap (HARD tem que respeitar)
-            r = tentar_swap_completo(
-                sol,
-                problema,
-                aula_a,
-                aula_b,
-                cache=cache,
-                checar_regras_de_dominio=checar_regras_de_dominio,
-            )
-            if not r.ok:
-                continue
+            if usar_relocate:
+                relocates_tentados += 1
 
-            swaps_viaveis += 1
+                a_id = random.choice(ids)
+                aula = aula_por_id.get(a_id)
+                if aula is None:
+                    continue
 
-            # avalia novo objetivo (soft ponderado)
-            novo = avaliador.avaliar(sol)
+                opcoes = doms.get(a_id, [])
+                if not opcoes:
+                    continue
 
-            if novo.objetivo < best.objetivo - eps:
-                # aceita
-                best = novo
-                melhorias += 1
-                swaps_aceitos += 1
-                melhorou_nessa_iter = True
+                # tenta guiar relocate para o período modal do curso (se existir)
+                curso = aula.codigo_curso
 
-                if debug:
-                    print(
-                        f"[BL] it={it:02d} melhora: objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} "
-                        f"(+{melhorias} melhorias)"
-                    )
-                break
+                # períodos atuais do curso na solução
+                periodos_atual = []
+                for id2, al2 in sol.alocacoes.items():
+                    a2 = aula_por_id.get(id2)
+                    if a2 and a2.codigo_curso == curso:
+                        periodos_atual.append(al2.slot.periodo)
+
+                periodo_alvo = None
+                if periodos_atual:
+                    from collections import Counter
+                    periodo_alvo = Counter(periodos_atual).most_common(1)[0][0]
+
+                if periodo_alvo is not None:
+                    opcoes_alvo = [op for op in opcoes if op.slot.periodo == periodo_alvo]
+                    if opcoes_alvo:
+                        op = random.choice(opcoes_alvo)
+                    else:
+                        op = random.choice(opcoes)
+                else:
+                    op = random.choice(opcoes)
+
+                res_rel, estado_ant = _tentar_relocate_preservando_professor(
+                    sol,
+                    problema,
+                    aula,
+                    op,
+                    cache,
+                    checar_regras_de_dominio=checar_regras_de_dominio,
+                )
+                if not res_rel.ok:
+                    continue
+
+                # Movimento viável (HARD ok)
+                movimentos_viaveis += 1
+                relocates_viaveis += 1
+
+                novo = avaliador.avaliar(sol)
+                if novo.objetivo < best.objetivo - eps:
+                    # aceita
+                    best = novo
+                    melhorias += 1
+                    movimentos_aceitos += 1
+                    relocates_aceitos += 1
+                    melhorou_nessa_iter = True
+
+                    if debug:
+                        print(f"[BL] it={it:03d} REL | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")
+                    break
+                else:
+                    # rollback objetivo
+                    if estado_ant is None:
+                        # não deveria acontecer, pois r.ok True implica estado_ant != None
+                        raise RuntimeError("Relocate ok sem estado anterior para rollback.")
+                    _rollback_relocate(sol, problema, aula, estado_ant)
+                    continue
+
             else:
-                # rollback: swap de volta (deve sempre funcionar)
-                back = tentar_swap_completo(
+                swaps_tentados += 1
+
+                a_id, b_id = random.sample(ids, 2)
+                aula_a = aula_por_id.get(a_id)
+                aula_b = aula_por_id.get(b_id)
+                if aula_a is None or aula_b is None:
+                    continue
+
+                res_swap = tentar_swap_completo(
                     sol,
                     problema,
                     aula_a,
@@ -115,15 +271,44 @@ def melhorar_por_swaps(
                     cache=cache,
                     checar_regras_de_dominio=checar_regras_de_dominio,
                 )
-                if not back.ok:
-                    # isso não deveria acontecer; se acontecer, é bug/inconsistência
-                    raise RuntimeError(
-                        f"Rollback do swap falhou ({aula_a.id_aula}, {aula_b.id_aula}): {back.motivo}"
+                if not res_swap.ok:
+                    continue    
+
+                # Movimento viável (HARD ok)
+                movimentos_viaveis += 1
+                swaps_viaveis += 1
+
+                novo = avaliador.avaliar(sol)
+                if novo.objetivo < best.objetivo - eps:
+                    # aceita
+                    best = novo
+                    melhorias += 1
+                    movimentos_aceitos += 1
+                    swaps_aceitos += 1
+                    melhorou_nessa_iter = True
+
+                    if debug:
+                        print(f"[BL] it={it:03d} SWP | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")
+                    break
+                else:
+                    # rollback: swap de volta (deve funcionar)
+                    back = tentar_swap_completo(
+                        sol,
+                        problema,
+                        aula_a,
+                        aula_b,
+                        cache=cache,
+                        checar_regras_de_dominio=checar_regras_de_dominio,
                     )
+                    if not back.ok:
+                        raise RuntimeError(
+                            f"Rollback do swap falhou ({aula_a.id_aula}, {aula_b.id_aula}): {back.motivo}"
+                        )
+                    continue
 
         if not melhorou_nessa_iter:
             if debug:
-                print(f"[BL] it={it:02d} sem melhoria -> para")
+                print(f"[BL] it={it:03d} sem melhoria -> para")
             break
 
     final = best
@@ -132,7 +317,13 @@ def melhorar_por_swaps(
         avaliacao_inicial=inicial,
         avaliacao_final=final,
         melhorias=melhorias,
+        movimentos_tentados=movimentos_tentados,
+        movimentos_viaveis=movimentos_viaveis,
+        movimentos_aceitos=movimentos_aceitos,
         swaps_tentados=swaps_tentados,
         swaps_viaveis=swaps_viaveis,
         swaps_aceitos=swaps_aceitos,
+        relocates_tentados=relocates_tentados,
+        relocates_viaveis=relocates_viaveis,
+        relocates_aceitos=relocates_aceitos,
     )
