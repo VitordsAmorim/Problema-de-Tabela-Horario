@@ -2,13 +2,13 @@ from __future__ import annotations
 
 import random
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.solution.solucao import Solucao
 from timetable.constraints.hard_preprocess import HardCache
-from timetable.moves import tentar_swap_completo  # seu módulo de swap completo
+from timetable.solver.moves import tentar_swap_completo  # seu módulo de swap completo
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
 
 

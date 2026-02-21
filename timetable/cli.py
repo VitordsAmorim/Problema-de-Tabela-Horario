@@ -36,7 +36,8 @@ from timetable.utils.metrics import Timer
 from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
 from timetable.visualization.export_pipeline import exportar_pdfs
 
-from timetable.evaluation.avaliador import Avaliador 
+from timetable.evaluation.avaliador import Avaliador
+from timetable.solver.busca_local import melhorar_por_swaps 
 
 
 
@@ -220,14 +221,213 @@ def main() -> None:
     sol = resultado.solucao
     falhas = resultado.falhas
 
-
     avaliador = Avaliador(
         problema,
         aulas,
         cache_hard=cache,
-        pesos_soft={"estabilidade_sala": 5.0},
+        pesos_soft={
+            "estabilidade_sala": 3.0,
+            "janelas_professor": 2.0,
+            "estabilidade_horario": 2.0,
+        },
     )
-    res = avaliador.avaliar(sol)
+
+    # Avaliação ANTES
+    res_antes = avaliador.avaliar(sol)
+
+    # ------------------ BUSCA LOCAL (SWAP + SOFT) ------------------
+    timer.start("Busca local (swaps)")
+    print("\n--- BUSCA LOCAL (SWAPS) ---")
+
+    bl = melhorar_por_swaps(
+        sol=sol,
+        problema=problema,
+        aulas=aulas,
+        avaliador=avaliador,
+        cache=cache,
+        max_iter=500,
+        vizinhanca_por_iter=4000,
+        debug=True,
+        checar_regras_de_dominio=True,
+    )
+    timer.stop("Busca local (swaps)")
+
+    # Avaliação DEPOIS
+    res = bl.avaliacao_final
+
+    print(f"Objetivo antes: {res_antes.objetivo:.4f}")
+    print(f"Objetivo depois: {res.objetivo:.4f}")
+    print(
+        f"Swaps tentados={bl.swaps_tentados} | viáveis={bl.swaps_viaveis} | aceitos={bl.swaps_aceitos} | melhorias={bl.melhorias}"
+    )
+
+    def print_estabilidade(det, titulo):
+        if not det:
+            return
+
+        print("\n" + "-"*60)
+        print(titulo)
+        print("-"*60)
+        print(f"{'Curso':<15} {'Qtd Salas':>10} {'Salas':>25}")
+        print("-"*60)
+
+        for curso, info in sorted(det.get("por_curso", {}).items()):
+            print(
+                f"{curso:<15} "
+                f"{info.get('qtd_salas', 0):>10} "
+                f"{str(info.get('salas_distintas', [])):>25}"
+            )
+
+        print("-"*60)
+        print(f"Penalidade total: {det.get('penalidade_total', 0)}")
+        print("-"*60)
+
+
+    print_estabilidade(
+        res_antes.soft_detalhes.get("estabilidade_sala"),
+        "ESTABILIDADE SALA (ANTES)"
+    )
+
+    print_estabilidade(
+        res.soft_detalhes.get("estabilidade_sala"),
+        "ESTABILIDADE SALA (DEPOIS)"
+    )
+
+    def print_estabilidade_horario(det, titulo):
+        if not det:
+            print(f"\n{titulo} - sem dados")
+            return
+
+        por_curso = det.get("por_curso", {})
+
+        print("\n" + "-"*70)
+        print(titulo)
+        print("-"*70)
+        print(f"{'Curso':<12} {'Períodos':>18} {'Moda':>6} {'Freq':>6} {'Pen':>6} {'FreqPorPer':>18}")
+        print("-"*70)
+
+        for curso, info in sorted(por_curso.items()):
+            periodos = info.get("periodos", [])
+            moda = info.get("periodo_modal", None)
+            freq = info.get("freq_modal", 0)
+            pen = info.get("penalidade", 0.0)
+            freq_map = info.get("freq_por_periodo", {})
+
+            print(
+                f"{curso:<12} "
+                f"{str(periodos):>18} "
+                f"{str(moda):>6} "
+                f"{freq:>6} "
+                f"{pen:>6.0f} "
+                f"{str(freq_map):>18}"
+            )
+
+        print("-"*70)
+        print(f"Penalidade total: {det.get('penalidade_total', 0.0)}")
+        print("-"*70)
+
+
+
+    print_estabilidade_horario(
+        res_antes.soft_detalhes.get("estabilidade_horario"),
+        "ESTABILIDADE HORÁRIO (ANTES)"
+    )
+    print_estabilidade_horario(
+        res.soft_detalhes.get("estabilidade_horario"),
+        "ESTABILIDADE HORÁRIO (DEPOIS)"
+    )
+
+
+
+
+
+
+
+
+    def print_janelas_professor(det, titulo):
+        if not det:
+            print(f"\n{titulo} - sem dados")
+            return
+
+        print("\n" + "="*70)
+        print(titulo)
+        print("="*70)
+
+        print(f"{'Professor':<15} {'Dia':>5} {'Períodos':>20} {'Gaps':>8}")
+        print("-"*70)
+
+        total_geral = 0
+
+        for prof, info in sorted(det.get("por_professor", {}).items()):
+            penalidade_prof = info.get("penalidade", 0)
+            total_geral += penalidade_prof
+
+            dias_info = info.get("dias", {})
+
+            for dia, dados in sorted(dias_info.items()):
+                periodos = dados.get("periodos", [])
+                gaps = dados.get("gaps", 0)
+
+                print(
+                    f"{prof:<15} "
+                    f"{dia:>5} "
+                    f"{str(periodos):>20} "
+                    f"{gaps:>8}"
+                )
+
+            print(f"{'':<15} {'':>5} {'Penalidade prof:':>20} {penalidade_prof:>8}")
+            print("-"*70)
+
+        print(f"{'TOTAL GERAL':<15} {'':>5} {'':>20} {total_geral:>8}")
+        print("="*70)
+
+    print("\n")
+    print_janelas_professor(
+        res_antes.soft_detalhes.get("janelas_professor"),
+        "JANELAS PROFESSOR (ANTES)"
+    )
+
+    print_janelas_professor(
+        res.soft_detalhes.get("janelas_professor"),
+        "JANELAS PROFESSOR (DEPOIS)"
+    )
+    print("\n")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    print("\n" + "="*70)
+    print("SOFT CONSTRAINTS - RESUMO")
+    print("="*70)
+
+    print(f"{'Componente':<25} {'Antes':>12} {'Depois':>12} {'Δ':>12}")
+    print("-"*70)
+
+    for nome in sorted(set(res_antes.soft_penalidades) | set(res.soft_penalidades)):
+        antes = res_antes.soft_penalidades.get(nome, 0)
+        depois = res.soft_penalidades.get(nome, 0)
+        delta = depois - antes
+
+        print(f"{nome:<25} {antes:>12.4f} {depois:>12.4f} {delta:>12.4f}")
+
+    print("-"*70)
+    print(f"{'OBJETIVO':<25} {res_antes.objetivo:>12.4f} {res.objetivo:>12.4f} {(res.objetivo - res_antes.objetivo):>12.4f}")
+    print("="*70)
+
+
+
+
+
 
 
     # ---------------------------------------------------------------------
@@ -280,16 +480,26 @@ def main() -> None:
             "professores": str(saidas.get("professores")),
         },
         "avaliacao": {
-            "hard_ok": res.hard_ok,
-            "violacoes_hard": res.violacoes_hard[:50],  # evita log gigante
-
-            # função objetivo (soma ponderada)
-            "objetivo": res.objetivo,
-
-            # soft detalhado
-            "soft_custos": res.soft_custos,               # custo ponderado por componente
-            "soft_penalidades": res.soft_penalidades,     # penalidade crua por componente
-            "soft_detalhes": res.soft_detalhes,           # breakdown completo
+            "antes": {
+                "hard_ok": res_antes.hard_ok,
+                "violacoes_hard": res_antes.violacoes_hard[:50],
+                "objetivo": res_antes.objetivo,
+                "soft_custos": res_antes.soft_custos,
+                "soft_penalidades": res_antes.soft_penalidades,
+            },
+            "depois": {
+                "hard_ok": res.hard_ok,
+                "violacoes_hard": res.violacoes_hard[:50],
+                "objetivo": res.objetivo,
+                "soft_custos": res.soft_custos,
+                "soft_penalidades": res.soft_penalidades,
+            },
+            "busca_local": {
+                "melhorias": bl.melhorias,
+                "swaps_tentados": bl.swaps_tentados,
+                "swaps_viaveis": bl.swaps_viaveis,
+                "swaps_aceitos": bl.swaps_aceitos,
+            },
         },
     }
 

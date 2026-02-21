@@ -11,6 +11,8 @@ from timetable.evaluation.components import SoftResult
 from timetable.evaluation.estabilidade_sala import estabilidade_sala
 from timetable.evaluation.f_objetivo import combinar_softs
 
+from timetable.evaluation.janelas_professor import janelas_professor
+from timetable.evaluation.estabilidade_horario import estabilidade_horario
 
 @dataclass(frozen=True)
 class ResultadoAvaliacao:
@@ -140,11 +142,17 @@ class Avaliador:
 
         # 1) estabilidade de sala
         resultados.append(estabilidade_sala(sol, self.aula_por_id))
+        
+        # 2) janelas por professor
+        resultados.append(janelas_professor(sol, self.aula_por_id, dias=self.problema.dias))
 
-        # (daqui a pouco você vai adicionar:)
+        # 3) estabilidade de horário de uma mesma disciplina
+        resultados.append(estabilidade_horario(sol, self.aula_por_id))
+        
+
+
+
         # resultados.append(aulas_isoladas(...))
-        # resultados.append(janelas_professor(...))
-        # resultados.append(estabilidade_horario(...))
         # resultados.append(optativas_turno(...))
 
         return combinar_softs(resultados, pesos_soft=self.pesos_soft)
