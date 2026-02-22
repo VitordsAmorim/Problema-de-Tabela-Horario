@@ -1,13 +1,15 @@
 {
-  "run_id": "20260220_225534_072661_seed42",
+  "run_id": "20260221_230721_482334_seed42",
   "seed": 42,
   "instancia": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\brutos\\toy_UFES.ctt",
   "tempos_s": {
-    "Parsing instância": 0.0034387000050628558,
-    "Expansão de aulas": 0.00011600000289035961,
-    "Construção de domínios": 0.0016828000007080846,
-    "Construtivo guloso": 0.0029434000025503337,
-    "Busca local (swaps)": 0.02147279999917373
+    "Parsing instância": 0.002093199989758432,
+    "Expansão de aulas": 0.00012019998393952847,
+    "Construção de domínios": 0.001490199996624142,
+    "Construtivo guloso": 0.0030829000170342624,
+    "Exportando PDFs (guloso)": 2.025718799995957,
+    "Tabu Search": 9.567022299976088,
+    "Exportando PDFs (final)": 1.9918739999993704
   },
   "resultado": {
     "total_aulas": 16,
@@ -16,14 +18,14 @@
   },
   "saidas": {
     "guloso": {
-      "por_sala": "",
-      "curriculos": "",
-      "professores": ""
+      "por_sala": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\01_guloso\\horarios_por_sala.pdf",
+      "curriculos": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\01_guloso\\grades_curriculos.pdf",
+      "professores": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\01_guloso\\grades_professores.pdf"
     },
     "final": {
-      "por_sala": "",
-      "curriculos": "",
-      "professores": ""
+      "por_sala": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\02_final\\horarios_por_sala.pdf",
+      "curriculos": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\02_final\\grades_curriculos.pdf",
+      "professores": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\02_final\\grades_professores.pdf"
     }
   },
   "avaliacao": {
@@ -45,23 +47,24 @@
     "depois": {
       "hard_ok": true,
       "violacoes_hard": [],
-      "objetivo": 8.0,
+      "objetivo": 4.0,
       "soft_custos": {
         "estabilidade_sala": 0.0,
         "janelas_professor": 0.0,
-        "estabilidade_horario": 8.0
+        "estabilidade_horario": 4.0
       },
       "soft_penalidades": {
         "estabilidade_sala": 0.0,
         "janelas_professor": 0.0,
-        "estabilidade_horario": 4.0
+        "estabilidade_horario": 2.0
       }
     },
-    "busca_local": {
-      "melhorias": 1,
-      "swaps_tentados": 239,
-      "swaps_viaveis": 32,
-      "swaps_aceitos": 0
+    "tabu_search": {
+      "iters": 200,
+      "vizinhanca_avaliada": 240000,
+      "movimentos_aplicados": 200,
+      "melhorias_best_global": 3,
+      "best_global_objetivo": 4.0
     }
   }
 }

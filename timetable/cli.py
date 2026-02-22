@@ -37,7 +37,9 @@ from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
 from timetable.visualization.export_pipeline import exportar_pdfs
 
 from timetable.evaluation.avaliador import Avaliador
-from timetable.solver.busca_local import melhorar_busca_local 
+# from timetable.solver.busca_local import melhorar_busca_local 
+
+from timetable.solver.tabu_search import tabu_search
 
 
 
@@ -75,8 +77,8 @@ def main() -> None:
     # ---------------------------------------------------------------------
     # CONFIG DE EXPORTAÇÃO DE PDFs (para acelerar testes)
     # ---------------------------------------------------------------------
-    EXPORTAR_PDF_GULOSO = False      # exporta logo após o construtivo guloso
-    EXPORTAR_PDF_FINAL  = False      # exporta após a busca local
+    EXPORTAR_PDF_GULOSO = True      # exporta logo após o construtivo guloso
+    EXPORTAR_PDF_FINAL  = True      # exporta após a busca local
 
     # ---------------------------------------------------------------------
     # SEED + MÉTRICAS
@@ -258,36 +260,80 @@ def main() -> None:
         },
     )
 
-    # Avaliação ANTES
+    # # Avaliação ANTES
+    # res_antes = avaliador.avaliar(sol)
+
+    # # ------------------ BUSCA LOCAL (SWAP + SOFT) ------------------
+    # timer.start("Busca local (swaps)")
+    # print("\n--- BUSCA LOCAL (SWAPS) ---")
+
+    # bl = melhorar_busca_local(
+    #     sol=sol,
+    #     problema=problema,
+    #     aulas=aulas,
+    #     doms=doms,
+    #     avaliador=avaliador,
+    #     cache=cache,
+    #     max_iter=50,
+    #     vizinhanca_por_iter=400,
+    #     p_relocate=0.5,
+    #     debug=True,
+    #     checar_regras_de_dominio=True,
+    # )
+    # timer.stop("Busca local (swaps)")
+
+    # # Avaliação DEPOIS
+    # res = bl.avaliacao_final
+
+    # print(f"Objetivo antes: {res_antes.objetivo:.4f}")
+    # print(f"Objetivo depois: {res.objetivo:.4f}")
+    # print(
+    #     f"Swaps tentados={bl.swaps_tentados} | viáveis={bl.swaps_viaveis} | aceitos={bl.swaps_aceitos} | melhorias={bl.melhorias}"
+    # )
+
+    timer.start("Tabu Search")
+    print("\n--- TABU SEARCH ---")
+
     res_antes = avaliador.avaliar(sol)
 
-    # ------------------ BUSCA LOCAL (SWAP + SOFT) ------------------
-    timer.start("Busca local (swaps)")
-    print("\n--- BUSCA LOCAL (SWAPS) ---")
-
-    bl = melhorar_busca_local(
+    tabu = tabu_search(
         sol=sol,
         problema=problema,
         aulas=aulas,
         doms=doms,
         avaliador=avaliador,
         cache=cache,
-        max_iter=50,
-        vizinhanca_por_iter=400,
-        p_relocate=0.5,
+        iters=200,
+        amostras_por_iter=1200,
+        tenure=25,
+        p_relocate=0.7,
         debug=True,
         checar_regras_de_dominio=True,
     )
-    timer.stop("Busca local (swaps)")
 
-    # Avaliação DEPOIS
-    res = bl.avaliacao_final
+    timer.stop("Tabu Search")
+
+    res = avaliador.avaliar(sol)
 
     print(f"Objetivo antes: {res_antes.objetivo:.4f}")
     print(f"Objetivo depois: {res.objetivo:.4f}")
     print(
-        f"Swaps tentados={bl.swaps_tentados} | viáveis={bl.swaps_viaveis} | aceitos={bl.swaps_aceitos} | melhorias={bl.melhorias}"
+        f"Tabu: iters={tabu.iters} | viz_avaliada={tabu.vizinhanca_avaliada} | "
+        f"mov_aplicados={tabu.movimentos_aplicados} | melhoras_best={tabu.melhorias_best_global}"
     )
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     # ---------------------------------------------------------------------
     # PDFs - solução final (após busca local)
@@ -548,11 +594,12 @@ def main() -> None:
                 "soft_custos": res.soft_custos,
                 "soft_penalidades": res.soft_penalidades,
             },
-            "busca_local": {
-                "melhorias": bl.melhorias,
-                "swaps_tentados": bl.swaps_tentados,
-                "swaps_viaveis": bl.swaps_viaveis,
-                "swaps_aceitos": bl.swaps_aceitos,
+            "tabu_search": {
+                "iters": tabu.iters,
+                "vizinhanca_avaliada": tabu.vizinhanca_avaliada,
+                "movimentos_aplicados": tabu.movimentos_aplicados,
+                "melhorias_best_global": tabu.melhorias_best_global,
+                "best_global_objetivo": tabu.avaliacao_best_global.objetivo,
             },
         },
     }

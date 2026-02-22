@@ -1,0 +1,70 @@
+{
+  "run_id": "20260221_230639_279739_seed42",
+  "seed": 42,
+  "instancia": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\brutos\\toy_UFES.ctt",
+  "tempos_s": {
+    "Parsing instância": 0.0014165000175125897,
+    "Expansão de aulas": 9.670000872574747e-05,
+    "Construção de domínios": 0.0008243999909609556,
+    "Construtivo guloso": 0.0014817999908700585,
+    "Exportando PDFs (guloso)": 1.9858728000253905,
+    "Tabu Search": 9.307322200009366,
+    "Exportando PDFs (final)": 1.9502540999965277
+  },
+  "resultado": {
+    "total_aulas": 16,
+    "alocadas": 16,
+    "nao_alocadas": 0
+  },
+  "saidas": {
+    "guloso": {
+      "por_sala": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\01_guloso\\horarios_por_sala.pdf",
+      "curriculos": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\01_guloso\\grades_curriculos.pdf",
+      "professores": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\01_guloso\\grades_professores.pdf"
+    },
+    "final": {
+      "por_sala": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\02_final\\horarios_por_sala.pdf",
+      "curriculos": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\02_final\\grades_curriculos.pdf",
+      "professores": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\02_final\\grades_professores.pdf"
+    }
+  },
+  "avaliacao": {
+    "antes": {
+      "hard_ok": true,
+      "violacoes_hard": [],
+      "objetivo": 10.0,
+      "soft_custos": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 10.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 5.0
+      }
+    },
+    "depois": {
+      "hard_ok": true,
+      "violacoes_hard": [],
+      "objetivo": 4.0,
+      "soft_custos": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 4.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 2.0
+      }
+    },
+    "tabu_search": {
+      "iters": 200,
+      "vizinhanca_avaliada": 240000,
+      "movimentos_aplicados": 200,
+      "melhorias_best_global": 3,
+      "best_global_objetivo": 4.0
+    }
+  }
+}
