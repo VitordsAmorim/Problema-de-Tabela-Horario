@@ -87,6 +87,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
+from timetable.visualization.prints_debug import print_debug_parser
 
 
 # ---------- Modelos (tenho que mover para timetable/models depois para ficar melhor organizado o código) ----------
@@ -229,14 +230,14 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
     header: Dict[str, str] = {}
 
-    cursos: Dict[str, Curso] = {}
-    salas:  Dict[str, Sala]  = {}
+    cursos:       Dict[str, Curso] = {}
+    salas:        Dict[str, Sala]  = {}
     laboratorios: Dict[str, Laboratorio] = {}
-    turnos: Dict[str, Turno] = {}
-    curriculos: Dict[str, Curriculo] = {}
-    aulas_fixas: List[AulaFixa]      = []
-    indisps: List[Indisponibilidade] = []
-    pesos:   List[int] = []
+    turnos:       Dict[str, Turno] = {}
+    curriculos:   Dict[str, Curriculo] = {}
+    aulas_fixas:  List[AulaFixa]      = []
+    indisps:      List[Indisponibilidade] = []
+    pesos:        List[int] = []
 
     # Para não “perder” conteúdo
     linhas_desconhecidas: List[Tuple[Optional[str], str]] = []
@@ -253,8 +254,8 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
     # --- HEADER: até a primeira seção (linha terminando com ':')
     while i < len(linhas) and not linhas[i].endswith(":"):
-        k, v = _parse_header_kv(linhas[i])
-        header[k] = v
+        key, v = _parse_header_kv(linhas[i])
+        header[key] = v
         i += 1
 
     # campos obrigatórios
@@ -498,39 +499,39 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
     # --------- Debug  ---------
 
-    if debug:
-        print("\n--- DEBUG PARSER CTT ---")
-        print("Arquivo:", path)
-        print("Instância:", nome)
-        print("Dias:", dias, "Períodos/dia:", periodos_por_dia, "Total:", dias * periodos_por_dia)
-        print("Seções vistas:", secoes_vistas)
-        print("Cursos:", len(cursos))
-        for cod in sorted(cursos.keys()):
-            c = cursos[cod]
-            print(
-                f"  {cod}: periodo={c.periodo}, professores={c.professores}, aulas={c.aulas}, "
-                f"min_dias={c.min_dias_trabalho}, alunos={c.alunos}, tipo={c.tipo}"
-            )
-        print("\nSalas:", len(salas), {k: v.capacidade for k, v in salas.items()})
-        print("Labs:", len(laboratorios), {k: v.capacidade for k, v in laboratorios.items()})
-        print("Turnos:", len(turnos), {k: (v.periodo_inicio, v.periodo_fim) for k, v in turnos.items()})
-        print(
-            "Currículos:", len(curriculos),
-            {
-                k: (v.turnos, v.cursos_obrigatorios, v.cursos_optativos)
-                for k, v in curriculos.items()
-            }
-        )
-        print("\nAulas fixas:", len(aulas_fixas), aulas_fixas[:10])
-        print("Indisp.:", len(indisps), indisps[:10])
-        print("Pesos:", len(pesos), pesos)
-        if linhas_desconhecidas:
-            print("\nLinhas desconhecidas (até 20):")
-            for s, ln in linhas_desconhecidas[:20]:
-                print(f"  secao={s!r} -> {ln!r}")
-        print("--- FIM DEBUG ---\n")
+    # if debug:
+    #     print("\n--- DEBUG PARSER CTT ---")
+    #     print("Arquivo:", path)
+    #     print("Instância:", nome)
+    #     print("Dias:", dias, "Períodos/dia:", periodos_por_dia, "Total:", dias * periodos_por_dia)
+    #     print("Seções vistas:", secoes_vistas)
+    #     print("Cursos:", len(cursos))
+    #     for cod in sorted(cursos.keys()):
+    #         c = cursos[cod]
+    #         print(
+    #             f"  {cod}: periodo={c.periodo}, professores={c.professores}, aulas={c.aulas}, "
+    #             f"min_dias={c.min_dias_trabalho}, alunos={c.alunos}, tipo={c.tipo}"
+    #         )
+    #     print("\nSalas:", len(salas), {k: v.capacidade for k, v in salas.items()})
+    #     print("Labs:", len(laboratorios), {k: v.capacidade for k, v in laboratorios.items()})
+    #     print("Turnos:", len(turnos), {k: (v.periodo_inicio, v.periodo_fim) for k, v in turnos.items()})
+    #     print(
+    #         "Currículos:", len(curriculos),
+    #         {
+    #             k: (v.turnos, v.cursos_obrigatorios, v.cursos_optativos)
+    #             for k, v in curriculos.items()
+    #         }
+    #     )
+    #     print("\nAulas fixas:", len(aulas_fixas), aulas_fixas[:10])
+    #     print("Indisp.:", len(indisps), indisps[:10])
+    #     print("Pesos:", len(pesos), pesos)
+    #     if linhas_desconhecidas:
+    #         print("\nLinhas desconhecidas (até 20):")
+    #         for s, ln in linhas_desconhecidas[:20]:
+    #             print(f"  secao={s!r} -> {ln!r}")
+    #     print("--- FIM DEBUG ---\n")
 
-    return Problema(
+    problema = Problema(
         nome=nome,
         dias=dias,
         periodos_por_dia=periodos_por_dia,
@@ -543,3 +544,13 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
         indisponibilidades=indisps,
         pesos=pesos,
     )
+
+    if debug:
+        print_debug_parser(
+            problema=problema,
+            caminho_arquivo=str(path),
+            secoes_vistas=secoes_vistas,
+            # linhas_desconhecidas=linhas_desconhecidas,
+        )
+
+    return problema

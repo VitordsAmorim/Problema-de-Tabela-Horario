@@ -1,15 +1,15 @@
 {
-  "run_id": "20260222_104142_734744_seed42",
+  "run_id": "20260222_112939_340197_seed42",
   "seed": 42,
   "instancia": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\brutos\\toy_UFES.ctt",
   "tempos_s": {
-    "Parsing instância": 0.02463450000504963,
-    "Expansão de aulas": 0.00022369998623616993,
-    "Construção de domínios": 0.003848299995297566,
-    "Construtivo guloso": 0.013979899988044053,
-    "Exportando PDFs (guloso)": 4.523426300002029,
-    "Tabu Search": 21.74910469999304,
-    "Exportando PDFs (final)": 1.9582183999882545
+    "Parsing instância": 0.005423299997346476,
+    "Expansão de aulas": 0.0001348000077996403,
+    "Construção de domínios": 0.0014502000121865422,
+    "Construtivo guloso": 0.0027325999981258065,
+    "Exportando PDFs (guloso)": 1.9632091000094078,
+    "Tabu Search": 22.564583599974867,
+    "Exportando PDFs (final)": 2.258440999983577
   },
   "resultado": {
     "total_aulas": 16,
