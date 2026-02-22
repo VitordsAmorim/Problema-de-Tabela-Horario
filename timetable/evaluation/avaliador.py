@@ -14,6 +14,8 @@ from timetable.evaluation.f_objetivo import combinar_softs
 from timetable.evaluation.janelas_professor import janelas_professor
 from timetable.evaluation.estabilidade_horario import estabilidade_horario
 
+from timetable.evaluation.compactacao_curriculo import compactacao_curriculo
+
 @dataclass(frozen=True)
 class ResultadoAvaliacao:
     # HARD
@@ -148,6 +150,15 @@ class Avaliador:
 
         # 3) estabilidade de horário de uma mesma disciplina
         resultados.append(estabilidade_horario(sol, self.aula_por_id))
+
+        # 4) compactacao do curriculo
+        resultados.append(compactacao_curriculo(
+            sol,
+            self.aula_por_id,
+            dias=self.problema.dias,
+            periodos_por_dia=self.problema.periodos_por_dia,
+    )
+)
         
 
 

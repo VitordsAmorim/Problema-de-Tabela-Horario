@@ -182,7 +182,7 @@ def tabu_search(
     tabu: Dict[TabuKey, int] = {}
 
     def tabu_ativo(key: TabuKey, it: int) -> bool:
-        return tabu.get(key, -1) >= it
+        return tabu.get(key, -1) > it
 
     def tabu_adicionar(key: TabuKey, it: int) -> None:
         # proíbe até it+tenure
@@ -193,6 +193,8 @@ def tabu_search(
     melhoras_best = 0
 
     for it in range(1, iters + 1):
+        tabu = {k: exp for k, exp in tabu.items() if exp >= it}
+
         ids = list(sol.alocacoes.keys())
         if len(ids) < 2:
             break

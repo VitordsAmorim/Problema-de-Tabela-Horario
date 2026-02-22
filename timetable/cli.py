@@ -37,8 +37,6 @@ from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
 from timetable.visualization.export_pipeline import exportar_pdfs
 
 from timetable.evaluation.avaliador import Avaliador
-# from timetable.solver.busca_local import melhorar_busca_local 
-
 from timetable.solver.tabu_search import tabu_search
 
 
@@ -254,42 +252,12 @@ def main() -> None:
         aulas,
         cache_hard=cache,
         pesos_soft={
-            "estabilidade_sala": 3.0,
-            "janelas_professor": 2.0,
-            "estabilidade_horario": 2.0,
+            "estabilidade_sala": 2.0,
+            "janelas_professor": 1.0,
+            "estabilidade_horario": 3.0,
+            "compactacao_curriculo": 1.0,
         },
     )
-
-    # # Avaliação ANTES
-    # res_antes = avaliador.avaliar(sol)
-
-    # # ------------------ BUSCA LOCAL (SWAP + SOFT) ------------------
-    # timer.start("Busca local (swaps)")
-    # print("\n--- BUSCA LOCAL (SWAPS) ---")
-
-    # bl = melhorar_busca_local(
-    #     sol=sol,
-    #     problema=problema,
-    #     aulas=aulas,
-    #     doms=doms,
-    #     avaliador=avaliador,
-    #     cache=cache,
-    #     max_iter=50,
-    #     vizinhanca_por_iter=400,
-    #     p_relocate=0.5,
-    #     debug=True,
-    #     checar_regras_de_dominio=True,
-    # )
-    # timer.stop("Busca local (swaps)")
-
-    # # Avaliação DEPOIS
-    # res = bl.avaliacao_final
-
-    # print(f"Objetivo antes: {res_antes.objetivo:.4f}")
-    # print(f"Objetivo depois: {res.objetivo:.4f}")
-    # print(
-    #     f"Swaps tentados={bl.swaps_tentados} | viáveis={bl.swaps_viaveis} | aceitos={bl.swaps_aceitos} | melhorias={bl.melhorias}"
-    # )
 
     timer.start("Tabu Search")
     print("\n--- TABU SEARCH ---")
@@ -304,9 +272,9 @@ def main() -> None:
         avaliador=avaliador,
         cache=cache,
         iters=200,
-        amostras_por_iter=1200,
-        tenure=25,
-        p_relocate=0.7,
+        amostras_por_iter=2000,
+        tenure=12,
+        p_relocate=0.6,
         debug=True,
         checar_regras_de_dominio=True,
     )
@@ -430,13 +398,6 @@ def main() -> None:
         "ESTABILIDADE HORÁRIO (DEPOIS)"
     )
 
-
-
-
-
-
-
-
     def print_janelas_professor(det, titulo):
         if not det:
             print(f"\n{titulo} - sem dados")
@@ -487,18 +448,6 @@ def main() -> None:
     print("\n")
 
 
-
-
-
-
-
-
-
-
-
-
-
-
     print("\n" + "="*70)
     print("SOFT CONSTRAINTS - RESUMO")
     print("="*70)
@@ -519,10 +468,6 @@ def main() -> None:
 
 
 
-
-
-
-
     # ---------------------------------------------------------------------
     # 6) Resumo do resultado no terminal
     # ---------------------------------------------------------------------
@@ -535,23 +480,6 @@ def main() -> None:
         print("\nExemplos de falhas:")
         for f in falhas[:10]:
             print(f" - {f.id_aula} | tentativas={f.tentativas} | motivo={f.motivo_exemplo}")
-
-    # # ---------------------------------------------------------------------
-    # # 7) Exportação de PDFs (grades) para inspeção visual
-    # # ---------------------------------------------------------------------
-
-    # timer.start("Exportando PDFs")
-    # print("\n--- EXPORTANDO GRADES ---")
-
-    # dir_pdf = raiz / "outputs" / "horarios_pdf"
-    # saidas = exportar_pdfs(problema, aulas, sol, dir_pdf)
-
-    # print("PDF - Horário por sala:", saidas["por_sala"])
-    # print("PDF - Currículos:", saidas["curriculos"])
-    # print("PDF - Professores:", saidas["professores"])
-
-    # timer.stop("Exportando PDFs")
-
 
     # # ---------------------------------------------------------------------
     # # 8) Resumo do que compoem o arquivo de log da execução
