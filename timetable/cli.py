@@ -38,7 +38,11 @@ from timetable.visualization.export_pipeline import exportar_pdfs
 
 from timetable.evaluation.avaliador import Avaliador
 from timetable.solver.tabu_search import tabu_search
-
+# from timetable.visualization.prints_soft import (
+#     print_compactacao_curriculo,
+#     print_optativas_turno,
+# )
+from timetable.visualization.prints_soft import print_softs_todas
 
 
 def main() -> None:
@@ -256,6 +260,7 @@ def main() -> None:
             "janelas_professor": 1.0,
             "estabilidade_horario": 3.0,
             "compactacao_curriculo": 1.0,
+            "optativas_turno": 1.0,
         },
     )
 
@@ -282,6 +287,9 @@ def main() -> None:
     timer.stop("Tabu Search")
 
     res = avaliador.avaliar(sol)
+
+    print_softs_todas(res_antes, res)
+    
 
     print(f"Objetivo antes: {res_antes.objetivo:.4f}")
     print(f"Objetivo depois: {res.objetivo:.4f}")
@@ -322,130 +330,150 @@ def main() -> None:
 
         timer.stop("Exportando PDFs (final)")
 
-    def print_estabilidade(det, titulo):
-        if not det:
-            return
+    # def print_estabilidade(det, titulo):
+    #     if not det:
+    #         return
 
-        print("\n" + "-"*60)
-        print(titulo)
-        print("-"*60)
-        print(f"{'Curso':<15} {'Qtd Salas':>10} {'Salas':>25}")
-        print("-"*60)
+    #     print("\n" + "-"*60)
+    #     print(titulo)
+    #     print("-"*60)
+    #     print(f"{'Curso':<15} {'Qtd Salas':>10} {'Salas':>25}")
+    #     print("-"*60)
 
-        for curso, info in sorted(det.get("por_curso", {}).items()):
-            print(
-                f"{curso:<15} "
-                f"{info.get('qtd_salas', 0):>10} "
-                f"{str(info.get('salas_distintas', [])):>25}"
-            )
+    #     for curso, info in sorted(det.get("por_curso", {}).items()):
+    #         print(
+    #             f"{curso:<15} "
+    #             f"{info.get('qtd_salas', 0):>10} "
+    #             f"{str(info.get('salas_distintas', [])):>25}"
+    #         )
 
-        print("-"*60)
-        print(f"Penalidade total: {det.get('penalidade_total', 0)}")
-        print("-"*60)
+    #     print("-"*60)
+    #     print(f"Penalidade total: {det.get('penalidade_total', 0)}")
+    #     print("-"*60)
+
+    # print(res.soft_detalhes.get("optativas_turno", {}).get("violacoes", []))
+
+    # print_estabilidade(
+    #     res_antes.soft_detalhes.get("estabilidade_sala"),
+    #     "ESTABILIDADE SALA (ANTES)"
+    # )
+
+    # print_estabilidade(
+    #     res.soft_detalhes.get("estabilidade_sala"),
+    #     "ESTABILIDADE SALA (DEPOIS)"
+    # )
+
+    # def print_estabilidade_horario(det, titulo):
+    #     if not det:
+    #         print(f"\n{titulo} - sem dados")
+    #         return
+
+    #     por_curso = det.get("por_curso", {})
+
+    #     print("\n" + "-"*70)
+    #     print(titulo)
+    #     print("-"*70)
+    #     print(f"{'Curso':<12} {'Períodos':>18} {'Moda':>6} {'Freq':>6} {'Pen':>6} {'FreqPorPer':>18}")
+    #     print("-"*70)
+
+    #     for curso, info in sorted(por_curso.items()):
+    #         periodos = info.get("periodos", [])
+    #         moda = info.get("periodo_modal", None)
+    #         freq = info.get("freq_modal", 0)
+    #         pen = info.get("penalidade", 0.0)
+    #         freq_map = info.get("freq_por_periodo", {})
+
+    #         print(
+    #             f"{curso:<12} "
+    #             f"{str(periodos):>18} "
+    #             f"{str(moda):>6} "
+    #             f"{freq:>6} "
+    #             f"{pen:>6.0f} "
+    #             f"{str(freq_map):>18}"
+    #         )
+
+    #     print("-"*70)
+    #     print(f"Penalidade total: {det.get('penalidade_total', 0.0)}")
+    #     print("-"*70)
 
 
-    print_estabilidade(
-        res_antes.soft_detalhes.get("estabilidade_sala"),
-        "ESTABILIDADE SALA (ANTES)"
-    )
 
-    print_estabilidade(
-        res.soft_detalhes.get("estabilidade_sala"),
-        "ESTABILIDADE SALA (DEPOIS)"
-    )
+    # print_estabilidade_horario(
+    #     res_antes.soft_detalhes.get("estabilidade_horario"),
+    #     "ESTABILIDADE HORÁRIO (ANTES)"
+    # )
+    # print_estabilidade_horario(
+    #     res.soft_detalhes.get("estabilidade_horario"),
+    #     "ESTABILIDADE HORÁRIO (DEPOIS)"
+    # )
 
-    def print_estabilidade_horario(det, titulo):
-        if not det:
-            print(f"\n{titulo} - sem dados")
-            return
+    # def print_janelas_professor(det, titulo):
+    #     if not det:
+    #         print(f"\n{titulo} - sem dados")
+    #         return
 
-        por_curso = det.get("por_curso", {})
+    #     print("\n" + "="*70)
+    #     print(titulo)
+    #     print("="*70)
 
-        print("\n" + "-"*70)
-        print(titulo)
-        print("-"*70)
-        print(f"{'Curso':<12} {'Períodos':>18} {'Moda':>6} {'Freq':>6} {'Pen':>6} {'FreqPorPer':>18}")
-        print("-"*70)
+    #     print(f"{'Professor':<15} {'Dia':>5} {'Períodos':>20} {'Gaps':>8}")
+    #     print("-"*70)
 
-        for curso, info in sorted(por_curso.items()):
-            periodos = info.get("periodos", [])
-            moda = info.get("periodo_modal", None)
-            freq = info.get("freq_modal", 0)
-            pen = info.get("penalidade", 0.0)
-            freq_map = info.get("freq_por_periodo", {})
+    #     total_geral = 0
 
-            print(
-                f"{curso:<12} "
-                f"{str(periodos):>18} "
-                f"{str(moda):>6} "
-                f"{freq:>6} "
-                f"{pen:>6.0f} "
-                f"{str(freq_map):>18}"
-            )
+    #     for prof, info in sorted(det.get("por_professor", {}).items()):
+    #         penalidade_prof = info.get("penalidade", 0)
+    #         total_geral += penalidade_prof
 
-        print("-"*70)
-        print(f"Penalidade total: {det.get('penalidade_total', 0.0)}")
-        print("-"*70)
+    #         dias_info = info.get("dias", {})
+
+    #         for dia, dados in sorted(dias_info.items()):
+    #             periodos = dados.get("periodos", [])
+    #             gaps = dados.get("gaps", 0)
+
+    #             print(
+    #                 f"{prof:<15} "
+    #                 f"{dia:>5} "
+    #                 f"{str(periodos):>20} "
+    #                 f"{gaps:>8}"
+    #             )
+
+    #         print(f"{'':<15} {'':>5} {'Penalidade prof:':>20} {penalidade_prof:>8}")
+    #         print("-"*70)
+
+    #     print(f"{'TOTAL GERAL':<15} {'':>5} {'':>20} {total_geral:>8}")
+    #     print("="*70)
+
+    # print("\n")
+    # print_janelas_professor(
+    #     res_antes.soft_detalhes.get("janelas_professor"),
+    #     "JANELAS PROFESSOR (ANTES)"
+    # )
+
+    # print_janelas_professor(
+    #     res.soft_detalhes.get("janelas_professor"),
+    #     "JANELAS PROFESSOR (DEPOIS)"
+    # )
+    # print("\n")
 
 
+    # print_compactacao_curriculo(
+    #     "Compactação Currículo (ANTES)",
+    #     res_antes.soft_detalhes.get("compactacao_curriculo"),
+    # )
+    # print_compactacao_curriculo(
+    #     "Compactação Currículo (DEPOIS)",
+    #     res.soft_detalhes.get("compactacao_curriculo"),
+    # )
 
-    print_estabilidade_horario(
-        res_antes.soft_detalhes.get("estabilidade_horario"),
-        "ESTABILIDADE HORÁRIO (ANTES)"
-    )
-    print_estabilidade_horario(
-        res.soft_detalhes.get("estabilidade_horario"),
-        "ESTABILIDADE HORÁRIO (DEPOIS)"
-    )
-
-    def print_janelas_professor(det, titulo):
-        if not det:
-            print(f"\n{titulo} - sem dados")
-            return
-
-        print("\n" + "="*70)
-        print(titulo)
-        print("="*70)
-
-        print(f"{'Professor':<15} {'Dia':>5} {'Períodos':>20} {'Gaps':>8}")
-        print("-"*70)
-
-        total_geral = 0
-
-        for prof, info in sorted(det.get("por_professor", {}).items()):
-            penalidade_prof = info.get("penalidade", 0)
-            total_geral += penalidade_prof
-
-            dias_info = info.get("dias", {})
-
-            for dia, dados in sorted(dias_info.items()):
-                periodos = dados.get("periodos", [])
-                gaps = dados.get("gaps", 0)
-
-                print(
-                    f"{prof:<15} "
-                    f"{dia:>5} "
-                    f"{str(periodos):>20} "
-                    f"{gaps:>8}"
-                )
-
-            print(f"{'':<15} {'':>5} {'Penalidade prof:':>20} {penalidade_prof:>8}")
-            print("-"*70)
-
-        print(f"{'TOTAL GERAL':<15} {'':>5} {'':>20} {total_geral:>8}")
-        print("="*70)
-
-    print("\n")
-    print_janelas_professor(
-        res_antes.soft_detalhes.get("janelas_professor"),
-        "JANELAS PROFESSOR (ANTES)"
-    )
-
-    print_janelas_professor(
-        res.soft_detalhes.get("janelas_professor"),
-        "JANELAS PROFESSOR (DEPOIS)"
-    )
-    print("\n")
+    # print_optativas_turno(
+    #     "Optativas no Turno (ANTES)",
+    #     res_antes.soft_detalhes.get("optativas_turno"),
+    # )
+    # print_optativas_turno(
+    #     "Optativas no Turno (DEPOIS)",
+    #     res.soft_detalhes.get("optativas_turno"),
+    # )
 
 
     print("\n" + "="*70)

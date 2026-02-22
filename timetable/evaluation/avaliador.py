@@ -16,6 +16,8 @@ from timetable.evaluation.estabilidade_horario import estabilidade_horario
 
 from timetable.evaluation.compactacao_curriculo import compactacao_curriculo
 
+from timetable.evaluation.optativas_turno import optativas_no_turno
+
 @dataclass(frozen=True)
 class ResultadoAvaliacao:
     # HARD
@@ -157,8 +159,17 @@ class Avaliador:
             self.aula_por_id,
             dias=self.problema.dias,
             periodos_por_dia=self.problema.periodos_por_dia,
-    )
-)
+            )
+        )
+
+        # RFc3. Optativas: As disciplinas optativas de um curriculo devem ser alocadas preferencialmente no turno do curso.
+        resultados.append(optativas_no_turno(
+                sol,
+                self.problema,
+                self.aula_por_id,
+                penalidade_por_aula=1.0,
+            )
+        )
         
 
 
