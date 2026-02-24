@@ -1,0 +1,3190 @@
+{
+  "run_id": "20260223_231152_452831_seed42",
+  "seed": 42,
+  "instancia": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\brutos\\ALG_20232.txt",
+  "tempos_s": {
+    "Parsing instância": 0.04255329997977242,
+    "Expansão de aulas": 0.0005766999674960971,
+    "Construção de domínios": 0.007343199977185577,
+    "Construtivo guloso": 0.0036275999736972153,
+    "Exportando PDFs (guloso)": 8.777157299977262,
+    "Tabu Search": 14.619961100048386,
+    "Exportando PDFs (final)": 6.185919900017325
+  },
+  "resultado": {
+    "total_aulas": 94,
+    "alocadas": 92,
+    "nao_alocadas": 2
+  },
+  "saidas": {
+    "guloso": {
+      "por_sala": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\01_guloso\\horarios_por_sala.pdf",
+      "curriculos": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\01_guloso\\grades_curriculos.pdf",
+      "professores": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\01_guloso\\grades_professores.pdf"
+    },
+    "final": {
+      "por_sala": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\02_final\\horarios_por_sala.pdf",
+      "curriculos": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\02_final\\grades_curriculos.pdf",
+      "professores": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\horarios_pdf\\02_final\\grades_professores.pdf"
+    }
+  },
+  "avaliacao": {
+    "antes": {
+      "hard_ok": true,
+      "violacoes_hard": [],
+      "objetivo": 124.0,
+      "soft_custos": {
+        "estabilidade_sala": 24.0,
+        "janelas_professor": 42.0,
+        "estabilidade_horario": 36.0,
+        "compactacao_curriculo": 20.0,
+        "optativas_turno": 2.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 12.0,
+        "janelas_professor": 42.0,
+        "estabilidade_horario": 12.0,
+        "compactacao_curriculo": 20.0,
+        "optativas_turno": 2.0
+      }
+    },
+    "depois": {
+      "hard_ok": true,
+      "violacoes_hard": [],
+      "objetivo": 35.0,
+      "soft_custos": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 11.0,
+        "estabilidade_horario": 18.0,
+        "compactacao_curriculo": 6.0,
+        "optativas_turno": 0.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 11.0,
+        "estabilidade_horario": 6.0,
+        "compactacao_curriculo": 6.0,
+        "optativas_turno": 0.0
+      }
+    },
+    "tabu_search": {
+      "iters": 200,
+      "vizinhanca_avaliada": 200000,
+      "movimentos_aplicados": 200,
+      "melhorias_best_global": 41,
+      "best_global_objetivo": 35.0
+    }
+  },
+  "solucoes": {
+    "gulosa": {
+      "total_aulas": 94,
+      "alocadas": 92,
+      "nao_alocadas": 2,
+      "alocacoes": [
+        {
+          "id_aula": "PORTINST#1",
+          "dia": 1,
+          "periodo": 5,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "AlexRosa",
+          "curso": "PORTINST",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "VGASI#1",
+          "dia": 1,
+          "periodo": 4,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Thiago",
+          "curso": "VGASI",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "VGASI#2",
+          "dia": 3,
+          "periodo": 4,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Thiago",
+          "curso": "VGASI",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "CALCA#1",
+          "dia": 0,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Andressa",
+          "curso": "CALCA",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "CALCA#2",
+          "dia": 2,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Andressa",
+          "curso": "CALCA",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "CALCA#3",
+          "dia": 4,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Andressa",
+          "curso": "CALCA",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "VGACC#1",
+          "dia": 1,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Thiago",
+          "curso": "VGACC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "VGACC#2",
+          "dia": 3,
+          "periodo": 3,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Thiago",
+          "curso": "VGACC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "INGLES#1",
+          "dia": 1,
+          "periodo": 0,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "AlexRosa",
+          "curso": "INGLES",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 50
+        },
+        {
+          "id_aula": "ESTBAS#1",
+          "dia": 0,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Maristela",
+          "curso": "ESTBAS",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "ESTBAS#2",
+          "dia": 3,
+          "periodo": 0,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Maristela",
+          "curso": "ESTBAS",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "ADMECOCC#1",
+          "dia": 1,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Gabriel",
+          "curso": "ADMECOCC",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "ADMECOCC#2",
+          "dia": 2,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Gabriel",
+          "curso": "ADMECOCC",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "ALGLIN#1",
+          "dia": 1,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Willer",
+          "curso": "ALGLIN",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ALGLIN#2",
+          "dia": 3,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Willer",
+          "curso": "ALGLIN",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ADMECOSI#2",
+          "dia": 3,
+          "periodo": 5,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Gabriel",
+          "curso": "ADMECOSI",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "CALCC#1",
+          "dia": 1,
+          "periodo": 3,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Bernardo",
+          "curso": "CALCC",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 30
+        },
+        {
+          "id_aula": "CALCC#2",
+          "dia": 4,
+          "periodo": 2,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Bernardo",
+          "curso": "CALCC",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 30
+        },
+        {
+          "id_aula": "FUNDFIS3#1",
+          "dia": 3,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Roberto",
+          "curso": "FUNDFIS3",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 25
+        },
+        {
+          "id_aula": "FUNDFIS3#2",
+          "dia": 4,
+          "periodo": 3,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Roberto",
+          "curso": "FUNDFIS3",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 25
+        },
+        {
+          "id_aula": "TOPESPII#1",
+          "dia": 4,
+          "periodo": 5,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "TOPESPII",
+          "curriculos": [
+            "SI_7",
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "ALGONUM#1",
+          "dia": 0,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Paulo",
+          "curso": "ALGONUM",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 15
+        },
+        {
+          "id_aula": "ALGONUM#2",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Paulo",
+          "curso": "ALGONUM",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 15
+        },
+        {
+          "id_aula": "INTROSI#1",
+          "dia": 0,
+          "periodo": 4,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Marcelo",
+          "curso": "INTROSI",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "LOGCOMP#1",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "LOGCOMP",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "LOGCOMP#2",
+          "dia": 4,
+          "periodo": 4,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "LOGCOMP",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "INTROINFO#1",
+          "dia": 0,
+          "periodo": 5,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "INTROINFO",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "INTROINFO#2",
+          "dia": 2,
+          "periodo": 5,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "INTROINFO",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "PROG1SI#1",
+          "dia": 3,
+          "periodo": 5,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "PROG1SI",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "INFOSOC#1",
+          "dia": 1,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Larice",
+          "curso": "INFOSOC",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "MATDISC#1",
+          "dia": 0,
+          "periodo": 0,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Edmar",
+          "curso": "MATDISC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 50
+        },
+        {
+          "id_aula": "MATDISC#2",
+          "dia": 2,
+          "periodo": 0,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Edmar",
+          "curso": "MATDISC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 50
+        },
+        {
+          "id_aula": "INTROCC#1",
+          "dia": 4,
+          "periodo": 0,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Bruno",
+          "curso": "INTROCC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "INTROCC#2",
+          "dia": 3,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Bruno",
+          "curso": "INTROCC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "PROG1CC#1",
+          "dia": 3,
+          "periodo": 0,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Marcelo",
+          "curso": "PROG1CC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "PROG1CC#2",
+          "dia": 0,
+          "periodo": 1,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Marcelo",
+          "curso": "PROG1CC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "ARQCOMP#1",
+          "dia": 4,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Alex",
+          "curso": "ARQCOMP",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "ARQCOMP#2",
+          "dia": 0,
+          "periodo": 3,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Alex",
+          "curso": "ARQCOMP",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "INTART#1",
+          "dia": 0,
+          "periodo": 0,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "INTART",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "INTART#2",
+          "dia": 1,
+          "periodo": 0,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "INTART",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "COMPCOMP#1",
+          "dia": 0,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "COMPCOMP",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "COMPCOMP#2",
+          "dia": 0,
+          "periodo": 5,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "COMPCOMP",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "SAD#1",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Simone",
+          "curso": "SAD",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "SAD#2",
+          "dia": 4,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Simone",
+          "curso": "SAD",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ENGSOFT#1",
+          "dia": 1,
+          "periodo": 5,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Bruno",
+          "curso": "ENGSOFT",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ENGSOFT#2",
+          "dia": 2,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Bruno",
+          "curso": "ENGSOFT",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ED1#1",
+          "dia": 3,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Paulo",
+          "curso": "ED1",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ED1#2",
+          "dia": 4,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Paulo",
+          "curso": "ED1",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 35
+        },
+        {
+          "id_aula": "BD#1",
+          "dia": 0,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "BD",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "BD#2",
+          "dia": 1,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "BD",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "IHC#1",
+          "dia": 3,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Simone",
+          "curso": "IHC",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "IHC#2",
+          "dia": 0,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Simone",
+          "curso": "IHC",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "OTMLIN#1",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Geraldo",
+          "curso": "OTMLIN",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "OTMLIN#2",
+          "dia": 4,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Geraldo",
+          "curso": "OTMLIN",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "PSS#1",
+          "dia": 1,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "PSS",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "PSS#2",
+          "dia": 2,
+          "periodo": 5,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "PSS",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "SOPER#1",
+          "dia": 3,
+          "periodo": 5,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "SOPER",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "SOPER#2",
+          "dia": 4,
+          "periodo": 5,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "SOPER",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "METPES#1",
+          "dia": 0,
+          "periodo": 0,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Larice",
+          "curso": "METPES",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "LOGCOMP2#1",
+          "dia": 1,
+          "periodo": 0,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Paulo",
+          "curso": "LOGCOMP2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "LOGCOMP2#2",
+          "dia": 2,
+          "periodo": 0,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Paulo",
+          "curso": "LOGCOMP2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "TEOCOMP#1",
+          "dia": 4,
+          "periodo": 0,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "TEOCOMP",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "S",
+          "alunos": 30
+        },
+        {
+          "id_aula": "TEOCOMP#2",
+          "dia": 1,
+          "periodo": 1,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "TEOCOMP",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "S",
+          "alunos": 30
+        },
+        {
+          "id_aula": "COMELET#1",
+          "dia": 0,
+          "periodo": 4,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "COMELET",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "COMELET#2",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "COMELET",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "SEGAUDSIS#1",
+          "dia": 1,
+          "periodo": 5,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Simone",
+          "curso": "SEGAUDSIS",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "SEGAUDSIS#2",
+          "dia": 2,
+          "periodo": 5,
+          "recurso": "lab6",
+          "tipo_recurso": "LAB",
+          "professor": "Simone",
+          "curso": "SEGAUDSIS",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "SISTDIS#1",
+          "dia": 3,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "SISTDIS",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "SISTDIS#2",
+          "dia": 4,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "SISTDIS",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "SISTSOFTLIV#1",
+          "dia": 1,
+          "periodo": 4,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "SISTSOFTLIV",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [
+            "SI_9"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "ED2#1",
+          "dia": 3,
+          "periodo": 0,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "ED2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "ED2#2",
+          "dia": 4,
+          "periodo": 0,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "ED2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "PROG2#1",
+          "dia": 0,
+          "periodo": 1,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Bruno",
+          "curso": "PROG2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "PROG2#2",
+          "dia": 1,
+          "periodo": 1,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Bruno",
+          "curso": "PROG2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "ENGREQ#1",
+          "dia": 0,
+          "periodo": 0,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "ENGREQ",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "ENGREQ#2",
+          "dia": 1,
+          "periodo": 0,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "ENGREQ",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "METOTIM#1",
+          "dia": 2,
+          "periodo": 0,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "METOTIM",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "METOTIM#2",
+          "dia": 2,
+          "periodo": 1,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "METOTIM",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "REDESCOMP#1",
+          "dia": 3,
+          "periodo": 1,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "REDESCOMP",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "REDESCOMP#2",
+          "dia": 4,
+          "periodo": 1,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "REDESCOMP",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "GERPROJSOFTW#1",
+          "dia": 2,
+          "periodo": 0,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "GERPROJSOFTW",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "GERPROJSOFTW#2",
+          "dia": 3,
+          "periodo": 0,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "GERPROJSOFTW",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "FUNDPROGWEB#1",
+          "dia": 4,
+          "periodo": 0,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "FUNDPROGWEB",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "FUNDPROGWEB#2",
+          "dia": 0,
+          "periodo": 1,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "FUNDPROGWEB",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "LINGPROG#1",
+          "dia": 0,
+          "periodo": 2,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "LINGPROG",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "LINGPROG#2",
+          "dia": 1,
+          "periodo": 2,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "LINGPROG",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "COMPILA#1",
+          "dia": 3,
+          "periodo": 1,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Rodrigo",
+          "curso": "COMPILA",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "COMPILA#2",
+          "dia": 4,
+          "periodo": 1,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Rodrigo",
+          "curso": "COMPILA",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "GERBD#1",
+          "dia": 0,
+          "periodo": 2,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Antonio",
+          "curso": "GERBD",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "GERBD#2",
+          "dia": 1,
+          "periodo": 2,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Antonio",
+          "curso": "GERBD",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "TOPESPIA#1",
+          "dia": 2,
+          "periodo": 0,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "TOPESPIA",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "TOPESPIA#2",
+          "dia": 3,
+          "periodo": 0,
+          "recurso": "lab6",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "TOPESPIA",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        }
+      ],
+      "nao_alocadas_ids": []
+    },
+    "final": {
+      "total_aulas": 94,
+      "alocadas": 92,
+      "nao_alocadas": 2,
+      "alocacoes": [
+        {
+          "id_aula": "SAD#1",
+          "dia": 4,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Simone",
+          "curso": "SAD",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "INTROINFO#1",
+          "dia": 3,
+          "periodo": 5,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "INTROINFO",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "VGASI#1",
+          "dia": 1,
+          "periodo": 4,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Thiago",
+          "curso": "VGASI",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "GERBD#2",
+          "dia": 1,
+          "periodo": 2,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Antonio",
+          "curso": "GERBD",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "PORTINST#1",
+          "dia": 1,
+          "periodo": 5,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "AlexRosa",
+          "curso": "PORTINST",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "PSS#2",
+          "dia": 1,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "PSS",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "MATDISC#2",
+          "dia": 4,
+          "periodo": 0,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Edmar",
+          "curso": "MATDISC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 50
+        },
+        {
+          "id_aula": "ED1#2",
+          "dia": 4,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Paulo",
+          "curso": "ED1",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 35
+        },
+        {
+          "id_aula": "METOTIM#2",
+          "dia": 4,
+          "periodo": 0,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "METOTIM",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "TOPESPIA#2",
+          "dia": 2,
+          "periodo": 5,
+          "recurso": "lab7",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "TOPESPIA",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "ESTBAS#1",
+          "dia": 0,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Maristela",
+          "curso": "ESTBAS",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "ALGONUM#2",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Paulo",
+          "curso": "ALGONUM",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 15
+        },
+        {
+          "id_aula": "ALGONUM#1",
+          "dia": 0,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Paulo",
+          "curso": "ALGONUM",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 15
+        },
+        {
+          "id_aula": "SOPER#2",
+          "dia": 4,
+          "periodo": 5,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "SOPER",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "VGACC#1",
+          "dia": 1,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Thiago",
+          "curso": "VGACC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "ED2#2",
+          "dia": 3,
+          "periodo": 1,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "ED2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "INGLES#1",
+          "dia": 1,
+          "periodo": 0,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "AlexRosa",
+          "curso": "INGLES",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 50
+        },
+        {
+          "id_aula": "GERPROJSOFTW#2",
+          "dia": 2,
+          "periodo": 0,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "GERPROJSOFTW",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "ADMECOCC#1",
+          "dia": 1,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Gabriel",
+          "curso": "ADMECOCC",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "TEOCOMP#1",
+          "dia": 3,
+          "periodo": 1,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "TEOCOMP",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "S",
+          "alunos": 30
+        },
+        {
+          "id_aula": "METOTIM#1",
+          "dia": 2,
+          "periodo": 0,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "METOTIM",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "COMPILA#1",
+          "dia": 0,
+          "periodo": 1,
+          "recurso": "lab7",
+          "tipo_recurso": "LAB",
+          "professor": "Rodrigo",
+          "curso": "COMPILA",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "PROG1CC#1",
+          "dia": 1,
+          "periodo": 1,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Marcelo",
+          "curso": "PROG1CC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "SISTDIS#2",
+          "dia": 4,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "SISTDIS",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "VGACC#2",
+          "dia": 3,
+          "periodo": 3,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Thiago",
+          "curso": "VGACC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "CALCC#2",
+          "dia": 4,
+          "periodo": 2,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Bernardo",
+          "curso": "CALCC",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 30
+        },
+        {
+          "id_aula": "CALCA#2",
+          "dia": 2,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Andressa",
+          "curso": "CALCA",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "REDESCOMP#1",
+          "dia": 2,
+          "periodo": 1,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "REDESCOMP",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "ED1#1",
+          "dia": 3,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Paulo",
+          "curso": "ED1",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ARQCOMP#1",
+          "dia": 2,
+          "periodo": 3,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Alex",
+          "curso": "ARQCOMP",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "OTMLIN#2",
+          "dia": 3,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Geraldo",
+          "curso": "OTMLIN",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "COMELET#1",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "COMELET",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "OTMLIN#1",
+          "dia": 4,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Geraldo",
+          "curso": "OTMLIN",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "FUNDPROGWEB#1",
+          "dia": 0,
+          "periodo": 3,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "FUNDPROGWEB",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "SEGAUDSIS#2",
+          "dia": 1,
+          "periodo": 5,
+          "recurso": "lab6",
+          "tipo_recurso": "LAB",
+          "professor": "Simone",
+          "curso": "SEGAUDSIS",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "SISTDIS#1",
+          "dia": 3,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "SISTDIS",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "COMELET#2",
+          "dia": 0,
+          "periodo": 4,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "COMELET",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "VGASI#2",
+          "dia": 3,
+          "periodo": 4,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Thiago",
+          "curso": "VGASI",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "CALCA#1",
+          "dia": 0,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Andressa",
+          "curso": "CALCA",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "COMPCOMP#1",
+          "dia": 0,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "COMPCOMP",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "CALCC#1",
+          "dia": 1,
+          "periodo": 3,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Bernardo",
+          "curso": "CALCC",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 30
+        },
+        {
+          "id_aula": "LINGPROG#2",
+          "dia": 0,
+          "periodo": 2,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "LINGPROG",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "ADMECOSI#2",
+          "dia": 3,
+          "periodo": 5,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Gabriel",
+          "curso": "ADMECOSI",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "GERPROJSOFTW#1",
+          "dia": 0,
+          "periodo": 0,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "GERPROJSOFTW",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "INFOSOC#1",
+          "dia": 1,
+          "periodo": 4,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Larice",
+          "curso": "INFOSOC",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "SISTSOFTLIV#1",
+          "dia": 4,
+          "periodo": 4,
+          "recurso": "lab6",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "SISTSOFTLIV",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [
+            "SI_9"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "CALCA#3",
+          "dia": 4,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Andressa",
+          "curso": "CALCA",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 55
+        },
+        {
+          "id_aula": "ARQCOMP#2",
+          "dia": 0,
+          "periodo": 3,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Alex",
+          "curso": "ARQCOMP",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "INTROSI#1",
+          "dia": 4,
+          "periodo": 5,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Marcelo",
+          "curso": "INTROSI",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "ADMECOCC#2",
+          "dia": 2,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Gabriel",
+          "curso": "ADMECOCC",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "MATDISC#1",
+          "dia": 0,
+          "periodo": 0,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Edmar",
+          "curso": "MATDISC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 50
+        },
+        {
+          "id_aula": "INTROINFO#2",
+          "dia": 2,
+          "periodo": 5,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "INTROINFO",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "PROG1CC#2",
+          "dia": 0,
+          "periodo": 1,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Marcelo",
+          "curso": "PROG1CC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "SOPER#1",
+          "dia": 3,
+          "periodo": 5,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "SOPER",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "ALGLIN#2",
+          "dia": 3,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Willer",
+          "curso": "ALGLIN",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "LOGCOMP2#2",
+          "dia": 2,
+          "periodo": 2,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Paulo",
+          "curso": "LOGCOMP2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "FUNDFIS3#2",
+          "dia": 4,
+          "periodo": 3,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Roberto",
+          "curso": "FUNDFIS3",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 25
+        },
+        {
+          "id_aula": "IHC#1",
+          "dia": 0,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Simone",
+          "curso": "IHC",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "ED2#1",
+          "dia": 1,
+          "periodo": 1,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "ED2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "PROG2#2",
+          "dia": 4,
+          "periodo": 0,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Bruno",
+          "curso": "PROG2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "TOPESPII#1",
+          "dia": 4,
+          "periodo": 5,
+          "recurso": "lab7",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "TOPESPII",
+          "curriculos": [
+            "SI_7",
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "IHC#2",
+          "dia": 1,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Simone",
+          "curso": "IHC",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "LINGPROG#1",
+          "dia": 1,
+          "periodo": 2,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "LINGPROG",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "ESTBAS#2",
+          "dia": 3,
+          "periodo": 0,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Maristela",
+          "curso": "ESTBAS",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "PROG2#1",
+          "dia": 3,
+          "periodo": 0,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Bruno",
+          "curso": "PROG2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "TOPESPIA#1",
+          "dia": 0,
+          "periodo": 5,
+          "recurso": "lab7",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "TOPESPIA",
+          "curriculos": [
+            "SI_9"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "INTART#2",
+          "dia": 3,
+          "periodo": 0,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "INTART",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "LOGCOMP#1",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "LOGCOMP",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "GERBD#1",
+          "dia": 0,
+          "periodo": 2,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Antonio",
+          "curso": "GERBD",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "FUNDPROGWEB#2",
+          "dia": 1,
+          "periodo": 3,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Gio",
+          "curso": "FUNDPROGWEB",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "TEOCOMP#2",
+          "dia": 1,
+          "periodo": 1,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "TEOCOMP",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "S",
+          "alunos": 30
+        },
+        {
+          "id_aula": "LOGCOMP2#1",
+          "dia": 1,
+          "periodo": 2,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Paulo",
+          "curso": "LOGCOMP2",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "PSS#1",
+          "dia": 2,
+          "periodo": 5,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "PSS",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "SEGAUDSIS#1",
+          "dia": 2,
+          "periodo": 5,
+          "recurso": "lab6",
+          "tipo_recurso": "LAB",
+          "professor": "Simone",
+          "curso": "SEGAUDSIS",
+          "curriculos": [
+            "SI_7"
+          ],
+          "obrig": [
+            "SI_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "BD#2",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "BD",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "INTROCC#2",
+          "dia": 3,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Bruno",
+          "curso": "INTROCC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "PROG1SI#1",
+          "dia": 0,
+          "periodo": 5,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Dayan",
+          "curso": "PROG1SI",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "INTART#1",
+          "dia": 1,
+          "periodo": 0,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Jacson",
+          "curso": "INTART",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 40
+        },
+        {
+          "id_aula": "INTROCC#1",
+          "dia": 4,
+          "periodo": 1,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Bruno",
+          "curso": "INTROCC",
+          "curriculos": [
+            "CC_1"
+          ],
+          "obrig": [
+            "CC_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 40
+        },
+        {
+          "id_aula": "BD#1",
+          "dia": 0,
+          "periodo": 4,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Alex",
+          "curso": "BD",
+          "curriculos": [
+            "SI_5"
+          ],
+          "obrig": [
+            "SI_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "REDESCOMP#2",
+          "dia": 4,
+          "periodo": 1,
+          "recurso": "lab1",
+          "tipo_recurso": "LAB",
+          "professor": "Helder",
+          "curso": "REDESCOMP",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "FUNDFIS3#1",
+          "dia": 3,
+          "periodo": 2,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Roberto",
+          "curso": "FUNDFIS3",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 25
+        },
+        {
+          "id_aula": "ALGLIN#1",
+          "dia": 1,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Willer",
+          "curso": "ALGLIN",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "SAD#2",
+          "dia": 2,
+          "periodo": 4,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Simone",
+          "curso": "SAD",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ENGSOFT#1",
+          "dia": 1,
+          "periodo": 5,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Bruno",
+          "curso": "ENGSOFT",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 35
+        },
+        {
+          "id_aula": "LOGCOMP#2",
+          "dia": 4,
+          "periodo": 4,
+          "recurso": "S4",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "LOGCOMP",
+          "curriculos": [
+            "SI_1"
+          ],
+          "obrig": [
+            "SI_1"
+          ],
+          "tipo_aula": "S",
+          "alunos": 60
+        },
+        {
+          "id_aula": "COMPILA#2",
+          "dia": 3,
+          "periodo": 1,
+          "recurso": "lab7",
+          "tipo_recurso": "LAB",
+          "professor": "Rodrigo",
+          "curso": "COMPILA",
+          "curriculos": [
+            "CC_7"
+          ],
+          "obrig": [
+            "CC_7"
+          ],
+          "tipo_aula": "L",
+          "alunos": 20
+        },
+        {
+          "id_aula": "COMPCOMP#2",
+          "dia": 0,
+          "periodo": 5,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Juliana",
+          "curso": "COMPCOMP",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ENGREQ#2",
+          "dia": 2,
+          "periodo": 2,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "ENGREQ",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "ENGSOFT#2",
+          "dia": 2,
+          "periodo": 5,
+          "recurso": "lab3",
+          "tipo_recurso": "LAB",
+          "professor": "Bruno",
+          "curso": "ENGSOFT",
+          "curriculos": [
+            "SI_3"
+          ],
+          "obrig": [
+            "SI_3"
+          ],
+          "tipo_aula": "L",
+          "alunos": 35
+        },
+        {
+          "id_aula": "ENGREQ#1",
+          "dia": 3,
+          "periodo": 2,
+          "recurso": "lab2",
+          "tipo_recurso": "LAB",
+          "professor": "Clayton",
+          "curso": "ENGREQ",
+          "curriculos": [
+            "CC_5"
+          ],
+          "obrig": [
+            "CC_5"
+          ],
+          "tipo_aula": "L",
+          "alunos": 30
+        },
+        {
+          "id_aula": "METPES#1",
+          "dia": 4,
+          "periodo": 1,
+          "recurso": "S9",
+          "tipo_recurso": "SALA",
+          "professor": "Larice",
+          "curso": "METPES",
+          "curriculos": [
+            "CC_3"
+          ],
+          "obrig": [
+            "CC_3"
+          ],
+          "tipo_aula": "S",
+          "alunos": 35
+        }
+      ],
+      "nao_alocadas_ids": []
+    }
+  }
+}

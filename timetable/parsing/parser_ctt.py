@@ -95,7 +95,7 @@ from timetable.visualization.prints_debug import print_debug_parser
 @dataclass(frozen=True)
 class Curso:
     codigo: str
-    periodo: int                 # o 2º campo (ex.: 1, 2, ...)
+    n_prof : int                 # o 2º campo (ex.: 1, 2, ...)
     professores: List[str]       # pode ter espaços
     aulas: int                   # nº de aulas
     min_dias_trabalho: int
@@ -274,30 +274,54 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
         if secao == "CURSOS":
             partes = linha.split()
-            if len(partes) < 7:
-                raise ValueError(f"Linha inválida em CURSOS: {linha!r}")
+            if len(partes) < 6:
+                raise ValueError(f"Linha inválida em CURSOS (muito curta): {linha!r}")
 
             codigo = partes[0]
             if codigo in cursos:
                 raise ValueError(f"Curso duplicado em CURSOS: {codigo!r}")
 
-            periodo  = int(partes[1])
-            tipo     = partes[-1]
-            alunos   = int(partes[-2])
-            min_dias = int(partes[-3])
-            aulas    = int(partes[-4])
+            # Formato NOVO (único aceito):
+            # <curso> <n_prof> <prof1 ... profN> <aulas> <min_dias> <alunos> <tipo>
 
-            # professor = " ".join(partes[2:-4]).strip() or "N/A"
-            tokens_prof = partes[2:-4]
-            if not tokens_prof:
-                professores = ["N/A"]
-            else:
-                # Regra UFES: múltiplos tokens = múltiplos professores possíveis
-                professores = tokens_prof
+            try:
+                n_prof = int(partes[1])
+            except ValueError as e:
+                raise ValueError(
+                    f"CURSOS {codigo}: n_prof inválido (2º token precisa ser int), veio: {partes[1]!r} | linha={linha!r}"
+                ) from e
 
+            if n_prof <= 0:
+                raise ValueError(f"CURSOS {codigo}: n_prof deve ser >= 1, veio {n_prof} | linha={linha!r}")
+
+            # total esperado de tokens = 1 (curso) + 1 (n_prof) + n_prof (nomes) + 4 (aulas, min_dias, alunos, tipo)
+            esperado = 1 + 1 + n_prof + 4
+            if len(partes) != esperado:
+                raise ValueError(
+                    f"CURSOS {codigo}: quantidade de tokens inválida. "
+                    f"Esperado {esperado} (= 2 + {n_prof} + 4), veio {len(partes)} | linha={linha!r}"
+                )
+
+            professores = partes[2 : 2 + n_prof]
+
+            try:
+                aulas = int(partes[2 + n_prof])
+                min_dias = int(partes[3 + n_prof])
+                alunos = int(partes[4 + n_prof])
+            except ValueError as e:
+                raise ValueError(
+                    f"CURSOS {codigo}: campos finais inválidos (aulas/min_dias/alunos precisam ser int) | linha={linha!r}"
+                ) from e
+
+            tipo = partes[5 + n_prof]
+            if tipo not in ("S", "L"):
+                raise ValueError(f"CURSOS {codigo}: tipo inválido (esperado 'S' ou 'L'), veio {tipo!r} | linha={linha!r}")
+
+            # Observação: no formato novo NÃO existe "periodo".
+            # Para manter compatibilidade com o restante do código, setamos 1 (ou 0, se preferir).
             cursos[codigo] = Curso(
-                codigo =codigo,
-                periodo=periodo,
+                codigo=codigo,
+                n_prof=n_prof,
                 professores=professores,
                 aulas=aulas,
                 min_dias_trabalho=min_dias,

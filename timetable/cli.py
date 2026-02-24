@@ -43,6 +43,8 @@ from timetable.solver.tabu_search import tabu_search
 #     print_optativas_turno,
 # )
 from timetable.visualization.prints_soft import print_softs_todas
+from timetable.utils.solution_serializer import serializar_solucao
+import copy
 
 
 def main() -> None:
@@ -102,7 +104,8 @@ def main() -> None:
     raiz = Path(__file__).resolve().parent.parent
 
     # Instância de entrada
-    caminho_instancia = raiz / "data" / "brutos" / "toy_UFES.ctt"
+    # caminho_instancia = raiz / "data" / "brutos" / "toy_UFES.ctt"
+    caminho_instancia = raiz / "data" / "brutos" / "ALG_20232.txt"
 
     print("Lendo:", caminho_instancia)
     print("Existe:", caminho_instancia.exists(), "\n")
@@ -143,30 +146,30 @@ def main() -> None:
     print("Total de aulas:", len(aulas))
     print()
 
-    W_ID     = max(len(a.id_aula) for a in aulas)
-    W_CURSO  = max(len(a.codigo_curso) for a in aulas)
-    W_PROF   = max(len(str(a.professores)) for a in aulas)
-    W_TIPO   = 4
-    W_ALUNOS = max(len(str(a.alunos)) for a in aulas)
-    W_CURR   = max(len(str(a.curriculos)) for a in aulas)
-    W_OBRIG  = max(len(str(getattr(a, "curriculos_obrigatorios", []))) for a in aulas)
-    # W_OPT    = max(len(str(getattr(a, "curriculos_optativos", []))) for a in aulas)
-    W_TURNO  = max(len(str(getattr(a, "turnos_curriculos", []))) for a in aulas)
-    W_FIXA   = 5  # True/False
+    # W_ID     = max(len(a.id_aula) for a in aulas)
+    # W_CURSO  = max(len(a.codigo_curso) for a in aulas)
+    # W_PROF   = max(len(str(a.professores)) for a in aulas)
+    # W_TIPO   = 4
+    # W_ALUNOS = max(len(str(a.alunos)) for a in aulas)
+    # W_CURR   = max(len(str(a.curriculos)) for a in aulas)
+    # W_OBRIG  = max(len(str(getattr(a, "curriculos_obrigatorios", []))) for a in aulas)
+    # # W_OPT    = max(len(str(getattr(a, "curriculos_optativos", []))) for a in aulas)
+    # W_TURNO  = max(len(str(getattr(a, "turnos_curriculos", []))) for a in aulas)
+    # W_FIXA   = 5  # True/False
 
-    for a in aulas:
-        print(
-            f"{a.id_aula:<{W_ID}} | "
-            f"curso={a.codigo_curso:<{W_CURSO}} | "
-            f"prof={str(a.professores):<{W_PROF}} | "
-            f"tipo={a.tipo:<{W_TIPO}} | "
-            f"alunos={a.alunos:>{W_ALUNOS}} | "
-            f"curr={str(a.curriculos):<{W_CURR}} | "
-            f"obrig={str(getattr(a, 'curriculos_obrigatorios', [])):<{W_OBRIG}} | "
-            # f"opt={str(getattr(a, 'curriculos_optativos', [])):<{W_OPT}} | "
-            f"turnoH={str(getattr(a, 'turnos_curriculos', [])):<{W_TURNO}} | "
-            f"fixa={str(getattr(a, 'eh_fixa', False)):<{W_FIXA}}"
-        )
+    # for a in aulas:
+    #     print(
+    #         f"{a.id_aula:<{W_ID}} | "
+    #         f"curso={a.codigo_curso:<{W_CURSO}} | "
+    #         f"prof={str(a.professores):<{W_PROF}} | "
+    #         f"tipo={a.tipo:<{W_TIPO}} | "
+    #         f"alunos={a.alunos:>{W_ALUNOS}} | "
+    #         f"curr={str(a.curriculos):<{W_CURR}} | "
+    #         f"obrig={str(getattr(a, 'curriculos_obrigatorios', [])):<{W_OBRIG}} | "
+    #         # f"opt={str(getattr(a, 'curriculos_optativos', [])):<{W_OPT}} | "
+    #         f"turnoH={str(getattr(a, 'turnos_curriculos', [])):<{W_TURNO}} | "
+    #         f"fixa={str(getattr(a, 'eh_fixa', False)):<{W_FIXA}}"
+    #     )
 
     # ---------------------------------------------------------------------
     # 3) Construção de domínios: opções possíveis de (slot, recurso) por aula
@@ -194,14 +197,6 @@ def main() -> None:
     for a in aulas:
         opcoes = doms[a.id_aula]
         print(f"{a.id_aula:<{largura_id}} -> {len(opcoes):>4} opções")
-        # if opcoes:
-        #     exemplo = opcoes[0]
-        #     print(
-        #         "   exemplo:",
-        #         (exemplo.slot.dia, exemplo.slot.periodo),
-        #         exemplo.recurso.tipo,
-        #         exemplo.recurso.codigo,
-        #     )
 
     # ---------------------------------------------------------------------
     # 4) Pré-processamento HARD: cache para checagens rápidas
@@ -228,7 +223,11 @@ def main() -> None:
     timer.stop("Construtivo guloso")
 
 
-    sol = resultado.solucao
+    # sol = resultado.solucao
+
+    sol_gulosa = resultado.solucao
+    sol_para_tabu = copy.deepcopy(sol_gulosa)  # essa é a que a Tabu Search vai modificar
+    
 
     # ---------------------------------------------------------------------
     # PDFs - solução gulosa (antes da busca local)
@@ -241,7 +240,7 @@ def main() -> None:
 
         dir_pdf_base = raiz / "outputs" / "horarios_pdf"
         dir_pdf_guloso = dir_pdf_base / "01_guloso"
-        saidas_guloso = exportar_pdfs(problema, aulas, sol, dir_pdf_guloso)
+        saidas_guloso = exportar_pdfs(problema, aulas, sol_gulosa, dir_pdf_guloso)
 
         print("PDF[GULOSO] - Horário por sala:", saidas_guloso["por_sala"])
         print("PDF[GULOSO] - Currículos:", saidas_guloso["curriculos"])
@@ -263,33 +262,33 @@ def main() -> None:
             "optativas_turno": 1.0,
         },
     )
+    # sol_para_tabu = copy.deepcopy(sol_gulosa)
 
     timer.start("Tabu Search")
     print("\n--- TABU SEARCH ---")
 
-    res_antes = avaliador.avaliar(sol)
+    res_antes = avaliador.avaliar(sol_gulosa)
 
     tabu = tabu_search(
-        sol=sol,
+        sol=sol_para_tabu,
         problema=problema,
         aulas=aulas,
         doms=doms,
         avaliador=avaliador,
         cache=cache,
-        iters=50,
-        amostras_por_iter=2000,
+        iters=200,
+        amostras_por_iter=1000,
         tenure=12,
         p_relocate=0.6,
         debug=True,
         checar_regras_de_dominio=True,
     )
 
+    res = avaliador.avaliar(sol_para_tabu)
+
     timer.stop("Tabu Search")
 
-    res = avaliador.avaliar(sol)
-
-    print_softs_todas(res_antes, res)
-    
+    print_softs_todas(res_antes, res)   
 
     print(f"Objetivo antes: {res_antes.objetivo:.4f}")
     print(f"Objetivo depois: {res.objetivo:.4f}")
@@ -322,7 +321,7 @@ def main() -> None:
 
         dir_pdf_base = raiz / "outputs" / "horarios_pdf"
         dir_pdf_final = dir_pdf_base / "02_final"
-        saidas_final = exportar_pdfs(problema, aulas, sol, dir_pdf_final)
+        saidas_final = exportar_pdfs(problema, aulas, sol_para_tabu, dir_pdf_final)
 
         print("PDF[FINAL] - Horário por sala:", saidas_final["por_sala"])
         print("PDF[FINAL] - Currículos:", saidas_final["curriculos"])
@@ -336,7 +335,7 @@ def main() -> None:
     # ---------------------------------------------------------------------
     print("\n--- RESULTADO ---")
     print(f"Total de aulas: {len(aulas)}")
-    print(f"Alocadas: {sol.total_alocadas()}")
+    print(f"Alocadas: {sol_para_tabu.total_alocadas()}")
     print(f"Não alocadas: {len(falhas)}")
 
     if falhas:
@@ -355,7 +354,7 @@ def main() -> None:
         "tempos_s": timer.as_dict(),
         "resultado": {
             "total_aulas": len(aulas),
-            "alocadas": sol.total_alocadas(),
+            "alocadas": sol_para_tabu.total_alocadas(),
             "nao_alocadas": len(falhas),
         },
         "saidas": {
@@ -392,6 +391,10 @@ def main() -> None:
                 "melhorias_best_global": tabu.melhorias_best_global,
                 "best_global_objetivo": tabu.avaliacao_best_global.objetivo,
             },
+        },
+        "solucoes": {
+            "gulosa": serializar_solucao(sol_gulosa, aulas=aulas),
+            "final": serializar_solucao(sol_para_tabu, aulas=aulas),
         },
     }
 

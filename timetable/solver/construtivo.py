@@ -258,11 +258,11 @@ def construir_solucao_gulosa(
     falhas: List[FalhaAlocacao] = []
 
     # Larguras para logs alinhados quando debug=True
-    W_AULA = 9
-    W_SLOT = 7
-    W_RECUR = 9
-    W_CAP = 7
-    W_PROF = 12
+    # W_AULA = 9
+    # W_SLOT = 7
+    # W_RECUR = 9
+    # W_CAP = 7
+    # W_PROF = 12
 
     for aula in aulas_ord:
         opcoes = doms.get(aula.id_aula, [])
@@ -300,14 +300,14 @@ def construir_solucao_gulosa(
                 alocar(sol, problema, aula, op.slot, op.recurso, prof)
                 alocou = True
 
-                if debug:
-                    print(
-                        f"{aula.id_aula:<{W_AULA}} -> "
-                        f"{f'({op.slot.dia},{op.slot.periodo})':<{W_SLOT}} "
-                        f"{f'{op.recurso.tipo}={op.recurso.codigo}':<{W_RECUR}} "
-                        f"{f'cap={op.recurso.capacidade}':<{W_CAP}} "
-                        f"{f'prof={prof}':<{W_PROF}}"
-                    )
+                # if debug:
+                #     print(
+                #         f"{aula.id_aula:<{W_AULA}} -> "
+                #         f"{f'({op.slot.dia},{op.slot.periodo})':<{W_SLOT}} "
+                #         f"{f'{op.recurso.tipo}={op.recurso.codigo}':<{W_RECUR}} "
+                #         f"{f'cap={op.recurso.capacidade}':<{W_CAP}} "
+                #         f"{f'prof={prof}':<{W_PROF}}"
+                #     )
                 break
             else:
                 if primeiro_motivo is None:

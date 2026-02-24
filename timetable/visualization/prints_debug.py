@@ -32,7 +32,7 @@ def print_debug_parser(
     print("-" * 100)
     print(
         f"{'Código':<12} "
-        f"{'Período':>7} "
+        f"{'Código':<12} "
         f"{'Aulas':>7} "
         f"{'MinDias':>8} "
         f"{'Alunos':>8} "
@@ -44,7 +44,7 @@ def print_debug_parser(
     for cod in sorted(cursos.keys()):
         c = cursos[cod]
 
-        periodo = getattr(c, "periodo", "?")
+        n_prof = int(getattr(c, "n_prof", len(getattr(c, "professores", []) or [])))
         aulas = getattr(c, "aulas", "?")
         min_dias = getattr(c, "min_dias_trabalho", "?")
         alunos = getattr(c, "alunos", "?")
@@ -53,7 +53,7 @@ def print_debug_parser(
 
         print(
             f"{cod:<12} "
-            f"{periodo:>7} "
+            f"{n_prof:>7} "
             f"{aulas:>7} "
             f"{min_dias:>8} "
             f"{alunos:>8} "
