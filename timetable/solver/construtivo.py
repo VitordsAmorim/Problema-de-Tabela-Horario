@@ -1,44 +1,32 @@
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
+from timetable.constraints.hard_checks import violacoes_hard
+from timetable.constraints.hard_preprocess import HardCache, construir_cache_hard
+from timetable.domain.dominio import OpcaoAlocacao
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
-from timetable.solution.solucao import Solucao
 from timetable.solution.operacoes import alocar
-from timetable.domain.dominio import OpcaoAlocacao
-from timetable.constraints.hard_preprocess import construir_cache_hard, HardCache
-from timetable.constraints.hard_checks import violacoes_hard
+from timetable.solution.solucao import Solucao
+from timetable.utils.operator_metrics import (
+    OperatorMetricsCollector,
+    formatar_recurso,
+    formatar_slot,
+)
+
+
+OPERADOR_INSERCAO = "insercao"
+VARIANTE_INSERCAO = "mrv_lcv"
+DESCRICAO_INSERCAO = (
+    "Insere uma aula escolhida por MRV dinamico com candidato selecionado por LCV aproximado."
+)
 
 
 @dataclass
 class FalhaAlocacao:
-    """
-    Representar o registro de falha de alocação de uma aula no construtivo.
-
-    Estrutura conceitual (equivalente a uma `struct` em C):
-
-        FalhaAlocacao {
-            id_aula        : str
-            tentativas     : int
-            motivo_exemplo : Optional[str]
-        }
-
-    Esta estrutura registra a quantidade de tentativas realizadas para alocar uma
-    determinada aula e um motivo exemplificativo (normalmente a primeira violação
-    HARD encontrada) para auxiliar diagnóstico.
-
-    Attributes:
-        id_aula:
-            Identificador da aula não alocada.
-        tentativas:
-            Quantidade de candidatos testados para a aula.
-        motivo_exemplo:
-            Exemplo de motivo que impediu a alocação (primeira violação registrada),
-            ou None quando não foi possível determinar um motivo.
-    """
-
     id_aula: str
     tentativas: int
     motivo_exemplo: Optional[str] = None
@@ -46,96 +34,13 @@ class FalhaAlocacao:
 
 @dataclass
 class ResultadoConstrutivo:
-    """
-    Representar o resultado consolidado da execução do construtivo.
-
-    Estrutura conceitual (equivalente a uma `struct` em C):
-
-        ResultadoConstrutivo {
-            solucao : Solucao
-            falhas  : List[FalhaAlocacao]
-        }
-
-    Attributes:
-        solucao:
-            Solução construída (possivelmente parcial).
-        falhas:
-            Lista de falhas de alocação para as aulas que não puderam ser inseridas.
-    """
-
     solucao: Solucao
     falhas: List[FalhaAlocacao]
 
 
-def _ordenar_aulas_mrv(
-    aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
-) -> List[Aula]:
-    """
-    Ordenar aulas por MRV (Minimum Remaining Values).
-
-    A heurística MRV prioriza a alocação das aulas com menor quantidade de opções
-    de domínio, reduzindo a chance de “congelar” o construtivo mais adiante.
-
-    Critério de ordenação (em ordem de prioridade):
-        1) Menor tamanho do domínio (menos opções primeiro);
-        2) Maior número de currículos (maior potencial de conflito);
-        3) Maior número de alunos (potencialmente mais restrição por capacidade).
-
-    Args:
-        aulas:
-            Lista de aulas a ordenar.
-        doms:
-            Dicionário `{id_aula: List[OpcaoAlocacao]}` contendo o domínio de cada aula.
-
-    Returns:
-        Nova lista de aulas ordenada segundo a heurística MRV.
-    """
-    return sorted(
-        aulas,
-        key=lambda a: (len(doms.get(a.id_aula, [])), -len(a.curriculos), -a.alunos),
-    )
-
-
-# def _intervalo_turno_curriculo(
-#     problema: Problema,
-#     cod_curriculo: str,
-# ) -> Optional[Tuple[int, int]]:
-#     """
-#     Obter o intervalo de períodos associado ao turno de um currículo.
-
-#     A função retorna o intervalo (periodo_inicio, periodo_fim) definido para o turno
-#     ao qual o currículo pertence. Caso a instância não forneça as informações
-#     necessárias, retorna None.
-
-#     Args:
-#         problema:
-#             Instância do problema, contendo mapeamentos de currículos e turnos.
-#         cod_curriculo:
-#             Código do currículo para o qual o intervalo será consultado.
-
-#     Returns:
-#         Tupla `(inicio, fim)` representando os limites do turno em termos de período,
-#         ou None quando as informações não estão disponíveis.
-#     """
-#     cur = problema.curriculos.get(cod_curriculo)
-#     if cur is None:
-#         return None
-
-#     turno_nome = cur.turno
-#     turno = problema.turnos.get(turno_nome)
-#     if turno is None:
-#         return None
-
-#     return (turno.periodo_inicio, turno.periodo_fim)
-
-
 def _slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
     """
-    Turno HARD baseado na própria aula.
-    Semântica:
-      - aula.turnos_curriculos == [] -> não restringe (qualquer turno)
-      - caso contrário -> periodo deve pertencer a pelo menos um dos turnos listados
+    Turno HARD baseado na propria aula.
     """
     if not aula.turnos_curriculos:
         return True
@@ -146,7 +51,6 @@ def _slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
             continue
         if t.periodo_inicio <= periodo <= t.periodo_fim:
             return True
-
     return False
 
 
@@ -156,47 +60,90 @@ def _candidatos_ordenados(
     opcoes: List[OpcaoAlocacao],
 ) -> List[Tuple[OpcaoAlocacao, str]]:
     """
-    Expandir e ordenar candidatos no nível (opção de alocação, professor).
-
-    O domínio calculado anteriormente fornece opções do tipo (slot, recurso).
-    Entretanto, a tentativa de alocação precisa considerar também a escolha de professor
-    (quando a aula possui múltiplos docentes possíveis).
-
-    Esta função:
-        1) Expande o conjunto de `opcoes` para candidatos (opcao, professor);
-        2) Ordena os candidatos priorizando aqueles com maior chance de serem viáveis
-           e com comportamento determinístico.
-
-    Critério de ordenação (em ordem de prioridade):
-        1) Candidatos que respeitam RFt7 (turno) vêm primeiro (preferência heurística);
-        2) Menor período (para previsibilidade);
-        3) Menor dia (para previsibilidade);
-        4) Ordem estável por professor.
-
-    Args:
-        problema:
-            Instância do problema, necessária para avaliar turnos por currículo.
-        aula:
-            Aula em processamento (fornece professores e currículos).
-        opcoes:
-            Lista de opções (slot, recurso) admissíveis para a aula.
-
-    Returns:
-        Lista de candidatos, cada um no formato `(OpcaoAlocacao, professor)`,
-        ordenada de acordo com as prioridades descritas.
+    Expande para (opcao, professor) e ordena de forma deterministica.
     """
     candidatos: List[Tuple[OpcaoAlocacao, str]] = []
     for op in opcoes:
         for prof in aula.professores:
             candidatos.append((op, prof))
 
-    def chave(cand: Tuple[OpcaoAlocacao, str]) -> Tuple[int, int, int, str]:
-        op, prof = cand
-        ok_turno = _slot_respeita_turnos(problema, aula, op.slot.periodo)
-        return (0 if ok_turno else 1, op.slot.periodo, op.slot.dia, prof)
-
-    candidatos.sort(key=chave)
+    candidatos.sort(
+        key=lambda c: (
+            0 if _slot_respeita_turnos(problema, aula, c[0].slot.periodo) else 1,
+            c[0].slot.periodo,
+            c[0].slot.dia,
+            c[1],
+        )
+    )
     return candidatos
+
+
+def _contar_opcoes_distintas(cands: List[Tuple[OpcaoAlocacao, str]]) -> int:
+    """
+    Conta opcoes (slot,recurso) distintas; ignora duplicidade por professor.
+    """
+    return len({(op.slot.dia, op.slot.periodo, op.recurso.codigo) for op, _ in cands})
+
+
+def _conflita_lcv(
+    aula_a: Aula,
+    op_a: OpcaoAlocacao,
+    prof_a: str,
+    aula_b: Aula,
+    op_b: OpcaoAlocacao,
+    prof_b: str,
+) -> bool:
+    """
+    Aproximacao de LCV: conta eliminacoes por conflito em mesmo slot.
+    """
+    if op_a.slot.dia != op_b.slot.dia or op_a.slot.periodo != op_b.slot.periodo:
+        return False
+    if op_a.recurso.codigo == op_b.recurso.codigo:
+        return True
+    if prof_a == prof_b:
+        return True
+    if aula_a.codigo_curso == aula_b.codigo_curso:
+        return True
+    if set(aula_a.curriculos) & set(aula_b.curriculos):
+        return True
+    return False
+
+
+def _escolher_candidato_lcv(
+    *,
+    aula_escolhida: Aula,
+    candidatos_validos: List[Tuple[OpcaoAlocacao, str]],
+    validos_por_aula: Dict[str, List[Tuple[OpcaoAlocacao, str]]],
+    aula_por_id: Dict[str, Aula],
+) -> Tuple[OpcaoAlocacao, str]:
+    """
+    Escolhe o candidato com menor impacto estimado sobre os dominios restantes.
+    """
+    melhor_cand = candidatos_validos[0]
+    melhor_impacto = float("inf")
+
+    for op, prof in candidatos_validos:
+        impacto = 0
+        for outro_id, outros in validos_por_aula.items():
+            if outro_id == aula_escolhida.id_aula:
+                continue
+            aula_outro = aula_por_id[outro_id]
+            for op2, prof2 in outros:
+                if _conflita_lcv(aula_escolhida, op, prof, aula_outro, op2, prof2):
+                    impacto += 1
+
+        chave = (op.slot.periodo, op.slot.dia, op.recurso.codigo, prof)
+        chave_melhor = (
+            melhor_cand[0].slot.periodo,
+            melhor_cand[0].slot.dia,
+            melhor_cand[0].recurso.codigo,
+            melhor_cand[1],
+        )
+        if impacto < melhor_impacto or (impacto == melhor_impacto and chave < chave_melhor):
+            melhor_impacto = impacto
+            melhor_cand = (op, prof)
+
+    return melhor_cand
 
 
 def construir_solucao_gulosa(
@@ -205,125 +152,195 @@ def construir_solucao_gulosa(
     doms: Dict[str, List[OpcaoAlocacao]],
     *,
     cache: Optional[HardCache] = None,
+    avaliador: Optional[Any] = None,
+    operator_metrics: Optional[OperatorMetricsCollector] = None,
     debug: bool = False,
     checar_regras_de_dominio: bool = True,
 ) -> ResultadoConstrutivo:
     """
-    Construir uma solução inicial por meio de um construtivo guloso (greedy).
-
-    O construtivo busca alocar as aulas incrementalmente, escolhendo para cada aula
-    o primeiro candidato viável segundo uma ordenação heurística, validando as
-    restrições HARD via `violacoes_hard`.
-
-    Estratégias incorporadas:
-        - MRV (Minimum Remaining Values): aloca primeiro aulas com menor domínio;
-        - Expansão de candidatos para (opção, professor);
-        - Ordenação de candidatos com preferência por slots compatíveis com turnos
-          (RFt7 tratada como heurística);
-        - Validação de admissibilidade por checagens HARD.
-
-    Args:
-        problema:
-            Instância do problema.
-        aulas:
-            Lista de aulas (entidades elementares) a serem alocadas.
-        doms:
-            Domínios por aula no formato `{id_aula: List[OpcaoAlocacao]}`.
-        cache:
-            Cache de estruturas auxiliares para checagens HARD. Caso não seja
-            fornecido, é construído internamente a partir de `problema`.
-        debug:
-            Se True, imprime logs de alocação e falhas para inspeção.
-        checar_regras_de_dominio:
-            Se True, revalida regras que usualmente já foram tratadas no domínio
-            durante as checagens HARD. É útil para depuração e consistência.
-
-    Returns:
-        `ResultadoConstrutivo` contendo:
-            - a solução construída (possivelmente parcial);
-            - a lista de aulas que não puderam ser alocadas, com informações
-              resumidas de falha.
-
-    Notes:
-        - O método não executa backtracking: uma decisão tomada não é revisitada.
-          Portanto, o resultado pode ser parcial mesmo quando existe solução viável.
-        - A qualidade da solução depende fortemente das heurísticas de ordenação
-          e da ordem de varredura dos candidatos.
+    Construtivo guloso com dominio dinamico:
+    - recalcula candidatos validos de cada aula nao alocada a cada iteracao;
+    - escolhe proxima aula por MRV dinamico;
+    - escolhe valor por LCV aproximado.
     """
     sol = Solucao()
     if cache is None:
         cache = construir_cache_hard(problema)
 
-    aulas_ord = _ordenar_aulas_mrv(aulas, doms)
+    aula_por_id = {a.id_aula: a for a in aulas}
+    ordem_original = {a.id_aula: i for i, a in enumerate(aulas)}
+    ids_pendentes = [a.id_aula for a in aulas]
+
+    tentativas_por_aula: Dict[str, int] = {a.id_aula: 0 for a in aulas}
+    primeiro_motivo_por_aula: Dict[str, Optional[str]] = {a.id_aula: None for a in aulas}
     falhas: List[FalhaAlocacao] = []
+    ids_falha = set()
+    iteracao_construtivo = 0
 
-    # Larguras para logs alinhados quando debug=True
-    # W_AULA = 9
-    # W_SLOT = 7
-    # W_RECUR = 9
-    # W_CAP = 7
-    # W_PROF = 12
+    while ids_pendentes:
+        validos_por_aula: Dict[str, List[Tuple[OpcaoAlocacao, str]]] = {}
+        opcoes_validas_por_aula: Dict[str, int] = {}
+        proximos_pendentes: List[str] = []
 
-    for aula in aulas_ord:
-        opcoes = doms.get(aula.id_aula, [])
-        if not opcoes:
-            falhas.append(
-                FalhaAlocacao(
-                    aula.id_aula,
-                    tentativas=0,
-                    motivo_exemplo="Domínio vazio",
+        for id_aula in ids_pendentes:
+            aula = aula_por_id[id_aula]
+            opcoes = doms.get(id_aula, [])
+
+            if not opcoes:
+                if id_aula not in ids_falha:
+                    ids_falha.add(id_aula)
+                    falhas.append(
+                        FalhaAlocacao(
+                            id_aula=id_aula,
+                            tentativas=tentativas_por_aula[id_aula],
+                            motivo_exemplo="Dominio vazio",
+                        )
+                    )
+                continue
+
+            candidatos = _candidatos_ordenados(problema, aula, opcoes)
+            candidatos_validos: List[Tuple[OpcaoAlocacao, str]] = []
+
+            for op, prof in candidatos:
+                inicio_tentativa = time.perf_counter()
+                tentativas_por_aula[id_aula] += 1
+                erros = violacoes_hard(
+                    sol=sol,
+                    problema=problema,
+                    aula=aula,
+                    slot=op.slot,
+                    recurso=op.recurso,
+                    professor=prof,
+                    cache=cache,
+                    checar_regras_de_dominio=checar_regras_de_dominio,
                 )
+                duracao_tentativa = time.perf_counter() - inicio_tentativa
+
+                if operator_metrics is not None:
+                    operator_metrics.registrar_tentativa(
+                        nome_operador=OPERADOR_INSERCAO,
+                        variante=VARIANTE_INSERCAO,
+                        descricao_curta=DESCRICAO_INSERCAO,
+                        viavel=not erros,
+                        duracao_s=duracao_tentativa,
+                    )
+                if not erros:
+                    candidatos_validos.append((op, prof))
+                elif primeiro_motivo_por_aula[id_aula] is None:
+                    primeiro_motivo_por_aula[id_aula] = erros[0]
+
+            if not candidatos_validos:
+                if id_aula not in ids_falha:
+                    ids_falha.add(id_aula)
+                    falhas.append(
+                        FalhaAlocacao(
+                            id_aula=id_aula,
+                            tentativas=tentativas_por_aula[id_aula],
+                            motivo_exemplo=primeiro_motivo_por_aula[id_aula],
+                        )
+                    )
+                    if debug:
+                        print(
+                            f"Falhou {id_aula} | tentativas={tentativas_por_aula[id_aula]} "
+                            f"| motivo={primeiro_motivo_por_aula[id_aula]}"
+                        )
+                continue
+
+            validos_por_aula[id_aula] = candidatos_validos
+            opcoes_validas_por_aula[id_aula] = _contar_opcoes_distintas(candidatos_validos)
+            proximos_pendentes.append(id_aula)
+
+        ids_pendentes = proximos_pendentes
+        if not ids_pendentes:
+            break
+
+        id_escolhida = min(
+            ids_pendentes,
+            key=lambda id_a: (
+                opcoes_validas_por_aula[id_a],
+                -len(aula_por_id[id_a].curriculos),
+                -aula_por_id[id_a].alunos,
+                ordem_original[id_a],
+            ),
+        )
+        aula_escolhida = aula_por_id[id_escolhida]
+        candidatos_validos = validos_por_aula[id_escolhida]
+
+        if debug:
+            print(
+                f"[GULOSO-MRV] aula={id_escolhida} | "
+                f"dominio_restante={opcoes_validas_por_aula[id_escolhida]} | "
+                f"candidatos_validos={len(candidatos_validos)}"
             )
-            continue
 
-        candidatos = _candidatos_ordenados(problema, aula, opcoes)
+        op_escolhida, prof_escolhido = _escolher_candidato_lcv(
+            aula_escolhida=aula_escolhida,
+            candidatos_validos=candidatos_validos,
+            validos_por_aula=validos_por_aula,
+            aula_por_id=aula_por_id,
+        )
 
-        alocou = False
-        tentativas = 0
-        primeiro_motivo: Optional[str] = None
+        iteracao_construtivo += 1
+        objetivo_antes = None
+        objetivo_depois = None
+        observacao_objetivo = None
 
-        for op, prof in candidatos:
-            tentativas += 1
+        if avaliador is not None:
+            objetivo_antes = avaliador.avaliar(sol).objetivo
+            observacao_objetivo = "FO medida em solucao parcial durante o construtivo."
 
-            erros = violacoes_hard(
-                sol=sol,
-                problema=problema,
-                aula=aula,
-                slot=op.slot,
-                recurso=op.recurso,
-                professor=prof,
-                cache=cache,
-                checar_regras_de_dominio=checar_regras_de_dominio,
+        inicio_aceite = time.perf_counter()
+        alocar(
+            sol=sol,
+            problema=problema,
+            aula=aula_escolhida,
+            slot=op_escolhida.slot,
+            recurso=op_escolhida.recurso,
+            professor=prof_escolhido,
+        )
+        duracao_aceite = time.perf_counter() - inicio_aceite
+
+        if avaliador is not None:
+            objetivo_depois = avaliador.avaliar(sol).objetivo
+
+        if operator_metrics is not None:
+            operator_metrics.registrar_aceite(
+                nome_operador=OPERADOR_INSERCAO,
+                variante=VARIANTE_INSERCAO,
+                descricao_curta=DESCRICAO_INSERCAO,
+                duracao_s=duracao_aceite,
+                objetivo_antes=objetivo_antes,
+                objetivo_depois=objetivo_depois,
+                acumular_objetivos=True,
+                observacoes=observacao_objetivo,
+            )
+            operator_metrics.registrar_movimento(
+                etapa="construtivo",
+                iteracao=iteracao_construtivo,
+                nome_operador=OPERADOR_INSERCAO,
+                variante=VARIANTE_INSERCAO,
+                descricao_curta=DESCRICAO_INSERCAO,
+                aula_1=aula_escolhida.id_aula,
+                aula_2=None,
+                slot_antes=None,
+                slot_depois=formatar_slot(op_escolhida.slot),
+                recurso_antes=None,
+                recurso_depois=formatar_recurso(op_escolhida.recurso),
+                objetivo_antes=objetivo_antes,
+                objetivo_depois=objetivo_depois,
+                aceito=True,
+                viavel=True,
+                motivo="Insercao aceita pelo construtivo guloso.",
+                duracao_ms=duracao_aceite * 1000.0,
             )
 
-            if not erros:
-                alocar(sol, problema, aula, op.slot, op.recurso, prof)
-                alocou = True
+        ids_pendentes.remove(id_escolhida)
 
-                # if debug:
-                #     print(
-                #         f"{aula.id_aula:<{W_AULA}} -> "
-                #         f"{f'({op.slot.dia},{op.slot.periodo})':<{W_SLOT}} "
-                #         f"{f'{op.recurso.tipo}={op.recurso.codigo}':<{W_RECUR}} "
-                #         f"{f'cap={op.recurso.capacidade}':<{W_CAP}} "
-                #         f"{f'prof={prof}':<{W_PROF}}"
-                #     )
-                break
-            else:
-                if primeiro_motivo is None:
-                    primeiro_motivo = erros[0]
-
-        if not alocou:
-            falhas.append(
-                FalhaAlocacao(
-                    id_aula=aula.id_aula,
-                    tentativas=tentativas,
-                    motivo_exemplo=primeiro_motivo,
-                )
+        if debug:
+            print(
+                f"[GULOSO-ALOC] {id_escolhida} -> "
+                f"({op_escolhida.slot.dia},{op_escolhida.slot.periodo}) "
+                f"{op_escolhida.recurso.codigo} prof={prof_escolhido}"
             )
-            if debug:
-                print(
-                    f"Falhou {aula.id_aula} | tentativas={tentativas} | motivo={primeiro_motivo}"
-                )
 
     return ResultadoConstrutivo(solucao=sol, falhas=falhas)

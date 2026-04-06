@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+import time
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
@@ -10,11 +11,28 @@ from timetable.solution.solucao import Solucao
 from timetable.constraints.hard_preprocess import HardCache
 from timetable.constraints.hard_checks import pode_alocar as pode_alocar_hard
 from timetable.solution.operacoes import alocar, desalocar
-from timetable.domain.dominio import OpcaoAlocacao
+from timetable.domain.dominio import OpcaoAlocacao, filtrar_dominio
 
 # Swap completo (slot+recurso) com rollback interno
 from timetable.solver.moves import tentar_swap_completo
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
+from timetable.utils.operator_metrics import (
+    OperatorMetricsCollector,
+    formatar_alocacao,
+    formatar_recurso,
+    formatar_slot,
+)
+
+
+OPERADOR_SWAP = "swap"
+VARIANTE_SWAP = "tradicional_busca_local"
+DESCRICAO_SWAP = "Troca completa entre duas aulas ja alocadas dentro da busca local."
+
+OPERADOR_RELOCATE = "relocate"
+VARIANTE_RELOCATE = "guiado_periodo_modal"
+DESCRICAO_RELOCATE = (
+    "Move uma aula para uma opcao viavel guiando a escolha pelo periodo modal do curso."
+)
 
 
 # ---------------------------------------------------------------------
@@ -134,6 +152,7 @@ def melhorar_busca_local(
     eps: float = 1e-9,
     debug: bool = False,
     checar_regras_de_dominio: bool = True,
+    operator_metrics: Optional[OperatorMetricsCollector] = None,
 ) -> ResultadoBuscaLocal:
     """
     Busca local simples (Hill Climbing) usando dois movimentos:
@@ -191,7 +210,14 @@ def melhorar_busca_local(
                 if aula is None:
                     continue
 
-                opcoes = doms.get(a_id, [])
+                opcoes_estaticas = doms.get(a_id, [])
+                if not opcoes_estaticas:
+                    continue
+
+                # Filtragem dinâmica: elimina opções trivialmente inviáveis
+                al_atual = sol.alocacoes.get(a_id)
+                prof_atual = al_atual.professor if al_atual else None
+                opcoes = filtrar_dominio(sol, problema, aula, opcoes_estaticas, prof_atual)
                 if not opcoes:
                     continue
 
@@ -219,6 +245,10 @@ def melhorar_busca_local(
                 else:
                     op = random.choice(opcoes)
 
+                alocacao_antes = sol.alocacoes.get(a_id)
+                slot_antes, recurso_antes = formatar_alocacao(alocacao_antes)
+                objetivo_mov_antes = best.objetivo
+                inicio_tentativa = time.perf_counter()
                 res_rel, estado_ant = _tentar_relocate_preservando_professor(
                     sol,
                     problema,
@@ -227,7 +257,16 @@ def melhorar_busca_local(
                     cache,
                     checar_regras_de_dominio=checar_regras_de_dominio,
                 )
+                duracao_tentativa = time.perf_counter() - inicio_tentativa
                 if not res_rel.ok:
+                    if operator_metrics is not None:
+                        operator_metrics.registrar_tentativa(
+                            nome_operador=OPERADOR_RELOCATE,
+                            variante=VARIANTE_RELOCATE,
+                            descricao_curta=DESCRICAO_RELOCATE,
+                            viavel=False,
+                            duracao_s=duracao_tentativa,
+                        )
                     continue
 
                 # Movimento viável (HARD ok)
@@ -235,6 +274,16 @@ def melhorar_busca_local(
                 relocates_viaveis += 1
 
                 novo = avaliador.avaliar(sol)
+                if operator_metrics is not None:
+                    operator_metrics.registrar_tentativa(
+                        nome_operador=OPERADOR_RELOCATE,
+                        variante=VARIANTE_RELOCATE,
+                        descricao_curta=DESCRICAO_RELOCATE,
+                        viavel=True,
+                        duracao_s=duracao_tentativa,
+                        objetivo_antes=objetivo_mov_antes,
+                        objetivo_depois=novo.objetivo,
+                    )
                 if novo.objetivo < best.objetivo - eps:
                     # aceita
                     best = novo
@@ -242,6 +291,34 @@ def melhorar_busca_local(
                     movimentos_aceitos += 1
                     relocates_aceitos += 1
                     melhorou_nessa_iter = True
+
+                    if operator_metrics is not None:
+                        operator_metrics.registrar_aceite(
+                            nome_operador=OPERADOR_RELOCATE,
+                            variante=VARIANTE_RELOCATE,
+                            descricao_curta=DESCRICAO_RELOCATE,
+                            objetivo_antes=objetivo_mov_antes,
+                            objetivo_depois=novo.objetivo,
+                        )
+                        operator_metrics.registrar_movimento(
+                            etapa="busca_local",
+                            iteracao=it,
+                            nome_operador=OPERADOR_RELOCATE,
+                            variante=VARIANTE_RELOCATE,
+                            descricao_curta=DESCRICAO_RELOCATE,
+                            aula_1=a_id,
+                            aula_2=None,
+                            slot_antes=slot_antes,
+                            slot_depois=formatar_slot(op.slot),
+                            recurso_antes=recurso_antes,
+                            recurso_depois=formatar_recurso(op.recurso),
+                            objetivo_antes=objetivo_mov_antes,
+                            objetivo_depois=novo.objetivo,
+                            aceito=True,
+                            viavel=True,
+                            motivo="Relocate aceito por melhorar estritamente a FO.",
+                            duracao_ms=duracao_tentativa * 1000.0,
+                        )
 
                     if debug:
                         print(f"[BL] it={it:03d} REL | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")
@@ -263,6 +340,10 @@ def melhorar_busca_local(
                 if aula_a is None or aula_b is None:
                     continue
 
+                al_a_antes = sol.alocacoes.get(a_id)
+                al_b_antes = sol.alocacoes.get(b_id)
+                objetivo_mov_antes = best.objetivo
+                inicio_tentativa = time.perf_counter()
                 res_swap = tentar_swap_completo(
                     sol,
                     problema,
@@ -271,7 +352,16 @@ def melhorar_busca_local(
                     cache=cache,
                     checar_regras_de_dominio=checar_regras_de_dominio,
                 )
+                duracao_tentativa = time.perf_counter() - inicio_tentativa
                 if not res_swap.ok:
+                    if operator_metrics is not None:
+                        operator_metrics.registrar_tentativa(
+                            nome_operador=OPERADOR_SWAP,
+                            variante=VARIANTE_SWAP,
+                            descricao_curta=DESCRICAO_SWAP,
+                            viavel=False,
+                            duracao_s=duracao_tentativa,
+                        )
                     continue    
 
                 # Movimento viável (HARD ok)
@@ -279,6 +369,16 @@ def melhorar_busca_local(
                 swaps_viaveis += 1
 
                 novo = avaliador.avaliar(sol)
+                if operator_metrics is not None:
+                    operator_metrics.registrar_tentativa(
+                        nome_operador=OPERADOR_SWAP,
+                        variante=VARIANTE_SWAP,
+                        descricao_curta=DESCRICAO_SWAP,
+                        viavel=True,
+                        duracao_s=duracao_tentativa,
+                        objetivo_antes=objetivo_mov_antes,
+                        objetivo_depois=novo.objetivo,
+                    )
                 if novo.objetivo < best.objetivo - eps:
                     # aceita
                     best = novo
@@ -286,6 +386,36 @@ def melhorar_busca_local(
                     movimentos_aceitos += 1
                     swaps_aceitos += 1
                     melhorou_nessa_iter = True
+
+                    if operator_metrics is not None:
+                        slot_a_antes, recurso_a_antes = formatar_alocacao(al_a_antes)
+                        slot_b_antes, recurso_b_antes = formatar_alocacao(al_b_antes)
+                        operator_metrics.registrar_aceite(
+                            nome_operador=OPERADOR_SWAP,
+                            variante=VARIANTE_SWAP,
+                            descricao_curta=DESCRICAO_SWAP,
+                            objetivo_antes=objetivo_mov_antes,
+                            objetivo_depois=novo.objetivo,
+                        )
+                        operator_metrics.registrar_movimento(
+                            etapa="busca_local",
+                            iteracao=it,
+                            nome_operador=OPERADOR_SWAP,
+                            variante=VARIANTE_SWAP,
+                            descricao_curta=DESCRICAO_SWAP,
+                            aula_1=a_id,
+                            aula_2=b_id,
+                            slot_antes=f"{a_id}:{slot_a_antes} | {b_id}:{slot_b_antes}",
+                            slot_depois=f"{a_id}:{slot_b_antes} | {b_id}:{slot_a_antes}",
+                            recurso_antes=f"{a_id}:{recurso_a_antes} | {b_id}:{recurso_b_antes}",
+                            recurso_depois=f"{a_id}:{recurso_b_antes} | {b_id}:{recurso_a_antes}",
+                            objetivo_antes=objetivo_mov_antes,
+                            objetivo_depois=novo.objetivo,
+                            aceito=True,
+                            viavel=True,
+                            motivo="Swap aceito por melhorar estritamente a FO.",
+                            duracao_ms=duracao_tentativa * 1000.0,
+                        )
 
                     if debug:
                         print(f"[BL] it={it:03d} SWP | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")

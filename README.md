@@ -1,290 +1,171 @@
-# Problema de Tabela-Horário (ITC / CCTT)
+# Problema de Tabela-Horario
 
-Este repositório implementa um **solver para o Problema de Tabela-Horário** (Course Timetabling Problem),
-baseado em uma variação do formato ITC/CCTT, utilizando **modelagem explícita de domínio**,
-**restrições hard**, e um **algoritmo construtivo guloso** como ponto de partida.
+Este repositorio implementa um solver para o problema de tabela-horario academico, inspirado no formato ITC/CCTT. O foco do projeto esta em modelagem explicita do dominio, separacao de responsabilidades e evolucao incremental de heuristicas.
 
-O projeto foi desenvolvido com foco em **clareza conceitual**, **separação de responsabilidades**
-e **facilidade de extensão**, tanto para fins acadêmicos quanto experimentais.
+Hoje o pipeline principal constroi uma solucao inicial gulosa, aplica busca local com Tabu Search e gera artefatos de analise como PDFs, logs e planilhas de experimento.
 
+## Visao geral
 
----
+O objetivo do problema e alocar cada aula em:
 
-##  Visão geral do problema
+- um slot de tempo `(dia, periodo)`
+- um recurso fisico `(sala ou laboratorio)`
+- um professor
 
-O objetivo do problema de tabela-horário é **alocar aulas** a:
-- um **slot de tempo** (dia, período),
-- um **recurso físico** (sala ou laboratório),
-- e um **professor**,
-
-de modo a **satisfazer restrições obrigatórias (hard constraints)** e,
-futuramente, **minimizar penalidades associadas a restrições suaves (soft constraints)**.
+respeitando restricoes obrigatorias e buscando reduzir penalidades de restricoes suaves.
 
 No modelo adotado:
-- Cursos são **expandidos em aulas individuais** (`Curso#1`, `Curso#2`, ...);
-- A **aula** é a unidade atômica de decisão do problema;
-- A solução pode ser **parcial ou completa**.
 
----
+- cursos sao expandidos em aulas individuais, como `Curso#1`, `Curso#2`
+- a aula e a unidade atomica de decisao
+- a solucao pode ser parcial ou completa
 
-## Arquitetura e fluxo do algoritmo
+## Fluxo do algoritmo
 
-O fluxo principal do sistema segue as etapas abaixo:
+O fluxo principal do solver segue estas etapas:
 
-1. **Leitura da instância (`.ctt`)**  
-   Arquivo de entrada contendo cursos, salas, turnos, currículos, restrições e parâmetros.
+1. Leitura da instancia de entrada `.ctt` ou `.txt`
+2. Parsing da instancia em um objeto `Problema`
+3. Expansao de cursos em aulas individuais
+4. Geracao do dominio de alocacao de cada aula
+5. Pre-processamento de estruturas para checagens hard
+6. Construcao de solucao inicial gulosa
+7. Refinamento via Tabu Search
+8. Exportacao de resultados em PDF, JSON e XLSX
 
-2. **Parsing do problema** (`parser_ctt.py`)  
-   Leitura e validação do arquivo `.ctt`, resultando em uma instância `Problema`.
-
-3. **Expansão de cursos em aulas** (`expandir_aulas.py`)  
-   Conversão de cada curso em aulas individuais (`Curso#1`, `Curso#2`, ...).
-
-4. **Cálculo do domínio por aula** (`dominio.py`)  
-   Geração das combinações possíveis `(slot, recurso)` para cada aula,
-   considerando apenas restrições estruturais e de entrada.
-
-5. **Pré-processamento de restrições HARD** (`hard_preprocess.py`)  
-   Construção de estruturas auxiliares (cache) para acelerar checagens HARD.
-
-6. **Algoritmo construtivo guloso** (`construtivo.py`)  
-   Alocação incremental das aulas, utilizando heurísticas como Minimum Remaining Values e  ordenação de candidatos.
-
-7. **Geração da solução** (`solucao.py`)  
-   Produção de uma solução parcial ou completa, contendo as alocações
-   e índices auxiliares.
-
-Cada etapa é isolada em um módulo próprio, permitindo:
-- debug independente;
-- substituição de heurísticas;
-- evolução incremental do solver.
-
----
-
-<details close>
-  <summary>
-    <b>Estrutura de diretórios</b><br>
-  </summary>
+## Estrutura do projeto
 
 ```text
 timetable/
-├── cli.py
-│   Interface de linha de comando para executar o solver e imprimir resultados.
-│
-├── parsing/
-│   └── parser_ctt.py
-│       Parser do arquivo .ctt e definição da estrutura Problema.
-│
-├── models/
-│   └── aula.py
-│       Entidade de domínio que representa uma aula individual.
-│
-├── domain/
-│   ├── slots.py
-│   │   Definição de slots de tempo (dia, período).
-│   │
-│   ├── recursos.py
-│   │   Definição de recursos físicos (salas e laboratórios).
-│   │
-│   └── dominio.py
-│       Cálculo do domínio de cada aula (slot × recurso).
-│
-├── constraints/
-│   ├── hard_preprocess.py
-│   │   Pré-processamento e cache de informações para checagem HARD eficiente.
-│   │
-│   └── hard_checks.py
-│       Implementação das restrições HARD.
-│
-├── solution/
-│   ├── solucao.py
-│   │   Estrutura da solução e índices auxiliares.
-│   │
-│   └── operacoes.py
-│       Operações de alocação e desalocação.
-│
-├── visualization/
-│   └── grade.py
-│       Geração de grades (por sala, currículo ou professor).
-│
-├── construtivo.py
-│   Algoritmo construtivo guloso com heurísticas (MRV, ordenação de candidatos).
-│
-├── expandir_aulas.py
-│   Expansão de cursos em aulas individuais.
-│
+|-- cli.py
+|-- constraints/
+|   |-- hard_checks.py
+|   `-- hard_preprocess.py
+|-- domain/
+|   |-- dominio.py
+|   |-- recursos.py
+|   `-- slots.py
+|-- evaluation/
+|-- expansion/
+|   `-- expandir_aulas.py
+|-- models/
+|-- parsing/
+|   `-- parser_ctt.py
+|-- solution/
+|   |-- operacoes.py
+|   `-- solucao.py
+|-- solver/
+|   |-- busca_local.py
+|   |-- construtivo.py
+|   |-- ruin_recriate.py
+|   `-- tabu_search.py
+|-- utils/
+`-- visualization/
+
 data/
-├── brutos/
-│   └── toy_UFES.ctt
-│       Instância de entrada do problema.
-│
+`-- brutos/
+
 outputs/
-│   ├── horarios_pdf/
-│   ├── grades_curriculos.pdf
-│   ├── grades_professores.pdf
-│   └── horarios_por_sala.pdf
-│
-README.md
-requirements.txt
-LICENSE
-``` 
-</details>  
+|-- experimentos/
+|-- horarios_pdf/
+`-- logs/
+```
 
-
-
----
-
-## Principais entidades do modelo
+## Principais entidades
 
 ### Aula
-- Unidade atômica de decisão.
-- Identificada por `id_aula` (ex.: `TecCos#1`).
-- Possui professores possíveis, tipo (S/L), número de alunos e currículos associados.
+
+Representa uma ocorrencia individual de um curso, identificada por `id_aula`, como `TecCos#1`.
 
 ### Slot
-- Representa um intervalo de tempo `(dia, período)`.
-- Não contém informação de recurso ou aula.
+
+Representa um intervalo de tempo composto por dia e periodo.
 
 ### Recurso
-- Representa um ambiente físico (sala ou laboratório).
-- Possui tipo e capacidade.
 
-### Opção de alocação
-- Combinação `(slot, recurso)`.
-- Expandida posteriormente para `(slot, recurso, professor)`.
+Representa um ambiente fisico, como sala ou laboratorio, com tipo e capacidade.
 
-### Solução
-- Mapeia `id_aula → Alocacao`.
-- Mantém índices auxiliares para checagem HARD em O(1).
+### Opcao de alocacao
 
----
+Combinacao de slot e recurso elegivel para uma aula.
 
-## Restrições HARD implementadas
+### Solucao
 
-As seguintes restrições obrigatórias são consideradas:
+Mapeia `id_aula -> Alocacao` e mantem indices auxiliares para checagens eficientes.
 
-- **RFt1**: aulas do mesmo curso não podem ocorrer no mesmo slot.
-- **RFt2**: professor não pode ministrar duas aulas simultaneamente.
-- **RFt2 (currículo)**: currículos não podem ter conflitos de horário.
-- **RFt3**: recurso físico não pode ser utilizado por mais de uma aula no mesmo slot.
-- **RFt4**: respeitar indisponibilidades declaradas.
-- **RFt5**: respeitar aulas fixas.
-- **RFt6**: compatibilidade entre tipo da aula e tipo do recurso.
-- **RFt8**: capacidade do recurso deve ser suficiente para o número de alunos.
+## Restricoes hard implementadas
 
-> Algumas restrições (ex.: turno de currículo) estão em processo de migração de HARD para SOFT.
+- `RFt1`: aulas do mesmo curso nao podem ocorrer no mesmo slot
+- `RFt2`: professor nao pode ministrar duas aulas simultaneamente
+- `RFt2 (curriculo)`: curriculos nao podem ter conflitos de horario
+- `RFt3`: um recurso nao pode ser usado por mais de uma aula no mesmo slot
+- `RFt4`: indisponibilidades devem ser respeitadas
+- `RFt5`: aulas fixas devem ser respeitadas
+- `RFt6`: tipo da aula deve ser compativel com o tipo do recurso
+- `RFt8`: a capacidade do recurso deve atender o numero de alunos
 
----
+Algumas restricoes relacionadas a preferencias e organizacao de horarios estao sendo tratadas como soft constraints.
 
-## Algoritmo construtivo
+## Heuristicas e busca
 
-O algoritmo construtivo implementado é **guloso**, com as seguintes heurísticas:
+O projeto usa um construtivo guloso como ponto de partida, com heuristicas como:
 
-- **MRV (Minimum Remaining Values)**:
-  - Aulas com menor domínio são alocadas primeiro.
-- **Ordenação de candidatos**:
-  - Preferência por slots que respeitam turnos.
-  - Ordem previsível por período, dia e professor.
-- **Checagem HARD incremental**:
-  - Cada tentativa é validada antes da alocação.
+- `MRV` para priorizar aulas com menos opcoes
+- ordenacao de candidatos por criterios de viabilidade e qualidade
+- checagem hard incremental antes de cada alocacao
 
-O construtivo retorna:
-- uma solução (possivelmente parcial);
-- uma lista de falhas com número de tentativas e motivo ilustrativo.
+Depois da solucao inicial, o pipeline atual aplica Tabu Search e operadores auxiliares de melhora.
 
----
+## Como executar
 
-## Execução
-
-O ponto de entrada é o script de linha de comando:
+Com o ambiente virtual ativo ou chamando o Python do `.venv`:
 
 ```bash
-python -m timetable.cli caminho/para/arquivo.ctt
+python -m pip install -r requirements.txt
+python -m timetable.cli
 ```
 
+Para informar uma instancia especifica:
 
-
-
----
-
-## Restrições HARD implementadas
-
-As seguintes restrições obrigatórias são consideradas:
-
-- **RFt1**: aulas do mesmo curso não podem ocorrer no mesmo slot.
-- **RFt2**: professor não pode ministrar duas aulas simultaneamente.
-- **RFt2 (currículo)**: currículos não podem ter conflitos de horário.
-- **RFt3**: recurso físico não pode ser utilizado por mais de uma aula no mesmo slot.
-- **RFt4**: respeitar indisponibilidades declaradas.
-- **RFt5**: respeitar aulas fixas.
-- **RFt6**: compatibilidade entre tipo da aula e tipo do recurso.
-- **RFt8**: capacidade do recurso deve ser suficiente para o número de alunos.
-
-> Algumas restrições (ex.: turno de currículo) estão em processo de migração de HARD para SOFT.
-
----
-
-## Algoritmo construtivo
-
-O algoritmo construtivo implementado é **guloso**, com as seguintes heurísticas:
-
-- **MRV (Minimum Remaining Values)**:
-  - Aulas com menor domínio são alocadas primeiro.
-- **Ordenação de candidatos**:
-  - Preferência por slots que respeitam turnos.
-  - Ordem previsível por período, dia e professor.
-- **Checagem HARD incremental**:
-  - Cada tentativa é validada antes da alocação.
-
-O construtivo retorna:
-- uma solução (possivelmente parcial);
-- uma lista de falhas com número de tentativas e motivo ilustrativo.
-
----
-
-## Execução
-
-O ponto de entrada é o script de linha de comando:
-
-```
-python -m timetable.cli caminho/para/arquivo.ctt
+```bash
+python -m timetable.cli data/brutos/toy_UFES.ctt
+python -m timetable.cli data/brutos/ALG_20241.txt
 ```
 
-Estado atual do projeto
+Se nenhum caminho for informado, o CLI usa por padrao:
 
-<ul style="list-style: none; padding-left: 0;">
-  <li>☑ Parser completo do formato <code>.ctt</code></li>
-  <li>☑ Modelagem explícita de domínio</li>
-  <li>☑ Restrições HARD implementadas</li>
-  <li>☑ Algoritmo construtivo guloso</li>
-  <li>☐ Implementação de soft constraints</li>
-  <li>☐ Função objetivo</li>
-  <li>☐ Métodos de busca local / metaheurísticas</li>
-  <li>☐ Exportação estruturada de resultados (PDF / CSV)</li>
-</ul>
+```text
+data/brutos/ALG_20241.txt
+```
 
+No Windows, a forma mais direta costuma ser:
 
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m timetable.cli
+```
 
----
+## Saidas geradas
 
-#### Observações finais
+Durante a execucao, o projeto pode gerar arquivos em:
 
-Este projeto foi estruturado com foco em:
+- `outputs/horarios_pdf/01_guloso`
+- `outputs/horarios_pdf/02_final`
+- `outputs/experimentos`
+- `outputs/logs/runs`
 
-- legibilidade do código;
-- correspondência clara entre modelo e teoria;
-- facilidade de extensão para experimentos acadêmicos.
+## Estado atual
 
-Ele pode ser utilizado como base para:
+- parser de instancias funcional
+- modelagem explicita de dominio
+- restricoes hard implementadas
+- construtivo guloso funcional
+- avaliacao com componentes soft
+- busca local e Tabu Search em desenvolvimento continuo
+- exportacao de PDF, JSON e XLSX disponivel
 
-- estudo do ITC / CCTT;
-- comparação de heurísticas;
-- implementação de metaheurísticas;
-- trabalhos acadêmicos e dissertações.
+## Observacoes
 
-
-
-
-
-
-
+- o `README` descreve o fluxo principal atual, nao necessariamente todos os experimentos ou modulos antigos presentes no repositorio
+- o arquivo de entrada aceito pelo CLI hoje pode ser `.ctt` ou `.txt`, desde que esteja no formato esperado pelo parser
+- o projeto foi estruturado para facilitar extensao academica, comparacao de heuristicas e instrumentacao experimental

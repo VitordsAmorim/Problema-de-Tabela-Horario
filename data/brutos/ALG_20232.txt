@@ -1,6 +1,6 @@
 Nome: ALG-2023-2
 Disciplinas: 50
-Salas: 2
+Salas: 3
 Labs: 5
 Dias: 5
 Periodos_por_dia: 6
@@ -63,6 +63,7 @@ ALGONUM 1 Paulo 2 2 15 L
 TOPESPIA 1 Jacson 2 2 20 L
 
 SALAS:
+S5 40
 S4 60
 S9 35
 

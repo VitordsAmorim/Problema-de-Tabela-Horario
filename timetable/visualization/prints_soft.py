@@ -3,6 +3,9 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 
 
+PRINT_SOFT_DETAILS_TERMINAL = False
+
+
 # ---------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------
@@ -29,7 +32,6 @@ def print_estabilidade_sala(titulo: str, detalhe: Optional[Dict[str, Any]]) -> N
 
     for curso, info in sorted(detalhe.get("por_curso", {}).items()):
         qtd = int(info.get("qtd_salas", 0))
-        # preferir valor explícito se existir
         pen = info.get("penalidade")
         if pen is None:
             pen = max(0, qtd - 1)
@@ -45,13 +47,12 @@ def print_estabilidade_sala(titulo: str, detalhe: Optional[Dict[str, Any]]) -> N
         )
 
     print("-" * 60)
-    # se existir penalidade_total no detalhe, imprime ela; senão usa total calculado
     print(f"Penalidade total: {float(detalhe.get('penalidade_total', total)):.1f}")
     print("-" * 60)
 
 
 # ---------------------------------------------------------------------
-# Estabilidade de horário (RFc4)
+# Estabilidade de horario (RFc4)
 # ---------------------------------------------------------------------
 
 def print_estabilidade_horario(titulo: str, detalhe: Optional[Dict[str, Any]]) -> None:
@@ -64,7 +65,7 @@ def print_estabilidade_horario(titulo: str, detalhe: Optional[Dict[str, Any]]) -
     print("\n" + "-" * 70)
     print(titulo)
     print("-" * 70)
-    print(f"{'Curso':<12} {'Períodos':>18} {'Moda':>6} {'Freq':>6} {'Pen':>6} {'FreqPorPer':>18}")
+    print(f"{'Curso':<12} {'Periodos':>18} {'Moda':>6} {'Freq':>6} {'Pen':>6} {'FreqPorPer':>18}")
     print("-" * 70)
 
     for curso, info in sorted(por_curso.items()):
@@ -106,7 +107,7 @@ def print_janelas_professor(
     print(titulo)
     print("=" * 70)
 
-    print(f"{'Professor':<15} {'Dia':>5} {'Períodos':>20} {'Gaps':>8} {'PenDia':>8}")
+    print(f"{'Professor':<15} {'Dia':>5} {'Periodos':>20} {'Gaps':>8} {'PenDia':>8}")
     print("-" * 70)
 
     total_geral = 0.0
@@ -122,7 +123,6 @@ def print_janelas_professor(
             periodos = dados.get("periodos", [])
             gaps = int(dados.get("gaps", 0))
 
-            # preferir penalidade explícita por dia, se existir; senão usar gaps
             pen_dia = dados.get("penalidade")
             if pen_dia is None:
                 pen_dia = gaps
@@ -142,11 +142,9 @@ def print_janelas_professor(
                 f"{pen_dia:>8.1f}"
             )
 
-        # se não imprimiu nada desse prof (porque filtrou), pula o resumo dele
         if not imprimiu_prof:
             continue
 
-        # se o detalhe já traz penalidade_prof, usa ela; senão usa o calculado
         pen_prof_final = penalidade_prof if "penalidade" in info else total_prof_calc
         total_geral += pen_prof_final
 
@@ -158,7 +156,7 @@ def print_janelas_professor(
 
 
 # ---------------------------------------------------------------------
-# Compactação currículo
+# Compactacao curriculo
 # ---------------------------------------------------------------------
 
 def print_compactacao_curriculo(
@@ -183,7 +181,7 @@ def print_compactacao_curriculo(
         print("-" * 94)
         return
 
-    print(f"{'Currículo':<10} {'Dia':>3} {'Períodos':<22} {'Isoladas':<18} {'Pen':>6}")
+    print(f"{'Curriculo':<10} {'Dia':>3} {'Periodos':<22} {'Isoladas':<18} {'Pen':>6}")
     print("-" * 94)
 
     total_geral = 0.0
@@ -214,7 +212,6 @@ def print_compactacao_curriculo(
             periodos_txt = str(periodos)
             isoladas_txt = str(isoladas)
 
-            # corta pra não estourar a tela
             if len(periodos_txt) > 22:
                 periodos_txt = periodos_txt[:19] + "..."
             if len(isoladas_txt) > 18:
@@ -226,19 +223,17 @@ def print_compactacao_curriculo(
             total_geral += pen
             linhas += 1
 
-        # penalidade do currículo (se existir) senão usa a calculada
         pen_curr_final = float(info.get("penalidade", pen_curr_calc))
         resumo_curr[cur] = pen_curr_final
 
     if linhas == 0:
-        print("Sem violações (0).")
+        print("Sem violacoes (0).")
         print("-" * 94)
     else:
         print("-" * 94)
 
-    # resumo por currículo
     if resumo_curr:
-        print("Resumo por currículo (penalidade):")
+        print("Resumo por curriculo (penalidade):")
         for cur, pen in sorted(resumo_curr.items()):
             print(f" - {cur}: {pen:.1f}")
 
@@ -263,11 +258,11 @@ def print_optativas_turno(titulo: str, detalhe: Optional[Dict[str, Any]]) -> Non
 
     viols = detalhe.get("violacoes", [])
     if not viols:
-        print("Sem violações (0).")
+        print("Sem violacoes (0).")
         print("-" * 94)
         return
 
-    print(f"{'Currículo':<10} {'Aula':<10} {'Curso':<10} {'Dia':>3} {'Per':>3} {'Turnos pref':<18} {'Pen':>5}")
+    print(f"{'Curriculo':<10} {'Aula':<10} {'Curso':<10} {'Dia':>3} {'Per':>3} {'Turnos pref':<18} {'Pen':>5}")
     print("-" * 94)
 
     total = 0.0
@@ -301,7 +296,7 @@ def print_soft_resumo(res_antes: Any, res_depois: Any) -> None:
     print("SOFT CONSTRAINTS - RESUMO")
     print("=" * 70)
 
-    print(f"{'Componente':<25} {'Antes':>12} {'Depois':>12} {'Δ':>12}")
+    print(f"{'Componente':<25} {'Antes':>12} {'Depois':>12} {'Delta':>12}")
     print("-" * 70)
 
     nomes = sorted(set(res_antes.soft_penalidades) | set(res_depois.soft_penalidades))
@@ -323,32 +318,32 @@ def print_soft_resumo(res_antes: Any, res_depois: Any) -> None:
 # Orquestrador: imprime todas as softs (ANTES/DEPOIS)
 # ---------------------------------------------------------------------
 
-def print_softs_todas(res_antes: Any, res_depois: Any) -> None:
+def print_softs_todas(
+    res_antes: Any,
+    res_depois: Any,
+    *,
+    detalhar_terminal: bool = PRINT_SOFT_DETAILS_TERMINAL,
+) -> None:
     """
-    Centraliza TODOS os prints de soft constraints.
+    Centraliza todos os prints de soft constraints.
 
-    `res_antes` e `res_depois` são ResultadoAvaliacao (ou compatível),
+    `res_antes` e `res_depois` sao ResultadoAvaliacao (ou compativel),
     contendo `soft_detalhes`, `soft_penalidades` e `objetivo`.
     """
-    # RFc2
-    print_estabilidade_sala("ESTABILIDADE SALA (ANTES)", res_antes.soft_detalhes.get("estabilidade_sala"))
-    print_estabilidade_sala("ESTABILIDADE SALA (DEPOIS)", res_depois.soft_detalhes.get("estabilidade_sala"))
+    if detalhar_terminal:
+        print_estabilidade_sala("ESTABILIDADE SALA (ANTES)", res_antes.soft_detalhes.get("estabilidade_sala"))
+        print_estabilidade_sala("ESTABILIDADE SALA (DEPOIS)", res_depois.soft_detalhes.get("estabilidade_sala"))
 
-    # RFc4
-    print_estabilidade_horario("ESTABILIDADE HORÁRIO (ANTES)", res_antes.soft_detalhes.get("estabilidade_horario"))
-    print_estabilidade_horario("ESTABILIDADE HORÁRIO (DEPOIS)", res_depois.soft_detalhes.get("estabilidade_horario"))
+        print_estabilidade_horario("ESTABILIDADE HORARIO (ANTES)", res_antes.soft_detalhes.get("estabilidade_horario"))
+        print_estabilidade_horario("ESTABILIDADE HORARIO (DEPOIS)", res_depois.soft_detalhes.get("estabilidade_horario"))
 
-    # RFc5
-    print_janelas_professor("JANELAS PROFESSOR (ANTES)", res_antes.soft_detalhes.get("janelas_professor"))
-    print_janelas_professor("JANELAS PROFESSOR (DEPOIS)", res_depois.soft_detalhes.get("janelas_professor"))
+        print_janelas_professor("JANELAS PROFESSOR (ANTES)", res_antes.soft_detalhes.get("janelas_professor"))
+        print_janelas_professor("JANELAS PROFESSOR (DEPOIS)", res_depois.soft_detalhes.get("janelas_professor"))
 
-    # Compactação
-    print_compactacao_curriculo("Compactação Currículo (ANTES)", res_antes.soft_detalhes.get("compactacao_curriculo"))
-    print_compactacao_curriculo("Compactação Currículo (DEPOIsS)", res_depois.soft_detalhes.get("compactacao_curriculo"))
+        print_compactacao_curriculo("Compactacao Curriculo (ANTES)", res_antes.soft_detalhes.get("compactacao_curriculo"))
+        print_compactacao_curriculo("Compactacao Curriculo (DEPOIS)", res_depois.soft_detalhes.get("compactacao_curriculo"))
 
-    # Optativas
-    print_optativas_turno("Optativas no Turno (ANTES)", res_antes.soft_detalhes.get("optativas_turno"))
-    print_optativas_turno("Optativas no Turno (DEPOIS)", res_depois.soft_detalhes.get("optativas_turno"))
+        print_optativas_turno("Optativas no Turno (ANTES)", res_antes.soft_detalhes.get("optativas_turno"))
+        print_optativas_turno("Optativas no Turno (DEPOIS)", res_depois.soft_detalhes.get("optativas_turno"))
 
-    # Resumo final
     print_soft_resumo(res_antes, res_depois)

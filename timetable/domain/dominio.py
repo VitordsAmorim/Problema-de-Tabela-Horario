@@ -1,11 +1,14 @@
 from __future__ import annotations
 from dataclasses import dataclass
-from typing import Dict, List, Set, Tuple
+from typing import TYPE_CHECKING, Dict, List, Set, Tuple
 
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.domain.slots import Slot, gerar_slots, chave_slot
 from timetable.domain.recursos import Recurso, recursos_eligiveis
+
+if TYPE_CHECKING:
+    from timetable.solution.solucao import Solucao
 
 
 @dataclass(frozen=True)
@@ -226,6 +229,101 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
             opcoes.append(OpcaoAlocacao(slot=slot, recurso=r))
 
     return opcoes
+
+
+def filtrar_dominio(
+    sol: "Solucao",
+    problema: Problema,
+    aula: Aula,
+    opcoes: List[OpcaoAlocacao],
+    professor: str | None = None,
+) -> List[OpcaoAlocacao]:
+    """
+    Filtrar rapidamente as opções do domínio estático, removendo aquelas que
+    são trivialmente inviáveis dado o estado atual da solução.
+
+    Utiliza os índices O(1) mantidos pela solução (`ocupado_recurso`,
+    `ocupado_professor`, `ocupado_curriculo`, `ocupado_curso`) para eliminar
+    opções sem percorrer toda a solução.
+
+    Este filtro é um **subconjunto** das checagens HARD completas
+    (``hard_checks.violacoes_hard``). Ele NÃO substitui a checagem HARD
+    posterior — serve apenas para reduzir a quantidade de tentativas que
+    seriam trivialmente rejeitadas, melhorando o desempenho dos laços
+    internos de busca.
+
+    Conflitos verificados:
+        - Recurso ocupado no slot (RFt3)
+        - Professor ocupado no slot, quando informado (RFt2)
+        - Currículo da aula ocupado no slot (RFt2)
+        - Curso da aula ocupado no slot (RFt1)
+
+    Args:
+        sol:
+            Solução atual com índices de ocupação atualizados.
+        problema:
+            Instância do problema (necessária para ``periodos_por_dia``).
+        aula:
+            Aula cujas opções serão filtradas.
+        opcoes:
+            Lista de opções do domínio estático a ser filtrada.
+        professor:
+            Professor associado à aula na solução atual. Quando informado,
+            permite eliminar opções cujo slot já é ocupado por esse professor
+            via outra aula. Se ``None``, essa checagem é ignorada.
+
+    Returns:
+        Sublista de ``opcoes`` contendo apenas as opções que passam nos
+        testes rápidos de viabilidade.
+
+    Notes:
+        - Complexidade: O(|opcoes| * |curriculos_da_aula|), tipicamente O(k)
+          onde k = |opcoes| (curriculos costumam ser poucos).
+        - A filtragem é conservadora: pode deixar passar opções que ainda
+          serão rejeitadas pela checagem HARD completa (por exemplo, regras
+          de domínio como capacidade ou tipo), mas **nunca** descarta uma
+          opção que seria aceita.
+    """
+    if not opcoes:
+        return opcoes
+
+    ppd = problema.periodos_por_dia
+    curriculos = aula.curriculos
+    codigo_curso = aula.codigo_curso
+
+    ocupado_recurso = sol.ocupado_recurso
+    ocupado_professor = sol.ocupado_professor
+    ocupado_curriculo = sol.ocupado_curriculo
+    ocupado_curso = getattr(sol, "ocupado_curso", None)
+
+    resultado: List[OpcaoAlocacao] = []
+    for op in opcoes:
+        t = op.slot.id_global(ppd)
+
+        # RFt3: recurso ocupado neste slot?
+        if (t, op.recurso.codigo) in ocupado_recurso:
+            continue
+
+        # RFt2: professor ocupado neste slot?
+        if professor is not None and (t, professor) in ocupado_professor:
+            continue
+
+        # RFt2: currículo da aula ocupado neste slot?
+        conflito = False
+        for cur in curriculos:
+            if (t, cur) in ocupado_curriculo:
+                conflito = True
+                break
+        if conflito:
+            continue
+
+        # RFt1: curso ocupado neste slot?
+        if ocupado_curso is not None and (t, codigo_curso) in ocupado_curso:
+            continue
+
+        resultado.append(op)
+
+    return resultado
 
 
 def dominios(problema: Problema, aulas: List[Aula]) -> Dict[str, List[OpcaoAlocacao]]:
