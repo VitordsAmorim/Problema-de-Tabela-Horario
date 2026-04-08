@@ -124,4 +124,12 @@ MATDISC 3 3
 PESOS:
 -1 -1 -1 -1 -1 -1 -1 -1 -1 100 5 5 100 50 1000
 
+PESOS_SOFT:
+optativas_turno 100
+estabilidade_sala 5
+estabilidade_horario 5
+compactacao_curriculo 100
+janelas_professor 50
+sobrecarga_professor 1000
+
 FIM.

@@ -24,14 +24,39 @@ def _ajustar_larguras(writer: pd.ExcelWriter) -> None:
             worksheet.column_dimensions[get_column_letter(indice_coluna)].width = min(max(largura + 2, 12), 60)
 
 
+def _aplicar_retencao_xlsx(dir_saida: Path, max_arquivos: int) -> None:
+    """
+    Mantém apenas os max_arquivos .xlsx mais recentes (por mtime).
+    Remove os mais antigos quando o limite é excedido.
+    """
+    if max_arquivos <= 0:
+        return
+
+    arquivos = list(dir_saida.glob("*.xlsx"))
+
+    if len(arquivos) <= max_arquivos:
+        return
+
+    arquivos.sort(key=lambda p: p.stat().st_mtime)
+
+    excesso = len(arquivos) - max_arquivos
+    for p in arquivos[:excesso]:
+        try:
+            p.unlink()
+        except OSError:
+            pass
+
+
 def exportar_experimento_xlsx(
     experimento: ExperimentLogger,
     dir_saida: Path,
     *,
     caminho_arquivo: Path | None = None,
+    max_arquivos: int = 3,
 ) -> Path:
     """
     Exporta o experimento para um arquivo XLSX com múltiplas abas.
+    Mantém apenas os max_arquivos mais recentes na pasta de saída.
     """
     dir_saida.mkdir(parents=True, exist_ok=True)
     caminho = caminho_arquivo or (dir_saida / f"{experimento.run_id}.xlsx")
@@ -45,5 +70,7 @@ def exportar_experimento_xlsx(
             df.to_excel(writer, sheet_name=nome_aba, index=False)
 
         _ajustar_larguras(writer)
+
+    _aplicar_retencao_xlsx(dir_saida, max_arquivos=max_arquivos)
 
     return caminho

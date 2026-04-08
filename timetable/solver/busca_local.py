@@ -15,6 +15,7 @@ from timetable.domain.dominio import OpcaoAlocacao, filtrar_dominio
 
 # Swap completo (slot+recurso) com rollback interno
 from timetable.solver.moves import tentar_swap_completo
+from timetable.solver.types import RelocateResult
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
 from timetable.utils.operator_metrics import (
     OperatorMetricsCollector,
@@ -61,12 +62,6 @@ class ResultadoBuscaLocal:
 # ---------------------------------------------------------------------
 # Relocate (move 1 aula para um slot vazio/compatível)
 # ---------------------------------------------------------------------
-
-@dataclass(frozen=True)
-class RelocateResult:
-    ok: bool
-    motivo: Optional[str] = None
-
 
 def _tentar_relocate_preservando_professor(
     sol: Solucao,

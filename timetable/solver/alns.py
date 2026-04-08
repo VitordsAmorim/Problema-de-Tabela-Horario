@@ -1,3 +1,73 @@
+"""
+timetable.solver.alns
+=====================
+
+Implementação do ALNS (Adaptive Large Neighborhood Search) para timetabling.
+
+Visão geral
+-----------
+O ALNS é uma metaheurística baseada em Busca em Vizinhança Grande Adaptativa.
+A cada iteração, aplica um par de operadores (destroy + repair) para gerar uma
+solução candidata e decide se a aceita usando um critério de Simulated Annealing.
+
+Os pesos dos operadores são atualizados ao longo da busca com base no desempenho
+de cada par, tornando o algoritmo adaptativo: operadores que produzem bons
+resultados recebem mais peso e são escolhidos com mais frequência.
+
+Fluxo de cada iteração
+-----------------------
+    1. **Seleção por roleta ponderada**: sorteia um operador destroy e um repair
+       com probabilidade proporcional aos seus pesos atuais.
+    2. **Destroy**: remove um subconjunto de aulas da solução corrente (em uma
+       cópia). O tamanho do subconjunto é proporcional a ``fracao_destroy``.
+    3. **Repair**: tenta reinserir as aulas removidas (e eventuais aulas já não
+       alocadas) na solução destruída.
+    4. **Critério de aceitação** (Simulated Annealing):
+       - Aceita sempre se a solução candidata melhorar o score corrente.
+       - Aceita com probabilidade ``exp(-Δ / T)`` se piorar, onde T decresce
+         geometricamente a cada iteração (resfriamento).
+    5. **Atualização de pesos**: recompensa/penaliza os operadores usados com
+       base no resultado (melhorou best global, melhorou corrente, aceito, rejeitado).
+
+Operadores de Destroy
+---------------------
+    - **random_destroy**: remove aulas aleatoriamente (exploração uniforme).
+    - **worst_destroy**: remove aulas com maior impacto negativo na FO atual
+      (intensificação: desfaz más alocações). Avalia uma amostra para limitar custo.
+    - **unassigned_focused_destroy**: identifica aulas bloqueadoras de aulas não
+      alocadas e as remove, abrindo espaço para que aulas fora da solução entrem.
+      Útil quando há aulas que nunca conseguiram ser alocadas no construtivo.
+
+Operadores de Repair
+--------------------
+    - **greedy_repair**: reinsere aulas por MRV, pegando o primeiro candidato
+      viável (determinístico, rápido).
+    - **best_insertion_repair**: reinsere escolhendo a posição de menor impacto
+      na FO (mais custoso, mas semanticamente melhor).
+
+Critério de aceitação (Simulated Annealing)
+-------------------------------------------
+O score de aceitação penaliza aulas não alocadas com ``penalidade_nao_alocada``,
+garantindo que soluções com mais aulas fora da grade sejam penalizadas mesmo que
+a FO soft seja melhor. Isso incentiva o ALNS a manter e recuperar completude.
+
+Adaptatividade (atualização de pesos)
+--------------------------------------
+Após cada iteração, os pesos dos operadores usados são ajustados:
+    - recompensa alta   → operador gerou best global
+    - recompensa média  → operador melhorou o corrente
+    - recompensa baixa  → operador foi aceito (sem melhoria)
+    - penalidade        → operador foi rejeitado
+A atualização é via média ponderada: peso_novo = (1-α)×peso_atual + α×recompensa,
+onde α é o ``reaction_factor``. Isso suaviza oscilações e mantém os pesos estáveis.
+
+Relação com a FO e com as restrições hard
+-----------------------------------------
+O ALNS respeita todas as restrições hard durante o repair (via ``violacoes_hard``).
+A FO minimizada é a mesma soma ponderada de penalidades soft do restante do projeto.
+O best global é restaurado ao final da busca (como na Busca Tabu).
+"""
+
 from __future__ import annotations
 
 import copy
@@ -15,11 +85,13 @@ from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
+from timetable.solver.candidatos import candidatos_ordenados
 from timetable.utils.operator_metrics import OperatorMetricsCollector
 
 
+# Identificadores de variante para rastreamento de métricas
 DESTROY_VARIANTE = "destroy"
-REPAIR_VARIANTE = "repair"
+REPAIR_VARIANTE  = "repair"
 
 
 @dataclass(frozen=True)
@@ -156,41 +228,6 @@ def _pontuacao_aceitacao(
     return float(avaliacao.objetivo + penalidade_nao_alocada * nao_alocadas)
 
 
-def _slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
-    if not aula.turnos_curriculos:
-        return True
-
-    for nome_turno in aula.turnos_curriculos:
-        turno = problema.turnos.get(nome_turno)
-        if turno is None:
-            continue
-        if turno.periodo_inicio <= periodo <= turno.periodo_fim:
-            return True
-    return False
-
-
-def _candidatos_ordenados(
-    problema: Problema,
-    aula: Aula,
-    opcoes: Sequence[OpcaoAlocacao],
-) -> List[Tuple[OpcaoAlocacao, str]]:
-    candidatos: List[Tuple[OpcaoAlocacao, str]] = []
-    for op in opcoes:
-        for professor in aula.professores:
-            candidatos.append((op, professor))
-
-    candidatos.sort(
-        key=lambda item: (
-            0 if _slot_respeita_turnos(problema, aula, item[0].slot.periodo) else 1,
-            item[0].slot.periodo,
-            item[0].slot.dia,
-            item[0].recurso.codigo,
-            item[1],
-        )
-    )
-    return candidatos
-
-
 def _listar_candidatos_viaveis(
     *,
     sol: Solucao,
@@ -202,7 +239,7 @@ def _listar_candidatos_viaveis(
 ) -> List[Tuple[OpcaoAlocacao, str]]:
     candidatos_viaveis: List[Tuple[OpcaoAlocacao, str]] = []
 
-    for op, professor in _candidatos_ordenados(problema, aula, doms.get(aula.id_aula, [])):
+    for op, professor in candidatos_ordenados(problema, aula, doms.get(aula.id_aula, [])):
         erros = violacoes_hard(
             sol=sol,
             problema=problema,
@@ -602,14 +639,66 @@ def alns_search(
     operator_metrics: Optional[OperatorMetricsCollector] = None,
 ) -> ResultadoALNS:
     """
-    ALNS simples e comparavel com a Tabu Search atual.
+    ALNS (Adaptive Large Neighborhood Search) para timetabling.
 
-    Estrategia:
-      - escolhe um destroy e um repair por roleta ponderada;
-      - cria uma solucao candidata via destroy + repair;
-      - aceita sempre que melhora a pontuacao completa;
-      - aceita pioras ocasionalmente via simulated annealing simples;
-      - mantem melhor solucao global separada da solucao corrente.
+    A cada iteração, destrói parcialmente a solução corrente e a repara, aceitando
+    ou rejeitando o resultado conforme um critério de Simulated Annealing. Os
+    operadores de destroy e repair são selecionados por roleta ponderada, e seus
+    pesos são atualizados adaptativamente com base no desempenho.
+
+    Parâmetros principais
+    ---------------------
+    iters : int
+        Número total de iterações (pares destroy+repair).
+    fracao_destroy : float
+        Fração das aulas alocadas a remover em cada iteração. O número real é
+        ``max(minimo_destroy, round(alocadas × fracao_destroy))``.
+    minimo_destroy : int
+        Número mínimo de aulas removidas por iteração.
+    temperatura_inicial / taxa_resfriamento / temperatura_minima : float
+        Parâmetros do Simulated Annealing. A temperatura decresce geometricamente:
+        ``T_novo = max(T_min, T × taxa_resfriamento)`` após cada iteração.
+        Temperatura alta → aceita mais pioras (diversificação).
+        Temperatura baixa → aceita poucas pioras (intensificação).
+    penalidade_nao_alocada : float
+        Penalidade adicionada ao score por cada aula fora da solução. Garante
+        que soluções incompletas sejam penalizadas independentemente da FO soft.
+    reaction_factor : float
+        Velocidade de atualização dos pesos dos operadores (α na média ponderada).
+        Valores altos → adaptação rápida; valores baixos → adaptação conservadora.
+    reward_best / reward_improve / reward_accept / reward_reject : float
+        Recompensas/penalidades aplicadas aos operadores conforme o resultado da
+        iteração: melhorou best global, melhorou corrente, aceito sem melhoria,
+        rejeitado.
+    peso_minimo : float
+        Peso mínimo garantido para qualquer operador (evita que um operador seja
+        completamente descartado após sequências ruins).
+    worst_sample_size : int
+        Tamanho da amostra aleatória usada pelo ``worst_destroy`` para estimar
+        impactos sem avaliar todas as aulas alocadas.
+
+    Relação com a Busca Tabu
+    ------------------------
+    O ALNS e a Busca Tabu partem da mesma solução construtiva e usam a mesma FO,
+    permitindo comparação direta. Enquanto a Tabu Search faz movimentos incrementais
+    (relocate/swap) e usa memória explícita (lista tabu) para evitar ciclos, o ALNS
+    opera em vizinhanças maiores (destroy de múltiplas aulas) e usa temperatura para
+    controlar a aceitação de soluções piores.
+
+    Args:
+        sol: Solução inicial (modificada in-place; ao final contém o best global).
+        problema: Instância do problema de timetabling.
+        aulas: Lista expandida de aulas.
+        doms: Domínios estáticos por ``id_aula``.
+        avaliador: Avaliador da FO com pesos soft configurados.
+        cache: Cache de restrições hard pré-computadas.
+        rng: Gerador de números aleatórios com seed controlada.
+        operator_metrics: Coletor de métricas de operadores (opcional).
+        (demais parâmetros: ver descrição acima.)
+
+    Returns:
+        ``ResultadoALNS`` com avaliações inicial/final/best, contadores de
+        melhorias e estatísticas dos operadores.
     """
     rng = rng or random.Random()
 
@@ -617,11 +706,13 @@ def alns_search(
     total_aulas = len(aulas)
     temperatura = max(temperatura_inicial, temperatura_minima)
 
+    # Clona os estados de operadores para que esta execução não interfira em outras
     operadores_destroy = _clonar_operadores(DESTROY_OPERATOR_STATES)
-    operadores_repair = _clonar_operadores(REPAIR_OPERATOR_STATES)
+    operadores_repair  = _clonar_operadores(REPAIR_OPERATOR_STATES)
     _registrar_operadores_no_collector(operator_metrics, operadores_destroy)
     _registrar_operadores_no_collector(operator_metrics, operadores_repair)
 
+    # Avaliação inicial: score considera FO + penalidade por aulas não alocadas
     aval_atual = avaliador.avaliar(sol)
     score_atual = _pontuacao_aceitacao(
         avaliacao=aval_atual,
@@ -630,31 +721,41 @@ def alns_search(
         penalidade_nao_alocada=penalidade_nao_alocada,
     )
 
-    aval_inicial = aval_atual
-    best_global = aval_atual
-    best_score = score_atual
-    best_sol = copy.deepcopy(sol)
+    aval_inicial  = aval_atual
+    best_global   = aval_atual
+    best_score    = score_atual
+    best_sol      = copy.deepcopy(sol)  # snapshot do best global
 
     melhorias_best_global = 0
-    melhorias_corrente = 0
-    movimentos_aceitos = 0
-    iteracoes_executadas = 0
+    melhorias_corrente    = 0
+    movimentos_aceitos    = 0
+    iteracoes_executadas  = 0
 
+    # ==================================================================
+    # Laço principal do ALNS
+    # ==================================================================
     for iteracao in range(1, iters + 1):
         iteracoes_executadas = iteracao
         objetivo_antes_iter = aval_atual.objetivo
 
+        # ------------------------------------------------------------------
+        # SELEÇÃO DE OPERADORES por roleta ponderada
+        # Operadores com maior peso histórico de sucesso têm maior chance de
+        # serem selecionados, mas todos mantêm ao menos 'peso_minimo' de chance.
+        # ------------------------------------------------------------------
         operador_destroy = _escolher_por_roleta(rng, operadores_destroy)
-        operador_repair = _escolher_por_roleta(rng, operadores_repair)
+        operador_repair  = _escolher_por_roleta(rng, operadores_repair)
         operador_destroy.vezes_usado += 1
-        operador_repair.vezes_usado += 1
+        operador_repair.vezes_usado  += 1
 
+        # Opera sobre uma cópia: a solução corrente só é atualizada se aceita
         sol_candidata = copy.deepcopy(sol)
 
         qtd_alocadas = sol_candidata.total_alocadas()
         if qtd_alocadas == 0:
             break
 
+        # Número de aulas a remover: entre minimo_destroy e todas as alocadas
         k = max(minimo_destroy, int(round(qtd_alocadas * fracao_destroy)))
         k = min(k, qtd_alocadas)
 
@@ -725,11 +826,17 @@ def alns_search(
             )
 
         melhorou_corrente = score_candidata < score_atual - 1e-9
-        melhorou_global = score_candidata < best_score - 1e-9
+        melhorou_global   = score_candidata < best_score  - 1e-9
 
         aceito = False
         motivo_aceite = "rejeitado"
 
+        # ------------------------------------------------------------------
+        # CRITÉRIO DE ACEITAÇÃO (Simulated Annealing)
+        # - Aceita sempre se a candidata melhorou o score corrente.
+        # - Aceita com prob. exp(-Δ/T) se piorou (diversificação controlada).
+        # Temperatura alta → aceita muitas pioras; baixa → quase nunca aceita.
+        # ------------------------------------------------------------------
         if melhorou_corrente:
             aceito = True
             motivo_aceite = "melhora_fo"
@@ -866,14 +973,19 @@ def alns_search(
                     duracao_ms=duracao_repair * 1000.0,
                 )
 
+        # ------------------------------------------------------------------
+        # ATUALIZAÇÃO ADAPTATIVA DOS PESOS
+        # A recompensa dada a cada operador reflete o quão útil ele foi nesta
+        # iteração. A média ponderada (reaction_factor) suaviza a adaptação.
+        # ------------------------------------------------------------------
         if melhorou_global:
-            recompensa = reward_best
+            recompensa = reward_best     # melhor resultado possível
         elif melhorou_corrente and aceito:
-            recompensa = reward_improve
+            recompensa = reward_improve  # melhorou a solução corrente
         elif aceito:
-            recompensa = reward_accept
+            recompensa = reward_accept   # aceito via SA (sem melhoria)
         else:
-            recompensa = reward_reject
+            recompensa = reward_reject   # rejeitado
 
         _atualizar_peso(
             operador_destroy,
@@ -888,6 +1000,7 @@ def alns_search(
             peso_minimo=peso_minimo,
         )
 
+        # Resfriamento geométrico da temperatura (SA)
         temperatura = max(temperatura_minima, temperatura * taxa_resfriamento)
 
         if debug and (iteracao == 1 or iteracao % debug_intervalo == 0 or iteracao == iters or melhorou_global):
@@ -900,11 +1013,16 @@ def alns_search(
                 f"aceito={aceito}"
             )
 
-    sol.alocacoes = best_sol.alocacoes
-    sol.ocupado_recurso = best_sol.ocupado_recurso
+    # ------------------------------------------------------------------
+    # Restauração da melhor solução global (analogamente à Busca Tabu)
+    # A solução corrente pode ter sido degradada pelas aceitações SA.
+    # Restauramos o snapshot do best global encontrado em toda a trajetória.
+    # ------------------------------------------------------------------
+    sol.alocacoes        = best_sol.alocacoes
+    sol.ocupado_recurso  = best_sol.ocupado_recurso
     sol.ocupado_professor = best_sol.ocupado_professor
     sol.ocupado_curriculo = best_sol.ocupado_curriculo
-    sol.ocupado_curso = best_sol.ocupado_curso
+    sol.ocupado_curso    = best_sol.ocupado_curso
 
     aval_final = avaliador.avaliar(sol)
 

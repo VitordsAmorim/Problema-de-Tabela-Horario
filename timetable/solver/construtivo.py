@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import random
 import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
@@ -9,8 +10,9 @@ from timetable.constraints.hard_preprocess import HardCache, construir_cache_har
 from timetable.domain.dominio import OpcaoAlocacao
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
-from timetable.solution.operacoes import alocar
+from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
+from timetable.solver.candidatos import candidatos_ordenados
 from timetable.utils.operator_metrics import (
     OperatorMetricsCollector,
     formatar_recurso,
@@ -36,46 +38,6 @@ class FalhaAlocacao:
 class ResultadoConstrutivo:
     solucao: Solucao
     falhas: List[FalhaAlocacao]
-
-
-def _slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
-    """
-    Turno HARD baseado na propria aula.
-    """
-    if not aula.turnos_curriculos:
-        return True
-
-    for nome_turno in aula.turnos_curriculos:
-        t = problema.turnos.get(nome_turno)
-        if t is None:
-            continue
-        if t.periodo_inicio <= periodo <= t.periodo_fim:
-            return True
-    return False
-
-
-def _candidatos_ordenados(
-    problema: Problema,
-    aula: Aula,
-    opcoes: List[OpcaoAlocacao],
-) -> List[Tuple[OpcaoAlocacao, str]]:
-    """
-    Expande para (opcao, professor) e ordena de forma deterministica.
-    """
-    candidatos: List[Tuple[OpcaoAlocacao, str]] = []
-    for op in opcoes:
-        for prof in aula.professores:
-            candidatos.append((op, prof))
-
-    candidatos.sort(
-        key=lambda c: (
-            0 if _slot_respeita_turnos(problema, aula, c[0].slot.periodo) else 1,
-            c[0].slot.periodo,
-            c[0].slot.dia,
-            c[1],
-        )
-    )
-    return candidatos
 
 
 def _contar_opcoes_distintas(cands: List[Tuple[OpcaoAlocacao, str]]) -> int:
@@ -154,8 +116,6 @@ def construir_solucao_gulosa(
     cache: Optional[HardCache] = None,
     avaliador: Optional[Any] = None,
     operator_metrics: Optional[OperatorMetricsCollector] = None,
-    debug: bool = False,
-    checar_regras_de_dominio: bool = True,
 ) -> ResultadoConstrutivo:
     """
     Construtivo guloso com dominio dinamico:
@@ -198,7 +158,7 @@ def construir_solucao_gulosa(
                     )
                 continue
 
-            candidatos = _candidatos_ordenados(problema, aula, opcoes)
+            candidatos = candidatos_ordenados(problema, aula, opcoes)
             candidatos_validos: List[Tuple[OpcaoAlocacao, str]] = []
 
             for op, prof in candidatos:
@@ -212,7 +172,7 @@ def construir_solucao_gulosa(
                     recurso=op.recurso,
                     professor=prof,
                     cache=cache,
-                    checar_regras_de_dominio=checar_regras_de_dominio,
+                    checar_regras_de_dominio=True,
                 )
                 duracao_tentativa = time.perf_counter() - inicio_tentativa
 
@@ -239,11 +199,6 @@ def construir_solucao_gulosa(
                             motivo_exemplo=primeiro_motivo_por_aula[id_aula],
                         )
                     )
-                    if debug:
-                        print(
-                            f"Falhou {id_aula} | tentativas={tentativas_por_aula[id_aula]} "
-                            f"| motivo={primeiro_motivo_por_aula[id_aula]}"
-                        )
                 continue
 
             validos_por_aula[id_aula] = candidatos_validos
@@ -265,13 +220,6 @@ def construir_solucao_gulosa(
         )
         aula_escolhida = aula_por_id[id_escolhida]
         candidatos_validos = validos_por_aula[id_escolhida]
-
-        if debug:
-            print(
-                f"[GULOSO-MRV] aula={id_escolhida} | "
-                f"dominio_restante={opcoes_validas_por_aula[id_escolhida]} | "
-                f"candidatos_validos={len(candidatos_validos)}"
-            )
 
         op_escolhida, prof_escolhido = _escolher_candidato_lcv(
             aula_escolhida=aula_escolhida,
@@ -336,11 +284,728 @@ def construir_solucao_gulosa(
 
         ids_pendentes.remove(id_escolhida)
 
-        if debug:
-            print(
-                f"[GULOSO-ALOC] {id_escolhida} -> "
-                f"({op_escolhida.slot.dia},{op_escolhida.slot.periodo}) "
-                f"{op_escolhida.recurso.codigo} prof={prof_escolhido}"
+    return ResultadoConstrutivo(solucao=sol, falhas=falhas)
+
+
+# ======================================================================
+# Construtivos variantes (2, 3 e 4)
+#
+# Os três construtivos abaixo compartilham a mesma lógica de ordenação
+# MRV dinâmica e de filtragem hard do construtivo original. A diferença
+# está exclusivamente na estratégia de seleção do candidato final:
+#
+#   Construtivo 2 (aleatorio)  – escolha aleatória entre os viáveis.
+#   Construtivo 3 (fo_guloso)  – escolha pelo menor impacto na FO.
+#   Construtivo 4 (fo_elite)   – escolha aleatória dentro da elite da FO.
+#
+# O construtivo original (guloso / MRV+LCV) é mantido intacto como
+# baseline e referência experimental.
+# ======================================================================
+
+
+# ----------------------------------------------------------------------
+# Constantes de identificação para rastreamento de métricas
+# ----------------------------------------------------------------------
+
+VARIANTE_ALEATORIO = "mrv_aleatorio"
+VARIANTE_FO_GULOSO = "mrv_fo_gulosa_cpp"
+VARIANTE_FO_ELITE  = "mrv_fo_elite"
+
+DESCRICAO_ALEATORIO = (
+    "Insere aula escolhida por MRV dinâmico com candidato aleatório entre os viáveis."
+)
+DESCRICAO_FO_GULOSO = (
+    "Insere aula escolhida por MRV dinâmico com candidato de menor impacto na FO soft."
+    " Equivalente ao construtor_ic (C++)."
+)
+DESCRICAO_FO_ELITE = (
+    "Insere aula escolhida por MRV dinâmico com candidato aleatório dentro da elite de menor FO."
+)
+
+
+# ----------------------------------------------------------------------
+# Estratégias de seleção de candidato
+# ----------------------------------------------------------------------
+
+def _selecionar_candidato_aleatorio(
+    candidatos_validos: List[Tuple[OpcaoAlocacao, str]],
+    *,
+    rng: random.Random,
+) -> Tuple[OpcaoAlocacao, str]:
+    """
+    Estratégia de seleção aleatória uniforme (Construtivo 2).
+
+    Escolhe uniformemente entre todos os candidatos viáveis. Caso haja
+    apenas um candidato, ele é retornado diretamente sem chamar o rng.
+
+    Args:
+        candidatos_validos: Lista de pares (opção, professor) que passaram
+            pelas verificações de restrições hard.
+        rng: Instância de ``random.Random`` com seed controlada.
+
+    Returns:
+        Um par (opção, professor) selecionado uniformemente.
+    """
+    if len(candidatos_validos) == 1:
+        return candidatos_validos[0]
+    return rng.choice(candidatos_validos)
+
+
+def _selecionar_candidato_menor_fo(
+    candidatos_validos: List[Tuple[OpcaoAlocacao, str]],
+    *,
+    aula: Aula,
+    sol: Solucao,
+    problema: Problema,
+    avaliador: Any,
+    rng: random.Random,
+) -> Tuple[OpcaoAlocacao, str]:
+    """
+    Estratégia de menor impacto na FO com desempate aleatório (Construtivo 3).
+
+    Para cada candidato viável, realiza uma avaliação incremental:
+
+        1. Aloca temporariamente a aula no candidato;
+        2. Avalia a FO soft da solução parcial resultante;
+        3. Desaloca (rollback completo);
+        4. Compara o delta da FO.
+
+    Ao final, seleciona o candidato cujo impacto na FO é mínimo. Em caso
+    de empate numérico (diferença < 1e-9), desempata aleatoriamente entre
+    todos os empatados.
+
+    Nota sobre custo computacional:
+        A avaliação é O(|candidatos| × custo_avaliador). Para instâncias
+        grandes com muitos candidatos, pode ser mais custosa que o LCV.
+        A versão prioriza correção e clareza sobre eficiência.
+
+    Args:
+        candidatos_validos: Lista de pares (opção, professor) viáveis.
+        aula: Aula sendo posicionada.
+        sol: Solução parcial atual. Modificada temporariamente e restaurada
+            ao estado original ao final de cada tentativa.
+        problema: Instância do problema.
+        avaliador: Avaliador da FO (reutiliza a infraestrutura do projeto).
+        rng: Instância de ``random.Random`` com seed controlada.
+
+    Returns:
+        O par (opção, professor) com menor impacto na FO soft.
+    """
+    melhor_objetivo: float = float("inf")
+    empatados: List[Tuple[OpcaoAlocacao, str]] = []
+
+    for op, prof in candidatos_validos:
+        # Avaliação incremental: alocar → avaliar → desalocar (rollback)
+        alocar(sol, problema, aula, op.slot, op.recurso, prof)
+        objetivo = avaliador.avaliar(sol).objetivo
+        desalocar(sol, problema, aula)
+
+        if objetivo < melhor_objetivo - 1e-9:
+            # Novo melhor: reinicia lista de empatados
+            melhor_objetivo = objetivo
+            empatados = [(op, prof)]
+        elif abs(objetivo - melhor_objetivo) <= 1e-9:
+            # Empate numérico: adiciona à lista
+            empatados.append((op, prof))
+
+    # Um único melhor: retorna diretamente; vários: desempata aleatoriamente
+    if len(empatados) == 1:
+        return empatados[0]
+    return rng.choice(empatados)
+
+
+def _selecionar_candidato_elite(
+    candidatos_validos: List[Tuple[OpcaoAlocacao, str]],
+    *,
+    aula: Aula,
+    sol: Solucao,
+    problema: Problema,
+    avaliador: Any,
+    rng: random.Random,
+    percentual_elite: float,
+) -> Tuple[OpcaoAlocacao, str]:
+    """
+    Estratégia de seleção aleatória dentro dos melhores candidatos (Construtivo 4).
+
+    Combina avaliação pela FO (como no Construtivo 3) com aleatoriedade
+    controlada (como no Construtivo 2):
+
+        1. Avalia o impacto na FO para cada candidato viável;
+        2. Ordena candidatos do melhor para o pior impacto (índice original
+           como desempate para garantir ordem estável e reprodutibilidade);
+        3. Recorta os top ``percentual_elite`` como conjunto elite;
+        4. Seleciona aleatoriamente dentro da elite.
+
+    Garantia de borda:
+        O conjunto elite sempre contém pelo menos 1 candidato, mesmo quando
+        ``percentual_elite`` é muito pequeno ou há poucos candidatos.
+
+    Relação com os outros construtivos:
+        - ``percentual_elite = 1.0``: equivale ao Construtivo 2 (totalmente
+          aleatório sobre todos os viáveis).
+        - ``percentual_elite → 0``: converge para o Construtivo 3 (escolha
+          determinística do melhor).
+
+    Args:
+        candidatos_validos: Lista de pares (opção, professor) viáveis.
+        aula: Aula sendo posicionada.
+        sol: Solução parcial atual (modificada e restaurada por avaliação).
+        problema: Instância do problema.
+        avaliador: Avaliador da FO.
+        rng: Instância de ``random.Random`` com seed controlada.
+        percentual_elite: Fração de candidatos considerada elite (0 < p ≤ 1).
+
+    Returns:
+        Um par (opção, professor) escolhido aleatoriamente dentro da elite.
+    """
+    # Avalia todos os candidatos; índice original garante ordenação estável
+    avaliados: List[Tuple[float, int, OpcaoAlocacao, str]] = []
+
+    for idx, (op, prof) in enumerate(candidatos_validos):
+        alocar(sol, problema, aula, op.slot, op.recurso, prof)
+        objetivo = avaliador.avaliar(sol).objetivo
+        desalocar(sol, problema, aula)
+        avaliados.append((objetivo, idx, op, prof))
+
+    # Ordena do menor impacto (melhor) para o maior; desempate por idx original
+    avaliados.sort(key=lambda item: (item[0], item[1]))
+
+    # Calcula tamanho do grupo elite (mínimo 1 candidato garantido)
+    n_elite = max(1, int(len(avaliados) * percentual_elite))
+    elite = [(op, prof) for _, _, op, prof in avaliados[:n_elite]]
+
+    return rng.choice(elite)
+
+
+# ----------------------------------------------------------------------
+# Laço MRV compartilhado para os construtivos variantes (2, 3 e 4)
+# ----------------------------------------------------------------------
+
+def _construir_solucao_variante(
+    problema: Problema,
+    aulas: List[Aula],
+    doms: Dict[str, List[OpcaoAlocacao]],
+    *,
+    cache: Optional[HardCache] = None,
+    avaliador: Optional[Any] = None,
+    rng: Optional[random.Random] = None,
+    variante: str,
+    descricao_variante: str,
+    percentual_elite: float = 0.5,
+    operator_metrics: Optional[OperatorMetricsCollector] = None,
+) -> ResultadoConstrutivo:
+    """
+    Construtivo genérico com MRV dinâmico e estratégia de seleção parametrizada.
+
+    Esta função implementa o laço principal compartilhado pelos Construtivos 2,
+    3 e 4. A ordenação das aulas (MRV dinâmico) e a filtragem de candidatos
+    viáveis (verificações hard) são idênticas ao construtivo guloso original. A
+    diferença reside exclusivamente na estratégia de seleção do candidato final,
+    controlada pelo parâmetro ``variante``.
+
+    Fluxo de cada iteração do laço:
+
+        **Fase 1 – Filtragem de candidatos (idêntica ao original):**
+            Para cada aula pendente, expande os pares (opção × professor) e
+            aplica ``violacoes_hard`` para identificar candidatos viáveis.
+            Aulas sem candidatos viáveis são registradas como falha.
+
+        **Fase 2 – Seleção da aula por MRV dinâmico (idêntica ao original):**
+            A próxima aula a ser posicionada é aquela com o menor número de
+            opções viáveis distintas (domínio mais restrito). Desempates
+            seguem: maior número de currículos → maior turma → ordem original.
+
+        **Fase 3 – Seleção do candidato (varia por variante):**
+            - ``mrv_aleatorio`` : seleção aleatória uniforme entre viáveis.
+            - ``mrv_fo_guloso`` : candidato de menor impacto na FO soft.
+            - ``mrv_fo_elite``  : aleatório dentro dos top ``percentual_elite``.
+
+        **Fase 4 – Alocação e métricas:**
+            Aloca a aula no candidato escolhido e registra métricas se
+            ``operator_metrics`` for fornecido.
+
+    Args:
+        problema: Instância do problema de timetabling.
+        aulas: Lista expandida de aulas a serem alocadas.
+        doms: Dicionário de domínios estáticos por ``id_aula``.
+        cache: Cache de restrições hard pré-computadas. Se None, reconstrói.
+        avaliador: Avaliador da FO. Obrigatório para fo_guloso e fo_elite.
+        rng: Gerador de números aleatórios com seed controlada. Se None, cria
+            uma nova instância sem seed (não reprodutível).
+        variante: Identificador da estratégia de seleção.
+        descricao_variante: Descrição textual para registros de métricas.
+        percentual_elite: Fração de elite para ``mrv_fo_elite`` (padrão 0.5).
+        operator_metrics: Coletor de métricas de operadores (opcional).
+        debug: Se True, imprime linhas de depuração por iteração.
+        checar_regras_de_dominio: Aplica verificações extras de domínio.
+
+    Returns:
+        ``ResultadoConstrutivo`` contendo a solução parcial/completa e a lista
+        de falhas de alocação.
+    """
+    sol = Solucao()
+    if cache is None:
+        cache = construir_cache_hard(problema)
+    if rng is None:
+        rng = random.Random()
+
+    aula_por_id: Dict[str, Aula] = {a.id_aula: a for a in aulas}
+    ordem_original: Dict[str, int] = {a.id_aula: i for i, a in enumerate(aulas)}
+    ids_pendentes: List[str] = [a.id_aula for a in aulas]
+
+    tentativas_por_aula: Dict[str, int] = {a.id_aula: 0 for a in aulas}
+    primeiro_motivo_por_aula: Dict[str, Optional[str]] = {a.id_aula: None for a in aulas}
+    falhas: List[FalhaAlocacao] = []
+    ids_falha: set = set()
+    iteracao_construtivo = 0
+
+    while ids_pendentes:
+
+        # ------------------------------------------------------------------
+        # FASE 1: Filtragem de candidatos viáveis para cada aula pendente
+        # Idêntica ao construtivo guloso original.
+        # ------------------------------------------------------------------
+        validos_por_aula: Dict[str, List[Tuple[OpcaoAlocacao, str]]] = {}
+        opcoes_validas_por_aula: Dict[str, int] = {}
+        proximos_pendentes: List[str] = []
+
+        for id_aula in ids_pendentes:
+            aula = aula_por_id[id_aula]
+            opcoes = doms.get(id_aula, [])
+
+            if not opcoes:
+                if id_aula not in ids_falha:
+                    ids_falha.add(id_aula)
+                    falhas.append(FalhaAlocacao(
+                        id_aula=id_aula,
+                        tentativas=tentativas_por_aula[id_aula],
+                        motivo_exemplo="Domínio vazio",
+                    ))
+                continue
+
+            candidatos = candidatos_ordenados(problema, aula, opcoes)
+            candidatos_validos: List[Tuple[OpcaoAlocacao, str]] = []
+
+            for op, prof in candidatos:
+                inicio_tentativa = time.perf_counter()
+                tentativas_por_aula[id_aula] += 1
+                erros = violacoes_hard(
+                    sol=sol,
+                    problema=problema,
+                    aula=aula,
+                    slot=op.slot,
+                    recurso=op.recurso,
+                    professor=prof,
+                    cache=cache,
+                    checar_regras_de_dominio=True,
+                )
+                duracao_tentativa = time.perf_counter() - inicio_tentativa
+
+                if operator_metrics is not None:
+                    operator_metrics.registrar_tentativa(
+                        nome_operador=OPERADOR_INSERCAO,
+                        variante=variante,
+                        descricao_curta=descricao_variante,
+                        viavel=not erros,
+                        duracao_s=duracao_tentativa,
+                    )
+                if not erros:
+                    candidatos_validos.append((op, prof))
+                elif primeiro_motivo_por_aula[id_aula] is None:
+                    primeiro_motivo_por_aula[id_aula] = erros[0]
+
+            if not candidatos_validos:
+                if id_aula not in ids_falha:
+                    ids_falha.add(id_aula)
+                    falhas.append(FalhaAlocacao(
+                        id_aula=id_aula,
+                        tentativas=tentativas_por_aula[id_aula],
+                        motivo_exemplo=primeiro_motivo_por_aula[id_aula],
+                    ))
+                continue
+
+            validos_por_aula[id_aula] = candidatos_validos
+            opcoes_validas_por_aula[id_aula] = _contar_opcoes_distintas(candidatos_validos)
+            proximos_pendentes.append(id_aula)
+
+        ids_pendentes = proximos_pendentes
+        if not ids_pendentes:
+            break
+
+        # ------------------------------------------------------------------
+        # FASE 2: Seleção da próxima aula por MRV dinâmico
+        # Critério principal: domínio mais restrito (menos opções viáveis).
+        # Desempates: maior nº de currículos → maior turma → ordem original.
+        # Idêntica ao construtivo guloso original.
+        # ------------------------------------------------------------------
+        id_escolhida = min(
+            ids_pendentes,
+            key=lambda id_a: (
+                opcoes_validas_por_aula[id_a],
+                -len(aula_por_id[id_a].curriculos),
+                -aula_por_id[id_a].alunos,
+                ordem_original[id_a],
+            ),
+        )
+        aula_escolhida = aula_por_id[id_escolhida]
+        candidatos_validos = validos_por_aula[id_escolhida]
+
+        # ------------------------------------------------------------------
+        # FASE 3: Seleção do candidato conforme a estratégia da variante
+        # Esta é a única fase que difere entre os construtivos 2, 3 e 4.
+        # ------------------------------------------------------------------
+        if variante == VARIANTE_ALEATORIO:
+            op_escolhida, prof_escolhido = _selecionar_candidato_aleatorio(
+                candidatos_validos,
+                rng=rng,
+            )
+        elif variante == VARIANTE_FO_GULOSO:
+            op_escolhida, prof_escolhido = _selecionar_candidato_menor_fo(
+                candidatos_validos,
+                aula=aula_escolhida,
+                sol=sol,
+                problema=problema,
+                avaliador=avaliador,
+                rng=rng,
+            )
+        elif variante == VARIANTE_FO_ELITE:
+            op_escolhida, prof_escolhido = _selecionar_candidato_elite(
+                candidatos_validos,
+                aula=aula_escolhida,
+                sol=sol,
+                problema=problema,
+                avaliador=avaliador,
+                rng=rng,
+                percentual_elite=percentual_elite,
+            )
+        else:
+            raise ValueError(f"Variante desconhecida: '{variante}'.")
+
+        # ------------------------------------------------------------------
+        # FASE 4: Alocação definitiva e registro de métricas
+        # ------------------------------------------------------------------
+        iteracao_construtivo += 1
+
+        # Avaliação do objetivo antes da alocação (métricas, solução parcial)
+        objetivo_antes: Optional[float] = None
+        objetivo_depois: Optional[float] = None
+        if avaliador is not None:
+            objetivo_antes = avaliador.avaliar(sol).objetivo
+
+        inicio_aceite = time.perf_counter()
+        alocar(
+            sol=sol,
+            problema=problema,
+            aula=aula_escolhida,
+            slot=op_escolhida.slot,
+            recurso=op_escolhida.recurso,
+            professor=prof_escolhido,
+        )
+        duracao_aceite = time.perf_counter() - inicio_aceite
+
+        if avaliador is not None:
+            objetivo_depois = avaliador.avaliar(sol).objetivo
+
+        if operator_metrics is not None:
+            operator_metrics.registrar_aceite(
+                nome_operador=OPERADOR_INSERCAO,
+                variante=variante,
+                descricao_curta=descricao_variante,
+                duracao_s=duracao_aceite,
+                objetivo_antes=objetivo_antes,
+                objetivo_depois=objetivo_depois,
+                acumular_objetivos=True,
+                observacoes="FO medida em solução parcial durante o construtivo.",
+            )
+            operator_metrics.registrar_movimento(
+                etapa="construtivo",
+                iteracao=iteracao_construtivo,
+                nome_operador=OPERADOR_INSERCAO,
+                variante=variante,
+                descricao_curta=descricao_variante,
+                aula_1=aula_escolhida.id_aula,
+                aula_2=None,
+                slot_antes=None,
+                slot_depois=formatar_slot(op_escolhida.slot),
+                recurso_antes=None,
+                recurso_depois=formatar_recurso(op_escolhida.recurso),
+                objetivo_antes=objetivo_antes,
+                objetivo_depois=objetivo_depois,
+                aceito=True,
+                viavel=True,
+                motivo=f"Inserção aceita pelo construtivo variante '{variante}'.",
+                duracao_ms=duracao_aceite * 1000.0,
             )
 
+        ids_pendentes.remove(id_escolhida)
+
     return ResultadoConstrutivo(solucao=sol, falhas=falhas)
+
+
+# ======================================================================
+# Funções públicas: wrappers por construtivo
+# ======================================================================
+
+def construir_solucao_aleatoria(
+    problema: Problema,
+    aulas: List[Aula],
+    doms: Dict[str, List[OpcaoAlocacao]],
+    *,
+    cache: Optional[HardCache] = None,
+    avaliador: Optional[Any] = None,
+    operator_metrics: Optional[OperatorMetricsCollector] = None,
+    rng: Optional[random.Random] = None,
+) -> ResultadoConstrutivo:
+    """
+    Construtivo 2 – MRV dinâmico com seleção aleatória entre candidatos viáveis.
+
+    Mantém exatamente a mesma ordenação de aulas do construtivo guloso original
+    (MRV dinâmico) e a mesma filtragem de candidatos (verificações hard). A única
+    diferença está na escolha do candidato final: em vez do LCV aproximado, sorteia
+    uniformemente entre todos os candidatos que passaram nas restrições hard.
+
+    Comportamento:
+        - Se há apenas 1 candidato viável, ele é usado diretamente (sem chamar rng).
+        - Com N candidatos viáveis, escolhe 1 uniformemente (cada um com prob. 1/N).
+
+    Uso experimental:
+        Permite múltiplas execuções com seeds diferentes para estimar a variabilidade
+        natural da qualidade construtiva, servindo como baseline estocástico para
+        comparação com o guloso determinístico e os construtivos baseados na FO.
+
+    Args:
+        problema: Instância do problema de timetabling.
+        aulas: Lista expandida de aulas a serem alocadas.
+        doms: Dicionário de domínios estáticos por ``id_aula``.
+        cache: Cache de restrições hard pré-computadas.
+        avaliador: Avaliador da FO (opcional; usado apenas para métricas).
+        operator_metrics: Coletor de métricas de operadores (opcional).
+        rng: Gerador de números aleatórios com seed controlada.
+        debug: Ativa prints de depuração por iteração.
+        checar_regras_de_dominio: Aplica verificações extras de domínio.
+
+    Returns:
+        ``ResultadoConstrutivo`` com solução e lista de falhas.
+    """
+    return _construir_solucao_variante(
+        problema, aulas, doms,
+        cache=cache,
+        avaliador=avaliador,
+        rng=rng,
+        variante=VARIANTE_ALEATORIO,
+        descricao_variante=DESCRICAO_ALEATORIO,
+        operator_metrics=operator_metrics,
+    )
+
+
+def construir_solucao_fo_gulosa_cpp(
+    problema: Problema,
+    aulas: List[Aula],
+    doms: Dict[str, List[OpcaoAlocacao]],
+    *,
+    cache: Optional[HardCache] = None,
+    avaliador: Any,
+    operator_metrics: Optional[OperatorMetricsCollector] = None,
+    rng: Optional[random.Random] = None,
+) -> ResultadoConstrutivo:
+    """
+    Construtivo 3 – MRV dinâmico com seleção pelo menor impacto na FO soft.
+
+    Para cada aula selecionada por MRV, avalia o impacto de cada candidato viável
+    na função objetivo parcial via avaliação incremental (alocar → avaliar → desalocar)
+    e escolhe o de menor impacto. Em caso de empate numérico, desempata aleatoriamente
+    com seed controlada.
+
+    Diferença em relação ao construtivo guloso original (LCV):
+        - O LCV aproximado estima conflitos com outras aulas pendentes olhando
+          para o domínio dos vizinhos. Ele não mede a FO diretamente.
+        - Este construtivo mede o impacto real na FO soft, capturando penalidades
+          de janelas de professor, estabilidade de sala, compactação de currículo etc.
+        - A ordenação das aulas (MRV) é idêntica nos dois casos.
+
+    Custo computacional:
+        O(|candidatos| × custo_avaliador) por aula alocada. Mais custoso que o LCV
+        para instâncias grandes, mas semanticamente mais preciso em relação à FO.
+
+    Args:
+        avaliador: Avaliador da FO — obrigatório para esta variante.
+        (demais parâmetros: ver ``construir_solucao_aleatoria``.)
+
+    Returns:
+        ``ResultadoConstrutivo`` com solução e lista de falhas.
+    """
+    return _construir_solucao_variante(
+        problema, aulas, doms,
+        cache=cache,
+        avaliador=avaliador,
+        rng=rng,
+        variante=VARIANTE_FO_GULOSO,
+        descricao_variante=DESCRICAO_FO_GULOSO,
+        operator_metrics=operator_metrics,
+    )
+
+
+def construir_solucao_fo_elite(
+    problema: Problema,
+    aulas: List[Aula],
+    doms: Dict[str, List[OpcaoAlocacao]],
+    *,
+    cache: Optional[HardCache] = None,
+    avaliador: Any,
+    operator_metrics: Optional[OperatorMetricsCollector] = None,
+    rng: Optional[random.Random] = None,
+    percentual_elite: float = 0.5,
+) -> ResultadoConstrutivo:
+    """
+    Construtivo 4 – MRV dinâmico com seleção aleatória dentro da elite pela FO.
+
+    Combina a avaliação pela FO do Construtivo 3 com a aleatoriedade controlada
+    do Construtivo 2: avalia todos os candidatos viáveis, ordena pelo impacto na FO
+    e, em seguida, sorteia aleatoriamente dentro do subconjunto elite (os
+    ``percentual_elite`` × 100% melhores).
+
+    Motivação:
+        Balancear diversificação (exploração do espaço de soluções) e intensificação
+        (escolha de bons candidatos). Útil para gerar múltiplas soluções iniciais
+        diversas e de boa qualidade, por exemplo em esquemas multi-start.
+
+    Relação com os outros construtivos:
+        - ``percentual_elite = 1.0`` → equivale ao Construtivo 2 (totalmente aleatório).
+        - ``percentual_elite → 0`` → converge para o Construtivo 3 (totalmente guloso).
+        - ``percentual_elite = 0.5`` (padrão) → balanceia os dois extremos.
+
+    Parâmetro controlado pelo cli.py:
+        ``--elite 0.5``  (passado como ``percentual_elite``)
+
+    Args:
+        avaliador: Avaliador da FO — obrigatório para esta variante.
+        percentual_elite: Fração do conjunto de candidatos considerada elite
+            (padrão: 0.5). Deve estar em (0, 1]. Pelo menos 1 candidato é
+            sempre garantido.
+        (demais parâmetros: ver ``construir_solucao_aleatoria``.)
+
+    Returns:
+        ``ResultadoConstrutivo`` com solução e lista de falhas.
+    """
+    return _construir_solucao_variante(
+        problema, aulas, doms,
+        cache=cache,
+        avaliador=avaliador,
+        rng=rng,
+        variante=VARIANTE_FO_ELITE,
+        descricao_variante=DESCRICAO_FO_ELITE,
+        percentual_elite=percentual_elite,
+        operator_metrics=operator_metrics,
+    )
+
+
+# ======================================================================
+# Dispatcher: seleciona e executa o construtivo pelo nome
+# ======================================================================
+
+# Mapeamento de nomes aceitos (incluindo apelidos provisórios)
+CONSTRUTIVOS_DISPONIVEIS: Dict[str, str] = {
+    "guloso":       "guloso",          # Construtivo 1 – MRV + LCV (baseline)
+    "aleatorio":    VARIANTE_ALEATORIO, # Construtivo 2 – MRV + aleatório
+    "fo_gulosa_cpp": VARIANTE_FO_GULOSO, # Construtivo 3 – MRV + menor FO (equiv. C++)
+    "fo_elite":     VARIANTE_FO_ELITE,  # Construtivo 4 – MRV + elite FO
+    # Apelidos provisórios para compatibilidade com o cli.py original
+    "construtivo2": VARIANTE_ALEATORIO,
+    "construtivo3": VARIANTE_FO_GULOSO,  # apelido legado → fo_gulosa_cpp
+    "construtivo4": VARIANTE_FO_ELITE,
+}
+
+
+def construir_solucao(
+    nome_construtivo: str,
+    problema: Problema,
+    aulas: List[Aula],
+    doms: Dict[str, List[OpcaoAlocacao]],
+    *,
+    cache: Optional[HardCache] = None,
+    avaliador: Optional[Any] = None,
+    operator_metrics: Optional[OperatorMetricsCollector] = None,
+    rng: Optional[random.Random] = None,
+    percentual_elite: float = 0.5,
+) -> ResultadoConstrutivo:
+    """
+    Dispatcher: seleciona e executa o construtivo pelo nome.
+
+    Ponto de entrada unificado para todos os construtivos. Permite que o
+    ``cli.py`` escolha o algoritmo construtivo por nome, sem conhecer os
+    detalhes de cada implementação.
+
+    Nomes aceitos:
+        - ``"guloso"``      : Construtivo 1 – MRV + LCV aproximado (original).
+        - ``"aleatorio"``   : Construtivo 2 – MRV + seleção aleatória entre viáveis.
+        - ``"fo_gulosa_cpp"``: Construtivo 3 – MRV + candidato de menor impacto na FO (equivalente ao construtor_ic C++).
+        - ``"fo_elite"``    : Construtivo 4 – MRV + aleatório dentro da elite da FO.
+        - ``"construtivo2"``: Apelido para ``"aleatorio"``.
+        - ``"construtivo3"``: Apelido para ``"fo_gulosa_cpp"``.
+        - ``"construtivo4"``: Apelido para ``"fo_elite"``.
+
+    Args:
+        nome_construtivo: Nome (ou apelido) do construtivo a executar.
+        problema: Instância do problema de timetabling.
+        aulas: Lista expandida de aulas.
+        doms: Dicionário de domínios estáticos.
+        cache: Cache de restrições hard pré-computadas.
+        avaliador: Avaliador da FO. Obrigatório para fo_guloso e fo_elite.
+        operator_metrics: Coletor de métricas (opcional).
+        rng: Gerador de números aleatórios com seed controlada.
+        percentual_elite: Fração de elite para o Construtivo 4 (padrão: 0.5).
+        debug: Ativa prints de depuração.
+        checar_regras_de_dominio: Aplica verificações extras de domínio.
+
+    Returns:
+        ``ResultadoConstrutivo`` com solução e lista de falhas.
+
+    Raises:
+        ValueError: Se ``nome_construtivo`` não corresponder a nenhum disponível.
+    """
+    variante = CONSTRUTIVOS_DISPONIVEIS.get(nome_construtivo)
+    if variante is None:
+        disponiveis = ", ".join(f'"{k}"' for k in sorted(CONSTRUTIVOS_DISPONIVEIS))
+        raise ValueError(
+            f"Construtivo desconhecido: '{nome_construtivo}'. "
+            f"Opções disponíveis: {disponiveis}."
+        )
+
+    if variante == "guloso":
+        return construir_solucao_gulosa(
+            problema, aulas, doms,
+            cache=cache,
+            avaliador=avaliador,
+            operator_metrics=operator_metrics,
+        )
+
+    if variante == VARIANTE_ALEATORIO:
+        return construir_solucao_aleatoria(
+            problema, aulas, doms,
+            cache=cache,
+            avaliador=avaliador,
+            operator_metrics=operator_metrics,
+            rng=rng,
+        )
+
+    if variante == VARIANTE_FO_GULOSO:
+        return construir_solucao_fo_gulosa_cpp(
+            problema, aulas, doms,
+            cache=cache,
+            avaliador=avaliador,
+            operator_metrics=operator_metrics,
+            rng=rng,
+        )
+
+    if variante == VARIANTE_FO_ELITE:
+        return construir_solucao_fo_elite(
+            problema, aulas, doms,
+            cache=cache,
+            avaliador=avaliador,
+            operator_metrics=operator_metrics,
+            rng=rng,
+            percentual_elite=percentual_elite,
+        )
+
+    # Caminho nunca deveria ser atingido dado o CONSTRUTIVOS_DISPONIVEIS
+    raise RuntimeError(f"Variante interna não tratada: '{variante}'.")

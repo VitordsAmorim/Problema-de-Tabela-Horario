@@ -1,0 +1,169 @@
+{
+  "run_id": "20260408_200431_247837_seed42",
+  "seed": 42,
+  "percentual_elite": 0.5,
+  "instancia": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20232.txt",
+  "construtivos_executados": [
+    "guloso",
+    "aleatorio",
+    "fo_gulosa_cpp",
+    "fo_elite"
+  ],
+  "total_aulas": 94,
+  "melhor_construtivo": "fo_elite",
+  "tempos_s": {
+    "Parsing instancia": 0.029596799999126233,
+    "Expansao de aulas": 0.0009126000077230856,
+    "Construcao de dominios": 0.007125899996026419,
+    "Construtivo guloso": 0.9683920000097714,
+    "Construtivo aleatorio": 0.7758498000039253,
+    "Construtivo fo_gulosa_cpp": 1.3422775000071852,
+    "Construtivo fo_elite": 1.3875920999998925,
+    "Exportando PDFs (melhor construtivo)": 5.888839599996572
+  },
+  "experimento_xlsx": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\experimentos\\20260408_200431_247837_seed42.xlsx",
+  "comparacao_metodos": [
+    {
+      "metodo": "guloso",
+      "objetivo_inicial": 0.0,
+      "objetivo_final": 4125.0,
+      "delta_objetivo": 4125.0,
+      "tempo_total_s": 0.968392,
+      "iteracoes": 0,
+      "melhorias": 0,
+      "alocadas_finais": 94,
+      "nao_alocadas_finais": 0,
+      "observacoes": "hard_ok=True; falhas=0"
+    },
+    {
+      "metodo": "aleatorio",
+      "objetivo_inicial": 0.0,
+      "objetivo_final": 4665.0,
+      "delta_objetivo": 4665.0,
+      "tempo_total_s": 0.77585,
+      "iteracoes": 0,
+      "melhorias": 0,
+      "alocadas_finais": 94,
+      "nao_alocadas_finais": 0,
+      "observacoes": "hard_ok=True; falhas=0"
+    },
+    {
+      "metodo": "fo_gulosa_cpp",
+      "objetivo_inicial": 0.0,
+      "objetivo_final": 890.0,
+      "delta_objetivo": 890.0,
+      "tempo_total_s": 1.342278,
+      "iteracoes": 0,
+      "melhorias": 0,
+      "alocadas_finais": 93,
+      "nao_alocadas_finais": 1,
+      "observacoes": "hard_ok=False; falhas=1"
+    },
+    {
+      "metodo": "fo_elite",
+      "objetivo_inicial": 0.0,
+      "objetivo_final": 2110.0,
+      "delta_objetivo": 2110.0,
+      "tempo_total_s": 1.387592,
+      "iteracoes": 0,
+      "melhorias": 0,
+      "alocadas_finais": 94,
+      "nao_alocadas_finais": 0,
+      "observacoes": "hard_ok=True; falhas=0; elite=50%"
+    }
+  ],
+  "resultados_construtivos": {
+    "guloso": {
+      "objetivo": 4125.0,
+      "hard_ok": true,
+      "alocadas": 94,
+      "nao_alocadas": 0,
+      "n_falhas": 0,
+      "soft_custos": {
+        "estabilidade_sala": 60.0,
+        "janelas_professor": 1150.0,
+        "estabilidade_horario": 115.0,
+        "compactacao_curriculo": 1200.0,
+        "optativas_turno": 600.0,
+        "sobrecarga_professor": 1000.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 12.0,
+        "janelas_professor": 23.0,
+        "estabilidade_horario": 23.0,
+        "compactacao_curriculo": 12.0,
+        "optativas_turno": 6.0,
+        "sobrecarga_professor": 1.0
+      }
+    },
+    "aleatorio": {
+      "objetivo": 4665.0,
+      "hard_ok": true,
+      "alocadas": 94,
+      "nao_alocadas": 0,
+      "n_falhas": 0,
+      "soft_custos": {
+        "estabilidade_sala": 105.0,
+        "janelas_professor": 1400.0,
+        "estabilidade_horario": 160.0,
+        "compactacao_curriculo": 1800.0,
+        "optativas_turno": 200.0,
+        "sobrecarga_professor": 1000.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 21.0,
+        "janelas_professor": 28.0,
+        "estabilidade_horario": 32.0,
+        "compactacao_curriculo": 18.0,
+        "optativas_turno": 2.0,
+        "sobrecarga_professor": 1.0
+      }
+    },
+    "fo_gulosa_cpp": {
+      "objetivo": 890.0,
+      "hard_ok": false,
+      "alocadas": 93,
+      "nao_alocadas": 1,
+      "n_falhas": 1,
+      "soft_custos": {
+        "estabilidade_sala": 15.0,
+        "janelas_professor": 450.0,
+        "estabilidade_horario": 125.0,
+        "compactacao_curriculo": 100.0,
+        "optativas_turno": 200.0,
+        "sobrecarga_professor": 0.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 3.0,
+        "janelas_professor": 9.0,
+        "estabilidade_horario": 25.0,
+        "compactacao_curriculo": 1.0,
+        "optativas_turno": 2.0,
+        "sobrecarga_professor": 0.0
+      }
+    },
+    "fo_elite": {
+      "objetivo": 2110.0,
+      "hard_ok": true,
+      "alocadas": 94,
+      "nao_alocadas": 0,
+      "n_falhas": 0,
+      "soft_custos": {
+        "estabilidade_sala": 70.0,
+        "janelas_professor": 600.0,
+        "estabilidade_horario": 140.0,
+        "compactacao_curriculo": 1100.0,
+        "optativas_turno": 200.0,
+        "sobrecarga_professor": 0.0
+      },
+      "soft_penalidades": {
+        "estabilidade_sala": 14.0,
+        "janelas_professor": 12.0,
+        "estabilidade_horario": 28.0,
+        "compactacao_curriculo": 11.0,
+        "optativas_turno": 2.0,
+        "sobrecarga_professor": 0.0
+      }
+    }
+  }
+}

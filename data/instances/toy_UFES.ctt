@@ -53,4 +53,12 @@ ArcTec 4 3
 PESOS:
 -1 -1 -1 -1 -1 -1 -1 -1 -1 1 2 1 1 3 4
 
+PESOS_SOFT:
+optativas_turno 1
+estabilidade_sala 2
+estabilidade_horario 1
+compactacao_curriculo 1
+janelas_professor 3
+sobrecarga_professor 4
+
 FIM.

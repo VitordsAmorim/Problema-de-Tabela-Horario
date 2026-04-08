@@ -17,6 +17,7 @@ from timetable.evaluation.estabilidade_horario import estabilidade_horario
 from timetable.evaluation.compactacao_curriculo import compactacao_curriculo
 
 from timetable.evaluation.optativas_turno import optativas_no_turno
+from timetable.evaluation.sobrecarga_professor import sobrecarga_professor
 
 @dataclass(frozen=True)
 class ResultadoAvaliacao:
@@ -62,9 +63,12 @@ class Avaliador:
         indisps = self.cache.indisps if self.cache else None
         fixas_por_aula = self.cache.fixas_por_aula if self.cache else None
 
+        # RF1: todas as aulas devem estar alocadas
+        for aula in self.aulas:
+            if not sol.esta_alocada(aula.id_aula):
+                viol.append(f"RF1: Aula não alocada: {aula.id_aula}")
+
         for id_aula, al in sol.alocacoes.items():
-            if al is None:
-                continue
 
             aula = self.aula_por_id.get(id_aula)
             if aula is None:
@@ -162,20 +166,21 @@ class Avaliador:
             )
         )
 
-        # RFc3. Optativas: As disciplinas optativas de um curriculo devem ser alocadas preferencialmente no turno do curso.
+        # 5) optativas no turno do currículo
         resultados.append(optativas_no_turno(
-                sol,
-                self.problema,
-                self.aula_por_id,
-                penalidade_por_aula=1.0,
-            )
-        )
-        
+            sol,
+            self.problema,
+            self.aula_por_id,
+            penalidade_por_aula=1.0,
+        ))
 
-
-
-        # resultados.append(aulas_isoladas(...))
-        # resultados.append(optativas_turno(...))
+        # 6) sobrecarga de professor (noturno dia D → matutino dia D+1)
+        resultados.append(sobrecarga_professor(
+            sol,
+            self.aula_por_id,
+            periodos_por_dia=self.problema.periodos_por_dia,
+            dias=self.problema.dias,
+        ))
 
         return combinar_softs(resultados, pesos_soft=self.pesos_soft)
 

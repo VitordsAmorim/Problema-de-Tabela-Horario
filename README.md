@@ -63,7 +63,7 @@ timetable/
 `-- visualization/
 
 data/
-`-- brutos/
+`-- instances/
 
 outputs/
 |-- experimentos/
@@ -128,14 +128,14 @@ python -m timetable.cli
 Para informar uma instancia especifica:
 
 ```bash
-python -m timetable.cli data/brutos/toy_UFES.ctt
-python -m timetable.cli data/brutos/ALG_20241.txt
+python -m timetable.cli data/instances/toy_UFES.ctt
+python -m timetable.cli data/instances/ALG_20241.txt
 ```
 
 Se nenhum caminho for informado, o CLI usa por padrao:
 
 ```text
-data/brutos/ALG_20241.txt
+data/instances/ALG_20241.txt
 ```
 
 No Windows, a forma mais direta costuma ser:

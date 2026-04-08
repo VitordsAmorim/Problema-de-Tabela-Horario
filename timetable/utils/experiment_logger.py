@@ -138,6 +138,9 @@ class ExperimentLogger:
     resumo_metricas: Dict[str, Any] = field(default_factory=dict)
     etapas: List[Dict[str, Any]] = field(default_factory=list)
     solucao_gulosa: List[Dict[str, Any]] = field(default_factory=list)
+    solucao_aleatorio: List[Dict[str, Any]] = field(default_factory=list)
+    solucao_fo_gulosa_cpp: List[Dict[str, Any]] = field(default_factory=list)
+    solucao_fo_elite: List[Dict[str, Any]] = field(default_factory=list)
     solucao_final: List[Dict[str, Any]] = field(default_factory=list)
     solucao_tabu: List[Dict[str, Any]] = field(default_factory=list)
     solucao_tabu_puro: List[Dict[str, Any]] = field(default_factory=list)
@@ -213,6 +216,15 @@ class ExperimentLogger:
 
         if origem == "guloso":
             self.solucao_gulosa = linhas
+            return
+        if origem in ("aleatorio", "mrv_aleatorio", "construtivo2"):
+            self.solucao_aleatorio = linhas
+            return
+        if origem in ("fo_gulosa_cpp", "mrv_fo_gulosa_cpp", "construtivo3"):
+            self.solucao_fo_gulosa_cpp = linhas
+            return
+        if origem in ("fo_elite", "mrv_fo_elite", "construtivo4"):
+            self.solucao_fo_elite = linhas
             return
         if origem == "final":
             self.solucao_final = linhas
@@ -352,14 +364,17 @@ class ExperimentLogger:
         return {
             "resumo_execucao": RESUMO_EXECUCAO_COLUNAS,
             "etapas": ETAPAS_COLUNAS,
+            "comparacao_metodos": COMPARACAO_METODOS_COLUNAS,
             "solucao_gulosa": SOLUCAO_COLUNAS,
+            "solucao_aleatorio": SOLUCAO_COLUNAS,
+            "solucao_fo_gulosa_cpp": SOLUCAO_COLUNAS,
+            "solucao_fo_elite": SOLUCAO_COLUNAS,
             "solucao_final": SOLUCAO_COLUNAS,
             "solucao_tabu": SOLUCAO_COLUNAS,
             "solucao_tabu_puro": SOLUCAO_COLUNAS,
             "solucao_tabu_hibrido": SOLUCAO_COLUNAS,
             "solucao_alns": SOLUCAO_COLUNAS,
             "falhas_guloso": FALHAS_COLUNAS,
-            "comparacao_metodos": COMPARACAO_METODOS_COLUNAS,
             "alns_operadores": ALNS_OPERADORES_COLUNAS,
             "soft_constraints_detalhe": SOFT_DETALHES_COLUNAS,
             "operadores_resumo": OPERADORES_RESUMO_COLUNAS,
@@ -376,9 +391,25 @@ class ExperimentLogger:
                 {coluna: etapa.get(coluna) for coluna in ETAPAS_COLUNAS}
                 for etapa in self.etapas
             ],
+            "comparacao_metodos": [
+                {coluna: linha.get(coluna) for coluna in COMPARACAO_METODOS_COLUNAS}
+                for linha in self.comparacao_metodos
+            ],
             "solucao_gulosa": [
                 {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}
                 for linha in self.solucao_gulosa
+            ],
+            "solucao_aleatorio": [
+                {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}
+                for linha in self.solucao_aleatorio
+            ],
+            "solucao_fo_gulosa_cpp": [
+                {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}
+                for linha in self.solucao_fo_gulosa_cpp
+            ],
+            "solucao_fo_elite": [
+                {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}
+                for linha in self.solucao_fo_elite
             ],
             "solucao_final": [
                 {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}
@@ -403,10 +434,6 @@ class ExperimentLogger:
             "falhas_guloso": [
                 {coluna: linha.get(coluna) for coluna in FALHAS_COLUNAS}
                 for linha in self.falhas_guloso
-            ],
-            "comparacao_metodos": [
-                {coluna: linha.get(coluna) for coluna in COMPARACAO_METODOS_COLUNAS}
-                for linha in self.comparacao_metodos
             ],
             "alns_operadores": [
                 {coluna: linha.get(coluna) for coluna in ALNS_OPERADORES_COLUNAS}

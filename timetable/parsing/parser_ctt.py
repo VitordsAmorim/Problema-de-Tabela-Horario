@@ -84,7 +84,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from timetable.visualization.prints_debug import print_debug_parser
@@ -162,6 +162,7 @@ class Problema:
     aulas_fixas: List[AulaFixa]
     indisponibilidades: List[Indisponibilidade]
     pesos: List[int]
+    pesos_soft: Dict[str, float] = field(default_factory=dict)
 
     @property
     def total_periodos(self) -> int:
@@ -238,6 +239,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     aulas_fixas:  List[AulaFixa]      = []
     indisps:      List[Indisponibilidade] = []
     pesos:        List[int] = []
+    pesos_soft_lidos: Dict[str, float] = {}
 
     # Para não “perder” conteúdo
     linhas_desconhecidas: List[Tuple[Optional[str], str]] = []
@@ -457,6 +459,20 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
             except ValueError as e:
                 raise ValueError(f"Linha inválida em PESOS (esperado ints): {linha!r}") from e
 
+        elif secao == "PESOS_SOFT":
+            partes = linha.split()
+            if len(partes) != 2:
+                raise ValueError(
+                    f"Linha inválida em PESOS_SOFT (esperado 'nome_restricao peso'): {linha!r}"
+                )
+            nome_restricao, peso_str = partes
+            try:
+                pesos_soft_lidos[nome_restricao] = float(peso_str)
+            except ValueError as e:
+                raise ValueError(
+                    f"PESOS_SOFT: peso inválido para {nome_restricao!r}: {peso_str!r}"
+                ) from e
+
         else:
             linhas_desconhecidas.append((secao, linha))
 
@@ -567,6 +583,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
         aulas_fixas=aulas_fixas,
         indisponibilidades=indisps,
         pesos=pesos,
+        pesos_soft=pesos_soft_lidos,
     )
 
     if debug:

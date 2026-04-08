@@ -1,14 +1,75 @@
+"""
+timetable.solver.tabu_search
+============================
+
+Implementação da Busca Tabu (amostrada) para o problema de timetabling.
+
+Este módulo oferece duas variantes da mesma Busca Tabu, controladas pelo
+parâmetro ``usar_ruin_recriate``:
+
+Variante 1 – Tabu Pura (``usar_ruin_recriate=False``)
+------------------------------------------------------
+Busca Tabu clássica amostrada:
+- A cada iteração, sorteia N pares (aula, posição_destino) como candidatos.
+- Avalia cada candidato computando a FO resultante (com rollback).
+- Aplica o melhor candidato não-tabu (ou tabu se bate o melhor global — aspiração).
+- Mesmo que nenhum candidato melhore a FO atual, o melhor entre os avaliados é
+  aplicado. Isso permite escapar de platôs locais (intensificação sem aspiração).
+- Ao final, restaura sempre a melhor solução global encontrada.
+
+Variante 2 – Tabu Híbrida com Ruin-and-Recreate (``usar_ruin_recriate=True``)
+------------------------------------------------------------------------------
+Idêntica à variante pura, mas com um mecanismo de **diversificação** acionado
+quando a busca fica ``max_iters_sem_melhoria`` iterações sem melhorar o best global:
+- Ruin-and-Recreate: remove uma fração das aulas alocadas e reconstrói de forma
+  gulosa, tentando inserir aulas não alocadas no processo.
+- Após a perturbação, a lista tabu é limpa para não bloquear saídas novas.
+- Se a solução pós-perturbação for melhor que o best global, atualiza-o.
+- O contator de iterações sem melhoria é zerado após cada perturbação.
+
+Papel da lista tabu
+-------------------
+A lista tabu armazena pares (id_aula, posição_anterior): impede que a mesma aula
+volte para o slot/recurso de onde acabou de sair, durante os próximos ``tenure``
+passos. Isso força a busca a explorar novas regiões em vez de oscilar.
+
+Critério de aspiração
+---------------------
+Uma entrada tabu pode ser ignorada se o movimento resultante superar o best global
+conhecido. Isso garante que boas soluções não sejam descartadas por restrições tabu.
+
+Relação com a FO e com as restrições hard
+-----------------------------------------
+- Apenas movimentos viáveis (que não violam restrições hard) são considerados.
+- A FO avaliada é a soma ponderada das componentes soft definidas no ``Avaliador``.
+- Restrições hard são verificadas via ``pode_alocar_hard`` antes de qualquer
+  avaliação, eliminando candidatos inviáveis sem custo de avaliação completa.
+
+Vizinhança explorada
+--------------------
+A cada iteração, são amostrados ``amostras_por_iter`` candidatos, cada um sendo:
+  - **Relocate** (prob. ``p_relocate``): move uma aula para outro (slot, recurso)
+    do seu domínio, preservando o professor já atribuído.
+  - **Swap** (prob. ``1 - p_relocate``): troca completas de slot+recurso entre
+    duas aulas já alocadas.
+
+A amostragem (em vez da enumeração completa) mantém o custo computacional por
+iteração controlado, mesmo em instâncias grandes.
+"""
+
 from __future__ import annotations
 
 import copy
 import random
 import time
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union, Literal
 
 from timetable.constraints.hard_checks import pode_alocar as pode_alocar_hard
 from timetable.constraints.hard_preprocess import HardCache
 from timetable.domain.dominio import OpcaoAlocacao, filtrar_dominio
+from timetable.domain.recursos import Recurso
+from timetable.domain.slots import Slot
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
@@ -20,10 +81,6 @@ from timetable.solver.ruin_recriate import (
     ResultadoRuinRecriate,
     ruin_and_recriate,
 )
-
-from timetable.domain.slots import Slot
-from timetable.domain.recursos import Recurso
-from typing import Union, Literal
 from timetable.utils.operator_metrics import (
     OperatorMetricsCollector,
     formatar_alocacao,
@@ -31,6 +88,10 @@ from timetable.utils.operator_metrics import (
     formatar_slot,
 )
 
+
+# ----------------------------------------------------------------------
+# Identificadores dos operadores (para rastreamento de métricas)
+# ----------------------------------------------------------------------
 
 OPERADOR_RELOCATE = "relocate"
 VARIANTE_RELOCATE_BASE = "tradicional_tabu"
@@ -49,16 +110,18 @@ DESCRICAO_RUIN = (
 )
 
 
+# ----------------------------------------------------------------------
+# Tipos e helpers internos
+# ----------------------------------------------------------------------
 
-# ----------------------------
-# Tipos / helpers
-# ----------------------------
-
-# Key tabu: "não voltar essa aula para essa posição"
+# Chave tabu: identifica a posição da qual a aula acabou de sair.
+# Semântica: "não devolver esta aula a esta posição durante os próximos
+# 'tenure' passos."
 TabuKey = Tuple[str, int, int, str]  # (id_aula, dia, periodo, recurso_codigo)
 
-# Estado anterior p/ rollback do relocate
+# Estado anterior de um relocate, necessário para rollback.
 EstadoRelocate = Tuple[Slot, Recurso, str]  # (slot_ant, recurso_ant, prof_ant)
+
 
 def _pos_key(sol: Solucao, id_aula: str) -> Optional[TabuKey]:
     al = sol.alocacoes.get(id_aula)
@@ -77,8 +140,28 @@ def _relocate_apply(
     checar_regras_de_dominio: bool,
 ) -> Optional[EstadoRelocate]:
     """
-    Aplica relocate preservando professor.
-    Retorna estado anterior para rollback; None se não conseguiu.
+    Aplica o movimento relocate, preservando o professor já atribuído à aula.
+
+    O relocate move a aula de sua posição atual para o par (op.slot, op.recurso),
+    mantendo o mesmo professor. Antes de confirmar, verifica as restrições hard.
+    Se a verificação falhar, faz rollback imediato e retorna None.
+
+    Este padrão "aplica temporariamente → verifica → confirma ou rollback" é
+    usado tanto para avaliação de candidatos (em que há rollback posterior) quanto
+    para aplicação definitiva do movimento selecionado.
+
+    Args:
+        sol: Solução atual (modificada in-place).
+        problema: Instância do problema.
+        aula: Aula a ser movida.
+        op: Opção de alocação destino (slot + recurso).
+        cache: Cache de restrições hard pré-computadas.
+        checar_regras_de_dominio: Se True, aplica verificações extras.
+
+    Returns:
+        Estado anterior ``(slot, recurso, professor)`` para rollback se o
+        movimento foi aplicado; ``None`` se a posição não mudou ou se as
+        restrições hard falharam.
     """
     al_ant = sol.alocacoes.get(aula.id_aula)
     if al_ant is None:
@@ -117,13 +200,18 @@ def _relocate_apply(
 
 
 def _relocate_rollback(
-        sol: Solucao,
-        problema: Problema,
-        aula: Aula,
-        estado: EstadoRelocate
-    ) -> None:
+    sol: Solucao,
+    problema: Problema,
+    aula: Aula,
+    estado: EstadoRelocate,
+) -> None:
+    """
+    Desfaz um relocate, restaurando a aula à posição anterior.
 
-    """Volta aula para o estado anterior."""
+    Usada após avaliar um candidato de movimento: uma vez que o valor da FO
+    foi obtido, a solução é restaurada ao estado pré-tentativa para que o
+    próximo candidato seja avaliado de forma independente.
+    """
     slot_ant, recurso_ant, prof_ant = estado
     desalocar(sol, problema, aula)
     alocar(sol, problema, aula, slot_ant, recurso_ant, prof_ant)
@@ -220,16 +308,107 @@ def tabu_search(
     nome_etapa: Optional[str] = None,
 ) -> ResultadoTabu:
     """
-    Tabu Search (amostrada) usando movimentos:
-      - relocate (1 aula -> (slot,recurso) do domínio), preservando professor;
-      - swap completo (2 aulas).
+    Busca Tabu amostrada para o problema de timetabling.
 
-    Estratégia:
-      - a cada iteração, amostra N candidatos; escolhe o melhor (menor objetivo)
-        dentre os não-tabu;
-      - aspiração: movimento tabu é permitido se melhora o best_global;
-      - aplica o melhor candidato mesmo que NÃO melhore o estado atual (sai de platôs);
-      - tabu armazena "voltar para posição anterior" por 'tenure' passos.
+    Estratégia geral
+    ----------------
+    A cada iteração, sorteia ``amostras_por_iter`` candidatos de movimento
+    (relocate ou swap), avalia a FO de cada um via aplicação temporária +
+    rollback, e aplica o melhor candidato não-tabu. Mesmo que o melhor
+    candidato piore a FO atual, ele é aplicado — isso permite sair de platôs
+    e evitar ciclos (comportamento caracterísico da Busca Tabu em oposição ao
+    Hill Climbing).
+
+    Exploração da vizinhança (amostragem)
+    --------------------------------------
+    Em vez de enumerar toda a vizinhança (custoso para instâncias reais), a
+    busca sorteia ``amostras_por_iter`` pares aleatórios a cada iteração:
+
+      - **Relocate** (prob. ``p_relocate``): sorteia uma aula alocada e uma
+        opção do seu domínio estático (filtrado dinamicamente). Move a aula
+        para o novo par (slot, recurso), preservando o professor.
+      - **Swap** (prob. ``1 - p_relocate``): sorteia duas aulas alocadas e
+        tenta trocar completamente seus pares (slot, recurso). Ambas devem
+        ser viáveis na nova posição para o swap ser aceito.
+
+    Viabilidade
+    -----------
+    Apenas movimentos que não violam restrições hard são considerados
+    candidatos válidos. A verificação usa ``pode_alocar_hard``, que é mais
+    rápida que a avaliação completa de hard via ``violacoes_hard``, pois
+    aproveita os índices de ocupação mantidos pela solução.
+
+    Lista tabu (intensificação + anti-ciclagem)
+    -------------------------------------------
+    A lista tabu armazena chaves ``(id_aula, dia, periodo, recurso)``
+    correspondentes à posição de *origem* de cada movimento aplicado.
+    Enquanto a chave estiver ativa (por ``tenure`` iterações), o movimento
+    reverso (devolver a aula àquela posição) é proibido.
+
+    Objetivo: impedir que a busca desfaça imediatamente o que acabou de
+    fazer, forçando-a a explorar outras regiões do espaço de soluções.
+
+    Critério de aspiração
+    ---------------------
+    Um movimento tabu é aceito mesmo assim se resultar em FO menor que o
+    melhor global encontrado até então (``best_global``). Isso evita perder
+    soluções ótimas por causa de restrições tabu excessivamente conservadoras.
+
+    Melhor solução global
+    ---------------------
+    A solução corrente pode piorar a FO iteração a iteração (para escapar de
+    platôs). O melhor estado já visto é mantido em ``best_sol`` / ``best_global``
+    e restaurado ao final da busca, garantindo que o resultado seja a melhor
+    solução encontrada em toda a trajetória.
+
+    Diversificação via Ruin-and-Recreate (variante híbrida)
+    --------------------------------------------------------
+    Quando ``usar_ruin_recriate=True`` e a busca fica ``max_iters_sem_melhoria``
+    iterações sem melhorar o best global, aplica-se uma perturbação:
+
+      1. **Ruin**: remove uma fração (``fracao_ruina``) das aulas alocadas,
+         priorizando aulas não alocadas como candidatas a receber espaço.
+      2. **Recreate**: reconstrói via heurística gulosa MRV, tentando alocar
+         também as aulas que estavam fora da solução.
+      3. A lista tabu é limpa após a perturbação para não bloquear novas saídas.
+      4. O contador de iterações sem melhoria é zerado.
+
+    O papel do construtivo no fluxo híbrido é justamente fornecer o mecanismo
+    de reparo: ele reconstrói a solução destruída de forma estruturada, o que é
+    mais eficaz do que simples perturbações aleatórias.
+
+    Relação com a FO
+    ----------------
+    A FO minimizada é a soma ponderada das penalidades soft: estabilidade de
+    sala, janelas de professor, estabilidade de horário, compactação de currículo
+    e alocação de optativas no turno correto. A FO é avaliada via o ``Avaliador``
+    injetado, que mantém os pesos configurados no ``cli.py``.
+
+    Args:
+        sol: Solução inicial (modificada in-place; ao final contém o best global).
+        problema: Instância do problema de timetabling.
+        aulas: Lista expandida de aulas.
+        doms: Domínios estáticos por ``id_aula``.
+        avaliador: Avaliador da FO com pesos soft configurados.
+        cache: Cache de restrições hard pré-computadas.
+        iters: Número máximo de iterações.
+        amostras_por_iter: Candidatos avaliados por iteração (tamanho da amostra
+            da vizinhança).
+        tenure: Duração (em iterações) de cada entrada na lista tabu.
+        p_relocate: Probabilidade de sortear um relocate (vs. swap).
+        debug: Ativa prints de progresso.
+        debug_intervalo: Frequência de prints de debug (a cada N iterações).
+        checar_regras_de_dominio: Aplica verificações extras de domínio.
+        usar_ruin_recriate: Se True, ativa a variante híbrida com perturbação.
+        max_iters_sem_melhoria: Limiar para acionar o Ruin-and-Recreate.
+        ruin_recriate_config: Configuração detalhada do Ruin-and-Recreate.
+        operator_metrics: Coletor de métricas de operadores (opcional).
+        rng: Gerador de números aleatórios com seed controlada.
+        nome_etapa: Rótulo da etapa para registros de métricas.
+
+    Returns:
+        ``ResultadoTabu`` com avaliações inicial/final/best e estatísticas
+        de movimentos e perturbações.
     """
     aula_por_id = {a.id_aula: a for a in aulas}
     rng_obj: Any = rng if rng is not None else random
@@ -238,28 +417,33 @@ def tabu_search(
     )
     etapa_movimentos = nome_etapa or nome_modo
 
-    # estado atual e melhor global
+    # ------------------------------------------------------------------
+    # Inicialização: estado corrente, best global e lista tabu
+    # ------------------------------------------------------------------
     aval_atual = avaliador.avaliar(sol)
     aval_inicial = aval_atual
     best_global = aval_atual
-    best_sol = copy.deepcopy(sol)  # snapshot da melhor solução encontrada
+    best_sol = copy.deepcopy(sol)   # snapshot da melhor solução já encontrada
 
-    # tabu: key -> expira em iteração
+    # Dicionário tabu: TabuKey → iteração em que a proibição expira.
+    # Um movimento está ativo se tabu[key] > it_atual.
     tabu: Dict[TabuKey, int] = {}
 
     def tabu_ativo(key: TabuKey, it: int) -> bool:
+        """Retorna True se o movimento identificado por 'key' ainda está proibido."""
         return tabu.get(key, -1) > it
 
     def tabu_adicionar(key: TabuKey, it: int) -> None:
-        # proíbe até it+tenure
+        """Marca 'key' como tabu pelas próximas 'tenure' iterações."""
         tabu[key] = it + tenure
 
-    viz_avaliada = 0
-    movs_aplicados = 0
-    melhoras_best = 0
-    ruin_apps = 0
-    ruin_melhoras_best = 0
-    iters_sem_melhoria = 0
+    # Contadores de métricas
+    viz_avaliada = 0           # candidatos avaliados ao longo de toda a busca
+    movs_aplicados = 0         # movimentos aceitos e aplicados
+    melhoras_best = 0          # vezes que o best global foi atualizado
+    ruin_apps = 0              # vezes que o Ruin-and-Recreate foi acionado
+    ruin_melhoras_best = 0     # melhorias do best global via perturbação
+    iters_sem_melhoria = 0     # contador de iterações consecutivas sem melhoria
     ultimo_ruin_result: Optional[ResultadoRuinRecriate] = None
 
     if ruin_recriate_config is None:
@@ -272,23 +456,33 @@ def tabu_search(
             checar_regras_de_dominio=checar_regras_de_dominio,
         )
 
+    # ==================================================================
+    # Laço principal da Busca Tabu
+    # ==================================================================
     for it in range(1, iters + 1):
+        # Remove entradas expiradas da lista tabu (manutenção do tabu)
         tabu = {k: exp for k, exp in tabu.items() if exp >= it}
 
         ids = list(sol.alocacoes.keys())
         if len(ids) < 2:
             break
 
+        # Melhor ação encontrada nesta iteração (minimização da FO)
         melhor_obj = float("inf")
-
         melhor_acao: Optional[Acao] = None
 
-
+        # ------------------------------------------------------------------
+        # AMOSTRAGEM DA VIZINHANÇA
+        # Sorteia 'amostras_por_iter' candidatos de movimento e avalia cada
+        # um via aplicação temporária + rollback. Mantém o melhor não-tabu.
+        # ------------------------------------------------------------------
         for _ in range(amostras_por_iter):
             viz_avaliada += 1
 
             if rng_obj.random() < p_relocate:
                 # ------ CANDIDATO RELOCATE ------
+                # Move uma aula para outro (slot, recurso) do seu domínio,
+                # preservando o professor já atribuído.
                 a_id = rng_obj.choice(ids)
                 aula = aula_por_id.get(a_id)
                 if aula is None:
@@ -344,14 +538,16 @@ def tabu_search(
                         objetivo_depois=cand.objetivo,
                     )
 
-                # tabu check + aspiração
+                # Verificação tabu + critério de aspiração:
+                # - Se o movimento é tabu E não supera o best global → rejeita.
+                # - Se o movimento é tabu MAS supera o best global → aceita
+                #   (aspiração: boas soluções não são bloqueadas pela lista tabu).
                 eh_tabu = tabu_ativo(key_volta, it)
                 if eh_tabu and cand.objetivo >= best_global.objetivo:
                     continue
 
                 if cand.objetivo < melhor_obj:
                     melhor_obj = cand.objetivo
-                    # melhor_acao = ("rel", a_id, op, estado_ant, key_volta, cand.objetivo)
                     melhor_acao = AcaoRelocate(
                         kind="rel",
                         aula_id=a_id,
@@ -368,6 +564,7 @@ def tabu_search(
 
             else:
                 # ------ CANDIDATO SWAP ------
+                # Troca completa de (slot, recurso) entre duas aulas alocadas.
                 a_id, b_id = rng_obj.sample(ids, 2)
                 aula_a = aula_por_id.get(a_id)
                 aula_b = aula_por_id.get(b_id)
@@ -426,14 +623,15 @@ def tabu_search(
                         objetivo_depois=cand.objetivo,
                     )
 
-                # tabu check + aspiração
+                # Verificação tabu + critério de aspiração (análogo ao relocate):
+                # um swap é tabu se qualquer uma das duas chaves de origem estiver
+                # ativa. A aspiração libera o swap se ele bate o best global.
                 eh_tabu = tabu_ativo(key_a, it) or tabu_ativo(key_b, it)
                 if eh_tabu and cand.objetivo >= best_global.objetivo:
                     continue
 
                 if cand.objetivo < melhor_obj:
                     melhor_obj = cand.objetivo
-                    # melhor_acao = ("swp", a_id, b_id, key_a, key_b, cand.objetivo)
                     melhor_acao = AcaoSwap(
                         kind="swp",
                         aula_a=a_id,
@@ -448,6 +646,8 @@ def tabu_search(
                         recurso_antes=f"{a_id}:{recurso_a_antes} | {b_id}:{recurso_b_antes}",
                         recurso_depois=f"{a_id}:{recurso_b_antes} | {b_id}:{recurso_a_antes}",
                     )
+        # Se não houve nenhum candidato viável e não-tabu, encerra a busca.
+        # Isso pode ocorrer se a solução for muito pequena ou o tenure muito alto.
         if melhor_acao is None:
             if debug:
                 print(f"{prefixo_log} it={it:03d} sem candidato")
@@ -565,10 +765,13 @@ def tabu_search(
 
 
 
+        # ------------------------------------------------------------------
+        # Atualização do best global e controle de diversificação
+        # ------------------------------------------------------------------
         melhorou_best_global = aval_atual.objetivo < best_global.objetivo
 
-        # atualiza best global
         if melhorou_best_global:
+            # Nova melhor solução global: atualiza snapshot
             best_global = aval_atual
             best_sol = copy.deepcopy(sol)
             melhoras_best += 1
@@ -589,6 +792,17 @@ def tabu_search(
             and max_iters_sem_melhoria > 0
             and iters_sem_melhoria >= max_iters_sem_melhoria
         ):
+            # ------------------------------------------------------------------
+            # DIVERSIFICAÇÃO: Ruin-and-Recreate (variante híbrida)
+            # Acionada quando a busca fica 'max_iters_sem_melhoria' iterações
+            # sem melhorar o best global. Perturba a solução para escapar de
+            # bacias de atração locais que a lista tabu já não consegue evitar.
+            #
+            # Após a perturbação:
+            #   - A lista tabu é limpa (novas saídas não devem ser bloqueadas).
+            #   - O contador iters_sem_melhoria é zerado.
+            #   - Se a perturbação melhorou o best global, atualiza-o.
+            # ------------------------------------------------------------------
             objetivo_antes_ruin = aval_atual.objetivo
             inicio_ruin = time.perf_counter()
             ultimo_ruin_result = ruin_and_recriate(
@@ -667,7 +881,12 @@ def tabu_search(
                     f"fora={ultimo_ruin_result.nao_alocadas_depois}"
                 )
 
-    # ao final, devolve a melhor solução global encontrada
+    # ------------------------------------------------------------------
+    # Restauração da melhor solução global
+    # A busca pode ter terminado em um estado pior que o best global (pois
+    # aceita movimentos que pioram a FO para escapar de platôs). Aqui
+    # restauramos o snapshot da melhor solução encontrada em toda a trajetória.
+    # ------------------------------------------------------------------
     sol.alocacoes = best_sol.alocacoes
     sol.ocupado_recurso = best_sol.ocupado_recurso
     sol.ocupado_professor = best_sol.ocupado_professor

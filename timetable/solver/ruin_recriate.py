@@ -11,6 +11,7 @@ from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
+from timetable.solver.candidatos import candidatos_ordenados
 
 
 @dataclass(frozen=True)
@@ -44,22 +45,6 @@ def _ordem_mrv(
     )
 
 
-def _candidatos_ordenados(
-    aula: Aula,
-    opcoes: List[OpcaoAlocacao],
-) -> List[Tuple[OpcaoAlocacao, str]]:
-    candidatos: List[Tuple[OpcaoAlocacao, str]] = []
-    for op in opcoes:
-        for prof in aula.professores:
-            candidatos.append((op, prof))
-
-    # Ordem estável para reprodutibilidade: período, dia, recurso, professor.
-    candidatos.sort(
-        key=lambda c: (c[0].slot.periodo, c[0].slot.dia, c[0].recurso.codigo, c[1])
-    )
-    return candidatos
-
-
 def _tentar_alocar_aula(
     *,
     sol: Solucao,
@@ -81,7 +66,7 @@ def _tentar_alocar_aula(
         return False
 
     tentativas = 0
-    for op, prof in _candidatos_ordenados(aula, opcoes):
+    for op, prof in candidatos_ordenados(problema, aula, opcoes, priorizar_turnos=False):
         tentativas += 1
         if max_tentativas is not None and tentativas > max_tentativas:
             break

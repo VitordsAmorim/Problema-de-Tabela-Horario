@@ -4,10 +4,30 @@ timetable.cli
 
 Ponto de entrada do projeto de tabela-horario.
 
+Modo padrão de execução (multi-construtivo):
+    Executa todos os 4 construtivos a partir do mesmo ponto de partida
+    (mesmos domínios, cache e seed) e registra todos os resultados no Excel.
+    O controle de quais construtivos executar é feito por flags booleanas
+    dentro de main() — não há necessidade de argumento de linha de comando.
+
 Como executar na raiz do repositorio:
+
     python -m timetable.cli
-    python -m timetable.cli data/brutos/toy_UFES.ctt
-    python -m timetable.cli data/brutos/ALG_20232.txt --tabu-modo ambos
+    python -m timetable.cli data/instances/ALG_20232.txt
+    python -m timetable.cli data/instances/ALG_20232.txt --seed 42
+    python -m timetable.cli data/instances/ALG_20232.txt --seed 42 --elite 0.5
+
+Construtivos disponíveis (controlados por flags internas):
+    guloso       – MRV dinâmico + LCV aproximado (baseline determinístico).
+    aleatorio    – MRV dinâmico + seleção aleatória entre candidatos viáveis.
+    fo_gulosa_cpp – MRV dinâmico + candidato de menor impacto na FO soft (equivalente ao construtor_ic C++).
+    fo_elite     – MRV dinâmico + aleatório dentro dos top --elite% pela FO.
+
+Algoritmos de melhoria (controlados por flags em main()):
+    Tabu Search pura, Tabu Search híbrida, ALNS.
+    Por padrão todas as flags de melhoria estão em False.
+    Para ativar, edite as flags EXECUTAR_TABU_PURO, EXECUTAR_TABU_HIBRIDO
+    e EXECUTAR_ALNS dentro de main(). Os parâmetros ficam em solver/config.py.
 """
 
 from __future__ import annotations
@@ -16,7 +36,7 @@ import argparse
 import copy
 import random
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 from timetable.constraints.hard_preprocess import construir_cache_hard
 from timetable.domain.dominio import dominios
@@ -24,21 +44,22 @@ from timetable.evaluation.avaliador import Avaliador
 from timetable.expansion.expandir_aulas import expandir_aulas
 from timetable.parsing.parser_ctt import load_ctt
 from timetable.solver.alns import alns_search
-from timetable.solver.construtivo import construir_solucao_gulosa
+from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_TABU
+from timetable.solver.construtivo import CONSTRUTIVOS_DISPONIVEIS, construir_solucao
 from timetable.solver.ruin_recriate import RuinRecriateConfig
-from timetable.solver.tabu_search import ResultadoTabu, tabu_search
+from timetable.solver.tabu_search import tabu_search
 from timetable.utils.experiment_exporter import exportar_experimento_xlsx
 from timetable.utils.experiment_logger import ExperimentLogger
 from timetable.utils.metrics import Timer
 from timetable.utils.random_utils import configurar_seed
 from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
-from timetable.utils.solution_serializer import serializar_solucao
 from timetable.visualization.export_pipeline import exportar_pdfs
+from timetable.visualization.export_softs_pdf import exportar_pdf_analise_fo
 from timetable.visualization.prints_soft import print_softs_todas
 
 
 def _parse_args(raiz: Path) -> argparse.Namespace:
-    caminho_padrao = raiz / "data" / "brutos" / "ALG_20232.txt"
+    caminho_padrao = raiz / "data" / "instances" / "ALG_20232.txt"
     parser = argparse.ArgumentParser(
         description="Executa o solver de tabela-horario para uma instancia de entrada.",
     )
@@ -49,12 +70,19 @@ def _parse_args(raiz: Path) -> argparse.Namespace:
         help=f"Caminho para a instancia .ctt/.txt. Padrao: {caminho_padrao}",
     )
     parser.add_argument(
-        "--tabu-modo",
-        choices=("puro", "hibrido", "ambos"),
-        default="ambos",
+        "--seed",
+        type=int,
+        default=42,
+        help="Seed para reprodutibilidade. Padrao: 42.",
+    )
+    parser.add_argument(
+        "--elite",
+        type=float,
+        default=0.5,
+        metavar="FRAC",
         help=(
-            "Escolhe se executa apenas a Tabu Search pura, apenas a versao "
-            "hibrida com ruin-recreate, ou ambas. Padrao: hibrido."
+            "Percentual de elite para o construtivo fo_elite (0 < elite <= 1). "
+            "Ignorado pelos demais construtivos. Padrao: 0.5."
         ),
     )
     return parser.parse_args()
@@ -88,18 +116,6 @@ def _timer_tabu(usar_ruin_recriate: bool) -> str:
 
 def _origem_solucao_tabu(usar_ruin_recriate: bool) -> str:
     return "tabu_hibrido" if usar_ruin_recriate else "tabu_puro"
-
-
-def _modos_tabu_configurados(tabu_modo: str) -> list[bool]:
-    return {
-        "puro": [False],
-        "hibrido": [True],
-        "ambos": [False, True],
-    }[tabu_modo]
-
-
-def _nomes_metodos_tabu(tabu_modo: str) -> list[str]:
-    return [_nome_tabu(usar_rr) for usar_rr in _modos_tabu_configurados(tabu_modo)]
 
 
 def _criar_config_ruin(parametros_tabu: Dict[str, Any]) -> RuinRecriateConfig:
@@ -233,76 +249,67 @@ def main() -> None:
         raise FileNotFoundError(f"Instancia nao encontrada: {caminho_instancia}")
 
     enable_run_logs = True
-    max_run_logs = 2
-    exportar_pdf_guloso = True
-    exportar_pdf_final = True
+    max_run_logs    = 2
 
-    pesos_soft = {
-        "estabilidade_sala": 2.0,
-        "janelas_professor": 1.0,
-        "estabilidade_horario": 3.0,
-        "compactacao_curriculo": 1.0,
-        "optativas_turno": 1.0,
-    }
-    parametros_construtivo = {
-        "debug": True,
-        "checar_regras_de_dominio": True,
-        "heuristica_escolha_aula": "MRV dinamico",
-        "heuristica_escolha_candidato": "LCV aproximado",
-    }
-    parametros_tabu = {
-        "iters": 200,
-        "amostras_por_iter": 1000,
-        "tenure": 12,
-        "p_relocate": 0.6,
-        "debug": True,
-        "debug_intervalo": 10,
-        "checar_regras_de_dominio": True,
-        "usar_ruin_recriate": True,
-        "max_iters_sem_melhoria": 12,
-        "ruin_recriate_config": {
-            "fracao_ruina": 0.18,
-            "minimo_ruina": 3,
-            "max_tentativas_por_aula": None,
-            "priorizar_nao_alocadas": True,
-            "debug": True,
-            "checar_regras_de_dominio": True,
-        },
-    }
-    parametros_alns = {
-        "iters": 200,
-        "fracao_destroy": 0.18,
-        "minimo_destroy": 3,
-        "temperatura_inicial": 5.0,
-        "taxa_resfriamento": 0.97,
-        "temperatura_minima": 0.05,
-        "penalidade_nao_alocada": 1000.0,
-        "reaction_factor": 0.20,
-        "reward_best": 8.0,
-        "reward_improve": 4.0,
-        "reward_accept": 1.5,
-        "reward_reject": 0.5,
-        "peso_minimo": 0.2,
-        "worst_sample_size": 12,
-        "debug": True,
-        "debug_intervalo": 10,
-        "checar_regras_de_dominio": True,
-    }
+    # ------------------------------------------------------------------
+    # Controle de quais construtivos executar
+    # Altere as flags abaixo para ativar/desativar cada um.
+    # ------------------------------------------------------------------
+    EXECUTAR_GULOSO    = True
+    EXECUTAR_ALEATORIO = True
+    EXECUTAR_FO_GULOSA_CPP = True   # Equivalente ao construtor_ic (C++): MRV + menor ΔFO
+    EXECUTAR_FO_ELITE  = True
+
+    # ------------------------------------------------------------------
+    # Algoritmos de melhoria — desativados por padrão.
+    # Altere as flags abaixo para True para ativar cada algoritmo.
+    # Parâmetros de cada algoritmo ficam em timetable/solver/config.py.
+    # ------------------------------------------------------------------
+    EXECUTAR_TABU_PURO    = False  # Tabu Search sem Ruin & Recreate
+    EXECUTAR_TABU_HIBRIDO = False  # Tabu Search com Ruin & Recreate
+    EXECUTAR_ALNS         = False  # Adaptive Large Neighborhood Search
+
+    construtivos_a_executar: list[str] = []
+    if EXECUTAR_GULOSO:
+        construtivos_a_executar.append("guloso")
+    if EXECUTAR_ALEATORIO:
+        construtivos_a_executar.append("aleatorio")
+    if EXECUTAR_FO_GULOSA_CPP:
+        construtivos_a_executar.append("fo_gulosa_cpp")
+    if EXECUTAR_FO_ELITE:
+        construtivos_a_executar.append("fo_elite")
+
+    if not construtivos_a_executar:
+        raise RuntimeError("Nenhum construtivo habilitado. Ative ao menos um flag EXECUTAR_* em main().")
+
+    # ------------------------------------------------------------------
+    # Parâmetros oriundos da linha de comando
+    # ------------------------------------------------------------------
+    percentual_elite = args.elite
+    seed_arg         = args.seed
+
+    if not (0.0 < percentual_elite <= 1.0):
+        raise ValueError(
+            f"O argumento --elite deve estar no intervalo (0, 1]. "
+            f"Valor recebido: {percentual_elite}."
+        )
+
+    # Parâmetros dos algoritmos de melhoria vêm de timetable/solver/config.py
+    parametros_tabu = PARAMETROS_TABU
+    parametros_alns = PARAMETROS_ALNS
 
     timer = Timer()
-    seed_utilizada = configurar_seed(seed=42)
+    seed_utilizada = configurar_seed(seed=seed_arg)
     run_id = gerar_run_id(seed_utilizada)
 
-    print(f"Seed utilizada: {seed_utilizada}")
+    print("--- PIPELINE EXPERIMENTAL ---")
+    print(f"Construtivos habilitados : {', '.join(construtivos_a_executar)}")
+    print(f"Seed utilizada           : {seed_utilizada}")
+    print(f"Percentual de elite      : {percentual_elite:.2%}  (usado em fo_elite)")
+    ativos = [n for n, f in [("tabu_puro", EXECUTAR_TABU_PURO), ("tabu_hibrido", EXECUTAR_TABU_HIBRIDO), ("alns", EXECUTAR_ALNS)] if f]
+    print(f"Algoritmos de melhoria   : {', '.join(ativos) if ativos else 'desativados'}")
     print("Lendo:", caminho_instancia)
     print("Existe:", caminho_instancia.exists(), "\n")
-
-    metodos_tabu_planejados = _nomes_metodos_tabu(args.tabu_modo)
-    metodos_melhoria_planejados = [*metodos_tabu_planejados, "alns"]
-    print("--- PIPELINE EXPERIMENTAL ---")
-    print(f"Modo tabu selecionado: {args.tabu_modo}")
-    print("Metodos de melhoria planejados:", ", ".join(metodos_melhoria_planejados))
-    print("")
 
     dir_logs = raiz / "outputs" / "logs"
     dir_logs.mkdir(parents=True, exist_ok=True)
@@ -312,26 +319,46 @@ def main() -> None:
         run_id=run_id,
         seed=seed_utilizada,
         instancia=caminho_instancia,
-        algoritmo_principal="Construtivo guloso + Tabu Search(s) + ALNS",
+        algoritmo_principal="Comparacao multi-construtivo",
         observacoes=(
-            "Comparacao reproduzivel entre Tabu pura, Tabu hibrida e ALNS "
-            "a partir da mesma solucao gulosa, seed e instancia."
+            f"Execucao paralela de {len(construtivos_a_executar)} construtivos "
+            f"({', '.join(construtivos_a_executar)}) a partir do mesmo ponto de partida, "
+            f"seed={seed_utilizada}."
         ),
     )
-    experimento.registrar_metadata(
-        pesos_soft=pesos_soft,
-        parametros_construtivo=parametros_construtivo,
-        parametros_tabu=parametros_tabu,
-        parametros_alns=parametros_alns,
-        tabu_modo_execucao=args.tabu_modo,
-        metodos_melhoria_planejados=metodos_melhoria_planejados,
-    )
-
+    # ------------------------------------------------------------------
+    # Parsing, expansão e domínios (compartilhados por todos os construtivos)
+    # ------------------------------------------------------------------
     experimento.iniciar_etapa("parsing")
     timer.start("Parsing instancia")
     problema = load_ctt(caminho_instancia, debug=True)
     timer.stop("Parsing instancia")
     experimento.finalizar_etapa("parsing")
+
+    # Pesos lidos diretamente da seção PESOS_SOFT: do arquivo de entrada.
+    # Se o arquivo não tiver essa seção, usa os defaults abaixo como fallback.
+    _PESOS_SOFT_PADRAO: Dict[str, float] = {
+        "estabilidade_sala":    2.0,
+        "janelas_professor":    1.0,
+        "estabilidade_horario": 3.0,
+        "compactacao_curriculo": 1.0,
+        "optativas_turno":      1.0,
+    }
+    pesos_soft = problema.pesos_soft if problema.pesos_soft else _PESOS_SOFT_PADRAO
+
+    experimento.registrar_metadata(
+        pesos_soft=pesos_soft,
+        parametros_construtivo={
+            "construtivos_habilitados": construtivos_a_executar,
+            "seed": seed_utilizada,
+            "percentual_elite": percentual_elite,
+            "heuristica_escolha_aula": "MRV dinâmico (idêntico em todos os construtivos)",
+        },
+        parametros_tabu=parametros_tabu,
+        parametros_alns=parametros_alns,
+        tabu_modo_execucao="desativado",
+        metodos_melhoria_planejados=[],
+    )
 
     print("\n--- SALAS LIDAS DO PROBLEMA ---")
     for codigo, sala in problema.salas.items():
@@ -365,50 +392,109 @@ def main() -> None:
         pesos_soft=pesos_soft,
     )
 
-    experimento.iniciar_etapa("construtivo")
-    timer.start("Construtivo guloso")
-    print("\n--- CONSTRUTIVO GULOSO ---")
-    resultado = construir_solucao_gulosa(
-        problema,
-        aulas,
-        doms,
-        cache=cache,
-        avaliador=avaliador,
-        operator_metrics=experimento.operator_metrics,
-        debug=parametros_construtivo["debug"],
-        checar_regras_de_dominio=parametros_construtivo["checar_regras_de_dominio"],
-    )
-    timer.stop("Construtivo guloso")
+    # ------------------------------------------------------------------
+    # Loop multi-construtivo: cada construtivo parte do mesmo estado
+    # (doms, cache, avaliador, seed).  Um rng independente por construtivo
+    # garante reprodutibilidade cruzada.
+    # ------------------------------------------------------------------
+    total_aulas = len(aulas)
+    resultados_construtivos: Dict[str, Dict[str, Any]] = {}
 
-    sol_gulosa = resultado.solucao
-    falhas = resultado.falhas
-    res_gulosa = avaliador.avaliar(sol_gulosa)
-    experimento.finalizar_etapa("construtivo", objetivo_depois=res_gulosa.objetivo)
-    experimento.registrar_solucao(origem="guloso", sol=sol_gulosa, aulas=aulas)
-    experimento.registrar_falhas_guloso(falhas, aulas)
+    for nome_c in construtivos_a_executar:
+        # rng independente: mesma seed base → resultados reproduzíveis
+        rng_c = random.Random(seed_utilizada)
+        timer_label = f"Construtivo {nome_c}"
 
-    saidas_guloso = {}
-    if exportar_pdf_guloso:
-        experimento.iniciar_etapa("exportacao_pdfs_guloso", objetivo_antes=res_gulosa.objetivo)
-        timer.start("Exportando PDFs (guloso)")
-        print("\n--- EXPORTANDO GRADES (GULOSO) ---")
-        dir_pdf_guloso = raiz / "outputs" / "horarios_pdf" / "01_guloso"
-        saidas_guloso = exportar_pdfs(problema, aulas, sol_gulosa, dir_pdf_guloso)
-        print("PDF[GULOSO] - Horario por sala:", saidas_guloso["por_sala"])
-        print("PDF[GULOSO] - Curriculos:", saidas_guloso["curriculos"])
-        print("PDF[GULOSO] - Professores:", saidas_guloso["professores"])
-        timer.stop("Exportando PDFs (guloso)")
-        experimento.finalizar_etapa("exportacao_pdfs_guloso", objetivo_depois=res_gulosa.objetivo)
-    else:
-        experimento.registrar_etapa_pulada("exportacao_pdfs_guloso", objetivo_atual=res_gulosa.objetivo)
+        print(f"\n--- CONSTRUTIVO: {nome_c.upper()} ---")
+        experimento.iniciar_etapa(f"construtivo_{nome_c}")
+        timer.start(timer_label)
+
+        resultado_c = construir_solucao(
+            nome_c,
+            problema,
+            aulas,
+            doms,
+            cache=cache,
+            avaliador=avaliador,
+            operator_metrics=experimento.operator_metrics,
+            rng=rng_c,
+            percentual_elite=percentual_elite,
+        )
+
+        timer.stop(timer_label)
+
+        sol_c  = resultado_c.solucao
+        res_c  = avaliador.avaliar(sol_c)
+        alocadas_c     = sol_c.total_alocadas()
+        nao_alocadas_c = total_aulas - alocadas_c
+
+        experimento.finalizar_etapa(f"construtivo_{nome_c}", objetivo_depois=res_c.objetivo)
+        experimento.registrar_solucao(origem=nome_c, sol=sol_c, aulas=aulas)
+
+        # Falhas de alocação — registradas para todos os construtivos.
+        experimento.registrar_falhas_guloso(resultado_c.falhas, aulas)
+
+        # Registra no comparativo de métodos (objetivo_inicial=0 pois não há
+        # fase anterior ao construtivo).
+        experimento.registrar_comparacao_metodo(
+            metodo=nome_c,
+            objetivo_inicial=0.0,
+            objetivo_final=res_c.objetivo,
+            tempo_total_s=timer.as_dict().get(timer_label),
+            iteracoes=0,
+            melhorias=0,
+            alocadas_finais=alocadas_c,
+            nao_alocadas_finais=nao_alocadas_c,
+            observacoes=(
+                f"hard_ok={res_c.hard_ok}; "
+                f"falhas={len(resultado_c.falhas)}; "
+                f"elite={percentual_elite:.0%}" if nome_c == "fo_elite" else
+                f"hard_ok={res_c.hard_ok}; falhas={len(resultado_c.falhas)}"
+            ),
+        )
+
+        resultados_construtivos[nome_c] = {
+            "sol":          sol_c,
+            "res":          res_c,
+            "alocadas":     alocadas_c,
+            "nao_alocadas": nao_alocadas_c,
+            "falhas":       resultado_c.falhas,
+        }
+
+        print(
+            f"CONSTRUTIVO {nome_c.upper()} | "
+            f"FO={res_c.objetivo:.4f} | hard_ok={res_c.hard_ok} | "
+            f"alocadas={alocadas_c} | nao_alocadas={nao_alocadas_c}"
+        )
+        if resultado_c.falhas:
+            print(f"  Falhas de alocacao ({len(resultado_c.falhas)}):")
+            for falha in resultado_c.falhas[:5]:
+                print(
+                    f"    - {falha.id_aula} | tentativas={falha.tentativas} | "
+                    f"motivo={falha.motivo_exemplo}"
+                )
+
+    # ------------------------------------------------------------------
+    # Tabu Search — pura e/ou híbrida
+    # Controlado por EXECUTAR_TABU_PURO e EXECUTAR_TABU_HIBRIDO acima.
+    # ------------------------------------------------------------------
+    sol_inicial_tabu = resultados_construtivos.get("guloso", {}).get("sol")
+    res_inicial_tabu = resultados_construtivos.get("guloso", {}).get("res")
+
+    modos_tabu = []
+    if EXECUTAR_TABU_PURO:
+        modos_tabu.append(False)
+    if EXECUTAR_TABU_HIBRIDO:
+        modos_tabu.append(True)
+
+    if modos_tabu and sol_inicial_tabu is None:
+        raise RuntimeError("Tabu Search requer o construtivo 'guloso' habilitado.")
 
     tabu_resultados: Dict[str, Dict[str, Any]] = {}
-    modos_tabu = _modos_tabu_configurados(args.tabu_modo)
-
     for usar_ruin_recriate in modos_tabu:
         info_tabu = _executar_tabu(
             usar_ruin_recriate=usar_ruin_recriate,
-            sol_inicial=sol_gulosa,
+            sol_inicial=sol_inicial_tabu,
             problema=problema,
             aulas=aulas,
             doms=doms,
@@ -416,286 +502,185 @@ def main() -> None:
             cache=cache,
             experimento=experimento,
             timer=timer,
-            res_gulosa=res_gulosa,
+            res_gulosa=res_inicial_tabu,
             parametros_tabu=parametros_tabu,
             seed_utilizada=seed_utilizada,
         )
         tabu_resultados[info_tabu["nome"]] = info_tabu
 
-    referencia_tabu = tabu_resultados.get("tabu_hibrido") or tabu_resultados.get("tabu_puro")
-    if referencia_tabu is None:
-        raise RuntimeError("Nenhuma execucao de Tabu Search foi realizada.")
+    # ------------------------------------------------------------------
+    # ALNS — Adaptive Large Neighborhood Search
+    # Controlado por EXECUTAR_ALNS acima.
+    # ------------------------------------------------------------------
+    if EXECUTAR_ALNS:
+        sol_inicial_alns = copy.deepcopy(resultados_construtivos.get("guloso", {}).get("sol"))
+        res_inicial_alns = resultados_construtivos.get("guloso", {}).get("res")
+        if sol_inicial_alns is None:
+            raise RuntimeError("ALNS requer o construtivo 'guloso' habilitado.")
+        rng_alns = random.Random(seed_utilizada)
+        print("\n--- ALNS ---")
+        experimento.iniciar_etapa("alns", objetivo_antes=res_inicial_alns.objetivo)
+        timer.start("ALNS")
+        alns = alns_search(
+            sol=sol_inicial_alns,
+            problema=problema,
+            aulas=aulas,
+            doms=doms,
+            avaliador=avaliador,
+            cache=cache,
+            iters=parametros_alns["iters"],
+            fracao_destroy=parametros_alns["fracao_destroy"],
+            minimo_destroy=parametros_alns["minimo_destroy"],
+            temperatura_inicial=parametros_alns["temperatura_inicial"],
+            taxa_resfriamento=parametros_alns["taxa_resfriamento"],
+            temperatura_minima=parametros_alns["temperatura_minima"],
+            penalidade_nao_alocada=parametros_alns["penalidade_nao_alocada"],
+            reaction_factor=parametros_alns["reaction_factor"],
+            reward_best=parametros_alns["reward_best"],
+            reward_improve=parametros_alns["reward_improve"],
+            reward_accept=parametros_alns["reward_accept"],
+            reward_reject=parametros_alns["reward_reject"],
+            peso_minimo=parametros_alns["peso_minimo"],
+            worst_sample_size=parametros_alns["worst_sample_size"],
+            debug=parametros_alns["debug"],
+            debug_intervalo=parametros_alns.get("debug_intervalo", 10),
+            checar_regras_de_dominio=parametros_alns["checar_regras_de_dominio"],
+            rng=rng_alns,
+            operator_metrics=experimento.operator_metrics,
+        )
+        timer.stop("ALNS")
+        res_alns = alns.avaliacao_final
+        experimento.finalizar_etapa("alns", objetivo_depois=res_alns.objetivo)
+        experimento.registrar_solucao(origem="alns", sol=sol_inicial_alns, aulas=aulas)
+        experimento.registrar_soft_detalhes(
+            metodo="alns",
+            res_antes=res_inicial_alns,
+            res_depois=res_alns,
+        )
+        experimento.registrar_comparacao_metodo(
+            metodo="alns",
+            objetivo_inicial=res_inicial_alns.objetivo,
+            objetivo_final=res_alns.objetivo,
+            tempo_total_s=timer.as_dict().get("ALNS"),
+            iteracoes=alns.iteracoes,
+            melhorias=alns.melhorias_best_global,
+            alocadas_finais=sol_inicial_alns.total_alocadas(),
+            nao_alocadas_finais=total_aulas - sol_inicial_alns.total_alocadas(),
+            observacoes=(
+                f"aceitos={alns.movimentos_aceitos}; "
+                f"melhorias_corrente={alns.melhorias_corrente}"
+            ),
+        )
 
-    saidas_final = {}
-    if exportar_pdf_final:
-        experimento.iniciar_etapa("exportacao_pdfs_final", objetivo_antes=referencia_tabu["resultado"].objetivo)
-        timer.start("Exportando PDFs (final)")
-        print("\n--- EXPORTANDO GRADES (FINAL / TABU REFERENCIA) ---")
-        dir_pdf_final = raiz / "outputs" / "horarios_pdf" / "02_final"
-        saidas_final = exportar_pdfs(problema, aulas, referencia_tabu["sol"], dir_pdf_final)
-        print("PDF[FINAL] - Horario por sala:", saidas_final["por_sala"])
-        print("PDF[FINAL] - Curriculos:", saidas_final["curriculos"])
-        print("PDF[FINAL] - Professores:", saidas_final["professores"])
-        timer.stop("Exportando PDFs (final)")
-        experimento.finalizar_etapa("exportacao_pdfs_final", objetivo_depois=referencia_tabu["resultado"].objetivo)
-    else:
-        experimento.registrar_etapa_pulada("exportacao_pdfs_final", objetivo_atual=referencia_tabu["resultado"].objetivo)
-
-    sol_para_alns = copy.deepcopy(sol_gulosa)
-    rng_alns = random.Random(seed_utilizada)
-
-    print("\n--- ALNS ---")
-    experimento.iniciar_etapa("alns", objetivo_antes=res_gulosa.objetivo)
-    timer.start("ALNS")
-    alns = alns_search(
-        sol=sol_para_alns,
-        problema=problema,
-        aulas=aulas,
-        doms=doms,
-        avaliador=avaliador,
-        cache=cache,
-        iters=parametros_alns["iters"],
-        fracao_destroy=parametros_alns["fracao_destroy"],
-        minimo_destroy=parametros_alns["minimo_destroy"],
-        temperatura_inicial=parametros_alns["temperatura_inicial"],
-        taxa_resfriamento=parametros_alns["taxa_resfriamento"],
-        temperatura_minima=parametros_alns["temperatura_minima"],
-        penalidade_nao_alocada=parametros_alns["penalidade_nao_alocada"],
-        reaction_factor=parametros_alns["reaction_factor"],
-        reward_best=parametros_alns["reward_best"],
-        reward_improve=parametros_alns["reward_improve"],
-        reward_accept=parametros_alns["reward_accept"],
-        reward_reject=parametros_alns["reward_reject"],
-        peso_minimo=parametros_alns["peso_minimo"],
-        worst_sample_size=parametros_alns["worst_sample_size"],
-        debug=parametros_alns["debug"],
-        debug_intervalo=parametros_alns.get("debug_intervalo", 10),
-        checar_regras_de_dominio=parametros_alns["checar_regras_de_dominio"],
-        rng=rng_alns,
-        operator_metrics=experimento.operator_metrics,
-    )
-    timer.stop("ALNS")
-
-    res_alns = alns.avaliacao_final
-    experimento.finalizar_etapa("alns", objetivo_depois=res_alns.objetivo)
-    experimento.registrar_solucao(origem="alns", sol=sol_para_alns, aulas=aulas)
-    experimento.registrar_soft_detalhes(
-        metodo="alns",
-        res_antes=res_gulosa,
-        res_depois=res_alns,
-    )
-    experimento.registrar_alns_operadores(
-        [
-            {
-                "tipo_operador": linha.tipo_operador,
-                "nome_operador": linha.nome_operador,
-                "vezes_usado": linha.vezes_usado,
-                "melhorias": linha.melhorias,
-                "aceitos": linha.aceitos,
-                "peso_final": linha.peso_final,
-            }
-            for linha in alns.estatisticas_operadores
-        ]
-    )
-    experimento.registrar_comparacao_metodo(
-        metodo="alns",
-        objetivo_inicial=res_gulosa.objetivo,
-        objetivo_final=res_alns.objetivo,
-        tempo_total_s=timer.as_dict().get("ALNS"),
-        iteracoes=alns.iteracoes,
-        melhorias=alns.melhorias_best_global,
-        alocadas_finais=sol_para_alns.total_alocadas(),
-        nao_alocadas_finais=len(aulas) - sol_para_alns.total_alocadas(),
-        observacoes=(
-            f"aceitos={alns.movimentos_aceitos}; "
-            f"melhorias_corrente={alns.melhorias_corrente}"
+    # ------------------------------------------------------------------
+    # Resumo executivo — melhor construtivo viável (hard_ok + menor FO)
+    # Critério de seleção (em ordem de prioridade):
+    #   1. Soluções viáveis (hard_ok=True) antes de inviáveis
+    #   2. Menor número de aulas não alocadas
+    #   3. Menor FO (desempate final)
+    # ------------------------------------------------------------------
+    melhor_nome = min(
+        resultados_construtivos,
+        key=lambda n: (
+            not resultados_construtivos[n]["res"].hard_ok,   # viáveis primeiro
+            resultados_construtivos[n]["nao_alocadas"],      # menos aulas faltando
+            resultados_construtivos[n]["res"].objetivo,      # menor FO
         ),
     )
+    melhor_info = resultados_construtivos[melhor_nome]
 
-    print_softs_todas(res_gulosa, res_alns)
-    print(f"ALNS | objetivo inicial: {res_gulosa.objetivo:.4f}")
-    print(f"ALNS | objetivo final  : {res_alns.objetivo:.4f}")
-    print(
-        f"ALNS | delta={res_alns.objetivo - res_gulosa.objetivo:.4f} | "
-        f"alocadas={sol_para_alns.total_alocadas()} | "
-        f"nao_alocadas={len(aulas) - sol_para_alns.total_alocadas()}"
-    )
-    print(
-        f"ALNS | iters={alns.iteracoes} | aceitos={alns.movimentos_aceitos} | "
-        f"melhorias_corrente={alns.melhorias_corrente} | melhoras_best={alns.melhorias_best_global}"
-    )
-
-    total_aulas = len(aulas)
-    alocadas_guloso = sol_gulosa.total_alocadas()
-    nao_alocadas_guloso = total_aulas - alocadas_guloso
-    alocadas_alns = sol_para_alns.total_alocadas()
-    nao_alocadas_alns = total_aulas - alocadas_alns
+    ref_nome = "guloso" if "guloso" in resultados_construtivos else construtivos_a_executar[0]
+    ref_info = resultados_construtivos[ref_nome]
 
     experimento.definir_resumo_execucao(
         total_aulas=total_aulas,
-        alocadas_guloso=alocadas_guloso,
-        nao_alocadas_guloso=nao_alocadas_guloso,
-        alocadas_final=referencia_tabu["alocadas"],
-        nao_alocadas_final=referencia_tabu["nao_alocadas"],
-        objetivo_guloso=res_gulosa.objetivo,
-        objetivo_final=referencia_tabu["resultado"].objetivo,
+        alocadas_guloso=ref_info["alocadas"],
+        nao_alocadas_guloso=ref_info["nao_alocadas"],
+        alocadas_final=melhor_info["alocadas"],
+        nao_alocadas_final=melhor_info["nao_alocadas"],
+        objetivo_guloso=ref_info["res"].objetivo,
+        objetivo_final=melhor_info["res"].objetivo,
     )
 
-    print("\n--- RESULTADO ---")
-    print("Metodos realmente executados:", ", ".join([*tabu_resultados.keys(), "alns"]))
-    print(f"Total de aulas: {total_aulas}")
-    for nome_metodo in ("tabu_puro", "tabu_hibrido"):
-        info = tabu_resultados.get(nome_metodo)
-        if info is None:
-            continue
-        print(
-            f"{nome_metodo} | objetivo={info['resultado'].objetivo:.4f} | "
-            f"alocadas={info['alocadas']} | nao_alocadas={info['nao_alocadas']}"
-        )
-    print(
-        f"alns | objetivo={res_alns.objetivo:.4f} | "
-        f"alocadas={alocadas_alns} | nao_alocadas={nao_alocadas_alns}"
+    # ------------------------------------------------------------------
+    # Exportação PDF — melhor construtivo
+    # ------------------------------------------------------------------
+    experimento.iniciar_etapa("exportacao_pdfs_melhor_construtivo", objetivo_antes=melhor_info["res"].objetivo)
+    timer.start("Exportando PDFs (melhor construtivo)")
+    print("\n--- EXPORTANDO GRADES (MELHOR CONSTRUTIVO) ---")
+    dir_pdf = raiz / "outputs" / "horarios_pdf" / "melhor_construtivo"
+    saidas_pdf = exportar_pdfs(problema, aulas, melhor_info["sol"], dir_pdf)
+    print("PDF - Horario por sala:", saidas_pdf["por_sala"])
+    print("PDF - Curriculos      :", saidas_pdf["curriculos"])
+    print("PDF - Professores     :", saidas_pdf["professores"])
+    path_analise_fo = exportar_pdf_analise_fo(
+        res=melhor_info["res"],
+        pesos_soft=pesos_soft,
+        dir_pdf=dir_pdf,
+        nome_construtivo=melhor_nome,
     )
+    print("PDF - Analise FO      :", path_analise_fo)
+    timer.stop("Exportando PDFs (melhor construtivo)")
+    experimento.finalizar_etapa("exportacao_pdfs_melhor_construtivo", objetivo_depois=melhor_info["res"].objetivo)
 
-    if falhas:
-        print("\nExemplos de falhas do construtivo:")
-        for falha in falhas[:10]:
-            print(
-                f" - {falha.id_aula} | tentativas={falha.tentativas} | "
-                f"motivo={falha.motivo_exemplo}"
-            )
-
-    experimento.iniciar_etapa("exportacao_xlsx", objetivo_antes=res_alns.objetivo)
+    # ------------------------------------------------------------------
+    # Exportação XLSX — inclui todos os construtivos
+    # ------------------------------------------------------------------
+    experimento.iniciar_etapa("exportacao_xlsx")
     path_xlsx = exportar_experimento_xlsx(experimento, dir_experimentos)
-    experimento.finalizar_etapa("exportacao_xlsx", objetivo_depois=res_alns.objetivo)
+    experimento.finalizar_etapa("exportacao_xlsx")
+    # Segunda chamada com caminho fixo para sobrescrever o arquivo (sem retenção)
     path_xlsx = exportar_experimento_xlsx(
         experimento,
         dir_experimentos,
         caminho_arquivo=path_xlsx,
+        max_arquivos=1,
     )
 
-    resultado_summary: Dict[str, Any] = {
-        "total_aulas": total_aulas,
-        "alocadas_guloso": alocadas_guloso,
-        "nao_alocadas_guloso": nao_alocadas_guloso,
-        "alns": {
-            "alocadas_final": alocadas_alns,
-            "nao_alocadas_final": nao_alocadas_alns,
-            "objetivo_final": res_alns.objetivo,
-        },
-    }
-    avaliacao_summary: Dict[str, Any] = {
-        "antes": {
-            "hard_ok": res_gulosa.hard_ok,
-            "violacoes_hard": res_gulosa.violacoes_hard[:50],
-            "objetivo": res_gulosa.objetivo,
-            "soft_custos": res_gulosa.soft_custos,
-            "soft_penalidades": res_gulosa.soft_penalidades,
-        },
-        "alns": {
-            "hard_ok": res_alns.hard_ok,
-            "violacoes_hard": res_alns.violacoes_hard[:50],
-            "objetivo": res_alns.objetivo,
-            "soft_custos": res_alns.soft_custos,
-            "soft_penalidades": res_alns.soft_penalidades,
-        },
-        "alns_search": {
-            "iters": alns.iteracoes,
-            "movimentos_aceitos": alns.movimentos_aceitos,
-            "melhorias_corrente": alns.melhorias_corrente,
-            "melhorias_best_global": alns.melhorias_best_global,
-            "best_global_objetivo": alns.avaliacao_best_global.objetivo,
-            "operadores": [
-                {
-                    "tipo_operador": linha.tipo_operador,
-                    "nome_operador": linha.nome_operador,
-                    "vezes_usado": linha.vezes_usado,
-                    "melhorias": linha.melhorias,
-                    "aceitos": linha.aceitos,
-                    "peso_final": linha.peso_final,
-                }
-                for linha in alns.estatisticas_operadores
-            ],
-        },
-    }
-    solucoes_summary: Dict[str, Any] = {
-        "gulosa": serializar_solucao(sol_gulosa, aulas=aulas),
-        "alns": serializar_solucao(sol_para_alns, aulas=aulas),
-    }
+    # ------------------------------------------------------------------
+    # Resultado final no terminal
+    # ------------------------------------------------------------------
+    print("\n--- RESULTADO ---")
+    print(f"Seed utilizada          : {seed_utilizada}")
+    print(f"Total de aulas          : {total_aulas}")
+    print(f"Construtivos executados : {', '.join(resultados_construtivos.keys())}")
+    print("")
+    col_w = max(len(n) for n in resultados_construtivos)
+    for nome_c, info_c in resultados_construtivos.items():
+        marca = " *MELHOR*" if nome_c == melhor_nome else ""
+        print(
+            f"  {nome_c:<{col_w}} | FO={info_c['res'].objetivo:8.4f} | "
+            f"hard_ok={info_c['res'].hard_ok} | "
+            f"alocadas={info_c['alocadas']:>3} | "
+            f"nao_alocadas={info_c['nao_alocadas']:>3}{marca}"
+        )
 
-    for nome_metodo in ("tabu_puro", "tabu_hibrido"):
-        info = tabu_resultados.get(nome_metodo)
-        if info is None:
-            continue
-
-        resultado_summary[nome_metodo] = {
-            "alocadas_final": info["alocadas"],
-            "nao_alocadas_final": info["nao_alocadas"],
-            "objetivo_final": info["resultado"].objetivo,
-        }
-        avaliacao_summary[nome_metodo] = {
-            "hard_ok": info["resultado"].hard_ok,
-            "violacoes_hard": info["resultado"].violacoes_hard[:50],
-            "objetivo": info["resultado"].objetivo,
-            "soft_custos": info["resultado"].soft_custos,
-            "soft_penalidades": info["resultado"].soft_penalidades,
-        }
-        avaliacao_summary[f"{nome_metodo}_search"] = {
-            "modo": info["tabu"].modo,
-            "iters": info["tabu"].iters,
-            "vizinhanca_avaliada": info["tabu"].vizinhanca_avaliada,
-            "movimentos_aplicados": info["tabu"].movimentos_aplicados,
-            "melhorias_best_global": info["tabu"].melhorias_best_global,
-            "best_global_objetivo": info["tabu"].avaliacao_best_global.objetivo,
-            "ruin_recriate_aplicacoes": info["tabu"].ruin_recriate_aplicacoes,
-            "ruin_recriate_melhorias_best_global": info["tabu"].ruin_recriate_melhorias_best_global,
-            "ruin_recriate_ultima": _serializar_ruin_result(info["tabu"].ruin_recriate_ultima),
-        }
-        solucoes_summary[nome_metodo] = serializar_solucao(info["sol"], aulas=aulas)
-
-    avaliacao_summary["depois"] = {
-        "hard_ok": referencia_tabu["resultado"].hard_ok,
-        "violacoes_hard": referencia_tabu["resultado"].violacoes_hard[:50],
-        "objetivo": referencia_tabu["resultado"].objetivo,
-        "soft_custos": referencia_tabu["resultado"].soft_custos,
-        "soft_penalidades": referencia_tabu["resultado"].soft_penalidades,
-    }
-    avaliacao_summary["tabu_search"] = avaliacao_summary[f"{referencia_tabu['nome']}_search"]
-    solucoes_summary["final"] = serializar_solucao(referencia_tabu["sol"], aulas=aulas)
-    solucoes_summary["tabu"] = serializar_solucao(referencia_tabu["sol"], aulas=aulas)
-    resultado_summary["tabu"] = resultado_summary[referencia_tabu["nome"]]
-
-    summary = {
+    # ------------------------------------------------------------------
+    # Run summary (JSON)
+    # ------------------------------------------------------------------
+    summary: Dict[str, Any] = {
         "run_id": run_id,
         "seed": seed_utilizada,
+        "percentual_elite": percentual_elite,
         "instancia": str(caminho_instancia),
-        "tabu_modo_execucao": args.tabu_modo,
-        "metodos_melhoria_planejados": metodos_melhoria_planejados,
-        "metodos_melhoria_executados": [*tabu_resultados.keys(), "alns"],
+        "construtivos_executados": list(resultados_construtivos.keys()),
+        "total_aulas": total_aulas,
+        "melhor_construtivo": melhor_nome,
         "tempos_s": timer.as_dict(),
         "experimento_xlsx": str(path_xlsx),
-        "resultado": resultado_summary,
         "comparacao_metodos": experimento.comparacao_metodos,
-        "saidas": {
-            "guloso": {
-                "por_sala": str(saidas_guloso.get("por_sala", "")),
-                "curriculos": str(saidas_guloso.get("curriculos", "")),
-                "professores": str(saidas_guloso.get("professores", "")),
-            },
-            "tabu_referencia": {
-                "por_sala": str(saidas_final.get("por_sala", "")),
-                "curriculos": str(saidas_final.get("curriculos", "")),
-                "professores": str(saidas_final.get("professores", "")),
-                "metodo": referencia_tabu["nome"],
-            },
-            "final": {
-                "por_sala": str(saidas_final.get("por_sala", "")),
-                "curriculos": str(saidas_final.get("curriculos", "")),
-                "professores": str(saidas_final.get("professores", "")),
-            },
+        "resultados_construtivos": {
+            nome_c: {
+                "objetivo":      info_c["res"].objetivo,
+                "hard_ok":       info_c["res"].hard_ok,
+                "alocadas":      info_c["alocadas"],
+                "nao_alocadas":  info_c["nao_alocadas"],
+                "n_falhas":      len(info_c["falhas"]),
+                "soft_custos":   info_c["res"].soft_custos,
+                "soft_penalidades": info_c["res"].soft_penalidades,
+            }
+            for nome_c, info_c in resultados_construtivos.items()
         },
-        "avaliacao": avaliacao_summary,
-        "solucoes": solucoes_summary,
     }
 
     path_run = salvar_run_summary(
@@ -708,7 +693,7 @@ def main() -> None:
     )
 
     if path_run is not None:
-        print("Log da execucao salvo em:", path_run)
+        print("\nLog da execucao salvo em:", path_run)
     print("Experimento XLSX salvo em:", path_xlsx)
     timer.resumo()
 

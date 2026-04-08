@@ -11,12 +11,7 @@ from timetable.domain.recursos import Recurso
 from timetable.constraints.hard_preprocess import HardCache
 from timetable.constraints.hard_checks import pode_alocar as pode_alocar_hard
 from timetable.solution.operacoes import alocar, desalocar
-
-
-@dataclass(frozen=True)
-class RelocateResult:
-    ok: bool
-    motivo: Optional[str] = None
+from timetable.solver.types import RelocateResult
 
 
 def tentar_relocate(

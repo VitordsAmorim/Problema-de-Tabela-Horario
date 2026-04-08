@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentacao Didatica do Projeto de Tabela-Horario</title>
+  <style>
+:root {
+  --bg: #f5f2ea;
+  --paper: #fffdf8;
+  --ink: #1c1a17;
+  --muted: #6c655b;
+  --line: #d7cfbf;
+  --accent: #9f4d1c;
+  --accent-soft: #f2e5d8;
+  --shadow: 0 16px 40px rgba(51, 40, 24, 0.10);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  background:
+    radial-gradient(circle at top left, rgba(159, 77, 28, 0.08), transparent 26%),
+    linear-gradient(180deg, #f8f5ee 0%, #f1ece2 100%);
+  color: var(--ink);
+}
+.layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  min-height: 100vh;
+}
+aside {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  overflow-y: auto;
+  padding: 28px 22px;
+  border-right: 1px solid var(--line);
+  background: rgba(255, 253, 248, 0.88);
+  backdrop-filter: blur(10px);
+}
+.brand {
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.brand h1 {
+  margin: 0 0 8px;
+  font-size: 1.3rem;
+  line-height: 1.2;
+}
+.brand p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.toc ul {
+  list-style: none;
+  padding-left: 0;
+  margin: 0;
+}
+.toc a {
+  display: block;
+  padding: 7px 10px;
+  margin: 2px 0;
+  color: var(--ink);
+  text-decoration: none;
+  border-radius: 10px;
+  line-height: 1.35;
+}
+.toc a:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.toc ul ul {
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+  margin-left: 8px;
+}
+main { padding: 44px 40px 80px; }
+article {
+  max-width: 980px;
+  margin: 0 auto;
+  background: var(--paper);
+  border: 1px solid rgba(215, 207, 191, 0.9);
+  border-radius: 28px;
+  padding: 48px 54px;
+  box-shadow: var(--shadow);
+}
+h1, h2, h3, h4 {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+h1 {
+  font-size: 2.3rem;
+  margin-top: 0;
+  line-height: 1.15;
+}
+h2 {
+  margin-top: 2.8rem;
+  font-size: 1.65rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--line);
+}
+h3 {
+  margin-top: 2rem;
+  font-size: 1.18rem;
+  color: var(--accent);
+}
+p, li {
+  font-size: 1.03rem;
+  line-height: 1.75;
+}
+p code, li code {
+  background: #f1ebe1;
+  border: 1px solid #e4d9c7;
+  border-radius: 6px;
+  padding: 0.08rem 0.32rem;
+  font-size: 0.93em;
+}
+pre {
+  overflow-x: auto;
+  padding: 16px 18px;
+  background: #241f1a;
+  color: #f6efe7;
+  border-radius: 14px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; }
+  aside {
+    position: static;
+    height: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  main { padding: 22px 16px 36px; }
+  article { padding: 28px 20px; border-radius: 18px; }
+}
+</style>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">
+        <h1>Documentacao Didatica do Projeto de Tabela-Horario</h1>
+        <p>Guia de estudo, entendimento do codigo e apoio a escrita academica.</p>
+      </div>
+      <nav class="toc"><div class="toc">
+<ul>
+<li><a href="#documentacao-didatica-do-projeto-de-tabela-horario">Documentacao Didatica do Projeto de Tabela-Horario</a><ul>
+<li><a href="#como-ler-este-material">Como ler este material</a></li>
+<li><a href="#1-visao-geral-do-projeto">1. Visao geral do projeto</a></li>
+<li><a href="#2-fluxo-completo-do-codigo">2. Fluxo completo do codigo</a></li>
+<li><a href="#3-leitura-da-instancia-e-parser">3. Leitura da instancia e parser</a></li>
+<li><a href="#4-expansao-das-aulas">4. Expansao das aulas</a></li>
+<li><a href="#5-representacao-do-dominio">5. Representacao do dominio</a></li>
+<li><a href="#6-estruturas-centrais-da-solucao">6. Estruturas centrais da solucao</a></li>
+<li><a href="#7-restricoes-hard-implementadas">7. Restricoes hard implementadas</a><ul>
+<li><a href="#71-rft1-conflito-de-curso">7.1 RFt1 - Conflito de curso</a></li>
+<li><a href="#72-rft2-conflito-de-professor-e-de-curriculo">7.2 RFt2 - Conflito de professor e de curriculo</a></li>
+<li><a href="#73-rft3-conflito-de-recurso">7.3 RFt3 - Conflito de recurso</a></li>
+<li><a href="#74-rft4-indisponibilidades">7.4 RFt4 - Indisponibilidades</a></li>
+<li><a href="#75-rft5-aulas-fixas">7.5 RFt5 - Aulas fixas</a></li>
+<li><a href="#76-rft6-compatibilidade-entre-aula-e-recurso">7.6 RFt6 - Compatibilidade entre aula e recurso</a></li>
+<li><a href="#77-rft7-turno">7.7 RFt7 - Turno</a></li>
+<li><a href="#78-rft8-capacidade">7.8 RFt8 - Capacidade</a></li>
+</ul>
+</li>
+<li><a href="#8-funcao-objetivo-e-soft-constraints">8. Funcao objetivo e soft constraints</a></li>
+<li><a href="#9-soft-constraints-implementadas">9. Soft constraints implementadas</a><ul>
+<li><a href="#91-estabilidade-de-sala">9.1 Estabilidade de sala</a></li>
+<li><a href="#92-estabilidade-de-horario">9.2 Estabilidade de horario</a></li>
+<li><a href="#93-janelas-de-professor">9.3 Janelas de professor</a></li>
+<li><a href="#94-compactacao-de-curriculo">9.4 Compactacao de curriculo</a></li>
+<li><a href="#95-optativas-no-turno">9.5 Optativas no turno</a></li>
+</ul>
+</li>
+<li><a href="#10-construtivo-guloso">10. Construtivo guloso</a></li>
+<li><a href="#11-busca-local">11. Busca local</a></li>
+<li><a href="#12-movimentos-implementados">12. Movimentos implementados</a><ul>
+<li><a href="#121-swap">12.1 Swap</a></li>
+<li><a href="#122-relocate">12.2 Relocate</a></li>
+<li><a href="#123-insercao-construtiva">12.3 Insercao construtiva</a></li>
+<li><a href="#124-ruin-and-recreate">12.4 Ruin-and-Recreate</a></li>
+<li><a href="#125-operadores-do-alns">12.5 Operadores do ALNS</a></li>
+</ul>
+</li>
+<li><a href="#13-busca-tabu-pura">13. Busca Tabu pura</a></li>
+<li><a href="#14-busca-tabu-hibrida">14. Busca Tabu hibrida</a></li>
+<li><a href="#15-alns">15. ALNS</a></li>
+<li><a href="#16-metricas-experimentais-e-instrumentacao">16. Metricas experimentais e instrumentacao</a></li>
+<li><a href="#17-o-que-vai-para-terminal-json-xlsx-e-pdf">17. O que vai para terminal, JSON, XLSX e PDF</a><ul>
+<li><a href="#171-terminal">17.1 Terminal</a></li>
+<li><a href="#172-json">17.2 JSON</a></li>
+<li><a href="#173-xlsx">17.3 XLSX</a></li>
+<li><a href="#174-pdf-de-horarios">17.4 PDF de horarios</a></li>
+</ul>
+</li>
+<li><a href="#18-estrutura-de-arquivos-e-papel-de-cada-modulo">18. Estrutura de arquivos e papel de cada modulo</a></li>
+<li><a href="#19-observacoes-arquiteturais-importantes">19. Observacoes arquiteturais importantes</a></li>
+<li><a href="#20-como-descrever-o-projeto-em-texto-academico">20. Como descrever o projeto em texto academico</a></li>
+<li><a href="#21-sugestoes-praticas-de-estudo-do-codigo">21. Sugestoes praticas de estudo do codigo</a></li>
+<li><a href="#22-comandos-uteis">22. Comandos uteis</a></li>
+<li><a href="#23-fechamento">23. Fechamento</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</nav>
+    </aside>
+    <main>
+      <article><h1 id="documentacao-didatica-do-projeto-de-tabela-horario">Documentacao Didatica do Projeto de Tabela-Horario</h1>
+<p>Material gerado em 05/04/2026, com foco em estudo, entendimento profundo do codigo e apoio a escrita academica no contexto de um mestrado em Informatica.</p>
+<h2 id="como-ler-este-material">Como ler este material</h2>
+<p>Este documento foi escrito para explicar o <strong>codigo atual</strong> do projeto, e nao apenas a teoria geral de timetabling. Quando a implementacao se afasta de uma formulacao classica da literatura, isso e apontado explicitamente. Quando existe algum modulo legado, parcial ou fora do pipeline principal, isso tambem e indicado.</p>
+<p>O projeto, hoje, combina:</p>
+<ul>
+<li>leitura de instancias em formato inspirado no CCTT/ITC;</li>
+<li>expansao de cursos em aulas atomicas;</li>
+<li>construcao de dominios de alocacao;</li>
+<li>checagens hard incrementais e avaliacao global;</li>
+<li>construtivo guloso com MRV dinamico e LCV aproximado;</li>
+<li>busca tabu pura;</li>
+<li>busca tabu hibrida com ruin-and-recreate;</li>
+<li>ALNS com destroy e repair adaptativos;</li>
+<li>exportacao de PDFs, logs em JSON e experimentos em XLSX.</li>
+</ul>
+<h2 id="1-visao-geral-do-projeto">1. Visao geral do projeto</h2>
+<p>O objetivo do projeto e resolver um problema de <strong>tabela-horario academica</strong> no qual aulas precisam ser alocadas em pares <strong>(dia, periodo)</strong> e em um <strong>recurso fisico</strong> adequado, respeitando restricoes rigidas e minimizando penalidades associadas a criterios de qualidade.</p>
+<p>Do ponto de vista academico, o problema pertence a familia de <strong>course timetabling</strong>. Cada curso pode gerar varias aulas ao longo da semana, e cada aula precisa ser colocada em um slot temporal e em uma sala ou laboratorio compativel. A solucao precisa ser <strong>viavel</strong> sob restricoes hard e, entre as solucoes viaveis, procura-se reduzir a funcao objetivo composta pelas soft constraints.</p>
+<p>A arquitetura atual do codigo segue uma separacao razoavelmente clara:</p>
+<ul>
+<li><code>parsing</code> representa a leitura da instancia.</li>
+<li><code>expansion</code> transforma cursos em aulas individuais.</li>
+<li><code>domain</code> constroi o espaco estatico de opcoes de alocacao.</li>
+<li><code>constraints</code> concentra pre-processamento e checagens hard.</li>
+<li><code>solution</code> representa a solucao e as operacoes incrementais de alocar e desalocar.</li>
+<li><code>evaluation</code> concentra a funcao objetivo e o avaliador global.</li>
+<li><code>solver</code> implementa os metodos construtivos e de melhoria.</li>
+<li><code>visualization</code> gera PDFs e organiza impressao de resumos.</li>
+<li><code>utils</code> cuida de instrumentacao experimental, serializacao e exportacao.</li>
+</ul>
+<p>Em termos de arquitetura de execucao, o ponto de entrada e <code>timetable/cli.py</code>. Ele organiza o pipeline experimental completo, define pesos e parametros, executa os algoritmos de melhoria e produz os artefatos finais.</p>
+<h2 id="2-fluxo-completo-do-codigo">2. Fluxo completo do codigo</h2>
+<p>O fluxo atual pode ser entendido como uma cadeia de transformacoes e refinamentos:</p>
+<ol>
+<li>O <code>cli.py</code> resolve o caminho da instancia e configura a seed.</li>
+<li>O parser carrega o arquivo e devolve um objeto <code>Problema</code>.</li>
+<li>O modulo <code>expandir_aulas.py</code> transforma cada curso em varias instancias de <code>Aula</code>, como <code>Curso#1</code>, <code>Curso#2</code> e assim por diante.</li>
+<li>O modulo <code>dominio.py</code> constroi, para cada aula, a lista estatica de opcoes <code>(slot, recurso)</code> que respeitam regras locais de dominio.</li>
+<li>O cache hard e construido para acelerar verificacoes repetidas.</li>
+<li>O construtivo guloso constroi a primeira solucao usando MRV dinamico para escolher a aula e LCV aproximado para escolher o candidato.</li>
+<li>A solucao gulosa e avaliada, registrada e opcionalmente exportada em PDF.</li>
+<li>A mesma solucao gulosa e copiada para alimentar os metodos de melhoria.</li>
+<li>A Tabu Search pura e/ou hibrida e executada conforme o parametro <code>--tabu-modo</code>.</li>
+<li>O ALNS tambem e executado a partir de outra copia da mesma solucao gulosa.</li>
+<li>Os resultados sao comparados no XLSX, enquanto o PDF "final" usa a Tabu de referencia do pipeline.</li>
+<li>O resumo da execucao e salvo em JSON.</li>
+</ol>
+<p>Um ponto importante para comparacao experimental: o pipeline atual foi escrito para que <strong>Tabu</strong> e <strong>ALNS</strong> partam da <strong>mesma solucao gulosa</strong>, com a <strong>mesma instancia</strong> e a <strong>mesma seed</strong>. Isso reduz vies de comparacao e e particularmente util para estudos academicos.</p>
+<h2 id="3-leitura-da-instancia-e-parser">3. Leitura da instancia e parser</h2>
+<p>O parser principal esta em <code>timetable/parsing/parser_ctt.py</code>. Ele faz mais do que apenas ler texto: tambem executa validacoes de consistencia.</p>
+<p>O arquivo de entrada segue uma variacao em portugues do formato de course timetabling. As secoes mais relevantes sao:</p>
+<ul>
+<li><code>CURSOS</code>: cursos, professores, numero de aulas, minimo de dias, quantidade de alunos e tipo de recurso.</li>
+<li><code>SALAS</code> e <code>LABS</code>: recursos fisicos e capacidades.</li>
+<li><code>TURNOS</code>: janelas de periodos que representam matutino, vespertino, noturno etc.</li>
+<li><code>CURRICULA</code>: associa curriculos, turnos preferenciais, cursos obrigatorios e optativos.</li>
+<li><code>AULAS_FIXAS</code>: fixa cursos em slots especificos.</li>
+<li><code>INDISPONIBILIDADES</code>: slots proibidos para determinados cursos.</li>
+<li><code>PESOS</code>: valores lidos da instancia, embora os pesos efetivamente usados pelo avaliador sejam definidos no <code>cli.py</code>.</li>
+</ul>
+<p>O parser remove comentarios, ignora linhas vazias, respeita o marcador <code>FIM.</code> e devolve uma dataclass <code>Problema</code>. Um detalhe arquitetural importante: o projeto hoje define <code>Curso</code>, <code>Sala</code>, <code>Curriculo</code>, <code>Turno</code>, <code>AulaFixa</code>, <code>Indisponibilidade</code> e <code>Problema</code> <strong>dentro do proprio arquivo do parser</strong>. Isso funciona, mas significa que a camada de modelos do projeto ainda nao esta totalmente centralizada.</p>
+<h2 id="4-expansao-das-aulas">4. Expansao das aulas</h2>
+<p>O solver nao trabalha no nivel de "curso agregado". Ele trabalha no nivel de <strong>aula individual</strong>. Essa expansao e feita em <code>timetable/expansion/expandir_aulas.py</code>.</p>
+<p>Para cada curso com <code>n</code> aulas semanais, o modulo gera <code>n</code> objetos <code>Aula</code>, com identificadores como <code>ALG#1</code>, <code>ALG#2</code>, <code>ALG#3</code>. Cada objeto <code>Aula</code> carrega:</p>
+<ul>
+<li>identificador unico;</li>
+<li>codigo do curso;</li>
+<li>lista de professores possiveis;</li>
+<li>tipo de recurso exigido;</li>
+<li>numero de alunos;</li>
+<li>curriculos associados;</li>
+<li>curriculos obrigatorios e optativos;</li>
+<li>informacoes de turno permitidas;</li>
+<li>flag de aula fixa.</li>
+</ul>
+<p>A regra de turno merece destaque. Na implementacao atual:</p>
+<ul>
+<li>se o curso e <strong>obrigatorio</strong> em algum curriculo, os turnos permitidos sao derivados desses curriculos obrigatorios;</li>
+<li>se ele aparece apenas como <strong>optativo</strong>, o turno nao vira uma restricao hard direta na expansao;</li>
+<li>quando nao ha obrigatoriedade em nenhum curriculo, a aula fica liberada para qualquer turno.</li>
+</ul>
+<p>Essa decisao e relevante para a escrita academica porque mostra que o projeto trata o conceito de turno de forma assimetrica entre componentes obrigatorias e optativas.</p>
+<h2 id="5-representacao-do-dominio">5. Representacao do dominio</h2>
+<p>O dominio estatico e montado em <code>timetable/domain/dominio.py</code>. O objetivo dessa etapa e construir, para cada aula, todas as opcoes locais plausiveis antes de considerar conflitos com outras aulas.</p>
+<p>As entidades centrais dessa camada sao:</p>
+<ul>
+<li><code>Slot</code> em <code>domain/slots.py</code>, que representa <code>(dia, periodo)</code> e tambem oferece um identificador global linear;</li>
+<li><code>Recurso</code> em <code>domain/recursos.py</code>, com tipo (<code>SALA</code> ou <code>LAB</code>), codigo e capacidade;</li>
+<li><code>OpcaoAlocacao</code> em <code>domain/dominio.py</code>, que combina um <code>Slot</code> com um <code>Recurso</code>.</li>
+</ul>
+<p>O dominio de uma aula considera:</p>
+<ul>
+<li>compatibilidade de tipo entre aula e recurso;</li>
+<li>capacidade minima do recurso;</li>
+<li>indisponibilidades do curso;</li>
+<li>aulas fixas no nivel de aula expandida;</li>
+<li>regra de turno hard no dominio.</li>
+</ul>
+<p>O resultado e um dicionario <code>id_aula -&gt; lista de OpcaoAlocacao</code>.</p>
+<p>O modulo tambem possui <code>filtrar_dominio</code>, que nao reconstrui o dominio do zero. Em vez disso, ele elimina rapidamente opcoes trivialmente inviaveis com base nos indices de ocupacao da solucao atual. Essa filtragem e crucial para desempenho dos metodos de busca.</p>
+<h2 id="6-estruturas-centrais-da-solucao">6. Estruturas centrais da solucao</h2>
+<p>A modelagem da solucao atual esta principalmente em <code>timetable/solution/solucao.py</code> e <code>timetable/solution/operacoes.py</code>.</p>
+<p>A classe <code>Solucao</code> guarda:</p>
+<ul>
+<li><code>alocacoes</code>, um dicionario <code>id_aula -&gt; Alocacao</code>;</li>
+<li><code>ocupado_recurso</code>;</li>
+<li><code>ocupado_professor</code>;</li>
+<li><code>ocupado_curriculo</code>;</li>
+<li><code>ocupado_curso</code>.</li>
+</ul>
+<p>A classe <code>Alocacao</code> combina:</p>
+<ul>
+<li><code>slot</code>;</li>
+<li><code>recurso</code>;</li>
+<li><code>professor</code>.</li>
+</ul>
+<p>O aspecto mais importante aqui nao e apenas o dicionario de alocacoes, mas os <strong>indices incrementais</strong>. Eles permitem verificar conflitos em tempo praticamente constante durante o construtivo, a busca local, a Tabu e o ALNS.</p>
+<p>As operacoes fundamentais sao:</p>
+<ul>
+<li><code>alocar</code>: grava a alocacao e atualiza todos os indices;</li>
+<li><code>desalocar</code>: remove a alocacao e limpa os indices;</li>
+<li><code>pode_alocar</code> em <code>solution/operacoes.py</code>: verifica apenas conflitos basicos de ocupacao;</li>
+<li><code>violacoes_hard</code> em <code>constraints/hard_checks.py</code>: faz uma checagem hard mais completa.</li>
+</ul>
+<p>Essa separacao ajuda a manter a busca eficiente: os algoritmos internos usam o que for mais barato quando possivel, e recorrem a verificacoes mais completas quando necessario.</p>
+<h2 id="7-restricoes-hard-implementadas">7. Restricoes hard implementadas</h2>
+<p>As restricoes hard aparecem em duas camadas principais:</p>
+<ul>
+<li><code>constraints/hard_preprocess.py</code>, que monta estruturas auxiliares invariantes;</li>
+<li><code>constraints/hard_checks.py</code> e <code>evaluation/avaliador.py</code>, que verificam a viabilidade.</li>
+</ul>
+<p>As restricoes hard observadas no codigo atual sao:</p>
+<h3 id="71-rft1-conflito-de-curso">7.1 RFt1 - Conflito de curso</h3>
+<p>Duas aulas do mesmo curso nao podem ocorrer no mesmo slot. Isso e usado em checagens incrementais e tambem na avaliacao hard global.</p>
+<h3 id="72-rft2-conflito-de-professor-e-de-curriculo">7.2 RFt2 - Conflito de professor e de curriculo</h3>
+<p>O mesmo professor nao pode ministrar duas aulas no mesmo slot. Do mesmo modo, aulas de um mesmo curriculo nao podem colidir no mesmo slot.</p>
+<h3 id="73-rft3-conflito-de-recurso">7.3 RFt3 - Conflito de recurso</h3>
+<p>Uma sala ou laboratorio nao pode sediar duas aulas no mesmo slot.</p>
+<h3 id="74-rft4-indisponibilidades">7.4 RFt4 - Indisponibilidades</h3>
+<p>Certos cursos nao podem ser alocados em determinados pares <code>(dia, periodo)</code>.</p>
+<h3 id="75-rft5-aulas-fixas">7.5 RFt5 - Aulas fixas</h3>
+<p>Algumas aulas sao obrigadas a ocupar um slot predefinido. No codigo atual, a associacao de <code>AULAS_FIXAS</code> para <code>Curso#i</code> respeita a ordem de leitura no arquivo.</p>
+<h3 id="76-rft6-compatibilidade-entre-aula-e-recurso">7.6 RFt6 - Compatibilidade entre aula e recurso</h3>
+<p>Aulas do tipo sala so podem usar sala, e aulas do tipo laboratorio so podem usar laboratorio.</p>
+<h3 id="77-rft7-turno">7.7 RFt7 - Turno</h3>
+<p>O turno aparece como restricao hard em partes importantes do fluxo:</p>
+<ul>
+<li>a expansao define <code>turnos_curriculos</code>;</li>
+<li>o dominio filtra slots que nao pertencem ao turno permitido;</li>
+<li>o avaliador global marca violacao hard se a aula for alocada fora do turno.</li>
+</ul>
+<p>Ha, porem, uma sutileza relevante: <code>constraints/hard_checks.py</code> registra em comentario que RFt7 estava planejada para virar soft e, nesse modulo incremental especifico, ela nao e rechecada explicitamente. Em outras palavras, o projeto trata o turno como hard no dominio e no avaliador final, mas nao de maneira totalmente simetrica em todas as verificacoes incrementais. Isso deve ser mencionado com honestidade em texto academico.</p>
+<h3 id="78-rft8-capacidade">7.8 RFt8 - Capacidade</h3>
+<p>O recurso precisa comportar a quantidade de alunos da aula.</p>
+<h2 id="8-funcao-objetivo-e-soft-constraints">8. Funcao objetivo e soft constraints</h2>
+<p>A funcao objetivo e centralizada em <code>timetable/evaluation/avaliador.py</code> e <code>timetable/evaluation/f_objetivo.py</code>.</p>
+<p>O processo e:</p>
+<ol>
+<li>cada componente soft devolve um <code>SoftResult</code>;</li>
+<li><code>combinar_softs</code> aplica os pesos definidos no <code>cli.py</code>;</li>
+<li>o objetivo total e a soma ponderada dessas penalidades.</li>
+</ol>
+<p>Os pesos atualmente configurados no pipeline principal sao:</p>
+<ul>
+<li><code>estabilidade_sala = 2.0</code></li>
+<li><code>janelas_professor = 1.0</code></li>
+<li><code>estabilidade_horario = 3.0</code></li>
+<li><code>compactacao_curriculo = 1.0</code></li>
+<li><code>optativas_turno = 1.0</code></li>
+</ul>
+<p>A estrutura de retorno do avaliador inclui:</p>
+<ul>
+<li><code>hard_ok</code>;</li>
+<li>lista de <code>violacoes_hard</code>;</li>
+<li><code>objetivo</code>;</li>
+<li><code>soft_custos</code> ponderados;</li>
+<li><code>soft_penalidades</code> cruas;</li>
+<li><code>soft_detalhes</code>, usados tanto para impressao resumida quanto para exportacao detalhada no XLSX.</li>
+</ul>
+<h2 id="9-soft-constraints-implementadas">9. Soft constraints implementadas</h2>
+<h3 id="91-estabilidade-de-sala">9.1 Estabilidade de sala</h3>
+<p>Implementada em <code>evaluation/estabilidade_sala.py</code>.</p>
+<p>Significado: um mesmo curso deve, idealmente, usar o menor numero possivel de salas distintas.</p>
+<p>Como e calculada:</p>
+<ul>
+<li>para cada curso, coleta-se o conjunto de salas usadas por suas aulas alocadas;</li>
+<li>a penalidade local e <code>max(0, quantidade_de_salas_distintas - 1)</code>;</li>
+<li>a penalidade total e a soma sobre todos os cursos.</li>
+</ul>
+<p>Impacto na qualidade: reduz dispersao espacial de uma disciplina e favorece estabilidade logistica.</p>
+<h3 id="92-estabilidade-de-horario">9.2 Estabilidade de horario</h3>
+<p>Implementada em <code>evaluation/estabilidade_horario.py</code>.</p>
+<p>Significado: as aulas de um mesmo curso tendem a ficar melhores quando concentradas no mesmo periodo do dia.</p>
+<p>Como e calculada:</p>
+<ul>
+<li>para cada curso, coleta-se a lista de periodos das aulas alocadas;</li>
+<li>determina-se o periodo modal;</li>
+<li>a penalidade e <code>numero_de_aulas - frequencia_modal</code>.</li>
+</ul>
+<p>Impacto na qualidade: favorece padroes mais estaveis para os estudantes, como manter uma disciplina sempre no mesmo horario.</p>
+<h3 id="93-janelas-de-professor">9.3 Janelas de professor</h3>
+<p>Implementada em <code>evaluation/janelas_professor.py</code>.</p>
+<p>Significado: penaliza buracos entre aulas de um professor no mesmo dia.</p>
+<p>Como e calculada:</p>
+<ul>
+<li>para cada professor e para cada dia, ordenam-se os periodos de aula;</li>
+<li>calcula-se <code>gaps = (max_periodo - min_periodo + 1) - quantidade_de_aulas</code>;</li>
+<li>a penalidade total e a soma dos gaps.</li>
+</ul>
+<p>Impacto na qualidade: reduz ociosidade e fragmentacao da jornada docente.</p>
+<h3 id="94-compactacao-de-curriculo">9.4 Compactacao de curriculo</h3>
+<p>Implementada em <code>evaluation/compactacao_curriculo.py</code>.</p>
+<p>Significado: penaliza aulas isoladas de um curriculo em determinado dia.</p>
+<p>Como e calculada:</p>
+<ul>
+<li>para cada curriculo e dia, observa-se o conjunto de periodos ocupados;</li>
+<li>um periodo e considerado isolado quando nao existe aula nem no periodo anterior nem no posterior;</li>
+<li>a penalidade corresponde ao numero de aulas isoladas.</li>
+</ul>
+<p>Impacto na qualidade: produz dias mais compactos para os estudantes do curriculo.</p>
+<h3 id="95-optativas-no-turno">9.5 Optativas no turno</h3>
+<p>Implementada em <code>evaluation/optativas_turno.py</code>.</p>
+<p>Significado: um curso optativo de um curriculo deve preferencialmente ficar no turno desse curriculo.</p>
+<p>Como e calculada:</p>
+<ul>
+<li>percorre-se cada aula alocada;</li>
+<li>para cada curriculo associado, verifica-se se o curso e optativo naquele curriculo;</li>
+<li>se for optativo, compara-se o periodo da aula com os turnos preferidos do curriculo;</li>
+<li>fora do turno preferido, soma-se uma penalidade por aula-curriculo.</li>
+</ul>
+<p>Impacto na qualidade: reduz o choque de disciplinas optativas com a organizacao temporal esperada de cada curriculo.</p>
+<h2 id="10-construtivo-guloso">10. Construtivo guloso</h2>
+<p>O construtivo principal esta em <code>timetable/solver/construtivo.py</code>. Ele e a base comum para todas as comparacoes posteriores, porque tanto a Tabu quanto o ALNS recebem copias da solucao produzida aqui.</p>
+<p>A estrategia e claramente descrita no proprio modulo:</p>
+<ul>
+<li>recalcular os candidatos viaveis das aulas ainda nao alocadas;</li>
+<li>escolher a proxima aula por <strong>MRV dinamico</strong>;</li>
+<li>escolher o candidato por um <strong>LCV aproximado</strong>;</li>
+<li>efetivar a insercao;</li>
+<li>repetir ate esgotar as aulas ou identificar falhas.</li>
+</ul>
+<p>A heuristica MRV dinamico significa que a aula escolhida e aquela com menor numero de opcoes validas restantes no estado atual. Em caso de empate, o codigo prioriza:</p>
+<ul>
+<li>mais curriculos associados;</li>
+<li>maior numero de alunos;</li>
+<li>ordem original da lista.</li>
+</ul>
+<p>A heuristica de valor e chamada internamente de LCV aproximado porque estima quantos candidatos de outras aulas seriam eliminados por conflito de slot, recurso, professor, curso ou curriculo. O candidato com menor impacto estimado e escolhido.</p>
+<p>Os logs <code>GULOSO-MRV</code> e <code>GULOSO-ALOC</code> ajudam a entender esse fluxo:</p>
+<ul>
+<li><code>GULOSO-MRV</code> indica a aula selecionada;</li>
+<li><code>GULOSO-ALOC</code> indica a alocacao confirmada.</li>
+</ul>
+<p>O construtivo tambem registra falhas em <code>FalhaAlocacao</code>, o que e importante para analise experimental e para explicar casos em que a solucao inicial nao e completa.</p>
+<h2 id="11-busca-local">11. Busca local</h2>
+<p>O projeto possui uma busca local em <code>timetable/solver/busca_local.py</code>. Ela esta implementada, instrumentada e conceitualmente pronta para comparacoes, mas <strong>nao faz parte do pipeline principal atual do <code>cli.py</code></strong>.</p>
+<p>Isso significa que ela deve ser descrita como componente existente no codigo, mas nao como metodo padrao das execucoes experimentais atuais.</p>
+<p>A busca local trabalha como hill climbing:</p>
+<ul>
+<li>usa <code>swap</code> e <code>relocate</code>;</li>
+<li>avalia movimentos amostrados em uma vizinhanca por iteracao;</li>
+<li>aceita apenas movimentos que reduzem estritamente a funcao objetivo.</li>
+</ul>
+<p>A variante de relocate da busca local tenta guiar a aula para o <strong>periodo modal do curso</strong>, o que a diferencia do relocate da Tabu, que e mais neutro e amostrado.</p>
+<h2 id="12-movimentos-implementados">12. Movimentos implementados</h2>
+<h3 id="121-swap">12.1 Swap</h3>
+<p>O swap principal esta em <code>timetable/solver/moves.py</code> por meio de <code>tentar_swap_completo</code>.</p>
+<p>Conceito: duas aulas alocadas trocam completamente seus pares <code>(slot, recurso)</code>, preservando cada professor original. O movimento e validado sob restricoes hard e faz rollback automatico se a troca se mostrar inviavel.</p>
+<p>Onde e usado:</p>
+<ul>
+<li>busca local;</li>
+<li>Tabu pura;</li>
+<li>Tabu hibrida.</li>
+</ul>
+<p>Variantes registradas nas metricas:</p>
+<ul>
+<li><code>tradicional_busca_local</code>;</li>
+<li><code>tradicional_tabu_tabu_puro</code>;</li>
+<li><code>tradicional_tabu_tabu_hibrido</code>.</li>
+</ul>
+<h3 id="122-relocate">12.2 Relocate</h3>
+<p>O relocate dedicado esta em <code>timetable/solver/relocate.py</code> e tambem aparece com wrappers especificos em busca local e Tabu.</p>
+<p>Conceito: uma aula ja alocada e movida para outra opcao viavel do seu dominio, preservando professor.</p>
+<p>Onde e usado:</p>
+<ul>
+<li>busca local;</li>
+<li>Tabu pura;</li>
+<li>Tabu hibrida.</li>
+</ul>
+<p>Variantes importantes:</p>
+<ul>
+<li><code>guiado_periodo_modal</code> na busca local;</li>
+<li><code>tradicional_tabu_tabu_puro</code> e <code>tradicional_tabu_tabu_hibrido</code> na Tabu.</li>
+</ul>
+<h3 id="123-insercao-construtiva">12.3 Insercao construtiva</h3>
+<p>Embora nao seja chamada de "movimento local" no sentido classico, o projeto registra a insercao do construtivo como operador <code>insercao / mrv_lcv</code>.</p>
+<h3 id="124-ruin-and-recreate">12.4 Ruin-and-Recreate</h3>
+<p>Implementado em <code>timetable/solver/ruin_recriate.py</code>.</p>
+<p>Conceito: remove-se um subconjunto de aulas alocadas e tenta-se reconstruir a solucao priorizando aulas nao alocadas e ordem MRV.</p>
+<p>Onde e usado:</p>
+<ul>
+<li>apenas na Tabu hibrida;</li>
+<li>nao aparece na Tabu pura.</li>
+</ul>
+<h3 id="125-operadores-do-alns">12.5 Operadores do ALNS</h3>
+<p>Os operadores do ALNS nao sao movimentos unitarios classicos, mas sim operadores de destroy e repair:</p>
+<ul>
+<li><code>random_destroy</code>;</li>
+<li><code>worst_destroy</code>;</li>
+<li><code>unassigned_focused_destroy</code>;</li>
+<li><code>greedy_repair</code>;</li>
+<li><code>best_insertion_repair</code>.</li>
+</ul>
+<h2 id="13-busca-tabu-pura">13. Busca Tabu pura</h2>
+<p>A implementacao da busca tabu esta em <code>timetable/solver/tabu_search.py</code>. Ela pode rodar em dois modos. No modo puro, <code>usar_ruin_recriate=False</code>.</p>
+<p>Estrutura da vizinhanca:</p>
+<ul>
+<li>candidatos de <code>relocate</code>;</li>
+<li>candidatos de <code>swap</code>.</li>
+</ul>
+<p>Estrategia por iteracao:</p>
+<ul>
+<li>amostrar candidatos;</li>
+<li>avaliar os candidatos viaveis;</li>
+<li>escolher o melhor candidato admissivel;</li>
+<li>permitir movimento tabu por <strong>aspiracao</strong> quando ele melhora a melhor solucao global;</li>
+<li>aplicar o melhor candidato mesmo que ele nao melhore a solucao corrente, para escapar de plateaus.</li>
+</ul>
+<p>A tabu list armazena a ideia de "nao voltar esta aula para a posicao anterior" por um numero fixo de iteracoes (<code>tenure</code>).</p>
+<p>A Tabu pura, portanto, e um baseline baseado em vizinhanca local classica. Ela:</p>
+<ul>
+<li>preserva a logica de lista tabu;</li>
+<li>preserva a funcao objetivo;</li>
+<li>preserva a aspiracao;</li>
+<li>nao usa destruicao global;</li>
+<li>nao usa reconstrucao da solucao.</li>
+</ul>
+<p>No terminal, o prefixo de log associado a esse modo e <code>[TABU_PURO]</code>.</p>
+<h2 id="14-busca-tabu-hibrida">14. Busca Tabu hibrida</h2>
+<p>A Tabu hibrida usa o mesmo motor de busca local tabuada, mas com <code>usar_ruin_recriate=True</code>.</p>
+<p>O mecanismo adicional entra quando ha um numero configuravel de iteracoes sem melhoria da melhor solucao global. Nessa situacao:</p>
+<ul>
+<li>aplica-se <code>ruin_and_recriate</code>;</li>
+<li>a solucao corrente e parcialmente destruida;</li>
+<li>tenta-se reinserir aulas, priorizando nao alocadas;</li>
+<li>a lista tabu e limpa apos a etapa de ruin-recreate.</li>
+</ul>
+<p>Na pratica, a Tabu hibrida combina dois comportamentos:</p>
+<ul>
+<li>exploracao local intensa via swap e relocate;</li>
+<li>diversificacao mais forte via destruicao e reconstrucao.</li>
+</ul>
+<p>No terminal, o prefixo de log associado a esse modo e <code>[TABU+RR]</code>.</p>
+<p>Do ponto de vista experimental, essa separacao entre Tabu pura e Tabu hibrida e muito importante, porque permite isolar o ganho advindo da diversificacao global.</p>
+<h2 id="15-alns">15. ALNS</h2>
+<p>O ALNS atual esta em <code>timetable/solver/alns.py</code>. Ele foi implementado com foco em ser <strong>funcional, comparavel e simples</strong>, e nao como uma versao super sofisticada.</p>
+<p>A estrutura geral segue o padrao destroy + repair:</p>
+<ol>
+<li>escolher um operador de destroy por roleta ponderada;</li>
+<li>escolher um operador de repair por roleta ponderada;</li>
+<li>gerar uma solucao candidata;</li>
+<li>avaliar a candidata;</li>
+<li>decidir aceitacao;</li>
+<li>atualizar pesos dos operadores;</li>
+<li>manter a melhor solucao global separada.</li>
+</ol>
+<p>Destroy operators:</p>
+<ul>
+<li><code>random_destroy</code>: remove aleatoriamente algumas aulas alocadas;</li>
+<li><code>worst_destroy</code>: tenta remover aulas com maior impacto negativo aproximado na FO;</li>
+<li><code>unassigned_focused_destroy</code>: quando ha aulas nao alocadas, tenta remover bloqueadores provaveis para abrir espaco.</li>
+</ul>
+<p>Repair operators:</p>
+<ul>
+<li><code>greedy_repair</code>: reinsere aulas por ordem gulosa deterministica;</li>
+<li><code>best_insertion_repair</code>: testa candidatos e escolhe a insercao de menor impacto imediato na FO.</li>
+</ul>
+<p>Criterio de aceitacao:</p>
+<ul>
+<li>aceita sempre quando melhora a pontuacao da solucao corrente;</li>
+<li>aceita pioras ocasionalmente por um mecanismo simples de simulated annealing;</li>
+<li>a pontuacao de aceitacao combina a FO com uma penalidade forte para aulas nao alocadas.</li>
+</ul>
+<p>Adaptacao dos pesos:</p>
+<ul>
+<li>nova melhor solucao global recebe recompensa maior;</li>
+<li>melhoria da solucao corrente recebe recompensa intermediaria;</li>
+<li>movimento aceito sem melhoria recebe recompensa menor;</li>
+<li>rejeicao recebe recompensa baixa, mas ainda assim atualiza o peso.</li>
+</ul>
+<p>Essa estrategia deixa o ALNS comparavel com a Tabu porque:</p>
+<ul>
+<li>parte da mesma solucao gulosa;</li>
+<li>usa a mesma seed base;</li>
+<li>usa o mesmo avaliador;</li>
+<li>exporta metricas no mesmo sistema experimental.</li>
+</ul>
+<h2 id="16-metricas-experimentais-e-instrumentacao">16. Metricas experimentais e instrumentacao</h2>
+<p>O projeto possui uma camada experimental relativamente bem organizada em <code>timetable/utils</code>.</p>
+<p>Os componentes principais sao:</p>
+<ul>
+<li><code>ExperimentLogger</code>: acumula tudo em memoria durante a execucao;</li>
+<li><code>experiment_exporter.py</code>: grava o XLSX;</li>
+<li><code>run_logger.py</code>: salva o resumo JSON;</li>
+<li><code>operator_metrics.py</code>: centraliza metricas por operador e movimentos detalhados;</li>
+<li><code>solution_serializer.py</code>: converte solucoes para linhas tabulares;</li>
+<li><code>soft_details_export.py</code>: transforma <code>soft_detalhes</code> em linhas para o XLSX.</li>
+</ul>
+<p>O XLSX atual tende a conter as seguintes abas:</p>
+<ul>
+<li><code>resumo_execucao</code>;</li>
+<li><code>etapas</code>;</li>
+<li><code>solucao_gulosa</code>;</li>
+<li><code>solucao_final</code>;</li>
+<li><code>solucao_tabu</code>;</li>
+<li><code>solucao_tabu_puro</code>;</li>
+<li><code>solucao_tabu_hibrido</code>;</li>
+<li><code>solucao_alns</code>;</li>
+<li><code>falhas_guloso</code>;</li>
+<li><code>comparacao_metodos</code>;</li>
+<li><code>alns_operadores</code>;</li>
+<li><code>soft_constraints_detalhe</code>;</li>
+<li><code>operadores_resumo</code>;</li>
+<li><code>movimentos_detalhe</code>;</li>
+<li><code>metadata</code>.</li>
+</ul>
+<p>A aba <code>comparacao_metodos</code> e a mais importante para comparacao direta entre metodos. Nela ficam registrados, por metodo:</p>
+<ul>
+<li>objetivo inicial comum;</li>
+<li>objetivo final;</li>
+<li>delta do objetivo;</li>
+<li>tempo total;</li>
+<li>iteracoes;</li>
+<li>melhorias;</li>
+<li>alocadas finais;</li>
+<li>nao alocadas finais;</li>
+<li>observacoes.</li>
+</ul>
+<p>A aba <code>soft_constraints_detalhe</code> centraliza os detalhes que antes poderiam poluir o terminal. Ela registra, para <code>antes</code> e <code>depois</code>, os detalhes por componente soft em formato tabular.</p>
+<h2 id="17-o-que-vai-para-terminal-json-xlsx-e-pdf">17. O que vai para terminal, JSON, XLSX e PDF</h2>
+<h3 id="171-terminal">17.1 Terminal</h3>
+<p>O terminal hoje foi enxugado para privilegiar resumos executivos:</p>
+<ul>
+<li>leitura da instancia e seed;</li>
+<li>progresso das etapas;</li>
+<li>resumo das soft constraints;</li>
+<li>objetivo antes e depois;</li>
+<li>delta, alocadas e nao alocadas;</li>
+<li>logs iterativos dos metodos quando o debug esta ativo.</li>
+</ul>
+<p>Os detalhes completos das soft constraints ficaram preferencialmente no XLSX.</p>
+<h3 id="172-json">17.2 JSON</h3>
+<p>O JSON salvo em <code>outputs/logs/runs</code> guarda:</p>
+<ul>
+<li>identificacao da run;</li>
+<li>seed;</li>
+<li>instancia;</li>
+<li>tempos por etapa;</li>
+<li>metodos planejados e executados;</li>
+<li>comparacao entre metodos;</li>
+<li>avaliacoes;</li>
+<li>solucoes serializadas.</li>
+</ul>
+<h3 id="173-xlsx">17.3 XLSX</h3>
+<p>O XLSX e o artefato principal para analise experimental. Ele concentra:</p>
+<ul>
+<li>resumo macro da execucao;</li>
+<li>dados por etapa;</li>
+<li>solucoes;</li>
+<li>falhas do construtivo;</li>
+<li>comparacao entre metodos;</li>
+<li>operadores e movimentos;</li>
+<li>detalhes das soft constraints.</li>
+</ul>
+<h3 id="174-pdf-de-horarios">17.4 PDF de horarios</h3>
+<p>A camada <code>visualization/export_pipeline.py</code> produz PDFs por sala, curriculo e professor.</p>
+<p>Um detalhe metodologico importante: o PDF "final" do pipeline principal usa a <strong>Tabu de referencia</strong>, que hoje significa:</p>
+<ul>
+<li>Tabu hibrida, se ela foi executada;</li>
+<li>caso contrario, Tabu pura.</li>
+</ul>
+<p>Logo, o PDF final nao representa automaticamente o melhor entre Tabu e ALNS. Para comparacao cientifica, essa distincao precisa ser mencionada.</p>
+<h2 id="18-estrutura-de-arquivos-e-papel-de-cada-modulo">18. Estrutura de arquivos e papel de cada modulo</h2>
+<p>A arvore principal do projeto pode ser resumida assim:</p>
+<pre><code class="language-text">Problema-de-Tabela-Horario/
+  data/
+    brutos/
+      ALG_20232.txt
+      ALG_20241.txt
+      toy_UFES.ctt
+  outputs/
+    experimentos/
+    horarios_pdf/
+    logs/
+      runs/
+    documentacao/
+  timetable/
+    cli.py
+    parsing/
+      parser_ctt.py
+    expansion/
+      expandir_aulas.py
+    domain/
+      slots.py
+      recursos.py
+      dominio.py
+    constraints/
+      hard_preprocess.py
+      hard_checks.py
+    models/
+      aula.py
+      instance.py
+    solution/
+      solucao.py
+      operacoes.py
+    evaluation/
+      avaliador.py
+      components.py
+      f_objetivo.py
+      estabilidade_sala.py
+      estabilidade_horario.py
+      janelas_professor.py
+      compactacao_curriculo.py
+      optativas_turno.py
+    solver/
+      construtivo.py
+      busca_local.py
+      moves.py
+      relocate.py
+      tabu_search.py
+      ruin_recriate.py
+      alns.py
+    visualization/
+      export_pipeline.py
+      prints_soft.py
+    utils/
+      experiment_logger.py
+      experiment_exporter.py
+      operator_metrics.py
+      run_logger.py
+      solution_serializer.py
+      soft_details_export.py
+</code></pre>
+<p>Resumo por pacote:</p>
+<ul>
+<li><code>parsing</code>: leitura, validacao e representacao primaria da instancia.</li>
+<li><code>expansion</code>: transformacao de cursos em aulas atomicas.</li>
+<li><code>domain</code>: espaco de busca estatico e filtragem incremental.</li>
+<li><code>constraints</code>: pre-processamento e verificacao hard.</li>
+<li><code>solution</code>: estado da solucao e operacoes incrementais.</li>
+<li><code>evaluation</code>: avaliacao soft e hard.</li>
+<li><code>solver</code>: heuristicas construtivas e metaheuristicas.</li>
+<li><code>visualization</code>: PDFs e apresentacao resumida em terminal.</li>
+<li><code>utils</code>: instrumentacao, exportacao e serializacao.</li>
+</ul>
+<h2 id="19-observacoes-arquiteturais-importantes">19. Observacoes arquiteturais importantes</h2>
+<p>Ha alguns pontos do codigo que merecem registro explicito para estudo e para escrita academica:</p>
+<ul>
+<li>O pipeline principal atual <strong>nao usa</strong> <code>busca_local.py</code>, embora o modulo esteja implementado.</li>
+<li>O pacote <code>timetable/models</code> esta parcialmente consolidado. Na pratica, <code>Aula</code> e usada intensamente, mas varias outras estruturas principais ainda vivem em <code>parser_ctt.py</code>.</li>
+<li>O arquivo <code>timetable/models/instance.py</code> aparenta ser vestigio de uma porta anterior e nao participa do fluxo principal atual.</li>
+<li>O projeto registra tanto <code>solucao_final</code> quanto <code>solucao_tabu</code>. Quando a Tabu hibrida existe, ela vira a referencia final do pipeline.</li>
+<li>A checagem de turno RFt7 nao esta tratada de modo totalmente uniforme em todos os modulos incrementais.</li>
+<li>O <code>cli.py</code> hoje executa <code>--tabu-modo ambos</code> por padrao, o que significa que a execucao padrao ja compara Tabu pura, Tabu hibrida e ALNS no mesmo pipeline.</li>
+</ul>
+<p>Esses pontos nao invalidam o projeto. Ao contrario, sao observacoes valiosas para uma escrita academica honesta, que explique nao apenas os sucessos do modelo, mas tambem o seu estado real de implementacao.</p>
+<h2 id="20-como-descrever-o-projeto-em-texto-academico">20. Como descrever o projeto em texto academico</h2>
+<p>Uma maneira fiel de apresentar o projeto em artigo ou dissertacao seria:</p>
+<ul>
+<li>descrever o problema como um course timetabling adaptado ao contexto academico local;</li>
+<li>explicar que o solver opera no nivel de aulas expandidas;</li>
+<li>deixar claro que o construtivo guloso fornece uma solucao inicial comum;</li>
+<li>apresentar Tabu pura, Tabu hibrida e ALNS como metodos de melhoria comparaveis;</li>
+<li>informar que a avaliacao usa restricoes hard mais funcao objetivo ponderada por soft constraints;</li>
+<li>destacar que a instrumentacao experimental foi desenhada para registrar etapas, operadores, solucoes e detalhes das soft constraints.</li>
+</ul>
+<p>Em um capitulo metodologico, vale a pena separar:</p>
+<ul>
+<li>modelagem dos dados;</li>
+<li>construcao da solucao inicial;</li>
+<li>metodos de melhoria;</li>
+<li>avaliacao;</li>
+<li>protocolo experimental.</li>
+</ul>
+<p>Este projeto ja fornece material suficiente para essa divisao.</p>
+<h2 id="21-sugestoes-praticas-de-estudo-do-codigo">21. Sugestoes praticas de estudo do codigo</h2>
+<p>Para estudar o codigo com profundidade, a sequencia recomendada e:</p>
+<ol>
+<li>ler <code>cli.py</code> para entender o pipeline completo;</li>
+<li>ler <code>parser_ctt.py</code> e <code>expandir_aulas.py</code> para entender a instancia;</li>
+<li>ler <code>dominio.py</code>, <code>solucao.py</code> e <code>operacoes.py</code> para entender a representacao do estado;</li>
+<li>ler <code>avaliador.py</code> e os componentes soft;</li>
+<li>ler <code>construtivo.py</code>;</li>
+<li>comparar <code>tabu_search.py</code> com <code>alns.py</code>;</li>
+<li>por fim, estudar <code>experiment_logger.py</code> e o XLSX exportado.</li>
+</ol>
+<p>Esse caminho tende a reduzir a sensacao de complexidade, porque segue a mesma ordem em que os dados fluem no sistema.</p>
+<h2 id="22-comandos-uteis">22. Comandos uteis</h2>
+<p>Exemplos reais de execucao:</p>
+<pre><code class="language-powershell">python -m timetable.cli
+python -m timetable.cli data\brutos\ALG_20232.txt
+python -m timetable.cli data\brutos\ALG_20232.txt --tabu-modo puro
+python -m timetable.cli data\brutos\ALG_20232.txt --tabu-modo hibrido
+python -m timetable.cli data\brutos\ALG_20232.txt --tabu-modo ambos
+</code></pre>
+<p>Artefatos gerados normalmente:</p>
+<ul>
+<li><code>outputs/horarios_pdf/01_guloso</code></li>
+<li><code>outputs/horarios_pdf/02_final</code></li>
+<li><code>outputs/experimentos</code></li>
+<li><code>outputs/logs/runs</code></li>
+</ul>
+<h2 id="23-fechamento">23. Fechamento</h2>
+<p>O estado atual do projeto ja e suficientemente rico para estudo aprofundado e para uma narrativa academica consistente. Ele possui:</p>
+<ul>
+<li>uma modelagem clara do problema;</li>
+<li>um construtivo inicial explicavel;</li>
+<li>multiplos metodos de melhoria comparaveis;</li>
+<li>avaliacao detalhada;</li>
+<li>instrumentacao experimental orientada a reproducibilidade.</li>
+</ul>
+<p>Ao mesmo tempo, ele ainda preserva caracteristicas tipicas de um projeto de pesquisa em evolucao, como assimetrias de implementacao e arquivos parcialmente legados. Isso e normal em contexto de mestrado. O mais importante e que agora essas decisoes estao explicitadas e podem ser incorporadas conscientemente a escrita da dissertacao ou de um artigo.</p></article>
+    </main>
+  </div>
+</body>
+</html>
