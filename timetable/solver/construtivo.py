@@ -3,7 +3,10 @@ from __future__ import annotations
 import random
 import time
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+
+if TYPE_CHECKING:
+    from timetable.visualization.snapshots import SnapshotCollector
 
 from timetable.constraints.hard_checks import violacoes_hard
 from timetable.constraints.hard_preprocess import HardCache, construir_cache_hard
@@ -45,6 +48,45 @@ def _contar_opcoes_distintas(cands: List[Tuple[OpcaoAlocacao, str]]) -> int:
     Conta opcoes (slot,recurso) distintas; ignora duplicidade por professor.
     """
     return len({(op.slot.dia, op.slot.periodo, op.recurso.codigo) for op, _ in cands})
+
+
+def _contar_opcoes_cpp_mrv(
+    sol: Solucao,
+    aula: Aula,
+    opcoes: List[OpcaoAlocacao],
+    periodos_por_dia: int,
+) -> int:
+    """
+    Conta opções disponíveis no estilo C++ (construtor_ic):
+    verifica recurso + currículo obrigatório + curso, mas NÃO professor.
+
+    No C++, `contaQtdTimeSlotsDisponiveis` marca a disciplina como
+    mais ou menos restrita sem considerar a disponibilidade do professor.
+    O professor é verificado apenas na hora da alocação efetiva.
+
+    Usar este count no MRV de fo_gulosa_cpp reproduz a ordenação do C++
+    e evita deadlocks causados pela diferença de ordenação.
+    """
+    slots_livres: set = set()
+    t_ocupado_recurso = sol.ocupado_recurso
+    t_ocupado_curriculo = sol.ocupado_curriculo
+    t_ocupado_curso = getattr(sol, "ocupado_curso", {})
+    # Todos os currículos da aula (consistente com operacoes.py)
+    currs_efetivos = aula.curriculos
+
+    for op in opcoes:
+        t = op.slot.id_global(periodos_por_dia)
+
+        if (t, op.recurso.codigo) in t_ocupado_recurso:
+            continue
+        if any((t, cur) in t_ocupado_curriculo for cur in currs_efetivos):
+            continue
+        if (t, aula.codigo_curso) in t_ocupado_curso:
+            continue
+
+        slots_livres.add((op.slot.dia, op.slot.periodo, op.recurso.codigo))
+
+    return len(slots_livres)
 
 
 def _conflita_lcv(
@@ -493,6 +535,8 @@ def _construir_solucao_variante(
     descricao_variante: str,
     percentual_elite: float = 0.5,
     operator_metrics: Optional[OperatorMetricsCollector] = None,
+    snapshot_collector: Optional["SnapshotCollector"] = None,
+    mrv_sem_professor: bool = False,
 ) -> ResultadoConstrutivo:
     """
     Construtivo genérico com MRV dinâmico e estratégia de seleção parametrizada.
@@ -625,7 +669,16 @@ def _construir_solucao_variante(
                 continue
 
             validos_por_aula[id_aula] = candidatos_validos
-            opcoes_validas_por_aula[id_aula] = _contar_opcoes_distintas(candidatos_validos)
+
+            if mrv_sem_professor:
+                # MRV no estilo C++: conta (slot, recurso) disponíveis ignorando
+                # a disponibilidade do professor, igual ao construtor_ic.
+                opcoes_validas_por_aula[id_aula] = _contar_opcoes_cpp_mrv(
+                    sol, aula, doms.get(id_aula, []), problema.periodos_por_dia
+                )
+            else:
+                opcoes_validas_por_aula[id_aula] = _contar_opcoes_distintas(candidatos_validos)
+
             proximos_pendentes.append(id_aula)
 
         ids_pendentes = proximos_pendentes
@@ -685,6 +738,69 @@ def _construir_solucao_variante(
         # FASE 4: Alocação definitiva e registro de métricas
         # ------------------------------------------------------------------
         iteracao_construtivo += 1
+
+        # ---------- snapshot (zero overhead quando None) ----------
+        if snapshot_collector is not None:
+            from timetable.visualization.snapshots import (
+                AlocacaoSnapshot,
+                AulaRestante,
+                CandidatoEscolhido,
+                FalhaSnapshot,
+                StepConstrucao,
+            )
+            restantes_ordenadas = sorted(
+                [id_a for id_a in ids_pendentes if id_a != id_escolhida],
+                key=lambda id_a: (opcoes_validas_por_aula.get(id_a, 0), id_a),
+            )
+            snapshot_collector.registrar(
+                StepConstrucao(
+                    iteracao=iteracao_construtivo,
+                    id_aula_atual=id_escolhida,
+                    codigo_curso_atual=aula_escolhida.codigo_curso,
+                    curriculos_aula_atual=list(getattr(aula_escolhida, "curriculos", [])),
+                    candidato_escolhido=CandidatoEscolhido(
+                        dia=op_escolhida.slot.dia,
+                        periodo=op_escolhida.slot.periodo,
+                        recurso=op_escolhida.recurso.codigo,
+                        professor=prof_escolhido,
+                        impacto_lcv=0,  # variantes FO/aleatório não usam LCV
+                    ),
+                    candidatos_validos_count=len(candidatos_validos),
+                    dominio_total_aula=len(doms.get(id_escolhida, [])),
+                    aulas_restantes=[
+                        AulaRestante(
+                            id_aula=id_a,
+                            codigo_curso=aula_por_id[id_a].codigo_curso,
+                            opcoes_validas=opcoes_validas_por_aula.get(id_a, 0),
+                            dominio_total=len(doms.get(id_a, [])),
+                        )
+                        for id_a in restantes_ordenadas
+                    ],
+                    alocacoes_atuais=[
+                        AlocacaoSnapshot(
+                            id_aula=id_al,
+                            codigo_curso=aula_por_id[id_al].codigo_curso,
+                            dia=al.slot.dia,
+                            periodo=al.slot.periodo,
+                            recurso=al.recurso.codigo,
+                            professor=al.professor,
+                            curriculos=list(getattr(aula_por_id[id_al], "curriculos", [])),
+                        )
+                        for id_al, al in sol.alocacoes.items()
+                        if id_al in aula_por_id
+                    ],
+                    total_alocadas=sol.total_alocadas(),
+                    total_restantes=len(restantes_ordenadas),
+                    falhas_ate_agora=[
+                        FalhaSnapshot(
+                            id_aula=id_f,
+                            codigo_curso=aula_por_id[id_f].codigo_curso if id_f in aula_por_id else id_f,
+                        )
+                        for id_f in ids_falha
+                    ],
+                )
+            )
+        # ----------------------------------------------------------
 
         # Avaliação do objetivo antes da alocação (métricas, solução parcial)
         objetivo_antes: Optional[float] = None
@@ -807,6 +923,7 @@ def construir_solucao_fo_gulosa_cpp(
     avaliador: Any,
     operator_metrics: Optional[OperatorMetricsCollector] = None,
     rng: Optional[random.Random] = None,
+    snapshot_collector: Optional["SnapshotCollector"] = None,
 ) -> ResultadoConstrutivo:
     """
     Construtivo 3 – MRV dinâmico com seleção pelo menor impacto na FO soft.
@@ -842,6 +959,7 @@ def construir_solucao_fo_gulosa_cpp(
         variante=VARIANTE_FO_GULOSO,
         descricao_variante=DESCRICAO_FO_GULOSO,
         operator_metrics=operator_metrics,
+        snapshot_collector=snapshot_collector,
     )
 
 
@@ -927,6 +1045,7 @@ def construir_solucao(
     operator_metrics: Optional[OperatorMetricsCollector] = None,
     rng: Optional[random.Random] = None,
     percentual_elite: float = 0.5,
+    snapshot_collector: Optional["SnapshotCollector"] = None,
 ) -> ResultadoConstrutivo:
     """
     Dispatcher: seleciona e executa o construtivo pelo nome.
@@ -995,6 +1114,7 @@ def construir_solucao(
             avaliador=avaliador,
             operator_metrics=operator_metrics,
             rng=rng,
+            snapshot_collector=snapshot_collector,
         )
 
     if variante == VARIANTE_FO_ELITE:

@@ -22,12 +22,18 @@ def optativas_no_turno(
     """
     RFc3 - Optativas no turno do currículo (soft):
 
-    Para cada aula alocada e para cada currículo associado à aula:
-      - se o curso da aula for OPTATIVO naquele currículo,
-        então deve ocorrer preferencialmente em um dos turnos preferidos do currículo.
-      - se ficar fora, penaliza.
+    Aplica-se APENAS a cursos que são optativos em algum currículo e NÃO são
+    obrigatórios em nenhum currículo.
 
-    Penalidade é por (aula, currículo) violado.
+    Regra (conforme professor):
+      - Se o curso é obrigatório em algum currículo → a restrição HARD de turno
+        já foi aplicada (período restringido ao turno do currículo obrigatório).
+        Nenhuma penalização soft adicional por currículos optativos.
+      - Se o curso é APENAS optativo (não é obrigatório em nenhum currículo) →
+        deve preferencialmente ser alocado no turno do currículo optativo.
+        Se ficar fora, penaliza.
+
+    Penalidade é por (aula, currículo optativo) violado.
     """
     curriculos = getattr(problema, "curriculos", {})  # Dict[str, Curriculo]
     turnos = getattr(problema, "turnos", {})          # Dict[str, Turno]
@@ -48,6 +54,12 @@ def optativas_no_turno(
 
         codigo_curso = getattr(aula, "codigo_curso", None)
         if not codigo_curso:
+            continue
+
+        # RFc3 só se aplica a cursos que NÃO são obrigatórios em nenhum currículo.
+        # Se o curso é obrigatório em algum currículo, a restrição hard de turno
+        # já foi aplicada — não penalizamos adicionalmente pelas relações optativas.
+        if getattr(aula, "curriculos_obrigatorios", []):
             continue
 
         dia = al.slot.dia

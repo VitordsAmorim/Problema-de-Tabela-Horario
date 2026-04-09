@@ -53,6 +53,8 @@ from timetable.utils.experiment_logger import ExperimentLogger
 from timetable.utils.metrics import Timer
 from timetable.utils.random_utils import configurar_seed
 from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
+from timetable.utils.solution_writer import salvar_solucao_txt
+from timetable.visualization.construction_html import gerar_html_construcao
 from timetable.visualization.export_pipeline import exportar_pdfs
 from timetable.visualization.export_softs_pdf import exportar_pdf_analise_fo
 from timetable.visualization.prints_soft import print_softs_todas
@@ -83,6 +85,25 @@ def _parse_args(raiz: Path) -> argparse.Namespace:
         help=(
             "Percentual de elite para o construtivo fo_elite (0 < elite <= 1). "
             "Ignorado pelos demais construtivos. Padrao: 0.5."
+        ),
+    )
+    parser.add_argument(
+        "--visualizar-construcao",
+        action="store_true",
+        default=False,
+        help=(
+            "Captura snapshots passo a passo do construtivo fo_gulosa_cpp e gera "
+            "um HTML navegavel. Sem este flag, nenhum overhead de instrumentacao "
+            "e adicionado. Saida padrao: outputs/visualizacao_construcao/."
+        ),
+    )
+    parser.add_argument(
+        "--dir-visual",
+        default=None,
+        metavar="DIR",
+        help=(
+            "Diretorio de saida para snapshots JSON e HTML de visualizacao. "
+            "Padrao: outputs/visualizacao_construcao/."
         ),
     )
     return parser.parse_args()
@@ -400,6 +421,15 @@ def main() -> None:
     total_aulas = len(aulas)
     resultados_construtivos: Dict[str, Dict[str, Any]] = {}
 
+    # Prepara coletor de snapshots — só ativo para fo_gulosa_cpp quando solicitado
+    _snapshot_habilitado = args.visualizar_construcao
+    _dir_visual = Path(args.dir_visual) if args.dir_visual else raiz / "outputs" / "visualizacao_construcao"
+    _snapshot_collector_fo = None
+    if _snapshot_habilitado and "fo_gulosa_cpp" in construtivos_a_executar:
+        from timetable.visualization.snapshots import SnapshotCollector
+        _snapshot_collector_fo = SnapshotCollector()
+        print("\n[VISUAL] Captura de snapshots ativada para fo_gulosa_cpp.")
+
     for nome_c in construtivos_a_executar:
         # rng independente: mesma seed base → resultados reproduzíveis
         rng_c = random.Random(seed_utilizada)
@@ -408,6 +438,9 @@ def main() -> None:
         print(f"\n--- CONSTRUTIVO: {nome_c.upper()} ---")
         experimento.iniciar_etapa(f"construtivo_{nome_c}")
         timer.start(timer_label)
+
+        # Passa o coletor somente para fo_gulosa_cpp (zero overhead nos demais)
+        _snap = _snapshot_collector_fo if nome_c == "fo_gulosa_cpp" else None
 
         resultado_c = construir_solucao(
             nome_c,
@@ -419,6 +452,7 @@ def main() -> None:
             operator_metrics=experimento.operator_metrics,
             rng=rng_c,
             percentual_elite=percentual_elite,
+            snapshot_collector=_snap,
         )
 
         timer.stop(timer_label)
@@ -473,6 +507,33 @@ def main() -> None:
                     f"    - {falha.id_aula} | tentativas={falha.tentativas} | "
                     f"motivo={falha.motivo_exemplo}"
                 )
+
+    # ------------------------------------------------------------------
+    # Geração do HTML de visualização (se ativado)
+    # ------------------------------------------------------------------
+    if _snapshot_habilitado and _snapshot_collector_fo is not None and len(_snapshot_collector_fo) > 0:
+        nome_inst = caminho_instancia.stem
+        path_json = _dir_visual / nome_inst / "snapshots_construcao.json"
+        path_html = _dir_visual / nome_inst / "construcao.html"
+        _snapshot_collector_fo.salvar_json(path_json)
+        curriculos_dict = {
+            cur_id: {
+                "cursos": list(getattr(cur, "cursos_obrigatorios", []))
+                          + list(getattr(cur, "cursos_optativos", [])),
+            }
+            for cur_id, cur in problema.curriculos.items()
+        }
+        gerar_html_construcao(
+            snapshots_json=path_json,
+            output_html=path_html,
+            dias=problema.dias,
+            periodos_por_dia=problema.periodos_por_dia,
+            nome_instancia=nome_inst,
+            nome_construtivo="fo_gulosa_cpp",
+            curriculos_dict=curriculos_dict,
+        )
+        print(f"\n[VISUAL] Snapshots JSON : {path_json}")
+        print(f"[VISUAL] HTML navegavel : {path_html}")
 
     # ------------------------------------------------------------------
     # Tabu Search — pura e/ou híbrida
@@ -601,6 +662,21 @@ def main() -> None:
         objetivo_guloso=ref_info["res"].objetivo,
         objetivo_final=melhor_info["res"].objetivo,
     )
+
+    # ------------------------------------------------------------------
+    # Exportação TXT — formato compatível com construtor_ic (C++)
+    # Salva em: data/saidas_construtivo/{instancia}/saida_melhor_{construtivo}.txt
+    # ------------------------------------------------------------------
+    dir_saidas_construtivo = raiz / "data" / "saidas_construtivo"
+    path_txt = salvar_solucao_txt(
+        sol=melhor_info["sol"],
+        aula_por_id={a.id_aula: a for a in aulas},
+        fo=melhor_info["res"].objetivo,
+        nome_construtivo=melhor_nome,
+        nome_instancia=caminho_instancia.stem,
+        dir_saida=dir_saidas_construtivo,
+    )
+    print(f"\nSolucao TXT salva em    : {path_txt}")
 
     # ------------------------------------------------------------------
     # Exportação PDF — melhor construtivo

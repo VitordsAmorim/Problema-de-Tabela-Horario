@@ -92,7 +92,9 @@ def violacoes_hard(
     # RFt2: um currículo não pode ter duas aulas no mesmo slot
     for cur in aula.curriculos:
         if (t, cur) in sol.ocupado_curriculo:
-            erros.append(f"RFt2 Currículo ocupado: {cur} no slot ({slot.dia},{slot.periodo})")
+            erros.append(
+                f"RFt2 Currículo ocupado: {cur} no slot ({slot.dia},{slot.periodo})"
+            )
 
     # RFt1: aulas do mesmo curso não podem ocorrer no mesmo slot
     if hasattr(sol, "ocupado_curso"):
