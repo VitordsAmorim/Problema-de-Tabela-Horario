@@ -80,7 +80,11 @@ def _salvar(pdf: PdfPages, fig: plt.Figure) -> None:
 
 
 def _fmt(valor: float) -> str:
-    return f"{valor:.4f}"
+    """Formata um número: inteiros sem casas decimais, floats com até 4 casas."""
+    v = float(valor)
+    if v == int(v):
+        return str(int(v))
+    return f"{v:.4f}"
 
 
 def _pct(valor: float, total: float) -> str:
@@ -188,24 +192,36 @@ def _pagina_estabilidade_horario(pdf: PdfPages, detalhe: Dict[str, Any]) -> None
 # ---------------------------------------------------------------------------
 
 def _pagina_janelas_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
+    """
+    Exibe gaps (janelas) no horário diário de cada professor.
+
+    Estrutura esperada de `detalhe`:
+      { "por_professor": { prof: { "penalidade": float,
+                                   "dias": { dia: { "periodos": [...],
+                                                    "gaps": int } } } } }
+    A penalidade de cada dia equivale ao número de gaps naquele dia.
+    """
     por_prof = detalhe.get("por_professor") or {}
     total_pen = 0.0
     linhas_dados: List[List[str]] = []
 
     for prof, info in sorted(por_prof.items()):
-        for dia, dados in sorted((info.get("dias") or {}).items()):
-            pen = float(dados.get("penalidade", 0.0))
-            if pen == 0:
-                continue
-            total_pen += pen
-            periodos = dados.get("periodos") or []
+        pen_prof = float(info.get("penalidade", 0.0))
+        if pen_prof == 0:
+            continue
+        total_pen += pen_prof
+
+        for dia, dados in sorted((info.get("dias") or {}).items(), key=lambda x: int(x[0])):
             gaps = int(dados.get("gaps", 0))
+            if gaps == 0:
+                continue
+            periodos = dados.get("periodos") or []
             linhas_dados.append([
                 prof,
                 str(dia),
                 ", ".join(str(p) for p in periodos),
                 str(gaps),
-                _fmt(pen),
+                _fmt(float(gaps)),
             ])
 
     if total_pen == 0:
@@ -285,6 +301,82 @@ def _pagina_optativas_turno(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Página — Sobrecarga de Professor
+# ---------------------------------------------------------------------------
+
+def _pagina_sobrecarga_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
+    """
+    Exibe penalizações de sobrecarga: transições noturno→matutino entre dias
+    consecutivos e dupla jornada (matutino+noturno) no mesmo dia.
+
+    Estrutura esperada de `detalhe`:
+      { "por_professor": { prof: {
+            "penalidade": float,
+            "transicao_noturno_matutino": [ { dia_noturno, dia_matutino,
+                                              periodos_not, periodos_mat } ],
+            "dupla_jornada":              [ { dia, periodos_mat, periodos_not } ]
+      } } }
+    """
+    por_prof = detalhe.get("por_professor") or {}
+    total_pen = 0.0
+    linhas_dados: List[List[str]] = []
+
+    for prof, info in sorted(por_prof.items()):
+        pen_prof = float(info.get("penalidade", 0.0))
+        if pen_prof == 0:
+            continue
+        total_pen += pen_prof
+
+        for oc in info.get("transicao_noturno_matutino") or []:
+            linhas_dados.append([
+                prof,
+                "Transição Not→Mat",
+                f"dia {oc['dia_noturno']} → dia {oc['dia_matutino']}",
+                f"Not: {oc.get('periodos_not', [])}",
+                f"Mat: {oc.get('periodos_mat', [])}",
+                _fmt(1.0),
+            ])
+
+        for oc in info.get("dupla_jornada") or []:
+            linhas_dados.append([
+                prof,
+                "Dupla Jornada",
+                f"dia {oc['dia']}",
+                f"Mat: {oc.get('periodos_mat', [])}",
+                f"Not: {oc.get('periodos_not', [])}",
+                _fmt(1.0),
+            ])
+
+    if total_pen == 0:
+        return
+
+    colunas = ["Professor", "Tipo", "Dias", "Períodos 1", "Períodos 2", "Penalidade"]
+    linhas = [["TOTAL", "—", "—", "—", "—", _fmt(total_pen)]] + linhas_dados
+
+    fig = _fig_tabela(
+        "Sobrecarga de Professor — transição noturno→matutino e dupla jornada",
+        colunas, linhas,
+    )
+    _salvar(pdf, fig)
+
+
+# ---------------------------------------------------------------------------
+# Mapeamento componente → função de detalhe
+# ---------------------------------------------------------------------------
+
+# Cada função recebe (pdf: PdfPages, detalhe: dict) e gera 0 ou 1 páginas.
+# Se a penalidade do componente for zero, a função retorna sem criar página.
+_FUNCOES_DETALHE: Dict[str, Any] = {
+    "compactacao_curriculo":  _pagina_compactacao_curriculo,
+    "estabilidade_horario":   _pagina_estabilidade_horario,
+    "estabilidade_sala":      _pagina_estabilidade_sala,
+    "janelas_professor":      _pagina_janelas_professor,
+    "optativas_turno":        _pagina_optativas_turno,
+    "sobrecarga_professor":   _pagina_sobrecarga_professor,
+}
+
+
+# ---------------------------------------------------------------------------
 # Ponto de entrada público
 # ---------------------------------------------------------------------------
 
@@ -297,22 +389,39 @@ def exportar_pdf_analise_fo(
     """
     Gera 'analise_fo.pdf' em dir_pdf com tabelas de penalização por componente soft.
 
+    Página 1: tabela resumo com todas as componentes (ordenadas alfabeticamente).
+    Páginas seguintes: uma página de detalhe por componente que tenha penalidade > 0,
+    NA MESMA ORDEM da tabela resumo (alfabética), garantindo correspondência visual
+    direta entre a lista da página 1 e as páginas de detalhe.
+
     Retorna o caminho do arquivo gerado (string).
     """
     dir_pdf.mkdir(parents=True, exist_ok=True)
     caminho = dir_pdf / "analise_fo.pdf"
 
-    soft_custos     = getattr(res, "soft_custos", {}) or {}
+    soft_custos      = getattr(res, "soft_custos", {}) or {}
     soft_penalidades = getattr(res, "soft_penalidades", {}) or {}
-    soft_detalhes   = getattr(res, "soft_detalhes", {}) or {}
-    objetivo        = float(getattr(res, "objetivo", 0.0))
+    soft_detalhes    = getattr(res, "soft_detalhes", {}) or {}
+    objetivo         = float(getattr(res, "objetivo", 0.0))
+
+    # Ordem dos componentes: mesma usada na tabela resumo (sorted)
+    componentes_ordenados = sorted(soft_custos)
 
     with PdfPages(str(caminho)) as pdf:
-        _pagina_resumo(pdf, soft_custos, soft_penalidades, pesos_soft, objetivo, nome_construtivo)
-        _pagina_estabilidade_sala(pdf, soft_detalhes.get("estabilidade_sala", {}))
-        _pagina_estabilidade_horario(pdf, soft_detalhes.get("estabilidade_horario", {}))
-        _pagina_janelas_professor(pdf, soft_detalhes.get("janelas_professor", {}))
-        _pagina_compactacao_curriculo(pdf, soft_detalhes.get("compactacao_curriculo", {}))
-        _pagina_optativas_turno(pdf, soft_detalhes.get("optativas_turno", {}))
+        # Página 1 — Resumo
+        _pagina_resumo(pdf, soft_custos, soft_penalidades, pesos_soft,
+                       objetivo, nome_construtivo)
+
+        # Páginas de detalhe — mesma ordem da tabela resumo
+        for comp in componentes_ordenados:
+            pen = float(soft_penalidades.get(comp, 0.0))
+            if pen == 0:
+                continue
+
+            fn_detalhe = _FUNCOES_DETALHE.get(comp)
+            if fn_detalhe is None:
+                continue
+
+            fn_detalhe(pdf, soft_detalhes.get(comp, {}))
 
     return str(caminho)

@@ -55,7 +55,7 @@ from timetable.utils.random_utils import configurar_seed
 from timetable.utils.run_logger import gerar_run_id, salvar_run_summary
 from timetable.utils.solution_writer import salvar_solucao_txt
 from timetable.visualization.construction_html import gerar_html_construcao
-from timetable.visualization.export_pipeline import exportar_pdfs
+from timetable.visualization.export_pipeline import exportar_excel_horarios, exportar_pdfs
 from timetable.visualization.export_softs_pdf import exportar_pdf_analise_fo
 from timetable.visualization.prints_soft import print_softs_todas
 
@@ -696,6 +696,12 @@ def main() -> None:
         nome_construtivo=melhor_nome,
     )
     print("PDF - Analise FO      :", path_analise_fo)
+    path_xlsx_horarios = exportar_excel_horarios(
+        problema, aulas, melhor_info["sol"],
+        dir_xlsx=dir_pdf,
+        nome_arquivo="horarios.xlsx",
+    )
+    print("XLSX - Horarios       :", path_xlsx_horarios)
     timer.stop("Exportando PDFs (melhor construtivo)")
     experimento.finalizar_etapa("exportacao_pdfs_melhor_construtivo", objetivo_depois=melhor_info["res"].objetivo)
 

@@ -1,5 +1,5 @@
 {
-  "run_id": "20260409_164358_410775_seed42",
+  "run_id": "20260415_232252_291957_seed42",
   "seed": 42,
   "percentual_elite": 0.5,
   "instancia": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20232.txt",
@@ -12,23 +12,23 @@
   "total_aulas": 94,
   "melhor_construtivo": "fo_elite",
   "tempos_s": {
-    "Parsing instancia": 0.01126759999897331,
-    "Expansao de aulas": 0.0005518000107258558,
-    "Construcao de dominios": 0.005951799976173788,
-    "Construtivo guloso": 0.9095591000223067,
-    "Construtivo aleatorio": 0.737358000013046,
-    "Construtivo fo_gulosa_cpp": 2.414360399998259,
-    "Construtivo fo_elite": 2.153791299992008,
-    "Exportando PDFs (melhor construtivo)": 5.001179299986688
+    "Parsing instancia": 0.00663610000628978,
+    "Expansao de aulas": 0.0014686998911201954,
+    "Construcao de dominios": 0.0063192000379785895,
+    "Construtivo guloso": 0.8990663000149652,
+    "Construtivo aleatorio": 0.7027695000870153,
+    "Construtivo fo_gulosa_cpp": 1.3397970999358222,
+    "Construtivo fo_elite": 2.016044900054112,
+    "Exportando PDFs (melhor construtivo)": 8.993497000075877
   },
-  "experimento_xlsx": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\experimentos\\20260409_164358_410775_seed42.xlsx",
+  "experimento_xlsx": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\experimentos\\20260415_232252_291957_seed42.xlsx",
   "comparacao_metodos": [
     {
       "metodo": "guloso",
       "objetivo_inicial": 0.0,
-      "objetivo_final": 4125.0,
-      "delta_objetivo": 4125.0,
-      "tempo_total_s": 0.909559,
+      "objetivo_final": 16125.0,
+      "delta_objetivo": 16125.0,
+      "tempo_total_s": 0.899066,
       "iteracoes": 0,
       "melhorias": 0,
       "alocadas_finais": 94,
@@ -38,9 +38,9 @@
     {
       "metodo": "aleatorio",
       "objetivo_inicial": 0.0,
-      "objetivo_final": 4665.0,
-      "delta_objetivo": 4665.0,
-      "tempo_total_s": 0.737358,
+      "objetivo_final": 14665.0,
+      "delta_objetivo": 14665.0,
+      "tempo_total_s": 0.70277,
       "iteracoes": 0,
       "melhorias": 0,
       "alocadas_finais": 94,
@@ -50,9 +50,9 @@
     {
       "metodo": "fo_gulosa_cpp",
       "objetivo_inicial": 0.0,
-      "objetivo_final": 890.0,
-      "delta_objetivo": 890.0,
-      "tempo_total_s": 2.41436,
+      "objetivo_final": 1900.0,
+      "delta_objetivo": 1900.0,
+      "tempo_total_s": 1.339797,
       "iteracoes": 0,
       "melhorias": 0,
       "alocadas_finais": 93,
@@ -62,9 +62,9 @@
     {
       "metodo": "fo_elite",
       "objetivo_inicial": 0.0,
-      "objetivo_final": 2110.0,
-      "delta_objetivo": 2110.0,
-      "tempo_total_s": 2.153791,
+      "objetivo_final": 3065.0,
+      "delta_objetivo": 3065.0,
+      "tempo_total_s": 2.016045,
       "iteracoes": 0,
       "melhorias": 0,
       "alocadas_finais": 94,
@@ -74,7 +74,7 @@
   ],
   "resultados_construtivos": {
     "guloso": {
-      "objetivo": 4125.0,
+      "objetivo": 16125.0,
       "hard_ok": true,
       "alocadas": 94,
       "nao_alocadas": 0,
@@ -85,7 +85,7 @@
         "estabilidade_horario": 115.0,
         "compactacao_curriculo": 1200.0,
         "optativas_turno": 600.0,
-        "sobrecarga_professor": 1000.0
+        "sobrecarga_professor": 13000.0
       },
       "soft_penalidades": {
         "estabilidade_sala": 12.0,
@@ -93,11 +93,11 @@
         "estabilidade_horario": 23.0,
         "compactacao_curriculo": 12.0,
         "optativas_turno": 6.0,
-        "sobrecarga_professor": 1.0
+        "sobrecarga_professor": 13.0
       }
     },
     "aleatorio": {
-      "objetivo": 4665.0,
+      "objetivo": 14665.0,
       "hard_ok": true,
       "alocadas": 94,
       "nao_alocadas": 0,
@@ -108,7 +108,7 @@
         "estabilidade_horario": 160.0,
         "compactacao_curriculo": 1800.0,
         "optativas_turno": 200.0,
-        "sobrecarga_professor": 1000.0
+        "sobrecarga_professor": 11000.0
       },
       "soft_penalidades": {
         "estabilidade_sala": 21.0,
@@ -116,53 +116,53 @@
         "estabilidade_horario": 32.0,
         "compactacao_curriculo": 18.0,
         "optativas_turno": 2.0,
-        "sobrecarga_professor": 1.0
+        "sobrecarga_professor": 11.0
       }
     },
     "fo_gulosa_cpp": {
-      "objetivo": 890.0,
+      "objetivo": 1900.0,
       "hard_ok": false,
       "alocadas": 93,
       "nao_alocadas": 1,
       "n_falhas": 1,
       "soft_custos": {
-        "estabilidade_sala": 15.0,
-        "janelas_professor": 450.0,
-        "estabilidade_horario": 125.0,
-        "compactacao_curriculo": 100.0,
+        "estabilidade_sala": 20.0,
+        "janelas_professor": 250.0,
+        "estabilidade_horario": 130.0,
+        "compactacao_curriculo": 300.0,
         "optativas_turno": 200.0,
-        "sobrecarga_professor": 0.0
+        "sobrecarga_professor": 1000.0
       },
       "soft_penalidades": {
-        "estabilidade_sala": 3.0,
-        "janelas_professor": 9.0,
-        "estabilidade_horario": 25.0,
-        "compactacao_curriculo": 1.0,
+        "estabilidade_sala": 4.0,
+        "janelas_professor": 5.0,
+        "estabilidade_horario": 26.0,
+        "compactacao_curriculo": 3.0,
         "optativas_turno": 2.0,
-        "sobrecarga_professor": 0.0
+        "sobrecarga_professor": 1.0
       }
     },
     "fo_elite": {
-      "objetivo": 2110.0,
+      "objetivo": 3065.0,
       "hard_ok": true,
       "alocadas": 94,
       "nao_alocadas": 0,
       "n_falhas": 0,
       "soft_custos": {
-        "estabilidade_sala": 70.0,
-        "janelas_professor": 600.0,
-        "estabilidade_horario": 140.0,
-        "compactacao_curriculo": 1100.0,
+        "estabilidade_sala": 60.0,
+        "janelas_professor": 450.0,
+        "estabilidade_horario": 155.0,
+        "compactacao_curriculo": 1200.0,
         "optativas_turno": 200.0,
-        "sobrecarga_professor": 0.0
+        "sobrecarga_professor": 1000.0
       },
       "soft_penalidades": {
-        "estabilidade_sala": 14.0,
-        "janelas_professor": 12.0,
-        "estabilidade_horario": 28.0,
-        "compactacao_curriculo": 11.0,
+        "estabilidade_sala": 12.0,
+        "janelas_professor": 9.0,
+        "estabilidade_horario": 31.0,
+        "compactacao_curriculo": 12.0,
         "optativas_turno": 2.0,
-        "sobrecarga_professor": 0.0
+        "sobrecarga_professor": 1.0
       }
     }
   }

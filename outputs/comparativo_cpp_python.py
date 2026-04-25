@@ -1,6 +1,7 @@
 """
 Gera o Excel comparativo entre construtor_ic (C++) e timetable (Python).
-Estado: atualizado após todas as alterações da sessão de 2026-04-08.
+Estado: atualizado 2026-04-15 — inclui alterações de sobrecarga_professor,
+modo multi-construtivo, exportação de horarios.xlsx e PDF com detalhes por soft.
 """
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
@@ -54,7 +55,7 @@ def cell(ws, row, col, value, fill=WHITE, font=BODY_FONT, align=LEFT):
 # ══════════════════════════════════════════════════════════════════════════════
 ws1 = wb.active
 ws1.title = "Restricoes Soft"
-for col_letter, w in [("A",5),("B",30),("C",22),("D",12),("E",25),("F",14),("G",18),("H",50)]:
+for col_letter, w in [("A",5),("B",30),("C",22),("D",12),("E",25),("F",14),("G",18),("H",60)]:
     ws1.column_dimensions[col_letter].width = w
 
 hdr(ws1, 1, 1, "COMPARATIVO: Restrições Soft — construtor_ic (C++) vs timetable (Python)", merge_to_col=8)
@@ -64,14 +65,13 @@ for i, h in enumerate(["#","Restrição","Nome C++","Peso C++","Nome Python","Pe
     hdr(ws1, 2, i, h, fill=SUB_FILL)
 ws1.row_dimensions[2].height = 30
 
-# Peso Python agora reflete os valores LIDOS DO ARQUIVO DE ENTRADA (seção PESOS_SOFT)
 soft_data = [
     ("S1", "Turno Optativa",
      "calculaVariacaoTurnoOptativa", "100",
      "optativas_turno", "100.0",
      "✅ Implementado",
      "Penaliza optativas alocadas fora do turno do currículo. Lógica equivalente. "
-     "Pesos agora iguais (lidos do arquivo de entrada). "
+     "Pesos iguais (lidos do arquivo de entrada). "
      "Pendente: verificar com professor se optativas não obrigatórias em nenhum currículo devem ser isentas."),
     ("S2", "Estabilidade de Sala",
      "calculaVariacaoAulaMesmaSala", "5",
@@ -99,9 +99,17 @@ soft_data = [
     ("S6", "Sobrecarga do Professor",
      "calculaVariacaoSobrecargaProfessor", "1000",
      "sobrecarga_professor", "1000.0",
-     "✅ Implementado",
-     "Penaliza professor com aula no último período do dia D E no primeiro período do dia D+1. "
-     "Implementado em evaluation/sobrecarga_professor.py. Pesos iguais."),
+     "⚠️ Fórmula diferente",
+     "DIFERENÇA IMPORTANTE:\n"
+     "C++: usa turnos do *currículo* da disciplina (não globais). "
+     "Com <3 turnos: penaliza Mat+Not sem Vesp no mesmo dia. "
+     "Com >=3 turnos: penaliza SOMENTE se os 3 turnos (Mat+Vesp+Not) estiverem presentes no dia. "
+     "Transição Not(D)→Mat(D+1) em ambos os casos. "
+     "Bug potencial: loop aninhado com variável 'i' sombreada (shadow variable).\n"
+     "Python (2026-04-15): usa turnos globais do problema. "
+     "Regra 1: qualquer período do noturno dia D → qualquer período do matutino dia D+1. "
+     "Regra 2: matutino + noturno no mesmo dia (independente do vespertino). "
+     "Python segue a orientação atualizada dos professores da UFES."),
 ]
 
 for i, row_data in enumerate(soft_data):
@@ -115,7 +123,7 @@ for i, row_data in enumerate(soft_data):
             cell(ws1, r, col, val, fill=status_fill, font=BOLD_FONT, align=CENTER)
         else:
             cell(ws1, r, col, val, fill=row_bg, font=BODY_FONT, align=LEFT)
-    ws1.row_dimensions[r].height = 48
+    ws1.row_dimensions[r].height = 70 if "S6" in row_data[0] else 48
 
 # legenda
 r = len(soft_data) + 4
@@ -157,7 +165,7 @@ peso_data = [
     ("S5","Janelas do Professor",  50,"janelas_professor",     50.0,"✅ Igual",
      "Antes era 1.0. Agora lido do arquivo."),
     ("S6","Sobrecarga Professor",1000,"sobrecarga_professor", 1000.0,"✅ Igual",
-     "Implementado em evaluation/sobrecarga_professor.py. Peso lido do arquivo."),
+     "Peso igual. Fórmula diferente (ver aba 'Restricoes Soft' para detalhes)."),
 ]
 
 for i, (num, nome, peso_cpp, nome_py, peso_py, status, obs) in enumerate(peso_data):
@@ -233,14 +241,17 @@ ws3.row_dimensions[2].height = 30
 alg_data = [
     ("Fase construtiva",
      "Algoritmo único: MRV + escolhe slot que minimiza ΔFO.",
-     "4 variantes: gulosa (só MRV), aleatoria, fo_gulosa_cpp (= C++), fo_elite (melhor de N runs).",
+     "4 variantes: guloso (só MRV+LCV), aleatorio, fo_gulosa_cpp (= C++), fo_elite.\n"
+     "Modo multi-construtivo: cli.py executa todos os 4 em sequência e compara no XLSX.",
      "✅ Coberto",
-     "fo_gulosa_cpp replica exatamente o algoritmo do C++. Comparar FO usando esse construtivo."),
+     "fo_gulosa_cpp replica o algoritmo do C++. Controle por flags:\n"
+     "EXECUTAR_GULOSO, EXECUTAR_ALEATORIO, EXECUTAR_FO_GULOSO, EXECUTAR_FO_ELITE."),
     ("Fase de melhoria",
      "Não existe. Apenas construtivo.",
-     "Tabu Search puro, Tabu + Ruin & Recreate, ALNS. Todos desativados por padrão (flags False).",
+     "Tabu Search puro, Tabu + Ruin & Recreate, ALNS.\n"
+     "Temporariamente desativados (comentados em cli.py).",
      "🚀 Python superior",
-     "Ativar para melhorar soluções além do C++."),
+     "Para reativar: descomentar os blocos correspondentes em main()."),
     ("Seleção de variável (MRV)",
      "Menor domínio restante. Desempate: não documentado.",
      "Menor domínio restante. Desempate: mais currículos → mais alunos.",
@@ -248,7 +259,7 @@ alg_data = [
      "Verificar se o desempate do C++ usa aleatoriedade pura ou outro critério."),
     ("Seleção de valor (LCV)",
      "Para cada candidato calcula ΔFO e escolhe o menor.",
-     "fo_gulosa_cpp faz o mesmo. Variante gulosa NÃO calcula ΔFO (só respeita restrições hard).",
+     "fo_gulosa_cpp faz o mesmo. Variante guloso NÃO calcula ΔFO (só respeita hard).",
      "✅ Coberto",
      "fo_gulosa_cpp é a variante para comparação direta."),
     ("Avaliação de soft constraints",
@@ -258,7 +269,7 @@ alg_data = [
      "A FO final do Python reflete o estado real; C++ pode super-penalizar por efeito de ordem."),
     ("Reprodutibilidade",
      "std::random_device — NÃO reproduzível entre execuções.",
-     "Seed configurável. Resultados 100% reproduzíveis.",
+     "Seed configurável (--seed). Resultados 100% reproduzíveis.",
      "🚀 Python superior",
      "Permite experimentos científicos comparáveis."),
     ("Falha de alocação",
@@ -281,6 +292,12 @@ alg_data = [
      "Formato .ctt (variação PT). Lê os mesmos .txt do C++ sem adaptação.",
      "✅ Compatível",
      "parser_ctt.py lê corretamente ALG_20232.txt e ALG_20241.txt."),
+    ("Saídas / Exportação",
+     "Apenas solução impressa no terminal.",
+     "XLSX com comparação dos 4 construtivos + PDFs por sala/currículo/professor + "
+     "analise_fo.pdf com detalhe de cada soft + horarios.xlsx com grades formatadas.",
+     "🚀 Python superior",
+     "Todos os artefatos gerados na pasta outputs/."),
 ]
 
 for i, row_data in enumerate(alg_data):
@@ -300,10 +317,69 @@ for i, row_data in enumerate(alg_data):
     cell(ws3, r, 3, row_data[2], fill=bg, font=SMALL_FONT, align=LEFT_TOP)
     cell(ws3, r, 4, row_data[3], fill=st_fill, font=BOLD_FONT, align=CENTER)
     cell(ws3, r, 5, row_data[4], fill=bg, font=SMALL_FONT, align=LEFT_TOP)
-    ws3.row_dimensions[r].height = 55
+    ws3.row_dimensions[r].height = 60
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  ABA 4 — Pesos no Arquivo de Entrada
+#  ABA 4 — Detalhe Sobrecarga Professor (C++ vs Python)
+# ══════════════════════════════════════════════════════════════════════════════
+ws_sob = wb.create_sheet("Sobrecarga - Detalhe")
+for col_letter, w in [("A",20),("B",48),("C",48)]:
+    ws_sob.column_dimensions[col_letter].width = w
+
+hdr(ws_sob, 1, 1, "DETALHE: Sobrecarga do Professor (S6) — C++ vs Python", merge_to_col=3)
+ws_sob.row_dimensions[1].height = 28
+
+for i, h in enumerate(["Aspecto","C++ (VariacaoFO.cpp linhas 273-356)","Python (sobrecarga_professor.py)"], 1):
+    hdr(ws_sob, 2, i, h, fill=SUB_FILL)
+ws_sob.row_dimensions[2].height = 30
+
+sob_data = [
+    ("Fonte dos turnos",
+     "d->getCurriculo()->getTurnos()\n"
+     "Usa os turnos do CURRÍCULO da disciplina sendo alocada.\n"
+     "Se currículo tem turnos=[\"Not\"], não encontra \"Mat\" → retorna 0 (falso negativo).",
+     "problema.turnos (turnos GLOBAIS do problema).\n"
+     "Identifica matutino (menor periodo_inicio) e noturno (maior periodo_inicio) "
+     "automaticamente. Sempre encontra os extremos se existirem 2+ turnos."),
+    ("Regra mesmo dia (<3 turnos)",
+     "Mat AND (NOT Vesp) AND Not.\n"
+     "Exige que NÃO haja vespertino. Se o currículo não tem \"Not\", "
+     "professorTemAulaNoturno() retorna false → sem penalidade.",
+     "Mat AND Not (independente do vespertino).\n"
+     "Qualquer presença simultânea nos turnos extremos gera penalidade."),
+    ("Regra mesmo dia (>=3 turnos)",
+     "Mat AND Vesp AND Not (os TRÊS turnos presentes).\n"
+     "Se professor tem Mat + Not sem Vesp no dia, NÃO penaliza.",
+     "Mat AND Not (mesma regra, não depende do qtd de turnos).\n"
+     "Penaliza Mat + Not independente da presença de Vesp."),
+    ("Regra dias consecutivos",
+     "Not dia D-1 AND Mat dia D → penaliza.\n"
+     "Usa turnos do currículo → se currículo não tem \"Mat\", não detecta.",
+     "Not dia D AND Mat dia D+1 → penaliza.\n"
+     "Usa turnos globais → sempre detecta se o problema tem Mat e Not."),
+    ("Bug no C++",
+     "Loop aninhado na linha 304 reutiliza variável 'i' do loop externo (linha 288), "
+     "sombreando-a (shadow variable). Pode causar avaliação incorreta quando a "
+     "disciplina tem múltiplos professores.",
+     "Sem bug. Cada professor é avaliado independentemente por dia."),
+    ("Justificativa da diferença",
+     "Implementação original do construtor_ic.",
+     "Segue orientação atualizada dos professores da UFES (2026-04-15):\n"
+     "1) Professor com aula em qualquer horário noturno → não pode ter matutino no dia seguinte.\n"
+     "2) Professor não pode ter matutino E noturno no mesmo dia.\n"
+     "Regra mais restritiva e independente da composição do currículo."),
+]
+
+for i, (aspecto, cpp, py) in enumerate(sob_data):
+    r = i + 3
+    bg = ALT_FILL if i % 2 == 1 else WHITE
+    cell(ws_sob, r, 1, aspecto, fill=bg, font=BOLD_FONT, align=LEFT_TOP)
+    cell(ws_sob, r, 2, cpp,     fill=bg, font=SMALL_FONT, align=LEFT_TOP)
+    cell(ws_sob, r, 3, py,      fill=bg, font=SMALL_FONT, align=LEFT_TOP)
+    ws_sob.row_dimensions[r].height = 80
+
+# ══════════════════════════════════════════════════════════════════════════════
+#  ABA 5 — Pesos no Arquivo de Entrada
 # ══════════════════════════════════════════════════════════════════════════════
 ws4 = wb.create_sheet("Explicacao PESOS")
 for col_letter, w in [("A",8),("B",10),("C",18),("D",15),("E",50)]:
@@ -353,7 +429,7 @@ pesos_linha = [
     (12,   5, "SOFT", "false", "S3 — Estabilidade de horário: aulas da mesma disciplina em períodos diferentes"),
     (13, 100, "SOFT", "false", "S4 — Compactação de currículo: aulas isoladas (sem adjacência) no dia"),
     (14,  50, "SOFT", "false", "S5 — Janelas do professor: gaps no horário do professor no dia"),
-    (15,1000, "SOFT", "false", "S6 — Sobrecarga do professor: noturno dia D + matutino dia D+1"),
+    (15,1000, "SOFT", "false", "S6 — Sobrecarga do professor: noturno→matutino e dupla jornada"),
 ]
 
 for i, (pos, val, tipo, eh_forte, desc) in enumerate(pesos_linha):
@@ -389,7 +465,7 @@ ws4.merge_cells(start_row=exp_row, start_column=1, end_row=exp_row, end_column=5
 ws4.row_dimensions[exp_row].height = 185
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  ABA 5 — Plano de Ação
+#  ABA 6 — Plano de Ação
 # ══════════════════════════════════════════════════════════════════════════════
 ws5 = wb.create_sheet("Plano de Acao")
 for col_letter, w in [("A",6),("B",14),("C",35),("D",55),("E",22)]:
@@ -406,8 +482,9 @@ plano = [
     ("1", "✅ CONCLUÍDO",
      "Implementar S6 — Sobrecarga do Professor",
      "Implementado em evaluation/sobrecarga_professor.py.\n"
-     "Regra: professor com aula no último período do dia D E no primeiro do dia D+1.\n"
-     "Registrado em avaliador.py. Peso 1000.0 lido do arquivo de entrada.",
+     "Regra atualizada (2026-04-15): noturno→matutino entre dias consecutivos "
+     "E dupla jornada (mat+not no mesmo dia).\n"
+     "Usa turnos globais do problema (não do currículo como o C++).",
      "evaluation/\n  sobrecarga_professor.py\navaliador.py"),
     ("2", "✅ CONCLUÍDO",
      "Calibrar pesos — leitura do arquivo de entrada",
@@ -415,36 +492,46 @@ plano = [
      "Todos os .txt/.ctt atualizados com pesos do C++.\n"
      "Fallback em cli.py para arquivos sem a seção.\n"
      "Campo pesos_soft adicionado ao dataclass Problema.",
-     "data/instances/*.txt\ndata/instances/*.ctt\nparsing/parser_ctt.py\ncli.py"),
+     "data/instances/*.txt\nparsing/parser_ctt.py\ncli.py"),
     ("3", "✅ CONCLUÍDO",
      "Fórmula de compactação de currículo (S4)",
      "Confirmado que C++ e Python usam a mesma lógica (aulas isoladas).\n"
-     "C++ avalia incrementalmente; Python avalia solução final (mais correto).\n"
-     "Nenhuma alteração necessária.",
+     "C++ avalia incrementalmente; Python avalia solução final (mais correto).",
      "evaluation/\n  compactacao_curriculo.py"),
     ("4", "✅ CONCLUÍDO",
      "Renomear fo_gulosa → fo_gulosa_cpp",
      "Construtivo equivalente ao C++ renomeado para fo_gulosa_cpp\n"
-     "em cli.py, construtivo.py e experiment_logger.py.\n"
-     "Facilita identificar qual resultado comparar com o C++.",
+     "em cli.py, construtivo.py e experiment_logger.py.",
      "cli.py\nsolver/construtivo.py\nutils/experiment_logger.py"),
     ("5", "✅ CONCLUÍDO",
-     "hard_ok=False para aulas não alocadas (RF1)",
-     "checar_hard em avaliador.py agora detecta aulas não alocadas\n"
-     "como violação RF1. Seleção do melhor construtivo prioriza\n"
-     "hard_ok=True antes de comparar FO.",
-     "evaluation/avaliador.py\ncli.py"),
-    ("6", "🟡 PENDENTE",
+     "Modo multi-construtivo em cli.py",
+     "cli.py executa todos os 4 construtivos em sequência, partindo do mesmo estado.\n"
+     "Flags booleanas: EXECUTAR_GULOSO, EXECUTAR_ALEATORIO, etc.\n"
+     "Tabu/ALNS comentados (não apagados). Resultados de todos no XLSX.",
+     "cli.py\nutils/experiment_logger.py"),
+    ("6", "✅ CONCLUÍDO",
+     "Exportar horarios.xlsx com 3 abas",
+     "Arquivo Excel com abas Salas, Curriculos e Professores.\n"
+     "Grades formatadas com cores por disciplina, equivalentes aos 3 PDFs.\n"
+     "Salvo em outputs/horarios_pdf/melhor_construtivo/.",
+     "visualization/\n  export_pipeline.py\ncli.py"),
+    ("7", "✅ CONCLUÍDO",
+     "PDF analise_fo com detalhe de cada soft",
+     "Ordem das páginas segue a tabela resumo (alfabética).\n"
+     "Adicionada página de sobrecarga_professor.\n"
+     "Números inteiros sem casas decimais (100 em vez de 100.0000).",
+     "visualization/\n  export_softs_pdf.py"),
+    ("8", "🟡 PENDENTE",
      "Verificar restrição optativas_turno com professor",
      "Professor indicou que optativas não obrigatórias em nenhum currículo\n"
      "podem ser alocadas fora do turno sem penalidade.\n"
      "C++ e Python atual penalizam todas as optativas.\n"
      "Aguardando confirmação para ajustar a lógica.",
      "evaluation/optativas_turno.py"),
-    ("7", "🟢 MELHORIA",
+    ("9", "🟢 MELHORIA",
      "Ativar Tabu Search / ALNS",
      "Com pesos corretos e todas as 6 softs implementadas,\n"
-     "ativar EXECUTAR_TABU_HIBRIDO = True ou EXECUTAR_ALNS = True.\n"
+     "ativar descomentando os blocos em cli.py.\n"
      "Vai além do C++ que não tinha fase de melhoria.",
      "timetable/cli.py"),
 ]

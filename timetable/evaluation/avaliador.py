@@ -174,12 +174,13 @@ class Avaliador:
             penalidade_por_aula=1.0,
         ))
 
-        # 6) sobrecarga de professor (noturno dia D → matutino dia D+1)
+        # 6) sobrecarga de professor (noturno→matutino consecutivo e dupla jornada)
         resultados.append(sobrecarga_professor(
             sol,
             self.aula_por_id,
             periodos_por_dia=self.problema.periodos_por_dia,
             dias=self.problema.dias,
+            problema=self.problema,
         ))
 
         return combinar_softs(resultados, pesos_soft=self.pesos_soft)
