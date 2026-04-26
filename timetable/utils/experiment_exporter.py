@@ -18,6 +18,7 @@ def _criar_dataframe(linhas: List[dict], colunas: List[str]) -> pd.DataFrame:
 def _ajustar_larguras(writer: pd.ExcelWriter) -> None:
     for worksheet in writer.book.worksheets:
         worksheet.freeze_panes = "A2"
+        worksheet.sheet_view.showGridLines = False
 
         for indice_coluna, coluna in enumerate(worksheet.iter_cols(min_row=1, max_row=worksheet.max_row), start=1):
             largura = max(len(str(celula.value)) if celula.value is not None else 0 for celula in coluna)

@@ -67,6 +67,7 @@ FALHAS_COLUNAS = [
 ]
 
 COMPARACAO_METODOS_COLUNAS = [
+    "variante_janelas",
     "metodo",
     "objetivo_inicial",
     "objetivo_final",
@@ -77,6 +78,23 @@ COMPARACAO_METODOS_COLUNAS = [
     "alocadas_finais",
     "nao_alocadas_finais",
     "observacoes",
+]
+
+# Aba de comparação cruzada: 3 variantes × 4 construtivos = 12 linhas
+VARIANTES_JANELAS_COLUNAS = [
+    "variante_janelas",
+    "construtivo",
+    "FO_total",
+    "pen_janelas_professor",
+    "pen_estabilidade_sala",
+    "pen_estabilidade_horario",
+    "pen_compactacao_curriculo",
+    "pen_optativas_turno",
+    "pen_sobrecarga_professor",
+    "hard_ok",
+    "alocadas",
+    "nao_alocadas",
+    "tempo_s",
 ]
 
 ALNS_OPERADORES_COLUNAS = [
@@ -150,6 +168,7 @@ class ExperimentLogger:
     comparacao_metodos: List[Dict[str, Any]] = field(default_factory=list)
     alns_operadores: List[Dict[str, Any]] = field(default_factory=list)
     soft_constraints_detalhe: List[Dict[str, Any]] = field(default_factory=list)
+    variantes_resultados: List[Dict[str, Any]] = field(default_factory=list)
     metadata: Dict[str, Any] = field(default_factory=dict)
     operator_metrics: OperatorMetricsCollector = field(
         default_factory=lambda: OperatorMetricsCollector(DEFAULT_OPERATOR_DEFINITIONS)
@@ -280,9 +299,11 @@ class ExperimentLogger:
         alocadas_finais: Optional[int],
         nao_alocadas_finais: Optional[int],
         observacoes: str = "",
+        variante_janelas: str = "v1",
     ) -> None:
         self.comparacao_metodos.append(
             {
+                "variante_janelas": variante_janelas,
                 "metodo": metodo,
                 "objetivo_inicial": _normalizar_numero(objetivo_inicial),
                 "objetivo_final": _normalizar_numero(objetivo_final),
@@ -295,6 +316,51 @@ class ExperimentLogger:
                 "alocadas_finais": alocadas_finais,
                 "nao_alocadas_finais": nao_alocadas_finais,
                 "observacoes": observacoes,
+            }
+        )
+
+    def registrar_resultado_variante(
+        self,
+        *,
+        variante: str,
+        construtivo: str,
+        res: Any,
+        alocadas: int,
+        nao_alocadas: int,
+        tempo_s: Optional[float],
+    ) -> None:
+        """
+        Registra o resultado de uma combinação (variante_janelas × construtivo)
+        na aba ``comparacao_variantes_janelas`` do Excel.
+        """
+        penalidades = getattr(res, "soft_penalidades", {}) or {}
+        self.variantes_resultados.append(
+            {
+                "variante_janelas": variante,
+                "construtivo": construtivo,
+                "FO_total": _normalizar_numero(getattr(res, "objetivo", None)),
+                "pen_janelas_professor": _normalizar_numero(
+                    penalidades.get("janelas_professor")
+                ),
+                "pen_estabilidade_sala": _normalizar_numero(
+                    penalidades.get("estabilidade_sala")
+                ),
+                "pen_estabilidade_horario": _normalizar_numero(
+                    penalidades.get("estabilidade_horario")
+                ),
+                "pen_compactacao_curriculo": _normalizar_numero(
+                    penalidades.get("compactacao_curriculo")
+                ),
+                "pen_optativas_turno": _normalizar_numero(
+                    penalidades.get("optativas_turno")
+                ),
+                "pen_sobrecarga_professor": _normalizar_numero(
+                    penalidades.get("sobrecarga_professor")
+                ),
+                "hard_ok": getattr(res, "hard_ok", None),
+                "alocadas": alocadas,
+                "nao_alocadas": nao_alocadas,
+                "tempo_s": _normalizar_numero(tempo_s),
             }
         )
 
@@ -364,6 +430,7 @@ class ExperimentLogger:
         return {
             "resumo_execucao": RESUMO_EXECUCAO_COLUNAS,
             "etapas": ETAPAS_COLUNAS,
+            "comparacao_variantes_janelas": VARIANTES_JANELAS_COLUNAS,
             "comparacao_metodos": COMPARACAO_METODOS_COLUNAS,
             "solucao_gulosa": SOLUCAO_COLUNAS,
             "solucao_aleatorio": SOLUCAO_COLUNAS,
@@ -390,6 +457,10 @@ class ExperimentLogger:
             "etapas": [
                 {coluna: etapa.get(coluna) for coluna in ETAPAS_COLUNAS}
                 for etapa in self.etapas
+            ],
+            "comparacao_variantes_janelas": [
+                {coluna: linha.get(coluna) for coluna in VARIANTES_JANELAS_COLUNAS}
+                for linha in self.variantes_resultados
             ],
             "comparacao_metodos": [
                 {coluna: linha.get(coluna) for coluna in COMPARACAO_METODOS_COLUNAS}

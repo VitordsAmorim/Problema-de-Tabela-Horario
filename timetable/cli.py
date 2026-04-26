@@ -44,7 +44,7 @@ from timetable.evaluation.avaliador import Avaliador
 from timetable.expansion.expandir_aulas import expandir_aulas
 from timetable.parsing.parser_ctt import load_ctt
 from timetable.solver.alns import alns_search
-from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_TABU
+from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_EXPLOSAO, PARAMETROS_TABU
 from timetable.solver.construtivo import CONSTRUTIVOS_DISPONIVEIS, construir_solucao
 from timetable.solver.ruin_recriate import RuinRecriateConfig
 from timetable.solver.tabu_search import tabu_search
@@ -406,20 +406,24 @@ def main() -> None:
         print(f"{aula.id_aula:<{largura_id}} -> {len(doms[aula.id_aula]):>4} opcoes")
 
     cache = construir_cache_hard(problema)
-    avaliador = Avaliador(
-        problema,
-        aulas,
-        cache_hard=cache,
-        pesos_soft=pesos_soft,
-    )
 
     # ------------------------------------------------------------------
-    # Loop multi-construtivo: cada construtivo parte do mesmo estado
-    # (doms, cache, avaliador, seed).  Um rng independente por construtivo
-    # garante reprodutibilidade cruzada.
+    # Variantes da restrição janelas_professor
+    #   v1 – gaps internos (span − qtd_aulas): métrica original
+    #   v2 – aulas isoladas, todos os dias penalizados (inclusive dia único)
+    #   v3 – aulas isoladas, dias com apenas 1 aula isentos de penalidade
+    # ------------------------------------------------------------------
+    VARIANTES_JANELAS = ["v1", "v2", "v3"]
+    DESCRICAO_VARIANTES_JANELAS = {
+        "v1": "gaps internos (span - qtd_aulas)",
+        "v2": "aulas isoladas — todos os dias penalizados",
+        "v3": "aulas isoladas — dias com aula única isentos",
+    }
+
+    # ------------------------------------------------------------------
+    # Loop principal: 3 variantes × N construtivos = até 12 experimentos
     # ------------------------------------------------------------------
     total_aulas = len(aulas)
-    resultados_construtivos: Dict[str, Dict[str, Any]] = {}
 
     # Prepara coletor de snapshots — só ativo para fo_gulosa_cpp quando solicitado
     _snapshot_habilitado = args.visualizar_construcao
@@ -430,83 +434,144 @@ def main() -> None:
         _snapshot_collector_fo = SnapshotCollector()
         print("\n[VISUAL] Captura de snapshots ativada para fo_gulosa_cpp.")
 
-    for nome_c in construtivos_a_executar:
-        # rng independente: mesma seed base → resultados reproduzíveis
-        rng_c = random.Random(seed_utilizada)
-        timer_label = f"Construtivo {nome_c}"
+    # Armazena resultados de todas as combinações (variante × construtivo)
+    todos_resultados: Dict[str, Dict[str, Dict[str, Any]]] = {}
+    # {variante -> {nome_c -> {"sol", "res", "alocadas", "nao_alocadas", "falhas"}}}
 
-        print(f"\n--- CONSTRUTIVO: {nome_c.upper()} ---")
-        experimento.iniciar_etapa(f"construtivo_{nome_c}")
-        timer.start(timer_label)
+    for variante in VARIANTES_JANELAS:
+        print(
+            f"\n{'='*60}\n"
+            f"VARIANTE JANELAS_PROFESSOR: {variante} "
+            f"— {DESCRICAO_VARIANTES_JANELAS[variante]}\n"
+            f"{'='*60}"
+        )
 
-        # Passa o coletor somente para fo_gulosa_cpp (zero overhead nos demais)
-        _snap = _snapshot_collector_fo if nome_c == "fo_gulosa_cpp" else None
-
-        resultado_c = construir_solucao(
-            nome_c,
+        avaliador_v = Avaliador(
             problema,
             aulas,
-            doms,
-            cache=cache,
-            avaliador=avaliador,
-            operator_metrics=experimento.operator_metrics,
-            rng=rng_c,
-            percentual_elite=percentual_elite,
-            snapshot_collector=_snap,
+            cache_hard=cache,
+            pesos_soft=pesos_soft,
+            variante_janelas=variante,
         )
 
-        timer.stop(timer_label)
+        todos_resultados[variante] = {}
+        eh_variante_principal = (variante == "v1")
 
-        sol_c  = resultado_c.solucao
-        res_c  = avaliador.avaliar(sol_c)
-        alocadas_c     = sol_c.total_alocadas()
-        nao_alocadas_c = total_aulas - alocadas_c
+        for nome_c in construtivos_a_executar:
+            # rng independente: mesma seed base → resultados reproduzíveis entre variantes
+            rng_c = random.Random(seed_utilizada)
+            timer_label = f"Construtivo {nome_c} ({variante})"
 
-        experimento.finalizar_etapa(f"construtivo_{nome_c}", objetivo_depois=res_c.objetivo)
-        experimento.registrar_solucao(origem=nome_c, sol=sol_c, aulas=aulas)
+            print(f"\n--- CONSTRUTIVO: {nome_c.upper()} [{variante}] ---")
+            experimento.iniciar_etapa(f"construtivo_{nome_c}_{variante}")
+            timer.start(timer_label)
 
-        # Falhas de alocação — registradas para todos os construtivos.
-        experimento.registrar_falhas_guloso(resultado_c.falhas, aulas)
+            # Coletor de snapshots: apenas v1 + fo_gulosa_cpp (zero overhead nos demais)
+            _snap = (
+                _snapshot_collector_fo
+                if eh_variante_principal and nome_c == "fo_gulosa_cpp"
+                else None
+            )
 
-        # Registra no comparativo de métodos (objetivo_inicial=0 pois não há
-        # fase anterior ao construtivo).
-        experimento.registrar_comparacao_metodo(
-            metodo=nome_c,
-            objetivo_inicial=0.0,
-            objetivo_final=res_c.objetivo,
-            tempo_total_s=timer.as_dict().get(timer_label),
-            iteracoes=0,
-            melhorias=0,
-            alocadas_finais=alocadas_c,
-            nao_alocadas_finais=nao_alocadas_c,
-            observacoes=(
-                f"hard_ok={res_c.hard_ok}; "
-                f"falhas={len(resultado_c.falhas)}; "
-                f"elite={percentual_elite:.0%}" if nome_c == "fo_elite" else
-                f"hard_ok={res_c.hard_ok}; falhas={len(resultado_c.falhas)}"
-            ),
-        )
+            # operator_metrics: rastreado apenas para v1 (evita contagem duplicada)
+            _metrics = experimento.operator_metrics if eh_variante_principal else None
 
-        resultados_construtivos[nome_c] = {
-            "sol":          sol_c,
-            "res":          res_c,
-            "alocadas":     alocadas_c,
-            "nao_alocadas": nao_alocadas_c,
-            "falhas":       resultado_c.falhas,
-        }
+            resultado_c = construir_solucao(
+                nome_c,
+                problema,
+                aulas,
+                doms,
+                cache=cache,
+                avaliador=avaliador_v,
+                operator_metrics=_metrics,
+                rng=rng_c,
+                percentual_elite=percentual_elite,
+                snapshot_collector=_snap,
+                explosao_config=PARAMETROS_EXPLOSAO,
+            )
 
-        print(
-            f"CONSTRUTIVO {nome_c.upper()} | "
-            f"FO={res_c.objetivo:.4f} | hard_ok={res_c.hard_ok} | "
-            f"alocadas={alocadas_c} | nao_alocadas={nao_alocadas_c}"
-        )
-        if resultado_c.falhas:
-            print(f"  Falhas de alocacao ({len(resultado_c.falhas)}):")
-            for falha in resultado_c.falhas[:5]:
-                print(
-                    f"    - {falha.id_aula} | tentativas={falha.tentativas} | "
-                    f"motivo={falha.motivo_exemplo}"
-                )
+            timer.stop(timer_label)
+
+            sol_c          = resultado_c.solucao
+            res_c          = avaliador_v.avaliar(sol_c)
+            alocadas_c     = sol_c.total_alocadas()
+            nao_alocadas_c = total_aulas - alocadas_c
+
+            experimento.finalizar_etapa(
+                f"construtivo_{nome_c}_{variante}",
+                objetivo_depois=res_c.objetivo,
+            )
+
+            # Solução e falhas: registradas apenas para a variante principal (v1)
+            # para manter compatibilidade com as abas de solução existentes.
+            if eh_variante_principal:
+                experimento.registrar_solucao(origem=nome_c, sol=sol_c, aulas=aulas)
+                experimento.registrar_falhas_guloso(resultado_c.falhas, aulas)
+
+            # Comparação de métodos — inclui variante para filtro no Excel
+            experimento.registrar_comparacao_metodo(
+                metodo=nome_c,
+                variante_janelas=variante,
+                objetivo_inicial=0.0,
+                objetivo_final=res_c.objetivo,
+                tempo_total_s=timer.as_dict().get(timer_label),
+                iteracoes=0,
+                melhorias=0,
+                alocadas_finais=alocadas_c,
+                nao_alocadas_finais=nao_alocadas_c,
+                observacoes=(
+                    f"hard_ok={res_c.hard_ok}; "
+                    f"falhas={len(resultado_c.falhas)}; "
+                    f"elite={percentual_elite:.0%}" if nome_c == "fo_elite" else
+                    f"hard_ok={res_c.hard_ok}; falhas={len(resultado_c.falhas)}"
+                ),
+            )
+
+            # Aba de comparação cruzada (variante × construtivo)
+            experimento.registrar_resultado_variante(
+                variante=variante,
+                construtivo=nome_c,
+                res=res_c,
+                alocadas=alocadas_c,
+                nao_alocadas=nao_alocadas_c,
+                tempo_s=timer.as_dict().get(timer_label),
+            )
+
+            todos_resultados[variante][nome_c] = {
+                "sol":          sol_c,
+                "res":          res_c,
+                "alocadas":     alocadas_c,
+                "nao_alocadas": nao_alocadas_c,
+                "falhas":       resultado_c.falhas,
+            }
+
+            print(
+                f"CONSTRUTIVO {nome_c.upper()} [{variante}] | "
+                f"FO={res_c.objetivo:.4f} | hard_ok={res_c.hard_ok} | "
+                f"alocadas={alocadas_c} | nao_alocadas={nao_alocadas_c}"
+            )
+            if eh_variante_principal and resultado_c.falhas:
+                print(f"  Falhas de alocacao ({len(resultado_c.falhas)}):")
+                for falha in resultado_c.falhas[:5]:
+                    print(
+                        f"    - {falha.id_aula} | tentativas={falha.tentativas} | "
+                        f"motivo={falha.motivo_exemplo}"
+                    )
+
+    # ------------------------------------------------------------------
+    # Seleciona o melhor resultado entre todas as 12 combinações
+    # (variante × construtivo) para exportação de PDFs e resumo.
+    # ------------------------------------------------------------------
+    # Para fins de exportação e resumo, usa os resultados da variante v1
+    # (mantém comportamento original) e também avalia o melhor global.
+    resultados_construtivos: Dict[str, Dict[str, Any]] = todos_resultados["v1"]
+    avaliador = Avaliador(
+        problema,
+        aulas,
+        cache_hard=cache,
+        pesos_soft=pesos_soft,
+        variante_janelas="v1",
+    )
 
     # ------------------------------------------------------------------
     # Geração do HTML de visualização (se ativado)
@@ -694,6 +759,7 @@ def main() -> None:
         pesos_soft=pesos_soft,
         dir_pdf=dir_pdf,
         nome_construtivo=melhor_nome,
+        variante_janelas="v1",
     )
     print("PDF - Analise FO      :", path_analise_fo)
     path_xlsx_horarios = exportar_excel_horarios(
@@ -720,22 +786,29 @@ def main() -> None:
     )
 
     # ------------------------------------------------------------------
-    # Resultado final no terminal
+    # Resultado final no terminal — tabela de todas as 12 combinações
     # ------------------------------------------------------------------
     print("\n--- RESULTADO ---")
     print(f"Seed utilizada          : {seed_utilizada}")
     print(f"Total de aulas          : {total_aulas}")
-    print(f"Construtivos executados : {', '.join(resultados_construtivos.keys())}")
+    print(f"Variantes executadas    : {', '.join(VARIANTES_JANELAS)}")
+    print(f"Construtivos executados : {', '.join(construtivos_a_executar)}")
     print("")
-    col_w = max(len(n) for n in resultados_construtivos)
-    for nome_c, info_c in resultados_construtivos.items():
-        marca = " *MELHOR*" if nome_c == melhor_nome else ""
-        print(
-            f"  {nome_c:<{col_w}} | FO={info_c['res'].objetivo:8.4f} | "
-            f"hard_ok={info_c['res'].hard_ok} | "
-            f"alocadas={info_c['alocadas']:>3} | "
-            f"nao_alocadas={info_c['nao_alocadas']:>3}{marca}"
-        )
+    col_w_c = max(len(n) for n in construtivos_a_executar)
+    print(f"  {'variante':<8}  {'construtivo':<{col_w_c}}  {'FO':>9}  {'hard_ok'}  {'alocadas':>8}  {'faltando':>8}")
+    print(f"  {'-'*8}  {'-'*col_w_c}  {'-'*9}  {'-'*7}  {'-'*8}  {'-'*8}")
+    for variante in VARIANTES_JANELAS:
+        for nome_c in construtivos_a_executar:
+            info_c = todos_resultados[variante][nome_c]
+            print(
+                f"  {variante:<8}  {nome_c:<{col_w_c}}  "
+                f"{info_c['res'].objetivo:9.4f}  "
+                f"{str(info_c['res'].hard_ok):<7}  "
+                f"{info_c['alocadas']:>8}  "
+                f"{info_c['nao_alocadas']:>8}"
+            )
+    print("")
+    print(f"Melhor (v1): {melhor_nome} | FO={resultados_construtivos[melhor_nome]['res'].objetivo:.4f}")
 
     # ------------------------------------------------------------------
     # Run summary (JSON)
@@ -745,23 +818,39 @@ def main() -> None:
         "seed": seed_utilizada,
         "percentual_elite": percentual_elite,
         "instancia": str(caminho_instancia),
-        "construtivos_executados": list(resultados_construtivos.keys()),
+        "construtivos_executados": list(construtivos_a_executar),
+        "variantes_janelas_executadas": VARIANTES_JANELAS,
         "total_aulas": total_aulas,
-        "melhor_construtivo": melhor_nome,
+        "melhor_construtivo_v1": melhor_nome,
         "tempos_s": timer.as_dict(),
         "experimento_xlsx": str(path_xlsx),
         "comparacao_metodos": experimento.comparacao_metodos,
+        # Resultados de v1 (compatibilidade com formato anterior)
         "resultados_construtivos": {
             nome_c: {
-                "objetivo":      info_c["res"].objetivo,
-                "hard_ok":       info_c["res"].hard_ok,
-                "alocadas":      info_c["alocadas"],
-                "nao_alocadas":  info_c["nao_alocadas"],
-                "n_falhas":      len(info_c["falhas"]),
-                "soft_custos":   info_c["res"].soft_custos,
+                "objetivo":         info_c["res"].objetivo,
+                "hard_ok":          info_c["res"].hard_ok,
+                "alocadas":         info_c["alocadas"],
+                "nao_alocadas":     info_c["nao_alocadas"],
+                "n_falhas":         len(info_c["falhas"]),
+                "soft_custos":      info_c["res"].soft_custos,
                 "soft_penalidades": info_c["res"].soft_penalidades,
             }
             for nome_c, info_c in resultados_construtivos.items()
+        },
+        # Resultados de todas as combinações (variante × construtivo)
+        "resultados_todas_variantes": {
+            f"{variante}_{nome_c}": {
+                "variante_janelas": variante,
+                "construtivo":      nome_c,
+                "objetivo":         info_c["res"].objetivo,
+                "hard_ok":          info_c["res"].hard_ok,
+                "alocadas":         info_c["alocadas"],
+                "nao_alocadas":     info_c["nao_alocadas"],
+                "soft_penalidades": info_c["res"].soft_penalidades,
+            }
+            for variante, res_variante in todos_resultados.items()
+            for nome_c, info_c in res_variante.items()
         },
     }
 
@@ -773,11 +862,6 @@ def main() -> None:
         salvar_latest=True,
         max_runs=max_run_logs,
     )
-
-    if path_run is not None:
-        print("\nLog da execucao salvo em:", path_run)
-    print("Experimento XLSX salvo em:", path_xlsx)
-    timer.resumo()
 
 
 if __name__ == "__main__":

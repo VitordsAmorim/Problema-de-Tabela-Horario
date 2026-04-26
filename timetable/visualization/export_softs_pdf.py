@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+import textwrap
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import matplotlib
 matplotlib.use("Agg")
@@ -24,13 +25,72 @@ def _fig_tabela(
     colunas: List[str],
     linhas: List[List[str]],
     col_widths: List[float] | None = None,
+    descricao: Optional[str] = None,
 ) -> plt.Figure:
-    """Cria uma figura matplotlib com uma tabela formatada."""
+    """
+    Cria uma figura matplotlib com uma tabela formatada.
+    Usa GridSpec para separar corretamente as regiões de título, descrição e tabela.
+    Se `descricao` for fornecida, exibe um parágrafo explicativo entre o título e a tabela.
+    """
     n_linhas = len(linhas)
-    altura = max(4.0, 1.5 + n_linhas * 0.35)
-    fig, ax = plt.subplots(figsize=(14, altura))
+
+    # Altura da região de descrição (em polegadas)
+    if descricao:
+        wrapped = textwrap.fill(descricao, width=115)
+        n_desc_lines = wrapped.count("\n") + 1
+        desc_h = n_desc_lines * 0.30 + 0.25
+    else:
+        wrapped = ""
+        desc_h = 0.0
+
+    # Altura da região de tabela e total da figura
+    table_h = max(2.5, 0.5 + n_linhas * 0.38)
+    title_h = 0.55
+    total_h = title_h + desc_h + table_h
+
+    fig = plt.figure(figsize=(14, total_h))
+
+    # Título via suptitle — posicionado no topo absoluto da figura
+    title_frac = title_h / total_h
+    fig.suptitle(
+        titulo,
+        fontsize=13,
+        fontweight="bold",
+        y=1.0 - title_frac * 0.35,
+    )
+
+    # Margem superior disponível para os subplots (abaixo do título)
+    top_frac = 1.0 - title_frac
+    bottom_frac = 0.02
+
+    if descricao:
+        desc_ratio  = desc_h  / (desc_h + table_h)
+        table_ratio = table_h / (desc_h + table_h)
+        gs = fig.add_gridspec(
+            2, 1,
+            height_ratios=[desc_ratio, table_ratio],
+            top=top_frac, bottom=bottom_frac,
+            hspace=0.05,
+        )
+
+        # Subplot de descrição
+        ax_desc = fig.add_subplot(gs[0])
+        ax_desc.axis("off")
+        ax_desc.text(
+            0.5, 0.5,
+            wrapped,
+            ha="center", va="center",
+            fontsize=9, style="italic", color="#444444",
+            transform=ax_desc.transAxes,
+            multialignment="center",
+        )
+
+        ax = fig.add_subplot(gs[1])
+    else:
+        gs = fig.add_gridspec(1, 1, top=top_frac, bottom=bottom_frac)
+        ax = fig.add_subplot(gs[0])
+
     ax.axis("off")
-    fig.suptitle(titulo, fontsize=13, fontweight="bold", y=1.0)
 
     if not linhas:
         ax.text(0.5, 0.5, "Nenhuma violação registrada.", ha="center",
@@ -133,6 +193,12 @@ def _pagina_resumo(
 # Página 2 — Estabilidade de Sala
 # ---------------------------------------------------------------------------
 
+_DESC_ESTABILIDADE_SALA = (
+    "Penaliza disciplinas cujas aulas ocorrem em salas diferentes ao longo da semana. "
+    "A penalidade por disciplina é calculada como (número de salas distintas − 1), "
+    "incentivando a concentração de todas as aulas em uma única sala."
+)
+
 def _pagina_estabilidade_sala(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     por_curso = detalhe.get("por_curso") or {}
     total_pen = sum(float(v.get("penalidade", 0.0)) for v in por_curso.values())
@@ -154,13 +220,24 @@ def _pagina_estabilidade_sala(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
             _fmt(pen),
         ])
 
-    fig = _fig_tabela("Estabilidade de Sala — detalhe por curso", colunas, linhas)
+    fig = _fig_tabela(
+        "Estabilidade de Sala — detalhe por curso",
+        colunas, linhas,
+        descricao=_DESC_ESTABILIDADE_SALA,
+    )
     _salvar(pdf, fig)
 
 
 # ---------------------------------------------------------------------------
 # Página 3 — Estabilidade de Horário
 # ---------------------------------------------------------------------------
+
+_DESC_ESTABILIDADE_HORARIO = (
+    "Penaliza disciplinas com aulas alocadas em períodos diferentes entre os dias da semana. "
+    "O período mais frequente (modal) é usado como referência; "
+    "cada aula em período distinto do modal gera 1 ponto de penalidade, "
+    "incentivando a regularidade do horário da disciplina ao longo da semana."
+)
 
 def _pagina_estabilidade_horario(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     por_curso = detalhe.get("por_curso") or {}
@@ -183,7 +260,11 @@ def _pagina_estabilidade_horario(pdf: PdfPages, detalhe: Dict[str, Any]) -> None
             _fmt(pen),
         ])
 
-    fig = _fig_tabela("Estabilidade de Horário — detalhe por curso", colunas, linhas)
+    fig = _fig_tabela(
+        "Estabilidade de Horário — detalhe por curso",
+        colunas, linhas,
+        descricao=_DESC_ESTABILIDADE_HORARIO,
+    )
     _salvar(pdf, fig)
 
 
@@ -191,7 +272,39 @@ def _pagina_estabilidade_horario(pdf: PdfPages, detalhe: Dict[str, Any]) -> None
 # Página 4 — Janelas de Professor
 # ---------------------------------------------------------------------------
 
-def _pagina_janelas_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
+_NOME_VARIANTE_JANELAS = {
+    "v1": "Gaps Internos",
+    "v2": "Aulas Isoladas, todos os dias",
+    "v3": "Aulas Isoladas, com isenção para dia único",
+}
+
+_DESC_JANELAS = {
+    "v1": (
+        "[Variante V1 — Gaps Internos] "
+        "Penaliza o espaço ocioso entre a primeira e a última aula do professor em cada dia. "
+        "Fórmula: (período_máx − período_mín) − (nº de aulas − 1). "
+        "Representa o número de períodos vagos dentro do bloco de aulas do professor naquele dia."
+    ),
+    "v2": (
+        "[Variante V2 — Aulas Isoladas, todos os dias] "
+        "Penaliza aulas sem vizinho adjacente no horário diário do professor: "
+        "um período é isolado quando não há outra aula do mesmo professor em p−1 ou p+1. "
+        "Inclui dias com apenas uma aula, que é sempre isolada por definição. "
+        "Cada aula isolada gera 1 ponto de penalidade."
+    ),
+    "v3": (
+        "[Variante V3 — Aulas Isoladas, com isenção para dia único] "
+        "Mesmo critério da V2, mas dias em que o professor tem exatamente uma aula são isentos de penalidade, "
+        "reconhecendo que a aula única não pode ter vizinhos. "
+        "Penaliza apenas aulas isoladas em dias com 2 ou mais aulas do professor."
+    ),
+}
+
+def _pagina_janelas_professor(
+    pdf: PdfPages,
+    detalhe: Dict[str, Any],
+    variante_janelas: str = "v1",
+) -> None:
     """
     Exibe gaps (janelas) no horário diário de cada professor.
 
@@ -230,13 +343,28 @@ def _pagina_janelas_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     colunas = ["Professor", "Dia", "Períodos com Aula", "Janelas (gaps)", "Penalidade"]
     linhas = [["TOTAL", "—", "—", "—", _fmt(total_pen)]] + linhas_dados
 
-    fig = _fig_tabela("Janelas de Professor — detalhe por dia", colunas, linhas)
+    variante_key = variante_janelas.lower()
+    nome_variante = _NOME_VARIANTE_JANELAS.get(variante_key, variante_janelas.upper())
+    descricao = _DESC_JANELAS.get(variante_key, _DESC_JANELAS["v1"])
+
+    fig = _fig_tabela(
+        f"Janelas de Professor — detalhe por dia  [{variante_janelas.upper()} — {nome_variante}]",
+        colunas, linhas,
+        descricao=descricao,
+    )
     _salvar(pdf, fig)
 
 
 # ---------------------------------------------------------------------------
 # Página 5 — Compactação de Currículo
 # ---------------------------------------------------------------------------
+
+_DESC_COMPACTACAO_CURRICULO = (
+    "Penaliza aulas de um currículo que não possuem aulas adjacentes no mesmo dia. "
+    "Uma aula é considerada isolada quando não há outra aula do mesmo currículo "
+    "no período imediatamente anterior (p−1) ou posterior (p+1). "
+    "Cada aula isolada gera 1 ponto de penalidade, incentivando blocos contínuos de aulas por currículo."
+)
 
 def _pagina_compactacao_curriculo(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     por_cur = detalhe.get("por_curriculo") or {}
@@ -265,13 +393,24 @@ def _pagina_compactacao_curriculo(pdf: PdfPages, detalhe: Dict[str, Any]) -> Non
     colunas = ["Currículo", "Dia", "Períodos com Aula", "Aulas Isoladas", "Penalidade"]
     linhas = [["TOTAL", "—", "—", "—", _fmt(total_pen)]] + linhas_dados
 
-    fig = _fig_tabela("Compactação de Currículo — detalhe por dia", colunas, linhas)
+    fig = _fig_tabela(
+        "Compactação de Currículo — detalhe por dia",
+        colunas, linhas,
+        descricao=_DESC_COMPACTACAO_CURRICULO,
+    )
     _salvar(pdf, fig)
 
 
 # ---------------------------------------------------------------------------
 # Página 6 — Optativas Fora do Turno
 # ---------------------------------------------------------------------------
+
+_DESC_OPTATIVAS_TURNO = (
+    "Penaliza disciplinas optativas alocadas em períodos fora do turno preferencial "
+    "definido pelo currículo ao qual pertencem. "
+    "Cada alocação fora do turno gera 1 ponto de penalidade (multiplicado pelo peso da restrição), "
+    "incentivando que optativas sejam oferecidas no mesmo turno das demais disciplinas do currículo."
+)
 
 def _pagina_optativas_turno(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     violacoes = detalhe.get("violacoes") or []
@@ -296,7 +435,11 @@ def _pagina_optativas_turno(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
             _fmt(pen),
         ])
 
-    fig = _fig_tabela("Optativas Fora do Turno Preferido", colunas, linhas)
+    fig = _fig_tabela(
+        "Optativas Fora do Turno Preferido",
+        colunas, linhas,
+        descricao=_DESC_OPTATIVAS_TURNO,
+    )
     _salvar(pdf, fig)
 
 
@@ -304,18 +447,19 @@ def _pagina_optativas_turno(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
 # Página — Sobrecarga de Professor
 # ---------------------------------------------------------------------------
 
+_DESC_SOBRECARGA_PROFESSOR = (
+    "Penaliza dois padrões de jornada adversa do professor: "
+    "(1) Transição noturno→matutino: professor com aula no noturno em um dia "
+    "e no matutino no dia imediatamente seguinte — intervalo de descanso insuficiente; "
+    "(2) Acúmulo mat+not: professor com aulas em horários matutinos e noturnos no mesmo dia "
+    "— presença nos dois extremos da grade diária. "
+    "Cada ocorrência de qualquer dos dois padrões gera 1 ponto de penalidade."
+)
+
 def _pagina_sobrecarga_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     """
     Exibe penalizações de sobrecarga: transições noturno→matutino entre dias
-    consecutivos e dupla jornada (matutino+noturno) no mesmo dia.
-
-    Estrutura esperada de `detalhe`:
-      { "por_professor": { prof: {
-            "penalidade": float,
-            "transicao_noturno_matutino": [ { dia_noturno, dia_matutino,
-                                              periodos_not, periodos_mat } ],
-            "dupla_jornada":              [ { dia, periodos_mat, periodos_not } ]
-      } } }
+    consecutivos e acúmulo mat+not no mesmo dia.
     """
     por_prof = detalhe.get("por_professor") or {}
     total_pen = 0.0
@@ -340,7 +484,7 @@ def _pagina_sobrecarga_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None
         for oc in info.get("dupla_jornada") or []:
             linhas_dados.append([
                 prof,
-                "Dupla Jornada",
+                "Acúmulo Mat+Not",
                 f"dia {oc['dia']}",
                 f"Mat: {oc.get('periodos_mat', [])}",
                 f"Not: {oc.get('periodos_not', [])}",
@@ -354,8 +498,9 @@ def _pagina_sobrecarga_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None
     linhas = [["TOTAL", "—", "—", "—", "—", _fmt(total_pen)]] + linhas_dados
 
     fig = _fig_tabela(
-        "Sobrecarga de Professor — transição noturno→matutino e dupla jornada",
+        "Sobrecarga de Professor — Jornada Adversa (noturno→matutino e acúmulo mat+not)",
         colunas, linhas,
+        descricao=_DESC_SOBRECARGA_PROFESSOR,
     )
     _salvar(pdf, fig)
 
@@ -385,6 +530,7 @@ def exportar_pdf_analise_fo(
     pesos_soft: Dict[str, float],
     dir_pdf: Path,
     nome_construtivo: str,
+    variante_janelas: str = "v1",
 ) -> str:
     """
     Gera 'analise_fo.pdf' em dir_pdf com tabelas de penalização por componente soft.
@@ -393,6 +539,9 @@ def exportar_pdf_analise_fo(
     Páginas seguintes: uma página de detalhe por componente que tenha penalidade > 0,
     NA MESMA ORDEM da tabela resumo (alfabética), garantindo correspondência visual
     direta entre a lista da página 1 e as páginas de detalhe.
+
+    `variante_janelas`: "v1", "v2" ou "v3" — indica qual formulação de janelas do
+    professor foi usada, exibida no título e na descrição da página correspondente.
 
     Retorna o caminho do arquivo gerado (string).
     """
@@ -422,6 +571,12 @@ def exportar_pdf_analise_fo(
             if fn_detalhe is None:
                 continue
 
-            fn_detalhe(pdf, soft_detalhes.get(comp, {}))
+            detalhe = soft_detalhes.get(comp, {})
+
+            # janelas_professor recebe a variante como kwarg extra
+            if comp == "janelas_professor":
+                fn_detalhe(pdf, detalhe, variante_janelas=variante_janelas)
+            else:
+                fn_detalhe(pdf, detalhe)
 
     return str(caminho)

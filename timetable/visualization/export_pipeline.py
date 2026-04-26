@@ -62,6 +62,7 @@ def _escrever_grade_na_aba(
     cor_por_disciplina: dict[str, str],
     idx_cor_ref: list[int],
     n_dias: int,
+    recurso_por_aula: dict[str, str] | None = None,
 ) -> int:
     """
     Escreve um bloco de grade (título + cabeçalho + dados) na worksheet a
@@ -118,10 +119,13 @@ def _escrever_grade_na_aba(
                 c.fill = _fill("FFFFFFFF")
                 continue
 
-            # conteúdo: "ArcTec#3\nIndaco (42)"
+            # conteúdo: "ArcTec#3 (42) - sala\nProfessor"
             prof    = prof_por_aula.get(texto, "")
             alunos  = alunos_por_aula.get(texto, None)
+            sala    = recurso_por_aula.get(texto, "") if recurso_por_aula else ""
             linha1  = texto if alunos is None else f"{texto} ({alunos})"
+            if sala:
+                linha1 = f"{linha1} - {sala}"
             c.value = f"{linha1}\n{prof}" if prof else linha1
 
             # cor por disciplina
@@ -228,6 +232,7 @@ def exportar_excel_horarios(
             ws_cur, df, f"Currículo {cur}", linha,
             prof_por_aula, alunos_por_aula,
             cor_disc, idx_cor, n_dias,
+            recurso_por_aula=recurso_por_aula,
         )
 
     # ------------------------------------------------------------------ #
@@ -253,6 +258,9 @@ def exportar_excel_horarios(
             recurso_por_aula, alunos_por_aula,
             cor_disc, idx_cor, n_dias,
         )
+
+    for _ws in wb.worksheets:
+        _ws.sheet_view.showGridLines = False
 
     wb.save(str(caminho))
     return str(caminho)

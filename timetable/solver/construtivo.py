@@ -10,6 +10,7 @@ if TYPE_CHECKING:
 
 from timetable.constraints.hard_checks import violacoes_hard
 from timetable.constraints.hard_preprocess import HardCache, construir_cache_hard
+from timetable.solver.explosao import calcular_max_profundidade, tentar_explosao
 from timetable.domain.dominio import OpcaoAlocacao
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
@@ -158,6 +159,8 @@ def construir_solucao_gulosa(
     cache: Optional[HardCache] = None,
     avaliador: Optional[Any] = None,
     operator_metrics: Optional[OperatorMetricsCollector] = None,
+    rng: Optional[random.Random] = None,
+    explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
     Construtivo guloso com dominio dinamico:
@@ -168,6 +171,12 @@ def construir_solucao_gulosa(
     sol = Solucao()
     if cache is None:
         cache = construir_cache_hard(problema)
+
+    # Explosão (ejection chain repair)
+    _cfg_exp = explosao_config or {}
+    _explosao_ativada = _cfg_exp.get("ativada", False)
+    _max_profundidade_exp = calcular_max_profundidade(_cfg_exp, len(aulas))
+    _rng_exp = rng if rng is not None else random.Random()
 
     aula_por_id = {a.id_aula: a for a in aulas}
     ordem_original = {a.id_aula: i for i, a in enumerate(aulas)}
@@ -232,6 +241,12 @@ def construir_solucao_gulosa(
                     primeiro_motivo_por_aula[id_aula] = erros[0]
 
             if not candidatos_validos:
+                if _explosao_ativada and id_aula not in ids_falha:
+                    if tentar_explosao(
+                        aula, aula_por_id, sol, doms, problema,
+                        _rng_exp, _max_profundidade_exp,
+                    ):
+                        continue  # aula alocada com sucesso pela explosão
                 if id_aula not in ids_falha:
                     ids_falha.add(id_aula)
                     falhas.append(
@@ -537,6 +552,7 @@ def _construir_solucao_variante(
     operator_metrics: Optional[OperatorMetricsCollector] = None,
     snapshot_collector: Optional["SnapshotCollector"] = None,
     mrv_sem_professor: bool = False,
+    explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
     Construtivo genérico com MRV dinâmico e estratégia de seleção parametrizada.
@@ -592,6 +608,11 @@ def _construir_solucao_variante(
         cache = construir_cache_hard(problema)
     if rng is None:
         rng = random.Random()
+
+    # Explosão (ejection chain repair)
+    _cfg_exp = explosao_config or {}
+    _explosao_ativada = _cfg_exp.get("ativada", False)
+    _max_profundidade_exp = calcular_max_profundidade(_cfg_exp, len(aulas))
 
     aula_por_id: Dict[str, Aula] = {a.id_aula: a for a in aulas}
     ordem_original: Dict[str, int] = {a.id_aula: i for i, a in enumerate(aulas)}
@@ -659,6 +680,12 @@ def _construir_solucao_variante(
                     primeiro_motivo_por_aula[id_aula] = erros[0]
 
             if not candidatos_validos:
+                if _explosao_ativada and id_aula not in ids_falha:
+                    if tentar_explosao(
+                        aula, aula_por_id, sol, doms, problema,
+                        rng, _max_profundidade_exp,
+                    ):
+                        continue  # aula alocada com sucesso pela explosão
                 if id_aula not in ids_falha:
                     ids_falha.add(id_aula)
                     falhas.append(FalhaAlocacao(
@@ -871,6 +898,7 @@ def construir_solucao_aleatoria(
     avaliador: Optional[Any] = None,
     operator_metrics: Optional[OperatorMetricsCollector] = None,
     rng: Optional[random.Random] = None,
+    explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
     Construtivo 2 – MRV dinâmico com seleção aleatória entre candidatos viáveis.
@@ -911,6 +939,7 @@ def construir_solucao_aleatoria(
         variante=VARIANTE_ALEATORIO,
         descricao_variante=DESCRICAO_ALEATORIO,
         operator_metrics=operator_metrics,
+        explosao_config=explosao_config,
     )
 
 
@@ -924,6 +953,7 @@ def construir_solucao_fo_gulosa_cpp(
     operator_metrics: Optional[OperatorMetricsCollector] = None,
     rng: Optional[random.Random] = None,
     snapshot_collector: Optional["SnapshotCollector"] = None,
+    explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
     Construtivo 3 – MRV dinâmico com seleção pelo menor impacto na FO soft.
@@ -960,6 +990,7 @@ def construir_solucao_fo_gulosa_cpp(
         descricao_variante=DESCRICAO_FO_GULOSO,
         operator_metrics=operator_metrics,
         snapshot_collector=snapshot_collector,
+        explosao_config=explosao_config,
     )
 
 
@@ -973,6 +1004,7 @@ def construir_solucao_fo_elite(
     operator_metrics: Optional[OperatorMetricsCollector] = None,
     rng: Optional[random.Random] = None,
     percentual_elite: float = 0.5,
+    explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
     Construtivo 4 – MRV dinâmico com seleção aleatória dentro da elite pela FO.
@@ -1014,6 +1046,7 @@ def construir_solucao_fo_elite(
         descricao_variante=DESCRICAO_FO_ELITE,
         percentual_elite=percentual_elite,
         operator_metrics=operator_metrics,
+        explosao_config=explosao_config,
     )
 
 
@@ -1046,6 +1079,7 @@ def construir_solucao(
     rng: Optional[random.Random] = None,
     percentual_elite: float = 0.5,
     snapshot_collector: Optional["SnapshotCollector"] = None,
+    explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
     Dispatcher: seleciona e executa o construtivo pelo nome.
@@ -1096,6 +1130,8 @@ def construir_solucao(
             cache=cache,
             avaliador=avaliador,
             operator_metrics=operator_metrics,
+            rng=rng,
+            explosao_config=explosao_config,
         )
 
     if variante == VARIANTE_ALEATORIO:
@@ -1105,6 +1141,7 @@ def construir_solucao(
             avaliador=avaliador,
             operator_metrics=operator_metrics,
             rng=rng,
+            explosao_config=explosao_config,
         )
 
     if variante == VARIANTE_FO_GULOSO:
@@ -1115,6 +1152,7 @@ def construir_solucao(
             operator_metrics=operator_metrics,
             rng=rng,
             snapshot_collector=snapshot_collector,
+            explosao_config=explosao_config,
         )
 
     if variante == VARIANTE_FO_ELITE:
@@ -1125,6 +1163,7 @@ def construir_solucao(
             operator_metrics=operator_metrics,
             rng=rng,
             percentual_elite=percentual_elite,
+            explosao_config=explosao_config,
         )
 
     # Caminho nunca deveria ser atingido dado o CONSTRUTIVOS_DISPONIVEIS

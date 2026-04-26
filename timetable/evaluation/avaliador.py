@@ -12,7 +12,15 @@ from timetable.evaluation.estabilidade_sala import estabilidade_sala
 from timetable.evaluation.f_objetivo import combinar_softs
 
 from timetable.evaluation.janelas_professor import janelas_professor
+from timetable.evaluation.janelas_professor_v2 import janelas_professor_v2
+from timetable.evaluation.janelas_professor_v3 import janelas_professor_v3
 from timetable.evaluation.estabilidade_horario import estabilidade_horario
+
+_VARIANTES_JANELAS = {
+    "v1": janelas_professor,
+    "v2": janelas_professor_v2,
+    "v3": janelas_professor_v3,
+}
 
 from timetable.evaluation.compactacao_curriculo import compactacao_curriculo
 
@@ -42,12 +50,20 @@ class Avaliador:
         aulas: List[Aula],
         cache_hard: Optional[HardCache] = None,
         pesos_soft: Optional[Dict[str, float]] = None,
+        variante_janelas: str = "v1",
     ) -> None:
+        if variante_janelas not in _VARIANTES_JANELAS:
+            raise ValueError(
+                f"Variante de janelas_professor desconhecida: '{variante_janelas}'. "
+                f"Use uma de: {sorted(_VARIANTES_JANELAS)}."
+            )
         self.problema = problema
         self.aulas = aulas
         self.aula_por_id: Dict[str, Aula] = {a.id_aula: a for a in aulas}
         self.cache = cache_hard
         self.pesos_soft = pesos_soft or {}
+        self.variante_janelas = variante_janelas
+        self._fn_janelas = _VARIANTES_JANELAS[variante_janelas]
 
     # -------------------- HARD --------------------
 
@@ -151,8 +167,8 @@ class Avaliador:
         # 1) estabilidade de sala
         resultados.append(estabilidade_sala(sol, self.aula_por_id))
         
-        # 2) janelas por professor
-        resultados.append(janelas_professor(sol, self.aula_por_id, dias=self.problema.dias))
+        # 2) janelas por professor (variante configurada: v1=gaps, v2=isolada, v3=isolada_sem_dia_unico)
+        resultados.append(self._fn_janelas(sol, self.aula_por_id, dias=self.problema.dias))
 
         # 3) estabilidade de horário de uma mesma disciplina
         resultados.append(estabilidade_horario(sol, self.aula_por_id))

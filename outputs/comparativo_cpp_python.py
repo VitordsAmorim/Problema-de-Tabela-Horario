@@ -555,6 +555,9 @@ for i, (num, prio, acao, detalhe, arquivos) in enumerate(plano):
     ws5.row_dimensions[r].height = 75
 
 # ══════════════════════════════════════════════════════════════════════════════
+for _ws in wb.worksheets:
+    _ws.sheet_view.showGridLines = False
+
 out = r"C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario\outputs\comparativo_cpp_vs_python.xlsx"
 wb.save(out)
 print(f"Salvo em: {out}")

@@ -47,6 +47,27 @@ PARAMETROS_TABU = {
 }
 
 # ----------------------------------------------------------------------
+# Explosão — Reparo por Cadeia de Ejeção (Ejection Chain Repair)
+# ----------------------------------------------------------------------
+# Ativado automaticamente no construtivo quando uma aula não pode ser
+# alocada por nenhum candidato viável.
+#
+# max_profundidade:
+#   None   → ilimitado (a cadeia roda até esgotar opções ou ter sucesso).
+#   int    → limite fixo de passos (ex.: 20).
+#   "auto" → limite dinâmico = int(total_aulas × fator_limite).
+#
+# fator_limite:
+#   Usado apenas quando max_profundidade == "auto".
+#   Exemplo: total_aulas=60, fator_limite=0.5 → limite=30.
+# ----------------------------------------------------------------------
+PARAMETROS_EXPLOSAO = {
+    "ativada":          True,
+    "max_profundidade": None,   # None = ilimitado
+    "fator_limite":     0.5,    # referência para o modo "auto"
+}
+
+# ----------------------------------------------------------------------
 # ALNS (Adaptive Large Neighborhood Search)
 # ----------------------------------------------------------------------
 PARAMETROS_ALNS = {
