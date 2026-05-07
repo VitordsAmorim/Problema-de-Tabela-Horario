@@ -1,18 +1,18 @@
-FO: 13
+FO: 6
 
 ArcTec 0 1 rB
 ArcTec 2 1 rB
+ArcTec 2 0 rB
 ArcTec 1 1 rB
-ArcTec 3 1 rB
 Geotec 0 9 rC
 Geotec 0 8 rC
-Geotec 1 8 rC
+Geotec 0 10 rC
 Prog 0 7 lab1
-Prog 1 7 lab1
-Prog 1 6 lab1
+Prog 0 6 lab1
+Prog 2 6 lab1
 SceCosC 0 2 rA
-SceCosC 3 2 rA
 SceCosC 1 2 rA
+SceCosC 2 2 rA
 TecCos 0 3 rB
+TecCos 2 5 rB
 TecCos 0 4 rB
-TecCos 4 4 rB

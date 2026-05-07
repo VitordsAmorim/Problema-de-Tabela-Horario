@@ -86,6 +86,50 @@ def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Slot]:
     return fixas_por_aula
 
 
+def _mapa_salas_fixas_por_aula(problema: Problema) -> Dict[str, str]:
+    """
+    Construir um mapeamento de salas fixas no nível de aula expandida.
+
+    Espelha `_mapa_aulas_fixas_por_aula` mas considera apenas as entradas de
+    `AULAS_FIXAS` que especificam uma sala (4º campo opcional). Quando uma
+    `AulaFixa` traz `sala`, a aula expandida correspondente (Curso#1, Curso#2,
+    ...) fica restrita a executar naquela sala/laboratório especifico.
+
+    Args:
+        problema:
+            Instância do problema contendo a lista de aulas fixas.
+
+    Returns:
+        Dicionário `{id_aula: codigo_sala}` apenas para as aulas que possuem
+        sala fixa declarada.
+
+    Raises:
+        ValueError:
+            Se houver referência a curso inexistente em `problema.aulas_fixas`
+            ou se a quantidade de fixas exceder o número de aulas do curso.
+    """
+    por_curso: Dict[str, List[str | None]] = {}
+    for af in problema.aulas_fixas:
+        por_curso.setdefault(af.codigo_curso, []).append(af.sala)
+
+    salas_por_aula: Dict[str, str] = {}
+    for cod_curso, salas in por_curso.items():
+        if cod_curso not in problema.cursos:
+            raise ValueError(f"AULAS_FIXAS referencia curso inexistente: {cod_curso!r}")
+
+        total_aulas = problema.cursos[cod_curso].aulas
+        if len(salas) > total_aulas:
+            raise ValueError(
+                f"Curso {cod_curso!r} tem {total_aulas} aulas, mas {len(salas)} aulas fixas."
+            )
+
+        for idx, sala in enumerate(salas, start=1):
+            if sala is not None:
+                salas_por_aula[f"{cod_curso}#{idx}"] = sala
+
+    return salas_por_aula
+
+
 def _mapa_aulas_fixas(problema: Problema) -> Dict[str, Slot]:
     """
     Construir um mapeamento de aulas fixas no nível de curso (codigo_curso -> Slot).
@@ -200,10 +244,18 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
     """
     indisp = _set_indisponibilidades(problema)
     fixas_por_aula = _mapa_aulas_fixas_por_aula(problema)
+    salas_fixas_por_aula = _mapa_salas_fixas_por_aula(problema)
 
     recursos = recursos_eligiveis(problema, aula)
     if not recursos:
         return []
+
+    # Sala fixa: restringe os recursos a um único codigo, se declarado.
+    sala_fixa = salas_fixas_por_aula.get(aula.id_aula)
+    if sala_fixa is not None:
+        recursos = [r for r in recursos if r.codigo == sala_fixa]
+        if not recursos:
+            return []
 
     slots_possiveis: List[Slot] = []
     for slot in gerar_slots(problema):

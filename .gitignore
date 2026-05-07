@@ -1,8 +1,85 @@
-# Ambiente virtual
-.venv/
+# =============================================================================
+# .gitignore — Problema de Tabela-Horario
+# Princípio: o repositório versiona código, configuração e dados de entrada;
+# tudo que é gerado por execução deve ficar fora do controle de versão.
+# Resultados oficiais (relatórios definitivos da dissertação) podem ser
+# versionados explicitamente em outputs/results/ via git add -f.
+# =============================================================================
 
-# Python
+# ---------- Ambiente virtual ----------
+.venv/
+venv/
+env/
+
+# ---------- Python ----------
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+.eggs/
+build/
+dist/
+.python-version
+
+# ---------- Ferramentas de qualidade ----------
 .mypy_cache/
 .pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+
+# ---------- IDEs / editores ----------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ---------- Artefatos gerados (outputs) ----------
+# Toda a pasta de saídas é gerada por execução. Mantemos só o esqueleto
+# das subpastas via .gitkeep (opcional) e os resultados oficiais em results/.
+outputs/experimentos/
+outputs/logs/
+outputs/horarios_pdf/
+outputs/visualizacao_construcao/
+outputs/app/
+outputs/comparativo_cpp_vs_python.xlsx
+
+# Saidas geradas por instancia (parser construtivo)
+data/saidas_construtivo/
+
+# ---------- Arquivos binarios soltos ----------
+*.xlsx
+*.xls
+*.pdf
+# Permitir explicitamente os PDFs do artigo IEEE
+!IEEE-Transactions-LaTeX2/*.pdf
+# Permitir resultados oficiais marcados manualmente
+!outputs/results/**
+
+# ---------- LaTeX (artefatos de compilacao) ----------
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+
+# ---------- C++ legado (caso seja mantido em legacy/) ----------
+legacy/**/obj/
+legacy/**/bin/
+*.o
+*.exe
+
+# ---------- Sistema operacional ----------
+.cache/
+*.tmp

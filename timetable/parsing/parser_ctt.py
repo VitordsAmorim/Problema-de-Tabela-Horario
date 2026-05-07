@@ -140,6 +140,7 @@ class AulaFixa:
     codigo_curso: str
     dia: int
     periodo: int
+    sala: str | None = None
 
 
 @dataclass(frozen=True)
@@ -436,12 +437,16 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
         elif secao == "AULAS_FIXAS":
             partes = linha.split()
-            if len(partes) != 3:
-                raise ValueError(f"Linha inválida em AULAS_FIXAS: {linha!r}")
-            codigo_curso, dia_s, periodo_s = partes
-            dia = int(dia_s)
-            periodo = int(periodo_s)
-            aulas_fixas.append(AulaFixa(codigo_curso, dia, periodo))
+            if len(partes) not in (3, 4):
+                raise ValueError(
+                    f"Linha inválida em AULAS_FIXAS (esperado 3 ou 4 campos: "
+                    f"curso dia periodo [sala]): {linha!r}"
+                )
+            codigo_curso = partes[0]
+            dia          = int(partes[1])
+            periodo      = int(partes[2])
+            sala         = partes[3] if len(partes) == 4 else None
+            aulas_fixas.append(AulaFixa(codigo_curso, dia, periodo, sala))
 
         elif secao == "INDISPONIBILIDADES":
             partes = linha.split()

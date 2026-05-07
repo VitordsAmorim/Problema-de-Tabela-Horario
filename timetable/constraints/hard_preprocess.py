@@ -48,6 +48,7 @@ class HardCache:
 
     indisps: Set[Tuple[str, int, int]]
     fixas_por_aula: Dict[str, Slot]
+    salas_fixas_por_aula: Dict[str, str]
     curriculo_para_turnos: Dict[str, List[str]]
 
 
@@ -97,27 +98,31 @@ def construir_cache_hard(problema: Problema) -> HardCache:
     # --------------------------------------------------------------
     # Aulas fixas no nível de aula expandida (Curso#1, Curso#2, ...)
     # --------------------------------------------------------------
-    por_curso: Dict[str, List[Slot]] = {}
+    por_curso: Dict[str, List[Tuple[Slot, str | None]]] = {}
     for af in problema.aulas_fixas:
         por_curso.setdefault(af.codigo_curso, []).append(
-            Slot(af.dia, af.periodo)
+            (Slot(af.dia, af.periodo), af.sala)
         )
 
     fixas_por_aula: Dict[str, Slot] = {}
-    for cod_curso, slots in por_curso.items():
+    salas_fixas_por_aula: Dict[str, str] = {}
+    for cod_curso, entradas in por_curso.items():
         if cod_curso not in problema.cursos:
             raise ValueError(
                 f"AULAS_FIXAS referencia curso inexistente: {cod_curso!r}"
             )
 
         total = problema.cursos[cod_curso].aulas
-        if len(slots) > total:
+        if len(entradas) > total:
             raise ValueError(
-                f"Curso {cod_curso!r} tem {total} aulas, mas {len(slots)} fixas."
+                f"Curso {cod_curso!r} tem {total} aulas, mas {len(entradas)} fixas."
             )
 
-        for idx, slot in enumerate(slots, start=1):
-            fixas_por_aula[f"{cod_curso}#{idx}"] = slot
+        for idx, (slot, sala) in enumerate(entradas, start=1):
+            id_aula = f"{cod_curso}#{idx}"
+            fixas_por_aula[id_aula] = slot
+            if sala is not None:
+                salas_fixas_por_aula[id_aula] = sala
 
     # --------------------------------------------------------------
     # Currículo -> turno
@@ -129,5 +134,6 @@ def construir_cache_hard(problema: Problema) -> HardCache:
     return HardCache(
         indisps=indisps,
         fixas_por_aula=fixas_por_aula,
+        salas_fixas_por_aula=salas_fixas_por_aula,
         curriculo_para_turnos=curriculo_para_turnos,
     )

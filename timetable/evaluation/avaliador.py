@@ -78,6 +78,7 @@ class Avaliador:
 
         indisps = self.cache.indisps if self.cache else None
         fixas_por_aula = self.cache.fixas_por_aula if self.cache else None
+        salas_fixas_por_aula = self.cache.salas_fixas_por_aula if self.cache else None
 
         # RF1: todas as aulas devem estar alocadas
         for aula in self.aulas:
@@ -139,6 +140,12 @@ class Avaliador:
                         viol.append(
                             f"RFt5: Fixa | {id_aula} deveria ({slot_fixo.dia},{slot_fixo.periodo})"
                         )
+            if salas_fixas_por_aula is not None:
+                sala_fixa = salas_fixas_por_aula.get(id_aula)
+                if sala_fixa is not None and rec != sala_fixa:
+                    viol.append(
+                        f"RFt5: Sala fixa | {id_aula} deveria ser {sala_fixa}, foi {rec}"
+                    )
 
             # RFt7: turno HARD (hoje você está usando como hard; ok manter por enquanto)
             turnos = getattr(aula, "turnos_curriculos", [])
