@@ -1,3 +1,15 @@
+"""
+timetable.domain.dominio
+========================
+
+Geracao e manutencao do dominio de alocacao de cada aula.
+
+Para cada aula Curso#k, calcula o conjunto de OpcaoAlocacao (combinacao
+valida de slot x recurso x professor) levando em conta as restricoes
+estaticas: disponibilidade, tipo de recurso, capacidade, indisponibilidades
+e aulas fixas. E a base sobre a qual o construtivo escolhe candidatos
+e a busca local opera vizinhancas.
+"""
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Dict, List, Set, Tuple

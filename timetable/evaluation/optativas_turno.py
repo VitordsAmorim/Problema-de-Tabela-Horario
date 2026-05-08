@@ -1,3 +1,11 @@
+"""
+timetable.evaluation.optativas_turno
+====================================
+
+Soft que penaliza disciplinas optativas alocadas em turnos diferentes
+do turno principal do curriculo. Por exemplo, curriculo majoritariamente
+diurno tendo optativa atribuida ao noturno.
+"""
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Tuple

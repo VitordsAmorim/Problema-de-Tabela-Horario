@@ -1,3 +1,12 @@
+"""
+timetable.expansion.expandir_aulas
+==================================
+
+Expande cada curso (que possui numero de aulas semanais > 1) em Aula
+individuais identificadas como Curso#1, Curso#2, etc. A aula passa a
+ser a unidade atomica de decisao usada por todo o restante do pipeline
+(dominio, construtivo, busca local, avaliador).
+"""
 from __future__ import annotations
 from typing import Dict, List, Set
 

@@ -1,3 +1,17 @@
+"""
+timetable.constraints.hard_preprocess
+=====================================
+
+Pre-processamento das estruturas usadas pelas verificacoes hard.
+
+Constroi uma unica vez (a partir do Problema) os indices que tornam
+hard_checks.violacoes_hard O(1) na maioria das checagens: conjuntos
+de slots indisponiveis por entidade, mapas curso->aulas, e tabelas
+de aulas fixas.
+
+A estrutura resultante e encapsulada em HardCache, passada adiante
+pelo construtivo e pelas vizinhancas.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass

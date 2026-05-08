@@ -1,3 +1,14 @@
+"""
+timetable.evaluation.janelas_professor_v3
+=========================================
+
+Soft de janelas do professor - variante v3.
+
+Refinamento de v2: tambem penaliza aulas isoladas, mas isenta dias com
+exatamente uma aula (nao ha "isolamento" se nao ha outra aula no mesmo
+dia para ser referencia). Tende a ser a formulacao mais aderente a
+intuicao de "buraco evitavel" e e candidata natural a baseline.
+"""
 from __future__ import annotations
 
 from typing import Any, Dict, List

@@ -2,9 +2,20 @@
 Gera o Excel comparativo entre construtor_ic (C++) e timetable (Python).
 Estado: atualizado 2026-04-15 — inclui alterações de sobrecarga_professor,
 modo multi-construtivo, exportação de horarios.xlsx e PDF com detalhes por soft.
+
+Localizado em scripts/ pois é uma ferramenta auxiliar (one-off) e não parte
+do pipeline principal. O arquivo de saída é resolvido em relação à raiz do
+projeto, então funciona independente do CWD em que o script for invocado.
 """
+from pathlib import Path
+
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+
+# Raiz do projeto = pai da pasta scripts/ onde este arquivo vive.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+OUTPUT_DIR = PROJECT_ROOT / "outputs"
+OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 wb = Workbook()
 
@@ -558,6 +569,6 @@ for i, (num, prio, acao, detalhe, arquivos) in enumerate(plano):
 for _ws in wb.worksheets:
     _ws.sheet_view.showGridLines = False
 
-out = r"C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario\outputs\comparativo_cpp_vs_python.xlsx"
+out = OUTPUT_DIR / "comparativo_cpp_vs_python.xlsx"
 wb.save(out)
 print(f"Salvo em: {out}")

@@ -1,3 +1,14 @@
+"""
+timetable.evaluation.janelas_professor_v2
+=========================================
+
+Soft de janelas do professor - variante v2.
+
+Em vez de medir o span (v1), penaliza aulas isoladas dentro do dia. Todos
+os dias do professor sao considerados - inclusive aqueles com uma unica
+aula, que e tratada como "isolada" e contribui para a penalidade.
+Mantida para confronto experimental contra v1 e v3.
+"""
 from __future__ import annotations
 
 from typing import Any, Dict, List

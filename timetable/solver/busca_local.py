@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 import random
 import time
 from dataclasses import dataclass
@@ -316,7 +320,7 @@ def melhorar_busca_local(
                         )
 
                     if debug:
-                        print(f"[BL] it={it:03d} REL | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")
+                        logger.info(f"[BL] it={it:03d} REL | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")
                     break
                 else:
                     # rollback objetivo
@@ -413,7 +417,7 @@ def melhorar_busca_local(
                         )
 
                     if debug:
-                        print(f"[BL] it={it:03d} SWP | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")
+                        logger.info(f"[BL] it={it:03d} SWP | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")
                     break
                 else:
                     # rollback: swap de volta (deve funcionar)
@@ -433,7 +437,7 @@ def melhorar_busca_local(
 
         if not melhorou_nessa_iter:
             if debug:
-                print(f"[BL] it={it:03d} sem melhoria -> para")
+                logger.debug(f"[BL] it={it:03d} sem melhoria -> para")
             break
 
     final = best

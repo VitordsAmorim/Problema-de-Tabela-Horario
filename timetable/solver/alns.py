@@ -70,6 +70,8 @@ O best global é restaurado ao final da busca (como na Busca Tabu).
 
 from __future__ import annotations
 
+import logging
+
 import copy
 import math
 import random
@@ -87,6 +89,9 @@ from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
 from timetable.solver.candidatos import candidatos_ordenados
 from timetable.utils.operator_metrics import OperatorMetricsCollector
+
+
+logger = logging.getLogger(__name__)
 
 
 # Identificadores de variante para rastreamento de métricas
@@ -1005,7 +1010,7 @@ def alns_search(
 
         if debug and (iteracao == 1 or iteracao % debug_intervalo == 0 or iteracao == iters or melhorou_global):
             nao_alocadas_atual = total_aulas - sol.total_alocadas()
-            print(
+            logger.info(
                 f"[ALNS] it={iteracao:03d} "
                 f"obj={aval_atual.objetivo:.4f} "
                 f"best={best_global.objetivo:.4f} "

@@ -1,3 +1,11 @@
+"""
+timetable.evaluation.sobrecarga_professor
+=========================================
+
+Soft de sobrecarga de professor: penaliza professores que ultrapassam a
+quantidade maxima recomendada de aulas em um mesmo dia ou em uma mesma
+semana, conforme a configuracao do problema.
+"""
 from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple

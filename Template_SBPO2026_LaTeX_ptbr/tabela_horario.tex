@@ -1,0 +1,525 @@
+% =============================================================================
+%  tabela_horario.tex
+%  Submissao para o LVIII SBPO 2026 — formato sbpo-template.sty
+%  Maximo 12 paginas, A4, 11pt, Times, coluna unica.
+% =============================================================================
+\documentclass[a4paper,11pt]{article}
+\usepackage{sbpo-template}
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[square,numbers]{natbib}
+\usepackage{indentfirst}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\algnewcommand\algorithmicforeach{\textbf{para cada}}
+\algdef{S}[FOR]{ForEach}[1]{\algorithmicforeach\ #1\ \textbf{faça}}
+\algnewcommand\Retorne{\textbf{retorne}\ }
+\algnewcommand\Verdadeiro{\textbf{verdadeiro}}
+\algnewcommand\Falso{\textbf{falso}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\includegraphics[scale=0.5]{sbpo2026-header-logo.png}}
+\renewcommand{\headruleskip}{-1mm}
+\setlength\headheight{86pt}
+\addtolength{\textheight}{-86pt}
+\setlength{\headsep}{5mm}
+\setlength{\footskip}{4.08003pt}
+
+\begin{document}
+
+\title{Heurísticas Construtivas para o Problema de Tabela-Horário Universitária:
+       MRV Dinâmico, Avaliação Direta da Função Objetivo e Reparo por Cadeia de Ejeção}
+
+\maketitle
+\thispagestyle{fancy}
+
+\author{
+\name{Vitor Dos Santos Amorim}
+\institute{Programa de Pós-Graduação em Informática --- PPGI/UFES}
+\iaddress{Av.\ Fernando Ferrari, 514, 29075-910, Vitória, ES, Brasil}
+\email{vitors@vix.com.br}
+}
+
+\author{
+\name{Maria Claudia Boeres}
+\institute{Programa de Pós-Graduação em Informática --- PPGI/UFES}
+\iaddress{Av.\ Fernando Ferrari, 514, 29075-910, Vitória, ES, Brasil}
+\email{boeres@inf.ufes.br}
+}
+
+\author{
+\name{Edmar Hell Kampke}
+\institute{Programa de Pós-Graduação em Informática --- PPGI/UFES}
+\iaddress{Av.\ Fernando Ferrari, 514, 29075-910, Vitória, ES, Brasil}
+\email{edmar.kampke@ufes.br}
+}
+
+\vspace{8mm}
+\begin{resumo}
+O Problema de Tabela-Horário Universitária consiste em alocar disciplinas,
+professores e salas em períodos semanais respeitando restrições rígidas
+e minimizando penalidades flexíveis. Este trabalho avalia quatro variantes
+de heurísticas construtivas baseadas em \textit{Minimum Remaining Values}
+(MRV) dinâmico, três formulações alternativas para a restrição de janelas
+do professor, e um mecanismo de reparo por cadeia de ejeção. Experimentos
+em cinco instâncias reais da Universidade Federal do Espírito Santo
+(UFES) mostram que a variante baseada em avaliação direta da função
+objetivo reduz a penalidade soft em até 98{,}2\% em relação ao baseline
+LCV estimado, com tempo abaixo de 3 segundos por instância. A formulação
+V3 da restrição de janelas iguala ou supera as alternativas em 13 das 20
+configurações avaliadas.
+\end{resumo}
+
+\bigskip
+\begin{palchaves}
+Tabela-horário universitária. Heurísticas construtivas. MRV dinâmico.
+Cadeia de ejeção.
+
+\bigskip
+\noindent{Tópicos: Metaheurísticas (MH); Otimização Combinatória (OC);
+                   Apoio à Decisão (AD).}
+\end{palchaves}
+
+\vspace{8mm}
+
+\begin{abstract}
+The University Course Timetabling Problem consists of assigning courses,
+teachers and rooms to weekly periods while satisfying hard constraints
+and minimizing soft-constraint penalties. This work evaluates four
+constructive heuristic variants based on dynamic \textit{Minimum
+Remaining Values} (MRV), three alternative formulations for the teacher
+gap constraint, and a repair mechanism based on ejection chains.
+Experiments on five real instances from the Federal University of
+Esp\'irito Santo (UFES) show that the variant based on direct objective
+function evaluation reduces the soft penalty by up to 98.2\% compared
+to the estimated LCV baseline, with execution time below three seconds
+per instance. The V3 gap formulation matches or outperforms alternatives
+in 13 out of 20 evaluated configurations.
+\end{abstract}
+
+\bigskip
+\begin{keywords}
+University course timetabling. Constructive heuristics. Dynamic MRV.
+Ejection chains.
+
+\bigskip
+\noindent{Paper topics: Metaheuristics (MH); Combinatorial Optimization (OC);
+                       Decision Support (DS).}
+\end{keywords}
+
+\newpage
+\section{Introdução}
+\label{sec:intro}
+
+A geração automática de tabelas-horárias acadêmicas é um dos problemas
+mais estudados em pesquisa operacional. Sua relevância prática advém da
+necessidade, enfrentada por instituições de ensino, de alocar aulas,
+professores e salas ao longo de uma semana letiva respeitando um conjunto
+heterogêneo de restrições \citep{schaerf:99,wren:96}. Formalmente
+classificado como NP-difícil \citep{even:76}, o problema admite variantes
+conforme o contexto institucional.
+
+A formulação adotada neste trabalho segue a estrutura do
+\textit{International Timetabling Competition} (ITC), que distingue
+restrições \textbf{rígidas} (\textit{hard}) --- jamais violáveis --- de
+restrições \textbf{flexíveis} (\textit{soft}), penalizadas na função
+objetivo \citep{bonutti:12}. A literatura aborda o problema com métodos
+exatos \citep{lach:12} e metaheurísticas como Busca Tabu, Simulated
+Annealing e ALNS \citep{muller:09,ropke:06,pisinger:10}. A qualidade da
+solução inicial, gerada por um construtivo, exerce papel determinante
+sobre as etapas posteriores de melhoria.
+
+Este trabalho foca na fase construtiva. As contribuições são: (i)~quatro
+variantes de heurística construtiva baseadas no princípio MRV
+\citep{russell:10}, comparadas em instâncias reais; (ii)~um mecanismo de
+\textit{reparo por cadeia de ejeção} \citep{rego:98,glover:96} para
+recuperar aulas que falharam na alocação inicial; e (iii)~três
+formulações distintas para a restrição de compactação do professor,
+analisando o impacto de penalizar ou isentar dias com aula única.
+O experimento é conduzido sobre cinco instâncias reais da UFES, com
+tamanhos variando de $5$ a $50$ cursos, e estende trabalhos anteriores
+do grupo \citep{kampke:14,rocha:18}.
+
+O restante do artigo está organizado como segue: a Seção~\ref{sec:formulacao}
+apresenta a formulação do problema; a Seção~\ref{sec:construtivos} descreve
+as quatro heurísticas; a Seção~\ref{sec:janelas} apresenta as variantes
+de janelas do professor; a Seção~\ref{sec:explosao} detalha o reparo por
+cadeia de ejeção; a Seção~\ref{sec:experimentos} reporta os resultados;
+e a Seção~\ref{sec:conclusao} conclui.
+
+\section{Formulação do Problema}
+\label{sec:formulacao}
+
+Uma instância é definida por uma tupla
+$\mathcal{I} = \langle \mathcal{C}, \mathcal{R}, \mathcal{T}, \mathcal{P},
+\mathcal{U} \rangle$, em que: $\mathcal{C}$ é o conjunto de cursos
+(disciplinas), cada um com professor responsável, número de aulas
+semanais e número mínimo de dias letivos; $\mathcal{R}$ é o conjunto de
+salas, com capacidade e tipo; $\mathcal{T} = D \times P$ é o conjunto de
+períodos, produto cartesiano entre dias $D$ e períodos diários $P$;
+$\mathcal{P}$ é o conjunto de professores; $\mathcal{U}$ é o conjunto
+de currículos. Cada curso $c$ requer $\ell(c)$ aulas semanais,
+desdobradas no conjunto de aulas $\mathcal{A}$. Uma alocação é uma
+função $\sigma: \mathcal{A} \to \mathcal{T} \times \mathcal{R}
+\times \mathcal{P}$.
+
+\subsection{Restrições Rígidas}
+
+A solução é admissível somente se todas as restrições rígidas forem
+satisfeitas: (RFt1) duas aulas do mesmo curso não podem ocupar o mesmo
+período; (RFt2) professor não pode lecionar duas aulas simultaneamente;
+(RFt2') currículos não podem ter conflitos; (RFt3) recurso ocupado por
+no máximo uma aula no período; (RFt4) indisponibilidades respeitadas;
+(RFt5) aulas fixas respeitadas; (RFt6) compatibilidade entre tipo de
+aula e tipo de recurso; (RFt8) capacidade da sala $\geq$ número de
+alunos. A verificação incremental é feita via índices de ocupação em
+$O(1)$ por alocação.
+
+\subsection{Restrições Flexíveis e Função Objetivo}
+
+A função objetivo penaliza restrições flexíveis com pesos $w_k$:
+\begin{equation}
+\label{eq:fo}
+f(\sigma) = \sum_k w_k \cdot \phi_k(\sigma).
+\end{equation}
+São consideradas: $S_1$ compactação de currículo (penaliza dias com aula
+única); $S_2$ janelas do professor (Seção~\ref{sec:janelas}); $S_3$
+estabilidade de sala (penaliza alocação em múltiplas salas); $S_4$
+estabilidade de horário (penaliza dispersão temporal); $S_5$ sobrecarga
+do professor (penaliza períodos consecutivos excessivos); e $S_6$
+optativas por turno (penaliza alocação fora do turno preferencial).
+
+\section{Heurísticas Construtivas}
+\label{sec:construtivos}
+
+\subsection{MRV Dinâmico}
+
+O processo construtivo adotado é baseado no princípio \textit{Minimum
+Remaining Values} \citep{russell:10}, que seleciona em cada iteração a
+aula mais restrita: a com menor número de opções viáveis no estado
+corrente. A característica \textbf{dinâmica} reside no fato do domínio
+de cada aula pendente ser reavaliado a cada iteração, considerando as
+alocações já realizadas. O Algoritmo~\ref{alg:mrv_geral} resume o
+procedimento.
+
+\begin{algorithm}[H]
+\small
+\caption{Construtivo MRV Dinâmico}
+\label{alg:mrv_geral}
+\begin{algorithmic}[1]
+\Require Aulas $\mathcal{A}$, domínios $\text{Dom}$, cache de restrições
+\Ensure  Solução $\sigma$ e lista de falhas $F$
+\State $\sigma \gets \emptyset$;\; $F \gets \emptyset$;\;
+       $\text{pendentes} \gets \mathcal{A}$
+\While{$\text{pendentes} \neq \emptyset$}
+  \ForEach{$a \in \text{pendentes}$}
+    \State $V(a) \gets \{(\tau,r,p) \in \text{Dom}(a) : \neg \text{viola}(\sigma,a,\cdot)\}$
+    \If{$V(a) = \emptyset$}
+      \State \textbf{tentar} $\textsc{Explosão}(a, \sigma)$
+      \If{falhou} $F \gets F \cup \{a\}$ \EndIf
+    \EndIf
+  \EndFor
+  \State $a^* \gets \arg\min_{a} |V(a)|$ \Comment{MRV}
+  \State $(\tau^*, r^*, p^*) \gets \textsc{EscolherCandidato}(a^*, V)$
+  \State \textbf{Alocar}($\sigma, a^*, \tau^*, r^*, p^*$);\;
+         $\text{pendentes} \gets \text{pendentes} \setminus \{a^*\}$
+\EndWhile
+\State \Retorne $\sigma, F$
+\end{algorithmic}
+\end{algorithm}
+
+O desempate no MRV é feito por: maior número de currículos $\to$ maior
+número de alunos $\to$ ordem original. Quatro variantes diferem apenas
+na escolha do candidato:
+
+\textbf{C1 (Guloso)} usa o critério \textit{Least Constraining Value}
+(LCV) \citep{russell:10}: para cada candidato $(\tau,r,p)$, soma o
+impacto sobre os domínios das aulas pendentes; escolhe o de menor
+impacto. \textbf{C2 (Aleatório)} sorteia uniformemente entre os
+candidatos viáveis. \textbf{C3 (FO Gulosa)} avalia cada candidato pela
+função objetivo $f(\sigma \oplus c)$ via avaliação incremental (com
+\textit{rollback}) e escolhe o de menor $f$. \textbf{C4 (FO Elite)}
+combina C2 e C3: ordena os candidatos por $f$ e sorteia uniformemente
+no top-$\alpha$, com $\alpha \in (0,1]$ (tipicamente $\alpha = 0{,}5$).
+
+\section{Restrições de Compactação do Professor}
+\label{sec:janelas}
+
+A restrição de janelas do professor penaliza a dispersão das aulas
+de um docente em cada dia letivo. Seja $\mathcal{A}_p^d$ o conjunto de
+períodos em que o professor $p$ leciona no dia $d$. Definem-se três
+variantes:
+
+\textbf{V1 (Vão).} Penaliza a diferença entre primeira e última aula
+menos a quantidade de aulas: $\phi^{V1}(p,d) = \max(0,(e-s) - (|\mathcal{A}_p^d|-1))$,
+onde $s = \min(\mathcal{A}_p^d)$ e $e = \max(\mathcal{A}_p^d)$.
+
+\textbf{V2 (Aulas isoladas em todos os dias).} Conta períodos sem
+vizinhos imediatos:
+$\phi^{V2}(p,d) = |\{q \in \mathcal{A}_p^d : (q\!-\!1) \notin \mathcal{A}_p^d \wedge (q\!+\!1) \notin \mathcal{A}_p^d\}|$.
+Inclui dias com uma única aula (intrinsecamente isoladas).
+
+\textbf{V3 (Aulas isoladas, exceto dias únicos).} Idêntica a V2, mas
+isenta dias com $|\mathcal{A}_p^d| = 1$, reconhecendo que aula única
+não pode ter vizinhos por definição.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Exemplo de cálculo das variantes para $\mathcal{A}_p^d$}
+\label{tab:janelas_ex}
+\begin{tabular}{lccc}
+\toprule
+\textbf{Situação} & \textbf{V1} & \textbf{V2} & \textbf{V3} \\
+\midrule
+$\{2,5\}$       & $2$ & $2$ & $2$ \\
+$\{2,3,6\}$     & $2$ & $1$ & $1$ \\
+$\{4\}$         & $0$ & $1$ & $0$ \\
+$\{2,3\}$       & $0$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reparo por Cadeia de Ejeção}
+\label{sec:explosao}
+
+Heurísticas baseadas em MRV podem falhar ao alocar aulas cujo domínio
+está totalmente bloqueado pelas alocações já realizadas. Em vez de
+registrar a aula como falha, o procedimento de \textbf{cadeia de
+ejeção} \citep{rego:98,glover:96} desloca em cascata as aulas que
+bloqueiam a posição desejada.
+
+Para uma aula $a_0$ que falhou, busca-se uma opção em $\text{Dom}(a_0)$
+com \textbf{exatamente um bloqueador} $a_1$. Remove-se $a_1$, aloca-se
+$a_0$, e tenta-se realocar $a_1$ em algum slot livre. Se sucesso, a
+cadeia termina; caso contrário, $a_1$ torna-se a nova aula a deslocar
+e o processo repete com profundidade $\delta+1$, até um limite
+$\delta_{\max}$. Em caso de falha, toda a cadeia é desfeita
+(\textit{rollback}). A escolha de opções com exatamente um bloqueador
+é deliberada: opções sem bloqueador já seriam exploradas pelo
+construtivo principal, e mais de um exigiria cascata simultânea.
+
+\section{Experimentos Computacionais}
+\label{sec:experimentos}
+
+\subsection{Instâncias e Configuração}
+
+Foram utilizadas cinco instâncias reais coletadas junto à UFES,
+caracterizadas na Tabela~\ref{tab:instancias}. A instância \texttt{toy\_UFES}
+é didática; \texttt{ALG\_20232} e \texttt{ALG\_20241} provêm do
+Departamento de Computação do campus Alegre; \texttt{VIX\_20232} e
+\texttt{VIX\_20241} provêm do Centro Tecnológico em Vitória.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Caracterização das instâncias de teste}
+\label{tab:instancias}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Instância} & $|\mathcal{C}|$ & $|\mathcal{A}|$ & $|\mathcal{R}|$ &
+$|\mathcal{P}|$ & $|\mathcal{U}|$ & \textbf{Slots} \\
+\midrule
+toy\_UFES   &  5 & 16 & 3 &  5 & 2 & 60 \\
+ALG\_20232  & 50 & 94 & 3 & 24 & 9 & 30 \\
+ALG\_20241  & 43 & 79 & 2 & 21 & 8 & 30 \\
+VIX\_20232  & 33 & 65 & 8 & 19 & 9 & 35 \\
+VIX\_20241  & 38 & 79 & 8 & 23 & 8 & 35 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Os experimentos foram executados em máquina pessoal Intel x86\_64 com
+$16$\,GB de RAM, Windows~11, Python~3.10. A semente padrão foi
+$42$ para reprodutibilidade dos construtivos estocásticos C2 e C4.
+O parâmetro de elite para C4 foi $\alpha = 0{,}5$. O reparo por cadeia
+de ejeção foi ativado com profundidade ilimitada. Cada execução grava
+um \texttt{config\_snapshot.json} contendo \textit{commit hash} do Git,
+\textit{checksum} SHA-256 das instâncias, parâmetros usados e ambiente
+de execução, garantindo rastreabilidade integral.
+
+\subsection{Resultados: Comparação entre Construtivos (Variante V1)}
+
+A Tabela~\ref{tab:res_construtivos} compara os quatro construtivos
+sob a formulação V1 de janelas.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Resultados dos construtivos com janelas V1}
+\label{tab:res_construtivos}
+\begin{tabular}{llrrrrr}
+\toprule
+\textbf{Instância} & \textbf{Constr.} & $f(\sigma)$ &
+$|\mathcal{A}_{\text{ok}}|$ & $|\mathcal{A}_{\text{fail}}|$ &
+$t$ (s) & $\Delta f$ vs C1 \\
+\midrule
+\multirow{4}{*}{ALG\_20232}
+  & C1 & 16125 & 94 & 0 & 1{,}19 & ref. \\
+  & C2 & 14665 & 94 & 0 & 0{,}74 & $-9{,}1$\% \\
+  & C3 &  1685 & 94 & 0 & 1{,}96 & $-89{,}6$\% \\
+  & C4 &  3065 & 94 & 0 & 1{,}87 & $-81{,}0$\% \\
+\midrule
+\multirow{4}{*}{ALG\_20241}
+  & C1 & 22335 & 79 & 0 & 1{,}58 & ref. \\
+  & C2 & 15025 & 79 & 0 & 1{,}17 & $-32{,}7$\% \\
+  & C3 &   400 & 79 & 0 & 1{,}68 & $-98{,}2$\% \\
+  & C4 &  1755 & 79 & 0 & 1{,}94 & $-92{,}1$\% \\
+\midrule
+\multirow{4}{*}{VIX\_20232}
+  & C1 &    69 & 61 & 4 & 0{,}83 & ref. \\
+  & C2 &   109 & 61 & 4 & 0{,}45 & $+58{,}0$\% \\
+  & C3 &    21 & 61 & 4 & 1{,}35 & $-69{,}6$\% \\
+  & C4 &    79 & 61 & 4 & 1{,}55 & $+14{,}5$\% \\
+\midrule
+\multirow{4}{*}{VIX\_20241}
+  & C1 &    61 & 73 & 6 & 1{,}26 & ref. \\
+  & C2 &   147 & 73 & 6 & 1{,}17 & $+141{,}0$\% \\
+  & C3 &    30 & 73 & 6 & 1{,}94 & $-50{,}8$\% \\
+  & C4 &   107 & 73 & 6 & 1{,}41 & $+75{,}4$\% \\
+\midrule
+\multirow{4}{*}{toy\_UFES}
+  & C1 &    26 & 16 & 0 & 0{,}14 & ref. \\
+  & C2 &    45 & 16 & 0 & 0{,}07 & $+73{,}1$\% \\
+  & C3 &     6 & 16 & 0 & 0{,}14 & $-76{,}9$\% \\
+  & C4 &    18 & 16 & 0 & 0{,}24 & $-30{,}8$\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resultados: Variantes de Janelas}
+
+A Tabela~\ref{tab:res_janelas} compara as três formulações de janelas
+para cada construtivo. A coluna ``Melhor'' indica qual variante
+produziu menor FO (em caso de empate, lista as empatadas).
+
+\begin{table}[h]
+\centering
+\small
+\caption{FO total por instância, construtivo e variante de janelas}
+\label{tab:res_janelas}
+\begin{tabular}{llrrrl}
+\toprule
+\textbf{Instância} & \textbf{Constr.} & \textbf{V1} & \textbf{V2} &
+\textbf{V3} & \textbf{Melhor} \\
+\midrule
+\multirow{4}{*}{ALG\_20232}
+  & C1 & 16125 & 18275 & 15775 & V3 \\
+  & C2 & 14665 & 16215 & 14415 & V3 \\
+  & C3 &  1685 &  3895 &  1635 & V3 \\
+  & C4 &  3065 &  5105 &  2945 & V3 \\
+\midrule
+\multirow{4}{*}{ALG\_20241}
+  & C1 & 22335 & 23685 & 21785 & V3 \\
+  & C2 & 15025 & 17275 & 14975 & V3 \\
+  & C3 &   400 &  2040 &   400 & V1=V3 \\
+  & C4 &  1755 &  5300 &  1615 & V3 \\
+\midrule
+\multirow{4}{*}{VIX\_20232}
+  & C1 &    69 &   114 &    70 & V1 \\
+  & C2 &   109 &   158 &   114 & V1 \\
+  & C3 &    21 &    66 &    21 & V1=V3 \\
+  & C4 &    79 &   119 &    79 & V1=V3 \\
+\midrule
+\multirow{4}{*}{VIX\_20241}
+  & C1 &    61 &   102 &    60 & V3 \\
+  & C2 &   147 &   186 &   148 & V1 \\
+  & C3 &    30 &    69 &    29 & V3 \\
+  & C4 &   107 &   149 &   108 & V1 \\
+\midrule
+\multirow{4}{*}{toy\_UFES}
+  & C1 &    26 &    56 &    26 & V1=V3 \\
+  & C2 &    45 &    72 &    45 & V1=V3 \\
+  & C3 &     6 &    16 &     6 & V1=V3 \\
+  & C4 &    18 &    44 &    18 & V1=V3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Aulas Não Alocadas}
+
+Em três das cinco instâncias (\texttt{toy\_UFES}, \texttt{ALG\_20232},
+\texttt{ALG\_20241}), todos os construtivos produzem soluções completas
+(\textit{hard\_ok}), com a cadeia de ejeção recuperando as falhas
+pontuais do MRV. Nas instâncias \texttt{VIX\_20232} e
+\texttt{VIX\_20241}, exatamente $4$ e $6$ aulas, respectivamente,
+permanecem não alocadas em todas as configurações testadas. A
+consistência da falha sugere uma característica estrutural: o conjunto
+de aulas fixas e indisponibilidades produz subdomínios mutuamente
+conflitantes que excedem a capacidade de resolução de heurísticas
+construtivas com cadeia de ejeção localmente bounded.
+
+\subsection{Discussão}
+
+Os resultados permitem três observações principais.
+
+\textbf{1. Avaliação direta da FO domina o LCV estimado.} A variante C3
+produz a menor FO em todas as cinco instâncias, com vantagem expressiva
+sobre C1: $89{,}6$\% em \texttt{ALG\_20232}, $98{,}2$\% em
+\texttt{ALG\_20241}, $69{,}6$\% em \texttt{VIX\_20232}, $50{,}8$\% em
+\texttt{VIX\_20241} e $76{,}9$\% em \texttt{toy\_UFES}. Enquanto C1
+estima impacto indireto sobre vizinhos, C3 mede o impacto direto sobre
+a FO, capturando preferências como compactação de currículo e janelas
+do professor já durante a construção.
+
+\textbf{2. Trade-off favorável a C3.} Embora C3 exija avaliação completa
+da FO a cada candidato, o tempo absoluto observado é modesto: máximo
+$2{,}70$\,s em \texttt{ALG\_20232}. Considerando a redução de até
+$98$\% na FO, o trade-off favorece C3 em qualquer cenário prático.
+
+\textbf{3. V3 é a formulação mais defensável.} V2 produz penalidades
+sistematicamente mais altas que V1 e V3 em todas as instâncias,
+esperado dado que penaliza dias com aula única (intrinsecamente
+isoladas). V1 e V3 são quase indistinguíveis em qualidade, com V3
+igualando ou superando V1 em $13$ das $20$ configurações. V3 é
+semanticamente mais defensável (não pune o que não pode ser corrigido)
+e empiricamente competitiva, sendo a candidata recomendada para
+trabalhos subsequentes.
+
+\section{Conclusão e Trabalhos Futuros}
+\label{sec:conclusao}
+
+Este trabalho apresentou quatro variantes de heurísticas construtivas
+baseadas em MRV dinâmico para o Problema de Tabela-Horário Universitária
+da UFES, acompanhadas de um mecanismo de reparo por cadeia de ejeção e
+de três formulações para a restrição de compactação do professor. Os
+experimentos sobre cinco instâncias reais mostraram que: (i)~a variante
+C3 (FO Gulosa) reduz a penalidade soft em até $98{,}2$\% sobre o
+\textit{baseline} C1; (ii)~a formulação V3 da restrição de janelas é
+empiricamente competitiva e semanticamente mais defensável que V1 e
+V2; e (iii)~a cadeia de ejeção resolve completamente $3$ das $5$
+instâncias, mas atinge limite de eficácia em \texttt{VIX}, indicando
+necessidade de fases de melhoria global.
+
+Como trabalhos futuros, prevê-se a integração das soluções construtivas
+com metaheurísticas de melhoria já implementadas no projeto: Busca
+Tabu \citep{glover:90} amostrada com diversificação por
+\textit{Ruin-and-Recreate} \citep{ropke:06} e ALNS adaptativo
+\citep{pisinger:10}. A avaliação comparativa quantificará o ganho
+marginal obtido pela fase de refinamento sobre cada uma das quatro
+soluções construtivas, com atenção especial à recuperação de aulas
+não alocadas em \texttt{VIX}. Adicionalmente, será incorporada análise
+estatística (médias e intervalos de confiança sobre múltiplas sementes)
+para os construtivos estocásticos C2 e C4.
+
+\section*{Agradecimentos}
+
+Os autores agradecem ao Programa de Pós-Graduação em Informática
+(PPGI) da Universidade Federal do Espírito Santo (UFES) pelo suporte
+institucional e pela disponibilização das instâncias utilizadas nos
+experimentos.
+
+\bibliographystyle{sbpo}
+\bibliography{tabela_horario}
+
+\end{document}

@@ -116,33 +116,71 @@ O projeto usa um construtivo guloso como ponto de partida, com heuristicas como:
 
 Depois da solucao inicial, o pipeline atual aplica Tabu Search e operadores auxiliares de melhora.
 
-## Como executar
+## Como instalar
 
-Com o ambiente virtual ativo ou chamando o Python do `.venv`:
+A fonte de verdade das dependencias e o `pyproject.toml`. Recomenda-se o
+gerenciador `uv` (substituto rapido para pip+virtualenv).
+
+### Instalacao com uv (recomendado)
+
+Instale o uv uma unica vez (siga https://docs.astral.sh/uv/getting-started/installation/),
+e depois, na raiz do projeto:
 
 ```bash
-python -m pip install -r requirements.txt
-python -m timetable.cli
+uv venv                              # cria .venv automaticamente
+uv pip install -e ".[dev]"           # instala o pacote em modo editavel + ferramentas de dev
 ```
 
-Para informar uma instancia especifica:
-
-```bash
-python -m timetable.cli data/instances/toy_UFES.ctt
-python -m timetable.cli data/instances/ALG_20241.txt
-```
-
-Se nenhum caminho for informado, o CLI usa por padrao:
-
-```text
-data/instances/ALG_20241.txt
-```
-
-No Windows, a forma mais direta costuma ser:
+No Windows / PowerShell, a sequencia equivalente e:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m timetable.cli
+uv venv
+uv pip install -e ".[dev]"
+```
+
+### Instalacao com pip (alternativa)
+
+```bash
+python -m venv .venv
+. .venv/bin/activate                 # Linux/macOS
+# .\.venv\Scripts\Activate.ps1       # Windows PowerShell
+pip install -e ".[dev]"
+```
+
+## Como executar
+
+Apos a instalacao em modo editavel, o comando `timetable` fica disponivel
+no PATH do ambiente virtual. Os tres comandos abaixo sao equivalentes:
+
+```bash
+timetable                                          # comando instalado
+python -m timetable.cli                            # via modulo
+python -m timetable.cli data/instances/toy_UFES.ctt
+```
+
+Sem argumento posicional, o CLI executa para todas as instancias listadas
+na constante `INSTANCIAS` em `timetable/cli.py`. Com argumento, executa
+so a instancia informada (modo override, util para testes rapidos).
+
+Flags uteis:
+
+```bash
+timetable --seed 123                  # muda a seed
+timetable --log-level DEBUG           # mais verbosidade
+timetable --elite 0.3                 # percentual de elite p/ fo_elite
+timetable --visualizar-construcao     # gera HTML do construtivo fo_gulosa_cpp
+```
+
+## Ferramentas de qualidade
+
+Apos `uv pip install -e ".[dev]"`:
+
+```bash
+pytest                                # testes (quando existirem)
+mypy timetable                        # verificacao de tipos
+black timetable scripts               # formatacao automatica
+isort timetable scripts               # ordena imports
+ruff check timetable scripts          # linter rapido
 ```
 
 ## Saidas geradas

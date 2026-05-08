@@ -1,3 +1,15 @@
+"""
+timetable.domain.recursos
+=========================
+
+Modelagem dos recursos fisicos (sala, laboratorio) e selecao daqueles
+elegiveis para cada aula.
+
+Um recurso possui tipo (sala comum, laboratorio de informatica, ...) e
+capacidade. A funcao recursos_eligiveis filtra o universo de recursos
+do problema mantendo so os compativeis com a aula em termos de tipo
+e capacidade - etapa essencial para limitar o dominio.
+"""
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Literal

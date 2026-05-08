@@ -33,7 +33,14 @@ htmlcov/
 .tox/
 
 # ---------- IDEs / editores ----------
-.vscode/
+# Versionamos so settings/launch/tasks do .vscode (uteis para o time).
+# Tudo o mais (caches locais, history etc.) e ignorado.
+.vscode/*
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+
 .idea/
 *.swp
 *.swo
@@ -73,6 +80,10 @@ data/saidas_construtivo/
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+
+# Pastas de build do latexmk
+IEEE-Transactions-LaTeX2/build/
+Template_SBPO2026_LaTeX_ptbr/build/
 
 # ---------- C++ legado (caso seja mantido em legacy/) ----------
 legacy/**/obj/

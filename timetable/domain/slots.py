@@ -1,3 +1,13 @@
+"""
+timetable.domain.slots
+======================
+
+Definicao da unidade temporal Slot (par dia x periodo) e geracao do
+conjunto completo de slots de uma instancia.
+
+Slots sao imutaveis e hashable - usados como chave em virtualmente todos
+os indices de conflito (cache hard, vizinhancas, exportacoes).
+"""
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterator, Tuple

@@ -1,3 +1,14 @@
+"""
+timetable.models.aula
+=====================
+
+Entidade Aula: ocorrencia atomica de um curso identificada por id_aula
+(ex.: TecCos#1, TecCos#2).
+
+Fica em models/ porque e uma estrutura de dados pura - sem logica de
+solucao, dominio ou avaliacao. E consumida por praticamente todos os
+modulos do pacote.
+"""
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import List

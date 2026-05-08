@@ -1,0 +1,13 @@
+{
+  // Extensoes recomendadas para este projeto. VSCode oferece instalar
+  // automaticamente ao abrir o repositorio.
+  "recommendations": [
+    "ms-python.python",            // suporte basico a Python
+    "ms-python.vscode-pylance",    // language server (autocomplete, tipos)
+    "ms-python.black-formatter",   // formatador black via pyproject.toml
+    "ms-python.isort",             // ordenacao de imports
+    "charliermarsh.ruff",          // linter rapido (deteta unused imports etc.)
+    "ms-python.mypy-type-checker", // type checking opcional
+    "tamasfe.even-better-toml"     // syntax highlight para pyproject.toml
+  ]
+}

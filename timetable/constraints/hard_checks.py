@@ -1,3 +1,24 @@
+"""
+timetable.constraints.hard_checks
+=================================
+
+Verificacao das restricoes obrigatorias (hard) do problema de tabela-horario.
+
+Para uma solucao (parcial ou completa) e uma alocacao candidata, expoe a
+funcao violacoes_hard, que devolve a lista de RFt (RFt1..RFt8) violadas.
+E consumida tanto pelo construtivo (durante a fase de insercao) quanto
+pelas vizinhancas da busca local.
+
+Restricoes cobertas:
+    RFt1: aulas do mesmo curso no mesmo slot
+    RFt2: professor com duas aulas simultaneas
+    RFt2 (curriculo): conflitos de horario entre disciplinas de um curriculo
+    RFt3: recurso usado por mais de uma aula no mesmo slot
+    RFt4: indisponibilidades (curso/recurso/professor)
+    RFt5: aulas fixas
+    RFt6: compatibilidade tipo de aula x tipo de recurso
+    RFt8: capacidade do recurso vs numero de alunos
+"""
 from __future__ import annotations
 
 from typing import List

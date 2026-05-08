@@ -7,9 +7,14 @@ Módulo simples de métricas e medição de tempo.
 
 from __future__ import annotations
 
+import logging
+
 import time
 from dataclasses import dataclass, field
 from typing import Dict
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -30,9 +35,9 @@ class Timer:
         self.tempos[nome] = duracao
 
     def resumo(self) -> None:
-        print("\n--- MÉTRICAS DE TEMPO ---")
+        logger.info("--- METRICAS DE TEMPO ---")
         for nome, tempo in self.tempos.items():
-            print(f"{nome:<30} {tempo:>8.4f} s")
+            logger.info(f"{nome:<30} {tempo:>8.4f} s")
 
     def as_dict(self) -> Dict[str, float]:
         return dict(self.tempos)

@@ -1,3 +1,19 @@
+"""
+timetable.evaluation.avaliador
+==============================
+
+Orquestrador da funcao objetivo (soft constraints).
+
+Recebe uma solucao e devolve a soma ponderada das penalidades soft, junto
+com o detalhamento por componente (SoftResult). Cada componente mora em
+um modulo proprio neste pacote (compactacao_curriculo, janelas_*,
+estabilidade_*, optativas_turno, sobrecarga_professor, ...), que o
+avaliador combina via combinar_softs.
+
+O parametro variante_janelas ("v1" | "v2" | "v3") seleciona qual das
+tres formulacoes da restricao de janelas do professor sera usada - util
+para experimentos comparativos.
+"""
 from __future__ import annotations
 
 from dataclasses import dataclass

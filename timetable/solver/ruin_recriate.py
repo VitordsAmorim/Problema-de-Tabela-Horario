@@ -1,4 +1,19 @@
+"""
+timetable.solver.ruin_recriate
+==============================
+
+Operador de "ruin & recreate" usado como mecanismo de diversificacao na
+Busca Tabu hibrida (ver timetable.solver.tabu_search) e tambem chamavel
+de forma standalone.
+
+Remove uma fracao (fracao_ruina) das aulas alocadas - possivelmente
+guiada por criterios de pior soft - e tenta reinseri-las usando o mesmo
+ordenamento de candidatos do construtivo. Devolve um ResultadoRuinRecriate
+com contadores uteis para analise.
+"""
 from __future__ import annotations
+
+import logging
 
 import random
 from dataclasses import dataclass
@@ -12,6 +27,9 @@ from timetable.parsing.parser_ctt import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
 from timetable.solver.candidatos import candidatos_ordenados
+
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -176,7 +194,7 @@ def ruin_and_recriate(
     ids_fora_final = sorted(ids_todas - set(sol.alocacoes.keys()))
 
     if config.debug:
-        print(
+        logger.info(
             "[RUIN_RECRIATE] "
             f"removidas={len(ids_removidas)} "
             f"reinseridas={len(ids_reinseridas)} "

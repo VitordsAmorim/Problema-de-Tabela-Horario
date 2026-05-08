@@ -59,6 +59,10 @@ iteração controlado, mesmo em instâncias grandes.
 
 from __future__ import annotations
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 import copy
 import random
 import time
@@ -650,7 +654,7 @@ def tabu_search(
         # Isso pode ocorrer se a solução for muito pequena ou o tenure muito alto.
         if melhor_acao is None:
             if debug:
-                print(f"{prefixo_log} it={it:03d} sem candidato")
+                logger.debug(f"{prefixo_log} it={it:03d} sem candidato")
             break
 
 
@@ -777,7 +781,7 @@ def tabu_search(
             melhoras_best += 1
 
         if debug and (it == 1 or it % debug_intervalo == 0 or it == iters or melhorou_best_global):
-            print(
+            logger.info(
                 f"{prefixo_log} it={it:03d} obj={aval_atual.objetivo:.4f} "
                 f"best={best_global.objetivo:.4f} tabu={len(tabu)}"
             )
@@ -872,7 +876,7 @@ def tabu_search(
             tabu.clear()
 
             if debug:
-                print(
+                logger.info(
                     f"{prefixo_log} it={it:03d} "
                     f"obj={aval_atual.objetivo:.4f} "
                     f"best={best_global.objetivo:.4f} "

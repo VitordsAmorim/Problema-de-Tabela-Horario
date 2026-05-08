@@ -1,3 +1,16 @@
+"""
+timetable.evaluation.janelas_professor (v1)
+===========================================
+
+Soft de janelas (intervalos vazios) na agenda do professor - variante v1.
+
+Definicao: penaliza, por dia, a quantidade de buracos entre a primeira
+e a ultima aula do professor. Formalmente: gaps = span_dia - qtd_aulas_dia.
+
+E a primeira formulacao implementada; mantida para comparacao historica
+nos experimentos. Veja janelas_professor_v2.py e _v3.py para formulacoes
+alternativas.
+"""
 from __future__ import annotations
 
 from typing import Any, Dict, List
