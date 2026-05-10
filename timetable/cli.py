@@ -9,7 +9,7 @@ para uma ou varias instancias.
 
   - Sem argumento posicional: executa para todas as instancias listadas em
     INSTANCIAS (constante no topo deste arquivo) e ao final gera o arquivo
-    consolidado outputs/experimentos/<run_id>/comparativo_instancias.xlsx.
+    consolidado outputs/experimentos/_consolidado/comparativo_instancias.xlsx.
   - Com argumento posicional: executa apenas para a instancia informada
     (modo override, util para testes rapidos). Nesse modo o XLSX consolidado
     nao e gerado (so faz sentido com varias instancias).
@@ -36,7 +36,6 @@ from timetable.utils.config_snapshot import criar_config_snapshot, salvar_config
 from timetable.utils.logging_setup import setup_logging
 from timetable.utils.random_utils import configurar_seed
 from timetable.utils.run_logger import gerar_run_id
-
 
 # ══════════════════════════════════════════════════════════════════════════════
 # CONFIGURACAO — edite aqui o que executar
@@ -176,10 +175,11 @@ def main() -> None:
     )
 
     # ── Snapshot de configuracao para reprodutibilidade ─────────────────
-    # Grava em outputs/experimentos/<run_id>/config_snapshot.json um
+    # Grava em outputs/experimentos/_consolidado/config_snapshot_ultimo.json um
     # registro completo: args, flags, parametros, hash do commit git,
     # versao do Python, plataforma e SHA-256 das instancias.
-    dir_run = raiz / "outputs" / "experimentos" / run_id
+    dir_experimentos_base = raiz / "outputs" / "experimentos"
+    dir_consolidado = dir_experimentos_base / "_consolidado"
     snapshot = criar_config_snapshot(
         run_id=run_id,
         seed=seed_utilizada,
@@ -206,7 +206,7 @@ def main() -> None:
             "PARAMETROS_EXPLOSAO": PARAMETROS_EXPLOSAO,
         },
     )
-    path_snapshot = salvar_config_snapshot(snapshot, dir_run / "config_snapshot.json")
+    path_snapshot = salvar_config_snapshot(snapshot, dir_consolidado / "config_snapshot_ultimo.json")
     print(f"Config snapshot          : {path_snapshot.relative_to(raiz)}")
 
     todas_linhas: List[dict] = []
@@ -224,10 +224,9 @@ def main() -> None:
 
     # XLSX consolidado cross-instance — apenas no modo lista (>= 2 instancias)
     if args.instancia is None and len(instancias_a_executar) >= 2:
-        # dir_run ja foi calculado acima na criacao do snapshot
         path_consolidado = exportar_comparativo_instancias(
             linhas=todas_linhas,
-            caminho_saida=dir_run / "comparativo_instancias.xlsx",
+            caminho_saida=dir_consolidado / "comparativo_instancias.xlsx",
             construtivos_ativos=construtivos_a_executar,
             variantes_ativas=VARIANTES_JANELAS,
         )

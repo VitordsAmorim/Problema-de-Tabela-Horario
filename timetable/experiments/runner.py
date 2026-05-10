@@ -220,7 +220,7 @@ def run_instance(
 
     dir_logs         = raiz / "outputs" / "logs"
     dir_logs.mkdir(parents=True, exist_ok=True)
-    dir_experimentos = raiz / "outputs" / "experimentos" / run_id / nome_instancia
+    dir_experimentos = raiz / "outputs" / "experimentos" / "instancias" / nome_instancia
 
     experimento = ExperimentLogger(
         run_id=f"{run_id}_{nome_instancia}",
@@ -522,7 +522,7 @@ def run_instance(
     experimento.iniciar_etapa("exportacao_xlsx")
     path_xlsx = exportar_experimento_xlsx(
         experimento, dir_experimentos,
-        caminho_arquivo=dir_experimentos / f"{run_id}_{nome_instancia}.xlsx",
+        caminho_arquivo=dir_experimentos / "experimento.xlsx",
         max_arquivos=1,
     )
     experimento.finalizar_etapa("exportacao_xlsx")
@@ -593,5 +593,4 @@ def run_instance(
     )
 
     return linhas_comparativo
-
 

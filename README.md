@@ -187,9 +187,8 @@ ruff check timetable scripts          # linter rapido
 
 Durante a execucao, o projeto pode gerar arquivos em:
 
-- `outputs/horarios_pdf/01_guloso`
-- `outputs/horarios_pdf/02_final`
-- `outputs/experimentos`
+- `outputs/experimentos/_consolidado`
+- `outputs/experimentos/instancias/<nome_instancia>`
 - `outputs/logs/runs`
 
 ## Estado atual
