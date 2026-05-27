@@ -68,41 +68,125 @@ PARAMETROS_EXPLOSAO = {
 }
 
 # ----------------------------------------------------------------------
-# ALNS (Adaptive Large Neighborhood Search)
+# ALNS — Kiefer et al. (2017) replicação fiel
+# ----------------------------------------------------------------------
+# A replicação dos parâmetros da Tabela 3 do artigo vive em
+# ``timetable.solver.alns_kiefer.parametros.PARAMETROS_ALNS_KIEFER`` e
+# é importada por ``timetable.solver.alns_kiefer``. Esses parâmetros
+# NÃO devem ser editados aqui — preservar valores publicados é parte
+# do protocolo de reprodutibilidade científica.
+#
+# Para usar:
+#   from timetable.solver.alns_kiefer import (
+#       alns_kiefer_search, PARAMETROS_ALNS_KIEFER,
+#       rodar_experimento_alns_kiefer,
+#   )
+# ----------------------------------------------------------------------
+
+# ----------------------------------------------------------------------
+# ALNS (Adaptive Large Neighborhood Search) — versão própria do projeto
 # ----------------------------------------------------------------------
 PARAMETROS_ALNS = {
-    # Número de iterações do ALNS
-    "iters": 200,
+    # Número máximo de iterações do ALNS (limite superior; pode encerrar
+    # antes via `max_iters_sem_melhoria` ou `tempo_max_s`).
+    "iters": 1500,
     # Fração de aulas destruídas por iteração
     "fracao_destroy": 0.18,
     # Mínimo de aulas destruídas por iteração
     "minimo_destroy": 3,
-    # Temperatura inicial do critério de aceitação (Simulated Annealing)
-    "temperatura_inicial": 5.0,
+    # ── Critério de aceitação (Simulated Annealing) ──────────────────────
+    # Temperatura inicial:
+    #   "fixo" → usa literalmente `temperatura_inicial` abaixo.
+    #   "auto" → calcula T₀ = -X · f(s₀) / ln(0.5) com X=fracao_piora_inicial,
+    #            garantindo que uma piora de X% sobre a FO inicial seja
+    #            aceita com prob ≈ 0.5 (Kirkpatrick generalizado).
+    "temperatura_inicial_modo": "auto",
+    "temperatura_inicial":      5.0,
+    "fracao_piora_inicial":     0.05,
     # Taxa de resfriamento geométrico por iteração
     "taxa_resfriamento": 0.97,
-    # Temperatura mínima (parada do resfriamento)
+    # Temperatura mínima (piso do resfriamento)
     "temperatura_minima": 0.05,
-    # Penalidade por aula não alocada no score de aceitação
+    # ── Penalidade por aulas não alocadas no score de aceitação ──────────
     "penalidade_nao_alocada": 1000.0,
-    # Fator de reação para atualização de pesos dos operadores
+    # ── Atualização adaptativa dos pesos (Ropke & Pisinger 2006) ─────────
+    # Fator de reação α na média ponderada.
     "reaction_factor": 0.20,
-    # Recompensa quando o operador gera melhor solução global
-    "reward_best": 8.0,
-    # Recompensa quando o operador melhora a solução corrente
-    "reward_improve": 4.0,
-    # Recompensa quando o operador é aceito (sem melhoria)
-    "reward_accept": 1.5,
-    # Penalidade quando o operador é rejeitado
-    "reward_reject": 0.5,
-    # Peso mínimo garantido para cada operador
-    "peso_minimo": 0.2,
-    # Tamanho da amostra para o operador worst_destroy
+    # Tamanho do segmento (iterações). >0 ativa o esquema R&P clássico
+    # (acumular dentro do segmento; atualizar no fim). 0 → EMA por iteração.
+    "tamanho_segmento": 100,
+    # ── Pontuação dos operadores (σ₁, σ₂, σ₃, σ₄) ────────────────────────
+    "reward_best":    8.0,   # melhorou o best global
+    "reward_improve": 4.0,   # melhorou a solução corrente
+    "reward_accept":  1.5,   # aceito pelo SA sem melhoria
+    "reward_reject":  0.5,   # rejeitado
+    # Peso mínimo garantido para cada operador.
+    # 0.0 = fiel ao artigo de Kiefer (sem piso). Operadores que nunca
+    # produzem score convergem assintoticamente para zero conforme
+    # w^(k) = (1-r)^k · w^(0), sendo "esquecidos" suavemente pela roleta.
+    # >0 mantém diversidade mínima às custas de desviar do artigo.
+    "peso_minimo": 0.0,
+    # ── Critério híbrido de parada (qualquer um ativa o break) ───────────
+    # Iterações consecutivas sem melhorar o best global; None desativa.
+    "max_iters_sem_melhoria": 500,
+    # Orçamento de tempo por chamada do ALNS (segundos); None desativa.
+    "tempo_max_s": 1200,
+    # ── Operador worst_destroy ───────────────────────────────────────────
+    # Tamanho da amostra para avaliar impacto sem custar O(N).
     "worst_sample_size": 12,
-    # Ativa prints de depuração durante a busca
+    # ── Debug / runtime ──────────────────────────────────────────────────
     "debug": False,
-    # Intervalo de iterações entre prints de progresso (quando debug=True)
     "debug_intervalo": 10,
-    # Aplica verificações extras de domínio no repair
     "checar_regras_de_dominio": True,
+
+    # =================================================================
+    # Features adaptativas inspiradas em Kiefer et al. (2017)
+    # =================================================================
+    # Todas opt-in. Para replicar o comportamento "estilo Kiefer", basta
+    # ativar as cinco. Defaults adaptados ao porte do projeto.
+    #
+    # (1) Destroy limit decrescente — Sec. 3.1.3 do artigo.
+    #     n_max parte de destroy_pct_inicial * total_aulas e decai até
+    #     ~n0_max/destroy_delta no fim da busca.
+    "destroy_limit_decrescente": True,
+    "destroy_pct_inicial":       0.30,  # 30% das aulas, regra ITC-2007 pequena
+    "destroy_delta":             3,
+
+    # (2) Penalidade adaptativa para inviabilidade — Sec. 3.1.5.
+    #     Substitui penalidade_nao_alocada constante; ajusta α a cada
+    #     iteração aceita.
+    "penalidade_adaptativa": True,
+    "penalidade_alpha":      1.001,
+    "penalidade_p_max":      None,   # None = estimar pelos pesos_soft
+
+    # (3) Normalização dos pesos pelo tempo médio dos operadores
+    #     (Sec. 3.1.1, Pisinger & Ropke 2007). Aplica-se só ao repair.
+    # O artigo (parágrafo "We decided to pick the 2-stage best operator")
+    # usa 2-stage best como referência t_ref. Mantemos fiel.
+    "normalizar_pesos_por_tempo":   True,
+    "operador_referencia_tempo":    "2stage_best_repair",
+
+    # (4) Reheats — Sec. 3.1.4. Após N iters sem melhora, T é reaquecida
+    #     E o destroy limit é restaurado ao valor inicial.
+    #     Default ajustado ao porte do projeto: artigo usa 60_000,
+    #     mas o ALNS aqui roda mais devagar e em menos iterações totais.
+    "reheat_ativo": True,
+    "reheat_iters": 1_500,
+    "reheat_psi":   0.04,
+
+    # (5) Esquema de scores Kiefer (σ1=30, σ2=15, σ3=18). Quando False,
+    #     usa reward_best/improve/accept/reject acima.
+    "usar_scores_kiefer": True,
+    "sigma1": 30.0,
+    "sigma2": 15.0,
+    "sigma3": 18.0,
+
+    # (6) Parametros dos novos operadores de reparo (Kiefer Alg. 4 e 5)
+    #     k = 5 (5-regret), ruido mu = 0.04 (no custo) e nu = 6 (na prioridade),
+    #     eta = 1.3 (suavizacao do 2-stage mean).
+    "repair_k_regret":          5,
+    "repair_noise_insercao":    0.04,
+    "repair_p_max_noise":       None,
+    "repair_eta":               1.3,
+    "repair_noise_prioridade":  6,
 }

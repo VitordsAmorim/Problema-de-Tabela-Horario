@@ -9,10 +9,24 @@ para uma ou varias instancias.
 
   - Sem argumento posicional: executa para todas as instancias listadas em
     INSTANCIAS (constante no topo deste arquivo) e ao final gera o arquivo
-    consolidado outputs/experimentos/_consolidado/comparativo_instancias.xlsx.
+    consolidado outputs/comparativo_instancias.xlsx.
   - Com argumento posicional: executa apenas para a instancia informada
     (modo override, util para testes rapidos). Nesse modo o XLSX consolidado
     nao e gerado (so faz sentido com varias instancias).
+
+Layout de saidas (outputs/):
+  outputs/
+    comparativo_instancias.xlsx     # cross-instance (multi-instancia)
+    config_snapshot_ultimo.json     # snapshot de configuracao do ultimo run
+    instancias/<nome_instancia>/    # artefatos POR instancia
+        experimento.xlsx            # detalhe da execucao (multiplas abas)
+        horarios.xlsx               # grades + aba "Analise FO"
+        analise_fo.pdf
+        horarios_por_sala.pdf
+        grades_curriculos.pdf
+        grades_professores.pdf
+    logs/runs/                      # 1 JSON por (run x instancia), com retencao
+    visualizacao_construcao/        # opcional (--visualizar-construcao)
 
 Exemplos:
     python -m timetable.cli                                   # todas em INSTANCIAS
@@ -26,6 +40,7 @@ Parametros de Tabu/ALNS ficam em timetable/solver/config.py.
 from __future__ import annotations
 
 import argparse
+import time
 from pathlib import Path
 from typing import List
 
@@ -58,19 +73,30 @@ INSTANCIAS: List[str] = [
 VARIANTES_JANELAS: List[str] = ["v1", "v2", "v3"]
 
 # Construtivos (True/False)
-EXECUTAR_GULOSO        = True
-EXECUTAR_ALEATORIO     = True
-EXECUTAR_FO_GULOSA_CPP = True
-EXECUTAR_FO_ELITE      = True
+EXECUTAR_GULOSO_RESTRICAO_MRV_LCV = True   # guloso orientado por restricao (MRV+LCV, det.)
+EXECUTAR_ALEATORIO                = True
+EXECUTAR_FO_GULOSA_CPP            = True
+EXECUTAR_FO_ELITE                 = True
 
 # Algoritmos de melhoria — desativados por padrao (parametros em solver/config.py)
 EXECUTAR_TABU_PURO    = False
 EXECUTAR_TABU_HIBRIDO = False
-EXECUTAR_ALNS         = False
+EXECUTAR_ALNS         = True   # ALNS habilitado nas rodadas comparativas
+
+# Como distribuir as rodadas ALNS entre construtivos quando EXECUTAR_ALNS=True:
+#   "todos"  → roda ALNS em cada par (variante x construtivo). Mais completo,
+#              gera 3 x 4 = 12 rodadas ALNS por instancia.
+#   "focado" → roda ALNS apenas no MELHOR construtivo de cada variante (3
+#              rodadas por instancia). Criterio: hard_ok primeiro, depois
+#              menos nao_alocadas, depois menor FO.
+#   "unico"  → roda ALNS apenas no melhor par global (1 rodada por instancia).
+#              Criterio: hard_ok primeiro, depois menos nao_alocadas, depois
+#              menor FO. Mais rapido; util durante desenvolvimento.
+ALNS_MODO: str = "unico"
 
 # Logs e exportacoes
 ENABLE_RUN_LOGS     = True   # Salva 1 JSON por instancia em outputs/logs/runs/
-GERAR_PDFS_HORARIOS = False  # PDFs/XLSX de horarios, grades e analise_fo (por instancia)
+GERAR_PDFS_HORARIOS = True   # PDFs/XLSX de horarios, grades e analise_fo (por instancia)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -113,10 +139,10 @@ def _parse_args(raiz: Path) -> argparse.Namespace:
 
 def _construtivos_ativos() -> List[str]:
     pares = [
-        ("guloso",        EXECUTAR_GULOSO),
-        ("aleatorio",     EXECUTAR_ALEATORIO),
-        ("fo_gulosa_cpp", EXECUTAR_FO_GULOSA_CPP),
-        ("fo_elite",      EXECUTAR_FO_ELITE),
+        ("guloso_restricao_mrv_lcv", EXECUTAR_GULOSO_RESTRICAO_MRV_LCV),
+        ("aleatorio",                EXECUTAR_ALEATORIO),
+        ("fo_gulosa_cpp",            EXECUTAR_FO_GULOSA_CPP),
+        ("fo_elite",                 EXECUTAR_FO_ELITE),
     ]
     ativos = [n for n, f in pares if f]
     if not ativos:
@@ -163,7 +189,13 @@ def main() -> None:
     print(f"Seed                     : {seed_utilizada}")
     print(f"Construtivos             : {', '.join(construtivos_a_executar)}")
     print(f"Variantes janelas        : {', '.join(VARIANTES_JANELAS)}")
+    print(f"ALNS                     : {'ligado' if EXECUTAR_ALNS else 'desligado'} (modo={ALNS_MODO})")
     print(f"Instancias ({len(instancias_a_executar)})         : {', '.join(p.name for p in instancias_a_executar)}")
+
+    if ALNS_MODO.lower().strip() not in ("todos", "focado", "unico"):
+        raise ValueError(
+            f"ALNS_MODO deve ser 'todos', 'focado' ou 'unico' (em cli.py); recebido: {ALNS_MODO!r}."
+        )
 
     cfg = ExperimentConfig(
         variantes_janelas=VARIANTES_JANELAS,
@@ -172,14 +204,14 @@ def main() -> None:
         executar_alns=EXECUTAR_ALNS,
         enable_run_logs=ENABLE_RUN_LOGS,
         gerar_pdfs_horarios=GERAR_PDFS_HORARIOS,
+        alns_modo=ALNS_MODO.lower().strip(),
     )
 
     # ── Snapshot de configuracao para reprodutibilidade ─────────────────
-    # Grava em outputs/experimentos/_consolidado/config_snapshot_ultimo.json um
-    # registro completo: args, flags, parametros, hash do commit git,
-    # versao do Python, plataforma e SHA-256 das instancias.
-    dir_experimentos_base = raiz / "outputs" / "experimentos"
-    dir_consolidado = dir_experimentos_base / "_consolidado"
+    # Grava em outputs/config_snapshot_ultimo.json um registro completo:
+    # args, flags, parametros, hash do commit git, versao do Python,
+    # plataforma e SHA-256 das instancias.
+    dir_outputs = raiz / "outputs"
     snapshot = criar_config_snapshot(
         run_id=run_id,
         seed=seed_utilizada,
@@ -190,13 +222,14 @@ def main() -> None:
         cli_constants={
             "INSTANCIAS": INSTANCIAS,
             "VARIANTES_JANELAS": VARIANTES_JANELAS,
-            "EXECUTAR_GULOSO": EXECUTAR_GULOSO,
+            "EXECUTAR_GULOSO_RESTRICAO_MRV_LCV": EXECUTAR_GULOSO_RESTRICAO_MRV_LCV,
             "EXECUTAR_ALEATORIO": EXECUTAR_ALEATORIO,
             "EXECUTAR_FO_GULOSA_CPP": EXECUTAR_FO_GULOSA_CPP,
             "EXECUTAR_FO_ELITE": EXECUTAR_FO_ELITE,
             "EXECUTAR_TABU_PURO": EXECUTAR_TABU_PURO,
             "EXECUTAR_TABU_HIBRIDO": EXECUTAR_TABU_HIBRIDO,
             "EXECUTAR_ALNS": EXECUTAR_ALNS,
+            "ALNS_MODO": ALNS_MODO,
             "ENABLE_RUN_LOGS": ENABLE_RUN_LOGS,
             "GERAR_PDFS_HORARIOS": GERAR_PDFS_HORARIOS,
         },
@@ -206,8 +239,10 @@ def main() -> None:
             "PARAMETROS_EXPLOSAO": PARAMETROS_EXPLOSAO,
         },
     )
-    path_snapshot = salvar_config_snapshot(snapshot, dir_consolidado / "config_snapshot_ultimo.json")
+    path_snapshot = salvar_config_snapshot(snapshot, dir_outputs / "config_snapshot_ultimo.json")
     print(f"Config snapshot          : {path_snapshot.relative_to(raiz)}")
+
+    t_inicio_total = time.perf_counter()
 
     todas_linhas: List[dict] = []
     for caminho in instancias_a_executar:
@@ -226,11 +261,16 @@ def main() -> None:
     if args.instancia is None and len(instancias_a_executar) >= 2:
         path_consolidado = exportar_comparativo_instancias(
             linhas=todas_linhas,
-            caminho_saida=dir_consolidado / "comparativo_instancias.xlsx",
+            caminho_saida=dir_outputs / "comparativo_instancias.xlsx",
             construtivos_ativos=construtivos_a_executar,
             variantes_ativas=VARIANTES_JANELAS,
         )
         print(f"\nComparativo consolidado: {path_consolidado}")
+
+    tempo_total_min = (time.perf_counter() - t_inicio_total) / 60
+    alns_desc = f"ALNS={ALNS_MODO}" if EXECUTAR_ALNS else "ALNS=desligado"
+    print(f"\nInstâncias: {', '.join(p.name for p in instancias_a_executar)} | Variantes: {', '.join(VARIANTES_JANELAS)} | {alns_desc}")
+    print(f"Tempo total: {tempo_total_min:.1f} min")
 
     print("\nConcluido.")
 

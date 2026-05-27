@@ -100,7 +100,7 @@ constructive heuristic variants based on dynamic \textit{Minimum
 Remaining Values} (MRV), three alternative formulations for the teacher
 gap constraint, and a repair mechanism based on ejection chains.
 Experiments on five real instances from the Federal University of
-Esp\'irito Santo (UFES) show that the variant based on direct objective
+Espírito Santo (UFES) show that the variant based on direct objective
 function evaluation reduces the soft penalty by up to 98.2\% compared
 to the estimated LCV baseline, with execution time below three seconds
 per instance. The V3 gap formulation matches or outperforms alternatives
@@ -155,6 +155,7 @@ apresenta a formulação do problema; a Seção~\ref{sec:construtivos} descreve
 as quatro heurísticas; a Seção~\ref{sec:janelas} apresenta as variantes
 de janelas do professor; a Seção~\ref{sec:explosao} detalha o reparo por
 cadeia de ejeção; a Seção~\ref{sec:experimentos} reporta os resultados;
+a Seção~\ref{sec:melhoria} apresenta as metaheurísticas de melhoria;
 e a Seção~\ref{sec:conclusao} conclui.
 
 \section{Formulação do Problema}
@@ -162,7 +163,7 @@ e a Seção~\ref{sec:conclusao} conclui.
 
 Uma instância é definida por uma tupla
 $\mathcal{I} = \langle \mathcal{C}, \mathcal{R}, \mathcal{T}, \mathcal{P},
-\mathcal{U} \rangle$, em que: $\mathcal{C}$ é o conjunto de cursos
+\mathcal{U} \rangle$, onde: $\mathcal{C}$ é o conjunto de cursos
 (disciplinas), cada um com professor responsável, número de aulas
 semanais e número mínimo de dias letivos; $\mathcal{R}$ é o conjunto de
 salas, com capacidade e tipo; $\mathcal{T} = D \times P$ é o conjunto de
@@ -176,14 +177,20 @@ função $\sigma: \mathcal{A} \to \mathcal{T} \times \mathcal{R}
 \subsection{Restrições Rígidas}
 
 A solução é admissível somente se todas as restrições rígidas forem
-satisfeitas: (RFt1) duas aulas do mesmo curso não podem ocupar o mesmo
-período; (RFt2) professor não pode lecionar duas aulas simultaneamente;
-(RFt2') currículos não podem ter conflitos; (RFt3) recurso ocupado por
-no máximo uma aula no período; (RFt4) indisponibilidades respeitadas;
-(RFt5) aulas fixas respeitadas; (RFt6) compatibilidade entre tipo de
-aula e tipo de recurso; (RFt8) capacidade da sala $\geq$ número de
-alunos. A verificação incremental é feita via índices de ocupação em
-$O(1)$ por alocação.
+satisfeitas:
+\begin{enumerate}
+  \item \textbf{(RFt1)} Duas aulas do mesmo curso não podem ocupar o mesmo período.
+  \item \textbf{(RFt2)} Professor não pode lecionar duas aulas simultaneamente;
+        currículos não podem ter conflitos de horário.
+  \item \textbf{(RFt3)} Recurso ocupado por no máximo uma aula no período.
+  \item \textbf{(RFt4)} Indisponibilidades respeitadas;
+        aulas fixas respeitadas.
+  \item \textbf{(RFt5)} Compatibilidade entre tipo de aula e tipo de recurso;
+        capacidade da sala $\geq$ número de alunos.
+\end{enumerate}
+A verificação incremental é feita via índices de ocupação
+($\text{ocupado\_recurso}$, $\text{ocupado\_professor}$,
+$\text{ocupado\_curriculo}$) em $O(1)$ por alocação.
 
 \subsection{Restrições Flexíveis e Função Objetivo}
 
@@ -193,11 +200,11 @@ A função objetivo penaliza restrições flexíveis com pesos $w_k$:
 f(\sigma) = \sum_k w_k \cdot \phi_k(\sigma).
 \end{equation}
 São consideradas: $S_1$ compactação de currículo (penaliza dias com aula
-única); $S_2$ janelas do professor (Seção~\ref{sec:janelas}); $S_3$
-estabilidade de sala (penaliza alocação em múltiplas salas); $S_4$
-estabilidade de horário (penaliza dispersão temporal); $S_5$ sobrecarga
-do professor (penaliza períodos consecutivos excessivos); e $S_6$
-optativas por turno (penaliza alocação fora do turno preferencial).
+única no currículo); $S_2$ janelas do professor (Seção~\ref{sec:janelas});
+$S_3$ estabilidade de sala (penaliza alocação em múltiplas salas);
+$S_4$ estabilidade de horário (penaliza dispersão temporal); $S_5$
+sobrecarga do professor (penaliza períodos consecutivos excessivos); e
+$S_6$ optativas por turno (penaliza alocação fora do turno preferencial).
 
 \section{Heurísticas Construtivas}
 \label{sec:construtivos}
@@ -205,16 +212,16 @@ optativas por turno (penaliza alocação fora do turno preferencial).
 \subsection{MRV Dinâmico}
 
 O processo construtivo adotado é baseado no princípio \textit{Minimum
-Remaining Values} \citep{russell:10}, que seleciona em cada iteração a
-aula mais restrita: a com menor número de opções viáveis no estado
-corrente. A característica \textbf{dinâmica} reside no fato do domínio
-de cada aula pendente ser reavaliado a cada iteração, considerando as
-alocações já realizadas. O Algoritmo~\ref{alg:mrv_geral} resume o
-procedimento.
+Remaining Values} (MRV) \citep{russell:10}, que seleciona em cada
+iteração a aula mais restrita: a com menor número de opções viáveis no
+estado corrente. A característica \textbf{dinâmica} reside no fato de
+o domínio de cada aula pendente ser reavaliado a cada iteração,
+considerando as alocações já realizadas. O Algoritmo~\ref{alg:mrv_geral}
+resume o procedimento.
 
 \begin{algorithm}[H]
 \small
-\caption{Construtivo MRV Dinâmico}
+\caption{Construtivo MRV Dinâmico (visão geral)}
 \label{alg:mrv_geral}
 \begin{algorithmic}[1]
 \Require Aulas $\mathcal{A}$, domínios $\text{Dom}$, cache de restrições
@@ -222,15 +229,24 @@ procedimento.
 \State $\sigma \gets \emptyset$;\; $F \gets \emptyset$;\;
        $\text{pendentes} \gets \mathcal{A}$
 \While{$\text{pendentes} \neq \emptyset$}
+  \State $\text{válidos} \gets \emptyset$;\; $\text{prox} \gets \emptyset$
   \ForEach{$a \in \text{pendentes}$}
-    \State $V(a) \gets \{(\tau,r,p) \in \text{Dom}(a) : \neg \text{viola}(\sigma,a,\cdot)\}$
+    \State $V(a) \gets \{(\tau,r,p) \in \text{Dom}(a) \mid \neg \text{viola}(\sigma,a,\tau,r,p)\}$
     \If{$V(a) = \emptyset$}
       \State \textbf{tentar} $\textsc{Explosão}(a, \sigma)$
+             \Comment{Seção~\ref{sec:explosao}}
       \If{falhou} $F \gets F \cup \{a\}$ \EndIf
+    \Else
+      \State $\text{válidos}[a] \gets V(a)$;\;
+             $\text{prox} \gets \text{prox} \cup \{a\}$
     \EndIf
   \EndFor
-  \State $a^* \gets \arg\min_{a} |V(a)|$ \Comment{MRV}
-  \State $(\tau^*, r^*, p^*) \gets \textsc{EscolherCandidato}(a^*, V)$
+  \State $\text{pendentes} \gets \text{prox}$
+  \If{$\text{pendentes} = \emptyset$} \textbf{break} \EndIf
+  \State $a^* \gets \arg\min_{a} |\text{válidos}[a]|$
+         \Comment{MRV: menor domínio viável}
+  \State $(\tau^*, r^*, p^*) \gets \textsc{EscolherCandidato}(a^*, \text{válidos})$
+         \Comment{varia por variante}
   \State \textbf{Alocar}($\sigma, a^*, \tau^*, r^*, p^*$);\;
          $\text{pendentes} \gets \text{pendentes} \setminus \{a^*\}$
 \EndWhile
@@ -239,18 +255,105 @@ procedimento.
 \end{algorithm}
 
 O desempate no MRV é feito por: maior número de currículos $\to$ maior
-número de alunos $\to$ ordem original. Quatro variantes diferem apenas
-na escolha do candidato:
+número de alunos $\to$ ordem original de expansão. Isso garante
+que aulas de disciplinas compartilhadas por múltiplos currículos sejam
+priorizadas. As quatro variantes diferem apenas na função
+\textsc{EscolherCandidato}:
 
-\textbf{C1 (Guloso)} usa o critério \textit{Least Constraining Value}
-(LCV) \citep{russell:10}: para cada candidato $(\tau,r,p)$, soma o
-impacto sobre os domínios das aulas pendentes; escolhe o de menor
-impacto. \textbf{C2 (Aleatório)} sorteia uniformemente entre os
-candidatos viáveis. \textbf{C3 (FO Gulosa)} avalia cada candidato pela
-função objetivo $f(\sigma \oplus c)$ via avaliação incremental (com
-\textit{rollback}) e escolhe o de menor $f$. \textbf{C4 (FO Elite)}
-combina C2 e C3: ordena os candidatos por $f$ e sorteia uniformemente
-no top-$\alpha$, com $\alpha \in (0,1]$ (tipicamente $\alpha = 0{,}5$).
+\subsection{Variante C1: LCV Aproximado (Guloso)}
+
+Para cada candidato $(\tau,r,p)$ de $a^*$, computa-se o impacto estimado
+sobre os domínios das aulas pendentes:
+\begin{equation}
+  \text{impacto}(\tau,r,p) = \sum_{a \in \text{pend.}\setminus\{a^*\}}
+    \bigl|\{c \in V(a) : \text{conflita}(\tau,r,p,c)\}\bigr|.
+\end{equation}
+O candidato com menor impacto é selecionado (\textit{Least Constraining
+Value} --- LCV). Esta variante é determinística e serve como
+\textit{baseline}.
+
+\subsection{Variante C2: Seleção Aleatória}
+
+Sorteia uniformemente entre os candidatos viáveis, mantendo o mesmo MRV
+dinâmico. Possibilita múltiplas execuções com sementes distintas para
+estimar a variabilidade natural da qualidade construtiva.
+
+\subsection{Variante C3: Menor Impacto na Função Objetivo}
+
+Cada candidato é avaliado pela contribuição \textbf{real} à FO parcial,
+usando avaliação incremental com \textit{rollback}:
+
+\begin{equation}
+  (\tau^*, r^*, p^*) = \arg\min_{(\tau,r,p) \in V(a^*)}
+    f\bigl(\sigma \cup \{(a^*, \tau, r, p)\}\bigr).
+\end{equation}
+
+O Algoritmo~\ref{alg:c3_fo_gulosa} formaliza o procedimento.
+
+\begin{algorithm}[H]
+\small
+\caption{Variante C3 — Escolha de candidato pela FO}
+\label{alg:c3_fo_gulosa}
+\begin{algorithmic}[1]
+\Require Aula $a^*$, candidatos $V(a^*)$, solução $\sigma$, avaliador $\mathcal{F}$
+\Ensure  Candidato $(\tau^*, r^*, p^*)$ de menor impacto na FO
+\State $\mathcal{S} \gets [\,]$
+\ForEach{$(\tau, r, p) \in V(a^*)$}
+  \State $\sigma' \gets \sigma \oplus (a^*, \tau, r, p)$
+         \Comment{alocação tentativa}
+  \State $f' \gets \mathcal{F}(\sigma')$
+         \Comment{avaliação incremental}
+  \State $\sigma \gets \sigma' \ominus (a^*, \tau, r, p)$
+         \Comment{rollback}
+  \State $\mathcal{S}.\text{append}(f', \tau, r, p)$
+\EndFor
+\State Ordene $\mathcal{S}$ por $f'$ crescente; desempate por sorteio
+\State \Retorne $(\tau^*, r^*, p^*) \gets \mathcal{S}[0].(\tau,r,p)$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Variante C4: Seleção Elite pela Função Objetivo}
+
+Combina C2 e C3: os candidatos são ordenados por $f$ e o candidato final
+é sorteado \textbf{uniformemente no top-$\alpha$} dos melhores:
+
+\begin{algorithm}[H]
+\small
+\caption{Variante C4 — Seleção elite pela FO}
+\label{alg:c4_fo_elite}
+\begin{algorithmic}[1]
+\Require Aula $a^*$, candidatos $V(a^*)$, $\sigma$, $\mathcal{F}$,
+         fração elite $\alpha \in (0,1]$
+\Ensure  Candidato sorteado dentro do top-$\alpha$
+\State $\mathcal{S} \gets$ ordenar $V(a^*)$ por
+       $\mathcal{F}(\sigma \oplus c)$ crescente \Comment{como em C3}
+\State $k \gets \max(1,\lfloor \alpha \cdot |\mathcal{S}| \rfloor)$;\;
+       $\mathcal{E} \gets \mathcal{S}[0..k{-}1]$
+\State \Retorne $\text{EscolhaUniforme}(\mathcal{E})$
+\end{algorithmic}
+\end{algorithm}
+
+Com $\alpha = 1$ a variante equivale a C2; com $\alpha \to 0$ equivale a
+C3. O componente estocástico de C4 pode ser explorado em estratégias
+\textit{multi-start} para diversificação. A Tabela~\ref{tab:construtivos}
+resume as quatro variantes.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Resumo das quatro variantes construtivas}
+\label{tab:construtivos}
+\begin{tabular}{clll}
+\toprule
+\textbf{Var.} & \textbf{Nome} & \textbf{Critério de escolha} & \textbf{Tipo} \\
+\midrule
+C1 & Guloso (LCV)  & Menor impacto estimado nos vizinhos & Det.\ \\
+C2 & Aleatório     & Uniforme entre candidatos viáveis   & Est.\ \\
+C3 & FO Gulosa     & Menor impacto real na FO            & Det.\ \\
+C4 & FO Elite      & Aleatório dentro do top-$\alpha$    & Est.\ \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Restrições de Compactação do Professor}
 \label{sec:janelas}
@@ -261,17 +364,32 @@ períodos em que o professor $p$ leciona no dia $d$. Definem-se três
 variantes:
 
 \textbf{V1 (Vão).} Penaliza a diferença entre primeira e última aula
-menos a quantidade de aulas: $\phi^{V1}(p,d) = \max(0,(e-s) - (|\mathcal{A}_p^d|-1))$,
+menos a quantidade de aulas:
+\begin{equation}
+\label{eq:v1}
+  \phi_{S_2}^{V1}(p,d) = \max\bigl(0,\;(e-s)-(|\mathcal{A}_p^d|-1)\bigr),
+\end{equation}
 onde $s = \min(\mathcal{A}_p^d)$ e $e = \max(\mathcal{A}_p^d)$.
+Um professor com aulas em $\{2,3,6\}$ recebe penalidade $(6-2)-2=2$.
 
 \textbf{V2 (Aulas isoladas em todos os dias).} Conta períodos sem
 vizinhos imediatos:
-$\phi^{V2}(p,d) = |\{q \in \mathcal{A}_p^d : (q\!-\!1) \notin \mathcal{A}_p^d \wedge (q\!+\!1) \notin \mathcal{A}_p^d\}|$.
+\begin{equation}
+\label{eq:v2}
+  \phi_{S_2}^{V2}(p,d) = \bigl|\{q \in \mathcal{A}_p^d : (q\!-\!1) \notin \mathcal{A}_p^d
+    \wedge (q\!+\!1) \notin \mathcal{A}_p^d\}\bigr|.
+\end{equation}
 Inclui dias com uma única aula (intrinsecamente isoladas).
 
 \textbf{V3 (Aulas isoladas, exceto dias únicos).} Idêntica a V2, mas
-isenta dias com $|\mathcal{A}_p^d| = 1$, reconhecendo que aula única
-não pode ter vizinhos por definição.
+isenta dias com $|\mathcal{A}_p^d| = 1$:
+\begin{equation}
+\label{eq:v3}
+  \phi_{S_2}^{V3}(p,d) = \begin{cases}
+    0 & \text{se } |\mathcal{A}_p^d| = 1, \\
+    \phi_{S_2}^{V2}(p,d) & \text{caso contrário.}
+  \end{cases}
+\end{equation}
 
 \begin{table}[h]
 \centering
@@ -280,18 +398,27 @@ não pode ter vizinhos por definição.
 \label{tab:janelas_ex}
 \begin{tabular}{lccc}
 \toprule
-\textbf{Situação} & \textbf{V1} & \textbf{V2} & \textbf{V3} \\
+\textbf{Situação} & \textbf{V1 (vão)} & \textbf{V2 (isol.)} & \textbf{V3 (isenção)} \\
 \midrule
-$\{2,5\}$       & $2$ & $2$ & $2$ \\
-$\{2,3,6\}$     & $2$ & $1$ & $1$ \\
-$\{4\}$         & $0$ & $1$ & $0$ \\
-$\{2,3\}$       & $0$ & $0$ & $0$ \\
+$\{2,5\}$         & $(5-2)-1=2$ & $2$ & $2$ \\
+$\{2,3,6\}$       & $(6-2)-2=2$ & $1$ & $1$ \\
+$\{4\}$           & $0$         & $1$ & $0$ \\
+$\{2,3\}$         & $0$         & $0$ & $0$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\subsection*{Discussão}
+As três variantes de janelas, combinadas com as quatro heurísticas
+construtivas, resultam em $4 \times 3 = 12$ configurações experimentais
+avaliadas na Seção~\ref{sec:experimentos}. V2 tende a produzir penalidades
+sistematicamente maiores que V1 e V3 por penalizar dias com aula única,
+situação inevitável em muitas instâncias reais.
+
 \section{Reparo por Cadeia de Ejeção}
 \label{sec:explosao}
+
+\subsection{Motivação}
 
 Heurísticas baseadas em MRV podem falhar ao alocar aulas cujo domínio
 está totalmente bloqueado pelas alocações já realizadas. Em vez de
@@ -299,15 +426,62 @@ registrar a aula como falha, o procedimento de \textbf{cadeia de
 ejeção} \citep{rego:98,glover:96} desloca em cascata as aulas que
 bloqueiam a posição desejada.
 
-Para uma aula $a_0$ que falhou, busca-se uma opção em $\text{Dom}(a_0)$
-com \textbf{exatamente um bloqueador} $a_1$. Remove-se $a_1$, aloca-se
-$a_0$, e tenta-se realocar $a_1$ em algum slot livre. Se sucesso, a
-cadeia termina; caso contrário, $a_1$ torna-se a nova aula a deslocar
-e o processo repete com profundidade $\delta+1$, até um limite
-$\delta_{\max}$. Em caso de falha, toda a cadeia é desfeita
-(\textit{rollback}). A escolha de opções com exatamente um bloqueador
-é deliberada: opções sem bloqueador já seriam exploradas pelo
-construtivo principal, e mais de um exigiria cascata simultânea.
+\subsection{Princípio}
+
+Para uma aula $a_0$ que falhou, o algoritmo busca opções em
+$\text{Dom}(a_0)$ com \textbf{exatamente um bloqueador} $a_1$:
+(i)~remove $a_1$, aloca $a_0$; (ii)~se $a_1$ encontra slot livre,
+sucesso; (iii)~caso contrário, $a_1$ torna-se a nova aula a deslocar e
+o processo repete com profundidade $\delta + 1$. Se o limite $\delta_{\max}$
+é atingido ou não existem candidatos com exatamente um bloqueador, toda
+a cadeia é desfeita (\textit{rollback}).
+
+A escolha de opções com exatamente um bloqueador é deliberada: opções
+sem bloqueador seriam exploradas diretamente pelo construtivo; opções com
+dois ou mais bloqueadores exigiriam cascata simultânea, aumentando a
+complexidade combinatória de forma não controlada.
+
+O Algoritmo~\ref{alg:explosao} formaliza o procedimento.
+
+\begin{algorithm}[H]
+\small
+\caption{Reparo por Cadeia de Ejeção}
+\label{alg:explosao}
+\begin{algorithmic}[1]
+\Require Aula $a_0$, solução $\sigma$, domínios $\text{Dom}$,
+         limite $\delta_{\max}$ ($\infty$ se ilimitado)
+\Ensure  $\sigma$ modificada (sucesso) \textbf{ou} $\sigma$ inalterada (falha)
+\State $\text{passos} \gets [\,]$;\; $\text{visit} \gets \emptyset$;\;
+       $a_{\text{cur}} \gets a_0$
+\While{\Verdadeiro}
+  \If{$|\text{passos}| \geq \delta_{\max}$}
+    \State \textbf{Rollback}(passos, $\sigma$); \Retorne \Falso
+  \EndIf
+  \State $\mathcal{K} \gets \{(\tau,r,p,b) \in \text{Dom}(a_{\text{cur}})
+    \mid |\text{Bloq}(\sigma,\tau,r,p)| = 1 \wedge (\tau,r) \notin \text{visit}\}$
+  \If{$\mathcal{K} = \emptyset$}
+    \State \textbf{Rollback}(passos, $\sigma$); \Retorne \Falso
+  \EndIf
+  \State $(\tau^*,r^*,p^*,a_b) \gets \text{EscolhaAleatória}(\mathcal{K})$;\;
+         $\text{visit} \gets \text{visit} \cup \{(\tau^*,r^*)\}$
+  \State \textbf{Desalocar}$(\sigma, a_b)$;\;
+         \textbf{Alocar}$(\sigma, a_{\text{cur}}, \tau^*, r^*, p^*)$;\;
+         $\text{passos}.\text{append}(\ldots)$
+  \State $(\tau_L, r_L, p_L) \gets \text{SlotLivre}(\sigma, a_b, \text{visit})$
+  \If{$(\tau_L, r_L, p_L) \neq \bot$}
+    \State \textbf{Alocar}$(\sigma, a_b, \tau_L, r_L, p_L)$;\; \Retorne \Verdadeiro
+  \EndIf
+  \State $a_{\text{cur}} \gets a_b$
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Configuração}
+
+A profundidade máxima $\delta_{\max}$ é configurável: $\infty$ (padrão,
+sem limite); $k$ fixo; ou $\lfloor |\mathcal{A}| \cdot \lambda \rfloor$
+(proporcional ao total de aulas, com fator $\lambda$ ajustável).
+Nos experimentos, utilizou-se $\delta_{\max} = \infty$.
 
 \section{Experimentos Computacionais}
 \label{sec:experimentos}
@@ -337,16 +511,22 @@ VIX\_20232  & 33 & 65 & 8 & 19 & 9 & 35 \\
 VIX\_20241  & 38 & 79 & 8 & 23 & 8 & 35 \\
 \bottomrule
 \end{tabular}
+
+\smallskip
+\footnotesize
+\textit{Notas:} as instâncias \texttt{ALG} usam $|D|{=}5$ dias $\times$
+$|P|{=}6$ períodos (noturno); \texttt{VIX} usa $|D|{=}5$ $\times$
+$|P|{=}7$ (matutino + noturno); \texttt{toy\_UFES} usa $|D|{=}5$
+$\times$ $|P|{=}12$. As instâncias \texttt{ALG\_20232}/\texttt{ALG\_20241}
+possuem 24/13 aulas fixas e 3/8 indisponibilidades; as \texttt{VIX}
+possuem 21/35 aulas fixas sem indisponibilidades explícitas.
 \end{table}
 
-Os experimentos foram executados em máquina pessoal Intel x86\_64 com
-$16$\,GB de RAM, Windows~11, Python~3.10. A semente padrão foi
-$42$ para reprodutibilidade dos construtivos estocásticos C2 e C4.
-O parâmetro de elite para C4 foi $\alpha = 0{,}5$. O reparo por cadeia
-de ejeção foi ativado com profundidade ilimitada. Cada execução grava
-um \texttt{config\_snapshot.json} contendo \textit{commit hash} do Git,
-\textit{checksum} SHA-256 das instâncias, parâmetros usados e ambiente
-de execução, garantindo rastreabilidade integral.
+Os experimentos foram executados em máquina pessoal Intel x86\_64, $16$\,GB
+de RAM, Windows~11, Python~3.10. Semente padrão: $42$. Parâmetro elite para
+C4: $\alpha = 0{,}5$. Reparo por cadeia de ejeção com $\delta_{\max} = \infty$.
+Para rastreabilidade, cada execução gera um \texttt{config\_snapshot.json}
+com \textit{commit hash} Git, SHA-256 das instâncias e parâmetros utilizados.
 
 \subsection{Resultados: Comparação entre Construtivos (Variante V1)}
 
@@ -448,43 +628,191 @@ produziu menor FO (em caso de empate, lista as empatadas).
 
 \subsection{Aulas Não Alocadas}
 
+A Tabela~\ref{tab:res_explosao} resume a completude da alocação por
+instância (o padrão é idêntico para todos os pares C1--C4 $\times$
+V1--V3).
+
+\begin{table}[h]
+\centering
+\small
+\caption{Completude da alocação por instância (idêntica para C1--C4 $\times$ V1--V3)}
+\label{tab:res_explosao}
+\begin{tabular}{lrrl}
+\toprule
+\textbf{Instância} & $|\mathcal{A}|$ & $|\mathcal{A}_{\text{fail}}|$ &
+\textbf{Hard OK?} \\
+\midrule
+toy\_UFES   & 16 & 0 & \checkmark \\
+ALG\_20232  & 94 & 0 & \checkmark \\
+ALG\_20241  & 79 & 0 & \checkmark \\
+VIX\_20232  & 65 & 4 & --- \\
+VIX\_20241  & 79 & 6 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 Em três das cinco instâncias (\texttt{toy\_UFES}, \texttt{ALG\_20232},
 \texttt{ALG\_20241}), todos os construtivos produzem soluções completas
-(\textit{hard\_ok}), com a cadeia de ejeção recuperando as falhas
-pontuais do MRV. Nas instâncias \texttt{VIX\_20232} e
-\texttt{VIX\_20241}, exatamente $4$ e $6$ aulas, respectivamente,
-permanecem não alocadas em todas as configurações testadas. A
-consistência da falha sugere uma característica estrutural: o conjunto
-de aulas fixas e indisponibilidades produz subdomínios mutuamente
-conflitantes que excedem a capacidade de resolução de heurísticas
-construtivas com cadeia de ejeção localmente bounded.
+com a cadeia de ejeção recuperando as falhas pontuais do MRV. Nas
+instâncias \texttt{VIX\_20232} e \texttt{VIX\_20241}, exatamente $4$ e
+$6$ aulas, respectivamente, permanecem não alocadas em todas as
+configurações. A consistência da falha sugere uma característica
+\textbf{estrutural}: o conjunto de aulas fixas e indisponibilidades produz
+subdomínios mutuamente conflitantes que excedem a capacidade de resolução
+de heurísticas locais.
 
 \subsection{Discussão}
 
-Os resultados permitem três observações principais.
-
-\textbf{1. Avaliação direta da FO domina o LCV estimado.} A variante C3
-produz a menor FO em todas as cinco instâncias, com vantagem expressiva
-sobre C1: $89{,}6$\% em \texttt{ALG\_20232}, $98{,}2$\% em
-\texttt{ALG\_20241}, $69{,}6$\% em \texttt{VIX\_20232}, $50{,}8$\% em
-\texttt{VIX\_20241} e $76{,}9$\% em \texttt{toy\_UFES}. Enquanto C1
-estima impacto indireto sobre vizinhos, C3 mede o impacto direto sobre
-a FO, capturando preferências como compactação de currículo e janelas
+\subsubsection{Qualidade dos construtivos}
+A variante \textbf{C3 (FO Gulosa)} produz consistentemente a menor FO em
+todas as instâncias: redução de $89{,}6$\% em \texttt{ALG\_20232},
+$98{,}2$\% em \texttt{ALG\_20241}, $69{,}6$\% em \texttt{VIX\_20232},
+$50{,}8$\% em \texttt{VIX\_20241} e $76{,}9$\% em \texttt{toy\_UFES},
+sempre em relação ao \textit{baseline} C1. Enquanto C1 estima o impacto
+\textbf{indireto} sobre vizinhos (LCV), C3 avalia o impacto \textbf{direto}
+sobre a FO, capturando preferências como compactação de currículo e janelas
 do professor já durante a construção.
+A variante C4 situa-se como intermediária, com qualidade próxima a C3 e
+componente estocástico explorável em \textit{multi-start}.
 
-\textbf{2. Trade-off favorável a C3.} Embora C3 exija avaliação completa
-da FO a cada candidato, o tempo absoluto observado é modesto: máximo
-$2{,}70$\,s em \texttt{ALG\_20232}. Considerando a redução de até
-$98$\% na FO, o trade-off favorece C3 em qualquer cenário prático.
+\subsubsection{Trade-off qualidade vs.\ tempo}
+Embora C3 exija avaliação completa da FO a cada candidato, o tempo
+absoluto é modesto: máximo $2{,}70$\,s em \texttt{ALG\_20232}, nenhuma
+instância ultrapassando $3$\,s. Considerando a redução de até $98$\% na
+FO, o trade-off favorece amplamente C3 em qualquer cenário prático.
 
-\textbf{3. V3 é a formulação mais defensável.} V2 produz penalidades
-sistematicamente mais altas que V1 e V3 em todas as instâncias,
-esperado dado que penaliza dias com aula única (intrinsecamente
-isoladas). V1 e V3 são quase indistinguíveis em qualidade, com V3
-igualando ou superando V1 em $13$ das $20$ configurações. V3 é
-semanticamente mais defensável (não pune o que não pode ser corrigido)
-e empiricamente competitiva, sendo a candidata recomendada para
-trabalhos subsequentes.
+\subsubsection{Variantes de janelas do professor}
+V2 produz penalidades sistematicamente mais altas que V1 e V3 --- esperado,
+pois V2 penaliza dias com aula única (intrinsecamente isoladas). V1 e V3
+são quase indistinguíveis, com V3 igualando ou superando V1 em $13$ das
+$20$ configurações. V3 é \textbf{semanticamente mais defensável} (não pune
+o que não pode ser corrigido) e empiricamente competitiva, sendo a
+formulação recomendada para trabalhos subsequentes.
+
+\subsubsection{Limites do construtivo isolado}
+A persistência de falhas em \texttt{VIX} ($4$ e $6$ aulas) revela que
+reparos locais com cadeia de ejeção atingem o limite de eficácia frente a
+conjuntos de aulas fixas densos. A recuperação completa dessas instâncias
+requer \textbf{reparação global}, terreno natural para metaheurísticas de
+melhoria (Seção~\ref{sec:melhoria}).
+
+\section{Perspectiva: Metaheurísticas de Melhoria}
+\label{sec:melhoria}
+
+O pacote desenvolvido oferece duas metaheurísticas de melhoria prontas
+para serem acionadas a partir das soluções construtivas: \textbf{Busca
+Tabu} amostrada com variante híbrida \textit{Ruin-and-Recreate}, e
+\textbf{ALNS} (\textit{Adaptive Large Neighborhood Search}) com pesos
+adaptativos por roleta. As subseções a seguir apresentam os pseudocódigos
+e parâmetros padrão; a avaliação quantitativa integrada ficará como objeto
+de trabalho futuro.
+
+\subsection{Busca Tabu com Diversificação}
+
+A cada iteração são sorteados $N$ pares (aula, posição destino),
+representando movimentos \textit{Relocate} (prob.\ $p_R$) ou \textit{Swap}
+(prob.\ $1-p_R$). Apenas movimentos viáveis (HARD ok) e não-tabu são
+avaliados pela FO. O critério de aspiração permite ignorar a lista tabu se
+o movimento supera o melhor global. A variante híbrida aplica
+\textit{Ruin-and-Recreate} ao atingir $T_{\text{sm}}$ iterações sem
+melhoria. O Algoritmo~\ref{alg:tabu} resume o procedimento.
+
+\begin{algorithm}[H]
+\small
+\caption{Busca Tabu Amostrada (variante híbrida com R\&R)}
+\label{alg:tabu}
+\begin{algorithmic}[1]
+\Require Solução $\sigma_0$, iters $T$, amostras $N$, tenure $\theta$,
+         $p_R$, flag \texttt{RR}, $T_{\text{sm}}$
+\Ensure  Melhor solução $\sigma^*$
+\State $\sigma \gets \sigma_0$;\; $\sigma^* \gets \sigma_0$;\;
+       $\mathcal{T} \gets \emptyset$;\; $k_{\text{sm}} \gets 0$
+\For{$t = 1,\ldots,T$}
+  \State Sortear $N$ movimentos $m$ (Relocate ou Swap)
+  \State $(m^*, f') \gets$ menor FO dentre os viáveis e não-tabu (ou aspiração)
+  \State Aplicar $m^*$;\; atualizar $\mathcal{T}$ com tenure $\theta$
+  \If{$f' < f^*$} $\sigma^* \gets \sigma$;\; $k_{\text{sm}} \gets 0$
+  \Else\ $k_{\text{sm}} \gets k_{\text{sm}} + 1$
+  \EndIf
+  \If{\texttt{RR} \textbf{e} $k_{\text{sm}} \geq T_{\text{sm}}$}
+    \State $\sigma \gets \textsc{RuinAndRecreate}(\sigma)$;\;
+           $\mathcal{T} \gets \emptyset$;\; $k_{\text{sm}} \gets 0$
+  \EndIf
+\EndFor
+\State \Retorne $\sigma^*$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{ALNS com Pesos Adaptativos}
+
+O ALNS alterna pares \textit{destroy}/\textit{repair} selecionados por
+roleta ponderada, atualizando os pesos em função do desempenho histórico
+(esquema Ropke--Pisinger \citep{ropke:06}). O critério de aceitação é
+Simulated Annealing com resfriamento geométrico. O Algoritmo~\ref{alg:alns}
+apresenta o esqueleto.
+
+\begin{algorithm}[H]
+\small
+\caption{ALNS (Adaptive Large Neighborhood Search)}
+\label{alg:alns}
+\begin{algorithmic}[1]
+\Require Solução $\sigma_0$, operadores $\mathcal{D}, \mathcal{R}$,
+         pesos $w_d, w_r$, fração $\rho$, $T_0$, taxa $\beta$, fator $\eta$
+\Ensure  Melhor solução $\sigma^*$
+\State $\sigma \gets \sigma_0$;\; $\sigma^* \gets \sigma_0$;\; $T \gets T_0$
+\For{$t = 1,\ldots,T_{\max}$}
+  \State $d \gets \text{Roleta}(\mathcal{D},w_d)$;\;
+         $r \gets \text{Roleta}(\mathcal{R},w_r)$
+  \State $\sigma_c \gets r(d(\sigma,\rho))$
+         \Comment{destroy + repair}
+  \State $\Delta \gets f(\sigma_c) - f(\sigma)$
+  \If{$\Delta < 0$ \textbf{ou} $\text{rand}() < e^{-\Delta/T}$}
+    \State $\sigma \gets \sigma_c$;\; atualizar $w_d, w_r$ por pontuação
+    \If{$f(\sigma_c) < f(\sigma^*)$}
+      \State $\sigma^* \gets \sigma_c$
+    \EndIf
+  \Else
+    \State Atualizar $w_d, w_r$ com pontuação de rejeição
+  \EndIf
+  \State $T \gets \max(T_{\min}, \beta \cdot T)$
+\EndFor
+\State \Retorne $\sigma^*$
+\end{algorithmic}
+\end{algorithm}
+
+A Tabela~\ref{tab:tabu_alns_params} reúne os parâmetros padrão. A
+vizinhança amostrada com $N=1000$ candidatos equilibra exploração e custo
+em instâncias de porte moderado; tenure $\theta=12$ é suficiente para
+evitar ciclos curtos sem bloquear movimentos legítimos
+\citep{glover:90}.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Parâmetros padrão das metaheurísticas}
+\label{tab:tabu_alns_params}
+\begin{tabular}{llr}
+\toprule
+\textbf{Algoritmo} & \textbf{Parâmetro} & \textbf{Valor} \\
+\midrule
+\multirow{6}{*}{Busca Tabu}
+  & Iterações $T$                    & 200    \\
+  & Amostras por iter.\ $N$           & 1000   \\
+  & Tenure $\theta$                   & 12     \\
+  & $p_R$ (Relocate vs.\ Swap)        & 0{,}6  \\
+  & Iters sem melhoria $T_{\text{sm}}$& 30     \\
+  & Fração de ruína (R\&R)            & 0{,}18 \\
+\midrule
+\multirow{6}{*}{ALNS}
+  & Iterações $T_{\max}$             & 1500   \\
+  & Fração destroy $\rho$            & 0{,}18 \\
+  & Mínimo destroy                   & 3      \\
+  & Temp.\ inicial $T_0$ (modo auto) & auto   \\
+  & Taxa resfriamento $\beta$        & 0{,}97 \\
+  & Fator de reação $\eta$           & 0{,}20 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Conclusão e Trabalhos Futuros}
 \label{sec:conclusao}
@@ -502,22 +830,23 @@ instâncias, mas atinge limite de eficácia em \texttt{VIX}, indicando
 necessidade de fases de melhoria global.
 
 Como trabalhos futuros, prevê-se a integração das soluções construtivas
-com metaheurísticas de melhoria já implementadas no projeto: Busca
-Tabu \citep{glover:90} amostrada com diversificação por
-\textit{Ruin-and-Recreate} \citep{ropke:06} e ALNS adaptativo
-\citep{pisinger:10}. A avaliação comparativa quantificará o ganho
-marginal obtido pela fase de refinamento sobre cada uma das quatro
-soluções construtivas, com atenção especial à recuperação de aulas
-não alocadas em \texttt{VIX}. Adicionalmente, será incorporada análise
-estatística (médias e intervalos de confiança sobre múltiplas sementes)
-para os construtivos estocásticos C2 e C4.
+com as metaheurísticas descritas na Seção~\ref{sec:melhoria}: Busca
+Tabu \citep{glover:90} com diversificação por \textit{Ruin-and-Recreate}
+\citep{ropke:06} e ALNS adaptativo \citep{pisinger:10}. A avaliação
+comparativa quantificará o ganho marginal obtido pela fase de refinamento
+sobre cada uma das quatro soluções construtivas, com atenção especial à
+recuperação de aulas não alocadas em \texttt{VIX}. Adicionalmente,
+será incorporada análise estatística (médias e intervalos de confiança
+sobre múltiplas sementes) para os construtivos estocásticos C2 e C4.
 
 \section*{Agradecimentos}
 
 Os autores agradecem ao Programa de Pós-Graduação em Informática
 (PPGI) da Universidade Federal do Espírito Santo (UFES) pelo suporte
 institucional e pela disponibilização das instâncias utilizadas nos
-experimentos.
+experimentos. O primeiro autor agradece à Profa.\ Maria Claudia Boeres
+e ao Prof.\ Edmar Hell Kampke pela orientação e pelas discussões que
+motivaram este trabalho.
 
 \bibliographystyle{sbpo}
 \bibliography{tabela_horario}

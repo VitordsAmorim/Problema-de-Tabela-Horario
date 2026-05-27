@@ -3,7 +3,7 @@ timetable.visualization.snapshots
 ==================================
 
 Estruturas de dados para captura de snapshots passo a passo
-durante a execução do construtivo guloso.
+durante a execução do construtivo (usado principalmente por fo_gulosa_cpp).
 
 Padrão de zero-overhead: se snapshot_collector é None, nenhum código
 de instrumentação é executado. O SnapshotCollector só existe quando
@@ -58,7 +58,7 @@ class FalhaSnapshot:
 @dataclass
 class StepConstrucao:
     """
-    Snapshot completo de uma iteração do construtivo guloso.
+    Snapshot completo de uma iteração de um construtivo MRV.
 
     Captura o estado ANTES da alocação ser confirmada, mostrando:
     - qual aula foi escolhida (MRV)

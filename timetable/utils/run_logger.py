@@ -20,47 +20,35 @@ def gerar_run_id(seed: int) -> str:
     return f"{ts}_seed{seed}"
 
 
-def _aplicar_retencao_por_quantidade(dir_runs: Path, max_runs: int) -> None:
-    """
-    Mantém apenas os max_runs arquivos mais recentes (por mtime).
-    Ignora latest.json e arquivos que não terminem com .json.
-    """
-    if max_runs <= 0:
-        return
-
-    arquivos = [
-        p for p in dir_runs.glob("*.json")
-        if p.name != "latest.json"
-    ]
-
-    if len(arquivos) <= max_runs:
-        return
-
-    # Ordena por "modification time" (mais antigo primeiro)
-    arquivos.sort(key=lambda p: p.stat().st_mtime)
-
-    excesso = len(arquivos) - max_runs
-    for p in arquivos[:excesso]:
-        try:
-            p.unlink()
-        except OSError:
-            pass
-
-
 def salvar_run_summary(
     dir_logs: Path,
-    run_id: str,
+    nome_arquivo: str,
     payload: Dict[str, Any],
     enabled: bool = True,
-    salvar_latest: bool = True,
-    max_runs: int = 50,
 ) -> Path | None:
     """
-    Salva um resumo da execução em JSON (1 arquivo por execução),
-    com opção de desligar e retenção por quantidade.
+    Salva um resumo da execução em JSON, com 1 arquivo por instância.
 
-    Returns:
-        Caminho do arquivo salvo, ou None se enabled=False.
+    Cada chamada SOBRESCREVE o arquivo correspondente — não há histórico
+    de runs anteriores. O `run_id` da execução fica registrado dentro do
+    próprio payload, para rastreabilidade.
+
+    Parâmetros
+    ----------
+    dir_logs:
+        Diretório base de logs (geralmente ``outputs/logs``).
+        O JSON é salvo em ``dir_logs/runs/{nome_arquivo}.json``.
+    nome_arquivo:
+        Stem do arquivo (sem extensão). Tipicamente o nome da instância
+        (ex.: ``"ALG_20232"``), resultando em ``ALG_20232.json``.
+    payload:
+        Dicionário a ser serializado em JSON.
+    enabled:
+        Se ``False``, a função não escreve nada e retorna ``None``.
+
+    Returns
+    -------
+    Caminho do arquivo salvo, ou ``None`` se ``enabled=False``.
     """
     if not enabled:
         return None
@@ -68,19 +56,9 @@ def salvar_run_summary(
     dir_runs = dir_logs / "runs"
     dir_runs.mkdir(parents=True, exist_ok=True)
 
-    caminho = dir_runs / f"{run_id}.json"
+    caminho = dir_runs / f"{nome_arquivo}.json"
     caminho.write_text(
         json.dumps(payload, ensure_ascii=False, indent=2, default=_json_default),
         encoding="utf-8",
     )
-
-    if salvar_latest:
-        latest = dir_runs / "latest.json"
-        latest.write_text(
-            json.dumps(payload, ensure_ascii=False, indent=2, default=_json_default),
-            encoding="utf-8",
-        )
-
-    _aplicar_retencao_por_quantidade(dir_runs, max_runs=max_runs)
-
     return caminho

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any, Dict, Optional
 from matplotlib.backends.backend_pdf import PdfPages
 
 import openpyxl
@@ -9,6 +10,7 @@ from openpyxl.styles import (
 )
 from openpyxl.utils import get_column_letter
 
+from timetable.visualization.analise_fo_xlsx import escrever_aba_analise_fo
 from timetable.visualization.export_pdf import salvar_grade_pdf
 from timetable.visualization.grade import (
     construir_grade_curriculo,
@@ -145,12 +147,19 @@ def exportar_excel_horarios(
     sol,
     dir_xlsx: Path,
     nome_arquivo: str = "horarios.xlsx",
+    *,
+    res: Any | None = None,
+    pesos_soft: Optional[Dict[str, float]] = None,
+    nome_construtivo: str = "",
+    variante_janelas: str = "v1",
 ) -> str:
     """
-    Gera um arquivo Excel com 3 abas, espelhando os 3 PDFs de horário:
-      - Salas      → grade por sala/laboratório
-      - Curriculos → grade por currículo
-      - Professores→ grade por professor
+    Gera um arquivo Excel com abas espelhando os PDFs:
+      - Salas       → grade por sala/laboratório
+      - Curriculos  → grade por currículo
+      - Professores → grade por professor
+      - Análise FO  → tabelas do `analise_fo.pdf` (resumo + detalhes),
+                      apenas quando `res` e `pesos_soft` forem fornecidos.
 
     Cada aba empilha verticalmente todos os blocos (um por entidade),
     com título, cabeçalho de dias e linhas de períodos, com formatação
@@ -259,6 +268,19 @@ def exportar_excel_horarios(
             cor_disc, idx_cor, n_dias,
         )
 
+    # ------------------------------------------------------------------ #
+    # ABA 4 — Análise FO (opcional)                                      #
+    # ------------------------------------------------------------------ #
+    if res is not None and pesos_soft is not None:
+        ws_fo = wb.create_sheet("Análise FO")
+        escrever_aba_analise_fo(
+            ws_fo,
+            res=res,
+            pesos_soft=pesos_soft,
+            nome_construtivo=nome_construtivo,
+            variante_janelas=variante_janelas,
+        )
+
     for _ws in wb.worksheets:
         _ws.sheet_view.showGridLines = False
 
@@ -289,7 +311,7 @@ def exportar_pdfs(
     saidas: dict[str, str] = {}
 
     # 1) PDF único por recurso
-    arquivo_unico = dir_pdf / "horarios_por_sala.pdf"
+    arquivo_unico = dir_pdf / "04_horarios_por_sala.pdf"
     with PdfPages(str(arquivo_unico)) as pdf:
         for cod in problema.salas:
             df = construir_grade_recurso(sol, cod, problema.dias, problema.periodos_por_dia)
@@ -316,7 +338,7 @@ def exportar_pdfs(
     saidas["por_sala"] = str(arquivo_unico)
 
     # 2) PDF por currículo
-    arquivo_curriculos = dir_pdf / "grades_curriculos.pdf"
+    arquivo_curriculos = dir_pdf / "05_grades_curriculos.pdf"
     with PdfPages(str(arquivo_curriculos)) as pdf:
         for cur in problema.curriculos:
             df = construir_grade_curriculo(
@@ -337,7 +359,7 @@ def exportar_pdfs(
     saidas["curriculos"] = str(arquivo_curriculos)
 
     # 3) PDF por professor
-    arquivo_professores = dir_pdf / "grades_professores.pdf"
+    arquivo_professores = dir_pdf / "06_grades_professores.pdf"
     with PdfPages(str(arquivo_professores)) as pdf:
         professores = sorted({al.professor for al in sol.alocacoes.values() if getattr(al, "professor", None)})
         recurso_por_aula = {id_aula: al.recurso.codigo for id_aula, al in sol.alocacoes.items()}

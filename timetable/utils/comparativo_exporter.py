@@ -30,10 +30,12 @@ DESC_VARIANTE = {
 }
 
 DESC_CONSTRUTIVO = {
-    "guloso":        "MRV + LCV deterministico",
-    "aleatorio":     "MRV + selecao aleatoria",
-    "fo_gulosa_cpp": "MRV + menor DeltaFO (equiv. C++)",
-    "fo_elite":      "MRV + top-N% pela FO (elite)",
+    "guloso_restricao_mrv_lcv": "Guloso orientado por restricao (MRV + LCV deterministico)",
+    "aleatorio":                "MRV + selecao aleatoria",
+    "fo_gulosa_cpp":            "MRV + menor DeltaFO (equiv. C++)",
+    "fo_elite":                 "MRV + top-N% pela FO (elite)",
+    # Apelido legado
+    "guloso":                   "Guloso orientado por restricao (MRV + LCV deterministico)",
 }
 
 # ── Estilos ──────────────────────────────────────────────────────────────────
@@ -98,6 +100,14 @@ _COLS_DADOS = [
     ("custo_estabilidade_horario", "Custo EstHor(xpeso)",     19),
     ("custo_compactacao",          "Custo Compact(xpeso)",    20),
     ("custo_optativas_turno",      "Custo Optativ(xpeso)",    19),
+    # ── Bloco ALNS (preenchido somente quando EXECUTAR_ALNS=True) ────────
+    ("fo_pos_alns",                "FO pos-ALNS",             12),
+    ("alns_ganho_abs",             "Ganho Abs ALNS",          14),
+    ("alns_ganho_pct",             "Ganho % ALNS",            13),
+    ("alns_iters",                 "ALNS Iters",              11),
+    ("alns_aceitos",               "ALNS Aceitos",            13),
+    ("alns_melhorias_best",        "ALNS MelhBest",           14),
+    ("alns_tempo_s",               "ALNS Tempo (s)",          14),
 ]
 
 
@@ -176,10 +186,25 @@ def _aba_melhor_variante(
     construtivos_ativos: list[str],
     variantes_ativas: list[str],
 ) -> None:
+    """
+    Monta a aba "Melhor Variante".
+
+    Layout das colunas (em ordem):
+        Instancia | Construtivo | Desc. Construtivo
+        FO v1..vN              (uma por variante)
+        Pen.Jan v1..vN         (uma por variante)
+        Exp.Acion v1..vN       (acionamentos do reparo por explosão)
+        Exp.Suc   v1..vN       (sucessos do reparo por explosão)
+        Melhor Variante (menor FO)
+    """
     cab_base = [("Instancia", 20), ("Construtivo", 16), ("Desc. Construtivo", 32)]
-    cab_vars  = [(f"FO {v}", 10) for v in variantes_ativas] + \
-                [(f"Pen.Jan {v}", 12) for v in variantes_ativas]
-    cab_fim   = [("Melhor Variante (menor FO)", 26)]
+    cab_vars = (
+        [(f"FO {v}",       10) for v in variantes_ativas]
+        + [(f"Pen.Jan {v}", 12) for v in variantes_ativas]
+        + [(f"Exp.Acion {v}", 12) for v in variantes_ativas]
+        + [(f"Exp.Suc {v}",   11) for v in variantes_ativas]
+    )
+    cab_fim = [("Melhor Variante (menor FO)", 26)]
     cab = cab_base + cab_vars + cab_fim
     for c, (t, w) in enumerate(cab, 1):
         _escrever_cabecalho(ws, 1, c, t, w)
@@ -190,25 +215,53 @@ def _aba_melhor_variante(
         idx[(l["instancia"], l["variante_janelas"], l["construtivo"])] = l
 
     insts = sorted({l["instancia"] for l in linhas})
+    n_var = len(variantes_ativas)
     row = 2
-    fo_col  = {v: 4 + i              for i, v in enumerate(variantes_ativas)}
+
+    # Coluna onde inicia cada bloco (1-based), para realçar a vencedora.
+    base_fo       = 4
+    base_pen      = base_fo  + n_var
+    base_explosao = base_pen + n_var          # Exp.Acion
+    base_sucesso  = base_explosao + n_var     # Exp.Suc
+    fo_col      = {v: base_fo       + i for i, v in enumerate(variantes_ativas)}
+    exp_col     = {v: base_explosao + i for i, v in enumerate(variantes_ativas)}
+    suc_col     = {v: base_sucesso  + i for i, v in enumerate(variantes_ativas)}
 
     for inst in insts:
         for nome_c in construtivos_ativos:
-            fos  = {v: idx[(inst, v, nome_c)]["FO_total"]             for v in variantes_ativas if (inst, v, nome_c) in idx}
-            pens = {v: idx[(inst, v, nome_c)]["pen_janelas_professor"] for v in variantes_ativas if (inst, v, nome_c) in idx}
-            mv   = min(fos, key=lambda v: fos[v]) if fos else "--"
+            fos = {
+                v: idx[(inst, v, nome_c)]["FO_total"]
+                for v in variantes_ativas if (inst, v, nome_c) in idx
+            }
+            pens = {
+                v: idx[(inst, v, nome_c)]["pen_janelas_professor"]
+                for v in variantes_ativas if (inst, v, nome_c) in idx
+            }
+            exps = {
+                v: idx[(inst, v, nome_c)].get("n_explosoes_tentadas", 0)
+                for v in variantes_ativas if (inst, v, nome_c) in idx
+            }
+            sucs = {
+                v: idx[(inst, v, nome_c)].get("n_explosoes_sucesso", 0)
+                for v in variantes_ativas if (inst, v, nome_c) in idx
+            }
+            mv = min(fos, key=lambda v: fos[v]) if fos else "--"
 
             vals = [inst, nome_c, DESC_CONSTRUTIVO.get(nome_c, nome_c)]
-            vals += [fos.get(v, "") for v in variantes_ativas]
+            vals += [fos.get(v,  "") for v in variantes_ativas]
             vals += [pens.get(v, "") for v in variantes_ativas]
+            vals += [exps.get(v, "") for v in variantes_ativas]
+            vals += [sucs.get(v, "") for v in variantes_ativas]
             vals += [mv]
 
             total_cols = len(cab)
             for c, v in enumerate(vals, 1):
                 cor = _COR_BRANCO
-                if c == fo_col.get(mv): cor = _COR_MELHOR
-                if c == total_cols:     cor = _COR_MELHOR
+                # Destaca, na variante vencedora, todas as 4 métricas (FO, Pen, Exp, Suc)
+                if c == fo_col.get(mv):  cor = _COR_MELHOR
+                if c == exp_col.get(mv): cor = _COR_MELHOR
+                if c == suc_col.get(mv): cor = _COR_MELHOR
+                if c == total_cols:      cor = _COR_MELHOR
                 _escrever_celula(ws, row, c, v, cor)
             row += 1
 
@@ -265,14 +318,64 @@ def construir_linha_comparativo(
     total_aulas: int,
     n_falhas: int,
     tempo_s: float | None,
+    n_explosoes_tentadas: int = 0,
+    n_explosoes_sucesso:  int = 0,
+    alns_info: dict | None = None,
 ) -> dict:
     """
     Constroi um dict no formato esperado pelo consolidador a partir do
     resultado de uma execucao (variante x construtivo) para uma instancia.
+
+    Parâmetros adicionais:
+        n_explosoes_tentadas : nº de vezes em que o mecanismo de explosão
+                               (ejection chain) foi acionado pelo construtivo.
+        n_explosoes_sucesso  : subconjunto de acionamentos que efetivamente
+                               alocaram a aula bloqueada.
+        alns_info            : dicionário com métricas do ALNS aplicado
+                               partindo da solução deste construtivo. Chaves
+                               esperadas:
+                                 - "fo_antes"        (float)
+                                 - "fo_depois"      (float)
+                                 - "iters"          (int)
+                                 - "aceitos"        (int)
+                                 - "melhorias_best" (int)
+                                 - "tempo_s"        (float)
+                               Se None ou vazio, as colunas ALNS no XLSX
+                               ficam zeradas/vazias.
     """
     pens   = res.soft_penalidades or {}
     custos = res.soft_custos      or {}
-    return {
+
+    # ── Bloco ALNS (zera com segurança se a etapa não foi executada) ───────
+    if alns_info:
+        fo_antes  = float(alns_info.get("fo_antes",  res.objetivo))
+        fo_depois = float(alns_info.get("fo_depois", res.objetivo))
+        ganho_abs = round(fo_antes - fo_depois, 4)
+        ganho_pct = (
+            round(100.0 * (fo_antes - fo_depois) / fo_antes, 3)
+            if fo_antes > 0.0 else 0.0
+        )
+        alns_block = {
+            "fo_pos_alns":         round(fo_depois, 4),
+            "alns_ganho_abs":      ganho_abs,
+            "alns_ganho_pct":      ganho_pct,
+            "alns_iters":          int(alns_info.get("iters", 0)),
+            "alns_aceitos":        int(alns_info.get("aceitos", 0)),
+            "alns_melhorias_best": int(alns_info.get("melhorias_best", 0)),
+            "alns_tempo_s":        round(float(alns_info.get("tempo_s", 0.0)), 3),
+        }
+    else:
+        alns_block = {
+            "fo_pos_alns":         "",
+            "alns_ganho_abs":      "",
+            "alns_ganho_pct":      "",
+            "alns_iters":          "",
+            "alns_aceitos":        "",
+            "alns_melhorias_best": "",
+            "alns_tempo_s":        "",
+        }
+
+    linha = {
         "instancia":                  nome_instancia,
         "variante_janelas":           variante,
         "construtivo":                construtivo,
@@ -293,4 +396,9 @@ def construir_linha_comparativo(
         "custo_estabilidade_horario": round(custos.get("estabilidade_horario", 0), 4),
         "custo_compactacao":          round(custos.get("compactacao_curriculo", 0), 4),
         "custo_optativas_turno":      round(custos.get("optativas_turno", 0), 4),
+        "n_explosoes_tentadas":       int(n_explosoes_tentadas),
+        "n_explosoes_sucesso":        int(n_explosoes_sucesso),
     }
+    linha.update(alns_block)
+    return linha
+

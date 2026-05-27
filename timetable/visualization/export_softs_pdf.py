@@ -546,7 +546,7 @@ def exportar_pdf_analise_fo(
     Retorna o caminho do arquivo gerado (string).
     """
     dir_pdf.mkdir(parents=True, exist_ok=True)
-    caminho = dir_pdf / "analise_fo.pdf"
+    caminho = dir_pdf / "03_analise_fo.pdf"
 
     soft_custos      = getattr(res, "soft_custos", {}) or {}
     soft_penalidades = getattr(res, "soft_penalidades", {}) or {}
@@ -578,5 +578,71 @@ def exportar_pdf_analise_fo(
                 fn_detalhe(pdf, detalhe, variante_janelas=variante_janelas)
             else:
                 fn_detalhe(pdf, detalhe)
+
+    return str(caminho)
+
+
+# ---------------------------------------------------------------------------
+# Comparativo ALNS — antes vs depois
+# ---------------------------------------------------------------------------
+
+def _fmt_delta(valor: float) -> str:
+    v = float(valor)
+    if v == int(v):
+        return f"{int(v):+d}"
+    return f"{v:+.4f}"
+
+
+def exportar_pdf_comparativo_alns(
+    res_antes: Any,
+    res_depois: Any,
+    pesos_soft: Dict[str, float],
+    nome_construtivo: str,
+    variante_janelas: str,
+    dir_saida: Path,
+) -> str:
+    """
+    Gera 'comparativo_alns.pdf' em dir_saida comparando a FO antes e depois
+    do ALNS, componente a componente.
+
+    Retorna o caminho do arquivo gerado (string).
+    """
+    dir_saida.mkdir(parents=True, exist_ok=True)
+    caminho = dir_saida / "comparativo_alns.pdf"
+
+    custos_antes  = getattr(res_antes,  "soft_custos",      {}) or {}
+    custos_depois = getattr(res_depois, "soft_custos",      {}) or {}
+    fo_antes  = float(getattr(res_antes,  "objetivo", 0.0))
+    fo_depois = float(getattr(res_depois, "objetivo", 0.0))
+    ganho     = fo_antes - fo_depois
+
+    componentes = sorted(set(custos_antes) | set(custos_depois))
+
+    colunas = ["Componente", "Peso", "FO Construtivo", "FO Pós-ALNS", "Δ (ganho)", "% Melhoria"]
+    linhas: List[List[str]] = []
+
+    for comp in componentes:
+        ca = float(custos_antes.get(comp,  0.0))
+        cd = float(custos_depois.get(comp, 0.0))
+        delta = ca - cd
+        peso  = float(pesos_soft.get(comp, 1.0))
+        pct   = f"{100.0 * delta / ca:.1f}%" if ca != 0.0 else "—"
+        linhas.append([comp, _fmt(peso), _fmt(ca), _fmt(cd), _fmt_delta(delta), pct])
+
+    pct_total = f"{100.0 * ganho / fo_antes:.1f}%" if fo_antes != 0.0 else "—"
+    linhas.append(["TOTAL", "—", _fmt(fo_antes), _fmt(fo_depois), _fmt_delta(ganho), pct_total])
+
+    titulo = (
+        f"Comparativo ALNS — {nome_construtivo.upper()}   "
+        f"FO: {_fmt(fo_antes)} → {_fmt(fo_depois)}   "
+        f"(ganho = {_fmt_delta(ganho)},  {pct_total})"
+    )
+
+    with PdfPages(str(caminho)) as pdf:
+        fig = _fig_tabela(
+            titulo, colunas, linhas,
+            col_widths=[0.27, 0.07, 0.16, 0.16, 0.14, 0.14],
+        )
+        _salvar(pdf, fig)
 
     return str(caminho)

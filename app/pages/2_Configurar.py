@@ -37,10 +37,10 @@ col1, col2, col3 = st.columns(3)
 
 with col1:
     construtivos = {
-        "Aleatorio (MRV)":   "aleatorio",
-        "Guloso por FO":     "fo_gulosa_cpp",
-        "Elite por FO":      "fo_elite",
-        "Guloso (baseline)": "guloso",
+        "Aleatorio (MRV)":              "aleatorio",
+        "Guloso por FO":                "fo_gulosa_cpp",
+        "Elite por FO":                 "fo_elite",
+        "Guloso por restricao (MRV+LCV)": "guloso_restricao_mrv_lcv",
     }
     nome_sel = st.selectbox(
         "Metodo",

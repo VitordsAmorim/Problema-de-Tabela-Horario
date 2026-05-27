@@ -42,6 +42,11 @@ class FalhaAlocacao:
 class ResultadoConstrutivo:
     solucao: Solucao
     falhas: List[FalhaAlocacao]
+    # Métricas do mecanismo de reparo por cadeia de ejeção (explosão).
+    # n_explosoes_tentadas : nº de vezes em que tentar_explosao() foi acionada.
+    # n_explosoes_sucesso  : nº de vezes em que a cadeia terminou alocando a aula.
+    n_explosoes_tentadas: int = 0
+    n_explosoes_sucesso:  int = 0
 
 
 def _contar_opcoes_distintas(cands: List[Tuple[OpcaoAlocacao, str]]) -> int:
@@ -151,7 +156,7 @@ def _escolher_candidato_lcv(
     return melhor_cand
 
 
-def construir_solucao_gulosa(
+def construir_solucao_guloso_restricao_mrv_lcv(
     problema: Problema,
     aulas: List[Aula],
     doms: Dict[str, List[OpcaoAlocacao]],
@@ -163,10 +168,16 @@ def construir_solucao_gulosa(
     explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
-    Construtivo guloso com dominio dinamico:
-    - recalcula candidatos validos de cada aula nao alocada a cada iteracao;
-    - escolhe proxima aula por MRV dinamico;
-    - escolhe valor por LCV aproximado.
+    Construtivo guloso orientado por restricao (MRV + LCV).
+
+    A cada iteracao:
+      - recalcula candidatos validos de cada aula nao alocada;
+      - escolhe a proxima aula por MRV dinamico (dominio mais restrito);
+      - escolhe o candidato por LCV aproximado (menor impacto nos dominios
+        das aulas pendentes).
+
+    Greedy sobre VIABILIDADE (conflito com dominios remanescentes),
+    nao sobre a FO soft. Totalmente deterministico — sem uso de rng.
     """
     sol = Solucao()
     if cache is None:
@@ -177,6 +188,10 @@ def construir_solucao_gulosa(
     _explosao_ativada = _cfg_exp.get("ativada", False)
     _max_profundidade_exp = calcular_max_profundidade(_cfg_exp, len(aulas))
     _rng_exp = rng if rng is not None else random.Random()
+
+    # Contadores do mecanismo de explosão (reportados em ResultadoConstrutivo).
+    n_explosoes_tentadas = 0
+    n_explosoes_sucesso  = 0
 
     aula_por_id = {a.id_aula: a for a in aulas}
     ordem_original = {a.id_aula: i for i, a in enumerate(aulas)}
@@ -242,10 +257,12 @@ def construir_solucao_gulosa(
 
             if not candidatos_validos:
                 if _explosao_ativada and id_aula not in ids_falha:
+                    n_explosoes_tentadas += 1
                     if tentar_explosao(
                         aula, aula_por_id, sol, doms, problema,
                         _rng_exp, _max_profundidade_exp,
                     ):
+                        n_explosoes_sucesso += 1
                         continue  # aula alocada com sucesso pela explosão
                 if id_aula not in ids_falha:
                     ids_falha.add(id_aula)
@@ -335,13 +352,18 @@ def construir_solucao_gulosa(
                 objetivo_depois=objetivo_depois,
                 aceito=True,
                 viavel=True,
-                motivo="Insercao aceita pelo construtivo guloso.",
+                motivo="Insercao aceita pelo construtivo guloso_restricao_mrv_lcv.",
                 duracao_ms=duracao_aceite * 1000.0,
             )
 
         ids_pendentes.remove(id_escolhida)
 
-    return ResultadoConstrutivo(solucao=sol, falhas=falhas)
+    return ResultadoConstrutivo(
+        solucao=sol,
+        falhas=falhas,
+        n_explosoes_tentadas=n_explosoes_tentadas,
+        n_explosoes_sucesso=n_explosoes_sucesso,
+    )
 
 
 # ======================================================================
@@ -355,8 +377,8 @@ def construir_solucao_gulosa(
 #   Construtivo 3 (fo_guloso)  – escolha pelo menor impacto na FO.
 #   Construtivo 4 (fo_elite)   – escolha aleatória dentro da elite da FO.
 #
-# O construtivo original (guloso / MRV+LCV) é mantido intacto como
-# baseline e referência experimental.
+# O construtivo original (guloso_restricao_mrv_lcv) é mantido intacto
+# como baseline e referência experimental.
 # ======================================================================
 
 
@@ -559,7 +581,7 @@ def _construir_solucao_variante(
 
     Esta função implementa o laço principal compartilhado pelos Construtivos 2,
     3 e 4. A ordenação das aulas (MRV dinâmico) e a filtragem de candidatos
-    viáveis (verificações hard) são idênticas ao construtivo guloso original. A
+    viáveis (verificações hard) são idênticas ao construtivo guloso_restricao_mrv_lcv. A
     diferença reside exclusivamente na estratégia de seleção do candidato final,
     controlada pelo parâmetro ``variante``.
 
@@ -614,6 +636,10 @@ def _construir_solucao_variante(
     _explosao_ativada = _cfg_exp.get("ativada", False)
     _max_profundidade_exp = calcular_max_profundidade(_cfg_exp, len(aulas))
 
+    # Contadores do mecanismo de explosão (reportados em ResultadoConstrutivo).
+    n_explosoes_tentadas = 0
+    n_explosoes_sucesso  = 0
+
     aula_por_id: Dict[str, Aula] = {a.id_aula: a for a in aulas}
     ordem_original: Dict[str, int] = {a.id_aula: i for i, a in enumerate(aulas)}
     ids_pendentes: List[str] = [a.id_aula for a in aulas]
@@ -628,7 +654,7 @@ def _construir_solucao_variante(
 
         # ------------------------------------------------------------------
         # FASE 1: Filtragem de candidatos viáveis para cada aula pendente
-        # Idêntica ao construtivo guloso original.
+        # Idêntica ao construtivo guloso_restricao_mrv_lcv.
         # ------------------------------------------------------------------
         validos_por_aula: Dict[str, List[Tuple[OpcaoAlocacao, str]]] = {}
         opcoes_validas_por_aula: Dict[str, int] = {}
@@ -681,10 +707,12 @@ def _construir_solucao_variante(
 
             if not candidatos_validos:
                 if _explosao_ativada and id_aula not in ids_falha:
+                    n_explosoes_tentadas += 1
                     if tentar_explosao(
                         aula, aula_por_id, sol, doms, problema,
                         rng, _max_profundidade_exp,
                     ):
+                        n_explosoes_sucesso += 1
                         continue  # aula alocada com sucesso pela explosão
                 if id_aula not in ids_falha:
                     ids_falha.add(id_aula)
@@ -716,7 +744,7 @@ def _construir_solucao_variante(
         # FASE 2: Seleção da próxima aula por MRV dinâmico
         # Critério principal: domínio mais restrito (menos opções viáveis).
         # Desempates: maior nº de currículos → maior turma → ordem original.
-        # Idêntica ao construtivo guloso original.
+        # Idêntica ao construtivo guloso_restricao_mrv_lcv.
         # ------------------------------------------------------------------
         id_escolhida = min(
             ids_pendentes,
@@ -882,7 +910,12 @@ def _construir_solucao_variante(
 
         ids_pendentes.remove(id_escolhida)
 
-    return ResultadoConstrutivo(solucao=sol, falhas=falhas)
+    return ResultadoConstrutivo(
+        solucao=sol,
+        falhas=falhas,
+        n_explosoes_tentadas=n_explosoes_tentadas,
+        n_explosoes_sucesso=n_explosoes_sucesso,
+    )
 
 
 # ======================================================================
@@ -903,7 +936,7 @@ def construir_solucao_aleatoria(
     """
     Construtivo 2 – MRV dinâmico com seleção aleatória entre candidatos viáveis.
 
-    Mantém exatamente a mesma ordenação de aulas do construtivo guloso original
+    Mantém exatamente a mesma ordenação de aulas do construtivo guloso_restricao_mrv_lcv
     (MRV dinâmico) e a mesma filtragem de candidatos (verificações hard). A única
     diferença está na escolha do candidato final: em vez do LCV aproximado, sorteia
     uniformemente entre todos os candidatos que passaram nas restrições hard.
@@ -963,7 +996,7 @@ def construir_solucao_fo_gulosa_cpp(
     e escolhe o de menor impacto. Em caso de empate numérico, desempata aleatoriamente
     com seed controlada.
 
-    Diferença em relação ao construtivo guloso original (LCV):
+    Diferença em relação ao construtivo guloso_restricao_mrv_lcv (LCV):
         - O LCV aproximado estima conflitos com outras aulas pendentes olhando
           para o domínio dos vizinhos. Ele não mede a FO diretamente.
         - Este construtivo mede o impacto real na FO soft, capturando penalidades
@@ -1056,13 +1089,15 @@ def construir_solucao_fo_elite(
 
 # Mapeamento de nomes aceitos (incluindo apelidos provisórios)
 CONSTRUTIVOS_DISPONIVEIS: Dict[str, str] = {
-    "guloso":       "guloso",          # Construtivo 1 – MRV + LCV (baseline)
-    "aleatorio":    VARIANTE_ALEATORIO, # Construtivo 2 – MRV + aleatório
-    "fo_gulosa_cpp": VARIANTE_FO_GULOSO, # Construtivo 3 – MRV + menor FO (equiv. C++)
-    "fo_elite":     VARIANTE_FO_ELITE,  # Construtivo 4 – MRV + elite FO
-    # Apelidos provisórios para compatibilidade com o cli.py original
+    # Construtivo 1 – guloso orientado por restrição (MRV + LCV deterministico)
+    "guloso_restricao_mrv_lcv": "guloso_restricao_mrv_lcv",
+    "aleatorio":                VARIANTE_ALEATORIO,  # Construtivo 2 – MRV + aleatório
+    "fo_gulosa_cpp":            VARIANTE_FO_GULOSO,  # Construtivo 3 – MRV + menor FO (equiv. C++)
+    "fo_elite":                 VARIANTE_FO_ELITE,   # Construtivo 4 – MRV + elite FO
+    # Apelidos legados para compatibilidade
+    "guloso":       "guloso_restricao_mrv_lcv",      # apelido antigo
     "construtivo2": VARIANTE_ALEATORIO,
-    "construtivo3": VARIANTE_FO_GULOSO,  # apelido legado → fo_gulosa_cpp
+    "construtivo3": VARIANTE_FO_GULOSO,
     "construtivo4": VARIANTE_FO_ELITE,
 }
 
@@ -1089,13 +1124,16 @@ def construir_solucao(
     detalhes de cada implementação.
 
     Nomes aceitos:
-        - ``"guloso"``      : Construtivo 1 – MRV + LCV aproximado (original).
-        - ``"aleatorio"``   : Construtivo 2 – MRV + seleção aleatória entre viáveis.
-        - ``"fo_gulosa_cpp"``: Construtivo 3 – MRV + candidato de menor impacto na FO (equivalente ao construtor_ic C++).
-        - ``"fo_elite"``    : Construtivo 4 – MRV + aleatório dentro da elite da FO.
-        - ``"construtivo2"``: Apelido para ``"aleatorio"``.
-        - ``"construtivo3"``: Apelido para ``"fo_gulosa_cpp"``.
-        - ``"construtivo4"``: Apelido para ``"fo_elite"``.
+        - ``"guloso_restricao_mrv_lcv"`` : Construtivo 1 – guloso orientado por restrição
+                                           (MRV dinâmico + LCV aproximado, determinístico).
+        - ``"aleatorio"``                : Construtivo 2 – MRV + seleção aleatória entre viáveis.
+        - ``"fo_gulosa_cpp"``            : Construtivo 3 – MRV + candidato de menor impacto
+                                           na FO (equivalente ao construtor_ic C++).
+        - ``"fo_elite"``                 : Construtivo 4 – MRV + aleatório dentro da elite da FO.
+        - ``"guloso"``                   : Apelido legado para ``"guloso_restricao_mrv_lcv"``.
+        - ``"construtivo2"``             : Apelido para ``"aleatorio"``.
+        - ``"construtivo3"``             : Apelido para ``"fo_gulosa_cpp"``.
+        - ``"construtivo4"``             : Apelido para ``"fo_elite"``.
 
     Args:
         nome_construtivo: Nome (ou apelido) do construtivo a executar.
@@ -1124,8 +1162,8 @@ def construir_solucao(
             f"Opções disponíveis: {disponiveis}."
         )
 
-    if variante == "guloso":
-        return construir_solucao_gulosa(
+    if variante == "guloso_restricao_mrv_lcv":
+        return construir_solucao_guloso_restricao_mrv_lcv(
             problema, aulas, doms,
             cache=cache,
             avaliador=avaliador,

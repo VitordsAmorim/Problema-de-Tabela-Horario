@@ -27,11 +27,11 @@ RESUMO_EXECUCAO_COLUNAS = [
     "seed",
     "instancia",
     "total_aulas",
-    "alocadas_guloso",
-    "nao_alocadas_guloso",
+    "alocadas_guloso_restricao",
+    "nao_alocadas_guloso_restricao",
     "alocadas_final",
     "nao_alocadas_final",
-    "objetivo_guloso",
+    "objetivo_guloso_restricao",
     "objetivo_final",
     "delta_objetivo",
     "tempo_total_s",
@@ -155,7 +155,7 @@ class ExperimentLogger:
 
     resumo_metricas: Dict[str, Any] = field(default_factory=dict)
     etapas: List[Dict[str, Any]] = field(default_factory=list)
-    solucao_gulosa: List[Dict[str, Any]] = field(default_factory=list)
+    solucao_guloso_restricao: List[Dict[str, Any]] = field(default_factory=list)
     solucao_aleatorio: List[Dict[str, Any]] = field(default_factory=list)
     solucao_fo_gulosa_cpp: List[Dict[str, Any]] = field(default_factory=list)
     solucao_fo_elite: List[Dict[str, Any]] = field(default_factory=list)
@@ -164,7 +164,7 @@ class ExperimentLogger:
     solucao_tabu_puro: List[Dict[str, Any]] = field(default_factory=list)
     solucao_tabu_hibrido: List[Dict[str, Any]] = field(default_factory=list)
     solucao_alns: List[Dict[str, Any]] = field(default_factory=list)
-    falhas_guloso: List[Dict[str, Any]] = field(default_factory=list)
+    falhas_guloso_restricao: List[Dict[str, Any]] = field(default_factory=list)
     comparacao_metodos: List[Dict[str, Any]] = field(default_factory=list)
     alns_operadores: List[Dict[str, Any]] = field(default_factory=list)
     soft_constraints_detalhe: List[Dict[str, Any]] = field(default_factory=list)
@@ -233,8 +233,8 @@ class ExperimentLogger:
     def registrar_solucao(self, *, origem: str, sol: Any, aulas: List[Any]) -> None:
         linhas = serializar_solucao_em_linhas(sol, aulas=aulas, origem=origem)
 
-        if origem == "guloso":
-            self.solucao_gulosa = linhas
+        if origem in ("guloso_restricao_mrv_lcv", "guloso"):
+            self.solucao_guloso_restricao = linhas
             return
         if origem in ("aleatorio", "mrv_aleatorio", "construtivo2"):
             self.solucao_aleatorio = linhas
@@ -270,7 +270,7 @@ class ExperimentLogger:
 
         raise ValueError(f"Origem de solucao nao suportada: {origem}")
 
-    def registrar_falhas_guloso(self, falhas: List[Any], aulas: List[Any]) -> None:
+    def registrar_falhas_guloso_restricao(self, falhas: List[Any], aulas: List[Any]) -> None:
         aula_por_id = {getattr(aula, "id_aula", None): aula for aula in aulas}
         linhas: List[Dict[str, Any]] = []
 
@@ -285,7 +285,7 @@ class ExperimentLogger:
                 }
             )
 
-        self.falhas_guloso = linhas
+        self.falhas_guloso_restricao = linhas
 
     def registrar_comparacao_metodo(
         self,
@@ -390,7 +390,7 @@ class ExperimentLogger:
         return round(time.perf_counter() - self._inicio_execucao_perf, 6)
 
     def resumo_execucao_linha(self) -> Dict[str, Any]:
-        objetivo_guloso = self.resumo_metricas.get("objetivo_guloso")
+        objetivo_guloso_restricao = self.resumo_metricas.get("objetivo_guloso_restricao")
         objetivo_final = self.resumo_metricas.get("objetivo_final")
 
         linha = {
@@ -399,14 +399,14 @@ class ExperimentLogger:
             "seed": self.seed,
             "instancia": str(self.instancia),
             "total_aulas": self.resumo_metricas.get("total_aulas"),
-            "alocadas_guloso": self.resumo_metricas.get("alocadas_guloso"),
-            "nao_alocadas_guloso": self.resumo_metricas.get("nao_alocadas_guloso"),
+            "alocadas_guloso_restricao": self.resumo_metricas.get("alocadas_guloso_restricao"),
+            "nao_alocadas_guloso_restricao": self.resumo_metricas.get("nao_alocadas_guloso_restricao"),
             "alocadas_final": self.resumo_metricas.get("alocadas_final"),
             "nao_alocadas_final": self.resumo_metricas.get("nao_alocadas_final"),
-            "objetivo_guloso": _normalizar_numero(objetivo_guloso),
+            "objetivo_guloso_restricao": _normalizar_numero(objetivo_guloso_restricao),
             "objetivo_final": _normalizar_numero(objetivo_final),
             "delta_objetivo": _normalizar_numero(
-                _delta_objetivo(objetivo_guloso, objetivo_final)
+                _delta_objetivo(objetivo_guloso_restricao, objetivo_final)
             ),
             "tempo_total_s": self.tempo_total_s(),
         }
@@ -432,7 +432,7 @@ class ExperimentLogger:
             "etapas": ETAPAS_COLUNAS,
             "comparacao_variantes_janelas": VARIANTES_JANELAS_COLUNAS,
             "comparacao_metodos": COMPARACAO_METODOS_COLUNAS,
-            "solucao_gulosa": SOLUCAO_COLUNAS,
+            "solucao_guloso_restricao": SOLUCAO_COLUNAS,
             "solucao_aleatorio": SOLUCAO_COLUNAS,
             "solucao_fo_gulosa_cpp": SOLUCAO_COLUNAS,
             "solucao_fo_elite": SOLUCAO_COLUNAS,
@@ -441,7 +441,7 @@ class ExperimentLogger:
             "solucao_tabu_puro": SOLUCAO_COLUNAS,
             "solucao_tabu_hibrido": SOLUCAO_COLUNAS,
             "solucao_alns": SOLUCAO_COLUNAS,
-            "falhas_guloso": FALHAS_COLUNAS,
+            "falhas_guloso_restricao": FALHAS_COLUNAS,
             "alns_operadores": ALNS_OPERADORES_COLUNAS,
             "soft_constraints_detalhe": SOFT_DETALHES_COLUNAS,
             "operadores_resumo": OPERADORES_RESUMO_COLUNAS,
@@ -466,9 +466,9 @@ class ExperimentLogger:
                 {coluna: linha.get(coluna) for coluna in COMPARACAO_METODOS_COLUNAS}
                 for linha in self.comparacao_metodos
             ],
-            "solucao_gulosa": [
+            "solucao_guloso_restricao": [
                 {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}
-                for linha in self.solucao_gulosa
+                for linha in self.solucao_guloso_restricao
             ],
             "solucao_aleatorio": [
                 {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}
@@ -502,9 +502,9 @@ class ExperimentLogger:
                 {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}
                 for linha in self.solucao_alns
             ],
-            "falhas_guloso": [
+            "falhas_guloso_restricao": [
                 {coluna: linha.get(coluna) for coluna in FALHAS_COLUNAS}
-                for linha in self.falhas_guloso
+                for linha in self.falhas_guloso_restricao
             ],
             "alns_operadores": [
                 {coluna: linha.get(coluna) for coluna in ALNS_OPERADORES_COLUNAS}

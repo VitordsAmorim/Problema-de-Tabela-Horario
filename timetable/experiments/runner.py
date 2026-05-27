@@ -38,12 +38,16 @@ from timetable.solver.tabu_search import tabu_search
 from timetable.utils.comparativo_exporter import construir_linha_comparativo
 from timetable.utils.experiment_exporter import exportar_experimento_xlsx
 from timetable.utils.experiment_logger import ExperimentLogger
+from timetable.utils.instance_readme import escrever_readme_instancia
 from timetable.utils.metrics import Timer
 from timetable.utils.run_logger import salvar_run_summary
 from timetable.utils.solution_writer import salvar_solucao_txt
 from timetable.visualization.construction_html import gerar_html_construcao
 from timetable.visualization.export_pipeline import exportar_excel_horarios, exportar_pdfs
-from timetable.visualization.export_softs_pdf import exportar_pdf_analise_fo
+from timetable.visualization.export_softs_pdf import (
+    exportar_pdf_analise_fo,
+    exportar_pdf_comparativo_alns,
+)
 from timetable.visualization.prints_soft import print_softs_todas
 
 
@@ -54,6 +58,13 @@ class ExperimentConfig:
 
     Encapsula o que antes eram constantes module-level em cli.py, deixando
     a funcao run_instance() pura e testavel sem precisar editar cli.py.
+
+    Campo ``alns_modo`` controla como o ALNS é distribuído entre construtivos
+    quando ``executar_alns=True``:
+      - "todos"  → roda ALNS em cada par (variante × construtivo). 12 rodadas.
+      - "focado" → roda ALNS apenas no MELHOR construtivo de cada variante,
+                   por critério (hard_ok > nao_alocadas > FO). 3 rodadas.
+      - "unico"  → roda ALNS apenas no melhor par global (1 rodada).
     """
     variantes_janelas: List[str]
     executar_tabu_puro: bool
@@ -61,6 +72,7 @@ class ExperimentConfig:
     executar_alns: bool
     enable_run_logs: bool
     gerar_pdfs_horarios: bool
+    alns_modo: str = "todos"
 
 
 def _serializar_ruin_result(resultado) -> dict | None:
@@ -187,6 +199,120 @@ def _executar_tabu(
     }
 
 
+def _executar_alns_em_construtivo(
+    *,
+    sol_inicial,
+    res_inicial,
+    avaliador,
+    cache,
+    problema, aulas, doms,
+    parametros_alns: Dict[str, Any],
+    seed_utilizada: int,
+    nome_construtivo: str,
+    variante: str,
+    experimento: ExperimentLogger,
+    timer: Timer,
+    registrar_no_experimento: bool,
+) -> Dict[str, Any]:
+    """
+    Executa o ALNS partindo de ``sol_inicial`` (já clonada externamente, se
+    necessário). Retorna um dicionário com métricas resumidas para o
+    consolidador comparativo:
+
+        {
+            "fo_antes":        float,
+            "fo_depois":       float,
+            "iters":           int,
+            "aceitos":         int,
+            "melhorias_best":  int,
+            "tempo_s":         float,
+            "sol_pos_alns":    Solucao,   # solução após ALNS (best global)
+            "res_pos_alns":    ResultadoAvaliacao,
+        }
+
+    ``registrar_no_experimento`` controla se as chamadas a
+    ``experimento.iniciar_etapa/finalizar_etapa/registrar_*`` devem ser
+    emitidas. Tipicamente passa-se ``True`` apenas para o par
+    (variante_ref × construtivo de referência), evitando que ``solucao_alns``
+    seja sobrescrita repetidamente. As métricas para o XLSX consolidado são
+    sempre retornadas independentemente desse flag.
+    """
+    etapa_nome  = f"alns_{nome_construtivo}_{variante}"
+    timer_label = f"ALNS ({nome_construtivo} | {variante})"
+
+    sol_alns = copy.deepcopy(sol_inicial)
+    rng_alns = random.Random(seed_utilizada)
+
+    if registrar_no_experimento:
+        experimento.iniciar_etapa("alns", objetivo_antes=res_inicial.objetivo)
+    timer.start(timer_label)
+    t0 = time.perf_counter()
+    alns = alns_search(
+        sol=sol_alns, problema=problema, aulas=aulas, doms=doms,
+        avaliador=avaliador, cache=cache,
+        iters=parametros_alns["iters"],
+        fracao_destroy=parametros_alns["fracao_destroy"],
+        minimo_destroy=parametros_alns["minimo_destroy"],
+        temperatura_inicial=parametros_alns["temperatura_inicial"],
+        temperatura_inicial_modo=parametros_alns.get("temperatura_inicial_modo", "fixo"),
+        fracao_piora_inicial=parametros_alns.get("fracao_piora_inicial", 0.05),
+        taxa_resfriamento=parametros_alns["taxa_resfriamento"],
+        temperatura_minima=parametros_alns["temperatura_minima"],
+        penalidade_nao_alocada=parametros_alns["penalidade_nao_alocada"],
+        reaction_factor=parametros_alns["reaction_factor"],
+        reward_best=parametros_alns["reward_best"],
+        reward_improve=parametros_alns["reward_improve"],
+        reward_accept=parametros_alns["reward_accept"],
+        reward_reject=parametros_alns["reward_reject"],
+        peso_minimo=parametros_alns["peso_minimo"],
+        worst_sample_size=parametros_alns["worst_sample_size"],
+        tamanho_segmento=parametros_alns.get("tamanho_segmento", 0),
+        max_iters_sem_melhoria=parametros_alns.get("max_iters_sem_melhoria"),
+        tempo_max_s=parametros_alns.get("tempo_max_s"),
+        debug=parametros_alns["debug"],
+        debug_intervalo=parametros_alns.get("debug_intervalo", 10),
+        checar_regras_de_dominio=parametros_alns["checar_regras_de_dominio"],
+        rng=rng_alns,
+        operator_metrics=experimento.operator_metrics if registrar_no_experimento else None,
+    )
+    tempo_s = time.perf_counter() - t0
+    timer.stop(timer_label)
+
+    res_pos = alns.avaliacao_final
+    if registrar_no_experimento:
+        experimento.finalizar_etapa("alns", objetivo_depois=res_pos.objetivo)
+        experimento.registrar_solucao(origem="alns", sol=sol_alns, aulas=aulas)
+        experimento.registrar_soft_detalhes(metodo="alns", res_antes=res_inicial, res_depois=res_pos)
+        experimento.registrar_comparacao_metodo(
+            metodo="alns",
+            objetivo_inicial=res_inicial.objetivo,
+            objetivo_final=res_pos.objetivo,
+            tempo_total_s=tempo_s,
+            iteracoes=alns.iteracoes,
+            melhorias=alns.melhorias_best_global,
+            alocadas_finais=sol_alns.total_alocadas(),
+            nao_alocadas_finais=len(aulas) - sol_alns.total_alocadas(),
+            observacoes=(
+                f"construtivo_inicial={nome_construtivo}; "
+                f"variante={variante}; "
+                f"aceitos={alns.movimentos_aceitos}; "
+                f"melhorias_corrente={alns.melhorias_corrente}"
+            ),
+        )
+
+    return {
+        "fo_antes":        float(res_inicial.objetivo),
+        "fo_depois":       float(res_pos.objetivo),
+        "iters":           int(alns.iteracoes),
+        "aceitos":         int(alns.movimentos_aceitos),
+        "melhorias_best":  int(alns.melhorias_best_global),
+        "tempo_s":         float(tempo_s),
+        "sol_pos_alns":    sol_alns,
+        "res_pos_alns":    res_pos,
+        "etapa_nome":      etapa_nome,
+    }
+
+
 # ══════════════════════════════════════════════════════════════════════════════
 # Pipeline por instancia
 # ══════════════════════════════════════════════════════════════════════════════
@@ -218,9 +344,11 @@ def run_instance(
     print(f"  Seed: {seed_utilizada} | Construtivos: {', '.join(construtivos_a_executar)}")
     print(f"{'='*64}")
 
-    dir_logs         = raiz / "outputs" / "logs"
+    dir_logs     = raiz / "outputs" / "logs"
     dir_logs.mkdir(parents=True, exist_ok=True)
-    dir_experimentos = raiz / "outputs" / "experimentos" / "instancias" / nome_instancia
+    # Pasta unica por instancia: aglutina experimento.xlsx, horarios.xlsx e PDFs.
+    dir_instancia = raiz / "outputs" / "instancias" / nome_instancia
+    dir_instancia.mkdir(parents=True, exist_ok=True)
 
     experimento = ExperimentLogger(
         run_id=f"{run_id}_{nome_instancia}",
@@ -291,13 +419,31 @@ def run_instance(
     todos_resultados: Dict[str, Dict[str, Dict[str, Any]]] = {}
     linhas_comparativo: List[dict] = []
 
+    alns_modo_norm = (config.alns_modo or "todos").lower().strip()
+    if alns_modo_norm not in ("todos", "focado", "unico"):
+        raise ValueError(
+            f"config.alns_modo deve ser 'todos', 'focado' ou 'unico'; recebido: "
+            f"{config.alns_modo!r}"
+        )
+
+    # ╔══════════════════════════════════════════════════════════════╗
+    # ║  PASSO 1 — Rodar todos os construtivos para todas as         ║
+    # ║  variantes. O ALNS é diferido para depois: no modo 'unico'   ║
+    # ║  precisamos do ranking global antes de decidir quem recebe.  ║
+    # ╚══════════════════════════════════════════════════════════════╝
+    avaliadores_v: Dict[str, Any]            = {}
+    all_buffers:   Dict[str, Dict[str, Any]] = {}
+
     for variante in config.variantes_janelas:
         avaliador_v = Avaliador(
             problema, aulas, cache_hard=cache, pesos_soft=pesos_soft,
             variante_janelas=variante,
         )
+        avaliadores_v[variante] = avaliador_v
         todos_resultados[variante] = {}
         eh_variante_principal = (variante == config.variantes_janelas[0])
+
+        buffer_variante: Dict[str, Dict[str, Any]] = {}
 
         for nome_c in construtivos_a_executar:
             rng_c       = random.Random(seed_utilizada)
@@ -330,7 +476,7 @@ def run_instance(
 
             if eh_variante_principal:
                 experimento.registrar_solucao(origem=nome_c, sol=sol_c, aulas=aulas)
-                experimento.registrar_falhas_guloso(resultado_c.falhas, aulas)
+                experimento.registrar_falhas_guloso_restricao(resultado_c.falhas, aulas)
 
             experimento.registrar_comparacao_metodo(
                 metodo=nome_c, variante_janelas=variante,
@@ -350,24 +496,145 @@ def run_instance(
                 tempo_s=timer.as_dict().get(timer_label),
             )
 
+            buffer_variante[nome_c] = {
+                "sol":          sol_c,
+                "res":          res_c,
+                "alocadas":     alocadas_c,
+                "nao_alocadas": nao_alocadas_c,
+                "falhas":       resultado_c.falhas,
+                "tempo_c":      tempo_c,
+                "n_exp_tent":   resultado_c.n_explosoes_tentadas,
+                "n_exp_suc":    resultado_c.n_explosoes_sucesso,
+            }
+
+            if eh_variante_principal and resultado_c.falhas:
+                print(f"  Falhas de alocacao ({len(resultado_c.falhas)}):")
+                for falha in resultado_c.falhas[:5]:
+                    print(f"    - {falha.id_aula} | tentativas={falha.tentativas} | motivo={falha.motivo_exemplo}")
+
+        all_buffers[variante] = buffer_variante
+
+    # ╔══════════════════════════════════════════════════════════════╗
+    # ║  Determinar alvos do ALNS conforme alns_modo                 ║
+    # ║    todos  → todos os 12 pares (variante × construtivo)       ║
+    # ║    focado → melhor construtivo de cada variante (3 rodadas)  ║
+    # ║    unico  → melhor par global (1 rodada)                     ║
+    # ╚══════════════════════════════════════════════════════════════╝
+    def _ranking_key(v: str, n: str) -> tuple:
+        b = all_buffers[v][n]
+        return (not b["res"].hard_ok, b["nao_alocadas"], b["res"].objetivo)
+
+    if config.executar_alns:
+        if alns_modo_norm == "todos":
+            alns_targets: Dict[str, List[str]] = {
+                v: list(all_buffers[v].keys()) for v in config.variantes_janelas
+            }
+            for v in config.variantes_janelas:
+                print(f"\n[ALNS] variante={v}: modo=todos (todos os construtivos ativos)")
+        elif alns_modo_norm == "focado":
+            alns_targets = {}
+            for v in config.variantes_janelas:
+                melhor_c = min(all_buffers[v], key=lambda n, _v=v: _ranking_key(_v, n))
+                alns_targets[v] = [melhor_c]
+                print(
+                    f"\n[ALNS] variante={v}: modo=focado "
+                    f"(melhor={melhor_c}, FO={all_buffers[v][melhor_c]['res'].objetivo:.4f})"
+                )
+        else:  # unico
+            melhor_variante, melhor_c_global = min(
+                ((v, n) for v in config.variantes_janelas for n in all_buffers[v]),
+                key=lambda vn: _ranking_key(vn[0], vn[1]),
+            )
+            alns_targets = {
+                v: ([melhor_c_global] if v == melhor_variante else [])
+                for v in config.variantes_janelas
+            }
+            print(
+                f"\n[ALNS] modo=unico: melhor global = "
+                f"variante={melhor_variante}, construtivo={melhor_c_global}, "
+                f"FO={all_buffers[melhor_variante][melhor_c_global]['res'].objetivo:.4f}"
+            )
+    else:
+        alns_targets = {v: [] for v in config.variantes_janelas}
+
+    # ╔══════════════════════════════════════════════════════════════╗
+    # ║  PASSO 2 — Executar ALNS nos alvos e construir               ║
+    # ║  todos_resultados / linhas_comparativo.                      ║
+    # ╚══════════════════════════════════════════════════════════════╝
+    for variante in config.variantes_janelas:
+        avaliador_v            = avaliadores_v[variante]
+        buffer_variante        = all_buffers[variante]
+        eh_variante_principal  = (variante == config.variantes_janelas[0])
+        construtivos_para_alns = alns_targets[variante]
+
+        for nome_c, pacote in buffer_variante.items():
+            sol_c          = pacote["sol"]
+            res_c          = pacote["res"]
+            alocadas_c     = pacote["alocadas"]
+            nao_alocadas_c = pacote["nao_alocadas"]
+            tempo_c        = pacote["tempo_c"]
+
+            alns_info_linha: dict | None = None
+            if nome_c in construtivos_para_alns and sol_c is not None and res_c is not None:
+                if alns_modo_norm == "unico":
+                    eh_par_referencia = True
+                else:
+                    eh_par_referencia = (
+                        eh_variante_principal
+                        and nome_c == "guloso_restricao_mrv_lcv"
+                    )
+                print(
+                    f"\n--- ALNS ({nome_c} | {variante}) "
+                    f"FO_inicial={res_c.objetivo:.4f} ---"
+                )
+                alns_pacote = _executar_alns_em_construtivo(
+                    sol_inicial=sol_c, res_inicial=res_c,
+                    avaliador=avaliador_v, cache=cache,
+                    problema=problema, aulas=aulas, doms=doms,
+                    parametros_alns=parametros_alns,
+                    seed_utilizada=seed_utilizada,
+                    nome_construtivo=nome_c, variante=variante,
+                    experimento=experimento, timer=timer,
+                    registrar_no_experimento=eh_par_referencia,
+                )
+                alns_info_linha = {
+                    "fo_antes":       alns_pacote["fo_antes"],
+                    "fo_depois":      alns_pacote["fo_depois"],
+                    "iters":          alns_pacote["iters"],
+                    "aceitos":        alns_pacote["aceitos"],
+                    "melhorias_best": alns_pacote["melhorias_best"],
+                    "tempo_s":        alns_pacote["tempo_s"],
+                    "sol_pos_alns":   alns_pacote["sol_pos_alns"],
+                    "res_pos_alns":   alns_pacote["res_pos_alns"],
+                }
+                print(
+                    f"ALNS ({nome_c} | {variante}) | "
+                    f"FO_pos={alns_pacote['fo_depois']:.4f} "
+                    f"ganho={alns_pacote['fo_antes'] - alns_pacote['fo_depois']:+.4f} "
+                    f"iters={alns_pacote['iters']} "
+                    f"aceitos={alns_pacote['aceitos']} "
+                    f"melhorias_best={alns_pacote['melhorias_best']}"
+                )
+
             todos_resultados[variante][nome_c] = {
-                "sol": sol_c, "res": res_c,
-                "alocadas": alocadas_c, "nao_alocadas": nao_alocadas_c,
-                "falhas": resultado_c.falhas,
+                "sol":          sol_c,
+                "res":          res_c,
+                "alocadas":     alocadas_c,
+                "nao_alocadas": nao_alocadas_c,
+                "falhas":       pacote["falhas"],
+                "alns":         alns_info_linha,
             }
 
             linhas_comparativo.append(construir_linha_comparativo(
                 nome_instancia=caminho_instancia.name,
                 variante=variante, construtivo=nome_c, res=res_c,
                 aulas_alocadas=alocadas_c, nao_alocadas=nao_alocadas_c,
-                total_aulas=total_aulas, n_falhas=len(resultado_c.falhas),
+                total_aulas=total_aulas, n_falhas=len(pacote["falhas"]),
                 tempo_s=tempo_c,
+                n_explosoes_tentadas=pacote["n_exp_tent"],
+                n_explosoes_sucesso=pacote["n_exp_suc"],
+                alns_info=alns_info_linha,
             ))
-
-            if eh_variante_principal and resultado_c.falhas:
-                print(f"  Falhas de alocacao ({len(resultado_c.falhas)}):")
-                for falha in resultado_c.falhas[:5]:
-                    print(f"    - {falha.id_aula} | tentativas={falha.tentativas} | motivo={falha.motivo_exemplo}")
 
     # ── Variante de referencia (primeira da lista) ──────────────────────────
     variante_ref = config.variantes_janelas[0]
@@ -399,13 +666,13 @@ def run_instance(
         print(f"[VISUAL] HTML navegavel : {path_html}")
 
     # ── Tabu Search ─────────────────────────────────────────────────────────
-    sol_inicial_tabu = resultados_construtivos.get("guloso", {}).get("sol")
-    res_inicial_tabu = resultados_construtivos.get("guloso", {}).get("res")
+    sol_inicial_tabu = resultados_construtivos.get("guloso_restricao_mrv_lcv", {}).get("sol")
+    res_inicial_tabu = resultados_construtivos.get("guloso_restricao_mrv_lcv", {}).get("res")
     modos_tabu = []
     if config.executar_tabu_puro:    modos_tabu.append(False)
     if config.executar_tabu_hibrido: modos_tabu.append(True)
     if modos_tabu and sol_inicial_tabu is None:
-        raise RuntimeError("Tabu Search requer o construtivo 'guloso' habilitado.")
+        raise RuntimeError("Tabu Search requer o construtivo 'guloso_restricao_mrv_lcv' habilitado.")
 
     for usar_ruin_recriate in modos_tabu:
         _executar_tabu(
@@ -418,55 +685,13 @@ def run_instance(
             seed_utilizada=seed_utilizada,
         )
 
+
     # ── ALNS ────────────────────────────────────────────────────────────────
-    if config.executar_alns:
-        sol_inicial_alns = copy.deepcopy(resultados_construtivos.get("guloso", {}).get("sol"))
-        res_inicial_alns = resultados_construtivos.get("guloso", {}).get("res")
-        if sol_inicial_alns is None:
-            raise RuntimeError("ALNS requer o construtivo 'guloso' habilitado.")
-        rng_alns = random.Random(seed_utilizada)
-        print("\n--- ALNS ---")
-        experimento.iniciar_etapa("alns", objetivo_antes=res_inicial_alns.objetivo)
-        timer.start("ALNS")
-        alns = alns_search(
-            sol=sol_inicial_alns, problema=problema, aulas=aulas, doms=doms,
-            avaliador=avaliador, cache=cache,
-            iters=parametros_alns["iters"],
-            fracao_destroy=parametros_alns["fracao_destroy"],
-            minimo_destroy=parametros_alns["minimo_destroy"],
-            temperatura_inicial=parametros_alns["temperatura_inicial"],
-            taxa_resfriamento=parametros_alns["taxa_resfriamento"],
-            temperatura_minima=parametros_alns["temperatura_minima"],
-            penalidade_nao_alocada=parametros_alns["penalidade_nao_alocada"],
-            reaction_factor=parametros_alns["reaction_factor"],
-            reward_best=parametros_alns["reward_best"],
-            reward_improve=parametros_alns["reward_improve"],
-            reward_accept=parametros_alns["reward_accept"],
-            reward_reject=parametros_alns["reward_reject"],
-            peso_minimo=parametros_alns["peso_minimo"],
-            worst_sample_size=parametros_alns["worst_sample_size"],
-            debug=parametros_alns["debug"],
-            debug_intervalo=parametros_alns.get("debug_intervalo", 10),
-            checar_regras_de_dominio=parametros_alns["checar_regras_de_dominio"],
-            rng=rng_alns,
-            operator_metrics=experimento.operator_metrics,
-        )
-        timer.stop("ALNS")
-        res_alns = alns.avaliacao_final
-        experimento.finalizar_etapa("alns", objetivo_depois=res_alns.objetivo)
-        experimento.registrar_solucao(origem="alns", sol=sol_inicial_alns, aulas=aulas)
-        experimento.registrar_soft_detalhes(metodo="alns", res_antes=res_inicial_alns, res_depois=res_alns)
-        experimento.registrar_comparacao_metodo(
-            metodo="alns",
-            objetivo_inicial=res_inicial_alns.objetivo,
-            objetivo_final=res_alns.objetivo,
-            tempo_total_s=timer.as_dict().get("ALNS"),
-            iteracoes=alns.iteracoes,
-            melhorias=alns.melhorias_best_global,
-            alocadas_finais=sol_inicial_alns.total_alocadas(),
-            nao_alocadas_finais=total_aulas - sol_inicial_alns.total_alocadas(),
-            observacoes=f"aceitos={alns.movimentos_aceitos}; melhorias_corrente={alns.melhorias_corrente}",
-        )
+    # O ALNS agora é executado DENTRO do loop principal (uma vez por par
+    # variante × construtivo) — modo amplo — ou apenas no melhor construtivo
+    # por variante — modo focado, conforme config.alns_modo. As métricas são
+    # integradas a cada linha via construir_linha_comparativo(..., alns_info=...).
+    # Ver _executar_alns_em_construtivo() acima.
 
     # ── Resumo executivo (melhor construtivo na variante de referencia) ─────
     melhor_nome = min(
@@ -498,31 +723,76 @@ def run_instance(
         fo=melhor_info["res"].objetivo,
         nome_construtivo=melhor_nome,
         nome_instancia=nome_instancia,
-        dir_saida=raiz / "data" / "saidas_construtivo",
+        dir_saida=raiz / "data" / "solucoes_cpp",
     )
 
     # ── Exportacao PDF (opcional, controlada por config.gerar_pdfs_horarios) ──────
     if config.gerar_pdfs_horarios:
         experimento.iniciar_etapa("exportacao_pdfs_melhor_construtivo", objetivo_antes=melhor_info["res"].objetivo)
         timer.start("Exportando PDFs (melhor construtivo)")
-        dir_pdf = dir_experimentos / "horarios_pdf"
-        exportar_pdfs(problema, aulas, melhor_info["sol"], dir_pdf)
+
+        # ── Pasta 1: melhor resultado dos construtivos ───────────────────────
+        dir_melhor = dir_instancia / "melhor_construtivo"
+        exportar_pdfs(problema, aulas, melhor_info["sol"], dir_melhor)
         exportar_pdf_analise_fo(
             res=melhor_info["res"], pesos_soft=pesos_soft,
-            dir_pdf=dir_pdf, nome_construtivo=melhor_nome, variante_janelas=variante_ref,
+            dir_pdf=dir_melhor, nome_construtivo=melhor_nome, variante_janelas=variante_ref,
         )
         exportar_excel_horarios(
             problema, aulas, melhor_info["sol"],
-            dir_xlsx=dir_pdf, nome_arquivo="horarios.xlsx",
+            dir_xlsx=dir_melhor, nome_arquivo="01_horarios.xlsx",
+            res=melhor_info["res"], pesos_soft=pesos_soft,
+            nome_construtivo=melhor_nome, variante_janelas=variante_ref,
         )
+
+        # ── Pasta 2: resultado pós-ALNS (se ALNS foi executado) ─────────────
+        alns_sol      = None
+        alns_res      = None
+        alns_nome_c   = None
+        alns_variante = None
+        for _v in config.variantes_janelas:
+            for _n, _info in todos_resultados[_v].items():
+                _alns = _info.get("alns")
+                if _alns and _alns.get("sol_pos_alns") is not None:
+                    if alns_res is None or _alns["fo_depois"] < alns_res.objetivo:
+                        alns_sol      = _alns["sol_pos_alns"]
+                        alns_res      = _alns["res_pos_alns"]
+                        alns_nome_c   = _n
+                        alns_variante = _v
+
+        if alns_sol is not None:
+            dir_alns = dir_instancia / "pos_alns"
+            exportar_pdfs(problema, aulas, alns_sol, dir_alns)
+            exportar_pdf_analise_fo(
+                res=alns_res, pesos_soft=pesos_soft,
+                dir_pdf=dir_alns,
+                nome_construtivo=f"alns_{alns_nome_c}",
+                variante_janelas=alns_variante,
+            )
+            exportar_excel_horarios(
+                problema, aulas, alns_sol,
+                dir_xlsx=dir_alns, nome_arquivo="01_horarios.xlsx",
+                res=alns_res, pesos_soft=pesos_soft,
+                nome_construtivo=f"alns_{alns_nome_c}",
+                variante_janelas=alns_variante,
+            )
+            exportar_pdf_comparativo_alns(
+                res_antes=melhor_info["res"],
+                res_depois=alns_res,
+                pesos_soft=pesos_soft,
+                nome_construtivo=melhor_nome,
+                variante_janelas=variante_ref,
+                dir_saida=dir_instancia,
+            )
+
         timer.stop("Exportando PDFs (melhor construtivo)")
         experimento.finalizar_etapa("exportacao_pdfs_melhor_construtivo", objetivo_depois=melhor_info["res"].objetivo)
 
     # ── Exportacao XLSX detalhado da instancia ──────────────────────────────
     experimento.iniciar_etapa("exportacao_xlsx")
     path_xlsx = exportar_experimento_xlsx(
-        experimento, dir_experimentos,
-        caminho_arquivo=dir_experimentos / "experimento.xlsx",
+        experimento, dir_instancia,
+        caminho_arquivo=dir_instancia / "experimento.xlsx",
         max_arquivos=1,
     )
     experimento.finalizar_etapa("exportacao_xlsx")
@@ -542,6 +812,18 @@ def run_instance(
                 f"{info_c['alocadas']:>8}  {info_c['nao_alocadas']:>8}"
             )
     print(f"\nMelhor ({variante_ref}): {melhor_nome} | FO={melhor_info['res'].objetivo:.4f}")
+
+    # Resultado pós-ALNS (se executado)
+    for _v in config.variantes_janelas:
+        for _n, _info in todos_resultados[_v].items():
+            _alns = _info.get("alns")
+            if _alns and _alns.get("sol_pos_alns") is not None:
+                ganho = _alns["fo_antes"] - _alns["fo_depois"]
+                print(
+                    f"Pós-ALNS ({_v}): {_n} | "
+                    f"FO={_alns['fo_depois']:.4f} "
+                    f"(antes={_alns['fo_antes']:.4f}, ganho={ganho:+.4f})"
+                )
 
     # ── Run summary (1 JSON por instancia) ──────────────────────────────────
     summary: Dict[str, Any] = {
@@ -583,13 +865,13 @@ def run_instance(
             for nome_c, info_c in res_variante.items()
         },
     }
+    # nome do arquivo = nome da instancia (sobrescreve a cada run).
+    # O run_id fica registrado dentro do proprio payload para rastreabilidade.
     salvar_run_summary(
         dir_logs=dir_logs,
-        run_id=f"{run_id}_{nome_instancia}",
+        nome_arquivo=nome_instancia,
         payload=summary,
         enabled=config.enable_run_logs,
-        salvar_latest=True,
-        max_runs=999,
     )
 
     return linhas_comparativo
