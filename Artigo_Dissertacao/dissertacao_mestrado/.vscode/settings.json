@@ -1,0 +1,37 @@
+{
+  // =========================================================================
+  // LaTeX Workshop — configuração local para dissertacao-nomealuno.tex
+  //
+  // Usa latexmk como compilador (respeita o .latexmkrc) e mantém todos
+  // os arquivos auxiliares + PDF dentro da pasta build/.
+  // =========================================================================
+
+  // Onde o LaTeX Workshop procura o PDF gerado
+  "latex-workshop.latex.outDir": "%DIR%/build",
+
+  // Arquivo principal da dissertação
+  "latex-workshop.latex.rootFile.useSubFileAsRoot": false,
+
+  // Ferramenta: latexmk lê o .latexmkrc automaticamente
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk",
+      "command": "latexmk",
+      "args": [
+        "-f",
+        "%DOC%"
+      ]
+    }
+  ],
+
+  // Receita única: latexmk cuida de pdflatex + bibtex + re-runs
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk (build/)",
+      "tools": ["latexmk"]
+    }
+  ],
+
+  // Compilar ao salvar (mude para "never" se preferir compilar manualmente)
+  "latex-workshop.latex.autoBuild.run": "onSave"
+}
