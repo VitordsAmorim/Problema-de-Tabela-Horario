@@ -107,6 +107,10 @@ class ALNSOperatorStat:
     melhorias: int
     aceitos: int
     peso_final: float
+    # Soma das reduções de FO nas iterações em que este operador melhorou
+    # a solução corrente (ganho acumulado). Default 0.0 para compatibilidade
+    # com o ALNS-SBPO, que não preenche este campo.
+    ganho_fo_total: float = 0.0
 
 
 @dataclass
@@ -156,6 +160,7 @@ class _OperatorState:
     vezes_usado: int = 0
     melhorias: int = 0
     aceitos: int = 0
+    ganho_fo: float = 0.0
 
 
 # ----------------------------------------------------------------------
@@ -351,6 +356,25 @@ def _escolher_por_roleta(rng: random.Random, operadores: Sequence[_OperatorState
         if acumulado >= alvo:
             return operador
     return operadores[-1]
+
+
+def _selecionar_operador(
+    rng: random.Random,
+    operadores: Sequence[_OperatorState],
+    modo: str = "adaptativa",
+) -> _OperatorState:
+    """
+    Escolhe um operador conforme o modo de seleção:
+      - "adaptativa": roleta proporcional ao peso (Ropke & Pisinger) — padrão.
+      - "uniforme"  : todos os operadores com a MESMA probabilidade (rng.choice).
+
+    Em ambos os modos os pesos continuam sendo atualizados; muda apenas o
+    critério de ESCOLHA, permitindo comparar os dois esquemas com a mesma
+    mecânica de destroy/repair.
+    """
+    if str(modo).lower().strip() == "uniforme":
+        return rng.choice(list(operadores))
+    return _escolher_por_roleta(rng, operadores)
 
 
 def _atualizar_peso(
@@ -1262,6 +1286,7 @@ def _estatisticas_operadores(
                 melhorias=operador.melhorias,
                 aceitos=operador.aceitos,
                 peso_final=round(operador.peso, 6),
+                ganho_fo_total=round(operador.ganho_fo, 6),
             )
         )
     return linhas
@@ -1278,6 +1303,10 @@ def alns_search(
     iters: int = 200,
     fracao_destroy: float = 0.18,
     minimo_destroy: int = 3,
+    # Subconjunto de destrutivos ativos (None = todos). Ver config.DESTROY_OPS_ATIVOS.
+    destroy_ops_ativos: Optional[Sequence[str]] = None,
+    # Modo de seleção de operadores: "adaptativa" (roleta por peso) | "uniforme" (chance igual).
+    selecao_operador: str = "adaptativa",
     temperatura_inicial: float = 5.0,
     temperatura_inicial_modo: str = "fixo",
     fracao_piora_inicial: float = 0.05,
@@ -1433,8 +1462,25 @@ def alns_search(
     n_inviaveis_geradas_local = 0
     n_inviaveis_aceitas_local = 0
 
-    # Clona os estados de operadores para que esta execução não interfira em outras
-    operadores_destroy = _clonar_operadores(DESTROY_OPERATOR_STATES)
+    # Clona os estados de operadores para que esta execução não interfira em outras.
+    # Se ``destroy_ops_ativos`` for fornecido, usa apenas os operadores listados
+    # (preservando a ordem canônica de DESTROY_OPERATOR_STATES).
+    _definicoes_destroy: Sequence[_OperatorState] = DESTROY_OPERATOR_STATES
+    if destroy_ops_ativos is not None:
+        _ativos = set(destroy_ops_ativos)
+        _validos = {op.nome_operador for op in DESTROY_OPERATOR_STATES}
+        _invalidos = sorted(_ativos - _validos)
+        if _invalidos:
+            raise ValueError(
+                "destroy_ops_ativos contém nomes desconhecidos: "
+                f"{_invalidos}. Válidos: {sorted(_validos)}"
+            )
+        _definicoes_destroy = [
+            op for op in DESTROY_OPERATOR_STATES if op.nome_operador in _ativos
+        ]
+        if not _definicoes_destroy:
+            raise ValueError("destroy_ops_ativos não selecionou nenhum operador válido.")
+    operadores_destroy = _clonar_operadores(_definicoes_destroy)
     operadores_repair  = _clonar_operadores(REPAIR_OPERATOR_STATES)
     _registrar_operadores_no_collector(operator_metrics, operadores_destroy)
     _registrar_operadores_no_collector(operator_metrics, operadores_repair)
@@ -1596,8 +1642,8 @@ def alns_search(
         # Operadores com maior peso histórico de sucesso têm maior chance de
         # serem selecionados, mas todos mantêm ao menos 'peso_minimo' de chance.
         # ------------------------------------------------------------------
-        operador_destroy = _escolher_por_roleta(rng, operadores_destroy)
-        operador_repair  = _escolher_por_roleta(rng, operadores_repair)
+        operador_destroy = _selecionar_operador(rng, operadores_destroy, selecao_operador)
+        operador_repair  = _selecionar_operador(rng, operadores_repair, selecao_operador)
         operador_destroy.vezes_usado += 1
         operador_repair.vezes_usado  += 1
 
@@ -1749,6 +1795,11 @@ def alns_search(
                 melhorias_corrente += 1
                 operador_destroy.melhorias += 1
                 operador_repair.melhorias += 1
+                # Ganho de FO desta iteração (redução da FO bruta), atribuído
+                # ao par (destroy, repair) usado. Métrica de impacto por operador.
+                ganho_fo_iter = max(0.0, objetivo_antes_iter - aval_candidata.objetivo)
+                operador_destroy.ganho_fo += ganho_fo_iter
+                operador_repair.ganho_fo += ganho_fo_iter
 
             if melhorou_global:
                 best_global = aval_candidata
@@ -1885,7 +1936,7 @@ def alns_search(
         trajetoria_alns.n_removidas.append(len(ids_removidas))
         trajetoria_alns.n_inseridas.append(len(ids_inseridas))
 
-        # Log periodico de debug (intervalo, primeira/ultima iteracao ou melhora global)
+        # Log periodico de debug (intervalo, primeira / ultima iteracao ou melhora global)
         if debug and (
             iteracao == 1
             or iteracao % debug_intervalo == 0

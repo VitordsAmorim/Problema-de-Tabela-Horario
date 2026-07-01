@@ -84,9 +84,41 @@ PARAMETROS_EXPLOSAO = {
 # ----------------------------------------------------------------------
 
 # ----------------------------------------------------------------------
+# Seleção de destrutivos ativos no ALNS "atual" (alns_search)
+# ----------------------------------------------------------------------
+# Permite LIGAR/DESLIGAR operadores de destruição para os experimentos
+# comparativos. Vale apenas para o ALNS "atual" (Kiefer); o ALNS-SBPO usa
+# seu próprio conjunto de destrutivos.
+#
+#   None  → usa TODOS os 17 operadores (comportamento padrão).
+#   lista → usa SOMENTE os nomes listados, ex.:
+#       DESTROY_OPS_ATIVOS = ["random_destroy", "worst_destroy", "worst_curso_destroy"]
+#
+# Nomes válidos (timetable/solver/alns_destroy_ops.py → DESTROY_OPS_DISPONIVEIS):
+#   random_destroy, worst_destroy, worst_curso_destroy, related_destroy,
+#   random_penalty_destroy, random_period_destroy, room_day_destroy,
+#   isolation_capacity_destroy, spread_stability_destroy, curriculum_destroy,
+#   teacher_destroy, unassigned_focused_destroy, worst_turno_destroy,
+#   janelas_professor_destroy, sobrecarga_professor_destroy, optativas_turno_destroy
+DESTROY_OPS_ATIVOS = None
+
+# ----------------------------------------------------------------------
+# Modo de seleção dos operadores (destruição e reparo) no ALNS "atual"
+# ----------------------------------------------------------------------
+#   "adaptativa" → roleta proporcional ao peso (Ropke & Pisinger) — padrão.
+#   "uniforme"   → todos os operadores com a MESMA probabilidade de escolha.
+# Em ambos, os pesos continuam sendo atualizados; muda só o critério de ESCOLHA,
+# permitindo comparar os dois esquemas com a mesma mecânica.
+SELECAO_OPERADOR = "adaptativa"
+
+# ----------------------------------------------------------------------
 # ALNS (Adaptive Large Neighborhood Search) — versão própria do projeto
 # ----------------------------------------------------------------------
 PARAMETROS_ALNS = {
+    # Subconjunto de destrutivos ativos (None = todos). Editar em DESTROY_OPS_ATIVOS acima.
+    "destroy_ops_ativos": DESTROY_OPS_ATIVOS,
+    # Modo de seleção de operadores. Editar em SELECAO_OPERADOR acima.
+    "selecao_operador": SELECAO_OPERADOR,
     # Número máximo de iterações do ALNS (limite superior; pode encerrar
     # antes via `max_iters_sem_melhoria` ou `tempo_max_s`).
     "iters": 1500,
@@ -189,4 +221,56 @@ PARAMETROS_ALNS = {
     "repair_p_max_noise":       None,
     "repair_eta":               1.3,
     "repair_noise_prioridade":  6,
+}
+
+# ----------------------------------------------------------------------
+# ALNS — réplica fiel do artigo SBPO 2024 (Inácio et al.)
+# ----------------------------------------------------------------------
+# Variante implementada em ``timetable.solver.alns_sbpo.alns_sbpo_search``.
+# É uma segunda metaheurística ALNS, independente do PARAMETROS_ALNS acima,
+# usada para comparação metodológica. Mantém a estrutura do Algoritmo 1 do
+# artigo: SA com restart de temperatura, scores σ1/σ2/σ3, atualização de
+# pesos por segmento φ, parada por tempo (ω_MAX), 4 destroy + 3 repair.
+#
+# Valores do artigo (Tabela 2, calibrados para o roteamento florestal):
+#   T_i=300, T_f=0.0015, β=0.985, η=500, σ1=50, σ2=10, σ3=7, φ=50, λ=40%.
+# Aqui mantemos os parâmetros do SA/scores fiéis ao artigo e ADAPTAMOS ao
+# timetabling apenas o que o porte exige (documentado em cada campo):
+#   - λ (fracao_destroy): o artigo usa 0.40; no timetabling cada avaliação da
+#     FO é cara, então usamos 0.20 como default operacional. Para replicar o
+#     artigo, mude para 0.40.
+#   - tempo_max_s (ω_MAX): orçamento por chamada do ALNS; ajustar ao porte da
+#     instância (no artigo era proporcional ao nº de talhões).
+# ----------------------------------------------------------------------
+PARAMETROS_ALNS_SBPO = {
+    # ── Simulated Annealing (artigo, Tabela 2) ───────────────────────────
+    "temperatura_inicial": 300.0,    # T_i
+    "temperatura_final":   0.0015,   # T_f
+    "taxa_resfriamento":   0.985,    # beta
+    "iters_por_ciclo":     500,      # eta — iterações por nível de temperatura
+    # ── Pontuação adaptativa (artigo) ────────────────────────────────────
+    "sigma1":            50.0,       # melhorou o best global
+    "sigma2":            10.0,       # melhorou a corrente (mas não o best)
+    "sigma3":             7.0,       # piorou mas foi aceita pelo SA
+    "tamanho_segmento":  50,         # phi — periodicidade da atualização de pesos
+    "reaction_factor":    0.10,      # r da média ponderada dos pesos
+    "peso_minimo":        0.0,       # 0.0 = fiel ao artigo (sem piso)
+    # ── Destruição / Reconstrução ────────────────────────────────────────
+    # λ: artigo usa 0.40; 0.20 é o default operacional p/ timetabling (ver nota).
+    "fracao_destroy":      0.20,
+    "minimo_destroy":      2,
+    "worst_sample_size":   20,       # amostra do "remoção do pior" (desempenho)
+    "k_regret":            2,        # k da inserção do arrependimento
+    # ── Aceitação / penalidade ───────────────────────────────────────────
+    # Penalidade por aula não alocada no score de aceitação (mesma do ALNS
+    # atual, para comparação justa). O artigo penaliza inviabilidade na FO.
+    "penalidade_nao_alocada": 1000.0,
+    # ── Critério de parada (1ª modificação do artigo: por TEMPO) ─────────
+    "tempo_max_s":             60.0,  # ω_MAX (segundos) — ajustar ao porte
+    "iters":                   None,  # teto opcional de iterações (None = só tempo)
+    "max_iters_sem_melhoria":  None,  # parada por estagnação (None = desativado)
+    # ── Runtime ──────────────────────────────────────────────────────────
+    "checar_regras_de_dominio": True,
+    "debug": False,
+    "debug_intervalo": 50,
 }

@@ -41,14 +41,24 @@ Catálogo de operadores
 
 12. ``unassigned_focused_destroy``  — específico: remove bloqueadores de não-alocadas.
 13. ``worst_turno_destroy``         — turno (matutino/vesp/noturno) com pior FO.
-14. ``worst_curso_turno_destroy``   — cruzamento curso × turno com pior FO.
-15. ``janelas_professor_destroy``   — aulas que causam janelas para um professor.
-16. ``sobrecarga_professor_destroy``— aulas que contribuem para sobrecarga.
-17. ``optativas_turno_destroy``     — optativas alocadas em turno errado.
+14. ``janelas_professor_destroy``   — aulas que causam janelas para um professor.
+15. ``sobrecarga_professor_destroy``— aulas que contribuem para sobrecarga.
+16. ``optativas_turno_destroy``     — optativas alocadas em turno errado.
+
+**Família worst_<soft>_destroy (worst_destroy dirigido a uma soft por vez):**
+
+18. ``worst_estabilidade_sala_destroy``      — worst por aula na soft estabilidade_sala.
+19. ``worst_janelas_professor_destroy``      — worst por aula na soft janelas_professor.
+20. ``worst_estabilidade_horario_destroy``   — worst por aula na soft estabilidade_horario.
+21. ``worst_compactacao_curriculo_destroy``  — worst por aula na soft compactacao_curriculo.
+22. ``worst_optativas_turno_destroy``        — worst por aula na soft optativas_turno.
+23. ``worst_sobrecarga_professor_destroy``   — worst por aula na soft sobrecarga_professor.
 
 (O `unassigned_focused_destroy` é pré-existente e foi mantido como item
 independente porque é central para resolver instâncias com aulas não
-alocadas pelo construtivo.)
+alocadas pelo construtivo. Os itens 18-23 compartilham o núcleo
+``_worst_por_soft_destroy``: mesma mecânica do `worst_destroy`, mas
+ordenando pelo custo de uma única soft.)
 
 Referências
 -----------
@@ -978,76 +988,7 @@ def worst_turno_destroy(
 
 
 # =====================================================================
-# 14. worst_curso_turno_destroy (variante específica do projeto)
-# =====================================================================
-
-def worst_curso_turno_destroy(
-    *,
-    sol: Solucao,
-    problema: Problema,
-    aula_por_id: Dict[str, Aula],
-    avaliador: Avaliador,
-    k: int,
-    rng: random.Random,
-    kappa: float = 5.0,
-    **_,
-) -> List[str]:
-    """
-    Específico do projeto. Para cada combinação (curso × turno),
-    calcula a soma de penalidades soft do curso × número de aulas dele
-    naquele turno. Ordena por essa métrica e remove aulas do par com
-    pior score.
-
-    Diferente do worst_curso_destroy: aqui o foco é em onde o curso
-    está PIOR — pode ser que o curso só tenha problema no noturno, e
-    removendo só essas aulas (não as do matutino) economiza esforço.
-
-    Regra de k:
-        Remove até k aulas do par (curso, turno) escolhido.
-    """
-    pen_por_curso = _penalidades_soft_por_curso(sol, avaliador)
-
-    pares: Dict[Tuple[str, str], List[str]] = {}
-    score_par: Dict[Tuple[str, str], float] = {}
-    for id_a in _ids_alocados_removiveis(sol, aula_por_id):
-        aula = aula_por_id[id_a]
-        al = sol.alocacoes[id_a]
-        turno = _identificar_turno(problema, al.slot.periodo)
-        if turno is None:
-            continue
-        chave = (aula.codigo_curso, turno)
-        pares.setdefault(chave, []).append(id_a)
-    # Score: penalidade total do curso × n aulas no turno (proxy de "concentração da dor")
-    for chave, ids in pares.items():
-        curso, _ = chave
-        score_par[chave] = pen_por_curso.get(curso, 0.0) * len(ids)
-
-    pares_ordenados = sorted(
-        pares.keys(),
-        key=lambda c: (-score_par.get(c, 0.0), c),
-    )
-    if not pares_ordenados:
-        return []
-
-    removidas: List[str] = []
-    while len(removidas) < k and pares_ordenados:
-        idx = _sortear_por_kappa(
-            rng=rng, n_candidatos=len(pares_ordenados), kappa=kappa,
-        )
-        chave = pares_ordenados.pop(idx)
-        candidatos = list(pares[chave])
-        rng.shuffle(candidatos)
-        # Remove até completar k
-        novos = _remover_ids(
-            sol=sol, problema=problema, aula_por_id=aula_por_id,
-            ids_remover=candidatos[: k - len(removidas)],
-        )
-        removidas.extend(novos)
-    return removidas
-
-
-# =====================================================================
-# 15. janelas_professor_destroy (específico do projeto)
+# 14. janelas_professor_destroy (específico do projeto)
 # =====================================================================
 
 def janelas_professor_destroy(
@@ -1123,7 +1064,7 @@ def janelas_professor_destroy(
 
 
 # =====================================================================
-# 16. sobrecarga_professor_destroy (específico do projeto)
+# 15. sobrecarga_professor_destroy (específico do projeto)
 # =====================================================================
 
 def sobrecarga_professor_destroy(
@@ -1183,7 +1124,7 @@ def sobrecarga_professor_destroy(
 
 
 # =====================================================================
-# 17. optativas_turno_destroy (específico do projeto)
+# 16. optativas_turno_destroy (específico do projeto)
 # =====================================================================
 
 def optativas_turno_destroy(
@@ -1245,6 +1186,212 @@ def optativas_turno_destroy(
 
 
 # =====================================================================
+# 18-23. Família worst_<soft>_destroy — uma versão por restrição soft
+# =====================================================================
+#
+# Motivação
+# ---------
+# O ``worst_destroy`` (item 2) ordena as aulas pelo impacto na FUNÇÃO
+# OBJETIVO inteira — ou seja, mistura a contribuição de todas as softs.
+# Esta família replica EXATAMENTE a mesma mecânica de avaliação
+# incremental por aula (remove → reavalia → restaura), mas usa como
+# critério de ordenação o custo ponderado de UMA ÚNICA soft por vez.
+# Assim, para cada restrição soft do projeto existe um operador
+# "worst" cirúrgico, que remove justamente as aulas que mais pesam
+# naquela restrição específica.
+
+# Nomes canônicos das softs avaliadas (== ``SoftResult.nome`` de cada
+# componente; ver timetable/evaluation/*.py).
+SOFTS_ALVO_WORST: Tuple[str, ...] = (
+    "estabilidade_sala",
+    "janelas_professor",
+    "estabilidade_horario",
+    "compactacao_curriculo",
+    "optativas_turno",
+    "sobrecarga_professor",
+)
+
+
+def _worst_por_soft_destroy(
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    nome_soft: str,
+    k: int,
+    rng: random.Random,
+    sample_size: int = 12,
+) -> List[str]:
+    """
+    Núcleo compartilhado da família ``worst_<soft>_destroy``.
+
+    Mesma mecânica do :func:`worst_destroy` (avaliação incremental por
+    AULA: remove → reavalia → restaura), porém o critério de ordenação
+    NÃO é a FO inteira, e sim o custo ponderado de UMA ÚNICA soft
+    (``nome_soft``, lido de ``avaliador.avaliar_soft``). Cada operador
+    desta família é, portanto, dirigido: ataca apenas as aulas que mais
+    contribuem para aquela restrição.
+
+    Para uma amostra de tamanho ``sample_size`` das aulas removíveis,
+    mede o delta do custo daquela soft ao remover cada aula, ordena por
+    maior redução (delta mais negativo primeiro) e remove as ``k``
+    melhores. Restrito a aulas não-fixas.
+
+    Regra de k:
+        Remove EXATAMENTE ``min(k, len(amostra))``. Aulas fixas nunca
+        entram na amostra (``_ids_alocados_removiveis``).
+    """
+    candidatos = _ids_alocados_removiveis(sol, aula_por_id)
+    if not candidatos:
+        return []
+
+    amostra = (
+        candidatos if len(candidatos) <= sample_size
+        else rng.sample(candidatos, sample_size)
+    )
+    _, base_custos, _, _ = avaliador.avaliar_soft(sol)
+    base = float(base_custos.get(nome_soft, 0.0))
+
+    from timetable.solution.operacoes import alocar
+
+    impactos: List[Tuple[float, str]] = []
+    for id_aula in amostra:
+        aula = aula_por_id[id_aula]
+        al = sol.alocacoes.get(id_aula)
+        if al is None:
+            continue
+        desalocar(sol, problema, aula)
+        _, custos_sem, _, _ = avaliador.avaliar_soft(sol)
+        # restaura a alocação exatamente como estava
+        alocar(sol, problema, aula, al.slot, al.recurso, al.professor)
+        delta = float(custos_sem.get(nome_soft, 0.0)) - base
+        impactos.append((delta, id_aula))
+
+    # menor delta (= mais redução da soft-alvo ao remover) primeiro
+    impactos.sort(key=lambda x: (x[0], x[1]))
+    ids_escolhidos = [id_a for _, id_a in impactos[: min(k, len(impactos))]]
+    return _remover_ids(
+        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        ids_remover=ids_escolhidos,
+    )
+
+
+def worst_estabilidade_sala_destroy(
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    k: int,
+    rng: random.Random,
+    sample_size: int = 12,
+    **_,
+) -> List[str]:
+    """``worst_destroy`` dirigido à soft ``estabilidade_sala``."""
+    return _worst_por_soft_destroy(
+        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        avaliador=avaliador, nome_soft="estabilidade_sala",
+        k=k, rng=rng, sample_size=sample_size,
+    )
+
+
+def worst_janelas_professor_destroy(
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    k: int,
+    rng: random.Random,
+    sample_size: int = 12,
+    **_,
+) -> List[str]:
+    """``worst_destroy`` dirigido à soft ``janelas_professor`` (v1/v2/v3)."""
+    return _worst_por_soft_destroy(
+        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        avaliador=avaliador, nome_soft="janelas_professor",
+        k=k, rng=rng, sample_size=sample_size,
+    )
+
+
+def worst_estabilidade_horario_destroy(
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    k: int,
+    rng: random.Random,
+    sample_size: int = 12,
+    **_,
+) -> List[str]:
+    """``worst_destroy`` dirigido à soft ``estabilidade_horario``."""
+    return _worst_por_soft_destroy(
+        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        avaliador=avaliador, nome_soft="estabilidade_horario",
+        k=k, rng=rng, sample_size=sample_size,
+    )
+
+
+def worst_compactacao_curriculo_destroy(
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    k: int,
+    rng: random.Random,
+    sample_size: int = 12,
+    **_,
+) -> List[str]:
+    """``worst_destroy`` dirigido à soft ``compactacao_curriculo``."""
+    return _worst_por_soft_destroy(
+        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        avaliador=avaliador, nome_soft="compactacao_curriculo",
+        k=k, rng=rng, sample_size=sample_size,
+    )
+
+
+def worst_optativas_turno_destroy(
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    k: int,
+    rng: random.Random,
+    sample_size: int = 12,
+    **_,
+) -> List[str]:
+    """``worst_destroy`` dirigido à soft ``optativas_turno``."""
+    return _worst_por_soft_destroy(
+        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        avaliador=avaliador, nome_soft="optativas_turno",
+        k=k, rng=rng, sample_size=sample_size,
+    )
+
+
+def worst_sobrecarga_professor_destroy(
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    k: int,
+    rng: random.Random,
+    sample_size: int = 12,
+    **_,
+) -> List[str]:
+    """``worst_destroy`` dirigido à soft ``sobrecarga_professor``."""
+    return _worst_por_soft_destroy(
+        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        avaliador=avaliador, nome_soft="sobrecarga_professor",
+        k=k, rng=rng, sample_size=sample_size,
+    )
+
+
+# =====================================================================
 # Despachante público
 # =====================================================================
 
@@ -1262,10 +1409,19 @@ DESTROY_OPS_DISPONIVEIS = (
     "teacher_destroy",
     "unassigned_focused_destroy",
     "worst_turno_destroy",
-    "worst_curso_turno_destroy",
     "janelas_professor_destroy",
     "sobrecarga_professor_destroy",
     "optativas_turno_destroy",
+    # Família worst_<soft>_destroy — DESATIVADA (comentada) por decisão do projeto.
+    # Motivo: redundância de propósito com operadores dedicados (cada soft já tem
+    # operador próprio entre os 16). As funções seguem definidas abaixo e no
+    # despachante; para reativar, basta descomentar as linhas a seguir.
+    # "worst_estabilidade_sala_destroy",
+    # "worst_janelas_professor_destroy",
+    # "worst_estabilidade_horario_destroy",
+    # "worst_compactacao_curriculo_destroy",
+    # "worst_optativas_turno_destroy",
+    # "worst_sobrecarga_professor_destroy",
 )
 
 
@@ -1297,14 +1453,25 @@ DESCRICOES_DESTROY: Dict[str, str] = {
         "Remove aulas que bloqueiam aulas atualmente não alocadas.",
     "worst_turno_destroy":
         "Turno (matutino/vespertino/noturno) com pior penalidade total — remove aulas dele.",
-    "worst_curso_turno_destroy":
-        "Par (curso, turno) com pior penalidade × n aulas — remove aulas do par.",
     "janelas_professor_destroy":
         "Professores com mais janelas — remove aulas extremas do dia (primeira/última).",
     "sobrecarga_professor_destroy":
         "Professores mais sobrecarregados — remove suas aulas (dupla jornada, etc.).",
     "optativas_turno_destroy":
         "Optativas alocadas em turno diferente do esperado pelo currículo.",
+    # Família worst_<soft>_destroy — worst_destroy dirigido a uma soft.
+    "worst_estabilidade_sala_destroy":
+        "worst_destroy dirigido à soft estabilidade_sala (impacto por aula).",
+    "worst_janelas_professor_destroy":
+        "worst_destroy dirigido à soft janelas_professor (impacto por aula).",
+    "worst_estabilidade_horario_destroy":
+        "worst_destroy dirigido à soft estabilidade_horario (impacto por aula).",
+    "worst_compactacao_curriculo_destroy":
+        "worst_destroy dirigido à soft compactacao_curriculo (impacto por aula).",
+    "worst_optativas_turno_destroy":
+        "worst_destroy dirigido à soft optativas_turno (impacto por aula).",
+    "worst_sobrecarga_professor_destroy":
+        "worst_destroy dirigido à soft sobrecarga_professor (impacto por aula).",
 }
 
 
@@ -1377,10 +1544,6 @@ def aplicar_destroy(
         return worst_turno_destroy(
             avaliador=avaliador, kappa=kappa, **kwargs_comuns,
         )
-    if nome == "worst_curso_turno_destroy":
-        return worst_curso_turno_destroy(
-            avaliador=avaliador, kappa=kappa, **kwargs_comuns,
-        )
     if nome == "janelas_professor_destroy":
         return janelas_professor_destroy(
             avaliador=avaliador, kappa=kappa, **kwargs_comuns,
@@ -1392,6 +1555,32 @@ def aplicar_destroy(
     if nome == "optativas_turno_destroy":
         return optativas_turno_destroy(
             avaliador=avaliador, **kwargs_comuns,
+        )
+
+    # ---- Família worst_<soft>_destroy (uma versão por soft) ----
+    if nome == "worst_estabilidade_sala_destroy":
+        return worst_estabilidade_sala_destroy(
+            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+        )
+    if nome == "worst_janelas_professor_destroy":
+        return worst_janelas_professor_destroy(
+            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+        )
+    if nome == "worst_estabilidade_horario_destroy":
+        return worst_estabilidade_horario_destroy(
+            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+        )
+    if nome == "worst_compactacao_curriculo_destroy":
+        return worst_compactacao_curriculo_destroy(
+            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+        )
+    if nome == "worst_optativas_turno_destroy":
+        return worst_optativas_turno_destroy(
+            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+        )
+    if nome == "worst_sobrecarga_professor_destroy":
+        return worst_sobrecarga_professor_destroy(
+            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
         )
 
     raise ValueError(f"Operador de destruição desconhecido: {nome!r}")

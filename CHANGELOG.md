@@ -1,92 +1,187 @@
-# Changelog
+# Registro de Decisões do Projeto
 
-Histórico de mudanças relevantes para a pesquisa — decisões metodológicas,
-introdução/retirada de heurísticas, mudanças nos critérios de avaliação,
-refatorações que afetam reprodutibilidade.
+Histórico de decisões metodológicas, escolhas de modelagem e resultados
+relevantes para a dissertação (PPGI/UFES).
 
-O formato segue [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) e
-o projeto adota versionamento por marco (não SemVer estrito).
-
-## [Unreleased]
-
-### Adicionado
-- `timetable/utils/logging_setup.py` — configuração centralizada de logging.
-- Flag `--log-level` no CLI (DEBUG/INFO/WARNING/ERROR, padrão INFO).
-- Docstrings de topo nos módulos das pastas `constraints/`, `domain/`,
-  `evaluation/`, `expansion/`, `models/`.
-- `CHANGELOG.md` — este arquivo, registrando decisões de pesquisa.
-- `.gitignore` reescrito com escopo amplo (IDE, outputs/, *.xlsx, *.pdf,
-  artefatos LaTeX, etc.).
-- `legacy/` (com `legacy/cpp/` e respectivos READMEs) para acolher o
-  projeto C++ original (`construtor_ic`) usado como baseline experimental.
-- `timetable/experiments/runner.py` — orquestrador do pipeline
-  experimental extraído de `cli.py`. Expõe `run_instance()` e a
-  dataclass `ExperimentConfig`.
-- `pyproject.toml` na raiz — fonte de verdade para metadados do projeto,
-  dependências runtime/dev, configuração de pytest/black/isort/mypy/ruff
-  e build via hatchling. Cria o comando `timetable` no PATH apos
-  instalacao editavel (`uv pip install -e ".[dev]"` ou equivalente pip).
-- `.vscode/settings.json` e `.vscode/extensions.json` versionados —
-  garantem formatação consistente (black + ruff fix-on-save) e
-  recomendam as extensões certas para qualquer pessoa que abra o projeto.
-- `timetable/utils/config_snapshot.py` — gera
-  `outputs/experimentos/<run_id>/config_snapshot.json` em cada execução
-  do CLI, contendo: argumentos, flags, parâmetros do solver, hash do
-  commit git, branch, status do working tree (dirty/clean), versão do
-  Python, plataforma e SHA-256 das instâncias usadas. Reprodutibilidade
-  completa sem precisar de YAML configs externas.
-
-### Mudado
-- `outputs/comparativo_cpp_python.py` movido para `scripts/comparativo_cpp_python.py`
-  e adaptado para usar caminhos relativos à raiz do projeto.
-- `outputs/documentacao/` movido para `docs/` (saídas geradas saem de
-  `outputs/`; documentação versionada fica em `docs/`).
-- `print()` migrados para `logging` em `solver/tabu_search.py`,
-  `solver/busca_local.py`, `solver/alns.py`, `solver/ruin_recriate.py`
-  e `utils/metrics.py`.
-- `Makefile` movido da raiz para `legacy/cpp/Makefile` (era do projeto
-  C++ histórico, não fazia sentido na raiz do projeto Python).
-- `cli.py` reduzido de 739 → 218 linhas. Lógica do pipeline agora vive em
-  `timetable.experiments.runner.run_instance`. As constantes EXECUTAR_*,
-  ENABLE_RUN_LOGS, GERAR_PDFS_HORARIOS e VARIANTES_JANELAS continuam em
-  `cli.py` (são "manopla de operador") e são passadas ao runner via
-  `ExperimentConfig`.
-
-### Removido
-- Arquivos vazios `timetable/models/{curriculum,curso,room,shift}.py`
-  (não eram importados por ninguém).
-
-### Pendente / a discutir
-- `timetable/models/instance.py` é código órfão (importa módulos
-  inexistentes); marcado com docstring de aviso, pendente de decisão.
-- Migração completa de `print()` para `logging` em `cli.py` (29
-  ocorrências) — adiada para próxima rodada por afetar a saída direta
-  do CLI.
-- ~~Empacotamento via `pyproject.toml` + `uv`~~ (concluido nesta rodada).
-- Suíte de testes em `tests/` (decidido fazer).
-- ~~`config_snapshot.json` por execução em `outputs/experimentos/<run_id>/`~~
-  (concluído nesta rodada).
-- Importação efetiva do `construtor_ic` para `legacy/cpp/` via robocopy
-  (instruções em `legacy/cpp/README.md`).
+> **Convenção:** cada entrada registra o *porquê* da decisão, não apenas
+> o *o quê*. Isso distingue este arquivo do git log e o torna material
+> direto para a escrita da dissertação.
 
 ---
 
-## Histórico de decisões científicas
+## Estado atual do projeto (maio 2025)
 
-> Esta seção mantém o "porquê" das mudanças metodológicas. Sempre que
-> uma soft constraint, um operador ou um critério for adicionado/alterado,
-> registrar aqui — vira material direto para a dissertação.
+### Instâncias utilizadas
 
-### Janelas do professor — variantes v1, v2, v3
+| Instância    | Cursos | Aulas | Salas | Profs | Currículos | Slots |
+|---|---|---|---|---|---|---|
+| toy\_UFES    | 5      | 16    | 3     | 5     | 2          | 60    |
+| ALG\_20232   | 50     | 94    | 3     | 24    | 9          | 30    |
+| ALG\_20241   | 43     | 79    | 2     | 21    | 8          | 30    |
+| VIX\_20232   | 33     | 65    | 8     | 19    | 9          | 35    |
+| VIX\_20241   | 38     | 79    | 8     | 23    | 8          | 35    |
 
-- **v1** (formulação original): mede o "span" do dia e desconta o número
-  de aulas; penaliza buracos internos via `gaps = span − qtd_aulas`.
-- **v2** (variante introduzida em 2025-04): conta aulas isoladas em
-  qualquer dia, inclusive dias com aula única.
-- **v3** (refinamento sobre v2, 2025-04): conta aulas isoladas mas
-  isenta dias com exatamente uma aula (não há "isolamento" se não há
-  outra aula como referência).
+ALG: campus Alegre, semestres 2023/2 e 2024/1 — turno noturno (5 dias × 6 períodos).
+VIX: Centro Tecnológico em Vitória, semestres 2023/2 e 2024/1 — matutino + noturno (5 dias × 7 períodos).
 
-As três versões são mantidas em paralelo para permitir comparação direta
-nos experimentos. A flag `VARIANTES_JANELAS` em `cli.py` controla quais
-serão executadas.
+### Pipeline implementado
+
+```
+Parsing → Construtivos (C1–C4 × V1–V3) → Reparo (cadeia de ejeção) → ALNS → Exportações
+```
+
+- **Construtivos:** 4 variantes × 3 formulações de janelas = 12 configurações por instância.
+- **ALNS:** roda sobre o melhor par global (modo `"unico"`). Parâmetros em `solver/config.py`.
+- **Exportações por instância:** `melhor_construtivo/` e `pos_alns/` com PDFs, XLSX e comparativo.
+
+---
+
+## Decisões metodológicas
+
+### Heurísticas construtivas — quatro variantes
+
+**Decisão (2025-03):** implementar quatro variantes do mesmo esqueleto MRV dinâmico,
+diferindo apenas no critério de escolha de candidatos.
+
+| ID | Nome       | Critério                                    | Tipo           |
+|----|------------|---------------------------------------------|----------------|
+| C1 | Guloso     | Menor impacto estimado nos vizinhos (LCV)   | Determinístico |
+| C2 | Aleatório  | Sorteio uniforme entre candidatos viáveis   | Estocástico    |
+| C3 | FO Gulosa  | Menor impacto real na FO (avaliação incremental + rollback) | Determinístico |
+| C4 | FO Elite   | Sorteio uniforme dentro do top-α por FO     | Estocástico    |
+
+**Justificativa:** a progressão C1→C3 permite isolar o efeito de usar avaliação
+direta da FO vs. proxy LCV. C2 e C4 introduzem estocasticidade para análise de
+variabilidade e uso futuro em multi-start.
+
+**Resultado observado:** C3 domina em todas as instâncias. Maior ganho relativo:
+−98,2 % em ALG\_20241 vs. C1. Custo: máx. ~2,7 s por instância (aceitável).
+C4 fica próximo de C3 e é candidato para diversificação em multi-start.
+
+---
+
+### Janelas do professor — variantes V1, V2, V3
+
+**Decisão (2025-04):** manter três formulações em paralelo para comparação experimental.
+
+- **V1** (gap clássico): `penalidade = max(0, (e − s) − (n_aulas − 1))`.
+  Penaliza buracos internos ao bloco de aulas do dia.
+- **V2** (aulas isoladas — todos os dias): conta períodos sem vizinho imediato.
+  Penaliza inclusive dias com aula única (intrinsecamente isolada).
+- **V3** (aulas isoladas — isenta dia único): idêntica a V2, mas dias com
+  exatamente uma aula recebem penalidade zero.
+
+**Justificativa da V3:** um professor com uma única aula num dia não tem como
+evitar o isolamento — penalizá-lo é injusto e distorce a FO. V3 é
+semanticamente mais defensável e empiricamente competitiva.
+
+**Resultado observado:** V2 produz FO sistematicamente maior que V1 e V3 em todas
+as instâncias. V3 iguala ou supera V1 em 13 das 20 configurações avaliadas.
+**Recomendação para trabalhos futuros:** usar V3 como formulação padrão.
+
+---
+
+### Reparo por cadeia de ejeção — profundidade ilimitada
+
+**Decisão (2025-03):** usar `δ_max = ∞` (sem limite de profundidade) como padrão.
+
+**Justificativa:** o custo por cadeia é baixo nas instâncias testadas (até 94 aulas).
+Limitar arbitrariamente (ex.: δ_max = 20) piora a taxa de alocação sem ganho
+mensurável de tempo. O parâmetro continua configurável em `solver/config.py`
+para instâncias maiores no futuro.
+
+**Resultado observado:** a cadeia de ejeção resolve 100 % das falhas do MRV em
+toy\_UFES, ALG\_20232 e ALG\_20241. Em VIX\_20232 e VIX\_20241, 4 e 6 aulas
+permanecem não alocadas em *todas* as configurações testadas — indicando
+inviabilidade estrutural (aulas fixas + indisponibilidades criam subdomínios
+mutuamente conflitantes que excedem reparos locais).
+
+---
+
+### ALNS — modo de execução "unico"
+
+**Decisão (2025-05):** das três opções (`"todos"`, `"focado"`, `"unico"`), adotar
+`"unico"` como padrão durante o desenvolvimento.
+
+| Modo      | Rodadas ALNS por instância | Critério de seleção                          |
+|-----------|---------------------------|----------------------------------------------|
+| `todos`   | 12 (todos os pares C×V)   | —                                            |
+| `focado`  | 3 (melhor C por variante)  | hard\_ok → menos não-alocadas → menor FO     |
+| `unico`   | 1 (melhor par global)     | hard\_ok → menos não-alocadas → menor FO     |
+
+**Justificativa:** com `tempo_max_s = 1200 s` por rodada ALNS, rodar no modo
+`"todos"` levaria até 12 × 20 min = 4 h por instância — inviável em
+desenvolvimento iterativo. O modo `"unico"` testa o ganho do ALNS sobre a
+melhor solução disponível em tempo razoável. Migrar para `"focado"` ou `"todos"`
+na fase de experimentos finais.
+
+---
+
+### ALNS — operadores e referência bibliográfica
+
+**Decisão (2025-04):** implementar os operadores de Kiefer et al. (2017)
+como referência, estendendo com operadores próprios.
+
+- **Artigo base:** Kiefer, A., Hartl, R. F., Schnell, A. (2017). *Adaptive large
+  neighborhood search for the curriculum-based course timetabling problem.*
+  Annals of Operations Research, 252(2), 255–282.
+- **Operadores do artigo:** 10 destroy + 8 repair.
+- **Implementação atual:** 17 destroy + 9 repair (extensões próprias).
+- **Critério de aceitação:** Simulated Annealing com resfriamento geométrico
+  (temperatura inicial em modo `"auto"`: T₀ calculada para aceitar piora de 5 %
+  com probabilidade 0,5).
+- **Atualização de pesos:** esquema Ropke & Pisinger (2006) com segmentos de
+  100 iterações.
+
+---
+
+### ALNS — limite de tempo vs. limite de iterações
+
+**Observação (2025-05):** o parâmetro `tempo_max_s` (padrão: 1200 s) é verificado
+**apenas no início de cada iteração**, não durante a execução de um operador de
+reparo. Em instâncias grandes (ex.: ALG\_20241, 79 aulas), uma única iteração
+pode levar vários minutos — o ALNS pode ultrapassar o orçamento de tempo.
+
+**Decisão:** manter o comportamento atual (verificação por iteração) por ser fiel
+ao artigo de referência e evitar interrupções parciais. Documentar como limitação
+conhecida para instâncias com operadores custosos.
+
+---
+
+### Instâncias VIX — falhas estruturais de alocação
+
+**Observação (2025-03):** VIX\_20232 e VIX\_20241 apresentam consistentemente
+4 e 6 aulas não alocadas, respectivamente, independentemente do construtivo
+(C1–C4), da variante de janelas (V1–V3) e da cadeia de ejeção.
+
+**Hipótese:** o conjunto de aulas fixas (21 e 35, respectivamente) combinado com
+as restrições de currículo cria um subconjunto de aulas cujos domínios viáveis
+são mutuamente exclusivos — não há solução completa alcançável por heurística
+construtiva local. A recuperação requer reparação global (ex.: ALNS com operador
+`unassigned_focused_destroy`).
+
+**Impacto na análise:** nas tabelas de resultados, VIX sempre apresenta
+`hard_ok = False`. A comparação de FO entre construtivos em VIX deve ser
+interpretada com cautela — a FO inclui penalidade por aulas não alocadas.
+
+---
+
+### Seed e reprodutibilidade
+
+**Decisão (2025-03):** seed padrão `42` para todos os construtivos estocásticos
+(C2, C4) e para o ALNS. Cada execução grava `outputs/config_snapshot_ultimo.json`
+com: commit hash Git, SHA-256 das instâncias, parâmetros completos, versão do
+Python e plataforma. Isso permite reconstituir qualquer resultado sem depender
+de arquivos de configuração externos.
+
+---
+
+## Pendências e decisões futuras
+
+- [ ] Executar ALNS em modo `"focado"` ou `"todos"` para a comparação final
+      da dissertação (hoje em `"unico"` por velocidade).
+- [ ] Análise estatística para C2 e C4 (médias + IC sobre múltiplas sementes).
+- [ ] Investigar recuperação das aulas não alocadas em VIX via ALNS com
+      `unassigned_focused_destroy`.
+- [ ] Suíte de testes automatizados em `tests/` (estrutura criada, cobertura baixa).
+- [ ] Migração completa de `print()` para `logging` em `cli.py`.

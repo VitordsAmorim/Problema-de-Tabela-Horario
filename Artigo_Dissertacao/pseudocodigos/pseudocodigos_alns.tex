@@ -1,0 +1,127 @@
+% ---------------------------------------------------------------------------
+% Pseudocódigos do algoritmo (Problema de Tabela-Horário — PPGI/UFES)
+% Documento AUTOCONTIDO, apenas para os pseudocódigos. Compile com pdflatex.
+% Pacotes iguais aos do artigo: algorithm + algpseudocode.
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Palavras-chave em português
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
+\floatname{algorithm}{Algoritmo}
+
+\title{Pseudocódigos do algoritmo de solução\\\large Problema de Tabela-Horário (ALNS) --- estado atual}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent Este documento reúne, de forma simplificada, os pseudocódigos que descrevem
+\emph{como o algoritmo está hoje}. O método de melhoria é uma \textbf{Adaptive Large
+Neighborhood Search (ALNS)}: a cada iteração, escolhe-se (por roleta proporcional a pesos
+adaptativos) um operador de \emph{destruição} e um de \emph{reparo}, destrói-se e reconstrói-se
+parte da solução, e aceita-se a nova solução por um critério de \emph{Simulated Annealing}.
+Os pesos dos operadores são reforçados conforme o desempenho (esquema de Kiefer et al., 2017).
+
+\vspace{1em}
+\begin{algorithm}[H]
+\caption{Pipeline geral de solução}
+\begin{algorithmic}[1]
+\Require instância no formato \texttt{.ctt}
+\Ensure grade de horários $s^{*}$
+\State $P \gets \Call{Parsing}{\text{instância}}$
+\State $s_0 \gets \Call{Construtivo}{P}$ \Comment{\texttt{fo\_gulosa\_cpp}: candidato de menor FO incremental}
+\State \textbf{durante a construção:} Reparo por \emph{Explosão} (cadeia de ejeção) quando uma aula não cabe
+\State $s^{*} \gets \Call{ALNS}{s_0}$ \Comment{Algoritmo~\ref{alg:alns}}
+\State \Call{Exportar}{$s^{*}$} \Comment{PDF/XLSX/CSV}
+\State \Return $s^{*}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{ALNS --- destruição e reparo adaptativos (estado atual)}
+\label{alg:alns}
+\begin{algorithmic}[1]
+\Require solução inicial $s_0$; operadores de destruição $D$ e de reparo $R$; orçamento (tempo/iterações)
+\Ensure melhor solução $s^{*}$
+\State $s \gets s_0$; \quad $s^{*} \gets s_0$
+\State inicializa temperatura $T$; \quad pesos $w_o \gets 1,\ \forall o \in D \cup R$
+\State $i \gets 0$
+\While{critério de parada não atingido}
+  \State $d \gets \Call{SelecaoRoleta}{D, w}$; \quad $r \gets \Call{SelecaoRoleta}{R, w}$
+  \State $k \gets$ sorteado em $[\,k_{\min},\ n_{\max}(i)\,]$ \Comment{limite de destruição decrescente}
+  \State $s' \gets s$ \Comment{opera sobre uma cópia}
+  \State $A \gets d(s', k)$ \Comment{remove $k$ aulas; protege fixas; \emph{plano B}: completa aleatório se faltar}
+  \State $r(s', A)$ \Comment{reinsere as aulas removidas e as pendentes}
+  \State avalia $f(s')$ \Comment{FO ponderada $+$ penalidade por aulas não alocadas}
+  \State $aceito \gets \textbf{falso}$
+  \If{$f(s') < f(s)$}
+     \State $aceito \gets \textbf{verdadeiro}$ \Comment{melhorou a solução corrente}
+  \ElsIf{$\exp\!\big(-(f(s')-f(s))/T\big) > U(0,1)$}
+     \State $aceito \gets \textbf{verdadeiro}$ \Comment{piora aceita pelo Simulated Annealing}
+  \EndIf
+  \If{$aceito$} \quad $s \gets s'$ \EndIf
+  \If{$f(s') < f(s^{*})$} \quad $s^{*} \gets s'$ \EndIf
+  \State $\sigma \gets$ recompensa do par $(d,r)$: $\sigma_1$ (novo melhor global), $\sigma_2$ (melhorou corrente), $\sigma_3$ (aceito)
+  \State \Call{AtualizaPesos}{$d, \sigma$}; \quad \Call{AtualizaPesos}{$r, \sigma$} \Comment{ao fim de cada segmento}
+  \State resfria $T$; \quad \textbf{se} estagnado \textbf{então} \emph{reheat} de $T$ e restaura $n_{\max}$
+  \State $i \gets i + 1$
+\EndWhile
+\State \Return $s^{*}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{SelecaoRoleta --- escolha proporcional ao peso (Ropke \& Pisinger, 2006)}
+\begin{algorithmic}[1]
+\Require conjunto de operadores $O$; pesos $w$
+\Ensure operador escolhido
+\State $\textit{alvo} \gets U(0,1) \cdot \sum_{o \in O} \max(w_o, 0)$
+\State $\textit{acc} \gets 0$
+\For{$o \in O$}
+  \State $\textit{acc} \gets \textit{acc} + \max(w_o, 0)$
+  \If{$\textit{acc} \ge \textit{alvo}$} \quad \Return $o$ \EndIf
+\EndFor
+\State \Return último operador de $O$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{AtualizaPesos --- média móvel exponencial (fator de reação $\rho$)}
+\begin{algorithmic}[1]
+\Require operador $o$; recompensa acumulada $\sigma$; fator $\rho \in (0,1)$; piso $w_{\min}$
+\State $w_o \gets \max\!\big(w_{\min},\ (1-\rho)\, w_o + \rho\, \sigma\big)$
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{0.5em}
+\noindent\textbf{Observações.}
+\begin{itemize}
+  \item \textbf{Seleção dos operadores:} é uma \emph{roleta} cuja fatia de cada operador é
+        proporcional ao seu peso; operadores que vêm ajudando (melhoram a FO ou geram soluções
+        aceitas/inéditas) ganham peso e passam a ser sorteados com mais frequência.
+  \item \textbf{Dois ALNS coexistem} no código, selecionados pela flag \texttt{ALNS\_VARIANTE}:
+        \texttt{"sbpo"} (réplica do artigo SBPO~2024, \emph{ativa por padrão}) e \texttt{"atual"}
+        (versão Kiefer com os 16 destrutivos documentados, \emph{dormente} por padrão). O esqueleto
+        acima vale para os dois; mudam os conjuntos de operadores e parâmetros.
+  \item \textbf{Tabu Search} existe como método alternativo de melhoria, desligado pelas flags
+        \texttt{EXECUTAR\_TABU\_PURO}/\texttt{EXECUTAR\_TABU\_HIBRIDO} (também dormente).
+\end{itemize}
+
+\end{document}
