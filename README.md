@@ -171,6 +171,21 @@ timetable --elite 0.3                 # percentual de elite p/ fo_elite
 timetable --visualizar-construcao     # gera HTML do construtivo fo_gulosa_cpp
 ```
 
+### Configuracao do ALNS (no codigo)
+
+Os parametros do ALNS nao sao passados por linha de comando — sao editados no codigo:
+
+- `timetable/cli.py`: `ALNS_VARIANTE = "atual"` (variante Kiefer, com os 16 destrutivos —
+  padrao atual; `"sbpo"` ou `"ambos"` sao alternativas), `ALNS_MODO`, `EXECUTAR_ALNS`.
+- `timetable/solver/config.py`: `DESTROY_OPS_ATIVOS` (liga/desliga destrutivos; `None` =
+  todos os 16), `SELECAO_OPERADOR` (`"roleta_pesos"` = roleta por peso, Ropke & Pisinger 2006 | `"uniforme"` =
+  chance igual), e o dict `PARAMETROS_ALNS`.
+
+Com `ALNS_VARIANTE="atual"`, cada instancia gera tambem
+`outputs/analises/destrutivos/<instancia>__destrutivos.csv` (metricas por destrutivo:
+chamadas, aceitos, melhorias, taxa de melhora, ganho de FO, peso final).
+Detalhes em [`docs/alns.md`](docs/alns.md).
+
 ## Ferramentas de qualidade
 
 Apos `uv pip install -e ".[dev]"`:
@@ -185,24 +200,4 @@ ruff check timetable scripts          # linter rapido
 
 ## Saidas geradas
 
-Durante a execucao, o projeto pode gerar arquivos em:
-
-- `outputs/experimentos/_consolidado`
-- `outputs/experimentos/instancias/<nome_instancia>`
-- `outputs/logs/runs`
-
-## Estado atual
-
-- parser de instancias funcional
-- modelagem explicita de dominio
-- restricoes hard implementadas
-- construtivo guloso funcional
-- avaliacao com componentes soft
-- busca local e Tabu Search em desenvolvimento continuo
-- exportacao de PDF, JSON e XLSX disponivel
-
-## Observacoes
-
-- o `README` descreve o fluxo principal atual, nao necessariamente todos os experimentos ou modulos antigos presentes no repositorio
-- o arquivo de entrada aceito pelo CLI hoje pode ser `.ctt` ou `.txt`, desde que esteja no formato esperado pelo parser
-- o projeto foi estruturado para facilitar extensao academica, comparacao de heuristicas e instrumentacao experimental
+Durante a execucao, o projeto pode gerar arquivos 

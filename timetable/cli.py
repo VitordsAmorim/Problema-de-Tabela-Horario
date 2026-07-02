@@ -75,7 +75,10 @@ INSTANCIAS: List[str] = [
 #   v1 - gaps internos (span - qtd_aulas)
 #   v2 - aulas isoladas, todos os dias penalizados
 #   v3 - aulas isoladas, dias com aula unica isentos
-VARIANTES_JANELAS: List[str] = ["v1", "v2", "v3"]
+# DECISAO (com orientador): usar SOMENTE a v3 como formulacao padrao
+# (ver CHANGELOG "Janelas do professor" e Excel aba "Qual atende").
+# Para reativar as tres, use: ["v1", "v2", "v3"].
+VARIANTES_JANELAS: List[str] = ["v3"]   # v1/v2 desativadas por ora
 
 # Construtivos (True/False)
 EXECUTAR_GULOSO_RESTRICAO_MRV_LCV = True   # guloso orientado por restricao (MRV+LCV, det.)

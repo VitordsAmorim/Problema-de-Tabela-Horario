@@ -10,9 +10,10 @@ um conjunto de abas adicionais com:
 
     - ``alns_trajetoria``      — série temporal por iteração (FO, T,
       destroy_limit, penalidade, n_inviáveis, operadores usados).
-    - ``alns_destroy_ops``     — tabela detalhada dos 17 destroy
-      operators: descrição, regra de k, soft que ataca, total de usos.
-    - ``alns_repair_ops``      — tabela detalhada dos 7 repair operators.
+    - ``alns_destroy_ops``     — tabela detalhada dos 16 destroy
+      operators ativos: descrição, regra de k, soft que ataca, total de usos.
+    - ``alns_repair_ops``      — tabela detalhada dos 13 repair operators
+      (9 genéricos + 4 soft-específicos).
     - ``alns_features_kiefer`` — sumário das 5 features adaptativas e
       eventos de reheat.
 
@@ -157,6 +158,22 @@ CATALOGO_REPAIR: List[Dict[str, str]] = [
      "regra_insercao": "2stage_mean + ruído ν=6 na prioridade + μ·p_max no custo",
      "complexidade": "cara",
      "categoria": "Kiefer Alg. 4 — variante noise"},
+    {"nome": "sobrecarga_professor_repair",
+     "regra_insercao": "posição viável de menor custo da soft sobrecarga_professor (desempate FO)",
+     "complexidade": "cara (reavalia softs por posição)",
+     "categoria": "soft-específico (subpacote reparos/)"},
+    {"nome": "compactacao_curriculo_repair",
+     "regra_insercao": "posição viável de menor custo da soft compactacao_curriculo (desempate FO)",
+     "complexidade": "cara (reavalia softs por posição)",
+     "categoria": "soft-específico (subpacote reparos/)"},
+    {"nome": "janelas_professor_repair",
+     "regra_insercao": "posição viável de menor custo da soft janelas_professor v3 (desempate FO)",
+     "complexidade": "cara (reavalia softs por posição)",
+     "categoria": "soft-específico (subpacote reparos/)"},
+    {"nome": "optativas_turno_repair",
+     "regra_insercao": "posição viável de menor custo da soft optativas_turno (desempate FO)",
+     "complexidade": "cara (reavalia softs por posição)",
+     "categoria": "soft-específico (subpacote reparos/)"},
 ]
 
 

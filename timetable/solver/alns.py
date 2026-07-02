@@ -166,7 +166,7 @@ class _OperatorState:
 # ----------------------------------------------------------------------
 # Registro de operadores destroy.
 # A definicao das funcoes esta em ``alns_destroy_ops.py`` (modulo unico
-# que centraliza os 17 operadores). Aqui apenas registramos os
+# que centraliza os operadores de destruição — 16 ativos). Aqui apenas registramos os
 # ``_OperatorState`` para o esquema adaptativo de pesos.
 # ----------------------------------------------------------------------
 from timetable.solver.alns_destroy_ops import (
@@ -233,6 +233,30 @@ REPAIR_OPERATOR_STATES: Sequence[_OperatorState] = (
         tipo_operador="repair",
         nome_operador="2stage_mean_noise_repair",
         descricao_curta="2-stage mean com ruido na prioridade (nu) e no custo (mu).",
+    ),
+    # ------------------------------------------------------------------
+    # Reparos soft-especificos (timetable/solver/reparos/): reinserem na
+    # posicao viavel de menor custo de UMA soft (desempate pela FO).
+    # ------------------------------------------------------------------
+    _OperatorState(
+        tipo_operador="repair",
+        nome_operador="sobrecarga_professor_repair",
+        descricao_curta="Reinsere minimizando a soft sobrecarga_professor (dupla jornada, noturno->matutino).",
+    ),
+    _OperatorState(
+        tipo_operador="repair",
+        nome_operador="compactacao_curriculo_repair",
+        descricao_curta="Reinsere minimizando a soft compactacao_curriculo (aulas isoladas no dia do curriculo).",
+    ),
+    _OperatorState(
+        tipo_operador="repair",
+        nome_operador="janelas_professor_repair",
+        descricao_curta="Reinsere minimizando a soft janelas_professor (aula isolada do professor no dia, v3).",
+    ),
+    _OperatorState(
+        tipo_operador="repair",
+        nome_operador="optativas_turno_repair",
+        descricao_curta="Reinsere minimizando a soft optativas_turno (optativa fora do turno do curriculo).",
     ),
 )
 
@@ -361,11 +385,11 @@ def _escolher_por_roleta(rng: random.Random, operadores: Sequence[_OperatorState
 def _selecionar_operador(
     rng: random.Random,
     operadores: Sequence[_OperatorState],
-    modo: str = "adaptativa",
+    modo: str = "roleta_pesos",
 ) -> _OperatorState:
     """
     Escolhe um operador conforme o modo de seleção:
-      - "adaptativa": roleta proporcional ao peso (Ropke & Pisinger) — padrão.
+      - "roleta_pesos": roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006) — padrão.
       - "uniforme"  : todos os operadores com a MESMA probabilidade (rng.choice).
 
     Em ambos os modos os pesos continuam sendo atualizados; muda apenas o
@@ -1137,7 +1161,7 @@ def _aplicar_destroy(
 ) -> List[str]:
     """
     Despachante interno: delega ao modulo ``alns_destroy_ops`` que
-    contem TODOS os 17 operadores. O proprio modulo trata kwargs
+    contem todos os operadores de destruicao (16 ativos). O proprio modulo trata kwargs
     extras via **_.
     """
     return _aplicar_destroy_ext(
@@ -1266,6 +1290,44 @@ def _aplicar_repair(
             noise_prioridade=repair_noise_prioridade,
             noise_insercao=repair_noise_insercao, p_max_noise=repair_p_max_noise,
         )
+    elif operador.nome_operador == "sobrecarga_professor_repair":
+        # Reparo soft-específico (timetable/solver/reparos/): injeta os utilitários
+        # de candidatura/ordenação para evitar dependência circular.
+        from timetable.solver.reparos import repair_sobrecarga_professor
+        inseridas = repair_sobrecarga_professor(
+            sol=sol, problema=problema, ids_pendentes=pendentes_unicos,
+            aula_por_id=aula_por_id, doms=doms, avaliador=avaliador, cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
+            listar_candidatos=_listar_candidatos_viaveis,
+            ordenar_aulas=_ordenar_aulas_para_reparo,
+        )
+    elif operador.nome_operador == "compactacao_curriculo_repair":
+        from timetable.solver.reparos import repair_compactacao_curriculo
+        inseridas = repair_compactacao_curriculo(
+            sol=sol, problema=problema, ids_pendentes=pendentes_unicos,
+            aula_por_id=aula_por_id, doms=doms, avaliador=avaliador, cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
+            listar_candidatos=_listar_candidatos_viaveis,
+            ordenar_aulas=_ordenar_aulas_para_reparo,
+        )
+    elif operador.nome_operador == "janelas_professor_repair":
+        from timetable.solver.reparos import repair_janelas_professor
+        inseridas = repair_janelas_professor(
+            sol=sol, problema=problema, ids_pendentes=pendentes_unicos,
+            aula_por_id=aula_por_id, doms=doms, avaliador=avaliador, cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
+            listar_candidatos=_listar_candidatos_viaveis,
+            ordenar_aulas=_ordenar_aulas_para_reparo,
+        )
+    elif operador.nome_operador == "optativas_turno_repair":
+        from timetable.solver.reparos import repair_optativas_turno
+        inseridas = repair_optativas_turno(
+            sol=sol, problema=problema, ids_pendentes=pendentes_unicos,
+            aula_por_id=aula_por_id, doms=doms, avaliador=avaliador, cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
+            listar_candidatos=_listar_candidatos_viaveis,
+            ordenar_aulas=_ordenar_aulas_para_reparo,
+        )
     else:
         raise ValueError(f"Operador repair desconhecido: {operador.nome_operador}")
 
@@ -1305,8 +1367,11 @@ def alns_search(
     minimo_destroy: int = 3,
     # Subconjunto de destrutivos ativos (None = todos). Ver config.DESTROY_OPS_ATIVOS.
     destroy_ops_ativos: Optional[Sequence[str]] = None,
-    # Modo de seleção de operadores: "adaptativa" (roleta por peso) | "uniforme" (chance igual).
-    selecao_operador: str = "adaptativa",
+    # Modo de seleção de operadores: "roleta_pesos" (Ropke & Pisinger 2006) | "uniforme" | "grasp_reativo".
+    selecao_operador: str = "roleta_pesos",
+    # Parâmetros da seleção "grasp_reativo": B (iters entre atualizações) e δ (expoente das probabilidades).
+    grasp_reativo_b: int = 100,
+    grasp_reativo_delta: float = 2.0,
     temperatura_inicial: float = 5.0,
     temperatura_inicial_modo: str = "fixo",
     fracao_piora_inicial: float = 0.05,
@@ -1485,6 +1550,24 @@ def alns_search(
     _registrar_operadores_no_collector(operator_metrics, operadores_destroy)
     _registrar_operadores_no_collector(operator_metrics, operadores_repair)
 
+    # Seleção GRASP-α-reativo (opcional): distribuições próprias de probabilidade
+    # para destruição e reparo, recalculadas a cada `grasp_reativo_b` iterações
+    # (ver timetable/solver/selecao/grasp_reativo.py). None nos demais modos.
+    sel_grasp_d = None
+    sel_grasp_r = None
+    mapa_destroy: Dict[str, _OperatorState] = {}
+    mapa_repair: Dict[str, _OperatorState] = {}
+    if str(selecao_operador).lower().strip() == "grasp_reativo":
+        from timetable.solver.selecao import SelecaoGraspReativa
+        mapa_destroy = {op.nome_operador: op for op in operadores_destroy}
+        mapa_repair = {op.nome_operador: op for op in operadores_repair}
+        sel_grasp_d = SelecaoGraspReativa(
+            list(mapa_destroy), B=grasp_reativo_b, delta=grasp_reativo_delta, rng=rng,
+        )
+        sel_grasp_r = SelecaoGraspReativa(
+            list(mapa_repair), B=grasp_reativo_b, delta=grasp_reativo_delta, rng=rng,
+        )
+
     # Avaliação inicial: score considera FO + penalidade por aulas não alocadas
     aval_atual = avaliador.avaliar(sol)
     score_atual = _pontuacao_aceitacao(
@@ -1642,8 +1725,12 @@ def alns_search(
         # Operadores com maior peso histórico de sucesso têm maior chance de
         # serem selecionados, mas todos mantêm ao menos 'peso_minimo' de chance.
         # ------------------------------------------------------------------
-        operador_destroy = _selecionar_operador(rng, operadores_destroy, selecao_operador)
-        operador_repair  = _selecionar_operador(rng, operadores_repair, selecao_operador)
+        if sel_grasp_d is not None:
+            operador_destroy = mapa_destroy[sel_grasp_d.escolher()]
+            operador_repair  = mapa_repair[sel_grasp_r.escolher()]
+        else:
+            operador_destroy = _selecionar_operador(rng, operadores_destroy, selecao_operador)
+            operador_repair  = _selecionar_operador(rng, operadores_repair, selecao_operador)
         operador_destroy.vezes_usado += 1
         operador_repair.vezes_usado  += 1
 
@@ -1718,6 +1805,16 @@ def alns_search(
         )
 
         aval_candidata = avaliador.avaliar(sol_candidata)
+
+        # Seleção GRASP-α-reativo: registra a FO obtida por cada operador usado e,
+        # a cada `grasp_reativo_b` iterações, recalcula as probabilidades (Eqs. 3.19/3.20).
+        if sel_grasp_d is not None:
+            sel_grasp_d.registrar(operador_destroy.nome_operador, aval_candidata.objetivo)
+            sel_grasp_r.registrar(operador_repair.nome_operador, aval_candidata.objetivo)
+            if iteracao % grasp_reativo_b == 0:
+                sel_grasp_d.atualizar()
+                sel_grasp_r.atualizar()
+
         score_candidata = _pontuacao_aceitacao(
             avaliacao=aval_candidata,
             sol=sol_candidata,

@@ -110,12 +110,35 @@ Os pesos dos operadores são reforçados conforme o desempenho (esquema de Kiefe
 \end{algorithmic}
 \end{algorithm}
 
+\begin{algorithm}[H]
+\caption{SelecaoGraspReativa --- probabilidades estilo GRASP com $\alpha$ reativo (modo opcional)}
+\begin{algorithmic}[1]
+\Require conjunto de operadores $A$ (destrui\c{c}\~ao ou reparo); per\'iodo $B$; expoente $\delta$
+\State $P_i \gets 1/|A|\ \ \forall i \in A$ \Comment{distribui\c{c}\~ao inicial uniforme}
+\State $pendentes \gets A$ \Comment{warm-up: cada operador ao menos 1 vez}
+\Statex \textbf{para escolher um operador (a cada itera\c{c}\~ao):}
+\If{$pendentes \neq \emptyset$}
+   \State retira e retorna um operador aleat\'orio de $pendentes$ \Comment{fase de warm-up}
+\Else
+   \State retorna um operador sorteado conforme $P$ \Comment{roleta sobre $P_i$}
+\EndIf
+\Statex \textbf{registrar:} guarda $f(s')$ para o operador usado (hist\'orico do segmento)
+\Statex \textbf{a cada $B$ itera\c{c}\~oes (atualiza\c{c}\~ao das probabilidades):}
+\State $M_i \gets$ m\'edia de $f$ das solu\c{c}\~oes obtidas com o operador $i$ no segmento
+\State $q_i \gets (1/M_i)^{\delta}$; \quad $P_i \gets q_i / \sum_{j} q_j$ \Comment{Eqs.\ 3.19--3.20}
+\State zera o hist\'orico do segmento
+\end{algorithmic}
+\end{algorithm}
+
 \vspace{0.5em}
 \noindent\textbf{Observações.}
 \begin{itemize}
-  \item \textbf{Seleção dos operadores:} é uma \emph{roleta} cuja fatia de cada operador é
-        proporcional ao seu peso; operadores que vêm ajudando (melhoram a FO ou geram soluções
-        aceitas/inéditas) ganham peso e passam a ser sorteados com mais frequência.
+  \item \textbf{Seleção dos operadores (três modos, flag \texttt{SELECAO\_OPERADOR}):}
+        \emph{(i)} \texttt{roleta\_pesos} --- roleta cuja fatia é proporcional ao peso (Ropke \& Pisinger, 2006); operadores que
+        ajudam ganham peso e são sorteados mais (Algoritmos de SelecaoRoleta/AtualizaPesos);
+        \emph{(ii)} \texttt{uniforme} --- todos com a mesma probabilidade;
+        \emph{(iii)} \texttt{grasp\_reativo} --- probabilidades reativas com warm-up
+        (SelecaoGraspReativa). Nos três, a mecânica de destroy/repair é a mesma.
   \item \textbf{Dois ALNS coexistem} no código, selecionados pela flag \texttt{ALNS\_VARIANTE}:
         \texttt{"sbpo"} (réplica do artigo SBPO~2024, \emph{ativa por padrão}) e \texttt{"atual"}
         (versão Kiefer com os 16 destrutivos documentados, \emph{dormente} por padrão). O esqueleto

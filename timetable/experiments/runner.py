@@ -323,7 +323,9 @@ def _executar_alns_em_construtivo(
             debug_intervalo=parametros_alns.get("debug_intervalo", 10),
             checar_regras_de_dominio=parametros_alns["checar_regras_de_dominio"],
             destroy_ops_ativos=parametros_alns.get("destroy_ops_ativos"),
-            selecao_operador=parametros_alns.get("selecao_operador", "adaptativa"),
+            selecao_operador=parametros_alns.get("selecao_operador", "roleta_pesos"),
+            grasp_reativo_b=parametros_alns.get("grasp_reativo_b", 100),
+            grasp_reativo_delta=parametros_alns.get("grasp_reativo_delta", 2.0),
             rng=rng_alns,
             operator_metrics=experimento.operator_metrics if registrar_no_experimento else None,
         )
@@ -686,6 +688,20 @@ def run_instance(
                             print(f"[destrutivos] CSV salvo: {_csv_destr}")
                         except Exception as _e_destr:  # nunca interrompe o experimento
                             print(f"[destrutivos] falha ao exportar CSV: {_e_destr}")
+                        # Espelho para os operadores de REPARO (9 genéricos +
+                        # 4 soft-específicos). Uma linha por operador.
+                        try:
+                            from timetable.experiments.reparos_stats import (
+                                exportar_reparos_csv,
+                            )
+                            _csv_rep = exportar_reparos_csv(
+                                resultado_alns=pac["alns_resultado"],
+                                nome_instancia=nome_instancia,
+                                dir_saida=raiz / "outputs" / "analises" / "reparos",
+                            )
+                            print(f"[reparos] CSV salvo: {_csv_rep}")
+                        except Exception as _e_rep:  # nunca interrompe o experimento
+                            print(f"[reparos] falha ao exportar CSV: {_e_rep}")
                     print(
                         f"ALNS[{av}] ({nome_c} | {variante}) | "
                         f"FO_pos={pac['fo_depois']:.4f} "

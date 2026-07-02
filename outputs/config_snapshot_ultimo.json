@@ -1,9 +1,9 @@
 {
-  "run_id": "20260615_174710_862418_seed42",
-  "timestamp": "2026-06-15T17:47:10",
+  "run_id": "20260630_215048_464559_seed42",
+  "timestamp": "2026-06-30T21:50:48",
   "seed": 42,
   "cli_args": {
-    "instancia": null,
+    "instancia": "data/instances/toy_UFES.ctt",
     "seed": 42,
     "elite": 0.5,
     "visualizar_construcao": false,
@@ -37,7 +37,7 @@
     "EXECUTAR_TABU_HIBRIDO": false,
     "EXECUTAR_ALNS": true,
     "ALNS_MODO": "unico",
-    "ALNS_VARIANTE": "sbpo",
+    "ALNS_VARIANTE": "atual",
     "ENABLE_RUN_LOGS": true,
     "GERAR_PDFS_HORARIOS": true
   },
@@ -62,6 +62,8 @@
       }
     },
     "PARAMETROS_ALNS": {
+      "destroy_ops_ativos": null,
+      "selecao_operador": "adaptativa",
       "iters": 1500,
       "fracao_destroy": 0.18,
       "minimo_destroy": 3,
@@ -136,26 +138,6 @@
   },
   "pesos_soft": {},
   "instancias": {
-    "ALG_20232.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20232.txt",
-      "tamanho_bytes": 2805,
-      "sha256": "fe861dd6a5d772de9795621634c0d0da2530019513471a760a8c2af2bd3b01b7"
-    },
-    "ALG_20241.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20241.txt",
-      "tamanho_bytes": 2412,
-      "sha256": "821bfcd67fe8cb0a04499e6abdde0e0ac58ab875eeeb8f0976f5e7dbe9352bbe"
-    },
-    "VIX_20232.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20232.txt",
-      "tamanho_bytes": 1957,
-      "sha256": "5c1ba4c50424fa428406cbc12ca8355953b48912ed65bc281cd155056de9fd19"
-    },
-    "VIX_20241.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20241.txt",
-      "tamanho_bytes": 2032,
-      "sha256": "7067f97938443450e640bb9d58e68c75fb40acba458d74049ddc5987f2d2f204"
-    },
     "toy_UFES.ctt": {
       "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\toy_UFES.ctt",
       "tamanho_bytes": 817,
@@ -163,30 +145,13 @@
     }
   },
   "git": {
-    "commit": "72f6199ba0e75bdd349b882892dd074b47181f98",
-    "commit_short": "72f6199",
+    "commit": "5832e47ced5385717c9d8f89f7205fb03d089291",
+    "commit_short": "5832e47",
     "branch": "main",
     "dirty": true,
     "arquivos_modificados": [
-      "M CHANGELOG.md",
-      " D Template_SBPO2026_LaTeX_ptbr/.latexmkrc",
-      " D Template_SBPO2026_LaTeX_ptbr/exemplo-latex.bib",
-      " D Template_SBPO2026_LaTeX_ptbr/exemplo-latex.tex",
-      " D Template_SBPO2026_LaTeX_ptbr/sbpo-template.sty",
-      " D Template_SBPO2026_LaTeX_ptbr/sbpo.bst",
-      " D Template_SBPO2026_LaTeX_ptbr/sbpo2026-header-logo.png",
-      " D Template_SBPO2026_LaTeX_ptbr/tabela_horario.bib",
-      " D Template_SBPO2026_LaTeX_ptbr/tabela_horario.tex",
-      " M outputs/config_snapshot_ultimo.json",
-      " M timetable/cli.py",
-      " M timetable/experiments/runner.py",
-      " M timetable/solver/alns_destroy_ops.py",
-      " M timetable/solver/config.py",
-      "?? Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/",
-      "?? dissertacao_mestrado.zip",
-      "?? docs/alns_sbpo_explicacao.html",
-      "?? timetable/solver/alns_sbpo.py",
-      "?? timetable/utils/comparativo_alns_exporter.py"
+      "M README.md",
+      " M docs/alns.md"
     ]
   },
   "ambiente": {

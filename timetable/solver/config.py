@@ -90,7 +90,7 @@ PARAMETROS_EXPLOSAO = {
 # comparativos. Vale apenas para o ALNS "atual" (Kiefer); o ALNS-SBPO usa
 # seu próprio conjunto de destrutivos.
 #
-#   None  → usa TODOS os 17 operadores (comportamento padrão).
+#   None  → usa TODOS os 16 operadores ativos (comportamento padrão).
 #   lista → usa SOMENTE os nomes listados, ex.:
 #       DESTROY_OPS_ATIVOS = ["random_destroy", "worst_destroy", "worst_curso_destroy"]
 #
@@ -105,11 +105,14 @@ DESTROY_OPS_ATIVOS = None
 # ----------------------------------------------------------------------
 # Modo de seleção dos operadores (destruição e reparo) no ALNS "atual"
 # ----------------------------------------------------------------------
-#   "adaptativa" → roleta proporcional ao peso (Ropke & Pisinger) — padrão.
-#   "uniforme"   → todos os operadores com a MESMA probabilidade de escolha.
-# Em ambos, os pesos continuam sendo atualizados; muda só o critério de ESCOLHA,
-# permitindo comparar os dois esquemas com a mesma mecânica.
-SELECAO_OPERADOR = "adaptativa"
+#   "roleta_pesos"  → roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006) — padrão.
+#   "uniforme"      → todos os operadores com a MESMA probabilidade de escolha.
+#   "grasp_reativo" → probabilidades recalculadas a cada B iterações no estilo
+#                     GRASP com α reativo (qi=(1/Mi)^delta, Pi=qi/Σqj); ver
+#                     timetable/solver/selecao/grasp_reativo.py.
+# Nos três modos os pesos continuam sendo atualizados; muda só o critério de
+# ESCOLHA, permitindo comparar os esquemas com a mesma mecânica.
+SELECAO_OPERADOR = "roleta_pesos"
 
 # ----------------------------------------------------------------------
 # ALNS (Adaptive Large Neighborhood Search) — versão própria do projeto
@@ -119,6 +122,10 @@ PARAMETROS_ALNS = {
     "destroy_ops_ativos": DESTROY_OPS_ATIVOS,
     # Modo de seleção de operadores. Editar em SELECAO_OPERADOR acima.
     "selecao_operador": SELECAO_OPERADOR,
+    # Parâmetros da seleção "grasp_reativo" (só usados quando SELECAO_OPERADOR="grasp_reativo"):
+    #   B = nº de iterações entre recálculos das probabilidades; delta = expoente.
+    "grasp_reativo_b": 100,
+    "grasp_reativo_delta": 2.0,
     # Número máximo de iterações do ALNS (limite superior; pode encerrar
     # antes via `max_iters_sem_melhoria` ou `tempo_max_s`).
     "iters": 1500,

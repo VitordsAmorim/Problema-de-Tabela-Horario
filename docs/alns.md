@@ -70,18 +70,36 @@ sejam dominadas.
 
 ### 2.1 Operadores
 
-| Tipo | Operador | Descrição |
-|---|---|---|
-| destroy | `random_destroy` | remove `k` aulas alocadas uniformemente |
-| destroy | `worst_destroy` | remove as `k` aulas que mais reduziriam a FO se removidas (amostragem de tamanho `worst_sample_size`) |
-| destroy | `unassigned_focused_destroy` | remove aulas que bloqueiam alocação de aulas pendentes (heurística de "abrir espaço") |
-| repair | `greedy_repair` | reinsere por MRV, pega o primeiro candidato viável |
-| repair | `best_insertion_repair` | reinsere escolhendo a posição de menor FO incremental |
+**16 destrutivos ativos** (variante `"atual"`), detalhados em
+`docs/resumo_destrutivos_softs_construtivo.xlsx` e
+`docs/doc_destrutivos_artigo_vs_codigo.docx`:
 
-> ⚠ **Lacunas em relação à literatura clássica** (R&P 2006):
-> ausência de `regret-k repair` e `Shaw/related destroy`. Listado em
-> `alns_auditoria.md` §3 como prioridade média a alta — implementar
-> em ciclo futuro.
+1. `random_destroy` · 2. `worst_destroy` · 3. `worst_curso_destroy` ·
+4. `related_destroy` · 5. `random_penalty_destroy` · 6. `random_period_destroy` ·
+7. `room_day_destroy` · 8. `isolation_capacity_destroy` · 9. `spread_stability_destroy` ·
+10. `curriculum_destroy` · 11. `teacher_destroy` · 12. `unassigned_focused_destroy` ·
+13. `worst_turno_destroy` · 14. `janelas_professor_destroy` ·
+15. `sobrecarga_professor_destroy` · 16. `optativas_turno_destroy`.
+
+Itens 1–11 reproduzem Kiefer et al. (2017), §3.2; 12–16 são adaptações do projeto
+(turnos e softs próprias). A família `worst_<soft>_destroy` (6 operadores) está
+**desativada** (comentada em `DESTROY_OPS_DISPONIVEIS`) por redundância de propósito
+com os dedicados; o `worst_curso_turno_destroy` foi **removido**. Cada destrutivo pode
+ser ligado/desligado por `DESTROY_OPS_ATIVOS` (ver §3).
+
+**13 reparos ativos.** Genéricos (escolhem a posição pela FO inteira / arrependimento /
+2 estágios — os de arrependimento, ruído e 2 estágios vêm de Kiefer et al., 2017,
+Algoritmos 4 e 5): `greedy_repair`, `best_insertion_repair`, `regret_repair`,
+`greedy_noise_repair`, `regret_noise_repair`, `2stage_best_repair`, `2stage_mean_repair`,
+`2stage_best_noise_repair`, `2stage_mean_noise_repair`.
+
+**Soft-específicos** (subpacote [`timetable/solver/reparos/`](../timetable/solver/reparos/) —
+reinserem cada aula na posição viável que minimiza UMA soft, desempate pela FO; espelho dos
+destrutivos dedicados): `sobrecarga_professor_repair` (soft `sobrecarga_professor`),
+`compactacao_curriculo_repair` (soft `compactacao_curriculo`),
+`janelas_professor_repair` (soft `janelas_professor`, peso 50) e
+`optativas_turno_repair` (soft `optativas_turno`, peso 100). Diferem dos genéricos por
+terem objetivo dirigido a uma única soft (nenhum reparo genérico faz isso).
 
 ### 2.2 Critério de aceitação (Simulated Annealing)
 
@@ -100,6 +118,32 @@ Dois esquemas disponíveis, controlados por `tamanho_segmento`:
   acumular `π[op] += r_iter` e `θ[op] += 1` dentro do segmento;
   ao final do segmento, atualizar
   `w ← (1 − α) w + α · (π[op] / max(θ[op], 1))` e zerar π, θ.
+
+**Modo de seleção do operador** (`SELECAO_OPERADOR`):
+
+- **`"roleta_pesos"`** (default): roleta proporcional ao peso (esquema de pesos
+  adaptativos do ALNS de **Ropke & Pisinger, 2006**; também usado no artigo SBPO 2024).
+  Detalhes em §2.3 acima (atualização dos pesos).
+- **`"uniforme"`**: todos os operadores com a MESMA probabilidade (`rng.choice`).
+  Os pesos continuam sendo atualizados; muda apenas o critério de ESCOLHA — serve
+  como baseline de comparação contra a roleta adaptativa.
+- **`"grasp_reativo"`**: probabilidades no estilo do GRASP com α reativo
+  (Prais & Ribeiro, 2000; adaptação de Souza, 2024), aplicadas à escolha dos
+  operadores. Módulo: [`timetable/solver/selecao/grasp_reativo.py`](../timetable/solver/selecao/grasp_reativo.py).
+  - O conjunto de candidatos `A` são os **operadores** — uma distribuição para
+    destruição e outra para reparo (escolhidos separadamente por iteração).
+  - Início uniforme: `Pᵢ = 1/n`. A cada `grasp_reativo_b` (B) iterações, recalcula
+    a partir do desempenho do segmento:
+    `Mᵢ = média da FO das soluções produzidas com o operador i`;
+    `qᵢ = (1/Mᵢ)^δ` (Eq. 3.20) e `Pᵢ = qᵢ / Σⱼ qⱼ` (Eq. 3.19).
+    Como é minimização, operador com FO média menor recebe `Pᵢ` maior.
+  - **Warm-up:** enquanto houver operadores nunca escolhidos, força a seleção de
+    um deles (sem reposição), garantindo ≥1 observação de cada antes de a
+    preferência concentrar; depois, a escolha é 100% pelas probabilidades.
+  - Operadores não usados num segmento recebem `Mᵢ` = média global do segmento
+    (neutro), evitando probabilidade nula.
+  - Parâmetros: `grasp_reativo_b` (B, default 100) e `grasp_reativo_delta`
+    (δ, default 2.0).
 
 ### 2.4 Temperatura inicial
 
@@ -133,6 +177,10 @@ no dict `PARAMETROS_ALNS`.
 
 | Chave | Default atual | Função / faixa típica |
 |---|---|---|
+| `destroy_ops_ativos` | `None` | `None` = todos os 16 destrutivos; ou lista de nomes p/ subconjunto (constante `DESTROY_OPS_ATIVOS`) |
+| `selecao_operador` | `"roleta_pesos"` | `"roleta_pesos"` (roleta por peso adaptativo, Ropke & Pisinger 2006), `"uniforme"` (chance igual) ou `"grasp_reativo"` (probabilidades reativas); constante `SELECAO_OPERADOR` |
+| `grasp_reativo_b` | 100 | só no modo `"grasp_reativo"`: nº de iterações entre recálculos das probabilidades (B) |
+| `grasp_reativo_delta` | 2.0 | só no modo `"grasp_reativo"`: expoente δ de `qᵢ=(1/Mᵢ)^δ` (agressividade) |
 | `iters` | 1500 | limite superior de iterações; literatura usa 1k–100k |
 | `fracao_destroy` | 0.18 | fração de aulas destruídas (0.10–0.40) |
 | `minimo_destroy` | 3 | piso de aulas destruídas por iteração |
@@ -148,7 +196,7 @@ no dict `PARAMETROS_ALNS`.
 | `reward_improve` | 4.0 | σ₂ — melhorou a corrente |
 | `reward_accept` | 1.5 | σ₃ — aceito sem melhoria |
 | `reward_reject` | 0.5 | σ₄ — rejeitado (R&P canônico usa 0) |
-| `peso_minimo` | 0.2 | piso de probabilidade por operador |
+| `peso_minimo` | 0.0 | piso de peso por operador (0.0 = fiel ao artigo; operadores sem score decaem a ~0) |
 | `max_iters_sem_melhoria` | 500 | parada por estagnação; `None` desliga |
 | `tempo_max_s` | `None` | orçamento de tempo (s); `None` desliga |
 | `worst_sample_size` | 12 | amostra de aulas avaliada no `worst_destroy` |
@@ -166,14 +214,32 @@ Em [`timetable/cli.py`](../timetable/cli.py):
 
 ```python
 EXECUTAR_ALNS = True              # liga o ALNS
-ALNS_MODO     = "todos"           # ou "focado"
+ALNS_VARIANTE = "atual"           # "atual" (Kiefer, 16 destrutivos) | "sbpo" | "ambos"
+ALNS_MODO     = "unico"           # "todos" | "focado" | "unico"
 ```
 
-E rodar:
+Em [`timetable/solver/config.py`](../timetable/solver/config.py) (constantes / dict `PARAMETROS_ALNS`):
+
+```python
+DESTROY_OPS_ATIVOS = None         # None = todos os 16; ou lista de nomes p/ subconjunto
+SELECAO_OPERADOR   = "roleta_pesos" # "roleta_pesos" (Ropke & Pisinger 2006) | "uniforme" | "grasp_reativo"
+```
+
+E rodar (todas as instâncias de `INSTANCIAS`, ou uma só):
 
 ```bash
 python -m timetable.cli
+python -m timetable.cli data/instances/toy_UFES.ctt   # teste rápido
 ```
+
+Com `ALNS_VARIANTE="atual"`, cada instância gera também
+`outputs/analises/destrutivos/<instancia>__destrutivos.csv` com as métricas por
+destrutivo: `chamadas, aceitos, melhorias, taxa_melhora_pct, ganho_fo_total,
+ganho_fo_medio, peso_final`. O **espelho por reparo** é gravado em
+`outputs/analises/reparos/<instancia>__reparos.csv` (mesmas colunas; uma linha
+por reparo — genéricos e soft-específicos), permitindo comparar empiricamente os
+dois grupos. Gerados por `timetable/experiments/destrutivos_stats.py` e
+`timetable/experiments/reparos_stats.py`.
 
 ### 4.2 Modos `ALNS_MODO`
 
@@ -181,8 +247,9 @@ python -m timetable.cli
 |---|---|---|
 | `"todos"` | `n_variantes × n_construtivos` (ex.: 12) | análise comparativa entre construtivos como semente do ALNS |
 | `"focado"` | `n_variantes` (ex.: 3) | iteração rápida; quando o objetivo é só medir o ganho do ALNS na melhor solução por variante |
+| `"unico"` | 1 (melhor par global) | **modo ativo** (`cli.py`): roda o ALNS só no melhor par `(variante × construtivo)` global da instância |
 
-Critério de "melhor" no modo focado (em ordem):
+Critério de "melhor" nos modos focado/único (em ordem):
 viabilidade (`hard_ok=True`) → menos `nao_alocadas` → menor `FO`.
 
 ### 4.3 Saídas atualizadas pelo ALNS
@@ -221,10 +288,40 @@ etc.). Os demais pares contribuem apenas ao comparativo cross-instance.
 | 13/05/2026 | Critério híbrido de parada (`max_iters_sem_melhoria`, `tempo_max_s`) | `alns.py`, `config.py`, `runner.py` | evitar varrer iterações estéreis e dar limite de tempo |
 | 13/05/2026 | Atualização adaptativa de pesos por segmentos | `alns.py`, `config.py` | conformidade com Ropke & Pisinger 2006 §5.5 |
 | 13/05/2026 | Flag `ALNS_MODO` (`"todos"` / `"focado"`) | `cli.py`, `runner.py` | controlar custo da execução |
+| ~30/06/2026 | Revisão dos 16 destrutivos vs. artigo + documentação (Excel/Word) | `alns_destroy_ops.py`, `docs/` | alinhar código ↔ artigo (reunião UFES) |
+| ~30/06/2026 | `worst_curso_turno_destroy` removido; família `worst_<soft>` desativada | `alns_destroy_ops.py` | enxugar portfólio (redundância de propósito) |
+| ~30/06/2026 | `random_period` documentado como (dia, horário); plano B (random) mantido conforme artigo | `alns_destroy_ops.py`, `docs/` | corrigir terminologia; evitar iterações vazias |
+| ~30/06/2026 | `DESTROY_OPS_ATIVOS` (liga/desliga destrutivos) + CSV por instância | `config.py`, `alns.py`, `runner.py`, `destrutivos_stats.py` | avaliar eficiência por operador |
+| ~30/06/2026 | `SELECAO_OPERADOR` (`"adaptativa"`/`"uniforme"`) | `config.py`, `alns.py`, `runner.py` | comparar roleta adaptativa vs. seleção uniforme |
+| ~30/06/2026 | `ALNS_VARIANTE="atual"` ativada (SBPO inativa) | `cli.py` | passar a rodar a variante Kiefer com os 16 destrutivos |
+| ~30/06/2026 | Só a variante de janelas `v3` (v1/v2 desativadas por flag) | `cli.py` | decisão com orientador: v3 como formulação padrão |
+| ~01/07/2026 | Modo de seleção `"grasp_reativo"` (probabilidades reativas + warm-up) | `solver/selecao/grasp_reativo.py`, `alns.py`, `config.py`, `runner.py` | seleção de operadores estilo GRASP com α reativo (adaptação) |
+| ~01/07/2026 | Renomeado modo de seleção `"adaptativa"` → `"roleta_pesos"` (ref. Ropke & Pisinger 2006) | `config.py`, `alns.py`, `runner.py`, `docs/` | nome mais descritivo + referência ao artigo |
+| ~01/07/2026 | 2 reparos soft-específicos: `sobrecarga_professor_repair`, `compactacao_curriculo_repair` | `solver/reparos/`, `alns.py` | reparo dirigido a uma soft (nicho não coberto pelos reparos genéricos) |
+| ~01/07/2026 | +2 reparos soft-específicos: `janelas_professor_repair` (soft `janelas_professor`, peso 50), `optativas_turno_repair` (soft `optativas_turno`, peso 100) → 13 reparos ativos | `solver/reparos/soft.py`, `solver/reparos/__init__.py`, `alns.py` | completar os reparos dirigidos das softs de maior peso ainda descobertas |
+| ~01/07/2026 | CSV por reparo (`<instancia>__reparos.csv`, espelho do de destrutivos) | `experiments/reparos_stats.py`, `experiments/runner.py` | avaliar empiricamente reparos genéricos × soft-específicos |
+| ~01/07/2026 | Planilha de avaliação/ranking de operadores (`avaliacao_operadores.xlsx`) | `experiments/avaliacao_operadores_xlsx.py` | consolidar os CSVs num ranking de eficiência (destrutivos e reparos) |
 
 ---
 
 ## 6. Pendências e próximos passos
+
+> Handoff completo do estado atual e da retomada: [`docs/CONTINUACAO_PROJETO.md`](CONTINUACAO_PROJETO.md).
+
+Próximos passos (jul/2026), em ordem de prioridade:
+
+- [x] **Novos reparos soft-específicos** (mesmo estilo do subpacote `reparos/`; nenhum reparo genérico cobre esses objetivos):
+  `janelas_professor_repair` (soft `janelas_professor`, peso 50) e
+  `optativas_turno_repair` (soft `optativas_turno`, peso 100) — **feito** (~01/07/2026).
+  Ainda pendente (baixa prioridade): `estabilidade_horario_repair`, `estabilidade_sala_repair` (peso 5;
+  este último já parcialmente coberto pelo estágio 2 do 2-stage).
+- [x] **CSV por reparo** (espelho do CSV de destrutivos) para avaliar genéricos × soft-específicos — **feito** (`experiments/reparos_stats.py`; `outputs/analises/reparos/`).
+- [x] **Aba de avaliação no Excel** a partir dos CSVs (ranking de eficiência por operador) — **feito**
+  (`experiments/avaliacao_operadores_xlsx.py` → `outputs/analises/avaliacao_operadores.xlsx`; detalhe + ranking p/ destrutivos e reparos).
+- [ ] **Comparar os 3 modos de seleção** (`roleta_pesos` × `uniforme` × `grasp_reativo`)
+  sob mesmo tempo/seed, múltiplas sementes e testes não-paramétricos (Wilcoxon / Friedman+Nemenyi).
+- [ ] **GRASP com α reativo no construtivo** (`fo_elite` com α reativo) — módulo `grasp_reativo_search` + hook.
+- [ ] Avaliar descontinuar `unassigned_focused_destroy` (quase sempre cai no plano B).
 
 Curto prazo (do `alns_auditoria.md` §5, prioridade média/baixa):
 

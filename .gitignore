@@ -94,3 +94,12 @@ legacy/**/bin/
 # ---------- Sistema operacional ----------
 .cache/
 *.tmp
+
+# ---------- Config de sessão de assistente (não é fonte do projeto) ----------
+.claude/
+
+# ---------- Backups/rascunhos acidentais ----------
+*.bkp
+*.bkp_*
+*.bak
+*.orig

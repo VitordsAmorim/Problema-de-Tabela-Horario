@@ -135,6 +135,33 @@ como referência, estendendo com operadores próprios.
 
 ---
 
+### ALNS — reparos soft-específicos (nicho não coberto pelos genéricos)
+
+**Decisão (2026-07):** adicionar reparos *dirigidos a uma única soft*, no
+subpacote `timetable/solver/reparos/`, espelhando os destrutivos dedicados.
+
+- **Motivo:** os 9 reparos genéricos (greedy / best_insertion / regret / 2-stage,
+  com/sem ruído) escolhem a posição de reinserção pela **FO inteira**. Nenhum
+  deles otimiza diretamente uma soft individual. Restrições soft de peso alto
+  ficavam sem um operador de reparo dedicado — o oposto dos destrutivos, que já
+  tinham operadores por soft.
+- **Mecânica (compartilhada, `_repair_por_soft`):** entre as posições
+  **hard-viáveis** de cada aula pendente, escolhe a de menor custo ponderado da
+  soft-alvo; empate resolvido pela FO total. Aulas mais difíceis (menos posições
+  viáveis) primeiro. Utilitários de candidatura/ordenação injetados por parâmetro
+  para evitar dependência circular com `alns.py`.
+- **Operadores (4 no total):** `sobrecarga_professor_repair` e
+  `compactacao_curriculo_repair` (~2026-07, 1ª leva); `janelas_professor_repair`
+  (soft `janelas_professor`, peso 50) e `optativas_turno_repair` (soft
+  `optativas_turno`, peso 100) (~2026-07, 2ª leva). Portfólio de reparos: 9
+  genéricos + 4 soft-específicos = **13 ativos**.
+- **Parcimônia:** só se cria um reparo soft-específico quando *nenhum* outro
+  reparo tem o mesmo objetivo (os genéricos são todos por-FO). As softs de menor
+  peso (`estabilidade_horario`, `estabilidade_sala`, peso 5) ficam de fora por ora
+  — a de sala já é parcialmente coberta pelo estágio 2 do 2-stage.
+
+---
+
 ### ALNS — limite de tempo vs. limite de iterações
 
 **Observação (2025-05):** o parâmetro `tempo_max_s` (padrão: 1200 s) é verificado

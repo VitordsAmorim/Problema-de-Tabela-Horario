@@ -1493,7 +1493,7 @@ def aplicar_destroy(
     conflitos_por_par: Optional[Dict[Tuple[str, str], int]] = None,
 ) -> List[str]:
     """
-    Despachante público dos 17 operadores. Recebe o nome e roteia para
+    Despachante público dos operadores de destruição (16 ativos). Recebe o nome e roteia para
     a função correspondente, repassando hiperparâmetros pertinentes.
     """
     kwargs_comuns = dict(
