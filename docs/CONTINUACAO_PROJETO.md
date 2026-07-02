@@ -7,7 +7,8 @@
 ## 0. O que dizer na nova conversa (cole isto)
 
 > "Projeto de mestrado (PPGI/UFES): timetabling CB-CTT resolvido com ALNS
-> (variante 'atual', estilo Kiefer et al. 2017). Já revisamos os operadores de
+> (variante 'proposto' — ALNS do projeto, base Kiefer et al. 2017, estendido).
+> Já revisamos os operadores de
 > destruição/reparo, os modos de seleção e a documentação. Leia
 > `docs/CONTINUACAO_PROJETO.md` e `docs/alns.md` para o estado atual e os
 > próximos passos, e vamos continuar de onde paramos: [DIGA AQUI O QUE QUER —
@@ -27,12 +28,13 @@ verdade só na máquina do usuário (Windows).**
 
 **Solver de melhoria:** ALNS. Há duas variantes no código, escolhidas pela flag
 `ALNS_VARIANTE` em `timetable/cli.py`:
-- `"atual"` (Kiefer et al. 2017) — **ATIVA** (é a que estamos usando).
+- `"proposto"` (ALNS do projeto — base Kiefer et al. 2017, estendido) — **ATIVA**
+  (é a que estamos usando). O nome antigo `"atual"` é aceito como **alias**.
 - `"sbpo"` (réplica do artigo SBPO 2024) — inativa.
 - `"ambos"` — roda as duas e compara.
 
 **Configurações-chave já fixadas:**
-- `timetable/cli.py`: `ALNS_VARIANTE = "atual"`, `ALNS_MODO = "unico"`,
+- `timetable/cli.py`: `ALNS_VARIANTE = "proposto"`, `ALNS_MODO = "unico"`,
   `VARIANTES_JANELAS = ["v3"]` (v1/v2 desativadas — decisão com o orientador:
   v3 = penaliza aula isolada só quando o professor tem 2+ aulas no dia).
 - `timetable/solver/config.py`: `DESTROY_OPS_ATIVOS = None` (todos),
@@ -70,7 +72,7 @@ e reparo, mesma mecânica):
   **warm-up** (cada operador ≥1 vez antes de a preferência concentrar). Módulo:
   `timetable/solver/selecao/grasp_reativo.py`.
 
-**Instrumentação:** com `ALNS_VARIANTE="atual"`, cada instância gera
+**Instrumentação:** com `ALNS_VARIANTE="proposto"`, cada instância gera
 `outputs/analises/destrutivos/<instancia>__destrutivos.csv` com, por destrutivo:
 `chamadas, aceitos, melhorias, taxa_melhora_pct, ganho_fo_total, ganho_fo_medio,
 peso_final`. (Gerado por `timetable/experiments/destrutivos_stats.py`.)
@@ -78,7 +80,7 @@ Há o **espelho para reparos** em
 `outputs/analises/reparos/<instancia>__reparos.csv` (mesmas colunas; uma linha
 por reparo — os 9 genéricos e os 4 soft-específicos), gerado por
 `timetable/experiments/reparos_stats.py`. Ambos são escritos no mesmo ponto do
-`runner.py` (só na execução representativa: `av=="atual"` e par de referência).
+`runner.py` (só na execução representativa: `av=="proposto"` e par de referência).
 
 ## 2. Como rodar
 
@@ -96,7 +98,7 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
 
 - `timetable/cli.py` — flags de execução (variante, modo, janelas, construtivos).
 - `timetable/solver/config.py` — `PARAMETROS_ALNS`, `DESTROY_OPS_ATIVOS`, `SELECAO_OPERADOR`.
-- `timetable/solver/alns.py` — ALNS "atual" (laço, aceitação SA, pesos, reparos genéricos, dispatcher).
+- `timetable/solver/alns.py` — ALNS "proposto" (laço, aceitação SA, pesos, reparos genéricos, dispatcher).
 - `timetable/solver/alns_destroy_ops.py` — os destrutivos.
 - `timetable/solver/selecao/` — modos de seleção (grasp_reativo).
 - `timetable/solver/reparos/` — reparos soft-específicos.
@@ -147,10 +149,15 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
    construtivo+explosão alocando tudo, ele quase sempre cai no plano B (random).
 7. Possível variação do `janelas_professor_destroy`: remover só UMA das aulas
    extremas do dia (hoje remove as duas).
+8. **Análise de sensibilidade (Tabelas 10/11 de Kiefer)** — ablation por operador
+   e por *feature*. Foi **arquivada** em `legacy/analise_sensibilidade/` (rodava
+   sobre a implementação paralela `alns_kiefer`, distinta da de produção). Ao
+   retomar, **rodar sobre o `alns_search` de produção** (16 destrutivos + 13
+   reparos). Motivação e protocolo em `docs/nota_analise_sensibilidade.md`.
 
 ## 6. Como validar (checklist para quem retomar)
 
-- [ ] Rodar `toy_UFES` na variante `"atual"` e confirmar que roda ponta a ponta.
+- [ ] Rodar `toy_UFES` na variante `"proposto"` e confirmar que roda ponta a ponta.
 - [ ] Conferir que o CSV `outputs/analises/destrutivos/toy_UFES__destrutivos.csv`
       é gerado com as 16 linhas de destrutivos.
 - [ ] Testar `SELECAO_OPERADOR="grasp_reativo"` e `"uniforme"` (além do default).

@@ -2,7 +2,7 @@
 timetable.experiments.avaliacao_operadores_xlsx
 ===============================================
 
-Consolida os CSVs por operador do ALNS "atual" numa **planilha única de
+Consolida os CSVs por operador do ALNS "proposto" numa **planilha única de
 avaliação** (``outputs/analises/avaliacao_operadores.xlsx``), com rankings de
 eficiência para destrutivos e reparos lado a lado.
 

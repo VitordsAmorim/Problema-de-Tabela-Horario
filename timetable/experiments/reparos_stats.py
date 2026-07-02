@@ -3,7 +3,7 @@ timetable.experiments.reparos_stats
 ====================================
 
 Exportação das estatísticas por operador de **reparo** (repair) do ALNS
-"atual" (``alns_search``) para um CSV por instância.
+"proposto" (``alns_search``) para um CSV por instância.
 
 Espelho de ``timetable.experiments.destrutivos_stats`` (mesmas colunas e
 mesma mecânica), voltado aos operadores de reconstrução. Objetivo: avaliar

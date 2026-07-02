@@ -68,26 +68,21 @@ PARAMETROS_EXPLOSAO = {
 }
 
 # ----------------------------------------------------------------------
-# ALNS — Kiefer et al. (2017) replicação fiel
+# ALNS — implementação modular "alns_kiefer" (ARQUIVADA / desplugada)
 # ----------------------------------------------------------------------
-# A replicação dos parâmetros da Tabela 3 do artigo vive em
-# ``timetable.solver.alns_kiefer.parametros.PARAMETROS_ALNS_KIEFER`` e
-# é importada por ``timetable.solver.alns_kiefer``. Esses parâmetros
-# NÃO devem ser editados aqui — preservar valores publicados é parte
-# do protocolo de reprodutibilidade científica.
-#
-# Para usar:
-#   from timetable.solver.alns_kiefer import (
-#       alns_kiefer_search, PARAMETROS_ALNS_KIEFER,
-#       rodar_experimento_alns_kiefer,
-#   )
+# A implementação paralela ``alns_kiefer`` e a análise de sensibilidade que a
+# usava foram MOVIDAS para ``legacy/analise_sensibilidade/`` em ~01/07/2026
+# (era uma versão distinta do ALNS de produção; ver o README de lá e
+# ``docs/nota_analise_sensibilidade.md``). O código de produção é o
+# ``timetable.solver.alns.alns_search`` (16 destrutivos + 13 reparos), com
+# parâmetros no dict ``PARAMETROS_ALNS`` abaixo.
 # ----------------------------------------------------------------------
 
 # ----------------------------------------------------------------------
-# Seleção de destrutivos ativos no ALNS "atual" (alns_search)
+# Seleção de destrutivos ativos no ALNS "proposto" (alns_search)
 # ----------------------------------------------------------------------
 # Permite LIGAR/DESLIGAR operadores de destruição para os experimentos
-# comparativos. Vale apenas para o ALNS "atual" (Kiefer); o ALNS-SBPO usa
+# comparativos. Vale apenas para o ALNS "proposto"; o ALNS-SBPO usa
 # seu próprio conjunto de destrutivos.
 #
 #   None  → usa TODOS os 16 operadores ativos (comportamento padrão).
@@ -103,7 +98,7 @@ PARAMETROS_EXPLOSAO = {
 DESTROY_OPS_ATIVOS = None
 
 # ----------------------------------------------------------------------
-# Modo de seleção dos operadores (destruição e reparo) no ALNS "atual"
+# Modo de seleção dos operadores (destruição e reparo) no ALNS "proposto"
 # ----------------------------------------------------------------------
 #   "roleta_pesos"  → roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006) — padrão.
 #   "uniforme"      → todos os operadores com a MESMA probabilidade de escolha.

@@ -81,7 +81,7 @@ class ExperimentConfig:
     alns_modo: str = "todos"
     # Qual implementação de ALNS executar quando ``executar_alns=True``:
     #   "sbpo"  → ALNS fiel ao artigo SBPO 2024 (timetable.solver.alns_sbpo).
-    #   "atual" → ALNS do projeto com features Kiefer (timetable.solver.alns).
+    #   "proposto" → ALNS proposto do projeto (timetable.solver.alns). "atual" = alias.
     #   "ambos" → roda os dois a partir da mesma solução construtiva e gera
     #             um comparativo por instância (exports canônicos usam "sbpo").
     alns_variante: str = "sbpo"
@@ -264,10 +264,10 @@ def _executar_alns_em_construtivo(
     # ──────────────────────────────────────────────────────────────────────
     # DESPACHO ENTRE OS DOIS ALNS (seletor ``alns_variante``)
     #   - "sbpo"  → ALNS fiel ao artigo SBPO 2024 (alns_sbpo_search).
-    #   - "atual" → ALNS do projeto com features Kiefer (alns_search), abaixo.
+    #   - "proposto" → ALNS proposto do projeto (alns_search), abaixo.
     #
     # A chamada ao ALNS ATUAL foi DESATIVADA por padrão (movida para a branch
-    # "atual"): com ALNS_VARIANTE="sbpo" ela NÃO é executada. Ambas seguem
+    # "proposto"): com ALNS_VARIANTE="sbpo" ela NÃO é executada. Ambas seguem
     # vivas para permitir a comparação metodológica futura entre os métodos.
     # ──────────────────────────────────────────────────────────────────────
     if (alns_variante or "sbpo").lower().strip() == "sbpo":
@@ -645,10 +645,11 @@ def run_instance(
                 # Quais ALNS rodar neste par. No modo "ambos", roda os dois a
                 # partir da MESMA solução construtiva (cada chamada clona sol_c
                 # internamente, então são independentes e comparáveis).
-                modo_ambos = (config.alns_variante or "sbpo").lower().strip() == "ambos"
-                variantes_a_rodar = ["sbpo", "atual"] if modo_ambos else [
-                    (config.alns_variante or "sbpo").lower().strip()
-                ]
+                _variante_cfg = (config.alns_variante or "sbpo").lower().strip()
+                if _variante_cfg == "atual":  # alias de compatibilidade (nome antigo)
+                    _variante_cfg = "proposto"
+                modo_ambos = _variante_cfg == "ambos"
+                variantes_a_rodar = ["sbpo", "proposto"] if modo_ambos else [_variante_cfg]
 
                 pacotes_por_variante: Dict[str, Dict[str, Any]] = {}
                 for idx, av in enumerate(variantes_a_rodar):
@@ -673,9 +674,9 @@ def run_instance(
                     )
                     pacotes_por_variante[av] = pac
                     # Exporta o CSV de estatísticas por destrutivo apenas para a
-                    # execução representativa do ALNS "atual" (que usa os 17
+                    # execução representativa do ALNS "proposto" (que usa os 16
                     # destrutivos de alns_destroy_ops.py). Uma linha por operador.
-                    if av == "atual" and eh_par_referencia:
+                    if av == "proposto" and eh_par_referencia:
                         try:
                             from timetable.experiments.destrutivos_stats import (
                                 exportar_destrutivos_csv,
@@ -727,7 +728,7 @@ def run_instance(
                 # Linha de comparação direta entre os dois métodos (só "ambos").
                 if modo_ambos:
                     ps = pacotes_por_variante["sbpo"]
-                    pa = pacotes_por_variante["atual"]
+                    pa = pacotes_por_variante["proposto"]
                     linhas_comparativo_metodos.append({
                         "instancia":            caminho_instancia.name,
                         "variante":             variante,
@@ -739,12 +740,12 @@ def run_instance(
                         "sbpo_aceitos":         ps["aceitos"],
                         "sbpo_melhorias_best":  ps["melhorias_best"],
                         "sbpo_tempo_s":         ps["tempo_s"],
-                        "atual_fo":             pa["fo_depois"],
-                        "atual_ganho":          pa["fo_antes"] - pa["fo_depois"],
-                        "atual_iters":          pa["iters"],
-                        "atual_aceitos":        pa["aceitos"],
-                        "atual_melhorias_best": pa["melhorias_best"],
-                        "atual_tempo_s":        pa["tempo_s"],
+                        "proposto_fo":             pa["fo_depois"],
+                        "proposto_ganho":          pa["fo_antes"] - pa["fo_depois"],
+                        "proposto_iters":          pa["iters"],
+                        "proposto_aceitos":        pa["aceitos"],
+                        "proposto_melhorias_best": pa["melhorias_best"],
+                        "proposto_tempo_s":        pa["tempo_s"],
                     })
 
             todos_resultados[variante][nome_c] = {

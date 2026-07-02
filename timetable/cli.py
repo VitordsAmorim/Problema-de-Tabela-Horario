@@ -92,17 +92,18 @@ EXECUTAR_TABU_HIBRIDO = False
 EXECUTAR_ALNS         = True   # ALNS habilitado nas rodadas comparativas
 
 # Qual implementacao de ALNS ativar quando EXECUTAR_ALNS=True:
-#   "sbpo"  -> ALNS fiel ao artigo SBPO 2024 (timetable/solver/alns_sbpo.py).
-#   "atual" -> ALNS do projeto com features Kiefer (timetable/solver/alns.py).
-#   "ambos" -> roda OS DOIS a partir da MESMA solucao construtiva e gera um
-#              comparativo automatico por instancia
-#              (outputs/instancias/<inst>/comparativo_alns_metodos.xlsx).
-#              Dobra o tempo de execucao do ALNS. Nesse modo o exportador
-#              canonico (linhas/PDF pos-ALNS) usa o resultado do "sbpo".
-# Por padrao "sbpo": a chamada ao ALNS atual fica DESATIVADA (preservada no
-# runner para comparacao futura). Parametros: PARAMETROS_ALNS_SBPO em
-# solver/config.py (variante sbpo) e PARAMETROS_ALNS (variante atual).
-ALNS_VARIANTE: str = "atual"
+#   "proposto" -> ALNS proposto do projeto (timetable/solver/alns.py).
+#                 ("atual" e aceito como ALIAS de compatibilidade -> "proposto".)
+#   "sbpo"     -> ALNS fiel ao artigo SBPO 2024 (timetable/solver/alns_sbpo.py).
+#   "ambos"    -> roda OS DOIS a partir da MESMA solucao construtiva e gera um
+#                 comparativo automatico por instancia
+#                 (outputs/instancias/<inst>/comparativo_alns_metodos.xlsx).
+#                 Dobra o tempo de execucao do ALNS. Nesse modo o exportador
+#                 canonico (linhas/PDF pos-ALNS) usa o resultado do "sbpo".
+# Por padrao "proposto": a chamada ao ALNS-SBPO fica DESATIVADA (preservada no
+# runner para comparacao futura). Parametros: PARAMETROS_ALNS em solver/config.py
+# (variante proposto) e PARAMETROS_ALNS_SBPO (variante sbpo).
+ALNS_VARIANTE: str = "proposto"
 
 # Como distribuir as rodadas ALNS entre construtivos quando EXECUTAR_ALNS=True:
 #   "todos"  → roda ALNS em cada par (variante x construtivo). Mais completo,
@@ -210,7 +211,12 @@ def main() -> None:
     print(f"Seed                     : {seed_utilizada}")
     print(f"Construtivos             : {', '.join(construtivos_a_executar)}")
     print(f"Variantes janelas        : {', '.join(VARIANTES_JANELAS)}")
-    print(f"ALNS                     : {'ligado' if EXECUTAR_ALNS else 'desligado'} (modo={ALNS_MODO}, variante={ALNS_VARIANTE})")
+    # Alias de compatibilidade: "atual" (nome antigo) -> "proposto".
+    _alns_variante = ALNS_VARIANTE.lower().strip()
+    if _alns_variante == "atual":
+        _alns_variante = "proposto"
+
+    print(f"ALNS                     : {'ligado' if EXECUTAR_ALNS else 'desligado'} (modo={ALNS_MODO}, variante={_alns_variante})")
     print(f"Instancias ({len(instancias_a_executar)})         : {', '.join(p.name for p in instancias_a_executar)}")
 
     if ALNS_MODO.lower().strip() not in ("todos", "focado", "unico"):
@@ -218,9 +224,10 @@ def main() -> None:
             f"ALNS_MODO deve ser 'todos', 'focado' ou 'unico' (em cli.py); recebido: {ALNS_MODO!r}."
         )
 
-    if ALNS_VARIANTE.lower().strip() not in ("sbpo", "atual", "ambos"):
+    if _alns_variante not in ("sbpo", "proposto", "ambos"):
         raise ValueError(
-            f"ALNS_VARIANTE deve ser 'sbpo', 'atual' ou 'ambos' (em cli.py); recebido: {ALNS_VARIANTE!r}."
+            f"ALNS_VARIANTE deve ser 'sbpo', 'proposto' ou 'ambos' (em cli.py; "
+            f"'atual' aceito como alias); recebido: {ALNS_VARIANTE!r}."
         )
 
     cfg = ExperimentConfig(
@@ -231,7 +238,7 @@ def main() -> None:
         enable_run_logs=ENABLE_RUN_LOGS,
         gerar_pdfs_horarios=GERAR_PDFS_HORARIOS,
         alns_modo=ALNS_MODO.lower().strip(),
-        alns_variante=ALNS_VARIANTE.lower().strip(),
+        alns_variante=_alns_variante,
     )
 
     # ── Snapshot de configuracao para reprodutibilidade ─────────────────

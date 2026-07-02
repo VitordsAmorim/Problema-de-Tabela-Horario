@@ -70,7 +70,7 @@ sejam dominadas.
 
 ### 2.1 Operadores
 
-**16 destrutivos ativos** (variante `"atual"`), detalhados em
+**16 destrutivos ativos** (variante `"proposto"`, antes `"atual"`), detalhados em
 `docs/resumo_destrutivos_softs_construtivo.xlsx` e
 `docs/doc_destrutivos_artigo_vs_codigo.docx`:
 
@@ -214,7 +214,7 @@ Em [`timetable/cli.py`](../timetable/cli.py):
 
 ```python
 EXECUTAR_ALNS = True              # liga o ALNS
-ALNS_VARIANTE = "atual"           # "atual" (Kiefer, 16 destrutivos) | "sbpo" | "ambos"
+ALNS_VARIANTE = "proposto"        # "proposto" (ALNS do projeto, 16 destrutivos; alias "atual") | "sbpo" | "ambos"
 ALNS_MODO     = "unico"           # "todos" | "focado" | "unico"
 ```
 
@@ -232,7 +232,7 @@ python -m timetable.cli
 python -m timetable.cli data/instances/toy_UFES.ctt   # teste rápido
 ```
 
-Com `ALNS_VARIANTE="atual"`, cada instância gera também
+Com `ALNS_VARIANTE="proposto"`, cada instância gera também
 `outputs/analises/destrutivos/<instancia>__destrutivos.csv` com as métricas por
 destrutivo: `chamadas, aceitos, melhorias, taxa_melhora_pct, ganho_fo_total,
 ganho_fo_medio, peso_final`. O **espelho por reparo** é gravado em
@@ -301,6 +301,9 @@ etc.). Os demais pares contribuem apenas ao comparativo cross-instance.
 | ~01/07/2026 | +2 reparos soft-específicos: `janelas_professor_repair` (soft `janelas_professor`, peso 50), `optativas_turno_repair` (soft `optativas_turno`, peso 100) → 13 reparos ativos | `solver/reparos/soft.py`, `solver/reparos/__init__.py`, `alns.py` | completar os reparos dirigidos das softs de maior peso ainda descobertas |
 | ~01/07/2026 | CSV por reparo (`<instancia>__reparos.csv`, espelho do de destrutivos) | `experiments/reparos_stats.py`, `experiments/runner.py` | avaliar empiricamente reparos genéricos × soft-específicos |
 | ~01/07/2026 | Planilha de avaliação/ranking de operadores (`avaliacao_operadores.xlsx`) | `experiments/avaliacao_operadores_xlsx.py` | consolidar os CSVs num ranking de eficiência (destrutivos e reparos) |
+| ~01/07/2026 | Variante `"atual"` renomeada para `"proposto"` (com alias de compat.) | `cli.py`, `experiments/runner.py`, `utils/comparativo_alns_exporter.py`, `config.py`, docs | "atual" superdimensionava a fidelidade a Kiefer (a réplica fiel virou o `alns_kiefer` arquivado); "proposto" = ALNS do projeto |
+| ~01/07/2026 | Contagens corrigidas (16 destrutivos / 13 reparos) e `CATALOGO_REPAIR` completado; linha do modo `"unico"` | `alns.py`, `config.py`, `alns_destroy_ops.py`, `alns_metrics_exporter.py`, `docs/alns.md` | alinhar comentários/catálogos ao portfólio atual |
+| ~01/07/2026 | Análise de sensibilidade + subpacote `alns_kiefer` **arquivados** e desplugados | `legacy/analise_sensibilidade/` (de `scripts/` e `solver/alns_kiefer/`), `config.py`, `docs/nota_analise_sensibilidade.md` | eliminar implementação paralela do código principal; retomar depois sobre o ALNS de produção |
 
 ---
 

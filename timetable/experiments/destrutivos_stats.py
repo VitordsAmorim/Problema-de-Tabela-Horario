@@ -3,7 +3,7 @@ timetable.experiments.destrutivos_stats
 ========================================
 
 Exportação das estatísticas por operador de destruição (destrutivo) do
-ALNS "atual" (``alns_search``) para um CSV por instância.
+ALNS "proposto" (``alns_search``) para um CSV por instância.
 
 Objetivo: permitir avaliar QUAL destrutivo foi mais eficiente em cada
 instância, com métricas de fácil interpretação. Uma linha por operador.

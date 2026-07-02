@@ -162,6 +162,43 @@ subpacote `timetable/solver/reparos/`, espelhando os destrutivos dedicados.
 
 ---
 
+### ALNS — análise de sensibilidade arquivada (implementação paralela)
+
+**Decisão (2026-07):** mover a análise de sensibilidade (`scripts/sensibilidade_alns.py`)
+e o subpacote `timetable/solver/alns_kiefer/` para `legacy/analise_sensibilidade/`,
+desplugando-os do código principal.
+
+- **Motivo:** o `alns_kiefer` era uma implementação **paralela** do ALNS, distinta
+  da de produção (`timetable/solver/alns.py`, 16 destrutivos + 13 reparos). A
+  sensibilidade rodava sobre ela — mediria a contribuição de operadores/features de
+  um algoritmo diferente do que gera os resultados principais (inconsistência
+  metodológica), além de usar `variante_janelas="v1"` e pesos soft de *fallback*
+  diferentes.
+- **Efeito:** o pipeline de produção não muda (nunca importou `alns_kiefer`); só o
+  script de sensibilidade dependia dele.
+- **Retomada:** ao refazer a sensibilidade, rodar sobre `alns_search` de produção.
+  Importância e protocolo em `docs/nota_analise_sensibilidade.md`; mapa de tradução
+  em `legacy/analise_sensibilidade/README.md`.
+
+---
+
+### ALNS — variante "atual" renomeada para "proposto"
+
+**Decisão (2026-07):** renomear a variante de ALNS `"atual"` para `"proposto"`.
+
+- **Motivo:** `"atual"` (e o rótulo "features Kiefer") superdimensionava a fidelidade
+  ao artigo de Kiefer et al. (2017). A implementação de produção é fortemente
+  **adaptada/estendida** (operadores dedicados a turnos e às softs próprias do
+  CB-CTT, 16 destrutivos + 13 reparos, 3 modos de seleção). A réplica *fiel* ao
+  método virou o `alns_kiefer` arquivado; então o de produção é o **ALNS proposto**.
+- **Escopo:** `cli.py` (valor default + validação + print), `experiments/runner.py`
+  (seletor, guarda `av=="proposto"`, colunas `proposto_*` do comparativo "ambos"),
+  `utils/comparativo_alns_exporter.py` (colunas/rótulos/vencedor), `config.py` e docs.
+- **Compatibilidade:** `"atual"` é aceito como **alias** e normalizado para
+  `"proposto"` na entrada — configs/notebooks antigos não quebram.
+
+---
+
 ### ALNS — limite de tempo vs. limite de iterações
 
 **Observação (2025-05):** o parâmetro `tempo_max_s` (padrão: 1200 s) é verificado
