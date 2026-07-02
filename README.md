@@ -1,203 +1,185 @@
-# Problema de Tabela-Horario
+# Problema de Tabela-Horário — COMP-UFES
 
-Este repositorio implementa um solver para o problema de tabela-horario academico, inspirado no formato ITC/CCTT. O foco do projeto esta em modelagem explicita do dominio, separacao de responsabilidades e evolucao incremental de heuristicas.
+Solver para o **Problema de Tabela-Horário Universitário** (PTHU), na formulação
+**COMP-UFES** — uma adaptação do *Curriculum-Based Course Timetabling* (CB-CTT,
+ITC-2007) à realidade dos cursos de computação da UFES. O pipeline constrói uma
+solução inicial e a refina com **ALNS** (*Adaptive Large Neighborhood Search*),
+gerando artefatos de análise (planilhas, PDFs, logs).
 
-Hoje o pipeline principal constroi uma solucao inicial gulosa, aplica busca local com Tabu Search e gera artefatos de analise como PDFs, logs e planilhas de experimento.
+Projeto de mestrado (PPGI/UFES). A documentação de aprofundamento fica em `docs/`
+(ver [Documentação](#documentação)); este README é a visão geral prática.
 
-## Visao geral
+---
 
-O objetivo do problema e alocar cada aula em:
+## Visão geral
 
-- um slot de tempo `(dia, periodo)`
-- um recurso fisico `(sala ou laboratorio)`
-- um professor
+Aloca-se cada **aula** em um trio: um horário `(dia, período)`, um **recurso
+físico** (sala ou laboratório) e um **professor**, respeitando restrições
+**rígidas** (hard) e minimizando penalidades de restrições **flexíveis** (soft).
 
-respeitando restricoes obrigatorias e buscando reduzir penalidades de restricoes suaves.
+- Cursos são **expandidos em aulas atômicas** (`Curso#1`, `Curso#2`, …); a aula é
+  a unidade de decisão.
+- Uma solução é **viável** se não viola nenhuma restrição hard; entre as viáveis,
+  busca-se a de menor **função objetivo (FO)** = soma ponderada das softs violadas.
 
-No modelo adotado:
+## Formulação (COMP-UFES)
 
-- cursos sao expandidos em aulas individuais, como `Curso#1`, `Curso#2`
-- a aula e a unidade atomica de decisao
-- a solucao pode ser parcial ou completa
+**8 restrições fortes (hard):** RFt1 aulas em horários distintos · RFt2 sem
+conflito de currículo/professor · RFt3 sala não pode ter duas aulas no mesmo
+horário · RFt4 indisponibilidades · RFt5 horários fixos · RFt6 tipo de ambiente
+(sala × laboratório) · RFt7 obrigatórias no turno do curso · RFt8 capacidade da
+sala.
 
-## Fluxo do algoritmo
+**6 restrições fracas (soft):** RFc1 compactação do currículo · RFc2 estabilidade
+de sala · RFc3 optativas no turno · RFc4 estabilidade de horário · RFc5 janelas de
+professor · RFc6 sobrecarga de professor. Os **pesos são ajustáveis por campus**
+(ex.: sobrecarga tem peso alto em Alegre, que tem 3 turnos; zero onde não se aplica).
 
-O fluxo principal do solver segue estas etapas:
+Detalhes e origem da formulação: artigo ERI-ES 2024 em `docs/referencias/`.
 
-1. Leitura da instancia de entrada `.ctt` ou `.txt`
-2. Parsing da instancia em um objeto `Problema`
-3. Expansao de cursos em aulas individuais
-4. Geracao do dominio de alocacao de cada aula
-5. Pre-processamento de estruturas para checagens hard
-6. Construcao de solucao inicial gulosa
-7. Refinamento via Tabu Search
-8. Exportacao de resultados em PDF, JSON e XLSX
+---
 
-## Estrutura do projeto
+## Como o pipeline funciona hoje
 
-```text
-timetable/
-|-- cli.py
-|-- constraints/
-|   |-- hard_checks.py
-|   `-- hard_preprocess.py
-|-- domain/
-|   |-- dominio.py
-|   |-- recursos.py
-|   `-- slots.py
-|-- evaluation/
-|-- expansion/
-|   `-- expandir_aulas.py
-|-- models/
-|-- parsing/
-|   `-- parser_ctt.py
-|-- solution/
-|   |-- operacoes.py
-|   `-- solucao.py
-|-- solver/
-|   |-- busca_local.py
-|   |-- construtivo.py
-|   |-- ruin_recriate.py
-|   `-- tabu_search.py
-|-- utils/
-`-- visualization/
+Para cada instância, o `runner` executa:
 
-data/
-`-- instances/
+1. **Parsing** da instância (`.ctt`/`.txt`) → objeto `Problema`.
+2. **Expansão** dos cursos em aulas atômicas.
+3. **Domínios**: para cada aula, as opções `(horário, recurso)` viáveis sob as
+   restrições hard.
+4. **Construção** (4 construtivos, todos com escolha da aula por *MRV*; diferem na
+   escolha do candidato — ver `docs/guias/construtivos.md`):
+   `guloso_restricao_mrv_lcv`, `aleatorio`, `fo_gulosa_cpp`, `fo_elite`.
+   Aulas sem slot viável passam pelo **reparo por cadeia de ejeção ("explosão")**,
+   que desloca aulas em cascata para abrir espaço.
+5. **Variantes de janela**: há 3 formulações da soft de janelas (`v1`, `v2`,
+   `v3`); hoje só a **v3** está ativa (`VARIANTES_JANELAS`).
+6. **Seleção do melhor**: com `ALNS_MODO="unico"`, o ALNS é aplicado apenas ao
+   **melhor par global** da instância (critério: viável → menos aulas não-alocadas
+   → menor FO), que costuma ser o `fo_gulosa_cpp`.
+7. **Melhoria por ALNS** — o método principal. A variante é escolhida por
+   `ALNS_VARIANTE`:
+   - `"proposto"` (padrão) — ALNS do projeto: **16 destrutivos + 13 reparos**.
+   - `"sbpo"` — réplica do ALNS do artigo SBPO 2024 (conjunto próprio de operadores).
+   - `"ambos"` — roda os dois e gera um comparativo.
+   Dentro do `"proposto"`, o **modo de seleção de operadores** (`SELECAO_OPERADOR`):
+   `"roleta_pesos"` (padrão; roleta adaptativa, Ropke & Pisinger 2006),
+   `"uniforme"` (baseline) ou `"grasp_reativo"` (GRASP com α reativo).
+8. **Critério de parada** (híbrido — o que vier primeiro): número de iterações
+   (`iters`), estagnação (`max_iters_sem_melhoria`) ou tempo (`tempo_max_s`).
+9. **Exportações** (ver [Saídas geradas](#saídas-geradas)).
 
-outputs/
-|-- experimentos/
-|-- horarios_pdf/
-`-- logs/
-```
+> Busca Tabu (pura e híbrida com *ruin-and-recreate*) existe no código como
+> alternativa de melhoria, mas está **desligada por padrão** (`EXECUTAR_TABU_*`).
 
-## Principais entidades
+---
 
-### Aula
+## Configuração (feita no código)
 
-Representa uma ocorrencia individual de um curso, identificada por `id_aula`, como `TecCos#1`.
+Os parâmetros não são passados por CLI — edite-os em dois lugares:
 
-### Slot
+- **`timetable/cli.py`**: `INSTANCIAS`, `EXECUTAR_ALNS`, `ALNS_VARIANTE`,
+  `ALNS_MODO`, `VARIANTES_JANELAS`, flags dos construtivos, `GERAR_PDFS_HORARIOS`.
+- **`timetable/solver/config.py`**: `DESTROY_OPS_ATIVOS` (liga/desliga
+  destrutivos), `SELECAO_OPERADOR`, e o dict `PARAMETROS_ALNS` (`iters`,
+  `fracao_destroy`, `tempo_max_s`, `max_iters_sem_melhoria`, temperatura, etc.).
 
-Representa um intervalo de tempo composto por dia e periodo.
+Mecânica detalhada do ALNS: `docs/alns.md`.
 
-### Recurso
+## Instalação
 
-Representa um ambiente fisico, como sala ou laboratorio, com tipo e capacidade.
-
-### Opcao de alocacao
-
-Combinacao de slot e recurso elegivel para uma aula.
-
-### Solucao
-
-Mapeia `id_aula -> Alocacao` e mantem indices auxiliares para checagens eficientes.
-
-## Restricoes hard implementadas
-
-- `RFt1`: aulas do mesmo curso nao podem ocorrer no mesmo slot
-- `RFt2`: professor nao pode ministrar duas aulas simultaneamente
-- `RFt2 (curriculo)`: curriculos nao podem ter conflitos de horario
-- `RFt3`: um recurso nao pode ser usado por mais de uma aula no mesmo slot
-- `RFt4`: indisponibilidades devem ser respeitadas
-- `RFt5`: aulas fixas devem ser respeitadas
-- `RFt6`: tipo da aula deve ser compativel com o tipo do recurso
-- `RFt8`: a capacidade do recurso deve atender o numero de alunos
-
-Algumas restricoes relacionadas a preferencias e organizacao de horarios estao sendo tratadas como soft constraints.
-
-## Heuristicas e busca
-
-O projeto usa um construtivo guloso como ponto de partida, com heuristicas como:
-
-- `MRV` para priorizar aulas com menos opcoes
-- ordenacao de candidatos por criterios de viabilidade e qualidade
-- checagem hard incremental antes de cada alocacao
-
-Depois da solucao inicial, o pipeline atual aplica Tabu Search e operadores auxiliares de melhora.
-
-## Como instalar
-
-A fonte de verdade das dependencias e o `pyproject.toml`. Recomenda-se o
-gerenciador `uv` (substituto rapido para pip+virtualenv).
-
-### Instalacao com uv (recomendado)
-
-Instale o uv uma unica vez (siga https://docs.astral.sh/uv/getting-started/installation/),
-e depois, na raiz do projeto:
+Requer **Python ≥ 3.10**. A fonte de verdade das dependências é o `pyproject.toml`.
 
 ```bash
-uv venv                              # cria .venv automaticamente
-uv pip install -e ".[dev]"           # instala o pacote em modo editavel + ferramentas de dev
-```
-
-No Windows / PowerShell, a sequencia equivalente e:
-
-```powershell
+# Recomendado: uv (https://docs.astral.sh/uv/)
 uv venv
 uv pip install -e ".[dev]"
-```
 
-### Instalacao com pip (alternativa)
-
-```bash
+# Alternativa: pip
 python -m venv .venv
 . .venv/bin/activate                 # Linux/macOS
 # .\.venv\Scripts\Activate.ps1       # Windows PowerShell
 pip install -e ".[dev]"
 ```
 
-## Como executar
-
-Apos a instalacao em modo editavel, o comando `timetable` fica disponivel
-no PATH do ambiente virtual. Os tres comandos abaixo sao equivalentes:
+## Execução
 
 ```bash
-timetable                                          # comando instalado
-python -m timetable.cli                            # via modulo
-python -m timetable.cli data/instances/toy_UFES.ctt
+timetable                                          # todas as instâncias de INSTANCIAS
+python -m timetable.cli                            # idem (via módulo)
+python -m timetable.cli data/instances/toy_UFES.ctt   # só essa instância (teste rápido)
 ```
 
-Sem argumento posicional, o CLI executa para todas as instancias listadas
-na constante `INSTANCIAS` em `timetable/cli.py`. Com argumento, executa
-so a instancia informada (modo override, util para testes rapidos).
+Sem argumento, roda todas as instâncias de `INSTANCIAS` e gera o comparativo
+cross-instância. Flags úteis: `--seed 123`, `--log-level DEBUG`,
+`--elite 0.3` (elite do `fo_elite`), `--visualizar-construcao`.
 
-Flags uteis:
+## Saídas geradas
 
-```bash
-timetable --seed 123                  # muda a seed
-timetable --log-level DEBUG           # mais verbosidade
-timetable --elite 0.3                 # percentual de elite p/ fo_elite
-timetable --visualizar-construcao     # gera HTML do construtivo fo_gulosa_cpp
+Tudo em `outputs/` (ignorado pelo Git, exceto `outputs/results/`):
+
+| Arquivo / pasta | Finalidade |
+|---|---|
+| `comparativo_instancias.xlsx` | Comparativo cross-instância: 1 linha por `(instância × variante × construtivo)` — FO, hard_ok, alocadas/não-alocadas, custo por soft, FO pós-ALNS e ganho. |
+| `instancias/<inst>/experimento.xlsx` | Detalhe da execução da instância (várias abas). |
+| `instancias/<inst>/horarios.xlsx` | Grades da solução + aba "Análise FO". |
+| `instancias/<inst>/*.pdf` | Grade por sala, por currículo, por professor e análise da FO. |
+| `analises/destrutivos/<inst>__destrutivos.csv` | Eficiência por **destrutivo** (chamadas, aceitos, melhorias, taxa, ganho de FO, peso final). |
+| `analises/reparos/<inst>__reparos.csv` | Idem, por **reparo**. |
+| `analises/avaliacao_operadores.xlsx` | Ranking consolidado de operadores (gerar com `python -m timetable.experiments.avaliacao_operadores_xlsx`). |
+| `config_snapshot_ultimo.json` | Snapshot de configuração (reprodutibilidade: flags, parâmetros, hash do commit, hashes das instâncias). |
+| `logs/runs/` | 1 JSON por `(run × instância)`. |
+| `visualizacao_construcao/` | HTML do construtivo (com `--visualizar-construcao`). |
+
+## Estrutura do projeto
+
+```text
+timetable/
+├── cli.py                  # ponto de entrada / flags de execução
+├── parsing/                # leitura da instância → Problema
+├── expansion/              # cursos → aulas atômicas
+├── domain/                 # domínios de alocação
+├── constraints/            # checagens hard (incrementais) + pré-processamento
+├── solution/               # Solucao e operações incrementais (alocar/desalocar)
+├── evaluation/             # função objetivo e softs
+├── solver/
+│   ├── construtivo.py      # os 4 construtivos
+│   ├── explosao.py         # reparo por cadeia de ejeção
+│   ├── alns.py             # ALNS "proposto" (laço, aceitação SA, pesos, reparos)
+│   ├── alns_destroy_ops.py # os 16 destrutivos
+│   ├── reparos/            # reparos soft-específicos
+│   ├── selecao/            # modos de seleção (grasp_reativo)
+│   ├── alns_sbpo.py        # ALNS variante SBPO
+│   └── tabu_search.py      # busca tabu (alternativa, desligada por padrão)
+├── experiments/            # runner + instrumentação (CSVs, ranking)
+├── utils/                  # exportadores, logs, snapshot
+└── visualization/          # PDFs e grades
+
+data/instances/   # instâncias de entrada
+docs/             # documentação (ver abaixo)
+outputs/          # artefatos gerados
+legacy/           # material arquivado (ex.: análise de sensibilidade)
+scripts/          # utilitários avulsos
 ```
 
-### Configuracao do ALNS (no codigo)
+## Documentação
 
-Os parametros do ALNS nao sao passados por linha de comando — sao editados no codigo:
-
-- `timetable/cli.py`: `ALNS_VARIANTE = "atual"` (variante Kiefer, com os 16 destrutivos —
-  padrao atual; `"sbpo"` ou `"ambos"` sao alternativas), `ALNS_MODO`, `EXECUTAR_ALNS`.
-- `timetable/solver/config.py`: `DESTROY_OPS_ATIVOS` (liga/desliga destrutivos; `None` =
-  todos os 16), `SELECAO_OPERADOR` (`"roleta_pesos"` = roleta por peso, Ropke & Pisinger 2006 | `"uniforme"` =
-  chance igual), e o dict `PARAMETROS_ALNS`.
-
-Com `ALNS_VARIANTE="atual"`, cada instancia gera tambem
-`outputs/analises/destrutivos/<instancia>__destrutivos.csv` (metricas por destrutivo:
-chamadas, aceitos, melhorias, taxa de melhora, ganho de FO, peso final).
-Detalhes em [`docs/alns.md`](docs/alns.md).
+- **`docs/CONTINUACAO_PROJETO.md`** — estado atual do projeto e próximos passos (comece por aqui).
+- **`docs/roteiro_dissertacao.md`** — roteiro para a dissertação.
+- **`docs/alns.md`** — mecânica consolidada do ALNS (operadores, parâmetros, seleção).
+- **`docs/guias/`** — explicações de componentes: `construtivos.md`, `arquitetura.md`, e material de apoio dos destrutivos.
+- **`docs/analises/`** — avaliações pontuais: `conflito_vix.md` (inviabilidade das instâncias VIX), `auditoria_alns.md`, `nota_sensibilidade.md`.
+- **`docs/referencias/`** — artigos e trabalhos de base (Kiefer 2017, ERI-ES 2024, TCC Souza).
+- **`CHANGELOG.md`** — registro de decisões metodológicas.
 
 ## Ferramentas de qualidade
 
-Apos `uv pip install -e ".[dev]"`:
+Após `uv pip install -e ".[dev]"`:
 
 ```bash
-pytest                                # testes (quando existirem)
-mypy timetable                        # verificacao de tipos
-black timetable scripts               # formatacao automatica
-isort timetable scripts               # ordena imports
-ruff check timetable scripts          # linter rapido
+pytest                 # testes (quando existirem)
+mypy timetable         # verificação de tipos
+ruff check timetable   # linter
+black timetable        # formatação
+isort timetable        # ordena imports
 ```
-
-## Saidas geradas
-
-Durante a execucao, o projeto pode gerar arquivos 

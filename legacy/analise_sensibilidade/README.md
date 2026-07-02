@@ -2,7 +2,7 @@
 
 > **Status:** arquivado / desplugado do código principal em ~01/07/2026.
 > Nada aqui é importado pelo pipeline de produção. Guardado para avaliação
-> futura (ver `docs/nota_analise_sensibilidade.md`).
+> futura (ver `docs/analises/nota_sensibilidade.md`).
 
 ## O que tem aqui
 

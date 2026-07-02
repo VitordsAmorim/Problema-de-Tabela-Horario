@@ -76,7 +76,7 @@ Pendências de método já mapeadas em `docs/CONTINUACAO_PROJETO.md` §5: compar
 ### Fase 1 — Análise de sensibilidade sobre o ALNS de produção
 
 - [ ] Portar/refazer a ablation (arquivada em `legacy/analise_sensibilidade/`) para
-      rodar sobre `alns_search` (ver `docs/nota_analise_sensibilidade.md`).
+      rodar sobre `alns_search` (ver `docs/analises/nota_sensibilidade.md`).
 - [ ] **Tabela de operadores** (estilo Kiefer, Tabela 10): remover 1 operador por vez
       (cada um dos 16 destrutivos e 13 reparos) e medir a deterioração da FO média.
 - [ ] **Tabela de features** (estilo Kiefer, Tabela 11): desligar 1 feature por vez

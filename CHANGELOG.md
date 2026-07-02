@@ -177,7 +177,7 @@ desplugando-os do código principal.
 - **Efeito:** o pipeline de produção não muda (nunca importou `alns_kiefer`); só o
   script de sensibilidade dependia dele.
 - **Retomada:** ao refazer a sensibilidade, rodar sobre `alns_search` de produção.
-  Importância e protocolo em `docs/nota_analise_sensibilidade.md`; mapa de tradução
+  Importância e protocolo em `docs/analises/nota_sensibilidade.md`; mapa de tradução
   em `legacy/analise_sensibilidade/README.md`.
 
 ---

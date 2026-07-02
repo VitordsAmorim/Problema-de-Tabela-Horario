@@ -73,7 +73,7 @@ PARAMETROS_EXPLOSAO = {
 # A implementação paralela ``alns_kiefer`` e a análise de sensibilidade que a
 # usava foram MOVIDAS para ``legacy/analise_sensibilidade/`` em ~01/07/2026
 # (era uma versão distinta do ALNS de produção; ver o README de lá e
-# ``docs/nota_analise_sensibilidade.md``). O código de produção é o
+# ``docs/analises/nota_sensibilidade.md``). O código de produção é o
 # ``timetable.solver.alns.alns_search`` (16 destrutivos + 13 reparos), com
 # parâmetros no dict ``PARAMETROS_ALNS`` abaixo.
 # ----------------------------------------------------------------------

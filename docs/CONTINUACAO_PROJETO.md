@@ -14,7 +14,7 @@
 > para o estado atual e os próximos passos, e vamos continuar de onde paramos:
 > [DIGA AQUI O QUE QUER — ex.: 'avaliar o projeto inteiro (estrutura de código,
 > organização de pastas, métricas, melhorias)', ou 'tratar a inviabilidade das
-> instâncias VIX (ver docs/analise_conflito_vix.md)', ou 'comparar os 3 modos de
+> instâncias VIX (ver docs/analises/conflito_vix.md)', ou 'comparar os 3 modos de
 > seleção com testes estatísticos', ou 'seguir o docs/roteiro_dissertacao.md']."
 
 Aviso de ambiente (importante p/ qualquer assistente): são **dois ambientes
@@ -35,8 +35,8 @@ sandbox; os grandes, não. **Rodar de verdade só na máquina do usuário (Windo
 > Contexto para quem vai **avaliar o projeto inteiro** (melhorias, correções,
 > organização de pastas/arquivos, métricas, estrutura do código). Documentos de
 > apoio: [`docs/roteiro_dissertacao.md`](roteiro_dissertacao.md) (próximos passos
-> da dissertação), [`docs/analise_conflito_vix.md`](analise_conflito_vix.md)
-> (inconsistência dos dados VIX), [`docs/nota_analise_sensibilidade.md`](nota_analise_sensibilidade.md),
+> da dissertação), [`docs/analises/conflito_vix.md`](analises/conflito_vix.md)
+> (inconsistência dos dados VIX), [`docs/analises/nota_sensibilidade.md`](analises/nota_sensibilidade.md),
 > [`docs/alns.md`](alns.md) e `CHANGELOG.md`.
 
 **(a) O que mudou nesta sessão.**
@@ -75,7 +75,7 @@ que é sempre o `fo_gulosa_cpp`:
   serão cortadas antes e o ganho cai. 5 min é confortável só para VIX/toy.
 
 **(c) Inconsistência nos dados de origem que impede a VIX de alocar tudo**
-(detalhe completo em [`docs/analise_conflito_vix.md`](analise_conflito_vix.md)):
+(detalhe completo em [`docs/analises/conflito_vix.md`](analises/conflito_vix.md)):
 - VIX_20232 (4 não-alocadas) e VIX_20241 (6) são **inviáveis por conflitos embutidos
   nas aulas-fixas (RFt5)**: aulas fixadas no mesmo horário compartilhando **professor**
   (viola RFt2) ou **sala** (viola RFt3). Os números batem exato (4 e 6).
@@ -179,11 +179,15 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
 - `timetable/experiments/runner.py` — orquestra os experimentos.
 - `timetable/utils/comparativo_exporter.py` — `comparativo_instancias.xlsx` (tem a coluna de sobrecarga agora).
 - `legacy/analise_sensibilidade/` — análise de sensibilidade + `alns_kiefer` (arquivados; ver README de lá).
-- Documentação: `docs/alns.md`, `docs/roteiro_dissertacao.md`,
-  `docs/analise_conflito_vix.md`, `docs/nota_analise_sensibilidade.md`,
-  `docs/resumo_destrutivos_softs_construtivo.xlsx`,
-  `docs/doc_destrutivos_artigo_vs_codigo.docx`,
-  `Artigo_Dissertacao/pseudocodigos/pseudocodigos_alns.tex`.
+- Documentação (`docs/`): `alns.md` (ALNS consolidado), `analises/auditoria_alns.md`
+  (auditoria histórica vs. literatura), `guias/construtivos.md`,
+  `guias/arquitetura.md` (visão geral do código),
+  `roteiro_dissertacao.md`, `analises/conflito_vix.md`,
+  `analises/nota_sensibilidade.md`, `guias/destrutivos_softs_resumo.xlsx`,
+  `guias/destrutivos_artigo_vs_codigo.docx`.
+- **Referências** (artigos + trabalhos de IC) em `docs/referencias/` (Kiefer 2017,
+  ERI-ES 2024, TCC Souza) — ver `docs/referencias/README.md`.
+- Pseudocódigos: `Artigo_Dissertacao/pseudocodigos/pseudocodigos_alns.tex`.
 
 ## 4. Decisões metodológicas (com o orientador / UFES)
 
@@ -230,7 +234,7 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
    e por *feature*. Foi **arquivada** em `legacy/analise_sensibilidade/` (rodava
    sobre a implementação paralela `alns_kiefer`, distinta da de produção). Ao
    retomar, **rodar sobre o `alns_search` de produção** (16 destrutivos + 13
-   reparos). Motivação e protocolo em `docs/nota_analise_sensibilidade.md`.
+   reparos). Motivação e protocolo em `docs/analises/nota_sensibilidade.md`.
 
 ## 6. Como validar (checklist para quem retomar)
 
@@ -240,7 +244,7 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
 - [ ] **Commitar** o trabalho da sessão (apagar `.git/index.lock` + `.git/_probe_write`
       antes; ver 0.1d).
 - [ ] Decidir o tratamento das **VIX** (não aplicar RFt2 em placeholder de departamento
-      e/ou corrigir Sala201 nas aulas-fixas) — ver `docs/analise_conflito_vix.md`.
+      e/ou corrigir Sala201 nas aulas-fixas) — ver `docs/analises/conflito_vix.md`.
 - [ ] Rerodar com `tempo_max_s` calibrado para os números finais (5 min corta Alegre).
 - [ ] Testar `SELECAO_OPERADOR="grasp_reativo"` e `"uniforme"` (além do default).
 - [ ] Seguir o `docs/roteiro_dissertacao.md` (sensibilidade → campanha → testes estatísticos).

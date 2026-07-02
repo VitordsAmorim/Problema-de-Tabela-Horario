@@ -21,9 +21,9 @@ Uso:
     python scripts/gerar_pdf_alns.py
         [--instancia data/instances/toy_UFES.ctt]
         [--tempo-max-s 6]
-        [--saida docs/alns_kiefer_explicacao.pdf]
+        [--saida docs/guias/alns_kiefer_explicacao.pdf]
 
-O PDF é gerado em ``docs/alns_kiefer_explicacao.pdf`` por padrão.
+O PDF é gerado em ``docs/guias/alns_kiefer_explicacao.pdf`` por padrão.
 """
 from __future__ import annotations
 
@@ -733,7 +733,7 @@ def main():
     )
     parser.add_argument(
         "--saida", type=Path,
-        default=Path("docs/alns_kiefer_explicacao.pdf"),
+        default=Path("docs/guias/alns_kiefer_explicacao.pdf"),
         help="Caminho do PDF de saída.",
     )
     parser.add_argument(

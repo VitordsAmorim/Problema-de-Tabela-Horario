@@ -67,6 +67,8 @@ data/saidas_construtivo/
 *.pdf
 # Permitir explicitamente os PDFs do artigo IEEE
 !IEEE-Transactions-LaTeX2/*.pdf
+# Permitir os PDFs de referencia (artigos + trabalhos de IC)
+!docs/referencias/*.pdf
 # Permitir resultados oficiais marcados manualmente
 !outputs/results/**
 
