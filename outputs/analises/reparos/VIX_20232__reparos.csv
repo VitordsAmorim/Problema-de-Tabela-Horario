@@ -1,0 +1,14 @@
+instancia,operador,chamadas,aceitos,melhorias,taxa_melhora_pct,ganho_fo_total,ganho_fo_medio,peso_final
+VIX_20232,best_insertion_repair,64,59,30,46.88,135.0,4.5,2.221822
+VIX_20232,regret_repair,71,68,39,54.93,130.0,3.3333,2.319696
+VIX_20232,optativas_turno_repair,76,74,31,40.79,111.0,3.5806,2.227253
+VIX_20232,2stage_best_noise_repair,66,59,29,43.94,98.0,3.3793,2.235631
+VIX_20232,2stage_mean_noise_repair,66,64,29,43.94,97.0,3.3448,2.281167
+VIX_20232,greedy_noise_repair,64,61,29,45.31,92.0,3.1724,2.081862
+VIX_20232,2stage_best_repair,57,57,29,50.88,89.0,3.069,2.427468
+VIX_20232,sobrecarga_professor_repair,61,58,24,39.34,87.0,3.625,2.141402
+VIX_20232,janelas_professor_repair,50,48,23,46.0,75.0,3.2609,2.332281
+VIX_20232,regret_noise_repair,52,52,20,38.46,62.0,3.1,2.168715
+VIX_20232,2stage_mean_repair,49,46,15,30.61,51.0,3.4,1.885111
+VIX_20232,compactacao_curriculo_repair,52,43,5,9.62,12.0,2.4,1.507641
+VIX_20232,greedy_repair,37,22,0,0.0,0.0,0.0,0.944506

@@ -10,19 +10,90 @@
 > (variante 'proposto' — ALNS do projeto, base Kiefer et al. 2017, estendido).
 > Já revisamos os operadores de
 > destruição/reparo, os modos de seleção e a documentação. Leia
-> `docs/CONTINUACAO_PROJETO.md` e `docs/alns.md` para o estado atual e os
-> próximos passos, e vamos continuar de onde paramos: [DIGA AQUI O QUE QUER —
-> ex.: 'implementar os reparos janelas_professor_repair e optativas_turno_repair',
-> ou 'montar a aba de avaliação dos destrutivos a partir dos CSVs', ou
-> 'comparar os 3 modos de seleção com testes estatísticos']."
+> `docs/CONTINUACAO_PROJETO.md` (em especial a seção **0.1**) e `docs/alns.md`
+> para o estado atual e os próximos passos, e vamos continuar de onde paramos:
+> [DIGA AQUI O QUE QUER — ex.: 'avaliar o projeto inteiro (estrutura de código,
+> organização de pastas, métricas, melhorias)', ou 'tratar a inviabilidade das
+> instâncias VIX (ver docs/analise_conflito_vix.md)', ou 'comparar os 3 modos de
+> seleção com testes estatísticos', ou 'seguir o docs/roteiro_dissertacao.md']."
 
-Aviso de ambiente (importante p/ qualquer assistente): o espelho Linux deste
-ambiente **trunca arquivos .py grandes** (`alns.py`, `alns_destroy_ops.py`,
-`config.py`, `runner.py`) ao lê-los via shell — por isso não é possível
-compilar/rodar esses arquivos de forma confiável aqui. Editar via ferramentas de
-arquivo funciona; para conferir sintaxe use `tr -d '\000' < arquivo.py > /tmp/x.py`
-e então `python -c "import ast; ast.parse(open('/tmp/x.py').read())"`. **Rodar de
-verdade só na máquina do usuário (Windows).**
+Aviso de ambiente (importante p/ qualquer assistente): são **dois ambientes
+distintos**. (1) O **usuário roda em Windows nativo** — venv em `.venv\Scripts`,
+Python 3.11.9 da Microsoft Store, PowerShell (NÃO é WSL). (2) O **assistente
+(shell/bash) roda num sandbox Ubuntu remoto** com a pasta do projeto apenas
+*montada*. Essa montagem **trunca arquivos .py grandes** (`alns.py`,
+`alns_destroy_ops.py`, `config.py`, `runner.py`) na leitura via shell e **atrasa
+a sincronização de escritas recentes** — por isso `ast.parse`/`import` no sandbox
+podem dar falso-negativo logo após uma edição. Editar via ferramentas de arquivo
+(host) funciona e é confiável; para conferir sintaxe use
+`tr -d '\000' < arquivo.py > /tmp/x.py` e `python -c "import ast; ast.parse(open('/tmp/x.py').read())"`,
+mas **valide relendo o host**. Módulos pequenos (parsing, domínio) importam bem no
+sandbox; os grandes, não. **Rodar de verdade só na máquina do usuário (Windows).**
+
+## 0.1 Briefing da sessão ~01–02/jul (para o modelo avaliador)
+
+> Contexto para quem vai **avaliar o projeto inteiro** (melhorias, correções,
+> organização de pastas/arquivos, métricas, estrutura do código). Documentos de
+> apoio: [`docs/roteiro_dissertacao.md`](roteiro_dissertacao.md) (próximos passos
+> da dissertação), [`docs/analise_conflito_vix.md`](analise_conflito_vix.md)
+> (inconsistência dos dados VIX), [`docs/nota_analise_sensibilidade.md`](nota_analise_sensibilidade.md),
+> [`docs/alns.md`](alns.md) e `CHANGELOG.md`.
+
+**(a) O que mudou nesta sessão.**
+- +2 reparos soft-específicos: `janelas_professor_repair` e `optativas_turno_repair`
+  → **13 reparos** ativos. CSV por reparo (`experiments/reparos_stats.py`) espelhando
+  o de destrutivos. Planilha de ranking de operadores
+  (`experiments/avaliacao_operadores_xlsx.py` → `outputs/analises/avaliacao_operadores.xlsx`).
+- Contagens corrigidas (16 destrutivos / 13 reparos) em código e docs;
+  `CATALOGO_REPAIR` completado.
+- Variante `"atual"` **renomeada para `"proposto"`** (com alias de compatibilidade).
+- Coluna da soft `sobrecarga_professor` adicionada ao comparativo
+  (`utils/comparativo_exporter.py`) — antes a FO de Alegre parecia inconsistente
+  porque essa 6ª soft (que domina Alegre) não tinha coluna. **Só aparece numa nova rodada.**
+- Análise de sensibilidade + subpacote `alns_kiefer` **arquivados** em
+  `legacy/analise_sensibilidade/` (eram uma implementação paralela, distinta da de
+  produção; desplugados do código principal).
+
+**(b) Como o código está se comportando** (rodada completa: 5 instâncias, ~54,7 min,
+teto ALNS que estava em `tempo_max_s=1200`s; **agora baixado para 300s (5 min)** para
+desenvolvimento). ALNS roda só no melhor construtivo por instância (`ALNS_MODO="unico"`),
+que é sempre o `fo_gulosa_cpp`:
+
+| Instância | FO inicial → pós-ALNS | Ganho | Viável? | Tempo ALNS |
+|---|---|---|---|---|
+| ALG_20232 | 1635 → 1295 | −20,8% | sim | 1200s (bateu o teto) |
+| ALG_20241 | 400 → 140 | −65% | sim | 740s |
+| VIX_20232 | 21 → 16 | −23,8% | **NÃO** (4 não-alocadas) | 561s |
+| VIX_20241 | 29 → 20 | −31% | **NÃO** (6 não-alocadas) | 616s |
+| toy_UFES | 6 → 5 | −16,7% | sim | 24s |
+
+- **Operadores:** os reparos soft-específicos novos contribuem de fato (`optativas_turno`
+  e `janelas_professor` entre os melhores em ganho/peso). `greedy_repair` é **peso morto**
+  (0 melhorias e 0 ganho nas 5 instâncias) → candidato a corte, a confirmar na sensibilidade.
+  Os mais fortes são `regret`, `best_insertion`, `2stage_best` (coerente com Kiefer).
+- **Alerta do teto de 5 min:** ALG_20232 usava 1200s e ALG_20241 740s → a 5 min elas
+  serão cortadas antes e o ganho cai. 5 min é confortável só para VIX/toy.
+
+**(c) Inconsistência nos dados de origem que impede a VIX de alocar tudo**
+(detalhe completo em [`docs/analise_conflito_vix.md`](analise_conflito_vix.md)):
+- VIX_20232 (4 não-alocadas) e VIX_20241 (6) são **inviáveis por conflitos embutidos
+  nas aulas-fixas (RFt5)**: aulas fixadas no mesmo horário compartilhando **professor**
+  (viola RFt2) ou **sala** (viola RFt3). Os números batem exato (4 e 6).
+- A **cadeia de ejeção (explosão)** aciona 1×/aula e obtém **0 sucessos** (profundidade
+  ilimitada) — porque as aulas são fixas e o conflito é irremovível pelo solver.
+- **Verificação:** 8 dos 10 choques são **artefato de modelagem** (placeholders de
+  departamento `DPTELE`/`DPTMAT` — que acumulam 11–16 aulas — tratados como um único
+  professor por RFt2); 2 são **erro de dado real** (Sala201 duplicada em VIX_20232).
+  **Nenhum é falha do algoritmo.** Correção recomendada: não aplicar RFt2 entre
+  disciplinas que só compartilham placeholder de departamento; e corrigir a Sala201.
+
+**(d) Higiene / pendências de versionamento.**
+- O trabalho desta sessão **ainda NÃO foi commitado**. No Windows: apagar
+  `.git/index.lock` e `.git/_probe_write` (ficaram presos; o sandbox não deleta em
+  `.git/`), depois `git add -A` + commit. `.gitignore` já ganhou `.claude/` e `*.bkp*`.
+- **Sem testes automatizados** (não há `tests/`) — lacuna estrutural para um mestrado.
+- Arquivos `runner.py.bkp_*` ainda rastreados (remover com `git rm --cached`).
+- `scripts/gerar_pdf_alns.py` ainda tem "17 destroy" (tabela própria; passada dedicada pendente).
 
 ## 1. Como está hoje (estado atual)
 
@@ -103,8 +174,14 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
 - `timetable/solver/selecao/` — modos de seleção (grasp_reativo).
 - `timetable/solver/reparos/` — reparos soft-específicos.
 - `timetable/experiments/destrutivos_stats.py` — CSV de eficiência por destrutivo.
+- `timetable/experiments/reparos_stats.py` — CSV de eficiência por reparo (espelho).
+- `timetable/experiments/avaliacao_operadores_xlsx.py` — planilha de ranking (destrutivos + reparos).
 - `timetable/experiments/runner.py` — orquestra os experimentos.
-- Documentação: `docs/alns.md`, `docs/resumo_destrutivos_softs_construtivo.xlsx`,
+- `timetable/utils/comparativo_exporter.py` — `comparativo_instancias.xlsx` (tem a coluna de sobrecarga agora).
+- `legacy/analise_sensibilidade/` — análise de sensibilidade + `alns_kiefer` (arquivados; ver README de lá).
+- Documentação: `docs/alns.md`, `docs/roteiro_dissertacao.md`,
+  `docs/analise_conflito_vix.md`, `docs/nota_analise_sensibilidade.md`,
+  `docs/resumo_destrutivos_softs_construtivo.xlsx`,
   `docs/doc_destrutivos_artigo_vs_codigo.docx`,
   `Artigo_Dissertacao/pseudocodigos/pseudocodigos_alns.tex`.
 
@@ -157,8 +234,13 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
 
 ## 6. Como validar (checklist para quem retomar)
 
-- [ ] Rodar `toy_UFES` na variante `"proposto"` e confirmar que roda ponta a ponta.
-- [ ] Conferir que o CSV `outputs/analises/destrutivos/toy_UFES__destrutivos.csv`
-      é gerado com as 16 linhas de destrutivos.
+- [x] Rodar as 5 instâncias na variante `"proposto"` — **feito** (~54,7 min; CSVs de
+      destrutivos e reparos gerados para as 5; comparativo OK). Ganhos de 17–65% nas
+      viáveis; VIX inviáveis (ver 0.1c).
+- [ ] **Commitar** o trabalho da sessão (apagar `.git/index.lock` + `.git/_probe_write`
+      antes; ver 0.1d).
+- [ ] Decidir o tratamento das **VIX** (não aplicar RFt2 em placeholder de departamento
+      e/ou corrigir Sala201 nas aulas-fixas) — ver `docs/analise_conflito_vix.md`.
+- [ ] Rerodar com `tempo_max_s` calibrado para os números finais (5 min corta Alegre).
 - [ ] Testar `SELECAO_OPERADOR="grasp_reativo"` e `"uniforme"` (além do default).
-- [ ] Rodar as 5 instâncias (INSTANCIAS em cli.py) para os experimentos finais.
+- [ ] Seguir o `docs/roteiro_dissertacao.md` (sensibilidade → campanha → testes estatísticos).

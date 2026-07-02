@@ -1,9 +1,9 @@
 {
-  "run_id": "20260630_215048_464559_seed42",
-  "timestamp": "2026-06-30T21:50:48",
+  "run_id": "20260701_224516_856888_seed42",
+  "timestamp": "2026-07-01T22:45:16",
   "seed": 42,
   "cli_args": {
-    "instancia": "data/instances/toy_UFES.ctt",
+    "instancia": null,
     "seed": 42,
     "elite": 0.5,
     "visualizar_construcao": false,
@@ -25,8 +25,6 @@
       "data/instances/toy_UFES.ctt"
     ],
     "VARIANTES_JANELAS": [
-      "v1",
-      "v2",
       "v3"
     ],
     "EXECUTAR_GULOSO_RESTRICAO_MRV_LCV": true,
@@ -37,7 +35,7 @@
     "EXECUTAR_TABU_HIBRIDO": false,
     "EXECUTAR_ALNS": true,
     "ALNS_MODO": "unico",
-    "ALNS_VARIANTE": "atual",
+    "ALNS_VARIANTE": "proposto",
     "ENABLE_RUN_LOGS": true,
     "GERAR_PDFS_HORARIOS": true
   },
@@ -63,7 +61,9 @@
     },
     "PARAMETROS_ALNS": {
       "destroy_ops_ativos": null,
-      "selecao_operador": "adaptativa",
+      "selecao_operador": "roleta_pesos",
+      "grasp_reativo_b": 100,
+      "grasp_reativo_delta": 2.0,
       "iters": 1500,
       "fracao_destroy": 0.18,
       "minimo_destroy": 3,
@@ -138,6 +138,26 @@
   },
   "pesos_soft": {},
   "instancias": {
+    "ALG_20232.txt": {
+      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20232.txt",
+      "tamanho_bytes": 2805,
+      "sha256": "fe861dd6a5d772de9795621634c0d0da2530019513471a760a8c2af2bd3b01b7"
+    },
+    "ALG_20241.txt": {
+      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20241.txt",
+      "tamanho_bytes": 2412,
+      "sha256": "821bfcd67fe8cb0a04499e6abdde0e0ac58ab875eeeb8f0976f5e7dbe9352bbe"
+    },
+    "VIX_20232.txt": {
+      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20232.txt",
+      "tamanho_bytes": 1957,
+      "sha256": "5c1ba4c50424fa428406cbc12ca8355953b48912ed65bc281cd155056de9fd19"
+    },
+    "VIX_20241.txt": {
+      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20241.txt",
+      "tamanho_bytes": 2032,
+      "sha256": "7067f97938443450e640bb9d58e68c75fb40acba458d74049ddc5987f2d2f204"
+    },
     "toy_UFES.ctt": {
       "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\toy_UFES.ctt",
       "tamanho_bytes": 817,
@@ -145,14 +165,11 @@
     }
   },
   "git": {
-    "commit": "5832e47ced5385717c9d8f89f7205fb03d089291",
-    "commit_short": "5832e47",
+    "commit": "9d9ddc533cdaccf02dec890cff558938f2056c72",
+    "commit_short": "9d9ddc5",
     "branch": "main",
-    "dirty": true,
-    "arquivos_modificados": [
-      "M README.md",
-      " M docs/alns.md"
-    ]
+    "dirty": false,
+    "arquivos_modificados": []
   },
   "ambiente": {
     "python_version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",

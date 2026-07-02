@@ -1,0 +1,17 @@
+instancia,operador,chamadas,aceitos,melhorias,taxa_melhora_pct,ganho_fo_total,ganho_fo_medio,peso_final
+ALG_20232,janelas_professor_destroy,77,11,6,7.79,355.0,59.1667,0.775637
+ALG_20232,worst_destroy,81,38,14,17.28,210.0,15.0,1.435171
+ALG_20232,room_day_destroy,63,9,7,11.11,150.0,21.4286,0.933521
+ALG_20232,spread_stability_destroy,77,16,4,5.19,135.0,33.75,0.779055
+ALG_20232,teacher_destroy,75,11,6,8.0,120.0,20.0,0.907471
+ALG_20232,worst_curso_destroy,64,7,4,6.25,120.0,30.0,0.733887
+ALG_20232,worst_turno_destroy,55,6,3,5.45,75.0,25.0,0.70479
+ALG_20232,optativas_turno_destroy,63,10,6,9.52,65.0,10.8333,0.79525
+ALG_20232,isolation_capacity_destroy,68,7,5,7.35,55.0,11.0,0.836175
+ALG_20232,random_period_destroy,46,7,2,4.35,40.0,20.0,0.732923
+ALG_20232,related_destroy,66,12,4,6.06,30.0,7.5,0.98001
+ALG_20232,random_destroy,46,4,2,4.35,25.0,12.5,0.767029
+ALG_20232,random_penalty_destroy,55,14,2,3.64,25.0,12.5,0.826506
+ALG_20232,unassigned_focused_destroy,60,8,2,3.33,25.0,12.5,0.770366
+ALG_20232,sobrecarga_professor_destroy,50,9,2,4.0,15.0,7.5,0.68406
+ALG_20232,curriculum_destroy,39,0,0,0.0,0.0,0.0,0.567109

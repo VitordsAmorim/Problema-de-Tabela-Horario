@@ -1,0 +1,17 @@
+instancia,operador,chamadas,aceitos,melhorias,taxa_melhora_pct,ganho_fo_total,ganho_fo_medio,peso_final
+VIX_20232,janelas_professor_destroy,56,53,22,39.29,131.0,5.9545,1.983785
+VIX_20232,random_period_destroy,51,51,24,47.06,91.0,3.7917,2.376532
+VIX_20232,curriculum_destroy,50,46,21,42.0,88.0,4.1905,1.882588
+VIX_20232,worst_curso_destroy,47,45,21,44.68,77.0,3.6667,2.159501
+VIX_20232,room_day_destroy,44,41,26,59.09,75.0,2.8846,2.542955
+VIX_20232,spread_stability_destroy,52,46,17,32.69,74.0,4.3529,1.884333
+VIX_20232,worst_destroy,45,43,20,44.44,68.0,3.4,2.420083
+VIX_20232,random_destroy,48,45,23,47.92,66.0,2.8696,2.199499
+VIX_20232,worst_turno_destroy,48,42,13,27.08,66.0,5.0769,1.725732
+VIX_20232,related_destroy,50,43,19,38.0,59.0,3.1053,1.998429
+VIX_20232,random_penalty_destroy,49,44,20,40.82,57.0,2.85,2.018836
+VIX_20232,optativas_turno_destroy,48,46,18,37.5,54.0,3.0,2.185802
+VIX_20232,sobrecarga_professor_destroy,49,48,14,28.57,36.0,2.5714,1.977675
+VIX_20232,teacher_destroy,48,41,16,33.33,35.0,2.1875,2.002613
+VIX_20232,unassigned_focused_destroy,34,34,15,44.12,31.0,2.0667,2.161019
+VIX_20232,isolation_capacity_destroy,46,43,14,30.43,31.0,2.2143,2.138601
