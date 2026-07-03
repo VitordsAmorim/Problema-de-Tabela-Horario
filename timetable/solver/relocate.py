@@ -6,7 +6,7 @@ from typing import Optional
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.solution.solucao import Solucao
-from timetable.domain.slots import Slot
+from timetable.domain.slots import Periodo
 from timetable.domain.recursos import Recurso
 from timetable.constraints.hard_preprocess import HardCache
 from timetable.constraints.hard_checks import pode_alocar as pode_alocar_hard
@@ -18,7 +18,7 @@ def tentar_relocate(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    novo_slot: Slot,
+    novo_slot: Periodo,
     novo_recurso: Recurso,
     cache: HardCache,
     *,
@@ -32,7 +32,7 @@ def tentar_relocate(
     if al_ant is None:
         return RelocateResult(False, f"{aula.id_aula} não está alocada")
 
-    slot_ant, recurso_ant, prof = al_ant.slot, al_ant.recurso, al_ant.professor
+    slot_ant, recurso_ant, prof = al_ant.periodo, al_ant.recurso, al_ant.professor
 
     # Se não muda nada, evita trabalho
     if slot_ant == novo_slot and recurso_ant.codigo == novo_recurso.codigo:

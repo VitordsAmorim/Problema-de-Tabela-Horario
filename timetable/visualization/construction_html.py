@@ -15,7 +15,7 @@ Uso::
         snapshots_json=Path("steps.json"),
         output_html=Path("construcao.html"),
         dias=5,
-        periodos_por_dia=6,
+        horarios_por_dia=6,
         nome_instancia="ALG_20232",
         curriculos_dict={
             "SI_1": {"cursos": ["CALCA", "INGLES", ...]},
@@ -34,7 +34,7 @@ def gerar_html_construcao(
     snapshots_json: Path,
     output_html: Path,
     dias: int,
-    periodos_por_dia: int,
+    horarios_por_dia: int,
     nome_instancia: str = "",
     nome_construtivo: str = "fo_gulosa_cpp",
     curriculos_dict: Optional[Dict[str, Any]] = None,
@@ -48,7 +48,7 @@ def gerar_html_construcao(
         snapshots_json: JSON gerado por SnapshotCollector.salvar_json().
         output_html: destino do HTML.
         dias: número de dias do problema.
-        periodos_por_dia: número de períodos por dia.
+        horarios_por_dia: número de períodos por dia.
         nome_instancia: rótulo exibido no título.
         nome_construtivo: rótulo do algoritmo.
         curriculos_dict: mapeamento ``{cur_id: {"cursos": [lista de códigos]}}``
@@ -67,7 +67,7 @@ def gerar_html_construcao(
     html = html.replace("__STEPS_JSON__", steps_json)
     html = html.replace("__CURRICULOS_JSON__", curriculos_json)
     html = html.replace("__DIAS__", str(dias))
-    html = html.replace("__PERIODOS__", str(periodos_por_dia))
+    html = html.replace("__PERIODOS__", str(horarios_por_dia))
     html = html.replace("__INSTANCIA__", nome_instancia)
     html = html.replace("__CONSTRUTIVO__", nome_construtivo)
     html = html.replace("__TOTAL__", str(total))
@@ -307,7 +307,7 @@ function buildContainers() {
 // ---- render mini grid for one curriculum ----
 function renderMiniGrid(curId, step) {
   const chosen    = step.candidato_escolhido;
-  const chosenKey = `${chosen.dia}-${chosen.periodo}`;
+  const chosenKey = `${chosen.dia}-${chosen.horario}`;
   const chosenCurricula = step.curriculos_aula_atual || [];
   const isChosenCur = chosenCurricula.includes(curId);
 
@@ -315,7 +315,7 @@ function renderMiniGrid(curId, step) {
   const alocMap = {};
   for (const al of step.alocacoes_atuais) {
     if (!(al.curriculos || []).includes(curId)) continue;
-    const key = `${al.dia}-${al.periodo}`;
+    const key = `${al.dia}-${al.horario}`;
     (alocMap[key] = alocMap[key] || []).push(al);
   }
 
@@ -362,10 +362,10 @@ function renderMiniGrid(curId, step) {
 // ---- render global fallback grid ----
 function renderGlobalGrid(step) {
   const chosen    = step.candidato_escolhido;
-  const chosenKey = `${chosen.dia}-${chosen.periodo}`;
+  const chosenKey = `${chosen.dia}-${chosen.horario}`;
   const alocMap   = {};
   for (const al of step.alocacoes_atuais) {
-    const key = `${al.dia}-${al.periodo}`;
+    const key = `${al.dia}-${al.horario}`;
     (alocMap[key] = alocMap[key] || []).push(al);
   }
 
@@ -423,7 +423,7 @@ function renderCandidate(step) {
   document.getElementById('sec-candidate').innerHTML =
     `<div class="section-title">Candidato escolhido</div>` +
     `<div class="kv"><span class="key">Dia</span><span class="val hi">${c.dia}</span></div>` +
-    `<div class="kv"><span class="key">Período</span><span class="val hi">${c.periodo}</span></div>` +
+    `<div class="kv"><span class="key">Período</span><span class="val hi">${c.horario}</span></div>` +
     `<div class="kv"><span class="key">Recurso</span><span class="val">${c.recurso}</span></div>` +
     `<div class="kv"><span class="key">Professor</span><span class="val">${c.professor}</span></div>`;
 }

@@ -2,11 +2,20 @@
 timetable.domain.slots
 ======================
 
-Definicao da unidade temporal Slot (par dia x periodo) e geracao do
-conjunto completo de slots de uma instancia.
+Definição da unidade temporal ``Periodo`` (par dia × horário) e geração do
+conjunto completo de períodos de uma instância.
 
-Slots sao imutaveis e hashable - usados como chave em virtualmente todos
-os indices de conflito (cache hard, vizinhancas, exportacoes).
+Terminologia (professores / artigo):
+    - **horário**: índice do horário dentro do dia (0..horarios_por_dia-1).
+    - **período**: par ``(dia, horário)`` — ex.: "segunda às 10h".
+    - **timeslot**: período + sala (ver ``Timeslot`` em ``domain.dominio``).
+
+Períodos são imutáveis e hashable — usados como chave em virtualmente todos
+os índices de conflito (cache hard, vizinhanças, exportações).
+
+Compatibilidade: o nome antigo ``Periodo`` e o atributo antigo ``.horario``
+(que era o índice do horário) seguem disponíveis como **aliases DEPRECATED** —
+migrar para ``Periodo`` e ``.horario``.
 """
 from __future__ import annotations
 from dataclasses import dataclass
@@ -16,120 +25,43 @@ from timetable.parsing.parser_ctt import Problema
 
 
 @dataclass(frozen=True, order=True)
-class Slot:
+class Periodo:
     """
-    Representar um slot de tempo do problema de tabela-horário.
+    Unidade temporal do problema: um par ``(dia, horário)``.
 
-    Estrutura conceitual da entidade Slot (equivalente a uma `struct` em C):
-
-        Slot {
-            dia     : int
-            periodo : int
-        }
-
-    Um slot corresponde a uma combinação específica de (dia, período),
-    representando um intervalo de tempo no qual uma aula pode ser
-    potencialmente alocada.
-
-    No modelo adotado, o slot define exclusivamente o aspecto temporal
-    da alocação, sendo combinado com uma aula e um recurso para formar
-    uma decisão completa de horário.
+    Corresponde a "um período" na terminologia dos professores/artigo
+    (ex.: "segunda às 10h"). Combinado com uma sala, forma um *timeslot*.
 
     Attributes:
-        dia:
-            Índice do dia no horizonte de planejamento. Os dias são
-            indexados de forma sequencial, variando de 0 até (dias - 1),
-            conforme definido na instância do problema.
-        periodo:
-            Índice do período dentro de um dia. Os períodos são
-            indexados de forma sequencial, variando de 0 até
-            (periodos_por_dia - 1), conforme definido na instância
-            do problema.
+        dia: índice do dia (0..dias-1).
+        horario: índice do horário dentro do dia (0..horarios_por_dia-1).
     """
 
     dia: int
-    periodo: int
+    horario: int
 
-    def id_global(self, periodos_por_dia: int) -> int:
-        """
-        Converter o slot (dia, período) em um índice global linear.
 
-        Essa representação permite tratar o slot como um único inteiro,
-        o que pode ser útil em estruturas auxiliares, pré-processamento
-        ou vetorização de restrições.
-
-        Args:
-            periodos_por_dia:
-                Número total de períodos existentes em cada dia.
-
-        Returns:
-            Índice global inteiro correspondente ao slot, calculado como:
-
-                id = dia * periodos_por_dia + periodo
-        """
-        return self.dia * periodos_por_dia + self.periodo
+    def id_global(self, horarios_por_dia: int) -> int:
+        """Índice global linear: ``id = dia * horarios_por_dia + horario``."""
+        return self.dia * horarios_por_dia + self.horario
 
     @staticmethod
-    def de_id_global(t: int, periodos_por_dia: int) -> "Slot":
-        """
-        Converter um índice global linear em um slot (dia, período).
-
-        Este método é o inverso lógico de `id_global`, permitindo
-        recuperar a representação bidimensional do tempo a partir
-        de um índice inteiro.
-
-        Args:
-            t:
-                Índice global do slot.
-            periodos_por_dia:
-                Número total de períodos existentes em cada dia.
-
-        Returns:
-            Instância de `Slot` correspondente ao índice global informado.
-        """
-        dia = t // periodos_por_dia
-        periodo = t % periodos_por_dia
-        return Slot(dia, periodo)
+    def de_id_global(t: int, horarios_por_dia: int) -> "Periodo":
+        """Inverso de ``id_global``: recupera ``(dia, horário)`` de um índice."""
+        dia = t // horarios_por_dia
+        horario = t % horarios_por_dia
+        return Periodo(dia, horario)
 
 
-def gerar_slots(problema: Problema) -> Iterator[Slot]:
-    """
-    Gerar todos os slots de tempo possíveis do problema.
 
-    A função percorre todo o horizonte temporal definido na instância,
-    produzindo todas as combinações válidas de (dia, período).
 
-    Os slots gerados representam o conjunto completo de posições
-    temporais nas quais aulas podem ser alocadas, antes da aplicação
-    de quaisquer restrições adicionais.
-
-    Args:
-        problema:
-            Instância do problema contendo as definições de quantidade
-            de dias e períodos por dia.
-
-    Retorno:
-        Instâncias de `Slot`, uma para cada combinação válida de
-        (dia, período).
-    """
+def gerar_slots(problema: Problema) -> Iterator[Periodo]:
+    """Gerar todos os períodos possíveis do problema (dia × horário)."""
     for d in range(problema.dias):
-        for p in range(problema.periodos_por_dia):
-            yield Slot(d, p)
+        for h in range(problema.horarios_por_dia):
+            yield Periodo(d, h)
 
 
-def chave_slot(slot: Slot) -> Tuple[int, int]:
-    """
-    Obter uma representação simples do slot como tupla.
-
-    Esta função auxiliar retorna o par `(dia, período)` associado
-    ao slot, sendo útil como chave em dicionários ou conjuntos
-    quando não é necessário utilizar diretamente o objeto `Slot`.
-
-    Args:
-        slot:
-            Instância de `Slot`.
-
-    Retorno:
-        Tupla `(dia, período)` correspondente ao slot.
-    """
-    return (slot.dia, slot.periodo)
+def chave_slot(periodo: Periodo) -> Tuple[int, int]:
+    """Par ``(dia, horário)`` correspondente ao período."""
+    return (periodo.dia, periodo.horario)

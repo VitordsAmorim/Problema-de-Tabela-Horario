@@ -52,7 +52,7 @@ SOLUCAO_COLUNAS = [
     "curso",
     "professor",
     "dia",
-    "periodo",
+    "horario",
     "recurso",
     "tipo_recurso",
     "alocada",

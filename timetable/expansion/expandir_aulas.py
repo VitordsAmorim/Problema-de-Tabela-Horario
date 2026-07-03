@@ -79,7 +79,7 @@ def expandir_aulas(problema: Problema) -> List[Aula]:
         # Opção A: se não é obrigatório em nenhum currículo => qualquer turno
         if not turnos_permitidos:
             periodo_inicio = 0
-            periodo_fim = problema.periodos_por_dia - 1
+            periodo_fim = problema.horarios_por_dia - 1
             turnos_curriculos: List[str] = []
         else:
             # min/max para debug/heurística (a regra hard real é turnos_curriculos)

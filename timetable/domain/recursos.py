@@ -41,7 +41,7 @@ class Recurso:
             capacidade : int
         }
 
-    Um recurso representa um local físico disponível para alocação (por exemplo, uma sala de aula ou um laboratório). No modelo adotado, o recurso define o aspecto espacial da decisão de alocação, sendo combinado com uma aula e um slot para formar uma alocação completa.
+    Um recurso representa um local físico disponível para alocação (por exemplo, uma sala de aula ou um laboratório). No modelo adotado, o recurso define o aspecto espacial da decisão de alocação, sendo combinado com uma aula e um periodo para formar uma alocação completa.
 
     Attributes:
         tipo:

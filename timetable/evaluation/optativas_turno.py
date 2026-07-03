@@ -16,8 +16,8 @@ from timetable.parsing.parser_ctt import Problema
 from timetable.solution.solucao import Solucao
 
 
-def _periodo_no_intervalo(periodo: int, ini: int, fim: int) -> bool:
-    return ini <= periodo <= fim
+def _periodo_no_intervalo(horario: int, ini: int, fim: int) -> bool:
+    return ini <= horario <= fim
 
 
 def optativas_no_turno(
@@ -70,8 +70,8 @@ def optativas_no_turno(
         if getattr(aula, "curriculos_obrigatorios", []):
             continue
 
-        dia = al.slot.dia
-        periodo = al.slot.periodo
+        dia = al.periodo.dia
+        horario = al.periodo.horario
 
         currs: List[str] = list(getattr(aula, "curriculos", []) or [])
         if not currs:
@@ -96,7 +96,7 @@ def optativas_no_turno(
                 t = turnos.get(tnome)
                 if t is None:
                     continue
-                if _periodo_no_intervalo(periodo, t.periodo_inicio, t.periodo_fim):
+                if _periodo_no_intervalo(horario, t.periodo_inicio, t.periodo_fim):
                     ok = True
                     break
 
@@ -120,7 +120,7 @@ def optativas_no_turno(
                 "id_aula": id_aula,
                 "curso": codigo_curso,
                 "dia": dia,
-                "periodo": periodo,
+                "horario": horario,
                 "turnos_preferidos": list(turnos_pref),
                 "penalidade": pen,
             }

@@ -23,15 +23,15 @@ def _obter_alocacao(sol: Any, id_aula: str) -> Any | None:
 
 
 def _serializar_linha_aula(aula: Any, alocacao: Any | None, origem: Optional[str]) -> Dict[str, Any]:
-    slot = getattr(alocacao, "slot", None)
+    periodo = getattr(alocacao, "periodo", None)
     recurso = getattr(alocacao, "recurso", None)
 
     linha = {
         "id_aula": str(getattr(aula, "id_aula", "")),
         "curso": getattr(aula, "codigo_curso", None),
         "professor": getattr(alocacao, "professor", None),
-        "dia": getattr(slot, "dia", None),
-        "periodo": getattr(slot, "periodo", None),
+        "dia": getattr(periodo, "dia", None),
+        "horario": getattr(periodo, "horario", None),
         "recurso": getattr(recurso, "codigo", None),
         "tipo_recurso": getattr(recurso, "tipo", None),
         "alocada": alocacao is not None,
@@ -99,7 +99,7 @@ def serializar_solucao(
                     "id_aula": linha["id_aula"],
                     "curso": linha["curso"],
                     "dia": linha["dia"],
-                    "periodo": linha["periodo"],
+                    "horario": linha["horario"],
                     "recurso": linha["recurso"],
                     "tipo_recurso": linha["tipo_recurso"],
                     "professor": linha["professor"],

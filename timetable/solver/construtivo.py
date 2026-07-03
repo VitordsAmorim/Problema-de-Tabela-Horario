@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 from timetable.constraints.hard_checks import violacoes_hard
 from timetable.constraints.hard_preprocess import HardCache, construir_cache_hard
 from timetable.solver.explosao import calcular_max_profundidade, tentar_explosao
-from timetable.domain.dominio import OpcaoAlocacao
+from timetable.domain.dominio import Timeslot
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.solution.operacoes import alocar, desalocar
@@ -49,18 +49,18 @@ class ResultadoConstrutivo:
     n_explosoes_sucesso:  int = 0
 
 
-def _contar_opcoes_distintas(cands: List[Tuple[OpcaoAlocacao, str]]) -> int:
+def _contar_opcoes_distintas(cands: List[Tuple[Timeslot, str]]) -> int:
     """
-    Conta opcoes (slot,recurso) distintas; ignora duplicidade por professor.
+    Conta opcoes (periodo,recurso) distintas; ignora duplicidade por professor.
     """
-    return len({(op.slot.dia, op.slot.periodo, op.recurso.codigo) for op, _ in cands})
+    return len({(op.periodo.dia, op.periodo.horario, op.recurso.codigo) for op, _ in cands})
 
 
 def _contar_opcoes_cpp_mrv(
     sol: Solucao,
     aula: Aula,
-    opcoes: List[OpcaoAlocacao],
-    periodos_por_dia: int,
+    opcoes: List[Timeslot],
+    horarios_por_dia: int,
 ) -> int:
     """
     Conta opções disponíveis no estilo C++ (construtor_ic):
@@ -81,7 +81,7 @@ def _contar_opcoes_cpp_mrv(
     currs_efetivos = aula.curriculos
 
     for op in opcoes:
-        t = op.slot.id_global(periodos_por_dia)
+        t = op.periodo.id_global(horarios_por_dia)
 
         if (t, op.recurso.codigo) in t_ocupado_recurso:
             continue
@@ -90,23 +90,23 @@ def _contar_opcoes_cpp_mrv(
         if (t, aula.codigo_curso) in t_ocupado_curso:
             continue
 
-        slots_livres.add((op.slot.dia, op.slot.periodo, op.recurso.codigo))
+        slots_livres.add((op.periodo.dia, op.periodo.horario, op.recurso.codigo))
 
     return len(slots_livres)
 
 
 def _conflita_lcv(
     aula_a: Aula,
-    op_a: OpcaoAlocacao,
+    op_a: Timeslot,
     prof_a: str,
     aula_b: Aula,
-    op_b: OpcaoAlocacao,
+    op_b: Timeslot,
     prof_b: str,
 ) -> bool:
     """
-    Aproximacao de LCV: conta eliminacoes por conflito em mesmo slot.
+    Aproximacao de LCV: conta eliminacoes por conflito em mesmo periodo.
     """
-    if op_a.slot.dia != op_b.slot.dia or op_a.slot.periodo != op_b.slot.periodo:
+    if op_a.periodo.dia != op_b.periodo.dia or op_a.periodo.horario != op_b.periodo.horario:
         return False
     if op_a.recurso.codigo == op_b.recurso.codigo:
         return True
@@ -122,10 +122,10 @@ def _conflita_lcv(
 def _escolher_candidato_lcv(
     *,
     aula_escolhida: Aula,
-    candidatos_validos: List[Tuple[OpcaoAlocacao, str]],
-    validos_por_aula: Dict[str, List[Tuple[OpcaoAlocacao, str]]],
+    candidatos_validos: List[Tuple[Timeslot, str]],
+    validos_por_aula: Dict[str, List[Tuple[Timeslot, str]]],
     aula_por_id: Dict[str, Aula],
-) -> Tuple[OpcaoAlocacao, str]:
+) -> Tuple[Timeslot, str]:
     """
     Escolhe o candidato com menor impacto estimado sobre os dominios restantes.
     """
@@ -142,10 +142,10 @@ def _escolher_candidato_lcv(
                 if _conflita_lcv(aula_escolhida, op, prof, aula_outro, op2, prof2):
                     impacto += 1
 
-        chave = (op.slot.periodo, op.slot.dia, op.recurso.codigo, prof)
+        chave = (op.periodo.horario, op.periodo.dia, op.recurso.codigo, prof)
         chave_melhor = (
-            melhor_cand[0].slot.periodo,
-            melhor_cand[0].slot.dia,
+            melhor_cand[0].periodo.horario,
+            melhor_cand[0].periodo.dia,
             melhor_cand[0].recurso.codigo,
             melhor_cand[1],
         )
@@ -159,7 +159,7 @@ def _escolher_candidato_lcv(
 def construir_solucao_guloso_restricao_mrv_lcv(
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     *,
     cache: Optional[HardCache] = None,
     avaliador: Optional[Any] = None,
@@ -204,7 +204,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
     iteracao_construtivo = 0
 
     while ids_pendentes:
-        validos_por_aula: Dict[str, List[Tuple[OpcaoAlocacao, str]]] = {}
+        validos_por_aula: Dict[str, List[Tuple[Timeslot, str]]] = {}
         opcoes_validas_por_aula: Dict[str, int] = {}
         proximos_pendentes: List[str] = []
 
@@ -225,7 +225,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
                 continue
 
             candidatos = candidatos_ordenados(problema, aula, opcoes)
-            candidatos_validos: List[Tuple[OpcaoAlocacao, str]] = []
+            candidatos_validos: List[Tuple[Timeslot, str]] = []
 
             for op, prof in candidatos:
                 inicio_tentativa = time.perf_counter()
@@ -234,7 +234,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
                     sol=sol,
                     problema=problema,
                     aula=aula,
-                    slot=op.slot,
+                    periodo=op.periodo,
                     recurso=op.recurso,
                     professor=prof,
                     cache=cache,
@@ -316,7 +316,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
             sol=sol,
             problema=problema,
             aula=aula_escolhida,
-            slot=op_escolhida.slot,
+            periodo=op_escolhida.periodo,
             recurso=op_escolhida.recurso,
             professor=prof_escolhido,
         )
@@ -345,7 +345,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
                 aula_1=aula_escolhida.id_aula,
                 aula_2=None,
                 slot_antes=None,
-                slot_depois=formatar_slot(op_escolhida.slot),
+                slot_depois=formatar_slot(op_escolhida.periodo),
                 recurso_antes=None,
                 recurso_depois=formatar_recurso(op_escolhida.recurso),
                 objetivo_antes=objetivo_antes,
@@ -407,10 +407,10 @@ DESCRICAO_FO_ELITE = (
 # ----------------------------------------------------------------------
 
 def _selecionar_candidato_aleatorio(
-    candidatos_validos: List[Tuple[OpcaoAlocacao, str]],
+    candidatos_validos: List[Tuple[Timeslot, str]],
     *,
     rng: random.Random,
-) -> Tuple[OpcaoAlocacao, str]:
+) -> Tuple[Timeslot, str]:
     """
     Estratégia de seleção aleatória uniforme (Construtivo 2).
 
@@ -431,14 +431,14 @@ def _selecionar_candidato_aleatorio(
 
 
 def _selecionar_candidato_menor_fo(
-    candidatos_validos: List[Tuple[OpcaoAlocacao, str]],
+    candidatos_validos: List[Tuple[Timeslot, str]],
     *,
     aula: Aula,
     sol: Solucao,
     problema: Problema,
     avaliador: Any,
     rng: random.Random,
-) -> Tuple[OpcaoAlocacao, str]:
+) -> Tuple[Timeslot, str]:
     """
     Estratégia de menor impacto na FO com desempate aleatório (Construtivo 3).
 
@@ -471,11 +471,11 @@ def _selecionar_candidato_menor_fo(
         O par (opção, professor) com menor impacto na FO soft.
     """
     melhor_objetivo: float = float("inf")
-    empatados: List[Tuple[OpcaoAlocacao, str]] = []
+    empatados: List[Tuple[Timeslot, str]] = []
 
     for op, prof in candidatos_validos:
         # Avaliação incremental: alocar → avaliar → desalocar (rollback)
-        alocar(sol, problema, aula, op.slot, op.recurso, prof)
+        alocar(sol, problema, aula, op.periodo, op.recurso, prof)
         objetivo = avaliador.avaliar(sol).objetivo
         desalocar(sol, problema, aula)
 
@@ -494,7 +494,7 @@ def _selecionar_candidato_menor_fo(
 
 
 def _selecionar_candidato_elite(
-    candidatos_validos: List[Tuple[OpcaoAlocacao, str]],
+    candidatos_validos: List[Tuple[Timeslot, str]],
     *,
     aula: Aula,
     sol: Solucao,
@@ -502,7 +502,7 @@ def _selecionar_candidato_elite(
     avaliador: Any,
     rng: random.Random,
     percentual_elite: float,
-) -> Tuple[OpcaoAlocacao, str]:
+) -> Tuple[Timeslot, str]:
     """
     Estratégia de seleção aleatória dentro dos melhores candidatos (Construtivo 4).
 
@@ -538,10 +538,10 @@ def _selecionar_candidato_elite(
         Um par (opção, professor) escolhido aleatoriamente dentro da elite.
     """
     # Avalia todos os candidatos; índice original garante ordenação estável
-    avaliados: List[Tuple[float, int, OpcaoAlocacao, str]] = []
+    avaliados: List[Tuple[float, int, Timeslot, str]] = []
 
     for idx, (op, prof) in enumerate(candidatos_validos):
-        alocar(sol, problema, aula, op.slot, op.recurso, prof)
+        alocar(sol, problema, aula, op.periodo, op.recurso, prof)
         objetivo = avaliador.avaliar(sol).objetivo
         desalocar(sol, problema, aula)
         avaliados.append((objetivo, idx, op, prof))
@@ -563,7 +563,7 @@ def _selecionar_candidato_elite(
 def _construir_solucao_variante(
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     *,
     cache: Optional[HardCache] = None,
     avaliador: Optional[Any] = None,
@@ -656,7 +656,7 @@ def _construir_solucao_variante(
         # FASE 1: Filtragem de candidatos viáveis para cada aula pendente
         # Idêntica ao construtivo guloso_restricao_mrv_lcv.
         # ------------------------------------------------------------------
-        validos_por_aula: Dict[str, List[Tuple[OpcaoAlocacao, str]]] = {}
+        validos_por_aula: Dict[str, List[Tuple[Timeslot, str]]] = {}
         opcoes_validas_por_aula: Dict[str, int] = {}
         proximos_pendentes: List[str] = []
 
@@ -675,7 +675,7 @@ def _construir_solucao_variante(
                 continue
 
             candidatos = candidatos_ordenados(problema, aula, opcoes)
-            candidatos_validos: List[Tuple[OpcaoAlocacao, str]] = []
+            candidatos_validos: List[Tuple[Timeslot, str]] = []
 
             for op, prof in candidatos:
                 inicio_tentativa = time.perf_counter()
@@ -684,7 +684,7 @@ def _construir_solucao_variante(
                     sol=sol,
                     problema=problema,
                     aula=aula,
-                    slot=op.slot,
+                    periodo=op.periodo,
                     recurso=op.recurso,
                     professor=prof,
                     cache=cache,
@@ -726,10 +726,10 @@ def _construir_solucao_variante(
             validos_por_aula[id_aula] = candidatos_validos
 
             if mrv_sem_professor:
-                # MRV no estilo C++: conta (slot, recurso) disponíveis ignorando
+                # MRV no estilo C++: conta (periodo, recurso) disponíveis ignorando
                 # a disponibilidade do professor, igual ao construtor_ic.
                 opcoes_validas_por_aula[id_aula] = _contar_opcoes_cpp_mrv(
-                    sol, aula, doms.get(id_aula, []), problema.periodos_por_dia
+                    sol, aula, doms.get(id_aula, []), problema.horarios_por_dia
                 )
             else:
                 opcoes_validas_por_aula[id_aula] = _contar_opcoes_distintas(candidatos_validos)
@@ -814,8 +814,8 @@ def _construir_solucao_variante(
                     codigo_curso_atual=aula_escolhida.codigo_curso,
                     curriculos_aula_atual=list(getattr(aula_escolhida, "curriculos", [])),
                     candidato_escolhido=CandidatoEscolhido(
-                        dia=op_escolhida.slot.dia,
-                        periodo=op_escolhida.slot.periodo,
+                        dia=op_escolhida.periodo.dia,
+                        horario=op_escolhida.periodo.horario,
                         recurso=op_escolhida.recurso.codigo,
                         professor=prof_escolhido,
                         impacto_lcv=0,  # variantes FO/aleatório não usam LCV
@@ -835,8 +835,8 @@ def _construir_solucao_variante(
                         AlocacaoSnapshot(
                             id_aula=id_al,
                             codigo_curso=aula_por_id[id_al].codigo_curso,
-                            dia=al.slot.dia,
-                            periodo=al.slot.periodo,
+                            dia=al.periodo.dia,
+                            horario=al.periodo.horario,
                             recurso=al.recurso.codigo,
                             professor=al.professor,
                             curriculos=list(getattr(aula_por_id[id_al], "curriculos", [])),
@@ -868,7 +868,7 @@ def _construir_solucao_variante(
             sol=sol,
             problema=problema,
             aula=aula_escolhida,
-            slot=op_escolhida.slot,
+            periodo=op_escolhida.periodo,
             recurso=op_escolhida.recurso,
             professor=prof_escolhido,
         )
@@ -897,7 +897,7 @@ def _construir_solucao_variante(
                 aula_1=aula_escolhida.id_aula,
                 aula_2=None,
                 slot_antes=None,
-                slot_depois=formatar_slot(op_escolhida.slot),
+                slot_depois=formatar_slot(op_escolhida.periodo),
                 recurso_antes=None,
                 recurso_depois=formatar_recurso(op_escolhida.recurso),
                 objetivo_antes=objetivo_antes,
@@ -925,7 +925,7 @@ def _construir_solucao_variante(
 def construir_solucao_aleatoria(
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     *,
     cache: Optional[HardCache] = None,
     avaliador: Optional[Any] = None,
@@ -979,7 +979,7 @@ def construir_solucao_aleatoria(
 def construir_solucao_fo_gulosa_cpp(
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     *,
     cache: Optional[HardCache] = None,
     avaliador: Any,
@@ -1030,7 +1030,7 @@ def construir_solucao_fo_gulosa_cpp(
 def construir_solucao_fo_elite(
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     *,
     cache: Optional[HardCache] = None,
     avaliador: Any,
@@ -1106,7 +1106,7 @@ def construir_solucao(
     nome_construtivo: str,
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     *,
     cache: Optional[HardCache] = None,
     avaliador: Optional[Any] = None,

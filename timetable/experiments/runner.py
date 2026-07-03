@@ -803,7 +803,7 @@ def run_instance(
         }
         gerar_html_construcao(
             snapshots_json=path_json, output_html=path_html,
-            dias=problema.dias, periodos_por_dia=problema.periodos_por_dia,
+            dias=problema.dias, horarios_por_dia=problema.horarios_por_dia,
             nome_instancia=nome_instancia, nome_construtivo="fo_gulosa_cpp",
             curriculos_dict=curriculos_dict,
         )

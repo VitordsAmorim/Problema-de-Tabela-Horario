@@ -13,9 +13,16 @@ Projeto de mestrado (PPGI/UFES). A documentação de aprofundamento fica em `doc
 
 ## Visão geral
 
-Aloca-se cada **aula** em um trio: um horário `(dia, período)`, um **recurso
-físico** (sala ou laboratório) e um **professor**, respeitando restrições
-**rígidas** (hard) e minimizando penalidades de restrições **flexíveis** (soft).
+Cada **aula** é alocada em um **timeslot** — a combinação de um **período**
+`(dia, horário)` (ex.: segunda às 10h) com uma **sala** ou **laboratório** —,
+respeitando as restrições **rígidas** (hard) e minimizando as penalidades das
+**flexíveis** (soft). A cada aula é ainda associado um **professor** (dentre os da
+disciplina), relevante para restrições como conflito de professor, janelas e
+sobrecarga.
+
+> Terminologia: **período** = `(dia, horário)`; **timeslot** = período + sala.
+> No código, o `Slot` é apenas o período `(dia, período)` e o *timeslot*
+> corresponde à `OpcaoAlocacao` (`slot` + `recurso`).
 
 - Cursos são **expandidos em aulas atômicas** (`Curso#1`, `Curso#2`, …); a aula é
   a unidade de decisão.
@@ -45,7 +52,7 @@ Para cada instância, o `runner` executa:
 
 1. **Parsing** da instância (`.ctt`/`.txt`) → objeto `Problema`.
 2. **Expansão** dos cursos em aulas atômicas.
-3. **Domínios**: para cada aula, as opções `(horário, recurso)` viáveis sob as
+3. **Domínios**: para cada aula, os **timeslots** viáveis `(período + sala)` sob as
    restrições hard.
 4. **Construção** (4 construtivos, todos com escolha da aula por *MRV*; diferem na
    escolha do candidato — ver `docs/guias/construtivos.md`):

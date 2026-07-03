@@ -19,7 +19,7 @@ def compactacao_curriculo(
     aula_por_id: Dict[str, Aula],
     *,
     dias: int,
-    periodos_por_dia: int,
+    horarios_por_dia: int,
 ) -> SoftResult:
     """
     Curriculum Compactness (ITC-style simplificada):
@@ -38,8 +38,8 @@ def compactacao_curriculo(
         if aula is None:
             continue
 
-        d = al.slot.dia
-        p = al.slot.periodo
+        d = al.periodo.dia
+        p = al.periodo.horario
 
         for cur in getattr(aula, "curriculos", []):
             ocup.setdefault(cur, {}).setdefault(d, set()).add(p)

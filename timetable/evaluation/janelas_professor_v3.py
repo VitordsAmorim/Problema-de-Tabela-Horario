@@ -57,9 +57,9 @@ def janelas_professor_v3(
         prof = getattr(al, "professor", None)
         if not prof:
             continue
-        dia = al.slot.dia
-        periodo = al.slot.periodo
-        periodos_por_prof_dia.setdefault(prof, {}).setdefault(dia, []).append(periodo)
+        dia = al.periodo.dia
+        horario = al.periodo.horario
+        periodos_por_prof_dia.setdefault(prof, {}).setdefault(dia, []).append(horario)
 
     penalidade_total = 0.0
     detalhe: Dict[str, Any] = {"por_professor": {}}

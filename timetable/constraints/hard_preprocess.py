@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Set, Tuple
 
 from timetable.parsing.parser_ctt import Problema
-from timetable.domain.slots import Slot
+from timetable.domain.slots import Periodo
 
 
 @dataclass(frozen=True)
@@ -30,7 +30,7 @@ class HardCache:
 
         HardCache {
             indisps              : Set[(str, int, int)]
-            fixas_por_aula       : Dict[str, Slot]
+            fixas_por_aula       : Dict[str, Periodo]
             curriculo_para_turno : Dict[str, str]
         }
 
@@ -47,12 +47,12 @@ class HardCache:
 
     Attributes:
         indisps:
-            Conjunto de indisponibilidades no nível de curso e slot.
-            Cada elemento possui o formato `(codigo_curso, dia, periodo)` e
-            indica que aulas daquele curso não podem ser alocadas no slot
+            Conjunto de indisponibilidades no nível de curso e periodo.
+            Cada elemento possui o formato `(codigo_curso, dia, horario)` e
+            indica que aulas daquele curso não podem ser alocadas no periodo
             correspondente.
         fixas_por_aula:
-            Mapeamento `{id_aula: Slot}` contendo as fixações de horário no
+            Mapeamento `{id_aula: Periodo}` contendo as fixações de horário no
             nível de aula expandida (Curso#1, Curso#2, ...).
         curriculo_para_turno:
             Mapeamento `{codigo_curriculo: codigo_turno}` que associa cada
@@ -61,7 +61,7 @@ class HardCache:
     """
 
     indisps: Set[Tuple[str, int, int]]
-    fixas_por_aula: Dict[str, Slot]
+    fixas_por_aula: Dict[str, Periodo]
     salas_fixas_por_aula: Dict[str, str]
     curriculo_para_turnos: Dict[str, List[str]]
 
@@ -76,7 +76,7 @@ def construir_cache_hard(problema: Problema) -> HardCache:
     estruturas eficientes para consulta.
 
     As informações pré-processadas incluem:
-        - indisponibilidades por curso e slot;
+        - indisponibilidades por curso e periodo;
         - aulas fixas convertidas para o nível de aula expandida;
         - associação entre currículos e turnos.
 
@@ -102,23 +102,23 @@ def construir_cache_hard(problema: Problema) -> HardCache:
           dentro de laços internos do algoritmo.
     """
     # --------------------------------------------------------------
-    # Indisponibilidades: (codigo_curso, dia, periodo)
+    # Indisponibilidades: (codigo_curso, dia, horario)
     # --------------------------------------------------------------
     indisps: Set[Tuple[str, int, int]] = set(
-        (ind.codigo_curso, ind.dia, ind.periodo)
+        (ind.codigo_curso, ind.dia, ind.horario)
         for ind in problema.indisponibilidades
     )
 
     # --------------------------------------------------------------
     # Aulas fixas no nível de aula expandida (Curso#1, Curso#2, ...)
     # --------------------------------------------------------------
-    por_curso: Dict[str, List[Tuple[Slot, str | None]]] = {}
+    por_curso: Dict[str, List[Tuple[Periodo, str | None]]] = {}
     for af in problema.aulas_fixas:
         por_curso.setdefault(af.codigo_curso, []).append(
-            (Slot(af.dia, af.periodo), af.sala)
+            (Periodo(af.dia, af.horario), af.sala)
         )
 
-    fixas_por_aula: Dict[str, Slot] = {}
+    fixas_por_aula: Dict[str, Periodo] = {}
     salas_fixas_por_aula: Dict[str, str] = {}
     for cod_curso, entradas in por_curso.items():
         if cod_curso not in problema.cursos:
@@ -132,9 +132,9 @@ def construir_cache_hard(problema: Problema) -> HardCache:
                 f"Curso {cod_curso!r} tem {total} aulas, mas {len(entradas)} fixas."
             )
 
-        for idx, (slot, sala) in enumerate(entradas, start=1):
+        for idx, (periodo, sala) in enumerate(entradas, start=1):
             id_aula = f"{cod_curso}#{idx}"
-            fixas_por_aula[id_aula] = slot
+            fixas_por_aula[id_aula] = periodo
             if sala is not None:
                 salas_fixas_por_aula[id_aula] = sala
 

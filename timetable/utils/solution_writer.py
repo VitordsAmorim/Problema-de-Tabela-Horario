@@ -8,8 +8,8 @@ C++ (construtor_ic), para facilitar comparação direta entre os dois projetos.
 Formato do arquivo gerado:
     FO: <valor>
 
-    <codigo_curso> <dia> <periodo> <sala>
-    <codigo_curso> <dia> <periodo> <sala>
+    <codigo_curso> <dia> <horario> <sala>
+    <codigo_curso> <dia> <horario> <sala>
     ...
 
 Exemplo (equivalente ao saida_melhor_ts.txt do C++):
@@ -81,7 +81,7 @@ def salvar_solucao_txt(
         if aula is None:
             continue
         linhas.append(
-            f"{aula.codigo_curso} {al.slot.dia} {al.slot.periodo} {al.recurso.codigo}"
+            f"{aula.codigo_curso} {al.periodo.dia} {al.periodo.horario} {al.recurso.codigo}"
         )
 
     caminho.write_text("\n".join(linhas) + "\n", encoding="utf-8")

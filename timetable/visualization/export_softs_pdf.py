@@ -430,7 +430,7 @@ def _pagina_optativas_turno(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
             str(v.get("curriculo", "—")),
             str(v.get("id_aula", "—")),
             str(v.get("dia", "—")),
-            str(v.get("periodo", "—")),
+            str(v.get("horario", "—")),
             ", ".join(str(t) for t in turnos),
             _fmt(pen),
         ])

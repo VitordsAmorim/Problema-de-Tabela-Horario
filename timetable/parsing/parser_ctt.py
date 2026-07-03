@@ -139,22 +139,24 @@ class Curriculo:
 class AulaFixa:
     codigo_curso: str
     dia: int
-    periodo: int
+    horario: int  # índice do horário no dia; antes: horario
     sala: str | None = None
+
 
 
 @dataclass(frozen=True)
 class Indisponibilidade:
     codigo_curso: str
     dia: int
-    periodo: int
+    horario: int  # índice do horário no dia; antes: horario
+
 
 
 @dataclass
 class Problema:
     nome: str
     dias: int
-    periodos_por_dia: int
+    horarios_por_dia: int
     cursos: Dict[str, Curso]
     salas: Dict[str, Sala]
     laboratorios: Dict[str, Laboratorio]
@@ -167,7 +169,8 @@ class Problema:
 
     @property
     def total_periodos(self) -> int:
-        return self.dias * self.periodos_por_dia
+        return self.dias * self.horarios_por_dia
+
 
 
 # ---------- Utilitários ----------
@@ -263,7 +266,9 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
     # campos obrigatórios
     dias = _int_obrigatorio(header, "Dias")
-    periodos_por_dia = _int_obrigatorio(header, "Periodos_por_dia")
+    # Rótulo novo "Horarios_por_dia" com fallback ao antigo "Periodos_por_dia" (compat).
+    _chave_hpd = "Horarios_por_dia" if "Horarios_por_dia" in header else "Periodos_por_dia"
+    horarios_por_dia = _int_obrigatorio(header, _chave_hpd)
     nome = header.get("Nome", path.stem)
 
     # --- SEÇÕES
@@ -320,7 +325,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
             if tipo not in ("S", "L"):
                 raise ValueError(f"CURSOS {codigo}: tipo inválido (esperado 'S' ou 'L'), veio {tipo!r} | linha={linha!r}")
 
-            # Observação: no formato novo NÃO existe "periodo".
+            # Observação: no formato novo NÃO existe "horario".
             # Para manter compatibilidade com o restante do código, setamos 1 (ou 0, se preferir).
             cursos[codigo] = Curso(
                 codigo=codigo,
@@ -440,13 +445,13 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
             if len(partes) not in (3, 4):
                 raise ValueError(
                     f"Linha inválida em AULAS_FIXAS (esperado 3 ou 4 campos: "
-                    f"curso dia periodo [sala]): {linha!r}"
+                    f"curso dia horario [sala]): {linha!r}"
                 )
             codigo_curso = partes[0]
             dia          = int(partes[1])
-            periodo      = int(partes[2])
+            horario      = int(partes[2])
             sala         = partes[3] if len(partes) == 4 else None
-            aulas_fixas.append(AulaFixa(codigo_curso, dia, periodo, sala))
+            aulas_fixas.append(AulaFixa(codigo_curso, dia, horario, sala))
 
         elif secao == "INDISPONIBILIDADES":
             partes = linha.split()
@@ -454,8 +459,8 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
                 raise ValueError(f"Linha inválida em INDISPONIBILIDADES: {linha!r}")
             codigo_curso, dia_s, periodo_s = partes
             dia = int(dia_s)
-            periodo = int(periodo_s)
-            indisps.append(Indisponibilidade(codigo_curso, dia, periodo))
+            horario = int(periodo_s)
+            indisps.append(Indisponibilidade(codigo_curso, dia, horario))
 
         elif secao == "PESOS":
             partes = linha.split()
@@ -525,7 +530,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
             raise ValueError(f"AULAS_FIXAS referencia curso inexistente: {af.codigo_curso!r}")
         if not (0 <= af.dia < dias):
             raise ValueError(f"Aula fixa com dia fora do range: {af}")
-        if not (0 <= af.periodo < periodos_por_dia):
+        if not (0 <= af.horario < horarios_por_dia):
             raise ValueError(f"Aula fixa com período fora do range: {af}")
 
     for ind in indisps:
@@ -533,14 +538,14 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
             raise ValueError(f"INDISPONIBILIDADES referencia curso inexistente: {ind.codigo_curso!r}")
         if not (0 <= ind.dia < dias):
             raise ValueError(f"Indisponibilidade com dia fora do range: {ind}")
-        if not (0 <= ind.periodo < periodos_por_dia):
+        if not (0 <= ind.horario < horarios_por_dia):
             raise ValueError(f"Indisponibilidade com período fora do range: {ind}")
 
     # aula fixa não pode coincidir com indisponibilidade
-    set_ind = {(u.codigo_curso, u.dia, u.periodo) for u in indisps}
+    set_ind = {(u.codigo_curso, u.dia, u.horario) for u in indisps}
     for af in aulas_fixas:
-        if (af.codigo_curso, af.dia, af.periodo) in set_ind:
-            raise ValueError(f"Aula fixa em período indisponível: {(af.codigo_curso, af.dia, af.periodo)}")
+        if (af.codigo_curso, af.dia, af.horario) in set_ind:
+            raise ValueError(f"Aula fixa em período indisponível: {(af.codigo_curso, af.dia, af.horario)}")
 
     # --------- Debug  ---------
 
@@ -548,13 +553,13 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     #     print("\n--- DEBUG PARSER CTT ---")
     #     print("Arquivo:", path)
     #     print("Instância:", nome)
-    #     print("Dias:", dias, "Períodos/dia:", periodos_por_dia, "Total:", dias * periodos_por_dia)
+    #     print("Dias:", dias, "Períodos/dia:", horarios_por_dia, "Total:", dias * horarios_por_dia)
     #     print("Seções vistas:", secoes_vistas)
     #     print("Cursos:", len(cursos))
     #     for cod in sorted(cursos.keys()):
     #         c = cursos[cod]
     #         print(
-    #             f"  {cod}: periodo={c.periodo}, professores={c.professores}, aulas={c.aulas}, "
+    #             f"  {cod}: periodo={c.horario}, professores={c.professores}, aulas={c.aulas}, "
     #             f"min_dias={c.min_dias_trabalho}, alunos={c.alunos}, tipo={c.tipo}"
     #         )
     #     print("\nSalas:", len(salas), {k: v.capacidade for k, v in salas.items()})
@@ -579,7 +584,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     problema = Problema(
         nome=nome,
         dias=dias,
-        periodos_por_dia=periodos_por_dia,
+        horarios_por_dia=horarios_por_dia,
         cursos=cursos,
         salas=salas,
         laboratorios=laboratorios,

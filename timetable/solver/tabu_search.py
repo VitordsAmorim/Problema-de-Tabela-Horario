@@ -30,7 +30,7 @@ quando a busca fica ``max_iters_sem_melhoria`` iterações sem melhorar o best g
 Papel da lista tabu
 -------------------
 A lista tabu armazena pares (id_aula, posição_anterior): impede que a mesma aula
-volte para o slot/recurso de onde acabou de sair, durante os próximos ``tenure``
+volte para o periodo/recurso de onde acabou de sair, durante os próximos ``tenure``
 passos. Isso força a busca a explorar novas regiões em vez de oscilar.
 
 Critério de aspiração
@@ -48,9 +48,9 @@ Relação com a FO e com as restrições hard
 Vizinhança explorada
 --------------------
 A cada iteração, são amostrados ``amostras_por_iter`` candidatos, cada um sendo:
-  - **Relocate** (prob. ``p_relocate``): move uma aula para outro (slot, recurso)
+  - **Relocate** (prob. ``p_relocate``): move uma aula para outro (periodo, recurso)
     do seu domínio, preservando o professor já atribuído.
-  - **Swap** (prob. ``1 - p_relocate``): troca completas de slot+recurso entre
+  - **Swap** (prob. ``1 - p_relocate``): troca completas de periodo+recurso entre
     duas aulas já alocadas.
 
 A amostragem (em vez da enumeração completa) mantém o custo computacional por
@@ -71,9 +71,9 @@ from typing import Any, Dict, List, Optional, Tuple, Union, Literal
 
 from timetable.constraints.hard_checks import pode_alocar as pode_alocar_hard
 from timetable.constraints.hard_preprocess import HardCache
-from timetable.domain.dominio import OpcaoAlocacao, filtrar_dominio
+from timetable.domain.dominio import Timeslot, filtrar_dominio
 from timetable.domain.recursos import Recurso
-from timetable.domain.slots import Slot
+from timetable.domain.slots import Periodo
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
@@ -121,24 +121,24 @@ DESCRICAO_RUIN = (
 # Chave tabu: identifica a posição da qual a aula acabou de sair.
 # Semântica: "não devolver esta aula a esta posição durante os próximos
 # 'tenure' passos."
-TabuKey = Tuple[str, int, int, str]  # (id_aula, dia, periodo, recurso_codigo)
+TabuKey = Tuple[str, int, int, str]  # (id_aula, dia, horario, recurso_codigo)
 
 # Estado anterior de um relocate, necessário para rollback.
-EstadoRelocate = Tuple[Slot, Recurso, str]  # (slot_ant, recurso_ant, prof_ant)
+EstadoRelocate = Tuple[Periodo, Recurso, str]  # (slot_ant, recurso_ant, prof_ant)
 
 
 def _pos_key(sol: Solucao, id_aula: str) -> Optional[TabuKey]:
     al = sol.alocacoes.get(id_aula)
     if al is None:
         return None
-    return (id_aula, al.slot.dia, al.slot.periodo, al.recurso.codigo)
+    return (id_aula, al.periodo.dia, al.periodo.horario, al.recurso.codigo)
 
 
 def _relocate_apply(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    op: OpcaoAlocacao,
+    op: Timeslot,
     cache: HardCache,
     *,
     checar_regras_de_dominio: bool,
@@ -146,7 +146,7 @@ def _relocate_apply(
     """
     Aplica o movimento relocate, preservando o professor já atribuído à aula.
 
-    O relocate move a aula de sua posição atual para o par (op.slot, op.recurso),
+    O relocate move a aula de sua posição atual para o par (op.periodo, op.recurso),
     mantendo o mesmo professor. Antes de confirmar, verifica as restrições hard.
     Se a verificação falhar, faz rollback imediato e retorna None.
 
@@ -158,12 +158,12 @@ def _relocate_apply(
         sol: Solução atual (modificada in-place).
         problema: Instância do problema.
         aula: Aula a ser movida.
-        op: Opção de alocação destino (slot + recurso).
+        op: Opção de alocação destino (periodo + recurso).
         cache: Cache de restrições hard pré-computadas.
         checar_regras_de_dominio: Se True, aplica verificações extras.
 
     Returns:
-        Estado anterior ``(slot, recurso, professor)`` para rollback se o
+        Estado anterior ``(periodo, recurso, professor)`` para rollback se o
         movimento foi aplicado; ``None`` se a posição não mudou ou se as
         restrições hard falharam.
     """
@@ -172,10 +172,10 @@ def _relocate_apply(
         return None
 
     # não muda nada
-    if al_ant.slot == op.slot and al_ant.recurso.codigo == op.recurso.codigo:
+    if al_ant.periodo == op.periodo and al_ant.recurso.codigo == op.recurso.codigo:
         return None
 
-    slot_ant: Slot = al_ant.slot
+    slot_ant: Periodo = al_ant.periodo
     recurso_ant: Recurso = al_ant.recurso
     prof_ant: str = al_ant.professor
 
@@ -187,7 +187,7 @@ def _relocate_apply(
         sol,
         problema,
         aula,
-        op.slot,
+        op.periodo,
         op.recurso,
         prof_ant,
         cache,
@@ -199,7 +199,7 @@ def _relocate_apply(
         return None
 
     # confirma
-    alocar(sol, problema, aula, op.slot, op.recurso, prof_ant)
+    alocar(sol, problema, aula, op.periodo, op.recurso, prof_ant)
     return (slot_ant, recurso_ant, prof_ant)
 
 
@@ -246,7 +246,7 @@ class ResultadoTabu:
 class AcaoRelocate:
     kind: Literal["rel"]
     aula_id: str
-    op: OpcaoAlocacao
+    op: Timeslot
     key_volta: TabuKey
     obj: float
     objetivo_antes: float
@@ -293,7 +293,7 @@ def tabu_search(
     sol: Solucao,
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     cache: HardCache,
     *,
@@ -330,9 +330,9 @@ def tabu_search(
 
       - **Relocate** (prob. ``p_relocate``): sorteia uma aula alocada e uma
         opção do seu domínio estático (filtrado dinamicamente). Move a aula
-        para o novo par (slot, recurso), preservando o professor.
+        para o novo par (periodo, recurso), preservando o professor.
       - **Swap** (prob. ``1 - p_relocate``): sorteia duas aulas alocadas e
-        tenta trocar completamente seus pares (slot, recurso). Ambas devem
+        tenta trocar completamente seus pares (periodo, recurso). Ambas devem
         ser viáveis na nova posição para o swap ser aceito.
 
     Viabilidade
@@ -344,7 +344,7 @@ def tabu_search(
 
     Lista tabu (intensificação + anti-ciclagem)
     -------------------------------------------
-    A lista tabu armazena chaves ``(id_aula, dia, periodo, recurso)``
+    A lista tabu armazena chaves ``(id_aula, dia, horario, recurso)``
     correspondentes à posição de *origem* de cada movimento aplicado.
     Enquanto a chave estiver ativa (por ``tenure`` iterações), o movimento
     reverso (devolver a aula àquela posição) é proibido.
@@ -485,7 +485,7 @@ def tabu_search(
 
             if rng_obj.random() < p_relocate:
                 # ------ CANDIDATO RELOCATE ------
-                # Move uma aula para outro (slot, recurso) do seu domínio,
+                # Move uma aula para outro (periodo, recurso) do seu domínio,
                 # preservando o professor já atribuído.
                 a_id = rng_obj.choice(ids)
                 aula = aula_por_id.get(a_id)
@@ -561,14 +561,14 @@ def tabu_search(
                         objetivo_antes=aval_atual.objetivo,
                         duracao_s=duracao_tentativa,
                         slot_antes=slot_antes,
-                        slot_depois=formatar_slot(op.slot),
+                        slot_depois=formatar_slot(op.periodo),
                         recurso_antes=recurso_antes,
                         recurso_depois=formatar_recurso(op.recurso),
                     )
 
             else:
                 # ------ CANDIDATO SWAP ------
-                # Troca completa de (slot, recurso) entre duas aulas alocadas.
+                # Troca completa de (periodo, recurso) entre duas aulas alocadas.
                 a_id, b_id = rng_obj.sample(ids, 2)
                 aula_a = aula_por_id.get(a_id)
                 aula_b = aula_por_id.get(b_id)

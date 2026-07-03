@@ -4,7 +4,7 @@ timetable.evaluation.estabilidade_horario
 
 Soft de estabilidade de horario: penaliza dispersao temporal das aulas
 de um mesmo curso ao longo da semana, premiando alocacoes em horarios
-recorrentes (mesmo periodo em dias distintos).
+recorrentes (mesmo horario em dias distintos).
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def estabilidade_horario(sol: Solucao, aula_por_id: Dict[str, Aula]) -> SoftResu
         if aula is None:
             continue
 
-        periodos_por_curso.setdefault(aula.codigo_curso, []).append(al.slot.periodo)
+        periodos_por_curso.setdefault(aula.codigo_curso, []).append(al.periodo.horario)
 
     penalidade_total = 0.0
     detalhe_por_curso: Dict[str, Any] = {}

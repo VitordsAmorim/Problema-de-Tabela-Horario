@@ -75,7 +75,7 @@ from __future__ import annotations
 import random
 from typing import Dict, List, Optional, Sequence, Set, Tuple
 
-from timetable.domain.dominio import OpcaoAlocacao
+from timetable.domain.dominio import Timeslot
 from timetable.evaluation.avaliador import Avaliador
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
@@ -165,14 +165,14 @@ def _coletar_escalar(valor) -> float:
 
 
 def _identificar_turno(
-    problema: Problema, periodo: int
+    problema: Problema, horario: int
 ) -> Optional[str]:
     """
     Identifica a qual turno (nome) um período pertence. Usa
     ``problema.turnos`` como fonte de verdade.
     """
     for nome, faixa in problema.turnos.items():
-        if faixa.periodo_inicio <= periodo <= faixa.periodo_fim:
+        if faixa.periodo_inicio <= horario <= faixa.periodo_fim:
             return nome
     return None
 
@@ -263,7 +263,7 @@ def worst_destroy(
         obj_sem = avaliador.avaliar(sol).objetivo
         # restaura
         from timetable.solution.operacoes import alocar
-        alocar(sol, problema, aula, al.slot, al.recurso, al.professor)
+        alocar(sol, problema, aula, al.periodo, al.recurso, al.professor)
         impactos.append((obj_sem - base_obj, id_aula))
 
     # menor delta (= mais melhoria ao remover) primeiro
@@ -522,7 +522,7 @@ def random_period_destroy(
     todos_pares = [
         (d, p)
         for d in range(problema.dias)
-        for p in range(problema.periodos_por_dia)
+        for p in range(problema.horarios_por_dia)
     ]
     rng.shuffle(todos_pares)
 
@@ -531,7 +531,7 @@ def random_period_destroy(
             break
         ids_no_par = [
             id_a for id_a, al in sol.alocacoes.items()
-            if al.slot.dia == dia and al.slot.periodo == per
+            if al.periodo.dia == dia and al.periodo.horario == per
             and _eh_removivel(aula_por_id.get(id_a))
         ]
         if not ids_no_par:
@@ -584,7 +584,7 @@ def room_day_destroy(
             break
         ids = [
             id_a for id_a, al in sol.alocacoes.items()
-            if al.recurso.codigo == sala and al.slot.dia == dia
+            if al.recurso.codigo == sala and al.periodo.dia == dia
             and _eh_removivel(aula_por_id.get(id_a))
         ]
         if not ids:
@@ -633,16 +633,16 @@ def isolation_capacity_destroy(
         if not aula.curriculos:
             continue
         al = sol.alocacoes[id_a]
-        t = al.slot.dia * problema.periodos_por_dia + al.slot.periodo
+        t = al.periodo.dia * problema.horarios_por_dia + al.periodo.horario
         cont = 0
         for curr in aula.curriculos:
             anterior = (
                 sol.ocupado_curriculo.get((t - 1, curr))
-                if al.slot.periodo > 0 else None
+                if al.periodo.horario > 0 else None
             )
             posterior = (
                 sol.ocupado_curriculo.get((t + 1, curr))
-                if al.slot.periodo < problema.periodos_por_dia - 1 else None
+                if al.periodo.horario < problema.horarios_por_dia - 1 else None
             )
             if anterior is None and posterior is None:
                 cont += 1
@@ -855,7 +855,7 @@ def unassigned_focused_destroy(
     problema: Problema,
     aulas: Sequence[Aula],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     k: int,
     rng: random.Random,
     **_,
@@ -886,7 +886,7 @@ def unassigned_focused_destroy(
     )
     for aula in pendentes:
         for op in doms.get(aula.id_aula, []):
-            t = op.slot.id_global(problema.periodos_por_dia)
+            t = op.periodo.id_global(problema.horarios_por_dia)
             for chave_idx, chave_val in (
                 (sol.ocupado_recurso, (t, op.recurso.codigo)),
                 (sol.ocupado_curso, (t, aula.codigo_curso)),
@@ -956,7 +956,7 @@ def worst_turno_destroy(
     pen_por_turno: Dict[str, float] = {}
     for id_a in _ids_alocados_removiveis(sol, aula_por_id):
         al = sol.alocacoes[id_a]
-        turno = _identificar_turno(problema, al.slot.periodo)
+        turno = _identificar_turno(problema, al.periodo.horario)
         if turno is None:
             continue
         aulas_por_turno.setdefault(turno, []).append(id_a)
@@ -1039,8 +1039,8 @@ def janelas_professor_destroy(
                 continue
             if not _eh_removivel(aula_por_id.get(id_a)):
                 continue
-            aulas_prof.setdefault(al.slot.dia, []).append(
-                (al.slot.periodo, id_a)
+            aulas_prof.setdefault(al.periodo.dia, []).append(
+                (al.periodo.horario, id_a)
             )
         # Para cada dia, identifica candidatas "extremas"
         candidatos: List[str] = []
@@ -1161,7 +1161,7 @@ def optativas_turno_destroy(
             faixa = problema.turnos.get(nome_turno)
             if faixa is None:
                 continue
-            if faixa.periodo_inicio <= al.slot.periodo <= faixa.periodo_fim:
+            if faixa.periodo_inicio <= al.periodo.horario <= faixa.periodo_fim:
                 fora = False
                 break
         if fora:
@@ -1264,7 +1264,7 @@ def _worst_por_soft_destroy(
         desalocar(sol, problema, aula)
         _, custos_sem, _, _ = avaliador.avaliar_soft(sol)
         # restaura a alocação exatamente como estava
-        alocar(sol, problema, aula, al.slot, al.recurso, al.professor)
+        alocar(sol, problema, aula, al.periodo, al.recurso, al.professor)
         delta = float(custos_sem.get(nome_soft, 0.0)) - base
         impactos.append((delta, id_aula))
 
@@ -1482,7 +1482,7 @@ def aplicar_destroy(
     problema: Problema,
     aulas: Sequence[Aula],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     k: int,
     rng: random.Random,

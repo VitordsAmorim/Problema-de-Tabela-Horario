@@ -199,6 +199,36 @@ desplugando-os do código principal.
 
 ---
 
+### Terminologia — período / horário / timeslot (alinhamento com professores/artigo)
+
+**Decisão (2026-07):** alinhar a nomenclatura do código à terminologia dos
+professores da UFES e do artigo (ITC/ERI-ES):
+
+- **horário** = índice do horário dentro do dia (0..N-1); antes chamado `periodo`.
+- **período** = par `(dia, horário)` ("segunda às 10h"); é a classe antes chamada `Slot`.
+- **timeslot** = período + sala; é a classe antes chamada `OpcaoAlocacao`.
+
+Renomes no **modelo de domínio central**: `Slot`→`Periodo` (campo `.periodo`→`.horario`),
+`OpcaoAlocacao`→`Timeslot` (campo `.slot`→`.periodo`), `Alocacao.slot`→`.periodo`,
+`AulaFixa.periodo`/`Indisponibilidade.periodo`→`.horario`, `Problema.periodos_por_dia`→
+`horarios_por_dia`. O rótulo dos arquivos de instância virou `Horarios_por_dia:`
+(o parser aceita o antigo `Periodos_por_dia:` por compatibilidade).
+
+- **Limpeza total concluída:** os aliases de compatibilidade foram **removidos** e
+  todos os ~190 pontos de acesso migrados para os nomes canônicos, via codemod com
+  regex de **fronteira de palavra** (não colide com `TimeSlot` nem `.periodo_inicio`)
+  + ajustes pontuais. Os structs de visualização (`AlocacaoSnapshot`,
+  `CandidatoEscolhido`) também passaram a usar `horario`.
+- **Validação:** executado ponta a ponta no `toy_UFES` — construtivo (16 aulas,
+  hard_ok=True) + ALNS + `python -m timetable.cli` completo, com resultado numérico
+  **idêntico** ao pré-refatoração (FO 6→5). Nenhum nome antigo ou alias remanescente.
+- **Cosmético pendente (não funcional):** algumas variáveis locais e parâmetros de
+  função ainda se chamam `periodo`/`slot` (guardam um horário int / um `Periodo`), e
+  o dump JSON de debug ainda usa a chave `"periodo"`. Não afeta o modelo nem os
+  resultados; renomear é opcional.
+
+---
+
 ### ALNS — limite de tempo vs. limite de iterações
 
 **Observação (2025-05):** o parâmetro `tempo_max_s` (padrão: 1200 s) é verificado

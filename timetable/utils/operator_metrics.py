@@ -118,7 +118,7 @@ DEFAULT_OPERATOR_DEFINITIONS: Sequence[OperatorDefinition] = (
     OperatorDefinition(
         nome_operador="relocate",
         variante="guiado_periodo_modal",
-        descricao_curta="Move uma aula para uma opcao viavel guiando a escolha pelo periodo modal do curso.",
+        descricao_curta="Move uma aula para uma opcao viavel guiando a escolha pelo horario modal do curso.",
     ),
     OperatorDefinition(
         nome_operador="swap",
@@ -138,14 +138,14 @@ DEFAULT_OPERATOR_DEFINITIONS: Sequence[OperatorDefinition] = (
 )
 
 
-def formatar_slot(slot: Any) -> Optional[str]:
-    if slot is None:
+def formatar_slot(periodo: Any) -> Optional[str]:
+    if periodo is None:
         return None
-    dia = getattr(slot, "dia", None)
-    periodo = getattr(slot, "periodo", None)
-    if dia is None and periodo is None:
-        return str(slot)
-    return f"({dia},{periodo})"
+    dia = getattr(periodo, "dia", None)
+    horario = getattr(periodo, "horario", None)
+    if dia is None and horario is None:
+        return str(periodo)
+    return f"({dia},{horario})"
 
 
 def formatar_recurso(recurso: Any) -> Optional[str]:
@@ -158,7 +158,7 @@ def formatar_recurso(recurso: Any) -> Optional[str]:
 def formatar_alocacao(alocacao: Any) -> Tuple[Optional[str], Optional[str]]:
     if alocacao is None:
         return None, None
-    return formatar_slot(getattr(alocacao, "slot", None)), formatar_recurso(getattr(alocacao, "recurso", None))
+    return formatar_slot(getattr(alocacao, "periodo", None)), formatar_recurso(getattr(alocacao, "recurso", None))
 
 
 class OperatorMetricsCollector:

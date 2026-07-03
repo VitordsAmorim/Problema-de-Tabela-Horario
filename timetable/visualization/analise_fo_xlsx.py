@@ -110,7 +110,7 @@ _DESC_ESTABILIDADE_SALA = (
 
 _DESC_ESTABILIDADE_HORARIO = (
     "Penaliza disciplinas com aulas alocadas em periodos diferentes entre os dias. "
-    "O periodo modal e a referencia; cada aula em periodo distinto gera 1 ponto."
+    "O horario modal e a referencia; cada aula em horario distinto gera 1 ponto."
 )
 
 _DESC_JANELAS = {
@@ -284,7 +284,7 @@ def _tabela_optativas(ws, linha: int, detalhe: Dict[str, Any]) -> int:
                 str(v.get("curriculo", "—")),
                 str(v.get("id_aula", "—")),
                 str(v.get("dia", "—")),
-                str(v.get("periodo", "—")),
+                str(v.get("horario", "—")),
                 ", ".join(str(t) for t in turnos),
                 _fmt(pen),
             ],

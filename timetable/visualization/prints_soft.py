@@ -271,7 +271,7 @@ def print_optativas_turno(titulo: str, detalhe: Optional[Dict[str, Any]]) -> Non
         ida = v.get("id_aula", "?")
         curso = v.get("curso", "?")
         dia = v.get("dia", "?")
-        per = v.get("periodo", "?")
+        per = v.get("horario", "?")
         tp = v.get("turnos_preferidos", [])
         pen = float(v.get("penalidade", 0.0))
         total += pen

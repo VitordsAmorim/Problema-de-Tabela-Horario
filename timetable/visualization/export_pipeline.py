@@ -183,7 +183,7 @@ def exportar_excel_horarios(
     wb.remove(wb.active)  # remove a aba vazia padrão
 
     n_dias    = problema.dias
-    n_periodos = problema.periodos_por_dia
+    n_periodos = problema.horarios_por_dia
 
     # largura fixa das colunas: col 1 = rótulo período, restantes = dias
     def _ajustar_colunas(ws: openpyxl.worksheet.worksheet.Worksheet) -> None:
@@ -314,7 +314,7 @@ def exportar_pdfs(
     arquivo_unico = dir_pdf / "04_horarios_por_sala.pdf"
     with PdfPages(str(arquivo_unico)) as pdf:
         for cod in problema.salas:
-            df = construir_grade_recurso(sol, cod, problema.dias, problema.periodos_por_dia)
+            df = construir_grade_recurso(sol, cod, problema.dias, problema.horarios_por_dia)
             cap = problema.salas[cod].capacidade
             salvar_grade_pdf(
                 df,
@@ -325,7 +325,7 @@ def exportar_pdfs(
             )
 
         for cod in problema.laboratorios:
-            df = construir_grade_recurso(sol, cod, problema.dias, problema.periodos_por_dia)
+            df = construir_grade_recurso(sol, cod, problema.dias, problema.horarios_por_dia)
             cap = problema.laboratorios[cod].capacidade
             salvar_grade_pdf(
                 df,
@@ -345,7 +345,7 @@ def exportar_pdfs(
                 sol,
                 curriculo_codigo=cur,
                 dias=problema.dias,
-                periodos=problema.periodos_por_dia,
+                periodos=problema.horarios_por_dia,
                 aula_por_id=aula_por_id,
             )
             salvar_grade_pdf(
@@ -365,7 +365,7 @@ def exportar_pdfs(
         recurso_por_aula = {id_aula: al.recurso.codigo for id_aula, al in sol.alocacoes.items()}
 
         for prof in professores:
-            df = construir_grade_professor(sol, professor=prof, dias=problema.dias, periodos=problema.periodos_por_dia)
+            df = construir_grade_professor(sol, professor=prof, dias=problema.dias, periodos=problema.horarios_por_dia)
             salvar_grade_pdf(
                 df,
                 titulo=f"Grade Professor {prof}",

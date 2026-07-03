@@ -91,7 +91,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from timetable.constraints.hard_preprocess import HardCache
-from timetable.domain.dominio import OpcaoAlocacao
+from timetable.domain.dominio import Timeslot
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
@@ -223,7 +223,7 @@ def _custos_por_aula(
             continue
         desalocar(sol, problema, aula)
         f_sem = avaliador.avaliar(sol).objetivo
-        alocar(sol, problema, aula, al.slot, al.recurso, al.professor)
+        alocar(sol, problema, aula, al.periodo, al.recurso, al.professor)
         custo[id_a] = base - f_sem
     return custo
 
@@ -325,11 +325,11 @@ def _destroy_shaw_distancia(
     ids = list(sol.alocacoes.keys())
     if not ids:
         return []
-    ppd = problema.periodos_por_dia
+    ppd = problema.horarios_por_dia
 
     def _slot_global(id_a: str) -> int:
         al = sol.obter(id_a)
-        return al.slot.id_global(ppd) if al is not None else 0
+        return al.periodo.id_global(ppd) if al is not None else 0
 
     slot_g = {id_a: _slot_global(id_a) for id_a in ids}
 
@@ -400,9 +400,9 @@ def _aplicar_destroy(
 
 def _melhor_insercao(
     *, sol: Solucao, problema: Problema, aula: Aula,
-    doms: Dict[str, List[OpcaoAlocacao]], avaliador: Avaliador, cache: HardCache,
+    doms: Dict[str, List[Timeslot]], avaliador: Avaliador, cache: HardCache,
     checar_regras_de_dominio: bool, objetivo_base: float,
-) -> Optional[Tuple[float, OpcaoAlocacao, str]]:
+) -> Optional[Tuple[float, Timeslot, str]]:
     """
     Avalia todas as posições viáveis da aula e devolve a de MENOR incremento
     em f: (custo, opcao, professor). None se não houver posição viável.
@@ -413,7 +413,7 @@ def _melhor_insercao(
     )
     if not candidatos:
         return None
-    melhor: Optional[Tuple[float, OpcaoAlocacao, str]] = None
+    melhor: Optional[Tuple[float, Timeslot, str]] = None
     for op, prof in candidatos:
         custo = _custo_insercao_alns(
             sol=sol, problema=problema, aula=aula, op=op, professor=prof,
@@ -426,7 +426,7 @@ def _melhor_insercao(
 
 def _repair_gulosa(
     *, sol: Solucao, problema: Problema, ids_pendentes: Sequence[str],
-    aula_por_id: Dict[str, Aula], doms: Dict[str, List[OpcaoAlocacao]],
+    aula_por_id: Dict[str, Aula], doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador, cache: HardCache, checar_regras_de_dominio: bool,
 ) -> List[str]:
     """
@@ -439,7 +439,7 @@ def _repair_gulosa(
 
     while pendentes:
         base = avaliador.avaliar(sol).objetivo
-        melhor_global: Optional[Tuple[float, str, OpcaoAlocacao, str]] = None
+        melhor_global: Optional[Tuple[float, str, Timeslot, str]] = None
         for id_a in pendentes:
             aula = aula_por_id[id_a]
             res = _melhor_insercao(
@@ -454,7 +454,7 @@ def _repair_gulosa(
         if melhor_global is None:
             break  # nenhuma pendente é inserível
         _, id_sel, op_sel, prof_sel = melhor_global
-        alocar(sol, problema, aula_por_id[id_sel], op_sel.slot, op_sel.recurso, prof_sel)
+        alocar(sol, problema, aula_por_id[id_sel], op_sel.periodo, op_sel.recurso, prof_sel)
         inseridas.append(id_sel)
         pendentes.discard(id_sel)
 
@@ -463,7 +463,7 @@ def _repair_gulosa(
 
 def _repair_arrependimento(
     *, sol: Solucao, problema: Problema, ids_pendentes: Sequence[str],
-    aula_por_id: Dict[str, Aula], doms: Dict[str, List[OpcaoAlocacao]],
+    aula_por_id: Dict[str, Aula], doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador, cache: HardCache, checar_regras_de_dominio: bool,
     k_regret: int = 2,
 ) -> List[str]:
@@ -481,7 +481,7 @@ def _repair_arrependimento(
     while pendentes:
         base = avaliador.avaliar(sol).objetivo
         melhor_id: Optional[str] = None
-        melhor_op: Optional[OpcaoAlocacao] = None
+        melhor_op: Optional[Timeslot] = None
         melhor_prof: Optional[str] = None
         maior_regret = -math.inf
 
@@ -493,7 +493,7 @@ def _repair_arrependimento(
             )
             if not candidatos:
                 continue
-            custos: List[Tuple[float, OpcaoAlocacao, str]] = []
+            custos: List[Tuple[float, Timeslot, str]] = []
             for op, prof in candidatos:
                 c = _custo_insercao_alns(
                     sol=sol, problema=problema, aula=aula, op=op, professor=prof,
@@ -517,7 +517,7 @@ def _repair_arrependimento(
 
         if melhor_id is None or melhor_op is None or melhor_prof is None:
             break
-        alocar(sol, problema, aula_por_id[melhor_id], melhor_op.slot, melhor_op.recurso, melhor_prof)
+        alocar(sol, problema, aula_por_id[melhor_id], melhor_op.periodo, melhor_op.recurso, melhor_prof)
         inseridas.append(melhor_id)
         pendentes.discard(melhor_id)
 
@@ -526,7 +526,7 @@ def _repair_arrependimento(
 
 def _repair_mais_custoso(
     *, sol: Solucao, problema: Problema, ids_pendentes: Sequence[str],
-    aula_por_id: Dict[str, Aula], doms: Dict[str, List[OpcaoAlocacao]],
+    aula_por_id: Dict[str, Aula], doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador, cache: HardCache, checar_regras_de_dominio: bool,
 ) -> List[str]:
     """
@@ -562,7 +562,7 @@ def _repair_mais_custoso(
         if res is None:
             continue
         _, op, prof = res
-        alocar(sol, problema, aula_por_id[id_a], op.slot, op.recurso, prof)
+        alocar(sol, problema, aula_por_id[id_a], op.periodo, op.recurso, prof)
         inseridas.append(id_a)
 
     return inseridas
@@ -570,7 +570,7 @@ def _repair_mais_custoso(
 
 def _aplicar_repair(
     *, operador: _Operador, sol: Solucao, problema: Problema, aulas: Sequence[Aula],
-    aula_por_id: Dict[str, Aula], doms: Dict[str, List[OpcaoAlocacao]],
+    aula_por_id: Dict[str, Aula], doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador, cache: HardCache, ids_removidas: Sequence[str],
     checar_regras_de_dominio: bool, k_regret: int,
 ) -> Tuple[List[str], int]:
@@ -645,7 +645,7 @@ def alns_sbpo_search(
     sol: Solucao,
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     cache: HardCache,
     *,
@@ -692,7 +692,7 @@ def alns_sbpo_search(
     rng = rng or random.Random()
     aula_por_id = {a.id_aula: a for a in aulas}
     total_aulas = len(aulas)
-    ppd = problema.periodos_por_dia  # noqa: F841 (mantido p/ legibilidade/depuração)
+    ppd = problema.horarios_por_dia  # noqa: F841 (mantido p/ legibilidade/depuração)
 
     operadores_destroy = [
         _Operador(tipo="destroy", nome=n, descricao=DESCRICOES_DESTROY_SBPO[n])

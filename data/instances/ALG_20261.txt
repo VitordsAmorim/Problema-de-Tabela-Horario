@@ -3,7 +3,7 @@ Disciplinas: 50
 Salas: 2
 Labs: 5
 Dias: 5
-Periodos_por_dia: 6
+Horarios_por_dia: 6
 Turnos: 3
 Curriculos: 10
 Aulas_Fixas: 21

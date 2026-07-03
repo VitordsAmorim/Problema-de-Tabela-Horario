@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Dict, Optional, Tuple
 
-from timetable.domain.slots import Slot
+from timetable.domain.slots import Periodo
 from timetable.domain.recursos import Recurso
 
 
@@ -15,13 +15,13 @@ class Alocacao:
     Estrutura conceitual (equivalente a uma `struct` em C):
 
         Alocacao {
-            slot      : Slot
+            periodo      : Periodo
             recurso   : Recurso
             professor : str
         }
 
     Uma alocação associa uma aula (identificada externamente por `id_aula`) a:
-        - um slot de tempo (dia, período);
+        - um periodo de tempo (dia, período);
         - um recurso físico (sala ou laboratório);
         - um professor escolhido dentre os professores aptos da aula.
 
@@ -29,17 +29,18 @@ class Alocacao:
     no estado da solução.
 
     Attributes:
-        slot:
-            Slot de tempo no qual a aula foi alocada.
+        periodo:
+            Periodo de tempo no qual a aula foi alocada.
         recurso:
             Recurso físico utilizado na alocação.
         professor:
             Professor associado à alocação.
     """
 
-    slot: Slot
+    periodo: Periodo  # período (dia, horário) da alocação; antes: periodo
     recurso: Recurso
     professor: str
+
 
 
 @dataclass
@@ -59,7 +60,7 @@ class Solucao:
 
     A solução é representada por:
         1) Um mapeamento principal `alocacoes`, que associa cada `id_aula` à sua
-           `Alocacao` (slot, recurso, professor).
+           `Alocacao` (periodo, recurso, professor).
         2) Índices auxiliares `ocupado_*`, que permitem checar restrições HARD
            de forma eficiente, em tempo O(1), durante tentativas incrementais
            de alocação.
@@ -72,21 +73,21 @@ class Solucao:
         alocacoes:
             Mapeamento principal `{id_aula: Alocacao}`.
         ocupado_recurso:
-            Índice de ocupação de recurso no nível de slot global:
+            Índice de ocupação de recurso no nível de periodo global:
             `(t, codigo_recurso) -> id_aula`.
         ocupado_professor:
-            Índice de ocupação de professor no nível de slot global:
+            Índice de ocupação de professor no nível de periodo global:
             `(t, professor) -> id_aula`.
         ocupado_curriculo:
-            Índice de ocupação de currículo no nível de slot global:
+            Índice de ocupação de currículo no nível de periodo global:
             `(t, codigo_curriculo) -> id_aula`.
         ocupado_curso:
-            Índice de ocupação de curso no nível de slot global:
+            Índice de ocupação de curso no nível de periodo global:
             `(t, codigo_curso) -> id_aula`.
 
     Notes:
-        - O índice `t` é um identificador global do slot, tipicamente calculado
-          como `t = dia * periodos_por_dia + periodo`.
+        - O índice `t` é um identificador global do periodo, tipicamente calculado
+          como `t = dia * horarios_por_dia + horario`.
         - A consistência entre `alocacoes` e os índices `ocupado_*` é uma
           invariável lógica do sistema e deve ser preservada pelas funções
           que modificam a solução (alocar/desalocar).

@@ -86,7 +86,7 @@ class Avaliador:
     def checar_hard(self, sol) -> Tuple[bool, List[str]]:
         viol: List[str] = []
 
-        # conflitos no mesmo (dia,periodo)
+        # conflitos no mesmo (dia,horario)
         ocupado_recurso: set[Tuple[str, int, int]] = set()
         ocupado_prof: set[Tuple[str, int, int]] = set()
         ocupado_curr: set[Tuple[str, int, int]] = set()
@@ -108,53 +108,53 @@ class Avaliador:
                 viol.append(f"RF: Aula desconhecida na solução: {id_aula}")
                 continue
 
-            dia = al.slot.dia
-            periodo = al.slot.periodo
+            dia = al.periodo.dia
+            horario = al.periodo.horario
             rec = al.recurso.codigo
             prof = getattr(al, "professor", None)
 
-            # RFt3: recurso não pode repetir no mesmo slot
-            krec = (rec, dia, periodo)
+            # RFt3: recurso não pode repetir no mesmo horario
+            krec = (rec, dia, horario)
             if krec in ocupado_recurso:
-                viol.append(f"RFt3: Recurso duplo | {rec} em ({dia},{periodo})")
+                viol.append(f"RFt3: Recurso duplo | {rec} em ({dia},{horario})")
             else:
                 ocupado_recurso.add(krec)
 
-            # RFt2: professor não pode repetir no mesmo slot
+            # RFt2: professor não pode repetir no mesmo horario
             if prof:
-                kprof = (prof, dia, periodo)
+                kprof = (prof, dia, horario)
                 if kprof in ocupado_prof:
-                    viol.append(f"RFt2: Professor duplo | {prof} em ({dia},{periodo})")
+                    viol.append(f"RFt2: Professor duplo | {prof} em ({dia},{horario})")
                 else:
                     ocupado_prof.add(kprof)
 
-            # RFt2: currículo não pode ter duas aulas no mesmo slot
+            # RFt2: currículo não pode ter duas aulas no mesmo horario
             for cur in getattr(aula, "curriculos", []):
-                kcur = (cur, dia, periodo)
+                kcur = (cur, dia, horario)
                 if kcur in ocupado_curr:
-                    viol.append(f"RFt2: Currículo duplo | {cur} em ({dia},{periodo})")
+                    viol.append(f"RFt2: Currículo duplo | {cur} em ({dia},{horario})")
                 else:
                     ocupado_curr.add(kcur)
 
-            # RFt1: curso não pode ter duas aulas no mesmo slot
-            kcurso = (aula.codigo_curso, dia, periodo)
+            # RFt1: curso não pode ter duas aulas no mesmo horario
+            kcurso = (aula.codigo_curso, dia, horario)
             if kcurso in ocupado_curso:
-                viol.append(f"RFt1: Curso duplo | {aula.codigo_curso} em ({dia},{periodo})")
+                viol.append(f"RFt1: Curso duplo | {aula.codigo_curso} em ({dia},{horario})")
             else:
                 ocupado_curso.add(kcurso)
 
             # RFt4: indisponibilidade do curso
             if indisps is not None:
-                if (aula.codigo_curso, dia, periodo) in indisps:
-                    viol.append(f"RFt4: Indisp | {aula.codigo_curso} em ({dia},{periodo})")
+                if (aula.codigo_curso, dia, horario) in indisps:
+                    viol.append(f"RFt4: Indisp | {aula.codigo_curso} em ({dia},{horario})")
 
             # RFt5: aula fixa
             if fixas_por_aula is not None:
                 slot_fixo = fixas_por_aula.get(id_aula)
                 if slot_fixo is not None:
-                    if slot_fixo.dia != dia or slot_fixo.periodo != periodo:
+                    if slot_fixo.dia != dia or slot_fixo.horario != horario:
                         viol.append(
-                            f"RFt5: Fixa | {id_aula} deveria ({slot_fixo.dia},{slot_fixo.periodo})"
+                            f"RFt5: Fixa | {id_aula} deveria ({slot_fixo.dia},{slot_fixo.horario})"
                         )
             if salas_fixas_por_aula is not None:
                 sala_fixa = salas_fixas_por_aula.get(id_aula)
@@ -169,11 +169,11 @@ class Avaliador:
                 ok = False
                 for t in turnos:
                     intervalo = self.problema.turnos[t]
-                    if intervalo.periodo_inicio <= periodo <= intervalo.periodo_fim:
+                    if intervalo.periodo_inicio <= horario <= intervalo.periodo_fim:
                         ok = True
                         break
                 if not ok:
-                    viol.append(f"RFt7: Turno | {id_aula} periodo={periodo} fora {turnos}")
+                    viol.append(f"RFt7: Turno | {id_aula} horario={horario} fora {turnos}")
 
         return (len(viol) == 0), viol
 
@@ -201,7 +201,7 @@ class Avaliador:
             sol,
             self.aula_por_id,
             dias=self.problema.dias,
-            periodos_por_dia=self.problema.periodos_por_dia,
+            horarios_por_dia=self.problema.horarios_por_dia,
             )
         )
 
@@ -217,7 +217,7 @@ class Avaliador:
         resultados.append(sobrecarga_professor(
             sol,
             self.aula_por_id,
-            periodos_por_dia=self.problema.periodos_por_dia,
+            horarios_por_dia=self.problema.horarios_por_dia,
             dias=self.problema.dias,
             problema=self.problema,
         ))

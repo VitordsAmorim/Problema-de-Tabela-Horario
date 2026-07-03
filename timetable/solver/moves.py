@@ -28,12 +28,12 @@ def tentar_swap_completo(
     checar_regras_de_dominio: bool = True,
 ) -> SwapResult:
     """
-    Swap completo (slot+recurso) entre duas aulas já alocadas.
+    Swap completo (periodo+recurso) entre duas aulas já alocadas.
 
     Regras:
       - Só tenta swap se ambas estiverem alocadas.
       - Remove as duas alocações.
-      - Tenta realocar A no (slot,recurso) de B e B no (slot,recurso) de A
+      - Tenta realocar A no (periodo,recurso) de B e B no (periodo,recurso) de A
         mantendo o professor original de cada aula.
       - Só confirma se ambos os lados respeitarem HARD (pode_alocar).
       - Se falhar, faz rollback exatamente para o estado original.
@@ -53,12 +53,12 @@ def tentar_swap_completo(
     if al_b is None:
         return SwapResult(False, f"{aula_b.id_aula} não está alocada")
 
-    slot_a, recurso_a, prof_a = al_a.slot, al_a.recurso, al_a.professor
-    slot_b, recurso_b, prof_b = al_b.slot, al_b.recurso, al_b.professor
+    slot_a, recurso_a, prof_a = al_a.periodo, al_a.recurso, al_a.professor
+    slot_b, recurso_b, prof_b = al_b.periodo, al_b.recurso, al_b.professor
 
-    # Se for exatamente o mesmo par (slot,recurso), o swap não muda nada
+    # Se for exatamente o mesmo par (periodo,recurso), o swap não muda nada
     if slot_a == slot_b and recurso_a.codigo == recurso_b.codigo:
-        return SwapResult(False, "As duas aulas já estão no mesmo (slot,recurso)")
+        return SwapResult(False, "As duas aulas já estão no mesmo (periodo,recurso)")
 
     # 1) remove as duas
     desalocar(sol, problema, aula_a)

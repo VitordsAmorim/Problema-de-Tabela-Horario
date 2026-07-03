@@ -37,7 +37,7 @@ class Aula:
     Entidade de domínio que representa uma aula individual do problema
     de tabela-horário.
 
-    Uma aula corresponde a uma ocorrência específica de ensino que deve ser alocada exatamente uma vez em um par (slot, recurso). 
+    Uma aula corresponde a uma ocorrência específica de ensino que deve ser alocada exatamente uma vez em um par (periodo, recurso). 
     
     No modelo adotado, a aula é a unidade atômica de decisão do problema, sendo derivada da expansão de um curso que possui múltiplas aulas.
 

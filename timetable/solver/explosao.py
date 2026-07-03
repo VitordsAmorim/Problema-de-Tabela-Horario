@@ -4,9 +4,9 @@ timetable.solver.explosao
 
 Reparo por cadeia de ejeção (ejection chain / explosion repair).
 
-Quando o construtivo não consegue alocar uma aula (nenhum slot viável),
+Quando o construtivo não consegue alocar uma aula (nenhum periodo viável),
 este módulo tenta resolver o conflito deslocando em cascata as aulas que
-bloqueiam a posição desejada, até encontrar um slot livre para a última
+bloqueiam a posição desejada, até encontrar um periodo livre para a última
 aula ejetada da cadeia.
 
 Parâmetros configuráveis (via PARAMETROS_EXPLOSAO em solver/config.py):
@@ -31,7 +31,7 @@ import random
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-from timetable.domain.dominio import OpcaoAlocacao
+from timetable.domain.dominio import Timeslot
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.solution.operacoes import alocar, desalocar
@@ -46,9 +46,9 @@ from timetable.solution.solucao import Alocacao, Solucao
 class _Passo:
     """Registra um passo da cadeia para permitir rollback completo."""
     colocada: Aula          # aula alocada neste passo
-    op_nova: OpcaoAlocacao  # opção escolhida (slot + recurso)
+    op_nova: Timeslot  # opção escolhida (periodo + recurso)
     prof_novo: str          # professor escolhido
-    deslocada: Aula         # aula removida para abrir o slot
+    deslocada: Aula         # aula removida para abrir o periodo
     al_deslocada: Alocacao  # alocação original da aula removida
 
 
@@ -65,7 +65,7 @@ def _rollback(passos: List[_Passo], sol: Solucao, problema: Problema) -> None:
         desalocar(sol, problema, passo.colocada)
         alocar(
             sol, problema, passo.deslocada,
-            passo.al_deslocada.slot,
+            passo.al_deslocada.periodo,
             passo.al_deslocada.recurso,
             passo.al_deslocada.professor,
         )
@@ -74,16 +74,16 @@ def _rollback(passos: List[_Passo], sol: Solucao, problema: Problema) -> None:
 def _bloqueadores(
     sol: Solucao,
     aula: Aula,
-    op: OpcaoAlocacao,
+    op: Timeslot,
     professor: str,
-    periodos_por_dia: int,
+    horarios_por_dia: int,
 ) -> Set[str]:
     """
     Retorna o conjunto de id_aula que bloqueiam a alocação de `aula` em
-    (op.slot, op.recurso, professor).  Considera conflitos de recurso,
+    (op.periodo, op.recurso, professor).  Considera conflitos de recurso,
     professor e currículo.
     """
-    t = op.slot.id_global(periodos_por_dia)
+    t = op.periodo.id_global(horarios_por_dia)
     bloqs: Set[str] = set()
 
     b = sol.ocupado_recurso.get((t, op.recurso.codigo))
@@ -105,27 +105,27 @@ def _bloqueadores(
 def _candidatos_ejecao(
     aula: Aula,
     sol: Solucao,
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     slots_visitados: Set[Tuple[int, str]],
-    periodos_por_dia: int,
-) -> List[Tuple[OpcaoAlocacao, str, str]]:
+    horarios_por_dia: int,
+) -> List[Tuple[Timeslot, str, str]]:
     """
     Percorre o domínio de `aula` e retorna triplas (opcao, professor, id_blocker)
-    onde a opção tem exatamente 1 bloqueador e o slot ainda não foi visitado.
+    onde a opção tem exatamente 1 bloqueador e o periodo ainda não foi visitado.
 
     Opções com 0 bloqueadores são ignoradas (o construtivo já as teria usado).
     Opções com 2+ bloqueadores são ignoradas (mover múltiplos conflitos
     simultaneamente está fora do escopo desta implementação).
     """
-    candidatos: List[Tuple[OpcaoAlocacao, str, str]] = []
+    candidatos: List[Tuple[Timeslot, str, str]] = []
 
     for op in doms.get(aula.id_aula, []):
-        t = op.slot.id_global(periodos_por_dia)
+        t = op.periodo.id_global(horarios_por_dia)
         sk = (t, op.recurso.codigo)
         if sk in slots_visitados:
             continue
         for prof in aula.professores:
-            bloqs = _bloqueadores(sol, aula, op, prof, periodos_por_dia)
+            bloqs = _bloqueadores(sol, aula, op, prof, horarios_por_dia)
             if len(bloqs) == 1:
                 candidatos.append((op, prof, next(iter(bloqs))))
 
@@ -135,10 +135,10 @@ def _candidatos_ejecao(
 def _slot_livre(
     aula: Aula,
     sol: Solucao,
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     slots_visitados: Set[Tuple[int, str]],
-    periodos_por_dia: int,
-) -> Optional[Tuple[OpcaoAlocacao, str]]:
+    horarios_por_dia: int,
+) -> Optional[Tuple[Timeslot, str]]:
     """
     Procura o primeiro par (opcao, professor) completamente livre para `aula`,
     excluindo slots já visitados pela cadeia.
@@ -146,12 +146,12 @@ def _slot_livre(
     Retorna (opcao, professor) ou None se não encontrar.
     """
     for op in doms.get(aula.id_aula, []):
-        t = op.slot.id_global(periodos_por_dia)
+        t = op.periodo.id_global(horarios_por_dia)
         sk = (t, op.recurso.codigo)
         if sk in slots_visitados:
             continue
         for prof in aula.professores:
-            if not _bloqueadores(sol, aula, op, prof, periodos_por_dia):
+            if not _bloqueadores(sol, aula, op, prof, horarios_por_dia):
                 return op, prof
     return None
 
@@ -186,7 +186,7 @@ def tentar_explosao(
     aula_falha: Aula,
     aula_por_id: Dict[str, Aula],
     sol: Solucao,
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     problema: Problema,
     rng: random.Random,
     max_profundidade: Optional[int] = None,
@@ -199,9 +199,9 @@ def tentar_explosao(
     1. Para a aula atual (começa com `aula_falha`), busca opções com
        exatamente 1 bloqueador nos slots ainda não visitados.
     2. Escolhe aleatoriamente uma dessas opções.
-    3. Remove o bloqueador do slot escolhido e aloca a aula atual ali.
-    4. Verifica se o bloqueador agora tem algum slot completamente livre:
-       - Sim → aloca-o no slot livre → SUCESSO.
+    3. Remove o bloqueador do periodo escolhido e aloca a aula atual ali.
+    4. Verifica se o bloqueador agora tem algum periodo completamente livre:
+       - Sim → aloca-o no periodo livre → SUCESSO.
        - Não → o bloqueador vira a nova aula atual e repete o ciclo.
     5. Se não há candidatos de ejeção ou o limite de profundidade é atingido,
        desfaz toda a cadeia (rollback) e retorna False.
@@ -212,7 +212,7 @@ def tentar_explosao(
     aula_por_id     : mapa id_aula → Aula da instância completa.
     sol             : solução atual (modificada in-place em caso de sucesso).
     doms            : domínios estáticos por id_aula.
-    problema        : instância do problema (usado para id_global e periodos_por_dia).
+    problema        : instância do problema (usado para id_global e horarios_por_dia).
     rng             : gerador de números aleatórios com seed controlada.
     max_profundidade: limite de passos da cadeia (None = ilimitado).
 
@@ -221,7 +221,7 @@ def tentar_explosao(
     True se a aula foi alocada com sucesso; False caso contrário.
     A solução é restaurada ao estado original em caso de falha.
     """
-    ppd = problema.periodos_por_dia
+    ppd = problema.horarios_por_dia
     passos: List[_Passo] = []
     slots_visitados: Set[Tuple[int, str]] = set()
     aula_atual = aula_falha
@@ -241,7 +241,7 @@ def tentar_explosao(
 
         # --- Escolher aleatoriamente -----------------------------------------
         op_esc, prof_esc, id_blocker = rng.choice(candidatos)
-        t_esc = op_esc.slot.id_global(ppd)
+        t_esc = op_esc.periodo.id_global(ppd)
         slots_visitados.add((t_esc, op_esc.recurso.codigo))
 
         # --- Executar passo: remove bloqueador, aloca aula_atual -------------
@@ -249,7 +249,7 @@ def tentar_explosao(
         al_blocker = sol.alocacoes[id_blocker]  # salva posição original
 
         desalocar(sol, problema, blocker)
-        alocar(sol, problema, aula_atual, op_esc.slot, op_esc.recurso, prof_esc)
+        alocar(sol, problema, aula_atual, op_esc.periodo, op_esc.recurso, prof_esc)
 
         passos.append(_Passo(
             colocada=aula_atual,
@@ -259,11 +259,11 @@ def tentar_explosao(
             al_deslocada=al_blocker,
         ))
 
-        # --- Verificar se bloqueador encontra slot livre ---------------------
+        # --- Verificar se bloqueador encontra periodo livre ---------------------
         resultado = _slot_livre(blocker, sol, doms, slots_visitados, ppd)
         if resultado is not None:
             op_livre, prof_livre = resultado
-            alocar(sol, problema, blocker, op_livre.slot, op_livre.recurso, prof_livre)
+            alocar(sol, problema, blocker, op_livre.periodo, op_livre.recurso, prof_livre)
             return True  # SUCESSO
 
         # --- Continuar cadeia com bloqueador como próximo alvo ---------------

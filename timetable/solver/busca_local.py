@@ -15,9 +15,9 @@ from timetable.solution.solucao import Solucao
 from timetable.constraints.hard_preprocess import HardCache
 from timetable.constraints.hard_checks import pode_alocar as pode_alocar_hard
 from timetable.solution.operacoes import alocar, desalocar
-from timetable.domain.dominio import OpcaoAlocacao, filtrar_dominio
+from timetable.domain.dominio import Timeslot, filtrar_dominio
 
-# Swap completo (slot+recurso) com rollback interno
+# Swap completo (periodo+recurso) com rollback interno
 from timetable.solver.moves import tentar_swap_completo
 from timetable.solver.types import RelocateResult
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
@@ -36,7 +36,7 @@ DESCRICAO_SWAP = "Troca completa entre duas aulas ja alocadas dentro da busca lo
 OPERADOR_RELOCATE = "relocate"
 VARIANTE_RELOCATE = "guiado_periodo_modal"
 DESCRICAO_RELOCATE = (
-    "Move uma aula para uma opcao viavel guiando a escolha pelo periodo modal do curso."
+    "Move uma aula para uma opcao viavel guiando a escolha pelo horario modal do curso."
 )
 
 
@@ -64,30 +64,30 @@ class ResultadoBuscaLocal:
 
 
 # ---------------------------------------------------------------------
-# Relocate (move 1 aula para um slot vazio/compatível)
+# Relocate (move 1 aula para um periodo vazio/compatível)
 # ---------------------------------------------------------------------
 
 def _tentar_relocate_preservando_professor(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    op: OpcaoAlocacao,
+    op: Timeslot,
     cache: HardCache,
     *,
     checar_regras_de_dominio: bool = True,
 ) -> Tuple[RelocateResult, Optional[Tuple]]:
     """
-    Tenta mover uma aula já alocada para (op.slot, op.recurso), preservando professor.
+    Tenta mover uma aula já alocada para (op.periodo, op.recurso), preservando professor.
     Retorna também o "estado anterior" necessário para rollback, se aplicável.
     """
     al_ant = sol.alocacoes.get(aula.id_aula)
     if al_ant is None:
         return RelocateResult(False, f"{aula.id_aula} não está alocada"), None
 
-    slot_ant, recurso_ant, prof_ant = al_ant.slot, al_ant.recurso, al_ant.professor
+    slot_ant, recurso_ant, prof_ant = al_ant.periodo, al_ant.recurso, al_ant.professor
 
     # Se não muda nada, não conta como viável
-    if slot_ant == op.slot and recurso_ant.codigo == op.recurso.codigo:
+    if slot_ant == op.periodo and recurso_ant.codigo == op.recurso.codigo:
         return RelocateResult(False, "Relocate não muda nada"), None
 
     # remove
@@ -98,7 +98,7 @@ def _tentar_relocate_preservando_professor(
         sol,
         problema,
         aula,
-        op.slot,
+        op.periodo,
         op.recurso,
         prof_ant,
         cache,
@@ -111,7 +111,7 @@ def _tentar_relocate_preservando_professor(
         return RelocateResult(False, "HARD falhou no relocate"), None
 
     # confirma
-    alocar(sol, problema, aula, op.slot, op.recurso, prof_ant)
+    alocar(sol, problema, aula, op.periodo, op.recurso, prof_ant)
 
     # estado anterior p/ rollback posterior (caso objetivo não melhore)
     estado_anterior = (slot_ant, recurso_ant, prof_ant)
@@ -141,7 +141,7 @@ def melhorar_busca_local(
     sol: Solucao,
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     cache: HardCache,
     *,
@@ -155,8 +155,8 @@ def melhorar_busca_local(
 ) -> ResultadoBuscaLocal:
     """
     Busca local simples (Hill Climbing) usando dois movimentos:
-      - SWAP completo (slot+recurso) entre 2 aulas já alocadas;
-      - RELOCATE (mover 1 aula para (slot,recurso) do seu domínio), preservando professor.
+      - SWAP completo (periodo+recurso) entre 2 aulas já alocadas;
+      - RELOCATE (mover 1 aula para (periodo,recurso) do seu domínio), preservando professor.
 
     Regra de aceitação:
       - aceita apenas se o objetivo (soft ponderado) diminuir estritamente.
@@ -228,7 +228,7 @@ def melhorar_busca_local(
                 for id2, al2 in sol.alocacoes.items():
                     a2 = aula_por_id.get(id2)
                     if a2 and a2.codigo_curso == curso:
-                        periodos_atual.append(al2.slot.periodo)
+                        periodos_atual.append(al2.periodo.horario)
 
                 periodo_alvo = None
                 if periodos_atual:
@@ -236,7 +236,7 @@ def melhorar_busca_local(
                     periodo_alvo = Counter(periodos_atual).most_common(1)[0][0]
 
                 if periodo_alvo is not None:
-                    opcoes_alvo = [op for op in opcoes if op.slot.periodo == periodo_alvo]
+                    opcoes_alvo = [op for op in opcoes if op.periodo.horario == periodo_alvo]
                     if opcoes_alvo:
                         op = random.choice(opcoes_alvo)
                     else:
@@ -308,7 +308,7 @@ def melhorar_busca_local(
                             aula_1=a_id,
                             aula_2=None,
                             slot_antes=slot_antes,
-                            slot_depois=formatar_slot(op.slot),
+                            slot_depois=formatar_slot(op.periodo),
                             recurso_antes=recurso_antes,
                             recurso_depois=formatar_recurso(op.recurso),
                             objetivo_antes=objetivo_mov_antes,

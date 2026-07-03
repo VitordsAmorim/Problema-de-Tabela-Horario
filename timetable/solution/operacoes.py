@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
-from timetable.domain.slots import Slot
+from timetable.domain.slots import Periodo
 from timetable.domain.recursos import Recurso
 from timetable.solution.solucao import Solucao, Alocacao
 
@@ -11,7 +11,7 @@ def pode_alocar(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    slot: Slot,
+    periodo: Periodo,
     recurso: Recurso,
     professor: str,
 ) -> bool:
@@ -19,13 +19,13 @@ def pode_alocar(
     Verificar restrições HARD básicas para uma tentativa de alocação.
 
     Esta função avalia apenas restrições HARD diretamente relacionadas à
-    ocupação simultânea de recursos no mesmo slot de tempo, utilizando
+    ocupação simultânea de recursos no mesmo periodo de tempo, utilizando
     exclusivamente os índices mantidos pela solução.
 
     As verificações realizadas neste nível são:
-        - O recurso não pode estar ocupado no mesmo slot;
-        - O professor não pode estar ocupado no mesmo slot;
-        - Nenhum currículo da aula pode estar ocupado no mesmo slot.
+        - O recurso não pode estar ocupado no mesmo periodo;
+        - O professor não pode estar ocupado no mesmo periodo;
+        - Nenhum currículo da aula pode estar ocupado no mesmo periodo.
 
     Não são verificadas aqui:
         - indisponibilidades;
@@ -41,12 +41,12 @@ def pode_alocar(
             Solução (possivelmente parcial) contendo os índices de ocupação
             já atualizados.
         problema:
-            Instância do problema, utilizada para converter o slot em um
+            Instância do problema, utilizada para converter o periodo em um
             índice global.
         aula:
             Aula que se pretende alocar.
-        slot:
-            Slot de tempo candidato à alocação.
+        periodo:
+            Periodo de tempo candidato à alocação.
         recurso:
             Recurso físico candidato à alocação.
         professor:
@@ -62,7 +62,7 @@ def pode_alocar(
         - O método é propositalmente simples e rápido, sendo adequado
           para uso em laços internos de algoritmos de busca.
     """
-    t = slot.id_global(problema.periodos_por_dia)
+    t = periodo.id_global(problema.horarios_por_dia)
 
     # 1) conflito de recurso
     if (t, recurso.codigo) in sol.ocupado_recurso:
@@ -84,7 +84,7 @@ def alocar(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    slot: Slot,
+    periodo: Periodo,
     recurso: Recurso,
     professor: str,
 ) -> None:
@@ -102,12 +102,12 @@ def alocar(
         sol:
             Solução a ser atualizada.
         problema:
-            Instância do problema, utilizada para converter o slot em um
+            Instância do problema, utilizada para converter o periodo em um
             índice global.
         aula:
             Aula a ser alocada.
-        slot:
-            Slot de tempo da alocação.
+        periodo:
+            Periodo de tempo da alocação.
         recurso:
             Recurso físico utilizado na alocação.
         professor:
@@ -121,10 +121,10 @@ def alocar(
         - A atualização é feita de forma incremental, assumindo que a
           solução está em um estado válido antes da chamada.
     """
-    t = slot.id_global(problema.periodos_por_dia)
+    t = periodo.id_global(problema.horarios_por_dia)
 
     sol.alocacoes[aula.id_aula] = Alocacao(
-        slot=slot,
+        periodo=periodo,
         recurso=recurso,
         professor=professor,
     )
@@ -148,7 +148,7 @@ def desalocar(sol: Solucao, problema: Problema, aula: Aula) -> None:
         sol:
             Solução da qual a alocação será removida.
         problema:
-            Instância do problema, utilizada para converter o slot em um
+            Instância do problema, utilizada para converter o periodo em um
             índice global.
         aula:
             Aula cuja alocação deve ser removida.
@@ -166,7 +166,7 @@ def desalocar(sol: Solucao, problema: Problema, aula: Aula) -> None:
     if al is None:
         return
 
-    t = al.slot.id_global(problema.periodos_por_dia)
+    t = al.periodo.id_global(problema.horarios_por_dia)
 
     sol.ocupado_recurso.pop((t, al.recurso.codigo), None)
     sol.ocupado_professor.pop((t, al.professor), None)

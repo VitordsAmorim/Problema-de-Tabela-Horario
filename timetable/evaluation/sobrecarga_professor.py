@@ -44,7 +44,7 @@ def _identificar_turnos(problema: Any) -> Tuple[Optional[FrozenSet[int]], Option
 def sobrecarga_professor(
     sol: Solucao,
     aula_por_id: Dict[str, Aula],
-    periodos_por_dia: int,
+    horarios_por_dia: int,
     dias: int,
     problema: Any = None,
 ) -> SoftResult:
@@ -80,7 +80,7 @@ def sobrecarga_professor(
     # fallback legado: usa primeiro e último período absoluto
     if periodos_mat is None or periodos_not is None:
         periodos_mat = frozenset({0})
-        periodos_not = frozenset({periodos_por_dia - 1})
+        periodos_not = frozenset({horarios_por_dia - 1})
 
     # --- coleta períodos alocados por professor e dia -----------------------
     periodos_por_prof_dia: Dict[str, Dict[int, List[int]]] = {}
@@ -91,9 +91,9 @@ def sobrecarga_professor(
         prof = getattr(al, "professor", None)
         if not prof:
             continue
-        dia     = al.slot.dia
-        periodo = al.slot.periodo
-        periodos_por_prof_dia.setdefault(prof, {}).setdefault(dia, []).append(periodo)
+        dia     = al.periodo.dia
+        horario = al.periodo.horario
+        periodos_por_prof_dia.setdefault(prof, {}).setdefault(dia, []).append(horario)
 
     # --- avaliação por professor --------------------------------------------
     penalidade_total = 0.0

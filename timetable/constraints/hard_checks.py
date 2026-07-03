@@ -10,10 +10,10 @@ E consumida tanto pelo construtivo (durante a fase de insercao) quanto
 pelas vizinhancas da busca local.
 
 Restricoes cobertas:
-    RFt1: aulas do mesmo curso no mesmo slot
+    RFt1: aulas do mesmo curso no mesmo periodo
     RFt2: professor com duas aulas simultaneas
     RFt2 (curriculo): conflitos de horario entre disciplinas de um curriculo
-    RFt3: recurso usado por mais de uma aula no mesmo slot
+    RFt3: recurso usado por mais de uma aula no mesmo periodo
     RFt4: indisponibilidades (curso/recurso/professor)
     RFt5: aulas fixas
     RFt6: compatibilidade tipo de aula x tipo de recurso
@@ -26,7 +26,7 @@ from typing import List
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.solution.solucao import Solucao
-from timetable.domain.slots import Slot
+from timetable.domain.slots import Periodo
 from timetable.domain.recursos import Recurso
 from timetable.constraints.hard_preprocess import HardCache
 
@@ -35,7 +35,7 @@ def violacoes_hard(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    slot: Slot,
+    periodo: Periodo,
     recurso: Recurso,
     professor: str,
     cache: HardCache,
@@ -46,17 +46,17 @@ def violacoes_hard(
 
     Uma restrição HARD é uma regra que não pode ser violada em uma solução
     considerada viável. Este método avalia se a tentativa de alocar uma aula
-    em um par (slot, recurso), com um professor associado, entra em conflito
+    em um par (periodo, recurso), com um professor associado, entra em conflito
     com a solução parcial atual ou com regras locais do problema.
 
     O retorno é uma lista de mensagens descrevendo as violações encontradas.
     Se a lista estiver vazia, a tentativa é admissível sob as regras avaliadas.
 
     Regras típicas avaliadas:
-        - Conflito de recurso no mesmo slot (uma sala/lab não pode ter duas aulas).
-        - Conflito de professor no mesmo slot.
-        - Conflito de currículo no mesmo slot.
-        - Conflito de curso no mesmo slot (quando a estrutura `sol.ocupado_curso`
+        - Conflito de recurso no mesmo periodo (uma sala/lab não pode ter duas aulas).
+        - Conflito de professor no mesmo periodo.
+        - Conflito de currículo no mesmo periodo.
+        - Conflito de curso no mesmo periodo (quando a estrutura `sol.ocupado_curso`
           estiver disponível).
         - (Opcional) Revalidação de regras locais que usualmente já foram aplicadas
           na construção do domínio, como indisponibilidade, aula fixa, tipo e capacidade.
@@ -67,11 +67,11 @@ def violacoes_hard(
             para as alocações existentes.
         problema:
             Instância do problema, usada principalmente para obter parâmetros do horizonte
-            temporal (por exemplo, `periodos_por_dia`) e, eventualmente, outros metadados.
+            temporal (por exemplo, `horarios_por_dia`) e, eventualmente, outros metadados.
         aula:
             Aula que se pretende alocar.
-        slot:
-            Slot de tempo candidato à alocação.
+        periodo:
+            Periodo de tempo candidato à alocação.
         recurso:
             Recurso físico candidato à alocação (sala/laboratório).
         professor:
@@ -89,55 +89,55 @@ def violacoes_hard(
         a tentativa de alocação é admissível.
 
     Notes:
-        - As checagens de conflito utilizam um índice global `t`, obtido a partir do slot,
+        - As checagens de conflito utilizam um índice global `t`, obtido a partir do periodo,
           para indexar estruturas de ocupação (por exemplo, `sol.ocupado_recurso`).
         - A função não altera o estado de `sol`; apenas consulta estruturas já existentes.
         - A regra de turno (RFt7) encontra-se comentada no código e, no estado atual,
           não participa das restrições HARD.
     """
     erros: List[str] = []
-    t = slot.id_global(problema.periodos_por_dia)
+    t = periodo.id_global(problema.horarios_por_dia)
 
-    # RFt3: o recurso não pode ter duas aulas no mesmo slot
+    # RFt3: o recurso não pode ter duas aulas no mesmo periodo
     if (t, recurso.codigo) in sol.ocupado_recurso:
         erros.append(
-            f"RFt3 Recurso ocupado: {recurso.codigo} no slot ({slot.dia},{slot.periodo})"
+            f"RFt3 Recurso ocupado: {recurso.codigo} no periodo ({periodo.dia},{periodo.horario})"
         )
 
-    # RFt2: o professor não pode ter duas aulas no mesmo slot
+    # RFt2: o professor não pode ter duas aulas no mesmo periodo
     if (t, professor) in sol.ocupado_professor:
         erros.append(
-            f"RFt2 Professor ocupado: {professor} no slot ({slot.dia},{slot.periodo})"
+            f"RFt2 Professor ocupado: {professor} no periodo ({periodo.dia},{periodo.horario})"
         )
 
-    # RFt2: um currículo não pode ter duas aulas no mesmo slot
+    # RFt2: um currículo não pode ter duas aulas no mesmo periodo
     for cur in aula.curriculos:
         if (t, cur) in sol.ocupado_curriculo:
             erros.append(
-                f"RFt2 Currículo ocupado: {cur} no slot ({slot.dia},{slot.periodo})"
+                f"RFt2 Currículo ocupado: {cur} no periodo ({periodo.dia},{periodo.horario})"
             )
 
-    # RFt1: aulas do mesmo curso não podem ocorrer no mesmo slot
+    # RFt1: aulas do mesmo curso não podem ocorrer no mesmo periodo
     if hasattr(sol, "ocupado_curso"):
         if (t, aula.codigo_curso) in sol.ocupado_curso:
             erros.append(
-                f"RFt1 Curso conflitando: {aula.codigo_curso} no slot ({slot.dia},{slot.periodo})"
+                f"RFt1 Curso conflitando: {aula.codigo_curso} no periodo ({periodo.dia},{periodo.horario})"
             )
 
     # ------------------------------------------------------------------
     # Regras que normalmente já são tratadas pelo DOMÍNIO (revalidação opcional)
     # ------------------------------------------------------------------
     if checar_regras_de_dominio:
-        # RFt4: indisponibilidade do curso no slot
-        if (aula.codigo_curso, slot.dia, slot.periodo) in cache.indisps:
+        # RFt4: indisponibilidade do curso no periodo
+        if (aula.codigo_curso, periodo.dia, periodo.horario) in cache.indisps:
             erros.append(
-                f"RFt4 Indisponível: {aula.codigo_curso} em ({slot.dia},{slot.periodo})"
+                f"RFt4 Indisponível: {aula.codigo_curso} em ({periodo.dia},{periodo.horario})"
             )
 
-        # RFt5: aula fixa deve respeitar o slot definido
+        # RFt5: aula fixa deve respeitar o periodo definido
         slot_fixo = cache.fixas_por_aula.get(aula.id_aula)
-        if slot_fixo is not None and slot != slot_fixo:
-            erros.append(f"RFt5 Aula fixa: {aula.id_aula} deve ser {slot_fixo}, tentou {slot}")
+        if slot_fixo is not None and periodo != slot_fixo:
+            erros.append(f"RFt5 Aula fixa: {aula.id_aula} deve ser {slot_fixo}, tentou {periodo}")
 
         # RFt6: tipo do recurso deve ser compatível com o tipo da aula
         if aula.tipo == "S" and recurso.tipo != "SALA":
@@ -161,7 +161,7 @@ def pode_alocar(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    slot: Slot,
+    periodo: Periodo,
     recurso: Recurso,
     professor: str,
     cache: HardCache,
@@ -180,8 +180,8 @@ def pode_alocar(
             Instância do problema, incluindo parâmetros do horizonte temporal.
         aula:
             Aula que se pretende alocar.
-        slot:
-            Slot candidato.
+        periodo:
+            Periodo candidato.
         recurso:
             Recurso candidato.
         professor:
@@ -195,6 +195,6 @@ def pode_alocar(
         True se não houver violações HARD; False caso contrário.
     """
     return (
-        len(violacoes_hard(sol, problema, aula, slot, recurso, professor, cache, checar_regras_de_dominio))
+        len(violacoes_hard(sol, problema, aula, periodo, recurso, professor, cache, checar_regras_de_dominio))
         == 0
     )

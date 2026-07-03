@@ -11,14 +11,14 @@ def print_debug_parser(
     secoes_vistas: List[str],
     linhas_desconhecidas: Optional[List[Tuple[str, str]]] = None,
 ) -> None:
-    total = int(problema.dias) * int(problema.periodos_por_dia)
+    total = int(problema.dias) * int(problema.horarios_por_dia)
 
     print("\n--- DEBUG PARSER CTT ---")
     print("Arquivo:", caminho_arquivo)
     print("Instância:", problema.nome)
     print(
         "Dias:", problema.dias,
-        "Períodos/dia:", problema.periodos_por_dia,
+        "Períodos/dia:", problema.horarios_por_dia,
         "Total:", total
     )
     print("Seções vistas:", secoes_vistas)
@@ -149,7 +149,7 @@ def print_debug_parser(
     print("-" * 40)
 
     for af in aulas_fixas:
-        print(f"{af.codigo_curso:<12} {af.dia:>5} {af.periodo:>8}")
+        print(f"{af.codigo_curso:<12} {af.dia:>5} {af.horario:>8}")
 
     print("-" * 40)
 
@@ -160,7 +160,7 @@ def print_debug_parser(
     print("-" * 40)
 
     for ind in indisps:
-        print(f"{ind.codigo_curso:<12} {ind.dia:>5} {ind.periodo:>8}")
+        print(f"{ind.codigo_curso:<12} {ind.dia:>5} {ind.horario:>8}")
 
     print("-" * 40)
 

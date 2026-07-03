@@ -214,7 +214,7 @@ def _linhas_optativas_turno(metodo: str, momento: str, detalhe: Dict[str, Any]) 
                 entidade_3=item.get("id_aula"),
                 valor_1=item.get("curso"),
                 valor_2={
-                    "periodo": item.get("periodo"),
+                    "horario": item.get("horario"),
                     "turnos_preferidos": item.get("turnos_preferidos", []),
                 },
                 penalidade=float(item.get("penalidade", 0.0)),

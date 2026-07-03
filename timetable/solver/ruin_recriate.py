@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
 
 from timetable.constraints.hard_checks import violacoes_hard
 from timetable.constraints.hard_preprocess import HardCache
-from timetable.domain.dominio import OpcaoAlocacao, filtrar_dominio
+from timetable.domain.dominio import Timeslot, filtrar_dominio
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 from timetable.solution.operacoes import alocar, desalocar
@@ -55,7 +55,7 @@ class ResultadoRuinRecriate:
 
 def _ordem_mrv(
     aulas: Sequence[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
 ) -> List[Aula]:
     return sorted(
         aulas,
@@ -68,7 +68,7 @@ def _tentar_alocar_aula(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     cache: HardCache,
     max_tentativas: Optional[int],
     checar_regras_de_dominio: bool,
@@ -93,14 +93,14 @@ def _tentar_alocar_aula(
             sol=sol,
             problema=problema,
             aula=aula,
-            slot=op.slot,
+            periodo=op.periodo,
             recurso=op.recurso,
             professor=prof,
             cache=cache,
             checar_regras_de_dominio=checar_regras_de_dominio,
         )
         if not erros:
-            alocar(sol, problema, aula, op.slot, op.recurso, prof)
+            alocar(sol, problema, aula, op.periodo, op.recurso, prof)
             return True
 
     return False
@@ -111,7 +111,7 @@ def ruin_and_recriate(
     sol: Solucao,
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     cache: HardCache,
     rng: Optional[random.Random] = None,
     config: Optional[RuinRecriateConfig] = None,

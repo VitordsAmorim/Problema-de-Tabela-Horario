@@ -81,7 +81,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from timetable.constraints.hard_checks import violacoes_hard
 from timetable.constraints.hard_preprocess import HardCache
-from timetable.domain.dominio import OpcaoAlocacao
+from timetable.domain.dominio import Timeslot
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
@@ -288,7 +288,7 @@ def _registrar_operadores_no_collector(
         )
 
 
-def _hash_solucao(sol: Solucao, periodos_por_dia: int) -> int:
+def _hash_solucao(sol: Solucao, horarios_por_dia: int) -> int:
     """
     Hash determinístico e leve da solução, usado para detectar soluções
     "inéditas" no esquema adaptativo (σ2/σ3 só são atribuídos quando a
@@ -305,7 +305,7 @@ def _hash_solucao(sol: Solucao, periodos_por_dia: int) -> int:
     chaves = sorted(
         (
             id_aula,
-            al.slot.id_global(periodos_por_dia),
+            al.periodo.id_global(horarios_por_dia),
             al.recurso.codigo,
             al.professor,
         )
@@ -434,18 +434,18 @@ def _listar_candidatos_viaveis(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     cache: HardCache,
     checar_regras_de_dominio: bool,
-) -> List[Tuple[OpcaoAlocacao, str]]:
-    candidatos_viaveis: List[Tuple[OpcaoAlocacao, str]] = []
+) -> List[Tuple[Timeslot, str]]:
+    candidatos_viaveis: List[Tuple[Timeslot, str]] = []
 
     for op, professor in candidatos_ordenados(problema, aula, doms.get(aula.id_aula, [])):
         erros = violacoes_hard(
             sol=sol,
             problema=problema,
             aula=aula,
-            slot=op.slot,
+            periodo=op.periodo,
             recurso=op.recurso,
             professor=professor,
             cache=cache,
@@ -460,7 +460,7 @@ def _listar_candidatos_viaveis(
 def _ordenar_aulas_para_reparo(
     ids_aulas: Sequence[str],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
 ) -> List[Aula]:
     ids_unicos = sorted(set(ids_aulas))
     aulas = [aula_por_id[id_aula] for id_aula in ids_unicos if id_aula in aula_por_id]
@@ -481,7 +481,7 @@ def _repair_greedy(
     problema: Problema,
     ids_pendentes: Sequence[str],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     cache: HardCache,
     checar_regras_de_dominio: bool,
 ) -> List[str]:
@@ -503,7 +503,7 @@ def _repair_greedy(
             continue
 
         op, professor = candidatos[0]
-        alocar(sol, problema, aula, op.slot, op.recurso, professor)
+        alocar(sol, problema, aula, op.periodo, op.recurso, professor)
         inseridas.append(aula.id_aula)
 
     return inseridas
@@ -515,7 +515,7 @@ def _repair_best_insertion(
     problema: Problema,
     ids_pendentes: Sequence[str],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     cache: HardCache,
     checar_regras_de_dominio: bool,
@@ -537,19 +537,19 @@ def _repair_best_insertion(
         if not candidatos:
             continue
 
-        melhor_op: Optional[OpcaoAlocacao] = None
+        melhor_op: Optional[Timeslot] = None
         melhor_professor: Optional[str] = None
         melhor_objetivo = float("inf")
 
         for op, professor in candidatos:
-            alocar(sol, problema, aula, op.slot, op.recurso, professor)
+            alocar(sol, problema, aula, op.periodo, op.recurso, professor)
             objetivo_candidato = avaliador.avaliar(sol).objetivo
             desalocar(sol, problema, aula)
 
-            chave = (op.slot.periodo, op.slot.dia, op.recurso.codigo, professor)
+            chave = (op.periodo.horario, op.periodo.dia, op.recurso.codigo, professor)
             chave_melhor = (
-                melhor_op.slot.periodo,
-                melhor_op.slot.dia,
+                melhor_op.periodo.horario,
+                melhor_op.periodo.dia,
                 melhor_op.recurso.codigo,
                 melhor_professor,
             ) if melhor_op is not None and melhor_professor is not None else None
@@ -568,7 +568,7 @@ def _repair_best_insertion(
         if melhor_op is None or melhor_professor is None:
             continue
 
-        alocar(sol, problema, aula, melhor_op.slot, melhor_op.recurso, melhor_professor)
+        alocar(sol, problema, aula, melhor_op.periodo, melhor_op.recurso, melhor_professor)
         inseridas.append(aula.id_aula)
 
     return inseridas
@@ -583,13 +583,13 @@ def _custo_insercao_alns(
     sol: Solucao,
     problema: Problema,
     aula: Aula,
-    op: OpcaoAlocacao,
+    op: Timeslot,
     professor: str,
     avaliador: Avaliador,
     objetivo_base: float,
 ) -> float:
     """Delta da FO ao inserir (aula, op, professor) — desfaz após medir."""
-    alocar(sol, problema, aula, op.slot, op.recurso, professor)
+    alocar(sol, problema, aula, op.periodo, op.recurso, professor)
     novo = avaliador.avaliar(sol).objetivo
     desalocar(sol, problema, aula)
     return novo - objetivo_base
@@ -601,7 +601,7 @@ def _repair_greedy_noise(
     problema: Problema,
     ids_pendentes: Sequence[str],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     cache: HardCache,
     checar_regras_de_dominio: bool,
@@ -625,7 +625,7 @@ def _repair_greedy_noise(
             continue
 
         base = avaliador.avaliar(sol).objetivo
-        melhor_op: Optional[OpcaoAlocacao] = None
+        melhor_op: Optional[Timeslot] = None
         melhor_prof: Optional[str] = None
         melhor_custo = float("inf")
         amplitude = max(mu_noise * p_max_noise, 0.0)
@@ -643,7 +643,7 @@ def _repair_greedy_noise(
 
         if melhor_op is None or melhor_prof is None:
             continue
-        alocar(sol, problema, aula, melhor_op.slot, melhor_op.recurso, melhor_prof)
+        alocar(sol, problema, aula, melhor_op.periodo, melhor_op.recurso, melhor_prof)
         inseridas.append(aula.id_aula)
 
     return inseridas
@@ -655,7 +655,7 @@ def _repair_regret(
     problema: Problema,
     ids_pendentes: Sequence[str],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     cache: HardCache,
     checar_regras_de_dominio: bool,
@@ -685,7 +685,7 @@ def _repair_regret(
         base = avaliador.avaliar(sol).objetivo
 
         melhor_id: Optional[str] = None
-        melhor_op: Optional[OpcaoAlocacao] = None
+        melhor_op: Optional[Timeslot] = None
         melhor_prof: Optional[str] = None
         maior_regret = -float("inf")
 
@@ -697,7 +697,7 @@ def _repair_regret(
             if not candidatos:
                 continue
 
-            avals: List[Tuple[float, OpcaoAlocacao, str]] = []
+            avals: List[Tuple[float, Timeslot, str]] = []
             for op, prof in candidatos:
                 custo = _custo_insercao_alns(
                     sol=sol, problema=problema, aula=aula, op=op, professor=prof,
@@ -727,7 +727,7 @@ def _repair_regret(
             break
 
         aula = pendentes.pop(melhor_id)
-        alocar(sol, problema, aula, melhor_op.slot, melhor_op.recurso, melhor_prof)
+        alocar(sol, problema, aula, melhor_op.periodo, melhor_op.recurso, melhor_prof)
         inseridas.append(melhor_id)
 
     return inseridas
@@ -738,12 +738,12 @@ def _prioridade_saturation_degree(
     aula: Aula,
     sol: Solucao,
     problema: Problema,
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
 ) -> int:
     """SD (Brelaz 1979): -(periodos livres) — quanto menos opcoes, maior prioridade."""
     livres = set()
     for op in doms.get(aula.id_aula, []):
-        t = op.slot.id_global(problema.periodos_por_dia)
+        t = op.periodo.id_global(problema.horarios_por_dia)
         if (t, op.recurso.codigo) not in sol.ocupado_recurso:
             livres.add(t)
     return -len(livres)
@@ -760,7 +760,7 @@ def _repair_2stage(
     problema: Problema,
     ids_pendentes: Sequence[str],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     cache: HardCache,
     checar_regras_de_dominio: bool,
@@ -781,7 +781,7 @@ def _repair_2stage(
     avalia as posicoes viaveis e escolhe a melhor.
 
     Estagio 2: ao final, tenta trocar a sala de cada aula alocada por
-    uma sala alternativa do mesmo (dia, periodo), se reduzir a FO.
+    uma sala alternativa do mesmo (dia, horario), se reduzir a FO.
 
     Diferenca entre "best" e "mean":
         - best: custo de insercao = delta exato da FO.
@@ -823,7 +823,7 @@ def _repair_2stage(
             continue
 
         base = avaliador.avaliar(sol).objetivo
-        melhor_op: Optional[OpcaoAlocacao] = None
+        melhor_op: Optional[Timeslot] = None
         melhor_prof: Optional[str] = None
         melhor_custo = float("inf")
 
@@ -844,10 +844,10 @@ def _repair_2stage(
 
         if melhor_op is None or melhor_prof is None:
             continue
-        alocar(sol, problema, aula, melhor_op.slot, melhor_op.recurso, melhor_prof)
+        alocar(sol, problema, aula, melhor_op.periodo, melhor_op.recurso, melhor_prof)
         inseridas.append(aula.id_aula)
 
-    # Estagio 2 — refinamento de sala dentro do mesmo periodo
+    # Estagio 2 — refinamento de sala dentro do mesmo horario
     for id_a in list(sol.alocacoes.keys()):
         aula = aula_por_id.get(id_a)
         if aula is None:
@@ -855,8 +855,8 @@ def _repair_2stage(
         al = sol.alocacoes[id_a]
         candidatos_outra_sala = [
             op for op in doms.get(id_a, [])
-            if op.slot.dia == al.slot.dia
-            and op.slot.periodo == al.slot.periodo
+            if op.periodo.dia == al.periodo.dia
+            and op.periodo.horario == al.periodo.horario
             and op.recurso.codigo != al.recurso.codigo
         ]
         if not candidatos_outra_sala:
@@ -865,27 +865,27 @@ def _repair_2stage(
         desalocar(sol, problema, aula)
         fo_sem = avaliador.avaliar(sol).objetivo
         # Reinsere original temporariamente para ter base
-        alocar(sol, problema, aula, al.slot, al.recurso, al.professor)
+        alocar(sol, problema, aula, al.periodo, al.recurso, al.professor)
         fo_atual = avaliador.avaliar(sol).objetivo
-        melhor_alt: Optional[OpcaoAlocacao] = None
+        melhor_alt: Optional[Timeslot] = None
         melhor_alt_custo = fo_atual
 
         for op in candidatos_outra_sala:
             erros = violacoes_hard(
                 sol=sol, problema=problema, aula=aula,
-                slot=op.slot, recurso=op.recurso, professor=al.professor,
+                periodo=op.periodo, recurso=op.recurso, professor=al.professor,
                 cache=cache, checar_regras_de_dominio=checar_regras_de_dominio,
             )
             if erros:
                 continue
             desalocar(sol, problema, aula)
-            alocar(sol, problema, aula, op.slot, op.recurso, al.professor)
+            alocar(sol, problema, aula, op.periodo, op.recurso, al.professor)
             f_alt = avaliador.avaliar(sol).objetivo
             if f_alt + 1e-9 < melhor_alt_custo:
                 melhor_alt_custo = f_alt
                 melhor_alt = op
             desalocar(sol, problema, aula)
-            alocar(sol, problema, aula, al.slot, al.recurso, al.professor)
+            alocar(sol, problema, aula, al.periodo, al.recurso, al.professor)
 
         # Se nenhuma alternativa for melhor, mantém a original (já realocada acima)
 
@@ -957,7 +957,7 @@ def _worst_destroy(
             sol,
             problema,
             aula,
-            alocacao_original.slot,
+            alocacao_original.periodo,
             alocacao_original.recurso,
             alocacao_original.professor,
         )
@@ -974,7 +974,7 @@ def _unassigned_focused_destroy(
     problema: Problema,
     aulas: Sequence[Aula],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     k: int,
     rng: random.Random,
 ) -> List[str]:
@@ -987,7 +987,7 @@ def _unassigned_focused_destroy(
 
     for aula in pendentes:
         for op in doms.get(aula.id_aula, []):
-            tempo = op.slot.id_global(problema.periodos_por_dia)
+            tempo = op.periodo.id_global(problema.horarios_por_dia)
 
             bloqueador_recurso = sol.ocupado_recurso.get((tempo, op.recurso.codigo))
             if bloqueador_recurso is not None:
@@ -1038,8 +1038,8 @@ def _isolation_capacity_destroy(
 
     No CB-CTT, este operador remove aulas com penalidades de capacidade
     e isolamento no curriculo. Como nosso modelo trata capacidade como
-    HARD, focamos em isolamento: prioriza aulas cujo periodo NAO tem
-    outra aula do mesmo curriculo no periodo imediatamente anterior nem
+    HARD, focamos em isolamento: prioriza aulas cujo horario NAO tem
+    outra aula do mesmo curriculo no horario imediatamente anterior nem
     posterior (proxy direto de "isolated lectures").
 
     O parametro kappa controla a probabilidade de selecao dentro da
@@ -1058,13 +1058,13 @@ def _isolation_capacity_destroy(
         if aula is None or not aula.curriculos:
             continue
         al = sol.alocacoes[id_aula]
-        per = al.slot.periodo
-        dia = al.slot.dia
+        per = al.periodo.horario
+        dia = al.periodo.dia
         # Conta currículos para os quais a aula está isolada (sem vizinho
         # no período anterior nem posterior).
         contador_isolada = 0
         for curr in aula.curriculos:
-            t = dia * problema.periodos_por_dia + per
+            t = dia * problema.horarios_por_dia + per
             vizinho_anterior = (
                 sol.ocupado_curriculo.get((t - 1, curr))
                 if per > 0
@@ -1072,7 +1072,7 @@ def _isolation_capacity_destroy(
             )
             vizinho_posterior = (
                 sol.ocupado_curriculo.get((t + 1, curr))
-                if per < problema.periodos_por_dia - 1
+                if per < problema.horarios_por_dia - 1
                 else None
             )
             if vizinho_anterior is None and vizinho_posterior is None:
@@ -1113,7 +1113,7 @@ def _random_period_destroy(
     """
     "Random period removal" (Secao 3.2.5 do artigo).
 
-    Sorteia pares (dia, periodo) aleatorios e remove todas as aulas
+    Sorteia pares (dia, horario) aleatorios e remove todas as aulas
     alocadas em cada par ate atingir aproximadamente k remocoes. Util
     para realocacao de salas e variacoes de compactacao sem afetar a
     estabilidade global da solucao.
@@ -1122,7 +1122,7 @@ def _random_period_destroy(
     todos_pares = [
         (d, p)
         for d in range(problema.dias)
-        for p in range(problema.periodos_por_dia)
+        for p in range(problema.horarios_por_dia)
     ]
     rng.shuffle(todos_pares)
 
@@ -1131,7 +1131,7 @@ def _random_period_destroy(
             break
         ids_no_par = [
             id_a for id_a, al in sol.alocacoes.items()
-            if al.slot.dia == dia and al.slot.periodo == per
+            if al.periodo.dia == dia and al.periodo.horario == per
         ]
         if not ids_no_par:
             continue
@@ -1150,7 +1150,7 @@ def _aplicar_destroy(
     problema: Problema,
     aulas: Sequence[Aula],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     k: int,
     rng: random.Random,
@@ -1188,7 +1188,7 @@ def _aplicar_repair(
     problema: Problema,
     aulas: Sequence[Aula],
     aula_por_id: Dict[str, Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     cache: HardCache,
     ids_removidas: Sequence[str],
@@ -1358,7 +1358,7 @@ def alns_search(
     sol: Solucao,
     problema: Problema,
     aulas: List[Aula],
-    doms: Dict[str, List[OpcaoAlocacao]],
+    doms: Dict[str, List[Timeslot]],
     avaliador: Avaliador,
     cache: HardCache,
     *,
@@ -1620,7 +1620,7 @@ def alns_search(
     # Necessario para distinguir "inedita" no esquema sigma1/sigma2/sigma3.
     # Soluções aceitas são adicionadas dentro do laço; a inicial conta como
     # vista (o algoritmo nao deve recompensa-la com sigma).
-    solucoes_aceitas_hashes: set = {_hash_solucao(sol, problema.periodos_por_dia)}
+    solucoes_aceitas_hashes: set = {_hash_solucao(sol, problema.horarios_por_dia)}
 
     melhorias_best_global = 0
     melhorias_corrente    = 0
@@ -1918,7 +1918,7 @@ def alns_search(
         # melhora o best global independentemente disso.
         # ------------------------------------------------------------------
         if aceito and usar_scores_kiefer:
-            hash_aceita = _hash_solucao(sol, problema.periodos_por_dia)
+            hash_aceita = _hash_solucao(sol, problema.horarios_por_dia)
             eh_inedita = hash_aceita not in solucoes_aceitas_hashes
             if eh_inedita:
                 solucoes_aceitas_hashes.add(hash_aceita)

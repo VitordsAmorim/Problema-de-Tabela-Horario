@@ -14,15 +14,15 @@ def construir_grade_recurso(sol: Solucao, recurso_codigo: str, dias: int, period
       - colunas: D0..D{dias-1} (dias no topo)
       - linhas:  P0..P{periodos-1} (períodos na vertical)
     """
-    # matriz [periodo][dia]
+    # matriz [horario][dia]
     grade = [[""] * dias for _ in range(periodos)]
 
     for aula_id, aloc in sol.alocacoes.items():  # ajuste se seu atributo tiver outro nome
         if aloc.recurso.codigo != recurso_codigo:
             continue
 
-        d = aloc.slot.dia
-        p = aloc.slot.periodo
+        d = aloc.periodo.dia
+        p = aloc.periodo.horario
 
         grade[p][d] = aula_id  # <= note a inversão
 
@@ -38,7 +38,7 @@ def construir_grade_recurso(sol: Solucao, recurso_codigo: str, dias: int, period
 
 
 def _colocar(grade, p: int, d: int, texto: str):
-    """Se já tiver algo no slot, concatena (evita perder aula em colisão)."""
+    """Se já tiver algo no periodo, concatena (evita perder aula em colisão)."""
     if grade[p][d]:
         grade[p][d] = f"{grade[p][d]}\n{texto}"
     else:
@@ -67,8 +67,8 @@ def construir_grade_curriculo(
         if curriculo_codigo not in set(aula.curriculos):
             continue
 
-        d = aloc.slot.dia
-        p = aloc.slot.periodo
+        d = aloc.periodo.dia
+        p = aloc.periodo.horario
         _colocar(grade, p, d, aula_id)
 
     return pd.DataFrame(
@@ -94,8 +94,8 @@ def construir_grade_professor(
         if getattr(aloc, "professor", None) != professor:
             continue
 
-        d = aloc.slot.dia
-        p = aloc.slot.periodo
+        d = aloc.periodo.dia
+        p = aloc.periodo.horario
         _colocar(grade, p, d, aula_id)
 
     return pd.DataFrame(

@@ -4,8 +4,8 @@ timetable.domain.dominio
 
 Geracao e manutencao do dominio de alocacao de cada aula.
 
-Para cada aula Curso#k, calcula o conjunto de OpcaoAlocacao (combinacao
-valida de slot x recurso x professor) levando em conta as restricoes
+Para cada aula Curso#k, calcula o conjunto de Timeslot (combinacao
+valida de periodo x recurso x professor) levando em conta as restricoes
 estaticas: disponibilidade, tipo de recurso, capacidade, indisponibilidades
 e aulas fixas. E a base sobre a qual o construtivo escolhe candidatos
 e a busca local opera vizinhancas.
@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Dict, List, Set, Tuple
 
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
-from timetable.domain.slots import Slot, gerar_slots, chave_slot
+from timetable.domain.slots import Periodo, gerar_slots, chave_slot
 from timetable.domain.recursos import Recurso, recursos_eligiveis
 
 if TYPE_CHECKING:
@@ -24,37 +24,40 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True)
-class OpcaoAlocacao:
+class Timeslot:
     """
     Representar uma opção de alocação para uma aula.
 
     Estrutura conceitual (equivalente a uma `struct` em C):
 
-        OpcaoAlocacao {
-            slot   : Slot
+        Timeslot {
+            periodo   : Periodo
             recurso: Recurso
         }
 
-    Uma opção de alocação é uma combinação (slot, recurso) considerada
+    Uma opção de alocação é uma combinação (periodo, recurso) considerada
     admissível para uma aula, após a aplicação das regras de domínio.
 
     No modelo adotado, o conjunto de opções por aula define o espaço de
     busca inicial do problema. Restrições que dependem de interação entre múltiplas aulas (por exemplo, conflitos simultâneos) não são tratadas aqui, ficando sob responsabilidade do solver/checagens de solução.
 
     Attributes:
-        slot:
-            Slot de tempo candidato para alocação.
+        periodo:
+            Periodo de tempo candidato para alocação.
         recurso:
             Recurso físico candidato para alocação.
     """
 
-    slot: Slot
+    periodo: Periodo  # período (dia, horário) candidato; antes: periodo
     recurso: Recurso
 
 
-def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Slot]:
+
+
+
+def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Periodo]:
     """
-    Construir um mapeamento de aulas fixas no nível de aula (id_aula -> Slot).
+    Construir um mapeamento de aulas fixas no nível de aula (id_aula -> Periodo).
 
     A instância pode especificar aulas fixas no nível de curso. Entretanto, como o modelo interno trabalha com aulas expandidas (Curso#1, Curso#2, ...), é necessário transformar as entradas fixas em um mapeamento diretamente endereçável por `id_aula`.
 
@@ -68,7 +71,7 @@ def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Slot]:
             Instância do problema contendo cursos e a lista de aulas fixas.
 
     Returns:
-        Dicionário no formato `{id_aula: Slot}`, contendo as fixações
+        Dicionário no formato `{id_aula: Periodo}`, contendo as fixações
         aplicáveis às aulas expandidas.
 
     Raises:
@@ -76,11 +79,11 @@ def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Slot]:
             Se houver referência a curso inexistente em `problema.aulas_fixas`
             ou se a quantidade de fixas exceder o número de aulas do curso.
     """
-    por_curso: Dict[str, List[Slot]] = {}
+    por_curso: Dict[str, List[Periodo]] = {}
     for af in problema.aulas_fixas:
-        por_curso.setdefault(af.codigo_curso, []).append(Slot(af.dia, af.periodo))
+        por_curso.setdefault(af.codigo_curso, []).append(Periodo(af.dia, af.horario))
 
-    fixas_por_aula: Dict[str, Slot] = {}
+    fixas_por_aula: Dict[str, Periodo] = {}
     for cod_curso, slots in por_curso.items():
         if cod_curso not in problema.cursos:
             raise ValueError(f"AULAS_FIXAS referencia curso inexistente: {cod_curso!r}")
@@ -91,9 +94,9 @@ def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Slot]:
                 f"Curso {cod_curso!r} tem {total_aulas} aulas, mas {len(slots)} aulas fixas."
             )
 
-        for idx, slot in enumerate(slots, start=1):
+        for idx, periodo in enumerate(slots, start=1):
             id_aula = f"{cod_curso}#{idx}"
-            fixas_por_aula[id_aula] = slot
+            fixas_por_aula[id_aula] = periodo
 
     return fixas_por_aula
 
@@ -142,9 +145,9 @@ def _mapa_salas_fixas_por_aula(problema: Problema) -> Dict[str, str]:
     return salas_por_aula
 
 
-def _mapa_aulas_fixas(problema: Problema) -> Dict[str, Slot]:
+def _mapa_aulas_fixas(problema: Problema) -> Dict[str, Periodo]:
     """
-    Construir um mapeamento de aulas fixas no nível de curso (codigo_curso -> Slot).
+    Construir um mapeamento de aulas fixas no nível de curso (codigo_curso -> Periodo).
 
     Esta função preserva uma visão agregada (por curso) e mantém apenas os casos
     em que existe exatamente uma fixa para o curso. Cursos com múltiplas fixas
@@ -156,14 +159,14 @@ def _mapa_aulas_fixas(problema: Problema) -> Dict[str, Slot]:
             Instância do problema contendo a lista de aulas fixas.
 
     Returns:
-        Dicionário `{codigo_curso: Slot}` apenas para cursos com uma única
+        Dicionário `{codigo_curso: Periodo}` apenas para cursos com uma única
         aula fixa registrada.
     """
-    por_curso: Dict[str, List[Slot]] = {}
+    por_curso: Dict[str, List[Periodo]] = {}
     for af in problema.aulas_fixas:
-        por_curso.setdefault(af.codigo_curso, []).append(Slot(af.dia, af.periodo))
+        por_curso.setdefault(af.codigo_curso, []).append(Periodo(af.dia, af.horario))
 
-    fixas_unicas: Dict[str, Slot] = {}
+    fixas_unicas: Dict[str, Periodo] = {}
     for cod, slots in por_curso.items():
         if len(slots) == 1:
             fixas_unicas[cod] = slots[0]
@@ -172,11 +175,11 @@ def _mapa_aulas_fixas(problema: Problema) -> Dict[str, Slot]:
 
 def _set_indisponibilidades(problema: Problema) -> Set[Tuple[str, Tuple[int, int]]]:
     """
-    Construir o conjunto de indisponibilidades no nível de curso e slot.
+    Construir o conjunto de indisponibilidades no nível de curso e periodo.
 
     A estrutura retornada tem o formato:
 
-        (codigo_curso, (dia, periodo))
+        (codigo_curso, (dia, horario))
 
     Isso permite consulta O(1) durante o filtro de slots do domínio.
 
@@ -185,19 +188,19 @@ def _set_indisponibilidades(problema: Problema) -> Set[Tuple[str, Tuple[int, int
             Instância do problema contendo as indisponibilidades.
 
     Returns:
-        Conjunto de pares `(codigo_curso, (dia, periodo))` que indicam slots
+        Conjunto de pares `(codigo_curso, (dia, horario))` que indicam slots
         indisponíveis para aulas daquele curso.
     """
     s: Set[Tuple[str, Tuple[int, int]]] = set()
     for ind in problema.indisponibilidades:
-        s.add((ind.codigo_curso, (ind.dia, ind.periodo)))
+        s.add((ind.codigo_curso, (ind.dia, ind.horario)))
     return s
 
-def _slot_respeita_turno(problema: Problema, aula: Aula, slot: Slot) -> bool:
+def _slot_respeita_turno(problema: Problema, aula: Aula, periodo: Periodo) -> bool:
     """
     Regra HARD de turno para o domínio:
       - se aula.turnos_curriculos == [], não restringe (qualquer turno)
-      - caso contrário, slot.periodo deve pertencer a pelo menos um dos turnos listados
+      - caso contrário, periodo.horario deve pertencer a pelo menos um dos turnos listados
     """
     if not aula.turnos_curriculos:
         return True
@@ -208,16 +211,16 @@ def _slot_respeita_turno(problema: Problema, aula: Aula, slot: Slot) -> bool:
             # isso idealmente não acontece se parser/expansão validarem,
             # mas deixo seguro
             continue
-        if t.periodo_inicio <= slot.periodo <= t.periodo_fim:
+        if t.periodo_inicio <= periodo.horario <= t.periodo_fim:
             return True
 
     return False
 
-def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
+def dominio_por_aula(problema: Problema, aula: Aula) -> List[Timeslot]:
     """
     Calcular o domínio de alocação para uma única aula.
 
-    O domínio de uma aula é o conjunto de opções (slot, recurso) admissíveis
+    O domínio de uma aula é o conjunto de opções (periodo, recurso) admissíveis
     após a aplicação de regras locais, ou seja, regras que não dependem de
     interação com outras aulas.
 
@@ -229,8 +232,8 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
         2) Indisponibilidade do curso:
            - remove slots marcados como indisponíveis para o curso.
         3) Fixação de aula (quando aplicável):
-           - se a aula possuir slot fixo (no nível `id_aula`), restringe o domínio
-             exclusivamente a esse slot, desde que ele não tenha sido removido
+           - se a aula possuir periodo fixo (no nível `id_aula`), restringe o domínio
+             exclusivamente a esse periodo, desde que ele não tenha sido removido
              por indisponibilidade.
 
     Args:
@@ -241,13 +244,13 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
             Aula para a qual o domínio será calculado.
 
     Returns:
-        Lista de `OpcaoAlocacao` admissíveis para a aula. Pode ser vazia quando:
+        Lista de `Timeslot` admissíveis para a aula. Pode ser vazia quando:
             - não há recursos elegíveis por tipo/capacidade; ou
             - todos os slots possíveis são removidos por indisponibilidade/fixação.
 
     Notes:
         - Restrições dependentes de solução (por exemplo, dois eventos no mesmo
-          recurso no mesmo slot, ou conflitos de professor/currículo entre aulas)
+          recurso no mesmo periodo, ou conflitos de professor/currículo entre aulas)
           não são verificadas aqui. Essas restrições devem ser tratadas no solver
           ou em checagens sobre a solução construída.
         - As estruturas de indisponibilidades e fixações são reconstruídas a cada
@@ -269,17 +272,17 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
         if not recursos:
             return []
 
-    slots_possiveis: List[Slot] = []
-    for slot in gerar_slots(problema):
+    slots_possiveis: List[Periodo] = []
+    for periodo in gerar_slots(problema):
         # 0) Turno HARD
-        if not _slot_respeita_turno(problema, aula, slot):
+        if not _slot_respeita_turno(problema, aula, periodo):
             continue
 
         # 1) Indisponibilidade do curso
-        if (aula.codigo_curso, chave_slot(slot)) in indisp:
+        if (aula.codigo_curso, chave_slot(periodo)) in indisp:
             continue
 
-        slots_possiveis.append(slot)
+        slots_possiveis.append(periodo)
 
     if aula.id_aula in fixas_por_aula:
         slot_fixo = fixas_por_aula[aula.id_aula]
@@ -287,10 +290,10 @@ def dominio_por_aula(problema: Problema, aula: Aula) -> List[OpcaoAlocacao]:
             return []
         slots_possiveis = [slot_fixo]
 
-    opcoes: List[OpcaoAlocacao] = []
-    for slot in slots_possiveis:
+    opcoes: List[Timeslot] = []
+    for periodo in slots_possiveis:
         for r in recursos:
-            opcoes.append(OpcaoAlocacao(slot=slot, recurso=r))
+            opcoes.append(Timeslot(periodo=periodo, recurso=r))
 
     return opcoes
 
@@ -299,9 +302,9 @@ def filtrar_dominio(
     sol: "Solucao",
     problema: Problema,
     aula: Aula,
-    opcoes: List[OpcaoAlocacao],
+    opcoes: List[Timeslot],
     professor: str | None = None,
-) -> List[OpcaoAlocacao]:
+) -> List[Timeslot]:
     """
     Filtrar rapidamente as opções do domínio estático, removendo aquelas que
     são trivialmente inviáveis dado o estado atual da solução.
@@ -317,23 +320,23 @@ def filtrar_dominio(
     internos de busca.
 
     Conflitos verificados:
-        - Recurso ocupado no slot (RFt3)
-        - Professor ocupado no slot, quando informado (RFt2)
-        - Currículo da aula ocupado no slot (RFt2)
-        - Curso da aula ocupado no slot (RFt1)
+        - Recurso ocupado no periodo (RFt3)
+        - Professor ocupado no periodo, quando informado (RFt2)
+        - Currículo da aula ocupado no periodo (RFt2)
+        - Curso da aula ocupado no periodo (RFt1)
 
     Args:
         sol:
             Solução atual com índices de ocupação atualizados.
         problema:
-            Instância do problema (necessária para ``periodos_por_dia``).
+            Instância do problema (necessária para ``horarios_por_dia``).
         aula:
             Aula cujas opções serão filtradas.
         opcoes:
             Lista de opções do domínio estático a ser filtrada.
         professor:
             Professor associado à aula na solução atual. Quando informado,
-            permite eliminar opções cujo slot já é ocupado por esse professor
+            permite eliminar opções cujo periodo já é ocupado por esse professor
             via outra aula. Se ``None``, essa checagem é ignorada.
 
     Returns:
@@ -351,7 +354,7 @@ def filtrar_dominio(
     if not opcoes:
         return opcoes
 
-    ppd = problema.periodos_por_dia
+    ppd = problema.horarios_por_dia
     curriculos = aula.curriculos
     codigo_curso = aula.codigo_curso
 
@@ -360,19 +363,19 @@ def filtrar_dominio(
     ocupado_curriculo = sol.ocupado_curriculo
     ocupado_curso = getattr(sol, "ocupado_curso", None)
 
-    resultado: List[OpcaoAlocacao] = []
+    resultado: List[Timeslot] = []
     for op in opcoes:
-        t = op.slot.id_global(ppd)
+        t = op.periodo.id_global(ppd)
 
-        # RFt3: recurso ocupado neste slot?
+        # RFt3: recurso ocupado neste periodo?
         if (t, op.recurso.codigo) in ocupado_recurso:
             continue
 
-        # RFt2: professor ocupado neste slot?
+        # RFt2: professor ocupado neste periodo?
         if professor is not None and (t, professor) in ocupado_professor:
             continue
 
-        # RFt2: currículo da aula ocupado neste slot?
+        # RFt2: currículo da aula ocupado neste periodo?
         conflito = False
         for cur in curriculos:
             if (t, cur) in ocupado_curriculo:
@@ -381,7 +384,7 @@ def filtrar_dominio(
         if conflito:
             continue
 
-        # RFt1: curso ocupado neste slot?
+        # RFt1: curso ocupado neste periodo?
         if ocupado_curso is not None and (t, codigo_curso) in ocupado_curso:
             continue
 
@@ -390,7 +393,7 @@ def filtrar_dominio(
     return resultado
 
 
-def dominios(problema: Problema, aulas: List[Aula]) -> Dict[str, List[OpcaoAlocacao]]:
+def dominios(problema: Problema, aulas: List[Aula]) -> Dict[str, List[Timeslot]]:
     """
     Calcular o domínio de alocação para todas as aulas.
 
@@ -401,16 +404,16 @@ def dominios(problema: Problema, aulas: List[Aula]) -> Dict[str, List[OpcaoAloca
             Lista de aulas para as quais o domínio será calculado.
 
     Returns:
-        Dicionário no formato `{id_aula: List[OpcaoAlocacao]}`.
+        Dicionário no formato `{id_aula: List[Timeslot]}`.
         Cada chave é o identificador da aula e o valor é a lista de opções
-        admissíveis (slot, recurso) para aquela aula.
+        admissíveis (periodo, recurso) para aquela aula.
 
     Notes:
         - A construção é feita aula a aula chamando `dominio_por_aula`.
         - Em cenários de grande escala, esta etapa tende a ser custosa, sendo
           comum aplicar pré-processamentos e caches para evitar recomputações.
     """
-    d: Dict[str, List[OpcaoAlocacao]] = {}
+    d: Dict[str, List[Timeslot]] = {}
     for a in aulas:
         d[a.id_aula] = dominio_por_aula(problema, a)
     return d

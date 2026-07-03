@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from typing import List, Sequence, Tuple
 
-from timetable.domain.dominio import OpcaoAlocacao
+from timetable.domain.dominio import Timeslot
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
 
 
-def slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
+def slot_respeita_turnos(problema: Problema, aula: Aula, horario: int) -> bool:
     """
     Retorna True se o período respeita os turnos dos currículos da aula.
 
@@ -19,7 +19,7 @@ def slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
         t = problema.turnos.get(nome_turno)
         if t is None:
             continue
-        if t.periodo_inicio <= periodo <= t.periodo_fim:
+        if t.periodo_inicio <= horario <= t.periodo_fim:
             return True
     return False
 
@@ -27,10 +27,10 @@ def slot_respeita_turnos(problema: Problema, aula: Aula, periodo: int) -> bool:
 def candidatos_ordenados(
     problema: Problema,
     aula: Aula,
-    opcoes: Sequence[OpcaoAlocacao],
+    opcoes: Sequence[Timeslot],
     *,
     priorizar_turnos: bool = True,
-) -> List[Tuple[OpcaoAlocacao, str]]:
+) -> List[Tuple[Timeslot, str]]:
     """
     Expande pares (opção, professor) e ordena deterministicamente.
 
@@ -39,7 +39,7 @@ def candidatos_ordenados(
             da aula antes dos demais. Se False, ordena só por período/dia/recurso/prof
             — usado pelo ruin_recriate onde a prioridade de turno não se aplica.
     """
-    candidatos: List[Tuple[OpcaoAlocacao, str]] = []
+    candidatos: List[Tuple[Timeslot, str]] = []
     for op in opcoes:
         for prof in aula.professores:
             candidatos.append((op, prof))
@@ -47,16 +47,16 @@ def candidatos_ordenados(
     if priorizar_turnos:
         candidatos.sort(
             key=lambda c: (
-                0 if slot_respeita_turnos(problema, aula, c[0].slot.periodo) else 1,
-                c[0].slot.periodo,
-                c[0].slot.dia,
+                0 if slot_respeita_turnos(problema, aula, c[0].periodo.horario) else 1,
+                c[0].periodo.horario,
+                c[0].periodo.dia,
                 c[0].recurso.codigo,
                 c[1],
             )
         )
     else:
         candidatos.sort(
-            key=lambda c: (c[0].slot.periodo, c[0].slot.dia, c[0].recurso.codigo, c[1])
+            key=lambda c: (c[0].periodo.horario, c[0].periodo.dia, c[0].recurso.codigo, c[1])
         )
 
     return candidatos

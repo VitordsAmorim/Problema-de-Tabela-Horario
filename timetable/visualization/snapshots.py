@@ -21,7 +21,7 @@ from typing import Any, Dict, List
 class CandidatoEscolhido:
     """Candidato selecionado pelo LCV/FO nesta iteração."""
     dia: int
-    periodo: int
+    horario: int
     recurso: str
     professor: str
     impacto_lcv: int  # estimativa de eliminações (LCV) ou 0 para FO-based
@@ -42,7 +42,7 @@ class AlocacaoSnapshot:
     id_aula: str
     codigo_curso: str
     dia: int
-    periodo: int
+    horario: int  # índice do horário no dia (struct de visualização — ver TODO de terminologia)
     recurso: str
     professor: str
     curriculos: List[str]  # currículos aos quais esta aula pertence
@@ -72,7 +72,7 @@ class StepConstrucao:
     codigo_curso_atual: str
     curriculos_aula_atual: List[str]          # currículos da aula sendo alocada agora
     candidato_escolhido: CandidatoEscolhido
-    candidatos_validos_count: int             # total de candidatos (slot+prof) válidos
+    candidatos_validos_count: int             # total de candidatos (periodo+prof) válidos
     dominio_total_aula: int                   # opções do domínio antes da checagem hard
     aulas_restantes: List[AulaRestante]       # ordenadas por MRV ascendente
     alocacoes_atuais: List[AlocacaoSnapshot]  # estado ANTES desta alocação
@@ -116,7 +116,7 @@ def _step_to_dict(step: StepConstrucao) -> Dict[str, Any]:
         "curriculos_aula_atual": list(step.curriculos_aula_atual),
         "candidato_escolhido": {
             "dia": step.candidato_escolhido.dia,
-            "periodo": step.candidato_escolhido.periodo,
+            "horario": step.candidato_escolhido.horario,
             "recurso": step.candidato_escolhido.recurso,
             "professor": step.candidato_escolhido.professor,
             "impacto_lcv": step.candidato_escolhido.impacto_lcv,
@@ -137,7 +137,7 @@ def _step_to_dict(step: StepConstrucao) -> Dict[str, Any]:
                 "id_aula": al.id_aula,
                 "codigo_curso": al.codigo_curso,
                 "dia": al.dia,
-                "periodo": al.periodo,
+                "horario": al.horario,
                 "recurso": al.recurso,
                 "professor": al.professor,
                 "curriculos": list(al.curriculos),
