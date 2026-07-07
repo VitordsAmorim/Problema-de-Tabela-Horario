@@ -111,3 +111,31 @@ Ambos são corrigíveis; nenhum indica limitação do algoritmo.
 Recomendação: seguir com (2) e/ou (1); ambas transformam VIX em instâncias
 viáveis e removem um artefato que hoje mascara a qualidade do método nessas duas
 instâncias.
+
+## Resolução aplicada (~jul/2026)
+
+Após confirmação com os professores, as duas correções foram aplicadas **nos
+arquivos de instância** (`data/instances/VIX_20232.txt`, `VIX_20241.txt`).
+Resultado: **ambas as VIX agora são viáveis** (VIX_20232: 65/65 aulas alocadas,
+hard_ok=True; VIX_20241: 79/79, hard_ok=True). As instâncias ALG/toy **não têm
+placeholders de departamento** e não foram tocadas.
+
+**(1) Professores sintéticos (artefato de modelagem — os 8 choques de professor).**
+Cada disciplina cujo professor era um placeholder de departamento recebeu um
+docente **único e rastreável**, numerado por departamento e por instância:
+`DPTMAT` → `DPTMAT_prof_01`, `DPTMAT_prof_02`, …; idem `DPTELE`, `DPTFIS`,
+`DPTSTA`, `DPSEST`. Assim RFt2 (mesmo docente não sobrepõe) deixa de ligar
+disciplinas distintas que só compartilhavam o rótulo do departamento. Alterado
+apenas o campo de professor na seção `CURSOS:` (11 disciplinas em VIX_20232, 16
+em VIX_20241; renomeação determinística, sequencial na ordem do arquivo).
+
+**(2) Sala201 (erro de dado real — os 2 choques de sala, só VIX_20232).**
+`ALGLIN` e `CELE2` estavam **fixadas na mesma Sala201, no mesmo horário** (dias 1
+e 3, período 0). Removeu-se a **fixação de sala** dessas 4 entradas em
+`AULAS_FIXAS:` (mantendo o horário fixo); o solver passa a escolher salas livres.
+As demais fixações em Sala201 (FIS1, CALC2_EC, DAC), em horários distintos, foram
+preservadas.
+
+> Nota de reprodutibilidade: quem usar versões antigas dessas instâncias verá 4/6
+> aulas não-alocadas — é o estado *pré-correção*. As instâncias corrigidas estão
+> versionadas no repositório.

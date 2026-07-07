@@ -21,8 +21,8 @@ disciplina), relevante para restrições como conflito de professor, janelas e
 sobrecarga.
 
 > Terminologia: **período** = `(dia, horário)`; **timeslot** = período + sala.
-> No código, o `Slot` é apenas o período `(dia, período)` e o *timeslot*
-> corresponde à `OpcaoAlocacao` (`slot` + `recurso`).
+> No código, `Periodo(dia, horario)` é o período e `Timeslot(periodo, recurso)`
+> é o timeslot; `horario` é o índice do horário dentro do dia.
 
 - Cursos são **expandidos em aulas atômicas** (`Curso#1`, `Curso#2`, …); a aula é
   a unidade de decisão.
@@ -169,13 +169,25 @@ legacy/           # material arquivado (ex.: análise de sensibilidade)
 scripts/          # utilitários avulsos
 ```
 
+> **Nota sobre as instâncias VIX (correção de dados).** As instâncias
+> `VIX_20232` e `VIX_20241` eram **inviáveis** na versão original por dois motivos
+> nos dados: (1) disciplinas com professor de **placeholder de departamento**
+> (`DPTMAT`, `DPTELE`, `DPTFIS`, `DPTSTA`, `DPSEST`) eram tratadas como um único
+> docente pela RFt2; (2) `ALGLIN` e `CELE2` estavam fixadas na **mesma Sala201 no
+> mesmo horário** (só VIX_20232). Após consulta aos professores, os placeholders
+> foram substituídos por **docentes sintéticos únicos por disciplina**
+> (`DPTMAT_prof_01`, `DPTMAT_prof_02`, …) e a **fixação de sala** das 4 aulas em
+> conflito foi removida (mantendo o horário). Com isso ambas ficaram viáveis
+> (VIX_20232: 65/65; VIX_20241: 79/79, `hard_ok=True`). Detalhe e justificativa em
+> [`docs/analises/conflito_vix.md`](docs/analises/conflito_vix.md).
+
 ## Documentação
 
 - **`docs/CONTINUACAO_PROJETO.md`** — estado atual do projeto e próximos passos (comece por aqui).
 - **`docs/roteiro_dissertacao.md`** — roteiro para a dissertação.
 - **`docs/alns.md`** — mecânica consolidada do ALNS (operadores, parâmetros, seleção).
-- **`docs/guias/`** — explicações de componentes: `construtivos.md`, `arquitetura.md`, e material de apoio dos destrutivos.
-- **`docs/analises/`** — avaliações pontuais: `conflito_vix.md` (inviabilidade das instâncias VIX), `auditoria_alns.md`, `nota_sensibilidade.md`.
+- **`docs/guias/`** — explicações de componentes: `construtivos.md`, `arquitetura.md`, e o **`catalogo_alns.xlsx`** (referência dos 16 destrutivos, 13 reparos, softs e variantes de janela).
+- **`docs/analises/`** — avaliações pontuais: `conflito_vix.md` (inviabilidade das instâncias VIX — diagnóstico **e correção aplicada**), `auditoria_alns.md`, `nota_sensibilidade.md`.
 - **`docs/referencias/`** — artigos e trabalhos de base (Kiefer 2017, ERI-ES 2024, TCC Souza).
 - **`CHANGELOG.md`** — registro de decisões metodológicas.
 

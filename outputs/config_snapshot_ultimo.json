@@ -1,9 +1,9 @@
 {
-  "run_id": "20260707_153835_354557_seed42",
-  "timestamp": "2026-07-07T15:38:35",
+  "run_id": "20260707_173351_582996_seed42",
+  "timestamp": "2026-07-07T17:33:51",
   "seed": 42,
   "cli_args": {
-    "instancia": "data/instances/toy_UFES.ctt",
+    "instancia": null,
     "seed": 42,
     "elite": 0.5,
     "visualizar_construcao": false,
@@ -138,53 +138,54 @@
   },
   "pesos_soft": {},
   "instancias": {
+    "ALG_20232.txt": {
+      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20232.txt",
+      "tamanho_bytes": 2826,
+      "sha256": "93f675955accaec777a93b29e25933b3751512c83bfedf708fb19fa42075462c"
+    },
+    "ALG_20241.txt": {
+      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20241.txt",
+      "tamanho_bytes": 2412,
+      "sha256": "7217ee8a74a15c78af9e473d3799a31a21c7ddb6e38c094364e931f0e6f30512"
+    },
+    "VIX_20232.txt": {
+      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20232.txt",
+      "tamanho_bytes": 2013,
+      "sha256": "66dfd039696f4e1e46758ea6a6305dec0663c5cbc36fd72f0a681a2f54ce9864"
+    },
+    "VIX_20241.txt": {
+      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20241.txt",
+      "tamanho_bytes": 2160,
+      "sha256": "59e05a8493516be2e11ed8655b5e52f067901128ed0e77083af98c731b9e2224"
+    },
     "toy_UFES.ctt": {
-      "caminho": "/sessions/gracious-keen-mayer/mnt/Problema-de-Tabela-Horario/data/instances/toy_UFES.ctt",
+      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\toy_UFES.ctt",
       "tamanho_bytes": 817,
       "sha256": "f7617bdfd4c9604365b34b8bf9113d683ed8781cb92405d1212e43dc23932acc"
     }
   },
   "git": {
-    "commit": "dad874edb3a912847833f341394483e66954717e",
-    "commit_short": "dad874e",
+    "commit": "21a2434dd9f6977aab7d1a19a829576df2411d6f",
+    "commit_short": "21a2434",
     "branch": "main",
     "dirty": true,
     "arquivos_modificados": [
-      "M LICENSE",
-      " M data/instances/ALG_20232.txt",
-      " M data/instances/ALG_20241.txt",
-      " M data/instances/ALG_20261.txt",
-      " M data/solucoes_cpp/ALG_20232/saida_melhor_fo_elite.txt",
-      " M data/solucoes_cpp/ALG_20232/saida_melhor_fo_gulosa_cpp.txt",
-      " M data/solucoes_cpp/ALG_20241/saida_melhor_fo_gulosa_cpp.txt",
-      " M data/solucoes_cpp/VIX_20232/saida_melhor_fo_gulosa_cpp.txt",
-      " M data/solucoes_cpp/VIX_20241/saida_melhor_fo_gulosa_cpp.txt",
-      " M outputs/analises/destrutivos/ALG_20232__destrutivos.csv",
-      " M outputs/analises/destrutivos/ALG_20241__destrutivos.csv",
-      " M outputs/analises/destrutivos/VIX_20232__destrutivos.csv",
-      " M outputs/analises/destrutivos/VIX_20241__destrutivos.csv",
-      " M outputs/analises/destrutivos/toy_UFES__destrutivos.csv",
-      " M outputs/analises/reparos/ALG_20232__reparos.csv",
-      " M outputs/analises/reparos/ALG_20241__reparos.csv",
-      " M outputs/analises/reparos/VIX_20232__reparos.csv",
-      " M outputs/analises/reparos/VIX_20241__reparos.csv",
-      " M outputs/analises/reparos/toy_UFES__reparos.csv",
-      " M outputs/visualizacao_construcao/ALG_20232/construcao.html",
-      " M outputs/visualizacao_construcao/ALG_20232/snapshots_construcao.json",
-      " M timetable/domain/dominio.py",
-      " M timetable/domain/slots.py",
-      " M timetable/parsing/parser_ctt.py",
-      " M timetable/solution/solucao.py",
-      " M timetable/utils/random_utils.py",
-      " M timetable/utils/run_logger.py",
-      " M timetable/visualization/export_pdf.py"
+      "M CHANGELOG.md",
+      " M README.md",
+      " M data/instances/VIX_20232.txt",
+      " M data/instances/VIX_20241.txt",
+      " M docs/CONTINUACAO_PROJETO.md",
+      " M docs/alns.md",
+      " M docs/analises/conflito_vix.md",
+      "?? docs/banco_dados/",
+      "?? docs/guias/grasp_alpha_reativo/"
     ]
   },
   "ambiente": {
-    "python_version": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+    "python_version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
     "python_implementation": "CPython",
-    "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
-    "machine": "x86_64",
-    "processor": "x86_64"
+    "platform": "Windows-10-10.0.26200-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
   }
 }

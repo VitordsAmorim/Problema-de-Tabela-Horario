@@ -183,7 +183,7 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
   (auditoria histórica vs. literatura), `guias/construtivos.md`,
   `guias/arquitetura.md` (visão geral do código),
   `roteiro_dissertacao.md`, `analises/conflito_vix.md`,
-  `analises/nota_sensibilidade.md`, `guias/destrutivos_softs_resumo.xlsx`,
+  `analises/nota_sensibilidade.md`, `guias/catalogo_alns.xlsx`,
   `guias/destrutivos_artigo_vs_codigo.docx`.
 - **Referências** (artigos + trabalhos de IC) em `docs/referencias/` (Kiefer 2017,
   ERI-ES 2024, TCC Souza) — ver `docs/referencias/README.md`.

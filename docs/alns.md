@@ -71,7 +71,7 @@ sejam dominadas.
 ### 2.1 Operadores
 
 **16 destrutivos ativos** (variante `"proposto"`, antes `"atual"`), detalhados em
-`docs/guias/destrutivos_softs_resumo.xlsx` e
+`docs/guias/catalogo_alns.xlsx` e
 `docs/guias/destrutivos_artigo_vs_codigo.docx`:
 
 1. `random_destroy` · 2. `worst_destroy` · 3. `worst_curso_destroy` ·

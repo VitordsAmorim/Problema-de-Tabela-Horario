@@ -96,6 +96,44 @@ permanecem não alocadas em *todas* as configurações testadas — indicando
 inviabilidade estrutural (aulas fixas + indisponibilidades criam subdomínios
 mutuamente conflitantes que excedem reparos locais).
 
+**Atualização (2026-07):** a inviabilidade das VIX foi diagnosticada como **erro
+de dados**, não do algoritmo — ver entrada dedicada abaixo. Após correção nos
+arquivos de instância, ambas ficaram viáveis (0 aulas não-alocadas).
+
+---
+
+### Correção da inviabilidade das instâncias VIX (2026-07)
+
+**Contexto:** VIX_20232 e VIX_20241 permaneciam com 4 e 6 aulas não-alocadas em
+toda configuração. A análise (`docs/analises/conflito_vix.md`) separou os 10
+choques hard em dois grupos: **8 artefatos de modelagem** (professor de
+departamento) e **2 erros de dado real** (sala duplicada). Nenhum indicava
+limitação do método.
+
+**Decisão (confirmada com os professores):**
+
+1. **Professores sintéticos por disciplina.** Os placeholders de departamento
+   (`DPTMAT`, `DPTELE`, `DPTFIS`, `DPTSTA`, `DPSEST`) representavam o
+   *departamento*, não um docente específico — mas a RFt2 os tratava como um
+   único professor, ligando disciplinas distintas. Cada disciplina passou a ter
+   um docente **único e rastreável** (`DPTMAT_prof_01`, `DPTMAT_prof_02`, …),
+   numerado por departamento na ordem do arquivo (11 disciplinas em VIX_20232, 16
+   em VIX_20241). Alterado só o campo de professor na seção `CURSOS:`.
+2. **Sala201 (VIX_20232).** `ALGLIN` e `CELE2` estavam fixadas na mesma sala e
+   horário (dupla reserva real). Removida a **fixação de sala** das 4 entradas em
+   conflito em `AULAS_FIXAS:` (mantido o horário); o solver escolhe a sala.
+
+**Justificativa:** ambas as correções agem sobre os *dados*, preservando o
+modelo e o algoritmo. A opção (1) remove um artefato que mascarava a qualidade do
+método nessas instâncias; a (2) corrige um conflito genuíno de aula-fixa.
+Alternativas descartadas: relaxar RFt2/RFt5 no solver (mudaria a formulação para
+todas as instâncias) ou reportar como inviável (legítimo, mas perde-se avaliação
+nessas duas instâncias).
+
+**Resultado:** VIX_20232 → **65/65** aulas alocadas, `hard_ok=True`;
+VIX_20241 → **79/79**, `hard_ok=True`. As instâncias ALG/toy não usam placeholders
+e não foram tocadas. Instâncias corrigidas versionadas no repositório.
+
 ---
 
 ### ALNS — modo de execução "unico"
