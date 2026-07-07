@@ -10,6 +10,7 @@ estaticas: disponibilidade, tipo de recurso, capacidade, indisponibilidades
 e aulas fixas. E a base sobre a qual o construtivo escolhe candidatos
 e a busca local opera vizinhancas.
 """
+
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Dict, List, Set, Tuple
@@ -48,11 +49,8 @@ class Timeslot:
             Recurso físico candidato para alocação.
     """
 
-    periodo: Periodo  # período (dia, horário) candidato; antes: periodo
+    periodo: Periodo  # período (dia, horário) candidato; antes: slot
     recurso: Recurso
-
-
-
 
 
 def _mapa_aulas_fixas_por_aula(problema: Problema) -> Dict[str, Periodo]:
@@ -196,6 +194,7 @@ def _set_indisponibilidades(problema: Problema) -> Set[Tuple[str, Tuple[int, int
         s.add((ind.codigo_curso, (ind.dia, ind.horario)))
     return s
 
+
 def _slot_respeita_turno(problema: Problema, aula: Aula, periodo: Periodo) -> bool:
     """
     Regra HARD de turno para o domínio:
@@ -215,6 +214,7 @@ def _slot_respeita_turno(problema: Problema, aula: Aula, periodo: Periodo) -> bo
             return True
 
     return False
+
 
 def dominio_por_aula(problema: Problema, aula: Aula) -> List[Timeslot]:
     """

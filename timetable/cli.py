@@ -78,18 +78,18 @@ INSTANCIAS: List[str] = [
 # DECISAO (com orientador): usar SOMENTE a v3 como formulacao padrao
 # (ver CHANGELOG "Janelas do professor" e Excel aba "Qual atende").
 # Para reativar as tres, use: ["v1", "v2", "v3"].
-VARIANTES_JANELAS: List[str] = ["v3"]   # v1/v2 desativadas por ora
+VARIANTES_JANELAS: List[str] = ["v3"]  # v1/v2 desativadas por ora
 
 # Construtivos (True/False)
-EXECUTAR_GULOSO_RESTRICAO_MRV_LCV = True   # guloso orientado por restricao (MRV+LCV, det.)
-EXECUTAR_ALEATORIO                = True
-EXECUTAR_FO_GULOSA_CPP            = True
-EXECUTAR_FO_ELITE                 = True
+EXECUTAR_GULOSO_RESTRICAO_MRV_LCV = True  # guloso orientado por restricao (MRV+LCV, det.)
+EXECUTAR_ALEATORIO = True
+EXECUTAR_FO_GULOSA_CPP = True
+EXECUTAR_FO_ELITE = True
 
 # Algoritmos de melhoria — desativados por padrao (parametros em solver/config.py)
-EXECUTAR_TABU_PURO    = False
+EXECUTAR_TABU_PURO = False
 EXECUTAR_TABU_HIBRIDO = False
-EXECUTAR_ALNS         = True   # ALNS habilitado nas rodadas comparativas
+EXECUTAR_ALNS = True  # ALNS habilitado nas rodadas comparativas
 
 # Qual implementacao de ALNS ativar quando EXECUTAR_ALNS=True:
 #   "proposto" -> ALNS proposto do projeto (timetable/solver/alns.py).
@@ -117,13 +117,14 @@ ALNS_VARIANTE: str = "proposto"
 ALNS_MODO: str = "unico"
 
 # Logs e exportacoes
-ENABLE_RUN_LOGS     = True   # Salva 1 JSON por instancia em outputs/logs/runs/
-GERAR_PDFS_HORARIOS = True   # PDFs/XLSX de horarios, grades e analise_fo (por instancia)
+ENABLE_RUN_LOGS = True  # Salva 1 JSON por instancia em outputs/logs/runs/
+GERAR_PDFS_HORARIOS = True  # PDFs/XLSX de horarios, grades e analise_fo (por instancia)
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Helpers
 # ══════════════════════════════════════════════════════════════════════════════
+
 
 def _parse_args(raiz: Path) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -138,21 +139,31 @@ def _parse_args(raiz: Path) -> argparse.Namespace:
             "Se omitido, executa todas as instancias listadas em INSTANCIAS."
         ),
     )
-    parser.add_argument("--seed",  type=int,   default=42,  help="Seed para reprodutibilidade. Padrao: 42.")
     parser.add_argument(
-        "--elite", type=float, default=0.5, metavar="FRAC",
+        "--seed", type=int, default=42, help="Seed para reprodutibilidade. Padrao: 42."
+    )
+    parser.add_argument(
+        "--elite",
+        type=float,
+        default=0.5,
+        metavar="FRAC",
         help="Percentual de elite para fo_elite (0 < elite <= 1). Padrao: 0.5.",
     )
     parser.add_argument(
-        "--visualizar-construcao", action="store_true", default=False,
+        "--visualizar-construcao",
+        action="store_true",
+        default=False,
         help="Captura snapshots e gera HTML navegavel para fo_gulosa_cpp.",
     )
     parser.add_argument(
-        "--dir-visual", default=None, metavar="DIR",
+        "--dir-visual",
+        default=None,
+        metavar="DIR",
         help="Diretorio para snapshots/HTML. Padrao: outputs/visualizacao_construcao/.",
     )
     parser.add_argument(
-        "--log-level", default="INFO",
+        "--log-level",
+        default="INFO",
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
         help="Nivel minimo de log emitido. Padrao: INFO.",
     )
@@ -162,13 +173,15 @@ def _parse_args(raiz: Path) -> argparse.Namespace:
 def _construtivos_ativos() -> List[str]:
     pares = [
         ("guloso_restricao_mrv_lcv", EXECUTAR_GULOSO_RESTRICAO_MRV_LCV),
-        ("aleatorio",                EXECUTAR_ALEATORIO),
-        ("fo_gulosa_cpp",            EXECUTAR_FO_GULOSA_CPP),
-        ("fo_elite",                 EXECUTAR_FO_ELITE),
+        ("aleatorio", EXECUTAR_ALEATORIO),
+        ("fo_gulosa_cpp", EXECUTAR_FO_GULOSA_CPP),
+        ("fo_elite", EXECUTAR_FO_ELITE),
     ]
     ativos = [n for n, f in pares if f]
     if not ativos:
-        raise RuntimeError("Nenhum construtivo habilitado. Ative ao menos um EXECUTAR_* no topo de cli.py.")
+        raise RuntimeError(
+            "Nenhum construtivo habilitado. Ative ao menos um EXECUTAR_* no topo de cli.py."
+        )
     return ativos
 
 
@@ -186,6 +199,7 @@ def _resolver_caminho_instancia(caminho: str, raiz: Path) -> Path:
 # Entry point
 # ══════════════════════════════════════════════════════════════════════════════
 
+
 def main() -> None:
     raiz = Path(__file__).resolve().parent.parent
     args = _parse_args(raiz)
@@ -197,8 +211,8 @@ def main() -> None:
         raise ValueError(f"--elite deve estar em (0, 1]. Recebido: {args.elite}.")
 
     construtivos_a_executar = _construtivos_ativos()
-    seed_utilizada          = configurar_seed(seed=args.seed)
-    run_id                  = gerar_run_id(seed_utilizada)
+    seed_utilizada = configurar_seed(seed=args.seed)
+    run_id = gerar_run_id(seed_utilizada)
 
     # Modo override (1 instancia via CLI) vs modo lista (INSTANCIAS).
     if args.instancia is not None:
@@ -216,8 +230,12 @@ def main() -> None:
     if _alns_variante == "atual":
         _alns_variante = "proposto"
 
-    print(f"ALNS                     : {'ligado' if EXECUTAR_ALNS else 'desligado'} (modo={ALNS_MODO}, variante={_alns_variante})")
-    print(f"Instancias ({len(instancias_a_executar)})         : {', '.join(p.name for p in instancias_a_executar)}")
+    print(
+        f"ALNS                     : {'ligado' if EXECUTAR_ALNS else 'desligado'} (modo={ALNS_MODO}, variante={_alns_variante})"
+    )
+    print(
+        f"Instancias ({len(instancias_a_executar)})         : {', '.join(p.name for p in instancias_a_executar)}"
+    )
 
     if ALNS_MODO.lower().strip() not in ("todos", "focado", "unico"):
         raise ValueError(
@@ -305,7 +323,9 @@ def main() -> None:
 
     tempo_total_min = (time.perf_counter() - t_inicio_total) / 60
     alns_desc = f"ALNS={ALNS_MODO}" if EXECUTAR_ALNS else "ALNS=desligado"
-    print(f"\nInstâncias: {', '.join(p.name for p in instancias_a_executar)} | Variantes: {', '.join(VARIANTES_JANELAS)} | {alns_desc}")
+    print(
+        f"\nInstâncias: {', '.join(p.name for p in instancias_a_executar)} | Variantes: {', '.join(VARIANTES_JANELAS)} | {alns_desc}"
+    )
     print(f"Tempo total: {tempo_total_min:.1f} min")
 
     print("\nConcluido.")

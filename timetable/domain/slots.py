@@ -12,11 +12,8 @@ Terminologia (professores / artigo):
 
 Períodos são imutáveis e hashable — usados como chave em virtualmente todos
 os índices de conflito (cache hard, vizinhanças, exportações).
-
-Compatibilidade: o nome antigo ``Periodo`` e o atributo antigo ``.horario``
-(que era o índice do horário) seguem disponíveis como **aliases DEPRECATED** —
-migrar para ``Periodo`` e ``.horario``.
 """
+
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterator, Tuple
@@ -40,7 +37,6 @@ class Periodo:
     dia: int
     horario: int
 
-
     def id_global(self, horarios_por_dia: int) -> int:
         """Índice global linear: ``id = dia * horarios_por_dia + horario``."""
         return self.dia * horarios_por_dia + self.horario
@@ -51,8 +47,6 @@ class Periodo:
         dia = t // horarios_por_dia
         horario = t % horarios_por_dia
         return Periodo(dia, horario)
-
-
 
 
 def gerar_slots(problema: Problema) -> Iterator[Periodo]:

@@ -11,6 +11,7 @@ E a primeira formulacao implementada; mantida para comparacao historica
 nos experimentos. Veja janelas_professor_v2.py e _v3.py para formulacoes
 alternativas.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict, List
@@ -69,7 +70,7 @@ def janelas_professor(
             ps_sorted = sorted(ps)
             pmin = ps_sorted[0]
             pmax = ps_sorted[-1]
-            span = (pmax - pmin + 1)
+            span = pmax - pmin + 1
             gaps = span - len(ps_sorted)
 
             pen_prof += gaps

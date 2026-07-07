@@ -80,6 +80,7 @@ cache) e devolve um ``ResultadoALNS`` — o MESMO dataclass — de modo que o
 runner e os exportadores funcionam sem alteração. Os parâmetros específicos do
 artigo vivem em ``PARAMETROS_ALNS_SBPO`` (ver ``timetable.solver.config``).
 """
+
 from __future__ import annotations
 
 import copy
@@ -151,8 +152,8 @@ class _Operador:
     nome: str
     descricao: str
     peso: float = 1.0
-    pi_segmento: float = 0.0   # score acumulado no segmento corrente
-    theta_segmento: int = 0    # vezes usado no segmento corrente
+    pi_segmento: float = 0.0  # score acumulado no segmento corrente
+    theta_segmento: int = 0  # vezes usado no segmento corrente
     vezes_usado: int = 0
     melhorias: int = 0
     aceitos: int = 0
@@ -161,6 +162,7 @@ class _Operador:
 # ======================================================================
 # Seleção por roleta e atualização de pesos (Ropke & Pisinger 2006)
 # ======================================================================
+
 
 def _roleta(rng: random.Random, operadores: Sequence[_Operador]) -> _Operador:
     total = sum(max(op.peso, 0.0) for op in operadores)
@@ -191,7 +193,9 @@ def _atualizar_pesos_segmento(
     """
     for op in operadores:
         score_medio = op.pi_segmento / max(op.theta_segmento, 1)
-        op.peso = max(peso_minimo, (1.0 - reaction_factor) * op.peso + reaction_factor * score_medio)
+        op.peso = max(
+            peso_minimo, (1.0 - reaction_factor) * op.peso + reaction_factor * score_medio
+        )
         op.pi_segmento = 0.0
         op.theta_segmento = 0
 
@@ -200,6 +204,7 @@ def _atualizar_pesos_segmento(
 # Custo (contribuição na FO) de cada aula alocada — usado por
 # remocao_pior e shaw_custo. "Custo do talhão" do artigo → marginal da FO.
 # ======================================================================
+
 
 def _custos_por_aula(
     *,
@@ -249,9 +254,14 @@ def _remover_ids(
 # Heurísticas de destruição (Seção 4.2 do artigo)
 # ======================================================================
 
+
 def _destroy_aleatoria(
-    *, sol: Solucao, problema: Problema, aula_por_id: Dict[str, Aula],
-    k: int, rng: random.Random,
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    k: int,
+    rng: random.Random,
 ) -> List[str]:
     """4.2.1 — Remoção Aleatória."""
     ids = list(sol.alocacoes.keys())
@@ -262,8 +272,14 @@ def _destroy_aleatoria(
 
 
 def _destroy_pior(
-    *, sol: Solucao, problema: Problema, aula_por_id: Dict[str, Aula],
-    avaliador: Avaliador, k: int, rng: random.Random, sample_size: int,
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    k: int,
+    rng: random.Random,
+    sample_size: int,
 ) -> List[str]:
     """
     4.2.2 — Remoção do Pior: remove as λ aulas de maior contribuição na FO.
@@ -277,7 +293,11 @@ def _destroy_pior(
         return []
     amostra = ids if len(ids) <= sample_size else rng.sample(ids, sample_size)
     custo = _custos_por_aula(
-        sol=sol, problema=problema, aula_por_id=aula_por_id, avaliador=avaliador, ids=amostra,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        avaliador=avaliador,
+        ids=amostra,
     )
     # maior contribuição primeiro (desempate determinístico pelo id)
     ordenados = sorted(amostra, key=lambda x: (-custo[x], x))
@@ -286,8 +306,13 @@ def _destroy_pior(
 
 
 def _destroy_shaw_custo(
-    *, sol: Solucao, problema: Problema, aula_por_id: Dict[str, Aula],
-    avaliador: Avaliador, k: int, rng: random.Random,
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    k: int,
+    rng: random.Random,
 ) -> List[str]:
     """
     4.2.3 — Shaw baseada no custo do talhão.
@@ -301,17 +326,31 @@ def _destroy_shaw_custo(
     if not ids:
         return []
     custo = _custos_por_aula(
-        sol=sol, problema=problema, aula_por_id=aula_por_id, avaliador=avaliador, ids=ids,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        avaliador=avaliador,
+        ids=ids,
     )
     return _shaw_loop(
-        sol=sol, problema=problema, aula_por_id=aula_por_id, ids=ids, k=k, rng=rng,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        ids=ids,
+        k=k,
+        rng=rng,
         similaridade=lambda a, b: abs(custo[a] - custo[b]),
     )
 
 
 def _destroy_shaw_distancia(
-    *, sol: Solucao, problema: Problema, aula_por_id: Dict[str, Aula],
-    k: int, rng: random.Random, peso_relatedness: float = 5.0,
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    k: int,
+    rng: random.Random,
+    peso_relatedness: float = 5.0,
 ) -> List[str]:
     """
     4.2.4 — Shaw baseada na distância para o próximo talhão.
@@ -345,14 +384,24 @@ def _destroy_shaw_distancia(
         return float(dist)
 
     return _shaw_loop(
-        sol=sol, problema=problema, aula_por_id=aula_por_id, ids=ids, k=k, rng=rng,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        ids=ids,
+        k=k,
+        rng=rng,
         similaridade=similaridade,
     )
 
 
 def _shaw_loop(
-    *, sol: Solucao, problema: Problema, aula_por_id: Dict[str, Aula],
-    ids: Sequence[str], k: int, rng: random.Random,
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    ids: Sequence[str],
+    k: int,
+    rng: random.Random,
     similaridade,
 ) -> List[str]:
     """Laço comum das duas heurísticas de Shaw (custo e distância)."""
@@ -373,24 +422,42 @@ def _shaw_loop(
 
 
 def _aplicar_destroy(
-    *, operador: _Operador, sol: Solucao, problema: Problema,
-    aula_por_id: Dict[str, Aula], avaliador: Avaliador, k: int,
-    rng: random.Random, worst_sample_size: int,
+    *,
+    operador: _Operador,
+    sol: Solucao,
+    problema: Problema,
+    aula_por_id: Dict[str, Aula],
+    avaliador: Avaliador,
+    k: int,
+    rng: random.Random,
+    worst_sample_size: int,
 ) -> List[str]:
     nome = operador.nome
     if nome == "remocao_aleatoria":
         return _destroy_aleatoria(sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng)
     if nome == "remocao_pior":
         return _destroy_pior(
-            sol=sol, problema=problema, aula_por_id=aula_por_id, avaliador=avaliador,
-            k=k, rng=rng, sample_size=worst_sample_size,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
+            avaliador=avaliador,
+            k=k,
+            rng=rng,
+            sample_size=worst_sample_size,
         )
     if nome == "shaw_custo":
         return _destroy_shaw_custo(
-            sol=sol, problema=problema, aula_por_id=aula_por_id, avaliador=avaliador, k=k, rng=rng,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
+            avaliador=avaliador,
+            k=k,
+            rng=rng,
         )
     if nome == "shaw_distancia":
-        return _destroy_shaw_distancia(sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng)
+        return _destroy_shaw_distancia(
+            sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng
+        )
     raise ValueError(f"Operador destroy SBPO desconhecido: {nome}")
 
 
@@ -398,17 +465,28 @@ def _aplicar_destroy(
 # Heurísticas de reconstrução (Seção 4.3 do artigo)
 # ======================================================================
 
+
 def _melhor_insercao(
-    *, sol: Solucao, problema: Problema, aula: Aula,
-    doms: Dict[str, List[Timeslot]], avaliador: Avaliador, cache: HardCache,
-    checar_regras_de_dominio: bool, objetivo_base: float,
+    *,
+    sol: Solucao,
+    problema: Problema,
+    aula: Aula,
+    doms: Dict[str, List[Timeslot]],
+    avaliador: Avaliador,
+    cache: HardCache,
+    checar_regras_de_dominio: bool,
+    objetivo_base: float,
 ) -> Optional[Tuple[float, Timeslot, str]]:
     """
     Avalia todas as posições viáveis da aula e devolve a de MENOR incremento
     em f: (custo, opcao, professor). None se não houver posição viável.
     """
     candidatos = _listar_candidatos_viaveis(
-        sol=sol, problema=problema, aula=aula, doms=doms, cache=cache,
+        sol=sol,
+        problema=problema,
+        aula=aula,
+        doms=doms,
+        cache=cache,
         checar_regras_de_dominio=checar_regras_de_dominio,
     )
     if not candidatos:
@@ -416,8 +494,13 @@ def _melhor_insercao(
     melhor: Optional[Tuple[float, Timeslot, str]] = None
     for op, prof in candidatos:
         custo = _custo_insercao_alns(
-            sol=sol, problema=problema, aula=aula, op=op, professor=prof,
-            avaliador=avaliador, objetivo_base=objetivo_base,
+            sol=sol,
+            problema=problema,
+            aula=aula,
+            op=op,
+            professor=prof,
+            avaliador=avaliador,
+            objetivo_base=objetivo_base,
         )
         if melhor is None or custo < melhor[0]:
             melhor = (custo, op, prof)
@@ -425,9 +508,15 @@ def _melhor_insercao(
 
 
 def _repair_gulosa(
-    *, sol: Solucao, problema: Problema, ids_pendentes: Sequence[str],
-    aula_por_id: Dict[str, Aula], doms: Dict[str, List[Timeslot]],
-    avaliador: Avaliador, cache: HardCache, checar_regras_de_dominio: bool,
+    *,
+    sol: Solucao,
+    problema: Problema,
+    ids_pendentes: Sequence[str],
+    aula_por_id: Dict[str, Aula],
+    doms: Dict[str, List[Timeslot]],
+    avaliador: Avaliador,
+    cache: HardCache,
+    checar_regras_de_dominio: bool,
 ) -> List[str]:
     """
     4.3.1 — Inserção Gulosa (global). A cada passo, dentre TODAS as aulas
@@ -443,8 +532,14 @@ def _repair_gulosa(
         for id_a in pendentes:
             aula = aula_por_id[id_a]
             res = _melhor_insercao(
-                sol=sol, problema=problema, aula=aula, doms=doms, avaliador=avaliador,
-                cache=cache, checar_regras_de_dominio=checar_regras_de_dominio, objetivo_base=base,
+                sol=sol,
+                problema=problema,
+                aula=aula,
+                doms=doms,
+                avaliador=avaliador,
+                cache=cache,
+                checar_regras_de_dominio=checar_regras_de_dominio,
+                objetivo_base=base,
             )
             if res is None:
                 continue
@@ -462,9 +557,15 @@ def _repair_gulosa(
 
 
 def _repair_arrependimento(
-    *, sol: Solucao, problema: Problema, ids_pendentes: Sequence[str],
-    aula_por_id: Dict[str, Aula], doms: Dict[str, List[Timeslot]],
-    avaliador: Avaliador, cache: HardCache, checar_regras_de_dominio: bool,
+    *,
+    sol: Solucao,
+    problema: Problema,
+    ids_pendentes: Sequence[str],
+    aula_por_id: Dict[str, Aula],
+    doms: Dict[str, List[Timeslot]],
+    avaliador: Avaliador,
+    cache: HardCache,
+    checar_regras_de_dominio: bool,
     k_regret: int = 2,
 ) -> List[str]:
     """
@@ -488,7 +589,11 @@ def _repair_arrependimento(
         for id_a in pendentes:
             aula = aula_por_id[id_a]
             candidatos = _listar_candidatos_viaveis(
-                sol=sol, problema=problema, aula=aula, doms=doms, cache=cache,
+                sol=sol,
+                problema=problema,
+                aula=aula,
+                doms=doms,
+                cache=cache,
                 checar_regras_de_dominio=checar_regras_de_dominio,
             )
             if not candidatos:
@@ -496,8 +601,13 @@ def _repair_arrependimento(
             custos: List[Tuple[float, Timeslot, str]] = []
             for op, prof in candidatos:
                 c = _custo_insercao_alns(
-                    sol=sol, problema=problema, aula=aula, op=op, professor=prof,
-                    avaliador=avaliador, objetivo_base=base,
+                    sol=sol,
+                    problema=problema,
+                    aula=aula,
+                    op=op,
+                    professor=prof,
+                    avaliador=avaliador,
+                    objetivo_base=base,
                 )
                 custos.append((c, op, prof))
             custos.sort(key=lambda x: x[0])
@@ -517,7 +627,9 @@ def _repair_arrependimento(
 
         if melhor_id is None or melhor_op is None or melhor_prof is None:
             break
-        alocar(sol, problema, aula_por_id[melhor_id], melhor_op.periodo, melhor_op.recurso, melhor_prof)
+        alocar(
+            sol, problema, aula_por_id[melhor_id], melhor_op.periodo, melhor_op.recurso, melhor_prof
+        )
         inseridas.append(melhor_id)
         pendentes.discard(melhor_id)
 
@@ -525,9 +637,15 @@ def _repair_arrependimento(
 
 
 def _repair_mais_custoso(
-    *, sol: Solucao, problema: Problema, ids_pendentes: Sequence[str],
-    aula_por_id: Dict[str, Aula], doms: Dict[str, List[Timeslot]],
-    avaliador: Avaliador, cache: HardCache, checar_regras_de_dominio: bool,
+    *,
+    sol: Solucao,
+    problema: Problema,
+    ids_pendentes: Sequence[str],
+    aula_por_id: Dict[str, Aula],
+    doms: Dict[str, List[Timeslot]],
+    avaliador: Avaliador,
+    cache: HardCache,
+    checar_regras_de_dominio: bool,
 ) -> List[str]:
     """
     4.3.3 — Inserção do Mais Custoso Primeiro.
@@ -542,8 +660,14 @@ def _repair_mais_custoso(
 
     for id_a in pendentes:
         res = _melhor_insercao(
-            sol=sol, problema=problema, aula=aula_por_id[id_a], doms=doms, avaliador=avaliador,
-            cache=cache, checar_regras_de_dominio=checar_regras_de_dominio, objetivo_base=base,
+            sol=sol,
+            problema=problema,
+            aula=aula_por_id[id_a],
+            doms=doms,
+            avaliador=avaliador,
+            cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
+            objetivo_base=base,
         )
         # Aulas sem posição viável recebem custo -inf para irem ao fim da fila.
         custo_reinsercao[id_a] = res[0] if res is not None else -math.inf
@@ -556,8 +680,14 @@ def _repair_mais_custoso(
             continue
         base_atual = avaliador.avaliar(sol).objetivo
         res = _melhor_insercao(
-            sol=sol, problema=problema, aula=aula_por_id[id_a], doms=doms, avaliador=avaliador,
-            cache=cache, checar_regras_de_dominio=checar_regras_de_dominio, objetivo_base=base_atual,
+            sol=sol,
+            problema=problema,
+            aula=aula_por_id[id_a],
+            doms=doms,
+            avaliador=avaliador,
+            cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
+            objetivo_base=base_atual,
         )
         if res is None:
             continue
@@ -569,29 +699,55 @@ def _repair_mais_custoso(
 
 
 def _aplicar_repair(
-    *, operador: _Operador, sol: Solucao, problema: Problema, aulas: Sequence[Aula],
-    aula_por_id: Dict[str, Aula], doms: Dict[str, List[Timeslot]],
-    avaliador: Avaliador, cache: HardCache, ids_removidas: Sequence[str],
-    checar_regras_de_dominio: bool, k_regret: int,
+    *,
+    operador: _Operador,
+    sol: Solucao,
+    problema: Problema,
+    aulas: Sequence[Aula],
+    aula_por_id: Dict[str, Aula],
+    doms: Dict[str, List[Timeslot]],
+    avaliador: Avaliador,
+    cache: HardCache,
+    ids_removidas: Sequence[str],
+    checar_regras_de_dominio: bool,
+    k_regret: int,
 ) -> Tuple[List[str], int]:
     # Pendentes = aulas removidas pela destruição + aulas que já estavam fora.
     ids_pendentes = sorted(set(list(ids_removidas) + _ids_nao_alocados(aulas, sol)))
     nome = operador.nome
     if nome == "insercao_gulosa":
         inseridas = _repair_gulosa(
-            sol=sol, problema=problema, ids_pendentes=ids_pendentes, aula_por_id=aula_por_id,
-            doms=doms, avaliador=avaliador, cache=cache, checar_regras_de_dominio=checar_regras_de_dominio,
+            sol=sol,
+            problema=problema,
+            ids_pendentes=ids_pendentes,
+            aula_por_id=aula_por_id,
+            doms=doms,
+            avaliador=avaliador,
+            cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
         )
     elif nome == "insercao_arrependimento":
         inseridas = _repair_arrependimento(
-            sol=sol, problema=problema, ids_pendentes=ids_pendentes, aula_por_id=aula_por_id,
-            doms=doms, avaliador=avaliador, cache=cache, checar_regras_de_dominio=checar_regras_de_dominio,
+            sol=sol,
+            problema=problema,
+            ids_pendentes=ids_pendentes,
+            aula_por_id=aula_por_id,
+            doms=doms,
+            avaliador=avaliador,
+            cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
             k_regret=k_regret,
         )
     elif nome == "insercao_mais_custoso":
         inseridas = _repair_mais_custoso(
-            sol=sol, problema=problema, ids_pendentes=ids_pendentes, aula_por_id=aula_por_id,
-            doms=doms, avaliador=avaliador, cache=cache, checar_regras_de_dominio=checar_regras_de_dominio,
+            sol=sol,
+            problema=problema,
+            ids_pendentes=ids_pendentes,
+            aula_por_id=aula_por_id,
+            doms=doms,
+            avaliador=avaliador,
+            cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
         )
     else:
         raise ValueError(f"Operador repair SBPO desconhecido: {nome}")
@@ -601,6 +757,7 @@ def _aplicar_repair(
 # ======================================================================
 # Utilidades de estado da solução
 # ======================================================================
+
 
 def _copiar_estado_para(destino: Solucao, origem: Solucao) -> None:
     destino.alocacoes = origem.alocacoes
@@ -641,6 +798,7 @@ def _estatisticas(operadores_destroy, operadores_repair) -> List[ALNSOperatorSta
 # Laço principal — ALNS do artigo SBPO 2024
 # ======================================================================
 
+
 def alns_sbpo_search(
     sol: Solucao,
     problema: Problema,
@@ -650,19 +808,19 @@ def alns_sbpo_search(
     cache: HardCache,
     *,
     # ── Simulated Annealing (artigo, Tabela 2) ───────────────────────────
-    temperatura_inicial: float = 300.0,   # T_i
-    temperatura_final: float = 0.0015,    # T_f
-    taxa_resfriamento: float = 0.985,     # beta
-    iters_por_ciclo: int = 500,           # eta — iters por nível de temperatura
+    temperatura_inicial: float = 300.0,  # T_i
+    temperatura_final: float = 0.0015,  # T_f
+    taxa_resfriamento: float = 0.985,  # beta
+    iters_por_ciclo: int = 500,  # eta — iters por nível de temperatura
     # ── Pontuação adaptativa (artigo) ────────────────────────────────────
-    sigma1: float = 50.0,                 # melhorou o best global
-    sigma2: float = 10.0,                 # melhorou a corrente (mas não o best)
-    sigma3: float = 7.0,                  # piorou mas foi aceita pelo SA
-    tamanho_segmento: int = 50,           # phi — periodicidade da atualização de pesos
-    reaction_factor: float = 0.10,        # r da média ponderada
+    sigma1: float = 50.0,  # melhorou o best global
+    sigma2: float = 10.0,  # melhorou a corrente (mas não o best)
+    sigma3: float = 7.0,  # piorou mas foi aceita pelo SA
+    tamanho_segmento: int = 50,  # phi — periodicidade da atualização de pesos
+    reaction_factor: float = 0.10,  # r da média ponderada
     peso_minimo: float = 0.0,
     # ── Destruição/Reconstrução ──────────────────────────────────────────
-    fracao_destroy: float = 0.20,         # lambda (artigo usa 0.40; ver config)
+    fracao_destroy: float = 0.20,  # lambda (artigo usa 0.40; ver config)
     minimo_destroy: int = 2,
     worst_sample_size: int = 20,
     k_regret: int = 2,
@@ -670,7 +828,7 @@ def alns_sbpo_search(
     penalidade_nao_alocada: float = 1000.0,
     # ── Parada (1ª modificação do artigo: por TEMPO) ─────────────────────
     tempo_max_s: Optional[float] = 60.0,  # omega_MAX
-    iters: Optional[int] = None,          # limite-teto opcional de iterações
+    iters: Optional[int] = None,  # limite-teto opcional de iterações
     max_iters_sem_melhoria: Optional[int] = None,
     # ── Runtime ──────────────────────────────────────────────────────────
     checar_regras_de_dominio: bool = True,
@@ -707,7 +865,9 @@ def alns_sbpo_search(
 
     def _score(s: Solucao, aval: ResultadoAvaliacao) -> float:
         return _pontuacao_aceitacao(
-            avaliacao=aval, sol=s, total_aulas=total_aulas,
+            avaliacao=aval,
+            sol=s,
+            total_aulas=total_aulas,
             penalidade_nao_alocada=penalidade_nao_alocada,
         )
 
@@ -767,16 +927,29 @@ def alns_sbpo_search(
 
             t0_d = time.perf_counter()
             ids_removidas = _aplicar_destroy(
-                operador=op_destroy, sol=sol_cand, problema=problema, aula_por_id=aula_por_id,
-                avaliador=avaliador, k=k, rng=rng, worst_sample_size=worst_sample_size,
+                operador=op_destroy,
+                sol=sol_cand,
+                problema=problema,
+                aula_por_id=aula_por_id,
+                avaliador=avaliador,
+                k=k,
+                rng=rng,
+                worst_sample_size=worst_sample_size,
             )
             dur_d = time.perf_counter() - t0_d
 
             t0_r = time.perf_counter()
             ids_inseridas, total_pendentes = _aplicar_repair(
-                operador=op_repair, sol=sol_cand, problema=problema, aulas=aulas,
-                aula_por_id=aula_por_id, doms=doms, avaliador=avaliador, cache=cache,
-                ids_removidas=ids_removidas, checar_regras_de_dominio=checar_regras_de_dominio,
+                operador=op_repair,
+                sol=sol_cand,
+                problema=problema,
+                aulas=aulas,
+                aula_por_id=aula_por_id,
+                doms=doms,
+                avaliador=avaliador,
+                cache=cache,
+                ids_removidas=ids_removidas,
+                checar_regras_de_dominio=checar_regras_de_dominio,
                 k_regret=k_regret,
             )
             dur_r = time.perf_counter() - t0_r
@@ -786,16 +959,23 @@ def alns_sbpo_search(
 
             if operator_metrics is not None:
                 operator_metrics.registrar_tentativa(
-                    nome_operador=op_destroy.nome, variante=DESTROY_VARIANTE,
-                    descricao_curta=op_destroy.descricao, viavel=bool(ids_removidas),
-                    duracao_s=dur_d, objetivo_antes=objetivo_antes, objetivo_depois=aval_cand.objetivo,
+                    nome_operador=op_destroy.nome,
+                    variante=DESTROY_VARIANTE,
+                    descricao_curta=op_destroy.descricao,
+                    viavel=bool(ids_removidas),
+                    duracao_s=dur_d,
+                    objetivo_antes=objetivo_antes,
+                    objetivo_depois=aval_cand.objetivo,
                     observacoes=f"removidas={len(ids_removidas)}",
                 )
                 operator_metrics.registrar_tentativa(
-                    nome_operador=op_repair.nome, variante=REPAIR_VARIANTE,
+                    nome_operador=op_repair.nome,
+                    variante=REPAIR_VARIANTE,
                     descricao_curta=op_repair.descricao,
                     viavel=(len(ids_inseridas) > 0 or total_pendentes == 0),
-                    duracao_s=dur_r, objetivo_antes=objetivo_antes, objetivo_depois=aval_cand.objetivo,
+                    duracao_s=dur_r,
+                    objetivo_antes=objetivo_antes,
+                    objetivo_depois=aval_cand.objetivo,
                     observacoes=f"pendentes={total_pendentes}; inseridas={len(ids_inseridas)}",
                 )
 
@@ -804,9 +984,9 @@ def alns_sbpo_search(
             aceito = False
             melhorou_global = False
 
-            if score_cand < score_atual - 1e-9:           # f(S') < f(S_atual)
+            if score_cand < score_atual - 1e-9:  # f(S') < f(S_atual)
                 aceito = True
-                if score_cand < best_score - 1e-9:        # f(S') < f(S*)
+                if score_cand < best_score - 1e-9:  # f(S') < f(S*)
                     recompensa = sigma1
                     melhorou_global = True
                 else:
@@ -818,7 +998,7 @@ def alns_sbpo_search(
                 delta = score_cand - score_atual
                 t_base = max(temperatura, temperatura_final)
                 prob = math.exp(-delta / t_base) if delta > 0.0 and t_base > 0.0 else 1.0
-                if rng.random() < prob:                   # aceita piora pelo SA
+                if rng.random() < prob:  # aceita piora pelo SA
                     aceito = True
                     recompensa = sigma3
 
@@ -856,10 +1036,14 @@ def alns_sbpo_search(
             if j_segmento >= tamanho_segmento:
                 j_segmento = 0
                 _atualizar_pesos_segmento(
-                    operadores_destroy, reaction_factor=reaction_factor, peso_minimo=peso_minimo,
+                    operadores_destroy,
+                    reaction_factor=reaction_factor,
+                    peso_minimo=peso_minimo,
                 )
                 _atualizar_pesos_segmento(
-                    operadores_repair, reaction_factor=reaction_factor, peso_minimo=peso_minimo,
+                    operadores_repair,
+                    reaction_factor=reaction_factor,
+                    peso_minimo=peso_minimo,
                 )
 
             # ── Trajetória ───────────────────────────────────────────────

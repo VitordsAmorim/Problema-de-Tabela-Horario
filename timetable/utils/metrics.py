@@ -13,7 +13,6 @@ import time
 from dataclasses import dataclass, field
 from typing import Dict
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -22,6 +21,7 @@ class Timer:
     """
     Cronômetro simples para medir tempo de execução.
     """
+
     tempos: Dict[str, float] = field(default_factory=dict)
     _inicio: Dict[str, float] = field(default_factory=dict)
 

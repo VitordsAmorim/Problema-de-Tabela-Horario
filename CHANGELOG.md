@@ -222,10 +222,12 @@ Renomes no **modelo de domínio central**: `Slot`→`Periodo` (campo `.periodo`�
 - **Validação:** executado ponta a ponta no `toy_UFES` — construtivo (16 aulas,
   hard_ok=True) + ALNS + `python -m timetable.cli` completo, com resultado numérico
   **idêntico** ao pré-refatoração (FO 6→5). Nenhum nome antigo ou alias remanescente.
-- **Cosmético pendente (não funcional):** algumas variáveis locais e parâmetros de
-  função ainda se chamam `periodo`/`slot` (guardam um horário int / um `Periodo`), e
-  o dump JSON de debug ainda usa a chave `"periodo"`. Não afeta o modelo nem os
-  resultados; renomear é opcional.
+- **Passada cosmética concluída:** variáveis locais e parâmetros de função também
+  foram migrados (`slot`→`periodo` para os que guardam um `Periodo`; `periodo`→`horario`
+  para índices de horário), a chave do dump JSON de debug virou `"horario"`, e os
+  docstrings/comentários de compatibilidade (agora obsoletos) foram removidos. Só resta
+  rodar `black timetable` no Windows para normalizar linhas em branco (o sandbox não
+  tem black). Validado de novo ponta a ponta (construtivo + ALNS + CLI completo, FO 6→5).
 
 ---
 

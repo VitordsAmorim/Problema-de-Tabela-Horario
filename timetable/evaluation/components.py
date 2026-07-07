@@ -8,6 +8,7 @@ A classe SoftResult e o contrato comum retornado por cada calculo soft:
 nome do componente, penalidade total e um dicionario de detalhamento
 por entidade (curso, curriculo, professor) usado nas exportacoes e PDFs.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass

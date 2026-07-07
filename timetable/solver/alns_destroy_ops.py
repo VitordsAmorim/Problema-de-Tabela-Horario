@@ -70,6 +70,7 @@ Shaw, P. (1998). Using constraint programming and local search methods
 to solve vehicle routing problems. *Principles and Practice of
 Constraint Programming—CP98*, LNCS 1520, 417–431.
 """
+
 from __future__ import annotations
 
 import random
@@ -82,10 +83,10 @@ from timetable.parsing.parser_ctt import Problema
 from timetable.solution.operacoes import desalocar
 from timetable.solution.solucao import Solucao
 
-
 # =====================================================================
 # Utilitários comuns
 # =====================================================================
+
 
 def _eh_removivel(aula: Optional[Aula]) -> bool:
     """Retorna True se a aula existe e NÃO é fixa."""
@@ -94,14 +95,9 @@ def _eh_removivel(aula: Optional[Aula]) -> bool:
     return not getattr(aula, "eh_fixa", False)
 
 
-def _ids_alocados_removiveis(
-    sol: Solucao, aula_por_id: Dict[str, Aula]
-) -> List[str]:
+def _ids_alocados_removiveis(sol: Solucao, aula_por_id: Dict[str, Aula]) -> List[str]:
     """Lista ids alocados que não são fixos — universo de candidatos."""
-    return [
-        id_a for id_a in sol.alocacoes
-        if _eh_removivel(aula_por_id.get(id_a))
-    ]
+    return [id_a for id_a in sol.alocacoes if _eh_removivel(aula_por_id.get(id_a))]
 
 
 def _remover_ids(
@@ -127,9 +123,7 @@ def _remover_ids(
     return removidas
 
 
-def _sortear_por_kappa(
-    *, rng: random.Random, n_candidatos: int, kappa: float
-) -> int:
+def _sortear_por_kappa(*, rng: random.Random, n_candidatos: int, kappa: float) -> int:
     """
     Seleciona índice em [0, n_candidatos) com probabilidade controlada
     por κ (Seção 3.2.3 do artigo):
@@ -164,9 +158,7 @@ def _coletar_escalar(valor) -> float:
     return 0.0
 
 
-def _identificar_turno(
-    problema: Problema, horario: int
-) -> Optional[str]:
+def _identificar_turno(problema: Problema, horario: int) -> Optional[str]:
     """
     Identifica a qual turno (nome) um período pertence. Usa
     ``problema.turnos`` como fonte de verdade.
@@ -180,6 +172,7 @@ def _identificar_turno(
 # =====================================================================
 # 1. random_destroy (Seção 3.2.2)
 # =====================================================================
+
 
 def random_destroy(
     *,
@@ -208,7 +201,9 @@ def random_destroy(
     n_remover = min(k, len(candidatos))
     escolhidos = rng.sample(candidatos, n_remover)
     return _remover_ids(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
         ids_remover=escolhidos,
     )
 
@@ -216,6 +211,7 @@ def random_destroy(
 # =====================================================================
 # 2. worst_destroy (Seção 3.2.3 — variante por aula amostrada)
 # =====================================================================
+
 
 def worst_destroy(
     *,
@@ -247,10 +243,7 @@ def worst_destroy(
     if not candidatos:
         return []
 
-    amostra = (
-        candidatos if len(candidatos) <= sample_size
-        else rng.sample(candidatos, sample_size)
-    )
+    amostra = candidatos if len(candidatos) <= sample_size else rng.sample(candidatos, sample_size)
     base_obj = avaliador.avaliar(sol).objetivo
     impactos: List[Tuple[float, str]] = []
 
@@ -263,6 +256,7 @@ def worst_destroy(
         obj_sem = avaliador.avaliar(sol).objetivo
         # restaura
         from timetable.solution.operacoes import alocar
+
         alocar(sol, problema, aula, al.periodo, al.recurso, al.professor)
         impactos.append((obj_sem - base_obj, id_aula))
 
@@ -270,7 +264,9 @@ def worst_destroy(
     impactos.sort(key=lambda x: (x[0], x[1]))
     ids_escolhidos = [id_a for _, id_a in impactos[: min(k, len(impactos))]]
     return _remover_ids(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
         ids_remover=ids_escolhidos,
     )
 
@@ -279,9 +275,8 @@ def worst_destroy(
 # 3. worst_curso_destroy (Seção 3.2.3 — variante por CURSO, fiel ao artigo)
 # =====================================================================
 
-def _penalidades_soft_por_curso(
-    sol: Solucao, avaliador: Avaliador
-) -> Dict[str, float]:
+
+def _penalidades_soft_por_curso(sol: Solucao, avaliador: Avaliador) -> Dict[str, float]:
     """Soma as penalidades soft de cada curso a partir dos detalhes do avaliador."""
     aval = avaliador.avaliar(sol)
     detalhes = aval.soft_detalhes or {}
@@ -289,11 +284,7 @@ def _penalidades_soft_por_curso(
     for nome_comp, info in detalhes.items():
         if not isinstance(info, dict):
             continue
-        bloco = (
-            info.get("por_curso")
-            or info.get("custo_por_curso")
-            or {}
-        )
+        bloco = info.get("por_curso") or info.get("custo_por_curso") or {}
         if isinstance(bloco, dict):
             for cur, val in bloco.items():
                 por_curso[cur] = por_curso.get(cur, 0.0) + _coletar_escalar(val)
@@ -343,7 +334,9 @@ def worst_curso_destroy(
         idx = _sortear_por_kappa(rng=rng, n_candidatos=len(cursos), kappa=kappa)
         curso = cursos.pop(idx)
         novos = _remover_ids(
-            sol=sol, problema=problema, aula_por_id=aula_por_id,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
             ids_remover=aulas_por_curso[curso],
         )
         removidas.extend(novos)
@@ -353,6 +346,7 @@ def worst_curso_destroy(
 # =====================================================================
 # 4. related_destroy (Seção 3.2.1, Shaw 1998)
 # =====================================================================
+
 
 def _precomputar_conflitos_entre_cursos(
     aulas: Sequence[Aula],
@@ -437,15 +431,15 @@ def related_destroy(
             pool,
             key=lambda x: -relatedness(aula_por_id[x], ref),
         )
-        idx = _sortear_por_kappa(
-            rng=rng, n_candidatos=len(candidatos_ordenados), kappa=kappa
-        )
+        idx = _sortear_por_kappa(rng=rng, n_candidatos=len(candidatos_ordenados), kappa=kappa)
         escolhido = candidatos_ordenados[idx]
         selecionados.append(escolhido)
         pool.discard(escolhido)
 
     return _remover_ids(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
         ids_remover=selecionados,
     )
 
@@ -453,6 +447,7 @@ def related_destroy(
 # =====================================================================
 # 5. random_penalty_destroy (Seção 3.2.4)
 # =====================================================================
+
 
 def random_penalty_destroy(
     *,
@@ -475,10 +470,7 @@ def random_penalty_destroy(
     pen_por_curso = _penalidades_soft_por_curso(sol, avaliador)
     cursos_pen = {c for c, v in pen_por_curso.items() if v > 1e-12}
     todos = _ids_alocados_removiveis(sol, aula_por_id)
-    com_pen = [
-        id_a for id_a in todos
-        if aula_por_id[id_a].codigo_curso in cursos_pen
-    ]
+    com_pen = [id_a for id_a in todos if aula_por_id[id_a].codigo_curso in cursos_pen]
     sem_pen = [id_a for id_a in todos if id_a not in com_pen]
 
     rng.shuffle(com_pen)
@@ -488,7 +480,9 @@ def random_penalty_destroy(
         escolhidos.extend(sem_pen[: k - len(escolhidos)])
 
     return _remover_ids(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
         ids_remover=escolhidos,
     )
 
@@ -496,6 +490,7 @@ def random_penalty_destroy(
 # =====================================================================
 # 6. random_period_destroy (Seção 3.2.5)
 # =====================================================================
+
 
 def random_period_destroy(
     *,
@@ -519,25 +514,25 @@ def random_period_destroy(
         do currículo sem afetar a estabilidade global.
     """
     removidas: List[str] = []
-    todos_pares = [
-        (d, p)
-        for d in range(problema.dias)
-        for p in range(problema.horarios_por_dia)
-    ]
+    todos_pares = [(d, p) for d in range(problema.dias) for p in range(problema.horarios_por_dia)]
     rng.shuffle(todos_pares)
 
     for dia, per in todos_pares:
         if len(removidas) >= k:
             break
         ids_no_par = [
-            id_a for id_a, al in sol.alocacoes.items()
-            if al.periodo.dia == dia and al.periodo.horario == per
+            id_a
+            for id_a, al in sol.alocacoes.items()
+            if al.periodo.dia == dia
+            and al.periodo.horario == per
             and _eh_removivel(aula_por_id.get(id_a))
         ]
         if not ids_no_par:
             continue
         novos = _remover_ids(
-            sol=sol, problema=problema, aula_por_id=aula_por_id,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
             ids_remover=ids_no_par,
         )
         removidas.extend(novos)
@@ -547,6 +542,7 @@ def random_period_destroy(
 # =====================================================================
 # 7. room_day_destroy (Seção 3.2.6)
 # =====================================================================
+
 
 def room_day_destroy(
     *,
@@ -583,14 +579,18 @@ def room_day_destroy(
         if len(removidas) >= k:
             break
         ids = [
-            id_a for id_a, al in sol.alocacoes.items()
-            if al.recurso.codigo == sala and al.periodo.dia == dia
+            id_a
+            for id_a, al in sol.alocacoes.items()
+            if al.recurso.codigo == sala
+            and al.periodo.dia == dia
             and _eh_removivel(aula_por_id.get(id_a))
         ]
         if not ids:
             continue
         novos = _remover_ids(
-            sol=sol, problema=problema, aula_por_id=aula_por_id,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
             ids_remover=ids,
         )
         removidas.extend(novos)
@@ -600,6 +600,7 @@ def room_day_destroy(
 # =====================================================================
 # 8. isolation_capacity_destroy (Seção 3.2.7 — adaptado: só isolamento)
 # =====================================================================
+
 
 def isolation_capacity_destroy(
     *,
@@ -636,13 +637,11 @@ def isolation_capacity_destroy(
         t = al.periodo.dia * problema.horarios_por_dia + al.periodo.horario
         cont = 0
         for curr in aula.curriculos:
-            anterior = (
-                sol.ocupado_curriculo.get((t - 1, curr))
-                if al.periodo.horario > 0 else None
-            )
+            anterior = sol.ocupado_curriculo.get((t - 1, curr)) if al.periodo.horario > 0 else None
             posterior = (
                 sol.ocupado_curriculo.get((t + 1, curr))
-                if al.periodo.horario < problema.horarios_por_dia - 1 else None
+                if al.periodo.horario < problema.horarios_por_dia - 1
+                else None
             )
             if anterior is None and posterior is None:
                 cont += 1
@@ -652,7 +651,11 @@ def isolation_capacity_destroy(
     if not score_isolamento:
         # fallback aleatório
         return random_destroy(
-            sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
+            k=k,
+            rng=rng,
         )
 
     score_isolamento.sort(key=lambda x: (-x[0], x[1]))
@@ -660,13 +663,13 @@ def isolation_capacity_destroy(
 
     escolhidos: List[str] = []
     while len(escolhidos) < k and ordenados:
-        idx = _sortear_por_kappa(
-            rng=rng, n_candidatos=len(ordenados), kappa=kappa
-        )
+        idx = _sortear_por_kappa(rng=rng, n_candidatos=len(ordenados), kappa=kappa)
         escolhidos.append(ordenados.pop(idx))
 
     return _remover_ids(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
         ids_remover=escolhidos,
     )
 
@@ -674,6 +677,7 @@ def isolation_capacity_destroy(
 # =====================================================================
 # 9. spread_stability_destroy (Seção 3.2.8 — adaptado)
 # =====================================================================
+
 
 def spread_stability_destroy(
     *,
@@ -704,9 +708,7 @@ def spread_stability_destroy(
     for nome in ("estabilidade_horario", "estabilidade_sala"):
         info = detalhes.get(nome)
         if isinstance(info, dict):
-            bloco = (
-                info.get("por_curso") or info.get("custo_por_curso") or {}
-            )
+            bloco = info.get("por_curso") or info.get("custo_por_curso") or {}
             for c, v in bloco.items():
                 pen_por_curso[c] = pen_por_curso.get(c, 0.0) + _coletar_escalar(v)
 
@@ -727,7 +729,9 @@ def spread_stability_destroy(
         idx = _sortear_por_kappa(rng=rng, n_candidatos=len(cursos), kappa=kappa)
         curso = cursos.pop(idx)
         novos = _remover_ids(
-            sol=sol, problema=problema, aula_por_id=aula_por_id,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
             ids_remover=aulas_por_curso[curso],
         )
         removidas.extend(novos)
@@ -737,6 +741,7 @@ def spread_stability_destroy(
 # =====================================================================
 # 10. curriculum_destroy (Seção 3.2.9)
 # =====================================================================
+
 
 def curriculum_destroy(
     *,
@@ -771,10 +776,7 @@ def curriculum_destroy(
             pen_por_curriculo[c] = _coletar_escalar(v)
     if not pen_por_curriculo:
         # fallback: todos os currículos presentes com peso igual
-        presentes = {
-            curr for id_a in sol.alocacoes
-            for curr in aula_por_id[id_a].curriculos
-        }
+        presentes = {curr for id_a in sol.alocacoes for curr in aula_por_id[id_a].curriculos}
         pen_por_curriculo = {c: 1.0 for c in presentes}
 
     currs = sorted(
@@ -789,12 +791,11 @@ def curriculum_destroy(
     while len(removidas) < k and currs:
         idx = _sortear_por_kappa(rng=rng, n_candidatos=len(currs), kappa=kappa)
         curr = currs.pop(idx)
-        ids_curr = [
-            id_a for id_a in ids_disponiveis
-            if curr in aula_por_id[id_a].curriculos
-        ]
+        ids_curr = [id_a for id_a in ids_disponiveis if curr in aula_por_id[id_a].curriculos]
         novos = _remover_ids(
-            sol=sol, problema=problema, aula_por_id=aula_por_id,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
             ids_remover=ids_curr,
         )
         removidas.extend(novos)
@@ -805,6 +806,7 @@ def curriculum_destroy(
 # =====================================================================
 # 11. teacher_destroy (Seção 3.2.10)
 # =====================================================================
+
 
 def teacher_destroy(
     *,
@@ -833,12 +835,14 @@ def teacher_destroy(
         if len(removidas) >= k:
             break
         ids = [
-            id_a for id_a, al in sol.alocacoes.items()
-            if al.professor == prof
-            and _eh_removivel(aula_por_id.get(id_a))
+            id_a
+            for id_a, al in sol.alocacoes.items()
+            if al.professor == prof and _eh_removivel(aula_por_id.get(id_a))
         ]
         novos = _remover_ids(
-            sol=sol, problema=problema, aula_por_id=aula_por_id,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
             ids_remover=ids,
         )
         removidas.extend(novos)
@@ -848,6 +852,7 @@ def teacher_destroy(
 # =====================================================================
 # 12. unassigned_focused_destroy (já existente — mantido)
 # =====================================================================
+
 
 def unassigned_focused_destroy(
     *,
@@ -870,13 +875,14 @@ def unassigned_focused_destroy(
         Remove no máximo k. Se não houver aulas não-alocadas, faz
         fallback para random_destroy.
     """
-    ids_nao_alocadas = [
-        a.id_aula for a in aulas
-        if not sol.esta_alocada(a.id_aula)
-    ]
+    ids_nao_alocadas = [a.id_aula for a in aulas if not sol.esta_alocada(a.id_aula)]
     if not ids_nao_alocadas:
         return random_destroy(
-            sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
+            k=k,
+            rng=rng,
         )
 
     contagem: Dict[str, int] = {}
@@ -905,16 +911,24 @@ def unassigned_focused_destroy(
 
     if not contagem:
         return random_destroy(
-            sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
+            k=k,
+            rng=rng,
         )
 
     ids_escolhidos = [
-        id_a for id_a, _ in sorted(
-            contagem.items(), key=lambda kv: (-kv[1], kv[0]),
+        id_a
+        for id_a, _ in sorted(
+            contagem.items(),
+            key=lambda kv: (-kv[1], kv[0]),
         )[: min(k, len(contagem))]
     ]
     return _remover_ids(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
         ids_remover=ids_escolhidos,
     )
 
@@ -922,6 +936,7 @@ def unassigned_focused_destroy(
 # =====================================================================
 # 13. worst_turno_destroy (variante específica do projeto)
 # =====================================================================
+
 
 def worst_turno_destroy(
     *,
@@ -960,9 +975,8 @@ def worst_turno_destroy(
         if turno is None:
             continue
         aulas_por_turno.setdefault(turno, []).append(id_a)
-        pen_por_turno[turno] = (
-            pen_por_turno.get(turno, 0.0)
-            + pen_por_curso.get(aula_por_id[id_a].codigo_curso, 0.0)
+        pen_por_turno[turno] = pen_por_turno.get(turno, 0.0) + pen_por_curso.get(
+            aula_por_id[id_a].codigo_curso, 0.0
         )
 
     if not aulas_por_turno:
@@ -975,14 +989,14 @@ def worst_turno_destroy(
     )
 
     # Sorteia turno via κ
-    idx = _sortear_por_kappa(
-        rng=rng, n_candidatos=len(turnos_ordenados), kappa=kappa
-    )
+    idx = _sortear_por_kappa(rng=rng, n_candidatos=len(turnos_ordenados), kappa=kappa)
     turno_escolhido = turnos_ordenados[idx]
     candidatos = aulas_por_turno[turno_escolhido]
     rng.shuffle(candidatos)
     return _remover_ids(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
         ids_remover=candidatos[:k],
     )
 
@@ -990,6 +1004,7 @@ def worst_turno_destroy(
 # =====================================================================
 # 14. janelas_professor_destroy (específico do projeto)
 # =====================================================================
+
 
 def janelas_professor_destroy(
     *,
@@ -1021,12 +1036,14 @@ def janelas_professor_destroy(
             pen_prof[prof] = _coletar_escalar(dados)
     if not pen_prof:
         return random_destroy(
-            sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
+            k=k,
+            rng=rng,
         )
 
-    professores = sorted(
-        pen_prof.keys(), key=lambda p: (-pen_prof[p], p)
-    )
+    professores = sorted(pen_prof.keys(), key=lambda p: (-pen_prof[p], p))
 
     removidas: List[str] = []
     while len(removidas) < k and professores:
@@ -1039,9 +1056,7 @@ def janelas_professor_destroy(
                 continue
             if not _eh_removivel(aula_por_id.get(id_a)):
                 continue
-            aulas_prof.setdefault(al.periodo.dia, []).append(
-                (al.periodo.horario, id_a)
-            )
+            aulas_prof.setdefault(al.periodo.dia, []).append((al.periodo.horario, id_a))
         # Para cada dia, identifica candidatas "extremas"
         candidatos: List[str] = []
         for dia, lista in aulas_prof.items():
@@ -1056,7 +1071,9 @@ def janelas_professor_destroy(
             if len(removidas) >= k:
                 break
             novos = _remover_ids(
-                sol=sol, problema=problema, aula_por_id=aula_por_id,
+                sol=sol,
+                problema=problema,
+                aula_por_id=aula_por_id,
                 ids_remover=[id_a],
             )
             removidas.extend(novos)
@@ -1066,6 +1083,7 @@ def janelas_professor_destroy(
 # =====================================================================
 # 15. sobrecarga_professor_destroy (específico do projeto)
 # =====================================================================
+
 
 def sobrecarga_professor_destroy(
     *,
@@ -1096,19 +1114,22 @@ def sobrecarga_professor_destroy(
             pen_prof[prof] = _coletar_escalar(dados)
     if not pen_prof:
         return random_destroy(
-            sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
+            k=k,
+            rng=rng,
         )
 
-    professores = sorted(
-        pen_prof.keys(), key=lambda p: (-pen_prof[p], p)
-    )
+    professores = sorted(pen_prof.keys(), key=lambda p: (-pen_prof[p], p))
 
     removidas: List[str] = []
     while len(removidas) < k and professores:
         idx = _sortear_por_kappa(rng=rng, n_candidatos=len(professores), kappa=kappa)
         prof = professores.pop(idx)
         ids = [
-            id_a for id_a, al in sol.alocacoes.items()
+            id_a
+            for id_a, al in sol.alocacoes.items()
             if al.professor == prof and _eh_removivel(aula_por_id.get(id_a))
         ]
         rng.shuffle(ids)
@@ -1116,7 +1137,9 @@ def sobrecarga_professor_destroy(
             if len(removidas) >= k:
                 break
             novos = _remover_ids(
-                sol=sol, problema=problema, aula_por_id=aula_por_id,
+                sol=sol,
+                problema=problema,
+                aula_por_id=aula_por_id,
                 ids_remover=[id_a],
             )
             removidas.extend(novos)
@@ -1126,6 +1149,7 @@ def sobrecarga_professor_destroy(
 # =====================================================================
 # 16. optativas_turno_destroy (específico do projeto)
 # =====================================================================
+
 
 def optativas_turno_destroy(
     *,
@@ -1172,15 +1196,25 @@ def optativas_turno_destroy(
     if len(escolhidos) < k:
         # completa com random_destroy
         extra = random_destroy(
-            sol=sol, problema=problema, aula_por_id=aula_por_id,
-            k=k - len(escolhidos), rng=rng,
+            sol=sol,
+            problema=problema,
+            aula_por_id=aula_por_id,
+            k=k - len(escolhidos),
+            rng=rng,
         )
-        return _remover_ids(
-            sol=sol, problema=problema, aula_por_id=aula_por_id,
-            ids_remover=escolhidos,
-        ) + extra
+        return (
+            _remover_ids(
+                sol=sol,
+                problema=problema,
+                aula_por_id=aula_por_id,
+                ids_remover=escolhidos,
+            )
+            + extra
+        )
     return _remover_ids(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
         ids_remover=escolhidos,
     )
 
@@ -1246,10 +1280,7 @@ def _worst_por_soft_destroy(
     if not candidatos:
         return []
 
-    amostra = (
-        candidatos if len(candidatos) <= sample_size
-        else rng.sample(candidatos, sample_size)
-    )
+    amostra = candidatos if len(candidatos) <= sample_size else rng.sample(candidatos, sample_size)
     _, base_custos, _, _ = avaliador.avaliar_soft(sol)
     base = float(base_custos.get(nome_soft, 0.0))
 
@@ -1272,7 +1303,9 @@ def _worst_por_soft_destroy(
     impactos.sort(key=lambda x: (x[0], x[1]))
     ids_escolhidos = [id_a for _, id_a in impactos[: min(k, len(impactos))]]
     return _remover_ids(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
         ids_remover=ids_escolhidos,
     )
 
@@ -1290,9 +1323,14 @@ def worst_estabilidade_sala_destroy(
 ) -> List[str]:
     """``worst_destroy`` dirigido à soft ``estabilidade_sala``."""
     return _worst_por_soft_destroy(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
-        avaliador=avaliador, nome_soft="estabilidade_sala",
-        k=k, rng=rng, sample_size=sample_size,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        avaliador=avaliador,
+        nome_soft="estabilidade_sala",
+        k=k,
+        rng=rng,
+        sample_size=sample_size,
     )
 
 
@@ -1309,9 +1347,14 @@ def worst_janelas_professor_destroy(
 ) -> List[str]:
     """``worst_destroy`` dirigido à soft ``janelas_professor`` (v1/v2/v3)."""
     return _worst_por_soft_destroy(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
-        avaliador=avaliador, nome_soft="janelas_professor",
-        k=k, rng=rng, sample_size=sample_size,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        avaliador=avaliador,
+        nome_soft="janelas_professor",
+        k=k,
+        rng=rng,
+        sample_size=sample_size,
     )
 
 
@@ -1328,9 +1371,14 @@ def worst_estabilidade_horario_destroy(
 ) -> List[str]:
     """``worst_destroy`` dirigido à soft ``estabilidade_horario``."""
     return _worst_por_soft_destroy(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
-        avaliador=avaliador, nome_soft="estabilidade_horario",
-        k=k, rng=rng, sample_size=sample_size,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        avaliador=avaliador,
+        nome_soft="estabilidade_horario",
+        k=k,
+        rng=rng,
+        sample_size=sample_size,
     )
 
 
@@ -1347,9 +1395,14 @@ def worst_compactacao_curriculo_destroy(
 ) -> List[str]:
     """``worst_destroy`` dirigido à soft ``compactacao_curriculo``."""
     return _worst_por_soft_destroy(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
-        avaliador=avaliador, nome_soft="compactacao_curriculo",
-        k=k, rng=rng, sample_size=sample_size,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        avaliador=avaliador,
+        nome_soft="compactacao_curriculo",
+        k=k,
+        rng=rng,
+        sample_size=sample_size,
     )
 
 
@@ -1366,9 +1419,14 @@ def worst_optativas_turno_destroy(
 ) -> List[str]:
     """``worst_destroy`` dirigido à soft ``optativas_turno``."""
     return _worst_por_soft_destroy(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
-        avaliador=avaliador, nome_soft="optativas_turno",
-        k=k, rng=rng, sample_size=sample_size,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        avaliador=avaliador,
+        nome_soft="optativas_turno",
+        k=k,
+        rng=rng,
+        sample_size=sample_size,
     )
 
 
@@ -1385,9 +1443,14 @@ def worst_sobrecarga_professor_destroy(
 ) -> List[str]:
     """``worst_destroy`` dirigido à soft ``sobrecarga_professor``."""
     return _worst_por_soft_destroy(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
-        avaliador=avaliador, nome_soft="sobrecarga_professor",
-        k=k, rng=rng, sample_size=sample_size,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        avaliador=avaliador,
+        nome_soft="sobrecarga_professor",
+        k=k,
+        rng=rng,
+        sample_size=sample_size,
     )
 
 
@@ -1427,51 +1490,29 @@ DESTROY_OPS_DISPONIVEIS = (
 
 # Descrição curta de cada operador (para registro em ``DESTROY_OPERATOR_STATES``).
 DESCRICOES_DESTROY: Dict[str, str] = {
-    "random_destroy":
-        "Remove n aulas escolhidas uniformemente. Baseline de exploração.",
-    "worst_destroy":
-        "Amostra aulas, avalia delta da FO e remove as de maior impacto (variante por aula).",
-    "worst_curso_destroy":
-        "Ordena cursos por penalidade soft e remove o pior via roleta κ (fiel ao artigo).",
-    "related_destroy":
-        "Shaw 1998: remove aulas similares à semente (estudantes + conflitos compartilhados).",
-    "random_penalty_destroy":
-        "Sorteia entre aulas de cursos com soma de penalidades > 0.",
-    "random_period_destroy":
-        "Remove todas as aulas de (dia, período) sorteados aleatoriamente.",
-    "room_day_destroy":
-        "Remove todas as aulas de (sala, dia) sorteados aleatoriamente.",
-    "isolation_capacity_destroy":
-        "Foca em aulas isoladas no currículo (sem vizinho no período ±1).",
-    "spread_stability_destroy":
-        "Cursos com pior (estabilidade_horario + estabilidade_sala) — adaptação.",
-    "curriculum_destroy":
-        "Currículos com pior compactacao_curriculo → remove todas as suas aulas.",
-    "teacher_destroy":
-        "Sorteia professor e remove todas as suas aulas.",
-    "unassigned_focused_destroy":
-        "Remove aulas que bloqueiam aulas atualmente não alocadas.",
-    "worst_turno_destroy":
-        "Turno (matutino/vespertino/noturno) com pior penalidade total — remove aulas dele.",
-    "janelas_professor_destroy":
-        "Professores com mais janelas — remove aulas extremas do dia (primeira/última).",
-    "sobrecarga_professor_destroy":
-        "Professores mais sobrecarregados — remove suas aulas (dupla jornada, etc.).",
-    "optativas_turno_destroy":
-        "Optativas alocadas em turno diferente do esperado pelo currículo.",
+    "random_destroy": "Remove n aulas escolhidas uniformemente. Baseline de exploração.",
+    "worst_destroy": "Amostra aulas, avalia delta da FO e remove as de maior impacto (variante por aula).",
+    "worst_curso_destroy": "Ordena cursos por penalidade soft e remove o pior via roleta κ (fiel ao artigo).",
+    "related_destroy": "Shaw 1998: remove aulas similares à semente (estudantes + conflitos compartilhados).",
+    "random_penalty_destroy": "Sorteia entre aulas de cursos com soma de penalidades > 0.",
+    "random_period_destroy": "Remove todas as aulas de (dia, período) sorteados aleatoriamente.",
+    "room_day_destroy": "Remove todas as aulas de (sala, dia) sorteados aleatoriamente.",
+    "isolation_capacity_destroy": "Foca em aulas isoladas no currículo (sem vizinho no período ±1).",
+    "spread_stability_destroy": "Cursos com pior (estabilidade_horario + estabilidade_sala) — adaptação.",
+    "curriculum_destroy": "Currículos com pior compactacao_curriculo → remove todas as suas aulas.",
+    "teacher_destroy": "Sorteia professor e remove todas as suas aulas.",
+    "unassigned_focused_destroy": "Remove aulas que bloqueiam aulas atualmente não alocadas.",
+    "worst_turno_destroy": "Turno (matutino/vespertino/noturno) com pior penalidade total — remove aulas dele.",
+    "janelas_professor_destroy": "Professores com mais janelas — remove aulas extremas do dia (primeira/última).",
+    "sobrecarga_professor_destroy": "Professores mais sobrecarregados — remove suas aulas (dupla jornada, etc.).",
+    "optativas_turno_destroy": "Optativas alocadas em turno diferente do esperado pelo currículo.",
     # Família worst_<soft>_destroy — worst_destroy dirigido a uma soft.
-    "worst_estabilidade_sala_destroy":
-        "worst_destroy dirigido à soft estabilidade_sala (impacto por aula).",
-    "worst_janelas_professor_destroy":
-        "worst_destroy dirigido à soft janelas_professor (impacto por aula).",
-    "worst_estabilidade_horario_destroy":
-        "worst_destroy dirigido à soft estabilidade_horario (impacto por aula).",
-    "worst_compactacao_curriculo_destroy":
-        "worst_destroy dirigido à soft compactacao_curriculo (impacto por aula).",
-    "worst_optativas_turno_destroy":
-        "worst_destroy dirigido à soft optativas_turno (impacto por aula).",
-    "worst_sobrecarga_professor_destroy":
-        "worst_destroy dirigido à soft sobrecarga_professor (impacto por aula).",
+    "worst_estabilidade_sala_destroy": "worst_destroy dirigido à soft estabilidade_sala (impacto por aula).",
+    "worst_janelas_professor_destroy": "worst_destroy dirigido à soft janelas_professor (impacto por aula).",
+    "worst_estabilidade_horario_destroy": "worst_destroy dirigido à soft estabilidade_horario (impacto por aula).",
+    "worst_compactacao_curriculo_destroy": "worst_destroy dirigido à soft compactacao_curriculo (impacto por aula).",
+    "worst_optativas_turno_destroy": "worst_destroy dirigido à soft optativas_turno (impacto por aula).",
+    "worst_sobrecarga_professor_destroy": "worst_destroy dirigido à soft sobrecarga_professor (impacto por aula).",
 }
 
 
@@ -1497,28 +1538,39 @@ def aplicar_destroy(
     a função correspondente, repassando hiperparâmetros pertinentes.
     """
     kwargs_comuns = dict(
-        sol=sol, problema=problema, aula_por_id=aula_por_id,
-        k=k, rng=rng,
+        sol=sol,
+        problema=problema,
+        aula_por_id=aula_por_id,
+        k=k,
+        rng=rng,
     )
 
     if nome == "random_destroy":
         return random_destroy(**kwargs_comuns)
     if nome == "worst_destroy":
         return worst_destroy(
-            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+            avaliador=avaliador,
+            sample_size=worst_sample_size,
+            **kwargs_comuns,
         )
     if nome == "worst_curso_destroy":
         return worst_curso_destroy(
-            avaliador=avaliador, kappa=kappa, **kwargs_comuns,
+            avaliador=avaliador,
+            kappa=kappa,
+            **kwargs_comuns,
         )
     if nome == "related_destroy":
         return related_destroy(
-            aulas=aulas, beta=beta, kappa=kappa,
-            conflitos_por_par=conflitos_por_par, **kwargs_comuns,
+            aulas=aulas,
+            beta=beta,
+            kappa=kappa,
+            conflitos_por_par=conflitos_por_par,
+            **kwargs_comuns,
         )
     if nome == "random_penalty_destroy":
         return random_penalty_destroy(
-            avaliador=avaliador, **kwargs_comuns,
+            avaliador=avaliador,
+            **kwargs_comuns,
         )
     if nome == "random_period_destroy":
         return random_period_destroy(**kwargs_comuns)
@@ -1528,59 +1580,84 @@ def aplicar_destroy(
         return isolation_capacity_destroy(kappa=kappa, **kwargs_comuns)
     if nome == "spread_stability_destroy":
         return spread_stability_destroy(
-            avaliador=avaliador, kappa=kappa, **kwargs_comuns,
+            avaliador=avaliador,
+            kappa=kappa,
+            **kwargs_comuns,
         )
     if nome == "curriculum_destroy":
         return curriculum_destroy(
-            avaliador=avaliador, kappa=kappa, **kwargs_comuns,
+            avaliador=avaliador,
+            kappa=kappa,
+            **kwargs_comuns,
         )
     if nome == "teacher_destroy":
         return teacher_destroy(**kwargs_comuns)
     if nome == "unassigned_focused_destroy":
         return unassigned_focused_destroy(
-            aulas=aulas, doms=doms, **kwargs_comuns,
+            aulas=aulas,
+            doms=doms,
+            **kwargs_comuns,
         )
     if nome == "worst_turno_destroy":
         return worst_turno_destroy(
-            avaliador=avaliador, kappa=kappa, **kwargs_comuns,
+            avaliador=avaliador,
+            kappa=kappa,
+            **kwargs_comuns,
         )
     if nome == "janelas_professor_destroy":
         return janelas_professor_destroy(
-            avaliador=avaliador, kappa=kappa, **kwargs_comuns,
+            avaliador=avaliador,
+            kappa=kappa,
+            **kwargs_comuns,
         )
     if nome == "sobrecarga_professor_destroy":
         return sobrecarga_professor_destroy(
-            avaliador=avaliador, kappa=kappa, **kwargs_comuns,
+            avaliador=avaliador,
+            kappa=kappa,
+            **kwargs_comuns,
         )
     if nome == "optativas_turno_destroy":
         return optativas_turno_destroy(
-            avaliador=avaliador, **kwargs_comuns,
+            avaliador=avaliador,
+            **kwargs_comuns,
         )
 
     # ---- Família worst_<soft>_destroy (uma versão por soft) ----
     if nome == "worst_estabilidade_sala_destroy":
         return worst_estabilidade_sala_destroy(
-            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+            avaliador=avaliador,
+            sample_size=worst_sample_size,
+            **kwargs_comuns,
         )
     if nome == "worst_janelas_professor_destroy":
         return worst_janelas_professor_destroy(
-            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+            avaliador=avaliador,
+            sample_size=worst_sample_size,
+            **kwargs_comuns,
         )
     if nome == "worst_estabilidade_horario_destroy":
         return worst_estabilidade_horario_destroy(
-            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+            avaliador=avaliador,
+            sample_size=worst_sample_size,
+            **kwargs_comuns,
         )
     if nome == "worst_compactacao_curriculo_destroy":
         return worst_compactacao_curriculo_destroy(
-            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+            avaliador=avaliador,
+            sample_size=worst_sample_size,
+            **kwargs_comuns,
         )
     if nome == "worst_optativas_turno_destroy":
         return worst_optativas_turno_destroy(
-            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+            avaliador=avaliador,
+            sample_size=worst_sample_size,
+            **kwargs_comuns,
         )
     if nome == "worst_sobrecarga_professor_destroy":
         return worst_sobrecarga_professor_destroy(
-            avaliador=avaliador, sample_size=worst_sample_size, **kwargs_comuns,
+            avaliador=avaliador,
+            sample_size=worst_sample_size,
+            **kwargs_comuns,
         )
 
     raise ValueError(f"Operador de destruição desconhecido: {nome!r}")

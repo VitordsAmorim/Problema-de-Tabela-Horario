@@ -13,6 +13,7 @@ Hoje o ALNS oferece três modos (config ``SELECAO_OPERADOR``):
   do GRASP com α reativo (Prais & Ribeiro 2000; adaptação de Souza, 2024) —
   implementada aqui em :mod:`grasp_reativo`.
 """
+
 from timetable.solver.selecao.grasp_reativo import SelecaoGraspReativa
 
 __all__ = ["SelecaoGraspReativa"]

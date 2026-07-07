@@ -26,16 +26,17 @@ Adaptações ao porte do problema do projeto
 - ``δ`` (destroy decrease) preservado em 3, conforme artigo.
 - ``α`` (penalidade inviabilidade) preservado em 1.001.
 """
+
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
 from typing import Dict, Optional, Sequence
 
-
 # =====================================================================
 # 1. Destroy limit decrescente
 # =====================================================================
+
 
 @dataclass
 class DestroyLimitDecrescente:
@@ -59,6 +60,7 @@ class DestroyLimitDecrescente:
         iters_esperadas: m, número total esperado de iterações.
         ativo: se False, n_max permanece constante (== n_max_inicial).
     """
+
     n_max_inicial: int
     delta: int = 3
     iters_esperadas: int = 10_000
@@ -80,7 +82,7 @@ class DestroyLimitDecrescente:
         if not self.ativo or iteracao <= 0:
             return self.n_max_inicial
         piso = max(1, self.n_max_inicial // self.delta)
-        decremento = iteracao ** self._expoente
+        decremento = iteracao**self._expoente
         return max(piso, int(self.n_max_inicial - decremento))
 
     def restaurar_inicial(self) -> None:
@@ -93,6 +95,7 @@ class DestroyLimitDecrescente:
 # =====================================================================
 # 2. Penalidade adaptativa para inviabilidade
 # =====================================================================
+
 
 @dataclass
 class PenalidadeInviabAdaptativa:
@@ -110,6 +113,7 @@ class PenalidadeInviabAdaptativa:
         alpha: fator multiplicativo de ajuste (1.001 conforme artigo).
         ativo: se False, retorna sempre p_inicial.
     """
+
     p_inicial: float
     p_max: float
     alpha: float = 1.001
@@ -136,6 +140,7 @@ class PenalidadeInviabAdaptativa:
 # 3. Normalizador de pesos pelo tempo computacional médio
 # =====================================================================
 
+
 @dataclass
 class TempoOperadorTracker:
     """
@@ -149,14 +154,13 @@ class TempoOperadorTracker:
     (no artigo: 2-stage best). Aqui, usamos best_insertion_repair como
     análogo (também caro).
     """
+
     tempo_total_por_op: Dict[str, float] = field(default_factory=dict)
     chamadas_por_op: Dict[str, int] = field(default_factory=dict)
     tempo_medio_por_op: Dict[str, float] = field(default_factory=dict)
 
     def registrar(self, nome_op: str, duracao_s: float) -> None:
-        self.tempo_total_por_op[nome_op] = (
-            self.tempo_total_por_op.get(nome_op, 0.0) + duracao_s
-        )
+        self.tempo_total_por_op[nome_op] = self.tempo_total_por_op.get(nome_op, 0.0) + duracao_s
         self.chamadas_por_op[nome_op] = self.chamadas_por_op.get(nome_op, 0) + 1
 
     def finalizar_segmento(self, reaction_factor: float) -> None:
@@ -185,9 +189,7 @@ class TempoOperadorTracker:
         t = self.tempo_medio_por_op.get(nome_referencia)
         return t if (t is not None and t > 1e-9) else None
 
-    def fator_normalizacao(
-        self, nome_op: str, nome_referencia: str
-    ) -> float:
+    def fator_normalizacao(self, nome_op: str, nome_referencia: str) -> float:
         """
         Retorna t_ref / t_j (≥ 1 se o operador for mais barato que a referência).
         Retorna 1.0 se faltar informação.
@@ -202,6 +204,7 @@ class TempoOperadorTracker:
 # =====================================================================
 # 4. Reheater — combina reheat de temperatura + restauração destroy
 # =====================================================================
+
 
 @dataclass
 class Reheater:
@@ -222,6 +225,7 @@ class Reheater:
         temperatura_alvo: T_end (limite inferior).
         ativo: se False, nunca dispara.
     """
+
     reheat_iters: int
     psi: float = 0.04
     temperatura_alvo: float = 0.02
@@ -258,6 +262,7 @@ class Reheater:
 # 5. Helpers de parametrização
 # =====================================================================
 
+
 def estimar_p_max(
     *,
     pesos_soft: Dict[str, float],
@@ -283,10 +288,7 @@ def estimar_p_max(
     Returns:
         p_max ≥ 1.0.
     """
-    soma = sum(
-        float(pesos_soft.get(nome, 1.0))
-        for nome in componentes_relevantes
-    )
+    soma = sum(float(pesos_soft.get(nome, 1.0)) for nome in componentes_relevantes)
     return max(1.0, soma * fator_seguranca)
 
 

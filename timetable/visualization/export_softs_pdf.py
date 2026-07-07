@@ -5,18 +5,18 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
-
 
 # ---------------------------------------------------------------------------
 # Helpers de renderização
 # ---------------------------------------------------------------------------
 
-_COR_HEADER     = "#2F5496"
-_COR_TOTAL      = "#D6E4F0"
-_COR_LINHA_PAR  = "#EBF3FB"
+_COR_HEADER = "#2F5496"
+_COR_TOTAL = "#D6E4F0"
+_COR_LINHA_PAR = "#EBF3FB"
 _COR_LINHA_IMPAR = "#FFFFFF"
 
 
@@ -64,12 +64,14 @@ def _fig_tabela(
     bottom_frac = 0.02
 
     if descricao:
-        desc_ratio  = desc_h  / (desc_h + table_h)
+        desc_ratio = desc_h / (desc_h + table_h)
         table_ratio = table_h / (desc_h + table_h)
         gs = fig.add_gridspec(
-            2, 1,
+            2,
+            1,
             height_ratios=[desc_ratio, table_ratio],
-            top=top_frac, bottom=bottom_frac,
+            top=top_frac,
+            bottom=bottom_frac,
             hspace=0.05,
         )
 
@@ -77,10 +79,14 @@ def _fig_tabela(
         ax_desc = fig.add_subplot(gs[0])
         ax_desc.axis("off")
         ax_desc.text(
-            0.5, 0.5,
+            0.5,
+            0.5,
             wrapped,
-            ha="center", va="center",
-            fontsize=9, style="italic", color="#444444",
+            ha="center",
+            va="center",
+            fontsize=9,
+            style="italic",
+            color="#444444",
             transform=ax_desc.transAxes,
             multialignment="center",
         )
@@ -93,8 +99,15 @@ def _fig_tabela(
     ax.axis("off")
 
     if not linhas:
-        ax.text(0.5, 0.5, "Nenhuma violação registrada.", ha="center",
-                va="center", fontsize=11, color="gray")
+        ax.text(
+            0.5,
+            0.5,
+            "Nenhuma violação registrada.",
+            ha="center",
+            va="center",
+            fontsize=11,
+            color="gray",
+        )
         return fig
 
     table = ax.table(
@@ -157,6 +170,7 @@ def _pct(valor: float, total: float) -> str:
 # Página 1 — Resumo da FO
 # ---------------------------------------------------------------------------
 
+
 def _pagina_resumo(
     pdf: PdfPages,
     soft_custos: Dict[str, float],
@@ -171,18 +185,20 @@ def _pagina_resumo(
 
     for comp in componentes:
         custo = float(soft_custos.get(comp, 0.0))
-        pen   = float(soft_penalidades.get(comp, 0.0))
-        peso  = float(pesos_soft.get(comp, 1.0))
+        pen = float(soft_penalidades.get(comp, 0.0))
+        peso = float(pesos_soft.get(comp, 1.0))
         linhas.append([comp, _fmt(peso), _fmt(pen), _fmt(custo), _pct(custo, objetivo)])
 
     # Linha de total
-    linhas.append([
-        "TOTAL",
-        "—",
-        _fmt(sum(float(v) for v in soft_penalidades.values())),
-        _fmt(objetivo),
-        "100%",
-    ])
+    linhas.append(
+        [
+            "TOTAL",
+            "—",
+            _fmt(sum(float(v) for v in soft_penalidades.values())),
+            _fmt(objetivo),
+            "100%",
+        ]
+    )
 
     titulo = f"Análise da Função Objetivo — {nome_construtivo.upper()}   (FO = {_fmt(objetivo)})"
     fig = _fig_tabela(titulo, colunas, linhas, col_widths=[0.28, 0.10, 0.16, 0.22, 0.12])
@@ -199,6 +215,7 @@ _DESC_ESTABILIDADE_SALA = (
     "incentivando a concentração de todas as aulas em uma única sala."
 )
 
+
 def _pagina_estabilidade_sala(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     por_curso = detalhe.get("por_curso") or {}
     total_pen = sum(float(v.get("penalidade", 0.0)) for v in por_curso.values())
@@ -213,16 +230,19 @@ def _pagina_estabilidade_sala(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
         if pen == 0:
             continue
         salas = info.get("salas_distintas") or []
-        linhas.append([
-            curso,
-            str(info.get("qtd_salas", len(salas))),
-            ", ".join(str(s) for s in salas),
-            _fmt(pen),
-        ])
+        linhas.append(
+            [
+                curso,
+                str(info.get("qtd_salas", len(salas))),
+                ", ".join(str(s) for s in salas),
+                _fmt(pen),
+            ]
+        )
 
     fig = _fig_tabela(
         "Estabilidade de Sala — detalhe por curso",
-        colunas, linhas,
+        colunas,
+        linhas,
         descricao=_DESC_ESTABILIDADE_SALA,
     )
     _salvar(pdf, fig)
@@ -239,6 +259,7 @@ _DESC_ESTABILIDADE_HORARIO = (
     "incentivando a regularidade do horário da disciplina ao longo da semana."
 )
 
+
 def _pagina_estabilidade_horario(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     por_curso = detalhe.get("por_curso") or {}
     total_pen = float(detalhe.get("penalidade_total", 0.0))
@@ -253,16 +274,19 @@ def _pagina_estabilidade_horario(pdf: PdfPages, detalhe: Dict[str, Any]) -> None
         if pen == 0:
             continue
         periodos = info.get("periodos") or []
-        linhas.append([
-            curso,
-            ", ".join(str(p) for p in periodos),
-            str(info.get("periodo_modal", "—")),
-            _fmt(pen),
-        ])
+        linhas.append(
+            [
+                curso,
+                ", ".join(str(p) for p in periodos),
+                str(info.get("periodo_modal", "—")),
+                _fmt(pen),
+            ]
+        )
 
     fig = _fig_tabela(
         "Estabilidade de Horário — detalhe por curso",
-        colunas, linhas,
+        colunas,
+        linhas,
         descricao=_DESC_ESTABILIDADE_HORARIO,
     )
     _salvar(pdf, fig)
@@ -300,6 +324,7 @@ _DESC_JANELAS = {
     ),
 }
 
+
 def _pagina_janelas_professor(
     pdf: PdfPages,
     detalhe: Dict[str, Any],
@@ -329,13 +354,15 @@ def _pagina_janelas_professor(
             if gaps == 0:
                 continue
             periodos = dados.get("periodos") or []
-            linhas_dados.append([
-                prof,
-                str(dia),
-                ", ".join(str(p) for p in periodos),
-                str(gaps),
-                _fmt(float(gaps)),
-            ])
+            linhas_dados.append(
+                [
+                    prof,
+                    str(dia),
+                    ", ".join(str(p) for p in periodos),
+                    str(gaps),
+                    _fmt(float(gaps)),
+                ]
+            )
 
     if total_pen == 0:
         return
@@ -349,7 +376,8 @@ def _pagina_janelas_professor(
 
     fig = _fig_tabela(
         f"Janelas de Professor — detalhe por dia  [{variante_janelas.upper()} — {nome_variante}]",
-        colunas, linhas,
+        colunas,
+        linhas,
         descricao=descricao,
     )
     _salvar(pdf, fig)
@@ -366,6 +394,7 @@ _DESC_COMPACTACAO_CURRICULO = (
     "Cada aula isolada gera 1 ponto de penalidade, incentivando blocos contínuos de aulas por currículo."
 )
 
+
 def _pagina_compactacao_curriculo(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     por_cur = detalhe.get("por_curriculo") or {}
     total_pen = 0.0
@@ -377,15 +406,17 @@ def _pagina_compactacao_curriculo(pdf: PdfPages, detalhe: Dict[str, Any]) -> Non
             if pen == 0:
                 continue
             total_pen += pen
-            periodos  = dados.get("periodos") or []
-            isoladas  = dados.get("isoladas") or []
-            linhas_dados.append([
-                cur,
-                str(dia),
-                ", ".join(str(p) for p in periodos),
-                ", ".join(str(p) for p in isoladas),
-                _fmt(pen),
-            ])
+            periodos = dados.get("periodos") or []
+            isoladas = dados.get("isoladas") or []
+            linhas_dados.append(
+                [
+                    cur,
+                    str(dia),
+                    ", ".join(str(p) for p in periodos),
+                    ", ".join(str(p) for p in isoladas),
+                    _fmt(pen),
+                ]
+            )
 
     if total_pen == 0:
         return
@@ -395,7 +426,8 @@ def _pagina_compactacao_curriculo(pdf: PdfPages, detalhe: Dict[str, Any]) -> Non
 
     fig = _fig_tabela(
         "Compactação de Currículo — detalhe por dia",
-        colunas, linhas,
+        colunas,
+        linhas,
         descricao=_DESC_COMPACTACAO_CURRICULO,
     )
     _salvar(pdf, fig)
@@ -412,6 +444,7 @@ _DESC_OPTATIVAS_TURNO = (
     "incentivando que optativas sejam oferecidas no mesmo turno das demais disciplinas do currículo."
 )
 
+
 def _pagina_optativas_turno(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     violacoes = detalhe.get("violacoes") or []
     total_pen = sum(float(v.get("penalidade", 0.0)) for v in violacoes)
@@ -426,18 +459,21 @@ def _pagina_optativas_turno(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
         if pen == 0:
             continue
         turnos = v.get("turnos_preferidos") or []
-        linhas.append([
-            str(v.get("curriculo", "—")),
-            str(v.get("id_aula", "—")),
-            str(v.get("dia", "—")),
-            str(v.get("horario", "—")),
-            ", ".join(str(t) for t in turnos),
-            _fmt(pen),
-        ])
+        linhas.append(
+            [
+                str(v.get("curriculo", "—")),
+                str(v.get("id_aula", "—")),
+                str(v.get("dia", "—")),
+                str(v.get("horario", "—")),
+                ", ".join(str(t) for t in turnos),
+                _fmt(pen),
+            ]
+        )
 
     fig = _fig_tabela(
         "Optativas Fora do Turno Preferido",
-        colunas, linhas,
+        colunas,
+        linhas,
         descricao=_DESC_OPTATIVAS_TURNO,
     )
     _salvar(pdf, fig)
@@ -456,6 +492,7 @@ _DESC_SOBRECARGA_PROFESSOR = (
     "Cada ocorrência de qualquer dos dois padrões gera 1 ponto de penalidade."
 )
 
+
 def _pagina_sobrecarga_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None:
     """
     Exibe penalizações de sobrecarga: transições noturno→matutino entre dias
@@ -472,24 +509,28 @@ def _pagina_sobrecarga_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None
         total_pen += pen_prof
 
         for oc in info.get("transicao_noturno_matutino") or []:
-            linhas_dados.append([
-                prof,
-                "Transição Not→Mat",
-                f"dia {oc['dia_noturno']} → dia {oc['dia_matutino']}",
-                f"Not: {oc.get('periodos_not', [])}",
-                f"Mat: {oc.get('periodos_mat', [])}",
-                _fmt(1.0),
-            ])
+            linhas_dados.append(
+                [
+                    prof,
+                    "Transição Not→Mat",
+                    f"dia {oc['dia_noturno']} → dia {oc['dia_matutino']}",
+                    f"Not: {oc.get('periodos_not', [])}",
+                    f"Mat: {oc.get('periodos_mat', [])}",
+                    _fmt(1.0),
+                ]
+            )
 
         for oc in info.get("dupla_jornada") or []:
-            linhas_dados.append([
-                prof,
-                "Acúmulo Mat+Not",
-                f"dia {oc['dia']}",
-                f"Mat: {oc.get('periodos_mat', [])}",
-                f"Not: {oc.get('periodos_not', [])}",
-                _fmt(1.0),
-            ])
+            linhas_dados.append(
+                [
+                    prof,
+                    "Acúmulo Mat+Not",
+                    f"dia {oc['dia']}",
+                    f"Mat: {oc.get('periodos_mat', [])}",
+                    f"Not: {oc.get('periodos_not', [])}",
+                    _fmt(1.0),
+                ]
+            )
 
     if total_pen == 0:
         return
@@ -499,7 +540,8 @@ def _pagina_sobrecarga_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None
 
     fig = _fig_tabela(
         "Sobrecarga de Professor — Jornada Adversa (noturno→matutino e acúmulo mat+not)",
-        colunas, linhas,
+        colunas,
+        linhas,
         descricao=_DESC_SOBRECARGA_PROFESSOR,
     )
     _salvar(pdf, fig)
@@ -512,18 +554,19 @@ def _pagina_sobrecarga_professor(pdf: PdfPages, detalhe: Dict[str, Any]) -> None
 # Cada função recebe (pdf: PdfPages, detalhe: dict) e gera 0 ou 1 páginas.
 # Se a penalidade do componente for zero, a função retorna sem criar página.
 _FUNCOES_DETALHE: Dict[str, Any] = {
-    "compactacao_curriculo":  _pagina_compactacao_curriculo,
-    "estabilidade_horario":   _pagina_estabilidade_horario,
-    "estabilidade_sala":      _pagina_estabilidade_sala,
-    "janelas_professor":      _pagina_janelas_professor,
-    "optativas_turno":        _pagina_optativas_turno,
-    "sobrecarga_professor":   _pagina_sobrecarga_professor,
+    "compactacao_curriculo": _pagina_compactacao_curriculo,
+    "estabilidade_horario": _pagina_estabilidade_horario,
+    "estabilidade_sala": _pagina_estabilidade_sala,
+    "janelas_professor": _pagina_janelas_professor,
+    "optativas_turno": _pagina_optativas_turno,
+    "sobrecarga_professor": _pagina_sobrecarga_professor,
 }
 
 
 # ---------------------------------------------------------------------------
 # Ponto de entrada público
 # ---------------------------------------------------------------------------
+
 
 def exportar_pdf_analise_fo(
     res: Any,
@@ -548,18 +591,17 @@ def exportar_pdf_analise_fo(
     dir_pdf.mkdir(parents=True, exist_ok=True)
     caminho = dir_pdf / "03_analise_fo.pdf"
 
-    soft_custos      = getattr(res, "soft_custos", {}) or {}
+    soft_custos = getattr(res, "soft_custos", {}) or {}
     soft_penalidades = getattr(res, "soft_penalidades", {}) or {}
-    soft_detalhes    = getattr(res, "soft_detalhes", {}) or {}
-    objetivo         = float(getattr(res, "objetivo", 0.0))
+    soft_detalhes = getattr(res, "soft_detalhes", {}) or {}
+    objetivo = float(getattr(res, "objetivo", 0.0))
 
     # Ordem dos componentes: mesma usada na tabela resumo (sorted)
     componentes_ordenados = sorted(soft_custos)
 
     with PdfPages(str(caminho)) as pdf:
         # Página 1 — Resumo
-        _pagina_resumo(pdf, soft_custos, soft_penalidades, pesos_soft,
-                       objetivo, nome_construtivo)
+        _pagina_resumo(pdf, soft_custos, soft_penalidades, pesos_soft, objetivo, nome_construtivo)
 
         # Páginas de detalhe — mesma ordem da tabela resumo
         for comp in componentes_ordenados:
@@ -586,6 +628,7 @@ def exportar_pdf_analise_fo(
 # Comparativo ALNS — antes vs depois
 # ---------------------------------------------------------------------------
 
+
 def _fmt_delta(valor: float) -> str:
     v = float(valor)
     if v == int(v):
@@ -610,11 +653,11 @@ def exportar_pdf_comparativo_alns(
     dir_saida.mkdir(parents=True, exist_ok=True)
     caminho = dir_saida / "comparativo_alns.pdf"
 
-    custos_antes  = getattr(res_antes,  "soft_custos",      {}) or {}
-    custos_depois = getattr(res_depois, "soft_custos",      {}) or {}
-    fo_antes  = float(getattr(res_antes,  "objetivo", 0.0))
+    custos_antes = getattr(res_antes, "soft_custos", {}) or {}
+    custos_depois = getattr(res_depois, "soft_custos", {}) or {}
+    fo_antes = float(getattr(res_antes, "objetivo", 0.0))
     fo_depois = float(getattr(res_depois, "objetivo", 0.0))
-    ganho     = fo_antes - fo_depois
+    ganho = fo_antes - fo_depois
 
     componentes = sorted(set(custos_antes) | set(custos_depois))
 
@@ -622,11 +665,11 @@ def exportar_pdf_comparativo_alns(
     linhas: List[List[str]] = []
 
     for comp in componentes:
-        ca = float(custos_antes.get(comp,  0.0))
+        ca = float(custos_antes.get(comp, 0.0))
         cd = float(custos_depois.get(comp, 0.0))
         delta = ca - cd
-        peso  = float(pesos_soft.get(comp, 1.0))
-        pct   = f"{100.0 * delta / ca:.1f}%" if ca != 0.0 else "—"
+        peso = float(pesos_soft.get(comp, 1.0))
+        pct = f"{100.0 * delta / ca:.1f}%" if ca != 0.0 else "—"
         linhas.append([comp, _fmt(peso), _fmt(ca), _fmt(cd), _fmt_delta(delta), pct])
 
     pct_total = f"{100.0 * ganho / fo_antes:.1f}%" if fo_antes != 0.0 else "—"
@@ -640,7 +683,9 @@ def exportar_pdf_comparativo_alns(
 
     with PdfPages(str(caminho)) as pdf:
         fig = _fig_tabela(
-            titulo, colunas, linhas,
+            titulo,
+            colunas,
+            linhas,
             col_widths=[0.27, 0.07, 0.16, 0.16, 0.14, 0.14],
         )
         _salvar(pdf, fig)

@@ -54,6 +54,7 @@ Uso
 Este módulo depende apenas da biblioteca padrão + openpyxl (sem importar o solver),
 para poder rodar de forma isolada e barata.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -82,8 +83,13 @@ PESOS_ESCORE: Dict[str, float] = {
 
 # Colunas numéricas lidas dos CSVs.
 _NUM_COLS = (
-    "chamadas", "aceitos", "melhorias",
-    "taxa_melhora_pct", "ganho_fo_total", "ganho_fo_medio", "peso_final",
+    "chamadas",
+    "aceitos",
+    "melhorias",
+    "taxa_melhora_pct",
+    "ganho_fo_total",
+    "ganho_fo_medio",
+    "peso_final",
 )
 
 # Estilo
@@ -100,6 +106,7 @@ _BORDER = Border(left=_THIN, right=_THIN, top=_THIN, bottom=_THIN)
 # ---------------------------------------------------------------------------
 # Leitura / agregação
 # ---------------------------------------------------------------------------
+
 
 def _ler_csvs(padrao: str) -> List[Dict[str, object]]:
     """Lê todos os CSVs que casam com ``padrao`` e devolve as linhas parseadas."""
@@ -129,10 +136,16 @@ def _agregar_por_operador(linhas: Sequence[Dict[str, object]]) -> List[Dict[str,
     n_inst: Dict[str, int] = {}
     for r in linhas:
         op = str(r["operador"])
-        a = acc.setdefault(op, {
-            "chamadas": 0.0, "aceitos": 0.0, "melhorias": 0.0,
-            "ganho_fo_total": 0.0, "peso_soma": 0.0,
-        })
+        a = acc.setdefault(
+            op,
+            {
+                "chamadas": 0.0,
+                "aceitos": 0.0,
+                "melhorias": 0.0,
+                "ganho_fo_total": 0.0,
+                "peso_soma": 0.0,
+            },
+        )
         a["chamadas"] += float(r["chamadas"])
         a["aceitos"] += float(r["aceitos"])
         a["melhorias"] += float(r["melhorias"])
@@ -145,17 +158,19 @@ def _agregar_por_operador(linhas: Sequence[Dict[str, object]]) -> List[Dict[str,
         ch = a["chamadas"]
         mel = a["melhorias"]
         ni = max(n_inst[op], 1)
-        saida.append({
-            "operador": op,
-            "n_instancias": ni,
-            "chamadas": int(ch),
-            "aceitos": int(a["aceitos"]),
-            "melhorias": int(mel),
-            "taxa_melhora_pct": round(100.0 * mel / ch, 2) if ch else 0.0,
-            "ganho_fo_total": round(a["ganho_fo_total"], 4),
-            "ganho_fo_medio": round(a["ganho_fo_total"] / mel, 4) if mel else 0.0,
-            "peso_final_medio": round(a["peso_soma"] / ni, 6),
-        })
+        saida.append(
+            {
+                "operador": op,
+                "n_instancias": ni,
+                "chamadas": int(ch),
+                "aceitos": int(a["aceitos"]),
+                "melhorias": int(mel),
+                "taxa_melhora_pct": round(100.0 * mel / ch, 2) if ch else 0.0,
+                "ganho_fo_total": round(a["ganho_fo_total"], 4),
+                "ganho_fo_medio": round(a["ganho_fo_total"] / mel, 4) if mel else 0.0,
+                "peso_final_medio": round(a["peso_soma"] / ni, 6),
+            }
+        )
     return saida
 
 
@@ -176,8 +191,9 @@ def _ranquear(agregados: List[Dict[str, object]]) -> List[Dict[str, object]]:
         return []
 
     norm = {
-        met: _minmax([float(a[met if met != "peso_final" else "peso_final_medio"])
-                      for a in agregados])
+        met: _minmax(
+            [float(a[met if met != "peso_final" else "peso_final_medio"]) for a in agregados]
+        )
         for met in PESOS_ESCORE
     }
     for i, a in enumerate(agregados):
@@ -201,6 +217,7 @@ def _ranquear(agregados: List[Dict[str, object]]) -> List[Dict[str, object]]:
 # Escrita das abas
 # ---------------------------------------------------------------------------
 
+
 def _cabecalho(ws: Worksheet, colunas: Sequence[str], linha: int = 1) -> None:
     for j, nome in enumerate(colunas, start=1):
         c = ws.cell(row=linha, column=j, value=nome)
@@ -218,12 +235,25 @@ def _autolargura(ws: Worksheet, larguras: Dict[int, int]) -> None:
 
 def _aba_detalhe(wb: Workbook, titulo: str, linhas: Sequence[Dict[str, object]]) -> None:
     ws = wb.create_sheet(titulo)
-    cols = ["instancia", "operador", "chamadas", "aceitos", "melhorias",
-            "taxa_melhora_pct", "ganho_fo_total", "ganho_fo_medio", "peso_final"]
+    cols = [
+        "instancia",
+        "operador",
+        "chamadas",
+        "aceitos",
+        "melhorias",
+        "taxa_melhora_pct",
+        "ganho_fo_total",
+        "ganho_fo_medio",
+        "peso_final",
+    ]
     _cabecalho(ws, cols)
     if not linhas:
-        ws.cell(row=2, column=1, value="Sem dados ainda — rode o experimento "
-                "(python -m timetable.cli) na máquina Windows para gerar os CSVs.")
+        ws.cell(
+            row=2,
+            column=1,
+            value="Sem dados ainda — rode o experimento "
+            "(python -m timetable.cli) na máquina Windows para gerar os CSVs.",
+        )
         ws.cell(row=2, column=1).fill = _FILL_NOTE
         _autolargura(ws, {1: 18, 2: 30})
         return
@@ -239,19 +269,31 @@ def _aba_detalhe(wb: Workbook, titulo: str, linhas: Sequence[Dict[str, object]])
                 cell.number_format = "0.00"
             elif c == "peso_final":
                 cell.number_format = "0.000000"
-    _autolargura(ws, {1: 16, 2: 30, 3: 11, 4: 10, 5: 11,
-                      6: 17, 7: 15, 8: 15, 9: 13})
+    _autolargura(ws, {1: 16, 2: 30, 3: 11, 4: 10, 5: 11, 6: 17, 7: 15, 8: 15, 9: 13})
 
 
 def _aba_ranking(wb: Workbook, titulo: str, agregados: Sequence[Dict[str, object]]) -> None:
     ws = wb.create_sheet(titulo)
-    cols = ["posicao", "operador", "escore_eficiencia", "n_instancias",
-            "chamadas", "aceitos", "melhorias", "taxa_melhora_pct",
-            "ganho_fo_total", "ganho_fo_medio", "peso_final_medio"]
+    cols = [
+        "posicao",
+        "operador",
+        "escore_eficiencia",
+        "n_instancias",
+        "chamadas",
+        "aceitos",
+        "melhorias",
+        "taxa_melhora_pct",
+        "ganho_fo_total",
+        "ganho_fo_medio",
+        "peso_final_medio",
+    ]
     _cabecalho(ws, cols)
     if not agregados:
-        ws.cell(row=2, column=1, value="Sem dados ainda — gere os CSVs rodando o "
-                "experimento na máquina Windows.")
+        ws.cell(
+            row=2,
+            column=1,
+            value="Sem dados ainda — gere os CSVs rodando o " "experimento na máquina Windows.",
+        )
         ws.cell(row=2, column=1).fill = _FILL_NOTE
         _autolargura(ws, {1: 9, 2: 34})
         return
@@ -272,8 +314,7 @@ def _aba_ranking(wb: Workbook, titulo: str, agregados: Sequence[Dict[str, object
         elif r.get("posicao") == 2:
             for j in range(1, len(cols) + 1):
                 ws.cell(row=i, column=j).fill = _FILL_TOP2
-    _autolargura(ws, {1: 9, 2: 34, 3: 16, 4: 12, 5: 11, 6: 10,
-                      7: 11, 8: 17, 9: 15, 10: 15, 11: 17})
+    _autolargura(ws, {1: 9, 2: 34, 3: 16, 4: 12, 5: 11, 6: 10, 7: 11, 8: 17, 9: 15, 10: 15, 11: 17})
 
 
 def _aba_leia_me(wb: Workbook, n_destr_inst: int, n_rep_inst: int) -> None:
@@ -284,10 +325,16 @@ def _aba_leia_me(wb: Workbook, n_destr_inst: int, n_rep_inst: int) -> None:
         (f"Gerado em {datetime.now():%Y-%m-%d %H:%M}", None),
         ("", None),
         ("Fonte:", Font(bold=True)),
-        ("  outputs/analises/destrutivos/*__destrutivos.csv  "
-         f"({n_destr_inst} instância(s) encontrada(s))", None),
-        ("  outputs/analises/reparos/*__reparos.csv          "
-         f"({n_rep_inst} instância(s) encontrada(s))", None),
+        (
+            "  outputs/analises/destrutivos/*__destrutivos.csv  "
+            f"({n_destr_inst} instância(s) encontrada(s))",
+            None,
+        ),
+        (
+            "  outputs/analises/reparos/*__reparos.csv          "
+            f"({n_rep_inst} instância(s) encontrada(s))",
+            None,
+        ),
         ("", None),
         ("Escore de eficiência (0 a 1, maior é melhor):", Font(bold=True)),
         ("  Agrega por operador entre instâncias (soma de chamadas/aceitos/", None),
@@ -317,6 +364,7 @@ def _aba_leia_me(wb: Workbook, n_destr_inst: int, n_rep_inst: int) -> None:
 # ---------------------------------------------------------------------------
 # Orquestração
 # ---------------------------------------------------------------------------
+
 
 def gerar_avaliacao_xlsx(*, raiz: str = ".", saida: Optional[str] = None) -> str:
     """
@@ -350,11 +398,15 @@ def gerar_avaliacao_xlsx(*, raiz: str = ".", saida: Optional[str] = None) -> str
 
 
 def main(argv: Optional[Sequence[str]] = None) -> None:
-    p = argparse.ArgumentParser(description="Consolida CSVs de operadores do ALNS "
-                                            "numa planilha de avaliação/ranking.")
+    p = argparse.ArgumentParser(
+        description="Consolida CSVs de operadores do ALNS " "numa planilha de avaliação/ranking."
+    )
     p.add_argument("--raiz", default=".", help="raiz do projeto (contém outputs/).")
-    p.add_argument("--saida", default=None,
-                   help="caminho do .xlsx (default: outputs/analises/avaliacao_operadores.xlsx).")
+    p.add_argument(
+        "--saida",
+        default=None,
+        help="caminho do .xlsx (default: outputs/analises/avaliacao_operadores.xlsx).",
+    )
     args = p.parse_args(argv)
     caminho = gerar_avaliacao_xlsx(raiz=args.raiz, saida=args.saida)
     print(f"[avaliacao] planilha salva: {caminho}")

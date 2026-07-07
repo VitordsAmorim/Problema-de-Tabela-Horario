@@ -10,13 +10,13 @@ capacidade. A funcao recursos_eligiveis filtra o universo de recursos
 do problema mantendo so os compativeis com a aula em termos de tipo
 e capacidade - etapa essencial para limitar o dominio.
 """
+
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import List, Literal
 
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
-
 
 TipoRecurso = Literal["SALA", "LAB"]
 """
@@ -84,14 +84,10 @@ def recursos_eligiveis(problema: Problema, aula: Aula) -> List[Recurso]:
             Se `aula.tipo` não for um valor esperado ("S" ou "L").
     """
     if aula.tipo == "S":
-        candidatos = [
-            Recurso("SALA", cod, sala.capacidade)
-            for cod, sala in problema.salas.items()
-        ]
+        candidatos = [Recurso("SALA", cod, sala.capacidade) for cod, sala in problema.salas.items()]
     elif aula.tipo == "L":
         candidatos = [
-            Recurso("LAB", cod, lab.capacidade)
-            for cod, lab in problema.laboratorios.items()
+            Recurso("LAB", cod, lab.capacidade) for cod, lab in problema.laboratorios.items()
         ]
     else:
         raise ValueError(f"Tipo de aula inválido: {aula.tipo!r} em {aula.id_aula}")

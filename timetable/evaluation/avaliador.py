@@ -14,6 +14,7 @@ O parametro variante_janelas ("v1" | "v2" | "v3") seleciona qual das
 tres formulacoes da restricao de janelas do professor sera usada - util
 para experimentos comparativos.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -42,6 +43,7 @@ from timetable.evaluation.compactacao_curriculo import compactacao_curriculo
 
 from timetable.evaluation.optativas_turno import optativas_no_turno
 from timetable.evaluation.sobrecarga_professor import sobrecarga_professor
+
 
 @dataclass(frozen=True)
 class ResultadoAvaliacao:
@@ -159,9 +161,7 @@ class Avaliador:
             if salas_fixas_por_aula is not None:
                 sala_fixa = salas_fixas_por_aula.get(id_aula)
                 if sala_fixa is not None and rec != sala_fixa:
-                    viol.append(
-                        f"RFt5: Sala fixa | {id_aula} deveria ser {sala_fixa}, foi {rec}"
-                    )
+                    viol.append(f"RFt5: Sala fixa | {id_aula} deveria ser {sala_fixa}, foi {rec}")
 
             # RFt7: turno HARD (hoje você está usando como hard; ok manter por enquanto)
             turnos = getattr(aula, "turnos_curriculos", [])
@@ -189,7 +189,7 @@ class Avaliador:
 
         # 1) estabilidade de sala
         resultados.append(estabilidade_sala(sol, self.aula_por_id))
-        
+
         # 2) janelas por professor (variante configurada: v1=gaps, v2=isolada, v3=isolada_sem_dia_unico)
         resultados.append(self._fn_janelas(sol, self.aula_por_id, dias=self.problema.dias))
 
@@ -197,30 +197,35 @@ class Avaliador:
         resultados.append(estabilidade_horario(sol, self.aula_por_id))
 
         # 4) compactacao do curriculo
-        resultados.append(compactacao_curriculo(
-            sol,
-            self.aula_por_id,
-            dias=self.problema.dias,
-            horarios_por_dia=self.problema.horarios_por_dia,
+        resultados.append(
+            compactacao_curriculo(
+                sol,
+                self.aula_por_id,
+                dias=self.problema.dias,
+                horarios_por_dia=self.problema.horarios_por_dia,
             )
         )
 
         # 5) optativas no turno do currículo
-        resultados.append(optativas_no_turno(
-            sol,
-            self.problema,
-            self.aula_por_id,
-            penalidade_por_aula=1.0,
-        ))
+        resultados.append(
+            optativas_no_turno(
+                sol,
+                self.problema,
+                self.aula_por_id,
+                penalidade_por_aula=1.0,
+            )
+        )
 
         # 6) sobrecarga de professor (noturno→matutino consecutivo e dupla jornada)
-        resultados.append(sobrecarga_professor(
-            sol,
-            self.aula_por_id,
-            horarios_por_dia=self.problema.horarios_por_dia,
-            dias=self.problema.dias,
-            problema=self.problema,
-        ))
+        resultados.append(
+            sobrecarga_professor(
+                sol,
+                self.aula_por_id,
+                horarios_por_dia=self.problema.horarios_por_dia,
+                dias=self.problema.dias,
+                problema=self.problema,
+            )
+        )
 
         return combinar_softs(resultados, pesos_soft=self.pesos_soft)
 
@@ -232,7 +237,9 @@ class Avaliador:
 
         stats = {
             "total_aulas": len(self.aulas),
-            "alocadas": sol.total_alocadas() if hasattr(sol, "total_alocadas") else len(sol.alocacoes),
+            "alocadas": (
+                sol.total_alocadas() if hasattr(sol, "total_alocadas") else len(sol.alocacoes)
+            ),
         }
 
         return ResultadoAvaliacao(

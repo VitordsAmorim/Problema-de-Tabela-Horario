@@ -14,7 +14,7 @@ from timetable.models.aula_fixa import AulaFixa
 from timetable.models.constantes import DISPONIVEL, INDISPONIVEL
 
 # Estes módulos ainda vão ser portados depois
-from timetable.models.tsfo import TSFO          # equivalente da classe TSFO
+from timetable.models.tsfo import TSFO  # equivalente da classe TSFO
 from timetable.algorithms.variacao_fo import VariacaoFO  # equivalente de VariacaoFO
 
 
@@ -115,11 +115,7 @@ class Solucao:
         num_salas = len(problema.get_salas())
 
         self.matriz_alocacoes_disponiveis = [
-            [
-                [DISPONIVEL for _ in range(num_salas)]
-                for _ in range(horarios)
-            ]
-            for _ in range(dias)
+            [[DISPONIVEL for _ in range(num_salas)] for _ in range(horarios)] for _ in range(dias)
         ]
 
     def imprime_lista_aulas_nao_alocadas(self) -> None:
@@ -173,6 +169,7 @@ class Solucao:
 # ============================================================================
 # Funções auxiliares "static" do C++ como helpers de módulo em Python
 # ============================================================================
+
 
 def _marca_indisponibilidades_das_disciplinas(problema: Problema) -> None:
     """
@@ -240,8 +237,7 @@ def _verifica_se_todos_professores_estao_disponiveis_no_timeslot(
 
     for idx_prof in profs_disciplina:
         if (
-            professores[idx_prof]
-            .get_matriz_dia_horario_disponiveis(ts.get_dia(), ts.get_horario())
+            professores[idx_prof].get_matriz_dia_horario_disponiveis(ts.get_dia(), ts.get_horario())
             == INDISPONIVEL
         ):
             return False
@@ -273,7 +269,10 @@ def _aloca_aulas_fixas(problema: Problema, aulas_alocadas: List[Alocacao]) -> No
                 sala = salas[k]
                 if disciplina.get_qtd_alunos() <= sala.get_capacidade():
                     # verifica sala disponível no TS da aula fixa
-                    if sala.get_matriz_dia_horario_disponiveis(ts.get_dia(), ts.get_horario()) == DISPONIVEL:
+                    if (
+                        sala.get_matriz_dia_horario_disponiveis(ts.get_dia(), ts.get_horario())
+                        == DISPONIVEL
+                    ):
                         # verifica professores disponíveis
                         if _verifica_se_todos_professores_estao_disponiveis_no_timeslot(
                             problema, disciplina, ts
@@ -331,9 +330,7 @@ def _conta_qtd_timeslots_disponiveis(
                                 print("Curriculo nulo")
                             else:
                                 if (
-                                    curriculo.get_matriz_dia_horario_disponiveis(
-                                        dia, horario
-                                    )
+                                    curriculo.get_matriz_dia_horario_disponiveis(dia, horario)
                                     == DISPONIVEL
                                 ):
                                     disciplina.incrementa_qtd_time_slots_disponiveis()
@@ -369,9 +366,7 @@ def _aloca_aulas_nao_alocadas(
 
     while True:
         # 1) verifica disciplinas com aulas não alocadas
-        disciplinas_com_aulas_nao_alocadas = _preenche_disciplinas_com_aulas_nao_alocadas(
-            problema
-        )
+        disciplinas_com_aulas_nao_alocadas = _preenche_disciplinas_com_aulas_nao_alocadas(problema)
 
         if not disciplinas_com_aulas_nao_alocadas:
             break  # condição de parada
@@ -492,14 +487,10 @@ def _sorteia_time_slot_disponivel_disciplina(disciplina: Disciplina) -> TimeSlot
                 turno.get_horario_inicio(), turno.get_horario_fim()
             )
         else:
-            horario_sorteado = _gerar_numero_aleatorio(
-                0, disciplina.get_qtd_horarios() - 1
-            )
+            horario_sorteado = _gerar_numero_aleatorio(0, disciplina.get_qtd_horarios() - 1)
 
         if (
-            disciplina.get_matriz_dia_horario_disponiveis(
-                dia_sorteado, horario_sorteado
-            )
+            disciplina.get_matriz_dia_horario_disponiveis(dia_sorteado, horario_sorteado)
             == DISPONIVEL
         ):
             return TimeSlot(dia_sorteado, horario_sorteado)
@@ -534,7 +525,10 @@ def _retorna_time_slots_disponiveis_disciplina(
 
                 # verifica currículo
                 curriculo = disciplina.get_curriculo()
-                if curriculo.get_matriz_dia_horario_disponiveis(ts.get_dia(), ts.get_horario()) != DISPONIVEL:
+                if (
+                    curriculo.get_matriz_dia_horario_disponiveis(ts.get_dia(), ts.get_horario())
+                    != DISPONIVEL
+                ):
                     continue
 
                 # verifica professores

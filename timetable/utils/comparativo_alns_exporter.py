@@ -16,6 +16,7 @@ Saídas:
     - ``exportar_comparativo_alns_metodos`` → XLSX por instância.
     - ``imprimir_comparativo_alns_metodos`` → tabela no terminal.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -25,28 +26,27 @@ import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-
 # Colunas: (chave_no_dict, rótulo, formato_numérico_ou_None)
 _COLUNAS: Sequence[tuple] = (
-    ("instancia",              "Instância",           None),
-    ("variante",               "Variante",            None),
-    ("construtivo",            "Construtivo",         None),
-    ("fo_inicial",             "FO inicial",          "0.0000"),
-    ("sbpo_fo",                "SBPO FO",             "0.0000"),
-    ("proposto_fo",            "Proposto FO",         "0.0000"),
-    ("vencedor",               "Vencedor",            None),
-    ("dif_fo",                 "Δ (proposto−sbpo)",   "0.0000"),
-    ("dif_pct",                "Δ %",                 "0.00"),
-    ("sbpo_ganho",             "SBPO ganho",          "0.0000"),
-    ("proposto_ganho",         "Proposto ganho",      "0.0000"),
-    ("sbpo_iters",             "SBPO iters",          None),
-    ("proposto_iters",         "Proposto iters",      None),
-    ("sbpo_aceitos",           "SBPO aceitos",        None),
-    ("proposto_aceitos",       "Proposto aceitos",    None),
-    ("sbpo_melhorias_best",    "SBPO melh. best",     None),
-    ("proposto_melhorias_best","Proposto melh. best", None),
-    ("sbpo_tempo_s",           "SBPO tempo (s)",      "0.00"),
-    ("proposto_tempo_s",       "Proposto tempo (s)",  "0.00"),
+    ("instancia", "Instância", None),
+    ("variante", "Variante", None),
+    ("construtivo", "Construtivo", None),
+    ("fo_inicial", "FO inicial", "0.0000"),
+    ("sbpo_fo", "SBPO FO", "0.0000"),
+    ("proposto_fo", "Proposto FO", "0.0000"),
+    ("vencedor", "Vencedor", None),
+    ("dif_fo", "Δ (proposto−sbpo)", "0.0000"),
+    ("dif_pct", "Δ %", "0.00"),
+    ("sbpo_ganho", "SBPO ganho", "0.0000"),
+    ("proposto_ganho", "Proposto ganho", "0.0000"),
+    ("sbpo_iters", "SBPO iters", None),
+    ("proposto_iters", "Proposto iters", None),
+    ("sbpo_aceitos", "SBPO aceitos", None),
+    ("proposto_aceitos", "Proposto aceitos", None),
+    ("sbpo_melhorias_best", "SBPO melh. best", None),
+    ("proposto_melhorias_best", "Proposto melh. best", None),
+    ("sbpo_tempo_s", "SBPO tempo (s)", "0.00"),
+    ("proposto_tempo_s", "Proposto tempo (s)", "0.00"),
 )
 
 
@@ -105,7 +105,7 @@ def exportar_comparativo_alns_metodos(
     # Estilos
     fonte_cab = Font(bold=True, color="FFFFFF")
     fill_cab = PatternFill("solid", fgColor="305496")
-    fill_sbpo = PatternFill("solid", fgColor="E2EFDA")      # verde claro
+    fill_sbpo = PatternFill("solid", fgColor="E2EFDA")  # verde claro
     fill_proposto = PatternFill("solid", fgColor="FCE4D6")  # laranja claro
     centro = Alignment(horizontal="center", vertical="center")
     borda = Border(*[Side(style="thin", color="D9D9D9")] * 4)
@@ -133,8 +133,14 @@ def exportar_comparativo_alns_metodos(
             elif chave.startswith("proposto_"):
                 c.fill = fill_proposto
             if chave == "vencedor" and isinstance(valor, str):
-                c.font = Font(bold=True, color="548235" if valor == "sbpo" else
-                              ("C55A11" if valor == "proposto" else "808080"))
+                c.font = Font(
+                    bold=True,
+                    color=(
+                        "548235"
+                        if valor == "sbpo"
+                        else ("C55A11" if valor == "proposto" else "808080")
+                    ),
+                )
 
     # Largura das colunas
     for col_idx, (_chave, rotulo, _fmt) in enumerate(_COLUNAS, start=1):

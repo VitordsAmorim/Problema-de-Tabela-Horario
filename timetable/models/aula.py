@@ -9,6 +9,7 @@ Fica em models/ porque e uma estrutura de dados pura - sem logica de
 solucao, dominio ou avaliacao. E consumida por praticamente todos os
 modulos do pacote.
 """
+
 from __future__ import annotations
 from dataclasses import dataclass
 from typing import List
@@ -37,8 +38,8 @@ class Aula:
     Entidade de domínio que representa uma aula individual do problema
     de tabela-horário.
 
-    Uma aula corresponde a uma ocorrência específica de ensino que deve ser alocada exatamente uma vez em um par (periodo, recurso). 
-    
+    Uma aula corresponde a uma ocorrência específica de ensino que deve ser alocada exatamente uma vez em um par (periodo, recurso).
+
     No modelo adotado, a aula é a unidade atômica de decisão do problema, sendo derivada da expansão de um curso que possui múltiplas aulas.
 
     A nomenclatura e a granularidade seguem a convenção do problema ITC,
@@ -62,7 +63,7 @@ class Aula:
     separado pelo caractere '#'. Esse identificador é utilizado como chave principal em estruturas como domínios, alocações e caches.
     """
 
-    codigo_curso: str      # TecCos
+    codigo_curso: str  # TecCos
     """
     Código do curso ao qual a aula pertence.
 
@@ -70,7 +71,7 @@ class Aula:
     restrições e parâmetros definidos no nível do curso.
     """
 
-    indice: int            # 1, 2, 3, ...
+    indice: int  # 1, 2, 3, ...
     """
     Índice sequencial da aula dentro do curso.
 
@@ -81,7 +82,6 @@ class Aula:
     restrições e parâmetros definidos no nível do curso.
     """
 
-
     professores: List[str]
     """
     Lista de professores associados à aula.
@@ -90,7 +90,7 @@ class Aula:
     permitir extensões futuras ou instâncias com múltiplos docentes.
     """
 
-    tipo: str              # 'S' (sala) ou 'L' (laboratório)
+    tipo: str  # 'S' (sala) ou 'L' (laboratório)
 
     alunos: int
     """
@@ -99,7 +99,7 @@ class Aula:
     Esse valor é utilizado principalmente para verificar compatibilidade com a capacidade dos recursos disponíveis.
     """
 
-    curriculos: List[str] # currículos aos quais a aula pertence
+    curriculos: List[str]  # currículos aos quais a aula pertence
     """
     Lista de currículos aos quais a aula pertence.
 
@@ -115,6 +115,5 @@ class Aula:
     # relação obrigatória/optativa (para debug/relatórios/heurísticas)
     curriculos_obrigatorios: List[str]
     curriculos_optativos: List[str]
-
 
     eh_fixa: bool

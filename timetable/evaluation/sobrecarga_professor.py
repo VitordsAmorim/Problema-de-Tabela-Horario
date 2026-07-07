@@ -6,6 +6,7 @@ Soft de sobrecarga de professor: penaliza professores que ultrapassam a
 quantidade maxima recomendada de aulas em um mesmo dia ou em uma mesma
 semana, conforme a configuracao do problema.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
@@ -91,7 +92,7 @@ def sobrecarga_professor(
         prof = getattr(al, "professor", None)
         if not prof:
             continue
-        dia     = al.periodo.dia
+        dia = al.periodo.dia
         horario = al.periodo.horario
         periodos_por_prof_dia.setdefault(prof, {}).setdefault(dia, []).append(horario)
 
@@ -101,7 +102,7 @@ def sobrecarga_professor(
 
     for prof, por_dia in periodos_por_prof_dia.items():
         ocorrencias_transicao: List[Dict[str, Any]] = []
-        ocorrencias_dupla:     List[Dict[str, Any]] = []
+        ocorrencias_dupla: List[Dict[str, Any]] = []
 
         # Regra 2 — dupla jornada no mesmo dia
         for d in range(dias):
@@ -109,35 +110,39 @@ def sobrecarga_professor(
             tem_mat = bool(ps & periodos_mat)
             tem_not = bool(ps & periodos_not)
             if tem_mat and tem_not:
-                ocorrencias_dupla.append({
-                    "dia":             d,
-                    "periodos_mat":    sorted(ps & periodos_mat),
-                    "periodos_not":    sorted(ps & periodos_not),
-                })
+                ocorrencias_dupla.append(
+                    {
+                        "dia": d,
+                        "periodos_mat": sorted(ps & periodos_mat),
+                        "periodos_not": sorted(ps & periodos_not),
+                    }
+                )
 
         # Regra 1 — transição noturno (dia D) → matutino (dia D+1)
         for d in range(dias - 1):
-            ps_d  = set(por_dia.get(d,     []))
+            ps_d = set(por_dia.get(d, []))
             ps_d1 = set(por_dia.get(d + 1, []))
 
-            tem_not_d  = bool(ps_d  & periodos_not)
+            tem_not_d = bool(ps_d & periodos_not)
             tem_mat_d1 = bool(ps_d1 & periodos_mat)
 
             if tem_not_d and tem_mat_d1:
-                ocorrencias_transicao.append({
-                    "dia_noturno":     d,
-                    "dia_matutino":    d + 1,
-                    "periodos_not":    sorted(ps_d  & periodos_not),
-                    "periodos_mat":    sorted(ps_d1 & periodos_mat),
-                })
+                ocorrencias_transicao.append(
+                    {
+                        "dia_noturno": d,
+                        "dia_matutino": d + 1,
+                        "periodos_not": sorted(ps_d & periodos_not),
+                        "periodos_mat": sorted(ps_d1 & periodos_mat),
+                    }
+                )
 
         pen_prof = float(len(ocorrencias_transicao) + len(ocorrencias_dupla))
         penalidade_total += pen_prof
 
         detalhe["por_professor"][prof] = {
-            "penalidade":           pen_prof,
+            "penalidade": pen_prof,
             "transicao_noturno_matutino": ocorrencias_transicao,
-            "dupla_jornada":        ocorrencias_dupla,
+            "dupla_jornada": ocorrencias_dupla,
         }
 
     return SoftResult(

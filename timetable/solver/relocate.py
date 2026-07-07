@@ -42,7 +42,9 @@ def tentar_relocate(
     desalocar(sol, problema, aula)
 
     # tenta alocar na nova posição
-    if not pode_alocar_hard(sol, problema, aula, novo_slot, novo_recurso, prof, cache, checar_regras_de_dominio):
+    if not pode_alocar_hard(
+        sol, problema, aula, novo_slot, novo_recurso, prof, cache, checar_regras_de_dominio
+    ):
         # rollback
         alocar(sol, problema, aula, slot_ant, recurso_ant, prof)
         return RelocateResult(False, "HARD falhou no relocate")

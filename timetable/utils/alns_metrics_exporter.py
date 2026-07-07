@@ -34,6 +34,7 @@ Kiefer, A., Hartl, R. F., & Schnell, A. (2017). Adaptive large
 neighborhood search for the curriculum-based course timetabling problem.
 Annals of Operations Research, 252(2), 255–282.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -46,134 +47,191 @@ from openpyxl.utils import get_column_letter
 # Catálogo descritivo dos operadores (vinda do alns_destroy_ops)
 from timetable.solver.alns_destroy_ops import DESCRICOES_DESTROY
 
-
 # =====================================================================
 # Catálogo enriquecido — para abas detalhadas
 # =====================================================================
 
 # Para cada destroy: (nome, "regra de k" curta, "soft alvo", "categoria")
 CATALOGO_DESTROY: List[Dict[str, str]] = [
-    {"nome": "random_destroy",
-     "regra_k": "exatamente k aulas",
-     "soft_alvo": "nenhum (baseline)",
-     "categoria": "Kiefer §3.2.2"},
-    {"nome": "worst_destroy",
-     "regra_k": "k aulas de uma amostra de tamanho worst_sample_size",
-     "soft_alvo": "FO total (delta de remoção)",
-     "categoria": "Kiefer §3.2.3 (variante por aula)"},
-    {"nome": "worst_curso_destroy",
-     "regra_k": "blocos de curso — pode exceder k",
-     "soft_alvo": "FO total agregada por curso",
-     "categoria": "Kiefer §3.2.3 (fiel ao artigo)"},
-    {"nome": "related_destroy",
-     "regra_k": "exatamente k aulas similares à semente",
-     "soft_alvo": "nenhum (estrutural)",
-     "categoria": "Kiefer §3.2.1 / Shaw 1998"},
-    {"nome": "random_penalty_destroy",
-     "regra_k": "exatamente k entre aulas penalizadas, completa com aleatórias",
-     "soft_alvo": "FO soma por curso",
-     "categoria": "Kiefer §3.2.4"},
-    {"nome": "random_period_destroy",
-     "regra_k": "blocos de (dia, período) — pode variar",
-     "soft_alvo": "estabilidade_sala (rearranjo)",
-     "categoria": "Kiefer §3.2.5"},
-    {"nome": "room_day_destroy",
-     "regra_k": "blocos de (sala, dia) — pode variar",
-     "soft_alvo": "compactacao_curriculo, estabilidade_horario",
-     "categoria": "Kiefer §3.2.6"},
-    {"nome": "isolation_capacity_destroy",
-     "regra_k": "até k entre aulas isoladas no currículo",
-     "soft_alvo": "compactacao_curriculo (isolated lectures)",
-     "categoria": "Kiefer §3.2.7 (adaptado)"},
-    {"nome": "spread_stability_destroy",
-     "regra_k": "blocos de curso ordenados por penalidade — pode exceder k",
-     "soft_alvo": "estabilidade_horario + estabilidade_sala",
-     "categoria": "Kiefer §3.2.8 (adaptado)"},
-    {"nome": "curriculum_destroy",
-     "regra_k": "blocos de currículo — pode exceder k",
-     "soft_alvo": "compactacao_curriculo",
-     "categoria": "Kiefer §3.2.9"},
-    {"nome": "teacher_destroy",
-     "regra_k": "blocos de professor — pode exceder k",
-     "soft_alvo": "conflitos de professor (e janelas)",
-     "categoria": "Kiefer §3.2.10"},
-    {"nome": "unassigned_focused_destroy",
-     "regra_k": "até k aulas bloqueadoras",
-     "soft_alvo": "estrutural (libera espaço para não-alocadas)",
-     "categoria": "Específico do projeto"},
-    {"nome": "worst_turno_destroy",
-     "regra_k": "até k aulas do turno escolhido",
-     "soft_alvo": "soma soft por turno (mat/vesp/not)",
-     "categoria": "Específico do projeto"},
-    {"nome": "janelas_professor_destroy",
-     "regra_k": "até k aulas extremas (primeira/última do dia)",
-     "soft_alvo": "janelas_professor",
-     "categoria": "Específico do projeto"},
-    {"nome": "sobrecarga_professor_destroy",
-     "regra_k": "até k aulas do professor sobrecarregado",
-     "soft_alvo": "sobrecarga_professor",
-     "categoria": "Específico do projeto"},
-    {"nome": "optativas_turno_destroy",
-     "regra_k": "até k aulas optativas fora do turno",
-     "soft_alvo": "optativas_turno",
-     "categoria": "Específico do projeto"},
+    {
+        "nome": "random_destroy",
+        "regra_k": "exatamente k aulas",
+        "soft_alvo": "nenhum (baseline)",
+        "categoria": "Kiefer §3.2.2",
+    },
+    {
+        "nome": "worst_destroy",
+        "regra_k": "k aulas de uma amostra de tamanho worst_sample_size",
+        "soft_alvo": "FO total (delta de remoção)",
+        "categoria": "Kiefer §3.2.3 (variante por aula)",
+    },
+    {
+        "nome": "worst_curso_destroy",
+        "regra_k": "blocos de curso — pode exceder k",
+        "soft_alvo": "FO total agregada por curso",
+        "categoria": "Kiefer §3.2.3 (fiel ao artigo)",
+    },
+    {
+        "nome": "related_destroy",
+        "regra_k": "exatamente k aulas similares à semente",
+        "soft_alvo": "nenhum (estrutural)",
+        "categoria": "Kiefer §3.2.1 / Shaw 1998",
+    },
+    {
+        "nome": "random_penalty_destroy",
+        "regra_k": "exatamente k entre aulas penalizadas, completa com aleatórias",
+        "soft_alvo": "FO soma por curso",
+        "categoria": "Kiefer §3.2.4",
+    },
+    {
+        "nome": "random_period_destroy",
+        "regra_k": "blocos de (dia, período) — pode variar",
+        "soft_alvo": "estabilidade_sala (rearranjo)",
+        "categoria": "Kiefer §3.2.5",
+    },
+    {
+        "nome": "room_day_destroy",
+        "regra_k": "blocos de (sala, dia) — pode variar",
+        "soft_alvo": "compactacao_curriculo, estabilidade_horario",
+        "categoria": "Kiefer §3.2.6",
+    },
+    {
+        "nome": "isolation_capacity_destroy",
+        "regra_k": "até k entre aulas isoladas no currículo",
+        "soft_alvo": "compactacao_curriculo (isolated lectures)",
+        "categoria": "Kiefer §3.2.7 (adaptado)",
+    },
+    {
+        "nome": "spread_stability_destroy",
+        "regra_k": "blocos de curso ordenados por penalidade — pode exceder k",
+        "soft_alvo": "estabilidade_horario + estabilidade_sala",
+        "categoria": "Kiefer §3.2.8 (adaptado)",
+    },
+    {
+        "nome": "curriculum_destroy",
+        "regra_k": "blocos de currículo — pode exceder k",
+        "soft_alvo": "compactacao_curriculo",
+        "categoria": "Kiefer §3.2.9",
+    },
+    {
+        "nome": "teacher_destroy",
+        "regra_k": "blocos de professor — pode exceder k",
+        "soft_alvo": "conflitos de professor (e janelas)",
+        "categoria": "Kiefer §3.2.10",
+    },
+    {
+        "nome": "unassigned_focused_destroy",
+        "regra_k": "até k aulas bloqueadoras",
+        "soft_alvo": "estrutural (libera espaço para não-alocadas)",
+        "categoria": "Específico do projeto",
+    },
+    {
+        "nome": "worst_turno_destroy",
+        "regra_k": "até k aulas do turno escolhido",
+        "soft_alvo": "soma soft por turno (mat/vesp/not)",
+        "categoria": "Específico do projeto",
+    },
+    {
+        "nome": "janelas_professor_destroy",
+        "regra_k": "até k aulas extremas (primeira/última do dia)",
+        "soft_alvo": "janelas_professor",
+        "categoria": "Específico do projeto",
+    },
+    {
+        "nome": "sobrecarga_professor_destroy",
+        "regra_k": "até k aulas do professor sobrecarregado",
+        "soft_alvo": "sobrecarga_professor",
+        "categoria": "Específico do projeto",
+    },
+    {
+        "nome": "optativas_turno_destroy",
+        "regra_k": "até k aulas optativas fora do turno",
+        "soft_alvo": "optativas_turno",
+        "categoria": "Específico do projeto",
+    },
 ]
 
 
 # Para cada repair: (nome, "regra de inserção", "complexidade", "categoria")
 CATALOGO_REPAIR: List[Dict[str, str]] = [
-    {"nome": "greedy_repair",
-     "regra_insercao": "1ª opção viável após ordenação MRV",
-     "complexidade": "barata",
-     "categoria": "1-stage clássico"},
-    {"nome": "best_insertion_repair",
-     "regra_insercao": "posição de menor delta da FO",
-     "complexidade": "cara (avalia todas as posições)",
-     "categoria": "1-stage clássico"},
-    {"nome": "regret_repair",
-     "regra_insercao": "5-regret: maior custo de oportunidade primeiro",
-     "complexidade": "cara",
-     "categoria": "Kiefer Alg. 5 / Ropke & Pisinger 2006"},
-    {"nome": "greedy_noise_repair",
-     "regra_insercao": "greedy com ruído uniforme μ·p_max",
-     "complexidade": "barata",
-     "categoria": "Kiefer Alg. 5 com noise"},
-    {"nome": "regret_noise_repair",
-     "regra_insercao": "5-regret com ruído",
-     "complexidade": "cara",
-     "categoria": "Kiefer Alg. 5 com noise"},
-    {"nome": "2stage_best_repair",
-     "regra_insercao": "prioridade SD/LD/random (ν=0) + melhor inserção sem ruído",
-     "complexidade": "cara",
-     "categoria": "Kiefer Alg. 4 — versão pura"},
-    {"nome": "2stage_mean_repair",
-     "regra_insercao": "como best, sem ruído, penalidade suavizada por η=1.3",
-     "complexidade": "cara",
-     "categoria": "Kiefer Alg. 4 — versão pura"},
-    {"nome": "2stage_best_noise_repair",
-     "regra_insercao": "2stage_best + ruído ν=6 na prioridade + μ·p_max no custo",
-     "complexidade": "cara",
-     "categoria": "Kiefer Alg. 4 — variante noise"},
-    {"nome": "2stage_mean_noise_repair",
-     "regra_insercao": "2stage_mean + ruído ν=6 na prioridade + μ·p_max no custo",
-     "complexidade": "cara",
-     "categoria": "Kiefer Alg. 4 — variante noise"},
-    {"nome": "sobrecarga_professor_repair",
-     "regra_insercao": "posição viável de menor custo da soft sobrecarga_professor (desempate FO)",
-     "complexidade": "cara (reavalia softs por posição)",
-     "categoria": "soft-específico (subpacote reparos/)"},
-    {"nome": "compactacao_curriculo_repair",
-     "regra_insercao": "posição viável de menor custo da soft compactacao_curriculo (desempate FO)",
-     "complexidade": "cara (reavalia softs por posição)",
-     "categoria": "soft-específico (subpacote reparos/)"},
-    {"nome": "janelas_professor_repair",
-     "regra_insercao": "posição viável de menor custo da soft janelas_professor v3 (desempate FO)",
-     "complexidade": "cara (reavalia softs por posição)",
-     "categoria": "soft-específico (subpacote reparos/)"},
-    {"nome": "optativas_turno_repair",
-     "regra_insercao": "posição viável de menor custo da soft optativas_turno (desempate FO)",
-     "complexidade": "cara (reavalia softs por posição)",
-     "categoria": "soft-específico (subpacote reparos/)"},
+    {
+        "nome": "greedy_repair",
+        "regra_insercao": "1ª opção viável após ordenação MRV",
+        "complexidade": "barata",
+        "categoria": "1-stage clássico",
+    },
+    {
+        "nome": "best_insertion_repair",
+        "regra_insercao": "posição de menor delta da FO",
+        "complexidade": "cara (avalia todas as posições)",
+        "categoria": "1-stage clássico",
+    },
+    {
+        "nome": "regret_repair",
+        "regra_insercao": "5-regret: maior custo de oportunidade primeiro",
+        "complexidade": "cara",
+        "categoria": "Kiefer Alg. 5 / Ropke & Pisinger 2006",
+    },
+    {
+        "nome": "greedy_noise_repair",
+        "regra_insercao": "greedy com ruído uniforme μ·p_max",
+        "complexidade": "barata",
+        "categoria": "Kiefer Alg. 5 com noise",
+    },
+    {
+        "nome": "regret_noise_repair",
+        "regra_insercao": "5-regret com ruído",
+        "complexidade": "cara",
+        "categoria": "Kiefer Alg. 5 com noise",
+    },
+    {
+        "nome": "2stage_best_repair",
+        "regra_insercao": "prioridade SD/LD/random (ν=0) + melhor inserção sem ruído",
+        "complexidade": "cara",
+        "categoria": "Kiefer Alg. 4 — versão pura",
+    },
+    {
+        "nome": "2stage_mean_repair",
+        "regra_insercao": "como best, sem ruído, penalidade suavizada por η=1.3",
+        "complexidade": "cara",
+        "categoria": "Kiefer Alg. 4 — versão pura",
+    },
+    {
+        "nome": "2stage_best_noise_repair",
+        "regra_insercao": "2stage_best + ruído ν=6 na prioridade + μ·p_max no custo",
+        "complexidade": "cara",
+        "categoria": "Kiefer Alg. 4 — variante noise",
+    },
+    {
+        "nome": "2stage_mean_noise_repair",
+        "regra_insercao": "2stage_mean + ruído ν=6 na prioridade + μ·p_max no custo",
+        "complexidade": "cara",
+        "categoria": "Kiefer Alg. 4 — variante noise",
+    },
+    {
+        "nome": "sobrecarga_professor_repair",
+        "regra_insercao": "posição viável de menor custo da soft sobrecarga_professor (desempate FO)",
+        "complexidade": "cara (reavalia softs por posição)",
+        "categoria": "soft-específico (subpacote reparos/)",
+    },
+    {
+        "nome": "compactacao_curriculo_repair",
+        "regra_insercao": "posição viável de menor custo da soft compactacao_curriculo (desempate FO)",
+        "complexidade": "cara (reavalia softs por posição)",
+        "categoria": "soft-específico (subpacote reparos/)",
+    },
+    {
+        "nome": "janelas_professor_repair",
+        "regra_insercao": "posição viável de menor custo da soft janelas_professor v3 (desempate FO)",
+        "complexidade": "cara (reavalia softs por posição)",
+        "categoria": "soft-específico (subpacote reparos/)",
+    },
+    {
+        "nome": "optativas_turno_repair",
+        "regra_insercao": "posição viável de menor custo da soft optativas_turno (desempate FO)",
+        "complexidade": "cara (reavalia softs por posição)",
+        "categoria": "soft-específico (subpacote reparos/)",
+    },
 ]
 
 
@@ -181,7 +239,10 @@ CATALOGO_REPAIR: List[Dict[str, str]] = [
 # Construção das abas
 # =====================================================================
 
-def _aba_trajetoria(resultado, head_limit: Optional[int] = None) -> Tuple[List[str], List[Dict[str, Any]]]:
+
+def _aba_trajetoria(
+    resultado, head_limit: Optional[int] = None
+) -> Tuple[List[str], List[Dict[str, Any]]]:
     t = resultado.trajetoria
     cols = [
         "iteracao",
@@ -202,20 +263,22 @@ def _aba_trajetoria(resultado, head_limit: Optional[int] = None) -> Tuple[List[s
         n = min(n, head_limit)
     linhas: List[Dict[str, Any]] = []
     for i in range(n):
-        linhas.append({
-            "iteracao": t.iteracoes[i],
-            "fo_corrente": round(t.fo_corrente[i], 4),
-            "fo_best_global": round(t.fo_best_global[i], 4),
-            "temperatura": round(t.temperatura[i], 5),
-            "destroy_limit": t.destroy_limit[i],
-            "penalidade_inviavel": round(t.penalidade_inviavel[i], 4),
-            "n_aulas_inviaveis": t.n_aulas_inviaveis[i],
-            "aceito": t.aceito[i],
-            "operador_destroy": t.operador_destroy[i],
-            "operador_repair": t.operador_repair[i],
-            "n_removidas": t.n_removidas[i],
-            "n_inseridas": t.n_inseridas[i],
-        })
+        linhas.append(
+            {
+                "iteracao": t.iteracoes[i],
+                "fo_corrente": round(t.fo_corrente[i], 4),
+                "fo_best_global": round(t.fo_best_global[i], 4),
+                "temperatura": round(t.temperatura[i], 5),
+                "destroy_limit": t.destroy_limit[i],
+                "penalidade_inviavel": round(t.penalidade_inviavel[i], 4),
+                "n_aulas_inviaveis": t.n_aulas_inviaveis[i],
+                "aceito": t.aceito[i],
+                "operador_destroy": t.operador_destroy[i],
+                "operador_repair": t.operador_repair[i],
+                "n_removidas": t.n_removidas[i],
+                "n_inseridas": t.n_inseridas[i],
+            }
+        )
     return cols, linhas
 
 
@@ -233,24 +296,27 @@ def _aba_destroy_ops(resultado) -> Tuple[List[str], List[Dict[str, Any]]]:
     ]
     # Indexa estatísticas por nome
     stats_por_nome = {
-        s.nome_operador: s for s in resultado.estatisticas_operadores
+        s.nome_operador: s
+        for s in resultado.estatisticas_operadores
         if s.tipo_operador == "destroy"
     }
     linhas: List[Dict[str, Any]] = []
     for entrada in CATALOGO_DESTROY:
         nome = entrada["nome"]
         s = stats_por_nome.get(nome)
-        linhas.append({
-            "nome": nome,
-            "descricao": DESCRICOES_DESTROY.get(nome, ""),
-            "regra_k": entrada["regra_k"],
-            "soft_alvo": entrada["soft_alvo"],
-            "categoria": entrada["categoria"],
-            "vezes_usado": s.vezes_usado if s else 0,
-            "melhorias": s.melhorias if s else 0,
-            "aceitos": s.aceitos if s else 0,
-            "peso_final": round(s.peso_final, 4) if s else 0.0,
-        })
+        linhas.append(
+            {
+                "nome": nome,
+                "descricao": DESCRICOES_DESTROY.get(nome, ""),
+                "regra_k": entrada["regra_k"],
+                "soft_alvo": entrada["soft_alvo"],
+                "categoria": entrada["categoria"],
+                "vezes_usado": s.vezes_usado if s else 0,
+                "melhorias": s.melhorias if s else 0,
+                "aceitos": s.aceitos if s else 0,
+                "peso_final": round(s.peso_final, 4) if s else 0.0,
+            }
+        )
     return cols, linhas
 
 
@@ -266,28 +332,30 @@ def _aba_repair_ops(resultado) -> Tuple[List[str], List[Dict[str, Any]]]:
         "peso_final",
     ]
     stats_por_nome = {
-        s.nome_operador: s for s in resultado.estatisticas_operadores
-        if s.tipo_operador == "repair"
+        s.nome_operador: s for s in resultado.estatisticas_operadores if s.tipo_operador == "repair"
     }
     linhas: List[Dict[str, Any]] = []
     for entrada in CATALOGO_REPAIR:
         nome = entrada["nome"]
         s = stats_por_nome.get(nome)
-        linhas.append({
-            "nome": nome,
-            "regra_insercao": entrada["regra_insercao"],
-            "complexidade": entrada["complexidade"],
-            "categoria": entrada["categoria"],
-            "vezes_usado": s.vezes_usado if s else 0,
-            "melhorias": s.melhorias if s else 0,
-            "aceitos": s.aceitos if s else 0,
-            "peso_final": round(s.peso_final, 4) if s else 0.0,
-        })
+        linhas.append(
+            {
+                "nome": nome,
+                "regra_insercao": entrada["regra_insercao"],
+                "complexidade": entrada["complexidade"],
+                "categoria": entrada["categoria"],
+                "vezes_usado": s.vezes_usado if s else 0,
+                "melhorias": s.melhorias if s else 0,
+                "aceitos": s.aceitos if s else 0,
+                "peso_final": round(s.peso_final, 4) if s else 0.0,
+            }
+        )
     return cols, linhas
 
 
 def _aba_features_kiefer(
-    resultado, parametros_alns: Optional[Dict[str, Any]] = None,
+    resultado,
+    parametros_alns: Optional[Dict[str, Any]] = None,
 ) -> Tuple[List[str], List[Dict[str, Any]]]:
     cols = ["feature", "ativo", "valor", "observacao"]
     p = parametros_alns or {}
@@ -298,18 +366,14 @@ def _aba_features_kiefer(
             "feature": "destroy_limit_decrescente",
             "ativo": p.get("destroy_limit_decrescente", "—"),
             "valor": (
-                f"pct_inicial={p.get('destroy_pct_inicial')}, "
-                f"delta={p.get('destroy_delta')}"
+                f"pct_inicial={p.get('destroy_pct_inicial')}, " f"delta={p.get('destroy_delta')}"
             ),
             "observacao": "n_max(i) decai com i^y; piso = n0/delta.",
         },
         {
             "feature": "penalidade_adaptativa",
             "ativo": p.get("penalidade_adaptativa", "—"),
-            "valor": (
-                f"alpha={p.get('penalidade_alpha')}, "
-                f"p_max={p.get('penalidade_p_max')}"
-            ),
+            "valor": (f"alpha={p.get('penalidade_alpha')}, " f"p_max={p.get('penalidade_p_max')}"),
             "observacao": "p ajustada por aceitação viável/inviável (Gendreau 1994).",
         },
         {
@@ -331,24 +395,27 @@ def _aba_features_kiefer(
         {
             "feature": "usar_scores_kiefer",
             "ativo": p.get("usar_scores_kiefer", "—"),
-            "valor": (
-                f"σ1={p.get('sigma1')}, σ2={p.get('sigma2')}, σ3={p.get('sigma3')}"
-            ),
+            "valor": (f"σ1={p.get('sigma1')}, σ2={p.get('sigma2')}, σ3={p.get('sigma3')}"),
             "observacao": "σ3 > σ2: recompensa diversificação via SA.",
         },
         # Métricas finais
         {
             "feature": "[métrica] FO inicial",
-            "ativo": "", "valor": round(aval_ini, 4), "observacao": "",
+            "ativo": "",
+            "valor": round(aval_ini, 4),
+            "observacao": "",
         },
         {
             "feature": "[métrica] FO best",
-            "ativo": "", "valor": round(aval_best, 4),
+            "ativo": "",
+            "valor": round(aval_best, 4),
             "observacao": f"Δ = {round(aval_ini - aval_best, 4)}",
         },
         {
             "feature": "[métrica] iteracoes",
-            "ativo": "", "valor": resultado.iteracoes, "observacao": "",
+            "ativo": "",
+            "valor": resultado.iteracoes,
+            "observacao": "",
         },
         {
             "feature": "[métrica] aceitos / melhorias_globais",
@@ -365,18 +432,21 @@ def _aba_features_kiefer(
     ]
     # Adiciona eventos de reheat (uma linha por evento)
     for ev in resultado.eventos_reheat:
-        linhas.append({
-            "feature": f"[reheat #{ev['n_reheats_acumulados']}]",
-            "ativo": "",
-            "valor": f"it={ev['iteracao']}, T_new={ev['temperatura_nova']:.4f}",
-            "observacao": f"f(inc.)={ev['objetivo_incumbente']:.3f}, best={ev['objetivo_best_global']:.3f}",
-        })
+        linhas.append(
+            {
+                "feature": f"[reheat #{ev['n_reheats_acumulados']}]",
+                "ativo": "",
+                "valor": f"it={ev['iteracao']}, T_new={ev['temperatura_nova']:.4f}",
+                "observacao": f"f(inc.)={ev['objetivo_incumbente']:.3f}, best={ev['objetivo_best_global']:.3f}",
+            }
+        )
     return cols, linhas
 
 
 # =====================================================================
 # API pública
 # =====================================================================
+
 
 def construir_abas_alns(
     resultado,
@@ -440,8 +510,7 @@ def mesclar_abas_em_xlsx(
         if not substituir_existentes and nome in existentes:
             continue
         dfs_novos[nome] = (
-            pd.DataFrame(linhas, columns=cols) if linhas
-            else pd.DataFrame(columns=cols)
+            pd.DataFrame(linhas, columns=cols) if linhas else pd.DataFrame(columns=cols)
         )
 
     # Escreve usando append
@@ -463,12 +532,9 @@ def mesclar_abas_em_xlsx(
                 for col_idx, coluna in enumerate(
                     ws.iter_cols(min_row=1, max_row=ws.max_row), start=1
                 ):
-                    largura = max(
-                        len(str(c.value)) if c.value is not None else 0
-                        for c in coluna
-                    )
-                    ws.column_dimensions[get_column_letter(col_idx)].width = (
-                        min(max(largura + 2, 12), 60)
+                    largura = max(len(str(c.value)) if c.value is not None else 0 for c in coluna)
+                    ws.column_dimensions[get_column_letter(col_idx)].width = min(
+                        max(largura + 2, 12), 60
                     )
             except Exception:
                 pass

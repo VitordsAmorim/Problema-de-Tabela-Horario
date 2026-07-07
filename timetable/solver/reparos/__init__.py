@@ -20,6 +20,7 @@ Reparos disponíveis:
 - ``janelas_professor_repair``     → soft ``janelas_professor``
 - ``optativas_turno_repair``       → soft ``optativas_turno``
 """
+
 from timetable.solver.reparos.soft import (
     repair_sobrecarga_professor,
     repair_compactacao_curriculo,

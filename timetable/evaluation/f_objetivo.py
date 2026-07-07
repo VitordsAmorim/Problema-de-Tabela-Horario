@@ -13,6 +13,7 @@ de pesos {nome_componente: peso} e devolve:
 Essa quadrupla e o "raw" da funcao objetivo - o avaliador a usa para
 construir relatorios e expor o valor f(s) consumido pela busca local.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict, List, Tuple

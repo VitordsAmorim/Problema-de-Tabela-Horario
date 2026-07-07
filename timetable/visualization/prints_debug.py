@@ -16,11 +16,7 @@ def print_debug_parser(
     print("\n--- DEBUG PARSER CTT ---")
     print("Arquivo:", caminho_arquivo)
     print("Instância:", problema.nome)
-    print(
-        "Dias:", problema.dias,
-        "Períodos/dia:", problema.horarios_por_dia,
-        "Total:", total
-    )
+    print("Dias:", problema.dias, "Períodos/dia:", problema.horarios_por_dia, "Total:", total)
     print("Seções vistas:", secoes_vistas)
 
     # -------------------------
@@ -71,7 +67,6 @@ def print_debug_parser(
     turnos = getattr(problema, "turnos", {}) or {}
     curriculos = getattr(problema, "curriculos", {}) or {}
 
-
     print("\nSalas:", len(salas))
     print("-" * 40)
     print(f"{'Código':<10} {'Capacidade':>10}")
@@ -81,7 +76,6 @@ def print_debug_parser(
         print(f"{cod:<10} {salas[cod].capacidade:>10}")
 
     print("-" * 40)
-
 
     print("\nLaboratórios:", len(labs))
     print("-" * 40)
@@ -104,17 +98,9 @@ def print_debug_parser(
 
     print("-" * 50)
 
-
-
-
     print("\nCurrículos:", len(curriculos))
     print("-" * 100)
-    print(
-        f"{'Código':<10} "
-        f"{'Turnos':<15} "
-        f"{'Obrigatórias':<35} "
-        f"{'Optativas'}"
-    )
+    print(f"{'Código':<10} " f"{'Turnos':<15} " f"{'Obrigatórias':<35} " f"{'Optativas'}")
     print("-" * 100)
 
     for cod in sorted(curriculos.keys()):
@@ -124,17 +110,9 @@ def print_debug_parser(
         obrig_txt = str(c.cursos_obrigatorios)
         opt_txt = str(c.cursos_optativos)
 
-        print(
-            f"{cod:<10} "
-            f"{turnos_txt:<15} "
-            f"{obrig_txt:<35} "
-            f"{opt_txt}"
-        )
+        print(f"{cod:<10} " f"{turnos_txt:<15} " f"{obrig_txt:<35} " f"{opt_txt}")
 
     print("-" * 100)
-
-
-
 
     # -------------------------
     # Fixas / Indisp / Pesos
@@ -153,7 +131,6 @@ def print_debug_parser(
 
     print("-" * 40)
 
-
     print("\nIndisponibilidades:", len(indisps))
     print("-" * 40)
     print(f"{'Curso':<12} {'Dia':>5} {'Período':>8}")
@@ -164,12 +141,10 @@ def print_debug_parser(
 
     print("-" * 40)
 
-
     print("\nPesos:", len(pesos))
     print("-" * 40)
     print(pesos)
     print("-" * 40)
-
 
     # -------------------------
     # Linhas desconhecidas (opcional)

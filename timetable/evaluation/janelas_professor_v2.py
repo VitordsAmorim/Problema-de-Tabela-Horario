@@ -9,6 +9,7 @@ os dias do professor sao considerados - inclusive aqueles com uma unica
 aula, que e tratada como "isolada" e contribui para a penalidade.
 Mantida para confronto experimental contra v1 e v3.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict, List

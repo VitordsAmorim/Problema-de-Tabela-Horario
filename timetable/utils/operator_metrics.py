@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-
 OPERADORES_RESUMO_COLUNAS = [
     "nome_operador",
     "variante",
@@ -158,7 +157,9 @@ def formatar_recurso(recurso: Any) -> Optional[str]:
 def formatar_alocacao(alocacao: Any) -> Tuple[Optional[str], Optional[str]]:
     if alocacao is None:
         return None, None
-    return formatar_slot(getattr(alocacao, "periodo", None)), formatar_recurso(getattr(alocacao, "recurso", None))
+    return formatar_slot(getattr(alocacao, "periodo", None)), formatar_recurso(
+        getattr(alocacao, "recurso", None)
+    )
 
 
 class OperatorMetricsCollector:
@@ -246,7 +247,11 @@ class OperatorMetricsCollector:
         agregado.tempo_total_s += float(duracao_s)
         agregado.adicionar_observacao(observacoes)
 
-        if objetivo_antes is not None and objetivo_depois is not None and objetivo_depois < objetivo_antes:
+        if (
+            objetivo_antes is not None
+            and objetivo_depois is not None
+            and objetivo_depois < objetivo_antes
+        ):
             agregado.melhorias += 1
 
         if acumular_objetivos:
@@ -328,9 +333,15 @@ class OperatorMetricsCollector:
                     "viaveis": agregado.viaveis,
                     "aceitos": agregado.aceitos,
                     "melhorias": agregado.melhorias,
-                    "objetivo_antes": round(objetivo_antes, 6) if objetivo_antes is not None else None,
-                    "objetivo_depois": round(objetivo_depois, 6) if objetivo_depois is not None else None,
-                    "delta_objetivo": round(delta_objetivo, 6) if delta_objetivo is not None else None,
+                    "objetivo_antes": (
+                        round(objetivo_antes, 6) if objetivo_antes is not None else None
+                    ),
+                    "objetivo_depois": (
+                        round(objetivo_depois, 6) if objetivo_depois is not None else None
+                    ),
+                    "delta_objetivo": (
+                        round(delta_objetivo, 6) if delta_objetivo is not None else None
+                    ),
                     "tempo_total_s": round(agregado.tempo_total_s, 6),
                     "tempo_medio_ms": round(tempo_medio_ms, 6),
                     "observacoes": " | ".join(agregado.observacoes),

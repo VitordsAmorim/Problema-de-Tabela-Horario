@@ -21,6 +21,7 @@ Vantagens em relação a print():
     - timestamp automático
     - formato consistente entre módulos
 """
+
 from __future__ import annotations
 
 import logging

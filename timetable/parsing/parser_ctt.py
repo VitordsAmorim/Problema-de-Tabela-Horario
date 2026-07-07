@@ -1,85 +1,84 @@
-
 """
-    Parser do formato `.ctt` utilizado no projeto de tabela-horário.
+Parser do formato `.ctt` utilizado no projeto de tabela-horário.
 
-    Este módulo implementa a leitura de uma variação em português do formato CCTT/ITC (comumente associado ao ITC-2007), produzindo como saída uma instância `Problema` contendo todos os dados necessários para a etapa de construção/otimização da solução.
+Este módulo implementa a leitura de uma variação em português do formato CCTT/ITC (comumente associado ao ITC-2007), produzindo como saída uma instância `Problema` contendo todos os dados necessários para a etapa de construção/otimização da solução.
 
-    Visão geral do formato
-    ----------------------
-    O arquivo é composto por:
-    1) Header (linhas no formato "Chave: Valor"), antes da primeira seção.
-    2) Seções, identificadas por uma linha terminando com ":".
-    3) Um marcador opcional "FIM.", após o qual o parser ignora o restante.
+Visão geral do formato
+----------------------
+O arquivo é composto por:
+1) Header (linhas no formato "Chave: Valor"), antes da primeira seção.
+2) Seções, identificadas por uma linha terminando com ":".
+3) Um marcador opcional "FIM.", após o qual o parser ignora o restante.
 
-    Regras de pré-processamento
-    ---------------------------
-    Antes do parsing estrutural, as linhas passam por limpeza:
-    - Comentários são removidos: tudo após '#' ou '//' é descartado.
-    - Linhas vazias são ignoradas.
-    - Se existir uma linha "FIM.", o conteúdo abaixo dela não é processado.
+Regras de pré-processamento
+---------------------------
+Antes do parsing estrutural, as linhas passam por limpeza:
+- Comentários são removidos: tudo após '#' ou '//' é descartado.
+- Linhas vazias são ignoradas.
+- Se existir uma linha "FIM.", o conteúdo abaixo dela não é processado.
 
-    Seções suportadas
-    -----------------
-    As seções reconhecidas por este parser são:
+Seções suportadas
+-----------------
+As seções reconhecidas por este parser são:
 
-    - CURSOS:
-        Define os cursos (disciplinas) disponíveis.
-        Cada linha contém campos como código do curso, período, professores possíveis, número de aulas do curso, parâmetros adicionais, número de alunos e tipo
-        (sala/laboratório).
+- CURSOS:
+    Define os cursos (disciplinas) disponíveis.
+    Cada linha contém campos como código do curso, período, professores possíveis, número de aulas do curso, parâmetros adicionais, número de alunos e tipo
+    (sala/laboratório).
 
-    - SALAS:
-        Define salas físicas e suas capacidades.
+- SALAS:
+    Define salas físicas e suas capacidades.
 
-    - LABS:
-        Define laboratórios físicos e suas capacidades.
+- LABS:
+    Define laboratórios físicos e suas capacidades.
 
-    - TURNOS:
-        Define intervalos de períodos associados a um turno (por exemplo, Mat/Vesp/Not),
-        permitindo mapear currículos para faixas de horários.
+- TURNOS:
+    Define intervalos de períodos associados a um turno (por exemplo, Mat/Vesp/Not),
+    permitindo mapear currículos para faixas de horários.
 
-    - CURRICULA:
-    Nova estrutura, digo, corrigida:
-    <curriculo> <n_turnos> <turno1 ... turnoN> <n_obrig> <obrig...> <n_opt> <opt...>
+- CURRICULA:
+Nova estrutura, digo, corrigida:
+<curriculo> <n_turnos> <turno1 ... turnoN> <n_obrig> <obrig...> <n_opt> <opt...>
 
-        Define currículos, associando:
-            - um código de currículo,
-            - um turno,
-            - e uma lista de cursos pertencentes ao currículo.
-        O formato desta seção inclui blocos "quantidade + lista de códigos", que são acumulados em uma lista única.
+    Define currículos, associando:
+        - um código de currículo,
+        - um turno,
+        - e uma lista de cursos pertencentes ao currículo.
+    O formato desta seção inclui blocos "quantidade + lista de códigos", que são acumulados em uma lista única.
 
-    - AULAS_FIXAS:
-        Define fixações no nível de curso (curso, dia, período).
-        A conversão para o nível de aula expandida (Curso#1, Curso#2, ...) é realizada posteriormente por módulos de domínio/checagem.
+- AULAS_FIXAS:
+    Define fixações no nível de curso (curso, dia, período).
+    A conversão para o nível de aula expandida (Curso#1, Curso#2, ...) é realizada posteriormente por módulos de domínio/checagem.
 
-    - INDISPONIBILIDADES:
-        Define slots (dia, período) indisponíveis para cada curso.
+- INDISPONIBILIDADES:
+    Define slots (dia, período) indisponíveis para cada curso.
 
-    - PESOS:
-        Lista de pesos normalmente associados a soft constraints em instâncias ITC.
-        Neste estágio, o parser apenas lê e valida as contagens.
+- PESOS:
+    Lista de pesos normalmente associados a soft constraints em instâncias ITC.
+    Neste estágio, o parser apenas lê e valida as contagens.
 
-    Validações realizadas
-    ---------------------
-    O parser executa validações para garantir consistência mínima da instância:
-    - Contagens lidas por seção podem ser comparadas aos valores declarados no header
-    (quando presentes).
-    - Currículos não podem referenciar cursos inexistentes.
-    - Aulas fixas e indisponibilidades devem estar dentro do intervalo válido de dias
-    e períodos.
-    - Uma aula fixa não pode coincidir com uma indisponibilidade do mesmo curso.
+Validações realizadas
+---------------------
+O parser executa validações para garantir consistência mínima da instância:
+- Contagens lidas por seção podem ser comparadas aos valores declarados no header
+(quando presentes).
+- Currículos não podem referenciar cursos inexistentes.
+- Aulas fixas e indisponibilidades devem estar dentro do intervalo válido de dias
+e períodos.
+- Uma aula fixa não pode coincidir com uma indisponibilidade do mesmo curso.
 
-    Observações de modelagem
-    ------------------------
-    - O parser lê cursos no nível do arquivo. A expansão em aulas (Curso#i) é feita
-    posteriormente, pois o solver opera no nível de aula.
-    - Professores em CURSOS são interpretados como uma lista de opções: múltiplos tokens
-    são considerados múltiplos professores possíveis para o curso.
-    - Linhas em seções desconhecidas são armazenadas em memória durante o parsing para
-    apoiar depuração e evolução do formato.
+Observações de modelagem
+------------------------
+- O parser lê cursos no nível do arquivo. A expansão em aulas (Curso#i) é feita
+posteriormente, pois o solver opera no nível de aula.
+- Professores em CURSOS são interpretados como uma lista de opções: múltiplos tokens
+são considerados múltiplos professores possíveis para o curso.
+- Linhas em seções desconhecidas são armazenadas em memória durante o parsing para
+apoiar depuração e evolução do formato.
 
-    Função principal
-    ----------------
-    A função `load_ctt(...)` é a entrada principal do módulo e retorna um objeto `Problema`.
+Função principal
+----------------
+A função `load_ctt(...)` é a entrada principal do módulo e retorna um objeto `Problema`.
 """
 
 from __future__ import annotations
@@ -89,18 +88,18 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 from timetable.visualization.prints_debug import print_debug_parser
 
-
 # ---------- Modelos (tenho que mover para timetable/models depois para ficar melhor organizado o código) ----------
+
 
 @dataclass(frozen=True)
 class Curso:
     codigo: str
-    n_prof : int                 # o 2º campo (ex.: 1, 2, ...)
-    professores: List[str]       # pode ter espaços
-    aulas: int                   # nº de aulas
+    n_prof: int  # o 2º campo (ex.: 1, 2, ...)
+    professores: List[str]  # pode ter espaços
+    aulas: int  # nº de aulas
     min_dias_trabalho: int
     alunos: int
-    tipo: str                    # 'S' (sala) ou 'L' (lab)
+    tipo: str  # 'S' (sala) ou 'L' (lab)
 
 
 @dataclass(frozen=True)
@@ -125,7 +124,7 @@ class Turno:
 @dataclass(frozen=True)
 class Curriculo:
     codigo: str
-    turnos: List[str]                 # ex.: ["Mat"] ou ["Mat","Vesp"]
+    turnos: List[str]  # ex.: ["Mat"] ou ["Mat","Vesp"]
     cursos_obrigatorios: List[str]
     cursos_optativos: List[str]
 
@@ -139,17 +138,15 @@ class Curriculo:
 class AulaFixa:
     codigo_curso: str
     dia: int
-    horario: int  # índice do horário no dia; antes: horario
+    horario: int  # índice do horário no dia; antes: periodo
     sala: str | None = None
-
 
 
 @dataclass(frozen=True)
 class Indisponibilidade:
     codigo_curso: str
     dia: int
-    horario: int  # índice do horário no dia; antes: horario
-
+    horario: int  # índice do horário no dia; antes: periodo
 
 
 @dataclass
@@ -172,8 +169,8 @@ class Problema:
         return self.dias * self.horarios_por_dia
 
 
-
 # ---------- Utilitários ----------
+
 
 def _remover_comentario(linha: str) -> str:
     linha = linha.split("#", 1)[0]
@@ -208,6 +205,7 @@ def _int_header(header: Dict[str, str], chave: str, padrao: int) -> int:
 
 # ---------- Parser ----------
 
+
 def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     """
     Lê um arquivo .ctt (variação PT do CCTT/ITC-2007) e retorna um objeto Problema.
@@ -235,14 +233,14 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
     header: Dict[str, str] = {}
 
-    cursos:       Dict[str, Curso] = {}
-    salas:        Dict[str, Sala]  = {}
+    cursos: Dict[str, Curso] = {}
+    salas: Dict[str, Sala] = {}
     laboratorios: Dict[str, Laboratorio] = {}
-    turnos:       Dict[str, Turno] = {}
-    curriculos:   Dict[str, Curriculo] = {}
-    aulas_fixas:  List[AulaFixa]      = []
-    indisps:      List[Indisponibilidade] = []
-    pesos:        List[int] = []
+    turnos: Dict[str, Turno] = {}
+    curriculos: Dict[str, Curriculo] = {}
+    aulas_fixas: List[AulaFixa] = []
+    indisps: List[Indisponibilidade] = []
+    pesos: List[int] = []
     pesos_soft_lidos: Dict[str, float] = {}
 
     # Para não “perder” conteúdo
@@ -300,7 +298,9 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
                 ) from e
 
             if n_prof <= 0:
-                raise ValueError(f"CURSOS {codigo}: n_prof deve ser >= 1, veio {n_prof} | linha={linha!r}")
+                raise ValueError(
+                    f"CURSOS {codigo}: n_prof deve ser >= 1, veio {n_prof} | linha={linha!r}"
+                )
 
             # total esperado de tokens = 1 (curso) + 1 (n_prof) + n_prof (nomes) + 4 (aulas, min_dias, alunos, tipo)
             esperado = 1 + 1 + n_prof + 4
@@ -323,7 +323,9 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
             tipo = partes[5 + n_prof]
             if tipo not in ("S", "L"):
-                raise ValueError(f"CURSOS {codigo}: tipo inválido (esperado 'S' ou 'L'), veio {tipo!r} | linha={linha!r}")
+                raise ValueError(
+                    f"CURSOS {codigo}: tipo inválido (esperado 'S' ou 'L'), veio {tipo!r} | linha={linha!r}"
+                )
 
             # Observação: no formato novo NÃO existe "horario".
             # Para manter compatibilidade com o restante do código, setamos 1 (ou 0, se preferir).
@@ -385,7 +387,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
             if len(partes) < 2 + n_turnos + 1:
                 raise ValueError(f"CURRICULA {cod_cur}: faltam tokens para os turnos: {linha!r}")
 
-            turnos_cur = partes[2:2 + n_turnos]
+            turnos_cur = partes[2 : 2 + n_turnos]
 
             # valida se turnos existem na seção TURNOS
             for t in turnos_cur:
@@ -407,7 +409,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
             if k + n_obrig > len(partes):
                 raise ValueError(f"CURRICULA {cod_cur}: n_obrig={n_obrig} extrapola o fim da linha")
 
-            obrig = partes[k:k + n_obrig]
+            obrig = partes[k : k + n_obrig]
             k += n_obrig
 
             # <n_opt> <opt...>
@@ -426,12 +428,14 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
             if k + n_opt > len(partes):
                 raise ValueError(f"CURRICULA {cod_cur}: n_opt={n_opt} extrapola o fim da linha")
 
-            opt = partes[k:k + n_opt]
+            opt = partes[k : k + n_opt]
             k += n_opt
 
             # sobrou lixo?
             if k != len(partes):
-                raise ValueError(f"CURRICULA {cod_cur}: tokens extras no fim da linha: {partes[k:]}")
+                raise ValueError(
+                    f"CURRICULA {cod_cur}: tokens extras no fim da linha: {partes[k:]}"
+                )
 
             curriculos[cod_cur] = Curriculo(
                 codigo=cod_cur,
@@ -448,9 +452,9 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
                     f"curso dia horario [sala]): {linha!r}"
                 )
             codigo_curso = partes[0]
-            dia          = int(partes[1])
-            horario      = int(partes[2])
-            sala         = partes[3] if len(partes) == 4 else None
+            dia = int(partes[1])
+            horario = int(partes[2])
+            sala = partes[3] if len(partes) == 4 else None
             aulas_fixas.append(AulaFixa(codigo_curso, dia, horario, sala))
 
         elif secao == "INDISPONIBILIDADES":
@@ -522,7 +526,9 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     for cur in curriculos.values():
         for codigo_curso in cur.codigos_cursos:
             if codigo_curso not in cursos:
-                raise ValueError(f"Currículo {cur.codigo!r} referencia curso inexistente: {codigo_curso!r}")
+                raise ValueError(
+                    f"Currículo {cur.codigo!r} referencia curso inexistente: {codigo_curso!r}"
+                )
 
     # aulas fixas / indisponibilidades dentro do range
     for af in aulas_fixas:
@@ -535,7 +541,9 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
 
     for ind in indisps:
         if ind.codigo_curso not in cursos:
-            raise ValueError(f"INDISPONIBILIDADES referencia curso inexistente: {ind.codigo_curso!r}")
+            raise ValueError(
+                f"INDISPONIBILIDADES referencia curso inexistente: {ind.codigo_curso!r}"
+            )
         if not (0 <= ind.dia < dias):
             raise ValueError(f"Indisponibilidade com dia fora do range: {ind}")
         if not (0 <= ind.horario < horarios_por_dia):
@@ -545,7 +553,9 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     set_ind = {(u.codigo_curso, u.dia, u.horario) for u in indisps}
     for af in aulas_fixas:
         if (af.codigo_curso, af.dia, af.horario) in set_ind:
-            raise ValueError(f"Aula fixa em período indisponível: {(af.codigo_curso, af.dia, af.horario)}")
+            raise ValueError(
+                f"Aula fixa em período indisponível: {(af.codigo_curso, af.dia, af.horario)}"
+            )
 
     # --------- Debug  ---------
 

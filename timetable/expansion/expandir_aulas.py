@@ -7,6 +7,7 @@ individuais identificadas como Curso#1, Curso#2, etc. A aula passa a
 ser a unidade atomica de decisao usada por todo o restante do pipeline
 (dominio, construtivo, busca local, avaliador).
 """
+
 from __future__ import annotations
 from typing import Dict, List, Set
 
@@ -109,16 +110,13 @@ def expandir_aulas(problema: Problema) -> List[Aula]:
                 tipo=curso.tipo,
                 alunos=curso.alunos,
                 curriculos=currs_all,
-
                 # turno HARD
                 periodo_inicio=periodo_inicio,
                 periodo_fim=periodo_fim,
                 turnos_curriculos=turnos_curriculos,
-
                 # obrigatória/optativa por currículo (debug/heurística/relatórios)
                 curriculos_obrigatorios=currs_obrig,
                 curriculos_optativos=currs_opt,
-
                 # fixa?
                 eh_fixa=(id_aula in aulas_fixas_set),
             )

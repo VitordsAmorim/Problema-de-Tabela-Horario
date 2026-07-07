@@ -92,7 +92,6 @@ from timetable.utils.operator_metrics import (
     formatar_slot,
 )
 
-
 # ----------------------------------------------------------------------
 # Identificadores dos operadores (para rastreamento de métricas)
 # ----------------------------------------------------------------------
@@ -225,6 +224,7 @@ def _relocate_rollback(
 # Resultado
 # ----------------------------
 
+
 @dataclass
 class ResultadoTabu:
     avaliacao_inicial: ResultadoAvaliacao
@@ -239,7 +239,6 @@ class ResultadoTabu:
     ruin_recriate_aplicacoes: int
     ruin_recriate_melhorias_best_global: int
     ruin_recriate_ultima: Optional[ResultadoRuinRecriate] = None
-
 
 
 @dataclass(frozen=True)
@@ -288,6 +287,7 @@ def _configurar_modo_tabu(usar_ruin_recriate: bool) -> Tuple[str, str, str, str,
 # ----------------------------
 # Tabu Search
 # ----------------------------
+
 
 def tabu_search(
     sol: Solucao,
@@ -427,7 +427,7 @@ def tabu_search(
     aval_atual = avaliador.avaliar(sol)
     aval_inicial = aval_atual
     best_global = aval_atual
-    best_sol = copy.deepcopy(sol)   # snapshot da melhor solução já encontrada
+    best_sol = copy.deepcopy(sol)  # snapshot da melhor solução já encontrada
 
     # Dicionário tabu: TabuKey → iteração em que a proibição expira.
     # Um movimento está ativo se tabu[key] > it_atual.
@@ -442,12 +442,12 @@ def tabu_search(
         tabu[key] = it + tenure
 
     # Contadores de métricas
-    viz_avaliada = 0           # candidatos avaliados ao longo de toda a busca
-    movs_aplicados = 0         # movimentos aceitos e aplicados
-    melhoras_best = 0          # vezes que o best global foi atualizado
-    ruin_apps = 0              # vezes que o Ruin-and-Recreate foi acionado
-    ruin_melhoras_best = 0     # melhorias do best global via perturbação
-    iters_sem_melhoria = 0     # contador de iterações consecutivas sem melhoria
+    viz_avaliada = 0  # candidatos avaliados ao longo de toda a busca
+    movs_aplicados = 0  # movimentos aceitos e aplicados
+    melhoras_best = 0  # vezes que o best global foi atualizado
+    ruin_apps = 0  # vezes que o Ruin-and-Recreate foi acionado
+    ruin_melhoras_best = 0  # melhorias do best global via perturbação
+    iters_sem_melhoria = 0  # contador de iterações consecutivas sem melhoria
     ultimo_ruin_result: Optional[ResultadoRuinRecriate] = None
 
     if ruin_recriate_config is None:
@@ -514,7 +514,12 @@ def tabu_search(
                 inicio_tentativa = time.perf_counter()
                 # aplica temporariamente
                 estado_ant = _relocate_apply(
-                    sol, problema, aula, op, cache, checar_regras_de_dominio=checar_regras_de_dominio
+                    sol,
+                    problema,
+                    aula,
+                    op,
+                    cache,
+                    checar_regras_de_dominio=checar_regras_de_dominio,
                 )
                 duracao_tentativa = time.perf_counter() - inicio_tentativa
                 if estado_ant is None:
@@ -587,7 +592,10 @@ def tabu_search(
                 inicio_tentativa = time.perf_counter()
                 # aplica temporariamente
                 r = tentar_swap_completo(
-                    sol, problema, aula_a, aula_b,
+                    sol,
+                    problema,
+                    aula_a,
+                    aula_b,
                     cache=cache,
                     checar_regras_de_dominio=checar_regras_de_dominio,
                 )
@@ -607,7 +615,10 @@ def tabu_search(
 
                 # rollback (swap de volta)
                 back = tentar_swap_completo(
-                    sol, problema, aula_a, aula_b,
+                    sol,
+                    problema,
+                    aula_a,
+                    aula_b,
                     cache=cache,
                     checar_regras_de_dominio=checar_regras_de_dominio,
                 )
@@ -656,7 +667,6 @@ def tabu_search(
             if debug:
                 logger.debug(f"{prefixo_log} it={it:03d} sem candidato")
             break
-
 
         if melhor_acao.kind == "rel":
             aula = aula_por_id[melhor_acao.aula_id]
@@ -762,12 +772,6 @@ def tabu_search(
 
         else:
             raise RuntimeError(f"kind inválido em melhor_acao: {melhor_acao.kind}")
-
-
-
-
-
-
 
         # ------------------------------------------------------------------
         # Atualização do best global e controle de diversificação

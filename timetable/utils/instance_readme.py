@@ -15,7 +15,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Dict
 
-
 DESC_VARIANTES: Dict[str, str] = {
     "v1": (
         "Gaps Internos — penaliza o espaco ocioso entre a primeira e a "
@@ -35,11 +34,11 @@ DESC_VARIANTES: Dict[str, str] = {
 
 DESC_CONSTRUTIVOS: Dict[str, str] = {
     "guloso_restricao_mrv_lcv": "Guloso orientado por restrição (MRV + LCV determinístico)",
-    "aleatorio":                "MRV + seleção aleatória",
-    "fo_gulosa_cpp":            "MRV + menor ΔFO (equiv. C++)",
-    "fo_elite":                 "MRV + top-N% pela FO (elite)",
+    "aleatorio": "MRV + seleção aleatória",
+    "fo_gulosa_cpp": "MRV + menor ΔFO (equiv. C++)",
+    "fo_elite": "MRV + top-N% pela FO (elite)",
     # Apelido legado
-    "guloso":                   "Guloso orientado por restrição (MRV + LCV determinístico)",
+    "guloso": "Guloso orientado por restrição (MRV + LCV determinístico)",
 }
 
 
@@ -78,7 +77,7 @@ def escrever_readme_instancia(
         Dict ``{nome_c: tempo_em_segundos | None}`` para a `variante_ref`.
     """
     melhor_info = resultados_construtivos[melhor_nome]
-    melhor_res  = melhor_info["res"]
+    melhor_res = melhor_info["res"]
 
     # Ranking: hard_ok primeiro, depois menor FO
     ranking = sorted(
@@ -106,8 +105,12 @@ def escrever_readme_instancia(
     linhas.append("")
     linhas.append(f"## Construtivos executados (variante {variante_ref})")
     linhas.append("")
-    linhas.append("| Rank | Construtivo     | Descrição                       |       FO | Hard OK | Alocadas | Não Aloc. | Tempo (s) |")
-    linhas.append("|-----:|-----------------|---------------------------------|---------:|:-------:|---------:|----------:|----------:|")
+    linhas.append(
+        "| Rank | Construtivo     | Descrição                       |       FO | Hard OK | Alocadas | Não Aloc. | Tempo (s) |"
+    )
+    linhas.append(
+        "|-----:|-----------------|---------------------------------|---------:|:-------:|---------:|----------:|----------:|"
+    )
 
     for rank, (nome_c, info) in enumerate(ranking, start=1):
         res = info["res"]
@@ -127,7 +130,9 @@ def escrever_readme_instancia(
     linhas.append("")
     linhas.append("## Arquivos desta pasta")
     linhas.append("")
-    linhas.append("- `01_horarios.xlsx` — grades visuais (Salas / Currículos / Professores) + aba **Análise FO**")
+    linhas.append(
+        "- `01_horarios.xlsx` — grades visuais (Salas / Currículos / Professores) + aba **Análise FO**"
+    )
     linhas.append("- `02_experimento.xlsx` — log estruturado da execução (múltiplas abas)")
     linhas.append("- `03_analise_fo.pdf` — análise da função objetivo em PDF")
     linhas.append("- `04_horarios_por_sala.pdf` — grade por sala/laboratório")

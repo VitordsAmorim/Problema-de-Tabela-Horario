@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List
 
-
 SOFT_DETALHES_COLUNAS = [
     "metodo",
     "momento",
@@ -51,7 +50,9 @@ def _criar_linha(
     }
 
 
-def _linhas_estabilidade_sala(metodo: str, momento: str, detalhe: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _linhas_estabilidade_sala(
+    metodo: str, momento: str, detalhe: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     por_curso = detalhe.get("por_curso") or {}
     penalidade_total = sum(float(info.get("penalidade", 0.0)) for info in por_curso.values())
     linhas = [
@@ -81,7 +82,9 @@ def _linhas_estabilidade_sala(metodo: str, momento: str, detalhe: Dict[str, Any]
     return linhas
 
 
-def _linhas_estabilidade_horario(metodo: str, momento: str, detalhe: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _linhas_estabilidade_horario(
+    metodo: str, momento: str, detalhe: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     linhas = [
         _criar_linha(
             metodo=metodo,
@@ -114,7 +117,9 @@ def _linhas_estabilidade_horario(metodo: str, momento: str, detalhe: Dict[str, A
     return linhas
 
 
-def _linhas_janelas_professor(metodo: str, momento: str, detalhe: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _linhas_janelas_professor(
+    metodo: str, momento: str, detalhe: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     total = 0.0
     linhas = []
 
@@ -155,7 +160,9 @@ def _linhas_janelas_professor(metodo: str, momento: str, detalhe: Dict[str, Any]
     ]
 
 
-def _linhas_compactacao_curriculo(metodo: str, momento: str, detalhe: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _linhas_compactacao_curriculo(
+    metodo: str, momento: str, detalhe: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     total = 0.0
     linhas = []
 
@@ -189,7 +196,9 @@ def _linhas_compactacao_curriculo(metodo: str, momento: str, detalhe: Dict[str, 
     ]
 
 
-def _linhas_optativas_turno(metodo: str, momento: str, detalhe: Dict[str, Any]) -> List[Dict[str, Any]]:
+def _linhas_optativas_turno(
+    metodo: str, momento: str, detalhe: Dict[str, Any]
+) -> List[Dict[str, Any]]:
     violacoes = detalhe.get("violacoes") or []
     total = sum(float(item.get("penalidade", 0.0)) for item in violacoes)
     linhas = [

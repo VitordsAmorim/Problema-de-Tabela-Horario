@@ -22,7 +22,9 @@ def _obter_alocacao(sol: Any, id_aula: str) -> Any | None:
     return None
 
 
-def _serializar_linha_aula(aula: Any, alocacao: Any | None, origem: Optional[str]) -> Dict[str, Any]:
+def _serializar_linha_aula(
+    aula: Any, alocacao: Any | None, origem: Optional[str]
+) -> Dict[str, Any]:
     periodo = getattr(alocacao, "periodo", None)
     recurso = getattr(alocacao, "recurso", None)
 

@@ -37,24 +37,26 @@ from timetable.parsing.parser_ctt import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Alocacao, Solucao
 
-
 # ---------------------------------------------------------------------------
 # Tipos internos
 # ---------------------------------------------------------------------------
 
+
 @dataclass
 class _Passo:
     """Registra um passo da cadeia para permitir rollback completo."""
-    colocada: Aula          # aula alocada neste passo
+
+    colocada: Aula  # aula alocada neste passo
     op_nova: Timeslot  # opção escolhida (periodo + recurso)
-    prof_novo: str          # professor escolhido
-    deslocada: Aula         # aula removida para abrir o periodo
+    prof_novo: str  # professor escolhido
+    deslocada: Aula  # aula removida para abrir o periodo
     al_deslocada: Alocacao  # alocação original da aula removida
 
 
 # ---------------------------------------------------------------------------
 # Funções auxiliares internas
 # ---------------------------------------------------------------------------
+
 
 def _rollback(passos: List[_Passo], sol: Solucao, problema: Problema) -> None:
     """
@@ -64,7 +66,9 @@ def _rollback(passos: List[_Passo], sol: Solucao, problema: Problema) -> None:
     for passo in reversed(passos):
         desalocar(sol, problema, passo.colocada)
         alocar(
-            sol, problema, passo.deslocada,
+            sol,
+            problema,
+            passo.deslocada,
             passo.al_deslocada.periodo,
             passo.al_deslocada.recurso,
             passo.al_deslocada.professor,
@@ -160,6 +164,7 @@ def _slot_livre(
 # API pública
 # ---------------------------------------------------------------------------
 
+
 def calcular_max_profundidade(
     config: Dict[str, Any],
     total_aulas: int,
@@ -251,13 +256,15 @@ def tentar_explosao(
         desalocar(sol, problema, blocker)
         alocar(sol, problema, aula_atual, op_esc.periodo, op_esc.recurso, prof_esc)
 
-        passos.append(_Passo(
-            colocada=aula_atual,
-            op_nova=op_esc,
-            prof_novo=prof_esc,
-            deslocada=blocker,
-            al_deslocada=al_blocker,
-        ))
+        passos.append(
+            _Passo(
+                colocada=aula_atual,
+                op_nova=op_esc,
+                prof_novo=prof_esc,
+                deslocada=blocker,
+                al_deslocada=al_blocker,
+            )
+        )
 
         # --- Verificar se bloqueador encontra periodo livre ---------------------
         resultado = _slot_livre(blocker, sol, doms, slots_visitados, ppd)

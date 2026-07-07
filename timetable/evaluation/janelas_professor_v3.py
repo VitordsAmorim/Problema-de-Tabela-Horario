@@ -9,6 +9,7 @@ exatamente uma aula (nao ha "isolamento" se nao ha outra aula no mesmo
 dia para ser referencia). Tende a ser a formulacao mais aderente a
 intuicao de "buraco evitavel" e e candidata natural a baseline.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict, List

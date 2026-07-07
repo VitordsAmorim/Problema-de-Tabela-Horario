@@ -11,6 +11,7 @@ guiada por criterios de pior soft - e tenta reinseri-las usando o mesmo
 ordenamento de candidatos do construtivo. Devolve um ResultadoRuinRecriate
 com contadores uteis para analise.
 """
+
 from __future__ import annotations
 
 import logging
@@ -27,7 +28,6 @@ from timetable.parsing.parser_ctt import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
 from timetable.solver.candidatos import candidatos_ordenados
-
 
 logger = logging.getLogger(__name__)
 
@@ -169,9 +169,7 @@ def ruin_and_recriate(
     # Garante que toda removida também tenha chance de voltar.
     ids_ja_listadas = {a.id_aula for a in candidatos_reconstrucao}
     faltantes = [
-        aula_por_id[i]
-        for i in ids_removidas
-        if i in aula_por_id and i not in ids_ja_listadas
+        aula_por_id[i] for i in ids_removidas if i in aula_por_id and i not in ids_ja_listadas
     ]
     candidatos_reconstrucao.extend(_ordem_mrv(faltantes, doms))
 

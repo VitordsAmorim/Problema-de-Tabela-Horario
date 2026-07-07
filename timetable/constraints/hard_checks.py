@@ -19,6 +19,7 @@ Restricoes cobertas:
     RFt6: compatibilidade tipo de aula x tipo de recurso
     RFt8: capacidade do recurso vs numero de alunos
 """
+
 from __future__ import annotations
 
 from typing import List
@@ -195,6 +196,10 @@ def pode_alocar(
         True se não houver violações HARD; False caso contrário.
     """
     return (
-        len(violacoes_hard(sol, problema, aula, periodo, recurso, professor, cache, checar_regras_de_dominio))
+        len(
+            violacoes_hard(
+                sol, problema, aula, periodo, recurso, professor, cache, checar_regras_de_dominio
+            )
+        )
         == 0
     )

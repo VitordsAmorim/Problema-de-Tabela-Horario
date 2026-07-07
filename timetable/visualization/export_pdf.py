@@ -18,13 +18,13 @@ def _extrair_disciplina_base(valor: str) -> str | None:
 
 
 def salvar_grade_pdf(
-        df,
-        titulo: str,
-        caminho_pdf: str | None = None,
-        professor_por_aula: dict[str, str] | None = None,
-        alunos_por_aula: dict[str, int] | None = None,   # <<< add
-        pdf: PdfPages | None = None,
-        ):
+    df,
+    titulo: str,
+    caminho_pdf: str | None = None,
+    professor_por_aula: dict[str, str] | None = None,
+    alunos_por_aula: dict[str, int] | None = None,  # <<< add
+    pdf: PdfPages | None = None,
+):
     """
     Salva a grade como tabela visual em PDF.
 
@@ -47,8 +47,8 @@ def salvar_grade_pdf(
     )
 
     # === CÉLULA DO CANTO SUPERIOR ESQUERDO ===
-    cel_col_header = tabela[(0, 0)]   # cabeçalho das colunas
-    cel_row_label = tabela[(1, -1)]   # rótulo da primeira linha
+    cel_col_header = tabela[(0, 0)]  # cabeçalho das colunas
+    cel_row_label = tabela[(1, -1)]  # rótulo da primeira linha
     w = cel_row_label.get_width()
     h = cel_col_header.get_height()
 

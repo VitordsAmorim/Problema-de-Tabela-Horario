@@ -14,6 +14,7 @@ Esse arquivo torna a execucao 100% rastreavel — daqui a 6 meses, com o
 JSON na mao e o commit hash, e possivel reconstituir o estado exato em
 que a execucao rodou e reproduzir o experimento.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -49,11 +50,7 @@ def _git_metadata(raiz: Path) -> Dict[str, Any]:
     branch = _git(["rev-parse", "--abbrev-ref", "HEAD"], raiz)
     porcelain = _git(["status", "--porcelain"], raiz)
     dirty = bool(porcelain) if porcelain is not None else None
-    arquivos_modificados = (
-        [linha for linha in porcelain.splitlines() if linha]
-        if porcelain
-        else []
-    )
+    arquivos_modificados = [linha for linha in porcelain.splitlines() if linha] if porcelain else []
     return {
         "commit": commit,
         "commit_short": short,

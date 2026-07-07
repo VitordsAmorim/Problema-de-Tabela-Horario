@@ -12,6 +12,7 @@ de aulas fixas.
 A estrutura resultante e encapsulada em HardCache, passada adiante
 pelo construtivo e pelas vizinhancas.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -66,7 +67,6 @@ class HardCache:
     curriculo_para_turnos: Dict[str, List[str]]
 
 
-
 def construir_cache_hard(problema: Problema) -> HardCache:
     """
     Construir o cache de estruturas auxiliares para checagens HARD.
@@ -105,8 +105,7 @@ def construir_cache_hard(problema: Problema) -> HardCache:
     # Indisponibilidades: (codigo_curso, dia, horario)
     # --------------------------------------------------------------
     indisps: Set[Tuple[str, int, int]] = set(
-        (ind.codigo_curso, ind.dia, ind.horario)
-        for ind in problema.indisponibilidades
+        (ind.codigo_curso, ind.dia, ind.horario) for ind in problema.indisponibilidades
     )
 
     # --------------------------------------------------------------
@@ -114,23 +113,17 @@ def construir_cache_hard(problema: Problema) -> HardCache:
     # --------------------------------------------------------------
     por_curso: Dict[str, List[Tuple[Periodo, str | None]]] = {}
     for af in problema.aulas_fixas:
-        por_curso.setdefault(af.codigo_curso, []).append(
-            (Periodo(af.dia, af.horario), af.sala)
-        )
+        por_curso.setdefault(af.codigo_curso, []).append((Periodo(af.dia, af.horario), af.sala))
 
     fixas_por_aula: Dict[str, Periodo] = {}
     salas_fixas_por_aula: Dict[str, str] = {}
     for cod_curso, entradas in por_curso.items():
         if cod_curso not in problema.cursos:
-            raise ValueError(
-                f"AULAS_FIXAS referencia curso inexistente: {cod_curso!r}"
-            )
+            raise ValueError(f"AULAS_FIXAS referencia curso inexistente: {cod_curso!r}")
 
         total = problema.cursos[cod_curso].aulas
         if len(entradas) > total:
-            raise ValueError(
-                f"Curso {cod_curso!r} tem {total} aulas, mas {len(entradas)} fixas."
-            )
+            raise ValueError(f"Curso {cod_curso!r} tem {total} aulas, mas {len(entradas)} fixas.")
 
         for idx, (periodo, sala) in enumerate(entradas, start=1):
             id_aula = f"{cod_curso}#{idx}"
@@ -141,9 +134,7 @@ def construir_cache_hard(problema: Problema) -> HardCache:
     # --------------------------------------------------------------
     # Currículo -> turno
     # --------------------------------------------------------------
-    curriculo_para_turnos = {
-        c.codigo: c.turnos for c in problema.curriculos.values()
-    }
+    curriculo_para_turnos = {c.codigo: c.turnos for c in problema.curriculos.values()}
 
     return HardCache(
         indisps=indisps,

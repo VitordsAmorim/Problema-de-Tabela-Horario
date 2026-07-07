@@ -65,21 +65,29 @@ def tentar_swap_completo(
     desalocar(sol, problema, aula_b)
 
     # 2) tenta A -> posição de B
-    if not pode_alocar_hard(sol, problema, aula_a, slot_b, recurso_b, prof_a, cache, checar_regras_de_dominio):
+    if not pode_alocar_hard(
+        sol, problema, aula_a, slot_b, recurso_b, prof_a, cache, checar_regras_de_dominio
+    ):
         # rollback
         alocar(sol, problema, aula_a, slot_a, recurso_a, prof_a)
         alocar(sol, problema, aula_b, slot_b, recurso_b, prof_b)
-        return SwapResult(False, f"HARD falhou: {aula_a.id_aula} não pode ir para posição de {aula_b.id_aula}")
+        return SwapResult(
+            False, f"HARD falhou: {aula_a.id_aula} não pode ir para posição de {aula_b.id_aula}"
+        )
 
     alocar(sol, problema, aula_a, slot_b, recurso_b, prof_a)
 
     # 3) tenta B -> posição de A (agora com A já realocada)
-    if not pode_alocar_hard(sol, problema, aula_b, slot_a, recurso_a, prof_b, cache, checar_regras_de_dominio):
+    if not pode_alocar_hard(
+        sol, problema, aula_b, slot_a, recurso_a, prof_b, cache, checar_regras_de_dominio
+    ):
         # rollback completo
         desalocar(sol, problema, aula_a)
         alocar(sol, problema, aula_a, slot_a, recurso_a, prof_a)
         alocar(sol, problema, aula_b, slot_b, recurso_b, prof_b)
-        return SwapResult(False, f"HARD falhou: {aula_b.id_aula} não pode ir para posição de {aula_a.id_aula}")
+        return SwapResult(
+            False, f"HARD falhou: {aula_b.id_aula} não pode ir para posição de {aula_a.id_aula}"
+        )
 
     alocar(sol, problema, aula_b, slot_a, recurso_a, prof_b)
     return SwapResult(True, None)

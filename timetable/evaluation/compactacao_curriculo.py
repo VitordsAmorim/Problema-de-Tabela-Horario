@@ -6,6 +6,7 @@ Soft de compactacao dos curriculos: penaliza dias em que um curriculo
 tem poucas aulas isoladas (gaps internos), incentivando aulas concentradas
 em poucos dias da semana.
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict, List, Set

@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-
 PRINT_SOFT_DETAILS_TERMINAL = False
 
 
 # ---------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------
+
 
 def _fmt_list(x: List[int]) -> str:
     return "[" + ", ".join(str(i) for i in x) + "]"
@@ -17,6 +17,7 @@ def _fmt_list(x: List[int]) -> str:
 # ---------------------------------------------------------------------
 # Estabilidade de sala (RFc2)
 # ---------------------------------------------------------------------
+
 
 def print_estabilidade_sala(titulo: str, detalhe: Optional[Dict[str, Any]]) -> None:
     if not detalhe:
@@ -55,6 +56,7 @@ def print_estabilidade_sala(titulo: str, detalhe: Optional[Dict[str, Any]]) -> N
 # Estabilidade de horario (RFc4)
 # ---------------------------------------------------------------------
 
+
 def print_estabilidade_horario(titulo: str, detalhe: Optional[Dict[str, Any]]) -> None:
     if not detalhe:
         print(f"\n{titulo} - sem dados")
@@ -92,6 +94,7 @@ def print_estabilidade_horario(titulo: str, detalhe: Optional[Dict[str, Any]]) -
 # ---------------------------------------------------------------------
 # Janelas professor (RFc5)
 # ---------------------------------------------------------------------
+
 
 def print_janelas_professor(
     titulo: str,
@@ -158,6 +161,7 @@ def print_janelas_professor(
 # ---------------------------------------------------------------------
 # Compactacao curriculo
 # ---------------------------------------------------------------------
+
 
 def print_compactacao_curriculo(
     titulo: str,
@@ -245,6 +249,7 @@ def print_compactacao_curriculo(
 # Optativas no turno (RFc3)
 # ---------------------------------------------------------------------
 
+
 def print_optativas_turno(titulo: str, detalhe: Optional[Dict[str, Any]]) -> None:
     print("")
     print("-" * 94)
@@ -262,7 +267,9 @@ def print_optativas_turno(titulo: str, detalhe: Optional[Dict[str, Any]]) -> Non
         print("-" * 94)
         return
 
-    print(f"{'Curriculo':<10} {'Aula':<10} {'Curso':<10} {'Dia':>3} {'Per':>3} {'Turnos pref':<18} {'Pen':>5}")
+    print(
+        f"{'Curriculo':<10} {'Aula':<10} {'Curso':<10} {'Dia':>3} {'Per':>3} {'Turnos pref':<18} {'Pen':>5}"
+    )
     print("-" * 94)
 
     total = 0.0
@@ -280,7 +287,9 @@ def print_optativas_turno(titulo: str, detalhe: Optional[Dict[str, Any]]) -> Non
         if len(tp_txt) > 18:
             tp_txt = tp_txt[:15] + "..."
 
-        print(f"{cur:<10} {ida:<10} {curso:<10} {str(dia):>3} {str(per):>3} {tp_txt:<18} {pen:>5.1f}")
+        print(
+            f"{cur:<10} {ida:<10} {curso:<10} {str(dia):>3} {str(per):>3} {tp_txt:<18} {pen:>5.1f}"
+        )
 
     print("-" * 94)
     print(f"Penalidade total: {total:.1f}")
@@ -290,6 +299,7 @@ def print_optativas_turno(titulo: str, detalhe: Optional[Dict[str, Any]]) -> Non
 # ---------------------------------------------------------------------
 # Resumo das softs (Antes x Depois)
 # ---------------------------------------------------------------------
+
 
 def print_soft_resumo(res_antes: Any, res_depois: Any) -> None:
     print("\n" + "=" * 70)
@@ -318,6 +328,7 @@ def print_soft_resumo(res_antes: Any, res_depois: Any) -> None:
 # Orquestrador: imprime todas as softs (ANTES/DEPOIS)
 # ---------------------------------------------------------------------
 
+
 def print_softs_todas(
     res_antes: Any,
     res_depois: Any,
@@ -331,19 +342,39 @@ def print_softs_todas(
     contendo `soft_detalhes`, `soft_penalidades` e `objetivo`.
     """
     if detalhar_terminal:
-        print_estabilidade_sala("ESTABILIDADE SALA (ANTES)", res_antes.soft_detalhes.get("estabilidade_sala"))
-        print_estabilidade_sala("ESTABILIDADE SALA (DEPOIS)", res_depois.soft_detalhes.get("estabilidade_sala"))
+        print_estabilidade_sala(
+            "ESTABILIDADE SALA (ANTES)", res_antes.soft_detalhes.get("estabilidade_sala")
+        )
+        print_estabilidade_sala(
+            "ESTABILIDADE SALA (DEPOIS)", res_depois.soft_detalhes.get("estabilidade_sala")
+        )
 
-        print_estabilidade_horario("ESTABILIDADE HORARIO (ANTES)", res_antes.soft_detalhes.get("estabilidade_horario"))
-        print_estabilidade_horario("ESTABILIDADE HORARIO (DEPOIS)", res_depois.soft_detalhes.get("estabilidade_horario"))
+        print_estabilidade_horario(
+            "ESTABILIDADE HORARIO (ANTES)", res_antes.soft_detalhes.get("estabilidade_horario")
+        )
+        print_estabilidade_horario(
+            "ESTABILIDADE HORARIO (DEPOIS)", res_depois.soft_detalhes.get("estabilidade_horario")
+        )
 
-        print_janelas_professor("JANELAS PROFESSOR (ANTES)", res_antes.soft_detalhes.get("janelas_professor"))
-        print_janelas_professor("JANELAS PROFESSOR (DEPOIS)", res_depois.soft_detalhes.get("janelas_professor"))
+        print_janelas_professor(
+            "JANELAS PROFESSOR (ANTES)", res_antes.soft_detalhes.get("janelas_professor")
+        )
+        print_janelas_professor(
+            "JANELAS PROFESSOR (DEPOIS)", res_depois.soft_detalhes.get("janelas_professor")
+        )
 
-        print_compactacao_curriculo("Compactacao Curriculo (ANTES)", res_antes.soft_detalhes.get("compactacao_curriculo"))
-        print_compactacao_curriculo("Compactacao Curriculo (DEPOIS)", res_depois.soft_detalhes.get("compactacao_curriculo"))
+        print_compactacao_curriculo(
+            "Compactacao Curriculo (ANTES)", res_antes.soft_detalhes.get("compactacao_curriculo")
+        )
+        print_compactacao_curriculo(
+            "Compactacao Curriculo (DEPOIS)", res_depois.soft_detalhes.get("compactacao_curriculo")
+        )
 
-        print_optativas_turno("Optativas no Turno (ANTES)", res_antes.soft_detalhes.get("optativas_turno"))
-        print_optativas_turno("Optativas no Turno (DEPOIS)", res_depois.soft_detalhes.get("optativas_turno"))
+        print_optativas_turno(
+            "Optativas no Turno (ANTES)", res_antes.soft_detalhes.get("optativas_turno")
+        )
+        print_optativas_turno(
+            "Optativas no Turno (DEPOIS)", res_depois.soft_detalhes.get("optativas_turno")
+        )
 
     print_soft_resumo(res_antes, res_depois)

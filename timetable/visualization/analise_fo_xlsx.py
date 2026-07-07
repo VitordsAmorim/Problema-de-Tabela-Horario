@@ -15,14 +15,15 @@ from typing import Any, Dict, List
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
-
-_COR_TITULO    = "FF2F5496"
+_COR_TITULO = "FF2F5496"
 _COR_CABECALHO = "FFD6E4F0"
-_COR_TOTAL     = "FFD6E4F0"
-_COR_ZEBRA     = "FFEBF3FB"
+_COR_TOTAL = "FFD6E4F0"
+_COR_ZEBRA = "FFEBF3FB"
 _BORDA = Border(
-    left=Side(style="thin"), right=Side(style="thin"),
-    top=Side(style="thin"),  bottom=Side(style="thin"),
+    left=Side(style="thin"),
+    right=Side(style="thin"),
+    top=Side(style="thin"),
+    bottom=Side(style="thin"),
 )
 
 
@@ -52,28 +53,32 @@ def _pct(valor: float, total: float) -> str:
 
 def _escrever_titulo(ws, linha: int, n_colunas: int, texto: str) -> int:
     ws.merge_cells(
-        start_row=linha, start_column=1,
-        end_row=linha, end_column=n_colunas,
+        start_row=linha,
+        start_column=1,
+        end_row=linha,
+        end_column=n_colunas,
     )
     cel = ws.cell(row=linha, column=1, value=texto)
-    cel.font      = Font(bold=True, color="FFFFFFFF", size=12)
-    cel.fill      = _fill(_COR_TITULO)
+    cel.font = Font(bold=True, color="FFFFFFFF", size=12)
+    cel.fill = _fill(_COR_TITULO)
     cel.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
-    cel.border    = _BORDA
+    cel.border = _BORDA
     ws.row_dimensions[linha].height = 22
     return linha + 1
 
 
 def _escrever_descricao(ws, linha: int, n_colunas: int, texto: str) -> int:
     ws.merge_cells(
-        start_row=linha, start_column=1,
-        end_row=linha, end_column=n_colunas,
+        start_row=linha,
+        start_column=1,
+        end_row=linha,
+        end_column=n_colunas,
     )
     cel = ws.cell(row=linha, column=1, value=texto)
-    cel.font      = Font(italic=True, color="FF444444", size=9)
-    cel.fill      = _fill("FFFFFFFF")
+    cel.font = Font(italic=True, color="FF444444", size=9)
+    cel.fill = _fill("FFFFFFFF")
     cel.alignment = Alignment(horizontal="left", vertical="center", wrap_text=True)
-    cel.border    = _BORDA
+    cel.border = _BORDA
     n_lines = max(1, int(len(texto) / 110) + 1)
     ws.row_dimensions[linha].height = 14 * n_lines + 6
     return linha + 1
@@ -82,20 +87,22 @@ def _escrever_descricao(ws, linha: int, n_colunas: int, texto: str) -> int:
 def _escrever_cabecalho(ws, linha: int, colunas: List[str]) -> int:
     for j, txt in enumerate(colunas, start=1):
         c = ws.cell(row=linha, column=j, value=txt)
-        c.font      = Font(bold=True, size=10)
-        c.fill      = _fill(_COR_CABECALHO)
-        c.border    = _BORDA
+        c.font = Font(bold=True, size=10)
+        c.fill = _fill(_COR_CABECALHO)
+        c.border = _BORDA
         c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
     ws.row_dimensions[linha].height = 28
     return linha + 1
 
 
-def _escrever_linha(ws, linha: int, valores: List[Any], *, total: bool = False, zebra: bool = False) -> None:
+def _escrever_linha(
+    ws, linha: int, valores: List[Any], *, total: bool = False, zebra: bool = False
+) -> None:
     cor = _COR_TOTAL if total else (_COR_ZEBRA if zebra else "FFFFFFFF")
     for j, val in enumerate(valores, start=1):
         c = ws.cell(row=linha, column=j, value=val)
-        c.fill      = _fill(cor)
-        c.border    = _BORDA
+        c.fill = _fill(cor)
+        c.border = _BORDA
         c.alignment = Alignment(horizontal="center", vertical="center", wrap_text=True)
         if total:
             c.font = Font(bold=True)
@@ -124,9 +131,7 @@ _DESC_COMPACTACAO = (
     "Cada aula isolada gera 1 ponto de penalidade."
 )
 
-_DESC_OPTATIVAS = (
-    "Penaliza optativas alocadas em periodos fora do turno preferencial do curriculo."
-)
+_DESC_OPTATIVAS = "Penaliza optativas alocadas em periodos fora do turno preferencial do curriculo."
 
 _DESC_SOBRECARGA = (
     "Penaliza jornada adversa: transicao noturno->matutino em dias consecutivos "
@@ -143,7 +148,9 @@ def _tabela_estabilidade_sala(ws, linha: int, detalhe: Dict[str, Any]) -> int:
     n_cols = 4
     linha = _escrever_titulo(ws, linha, n_cols, "Estabilidade de Sala")
     linha = _escrever_descricao(ws, linha, n_cols, _DESC_ESTABILIDADE_SALA)
-    linha = _escrever_cabecalho(ws, linha, ["Curso", "Nº Salas Distintas", "Salas Utilizadas", "Penalidade"])
+    linha = _escrever_cabecalho(
+        ws, linha, ["Curso", "Nº Salas Distintas", "Salas Utilizadas", "Penalidade"]
+    )
     _escrever_linha(ws, linha, ["TOTAL", "—", "—", _fmt(total_pen)], total=True)
     linha += 1
     i = 0
@@ -153,8 +160,14 @@ def _tabela_estabilidade_sala(ws, linha: int, detalhe: Dict[str, Any]) -> int:
             continue
         salas = info.get("salas_distintas") or []
         _escrever_linha(
-            ws, linha,
-            [curso, str(info.get("qtd_salas", len(salas))), ", ".join(str(s) for s in salas), _fmt(pen)],
+            ws,
+            linha,
+            [
+                curso,
+                str(info.get("qtd_salas", len(salas))),
+                ", ".join(str(s) for s in salas),
+                _fmt(pen),
+            ],
             zebra=(i % 2 == 1),
         )
         linha += 1
@@ -171,7 +184,9 @@ def _tabela_estabilidade_horario(ws, linha: int, detalhe: Dict[str, Any]) -> int
     n_cols = 4
     linha = _escrever_titulo(ws, linha, n_cols, "Estabilidade de Horário")
     linha = _escrever_descricao(ws, linha, n_cols, _DESC_ESTABILIDADE_HORARIO)
-    linha = _escrever_cabecalho(ws, linha, ["Curso", "Períodos Usados", "Período Modal", "Penalidade"])
+    linha = _escrever_cabecalho(
+        ws, linha, ["Curso", "Períodos Usados", "Período Modal", "Penalidade"]
+    )
     _escrever_linha(ws, linha, ["TOTAL", "—", "—", _fmt(total_pen)], total=True)
     linha += 1
     i = 0
@@ -181,8 +196,14 @@ def _tabela_estabilidade_horario(ws, linha: int, detalhe: Dict[str, Any]) -> int
             continue
         periodos = info.get("periodos") or []
         _escrever_linha(
-            ws, linha,
-            [curso, ", ".join(str(p) for p in periodos), str(info.get("periodo_modal", "—")), _fmt(pen)],
+            ws,
+            linha,
+            [
+                curso,
+                ", ".join(str(p) for p in periodos),
+                str(info.get("periodo_modal", "—")),
+                _fmt(pen),
+            ],
             zebra=(i % 2 == 1),
         )
         linha += 1
@@ -204,18 +225,28 @@ def _tabela_janelas_professor(ws, linha: int, detalhe: Dict[str, Any], variante:
             if gaps == 0:
                 continue
             periodos = dados.get("periodos") or []
-            linhas_dados.append([
-                prof, str(dia), ", ".join(str(p) for p in periodos), str(gaps), _fmt(float(gaps)),
-            ])
+            linhas_dados.append(
+                [
+                    prof,
+                    str(dia),
+                    ", ".join(str(p) for p in periodos),
+                    str(gaps),
+                    _fmt(float(gaps)),
+                ]
+            )
     if total_pen == 0:
         return linha
 
     n_cols = 5
     var_key = variante.lower()
     nome_var = _NOME_VARIANTE_JANELAS.get(var_key, variante.upper())
-    linha = _escrever_titulo(ws, linha, n_cols, f"Janelas de Professor — [{variante.upper()} — {nome_var}]")
+    linha = _escrever_titulo(
+        ws, linha, n_cols, f"Janelas de Professor — [{variante.upper()} — {nome_var}]"
+    )
     linha = _escrever_descricao(ws, linha, n_cols, _DESC_JANELAS.get(var_key, _DESC_JANELAS["v1"]))
-    linha = _escrever_cabecalho(ws, linha, ["Professor", "Dia", "Períodos com Aula", "Janelas (gaps)", "Penalidade"])
+    linha = _escrever_cabecalho(
+        ws, linha, ["Professor", "Dia", "Períodos com Aula", "Janelas (gaps)", "Penalidade"]
+    )
     _escrever_linha(ws, linha, ["TOTAL", "—", "—", "—", _fmt(total_pen)], total=True)
     linha += 1
     for i, dados in enumerate(linhas_dados):
@@ -236,19 +267,24 @@ def _tabela_compactacao(ws, linha: int, detalhe: Dict[str, Any]) -> int:
             total_pen += pen
             periodos = dados.get("periodos") or []
             isoladas = dados.get("isoladas") or []
-            linhas_dados.append([
-                cur, str(dia),
-                ", ".join(str(p) for p in periodos),
-                ", ".join(str(p) for p in isoladas),
-                _fmt(pen),
-            ])
+            linhas_dados.append(
+                [
+                    cur,
+                    str(dia),
+                    ", ".join(str(p) for p in periodos),
+                    ", ".join(str(p) for p in isoladas),
+                    _fmt(pen),
+                ]
+            )
     if total_pen == 0:
         return linha
 
     n_cols = 5
     linha = _escrever_titulo(ws, linha, n_cols, "Compactação de Currículo")
     linha = _escrever_descricao(ws, linha, n_cols, _DESC_COMPACTACAO)
-    linha = _escrever_cabecalho(ws, linha, ["Currículo", "Dia", "Períodos com Aula", "Aulas Isoladas", "Penalidade"])
+    linha = _escrever_cabecalho(
+        ws, linha, ["Currículo", "Dia", "Períodos com Aula", "Aulas Isoladas", "Penalidade"]
+    )
     _escrever_linha(ws, linha, ["TOTAL", "—", "—", "—", _fmt(total_pen)], total=True)
     linha += 1
     for i, dados in enumerate(linhas_dados):
@@ -267,7 +303,8 @@ def _tabela_optativas(ws, linha: int, detalhe: Dict[str, Any]) -> int:
     linha = _escrever_titulo(ws, linha, n_cols, "Optativas Fora do Turno Preferido")
     linha = _escrever_descricao(ws, linha, n_cols, _DESC_OPTATIVAS)
     linha = _escrever_cabecalho(
-        ws, linha,
+        ws,
+        linha,
         ["Currículo", "Aula", "Dia", "Período", "Turnos Preferidos", "Penalidade"],
     )
     _escrever_linha(ws, linha, ["TOTAL", "—", "—", "—", "—", _fmt(total_pen)], total=True)
@@ -279,7 +316,8 @@ def _tabela_optativas(ws, linha: int, detalhe: Dict[str, Any]) -> int:
             continue
         turnos = v.get("turnos_preferidos") or []
         _escrever_linha(
-            ws, linha,
+            ws,
+            linha,
             [
                 str(v.get("curriculo", "—")),
                 str(v.get("id_aula", "—")),
@@ -305,28 +343,36 @@ def _tabela_sobrecarga(ws, linha: int, detalhe: Dict[str, Any]) -> int:
             continue
         total_pen += pen_prof
         for oc in info.get("transicao_noturno_matutino") or []:
-            linhas_dados.append([
-                prof, "Transição Not→Mat",
-                f"dia {oc['dia_noturno']} → dia {oc['dia_matutino']}",
-                f"Not: {oc.get('periodos_not', [])}",
-                f"Mat: {oc.get('periodos_mat', [])}",
-                _fmt(1.0),
-            ])
+            linhas_dados.append(
+                [
+                    prof,
+                    "Transição Not→Mat",
+                    f"dia {oc['dia_noturno']} → dia {oc['dia_matutino']}",
+                    f"Not: {oc.get('periodos_not', [])}",
+                    f"Mat: {oc.get('periodos_mat', [])}",
+                    _fmt(1.0),
+                ]
+            )
         for oc in info.get("dupla_jornada") or []:
-            linhas_dados.append([
-                prof, "Acúmulo Mat+Not",
-                f"dia {oc['dia']}",
-                f"Mat: {oc.get('periodos_mat', [])}",
-                f"Not: {oc.get('periodos_not', [])}",
-                _fmt(1.0),
-            ])
+            linhas_dados.append(
+                [
+                    prof,
+                    "Acúmulo Mat+Not",
+                    f"dia {oc['dia']}",
+                    f"Mat: {oc.get('periodos_mat', [])}",
+                    f"Not: {oc.get('periodos_not', [])}",
+                    _fmt(1.0),
+                ]
+            )
     if total_pen == 0:
         return linha
 
     n_cols = 6
     linha = _escrever_titulo(ws, linha, n_cols, "Sobrecarga de Professor — Jornada Adversa")
     linha = _escrever_descricao(ws, linha, n_cols, _DESC_SOBRECARGA)
-    linha = _escrever_cabecalho(ws, linha, ["Professor", "Tipo", "Dias", "Períodos 1", "Períodos 2", "Penalidade"])
+    linha = _escrever_cabecalho(
+        ws, linha, ["Professor", "Tipo", "Dias", "Períodos 1", "Períodos 2", "Penalidade"]
+    )
     _escrever_linha(ws, linha, ["TOTAL", "—", "—", "—", "—", _fmt(total_pen)], total=True)
     linha += 1
     for i, dados in enumerate(linhas_dados):
@@ -336,11 +382,11 @@ def _tabela_sobrecarga(ws, linha: int, detalhe: Dict[str, Any]) -> int:
 
 
 _FUNCOES_DETALHE = {
-    "estabilidade_sala":      _tabela_estabilidade_sala,
-    "estabilidade_horario":   _tabela_estabilidade_horario,
-    "compactacao_curriculo":  _tabela_compactacao,
-    "optativas_turno":        _tabela_optativas,
-    "sobrecarga_professor":   _tabela_sobrecarga,
+    "estabilidade_sala": _tabela_estabilidade_sala,
+    "estabilidade_horario": _tabela_estabilidade_horario,
+    "compactacao_curriculo": _tabela_compactacao,
+    "optativas_turno": _tabela_optativas,
+    "sobrecarga_professor": _tabela_sobrecarga,
 }
 
 
@@ -356,10 +402,10 @@ def escrever_aba_analise_fo(
     Preenche a worksheet `ws` com a tabela resumo da FO + tabelas de detalhe
     por componente (apenas componentes com penalidade > 0).
     """
-    soft_custos      = getattr(res, "soft_custos", {}) or {}
+    soft_custos = getattr(res, "soft_custos", {}) or {}
     soft_penalidades = getattr(res, "soft_penalidades", {}) or {}
-    soft_detalhes    = getattr(res, "soft_detalhes", {}) or {}
-    objetivo         = float(getattr(res, "objetivo", 0.0))
+    soft_detalhes = getattr(res, "soft_detalhes", {}) or {}
+    objetivo = float(getattr(res, "objetivo", 0.0))
 
     # Largura/altura padrao das colunas (no maximo 6 colunas em uso)
     larguras = {1: 30, 2: 20, 3: 30, 4: 30, 5: 22, 6: 16}
@@ -377,26 +423,32 @@ def escrever_aba_analise_fo(
     )
     linha = _escrever_titulo(ws, linha, n_cols, titulo_resumo)
     linha = _escrever_cabecalho(
-        ws, linha, ["Componente", "Peso", "Penalidade", "Custo Ponderado", "% da FO"],
+        ws,
+        linha,
+        ["Componente", "Peso", "Penalidade", "Custo Ponderado", "% da FO"],
     )
 
     componentes = sorted(soft_custos)
     for i, comp in enumerate(componentes):
         custo = float(soft_custos.get(comp, 0.0))
-        pen   = float(soft_penalidades.get(comp, 0.0))
-        peso  = float(pesos_soft.get(comp, 1.0))
+        pen = float(soft_penalidades.get(comp, 0.0))
+        peso = float(pesos_soft.get(comp, 1.0))
         _escrever_linha(
-            ws, linha,
+            ws,
+            linha,
             [comp, _fmt(peso), _fmt(pen), _fmt(custo), _pct(custo, objetivo)],
             zebra=(i % 2 == 1),
         )
         linha += 1
     _escrever_linha(
-        ws, linha,
+        ws,
+        linha,
         [
-            "TOTAL", "—",
+            "TOTAL",
+            "—",
             _fmt(sum(float(v) for v in soft_penalidades.values())),
-            _fmt(objetivo), "100%",
+            _fmt(objetivo),
+            "100%",
         ],
         total=True,
     )

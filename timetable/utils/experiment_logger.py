@@ -20,7 +20,6 @@ from timetable.utils.soft_details_export import (
 )
 from timetable.utils.solution_serializer import serializar_solucao_em_linhas
 
-
 RESUMO_EXECUCAO_COLUNAS = [
     "run_id",
     "timestamp",
@@ -197,7 +196,9 @@ class ExperimentLogger:
             objetivo_antes=objetivo_antes,
         )
 
-    def finalizar_etapa(self, etapa: str, *, objetivo_depois: Optional[float] = None) -> Dict[str, Any]:
+    def finalizar_etapa(
+        self, etapa: str, *, objetivo_depois: Optional[float] = None
+    ) -> Dict[str, Any]:
         ativa = self._etapas_ativas.pop(etapa, None)
         if ativa is None:
             raise ValueError(f"Etapa nao iniciada: {etapa}")
@@ -339,21 +340,15 @@ class ExperimentLogger:
                 "variante_janelas": variante,
                 "construtivo": construtivo,
                 "FO_total": _normalizar_numero(getattr(res, "objetivo", None)),
-                "pen_janelas_professor": _normalizar_numero(
-                    penalidades.get("janelas_professor")
-                ),
-                "pen_estabilidade_sala": _normalizar_numero(
-                    penalidades.get("estabilidade_sala")
-                ),
+                "pen_janelas_professor": _normalizar_numero(penalidades.get("janelas_professor")),
+                "pen_estabilidade_sala": _normalizar_numero(penalidades.get("estabilidade_sala")),
                 "pen_estabilidade_horario": _normalizar_numero(
                     penalidades.get("estabilidade_horario")
                 ),
                 "pen_compactacao_curriculo": _normalizar_numero(
                     penalidades.get("compactacao_curriculo")
                 ),
-                "pen_optativas_turno": _normalizar_numero(
-                    penalidades.get("optativas_turno")
-                ),
+                "pen_optativas_turno": _normalizar_numero(penalidades.get("optativas_turno")),
                 "pen_sobrecarga_professor": _normalizar_numero(
                     penalidades.get("sobrecarga_professor")
                 ),
@@ -366,8 +361,7 @@ class ExperimentLogger:
 
     def registrar_alns_operadores(self, linhas: List[Dict[str, Any]]) -> None:
         self.alns_operadores = [
-            {coluna: linha.get(coluna) for coluna in ALNS_OPERADORES_COLUNAS}
-            for linha in linhas
+            {coluna: linha.get(coluna) for coluna in ALNS_OPERADORES_COLUNAS} for linha in linhas
         ]
 
     def registrar_soft_detalhes(self, *, metodo: str, res_antes: Any, res_depois: Any) -> None:
@@ -400,7 +394,9 @@ class ExperimentLogger:
             "instancia": str(self.instancia),
             "total_aulas": self.resumo_metricas.get("total_aulas"),
             "alocadas_guloso_restricao": self.resumo_metricas.get("alocadas_guloso_restricao"),
-            "nao_alocadas_guloso_restricao": self.resumo_metricas.get("nao_alocadas_guloso_restricao"),
+            "nao_alocadas_guloso_restricao": self.resumo_metricas.get(
+                "nao_alocadas_guloso_restricao"
+            ),
             "alocadas_final": self.resumo_metricas.get("alocadas_final"),
             "nao_alocadas_final": self.resumo_metricas.get("nao_alocadas_final"),
             "objetivo_guloso_restricao": _normalizar_numero(objetivo_guloso_restricao),
@@ -455,8 +451,7 @@ class ExperimentLogger:
         return {
             "resumo_execucao": [self.resumo_execucao_linha()],
             "etapas": [
-                {coluna: etapa.get(coluna) for coluna in ETAPAS_COLUNAS}
-                for etapa in self.etapas
+                {coluna: etapa.get(coluna) for coluna in ETAPAS_COLUNAS} for etapa in self.etapas
             ],
             "comparacao_variantes_janelas": [
                 {coluna: linha.get(coluna) for coluna in VARIANTES_JANELAS_COLUNAS}
@@ -487,8 +482,7 @@ class ExperimentLogger:
                 for linha in self.solucao_final
             ],
             "solucao_tabu": [
-                {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}
-                for linha in solucoes_tabu
+                {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS} for linha in solucoes_tabu
             ],
             "solucao_tabu_puro": [
                 {coluna: linha.get(coluna) for coluna in SOLUCAO_COLUNAS}

@@ -20,6 +20,7 @@ Métricas exportadas (por destrutivo):
 
 O CSV é salvo em ``<dir_saida>/<nome_instancia>__destrutivos.csv``.
 """
+
 from __future__ import annotations
 
 import csv
@@ -78,16 +79,18 @@ def exportar_destrutivos_csv(
             ganho_total = float(getattr(s, "ganho_fo_total", 0.0))
             taxa = (100.0 * melhorias / chamadas) if chamadas else 0.0
             ganho_medio = (ganho_total / melhorias) if melhorias else 0.0
-            writer.writerow([
-                nome_instancia,
-                getattr(s, "nome_operador", ""),
-                chamadas,
-                int(getattr(s, "aceitos", 0)),
-                melhorias,
-                round(taxa, 2),
-                round(ganho_total, 4),
-                round(ganho_medio, 4),
-                round(float(getattr(s, "peso_final", 0.0)), 6),
-            ])
+            writer.writerow(
+                [
+                    nome_instancia,
+                    getattr(s, "nome_operador", ""),
+                    chamadas,
+                    int(getattr(s, "aceitos", 0)),
+                    melhorias,
+                    round(taxa, 2),
+                    round(ganho_total, 4),
+                    round(ganho_medio, 4),
+                    round(float(getattr(s, "peso_final", 0.0)), 6),
+                ]
+            )
 
     return caminho

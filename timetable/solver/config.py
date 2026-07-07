@@ -62,9 +62,9 @@ PARAMETROS_TABU = {
 #   Exemplo: total_aulas=60, fator_limite=0.5 → limite=30.
 # ----------------------------------------------------------------------
 PARAMETROS_EXPLOSAO = {
-    "ativada":          True,
-    "max_profundidade": None,   # None = ilimitado
-    "fator_limite":     0.5,    # referência para o modo "auto"
+    "ativada": True,
+    "max_profundidade": None,  # None = ilimitado
+    "fator_limite": 0.5,  # referência para o modo "auto"
 }
 
 # ----------------------------------------------------------------------
@@ -135,8 +135,8 @@ PARAMETROS_ALNS = {
     #            garantindo que uma piora de X% sobre a FO inicial seja
     #            aceita com prob ≈ 0.5 (Kirkpatrick generalizado).
     "temperatura_inicial_modo": "auto",
-    "temperatura_inicial":      5.0,
-    "fracao_piora_inicial":     0.05,
+    "temperatura_inicial": 5.0,
+    "fracao_piora_inicial": 0.05,
     # Taxa de resfriamento geométrico por iteração
     "taxa_resfriamento": 0.97,
     # Temperatura mínima (piso do resfriamento)
@@ -150,10 +150,10 @@ PARAMETROS_ALNS = {
     # (acumular dentro do segmento; atualizar no fim). 0 → EMA por iteração.
     "tamanho_segmento": 100,
     # ── Pontuação dos operadores (σ₁, σ₂, σ₃, σ₄) ────────────────────────
-    "reward_best":    8.0,   # melhorou o best global
-    "reward_improve": 4.0,   # melhorou a solução corrente
-    "reward_accept":  1.5,   # aceito pelo SA sem melhoria
-    "reward_reject":  0.5,   # rejeitado
+    "reward_best": 8.0,  # melhorou o best global
+    "reward_improve": 4.0,  # melhorou a solução corrente
+    "reward_accept": 1.5,  # aceito pelo SA sem melhoria
+    "reward_reject": 0.5,  # rejeitado
     # Peso mínimo garantido para cada operador.
     # 0.0 = fiel ao artigo de Kiefer (sem piso). Operadores que nunca
     # produzem score convergem assintoticamente para zero conforme
@@ -172,7 +172,6 @@ PARAMETROS_ALNS = {
     "debug": False,
     "debug_intervalo": 10,
     "checar_regras_de_dominio": True,
-
     # =================================================================
     # Features adaptativas inspiradas em Kiefer et al. (2017)
     # =================================================================
@@ -183,46 +182,41 @@ PARAMETROS_ALNS = {
     #     n_max parte de destroy_pct_inicial * total_aulas e decai até
     #     ~n0_max/destroy_delta no fim da busca.
     "destroy_limit_decrescente": True,
-    "destroy_pct_inicial":       0.30,  # 30% das aulas, regra ITC-2007 pequena
-    "destroy_delta":             3,
-
+    "destroy_pct_inicial": 0.30,  # 30% das aulas, regra ITC-2007 pequena
+    "destroy_delta": 3,
     # (2) Penalidade adaptativa para inviabilidade — Sec. 3.1.5.
     #     Substitui penalidade_nao_alocada constante; ajusta α a cada
     #     iteração aceita.
     "penalidade_adaptativa": True,
-    "penalidade_alpha":      1.001,
-    "penalidade_p_max":      None,   # None = estimar pelos pesos_soft
-
+    "penalidade_alpha": 1.001,
+    "penalidade_p_max": None,  # None = estimar pelos pesos_soft
     # (3) Normalização dos pesos pelo tempo médio dos operadores
     #     (Sec. 3.1.1, Pisinger & Ropke 2007). Aplica-se só ao repair.
     # O artigo (parágrafo "We decided to pick the 2-stage best operator")
     # usa 2-stage best como referência t_ref. Mantemos fiel.
-    "normalizar_pesos_por_tempo":   True,
-    "operador_referencia_tempo":    "2stage_best_repair",
-
+    "normalizar_pesos_por_tempo": True,
+    "operador_referencia_tempo": "2stage_best_repair",
     # (4) Reheats — Sec. 3.1.4. Após N iters sem melhora, T é reaquecida
     #     E o destroy limit é restaurado ao valor inicial.
     #     Default ajustado ao porte do projeto: artigo usa 60_000,
     #     mas o ALNS aqui roda mais devagar e em menos iterações totais.
     "reheat_ativo": True,
     "reheat_iters": 1_500,
-    "reheat_psi":   0.04,
-
+    "reheat_psi": 0.04,
     # (5) Esquema de scores Kiefer (σ1=30, σ2=15, σ3=18). Quando False,
     #     usa reward_best/improve/accept/reject acima.
     "usar_scores_kiefer": True,
     "sigma1": 30.0,
     "sigma2": 15.0,
     "sigma3": 18.0,
-
     # (6) Parametros dos novos operadores de reparo (Kiefer Alg. 4 e 5)
     #     k = 5 (5-regret), ruido mu = 0.04 (no custo) e nu = 6 (na prioridade),
     #     eta = 1.3 (suavizacao do 2-stage mean).
-    "repair_k_regret":          5,
-    "repair_noise_insercao":    0.04,
-    "repair_p_max_noise":       None,
-    "repair_eta":               1.3,
-    "repair_noise_prioridade":  6,
+    "repair_k_regret": 5,
+    "repair_noise_insercao": 0.04,
+    "repair_p_max_noise": None,
+    "repair_eta": 1.3,
+    "repair_noise_prioridade": 6,
 }
 
 # ----------------------------------------------------------------------
@@ -246,31 +240,31 @@ PARAMETROS_ALNS = {
 # ----------------------------------------------------------------------
 PARAMETROS_ALNS_SBPO = {
     # ── Simulated Annealing (artigo, Tabela 2) ───────────────────────────
-    "temperatura_inicial": 300.0,    # T_i
-    "temperatura_final":   0.0015,   # T_f
-    "taxa_resfriamento":   0.985,    # beta
-    "iters_por_ciclo":     500,      # eta — iterações por nível de temperatura
+    "temperatura_inicial": 300.0,  # T_i
+    "temperatura_final": 0.0015,  # T_f
+    "taxa_resfriamento": 0.985,  # beta
+    "iters_por_ciclo": 500,  # eta — iterações por nível de temperatura
     # ── Pontuação adaptativa (artigo) ────────────────────────────────────
-    "sigma1":            50.0,       # melhorou o best global
-    "sigma2":            10.0,       # melhorou a corrente (mas não o best)
-    "sigma3":             7.0,       # piorou mas foi aceita pelo SA
-    "tamanho_segmento":  50,         # phi — periodicidade da atualização de pesos
-    "reaction_factor":    0.10,      # r da média ponderada dos pesos
-    "peso_minimo":        0.0,       # 0.0 = fiel ao artigo (sem piso)
+    "sigma1": 50.0,  # melhorou o best global
+    "sigma2": 10.0,  # melhorou a corrente (mas não o best)
+    "sigma3": 7.0,  # piorou mas foi aceita pelo SA
+    "tamanho_segmento": 50,  # phi — periodicidade da atualização de pesos
+    "reaction_factor": 0.10,  # r da média ponderada dos pesos
+    "peso_minimo": 0.0,  # 0.0 = fiel ao artigo (sem piso)
     # ── Destruição / Reconstrução ────────────────────────────────────────
     # λ: artigo usa 0.40; 0.20 é o default operacional p/ timetabling (ver nota).
-    "fracao_destroy":      0.20,
-    "minimo_destroy":      2,
-    "worst_sample_size":   20,       # amostra do "remoção do pior" (desempenho)
-    "k_regret":            2,        # k da inserção do arrependimento
+    "fracao_destroy": 0.20,
+    "minimo_destroy": 2,
+    "worst_sample_size": 20,  # amostra do "remoção do pior" (desempenho)
+    "k_regret": 2,  # k da inserção do arrependimento
     # ── Aceitação / penalidade ───────────────────────────────────────────
     # Penalidade por aula não alocada no score de aceitação (mesma do ALNS
     # atual, para comparação justa). O artigo penaliza inviabilidade na FO.
     "penalidade_nao_alocada": 1000.0,
     # ── Critério de parada (1ª modificação do artigo: por TEMPO) ─────────
-    "tempo_max_s":             60.0,  # ω_MAX (segundos) — ajustar ao porte
-    "iters":                   None,  # teto opcional de iterações (None = só tempo)
-    "max_iters_sem_melhoria":  None,  # parada por estagnação (None = desativado)
+    "tempo_max_s": 60.0,  # ω_MAX (segundos) — ajustar ao porte
+    "iters": None,  # teto opcional de iterações (None = só tempo)
+    "max_iters_sem_melhoria": None,  # parada por estagnação (None = desativado)
     # ── Runtime ──────────────────────────────────────────────────────────
     "checar_regras_de_dominio": True,
     "debug": False,

@@ -9,6 +9,7 @@ Padrão de zero-overhead: se snapshot_collector é None, nenhum código
 de instrumentação é executado. O SnapshotCollector só existe quando
 explicitamente solicitado via CLI.
 """
+
 from __future__ import annotations
 
 import json
@@ -20,6 +21,7 @@ from typing import Any, Dict, List
 @dataclass
 class CandidatoEscolhido:
     """Candidato selecionado pelo LCV/FO nesta iteração."""
+
     dia: int
     horario: int
     recurso: str
@@ -30,15 +32,17 @@ class CandidatoEscolhido:
 @dataclass
 class AulaRestante:
     """Aula ainda não alocada, com seu tamanho de domínio calculado."""
+
     id_aula: str
     codigo_curso: str
-    opcoes_validas: int   # candidatos válidos (após checar hard)
-    dominio_total: int    # tamanho do domínio antes da filtragem hard
+    opcoes_validas: int  # candidatos válidos (após checar hard)
+    dominio_total: int  # tamanho do domínio antes da filtragem hard
 
 
 @dataclass
 class AlocacaoSnapshot:
     """Registro de uma alocação já efetuada."""
+
     id_aula: str
     codigo_curso: str
     dia: int
@@ -51,6 +55,7 @@ class AlocacaoSnapshot:
 @dataclass
 class FalhaSnapshot:
     """Aula que não pôde ser alocada (domínio vazio ou sem candidatos válidos)."""
+
     id_aula: str
     codigo_curso: str
 
@@ -67,18 +72,19 @@ class StepConstrucao:
     - o estado parcial da solução até aqui
     - quais aulas falharam (com nome do curso)
     """
+
     iteracao: int
     id_aula_atual: str
     codigo_curso_atual: str
-    curriculos_aula_atual: List[str]          # currículos da aula sendo alocada agora
+    curriculos_aula_atual: List[str]  # currículos da aula sendo alocada agora
     candidato_escolhido: CandidatoEscolhido
-    candidatos_validos_count: int             # total de candidatos (periodo+prof) válidos
-    dominio_total_aula: int                   # opções do domínio antes da checagem hard
-    aulas_restantes: List[AulaRestante]       # ordenadas por MRV ascendente
+    candidatos_validos_count: int  # total de candidatos (periodo+prof) válidos
+    dominio_total_aula: int  # opções do domínio antes da checagem hard
+    aulas_restantes: List[AulaRestante]  # ordenadas por MRV ascendente
     alocacoes_atuais: List[AlocacaoSnapshot]  # estado ANTES desta alocação
     total_alocadas: int
     total_restantes: int
-    falhas_ate_agora: List[FalhaSnapshot]     # aulas que já falharam (com código do curso)
+    falhas_ate_agora: List[FalhaSnapshot]  # aulas que já falharam (com código do curso)
 
 
 class SnapshotCollector:
@@ -147,7 +153,6 @@ def _step_to_dict(step: StepConstrucao) -> Dict[str, Any]:
         "total_alocadas": step.total_alocadas,
         "total_restantes": step.total_restantes,
         "falhas_ate_agora": [
-            {"id_aula": f.id_aula, "codigo_curso": f.codigo_curso}
-            for f in step.falhas_ate_agora
+            {"id_aula": f.id_aula, "codigo_curso": f.codigo_curso} for f in step.falhas_ate_agora
         ],
     }

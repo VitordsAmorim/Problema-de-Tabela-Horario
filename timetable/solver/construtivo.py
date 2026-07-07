@@ -23,7 +23,6 @@ from timetable.utils.operator_metrics import (
     formatar_slot,
 )
 
-
 OPERADOR_INSERCAO = "insercao"
 VARIANTE_INSERCAO = "mrv_lcv"
 DESCRICAO_INSERCAO = (
@@ -46,7 +45,7 @@ class ResultadoConstrutivo:
     # n_explosoes_tentadas : nº de vezes em que tentar_explosao() foi acionada.
     # n_explosoes_sucesso  : nº de vezes em que a cadeia terminou alocando a aula.
     n_explosoes_tentadas: int = 0
-    n_explosoes_sucesso:  int = 0
+    n_explosoes_sucesso: int = 0
 
 
 def _contar_opcoes_distintas(cands: List[Tuple[Timeslot, str]]) -> int:
@@ -191,7 +190,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
 
     # Contadores do mecanismo de explosão (reportados em ResultadoConstrutivo).
     n_explosoes_tentadas = 0
-    n_explosoes_sucesso  = 0
+    n_explosoes_sucesso = 0
 
     aula_por_id = {a.id_aula: a for a in aulas}
     ordem_original = {a.id_aula: i for i, a in enumerate(aulas)}
@@ -259,8 +258,13 @@ def construir_solucao_guloso_restricao_mrv_lcv(
                 if _explosao_ativada and id_aula not in ids_falha:
                     n_explosoes_tentadas += 1
                     if tentar_explosao(
-                        aula, aula_por_id, sol, doms, problema,
-                        _rng_exp, _max_profundidade_exp,
+                        aula,
+                        aula_por_id,
+                        sol,
+                        doms,
+                        problema,
+                        _rng_exp,
+                        _max_profundidade_exp,
                     ):
                         n_explosoes_sucesso += 1
                         continue  # aula alocada com sucesso pela explosão
@@ -388,7 +392,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
 
 VARIANTE_ALEATORIO = "mrv_aleatorio"
 VARIANTE_FO_GULOSO = "mrv_fo_gulosa_cpp"
-VARIANTE_FO_ELITE  = "mrv_fo_elite"
+VARIANTE_FO_ELITE = "mrv_fo_elite"
 
 DESCRICAO_ALEATORIO = (
     "Insere aula escolhida por MRV dinâmico com candidato aleatório entre os viáveis."
@@ -405,6 +409,7 @@ DESCRICAO_FO_ELITE = (
 # ----------------------------------------------------------------------
 # Estratégias de seleção de candidato
 # ----------------------------------------------------------------------
+
 
 def _selecionar_candidato_aleatorio(
     candidatos_validos: List[Tuple[Timeslot, str]],
@@ -560,6 +565,7 @@ def _selecionar_candidato_elite(
 # Laço MRV compartilhado para os construtivos variantes (2, 3 e 4)
 # ----------------------------------------------------------------------
 
+
 def _construir_solucao_variante(
     problema: Problema,
     aulas: List[Aula],
@@ -638,7 +644,7 @@ def _construir_solucao_variante(
 
     # Contadores do mecanismo de explosão (reportados em ResultadoConstrutivo).
     n_explosoes_tentadas = 0
-    n_explosoes_sucesso  = 0
+    n_explosoes_sucesso = 0
 
     aula_por_id: Dict[str, Aula] = {a.id_aula: a for a in aulas}
     ordem_original: Dict[str, int] = {a.id_aula: i for i, a in enumerate(aulas)}
@@ -667,11 +673,13 @@ def _construir_solucao_variante(
             if not opcoes:
                 if id_aula not in ids_falha:
                     ids_falha.add(id_aula)
-                    falhas.append(FalhaAlocacao(
-                        id_aula=id_aula,
-                        tentativas=tentativas_por_aula[id_aula],
-                        motivo_exemplo="Domínio vazio",
-                    ))
+                    falhas.append(
+                        FalhaAlocacao(
+                            id_aula=id_aula,
+                            tentativas=tentativas_por_aula[id_aula],
+                            motivo_exemplo="Domínio vazio",
+                        )
+                    )
                 continue
 
             candidatos = candidatos_ordenados(problema, aula, opcoes)
@@ -709,18 +717,25 @@ def _construir_solucao_variante(
                 if _explosao_ativada and id_aula not in ids_falha:
                     n_explosoes_tentadas += 1
                     if tentar_explosao(
-                        aula, aula_por_id, sol, doms, problema,
-                        rng, _max_profundidade_exp,
+                        aula,
+                        aula_por_id,
+                        sol,
+                        doms,
+                        problema,
+                        rng,
+                        _max_profundidade_exp,
                     ):
                         n_explosoes_sucesso += 1
                         continue  # aula alocada com sucesso pela explosão
                 if id_aula not in ids_falha:
                     ids_falha.add(id_aula)
-                    falhas.append(FalhaAlocacao(
-                        id_aula=id_aula,
-                        tentativas=tentativas_por_aula[id_aula],
-                        motivo_exemplo=primeiro_motivo_por_aula[id_aula],
-                    ))
+                    falhas.append(
+                        FalhaAlocacao(
+                            id_aula=id_aula,
+                            tentativas=tentativas_por_aula[id_aula],
+                            motivo_exemplo=primeiro_motivo_por_aula[id_aula],
+                        )
+                    )
                 continue
 
             validos_por_aula[id_aula] = candidatos_validos
@@ -803,6 +818,7 @@ def _construir_solucao_variante(
                 FalhaSnapshot,
                 StepConstrucao,
             )
+
             restantes_ordenadas = sorted(
                 [id_a for id_a in ids_pendentes if id_a != id_escolhida],
                 key=lambda id_a: (opcoes_validas_por_aula.get(id_a, 0), id_a),
@@ -849,7 +865,9 @@ def _construir_solucao_variante(
                     falhas_ate_agora=[
                         FalhaSnapshot(
                             id_aula=id_f,
-                            codigo_curso=aula_por_id[id_f].codigo_curso if id_f in aula_por_id else id_f,
+                            codigo_curso=(
+                                aula_por_id[id_f].codigo_curso if id_f in aula_por_id else id_f
+                            ),
                         )
                         for id_f in ids_falha
                     ],
@@ -922,6 +940,7 @@ def _construir_solucao_variante(
 # Funções públicas: wrappers por construtivo
 # ======================================================================
 
+
 def construir_solucao_aleatoria(
     problema: Problema,
     aulas: List[Aula],
@@ -965,7 +984,9 @@ def construir_solucao_aleatoria(
         ``ResultadoConstrutivo`` com solução e lista de falhas.
     """
     return _construir_solucao_variante(
-        problema, aulas, doms,
+        problema,
+        aulas,
+        doms,
         cache=cache,
         avaliador=avaliador,
         rng=rng,
@@ -1015,7 +1036,9 @@ def construir_solucao_fo_gulosa_cpp(
         ``ResultadoConstrutivo`` com solução e lista de falhas.
     """
     return _construir_solucao_variante(
-        problema, aulas, doms,
+        problema,
+        aulas,
+        doms,
         cache=cache,
         avaliador=avaliador,
         rng=rng,
@@ -1071,7 +1094,9 @@ def construir_solucao_fo_elite(
         ``ResultadoConstrutivo`` com solução e lista de falhas.
     """
     return _construir_solucao_variante(
-        problema, aulas, doms,
+        problema,
+        aulas,
+        doms,
         cache=cache,
         avaliador=avaliador,
         rng=rng,
@@ -1091,11 +1116,11 @@ def construir_solucao_fo_elite(
 CONSTRUTIVOS_DISPONIVEIS: Dict[str, str] = {
     # Construtivo 1 – guloso orientado por restrição (MRV + LCV deterministico)
     "guloso_restricao_mrv_lcv": "guloso_restricao_mrv_lcv",
-    "aleatorio":                VARIANTE_ALEATORIO,  # Construtivo 2 – MRV + aleatório
-    "fo_gulosa_cpp":            VARIANTE_FO_GULOSO,  # Construtivo 3 – MRV + menor FO (equiv. C++)
-    "fo_elite":                 VARIANTE_FO_ELITE,   # Construtivo 4 – MRV + elite FO
+    "aleatorio": VARIANTE_ALEATORIO,  # Construtivo 2 – MRV + aleatório
+    "fo_gulosa_cpp": VARIANTE_FO_GULOSO,  # Construtivo 3 – MRV + menor FO (equiv. C++)
+    "fo_elite": VARIANTE_FO_ELITE,  # Construtivo 4 – MRV + elite FO
     # Apelidos legados para compatibilidade
-    "guloso":       "guloso_restricao_mrv_lcv",      # apelido antigo
+    "guloso": "guloso_restricao_mrv_lcv",  # apelido antigo
     "construtivo2": VARIANTE_ALEATORIO,
     "construtivo3": VARIANTE_FO_GULOSO,
     "construtivo4": VARIANTE_FO_ELITE,
@@ -1164,7 +1189,9 @@ def construir_solucao(
 
     if variante == "guloso_restricao_mrv_lcv":
         return construir_solucao_guloso_restricao_mrv_lcv(
-            problema, aulas, doms,
+            problema,
+            aulas,
+            doms,
             cache=cache,
             avaliador=avaliador,
             operator_metrics=operator_metrics,
@@ -1174,7 +1201,9 @@ def construir_solucao(
 
     if variante == VARIANTE_ALEATORIO:
         return construir_solucao_aleatoria(
-            problema, aulas, doms,
+            problema,
+            aulas,
+            doms,
             cache=cache,
             avaliador=avaliador,
             operator_metrics=operator_metrics,
@@ -1184,7 +1213,9 @@ def construir_solucao(
 
     if variante == VARIANTE_FO_GULOSO:
         return construir_solucao_fo_gulosa_cpp(
-            problema, aulas, doms,
+            problema,
+            aulas,
+            doms,
             cache=cache,
             avaliador=avaliador,
             operator_metrics=operator_metrics,
@@ -1195,7 +1226,9 @@ def construir_solucao(
 
     if variante == VARIANTE_FO_ELITE:
         return construir_solucao_fo_elite(
-            problema, aulas, doms,
+            problema,
+            aulas,
+            doms,
             cache=cache,
             avaliador=avaliador,
             operator_metrics=operator_metrics,

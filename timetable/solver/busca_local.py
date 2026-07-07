@@ -28,7 +28,6 @@ from timetable.utils.operator_metrics import (
     formatar_slot,
 )
 
-
 OPERADOR_SWAP = "swap"
 VARIANTE_SWAP = "tradicional_busca_local"
 DESCRICAO_SWAP = "Troca completa entre duas aulas ja alocadas dentro da busca local."
@@ -43,6 +42,7 @@ DESCRICAO_RELOCATE = (
 # ---------------------------------------------------------------------
 # Resultados
 # ---------------------------------------------------------------------
+
 
 @dataclass
 class ResultadoBuscaLocal:
@@ -66,6 +66,7 @@ class ResultadoBuscaLocal:
 # ---------------------------------------------------------------------
 # Relocate (move 1 aula para um periodo vazio/compatível)
 # ---------------------------------------------------------------------
+
 
 def _tentar_relocate_preservando_professor(
     sol: Solucao,
@@ -137,6 +138,7 @@ def _rollback_relocate(
 # Busca local (Swap + Relocate)
 # ---------------------------------------------------------------------
 
+
 def melhorar_busca_local(
     sol: Solucao,
     problema: Problema,
@@ -199,7 +201,7 @@ def melhorar_busca_local(
             movimentos_tentados += 1
 
             # decide movimento
-            usar_relocate = (random.random() < p_relocate)
+            usar_relocate = random.random() < p_relocate
 
             if usar_relocate:
                 relocates_tentados += 1
@@ -233,6 +235,7 @@ def melhorar_busca_local(
                 periodo_alvo = None
                 if periodos_atual:
                     from collections import Counter
+
                     periodo_alvo = Counter(periodos_atual).most_common(1)[0][0]
 
                 if periodo_alvo is not None:
@@ -320,7 +323,9 @@ def melhorar_busca_local(
                         )
 
                     if debug:
-                        logger.info(f"[BL] it={it:03d} REL | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")
+                        logger.info(
+                            f"[BL] it={it:03d} REL | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}"
+                        )
                     break
                 else:
                     # rollback objetivo
@@ -361,7 +366,7 @@ def melhorar_busca_local(
                             viavel=False,
                             duracao_s=duracao_tentativa,
                         )
-                    continue    
+                    continue
 
                 # Movimento viável (HARD ok)
                 movimentos_viaveis += 1
@@ -417,7 +422,9 @@ def melhorar_busca_local(
                         )
 
                     if debug:
-                        logger.info(f"[BL] it={it:03d} SWP | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}")
+                        logger.info(
+                            f"[BL] it={it:03d} SWP | objetivo {inicial.objetivo:.4f} -> {best.objetivo:.4f} | +{melhorias}"
+                        )
                     break
                 else:
                     # rollback: swap de volta (deve funcionar)

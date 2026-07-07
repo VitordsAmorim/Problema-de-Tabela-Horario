@@ -37,10 +37,9 @@ class Alocacao:
             Professor associado à alocação.
     """
 
-    periodo: Periodo  # período (dia, horário) da alocação; antes: periodo
+    periodo: Periodo  # período (dia, horário) da alocação; antes: slot
     recurso: Recurso
     professor: str
-
 
 
 @dataclass

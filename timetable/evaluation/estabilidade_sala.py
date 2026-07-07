@@ -6,6 +6,7 @@ Soft de estabilidade de sala: penaliza alocacao de aulas do mesmo curso
 em recursos fisicos distintos ao longo da semana, incentivando que cada
 curso ocupe sempre a(s) mesma(s) sala(s).
 """
+
 from __future__ import annotations
 
 from typing import Any, Dict

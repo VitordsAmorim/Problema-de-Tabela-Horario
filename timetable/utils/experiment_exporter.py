@@ -20,9 +20,15 @@ def _ajustar_larguras(writer: pd.ExcelWriter) -> None:
         worksheet.freeze_panes = "A2"
         worksheet.sheet_view.showGridLines = False
 
-        for indice_coluna, coluna in enumerate(worksheet.iter_cols(min_row=1, max_row=worksheet.max_row), start=1):
-            largura = max(len(str(celula.value)) if celula.value is not None else 0 for celula in coluna)
-            worksheet.column_dimensions[get_column_letter(indice_coluna)].width = min(max(largura + 2, 12), 60)
+        for indice_coluna, coluna in enumerate(
+            worksheet.iter_cols(min_row=1, max_row=worksheet.max_row), start=1
+        ):
+            largura = max(
+                len(str(celula.value)) if celula.value is not None else 0 for celula in coluna
+            )
+            worksheet.column_dimensions[get_column_letter(indice_coluna)].width = min(
+                max(largura + 2, 12), 60
+            )
 
 
 def _aplicar_retencao_xlsx(dir_saida: Path, max_arquivos: int) -> None:

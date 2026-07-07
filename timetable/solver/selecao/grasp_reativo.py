@@ -42,6 +42,7 @@ Observações de projeto:
   operador antes de a preferência começar a concentrar. Depois, a escolha passa
   a ser guiada 100% pelas probabilidades.
 """
+
 from __future__ import annotations
 
 import random

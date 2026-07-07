@@ -5,9 +5,7 @@ from typing import Any, Dict, Optional
 from matplotlib.backends.backend_pdf import PdfPages
 
 import openpyxl
-from openpyxl.styles import (
-    Alignment, Border, Font, PatternFill, Side
-)
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
 from timetable.visualization.analise_fo_xlsx import escrever_aba_analise_fo
@@ -19,7 +17,6 @@ from timetable.visualization.grade import (
 )
 from timetable.models.aula import Aula
 from timetable.parsing.parser_ctt import Problema
-
 
 # ---------------------------------------------------------------------------
 # Paleta de cores (mesma do PDF) — mapeada para fills do openpyxl
@@ -34,7 +31,7 @@ _PALETA_HEX = [
     "FFFFE3C7",  # laranja bem claro
     "FFE8E8E8",  # cinza bem claro
 ]
-_COR_TITULO   = "FF2F5496"  # azul escuro (header do PDF de análise)
+_COR_TITULO = "FF2F5496"  # azul escuro (header do PDF de análise)
 _COR_CABECALHO = "FFD6E4F0"  # azul claro (cabeçalho de coluna/linha)
 _BORDA = Border(
     left=Side(style="thin"),
@@ -73,29 +70,31 @@ def _escrever_grade_na_aba(
     O DataFrame tem linhas=períodos, colunas=dias (D0, D1, …).
     """
     # --- linha de título ------------------------------------------------
-    n_colunas = n_dias + 1          # coluna de período + dias
+    n_colunas = n_dias + 1  # coluna de período + dias
     ws.merge_cells(
-        start_row=linha_inicio, start_column=1,
-        end_row=linha_inicio,   end_column=n_colunas,
+        start_row=linha_inicio,
+        start_column=1,
+        end_row=linha_inicio,
+        end_column=n_colunas,
     )
     cel_titulo = ws.cell(row=linha_inicio, column=1, value=titulo)
-    cel_titulo.font      = Font(bold=True, color="FFFFFFFF", size=11)
-    cel_titulo.fill      = _fill(_COR_TITULO)
+    cel_titulo.font = Font(bold=True, color="FFFFFFFF", size=11)
+    cel_titulo.fill = _fill(_COR_TITULO)
     cel_titulo.alignment = Alignment(horizontal="center", vertical="center")
-    cel_titulo.border    = _BORDA
+    cel_titulo.border = _BORDA
 
     # --- linha de cabeçalho (Período/Dia | D0 | D1 | …) ----------------
     linha_cabecalho = linha_inicio + 1
     ws.cell(row=linha_cabecalho, column=1, value="Per\\Dia").font = Font(bold=True)
-    ws.cell(row=linha_cabecalho, column=1).fill   = _fill(_COR_CABECALHO)
+    ws.cell(row=linha_cabecalho, column=1).fill = _fill(_COR_CABECALHO)
     ws.cell(row=linha_cabecalho, column=1).border = _BORDA
     ws.cell(row=linha_cabecalho, column=1).alignment = Alignment(horizontal="center")
 
     for j, col_nome in enumerate(df.columns, start=2):
         c = ws.cell(row=linha_cabecalho, column=j, value=col_nome)
-        c.font      = Font(bold=True)
-        c.fill      = _fill(_COR_CABECALHO)
-        c.border    = _BORDA
+        c.font = Font(bold=True)
+        c.fill = _fill(_COR_CABECALHO)
+        c.border = _BORDA
         c.alignment = Alignment(horizontal="center")
 
     # --- linhas de dados ------------------------------------------------
@@ -105,27 +104,26 @@ def _escrever_grade_na_aba(
 
         # rótulo do período
         rp = ws.cell(row=linha_atual, column=1, value=str(per_label))
-        rp.font      = Font(bold=True)
-        rp.fill      = _fill(_COR_CABECALHO)
-        rp.border    = _BORDA
+        rp.font = Font(bold=True)
+        rp.fill = _fill(_COR_CABECALHO)
+        rp.border = _BORDA
         rp.alignment = Alignment(horizontal="center", vertical="center")
 
         for j, aula_id in enumerate(row, start=2):
             texto = str(aula_id).strip() if aula_id else ""
             c = ws.cell(row=linha_atual, column=j)
-            c.border    = _BORDA
-            c.alignment = Alignment(wrap_text=True, horizontal="center",
-                                    vertical="center")
+            c.border = _BORDA
+            c.alignment = Alignment(wrap_text=True, horizontal="center", vertical="center")
 
             if not texto:
                 c.fill = _fill("FFFFFFFF")
                 continue
 
             # conteúdo: "ArcTec#3 (42) - sala\nProfessor"
-            prof    = prof_por_aula.get(texto, "")
-            alunos  = alunos_por_aula.get(texto, None)
-            sala    = recurso_por_aula.get(texto, "") if recurso_por_aula else ""
-            linha1  = texto if alunos is None else f"{texto} ({alunos})"
+            prof = prof_por_aula.get(texto, "")
+            alunos = alunos_por_aula.get(texto, None)
+            sala = recurso_por_aula.get(texto, "") if recurso_por_aula else ""
+            linha1 = texto if alunos is None else f"{texto} ({alunos})"
             if sala:
                 linha1 = f"{linha1} - {sala}"
             c.value = f"{linha1}\n{prof}" if prof else linha1
@@ -137,7 +135,7 @@ def _escrever_grade_na_aba(
                 idx_cor_ref[0] += 1
             c.fill = _fill(cor_por_disciplina[disc])
 
-    proxima_livre = linha_dados + len(df) + 1   # +1 de separação
+    proxima_livre = linha_dados + len(df) + 1  # +1 de separação
     return proxima_livre
 
 
@@ -170,19 +168,21 @@ def exportar_excel_horarios(
     dir_xlsx.mkdir(parents=True, exist_ok=True)
     caminho = dir_xlsx / nome_arquivo
 
-    prof_por_aula    = {id_a: al.professor
-                        for id_a, al in sol.alocacoes.items()
-                        if getattr(al, "professor", None)}
-    alunos_por_aula  = {a.id_aula: a.alunos for a in aulas}
-    recurso_por_aula = {id_a: al.recurso.codigo
-                        for id_a, al in sol.alocacoes.items()
-                        if getattr(al, "recurso", None)}
-    aula_por_id      = {a.id_aula: a for a in aulas}
+    prof_por_aula = {
+        id_a: al.professor for id_a, al in sol.alocacoes.items() if getattr(al, "professor", None)
+    }
+    alunos_por_aula = {a.id_aula: a.alunos for a in aulas}
+    recurso_por_aula = {
+        id_a: al.recurso.codigo
+        for id_a, al in sol.alocacoes.items()
+        if getattr(al, "recurso", None)
+    }
+    aula_por_id = {a.id_aula: a for a in aulas}
 
     wb = openpyxl.Workbook()
     wb.remove(wb.active)  # remove a aba vazia padrão
 
-    n_dias    = problema.dias
+    n_dias = problema.dias
     n_periodos = problema.horarios_por_dia
 
     # largura fixa das colunas: col 1 = rótulo período, restantes = dias
@@ -199,25 +199,37 @@ def exportar_excel_horarios(
     ws_salas = wb.create_sheet("Salas")
     _ajustar_colunas(ws_salas)
     cor_disc: dict[str, str] = {}
-    idx_cor  = [0]
-    linha    = 1
+    idx_cor = [0]
+    linha = 1
 
     for cod, sala in problema.salas.items():
         df = construir_grade_recurso(sol, cod, n_dias, n_periodos)
         titulo = f"Sala {cod}  (cap. {sala.capacidade})"
         linha = _escrever_grade_na_aba(
-            ws_salas, df, titulo, linha,
-            prof_por_aula, alunos_por_aula,
-            cor_disc, idx_cor, n_dias,
+            ws_salas,
+            df,
+            titulo,
+            linha,
+            prof_por_aula,
+            alunos_por_aula,
+            cor_disc,
+            idx_cor,
+            n_dias,
         )
 
     for cod, lab in problema.laboratorios.items():
         df = construir_grade_recurso(sol, cod, n_dias, n_periodos)
         titulo = f"Laboratório {cod}  (cap. {lab.capacidade})"
         linha = _escrever_grade_na_aba(
-            ws_salas, df, titulo, linha,
-            prof_por_aula, alunos_por_aula,
-            cor_disc, idx_cor, n_dias,
+            ws_salas,
+            df,
+            titulo,
+            linha,
+            prof_por_aula,
+            alunos_por_aula,
+            cor_disc,
+            idx_cor,
+            n_dias,
         )
 
     # ------------------------------------------------------------------ #
@@ -226,8 +238,8 @@ def exportar_excel_horarios(
     ws_cur = wb.create_sheet("Curriculos")
     _ajustar_colunas(ws_cur)
     cor_disc = {}
-    idx_cor  = [0]
-    linha    = 1
+    idx_cor = [0]
+    linha = 1
 
     for cur in problema.curriculos:
         df = construir_grade_curriculo(
@@ -238,9 +250,15 @@ def exportar_excel_horarios(
             aula_por_id=aula_por_id,
         )
         linha = _escrever_grade_na_aba(
-            ws_cur, df, f"Currículo {cur}", linha,
-            prof_por_aula, alunos_por_aula,
-            cor_disc, idx_cor, n_dias,
+            ws_cur,
+            df,
+            f"Currículo {cur}",
+            linha,
+            prof_por_aula,
+            alunos_por_aula,
+            cor_disc,
+            idx_cor,
+            n_dias,
             recurso_por_aula=recurso_por_aula,
         )
 
@@ -250,22 +268,26 @@ def exportar_excel_horarios(
     ws_prof = wb.create_sheet("Professores")
     _ajustar_colunas(ws_prof)
     cor_disc = {}
-    idx_cor  = [0]
-    linha    = 1
+    idx_cor = [0]
+    linha = 1
 
-    professores = sorted({
-        al.professor for al in sol.alocacoes.values()
-        if getattr(al, "professor", None)
-    })
+    professores = sorted(
+        {al.professor for al in sol.alocacoes.values() if getattr(al, "professor", None)}
+    )
 
     for prof in professores:
-        df = construir_grade_professor(sol, professor=prof,
-                                       dias=n_dias, periodos=n_periodos)
+        df = construir_grade_professor(sol, professor=prof, dias=n_dias, periodos=n_periodos)
         # na aba de professores, a 2ª linha da célula mostra a sala
         linha = _escrever_grade_na_aba(
-            ws_prof, df, f"Professor {prof}", linha,
-            recurso_por_aula, alunos_por_aula,
-            cor_disc, idx_cor, n_dias,
+            ws_prof,
+            df,
+            f"Professor {prof}",
+            linha,
+            recurso_por_aula,
+            alunos_por_aula,
+            cor_disc,
+            idx_cor,
+            n_dias,
         )
 
     # ------------------------------------------------------------------ #
@@ -361,11 +383,15 @@ def exportar_pdfs(
     # 3) PDF por professor
     arquivo_professores = dir_pdf / "06_grades_professores.pdf"
     with PdfPages(str(arquivo_professores)) as pdf:
-        professores = sorted({al.professor for al in sol.alocacoes.values() if getattr(al, "professor", None)})
+        professores = sorted(
+            {al.professor for al in sol.alocacoes.values() if getattr(al, "professor", None)}
+        )
         recurso_por_aula = {id_aula: al.recurso.codigo for id_aula, al in sol.alocacoes.items()}
 
         for prof in professores:
-            df = construir_grade_professor(sol, professor=prof, dias=problema.dias, periodos=problema.horarios_por_dia)
+            df = construir_grade_professor(
+                sol, professor=prof, dias=problema.dias, periodos=problema.horarios_por_dia
+            )
             salvar_grade_pdf(
                 df,
                 titulo=f"Grade Professor {prof}",

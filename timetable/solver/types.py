@@ -11,5 +11,6 @@ class RelocateResult:
 
     Centralizado aqui para evitar definições duplicadas em relocate.py e busca_local.py.
     """
+
     ok: bool
     motivo: Optional[str] = None

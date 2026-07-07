@@ -4,8 +4,9 @@ from timetable.solution.solucao import Solucao
 import pandas as pd
 
 
-
-def construir_grade_recurso(sol: Solucao, recurso_codigo: str, dias: int, periodos: int) -> pd.DataFrame:
+def construir_grade_recurso(
+    sol: Solucao, recurso_codigo: str, dias: int, periodos: int
+) -> pd.DataFrame:
     """
     Constrói uma matriz (DataFrame) período × dia para um recurso (sala/lab).
     Cada célula contém o id da aula alocada (ou vazio).
@@ -28,13 +29,11 @@ def construir_grade_recurso(sol: Solucao, recurso_codigo: str, dias: int, period
 
     df = pd.DataFrame(
         grade,
-        columns=[f"D{d}" for d in range(dias)],         # dias no topo
-        index=[f"{p}" for p in range(periodos)],        # períodos na vertical
+        columns=[f"D{d}" for d in range(dias)],  # dias no topo
+        index=[f"{p}" for p in range(periodos)],  # períodos na vertical
     )
 
     return df
-
-
 
 
 def _colocar(grade, p: int, d: int, texto: str):
@@ -103,4 +102,3 @@ def construir_grade_professor(
         columns=[f"D{d}" for d in range(dias)],
         index=[f"{p}" for p in range(periodos)],
     )
-

@@ -23,6 +23,7 @@ Projeto (mesmo espírito dos destrutivos dedicados):
 Uso típico: pareado com o destrutivo da mesma soft (ex.: ``sobrecarga_professor_destroy``
 + ``sobrecarga_professor_repair``), formando um movimento "conserta esta soft".
 """
+
 from __future__ import annotations
 
 from typing import Any, Callable, Dict, List, Sequence, Tuple
@@ -58,8 +59,12 @@ def _repair_por_soft(
             continue
 
         candidatos = listar_candidatos(
-            sol=sol, problema=problema, aula=aula, doms=doms,
-            cache=cache, checar_regras_de_dominio=checar_regras_de_dominio,
+            sol=sol,
+            problema=problema,
+            aula=aula,
+            doms=doms,
+            cache=cache,
+            checar_regras_de_dominio=checar_regras_de_dominio,
         )
         if not candidatos:
             continue
@@ -102,11 +107,17 @@ def repair_sobrecarga_professor(
     """Reinsere minimizando a soft ``sobrecarga_professor`` (dupla jornada,
     noturno→matutino). Desempate pela FO."""
     return _repair_por_soft(
-        sol=sol, problema=problema, ids_pendentes=ids_pendentes,
-        aula_por_id=aula_por_id, doms=doms, avaliador=avaliador, cache=cache,
+        sol=sol,
+        problema=problema,
+        ids_pendentes=ids_pendentes,
+        aula_por_id=aula_por_id,
+        doms=doms,
+        avaliador=avaliador,
+        cache=cache,
         checar_regras_de_dominio=checar_regras_de_dominio,
         nome_soft="sobrecarga_professor",
-        listar_candidatos=listar_candidatos, ordenar_aulas=ordenar_aulas,
+        listar_candidatos=listar_candidatos,
+        ordenar_aulas=ordenar_aulas,
     )
 
 
@@ -126,11 +137,17 @@ def repair_compactacao_curriculo(
     """Reinsere minimizando a soft ``compactacao_curriculo`` (aulas isoladas no
     dia dentro do currículo). Desempate pela FO."""
     return _repair_por_soft(
-        sol=sol, problema=problema, ids_pendentes=ids_pendentes,
-        aula_por_id=aula_por_id, doms=doms, avaliador=avaliador, cache=cache,
+        sol=sol,
+        problema=problema,
+        ids_pendentes=ids_pendentes,
+        aula_por_id=aula_por_id,
+        doms=doms,
+        avaliador=avaliador,
+        cache=cache,
         checar_regras_de_dominio=checar_regras_de_dominio,
         nome_soft="compactacao_curriculo",
-        listar_candidatos=listar_candidatos, ordenar_aulas=ordenar_aulas,
+        listar_candidatos=listar_candidatos,
+        ordenar_aulas=ordenar_aulas,
     )
 
 
@@ -153,11 +170,17 @@ def repair_janelas_professor(
     outra do mesmo professor no dia; desempate pela FO. Espelho, no reparo, do
     ``janelas_professor_destroy``."""
     return _repair_por_soft(
-        sol=sol, problema=problema, ids_pendentes=ids_pendentes,
-        aula_por_id=aula_por_id, doms=doms, avaliador=avaliador, cache=cache,
+        sol=sol,
+        problema=problema,
+        ids_pendentes=ids_pendentes,
+        aula_por_id=aula_por_id,
+        doms=doms,
+        avaliador=avaliador,
+        cache=cache,
         checar_regras_de_dominio=checar_regras_de_dominio,
         nome_soft="janelas_professor",
-        listar_candidatos=listar_candidatos, ordenar_aulas=ordenar_aulas,
+        listar_candidatos=listar_candidatos,
+        ordenar_aulas=ordenar_aulas,
     )
 
 
@@ -179,9 +202,15 @@ def repair_optativas_turno(
     entre as posições viáveis, um período dentro do turno do currículo;
     desempate pela FO. Espelho, no reparo, do ``optativas_turno_destroy``."""
     return _repair_por_soft(
-        sol=sol, problema=problema, ids_pendentes=ids_pendentes,
-        aula_por_id=aula_por_id, doms=doms, avaliador=avaliador, cache=cache,
+        sol=sol,
+        problema=problema,
+        ids_pendentes=ids_pendentes,
+        aula_por_id=aula_por_id,
+        doms=doms,
+        avaliador=avaliador,
+        cache=cache,
         checar_regras_de_dominio=checar_regras_de_dominio,
         nome_soft="optativas_turno",
-        listar_candidatos=listar_candidatos, ordenar_aulas=ordenar_aulas,
+        listar_candidatos=listar_candidatos,
+        ordenar_aulas=ordenar_aulas,
     )
