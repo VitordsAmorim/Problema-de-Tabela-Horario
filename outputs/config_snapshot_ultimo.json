@@ -1,6 +1,6 @@
 {
-  "run_id": "20260707_173351_582996_seed42",
-  "timestamp": "2026-07-07T17:33:51",
+  "run_id": "20260707_203243_370167_seed42",
+  "timestamp": "2026-07-07T20:32:43",
   "seed": 42,
   "cli_args": {
     "instancia": null,
@@ -165,20 +165,12 @@
     }
   },
   "git": {
-    "commit": "21a2434dd9f6977aab7d1a19a829576df2411d6f",
-    "commit_short": "21a2434",
+    "commit": "268e76cd7e93a780fae06a9e31f739f40e8092e4",
+    "commit_short": "268e76c",
     "branch": "main",
     "dirty": true,
     "arquivos_modificados": [
-      "M CHANGELOG.md",
-      " M README.md",
-      " M data/instances/VIX_20232.txt",
-      " M data/instances/VIX_20241.txt",
-      " M docs/CONTINUACAO_PROJETO.md",
-      " M docs/alns.md",
-      " M docs/analises/conflito_vix.md",
-      "?? docs/banco_dados/",
-      "?? docs/guias/grasp_alpha_reativo/"
+      "M outputs/config_snapshot_ultimo.json"
     ]
   },
   "ambiente": {

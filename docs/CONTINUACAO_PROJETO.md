@@ -235,16 +235,14 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
    sobre a implementação paralela `alns_kiefer`, distinta da de produção). Ao
    retomar, **rodar sobre o `alns_search` de produção** (16 destrutivos + 13
    reparos). Motivação e protocolo em `docs/analises/nota_sensibilidade.md`.
-
-## 6. Como validar (checklist para quem retomar)
-
-- [x] Rodar as 5 instâncias na variante `"proposto"` — **feito** (~54,7 min; CSVs de
-      destrutivos e reparos gerados para as 5; comparativo OK). Ganhos de 17–65% nas
-      viáveis; VIX inviáveis (ver 0.1c).
-- [ ] **Commitar** o trabalho da sessão (apagar `.git/index.lock` + `.git/_probe_write`
-      antes; ver 0.1d).
-- [ ] Decidir o tratamento das **VIX** (não aplicar RFt2 em placeholder de departamento
-      e/ou corrigir Sala201 nas aulas-fixas) — ver `docs/analises/conflito_vix.md`.
-- [ ] Rerodar com `tempo_max_s` calibrado para os números finais (5 min corta Alegre).
-- [ ] Testar `SELECAO_OPERADOR="grasp_reativo"` e `"uniforme"` (além do default).
-- [ ] Seguir o `docs/roteiro_dissertacao.md` (sensibilidade → campanha → testes estatísticos).
+9. **Reheat no critério de aceitação (SA)** — reincorporar o *reheat* (reaquecimento
+   de `T` após estagnação) à descrição/pseudocódigo do ALNS. Ele **existe no código**
+   (`reheat_ativo`, `reheat_iters`, `reheat_psi` em `timetable/solver/config.py`), mas
+   foi **omitido do pseudocódigo**
+   `docs/guias/selecao_reativa_operadores/pseudocodigo_selecao_reativa.tex` por decisão de
+   reunião (jul/2026): ali o resfriamento aparece só como geométrico
+   (`T ← max(T_min, γ·T)`). Melhoria futura: descrever e avaliar o reheat explicitamente.
+10. **Renomear os identificadores de código do modo reativo (Parte 2)** — a doc já foi
+   rebrandizada para *seleção reativa dos operadores* (pasta
+   `docs/guias/selecao_reativa_operadores/`, rotina `SelecaoReativa` no pseudocódigo),
+   mas o código ainda usa `Seleca
