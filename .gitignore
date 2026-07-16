@@ -61,12 +61,20 @@ outputs/comparativo_cpp_vs_python.xlsx
 # Saidas geradas por instancia (parser construtivo)
 data/saidas_construtivo/
 
+# Solucoes geradas pelo runner (antes gravadas em data/solucoes_cpp/)
+outputs/solucoes/
+
 # ---------- Arquivos binarios soltos ----------
 *.xlsx
 *.xls
 *.pdf
 # Permitir explicitamente os PDFs do artigo IEEE
 !IEEE-Transactions-LaTeX2/*.pdf
+# Permitir os PDFs do artigo/dissertacao (inclui subpastas, ex: build/)
+# Precisa desbloquear o diretorio build/ aqui, pois a regra "build/" acima
+# (para artefatos Python) impede o git de entrar nele para aplicar a negacao abaixo.
+!Artigo_Dissertacao/**/build/
+!Artigo_Dissertacao/**/*.pdf
 # Permitir os PDFs de referencia (artigos + trabalhos de IC)
 !docs/referencias/*.pdf
 # Permitir resultados oficiais marcados manualmente
