@@ -24,15 +24,15 @@ import random
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from timetable.constraints.hard_preprocess import construir_cache_hard
 from timetable.domain.dominio import dominios
 from timetable.evaluation.avaliador import Avaliador
 from timetable.expansion.expandir_aulas import expandir_aulas
+from timetable.experiments.pipeline import PESOS_SOFT_PADRAO, ContextoPipeline
 from timetable.parsing.parser_ctt import load_ctt
-from timetable.solver.alns import alns_search
-from timetable.solver.alns_sbpo import alns_sbpo_search
+from timetable.solver.base import SOLVERS
 from timetable.solver.config import (
     PARAMETROS_ALNS,
     PARAMETROS_ALNS_SBPO,
@@ -40,8 +40,6 @@ from timetable.solver.config import (
     PARAMETROS_TABU,
 )
 from timetable.solver.construtivo import construir_solucao
-from timetable.solver.ruin_recriate import RuinRecriateConfig
-from timetable.solver.tabu_search import tabu_search
 from timetable.utils.comparativo_exporter import construir_linha_comparativo
 from timetable.utils.experiment_exporter import exportar_experimento_xlsx
 from timetable.utils.experiment_logger import ExperimentLogger
@@ -87,6 +85,13 @@ class ExperimentConfig:
     #   "ambos" → roda os dois a partir da mesma solução construtiva e gera
     #             um comparativo por instância (exports canônicos usam "sbpo").
     alns_variante: str = "sbpo"
+    # Parametros efetivos dos solvers (defaults de solver/config.py + overrides
+    # das tabelas [parametros.*] do TOML). ``None`` = usar os dicts default do
+    # codigo, preservando o comportamento historico de quem instancia este
+    # config programaticamente (testes, notebooks).
+    parametros_tabu: Optional[Dict[str, Any]] = None
+    parametros_alns: Optional[Dict[str, Any]] = None
+    parametros_alns_sbpo: Optional[Dict[str, Any]] = None
 
 
 def _serializar_ruin_result(resultado) -> dict | None:
@@ -115,15 +120,25 @@ def _timer_tabu(usar_ruin_recriate: bool) -> str:
     return "Tabu Hibrido" if usar_ruin_recriate else "Tabu Puro"
 
 
-def _criar_config_ruin(parametros_tabu: Dict[str, Any]) -> RuinRecriateConfig:
-    cfg = parametros_tabu["ruin_recriate_config"]
-    return RuinRecriateConfig(
-        fracao_ruina=cfg["fracao_ruina"],
-        minimo_ruina=cfg["minimo_ruina"],
-        max_tentativas_por_aula=cfg["max_tentativas_por_aula"],
-        priorizar_nao_alocadas=cfg["priorizar_nao_alocadas"],
-        debug=cfg["debug"],
-        checar_regras_de_dominio=cfg["checar_regras_de_dominio"],
+def _contexto_para_solver(
+    *,
+    problema,
+    aulas,
+    doms,
+    cache,
+    avaliador,
+) -> ContextoPipeline:
+    """
+    Empacota os objetos ja montados (e instrumentados) pelo runner em um
+    ``ContextoPipeline`` para o dispatch uniforme via ``SOLVERS``.
+    """
+    return ContextoPipeline(
+        problema=problema,
+        aulas=aulas,
+        doms=doms,
+        cache=cache,
+        avaliador=avaliador,
+        pesos_soft=dict(avaliador.pesos_soft),
     )
 
 
@@ -152,27 +167,20 @@ def _executar_tabu(
     print(f"\n--- {titulo} ---")
     experimento.iniciar_etapa(nome_metodo, objetivo_antes=res_gulosa.objetivo)
     timer.start(timer_label)
-    tabu = tabu_search(
-        sol=sol,
-        problema=problema,
-        aulas=aulas,
-        doms=doms,
-        avaliador=avaliador,
-        cache=cache,
-        iters=parametros_tabu["iters"],
-        amostras_por_iter=parametros_tabu["amostras_por_iter"],
-        tenure=parametros_tabu["tenure"],
-        p_relocate=parametros_tabu["p_relocate"],
-        debug=parametros_tabu["debug"],
-        debug_intervalo=parametros_tabu.get("debug_intervalo", 10),
-        checar_regras_de_dominio=parametros_tabu["checar_regras_de_dominio"],
-        usar_ruin_recriate=usar_ruin_recriate,
-        max_iters_sem_melhoria=parametros_tabu["max_iters_sem_melhoria"],
-        ruin_recriate_config=_criar_config_ruin(parametros_tabu),
-        operator_metrics=experimento.operator_metrics,
+    # Dispatch uniforme via registro SOLVERS (adaptador converte o dict de
+    # parametros — inclusive ruin_recriate_config — para a assinatura real).
+    ctx_solver = _contexto_para_solver(
+        problema=problema, aulas=aulas, doms=doms, cache=cache, avaliador=avaliador
+    )
+    resultado_solver = SOLVERS["tabu"](
+        sol,
+        ctx_solver,
+        params={**parametros_tabu, "usar_ruin_recriate": usar_ruin_recriate},
         rng=rng,
+        operator_metrics=experimento.operator_metrics,
         nome_etapa=nome_metodo,
     )
+    tabu = resultado_solver.resultado_bruto
     timer.stop(timer_label)
 
     resultado = tabu.avaliacao_final
@@ -283,85 +291,31 @@ def _executar_alns_em_construtivo(
     timer.start(timer_label)
     t0 = time.perf_counter()
     # ──────────────────────────────────────────────────────────────────────
-    # DESPACHO ENTRE OS DOIS ALNS (seletor ``alns_variante``)
-    #   - "sbpo"  → ALNS fiel ao artigo SBPO 2024 (alns_sbpo_search).
-    #   - "proposto" → ALNS proposto do projeto (alns_search), abaixo.
-    #
-    # A chamada ao ALNS ATUAL foi DESATIVADA por padrão (movida para a branch
-    # "proposto"): com ALNS_VARIANTE="sbpo" ela NÃO é executada. Ambas seguem
-    # vivas para permitir a comparação metodológica futura entre os métodos.
+    # DESPACHO ENTRE OS DOIS ALNS (seletor ``alns_variante``) via registro
+    # SOLVERS (timetable/solver/base.py):
+    #   - "sbpo"     → adaptador "alns_sbpo" (fiel ao artigo SBPO 2024).
+    #   - "proposto" → adaptador "alns_proposto" (ALNS do projeto).
+    # Os adaptadores repassam TODAS as chaves do dict de parametros aceitas
+    # pela assinatura do solver real (mesma convencao do baseline de
+    # regressao em scripts/baseline_pre_unificacao.py).
     # ──────────────────────────────────────────────────────────────────────
+    ctx_solver = _contexto_para_solver(
+        problema=problema, aulas=aulas, doms=doms, cache=cache, avaliador=avaliador
+    )
     if (alns_variante or "sbpo").lower().strip() == "sbpo":
+        nome_solver = "alns_sbpo"
         p = parametros_alns_sbpo or PARAMETROS_ALNS_SBPO
-        alns = alns_sbpo_search(
-            sol_alns,
-            problema,
-            aulas,
-            doms,
-            avaliador,
-            cache,
-            temperatura_inicial=p["temperatura_inicial"],
-            temperatura_final=p["temperatura_final"],
-            taxa_resfriamento=p["taxa_resfriamento"],
-            iters_por_ciclo=p["iters_por_ciclo"],
-            sigma1=p["sigma1"],
-            sigma2=p["sigma2"],
-            sigma3=p["sigma3"],
-            tamanho_segmento=p["tamanho_segmento"],
-            reaction_factor=p["reaction_factor"],
-            peso_minimo=p["peso_minimo"],
-            fracao_destroy=p["fracao_destroy"],
-            minimo_destroy=p["minimo_destroy"],
-            worst_sample_size=p["worst_sample_size"],
-            k_regret=p["k_regret"],
-            penalidade_nao_alocada=p["penalidade_nao_alocada"],
-            tempo_max_s=p["tempo_max_s"],
-            iters=p["iters"],
-            max_iters_sem_melhoria=p["max_iters_sem_melhoria"],
-            checar_regras_de_dominio=p["checar_regras_de_dominio"],
-            debug=p["debug"],
-            debug_intervalo=p["debug_intervalo"],
-            rng=rng_alns,
-            operator_metrics=experimento.operator_metrics if registrar_no_experimento else None,
-        )
     else:
-        # ── ALNS ATUAL (features Kiefer) — preservado para comparação ──────
-        alns = alns_search(
-            sol=sol_alns,
-            problema=problema,
-            aulas=aulas,
-            doms=doms,
-            avaliador=avaliador,
-            cache=cache,
-            iters=parametros_alns["iters"],
-            fracao_destroy=parametros_alns["fracao_destroy"],
-            minimo_destroy=parametros_alns["minimo_destroy"],
-            temperatura_inicial=parametros_alns["temperatura_inicial"],
-            temperatura_inicial_modo=parametros_alns.get("temperatura_inicial_modo", "fixo"),
-            fracao_piora_inicial=parametros_alns.get("fracao_piora_inicial", 0.05),
-            taxa_resfriamento=parametros_alns["taxa_resfriamento"],
-            temperatura_minima=parametros_alns["temperatura_minima"],
-            penalidade_nao_alocada=parametros_alns["penalidade_nao_alocada"],
-            reaction_factor=parametros_alns["reaction_factor"],
-            reward_best=parametros_alns["reward_best"],
-            reward_improve=parametros_alns["reward_improve"],
-            reward_accept=parametros_alns["reward_accept"],
-            reward_reject=parametros_alns["reward_reject"],
-            peso_minimo=parametros_alns["peso_minimo"],
-            worst_sample_size=parametros_alns["worst_sample_size"],
-            tamanho_segmento=parametros_alns.get("tamanho_segmento", 0),
-            max_iters_sem_melhoria=parametros_alns.get("max_iters_sem_melhoria"),
-            tempo_max_s=parametros_alns.get("tempo_max_s"),
-            debug=parametros_alns["debug"],
-            debug_intervalo=parametros_alns.get("debug_intervalo", 10),
-            checar_regras_de_dominio=parametros_alns["checar_regras_de_dominio"],
-            destroy_ops_ativos=parametros_alns.get("destroy_ops_ativos"),
-            selecao_operador=parametros_alns.get("selecao_operador", "roleta_pesos"),
-            grasp_reativo_b=parametros_alns.get("grasp_reativo_b", 100),
-            grasp_reativo_delta=parametros_alns.get("grasp_reativo_delta", 2.0),
-            rng=rng_alns,
-            operator_metrics=experimento.operator_metrics if registrar_no_experimento else None,
-        )
+        nome_solver = "alns_proposto"
+        p = parametros_alns
+    resultado_solver = SOLVERS[nome_solver](
+        sol_alns,
+        ctx_solver,
+        params=p,
+        rng=rng_alns,
+        operator_metrics=experimento.operator_metrics if registrar_no_experimento else None,
+    )
+    alns = resultado_solver.resultado_bruto
     tempo_s = time.perf_counter() - t0
     timer.stop(timer_label)
 
@@ -425,9 +379,11 @@ def run_instance(
     """
     nome_instancia = caminho_instancia.stem
     percentual_elite = args.elite
-    parametros_tabu = PARAMETROS_TABU
-    parametros_alns = PARAMETROS_ALNS
-    parametros_alns_sbpo = PARAMETROS_ALNS_SBPO
+    # Parametros efetivos: os enviados pelo cli.py (defaults + overrides do
+    # TOML) ou, se ausentes, os dicts default de solver/config.py.
+    parametros_tabu = config.parametros_tabu or PARAMETROS_TABU
+    parametros_alns = config.parametros_alns or PARAMETROS_ALNS
+    parametros_alns_sbpo = config.parametros_alns_sbpo or PARAMETROS_ALNS_SBPO
 
     timer = Timer()
 
@@ -460,14 +416,9 @@ def run_instance(
     timer.stop("Parsing instancia")
     experimento.finalizar_etapa("parsing")
 
-    _PESOS_SOFT_PADRAO: Dict[str, float] = {
-        "estabilidade_sala": 2.0,
-        "janelas_professor": 1.0,
-        "estabilidade_horario": 3.0,
-        "compactacao_curriculo": 1.0,
-        "optativas_turno": 1.0,
-    }
-    pesos_soft = problema.pesos_soft if problema.pesos_soft else _PESOS_SOFT_PADRAO
+    # Pesos default centralizados em timetable/experiments/pipeline.py
+    # (mesma fonte usada por app e scripts — fim da copia local).
+    pesos_soft = problema.pesos_soft if problema.pesos_soft else PESOS_SOFT_PADRAO
 
     experimento.registrar_metadata(
         pesos_soft=pesos_soft,
@@ -958,13 +909,16 @@ def run_instance(
     )
 
     # ── Exportacao TXT (formato C++) ────────────────────────────────────────
+    # Saída gerada vai para outputs/ (data/ contém apenas entradas; as
+    # soluções C++ de referência permanecem em data/solucoes_cpp como insumo
+    # de comparação, não como destino de escrita).
     salvar_solucao_txt(
         sol=melhor_info["sol"],
         aula_por_id={a.id_aula: a for a in aulas},
         fo=melhor_info["res"].objetivo,
         nome_construtivo=melhor_nome,
         nome_instancia=nome_instancia,
-        dir_saida=raiz / "data" / "solucoes_cpp",
+        dir_saida=raiz / "outputs" / "solucoes",
     )
 
     # ── Exportacao PDF (opcional, controlada por config.gerar_pdfs_horarios) ──────

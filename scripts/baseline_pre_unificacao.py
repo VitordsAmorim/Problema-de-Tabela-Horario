@@ -48,11 +48,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Dict
 
-from timetable.constraints.hard_preprocess import construir_cache_hard
-from timetable.domain.dominio import dominios as construir_dominios
-from timetable.evaluation.avaliador import Avaliador
-from timetable.expansion.expandir_aulas import expandir_aulas
-from timetable.parsing.parser_ctt import load_ctt
+from timetable.experiments.pipeline import montar_contexto
 from timetable.solver.alns import alns_search
 from timetable.solver.config import PARAMETROS_ALNS
 from timetable.solver.construtivo import (
@@ -64,33 +60,21 @@ logger = logging.getLogger(__name__)
 
 
 def _carregar_contexto(caminho: Path, *, seed_construtivo: int = 7) -> dict:
-    problema = load_ctt(str(caminho))
-    aulas = expandir_aulas(problema)
-    doms = construir_dominios(problema, aulas)
-    cache = construir_cache_hard(problema)
-    pesos_soft = problema.pesos_soft or {
-        "estabilidade_sala":     2.0,
-        "janelas_professor":     1.0,
-        "estabilidade_horario":  3.0,
-        "compactacao_curriculo": 1.0,
-        "optativas_turno":       1.0,
-    }
-    avaliador = Avaliador(
-        problema, aulas, cache_hard=cache,
-        pesos_soft=pesos_soft, variante_janelas="v1",
-    )
+    # Montagem canonica do pipeline (parsing -> dominios -> cache -> avaliador)
+    # centralizada em timetable.experiments.pipeline.montar_contexto.
+    ctx = montar_contexto(caminho, variante_janelas="v3")
     rng_c = random.Random(seed_construtivo)
     resc = construir_solucao_guloso_restricao_mrv_lcv(
-        problema=problema, aulas=aulas, doms=doms,
-        cache=cache, avaliador=avaliador, rng=rng_c,
+        problema=ctx.problema, aulas=ctx.aulas, doms=ctx.doms,
+        cache=ctx.cache, avaliador=ctx.avaliador, rng=rng_c,
     )
-    fo_inicial = float(avaliador.avaliar(resc.solucao).objetivo)
+    fo_inicial = float(ctx.avaliador.avaliar(resc.solucao).objetivo)
     return {
-        "problema":  problema,
-        "aulas":     aulas,
-        "doms":      doms,
-        "cache":     cache,
-        "avaliador": avaliador,
+        "problema":  ctx.problema,
+        "aulas":     ctx.aulas,
+        "doms":      ctx.doms,
+        "cache":     ctx.cache,
+        "avaliador": ctx.avaliador,
         "sol_inicial": resc.solucao,
         "fo_inicial":  fo_inicial,
     }

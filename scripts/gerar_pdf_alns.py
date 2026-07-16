@@ -667,24 +667,16 @@ def _secao_referencias(estilos):
 
 def _executar_alns_para_metricas(caminho_instancia: Path, tempo_max_s: float):
     """Executa ALNS para coletar métricas reais que entram no PDF."""
-    from timetable.parsing.parser_ctt import load_ctt
-    from timetable.expansion.expandir_aulas import expandir_aulas
-    from timetable.domain.dominio import dominios as construir_dominios
-    from timetable.constraints.hard_preprocess import construir_cache_hard
-    from timetable.evaluation.avaliador import Avaliador
+    from timetable.experiments.pipeline import montar_contexto
     from timetable.solver.construtivo import (
         construir_solucao_guloso_restricao_mrv_lcv,
     )
     from timetable.solver.alns import alns_search
 
-    problema = load_ctt(str(caminho_instancia))
-    aulas = expandir_aulas(problema)
-    doms = construir_dominios(problema, aulas)
-    cache = construir_cache_hard(problema)
-    avaliador = Avaliador(
-        problema, aulas, cache_hard=cache,
-        pesos_soft=problema.pesos_soft, variante_janelas="v1",
-    )
+    # Montagem canonica do pipeline (parsing -> dominios -> cache -> avaliador).
+    ctx = montar_contexto(caminho_instancia, variante_janelas="v3")
+    problema, aulas, doms, cache = ctx.problema, ctx.aulas, ctx.doms, ctx.cache
+    avaliador = ctx.avaliador
     resc = construir_solucao_guloso_restricao_mrv_lcv(
         problema=problema, aulas=aulas, doms=doms, cache=cache,
         rng=random.Random(42),

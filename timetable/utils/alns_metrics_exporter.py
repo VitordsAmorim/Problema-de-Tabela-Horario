@@ -38,14 +38,17 @@ Annals of Operations Research, 252(2), 255–282.
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 import pandas as pd
 from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
-# Catálogo descritivo dos operadores (vinda do alns_destroy_ops)
-from timetable.solver.alns_destroy_ops import DESCRICOES_DESTROY
+# NOTA de desacoplamento (2026-07): este módulo NÃO importa mais nada de
+# ``timetable.solver``. O catálogo descritivo dos destroy operators
+# (``DESCRICOES_DESTROY`` de ``timetable.solver.alns_destroy_ops``) passou a
+# ser INJETADO pelo chamador via parâmetro ``descricoes_operadores`` — ver
+# ``construir_abas_alns``/``exportar_alns_xlsx_standalone``.
 
 # =====================================================================
 # Catálogo enriquecido — para abas detalhadas
@@ -282,7 +285,10 @@ def _aba_trajetoria(
     return cols, linhas
 
 
-def _aba_destroy_ops(resultado) -> Tuple[List[str], List[Dict[str, Any]]]:
+def _aba_destroy_ops(
+    resultado,
+    descricoes: Mapping[str, str],
+) -> Tuple[List[str], List[Dict[str, Any]]]:
     cols = [
         "nome",
         "descricao",
@@ -307,7 +313,7 @@ def _aba_destroy_ops(resultado) -> Tuple[List[str], List[Dict[str, Any]]]:
         linhas.append(
             {
                 "nome": nome,
-                "descricao": DESCRICOES_DESTROY.get(nome, ""),
+                "descricao": descricoes.get(nome, ""),
                 "regra_k": entrada["regra_k"],
                 "soft_alvo": entrada["soft_alvo"],
                 "categoria": entrada["categoria"],
@@ -453,6 +459,7 @@ def construir_abas_alns(
     *,
     parametros_alns: Optional[Dict[str, Any]] = None,
     trajetoria_head_limit: Optional[int] = 5000,
+    descricoes_operadores: Optional[Mapping[str, str]] = None,
 ) -> Dict[str, Tuple[List[str], List[Dict[str, Any]]]]:
     """
     Constrói o conjunto de abas extras (colunas, linhas) para o XLSX.
@@ -463,13 +470,19 @@ def construir_abas_alns(
             preenche a aba ``alns_features_kiefer``).
         trajetoria_head_limit: corta a aba ``alns_trajetoria`` em N
             linhas. None para incluir todas as iterações.
+        descricoes_operadores: mapeamento ``nome_operador -> descrição``
+            para a coluna "descricao" da aba ``alns_destroy_ops``. O
+            chamador tipicamente injeta ``DESCRICOES_DESTROY`` de
+            ``timetable.solver.alns_destroy_ops`` (este módulo não importa
+            nada do solver). ``None`` = descrições em branco.
 
     Returns:
         ``{nome_aba: (colunas, linhas_dict)}``.
     """
+    descricoes = descricoes_operadores or {}
     return {
         "alns_trajetoria": _aba_trajetoria(resultado, head_limit=trajetoria_head_limit),
-        "alns_destroy_ops": _aba_destroy_ops(resultado),
+        "alns_destroy_ops": _aba_destroy_ops(resultado, descricoes),
         "alns_repair_ops": _aba_repair_ops(resultado),
         "alns_features_kiefer": _aba_features_kiefer(resultado, parametros_alns),
     }
@@ -548,14 +561,17 @@ def exportar_alns_xlsx_standalone(
     caminho_xlsx: Path,
     parametros_alns: Optional[Dict[str, Any]] = None,
     trajetoria_head_limit: Optional[int] = 5000,
+    descricoes_operadores: Optional[Mapping[str, str]] = None,
 ) -> Path:
     """
     Atalho: gera um XLSX dedicado contendo apenas as abas do ALNS.
     Útil quando você quer um arquivo separado focado nas métricas Kiefer.
+    ``descricoes_operadores``: ver ``construir_abas_alns``.
     """
     abas = construir_abas_alns(
         resultado,
         parametros_alns=parametros_alns,
         trajetoria_head_limit=trajetoria_head_limit,
+        descricoes_operadores=descricoes_operadores,
     )
     return mesclar_abas_em_xlsx(caminho_xlsx, abas, substituir_existentes=True)

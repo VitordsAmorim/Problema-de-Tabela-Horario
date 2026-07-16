@@ -97,12 +97,12 @@ if not executar:
     st.stop()
 
 # ---------------------------------------------------------------------------
-# Execucao
+# Execucao — montagem canonica (montar_contexto) + dispatch uniforme (SOLVERS)
 # ---------------------------------------------------------------------------
-from timetable.domain.dominio import dominios
-from timetable.evaluation.avaliador import Avaliador
+from timetable.experiments.pipeline import montar_contexto
+from timetable.solver.base import SOLVERS
+from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_TABU
 from timetable.solver.construtivo import construir_solucao
-from timetable.solver.config import PARAMETROS_TABU, PARAMETROS_ALNS
 
 estado.limpar_log()
 log_placeholder  = st.empty()
@@ -114,30 +114,29 @@ def _log(msg: str):
 
 try:
     t0 = time.time()
-    _log("Construindo dominios...")
-    prog_placeholder.progress(10, "Construindo dominios...")
+    _log("Montando pipeline (dominios, cache hard, avaliador)...")
+    prog_placeholder.progress(10, "Montando pipeline...")
 
-    doms = dominios(problema, aulas)
-    _log(f"   {sum(len(v) for v in doms.values())} opcoes no dominio total")
+    pesos_soft = cfg.get("pesos_soft", {})
+    ctx = montar_contexto(
+        estado.get_path(),
+        variante_janelas=cfg["variante_janelas"],
+        pesos_soft=pesos_soft or None,
+    )
+    _log(f"   {sum(len(v) for v in ctx.doms.values())} opcoes no dominio total")
+    _log(f"   Pesos soft ativos: {len(ctx.pesos_soft)} componentes")
 
     _log(f"Executando construtivo `{cfg['construtivo']}`...")
     prog_placeholder.progress(25, "Executando construtivo...")
 
     rng = random.Random(cfg["seed"])
 
-    pesos_soft = cfg.get("pesos_soft", {})
-    avaliador = Avaliador(
-        problema,
-        aulas,
-        variante_janelas=cfg["variante_janelas"],
-        pesos_soft=pesos_soft,
-    )
-    _log(f"   Pesos soft ativos: {len(pesos_soft)} componentes")
-
     resultado_c = construir_solucao(
-        cfg["construtivo"], problema, aulas, doms,
-        avaliador=avaliador,
+        cfg["construtivo"], ctx.problema, ctx.aulas, ctx.doms,
+        cache=ctx.cache,
+        avaliador=ctx.avaliador,
         rng=rng,
+        percentual_elite=cfg.get("percentual_elite", 0.5),
         explosao_config=cfg["explosao"],
     )
 
@@ -148,33 +147,33 @@ try:
 
     prog_placeholder.progress(60, "Avaliando solucao...")
     _log("Avaliando funcao objetivo...")
-    res = avaliador.avaliar(sol)
+    res = ctx.avaliador.avaliar(sol)
     _log(f"   FO = {res.objetivo:.2f}")
 
     # Tabu Search
     if cfg["tabu"]["ativada"]:
         prog_placeholder.progress(70, "Tabu Search...")
         _log("Executando Tabu Search...")
-        from timetable.solver.tabu_search import tabu_search
         params_tabu = {**PARAMETROS_TABU,
                        "iters": cfg["tabu"]["iters"],
                        "tenure": cfg["tabu"]["tenure"],
                        "amostras_por_iter": cfg["tabu"]["amostras_por_iter"],
                        "max_iters_sem_melhoria": cfg["tabu"]["max_iters_sem_melhoria"]}
-        sol, res = tabu_search(sol, res, problema, aulas, avaliador, rng, params_tabu)
+        resultado_tabu = SOLVERS["tabu"](sol, ctx, params=params_tabu, rng=rng)
+        sol, res = resultado_tabu.solucao_best, resultado_tabu.avaliacao_final
         _log(f"   FO apos Tabu = {res.objetivo:.2f}")
 
-    # ALNS
+    # ALNS (variante proposta do projeto)
     if cfg["alns"]["ativada"]:
         prog_placeholder.progress(85, "ALNS...")
         _log("Executando ALNS...")
-        from timetable.solver.alns import alns
         params_alns = {**PARAMETROS_ALNS,
                        "iters": cfg["alns"]["iters"],
                        "fracao_destroy": cfg["alns"]["fracao_destroy"],
                        "temperatura_inicial": cfg["alns"]["temperatura_inicial"],
                        "taxa_resfriamento": cfg["alns"]["taxa_resfriamento"]}
-        sol, res = alns(sol, res, problema, aulas, doms, avaliador, rng, params_alns)
+        resultado_alns = SOLVERS["alns_proposto"](sol, ctx, params=params_alns, rng=rng)
+        sol, res = resultado_alns.solucao_best, resultado_alns.avaliacao_final
         _log(f"   FO apos ALNS = {res.objetivo:.2f}")
 
     tempo = time.time() - t0

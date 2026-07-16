@@ -36,11 +36,8 @@ _RAIZ = Path(__file__).resolve().parent.parent
 if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
-from timetable.parsing.parser_ctt import load_ctt
-from timetable.expansion.expandir_aulas import expandir_aulas
-from timetable.domain.dominio import dominios as construir_dominios
-from timetable.constraints.hard_preprocess import construir_cache_hard
-from timetable.evaluation.avaliador import Avaliador
+from timetable.experiments.pipeline import montar_contexto
+from timetable.solver.alns_destroy_ops import DESCRICOES_DESTROY
 from timetable.solver.construtivo import (
     construir_solucao_guloso_restricao_mrv_lcv,
 )
@@ -57,14 +54,10 @@ logger = logging.getLogger(__name__)
 
 
 def executar_alns(instancia: Path, tempo_max_s: float, seed: int = 42):
-    problema = load_ctt(str(instancia))
-    aulas = expandir_aulas(problema)
-    doms = construir_dominios(problema, aulas)
-    cache = construir_cache_hard(problema)
-    avaliador = Avaliador(
-        problema, aulas, cache_hard=cache,
-        pesos_soft=problema.pesos_soft, variante_janelas="v1",
-    )
+    # Montagem canonica do pipeline (parsing -> dominios -> cache -> avaliador).
+    ctx = montar_contexto(instancia, variante_janelas="v3")
+    problema, aulas, doms, cache = ctx.problema, ctx.aulas, ctx.doms, ctx.cache
+    avaliador = ctx.avaliador
     resc = construir_solucao_guloso_restricao_mrv_lcv(
         problema=problema, aulas=aulas, doms=doms, cache=cache,
         rng=random.Random(seed),
@@ -141,11 +134,13 @@ def main():
         res.iteracoes, dt, res.n_reheats, res.n_inviaveis_aceitas, n_aulas,
     )
 
-    # Constrói as abas
+    # Constrói as abas (injeta o catálogo de descrições dos destrutivos —
+    # o exportador em utils/ não importa mais nada do solver).
     abas = construir_abas_alns(
         res,
         parametros_alns=PARAMETROS_ALNS,
         trajetoria_head_limit=args.trajetoria_head_limit,
+        descricoes_operadores=DESCRICOES_DESTROY,
     )
 
     # Decide destino
@@ -159,6 +154,7 @@ def main():
             res, caminho_xlsx=destino,
             parametros_alns=PARAMETROS_ALNS,
             trajetoria_head_limit=args.trajetoria_head_limit,
+            descricoes_operadores=DESCRICOES_DESTROY,
         )
         logger.info("XLSX gerado em: %s", destino)
 
