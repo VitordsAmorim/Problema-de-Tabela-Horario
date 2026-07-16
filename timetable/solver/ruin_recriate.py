@@ -24,7 +24,7 @@ from timetable.constraints.hard_checks import violacoes_hard
 from timetable.constraints.hard_preprocess import HardCache
 from timetable.domain.dominio import Timeslot, filtrar_dominio
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
 from timetable.solver.candidatos import candidatos_ordenados

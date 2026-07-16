@@ -95,7 +95,7 @@ from timetable.constraints.hard_preprocess import HardCache
 from timetable.domain.dominio import Timeslot
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
 from timetable.utils.operator_metrics import OperatorMetricsCollector

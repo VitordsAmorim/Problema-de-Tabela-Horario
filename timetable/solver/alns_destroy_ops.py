@@ -79,7 +79,7 @@ from typing import Dict, List, Optional, Sequence, Set, Tuple
 from timetable.domain.dominio import Timeslot
 from timetable.evaluation.avaliador import Avaliador
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.solution.operacoes import desalocar
 from timetable.solution.solucao import Solucao
 

@@ -76,7 +76,7 @@ from timetable.domain.recursos import Recurso
 from timetable.domain.slots import Periodo
 from timetable.evaluation.avaliador import Avaliador, ResultadoAvaliacao
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
 from timetable.solver.moves import tentar_swap_completo

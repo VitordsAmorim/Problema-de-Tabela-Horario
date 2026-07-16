@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from typing import List, Literal
 
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 
 TipoRecurso = Literal["SALA", "LAB"]
 """

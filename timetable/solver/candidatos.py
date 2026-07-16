@@ -4,7 +4,7 @@ from typing import List, Sequence, Tuple
 
 from timetable.domain.dominio import Timeslot
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 
 
 def slot_respeita_turnos(problema: Problema, aula: Aula, horario: int) -> bool:

@@ -33,7 +33,7 @@ from typing import Any, Dict, List, Optional, Set, Tuple
 
 from timetable.domain.dominio import Timeslot
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Alocacao, Solucao
 

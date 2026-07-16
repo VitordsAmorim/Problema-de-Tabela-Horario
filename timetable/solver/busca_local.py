@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.solution.solucao import Solucao
 from timetable.constraints.hard_preprocess import HardCache
 from timetable.constraints.hard_checks import pode_alocar as pode_alocar_hard

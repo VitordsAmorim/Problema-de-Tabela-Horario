@@ -83,91 +83,24 @@ A função `load_ctt(...)` é a entrada principal do módulo e retorna um objeto
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
-from timetable.visualization.prints_debug import print_debug_parser
 
-# ---------- Modelos (tenho que mover para timetable/models depois para ficar melhor organizado o código) ----------
-
-
-@dataclass(frozen=True)
-class Curso:
-    codigo: str
-    n_prof: int  # o 2º campo (ex.: 1, 2, ...)
-    professores: List[str]  # pode ter espaços
-    aulas: int  # nº de aulas
-    min_dias_trabalho: int
-    alunos: int
-    tipo: str  # 'S' (sala) ou 'L' (lab)
-
-
-@dataclass(frozen=True)
-class Sala:
-    codigo: str
-    capacidade: int
-
-
-@dataclass(frozen=True)
-class Laboratorio:
-    codigo: str
-    capacidade: int
-
-
-@dataclass(frozen=True)
-class Turno:
-    nome: str
-    periodo_inicio: int
-    periodo_fim: int
-
-
-@dataclass(frozen=True)
-class Curriculo:
-    codigo: str
-    turnos: List[str]  # ex.: ["Mat"] ou ["Mat","Vesp"]
-    cursos_obrigatorios: List[str]
-    cursos_optativos: List[str]
-
-    @property
-    def codigos_cursos(self) -> List[str]:
-        # compatibilidade com o resto do código
-        return self.cursos_obrigatorios + self.cursos_optativos
-
-
-@dataclass(frozen=True)
-class AulaFixa:
-    codigo_curso: str
-    dia: int
-    horario: int  # índice do horário no dia; antes: periodo
-    sala: str | None = None
-
-
-@dataclass(frozen=True)
-class Indisponibilidade:
-    codigo_curso: str
-    dia: int
-    horario: int  # índice do horário no dia; antes: periodo
-
-
-@dataclass
-class Problema:
-    nome: str
-    dias: int
-    horarios_por_dia: int
-    cursos: Dict[str, Curso]
-    salas: Dict[str, Sala]
-    laboratorios: Dict[str, Laboratorio]
-    turnos: Dict[str, Turno]
-    curriculos: Dict[str, Curriculo]
-    aulas_fixas: List[AulaFixa]
-    indisponibilidades: List[Indisponibilidade]
-    pesos: List[int]
-    pesos_soft: Dict[str, float] = field(default_factory=dict)
-
-    @property
-    def total_periodos(self) -> int:
-        return self.dias * self.horarios_por_dia
-
+# ---------- Modelo de domínio ----------
+# As entidades de domínio (Problema, Curso, Sala, ...) vivem em
+# `timetable/models/problema.py`. O re-export abaixo é mantido apenas por
+# compatibilidade com código existente que as importava a partir deste parser.
+# Novos imports devem usar `timetable.models.problema` diretamente.
+from timetable.models.problema import (  # noqa: F401
+    AulaFixa,
+    Curriculo,
+    Curso,
+    Indisponibilidade,
+    Laboratorio,
+    Problema,
+    Sala,
+    Turno,
+)
 
 # ---------- Utilitários ----------
 
@@ -607,6 +540,10 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     )
 
     if debug:
+        # Import local para não criar dependência de módulo entre a camada de
+        # parsing e a camada de visualização (usado apenas em modo debug).
+        from timetable.visualization.prints_debug import print_debug_parser
+
         print_debug_parser(
             problema=problema,
             caminho_arquivo=str(path),

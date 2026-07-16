@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Dict, List, Set, Tuple
 
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.domain.slots import Periodo, gerar_slots, chave_slot
 from timetable.domain.recursos import Recurso, recursos_eligiveis
 

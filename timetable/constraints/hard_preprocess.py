@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Dict, List, Set, Tuple
 
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.domain.slots import Periodo
 
 

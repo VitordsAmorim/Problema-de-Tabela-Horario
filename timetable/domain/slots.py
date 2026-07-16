@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterator, Tuple
 
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 
 
 @dataclass(frozen=True, order=True)

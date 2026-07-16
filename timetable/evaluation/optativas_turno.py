@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from timetable.evaluation.components import SoftResult
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.solution.solucao import Solucao
 
 
