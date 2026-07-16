@@ -91,7 +91,7 @@ m2.metric("Salas",        len(problema.salas))
 m3.metric("Laboratórios", len(problema.laboratorios))
 m4.metric("Currículos",   len(problema.curriculos))
 m5.metric("Dias",         problema.dias)
-m6.metric("Períodos/dia", problema.periodos_por_dia)
+m6.metric("Períodos/dia", problema.horarios_por_dia)
 
 st.divider()
 

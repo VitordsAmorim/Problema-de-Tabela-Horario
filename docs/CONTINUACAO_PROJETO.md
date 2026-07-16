@@ -91,23 +91,30 @@ que é sempre o `fo_gulosa_cpp`:
 - O trabalho desta sessão **ainda NÃO foi commitado**. No Windows: apagar
   `.git/index.lock` e `.git/_probe_write` (ficaram presos; o sandbox não deleta em
   `.git/`), depois `git add -A` + commit. `.gitignore` já ganhou `.claude/` e `*.bkp*`.
-- **Sem testes automatizados** (não há `tests/`) — lacuna estrutural para um mestrado.
+- ~~**Sem testes automatizados** (não há `tests/`)~~ — **resolvido em
+  2026-07-15**: suíte pytest em `tests/` (parser, modelo, regressão de FO,
+  registro SOLVERS).
 - Arquivos `runner.py.bkp_*` ainda rastreados (remover com `git rm --cached`).
 - `scripts/gerar_pdf_alns.py` ainda tem "17 destroy" (tabela própria; passada dedicada pendente).
 
 ## 1. Como está hoje (estado atual)
 
-**Solver de melhoria:** ALNS. Há duas variantes no código, escolhidas pela flag
-`ALNS_VARIANTE` em `timetable/cli.py`:
+**Solver de melhoria:** ALNS. Há duas variantes no código, escolhidas pela
+chave `variante` do `config/experimento.toml` ou pelo argumento
+`--alns-variante` (desde 2026-07-15 a configuração é externa, não mais
+constante do `cli.py`):
 - `"proposto"` (ALNS do projeto — base Kiefer et al. 2017, estendido) — **ATIVA**
   (é a que estamos usando). O nome antigo `"atual"` é aceito como **alias**.
 - `"sbpo"` (réplica do artigo SBPO 2024) — inativa.
 - `"ambos"` — roda as duas e compara.
 
 **Configurações-chave já fixadas:**
-- `timetable/cli.py`: `ALNS_VARIANTE = "proposto"`, `ALNS_MODO = "unico"`,
-  `VARIANTES_JANELAS = ["v3"]` (v1/v2 desativadas — decisão com o orientador:
-  v3 = penaliza aula isolada só quando o professor tem 2+ aulas no dia).
+- `config/experimento.toml` (substitui as constantes do `cli.py`; precedência
+  defaults do código < TOML < args de CLI): variante `"proposto"`, modo
+  `"unico"`, `variantes_janelas = ["v3"]` — só a v3 existe em produção; v1/v2
+  foram **arquivadas** em `legacy/evaluation_janelas/` (decisão com o
+  orientador: v3 = penaliza aula isolada só quando o professor tem 2+ aulas
+  no dia).
 - `timetable/solver/config.py`: `DESTROY_OPS_ATIVOS = None` (todos),
   `SELECAO_OPERADOR = "roleta_pesos"`, `PARAMETROS_ALNS` (com `selecao_operador`,
   `grasp_reativo_b=100`, `grasp_reativo_delta=2.0`).
@@ -143,7 +150,7 @@ e reparo, mesma mecânica):
   **warm-up** (cada operador ≥1 vez antes de a preferência concentrar). Módulo:
   `timetable/solver/selecao/grasp_reativo.py`.
 
-**Instrumentação:** com `ALNS_VARIANTE="proposto"`, cada instância gera
+**Instrumentação:** com a variante `"proposto"`, cada instância gera
 `outputs/analises/destrutivos/<instancia>__destrutivos.csv` com, por destrutivo:
 `chamadas, aceitos, melhorias, taxa_melhora_pct, ganho_fo_total, ganho_fo_medio,
 peso_final`. (Gerado por `timetable/experiments/destrutivos_stats.py`.)
@@ -163,11 +170,30 @@ pip install -e ".[dev]"
 python -m timetable.cli data/instances/toy_UFES.ctt   # teste rápido
 python -m timetable.cli                                # todas as instâncias
 ```
-Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
+Configuração em `config/experimento.toml` (versionado); args de CLI sobrepõem
+o TOML: `--config`, `--instancia` (repetível), `--construtivos a,b`,
+`--alns-variante {proposto,sbpo,ambos,nenhum}`, `--alns-modo {todos,focado,unico}`,
+além de `--seed`, `--elite`, `--visualizar-construcao`, `--log-level`. As
+tabelas `[parametros.alns]`/`[parametros.alns_sbpo]`/`[parametros.tabu]` fazem
+override parcial dos dicts de `timetable/solver/config.py`.
+
+Testes: `pytest` (PowerShell: `$env:PYTHONHASHSEED="0"; pytest` para a
+regressão bit-a-bit do ALNS na toy_UFES).
 
 ## 3. Mapa de arquivos
 
-- `timetable/cli.py` — flags de execução (variante, modo, janelas, construtivos).
+- `config/experimento.toml` — configuração da execução (instâncias, variante,
+  modo, janelas, construtivos, overrides de parâmetros).
+- `timetable/cli.py` — ponto de entrada; args de CLI que sobrepõem o TOML.
+- `timetable/experiments/config_io.py` — loader do TOML (chave desconhecida = erro).
+- `timetable/experiments/pipeline.py` — `ContextoPipeline` / `montar_contexto()`
+  (montagem canônica: parse → expansão → domínios → cache hard → Avaliador) e
+  `PESOS_SOFT_PADRAO`.
+- `timetable/models/problema.py` — dataclasses do problema (Problema, Curso,
+  Sala, Laboratorio, Turno, Curriculo, AulaFixa, Indisponibilidade); o
+  `parser_ctt.py` só contém o `load_ctt()` (com re-export de compatibilidade).
+- `timetable/solver/base.py` — `ResultadoSolver` + registro `SOLVERS`
+  (`alns_proposto`, `alns_sbpo`, `tabu`) com assinatura uniforme.
 - `timetable/solver/config.py` — `PARAMETROS_ALNS`, `DESTROY_OPS_ATIVOS`, `SELECAO_OPERADOR`.
 - `timetable/solver/alns.py` — ALNS "proposto" (laço, aceitação SA, pesos, reparos genéricos, dispatcher).
 - `timetable/solver/alns_destroy_ops.py` — os destrutivos.
@@ -179,6 +205,8 @@ Parâmetros do ALNS são editados no código (cli.py / config.py), não por CLI.
 - `timetable/experiments/runner.py` — orquestra os experimentos.
 - `timetable/utils/comparativo_exporter.py` — `comparativo_instancias.xlsx` (tem a coluna de sobrecarga agora).
 - `legacy/analise_sensibilidade/` — análise de sensibilidade + `alns_kiefer` (arquivados; ver README de lá).
+- `legacy/evaluation_janelas/` — variantes v1/v2 da soft `janelas_professor` (arquivadas; só a v3 em produção).
+- `tests/` — suíte pytest (parser, modelo, regressão de FO na toy_UFES, registro SOLVERS).
 - Documentação (`docs/`): `alns.md` (ALNS consolidado), `analises/auditoria_alns.md`
   (auditoria histórica vs. literatura), `guias/construtivos.md`,
   `guias/arquitetura.md` (visão geral do código),

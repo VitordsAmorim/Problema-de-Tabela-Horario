@@ -179,4 +179,4 @@ Constraint recomendada: `UNIQUE(execucao_id, aula_id)` e
 | execucao_id | integer, FK → execucao | não | — | — |
 | componente | varchar(50) | não | Nome da soft constraint (ex.: `estabilidade_sala`) | `SoftResult` |
 | penalidade_bruta | float | não | Penalidade antes de aplicar peso | `soft_penalidades` |
-| penalidade_ponderada | float | não | Penalidade após aplicar peso do `cli.py` | `soft_custos` |
+| penalidade_ponderada | float | não | Penalidade após aplicar peso (`PESOS_SOFT_PADRAO` em `experiments/pipeline.py`) | `soft_custos` |

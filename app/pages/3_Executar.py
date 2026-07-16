@@ -86,7 +86,7 @@ with col_info:
     st.caption(
         f"Instancia: `{estado.get_path().name}` - "
         f"{len(aulas)} aulas - "
-        f"{problema.dias} dias x {problema.periodos_por_dia} periodos"
+        f"{problema.dias} dias x {problema.horarios_por_dia} periodos"
     )
 
 if not executar:

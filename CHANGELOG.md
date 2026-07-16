@@ -269,6 +269,78 @@ Renomes no **modelo de domínio central**: `Slot`→`Periodo` (campo `.periodo`�
 
 ---
 
+### Refatoração estrutural — modelos, configuração externa, interface de solver e testes
+
+**Decisão (2026-07-15):** consolidar a arquitetura em uma passada única:
+modelo de domínio próprio, configuração externalizada em TOML, interface comum
+de solver e suíte de testes de regressão.
+
+1. **Modelo de domínio extraído do parser.** As dataclasses `Problema`, `Curso`,
+   `Sala`, `Laboratorio`, `Turno`, `Curriculo`, `AulaFixa` e `Indisponibilidade`
+   agora vivem em `timetable/models/problema.py` (junto de `models/aula.py`).
+   `timetable/parsing/parser_ctt.py` contém **apenas** o parser `load_ctt()` e
+   faz re-export de compatibilidade das classes (imports antigos não quebram).
+   `timetable/models/instance.py` (código morto) foi removido. Novos parsers de
+   formato devem produzir um `Problema` de `timetable.models.problema`.
+2. **Janelas v1/v2 arquivadas.** As variantes v1/v2 da soft `janelas_professor`
+   foram movidas para `legacy/evaluation_janelas/`; só a **v3** existe em
+   produção (`_VARIANTES_JANELAS` no avaliador contém só `"v3"`, default `"v3"`).
+3. **Configuração externalizada.** `config/experimento.toml` (versionado)
+   substitui as constantes hardcoded do topo do `cli.py`. Precedência:
+   defaults do código < TOML < argumentos de CLI. Novos args:
+   `--config PATH`, `--instancia PATH` (repetível), `--construtivos a,b`,
+   `--alns-variante {proposto,sbpo,ambos,nenhum}`,
+   `--alns-modo {todos,focado,unico}`; mantidos `--seed`, `--elite`,
+   `--visualizar-construcao`, `--log-level` e a instância posicional. As tabelas
+   `[parametros.alns]`, `[parametros.alns_sbpo]` e `[parametros.tabu]` fazem
+   override **parcial** dos dicts de `timetable/solver/config.py`. Loader:
+   `timetable/experiments/config_io.py` (tomllib/tomli; chave desconhecida =
+   erro com a lista das válidas). Dependência condicional: `tomli>=2.0` para
+   Python < 3.11.
+4. **Interface comum de solver.** `timetable/solver/base.py` define
+   `ResultadoSolver` e o registro `SOLVERS = {"alns_proposto", "alns_sbpo",
+   "tabu"}` com adaptadores de assinatura uniforme
+   `(sol, ctx, *, params, rng, **extras)`. `timetable/experiments/pipeline.py`
+   define `ContextoPipeline` e `montar_contexto()` — a montagem canônica
+   (parse → expandir_aulas → domínios → cache hard → Avaliador), com
+   `PESOS_SOFT_PADRAO` centralizado. O runner usa o registro (sem branches por
+   string); `app/pages/3_Executar.py` foi consertado e usa
+   `montar_contexto`+`SOLVERS`; os scripts `baseline_pre_unificacao.py`,
+   `gerar_pdf_alns.py` e `gerar_xlsx_alns_metrics.py` usam `montar_contexto`.
+   - **MUDANÇA DE COMPORTAMENTO (ALNS "proposto" via CLI).** O runner antigo
+     **omitia** várias chaves de `PARAMETROS_ALNS` ao chamar `alns_search`
+     (`reheat_*`, `usar_scores_kiefer`, `penalidade_adaptativa`,
+     `destroy_limit_decrescente`, `normalizar_pesos_por_tempo`, `repair_*`) —
+     rodava com defaults `False`. Agora **todas** as chaves do dict são
+     honradas, então a trajetória numérica do ALNS "proposto" via CLI **muda**
+     em relação a runs antigos. Para reproduzir um run antigo, desligar essas
+     chaves via `[parametros.alns]` no TOML.
+5. **Suíte de testes** nova em `tests/` (pytest, extra `[dev]`): parse de todas
+   as instâncias, consistência do modelo, expansão/domínios, testes do registro
+   `SOLVERS` e **regressão de FO** na `toy_UFES` — valores-oráculo: construtivo
+   guloso seed 7 → **FO 26.0 exata**; ALNS seed 42 → **best 5.0 em 143
+   iterações**, bit-a-bit somente sob `PYTHONHASHSEED=0` (senão o teste é
+   *skipped* e valem os testes de propriedade). Comando: `pytest` ou
+   `PYTHONHASHSEED=0 pytest` (Windows PowerShell:
+   `$env:PYTHONHASHSEED="0"; pytest`).
+6. **Higiene.** `dissertacao_mestrado.zip` removido da raiz; as soluções TXT
+   geradas pelo runner agora vão para `outputs/solucoes/` (antes
+   `data/solucoes_cpp/`, que volta a ser só insumo de comparação com o C++);
+   `outputs/solucoes/` no `.gitignore`.
+7. **Desacoplamentos.** `utils/` não importa mais internals de `solver/`
+   (`DESCRICOES_DESTROY` é injetado pelo runner). O construtivo `fo_gulosa_cpp`
+   ganhou o alias `fo_gulosa` (nome canônico mantido; é Python puro — "cpp"
+   indica equivalência ao `construtor_ic` C++). App corrigido:
+   `problema.periodos_por_dia` → `problema.horarios_por_dia` (4 páginas).
+
+**Justificativa:** separar modelo, parsing, montagem de contexto e solvers
+remove duplicação entre runner/app/scripts (uma única montagem canônica),
+torna os experimentos reprodutíveis por arquivo de configuração versionado em
+vez de edição de código, e a suíte de regressão fixa oráculos numéricos que
+protegem refatorações futuras.
+
+---
+
 ### ALNS — limite de tempo vs. limite de iterações
 
 **Observação (2025-05):** o parâmetro `tempo_max_s` (padrão: 1200 s) é verificado
@@ -317,5 +389,6 @@ de arquivos de configuração externos.
 - [ ] Análise estatística para C2 e C4 (médias + IC sobre múltiplas sementes).
 - [ ] Investigar recuperação das aulas não alocadas em VIX via ALNS com
       `unassigned_focused_destroy`.
-- [ ] Suíte de testes automatizados em `tests/` (estrutura criada, cobertura baixa).
+- [x] ~~Suíte de testes automatizados em `tests/`~~ — criada em 2026-07-15
+      (parser, modelo, regressão de FO, registro SOLVERS); ampliar cobertura.
 - [ ] Migração completa de `print()` para `logging` em `cli.py`.

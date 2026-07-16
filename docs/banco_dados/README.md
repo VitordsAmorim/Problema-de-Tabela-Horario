@@ -14,8 +14,9 @@ equipe) que for construir o banco tenha uma base clara para trabalhar.
 O modelo parte da leitura do código atual do projeto, não de teoria genérica
 de timetabling. As entidades e regras aqui descritas foram extraídas de:
 
-- `timetable/parsing/parser_ctt.py` — entidades `Problema`, `Curso`, `Sala`,
-  `Laboratorio`, `Turno`, `Curriculo`, `AulaFixa`, `Indisponibilidade`;
+- `timetable/models/problema.py` — entidades `Problema`, `Curso`, `Sala`,
+  `Laboratorio`, `Turno`, `Curriculo`, `AulaFixa`, `Indisponibilidade`
+  (o parser `timetable/parsing/parser_ctt.py` apenas as popula);
 - `timetable/models/aula.py` — entidade `Aula` (aula expandida);
 - `timetable/domain/recursos.py` e `timetable/domain/slots.py` — `Recurso`
   e `Periodo`;

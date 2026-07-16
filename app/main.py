@@ -45,7 +45,7 @@ if estado.instancia_carregada():
         f"{len(problema.cursos)} cursos - "
         f"{len(problema.salas) + len(problema.laboratorios)} salas - "
         f"{problema.dias} dias - "
-        f"{problema.periodos_por_dia} periodos/dia"
+        f"{problema.horarios_por_dia} periodos/dia"
     )
 else:
     st.info("Nenhuma instancia carregada. Acesse **Instancia** no menu lateral para comecar.")

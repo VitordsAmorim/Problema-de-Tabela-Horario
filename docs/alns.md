@@ -13,8 +13,9 @@ Documentos relacionados:
 - [`timetable/solver/alns.py`](../timetable/solver/alns.py) — código.
 - [`timetable/solver/config.py`](../timetable/solver/config.py) —
   parâmetros (dict `PARAMETROS_ALNS`).
-- [`timetable/cli.py`](../timetable/cli.py) — flags `EXECUTAR_ALNS` e
-  `ALNS_MODO`.
+- [`config/experimento.toml`](../config/experimento.toml) — configuração da
+  execução (variante/modo do ALNS, instâncias; sobreponível por args de CLI
+  como `--alns-variante` e `--alns-modo`).
 - [`timetable/experiments/runner.py`](../timetable/experiments/runner.py)
   — orquestração `(variante × construtivo) → ALNS → comparativo`.
 
@@ -210,29 +211,37 @@ no dict `PARAMETROS_ALNS`.
 
 ### 4.1 Ligar o ALNS
 
-Em [`timetable/cli.py`](../timetable/cli.py):
+Em [`config/experimento.toml`](../config/experimento.toml) (seção `[alns]`;
+desde 2026-07-15 substitui as constantes do `cli.py`) ou por argumentos de CLI:
 
-```python
-EXECUTAR_ALNS = True              # liga o ALNS
-ALNS_VARIANTE = "proposto"        # "proposto" (ALNS do projeto, 16 destrutivos; alias "atual") | "sbpo" | "ambos"
-ALNS_MODO     = "unico"           # "todos" | "focado" | "unico"
+```toml
+variante = "proposto"   # "proposto" (ALNS do projeto, 16 destrutivos; alias "atual") | "sbpo" | "ambos" | "nenhum"
+modo     = "unico"      # "todos" | "focado" | "unico"
 ```
 
-Em [`timetable/solver/config.py`](../timetable/solver/config.py) (constantes / dict `PARAMETROS_ALNS`):
+Em [`timetable/solver/config.py`](../timetable/solver/config.py) (constantes / dict `PARAMETROS_ALNS` — sobreponíveis pela tabela `[parametros.alns]` do TOML):
 
 ```python
 DESTROY_OPS_ATIVOS = None         # None = todos os 16; ou lista de nomes p/ subconjunto
 SELECAO_OPERADOR   = "roleta_pesos" # "roleta_pesos" (Ropke & Pisinger 2006) | "uniforme" | "grasp_reativo"
 ```
 
-E rodar (todas as instâncias de `INSTANCIAS`, ou uma só):
+E rodar (todas as instâncias do TOML, ou uma só):
 
 ```bash
 python -m timetable.cli
-python -m timetable.cli data/instances/toy_UFES.ctt   # teste rápido
+python -m timetable.cli data/instances/toy_UFES.ctt         # teste rápido
+python -m timetable.cli --alns-variante proposto --alns-modo unico   # CLI sobrepõe o TOML
 ```
 
-Com `ALNS_VARIANTE="proposto"`, cada instância gera também
+> **Atenção (mudança de comportamento, 2026-07-15):** o runner antigo omitia
+> várias chaves de `PARAMETROS_ALNS` ao chamar `alns_search` (`reheat_*`,
+> `usar_scores_kiefer`, `penalidade_adaptativa`, `destroy_limit_decrescente`,
+> `normalizar_pesos_por_tempo`, `repair_*`) — elas rodavam com defaults
+> `False`. Agora todas as chaves do dict são honradas; para reproduzir um run
+> antigo, desligue essas chaves via `[parametros.alns]`.
+
+Com a variante `"proposto"`, cada instância gera também
 `outputs/analises/destrutivos/<instancia>__destrutivos.csv` com as métricas por
 destrutivo: `chamadas, aceitos, melhorias, taxa_melhora_pct, ganho_fo_total,
 ganho_fo_medio, peso_final`. O **espelho por reparo** é gravado em
@@ -241,13 +250,13 @@ por reparo — genéricos e soft-específicos), permitindo comparar empiricament
 dois grupos. Gerados por `timetable/experiments/destrutivos_stats.py` e
 `timetable/experiments/reparos_stats.py`.
 
-### 4.2 Modos `ALNS_MODO`
+### 4.2 Modos de execução (`modo` no TOML / `--alns-modo`)
 
 | Modo | Quantas rodadas ALNS por instância? | Quando usar |
 |---|---|---|
 | `"todos"` | `n_variantes × n_construtivos` (ex.: 12) | análise comparativa entre construtivos como semente do ALNS |
 | `"focado"` | `n_variantes` (ex.: 3) | iteração rápida; quando o objetivo é só medir o ganho do ALNS na melhor solução por variante |
-| `"unico"` | 1 (melhor par global) | **modo ativo** (`cli.py`): roda o ALNS só no melhor par `(variante × construtivo)` global da instância |
+| `"unico"` | 1 (melhor par global) | **modo ativo** (`config/experimento.toml`): roda o ALNS só no melhor par `(variante × construtivo)` global da instância |
 
 Critério de "melhor" nos modos focado/único (em ordem):
 viabilidade (`hard_ok=True`) → menos `nao_alocadas` → menor `FO`.
@@ -267,7 +276,7 @@ Instancias"** (uma linha por `(instancia, variante, construtivo)`):
 - `ALNS Tempo (s)` — duração da chamada do ALNS para aquele par.
 
 Quando o ALNS não é executado para uma linha (modo `focado` ou
-`EXECUTAR_ALNS=False`), essas colunas ficam **vazias**.
+`executar = false` na seção `[alns]` do TOML), essas colunas ficam **vazias**.
 
 Por instância, o `outputs/instancias/<inst>/02_experimento.xlsx`
 continua refletindo o ALNS apenas para o par

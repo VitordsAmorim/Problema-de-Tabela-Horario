@@ -98,7 +98,9 @@ candidato sobre as alocacoes futuras, este metodo mede diretamente o impacto
 nas penalidades soft ja capturadas pela funcao objetivo.
 
 No codigo, o nome `fo_gulosa_cpp` indica que esta estrategia foi usada como
-equivalente ao comportamento do construtor implementado em C++.
+equivalente ao comportamento do construtor implementado em C++ (`construtor_ic`).
+A implementacao e Python puro. Desde 2026-07-15 o dispatcher tambem aceita o
+alias `fo_gulosa` (o nome canonico `fo_gulosa_cpp` foi mantido).
 
 ## `fo_elite`
 
@@ -151,4 +153,5 @@ O dispatcher do solver tambem aceita alguns nomes antigos por compatibilidade:
 | `construtivo2` | `aleatorio` |
 | `construtivo3` | `fo_gulosa_cpp` |
 | `construtivo4` | `fo_elite` |
+| `fo_gulosa` | `fo_gulosa_cpp` (alias novo, 2026-07-15) |
 

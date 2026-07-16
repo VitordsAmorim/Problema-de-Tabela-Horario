@@ -56,19 +56,22 @@ Para cada instância, o `runner` executa:
    restrições hard.
 4. **Construção** (4 construtivos, todos com escolha da aula por *MRV*; diferem na
    escolha do candidato — ver `docs/guias/construtivos.md`):
-   `guloso_restricao_mrv_lcv`, `aleatorio`, `fo_gulosa_cpp`, `fo_elite`.
+   `guloso_restricao_mrv_lcv`, `aleatorio`, `fo_gulosa_cpp` (alias: `fo_gulosa`;
+   é Python puro — o "cpp" indica equivalência ao `construtor_ic` C++), `fo_elite`.
    Aulas sem slot viável passam pelo **reparo por cadeia de ejeção ("explosão")**,
    que desloca aulas em cascata para abrir espaço.
-5. **Variantes de janela**: há 3 formulações da soft de janelas (`v1`, `v2`,
-   `v3`); hoje só a **v3** está ativa (`VARIANTES_JANELAS`).
-6. **Seleção do melhor**: com `ALNS_MODO="unico"`, o ALNS é aplicado apenas ao
-   **melhor par global** da instância (critério: viável → menos aulas não-alocadas
-   → menor FO), que costuma ser o `fo_gulosa_cpp`.
+5. **Variante de janela**: só a **v3** da soft de janelas existe em produção
+   (default do avaliador); as formulações v1/v2 foram arquivadas em
+   `legacy/evaluation_janelas/`.
+6. **Seleção do melhor**: com o modo `unico` (`--alns-modo` / TOML), o ALNS é
+   aplicado apenas ao **melhor par global** da instância (critério: viável →
+   menos aulas não-alocadas → menor FO), que costuma ser o `fo_gulosa_cpp`.
 7. **Melhoria por ALNS** — o método principal. A variante é escolhida por
-   `ALNS_VARIANTE`:
+   `--alns-variante` (ou chave equivalente no TOML):
    - `"proposto"` (padrão) — ALNS do projeto: **16 destrutivos + 13 reparos**.
    - `"sbpo"` — réplica do ALNS do artigo SBPO 2024 (conjunto próprio de operadores).
    - `"ambos"` — roda os dois e gera um comparativo.
+   - `"nenhum"` — pula a melhoria (só construtivos).
    Dentro do `"proposto"`, o **modo de seleção de operadores** (`SELECAO_OPERADOR`):
    `"roleta_pesos"` (padrão; roleta adaptativa, Ropke & Pisinger 2006),
    `"uniforme"` (baseline) ou `"grasp_reativo"` (GRASP com α reativo).
@@ -77,19 +80,32 @@ Para cada instância, o `runner` executa:
 9. **Exportações** (ver [Saídas geradas](#saídas-geradas)).
 
 > Busca Tabu (pura e híbrida com *ruin-and-recreate*) existe no código como
-> alternativa de melhoria, mas está **desligada por padrão** (`EXECUTAR_TABU_*`).
+> alternativa de melhoria, mas está **desligada por padrão** (chaves
+> `executar_tabu_*` do TOML).
 
 ---
 
-## Configuração (feita no código)
+## Configuração (`config/experimento.toml` + CLI)
 
-Os parâmetros não são passados por CLI — edite-os em dois lugares:
+A configuração é **externa ao código** desde 2026-07: o arquivo versionado
+**`config/experimento.toml`** substitui as constantes que ficavam hardcoded no
+topo do `cli.py`. Precedência (da menor para a maior):
 
-- **`timetable/cli.py`**: `INSTANCIAS`, `EXECUTAR_ALNS`, `ALNS_VARIANTE`,
-  `ALNS_MODO`, `VARIANTES_JANELAS`, flags dos construtivos, `GERAR_PDFS_HORARIOS`.
-- **`timetable/solver/config.py`**: `DESTROY_OPS_ATIVOS` (liga/desliga
-  destrutivos), `SELECAO_OPERADOR`, e o dict `PARAMETROS_ALNS` (`iters`,
-  `fracao_destroy`, `tempo_max_s`, `max_iters_sem_melhoria`, temperatura, etc.).
+```
+defaults do código  <  config/experimento.toml  <  argumentos de CLI
+```
+
+- **`config/experimento.toml`**: instâncias, variantes de janela, construtivos
+  ativos, variante/modo do ALNS, geração de PDFs, execução das Tabus. As tabelas
+  `[parametros.alns]`, `[parametros.alns_sbpo]` e `[parametros.tabu]` fazem
+  **override parcial** dos dicts de `timetable/solver/config.py`. Chave
+  desconhecida gera **erro** com a lista das chaves válidas (proteção contra
+  typos). Loader: `timetable/experiments/config_io.py` (`tomllib`; em
+  Python < 3.11, dependência condicional `tomli>=2.0`).
+- **`timetable/solver/config.py`**: continua a fonte dos defaults do solver —
+  `DESTROY_OPS_ATIVOS` (liga/desliga destrutivos), `SELECAO_OPERADOR`, e o dict
+  `PARAMETROS_ALNS` (`iters`, `fracao_destroy`, `tempo_max_s`,
+  `max_iters_sem_melhoria`, temperatura, etc.) — sobreponível via TOML.
 
 Mecânica detalhada do ALNS: `docs/alns.md`.
 
@@ -112,14 +128,21 @@ pip install -e ".[dev]"
 ## Execução
 
 ```bash
-timetable                                          # todas as instâncias de INSTANCIAS
+timetable                                          # instâncias do config/experimento.toml
 python -m timetable.cli                            # idem (via módulo)
 python -m timetable.cli data/instances/toy_UFES.ctt   # só essa instância (teste rápido)
 ```
 
-Sem argumento, roda todas as instâncias de `INSTANCIAS` e gera o comparativo
-cross-instância. Flags úteis: `--seed 123`, `--log-level DEBUG`,
-`--elite 0.3` (elite do `fo_elite`), `--visualizar-construcao`.
+Sem argumento, roda todas as instâncias do `config/experimento.toml` e gera o
+comparativo cross-instância. Argumentos de CLI (sobrepõem o TOML):
+
+- `--config PATH` — usa outro arquivo TOML de configuração.
+- `--instancia PATH` — instância a executar (repetível).
+- `--construtivos a,b` — construtivos ativos (lista separada por vírgula).
+- `--alns-variante {proposto,sbpo,ambos,nenhum}` — variante do ALNS.
+- `--alns-modo {todos,focado,unico}` — modo de execução do ALNS.
+- Mantidos: `--seed 123`, `--elite 0.3` (elite do `fo_elite`),
+  `--visualizar-construcao`, `--log-level DEBUG` e a instância posicional.
 
 ## Saídas geradas
 
@@ -134,6 +157,7 @@ Tudo em `outputs/` (ignorado pelo Git, exceto `outputs/results/`):
 | `analises/destrutivos/<inst>__destrutivos.csv` | Eficiência por **destrutivo** (chamadas, aceitos, melhorias, taxa, ganho de FO, peso final). |
 | `analises/reparos/<inst>__reparos.csv` | Idem, por **reparo**. |
 | `analises/avaliacao_operadores.xlsx` | Ranking consolidado de operadores (gerar com `python -m timetable.experiments.avaliacao_operadores_xlsx`). |
+| `solucoes/` | Soluções em TXT geradas pelo runner (antes iam para `data/solucoes_cpp/`, que voltou a ser só insumo de comparação com o C++). |
 | `config_snapshot_ultimo.json` | Snapshot de configuração (reprodutibilidade: flags, parâmetros, hash do commit, hashes das instâncias). |
 | `logs/runs/` | 1 JSON por `(run × instância)`. |
 | `visualizacao_construcao/` | HTML do construtivo (com `--visualizar-construcao`). |
@@ -142,14 +166,18 @@ Tudo em `outputs/` (ignorado pelo Git, exceto `outputs/results/`):
 
 ```text
 timetable/
-├── cli.py                  # ponto de entrada / flags de execução
-├── parsing/                # leitura da instância → Problema
+├── cli.py                  # ponto de entrada (args de CLI; config vem do TOML)
+├── models/                 # modelo de domínio: problema.py (Problema, Curso,
+│                           #   Sala, Laboratorio, Turno, Curriculo, AulaFixa,
+│                           #   Indisponibilidade) e aula.py (Aula)
+├── parsing/                # parser_ctt.py: só o load_ctt() (re-exporta models)
 ├── expansion/              # cursos → aulas atômicas
 ├── domain/                 # domínios de alocação
 ├── constraints/            # checagens hard (incrementais) + pré-processamento
 ├── solution/               # Solucao e operações incrementais (alocar/desalocar)
 ├── evaluation/             # função objetivo e softs
 ├── solver/
+│   ├── base.py             # ResultadoSolver + registro SOLVERS (interface comum)
 │   ├── construtivo.py      # os 4 construtivos
 │   ├── explosao.py         # reparo por cadeia de ejeção
 │   ├── alns.py             # ALNS "proposto" (laço, aceitação SA, pesos, reparos)
@@ -158,14 +186,17 @@ timetable/
 │   ├── selecao/            # modos de seleção (grasp_reativo)
 │   ├── alns_sbpo.py        # ALNS variante SBPO
 │   └── tabu_search.py      # busca tabu (alternativa, desligada por padrão)
-├── experiments/            # runner + instrumentação (CSVs, ranking)
+├── experiments/            # runner, pipeline.py (montar_contexto), config_io.py
 ├── utils/                  # exportadores, logs, snapshot
 └── visualization/          # PDFs e grades
 
+config/           # experimento.toml (configuração versionada do pipeline)
 data/instances/   # instâncias de entrada
 docs/             # documentação (ver abaixo)
-outputs/          # artefatos gerados
-legacy/           # material arquivado (ex.: análise de sensibilidade)
+outputs/          # artefatos gerados (inclui solucoes/, ignorado pelo Git)
+tests/            # suíte pytest (parser, modelo, regressão de FO, SOLVERS)
+legacy/           # material arquivado (análise de sensibilidade,
+                  #   evaluation_janelas: variantes v1/v2 da soft de janelas)
 scripts/          # utilitários avulsos
 ```
 
@@ -191,12 +222,30 @@ scripts/          # utilitários avulsos
 - **`docs/referencias/`** — artigos e trabalhos de base (Kiefer 2017, ERI-ES 2024, TCC Souza).
 - **`CHANGELOG.md`** — registro de decisões metodológicas.
 
+## Testes
+
+A suíte fica em `tests/` (pytest, instalado com o extra `[dev]`): parse de todas
+as instâncias, consistência do modelo, expansão/domínios, testes do registro
+`SOLVERS` e **regressão de FO** na `toy_UFES` (construtivo guloso seed 7 →
+FO 26.0 exata; ALNS seed 42 → best 5.0 em 143 iterações). A regressão do ALNS é
+bit-a-bit **somente sob `PYTHONHASHSEED=0`** — sem isso o teste é *skipped* e
+valem os testes de propriedade.
+
+```bash
+pytest                        # suíte completa
+PYTHONHASHSEED=0 pytest       # Linux/macOS: inclui a regressão exata do ALNS
+```
+
+```powershell
+$env:PYTHONHASHSEED="0"; pytest   # Windows PowerShell
+```
+
 ## Ferramentas de qualidade
 
 Após `uv pip install -e ".[dev]"`:
 
 ```bash
-pytest                 # testes (quando existirem)
+pytest                 # testes (ver seção acima)
 mypy timetable         # verificação de tipos
 ruff check timetable   # linter
 black timetable        # formatação

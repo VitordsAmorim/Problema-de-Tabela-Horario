@@ -36,7 +36,7 @@ A arquitetura atual do codigo segue uma separacao razoavelmente clara:
 - `visualization` gera PDFs e organiza impressao de resumos.
 - `utils` cuida de instrumentacao experimental, serializacao e exportacao.
 
-Em termos de arquitetura de execucao, o ponto de entrada e `timetable/cli.py`. Ele organiza o pipeline experimental completo, define pesos e parametros, executa os algoritmos de melhoria e produz os artefatos finais.
+Em termos de arquitetura de execucao, o ponto de entrada e `timetable/cli.py`. Ele organiza o pipeline experimental completo, executa os algoritmos de melhoria e produz os artefatos finais. A configuracao nao fica mais hardcoded no `cli.py`: ela vem do arquivo versionado `config/experimento.toml` (com precedencia defaults do codigo < TOML < argumentos de CLI — ver secao 18.1).
 
 ## 2. Fluxo completo do codigo
 
@@ -69,9 +69,9 @@ O arquivo de entrada segue uma variacao em portugues do formato de course timeta
 - `CURRICULA`: associa curriculos, turnos preferenciais, cursos obrigatorios e optativos.
 - `AULAS_FIXAS`: fixa cursos em slots especificos.
 - `INDISPONIBILIDADES`: slots proibidos para determinados cursos.
-- `PESOS`: valores lidos da instancia, embora os pesos efetivamente usados pelo avaliador sejam definidos no `cli.py`.
+- `PESOS`: valores lidos da instancia, embora os pesos efetivamente usados pelo avaliador venham de `PESOS_SOFT_PADRAO`, centralizado em `timetable/experiments/pipeline.py`.
 
-O parser remove comentarios, ignora linhas vazias, respeita o marcador `FIM.` e devolve uma dataclass `Problema`. Um detalhe arquitetural importante: o projeto hoje define `Curso`, `Sala`, `Curriculo`, `Turno`, `AulaFixa`, `Indisponibilidade` e `Problema` **dentro do proprio arquivo do parser**. Isso funciona, mas significa que a camada de modelos do projeto ainda nao esta totalmente centralizada.
+O parser remove comentarios, ignora linhas vazias, respeita o marcador `FIM.` e devolve uma dataclass `Problema`. Desde a refatoracao de 2026-07-15, as dataclasses do modelo de dominio (`Problema`, `Curso`, `Sala`, `Laboratorio`, `Turno`, `Curriculo`, `AulaFixa`, `Indisponibilidade`) vivem em `timetable/models/problema.py`, ao lado de `models/aula.py`. O arquivo `parser_ctt.py` contem **apenas** a funcao `load_ctt()` e faz re-export de compatibilidade dessas classes, entao imports antigos continuam funcionando. Novos parsers de formato devem produzir um `Problema` de `timetable.models.problema`.
 
 ## 4. Expansao das aulas
 
@@ -202,7 +202,7 @@ A funcao objetivo e centralizada em `timetable/evaluation/avaliador.py` e `timet
 O processo e:
 
 1. cada componente soft devolve um `SoftResult`;
-2. `combinar_softs` aplica os pesos definidos no `cli.py`;
+2. `combinar_softs` aplica os pesos de `PESOS_SOFT_PADRAO` (`timetable/experiments/pipeline.py`);
 3. o objetivo total e a soma ponderada dessas penalidades.
 
 Os pesos atualmente configurados no pipeline principal sao:
@@ -594,6 +594,8 @@ A arvore principal do projeto pode ser resumida assim:
 
 ```text
 Problema-de-Tabela-Horario/
+  config/
+    experimento.toml
   data/
     instances/
       ALG_20232.txt
@@ -602,9 +604,18 @@ Problema-de-Tabela-Horario/
   outputs/
     experimentos/
     horarios_pdf/
+    solucoes/
     logs/
       runs/
     documentacao/
+  tests/
+    conftest.py
+    test_parser.py
+    test_regressao_fo.py
+    test_solver_interface.py
+  legacy/
+    analise_sensibilidade/
+    evaluation_janelas/
   timetable/
     cli.py
     parsing/
@@ -620,7 +631,7 @@ Problema-de-Tabela-Horario/
       hard_checks.py
     models/
       aula.py
-      instance.py
+      problema.py
     solution/
       solucao.py
       operacoes.py
@@ -634,6 +645,7 @@ Problema-de-Tabela-Horario/
       compactacao_curriculo.py
       optativas_turno.py
     solver/
+      base.py
       construtivo.py
       busca_local.py
       moves.py
@@ -641,6 +653,10 @@ Problema-de-Tabela-Horario/
       tabu_search.py
       ruin_recriate.py
       alns.py
+    experiments/
+      runner.py
+      pipeline.py
+      config_io.py
     visualization/
       export_pipeline.py
       prints_soft.py
@@ -655,26 +671,44 @@ Problema-de-Tabela-Horario/
 
 Resumo por pacote:
 
-- `parsing`: leitura, validacao e representacao primaria da instancia.
+- `models`: modelo de dominio central — `problema.py` (Problema, Curso, Sala, Laboratorio, Turno, Curriculo, AulaFixa, Indisponibilidade) e `aula.py` (Aula).
+- `parsing`: leitura e validacao da instancia (`load_ctt()`; re-exporta os modelos por compatibilidade).
 - `expansion`: transformacao de cursos em aulas atomicas.
 - `domain`: espaco de busca estatico e filtragem incremental.
 - `constraints`: pre-processamento e verificacao hard.
 - `solution`: estado da solucao e operacoes incrementais.
 - `evaluation`: avaliacao soft e hard.
-- `solver`: heuristicas construtivas e metaheuristicas.
+- `solver`: heuristicas construtivas e metaheuristicas, com interface comum em `base.py`.
+- `experiments`: runner, montagem canonica do contexto (`pipeline.py`) e leitura da configuracao TOML (`config_io.py`).
 - `visualization`: PDFs e apresentacao resumida em terminal.
-- `utils`: instrumentacao, exportacao e serializacao.
+- `utils`: instrumentacao, exportacao e serializacao (nao importa internals de `solver`; dados como `DESCRICOES_DESTROY` sao injetados pelo runner).
+
+### 18.1 Configuracao externa em TOML (`config/experimento.toml` + `config_io.py`)
+
+Desde 2026-07-15, os parametros de execucao nao ficam mais hardcoded no topo do `cli.py`. O arquivo versionado `config/experimento.toml` define instancias, construtivos ativos, variante/modo do ALNS, variantes de janela e geracao de artefatos. A ordem de precedencia e: defaults do codigo < TOML < argumentos de CLI. As tabelas `[parametros.alns]`, `[parametros.alns_sbpo]` e `[parametros.tabu]` fazem override parcial dos dicts de `timetable/solver/config.py`. O loader e `timetable/experiments/config_io.py` (usa `tomllib`; em Python < 3.11, `tomli>=2.0`); chave desconhecida gera erro com a lista das chaves validas. Novos argumentos de CLI: `--config`, `--instancia` (repetivel), `--construtivos`, `--alns-variante {proposto,sbpo,ambos,nenhum}`, `--alns-modo {todos,focado,unico}`.
+
+### 18.2 Montagem canonica do contexto (`experiments/pipeline.py`)
+
+O modulo `timetable/experiments/pipeline.py` define `ContextoPipeline` e a funcao `montar_contexto()`, que e a montagem canonica do problema: parse → `expandir_aulas` → dominios → cache hard → `Avaliador`, com `PESOS_SOFT_PADRAO` centralizado. Runner, app Streamlit (`app/pages/3_Executar.py`) e scripts (`baseline_pre_unificacao.py`, `gerar_pdf_alns.py`, `gerar_xlsx_alns_metrics.py`) usam essa mesma funcao, eliminando montagens duplicadas e divergentes.
+
+### 18.3 Interface comum de solver (`solver/base.py` e o registro SOLVERS)
+
+`timetable/solver/base.py` define a dataclass `ResultadoSolver` e o registro `SOLVERS` com tres entradas: `"alns_proposto"`, `"alns_sbpo"` e `"tabu"`. Cada entrada e um adaptador com assinatura uniforme `(sol, ctx, *, params, rng, **extras)`. O runner itera sobre o registro em vez de fazer branch por string, e o app usa o mesmo registro. Um novo metodo de melhoria entra no pipeline registrando um adaptador em `SOLVERS`.
+
+### 18.4 Suite de testes (`tests/`)
+
+A suite pytest (extra `[dev]`) cobre: parse de todas as instancias, consistencia do modelo, expansao/dominios, o registro `SOLVERS` e regressao de FO na `toy_UFES` (construtivo guloso seed 7 → FO 26.0 exata; ALNS seed 42 → best 5.0 em 143 iteracoes). A regressao do ALNS e bit-a-bit somente sob `PYTHONHASHSEED=0` — sem isso o teste e pulado e valem os testes de propriedade. Comandos: `pytest`, `PYTHONHASHSEED=0 pytest` (PowerShell: `$env:PYTHONHASHSEED="0"; pytest`).
 
 ## 19. Observacoes arquiteturais importantes
 
 Ha alguns pontos do codigo que merecem registro explicito para estudo e para escrita academica:
 
 - O pipeline principal atual **nao usa** `busca_local.py`, embora o modulo esteja implementado.
-- O pacote `timetable/models` esta parcialmente consolidado. Na pratica, `Aula` e usada intensamente, mas varias outras estruturas principais ainda vivem em `parser_ctt.py`.
-- O arquivo `timetable/models/instance.py` aparenta ser vestigio de uma porta anterior e nao participa do fluxo principal atual.
+- O pacote `timetable/models` foi consolidado em 2026-07-15: alem de `Aula` (`aula.py`), todas as dataclasses do problema vivem em `models/problema.py`. O `parser_ctt.py` so faz re-export de compatibilidade dessas classes (resolvendo a pendencia registrada aqui em versoes anteriores deste documento).
+- O arquivo `timetable/models/instance.py` (vestigio de uma porta anterior, codigo morto) foi removido na mesma refatoracao.
 - O projeto registra tanto `solucao_final` quanto `solucao_tabu`. Quando a Tabu hibrida existe, ela vira a referencia final do pipeline.
 - A checagem de turno RFt7 nao esta tratada de modo totalmente uniforme em todos os modulos incrementais.
-- O `cli.py` hoje executa `--tabu-modo ambos` por padrao, o que significa que a execucao padrao ja compara Tabu pura, Tabu hibrida e ALNS no mesmo pipeline.
+- As Buscas Tabu (pura e hibrida) continuam registradas em `SOLVERS`, mas estao desligadas por padrao no `config/experimento.toml` (`executar_tabu_puro = false`, `executar_tabu_hibrido = false`); a execucao padrao roda construtivos + ALNS.
 
 Esses pontos nao invalidam o projeto. Ao contrario, sao observacoes valiosas para uma escrita academica honesta, que explique nao apenas os sucessos do modelo, mas tambem o seu estado real de implementacao.
 
@@ -703,13 +737,14 @@ Este projeto ja fornece material suficiente para essa divisao.
 
 Para estudar o codigo com profundidade, a sequencia recomendada e:
 
-1. ler `cli.py` para entender o pipeline completo;
-2. ler `parser_ctt.py` e `expandir_aulas.py` para entender a instancia;
-3. ler `dominio.py`, `solucao.py` e `operacoes.py` para entender a representacao do estado;
-4. ler `avaliador.py` e os componentes soft;
-5. ler `construtivo.py`;
-6. comparar `tabu_search.py` com `alns.py`;
-7. por fim, estudar `experiment_logger.py` e o XLSX exportado.
+1. ler `cli.py` e `config/experimento.toml` para entender o pipeline completo e a configuracao;
+2. ler `models/problema.py`, `parser_ctt.py` e `expandir_aulas.py` para entender a instancia;
+3. ler `experiments/pipeline.py` (`montar_contexto`) para ver a montagem canonica do contexto;
+4. ler `dominio.py`, `solucao.py` e `operacoes.py` para entender a representacao do estado;
+5. ler `avaliador.py` e os componentes soft;
+6. ler `construtivo.py`;
+7. comparar `tabu_search.py` com `alns.py`, passando por `solver/base.py` (registro `SOLVERS`);
+8. por fim, estudar `experiment_logger.py`, o XLSX exportado e a suite em `tests/`.
 
 Esse caminho tende a reduzir a sensacao de complexidade, porque segue a mesma ordem em que os dados fluem no sistema.
 
@@ -720,10 +755,13 @@ Exemplos reais de execucao:
 ```powershell
 python -m timetable.cli
 python -m timetable.cli data\instances\ALG_20232.txt
-python -m timetable.cli data\instances\ALG_20232.txt --tabu-modo puro
-python -m timetable.cli data\instances\ALG_20232.txt --tabu-modo hibrido
-python -m timetable.cli data\instances\ALG_20232.txt --tabu-modo ambos
+python -m timetable.cli --config config\experimento.toml
+python -m timetable.cli --instancia data\instances\toy_UFES.ctt --alns-modo unico
+python -m timetable.cli --construtivos fo_gulosa,fo_elite --alns-variante proposto
+$env:PYTHONHASHSEED="0"; pytest
 ```
+
+A execucao das Buscas Tabu e controlada pelas chaves `executar_tabu_puro` / `executar_tabu_hibrido` do `config/experimento.toml` (nao ha mais flag `--tabu-modo`).
 
 Artefatos gerados normalmente:
 

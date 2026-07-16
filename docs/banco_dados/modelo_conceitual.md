@@ -42,7 +42,7 @@ instância.
 - `dias` — quantidade de dias letivos considerados
 - `horarios_por_dia` — quantidade de períodos por dia
 
-Fonte no código: `Problema` em `parser_ctt.py`.
+Fonte no código: `Problema` em `timetable/models/problema.py`.
 
 ### Professor
 
@@ -69,7 +69,7 @@ aulas.
 
 Regra: `(instancia_id, codigo)` é único.
 
-Fonte: `Curso` em `parser_ctt.py`.
+Fonte: `Curso` em `timetable/models/problema.py`.
 
 ### CursoProfessor (associativa N:N)
 
@@ -93,9 +93,9 @@ compatibilidade com `Curso.tipo`.
 
 Regra: `(instancia_id, codigo)` é único.
 
-Fonte: `Sala`, `Laboratorio` em `parser_ctt.py`; `Recurso` em
+Fonte: `Sala`, `Laboratorio` em `timetable/models/problema.py`; `Recurso` em
 `domain/recursos.py` (já unificado no código de domínio, mesmo com origem
-separada no parser).
+separada no modelo).
 
 ### Turno
 
@@ -108,7 +108,7 @@ noturno).
 - `periodo_inicio` — índice do horário inicial (inclusive)
 - `periodo_fim` — índice do horário final (inclusive)
 
-Fonte: `Turno` em `parser_ctt.py`.
+Fonte: `Turno` em `timetable/models/problema.py`.
 
 ### Curriculo
 
@@ -116,7 +116,7 @@ Fonte: `Turno` em `parser_ctt.py`.
 - `instancia_id` (FK → Instancia)
 - `codigo`
 
-Fonte: `Curriculo` em `parser_ctt.py`.
+Fonte: `Curriculo` em `timetable/models/problema.py`.
 
 ### CurriculoTurno (associativa N:N)
 
@@ -138,7 +138,7 @@ constraint "optativas no turno".
   `false` = optativo)
 
 Fonte: `Curriculo.cursos_obrigatorios` / `cursos_optativos` em
-`parser_ctt.py`.
+`timetable/models/problema.py`.
 
 ### Indisponibilidade
 
@@ -149,7 +149,7 @@ Períodos em que um curso não pode ser alocado.
 - `dia`
 - `horario`
 
-Fonte: `Indisponibilidade` em `parser_ctt.py`.
+Fonte: `Indisponibilidade` em `timetable/models/problema.py`.
 
 ### AulaFixa
 
@@ -163,7 +163,7 @@ período, opcionalmente com sala fixa.
 - `horario`
 - `recurso_id` (FK → Recurso, opcional/nulo)
 
-Fonte: `AulaFixa` em `parser_ctt.py`.
+Fonte: `AulaFixa` em `timetable/models/problema.py`.
 
 ### Aula
 

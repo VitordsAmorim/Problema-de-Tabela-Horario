@@ -50,7 +50,7 @@ recurso_por_aula = {id_a: al.recurso.codigo for id_a, al in sol.alocacoes.items(
 alunos_por_aula  = {a.id_aula: a.alunos for a in aulas}
 
 n_dias    = problema.dias
-n_per     = problema.periodos_por_dia
+n_per     = problema.horarios_por_dia
 
 # ---------------------------------------------------------------------------
 # Abas
