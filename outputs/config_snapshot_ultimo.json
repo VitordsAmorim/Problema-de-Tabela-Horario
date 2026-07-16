@@ -1,9 +1,14 @@
 {
-  "run_id": "20260707_203243_370167_seed42",
-  "timestamp": "2026-07-07T20:32:43",
+  "run_id": "20260715_205924_388589_seed42",
+  "timestamp": "2026-07-15T20:59:24",
   "seed": 42,
   "cli_args": {
-    "instancia": null,
+    "instancia": "data/instances/toy_UFES.ctt",
+    "config": null,
+    "instancias_cli": null,
+    "construtivos": null,
+    "alns_variante": null,
+    "alns_modo": null,
     "seed": 42,
     "elite": 0.5,
     "visualizar_construcao": false,
@@ -81,7 +86,7 @@
       "reward_reject": 0.5,
       "peso_minimo": 0.0,
       "max_iters_sem_melhoria": 500,
-      "tempo_max_s": 1200,
+      "tempo_max_s": 300,
       "worst_sample_size": 12,
       "debug": false,
       "debug_intervalo": 10,
@@ -138,26 +143,6 @@
   },
   "pesos_soft": {},
   "instancias": {
-    "ALG_20232.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20232.txt",
-      "tamanho_bytes": 2826,
-      "sha256": "93f675955accaec777a93b29e25933b3751512c83bfedf708fb19fa42075462c"
-    },
-    "ALG_20241.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20241.txt",
-      "tamanho_bytes": 2412,
-      "sha256": "7217ee8a74a15c78af9e473d3799a31a21c7ddb6e38c094364e931f0e6f30512"
-    },
-    "VIX_20232.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20232.txt",
-      "tamanho_bytes": 2013,
-      "sha256": "66dfd039696f4e1e46758ea6a6305dec0663c5cbc36fd72f0a681a2f54ce9864"
-    },
-    "VIX_20241.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20241.txt",
-      "tamanho_bytes": 2160,
-      "sha256": "59e05a8493516be2e11ed8655b5e52f067901128ed0e77083af98c731b9e2224"
-    },
     "toy_UFES.ctt": {
       "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\toy_UFES.ctt",
       "tamanho_bytes": 817,
@@ -165,12 +150,78 @@
     }
   },
   "git": {
-    "commit": "268e76cd7e93a780fae06a9e31f739f40e8092e4",
-    "commit_short": "268e76c",
+    "commit": "c1216a5a736a3b0cf582f5473b403b12148a5d62",
+    "commit_short": "c1216a5",
     "branch": "main",
     "dirty": true,
     "arquivos_modificados": [
-      "M outputs/config_snapshot_ultimo.json"
+      "M .gitignore",
+      " M app/components/estado.py",
+      " M app/pages/2_Configurar.py",
+      " M app/pages/3_Executar.py",
+      " M app/pages/5_Analise_FO.py",
+      " D dissertacao_mestrado.zip",
+      " M legacy/README.md",
+      " M outputs/analises/destrutivos/ALG_20232__destrutivos.csv",
+      " M outputs/analises/destrutivos/ALG_20241__destrutivos.csv",
+      " M outputs/analises/destrutivos/VIX_20232__destrutivos.csv",
+      " M outputs/analises/destrutivos/VIX_20241__destrutivos.csv",
+      " M outputs/analises/destrutivos/toy_UFES__destrutivos.csv",
+      " M outputs/analises/reparos/ALG_20232__reparos.csv",
+      " M outputs/analises/reparos/ALG_20241__reparos.csv",
+      " M outputs/analises/reparos/VIX_20232__reparos.csv",
+      " M outputs/analises/reparos/VIX_20241__reparos.csv",
+      " M outputs/analises/reparos/toy_UFES__reparos.csv",
+      " M outputs/config_snapshot_ultimo.json",
+      " M pyproject.toml",
+      " M requirements.txt",
+      " M scripts/baseline_pre_unificacao.py",
+      " M scripts/gerar_pdf_alns.py",
+      " M scripts/gerar_xlsx_alns_metrics.py",
+      " M timetable/cli.py",
+      " M timetable/constraints/hard_checks.py",
+      " M timetable/constraints/hard_preprocess.py",
+      " M timetable/domain/dominio.py",
+      " M timetable/domain/recursos.py",
+      " M timetable/domain/slots.py",
+      " M timetable/evaluation/avaliador.py",
+      " D timetable/evaluation/janelas_professor.py",
+      " D timetable/evaluation/janelas_professor_v2.py",
+      " M timetable/evaluation/optativas_turno.py",
+      " M timetable/expansion/expandir_aulas.py",
+      " M timetable/experiments/runner.py",
+      " D timetable/models/instance.py",
+      " M timetable/parsing/parser_ctt.py",
+      " M timetable/solution/operacoes.py",
+      " M timetable/solver/alns.py",
+      " M timetable/solver/alns_destroy_ops.py",
+      " M timetable/solver/alns_sbpo.py",
+      " M timetable/solver/busca_local.py",
+      " M timetable/solver/candidatos.py",
+      " M timetable/solver/config.py",
+      " M timetable/solver/construtivo.py",
+      " M timetable/solver/explosao.py",
+      " M timetable/solver/moves.py",
+      " M timetable/solver/relocate.py",
+      " M timetable/solver/reparos/soft.py",
+      " M timetable/solver/ruin_recriate.py",
+      " M timetable/solver/tabu_search.py",
+      " M timetable/utils/alns_metrics_exporter.py",
+      " M timetable/utils/experiment_logger.py",
+      " M timetable/visualization/analise_fo_xlsx.py",
+      " M timetable/visualization/export_pipeline.py",
+      " M timetable/visualization/export_softs_pdf.py",
+      "?? Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.pdf",
+      "?? Artigo_Dissertacao/dissertacao_mestrado/build/",
+      "?? Artigo_Dissertacao/dissertacao_mestrado/figuras/fig-intro-exemplosideways-eps-converted-to.pdf",
+      "?? Artigo_Dissertacao/dissertacao_mestrado/figuras/fig-intro-nemologo-eps-converted-to.pdf",
+      "?? config/",
+      "?? legacy/evaluation_janelas/",
+      "?? tests/",
+      "?? timetable/experiments/config_io.py",
+      "?? timetable/experiments/pipeline.py",
+      "?? timetable/models/problema.py",
+      "?? timetable/solver/base.py"
     ]
   },
   "ambiente": {
@@ -179,5 +230,16 @@
     "platform": "Windows-10-10.0.26200-SP0",
     "machine": "AMD64",
     "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+  },
+  "extra": {
+    "config_toml": {
+      "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\config\\experimento.toml",
+      "overrides_parametros": {
+        "alns": {},
+        "alns_sbpo": {},
+        "tabu": {}
+      }
+    },
+    "overrides_cli": {}
   }
 }

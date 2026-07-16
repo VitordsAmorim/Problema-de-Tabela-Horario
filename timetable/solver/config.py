@@ -164,7 +164,7 @@ PARAMETROS_ALNS = {
     # Iterações consecutivas sem melhorar o best global; None desativa.
     "max_iters_sem_melhoria": 500,
     # Orçamento de tempo por chamada do ALNS (segundos); None desativa.
-    "tempo_max_s": 1200,
+    "tempo_max_s": 300,
     # ── Operador worst_destroy ───────────────────────────────────────────
     # Tamanho da amostra para avaliar impacto sem custar O(N).
     "worst_sample_size": 12,
