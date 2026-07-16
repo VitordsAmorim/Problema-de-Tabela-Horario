@@ -105,7 +105,7 @@ arquivos de instância, ambas ficaram viáveis (0 aulas não-alocadas).
 ### Correção da inviabilidade das instâncias VIX (2026-07)
 
 **Contexto:** VIX_20232 e VIX_20241 permaneciam com 4 e 6 aulas não-alocadas em
-toda configuração. A análise (`docs/analises/conflito_vix.md`) separou os 10
+toda configuração. A análise (`docs/analises.md (seção Conflito VIX)`) separou os 10
 choques hard em dois grupos: **8 artefatos de modelagem** (professor de
 departamento) e **2 erros de dado real** (sala duplicada). Nenhum indicava
 limitação do método.
@@ -215,7 +215,7 @@ desplugando-os do código principal.
 - **Efeito:** o pipeline de produção não muda (nunca importou `alns_kiefer`); só o
   script de sensibilidade dependia dele.
 - **Retomada:** ao refazer a sensibilidade, rodar sobre `alns_search` de produção.
-  Importância e protocolo em `docs/analises/nota_sensibilidade.md`; mapa de tradução
+  Importância e protocolo em `docs/analises.md (seção análise de sensibilidade)`; mapa de tradução
   em `legacy/analise_sensibilidade/README.md`.
 
 ---
@@ -304,91 +304,4 @@ de solver e suíte de testes de regressão.
    define `ContextoPipeline` e `montar_contexto()` — a montagem canônica
    (parse → expandir_aulas → domínios → cache hard → Avaliador), com
    `PESOS_SOFT_PADRAO` centralizado. O runner usa o registro (sem branches por
-   string); `app/pages/3_Executar.py` foi consertado e usa
-   `montar_contexto`+`SOLVERS`; os scripts `baseline_pre_unificacao.py`,
-   `gerar_pdf_alns.py` e `gerar_xlsx_alns_metrics.py` usam `montar_contexto`.
-   - **MUDANÇA DE COMPORTAMENTO (ALNS "proposto" via CLI).** O runner antigo
-     **omitia** várias chaves de `PARAMETROS_ALNS` ao chamar `alns_search`
-     (`reheat_*`, `usar_scores_kiefer`, `penalidade_adaptativa`,
-     `destroy_limit_decrescente`, `normalizar_pesos_por_tempo`, `repair_*`) —
-     rodava com defaults `False`. Agora **todas** as chaves do dict são
-     honradas, então a trajetória numérica do ALNS "proposto" via CLI **muda**
-     em relação a runs antigos. Para reproduzir um run antigo, desligar essas
-     chaves via `[parametros.alns]` no TOML.
-5. **Suíte de testes** nova em `tests/` (pytest, extra `[dev]`): parse de todas
-   as instâncias, consistência do modelo, expansão/domínios, testes do registro
-   `SOLVERS` e **regressão de FO** na `toy_UFES` — valores-oráculo: construtivo
-   guloso seed 7 → **FO 26.0 exata**; ALNS seed 42 → **best 5.0 em 143
-   iterações**, bit-a-bit somente sob `PYTHONHASHSEED=0` (senão o teste é
-   *skipped* e valem os testes de propriedade). Comando: `pytest` ou
-   `PYTHONHASHSEED=0 pytest` (Windows PowerShell:
-   `$env:PYTHONHASHSEED="0"; pytest`).
-6. **Higiene.** `dissertacao_mestrado.zip` removido da raiz; as soluções TXT
-   geradas pelo runner agora vão para `outputs/solucoes/` (antes
-   `data/solucoes_cpp/`, que volta a ser só insumo de comparação com o C++);
-   `outputs/solucoes/` no `.gitignore`.
-7. **Desacoplamentos.** `utils/` não importa mais internals de `solver/`
-   (`DESCRICOES_DESTROY` é injetado pelo runner). O construtivo `fo_gulosa_cpp`
-   ganhou o alias `fo_gulosa` (nome canônico mantido; é Python puro — "cpp"
-   indica equivalência ao `construtor_ic` C++). App corrigido:
-   `problema.periodos_por_dia` → `problema.horarios_por_dia` (4 páginas).
-
-**Justificativa:** separar modelo, parsing, montagem de contexto e solvers
-remove duplicação entre runner/app/scripts (uma única montagem canônica),
-torna os experimentos reprodutíveis por arquivo de configuração versionado em
-vez de edição de código, e a suíte de regressão fixa oráculos numéricos que
-protegem refatorações futuras.
-
----
-
-### ALNS — limite de tempo vs. limite de iterações
-
-**Observação (2025-05):** o parâmetro `tempo_max_s` (padrão: 1200 s) é verificado
-**apenas no início de cada iteração**, não durante a execução de um operador de
-reparo. Em instâncias grandes (ex.: ALG\_20241, 79 aulas), uma única iteração
-pode levar vários minutos — o ALNS pode ultrapassar o orçamento de tempo.
-
-**Decisão:** manter o comportamento atual (verificação por iteração) por ser fiel
-ao artigo de referência e evitar interrupções parciais. Documentar como limitação
-conhecida para instâncias com operadores custosos.
-
----
-
-### Instâncias VIX — falhas estruturais de alocação
-
-**Observação (2025-03):** VIX\_20232 e VIX\_20241 apresentam consistentemente
-4 e 6 aulas não alocadas, respectivamente, independentemente do construtivo
-(C1–C4), da variante de janelas (V1–V3) e da cadeia de ejeção.
-
-**Hipótese:** o conjunto de aulas fixas (21 e 35, respectivamente) combinado com
-as restrições de currículo cria um subconjunto de aulas cujos domínios viáveis
-são mutuamente exclusivos — não há solução completa alcançável por heurística
-construtiva local. A recuperação requer reparação global (ex.: ALNS com operador
-`unassigned_focused_destroy`).
-
-**Impacto na análise:** nas tabelas de resultados, VIX sempre apresenta
-`hard_ok = False`. A comparação de FO entre construtivos em VIX deve ser
-interpretada com cautela — a FO inclui penalidade por aulas não alocadas.
-
----
-
-### Seed e reprodutibilidade
-
-**Decisão (2025-03):** seed padrão `42` para todos os construtivos estocásticos
-(C2, C4) e para o ALNS. Cada execução grava `outputs/config_snapshot_ultimo.json`
-com: commit hash Git, SHA-256 das instâncias, parâmetros completos, versão do
-Python e plataforma. Isso permite reconstituir qualquer resultado sem depender
-de arquivos de configuração externos.
-
----
-
-## Pendências e decisões futuras
-
-- [ ] Executar ALNS em modo `"focado"` ou `"todos"` para a comparação final
-      da dissertação (hoje em `"unico"` por velocidade).
-- [ ] Análise estatística para C2 e C4 (médias + IC sobre múltiplas sementes).
-- [ ] Investigar recuperação das aulas não alocadas em VIX via ALNS com
-      `unassigned_focused_destroy`.
-- [x] ~~Suíte de testes automatizados em `tests/`~~ — criada em 2026-07-15
-      (parser, modelo, regressão de FO, registro SOLVERS); ampliar cobertura.
-- [ ] Migração completa de `print()` para `logging` em `cli.py`.
+   string); `app

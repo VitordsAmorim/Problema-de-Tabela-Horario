@@ -14,7 +14,7 @@
 > para o estado atual e os próximos passos, e vamos continuar de onde paramos:
 > [DIGA AQUI O QUE QUER — ex.: 'avaliar o projeto inteiro (estrutura de código,
 > organização de pastas, métricas, melhorias)', ou 'tratar a inviabilidade das
-> instâncias VIX (ver docs/analises/conflito_vix.md)', ou 'comparar os 3 modos de
+> instâncias VIX (ver docs/analises.md (seção Conflito VIX))', ou 'comparar os 3 modos de
 > seleção com testes estatísticos', ou 'seguir o docs/roteiro_dissertacao.md']."
 
 Aviso de ambiente (importante p/ qualquer assistente): são **dois ambientes
@@ -35,8 +35,8 @@ sandbox; os grandes, não. **Rodar de verdade só na máquina do usuário (Windo
 > Contexto para quem vai **avaliar o projeto inteiro** (melhorias, correções,
 > organização de pastas/arquivos, métricas, estrutura do código). Documentos de
 > apoio: [`docs/roteiro_dissertacao.md`](roteiro_dissertacao.md) (próximos passos
-> da dissertação), [`docs/analises/conflito_vix.md`](analises/conflito_vix.md)
-> (inconsistência dos dados VIX), [`docs/analises/nota_sensibilidade.md`](analises/nota_sensibilidade.md),
+> da dissertação), [`docs/analises.md (seção Conflito VIX)`](analises.md)
+> (inconsistência dos dados VIX), [`docs/analises.md (seção análise de sensibilidade)`](analises.md),
 > [`docs/alns.md`](alns.md) e `CHANGELOG.md`.
 
 **(a) O que mudou nesta sessão.**
@@ -75,7 +75,7 @@ que é sempre o `fo_gulosa_cpp`:
   serão cortadas antes e o ganho cai. 5 min é confortável só para VIX/toy.
 
 **(c) Inconsistência nos dados de origem que impede a VIX de alocar tudo**
-(detalhe completo em [`docs/analises/conflito_vix.md`](analises/conflito_vix.md)):
+(detalhe completo em [`docs/analises.md (seção Conflito VIX)`](analises.md)):
 - VIX_20232 (4 não-alocadas) e VIX_20241 (6) são **inviáveis por conflitos embutidos
   nas aulas-fixas (RFt5)**: aulas fixadas no mesmo horário compartilhando **professor**
   (viola RFt2) ou **sala** (viola RFt3). Os números batem exato (4 e 6).
@@ -207,11 +207,11 @@ regressão bit-a-bit do ALNS na toy_UFES).
 - `legacy/analise_sensibilidade/` — análise de sensibilidade + `alns_kiefer` (arquivados; ver README de lá).
 - `legacy/evaluation_janelas/` — variantes v1/v2 da soft `janelas_professor` (arquivadas; só a v3 em produção).
 - `tests/` — suíte pytest (parser, modelo, regressão de FO na toy_UFES, registro SOLVERS).
-- Documentação (`docs/`): `alns.md` (ALNS consolidado), `analises/auditoria_alns.md`
+- Documentação (`docs/`): `alns.md` (ALNS consolidado), `analises.md (seção Auditoria do ALNS)`
   (auditoria histórica vs. literatura), `guias/construtivos.md`,
   `guias/arquitetura.md` (visão geral do código),
-  `roteiro_dissertacao.md`, `analises/conflito_vix.md`,
-  `analises/nota_sensibilidade.md`, `guias/catalogo_alns.xlsx`,
+  `roteiro_dissertacao.md`, `analises.md (seção Conflito VIX)`,
+  `analises.md (seção análise de sensibilidade)`, `guias/catalogo_alns.xlsx`,
   `guias/destrutivos_artigo_vs_codigo.docx`.
 - **Referências** (artigos + trabalhos de IC) em `docs/referencias/` (Kiefer 2017,
   ERI-ES 2024, TCC Souza) — ver `docs/referencias/README.md`.
@@ -249,28 +249,4 @@ regressão bit-a-bit do ALNS na toy_UFES).
    `python -m timetable.experiments.avaliacao_operadores_xlsx`. As abas de reparo
    preenchem quando existirem os CSVs de `outputs/analises/reparos/`.
 4. **Comparar os 3 modos de seleção** (`roleta_pesos` × `uniforme` ×
-   `grasp_reativo`) sob **mesmo tempo/seed**, com múltiplas sementes e testes
-   não-paramétricos (Wilcoxon pareado; Friedman + Nemenyi entre métodos).
-5. **GRASP com α reativo no CONSTRUTIVO** (não só na seleção de operadores):
-   usar `fo_elite` com `percentual_elite` = α reativo. Já existe pseudocódigo/plano;
-   falta o módulo `grasp_reativo_search` + hook.
-6. **Avaliar descontinuar `unassigned_focused_destroy`** (item 12): com o
-   construtivo+explosão alocando tudo, ele quase sempre cai no plano B (random).
-7. Possível variação do `janelas_professor_destroy`: remover só UMA das aulas
-   extremas do dia (hoje remove as duas).
-8. **Análise de sensibilidade (Tabelas 10/11 de Kiefer)** — ablation por operador
-   e por *feature*. Foi **arquivada** em `legacy/analise_sensibilidade/` (rodava
-   sobre a implementação paralela `alns_kiefer`, distinta da de produção). Ao
-   retomar, **rodar sobre o `alns_search` de produção** (16 destrutivos + 13
-   reparos). Motivação e protocolo em `docs/analises/nota_sensibilidade.md`.
-9. **Reheat no critério de aceitação (SA)** — reincorporar o *reheat* (reaquecimento
-   de `T` após estagnação) à descrição/pseudocódigo do ALNS. Ele **existe no código**
-   (`reheat_ativo`, `reheat_iters`, `reheat_psi` em `timetable/solver/config.py`), mas
-   foi **omitido do pseudocódigo**
-   `docs/guias/selecao_reativa_operadores/pseudocodigo_selecao_reativa.tex` por decisão de
-   reunião (jul/2026): ali o resfriamento aparece só como geométrico
-   (`T ← max(T_min, γ·T)`). Melhoria futura: descrever e avaliar o reheat explicitamente.
-10. **Renomear os identificadores de código do modo reativo (Parte 2)** — a doc já foi
-   rebrandizada para *seleção reativa dos operadores* (pasta
-   `docs/guias/selecao_reativa_operadores/`, rotina `SelecaoReativa` no pseudocódigo),
-   mas o código ainda usa `Seleca
+   `grasp_reativo`) sob **mesmo tempo/seed**, com múltiplas 

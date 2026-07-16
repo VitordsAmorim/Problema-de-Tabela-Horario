@@ -7,7 +7,7 @@ histórico de mudanças e referências cruzadas.
 
 Documentos relacionados:
 
-- [`docs/analises/auditoria_alns.md`](analises/auditoria_alns.md) — auditoria contra a
+- [`docs/analises.md (seção Auditoria do ALNS)`](analises.md#auditoria-do-alns) — auditoria contra a
   literatura (estado anterior às correções; útil como baseline
   histórico).
 - [`timetable/solver/alns.py`](../timetable/solver/alns.py) — código.
@@ -291,7 +291,7 @@ etc.). Os demais pares contribuem apenas ao comparativo cross-instance.
 | Data | Mudança | Arquivo(s) | Motivo |
 |---|---|---|---|
 | ~11/05/2026 | Implementação inicial do ALNS clássico | `alns.py` | base do trabalho |
-| 13/05/2026 | Auditoria contra Ropke & Pisinger 2006 | `docs/analises/auditoria_alns.md` | rastrear lacunas |
+| 13/05/2026 | Auditoria contra Ropke & Pisinger 2006 | `docs/analises.md (seção Auditoria do ALNS)` | rastrear lacunas |
 | 13/05/2026 | ALNS movido para dentro do loop `(variante × construtivo)` | `runner.py`, `comparativo_exporter.py` | rodar ALNS partindo de cada construtivo, expor métricas no Excel |
 | 13/05/2026 | T₀ adaptativo (modo `"auto"`) | `alns.py`, `config.py` | escalar T₀ à magnitude da FO (recom. literatura) |
 | 13/05/2026 | Critério híbrido de parada (`max_iters_sem_melhoria`, `tempo_max_s`) | `alns.py`, `config.py`, `runner.py` | evitar varrer iterações estéreis e dar limite de tempo |
@@ -312,7 +312,7 @@ etc.). Os demais pares contribuem apenas ao comparativo cross-instance.
 | ~01/07/2026 | Planilha de avaliação/ranking de operadores (`avaliacao_operadores.xlsx`) | `experiments/avaliacao_operadores_xlsx.py` | consolidar os CSVs num ranking de eficiência (destrutivos e reparos) |
 | ~01/07/2026 | Variante `"atual"` renomeada para `"proposto"` (com alias de compat.) | `cli.py`, `experiments/runner.py`, `utils/comparativo_alns_exporter.py`, `config.py`, docs | "atual" superdimensionava a fidelidade a Kiefer (a réplica fiel virou o `alns_kiefer` arquivado); "proposto" = ALNS do projeto |
 | ~01/07/2026 | Contagens corrigidas (16 destrutivos / 13 reparos) e `CATALOGO_REPAIR` completado; linha do modo `"unico"` | `alns.py`, `config.py`, `alns_destroy_ops.py`, `alns_metrics_exporter.py`, `docs/alns.md` | alinhar comentários/catálogos ao portfólio atual |
-| ~01/07/2026 | Análise de sensibilidade + subpacote `alns_kiefer` **arquivados** e desplugados | `legacy/analise_sensibilidade/` (de `scripts/` e `solver/alns_kiefer/`), `config.py`, `docs/analises/nota_sensibilidade.md` | eliminar implementação paralela do código principal; retomar depois sobre o ALNS de produção |
+| ~01/07/2026 | Análise de sensibilidade + subpacote `alns_kiefer` **arquivados** e desplugados | `legacy/analise_sensibilidade/` (de `scripts/` e `solver/alns_kiefer/`), `config.py`, `docs/analises.md (seção análise de sensibilidade)` | eliminar implementação paralela do código principal; retomar depois sobre o ALNS de produção |
 
 ---
 
@@ -335,7 +335,7 @@ Próximos passos (jul/2026), em ordem de prioridade:
 - [ ] **GRASP com α reativo no construtivo** (`fo_elite` com α reativo) — módulo `grasp_reativo_search` + hook.
 - [ ] Avaliar descontinuar `unassigned_focused_destroy` (quase sempre cai no plano B).
 
-Curto prazo (do `analises/auditoria_alns.md` §5, prioridade média/baixa):
+Curto prazo (do `analises.md (seção Auditoria do ALNS)` §5, prioridade média/baixa):
 
 - [ ] Operador `regret-k repair` (k=2,3).
 - [ ] Operador `Shaw/related destroy` (afinidade por professor/currículo/dia).
@@ -345,24 +345,6 @@ Curto prazo (do `analises/auditoria_alns.md` §5, prioridade média/baixa):
 - [ ] Otimização do `deepcopy` (lazy backup).
 - [ ] Zerar `reward_reject` ou justificar o valor positivo (canônico = 0).
 
-Tuning de parâmetros (não implementado, ver `analises/auditoria_alns.md` §6):
+Tuning de parâmetros (não implementado, ver `analises.md (seção Auditoria do ALNS)` §6):
 
-- [ ] Plackett-Burman / Latin Hypercube exploratório no notebook
-  (passo zero).
-- [ ] Calibração formal com **irace** (R) ou **Optuna (TPE)** (Python).
-- [ ] Reportar IC 95 % sobre seeds para cada configuração.
-
----
-
-## 7. Glossário rápido
-
-- **FO**: Função Objetivo. Aqui é a soma ponderada de penalidades soft
-  (janelas de professor, estabilidade de sala, etc.), mais a penalidade
-  por aulas não alocadas no critério de aceitação.
-- **best global**: melhor solução já vista durante toda a trajetória
-  da busca. Restaurada ao fim do ALNS (substitui a corrente que pode
-  ter sido degradada por SA-accepts).
-- **σ₁/σ₂/σ₃/σ₄**: recompensas/penalidades nos pesos dos operadores
-  (notação Ropke & Pisinger).
-- **Segmento**: bloco de `tamanho_segmento` iterações em que os scores
-  dos operadores acumulam antes de atualizar os pesos.
+- [ ] Plackett-Burman / Latin Hype
