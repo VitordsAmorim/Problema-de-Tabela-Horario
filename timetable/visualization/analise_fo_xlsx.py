@@ -396,7 +396,7 @@ def escrever_aba_analise_fo(
     res: Any,
     pesos_soft: Dict[str, float],
     nome_construtivo: str,
-    variante_janelas: str = "v1",
+    variante_janelas: str = "v3",
 ) -> None:
     """
     Preenche a worksheet `ws` com a tabela resumo da FO + tabelas de detalhe

@@ -13,7 +13,7 @@ from timetable.constraints.hard_preprocess import HardCache, construir_cache_har
 from timetable.solver.explosao import calcular_max_profundidade, tentar_explosao
 from timetable.domain.dominio import Timeslot
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 from timetable.solution.operacoes import alocar, desalocar
 from timetable.solution.solucao import Solucao
 from timetable.solver.candidatos import candidatos_ordenados
@@ -1117,7 +1117,8 @@ CONSTRUTIVOS_DISPONIVEIS: Dict[str, str] = {
     # Construtivo 1 – guloso orientado por restrição (MRV + LCV deterministico)
     "guloso_restricao_mrv_lcv": "guloso_restricao_mrv_lcv",
     "aleatorio": VARIANTE_ALEATORIO,  # Construtivo 2 – MRV + aleatório
-    "fo_gulosa_cpp": VARIANTE_FO_GULOSO,  # Construtivo 3 – MRV + menor FO (equiv. C++)
+    "fo_gulosa_cpp": VARIANTE_FO_GULOSO,  # Construtivo 3 – MRV + menor FO (equiv. C++; Python puro)
+    "fo_gulosa": VARIANTE_FO_GULOSO,  # alias sem o sufixo _cpp (mesmo construtivo)
     "fo_elite": VARIANTE_FO_ELITE,  # Construtivo 4 – MRV + elite FO
     # Apelidos legados para compatibilidade
     "guloso": "guloso_restricao_mrv_lcv",  # apelido antigo

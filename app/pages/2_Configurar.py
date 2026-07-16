@@ -51,9 +51,8 @@ with col1:
     cfg["construtivo"] = construtivos[nome_sel]
 
 with col2:
-    variantes = {"V1 - Gaps Internos": "v1",
-                 "V2 - Aulas Isoladas (todos os dias)": "v2",
-                 "V3 - Aulas Isoladas (com isencao)": "v3"}
+    # v1/v2 arquivadas em legacy/evaluation_janelas (2026-07).
+    variantes = {"V3 - Aulas Isoladas (com isencao)": "v3"}
     nome_var = st.selectbox(
         "Variante Janelas Professor",
         options=list(variantes.keys()),

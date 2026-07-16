@@ -10,7 +10,7 @@ um modulo proprio neste pacote (compactacao_curriculo, janelas_*,
 estabilidade_*, optativas_turno, sobrecarga_professor, ...), que o
 avaliador combina via combinar_softs.
 
-O parametro variante_janelas ("v1" | "v2" | "v3") seleciona qual das
+O parametro variante_janelas (atualmente apenas "v3") seleciona qual das
 tres formulacoes da restricao de janelas do professor sera usada - util
 para experimentos comparativos.
 """
@@ -22,20 +22,18 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from timetable.constraints.hard_preprocess import HardCache
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 
 from timetable.evaluation.components import SoftResult
 from timetable.evaluation.estabilidade_sala import estabilidade_sala
 from timetable.evaluation.f_objetivo import combinar_softs
 
-from timetable.evaluation.janelas_professor import janelas_professor
-from timetable.evaluation.janelas_professor_v2 import janelas_professor_v2
 from timetable.evaluation.janelas_professor_v3 import janelas_professor_v3
 from timetable.evaluation.estabilidade_horario import estabilidade_horario
 
+# Variantes v1 (gaps) e v2 (aulas isoladas) foram arquivadas em
+# legacy/evaluation_janelas/ em 2026-07; apenas a v3 permanece em produção.
 _VARIANTES_JANELAS = {
-    "v1": janelas_professor,
-    "v2": janelas_professor_v2,
     "v3": janelas_professor_v3,
 }
 
@@ -68,7 +66,7 @@ class Avaliador:
         aulas: List[Aula],
         cache_hard: Optional[HardCache] = None,
         pesos_soft: Optional[Dict[str, float]] = None,
-        variante_janelas: str = "v1",
+        variante_janelas: str = "v3",
     ) -> None:
         if variante_janelas not in _VARIANTES_JANELAS:
             raise ValueError(

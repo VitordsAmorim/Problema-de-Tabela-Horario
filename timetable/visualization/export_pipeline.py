@@ -16,7 +16,7 @@ from timetable.visualization.grade import (
     construir_grade_recurso,
 )
 from timetable.models.aula import Aula
-from timetable.parsing.parser_ctt import Problema
+from timetable.models.problema import Problema
 
 # ---------------------------------------------------------------------------
 # Paleta de cores (mesma do PDF) — mapeada para fills do openpyxl
@@ -149,7 +149,7 @@ def exportar_excel_horarios(
     res: Any | None = None,
     pesos_soft: Optional[Dict[str, float]] = None,
     nome_construtivo: str = "",
-    variante_janelas: str = "v1",
+    variante_janelas: str = "v3",
 ) -> str:
     """
     Gera um arquivo Excel com abas espelhando os PDFs:

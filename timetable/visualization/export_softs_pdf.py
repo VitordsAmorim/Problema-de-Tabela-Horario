@@ -328,7 +328,7 @@ _DESC_JANELAS = {
 def _pagina_janelas_professor(
     pdf: PdfPages,
     detalhe: Dict[str, Any],
-    variante_janelas: str = "v1",
+    variante_janelas: str = "v3",
 ) -> None:
     """
     Exibe gaps (janelas) no horário diário de cada professor.
@@ -573,7 +573,7 @@ def exportar_pdf_analise_fo(
     pesos_soft: Dict[str, float],
     dir_pdf: Path,
     nome_construtivo: str,
-    variante_janelas: str = "v1",
+    variante_janelas: str = "v3",
 ) -> str:
     """
     Gera 'analise_fo.pdf' em dir_pdf com tabelas de penalização por componente soft.
@@ -583,7 +583,7 @@ def exportar_pdf_analise_fo(
     NA MESMA ORDEM da tabela resumo (alfabética), garantindo correspondência visual
     direta entre a lista da página 1 e as páginas de detalhe.
 
-    `variante_janelas`: "v1", "v2" ou "v3" — indica qual formulação de janelas do
+    `variante_janelas`: "v3" (v1/v2 arquivadas em legacy/) — formulação de janelas do
     professor foi usada, exibida no título e na descrição da página correspondente.
 
     Retorna o caminho do arquivo gerado (string).

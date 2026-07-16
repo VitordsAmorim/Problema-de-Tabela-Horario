@@ -52,7 +52,7 @@ def _config_padrao() -> dict:
     """Retorna a configuracao padrao do solver."""
     return {
         "construtivo": "aleatorio",
-        "variante_janelas": "v1",
+        "variante_janelas": "v3",
         "seed": 42,
         "percentual_elite": 0.3,
         "pesos_soft": {c: 1.0 for c in COMPONENTES_SOFT},

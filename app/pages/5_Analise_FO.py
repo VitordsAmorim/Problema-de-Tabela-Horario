@@ -89,7 +89,7 @@ if not detalhe:
 
 # --- Janelas de professor ---
 if sel_comp == "janelas_professor":
-    variante = cfg.get("variante_janelas", "v1")
+    variante = cfg.get("variante_janelas", "v3")
     st.caption(f"Variante: **{variante.upper()}**")
     por_prof = detalhe.get("por_professor") or {}
     rows = []
@@ -177,7 +177,7 @@ with col_pdf:
         caminho = exportar_pdf_analise_fo(
             res, pesos, dir_pdf,
             nome_construtivo=cfg.get("construtivo", "app"),
-            variante_janelas=cfg.get("variante_janelas", "v1"),
+            variante_janelas=cfg.get("variante_janelas", "v3"),
         )
         st.success(f"PDF gerado: `{caminho}`")
         with open(caminho, "rb") as f:
