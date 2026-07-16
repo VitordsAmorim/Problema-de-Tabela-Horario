@@ -80,7 +80,7 @@ def executar_alns(instancia: Path, tempo_max_s: float, seed: int = 42):
         "reheat_ativo", "reheat_iters", "reheat_psi",
         "usar_scores_kiefer", "sigma1", "sigma2", "sigma3",
         "repair_k_regret", "repair_noise_insercao", "repair_p_max_noise",
-        "repair_eta", "repair_noise_prioridade",
+        "repair_noise_prioridade",
     }
     kwargs = {k: v for k, v in PARAMETROS_ALNS.items() if k in aceitos}
     # Overrides

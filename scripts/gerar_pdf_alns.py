@@ -389,19 +389,9 @@ def _secao_repair(estilos):
          "dentro do mesmo período se reduzir FO.",
          "Cara (dois estágios).",
          "Kiefer Alg. 4 — pura."],
-        ["2stage_mean_repair",
-         "Como 2stage_best PURO (ν=0), mas custo dividido por η=1.3 — tolera penalidades "
-         "moderadas e distribui de forma mais uniforme.",
-         "Cara.",
-         "Kiefer Alg. 4 — pura."],
         ["2stage_best_noise_repair",
          "Variante 2stage_best com ruído duplo: ν=6 perturba a prioridade na ordenação E "
          "μ·p_max=0.04·p_max perturba o custo de inserção. Diversifica.",
-         "Cara.",
-         "Kiefer Alg. 4 — noise."],
-        ["2stage_mean_noise_repair",
-         "Como 2stage_mean com o mesmo ruído duplo (ν=6 + μ=0.04). Combina suavização "
-         "η e perturbação estocástica.",
          "Cara.",
          "Kiefer Alg. 4 — noise."],
     ]
@@ -438,7 +428,7 @@ def _secao_repair(estilos):
         Paragraph(
             "<b>Hiperparâmetros relevantes:</b> ``repair_k_regret``=5 (k do "
             "regret-k), ``repair_noise_insercao``=0.04 (μ no ruído de inserção), "
-            "``repair_eta``=1.3 (suavização do 2-stage mean), "
+            
             "``repair_noise_prioridade``=6 (ν no ruído da prioridade do 2-stage). "
             "Os defaults seguem a Tabela 3 do artigo.",
             estilos["corpo_pequeno"],

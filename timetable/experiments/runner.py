@@ -12,7 +12,7 @@ Devolve uma lista de "linhas comparativas" prontas para serem agregadas
 cross-instance pelo modulo aggregator (ou pelo cli.py).
 
 Esta separacao mantem o cli.py enxuto (so argparse + invocacao) e permite
-que outros frontends (notebooks, app Streamlit) chamem o pipeline
+que outros frontends (notebooks, scripts) chamem o pipeline
 programaticamente sem duplicar codigo.
 """
 
@@ -417,7 +417,7 @@ def run_instance(
     experimento.finalizar_etapa("parsing")
 
     # Pesos default centralizados em timetable/experiments/pipeline.py
-    # (mesma fonte usada por app e scripts — fim da copia local).
+    # (mesma fonte usada por scripts — fim da copia local).
     pesos_soft = problema.pesos_soft if problema.pesos_soft else PESOS_SOFT_PADRAO
 
     experimento.registrar_metadata(

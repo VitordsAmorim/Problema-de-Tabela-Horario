@@ -23,9 +23,13 @@ import random
 import pytest
 
 # ---- Valores esperados (oráculo) -------------------------------------------
+# Atualizado em 2026-07-15: ativação do estágio 2 dos reparos 2stage (troca de
+# sala pós-inserção, antes inerte por bug) e remoção dos operadores 2stage_mean*
+# (sem contraparte teórica na FO do COMP-UFES — ver CHANGELOG). A FO ótima da
+# toy permanece 5.0; a convergência ficou mais rápida (143 → 109 iterações).
 FO_CONSTRUTIVO_TOY_SEED7 = 26.0
 FO_ALNS_BEST_TOY_SEED42_HASHSEED0 = 5.0
-ITERS_ALNS_TOY_SEED42_HASHSEED0 = 143
+ITERS_ALNS_TOY_SEED42_HASHSEED0 = 109
 
 # Parâmetros curtos para o ALNS de regressão (rápido e determinístico).
 ALNS_ITERS = 200
@@ -50,7 +54,7 @@ def _rodar_alns_regressao(ctx, sol_inicial, *, seed: int):
         "penalidade_alpha", "penalidade_p_max", "operador_referencia_tempo",
         "reheat_ativo", "reheat_iters", "reheat_psi", "usar_scores_kiefer",
         "sigma1", "sigma2", "sigma3", "repair_k_regret",
-        "repair_noise_insercao", "repair_p_max_noise", "repair_eta",
+        "repair_noise_insercao", "repair_p_max_noise",
         "repair_noise_prioridade",
     ]
     return alns_search(

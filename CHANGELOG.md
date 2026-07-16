@@ -304,4 +304,43 @@ de solver e suíte de testes de regressão.
    define `ContextoPipeline` e `montar_contexto()` — a montagem canônica
    (parse → expandir_aulas → domínios → cache hard → Avaliador), com
    `PESOS_SOFT_PADRAO` centralizado. O runner usa o registro (sem branches por
-   string); `app
+   string); um n
+---
+
+### Operadores de reparo 2-stage — remoção das variantes *mean* e ativação do estágio 2
+
+**Decisão (2026-07-15):** após auditoria do código contra Kiefer et al. (2017,
+Ann Oper Res 252, Seções 3.3.1–3.3.2), corrigir os operadores 2-stage em duas
+frentes:
+
+1. **Operadores `2stage_mean_repair` e `2stage_mean_noise_repair` REMOVIDOS**
+   (roleta passa de 13 para 11 reparos). *Motivo:* no CB-CTT do artigo, a
+   diferença entre as variantes *best* e *mean* está exclusivamente na
+   estimativa da **penalidade de capacidade de sala**, que lá é restrição
+   *soft* (best: aula com x-ésimo maior nº de alunos recebe a x-ésima maior
+   sala; mean: limite tolerante η·u·Σp por período). Na formulação COMP-UFES,
+   capacidade é restrição **HARD** — a penalidade que diferencia os dois
+   operadores não existe na FO. A implementação anterior aproximava o *mean*
+   dividindo todos os custos por η=1,3, o que **não altera o argmin**: sem
+   ruído, o operador era comportamentalmente idêntico ao *best* (dois
+   operadores redundantes na roleta, diluindo as estatísticas de seleção
+   adaptativa). Sem contraparte teórica, optou-se por remover em vez de
+   inventar um "falso mean". O parâmetro `repair_eta` foi removido de
+   `PARAMETROS_ALNS` e da assinatura de `alns_search`.
+
+2. **Estágio 2 dos operadores 2-stage ATIVADO** (`2stage_best_repair` e
+   `2stage_best_noise_repair`). O código calculava a melhor troca de sala
+   pós-inserção (mesmo dia/horário) mas **não a aplicava** — dois bugs
+   combinados: (a) a variável `melhor_alt` era descartada ao fim do loop;
+   (b) a checagem hard das alternativas rodava com a própria aula ainda
+   alocada, gerando autoconflito de professor/currículo que descartava toda
+   alternativa. Corrigidos ambos: a checagem ocorre com a aula desalocada e a
+   melhor troca é efetivada quando reduz a FO. É o análogo, nesta formulação,
+   do segundo estágio de atribuição de salas do artigo (aqui período+sala são
+   atribuídos juntos no estágio 1 por causa das hard de capacidade/sala).
+
+**Impacto no oráculo de regressão:** toy_UFES, seed 42, PYTHONHASHSEED=0 —
+FO best permanece **5.0** (ótimo da instância); convergência mais rápida:
+**143 → 109 iterações**. Construtivo guloso inalterado (FO 26.0, seed 7).
+Testes atualizados em `tests/test_regressao_fo.py` e
+`tests/test_solver_interface.py`.

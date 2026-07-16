@@ -6,7 +6,7 @@ Montagem canonica do pipeline de dados do problema.
 
 Historicamente a sequencia ``load_ctt -> expandir_aulas -> dominios ->
 construir_cache_hard -> Avaliador`` era remontada a mao em varios pontos
-(runner, app Streamlit, scripts de analise), cada um com sua propria copia
+(runner, scripts de analise), cada um com sua propria copia
 dos pesos default. Este modulo centraliza essa montagem em uma unica
 funcao, ``montar_contexto``, que devolve um :class:`ContextoPipeline`
 imutavel na estrutura (os objetos internos continuam mutaveis, como o

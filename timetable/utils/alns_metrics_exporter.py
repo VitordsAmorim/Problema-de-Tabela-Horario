@@ -194,20 +194,8 @@ CATALOGO_REPAIR: List[Dict[str, str]] = [
         "categoria": "Kiefer Alg. 4 — versão pura",
     },
     {
-        "nome": "2stage_mean_repair",
-        "regra_insercao": "como best, sem ruído, penalidade suavizada por η=1.3",
-        "complexidade": "cara",
-        "categoria": "Kiefer Alg. 4 — versão pura",
-    },
-    {
         "nome": "2stage_best_noise_repair",
         "regra_insercao": "2stage_best + ruído ν=6 na prioridade + μ·p_max no custo",
-        "complexidade": "cara",
-        "categoria": "Kiefer Alg. 4 — variante noise",
-    },
-    {
-        "nome": "2stage_mean_noise_repair",
-        "regra_insercao": "2stage_mean + ruído ν=6 na prioridade + μ·p_max no custo",
         "complexidade": "cara",
         "categoria": "Kiefer Alg. 4 — variante noise",
     },

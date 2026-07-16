@@ -155,7 +155,6 @@ def rodar_alns_modo_regressao(ctx: dict, *, seed: int) -> Dict[str, Any]:
         repair_k_regret=p["repair_k_regret"],
         repair_noise_insercao=p["repair_noise_insercao"],
         repair_p_max_noise=p["repair_p_max_noise"],
-        repair_eta=p["repair_eta"],
         repair_noise_prioridade=p["repair_noise_prioridade"],
     )
     dt = time.perf_counter() - t0

@@ -22,7 +22,7 @@ import pytest
 # ---- Oraculo (mesmos valores de tests/test_regressao_fo.py) ----------------
 FO_CONSTRUTIVO_TOY_SEED7 = 26.0
 FO_ALNS_BEST_TOY_SEED42_HASHSEED0 = 5.0
-ITERS_ALNS_TOY_SEED42_HASHSEED0 = 143
+ITERS_ALNS_TOY_SEED42_HASHSEED0 = 109  # atualizado 2026-07-15 (estágio 2 ativo; ver CHANGELOG)
 
 # Parametros curtos do ALNS de regressao (identicos aos de test_regressao_fo).
 ALNS_ITERS = 200
@@ -51,7 +51,7 @@ def _params_alns_regressao() -> dict:
         "penalidade_alpha", "penalidade_p_max", "operador_referencia_tempo",
         "reheat_ativo", "reheat_iters", "reheat_psi", "usar_scores_kiefer",
         "sigma1", "sigma2", "sigma3", "repair_k_regret",
-        "repair_noise_insercao", "repair_p_max_noise", "repair_eta",
+        "repair_noise_insercao", "repair_p_max_noise",
         "repair_noise_prioridade",
     ]
     params = {k: PARAMETROS_ALNS[k] for k in chaves}

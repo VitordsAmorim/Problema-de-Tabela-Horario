@@ -43,7 +43,6 @@ dependencies = [
     "pillow>=10.0",
     "reportlab>=4.0",
     "markdown>=3.5",
-    "streamlit>=1.30",
     # Leitor de TOML para config/experimento.toml (stdlib tomllib no 3.11+).
     'tomli>=2.0; python_version<"3.11"',
 ]
@@ -72,7 +71,7 @@ Repository = "https://github.com/vitorsoares/Problema-de-Tabela-Horario"
 
 [tool.hatch.build.targets.wheel]
 # Empacota apenas o pacote `timetable/`. Pastas auxiliares como
-# `app/`, `scripts/`, `data/`, `legacy/`, `docs/`, `outputs/` ficam de fora
+# `scripts/`, `data/`, `legacy/`, `docs/`, `outputs/` ficam de fora
 # do wheel — sao do repositorio, nao da biblioteca.
 packages = ["timetable"]
 
@@ -134,7 +133,7 @@ extend-exclude = '''
 [tool.isort]
 profile = "black"
 line_length = 100
-src_paths = ["timetable", "scripts", "tests", "app"]
+src_paths = ["timetable", "scripts", "tests"]
 known_first_party = ["timetable"]
 
 # ----------------------------------------------------------------------

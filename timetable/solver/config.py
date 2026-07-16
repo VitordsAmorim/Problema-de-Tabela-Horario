@@ -210,12 +210,13 @@ PARAMETROS_ALNS = {
     "sigma2": 15.0,
     "sigma3": 18.0,
     # (6) Parametros dos novos operadores de reparo (Kiefer Alg. 4 e 5)
-    #     k = 5 (5-regret), ruido mu = 0.04 (no custo) e nu = 6 (na prioridade),
-    #     eta = 1.3 (suavizacao do 2-stage mean).
+    #     k = 5 (5-regret), ruido mu = 0.04 (no custo) e nu = 6 (na prioridade).
+    #     Nota (2026-07-15): "repair_eta" foi removido junto com os operadores
+    #     2stage_mean*/2stage_mean_noise* — sem penalidade soft de capacidade
+    #     nesta formulacao, o mean nao tem contraparte teorica (ver CHANGELOG).
     "repair_k_regret": 5,
     "repair_noise_insercao": 0.04,
     "repair_p_max_noise": None,
-    "repair_eta": 1.3,
     "repair_noise_prioridade": 6,
 }
 

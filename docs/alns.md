@@ -88,11 +88,20 @@ Itens 1–11 reproduzem Kiefer et al. (2017), §3.2; 12–16 são adaptações d
 com os dedicados; o `worst_curso_turno_destroy` foi **removido**. Cada destrutivo pode
 ser ligado/desligado por `DESTROY_OPS_ATIVOS` (ver §3).
 
-**13 reparos ativos.** Genéricos (escolhem a posição pela FO inteira / arrependimento /
+**11 reparos ativos.** Genéricos (escolhem a posição pela FO inteira / arrependimento /
 2 estágios — os de arrependimento, ruído e 2 estágios vêm de Kiefer et al., 2017,
 Algoritmos 4 e 5): `greedy_repair`, `best_insertion_repair`, `regret_repair`,
-`greedy_noise_repair`, `regret_noise_repair`, `2stage_best_repair`, `2stage_mean_repair`,
-`2stage_best_noise_repair`, `2stage_mean_noise_repair`.
+`greedy_noise_repair`, `regret_noise_repair`, `2stage_best_repair`,
+`2stage_best_noise_repair`.
+
+> **Nota (2026-07-15):** as variantes `2stage_mean_repair` e
+> `2stage_mean_noise_repair` foram **removidas**. No artigo, best/mean diferem
+> apenas na estimativa da penalidade de capacidade de sala — restrição *soft*
+> no CB-CTT, mas **hard** no COMP-UFES; sem essa penalidade, o mean não tem
+> contraparte teórica (a aproximação anterior, custo/η, não alterava nenhuma
+> escolha). Na mesma data, o **estágio 2** dos 2-stage (troca de sala
+> pós-inserção) foi **ativado** — estava inerte por bug. Motivos e impacto no
+> oráculo de regressão: ver CHANGELOG.
 
 **Soft-específicos** (subpacote [`timetable/solver/reparos/`](../timetable/solver/reparos/) —
 reinserem cada aula na posição viável que minimiza UMA soft, desempate pela FO; espelho dos

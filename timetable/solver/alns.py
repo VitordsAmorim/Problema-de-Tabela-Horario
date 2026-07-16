@@ -221,18 +221,8 @@ REPAIR_OPERATOR_STATES: Sequence[_OperatorState] = (
     ),
     _OperatorState(
         tipo_operador="repair",
-        nome_operador="2stage_mean_repair",
-        descricao_curta="2-stage: como best, com penalidade suavizada por eta=1.3.",
-    ),
-    _OperatorState(
-        tipo_operador="repair",
         nome_operador="2stage_best_noise_repair",
         descricao_curta="2-stage best com ruido na prioridade (nu) e no custo (mu).",
-    ),
-    _OperatorState(
-        tipo_operador="repair",
-        nome_operador="2stage_mean_noise_repair",
-        descricao_curta="2-stage mean com ruido na prioridade (nu) e no custo (mu).",
     ),
     # ------------------------------------------------------------------
     # Reparos soft-especificos (timetable/solver/reparos/): reinserem na
@@ -787,11 +777,9 @@ def _repair_2stage(
     cache: HardCache,
     checar_regras_de_dominio: bool,
     rng: random.Random,
-    modo: str,  # "best" ou "mean"
-    eta: float = 1.3,
     noise_prioridade: int = 0,
     # (Kiefer Sec. 3.3.1) Ruido no custo de insercao, ativado nas
-    # variantes "noise" (2stage_best_noise / 2stage_mean_noise).
+    # variante "noise" (2stage_best_noise).
     noise_insercao: float = 0.0,
     p_max_noise: float = 1.0,
 ) -> List[str]:
@@ -802,13 +790,17 @@ def _repair_2stage(
     uniforme e ordena as aulas pendentes. Para cada aula na ordem,
     avalia as posicoes viaveis e escolhe a melhor.
 
-    Estagio 2: ao final, tenta trocar a sala de cada aula alocada por
-    uma sala alternativa do mesmo (dia, horario), se reduzir a FO.
+    Estagio 2: ao final, troca a sala de cada aula alocada pela melhor
+    sala alternativa livre do mesmo (dia, horario), quando isso reduz a FO
+    (analogo, nesta formulacao, ao segundo estagio de atribuicao de salas
+    do artigo — aqui periodo+sala sao atribuidos juntos no estagio 1 por
+    causa das hard de capacidade/sala, entao o estagio 2 e um refinamento).
 
-    Diferenca entre "best" e "mean":
-        - best: custo de insercao = delta exato da FO.
-        - mean: custo / eta. Penalidades altas sao suavizadas (eta=1.3
-                permite tolerancia ~30 %).
+    Nota metodologica (2026-07-15): as variantes "mean" do artigo foram
+    REMOVIDAS deste projeto. No CB-CTT de Kiefer et al. (2017) a diferenca
+    best/mean esta na estimativa da penalidade de capacidade de sala, que
+    la e restricao soft; no COMP-UFES capacidade e restricao HARD, logo o
+    operador mean nao tem contraparte teorica nesta FO. Ver CHANGELOG.
     """
     # Estagio 1 — ordenacao por regra de prioridade
     regra = rng.choice(("SD", "LD", "random"))
@@ -865,8 +857,6 @@ def _repair_2stage(
                 avaliador=avaliador,
                 objetivo_base=base,
             )
-            if modo == "mean":
-                custo /= max(eta, 1e-9)
             # Ruido no custo de insercao para variantes "noise"
             if noise_insercao > 0:
                 amplitude = noise_insercao * p_max_noise
@@ -896,14 +886,15 @@ def _repair_2stage(
         if not candidatos_outra_sala:
             continue
 
-        desalocar(sol, problema, aula)
-        fo_sem = avaliador.avaliar(sol).objetivo
-        # Reinsere original temporariamente para ter base
-        alocar(sol, problema, aula, al.periodo, al.recurso, al.professor)
         fo_atual = avaliador.avaliar(sol).objetivo
         melhor_alt: Optional[Timeslot] = None
         melhor_alt_custo = fo_atual
 
+        # Desaloca a aula ANTES da checagem hard das alternativas: com a
+        # propria aula ainda alocada, o professor/curriculo dela ocupam o
+        # (dia, horario) e toda alternativa seria descartada por
+        # autoconflito (bug historico que anulava o estagio 2).
+        desalocar(sol, problema, aula)
         for op in candidatos_outra_sala:
             erros = violacoes_hard(
                 sol=sol,
@@ -917,16 +908,16 @@ def _repair_2stage(
             )
             if erros:
                 continue
-            desalocar(sol, problema, aula)
             alocar(sol, problema, aula, op.periodo, op.recurso, al.professor)
             f_alt = avaliador.avaliar(sol).objetivo
+            desalocar(sol, problema, aula)
             if f_alt + 1e-9 < melhor_alt_custo:
                 melhor_alt_custo = f_alt
                 melhor_alt = op
-            desalocar(sol, problema, aula)
-            alocar(sol, problema, aula, al.periodo, al.recurso, al.professor)
 
-        # Se nenhuma alternativa for melhor, mantém a original (já realocada acima)
+        # Aplica a melhor troca encontrada; sem melhora, restaura a original.
+        destino = melhor_alt if melhor_alt is not None else al
+        alocar(sol, problema, aula, destino.periodo, destino.recurso, al.professor)
 
     return inseridas
 
@@ -1243,7 +1234,6 @@ def _aplicar_repair(
     repair_k_regret: int = 5,
     repair_noise_insercao: float = 0.04,
     repair_p_max_noise: float = 1.0,
-    repair_eta: float = 1.3,
     repair_noise_prioridade: int = 0,
 ) -> Tuple[List[str], int]:
     ids_pendentes = list(ids_removidas) + _ids_nao_alocados(aulas, sol)
@@ -1327,26 +1317,6 @@ def _aplicar_repair(
             cache=cache,
             checar_regras_de_dominio=checar_regras_de_dominio,
             rng=rng,
-            modo="best",
-            eta=repair_eta,
-            noise_prioridade=0,
-            noise_insercao=0.0,
-            p_max_noise=repair_p_max_noise,
-        )
-    elif operador.nome_operador == "2stage_mean_repair":
-        # Versao PURA (sem ruido) — fiel ao artigo.
-        inseridas = _repair_2stage(
-            sol=sol,
-            problema=problema,
-            ids_pendentes=pendentes_unicos,
-            aula_por_id=aula_por_id,
-            doms=doms,
-            avaliador=avaliador,
-            cache=cache,
-            checar_regras_de_dominio=checar_regras_de_dominio,
-            rng=rng,
-            modo="mean",
-            eta=repair_eta,
             noise_prioridade=0,
             noise_insercao=0.0,
             p_max_noise=repair_p_max_noise,
@@ -1363,26 +1333,6 @@ def _aplicar_repair(
             cache=cache,
             checar_regras_de_dominio=checar_regras_de_dominio,
             rng=rng,
-            modo="best",
-            eta=repair_eta,
-            noise_prioridade=repair_noise_prioridade,
-            noise_insercao=repair_noise_insercao,
-            p_max_noise=repair_p_max_noise,
-        )
-    elif operador.nome_operador == "2stage_mean_noise_repair":
-        # Variante com ruido duplo: nu na prioridade + mu no custo (Sec. 3.3.1).
-        inseridas = _repair_2stage(
-            sol=sol,
-            problema=problema,
-            ids_pendentes=pendentes_unicos,
-            aula_por_id=aula_por_id,
-            doms=doms,
-            avaliador=avaliador,
-            cache=cache,
-            checar_regras_de_dominio=checar_regras_de_dominio,
-            rng=rng,
-            modo="mean",
-            eta=repair_eta,
             noise_prioridade=repair_noise_prioridade,
             noise_insercao=repair_noise_insercao,
             p_max_noise=repair_p_max_noise,
@@ -1541,7 +1491,6 @@ def alns_search(
     repair_k_regret: int = 5,
     repair_noise_insercao: float = 0.04,
     repair_p_max_noise: Optional[float] = None,  # default: estimar
-    repair_eta: float = 1.3,
     repair_noise_prioridade: int = 0,
     # (7) Hiperparametros dos operadores destroy adicionados
     destroy_kappa: float = 5.0,  # roleta interna dos operadores (Sec. 3.2.3)
@@ -1911,7 +1860,6 @@ def alns_search(
             repair_k_regret=repair_k_regret,
             repair_noise_insercao=repair_noise_insercao,
             repair_p_max_noise=repair_p_max_noise,
-            repair_eta=repair_eta,
             repair_noise_prioridade=repair_noise_prioridade,
         )
         duracao_repair = time.perf_counter() - inicio_repair
