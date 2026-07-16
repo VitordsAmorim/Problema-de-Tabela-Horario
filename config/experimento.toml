@@ -1,0 +1,105 @@
+# ══════════════════════════════════════════════════════════════════════════════
+# config/experimento.toml — configuracao do pipeline experimental
+# ══════════════════════════════════════════════════════════════════════════════
+#
+# Este arquivo substitui as constantes que antes ficavam hardcoded no topo de
+# timetable/cli.py. Ordem de precedencia (da menor para a maior):
+#
+#     defaults do codigo  <  este arquivo TOML  <  argumentos de CLI
+#
+# Uso:
+#     python -m timetable.cli                          # usa este arquivo (padrao)
+#     python -m timetable.cli --config outro.toml      # usa outro arquivo
+#     python -m timetable.cli --alns-modo todos        # CLI sobrepoe o TOML
+#
+# Chaves ausentes assumem os defaults do codigo (que espelham os valores
+# historicos do cli.py). Chaves DESCONHECIDAS geram erro com a lista de chaves
+# validas — protecao contra typos silenciosos em experimentos de dissertacao.
+
+# ──────────────────────────────────────────────────────────────────────────────
+# [execucao] — o que executar e quais artefatos gerar
+# ──────────────────────────────────────────────────────────────────────────────
+[execucao]
+# Instancias a executar (caminhos relativos a raiz do projeto).
+# Editar livremente: adicionar/remover entradas conforme necessidade.
+instancias = [
+    "data/instances/ALG_20232.txt",
+    "data/instances/ALG_20241.txt",
+    "data/instances/VIX_20232.txt",
+    "data/instances/VIX_20241.txt",
+    "data/instances/toy_UFES.ctt",
+]
+
+# Variantes da restricao janelas_professor:
+#   v3 - aulas isoladas, dias com aula unica isentos
+# DECISAO (com orientador): usar SOMENTE a v3 como formulacao padrao.
+# v1/v2 foram arquivadas em legacy/evaluation_janelas (2026-07).
+variantes_janelas = ["v3"]
+
+# Algoritmos de melhoria baseados em Busca Tabu (parametros em
+# [parametros.tabu] abaixo / timetable/solver/config.py).
+executar_tabu_puro = false
+executar_tabu_hibrido = false
+
+# Salva 1 JSON por instancia em outputs/logs/runs/.
+enable_run_logs = true
+
+# PDFs/XLSX de horarios, grades e analise_fo (por instancia).
+gerar_pdfs_horarios = true
+
+# ──────────────────────────────────────────────────────────────────────────────
+# [construtivos] — quais heuristicas construtivas rodar (true/false)
+# ──────────────────────────────────────────────────────────────────────────────
+[construtivos]
+guloso_restricao_mrv_lcv = true  # guloso orientado por restricao (MRV+LCV, det.)
+aleatorio = true
+fo_gulosa_cpp = true
+fo_elite = true
+
+# ──────────────────────────────────────────────────────────────────────────────
+# [alns] — melhoria via Adaptive Large Neighborhood Search
+# ──────────────────────────────────────────────────────────────────────────────
+[alns]
+# Liga/desliga o ALNS nas rodadas comparativas.
+executar = true
+
+# Qual implementacao de ALNS ativar quando executar=true:
+#   "proposto" -> ALNS proposto do projeto (timetable/solver/alns.py).
+#                 ("atual" e aceito como ALIAS de compatibilidade.)
+#   "sbpo"     -> ALNS fiel ao artigo SBPO 2024 (timetable/solver/alns_sbpo.py).
+#   "ambos"    -> roda OS DOIS a partir da MESMA solucao construtiva e gera um
+#                 comparativo automatico por instancia. Dobra o tempo do ALNS;
+#                 nesse modo o exportador canonico usa o resultado do "sbpo".
+variante = "proposto"
+
+# Como distribuir as rodadas ALNS entre construtivos:
+#   "todos"  -> roda ALNS em cada par (variante x construtivo). Mais completo.
+#   "focado" -> roda ALNS apenas no MELHOR construtivo de cada variante.
+#   "unico"  -> roda ALNS apenas no melhor par global (1 rodada por instancia).
+# Criterio de "melhor": hard_ok primeiro, depois menos nao_alocadas, depois FO.
+modo = "unico"
+
+# ──────────────────────────────────────────────────────────────────────────────
+# [parametros.*] — OVERRIDES parciais dos dicts de timetable/solver/config.py
+# ──────────────────────────────────────────────────────────────────────────────
+# Tabelas vazias (ou ausentes) = usa os defaults do codigo. Para sobrepor um
+# parametro, basta declarar SO ele — merge raso sobre uma copia do dict
+# original (os dicts de solver/config.py nunca sao mutados). Exemplos:
+#
+#   [parametros.alns]
+#   iters = 500
+#   tempo_max_s = 60
+#
+#   [parametros.alns_sbpo]
+#   tempo_max_s = 120.0
+#
+#   [parametros.tabu]
+#   tenure = 20
+#
+# Chaves validas: as mesmas de PARAMETROS_ALNS, PARAMETROS_ALNS_SBPO e
+# PARAMETROS_TABU em timetable/solver/config.py (chave desconhecida = erro).
+[parametros.alns]
+
+[parametros.alns_sbpo]
+
+[parametros.tabu]

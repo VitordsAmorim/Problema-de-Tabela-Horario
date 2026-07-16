@@ -44,6 +44,8 @@ dependencies = [
     "reportlab>=4.0",
     "markdown>=3.5",
     "streamlit>=1.30",
+    # Leitor de TOML para config/experimento.toml (stdlib tomllib no 3.11+).
+    'tomli>=2.0; python_version<"3.11"',
 ]
 
 [project.optional-dependencies]

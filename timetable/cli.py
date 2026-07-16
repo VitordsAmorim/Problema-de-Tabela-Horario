@@ -7,9 +7,15 @@ Ponto de entrada do projeto de tabela-horario.
 Executa o pipeline completo (parsing -> construtivos -> melhoria -> exportacoes)
 para uma ou varias instancias.
 
-  - Sem argumento posicional: executa para todas as instancias listadas em
-    INSTANCIAS (constante no topo deste arquivo) e ao final gera o arquivo
-    consolidado outputs/comparativo_instancias.xlsx.
+Configuracao
+------------
+A configuracao de execucao vive em ``config/experimento.toml`` (instancias,
+construtivos, ALNS, overrides de parametros de solver). Ordem de precedencia:
+
+    defaults do codigo  <  arquivo TOML  <  argumentos de CLI
+
+  - Sem argumento posicional: executa para todas as instancias configuradas
+    e ao final gera o arquivo consolidado outputs/comparativo_instancias.xlsx.
   - Com argumento posicional: executa apenas para a instancia informada
     (modo override, util para testes rapidos). Nesse modo o XLSX consolidado
     nao e gerado (so faz sentido com varias instancias).
@@ -29,12 +35,16 @@ Layout de saidas (outputs/):
     visualizacao_construcao/        # opcional (--visualizar-construcao)
 
 Exemplos:
-    python -m timetable.cli                                   # todas em INSTANCIAS
+    python -m timetable.cli                                   # config padrao
     python -m timetable.cli data/instances/ALG_20232.txt      # so essa instancia
-    python -m timetable.cli --seed 123                        # todas, seed 123
+    python -m timetable.cli --seed 123                        # seed alternativa
+    python -m timetable.cli --config meu_experimento.toml     # outro TOML
+    python -m timetable.cli --instancia data/instances/toy_UFES.ctt \
+        --alns-variante sbpo --alns-modo focado               # overrides de CLI
+    python -m timetable.cli --construtivos guloso_restricao_mrv_lcv,fo_elite
 
-Construtivos e algoritmos de melhoria: ver flags EXECUTAR_* no topo.
-Parametros de Tabu/ALNS ficam em timetable/solver/config.py.
+Parametros default de Tabu/ALNS ficam em timetable/solver/config.py; overrides
+parciais podem ser declarados nas tabelas [parametros.*] do TOML.
 """
 
 from __future__ import annotations
@@ -42,83 +52,27 @@ from __future__ import annotations
 import argparse
 import time
 from pathlib import Path
-from typing import List
+from typing import Any, Dict, List, Optional
 
+from timetable.experiments.config_io import carregar_config_experimento
 from timetable.experiments.runner import ExperimentConfig, run_instance
-from timetable.solver.config import (
-    PARAMETROS_ALNS,
-    PARAMETROS_ALNS_SBPO,
-    PARAMETROS_EXPLOSAO,
-    PARAMETROS_TABU,
-)
+from timetable.solver.config import PARAMETROS_EXPLOSAO
 from timetable.utils.comparativo_exporter import exportar_comparativo_instancias
 from timetable.utils.config_snapshot import criar_config_snapshot, salvar_config_snapshot
 from timetable.utils.logging_setup import setup_logging
 from timetable.utils.random_utils import configurar_seed
 from timetable.utils.run_logger import gerar_run_id
 
-# ══════════════════════════════════════════════════════════════════════════════
-# CONFIGURACAO — edite aqui o que executar
-# ══════════════════════════════════════════════════════════════════════════════
-
-# Instancias a executar (caminhos relativos a raiz do projeto).
-# Editar livremente: adicionar/remover entradas conforme necessidade.
-INSTANCIAS: List[str] = [
-    "data/instances/ALG_20232.txt",
-    "data/instances/ALG_20241.txt",
-    "data/instances/VIX_20232.txt",
-    "data/instances/VIX_20241.txt",
-    "data/instances/toy_UFES.ctt",
+# Ordem canonica dos construtivos (tambem define a ordem de execucao padrao).
+_CONSTRUTIVOS_CONHECIDOS: List[str] = [
+    "guloso_restricao_mrv_lcv",
+    "aleatorio",
+    "fo_gulosa_cpp",
+    "fo_elite",
 ]
 
-# Variantes da restricao janelas_professor:
-#   v1 - gaps internos (span - qtd_aulas)
-#   v2 - aulas isoladas, todos os dias penalizados
-#   v3 - aulas isoladas, dias com aula unica isentos
-# DECISAO (com orientador): usar SOMENTE a v3 como formulacao padrao
-# (ver CHANGELOG "Janelas do professor" e Excel aba "Qual atende").
-# Para reativar as tres, use: ["v1", "v2", "v3"].
-VARIANTES_JANELAS: List[str] = ["v3"]  # v1/v2 desativadas por ora
-
-# Construtivos (True/False)
-EXECUTAR_GULOSO_RESTRICAO_MRV_LCV = True  # guloso orientado por restricao (MRV+LCV, det.)
-EXECUTAR_ALEATORIO = True
-EXECUTAR_FO_GULOSA_CPP = True
-EXECUTAR_FO_ELITE = True
-
-# Algoritmos de melhoria — desativados por padrao (parametros em solver/config.py)
-EXECUTAR_TABU_PURO = False
-EXECUTAR_TABU_HIBRIDO = False
-EXECUTAR_ALNS = True  # ALNS habilitado nas rodadas comparativas
-
-# Qual implementacao de ALNS ativar quando EXECUTAR_ALNS=True:
-#   "proposto" -> ALNS proposto do projeto (timetable/solver/alns.py).
-#                 ("atual" e aceito como ALIAS de compatibilidade -> "proposto".)
-#   "sbpo"     -> ALNS fiel ao artigo SBPO 2024 (timetable/solver/alns_sbpo.py).
-#   "ambos"    -> roda OS DOIS a partir da MESMA solucao construtiva e gera um
-#                 comparativo automatico por instancia
-#                 (outputs/instancias/<inst>/comparativo_alns_metodos.xlsx).
-#                 Dobra o tempo de execucao do ALNS. Nesse modo o exportador
-#                 canonico (linhas/PDF pos-ALNS) usa o resultado do "sbpo".
-# Por padrao "proposto": a chamada ao ALNS-SBPO fica DESATIVADA (preservada no
-# runner para comparacao futura). Parametros: PARAMETROS_ALNS em solver/config.py
-# (variante proposto) e PARAMETROS_ALNS_SBPO (variante sbpo).
-ALNS_VARIANTE: str = "proposto"
-
-# Como distribuir as rodadas ALNS entre construtivos quando EXECUTAR_ALNS=True:
-#   "todos"  → roda ALNS em cada par (variante x construtivo). Mais completo,
-#              gera 3 x 4 = 12 rodadas ALNS por instancia.
-#   "focado" → roda ALNS apenas no MELHOR construtivo de cada variante (3
-#              rodadas por instancia). Criterio: hard_ok primeiro, depois
-#              menos nao_alocadas, depois menor FO.
-#   "unico"  → roda ALNS apenas no melhor par global (1 rodada por instancia).
-#              Criterio: hard_ok primeiro, depois menos nao_alocadas, depois
-#              menor FO. Mais rapido; util durante desenvolvimento.
-ALNS_MODO: str = "unico"
-
-# Logs e exportacoes
-ENABLE_RUN_LOGS = True  # Salva 1 JSON por instancia em outputs/logs/runs/
-GERAR_PDFS_HORARIOS = True  # PDFs/XLSX de horarios, grades e analise_fo (por instancia)
+# Caminho default do arquivo de configuracao (relativo a raiz do projeto).
+_CONFIG_PADRAO_REL = Path("config") / "experimento.toml"
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -136,8 +90,53 @@ def _parse_args(raiz: Path) -> argparse.Namespace:
         default=None,
         help=(
             "Caminho para uma instancia .ctt/.txt (override). "
-            "Se omitido, executa todas as instancias listadas em INSTANCIAS."
+            "Se omitido, executa todas as instancias configuradas."
         ),
+    )
+    parser.add_argument(
+        "--config",
+        default=None,
+        metavar="PATH",
+        help=(
+            "Arquivo TOML de configuracao do experimento. "
+            f"Padrao: {_CONFIG_PADRAO_REL} (se existir; senao, defaults do codigo)."
+        ),
+    )
+    parser.add_argument(
+        "--instancia",
+        dest="instancias_cli",
+        action="append",
+        default=None,
+        metavar="PATH",
+        help=(
+            "Restringe a execucao a esta instancia (repetivel: use varias vezes "
+            "para executar um subconjunto). Sobrepoe a lista do TOML."
+        ),
+    )
+    parser.add_argument(
+        "--construtivos",
+        default=None,
+        metavar="NOME1,NOME2",
+        help=(
+            "Lista de construtivos a executar, separados por virgula. "
+            f"Nomes validos: {', '.join(_CONSTRUTIVOS_CONHECIDOS)}. "
+            "Sobrepoe as flags do TOML."
+        ),
+    )
+    parser.add_argument(
+        "--alns-variante",
+        default=None,
+        choices=["proposto", "sbpo", "ambos", "nenhum"],
+        help=(
+            "Implementacao de ALNS a executar ('nenhum' desliga o ALNS). "
+            "Sobrepoe o TOML."
+        ),
+    )
+    parser.add_argument(
+        "--alns-modo",
+        default=None,
+        choices=["todos", "focado", "unico"],
+        help="Distribuicao do ALNS entre construtivos. Sobrepoe o TOML.",
     )
     parser.add_argument(
         "--seed", type=int, default=42, help="Seed para reprodutibilidade. Padrao: 42."
@@ -170,17 +169,69 @@ def _parse_args(raiz: Path) -> argparse.Namespace:
     return parser.parse_args()
 
 
-def _construtivos_ativos() -> List[str]:
-    pares = [
-        ("guloso_restricao_mrv_lcv", EXECUTAR_GULOSO_RESTRICAO_MRV_LCV),
-        ("aleatorio", EXECUTAR_ALEATORIO),
-        ("fo_gulosa_cpp", EXECUTAR_FO_GULOSA_CPP),
-        ("fo_elite", EXECUTAR_FO_ELITE),
-    ]
-    ativos = [n for n, f in pares if f]
+def _resolver_arquivo_config(args: argparse.Namespace, raiz: Path) -> Optional[Path]:
+    """
+    Resolve o TOML de configuracao: ``--config`` explicito tem prioridade;
+    sem ele, usa ``config/experimento.toml`` se existir; senao, ``None``
+    (somente defaults do codigo).
+    """
+    if args.config is not None:
+        p = Path(args.config).expanduser()
+        if not p.is_absolute():
+            # Tenta relativo ao cwd; se nao existir, relativo a raiz do projeto.
+            p = p.resolve() if p.exists() else (raiz / p).resolve()
+        if not p.exists():
+            raise FileNotFoundError(f"Arquivo de configuracao nao encontrado: {p}")
+        return p
+    padrao = raiz / _CONFIG_PADRAO_REL
+    return padrao if padrao.exists() else None
+
+
+def _aplicar_overrides_cli(config: Dict[str, Any], args: argparse.Namespace) -> Dict[str, Any]:
+    """
+    Aplica os argumentos de CLI por cima da configuracao efetiva (defaults do
+    codigo + TOML), devolvendo um dict com os overrides aplicados (para
+    registro no snapshot).
+    """
+    overrides: Dict[str, Any] = {}
+
+    if args.alns_variante is not None:
+        if args.alns_variante == "nenhum":
+            config["alns"]["executar"] = False
+        else:
+            config["alns"]["executar"] = True
+            config["alns"]["variante"] = args.alns_variante
+        overrides["alns_variante"] = args.alns_variante
+
+    if args.alns_modo is not None:
+        config["alns"]["modo"] = args.alns_modo
+        overrides["alns_modo"] = args.alns_modo
+
+    if args.construtivos is not None:
+        nomes = [n.strip() for n in args.construtivos.split(",") if n.strip()]
+        invalidos = [n for n in nomes if n not in _CONSTRUTIVOS_CONHECIDOS]
+        if invalidos:
+            raise ValueError(
+                f"Construtivo(s) desconhecido(s) em --construtivos: {', '.join(invalidos)}. "
+                f"Validos: {', '.join(_CONSTRUTIVOS_CONHECIDOS)}."
+            )
+        config["construtivos"] = {n: (n in nomes) for n in _CONSTRUTIVOS_CONHECIDOS}
+        overrides["construtivos"] = nomes
+
+    if args.instancias_cli:
+        config["execucao"]["instancias"] = list(args.instancias_cli)
+        overrides["instancias"] = list(args.instancias_cli)
+
+    return overrides
+
+
+def _construtivos_ativos(config: Dict[str, Any]) -> List[str]:
+    flags = config["construtivos"]
+    ativos = [n for n in _CONSTRUTIVOS_CONHECIDOS if flags.get(n)]
     if not ativos:
         raise RuntimeError(
-            "Nenhum construtivo habilitado. Ative ao menos um EXECUTAR_* no topo de cli.py."
+            "Nenhum construtivo habilitado. Ative ao menos um na secao "
+            "[construtivos] do TOML ou via --construtivos."
         )
     return ativos
 
@@ -210,58 +261,78 @@ def main() -> None:
     if not (0.0 < args.elite <= 1.0):
         raise ValueError(f"--elite deve estar em (0, 1]. Recebido: {args.elite}.")
 
-    construtivos_a_executar = _construtivos_ativos()
+    # ── Carga da configuracao: defaults < TOML < CLI ────────────────────
+    path_config = _resolver_arquivo_config(args, raiz)
+    config = carregar_config_experimento(path_config)
+    overrides_cli = _aplicar_overrides_cli(config, args)
+
+    exec_cfg = config["execucao"]
+    alns_cfg = config["alns"]
+    parametros = config["parametros"]
+
+    variantes_janelas: List[str] = list(exec_cfg["variantes_janelas"])
+    executar_alns: bool = bool(alns_cfg["executar"])
+    alns_modo: str = str(alns_cfg["modo"]).lower().strip()
+    # Alias de compatibilidade: "atual" (nome antigo) -> "proposto".
+    alns_variante: str = str(alns_cfg["variante"]).lower().strip()
+    if alns_variante == "atual":
+        alns_variante = "proposto"
+
+    if alns_modo not in ("todos", "focado", "unico"):
+        raise ValueError(
+            f"alns.modo deve ser 'todos', 'focado' ou 'unico'; recebido: {alns_cfg['modo']!r}."
+        )
+    if alns_variante not in ("sbpo", "proposto", "ambos"):
+        raise ValueError(
+            f"alns.variante deve ser 'sbpo', 'proposto' ou 'ambos' "
+            f"('atual' aceito como alias); recebido: {alns_cfg['variante']!r}."
+        )
+
+    construtivos_a_executar = _construtivos_ativos(config)
     seed_utilizada = configurar_seed(seed=args.seed)
     run_id = gerar_run_id(seed_utilizada)
 
-    # Modo override (1 instancia via CLI) vs modo lista (INSTANCIAS).
+    # Modo override (1 instancia posicional) vs modo lista (config).
     if args.instancia is not None:
         instancias_a_executar = [_resolver_caminho_instancia(args.instancia, raiz)]
     else:
-        instancias_a_executar = [_resolver_caminho_instancia(s, raiz) for s in INSTANCIAS]
+        instancias_a_executar = [
+            _resolver_caminho_instancia(s, raiz) for s in exec_cfg["instancias"]
+        ]
 
     print("--- PIPELINE EXPERIMENTAL ---")
     print(f"Run ID                   : {run_id}")
     print(f"Seed                     : {seed_utilizada}")
+    print(f"Config                   : {path_config if path_config else '(defaults do codigo)'}")
     print(f"Construtivos             : {', '.join(construtivos_a_executar)}")
-    print(f"Variantes janelas        : {', '.join(VARIANTES_JANELAS)}")
-    # Alias de compatibilidade: "atual" (nome antigo) -> "proposto".
-    _alns_variante = ALNS_VARIANTE.lower().strip()
-    if _alns_variante == "atual":
-        _alns_variante = "proposto"
-
+    print(f"Variantes janelas        : {', '.join(variantes_janelas)}")
     print(
-        f"ALNS                     : {'ligado' if EXECUTAR_ALNS else 'desligado'} (modo={ALNS_MODO}, variante={_alns_variante})"
+        f"ALNS                     : {'ligado' if executar_alns else 'desligado'} "
+        f"(modo={alns_modo}, variante={alns_variante})"
     )
     print(
-        f"Instancias ({len(instancias_a_executar)})         : {', '.join(p.name for p in instancias_a_executar)}"
+        f"Instancias ({len(instancias_a_executar)})         : "
+        f"{', '.join(p.name for p in instancias_a_executar)}"
     )
-
-    if ALNS_MODO.lower().strip() not in ("todos", "focado", "unico"):
-        raise ValueError(
-            f"ALNS_MODO deve ser 'todos', 'focado' ou 'unico' (em cli.py); recebido: {ALNS_MODO!r}."
-        )
-
-    if _alns_variante not in ("sbpo", "proposto", "ambos"):
-        raise ValueError(
-            f"ALNS_VARIANTE deve ser 'sbpo', 'proposto' ou 'ambos' (em cli.py; "
-            f"'atual' aceito como alias); recebido: {ALNS_VARIANTE!r}."
-        )
 
     cfg = ExperimentConfig(
-        variantes_janelas=VARIANTES_JANELAS,
-        executar_tabu_puro=EXECUTAR_TABU_PURO,
-        executar_tabu_hibrido=EXECUTAR_TABU_HIBRIDO,
-        executar_alns=EXECUTAR_ALNS,
-        enable_run_logs=ENABLE_RUN_LOGS,
-        gerar_pdfs_horarios=GERAR_PDFS_HORARIOS,
-        alns_modo=ALNS_MODO.lower().strip(),
-        alns_variante=_alns_variante,
+        variantes_janelas=variantes_janelas,
+        executar_tabu_puro=bool(exec_cfg["executar_tabu_puro"]),
+        executar_tabu_hibrido=bool(exec_cfg["executar_tabu_hibrido"]),
+        executar_alns=executar_alns,
+        enable_run_logs=bool(exec_cfg["enable_run_logs"]),
+        gerar_pdfs_horarios=bool(exec_cfg["gerar_pdfs_horarios"]),
+        alns_modo=alns_modo,
+        alns_variante=alns_variante,
+        parametros_tabu=parametros["tabu"],
+        parametros_alns=parametros["alns"],
+        parametros_alns_sbpo=parametros["alns_sbpo"],
     )
 
     # ── Snapshot de configuracao para reprodutibilidade ─────────────────
-    # Grava em outputs/config_snapshot_ultimo.json um registro completo:
-    # args, flags, parametros, hash do commit git, versao do Python,
+    # Grava em outputs/config_snapshot_ultimo.json um registro completo da
+    # CONFIG EFETIVA (defaults + TOML + overrides de CLI): args, flags,
+    # parametros mesclados, hash do commit git, versao do Python,
     # plataforma e SHA-256 das instancias.
     dir_outputs = raiz / "outputs"
     snapshot = criar_config_snapshot(
@@ -272,25 +343,38 @@ def main() -> None:
         instancias=instancias_a_executar,
         construtivos_a_executar=construtivos_a_executar,
         cli_constants={
-            "INSTANCIAS": INSTANCIAS,
-            "VARIANTES_JANELAS": VARIANTES_JANELAS,
-            "EXECUTAR_GULOSO_RESTRICAO_MRV_LCV": EXECUTAR_GULOSO_RESTRICAO_MRV_LCV,
-            "EXECUTAR_ALEATORIO": EXECUTAR_ALEATORIO,
-            "EXECUTAR_FO_GULOSA_CPP": EXECUTAR_FO_GULOSA_CPP,
-            "EXECUTAR_FO_ELITE": EXECUTAR_FO_ELITE,
-            "EXECUTAR_TABU_PURO": EXECUTAR_TABU_PURO,
-            "EXECUTAR_TABU_HIBRIDO": EXECUTAR_TABU_HIBRIDO,
-            "EXECUTAR_ALNS": EXECUTAR_ALNS,
-            "ALNS_MODO": ALNS_MODO,
-            "ALNS_VARIANTE": ALNS_VARIANTE,
-            "ENABLE_RUN_LOGS": ENABLE_RUN_LOGS,
-            "GERAR_PDFS_HORARIOS": GERAR_PDFS_HORARIOS,
+            # Config efetiva (mantem os nomes historicos p/ comparabilidade
+            # entre snapshots antigos e novos).
+            "INSTANCIAS": exec_cfg["instancias"],
+            "VARIANTES_JANELAS": variantes_janelas,
+            "EXECUTAR_GULOSO_RESTRICAO_MRV_LCV": config["construtivos"][
+                "guloso_restricao_mrv_lcv"
+            ],
+            "EXECUTAR_ALEATORIO": config["construtivos"]["aleatorio"],
+            "EXECUTAR_FO_GULOSA_CPP": config["construtivos"]["fo_gulosa_cpp"],
+            "EXECUTAR_FO_ELITE": config["construtivos"]["fo_elite"],
+            "EXECUTAR_TABU_PURO": exec_cfg["executar_tabu_puro"],
+            "EXECUTAR_TABU_HIBRIDO": exec_cfg["executar_tabu_hibrido"],
+            "EXECUTAR_ALNS": executar_alns,
+            "ALNS_MODO": alns_modo,
+            "ALNS_VARIANTE": alns_variante,
+            "ENABLE_RUN_LOGS": exec_cfg["enable_run_logs"],
+            "GERAR_PDFS_HORARIOS": exec_cfg["gerar_pdfs_horarios"],
         },
         solver_params={
-            "PARAMETROS_TABU": PARAMETROS_TABU,
-            "PARAMETROS_ALNS": PARAMETROS_ALNS,
-            "PARAMETROS_ALNS_SBPO": PARAMETROS_ALNS_SBPO,
+            # Parametros EFETIVOS (defaults de solver/config.py + overrides
+            # das tabelas [parametros.*] do TOML).
+            "PARAMETROS_TABU": parametros["tabu"],
+            "PARAMETROS_ALNS": parametros["alns"],
+            "PARAMETROS_ALNS_SBPO": parametros["alns_sbpo"],
             "PARAMETROS_EXPLOSAO": PARAMETROS_EXPLOSAO,
+        },
+        extra={
+            "config_toml": {
+                "arquivo": config["origem"],
+                "overrides_parametros": config["overrides_parametros"],
+            },
+            "overrides_cli": overrides_cli,
         },
     )
     path_snapshot = salvar_config_snapshot(snapshot, dir_outputs / "config_snapshot_ultimo.json")
@@ -317,14 +401,15 @@ def main() -> None:
             linhas=todas_linhas,
             caminho_saida=dir_outputs / "comparativo_instancias.xlsx",
             construtivos_ativos=construtivos_a_executar,
-            variantes_ativas=VARIANTES_JANELAS,
+            variantes_ativas=variantes_janelas,
         )
         print(f"\nComparativo consolidado: {path_consolidado}")
 
     tempo_total_min = (time.perf_counter() - t_inicio_total) / 60
-    alns_desc = f"ALNS={ALNS_MODO}" if EXECUTAR_ALNS else "ALNS=desligado"
+    alns_desc = f"ALNS={alns_modo}" if executar_alns else "ALNS=desligado"
     print(
-        f"\nInstâncias: {', '.join(p.name for p in instancias_a_executar)} | Variantes: {', '.join(VARIANTES_JANELAS)} | {alns_desc}"
+        f"\nInstâncias: {', '.join(p.name for p in instancias_a_executar)} | "
+        f"Variantes: {', '.join(variantes_janelas)} | {alns_desc}"
     )
     print(f"Tempo total: {tempo_total_min:.1f} min")
 
