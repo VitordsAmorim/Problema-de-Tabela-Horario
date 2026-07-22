@@ -1,129 +1,172 @@
 \documentclass[11pt]{article}
-\usepackage[utf8]{inputenc}\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
 \IfFileExists{brazil.ldf}{\usepackage[brazil]{babel}}{}
-\usepackage[margin=2.3cm]{geometry}\usepackage{amsmath}\usepackage{array}\usepackage{xcolor}
-\definecolor{cCmt}{RGB}{110,120,130}\definecolor{cSel}{RGB}{200,120,0}
-\definecolor{cDes}{RGB}{0,90,200}\definecolor{cRep}{RGB}{0,140,110}\definecolor{cPrb}{RGB}{150,40,160}
-\newlength{\lw}\setlength{\lw}{1.5em}\newlength{\cw}
-\newcommand{\B}{{\vrule width 0.5pt}}
-\title{Pseudoc\'odigo: ALNS com sele\c{c}\~ao reativa dos operadores\\[2pt]\large Problema de Tabela-Hor\'ario (COMP-UFES) --- PPGI/UFES}
-\author{}\date{\today}
-\begin{document}\maketitle
-\noindent Este documento apresenta, em pseudoc\'odigo, o mecanismo de
-\textbf{sele\c{c}\~ao reativa dos operadores} adotado no ALNS: a cada itera\c{c}\~ao,
-decide-se \emph{qual} operador de \textbf{destrui\c{c}\~ao} e \emph{qual} de \textbf{reparo}
-aplicar, por distribui\c{c}\~oes de probabilidade que se ajustam ao desempenho observado.
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage[ruled,linesnumbered,portuguese]{algorithm2e}
+
+% Cores das anotacoes/etiquetas
+\definecolor{cCmt}{RGB}{110,120,130}
+\definecolor{cSel}{RGB}{200,120,0}
+\definecolor{cDes}{RGB}{0,90,200}
+\definecolor{cRep}{RGB}{0,140,110}
+\definecolor{cPrb}{RGB}{150,40,160}
+
+% Comentarios em cinza, no estilo "|> ..."
+\newcommand{\cmtsty}[1]{{\footnotesize\color{cCmt}#1}}
+\SetCommentSty{cmtsty}
+\SetKwComment{Comment}{$\triangleright$\ }{}
+
+% Rótulos de Entrada/Saída em português (independe da opção de idioma)
+\SetKwInput{KwIn}{Entrada}
+\SetKwInput{KwOut}{Saída}
+
+% Funcoes da rotina SelecaoReativa
+\SetKwProg{Fn}{função}{}{fim}
+\SetKwFunction{FEscolher}{Escolher}
+\SetKwFunction{FRegistrar}{Registrar}
+\SetKwFunction{FAtualizar}{Atualizar}
+
+\title{Pseudocódigo: ALNS com seleção reativa dos operadores\\[2pt]
+  \large Problema de Tabela-Horário (COMP-UFES) --- PPGI/UFES}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent Este documento apresenta, em pseudocódigo, o mecanismo de
+\textbf{seleção reativa dos operadores} adotado no ALNS: a cada iteração,
+decide-se \emph{qual} operador de \textbf{destruição} e \emph{qual} de \textbf{reparo}
+aplicar, por distribuições de probabilidade que se ajustam ao desempenho observado.
 Mecanismo inspirado no GRASP com $\alpha$ reativo (Prais \& Ribeiro, 2000; Souza, 2024):
-mant\^em-se \textbf{duas distribui\c{c}\~oes independentes} (destrui\c{c}\~ao e reparo),
-recalculadas a cada $B$ itera\c{c}\~oes. S\~ao tr\^es algoritmos: (1) o la\c{c}o \emph{limpo};
-(2) o \emph{mesmo} la\c{c}o \emph{comentado}; (3) a rotina \textsc{SelecaoReativa}.
+mantêm-se \textbf{duas distribuições independentes} (destruição e reparo),
+recalculadas a cada $B$ iterações. São dois algoritmos: (1) o laço do ALNS, com
+\emph{comentários laterais} explicativos; (2) a rotina \textsc{SelecaoReativa}.
 
-\vspace{0.5em}\begin{center}\begin{minipage}{0.93\textwidth}\setlength{\cw}{\dimexpr\linewidth-2.6em-3\lw-1mm\relax}\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.3}\hrule height 1pt\vspace{3pt}\noindent{\bfseries Algoritmo 1:}\ ALNS com sele\c{c}\~ao reativa dos operadores\ \emph{(vis\~ao limpa)}\par\vspace{3pt}\hrule height 0.4pt\vspace{4pt}\noindent\textbf{Entrada:}\ $s_0$: solu\c{c}\~ao inicial (construtivo);\ $D,R$: operadores de destrui\c{c}\~ao e de reparo;\ \textit{pendentes}: aulas n\~ao alocadas em $s_0$;\ $B,\delta$: per\'iodo de rec\'alculo e expoente;\ $T_0,\gamma,T_{\min}$: par\^ametros do SA;\ \textit{crit\'erio de parada}\par\vspace{2pt}\noindent\textbf{Sa\'ida:}\ $s^{*}$: melhor solu\c{c}\~ao encontrada\par\vspace{2pt}\vspace{2pt}\hrule height 0.3pt\vspace{2pt}\footnotesize\begin{tabular}{@{}r@{\hspace{0.8em}}!{\B}p{\lw}!{\B}p{\lw}!{\B}p{\lw}>{\raggedright\arraybackslash}p{\cw}@{}}
-1 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $s \gets s_0$;\quad $s^{*}\gets s_0$;\quad $f^{*}\gets f(s_0)$}\\
-2 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $T \gets T_0$}\\
-3 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $P^{D} \gets \textsc{SelecaoReativa}(D,B,\delta)$}\\
-4 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $P^{R} \gets \textsc{SelecaoReativa}(R,B,\delta)$}\\
-5 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $i \gets 1$}\\
-6 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{enquanto} \emph{crit\'erio de parada} n\~ao satisfeito \textbf{fa\c{c}a}}\\
-7 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $d \gets P^{D}.\textsc{Escolher}()$}\\
-8 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $r \gets P^{R}.\textsc{Escolher}()$}\\
-9 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $k \gets$ n\'umero de aulas a remover}\\
-10 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $s' \gets$ c\'opia de $s$}\\
-11 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $A \gets d(s',k)$}\\
-12 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $r(s',\,A \cup \textit{pendentes})$}\\
-13 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $\textit{pend}' \gets \{\text{aulas de } s'\text{ ainda n\~ao alocadas}\}$}\\
-14 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut avaliar $f(s')$}\\
-15 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $P^{D}.\textsc{Registrar}(d,f(s'))$;\quad $P^{R}.\textsc{Registrar}(r,f(s'))$}\\
-16 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{se} $i \bmod B = 0$ \textbf{ent\~ao}}\\
-17 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut $P^{D}.\textsc{Atualizar}()$;\quad $P^{R}.\textsc{Atualizar}()$}\\
-18 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{fim se}}\\
-19 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut sortear $u \gets U(0,1)$}\\
-20 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $\textit{aceito}\gets(f(s')<f(s))\ \textbf{ou}\ (u<\exp(-(f(s')-f(s))/T))$}\\
-21 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{se} \textit{aceito} \textbf{ent\~ao}}\\
-22 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut $s \gets s'$;\quad $\textit{pendentes}\gets\textit{pend}'$}\\
-23 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut \textbf{se} $f(s')<f^{*}$ \textbf{ent\~ao} $s^{*}\gets s'$;\ $f^{*}\gets f(s')$}\\
-24 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{fim se}}\\
-25 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $T \gets \max(T_{\min},\,\gamma\cdot T)$}\\
-26 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $i \gets i+1$}\\
-27 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{fim enquanto}}\\
-28 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{retorne} $s^{*}$}\\
-\end{tabular}\vspace{2pt}\hrule height 1pt\end{minipage}\end{center}
-\clearpage \begin{center}\begin{minipage}{0.93\textwidth}\setlength{\cw}{\dimexpr\linewidth-2.6em-3\lw-1mm\relax}\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.3}\hrule height 1pt\vspace{3pt}\noindent{\bfseries Algoritmo 2:}\ ALNS com sele\c{c}\~ao reativa dos operadores\ \emph{(vis\~ao comentada)}\par\vspace{3pt}\hrule height 0.4pt\vspace{4pt}\noindent\textbf{Entrada:}\ $s_0$ (construtivo); $D$ (16 destrutivos); $R$ (13 reparos); \textit{pendentes} (aulas n\~ao alocadas em $s_0$); $B,\delta$; $T_0,\gamma,T_{\min}$ (SA); \textit{crit\'erio de parada}\par\vspace{2pt}\noindent\textbf{Sa\'ida:}\ melhor solu\c{c}\~ao $s^{*}$\par\vspace{2pt}\vspace{2pt}\hrule height 0.3pt\vspace{2pt}\footnotesize\begin{tabular}{@{}r@{\hspace{0.8em}}!{\B}p{\lw}!{\B}p{\lw}!{\B}p{\lw}>{\raggedright\arraybackslash}p{\cw}@{}}
-1 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $s \gets s_0$;\ $s^{*}\gets s_0$;\ $f^{*}\gets f(s_0)$\quad {\footnotesize\color{cCmt}$\triangleright$\ corrente, melhor global e sua FO}}\\
-2 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $T \gets T_0$\quad {\footnotesize\color{cCmt}$\triangleright$\ temperatura do Simulated Annealing}}\\
-3 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $P^{D} \gets \textsc{SelecaoReativa}(D,B,\delta)$\quad {\footnotesize\color{cCmt}$\triangleright$\ distr.\ reativa dos destrutivos (Alg.~3)}}\\
-4 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $P^{R} \gets \textsc{SelecaoReativa}(R,B,\delta)$\quad {\footnotesize\color{cCmt}$\triangleright$\ distr.\ independente dos reparos}}\\
-5 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $i \gets 1$}\\
-6 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{enquanto} \emph{crit\'erio de parada} n\~ao satisfeito \textbf{fa\c{c}a}\quad {\footnotesize\color{cCmt}$\triangleright$\ iters/tempo/estagna\c{c}\~ao}}\\
-7 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut {\color{cSel}\textbf{[SELE\c{C}\~AO]}}\ $d \gets P^{D}.\textsc{Escolher}()$\quad {\footnotesize\color{cCmt}$\triangleright$\ warm-up ou sorteio por $P_i$}}\\
-8 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $r \gets P^{R}.\textsc{Escolher}()$\quad {\footnotesize\color{cCmt}$\triangleright$\ idem para o reparo}}\\
-9 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $k \gets$ n\'umero de aulas a remover\quad {\footnotesize\color{cCmt}$\triangleright$\ fra\c{c}\~ao de $|s|$}}\\
-10 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $s' \gets$ c\'opia de $s$\quad {\footnotesize\color{cCmt}$\triangleright$\ a corrente s'o muda se aceita}}\\
-11 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut {\color{cDes}\textbf{[DESTRUTIVO]}}\ $A \gets d(s',k)$\quad {\footnotesize\color{cCmt}$\triangleright$\ remove $k$ aulas (fixas nunca)}}\\
-12 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut {\color{cRep}\textbf{[REPARO]}}\ $r(s',\,A \cup \textit{pendentes})$\quad {\footnotesize\color{cCmt}$\triangleright$\ reinsere removidas $+$ pendentes}}\\
-13 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $\textit{pend}' \gets \{\text{aulas de } s'\text{ n\~ao alocadas}\}$\quad {\footnotesize\color{cCmt}$\triangleright$\ o que o reparo n\~ao inseriu}}\\
-14 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut avaliar $f(s')$\quad {\footnotesize\color{cCmt}$\triangleright$\ softs $+$ penalidade n\~ao alocada}}\\
-15 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut {\color{cPrb}\textbf{[REATIVO]}}\ $P^{D}.\textsc{Registrar}(d,f(s'))$;\ $P^{R}.\textsc{Registrar}(r,f(s'))$\quad {\footnotesize\color{cCmt}$\triangleright$\ credita a FO aos operadores}}\\
-16 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{se} $i \bmod B = 0$ \textbf{ent\~ao}\quad {\footnotesize\color{cCmt}$\triangleright$\ fim de um segmento de $B$ iters}}\\
-17 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut {\color{cPrb}\textbf{[REATIVO]}}\ $P^{D}.\textsc{Atualizar}()$;\ $P^{R}.\textsc{Atualizar}()$\quad {\footnotesize\color{cCmt}$\triangleright$\ recalcula $P_i$ (Eqs.~1/2)}}\\
-18 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{fim se}}\\
-19 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut sortear $u \gets U(0,1)$\quad {\footnotesize\color{cCmt}$\triangleright$\ $u$ uniforme em $[0,1]$}}\\
-20 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $\textit{aceito}\gets(f(s')<f(s))\ \textbf{ou}\ (u<\exp(-(f(s')-f(s))/T))$\quad {\footnotesize\color{cCmt}$\triangleright$\ Simulated Annealing}}\\
-21 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{se} \textit{aceito} \textbf{ent\~ao}}\\
-22 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut $s \gets s'$;\ $\textit{pendentes}\gets\textit{pend}'$\quad {\footnotesize\color{cCmt}$\triangleright$\ candidata vira corrente}}\\
-23 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut \textbf{se} $f(s')<f^{*}$ \textbf{ent\~ao} $s^{*}\gets s'$;\ $f^{*}\gets f(s')$\quad {\footnotesize\color{cCmt}$\triangleright$\ atualiza o melhor global}}\\
-24 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{fim se}}\\
-25 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $T \gets \max(T_{\min},\,\gamma\cdot T)$\quad {\footnotesize\color{cCmt}$\triangleright$\ resfriamento geom'etrico}}\\
-26 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $i \gets i+1$}\\
-27 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{fim enquanto}}\\
-28 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{retorne} $s^{*}$}\\
-\end{tabular}\vspace{2pt}\hrule height 1pt\end{minipage}\end{center}
+\begin{algorithm}[H]
+\caption{ALNS com seleção reativa dos operadores}
+\label{alg:alns-limpo}
+\KwIn{%
+  \begin{tabular}[t]{@{}l@{\ $=$\ }>{\raggedright\arraybackslash}p{10.5cm}@{}}
+    $s_0$              & solução inicial (construtivo)\\
+    $D$                & \{conjunto de operadores de destruição\}\\
+    $R$                & \{conjunto de operadores de reparo\}\\
+    $\mathcal{U}$      & \{aulas não alocadas em $s_0$\}\\
+    $B$                & \{período de recálculo das distribuições de probabilidade\}\\
+    $\delta$           & \{controla a intensificação da preferência na seleção reativa\}\\
+    $T_0$              & \{temperatura inicial do \emph{Simulated Annealing} (SA)\}\\
+    $\gamma$           & \{fator de resfriamento do SA, com $0<\gamma<1$\}\\
+    $T_{\min}$         & \{temperatura mínima do SA\}\\
+    \multicolumn{2}{@{}l@{}}{\textit{critério de parada}}\\
+  \end{tabular}}
+\KwOut{$s^{*}$ = melhor solução encontrada}
+$s \gets s_0$;\quad $s^{*}\gets s_0$;\quad $f^{*}\gets f(s_0)$\Comment*[r]{corrente, melhor global e sua FO}
+$T \gets T_0$\Comment*[r]{temperatura do Simulated Annealing}
+$P^{D} \gets \textsc{SelecaoReativa}(D,B,\delta)$\Comment*[r]{distr.\ reativa dos destrutivos}
+$P^{R} \gets \textsc{SelecaoReativa}(R,B,\delta)$\Comment*[r]{distr.\ independente dos reparos}
+$i \gets 1$\;
+\While{\textit{critério de parada} não satisfeito}{
+  $d \gets P^{D}.\textsc{Escolher}()$\Comment*[r]{warm-up ou sorteio por $P_i$}
+  $r \gets P^{R}.\textsc{Escolher}()$\Comment*[r]{idem para o reparo}
+  $k \gets$ número de aulas a remover\Comment*[r]{fração de $|s|$}
+  $s' \gets$ cópia de $s$\Comment*[r]{a corrente só muda se aceita}
+  $(s',A) \gets d(s',k)$\Comment*[r]{remove $k$ aulas (as fixas nunca)}
+  $s' \gets r(s',\,A \cup \mathcal{U})$\Comment*[r]{reinsere removidas ($A$) + não alocadas ($\mathcal{U}$)}
+  $\mathcal{U}' \gets \{\text{aulas de } s' \text{ ainda não alocadas}\}$\Comment*[r]{o que o reparo não inseriu}
+  avaliar $f(s')$\Comment*[r]{softs + penalidade não alocada}
+  $P^{D}.\textsc{Registrar}(d,f(s'))$;\quad $P^{R}.\textsc{Registrar}(r,f(s'))$\Comment*[r]{credita a FO aos operadores}
+  \If{$i \bmod B = 0$}{
+    $P^{D}.\textsc{Atualizar}()$;\quad $P^{R}.\textsc{Atualizar}()$\Comment*[r]{recalcula $P_i$ (Eqs.~1/2)}
+  }
+  sortear $u \gets U(0,1)$\Comment*[r]{$u$ uniforme em $[0,1]$}
+  $\textit{aceito}\gets(f(s')<f(s))\ \textbf{ou}\ (u<\exp(-(f(s')-f(s))/T))$\Comment*[r]{Simulated Annealing}
+  \If{\textit{aceito}}{
+    $s \gets s'$;\quad $\mathcal{U}\gets\mathcal{U}'$\Comment*[r]{candidata vira corrente}
+    \If{$f(s')<f^{*}$}{$s^{*}\gets s'$;\quad $f^{*}\gets f(s')$\Comment*[r]{atualiza o melhor global}}
+  }
+  $T \gets \max(T_{\min},\,\gamma\cdot T)$\Comment*[r]{resfriamento geométrico}
+  $i \gets i+1$\;
+}
+\Return $s^{*}$\;
+\end{algorithm}
 
-\vspace{0.5em}\noindent A rotina \'e mantida em \textbf{duas inst\^ancias independentes} (uma para $D$,
-outra para $R$). O rec\'alculo usa, para cada candidato $i$, a m\'edia de FO no segmento:
+\newpage
+\vspace{0.5em}
+\noindent A rotina é mantida em \textbf{duas instâncias independentes} (uma para $D$,
+outra para $R$). O recálculo usa, para cada candidato $i$, a média de FO no segmento:
 \begin{align*}
- q_i=\left(\tfrac{1}{M_i}\right)^{\!\delta},\quad M_i=\text{m\'edia de }f(s')\text{ quando }i\text{ foi usado};\qquad
- P_i=\frac{q_i}{\sum_{j\in A} q_j}.
+  q_i=\left(\tfrac{1}{M_i}\right)^{\!\delta},\quad
+  M_i=\text{média de }f(s')\text{ quando }i\text{ foi usado};\qquad
+  P_i=\frac{q_i}{\sum_{j\in A} q_j}.
 \end{align*}
-Como o problema \'e de \textbf{minimiza\c{c}\~ao}, $M_i$ menor $\Rightarrow$ $P_i$ maior. O expoente
-$\delta$ controla a agressividade da prefer\^encia; $B$, a frequ\^encia do rec\'alculo.
-\begin{center}\begin{minipage}{0.93\textwidth}\setlength{\cw}{\dimexpr\linewidth-2.6em-3\lw-1mm\relax}\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.3}\hrule height 1pt\vspace{3pt}\noindent{\bfseries Algoritmo 3:}\ \textsc{SelecaoReativa} --- escolha e rec\'alculo das probabilidades\par\vspace{3pt}\hrule height 0.4pt\vspace{4pt}\noindent\textbf{Entrada:}\ $A$: conjunto de candidatos (operadores de destrui\c{c}\~ao \emph{ou} de reparo); $B$: per\'iodo de rec\'alculo; $\delta$: expoente de intensifica\c{c}\~ao\par\vspace{2pt}\vspace{2pt}\hrule height 0.3pt\vspace{2pt}\footnotesize\begin{tabular}{@{}r@{\hspace{0.8em}}!{\B}p{\lw}!{\B}p{\lw}!{\B}p{\lw}>{\raggedright\arraybackslash}p{\cw}@{}}
- & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{Inicializa\c{c}\~ao}}\\
-1 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $P_i \gets 1/|A|$, para todo $i \in A$\quad {\footnotesize\color{cCmt}$\triangleright$\ distribui\c{c}\~ao inicial uniforme}}\\
-2 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $\textit{somaFO}_i \gets 0$;\ $\textit{cont}_i \gets 0$, para todo $i$\quad {\footnotesize\color{cCmt}$\triangleright$\ hist'orico do segmento}}\\
-3 & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut $\textit{pend} \gets A$\quad {\footnotesize\color{cCmt}$\triangleright$\ fila de warm-up}}\\
- & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{fun\c{c}\~ao} \textsc{Escolher}()}\\
-4 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{se} $\textit{pend} \neq \emptyset$ \textbf{ent\~ao}}\\
-5 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut \textbf{retorne} elemento aleat\'orio retirado de \textit{pend}\quad {\footnotesize\color{cCmt}$\triangleright$\ warm-up}}\\
-6 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{sen\~ao}}\\
-7 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut $\textit{alvo} \gets U(0,1)$;\ $\textit{acc} \gets 0$\quad {\footnotesize\color{cCmt}$\triangleright$\ sorteio pela acumulada}}\\
-8 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut \textbf{para} cada $i \in A$ \textbf{fa\c{c}a}}\\
-9 & & & & \strut $\textit{acc} \gets \textit{acc} + P_i$\\
-10 & & & & \strut \textbf{se} $\textit{acc} \ge \textit{alvo}$ \textbf{ent\~ao} \textbf{retorne} $i$\\
-11 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut \textbf{fim para}}\\
-12 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut \textbf{retorne} \'ultimo elemento de $A$\quad {\footnotesize\color{cCmt}$\triangleright$\ salvaguarda de arredondamento}}\\
-13 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{fim se}}\\
- & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{fun\c{c}\~ao} \textsc{Registrar}($i$, $f$)}\\
-14 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $\textit{somaFO}_i \gets \textit{somaFO}_i + f$;\ $\textit{cont}_i \gets \textit{cont}_i + 1$\quad {\footnotesize\color{cCmt}$\triangleright$\ acumula a FO obtida com $i$}}\\
- & \multicolumn{4}{@{\hspace{0.8em}}>{\raggedright\arraybackslash}p{\dimexpr\cw+3\lw\relax}@{}}{\strut \textbf{fun\c{c}\~ao} \textsc{Atualizar}()\quad {\footnotesize\color{cCmt}$\triangleright$\ chamada a cada $B$ itera\c{c}\~oes}}\\
-15 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $\textit{Usados} \gets \{\, i \in A : \textit{cont}_i > 0 \,\}$}\\
-16 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{se} $\textit{Usados} \neq \emptyset$ \textbf{ent\~ao}}\\
-17 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut $M_i \gets \textit{somaFO}_i / \textit{cont}_i$, $\forall i \in \textit{Usados}$\quad {\footnotesize\color{cCmt}$\triangleright$\ m'edia de FO por candidato}}\\
-18 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut $\bar{M} \gets$ m\'edia de $M_i$ sobre \textit{Usados}\quad {\footnotesize\color{cCmt}$\triangleright$\ valor neutro}}\\
-19 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut $M_i \gets \bar{M}$, $\forall i \notin \textit{Usados}$\quad {\footnotesize\color{cCmt}$\triangleright$\ nem punido nem premiado}}\\
-20 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut $q_i \gets (1/M_i)^{\delta}$, $\forall i \in A$\quad {\footnotesize\color{cCmt}$\triangleright$\ Eq.~(1)}}\\
-21 & & & \multicolumn{2}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+1\lw\relax}@{}}{\strut $P_i \gets q_i / \sum_{j} q_j$, $\forall i \in A$\quad {\footnotesize\color{cCmt}$\triangleright$\ Eq.~(2) --- normaliza\c{c}\~ao}}\\
-22 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut \textbf{fim se}}\\
-23 & & \multicolumn{3}{@{}>{\raggedright\arraybackslash}p{\dimexpr\cw+2\lw\relax}@{}}{\strut $\textit{somaFO}_i \gets 0$;\ $\textit{cont}_i \gets 0$, $\forall i$\quad {\footnotesize\color{cCmt}$\triangleright$\ zera o hist'orico}}\\
-\end{tabular}\vspace{2pt}\hrule height 1pt\end{minipage}\end{center}
+Como o problema é de \textbf{minimização}, $M_i$ menor $\Rightarrow$ $P_i$ maior. O
+expoente $\delta$ controla a agressividade da preferência; $B$, a frequência do
+recálculo.
 
-\vspace{1em}\noindent\textbf{Par\^ametros e notas (jul/2026).}
+\begin{algorithm}[H]
+\caption{\textsc{SelecaoReativa} --- escolha e recálculo das probabilidades}
+\label{alg:selreativa}
+\KwIn{%
+  \begin{tabular}[t]{@{}l@{\ $=$\ }>{\raggedright\arraybackslash}p{10.5cm}@{}}
+    $A$      & \{conjunto de candidatos (operadores de destruição \emph{ou} de reparo)\}\\
+    $B$      & período de recálculo\\
+    $\delta$ & expoente de intensificação\\
+  \end{tabular}}
+\tcc{Inicialização}
+$P_i \gets 1/|A|$, para todo $i \in A$\Comment*[r]{distribuição inicial uniforme}
+$\textit{somaFO}_i \gets 0$;\ $\textit{cont}_i \gets 0$, para todo $i$\Comment*[r]{histórico do segmento}
+$\textit{pend} \gets A$\Comment*[r]{fila de warm-up}
+\Fn{\FEscolher{}}{
+  \eIf{$\textit{pend} \neq \emptyset$}{
+    \Return elemento aleatório retirado de \textit{pend}\Comment*[r]{warm-up}
+  }{
+    $\textit{alvo} \gets U(0,1)$;\ $\textit{acc} \gets 0$\Comment*[r]{sorteio pela acumulada}
+    \ForEach{$i \in A$}{
+      $\textit{acc} \gets \textit{acc} + P_i$\;
+      \If{$\textit{acc} \ge \textit{alvo}$}{\Return $i$\;}
+    }
+    \Return último elemento de $A$\Comment*[r]{salvaguarda de arredondamento}
+  }
+}
+\Fn{\FRegistrar{$i$, $f$}}{
+  $\textit{somaFO}_i \gets \textit{somaFO}_i + f$;\ $\textit{cont}_i \gets \textit{cont}_i + 1$\Comment*[r]{acumula a FO obtida com $i$}
+}
+\Fn{\FAtualizar{}}{
+  $\textit{Usados} \gets \{\, i \in A : \textit{cont}_i > 0 \,\}$\;
+  \If{$\textit{Usados} \neq \emptyset$}{
+    $M_i \gets \textit{somaFO}_i / \textit{cont}_i$, $\forall i \in \textit{Usados}$\Comment*[r]{média de FO por candidato}
+    $\bar{M} \gets$ média de $M_i$ sobre \textit{Usados}\Comment*[r]{valor neutro}
+    $M_i \gets \bar{M}$, $\forall i \notin \textit{Usados}$\Comment*[r]{nem punido nem premiado}
+    $q_i \gets (1/M_i)^{\delta}$, $\forall i \in A$\Comment*[r]{Eq.~(1)}
+    $P_i \gets q_i / \sum_{j} q_j$, $\forall i \in A$\Comment*[r]{Eq.~(2) --- normalização}
+  }
+  $\textit{somaFO}_i \gets 0$;\ $\textit{cont}_i \gets 0$, $\forall i$\Comment*[r]{zera o histórico}
+}
+\end{algorithm}
+
+\vspace{1em}
+\noindent\textbf{Parâmetros e notas (jul/2026).}
 \begin{itemize}\setlength{\itemsep}{2pt}
-\item \textbf{Duas distribui\c{c}\~oes independentes:} $D$ (16 destrutivos) e $R$ (13 reparos). $B$ (padr\~ao 100) e $\delta$ (padr\~ao 2.0).
-\item \textbf{O que \'e registrado:} a FO da \emph{candidata} $f(s')$, creditada ao destrutivo e ao reparo da itera\c{c}\~ao.
-\item \textbf{\textit{pendentes}:} aulas n\~ao alocadas na solu\c{c}\~ao --- \emph{distintas} de $A$ (removidas pelo destrutivo); recalculadas ap\'os o reparo e efetivadas quando a candidata \'e aceita.
-\item \textbf{Resfriamento:} geom\'etrico $T \gets \max(T_{\min},\gamma T)$ ($\gamma=0.97$, $T_{\min}=0.05$). O \emph{reheat}, presente no c\'odigo, foi \textbf{omitido} deste pseudoc\'odigo (melhoria futura --- ver \texttt{docs/CONTINUACAO\_PROJETO.md}).
-\item \textbf{Nota de implementa\c{c}\~ao (rename pendente):} no c\'odigo, o mecanismo ainda usa \texttt{SelecaoGraspReativa} (classe), \texttt{grasp\_reativo.py} e \texttt{SELECAO\_OPERADOR="grasp\_reativo"}; renomea\c{c}\~ao para \emph{sele\c{c}\~ao reativa} prevista para etapa posterior.
-\item \textbf{Material relacionado:} \texttt{01\_origem\_e\_motivacao.md}, \texttt{02\_mecanica\_selecao\_reativa.md}, \texttt{03\_selecao\_reativa\_no\_projeto.md}.
+  \item \textbf{Duas distribuições independentes:} $D$ (16 destrutivos) e $R$ (13
+    reparos). $B$ (padrão 100) e $\delta$ (padrão 2.0).
+  \item \textbf{O que é registrado:} a FO da \emph{candidata} $f(s')$, creditada ao
+    destrutivo e ao reparo da iteração.
+  \item \textbf{$\mathcal{U}$ (aulas não alocadas):} aulas não alocadas na solução --- \emph{distintas}
+    de $A$ (removidas pelo destrutivo); recalculadas após o reparo e efetivadas quando a
+    candidata é aceita.
+  \item \textbf{Resfriamento:} geométrico $T \gets \max(T_{\min},\gamma T)$ ($\gamma=0.97$,
+    $T_{\min}=0.05$). O \emph{reheat}, presente no código, foi \textbf{omitido} deste
+    pseudocódigo (melhoria futura --- ver \texttt{docs/CONTINUACAO\_PROJETO.md}).
+  \item \textbf{Nota de implementação (rename pendente):} no código, o mecanismo ainda
+    usa \texttt{SelecaoGraspReativa} (classe), \texttt{grasp\_reativo.py} e
+    \texttt{SELECAO\_OPERADOR="grasp\_reativo"}; renomeação para \emph{seleção
+    reativa} prevista para etapa posterior.
+  \item \textbf{Material relacionado:} \texttt{01\_origem\_e\_motivacao.md},
+    \texttt{02\_mecanica\_selecao\_reativa.md}, \texttt{03\_selecao\_reativa\_no\_projeto.md}.
 \end{itemize}
 \end{document}
