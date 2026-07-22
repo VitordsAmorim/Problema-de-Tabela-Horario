@@ -150,13 +150,10 @@ Tudo em `outputs/` (ignorado pelo Git, exceto `outputs/results/`):
 
 | Arquivo / pasta | Finalidade |
 |---|---|
-| `comparativo_instancias.xlsx` | Comparativo cross-instância: 1 linha por `(instância × variante × construtivo)` — FO, hard_ok, alocadas/não-alocadas, custo por soft, FO pós-ALNS e ganho. |
-| `instancias/<inst>/experimento.xlsx` | Detalhe da execução da instância (várias abas). |
 | `instancias/<inst>/horarios.xlsx` | Grades da solução + aba "Análise FO". |
 | `instancias/<inst>/*.pdf` | Grade por sala, por currículo, por professor e análise da FO. |
 | `analises/destrutivos/<inst>__destrutivos.csv` | Eficiência por **destrutivo** (chamadas, aceitos, melhorias, taxa, ganho de FO, peso final). |
 | `analises/reparos/<inst>__reparos.csv` | Idem, por **reparo**. |
-| `analises/avaliacao_operadores.xlsx` | Ranking consolidado de operadores (gerar com `python -m timetable.experiments.avaliacao_operadores_xlsx`). |
 | `solucoes/` | Soluções em TXT geradas pelo runner (antes iam para `data/solucoes_cpp/`, que voltou a ser só insumo de comparação com o C++). |
 | `config_snapshot_ultimo.json` | Snapshot de configuração (reprodutibilidade: flags, parâmetros, hash do commit, hashes das instâncias). |
 | `logs/runs/` | 1 JSON por `(run × instância)`. |

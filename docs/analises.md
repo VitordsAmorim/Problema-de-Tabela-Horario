@@ -531,10 +531,11 @@ Protocolo sugerido:
   não-paramétricos entre variantes.
 - **Instâncias:** as 5 do projeto (toy_UFES, ALG_20232/20241, VIX_20232/20241).
 
-O ponto de partida de código (a portar) está em
-`legacy/analise_sensibilidade/sensibilidade_alns.py`; o README daquele diretório
-detalha o mapa de tradução dos parâmetros/resultados do `alns_kiefer` para o
-`alns_search` de produção.
+O ponto de partida de código (a portar) era
+`legacy/analise_sensibilidade/sensibilidade_alns.py` — **apagado em 15/07/2026**
+na limpeza de artefatos (recuperável no histórico do git). O README de
+`legacy/analise_sensibilidade/` detalha o mapa de tradução dos
+parâmetros/resultados do `alns_kiefer` para o `alns_search` de produção.
 
 ### Referência
 

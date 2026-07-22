@@ -272,26 +272,18 @@ viabilidade (`hard_ok=True`) → menos `nao_alocadas` → menor `FO`.
 
 ### 4.3 Saídas atualizadas pelo ALNS
 
-Por linha de `outputs/comparativo_instancias.xlsx`, aba **"Comparativo
-Instancias"** (uma linha por `(instancia, variante, construtivo)`):
+> **Nota (15/07/2026):** os exports em Excel de log/comparativo
+> (`comparativo_instancias.xlsx`, `experimento.xlsx`,
+> `comparativo_alns_metodos.xlsx`, `avaliacao_operadores.xlsx`,
+> `alns_metricas*.xlsx`) foram **removidos** na limpeza de artefatos —
+> eram saídas não consumidas. As saídas por execução do ALNS hoje são:
 
-- `FO pos-ALNS` — FO após o ALNS aplicado àquele construtivo.
-- `Ganho Abs ALNS` — `FO_inicial − FO_pos`.
-- `Ganho % ALNS` — `(FO_inicial − FO_pos) / FO_inicial × 100`.
-- `ALNS Iters` — iterações efetivamente executadas (pode ser < `iters`
-  se um critério de parada antecipada disparou).
-- `ALNS Aceitos` — movimentos aceitos (melhora + SA-accept).
-- `ALNS MelhBest` — vezes em que o best global foi atualizado.
-- `ALNS Tempo (s)` — duração da chamada do ALNS para aquele par.
-
-Quando o ALNS não é executado para uma linha (modo `focado` ou
-`executar = false` na seção `[alns]` do TOML), essas colunas ficam **vazias**.
-
-Por instância, o `outputs/instancias/<inst>/02_experimento.xlsx`
-continua refletindo o ALNS apenas para o par
-`(variante_ref × guloso_restricao_mrv_lcv)`, para preservar a
-compatibilidade do schema existente (`solucao_alns`, `comparacao_metodos`,
-etc.). Os demais pares contribuem apenas ao comparativo cross-instance.
+- `outputs/logs/runs/<inst>.json` — resumo da execução (FO, ganho,
+  iterações, aceitos, melhorias do best, tempo, por variante × construtivo).
+- `outputs/analises/destrutivos/<inst>__destrutivos.csv` e
+  `outputs/analises/reparos/<inst>__reparos.csv` — eficiência por operador.
+- `outputs/instancias/<inst>/pos_alns/01_horarios.xlsx` + PDFs — solução
+  pós-ALNS para inspeção visual.
 
 ---
 
@@ -322,6 +314,7 @@ etc.). Os demais pares contribuem apenas ao comparativo cross-instance.
 | ~01/07/2026 | Variante `"atual"` renomeada para `"proposto"` (com alias de compat.) | `cli.py`, `experiments/runner.py`, `utils/comparativo_alns_exporter.py`, `config.py`, docs | "atual" superdimensionava a fidelidade a Kiefer (a réplica fiel virou o `alns_kiefer` arquivado); "proposto" = ALNS do projeto |
 | ~01/07/2026 | Contagens corrigidas (16 destrutivos / 13 reparos) e `CATALOGO_REPAIR` completado; linha do modo `"unico"` | `alns.py`, `config.py`, `alns_destroy_ops.py`, `alns_metrics_exporter.py`, `docs/alns.md` | alinhar comentários/catálogos ao portfólio atual |
 | ~01/07/2026 | Análise de sensibilidade + subpacote `alns_kiefer` **arquivados** e desplugados | `legacy/analise_sensibilidade/` (de `scripts/` e `solver/alns_kiefer/`), `config.py`, `docs/analises.md (seção análise de sensibilidade)` | eliminar implementação paralela do código principal; retomar depois sobre o ALNS de produção |
+| 15/07/2026 | **Limpeza de artefatos Excel**: removidos os xlsx não consumidos (`experimento.xlsx`, `comparativo_instancias.xlsx`, `comparativo_alns_metodos.xlsx`, `avaliacao_operadores.xlsx`, `alns_metricas*.xlsx`, `sensibilidade_alns.xlsx`, `comparativo_cpp_vs_python.xlsx`, resultados alpha) e o código gerador (`experiment_exporter.py`, `comparativo_exporter.py`, `comparativo_alns_exporter.py`, `alns_metrics_exporter.py`, `avaliacao_operadores_xlsx.py`, `gerar_xlsx_alns_metrics.py`, `sensibilidade_alns.py`) | `runner.py`, `cli.py`, `instance_readme.py`, `timetable/utils/`, `scripts/`, `legacy/` | diagnóstico mostrou que nenhum código lia esses xlsx; fontes canônicas: JSONs de `logs/runs/` e CSVs de operadores. Mantidos: `01_horarios.xlsx` (avaliação visual) e `catalogo_alns.xlsx` |
 
 ---
 
@@ -338,7 +331,8 @@ Próximos passos (jul/2026), em ordem de prioridade:
   este último já parcialmente coberto pelo estágio 2 do 2-stage).
 - [x] **CSV por reparo** (espelho do CSV de destrutivos) para avaliar genéricos × soft-específicos — **feito** (`experiments/reparos_stats.py`; `outputs/analises/reparos/`).
 - [x] **Aba de avaliação no Excel** a partir dos CSVs (ranking de eficiência por operador) — **feito**
-  (`experiments/avaliacao_operadores_xlsx.py` → `outputs/analises/avaliacao_operadores.xlsx`; detalhe + ranking p/ destrutivos e reparos).
+  (~01/07/2026), mas **removido em 15/07/2026** na limpeza de artefatos: a planilha
+  não era consumida; os CSVs de `outputs/analises/{destrutivos,reparos}/` são a fonte.
 - [ ] **Comparar os 3 modos de seleção** (`roleta_pesos` × `uniforme` × `grasp_reativo`)
   sob mesmo tempo/seed, múltiplas sementes e testes não-paramétricos (Wilcoxon / Friedman+Nemenyi).
 - [ ] **GRASP com α reativo no construtivo** (`fo_elite` com α reativo) — módulo `grasp_reativo_search` + hook.

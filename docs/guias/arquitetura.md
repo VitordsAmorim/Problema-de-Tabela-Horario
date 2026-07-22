@@ -689,11 +689,11 @@ Desde 2026-07-15, os parametros de execucao nao ficam mais hardcoded no topo do 
 
 ### 18.2 Montagem canonica do contexto (`experiments/pipeline.py`)
 
-O modulo `timetable/experiments/pipeline.py` define `ContextoPipeline` e a funcao `montar_contexto()`, que e a montagem canonica do problema: parse → `expandir_aulas` → dominios → cache hard → `Avaliador`, com `PESOS_SOFT_PADRAO` centralizado. Runner, app Streamlit (`app/pages/3_Executar.py`) e scripts (`baseline_pre_unificacao.py`, `gerar_pdf_alns.py`, `gerar_xlsx_alns_metrics.py`) usam essa mesma funcao, eliminando montagens duplicadas e divergentes.
+O modulo `timetable/experiments/pipeline.py` define `ContextoPipeline` e a funcao `montar_contexto()`, que e a montagem canonica do problema: parse → `expandir_aulas` → dominios → cache hard → `Avaliador`, com `PESOS_SOFT_PADRAO` centralizado. Runner e scripts (`baseline_pre_unificacao.py`, `gerar_pdf_alns.py`, `gerar_xlsx_alns_metrics.py`) usam essa mesma funcao, eliminando montagens duplicadas e divergentes.
 
 ### 18.3 Interface comum de solver (`solver/base.py` e o registro SOLVERS)
 
-`timetable/solver/base.py` define a dataclass `ResultadoSolver` e o registro `SOLVERS` com tres entradas: `"alns_proposto"`, `"alns_sbpo"` e `"tabu"`. Cada entrada e um adaptador com assinatura uniforme `(sol, ctx, *, params, rng, **extras)`. O runner itera sobre o registro em vez de fazer branch por string, e o app usa o mesmo registro. Um novo metodo de melhoria entra no pipeline registrando um adaptador em `SOLVERS`.
+`timetable/solver/base.py` define a dataclass `ResultadoSolver` e o registro `SOLVERS` com tres entradas: `"alns_proposto"`, `"alns_sbpo"` e `"tabu"`. Cada entrada e um adaptador com assinatura uniforme `(sol, ctx, *, params, rng, **extras)`. O runner itera sobre o registro em vez de fazer branch por string. Um novo metodo de melhoria entra no pipeline registrando um adaptador em `SOLVERS`.
 
 ### 18.4 Suite de testes (`tests/`)
 

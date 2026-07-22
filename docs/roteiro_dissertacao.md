@@ -55,8 +55,8 @@ Boa parte da infraestrutura já existe (não precisa reconstruir):
 - **3 modos de seleção** (`SELECAO_OPERADOR`): `roleta_pesos`, `uniforme`,
   `grasp_reativo`.
 - **Variante SBPO** (`alns_sbpo.py`) para comparação metodológica (hoje desligada).
-- **Instrumentação:** CSV por destrutivo e por reparo; planilha de avaliação/ranking
-  de operadores (`avaliacao_operadores_xlsx.py`).
+- **Instrumentação:** CSV por destrutivo e por reparo
+  (`outputs/analises/{destrutivos,reparos}/`).
 - **Reprodutibilidade:** seeds, `config_snapshot`, hashes de instância.
 
 Pendências de método já mapeadas em `docs/CONTINUACAO_PROJETO.md` §5: comparar os

@@ -273,8 +273,7 @@ ver [decisoes_em_aberto.md](#decisões-em-aberto).
 - `qtd_alocadas`
 - `qtd_nao_alocadas`
 
-Fonte: `ExperimentLogger`, `run_logger.py`, `experiment_exporter.py` em
-`timetable/utils/`.
+Fonte: `ExperimentLogger` e `run_logger.py` em `timetable/utils/`.
 
 #### Alocacao
 

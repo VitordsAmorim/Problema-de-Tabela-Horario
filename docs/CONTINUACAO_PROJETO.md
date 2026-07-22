@@ -201,9 +201,7 @@ regressão bit-a-bit do ALNS na toy_UFES).
 - `timetable/solver/reparos/` — reparos soft-específicos.
 - `timetable/experiments/destrutivos_stats.py` — CSV de eficiência por destrutivo.
 - `timetable/experiments/reparos_stats.py` — CSV de eficiência por reparo (espelho).
-- `timetable/experiments/avaliacao_operadores_xlsx.py` — planilha de ranking (destrutivos + reparos).
 - `timetable/experiments/runner.py` — orquestra os experimentos.
-- `timetable/utils/comparativo_exporter.py` — `comparativo_instancias.xlsx` (tem a coluna de sobrecarga agora).
 - `legacy/analise_sensibilidade/` — análise de sensibilidade + `alns_kiefer` (arquivados; ver README de lá).
 - `legacy/evaluation_janelas/` — variantes v1/v2 da soft `janelas_professor` (arquivadas; só a v3 em produção).
 - `tests/` — suíte pytest (parser, modelo, regressão de FO na toy_UFES, registro SOLVERS).
@@ -240,13 +238,9 @@ regressão bit-a-bit do ALNS na toy_UFES).
    `outputs/analises/reparos/<instancia>__reparos.csv`
    (`timetable/experiments/reparos_stats.py`).
 3. ~~**Aba de avaliação no Excel** a partir dos CSVs de destrutivos (ranking de
-   eficiência: chamadas × ganho de FO × taxa de melhora × peso final); depois a
-   mesma coisa para reparos.~~ **Feito** (~01/07/2026):
-   `timetable/experiments/avaliacao_operadores_xlsx.py` gera
-   `outputs/analises/avaliacao_operadores.xlsx` com abas de detalhe + ranking
-   para destrutivos e reparos (escore = média min-max de ganho_fo_total,
-   taxa_melhora_pct e peso_final; pesos ajustáveis em `PESOS_ESCORE`). Rodar:
-   `python -m timetable.experiments.avaliacao_operadores_xlsx`. As abas de reparo
-   preenchem quando existirem os CSVs de `outputs/analises/reparos/`.
+   eficiência); depois a mesma coisa para reparos.~~ **Feito** (~01/07/2026) e
+   **removido em 15/07/2026** na limpeza de artefatos Excel (planilha não
+   consumida; script `avaliacao_operadores_xlsx.py` apagado — recuperável no git
+   se necessário). Fonte canônica: CSVs de `outputs/analises/{destrutivos,reparos}/`.
 4. **Comparar os 3 modos de seleção** (`roleta_pesos` × `uniforme` ×
    `grasp_reativo`) sob **mesmo tempo/seed**, com múltiplas 
