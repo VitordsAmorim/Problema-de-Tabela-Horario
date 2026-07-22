@@ -44,8 +44,9 @@ executar_tabu_hibrido = false
 # Salva 1 JSON por instancia em outputs/logs/runs/.
 enable_run_logs = true
 
-# PDFs/XLSX de horarios, grades e analise_fo (por instancia).
-gerar_pdfs_horarios = true
+# XLSX de horarios, grades e analise_fo por instancia (Salas, Curriculos,
+# Professores, Analise FO). Substitui a antiga exportacao em PDF.
+gerar_xlsx_horarios = true
 
 # ──────────────────────────────────────────────────────────────────────────────
 # [construtivos] — quais heuristicas construtivas rodar (true/false)
@@ -99,6 +100,7 @@ modo = "unico"
 # Chaves validas: as mesmas de PARAMETROS_ALNS, PARAMETROS_ALNS_SBPO e
 # PARAMETROS_TABU em timetable/solver/config.py (chave desconhecida = erro).
 [parametros.alns]
+tempo_max_s = 120  # 2min (override temporario para testes rapidos; default do codigo = 300)
 
 [parametros.alns_sbpo]
 

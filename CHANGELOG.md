@@ -344,3 +344,33 @@ FO best permanece **5.0** (ótimo da instância); convergência mais rápida:
 **143 → 109 iterações**. Construtivo guloso inalterado (FO 26.0, seed 7).
 Testes atualizados em `tests/test_regressao_fo.py` e
 `tests/test_solver_interface.py`.
+
+### Limpeza de artefatos Excel — saídas não consumidas removidas (2026-07-15)
+
+**Decisão:** diagnóstico completo dos 24 `.xlsx` do repositório mostrou que
+nenhum código lia planilha alguma como *input* — todo Excel era saída pura, e
+boa parte estava desatualizada em relação ao solver (ex.: `alns_metricas*.xlsx`
+ainda listava os reparos `2stage_mean_*`, removidos em `c3aa67a`).
+
+**Removidos (dados):** `experimento.xlsx` (5 instâncias),
+`comparativo_instancias.xlsx`, `avaliacao_operadores.xlsx`,
+`alns_metricas*.xlsx` (3), `sensibilidade_alns.xlsx`,
+`comparativo_cpp_vs_python.xlsx` e a pasta `analise_alpha_fo_elite/`.
+
+**Removidos (código gerador):** `utils/experiment_exporter.py`,
+`utils/comparativo_exporter.py`, `utils/comparativo_alns_exporter.py`,
+`utils/alns_metrics_exporter.py`, `experiments/avaliacao_operadores_xlsx.py`,
+`scripts/gerar_xlsx_alns_metrics.py`,
+`legacy/analise_sensibilidade/sensibilidade_alns.py`; blocos correspondentes
+em `runner.py`/`cli.py` e a linha do `02_experimento.xlsx` em
+`instance_readme.py`. Tudo recuperável no histórico do git.
+
+**Mantidos:** `outputs/instancias/<inst>/{melhor_construtivo,pos_alns}/01_horarios.xlsx`
+(avaliação visual das soluções), `docs/guias/catalogo_alns.xlsx`
+(regenerado por `scripts/gerar_catalogo_alns.py`),
+`scripts/comparativo_cpp_python.py` (regenera o comparativo quando necessário)
+e o notebook `avaliacao_alpha_fo_elite.ipynb`.
+
+**Fontes canônicas de resultados a partir de agora:** JSONs de
+`outputs/logs/runs/` (resumo por run × instância) e CSVs de
+`outputs/analises/{destrutivos,reparos}/` (eficiência por operador).

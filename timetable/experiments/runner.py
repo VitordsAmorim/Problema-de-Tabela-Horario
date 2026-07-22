@@ -40,19 +40,13 @@ from timetable.solver.config import (
     PARAMETROS_TABU,
 )
 from timetable.solver.construtivo import construir_solucao
-from timetable.utils.comparativo_exporter import construir_linha_comparativo
-from timetable.utils.experiment_exporter import exportar_experimento_xlsx
 from timetable.utils.experiment_logger import ExperimentLogger
 from timetable.utils.instance_readme import escrever_readme_instancia
 from timetable.utils.metrics import Timer
 from timetable.utils.run_logger import salvar_run_summary
 from timetable.utils.solution_writer import salvar_solucao_txt
 from timetable.visualization.construction_html import gerar_html_construcao
-from timetable.visualization.export_pipeline import exportar_excel_horarios, exportar_pdfs
-from timetable.visualization.export_softs_pdf import (
-    exportar_pdf_analise_fo,
-    exportar_pdf_comparativo_alns,
-)
+from timetable.visualization.export_pipeline import exportar_excel_horarios
 from timetable.visualization.prints_soft import print_softs_todas
 
 
@@ -77,7 +71,7 @@ class ExperimentConfig:
     executar_tabu_hibrido: bool
     executar_alns: bool
     enable_run_logs: bool
-    gerar_pdfs_horarios: bool
+    gerar_xlsx_horarios: bool
     alns_modo: str = "todos"
     # Qual implementação de ALNS executar quando ``executar_alns=True``:
     #   "sbpo"  → ALNS fiel ao artigo SBPO 2024 (timetable.solver.alns_sbpo).
@@ -371,11 +365,10 @@ def run_instance(
     seed_utilizada: int,
     construtivos_a_executar: List[str],
     config: "ExperimentConfig",
-) -> List[dict]:
+) -> None:
     """
-    Executa o pipeline completo para UMA instancia. Gera todos os artefatos
-    (XLSX detalhado, TXT, JSON, opcionalmente PDFs) e retorna a lista de
-    linhas para o consolidador cross-instance.
+    Executa o pipeline completo para UMA instancia. Gera os artefatos
+    (TXT, JSON de resumo, opcionalmente PDFs e horarios.xlsx).
     """
     nome_instancia = caminho_instancia.stem
     percentual_elite = args.elite
@@ -394,7 +387,7 @@ def run_instance(
 
     dir_logs = raiz / "outputs" / "logs"
     dir_logs.mkdir(parents=True, exist_ok=True)
-    # Pasta unica por instancia: aglutina experimento.xlsx, horarios.xlsx e PDFs.
+    # Pasta unica por instancia: aglutina horarios.xlsx e PDFs.
     dir_instancia = raiz / "outputs" / "instancias" / nome_instancia
     dir_instancia.mkdir(parents=True, exist_ok=True)
 
@@ -463,9 +456,6 @@ def run_instance(
 
     # ── Loop principal: variantes x construtivos ────────────────────────────
     todos_resultados: Dict[str, Dict[str, Dict[str, Any]]] = {}
-    linhas_comparativo: List[dict] = []
-    # Comparativo entre os dois ALNS (preenchido apenas no modo "ambos").
-    linhas_comparativo_metodos: List[dict] = []
 
     alns_modo_norm = (config.alns_modo or "todos").lower().strip()
     if alns_modo_norm not in ("todos", "focado", "unico"):
@@ -630,7 +620,7 @@ def run_instance(
 
     # ╔══════════════════════════════════════════════════════════════╗
     # ║  PASSO 2 — Executar ALNS nos alvos e construir               ║
-    # ║  todos_resultados / linhas_comparativo.                      ║
+    # ║  todos_resultados.                                           ║
     # ╚══════════════════════════════════════════════════════════════╝
     for variante in config.variantes_janelas:
         avaliador_v = avaliadores_v[variante]
@@ -745,31 +735,6 @@ def run_instance(
                     "res_pos_alns": alns_pacote["res_pos_alns"],
                 }
 
-                # Linha de comparação direta entre os dois métodos (só "ambos").
-                if modo_ambos:
-                    ps = pacotes_por_variante["sbpo"]
-                    pa = pacotes_por_variante["proposto"]
-                    linhas_comparativo_metodos.append(
-                        {
-                            "instancia": caminho_instancia.name,
-                            "variante": variante,
-                            "construtivo": nome_c,
-                            "fo_inicial": float(res_c.objetivo),
-                            "sbpo_fo": ps["fo_depois"],
-                            "sbpo_ganho": ps["fo_antes"] - ps["fo_depois"],
-                            "sbpo_iters": ps["iters"],
-                            "sbpo_aceitos": ps["aceitos"],
-                            "sbpo_melhorias_best": ps["melhorias_best"],
-                            "sbpo_tempo_s": ps["tempo_s"],
-                            "proposto_fo": pa["fo_depois"],
-                            "proposto_ganho": pa["fo_antes"] - pa["fo_depois"],
-                            "proposto_iters": pa["iters"],
-                            "proposto_aceitos": pa["aceitos"],
-                            "proposto_melhorias_best": pa["melhorias_best"],
-                            "proposto_tempo_s": pa["tempo_s"],
-                        }
-                    )
-
             todos_resultados[variante][nome_c] = {
                 "sol": sol_c,
                 "res": res_c,
@@ -778,37 +743,6 @@ def run_instance(
                 "falhas": pacote["falhas"],
                 "alns": alns_info_linha,
             }
-
-            linhas_comparativo.append(
-                construir_linha_comparativo(
-                    nome_instancia=caminho_instancia.name,
-                    variante=variante,
-                    construtivo=nome_c,
-                    res=res_c,
-                    aulas_alocadas=alocadas_c,
-                    nao_alocadas=nao_alocadas_c,
-                    total_aulas=total_aulas,
-                    n_falhas=len(pacote["falhas"]),
-                    tempo_s=tempo_c,
-                    n_explosoes_tentadas=pacote["n_exp_tent"],
-                    n_explosoes_sucesso=pacote["n_exp_suc"],
-                    alns_info=alns_info_linha,
-                )
-            )
-
-    # ── Comparativo entre os dois ALNS (apenas no modo "ambos") ─────────────
-    if (config.alns_variante or "").lower().strip() == "ambos" and linhas_comparativo_metodos:
-        from timetable.utils.comparativo_alns_exporter import (
-            exportar_comparativo_alns_metodos,
-            imprimir_comparativo_alns_metodos,
-        )
-
-        imprimir_comparativo_alns_metodos(linhas_comparativo_metodos)
-        path_cmp_alns = exportar_comparativo_alns_metodos(
-            linhas=linhas_comparativo_metodos,
-            caminho_saida=dir_instancia / "comparativo_alns_metodos.xlsx",
-        )
-        print(f"\nComparativo ALNS (sbpo x atual): {path_cmp_alns}")
 
     # ── Variante de referencia (primeira da lista) ──────────────────────────
     variante_ref = config.variantes_janelas[0]
@@ -881,8 +815,7 @@ def run_instance(
     # ── ALNS ────────────────────────────────────────────────────────────────
     # O ALNS agora é executado DENTRO do loop principal (uma vez por par
     # variante × construtivo) — modo amplo — ou apenas no melhor construtivo
-    # por variante — modo focado, conforme config.alns_modo. As métricas são
-    # integradas a cada linha via construir_linha_comparativo(..., alns_info=...).
+    # por variante — modo focado, conforme config.alns_modo.
     # Ver _executar_alns_em_construtivo() acima.
 
     # ── Resumo executivo (melhor construtivo na variante de referencia) ─────
@@ -921,23 +854,15 @@ def run_instance(
         dir_saida=raiz / "outputs" / "solucoes",
     )
 
-    # ── Exportacao PDF (opcional, controlada por config.gerar_pdfs_horarios) ──────
-    if config.gerar_pdfs_horarios:
+    # ── Exportacao XLSX (opcional, controlada por config.gerar_xlsx_horarios) ─────
+    if config.gerar_xlsx_horarios:  # exporta apenas XLSX (PDFs removidos)
         experimento.iniciar_etapa(
-            "exportacao_pdfs_melhor_construtivo", objetivo_antes=melhor_info["res"].objetivo
+            "exportacao_xlsx_melhor_construtivo", objetivo_antes=melhor_info["res"].objetivo
         )
-        timer.start("Exportando PDFs (melhor construtivo)")
+        timer.start("Exportando XLSX (melhor construtivo)")
 
         # ── Pasta 1: melhor resultado dos construtivos ───────────────────────
         dir_melhor = dir_instancia / "melhor_construtivo"
-        exportar_pdfs(problema, aulas, melhor_info["sol"], dir_melhor)
-        exportar_pdf_analise_fo(
-            res=melhor_info["res"],
-            pesos_soft=pesos_soft,
-            dir_pdf=dir_melhor,
-            nome_construtivo=melhor_nome,
-            variante_janelas=variante_ref,
-        )
         exportar_excel_horarios(
             problema,
             aulas,
@@ -967,14 +892,6 @@ def run_instance(
 
         if alns_sol is not None:
             dir_alns = dir_instancia / "pos_alns"
-            exportar_pdfs(problema, aulas, alns_sol, dir_alns)
-            exportar_pdf_analise_fo(
-                res=alns_res,
-                pesos_soft=pesos_soft,
-                dir_pdf=dir_alns,
-                nome_construtivo=f"alns_{alns_nome_c}",
-                variante_janelas=alns_variante,
-            )
             exportar_excel_horarios(
                 problema,
                 aulas,
@@ -986,29 +903,11 @@ def run_instance(
                 nome_construtivo=f"alns_{alns_nome_c}",
                 variante_janelas=alns_variante,
             )
-            exportar_pdf_comparativo_alns(
-                res_antes=melhor_info["res"],
-                res_depois=alns_res,
-                pesos_soft=pesos_soft,
-                nome_construtivo=melhor_nome,
-                variante_janelas=variante_ref,
-                dir_saida=dir_instancia,
-            )
 
-        timer.stop("Exportando PDFs (melhor construtivo)")
+        timer.stop("Exportando XLSX (melhor construtivo)")
         experimento.finalizar_etapa(
-            "exportacao_pdfs_melhor_construtivo", objetivo_depois=melhor_info["res"].objetivo
+            "exportacao_xlsx_melhor_construtivo", objetivo_depois=melhor_info["res"].objetivo
         )
-
-    # ── Exportacao XLSX detalhado da instancia ──────────────────────────────
-    experimento.iniciar_etapa("exportacao_xlsx")
-    path_xlsx = exportar_experimento_xlsx(
-        experimento,
-        dir_instancia,
-        caminho_arquivo=dir_instancia / "experimento.xlsx",
-        max_arquivos=1,
-    )
-    experimento.finalizar_etapa("exportacao_xlsx")
 
     # ── Resumo no terminal ──────────────────────────────────────────────────
     print(f"\n--- RESULTADO ({nome_instancia}) ---")
@@ -1088,5 +987,3 @@ def run_instance(
         payload=summary,
         enabled=config.enable_run_logs,
     )
-
-    return linhas_comparativo

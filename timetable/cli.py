@@ -14,18 +14,14 @@ construtivos, ALNS, overrides de parametros de solver). Ordem de precedencia:
 
     defaults do codigo  <  arquivo TOML  <  argumentos de CLI
 
-  - Sem argumento posicional: executa para todas as instancias configuradas
-    e ao final gera o arquivo consolidado outputs/comparativo_instancias.xlsx.
+  - Sem argumento posicional: executa para todas as instancias configuradas.
   - Com argumento posicional: executa apenas para a instancia informada
-    (modo override, util para testes rapidos). Nesse modo o XLSX consolidado
-    nao e gerado (so faz sentido com varias instancias).
+    (modo override, util para testes rapidos).
 
 Layout de saidas (outputs/):
   outputs/
-    comparativo_instancias.xlsx     # cross-instance (multi-instancia)
     config_snapshot_ultimo.json     # snapshot de configuracao do ultimo run
     instancias/<nome_instancia>/    # artefatos POR instancia
-        experimento.xlsx            # detalhe da execucao (multiplas abas)
         horarios.xlsx               # grades + aba "Analise FO"
         analise_fo.pdf
         horarios_por_sala.pdf
@@ -57,7 +53,6 @@ from typing import Any, Dict, List, Optional
 from timetable.experiments.config_io import carregar_config_experimento
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.solver.config import PARAMETROS_EXPLOSAO
-from timetable.utils.comparativo_exporter import exportar_comparativo_instancias
 from timetable.utils.config_snapshot import criar_config_snapshot, salvar_config_snapshot
 from timetable.utils.logging_setup import setup_logging
 from timetable.utils.random_utils import configurar_seed
@@ -321,7 +316,7 @@ def main() -> None:
         executar_tabu_hibrido=bool(exec_cfg["executar_tabu_hibrido"]),
         executar_alns=executar_alns,
         enable_run_logs=bool(exec_cfg["enable_run_logs"]),
-        gerar_pdfs_horarios=bool(exec_cfg["gerar_pdfs_horarios"]),
+        gerar_xlsx_horarios=bool(exec_cfg["gerar_xlsx_horarios"]),
         alns_modo=alns_modo,
         alns_variante=alns_variante,
         parametros_tabu=parametros["tabu"],
@@ -359,7 +354,7 @@ def main() -> None:
             "ALNS_MODO": alns_modo,
             "ALNS_VARIANTE": alns_variante,
             "ENABLE_RUN_LOGS": exec_cfg["enable_run_logs"],
-            "GERAR_PDFS_HORARIOS": exec_cfg["gerar_pdfs_horarios"],
+            "GERAR_XLSX_HORARIOS": exec_cfg["gerar_xlsx_horarios"],
         },
         solver_params={
             # Parametros EFETIVOS (defaults de solver/config.py + overrides
@@ -382,9 +377,8 @@ def main() -> None:
 
     t_inicio_total = time.perf_counter()
 
-    todas_linhas: List[dict] = []
     for caminho in instancias_a_executar:
-        linhas_inst = run_instance(
+        run_instance(
             caminho_instancia=caminho,
             run_id=run_id,
             args=args,
@@ -393,17 +387,6 @@ def main() -> None:
             construtivos_a_executar=construtivos_a_executar,
             config=cfg,
         )
-        todas_linhas.extend(linhas_inst)
-
-    # XLSX consolidado cross-instance — apenas no modo lista (>= 2 instancias)
-    if args.instancia is None and len(instancias_a_executar) >= 2:
-        path_consolidado = exportar_comparativo_instancias(
-            linhas=todas_linhas,
-            caminho_saida=dir_outputs / "comparativo_instancias.xlsx",
-            construtivos_ativos=construtivos_a_executar,
-            variantes_ativas=variantes_janelas,
-        )
-        print(f"\nComparativo consolidado: {path_consolidado}")
 
     tempo_total_min = (time.perf_counter() - t_inicio_total) / 60
     alns_desc = f"ALNS={alns_modo}" if executar_alns else "ALNS=desligado"

@@ -55,7 +55,6 @@ outputs/experimentos/
 outputs/logs/
 outputs/horarios_pdf/
 outputs/visualizacao_construcao/
-outputs/app/
 outputs/comparativo_cpp_vs_python.xlsx
 
 # Saidas geradas por instancia (parser construtivo)

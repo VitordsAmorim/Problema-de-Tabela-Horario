@@ -133,7 +133,6 @@ def escrever_readme_instancia(
     linhas.append(
         "- `01_horarios.xlsx` — grades visuais (Salas / Currículos / Professores) + aba **Análise FO**"
     )
-    linhas.append("- `02_experimento.xlsx` — log estruturado da execução (múltiplas abas)")
     linhas.append("- `03_analise_fo.pdf` — análise da função objetivo em PDF")
     linhas.append("- `04_horarios_por_sala.pdf` — grade por sala/laboratório")
     linhas.append("- `05_grades_curriculos.pdf` — grade por currículo")

@@ -53,9 +53,9 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
         # Antigas EXECUTAR_TABU_PURO / EXECUTAR_TABU_HIBRIDO.
         "executar_tabu_puro": False,
         "executar_tabu_hibrido": False,
-        # Antigas ENABLE_RUN_LOGS / GERAR_PDFS_HORARIOS.
+        # Antigas ENABLE_RUN_LOGS / GERAR_PDFS_HORARIOS (renomeada p/ XLSX).
         "enable_run_logs": True,
-        "gerar_pdfs_horarios": True,
+        "gerar_xlsx_horarios": True,  # exporta XLSX de horarios por instancia
     },
     "construtivos": {
         # Antigas flags EXECUTAR_* dos construtivos.
