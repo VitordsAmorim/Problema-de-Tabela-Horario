@@ -1,13 +1,13 @@
 {
-  "run_id": "20260715_205924_388589_seed42",
-  "timestamp": "2026-07-15T20:59:24",
+  "run_id": "20260715_220526_665342_seed42",
+  "timestamp": "2026-07-15T22:05:26",
   "seed": 42,
   "cli_args": {
     "instancia": "data/instances/toy_UFES.ctt",
     "config": null,
     "instancias_cli": null,
-    "construtivos": null,
-    "alns_variante": null,
+    "construtivos": "guloso_restricao_mrv_lcv",
+    "alns_variante": "nenhum",
     "alns_modo": null,
     "seed": 42,
     "elite": 0.5,
@@ -16,10 +16,7 @@
     "log_level": "INFO"
   },
   "construtivos_a_executar": [
-    "guloso_restricao_mrv_lcv",
-    "aleatorio",
-    "fo_gulosa_cpp",
-    "fo_elite"
+    "guloso_restricao_mrv_lcv"
   ],
   "cli_constants": {
     "INSTANCIAS": [
@@ -33,12 +30,12 @@
       "v3"
     ],
     "EXECUTAR_GULOSO_RESTRICAO_MRV_LCV": true,
-    "EXECUTAR_ALEATORIO": true,
-    "EXECUTAR_FO_GULOSA_CPP": true,
-    "EXECUTAR_FO_ELITE": true,
+    "EXECUTAR_ALEATORIO": false,
+    "EXECUTAR_FO_GULOSA_CPP": false,
+    "EXECUTAR_FO_ELITE": false,
     "EXECUTAR_TABU_PURO": false,
     "EXECUTAR_TABU_HIBRIDO": false,
-    "EXECUTAR_ALNS": true,
+    "EXECUTAR_ALNS": false,
     "ALNS_MODO": "unico",
     "ALNS_VARIANTE": "proposto",
     "ENABLE_RUN_LOGS": true,
@@ -86,7 +83,7 @@
       "reward_reject": 0.5,
       "peso_minimo": 0.0,
       "max_iters_sem_melhoria": 500,
-      "tempo_max_s": 300,
+      "tempo_max_s": 120,
       "worst_sample_size": 12,
       "debug": false,
       "debug_intervalo": 10,
@@ -150,18 +147,25 @@
     }
   },
   "git": {
-    "commit": "c1216a5a736a3b0cf582f5473b403b12148a5d62",
-    "commit_short": "c1216a5",
+    "commit": "731293c7b4ef796be833be80bc802e1266e0bd9d",
+    "commit_short": "731293c",
     "branch": "main",
     "dirty": true,
     "arquivos_modificados": [
       "M .gitignore",
-      " M app/components/estado.py",
-      " M app/pages/2_Configurar.py",
-      " M app/pages/3_Executar.py",
-      " M app/pages/5_Analise_FO.py",
-      " D dissertacao_mestrado.zip",
-      " M legacy/README.md",
+      " M CHANGELOG.md",
+      "D  app/.streamlit/config.toml",
+      "D  app/components/__init__.py",
+      "D  app/components/estado.py",
+      "D  app/components/grade_html.py",
+      "D  app/main.py",
+      "D  app/pages/1_Instancia.py",
+      "D  app/pages/2_Configurar.py",
+      "D  app/pages/3_Executar.py",
+      "D  app/pages/4_Horarios.py",
+      "D  app/pages/5_Analise_FO.py",
+      " M config/experimento.toml",
+      " M docs/guias/arquitetura.md",
       " M outputs/analises/destrutivos/ALG_20232__destrutivos.csv",
       " M outputs/analises/destrutivos/ALG_20241__destrutivos.csv",
       " M outputs/analises/destrutivos/VIX_20232__destrutivos.csv",
@@ -175,53 +179,8 @@
       " M outputs/config_snapshot_ultimo.json",
       " M pyproject.toml",
       " M requirements.txt",
-      " M scripts/baseline_pre_unificacao.py",
-      " M scripts/gerar_pdf_alns.py",
-      " M scripts/gerar_xlsx_alns_metrics.py",
-      " M timetable/cli.py",
-      " M timetable/constraints/hard_checks.py",
-      " M timetable/constraints/hard_preprocess.py",
-      " M timetable/domain/dominio.py",
-      " M timetable/domain/recursos.py",
-      " M timetable/domain/slots.py",
-      " M timetable/evaluation/avaliador.py",
-      " D timetable/evaluation/janelas_professor.py",
-      " D timetable/evaluation/janelas_professor_v2.py",
-      " M timetable/evaluation/optativas_turno.py",
-      " M timetable/expansion/expandir_aulas.py",
-      " M timetable/experiments/runner.py",
-      " D timetable/models/instance.py",
-      " M timetable/parsing/parser_ctt.py",
-      " M timetable/solution/operacoes.py",
-      " M timetable/solver/alns.py",
-      " M timetable/solver/alns_destroy_ops.py",
-      " M timetable/solver/alns_sbpo.py",
-      " M timetable/solver/busca_local.py",
-      " M timetable/solver/candidatos.py",
-      " M timetable/solver/config.py",
-      " M timetable/solver/construtivo.py",
-      " M timetable/solver/explosao.py",
-      " M timetable/solver/moves.py",
-      " M timetable/solver/relocate.py",
-      " M timetable/solver/reparos/soft.py",
-      " M timetable/solver/ruin_recriate.py",
-      " M timetable/solver/tabu_search.py",
-      " M timetable/utils/alns_metrics_exporter.py",
-      " M timetable/utils/experiment_logger.py",
-      " M timetable/visualization/analise_fo_xlsx.py",
-      " M timetable/visualization/export_pipeline.py",
-      " M timetable/visualization/export_softs_pdf.py",
-      "?? Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.pdf",
-      "?? Artigo_Dissertacao/dissertacao_mestrado/build/",
-      "?? Artigo_Dissertacao/dissertacao_mestrado/figuras/fig-intro-exemplosideways-eps-converted-to.pdf",
-      "?? Artigo_Dissertacao/dissertacao_mestrado/figuras/fig-intro-nemologo-eps-converted-to.pdf",
-      "?? config/",
-      "?? legacy/evaluation_janelas/",
-      "?? tests/",
-      "?? timetable/experiments/config_io.py",
-      "?? timetable/experiments/pipeline.py",
-      "?? timetable/models/problema.py",
-      "?? timetable/solver/base.py"
+      " M timetable/experiments/pipeline.py",
+      " M timetable/experiments/runner.py"
     ]
   },
   "ambiente": {
@@ -235,11 +194,18 @@
     "config_toml": {
       "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\config\\experimento.toml",
       "overrides_parametros": {
-        "alns": {},
+        "alns": {
+          "tempo_max_s": 120
+        },
         "alns_sbpo": {},
         "tabu": {}
       }
     },
-    "overrides_cli": {}
+    "overrides_cli": {
+      "alns_variante": "nenhum",
+      "construtivos": [
+        "guloso_restricao_mrv_lcv"
+      ]
+    }
   }
 }
