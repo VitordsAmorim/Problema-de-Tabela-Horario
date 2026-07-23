@@ -67,12 +67,12 @@ recalculadas a cada $B$ iterações. São dois algoritmos: (1) o laço do ALNS, 
 \KwOut{$s^{*}$ = melhor solução encontrada}
 $s \gets s_0$;\quad $s^{*}\gets s_0$;\quad $f^{*}\gets f(s_0)$\Comment*[r]{corrente, melhor global e sua FO}
 $T \gets T_0$\Comment*[r]{temperatura do Simulated Annealing}
-$P^{D} \gets \textsc{SelecaoReativa}(D,B,\delta)$\Comment*[r]{distr.\ reativa dos destrutivos}
-$P^{R} \gets \textsc{SelecaoReativa}(R,B,\delta)$\Comment*[r]{distr.\ independente dos reparos}
+$P^{D} \gets \textsc{SelecaoReativa}(D,B,\delta)$\Comment*[r]{distr. de probabilidade dos operadores de destruição}
+$P^{R} \gets \textsc{SelecaoReativa}(R,B,\delta)$\Comment*[r]{distr. de probabilidade dos operadores de reparo}
 $i \gets 1$\;
 \While{\textit{critério de parada} não satisfeito}{
-  $d \gets P^{D}.\textsc{Escolher}()$\Comment*[r]{warm-up ou sorteio por $P_i$}
-  $r \gets P^{R}.\textsc{Escolher}()$\Comment*[r]{idem para o reparo}
+  $d \gets P^{D}.\textsc{Escolher}()$\Comment*[r]{exploração inicial ou sorteio por $P_i$}
+  $r \gets P^{R}.\textsc{Escolher}()$\Comment*[r]{exploração inicial ou sorteio por $P_i$}
   $k \gets$ número de aulas a remover\Comment*[r]{fração de $|s|$}
   $s' \gets$ cópia de $s$\Comment*[r]{a corrente só muda se aceita}
   $(s',A) \gets d(s',k)$\Comment*[r]{remove $k$ aulas (as fixas nunca)}
@@ -83,7 +83,7 @@ $i \gets 1$\;
   \If{$i \bmod B = 0$}{
     $P^{D}.\textsc{Atualizar}()$;\quad $P^{R}.\textsc{Atualizar}()$\Comment*[r]{recalcula $P_i$ (Eqs.~1/2)}
   }
-  sortear $u \gets U(0,1)$\Comment*[r]{$u$ uniforme em $[0,1]$}
+  sortear $u \gets U(0,1)$\Comment*[r]{$u$ escolhido aleatoriamente entre $[0,1]$}
   $\textit{aceito}\gets(f(s')<f(s))\ \textbf{ou}\ (u<\exp(-(f(s')-f(s))/T))$\Comment*[r]{Simulated Annealing}
   \If{\textit{aceito}}{
     $s \gets s'$;\quad $\mathcal{U}\gets\mathcal{U}'$\Comment*[r]{candidata vira corrente}
@@ -102,48 +102,55 @@ outra para $R$). O recálculo usa, para cada candidato $i$, a média de FO no se
 \begin{align*}
   q_i=\left(\tfrac{1}{M_i}\right)^{\!\delta},\quad
   M_i=\text{média de }f(s')\text{ quando }i\text{ foi usado};\qquad
-  P_i=\frac{q_i}{\sum_{j\in A} q_j}.
+  P_i=\frac{q_i}{\sum_{j\in\mathcal{O}} q_j}.
 \end{align*}
-Como o problema é de \textbf{minimização}, $M_i$ menor $\Rightarrow$ $P_i$ maior. O
-expoente $\delta$ controla a agressividade da preferência; $B$, a frequência do
-recálculo.
+A probabilidade $P_i$ \textbf{normaliza} os pesos: divide o peso $q_i$ do operador $i$ pela
+soma dos pesos de todos os operadores de $\mathcal{O}$, de modo que cada $P_i \in [0,1]$ e
+$\sum_i P_i = 1$,  uma distribuição de probabilidade válida para o sorteio. Como o problema
+é de \textbf{minimização}, $M_i$ menor $\Rightarrow$ $q_i$ maior $\Rightarrow$ $P_i$ maior. O
+expoente $\delta$ controla \emph{quão agressiva} é essa preferência: com $\delta \to 0$, todos
+os $q_i$ tendem a $1$ e a distribuição fica praticamente \textbf{uniforme} (pouca distinção
+entre os operadores, mais \emph{exploração}); quanto \emph{maior} o $\delta$, mais a
+probabilidade se \textbf{concentra} nos operadores de menor $M_i$ (melhor desempenho),
+tornando a escolha mais \emph{gulosa} (mais \emph{intensificação}). $B$ define a frequência
+do recálculo.\\
 
 \begin{algorithm}[H]
 \caption{\textsc{SelecaoReativa} --- escolha e recálculo das probabilidades}
 \label{alg:selreativa}
 \KwIn{%
   \begin{tabular}[t]{@{}l@{\ $=$\ }>{\raggedright\arraybackslash}p{10.5cm}@{}}
-    $A$      & \{conjunto de candidatos (operadores de destruição \emph{ou} de reparo)\}\\
-    $B$      & período de recálculo\\
-    $\delta$ & expoente de intensificação\\
+    $\mathcal{O}$ & \{conjunto de operadores candidatos (destruição \emph{ou} reparo)\}\\
+    $B$           & período de recálculo\\
+    $\delta$      & expoente de intensificação\\
   \end{tabular}}
 \tcc{Inicialização}
-$P_i \gets 1/|A|$, para todo $i \in A$\Comment*[r]{distribuição inicial uniforme}
+$P_i \gets 1/|\mathcal{O}|$, para todo $i \in \mathcal{O}$\Comment*[r]{distribuição inicial uniforme}
 $\textit{somaFO}_i \gets 0$;\ $\textit{cont}_i \gets 0$, para todo $i$\Comment*[r]{histórico do segmento}
-$\textit{pend} \gets A$\Comment*[r]{fila de warm-up}
+$\textit{pend} \gets \mathcal{O}$\Comment*[r]{fila de exploração inicial}
 \Fn{\FEscolher{}}{
   \eIf{$\textit{pend} \neq \emptyset$}{
-    \Return elemento aleatório retirado de \textit{pend}\Comment*[r]{warm-up}
+    \Return elemento aleatório retirado de \textit{pend}\Comment*[r]{exploração inicial}
   }{
-    $\textit{alvo} \gets U(0,1)$;\ $\textit{acc} \gets 0$\Comment*[r]{sorteio pela acumulada}
-    \ForEach{$i \in A$}{
+    $\textit{alvo} \gets U(0,1)$;\ $\textit{acc} \gets 0$\Comment*[r]{sorteio pela distribuição acumulada}
+    \ForEach{$i \in \mathcal{O}$}{
       $\textit{acc} \gets \textit{acc} + P_i$\;
       \If{$\textit{acc} \ge \textit{alvo}$}{\Return $i$\;}
     }
-    \Return último elemento de $A$\Comment*[r]{salvaguarda de arredondamento}
+    \Return último elemento de $\mathcal{O}$\Comment*[r]{salvaguarda de arredondamento}
   }
 }
 \Fn{\FRegistrar{$i$, $f$}}{
   $\textit{somaFO}_i \gets \textit{somaFO}_i + f$;\ $\textit{cont}_i \gets \textit{cont}_i + 1$\Comment*[r]{acumula a FO obtida com $i$}
 }
 \Fn{\FAtualizar{}}{
-  $\textit{Usados} \gets \{\, i \in A : \textit{cont}_i > 0 \,\}$\;
+  $\textit{Usados} \gets \{\, i \in \mathcal{O} : \textit{cont}_i > 0 \,\}$\;
   \If{$\textit{Usados} \neq \emptyset$}{
     $M_i \gets \textit{somaFO}_i / \textit{cont}_i$, $\forall i \in \textit{Usados}$\Comment*[r]{média de FO por candidato}
     $\bar{M} \gets$ média de $M_i$ sobre \textit{Usados}\Comment*[r]{valor neutro}
     $M_i \gets \bar{M}$, $\forall i \notin \textit{Usados}$\Comment*[r]{nem punido nem premiado}
-    $q_i \gets (1/M_i)^{\delta}$, $\forall i \in A$\Comment*[r]{Eq.~(1)}
-    $P_i \gets q_i / \sum_{j} q_j$, $\forall i \in A$\Comment*[r]{Eq.~(2) --- normalização}
+    $q_i \gets (1/M_i)^{\delta}$, $\forall i \in \mathcal{O}$\Comment*[r]{Eq.~(1)}
+    $P_i \gets q_i / \sum_{j} q_j$, $\forall i \in \mathcal{O}$\Comment*[r]{Eq.~(2) --- normalização}
   }
   $\textit{somaFO}_i \gets 0$;\ $\textit{cont}_i \gets 0$, $\forall i$\Comment*[r]{zera o histórico}
 }

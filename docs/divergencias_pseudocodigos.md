@@ -29,6 +29,7 @@
 | 5 | Tamanho da destruição `k` (fração fixa vs. `[k_min, n_max(i)]` decrescente + plano B) | A1 × A2 | Baixa | [ ] |
 | 7 | Símbolo `δ` com dois sentidos | A1 × A3 | Baixa | [ ] |
 | 8 | Renomear `pendentes` no **código** para alinhar ao símbolo `𝒰` do pseudocódigo | código | Média | [ ] |
+| 9 | Conjunto de operadores candidatos: `A`→`𝒪` (feito no A1); conferir/alinhar no código | A1, código | Baixa | [ ] |
 
 ---
 
@@ -94,6 +95,14 @@
   código para um identificador alinhado ao pseudocódigo (sugestão: `aulas_nao_alocadas`).
 - **Como resolver (rascunho):** localizar os usos de `pendentes` no código, avaliar o impacto do
   rename e aplicar de forma consistente, rodando os testes ao final.
+
+### [ ] Ponto 9 — Símbolo do conjunto de operadores candidatos (BAIXA)
+- **Já feito (2026-07-21):** no A1, o argumento da `SelecaoReativa` (conjunto de candidatos) deixou
+  de ser `A` e passou a `𝒪` (*operadores*), para não colidir com o `A` do Algoritmo 1 (aulas
+  removidas pelo destrutivo). Afeta a entrada, o corpo da rotina e a equação (`∑_{j∈𝒪}`).
+- **Pendente no código (conferir depois):** garantir que a variável/parâmetro que representa o
+  conjunto de operadores candidatos (na classe da seleção reativa) tenha nome coerente com `𝒪`
+  (ex.: `operadores`/`operadores_candidatos`), sem reaproveitar o nome usado para as aulas removidas.
 
 ---
 
