@@ -159,7 +159,7 @@ $\textit{pend} \gets \mathcal{O}$\Comment*[r]{fila de exploração inicial}
 \vspace{1em}
 \noindent\textbf{Parâmetros e notas (jul/2026).}
 \begin{itemize}\setlength{\itemsep}{2pt}
-  \item \textbf{Duas distribuições independentes:} $D$ (16 destrutivos) e $R$ (13
+  \item \textbf{Duas distribuições independentes:} $D$ (16 destrutivos) e $R$ (11
     reparos). $B$ (padrão 100) e $\delta$ (padrão 2.0).
   \item \textbf{O que é registrado:} a FO da \emph{candidata} $f(s')$, creditada ao
     destrutivo e ao reparo da iteração.
@@ -169,10 +169,15 @@ $\textit{pend} \gets \mathcal{O}$\Comment*[r]{fila de exploração inicial}
   \item \textbf{Resfriamento:} geométrico $T \gets \max(T_{\min},\gamma T)$ ($\gamma=0.97$,
     $T_{\min}=0.05$). O \emph{reheat}, presente no código, foi \textbf{omitido} deste
     pseudocódigo (melhoria futura --- ver \texttt{docs/CONTINUACAO\_PROJETO.md}).
-  \item \textbf{Nota de implementação (rename pendente):} no código, o mecanismo ainda
-    usa \texttt{SelecaoGraspReativa} (classe), \texttt{grasp\_reativo.py} e
-    \texttt{SELECAO\_OPERADOR="grasp\_reativo"}; renomeação para \emph{seleção
-    reativa} prevista para etapa posterior.
+  \item \textbf{Nota de implementação (nomenclatura alinhada em 12/08/2026):} o código
+    usa os mesmos nomes deste documento --- classe \texttt{SelecaoReativa}, módulo
+    \texttt{timetable/solver/selecao/selecao\_reativa.py}, flag
+    \texttt{SELECAO\_OPERADOR="selecao\_reativa"} e parâmetros
+    \texttt{selecao\_reativa\_b} / \texttt{selecao\_reativa\_delta}. O termo
+    \emph{GRASP reativo} foi eliminado dos identificadores e permanece apenas onde
+    designa a \emph{fonte} do mecanismo (Prais \& Ribeiro, 2000; Souza, 2024). Este
+    mecanismo é também o \textbf{padrão de execução}; \texttt{roleta\_pesos} e
+    \texttt{uniforme} seguem disponíveis como tratamentos experimentais.
   \item \textbf{Material relacionado:} \texttt{01\_origem\_e\_motivacao.md},
     \texttt{02\_mecanica\_selecao\_reativa.md}, \texttt{03\_selecao\_reativa\_no\_projeto.md}.
 \end{itemize}

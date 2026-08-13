@@ -1,0 +1,28 @@
+# Configuracao DEFAULT atual do projeto (PARAMETROS_ALNS em
+# timetable/solver/config.py), injetada no irace como candidata inicial
+# (scenario.txt -> configurationsFile).
+#
+# Serve a dois propositos metodologicos:
+#   1. garante que o tuning nunca entregue algo PIOR que o default atual;
+#   2. da a linha de base "default vs. tuned" para o capitulo de resultados.
+#
+# NA = parametro desativado pela condicao (ver parameters.txt).
+# A ORDEM das colunas deve bater com os nomes; espacos sao separadores.
+#
+# ── Sincronizado com as decisoes de 2026-08-12 ──────────────────────────────
+# (ver docs/divergencias_codigo_vs_pseudocodigo.md e CHANGELOG.md)
+#   - selecao_operador ..... FIXO em "selecao_reativa" no target-runner;
+#                            saiu do espaco de busca, nao aparece aqui.
+#   - pesos Ropke & Pisinger . sairam do espaco (so rodam com roleta_pesos):
+#                            reaction_factor, tamanho_segmento, peso_minimo,
+#                            normalizar_pesos_por_tempo, usar_scores_kiefer,
+#                            sigma1..3 e reward_* nao aparecem mais aqui.
+#   - destroy_limit_decrescente = 0  -> k = fracao de |s| arredondada.
+#   - penalidade_adaptativa    = 0  -> penalidade constante = 1000.
+#   - reheat_ativo             = 0  -> omitido no pseudocodigo.
+#
+# Se este arquivo dessincronizar de PARAMETROS_ALNS, o irace comeca a corrida
+# com uma "baseline" que nao existe no codigo.
+
+minimo_destroy destroy_limit_decrescente fracao_destroy destroy_pct_inicial destroy_delta temperatura_inicial_modo fracao_piora_inicial temperatura_inicial taxa_resfriamento temperatura_minima selecao_reativa_b selecao_reativa_delta penalidade_adaptativa penalidade_alpha penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade
+3 0 0.18 NA NA auto 0.05 NA 0.97 0.05 100 2.0 0 NA 1000.0 5 0.04 6

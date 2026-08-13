@@ -497,7 +497,7 @@ de sensibilidade (ablation study) fornece exatamente isso e sustenta decisões d
 projeto na dissertação:
 
 - **Justifica o portfólio de operadores.** Mostrar a deterioração da FO ao
-  remover cada um dos **16 destrutivos** e **13 reparos** evidencia quais operadores
+  remover cada um dos **16 destrutivos** e **11 reparos** evidencia quais operadores
   realmente importam — e dá base empírica para *manter*, *aposentar* ou destacar
   operadores (ex.: os reparos soft-específicos novos; o `unassigned_focused_destroy`,
   candidato a descontinuação).
@@ -519,7 +519,7 @@ gera os resultados principais (inconsistência metodológica).
 
 Protocolo sugerido:
 
-- **Baseline:** ALNS completo (16 destrutivos + 13 reparos, seleção `roleta_pesos`).
+- **Baseline:** ALNS completo (16 destrutivos + 11 reparos, seleção `selecao_reativa`).
 - **Ablation de operadores (Tabela 10):** para cada operador, rodar com a lista
   sem ele (`DESTROY_OPS_ATIVOS` para destrutivos; análogo para reparos) e medir a
   deterioração da FO média.

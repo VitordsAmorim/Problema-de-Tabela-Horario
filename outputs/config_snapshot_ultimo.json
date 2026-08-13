@@ -1,13 +1,15 @@
 {
-  "run_id": "20260715_220526_665342_seed42",
-  "timestamp": "2026-07-15T22:05:26",
+  "run_id": "20260812_195643_618593_seed42",
+  "timestamp": "2026-08-12T19:56:43",
   "seed": 42,
   "cli_args": {
-    "instancia": "data/instances/toy_UFES.ctt",
-    "config": null,
-    "instancias_cli": null,
-    "construtivos": "guloso_restricao_mrv_lcv",
-    "alns_variante": "nenhum",
+    "instancia": null,
+    "config": "/tmp/t.toml",
+    "instancias_cli": [
+      "data/instances/toy_UFES.ctt"
+    ],
+    "construtivos": null,
+    "alns_variante": null,
     "alns_modo": null,
     "seed": 42,
     "elite": 0.5,
@@ -16,30 +18,29 @@
     "log_level": "INFO"
   },
   "construtivos_a_executar": [
-    "guloso_restricao_mrv_lcv"
+    "guloso_restricao_mrv_lcv",
+    "aleatorio",
+    "fo_gulosa_cpp",
+    "fo_elite"
   ],
   "cli_constants": {
     "INSTANCIAS": [
-      "data/instances/ALG_20232.txt",
-      "data/instances/ALG_20241.txt",
-      "data/instances/VIX_20232.txt",
-      "data/instances/VIX_20241.txt",
       "data/instances/toy_UFES.ctt"
     ],
     "VARIANTES_JANELAS": [
       "v3"
     ],
     "EXECUTAR_GULOSO_RESTRICAO_MRV_LCV": true,
-    "EXECUTAR_ALEATORIO": false,
-    "EXECUTAR_FO_GULOSA_CPP": false,
-    "EXECUTAR_FO_ELITE": false,
+    "EXECUTAR_ALEATORIO": true,
+    "EXECUTAR_FO_GULOSA_CPP": true,
+    "EXECUTAR_FO_ELITE": true,
     "EXECUTAR_TABU_PURO": false,
     "EXECUTAR_TABU_HIBRIDO": false,
-    "EXECUTAR_ALNS": false,
+    "EXECUTAR_ALNS": true,
     "ALNS_MODO": "unico",
     "ALNS_VARIANTE": "proposto",
     "ENABLE_RUN_LOGS": true,
-    "GERAR_PDFS_HORARIOS": true
+    "GERAR_XLSX_HORARIOS": true
   },
   "solver_params": {
     "PARAMETROS_TABU": {
@@ -63,9 +64,9 @@
     },
     "PARAMETROS_ALNS": {
       "destroy_ops_ativos": null,
-      "selecao_operador": "roleta_pesos",
-      "grasp_reativo_b": 100,
-      "grasp_reativo_delta": 2.0,
+      "selecao_operador": "selecao_reativa",
+      "selecao_reativa_b": 100,
+      "selecao_reativa_delta": 2.0,
       "iters": 1500,
       "fracao_destroy": 0.18,
       "minimo_destroy": 3,
@@ -74,6 +75,7 @@
       "fracao_piora_inicial": 0.05,
       "taxa_resfriamento": 0.97,
       "temperatura_minima": 0.05,
+      "resfriamento_modo": "geometrico",
       "penalidade_nao_alocada": 1000.0,
       "reaction_factor": 0.2,
       "tamanho_segmento": 100,
@@ -83,20 +85,20 @@
       "reward_reject": 0.5,
       "peso_minimo": 0.0,
       "max_iters_sem_melhoria": 500,
-      "tempo_max_s": 120,
+      "tempo_max_s": 10,
       "worst_sample_size": 12,
       "debug": false,
       "debug_intervalo": 10,
       "checar_regras_de_dominio": true,
-      "destroy_limit_decrescente": true,
+      "destroy_limit_decrescente": false,
       "destroy_pct_inicial": 0.3,
       "destroy_delta": 3,
-      "penalidade_adaptativa": true,
+      "penalidade_adaptativa": false,
       "penalidade_alpha": 1.001,
       "penalidade_p_max": null,
       "normalizar_pesos_por_tempo": true,
       "operador_referencia_tempo": "2stage_best_repair",
-      "reheat_ativo": true,
+      "reheat_ativo": false,
       "reheat_iters": 1500,
       "reheat_psi": 0.04,
       "usar_scores_kiefer": true,
@@ -106,7 +108,6 @@
       "repair_k_regret": 5,
       "repair_noise_insercao": 0.04,
       "repair_p_max_noise": null,
-      "repair_eta": 1.3,
       "repair_noise_prioridade": 6
     },
     "PARAMETROS_ALNS_SBPO": {
@@ -141,31 +142,38 @@
   "pesos_soft": {},
   "instancias": {
     "toy_UFES.ctt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\toy_UFES.ctt",
+      "caminho": "/sessions/amazing-epic-pascal/mnt/Problema-de-Tabela-Horario/data/instances/toy_UFES.ctt",
       "tamanho_bytes": 817,
       "sha256": "f7617bdfd4c9604365b34b8bf9113d683ed8781cb92405d1212e43dc23932acc"
     }
   },
   "git": {
-    "commit": "731293c7b4ef796be833be80bc802e1266e0bd9d",
-    "commit_short": "731293c",
+    "commit": "0e164b78b278cf16ee6b1a807648a3de80c7f1a2",
+    "commit_short": "0e164b7",
     "branch": "main",
     "dirty": true,
     "arquivos_modificados": [
-      "M .gitignore",
-      " M CHANGELOG.md",
-      "D  app/.streamlit/config.toml",
-      "D  app/components/__init__.py",
-      "D  app/components/estado.py",
-      "D  app/components/grade_html.py",
-      "D  app/main.py",
-      "D  app/pages/1_Instancia.py",
-      "D  app/pages/2_Configurar.py",
-      "D  app/pages/3_Executar.py",
-      "D  app/pages/4_Horarios.py",
-      "D  app/pages/5_Analise_FO.py",
+      "M CHANGELOG.md",
+      " M LICENSE",
+      " M README.md",
       " M config/experimento.toml",
-      " M docs/guias/arquitetura.md",
+      " M data/instances/ALG_20232.txt",
+      " M data/instances/ALG_20241.txt",
+      " M data/instances/ALG_20261.txt",
+      " M data/solucoes_cpp/ALG_20232/saida_melhor_fo_elite.txt",
+      " M data/solucoes_cpp/ALG_20232/saida_melhor_fo_gulosa_cpp.txt",
+      " M data/solucoes_cpp/ALG_20241/saida_melhor_fo_gulosa_cpp.txt",
+      " M data/solucoes_cpp/VIX_20232/saida_melhor_fo_gulosa_cpp.txt",
+      " M data/solucoes_cpp/VIX_20241/saida_melhor_fo_gulosa_cpp.txt",
+      " M data/solucoes_cpp/toy_UFES/saida_melhor_fo_gulosa_cpp.txt",
+      " M docs/CONTINUACAO_PROJETO.md",
+      " M docs/alns.md",
+      " M docs/analises.md",
+      " D docs/divergencias_pseudocodigos.md",
+      " M docs/guias/selecao_reativa_operadores.md",
+      " M docs/guias/selecao_reativa_operadores/pseudocodigo_selecao_reativa.tex",
+      " M docs/referencias/README.md",
+      " M docs/roteiro_dissertacao.md",
       " M outputs/analises/destrutivos/ALG_20232__destrutivos.csv",
       " M outputs/analises/destrutivos/ALG_20241__destrutivos.csv",
       " M outputs/analises/destrutivos/VIX_20232__destrutivos.csv",
@@ -177,34 +185,60 @@
       " M outputs/analises/reparos/VIX_20241__reparos.csv",
       " M outputs/analises/reparos/toy_UFES__reparos.csv",
       " M outputs/config_snapshot_ultimo.json",
-      " M pyproject.toml",
-      " M requirements.txt",
-      " M timetable/experiments/pipeline.py",
-      " M timetable/experiments/runner.py"
+      " M outputs/visualizacao_construcao/ALG_20232/construcao.html",
+      " M outputs/visualizacao_construcao/ALG_20232/snapshots_construcao.json",
+      " M scripts/gerar_catalogo_alns.py",
+      " M tests/test_regressao_fo.py",
+      " M tests/test_solver_interface.py",
+      " M timetable/cli.py",
+      " M timetable/experiments/destrutivos_stats.py",
+      " M timetable/experiments/reparos_stats.py",
+      " M timetable/experiments/runner.py",
+      " M timetable/solver/alns.py",
+      " M timetable/solver/alns_destroy_ops.py",
+      " M timetable/solver/base.py",
+      " M timetable/solver/config.py",
+      " M timetable/solver/reparos/soft.py",
+      " M timetable/solver/selecao/__init__.py",
+      " D timetable/solver/selecao/grasp_reativo.py",
+      " M timetable/utils/experiment_logger.py",
+      " M timetable/utils/random_utils.py",
+      " M timetable/utils/run_logger.py",
+      "?? Artigo_Dissertacao/pseudocodigos/build/",
+      "?? Artigo_Dissertacao/pseudocodigos/pseudocodigos_alns.pdf",
+      "?? data/instances/CC_20262.txt",
+      "?? data/oferta_di_20262.json",
+      "?? docs/CC_20262_pendencias_ufes.md",
+      "?? docs/PENDENCIAS.md",
+      "?? docs/divergencias_codigo_vs_pseudocodigo.md",
+      "?? outputs/tuning/",
+      "?? scripts/gerar_instancia_cc_20262.py",
+      "?? scripts/validar_instancia_cc_20262.py",
+      "?? timetable/solver/selecao/selecao_reativa.py",
+      "?? tuning/"
     ]
   },
   "ambiente": {
-    "python_version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "python_version": "3.10.12 (main, Jun 22 2026, 18:55:27) [GCC 11.4.0]",
     "python_implementation": "CPython",
-    "platform": "Windows-10-10.0.26200-SP0",
-    "machine": "AMD64",
-    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+    "platform": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "processor": "x86_64"
   },
   "extra": {
     "config_toml": {
-      "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\config\\experimento.toml",
+      "arquivo": "/tmp/t.toml",
       "overrides_parametros": {
         "alns": {
-          "tempo_max_s": 120
+          "tempo_max_s": 10
         },
         "alns_sbpo": {},
         "tabu": {}
       }
     },
     "overrides_cli": {
-      "alns_variante": "nenhum",
-      "construtivos": [
-        "guloso_restricao_mrv_lcv"
+      "instancias": [
+        "data/instances/toy_UFES.ctt"
       ]
     }
   }

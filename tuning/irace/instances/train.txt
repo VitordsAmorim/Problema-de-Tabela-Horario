@@ -1,0 +1,46 @@
+# =============================================================================
+# tuning/irace/instances/train.txt — conjunto de TREINO do irace
+#
+# Um caminho por linha, relativo a raiz do projeto (scenario.txt define
+# trainInstancesDir = "", entao nao ha prefixo automatico).
+#
+# REPETICOES INTENCIONAIS
+# ----------------------
+# O irace atribui uma SEED DIFERENTE a cada ocorrencia de instancia no arquivo.
+# Como o projeto tem poucas instancias reais, repetir cada uma varias vezes e a
+# forma de dar ao racing material estatistico suficiente (firstTest = 5 exige
+# pelo menos 5 avaliacoes antes do primeiro teste de Friedman).
+#
+# LIMITACAO A DECLARAR NA DISSERTACAO
+# -----------------------------------
+# 3 instancias de treino e pouco para afirmar generalizacao. Duas saidas,
+# em ordem de preferencia:
+#   (a) gerar instancias sinteticas/perturbadas (variar nº de turmas, salas e
+#       disponibilidade a partir das reais) — ver scripts/gerar_instancia_*.py;
+#   (b) usar instancias publicas ITC-2007 / CB-CTT (Udine, comp01..comp21),
+#       que o parser CTT ja le, como treino, mantendo as da UFES so no teste.
+# =============================================================================
+
+data/instances/ALG_20232.txt
+data/instances/ALG_20241.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/ALG_20241.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/ALG_20241.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/ALG_20241.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/ALG_20241.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/ALG_20241.txt
+data/instances/VIX_20232.txt
+
+# toy_UFES fica FORA do treino de proposito: com ~dezenas de aulas ele
+# favorece configuracoes de destruicao agressiva que nao escalam. Reative
+# a linha abaixo apenas se quiser um smoke test rapido do encanamento.
+# data/instances/toy_UFES.ctt

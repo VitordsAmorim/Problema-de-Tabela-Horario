@@ -117,7 +117,7 @@ constante do `cli.py`):
   no dia).
 - `timetable/solver/config.py`: `DESTROY_OPS_ATIVOS = None` (todos),
   `SELECAO_OPERADOR = "roleta_pesos"`, `PARAMETROS_ALNS` (com `selecao_operador`,
-  `grasp_reativo_b=100`, `grasp_reativo_delta=2.0`).
+  `selecao_reativa_b=100`, `selecao_reativa_delta=2.0`).
 
 **Destrutivos: 16 ativos** (módulo `timetable/solver/alns_destroy_ops.py`):
 random, worst, worst_curso, related, random_penalty, random_period, room_day,
@@ -144,11 +144,11 @@ e reparo, mesma mecânica):
 - `"roleta_pesos"` (default) — roleta proporcional ao peso adaptativo
   (Ropke & Pisinger, 2006).
 - `"uniforme"` — todos com a mesma probabilidade.
-- `"grasp_reativo"` — probabilidades estilo GRASP com α reativo (Souza 2024;
+- `"selecao_reativa"` — probabilidades estilo GRASP com α reativo (Souza 2024;
   Prais & Ribeiro 2000): A = operadores; Pi=1/n; a cada B iters recalcula
   `Mi = média da FO das soluções do operador`, `qi=(1/Mi)^δ`, `Pi=qi/Σqj`; com
   **warm-up** (cada operador ≥1 vez antes de a preferência concentrar). Módulo:
-  `timetable/solver/selecao/grasp_reativo.py`.
+  `timetable/solver/selecao/selecao_reativa.py`.
 
 **Instrumentação:** com a variante `"proposto"`, cada instância gera
 `outputs/analises/destrutivos/<instancia>__destrutivos.csv` com, por destrutivo:
@@ -197,7 +197,7 @@ regressão bit-a-bit do ALNS na toy_UFES).
 - `timetable/solver/config.py` — `PARAMETROS_ALNS`, `DESTROY_OPS_ATIVOS`, `SELECAO_OPERADOR`.
 - `timetable/solver/alns.py` — ALNS "proposto" (laço, aceitação SA, pesos, reparos genéricos, dispatcher).
 - `timetable/solver/alns_destroy_ops.py` — os destrutivos.
-- `timetable/solver/selecao/` — modos de seleção (grasp_reativo).
+- `timetable/solver/selecao/` — modos de seleção (selecao_reativa).
 - `timetable/solver/reparos/` — reparos soft-específicos.
 - `timetable/experiments/destrutivos_stats.py` — CSV de eficiência por destrutivo.
 - `timetable/experiments/reparos_stats.py` — CSV de eficiência por reparo (espelho).
@@ -225,22 +225,9 @@ regressão bit-a-bit do ALNS na toy_UFES).
   objetivo (os 9 genéricos são todos por-FO, então os soft-específicos são um
   nicho novo).
 
-## 5. Próximos passos recomendados (em ordem de prioridade)
+## 5. Próximos passos recomendados
 
-1. **Reparos soft-específicos restantes** (mesma mecânica do subpacote `reparos/`),
-   pois nenhum reparo genérico cobre esses objetivos:
-   - ~~`janelas_professor_repair` → soft `janelas_professor` (peso 50)~~ **feito** (~01/07/2026).
-   - ~~`optativas_turno_repair` → soft `optativas_turno` (peso 100)~~ **feito** (~01/07/2026).
-   - Baixa prioridade (peso 5 e/ou já parcialmente coberto pelo estágio 2 do
-     2-stage): `estabilidade_horario_repair`, `estabilidade_sala_repair`.
-2. ~~**Instrumentar um CSV por REPARO** (espelho do de destrutivos) para avaliar
-   empiricamente os reparos genéricos × soft-específicos.~~ **Feito** (~01/07/2026):
-   `outputs/analises/reparos/<instancia>__reparos.csv`
-   (`timetable/experiments/reparos_stats.py`).
-3. ~~**Aba de avaliação no Excel** a partir dos CSVs de destrutivos (ranking de
-   eficiência); depois a mesma coisa para reparos.~~ **Feito** (~01/07/2026) e
-   **removido em 15/07/2026** na limpeza de artefatos Excel (planilha não
-   consumida; script `avaliacao_operadores_xlsx.py` apagado — recuperável no git
-   se necessário). Fonte canônica: CSVs de `outputs/analises/{destrutivos,reparos}/`.
-4. **Comparar os 3 modos de seleção** (`roleta_pesos` × `uniforme` ×
-   `grasp_reativo`) sob **mesmo tempo/seed**, com múltiplas 
+> Consolidados em [`docs/PENDENCIAS.md`](PENDENCIAS.md) — lista **única e rastreável** de
+> todas as pendências em aberto (avaliação experimental, decisões metodológicas,
+> nomenclatura, consistência dos pseudocódigos, melhorias e higiene). Este documento
+> permanece como referência de **estado atual** e **handoff**. 

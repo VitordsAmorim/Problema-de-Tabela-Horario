@@ -137,12 +137,12 @@ Dois esquemas disponíveis, controlados por `tamanho_segmento`:
 - **`"uniforme"`**: todos os operadores com a MESMA probabilidade (`rng.choice`).
   Os pesos continuam sendo atualizados; muda apenas o critério de ESCOLHA — serve
   como baseline de comparação contra a roleta adaptativa.
-- **`"grasp_reativo"`**: probabilidades no estilo do GRASP com α reativo
+- **`"selecao_reativa"`**: probabilidades no estilo do GRASP com α reativo
   (Prais & Ribeiro, 2000; adaptação de Souza, 2024), aplicadas à escolha dos
-  operadores. Módulo: [`timetable/solver/selecao/grasp_reativo.py`](../timetable/solver/selecao/grasp_reativo.py).
+  operadores. Módulo: [`timetable/solver/selecao/selecao_reativa.py`](../timetable/solver/selecao/selecao_reativa.py).
   - O conjunto de candidatos `A` são os **operadores** — uma distribuição para
     destruição e outra para reparo (escolhidos separadamente por iteração).
-  - Início uniforme: `Pᵢ = 1/n`. A cada `grasp_reativo_b` (B) iterações, recalcula
+  - Início uniforme: `Pᵢ = 1/n`. A cada `selecao_reativa_b` (B) iterações, recalcula
     a partir do desempenho do segmento:
     `Mᵢ = média da FO das soluções produzidas com o operador i`;
     `qᵢ = (1/Mᵢ)^δ` (Eq. 3.20) e `Pᵢ = qᵢ / Σⱼ qⱼ` (Eq. 3.19).
@@ -152,7 +152,7 @@ Dois esquemas disponíveis, controlados por `tamanho_segmento`:
     preferência concentrar; depois, a escolha é 100% pelas probabilidades.
   - Operadores não usados num segmento recebem `Mᵢ` = média global do segmento
     (neutro), evitando probabilidade nula.
-  - Parâmetros: `grasp_reativo_b` (B, default 100) e `grasp_reativo_delta`
+  - Parâmetros: `selecao_reativa_b` (B, default 100) e `selecao_reativa_delta`
     (δ, default 2.0).
 
 ### 2.4 Temperatura inicial
@@ -188,9 +188,9 @@ no dict `PARAMETROS_ALNS`.
 | Chave | Default atual | Função / faixa típica |
 |---|---|---|
 | `destroy_ops_ativos` | `None` | `None` = todos os 16 destrutivos; ou lista de nomes p/ subconjunto (constante `DESTROY_OPS_ATIVOS`) |
-| `selecao_operador` | `"roleta_pesos"` | `"roleta_pesos"` (roleta por peso adaptativo, Ropke & Pisinger 2006), `"uniforme"` (chance igual) ou `"grasp_reativo"` (probabilidades reativas); constante `SELECAO_OPERADOR` |
-| `grasp_reativo_b` | 100 | só no modo `"grasp_reativo"`: nº de iterações entre recálculos das probabilidades (B) |
-| `grasp_reativo_delta` | 2.0 | só no modo `"grasp_reativo"`: expoente δ de `qᵢ=(1/Mᵢ)^δ` (agressividade) |
+| `selecao_operador` | `"roleta_pesos"` | `"roleta_pesos"` (roleta por peso adaptativo, Ropke & Pisinger 2006), `"uniforme"` (chance igual) ou `"selecao_reativa"` (probabilidades reativas); constante `SELECAO_OPERADOR` |
+| `selecao_reativa_b` | 100 | só no modo `"selecao_reativa"`: nº de iterações entre recálculos das probabilidades (B) |
+| `selecao_reativa_delta` | 2.0 | só no modo `"selecao_reativa"`: expoente δ de `qᵢ=(1/Mᵢ)^δ` (agressividade) |
 | `iters` | 1500 | limite superior de iterações; literatura usa 1k–100k |
 | `fracao_destroy` | 0.18 | fração de aulas destruídas (0.10–0.40) |
 | `minimo_destroy` | 3 | piso de aulas destruídas por iteração |
@@ -232,7 +232,7 @@ Em [`timetable/solver/config.py`](../timetable/solver/config.py) (constantes / d
 
 ```python
 DESTROY_OPS_ATIVOS = None         # None = todos os 16; ou lista de nomes p/ subconjunto
-SELECAO_OPERADOR   = "roleta_pesos" # "roleta_pesos" (Ropke & Pisinger 2006) | "uniforme" | "grasp_reativo"
+SELECAO_OPERADOR   = "roleta_pesos" # "roleta_pesos" (Ropke & Pisinger 2006) | "uniforme" | "selecao_reativa"
 ```
 
 E rodar (todas as instâncias do TOML, ou uma só):
@@ -305,7 +305,7 @@ viabilidade (`hard_ok=True`) → menos `nao_alocadas` → menor `FO`.
 | ~30/06/2026 | `SELECAO_OPERADOR` (`"adaptativa"`/`"uniforme"`) | `config.py`, `alns.py`, `runner.py` | comparar roleta adaptativa vs. seleção uniforme |
 | ~30/06/2026 | `ALNS_VARIANTE="atual"` ativada (SBPO inativa) | `cli.py` | passar a rodar a variante Kiefer com os 16 destrutivos |
 | ~30/06/2026 | Só a variante de janelas `v3` (v1/v2 desativadas por flag) | `cli.py` | decisão com orientador: v3 como formulação padrão |
-| ~01/07/2026 | Modo de seleção `"grasp_reativo"` (probabilidades reativas + warm-up) | `solver/selecao/grasp_reativo.py`, `alns.py`, `config.py`, `runner.py` | seleção de operadores estilo GRASP com α reativo (adaptação) |
+| ~01/07/2026 | Modo de seleção `"selecao_reativa"` (probabilidades reativas + warm-up) | `solver/selecao/selecao_reativa.py`, `alns.py`, `config.py`, `runner.py` | seleção de operadores estilo GRASP com α reativo (adaptação) |
 | ~01/07/2026 | Renomeado modo de seleção `"adaptativa"` → `"roleta_pesos"` (ref. Ropke & Pisinger 2006) | `config.py`, `alns.py`, `runner.py`, `docs/` | nome mais descritivo + referência ao artigo |
 | ~01/07/2026 | 2 reparos soft-específicos: `sobrecarga_professor_repair`, `compactacao_curriculo_repair` | `solver/reparos/`, `alns.py` | reparo dirigido a uma soft (nicho não coberto pelos reparos genéricos) |
 | ~01/07/2026 | +2 reparos soft-específicos: `janelas_professor_repair` (soft `janelas_professor`, peso 50), `optativas_turno_repair` (soft `optativas_turno`, peso 100) → 13 reparos ativos | `solver/reparos/soft.py`, `solver/reparos/__init__.py`, `alns.py` | completar os reparos dirigidos das softs de maior peso ainda descobertas |
@@ -333,9 +333,9 @@ Próximos passos (jul/2026), em ordem de prioridade:
 - [x] **Aba de avaliação no Excel** a partir dos CSVs (ranking de eficiência por operador) — **feito**
   (~01/07/2026), mas **removido em 15/07/2026** na limpeza de artefatos: a planilha
   não era consumida; os CSVs de `outputs/analises/{destrutivos,reparos}/` são a fonte.
-- [ ] **Comparar os 3 modos de seleção** (`roleta_pesos` × `uniforme` × `grasp_reativo`)
+- [ ] **Comparar os 3 modos de seleção** (`roleta_pesos` × `uniforme` × `selecao_reativa`)
   sob mesmo tempo/seed, múltiplas sementes e testes não-paramétricos (Wilcoxon / Friedman+Nemenyi).
-- [ ] **GRASP com α reativo no construtivo** (`fo_elite` com α reativo) — módulo `grasp_reativo_search` + hook.
+- [ ] **GRASP com α reativo no construtivo** (`fo_elite` com α reativo) — módulo `selecao_reativa_search` + hook.
 - [ ] Avaliar descontinuar `unassigned_focused_destroy` (quase sempre cai no plano B).
 
 Curto prazo (do `analises.md (seção Auditoria do ALNS)` §5, prioridade média/baixa):

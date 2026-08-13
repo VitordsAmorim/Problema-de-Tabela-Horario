@@ -102,6 +102,12 @@ ALNS_OPERADORES_COLUNAS = [
     "vezes_usado",
     "melhorias",
     "aceitos",
+    # Metricas da SELECAO REATIVA (mecanismo padrao) — ver decisao de
+    # 2026-08-12 em docs/divergencias_codigo_vs_pseudocodigo.md, item 6.
+    "prob_selecao",      # P_i final: probabilidade de sorteio (maior = melhor)
+    "fo_media_selecao",  # M_i acumulado: FO media obtida (MENOR = melhor)
+    # Peso Ropke & Pisinger: so e significativo com selecao_operador=
+    # "roleta_pesos". Com a selecao reativa, fica no valor inicial.
     "peso_final",
 ]
 

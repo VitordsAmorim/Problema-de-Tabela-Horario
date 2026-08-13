@@ -74,7 +74,7 @@ PARAMETROS_EXPLOSAO = {
 # usava foram MOVIDAS para ``legacy/analise_sensibilidade/`` em ~01/07/2026
 # (era uma versão distinta do ALNS de produção; ver o README de lá e
 # ``docs/analises.md (seção análise de sensibilidade)``). O código de produção é o
-# ``timetable.solver.alns.alns_search`` (16 destrutivos + 13 reparos), com
+# ``timetable.solver.alns.alns_search`` (16 destrutivos + 11 reparos), com
 # parâmetros no dict ``PARAMETROS_ALNS`` abaixo.
 # ----------------------------------------------------------------------
 
@@ -100,14 +100,39 @@ DESTROY_OPS_ATIVOS = None
 # ----------------------------------------------------------------------
 # Modo de seleção dos operadores (destruição e reparo) no ALNS "proposto"
 # ----------------------------------------------------------------------
-#   "roleta_pesos"  → roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006) — padrão.
+#   "selecao_reativa" → SELEÇÃO REATIVA DE OPERADORES: probabilidades
+#                     recalculadas a cada B iterações a partir da FO média de
+#                     cada operador no segmento (qi=(1/Mi)^δ, Pi=qi/Σqj); ver
+#                     timetable/solver/selecao/selecao_reativa.py.
+#                     **PADRÃO — é o mecanismo da versão-base da dissertação.**
+#   "roleta_pesos"  → roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006).
 #   "uniforme"      → todos os operadores com a MESMA probabilidade de escolha.
-#   "grasp_reativo" → probabilidades recalculadas a cada B iterações no estilo
-#                     GRASP com α reativo (qi=(1/Mi)^delta, Pi=qi/Σqj); ver
-#                     timetable/solver/selecao/grasp_reativo.py.
 # Nos três modos os pesos continuam sendo atualizados; muda só o critério de
 # ESCOLHA, permitindo comparar os esquemas com a mesma mecânica.
-SELECAO_OPERADOR = "roleta_pesos"
+#
+# ── Decisão de 2026-08-12 (a) — padrão ────────────────────────────────────
+# O padrão era "roleta_pesos". O pseudocódigo aprovado com a orientação
+# (Artigo_Dissertacao/pseudocodigos/) monta o laço do ALNS inteiro em
+# torno da SELEÇÃO REATIVA, tratando-a como *o* mecanismo do algoritmo — não
+# como um modo opcional. Padrão alinhado ao pseudocódigo.
+#
+# "roleta_pesos" e "uniforme" permanecem disponíveis como tratamentos
+# experimentais para o comparativo entre esquemas de seleção.
+#
+# ── Decisão de 2026-08-12 (b) — nomenclatura (ponto P1) ───────────────────
+# O termo "grasp_reativo" foi ELIMINADO dos identificadores do projeto. O
+# método usado e defendido na dissertação é a **seleção reativa de
+# operadores**; o GRASP com α reativo (Prais & Ribeiro, 2000; Souza, 2024) é
+# a *fonte de inspiração* do mecanismo, não o método em si — e continua
+# citado como tal na prosa e nas referências.
+#
+# Renomes aplicados:
+#   valor da flag ...  "grasp_reativo"        → "selecao_reativa"
+#   módulo .......... selecao/grasp_reativo.py → selecao/selecao_reativa.py
+#   classe .......... SelecaoGraspReativa      → SelecaoReativa
+#   parâmetros ...... grasp_reativo_b/_delta   → selecao_reativa_b/_delta
+#   switches irace .. --grasp-reativo-*        → --selecao-reativa-*
+SELECAO_OPERADOR = "selecao_reativa"
 
 # ----------------------------------------------------------------------
 # ALNS (Adaptive Large Neighborhood Search) — versão própria do projeto
@@ -117,14 +142,20 @@ PARAMETROS_ALNS = {
     "destroy_ops_ativos": DESTROY_OPS_ATIVOS,
     # Modo de seleção de operadores. Editar em SELECAO_OPERADOR acima.
     "selecao_operador": SELECAO_OPERADOR,
-    # Parâmetros da seleção "grasp_reativo" (só usados quando SELECAO_OPERADOR="grasp_reativo"):
-    #   B = nº de iterações entre recálculos das probabilidades; delta = expoente.
-    "grasp_reativo_b": 100,
-    "grasp_reativo_delta": 2.0,
+    # Parâmetros da seleção reativa (usados quando SELECAO_OPERADOR="selecao_reativa",
+    # que é o padrão): B = nº de iterações entre recálculos das probabilidades
+    # (Eqs. 1/2 do pseudocódigo); delta = expoente de intensificação.
+    "selecao_reativa_b": 100,
+    "selecao_reativa_delta": 2.0,
     # Número máximo de iterações do ALNS (limite superior; pode encerrar
     # antes via `max_iters_sem_melhoria` ou `tempo_max_s`).
     "iters": 1500,
-    # Fração de aulas destruídas por iteração
+    # ── Tamanho da destruição ────────────────────────────────────────────
+    # Fração das aulas ALOCADAS removidas por iteração. Com o esquema padrão
+    # (destroy_limit_decrescente=False):
+    #     k = max(minimo_destroy, round(|s| × fracao_destroy))
+    # O arredondamento é para o inteiro mais próximo — não faz sentido
+    # remover "1,6 aulas"; com |s|=9 e fração 0,18 remove-se 2.
     "fracao_destroy": 0.18,
     # Mínimo de aulas destruídas por iteração
     "minimo_destroy": 3,
@@ -137,11 +168,36 @@ PARAMETROS_ALNS = {
     "temperatura_inicial_modo": "auto",
     "temperatura_inicial": 5.0,
     "fracao_piora_inicial": 0.05,
-    # Taxa de resfriamento geométrico por iteração
+    # Taxa de resfriamento geométrico por iteração (γ do pseudocódigo)
     "taxa_resfriamento": 0.97,
     # Temperatura mínima (piso do resfriamento)
     "temperatura_minima": 0.05,
+    # ── Esquema de resfriamento (decisão de 2026-08-12) ──────────────────
+    # "geometrico" → T ← max(T_min, γ·T).  VERSÃO-BASE DA DISSERTAÇÃO:
+    #                idêntico ao pseudocódigo aprovado com a orientação
+    #                (Artigo_Dissertacao/pseudocodigos/).
+    # "adaptativo" → ρ_i = (T_end/T_i)^(1/μ_i), μ_i = ν·(1 − t/t_end)
+    #                (Kiefer 2017, Sec. 3.1.2; Lewis & Thompson 2015).
+    #                Faz T chegar a T_min exatamente no fim do orçamento,
+    #                dispensando calibrar γ à mão. RESERVADO para a etapa
+    #                de melhorias — o código está pronto e testado em
+    #                timetable/solver/alns.py::_cooling_rate_iteracao.
+    #
+    # Histórico: até 2026-08-12 o código usava "adaptativo" de fato (γ só
+    # entrava como fallback quando tempo_max_s E iters eram None, o que
+    # nunca ocorre em produção). Como os professores pediram a versão
+    # simples primeiro e as melhorias depois, o padrão passou a ser
+    # "geometrico". Nada foi removido.
+    "resfriamento_modo": "geometrico",
     # ── Penalidade por aulas não alocadas no score de aceitação ──────────
+    # f(s') = FO_soft + penalidade_nao_alocada × nº_aulas_fora
+    #
+    # É a penalidade EFETIVA da versão-base (`penalidade_adaptativa=False`).
+    # O valor precisa DOMINAR a FO soft para garantir ordenação lexicográfica
+    # de fato: qualquer grade completa vence qualquer grade incompleta. Nas
+    # instâncias do projeto a FO soft fica na casa de 10¹–10³, então 1000 por
+    # aula fora cumpre esse papel — e foi verificado empiricamente
+    # (ALG_20232: melhor solução volta a ter 0 aulas não alocadas).
     "penalidade_nao_alocada": 1000.0,
     # ── Atualização adaptativa dos pesos (Ropke & Pisinger 2006) ─────────
     # Fator de reação α na média ponderada.
@@ -180,14 +236,46 @@ PARAMETROS_ALNS = {
     #
     # (1) Destroy limit decrescente — Sec. 3.1.3 do artigo.
     #     n_max parte de destroy_pct_inicial * total_aulas e decai até
-    #     ~n0_max/destroy_delta no fim da busca.
-    "destroy_limit_decrescente": True,
+    #     ~n0_max/destroy_delta no fim da busca; k é sorteado em
+    #     [minimo_destroy, n_max(i)].
+    #
+    #     MELHORIA FUTURA — DESATIVADA por padrão desde 2026-08-12.
+    #     O pseudocódigo aprovado define k como fração de |s| arredondada,
+    #     sem esquema decrescente, e NÃO menciona esta feature (diferente do
+    #     reheat, que ele omite declaradamente). Enquanto ligada, ela
+    #     SUBSTITUI `fracao_destroy` no cálculo de k — os dois parâmetros são
+    #     mutuamente exclusivos na prática.
+    #     Ver docs/divergencias_codigo_vs_pseudocodigo.md, item 3.
+    "destroy_limit_decrescente": False,
     "destroy_pct_inicial": 0.30,  # 30% das aulas, regra ITC-2007 pequena
     "destroy_delta": 3,
     # (2) Penalidade adaptativa para inviabilidade — Sec. 3.1.5.
-    #     Substitui penalidade_nao_alocada constante; ajusta α a cada
-    #     iteração aceita.
-    "penalidade_adaptativa": True,
+    #     Substitui `penalidade_nao_alocada` constante; ajusta p a cada
+    #     iteração aceita:  aceita inviável → p·α ;  aceita viável → p/α.
+    #
+    #     MELHORIA FUTURA — DESATIVADA por padrão desde 2026-08-12.
+    #     O pseudocódigo aprovado trata f = "softs + penalidade não alocada"
+    #     como função FIXA. Mas a razão principal para desligar é empírica:
+    #     no orçamento deste projeto a feature **não funciona e produz
+    #     soluções finais incompletas**.
+    #
+    #     Medido em ALG_20232 (fo_gulosa_cpp, seed 42):
+    #       - p_inicial = f₀/n_aulas ≈ 17,4 — cerca de 1% da FO soft (~1600),
+    #         ou seja, deixar uma aula fora quase sempre compensa;
+    #       - com α = 1,001, ir de 17,4 até p_max = 550 exigiria ~3.456
+    #         aceites inviáveis CONSECUTIVOS. Observado: após 40 iterações,
+    #         p foi de 17,39 para 17,59. É uma penalidade constante baixa
+    #         disfarçada de adaptativa (α é calibrado para as ~60.000
+    #         iterações do artigo; aqui rodamos dezenas a centenas);
+    #       - consequência: o ALNS RECEBIA grade completa do construtivo
+    #         (0 não alocadas) e devolvia "melhor solução" com 3 aulas fora
+    #         (FO 1405). Com penalidade constante 1000: FO 1475 e 0 fora.
+    #         A FO menor era ilusória — grade incompleta não é comparável.
+    #
+    #     Para reativar como melhoria, p_inicial e α precisam ser
+    #     recalibrados ao porte do projeto (α ≈ 1,05–1,10 daria movimento
+    #     em centenas de iterações). Ver docs/divergencias_codigo_vs_pseudocodigo.md.
+    "penalidade_adaptativa": False,
     "penalidade_alpha": 1.001,
     "penalidade_p_max": None,  # None = estimar pelos pesos_soft
     # (3) Normalização dos pesos pelo tempo médio dos operadores
@@ -198,9 +286,24 @@ PARAMETROS_ALNS = {
     "operador_referencia_tempo": "2stage_best_repair",
     # (4) Reheats — Sec. 3.1.4. Após N iters sem melhora, T é reaquecida
     #     E o destroy limit é restaurado ao valor inicial.
-    #     Default ajustado ao porte do projeto: artigo usa 60_000,
-    #     mas o ALNS aqui roda mais devagar e em menos iterações totais.
-    "reheat_ativo": True,
+    #
+    #     MELHORIA FUTURA — DESATIVADO por padrão desde 2026-08-12.
+    #     O pseudocódigo aprovado OMITE o reheat de propósito e declara isso
+    #     nas notas ("melhoria futura"). A versão-base da dissertação não o
+    #     inclui.
+    #
+    #     Nota: mesmo quando `reheat_ativo=True`, o reheat NUNCA disparava na
+    #     configuração padrão — `reheat_iters=1500` exige 1500 iterações sem
+    #     melhoria, mas `max_iters_sem_melhoria=500` aborta a busca antes; e
+    #     `iters=1500` faria o gatilho cair, no melhor caso, na última
+    #     iteração. Medido em toy_UFES: 830 iterações executadas, 0 reheats.
+    #     Ou seja, código e pseudocódigo concordavam POR ACIDENTE; agora
+    #     concordam por decisão.
+    #
+    #     Para reativar como melhoria: `reheat_iters` precisa ser MENOR que
+    #     `max_iters_sem_melhoria` (ex.: 150–300 contra 500), senão a busca
+    #     para antes de o gatilho ser atingido.
+    "reheat_ativo": False,
     "reheat_iters": 1_500,
     "reheat_psi": 0.04,
     # (5) Esquema de scores Kiefer (σ1=30, σ2=15, σ3=18). Quando False,

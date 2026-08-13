@@ -1,0 +1,23 @@
+# ============================================================================
+# tuning/irace/scenarios/alns_proposto/forbidden.txt
+#
+# Combinacoes de parametros que NAO devem ser amostradas. Uma expressao R
+# logica por linha; a configuracao e descartada quando a expressao e TRUE.
+# Use nomes de parametros (nao switches) e & / | como operadores.
+#
+# NOTA: condicoes de ATIVACAO (parametro X so existe se Y=="1") vao no
+# parameters.txt, nao aqui. Este arquivo e so para restricoes entre
+# parametros SIMULTANEAMENTE ativos.
+# ============================================================================
+
+# Piso de peso alto + fator de reacao baixo achata a roleta: os pesos ficam
+# presos perto do piso e a adaptatividade do ALNS deixa de existir.
+(peso_minimo > 1.0) & (reaction_factor < 0.05)
+
+# Destruicao minima maior que a fracao aplicada em instancias pequenas
+# (toy_UFES tem ~40 aulas) tornaria fracao_destroy inoperante.
+(minimo_destroy > 8) & (fracao_destroy < 0.10)
+
+# Reheat mais frequente que o segmento de atualizacao de pesos: reaquece
+# antes de qualquer aprendizado dos operadores acontecer.
+(reheat_ativo == "1") & (reheat_iters < 300) & (tamanho_segmento > 200)

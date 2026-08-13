@@ -19,7 +19,7 @@ UFES" — é o que foi acrescentado sobre aquela base. A contribuição candidat
 
 > Um **ALNS proposto** para o COMP-UFES com (i) um **portfólio ampliado de
 > operadores dirigidos às restrições fracas específicas da UFES** (16 destruições
-> + 13 reparos, incluindo reparos *soft-específicos* para janelas de professor,
+> + 11 reparos, incluindo reparos *soft-específicos* para janelas de professor,
 > optativas no turno, sobrecarga e compactação de currículo) e (ii) a **comparação
 > de três estratégias de seleção de operadores** — roleta adaptativa por pesos
 > (Ropke & Pisinger, 2006), seleção uniforme (baseline) e **GRASP com α reativo**
@@ -50,10 +50,10 @@ Boa parte da infraestrutura já existe (não precisa reconstruir):
   pesos ajustáveis por campus (ERI-ES 2024).
 - **5 instâncias** reais no padrão ITC: toy_UFES, ALG_20232, ALG_20241, VIX_20232,
   VIX_20241.
-- **ALNS proposto** (`timetable/solver/alns.py`): 16 destruições + 13 reparos,
+- **ALNS proposto** (`timetable/solver/alns.py`): 16 destruições + 11 reparos,
   aceitação SA, pesos adaptativos (R&P 2006), critério de parada híbrido.
 - **3 modos de seleção** (`SELECAO_OPERADOR`): `roleta_pesos`, `uniforme`,
-  `grasp_reativo`.
+  `selecao_reativa`.
 - **Variante SBPO** (`alns_sbpo.py`) para comparação metodológica (hoje desligada).
 - **Instrumentação:** CSV por destrutivo e por reparo
   (`outputs/analises/{destrutivos,reparos}/`).
@@ -78,7 +78,7 @@ Pendências de método já mapeadas em `docs/CONTINUACAO_PROJETO.md` §5: compar
 - [ ] Portar/refazer a ablation (arquivada em `legacy/analise_sensibilidade/`) para
       rodar sobre `alns_search` (ver `docs/analises.md (seção análise de sensibilidade)`).
 - [ ] **Tabela de operadores** (estilo Kiefer, Tabela 10): remover 1 operador por vez
-      (cada um dos 16 destrutivos e 13 reparos) e medir a deterioração da FO média.
+      (cada um dos 16 destrutivos e 11 reparos) e medir a deterioração da FO média.
 - [ ] **Tabela de features** (estilo Kiefer, Tabela 11): desligar 1 feature por vez
       (ruído, `destroy_limit` decrescente, reheats, aceitar inviáveis, seleção uniforme).
 - [ ] Isso responde **PP1** e justifica manter/aposentar operadores (parcimônia).
@@ -105,7 +105,7 @@ Pendências de método já mapeadas em `docs/CONTINUACAO_PROJETO.md` §5: compar
 
 - [ ] Calibrar formalmente (**irace** ou **Optuna/TPE**) os principais parâmetros
       (`fracao_destroy`, `taxa_resfriamento`, `reaction_factor`, `tamanho_segmento`,
-      `grasp_reativo_b/δ`).
+      `selecao_reativa_b/δ`).
 - [ ] Reportar o **protocolo** de tuning e o *budget*; usar instâncias de treino ≠ teste.
 - [ ] Refazer a campanha final (Fase 2/3) com a configuração calibrada.
 
@@ -129,7 +129,7 @@ reportam best+média, e comparam com o estado da arte por **Friedman + Holm/Hoch
 | Item | Definição sugerida |
 |---|---|
 | Instâncias | 5 do COMP-UFES (toy + 4 reais); + 21 `comp` do ITC-2007 se Fase 5 |
-| Fatores | seleção {roleta_pesos, uniforme, grasp_reativo} × reparos {com, sem soft-específicos} |
+| Fatores | seleção {roleta_pesos, uniforme, selecao_reativa} × reparos {com, sem soft-específicos} |
 | Sementes | ≥ 10 por (config × instância); registrar cada seed |
 | Orçamento | mesmo `tempo_max_s` para todos; opcional espelhar por iterações |
 | Métricas | FO best, FO média, desvio/IC 95%, tempo, iterações, nº não-alocadas, hard_ok |

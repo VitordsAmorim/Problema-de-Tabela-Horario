@@ -9,11 +9,11 @@ Hoje o ALNS oferece três modos (config ``SELECAO_OPERADOR``):
 - ``"roleta_pesos"`` : roleta proporcional ao peso adaptativo (Ropke & Pisinger,
   2006) — implementada em ``timetable.solver.alns`` (``_escolher_por_roleta``).
 - ``"uniforme"``   : todos os operadores com a mesma probabilidade.
-- ``"grasp_reativo"``: probabilidades recalculadas periodicamente no estilo
+- ``"selecao_reativa"``: probabilidades recalculadas periodicamente no estilo
   do GRASP com α reativo (Prais & Ribeiro 2000; adaptação de Souza, 2024) —
-  implementada aqui em :mod:`grasp_reativo`.
+  implementada aqui em :mod:`selecao_reativa`.
 """
 
-from timetable.solver.selecao.grasp_reativo import SelecaoGraspReativa
+from timetable.solver.selecao.selecao_reativa import SelecaoReativa
 
-__all__ = ["SelecaoGraspReativa"]
+__all__ = ["SelecaoReativa"]

@@ -345,6 +345,373 @@ FO best permanece **5.0** (ótimo da instância); convergência mais rápida:
 Testes atualizados em `tests/test_regressao_fo.py` e
 `tests/test_solver_interface.py`.
 
+### ALNS — seleção reativa promovida a mecanismo padrão e `k` por fração (2026-08-12)
+
+**Contexto:** continuação da auditoria código × pseudocódigo A1 (registro
+completo em `docs/divergencias_codigo_vs_pseudocodigo.md`). Dois pontos
+resolvidos, ambos no padrão "versão simples primeiro, melhoria preservada".
+
+**1. Seleção reativa é o mecanismo padrão** (item 2; ponto P2 de
+`docs/divergencias_pseudocodigos.md`).
+
+O pseudocódigo aprovado monta o laço do ALNS inteiro em torno das distribuições
+`P^D`/`P^R` da `SelecaoReativa`, tratando-a como *o* mecanismo — não como um modo
+opcional. O código tinha `SELECAO_OPERADOR = "roleta_pesos"` (Ropke & Pisinger),
+e a reativa só rodava sob `selecao_operador="selecao_reativa"`.
+
+`SELECAO_OPERADOR` passou a `"selecao_reativa"`. Os modos `roleta_pesos` e
+`uniforme` permanecem disponíveis como tratamentos experimentais para o
+comparativo entre esquemas de seleção. Verificado por instrumentação: numa
+rodada de 575 iterações, `SelecaoReativa.escolher()` foi chamada 1150 vezes
+(2 por iteração) e `atualizar()` 10 vezes (2 × 5 segmentos de B=100).
+
+**1g. Pesos Ropke & Pisinger só no modo "roleta_pesos"; exports corrigidos**
+(item 6; ponto P3).
+
+**A1:** um único mecanismo adaptativo — as distribuições `P^D`/`P^R`.
+
+**Código antes:** mesmo com a seleção reativa no comando, o laço computava a
+cada iteração recompensas σ₁/σ₂/σ₃, segmentos, hashes de ineditismo e
+normalização de pesos por tempo. Os pesos resultantes **nunca eram
+consultados** para escolher operador.
+
+**Medido antes de decidir** (toy_UFES, 300 iterações fixas, mediana de 3):
+6,770 s com a maquinaria ligada × 6,807 s desligada — diferença de 0,5%, dentro
+do ruído, com trajetória idêntica. **Era inofensivo para a busca.**
+
+**O problema real era o relatório.** Os pesos alimentavam a coluna `peso_final`
+dos CSVs de análise — um número que já não influenciava nada, mas era o único
+indicador por operador exportado. Enquanto isso,
+`SelecaoReativa.snapshot_probabilidades()` existia e **nunca era chamado**: a
+grandeza que de fato governa a busca (`P_i`) não aparecia em lugar nenhum.
+
+**Decisão — BASE + MELHORIA.**
+
+1. A maquinaria de pesos só roda quando `selecao_operador == "roleta_pesos"`
+   (variável `pesos_rp_ativos`). Sem parâmetro novo: o acoplamento é automático
+   e não há como ficar inconsistente.
+2. **Exports corrigidos.** `SelecaoReativa` ganhou acumuladores do run inteiro e
+   `snapshot_estatisticas()`. Novas colunas em `destrutivos_stats.py`,
+   `reparos_stats.py` e `experiment_logger.py`:
+
+| Coluna | Significado | Direção |
+|---|---|---|
+| `prob_selecao` | `P_i` final — probabilidade de sorteio | maior = melhor |
+| `fo_media_selecao` | `M_i` acumulado — FO média com o operador | **menor = melhor** |
+| `peso_final` | peso R&P — só significativo em `roleta_pesos` | (constante fora dele) |
+
+`M_i` usa acumuladores próprios, não o histórico do segmento — este é zerado a
+cada `B` iterações por `atualizar()`.
+
+**Verificado:** `Σ P_i = 1,000000`, `M_i` preenchido, `peso_final = 1,0` para
+todos (valor inicial) — os pesos não são mais atualizados. Oráculo inalterado
+(151 iterações), como esperado.
+
+**Efeito no irace.** Com os pesos inertes na configuração-base, **11 parâmetros**
+(`reaction_factor`, `tamanho_segmento`, `peso_minimo`,
+`normalizar_pesos_por_tempo`, `usar_scores_kiefer`, `sigma1..3`, `reward_*`)
+passaram a ser condicionados a `selecao_operador == "roleta_pesos"` no
+`parameters.txt`. Sem isso, o irace gastaria orçamento sintonizando ruído — para
+qualquer valor desses parâmetros a FO seria idêntica, e o racing não teria como
+distingui-los. A configuração-base tem agora **16 parâmetros ativos** (de 34).
+
+**1f. Reheat desligado — não faz parte da versão-base** (ponto P4).
+
+**Pseudocódigo:** omite o reheat **de propósito** e declara isso nas notas
+("melhoria futura"). Não é divergência silenciosa: é escolha registrada.
+
+**Código até aqui:** `reheat_ativo = True`.
+
+**Constatação:** o reheat **nunca disparava**. `reheat_iters = 1500` exige 1500
+iterações sem melhoria, mas `max_iters_sem_melhoria = 500` aborta a busca antes;
+e `iters = 1500` faria o gatilho cair, no melhor caso, na última iteração.
+Medido em toy_UFES: **830 iterações executadas, 0 reheats**. Ou seja, código e
+pseudocódigo concordavam **por acidente**.
+
+**Decisão — MELHORIA.** `reheat_ativo = False`. Agora concordam por decisão, e
+o `Reheater` nem chega a ser instanciado (verificado). O mecanismo permanece
+implementado em `alns_features.py::Reheater`.
+
+**Para reativar:** `reheat_iters` precisa ser **menor** que
+`max_iters_sem_melhoria` (ex.: 150–300 contra 500), senão o gatilho continua
+inalcançável. Essa condição virou asserção no teste-guarda, que dispara se
+alguém religar o reheat com valores incoerentes.
+
+**Fecha o conjunto de features Kiefer opt-in.** As três que restavam ligadas
+(`destroy_limit_decrescente`, `penalidade_adaptativa`, `reheat_ativo`) estão
+agora desligadas por padrão, junto com o `resfriamento_modo="geometrico"`. A
+versão-base passou a ser exatamente o pseudocódigo aprovado; todas as features
+seguem implementadas e ativáveis para o capítulo de melhorias. Guarda única:
+`test_features_kiefer_optin_desligadas_na_versao_base`.
+
+**1e. Penalidade por aula não alocada volta a ser CONSTANTE** (item 5).
+
+**Pseudocódigo:** trata `f = softs + penalidade não alocada` como função fixa.
+
+**Código até aqui:** `penalidade_adaptativa = True` — a penalidade se
+autorregulava a cada iteração aceita (`p·α` se inviável, `p/α` se viável),
+conforme Kiefer (2017, Sec. 3.1.5).
+
+**O motivo de desligar não é só fidelidade ao texto — a feature não funciona
+neste orçamento, e produzia soluções finais incompletas.** Medido em ALG_20232
+(`fo_gulosa_cpp`, seed 42):
+
+1. **A penalidade não se move.** `p_inicial = f₀/n_aulas ≈ 17,4`; para chegar a
+   `p_max = 550` com `α = 1,001` seriam necessários **~3.456 aceites inviáveis
+   consecutivos**. Observado: após 40 iterações, `p` foi de 17,39 → **17,59**.
+   O α é calibrado para as ~60.000 iterações do artigo; aqui rodamos dezenas a
+   centenas. Na prática era uma penalidade constante baixa disfarçada de
+   adaptativa.
+2. **E o valor é baixo demais.** 17,4 é ~1% da FO soft (~1.600) — deixar uma
+   aula fora quase sempre compensava.
+3. **Consequência concreta:**
+
+| | FO best | aulas não alocadas |
+|---|---|---|
+| Construtivo (entrada do ALNS) | 1635,0 | **0** |
+| ALNS, penalidade adaptativa | 1405,0 | **3** ⚠️ |
+| ALNS, penalidade constante = 1000 | 1475,0 | **0** |
+
+O ALNS **recebia grade completa e devolvia incompleta** como "melhor solução".
+A FO 1405 era ilusória — grade com 3 aulas a menos não é comparável com uma
+completa. Após a mudança, verificado: ALG_20232 volta a **0 não alocadas**.
+
+**Decisão — BASE + MELHORIA.** `penalidade_adaptativa = False`;
+`penalidade_nao_alocada = 1000` passa a ser a penalidade efetiva, valor que
+domina a FO soft das instâncias do projeto e garante ordenação lexicográfica
+(grade completa sempre vence incompleta). A penalidade adaptativa permanece
+implementada e ativável — com a ressalva documentada de que `p_inicial` e `α`
+precisam ser recalibrados ao porte do projeto (α ≈ 1,05–1,10 daria movimento em
+centenas de iterações).
+
+**Interação com o item 4:** com multa de ~17, a FO penalizada era quase igual à
+soft e a seleção reativa continuava praticamente cega a reparos que falham. Com
+1000, a correção do item 4 passa a ter efeito real. Os dois se reforçam.
+
+**Impacto no oráculo: nenhum (151 iterações, FO 5,0)** — na toy_UFES nenhuma
+candidata tem aula fora, então a penalidade nunca entra na conta. Guarda
+dedicada: `test_penalidade_constante_e_domina_a_fo_soft`.
+
+**Resultados já salvos:** varridos os 5 run logs em `outputs/logs/runs/` —
+**nenhum** registra aulas não alocadas pós-ALNS. As execuções arquivadas não
+foram afetadas por este defeito.
+
+**1d. Seleção reativa passa a registrar a FO PENALIZADA** (item 4 da auditoria).
+
+**Pseudocódigo (Alg. 1, linha 15):** `P^D.Registrar(d, f(s'))`, com a nota de
+parâmetros definindo `f` como *"softs + penalidade não alocada"*.
+
+**Código até aqui:** registrava `aval_candidata.objetivo` — **somente os
+softs**. Já a aceitação usava `score_candidata` = `objetivo + penalidade ×
+não_alocadas`. Duas contas diferentes para a mesma solução.
+
+**O defeito:** uma solução com aulas fora tem *menos* violações soft e,
+portanto, FO soft *menor*. Um reparo que **falha** em reinserir aparecia como
+bom para a seleção reativa e ganhava probabilidade — e essa distribuição é o
+mecanismo de seleção da versão-base desde a decisão (a) acima, ou seja, o viés
+atingia o coração do método.
+
+**Decisão — BASE.** Passa a registrar `score_candidata`. O cálculo do score foi
+movido para **antes** do bloco de registro (era feito depois).
+
+**Evidência medida** (ALG_20232, `fo_gulosa_cpp`, seed 42):
+
+- o problema é **real, não teórico**: 51 iterações geraram **35 candidatas
+  incompletas**, 13 delas aceitas;
+- a magnitude depende do item 5 (penalidade adaptativa):
+
+| Configuração | gap máx. `M_i(penalizado) − M_i(soft)` | ranking dos reparos muda? |
+|---|---|---|
+| penalidade **adaptativa** (default) | 30,3 | não |
+| penalidade **constante = 1000** | **800,0** | **sim** |
+
+A penalidade adaptativa parte de `f(s₀)/n_aulas` ≈ 16, não de 1000 — por isso a
+distorção **hoje** é pequena. Mas os itens 4 e 5 são **acoplados**: desligar a
+penalidade adaptativa (direção natural do item 5, já que o pseudocódigo trata
+`f` como fixa) levaria o gap a 800 e reordenaria os operadores. Corrigir o 4
+antes fecha essa porta.
+
+**Impacto no oráculo: NENHUM — 151 iterações, FO 5,0.** Motivo verificado: na
+toy_UFES toda candidata é completa (`n_inviaveis_geradas = 0`), então
+`f == FO soft` e a trajetória é idêntica. A mudança só se manifesta em
+instâncias onde o reparo falha — em ALG_20232, 13 candidatas incompletas em 27
+iterações.
+
+Como o oráculo não cobre esta mudança, foi adicionada a guarda
+`tests/test_solver_interface.py::test_selecao_reativa_registra_fo_penalizada`.
+
+**1c. `pendentes` renomeado — e a premissa do ponto P8 corrigida.**
+
+O ponto P8 de `docs/divergencias_pseudocodigos.md` pedia renomear `pendentes` →
+`aulas_nao_alocadas` no código, para alinhar ao símbolo `𝒰` adotado no
+pseudocódigo A1. A auditoria mostrou que **a premissa estava errada**:
+
+- `_ids_nao_alocados()` **já era** o `𝒰` — nome correto desde sempre;
+- a variável chamada `pendentes` no reparo é
+  `ids_removidas + _ids_nao_alocados(...)`, ou seja **A ∪ 𝒰** (a linha
+  `s' ← r(s', A ∪ 𝒰)` do Alg. 1). Renomeá-la para `aulas_nao_alocadas` teria
+  trocado um nome vago por um nome **incorreto**, já que inclui A;
+- havia ainda dois usos de `pendentes` que não são aulas nem `𝒰`: a fila de
+  warm-up de **operadores** na `SelecaoReativa` (o `pend` do Alg. 2) e as aulas
+  ainda não processadas pelo laço MRV do **construtivo**.
+
+Renomes aplicados (somente no ALNS proposto):
+
+| Antes | Depois | Semântica |
+|---|---|---|
+| `ids_pendentes` | `ids_aulas_a_reinserir` | A ∪ 𝒰 |
+| `pendentes_unicos` | colapsado em `ids_aulas_a_reinserir` | idem, deduplicado |
+| `total_pendentes_repair` | `total_aulas_a_reinserir` | \|A ∪ 𝒰\| |
+| `aulas_pendentes` | `aulas_a_reinserir` | idem, objetos `Aula` |
+| `pendentes` (dict do regret) | `a_reinserir` | idem |
+| `pendentes` (destrutivos) | `aulas_nao_alocadas` | 𝒰 puro |
+| `self._pendentes` | `self._operadores_pendentes` | fila `pend` — operadores |
+
+Adicionei no ponto de montagem do conjunto um comentário explicitando
+`s' ← r(s', A ∪ 𝒰)` e advertindo para não confundir com `𝒰` sozinho — foi
+justamente essa confusão que gerou o P8.
+
+*Fora do escopo por decisão:* `construtivo.py` mantém `ids_pendentes` (conceito
+do algoritmo de construção, A3, não do laço do ALNS); `alns_sbpo.py` e
+`tabu_search.py` não foram tocados por estarem desvinculados da produção.
+
+*Efeito colateral em artefato:* a observação de métricas por operador passou de
+`pendentes=N` para `a_reinserir=N`. Nenhum script consome essa string (verificado
+em `experiments/` e `scripts/`).
+
+*Verificação:* oráculo de regressão **inalterado em 151 iterações** — rename
+puramente cosmético.
+
+**1b. Nomenclatura padronizada — "seleção reativa de operadores"** (ponto P1).
+
+O termo `grasp_reativo` foi **eliminado dos identificadores**. O método usado e
+defendido na dissertação é a *seleção reativa de operadores*; o **GRASP com α
+reativo** (Prais & Ribeiro, 2000; Souza, 2024) é a *fonte de inspiração* do
+mecanismo — aplicava a mesma mecânica reativa ao parâmetro α de um construtivo,
+não à escolha de operadores. A linhagem continua citada na prosa, nas docstrings
+e em `docs/referencias/README.md`.
+
+| Antes | Depois |
+|---|---|
+| `solver/selecao/grasp_reativo.py` | `solver/selecao/selecao_reativa.py` |
+| classe `SelecaoGraspReativa` | `SelecaoReativa` |
+| flag `SELECAO_OPERADOR="grasp_reativo"` | `"selecao_reativa"` |
+| `grasp_reativo_b` / `grasp_reativo_delta` | `selecao_reativa_b` / `selecao_reativa_delta` |
+| switches irace `--grasp-reativo-*` | `--selecao-reativa-*` |
+
+*Não renomeado, de propósito:* `docs/guias/construtivos.md` (fala da heurística
+construtiva GRASP-like, outro assunto) e as referências bibliográficas.
+
+As equações também foram realinhadas: o código citava "Eqs. 3.19/3.20" (do TCC
+do Souza) e passou a citar as **Eqs. 1/2 do pseudocódigo do projeto**, com a
+referência original entre parênteses. A nota de "rename pendente" foi removida
+do pseudocódigo A1, e o item correspondente em `docs/PENDENCIAS.md` foi marcado
+como concluído.
+
+*Verificação:* o nome antigo não resolve mais (`ImportError` /
+`ModuleNotFoundError`), e o oráculo de regressão ficou **inalterado em 151
+iterações** — confirmando que o rename não mudou comportamento.
+
+*Pendente:* propagar o nome ao A2 (`Artigo_Dissertacao/pseudocodigos/
+pseudocodigos_alns.tex`), desatualizado por outros motivos também.
+
+**2. `k` volta a ser fração de |s| arredondada** (item 3; ponto P5).
+
+O pseudocódigo define `k` como fração de |s|. O código usava o **destroy limit
+decrescente** (Kiefer, Sec. 3.1.3) por padrão — `k` sorteado em
+`[minimo_destroy, n_max(i)]` com `n_max` decaindo ao longo da busca — feature
+que o A1 nem menciona. `destroy_limit_decrescente` passou a `False`; a fórmula
+da versão-base é
+
+```
+k = min(|s|, max(minimo_destroy, round(|s| × fracao_destroy)))
+```
+
+com arredondamento ao inteiro mais próximo (não se remove fração de aula: com
+|s|=9 e fração 0,18, `round(1,62) = 2`). O limite decrescente segue implementado
+e ativável.
+
+*Sobre o piso:* com `minimo_destroy = 3`, o piso domina a fração para |s| < 14.
+Comportamento **mantido por decisão explícita** — em instâncias pequenas, remover
+1–2 aulas gera vizinhança tão restrita que o ALNS degenera em busca local, e o
+custo de uma iteração (destruir + reparar + avaliar) não se paga. O piso garante
+perturbação mínima com significado; `minimo_destroy` segue no espaço de busca do
+irace (1–10) para calibração.
+
+**Correção nos testes de regressão:** `selecao_operador`, `selecao_reativa_b`,
+`selecao_reativa_delta` e `resfriamento_modo` **não constavam** da lista de chaves
+do modo regressão — o oráculo rodava com os defaults da assinatura de
+`alns_search`, medindo um regime que a produção não usava. Foram incluídos; a
+lista agora vem integralmente de `PARAMETROS_ALNS`, de modo que qualquer mudança
+de default passe a acusar no teste.
+
+**Impacto no oráculo** (toy_UFES, seed 42, `PYTHONHASHSEED=0`): FO best
+permanece **5,0** (ótimo da instância); iterações **127 → 151**. Acumulado do
+dia: 109 → 127 (resfriamento) → 151 (estes dois itens).
+
+**Cenário do irace atualizado:** `default.txt` sincronizado com os novos
+defaults (validado programaticamente contra `PARAMETROS_ALNS`, 34 colunas, zero
+divergências) e `parameters.txt` com `fracao_destroy` condicionado a
+`destroy_limit_decrescente == "0"` — os dois blocos de cálculo de `k` são
+mutuamente exclusivos, e sem a condição o irace gastaria orçamento sintonizando
+parâmetro morto.
+
+### ALNS — resfriamento do SA volta ao geométrico (versão-base) (2026-08-12)
+
+**Contexto:** auditoria do código contra o pseudocódigo aprovado com a
+orientação (`Artigo_Dissertacao/pseudocodigos/pseudocodigo_selecao_reativa.tex`,
+jul/2026) revelou divergência no resfriamento do Simulated Annealing.
+
+- **Pseudocódigo:** `T ← max(T_min, γ·T)`, com γ = 0,97 — geométrico.
+- **Código até aqui:** cooling rate adaptativa
+  `ρ_i = (T_end/T_i)^(1/μ_i)`, `μ_i = ν·(1 − t/t_end)` (Kiefer 2017,
+  Sec. 3.1.2; Lewis & Thompson 2015), que faz T atingir T_min exatamente
+  quando o orçamento se esgota. O γ existia apenas como *fallback* para o
+  caso de `tempo_max_s` **e** `iters` serem ambos `None` — situação que
+  **nunca ocorre em produção**. Verificado numericamente: com
+  `tempo_max_s=120` e `iters=1500`, ρ_i = 0,9968 na iteração 10, não 0,97.
+
+**Decisão:** adotar o esquema **geométrico como padrão**, seguindo a
+orientação dos professores de "primeiro a versão simples, depois as
+melhorias". A cooling rate adaptativa **não foi removida** — passou a ser
+selecionável e fica reservada para a etapa de propostas de melhoria, onde
+tem valor como contribuição (dispensa a calibração manual de γ e garante
+convergência de T dentro do orçamento, o que é especialmente relevante
+quando a parada é por tempo).
+
+**Implementação:** novo parâmetro `resfriamento_modo` em `PARAMETROS_ALNS` e
+na assinatura de `alns_search`:
+
+| valor | comportamento | uso |
+|---|---|---|
+| `"geometrico"` (padrão) | `T ← max(T_min, γ·T)` | versão-base da dissertação |
+| `"adaptativo"` | `ρ_i` de Kiefer/Lewis-Thompson | etapa de melhorias |
+
+A função `_cooling_rate_iteracao` permanece intacta e testada; só deixou de
+ser chamada por padrão. Guarda de regressão em
+`tests/test_solver_interface.py::test_resfriamento_padrao_e_geometrico`.
+
+**Impacto numérico** (toy_UFES, seed 42, `tempo_max_s=10`): γ efetivo passa
+a ser exatamente 0,97 por iteração (medido: razões T[i+1]/T[i] = 0,97),
+contra ≈0,9985 no adaptativo. FO best permanece **5,0** (ótimo da
+instância) nos dois modos; iterações 292 → 353. **Resultados anteriores a
+esta data foram gerados com o esquema adaptativo** — reexecutar antes de
+comparar com os novos.
+
+**Divergências restantes** entre pseudocódigo e código, levantadas na mesma
+auditoria e ainda **em aberto** (decisão caso a caso, adiada): modo de
+seleção padrão (`roleta_pesos` vs. seleção reativa); cálculo de `k` sob
+`destroy_limit_decrescente`; FO registrada na seleção reativa sem a
+penalidade de não alocadas; penalidade adaptativa ligada; maquinaria de
+pesos Ropke & Pisinger em paralelo à seleção reativa; e a contagem de
+reparos no texto (13 declarados vs. 11 implementados, resíduo da remoção
+dos `2stage_mean*` em 2026-07-15).
+
+**Registro completo da auditoria, item por item, com o estado de cada
+decisão:** `docs/divergencias_codigo_vs_pseudocodigo.md`. Esse arquivo
+também mantém o inventário das melhorias preservadas no código (desativadas
+por padrão) que servirão de material ao capítulo de propostas.
+
 ### Limpeza de artefatos Excel — saídas não consumidas removidas (2026-07-15)
 
 **Decisão:** diagnóstico completo dos 24 `.xlsx` do repositório mostrou que

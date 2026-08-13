@@ -1,0 +1,14 @@
+# =============================================================================
+# tuning/irace/instances/test.txt — conjunto de TESTE do irace
+#
+# Instancias NUNCA vistas durante o racing. O irace reavalia as elites finais
+# aqui (testNbElites no scenario.txt) e e ESTE resultado que vai para a tabela
+# de resultados da dissertacao. Reportar desempenho no treino seria overfitting
+# de parametros e nao passa em revisao.
+#
+# NAO mover instancia daqui para o train.txt depois de rodar a campanha.
+# =============================================================================
+
+data/instances/VIX_20241.txt
+data/instances/ALG_20261.txt
+data/instances/CC_20262.txt

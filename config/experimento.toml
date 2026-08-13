@@ -38,6 +38,13 @@ variantes_janelas = ["v3"]
 
 # Algoritmos de melhoria baseados em Busca Tabu (parametros em
 # [parametros.tabu] abaixo / timetable/solver/config.py).
+#
+# DESATIVADOS em 2026-08-12: colocar qualquer um em `true` gera erro explicito.
+# A Busca Tabu foi desvinculada do registro SOLVERS enquanto a campanha de
+# sintonia (irace) do ALNS proposto esta em andamento. O codigo dos solvers
+# (tabu_search.py, ruin_recriate.py, busca_local.py) NAO foi removido; a
+# reativacao esta documentada no bloco "Solvers desvinculados da producao"
+# em timetable/solver/base.py.
 executar_tabu_puro = false
 executar_tabu_hibrido = false
 
@@ -67,10 +74,15 @@ executar = true
 # Qual implementacao de ALNS ativar quando executar=true:
 #   "proposto" -> ALNS proposto do projeto (timetable/solver/alns.py).
 #                 ("atual" e aceito como ALIAS de compatibilidade.)
+#
+# DESATIVADOS em 2026-08-12 (erro explicito se usados):
 #   "sbpo"     -> ALNS fiel ao artigo SBPO 2024 (timetable/solver/alns_sbpo.py).
-#   "ambos"    -> roda OS DOIS a partir da MESMA solucao construtiva e gera um
-#                 comparativo automatico por instancia. Dobra o tempo do ALNS;
-#                 nesse modo o exportador canonico usa o resultado do "sbpo".
+#   "ambos"    -> rodava os dois a partir da MESMA solucao construtiva.
+# O ALNS-SBPO foi desvinculado do registro SOLVERS enquanto a campanha de
+# sintonia (irace) do ALNS proposto esta em andamento. O codigo do solver NAO
+# foi removido; a reativacao esta documentada no bloco "ALNS-SBPO desvinculado"
+# em timetable/solver/base.py. Cenario de irace correspondente parqueado em
+# tuning/irace/scenarios/_futuro/alns_sbpo/.
 variante = "proposto"
 
 # Como distribuir as rodadas ALNS entre construtivos:

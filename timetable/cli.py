@@ -36,7 +36,7 @@ Exemplos:
     python -m timetable.cli --seed 123                        # seed alternativa
     python -m timetable.cli --config meu_experimento.toml     # outro TOML
     python -m timetable.cli --instancia data/instances/toy_UFES.ctt \
-        --alns-variante sbpo --alns-modo focado               # overrides de CLI
+        --alns-variante proposto --alns-modo focado           # overrides de CLI
     python -m timetable.cli --construtivos guloso_restricao_mrv_lcv,fo_elite
 
 Parametros default de Tabu/ALNS ficam em timetable/solver/config.py; overrides
@@ -121,10 +121,12 @@ def _parse_args(raiz: Path) -> argparse.Namespace:
     parser.add_argument(
         "--alns-variante",
         default=None,
-        choices=["proposto", "sbpo", "ambos", "nenhum"],
+        # SBPO desvinculado (2026-08-12): "sbpo" e "ambos" removidos das opcoes.
+        choices=["proposto", "nenhum"],
         help=(
             "Implementacao de ALNS a executar ('nenhum' desliga o ALNS). "
-            "Sobrepoe o TOML."
+            "Sobrepoe o TOML. NOTA: 'sbpo' e 'ambos' estao desativados desde "
+            "2026-08-12 (ver timetable/solver/base.py)."
         ),
     )
     parser.add_argument(
@@ -277,10 +279,35 @@ def main() -> None:
         raise ValueError(
             f"alns.modo deve ser 'todos', 'focado' ou 'unico'; recebido: {alns_cfg['modo']!r}."
         )
-    if alns_variante not in ("sbpo", "proposto", "ambos"):
+    # SBPO desvinculado (2026-08-12) — mensagem explicita em vez de KeyError.
+    if alns_variante in ("sbpo", "ambos"):
         raise ValueError(
-            f"alns.variante deve ser 'sbpo', 'proposto' ou 'ambos' "
-            f"('atual' aceito como alias); recebido: {alns_cfg['variante']!r}."
+            f"alns.variante = {alns_cfg['variante']!r} esta DESATIVADO desde 2026-08-12. "
+            "O ALNS-SBPO foi desvinculado da producao (registro SOLVERS) enquanto a "
+            "campanha de sintonia do ALNS proposto esta em andamento. O codigo do solver "
+            "nao foi removido: veja as instrucoes de reativacao no bloco 'ALNS-SBPO "
+            "desvinculado' em timetable/solver/base.py. Use 'proposto'."
+        )
+    if alns_variante != "proposto":
+        raise ValueError(
+            f"alns.variante deve ser 'proposto' ('atual' aceito como alias); "
+            f"recebido: {alns_cfg['variante']!r}."
+        )
+
+    # Tabu desvinculado (2026-08-12) — mensagem explicita em vez de KeyError.
+    _tabu_ligados = [
+        chave
+        for chave in ("executar_tabu_puro", "executar_tabu_hibrido")
+        if bool(exec_cfg[chave])
+    ]
+    if _tabu_ligados:
+        raise ValueError(
+            f"{' e '.join(_tabu_ligados)} = true, mas a Busca Tabu esta DESATIVADA "
+            "desde 2026-08-12. Ela foi desvinculada da producao (registro SOLVERS) "
+            "enquanto a campanha de sintonia do ALNS proposto esta em andamento. "
+            "O codigo do solver nao foi removido: veja as instrucoes de reativacao "
+            "no bloco 'Solvers desvinculados da producao' em timetable/solver/base.py. "
+            "Mantenha ambas as flags como false em config/experimento.toml."
         )
 
     construtivos_a_executar = _construtivos_ativos(config)

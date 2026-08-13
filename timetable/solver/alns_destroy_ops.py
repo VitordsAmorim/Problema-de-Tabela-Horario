@@ -869,7 +869,7 @@ def unassigned_focused_destroy(
     Específico do projeto. Identifica aulas atualmente NÃO alocadas e
     remove as alocadas que estão BLOQUEANDO posições no domínio delas
     (recurso, curso, professor, currículo). Abre espaço para que as
-    pendentes consigam entrar no próximo reparo.
+    aulas não alocadas consigam entrar no próximo reparo.
 
     Regra de k:
         Remove no máximo k. Se não houver aulas não-alocadas, faz
@@ -886,11 +886,11 @@ def unassigned_focused_destroy(
         )
 
     contagem: Dict[str, int] = {}
-    pendentes = sorted(
+    aulas_nao_alocadas = sorted(
         (aula_por_id[i] for i in ids_nao_alocadas if i in aula_por_id),
         key=lambda a: (len(doms.get(a.id_aula, [])), a.id_aula),
     )
-    for aula in pendentes:
+    for aula in aulas_nao_alocadas:
         for op in doms.get(aula.id_aula, []):
             t = op.periodo.id_global(problema.horarios_por_dia)
             for chave_idx, chave_val in (

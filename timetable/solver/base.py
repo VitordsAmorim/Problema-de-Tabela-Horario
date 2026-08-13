@@ -30,9 +30,12 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Callable, Dict
 
 from timetable.solver.alns import alns_search
-from timetable.solver.alns_sbpo import alns_sbpo_search
-from timetable.solver.ruin_recriate import RuinRecriateConfig
-from timetable.solver.tabu_search import tabu_search
+
+# NOTA (2026-08-12): ``alns_sbpo``, ``tabu_search`` e ``ruin_recriate`` NAO sao
+# mais importados no topo deste modulo. Os adaptadores ``solver_alns_sbpo`` e
+# ``solver_tabu`` continuam definidos abaixo, mas foram retirados do registro
+# SOLVERS e fazem seus imports de forma tardia (dentro da funcao). Ver o bloco
+# "Solvers desvinculados da producao" no final do arquivo.
 
 if TYPE_CHECKING:  # apenas para type hints — evita ciclo de import
     from timetable.experiments.pipeline import ContextoPipeline
@@ -135,7 +138,14 @@ def solver_alns_sbpo(
     Adaptador do ALNS fiel ao artigo SBPO 2024
     (``timetable.solver.alns_sbpo``). ``params`` segue o formato de
     ``PARAMETROS_ALNS_SBPO``.
+
+    DESVINCULADO DA PRODUCAO em 2026-08-12: esta funcao NAO esta registrada em
+    :data:`SOLVERS`. Continua aqui, intacta e testavel, para reativacao futura
+    (ver o bloco no final deste arquivo). O import e tardio de proposito, para
+    que ``timetable.solver.base`` nao carregue ``alns_sbpo`` no import.
     """
+    from timetable.solver.alns_sbpo import alns_sbpo_search
+
     kwargs = _filtrar_params(alns_sbpo_search, params)
     res = alns_sbpo_search(
         sol,
@@ -173,7 +183,16 @@ def solver_tabu(
     ``ruin_recriate_config`` (dict) e convertida para
     :class:`RuinRecriateConfig` automaticamente. A escolha entre tabu puro
     e hibrido vem de ``params["usar_ruin_recriate"]``.
+
+    DESVINCULADO DA PRODUCAO em 2026-08-12: esta funcao NAO esta registrada em
+    :data:`SOLVERS`. Continua aqui, intacta e testavel, para reativacao futura
+    (ver o bloco no final deste arquivo). Os imports sao tardios de proposito,
+    para que ``timetable.solver.base`` nao carregue ``tabu_search`` nem
+    ``ruin_recriate`` no import.
     """
+    from timetable.solver.ruin_recriate import RuinRecriateConfig
+    from timetable.solver.tabu_search import tabu_search
+
     kwargs = _filtrar_params(tabu_search, params)
 
     rr_cfg = kwargs.get("ruin_recriate_config")
@@ -214,6 +233,36 @@ def solver_tabu(
 
 SOLVERS: Dict[str, Callable[..., ResultadoSolver]] = {
     "alns_proposto": solver_alns_proposto,
-    "alns_sbpo": solver_alns_sbpo,
-    "tabu": solver_tabu,
 }
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Solvers desvinculados da producao — 2026-08-12
+# ──────────────────────────────────────────────────────────────────────────────
+# Decisao: a campanha de sintonia (irace) comeca pelo ALNS proposto, que passa
+# a ser o UNICO metodo de melhoria alcancavel. O ALNS-SBPO e a Busca Tabu nao
+# devem ser executaveis por engano enquanto isso. NADA foi apagado:
+#
+#   ALNS-SBPO
+#     - ``timetable/solver/alns_sbpo.py`` ............ intacto
+#     - ``PARAMETROS_ALNS_SBPO`` (solver/config.py) .. intacto
+#     - ``solver_alns_sbpo`` (acima) ................. intacto, import tardio
+#     - cenario irace .............. tuning/irace/scenarios/_futuro/alns_sbpo/
+#
+#   BUSCA TABU
+#     - ``timetable/solver/tabu_search.py`` .......... intacto
+#     - ``timetable/solver/ruin_recriate.py`` ........ intacto
+#     - ``timetable/solver/busca_local.py`` .......... intacto
+#     - ``PARAMETROS_TABU`` (solver/config.py) ....... intacto
+#     - ``solver_tabu`` (acima) ...................... intacto, import tardio
+#
+# So as CHAVES do registro foram retiradas. Consequencia deliberada: qualquer
+# tentativa de alcancar esses solvers (cli.py, runner.py, target_runner.py do
+# irace) falha com erro explicito em vez de rodar silenciosamente.
+#
+# PARA REATIVAR — uma linha por solver:
+#     SOLVERS["alns_sbpo"] = solver_alns_sbpo
+#     SOLVERS["tabu"] = solver_tabu
+# e reverter os bloqueios em timetable/cli.py e timetable/experiments/runner.py
+# (marcados com "SBPO desvinculado (2026-08-12)" e "Tabu desvinculado
+# (2026-08-12)"), alem dos testes-guarda em tests/test_solver_interface.py.
+# ──────────────────────────────────────────────────────────────────────────────

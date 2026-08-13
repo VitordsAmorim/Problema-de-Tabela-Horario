@@ -1,0 +1,74 @@
+## ============================================================================
+## tuning/irace/scenarios/alns_proposto/parameters.txt
+## Espaco de parametros do ALNS proposto (timetable/solver/alns.py),
+## VERSAO-BASE da dissertacao: ALNS com SELECAO REATIVA DE OPERADORES.
+##
+## Formato irace:
+##   <nome>  <switch>  <tipo>  <dominio>  [| <condicao>]
+##   tipos: r=real  i=inteiro  c=categorico  o=ordinal
+##          (sufixo ",log" para escala logaritmica)
+##
+## ── Escopo desta campanha (decisao de 2026-08-12) ───────────────────────────
+## O mecanismo de selecao NAO faz parte do espaco de busca: esta FIXADO em
+## "selecao_reativa" pelo target-runner. Motivo: o irace sintoniza parametros
+## de um algoritmo FIXO; colocar o mecanismo no espaco faria o irace ESCOLHER
+## o metodo — e ele poderia devolver "roleta_pesos", contradizendo o metodo
+## declarado na dissertacao. Alem disso, comparar metodos por irace e
+## metodologicamente incorreto: o irace minimiza custo no TREINO, sem orcamento
+## igual por metodo, sem teste de significancia e sem conjunto de teste.
+##
+## A comparacao entre esquemas de selecao (reativa x roleta_pesos x uniforme)
+## sera uma campanha PROPRIA: um cenario irace por esquema, mesmo orcamento e
+## mesmas instancias, com o confronto final no conjunto de teste.
+##
+## Consequencia: os 11 parametros dos pesos Ropke & Pisinger (reaction_factor,
+## tamanho_segmento, peso_minimo, normalizar_pesos_por_tempo,
+## usar_scores_kiefer, sigma1..3, reward_*) SAIRAM deste arquivo — a maquinaria
+## de pesos so roda com selecao_operador="roleta_pesos" e seria ruido puro aqui.
+## Espaco reduzido de 34 para 16 parametros; orcamento de ~14,2 h para ~6,7 h
+## (8 nucleos, 60 s/rodada). Ver docs/divergencias_codigo_vs_pseudocodigo.md.
+##
+## ── NAO sintonizados de proposito (sao ORCAMENTO, nao metodo) ───────────────
+##   iters, tempo_max_s, max_iters_sem_melhoria, worst_sample_size, debug*
+##   -> fixados via --tempo-max-s no target-runner.
+##
+## Referencia dos defaults: PARAMETROS_ALNS em timetable/solver/config.py
+## ============================================================================
+
+## ── Destruicao ───────────────────────────────────────────────────────────────
+## `destroy_limit_decrescente` decide QUAL formula calcula k, e os dois blocos
+## sao mutuamente exclusivos (ver docs/divergencias_codigo_vs_pseudocodigo.md,
+## item 3):
+##   "0" (padrao, = pseudocodigo) -> k = max(minimo_destroy, round(|s| x fracao_destroy))
+##   "1" (melhoria futura)        -> k ~ U[minimo_destroy, n_max(i)] decrescente
+minimo_destroy            "--minimo-destroy "            i  (1, 10)
+
+destroy_limit_decrescente "--destroy-limit-decrescente " c  (0, 1)
+fracao_destroy            "--fracao-destroy "            r  (0.05, 0.40)  | destroy_limit_decrescente == "0"
+destroy_pct_inicial       "--destroy-pct-inicial "       r  (0.10, 0.50)  | destroy_limit_decrescente == "1"
+destroy_delta             "--destroy-delta "             i  (2, 6)        | destroy_limit_decrescente == "1"
+
+## ── Criterio de aceitacao (Simulated Annealing) ──────────────────────────────
+temperatura_inicial_modo  "--temperatura-inicial-modo "  c  ("auto", "fixo")
+fracao_piora_inicial      "--fracao-piora-inicial "      r  (0.01, 0.30)  | temperatura_inicial_modo == "auto"
+temperatura_inicial       "--temperatura-inicial "       r  (0.5, 50.0)   | temperatura_inicial_modo == "fixo"
+taxa_resfriamento         "--taxa-resfriamento "         r  (0.900, 0.999)
+temperatura_minima        "--temperatura-minima "        r  (0.001, 1.0)
+
+## ── Selecao reativa de operadores (o mecanismo da versao-base) ───────────────
+## B = iteracoes entre recalculos das probabilidades; delta = expoente de
+## intensificacao em q_i = (1/M_i)^delta. Sempre ativos: o modo esta fixado.
+selecao_reativa_b         "--selecao-reativa-b "         i  (25, 400)
+selecao_reativa_delta     "--selecao-reativa-delta "     r  (0.5, 5.0)
+
+## ── Penalidade por aula nao alocada ──────────────────────────────────────────
+## A versao-base usa penalidade CONSTANTE (item 5). A adaptativa segue
+## implementada e o irace pode testa-la, mas o default e "0".
+penalidade_adaptativa     "--penalidade-adaptativa "     c  (0, 1)
+penalidade_alpha          "--penalidade-alpha "          r  (1.0001, 1.02)    | penalidade_adaptativa == "1"
+penalidade_nao_alocada    "--penalidade-nao-alocada "    r  (100, 10000),log  | penalidade_adaptativa == "0"
+
+## ── Operadores de reparo (Kiefer Alg. 4 e 5) ─────────────────────────────────
+repair_k_regret           "--repair-k-regret "           i  (2, 8)
+repair_noise_insercao     "--repair-noise-insercao "     r  (0.0, 0.20)
+repair_noise_prioridade   "--repair-noise-prioridade "   i  (1, 12)

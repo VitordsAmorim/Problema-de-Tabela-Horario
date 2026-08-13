@@ -22,7 +22,7 @@ import pytest
 # ---- Oraculo (mesmos valores de tests/test_regressao_fo.py) ----------------
 FO_CONSTRUTIVO_TOY_SEED7 = 26.0
 FO_ALNS_BEST_TOY_SEED42_HASHSEED0 = 5.0
-ITERS_ALNS_TOY_SEED42_HASHSEED0 = 109  # atualizado 2026-07-15 (estágio 2 ativo; ver CHANGELOG)
+ITERS_ALNS_TOY_SEED42_HASHSEED0 = 151  # atualizado 2026-08-12 (seleção reativa padrão + k por fração; ver CHANGELOG)
 
 # Parametros curtos do ALNS de regressao (identicos aos de test_regressao_fo).
 ALNS_ITERS = 200
@@ -38,6 +38,10 @@ def _params_alns_regressao() -> dict:
     Dict de parametros do "modo regressao": mesmas chaves repassadas por
     tests/test_regressao_fo.py (subconjunto de PARAMETROS_ALNS) + overrides
     deterministicos (sem cooling por tempo, sem normalizacao por tempo).
+
+    O resfriamento vem de PARAMETROS_ALNS["resfriamento_modo"] (padrao
+    "geometrico" desde 2026-08-12). NAO fixe aqui: se o padrao do projeto
+    mudar, o oraculo tem de acusar.
     """
     from timetable.solver.config import PARAMETROS_ALNS
 
@@ -53,26 +57,241 @@ def _params_alns_regressao() -> dict:
         "sigma1", "sigma2", "sigma3", "repair_k_regret",
         "repair_noise_insercao", "repair_p_max_noise",
         "repair_noise_prioridade",
+        # Adicionados em 2026-08-12 (seleção reativa como padrão; resfriamento):
+        "selecao_operador", "selecao_reativa_b", "selecao_reativa_delta",
+        "resfriamento_modo",
     ]
     params = {k: PARAMETROS_ALNS[k] for k in chaves}
     params.update(
         iters=ALNS_ITERS,
         max_iters_sem_melhoria=ALNS_MAX_SEM_MELHORIA,
-        tempo_max_s=None,                  # modo regressao: cooling geometrico
+        tempo_max_s=None,                  # modo regressao: parada so por iters
         normalizar_pesos_por_tempo=False,  # modo regressao: sem pesos por tempo
         debug=False,
     )
     return params
 
 
-def test_registro_solvers_contem_os_tres_adaptadores():
+def test_registro_solvers_contem_os_adaptadores_ativos():
+    """
+    O registro SOLVERS expoe os adaptadores ATIVOS em producao.
+
+    Desvinculados em 2026-08-12: ``alns_sbpo`` e ``tabu`` sairam do registro
+    enquanto a campanha de sintonia do ALNS proposto esta em andamento. Os
+    adaptadores continuam definidos em solver/base.py — o teste seguinte
+    garante que eles nao voltaram por acidente.
+    """
     from timetable.solver.base import SOLVERS
 
-    assert {"alns_proposto", "alns_sbpo", "tabu"} <= set(SOLVERS), (
+    assert "alns_proposto" in SOLVERS, (
         f"registro SOLVERS incompleto; chaves presentes: {sorted(SOLVERS)}"
     )
     for nome, fn in SOLVERS.items():
         assert callable(fn), f"SOLVERS[{nome!r}] nao e chamavel"
+
+
+def test_solvers_desvinculados_permanecem_fora_do_registro():
+    """
+    Guarda de regressao da decisao de 2026-08-12.
+
+    Se este teste falhar, um solver desvinculado voltou ao registro: ou foi
+    reativacao intencional (entao atualize/remova este teste) ou um merge o
+    trouxe de volta sem querer.
+
+    Verifica tambem que os adaptadores continuam DEFINIDOS — desvincular nao
+    e o mesmo que apagar, e o codigo precisa seguir disponivel para reativacao.
+    """
+    from timetable.solver import base
+
+    for chave, adaptador in (
+        ("alns_sbpo", "solver_alns_sbpo"),
+        ("tabu", "solver_tabu"),
+    ):
+        assert chave not in base.SOLVERS, (
+            f"{chave!r} voltou ao registro SOLVERS; ver o bloco 'Solvers "
+            "desvinculados da producao' em timetable/solver/base.py."
+        )
+        assert callable(getattr(base, adaptador)), (
+            f"o adaptador {adaptador} deveria continuar definido (desvinculado "
+            "nao e o mesmo que apagado)."
+        )
+
+
+def test_resfriamento_padrao_e_geometrico():
+    """
+    Guarda da decisao de 2026-08-12 (ver CHANGELOG).
+
+    A versao-base da dissertacao usa resfriamento GEOMETRICO, fiel ao
+    pseudocodigo aprovado com a orientacao. A cooling rate adaptativa de
+    Kiefer/Lewis-Thompson continua implementada, mas so deve rodar sob
+    ``resfriamento_modo="adaptativo"``.
+
+    Se este teste falhar, o padrao mudou: ou foi decisao intencional (entao
+    atualize o pseudocodigo e o CHANGELOG junto) ou e regressao.
+    """
+    import inspect
+
+    from timetable.solver.alns import _cooling_rate_iteracao, alns_search
+    from timetable.solver.config import PARAMETROS_ALNS
+
+    assert PARAMETROS_ALNS["resfriamento_modo"] == "geometrico", (
+        "o padrao do projeto deve ser 'geometrico' (pseudocodigo aprovado); "
+        f"encontrado: {PARAMETROS_ALNS['resfriamento_modo']!r}"
+    )
+    assert inspect.signature(alns_search).parameters["resfriamento_modo"].default == (
+        "geometrico"
+    ), "o default da assinatura de alns_search divergiu de PARAMETROS_ALNS"
+
+    # A alternativa continua disponivel para a etapa de melhorias.
+    assert callable(_cooling_rate_iteracao), (
+        "_cooling_rate_iteracao foi removida; ela e a melhoria futura "
+        "documentada no CHANGELOG (2026-08-12)."
+    )
+
+
+def test_selecao_reativa_registra_fo_penalizada():
+    """
+    Guarda da decisao de 2026-08-12 (item 4 da auditoria; ver CHANGELOG).
+
+    A selecao reativa deve creditar aos operadores a MESMA f que o SA usa para
+    aceitar/rejeitar: ``f(s') = softs + penalidade por aula nao alocada``.
+    Registrar so a FO soft premiava o operador que FALHAVA — solucao com aulas
+    fora tem menos violacoes soft e, portanto, FO soft menor.
+
+    O oraculo de regressao NAO pega esta mudanca (na toy_UFES toda candidata e
+    completa, entao f == FO soft e a trajetoria e identica). Por isso este
+    teste verifica o contrato diretamente, numa situacao com aulas fora.
+    """
+    import inspect
+
+    from timetable.solver import alns as A
+
+    # A FO penalizada e sempre >= a FO soft; com aulas nao alocadas, e maior.
+    # Verificamos que _pontuacao_aceitacao (o valor que passou a ser
+    # registrado) de fato incorpora a penalidade.
+    class _AvalFake:
+        objetivo = 100.0
+
+    class _SolFake:
+        def total_alocadas(self):
+            return 8  # 2 aulas fora de 10
+
+    score = A._pontuacao_aceitacao(
+        avaliacao=_AvalFake(),
+        sol=_SolFake(),
+        total_aulas=10,
+        penalidade_nao_alocada=1000.0,
+    )
+    assert score == pytest.approx(100.0 + 2 * 1000.0), (
+        "_pontuacao_aceitacao deve somar penalidade x nao_alocadas a FO soft"
+    )
+    assert score > _AvalFake.objetivo, (
+        "com aulas nao alocadas, f(s') tem de ser maior que a FO soft — e f(s') "
+        "e o que a selecao reativa registra desde 2026-08-12"
+    )
+
+    # E o laco deve registrar `score_candidata`, nao `aval_candidata.objetivo`.
+    fonte = inspect.getsource(A.alns_search)
+    assert "sel_reativa_d.registrar(operador_destroy.nome_operador, score_candidata)" in fonte, (
+        "a selecao reativa voltou a registrar a FO soft pura; ver o bloco "
+        "'Selecao reativa — Registrar' em timetable/solver/alns.py"
+    )
+    assert "registrar(operador_repair.nome_operador, aval_candidata.objetivo)" not in fonte, (
+        "o reparo voltou a ser creditado com a FO soft pura"
+    )
+
+
+def test_penalidade_constante_e_domina_a_fo_soft():
+    """
+    Guarda da decisao de 2026-08-12 (item 5 da auditoria; ver CHANGELOG).
+
+    A versao-base usa penalidade CONSTANTE por aula nao alocada, como no
+    pseudocodigo. A penalidade adaptativa (Kiefer Sec. 3.1.5) continua
+    implementada, mas desligada: no orcamento deste projeto ela nao se move
+    (alpha=1.001 exige milhares de aceites inviaveis) e produzia solucoes
+    finais INCOMPLETAS.
+
+    O oraculo de regressao NAO pega esta mudanca (na toy_UFES nenhuma
+    candidata tem aula fora, entao a penalidade nunca entra na conta).
+    """
+    from timetable.solver.alns_features import PenalidadeInviabAdaptativa
+    from timetable.solver.config import PARAMETROS_ALNS
+
+    assert PARAMETROS_ALNS["penalidade_adaptativa"] is False, (
+        "a penalidade adaptativa voltou a ser o padrao; ver o bloco "
+        "'penalidade_adaptativa' em timetable/solver/config.py"
+    )
+
+    # A penalidade constante tem de DOMINAR a FO soft, para garantir
+    # ordenacao lexicografica: grade completa sempre vence grade incompleta.
+    # FO soft observada nas instancias do projeto: ~5 (toy) a ~1600 (ALG).
+    assert PARAMETROS_ALNS["penalidade_nao_alocada"] >= 1000.0, (
+        "penalidade por aula nao alocada baixa demais: uma grade incompleta "
+        "pode ficar com f menor que uma completa"
+    )
+
+    # A alternativa continua disponivel para a etapa de melhorias.
+    assert PenalidadeInviabAdaptativa is not None
+
+
+def test_features_kiefer_optin_desligadas_na_versao_base():
+    """
+    Guarda do conjunto de decisoes de 2026-08-12 (ver CHANGELOG).
+
+    A versao-base da dissertacao segue o pseudocodigo aprovado, que NAO inclui
+    as features adaptativas de Kiefer et al. (2017). Todas continuam
+    implementadas e ativaveis — sao o material do capitulo de melhorias — mas
+    nenhuma pode estar LIGADA por padrao.
+
+    O reheat merece nota: mesmo quando estava `True`, nunca disparava
+    (`reheat_iters=1500` > `max_iters_sem_melhoria=500`). Codigo e pseudocodigo
+    concordavam por acidente; agora concordam por decisao.
+    """
+    from timetable.solver.config import PARAMETROS_ALNS
+
+    desligadas = {
+        "reheat_ativo": "reheat (Kiefer Sec. 3.1.4) — omitido no pseudocodigo",
+        "penalidade_adaptativa": "penalidade adaptativa (Sec. 3.1.5) — f e fixa no pseudocodigo",
+        "destroy_limit_decrescente": "destroy limit decrescente (Sec. 3.1.3) — k e fracao de |s|",
+    }
+    ligadas_indevidamente = [
+        f"{chave} ({motivo})"
+        for chave, motivo in desligadas.items()
+        if PARAMETROS_ALNS[chave]
+    ]
+    assert not ligadas_indevidamente, (
+        "features opt-in de Kiefer ligadas na versao-base: "
+        + "; ".join(ligadas_indevidamente)
+        + ". Ver docs/divergencias_codigo_vs_pseudocodigo.md."
+    )
+
+    assert PARAMETROS_ALNS["resfriamento_modo"] == "geometrico"
+
+    # Se o reheat for reativado como melhoria, o gatilho precisa caber na
+    # busca — senao ele nunca dispara (era o caso ate 2026-08-12).
+    if PARAMETROS_ALNS["reheat_ativo"]:
+        limite = PARAMETROS_ALNS["max_iters_sem_melhoria"]
+        assert limite is None or PARAMETROS_ALNS["reheat_iters"] < limite, (
+            f"reheat_iters={PARAMETROS_ALNS['reheat_iters']} >= "
+            f"max_iters_sem_melhoria={limite}: a busca para antes do gatilho e "
+            "o reheat nunca dispara"
+        )
+
+
+def test_adaptadores_desvinculados_ainda_importam():
+    """
+    Os imports tardios dos adaptadores desvinculados continuam resolviveis.
+
+    Sem isto, um rename em tabu_search.py/alns_sbpo.py so quebraria na hora da
+    reativacao — meses depois, sem contexto.
+    """
+    from timetable.solver.alns_sbpo import alns_sbpo_search
+    from timetable.solver.ruin_recriate import RuinRecriateConfig
+    from timetable.solver.tabu_search import tabu_search
+
+    assert callable(alns_sbpo_search)
+    assert callable(tabu_search)
+    assert RuinRecriateConfig is not None
 
 
 def test_montar_contexto_bate_com_fixture(ctx_toy):

@@ -1,0 +1,114 @@
+Nome: CC-2026-2
+Disciplinas: 38
+Salas: 0
+Labs: 0
+Dias: 5
+Horarios_por_dia: 6
+Turnos: 2
+Curriculos: 14
+Aulas_Fixas: 6
+Indisponibilidades: 0
+Pesos: 15
+
+# Curso de Ciencia da Computacao - UFES - 2026/2
+# Fontes: planilha de oferta (periodos) + relatorio oficial do Depto. de Informatica
+#         (professores, vagas e horarios). Turmas espelhadas em Engenharia de
+#         Computacao foram descartadas; vagas sao apenas as de Ciencia da Computacao.
+# Dias:     0=Seg 1=Ter 2=Qua 3=Qui 4=Sex
+# Horarios: 0=7h-9h 1=9h-11h 2=11h-13h 3=13h-15h 4=15h-17h 5=17h-19h
+
+CURSOS:
+# <curso> <n_prof> <prof...> <aulas> <min_dias> <alunos> <tipo>
+# PENDENTE UFES: tipo S/L (nenhuma fonte informa se a disciplina exige laboratorio).
+ALGLIN_T05 1 PROF_EXTERNO_01 2 2 0 S  # MAT15932 - (departamento externo) MAT15932
+AOC_T02 1 JADIR_LUCAS 2 2 10 S  # INF16154 - Arquitetura e Organização de Computadores
+AOC_T03 1 JADIR_LUCAS 2 2 15 S  # INF16154 - Arquitetura e Organização de Computadores
+BD1_T02 1 FILIPE_MUTZ 2 2 10 S  # INF15979 - BANCO DE DADOS I
+BSC_T01 1 ROBERTA_GOMES 2 2 20 S  # INF17402 - Blockchains e Smart Contracts
+CALC2_T02 1 PROF_EXTERNO_02 2 2 0 S  # MAT15931 - (departamento externo) MAT15931
+CG_T02 1 THIAGO_SANTOS 2 2 12 S  # INF16014 - COMPUTAÇÃO GRÁFICA
+COMPSOC_T01 1 SAULO_BORTOLON 2 1 35 S  # INF16159 - Computação e Sociedade
+COMPSOC_T03 1 SAULO_BORTOLON 2 1 10 S  # INF16159 - Computação e Sociedade
+DATASCI_T01 1 GIOVANNI_COMARELA 2 2 13 S  # INF15981 - INTRODUÇÃO À CIÊNCIA DE DADOS
+ED_T01 1 PATRICIA_COSTA 2 2 20 S  # INF15974 - ESTRUTURAS DE DADOS
+ELD_T01 1 JADIR_LUCAS 2 2 45 S  # INF16152 - Elementos de Lógica Digital
+ES1_T02 1 CAMILA_AGUIAR 2 2 10 S  # INF15978 - ENGENHARIA DE SOFTWARE I
+ES2_T01 1 VITOR_SOUZA 2 2 35 S  # INF16160 - Engenharia de Software II
+GRAFOS_T01 1 MARIA_BOERES 2 2 45 S  # INF16028 - TEORIA DOS GRAFOS
+LFA_T01 1 ROSANE_OLIVEIRA 2 2 40 S  # INF16155 - Linguagens Formais e Autômatos
+LOG1_T01 1 ROSANE_OLIVEIRA 2 2 40 S  # INF15973 - LÓGICA PARA COMPUTAÇÃO I
+LOGII_T01 1 ROSANE_OLIVEIRA 2 2 15 S  # INF16013 - LÓGICA PARA COMPUTAÇÃO II
+MCD_T01 1 SAULO_BORTOLON 2 2 40 S  # INF17412 - Matemática para Ciência de Dados
+MHEUR_T01 1 MARIA_BOERES 2 2 13 S  # INF17407 - Meta-heurísticas
+MOBILE_T01 1 ANDRE_PACHECO 2 2 20 S  # INF15977 - PROGRAMAÇÃO PARA DISPOSITIVOS MÓVEIS
+MP_T01 1 THOMAS_RAUBER 2 1 35 S  # INF16165 - Metodologia de Pesquisa Científica
+ONTO_T01 1 JOAO_ALMEIDA 2 1 13 S  # INF17417 - Ontologias e Grafos de Conhecimento
+PAP_T01 1 BRUNO_SILVA 2 2 30 S  # INF16161 - Paradigmas de Programação
+POO_T01 1 BRUNO_SILVA 2 2 35 S  # INF15933 - PROGRAMAÇÃO ORIENTADA A OBJETOS
+POO_T04 1 JOAO_ALMEIDA 2 2 5 S  # INF15933 - PROGRAMAÇÃO ORIENTADA A OBJETOS
+PROB_T11 1 PROF_EXTERNO_03 2 2 0 S  # STA15932 - (departamento externo) STA15932
+PROG1_T01 1 VINICIUS_MOTA 2 2 20 S  # INF15927 - PROGRAMAÇÃO I
+PROG2_T01 1 THIAGO_SANTOS 2 2 40 S  # INF16153 - Programação II
+REDES_T02 1 MAGNOS_MARTINELLO 2 2 15 S  # INF16158 - Redes de Computadores
+SEGCOM_T01 1 RODOLFO_VILLACA 2 2 12 S  # INF16022 - SEGURANÇA EM COMPUTAÇÃO
+SOE_T01 1 PATRICIA_COSTA 2 1 25 S  # INF17405 - Sistemas Orientados a Eventos
+SO_T01 1 LUIS_JUNIOR 2 2 35 S  # INF15980 - SISTEMAS OPERACIONAIS
+TBO_T01 1 EDUARDO_ZAMBON 2 2 30 S  # INF15975 - TÉCNICAS DE BUSCA E ORDENAÇÃO
+TBO_T03 1 EDUARDO_ZAMBON 2 2 20 S  # INF15975 - TÉCNICAS DE BUSCA E ORDENAÇÃO
+TC_T01 1 BERILHES_GARCIA 2 2 45 S  # INF16162 - Teoria da Computação
+TLC_T01 1 ROSANE_OLIVEIRA 2 1 30 S  # INF16181 - Tópicos em Lógica para Computação
+TOPESW_T01 1 MONALESSA_BARCELLOS 2 1 15 S  # INF17421 - Tópicos em Engenharia de Software
+
+SALAS:
+# PENDENTE UFES: nenhuma fonte informa sala. A planilha traz apenas 'CT? - Sala ?'
+# e o relatorio do departamento nao possui coluna de sala.
+
+LABS:
+# PENDENTE UFES: idem SALAS.
+
+TURNOS:
+Mat 0 2
+Vesp 3 5
+
+CURRICULA:
+# <curriculo> <n_turnos> <turnos...> <n_obrig> <obrig...> <n_opt> <opt...>
+# Periodos com turmas paralelas foram divididos em sub-curriculos livres de conflito.
+CC_1 1 Mat 1 PROG1_T01 0
+CC_2 1 Vesp 4 CALC2_T02 ELD_T01 LOG1_T01 PROG2_T01 0
+CC_3 1 Mat 4 ALGLIN_T05 AOC_T02 ED_T01 PROB_T11 0
+CC_4A 1 Vesp 5 GRAFOS_T01 LFA_T01 POO_T01 SO_T01 TBO_T01 0
+CC_4B 2 Mat Vesp 5 GRAFOS_T01 LFA_T01 POO_T01 SO_T01 TBO_T03 0
+CC_4C 2 Mat Vesp 5 GRAFOS_T01 LFA_T01 POO_T04 SO_T01 TBO_T01 0
+CC_4D 2 Mat Vesp 5 GRAFOS_T01 LFA_T01 POO_T04 SO_T01 TBO_T03 0
+CC_5 1 Mat 3 ES1_T02 LOGII_T01 REDES_T02 0
+CC_6A 1 Vesp 4 COMPSOC_T01 ES2_T01 PAP_T01 TC_T01 0
+CC_6B 2 Mat Vesp 4 COMPSOC_T03 ES2_T01 PAP_T01 TC_T01 0
+CC_7 1 Mat 1 BD1_T02 0
+CC_8 1 Vesp 1 MP_T01 0
+CC_OPTA 2 Mat Vesp 0 10 BSC_T01 CG_T02 DATASCI_T01 MCD_T01 MHEUR_T01 MOBILE_T01 ONTO_T01 SOE_T01 TLC_T01 TOPESW_T01
+CC_OPTB 1 Vesp 0 1 SEGCOM_T01
+
+AULAS_FIXAS:
+# Apenas disciplinas de departamentos externos ao Depto. de Informatica (MAT/STA).
+ALGLIN_T05 1 0
+ALGLIN_T05 3 0
+CALC2_T02 0 3
+CALC2_T02 2 3
+PROB_T11 0 2
+PROB_T11 2 2
+
+INDISPONIBILIDADES:
+# PENDENTE UFES: indisponibilidades de professores.
+
+PESOS:
+-1 -1 -1 -1 -1 -1 -1 -1 -1 100 5 5 100 50 1000
+
+PESOS_SOFT:
+optativas_turno 100
+estabilidade_sala 5
+estabilidade_horario 5
+compactacao_curriculo 100
+janelas_professor 50
+sobrecarga_professor 1000
+
+FIM.

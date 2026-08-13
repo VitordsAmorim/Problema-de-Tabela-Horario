@@ -18,25 +18,25 @@ candidatos com probabilidades adaptativas.
 | [01_origem_e_motivacao.md](01_origem_e_motivacao.md) | De onde vem a ideia (mecanismo reativo do GRASP com α reativo) e por que usar probabilidades adaptativas em vez de pesos fixos |
 | [02_mecanica_selecao_reativa.md](02_mecanica_selecao_reativa.md) | A mecânica: como as probabilidades Pᵢ são recalculadas (Mᵢ, qᵢ = (1/Mᵢ)^δ, normalização), o papel de δ e de B, warm-up |
 | [03_selecao_reativa_no_projeto.md](03_selecao_reativa_no_projeto.md) | Onde isso aparece no código — seleção de operadores do ALNS vs. o construtivo `fo_elite` |
-| [pseudocodigo_selecao_reativa.tex](pseudocodigo_selecao_reativa.tex) / `.pdf` | Pseudocódigo: (1) laço do ALNS limpo, (2) laço comentado/realçado, (3) rotina `SelecaoReativa` (escolha + recálculo das probabilidades) |
-| [anotacoes_reunioes/](anotacoes_reunioes/) | Anotações de reunião preservadas (PDF comentado, nomeado por data) |
+| [pseudocodigo_selecao_reativa.tex](../../Artigo_Dissertacao/pseudocodigos/pseudocodigo_selecao_reativa.tex) / `.pdf` | Pseudocódigo: (1) laço do ALNS limpo, (2) laço comentado/realçado, (3) rotina `SelecaoReativa` (escolha + recálculo das probabilidades) |
+| [anotacoes_reunioes/](../../Artigo_Dissertacao/pseudocodigos/anotacoes_reunioes/) | Anotações de reunião preservadas (PDF comentado, nomeado por data) |
 
 ### Leitura sugerida (em ordem)
 
 1. [01_origem_e_motivacao.md](01_origem_e_motivacao.md) — a origem e a motivação.
 2. [02_mecanica_selecao_reativa.md](02_mecanica_selecao_reativa.md) — a mecânica de recálculo das probabilidades.
 3. [03_selecao_reativa_no_projeto.md](03_selecao_reativa_no_projeto.md) — como o projeto usa isso hoje (e qual parte ainda não é reativa).
-4. Compile [pseudocodigo_selecao_reativa.tex](pseudocodigo_selecao_reativa.tex) (`pdflatex` duas vezes) para o pseudocódigo.
+4. Compile [pseudocodigo_selecao_reativa.tex](../../Artigo_Dissertacao/pseudocodigos/pseudocodigo_selecao_reativa.tex) (`pdflatex` duas vezes) para o pseudocódigo.
 
 ### Referência direta no código
 
-> **Nota (rename pendente).** Os identificadores abaixo ainda usam "grasp_reativo"; a
+> **Nota (rename pendente).** Os identificadores abaixo ainda usam "selecao_reativa"; a
 > renomeação para refletir *seleção reativa* está prevista para uma etapa posterior
 > (Parte 2) e não altera o comportamento.
 
-- `timetable/solver/selecao/grasp_reativo.py` — implementação (classe `SelecaoGraspReativa`).
+- `timetable/solver/selecao/selecao_reativa.py` — implementação (classe `SelecaoReativa`).
 - `timetable/solver/alns.py` — laço principal do ALNS, onde a seleção é usada.
-- `timetable/solver/config.py` — flag `SELECAO_OPERADOR` e parâmetros `grasp_reativo_b` / `grasp_reativo_delta`.
+- `timetable/solver/config.py` — flag `SELECAO_OPERADOR` e parâmetros `selecao_reativa_b` / `selecao_reativa_delta`.
 - `docs/alns.md` — documentação de referência do ALNS como um todo (este material é um recorte só da seleção reativa).
 
 ## Origem e motivação
@@ -149,7 +149,7 @@ preferência começar a concentrar.
 ```
 
 Este é o ciclo detalhado em pseudocódigo em
-[pseudocodigo_selecao_reativa.tex](pseudocodigo_selecao_reativa.tex) (rotina
+[pseudocodigo_selecao_reativa.tex](../../Artigo_Dissertacao/pseudocodigos/pseudocodigo_selecao_reativa.tex) (rotina
 `SelecaoReativa`) e mapeado ao código em
 [03_selecao_reativa_no_projeto.md](03_selecao_reativa_no_projeto.md).
 
@@ -177,7 +177,7 @@ A mecânica reativa (probabilidades que se ajustam pelo desempenho médio) é ap
 instanciadas dentro de `alns_search` (`timetable/solver/alns.py`):
 
 - uma para os **16 destrutivos**;
-- outra para os **13 reparos**.
+- outra para os **11 reparos**.
 
 Cada iteração: escolhe destrutivo e reparo pelas distribuições (warm-up no início),
 aplica destruição + reparo, avalia `f(s')` e credita essa FO a **ambos**; a cada `B`
@@ -188,13 +188,13 @@ iterações as probabilidades são recalculadas (ver
 
 Em `timetable/solver/config.py`:
 
-- `SELECAO_OPERADOR = "grasp_reativo"` — liga o modo;
-- `grasp_reativo_b` (B, padrão **100**) — a cada quantas iterações recalcular;
-- `grasp_reativo_delta` (δ, padrão **2.0**) — agressividade de `qᵢ = (1/Mᵢ)^δ`.
+- `SELECAO_OPERADOR = "selecao_reativa"` — liga o modo;
+- `selecao_reativa_b` (B, padrão **100**) — a cada quantas iterações recalcular;
+- `selecao_reativa_delta` (δ, padrão **2.0**) — agressividade de `qᵢ = (1/Mᵢ)^δ`.
 
 > **Nota (rename pendente).** Os identificadores de código — a classe
-> `SelecaoGraspReativa` (`timetable/solver/selecao/grasp_reativo.py`), o valor
-> `"grasp_reativo"` e os parâmetros `grasp_reativo_b` / `grasp_reativo_delta` — ainda
+> `SelecaoReativa` (`timetable/solver/selecao/selecao_reativa.py`), o valor
+> `"selecao_reativa"` e os parâmetros `selecao_reativa_b` / `selecao_reativa_delta` — ainda
 > carregam o nome antigo. A renomeação para refletir *seleção reativa* está prevista
 > para uma etapa posterior (Parte 2) e não altera o comportamento.
 
@@ -204,10 +204,9 @@ Em `timetable/solver/config.py`:
 |---|---|---|
 | Papel do "α" | `percentual_elite` (tamanho da elite/RCL) | probabilidade de escolha de cada operador |
 | É reativo? | **Não** — valor fixo | **Sim** |
-| Onde está o código | `timetable/solver/construtivo.py` | `timetable/solver/selecao/grasp_reativo.py` + `timetable/solver/alns.py` |
+| Onde está o código | `timetable/solver/construtivo.py` | `timetable/solver/selecao/selecao_reativa.py` + `timetable/solver/alns.py` |
 
 ### Próximos passos
 
-- [ ] Aplicar a lógica reativa ao construtivo `fo_elite` (tornar `percentual_elite` reativo).
-- [ ] Avaliar a seleção reativa contra o baseline `uniforme` (mesmo tempo/seed, múltiplas sementes, testes estatísticos).
-- [ ] Renomear os identificadores de código (`SelecaoGraspReativa`, `grasp_reativo*`) para *seleção reativa* — Parte 2.
+> As pendências deste guia foram consolidadas em [`docs/PENDENCIAS.md`](../PENDENCIAS.md)
+> (seções 1, 3 e 5). Este documento permanece como referência técnica do método.

@@ -2,14 +2,14 @@
 timetable.solver.reparos.soft
 =============================
 
-Reparos soft-específicos: reinserem cada aula pendente na posição VIÁVEL que
+Reparos soft-específicos: reinserem cada aula a reinserir na posição VIÁVEL que
 minimiza o custo de UMA restrição soft-alvo (desempate pela FO).
 
 Projeto (mesmo espírito dos destrutivos dedicados):
 
 - **Viabilidade primeiro:** só entram posições hard-viáveis (via o mesmo
   ``listar_candidatos`` usado pelos demais reparos). Se uma aula não tem posição
-  viável, é deixada pendente (como nos outros reparos).
+  viável, permanece não alocada (como nos outros reparos).
 - **Critério de escolha:** entre as posições viáveis, escolhe a de menor custo
   ponderado da soft-alvo; empate é resolvido pela FO total (``avaliar_soft`` já
   devolve a FO no 1º elemento). Assim, melhora a soft-alvo sem piorar a FO
@@ -38,7 +38,7 @@ def _repair_por_soft(
     *,
     sol: Solucao,
     problema: Problema,
-    ids_pendentes: Sequence[str],
+    ids_aulas_a_reinserir: Sequence[str],
     aula_por_id: Dict[str, Aula],
     doms: Dict[str, Any],
     avaliador: Any,
@@ -49,12 +49,12 @@ def _repair_por_soft(
     ordenar_aulas: Callable[..., List[Aula]],
 ) -> List[str]:
     """
-    Núcleo compartilhado: reinsere cada aula pendente na posição viável de menor
+    Núcleo compartilhado: reinsere cada aula a reinserir na posição viável de menor
     custo da soft ``nome_soft`` (desempate pela FO). Retorna as ids inseridas.
     """
     inseridas: List[str] = []
 
-    for aula in ordenar_aulas(ids_pendentes, aula_por_id, doms):
+    for aula in ordenar_aulas(ids_aulas_a_reinserir, aula_por_id, doms):
         if sol.esta_alocada(aula.id_aula):
             continue
 
@@ -95,7 +95,7 @@ def repair_sobrecarga_professor(
     *,
     sol: Solucao,
     problema: Problema,
-    ids_pendentes: Sequence[str],
+    ids_aulas_a_reinserir: Sequence[str],
     aula_por_id: Dict[str, Aula],
     doms: Dict[str, Any],
     avaliador: Any,
@@ -109,7 +109,7 @@ def repair_sobrecarga_professor(
     return _repair_por_soft(
         sol=sol,
         problema=problema,
-        ids_pendentes=ids_pendentes,
+        ids_aulas_a_reinserir=ids_aulas_a_reinserir,
         aula_por_id=aula_por_id,
         doms=doms,
         avaliador=avaliador,
@@ -125,7 +125,7 @@ def repair_compactacao_curriculo(
     *,
     sol: Solucao,
     problema: Problema,
-    ids_pendentes: Sequence[str],
+    ids_aulas_a_reinserir: Sequence[str],
     aula_por_id: Dict[str, Aula],
     doms: Dict[str, Any],
     avaliador: Any,
@@ -139,7 +139,7 @@ def repair_compactacao_curriculo(
     return _repair_por_soft(
         sol=sol,
         problema=problema,
-        ids_pendentes=ids_pendentes,
+        ids_aulas_a_reinserir=ids_aulas_a_reinserir,
         aula_por_id=aula_por_id,
         doms=doms,
         avaliador=avaliador,
@@ -155,7 +155,7 @@ def repair_janelas_professor(
     *,
     sol: Solucao,
     problema: Problema,
-    ids_pendentes: Sequence[str],
+    ids_aulas_a_reinserir: Sequence[str],
     aula_por_id: Dict[str, Aula],
     doms: Dict[str, Any],
     avaliador: Any,
@@ -172,7 +172,7 @@ def repair_janelas_professor(
     return _repair_por_soft(
         sol=sol,
         problema=problema,
-        ids_pendentes=ids_pendentes,
+        ids_aulas_a_reinserir=ids_aulas_a_reinserir,
         aula_por_id=aula_por_id,
         doms=doms,
         avaliador=avaliador,
@@ -188,7 +188,7 @@ def repair_optativas_turno(
     *,
     sol: Solucao,
     problema: Problema,
-    ids_pendentes: Sequence[str],
+    ids_aulas_a_reinserir: Sequence[str],
     aula_por_id: Dict[str, Aula],
     doms: Dict[str, Any],
     avaliador: Any,
@@ -204,7 +204,7 @@ def repair_optativas_turno(
     return _repair_por_soft(
         sol=sol,
         problema=problema,
-        ids_pendentes=ids_pendentes,
+        ids_aulas_a_reinserir=ids_aulas_a_reinserir,
         aula_por_id=aula_por_id,
         doms=doms,
         avaliador=avaliador,

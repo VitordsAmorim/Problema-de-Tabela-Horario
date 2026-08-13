@@ -1,0 +1,1833 @@
+{
+ "fonte": "informatica.pdf — Oferta de Disciplinas por Departamento (Modelo Ufes), Depto. de Informatica, 2026/2, emitido em 23/07/2026",
+ "extraido_por": "scripts/gerar_instancia_cc_20262.py::ler_pdf_oferta",
+ "n_turmas": 87,
+ "turmas": [
+  {
+   "disciplina": "INF05116",
+   "turma": "12B",
+   "curso": "12 B - Matemática - Bacharelado",
+   "ofertadas": 25,
+   "disponiveis": 20,
+   "professor": "PROFESSOR NÃO DEFINIDO",
+   "horarios": [
+    [
+     2,
+     "09:00",
+     "11:00"
+    ],
+    [
+     4,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO"
+  },
+  {
+   "disciplina": "INF13683",
+   "turma": "12L",
+   "curso": "12 L - Matemática - Licenciatura",
+   "ofertadas": 25,
+   "disponiveis": 20,
+   "professor": "PROFESSOR NÃO DEFINIDO",
+   "horarios": [
+    [
+     2,
+     "09:00",
+     "11:00"
+    ],
+    [
+     4,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO"
+  },
+  {
+   "disciplina": "INF15927",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "VINICIUS FERNANDES SOARES MOTA",
+   "horarios": [
+    [
+     0,
+     "09:00",
+     "11:00"
+    ],
+    [
+     2,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO I"
+  },
+  {
+   "disciplina": "INF15927",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "VINICIUS FERNANDES SOARES MOTA",
+   "horarios": [
+    [
+     0,
+     "09:00",
+     "11:00"
+    ],
+    [
+     2,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO I"
+  },
+  {
+   "disciplina": "INF15927",
+   "turma": "06.1",
+   "curso": "06 - Engenharia Elétrica",
+   "ofertadas": 25,
+   "disponiveis": 20,
+   "professor": "JOAO PAULO LEBARCK PIZZAIA",
+   "horarios": [
+    [
+     1,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO I"
+  },
+  {
+   "disciplina": "INF15927",
+   "turma": "06.2",
+   "curso": "06 - Engenharia Elétrica",
+   "ofertadas": 25,
+   "disponiveis": 20,
+   "professor": "JOAO PAULO LEBARCK PIZZAIA",
+   "horarios": [
+    [
+     1,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO I"
+  },
+  {
+   "disciplina": "INF15933",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 35,
+   "professor": "BRUNO LEGORA SOUZA DA SILVA",
+   "horarios": [
+    [
+     1,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS"
+  },
+  {
+   "disciplina": "INF15933",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 35,
+   "disponiveis": 35,
+   "professor": "JOAO PAULO ANDRADE ALMEIDA",
+   "horarios": [
+    [
+     0,
+     "09:00",
+     "11:00"
+    ],
+    [
+     2,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS"
+  },
+  {
+   "disciplina": "INF15933",
+   "turma": "03",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 5,
+   "disponiveis": 5,
+   "professor": "BRUNO LEGORA SOUZA DA SILVA",
+   "horarios": [
+    [
+     1,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS"
+  },
+  {
+   "disciplina": "INF15933",
+   "turma": "04",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 5,
+   "disponiveis": 5,
+   "professor": "JOAO PAULO ANDRADE ALMEIDA",
+   "horarios": [
+    [
+     0,
+     "09:00",
+     "11:00"
+    ],
+    [
+     2,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS"
+  },
+  {
+   "disciplina": "INF15933",
+   "turma": "06.1",
+   "curso": "06 - Engenharia Elétrica",
+   "ofertadas": 45,
+   "disponiveis": 45,
+   "professor": "PROFESSOR NÃO DEFINIDO",
+   "horarios": [
+    [
+     0,
+     "11:00",
+     "13:00"
+    ],
+    [
+     2,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS"
+  },
+  {
+   "disciplina": "INF15939",
+   "turma": "01.4",
+   "curso": "04 - Engenharia Civil",
+   "ofertadas": 45,
+   "disponiveis": 40,
+   "professor": "CLAUDIA GALARDA VARASSIN",
+   "horarios": [
+    [
+     2,
+     "07:00",
+     "09:00"
+    ],
+    [
+     4,
+     "07:00",
+     "09:00"
+    ]
+   ],
+   "nome_disciplina": "ALGORITMOS NUMÉRICOS"
+  },
+  {
+   "disciplina": "INF15939",
+   "turma": "06.1",
+   "curso": "06 - Engenharia Elétrica",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "CLAUDIA GALARDA VARASSIN",
+   "horarios": [
+    [
+     0,
+     "11:00",
+     "13:00"
+    ],
+    [
+     2,
+     "11:00",
+     "12:00"
+    ],
+    [
+     2,
+     "12:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "ALGORITMOS NUMÉRICOS"
+  },
+  {
+   "disciplina": "INF15973",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+   "horarios": [
+    [
+     2,
+     "15:00",
+     "17:00"
+    ],
+    [
+     4,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "LÓGICA PARA COMPUTAÇÃO I"
+  },
+  {
+   "disciplina": "INF15973",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 2,
+   "disponiveis": 2,
+   "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+   "horarios": [
+    [
+     2,
+     "15:00",
+     "17:00"
+    ],
+    [
+     4,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "LÓGICA PARA COMPUTAÇÃO I"
+  },
+  {
+   "disciplina": "INF15974",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "PATRICIA DOCKHORN COSTA",
+   "horarios": [
+    [
+     1,
+     "11:00",
+     "13:00"
+    ],
+    [
+     3,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "ESTRUTURAS DE DADOS"
+  },
+  {
+   "disciplina": "INF15974",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "PATRICIA DOCKHORN COSTA",
+   "horarios": [
+    [
+     1,
+     "11:00",
+     "13:00"
+    ],
+    [
+     3,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "ESTRUTURAS DE DADOS"
+  },
+  {
+   "disciplina": "INF15975",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "EDUARDO ZAMBON",
+   "horarios": [
+    [
+     1,
+     "15:00",
+     "17:00"
+    ],
+    [
+     4,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "TÉCNICAS DE BUSCA E ORDENAÇÃO"
+  },
+  {
+   "disciplina": "INF15975",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 10,
+   "disponiveis": 5,
+   "professor": "EDUARDO ZAMBON",
+   "horarios": [
+    [
+     1,
+     "15:00",
+     "17:00"
+    ],
+    [
+     4,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "TÉCNICAS DE BUSCA E ORDENAÇÃO"
+  },
+  {
+   "disciplina": "INF15975",
+   "turma": "03",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "EDUARDO ZAMBON",
+   "horarios": [
+    [
+     1,
+     "11:00",
+     "13:00"
+    ],
+    [
+     3,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "TÉCNICAS DE BUSCA E ORDENAÇÃO"
+  },
+  {
+   "disciplina": "INF15975",
+   "turma": "04",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "EDUARDO ZAMBON",
+   "horarios": [
+    [
+     1,
+     "11:00",
+     "13:00"
+    ],
+    [
+     3,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "TÉCNICAS DE BUSCA E ORDENAÇÃO"
+  },
+  {
+   "disciplina": "INF15977",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "ANDRE GEORGHTON CARDOSO PACHECO",
+   "horarios": [
+    [
+     1,
+     "15:00",
+     "17:00"
+    ],
+    [
+     3,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO PARA DISPOSITIVOS MÓVEIS"
+  },
+  {
+   "disciplina": "INF15977",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "ANDRE GEORGHTON CARDOSO PACHECO",
+   "horarios": [
+    [
+     1,
+     "15:00",
+     "17:00"
+    ],
+    [
+     3,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "PROGRAMAÇÃO PARA DISPOSITIVOS MÓVEIS"
+  },
+  {
+   "disciplina": "INF15978",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "VITOR ESTEVAO SILVA SOUZA",
+   "horarios": [
+    [
+     1,
+     "07:00",
+     "09:00"
+    ],
+    [
+     3,
+     "07:00",
+     "09:00"
+    ]
+   ],
+   "nome_disciplina": "ENGENHARIA DE SOFTWARE I"
+  },
+  {
+   "disciplina": "INF15978",
+   "turma": "02",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 10,
+   "disponiveis": 10,
+   "professor": "CAMILA ZACCHE DE AGUIAR",
+   "horarios": [
+    [
+     1,
+     "07:00",
+     "09:00"
+    ],
+    [
+     3,
+     "07:00",
+     "09:00"
+    ]
+   ],
+   "nome_disciplina": "ENGENHARIA DE SOFTWARE I"
+  },
+  {
+   "disciplina": "INF15979",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "FILIPE WALL MUTZ",
+   "horarios": [
+    [
+     0,
+     "11:00",
+     "13:00"
+    ],
+    [
+     2,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "BANCO DE DADOS I"
+  },
+  {
+   "disciplina": "INF15979",
+   "turma": "02",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 10,
+   "disponiveis": 10,
+   "professor": "FILIPE WALL MUTZ",
+   "horarios": [
+    [
+     0,
+     "11:00",
+     "13:00"
+    ],
+    [
+     2,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "BANCO DE DADOS I"
+  },
+  {
+   "disciplina": "INF15980",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 35,
+   "disponiveis": 35,
+   "professor": "LUIS ANTONIO DE SOUZA JUNIOR",
+   "horarios": [
+    [
+     0,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "SISTEMAS OPERACIONAIS"
+  },
+  {
+   "disciplina": "INF15980",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 10,
+   "disponiveis": 10,
+   "professor": "LUIS ANTONIO DE SOUZA JUNIOR",
+   "horarios": [
+    [
+     0,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "SISTEMAS OPERACIONAIS"
+  },
+  {
+   "disciplina": "INF15981",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 13,
+   "professor": "GIOVANNI VENTORIM COMARELA",
+   "horarios": [
+    [
+     2,
+     "15:00",
+     "17:00"
+    ],
+    [
+     4,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "INTRODUÇÃO À CIÊNCIA DE DADOS"
+  },
+  {
+   "disciplina": "INF15981",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 12,
+   "disponiveis": 12,
+   "professor": "GIOVANNI VENTORIM COMARELA",
+   "horarios": [
+    [
+     2,
+     "15:00",
+     "17:00"
+    ],
+    [
+     4,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "INTRODUÇÃO À CIÊNCIA DE DADOS"
+  },
+  {
+   "disciplina": "INF16013",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 15,
+   "disponiveis": 15,
+   "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+   "horarios": [
+    [
+     2,
+     "07:00",
+     "09:00"
+    ],
+    [
+     4,
+     "07:00",
+     "09:00"
+    ]
+   ],
+   "nome_disciplina": "LÓGICA PARA COMPUTAÇÃO II"
+  },
+  {
+   "disciplina": "INF16013",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 15,
+   "disponiveis": 15,
+   "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+   "horarios": [
+    [
+     2,
+     "07:00",
+     "09:00"
+    ],
+    [
+     4,
+     "07:00",
+     "09:00"
+    ]
+   ],
+   "nome_disciplina": "LÓGICA PARA COMPUTAÇÃO II"
+  },
+  {
+   "disciplina": "INF16014",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 20,
+   "disponiveis": 13,
+   "professor": "THIAGO OLIVEIRA DOS SANTOS",
+   "horarios": [
+    [
+     2,
+     "13:00",
+     "15:00"
+    ],
+    [
+     4,
+     "13:00",
+     "14:00"
+    ],
+    [
+     4,
+     "14:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "COMPUTAÇÃO GRÁFICA"
+  },
+  {
+   "disciplina": "INF16014",
+   "turma": "02",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 12,
+   "professor": "THIAGO OLIVEIRA DOS SANTOS",
+   "horarios": [
+    [
+     2,
+     "13:00",
+     "15:00"
+    ],
+    [
+     4,
+     "13:00",
+     "14:00"
+    ],
+    [
+     4,
+     "14:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "COMPUTAÇÃO GRÁFICA"
+  },
+  {
+   "disciplina": "INF16022",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 12,
+   "professor": "RODOLFO DA SILVA VILLACA",
+   "horarios": [
+    [
+     0,
+     "17:00",
+     "19:00"
+    ],
+    [
+     2,
+     "17:00",
+     "19:00"
+    ]
+   ],
+   "nome_disciplina": "SEGURANÇA EM COMPUTAÇÃO"
+  },
+  {
+   "disciplina": "INF16022",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 13,
+   "disponiveis": 13,
+   "professor": "RODOLFO DA SILVA VILLACA",
+   "horarios": [
+    [
+     0,
+     "17:00",
+     "19:00"
+    ],
+    [
+     2,
+     "17:00",
+     "19:00"
+    ]
+   ],
+   "nome_disciplina": "SEGURANÇA EM COMPUTAÇÃO"
+  },
+  {
+   "disciplina": "INF16028",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 45,
+   "disponiveis": 45,
+   "professor": "MARIA CLAUDIA SILVA BOERES",
+   "horarios": [
+    [
+     0,
+     "15:00",
+     "17:00"
+    ],
+    [
+     2,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "TEORIA DOS GRAFOS"
+  },
+  {
+   "disciplina": "INF16152",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 45,
+   "disponiveis": 45,
+   "professor": "JADIR EDUARDO SOUZA LUCAS",
+   "horarios": [
+    [
+     1,
+     "15:00",
+     "17:00"
+    ],
+    [
+     4,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "Elementos de Lógica Digital"
+  },
+  {
+   "disciplina": "INF16153",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "THIAGO OLIVEIRA DOS SANTOS",
+   "horarios": [
+    [
+     1,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "Programação II"
+  },
+  {
+   "disciplina": "INF16153",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "ANDRE GEORGHTON CARDOSO PACHECO",
+   "horarios": [
+    [
+     1,
+     "11:00",
+     "13:00"
+    ],
+    [
+     3,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "Programação II"
+  },
+  {
+   "disciplina": "INF16154",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "JADIR EDUARDO SOUZA LUCAS",
+   "horarios": [
+    [
+     1,
+     "09:00",
+     "11:00"
+    ],
+    [
+     3,
+     "09:00",
+     "10:00"
+    ],
+    [
+     3,
+     "10:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "Arquitetura e Organização de Computadores"
+  },
+  {
+   "disciplina": "INF16154",
+   "turma": "02",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 10,
+   "disponiveis": 10,
+   "professor": "JADIR EDUARDO SOUZA LUCAS",
+   "horarios": [
+    [
+     1,
+     "09:00",
+     "11:00"
+    ],
+    [
+     3,
+     "09:00",
+     "10:00"
+    ],
+    [
+     3,
+     "10:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "Arquitetura e Organização de Computadores"
+  },
+  {
+   "disciplina": "INF16154",
+   "turma": "03",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 15,
+   "disponiveis": 15,
+   "professor": "JADIR EDUARDO SOUZA LUCAS",
+   "horarios": [
+    [
+     1,
+     "07:00",
+     "09:00"
+    ],
+    [
+     3,
+     "07:00",
+     "08:00"
+    ],
+    [
+     3,
+     "08:00",
+     "09:00"
+    ]
+   ],
+   "nome_disciplina": "Arquitetura e Organização de Computadores"
+  },
+  {
+   "disciplina": "INF16154",
+   "turma": "04",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 15,
+   "disponiveis": 15,
+   "professor": "JADIR EDUARDO SOUZA LUCAS",
+   "horarios": [
+    [
+     1,
+     "07:00",
+     "09:00"
+    ],
+    [
+     3,
+     "07:00",
+     "08:00"
+    ],
+    [
+     3,
+     "08:00",
+     "09:00"
+    ]
+   ],
+   "nome_disciplina": "Arquitetura e Organização de Computadores"
+  },
+  {
+   "disciplina": "INF16154",
+   "turma": "06",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 0,
+   "disponiveis": 0,
+   "professor": "JADIR EDUARDO SOUZA LUCAS",
+   "horarios": [
+    [
+     1,
+     "07:00",
+     "09:00"
+    ],
+    [
+     3,
+     "07:00",
+     "08:00"
+    ],
+    [
+     3,
+     "08:00",
+     "09:00"
+    ]
+   ],
+   "nome_disciplina": "Arquitetura e Organização de Computadores"
+  },
+  {
+   "disciplina": "INF16155",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+   "horarios": [
+    [
+     2,
+     "13:00",
+     "15:00"
+    ],
+    [
+     4,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "Linguagens Formais e Autômatos"
+  },
+  {
+   "disciplina": "INF16156",
+   "turma": "08",
+   "curso": "08 - Engenharia Mecânica",
+   "ofertadas": 50,
+   "disponiveis": 45,
+   "professor": "THOMAS WALTER RAUBER",
+   "horarios": [
+    [
+     1,
+     "09:00",
+     "11:00"
+    ],
+    [
+     3,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "Algoritmos Numéricos"
+  },
+  {
+   "disciplina": "INF16158",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "MAGNOS MARTINELLO",
+   "horarios": [
+    [
+     0,
+     "09:00",
+     "11:00"
+    ],
+    [
+     2,
+     "09:00",
+     "10:00"
+    ],
+    [
+     2,
+     "10:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "Redes de Computadores"
+  },
+  {
+   "disciplina": "INF16158",
+   "turma": "02",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 15,
+   "disponiveis": 15,
+   "professor": "MAGNOS MARTINELLO",
+   "horarios": [
+    [
+     0,
+     "09:00",
+     "11:00"
+    ],
+    [
+     2,
+     "09:00",
+     "10:00"
+    ],
+    [
+     2,
+     "10:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "Redes de Computadores"
+  },
+  {
+   "disciplina": "INF16159",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 35,
+   "disponiveis": 35,
+   "professor": "SAULO BORTOLON",
+   "horarios": [
+    [
+     0,
+     "13:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "Computação e Sociedade"
+  },
+  {
+   "disciplina": "INF16159",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "SAULO BORTOLON",
+   "horarios": [
+    [
+     4,
+     "08:00",
+     "12:00"
+    ]
+   ],
+   "nome_disciplina": "Computação e Sociedade"
+  },
+  {
+   "disciplina": "INF16159",
+   "turma": "03",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 10,
+   "disponiveis": 10,
+   "professor": "SAULO BORTOLON",
+   "horarios": [
+    [
+     4,
+     "08:00",
+     "12:00"
+    ]
+   ],
+   "nome_disciplina": "Computação e Sociedade"
+  },
+  {
+   "disciplina": "INF16159",
+   "turma": "04",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 10,
+   "disponiveis": 10,
+   "professor": "CAMILA ZACCHE DE AGUIAR",
+   "horarios": [
+    [
+     0,
+     "13:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "Computação e Sociedade"
+  },
+  {
+   "disciplina": "INF16160",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 35,
+   "disponiveis": 35,
+   "professor": "VITOR ESTEVAO SILVA SOUZA",
+   "horarios": [
+    [
+     1,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "Engenharia de Software II"
+  },
+  {
+   "disciplina": "INF16160",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 5,
+   "disponiveis": 5,
+   "professor": "VITOR ESTEVAO SILVA SOUZA",
+   "horarios": [
+    [
+     1,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "Engenharia de Software II"
+  },
+  {
+   "disciplina": "INF16161",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "BRUNO LEGORA SOUZA DA SILVA",
+   "horarios": [
+    [
+     1,
+     "15:00",
+     "17:00"
+    ],
+    [
+     3,
+     "15:00",
+     "16:00"
+    ],
+    [
+     3,
+     "16:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "Paradigmas de Programação"
+  },
+  {
+   "disciplina": "INF16161",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 10,
+   "disponiveis": 10,
+   "professor": "BRUNO LEGORA SOUZA DA SILVA",
+   "horarios": [
+    [
+     1,
+     "15:00",
+     "17:00"
+    ],
+    [
+     3,
+     "15:00",
+     "16:00"
+    ],
+    [
+     3,
+     "16:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "Paradigmas de Programação"
+  },
+  {
+   "disciplina": "INF16162",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 40,
+   "disponiveis": 45,
+   "professor": "BERILHES BORGES GARCIA",
+   "horarios": [
+    [
+     2,
+     "13:00",
+     "15:00"
+    ],
+    [
+     4,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "Teoria da Computação"
+  },
+  {
+   "disciplina": "INF16165",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 35,
+   "disponiveis": 35,
+   "professor": "THOMAS WALTER RAUBER",
+   "horarios": [
+    [
+     0,
+     "13:00",
+     "15:00"
+    ],
+    [
+     0,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "Metodologia de Pesquisa Científica"
+  },
+  {
+   "disciplina": "INF16165",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 10,
+   "disponiveis": 10,
+   "professor": "THOMAS WALTER RAUBER",
+   "horarios": [
+    [
+     0,
+     "13:00",
+     "15:00"
+    ],
+    [
+     0,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "Metodologia de Pesquisa Científica"
+  },
+  {
+   "disciplina": "INF16171",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "BERILHES BORGES GARCIA",
+   "horarios": [
+    [
+     2,
+     "07:00",
+     "09:00"
+    ],
+    [
+     4,
+     "07:00",
+     "09:00"
+    ]
+   ],
+   "nome_disciplina": "Avaliação de Desempenho"
+  },
+  {
+   "disciplina": "INF16181",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+   "horarios": [
+    [
+     1,
+     "07:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "Tópicos em Lógica para Computação"
+  },
+  {
+   "disciplina": "INF16186",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "CLAUDIA GALARDA VARASSIN",
+   "horarios": [],
+   "nome_disciplina": "Estágio Supervisionado"
+  },
+  {
+   "disciplina": "INF16187",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "GIOVANNI VENTORIM COMARELA",
+   "horarios": [],
+   "nome_disciplina": "Trabalho de Conclusão de Curso I"
+  },
+  {
+   "disciplina": "INF16188",
+   "turma": "02",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "GIOVANNI VENTORIM COMARELA",
+   "horarios": [],
+   "nome_disciplina": "Trabalho de Conclusão de Curso II"
+  },
+  {
+   "disciplina": "INF16190",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "VINICIUS FERNANDES SOARES MOTA",
+   "horarios": [
+    [
+     1,
+     "09:00",
+     "11:00"
+    ],
+    [
+     3,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "Projeto Integrado de Computação I"
+  },
+  {
+   "disciplina": "INF16192",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "BERILHES BORGES GARCIA",
+   "horarios": [
+    [
+     1,
+     "11:00",
+     "13:00"
+    ],
+    [
+     3,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "Computabilidade e Complexidade"
+  },
+  {
+   "disciplina": "INF16197",
+   "turma": "05",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 30,
+   "disponiveis": 30,
+   "professor": "CLAUDIA GALARDA VARASSIN",
+   "horarios": [],
+   "nome_disciplina": "Estágio Supervisionado Obrigatório"
+  },
+  {
+   "disciplina": "INF16198",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "RODOLFO DA SILVA VILLACA",
+   "horarios": [],
+   "nome_disciplina": "Trabalho de Conclusão de Curso I"
+  },
+  {
+   "disciplina": "INF16199",
+   "turma": "01",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "RODOLFO DA SILVA VILLACA",
+   "horarios": [],
+   "nome_disciplina": "Trabalho de Conclusão de Curso II"
+  },
+  {
+   "disciplina": "INF16268",
+   "turma": "01.4",
+   "curso": "04 - Engenharia Civil",
+   "ofertadas": 25,
+   "disponiveis": 20,
+   "professor": "JOAO PAULO LEBARCK PIZZAIA",
+   "horarios": [
+    [
+     0,
+     "15:00",
+     "17:00"
+    ],
+    [
+     4,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES"
+  },
+  {
+   "disciplina": "INF16268",
+   "turma": "01V",
+   "curso": "09 V - Engenharia de Produção -",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "PROFESSOR NÃO DEFINIDO",
+   "horarios": [
+    [
+     1,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "13:00",
+     "14:00"
+    ],
+    [
+     3,
+     "14:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES"
+  },
+  {
+   "disciplina": "INF16268",
+   "turma": "02.4",
+   "curso": "04 - Engenharia Civil",
+   "ofertadas": 25,
+   "disponiveis": 20,
+   "professor": "JOAO PAULO LEBARCK PIZZAIA",
+   "horarios": [
+    [
+     0,
+     "15:00",
+     "17:00"
+    ],
+    [
+     4,
+     "15:00",
+     "17:00"
+    ]
+   ],
+   "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES"
+  },
+  {
+   "disciplina": "INF16268",
+   "turma": "07",
+   "curso": "07 - Engenharia Ambiental",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "JOAO PAULO LEBARCK PIZZAIA",
+   "horarios": [
+    [
+     0,
+     "07:00",
+     "09:00"
+    ],
+    [
+     2,
+     "07:00",
+     "09:00"
+    ],
+    [
+     2,
+     "09:00",
+     "11:00"
+    ],
+    [
+     4,
+     "09:00",
+     "10:00"
+    ],
+    [
+     4,
+     "10:00",
+     "11:00"
+    ],
+    [
+     2,
+     "09:00",
+     "11:00"
+    ],
+    [
+     4,
+     "09:00",
+     "10:00"
+    ],
+    [
+     4,
+     "10:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES"
+  },
+  {
+   "disciplina": "INF16268",
+   "turma": "16E",
+   "curso": "16 E - Estatística e Ciência de Dados",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "PROFESSOR NÃO DEFINIDO",
+   "horarios": [
+    [
+     1,
+     "09:00",
+     "11:00"
+    ],
+    [
+     3,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES"
+  },
+  {
+   "disciplina": "INF17402",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "ROBERTA LIMA GOMES",
+   "horarios": [
+    [
+     1,
+     "17:00",
+     "18:00"
+    ],
+    [
+     1,
+     "18:00",
+     "19:00"
+    ],
+    [
+     3,
+     "17:00",
+     "19:00"
+    ]
+   ],
+   "nome_disciplina": "Blockchains e Smart Contracts"
+  },
+  {
+   "disciplina": "INF17402",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "ROBERTA LIMA GOMES",
+   "horarios": [
+    [
+     1,
+     "17:00",
+     "18:00"
+    ],
+    [
+     1,
+     "18:00",
+     "19:00"
+    ],
+    [
+     3,
+     "17:00",
+     "19:00"
+    ]
+   ],
+   "nome_disciplina": "Blockchains e Smart Contracts"
+  },
+  {
+   "disciplina": "INF17405",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 25,
+   "professor": "PATRICIA DOCKHORN COSTA",
+   "horarios": [
+    [
+     0,
+     "09:00",
+     "11:00"
+    ],
+    [
+     0,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "Sistemas Orientados a Eventos"
+  },
+  {
+   "disciplina": "INF17405",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 15,
+   "disponiveis": 15,
+   "professor": "PATRICIA DOCKHORN COSTA",
+   "horarios": [
+    [
+     0,
+     "09:00",
+     "11:00"
+    ],
+    [
+     0,
+     "11:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "Sistemas Orientados a Eventos"
+  },
+  {
+   "disciplina": "INF17407",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 13,
+   "professor": "MARIA CLAUDIA SILVA BOERES",
+   "horarios": [
+    [
+     0,
+     "17:00",
+     "19:00"
+    ],
+    [
+     2,
+     "17:00",
+     "19:00"
+    ]
+   ],
+   "nome_disciplina": "Meta-heurísticas"
+  },
+  {
+   "disciplina": "INF17407",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 12,
+   "disponiveis": 12,
+   "professor": "MARIA CLAUDIA SILVA BOERES",
+   "horarios": [
+    [
+     0,
+     "17:00",
+     "19:00"
+    ],
+    [
+     2,
+     "17:00",
+     "19:00"
+    ]
+   ],
+   "nome_disciplina": "Meta-heurísticas"
+  },
+  {
+   "disciplina": "INF17412",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 40,
+   "disponiveis": 40,
+   "professor": "SAULO BORTOLON",
+   "horarios": [
+    [
+     1,
+     "13:00",
+     "15:00"
+    ],
+    [
+     3,
+     "13:00",
+     "15:00"
+    ]
+   ],
+   "nome_disciplina": "Matemática para Ciência de Dados"
+  },
+  {
+   "disciplina": "INF17417",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 20,
+   "disponiveis": 13,
+   "professor": "JOAO PAULO ANDRADE ALMEIDA",
+   "horarios": [
+    [
+     4,
+     "09:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "Ontologias e Grafos de Conhecimento"
+  },
+  {
+   "disciplina": "INF17417",
+   "turma": "02",
+   "curso": "05 - Engenharia de Computação",
+   "ofertadas": 12,
+   "disponiveis": 12,
+   "professor": "JOAO PAULO ANDRADE ALMEIDA",
+   "horarios": [
+    [
+     4,
+     "09:00",
+     "13:00"
+    ]
+   ],
+   "nome_disciplina": "Ontologias e Grafos de Conhecimento"
+  },
+  {
+   "disciplina": "INF17421",
+   "turma": "01",
+   "curso": "11 - Ciência da Computação",
+   "ofertadas": 15,
+   "disponiveis": 15,
+   "professor": "MONALESSA PERINI BARCELLOS",
+   "horarios": [
+    [
+     2,
+     "08:00",
+     "12:00"
+    ]
+   ],
+   "nome_disciplina": "Tópicos em Engenharia de Software"
+  },
+  {
+   "disciplina": "INF17446",
+   "turma": "16E",
+   "curso": "16 E - Estatística e Ciência de Dados",
+   "ofertadas": 20,
+   "disponiveis": 20,
+   "professor": "FILIPE WALL MUTZ",
+   "horarios": [
+    [
+     2,
+     "09:00",
+     "11:00"
+    ],
+    [
+     4,
+     "09:00",
+     "11:00"
+    ]
+   ],
+   "nome_disciplina": "BANCO DE DADOS"
+  }
+ ]
+}

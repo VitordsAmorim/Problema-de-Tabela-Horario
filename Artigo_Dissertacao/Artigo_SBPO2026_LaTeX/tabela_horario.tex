@@ -637,6 +637,24 @@ V1--V3).
 \small
 \caption{Completude da alocação por instância (idêntica para C1--C4 $\times$ V1--V3)}
 \label{tab:res_explosao}
+% =====================================================================
+% ATENÇÃO (revisão de 2026-08-12) — TABELA DESATUALIZADA
+% ---------------------------------------------------------------------
+% Os valores 4 e 6 aulas não alocadas em VIX_20232/VIX_20241 refletem as
+% instâncias ANTES da correção de dados de 2026-07 (ver CHANGELOG.md,
+% "Correção da inviabilidade das instâncias VIX"). Diagnóstico: NÃO era
+% limitação do método, e sim (i) placeholders de departamento tratados
+% como um único professor pela RFt2 e (ii) dupla reserva real de sala.
+% Após a correção: VIX_20232 -> 65/65 e VIX_20241 -> 79/79, ambas com
+% hard_ok = True.
+%
+% CONSEQUÊNCIA: esta tabela, o parágrafo seguinte, a conclusão (iii) e o
+% trecho de trabalhos futuros que menciona "recuperação de aulas não
+% alocadas em VIX" fazem uma afirmação empírica que HOJE está incorreta.
+% Corrigir exige reexecutar os construtivos sobre as instâncias
+% corrigidas. NÃO alterado automaticamente: é decisão do autor, pois
+% muda um resultado reportado.
+% =====================================================================
 \begin{tabular}{lrrl}
 \toprule
 \textbf{Instância} & $|\mathcal{A}|$ & $|\mathcal{A}_{\text{fail}}|$ &
@@ -743,11 +761,25 @@ melhoria. O Algoritmo~\ref{alg:tabu} resume o procedimento.
 \end{algorithmic}
 \end{algorithm}
 
-\subsection{ALNS com Pesos Adaptativos}
+% ---------------------------------------------------------------------------
+% ATUALIZADO EM 2026-08-12: esta subseção descrevia o ALNS com roleta por pesos
+% adaptativos (Ropke & Pisinger). O mecanismo de seleção do código passou a ser
+% a SELEÇÃO REATIVA DE OPERADORES. Ver docs/auditoria_pseudocodigos.md e
+% Artigo_Dissertacao/pseudocodigos/ (A1 é a referência aprovada).
+% O artigo NÃO reporta resultados de ALNS/Tabu — a atualização abaixo é
+% puramente descritiva e não conflita com as tabelas experimentais.
+% ---------------------------------------------------------------------------
+\subsection{ALNS com Seleção Reativa de Operadores}
 
-O ALNS alterna pares \textit{destroy}/\textit{repair} selecionados por
-roleta ponderada, atualizando os pesos em função do desempenho histórico
-(esquema Ropke--Pisinger \citep{ropke:06}). O critério de aceitação é
+O ALNS alterna pares \textit{destroy}/\textit{repair} escolhidos por
+\textbf{seleção reativa}: mantêm-se duas distribuições de probabilidade
+independentes --- uma sobre $\mathcal{D}$, outra sobre $\mathcal{R}$ ---
+recalculadas a cada $B$ iterações a partir da FO média obtida com cada
+operador. O mecanismo é inspirado no GRASP com $\alpha$ reativo
+\citep{prais:00}, adaptado para selecionar \emph{operadores} em vez do
+parâmetro $\alpha$ de um construtivo. Sendo o problema de minimização, o
+operador de menor FO média recebe maior probabilidade; o expoente $\delta$
+controla a intensidade dessa preferência. O critério de aceitação é
 Simulated Annealing com resfriamento geométrico. O Algoritmo~\ref{alg:alns}
 apresenta o esqueleto.
 
@@ -757,22 +789,34 @@ apresenta o esqueleto.
 \label{alg:alns}
 \begin{algorithmic}[1]
 \Require Solução $\sigma_0$, operadores $\mathcal{D}, \mathcal{R}$,
-         pesos $w_d, w_r$, fração $\rho$, $T_0$, taxa $\beta$, fator $\eta$
+         não alocadas $\mathcal{U}$, período $B$, expoente $\delta$,
+         fração $\rho$, mínimo $k_{\min}$, $T_0$, taxa $\beta$, penalidade $\pi$
 \Ensure  Melhor solução $\sigma^*$
 \State $\sigma \gets \sigma_0$;\; $\sigma^* \gets \sigma_0$;\; $T \gets T_0$
+\State $P^{\mathcal{D}} \gets \textsc{SelecaoReativa}(\mathcal{D},B,\delta)$;\;
+       $P^{\mathcal{R}} \gets \textsc{SelecaoReativa}(\mathcal{R},B,\delta)$
 \For{$t = 1,\ldots,T_{\max}$}
-  \State $d \gets \text{Roleta}(\mathcal{D},w_d)$;\;
-         $r \gets \text{Roleta}(\mathcal{R},w_r)$
-  \State $\sigma_c \gets r(d(\sigma,\rho))$
+  \State $d \gets P^{\mathcal{D}}.\textsc{Escolher}()$;\;
+         $r \gets P^{\mathcal{R}}.\textsc{Escolher}()$
+  \State $k \gets \max(k_{\min}, \lfloor |\sigma| \cdot \rho \rceil)$
+         \Comment{fração das alocadas}
+  \State $(\sigma_c, A) \gets d(\sigma, k)$;\;
+         $\sigma_c \gets r(\sigma_c, A \cup \mathcal{U})$
          \Comment{destroy + repair}
+  \State $f(\sigma_c) \gets \textsc{Softs}(\sigma_c) + \pi \cdot |\mathcal{U}_c|$
+  \State $P^{\mathcal{D}}.\textsc{Registrar}(d, f(\sigma_c))$;\;
+         $P^{\mathcal{R}}.\textsc{Registrar}(r, f(\sigma_c))$
+  \If{$t \bmod B = 0$}
+    \State $P^{\mathcal{D}}.\textsc{Atualizar}()$;\;
+           $P^{\mathcal{R}}.\textsc{Atualizar}()$
+           \Comment{$q_i=(1/M_i)^{\delta}$, $P_i=q_i/\textstyle\sum_j q_j$}
+  \EndIf
   \State $\Delta \gets f(\sigma_c) - f(\sigma)$
   \If{$\Delta < 0$ \textbf{ou} $\text{rand}() < e^{-\Delta/T}$}
-    \State $\sigma \gets \sigma_c$;\; atualizar $w_d, w_r$ por pontuação
+    \State $\sigma \gets \sigma_c$;\; $\mathcal{U} \gets \mathcal{U}_c$
     \If{$f(\sigma_c) < f(\sigma^*)$}
       \State $\sigma^* \gets \sigma_c$
     \EndIf
-  \Else
-    \State Atualizar $w_d, w_r$ com pontuação de rejeição
   \EndIf
   \State $T \gets \max(T_{\min}, \beta \cdot T)$
 \EndFor
@@ -803,13 +847,16 @@ evitar ciclos curtos sem bloquear movimentos legítimos
   & Iters sem melhoria $T_{\text{sm}}$& 30     \\
   & Fração de ruína (R\&R)            & 0{,}18 \\
 \midrule
-\multirow{6}{*}{ALNS}
-  & Iterações $T_{\max}$             & 1500   \\
-  & Fração destroy $\rho$            & 0{,}18 \\
-  & Mínimo destroy                   & 3      \\
-  & Temp.\ inicial $T_0$ (modo auto) & auto   \\
-  & Taxa resfriamento $\beta$        & 0{,}97 \\
-  & Fator de reação $\eta$           & 0{,}20 \\
+\multirow{8}{*}{ALNS}
+  & Iterações $T_{\max}$              & 1500   \\
+  & Fração destroy $\rho$             & 0{,}18 \\
+  & Mínimo destroy $k_{\min}$         & 3      \\
+  & Temp.\ inicial $T_0$ (modo auto)  & auto   \\
+  & Taxa resfriamento $\beta$         & 0{,}97 \\
+  & Temp.\ mínima $T_{\min}$          & 0{,}05 \\
+  & Período de recálculo $B$          & 100    \\
+  & Expoente $\delta$                 & 2{,}0  \\
+  & Penalidade não alocada $\pi$      & 1000   \\
 \bottomrule
 \end{tabular}
 \end{table}

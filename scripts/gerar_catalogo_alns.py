@@ -103,7 +103,7 @@ RESUMO = {
         ("linha", ["Variantes da soft de janelas",
                    '3  (apenas v3 ativa — VARIANTES_JANELAS=["v3"])']),
         ("linha", ["Modos de seleção de operadores",
-                   "3  —  roleta_pesos (padrão), uniforme, grasp_reativo"]),
+                   "3  —  roleta_pesos (padrão), uniforme, selecao_reativa"]),
         ("linha", ["Restrições fortes / hard (RFt1–8)",
                    "8  (sempre respeitadas durante destroy e repair)"]),
         ("vazio",),
@@ -120,7 +120,7 @@ RESUMO = {
                    "defensável: penaliza aula isolada, mas isenta o dia com uma única "
                    "aula."]),
         ("linha", ["Seleção de operadores",
-                   "Os 3 modos (roleta_pesos, uniforme, grasp_reativo) compartilham o "
+                   "Os 3 modos (roleta_pesos, uniforme, selecao_reativa) compartilham o "
                    "MESMO conjunto de 16+11 operadores; diferem só em como sorteiam o "
                    "par (destroy, repair) a cada iteração. Configurável em "
                    "solver/config.py (SELECAO_OPERADOR)."]),

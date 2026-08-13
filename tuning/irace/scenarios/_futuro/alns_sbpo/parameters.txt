@@ -1,0 +1,35 @@
+## ============================================================================
+## tuning/irace/scenarios/alns_sbpo/parameters.txt
+## Espaco de parametros do ALNS-SBPO (timetable/solver/alns_sbpo.py).
+##
+## POR QUE SINTONIZAR TAMBEM O BASELINE:
+## os valores do artigo (Tabela 2) foram calibrados para roteamento florestal,
+## nao para timetabling. Comparar "proposto sintonizado" contra "SBPO com
+## parametros de outro dominio" e um comparativo enviesado. O protocolo justo
+## e sintonizar AMBOS com o mesmo orcamento de irace e o mesmo conjunto de
+## treino, e reportar as duas tabelas (default do artigo x sintonizado).
+##
+## Referencia dos defaults: PARAMETROS_ALNS_SBPO em timetable/solver/config.py
+## ============================================================================
+
+## ── Simulated Annealing (artigo, Tabela 2) ───────────────────────────────────
+temperatura_inicial    "--temperatura-inicial "    r  (10.0, 1000.0),log
+temperatura_final      "--temperatura-final "      r  (0.0001, 1.0),log
+taxa_resfriamento      "--taxa-resfriamento "      r  (0.900, 0.999)
+iters_por_ciclo        "--iters-por-ciclo "        i  (50, 1000)
+
+## ── Pontuacao adaptativa ─────────────────────────────────────────────────────
+sigma1                 "--sigma1 "                 r  (10.0, 80.0)
+sigma2                 "--sigma2 "                 r  (2.0, 40.0)
+sigma3                 "--sigma3 "                 r  (1.0, 30.0)
+tamanho_segmento       "--tamanho-segmento "       i  (10, 200)
+reaction_factor        "--reaction-factor "        r  (0.01, 0.50)
+peso_minimo            "--peso-minimo "            r  (0.0, 2.0)
+
+## ── Destruicao / Reconstrucao ────────────────────────────────────────────────
+fracao_destroy         "--fracao-destroy "         r  (0.05, 0.50)
+minimo_destroy         "--minimo-destroy "         i  (1, 10)
+k_regret               "--k-regret "               i  (2, 6)
+
+## ── Aceitacao ────────────────────────────────────────────────────────────────
+penalidade_nao_alocada "--penalidade-nao-alocada " r  (100, 10000),log

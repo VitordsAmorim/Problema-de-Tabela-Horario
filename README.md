@@ -68,13 +68,13 @@ Para cada instância, o `runner` executa:
    menos aulas não-alocadas → menor FO), que costuma ser o `fo_gulosa_cpp`.
 7. **Melhoria por ALNS** — o método principal. A variante é escolhida por
    `--alns-variante` (ou chave equivalente no TOML):
-   - `"proposto"` (padrão) — ALNS do projeto: **16 destrutivos + 13 reparos**.
+   - `"proposto"` (padrão) — ALNS do projeto: **16 destrutivos + 11 reparos**.
    - `"sbpo"` — réplica do ALNS do artigo SBPO 2024 (conjunto próprio de operadores).
    - `"ambos"` — roda os dois e gera um comparativo.
    - `"nenhum"` — pula a melhoria (só construtivos).
    Dentro do `"proposto"`, o **modo de seleção de operadores** (`SELECAO_OPERADOR`):
    `"roleta_pesos"` (padrão; roleta adaptativa, Ropke & Pisinger 2006),
-   `"uniforme"` (baseline) ou `"grasp_reativo"` (GRASP com α reativo).
+   `"uniforme"` (baseline) ou `"selecao_reativa"` (GRASP com α reativo).
 8. **Critério de parada** (híbrido — o que vier primeiro): número de iterações
    (`iters`), estagnação (`max_iters_sem_melhoria`) ou tempo (`tempo_max_s`).
 9. **Exportações** (ver [Saídas geradas](#saídas-geradas)).
@@ -180,7 +180,7 @@ timetable/
 │   ├── alns.py             # ALNS "proposto" (laço, aceitação SA, pesos, reparos)
 │   ├── alns_destroy_ops.py # os 16 destrutivos
 │   ├── reparos/            # reparos soft-específicos
-│   ├── selecao/            # modos de seleção (grasp_reativo)
+│   ├── selecao/            # modos de seleção (selecao_reativa)
 │   ├── alns_sbpo.py        # ALNS variante SBPO
 │   └── tabu_search.py      # busca tabu (alternativa, desligada por padrão)
 ├── experiments/            # runner, pipeline.py (montar_contexto), config_io.py
@@ -214,7 +214,7 @@ scripts/          # utilitários avulsos
 - **`docs/CONTINUACAO_PROJETO.md`** — estado atual do projeto e próximos passos (comece por aqui).
 - **`docs/roteiro_dissertacao.md`** — roteiro para a dissertação.
 - **`docs/alns.md`** — mecânica consolidada do ALNS (operadores, parâmetros, seleção).
-- **`docs/guias/`** — explicações de componentes: `construtivos.md`, `arquitetura.md`, e o **`catalogo_alns.xlsx`** (referência dos 16 destrutivos, 13 reparos, softs e variantes de janela).
+- **`docs/guias/`** — explicações de componentes: `construtivos.md`, `arquitetura.md`, e o **`catalogo_alns.xlsx`** (referência dos 16 destrutivos, 11 reparos, softs e variantes de janela).
 - **`docs/analises/`** — avaliações pontuais: `conflito_vix.md` (inviabilidade das instâncias VIX — diagnóstico **e correção aplicada**), `auditoria_alns.md`, `nota_sensibilidade.md`.
 - **`docs/referencias/`** — artigos e trabalhos de base (Kiefer 2017, ERI-ES 2024, TCC Souza).
 - **`CHANGELOG.md`** — registro de decisões metodológicas.

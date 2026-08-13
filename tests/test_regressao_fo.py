@@ -23,13 +23,33 @@ import random
 import pytest
 
 # ---- Valores esperados (oráculo) -------------------------------------------
+# Atualizado em 2026-08-12 (2ª rodada): alinhamento ao pseudocódigo em dois
+# pontos — (a) SELEÇÃO REATIVA passou a ser o modo padrão, no lugar de
+# `roleta_pesos`; (b) `destroy_limit_decrescente` desligado, de modo que
+# k = max(minimo_destroy, round(|s| × fracao_destroy)), como no pseudocódigo.
+# Além disso, `selecao_operador`, `selecao_reativa_b`, `selecao_reativa_delta` e
+# `resfriamento_modo` entraram na lista de chaves abaixo — antes o oráculo
+# rodava com os defaults da assinatura, medindo um regime diferente do de
+# produção. FO best permanece 5.0; iterações 127 → 151.
+#
+# Atualizado em 2026-08-12 (1ª rodada): resfriamento do SA voltou ao GEOMÉTRICO
+# (`resfriamento_modo="geometrico"`, fiel ao pseudocódigo aprovado com a
+# orientação — ver CHANGELOG). A FO ótima da toy permanece 5.0; a convergência
+# ficou mais lenta (109 → 127 iterações), esperado: o γ=0,97 esfria mais rápido
+# que a cooling rate adaptativa, logo o SA passa mais tempo em regime frio.
+#
+# NOTA: antes desta data, o `tempo_max_s=None` abaixo NÃO garantia resfriamento
+# geométrico, apesar do comentário que existia aqui. Com `iters=200` definido,
+# `_cooling_rate_iteracao` entrava pelo ramo das iterações e devolvia ρ≈0,976 —
+# nunca o fallback γ=0,97. O oráculo de 109 foi gerado nesse regime.
+#
 # Atualizado em 2026-07-15: ativação do estágio 2 dos reparos 2stage (troca de
 # sala pós-inserção, antes inerte por bug) e remoção dos operadores 2stage_mean*
 # (sem contraparte teórica na FO do COMP-UFES — ver CHANGELOG). A FO ótima da
 # toy permanece 5.0; a convergência ficou mais rápida (143 → 109 iterações).
 FO_CONSTRUTIVO_TOY_SEED7 = 26.0
 FO_ALNS_BEST_TOY_SEED42_HASHSEED0 = 5.0
-ITERS_ALNS_TOY_SEED42_HASHSEED0 = 109
+ITERS_ALNS_TOY_SEED42_HASHSEED0 = 151
 
 # Parâmetros curtos para o ALNS de regressão (rápido e determinístico).
 ALNS_ITERS = 200
@@ -44,6 +64,11 @@ def _rodar_alns_regressao(ctx, sol_inicial, *, seed: int):
     from timetable.solver.config import PARAMETROS_ALNS
 
     p = PARAMETROS_ALNS
+    # Todas as chaves vêm de PARAMETROS_ALNS de propósito: o oráculo deve
+    # testar a CONFIGURAÇÃO DE PRODUÇÃO. Se um default do projeto mudar, este
+    # teste tem de acusar. (Até 2026-08-12, `selecao_operador` e
+    # `resfriamento_modo` ficavam de fora e o oráculo media um regime que a
+    # produção não usava.)
     chaves = [
         "fracao_destroy", "minimo_destroy", "temperatura_inicial",
         "taxa_resfriamento", "temperatura_minima", "penalidade_nao_alocada",
@@ -56,6 +81,9 @@ def _rodar_alns_regressao(ctx, sol_inicial, *, seed: int):
         "sigma1", "sigma2", "sigma3", "repair_k_regret",
         "repair_noise_insercao", "repair_p_max_noise",
         "repair_noise_prioridade",
+        # Adicionados em 2026-08-12 (seleção reativa como padrão; resfriamento):
+        "selecao_operador", "selecao_reativa_b", "selecao_reativa_delta",
+        "resfriamento_modo",
     ]
     return alns_search(
         sol=copy.deepcopy(sol_inicial),
@@ -66,7 +94,7 @@ def _rodar_alns_regressao(ctx, sol_inicial, *, seed: int):
         cache=ctx["cache"],
         iters=ALNS_ITERS,
         max_iters_sem_melhoria=ALNS_MAX_SEM_MELHORIA,
-        tempo_max_s=None,                 # modo regressão: cooling geométrico
+        tempo_max_s=None,                 # modo regressão: parada só por iters
         normalizar_pesos_por_tempo=False,  # modo regressão: sem pesos por tempo
         debug=False,
         rng=random.Random(seed),

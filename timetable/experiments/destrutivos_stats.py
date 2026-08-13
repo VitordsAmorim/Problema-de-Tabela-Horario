@@ -15,8 +15,17 @@ Métricas exportadas (por destrutivo):
     - taxa_melhora_pct  : 100 * melhorias / chamadas (eficiência relativa).
     - ganho_fo_total    : soma das reduções de FO nas iterações de melhora.
     - ganho_fo_medio    : ganho_fo_total / melhorias (impacto médio por melhora).
-    - peso_final        : peso do operador no esquema adaptativo ao fim da busca
-                          (quanto maior, mais o ALNS "aprendeu" a confiar nele).
+    - prob_selecao      : P_i final da SELEÇÃO REATIVA — probabilidade de o
+                          operador ser sorteado ao fim da busca.
+                          MAIOR = a busca aprendeu a confiar mais nele.
+    - fo_media_selecao  : M_i acumulado — FO média das candidatas produzidas
+                          com este operador. **MENOR = MELHOR** (minimização);
+                          é a entrada da Eq. 1, q_i = (1/M_i)^δ.
+    - peso_final        : peso no esquema Ropke & Pisinger. SÓ é significativo
+                          quando selecao_operador="roleta_pesos". Com a seleção
+                          reativa (padrão) a maquinaria de pesos não roda e o
+                          valor fica no inicial — ver decisão de 2026-08-12 em
+                          docs/divergencias_codigo_vs_pseudocodigo.md (item 6).
 
 O CSV é salvo em ``<dir_saida>/<nome_instancia>__destrutivos.csv``.
 """
@@ -36,8 +45,15 @@ COLUNAS: List[str] = [
     "taxa_melhora_pct",
     "ganho_fo_total",
     "ganho_fo_medio",
+    "prob_selecao",
+    "fo_media_selecao",
     "peso_final",
 ]
+
+
+def _num(valor: Any, casas: int) -> Any:
+    """Arredonda quando ha valor; devolve "" quando None (celula vazia no CSV)."""
+    return "" if valor is None else round(float(valor), casas)
 
 
 def exportar_destrutivos_csv(
@@ -89,6 +105,8 @@ def exportar_destrutivos_csv(
                     round(taxa, 2),
                     round(ganho_total, 4),
                     round(ganho_medio, 4),
+                    _num(getattr(s, "prob_selecao", None), 6),
+                    _num(getattr(s, "fo_media_selecao", None), 4),
                     round(float(getattr(s, "peso_final", 0.0)), 6),
                 ]
             )

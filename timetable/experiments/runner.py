@@ -74,11 +74,14 @@ class ExperimentConfig:
     gerar_xlsx_horarios: bool
     alns_modo: str = "todos"
     # Qual implementação de ALNS executar quando ``executar_alns=True``:
-    #   "sbpo"  → ALNS fiel ao artigo SBPO 2024 (timetable.solver.alns_sbpo).
     #   "proposto" → ALNS proposto do projeto (timetable.solver.alns). "atual" = alias.
-    #   "ambos" → roda os dois a partir da mesma solução construtiva e gera
-    #             um comparativo por instância (exports canônicos usam "sbpo").
-    alns_variante: str = "sbpo"
+    #
+    # SBPO desvinculado (2026-08-12): "sbpo" e "ambos" NAO sao mais valores
+    # validos — o adaptador saiu do registro SOLVERS. O default deste campo era
+    # "sbpo" e foi trocado para "proposto", fechando o acesso PROGRAMATICO
+    # (notebooks/scripts que instanciam este config sem passar alns_variante
+    # rodavam o SBPO silenciosamente). Reativacao: ver timetable/solver/base.py.
+    alns_variante: str = "proposto"
     # Parametros efetivos dos solvers (defaults de solver/config.py + overrides
     # das tabelas [parametros.*] do TOML). ``None`` = usar os dicts default do
     # codigo, preservando o comportamento historico de quem instancia este
@@ -248,8 +251,9 @@ def _executar_alns_em_construtivo(
     experimento: ExperimentLogger,
     timer: Timer,
     registrar_no_experimento: bool,
-    alns_variante: str = "sbpo",
-    parametros_alns_sbpo: Dict[str, Any] | None = None,
+    # SBPO desvinculado (2026-08-12): default era "sbpo".
+    alns_variante: str = "proposto",
+    parametros_alns_sbpo: Dict[str, Any] | None = None,  # mantido: nao usado hoje
 ) -> Dict[str, Any]:
     """
     Executa o ALNS partindo de ``sol_inicial`` (já clonada externamente, se
@@ -287,21 +291,26 @@ def _executar_alns_em_construtivo(
     # ──────────────────────────────────────────────────────────────────────
     # DESPACHO ENTRE OS DOIS ALNS (seletor ``alns_variante``) via registro
     # SOLVERS (timetable/solver/base.py):
-    #   - "sbpo"     → adaptador "alns_sbpo" (fiel ao artigo SBPO 2024).
     #   - "proposto" → adaptador "alns_proposto" (ALNS do projeto).
     # Os adaptadores repassam TODAS as chaves do dict de parametros aceitas
     # pela assinatura do solver real (mesma convencao do baseline de
     # regressao em scripts/baseline_pre_unificacao.py).
+    #
+    # SBPO desvinculado (2026-08-12): "sbpo"/"ambos" nao sao mais despachaveis.
     # ──────────────────────────────────────────────────────────────────────
     ctx_solver = _contexto_para_solver(
         problema=problema, aulas=aulas, doms=doms, cache=cache, avaliador=avaliador
     )
-    if (alns_variante or "sbpo").lower().strip() == "sbpo":
-        nome_solver = "alns_sbpo"
-        p = parametros_alns_sbpo or PARAMETROS_ALNS_SBPO
-    else:
-        nome_solver = "alns_proposto"
-        p = parametros_alns
+    _variante_norm = (alns_variante or "proposto").lower().strip()
+    if _variante_norm in ("sbpo", "ambos"):
+        raise ValueError(
+            f"alns_variante={_variante_norm!r} esta DESATIVADO desde 2026-08-12: o "
+            "ALNS-SBPO foi desvinculado do registro SOLVERS enquanto a campanha de "
+            "sintonia do ALNS proposto esta em andamento. O solver nao foi removido "
+            "— reativacao no bloco 'ALNS-SBPO desvinculado' de timetable/solver/base.py."
+        )
+    nome_solver = "alns_proposto"
+    p = parametros_alns
     resultado_solver = SOLVERS[nome_solver](
         sol_alns,
         ctx_solver,
@@ -647,16 +656,21 @@ def run_instance(
                 # Quais ALNS rodar neste par. No modo "ambos", roda os dois a
                 # partir da MESMA solução construtiva (cada chamada clona sol_c
                 # internamente, então são independentes e comparáveis).
-                _variante_cfg = (config.alns_variante or "sbpo").lower().strip()
+                # SBPO desvinculado (2026-08-12): "ambos" nao e mais alcancavel
+                # (bloqueado no cli.py e em _executar_alns). O laco abaixo foi
+                # mantido com uma unica variante para preservar a estrutura de
+                # ``pacotes_por_variante`` que os exports consomem.
+                _variante_cfg = (config.alns_variante or "proposto").lower().strip()
                 if _variante_cfg == "atual":  # alias de compatibilidade (nome antigo)
                     _variante_cfg = "proposto"
-                modo_ambos = _variante_cfg == "ambos"
-                variantes_a_rodar = ["sbpo", "proposto"] if modo_ambos else [_variante_cfg]
+                modo_ambos = False
+                variantes_a_rodar = [_variante_cfg]
 
                 pacotes_por_variante: Dict[str, Dict[str, Any]] = {}
                 for idx, av in enumerate(variantes_a_rodar):
-                    # No "ambos", apenas a 1ª (sbpo) registra no experimento,
-                    # para não sobrescrever a etapa "alns" e a solução canônica.
+                    # Só a 1ª variante registra no experimento, para não
+                    # sobrescrever a etapa "alns" e a solução canônica.
+                    # (Relevante quando o modo "ambos" existia; hoje há 1 só.)
                     registrar = eh_par_referencia and (idx == 0)
                     print(
                         f"\n--- ALNS[{av}] ({nome_c} | {variante}) "
@@ -721,8 +735,8 @@ def run_instance(
                         f"melhorias_best={pac['melhorias_best']}"
                     )
 
-                # Pacote canônico p/ os exports existentes: "ambos" → sbpo.
-                av_canonico = "sbpo" if modo_ambos else variantes_a_rodar[0]
+                # Pacote canônico p/ os exports existentes.
+                av_canonico = variantes_a_rodar[0]
                 alns_pacote = pacotes_por_variante[av_canonico]
                 alns_info_linha = {
                     "fo_antes": alns_pacote["fo_antes"],
@@ -791,6 +805,19 @@ def run_instance(
         modos_tabu.append(False)
     if config.executar_tabu_hibrido:
         modos_tabu.append(True)
+
+    # Tabu desvinculado (2026-08-12): erro explicito em vez de KeyError no
+    # registro SOLVERS. Fecha tambem o acesso PROGRAMATICO (notebooks/scripts
+    # que montem ExperimentConfig com executar_tabu_* = True).
+    if modos_tabu:
+        raise ValueError(
+            "executar_tabu_puro/executar_tabu_hibrido estao DESATIVADOS desde "
+            "2026-08-12: a Busca Tabu foi desvinculada do registro SOLVERS enquanto "
+            "a campanha de sintonia do ALNS proposto esta em andamento. O solver nao "
+            "foi removido — reativacao no bloco 'Solvers desvinculados da producao' "
+            "em timetable/solver/base.py."
+        )
+
     if modos_tabu and sol_inicial_tabu is None:
         raise RuntimeError(
             "Tabu Search requer o construtivo 'guloso_restricao_mrv_lcv' habilitado."

@@ -1,0 +1,79 @@
+## ============================================================================
+## tuning/irace/scenarios/alns_proposto/scenario.txt
+##
+## Cenario irace para sintonia do ALNS proposto.
+## Todos os caminhos sao RELATIVOS A RAIZ DO PROJETO — rode o irace a partir
+## da raiz (o bin/run_irace.sh cuida disso).
+##
+## Executar:
+##     bash tuning/irace/bin/run_irace.sh alns_proposto
+## ou:
+##     irace --scenario tuning/irace/scenarios/alns_proposto/scenario.txt
+## ============================================================================
+
+## ── Espaco de busca ──────────────────────────────────────────────────────────
+parameterFile      = "tuning/irace/scenarios/alns_proposto/parameters.txt"
+
+## Configuracao default do projeto como candidata inicial (baseline garantida).
+configurationsFile = "tuning/irace/scenarios/alns_proposto/default.txt"
+
+## Restricoes entre parametros (combinacoes invalidas).
+forbiddenFile      = "tuning/irace/scenarios/alns_proposto/forbidden.txt"
+
+## ── Interface com o solver ───────────────────────────────────────────────────
+## O wrapper repassa --solver/--tempo-max-s fixos + os switches do irace.
+targetRunner       = "tuning/irace/target-runner"
+
+## Diretorio onde o irace escreve irace.Rdata / irace.log. PRECISA EXISTIR.
+execDir            = "outputs/tuning/irace/alns_proposto"
+logFile            = "outputs/tuning/irace/alns_proposto/irace.Rdata"
+
+## ── Instancias ───────────────────────────────────────────────────────────────
+## trainInstancesDir = "" faz o irace usar as linhas do arquivo como caminhos
+## literais (relativos a raiz), em vez de prefixar com ./Instances.
+trainInstancesDir  = ""
+trainInstancesFile = "tuning/irace/instances/train.txt"
+testInstancesDir   = ""
+testInstancesFile  = "tuning/irace/instances/test.txt"
+
+## Reavalia as elites finais no conjunto de TESTE (nunca visto no racing).
+## Sem isso nao ha como reportar generalizacao na dissertacao.
+testNbElites       = 3
+testIterationElites = 1
+
+## ── Orcamento ────────────────────────────────────────────────────────────────
+## REGRA PRATICA: maxExperiments >= 200 x (nº de parametros).
+##
+## Sao 18 parametros neste espaco (2026-08-12, apos fixar o mecanismo de
+## selecao e retirar os pesos Ropke & Pisinger) -> 3600 experimentos.
+## Com tempo_max_s=60 por rodada: ~60 h de CPU, ~7,5 h de parede em 8 nucleos.
+##
+## Antes da reducao eram 34 parametros -> 6800 experimentos e ~14,2 h de parede.
+##
+## Sanidade do racing com 3600: 6 iteracoes do irace, ~120 candidatos por
+## iteracao, ~6,7 candidatos por parametro. Confortavel.
+## Comece com ~300 (smoke test) so para validar o encanamento.
+maxExperiments     = 3600
+
+## Alternativa: orcamento por TEMPO TOTAL de CPU, em segundos.
+## Descomente e comente maxExperiments para usar.
+# maxTime          = 360000
+
+## ── Racing ───────────────────────────────────────────────────────────────────
+## "friedman" e o default e o adequado para instancias heterogeneas
+## (escalas de FO muito diferentes entre ALG/VIX/CC). NAO use t-test aqui.
+testType           = "friedman"
+firstTest          = 5     # nº de instancias antes do primeiro teste estatistico
+eachTest           = 1     # frequencia dos testes subsequentes
+confidence         = 0.95
+
+## irace elitista (default desde a v2): elites sobrevivem entre iteracoes e
+## nunca sao avaliadas em menos instancias que as candidatas novas.
+elitist            = 1
+
+## ── Execucao / reprodutibilidade ─────────────────────────────────────────────
+## AJUSTE `parallel` ao nº de nucleos fisicos disponiveis (deixe 1-2 livres).
+parallel           = 4
+seed               = 42
+digits             = 6
+debugLevel         = 1
