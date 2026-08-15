@@ -345,6 +345,42 @@ FO best permanece **5.0** (ótimo da instância); convergência mais rápida:
 Testes atualizados em `tests/test_regressao_fo.py` e
 `tests/test_solver_interface.py`.
 
+### Escopo da versão-base — método único, campanha única (2026-08-13)
+
+**Decisão.** A **seleção reativa de operadores** é o método da versão-base da
+dissertação, e a versão-base trabalha **só com ela**. `roleta_pesos` e
+`uniforme` permanecem implementados e cobertos por testes, mas **não serão
+executados nem sintonizados** por enquanto.
+
+**Por quê.** A decisão técnica já tinha sido tomada em 2026-08-12
+(`SELECAO_OPERADOR = "selecao_reativa"`), mas parte da documentação continuava
+descrevendo `roleta_pesos` como padrão — `README.md`, `docs/alns.md`,
+`docs/CONTINUACAO_PROJETO.md`, `docs/roteiro_dissertacao.md`,
+`scripts/gerar_catalogo_alns.py` e o docstring de
+`timetable/solver/selecao/__init__.py`. Uma contradição entre o código e o texto
+é exatamente o tipo de coisa que reaparece como pergunta na banca; a passada de
+hoje eliminou a divergência. **Nenhum comportamento do solver mudou** — as
+alterações são de documentação, docstrings e comentários.
+
+**Consequências registradas:**
+
+1. **irace com um único modo.** `selecao_operador` fica fora do espaço de busca
+   (já estava, via `target-runner`); a decisão passa de "a decidir" a fechada em
+   `docs/divergencias_codigo_vs_pseudocodigo.md`. O irace sintoniza os
+   parâmetros de um algoritmo fixo — não escolhe o método.
+2. **Comparativo dos 3 modos: ADIADO.** O protocolo (mesmo tempo, mesmas
+   sementes, `uniforme` como baseline, Friedman + pós-teste, uma campanha irace
+   por modo se houver tuning) foi preservado em
+   `docs/comparacao_modos_selecao.md` para poder ser retomado sem redesenho.
+   Motivo do adiamento: escopo — não é falta de mérito do experimento.
+3. **Orçamento de tempo ainda em aberto.** O `tempo_max_s` baixo em uso
+   (60 s/rodada no irace) é **provisório**, só para validar o encanamento. O
+   valor oficial será definido depois, ciente de que ALG_20232 bateu o teto de
+   1200 s e ALG_20241 usou 740 s na rodada completa.
+4. **CC_20262 fora do experimento** enquanto a instância estiver em construção
+   (bloqueada pelo dado de salas/laboratórios). Experimentos sobre as 5
+   instâncias do COMP-UFES.
+
 ### ALNS — seleção reativa promovida a mecanismo padrão e `k` por fração (2026-08-12)
 
 **Contexto:** continuação da auditoria código × pseudocódigo A1 (registro

@@ -8,14 +8,17 @@
 
 > "Projeto de mestrado (PPGI/UFES): timetabling CB-CTT resolvido com ALNS
 > (variante 'proposto' — ALNS do projeto, base Kiefer et al. 2017, estendido).
-> Já revisamos os operadores de
+> O método da versão-base é a **seleção reativa de operadores**
+> (`SELECAO_OPERADOR = "selecao_reativa"`); `roleta_pesos` e `uniforme` existem
+> no código mas estão **fora do escopo atual**. Já revisamos os operadores de
 > destruição/reparo, os modos de seleção e a documentação. Leia
-> `docs/CONTINUACAO_PROJETO.md` (em especial a seção **0.1**) e `docs/alns.md`
-> para o estado atual e os próximos passos, e vamos continuar de onde paramos:
+> `docs/CONTINUACAO_PROJETO.md` (em especial a seção **0.1**), `docs/PENDENCIAS.md`
+> (seção 0 — escopo) e `docs/alns.md` para o estado atual e os próximos passos, e
+> vamos continuar de onde paramos:
 > [DIGA AQUI O QUE QUER — ex.: 'avaliar o projeto inteiro (estrutura de código,
-> organização de pastas, métricas, melhorias)', ou 'tratar a inviabilidade das
-> instâncias VIX (ver docs/analises.md (seção Conflito VIX))', ou 'comparar os 3 modos de
-> seleção com testes estatísticos', ou 'seguir o docs/roteiro_dissertacao.md']."
+> organização de pastas, métricas, melhorias)', ou 'rodar a campanha do irace em
+> `tuning/irace/`', ou 'regerar os resultados das VIX pós-correção e atualizar o
+> artigo', ou 'seguir o docs/roteiro_dissertacao.md']."
 
 Aviso de ambiente (importante p/ qualquer assistente): são **dois ambientes
 distintos**. (1) O **usuário roda em Windows nativo** — venv em `.venv\Scripts`,
@@ -63,9 +66,14 @@ que é sempre o `fo_gulosa_cpp`:
 |---|---|---|---|---|
 | ALG_20232 | 1635 → 1295 | −20,8% | sim | 1200s (bateu o teto) |
 | ALG_20241 | 400 → 140 | −65% | sim | 740s |
-| VIX_20232 | 21 → 16 | −23,8% | **NÃO** (4 não-alocadas) | 561s |
-| VIX_20241 | 29 → 20 | −31% | **NÃO** (6 não-alocadas) | 616s |
+| VIX_20232 | 21 → 16 | −23,8% | **NÃO** (4 não-alocadas) ⚠️ *ver (c)* | 561s |
+| VIX_20241 | 29 → 20 | −31% | **NÃO** (6 não-alocadas) ⚠️ *ver (c)* | 616s |
 | toy_UFES | 6 → 5 | −16,7% | sim | 24s |
+
+> ⚠️ **Tabela histórica (rodada de ~01–02/jul/2026), anterior à correção das
+> instâncias VIX.** Depois da correção (item (c)), VIX_20232 e VIX_20241 são
+> **viáveis** — 65/65 e 79/79 aulas alocadas, `hard_ok=True`. Os números de FO
+> acima não valem mais para as VIX; regerar numa rodada nova.
 
 - **Operadores:** os reparos soft-específicos novos contribuem de fato (`optativas_turno`
   e `janelas_professor` entre os melhores em ganho/peso). `greedy_repair` é **peso morto**
@@ -74,8 +82,11 @@ que é sempre o `fo_gulosa_cpp`:
 - **Alerta do teto de 5 min:** ALG_20232 usava 1200s e ALG_20241 740s → a 5 min elas
   serão cortadas antes e o ganho cai. 5 min é confortável só para VIX/toy.
 
-**(c) Inconsistência nos dados de origem que impede a VIX de alocar tudo**
-(detalhe completo em [`docs/analises.md (seção Conflito VIX)`](analises.md)):
+**(c) Inconsistência nos dados de origem que impedia a VIX de alocar tudo**
+— ✅ **CORRIGIDA em 2026-07** (ver `CHANGELOG.md`, "Correção da inviabilidade das
+instâncias VIX"; detalhe completo em
+[`docs/analises.md (seção Conflito VIX)`](analises.md)). O diagnóstico abaixo
+fica como registro do problema original:
 - VIX_20232 (4 não-alocadas) e VIX_20241 (6) são **inviáveis por conflitos embutidos
   nas aulas-fixas (RFt5)**: aulas fixadas no mesmo horário compartilhando **professor**
   (viola RFt2) ou **sala** (viola RFt3). Os números batem exato (4 e 6).
@@ -84,13 +95,22 @@ que é sempre o `fo_gulosa_cpp`:
 - **Verificação:** 8 dos 10 choques são **artefato de modelagem** (placeholders de
   departamento `DPTELE`/`DPTMAT` — que acumulam 11–16 aulas — tratados como um único
   professor por RFt2); 2 são **erro de dado real** (Sala201 duplicada em VIX_20232).
-  **Nenhum é falha do algoritmo.** Correção recomendada: não aplicar RFt2 entre
-  disciplinas que só compartilham placeholder de departamento; e corrigir a Sala201.
+  **Nenhum é falha do algoritmo.**
+- ✅ **Correção aplicada (2026-07), confirmada com os professores:** (1) cada
+  disciplina passou a ter um docente único e rastreável (`DPTMAT_prof_01`, …),
+  eliminando o placeholder de departamento como "professor único" na RFt2;
+  (2) removida a fixação de **sala** das 4 entradas em conflito da Sala201
+  (VIX_20232), mantido o horário. Instâncias corrigidas já versionadas em
+  `data/instances/`. **Resultado: ambas as VIX viáveis.**
+- ⏳ **Resta:** os resultados de VIX no artigo (A3,
+  `Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex`) ainda são os
+  antigos — precisam ser regerados a partir de uma rodada pós-correção.
 
 **(d) Higiene / pendências de versionamento.**
-- O trabalho desta sessão **ainda NÃO foi commitado**. No Windows: apagar
-  `.git/index.lock` e `.git/_probe_write` (ficaram presos; o sandbox não deleta em
-  `.git/`), depois `git add -A` + commit. `.gitignore` já ganhou `.claude/` e `*.bkp*`.
+- ~~O trabalho desta sessão **ainda NÃO foi commitado**~~ — ✅ **commitado e
+  enviado ao `origin/main` em 2026-08-13**, após remover o `.git/index.lock`
+  preso (o sandbox não deleta em `.git/`; a remoção é feita no Windows).
+  `.gitignore` já ganhou `.claude/` e `*.bkp*`.
 - ~~**Sem testes automatizados** (não há `tests/`)~~ — **resolvido em
   2026-07-15**: suíte pytest em `tests/` (parser, modelo, regressão de FO,
   registro SOLVERS).
@@ -116,8 +136,9 @@ constante do `cli.py`):
   orientador: v3 = penaliza aula isolada só quando o professor tem 2+ aulas
   no dia).
 - `timetable/solver/config.py`: `DESTROY_OPS_ATIVOS = None` (todos),
-  `SELECAO_OPERADOR = "roleta_pesos"`, `PARAMETROS_ALNS` (com `selecao_operador`,
-  `selecao_reativa_b=100`, `selecao_reativa_delta=2.0`).
+  `SELECAO_OPERADOR = "selecao_reativa"` (**padrão desde 2026-08-12**),
+  `PARAMETROS_ALNS` (com `selecao_operador`, `selecao_reativa_b=100`,
+  `selecao_reativa_delta=2.0`).
 
 **Destrutivos: 16 ativos** (módulo `timetable/solver/alns_destroy_ops.py`):
 random, worst, worst_curso, related, random_penalty, random_period, room_day,
@@ -141,14 +162,19 @@ worst_turno, janelas_professor, sobrecarga_professor, optativas_turno.
 
 **Modos de seleção de operadores** (flag `SELECAO_OPERADOR`, valem p/ destruição
 e reparo, mesma mecânica):
-- `"roleta_pesos"` (default) — roleta proporcional ao peso adaptativo
-  (Ropke & Pisinger, 2006).
-- `"uniforme"` — todos com a mesma probabilidade.
-- `"selecao_reativa"` — probabilidades estilo GRASP com α reativo (Souza 2024;
-  Prais & Ribeiro 2000): A = operadores; Pi=1/n; a cada B iters recalcula
+- `"selecao_reativa"` (**default desde 2026-08-12 — método da dissertação**) —
+  probabilidades reativas (inspiradas no GRASP com α reativo: Souza 2024;
+  Prais & Ribeiro 2000): 𝒪 = operadores; Pi=1/n; a cada B iters recalcula
   `Mi = média da FO das soluções do operador`, `qi=(1/Mi)^δ`, `Pi=qi/Σqj`; com
   **warm-up** (cada operador ≥1 vez antes de a preferência concentrar). Módulo:
   `timetable/solver/selecao/selecao_reativa.py`.
+- `"roleta_pesos"` — roleta proporcional ao peso adaptativo
+  (Ropke & Pisinger, 2006). *Tratamento de comparação — adiado.*
+- `"uniforme"` — todos com a mesma probabilidade. *Tratamento de comparação — adiado.*
+
+> **Escopo (decisão de 2026-08-13):** a versão-base trabalha **só** com a
+> seleção reativa. O comparativo entre os três modos foi adiado e seu protocolo
+> está preservado em [`comparacao_modos_selecao.md`](comparacao_modos_selecao.md).
 
 **Instrumentação:** com a variante `"proposto"`, cada instância gera
 `outputs/analises/destrutivos/<instancia>__destrutivos.csv` com, por destrutivo:

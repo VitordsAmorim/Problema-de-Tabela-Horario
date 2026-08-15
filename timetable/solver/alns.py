@@ -402,8 +402,12 @@ def _selecionar_operador(
     modo: str = "roleta_pesos",
 ) -> _OperatorState:
     """
-    Escolhe um operador conforme o modo de seleção:
-      - "roleta_pesos": roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006) — padrão.
+    Escolhe um operador nos modos de COMPARAÇÃO (hoje adiados — ver
+    docs/comparacao_modos_selecao.md). O modo padrão do projeto,
+    "selecao_reativa", NÃO passa por aqui: é resolvido em `alns_search` pelas
+    instâncias de `SelecaoReativa`.
+
+      - "roleta_pesos": roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006).
       - "uniforme"  : todos os operadores com a MESMA probabilidade (rng.choice).
 
     Em ambos os modos os pesos continuam sendo atualizados; muda apenas o
@@ -1897,9 +1901,12 @@ def alns_search(
         objetivo_antes_iter = aval_atual.objetivo
 
         # ------------------------------------------------------------------
-        # SELEÇÃO DE OPERADORES por roleta ponderada
-        # Operadores com maior peso histórico de sucesso têm maior chance de
-        # serem selecionados, mas todos mantêm ao menos 'peso_minimo' de chance.
+        # SELEÇÃO DE OPERADORES
+        # PADRÃO ("selecao_reativa", método da dissertação): a escolha vem das
+        # distribuições reativas P_i, recalculadas a cada B iterações a partir
+        # da FO média de cada operador no segmento.
+        # Modos de comparação (adiados): roleta ponderada pelo peso adaptativo
+        # ("roleta_pesos") ou sorteio uniforme ("uniforme").
         # ------------------------------------------------------------------
         if sel_reativa_d is not None:
             operador_destroy = mapa_destroy[sel_reativa_d.escolher()]

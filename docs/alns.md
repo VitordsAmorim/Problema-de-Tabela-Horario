@@ -131,13 +131,14 @@ Dois esquemas disponíveis, controlados por `tamanho_segmento`:
 
 **Modo de seleção do operador** (`SELECAO_OPERADOR`):
 
-- **`"roleta_pesos"`** (default): roleta proporcional ao peso (esquema de pesos
-  adaptativos do ALNS de **Ropke & Pisinger, 2006**; também usado no artigo SBPO 2024).
-  Detalhes em §2.3 acima (atualização dos pesos).
-- **`"uniforme"`**: todos os operadores com a MESMA probabilidade (`rng.choice`).
-  Os pesos continuam sendo atualizados; muda apenas o critério de ESCOLHA — serve
-  como baseline de comparação contra a roleta adaptativa.
-- **`"selecao_reativa"`**: probabilidades no estilo do GRASP com α reativo
+> **Decisão de 2026-08-12 (padrão) + 2026-08-13 (escopo).** O default é
+> **`"selecao_reativa"`**: é *o* mecanismo da versão-base da dissertação — o
+> pseudocódigo aprovado com a orientação monta o laço do ALNS em torno dele, não
+> como modo opcional. `"roleta_pesos"` e `"uniforme"` continuam implementados,
+> mas a comparação entre os três está **adiada** e fora do escopo atual
+> (inclusive do irace): ver [`comparacao_modos_selecao.md`](comparacao_modos_selecao.md).
+
+- **`"selecao_reativa"`** (**default — método da dissertação**): probabilidades no estilo do GRASP com α reativo
   (Prais & Ribeiro, 2000; adaptação de Souza, 2024), aplicadas à escolha dos
   operadores. Módulo: [`timetable/solver/selecao/selecao_reativa.py`](../timetable/solver/selecao/selecao_reativa.py).
   - O conjunto de candidatos `A` são os **operadores** — uma distribuição para
@@ -154,6 +155,12 @@ Dois esquemas disponíveis, controlados por `tamanho_segmento`:
     (neutro), evitando probabilidade nula.
   - Parâmetros: `selecao_reativa_b` (B, default 100) e `selecao_reativa_delta`
     (δ, default 2.0).
+- **`"roleta_pesos"`** (*tratamento de comparação — adiado*): roleta proporcional
+  ao peso (esquema de pesos adaptativos do ALNS de **Ropke & Pisinger, 2006**;
+  também usado no artigo SBPO 2024). Detalhes em §2.3 acima (atualização dos pesos).
+- **`"uniforme"`** (*tratamento de comparação — adiado*): todos os operadores com
+  a MESMA probabilidade (`rng.choice`). Os pesos continuam sendo atualizados; muda
+  apenas o critério de ESCOLHA — seria o baseline do comparativo.
 
 ### 2.4 Temperatura inicial
 
@@ -188,7 +195,7 @@ no dict `PARAMETROS_ALNS`.
 | Chave | Default atual | Função / faixa típica |
 |---|---|---|
 | `destroy_ops_ativos` | `None` | `None` = todos os 16 destrutivos; ou lista de nomes p/ subconjunto (constante `DESTROY_OPS_ATIVOS`) |
-| `selecao_operador` | `"roleta_pesos"` | `"roleta_pesos"` (roleta por peso adaptativo, Ropke & Pisinger 2006), `"uniforme"` (chance igual) ou `"selecao_reativa"` (probabilidades reativas); constante `SELECAO_OPERADOR` |
+| `selecao_operador` | `"selecao_reativa"` | **default e método da dissertação**: `"selecao_reativa"` (probabilidades reativas). Alternativas adiadas: `"roleta_pesos"` (roleta por peso adaptativo, Ropke & Pisinger 2006) e `"uniforme"` (chance igual); constante `SELECAO_OPERADOR` |
 | `selecao_reativa_b` | 100 | só no modo `"selecao_reativa"`: nº de iterações entre recálculos das probabilidades (B) |
 | `selecao_reativa_delta` | 2.0 | só no modo `"selecao_reativa"`: expoente δ de `qᵢ=(1/Mᵢ)^δ` (agressividade) |
 | `iters` | 1500 | limite superior de iterações; literatura usa 1k–100k |
@@ -232,7 +239,8 @@ Em [`timetable/solver/config.py`](../timetable/solver/config.py) (constantes / d
 
 ```python
 DESTROY_OPS_ATIVOS = None         # None = todos os 16; ou lista de nomes p/ subconjunto
-SELECAO_OPERADOR   = "roleta_pesos" # "roleta_pesos" (Ropke & Pisinger 2006) | "uniforme" | "selecao_reativa"
+SELECAO_OPERADOR   = "selecao_reativa" # PADRÃO (método da dissertação)
+                                       # alternativas adiadas: "roleta_pesos" (Ropke & Pisinger 2006) | "uniforme"
 ```
 
 E rodar (todas as instâncias do TOML, ou uma só):
@@ -333,8 +341,11 @@ Próximos passos (jul/2026), em ordem de prioridade:
 - [x] **Aba de avaliação no Excel** a partir dos CSVs (ranking de eficiência por operador) — **feito**
   (~01/07/2026), mas **removido em 15/07/2026** na limpeza de artefatos: a planilha
   não era consumida; os CSVs de `outputs/analises/{destrutivos,reparos}/` são a fonte.
-- [ ] **Comparar os 3 modos de seleção** (`roleta_pesos` × `uniforme` × `selecao_reativa`)
-  sob mesmo tempo/seed, múltiplas sementes e testes não-paramétricos (Wilcoxon / Friedman+Nemenyi).
+- [ ] ⏸️ **ADIADO (2026-08-13) — Comparar os 3 modos de seleção** (`roleta_pesos` ×
+  `uniforme` × `selecao_reativa`) sob mesmo tempo/seed, múltiplas sementes e testes
+  não-paramétricos (Wilcoxon / Friedman+Nemenyi). Fora do escopo atual: a versão-base
+  trabalha só com `selecao_reativa`. Protocolo preservado em
+  [`comparacao_modos_selecao.md`](comparacao_modos_selecao.md).
 - [ ] **GRASP com α reativo no construtivo** (`fo_elite` com α reativo) — módulo `selecao_reativa_search` + hook.
 - [ ] Avaliar descontinuar `unassigned_focused_destroy` (quase sempre cai no plano B).
 

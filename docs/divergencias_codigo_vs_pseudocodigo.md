@@ -488,7 +488,7 @@ etapa de melhorias:
 | Reheat após estagnação | `alns_features.py::Reheater` | desligado (`reheat_ativo=False`) | Kiefer 2017 §3.1.4 |
 | Pesos adaptativos + roleta | `alns.py` (`pesos_rp_ativos`) | só em `selecao_operador="roleta_pesos"` | Ropke & Pisinger 2006 |
 | Destroy limit decrescente | `alns_features.py::DestroyLimitDecrescente` | desligado (`destroy_limit_decrescente=False`) | Kiefer 2017 §3.1.3 |
-| Seleção por roleta de pesos adaptativos | `alns.py::_selecionar_operador` | não-padrão (`selecao_operador="selecao_reativa"`) | Ropke & Pisinger 2006 |
+| Seleção por roleta de pesos adaptativos | `alns.py::_selecionar_operador` | não-padrão (o padrão é `selecao_operador="selecao_reativa"`) | Ropke & Pisinger 2006 |
 | Seleção uniforme (controle) | idem | não-padrão | — |
 | ALNS-SBPO (2ª metaheurística) | `solver/alns_sbpo.py` | fora do registro `SOLVERS` | Inácio et al., SBPO 2024 |
 | Busca Tabu (pura e híbrida) | `solver/tabu_search.py`, `ruin_recriate.py` | fora do registro `SOLVERS` | — |
@@ -515,9 +515,11 @@ desvinculados da produção" de `timetable/solver/base.py`.
 outra natureza:
 
 - propagar as decisões para o **A2** (`pseudocodigos_alns.tex`), desatualizado;
-- decidir se `selecao_operador` continua no espaço de busca do irace — mantê-lo
-  permite ao irace devolver `roleta_pesos` como melhor configuração,
-  contradizendo o método declarado no texto;
+- ~~decidir se `selecao_operador` continua no espaço de busca do irace~~ —
+  ✅ **DECIDIDO em 2026-08-13: fica FORA.** O irace sintoniza os parâmetros de um
+  algoritmo fixo (`selecao_reativa`), não escolhe o método. A campanha atual roda
+  com **um único modo de seleção**; o comparativo entre os três está adiado
+  (protocolo em [`comparacao_modos_selecao.md`](comparacao_modos_selecao.md));
 - pontos P6, P7 e P9 de `docs/divergencias_pseudocodigos.md`, que tratam de
   nomenclatura entre pseudocódigos e não envolvem código.
 7. Depois: pendência de nomenclatura P1 (`selecao_reativa` → `selecao_reativa`) e

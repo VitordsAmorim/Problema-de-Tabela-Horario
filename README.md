@@ -73,8 +73,12 @@ Para cada instância, o `runner` executa:
    - `"ambos"` — roda os dois e gera um comparativo.
    - `"nenhum"` — pula a melhoria (só construtivos).
    Dentro do `"proposto"`, o **modo de seleção de operadores** (`SELECAO_OPERADOR`):
-   `"roleta_pesos"` (padrão; roleta adaptativa, Ropke & Pisinger 2006),
-   `"uniforme"` (baseline) ou `"selecao_reativa"` (GRASP com α reativo).
+   `"selecao_reativa"` (**padrão e método defendido na dissertação** —
+   probabilidades reativas recalculadas a cada B iterações; inspirado no GRASP
+   com α reativo, Prais & Ribeiro 2000 / Souza 2024). Os modos `"roleta_pesos"`
+   (roleta adaptativa, Ropke & Pisinger 2006) e `"uniforme"` continuam no código
+   como **tratamentos de comparação adiados** — ver
+   [`docs/comparacao_modos_selecao.md`](docs/comparacao_modos_selecao.md).
 8. **Critério de parada** (híbrido — o que vier primeiro): número de iterações
    (`iters`), estagnação (`max_iters_sem_melhoria`) ou tempo (`tempo_max_s`).
 9. **Exportações** (ver [Saídas geradas](#saídas-geradas)).

@@ -2,6 +2,12 @@
 
 Curso de Ciência da Computação, semestre 2026/2.
 
+> **Escopo (decisão de 2026-08-13): FORA do experimento por enquanto.**
+> A instância ainda está em construção — bloqueada pelo dado de salas/laboratórios
+> (§1). Os experimentos da versão-base rodam sobre as 5 instâncias do COMP-UFES
+> (toy_UFES, ALG_20232, ALG_20241, VIX_20232, VIX_20241). CC_20262 entra só depois
+> de a coordenação responder e a instância ficar resolvível.
+
 ## Fontes utilizadas
 
 | Fonte | Papel |

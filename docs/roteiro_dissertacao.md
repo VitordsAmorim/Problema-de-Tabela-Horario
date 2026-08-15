@@ -52,8 +52,9 @@ Boa parte da infraestrutura já existe (não precisa reconstruir):
   VIX_20241.
 - **ALNS proposto** (`timetable/solver/alns.py`): 16 destruições + 11 reparos,
   aceitação SA, pesos adaptativos (R&P 2006), critério de parada híbrido.
-- **3 modos de seleção** (`SELECAO_OPERADOR`): `roleta_pesos`, `uniforme`,
-  `selecao_reativa`.
+- **Seleção de operadores** (`SELECAO_OPERADOR`): `selecao_reativa` é o **método
+  da versão-base**; `roleta_pesos` e `uniforme` seguem implementados como
+  tratamentos de comparação **adiados** (ver `comparacao_modos_selecao.md`).
 - **Variante SBPO** (`alns_sbpo.py`) para comparação metodológica (hoje desligada).
 - **Instrumentação:** CSV por destrutivo e por reparo
   (`outputs/analises/{destrutivos,reparos}/`).
@@ -129,12 +130,12 @@ reportam best+média, e comparam com o estado da arte por **Friedman + Holm/Hoch
 | Item | Definição sugerida |
 |---|---|
 | Instâncias | 5 do COMP-UFES (toy + 4 reais); + 21 `comp` do ITC-2007 se Fase 5 |
-| Fatores | seleção {roleta_pesos, uniforme, selecao_reativa} × reparos {com, sem soft-específicos} |
+| Fatores | seleção **fixa em `selecao_reativa`** (decisão de 2026-08-13; o fator {roleta_pesos, uniforme, selecao_reativa} está adiado — ver `comparacao_modos_selecao.md`) × reparos {com, sem soft-específicos} |
 | Sementes | ≥ 10 por (config × instância); registrar cada seed |
 | Orçamento | mesmo `tempo_max_s` para todos; opcional espelhar por iterações |
 | Métricas | FO best, FO média, desvio/IC 95%, tempo, iterações, nº não-alocadas, hard_ok |
 | Repetibilidade | `config_snapshot` + hash da instância por execução |
-| Testes | Wilcoxon (par a par), Friedman + Nemenyi/Holm (entre os 3 modos) |
+| Testes | Wilcoxon (par a par) — Friedman + Nemenyi/Holm só se o comparativo entre os 3 modos for retomado |
 | Figuras | convergência da FO por iteração; boxplots de FO por config; TTT (opcional) |
 | Tabelas | resultados por instância; ranking de operadores (ablation); *gaps* vs. baselines |
 

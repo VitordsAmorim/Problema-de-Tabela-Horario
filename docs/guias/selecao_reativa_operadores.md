@@ -188,15 +188,21 @@ iterações as probabilidades são recalculadas (ver
 
 Em `timetable/solver/config.py`:
 
-- `SELECAO_OPERADOR = "selecao_reativa"` — liga o modo;
+- `SELECAO_OPERADOR = "selecao_reativa"` — **é o padrão** (não precisa "ligar");
 - `selecao_reativa_b` (B, padrão **100**) — a cada quantas iterações recalcular;
 - `selecao_reativa_delta` (δ, padrão **2.0**) — agressividade de `qᵢ = (1/Mᵢ)^δ`.
 
-> **Nota (rename pendente).** Os identificadores de código — a classe
-> `SelecaoReativa` (`timetable/solver/selecao/selecao_reativa.py`), o valor
-> `"selecao_reativa"` e os parâmetros `selecao_reativa_b` / `selecao_reativa_delta` — ainda
-> carregam o nome antigo. A renomeação para refletir *seleção reativa* está prevista
-> para uma etapa posterior (Parte 2) e não altera o comportamento.
+> **Rename concluído (2026-08-12).** Os identificadores de código já refletem o
+> nome canônico *seleção reativa*: classe `SelecaoReativa` em
+> `timetable/solver/selecao/selecao_reativa.py`, valor de flag `"selecao_reativa"`
+> e parâmetros `selecao_reativa_b` / `selecao_reativa_delta`. O termo
+> "grasp_reativo" foi eliminado dos identificadores e permanece só onde designa a
+> *fonte* do mecanismo (Prais & Ribeiro 2000; Souza 2024).
+
+> **Escopo (2026-08-13).** Este é o **método da versão-base**: a seleção reativa é
+> o mecanismo do algoritmo, não um modo opcional. `roleta_pesos` e `uniforme`
+> seguem no código como tratamentos de comparação **adiados** — ver
+> [`comparacao_modos_selecao.md`](../comparacao_modos_selecao.md).
 
 ### Distinção rápida
 

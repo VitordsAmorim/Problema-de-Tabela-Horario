@@ -18,8 +18,11 @@
 ## igual por metodo, sem teste de significancia e sem conjunto de teste.
 ##
 ## A comparacao entre esquemas de selecao (reativa x roleta_pesos x uniforme)
-## sera uma campanha PROPRIA: um cenario irace por esquema, mesmo orcamento e
+## seria uma campanha PROPRIA: um cenario irace por esquema, mesmo orcamento e
 ## mesmas instancias, com o confronto final no conjunto de teste.
+## >>> ADIADA em 2026-08-13 (decisao de escopo): a campanha atual roda com UM
+## >>> UNICO modo de selecao. Protocolo preservado em
+## >>> docs/comparacao_modos_selecao.md.
 ##
 ## Consequencia: os 11 parametros dos pesos Ropke & Pisinger (reaction_factor,
 ## tamanho_segmento, peso_minimo, normalizar_pesos_por_tempo,
