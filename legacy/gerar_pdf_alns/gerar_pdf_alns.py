@@ -125,7 +125,9 @@ def _capa(estilos):
         ),
         Spacer(1, 0.5 * cm),
         Paragraph(
-            "Replicação adaptada de Kiefer, Hartl & Schnell (2017)",
+            "Replicação adaptada de Kiefer, Hartl &amp; Schnell (2017)<br/>"
+            "<b>DOCUMENTO CONGELADO EM 12/08/2026 — descreve o algoritmo anterior "
+            "às decisões dessa data. Fonte canônica: docs/alns.md</b>",
             ParagraphStyle("subtitulo", parent=estilos["corpo"],
                            fontSize=12, alignment=TA_CENTER,
                            textColor=colors.HexColor("#555555")),
@@ -222,10 +224,10 @@ def _secao_introducao(estilos):
 
 def _secao_destroy(estilos):
     """
-    Tabela detalhada dos 17 destroy operators, organizados em três
+    Tabela detalhada dos 16 destroy operators, organizados em dois
     blocos:
         - Bloco 1: do artigo Kiefer (11 operadores).
-        - Bloco 2: específicos do projeto (variantes turno + soft próprias).
+        - Bloco 2: específicos do projeto, 5 (variantes turno + soft próprias).
 
     Cada linha mostra: nome, regra de k, soft alvo, e por que funciona.
     """
@@ -319,10 +321,10 @@ def _secao_destroy(estilos):
     return [
         Paragraph("2. Operadores de destruição", estilos["h1"]),
         Paragraph(
-            "Dezessete operadores compõem o portfólio de destruição atual. "
-            "Cada um ataca um tipo específico de defeito. A roleta ponderada "
-            "decide qual usar a cada iteração, com pesos que se ajustam ao "
-            "desempenho histórico.",
+            "Dezesseis operadores compõem o portfólio de destruição atual. "
+            "Cada um ataca um tipo específico de defeito. ATENÇÃO: a partir de "
+            "12/08/2026 a escolha do operador é feita pela SELEÇÃO REATIVA, e não "
+            "mais pela roleta ponderada descrita adiante neste documento.",
             estilos["corpo"],
         ),
         Spacer(1, 0.2 * cm),
@@ -342,7 +344,7 @@ def _secao_destroy(estilos):
         _tabela(bloco_artigo),
         Spacer(1, 0.4 * cm),
 
-        Paragraph("2.2 Operadores específicos do projeto (6)", estilos["h2"]),
+        Paragraph("2.2 Operadores específicos do projeto (5)", estilos["h2"]),
         _tabela(bloco_projeto),
         Spacer(1, 0.3 * cm),
         Paragraph(
@@ -404,8 +406,10 @@ def _secao_repair(estilos):
     return [
         Paragraph("3. Operadores de reparo", estilos["h1"]),
         Paragraph(
-            "Nove operadores de reparo compõem o portfólio atual — todos os 8 do "
-            "artigo de Kiefer (Algoritmos 4 e 5) mais o <code>best_insertion_repair</code> "
+            "O portfólio atual tem <b>11 operadores de reparo</b>: 7 genéricos "
+            "(tabela abaixo) e 4 soft-específicos, estes últimos criados depois "
+            "deste documento e NÃO listados aqui. Os genéricos vêm do artigo de "
+            "Kiefer (Algoritmos 4 e 5) mais o <code>best_insertion_repair</code> "
             "pré-existente do projeto. Todos respeitam as restrições hard via "
             "<code>violacoes_hard</code> e geram soluções hard-viáveis (ou parcialmente, "
             "se faltarem candidatos). Diferentemente dos destroy, o reparo SEMPRE TENTA "
@@ -416,7 +420,7 @@ def _secao_repair(estilos):
             "<b>Reparo de aulas não inseridas:</b> quando um candidato não tem posição "
             "hard-viável, o ALNS deixa a aula como não-alocada (contabilizada pela "
             "penalidade adaptativa). Para recuperação pesada, o projeto usa a "
-            "<b>cadeia de ejeção</b> (módulo <code>timetable/solver/explosao.py</code>), "
+            "<b>explosão</b> (módulo <code>timetable/solver/explosao.py</code>), "
             "que removia conflitos em cadeia para abrir espaço — preservada por já se "
             "mostrar mais eficiente que o backtracking estilo Carter et al. (1996) "
             "descrito no artigo.",

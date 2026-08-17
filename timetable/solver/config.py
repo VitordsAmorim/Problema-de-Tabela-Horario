@@ -47,7 +47,10 @@ PARAMETROS_TABU = {
 }
 
 # ----------------------------------------------------------------------
-# Explosão — Reparo por Cadeia de Ejeção (Ejection Chain Repair)
+# Explosão — reparo por deslocamento em cascata.
+# Nome canônico do projeto: EXPLOSÃO (decisão de 2026-08-13). Na literatura o
+# mecanismo é conhecido como *ejection chain* (Glover 1996; Rego 1998); o termo
+# em inglês é mantido apenas no abstract e nas keywords em inglês do artigo.
 # ----------------------------------------------------------------------
 # Ativado automaticamente no construtivo quando uma aula não pode ser
 # alocada por nenhum candidato viável.

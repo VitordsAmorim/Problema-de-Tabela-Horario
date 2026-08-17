@@ -9,8 +9,8 @@ então o pseudocódigo da seleção reativa vivia em
 | Ref. | Arquivo | Escopo | Estado |
 |---|---|---|---|
 | **A1** | `pseudocodigo_selecao_reativa.tex` | ALNS com **seleção reativa de operadores** — Alg. 1 (laço) e Alg. 2 (`SelecaoReativa`) | ✅ **REFERÊNCIA.** Discutido com a orientação (jul/2026). O código foi alinhado a ele. |
-| **A2** | `pseudocodigos_alns.tex` | ALNS geral — pipeline, laço, `SelecaoRoleta`, `AtualizaPesos`, seleção reativa | ⚠️ **desatualizado** — descreve o algoritmo de antes de 12/08/2026 |
-| **A3** | `../Artigo_SBPO2026_LaTeX/tabela_horario.tex` | Artigo SBPO 2026 — construtivos, cadeia de ejeção, Tabu, ALNS | ⚠️ **congelado** — contém tabelas de resultados gerados pelo código anterior |
+| **A2** | `pseudocodigos_alns.tex` | ALNS geral — pipeline, laço, `SelecaoRoleta`, `AtualizaPesos`, seleção reativa | ✅ **reescrito em 12/08/2026** — verificado em 13/08: usa seleção reativa, `k` por fração arredondada e lista as features de Kiefer como desligadas |
+| **A3** | `../Artigo_SBPO2026_LaTeX/tabela_horario.tex` | Artigo SBPO 2026 — construtivos, explosão, Tabu, ALNS | ⚠️ **congelado** — contém tabelas de resultados gerados pelo código anterior |
 
 O **A3 não foi movido para cá**: os algoritmos fazem parte do texto do artigo e
 não existem como documento separado.

@@ -72,7 +72,7 @@ Ela \emph{não} roda na configuração padrão.
 \Ensure grade de horários $s^{*}$
 \State $P \gets \Call{Parsing}{\text{instância}}$
 \State $s_0 \gets \Call{Construtivo}{P}$ \Comment{\texttt{fo\_gulosa\_cpp}: candidato de menor FO incremental}
-\State \textbf{durante a construção:} Reparo por \emph{Cadeia de Ejeção} quando uma aula não cabe
+\State \textbf{durante a construção:} Reparo por \emph{Explosão} quando uma aula não cabe
 \State $s^{*} \gets \Call{ALNS}{s_0}$ \Comment{Algoritmo~\ref{alg:alns}}
 \State \Call{Exportar}{$s^{*}$} \Comment{XLSX/CSV/PDF}
 \State \Return $s^{*}$

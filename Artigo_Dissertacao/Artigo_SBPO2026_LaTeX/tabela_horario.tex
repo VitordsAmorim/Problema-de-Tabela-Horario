@@ -38,7 +38,7 @@
 \begin{document}
 
 \title{Heurísticas Construtivas para o Problema de Tabela-Horário Universitária:
-       MRV Dinâmico, Avaliação Direta da Função Objetivo e Reparo por Cadeia de Ejeção}
+       MRV Dinâmico, Avaliação Direta da Função Objetivo e Reparo por Explosão}
 
 \maketitle
 \thispagestyle{fancy}
@@ -71,7 +71,7 @@ professores e salas em períodos semanais respeitando restrições rígidas
 e minimizando penalidades flexíveis. Este trabalho avalia quatro variantes
 de heurísticas construtivas baseadas em \textit{Minimum Remaining Values}
 (MRV) dinâmico, três formulações alternativas para a restrição de janelas
-do professor, e um mecanismo de reparo por cadeia de ejeção. Experimentos
+do professor, e um mecanismo de reparo por explosão. Experimentos
 em cinco instâncias reais da Universidade Federal do Espírito Santo
 (UFES) mostram que a variante baseada em avaliação direta da função
 objetivo reduz a penalidade soft em até 98{,}2\% em relação ao baseline
@@ -83,7 +83,7 @@ configurações avaliadas.
 \bigskip
 \begin{palchaves}
 Tabela-horário universitária. Heurísticas construtivas. MRV dinâmico.
-Cadeia de ejeção.
+Explosão (cadeia de ejeção).
 
 \bigskip
 \noindent{Tópicos: Metaheurísticas (MH); Otimização Combinatória (OC);
@@ -142,7 +142,8 @@ sobre as etapas posteriores de melhoria.
 Este trabalho foca na fase construtiva. As contribuições são: (i)~quatro
 variantes de heurística construtiva baseadas no princípio MRV
 \citep{russell:10}, comparadas em instâncias reais; (ii)~um mecanismo de
-\textit{reparo por cadeia de ejeção} \citep{rego:98,glover:96} para
+\textit{reparo por explosão} --- denominação adotada neste trabalho para a
+\textit{cadeia de ejeção} \citep{rego:98,glover:96} --- para
 recuperar aulas que falharam na alocação inicial; e (iii)~três
 formulações distintas para a restrição de compactação do professor,
 analisando o impacto de penalizar ou isentar dias com aula única.
@@ -154,7 +155,7 @@ O restante do artigo está organizado como segue: a Seção~\ref{sec:formulacao}
 apresenta a formulação do problema; a Seção~\ref{sec:construtivos} descreve
 as quatro heurísticas; a Seção~\ref{sec:janelas} apresenta as variantes
 de janelas do professor; a Seção~\ref{sec:explosao} detalha o reparo por
-cadeia de ejeção; a Seção~\ref{sec:experimentos} reporta os resultados;
+explosão; a Seção~\ref{sec:experimentos} reporta os resultados;
 a Seção~\ref{sec:melhoria} apresenta as metaheurísticas de melhoria;
 e a Seção~\ref{sec:conclusao} conclui.
 
@@ -415,15 +416,16 @@ avaliadas na Seção~\ref{sec:experimentos}. V2 tende a produzir penalidades
 sistematicamente maiores que V1 e V3 por penalizar dias com aula única,
 situação inevitável em muitas instâncias reais.
 
-\section{Reparo por Cadeia de Ejeção}
+\section{Reparo por Explosão}
 \label{sec:explosao}
 
 \subsection{Motivação}
 
 Heurísticas baseadas em MRV podem falhar ao alocar aulas cujo domínio
 está totalmente bloqueado pelas alocações já realizadas. Em vez de
-registrar a aula como falha, o procedimento de \textbf{cadeia de
-ejeção} \citep{rego:98,glover:96} desloca em cascata as aulas que
+registrar a aula como falha, o procedimento de \textbf{explosão}
+---~denominação adotada neste trabalho para a \textit{cadeia de ejeção}
+\citep{rego:98,glover:96}~--- desloca em cascata as aulas que
 bloqueiam a posição desejada.
 
 \subsection{Princípio}
@@ -432,7 +434,7 @@ Para uma aula $a_0$ que falhou, o algoritmo busca opções em
 $\text{Dom}(a_0)$ com \textbf{exatamente um bloqueador} $a_1$:
 (i)~remove $a_1$, aloca $a_0$; (ii)~se $a_1$ encontra slot livre,
 sucesso; (iii)~caso contrário, $a_1$ torna-se a nova aula a deslocar e
-o processo repete com profundidade $\delta + 1$. Se o limite $\delta_{\max}$
+o processo repete com profundidade $d + 1$. Se o limite $d_{\max}$
 é atingido ou não existem candidatos com exatamente um bloqueador, toda
 a cadeia é desfeita (\textit{rollback}).
 
@@ -445,16 +447,16 @@ O Algoritmo~\ref{alg:explosao} formaliza o procedimento.
 
 \begin{algorithm}[H]
 \small
-\caption{Reparo por Cadeia de Ejeção}
+\caption{Reparo por Explosão}
 \label{alg:explosao}
 \begin{algorithmic}[1]
 \Require Aula $a_0$, solução $\sigma$, domínios $\text{Dom}$,
-         limite $\delta_{\max}$ ($\infty$ se ilimitado)
+         limite $d_{\max}$ ($\infty$ se ilimitado)
 \Ensure  $\sigma$ modificada (sucesso) \textbf{ou} $\sigma$ inalterada (falha)
 \State $\text{passos} \gets [\,]$;\; $\text{visit} \gets \emptyset$;\;
        $a_{\text{cur}} \gets a_0$
 \While{\Verdadeiro}
-  \If{$|\text{passos}| \geq \delta_{\max}$}
+  \If{$|\text{passos}| \geq d_{\max}$}
     \State \textbf{Rollback}(passos, $\sigma$); \Retorne \Falso
   \EndIf
   \State $\mathcal{K} \gets \{(\tau,r,p,b) \in \text{Dom}(a_{\text{cur}})
@@ -478,10 +480,10 @@ O Algoritmo~\ref{alg:explosao} formaliza o procedimento.
 
 \subsection{Configuração}
 
-A profundidade máxima $\delta_{\max}$ é configurável: $\infty$ (padrão,
-sem limite); $k$ fixo; ou $\lfloor |\mathcal{A}| \cdot \lambda \rfloor$
-(proporcional ao total de aulas, com fator $\lambda$ ajustável).
-Nos experimentos, utilizou-se $\delta_{\max} = \infty$.
+A profundidade máxima $d_{\max}$ é configurável: $\infty$ (padrão,
+sem limite); valor fixo; ou $\lfloor |\mathcal{A}| \cdot \varphi \rfloor$
+(proporcional ao total de aulas, com fator $\varphi$ ajustável).
+Nos experimentos, utilizou-se $d_{\max} = \infty$.
 
 \section{Experimentos Computacionais}
 \label{sec:experimentos}
@@ -524,7 +526,7 @@ possuem 21/35 aulas fixas sem indisponibilidades explícitas.
 
 Os experimentos foram executados em máquina pessoal Intel x86\_64, $16$\,GB
 de RAM, Windows~11, Python~3.10. Semente padrão: $42$. Parâmetro elite para
-C4: $\alpha = 0{,}5$. Reparo por cadeia de ejeção com $\delta_{\max} = \infty$.
+C4: $\alpha = 0{,}5$. Reparo por explosão com $d_{\max} = \infty$.
 Para rastreabilidade, cada execução gera um \texttt{config\_snapshot.json}
 com \textit{commit hash} Git, SHA-256 das instâncias e parâmetros utilizados.
 
@@ -671,7 +673,7 @@ VIX\_20241  & 79 & 6 & --- \\
 
 Em três das cinco instâncias (\texttt{toy\_UFES}, \texttt{ALG\_20232},
 \texttt{ALG\_20241}), todos os construtivos produzem soluções completas
-com a cadeia de ejeção recuperando as falhas pontuais do MRV. Nas
+com a explosão recuperando as falhas pontuais do MRV. Nas
 instâncias \texttt{VIX\_20232} e \texttt{VIX\_20241}, exatamente $4$ e
 $6$ aulas, respectivamente, permanecem não alocadas em todas as
 configurações. A consistência da falha sugere uma característica
@@ -709,7 +711,7 @@ formulação recomendada para trabalhos subsequentes.
 
 \subsubsection{Limites do construtivo isolado}
 A persistência de falhas em \texttt{VIX} ($4$ e $6$ aulas) revela que
-reparos locais com cadeia de ejeção atingem o limite de eficácia frente a
+reparos locais com explosão atingem o limite de eficácia frente a
 conjuntos de aulas fixas densos. A recuperação completa dessas instâncias
 requer \textbf{reparação global}, terreno natural para metaheurísticas de
 melhoria (Seção~\ref{sec:melhoria}).
@@ -866,13 +868,13 @@ evitar ciclos curtos sem bloquear movimentos legítimos
 
 Este trabalho apresentou quatro variantes de heurísticas construtivas
 baseadas em MRV dinâmico para o Problema de Tabela-Horário Universitária
-da UFES, acompanhadas de um mecanismo de reparo por cadeia de ejeção e
+da UFES, acompanhadas de um mecanismo de reparo por explosão e
 de três formulações para a restrição de compactação do professor. Os
 experimentos sobre cinco instâncias reais mostraram que: (i)~a variante
 C3 (FO Gulosa) reduz a penalidade soft em até $98{,}2$\% sobre o
 \textit{baseline} C1; (ii)~a formulação V3 da restrição de janelas é
 empiricamente competitiva e semanticamente mais defensável que V1 e
-V2; e (iii)~a cadeia de ejeção resolve completamente $3$ das $5$
+V2; e (iii)~a explosão resolve completamente $3$ das $5$
 instâncias, mas atinge limite de eficácia em \texttt{VIX}, indicando
 necessidade de fases de melhoria global.
 

@@ -90,7 +90,7 @@ fica como registro do problema original:
 - VIX_20232 (4 não-alocadas) e VIX_20241 (6) são **inviáveis por conflitos embutidos
   nas aulas-fixas (RFt5)**: aulas fixadas no mesmo horário compartilhando **professor**
   (viola RFt2) ou **sala** (viola RFt3). Os números batem exato (4 e 6).
-- A **cadeia de ejeção (explosão)** aciona 1×/aula e obtém **0 sucessos** (profundidade
+- A **explosão** aciona 1×/aula e obtém **0 sucessos** (profundidade
   ilimitada) — porque as aulas são fixas e o conflito é irremovível pelo solver.
 - **Verificação:** 8 dos 10 choques são **artefato de modelagem** (placeholders de
   departamento `DPTELE`/`DPTMAT` — que acumulam 11–16 aulas — tratados como um único
@@ -114,8 +114,11 @@ fica como registro do problema original:
 - ~~**Sem testes automatizados** (não há `tests/`)~~ — **resolvido em
   2026-07-15**: suíte pytest em `tests/` (parser, modelo, regressão de FO,
   registro SOLVERS).
-- Arquivos `runner.py.bkp_*` ainda rastreados (remover com `git rm --cached`).
+- ~~Arquivos `runner.py.bkp_*` ainda rastreados~~ — ✅ **nada rastreado** (verificado em
+  2026-08-13).
 - `scripts/gerar_pdf_alns.py` ainda tem "17 destroy" (tabela própria; passada dedicada pendente).
+- **Novo (2026-08-13):** repositório sem `.gitattributes` — diffs de fim de linha poluem os
+  commits. Ver `PENDENCIAS.md` §6.
 
 ## 1. Como está hoje (estado atual)
 

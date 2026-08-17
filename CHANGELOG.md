@@ -381,6 +381,98 @@ alterações são de documentação, docstrings e comentários.
    (bloqueada pelo dado de salas/laboratórios). Experimentos sobre as 5
    instâncias do COMP-UFES.
 
+### Higiene — PDF didático aposentado e fim de linha normalizado (2026-08-13)
+
+**1. `scripts/gerar_pdf_alns.py` → `legacy/gerar_pdf_alns/`.** O documento tinha
+tabelas digitadas à mão, sem vínculo com `DESTROY_OPS_DISPONIVEIS`, e
+dessincronizou em silêncio: descrevia roleta ponderada como mecanismo de
+seleção, os cinco mecanismos de Kiefer como ativos, "9 reparos" no texto com 7
+na tabela e "17 destrutivos" com 16 listados. Antes de arquivar, os números
+foram corrigidos (16 / 5 / 11) e a capa recebeu aviso de documento congelado,
+para que uma geração futura não produza um PDF factualmente errado. A prosa das
+seções 1, 3 e 4 **não** foi reescrita — era exatamente esse trabalho que
+motivou a aposentadoria. Fontes canônicas: `docs/alns.md` (mecânica) e
+`scripts/gerar_catalogo_alns.py` (catálogo gerado do código).
+
+**2. `.gitattributes` criado.** Sem normalização, as duas máquinas Windows e as
+ferramentas Linux reescreviam o fim de linha uma da outra: o `LICENSE` aparecia
+com 21 linhas trocadas por 21 sem mudança de conteúdo, e o
+`snapshots_construcao.json` com 151 mil. `* text=auto` faz o git guardar sempre
+LF no repositório; `*.sh` e `tuning/irace/target-runner` ficam com `eol=lf`
+explícito por serem executados via bash. Falta rodar `git add --renormalize .`
+em commit isolado — o arquivo sozinho não afeta o que já está no índice.
+
+### Terminologia — "Explosão" adotada como nome canônico (2026-08-13)
+
+**Decisão.** O reparo por deslocamento em cascata chama-se **Explosão**, em
+código **e** em texto. "Cadeia de ejeção" deixa de ser o termo formal do
+trabalho.
+
+**Por quê.** Havia dois nomes para a mesma coisa: o código sempre usou
+"explosão" (`timetable/solver/explosao.py`, `PARAMETROS_EXPLOSAO`, ~50
+ocorrências em `construtivo.py`), enquanto o artigo e os docs usavam "cadeia de
+ejeção". Manter os dois é o tipo de divergência que vira pergunta na banca.
+Entre unificar no termo do código ou no termo da literatura, optou-se pelo do
+código: **nenhuma linha de código mudou** — a alteração é inteiramente textual,
+sem risco de regressão, e sem tocar no `config_snapshot` (a chave
+`PARAMETROS_EXPLOSAO` continua idêntica, então snapshots antigos seguem
+comparáveis).
+
+**Onde o texto mudou:** título, resumo, palavras-chave, `\section`, `\caption` e
+prosa do A3 (`tabela_horario.tex`); resumo e palavras-chave da dissertação; A2
+(`pseudocodigos_alns.tex`); `README.md`; `docs/analises.md`;
+`docs/CONTINUACAO_PROJETO.md`; `docs/divergencias_codigo_vs_pseudocodigo.md`;
+`Artigo_Dissertacao/pseudocodigos/README.md`; comentário de cabeçalho em
+`timetable/solver/config.py`.
+
+**O vínculo com a literatura foi preservado de propósito em três pontos** — a
+técnica é conhecida como *ejection chain* e abandonar a expressão isolaria o
+trabalho da sua própria bibliografia:
+
+1. *Abstract* e *keywords* em inglês (A3 e dissertação) mantêm
+   "ejection chain(s)" — é o termo internacional pelo qual o método é indexado.
+2. A primeira menção no corpo do A3 e a definição na seção do reparo trazem
+   "denominação adotada neste trabalho para a *cadeia de ejeção*
+   \citep{rego:98,glover:96}".
+3. As citações Glover (1996) e Rego (1998) permanecem intactas, inclusive no
+   `.bib`.
+
+**Nota:** entradas anteriores a esta data neste arquivo usam o termo antigo e
+**não** foram reescritas — são registro datado, não documentação viva.
+
+### Notação — colisão de símbolos resolvida nos pseudocódigos (2026-08-13)
+
+**Decisão.** `δ` passa a designar **exclusivamente** o expoente de
+intensificação da seleção reativa (`qᵢ=(1/Mᵢ)^δ`), em A1, A2 e A3.
+
+**Por quê `δ` ficou com a seleção reativa e não com a cadeia de ejeção:** é o
+mecanismo central da dissertação e o símbolo nomeia o parâmetro
+`selecao_reativa_delta` no código — trocá-lo obrigaria a renomear código para
+resolver um problema de texto. A profundidade da cadeia de ejeção só existe no
+A3 e não tem contraparte de mesmo nome no código.
+
+**Renomes aplicados em `Artigo_SBPO2026_LaTeX/tabela_horario.tex`:**
+
+| Antes | Depois | Significado |
+|---|---|---|
+| `δ` | `d` | profundidade corrente da cadeia de ejeção |
+| `δ_max` | `d_max` | profundidade máxima da cadeia |
+| `λ` (fator da profundidade máxima) | `φ` | fator proporcional de `d_max` |
+
+O terceiro renome resolve uma **segunda colisão** encontrada na mesma passada:
+`λ` já designa a fração de destruição do ALNS (`fracao_destroy = 0,18`) em A2 e
+A3 — dois significados para o mesmo símbolo no mesmo documento.
+
+**Verificado na mesma passada (nenhuma ação necessária):**
+
+- **Reheat:** A1 o omite de propósito e o A2 o lista entre as features de Kiefer
+  *desligadas na versão-base* — coerente com `reheat_ativo=False`. A divergência
+  apontada em `PENDENCIAS.md` §4 já tinha morrido na reescrita do A2 (12/08).
+- **Tamanho da destruição `k`:** o A2 usa `k ← min(|s|, max(k_min, ⌊|s|·λ⌉))`,
+  idêntico ao A1 e ao código (`destroy_limit_decrescente=False`). O sorteio em
+  `[k_min, n_max(i)]` não consta mais do A2.
+- **`runner.py.bkp_*`:** nada rastreado no git; a pendência era fantasma.
+
 ### ALNS — seleção reativa promovida a mecanismo padrão e `k` por fração (2026-08-12)
 
 **Contexto:** continuação da auditoria código × pseudocódigo A1 (registro

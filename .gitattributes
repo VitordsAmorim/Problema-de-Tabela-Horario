@@ -1,0 +1,38 @@
+# =============================================================================
+# .gitattributes — Problema de Tabela-Horario
+#
+# Adotado em 2026-08-13. Motivo: o repositorio e editado em duas maquinas
+# Windows e lido por ferramentas Linux. Sem normalizacao, cada lado reescrevia
+# o fim de linha do outro e o `git diff` mostrava arquivos inteiros trocados
+# sem mudanca de conteudo (o LICENSE aparecia com 21 linhas por 21; o
+# snapshots_construcao.json, com 151 mil).
+#
+# `text=auto` faz o git guardar SEMPRE LF no repositorio e entregar o final de
+# linha nativo no working tree. Diffs passam a mostrar so mudanca real.
+#
+# Aplicado com:  git add --renormalize .   (commit unico, isolado)
+# =============================================================================
+
+* text=auto
+
+# ---------- Precisam de LF mesmo no Windows (executados por bash) ----------
+*.sh              text eol=lf
+tuning/irace/target-runner text eol=lf
+
+# ---------- Binarios: nunca normalizar ----------
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.gif    binary
+*.pdf    binary
+*.xlsx   binary
+*.xls    binary
+*.docx   binary
+*.pptx   binary
+*.zip    binary
+*.Rdata  binary
+
+# ---------- Diff mais legivel ----------
+*.py     diff=python
+*.md     diff=markdown
+*.tex    diff=tex

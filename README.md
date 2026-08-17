@@ -58,7 +58,8 @@ Para cada instância, o `runner` executa:
    escolha do candidato — ver `docs/guias/construtivos.md`):
    `guloso_restricao_mrv_lcv`, `aleatorio`, `fo_gulosa_cpp` (alias: `fo_gulosa`;
    é Python puro — o "cpp" indica equivalência ao `construtor_ic` C++), `fo_elite`.
-   Aulas sem slot viável passam pelo **reparo por cadeia de ejeção ("explosão")**,
+   Aulas sem slot viável passam pelo **reparo por explosão**
+   (denominação do projeto para a *cadeia de ejeção* — Glover 1996; Rego 1998),
    que desloca aulas em cascata para abrir espaço.
 5. **Variante de janela**: só a **v3** da soft de janelas existe em produção
    (default do avaliador); as formulações v1/v2 foram arquivadas em
@@ -180,7 +181,7 @@ timetable/
 ├── solver/
 │   ├── base.py             # ResultadoSolver + registro SOLVERS (interface comum)
 │   ├── construtivo.py      # os 4 construtivos
-│   ├── explosao.py         # reparo por cadeia de ejeção
+│   ├── explosao.py         # reparo por explosão
 │   ├── alns.py             # ALNS "proposto" (laço, aceitação SA, pesos, reparos)
 │   ├── alns_destroy_ops.py # os 16 destrutivos
 │   ├── reparos/            # reparos soft-específicos

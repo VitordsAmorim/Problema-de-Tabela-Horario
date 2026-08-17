@@ -25,7 +25,7 @@ Referências dos pseudocódigos, mantidas do documento anterior:
 - **A2** — `Artigo_Dissertacao/pseudocodigos/pseudocodigos_alns.tex` (ALNS geral;
   **desatualizado**).
 - **A3** — `Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex`
-  (construção: MRV dinâmico, C1–C4, cadeia de ejeção).
+  (construção: MRV dinâmico, C1–C4, explosão).
 
 > **Nota:** o `docs/divergencias_pseudocodigos.md` está marcado como deletado no
 > working tree (`git status` → `D`). Os pontos que ele rastreava (P1–P9) **não

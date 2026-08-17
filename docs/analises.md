@@ -357,7 +357,7 @@ código (nenhuma dependência do solver).
 
 ### Resultado: a inviabilidade está nos DADOS das aulas-fixas
 
-O construtivo aciona a **cadeia de ejeção (explosão)** uma vez por aula que não
+O construtivo aciona a **explosão** uma vez por aula que não
 cabe, mas obtém **0 sucessos** (profundidade ilimitada). O motivo: as aulas
 envolvidas são **fixas** (RFt5) e estão pré-fixadas em **conflito direto** entre
 si — não há como movê-las nem abrir espaço. O número de conflitos coincide
@@ -447,7 +447,7 @@ Ambos são corrigíveis; nenhum indica limitação do algoritmo.
 3. **Relaxar RFt5 (aulas-fixas)** apenas para as aulas em conflito, permitindo ao
    solver reposicioná-las.
 4. **Reportar como inviável** sob a formulação atual, com esta análise como
-   justificativa — é um resultado legítimo (a cadeia de ejeção com profundidade
+   justificativa — é um resultado legítimo (a explosão com profundidade
    ilimitada acionou N vezes e obteve 0 sucessos porque o conflito está nos dados).
 
 Recomendação: seguir com (2) e/ou (1); ambas transformam VIX em instâncias

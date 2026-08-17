@@ -82,7 +82,7 @@ atual.
 resultados de ALNS atrelados, o que tornaria arriscado atualizar seu
 pseudocódigo. **Não é o caso** — verificado: o artigo **não reporta nenhum
 resultado de ALNS ou Tabu**. As tabelas são sobre os construtivos C1–C4 e a
-cadeia de ejeção; as seções de metaheurísticas são descritivas, e os trabalhos
+explosão; as seções de metaheurísticas são descritivas, e os trabalhos
 futuros preveem "a integração das soluções construtivas com as metaheurísticas".
 
 Portanto a atualização foi segura:
@@ -101,8 +101,8 @@ Portanto a atualização foi segura:
 ### ⚠️ Resultados de VIX — desatualizados, NÃO corrigidos
 
 O artigo reporta que `VIX_20232` e `VIX_20241` ficam com **4 e 6 aulas não
-alocadas**, e conclui que *"a cadeia de ejeção atinge limite de eficácia em
-VIX"*.
+alocadas**, e conclui que *"a explosão atinge limite de eficácia em VIX"*
+(o artigo dizia "cadeia de ejeção" até o rename de terminologia de 2026-08-13).
 
 Isso foi **desmentido em julho/2026**: o CHANGELOG registra que a inviabilidade
 era **erro de dados** — placeholders de departamento tratados como um professor

@@ -100,8 +100,20 @@ Fixado para evitar que as pendências abaixo sejam lidas como trabalho ativo:
   algoritmo de **construção** (A3), não o `𝒰` do laço do ALNS (A1). `alns_sbpo.py`
   e `tabu_search.py` também não foram tocados (estão desvinculados da produção).
   *Origem: divergencias Ponto 8 (parte do código; pseudocódigo já feito).*
-- [ ] **[MÉDIA] Padronizar o nome do reparo por cadeia de ejeção** ("Cadeia de Ejeção" como
-  termo formal e "Explosão" só como apelido interno) em pseudocódigos e código.
+- [x] **[MÉDIA] Padronizar o nome do reparo** ✅ **DECIDIDO em 2026-08-13 — e na direção
+  oposta à que este item propunha.** O nome canônico é **EXPLOSÃO**, em código *e* texto;
+  "cadeia de ejeção" deixa de ser o termo formal. O código já usava "explosão"
+  (`explosao.py`, `PARAMETROS_EXPLOSAO`), então **nenhuma linha de código mudou** — quem se
+  moveu foi o texto. Atualizados: título, resumo, palavras-chave, seção e caption do A3;
+  resumo e palavras-chave da dissertação; A2; `README.md`; `docs/analises.md`;
+  `CONTINUACAO_PROJETO.md`; `divergencias_codigo_vs_pseudocodigo.md`; comentário do
+  `config.py`.
+  **Exceções deliberadas** — o vínculo com a literatura é preservado em três pontos:
+  (a) o *abstract* e as *keywords* em inglês do A3 e da dissertação mantêm
+  "ejection chain(s)", que é o termo internacional; (b) a primeira menção no corpo do A3 e
+  a definição na Seção de reparo trazem "denominação adotada neste trabalho para a
+  *cadeia de ejeção* \citep{rego:98,glover:96}"; (c) as citações Glover (1996) e Rego (1998)
+  permanecem intactas, inclusive no `.bib`.
   *Origem: divergencias Ponto 6.*
 - [ ] **[BAIXA] Conferir o nome da variável do conjunto de operadores candidatos** na classe
   da seleção reativa (ex.: `operadores`/`operadores_candidatos`, alinhado a `𝒪`), sem
@@ -110,16 +122,23 @@ Fixado para evitar que as pendências abaixo sejam lidas como trabalho ativo:
 
 ## 4. Consistência entre os pseudocódigos
 
-- [ ] **[BAIXA] Reheat:** decidir se entra no pseudocódigo de referência (A1, hoje omitido
-  de propósito) ou alinhar o A2 (que o inclui).
+- [x] **[BAIXA] Reheat:** ✅ **resolvido na reescrita do A2 (2026-08-12), verificado em
+  2026-08-13.** O A1 omite o reheat de propósito e o A2 **não o executa**: lista-o entre as
+  "features adaptativas de Kiefer et al. (2017) — todas desligadas na versão-base, por não
+  constarem do pseudocódigo de referência", junto de cooling rate adaptativa, limite de
+  destruição decrescente e penalidade adaptativa. Coerente com `reheat_ativo=False`.
   *Origem: divergencias Ponto 4.*
-- [ ] **[BAIXA] Tamanho da destruição `k`:** unificar a definição — fração fixa de `|s|` (A1)
-  vs. sorteio em `[k_min, n_max(i)]` com limite decrescente + "plano B" (A2) — conforme o
-  que o código faz.
+- [x] **[BAIXA] Tamanho da destruição `k`:** ✅ **resolvido na reescrita do A2 (2026-08-12),
+  verificado em 2026-08-13.** O A2 usa
+  `k ← min(|s|, max(k_min, ⌊|s|·λ⌉))` — a mesma fração arredondada do A1 e do código
+  (`destroy_limit_decrescente=False`). O sorteio em `[k_min, n_max(i)]` não consta mais.
   *Origem: divergencias Ponto 5.*
-- [ ] **[BAIXA] Colisão do símbolo `δ`:** expoente de intensificação da seleção reativa (A1)
-  vs. profundidade máxima da cadeia de ejeção (A3). Renomear um dos dois na dissertação
-  unificada.
+- [x] **[BAIXA] Colisão do símbolo `δ`:** ✅ **resolvido em 2026-08-13.** `δ` fica exclusivo
+  do **expoente de intensificação da seleção reativa** (A1/A2/A3) — preservado porque nomeia
+  o parâmetro `selecao_reativa_delta` no código. A **profundidade da explosão** no A3
+  passou a `d` (corrente) e `d_max` (limite). Na mesma passada, o fator proporcional da
+  profundidade máxima deixou de ser `λ` (que já designa a fração de destruição do ALNS) e
+  virou `φ`. Arquivo: `Artigo_SBPO2026_LaTeX/tabela_horario.tex`.
   *Origem: divergencias Ponto 7.*
 
 ## 5. Melhorias no algoritmo
@@ -134,11 +153,23 @@ Fixado para evitar que as pendências abaixo sejam lidas como trabalho ativo:
 
 ## 6. Higiene / versionamento
 
-- [ ] **[BAIXA] Remover `runner.py.bkp_*`** ainda rastreados no git (`git rm --cached`).
+- [x] **[BAIXA] Remover `runner.py.bkp_*`** ✅ **já não há nada rastreado** (verificado em
+  2026-08-13: `git ls-files | grep bkp` não retorna nada). Pendência fantasma — saíram do
+  índice em algum commit anterior.
   *Origem: CONTINUACAO §(d).*
-- [ ] **[BAIXA] Corrigir `scripts/gerar_pdf_alns.py`**, que ainda informa "17 destroy"
-  (deveria ser 16; passada dedicada pendente).
+- [x] **[BAIXA] `scripts/gerar_pdf_alns.py`** ✅ **corrigido e aposentado em 2026-08-13.**
+  A auditoria mostrou que o problema era muito maior que o "17": o PDF descrevia o algoritmo
+  anterior a 12/08 (roleta ponderada, cinco mecanismos de Kiefer como ativos, 9 reparos no
+  texto e 7 na tabela). Números corrigidos (16 destrutivos, 5 específicos, 11 reparos) e
+  capa marcada como **documento congelado**; script movido para
+  `legacy/gerar_pdf_alns/`, com README explicando o porquê e como reativar.
   *Origem: CONTINUACAO §(d).*
+- [ ] **[MÉDIA] Aplicar a renormalização de fim de linha.** O `.gitattributes` **já existe**
+  (criado em 2026-08-13, com `* text=auto`, `eol=lf` para `*.sh` e `target-runner`, e lista
+  de binários). Falta rodar **na máquina do usuário**, em commit isolado:
+  `git add --renormalize .` + commit. Sem esse passo o arquivo não tem efeito sobre o que
+  já está no índice. Fazer antes de qualquer rodada experimental.
+  *Origem: sessão de 2026-08-13.*
 
 ---
 
