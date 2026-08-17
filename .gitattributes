@@ -19,6 +19,10 @@
 *.sh              text eol=lf
 tuning/irace/target-runner text eol=lf
 
+# ---------- Precisam de CRLF (interpretador de lote do Windows) ----------
+*.bat             text eol=crlf
+*.cmd             text eol=crlf
+
 # ---------- Binarios: nunca normalizar ----------
 *.png    binary
 *.jpg    binary

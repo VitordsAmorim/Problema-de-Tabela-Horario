@@ -100,8 +100,47 @@ R -e 'install.packages("irace", repos="https://cloud.r-project.org")'
 irace --version
 ```
 
-No Windows, rode via **WSL** ou **Git Bash + Rtools**: o `target-runner` é um
-script bash. (Alternativa: criar um `target-runner.bat` equivalente — 4 linhas.)
+### Windows — leia antes de rodar
+
+O `target-runner` é um script bash com shebang, e o Windows **não sabe executar
+isso**. Sintoma observado em 2026-08-13, rodando o smoke test pelo PowerShell:
+
+```
+FileNotFoundError: [WinError 2] O sistema não pode encontrar o arquivo especificado
+```
+
+Não era o `target-runner` que faltava — era o **`bash`**, que o script tentava
+invocar. O irace esbarraria no mesmo limite ao chamar o wrapper.
+
+Duas saídas, ambas suportadas:
+
+**(a) Nativo, com `target-runner.bat`** (criado em 2026-08-13; mesmas variáveis
+de ambiente e mesmo contrato do wrapper bash):
+
+```powershell
+# encanamento, sem R — detecta sozinho que não há bash e usa o .bat
+python tuning/irace/bin/smoke_test.py --tempo-max-s 5 -n 5
+
+# com o irace, apontando o target-runner nativo
+irace --scenario tuning/irace/scenarios/smoke_toy/scenario.txt `
+      --target-runner tuning/irace/target-runner.bat --check
+```
+
+O `smoke_test.py` aceita `--runner {auto,bash,bat,python}`. Em `auto` ele usa
+bash se houver, senão o `.bat`, senão chama o `target_runner.py` direto. O modo
+`python` serve para isolar defeito: se ele passa e o wrapper falha, o problema
+está no wrapper, não no solver.
+
+**(b) Git Bash ou WSL** — aí o `run_irace.sh` e o wrapper bash funcionam como no
+Linux. Nesse caso, exporte o interpretador antes, porque o default é `python3` e
+no Windows o executável da venv é `python` (`python3` costuma ser o *stub* da
+Microsoft Store, que abre a loja em vez de rodar):
+
+```bash
+export TT_PYTHON=python
+```
+
+O `.bat` já usa `python` por padrão, então em (a) isso não é necessário.
 
 ### Passo a passo
 

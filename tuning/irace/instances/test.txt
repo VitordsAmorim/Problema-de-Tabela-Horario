@@ -11,4 +11,10 @@
 
 data/instances/VIX_20241.txt
 data/instances/ALG_20261.txt
-data/instances/CC_20262.txt
+
+# CC_20262 FORA (decisao de 2026-08-13): a instancia esta em construcao e suas
+# secoes SALAS:/LABS: estao VAZIAS — nenhuma fonte informa sala. Nao e
+# resolvivel, entao quebraria a fase de teste do irace. Reative a linha abaixo
+# quando a coordenacao da UFES responder e a instancia for regenerada.
+# Ver docs/CC_20262_pendencias_ufes.md.
+# data/instances/CC_20262.txt

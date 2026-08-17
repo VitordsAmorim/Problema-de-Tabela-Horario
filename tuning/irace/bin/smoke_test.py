@@ -37,6 +37,7 @@ from __future__ import annotations
 import argparse
 import random
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -193,6 +194,67 @@ def montar_argv(config: Dict[str, str], params: List[Dict[str, Any]]) -> List[st
     return argv
 
 
+def escolher_runner(modo: str, tempo_max_s: float) -> tuple:
+    """
+    Decide COMO invocar o target-runner, respeitando a plataforma.
+
+    O wrapper `tuning/irace/target-runner` é um script bash com shebang — o
+    Windows não sabe executá-lo (`WinError 2`), e o próprio irace esbarra no
+    mesmo limite. Por isso existe o `target-runner.bat`, equivalente nativo.
+
+    Retorna ``(prefixo_do_comando, rótulo_para_o_relatório)``.
+
+    Modos:
+      ``auto``   (padrão) — bash se houver; senão o .bat no Windows; senão
+                 chama o ``target_runner.py`` direto, com os mesmos switches
+                 fixos que os wrappers aplicam.
+      ``bash``   — força o wrapper bash (Linux/macOS/Git Bash/WSL).
+      ``bat``    — força o wrapper .bat (Windows).
+      ``python`` — pula os wrappers. Útil para isolar: se o .py passa e o
+                 wrapper falha, o defeito está no wrapper, não no solver.
+    """
+    base = _RAIZ / "tuning" / "irace"
+    sh = base / "target-runner"
+    bat = base / "target-runner.bat"
+    py = base / "target_runner.py"
+
+    def _via_python() -> tuple:
+        import os
+
+        return (
+            [
+                os.environ.get("TT_PYTHON") or sys.executable,
+                str(py),
+                "--solver", os.environ.get("TT_IRACE_SOLVER", "alns_proposto"),
+                "--tempo-max-s", str(tempo_max_s),
+                "--construtivo", os.environ.get("TT_IRACE_CONSTRUTIVO", "fo_gulosa_cpp"),
+                "--selecao-operador", os.environ.get("TT_IRACE_SELECAO", "selecao_reativa"),
+            ],
+            "target_runner.py (direto)",
+        )
+
+    if modo == "python":
+        return _via_python()
+    if modo == "bat":
+        if not bat.exists():
+            raise SystemExit(f"wrapper .bat inexistente: {bat}")
+        return ([str(bat)], "target-runner.bat")
+    if modo == "bash":
+        if shutil.which("bash") is None:
+            raise SystemExit(
+                "bash nao encontrado no PATH. No Windows use --runner bat "
+                "(ou rode por Git Bash / WSL)."
+            )
+        return (["bash", str(sh)], "target-runner (bash)")
+
+    # auto
+    if shutil.which("bash") is not None:
+        return (["bash", str(sh)], "target-runner (bash)")
+    if bat.exists():
+        return ([str(bat)], "target-runner.bat")
+    return _via_python()
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[3])
     ap.add_argument("--cenario", default="smoke_toy")
@@ -200,6 +262,15 @@ def main() -> int:
     ap.add_argument("--instancia", default="data/instances/toy_UFES.ctt")
     ap.add_argument("--tempo-max-s", type=float, default=5.0)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument(
+        "--runner",
+        choices=["auto", "bash", "bat", "python"],
+        default="auto",
+        help=(
+            "Como invocar o target-runner. 'auto' usa bash quando disponivel, "
+            "o .bat no Windows, e o target_runner.py como ultimo recurso."
+        ),
+    )
     args = ap.parse_args()
 
     cen_dir = _RAIZ / "tuning" / "irace" / "scenarios" / args.cenario
@@ -239,15 +310,15 @@ def main() -> int:
     else:
         print("[2/3] default.txt .......... ausente (opcional)")
 
-    runner = _RAIZ / "tuning" / "irace" / "target-runner"
+    prefixo, rotulo = escolher_runner(args.runner, args.tempo_max_s)
     rng = random.Random(args.seed)
     falhas = 0
 
-    print(f"[3/3] target-runner ........ {args.n_configs} configuracao(oes) sorteada(s)\n")
+    print(f"[3/3] {rotulo} ........ {args.n_configs} configuracao(oes) sorteada(s)\n")
     for i in range(1, args.n_configs + 1):
         config = sortear_config(params, rng)
         argv = montar_argv(config, params)
-        cmd = ["bash", str(runner), str(i), "1", str(1000 + i), args.instancia] + argv
+        cmd = prefixo + [str(i), "1", str(1000 + i), args.instancia] + argv
         env_extra = {"TT_IRACE_TEMPO_MAX_S": str(args.tempo_max_s)}
         import os
 
@@ -274,7 +345,15 @@ def main() -> int:
         return 1
     print(f"VEREDITO: OK — {args.n_configs}/{args.n_configs} avaliacoes bem-sucedidas.")
     print("O encanamento esta funcional. O risco restante e do lado do R/irace:")
-    print("  bash tuning/irace/bin/run_irace.sh " + args.cenario + " --check")
+    if shutil.which("bash") is not None:
+        print("  bash tuning/irace/bin/run_irace.sh " + args.cenario + " --check")
+    else:
+        print("  (sem bash no PATH — no Windows chame o irace direto:)")
+        print(
+            "  irace --scenario tuning/irace/scenarios/"
+            + args.cenario
+            + "/scenario.txt --target-runner tuning/irace/target-runner.bat --check"
+        )
     return 0
 
 
