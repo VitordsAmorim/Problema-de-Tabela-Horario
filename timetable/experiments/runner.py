@@ -882,6 +882,7 @@ def run_instance(
     )
 
     # ── Exportacao XLSX (opcional, controlada por config.gerar_xlsx_horarios) ─────
+    path_xlsx: Optional[Path] = None
     if config.gerar_xlsx_horarios:  # exporta apenas XLSX (PDFs removidos)
         experimento.iniciar_etapa(
             "exportacao_xlsx_melhor_construtivo", objetivo_antes=melhor_info["res"].objetivo
@@ -901,6 +902,7 @@ def run_instance(
             nome_construtivo=melhor_nome,
             variante_janelas=variante_ref,
         )
+        path_xlsx = dir_melhor / "01_horarios.xlsx"
 
         # ── Pasta 2: resultado pós-ALNS (se ALNS foi executado) ─────────────
         alns_sol = None
@@ -978,7 +980,7 @@ def run_instance(
         "total_aulas": total_aulas,
         f"melhor_construtivo_{variante_ref}": melhor_nome,
         "tempos_s": timer.as_dict(),
-        "experimento_xlsx": str(path_xlsx),
+        "experimento_xlsx": str(path_xlsx) if path_xlsx is not None else None,
         "comparacao_metodos": experimento.comparacao_metodos,
         "resultados_construtivos": {
             nome_c: {
