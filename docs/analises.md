@@ -493,7 +493,7 @@ preservadas.
 
 Em nível de mestrado, não basta ter um portfólio de operadores e um conjunto de
 *features* no ALNS: é preciso **evidência** de que cada peça contribui. A análise
-de sensibilidade (ablation study) fornece exatamente isso e sustenta decisões de
+de sensibilidade, por remoção um-a-um (leave-one-out), fornece exatamente isso e sustenta decisões de
 projeto na dissertação:
 
 - **Justifica o portfólio de operadores.** Mostrar a deterioração da FO ao
@@ -520,10 +520,10 @@ gera os resultados principais (inconsistência metodológica).
 Protocolo sugerido:
 
 - **Baseline:** ALNS completo (16 destrutivos + 11 reparos, seleção `selecao_reativa`).
-- **Ablation de operadores (Tabela 10):** para cada operador, rodar com a lista
+- **Sensibilidade por operador (Tabela 10):** para cada operador, rodar com a lista
   sem ele (`DESTROY_OPS_ATIVOS` para destrutivos; análogo para reparos) e medir a
   deterioração da FO média.
-- **Ablation de features (Tabela 11):** desligar uma por vez — ruído
+- **Sensibilidade por feature (Tabela 11):** desligar uma por vez — ruído
   (excluir reparos `*_noise`), `destroy_limit` decrescente, *reheats*, aceitar
   inviáveis, e `SELECAO_OPERADOR="uniforme"`.
 - **Estatística:** múltiplas seeds por variante, mesmo orçamento de tempo; reportar

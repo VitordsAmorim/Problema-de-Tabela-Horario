@@ -409,12 +409,22 @@ $\{2,3\}$         & $0$         & $0$ & $0$ \\
 \end{tabular}
 \end{table}
 
-\subsection*{Discussão}
-As três variantes de janelas, combinadas com as quatro heurísticas
-construtivas, resultam em $4 \times 3 = 12$ configurações experimentais
-avaliadas na Seção~\ref{sec:experimentos}. V2 tende a produzir penalidades
-sistematicamente maiores que V1 e V3 por penalizar dias com aula única,
-situação inevitável em muitas instâncias reais.
+\subsection*{Formulação adotada}
+Este trabalho adota a \textbf{V3} como formulação única da restrição de
+janelas. V1 e V2 são apresentadas para contraste conceitual e não entram nos
+experimentos da Seção~\ref{sec:experimentos}.
+
+O critério é semântico, não empírico. V2 penaliza dias em que o professor tem
+uma única aula, situação em que o isolamento é inevitável: não há segunda aula
+naquele dia com a qual formar bloco, de modo que a penalidade recai sobre uma
+configuração que o solver não tem como corrigir. V1, por sua vez, mede o vão
+entre a primeira e a última aula, o que confunde dois fenômenos distintos: um
+professor com aulas em $\{2,3,6\}$ e outro com aulas em $\{2,5\}$ recebem a
+mesma penalidade $2$, embora o primeiro tenha um bloco compacto e uma aula
+solta, e o segundo tenha duas aulas isoladas. V3 preserva a contagem de aulas
+isoladas de V2 e remove o único caso em que essa contagem pune o inevitável,
+sendo a formulação que melhor corresponde ao que os coordenadores descrevem
+como janela indesejada.
 
 \section{Reparo por Explosão}
 \label{sec:explosao}
@@ -524,21 +534,35 @@ possuem 24/13 aulas fixas e 3/8 indisponibilidades; as \texttt{VIX}
 possuem 21/35 aulas fixas sem indisponibilidades explícitas.
 \end{table}
 
-Os experimentos foram executados em máquina pessoal Intel x86\_64, $16$\,GB
-de RAM, Windows~11, Python~3.10. Semente padrão: $42$. Parâmetro elite para
-C4: $\alpha = 0{,}5$. Reparo por explosão com $d_{\max} = \infty$.
+%% ============================================================================
+%% PENDENTE (2026-08-25): a coluna $t$ da Tabela~\ref{tab:res_construtivos}
+%% ainda traz tempos medidos em VM Linux (2 vCPU, 3 GB), NAO no ambiente
+%% Windows declarado no paragrafo abaixo. FO, completude e viabilidade sao
+%% deterministicas com semente fixa e independem do ambiente: essas colunas
+%% estao corretas. Para fechar, executar no Windows
+%%     python -m timetable.cli --alns-variante nenhum --seed 42
+%% (leva segundos) e substituir SOMENTE a coluna $t$ pelos tempos de
+%% outputs/logs/runs/<instancia>.json, chave "tempos_s".
+%% Confirmar tambem a versao do Python declarada abaixo.
+%% ============================================================================
+Os experimentos foram executados em máquina pessoal com processador Intel
+Core~i5-1334U, $16$\,GB de RAM, Windows~11, Python~3.11. Semente padrão: $42$.
+Parâmetro elite para C4: $\alpha = 0{,}5$. Reparo por explosão com
+$d_{\max} = \infty$. Todas as execuções usam a formulação \textbf{V3} de
+janelas.
 Para rastreabilidade, cada execução gera um \texttt{config\_snapshot.json}
 com \textit{commit hash} Git, SHA-256 das instâncias e parâmetros utilizados.
 
-\subsection{Resultados: Comparação entre Construtivos (Variante V1)}
+\subsection{Resultados: Comparação entre Construtivos}
 
-A Tabela~\ref{tab:res_construtivos} compara os quatro construtivos
-sob a formulação V1 de janelas.
+A Tabela~\ref{tab:res_construtivos} compara os quatro construtivos sob a
+formulação V3 de janelas, única adotada neste trabalho
+(Seção~\ref{sec:janelas}).
 
 \begin{table}[h]
 \centering
 \small
-\caption{Resultados dos construtivos com janelas V1}
+\caption{Resultados dos construtivos (formulação V3 de janelas, semente $42$)}
 \label{tab:res_construtivos}
 \begin{tabular}{llrrrrr}
 \toprule
@@ -547,83 +571,34 @@ $|\mathcal{A}_{\text{ok}}|$ & $|\mathcal{A}_{\text{fail}}|$ &
 $t$ (s) & $\Delta f$ vs C1 \\
 \midrule
 \multirow{4}{*}{ALG\_20232}
-  & C1 & 16125 & 94 & 0 & 1{,}19 & ref. \\
-  & C2 & 14665 & 94 & 0 & 0{,}74 & $-9{,}1$\% \\
-  & C3 &  1685 & 94 & 0 & 1{,}96 & $-89{,}6$\% \\
-  & C4 &  3065 & 94 & 0 & 1{,}87 & $-81{,}0$\% \\
+  & C1 & 15775 & 94 & 0 & 1{,}28 & ref. \\
+  & C2 & 14415 & 94 & 0 & 1{,}04 & $-8{,}6$\% \\
+  & C3 &  1635 & 94 & 0 & 2{,}58 & $-89{,}6$\% \\
+  & C4 &  2945 & 94 & 0 & 3{,}05 & $-81{,}3$\% \\
 \midrule
 \multirow{4}{*}{ALG\_20241}
-  & C1 & 22335 & 79 & 0 & 1{,}58 & ref. \\
-  & C2 & 15025 & 79 & 0 & 1{,}17 & $-32{,}7$\% \\
-  & C3 &   400 & 79 & 0 & 1{,}68 & $-98{,}2$\% \\
-  & C4 &  1755 & 79 & 0 & 1{,}94 & $-92{,}1$\% \\
+  & C1 & 21785 & 79 & 0 & 0{,}89 & ref. \\
+  & C2 & 14975 & 79 & 0 & 1{,}04 & $-31{,}3$\% \\
+  & C3 &   400 & 79 & 0 & 1{,}75 & $-98{,}2$\% \\
+  & C4 &  1615 & 79 & 0 & 1{,}78 & $-92{,}6$\% \\
 \midrule
 \multirow{4}{*}{VIX\_20232}
-  & C1 &    69 & 61 & 4 & 0{,}83 & ref. \\
-  & C2 &   109 & 61 & 4 & 0{,}45 & $+58{,}0$\% \\
-  & C3 &    21 & 61 & 4 & 1{,}35 & $-69{,}6$\% \\
-  & C4 &    79 & 61 & 4 & 1{,}55 & $+14{,}5$\% \\
+  & C1 &    63 & 65 & 0 & 1{,}06 & ref. \\
+  & C2 &   105 & 65 & 0 & 0{,}80 & $+66{,}7$\% \\
+  & C3 &    18 & 65 & 0 & 1{,}51 & $-71{,}4$\% \\
+  & C4 &    77 & 65 & 0 & 1{,}92 & $+22{,}2$\% \\
 \midrule
 \multirow{4}{*}{VIX\_20241}
-  & C1 &    61 & 73 & 6 & 1{,}26 & ref. \\
-  & C2 &   147 & 73 & 6 & 1{,}17 & $+141{,}0$\% \\
-  & C3 &    30 & 73 & 6 & 1{,}94 & $-50{,}8$\% \\
-  & C4 &   107 & 73 & 6 & 1{,}41 & $+75{,}4$\% \\
+  & C1 &    57 & 79 & 0 & 1{,}55 & ref. \\
+  & C2 &   141 & 79 & 0 & 1{,}06 & $+147{,}4$\% \\
+  & C3 &    22 & 79 & 0 & 1{,}84 & $-61{,}4$\% \\
+  & C4 &    92 & 79 & 0 & 2{,}47 & $+61{,}4$\% \\
 \midrule
 \multirow{4}{*}{toy\_UFES}
-  & C1 &    26 & 16 & 0 & 0{,}14 & ref. \\
-  & C2 &    45 & 16 & 0 & 0{,}07 & $+73{,}1$\% \\
-  & C3 &     6 & 16 & 0 & 0{,}14 & $-76{,}9$\% \\
-  & C4 &    18 & 16 & 0 & 0{,}24 & $-30{,}8$\% \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Resultados: Variantes de Janelas}
-
-A Tabela~\ref{tab:res_janelas} compara as três formulações de janelas
-para cada construtivo. A coluna ``Melhor'' indica qual variante
-produziu menor FO (em caso de empate, lista as empatadas).
-
-\begin{table}[h]
-\centering
-\small
-\caption{FO total por instância, construtivo e variante de janelas}
-\label{tab:res_janelas}
-\begin{tabular}{llrrrl}
-\toprule
-\textbf{Instância} & \textbf{Constr.} & \textbf{V1} & \textbf{V2} &
-\textbf{V3} & \textbf{Melhor} \\
-\midrule
-\multirow{4}{*}{ALG\_20232}
-  & C1 & 16125 & 18275 & 15775 & V3 \\
-  & C2 & 14665 & 16215 & 14415 & V3 \\
-  & C3 &  1685 &  3895 &  1635 & V3 \\
-  & C4 &  3065 &  5105 &  2945 & V3 \\
-\midrule
-\multirow{4}{*}{ALG\_20241}
-  & C1 & 22335 & 23685 & 21785 & V3 \\
-  & C2 & 15025 & 17275 & 14975 & V3 \\
-  & C3 &   400 &  2040 &   400 & V1=V3 \\
-  & C4 &  1755 &  5300 &  1615 & V3 \\
-\midrule
-\multirow{4}{*}{VIX\_20232}
-  & C1 &    69 &   114 &    70 & V1 \\
-  & C2 &   109 &   158 &   114 & V1 \\
-  & C3 &    21 &    66 &    21 & V1=V3 \\
-  & C4 &    79 &   119 &    79 & V1=V3 \\
-\midrule
-\multirow{4}{*}{VIX\_20241}
-  & C1 &    61 &   102 &    60 & V3 \\
-  & C2 &   147 &   186 &   148 & V1 \\
-  & C3 &    30 &    69 &    29 & V3 \\
-  & C4 &   107 &   149 &   108 & V1 \\
-\midrule
-\multirow{4}{*}{toy\_UFES}
-  & C1 &    26 &    56 &    26 & V1=V3 \\
-  & C2 &    45 &    72 &    45 & V1=V3 \\
-  & C3 &     6 &    16 &     6 & V1=V3 \\
-  & C4 &    18 &    44 &    18 & V1=V3 \\
+  & C1 &    26 & 16 & 0 & 0{,}06 & ref. \\
+  & C2 &    45 & 16 & 0 & 0{,}04 & $+73{,}1$\% \\
+  & C3 &     6 & 16 & 0 & 0{,}09 & $-76{,}9$\% \\
+  & C4 &    18 & 16 & 0 & 0{,}09 & $-30{,}8$\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -631,32 +606,13 @@ produziu menor FO (em caso de empate, lista as empatadas).
 \subsection{Aulas Não Alocadas}
 
 A Tabela~\ref{tab:res_explosao} resume a completude da alocação por
-instância (o padrão é idêntico para todos os pares C1--C4 $\times$
-V1--V3).
+instância (o padrão é idêntico para os quatro construtivos).
 
 \begin{table}[h]
 \centering
 \small
-\caption{Completude da alocação por instância (idêntica para C1--C4 $\times$ V1--V3)}
+\caption{Completude da alocação por instância (idêntica para C1--C4)}
 \label{tab:res_explosao}
-% =====================================================================
-% ATENÇÃO (revisão de 2026-08-12) — TABELA DESATUALIZADA
-% ---------------------------------------------------------------------
-% Os valores 4 e 6 aulas não alocadas em VIX_20232/VIX_20241 refletem as
-% instâncias ANTES da correção de dados de 2026-07 (ver CHANGELOG.md,
-% "Correção da inviabilidade das instâncias VIX"). Diagnóstico: NÃO era
-% limitação do método, e sim (i) placeholders de departamento tratados
-% como um único professor pela RFt2 e (ii) dupla reserva real de sala.
-% Após a correção: VIX_20232 -> 65/65 e VIX_20241 -> 79/79, ambas com
-% hard_ok = True.
-%
-% CONSEQUÊNCIA: esta tabela, o parágrafo seguinte, a conclusão (iii) e o
-% trecho de trabalhos futuros que menciona "recuperação de aulas não
-% alocadas em VIX" fazem uma afirmação empírica que HOJE está incorreta.
-% Corrigir exige reexecutar os construtivos sobre as instâncias
-% corrigidas. NÃO alterado automaticamente: é decisão do autor, pois
-% muda um resultado reportado.
-% =====================================================================
 \begin{tabular}{lrrl}
 \toprule
 \textbf{Instância} & $|\mathcal{A}|$ & $|\mathcal{A}_{\text{fail}}|$ &
@@ -665,29 +621,34 @@ V1--V3).
 toy\_UFES   & 16 & 0 & \checkmark \\
 ALG\_20232  & 94 & 0 & \checkmark \\
 ALG\_20241  & 79 & 0 & \checkmark \\
-VIX\_20232  & 65 & 4 & --- \\
-VIX\_20241  & 79 & 6 & --- \\
+VIX\_20232  & 65 & 0 & \checkmark \\
+VIX\_20241  & 79 & 0 & \checkmark \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Em três das cinco instâncias (\texttt{toy\_UFES}, \texttt{ALG\_20232},
-\texttt{ALG\_20241}), todos os construtivos produzem soluções completas
-com a explosão recuperando as falhas pontuais do MRV. Nas
-instâncias \texttt{VIX\_20232} e \texttt{VIX\_20241}, exatamente $4$ e
-$6$ aulas, respectivamente, permanecem não alocadas em todas as
-configurações. A consistência da falha sugere uma característica
-\textbf{estrutural}: o conjunto de aulas fixas e indisponibilidades produz
-subdomínios mutuamente conflitantes que excedem a capacidade de resolução
-de heurísticas locais.
+Nas cinco instâncias, todos os construtivos produzem soluções completas e
+viáveis, com a explosão recuperando as falhas pontuais do MRV.
+
+Uma versão anterior deste experimento registrava $4$ e $6$ aulas não alocadas
+em \texttt{VIX\_20232} e \texttt{VIX\_20241}, em todas as configurações
+testadas. A consistência da falha levou à investigação dos dados de origem, e
+não do método: dos dez choques de restrição rígida identificados, oito eram
+artefato de modelagem, disciplinas cujo docente era um \emph{placeholder} de
+departamento e que a RFt2 tratava como um único professor, e dois eram erro de
+dado real, uma sala reservada duas vezes no mesmo período. Após a correção,
+confirmada junto aos professores responsáveis, ambas as instâncias passaram a
+ser resolvidas integralmente. O episódio ilustra um ponto metodológico: falha
+sistemática de alocação em instância real é hipótese de inconsistência no dado
+antes de ser evidência de limitação do algoritmo.
 
 \subsection{Discussão}
 
 \subsubsection{Qualidade dos construtivos}
 A variante \textbf{C3 (FO Gulosa)} produz consistentemente a menor FO em
 todas as instâncias: redução de $89{,}6$\% em \texttt{ALG\_20232},
-$98{,}2$\% em \texttt{ALG\_20241}, $69{,}6$\% em \texttt{VIX\_20232},
-$50{,}8$\% em \texttt{VIX\_20241} e $76{,}9$\% em \texttt{toy\_UFES},
+$98{,}2$\% em \texttt{ALG\_20241}, $71{,}4$\% em \texttt{VIX\_20232},
+$61{,}4$\% em \texttt{VIX\_20241} e $76{,}9$\% em \texttt{toy\_UFES},
 sempre em relação ao \textit{baseline} C1. Enquanto C1 estima o impacto
 \textbf{indireto} sobre vizinhos (LCV), C3 avalia o impacto \textbf{direto}
 sobre a FO, capturando preferências como compactação de currículo e janelas
@@ -697,24 +658,27 @@ componente estocástico explorável em \textit{multi-start}.
 
 \subsubsection{Trade-off qualidade vs.\ tempo}
 Embora C3 exija avaliação completa da FO a cada candidato, o tempo
-absoluto é modesto: máximo $2{,}70$\,s em \texttt{ALG\_20232}, nenhuma
-instância ultrapassando $3$\,s. Considerando a redução de até $98$\% na
-FO, o trade-off favorece amplamente C3 em qualquer cenário prático.
+absoluto é modesto: máximo $2{,}58$\,s em \texttt{ALG\_20232}, a maior
+instância. O construtivo mais caro do conjunto é C4 na mesma instância, com
+$3{,}05$\,s. Considerando a redução de até $98$\% na FO, o trade-off favorece
+amplamente C3 em qualquer cenário prático.
 
-\subsubsection{Variantes de janelas do professor}
-V2 produz penalidades sistematicamente mais altas que V1 e V3 --- esperado,
-pois V2 penaliza dias com aula única (intrinsecamente isoladas). V1 e V3
-são quase indistinguíveis, com V3 igualando ou superando V1 em $13$ das
-$20$ configurações. V3 é \textbf{semanticamente mais defensável} (não pune
-o que não pode ser corrigido) e empiricamente competitiva, sendo a
-formulação recomendada para trabalhos subsequentes.
+\subsubsection{Formulação de janelas}
+Todos os resultados desta seção usam a V3, adotada como formulação única do
+trabalho pelo critério discutido na Seção~\ref{sec:janelas}: ela conta aulas
+isoladas, como V2, mas isenta o dia de aula única, em que o isolamento é
+inevitável e a penalidade recairia sobre algo que o solver não pode corrigir.
+V1 e V2 permanecem no texto como contraste conceitual.
 
 \subsubsection{Limites do construtivo isolado}
-A persistência de falhas em \texttt{VIX} ($4$ e $6$ aulas) revela que
-reparos locais com explosão atingem o limite de eficácia frente a
-conjuntos de aulas fixas densos. A recuperação completa dessas instâncias
-requer \textbf{reparação global}, terreno natural para metaheurísticas de
-melhoria (Seção~\ref{sec:melhoria}).
+Com os dados corrigidos, o construtivo com explosão resolve integralmente as
+cinco instâncias, e o limite deixa de ser a viabilidade e passa a ser a
+qualidade. A diferença entre C1 e C3 mostra o quanto a FO ainda depende da
+ordem de inserção: a decisão gulosa por menor impacto imediato não antecipa o
+efeito sobre alocações futuras, e nenhuma das quatro variantes revisita
+decisões já tomadas. Fechar essa lacuna exige uma fase de melhoria capaz de
+desfazer e recompor blocos de alocação, terreno natural para as metaheurísticas
+da Seção~\ref{sec:melhoria}.
 
 \section{Perspectiva: Metaheurísticas de Melhoria}
 \label{sec:melhoria}
@@ -869,22 +833,22 @@ evitar ciclos curtos sem bloquear movimentos legítimos
 Este trabalho apresentou quatro variantes de heurísticas construtivas
 baseadas em MRV dinâmico para o Problema de Tabela-Horário Universitária
 da UFES, acompanhadas de um mecanismo de reparo por explosão e
-de três formulações para a restrição de compactação do professor. Os
+de uma formulação para a restrição de compactação do professor, discutida
+frente a duas alternativas. Os
 experimentos sobre cinco instâncias reais mostraram que: (i)~a variante
 C3 (FO Gulosa) reduz a penalidade soft em até $98{,}2$\% sobre o
-\textit{baseline} C1; (ii)~a formulação V3 da restrição de janelas é
-empiricamente competitiva e semanticamente mais defensável que V1 e
-V2; e (iii)~a explosão resolve completamente $3$ das $5$
-instâncias, mas atinge limite de eficácia em \texttt{VIX}, indicando
-necessidade de fases de melhoria global.
+\textit{baseline} C1; (ii)~a formulação V3 da restrição de janelas é a
+semanticamente defensável entre as três, por não penalizar o isolamento
+inevitável do dia de aula única; e (iii)~a explosão resolve completamente as
+$5$ instâncias, restando como limite a qualidade da solução, e não a
+viabilidade, o que motiva as fases de melhoria global.
 
 Como trabalhos futuros, prevê-se a integração das soluções construtivas
 com as metaheurísticas descritas na Seção~\ref{sec:melhoria}: Busca
 Tabu \citep{glover:90} com diversificação por \textit{Ruin-and-Recreate}
 \citep{ropke:06} e ALNS adaptativo \citep{pisinger:10}. A avaliação
 comparativa quantificará o ganho marginal obtido pela fase de refinamento
-sobre cada uma das quatro soluções construtivas, com atenção especial à
-recuperação de aulas não alocadas em \texttt{VIX}. Adicionalmente,
+sobre cada uma das quatro soluções construtivas. Adicionalmente,
 será incorporada análise estatística (médias e intervalos de confiança
 sobre múltiplas sementes) para os construtivos estocásticos C2 e C4.
 

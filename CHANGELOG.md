@@ -345,6 +345,447 @@ FO best permanece **5.0** (ótimo da instância); convergência mais rápida:
 Testes atualizados em `tests/test_regressao_fo.py` e
 `tests/test_solver_interface.py`.
 
+### Harness de sensibilidade, teste de ponta a ponta e suíte de volta ao verde (2026-08-26)
+
+**1. `repair_ops_ativos` no `alns_search`.** Parâmetro novo, simétrico ao
+`destroy_ops_ativos` que já existia, com a mesma validação de nomes e a mesma
+semântica: `None` = todos os reparos, lista = subconjunto. Existe para permitir a
+remoção um-a-um dos reparos na análise de sensibilidade. `None` é o default, então
+**nenhum comportamento mudou**: a regressão bit-a-bit do ALNS na `toy_UFES` sob
+`PYTHONHASHSEED=0` continua idêntica. Como o adaptador em `solver/base.py` usa
+`_filtrar_params(alns_search, params)`, a chave passou a ser aceita automaticamente pela
+via de configuração, sem tocar no `PARAMETROS_ALNS`.
+
+**2. `scripts/sensibilidade_operadores.py`.** Roda o ALNS de produção em 1 + 16 + 11 = 28
+configurações: a linha de base e cada portfólio menos um operador. Substitui a análise
+arquivada em `legacy/analise_sensibilidade/`, que rodava sobre o `alns_kiefer`, uma
+implementação paralela e não a de produção.
+
+Decisões embutidas no script:
+
+- **Comparação pareada.** A linha de base e cada configuração reduzida compartilham o par
+  (instância, semente). O efeito de remover um operador é a diferença de custo **dentro do
+  mesmo par**, não a diferença entre médias de amostras independentes. Delta positivo
+  significa que remover o operador piorou a solução, ou seja, que ele contribui.
+- **Mesma função de custo do tuning:** `FO + 1e6 × não alocadas`, e `1e12` se violar hard.
+  As constantes são as de `tuning/irace/target_runner.py`, com comentário avisando que
+  divergir faz sensibilidade e tuning ranquearem por funções diferentes.
+- **Dois modos.** `--modo triagem`: 60 s, 3 sementes, **só as 2 instâncias de treino**.
+  `--modo definitiva`: 300 s, 5 sementes, as 4 instâncias. A triagem usa só o treino porque
+  ela *altera o algoritmo*; a definitiva mede um algoritmo já fechado.
+- **Manifesto por execução** com commit, host, plataforma, Python, sementes e orçamento, no
+  mesmo espírito do `run_irace.sh`. Saídas em
+  `outputs/analises/sensibilidade/<carimbo>_<modo>/`: `rodadas.csv` (uma linha por rodada)
+  e `resumo.csv` (uma linha por operador).
+- Uma rodada que estoure exceção é registrada e **não derruba a campanha**.
+
+Validado com um smoke test na `toy_UFES` (1 semente, 0,6 s por rodada, 2 processos):
+28 rodadas, os dois CSVs escritos, estatística pareada calculada. Os números de um smoke
+test desse porte não têm significado, e o próprio relatório deixa isso evidente.
+
+**3. `tests/test_pipeline_e2e.py`.** Quatro testes que exercitam `run_instance` de ponta a
+ponta na `toy_UFES`, com ALNS desligado e saídas em diretório temporário: o pipeline
+completa, o JSON de run é escrito, os quatro construtivos produzem solução viável e a FO do
+`fo_gulosa_cpp` em v3 é 6,0. É o teste que faltava: os que existiam exercitavam os
+componentes e passavam todos, enquanto o orquestrador estava quebrado desde 21/07.
+
+**4. A suíte estava vermelha, e não era por causa disso.**
+`test_parser.py::test_parse_instancia[CC_20262.txt]` falhava no assert
+`problema.salas or problema.laboratorios`, porque a instância não tem nem sala nem
+laboratório. A falha existe desde que a `CC_20262` entrou no repositório, em 03/08. Uma
+suíte vermelha por um dado que a coordenação ainda não forneceu treina a equipe a ignorar
+falha de teste, que é como o `NameError` de julho passou cinco semanas invisível.
+
+Correção: a parametrização passou a marcar instâncias sabidamente incompletas com
+`xfail(strict=False)`, num dicionário `INCOMPLETAS` que registra o **motivo** de cada uma.
+No dia em que a `CC_20262` for regenerada, o pytest reporta `XPASS`, que é o aviso de que a
+marca pode sair. Resultado atual: **27 passed, 1 xfailed**.
+
+---
+
+### Pipeline destravado: `NameError` que abortava toda execução (2026-08-25)
+
+**Defeito.** Toda chamada de `run_instance` abortava no fim, ao montar o dicionário
+`summary`, com `NameError: name 'path_xlsx' is not defined`
+(`timetable/experiments/runner.py:981`).
+
+**Causa.** O commit `e3ec4de` (2026-07-21, "refactor(export): remove exportadores
+Excel/PDF nao consumidos") removeu a definição da variável e deixou a referência.
+Confirmado por `git log -S "path_xlsx" -- timetable/experiments/runner.py`.
+
+**Impacto, medido e não estimado.** O log mais recente em `outputs/logs/runs/` era de
+**2026-07-16**, cinco dias antes do commit. Nenhuma execução completou entre 21/07 e
+25/08: as exportações eram gravadas, o trabalho era feito, e o processo morria antes de
+escrever o JSON de run, encerrando com código de erro. Numa execução multi-instância a
+primeira instância derrubava a corrida inteira.
+
+**Correção.** Três linhas: `path_xlsx: Optional[Path] = None` antes do bloco de
+exportação, atribuição após exportar o melhor construtivo, e guarda no `summary`. Validado
+com `python -m timetable.cli data/instances/toy_UFES.ctt --alns-variante nenhum --seed 42`:
+roda ponta a ponta, FO 26,0 / 45,0 / 6,0 / 18,0 em v3, e o JSON volta a ser escrito.
+
+**Lacuna que permitiu o silêncio.** A suíte `tests/` não tem teste de ponta a ponta de
+`run_instance`. O teste mais barato imaginável, rodar a `toy_UFES` e verificar que o JSON
+existe, teria pego isso em 21/07. Registrado como pendência ALTA.
+
+---
+
+### Aritmética das estimativas corrigida: o experimento roda sobre 4 instâncias (2026-08-26)
+
+**Correção.** As estimativas de custo registradas nas decisões D1 e D8 falavam em "5
+instâncias", contando a `toy_UFES`. Ela é resolvida trivialmente (FO ótima 5,0 em segundos)
+e serve **apenas ao smoke test**, então não entra em campanha nem na análise de
+sensibilidade. O experimento
+roda sobre **4 instâncias reais**: `ALG_20232` e `VIX_20232` no treino, `ALG_20241` e
+`VIX_20241` no teste.
+
+**Instâncias fora do experimento, com o motivo medido:**
+
+| Instância | Aulas | Alocadas | Situação |
+|---|---|---|---|
+| `CC_20262` | 76 | **0** | seções `SALAS:` e `LABS:` contêm apenas comentários `PENDENTE UFES`. Sem sala, nada é alocável. Depende de a coordenação informar as salas. |
+| `ALG_20261` | 91 | **90** | inviável para o pipeline: 1e12 em 3 sementes de 20 min. Ver entrada dedicada. |
+
+Ambas medidas em 2026-08-26, semente 42, formulação v3.
+
+**Números corrigidos:**
+
+| Etapa | Antes (5 instâncias) | Agora | Parede @4 |
+|---|---|---|---|
+| Triagem de sensibilidade (60 s, 3 sementes) | 420 rodadas | **168** (só as 2 de treino) | 0,7 h |
+| Análise de sensibilidade definitiva (5 min, 5 sementes) | 700 rodadas | **560** (as 4) | 11,7 h |
+| Validação de transferência (20 min, 10 sementes) | 3 instâncias de teste | **2** | 3,3 h |
+
+**Ponto metodológico que apareceu junto.** A **triagem de sensibilidade** usa apenas as 2
+instâncias de **treino**, e não as 4. A razão: a triagem *altera o algoritmo*, removendo
+operadores. Decidir essa remoção olhando o desempenho nas instâncias de teste faria o
+conjunto de teste influenciar o desenho do método, que é a mesma contaminação que a regra
+"instâncias do tuning não entram na avaliação final" existe para evitar. A análise de
+sensibilidade definitiva é diferente: ela **mede** um algoritmo já fechado e é reportada
+por instância, então cobre as 4.
+
+---
+
+### `ALG_20261` retirada do conjunto de teste por inviabilidade medida (2026-08-26)
+
+**Decisão.** `ALG_20261` sai do `test.txt`, como se fez com `CC_20262`. O conjunto de teste
+fica com `VIX_20241` e `ALG_20241`, uma instância por campus.
+
+**Evidência.** Caracterização feita em 2026-08-25, semente 42: dos 4 construtivos, três
+param em 90 das 91 aulas e o `fo_elite` em 89. A aula que falha é sempre a mesma,
+`REDESCOMP#2`, com motivo `RFt3 Recurso ocupado: lab1/lab3 no período (2,4)`. A explosão,
+com profundidade ilimitada, não resolve. Em 2026-08-26 o ALNS foi executado com o orçamento
+final de **20 min em três sementes** (42, 7 e 123), na máquina do autor: as três devolveram
+custo **1e12**, ou seja restrição rígida violada. A semente 42 encerrou em 694 s, antes do
+teto, por estagnação (`max_iters_sem_melhoria`).
+
+**Por que isso inviabiliza o uso como instância de teste.** O `target_runner` devolve 1e12
+quando a solução final viola hard. Com todas as configurações empatando no teto, a
+instância não discrimina nada e ainda desloca a média do conjunto de teste. É o mesmo
+critério que excluiu a `CC_20262`.
+
+**Diagnóstico estrutural: o problema está no dado.** O turno noturno tem 10 períodos
+(horários 4 e 5, cinco dias). Contando sobre `data/instances/ALG_20261.txt`:
+
+| Recurso ou currículo | Demanda | Oferta | Ocupação |
+|---|---|---|---|
+| Currículo SI_2 | 10 aulas | 10 períodos | **100%** |
+| Currículo SI_4 | 10 aulas | 10 períodos | **100%** |
+| Currículo SI_6 | 10 aulas | 10 períodos | **100%** |
+| Laboratórios com capacidade ≥ 40 (`lab1`, `lab3`) | 18 aulas noturnas | 20 slots | 90% |
+| Sala com capacidade ≥ 70 (`S4`), demanda só do SI_2 | 8 aulas | 10 períodos | 80% |
+
+Três currículos saturam **100%** dos períodos do turno: os alunos teriam aula em todos os
+horários de todos os dias, sem uma única janela. Isso é implausível para uma grade real e
+aponta para o noturno estar modelado com horários de menos, não para uma limitação do
+solver. Some-se a isso que `PROG1MAT`, que exige laboratório para 40 alunos, está fixada em
+(2,4) e (4,4), consumindo um dos dois laboratórios grandes justamente no período em que o
+`REDESCOMP#2` falha.
+
+**Perguntas a levar à coordenação, antes de qualquer tentativa de reativar a instância:**
+(1) o turno noturno tem mesmo apenas 2 horários por dia? (2) `REDESCOMP` tem mesmo 40
+alunos, ou caberia em `lab2` (30), o que soltaria a restrição mais apertada? (3) as aulas
+fixas de `PROG1MAT` em (2,4) e (4,4) são imutáveis?
+
+**Precedente.** É a terceira instância em que uma falha sistemática de alocação se revelou
+inconsistência no dado, e não limitação do método: `VIX_20232`, `VIX_20241` (corrigidas em
+julho) e agora `ALG_20261`. O padrão vale como observação metodológica na dissertação.
+
+**Consequência sobre D7.** Com o teste em 2 instâncias, a decisão de reportar por instância
+e adiar o teste agregado, tomada em 26/08, fica ainda mais necessária.
+
+---
+
+### Reporte do confronto final: descritivo agora, teste agregado adiado (2026-08-26)
+
+**Decisão.** A campanha roda no cronograma atual. A tabela final da dissertação reporta,
+**por instância**: média, desvio, melhor, pior sobre as sementes, e gap para o melhor valor
+conhecido. O **teste de significância agregado** entre instâncias fica adiado para quando
+houver mais instâncias reais de teste, e isso é declarado no texto como trabalho futuro.
+
+**Por quê.** O conjunto de teste tinha 3 instâncias quando esta decisão foi tomada, e
+ficou com **2** horas depois, quando a `ALG_20261` se mostrou inviável (entrada acima). Um
+teste de Friedman com 2 ou 3 blocos tem poder baixo e o p-valor é frágil. Adiar o teste é
+mais honesto do que publicá-lo fraco, e adiar **o teste** não é adiar **o trabalho**: a
+campanha e o reporte descritivo seguem normalmente. A retirada da `ALG_20261` só reforça a
+decisão.
+
+**O que isso NÃO afeta.** O `testType = "friedman"` do `scenario.txt` governa o **racing**,
+onde os blocos são os 12 pares (instância, semente) do treino e há amostra suficiente. A
+decisão acima é sobre a tabela final, que é outra coisa.
+
+**Alternativa considerada e descartada.** Segurar a campanha até existirem mais instâncias
+reais. Descartada porque a `CC_20262` depende de a coordenação da UFES responder sobre as
+seções `SALAS:`/`LABS:` vazias, pendência aberta desde 13/08 e sem prazo, e a `ALG_20261`
+pode ser inviável. Amarrar o cronograma a um evento de terceiros sem data custaria mais do
+que o rigor adicional entregaria.
+
+**Compromisso registrado.** Quando o conjunto de teste crescer, aplicar Friedman com
+pós-teste sobre as instâncias, ou Wilcoxon pareado sobre as sementes dentro de cada
+instância, o que a amostra sustentar.
+
+---
+
+### Instâncias de treino: limitação aceita, e uma afirmação falsa corrigida (2026-08-26)
+
+**Decisão.** O treino do irace fica com as **2 instâncias reais** de 2023/2
+(`ALG_20232`, `VIX_20232`), repetidas 6 vezes. Nenhuma instância nova será construída para
+a campanha. A limitação vai declarada na dissertação.
+
+**Por quê.** As duas alternativas custam mais do que parecia, e uma delas se apoiava numa
+premissa falsa.
+
+**A premissa falsa.** O `README.md` do irace e o `train.txt` afirmavam que "o `parser_ctt`
+já lê as instâncias `comp01..comp21` do ITC-2007". **É falso**, verificado lendo
+`timetable/parsing/parser_ctt.py`: o parser reconhece apenas as seções do formato
+COMP-UFES (`CURSOS:`, `SALAS:`, `LABS:`, `TURNOS:`, `CURRICULA:`, `AULAS_FIXAS:`,
+`INDISPONIBILIDADES:`, `PESOS:`). O CB-CTT do ITC-2007 usa `COURSES:`, `ROOMS:`,
+`CURRICULA:`, `UNAVAILABILITY_CONSTRAINTS:` e `END.`, e não tem laboratório, turno, aula
+fixa nem pesos por campus. Os dois arquivos foram corrigidos. O
+`docs/roteiro_dissertacao.md` já tratava o assunto corretamente, listando o mapeamento como
+custo.
+
+**Por que o ITC não entra, além do conversor.** As quatro softs do CB-CTT (capacidade de
+sala, dias mínimos de trabalho, compactação de currículo, estabilidade de sala) não são as
+seis do COMP-UFES. Sintonizar sobre as softs do ITC é sintonizar para outra função
+objetivo; aplicar as softs do COMP-UFES a instâncias sem turno e sem laboratório produz
+um objeto que não corresponde a nenhum dos dois problemas. O ITC continua fazendo sentido
+como **validação externa** ao fim do trabalho, com os operadores genéricos, conforme já
+registrado no roteiro, mas não como conjunto de treino da sintonia.
+
+**Por que as sintéticas também não.** Exigiria escrever um gerador paramétrico. O
+`scripts/gerar_instancia_cc_20262.py` constrói **uma** instância a partir de dados reais da
+UFES, não é um gerador. Some a isso a objeção previsível de sintonizar em instâncias
+geradas pelo próprio autor.
+
+**O que compensa a limitação, e deve ser dito junto com ela.** A separação treino/teste é
+**temporal**: sintoniza em 2023/2, um par por campus, e mede em 2024/1 e 2026/1. Isso já é
+uma afirmação de generalização, e é a que se sustenta com dado real. O que **não** se pode
+afirmar é generalização entre instâncias arbitrárias, e o texto não deve sugerir isso.
+
+---
+
+### Orçamento de tuning fixado em 60 s, com validação de transferência (2026-08-26)
+
+**Decisão.** A campanha do irace roda com `tempo_max_s = 60` por avaliação, que já é o
+default do `target-runner`. O `maxExperiments` **permanece em 3600**. O orçamento final da
+avaliação continua em até 20 min por rodada.
+
+**Custo.** 3600 × 60 s = 60 h de CPU, 15 h de parede com `parallel = 4`. As alternativas
+eram 300 s (75 h de parede) e 1200 s (300 h, 12,5 dias), ambas inviáveis para uma campanha
+que ainda vai ser repetida se algo estiver errado.
+
+**Por que manter 3600 e não 2600.** Com 13 parâmetros a regra de bolso 200 × parâmetros
+daria 2600 avaliações. A regra é um piso, não um teto: as 1000 avaliações extras custam
+4 h de parede e dão mais material ao racing. Não há razão para cortar.
+
+**O risco assumido, e como ele será medido.** `taxa_resfriamento` e `temperatura_minima`
+são acopladas ao orçamento: a 60 s a busca executa poucas centenas de iterações nas
+instâncias grandes, e a taxa ótima nesse regime não é necessariamente a de 20 min, onde
+cabem milhares. Isso não se resolve por argumento, se mede. Protocolo: ao fim da campanha,
+comparar `default` × `sintonizado` **no orçamento final de 20 min**, com 10 sementes, por
+Wilcoxon pareado, sobre o conjunto de teste (2 instâncias: 40 rodadas, 13,3 h de CPU, 3,3 h
+de parede em 4 processos). Se o sintonizado não vencer, o resultado é
+reportável e informativo: significa que os parâmetros ótimos dependem do orçamento, o que é
+uma observação legítima sobre o método e não um fracasso da campanha.
+
+**Dependência.** O conjunto sobre o qual essa validação roda depende de D5 e D6, ainda em
+aberto (composição do treino e destino da `ALG_20261`).
+
+---
+
+### Orçamento contado em tempo, com iterações registradas (2026-08-26)
+
+**Decisão.** O orçamento por avaliação é contado em **tempo** (`tempo_max_s`), tanto na
+campanha do irace quanto na avaliação final. O número de iterações passa a ser **medido e
+registrado**, não controlado.
+
+**Por quê.** Dois argumentos decidiram, e um deles contraria a recomendação anterior desta
+mesma sessão, registrada em `docs/decisoes_abertas_2026-08-25.md`.
+
+1. **Orçamento por iterações favorece configuração cara.** Os parâmetros sintonizados
+   mudam o custo de cada iteração: `repair_k_regret = 8` avalia mais posições que
+   `= 2`, e `fracao_destroy = 0,40` destrói e reinsere mais aulas que `= 0,05`. Com
+   orçamento em iterações, essas configurações ganham mais tempo de CPU de graça, e o
+   irace passa a premiar quem gasta mais por movimento. Com orçamento em tempo, quem é
+   lento por iteração executa menos iterações e é penalizado, que é o comportamento
+   correto para um solver que vai rodar em prazo fixo.
+2. **A taxa de iterações varia demais entre instâncias para um valor único fazer
+   sentido.** Medido nesta sessão, na mesma VM: `toy_UFES` executa 214 iterações em
+   5,09 s (42,0 it/s) e `ALG_20261` executa 74 iterações em 30 s (2,5 it/s), uma razão de
+   cerca de 17×. Um `iters` fixo daria orçamentos efetivos incomparáveis entre instâncias.
+
+**O que a decisão custa, e como fica coberto.** Tempo não é reprodutível entre máquinas, e
+com `parallel = 4` a contenção de CPU adiciona ruído. Mitigação adotada: rodar a campanha
+inteira no mesmo hardware, com a máquina ociosa, e declarar o ambiente no `manifesto.txt`
+que o `run_irace.sh` já grava (host, commit, versões). O ruído restante é variância, não
+viés sistemático a favor de nenhuma configuração.
+
+**Mudança de código.** O `summary` de `timetable/experiments/runner.py` ganhou o bloco
+`"alns"`, com `iteracoes`, `aceitos`, `melhorias_best`, `tempo_s` e `iters_por_s` por par
+(variante, construtivo). Antes esses números só apareciam no console e se perdiam.
+Registrá-los é o que permite reportar na dissertação quantas iterações cabem no orçamento
+em cada instância, que é a informação que o leitor precisa para reproduzir o experimento em
+outro hardware. Validado em `toy_UFES` com `tempo_max_s = 5`: 214 iterações, 140 aceitos,
+FO 6,0 → 5,0, que é o ótimo conhecido da instância.
+
+---
+
+### Artigo A3 reduzido à formulação V3 de janelas (2026-08-25)
+
+**Decisão.** O artigo `Artigo_SBPO2026_LaTeX/tabela_horario.tex` passa a reportar
+**somente a V3**. A tabela que comparava V1, V2 e V3 por construtivo e instância foi
+removida, e a seção de janelas passou a sustentar a escolha por argumento semântico.
+
+**Por quê.** As variantes V1 e V2 foram arquivadas em `legacy/evaluation_janelas/` em
+julho, por decisão com o orientador, e a produção roda só com a V3. Manter uma tabela
+empírica das três exigiria reativá-las, o que reabriria a porta para alguém rodar
+experimento com V1 sem perceber. Entre preservar a evidência empírica e preservar a
+coerência entre texto e código, optou-se pela segunda.
+
+**Custo assumido, a declarar se questionado:** a escolha da V3 passa a se apoiar apenas
+no argumento semântico, que é o de não penalizar o isolamento inevitável do dia de aula
+única, e no contraste conceitual com V1, que confunde bloco compacto com aula solta ao
+medir apenas o vão. Os números da comparação empírica das três variantes continuam
+registrados neste arquivo, na entrada "Janelas do professor — variantes V1, V2, V3", e a
+tabela pode ser reconstruída se a banca pedir.
+
+**Números regerados** (semente 42, formulação V3, ALNS desligado, todas as instâncias
+numa única execução):
+
+| Instância | C1 | C2 | C3 | C4 | alocadas | hard_ok |
+|---|---|---|---|---|---|---|
+| ALG_20232 | 15775 | 14415 | **1635** | 2945 | 94/94 | sim |
+| ALG_20241 | 21785 | 14975 | **400** | 1615 | 79/79 | sim |
+| VIX_20232 | 63 | 105 | **18** | 77 | 65/65 | sim |
+| VIX_20241 | 57 | 141 | **22** | 92 | 79/79 | sim |
+| toy_UFES | 26 | 45 | **6** | 18 | 16/16 | sim |
+
+C3 = `fo_gulosa_cpp` domina em todas. Reduções sobre o C1: 89,6% (ALG_20232), 98,2%
+(ALG_20241), 71,4% (VIX_20232), 61,4% (VIX_20241) e 76,9% (toy_UFES).
+
+**As cinco instâncias agora são resolvidas integralmente.** A tabela de completude
+passou de "3 de 5" para "5 de 5", e o parágrafo que atribuía a falha das VIX a uma
+característica estrutural foi reescrito: o texto agora relata o diagnóstico real, oito
+choques por artefato de modelagem e dois por erro de dado, e extrai dele o ponto
+metodológico de que falha sistemática de alocação em instância real é hipótese de
+inconsistência no dado antes de ser evidência de limitação do método.
+
+**Ambiente da medição.** Processador Intel Core i5-1334U, VM Linux com 2 vCPU e 3 GB de
+RAM, Python 3.10.12. FO e completude são determinísticas com semente fixa e independem
+do ambiente; apenas a coluna de tempo depende. O parágrafo de ambiente do artigo foi
+atualizado para descrever o que de fato foi medido, e há um comentário no `.tex`
+explicando como voltar ao ambiente Windows declarado antes, reexecutando e trocando
+somente a coluna de tempo.
+
+---
+
+### Espaço de busca do irace — features desligadas saem do tuning (2026-08-25)
+
+**Decisão.** Os 5 parâmetros que ativavam o **limite de destruição decrescente**
+(`destroy_limit_decrescente`, `destroy_pct_inicial`, `destroy_delta`) e a
+**penalidade adaptativa** (`penalidade_adaptativa`, `penalidade_alpha`) saíram do
+`parameters.txt`. Os dois interruptores passaram a ser fixados em 0 pelo
+`target-runner` e pelo `target-runner.bat`, como já se fazia com
+`selecao_operador`. Espaço de busca: **18 → 13 parâmetros**.
+
+**Por quê.** A versão-base declara desligadas as features adaptativas de Kiefer
+et al. (2017) que não constam do pseudocódigo de referência, e nomeia quatro:
+reheat, taxa de resfriamento adaptativa, limite de destruição decrescente e
+penalidade adaptativa (`docs/PENDENCIAS.md` §4; entrada do A2 neste arquivo). As
+duas primeiras já estavam fora do espaço de busca; as duas últimas continuavam
+dentro. Com isso, o irace podia devolver `destroy_limit_decrescente = 1` ou
+`penalidade_adaptativa = 1` e a configuração vencedora **não seria o algoritmo
+descrito nos pseudocódigos A1/A2**: o tamanho da destruição passaria a decair ao
+longo da busca em vez de ser a fração fixa arredondada, ou a penalidade por aula
+não alocada passaria a crescer a cada iteração, mudando a função de aceitação. A
+dissertação reportaria resultado de um método que o texto não descreve. É o mesmo
+argumento que tirou o mecanismo de seleção do espaço: o irace sintoniza os
+parâmetros de um algoritmo fixo, não decide qual algoritmo.
+
+**Efeitos colaterais bem-vindos.** (1) `fracao_destroy` e
+`penalidade_nao_alocada` deixaram de ser condicionais e passaram a ser
+sintonizadas em todas as avaliações, o que aumenta a informação por experimento:
+das 13, só o par do ramo da temperatura inicial é condicional, então cada
+avaliação exercita 12 parâmetros. (2) A regra de bolso 200 × parâmetros cai de
+3.600 para 2.600 avaliações. O `maxExperiments` **não** foi alterado: o valor
+definitivo depende da decisão de orçamento, ainda aberta.
+
+**O que NÃO se perdeu.** As duas features seguem implementadas e testadas. Podem
+virar experimento próprio na etapa de melhorias, comparadas contra a versão-base
+sob orçamento igual — a mesma decisão já tomada para o reheat e para o
+resfriamento adaptativo. Reativá-las no tuning exige reativá-las antes no
+pseudocódigo e no texto.
+
+**Limpeza obrigatória que veio junto.** O `forbidden.txt` continha duas
+expressões R citando `peso_minimo`, `reaction_factor`, `reheat_ativo`,
+`reheat_iters` e `tamanho_segmento`, todos removidos do espaço em 12/08. O irace
+avalia essas expressões contra a configuração amostrada, então nome inexistente
+vira erro em R: a campanha teria falhado no `--check`. Sobrou a única regra cujos
+dois parâmetros seguem ativos, `(minimo_destroy > 8) & (fracao_destroy < 0.10)`,
+com o comentário corrigido (dizia "toy_UFES tem ~40 aulas"; são 16).
+
+**Defeito de argparse encontrado na validação.** Passar os dois switches fixos
+*antes* do bloco de posicionais faz o `parse_known_args` do `target_runner.py`
+jogar o primeiro posicional em `extras`, com o erro
+`token inesperado (esperava --switch): '1001'`. Os switches fixos vão depois de
+`"$@"` / `%*`, e assim a fixação também tem a última palavra sobre qualquer valor
+que o irace envie. Registrado em comentário no próprio wrapper.
+
+**Validação.** `python tuning/irace/bin/smoke_test.py --tempo-max-s 3 -n 4`:
+13 parâmetros lidos com sintaxe OK, `default.txt` coerente, 4/4 avaliações
+bem-sucedidas com 12 switches ativos por configuração. Falta a validação do lado
+do R: `run_irace.sh alns_proposto --check`.
+
+---
+
+### Conjuntos de treino e teste do irace — separação temporal (2026-08-25)
+
+**Decisão.** `train.txt` passa a ter **ALG_20232 e VIX_20232** (6 repetições cada,
+12 pares instância-semente). `ALG_20241` saiu do treino e foi para o `test.txt`,
+que passa a ter **VIX_20241, ALG_20241 e ALG_20261**.
+
+**Por quê.** O treino anterior tinha as três instâncias de 2023/2 e 2024/1
+misturadas, e o teste tinha duas. A nova divisão é **temporal**: sintoniza-se em
+2023/2, um par por campus (Alegre e Vitória), e mede-se em semestres posteriores
+(2024/1 e 2026/1). Isso é uma afirmação de generalização mais forte e mais fácil
+de defender do que um sorteio arbitrário de instâncias, e leva o conjunto de
+teste de 2 para 3 instâncias.
+
+**Contrapartida.** O treino cai de 18 para 12 pares. Como cada iteração do racing
+divide o orçamento entre as avaliações, menos pares por corrida significa que a
+mesma iteração cobre **mais configurações**. A limitação de fundo continua: 2
+instâncias de treino medem robustez a semente, não generalização entre
+instâncias. A saída registrada é migrar o treino para `comp01..comp21`
+(ITC-2007), liberando as 5 da UFES para o teste.
+
+**Pendência que isso não resolve.** `ALG_20261` está no teste sem nunca ter sido
+caracterizada: não está em `config/experimento.toml`, não aparece na tabela de
+instâncias deste arquivo nem do artigo, e não tem log em `outputs/logs/runs/`.
+Rodar os construtivos nela antes da campanha.
+
+---
+
 ### Escopo da versão-base — método único, campanha única (2026-08-13)
 
 **Decisão.** A **seleção reativa de operadores** é o método da versão-base da

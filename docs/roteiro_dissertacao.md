@@ -76,7 +76,7 @@ Pendências de método já mapeadas em `docs/CONTINUACAO_PROJETO.md` §5: compar
 
 ### Fase 1 — Análise de sensibilidade sobre o ALNS de produção
 
-- [ ] Portar/refazer a ablation (arquivada em `legacy/analise_sensibilidade/`) para
+- [ ] Portar/refazer a análise de sensibilidade (arquivada em `legacy/analise_sensibilidade/`) para
       rodar sobre `alns_search` (ver `docs/analises.md (seção análise de sensibilidade)`).
 - [ ] **Tabela de operadores** (estilo Kiefer, Tabela 10): remover 1 operador por vez
       (cada um dos 16 destrutivos e 11 reparos) e medir a deterioração da FO média.
@@ -137,7 +137,7 @@ reportam best+média, e comparam com o estado da arte por **Friedman + Holm/Hoch
 | Repetibilidade | `config_snapshot` + hash da instância por execução |
 | Testes | Wilcoxon (par a par) — Friedman + Nemenyi/Holm só se o comparativo entre os 3 modos for retomado |
 | Figuras | convergência da FO por iteração; boxplots de FO por config; TTT (opcional) |
-| Tabelas | resultados por instância; ranking de operadores (ablation); *gaps* vs. baselines |
+| Tabelas | resultados por instância; ranking de operadores (sensibilidade); *gaps* vs. baselines |
 
 **Métricas de *gap* (como no ERI-ES):**
 `gapC = |f_ALNS − f_construtivo| / f_construtivo` e
@@ -182,7 +182,7 @@ Segue o padrão de trabalhos do PPGI (e a organização da dissertação de Souz
    operadores de destruição (16) e reparo (13), operadores soft-específicos, critério
    de aceitação (SA), esquema adaptativo de pesos e os **3 modos de seleção**.
 5. **Experimentos e resultados** — instâncias; protocolo (§4); calibração; resultados
-   por instância; **análise de sensibilidade** (ablation); **testes estatísticos**;
+   por instância; **análise de sensibilidade** (remoção um-a-um); **testes estatísticos**;
    discussão por pergunta de pesquisa; (se Fase 5) resultados no ITC-2007.
 6. **Conclusão e trabalhos futuros** — respostas às PPs; limitações; extensões
    (GRASP-α no construtivo, ITC-2019, reparos de peso 5, novas instâncias).
