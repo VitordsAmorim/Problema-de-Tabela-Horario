@@ -10,14 +10,15 @@
 # parametros SIMULTANEAMENTE ativos.
 # ============================================================================
 
-# Piso de peso alto + fator de reacao baixo achata a roleta: os pesos ficam
-# presos perto do piso e a adaptatividade do ALNS deixa de existir.
-(peso_minimo > 1.0) & (reaction_factor < 0.05)
+# LIMPEZA DE 2026-08-25: duas expressoes foram REMOVIDAS deste arquivo porque
+# citavam parametros que nao existem mais no parameters.txt — peso_minimo,
+# reaction_factor (retirados em 12/08 com os pesos Ropke & Pisinger),
+# reheat_ativo, reheat_iters e tamanho_segmento. O irace avalia estas
+# expressoes contra a configuracao amostrada, entao nome inexistente vira erro
+# de avaliacao em R. Sobrou a unica regra cujos dois parametros seguem ativos.
 
-# Destruicao minima maior que a fracao aplicada em instancias pequenas
-# (toy_UFES tem ~40 aulas) tornaria fracao_destroy inoperante.
+# Destruicao minima maior que a fracao aplicada tornaria fracao_destroy
+# inoperante: com |A| = 65 (VIX_20232), fracao 0,09 da k = 6, e um piso de 9
+# passaria por cima da fracao em toda iteracao. Nas instancias reais |A| vai de
+# 65 a 94; a toy_UFES tem 16 aulas e serve apenas ao smoke test.
 (minimo_destroy > 8) & (fracao_destroy < 0.10)
-
-# Reheat mais frequente que o segmento de atualizacao de pesos: reaquece
-# antes de qualquer aprendizado dos operadores acontecer.
-(reheat_ativo == "1") & (reheat_iters < 300) & (tamanho_segmento > 200)

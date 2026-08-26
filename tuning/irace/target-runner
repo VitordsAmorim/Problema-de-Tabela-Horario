@@ -34,6 +34,21 @@ CONSTRUTIVO="${TT_IRACE_CONSTRUTIVO:-fo_gulosa_cpp}"
 SELECAO="${TT_IRACE_SELECAO:-selecao_reativa}"
 PY="${TT_PYTHON:-python3}"
 
+# Features adaptativas de Kiefer et al. (2017) que a versao-base declara
+# DESLIGADAS e que nao constam do pseudocodigo de referencia. Fixadas aqui em 0
+# (decisao de 2026-08-25), pelo mesmo motivo do mecanismo de selecao: o irace
+# sintoniza os PARAMETROS de um algoritmo fixo, nao decide QUAL algoritmo.
+# Sairam do parameters.txt junto com destroy_pct_inicial, destroy_delta e
+# penalidade_alpha. Reativar aqui exige reativa-las tambem no pseudocodigo.
+# Os dois switches sao passados DEPOIS de "$@" de proposito: o target_runner.py
+# usa parse_known_args, e um switch desconhecido pelo argparse antes do bloco de
+# posicionais (config_id, instance_id, seed, instancia) faz o parser jogar o
+# primeiro posicional em extras ("token inesperado (esperava --switch)").
+# Vindo depois, os posicionais ficam contiguos e a fixacao ainda tem a ultima
+# palavra sobre qualquer valor que o irace envie.
+DESTROY_LIMIT_DECRESCENTE=0
+PENALIDADE_ADAPTATIVA=0
+
 cd "${RAIZ}"
 
 exec "${PY}" "${AQUI}/target_runner.py" \
@@ -41,4 +56,6 @@ exec "${PY}" "${AQUI}/target_runner.py" \
     --tempo-max-s "${TEMPO}" \
     --construtivo "${CONSTRUTIVO}" \
     --selecao-operador "${SELECAO}" \
-    "$@"
+    "$@" \
+    --destroy-limit-decrescente "${DESTROY_LIMIT_DECRESCENTE}" \
+    --penalidade-adaptativa "${PENALIDADE_ADAPTATIVA}"

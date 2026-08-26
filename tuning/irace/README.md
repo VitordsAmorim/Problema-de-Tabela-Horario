@@ -35,12 +35,12 @@ tuning/irace/
 ├── target_runner.py                 ← avalia 1 config × 1 instância × 1 seed
 ├── aplicar_config.py                ← melhor config → TOML de override
 ├── instances/
-│   ├── train.txt                    ← instâncias do racing
+│   ├── train.txt                    ← instâncias do racing (2, temporal)
 │   └── test.txt                     ← instâncias de validação (nunca vistas)
 ├── PARAMETROS_IRACE.xlsx            ← catálogo dos parâmetros + orçamento
 ├── scenarios/
 │   ├── alns_proposto/               ← ÚNICO CENÁRIO ATIVO
-│   │   ├── parameters.txt           ← espaço de busca (18 parâmetros)
+│   │   ├── parameters.txt           ← espaço de busca (13 parâmetros)
 │   │   ├── scenario.txt             ← orçamento, racing, caminhos
 │   │   ├── default.txt              ← config atual do projeto como candidata
 │   │   └── forbidden.txt            ← combinações inválidas
@@ -191,9 +191,14 @@ camada de override por TOML já existe exatamente para este caso.
 
 ## 5. Decisões metodológicas embutidas (e que precisam ir para a dissertação)
 
-**Treino ≠ teste.** `train.txt` tem ALG_20232, ALG_20241 e VIX_20232;
-`test.txt` tem VIX_20241, ALG_20261 e CC_20262. Reportar desempenho no conjunto
-de treino é *overfitting de parâmetros* e não passa em revisão.
+**Treino ≠ teste, e a separação é temporal (revisto em 2026-08-25).** `train.txt`
+tem **ALG_20232 e VIX_20232** (semestre 2023/2, um par por campus), cada uma
+repetida 6× → 12 pares (instância, semente). `test.txt` tem **VIX_20241,
+ALG_20241 e ALG_20261** (semestres posteriores); CC_20262 segue comentada
+enquanto a instância estiver em construção. Sintonizar em 2023/2 e medir em
+2024/1 e 2026/1 é uma afirmação de generalização mais forte, e mais fácil de
+defender, do que um sorteio arbitrário de instâncias. Reportar desempenho no
+conjunto de treino é *overfitting de parâmetros* e não passa em revisão.
 
 **Default como candidata inicial.** Cada cenário injeta a configuração atual do
 projeto via `configurationsFile`. Isso garante que o irace nunca entregue algo
@@ -227,6 +232,18 @@ campanha de sintonia dele foi adiada.
 **Construtivo fixo.** Toda rodada parte de `fo_gulosa_cpp`. O objeto da sintonia
 é o ALNS; variar o construtivo confundiria os dois efeitos.
 
+**Features declaradas desligadas não são grau de liberdade do tuning
+(2026-08-25).** A versão-base declara desligadas as features adaptativas de
+Kiefer et al. (2017) ausentes do pseudocódigo de referência: reheat, taxa de
+resfriamento adaptativa, limite de destruição decrescente e penalidade
+adaptativa. As duas primeiras já estavam fora do espaço; as duas últimas ainda
+estavam dentro, o que permitia ao irace devolver uma configuração que **não
+corresponde ao algoritmo descrito nos pseudocódigos A1/A2**. Os dois
+interruptores passaram a ser fixados em 0 pelo `target-runner` e os 5 parâmetros
+saíram do `parameters.txt` (`destroy_limit_decrescente`, `destroy_pct_inicial`,
+`destroy_delta`, `penalidade_adaptativa`, `penalidade_alpha`). Reativar qualquer
+uma delas exige reativá-la também no pseudocódigo e no texto.
+
 ---
 
 ## 5b. Tamanho do espaço de busca
@@ -234,35 +251,77 @@ campanha de sintonia dele foi adiada.
 | Data | Parâmetros | `maxExperiments` | Parede @8 núcleos |
 |---|---|---|---|
 | versão inicial | 34 | 6.800 | 14,2 h |
-| **atual (2026-08-12)** | **18** | **3.600** | **7,5 h** |
+| 2026-08-12 | 18 | 3.600 | 7,5 h |
+| **atual (2026-08-25)** | **13** | **2.600** (a definir) | **5,4 h** |
 
-A redução veio de duas decisões registradas em
+A primeira redução veio de duas decisões registradas em
 `docs/divergencias_codigo_vs_pseudocodigo.md`: o mecanismo de seleção saiu do
 espaço (acima) e os 11 parâmetros dos pesos Ropke & Pisinger deixaram de ter
 efeito na versão-base — só rodam com `selecao_operador="roleta_pesos"`.
 Mantê-los seria sintonizar ruído: para qualquer valor, a FO sairia idêntica.
 
+A segunda tirou os 5 parâmetros das duas features declaradas desligadas (ver a
+seção 5). Como efeito colateral bem-vindo, `fracao_destroy` e
+`penalidade_nao_alocada` deixaram de ser condicionais e passaram a ser
+sintonizadas em **todas** as avaliações, o que aumenta a informação por
+experimento: das 13, apenas as duas do ramo da temperatura inicial são
+condicionais, então cada avaliação exercita 12 parâmetros.
+
+> **`maxExperiments` ainda está em 3.600 no `scenario.txt`.** A regra de bolso
+> 200 × parâmetros daria 2.600, e as horas de parede acima usam 60 s por
+> avaliação. O valor definitivo depende da decisão de orçamento, que segue
+> aberta (`docs/decisoes_abertas_2026-08-25.md`, D1 e D2). Manter 3.600 não é
+> erro: é mais racing do que a regra pede.
+
 ## 6. Limitações conhecidas — resolver antes da campanha final
 
-1. **Poucas instâncias (3 de treino).** O `train.txt` repete cada instância 6×
-   (o irace atribui uma seed diferente a cada ocorrência) para alimentar o
-   racing, mas isso mede robustez a seed, não generalização entre instâncias.
-   Saídas, em ordem de preferência:
-   - gerar instâncias sintéticas/perturbadas a partir das reais (variar nº de
-     turmas, salas, disponibilidade) — a base para isso já existe em
-     `scripts/gerar_instancia_cc_20262.py`;
-   - usar instâncias públicas **ITC-2007 / CB-CTT** (`comp01..comp21`, Udine),
-     que o `parser_ctt` já lê, como treino, mantendo as da UFES só no teste.
+1. **Poucas instâncias (2 de treino).** ⚠️ **LIMITAÇÃO ACEITA E DECLARADA**
+   (decisão de 2026-08-26). O `train.txt` repete cada instância 6× (o irace atribui uma
+   seed diferente a cada ocorrência) para alimentar o racing, mas isso mede robustez a
+   **semente**, não generalização entre **instâncias**: seis repetições da `ALG_20232`
+   continuam sendo a mesma grade. A limitação deve ser declarada na dissertação, junto
+   com o que a compensa: a separação treino/teste é **temporal** (sintoniza em 2023/2,
+   mede em 2024/1 e 2026/1), o que já é uma afirmação de generalização, e é a que se
+   sustenta com dado real.
 
-2. **Custo computacional.** 18 parâmetros → ~3.600 experimentos pela regra dos
-   200×. A 60 s cada, são ~60 h de CPU (~7,5 h de parede em 8 núcleos). Se
-   precisar reduzir mais, o caminho é fixar os parâmetros que a análise de
-   sensibilidade mostrar pouco sensíveis (ver `legacy/analise_sensibilidade/` e
-   `docs/analises.md`) — não cortar o orçamento por experimento.
+   As duas saídas descartadas, e por quê:
+   - **ITC-2007 / CB-CTT (`comp01..comp21`, Udine).** ⚠️ **Correção de 2026-08-26:** a
+     versão anterior deste texto afirmava que "o `parser_ctt` já lê" essas instâncias.
+     **É falso.** O parser reconhece só as seções do formato COMP-UFES (`CURSOS:`,
+     `SALAS:`, `LABS:`, `TURNOS:`, `CURRICULA:`, `AULAS_FIXAS:`, `INDISPONIBILIDADES:`,
+     `PESOS:`); o CB-CTT usa `COURSES:`, `ROOMS:`, `CURRICULA:`,
+     `UNAVAILABILITY_CONSTRAINTS:` e `END.`, e não tem laboratório, turno, aula fixa nem
+     pesos por campus. Usá-las exigiria um conversor e, pior, uma decisão sobre qual
+     conjunto de softs vale: as quatro do CB-CTT não são as seis do COMP-UFES.
+   - **Instâncias sintéticas perturbadas.** Exigiria escrever um gerador paramétrico. O
+     `scripts/gerar_instancia_cc_20262.py` constrói **uma** instância a partir de dados
+     reais da UFES, não é um gerador.
+
+   Contrapartida positiva do treino menor: menos pares por corrida significa que o
+   orçamento de cada iteração cobre **mais configurações**.
+
+2. **Custo computacional.** 13 parâmetros → ~2.600 experimentos pela regra dos
+   200×. A 60 s cada, são ~43 h de CPU (~5,4 h de parede em 8 núcleos); a 20 min
+   cada, ~867 h de CPU, o que é inviável e é a razão de a unidade e o valor do
+   orçamento continuarem em decisão. Se precisar reduzir mais, o caminho é fixar
+   os parâmetros que a análise de sensibilidade mostrar pouco sensíveis (ver
+   `legacy/analise_sensibilidade/` e `docs/analises.md`) — não cortar o orçamento
+   por experimento.
 
 3. **`toy_UFES` está fora do treino.** Ele é resolvido trivialmente (FO ≈ 5),
    então favoreceria configurações agressivas que não escalam. Serve só para
    smoke test.
+
+3b. **`ALG_20261` está no teste sem ter sido caracterizada.** Não está em
+   `config/experimento.toml`, não aparece na tabela de instâncias do
+   `CHANGELOG.md` nem do artigo e não tem log em `outputs/logs/runs/`. Rodar os
+   construtivos nela antes da campanha.
+
+3c. **O conjunto de teste tem 3 instâncias.** Melhor que as 2 anteriores, mas
+   ainda pouco para um teste de Friedman no confronto final. Com o treino fixado em
+   instâncias reais (item 1), o caminho honesto no confronto final é **reportar por
+   instância**, com média, desvio, melhor e pior sobre as sementes, sem afirmar
+   significância global a partir de 3 blocos.
 
 4. **`tempo_max_s` como orçamento torna o resultado dependente da máquina.**
    Registre o `manifesto.txt` (o `run_irace.sh` já grava host, commit e versões)

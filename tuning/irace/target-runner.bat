@@ -42,6 +42,14 @@ REM Mecanismo de selecao FIXADO (decisao de 2026-08-12): nao faz parte do espaco
 REM de busca. O irace sintoniza os PARAMETROS do metodo, nao ESCOLHE o metodo.
 if not defined TT_IRACE_SELECAO     set "TT_IRACE_SELECAO=selecao_reativa"
 
+REM Features adaptativas de Kiefer et al. (2017) que a versao-base declara
+REM DESLIGADAS e que nao constam do pseudocodigo de referencia. Fixadas em 0
+REM (decisao de 2026-08-25), pelo mesmo motivo do mecanismo de selecao.
+REM Sairam do parameters.txt junto com destroy_pct_inicial, destroy_delta e
+REM penalidade_alpha.
+set "TT_DESTROY_LIMIT_DECRESCENTE=0"
+set "TT_PENALIDADE_ADAPTATIVA=0"
+
 REM No Windows o executavel da venv e `python`; `python3` costuma ser o stub da
 REM Microsoft Store, que abre a loja em vez de rodar.
 if not defined TT_PYTHON            set "TT_PYTHON=python"
@@ -53,6 +61,8 @@ cd /d "%RAIZ%"
     --tempo-max-s "%TT_IRACE_TEMPO_MAX_S%" ^
     --construtivo "%TT_IRACE_CONSTRUTIVO%" ^
     --selecao-operador "%TT_IRACE_SELECAO%" ^
-    %*
+    %* ^
+    --destroy-limit-decrescente "%TT_DESTROY_LIMIT_DECRESCENTE%" ^
+    --penalidade-adaptativa "%TT_PENALIDADE_ADAPTATIVA%"
 
 exit /b %ERRORLEVEL%

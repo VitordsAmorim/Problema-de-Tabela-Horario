@@ -1492,6 +1492,12 @@ def alns_search(
     minimo_destroy: int = 3,
     # Subconjunto de destrutivos ativos (None = todos). Ver config.DESTROY_OPS_ATIVOS.
     destroy_ops_ativos: Optional[Sequence[str]] = None,
+    # Subconjunto de reparos ativos (None = todos). Simetrico a
+    # ``destroy_ops_ativos``; existe para a ANALISE DE SENSIBILIDADE por remocao
+    # um-a-um (leave-one-out) dos operadores, em scripts/sensibilidade_operadores.py.
+    # None preserva o comportamento historico: todos os reparos de
+    # REPAIR_OPERATOR_STATES entram na busca.
+    repair_ops_ativos: Optional[Sequence[str]] = None,
     # Modo de seleção de operadores. PADRÃO desde 2026-08-12: "selecao_reativa"
     # (seleção reativa do pseudocódigo aprovado). Alternativas para
     # comparação: "roleta_pesos" (Ropke & Pisinger 2006) | "uniforme".
@@ -1691,7 +1697,24 @@ def alns_search(
         if not _definicoes_destroy:
             raise ValueError("destroy_ops_ativos não selecionou nenhum operador válido.")
     operadores_destroy = _clonar_operadores(_definicoes_destroy)
-    operadores_repair = _clonar_operadores(REPAIR_OPERATOR_STATES)
+
+    # Mesma mecanica para os reparos (ver ``repair_ops_ativos``).
+    _definicoes_repair: Sequence[_OperatorState] = REPAIR_OPERATOR_STATES
+    if repair_ops_ativos is not None:
+        _ativos_r = set(repair_ops_ativos)
+        _validos_r = {op.nome_operador for op in REPAIR_OPERATOR_STATES}
+        _invalidos_r = sorted(_ativos_r - _validos_r)
+        if _invalidos_r:
+            raise ValueError(
+                "repair_ops_ativos contém nomes desconhecidos: "
+                f"{_invalidos_r}. Válidos: {sorted(_validos_r)}"
+            )
+        _definicoes_repair = [
+            op for op in REPAIR_OPERATOR_STATES if op.nome_operador in _ativos_r
+        ]
+        if not _definicoes_repair:
+            raise ValueError("repair_ops_ativos não selecionou nenhum operador válido.")
+    operadores_repair = _clonar_operadores(_definicoes_repair)
     _registrar_operadores_no_collector(operator_metrics, operadores_destroy)
     _registrar_operadores_no_collector(operator_metrics, operadores_repair)
 
