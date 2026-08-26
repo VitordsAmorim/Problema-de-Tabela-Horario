@@ -1,0 +1,14 @@
+instancia,operador,chamadas,aceitos,melhorias,taxa_melhora_pct,ganho_fo_total,ganho_fo_medio,peso_final
+ALG_20232,sobrecarga_professor_repair,27,17,8,29.63,310.0,38.75,7.486594
+ALG_20232,optativas_turno_repair,28,18,8,28.57,240.0,30.0,7.942014
+ALG_20232,2stage_mean_repair,17,10,5,29.41,175.0,35.0,2.874518
+ALG_20232,janelas_professor_repair,20,11,8,40.0,165.0,20.625,5.215416
+ALG_20232,greedy_noise_repair,30,18,3,10.0,150.0,50.0,5.443454
+ALG_20232,best_insertion_repair,14,9,4,28.57,80.0,20.0,6.765717
+ALG_20232,compactacao_curriculo_repair,28,17,7,25.0,60.0,8.5714,9.722984
+ALG_20232,2stage_best_repair,19,10,4,21.05,30.0,7.5,3.7
+ALG_20232,regret_repair,7,3,2,28.57,10.0,5.0,0.93918
+ALG_20232,regret_noise_repair,9,3,1,11.11,5.0,5.0,0.819642
+ALG_20232,2stage_best_noise_repair,12,6,0,0.0,0.0,0.0,3.50709
+ALG_20232,2stage_mean_noise_repair,12,5,0,0.0,0.0,0.0,4.0207
+ALG_20232,greedy_repair,11,0,0,0.0,0.0,0.0,0.64
