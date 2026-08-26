@@ -534,17 +534,10 @@ possuem 24/13 aulas fixas e 3/8 indisponibilidades; as \texttt{VIX}
 possuem 21/35 aulas fixas sem indisponibilidades explícitas.
 \end{table}
 
-%% ============================================================================
-%% PENDENTE (2026-08-25): a coluna $t$ da Tabela~\ref{tab:res_construtivos}
-%% ainda traz tempos medidos em VM Linux (2 vCPU, 3 GB), NAO no ambiente
-%% Windows declarado no paragrafo abaixo. FO, completude e viabilidade sao
-%% deterministicas com semente fixa e independem do ambiente: essas colunas
-%% estao corretas. Para fechar, executar no Windows
-%%     python -m timetable.cli --alns-variante nenhum --seed 42
-%% (leva segundos) e substituir SOMENTE a coluna $t$ pelos tempos de
-%% outputs/logs/runs/<instancia>.json, chave "tempos_s".
-%% Confirmar tambem a versao do Python declarada abaixo.
-%% ============================================================================
+%% Coluna $t$ medida no ambiente declarado abaixo (Windows), execucao
+%% 20260825_223257_267434_seed42, tempos de outputs/logs/runs/<instancia>.json,
+%% chave "tempos_s". FO, completude e viabilidade sao deterministicas com
+%% semente fixa e independem do ambiente.
 Os experimentos foram executados em máquina pessoal com processador Intel
 Core~i5-1334U, $16$\,GB de RAM, Windows~11, Python~3.11. Semente padrão: $42$.
 Parâmetro elite para C4: $\alpha = 0{,}5$. Reparo por explosão com
@@ -571,34 +564,34 @@ $|\mathcal{A}_{\text{ok}}|$ & $|\mathcal{A}_{\text{fail}}|$ &
 $t$ (s) & $\Delta f$ vs C1 \\
 \midrule
 \multirow{4}{*}{ALG\_20232}
-  & C1 & 15775 & 94 & 0 & 1{,}28 & ref. \\
-  & C2 & 14415 & 94 & 0 & 1{,}04 & $-8{,}6$\% \\
-  & C3 &  1635 & 94 & 0 & 2{,}58 & $-89{,}6$\% \\
-  & C4 &  2945 & 94 & 0 & 3{,}05 & $-81{,}3$\% \\
+  & C1 & 15775 & 94 & 0 & 0{,}91 & ref. \\
+  & C2 & 14415 & 94 & 0 & 0{,}73 & $-8{,}6$\% \\
+  & C3 &  1635 & 94 & 0 & 1{,}67 & $-89{,}6$\% \\
+  & C4 &  2945 & 94 & 0 & 1{,}57 & $-81{,}3$\% \\
 \midrule
 \multirow{4}{*}{ALG\_20241}
-  & C1 & 21785 & 79 & 0 & 0{,}89 & ref. \\
-  & C2 & 14975 & 79 & 0 & 1{,}04 & $-31{,}3$\% \\
-  & C3 &   400 & 79 & 0 & 1{,}75 & $-98{,}2$\% \\
-  & C4 &  1615 & 79 & 0 & 1{,}78 & $-92{,}6$\% \\
+  & C1 & 21785 & 79 & 0 & 0{,}82 & ref. \\
+  & C2 & 14975 & 79 & 0 & 1{,}21 & $-31{,}3$\% \\
+  & C3 &   400 & 79 & 0 & 1{,}79 & $-98{,}2$\% \\
+  & C4 &  1615 & 79 & 0 & 2{,}49 & $-92{,}6$\% \\
 \midrule
 \multirow{4}{*}{VIX\_20232}
-  & C1 &    63 & 65 & 0 & 1{,}06 & ref. \\
-  & C2 &   105 & 65 & 0 & 0{,}80 & $+66{,}7$\% \\
-  & C3 &    18 & 65 & 0 & 1{,}51 & $-71{,}4$\% \\
-  & C4 &    77 & 65 & 0 & 1{,}92 & $+22{,}2$\% \\
+  & C1 &    63 & 65 & 0 & 1{,}68 & ref. \\
+  & C2 &   105 & 65 & 0 & 1{,}48 & $+66{,}7$\% \\
+  & C3 &    18 & 65 & 0 & 3{,}19 & $-71{,}4$\% \\
+  & C4 &    77 & 65 & 0 & 3{,}07 & $+22{,}2$\% \\
 \midrule
 \multirow{4}{*}{VIX\_20241}
-  & C1 &    57 & 79 & 0 & 1{,}55 & ref. \\
-  & C2 &   141 & 79 & 0 & 1{,}06 & $+147{,}4$\% \\
-  & C3 &    22 & 79 & 0 & 1{,}84 & $-61{,}4$\% \\
-  & C4 &    92 & 79 & 0 & 2{,}47 & $+61{,}4$\% \\
+  & C1 &    57 & 79 & 0 & 1{,}51 & ref. \\
+  & C2 &   141 & 79 & 0 & 0{,}66 & $+147{,}4$\% \\
+  & C3 &    22 & 79 & 0 & 2{,}43 & $-61{,}4$\% \\
+  & C4 &    92 & 79 & 0 & 2{,}03 & $+61{,}4$\% \\
 \midrule
 \multirow{4}{*}{toy\_UFES}
   & C1 &    26 & 16 & 0 & 0{,}06 & ref. \\
-  & C2 &    45 & 16 & 0 & 0{,}04 & $+73{,}1$\% \\
-  & C3 &     6 & 16 & 0 & 0{,}09 & $-76{,}9$\% \\
-  & C4 &    18 & 16 & 0 & 0{,}09 & $-30{,}8$\% \\
+  & C2 &    45 & 16 & 0 & 0{,}10 & $+73{,}1$\% \\
+  & C3 &     6 & 16 & 0 & 0{,}18 & $-76{,}9$\% \\
+  & C4 &    18 & 16 & 0 & 0{,}13 & $-30{,}8$\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -657,11 +650,18 @@ A variante C4 situa-se como intermediária, com qualidade próxima a C3 e
 componente estocástico explorável em \textit{multi-start}.
 
 \subsubsection{Trade-off qualidade vs.\ tempo}
-Embora C3 exija avaliação completa da FO a cada candidato, o tempo
-absoluto é modesto: máximo $2{,}58$\,s em \texttt{ALG\_20232}, a maior
-instância. O construtivo mais caro do conjunto é C4 na mesma instância, com
-$3{,}05$\,s. Considerando a redução de até $98$\% na FO, o trade-off favorece
-amplamente C3 em qualquer cenário prático.
+Embora C3 exija avaliação completa da FO a cada candidato, o tempo absoluto é
+modesto: nenhuma configuração ultrapassa $3{,}2$\,s, e o máximo do conjunto é
+C3 em \texttt{VIX\_20232}, com $3{,}19$\,s. Considerando a redução de até
+$98$\% na FO, o trade-off favorece amplamente C3 em qualquer cenário prático.
+
+Vale notar que o custo não acompanha o número de aulas, e sim o tamanho do
+domínio de cada aula. A instância mais cara é \texttt{VIX\_20232}, com $65$
+aulas, e não \texttt{ALG\_20232}, com $94$: as instâncias \texttt{VIX} têm
+$|D|{\times}|P|{\times}|\mathcal{R}| = 5{\times}7{\times}8 = 280$ combinações
+período-sala contra $5{\times}6{\times}3 = 90$ das \texttt{ALG}. Como C3 avalia a
+FO em cada candidato viável, o esforço cresce com o domínio, não com a
+quantidade de aulas a alocar.
 
 \subsubsection{Formulação de janelas}
 Todos os resultados desta seção usam a V3, adotada como formulação única do

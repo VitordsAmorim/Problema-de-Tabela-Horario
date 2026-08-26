@@ -32,11 +32,25 @@ Fixado para evitar que as pendências abaixo sejam lidas fora de contexto:
 
 ## 1. Avaliação experimental
 
-- [ ] **[ALTA] Validar o cenário do irace pelo lado do R:**
-  `bash tuning/irace/bin/run_irace.sh alns_proposto --check`. Exige R e o pacote irace
-  instalados, então só roda na máquina do usuário. É o único trecho do encanamento ainda
-  não exercitado; o `smoke_test.py` cobre tudo menos a leitura do cenário pelo R.
-  *Origem: sessão de 2026-08-25.*
+- [ ] **[BLOQUEANTE] Instalar o R e o pacote irace na máquina do experimento.**
+  Verificado em 2026-08-26: `R --version` e `Rscript` **não existem** no PATH do Windows.
+  O irace **é** um pacote R; sem ele não há campanha de sintonia, e toda a infraestrutura
+  em `tuning/irace/` (montada desde 12/08) permanece inexecutável do lado do R. O
+  `smoke_test.py` valida o encanamento Python e passa, o que mascarou a ausência.
+
+      # 1. instalar o R para Windows (CRAN) e reabrir o terminal
+      # 2. instalar o pacote:
+      Rscript -e "install.packages('irace', repos='https://cloud.r-project.org')"
+      # 3. validar o cenário:
+      irace --scenario tuning/irace/scenarios/alns_proposto/scenario.txt `
+            --target-runner tuning/irace/target-runner.bat --check
+
+  Se o executável `irace` não entrar no PATH (comum no Windows, ele fica em
+  `<lib>/irace/bin/`), a via alternativa é
+  `Rscript -e "library(irace); irace_cmdline('...')"`.
+  Alternativa a avaliar, se instalar o R na máquina não for viável: rodar a campanha em
+  ambiente Linux, assumindo a troca de ambiente e declarando-a.
+  *Origem: sessão de 2026-08-26.*
 - [ ] **[ALTA] Rodar a triagem de sensibilidade e decidir os cortes.** O harness já existe
   (`scripts/sensibilidade_operadores.py`, criado em 26/08 e validado em smoke test). Falta
   executar e ler o resultado:
