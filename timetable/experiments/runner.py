@@ -1007,6 +1007,33 @@ def run_instance(
             for variante, res_variante in todos_resultados.items()
             for nome_c, info_c in res_variante.items()
         },
+        # ── Bloco ALNS (decisao D2 de 2026-08-25) ──────────────────────────
+        # O orcamento oficial e contado em TEMPO (tempo_max_s). O numero de
+        # iteracoes efetivamente executadas e uma grandeza OBSERVADA, nao um
+        # controle: registra-la aqui e o que permite reportar, na dissertacao,
+        # quantas iteracoes cabem no orcamento em cada instancia e em cada
+        # ambiente. Sem isso, a conversao entre as duas unidades so existiria
+        # no console.
+        "alns": {
+            f"{variante}_{nome_c}": {
+                "variante_janelas": variante,
+                "construtivo": nome_c,
+                "fo_antes": info_c["alns"]["fo_antes"],
+                "fo_depois": info_c["alns"]["fo_depois"],
+                "iteracoes": info_c["alns"]["iters"],
+                "aceitos": info_c["alns"]["aceitos"],
+                "melhorias_best": info_c["alns"]["melhorias_best"],
+                "tempo_s": info_c["alns"]["tempo_s"],
+                "iters_por_s": (
+                    info_c["alns"]["iters"] / info_c["alns"]["tempo_s"]
+                    if info_c["alns"]["tempo_s"]
+                    else None
+                ),
+            }
+            for variante, res_variante in todos_resultados.items()
+            for nome_c, info_c in res_variante.items()
+            if info_c.get("alns")
+        },
     }
     # nome do arquivo = nome da instancia (sobrescreve a cada run).
     # O run_id fica registrado dentro do proprio payload para rastreabilidade.
