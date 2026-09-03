@@ -19,11 +19,19 @@ Fixado para evitar que as pendências abaixo sejam lidas fora de contexto:
   `roleta_pesos` e `uniforme` permanecem no código, mas **não são executados nem
   sintonizados**.
 - **irace:** campanha de um único modo; `selecao_operador` está fora do espaço de busca.
-- **Espaço de busca:** **13 parâmetros**. As features que a versão-base declara desligadas
-  não são grau de liberdade do tuning: limite de destruição decrescente e penalidade
-  adaptativa são fixados em 0 pelo `target-runner`.
-- **Orçamento:** contado em **tempo**. Tuning a 60 s por avaliação, `maxExperiments = 3600`.
-  Avaliação final a até 20 min por rodada. Iterações registradas como grandeza observada.
+- **Espaço de busca:** **8 parâmetros** (era 13 até 31/08). As features que a versão-base
+  declara desligadas não são grau de liberdade do tuning: limite de destruição decrescente e
+  penalidade adaptativa são fixados em 0 pelo `target-runner`; em 2026-09-01 saíram
+  `selecao_reativa_b`, `selecao_reativa_delta`, `temperatura_inicial_modo` e
+  `temperatura_inicial`; em 2026-09-02 (D9) saíram `taxa_resfriamento` e
+  `temperatura_minima`, substituídos por `razao_declinio`, do qual os dois são derivados
+  pelo orçamento. Nenhum parâmetro condicional: as 8 declarações são exercitadas em todas as
+  avaliações.
+- **Orçamento:** contado em **iterações** desde 2026-09-01. Desde 2026-09-03 são **200 por
+  avaliação** (`TT_IRACE_ITERS`), com teto de segurança de **2400 s**. `maxExperiments = 2400`
+  (300 experimentos por parâmetro, **acima** dos 200 da regra de bolso pela primeira vez),
+  `mu = 20` e `firstTest = 10`. Parede calculada sobre custo medido: **~73 h**, sendo 69,1 h de
+  racing e 4,3 h de teste, ou seja três dias de máquina. Avaliação final a até 20 min por rodada.
 - **Instâncias:** o experimento roda sobre **4 instâncias reais**, duas de treino
   (`ALG_20232`, `VIX_20232`, ambas 2023/2) e duas de teste (`ALG_20241`, `VIX_20241`,
   2024/1). A separação é **temporal**. A `toy_UFES` não conta: serve só ao smoke test.
@@ -32,24 +40,126 @@ Fixado para evitar que as pendências abaixo sejam lidas fora de contexto:
 
 ## 1. Avaliação experimental
 
-- [ ] **[BLOQUEANTE] Instalar o R e o pacote irace na máquina do experimento.**
-  Verificado em 2026-08-26: `R --version` e `Rscript` **não existem** no PATH do Windows.
-  O irace **é** um pacote R; sem ele não há campanha de sintonia, e toda a infraestrutura
-  em `tuning/irace/` (montada desde 12/08) permanece inexecutável do lado do R. O
-  `smoke_test.py` valida o encanamento Python e passa, o que mascarou a ausência.
+- [ ] **[ALTA] Medir o SNR real do ALNS, em dois horizontes.** Script pronto:
+  `tuning/irace/bin/medir_snr.py`. **Rodar ANTES das 39 h da campanha**, porque é ela que
+  valida a hipótese sobre a qual o orçamento de 200 iterações foi decidido.
 
-      # 1. instalar o R para Windows (CRAN) e reabrir o terminal
-      # 2. instalar o pacote:
-      Rscript -e "install.packages('irace', repos='https://cloud.r-project.org')"
-      # 3. validar o cenário:
-      irace --scenario tuning/irace/scenarios/alns_proposto/scenario.txt `
-            --target-runner tuning/irace/target-runner.bat --check
+  ```
+  python tuning/irace/bin/medir_snr.py --parallel 6
+  ```
 
-  Se o executável `irace` não entrar no PATH (comum no Windows, ele fica em
-  `<lib>/irace/bin/`), a via alternativa é
-  `Rscript -e "library(irace); irace_cmdline('...')"`.
-  Alternativa a avaliar, se instalar o R na máquina não for viável: rodar a campanha em
-  ambiente Linux, assumindo a troca de ambiente e declarando-a.
+  Decompõe a FO em `configuração + semente + resíduo` e reporta
+  `SNR = sigma_config / sigma_residuo`, que é a mesma razão do eixo do piloto sintético,
+  portanto comparável à curva dele: SNR ≥ 0,5 o racing elimina, SNR = 0,25 ele colapsa.
+  Protocolo idêntico ao do `target_runner`, com um único `rng` alimentando construtivo e ALNS,
+  de modo que todas as configurações de uma semente partem da mesma solução inicial.
+
+  Padrão: 3 configurações contrastantes, 5 sementes, 2 instâncias de treino, horizontes 100 e
+  400. Custo estimado sobre os custos relativos medidos em 02/09 (frio 0,18x, default 1x,
+  quente 2,33x): **~2,5 h com `parallel = 6`**. A variante `--horizontes 100,200` custa ~1,5 h
+  mas dá contraste menor para detectar tendência. Não há teto de tempo aqui, de propósito:
+  medição truncada não serve, e a avaliação mais cara (canto quente em 400 iterações) deve
+  levar cerca de 50 min.
+
+  **Como decidir com o resultado.** Se o SNR crescer com o horizonte, o orçamento de 200
+  iterações está justificado e o gargalo passa a ser a velocidade do solver, ou seja o
+  profiling. Se não crescer, as 39 h respondem a pergunta errada e o problema está na função
+  objetivo ou no portfólio de operadores.
+
+  **Viés declarado no próprio script:** as 3 configurações são os dois cantos extremos mais o
+  default, não uma amostra do espaço, o que superestima o sinal. SNR baixo é conclusão segura;
+  SNR alto exige confirmar com amostra aleatória.
+
+  *Origem: piloto de calibração, `CHANGELOG.md` de 2026-09-03. Script validado de ponta a
+  ponta em 03/09 com horizonte curto.*
+- [ ] **[ALTA] Conferir o `avisos_orcamento.log` assim que a campanha terminar.** O teto
+  subiu de 600 para 2400 s em 2026-09-03, junto com o orçamento de 100 para 200 iterações, e
+  passou de 1,9x para 3,9x a média medida por avaliação. Se o arquivo no execDir tiver
+  **qualquer linha**, as avaliações receberam orçamento desigual e os resultados não são
+  comparáveis entre si: nesse caso o teto ainda está baixo e a campanha precisa ser refeita.
+  Na de 01/09 foram 31 linhas, 2,6% das avaliações, com mediana de 55 de 100 iterações.
+  *Origem: `20260901_114053/avisos_orcamento.log`; teto elevado em 2026-09-03.*
+- [ ] **[ALTA] Medir a vazão real com `parallel = 4` contra `parallel = 6`, e redimensionar a
+  parede.** **CORREÇÃO DE 2026-09-03, e o erro foi meu.** O item que estava aqui afirmava que
+  o modelo de custo do `scenario.txt` (190 a 200 s por avaliação) "não se reproduz", com base
+  em 306 s no `--check` de 01/09, 90 s no de 02/09 e 72 s em execução direta no Linux. **A
+  comparação era inválida**: o `--check` roda 3 jobs em 6 slots e a execução direta rodou um
+  processo sozinho, enquanto a campanha roda 6 processos disputando. Medido no log da
+  campanha real de 01/09, com `parallel = 6` e `iters = 100`:
+
+  | Iteração | Experimentos | Parede | s por avaliação |
+  |---|---|---|---|
+  | 1 | 240 | 4 h 58 min | 447 |
+  | 2 | 236 | 4 h 39 min | 426 |
+  | 3 | 237 | 2 h 03 min | 187 |
+  | 4 | 219 | 1 h 56 min | 192 |
+
+  Média ponderada: **316 s por avaliação**. O modelo do `scenario.txt` está certo para as
+  iterações 3 e 4 e é 2,3x otimista para as iterações 1 e 2. **A parede de 12 h é que está
+  errada:** foram 13,6 h para 932 dos 1200 experimentos, e ao mesmo ritmo os 1200 dariam
+  **17,5 h só de racing**, mais a fase de teste.
+
+  A queda de 447 para 187 s tem explicação compatível com a evidência: a iteração 1 amostra
+  uniformemente o espaço, onde há configurações caras, e as iterações seguintes concentram
+  nas elites, que são mais baratas. Os 31 cortes pelo teto estão todos nas iterações 1 e 2,
+  o que reforça a leitura. **Consequência para o item anterior e para o
+  `medir_custo_avaliacao.py`:** a deriva do custo ao longo da campanha ocorre na direção
+  FAVORÁVEL, e a média sobre amostra uniforme é um TETO da parede, não um piso, ao contrário
+  do que registrei em 02/09. Medir com `--parallel 6` e `--parallel 4`, comparar avaliações
+  por hora, e só então fixar `maxExperiments` e o teto.
+  *Origem: `20260901_114053/irace.stdout.log`, analisado em 2026-09-03.*
+- [ ] **[ALTA] Decidir o que fazer com a solução inicial inviável na fase de teste do
+  irace.** Medido em 2026-09-03: C3 completa a alocação em apenas **9 de 10 sementes** em
+  `ALG_20241`, que é instância de **teste**. O `target_runner` devolve
+  `CUSTO_INVIAVEL = 1e12` quando `hard_ok` é falso, e `hard_ok` fica falso com qualquer aula
+  não alocada. Se o ALNS não recuperar a aula que o construtivo deixou fora, a configuração
+  recebe 1e12 por motivo **alheio aos seus parâmetros**, e na fase de teste, com 10 linhas e
+  cerca de 12 elites, uma linha envenenada distorce a comparação final. Três saídas, em
+  ordem de preferência: (a) medir antes se o ALNS recupera, rodando as 10 sementes de
+  `ALG_20241` com o `default` e verificando `hard_ok` no fim, o que custa cerca de 15 min e
+  pode encerrar a questão; (b) trocar `CUSTO_INVIAVEL` por custo penalizado contínuo quando
+  a inviabilidade for só RF1, preservando a ordenação lexicográfica sem a descontinuidade;
+  (c) declarar a taxa de partida inviável junto com a tabela final. A opção (b) altera a
+  função de custo do tuning e não deve ser feita sem (a).
+  *Origem: medição de 2026-09-03; entrada no `CHANGELOG.md` da mesma data.*
+- [ ] **[MÉDIA] Conferir o artigo contra o limite de páginas da chamada do SBPO.** O PDF
+  commitado tem **13 páginas**. A Tabela 3 passou de 7 para 8 colunas e ganhou notas, a
+  Tabela 4 ganhou 4 colunas, e a prosa cresceu em cinco pontos: medido em uma compilação
+  comparativa (mesma cópia, com e sem as alterações, ambas sem os ambientes de algoritmo),
+  o artigo cresceu **1 página**. Se a chamada limitar a 12, é preciso compactar. Onde cortar
+  primeiro, sem perder informação: fundir as colunas `melhor` e `pior` da Tabela 3 em uma só
+  (`melhor / pior`), e mover as notas da tabela para o texto. Não cortar as colunas $n$ nem
+  $s$: são elas que sustentam a mudança de execução única para dez sementes.
+  *Origem: revisão de 2026-09-03.*
+- [ ] **[BAIXA] Remedir os tempos dos construtivos no ambiente declarado.** A Tabela 3 do
+  artigo perdeu a coluna de tempo por semente, porque as FO foram remedidas em Linux e os
+  tempos publicados são do Windows com a semente 42. O texto passou a citar apenas o teto
+  observado (3,19 s). Se quiser tempo médio sobre as 10 sementes, é preciso rodar a
+  varredura na máquina do experimento. Não bloqueia nada.
+  *Origem: revisão da Tabela 3 em 2026-09-03.*
+- [ ] **[MÉDIA] Declarar no texto que o orçamento em iterações não iguala trabalho.** Medido
+  em 02/09, com a mesma semente e 100 iterações em `VIX_20232`, o custo por avaliação vai de
+  13 s (canto frio, destruição mínima, `repair_k_regret = 2`) a 168 s (canto quente,
+  destruição máxima, `repair_k_regret = 8`): **fator de 13**. O racing compara qualidade sob
+  iterações iguais, mas o consumo de CPU por configuração é muito desigual, e configurações
+  caras não pagam por isso. A contrapartida já está declarada em prosa no cabeçalho de
+  `target_runner.py`; falta o número no texto da dissertação, e falta decidir se a unidade
+  ideal (número de avaliações da função objetivo, que exigiria um contador em
+  `timetable/evaluation/avaliador.py`) entra como trabalho futuro.
+  *Origem: medição de 2026-09-02.*
+- [ ] **[ALTA] Rodar o piloto do irace e conferir a saída.** O ambiente está pronto:
+  R 4.6.1 e irace 4.4.3 instalados, `--check` passando, cenário migrado para a série 4.x
+  (cinco defeitos corrigidos, registrados no `CHANGELOG.md`). O piloto não produz
+  configuração utilizável; ele exercita o encanamento completo R → `target-runner.bat` →
+  Python → JSON, que nunca rodou de ponta a ponta.
+
+      .\tuning\irace\bin\run_irace.ps1 alns_proposto -Check
+      .\tuning\irace\bin\run_irace.ps1 alns_proposto -Iters 10 -MaxExperiments 750
+
+  10 s por avaliação e 600 experimentos, cerca de 25 min de parede com `parallel = 4`.
+  Conferir ao fim: `manifesto.txt` com versões e caminho do `Rscript`, `irace.Rdata`
+  escrito dentro do execDir carimbado, e nenhuma avaliação com custo `1e12` (violação de
+  hard) nem `1e6` residual (aula não alocada) nas instâncias de treino, que são viáveis.
   *Origem: sessão de 2026-08-26.*
 - [ ] **[ALTA] Rodar a triagem de sensibilidade e decidir os cortes.** O harness já existe
   (`scripts/sensibilidade_operadores.py`, criado em 26/08 e validado em smoke test). Falta
@@ -81,6 +191,21 @@ Fixado para evitar que as pendências abaixo sejam lidas fora de contexto:
   (40 rodadas, 13,3 h de CPU, 3,3 h de parede em 4 processos). Se o sintonizado não vencer,
   o resultado é reportável: significa que os parâmetros ótimos dependem do orçamento.
   *Origem: sessão de 2026-08-26, decisão D1.*
+- [ ] **[ALTA] Definir a unidade de orçamento da validação de transferência, por causa da
+  D9.** `razao_declinio` deriva `beta = rho^(1/I)` do orçamento em **iterações**. Se a
+  validação rodar com orçamento de **tempo** (os 20 min do item acima), `I` é apenas o
+  limite nominal `iters` da config e a rodada pode não cumpri-lo: β sairia de um horizonte
+  que não se realiza e o declínio ficaria truncado, ou seja o cronograma medido não é o
+  cronograma sintonizado. Duas saídas: (a) rodar a validação com orçamento em iterações,
+  medindo antes quantas iterações caberiam em 20 min por instância, o que preserva a
+  derivação e mantém a comparação pareada; (b) manter tempo e declarar que, nessa rodada, o
+  declínio é parcial, o que enfraquece a leitura do resultado. **Recomendação: (a)**, porque
+  a unidade em iterações já foi adotada em 2026-09-01 justamente para tirar o escalonador do
+  meio da medição, e mudar de unidade entre sintonia e avaliação reintroduz o problema.
+  Note que este item **não** é criado pela D9: a invariância ao horizonte do `rho` é o que
+  torna a transferência possível de argumentar; com um β absoluto o descasamento existiria e
+  seria pior, apenas invisível.
+  *Origem: contrapartida declarada da decisão D9, `CHANGELOG.md` de 2026-09-02.*
 - [ ] **[MÉDIA] Teste de significância agregado no conjunto de teste — ADIADO.** A tabela
   final reporta **por instância** (média, desvio, melhor, pior, gap sobre as sementes). O
   teste agregado entre instâncias entra quando o conjunto de teste crescer, o que depende
@@ -114,6 +239,15 @@ Fixado para evitar que as pendências abaixo sejam lidas fora de contexto:
 
 ## 2. Redação e consistência com os pseudocódigos
 
+- [ ] **[MÉDIA] Compilar a dissertação e conferir as duas seções inseridas em 2026-09-02**:
+  "Sintonia automática de parâmetros" (`ch2-literatura.tex`) e "Calibração dos parâmetros"
+  (`ch4-avaliacao.tex`). Os capítulos 2 e 4 eram esqueletos do template (`Texto.`), então as
+  seções entraram como primeiro conteúdo e a numeração e o encaixe com o resto do capítulo
+  ainda não foram verificados. Conferir também se o `abntex2cite` renderiza `ribeiro:25` e
+  `lopez-ibanez:16` (entradas novas em `bibliografia.bib`, com `\textordmasculine` no
+  `booktitle`). O fechamento da seção de `ch4` depende do desfecho da D9: há uma
+  `NOTA DE REDACAO` no arquivo apontando isso.
+  *Origem: reunião com os professores, 2026-09-02.*
 - [ ] **[ALTA] Separar os dois esquemas de adaptação na redação**, sem misturar
   terminologia: (a) FO média por operador, com $P_i = (1/M_i)^{\delta} / \sum_j$, estilo
   GRASP reativo, pseudocódigo A1 — **é o que está em uso**; (b) recompensa $\sigma$
@@ -158,6 +292,16 @@ Fixado para evitar que as pendências abaixo sejam lidas fora de contexto:
 
 ## 4. Higiene e versionamento
 
+- [ ] **[BAIXA] Varredura de travessões no repositório.** Preferência de escrita do projeto:
+  não usar travessão nem meia-risca como pausa, em nenhum contexto (documento, código,
+  comentário). Já limpos em 26/08: os dois launchers do irace, `scenario.txt` e
+  `parameters.txt` do `alns_proposto`. Restam ocorrências em `tuning/irace/` (`aplicar_config.py`,
+  `extrair_melhor.R`, `smoke_test.py`, os arquivos de instância), em `docs/` e no LaTeX do
+  artigo. A troca é por vírgula, dois-pontos, parênteses ou ponto, e **exige julgamento caso
+  a caso**, então não vale automatizar em varredura cega; no LaTeX é preciso distinguir
+  travessão de pausa de `---` tipográfico intencional. Fazer num commit isolado, sem misturar
+  com mudança de conteúdo, para o diff ficar revisável.
+  *Origem: sessão de 2026-08-26.*
 - [ ] **[BAIXA] Decidir o destino dos artefatos versionados em `outputs/`.** O `git status`
   mostra `outputs/analises/*.csv` e `outputs/config_snapshot_ultimo.json` como modificados,
   ou seja, estão no índice apesar de o `.gitignore` tentar excluir `outputs/`. Decidir se
