@@ -539,7 +539,8 @@ possuem 21/35 aulas fixas sem indisponibilidades explícitas.
 %% chave "tempos_s". FO, completude e viabilidade sao deterministicas com
 %% semente fixa e independem do ambiente.
 Os experimentos foram executados em máquina pessoal com processador Intel
-Core~i5-1334U, $16$\,GB de RAM, Windows~11, Python~3.11. Semente padrão: $42$.
+Core~i5-1334U, $16$\,GB de RAM, Windows~11, Python~3.11. Sementes: $42$ a $51$, dez por
+configuração estocástica.
 Parâmetro elite para C4: $\alpha = 0{,}5$. Reparo por explosão com
 $d_{\max} = \infty$. Todas as execuções usam a formulação \textbf{V3} de
 janelas.
@@ -550,78 +551,106 @@ com \textit{commit hash} Git, SHA-256 das instâncias e parâmetros utilizados.
 
 A Tabela~\ref{tab:res_construtivos} compara os quatro construtivos sob a
 formulação V3 de janelas, única adotada neste trabalho
-(Seção~\ref{sec:janelas}).
+(Seção~\ref{sec:janelas}). Três dos quatro são estocásticos: C2 sorteia
+uniformemente entre os candidatos viáveis, C4 sorteia dentro do grupo elite, e
+C3, embora determinístico no critério de escolha, desempata aleatoriamente
+entre candidatos de mesmo impacto na FO, empate frequente em tabela-horário.
+Os três são, por isso, reportados sobre dez sementes, com média, desvio, melhor
+e pior; apenas C1 aparece em execução única. O tempo de construção não é
+reportado por semente: no ambiente declarado, com a semente $42$, nenhuma
+execução ultrapassou $3{,}19$\,s.
 
 \begin{table}[h]
 \centering
 \small
-\caption{Resultados dos construtivos (formulação V3 de janelas, semente $42$)}
+\setlength{\tabcolsep}{4pt}
+\caption{Resultados dos construtivos sobre $10$ sementes ($42$ a $51$),
+formulação V3 de janelas}
 \label{tab:res_construtivos}
-\begin{tabular}{llrrrrr}
+\begin{tabular}{llrrrrrr}
 \toprule
-\textbf{Instância} & \textbf{Constr.} & $f(\sigma)$ &
-$|\mathcal{A}_{\text{ok}}|$ & $|\mathcal{A}_{\text{fail}}|$ &
-$t$ (s) & $\Delta f$ vs C1 \\
+\textbf{Instância} & \textbf{Constr.} & $n$ & $\bar{f}(\sigma)$ & $s$ &
+\textbf{melhor} & \textbf{pior} & $\Delta\bar{f}$ vs C1 \\
 \midrule
 \multirow{4}{*}{ALG\_20232}
-  & C1 & 15775 & 94 & 0 & 0{,}91 & ref. \\
-  & C2 & 14415 & 94 & 0 & 0{,}73 & $-8{,}6$\% \\
-  & C3 &  1635 & 94 & 0 & 1{,}67 & $-89{,}6$\% \\
-  & C4 &  2945 & 94 & 0 & 1{,}57 & $-81{,}3$\% \\
+  & C1 & $1$ & 15775 & det. & 15775 & 15775 & ref. \\
+  & C2 & $9$ & 14351{,}1 & 1769{,}0 & 11430 & 17115 & $-9{,}0$\% \\
+  & C3 & $10$ & 1766{,}0 & 328{,}8 & 1465 & 2665 & $-88{,}8$\% \\
+  & C4 & $9$ & 4783{,}3 & 1331{,}0 & 2945 & 6690 & $-69{,}7$\% \\
 \midrule
 \multirow{4}{*}{ALG\_20241}
-  & C1 & 21785 & 79 & 0 & 0{,}82 & ref. \\
-  & C2 & 14975 & 79 & 0 & 1{,}21 & $-31{,}3$\% \\
-  & C3 &   400 & 79 & 0 & 1{,}79 & $-98{,}2$\% \\
-  & C4 &  1615 & 79 & 0 & 2{,}49 & $-92{,}6$\% \\
+  & C1 & $1$ & 21785 & det. & 21785 & 21785 & ref. \\
+  & C2 & $9$ & 11766{,}1 & 2318{,}3 & 8200 & 14975 & $-46{,}0$\% \\
+  & C3 & $9$ & 657{,}8 & 678{,}9 & 250 & 2435 & $-97{,}0$\% \\
+  & C4 & $3$ & 3036{,}7 & 1231{,}2 & 1615 & 3755 & $-86{,}1$\% \\
 \midrule
 \multirow{4}{*}{VIX\_20232}
-  & C1 &    63 & 65 & 0 & 1{,}68 & ref. \\
-  & C2 &   105 & 65 & 0 & 1{,}48 & $+66{,}7$\% \\
-  & C3 &    18 & 65 & 0 & 3{,}19 & $-71{,}4$\% \\
-  & C4 &    77 & 65 & 0 & 3{,}07 & $+22{,}2$\% \\
+  & C1 & $1$ & 63 & det. & 63 & 63 & ref. \\
+  & C2 & $10$ & 114{,}7 & 8{,}5 & 102 & 129 & $+82{,}1$\% \\
+  & C3 & $10$ & 21{,}3 & 3{,}2 & 16 & 26 & $-66{,}2$\% \\
+  & C4 & $10$ & 79{,}0 & 6{,}1 & 72 & 91 & $+25{,}4$\% \\
 \midrule
 \multirow{4}{*}{VIX\_20241}
-  & C1 &    57 & 79 & 0 & 1{,}51 & ref. \\
-  & C2 &   141 & 79 & 0 & 0{,}66 & $+147{,}4$\% \\
-  & C3 &    22 & 79 & 0 & 2{,}43 & $-61{,}4$\% \\
-  & C4 &    92 & 79 & 0 & 2{,}03 & $+61{,}4$\% \\
+  & C1 & $1$ & 57 & det. & 57 & 57 & ref. \\
+  & C2 & $10$ & 138{,}7 & 12{,}6 & 113 & 155 & $+143{,}3$\% \\
+  & C3 & $10$ & 19{,}2 & 3{,}1 & 15 & 25 & $-66{,}3$\% \\
+  & C4 & $10$ & 99{,}8 & 6{,}9 & 92 & 112 & $+75{,}1$\% \\
 \midrule
 \multirow{4}{*}{toy\_UFES}
-  & C1 &    26 & 16 & 0 & 0{,}06 & ref. \\
-  & C2 &    45 & 16 & 0 & 0{,}10 & $+73{,}1$\% \\
-  & C3 &     6 & 16 & 0 & 0{,}18 & $-76{,}9$\% \\
-  & C4 &    18 & 16 & 0 & 0{,}13 & $-30{,}8$\% \\
+  & C1 & $1$ & 26 & det. & 26 & 26 & ref. \\
+  & C2 & $10$ & 42{,}6 & 5{,}6 & 38 & 57 & $+63{,}8$\% \\
+  & C3 & $10$ & 9{,}0 & 2{,}5 & 6 & 14 & $-65{,}4$\% \\
+  & C4 & $10$ & 22{,}8 & 4{,}4 & 14 & 28 & $-12{,}3$\% \\
 \bottomrule
 \end{tabular}
-\end{table}
 
 \subsection{Aulas Não Alocadas}
 
 A Tabela~\ref{tab:res_explosao} resume a completude da alocação por
-instância (o padrão é idêntico para os quatro construtivos).
+instância e construtivo. O padrão \textbf{não} é idêntico entre eles: em
+\texttt{ALG\_20241}, C4 completa a alocação em apenas $3$ das $10$ sementes.
+
+\smallskip
+\footnotesize
+\textit{Notas:} estatísticas calculadas apenas sobre as execuções
+\textbf{viáveis}, isto é, com todas as aulas alocadas; $n$ é o número dessas
+execuções entre as $10$ sementes, e a Tabela~\ref{tab:res_explosao} traz as
+taxas. Soluções incompletas foram excluídas porque sua FO \emph{soft} é
+artificialmente menor, já que aula não alocada não viola restrição flexível.
+C1 é determinístico, verificado com desvio nulo nas $10$ sementes, e por isso
+aparece com $n = 1$. $\Delta\bar{f}$ compara as médias.
+\end{table}
 
 \begin{table}[h]
 \centering
 \small
-\caption{Completude da alocação por instância (idêntica para C1--C4)}
+\caption{Taxa de alocação completa por instância e construtivo, em $10$ sementes}
 \label{tab:res_explosao}
-\begin{tabular}{lrrl}
+\begin{tabular}{lrrrrr}
 \toprule
-\textbf{Instância} & $|\mathcal{A}|$ & $|\mathcal{A}_{\text{fail}}|$ &
-\textbf{Hard OK?} \\
+\textbf{Instância} & $|\mathcal{A}|$ & \textbf{C1} & \textbf{C2} &
+\textbf{C3} & \textbf{C4} \\
 \midrule
-toy\_UFES   & 16 & 0 & \checkmark \\
-ALG\_20232  & 94 & 0 & \checkmark \\
-ALG\_20241  & 79 & 0 & \checkmark \\
-VIX\_20232  & 65 & 0 & \checkmark \\
-VIX\_20241  & 79 & 0 & \checkmark \\
+toy\_UFES & 16 & $10/10$ & $10/10$ & $10/10$ & $10/10$ \\
+ALG\_20232 & 94 & $10/10$ & $9/10$ & $10/10$ & $9/10$ \\
+ALG\_20241 & 79 & $10/10$ & $9/10$ & $9/10$ & $3/10$ \\
+VIX\_20232 & 65 & $10/10$ & $10/10$ & $10/10$ & $10/10$ \\
+VIX\_20241 & 79 & $10/10$ & $10/10$ & $10/10$ & $10/10$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Nas cinco instâncias, todos os construtivos produzem soluções completas e
-viáveis, com a explosão recuperando as falhas pontuais do MRV.
+Nas três instâncias menores, todos os construtivos produzem soluções
+completas e viáveis em todas as sementes, com a explosão recuperando as falhas
+pontuais do MRV. Nas duas instâncias \texttt{ALG} o resultado depende do
+construtivo e da semente. A falha é sempre de uma ou duas aulas, e a
+verificação das violações mostra que decorre exclusivamente de RF1, aula não
+alocada, nunca de conflito entre as aulas já alocadas. O caso mais sensível é
+C4 em \texttt{ALG\_20241}, com $7$ das $10$ sementes deixando uma aula fora:
+como C4 sorteia dentro de um grupo elite de tamanho $\alpha = 0{,}5$, ele
+ocupa cedo posições que o MRV precisaria manter livres, e a explosão nem sempre
+recupera. O construtivo adotado como entrada das metaheurísticas é C3, que
+completa $10/10$ em \texttt{ALG\_20232} e $9/10$ em \texttt{ALG\_20241}.
 
 Uma versão anterior deste experimento registrava $4$ e $6$ aulas não alocadas
 em \texttt{VIX\_20232} e \texttt{VIX\_20241}, em todas as configurações
@@ -638,11 +667,17 @@ antes de ser evidência de limitação do algoritmo.
 \subsection{Discussão}
 
 \subsubsection{Qualidade dos construtivos}
-A variante \textbf{C3 (FO Gulosa)} produz consistentemente a menor FO em
-todas as instâncias: redução de $89{,}6$\% em \texttt{ALG\_20232},
-$98{,}2$\% em \texttt{ALG\_20241}, $71{,}4$\% em \texttt{VIX\_20232},
-$61{,}4$\% em \texttt{VIX\_20241} e $76{,}9$\% em \texttt{toy\_UFES},
-sempre em relação ao \textit{baseline} C1. Enquanto C1 estima o impacto
+A variante \textbf{C3 (FO Gulosa)} produz a menor FO média em todas as
+instâncias. A redução sobre o \textit{baseline} C1, em média sobre as sementes
+viáveis, é de $88{,}8$\% em \texttt{ALG\_20232} (desvio $2{,}1$ p.p.),
+$97{,}0$\% em \texttt{ALG\_20241} ($3{,}1$ p.p.), $66{,}2$\% em
+\texttt{VIX\_20232} ($5{,}1$ p.p.), $66{,}3$\% em \texttt{VIX\_20241}
+($5{,}4$ p.p.) e $65{,}4$\% em \texttt{toy\_UFES} ($9{,}8$ p.p.). A vantagem
+não depende de sorte: a menor redução observada em qualquer semente de qualquer
+instância é de $46{,}2$\%, na \texttt{toy\_UFES}, e nas quatro instâncias reais
+o pior caso é $56{,}1$\%. As duas instâncias \texttt{VIX} produzem médias
+praticamente iguais, $66{,}2$\% e $66{,}3$\%, apesar de diferirem em número de
+aulas e de currículos. Enquanto C1 estima o impacto
 \textbf{indireto} sobre vizinhos (LCV), C3 avalia o impacto \textbf{direto}
 sobre a FO, capturando preferências como compactação de currículo e janelas
 do professor já durante a construção.
@@ -652,8 +687,9 @@ componente estocástico explorável em \textit{multi-start}.
 \subsubsection{Trade-off qualidade vs.\ tempo}
 Embora C3 exija avaliação completa da FO a cada candidato, o tempo absoluto é
 modesto: nenhuma configuração ultrapassa $3{,}2$\,s, e o máximo do conjunto é
-C3 em \texttt{VIX\_20232}, com $3{,}19$\,s. Considerando a redução de até
-$98$\% na FO, o trade-off favorece amplamente C3 em qualquer cenário prático.
+C3 em \texttt{VIX\_20232}, com $3{,}19$\,s. Considerando reduções médias de
+$65$\% a $97$\% na FO, o trade-off favorece amplamente C3 em qualquer cenário
+prático.
 
 Vale notar que o custo não acompanha o número de aulas, e sim o tamanho do
 domínio de cada aula. A instância mais cara é \texttt{VIX\_20232}, com $65$
@@ -672,8 +708,10 @@ V1 e V2 permanecem no texto como contraste conceitual.
 
 \subsubsection{Limites do construtivo isolado}
 Com os dados corrigidos, o construtivo com explosão resolve integralmente as
-cinco instâncias, e o limite deixa de ser a viabilidade e passa a ser a
-qualidade. A diferença entre C1 e C3 mostra o quanto a FO ainda depende da
+cinco instâncias em todas as sementes quando se usa C1 ou C3, com a exceção de
+uma semente de C3 em \texttt{ALG\_20241}, e o limite deixa de ser a viabilidade
+e passa a ser a qualidade. Para C4 em \texttt{ALG\_20241} a viabilidade ainda é
+limitante, o que reforça a escolha de C3 como entrada da fase de melhoria. A diferença entre C1 e C3 mostra o quanto a FO ainda depende da
 ordem de inserção: a decisão gulosa por menor impacto imediato não antecipa o
 efeito sobre alocações futuras, e nenhuma das quatro variantes revisita
 decisões já tomadas. Fechar essa lacuna exige uma fase de melhoria capaz de
@@ -794,7 +832,13 @@ A Tabela~\ref{tab:tabu_alns_params} reúne os parâmetros padrão. A
 vizinhança amostrada com $N=1000$ candidatos equilibra exploração e custo
 em instâncias de porte moderado; tenure $\theta=12$ é suficiente para
 evitar ciclos curtos sem bloquear movimentos legítimos
-\citep{glover:90}.
+\citep{glover:90}. Os valores da tabela são os \emph{defaults} do projeto,
+ainda não sintonizados: a calibração automática por \emph{iterated racing}
+\citep{lopez-ibanez:16} está prevista como etapa seguinte, com separação
+temporal entre as instâncias usadas na sintonia e as usadas na avaliação.
+O protocolo tem precedente próximo em \citet{ribeiro:25}, que calibram por
+irace os parâmetros de um \emph{Simulated Annealing} híbrido com \emph{Iterated
+Local Search} para um problema de tabela-horário de jogos.
 
 \begin{table}[h]
 \centering
@@ -836,21 +880,23 @@ da UFES, acompanhadas de um mecanismo de reparo por explosão e
 de uma formulação para a restrição de compactação do professor, discutida
 frente a duas alternativas. Os
 experimentos sobre cinco instâncias reais mostraram que: (i)~a variante
-C3 (FO Gulosa) reduz a penalidade soft em até $98{,}2$\% sobre o
-\textit{baseline} C1; (ii)~a formulação V3 da restrição de janelas é a
+C3 (FO Gulosa) reduz a penalidade soft, em média sobre dez sementes, entre
+$65{,}4$\% e $97{,}0$\% sobre o \textit{baseline} C1, conforme a instância; (ii)~a formulação V3 da restrição de janelas é a
 semanticamente defensável entre as três, por não penalizar o isolamento
 inevitável do dia de aula única; e (iii)~a explosão resolve completamente as
-$5$ instâncias, restando como limite a qualidade da solução, e não a
-viabilidade, o que motiva as fases de melhoria global.
+$5$ instâncias com o construtivo adotado, restando como limite a qualidade da
+solução, e não a viabilidade, o que motiva as fases de melhoria global; a
+exceção é C4 em \texttt{ALG\_20241}, viável em $3$ das $10$ sementes.
 
 Como trabalhos futuros, prevê-se a integração das soluções construtivas
 com as metaheurísticas descritas na Seção~\ref{sec:melhoria}: Busca
 Tabu \citep{glover:90} com diversificação por \textit{Ruin-and-Recreate}
 \citep{ropke:06} e ALNS adaptativo \citep{pisinger:10}. A avaliação
 comparativa quantificará o ganho marginal obtido pela fase de refinamento
-sobre cada uma das quatro soluções construtivas. Adicionalmente,
-será incorporada análise estatística (médias e intervalos de confiança
-sobre múltiplas sementes) para os construtivos estocásticos C2 e C4.
+sobre cada uma das quatro soluções construtivas. A análise
+estatística sobre múltiplas sementes, incorporada nesta versão para C2, C3 e
+C4, será estendida às soluções refinadas, com teste não paramétrico pareado
+entre a solução construtiva e a solução pós-melhoria.
 
 \section*{Agradecimentos}
 

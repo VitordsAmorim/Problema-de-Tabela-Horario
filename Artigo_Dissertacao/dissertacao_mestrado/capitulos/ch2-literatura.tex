@@ -6,3 +6,54 @@
 \label{sec-literatura}
 
 Texto.
+
+% =============================================================================
+% Secao adicionada em 2026-09-02. Origem: reuniao com os professores da UFES,
+% que apontaram a necessidade de justificar tipo e intervalo de cada parametro
+% entregue ao irace, e indicaram Ribeiro et al. (2025) como referencia.
+% =============================================================================
+\section{Sintonia automática de parâmetros}
+\label{sec-literatura-irace}
+
+Metaheurísticas expõem parâmetros cujo efeito depende da instância e do
+orçamento computacional disponível, o que torna a calibração manual difícil de
+defender e de reproduzir. O pacote irace \cite{lopez-ibanez:16} implementa
+\emph{iterated racing}: configurações candidatas são avaliadas sobre uma
+sequência de instâncias e eliminadas por teste estatístico não paramétrico à
+medida que perdem para as demais, de modo que o orçamento de experimentos se
+concentra nas sobreviventes. Cada parâmetro é declarado por nome, tipo e
+domínio, e é essa declaração que define o espaço de busca do procedimento.
+
+\citeonline{ribeiro:25} aplicam o irace a um algoritmo híbrido \emph{Iterated
+Local Search} com \emph{Simulated Annealing} para o Problema de Tabela-Horário
+de Jogos da Superliga Brasileira de Voleibol, calibrando seis parâmetros: a
+taxa de resfriamento $\beta$, o número de soluções vizinhas geradas por nível
+de temperatura $N_v$, a temperatura inicial $T_{inicial}$ e três
+multiplicadores da quantidade de execuções dos movimentos de perturbação, com
+a temperatura final fixada em $0{,}01$. Entre os trabalhos identificados, é o
+mais próximo desta dissertação na conjunção de três aspectos: trata um problema
+de tabela-horário, usa \emph{Simulated Annealing} como critério de aceitação e
+declara explicitamente o tipo e o intervalo de cada parâmetro submetido ao
+irace, o que permite comparação direta com as escolhas feitas aqui.
+
+Duas ressalvas delimitam o que se reaproveita daquele trabalho. A primeira é de
+escopo: dos seis parâmetros, apenas os do \emph{Simulated Annealing} têm
+contraparte no método proposto nesta dissertação, pois os três multiplicadores
+de perturbação são específicos dos movimentos sobre tabelas de jogos (troca de
+ordem entre rodadas, inversão de mando de campo e permutação de times entre
+rodadas), sem análogo no CB-CTT. A segunda é de tipo: $N_v$ e $T_{inicial}$ são
+declarados como parâmetros \emph{categóricos} sobre grades finitas, embora
+sejam grandezas numéricas ordenadas e de efeito monotônico. O modelo de
+amostragem do irace trata cada nível de um parâmetro categórico como um valor
+independente de uma distribuição discreta, sem noção de vizinhança, ao contrário
+do que faz com parâmetros reais e inteiros, cuja amostragem se concentra em
+torno dos valores observados nas configurações elite \cite{lopez-ibanez:16}.
+Declarar uma grandeza ordenada como categórica descarta, portanto, a informação
+de ordem que o procedimento usaria para refinar o domínio.
+
+Nesta dissertação, cada parâmetro é declarado com o tipo que corresponde à sua
+natureza no código: inteiro para contagens, real para grandezas contínuas, e
+categórico apenas para rótulos sem ordem, como nomes de operadores. A cobertura
+de domínios que se estendem por ordens de magnitude, motivo plausível para a
+adoção de grades discretas, é obtida por \emph{escala logarítmica} sobre um
+domínio contínuo, recurso previsto no próprio irace, em vez de discretização.
