@@ -212,17 +212,23 @@ scripts/          # utilitários avulsos
 > (`DPTMAT_prof_01`, `DPTMAT_prof_02`, …) e a **fixação de sala** das 4 aulas em
 > conflito foi removida (mantendo o horário). Com isso ambas ficaram viáveis
 > (VIX_20232: 65/65; VIX_20241: 79/79, `hard_ok=True`). Detalhe e justificativa em
-> [`docs/analises/conflito_vix.md`](docs/analises/conflito_vix.md).
+> [`docs/analises.md`, seção "Conflito das instâncias VIX"](docs/analises.md).
 
 ## Documentação
 
-- **`docs/CONTINUACAO_PROJETO.md`** — estado atual do projeto e próximos passos (comece por aqui).
-- **`docs/roteiro_dissertacao.md`** — roteiro para a dissertação.
+- **`docs/PENDENCIAS.md`** — **comece por aqui.** Fonte única do trabalho em aberto, com o
+  escopo da versão-base (§0) e a ordem de execução com as dependências (§0.1).
+- **`docs/decisoes.md`** — registro das decisões do projeto, abertas (D10 a D13) e fechadas
+  (D1 a D9), com as alternativas descartadas e o ponteiro para o `CHANGELOG.md`.
+- **`docs/CONTINUACAO_PROJETO.md`** — handoff e estado do código. As seções 0.1 em diante
+  descrevem julho de 2026; para o estado corrente valem os dois arquivos acima.
+- **`docs/roteiro_dissertacao.md`** — roteiro da dissertação: contribuição, perguntas de
+  pesquisa, protocolo experimental e estrutura do texto.
 - **`docs/alns.md`** — mecânica consolidada do ALNS (operadores, parâmetros, seleção).
 - **`docs/guias/`** — explicações de componentes: `construtivos.md`, `arquitetura.md`, e o **`catalogo_alns.xlsx`** (referência dos 16 destrutivos, 11 reparos, softs e variantes de janela).
-- **`docs/analises/`** — avaliações pontuais: `conflito_vix.md` (inviabilidade das instâncias VIX — diagnóstico **e correção aplicada**), `auditoria_alns.md`, `nota_sensibilidade.md`.
+- **`docs/analises.md`** — avaliações pontuais, consolidadas num arquivo: auditoria do ALNS, conflito das instâncias VIX (inviabilidade, diagnóstico **e** correção aplicada) e a nota sobre a análise de sensibilidade. As três eram arquivos separados em `docs/analises/`, que não existe mais.
 - **`docs/referencias/`** — artigos e trabalhos de base (Kiefer 2017, ERI-ES 2024, TCC Souza).
-- **`CHANGELOG.md`** — registro de decisões metodológicas.
+- **`CHANGELOG.md`** — registro histórico, com o porquê e os números de cada decisão.
 
 ## Testes
 

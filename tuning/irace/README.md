@@ -193,11 +193,14 @@ bash tuning/irace/bin/run_irace.sh alns_proposto --check
 TT_IRACE_TEMPO_MAX_S=10 bash tuning/irace/target-runner \
     1 1 42 data/instances/toy_UFES.ctt --fracao-destroy 0.2 --minimo-destroy 3
 
-# 2. piloto curto: reduza maxExperiments para ~300 no scenario.txt e rode
-bash tuning/irace/bin/run_irace.sh alns_proposto 30 4
+# 2. piloto curto (o orcamento e -Iters; 750 e o PISO com mu=20 e firstTest=10)
+#    No bash o maxExperiments nao tem sobreposicao por linha de comando: use o .ps1
+#    ou edite o scenario.txt e reverta depois.
+bash tuning/irace/bin/run_irace.sh alns_proposto 600 6
 
-# 3. campanha real (tempo_max_s=60 por rodada, 8 processos paralelos)
-bash tuning/irace/bin/run_irace.sh alns_proposto 60 8
+# 3. campanha real: orcamento em ITERACOES desde 2026-09-01, nao em tempo.
+#    O 2400 abaixo e o TETO DE SEGURANCA em segundos, nao o orcamento.
+TT_IRACE_ITERS=200 bash tuning/irace/bin/run_irace.sh alns_proposto 2400 6
 
 # 4. extrai resultados
 Rscript tuning/irace/bin/extrair_melhor.R \
@@ -222,14 +225,22 @@ default `python`, wrapper `target-runner.bat`, irace chamado por
 `Rscript -e "irace_cmdline(...)"` e `--log-file` recebendo só o nome do arquivo.
 
 ```powershell
-.\tuning\irace\bin\run_irace.ps1 alns_proposto -Check      # valida o encanamento
-.\tuning\irace\bin\run_irace.ps1 alns_proposto             # campanha, 60 s/rodada
-.\tuning\irace\bin\run_irace.ps1 alns_proposto 120 8       # 120 s/rodada, 8 processos
+.\tuning\irace\bin\run_irace.ps1 alns_proposto -Check                       # valida o encanamento
+.\tuning\irace\bin\run_irace.ps1 alns_proposto -Iters 10 -MaxExperiments 750  # piloto (750 e o piso)
+.\tuning\irace\bin\run_irace.ps1 alns_proposto -Parallel 6                    # campanha
+.\tuning\irace\bin\run_irace.ps1 alns_proposto -Recuperar auto                # retoma a ultima
+.\tuning\irace\bin\run_irace.ps1 alns_proposto -Verboso                       # sem filtro de saida
 ```
 
 O manifesto gravado pelo launcher PowerShell traz, além do que o bash grava, o sistema
-operacional e o número de CPUs lógicos, que importam porque o orçamento é contado em
-tempo.
+operacional e o número de CPUs lógicos. Desde 2026-09-01 o orçamento é contado em
+**iterações**, e o tempo entra só como teto de segurança, mas o número de CPUs continua
+importando: ele determina a parede e, com ela, quantos experimentos cabem no dia.
+
+> **Atenção ao `-Parallel`.** Os dois launchers passam `--parallel` **sempre**, com default
+> **4**, e no irace a linha de comando sobrepõe o `scenario.txt`, que declara `parallel = 6`.
+> Sem `-Parallel 6` explícito a campanha roda com 4 processos. Defeito registrado no
+> `docs/PENDENCIAS.md`, a resolver antes da campanha.
 
 O passo 5 **não toca em `timetable/solver/config.py`**. Aquele arquivo guarda os
 defaults de referência (inclusive os do artigo SBPO); sobrescrevê-lo apagaria a
@@ -275,8 +286,11 @@ solver `timetable/solver/alns_sbpo.py` continua intacto e em produção — só 
 campanha de sintonia dele foi adiada.
 
 **Orçamento fica fora do espaço de busca.** `iters`, `tempo_max_s` e
-`max_iters_sem_melhoria` não são sintonizados — são o *budget*, fixado via
-`--tempo-max-s`. Sintonizá-los faria o irace simplesmente escolher "rodar mais".
+`max_iters_sem_melhoria` não são sintonizados: são o *budget*, fixado por ambiente
+(`TT_IRACE_ITERS`, `TT_IRACE_TEMPO_MAX_S`). Sintonizá-los faria o irace simplesmente escolher
+"rodar mais". Desde 2026-09-01 a unidade é **iterações** (200 por avaliação desde 03/09), e o
+tempo entra como teto de segurança (2400 s), não como orçamento: o tempo tornava o resultado
+dependente da máquina e da carga.
 
 **Construtivo fixo.** Toda rodada parte de `fo_gulosa_cpp`. O objeto da sintonia
 é o ALNS; variar o construtivo confundiria os dois efeitos.
@@ -297,11 +311,20 @@ uma delas exige reativá-la também no pseudocódigo e no texto.
 
 ## 5b. Tamanho do espaço de busca
 
-| Data | Parâmetros | `maxExperiments` | Parede @8 núcleos |
+| Data | Parâmetros | `maxExperiments` | Parede |
 |---|---|---|---|
-| versão inicial | 34 | 6.800 | 14,2 h |
-| 2026-08-12 | 18 | 3.600 | 7,5 h |
-| **atual (2026-08-25)** | **13** | **2.600** (a definir) | **5,4 h** |
+| versão inicial | 34 | 6.800 | 14,2 h @8 núcleos (estimada) |
+| 2026-08-12 | 18 | 3.600 | 7,5 h @8 núcleos (estimada) |
+| 2026-08-25 | 13 | 3.600 | 5,4 h @8 núcleos (estimada) |
+| 2026-09-01 | 9 | 1.200 | 13,6 h medidas para 932 experimentos, campanha descartada |
+| **atual (2026-09-03)** | **8** | **2.400** | **~73 h**, calculadas sobre 316 s por avaliação medidos |
+
+As paredes das três primeiras linhas eram **estimativas** sobre um custo por avaliação que
+nunca se confirmou. O custo real, medido no log da campanha de 01/09 com `parallel = 6` e
+`iters = 100`, foi de 447, 426, 187 e 192 s por avaliação nas quatro iterações do racing,
+média ponderada de **316 s**. A queda ao longo da campanha é explicada: a iteração 1 amostra
+o espaço uniformemente, onde há configurações caras, e as seguintes concentram nas elites,
+mais baratas.
 
 A primeira redução veio de duas decisões registradas em
 `docs/divergencias_codigo_vs_pseudocodigo.md`: o mecanismo de seleção saiu do
@@ -313,16 +336,17 @@ A segunda tirou os 5 parâmetros das duas features declaradas desligadas (ver a
 seção 5). Como efeito colateral bem-vindo, `fracao_destroy` e
 `penalidade_nao_alocada` deixaram de ser condicionais e passaram a ser
 sintonizadas em **todas** as avaliações, o que aumenta a informação por
-experimento: das 13, apenas as duas do ramo da temperatura inicial são
-condicionais, então cada avaliação exercita 12 parâmetros.
+experimento. **Situação em 2026-09-03: nenhum parâmetro condicional.** Os dois do ramo da
+temperatura inicial (`temperatura_inicial_modo` e `temperatura_inicial`) saíram do espaço em
+01/09, e as 8 declarações restantes são exercitadas em todas as avaliações.
 
-> **`maxExperiments` ainda está em 3.600 no `scenario.txt`.** A regra de bolso
-> 200 × parâmetros daria 2.600, e as horas de parede acima usam 60 s por
-> avaliação. O valor definitivo depende da decisão de orçamento, que segue
-> aberta (`docs/decisoes_abertas_2026-08-25.md`, D1 e D2). Manter 3.600 não é
-> erro: é mais racing do que a regra pede.
+> **`maxExperiments` está em 2.400 (2026-09-03).** Com 8 parâmetros, são **300 experimentos
+> por parâmetro**, acima dos 200 da regra de bolso pela primeira vez no projeto. A decisão de
+> orçamento que estava aberta foi fechada: ver D1 e D2 em [`docs/decisoes.md`](../../docs/decisoes.md),
+> com as revisões posteriores listadas lá. O piso do irace com `mu = 20` e `firstTest = 10` é
+> 750, medido em 03/09; abaixo disso ele recusa a rodada.
 
-## 6. Limitações conhecidas — resolver antes da campanha final
+## 6. Limitações conhecidas, a resolver antes da campanha final
 
 1. **Poucas instâncias (2 de treino).** ⚠️ **LIMITAÇÃO ACEITA E DECLARADA**
    (decisão de 2026-08-26). O `train.txt` repete cada instância 6× (o irace atribui uma
@@ -330,8 +354,15 @@ condicionais, então cada avaliação exercita 12 parâmetros.
    **semente**, não generalização entre **instâncias**: seis repetições da `ALG_20232`
    continuam sendo a mesma grade. A limitação deve ser declarada na dissertação, junto
    com o que a compensa: a separação treino/teste é **temporal** (sintoniza em 2023/2,
-   mede em 2024/1 e 2026/1), o que já é uma afirmação de generalização, e é a que se
-   sustenta com dado real.
+   mede em 2024/1), o que já é uma afirmação de generalização, e é a que se
+   sustenta com dado real. A `ALG_20261` (2026/1) **saiu** do conjunto de teste em
+   2026-08-26, decisão D6, por inviabilidade medida.
+
+   **Correção de 2026-09-03 sobre o que as 12 linhas significam.** As 12 linhas do
+   `train.txt` **não** são o teto de blocos do racing: com `deterministic = FALSE` e
+   `sampleInstances = TRUE` o irace **estende** a sequência (instância, semente) além do
+   arquivo, e na campanha de 01/09 usou os IDs de instância 1 a 19. Quem fixa quantos blocos
+   uma configuração recebe é o `mu`, não a contagem de linhas.
 
    As duas saídas descartadas, e por quê:
    - **ITC-2007 / CB-CTT (`comp01..comp21`, Udine).** ⚠️ **Correção de 2026-08-26:** a
@@ -349,46 +380,70 @@ condicionais, então cada avaliação exercita 12 parâmetros.
    Contrapartida positiva do treino menor: menos pares por corrida significa que o
    orçamento de cada iteração cobre **mais configurações**.
 
-2. **Custo computacional.** 13 parâmetros → ~2.600 experimentos pela regra dos
-   200×. A 60 s cada, são ~43 h de CPU (~5,4 h de parede em 8 núcleos); a 20 min
-   cada, ~867 h de CPU, o que é inviável e é a razão de a unidade e o valor do
-   orçamento continuarem em decisão. Se precisar reduzir mais, o caminho é fixar
-   os parâmetros que a análise de sensibilidade mostrar pouco sensíveis (ver
-   `legacy/analise_sensibilidade/` e `docs/analises.md`) — não cortar o orçamento
-   por experimento.
+2. **Custo computacional.** Situação em 2026-09-03: 8 parâmetros, `maxExperiments = 2400`,
+   ou 300 experimentos por parâmetro. Sobre os **316 s por avaliação medidos** (não
+   estimados), são ~211 h de CPU e **~73 h de parede** com 6 processos, das quais 69,1 h de
+   racing e 4,3 h de teste. Três dias de máquina. Se precisar reduzir, o caminho é fixar os
+   parâmetros que a análise de sensibilidade mostrar pouco sensíveis (ver
+   `legacy/analise_sensibilidade/` e `docs/analises.md`), **não** cortar o orçamento por
+   avaliação: o piloto de calibração de 03/09 mostrou que o racing só elimina quando a razão
+   sinal/ruído é suficiente, e encurtar a avaliação piora essa razão.
 
 3. **`toy_UFES` está fora do treino.** Ele é resolvido trivialmente (FO ≈ 5),
    então favoreceria configurações agressivas que não escalam. Serve só para
    smoke test.
 
-3b. **`ALG_20261` está no teste sem ter sido caracterizada.** Não está em
-   `config/experimento.toml`, não aparece na tabela de instâncias do
-   `CHANGELOG.md` nem do artigo e não tem log em `outputs/logs/runs/`. Rodar os
-   construtivos nela antes da campanha.
+3b. **`ALG_20261`: caracterizada e retirada (2026-08-26).** O item anterior pedia rodar os
+   construtivos nela antes da campanha. Foi feito: a instância se mostrou **inviável**, com
+   FO 1e12 em 3 sementes de 20 min, e saiu do conjunto de teste pela decisão D6. Voltar ao
+   experimento depende de três perguntas à coordenação, listadas no `docs/PENDENCIAS.md`.
 
-3c. **O conjunto de teste tem 3 instâncias.** Melhor que as 2 anteriores, mas
-   ainda pouco para um teste de Friedman no confronto final. Com o treino fixado em
+3c. **O conjunto de teste tem 2 instâncias** (`ALG_20241` e `VIX_20241`), depois da saída da
+   `ALG_20261`. É pouco para um teste de Friedman no confronto final. Com o treino fixado em
    instâncias reais (item 1), o caminho honesto no confronto final é **reportar por
-   instância**, com média, desvio, melhor e pior sobre as sementes, sem afirmar
-   significância global a partir de 3 blocos.
+   instância**, com média, desvio, melhor, pior e gap sobre as sementes, sem afirmar
+   significância global a partir de 2 blocos. Decisão D7.
 
-4. **`tempo_max_s` como orçamento torna o resultado dependente da máquina.**
-   Registre o `manifesto.txt` (o `run_irace.sh` já grava host, commit e versões)
-   e rode a campanha inteira no mesmo hardware. Alternativa mais robusta para
-   reprodutibilidade: usar `iters` como orçamento em vez de tempo.
+4. **Unidade do orçamento: resolvido em 2026-09-01.** O item anterior apontava que
+   `tempo_max_s` como orçamento torna o resultado dependente da máquina e da carga, e
+   recomendava iterações. Foi adotado: o orçamento por avaliação é `TT_IRACE_ITERS` (200 desde
+   03/09) e o tempo ficou como **teto de segurança** (2400 s). Continua valendo registrar o
+   `manifesto.txt` e rodar a campanha inteira no mesmo hardware.
+
+   **Contrapartida declarada:** orçamento em iterações **não** iguala trabalho. Medido em
+   02/09, com a mesma semente e 100 iterações na `VIX_20232`, o custo por avaliação vai de
+   13 s (canto frio) a 168 s (canto quente), um fator de 13. O racing compara qualidade sob
+   iterações iguais, e configurações caras não pagam por isso. A unidade ideal seria o número
+   de avaliações da função objetivo, o que exigiria um contador em
+   `timetable/evaluation/avaliador.py`; está listado como trabalho futuro no
+   `docs/PENDENCIAS.md`.
+
+5. **Se o teto de segurança cortar avaliações, a campanha não é comparável.** O
+   `target_runner` grava uma linha no `avisos_orcamento.log` do execDir sempre que uma
+   avaliação bate o teto antes de completar as iterações. Na campanha de 01/09, com teto de
+   600 s, foram 31 linhas, 2,6% das avaliações, com mediana de 55 de 100 iterações. O teto
+   subiu para 2400 s em 03/09, o que dá 3,9x a média medida por avaliação, mas **conferir o
+   arquivo ao fim da campanha é obrigatório**: qualquer linha significa orçamento desigual
+   entre avaliações.
 
 ---
 
-## 7. Adicionar ao `.gitignore`
+## 7. O que fica fora do controle de versão (feito em 2026-09-03)
 
-Os resultados da campanha são artefatos pesados; versione apenas a configuração.
+Os resultados da campanha são artefatos pesados: em 03/09 a pasta tinha 7,7 MB em 222
+arquivos, 6 MB deles só de pilotos. A regra já está no `.gitignore` da raiz (linha 73):
 
 ```gitignore
-# ---------- irace ----------
 outputs/tuning/
-tuning/irace/**/*.Rdata
-tuning/irace/**/*.stdout.log
+config/experimento_tuned_*.toml
 ```
+
+O TOML gerado pelo `aplicar_config.py` também ficou fora, e por um motivo que não é peso: ele
+carrega o orçamento e a lista de instâncias **daquela** campanha, e versionar um TOML de
+campanha antiga é a forma mais fácil de rodar a avaliação final com a configuração errada.
+Regenerar após cada campanha. Os dois `.gitkeep` que dão o esqueleto de
+`outputs/tuning/irace/` continuam rastreados, porque ignore não desrastreia arquivo que já
+está no índice.
 
 Já `tuning/irace/scenarios/`, `tuning/irace/instances/` e os scripts **devem**
 ser versionados — são eles que tornam a campanha reproduzível.

@@ -326,39 +326,46 @@ viabilidade (`hard_ok=True`) → menos `nao_alocadas` → menor `FO`.
 
 ---
 
-## 6. Pendências e próximos passos
+## 6. Pendências: onde elas ficam
 
-> Handoff completo do estado atual e da retomada: [`docs/CONTINUACAO_PROJETO.md`](CONTINUACAO_PROJETO.md).
+**Este arquivo não tem mais backlog** (desde 2026-09-03). A lista "Próximos passos
+(jul/2026)" que ficava aqui era o terceiro de quatro backlogs paralelos do repositório, e
+tinha itens entregues havia semanas. Trabalho em aberto fica **só** em
+[`PENDENCIAS.md`](PENDENCIAS.md); decisões, em [`decisoes.md`](decisoes.md); o histórico com o
+porquê de cada mudança, no `CHANGELOG.md`.
 
-Próximos passos (jul/2026), em ordem de prioridade:
+**O que a lista de julho pedia e já foi entregue**, conferido contra o código em 2026-09-03:
 
-- [x] **Novos reparos soft-específicos** (mesmo estilo do subpacote `reparos/`; nenhum reparo genérico cobre esses objetivos):
-  `janelas_professor_repair` (soft `janelas_professor`, peso 50) e
-  `optativas_turno_repair` (soft `optativas_turno`, peso 100) — **feito** (~01/07/2026).
-  Ainda pendente (baixa prioridade): `estabilidade_horario_repair`, `estabilidade_sala_repair` (peso 5;
-  este último já parcialmente coberto pelo estágio 2 do 2-stage).
-- [x] **CSV por reparo** (espelho do CSV de destrutivos) para avaliar genéricos × soft-específicos — **feito** (`experiments/reparos_stats.py`; `outputs/analises/reparos/`).
-- [x] **Aba de avaliação no Excel** a partir dos CSVs (ranking de eficiência por operador) — **feito**
-  (~01/07/2026), mas **removido em 15/07/2026** na limpeza de artefatos: a planilha
-  não era consumida; os CSVs de `outputs/analises/{destrutivos,reparos}/` são a fonte.
-- [ ] ⏸️ **ADIADO (2026-08-13) — Comparar os 3 modos de seleção** (`roleta_pesos` ×
-  `uniforme` × `selecao_reativa`) sob mesmo tempo/seed, múltiplas sementes e testes
-  não-paramétricos (Wilcoxon / Friedman+Nemenyi). Fora do escopo atual: a versão-base
-  trabalha só com `selecao_reativa`. Protocolo preservado em
-  [`comparacao_modos_selecao.md`](comparacao_modos_selecao.md).
-- [ ] **GRASP com α reativo no construtivo** (`fo_elite` com α reativo) — módulo `selecao_reativa_search` + hook.
-- [ ] Avaliar descontinuar `unassigned_focused_destroy` (quase sempre cai no plano B).
+| Item de julho | Onde está hoje |
+|---|---|
+| Operador `regret-k repair` (k=2,3) | Implementado e **sintonizado**: `repair_k_regret`, domínio inteiro (2, 8) no `parameters.txt` |
+| Ruído no repair (noised greedy / noised regret) | Implementado e sintonizado: `repair_noise_insercao` (0,0 a 0,20) e `repair_noise_prioridade` (1 a 12) |
+| Operador `Shaw/related destroy` | Implementado: `related_destroy`, na lista de 16 destrutivos de `alns_destroy_ops.py` |
+| Novos reparos soft-específicos | `janelas_professor_repair` e `optativas_turno_repair` entregues em ~01/07 |
+| CSV por reparo | `experiments/reparos_stats.py`, saída em `outputs/analises/reparos/` |
+| Tuning por Plackett-Burman ou Latin Hypercube | **Superado pela sintonia por irace** (iterated racing), decidido em 25/08. O papel de triagem de fatores que aqueles desenhos teriam fica com o harness de sensibilidade (`scripts/sensibilidade_operadores.py`) |
 
-Curto prazo (do `analises.md (seção Auditoria do ALNS)` §5, prioridade média/baixa):
+**O que foi migrado para o `PENDENCIAS.md`**, com a ressalva de cada um registrada lá:
+aleatorização de `k` por iteração entre `[k_min, k_max]` (hoje `k` é determinístico dado
+`|s|`), restart ao best global após N iterações sem melhora, otimização do `deepcopy` por
+backup preguiçoso, GRASP com α reativo no construtivo (`percentual_elite` reativo), e os dois
+reparos soft-específicos restantes (`estabilidade_horario_repair`,
+`estabilidade_sala_repair`).
 
-- [ ] Operador `regret-k repair` (k=2,3).
-- [ ] Operador `Shaw/related destroy` (afinidade por professor/currículo/dia).
-- [ ] Ruído no repair (noised greedy / noised regret).
-- [ ] Aleatorização de `k` entre `[k_min, k_max]`.
-- [ ] Mecanismo de *restart* ao best global após N iters sem melhora.
-- [ ] Otimização do `deepcopy` (lazy backup).
-- [ ] Zerar `reward_reject` ou justificar o valor positivo (canônico = 0).
+**O que ficou estacionado, e por quê:**
 
-Tuning de parâmetros (não implementado, ver `analises.md (seção Auditoria do ALNS)` §6):
+- **Comparar os 3 modos de seleção** (`roleta_pesos`, `uniforme`, `selecao_reativa`): adiado
+  em 2026-08-13, porque a versão-base roda só `selecao_reativa`. Protocolo completo
+  preservado em [`comparacao_modos_selecao.md`](comparacao_modos_selecao.md).
+- **Zerar o `reward_reject` ou justificar o valor positivo** (hoje 0,5, contra 0 no
+  canônico de Ropke e Pisinger): o parâmetro pertence ao esquema de pesos por recompensa
+  $\sigma$, que é o modo `roleta_pesos`, **desligado na versão-base**. Enquanto a comparação
+  entre modos estiver adiada, o valor não afeta nenhum resultado reportado. Retomar junto com
+  o item acima, não antes.
+- **Descontinuar o `unassigned_focused_destroy`** ("quase sempre cai no plano B"): não se
+  decide por argumento. A triagem de sensibilidade mede a contribuição de cada operador e
+  responde; item em `PENDENCIAS.md`.
 
-- [ ] Plackett-Burman / Latin Hype
+> **Nota:** este arquivo estava truncado no meio da última linha da seção antiga ("Latin
+> Hype"), o que sugere edição interrompida em algum momento. O conteúdo perdido, se havia
+> algum além do nome do desenho experimental, não foi recuperado.

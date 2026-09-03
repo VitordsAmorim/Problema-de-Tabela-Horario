@@ -1,4 +1,4 @@
-# Roteiro da dissertação — ALNS para o COMP-UFES
+# Roteiro da dissertação: ALNS para o COMP-UFES
 
 > Guia de execução (PPGI/UFES). Consolida os próximos passos para transformar o
 > projeto num texto de mestrado defensável. Baseado em: artigo ERI-ES 2024
@@ -8,6 +8,13 @@
 >
 > Escrito em ~jul/2026. Complementa `docs/CONTINUACAO_PROJETO.md` (estado do
 > código) e `docs/alns.md` (mecânica do ALNS).
+>
+> **Este arquivo é narrativa, não backlog** (desde 2026-09-03). O checklist de fases que
+> ficava na §3 foi aposentado: ele era o segundo de quatro backlogs paralelos do repositório e
+> boa parte dele já estava feita ou vencida. Trabalho em aberto fica **só** em
+> [`PENDENCIAS.md`](PENDENCIAS.md); decisões, abertas e fechadas, em
+> [`decisoes.md`](decisoes.md). Aqui ficam a contribuição, as perguntas de pesquisa, o
+> protocolo e a estrutura do texto.
 
 ---
 
@@ -48,10 +55,14 @@ Boa parte da infraestrutura já existe (não precisa reconstruir):
 
 - Formulação **COMP-UFES**: 8 restrições fortes (RFt1–8) e 6 fracas (RFc1–6), com
   pesos ajustáveis por campus (ERI-ES 2024).
-- **5 instâncias** reais no padrão ITC: toy_UFES, ALG_20232, ALG_20241, VIX_20232,
-  VIX_20241.
+- **Instâncias no padrão ITC:** 4 reais no experimento, `ALG_20232` e `VIX_20232` de
+  2023/2 (treino) contra `ALG_20241` e `VIX_20241` de 2024/1 (teste), separação temporal;
+  mais a `toy_UFES`, sintética, que serve só ao smoke test. Fora do experimento:
+  `ALG_20261`, inviável, e `CC_20262`, sem salas nem laboratórios informados.
 - **ALNS proposto** (`timetable/solver/alns.py`): 16 destruições + 11 reparos,
-  aceitação SA, pesos adaptativos (R&P 2006), critério de parada híbrido.
+  aceitação SA com cronograma derivado da razão de declínio (decisão D9), seleção reativa de
+  operadores, critério de parada híbrido. O esquema de pesos de Ropke e Pisinger segue no
+  código, mas **não é o mecanismo da versão-base**.
 - **Seleção de operadores** (`SELECAO_OPERADOR`): `selecao_reativa` é o **método
   da versão-base**; `roleta_pesos` e `uniforme` seguem implementados como
   tratamentos de comparação **adiados** (ver `comparacao_modos_selecao.md`).
@@ -60,65 +71,33 @@ Boa parte da infraestrutura já existe (não precisa reconstruir):
   (`outputs/analises/{destrutivos,reparos}/`).
 - **Reprodutibilidade:** seeds, `config_snapshot`, hashes de instância.
 
-Pendências de método já mapeadas em `docs/CONTINUACAO_PROJETO.md` §5: comparar os
-3 modos de seleção; GRASP-α no construtivo; avaliar descontinuar
-`unassigned_focused_destroy`.
+Pendências de método, todas em [`PENDENCIAS.md`](PENDENCIAS.md): comparar os 3 modos de
+seleção (adiado, protocolo preservado em `comparacao_modos_selecao.md`); GRASP-α no
+construtivo; avaliar descontinuar `unassigned_focused_destroy`, que a triagem de
+sensibilidade responde empiricamente.
 
 ---
 
-## 3. Roteiro priorizado (checklist)
+## 3. Roteiro: estado das fases
 
-### Fase 0 — Fechar o que está solto (curto)
+O checklist que ficava aqui foi aposentado em 2026-09-03. O que sobrou dele em aberto está em
+[`PENDENCIAS.md`](PENDENCIAS.md), com a ordem e as dependências na seção 0.1 daquele arquivo.
+Abaixo fica só o estado de cada fase, para leitura do roteiro.
 
-- [ ] Rodar `toy_UFES` ponta a ponta após a renomeação `"proposto"` e confirmar CSVs.
-- [ ] Commitar o trabalho pendente (reparos, instrumentação, avaliação, renomeação).
-- [ ] Semear um `tests/` mínimo (smoke test do `alns_search`; unit dos reparos).
+| Fase | Estado em 2026-09-03 |
+|---|---|
+| 0. Fechar o que está solto | **Concluída.** Renomeação para "proposto" feita, suíte de testes existe e está verde (31 passed, 1 xfailed), commits em dia (`cd430f0` a `a1a6f6d`). |
+| 1. Análise de sensibilidade sobre o ALNS de produção | **Harness pronto** (`scripts/sensibilidade_operadores.py`), execução pendente. A triagem roda só no treino, porque altera o algoritmo (decisão D8). |
+| 2. Campanha experimental | **Redesenhada.** O fator "3 modos de seleção" saiu: a versão-base roda só `selecao_reativa` (decisão de 2026-08-13). Sobra o fator dos reparos soft-específicos, e a campanha do irace é o evento principal. |
+| 3. Análise estatística | **Definida:** Wilcoxon pareado para dois métodos; Friedman com pós-teste só se o comparativo entre os 3 modos for retomado. Teste agregado entre instâncias adiado (decisão D7). |
+| 4. Calibração de parâmetros | **Em andamento.** irace 4.4.3 instalado, cenário validado, encanamento exercitado, orçamento e teste calibrados por piloto. Falta rodar as ~73 h da campanha, e antes dela a medição de SNR que valida o desenho. |
+| 5. Benchmark ITC | **Decisão em aberto**, registrada como D10 em [`decisoes.md`](decisoes.md). |
+| 6. Escrita | **Em andamento.** Artigo do SBPO 2026 em revisão; capítulos 2 e 4 da dissertação receberam as primeiras seções em 02/09. |
 
-### Fase 1 — Análise de sensibilidade sobre o ALNS de produção
-
-- [ ] Portar/refazer a análise de sensibilidade (arquivada em `legacy/analise_sensibilidade/`) para
-      rodar sobre `alns_search` (ver `docs/analises.md (seção análise de sensibilidade)`).
-- [ ] **Tabela de operadores** (estilo Kiefer, Tabela 10): remover 1 operador por vez
-      (cada um dos 16 destrutivos e 11 reparos) e medir a deterioração da FO média.
-- [ ] **Tabela de features** (estilo Kiefer, Tabela 11): desligar 1 feature por vez
-      (ruído, `destroy_limit` decrescente, reheats, aceitar inviáveis, seleção uniforme).
-- [ ] Isso responde **PP1** e justifica manter/aposentar operadores (parcimônia).
-
-### Fase 2 — Campanha experimental (coração da dissertação)
-
-- [ ] Definir os **fatores**: {3 modos de seleção} × {com/sem reparos soft-específicos}.
-- [ ] **Orçamento fixo** e idêntico entre configs (mesmo tempo *e* — se possível — mesmas
-      iterações; reportar os dois).
-- [ ] **Múltiplas sementes** por config/instância (mín. 10; ideal 30). Guardar todas.
-- [ ] Coletar **best, média e desvio/IC 95%** da FO; tempo; iterações; nº de não-alocadas.
-- [ ] **Baselines internos:** solução manual dos coordenadores, construtivo, e o ALNS
-      2+2 do ERI-ES (mostra a evolução do método).
-
-### Fase 3 — Análise estatística
-
-- [ ] **Wilcoxon pareado** (dois métodos, por instância).
-- [ ] **Friedman + pós-teste (Nemenyi ou Holm)** para os 3 modos simultaneamente
-      (como Kiefer §4.5). Responde **PP2**.
-- [ ] Robustez entre campi/semestres: comparar distribuições por instância. Responde **PP3**.
-- [ ] Opcional: gráficos **Time-to-Target (TTT)** (como Souza) por instância representativa.
-
-### Fase 4 — Calibração de parâmetros (tuning)
-
-- [ ] Calibrar formalmente (**irace** ou **Optuna/TPE**) os principais parâmetros
-      (`fracao_destroy`, `taxa_resfriamento`, `reaction_factor`, `tamanho_segmento`,
-      `selecao_reativa_b/δ`).
-- [ ] Reportar o **protocolo** de tuning e o *budget*; usar instâncias de treino ≠ teste.
-- [ ] Refazer a campanha final (Fase 2/3) com a configuração calibrada.
-
-### Fase 5 — Benchmark ITC (decisão de posicionamento) — ver §5
-
-- [ ] Decidir: rodar (ou não) os operadores genéricos nas 21 instâncias `comp` do
-      ITC-2007 para comparar com o estado da arte. Responde **PP4**.
-
-### Fase 6 — Escrita
-
-- [ ] Redigir seguindo a estrutura de capítulos (§6), amarrando cada resultado a uma PP.
-- [ ] Capítulo/apêndice de reprodutibilidade (seeds, snapshots, hashes, ambiente).
+**Nota sobre a Fase 4 e o `parameters.txt`.** A lista de parâmetros que esta fase citava
+(`taxa_resfriamento`, `selecao_reativa_b`, `selecao_reativa_delta`) está vencida: os três
+saíram do espaço de busca em 01/09 e na D9. O espaço vigente tem 8 parâmetros e a fonte de
+verdade é `tuning/irace/scenarios/alns_proposto/parameters.txt`.
 
 ---
 
@@ -145,24 +124,16 @@ reportam best+média, e comparam com o estado da arte por **Friedman + Holm/Hoch
 
 ---
 
-## 5. Decisões em aberto (alinhar com a orientação)
+## 5. Decisões em aberto
 
-1. **Benchmark ITC-2007: sim ou não?**
-   - *Prós de sim:* validade externa; comparação direta com Kiefer e o estado da
-     arte; usa um benchmark público consolidado (instâncias `comp01–21`, Udine).
-   - *Contras:* COMP-UFES difere do CB-CTT (turnos, aulas-fixas, laboratórios,
-     obrigatórias/optativas, pesos ajustáveis, RFt5–8 próprias); rodar exigiria usar
-     só os operadores genéricos e mapear a formulação.
-   - *Recomendação:* se houver tempo, rodar ao menos os operadores genéricos nas
-     `comp` como **validação externa**; senão, **justificar explicitamente** a opção
-     por instâncias reais e sustentar com baselines internos fortes.
-2. **Escopo da contribuição:** a novidade central é o *portfólio de operadores
-   dirigidos* (PP1), a *seleção reativa* (PP2), ou ambos com peso igual? Isso define
-   ênfase do texto e dos experimentos.
-3. **GRASP-α no construtivo:** entra na dissertação (item pendente #5 do handoff) ou
-   fica como trabalho futuro? Impacta o escopo da Fase 2.
-4. **Nº de sementes** (10 vs. 30) — trade-off tempo × robustez estatística.
-5. **`unassigned_focused_destroy`:** manter ou descontinuar? A Fase 1 dá a resposta empírica.
+Migradas em 2026-09-03 para [`decisoes.md`](decisoes.md), que é o registro único das decisões
+do projeto, com as opções, os trade-offs e uma recomendação por item. São elas: **D10**
+benchmark ITC-2007, **D11** escopo da contribuição (portfólio dirigido, seleção reativa ou
+ambos), **D12** GRASP-α no construtivo, e **D13** número de sementes na campanha final.
+
+A quinta pergunta que estava aqui, manter ou descontinuar o `unassigned_focused_destroy`, não
+é decisão a tomar por argumento: a triagem de sensibilidade responde, e o item está em
+[`PENDENCIAS.md`](PENDENCIAS.md).
 
 ---
 
@@ -178,9 +149,10 @@ Segue o padrão de trabalhos do PPGI (e a organização da dissertação de Souz
 3. **Formulação COMP-UFES** — restrições fortes (RFt1–8) e fracas (RFc1–6), função
    objetivo, pesos por campus; **o que herda do CB-CTT e o que muda** (turnos, aulas-
    fixas, laboratórios, obrigatórias/optativas).
-4. **Método** — construtivo (MRV: menos timeslots primeiro); **ALNS proposto**:
-   operadores de destruição (16) e reparo (13), operadores soft-específicos, critério
-   de aceitação (SA), esquema adaptativo de pesos e os **3 modos de seleção**.
+4. **Método**: construtivo (MRV, menos timeslots primeiro); **ALNS proposto**:
+   operadores de destruição (16) e reparo (**11**), operadores soft-específicos, critério
+   de aceitação (SA com cronograma pela razão de declínio, D9) e a **seleção reativa** como
+   mecanismo da versão-base, com os outros dois modos descritos e adiados.
 5. **Experimentos e resultados** — instâncias; protocolo (§4); calibração; resultados
    por instância; **análise de sensibilidade** (remoção um-a-um); **testes estatísticos**;
    discussão por pergunta de pesquisa; (se Fase 5) resultados no ITC-2007.

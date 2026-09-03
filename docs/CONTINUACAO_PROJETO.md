@@ -1,8 +1,15 @@
-# Continuação do projeto — estado atual e próximos passos
+# Continuação do projeto: estado atual e handoff
 
 > Documento de *handoff* para retomar o trabalho numa nova conversa (inclusive em
 > outra conta). Escrito em ~jul/2026. Leia também [`docs/alns.md`](alns.md)
 > (documento consolidado do ALNS) e o `CHANGELOG.md` da raiz.
+>
+> **Atenção ao ler:** as seções 0.1 em diante descrevem o estado de **julho de 2026** e são
+> registro daquela sessão, não do estado atual. Muita coisa mudou desde então, em especial na
+> sintonia de parâmetros. Para o estado corrente, a ordem de leitura é:
+> [`PENDENCIAS.md`](PENDENCIAS.md) seções 0 e 0.1 (escopo da versão-base e ordem de
+> execução), [`decisoes.md`](decisoes.md) (o que foi decidido e o que está aberto) e as
+> entradas de setembro do `CHANGELOG.md`. Revisado em 2026-09-03.
 
 ## 0. O que dizer na nova conversa (cole isto)
 
@@ -20,18 +27,22 @@
 > `tuning/irace/`', ou 'regerar os resultados das VIX pós-correção e atualizar o
 > artigo', ou 'seguir o docs/roteiro_dissertacao.md']."
 
-Aviso de ambiente (importante p/ qualquer assistente): são **dois ambientes
-distintos**. (1) O **usuário roda em Windows nativo** — venv em `.venv\Scripts`,
-Python 3.11.9 da Microsoft Store, PowerShell (NÃO é WSL). (2) O **assistente
-(shell/bash) roda num sandbox Ubuntu remoto** com a pasta do projeto apenas
-*montada*. Essa montagem **trunca arquivos .py grandes** (`alns.py`,
-`alns_destroy_ops.py`, `config.py`, `runner.py`) na leitura via shell e **atrasa
-a sincronização de escritas recentes** — por isso `ast.parse`/`import` no sandbox
-podem dar falso-negativo logo após uma edição. Editar via ferramentas de arquivo
-(host) funciona e é confiável; para conferir sintaxe use
-`tr -d '\000' < arquivo.py > /tmp/x.py` e `python -c "import ast; ast.parse(open('/tmp/x.py').read())"`,
-mas **valide relendo o host**. Módulos pequenos (parsing, domínio) importam bem no
-sandbox; os grandes, não. **Rodar de verdade só na máquina do usuário (Windows).**
+**Aviso de ambiente (importante para qualquer assistente).** São **dois ambientes
+distintos**. (1) O **usuário roda em Windows nativo**: venv em `.venv\Scripts`, Python 3.11.9
+da Microsoft Store, PowerShell, **não** é WSL. R 4.6.1 e irace 4.4.3 também só existem desse
+lado, e o `Rscript` **não está no PATH**, por isso o `run_irace.ps1` o resolve sozinho.
+(2) O **assistente roda num ambiente Linux remoto**, com a pasta do projeto montada.
+
+Regra prática: **rodar de verdade só na máquina do usuário (Windows).** Toda medição de tempo
+publicada tem de vir dessa máquina, sob pena de comparar hardware diferente. O ambiente do
+assistente serve para ler, editar e conferir.
+
+Nota histórica: a versão de julho deste aviso descrevia uma montagem que **truncava arquivos
+`.py` grandes** na leitura e atrasava a sincronização de escritas, com uma receita de
+`tr -d '\000'` para contornar. Esse defeito não se observou nas sessões de setembro de 2026,
+em que `alns.py`, `config.py` e `runner.py` foram lidos e editados pelo lado do assistente sem
+truncamento. A receita fica registrada aqui como sintoma a reconhecer, caso reapareça, não
+como procedimento padrão.
 
 ## 0.1 Briefing da sessão ~01–02/jul (para o modelo avaliador)
 
@@ -44,10 +55,12 @@ sandbox; os grandes, não. **Rodar de verdade só na máquina do usuário (Windo
 
 **(a) O que mudou nesta sessão.**
 - +2 reparos soft-específicos: `janelas_professor_repair` e `optativas_turno_repair`
-  → **13 reparos** ativos. CSV por reparo (`experiments/reparos_stats.py`) espelhando
+  → **13 reparos** ativos (contagem daquela data; hoje são **11**, ver §1). CSV por
+  reparo (`experiments/reparos_stats.py`) espelhando
   o de destrutivos. Planilha de ranking de operadores
   (`experiments/avaliacao_operadores_xlsx.py` → `outputs/analises/avaliacao_operadores.xlsx`).
-- Contagens corrigidas (16 destrutivos / 13 reparos) em código e docs;
+- Contagens corrigidas (16 destrutivos / 13 reparos) em código e docs (a de reparos caiu
+  para 11 depois, com a remoção das variantes `2stage_mean`);
   `CATALOGO_REPAIR` completado.
 - Variante `"atual"` **renomeada para `"proposto"`** (com alias de compatibilidade).
 - Coluna da soft `sobrecarga_professor` adicionada ao comparativo
@@ -141,7 +154,9 @@ constante do `cli.py`):
 - `timetable/solver/config.py`: `DESTROY_OPS_ATIVOS = None` (todos),
   `SELECAO_OPERADOR = "selecao_reativa"` (**padrão desde 2026-08-12**),
   `PARAMETROS_ALNS` (com `selecao_operador`, `selecao_reativa_b=100`,
-  `selecao_reativa_delta=2.0`).
+  `selecao_reativa_delta=2.0`). Os dois últimos **continuam no `config.py`** com esses
+  valores, mas **saíram do espaço de busca do irace** em 2026-09-01: são constantes fixadas,
+  não graus de liberdade da sintonia.
 
 **Destrutivos: 16 ativos** (módulo `timetable/solver/alns_destroy_ops.py`):
 random, worst, worst_curso, related, random_penalty, random_period, room_day,
@@ -153,10 +168,11 @@ worst_turno, janelas_professor, sobrecarga_professor, optativas_turno.
 - Plano B (completar/fallback com `random_destroy`) foi **mantido**, conforme o
   artigo (evita iterações vazias).
 
-**Reparos: 13 ativos** (em `timetable/solver/alns.py` + subpacote
-`timetable/solver/reparos/`):
-- 9 genéricos: greedy, best_insertion, regret, greedy_noise, regret_noise,
-  2stage_best, 2stage_mean, 2stage_best_noise, 2stage_mean_noise.
+**Reparos: 11 ativos** (em `timetable/solver/alns.py` + subpacote
+`timetable/solver/reparos/`), conferidos contra `REPAIR_OPERATOR_STATES` em 2026-09-03:
+- 7 genéricos: greedy, best_insertion, regret, greedy_noise, regret_noise,
+  2stage_best, 2stage_best_noise. As variantes `2stage_mean` e `2stage_mean_noise` foram
+  **removidas** no commit `c3aa67a`, que também ativou o estágio 2 dos reparos `2stage`.
 - 4 soft-específicos: `sobrecarga_professor_repair`,
   `compactacao_curriculo_repair`, `janelas_professor_repair` (soft
   `janelas_professor`, peso 50) e `optativas_turno_repair` (soft
@@ -185,7 +201,7 @@ e reparo, mesma mecânica):
 peso_final`. (Gerado por `timetable/experiments/destrutivos_stats.py`.)
 Há o **espelho para reparos** em
 `outputs/analises/reparos/<instancia>__reparos.csv` (mesmas colunas; uma linha
-por reparo — os 9 genéricos e os 4 soft-específicos), gerado por
+por reparo, os 7 genéricos e os 4 soft-específicos), gerado por
 `timetable/experiments/reparos_stats.py`. Ambos são escritos no mesmo ponto do
 `runner.py` (só na execução representativa: `av=="proposto"` e par de referência).
 
@@ -251,7 +267,7 @@ regressão bit-a-bit do ALNS na toy_UFES).
 - **Parcimônia de operadores:** não manter, para a mesma soft, um operador
   "dedicado" E um "worst_<soft>" (por isso a família worst foi desativada).
 - Reparos soft-específicos só valem quando **não há** outro reparo com o mesmo
-  objetivo (os 9 genéricos são todos por-FO, então os soft-específicos são um
+  objetivo (os 7 genéricos são todos por-FO, então os soft-específicos são um
   nicho novo).
 
 ## 5. Próximos passos recomendados

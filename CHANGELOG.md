@@ -356,6 +356,99 @@ FO best permanece **5.0** (ótimo da instância); convergência mais rápida:
 Testes atualizados em `tests/test_regressao_fo.py` e
 `tests/test_solver_interface.py`.
 
+### Consolidação da documentação: um backlog, um registro de decisões (2026-09-03)
+
+**Diagnóstico.** O repositório tinha **quatro** listas de trabalho em aberto, somando 59
+caixas: `docs/PENDENCIAS.md` (26), o checklist de fases do `docs/roteiro_dissertacao.md` (22),
+os "próximos passos (jul/2026)" do `docs/alns.md` (11) e a "ordem de execução sugerida" do
+`docs/decisoes_abertas.md`. As quatro discordavam sobre números já medidos. O caso pior:
+
+| Item | `PENDENCIAS.md` | `decisoes_abertas.md` | `roteiro` |
+|---|---|---|---|
+| `maxExperiments` | 2400 | 3600 | não informa |
+| `parallel` | 6 | 4 | 4 |
+| Orçamento por avaliação | 200 iterações, teto 2400 s | 60 s | 60 s |
+| Parede da campanha | ~73 h | 16,3 h | 15 h |
+
+Quem abrisse o `decisoes_abertas.md` dimensionaria a campanha em 16 h e erraria por um fator
+de 4,5.
+
+**Decisão.** `PENDENCIAS.md` é a **fonte única** de trabalho em aberto. Os outros três perdem
+o backlog e ganham um ponteiro, no mesmo padrão que o
+`docs/guias/selecao_reativa_operadores.md` já usava desde agosto. Cada arquivo mantém o papel
+próprio: o `roteiro` fica com contribuição, perguntas de pesquisa, protocolo e estrutura do
+texto; o `alns.md`, com a mecânica do ALNS.
+
+**Criado `docs/decisoes.md`**, que substitui o `decisoes_abertas.md`: índice das decisões por
+identificador, abertas e fechadas, com as alternativas descartadas e o ponteiro para a entrada
+deste arquivo. A "ordem de execução" migrou para a seção 0.1 do `PENDENCIAS.md`, corrigida.
+
+**Rastreabilidade dos identificadores, com a ressalva honesta.** Só a **D9** carrega o
+identificador no título da entrada deste arquivo. D1, D5, D6, D7 e D8 foram atestadas pelas
+citações no `PENDENCIAS.md`. **D2 e D3 são inferência por posição** na lista em prosa da versão
+de 26/08 do `decisoes_abertas.md`, que nomeia sete temas para oito identificadores. **D4 não
+tem registro localizável.** Regra a partir da D10: a entrada que fecha uma decisão leva o
+identificador no título.
+
+**Quatro decisões estavam abertas e fora do registro.** O `decisoes_abertas.md` declarava
+"nenhuma decisão em aberto", o que era **falso**: a seção 5 do `roteiro_dissertacao.md` tinha
+quatro perguntas de método sem identificador desde julho. Registradas agora como **D10**
+(benchmark ITC-2007), **D11** (escopo da contribuição), **D12** (GRASP-α no construtivo) e
+**D13** (número de sementes), cada uma com opções, trade-off e recomendação. A quinta pergunta
+de lá, manter ou descontinuar o `unassigned_focused_destroy`, não é decisão por argumento: a
+triagem de sensibilidade responde.
+
+**Defeito encontrado no caminho, e é o mais grave desta entrada.** O `scenario.txt` declara
+`parallel = 6`, mas os dois launchers passam `--parallel` **sempre**, com default **4**
+(`run_irace.ps1` linhas 54 e 285; `run_irace.sh` linhas 37 e 137), e no irace a linha de
+comando sobrepõe o arquivo de cenário. O comando documentado da campanha roda com **4
+processos**, não 6, e as 73 h de parede foram calculadas sobre um log com `parallel = 6`. Item
+`[ALTA]` aberto no `PENDENCIAS.md`, a resolver antes de disparar a campanha. Recomendação
+registrada lá: o launcher só passa `--parallel` quando o valor for informado, deixando o
+cenário como fonte de verdade, mesmo princípio já adotado para o `maxExperiments`.
+
+**Itens fechados por já estarem feitos.** "Rodar o piloto do irace e conferir a saída": o
+encanamento R → `target-runner.bat` → Python → JSON, que o item dizia nunca ter rodado de ponta
+a ponta, rodou 932 experimentos na campanha de 01/09 e mais quatro execuções de teste em 03/09.
+"Corrigir a contagem de reparos no `CONTINUACAO_PROJETO.md`": corrigida, 11 reparos (7
+genéricos mais 4 soft-específicos), conferido contra `REPAIR_OPERATOR_STATES`.
+
+**Itens da lista de julho que já estavam entregues**, conferidos contra o código: `regret-k
+repair` (hoje o parâmetro `repair_k_regret`), ruído no repair (`repair_noise_insercao` e
+`repair_noise_prioridade`), `Shaw/related destroy` (`related_destroy`, na lista dos 16
+destrutivos). O item de tuning por Plackett-Burman ou Latin Hypercube foi superado pela
+sintonia por irace. Migrados para o `PENDENCIAS.md`: aleatorização de `k` por iteração,
+restart ao best global, otimização do `deepcopy`. Estacionado com justificativa: zerar o
+`reward_reject`, que pertence ao esquema de pesos de Ropke e Pisinger e portanto ao modo
+`roleta_pesos`, desligado na versão-base.
+
+**Três descrições do espaço de busca fora do controle de versão.** `PARAMETROS_IRACE.xlsx`
+(12/08, 13 parâmetros), `docs/parametros_espaco_busca_alns_proposto_20260901.xlsx` (01/09, 9
+parâmetros) e os três PDFs de fluxograma de 25/08 (13 parâmetros). Todas capturadas por
+`*.xlsx` e `*.pdf` no `.gitignore`, logo invisíveis em diff e revisão, e **nenhuma descreve os
+8 vigentes**. Item no `PENDENCIAS.md` com a recomendação de apagar as planilhas e manter o
+`parameters.txt` como fonte única.
+
+**Correções de referência.** `tuning/irace/README.md` e `tuning/irace/instances/test.txt`
+apontavam para `docs/decisoes_abertas_2026-08-25.md`, arquivo que nunca existiu. O `README.md`
+da raiz apontava para `docs/analises/conflito_vix.md` e outros dois de uma pasta
+`docs/analises/` que não existe mais: o conteúdo está consolidado em `docs/analises.md`.
+
+**Lacunas do registro histórico, agora com item próprio.** As decisões de 2026-09-01
+(orçamento em iterações, saída de quatro parâmetros do espaço de busca) seguem documentadas
+apenas nos comentários de `parameters.txt`, `scenario.txt` e `target_runner.py`; a queda de
+`maxExperiments` de 3600 para 1200 não tem entrada nenhuma; e a D4 não tem registro. As três
+estão listadas no `PENDENCIAS.md` e no `decisoes.md`.
+
+**Nota sobre o `docs/alns.md`.** O arquivo estava **truncado** no meio da última linha da
+seção antiga ("Latin Hype"), o que sugere edição interrompida em algum momento. O conteúdo
+perdido, se havia algum além do nome do desenho experimental, não foi recuperado.
+
+**Arquivo a apagar:** `docs/decisoes_abertas.md`, substituído pelo `decisoes.md`. Removê-lo
+com `git rm`, para o histórico do arquivo ficar preservado.
+
+---
+
 ### `medir_snr.py`: o teste que valida ou derruba o orçamento de 200 iterações (2026-09-03)
 
 **Criado** `tuning/irace/bin/medir_snr.py`. Mede a razão sinal/ruído do ALNS sem usar o irace,

@@ -66,7 +66,7 @@ data/instances/ALG_20241.txt
 #   - so S4 tem capacidade >= 70, e SI_2 sozinho precisa de 8 dos 10 periodos.
 # Currículo real raramente satura 100% do turno: o mais provavel e que o
 # noturno esteja modelado com horarios de menos. Confirmar com a coordenacao
-# antes de reativar. Ver docs/decisoes_abertas_2026-08-25.md, secao 1.4.
+# antes de reativar. Ver docs/decisoes.md (decisao D6) e docs/PENDENCIAS.md.
 # data/instances/ALG_20261.txt
 
 # CC_20262 FORA (decisao de 2026-08-13): a instancia esta em construcao e suas
