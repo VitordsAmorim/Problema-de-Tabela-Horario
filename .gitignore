@@ -63,6 +63,21 @@ data/saidas_construtivo/
 # Solucoes geradas pelo runner (antes gravadas em data/solucoes_cpp/)
 outputs/solucoes/
 
+# Campanhas e pilotos do irace: 100% gerado por execucao. Cada corrida grava
+# irace.Rdata, irace.stdout.log, manifesto.txt e, no caso do piloto, um
+# scenario.txt e um train.txt temporarios. Em 2026-09-03 esta pasta tinha 7,7 MB,
+# 6 MB deles so de pilotos, em 222 arquivos. Os .gitkeep que dao o esqueleto das
+# subpastas ja estao rastreados e continuam versionados.
+# Resultado que precise ir para a dissertacao entra por outputs/results/ com
+# `git add -f`, como manda o princípio no topo deste arquivo.
+outputs/tuning/
+
+# TOML gerado por tuning/irace/aplicar_config.py a partir de uma campanha.
+# Nao versionar: o arquivo carrega o orcamento e a lista de instancias DAQUELA
+# campanha, e versionar um TOML de campanha antiga e a forma mais facil de rodar
+# a avaliacao final com a configuracao errada. Regenerar apos cada campanha.
+config/experimento_tuned_*.toml
+
 # ---------- Arquivos binarios soltos ----------
 *.xlsx
 *.xls
