@@ -149,6 +149,187 @@ def test_resfriamento_padrao_e_geometrico():
     )
 
 
+def test_razao_declinio_deriva_cronograma_do_orcamento(ctx_toy, solucao_construtivo_toy):
+    """
+    Guarda da decisao D9 (2026-09-02, ver CHANGELOG).
+
+    `razao_declinio` (rho = T_final/T_0) substitui `taxa_resfriamento` e
+    `temperatura_minima` no espaco de busca do irace. Os dois passam a ser
+    DERIVADOS de rho e do orcamento em iteracoes I:
+
+        T_min = rho * T_0            beta = rho^(1/I)
+
+    Este teste verifica a ARITMETICA da derivacao contra o cronograma
+    efetivamente registrado na execucao, nao apenas a presenca do parametro.
+    Se falhar, ou a formula mudou (atualize parameters.txt, o pseudocodigo e o
+    CHANGELOG junto) ou e regressao.
+    """
+    import math
+    import random
+
+    from timetable.solver.alns import alns_search
+
+    rho, iters = 0.02, 40
+
+    res = alns_search(
+        sol=solucao_construtivo_toy.solucao,
+        problema=ctx_toy["problema"],
+        aulas=ctx_toy["aulas"],
+        doms=ctx_toy["doms"],
+        avaliador=ctx_toy["avaliador"],
+        cache=ctx_toy["cache"],
+        rng=random.Random(42),
+        iters=iters,
+        temperatura_inicial_modo="auto",
+        fracao_piora_inicial=0.05,
+        razao_declinio=rho,
+        # Valores absolutos que a derivacao DEVE ignorar: se algum deles
+        # aparecer no cronograma efetivo, a derivacao nao esta sendo aplicada.
+        taxa_resfriamento=0.5,
+        temperatura_minima=999.0,
+        max_iters_sem_melhoria=iters + 1,
+    )
+
+    cron = res.cronograma_efetivo
+    assert cron["derivado"] is True
+    assert cron["razao_declinio"] == pytest.approx(rho)
+    assert cron["iters_orcamento"] == iters
+
+    t0 = cron["temperatura_inicial"]
+    assert cron["taxa_resfriamento"] == pytest.approx(rho ** (1.0 / iters))
+    assert cron["temperatura_minima"] == pytest.approx(rho * t0)
+
+    # O valor absoluto passado foi ignorado, e nao apenas coincidentemente
+    # igual ao derivado.
+    assert cron["taxa_resfriamento"] != pytest.approx(0.5)
+    assert cron["temperatura_minima"] != pytest.approx(999.0)
+
+    # T_0 confere com Kirkpatrick generalizado sobre a FO inicial.
+    f0 = res.avaliacao_inicial.objetivo
+    assert t0 == pytest.approx(-0.05 * f0 / math.log(0.5), rel=1e-6)
+
+    # A propriedade que motivou a decisao: aplicada I vezes, a taxa leva a
+    # temperatura EXATAMENTE ao piso ao fim do orcamento.
+    assert t0 * cron["taxa_resfriamento"] ** iters == pytest.approx(
+        cron["temperatura_minima"], rel=1e-9
+    )
+
+
+def test_razao_declinio_none_preserva_esquema_absoluto(ctx_toy, solucao_construtivo_toy):
+    """
+    Contrapartida do teste anterior: `razao_declinio=None` (o default de
+    PARAMETROS_ALNS, porque em producao o corte pode vir de tempo_max_s antes
+    de iters) NAO deriva nada e mantem os valores absolutos da configuracao.
+    """
+    import random
+
+    from timetable.solver.alns import alns_search
+    from timetable.solver.config import PARAMETROS_ALNS
+
+    assert PARAMETROS_ALNS["razao_declinio"] is None, (
+        "o default do projeto deve ser None: a derivacao pressupoe orcamento "
+        "em iteracoes, e em producao o orcamento e tempo. Ver config.py."
+    )
+
+    res = alns_search(
+        sol=solucao_construtivo_toy.solucao,
+        problema=ctx_toy["problema"],
+        aulas=ctx_toy["aulas"],
+        doms=ctx_toy["doms"],
+        avaliador=ctx_toy["avaliador"],
+        cache=ctx_toy["cache"],
+        rng=random.Random(42),
+        iters=40,
+        razao_declinio=None,
+        taxa_resfriamento=0.93,
+        temperatura_minima=0.07,
+        max_iters_sem_melhoria=41,
+    )
+
+    cron = res.cronograma_efetivo
+    assert cron["derivado"] is False
+    assert cron["taxa_resfriamento"] == pytest.approx(0.93)
+    assert cron["temperatura_minima"] == pytest.approx(0.07)
+
+
+def test_razao_declinio_rejeita_dominio_invalido(ctx_toy, solucao_construtivo_toy):
+    """
+    rho e uma FRACAO de T_0, logo tem de estar em (0, 1), e a derivacao de beta
+    exige orcamento em iteracoes. Falhar alto e melhor que sintonizar um
+    cronograma silenciosamente sem sentido: rho >= 1 nunca esfria e rho <= 0 nao
+    tem logaritmo.
+    """
+    import random
+
+    from timetable.solver.alns import alns_search
+
+    comum = dict(
+        sol=solucao_construtivo_toy.solucao,
+        problema=ctx_toy["problema"],
+        aulas=ctx_toy["aulas"],
+        doms=ctx_toy["doms"],
+        avaliador=ctx_toy["avaliador"],
+        cache=ctx_toy["cache"],
+    )
+
+    for invalido in (0.0, 1.0, 1.5, -0.1):
+        with pytest.raises(ValueError, match="razao_declinio"):
+            alns_search(rng=random.Random(1), iters=10, razao_declinio=invalido, **comum)
+
+    with pytest.raises(ValueError, match=r"iters > 0"):
+        alns_search(rng=random.Random(1), iters=0, razao_declinio=0.05, **comum)
+
+
+def test_espaco_irace_nao_declara_cronograma_absoluto():
+    """
+    Guarda estrutural da D9 sobre o espaco de busca do irace.
+
+    `taxa_resfriamento` e `temperatura_minima` NAO podem voltar ao
+    parameters.txt: sao derivados em tempo de execucao, e declara-los ao irace
+    faria o racing sintonizar valores que o alns.py sobrescreve, gastando
+    orcamento em parametro inerte. O default.txt precisa ter exatamente as
+    mesmas colunas (a checagem de ordem e de NA esta no
+    tuning/irace/bin/smoke_test.py).
+    """
+    raiz = Path(__file__).resolve().parent.parent
+    cenario = raiz / "tuning" / "irace" / "scenarios" / "alns_proposto"
+
+    def declaracoes(caminho: Path) -> list[str]:
+        nomes = []
+        for linha in caminho.read_text(encoding="utf-8").splitlines():
+            if not linha.strip() or linha.lstrip().startswith(("#", "[")):
+                continue
+            if '"' not in linha:
+                continue
+            nomes.append(linha.split()[0])
+        return nomes
+
+    params = declaracoes(cenario / "parameters.txt")
+
+    assert "razao_declinio" in params, (
+        "razao_declinio saiu do espaco de busca; e o parametro do cronograma "
+        "da campanha (decisao D9)."
+    )
+    for proibido in ("taxa_resfriamento", "temperatura_minima"):
+        assert proibido not in params, (
+            f"{proibido} voltou ao parameters.txt. Ele e DERIVADO de "
+            "razao_declinio no alns.py; sintoniza-lo seria orcamento gasto em "
+            "parametro que a execucao sobrescreve. Ver CHANGELOG (D9)."
+        )
+
+    linhas = [
+        l
+        for l in (cenario / "default.txt").read_text(encoding="utf-8").splitlines()
+        if l.strip() and not l.lstrip().startswith("#")
+    ]
+    assert linhas, "default.txt sem linha de colunas"
+    assert linhas[0].split() == params, (
+        "as colunas do default.txt divergem das declaracoes do parameters.txt "
+        "em nome ou ordem: o irace comecaria a corrida com uma baseline que "
+        "nao existe no espaco."
+    )
+
+
 def test_selecao_reativa_registra_fo_penalizada():
     """
     Guarda da decisao de 2026-08-12 (item 4 da auditoria; ver CHANGELOG).

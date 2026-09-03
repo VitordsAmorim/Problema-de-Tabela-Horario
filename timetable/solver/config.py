@@ -175,6 +175,28 @@ PARAMETROS_ALNS = {
     "taxa_resfriamento": 0.97,
     # Temperatura mínima (piso do resfriamento)
     "temperatura_minima": 0.05,
+    # ── Razão de declínio ρ = T_final/T₀ (decisão D9, 2026-09-02) ────────
+    # Quando DIFERENTE de None, `taxa_resfriamento` e `temperatura_minima`
+    # acima deixam de ser lidos: os dois são DERIVADOS por
+    # timetable/solver/alns.py a partir de ρ e do orçamento em iterações I,
+    #
+    #     T_min = ρ · T₀            β = ρ^(1/I)
+    #
+    # de modo que o declínio termine exatamente no fim do orçamento. É o
+    # parâmetro do cronograma entregue ao irace na campanha da dissertação
+    # (`--razao-declinio`), no lugar dos dois anteriores. Motivo, com os
+    # números medidos: tuning/irace/scenarios/alns_proposto/parameters.txt,
+    # seção "Critério de aceitação".
+    #
+    # PADRÃO None, DE PROPÓSITO. A derivação pressupõe que a rodada termina
+    # pelo ORÇAMENTO EM ITERAÇÕES, o que vale na campanha do irace
+    # (`--iters` com `max_iters_sem_melhoria` desativado e `tempo_max_s`
+    # apenas como teto). Em uso de produção o corte pode vir de `tempo_max_s`
+    # antes de `iters`, e nesse caso β seria derivado de um horizonte nominal
+    # que a rodada não cumpre: o declínio ficaria truncado. Enquanto o
+    # orçamento de produção for tempo, o esquema absoluto acima é o correto
+    # aqui. Ver o item de coerência de horizonte em docs/PENDENCIAS.md.
+    "razao_declinio": None,
     # ── Esquema de resfriamento (decisão de 2026-08-12) ──────────────────
     # "geometrico" → T ← max(T_min, γ·T).  VERSÃO-BASE DA DISSERTAÇÃO:
     #                idêntico ao pseudocódigo aprovado com a orientação

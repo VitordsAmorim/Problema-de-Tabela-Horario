@@ -161,6 +161,13 @@ class ResultadoALNS:
     n_inviaveis_geradas: int = 0
     n_inviaveis_aceitas: int = 0
     eventos_reheat: List[Dict[str, Any]] = field(default_factory=list)
+    # Cronograma de resfriamento EFETIVAMENTE usado na execucao (decisao D9,
+    # 2026-09-02). Quando `razao_declinio` esta ativa, `taxa_resfriamento` e
+    # `temperatura_minima` sao DERIVADOS em tempo de execucao a partir da FO
+    # inicial e do orcamento, logo os valores da config nao descrevem a rodada.
+    # Chaves: razao_declinio, temperatura_inicial, taxa_resfriamento,
+    # temperatura_minima, iters_orcamento, derivado (bool).
+    cronograma_efetivo: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass
@@ -1511,6 +1518,33 @@ def alns_search(
     fracao_piora_inicial: float = 0.05,
     taxa_resfriamento: float = 0.97,
     temperatura_minima: float = 0.05,
+    # ── Cronograma parametrizado pelo ORCAMENTO (decisao D9, 2026-09-02) ──
+    # Razao de declinio da temperatura, rho = T_final / T_0. Quando informada,
+    # `taxa_resfriamento` e `temperatura_minima` NAO sao lidos da config: os
+    # dois passam a ser DERIVADOS de rho e do orcamento em iteracoes I:
+    #
+    #       T_min = rho * T_0            beta = rho^(1/I)
+    #
+    # MOTIVO. T_0 passou a ser derivada da FO inicial em 2026-09-01
+    # (`temperatura_inicial_modo="auto"`), enquanto beta e T_min seguiam
+    # absolutos. Um cronograma com ponto de partida relativo e parametros de
+    # trajetoria absolutos nao fecha: com as duas instancias de treino
+    # separadas por duas ordens de grandeza em FO (T_0 de 1,08 em VIX_20232 e
+    # de 101 em ALG_20232, calculado), 44,5% do dominio de beta declarado ao
+    # irace, (0,900 a 0,999), nao completava o declinio em 100 iteracoes, e
+    # T_min = 1,0 valia 93% de T_0 em VIX contra 1% em ALG. Derivando os dois
+    # de rho, o declinio termina exatamente no fim do orcamento em qualquer
+    # instancia e em qualquer escala de FO, e o parametro sintonizado passa a
+    # ser invariante ao horizonte.
+    #
+    # A LINHA DO PSEUDOCODIGO NAO MUDA: o resfriamento segue
+    # `T <- max(T_min, beta*T)`, geometrico. Muda apenas COMO beta e T_min sao
+    # obtidos, o que e uma derivacao de calibracao, nao um esquema novo. Nao
+    # confundir com `resfriamento_modo="adaptativo"`, que recalcula rho_i a
+    # cada iteracao (Kiefer 2017, Sec. 3.1.2) e segue fora da versao-base.
+    #
+    # None preserva o comportamento anterior: beta e T_min lidos da config.
+    razao_declinio: Optional[float] = None,
     # Esquema de resfriamento do SA:
     #   "geometrico" → T <- max(T_min, gamma*T)  [PADRÃO, = pseudocódigo aprovado]
     #   "adaptativo" → rho_i de Kiefer/Lewis-Thompson  [melhoria futura]
@@ -1611,6 +1645,22 @@ def alns_search(
     fracao_piora_inicial : float
         Fração X usada apenas quando ``temperatura_inicial_modo="auto"``.
         Valores típicos: 0.03–0.10 (i.e., aceitar piora de 3–10 % com p ≈ 0.5).
+    razao_declinio : float | None
+        Razão de declínio da temperatura, ``ρ = T_final / T₀``, em (0, 1).
+        Quando informada, ``taxa_resfriamento`` e ``temperatura_minima``
+        **deixam de ser lidos** e passam a ser derivados dela e do orçamento
+        em iterações ``I``:
+
+        .. math:: T_{min} = \rho \cdot T_0, \qquad
+                  \beta = \rho^{1/I}
+
+        Com isso o declínio termina exatamente no fim do orçamento em
+        qualquer instância, independentemente da escala da FO, e o parâmetro
+        sintonizado passa a ser invariante ao horizonte. Decisão D9
+        (2026-09-02, ver CHANGELOG); é o parâmetro do cronograma entregue ao
+        irace na campanha da dissertação. O esquema segue **geométrico**: o
+        que muda é como ``β`` e ``T_min`` são obtidos, não a recorrência.
+        ``None`` preserva o comportamento anterior.
     tamanho_segmento : int
         Comprimento (em iterações) dos segmentos do esquema adaptativo
         clássico (Ropke & Pisinger 2006, §5.5). Quando > 0, scores e
@@ -1767,11 +1817,45 @@ def alns_search(
         # Usa score_atual (FO + penalidades por não alocadas) como referência
         # de magnitude, fallback para temperatura_inicial se score for zero.
         f0 = max(score_atual, 1e-9)
-        t0_calc = -fracao_piora_inicial * f0 / math.log(0.5)
-        temperatura = max(t0_calc, temperatura_minima)
+        t0_base = -fracao_piora_inicial * f0 / math.log(0.5)
     else:
-        temperatura = max(temperatura_inicial, temperatura_minima)
-    temperatura_inicial_efetiva = temperatura  # registrada no log/debug
+        t0_base = temperatura_inicial
+
+    # ------------------------------------------------------------------
+    # DERIVAÇÃO DO CRONOGRAMA A PARTIR DO ORÇAMENTO (decisão D9, 2026-09-02)
+    #   T_min = ρ · T₀        β = ρ^(1/I)
+    # Justificativa completa no comentário de `razao_declinio`, na assinatura.
+    # ------------------------------------------------------------------
+    if razao_declinio is not None:
+        if not (0.0 < float(razao_declinio) < 1.0):
+            raise ValueError(
+                "razao_declinio deve estar em (0, 1): é ρ = T_final/T₀, uma "
+                f"fração da temperatura inicial. Recebido: {razao_declinio!r}"
+            )
+        if not iters or int(iters) <= 0:
+            raise ValueError(
+                "razao_declinio exige orçamento em iterações (iters > 0), pois "
+                f"β = ρ^(1/iters). Recebido iters={iters!r}"
+            )
+        # Ordem importa: T_min sai de t0_base ANTES do piso ser aplicado.
+        temperatura_minima = float(razao_declinio) * t0_base
+        taxa_resfriamento = float(razao_declinio) ** (1.0 / int(iters))
+
+    temperatura = max(t0_base, temperatura_minima)
+    temperatura_inicial_efetiva = temperatura  # registrada em cronograma_efetivo
+
+    # O cronograma efetivo vai no resultado: com `razao_declinio` ativa, os
+    # valores de `taxa_resfriamento`/`temperatura_minima` da config NÃO
+    # descrevem a rodada, e sem isto não há como reconstruir a execução a
+    # partir do registro (regra de reprodutibilidade do projeto).
+    cronograma_efetivo_local: Dict[str, Any] = {
+        "derivado": razao_declinio is not None,
+        "razao_declinio": (float(razao_declinio) if razao_declinio is not None else None),
+        "iters_orcamento": int(iters) if iters else None,
+        "temperatura_inicial": float(temperatura_inicial_efetiva),
+        "taxa_resfriamento": float(taxa_resfriamento),
+        "temperatura_minima": float(temperatura_minima),
+    }
 
     # ------------------------------------------------------------------
     # Acumuladores para esquema adaptativo POR SEGMENTOS (R&P 2006, §5.5).
@@ -2384,4 +2468,5 @@ def alns_search(
         n_inviaveis_geradas=n_inviaveis_geradas_local,
         n_inviaveis_aceitas=n_inviaveis_aceitas_local,
         eventos_reheat=eventos_reheat_local,
+        cronograma_efetivo=cronograma_efetivo_local,
     )
