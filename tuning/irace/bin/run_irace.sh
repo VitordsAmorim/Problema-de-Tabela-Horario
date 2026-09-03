@@ -8,7 +8,13 @@
 #   - fixa via env o que nao pertence ao espaco de busca (solver, orcamento).
 #
 # Uso:
-#     bash tuning/irace/bin/run_irace.sh <cenario> [tempo_max_s] [parallel]
+#     bash tuning/irace/bin/run_irace.sh <cenario> [teto_tempo_s] [parallel]
+#
+# ORCAMENTO EM ITERACOES (2026-09-01): o orcamento por avaliacao e
+# TT_IRACE_ITERS (default 200). O 2o argumento deixou de ser o orcamento e
+# passou a ser apenas o TETO DE SEGURANCA em segundos. Motivo e medicao no
+# cabecalho de tuning/irace/target_runner.py.
+#     TT_IRACE_ITERS=150 bash tuning/irace/bin/run_irace.sh alns_proposto 600 6
 #
 # Exemplos:
 #     bash tuning/irace/bin/run_irace.sh alns_proposto            # 60 s/rodada
@@ -52,15 +58,41 @@ case "${CENARIO}" in
     *)                       SOLVER_DO_CENARIO="alns_proposto" ;;
 esac
 export TT_IRACE_SOLVER="${TT_IRACE_SOLVER:-${SOLVER_DO_CENARIO}}"
-export TT_IRACE_TEMPO_MAX_S="${TT_IRACE_TEMPO_MAX_S:-60}"
+# ORCAMENTO: aqui a variavel de ambiente E a interface (nao ha flag), entao o
+# valor herdado vale de proposito. Mas o valor efetivo vai ECOADO abaixo e para
+# o manifesto, porque um valor esquecido na sessao produziu campanha com
+# orcamento errado em 31/08/2026 (ver run_irace.ps1).
+# ORCAMENTO 200 ITERACOES E TETO 2400 s (decisao de 2026-09-03). Motivo e aritmetica no bloco de orcamento do scenario.txt.
+export TT_IRACE_ITERS="${TT_IRACE_ITERS:-200}"
+export TT_IRACE_TEMPO_MAX_S="${TT_IRACE_TEMPO_MAX_S:-2400}"
+echo ">> orcamento: iters=${TT_IRACE_ITERS}, teto_tempo_s=${TT_IRACE_TEMPO_MAX_S}"
 export TT_IRACE_CONSTRUTIVO="${TT_IRACE_CONSTRUTIVO:-fo_gulosa_cpp}"
 export TT_PYTHON="${TT_PYTHON:-python3}"
 
+# Wrapper que o irace chama a cada avaliacao. No Linux e o script bash; no
+# Windows e o .bat (ver bin/run_irace.ps1). Passado por linha de comando para
+# nao depender de qual dos dois o scenario.txt declara.
+TARGET_RUNNER="${TT_TARGET_RUNNER:-tuning/irace/target-runner}"
+if [[ ! -x "${TARGET_RUNNER}" && ! -f "${TARGET_RUNNER}" ]]; then
+    echo "target-runner inexistente: ${TARGET_RUNNER}" >&2
+    exit 1
+fi
+
 # ── Modo --check: valida cenario, parametros e o target-runner ───────────────
 if [[ "${ARG2}" == "--check" ]]; then
-    mkdir -p "outputs/tuning/irace/${CENARIO}"
+    EXECDIR_CHECK="outputs/tuning/irace/${CENARIO}"
+    mkdir -p "${EXECDIR_CHECK}"
     echo ">> irace --check (${CENARIO})"
-    irace --scenario "${SCENARIO_FILE}" --check
+    # As tres flags sao obrigatorias, nao cosmeticas: no irace 4.x o execDir do
+    # scenario.txt e resolvido a partir do diretorio DO CENARIO, e sem
+    # --exec-dir o --check aborta com "execution directory does not exist"; o
+    # --log-file leva SO o nome (ele e relativo ao execDir); e o --target-runner
+    # tem de ser passado porque no Windows o wrapper e o .bat.
+    irace --scenario "${SCENARIO_FILE}" \
+          --target-runner "${TARGET_RUNNER}" \
+          --exec-dir "${EXECDIR_CHECK}" \
+          --log-file "irace.Rdata" \
+          --check
     exit $?
 fi
 
@@ -71,17 +103,22 @@ CARIMBO="$(date +%Y%m%d_%H%M%S)"
 EXECDIR="outputs/tuning/irace/${CENARIO}/${CARIMBO}"
 mkdir -p "${EXECDIR}"
 
-# Manifesto do experimento — sem isto a campanha nao e reproduzivel.
+# Manifesto do experimento: sem isto a campanha nao e reproduzivel.
 {
     echo "cenario            = ${CENARIO}"
     echo "data_hora          = $(date -Iseconds)"
     echo "commit             = $(git rev-parse HEAD 2>/dev/null || echo 'sem-git')"
     echo "git_sujo           = $(git status --porcelain 2>/dev/null | wc -l) arquivo(s) modificado(s)"
-    echo "tempo_max_s        = ${TT_IRACE_TEMPO_MAX_S}"
+    echo "orcamento          = iteracoes (unidade adotada em 2026-09-01)"
+    echo "iters              = ${TT_IRACE_ITERS}"
+    echo "teto_tempo_s       = ${TT_IRACE_TEMPO_MAX_S}"
     echo "construtivo        = ${TT_IRACE_CONSTRUTIVO}"
     echo "parallel           = ${PARALLEL}"
     echo "python             = $(${TT_PYTHON} --version 2>&1)"
-    echo "irace              = $(irace --version 2>&1 | head -1)"
+    # irace 4.x: a versao do pacote e a do R vem do proprio R, nao do
+    # executavel `irace`, que pode nao existir no PATH (Windows).
+    echo "irace              = $(Rscript -e 'cat(as.character(packageVersion("irace")))' 2>&1 | tail -1)"
+    echo "R                  = $(Rscript -e 'cat(as.character(getRversion()))' 2>&1 | tail -1)"
     echo "host               = $(hostname)"
 } > "${EXECDIR}/manifesto.txt"
 
@@ -89,13 +126,18 @@ echo ">> execDir: ${EXECDIR}"
 cat "${EXECDIR}/manifesto.txt"
 echo
 
+# irace 4.x (verificado em 2026-08-26): o --log-file e resolvido RELATIVO AO
+# --exec-dir, nao ao diretorio de trabalho. Passar "${EXECDIR}/irace.Rdata"
+# duplica o caminho e o irace aborta com "cannot create 'logFile'". Aqui vai so
+# o nome do arquivo; ele cai dentro do EXECDIR.
 irace --scenario "${SCENARIO_FILE}" \
+      --target-runner "${TARGET_RUNNER}" \
       --exec-dir "${EXECDIR}" \
-      --log-file "${EXECDIR}/irace.Rdata" \
+      --log-file "irace.Rdata" \
       --parallel "${PARALLEL}" \
       2>&1 | tee "${EXECDIR}/irace.stdout.log"
 
 echo
-echo ">> Campanha concluida. Proximo passo — gerar o TOML da melhor config:"
+echo ">> Campanha concluida. Proximo passo, gerar o TOML da melhor config:"
 echo "   python tuning/irace/aplicar_config.py ${EXECDIR}/irace.Rdata \\"
 echo "       --solver ${CENARIO} --saida config/experimento_tuned_${CENARIO}.toml"

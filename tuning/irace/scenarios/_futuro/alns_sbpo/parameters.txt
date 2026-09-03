@@ -13,8 +13,8 @@
 ## ============================================================================
 
 ## ── Simulated Annealing (artigo, Tabela 2) ───────────────────────────────────
-temperatura_inicial    "--temperatura-inicial "    r  (10.0, 1000.0),log
-temperatura_final      "--temperatura-final "      r  (0.0001, 1.0),log
+temperatura_inicial    "--temperatura-inicial "    r,log  (10.0, 1000.0)
+temperatura_final      "--temperatura-final "      r,log  (0.0001, 1.0)
 taxa_resfriamento      "--taxa-resfriamento "      r  (0.900, 0.999)
 iters_por_ciclo        "--iters-por-ciclo "        i  (50, 1000)
 
@@ -32,4 +32,4 @@ minimo_destroy         "--minimo-destroy "         i  (1, 10)
 k_regret               "--k-regret "               i  (2, 6)
 
 ## ── Aceitacao ────────────────────────────────────────────────────────────────
-penalidade_nao_alocada "--penalidade-nao-alocada " r  (100, 10000),log
+penalidade_nao_alocada "--penalidade-nao-alocada " r,log  (100, 10000)

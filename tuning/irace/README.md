@@ -40,10 +40,9 @@ tuning/irace/
 ├── PARAMETROS_IRACE.xlsx            ← catálogo dos parâmetros + orçamento
 ├── scenarios/
 │   ├── alns_proposto/               ← ÚNICO CENÁRIO ATIVO
-│   │   ├── parameters.txt           ← espaço de busca (13 parâmetros)
+│   │   ├── parameters.txt           ← espaço de busca (11 par.) + [global] + [forbidden]
 │   │   ├── scenario.txt             ← orçamento, racing, caminhos
-│   │   ├── default.txt              ← config atual do projeto como candidata
-│   │   └── forbidden.txt            ← combinações inválidas
+│   │   └── default.txt              ← config atual do projeto como candidata
 │   ├── smoke_toy/                   ← validação do encanamento (só toy_UFES)
 │   └── _futuro/                     ← cenários adiados (ver README de lá)
 │       └── alns_sbpo/               ← estacionado em 12/08/2026, 14 parâmetros
@@ -94,11 +93,43 @@ chaves válidas (mesma proteção anti-typo do `config/experimento.toml`).
 
 ### Pré-requisitos
 
-```bash
-# R + irace
-R -e 'install.packages("irace", repos="https://cloud.r-project.org")'
-irace --version
+Versões verificadas na máquina do experimento em 2026-08-26: **R 4.6.1** e
+**irace 4.4.3**. Registre as duas no `manifesto.txt` de cada campanha.
+
+No Windows, sem privilégio de administrador, instale numa biblioteca de usuário:
+
+```powershell
+# R no PATH (o instalador nao adiciona)
+$env:Path += ";C:\Program Files\R\R-4.6.1\bin"
+
+$lib = (Rscript -e "cat(normalizePath(Sys.getenv('R_LIBS_USER'), winslash='/', mustWork=FALSE))")
+New-Item -ItemType Directory -Force -Path $lib | Out-Null
+Rscript -e "install.packages('irace', repos='https://cloud.r-project.org', lib='$lib')"
+Rscript -e "cat('irace', as.character(packageVersion('irace')), '| R', as.character(getRversion()), '\n')"
 ```
+
+O executável `irace` **não** entra no PATH: ele fica em
+`<biblioteca>/irace/bin/`, e no Windows aquela pasta pode não conter um `.exe`.
+A via que funciona é chamar pela API do R:
+
+```powershell
+Rscript -e "library(irace); irace_cmdline('--scenario tuning/irace/scenarios/alns_proposto/scenario.txt --target-runner tuning/irace/target-runner.bat --check')"
+```
+
+**Rodar o `--check` na mão.** É preciso passar `--exec-dir` e `--log-file`, porque o
+irace 4 resolve essas duas opções a partir da pasta do arquivo de cenário, e não do
+diretório de trabalho (as opções de arquivo de parâmetros e de instâncias, sim, saem do
+diretório de trabalho). O `run_irace.sh` já passa as duas; só a chamada manual precisa:
+
+```powershell
+Rscript -e "library(irace); irace_cmdline('--scenario tuning/irace/scenarios/alns_proposto/scenario.txt --target-runner tuning/irace/target-runner.bat --exec-dir outputs/tuning/irace/alns_proposto --log-file outputs/tuning/irace/alns_proposto/irace.Rdata --check')"
+```
+
+> **irace 4.x removeu duas opções de cenário** que este projeto usava:
+> `forbiddenFile` e `digits`. As duas migraram para o arquivo de parâmetros,
+> nas seções `[forbidden]` e `[global]`. A migração foi feita em 2026-08-26.
+> Se você usar irace 3.x, o `parameters.txt` atual **não** vai funcionar: as
+> seções entre colchetes não existem naquele formato.
 
 ### Windows — leia antes de rodar
 
@@ -181,6 +212,24 @@ python tuning/irace/aplicar_config.py \
 # 6. roda o pipeline normal com a configuração sintonizada
 python -m timetable.cli --config config/experimento_tuned_alns_proposto.toml
 ```
+
+### Windows: use o launcher PowerShell
+
+O `run_irace.sh` é bash e não roda no PowerShell. O equivalente é
+`bin/run_irace.ps1`, criado em 2026-08-26, que faz o mesmo (execDir carimbado,
+manifesto, variáveis de ambiente do target-runner) com quatro adaptações: `TT_PYTHON`
+default `python`, wrapper `target-runner.bat`, irace chamado por
+`Rscript -e "irace_cmdline(...)"` e `--log-file` recebendo só o nome do arquivo.
+
+```powershell
+.\tuning\irace\bin\run_irace.ps1 alns_proposto -Check      # valida o encanamento
+.\tuning\irace\bin\run_irace.ps1 alns_proposto             # campanha, 60 s/rodada
+.\tuning\irace\bin\run_irace.ps1 alns_proposto 120 8       # 120 s/rodada, 8 processos
+```
+
+O manifesto gravado pelo launcher PowerShell traz, além do que o bash grava, o sistema
+operacional e o número de CPUs lógicos, que importam porque o orçamento é contado em
+tempo.
 
 O passo 5 **não toca em `timetable/solver/config.py`**. Aquele arquivo guarda os
 defaults de referência (inclusive os do artigo SBPO); sobrescrevê-lo apagaria a

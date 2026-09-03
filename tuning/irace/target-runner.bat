@@ -20,7 +20,11 @@ REM Saida: uma linha em stdout -> "<custo> <tempo_s>"
 REM
 REM Variaveis de ambiente (mesmos nomes do wrapper bash):
 REM   TT_IRACE_SOLVER      alns_proposto | alns_sbpo   (default: alns_proposto)
-REM   TT_IRACE_TEMPO_MAX_S orcamento por rodada, em s  (default: 60)
+REM   TT_IRACE_ITERS       ORCAMENTO por avaliacao, em iteracoes (default: 200)
+REM   TT_IRACE_TEMPO_MAX_S TETO DE SEGURANCA, em s     (default: 2400)
+REM
+REM ORCAMENTO EM ITERACOES (2026-09-01): o orcamento por avaliacao deixou de ser
+REM tempo. Motivo e medicao no cabecalho de target_runner.py.
 REM   TT_IRACE_CONSTRUTIVO construtivo inicial fixo    (default: fo_gulosa_cpp)
 REM   TT_IRACE_SELECAO     mecanismo de selecao        (default: selecao_reativa)
 REM   TT_PYTHON            interpretador               (default: python)
@@ -35,7 +39,9 @@ set "AQUI=%~dp0"
 for %%I in ("%AQUI%..\..") do set "RAIZ=%%~fI"
 
 if not defined TT_IRACE_SOLVER      set "TT_IRACE_SOLVER=alns_proposto"
-if not defined TT_IRACE_TEMPO_MAX_S set "TT_IRACE_TEMPO_MAX_S=60"
+REM ORCAMENTO 200 ITERACOES E TETO 2400 s (decisao de 2026-09-03). Motivo e aritmetica no bloco de orcamento do scenario.txt.
+if not defined TT_IRACE_ITERS       set "TT_IRACE_ITERS=200"
+if not defined TT_IRACE_TEMPO_MAX_S set "TT_IRACE_TEMPO_MAX_S=2400"
 if not defined TT_IRACE_CONSTRUTIVO set "TT_IRACE_CONSTRUTIVO=fo_gulosa_cpp"
 
 REM Mecanismo de selecao FIXADO (decisao de 2026-08-12): nao faz parte do espaco
@@ -50,19 +56,39 @@ REM penalidade_alpha.
 set "TT_DESTROY_LIMIT_DECRESCENTE=0"
 set "TT_PENALIDADE_ADAPTATIVA=0"
 
+REM Parametros da selecao reativa, FIXADOS nos defaults do projeto em
+REM 2026-09-01 (sairam do parameters.txt no mesmo dia): nao operam no orcamento
+REM desta campanha. Justificativa em scenarios/alns_proposto/parameters.txt.
+if not defined TT_IRACE_SELECAO_REATIVA_B     set "TT_IRACE_SELECAO_REATIVA_B=100"
+if not defined TT_IRACE_SELECAO_REATIVA_DELTA set "TT_IRACE_SELECAO_REATIVA_DELTA=2.0"
+
+REM Modo da temperatura inicial, FIXADO em "auto" em 2026-09-01: o modo "fixo"
+REM nao atende o conjunto de treino (VIX_20232 tem FO ~15, ALG_20232 ~1400, e
+REM nenhum T0 literal serve as duas). Ver parameters.txt.
+if not defined TT_IRACE_TEMPERATURA_MODO set "TT_IRACE_TEMPERATURA_MODO=auto"
+
 REM No Windows o executavel da venv e `python`; `python3` costuma ser o stub da
 REM Microsoft Store, que abre a loja em vez de rodar.
 if not defined TT_PYTHON            set "TT_PYTHON=python"
+
+REM O irace executa este wrapper com cwd = execDir da campanha, e o `cd` abaixo
+REM troca isso pela raiz do projeto. Guarda o execDir antes, para que o
+REM target_runner.py grave o avisos_orcamento.log ao lado do irace.Rdata.
+if not defined TT_IRACE_EXECDIR set "TT_IRACE_EXECDIR=%CD%"
 
 cd /d "%RAIZ%"
 
 "%TT_PYTHON%" "%AQUI%target_runner.py" ^
     --solver "%TT_IRACE_SOLVER%" ^
+    --iters "%TT_IRACE_ITERS%" ^
     --tempo-max-s "%TT_IRACE_TEMPO_MAX_S%" ^
     --construtivo "%TT_IRACE_CONSTRUTIVO%" ^
     --selecao-operador "%TT_IRACE_SELECAO%" ^
     %* ^
     --destroy-limit-decrescente "%TT_DESTROY_LIMIT_DECRESCENTE%" ^
-    --penalidade-adaptativa "%TT_PENALIDADE_ADAPTATIVA%"
+    --penalidade-adaptativa "%TT_PENALIDADE_ADAPTATIVA%" ^
+    --selecao-reativa-b "%TT_IRACE_SELECAO_REATIVA_B%" ^
+    --selecao-reativa-delta "%TT_IRACE_SELECAO_REATIVA_DELTA%" ^
+    --temperatura-inicial-modo "%TT_IRACE_TEMPERATURA_MODO%"
 
 exit /b %ERRORLEVEL%

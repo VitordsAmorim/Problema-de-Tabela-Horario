@@ -21,6 +21,33 @@
 # de teste crescer.
 # =============================================================================
 
+# REPETICOES INTENCIONAIS (decisao de 2026-08-31)
+# -----------------------------------------------
+# Cada instancia aparece 5x. O irace atribui uma SEMENTE DIFERENTE a cada
+# ocorrencia, e a MESMA semente e usada por todas as configuracoes naquela
+# linha, o que mantem o pareamento exigido por Wilcoxon/Friedman.
+#
+# MOTIVO: ate 31/08 cada instancia aparecia UMA vez, entao a fase de testing
+# comparava as elites por UMA execucao por instancia. Metaheuristica e
+# estocastica: uma execucao nao distingue metodo de semente. O efeito foi
+# medido no piloto de 25/08 (600 experimentos), em ALG_20241:
+#     config 48 -> 190 | config 45 -> 275
+# A 45 venceu o racing e ficou em ULTIMO no teste, com uma amostra de tamanho
+# 1 de cada lado. Com 5 sementes da para reportar media, desvio, melhor e pior
+# por instancia, que e o que a dissertacao precisa.
+#
+# CUSTO: 10 linhas x (numero de elites testadas) avaliacoes. Com ~12 elites e
+# 70 s por avaliacao em 6 processos, ~23 min de parede, ja descontados do
+# maxExperiments no scenario.txt.
+
+data/instances/VIX_20241.txt
+data/instances/ALG_20241.txt
+data/instances/VIX_20241.txt
+data/instances/ALG_20241.txt
+data/instances/VIX_20241.txt
+data/instances/ALG_20241.txt
+data/instances/VIX_20241.txt
+data/instances/ALG_20241.txt
 data/instances/VIX_20241.txt
 data/instances/ALG_20241.txt
 

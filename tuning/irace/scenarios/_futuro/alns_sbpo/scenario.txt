@@ -35,5 +35,6 @@ elitist            = 1
 
 parallel           = 4
 seed               = 42
-digits             = 6
+## digits removido em 2026-08-26: opcao inexistente no irace 4.x, migrou para
+## a secao [global] do arquivo de parametros. Ver parameters.txt do cenario ativo.
 debugLevel         = 1

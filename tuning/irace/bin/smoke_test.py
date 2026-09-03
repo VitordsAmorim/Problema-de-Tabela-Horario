@@ -26,7 +26,7 @@ Uso
 ---
     python tuning/irace/bin/smoke_test.py                      # cenário smoke_toy
     python tuning/irace/bin/smoke_test.py --cenario alns_proposto -n 5
-    python tuning/irace/bin/smoke_test.py --tempo-max-s 3 -n 10
+    python tuning/irace/bin/smoke_test.py --iters 20 -n 10
 
 Saída: relatório por configuração e um veredito final. Código de saída != 0
 quando alguma avaliação falha.
@@ -35,6 +35,7 @@ quando alguma avaliação falha.
 from __future__ import annotations
 
 import argparse
+import math
 import random
 import re
 import shutil
@@ -46,9 +47,13 @@ from typing import Any, Dict, List, Optional
 _RAIZ = Path(__file__).resolve().parents[3]
 
 _LINHA = re.compile(
-    r'^(?P<nome>\w+)\s+"(?P<switch>[^"]+)"\s+(?P<tipo>[roci])\s+'
+    r'^(?P<nome>\w+)\s+"(?P<switch>[^"]+)"\s+(?P<tipo>[roci])(?P<escala>,log)?\s+'
     r'(?P<dominio>.+?)(?:\s*\|\s*(?P<cond>.+))?$'
 )
+
+# Secoes do formato irace 4.x ([global], [forbidden], [conditions]): nao contem
+# declaracao de parametro e sao ignoradas pelo smoke test.
+_SECAO = re.compile(r'^\[\w+\]')
 
 
 # ══════════════════════════════════════════════════════════════════════════════
@@ -62,13 +67,17 @@ def ler_parametros(caminho: Path) -> List[Dict[str, Any]]:
         s = linha.strip()
         if not s or s.startswith("#"):
             continue
+        if _SECAO.match(s):
+            break  # a partir daqui e [global]/[forbidden], nao ha mais parametro
         m = _LINHA.match(s)
         if not m:
             raise SystemExit(f"{caminho.name}:{n_linha}: linha nao parseada:\n  {s}")
         d = m.groupdict()
         d["dominio"] = d["dominio"].strip()
-        d["log"] = d["dominio"].endswith(",log")
-        if d["log"]:
+        # Escala logaritmica: irace 4.x declara no TIPO ("r,log"); versoes
+        # antigas do projeto declaravam no dominio. Aceita as duas formas.
+        d["log"] = bool(d.pop("escala")) or d["dominio"].endswith(",log")
+        if d["dominio"].endswith(",log"):
             d["dominio"] = d["dominio"][:-4].strip()
         params.append(d)
     return params
@@ -121,10 +130,16 @@ def sortear_config(params: List[Dict[str, Any]], rng: random.Random) -> Dict[str
             valor = rng.choice(_valores_categoricos(p["dominio"]))
         elif p["tipo"] == "i":
             lo, hi = _faixa(p["dominio"])
-            valor = str(rng.randint(int(lo), int(hi)))
+            if p["log"]:
+                valor = str(int(round(math.exp(rng.uniform(math.log(lo), math.log(hi))))))
+            else:
+                valor = str(rng.randint(int(lo), int(hi)))
         else:  # real
             lo, hi = _faixa(p["dominio"])
-            valor = f"{rng.uniform(lo, hi):.6f}"
+            if p["log"]:
+                valor = f"{math.exp(rng.uniform(math.log(lo), math.log(hi))):.6f}"
+            else:
+                valor = f"{rng.uniform(lo, hi):.6f}"
         config[p["nome"]] = valor
     return config
 
@@ -194,7 +209,7 @@ def montar_argv(config: Dict[str, str], params: List[Dict[str, Any]]) -> List[st
     return argv
 
 
-def escolher_runner(modo: str, tempo_max_s: float) -> tuple:
+def escolher_runner(modo: str, tempo_max_s: float, iters: int) -> tuple:
     """
     Decide COMO invocar o target-runner, respeitando a plataforma.
 
@@ -226,6 +241,7 @@ def escolher_runner(modo: str, tempo_max_s: float) -> tuple:
                 os.environ.get("TT_PYTHON") or sys.executable,
                 str(py),
                 "--solver", os.environ.get("TT_IRACE_SOLVER", "alns_proposto"),
+                "--iters", str(iters),
                 "--tempo-max-s", str(tempo_max_s),
                 "--construtivo", os.environ.get("TT_IRACE_CONSTRUTIVO", "fo_gulosa_cpp"),
                 "--selecao-operador", os.environ.get("TT_IRACE_SELECAO", "selecao_reativa"),
@@ -260,7 +276,11 @@ def main() -> int:
     ap.add_argument("--cenario", default="smoke_toy")
     ap.add_argument("-n", "--n-configs", type=int, default=3)
     ap.add_argument("--instancia", default="data/instances/toy_UFES.ctt")
-    ap.add_argument("--tempo-max-s", type=float, default=5.0)
+    ap.add_argument("--iters", type=int, default=20,
+                    help="ORCAMENTO por avaliacao, em iteracoes do ALNS "
+                         "(unidade adotada em 2026-09-01).")
+    ap.add_argument("--tempo-max-s", type=float, default=60.0,
+                    help="TETO DE SEGURANCA em segundos, nao o orcamento.")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument(
         "--runner",
@@ -294,7 +314,8 @@ def main() -> int:
     print(f"cenario ......... {args.cenario}")
     print(f"parameterFile ... {p_params.relative_to(_RAIZ)}")
     print(f"instancia ....... {args.instancia}")
-    print(f"tempo por rodada  {args.tempo_max_s}s\n")
+    print(f"orcamento ....... {args.iters} iteracoes por avaliacao")
+    print(f"teto de tempo ... {args.tempo_max_s}s\n")
 
     params = ler_parametros(p_params)
     print(f"[1/3] parameters.txt ....... {len(params)} parametros lidos, sintaxe OK")
@@ -310,7 +331,7 @@ def main() -> int:
     else:
         print("[2/3] default.txt .......... ausente (opcional)")
 
-    prefixo, rotulo = escolher_runner(args.runner, args.tempo_max_s)
+    prefixo, rotulo = escolher_runner(args.runner, args.tempo_max_s, args.iters)
     rng = random.Random(args.seed)
     falhas = 0
 
@@ -319,7 +340,10 @@ def main() -> int:
         config = sortear_config(params, rng)
         argv = montar_argv(config, params)
         cmd = prefixo + [str(i), "1", str(1000 + i), args.instancia] + argv
-        env_extra = {"TT_IRACE_TEMPO_MAX_S": str(args.tempo_max_s)}
+        env_extra = {
+            "TT_IRACE_ITERS": str(args.iters),
+            "TT_IRACE_TEMPO_MAX_S": str(args.tempo_max_s),
+        }
         import os
 
         env = {**os.environ, **env_extra}
