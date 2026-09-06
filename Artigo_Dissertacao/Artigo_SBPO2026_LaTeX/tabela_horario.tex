@@ -1,7 +1,19 @@
 % =============================================================================
 %  tabela_horario.tex
-%  Submissao para o LVIII SBPO 2026 — formato sbpo-template.sty
+%  Submissao para o LVIII SBPO 2026 - formato sbpo-template.sty
 %  Maximo 12 paginas, A4, 11pt, Times, coluna unica.
+%
+%  REESTRUTURADO EM 2026-09-04. O objeto do artigo passou a ser o ALNS com
+%  selecao reativa de operadores. A versao anterior tinha as quatro variantes
+%  construtivas como objeto e o ALNS apenas como perspectiva; a versao anterior
+%  esta preservada no git (commit 5eaae42).
+%
+%  A estrutura de secoes espelha Ribeiro, Kampke e Mauri (SBPO 2025):
+%    1 Introducao | 2 Revisao de Literatura | 3 Modelagem do Problema
+%    4 Metodo Proposto | 5 Resultados Obtidos | 6 Conclusao
+%
+%  LACUNAS: tudo o que depende de dado ainda nao medido esta marcado com
+%  \pendente{...}. Para conferir o que falta:  grep -n "pendente{" *.tex
 % =============================================================================
 \documentclass[a4paper,11pt]{article}
 \usepackage{sbpo-template}
@@ -19,12 +31,21 @@
 \usepackage{graphicx}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
+\usepackage{xcolor}
 
 \algnewcommand\algorithmicforeach{\textbf{para cada}}
 \algdef{S}[FOR]{ForEach}[1]{\algorithmicforeach\ #1\ \textbf{faça}}
 \algnewcommand\Retorne{\textbf{retorne}\ }
 \algnewcommand\Verdadeiro{\textbf{verdadeiro}}
 \algnewcommand\Falso{\textbf{falso}}
+
+% -----------------------------------------------------------------------------
+% MARCACAO DE LACUNAS
+% Troque a definicao abaixo pela versao comentada para produzir o PDF final
+% sem os destaques. NAO apague as chamadas: elas sao a lista de pendencias.
+% -----------------------------------------------------------------------------
+\newcommand{\pendente}[1]{\textcolor{red}{\textbf{[PENDENTE: #1]}}}
+% \newcommand{\pendente}[1]{}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -37,53 +58,57 @@
 
 \begin{document}
 
-\title{Heurísticas Construtivas para o Problema de Tabela-Horário Universitária:
-       MRV Dinâmico, Avaliação Direta da Função Objetivo e Reparo por Explosão}
+\title{Busca em Vizinhança Ampla Adaptativa com Seleção Reativa de Operadores
+       para o Problema de Tabela-Horário Universitária}
 
 \maketitle
 \thispagestyle{fancy}
 
 \author{
 \name{Vitor Dos Santos Amorim}
-\institute{Programa de Pós-Graduação em Informática --- PPGI/UFES}
+\institute{Programa de Pós-Graduação em Informática (PPGI), UFES}
 \iaddress{Av.\ Fernando Ferrari, 514, 29075-910, Vitória, ES, Brasil}
 \email{vitors@vix.com.br}
 }
 
 \author{
 \name{Maria Claudia Boeres}
-\institute{Programa de Pós-Graduação em Informática --- PPGI/UFES}
+\institute{Programa de Pós-Graduação em Informática (PPGI), UFES}
 \iaddress{Av.\ Fernando Ferrari, 514, 29075-910, Vitória, ES, Brasil}
 \email{boeres@inf.ufes.br}
 }
 
 \author{
 \name{Edmar Hell Kampke}
-\institute{Programa de Pós-Graduação em Informática --- PPGI/UFES}
+\institute{Programa de Pós-Graduação em Informática (PPGI), UFES}
 \iaddress{Av.\ Fernando Ferrari, 514, 29075-910, Vitória, ES, Brasil}
 \email{edmar.kampke@ufes.br}
 }
 
 \vspace{8mm}
 \begin{resumo}
-O Problema de Tabela-Horário Universitária consiste em alocar disciplinas,
-professores e salas em períodos semanais respeitando restrições rígidas
-e minimizando penalidades flexíveis. Este trabalho avalia quatro variantes
-de heurísticas construtivas baseadas em \textit{Minimum Remaining Values}
-(MRV) dinâmico, três formulações alternativas para a restrição de janelas
-do professor, e um mecanismo de reparo por explosão. Experimentos
-em cinco instâncias reais da Universidade Federal do Espírito Santo
-(UFES) mostram que a variante baseada em avaliação direta da função
-objetivo reduz a penalidade soft em até 98{,}2\% em relação ao baseline
-LCV estimado, com tempo abaixo de 3 segundos por instância. A formulação
-V3 da restrição de janelas iguala ou supera as alternativas em 13 das 20
-configurações avaliadas.
+O Problema de Tabela-Horário Universitária consiste em alocar aulas,
+professores e salas em períodos semanais respeitando restrições rígidas e
+minimizando penalidades associadas a restrições flexíveis. Este trabalho
+apresenta um algoritmo de Busca em Vizinhança Ampla Adaptativa
+(\textit{Adaptive Large Neighborhood Search}, ALNS) para instâncias reais da
+Universidade Federal do Espírito Santo (UFES). O método parte de uma solução
+inicial construída por heurística gulosa orientada pela função objetivo, com
+reparo por explosão, e alterna pares de operadores de destruição e reparo
+escolhidos por \textbf{seleção reativa}: duas distribuições de probabilidade,
+uma sobre os operadores de destruição e outra sobre os de reparo, recalculadas
+periodicamente a partir da qualidade média obtida por cada operador. O critério
+de aceitação é \textit{Simulated Annealing} com cronograma de resfriamento
+derivado do orçamento de busca. Os parâmetros são calibrados por
+\textit{iterated racing}, com separação temporal entre as instâncias de sintonia
+e as de avaliação. \pendente{sintetizar os resultados em duas frases, com o
+ganho percentual sobre a solução construtiva e sobre a solução manual}
 \end{resumo}
 
 \bigskip
 \begin{palchaves}
-Tabela-horário universitária. Heurísticas construtivas. MRV dinâmico.
-Explosão (cadeia de ejeção).
+Tabela-horário universitária. \textit{Adaptive Large Neighborhood Search}.
+Seleção reativa de operadores. Calibração automática de parâmetros.
 
 \bigskip
 \noindent{Tópicos: Metaheurísticas (MH); Otimização Combinatória (OC);
@@ -93,24 +118,26 @@ Explosão (cadeia de ejeção).
 \vspace{8mm}
 
 \begin{abstract}
-The University Course Timetabling Problem consists of assigning courses,
-teachers and rooms to weekly periods while satisfying hard constraints
-and minimizing soft-constraint penalties. This work evaluates four
-constructive heuristic variants based on dynamic \textit{Minimum
-Remaining Values} (MRV), three alternative formulations for the teacher
-gap constraint, and a repair mechanism based on ejection chains.
-Experiments on five real instances from the Federal University of
-Espírito Santo (UFES) show that the variant based on direct objective
-function evaluation reduces the soft penalty by up to 98.2\% compared
-to the estimated LCV baseline, with execution time below three seconds
-per instance. The V3 gap formulation matches or outperforms alternatives
-in 13 out of 20 evaluated configurations.
+The University Course Timetabling Problem consists of assigning lectures,
+teachers and rooms to weekly periods while satisfying hard constraints and
+minimizing soft-constraint penalties. This work presents an Adaptive Large
+Neighborhood Search (ALNS) algorithm for real instances from the Federal
+University of Espírito Santo (UFES). The method starts from an initial solution
+built by a greedy heuristic guided by the objective function, with an
+ejection-chain repair, and alternates destroy and repair operator pairs chosen
+by \textbf{reactive selection}: two probability distributions, one over destroy
+operators and another over repair operators, periodically recomputed from the
+average solution quality obtained by each operator. The acceptance criterion is
+Simulated Annealing with a cooling schedule derived from the search budget.
+Parameters are calibrated by iterated racing, with a temporal split between
+tuning and evaluation instances. \pendente{translate the two-sentence result
+summary once the numbers exist}
 \end{abstract}
 
 \bigskip
 \begin{keywords}
-University course timetabling. Constructive heuristics. Dynamic MRV.
-Ejection chains.
+University course timetabling. Adaptive Large Neighborhood Search. Reactive
+operator selection. Automatic algorithm configuration.
 
 \bigskip
 \noindent{Paper topics: Metaheuristics (MH); Combinatorial Optimization (OC);
@@ -121,793 +148,746 @@ Ejection chains.
 \section{Introdução}
 \label{sec:intro}
 
-A geração automática de tabelas-horárias acadêmicas é um dos problemas
-mais estudados em pesquisa operacional. Sua relevância prática advém da
-necessidade, enfrentada por instituições de ensino, de alocar aulas,
-professores e salas ao longo de uma semana letiva respeitando um conjunto
-heterogêneo de restrições \citep{schaerf:99,wren:96}. Formalmente
-classificado como NP-difícil \citep{even:76}, o problema admite variantes
-conforme o contexto institucional.
+A geração automática de tabelas-horárias acadêmicas é um dos problemas mais
+estudados em pesquisa operacional. Sua relevância prática advém da necessidade,
+enfrentada por instituições de ensino, de alocar aulas, professores e salas ao
+longo de uma semana letiva respeitando um conjunto heterogêneo de restrições
+\citep{schaerf:99,wren:96}. Formalmente classificado como NP-difícil
+\citep{even:76}, o problema admite variantes conforme o contexto institucional.
 
-A formulação adotada neste trabalho segue a estrutura do
-\textit{International Timetabling Competition} (ITC), que distingue
-restrições \textbf{rígidas} (\textit{hard}) --- jamais violáveis --- de
-restrições \textbf{flexíveis} (\textit{soft}), penalizadas na função
-objetivo \citep{bonutti:12}. A literatura aborda o problema com métodos
-exatos \citep{lach:12} e metaheurísticas como Busca Tabu, Simulated
-Annealing e ALNS \citep{muller:09,ropke:06,pisinger:10}. A qualidade da
-solução inicial, gerada por um construtivo, exerce papel determinante
-sobre as etapas posteriores de melhoria.
+Na Universidade Federal do Espírito Santo, a construção da tabela-horário é
+feita manualmente pelas coordenações de curso a cada semestre. O processo
+consome semanas de trabalho e produz soluções cuja qualidade depende da
+experiência do coordenador, sem garantia de que penalidades evitáveis, como
+janelas ociosas na agenda do professor e aulas isoladas no currículo do aluno,
+tenham sido de fato reduzidas. Há, portanto, oportunidade concreta de
+automatizar a construção da grade, liberando o tempo das coordenações e
+melhorando a qualidade percebida por professores e alunos.
 
-Este trabalho foca na fase construtiva. As contribuições são: (i)~quatro
-variantes de heurística construtiva baseadas no princípio MRV
-\citep{russell:10}, comparadas em instâncias reais; (ii)~um mecanismo de
-\textit{reparo por explosão} --- denominação adotada neste trabalho para a
-\textit{cadeia de ejeção} \citep{rego:98,glover:96} --- para
-recuperar aulas que falharam na alocação inicial; e (iii)~três
-formulações distintas para a restrição de compactação do professor,
-analisando o impacto de penalizar ou isentar dias com aula única.
-O experimento é conduzido sobre cinco instâncias reais da UFES, com
-tamanhos variando de $5$ a $50$ cursos, e estende trabalhos anteriores
-do grupo \citep{kampke:14,rocha:18}.
+A formulação adotada neste trabalho, denominada COMP-UFES, segue a estrutura do
+\textit{International Timetabling Competition} (ITC), que distingue restrições
+\textbf{rígidas} (\textit{hard}), jamais violáveis, de restrições
+\textbf{flexíveis} (\textit{soft}), penalizadas na função objetivo
+\citep{bonutti:12}. Ela difere do \textit{Curriculum-Based Course Timetabling}
+(CB-CTT) canônico em cinco pontos que decorrem da realidade da instituição:
+turnos de oferta, aulas com horário fixado por decisão prévia da coordenação,
+distinção entre salas comuns e laboratórios, separação entre disciplinas
+obrigatórias e optativas, e pesos das restrições flexíveis ajustáveis por
+campus.
 
-O restante do artigo está organizado como segue: a Seção~\ref{sec:formulacao}
-apresenta a formulação do problema; a Seção~\ref{sec:construtivos} descreve
-as quatro heurísticas; a Seção~\ref{sec:janelas} apresenta as variantes
-de janelas do professor; a Seção~\ref{sec:explosao} detalha o reparo por
-explosão; a Seção~\ref{sec:experimentos} reporta os resultados;
-a Seção~\ref{sec:melhoria} apresenta as metaheurísticas de melhoria;
-e a Seção~\ref{sec:conclusao} conclui.
+Este trabalho propõe um algoritmo ALNS \citep{ropke:06,pisinger:10} para o
+COMP-UFES. As contribuições são três. A primeira é um \textbf{portfólio de
+operadores dirigidos às restrições flexíveis da formulação}, ao lado dos
+operadores genéricos usuais na literatura: para cada restrição flexível de maior
+peso existe um par de operadores, um que destrói a região onde ela é violada e
+outro que reinsere minimizando especificamente aquela penalidade. A segunda é a
+\textbf{seleção reativa de operadores}, mecanismo que substitui o esquema
+clássico de pesos adaptativos por recompensa: em vez de pontuar cada operador
+por evento discreto, a probabilidade de escolha é recalculada periodicamente a
+partir da função objetivo média das soluções que ele produziu, seguindo o
+princípio do GRASP com $\alpha$ reativo \citep{prais:00}, aqui aplicado à
+escolha de \emph{operadores} e não de um parâmetro do construtivo. A terceira é
+a \textbf{calibração automática dos parâmetros por \textit{iterated racing}}
+\citep{lopez-ibanez:16}, com separação temporal entre as instâncias usadas na
+sintonia e as usadas na avaliação final.
 
-\section{Formulação do Problema}
-\label{sec:formulacao}
+O restante do artigo está organizado como segue: a Seção~\ref{sec:literatura}
+revisa a literatura; a Seção~\ref{sec:modelagem} apresenta a modelagem do
+problema; a Seção~\ref{sec:metodo} descreve o método proposto; a
+Seção~\ref{sec:resultados} reporta os resultados obtidos; e a
+Seção~\ref{sec:conclusao} conclui.
 
-Uma instância é definida por uma tupla
+\section{Revisão de Literatura}
+\label{sec:literatura}
+
+O problema de tabela-horário universitária recebeu tratamento sistemático a
+partir das competições internacionais de \textit{timetabling}. \citet{bonutti:12}
+consolidam as formulações do ITC e estabelecem a distinção entre restrições
+rígidas e flexíveis que se tornou padrão na área, além de disponibilizarem o
+conjunto de instâncias de referência do CB-CTT. Métodos exatos foram aplicados
+ao problema por \citet{lach:12}, com decomposição em duas etapas, atribuição de
+períodos seguida de atribuição de salas, abordagem que resolve instâncias de
+porte moderado, mas cuja escalabilidade é limitada pelo crescimento combinatório
+do modelo.
+
+Entre as abordagens heurísticas, \citet{muller:09} descrevem a solução vencedora
+do ITC-2007, baseada em uma combinação de construção por \textit{Iterative
+Forward Search} e refinamento por busca local com múltiplos critérios de
+aceitação, evidenciando que a hibridização de mecanismos é caminho produtivo
+para o problema.
+
+A metaheurística ALNS foi proposta por \citet{ropke:06} para problemas de
+roteamento com coleta e entrega, e sistematizada por \citet{pisinger:10}. A ideia
+central é alternar operadores que destroem parte da solução corrente e
+operadores que a reconstroem, mantendo pesos adaptativos que privilegiam os
+operadores que vêm produzindo bons resultados. A aplicação do ALNS ao CB-CTT foi
+feita por \citet{kiefer:17}, que propõem operadores específicos para o domínio e
+avaliam a contribuição individual de cada um por remoção sistemática, protocolo
+adotado também neste trabalho. \pendente{conferir a entrada bibliográfica de
+Kiefer et al. (2017) contra a fonte primária: ela foi transcrita da lista de
+referências do projeto e não da publicação}
+
+O mecanismo de adaptação empregado neste trabalho tem origem distinta.
+\citet{prais:00} propõem o GRASP reativo, em que o parâmetro $\alpha$ do
+construtivo deixa de ser fixo e passa a ser sorteado de uma distribuição
+recalculada periodicamente a partir da qualidade média das soluções obtidas com
+cada valor. A adaptação aqui proposta transporta esse princípio para a escolha
+de operadores do ALNS, o que produz um mecanismo com sinal e memória diferentes
+do esquema de \citet{ropke:06}: o sinal é a média da função objetivo, e não uma
+pontuação por evento, e a memória é reiniciada a cada bloco de iterações, em vez
+de decair exponencialmente.
+
+A calibração automática de parâmetros de metaheurísticas é tratada por
+\citet{lopez-ibanez:16}, que descrevem o pacote \textit{irace} e o procedimento
+de \textit{iterated racing}: configurações candidatas competem sobre uma
+sequência de instâncias e são eliminadas por teste estatístico assim que a
+evidência acumulada as descarta, concentrando o orçamento computacional nas
+sobreviventes. O procedimento tem precedente próximo em \citet{ribeiro:25}, que
+calibram por \textit{irace} os parâmetros de um \textit{Simulated Annealing}
+híbrido com \textit{Iterated Local Search} aplicado a um problema de
+tabela-horário de jogos, reportando tipo, intervalo e valor calibrado de cada
+parâmetro.
+
+No contexto da UFES, trabalhos anteriores do grupo trataram do mesmo problema
+com outras abordagens \citep{kampke:14,rocha:18}, o que fornece a base de
+comparação institucional para os resultados aqui apresentados.
+
+\section{Modelagem do Problema}
+\label{sec:modelagem}
+
+Uma instância do COMP-UFES é definida pela tupla
 $\mathcal{I} = \langle \mathcal{C}, \mathcal{R}, \mathcal{T}, \mathcal{P},
-\mathcal{U} \rangle$, onde: $\mathcal{C}$ é o conjunto de cursos
-(disciplinas), cada um com professor responsável, número de aulas
-semanais e número mínimo de dias letivos; $\mathcal{R}$ é o conjunto de
-salas, com capacidade e tipo; $\mathcal{T} = D \times P$ é o conjunto de
-períodos, produto cartesiano entre dias $D$ e períodos diários $P$;
-$\mathcal{P}$ é o conjunto de professores; $\mathcal{U}$ é o conjunto
-de currículos. Cada curso $c$ requer $\ell(c)$ aulas semanais,
-desdobradas no conjunto de aulas $\mathcal{A}$. Uma alocação é uma
-função $\sigma: \mathcal{A} \to \mathcal{T} \times \mathcal{R}
-\times \mathcal{P}$.
+\mathcal{U} \rangle$, onde $\mathcal{C}$ é o conjunto de cursos, cada um com
+professor responsável, número de aulas semanais e número mínimo de dias letivos;
+$\mathcal{R}$ é o conjunto de recursos, salas comuns e laboratórios, com
+capacidade e tipo; $\mathcal{T} = D \times P$ é o conjunto de períodos, produto
+cartesiano entre dias $D$ e períodos diários $P$; $\mathcal{P}$ é o conjunto de
+professores; e $\mathcal{U}$ é o conjunto de currículos. Cada curso $c$ requer
+$\ell(c)$ aulas semanais, desdobradas no conjunto de aulas $\mathcal{A}$. Uma
+solução é uma alocação
+$\sigma: \mathcal{A} \to \mathcal{T} \times \mathcal{R} \times \mathcal{P}$.
 
-\subsection{Restrições Rígidas}
+\subsection{Restrições rígidas}
 
-A solução é admissível somente se todas as restrições rígidas forem
-satisfeitas:
+A solução é admissível somente se todas as restrições rígidas forem satisfeitas:
+
 \begin{enumerate}
   \item \textbf{(RFt1)} Duas aulas do mesmo curso não podem ocupar o mesmo período.
-  \item \textbf{(RFt2)} Professor não pode lecionar duas aulas simultaneamente;
-        currículos não podem ter conflitos de horário.
-  \item \textbf{(RFt3)} Recurso ocupado por no máximo uma aula no período.
-  \item \textbf{(RFt4)} Indisponibilidades respeitadas;
-        aulas fixas respeitadas.
-  \item \textbf{(RFt5)} Compatibilidade entre tipo de aula e tipo de recurso;
-        capacidade da sala $\geq$ número de alunos.
+  \item \textbf{(RFt2)} Um professor não pode lecionar duas aulas simultaneamente,
+        e currículos não podem ter conflitos de horário.
+  \item \textbf{(RFt3)} Cada recurso é ocupado por no máximo uma aula no período.
+  \item \textbf{(RFt4)} Indisponibilidades declaradas de professores e aulas com
+        horário fixado pela coordenação são respeitadas.
+  \item \textbf{(RFt5)} O tipo da aula é compatível com o tipo do recurso, e a
+        capacidade da sala é maior ou igual ao número de alunos.
 \end{enumerate}
-A verificação incremental é feita via índices de ocupação
-($\text{ocupado\_recurso}$, $\text{ocupado\_professor}$,
-$\text{ocupado\_curriculo}$) em $O(1)$ por alocação.
 
-\subsection{Restrições Flexíveis e Função Objetivo}
+A verificação é incremental, feita por índices de ocupação por recurso, por
+professor e por currículo, em tempo constante por alocação tentada. Toda solução
+manipulada pelo método é admissível: movimentos que violariam qualquer restrição
+rígida são rejeitados na geração, e não penalizados na função objetivo.
 
-A função objetivo penaliza restrições flexíveis com pesos $w_k$:
+\subsection{Restrições flexíveis e função objetivo}
+
+A função objetivo, a ser minimizada, é a soma ponderada das violações de
+restrições flexíveis:
+
 \begin{equation}
 \label{eq:fo}
-f(\sigma) = \sum_k w_k \cdot \phi_k(\sigma).
-\end{equation}
-São consideradas: $S_1$ compactação de currículo (penaliza dias com aula
-única no currículo); $S_2$ janelas do professor (Seção~\ref{sec:janelas});
-$S_3$ estabilidade de sala (penaliza alocação em múltiplas salas);
-$S_4$ estabilidade de horário (penaliza dispersão temporal); $S_5$
-sobrecarga do professor (penaliza períodos consecutivos excessivos); e
-$S_6$ optativas por turno (penaliza alocação fora do turno preferencial).
-
-\section{Heurísticas Construtivas}
-\label{sec:construtivos}
-
-\subsection{MRV Dinâmico}
-
-O processo construtivo adotado é baseado no princípio \textit{Minimum
-Remaining Values} (MRV) \citep{russell:10}, que seleciona em cada
-iteração a aula mais restrita: a com menor número de opções viáveis no
-estado corrente. A característica \textbf{dinâmica} reside no fato de
-o domínio de cada aula pendente ser reavaliado a cada iteração,
-considerando as alocações já realizadas. O Algoritmo~\ref{alg:mrv_geral}
-resume o procedimento.
-
-\begin{algorithm}[H]
-\small
-\caption{Construtivo MRV Dinâmico (visão geral)}
-\label{alg:mrv_geral}
-\begin{algorithmic}[1]
-\Require Aulas $\mathcal{A}$, domínios $\text{Dom}$, cache de restrições
-\Ensure  Solução $\sigma$ e lista de falhas $F$
-\State $\sigma \gets \emptyset$;\; $F \gets \emptyset$;\;
-       $\text{pendentes} \gets \mathcal{A}$
-\While{$\text{pendentes} \neq \emptyset$}
-  \State $\text{válidos} \gets \emptyset$;\; $\text{prox} \gets \emptyset$
-  \ForEach{$a \in \text{pendentes}$}
-    \State $V(a) \gets \{(\tau,r,p) \in \text{Dom}(a) \mid \neg \text{viola}(\sigma,a,\tau,r,p)\}$
-    \If{$V(a) = \emptyset$}
-      \State \textbf{tentar} $\textsc{Explosão}(a, \sigma)$
-             \Comment{Seção~\ref{sec:explosao}}
-      \If{falhou} $F \gets F \cup \{a\}$ \EndIf
-    \Else
-      \State $\text{válidos}[a] \gets V(a)$;\;
-             $\text{prox} \gets \text{prox} \cup \{a\}$
-    \EndIf
-  \EndFor
-  \State $\text{pendentes} \gets \text{prox}$
-  \If{$\text{pendentes} = \emptyset$} \textbf{break} \EndIf
-  \State $a^* \gets \arg\min_{a} |\text{válidos}[a]|$
-         \Comment{MRV: menor domínio viável}
-  \State $(\tau^*, r^*, p^*) \gets \textsc{EscolherCandidato}(a^*, \text{válidos})$
-         \Comment{varia por variante}
-  \State \textbf{Alocar}($\sigma, a^*, \tau^*, r^*, p^*$);\;
-         $\text{pendentes} \gets \text{pendentes} \setminus \{a^*\}$
-\EndWhile
-\State \Retorne $\sigma, F$
-\end{algorithmic}
-\end{algorithm}
-
-O desempate no MRV é feito por: maior número de currículos $\to$ maior
-número de alunos $\to$ ordem original de expansão. Isso garante
-que aulas de disciplinas compartilhadas por múltiplos currículos sejam
-priorizadas. As quatro variantes diferem apenas na função
-\textsc{EscolherCandidato}:
-
-\subsection{Variante C1: LCV Aproximado (Guloso)}
-
-Para cada candidato $(\tau,r,p)$ de $a^*$, computa-se o impacto estimado
-sobre os domínios das aulas pendentes:
-\begin{equation}
-  \text{impacto}(\tau,r,p) = \sum_{a \in \text{pend.}\setminus\{a^*\}}
-    \bigl|\{c \in V(a) : \text{conflita}(\tau,r,p,c)\}\bigr|.
-\end{equation}
-O candidato com menor impacto é selecionado (\textit{Least Constraining
-Value} --- LCV). Esta variante é determinística e serve como
-\textit{baseline}.
-
-\subsection{Variante C2: Seleção Aleatória}
-
-Sorteia uniformemente entre os candidatos viáveis, mantendo o mesmo MRV
-dinâmico. Possibilita múltiplas execuções com sementes distintas para
-estimar a variabilidade natural da qualidade construtiva.
-
-\subsection{Variante C3: Menor Impacto na Função Objetivo}
-
-Cada candidato é avaliado pela contribuição \textbf{real} à FO parcial,
-usando avaliação incremental com \textit{rollback}:
-
-\begin{equation}
-  (\tau^*, r^*, p^*) = \arg\min_{(\tau,r,p) \in V(a^*)}
-    f\bigl(\sigma \cup \{(a^*, \tau, r, p)\}\bigr).
+f(\sigma) = \sum_{k} w_k \cdot \phi_k(\sigma) + \pi \cdot |\mathcal{N}(\sigma)|,
 \end{equation}
 
-O Algoritmo~\ref{alg:c3_fo_gulosa} formaliza o procedimento.
+onde $\phi_k$ conta as violações da restrição flexível $k$, $w_k$ é o seu peso,
+$\mathcal{N}(\sigma)$ é o conjunto de aulas não alocadas e $\pi$ é a penalidade
+por aula não alocada. As seis restrições flexíveis são:
 
-\begin{algorithm}[H]
-\small
-\caption{Variante C3 — Escolha de candidato pela FO}
-\label{alg:c3_fo_gulosa}
-\begin{algorithmic}[1]
-\Require Aula $a^*$, candidatos $V(a^*)$, solução $\sigma$, avaliador $\mathcal{F}$
-\Ensure  Candidato $(\tau^*, r^*, p^*)$ de menor impacto na FO
-\State $\mathcal{S} \gets [\,]$
-\ForEach{$(\tau, r, p) \in V(a^*)$}
-  \State $\sigma' \gets \sigma \oplus (a^*, \tau, r, p)$
-         \Comment{alocação tentativa}
-  \State $f' \gets \mathcal{F}(\sigma')$
-         \Comment{avaliação incremental}
-  \State $\sigma \gets \sigma' \ominus (a^*, \tau, r, p)$
-         \Comment{rollback}
-  \State $\mathcal{S}.\text{append}(f', \tau, r, p)$
-\EndFor
-\State Ordene $\mathcal{S}$ por $f'$ crescente; desempate por sorteio
-\State \Retorne $(\tau^*, r^*, p^*) \gets \mathcal{S}[0].(\tau,r,p)$
-\end{algorithmic}
-\end{algorithm}
+\begin{itemize}
+  \item $S_1$, \textbf{compactação de currículo}: penaliza dias em que o
+        currículo tem aula isolada.
+  \item $S_2$, \textbf{janelas do professor}: penaliza aulas isoladas na agenda
+        diária do professor, isentando os dias em que ele tem uma única aula,
+        situação em que o isolamento é inevitável.
+  \item $S_3$, \textbf{estabilidade de sala}: penaliza o curso alocado em
+        múltiplas salas ao longo da semana.
+  \item $S_4$, \textbf{estabilidade de horário}: penaliza a dispersão temporal
+        das aulas de um mesmo curso.
+  \item $S_5$, \textbf{sobrecarga do professor}: penaliza jornadas com períodos
+        consecutivos excessivos.
+  \item $S_6$, \textbf{optativas por turno}: penaliza a optativa alocada fora do
+        turno preferencial do currículo.
+\end{itemize}
 
-\subsection{Variante C4: Seleção Elite pela Função Objetivo}
+Formalmente, seja $\mathcal{A}_p^d$ o conjunto de períodos em que o professor $p$
+leciona no dia $d$. A restrição $S_2$ é definida por
 
-Combina C2 e C3: os candidatos são ordenados por $f$ e o candidato final
-é sorteado \textbf{uniformemente no top-$\alpha$} dos melhores:
-
-\begin{algorithm}[H]
-\small
-\caption{Variante C4 — Seleção elite pela FO}
-\label{alg:c4_fo_elite}
-\begin{algorithmic}[1]
-\Require Aula $a^*$, candidatos $V(a^*)$, $\sigma$, $\mathcal{F}$,
-         fração elite $\alpha \in (0,1]$
-\Ensure  Candidato sorteado dentro do top-$\alpha$
-\State $\mathcal{S} \gets$ ordenar $V(a^*)$ por
-       $\mathcal{F}(\sigma \oplus c)$ crescente \Comment{como em C3}
-\State $k \gets \max(1,\lfloor \alpha \cdot |\mathcal{S}| \rfloor)$;\;
-       $\mathcal{E} \gets \mathcal{S}[0..k{-}1]$
-\State \Retorne $\text{EscolhaUniforme}(\mathcal{E})$
-\end{algorithmic}
-\end{algorithm}
-
-Com $\alpha = 1$ a variante equivale a C2; com $\alpha \to 0$ equivale a
-C3. O componente estocástico de C4 pode ser explorado em estratégias
-\textit{multi-start} para diversificação. A Tabela~\ref{tab:construtivos}
-resume as quatro variantes.
-
-\begin{table}[h]
-\centering
-\small
-\caption{Resumo das quatro variantes construtivas}
-\label{tab:construtivos}
-\begin{tabular}{clll}
-\toprule
-\textbf{Var.} & \textbf{Nome} & \textbf{Critério de escolha} & \textbf{Tipo} \\
-\midrule
-C1 & Guloso (LCV)  & Menor impacto estimado nos vizinhos & Det.\ \\
-C2 & Aleatório     & Uniforme entre candidatos viáveis   & Est.\ \\
-C3 & FO Gulosa     & Menor impacto real na FO            & Det.\ \\
-C4 & FO Elite      & Aleatório dentro do top-$\alpha$    & Est.\ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Restrições de Compactação do Professor}
-\label{sec:janelas}
-
-A restrição de janelas do professor penaliza a dispersão das aulas
-de um docente em cada dia letivo. Seja $\mathcal{A}_p^d$ o conjunto de
-períodos em que o professor $p$ leciona no dia $d$. Definem-se três
-variantes:
-
-\textbf{V1 (Vão).} Penaliza a diferença entre primeira e última aula
-menos a quantidade de aulas:
 \begin{equation}
-\label{eq:v1}
-  \phi_{S_2}^{V1}(p,d) = \max\bigl(0,\;(e-s)-(|\mathcal{A}_p^d|-1)\bigr),
-\end{equation}
-onde $s = \min(\mathcal{A}_p^d)$ e $e = \max(\mathcal{A}_p^d)$.
-Um professor com aulas em $\{2,3,6\}$ recebe penalidade $(6-2)-2=2$.
-
-\textbf{V2 (Aulas isoladas em todos os dias).} Conta períodos sem
-vizinhos imediatos:
-\begin{equation}
-\label{eq:v2}
-  \phi_{S_2}^{V2}(p,d) = \bigl|\{q \in \mathcal{A}_p^d : (q\!-\!1) \notin \mathcal{A}_p^d
-    \wedge (q\!+\!1) \notin \mathcal{A}_p^d\}\bigr|.
-\end{equation}
-Inclui dias com uma única aula (intrinsecamente isoladas).
-
-\textbf{V3 (Aulas isoladas, exceto dias únicos).} Idêntica a V2, mas
-isenta dias com $|\mathcal{A}_p^d| = 1$:
-\begin{equation}
-\label{eq:v3}
-  \phi_{S_2}^{V3}(p,d) = \begin{cases}
-    0 & \text{se } |\mathcal{A}_p^d| = 1, \\
-    \phi_{S_2}^{V2}(p,d) & \text{caso contrário.}
+\label{eq:s2}
+  \phi_{S_2}(p,d) = \begin{cases}
+    0 & \text{se } |\mathcal{A}_p^d| = 1, \\[2pt]
+    \bigl|\{q \in \mathcal{A}_p^d : (q\!-\!1) \notin \mathcal{A}_p^d
+      \wedge (q\!+\!1) \notin \mathcal{A}_p^d\}\bigr|
+      & \text{caso contrário.}
   \end{cases}
 \end{equation}
 
+A isenção do dia de aula única é deliberada e de natureza semântica: sem ela, a
+penalidade recairia sobre uma configuração que o método não tem como corrigir,
+pois não existe segunda aula naquele dia com a qual formar bloco. A formulação
+corresponde ao que as coordenações descrevem como janela indesejada.
+
+Os pesos $w_k$ são declarados por instância, o que permite que cada campus
+reflita suas prioridades sem alterar o método. \pendente{informar os pesos
+efetivamente usados nas instâncias avaliadas, em uma linha ou em nota de rodapé}
+
+\section{Método Proposto}
+\label{sec:metodo}
+
+O método proposto tem duas fases. A primeira constrói uma solução admissível a
+partir da instância vazia. A segunda, que é o objeto deste trabalho, refina essa
+solução por ALNS com seleção reativa de operadores. O
+Algoritmo~\ref{alg:alns} apresenta o esqueleto da segunda fase, e as subseções
+seguintes detalham cada componente.
+
+\subsection{Construção da solução inicial}
+\label{sec:construtivo}
+
+A solução inicial é construída por uma heurística gulosa orientada pelo
+princípio \textit{Minimum Remaining Values} (MRV) \citep{russell:10}: a cada
+iteração é selecionada a aula mais restrita, aquela com o menor número de opções
+viáveis no estado corrente. O caráter \textbf{dinâmico} está em que o domínio de
+cada aula pendente é reavaliado a cada iteração, considerando as alocações já
+realizadas.
+
+Escolhida a aula $a^*$, o candidato de alocação é aquele que produz o menor
+impacto \textbf{real} na função objetivo parcial, avaliado por inserção
+tentativa com \textit{rollback}:
+
+\begin{equation}
+\label{eq:c3}
+  (\tau^*, r^*, p^*) = \arg\min_{(\tau,r,p) \in V(a^*)}
+    f\bigl(\sigma \cup \{(a^*, \tau, r, p)\}\bigr),
+\end{equation}
+
+com desempate por sorteio uniforme entre candidatos de mesmo impacto, empate
+frequente em tabela-horário. É por esse desempate que o construtivo, embora
+determinístico no critério, produz soluções distintas entre sementes.
+
+Heurísticas guiadas por MRV podem falhar ao alocar aulas cujo domínio foi
+inteiramente bloqueado pelas alocações anteriores. Em vez de registrar a aula
+como falha, aplica-se um procedimento de \textbf{reparo por explosão},
+denominação adotada neste trabalho para a cadeia de ejeção
+\citep{rego:98,glover:96}: para a aula $a_0$ que falhou, buscam-se opções em
+$\text{Dom}(a_0)$ com \textbf{exatamente um bloqueador} $a_1$; remove-se $a_1$ e
+aloca-se $a_0$; se $a_1$ encontra posição livre, o reparo teve sucesso; caso
+contrário, $a_1$ passa a ser a aula a deslocar e o processo repete em
+profundidade $d+1$. Atingido o limite de profundidade, ou esgotados os
+candidatos com exatamente um bloqueador, toda a cadeia é desfeita. A restrição a
+opções com um único bloqueador é deliberada: opções sem bloqueador já teriam
+sido exploradas pelo construtivo, e opções com dois ou mais exigiriam cascata
+simultânea, com crescimento combinatório não controlado.
+
+\subsection{Visão geral do ALNS}
+\label{sec:alns}
+
+\begin{algorithm}[H]
+\small
+\caption{ALNS com seleção reativa de operadores}
+\label{alg:alns}
+\begin{algorithmic}[1]
+\Require Solução inicial $\sigma_0$, operadores $\mathcal{D}$ e $\mathcal{R}$,
+         orçamento $I$, período $B$, expoente $\delta$, fração $\rho_d$,
+         mínimo $k_{\min}$, razão de declínio $\rho$, penalidade $\pi$
+\Ensure  Melhor solução $\sigma^*$
+\State $\sigma \gets \sigma_0$;\; $\sigma^* \gets \sigma_0$
+\State $T_0 \gets -X \cdot f(\sigma_0) / \ln(0{,}5)$;\;
+       $T_{\min} \gets \rho \cdot T_0$;\;
+       $\beta \gets \rho^{1/I}$;\; $T \gets T_0$
+       \Comment{cronograma derivado do orçamento}
+\State $\Pi^{\mathcal{D}} \gets \textsc{SelecaoReativa}(\mathcal{D},B,\delta)$;\;
+       $\Pi^{\mathcal{R}} \gets \textsc{SelecaoReativa}(\mathcal{R},B,\delta)$
+\For{$t = 1,\ldots,I$}
+  \State $d \gets \Pi^{\mathcal{D}}.\textsc{Escolher}()$;\;
+         $r \gets \Pi^{\mathcal{R}}.\textsc{Escolher}()$
+  \State $k \gets \min\bigl(|\sigma|,\ \max(k_{\min},
+         \lfloor |\sigma| \cdot \rho_d \rceil)\bigr)$
+         \Comment{tamanho da destruição}
+  \State $(\sigma_c, A) \gets d(\sigma, k)$;\;
+         $\sigma_c \gets r(\sigma_c, A \cup \mathcal{N})$
+  \State $\Pi^{\mathcal{D}}.\textsc{Registrar}(d, f(\sigma_c))$;\;
+         $\Pi^{\mathcal{R}}.\textsc{Registrar}(r, f(\sigma_c))$
+  \If{$t \bmod B = 0$}
+    \State $\Pi^{\mathcal{D}}.\textsc{Atualizar}()$;\;
+           $\Pi^{\mathcal{R}}.\textsc{Atualizar}()$
+  \EndIf
+  \State $\Delta \gets f(\sigma_c) - f(\sigma)$
+  \If{$\Delta < 0$ \textbf{ou} $\text{rand}() < e^{-\Delta/T}$}
+    \State $\sigma \gets \sigma_c$
+    \If{$f(\sigma) < f(\sigma^*)$} $\sigma^* \gets \sigma$ \EndIf
+  \EndIf
+  \State $T \gets \max(T_{\min},\ \beta \cdot T)$
+\EndFor
+\State \Retorne $\sigma^*$
+\end{algorithmic}
+\end{algorithm}
+
+A cada iteração, um par de operadores é sorteado das duas distribuições, a
+solução corrente é parcialmente destruída e reconstruída, e a solução candidata
+é submetida ao critério de aceitação. Toda solução candidata é admissível quanto
+às restrições rígidas: os operadores de reparo só produzem alocações viáveis, e
+aulas que não encontram posição permanecem no conjunto $\mathcal{N}$ de não
+alocadas, penalizadas por $\pi$ na Equação~\eqref{eq:fo}.
+
+\subsection{Operadores de destruição}
+\label{sec:destroy}
+
+O portfólio tem $16$ operadores de destruição, listados na
+Tabela~\ref{tab:destroy}. Os cinco primeiros são genéricos, no sentido de não
+dependerem da formulação: exploram aleatoriedade, impacto na função objetivo ou
+similaridade entre aulas. Os demais são \textbf{dirigidos}, cada um construído a
+partir de uma estrutura específica do COMP-UFES ou de uma de suas restrições
+flexíveis. Essa divisão é o objeto da análise de sensibilidade reportada na
+Seção~\ref{sec:resultados}.
+
 \begin{table}[h]
 \centering
 \small
-\caption{Exemplo de cálculo das variantes para $\mathcal{A}_p^d$}
-\label{tab:janelas_ex}
-\begin{tabular}{lccc}
+\setlength{\tabcolsep}{4pt}
+\caption{Operadores de destruição}
+\label{tab:destroy}
+\begin{tabular}{llp{7.6cm}}
 \toprule
-\textbf{Situação} & \textbf{V1 (vão)} & \textbf{V2 (isol.)} & \textbf{V3 (isenção)} \\
+\textbf{Tipo} & \textbf{Operador} & \textbf{Critério de remoção} \\
 \midrule
-$\{2,5\}$         & $(5-2)-1=2$ & $2$ & $2$ \\
-$\{2,3,6\}$       & $(6-2)-2=2$ & $1$ & $1$ \\
-$\{4\}$           & $0$         & $1$ & $0$ \\
-$\{2,3\}$         & $0$         & $0$ & $0$ \\
+\multirow{5}{*}{Genérico}
+ & \texttt{random}            & Remove $k$ aulas uniformemente. Linha de base de exploração \\
+ & \texttt{worst}             & Amostra aulas, avalia o delta da FO e remove as de maior impacto \\
+ & \texttt{worst\_curso}      & Ordena cursos por penalidade e sorteia o pior por roleta $\kappa$ \\
+ & \texttt{related}           & Remove aulas similares a uma semente, por alunos e conflitos compartilhados \\
+ & \texttt{random\_penalty}   & Sorteia entre aulas de cursos com penalidade acumulada positiva \\
+\midrule
+\multirow{11}{*}{Dirigido}
+ & \texttt{random\_period}    & Remove todas as aulas de um par (dia, período) sorteado \\
+ & \texttt{room\_day}         & Remove todas as aulas de um par (sala, dia) sorteado \\
+ & \texttt{isolation\_capacity} & Foca em aulas isoladas no currículo, sem vizinha em $\pm 1$ \\
+ & \texttt{spread\_stability} & Cursos com pior soma de estabilidade de horário e de sala \\
+ & \texttt{curriculum}        & Currículo com pior compactação; remove todas as suas aulas \\
+ & \texttt{teacher}           & Sorteia um professor e remove todas as suas aulas \\
+ & \texttt{unassigned\_focused} & Remove aulas que bloqueiam aulas atualmente não alocadas \\
+ & \texttt{worst\_turno}      & Turno com pior penalidade total; remove aulas dele \\
+ & \texttt{janelas\_professor} & Professores com mais janelas; remove as aulas extremas do dia \\
+ & \texttt{sobrecarga\_professor} & Professores mais sobrecarregados; remove suas aulas \\
+ & \texttt{optativas\_turno}  & Optativas alocadas em turno diferente do esperado pelo currículo \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection*{Formulação adotada}
-Este trabalho adota a \textbf{V3} como formulação única da restrição de
-janelas. V1 e V2 são apresentadas para contraste conceitual e não entram nos
-experimentos da Seção~\ref{sec:experimentos}.
+O tamanho da destruição $k$ é comum a todos os operadores e definido por
+$k = \min(|\sigma|, \max(k_{\min}, \lfloor |\sigma| \cdot \rho_d \rceil))$, com
+$\rho_d$ e $k_{\min}$ calibrados. Os operadores que ordenam candidatos por
+penalidade sorteiam a posição por uma roleta enviesada,
+$\text{idx} = \lfloor n \cdot U(0,1)^{\kappa} \rfloor$, em que $\kappa = 1$
+corresponde à escolha uniforme e valores maiores intensificam a preferência
+pelos piores candidatos, mecanismo adotado de \citet{kiefer:17}.
 
-O critério é semântico, não empírico. V2 penaliza dias em que o professor tem
-uma única aula, situação em que o isolamento é inevitável: não há segunda aula
-naquele dia com a qual formar bloco, de modo que a penalidade recai sobre uma
-configuração que o solver não tem como corrigir. V1, por sua vez, mede o vão
-entre a primeira e a última aula, o que confunde dois fenômenos distintos: um
-professor com aulas em $\{2,3,6\}$ e outro com aulas em $\{2,5\}$ recebem a
-mesma penalidade $2$, embora o primeiro tenha um bloco compacto e uma aula
-solta, e o segundo tenha duas aulas isoladas. V3 preserva a contagem de aulas
-isoladas de V2 e remove o único caso em que essa contagem pune o inevitável,
-sendo a formulação que melhor corresponde ao que os coordenadores descrevem
-como janela indesejada.
+\subsection{Operadores de reparo}
+\label{sec:repair}
 
-\section{Reparo por Explosão}
-\label{sec:explosao}
-
-\subsection{Motivação}
-
-Heurísticas baseadas em MRV podem falhar ao alocar aulas cujo domínio
-está totalmente bloqueado pelas alocações já realizadas. Em vez de
-registrar a aula como falha, o procedimento de \textbf{explosão}
----~denominação adotada neste trabalho para a \textit{cadeia de ejeção}
-\citep{rego:98,glover:96}~--- desloca em cascata as aulas que
-bloqueiam a posição desejada.
-
-\subsection{Princípio}
-
-Para uma aula $a_0$ que falhou, o algoritmo busca opções em
-$\text{Dom}(a_0)$ com \textbf{exatamente um bloqueador} $a_1$:
-(i)~remove $a_1$, aloca $a_0$; (ii)~se $a_1$ encontra slot livre,
-sucesso; (iii)~caso contrário, $a_1$ torna-se a nova aula a deslocar e
-o processo repete com profundidade $d + 1$. Se o limite $d_{\max}$
-é atingido ou não existem candidatos com exatamente um bloqueador, toda
-a cadeia é desfeita (\textit{rollback}).
-
-A escolha de opções com exatamente um bloqueador é deliberada: opções
-sem bloqueador seriam exploradas diretamente pelo construtivo; opções com
-dois ou mais bloqueadores exigiriam cascata simultânea, aumentando a
-complexidade combinatória de forma não controlada.
-
-O Algoritmo~\ref{alg:explosao} formaliza o procedimento.
-
-\begin{algorithm}[H]
-\small
-\caption{Reparo por Explosão}
-\label{alg:explosao}
-\begin{algorithmic}[1]
-\Require Aula $a_0$, solução $\sigma$, domínios $\text{Dom}$,
-         limite $d_{\max}$ ($\infty$ se ilimitado)
-\Ensure  $\sigma$ modificada (sucesso) \textbf{ou} $\sigma$ inalterada (falha)
-\State $\text{passos} \gets [\,]$;\; $\text{visit} \gets \emptyset$;\;
-       $a_{\text{cur}} \gets a_0$
-\While{\Verdadeiro}
-  \If{$|\text{passos}| \geq d_{\max}$}
-    \State \textbf{Rollback}(passos, $\sigma$); \Retorne \Falso
-  \EndIf
-  \State $\mathcal{K} \gets \{(\tau,r,p,b) \in \text{Dom}(a_{\text{cur}})
-    \mid |\text{Bloq}(\sigma,\tau,r,p)| = 1 \wedge (\tau,r) \notin \text{visit}\}$
-  \If{$\mathcal{K} = \emptyset$}
-    \State \textbf{Rollback}(passos, $\sigma$); \Retorne \Falso
-  \EndIf
-  \State $(\tau^*,r^*,p^*,a_b) \gets \text{EscolhaAleatória}(\mathcal{K})$;\;
-         $\text{visit} \gets \text{visit} \cup \{(\tau^*,r^*)\}$
-  \State \textbf{Desalocar}$(\sigma, a_b)$;\;
-         \textbf{Alocar}$(\sigma, a_{\text{cur}}, \tau^*, r^*, p^*)$;\;
-         $\text{passos}.\text{append}(\ldots)$
-  \State $(\tau_L, r_L, p_L) \gets \text{SlotLivre}(\sigma, a_b, \text{visit})$
-  \If{$(\tau_L, r_L, p_L) \neq \bot$}
-    \State \textbf{Alocar}$(\sigma, a_b, \tau_L, r_L, p_L)$;\; \Retorne \Verdadeiro
-  \EndIf
-  \State $a_{\text{cur}} \gets a_b$
-\EndWhile
-\end{algorithmic}
-\end{algorithm}
-
-\subsection{Configuração}
-
-A profundidade máxima $d_{\max}$ é configurável: $\infty$ (padrão,
-sem limite); valor fixo; ou $\lfloor |\mathcal{A}| \cdot \varphi \rfloor$
-(proporcional ao total de aulas, com fator $\varphi$ ajustável).
-Nos experimentos, utilizou-se $d_{\max} = \infty$.
-
-\section{Experimentos Computacionais}
-\label{sec:experimentos}
-
-\subsection{Instâncias e Configuração}
-
-Foram utilizadas cinco instâncias reais coletadas junto à UFES,
-caracterizadas na Tabela~\ref{tab:instancias}. A instância \texttt{toy\_UFES}
-é didática; \texttt{ALG\_20232} e \texttt{ALG\_20241} provêm do
-Departamento de Computação do campus Alegre; \texttt{VIX\_20232} e
-\texttt{VIX\_20241} provêm do Centro Tecnológico em Vitória.
+São $11$ operadores de reparo, na Tabela~\ref{tab:repair}. Sete são genéricos e
+reinserem as aulas removidas orientados pela função objetivo global; quatro são
+\textbf{dirigidos}, cada um minimizando especificamente uma das restrições
+flexíveis de maior peso, com desempate pela função objetivo. Os operadores
+dirigidos existem porque nenhum reparo genérico persegue uma soft isolada: todos
+otimizam a soma ponderada, o que dilui a restrição de peso menor.
 
 \begin{table}[h]
 \centering
 \small
-\caption{Caracterização das instâncias de teste}
-\label{tab:instancias}
-\begin{tabular}{lrrrrrr}
+\setlength{\tabcolsep}{4pt}
+\caption{Operadores de reparo}
+\label{tab:repair}
+\begin{tabular}{llp{7.6cm}}
 \toprule
-\textbf{Instância} & $|\mathcal{C}|$ & $|\mathcal{A}|$ & $|\mathcal{R}|$ &
-$|\mathcal{P}|$ & $|\mathcal{U}|$ & \textbf{Slots} \\
+\textbf{Tipo} & \textbf{Operador} & \textbf{Critério de reinserção} \\
 \midrule
-toy\_UFES   &  5 & 16 & 3 &  5 & 2 & 60 \\
-ALG\_20232  & 50 & 94 & 3 & 24 & 9 & 30 \\
-ALG\_20241  & 43 & 79 & 2 & 21 & 8 & 30 \\
-VIX\_20232  & 33 & 65 & 8 & 19 & 9 & 35 \\
-VIX\_20241  & 38 & 79 & 8 & 23 & 8 & 35 \\
+\multirow{7}{*}{Genérico}
+ & \texttt{greedy}             & Reinserção gulosa determinística \\
+ & \texttt{best\_insertion}    & Menor impacto imediato na FO \\
+ & \texttt{regret}             & $k$-arrependimento: prioriza a aula de maior custo de oportunidade \\
+ & \texttt{greedy\_noise}      & Guloso com ruído uniforme no custo de inserção \\
+ & \texttt{regret\_noise}      & $k$-arrependimento com ruído no custo de inserção \\
+ & \texttt{2stage\_best}       & Duas etapas: prioridade por domínio e atribuição do melhor primeiro \\
+ & \texttt{2stage\_best\_noise} & Duas etapas com ruído na prioridade e no custo \\
+\midrule
+\multirow{4}{*}{Dirigido}
+ & \texttt{sobrecarga\_professor} & Minimiza $S_5$, sobrecarga do professor \\
+ & \texttt{compactacao\_curriculo} & Minimiza $S_1$, aulas isoladas no currículo \\
+ & \texttt{janelas\_professor}  & Minimiza $S_2$, janelas na agenda do professor \\
+ & \texttt{optativas\_turno}    & Minimiza $S_6$, optativa fora do turno do currículo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Seleção reativa de operadores}
+\label{sec:reativa}
+
+A escolha do par de operadores é governada por duas distribuições de
+probabilidade independentes, uma sobre $\mathcal{D}$ e outra sobre
+$\mathcal{R}$, mantidas pelo mesmo mecanismo. Seja $\mathcal{O}$ um dos dois
+conjuntos, com $n = |\mathcal{O}|$ operadores. A distribuição é inicializada
+uniforme, $\Pi_i = 1/n$, e cada operador escolhido registra a função objetivo da
+solução candidata que produziu. A cada $B$ iterações, a distribuição é
+recalculada a partir da média $M_i$ das funções objetivo registradas pelo
+operador $i$ no bloco corrente:
+
+\begin{equation}
+\label{eq:reativa}
+  q_i = \left(\frac{1}{M_i}\right)^{\delta},
+  \qquad
+  \Pi_i = \frac{q_i}{\sum_{j \in \mathcal{O}} q_j},
+\end{equation}
+
+após o que o histórico do bloco é reiniciado. Operadores não sorteados no bloco
+recebem a média global do bloco, valor neutro que os mantém elegíveis. Como o
+problema é de minimização, o operador de menor $M_i$ recebe a maior
+probabilidade, e o expoente $\delta$ controla a intensidade dessa preferência:
+$\delta \to 0$ recupera a distribuição uniforme, e valores altos concentram a
+escolha nos melhores operadores. Note que $\Pi_i$ é invariante à multiplicação
+de todas as funções objetivo por uma constante, de modo que o que governa a
+concentração é a dispersão \emph{relativa} dos $M_i$, e não a escala da função
+objetivo da instância.
+
+Antes que as probabilidades passem a governar a escolha, o mecanismo executa uma
+fase de \textbf{aquecimento}: enquanto houver operador nunca escolhido, ele é
+sorteado sem reposição da fila de pendentes. Isso garante ao menos uma
+observação de cada operador antes que a preferência comece a concentrar, ao
+custo de $|\mathcal{O}|$ iterações iniciais.
+
+A diferença em relação ao esquema clássico de pesos adaptativos
+\citep{ropke:06} está em dois pontos. O sinal, aqui, é a \emph{média da função
+objetivo} produzida pelo operador, e não uma pontuação atribuída por evento
+discreto, como melhorar o ótimo global ou ter a solução aceita. E a memória é
+\emph{reiniciada a cada bloco} de $B$ iterações, em vez de decair
+exponencialmente com fator de reação, o que torna a distribuição mais sensível
+ao regime recente da busca e menos dependente do histórico distante. As duas
+escolhas seguem o GRASP reativo de \citet{prais:00}.
+
+\subsection{Critério de aceitação}
+\label{sec:sa}
+
+O critério de aceitação é o de \textit{Simulated Annealing}
+\citep{kirkpatrick:83}: uma solução candidata que melhora a corrente é sempre
+aceita, e uma que piora é aceita com probabilidade $e^{-\Delta/T}$, em que
+$\Delta$ é a diferença das funções objetivo e $T$ é a temperatura corrente, que
+decai geometricamente por $T \gets \max(T_{\min}, \beta T)$.
+
+A temperatura inicial é derivada da própria instância, e não fixada por
+parâmetro absoluto:
+
+\begin{equation}
+\label{eq:t0}
+  T_0 = \frac{-X \cdot f(\sigma_0)}{\ln(0{,}5)},
+\end{equation}
+
+de modo que, no início da busca, uma piora de $X \cdot f(\sigma_0)$ seja aceita
+com probabilidade $0{,}5$. O parâmetro calibrado é a \emph{fração de piora
+inicial} $X$, adimensional, e não a temperatura, cuja escala varia com a
+instância em duas ordens de grandeza no conjunto avaliado.
+
+Pela mesma razão, o cronograma de resfriamento é parametrizado pela
+\textbf{razão de declínio} $\rho = T_{final}/T_0$, da qual a temperatura mínima e
+a taxa de resfriamento são derivadas pelo orçamento de busca $I$:
+
+\begin{equation}
+\label{eq:declinio}
+  T_{\min} = \rho \cdot T_0,
+  \qquad
+  \beta = \rho^{1/I}.
+\end{equation}
+
+A razão para essa reparametrização é de calibração. Com $\beta$ sintonizado
+diretamente, o efeito do parâmetro depende do horizonte: em um orçamento curto,
+boa parte do intervalo admissível de $\beta$ produz cronogramas
+indistinguíveis, pois a temperatura mal decai antes do fim da busca; e uma
+temperatura mínima absoluta contradiz uma temperatura inicial derivada da
+instância. Com $\rho$, o parâmetro passa a ser \emph{invariante ao horizonte}:
+ele expressa que fração da temperatura inicial resta ao fim da busca,
+independentemente de quantas iterações essa busca tenha.
+
+\section{Resultados Obtidos}
+\label{sec:resultados}
+
+Nesta seção são apresentados os resultados obtidos pelo método proposto. As
+subseções seguintes detalham, respectivamente, os experimentos computacionais
+realizados, os resultados obtidos e, por fim, a análise e a discussão desses
+resultados.
+
+\subsection{Experimentos Computacionais}
+\label{sec:exp}
+
+\paragraph{Instâncias.}
+Foram utilizadas quatro instâncias reais coletadas junto à UFES, caracterizadas
+na Tabela~\ref{tab:instancias}. As instâncias \texttt{ALG} provêm do
+Departamento de Computação do campus Alegre e as \texttt{VIX} do Centro
+Tecnológico, em Vitória. A separação entre sintonia e avaliação é
+\textbf{temporal}: os parâmetros são calibrados sobre as instâncias de
+2023/2 e a avaliação final ocorre sobre as de 2024/1, de modo que nenhuma
+instância usada na calibração participa da avaliação. Uma quinta instância,
+\texttt{toy\_UFES}, é didática e serve apenas a testes de integração, não
+entrando em nenhum experimento reportado.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Caracterização das instâncias}
+\label{tab:instancias}
+\begin{tabular}{llrrrrrr}
+\toprule
+\textbf{Conjunto} & \textbf{Instância} & $|\mathcal{C}|$ & $|\mathcal{A}|$ &
+$|\mathcal{R}|$ & $|\mathcal{P}|$ & $|\mathcal{U}|$ & \textbf{Períodos} \\
+\midrule
+\multirow{2}{*}{Sintonia}
+ & ALG\_20232  & 50 & 94 & 3 & 24 & 9 & 30 \\
+ & VIX\_20232  & 33 & 65 & 8 & 19 & 9 & 35 \\
+\midrule
+\multirow{2}{*}{Avaliação}
+ & ALG\_20241  & 43 & 79 & 2 & 21 & 8 & 30 \\
+ & VIX\_20241  & 38 & 79 & 8 & 23 & 8 & 35 \\
 \bottomrule
 \end{tabular}
 
 \smallskip
 \footnotesize
 \textit{Notas:} as instâncias \texttt{ALG} usam $|D|{=}5$ dias $\times$
-$|P|{=}6$ períodos (noturno); \texttt{VIX} usa $|D|{=}5$ $\times$
-$|P|{=}7$ (matutino + noturno); \texttt{toy\_UFES} usa $|D|{=}5$
-$\times$ $|P|{=}12$. As instâncias \texttt{ALG\_20232}/\texttt{ALG\_20241}
-possuem 24/13 aulas fixas e 3/8 indisponibilidades; as \texttt{VIX}
-possuem 21/35 aulas fixas sem indisponibilidades explícitas.
+$|P|{=}6$ períodos (noturno); as \texttt{VIX} usam $|D|{=}5 \times |P|{=}7$
+(matutino e noturno). \texttt{ALG\_20232} e \texttt{ALG\_20241} possuem,
+respectivamente, $24$ e $13$ aulas fixas e $3$ e $8$ indisponibilidades; as
+\texttt{VIX} possuem $21$ e $35$ aulas fixas, sem indisponibilidades
+explícitas.
 \end{table}
 
-%% Coluna $t$ medida no ambiente declarado abaixo (Windows), execucao
-%% 20260825_223257_267434_seed42, tempos de outputs/logs/runs/<instancia>.json,
-%% chave "tempos_s". FO, completude e viabilidade sao deterministicas com
-%% semente fixa e independem do ambiente.
-Os experimentos foram executados em máquina pessoal com processador Intel
-Core~i5-1334U, $16$\,GB de RAM, Windows~11, Python~3.11. Sementes: $42$ a $51$, dez por
-configuração estocástica.
-Parâmetro elite para C4: $\alpha = 0{,}5$. Reparo por explosão com
-$d_{\max} = \infty$. Todas as execuções usam a formulação \textbf{V3} de
-janelas.
-Para rastreabilidade, cada execução gera um \texttt{config\_snapshot.json}
-com \textit{commit hash} Git, SHA-256 das instâncias e parâmetros utilizados.
-
-\subsection{Resultados: Comparação entre Construtivos}
-
-A Tabela~\ref{tab:res_construtivos} compara os quatro construtivos sob a
-formulação V3 de janelas, única adotada neste trabalho
-(Seção~\ref{sec:janelas}). Três dos quatro são estocásticos: C2 sorteia
-uniformemente entre os candidatos viáveis, C4 sorteia dentro do grupo elite, e
-C3, embora determinístico no critério de escolha, desempata aleatoriamente
-entre candidatos de mesmo impacto na FO, empate frequente em tabela-horário.
-Os três são, por isso, reportados sobre dez sementes, com média, desvio, melhor
-e pior; apenas C1 aparece em execução única. O tempo de construção não é
-reportado por semente: no ambiente declarado, com a semente $42$, nenhuma
-execução ultrapassou $3{,}19$\,s.
+\paragraph{Solução inicial.}
+A Tabela~\ref{tab:construtivo} reporta a qualidade da solução inicial produzida
+pelo construtivo da Seção~\ref{sec:construtivo}, sobre dez sementes ($42$ a
+$51$). Esses valores são o ponto de partida do ALNS e a referência contra a qual
+o ganho do refinamento é medido. A instância \texttt{ALG\_20241} merece registro:
+em uma das dez sementes o construtivo não completa a alocação mesmo após o
+reparo por explosão, e a execução correspondente é reportada como inviável.
 
 \begin{table}[h]
 \centering
 \small
-\setlength{\tabcolsep}{4pt}
-\caption{Resultados dos construtivos sobre $10$ sementes ($42$ a $51$),
-formulação V3 de janelas}
-\label{tab:res_construtivos}
-\begin{tabular}{llrrrrrr}
+\caption{Solução inicial sobre $10$ sementes ($42$ a $51$)}
+\label{tab:construtivo}
+\begin{tabular}{lrrrrr}
 \toprule
-\textbf{Instância} & \textbf{Constr.} & $n$ & $\bar{f}(\sigma)$ & $s$ &
-\textbf{melhor} & \textbf{pior} & $\Delta\bar{f}$ vs C1 \\
+\textbf{Instância} & $n$ & $\bar{f}(\sigma_0)$ & $s$ & \textbf{melhor} & \textbf{pior} \\
 \midrule
-\multirow{4}{*}{ALG\_20232}
-  & C1 & $1$ & 15775 & det. & 15775 & 15775 & ref. \\
-  & C2 & $9$ & 14351{,}1 & 1769{,}0 & 11430 & 17115 & $-9{,}0$\% \\
-  & C3 & $10$ & 1766{,}0 & 328{,}8 & 1465 & 2665 & $-88{,}8$\% \\
-  & C4 & $9$ & 4783{,}3 & 1331{,}0 & 2945 & 6690 & $-69{,}7$\% \\
-\midrule
-\multirow{4}{*}{ALG\_20241}
-  & C1 & $1$ & 21785 & det. & 21785 & 21785 & ref. \\
-  & C2 & $9$ & 11766{,}1 & 2318{,}3 & 8200 & 14975 & $-46{,}0$\% \\
-  & C3 & $9$ & 657{,}8 & 678{,}9 & 250 & 2435 & $-97{,}0$\% \\
-  & C4 & $3$ & 3036{,}7 & 1231{,}2 & 1615 & 3755 & $-86{,}1$\% \\
-\midrule
-\multirow{4}{*}{VIX\_20232}
-  & C1 & $1$ & 63 & det. & 63 & 63 & ref. \\
-  & C2 & $10$ & 114{,}7 & 8{,}5 & 102 & 129 & $+82{,}1$\% \\
-  & C3 & $10$ & 21{,}3 & 3{,}2 & 16 & 26 & $-66{,}2$\% \\
-  & C4 & $10$ & 79{,}0 & 6{,}1 & 72 & 91 & $+25{,}4$\% \\
-\midrule
-\multirow{4}{*}{VIX\_20241}
-  & C1 & $1$ & 57 & det. & 57 & 57 & ref. \\
-  & C2 & $10$ & 138{,}7 & 12{,}6 & 113 & 155 & $+143{,}3$\% \\
-  & C3 & $10$ & 19{,}2 & 3{,}1 & 15 & 25 & $-66{,}3$\% \\
-  & C4 & $10$ & 99{,}8 & 6{,}9 & 92 & 112 & $+75{,}1$\% \\
-\midrule
-\multirow{4}{*}{toy\_UFES}
-  & C1 & $1$ & 26 & det. & 26 & 26 & ref. \\
-  & C2 & $10$ & 42{,}6 & 5{,}6 & 38 & 57 & $+63{,}8$\% \\
-  & C3 & $10$ & 9{,}0 & 2{,}5 & 6 & 14 & $-65{,}4$\% \\
-  & C4 & $10$ & 22{,}8 & 4{,}4 & 14 & 28 & $-12{,}3$\% \\
+ALG\_20232 & $10$ & 1766{,}0 & 328{,}8 & 1465 & 2665 \\
+VIX\_20232 & $10$ &   21{,}3 &   3{,}2 &   16 &   26 \\
+ALG\_20241 & $9$  &  657{,}8 & 678{,}9 &  250 & 2435 \\
+VIX\_20241 & $10$ &   19{,}2 &   3{,}1 &   15 &   25 \\
 \bottomrule
 \end{tabular}
-
-\subsection{Aulas Não Alocadas}
-
-A Tabela~\ref{tab:res_explosao} resume a completude da alocação por
-instância e construtivo. O padrão \textbf{não} é idêntico entre eles: em
-\texttt{ALG\_20241}, C4 completa a alocação em apenas $3$ das $10$ sementes.
 
 \smallskip
 \footnotesize
-\textit{Notas:} estatísticas calculadas apenas sobre as execuções
-\textbf{viáveis}, isto é, com todas as aulas alocadas; $n$ é o número dessas
-execuções entre as $10$ sementes, e a Tabela~\ref{tab:res_explosao} traz as
-taxas. Soluções incompletas foram excluídas porque sua FO \emph{soft} é
-artificialmente menor, já que aula não alocada não viola restrição flexível.
-C1 é determinístico, verificado com desvio nulo nas $10$ sementes, e por isso
-aparece com $n = 1$. $\Delta\bar{f}$ compara as médias.
+\textit{Notas:} $n$ é o número de sementes com solução completa. O tempo de
+construção ficou abaixo de $3{,}2$\,s por instância no ambiente declarado.
 \end{table}
+
+\paragraph{Calibração dos parâmetros.}
+Os parâmetros do ALNS foram calibrados com o pacote \textit{irace}
+\citep{lopez-ibanez:16}, sobre as duas instâncias de sintonia. O espaço de busca
+tem oito parâmetros, com tipos e intervalos na Tabela~\ref{tab:irace}. Ficam
+\textbf{fora} do espaço de busca, por decisão de projeto, o orçamento de busca,
+o construtivo, o mecanismo de seleção de operadores e os interruptores das
+funcionalidades que a versão avaliada declara desligadas: sintonizar o orçamento
+faria o \textit{irace} simplesmente escolher rodar mais, e sintonizar um
+interruptor desligado devolveria uma configuração que não corresponde ao
+algoritmo descrito.
 
 \begin{table}[h]
 \centering
 \small
-\caption{Taxa de alocação completa por instância e construtivo, em $10$ sementes}
-\label{tab:res_explosao}
+\caption{Calibração dos parâmetros}
+\label{tab:irace}
+\begin{tabular}{llll}
+\toprule
+\textbf{Parâmetro} & \textbf{Tipo} & \textbf{Intervalo} & \textbf{Melhor} \\
+\midrule
+$k_{\min}$, mínimo de destruição       & Inteiro       & $[1, 10]$            & \pendente{} \\
+$\rho_d$, fração de destruição         & Real          & $[0{,}05;\ 0{,}40]$  & \pendente{} \\
+$X$, fração de piora inicial           & Real          & $[0{,}01;\ 0{,}30]$  & \pendente{} \\
+$\rho$, razão de declínio              & Real (log)    & $[10^{-4};\ 10^{-1}]$ & \pendente{} \\
+$\pi$, penalidade por aula não alocada & Real (log)    & $[10^{2};\ 10^{4}]$  & \pendente{} \\
+$k$ do arrependimento                  & Inteiro       & $[2, 8]$             & \pendente{} \\
+Ruído na inserção                      & Real          & $[0{,}00;\ 0{,}20]$  & \pendente{} \\
+Ruído na prioridade                    & Inteiro       & $[1, 12]$            & \pendente{} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O orçamento da campanha foi de \pendente{maxExperiments} avaliações, com
+\pendente{iters} iterações por avaliação. O teste estatístico do \textit{racing}
+é o de Friedman, escolhido porque as instâncias têm escalas de função objetivo
+muito distintas, o que torna a comparação por ranks dentro de cada bloco a única
+agregação defensável. \pendente{informar $\mu$, \texttt{firstTest} e o número de
+configurações elite ao fim da campanha}
+
+\paragraph{Ambiente e protocolo.}
+Os experimentos foram executados em máquina com processador Intel Core i5-1334U,
+$16$\,GB de RAM, Windows~11 e Python~3.11. O ALNS foi executado
+\pendente{número} vezes para cada instância de avaliação, com sementes
+$42$ a $51$, e orçamento de \pendente{orçamento da avaliação final} por
+execução. Cada execução registra a semente, o \textit{commit} do código, o
+conjunto completo de parâmetros e o ambiente, o que permite regenerar qualquer
+resultado reportado.
+
+\subsection{Resultados Computacionais}
+\label{sec:res}
+
+Os resultados obtidos para cada instância de avaliação estão na
+Tabela~\ref{tab:resultados}. Para cada instância reportam-se o menor valor de
+$f$ obtido ($f_{best}$), a média das execuções ($f_{avg}$), o desvio padrão
+($s$), o coeficiente de variação
+$\Delta = ((f_{avg} - f_{best})/f_{avg}) \cdot 100$ e o tempo $\omega$, em
+segundos, necessário para que o algoritmo encontrasse $f_{best}$.
+
+\begin{table}[h]
+\centering
+\small
+\caption{Resultados obtidos pelo ALNS proposto}
+\label{tab:resultados}
 \begin{tabular}{lrrrrr}
 \toprule
-\textbf{Instância} & $|\mathcal{A}|$ & \textbf{C1} & \textbf{C2} &
-\textbf{C3} & \textbf{C4} \\
+\textbf{Instância} & $f_{best}$ & $f_{avg}$ & $s$ & $\Delta$ (\%) & $\omega$ (s) \\
 \midrule
-toy\_UFES & 16 & $10/10$ & $10/10$ & $10/10$ & $10/10$ \\
-ALG\_20232 & 94 & $10/10$ & $9/10$ & $10/10$ & $9/10$ \\
-ALG\_20241 & 79 & $10/10$ & $9/10$ & $9/10$ & $3/10$ \\
-VIX\_20232 & 65 & $10/10$ & $10/10$ & $10/10$ & $10/10$ \\
-VIX\_20241 & 79 & $10/10$ & $10/10$ & $10/10$ & $10/10$ \\
+ALG\_20241 & \pendente{} & \pendente{} & \pendente{} & \pendente{} & \pendente{} \\
+VIX\_20241 & \pendente{} & \pendente{} & \pendente{} & \pendente{} & \pendente{} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Nas três instâncias menores, todos os construtivos produzem soluções
-completas e viáveis em todas as sementes, com a explosão recuperando as falhas
-pontuais do MRV. Nas duas instâncias \texttt{ALG} o resultado depende do
-construtivo e da semente. A falha é sempre de uma ou duas aulas, e a
-verificação das violações mostra que decorre exclusivamente de RF1, aula não
-alocada, nunca de conflito entre as aulas já alocadas. O caso mais sensível é
-C4 em \texttt{ALG\_20241}, com $7$ das $10$ sementes deixando uma aula fora:
-como C4 sorteia dentro de um grupo elite de tamanho $\alpha = 0{,}5$, ele
-ocupa cedo posições que o MRV precisaria manter livres, e a explosão nem sempre
-recupera. O construtivo adotado como entrada das metaheurísticas é C3, que
-completa $10/10$ em \texttt{ALG\_20232} e $9/10$ em \texttt{ALG\_20241}.
+\pendente{parágrafo de leitura da Tabela~\ref{tab:resultados}: em quantas
+sementes o melhor valor foi atingido, em que fração do orçamento a convergência
+ocorreu, e o que o coeficiente de variação diz sobre a robustez}
 
-Uma versão anterior deste experimento registrava $4$ e $6$ aulas não alocadas
-em \texttt{VIX\_20232} e \texttt{VIX\_20241}, em todas as configurações
-testadas. A consistência da falha levou à investigação dos dados de origem, e
-não do método: dos dez choques de restrição rígida identificados, oito eram
-artefato de modelagem, disciplinas cujo docente era um \emph{placeholder} de
-departamento e que a RFt2 tratava como um único professor, e dois eram erro de
-dado real, uma sala reservada duas vezes no mesmo período. Após a correção,
-confirmada junto aos professores responsáveis, ambas as instâncias passaram a
-ser resolvidas integralmente. O episódio ilustra um ponto metodológico: falha
-sistemática de alocação em instância real é hipótese de inconsistência no dado
-antes de ser evidência de limitação do algoritmo.
+\subsection{Análise e Discussão}
+\label{sec:analise}
 
-\subsection{Discussão}
-
-\subsubsection{Qualidade dos construtivos}
-A variante \textbf{C3 (FO Gulosa)} produz a menor FO média em todas as
-instâncias. A redução sobre o \textit{baseline} C1, em média sobre as sementes
-viáveis, é de $88{,}8$\% em \texttt{ALG\_20232} (desvio $2{,}1$ p.p.),
-$97{,}0$\% em \texttt{ALG\_20241} ($3{,}1$ p.p.), $66{,}2$\% em
-\texttt{VIX\_20232} ($5{,}1$ p.p.), $66{,}3$\% em \texttt{VIX\_20241}
-($5{,}4$ p.p.) e $65{,}4$\% em \texttt{toy\_UFES} ($9{,}8$ p.p.). A vantagem
-não depende de sorte: a menor redução observada em qualquer semente de qualquer
-instância é de $46{,}2$\%, na \texttt{toy\_UFES}, e nas quatro instâncias reais
-o pior caso é $56{,}1$\%. As duas instâncias \texttt{VIX} produzem médias
-praticamente iguais, $66{,}2$\% e $66{,}3$\%, apesar de diferirem em número de
-aulas e de currículos. Enquanto C1 estima o impacto
-\textbf{indireto} sobre vizinhos (LCV), C3 avalia o impacto \textbf{direto}
-sobre a FO, capturando preferências como compactação de currículo e janelas
-do professor já durante a construção.
-A variante C4 situa-se como intermediária, com qualidade próxima a C3 e
-componente estocástico explorável em \textit{multi-start}.
-
-\subsubsection{Trade-off qualidade vs.\ tempo}
-Embora C3 exija avaliação completa da FO a cada candidato, o tempo absoluto é
-modesto: nenhuma configuração ultrapassa $3{,}2$\,s, e o máximo do conjunto é
-C3 em \texttt{VIX\_20232}, com $3{,}19$\,s. Considerando reduções médias de
-$65$\% a $97$\% na FO, o trade-off favorece amplamente C3 em qualquer cenário
-prático.
-
-Vale notar que o custo não acompanha o número de aulas, e sim o tamanho do
-domínio de cada aula. A instância mais cara é \texttt{VIX\_20232}, com $65$
-aulas, e não \texttt{ALG\_20232}, com $94$: as instâncias \texttt{VIX} têm
-$|D|{\times}|P|{\times}|\mathcal{R}| = 5{\times}7{\times}8 = 280$ combinações
-período-sala contra $5{\times}6{\times}3 = 90$ das \texttt{ALG}. Como C3 avalia a
-FO em cada candidato viável, o esforço cresce com o domínio, não com a
-quantidade de aulas a alocar.
-
-\subsubsection{Formulação de janelas}
-Todos os resultados desta seção usam a V3, adotada como formulação única do
-trabalho pelo critério discutido na Seção~\ref{sec:janelas}: ela conta aulas
-isoladas, como V2, mas isenta o dia de aula única, em que o isolamento é
-inevitável e a penalidade recairia sobre algo que o solver não pode corrigir.
-V1 e V2 permanecem no texto como contraste conceitual.
-
-\subsubsection{Limites do construtivo isolado}
-Com os dados corrigidos, o construtivo com explosão resolve integralmente as
-cinco instâncias em todas as sementes quando se usa C1 ou C3, com a exceção de
-uma semente de C3 em \texttt{ALG\_20241}, e o limite deixa de ser a viabilidade
-e passa a ser a qualidade. Para C4 em \texttt{ALG\_20241} a viabilidade ainda é
-limitante, o que reforça a escolha de C3 como entrada da fase de melhoria. A diferença entre C1 e C3 mostra o quanto a FO ainda depende da
-ordem de inserção: a decisão gulosa por menor impacto imediato não antecipa o
-efeito sobre alocações futuras, e nenhuma das quatro variantes revisita
-decisões já tomadas. Fechar essa lacuna exige uma fase de melhoria capaz de
-desfazer e recompor blocos de alocação, terreno natural para as metaheurísticas
-da Seção~\ref{sec:melhoria}.
-
-\section{Perspectiva: Metaheurísticas de Melhoria}
-\label{sec:melhoria}
-
-O pacote desenvolvido oferece duas metaheurísticas de melhoria prontas
-para serem acionadas a partir das soluções construtivas: \textbf{Busca
-Tabu} amostrada com variante híbrida \textit{Ruin-and-Recreate}, e
-\textbf{ALNS} (\textit{Adaptive Large Neighborhood Search}) com pesos
-adaptativos por roleta. As subseções a seguir apresentam os pseudocódigos
-e parâmetros padrão; a avaliação quantitativa integrada ficará como objeto
-de trabalho futuro.
-
-\subsection{Busca Tabu com Diversificação}
-
-A cada iteração são sorteados $N$ pares (aula, posição destino),
-representando movimentos \textit{Relocate} (prob.\ $p_R$) ou \textit{Swap}
-(prob.\ $1-p_R$). Apenas movimentos viáveis (HARD ok) e não-tabu são
-avaliados pela FO. O critério de aspiração permite ignorar a lista tabu se
-o movimento supera o melhor global. A variante híbrida aplica
-\textit{Ruin-and-Recreate} ao atingir $T_{\text{sm}}$ iterações sem
-melhoria. O Algoritmo~\ref{alg:tabu} resume o procedimento.
-
-\begin{algorithm}[H]
-\small
-\caption{Busca Tabu Amostrada (variante híbrida com R\&R)}
-\label{alg:tabu}
-\begin{algorithmic}[1]
-\Require Solução $\sigma_0$, iters $T$, amostras $N$, tenure $\theta$,
-         $p_R$, flag \texttt{RR}, $T_{\text{sm}}$
-\Ensure  Melhor solução $\sigma^*$
-\State $\sigma \gets \sigma_0$;\; $\sigma^* \gets \sigma_0$;\;
-       $\mathcal{T} \gets \emptyset$;\; $k_{\text{sm}} \gets 0$
-\For{$t = 1,\ldots,T$}
-  \State Sortear $N$ movimentos $m$ (Relocate ou Swap)
-  \State $(m^*, f') \gets$ menor FO dentre os viáveis e não-tabu (ou aspiração)
-  \State Aplicar $m^*$;\; atualizar $\mathcal{T}$ com tenure $\theta$
-  \If{$f' < f^*$} $\sigma^* \gets \sigma$;\; $k_{\text{sm}} \gets 0$
-  \Else\ $k_{\text{sm}} \gets k_{\text{sm}} + 1$
-  \EndIf
-  \If{\texttt{RR} \textbf{e} $k_{\text{sm}} \geq T_{\text{sm}}$}
-    \State $\sigma \gets \textsc{RuinAndRecreate}(\sigma)$;\;
-           $\mathcal{T} \gets \emptyset$;\; $k_{\text{sm}} \gets 0$
-  \EndIf
-\EndFor
-\State \Retorne $\sigma^*$
-\end{algorithmic}
-\end{algorithm}
-
-% ---------------------------------------------------------------------------
-% ATUALIZADO EM 2026-08-12: esta subseção descrevia o ALNS com roleta por pesos
-% adaptativos (Ropke & Pisinger). O mecanismo de seleção do código passou a ser
-% a SELEÇÃO REATIVA DE OPERADORES. Ver docs/auditoria_pseudocodigos.md e
-% Artigo_Dissertacao/pseudocodigos/ (A1 é a referência aprovada).
-% O artigo NÃO reporta resultados de ALNS/Tabu — a atualização abaixo é
-% puramente descritiva e não conflita com as tabelas experimentais.
-% ---------------------------------------------------------------------------
-\subsection{ALNS com Seleção Reativa de Operadores}
-
-O ALNS alterna pares \textit{destroy}/\textit{repair} escolhidos por
-\textbf{seleção reativa}: mantêm-se duas distribuições de probabilidade
-independentes --- uma sobre $\mathcal{D}$, outra sobre $\mathcal{R}$ ---
-recalculadas a cada $B$ iterações a partir da FO média obtida com cada
-operador. O mecanismo é inspirado no GRASP com $\alpha$ reativo
-\citep{prais:00}, adaptado para selecionar \emph{operadores} em vez do
-parâmetro $\alpha$ de um construtivo. Sendo o problema de minimização, o
-operador de menor FO média recebe maior probabilidade; o expoente $\delta$
-controla a intensidade dessa preferência. O critério de aceitação é
-Simulated Annealing com resfriamento geométrico. O Algoritmo~\ref{alg:alns}
-apresenta o esqueleto.
-
-\begin{algorithm}[H]
-\small
-\caption{ALNS (Adaptive Large Neighborhood Search)}
-\label{alg:alns}
-\begin{algorithmic}[1]
-\Require Solução $\sigma_0$, operadores $\mathcal{D}, \mathcal{R}$,
-         não alocadas $\mathcal{U}$, período $B$, expoente $\delta$,
-         fração $\rho$, mínimo $k_{\min}$, $T_0$, taxa $\beta$, penalidade $\pi$
-\Ensure  Melhor solução $\sigma^*$
-\State $\sigma \gets \sigma_0$;\; $\sigma^* \gets \sigma_0$;\; $T \gets T_0$
-\State $P^{\mathcal{D}} \gets \textsc{SelecaoReativa}(\mathcal{D},B,\delta)$;\;
-       $P^{\mathcal{R}} \gets \textsc{SelecaoReativa}(\mathcal{R},B,\delta)$
-\For{$t = 1,\ldots,T_{\max}$}
-  \State $d \gets P^{\mathcal{D}}.\textsc{Escolher}()$;\;
-         $r \gets P^{\mathcal{R}}.\textsc{Escolher}()$
-  \State $k \gets \max(k_{\min}, \lfloor |\sigma| \cdot \rho \rceil)$
-         \Comment{fração das alocadas}
-  \State $(\sigma_c, A) \gets d(\sigma, k)$;\;
-         $\sigma_c \gets r(\sigma_c, A \cup \mathcal{U})$
-         \Comment{destroy + repair}
-  \State $f(\sigma_c) \gets \textsc{Softs}(\sigma_c) + \pi \cdot |\mathcal{U}_c|$
-  \State $P^{\mathcal{D}}.\textsc{Registrar}(d, f(\sigma_c))$;\;
-         $P^{\mathcal{R}}.\textsc{Registrar}(r, f(\sigma_c))$
-  \If{$t \bmod B = 0$}
-    \State $P^{\mathcal{D}}.\textsc{Atualizar}()$;\;
-           $P^{\mathcal{R}}.\textsc{Atualizar}()$
-           \Comment{$q_i=(1/M_i)^{\delta}$, $P_i=q_i/\textstyle\sum_j q_j$}
-  \EndIf
-  \State $\Delta \gets f(\sigma_c) - f(\sigma)$
-  \If{$\Delta < 0$ \textbf{ou} $\text{rand}() < e^{-\Delta/T}$}
-    \State $\sigma \gets \sigma_c$;\; $\mathcal{U} \gets \mathcal{U}_c$
-    \If{$f(\sigma_c) < f(\sigma^*)$}
-      \State $\sigma^* \gets \sigma_c$
-    \EndIf
-  \EndIf
-  \State $T \gets \max(T_{\min}, \beta \cdot T)$
-\EndFor
-\State \Retorne $\sigma^*$
-\end{algorithmic}
-\end{algorithm}
-
-A Tabela~\ref{tab:tabu_alns_params} reúne os parâmetros padrão. A
-vizinhança amostrada com $N=1000$ candidatos equilibra exploração e custo
-em instâncias de porte moderado; tenure $\theta=12$ é suficiente para
-evitar ciclos curtos sem bloquear movimentos legítimos
-\citep{glover:90}. Os valores da tabela são os \emph{defaults} do projeto,
-ainda não sintonizados: a calibração automática por \emph{iterated racing}
-\citep{lopez-ibanez:16} está prevista como etapa seguinte, com separação
-temporal entre as instâncias usadas na sintonia e as usadas na avaliação.
-O protocolo tem precedente próximo em \citet{ribeiro:25}, que calibram por
-irace os parâmetros de um \emph{Simulated Annealing} híbrido com \emph{Iterated
-Local Search} para um problema de tabela-horário de jogos.
+\paragraph{Ganho sobre a solução inicial.}
+A Tabela~\ref{tab:comparacao} compara o valor obtido pelo ALNS com o da solução
+construtiva de partida, na coluna $f_{c}$, e com a solução em uso pela
+coordenação, na coluna $f_{m}$. A coluna $\Delta$ apresenta a diferença
+percentual entre $f_{best}$ e cada referência.
 
 \begin{table}[h]
 \centering
 \small
-\caption{Parâmetros padrão das metaheurísticas}
-\label{tab:tabu_alns_params}
-\begin{tabular}{llr}
+\caption{Comparação com a solução construtiva e com a solução manual}
+\label{tab:comparacao}
+\begin{tabular}{lrrrrr}
 \toprule
-\textbf{Algoritmo} & \textbf{Parâmetro} & \textbf{Valor} \\
+\textbf{Instância} & $f_{c}$ & $f_{m}$ & $f_{best}$ &
+$\Delta_c$ (\%) & $\Delta_m$ (\%) \\
 \midrule
-\multirow{6}{*}{Busca Tabu}
-  & Iterações $T$                    & 200    \\
-  & Amostras por iter.\ $N$           & 1000   \\
-  & Tenure $\theta$                   & 12     \\
-  & $p_R$ (Relocate vs.\ Swap)        & 0{,}6  \\
-  & Iters sem melhoria $T_{\text{sm}}$& 30     \\
-  & Fração de ruína (R\&R)            & 0{,}18 \\
-\midrule
-\multirow{8}{*}{ALNS}
-  & Iterações $T_{\max}$              & 1500   \\
-  & Fração destroy $\rho$             & 0{,}18 \\
-  & Mínimo destroy $k_{\min}$         & 3      \\
-  & Temp.\ inicial $T_0$ (modo auto)  & auto   \\
-  & Taxa resfriamento $\beta$         & 0{,}97 \\
-  & Temp.\ mínima $T_{\min}$          & 0{,}05 \\
-  & Período de recálculo $B$          & 100    \\
-  & Expoente $\delta$                 & 2{,}0  \\
-  & Penalidade não alocada $\pi$      & 1000   \\
+ALG\_20241 & \pendente{} & \pendente{} & \pendente{} & \pendente{} & \pendente{} \\
+VIX\_20241 & \pendente{} & \pendente{} & \pendente{} & \pendente{} & \pendente{} \\
 \bottomrule
 \end{tabular}
+
+\smallskip
+\footnotesize
+\textit{Notas:} \pendente{declarar se a solução manual da coordenação está
+disponível para as duas instâncias; se não estiver, remover a coluna $f_m$ e
+dizê-lo no texto}
 \end{table}
 
-\section{Conclusão e Trabalhos Futuros}
+\paragraph{Contribuição dos operadores dirigidos.}
+Para responder se o portfólio dirigido se paga, cada operador foi removido
+individualmente e o método reexecutado, medindo-se a deterioração da função
+objetivo média. O protocolo segue \citet{kiefer:17}. A medição usa apenas as
+instâncias de sintonia, de propósito: ela \emph{altera o algoritmo}, e decidir a
+composição do portfólio olhando o desempenho no conjunto de avaliação faria esse
+conjunto influenciar o desenho do método.
+\pendente{tabela de sensibilidade por operador, com delta pareado, e o critério
+de corte aplicado}
+
+\paragraph{Significância estatística.}
+A comparação entre a configuração calibrada e a configuração padrão é feita por
+teste de Wilcoxon pareado sobre as sementes, em cada instância, com orçamento
+computacional idêntico entre os dois tratamentos.
+\pendente{resultado do teste, com estatística, valor-$p$ e tamanho de efeito;
+declarar que $n = 10$ limita o poder do teste para efeitos pequenos}
+
+\paragraph{Limitações.}
+Três limitações devem ser declaradas. A primeira é o tamanho do conjunto de
+sintonia: duas instâncias reais, repetidas em várias sementes, medem robustez à
+\emph{semente}, e não generalização entre \emph{instâncias}; o que compensa
+parcialmente essa limitação é a separação temporal entre sintonia e avaliação,
+que já é uma afirmação de generalização, e é a que se sustenta com dado real. A
+segunda é o tamanho do conjunto de avaliação, duas instâncias, insuficiente para
+um teste de significância agregado entre instâncias, razão pela qual os
+resultados são reportados por instância. A terceira é o regime de operação da
+seleção reativa: com $|\mathcal{O}|$ operadores e período $B$, um bloco fornece
+$B/|\mathcal{O}|$ observações por operador, e o mecanismo só adapta de fato
+quando o orçamento comporta vários blocos com amostra suficiente em cada um.
+\pendente{declarar o regime efetivo na configuração avaliada: número de
+recálculos e amostras por operador por bloco}
+
+\section{Conclusão}
 \label{sec:conclusao}
 
-Este trabalho apresentou quatro variantes de heurísticas construtivas
-baseadas em MRV dinâmico para o Problema de Tabela-Horário Universitária
-da UFES, acompanhadas de um mecanismo de reparo por explosão e
-de uma formulação para a restrição de compactação do professor, discutida
-frente a duas alternativas. Os
-experimentos sobre cinco instâncias reais mostraram que: (i)~a variante
-C3 (FO Gulosa) reduz a penalidade soft, em média sobre dez sementes, entre
-$65{,}4$\% e $97{,}0$\% sobre o \textit{baseline} C1, conforme a instância; (ii)~a formulação V3 da restrição de janelas é a
-semanticamente defensável entre as três, por não penalizar o isolamento
-inevitável do dia de aula única; e (iii)~a explosão resolve completamente as
-$5$ instâncias com o construtivo adotado, restando como limite a qualidade da
-solução, e não a viabilidade, o que motiva as fases de melhoria global; a
-exceção é C4 em \texttt{ALG\_20241}, viável em $3$ das $10$ sementes.
+Neste trabalho foi abordado o Problema de Tabela-Horário Universitária na
+formulação COMP-UFES. Foi proposto um método baseado na metaheurística ALNS, com
+três elementos: um portfólio de operadores de destruição e reparo dirigidos às
+restrições flexíveis da formulação, ao lado dos operadores genéricos usuais; a
+seleção reativa de operadores, que recalcula periodicamente a probabilidade de
+escolha de cada operador a partir da qualidade média das soluções que ele
+produziu; e um cronograma de resfriamento parametrizado pela razão de declínio,
+invariante ao horizonte de busca, que torna a calibração automática dos
+parâmetros comparável entre orçamentos distintos.
 
-Como trabalhos futuros, prevê-se a integração das soluções construtivas
-com as metaheurísticas descritas na Seção~\ref{sec:melhoria}: Busca
-Tabu \citep{glover:90} com diversificação por \textit{Ruin-and-Recreate}
-\citep{ropke:06} e ALNS adaptativo \citep{pisinger:10}. A avaliação
-comparativa quantificará o ganho marginal obtido pela fase de refinamento
-sobre cada uma das quatro soluções construtivas. A análise
-estatística sobre múltiplas sementes, incorporada nesta versão para C2, C3 e
-C4, será estendida às soluções refinadas, com teste não paramétrico pareado
-entre a solução construtiva e a solução pós-melhoria.
+\pendente{parágrafo com os resultados: ganho médio e melhor caso sobre a solução
+construtiva e sobre a solução manual, e o que isso significa para as
+coordenações}
 
-\section*{Agradecimentos}
+\pendente{parágrafo sobre a contribuição dos operadores dirigidos: se a análise
+de sensibilidade sustenta mantê-los, e quais foram descartados}
 
-Os autores agradecem ao Programa de Pós-Graduação em Informática
-(PPGI) da Universidade Federal do Espírito Santo (UFES) pelo suporte
-institucional e pela disponibilização das instâncias utilizadas nos
-experimentos. O primeiro autor agradece à Profa.\ Maria Claudia Boeres
-e ao Prof.\ Edmar Hell Kampke pela orientação e pelas discussões que
-motivaram este trabalho.
+Como trabalhos futuros, prevê-se estender o conjunto de instâncias, o que
+permitiria substituir o reporte por instância por um teste agregado entre
+instâncias; avaliar a transferência da configuração calibrada para orçamentos
+maiores que o da sintonia; e investigar a reativação dos parâmetros do próprio
+mecanismo de seleção reativa no espaço de busca, hoje mantidos fixos.
+
+\subsection*{Agradecimentos}
+\pendente{incluir as agências de fomento e os processos, se houver}
 
 \bibliographystyle{sbpo}
 \bibliography{tabela_horario}
 
 \end{document}
+
+%% ============================================================================
+%% LISTA DE PENDENCIAS (gerar com:  grep -n "pendente{" tabela_horario.tex)
+%%
+%% DADOS QUE FALTAM
+%%   - Resumo e abstract: sintese dos resultados
+%%   - Pesos w_k das softs por instancia
+%%   - Tabela 4 (irace): coluna "Melhor", maxExperiments, iters, mu, firstTest
+%%   - Protocolo: numero de execucoes e orcamento da avaliacao final
+%%   - Tabela 5: f_best, f_avg, s, Delta, omega
+%%   - Tabela 6: comparacao contra construtivo e contra solucao manual
+%%   - Sensibilidade por operador e criterio de corte aplicado
+%%   - Teste de Wilcoxon: estatistica, p, tamanho de efeito
+%%   - Regime efetivo da selecao reativa: recalculos e amostras por operador
+%%   - Conclusao: dois paragrafos de resultado
+%%   - Agradecimentos
+%%
+%% CONFERIR ANTES DE SUBMETER
+%%   - Entrada bibliografica de Kiefer et al. (2017) contra a fonte primaria
+%%   - Se a solucao manual da coordenacao existe para as duas instancias de
+%%     avaliacao; se nao, remover a coluna f_m da Tabela 6
+%%   - Limite de paginas da chamada (o cabecalho deste arquivo assume 12)
+%% ============================================================================
