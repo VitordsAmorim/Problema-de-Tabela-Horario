@@ -51,7 +51,18 @@ param(
     [double] $TempoMaxS = 0,
     # ORCAMENTO POR AVALIACAO, em iteracoes do ALNS.
     [int]    $Iters = 0,
-    [int]    $Parallel = 4,
+    # PARALELISMO. 0 = NAO INFORMADO, e nesse caso o valor vem do scenario.txt.
+    #
+    # CORRIGIDO EM 2026-09-04. Antes o default era 4 e o launcher passava
+    # --parallel SEMPRE. Como no irace a linha de comando sobrepoe o arquivo de
+    # cenario, o comando documentado da campanha rodava com 4 processos mesmo
+    # com o scenario.txt declarando 6, e o manifesto registrava 4: o defeito nao
+    # era silencioso, mas so aparecia depois de rodar. As ~73 h de parede foram
+    # calculadas sobre um log com parallel = 6.
+    #
+    # Mesmo principio ja adotado para o maxExperiments: o arquivo de cenario e a
+    # fonte de verdade, e a linha de comando so sobrepoe quando alguem pede.
+    [int]    $Parallel = 0,
     # Sobrepoe o maxExperiments do scenario.txt SEM editar o arquivo. Serve para
     # piloto: `-MaxExperiments 750` (750 e o PISO com mu = 20 e firstTest = 10;
     # abaixo disso o irace recusa). Editar o scenario.txt e depois esquecer de
@@ -72,6 +83,11 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+
+# Ver o cabecalho de tuning/irace/target-runner: a trajetoria do ALNS depende da
+# ordem de iteracao de set/dict, e sem esta variavel a semente nao identifica a
+# execucao. E reprodutibilidade, nao ganho estatistico.
+if (-not $env:PYTHONHASHSEED) { $env:PYTHONHASHSEED = "0" }
 
 $Aqui = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Raiz = (Resolve-Path (Join-Path $Aqui "..\..\..")).Path
@@ -235,7 +251,8 @@ $manifesto = @(
     "iters              = $($env:TT_IRACE_ITERS)"
     "teto_tempo_s       = $($env:TT_IRACE_TEMPO_MAX_S)"
     "construtivo        = $($env:TT_IRACE_CONSTRUTIVO)"
-    "parallel           = $Parallel"
+    "parallel           = $(if ($Parallel -gt 0) { "$Parallel (sobreposto na linha de comando)" } else { "do scenario.txt" })"
+    "pythonhashseed     = $($env:PYTHONHASHSEED)"
     "python             = $pyVer"
     "irace              = $iraceVer"
     "R                  = $rVer"
@@ -281,8 +298,10 @@ $manter = @(
     '^Error|^Warning|Insufficient budget'
 ) -join '|'
 
+if ($Parallel -gt 0) { $extra += " --parallel $Parallel" }
+
 Invoke-Irace ("--scenario $ScenarioFile --target-runner $TargetRunner " +
-              "--exec-dir $execDir --log-file irace.Rdata --parallel $Parallel" + $extra) `
+              "--exec-dir $execDir --log-file irace.Rdata" + $extra) `
     2>&1 | Tee-Object -FilePath (Join-Path $execDir "irace.stdout.log") |
     Where-Object { $Verboso -or ($_ -match $manter) }
 

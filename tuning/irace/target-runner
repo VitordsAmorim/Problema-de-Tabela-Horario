@@ -42,6 +42,28 @@ CONSTRUTIVO="${TT_IRACE_CONSTRUTIVO:-fo_gulosa_cpp}"
 SELECAO="${TT_IRACE_SELECAO:-selecao_reativa}"
 PY="${TT_PYTHON:-python3}"
 
+# ─────────────────────────────────────────────────────────────────────────────
+# PYTHONHASHSEED FIXADO EM 0 (2026-09-04)
+#
+# Medido em 04/09: a MESMA celula (frio_destroymin, semente 42, VIX_20232, 25
+# iteracoes) devolve FO best 13,0 com PYTHONHASHSEED=0 nas duas repeticoes,
+# 16,0 com 1 e 14,0 com 2. A FO INICIAL e identica nos quatro casos, ou seja o
+# construtivo e deterministico e o ALNS nao e: a trajetoria depende da ordem de
+# iteracao de set/dict, que o Python randomiza por processo.
+#
+# Sem esta variavel, SEMENTE + COMMIT + PARAMETROS + AMBIENTE NAO BASTAM para
+# regenerar um resultado, ao contrario do que o protocolo do projeto declara.
+#
+# NAO melhora o SNR. Isso foi previsto e MEDIDO COMO FALSO em 04/09: com a
+# variavel fixada o sigma_residuo variou +38%, +8%, -20%, +26%, -20% e -10% nas
+# seis celulas, sem reducao sistematica. Reproducibilidade nao e reducao de
+# ruido. A razao de fixar e reprodutibilidade, so.
+#
+# Tem de ser definida ANTES do interpretador arrancar, por isso vai aqui no
+# wrapper e nao dentro do target_runner.py.
+# ─────────────────────────────────────────────────────────────────────────────
+export PYTHONHASHSEED="${PYTHONHASHSEED:-0}"
+
 # Features adaptativas de Kiefer et al. (2017) que a versao-base declara
 # DESLIGADAS e que nao constam do pseudocodigo de referencia. Fixadas aqui em 0
 # (decisao de 2026-08-25), pelo mesmo motivo do mecanismo de selecao: o irace
@@ -63,7 +85,6 @@ PENALIDADE_ADAPTATIVA=0
 # operador por segmento, mas so 1 recalculo em 100 iteracoes. Justificativa
 # completa em scenarios/alns_proposto/parameters.txt.
 SELECAO_REATIVA_B="${TT_IRACE_SELECAO_REATIVA_B:-100}"
-SELECAO_REATIVA_DELTA="${TT_IRACE_SELECAO_REATIVA_DELTA:-2.0}"
 
 # Modo da temperatura inicial, FIXADO em "auto" em 2026-09-01 (saiu do
 # parameters.txt no mesmo dia). O modo "fixo" e estruturalmente incapaz de
@@ -90,5 +111,4 @@ exec "${PY}" "${AQUI}/target_runner.py" \
     --destroy-limit-decrescente "${DESTROY_LIMIT_DECRESCENTE}" \
     --penalidade-adaptativa "${PENALIDADE_ADAPTATIVA}" \
     --selecao-reativa-b "${SELECAO_REATIVA_B}" \
-    --selecao-reativa-delta "${SELECAO_REATIVA_DELTA}" \
     --temperatura-inicial-modo "${TEMP_MODO}"

@@ -34,7 +34,14 @@ cd "${RAIZ}"
 
 CENARIO="${1:-alns_proposto}"
 ARG2="${2:-}"
-PARALLEL="${3:-4}"
+# PARALELISMO: vazio = NAO INFORMADO, e o valor vem do scenario.txt.
+# Corrigido em 2026-09-04, mesmo motivo do run_irace.ps1: a linha de comando
+# sobrepoe o arquivo de cenario no irace, e o default de 4 fazia a campanha
+# rodar com 4 processos com o scenario.txt pedindo 6.
+PARALLEL="${3:-}"
+
+# Ver o cabecalho de tuning/irace/target-runner: reprodutibilidade, nao SNR.
+export PYTHONHASHSEED="${PYTHONHASHSEED:-0}"
 
 SCENARIO_FILE="tuning/irace/scenarios/${CENARIO}/scenario.txt"
 if [[ ! -f "${SCENARIO_FILE}" ]]; then
@@ -113,7 +120,8 @@ mkdir -p "${EXECDIR}"
     echo "iters              = ${TT_IRACE_ITERS}"
     echo "teto_tempo_s       = ${TT_IRACE_TEMPO_MAX_S}"
     echo "construtivo        = ${TT_IRACE_CONSTRUTIVO}"
-    echo "parallel           = ${PARALLEL}"
+    echo "parallel           = ${PARALLEL:-do scenario.txt}"
+    echo "pythonhashseed     = ${PYTHONHASHSEED:-<aleatorio>}"
     echo "python             = $(${TT_PYTHON} --version 2>&1)"
     # irace 4.x: a versao do pacote e a do R vem do proprio R, nao do
     # executavel `irace`, que pode nao existir no PATH (Windows).
@@ -130,11 +138,14 @@ echo
 # --exec-dir, nao ao diretorio de trabalho. Passar "${EXECDIR}/irace.Rdata"
 # duplica o caminho e o irace aborta com "cannot create 'logFile'". Aqui vai so
 # o nome do arquivo; ele cai dentro do EXECDIR.
+EXTRA=()
+if [[ -n "${PARALLEL}" ]]; then EXTRA+=(--parallel "${PARALLEL}"); fi
+
 irace --scenario "${SCENARIO_FILE}" \
       --target-runner "${TARGET_RUNNER}" \
       --exec-dir "${EXECDIR}" \
       --log-file "irace.Rdata" \
-      --parallel "${PARALLEL}" \
+      ${EXTRA[@]+"${EXTRA[@]}"} \
       2>&1 | tee "${EXECDIR}/irace.stdout.log"
 
 echo
