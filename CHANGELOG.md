@@ -356,6 +356,561 @@ FO best permanece **5.0** (ótimo da instância); convergência mais rápida:
 Testes atualizados em `tests/test_regressao_fo.py` e
 `tests/test_solver_interface.py`.
 
+### Auditoria de consistência: 25 divergências entre documentação e código (2026-09-05)
+
+**O que motivou.** Um pedido simples, atualizar a planilha de parâmetros, revelou que a ficha
+de 01/09 descrevia um espaço de busca que já não existia: `taxa_resfriamento` e
+`temperatura_minima` como sintonizados (saíram na D9, em 02/09) e `selecao_reativa_delta` como
+fixado (entrou no espaço em 04/09). A auditoria que veio a seguir encontrou **25 divergências
+em 8 arquivos**, e três delas eram contradição dentro do **mesmo** documento: "9 parâmetros"
+num parágrafo e "as 8 declarações" no seguinte.
+
+**A causa é estrutural, não descuido.** O espaço de busca mudou duas vezes em três dias e a
+contagem estava repetida em oito lugares. Quem edita o `parameters.txt` não tem como lembrar
+dos outros sete.
+
+**As cinco classes de divergência, todas conferidas contra o código:**
+
+1. **Contagem do espaço de busca**, 8 onde são 9, em `PENDENCIAS.md`, `decisoes.md`,
+   `roteiro_dissertacao.md`, `tuning/irace/README.md` (três lugares) e `scenario.txt`. Com 9
+   parâmetros, `maxExperiments = 2400` dá **267 experimentos por parâmetro**, não 300, e segue
+   acima dos 200 da regra de bolso.
+2. **Contagem do `PARAMETROS_ALNS`**, 47 onde são **48**. `repair_ops_ativos` entrou no
+   dicionário em 04/09 e o `espaco_de_busca.md` ainda o listava como existente só na assinatura
+   do `alns_search`. Corrigido: fixos e ativos passam de 7 para 8, e os só-da-assinatura de 4
+   para 3 (`destroy_kappa`, `destroy_beta`, `operator_metrics`).
+3. **`PYTHONHASHSEED` descrito como "não é fixado nem registrado"**, quando está fixado nos
+   dois wrappers e nos dois launchers desde 04/09, gravado no `manifesto.txt` e no JSON de run
+   (`runner.py:1032`).
+4. **Bloco 3 do `PENDENCIAS.md`** ainda pedia fixar a variável e prometia "ganho medido de 1,6x
+   a 2x no SNR", previsão refutada pela medição do mesmo 04/09 e já retratada na seção 1 do
+   próprio arquivo.
+5. **D14 em `decisoes.md`** ainda prescrevia "fixar a variável, refazer a medição, e só então
+   decidir". As duas etapas foram cumpridas e **não destravaram nada**: a segunda varredura,
+   com 180 avaliações já sob `PYTHONHASHSEED=0`, manteve todos os intervalos de bootstrap
+   sobrepostos. O bloqueio migrou de instrumento para desenho, e hoje é o número de
+   configurações do `medir_snr.py`, cujo $\sigma_{config}$ tem 2 graus de liberdade.
+
+**Critério aplicado, e vale registrar porque metade do problema era confundi-los.** Afirmação
+no presente que contradiz o código foi corrigida; registro histórico datado foi preservado.
+"44,5% do domínio de beta não completava o declínio em I = 100" é medição de 02/09, continua
+correta depois de o orçamento virar 200, e não foi tocada. Nos arquivos do irace, que são
+feitos de blocos datados, entrou um bloco novo de 05/09 em vez de reescrever o da D9: corrigir
+o bloco antigo falsificaria o registro da decisão.
+
+**A trava, que é o que impede a repetição.** Repetir a contagem em oito lugares é decisão já
+tomada, e transformar os documentos em ponteiros para uma fonte única pioraria a leitura. A
+alternativa adotada foi manter a repetição e automatizar a conferência:
+
+- `scripts/verificar_consistencia_docs.py` extrai a verdade do código (`parameters.txt`,
+  `default.txt`, `scenario.txt`, `PARAMETROS_ALNS`, assinatura de `alns_search`) e confere
+  **30 declarações** nos `.md` e nos comentários dos `.txt`, por âncora textual. Falha
+  apontando arquivo, linha, o que o código diz e o que o texto diz. Âncora ausente também é
+  falha: parágrafo reescrito precisa de reconferência, não de silêncio.
+- `tests/test_consistencia_docs.py` roda isso na suíte. Falha ali não é bug de código, é
+  documento desatualizado.
+- `scripts/gerar_planilha_parametros.py` gera a ficha `.xlsx` a partir das mesmas fontes, e
+  aborta se a classificação não cobrir todas as chaves do `PARAMETROS_ALNS`. Foi essa trava que
+  detectou a divergência 2 acima.
+
+**A planilha deixou de ser fonte de verdade e virou saída.** O `.gitignore` continua ignorando
+`*.xlsx`; o que passa a ser versionado é o **gerador**. Era esse o defeito de fundo apontado no
+`PENDENCIAS.md`: três descrições do espaço de busca fora do controle de versão, invisíveis em
+diff e em revisão.
+
+**Artefatos vencidos, resolvidos.** Apagados: `tuning/irace/PARAMETROS_IRACE.xlsx` (12/08, 13
+parâmetros; a aba ALNS-SBPO era redundante com `scenarios/_futuro/alns_sbpo/parameters.txt`,
+que é versionado) e os três PDFs de fluxograma de parâmetros de 25/08. Movidos para
+`docs/historico/`: a ficha de 01/09 e cinco figuras de `docs/figuras_irace/` que listam valores
+vencidos (`anatomia_campanha`, `fig1`, `fig2`, `fig3`, `matriz_do_racing`). **Não foram
+apagadas de propósito:** não existe gerador delas no repositório, então a premissa de "regerar
+no momento do uso" não se sustenta. As três que ilustram o **mecanismo** do irace não vencem e
+passaram a ser versionadas com `git add -f`: `fig4_racing_eliminacao`, `fig5_treino_teste` e
+`custo_de_uma_configuracao_irace`.
+
+**Erro cometido e corrigido no mesmo dia, que vale como nota de método.** A primeira ficha saiu
+carimbada como `20260906` porque foi gerada numa máquina em UTC às 01h, quando em Brasília eram
+22h de 05/09. Vinte carimbos de data tiveram de ser corrigidos, e por alguns minutos existiram
+duas fichas em `docs/`, que é exatamente o defeito que o verificador existe para impedir e que
+ele **não** acusou: escolhia a ficha por ordem alfabética do nome. Passou a escolher por data
+de modificação e a falhar quando há mais de uma ficha na pasta. O gerador ganhou aviso de que a
+data vem do relógio de quem o executa.
+
+**O que a trava não cobre.** Ela confere números, não prosa. As divergências 4 e 5 acima eram
+texto, e nenhum verificador as pegaria. Para essas, o que existe é revisão.
+
+**Fica em aberto, e é conteúdo, não número:** a leitura conjunta de "64% da variância residual
+é artefato de `PYTHONHASHSEED`" com "fixar o hash não reduz $\sigma_{res}$" não está escrita em
+lugar nenhum. As duas são compatíveis, uma é sobre a origem da variação e a outra sobre o
+efeito de congelá-la, mas quem lê em sequência conclui que uma delas está errada. Também segue
+aberto o domínio de `repair_noise_prioridade`, que começa em 1 enquanto `alns.py:858` trata 0
+como ausência de ruído: a campanha nunca avalia a ordem determinista SD ou LD pura.
+
+### Dois consertos antes da campanha: `parallel` e `PYTHONHASHSEED` (2026-09-04)
+
+**1. `parallel` deixa de ser sobreposto sempre.** Os dois launchers passavam `--parallel` em
+toda chamada, com default 4, e no irace a linha de comando vence o arquivo de cenário: o comando
+documentado da campanha rodava com **4 processos** com o `scenario.txt` declarando **6**, e o
+manifesto registrava 4. As ~73 h de parede foram calculadas sobre um log com `parallel = 6`.
+
+Corrigido pelo mesmo princípio já adotado para o `maxExperiments`: **o arquivo de cenário é a
+fonte de verdade, e a linha de comando só sobrepõe quando alguém pede**. No `run_irace.ps1` o
+default de `-Parallel` passou de 4 para **0**, que significa "não informado", e o
+`--parallel` só entra no comando quando o valor for maior que zero. No `run_irace.sh`,
+`PARALLEL="${3:-4}"` virou `PARALLEL="${3:-}"`, com o argumento montado em um array e expandido
+na forma `${EXTRA[@]+"${EXTRA[@]}"}`, segura sob `set -u` com array vazio. O manifesto passou a
+registrar `parallel = do scenario.txt` ou `= N (sobreposto na linha de comando)`, conforme o
+caso, em vez de um número que podia não corresponder ao que rodou.
+
+**2. `PYTHONHASHSEED=0` fixado nos wrappers e registrado no manifesto.** A variável é definida
+em `target-runner` e `target-runner.bat`, que é onde precisa estar, porque tem de valer **antes**
+de o interpretador arrancar; e também nos dois launchers, para que o manifesto grave o valor
+efetivo. Em todos os quatro a forma é "só define se ainda não estiver definida", de modo que
+uma escolha explícita do usuário não é sobrescrita.
+
+O cabeçalho gravado nos wrappers deixa registradas as duas metades da história: a medição que
+justifica fixar (FO best **13,0** com `PYTHONHASHSEED=0` nas duas repetições, **16,0** com 1 e
+**14,0** com 2, na mesma célula, com FO inicial idêntica nos quatro casos) e a previsão que foi
+**refutada** (fixar não reduz o $\sigma_{residuo}$: variou +38%, +8%, -20%, +26%, -20% e -10%
+nas seis células). A razão de fixar é reprodutibilidade, e só.
+
+**Verificado:** sintaxe dos dois scripts bash conferida com `bash -n`; o wrapper bash executado
+de ponta a ponta na `toy_UFES`, devolvendo a linha `<custo> <tempo>` esperada e o mesmo custo em
+duas execuções seguidas com a variável desativada no ambiente do chamador, o que confirma que é
+o wrapper que a está fixando. O `.bat` continua com CRLF. O `run_irace.ps1` não pôde ser
+executado aqui, porque R e PowerShell só existem do lado do autor.
+
+---
+
+### `selecao_reativa_delta` entra no espaço de busca: 9 parâmetros (2026-09-04)
+
+**Decisão.** O expoente $\delta$ de $q_i = (1/M_i)^{\delta}$, que governa o quanto a seleção
+reativa concentra nos bons operadores, passa a ser sintonizado. Domínio **log-uniforme em
+(0,5; 12,0)**, default 2,0. O período $B$ **continua fixado** em 100 pelos wrappers.
+
+**Por que o $\delta$ e não o $B$.** Dado o portfólio $P$ e o orçamento $I$, o $B$ útil está
+preso pela aritmética ($B = m \cdot P$ com $m \ge 5$ amostras por operador e $S = I/B \ge 5$
+recálculos): sintonizá-lo é gastar orçamento de campanha para redescobrir uma conta. O
+$\delta$ não tem conta que o determine.
+
+**Por que o domínio vai até 12.** Medido em 04/09 na `toy_UFES`, com os $M_i$ reais da rodada
+(amplitude relativa de 33% entre os 16 destrutivos), a razão entre a probabilidade do melhor e
+a do pior operador é 1,18 com $\delta = 0{,}5$; **1,91 com o default de 2,0**; 5,06 com 5,0; e
+25,62 com 10,0. Com o default, o melhor operador tem menos que o dobro da chance do pior, o que
+é adaptação tímida. O regime de concentração forte nunca foi testado. A escala é log porque o
+efeito é multiplicativo.
+
+**O que mudou nos arquivos.** Declaração nova no `parameters.txt`; coluna acrescentada ao
+`default.txt`, que é posicional; e a **fixação removida dos dois wrappers**, `target-runner` e
+`target-runner.bat`, sem a qual o irace sortearia valores que o wrapper sobreporia em silêncio,
+exatamente o defeito do piloto de 25/08. O `.bat` continua com CRLF.
+
+**Verificado:** `target_runner.py` aceita o switch e o valor chega ao solver, comprovado por
+duas execuções na `toy_UFES` com 400 iterações, mesma semente, `PYTHONHASHSEED=0`, variando só
+o $\delta$: a FO best é a mesma (5,0, que é o ótimo da instância), e o tempo difere (7,95 s
+contra 9,66 s), ou seja a trajetória mudou. Suíte verde, 31 passed e 1 xfailed.
+
+**Orçamento:** com 9 parâmetros a regra de bolso de 200 por parâmetro pede 1800 avaliações, e
+`maxExperiments = 2400` cobre.
+
+**Ressalva registrada no próprio `parameters.txt`:** com $P = 16$ e $B = 100$ em 200 iterações
+há 2 recálculos, e o primeiro cai na iteração 100, então o $\delta$ governa apenas a **segunda
+metade** da busca. O parâmetro tem efeito, mas menor do que teria com o portfólio enxuto.
+
+---
+
+### Triagem de sensibilidade rodada: não sustenta corte nenhum, e diz por quê (2026-09-04)
+
+**Execução.** 168 rodadas, 28 configurações (base mais 27 remoções individuais), 3 sementes
+(42, 7, 123), 2 instâncias de treino, 200 iterações por rodada, `PYTHONHASHSEED=0`, 157 min de
+parede e 15,5 h de CPU. Todas as 168 rodadas viáveis, todas com exatamente 200 iterações.
+Concorrência efetiva de 5,9x com 6 processos, coerente com os 5,77x medidos. Saída em
+`outputs/analises/sensibilidade/20260904_165345_triagem/`.
+
+**Resultado: a triagem não identifica operador nenhum.** Dos 27 operadores, **26 têm intervalo
+de confiança de 95% cobrindo zero** na `ALG_20232`. O único que não cobre é o
+`curriculum_destroy` (delta médio -11,7, IC95 [-20,3; -3,0]), e com 27 testes simultâneos
+esperar-se-ia por acaso 1,35 "significativo" a 95%: não é achado, é o que a chance produz.
+
+**Três defeitos do desenho, todos mensuráveis no dado:**
+
+1. **A `VIX_20232` não contribuiu com informação nenhuma.** A base deu FO 11,0 nas três
+   sementes, e **26 dos 27 operadores produziram delta exatamente 0,00**. A instância satura em
+   11 com 200 iterações, o que já havia sido medido em 03/09; agora está confirmado com o
+   portfólio inteiro. Metade do experimento, 84 rodadas e cerca de 7,7 h de CPU, mediu zero.
+2. **O ruído é do tamanho do sinal.** Na `ALG_20232`, o desvio dos deltas é **105,73** e o
+   desvio da própria base entre as três sementes é **96,52**. Com n = 3, o erro padrão da média
+   por operador vai de 4 a 110. Os deltas médios se espalham de -93 a +43, faixa mais estreita
+   que o próprio erro padrão da maioria.
+3. **Há um deslocamento sistemático negativo:** o delta médio na `ALG_20232` é **-43,27**, e
+   **25 dos 27 operadores são negativos**, ou seja remover quase qualquer operador melhorou a
+   solução. Não é plausível como 25 contribuições negativas independentes.
+
+**O que o deslocamento sistemático significa, e este é o achado que se aproveita.** Ele é
+consistente com o diagnóstico do mesmo dia sobre a seleção reativa: com $P = 16$ operadores e
+$B = 100$ em 200 iterações, o portfólio é grande demais para o orçamento, e **qualquer** redução
+melhora, por três vias somadas: menos diluição da seleção, aquecimento mais curto (uma iteração
+a menos por operador removido) e mais amostras por operador em cada bloco. A triagem, do jeito
+que foi desenhada, mede a soma disso com a contribuição do operador, e as duas não se separam.
+É evidência a favor de cortar o portfólio, mas **não diz quais** cortar.
+
+**Correção de desenho recomendada: comparar GRUPOS, não operadores um a um.** Em vez de 27
+remoções com efeito minúsculo cada e 27 testes simultâneos, comparar poucas carteiras
+(portfólio completo, só genéricos, só dirigidos, sem os reparos dirigidos) com muitas sementes.
+Os efeitos ficam maiores, os testes caem de 27 para 3, e a pergunta respondida passa a ser
+exatamente a da dissertação, que é se o portfólio dirigido se paga. Custo estimado sobre os
+332 s por rodada medidos: 4 carteiras x 20 sementes x 1 instância = 80 rodadas, **1,2 h de
+parede**, contra as 2,6 h que a triagem um-a-um consumiu para não concluir nada.
+
+**Um número que a rodada entregou de graça, e é o primeiro do gênero no projeto.** Na
+`ALG_20232`, semente 42, o ALNS com 200 iterações levou a FO de **1635**, que era a solução do
+construtivo medida em 03/09, para **1310**: ganho de **19,9%**. É a primeira medição de ganho do
+ALNS sobre a solução inicial, ainda que em instância de treino e em uma semente.
+
+---
+
+### Artigo do SBPO reestruturado: o objeto passa a ser o ALNS (2026-09-04)
+
+**Motivo.** O artigo tinha as quatro variantes construtivas como objeto e o ALNS apenas como
+"Perspectiva" na última seção, ou seja, não apresentava a contribuição central da dissertação.
+A estrutura de seções passou a espelhar Ribeiro, Kampke e Mauri (SBPO 2025), artigo indicado
+pela orientação: Introdução, Revisão de Literatura, Modelagem do Problema, Método Proposto,
+Resultados Obtidos, Conclusão.
+
+**O que mudou.** Título e resumo reescritos para o ALNS com seleção reativa. Os quatro
+construtivos encolheram para **um**, o C3, que é o que alimenta o ALNS, dentro da subseção
+"Construção da solução inicial"; C1, C2 e C4 saíram, e com eles a tabela comparativa entre
+construtivos, que virou uma tabela de qualidade da solução inicial. Das três formulações de
+janelas ficou só a V3, adotada, dentro da modelagem. A Busca Tabu saiu inteira: não é a
+versão-base. Entraram como seções novas a revisão de literatura, as duas tabelas de operadores
+(16 de destruição e 11 de reparo, com a divisão entre genéricos e dirigidos), a seleção reativa
+com as equações, o critério de aceitação com a razão de declínio (D9), e o esqueleto de
+resultados no formato do artigo de referência: calibração por irace com tipo, intervalo e
+melhor valor, resultados com $f_{best}$, $f_{avg}$, desvio, coeficiente de variação e tempo, e
+comparação contra a solução construtiva e a manual.
+
+**Lacunas marcadas, não escondidas.** Todo número que ainda não existe está em
+`\pendente{...}`, comando que imprime em vermelho e negrito. São **46 chamadas**. O rodapé do
+arquivo traz a lista consolidada, e uma linha comentada no preâmbulo desliga o destaque para o
+PDF final. Nenhum número foi inventado: os únicos valores no texto são os do construtivo sobre
+10 sementes, que já estavam medidos, e a caracterização das instâncias.
+
+**Bibliografia.** Acrescentadas `kiefer:17` e `kirkpatrick:83`. A primeira foi transcrita da
+lista de referências do `docs/roteiro_dissertacao.md`, **não** da publicação, e está marcada
+para conferência contra a fonte primária antes da submissão; a segunda veio da lista de
+referências do artigo do SBPO 2025.
+
+**Não foi possível compilar aqui.** O LaTeX do ambiente Linux não tem `algorithm.sty` nem o
+babel português, e o proxy não permitiu instalar. As verificações feitas foram estáticas:
+ambientes balanceados, chaves balanceadas, colunas por linha de tabela conferidas contra o
+`\begin{tabular}`, todas as referências cruzadas com `\label` correspondente, e todas as
+chaves citadas presentes no `.bib`. **A compilação tem de ser feita na máquina do autor**, e o
+número de páginas conferido contra o limite da chamada.
+
+**Versão anterior preservada** no commit `5eaae42`.
+
+---
+
+### Regra de dono para os orçamentos, e o `experimento.toml` corrigido (2026-09-04)
+
+**O problema.** Três lugares podiam definir o orçamento do ALNS e os três discordavam, sem que
+nenhum deles dissesse qual era o operativo:
+
+| Onde | `iters` | `tempo_max_s` | Papel |
+|---|---|---|---|
+| `config.py`, `PARAMETROS_ALNS` | 1500 | **300** | default de último recurso |
+| `config/experimento.toml` | **100** | 600 | pipeline de produção, o CLI |
+| Wrappers do irace | 200 | 2400 | campanha de sintonia |
+| Protocolo da avaliação final (D1) | não existia em arquivo | 1200 (20 min) | |
+
+**Decisão: uma regra, não um número.** Cada orçamento tem exatamente um dono, e os outros
+arquivos não podem contradizê-lo. Igualar os três seria errado: sintonizar em orçamento curto e
+avaliar em orçamento longo é a decisão D1, e a validação de transferência existe para testá-la.
+
+**1. `config.py`: teto de 300 para 3600 s, por coerência interna.** O default declarava
+`iters = 1500` com teto de 300 s, e as 1500 nunca aconteciam: medido em 04/09, a configuração
+default gasta 1,62 s por iteração na `ALG_20232` e 1,39 s na `VIX_20232`, então 300 s paravam a
+busca em torno da iteração **185**. O número declarado era fantasma. Novo teto:
+1500 x 2,15 s (média medida sobre as 3 configurações e 2 instâncias) = 3225 s, arredondado para
+3600. Contrapartida registrada no arquivo: uma configuração patológica chamada **sem** orçamento
+explícito agora pode rodar até 1 h antes de ser cortada. Este valor nunca é o operativo.
+
+**2. `config/experimento.toml`: passa a carregar o orçamento da avaliação final.** Estava com
+`iters = 100`, que era o orçamento da **sintonia** em 01/09, e o comentário mandava acompanhar o
+`scenario.txt`. Errado para o papel deste arquivo: toda execução do `python -m timetable.cli`
+rodava o ALNS por cerca de 3,6 min em vez dos 20 min da D1. Agora:
+
+    iters                  = 740
+    max_iters_sem_melhoria = 741   # desativa a parada por estagnacao
+    tempo_max_s            = 1500  # teto de 25 min, nao o orcamento
+
+**De onde sai o 740, e por que é provisório.** Os 20 min da D1 dão 1200/1,62 = **740 iterações
+na `ALG_20232`** e 863 na `VIX_20232`; fica o menor, para que nenhuma instância estoure. **Tem
+de ser recalibrado depois da campanha**, porque a avaliação final roda a configuração
+**sintonizada**, cujo custo por iteração ainda não existe, e entre os cantos do espaço o custo
+varia por um fator de 13 (medido em 02/09). O teto de 1500 s está 25% acima do alvo justamente
+para esse caso aparecer no log em vez de rodar em silêncio. Quem precisa **reproduzir** o regime
+da sintonia usa o TOML gerado pelo `aplicar_config.py`, que já escreve o `iters` do manifesto da
+campanha.
+
+A unidade é iterações por causa da D9: `taxa_resfriamento` e `temperatura_minima` são derivadas
+por $\beta = \rho^{1/I}$, e com orçamento em tempo o $I$ é só um limite nominal que a rodada
+pode não cumprir, o que trunca o declínio do SA e faz o cronograma medido deixar de ser o
+cronograma sintonizado.
+
+**3. Wrappers: sem mudança.** Continuam donos do orçamento da sintonia.
+
+**4. Registro do orçamento efetivo no JSON de run.** `runner.py` passou a gravar um bloco
+`orcamento_alns` com `iters`, `tempo_max_s`, `max_iters_sem_melhoria`, a unidade e o
+**`PYTHONHASHSEED`**. Sem isso, meses depois não se sabe sob qual dos três orçamentos um
+resultado foi obtido, e a regra do projeto é que todo resultado vem com semente, versão do
+código, parâmetros e ambiente. O `PYTHONHASHSEED` entra junto porque, medido em 04/09, a
+trajetória do ALNS depende da ordem de iteração de `set`/`dict`: **sem a variável fixada, a
+semente não identifica a execução**. O harness de sensibilidade já grava desde 04/09; falta
+gravar no `manifesto.txt` dos wrappers.
+
+**Validado de ponta a ponta:** `PYTHONHASHSEED=0 python -m timetable.cli
+data/instances/toy_UFES.ctt --seed 42` executou **exatamente 740 iterações** (não foi cortado
+pelo teto) e gravou o bloco novo com `pythonhashseed = "0"`. Suíte verde: 31 passed, 1 xfailed.
+
+---
+
+### Previsão refutada: `PYTHONHASHSEED=0` dá reprodutibilidade, não reduz ruído (2026-09-04)
+
+**Eu errei, e o teste que propus foi o que mostrou.** Na entrada anterior previ que fixar
+`PYTHONHASHSEED=0` faria o $\sigma_{residuo}$ da `ALG_20232` a 100 iterações cair de 92,92
+para perto de 56, elevando o SNR de 0,49 para ~0,81, ganho de 1,6x a 2x a custo zero. A
+medição (180 avaliações, horizontes 50, 100 e 200, 10 sementes,
+`outputs/tuning/snr/snr_20260904_115807.jsonl`) **não confirma**:
+
+| Instância | `iters` | $\sigma_{res}$ hash aleatório | $\sigma_{res}$ com HASHSEED=0 | Variação |
+|---|---|---|---|---|
+| `ALG_20232` | 50 | 89,66 | 123,32 | **+38%** |
+| `ALG_20232` | 100 | 92,92 | 100,00 | **+8%** |
+| `ALG_20232` | 200 | 94,27 | 75,51 | −20% |
+| `VIX_20232` | 50 | 1,31 | 1,65 | +26% |
+| `VIX_20232` | 100 | 1,58 | 1,26 | −20% |
+| `VIX_20232` | 200 | 0,93 | 0,84 | −10% |
+
+Nenhuma redução sistemática. O SNR da `ALG_20232` a 100 iterações **subiu** para 0,83, quase o
+valor previsto, mas pelo motivo errado: não foi o resíduo que caiu, foi o
+$\sigma_{config}$ que saltou de 45,46 para 82,99.
+
+**Onde estava o erro de raciocínio.** Eu tratei o ruído de re-execução como uma componente
+aditiva sobre a interação, $\sigma_{res}^2 = \sigma_{int}^2 + \sigma_{reexec}^2$, e concluí que
+fixar a semente de hash removeria a segunda parcela. **Reprodutibilidade não é redução de
+ruído.** Numa execução há uma única observação por célula, e o resíduo mede o quanto ela se
+afasta do modelo aditivo. Fixar o hash faz esse afastamento ser sempre o mesmo; não faz ele ser
+menor. Para reduzir o resíduo seria preciso **replicar dentro da célula** e usar a média de
+várias trajetórias, não tornar uma trajetória repetível. O que reduz o erro padrão da média por
+configuração continua sendo o número de blocos, que é o `mu`.
+
+**O que segue valendo.** A não determinação é real e está provada (FO 13,0 com
+`PYTHONHASHSEED=0` nas duas repetições, 16,0 com 1, 14,0 com 2), e fixar a variável continua
+sendo **obrigatório por reprodutibilidade**: sem ela, semente, commit, parâmetros e ambiente
+não bastam para regenerar um resultado, e a Tabela 3 do artigo não é reproduzível. O que cai é
+a promessa de ganho estatístico de graça.
+
+**O problema real do estimador, agora visível.** O $\sigma_{config}$ tem **2 graus de
+liberdade**, porque são 3 configurações, e por isso ele salta entre execuções: 66,29 para 48,21
+a 50 iterações, 45,46 para 82,99 a 100. Os intervalos de bootstrap do run novo continuam todos
+sobrepostos (ALG: 0,39 [0,18; 0,99], 0,83 [0,62; 1,58], 0,46 [0,25; 0,99]; VIX: 1,16
+[0,75; 2,31], 0,91 [0,62; 1,59], 0,89 [0,64; 1,69]). **Mais sementes não resolvem**: o gargalo
+é o número de configurações. O item da amostra aleatória de configurações no `medir_snr.py`
+sobe de `[MÉDIA]` para `[ALTA]`, porque sem ele a D14 não se decide com este instrumento.
+
+---
+
+### Seleção reativa: as quatro etapas para o mecanismo operar (2026-09-04)
+
+Implementado o que não depende do resultado da triagem. O diagnóstico está em
+`docs/espaco_de_busca.md`, seções 7 e 7b: com $P = \max(|D|,|R|)$ operadores, o mecanismo
+exige $B = m \cdot P$ e $I \ge S \cdot B$, com $m \ge 5$ amostras por operador e $S \ge 5$
+recálculos. Hoje $P = 16$, o que exigiria $I \ge 400$ e 146 h de campanha.
+
+**Etapa 1, feita: orçamento da triagem em iterações.** `scripts/sensibilidade_operadores.py`
+ganhou `--iters`, que passa `iters` e `max_iters_sem_melhoria = iters + 1`, mesmo tratamento do
+`target_runner.py`; `--tempo-max-s` virou teto de segurança (default 2400 s). Sem `--iters`, o
+script tenta `TT_IRACE_ITERS`, a mesma fonte de verdade dos wrappers, e se não houver cai no
+modo legado por tempo **com aviso na tela**. O manifesto passou a registrar a unidade, o
+`iters` e o `PYTHONHASHSEED`. Motivo: sob tempo, um operador caro entrega menos iterações e
+aparece pior por custo, não por qualidade, e a campanha, contada em iterações, não penaliza
+esse custo. Com o fator de 13 medido entre os cantos do espaço, a triagem podia cortar quem era
+competitivo. Validado de ponta a ponta na `toy_UFES` com `--iters 3`.
+
+**Etapa 2, encanamento feito, corte pendente.** `REPAIR_OPS_ATIVOS` passou a existir em
+`timetable/solver/config.py` e a chave `repair_ops_ativos` entrou no `PARAMETROS_ALNS`, que
+agora tem 48 chaves. O parâmetro já existia na assinatura do `alns_search` e era usado pelo
+harness de sensibilidade, mas **não estava no dicionário**, então a campanha do irace nunca
+conseguia reduzir o portfólio de reparos. As duas listas ficam `None` até a triagem dizer quem
+sobrevive. Suíte verde: 31 passed, 1 xfailed com `PYTHONHASHSEED=0`, incluindo a regressão
+bit-a-bit, o que confirma que a chave nova não mudou comportamento.
+
+**Etapa 3, guarda feito, valores pendentes.** `target_runner.py` passou a verificar, quando a
+seleção é reativa e o orçamento é em iterações, se $m = B/P \ge 5$ e $S = I/B \ge 5$. Violado,
+escreve `avisos_selecao_reativa.log` no execDir, com os números, o warm-up de $P$ iterações e o
+$B$ e $I$ que satisfariam as condições no portfólio atual. **Vai para arquivo, nunca para stdout
+ou stderr**, pelo mesmo motivo do aviso de orçamento: o irace aborta a campanha se o
+targetRunner imprimir mais de dois números. Testado: a linha de saída seguiu sendo
+`6.000000 0.555` e o aviso apareceu no arquivo. Até 04/09 a campanha rodava com $B = 100$,
+$I = 200$ e $P = 16$, ou seja 2 recálculos e metade da busca em regime uniforme, e **nada no
+pipeline avisava**.
+
+**Etapa 4, preparada e desarmada.** O `parameters.txt` recebeu o bloco de reativação de
+`selecao_reativa_b` e `selecao_reativa_delta`, comentado, com os pré-requisitos, a tabela de
+$P$ contra $B$, $I$ e parede, e os limites a preencher a partir do $P$ enxuto. O aviso central
+está lá: as sobreposições dos **dois** wrappers vêm depois do `"$@"` e do `%*`, portanto vencem o que
+o irace mandar, e o sintoma é silencioso, como no piloto de 25/08, em que as cinco elites
+trouxeram `B` entre 45 e 381 sem um único recálculo ter acontecido.
+
+**`.gitignore`:** `outputs/analises/sensibilidade/` entrou, é 100% gerado por execução.
+
+---
+
+### O ruído que o racing combate é artefato de implementação: `PYTHONHASHSEED` (2026-09-04)
+
+**Retratação primeiro.** A entrada anterior, de 03/09, concluiu que "o SNR cai com o
+horizonte". **Isso não sobrevive a n = 10.** A varredura da noite (300 avaliações, 5
+horizontes, 10 sementes, 4,9 h de parede, zero erros,
+`outputs/tuning/snr/snr_20260903_192602.jsonl`) dá, para a `ALG_20232`, SNR **0,49** em 100
+iterações contra **1,01** medido no dia anterior com n = 5, e **0,67** em 400 contra 0,57.
+As duas medições usam as mesmas sementes 42 a 46 no subconjunto comum. O estimador é que é
+instável.
+
+**Intervalos por bootstrap sobre as sementes (2000 reamostras), que faltavam:**
+
+| Instância | 25 | 50 | 100 | 200 | 400 |
+|---|---|---|---|---|---|
+| `ALG_20232` | 0,60 [0,34; 1,29] | 0,74 [0,31; 1,53] | 0,49 [0,14; 1,22] | 0,50 [0,21; 1,13] | 0,67 [0,54; 2,15] |
+| `VIX_20232` | 0,94 [0,73; 1,65] | 1,15 [0,90; 2,27] | 0,87 [0,65; 1,73] | 0,87 [0,59; 1,51] | 0,52 [0,32; 1,24] |
+
+**Todos os intervalos se sobrepõem.** Com 3 configurações e 10 sementes, o desenho **não
+resolve** o efeito do horizonte, em nenhuma direção. O veredicto que o próprio script imprime
+("CRESCE, fator 1,11" para a `ALG_20232`) compara **apenas o primeiro e o último** ponto e
+descarta os três do meio: é ruído promovido a conclusão. O script precisa mudar essa saída.
+
+**A causa raiz, medida e provada.** Rodando a MESMA célula (`frio_destroymin`, semente 42,
+`VIX_20232`, 25 iterações) quatro vezes, variando só a variável de ambiente:
+
+| `PYTHONHASHSEED` | FO inicial | FO best |
+|---|---|---|
+| 0 | 18,0 | **13,0** |
+| 0 (repetição) | 18,0 | **13,0** |
+| 1 | 18,0 | **16,0** |
+| 2 | 18,0 | **14,0** |
+
+A FO inicial é idêntica nos quatro casos, então **o construtivo é determinístico**; é o ALNS
+que não é. A trajetória depende da ordem de iteração de `set`/`dict`, que o Python randomiza
+por processo. A suíte de testes já sabia disso (a regressão do ALNS só é bit-a-bit sob
+`PYTHONHASHSEED=0`), mas o custo nunca havia sido quantificado.
+
+**Quanto do ruído é isso.** Das 60 células medidas duas vezes (03/09 às 14:12 e às 19:26, sem
+mudança de código entre as duas), 41 de 60 deram resultado diferente. Decompondo
+$\sigma_{residuo}^2 = \sigma_{interacao}^2 + \sigma_{reexec}^2$:
+
+| Instância | `iters` | sigma_conf | sigma_res | sigma_reexec | sigma_interacao | SNR | SNR sem o artefato |
+|---|---|---|---|---|---|---|---|
+| `ALG_20232` | 100 | 45,46 | 92,92 | **74,09** | 56,08 | 0,49 | **0,81** |
+| `ALG_20232` | 400 | 40,97 | 61,38 | **59,05** | 16,75 | 0,67 | 2,45 |
+| `VIX_20232` | 100 | 1,37 | 1,58 | **1,36** | 0,79 | 0,87 | **1,72** |
+| `VIX_20232` | 400 | 0,40 | 0,77 | **0,53** | 0,56 | 0,52 | 0,72 |
+
+Na `ALG_20232` a 100 iterações, **64% da variância residual é artefato de hash**, não
+interação entre configuração e semente. As linhas de 400 iterações são instáveis, porque são
+diferença de quadrados próximos, e não devem ser citadas; as de 100 são as robustas.
+
+**Consequência prática.** Fixar `PYTHONHASHSEED=0` deve elevar o SNR em torno de **1,6x a
+2x**, a custo computacional **zero**. É a alavanca mais barata já identificada no projeto, e
+vale mais do que qualquer ajuste de orçamento: nenhuma das mudanças de `mu`, `firstTest` ou
+`maxExperiments` de 03/09 chega perto disso.
+
+**E é também um defeito de reprodutibilidade que atinge material já escrito.** Nada no
+pipeline de sintonia define ou registra `PYTHONHASHSEED`: nem o `target-runner`, nem os
+launchers, nem o `manifesto.txt` (que grava commit, host, SO, versão do Python e CPUs, mas não
+isso). Só o `scripts/baseline_pre_unificacao.py` e a suíte de testes conhecem a variável. Isso
+significa que **semente, commit, parâmetros e ambiente não bastam para regenerar um resultado**,
+ao contrário do que o protocolo do projeto declara, e que a Tabela 3 do artigo, refeita em
+03/09 sobre 10 sementes, não é reproduzível exatamente. Item `[ALTA]` aberto.
+
+**A `VIX_20232` satura, e isso contamina o treino nos horizontes longos.** Com a configuração
+`default`, a FO best chega a 11 e para:
+
+| `iters` | 25 | 50 | 100 | 200 | 400 |
+|---|---|---|---|---|---|
+| Sementes no mínimo (11) | 2/10 | 7/10 | 9/10 | **10/10** | **10/10** |
+| sigma_config da instância | 1,91 | 1,50 | 1,37 | 0,81 | 0,40 |
+
+A partir de 200 iterações **todas as sementes** batem no mesmo valor com o `default`, e o sinal
+da instância desaba. Metade dos blocos do racing passa a não discriminar nada. Não se sabe se
+11 é o ótimo: a instância não tem limite inferior nem melhor valor conhecido calculado. Item
+aberto.
+
+**Correção sobre o `parallel`, que retifica a leitura preliminar de 03/09.** Nesta rodada, com
+a máquina dedicada: soma dos workers **28,1 h** contra **4,86 h** de parede, ou **concorrência
+efetiva de 5,77x** com `--parallel 6`. A leitura de 2,18x da entrada anterior era artefato de a
+máquina estar rodando o piloto do racing ao mesmo tempo. **`parallel = 6` entrega o que
+promete nesta máquina**, e a base das ~73 h da campanha continua válida.
+
+**Custo por iteração, agora medido em cinco pontos e linear:** 2,06 s em 25 iterações, 2,02 em
+50, 2,16 em 100, 2,29 em 200 e 2,15 em 400, por avaliação, média sobre as 3 configurações e as
+2 instâncias. A linearidade justifica escalar a parede da campanha pelo horizonte: 2400
+avaliações custam ~73 h a 200 iterações, ~37 h a 100 e ~18 h a 50, sobre a base de 316 s por
+avaliação medida na campanha real de 01/09 com `iters = 100`.
+
+---
+
+### SNR medido: cai com o horizonte, e a premissa das 200 iterações cai com ele (2026-09-03)
+
+**A medição existia e não tinha sido lida.** O `medir_snr.py` rodou em 03/09 das 14:12 às
+19:07 e gravou `outputs/tuning/snr/snr_20260903_141248.jsonl`: 60 avaliações, zero erros, 3
+configurações × 5 sementes (42 a 46) × 2 instâncias de treino, horizontes 100 e 400. O resumo
+só foi extraído em 03/09 à noite, com `--resumir`.
+
+**Resultado.**
+
+| Instância | `iters` | sigma_config | sigma_semente | sigma_residuo | SNR | W |
+|---|---|---|---|---|---|---|
+| `ALG_20232` | 100 | 47,26 | 88,26 | 46,82 | **1,01** | 0,75 |
+| `ALG_20232` | 400 | 35,54 | 18,84 | 62,32 | **0,57** | 0,52 |
+| `VIX_20232` | 100 | 1,89 | 0,61 | 0,84 | **2,26** | 0,84 |
+| `VIX_20232` | 400 | 0,64 | 0,30 | 0,75 | **0,85** | 0,21 |
+
+**O SNR cai nas duas instâncias**, por fator 0,56 e 0,38, e o Kendall W cai junto. Isso
+**refuta a premissa** com que o orçamento por avaliação subiu de 100 para 200 iterações no
+mesmo dia, e com ela a justificativa das ~73 h de campanha.
+
+**Mecanismo, pela decomposição.** Na `ALG_20232` o sinal cai 25% **e** o resíduo sobe 33%; na
+`VIX_20232` o sinal cai 66% e o resíduo cai só 11%. A leitura direta das FO médias diz o
+mesmo: a amplitude relativa entre as três configurações encolhe de 6,0% para 4,7% na
+`ALG_20232` e de 28,9% para 10,5% na `VIX_20232`. **Horizonte longo iguala as
+configurações.** É resultado sobre o método, não defeito do experimento, e enfraquece
+qualquer afirmação de que a sintonia é decisiva no orçamento final de 20 min. Precisa de uma
+linha na dissertação.
+
+**Ressalvas, que impedem tratar como definitivo.** São n = 5 sementes por célula e **dois**
+pontos de horizonte, então a tendência descansa em duas razões, uma por instância. E as 3
+configurações são os dois cantos extremos mais o default, não uma amostra do espaço, o que
+**superestima o sinal**: o nível medido (1,01 e 2,26) não é comparável ao 0,16 estimado da
+campanha real de 01/09, e essa diferença é exatamente o viés. A tendência é mais robusta que o
+nível, porque o viés atua nos dois horizontes.
+
+**Aberta a decisão D14:** orçamento por avaliação, com as opções voltar a 100, descer abaixo
+de 100 ou manter 200 com outra justificativa. Recomendação registrada: decidir com a varredura
+de confirmação (25, 50, 100, 200 e 400 iterações, 10 sementes) na mão. **A campanha não parte
+antes da D14.**
+
+**Custo real medido, que também corrige uma estimativa minha.** Média de 234 s por avaliação a
+100 iterações e 1050 s a 400, ou cerca de **2,5 s de serial por iteração por avaliação**. A
+estimativa que eu havia registrado para a rodada base era de 2,5 h de parede; a real foi de
+**4,9 h**, com a ressalva de que a máquina estava simultaneamente rodando o piloto do racing e
+os testes de retomada. Disso sai também uma leitura preliminar sobre o `parallel`: a soma dos
+tempos dos workers foi de 10,7 h contra 4,9 h de parede, ou **concorrência efetiva de 2,18x
+com `--parallel 6`**, num i5-1334U de 2 núcleos P e 8 E. Não é medição limpa, porque havia
+outra carga na máquina, mas é evidência na direção de que 6 processos não entregam 6x e
+reforça o item de vazão.
+
+---
+
 ### Consolidação da documentação: um backlog, um registro de decisões (2026-09-03)
 
 **Diagnóstico.** O repositório tinha **quatro** listas de trabalho em aberto, somando 59

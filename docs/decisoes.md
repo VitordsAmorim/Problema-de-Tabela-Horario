@@ -15,7 +15,7 @@
 >
 > **Convenção de identificadores.** D1, D2, ... são estáveis e **não reaproveitados**: um
 > número usado por uma decisão fechada não volta a ser usado por outra. D1 a D9 estão
-> fechadas; D10 a D13 estão abertas; a próxima decisão nova registrada aqui é **D14**.
+> fechadas; D10 a D14 estão abertas; a próxima decisão nova registrada aqui é **D15**.
 >
 > Cada decisão em aberto traz as opções, a recomendação e a origem de cada número (arquivo,
 > linha ou comando). Nenhum número aqui é estimado sem marcação explícita.
@@ -27,6 +27,52 @@
 Quatro, todas migradas em 2026-09-03 da seção 5 do `roteiro_dissertacao.md`, onde estavam
 desde julho sem identificador e fora do registro de decisões. A correção importa: até esta
 data o `decisoes_abertas.md` declarava "nenhuma decisão em aberto", o que era falso.
+
+### D14: orçamento por avaliação
+
+**Aberta em 2026-09-03, e reescrita em 2026-09-04 depois de a evidência mudar duas vezes.**
+Em 03/09 o orçamento subiu de 100 para 200 iterações, sob a premissa de que o SNR cresceria
+com o horizonte. Na mesma noite, uma medição com n = 5 sugeriu o contrário (que o SNR cai) e
+eu registrei isso como conclusão. **A varredura de 300 avaliações com n = 10 não sustenta
+nenhuma das duas leituras:** os intervalos de bootstrap sobre as sementes se sobrepõem em
+todos os cinco horizontes, nas duas instâncias. Os números estão no
+[`PENDENCIAS.md`](PENDENCIAS.md).
+
+**Por que a decisão está travada: o motivo MUDOU em 04/09.** O diagnóstico original era o
+artefato de `PYTHONHASHSEED`, que respondia por 64% da variância residual da `ALG_20232` a 100
+iterações, e a ordem prescrita era fixar a variável, refazer a medição e só então decidir.
+**As duas primeiras etapas foram cumpridas e não destravaram nada:** a variável está fixada nos
+dois wrappers e nos dois launchers desde 04/09, e a segunda varredura, com 180 avaliações já
+sob `PYTHONHASHSEED=0`, manteve todos os intervalos de bootstrap sobrepostos. O bloqueio migrou
+de instrumento para desenho: com as **3 configurações fixas** do `medir_snr.py`, o
+$\sigma_{config}$ tem **2 graus de liberdade** e salta entre execuções, então a curva de SNR
+não separa horizontes por falta de configurações, não por ruído de hash nem por falta de
+sementes. Destravar a D14 depende do item `[ALTA]` de amostra aleatória de configurações no
+`medir_snr.py`, promovido no mesmo dia por essa evidência.
+
+**Opções, quando a medição vier.** (a) 100 iterações, que é o valor anterior e o único já
+exercitado numa campanha completa. (b) O horizonte de SNR máximo, se a curva limpa mostrar um.
+(c) Manter 200, com justificativa de proximidade ao regime de 20 min da avaliação final, não
+de SNR.
+
+**Trade-off.** A parede é linear no horizonte, agora com custo por iteração medido em cinco
+pontos (2,06 a 2,29 s por iteração por avaliação): 2400 avaliações custam ~73 h a 200
+iterações, ~37 h a 100 e ~18 h a 50. Contra os horizontes curtos, o risco é sintonizar num
+regime que a avaliação final não vive, e a `VIX_20232` mostra o problema espelhado: ela
+**satura** em FO 11 com o `default` em 10 de 10 sementes a partir de 200 iterações, então
+horizonte longo mata o sinal dela, enquanto horizonte curto mata a semelhança com o regime
+final.
+
+**Recomendação: (a), 100 iterações, a menos que a medição limpa aponte um máximo claro em
+outro ponto.** Razão: é o horizonte com campanha completa já rodada, custa metade da parede de
+(c), e (c) perdeu a justificativa com que foi adotado. A escolha de (b) exige antes fechar a
+saturação da `VIX_20232`, porque senão se estará escolhendo o horizonte que agrada a uma
+instância que já não discrimina.
+
+**Contrapartida que entra no texto de qualquer forma.** O `\sigma_{config}` da `VIX_20232` cai
+de 1,91 em 25 iterações para 0,40 em 400, e as dez sementes convergem para o mesmo valor. Isso
+é resultado sobre a instância, não sobre o método: ela é fácil demais para discriminar
+configurações no orçamento longo.
 
 ### D10: rodar ou não o benchmark ITC-2007
 
@@ -149,7 +195,7 @@ reconstrução.
 Decisão fechada não é imutável. Quando a evidência muda, a revisão vira nova entrada no
 `CHANGELOG.md` e uma linha aqui. Estas foram revistas:
 
-| O que a decisão fixou | Valor original | Valor vigente em 2026-09-03 | Quando mudou |
+| O que a decisão fixou | Valor original | Valor vigente em 2026-09-05 | Quando mudou |
 |---|---|---|---|
 | Unidade do orçamento (D2) | Tempo de parede | **Iterações** | 2026-09-01 |
 | Orçamento por avaliação (D1) | 60 s | **200 iterações**, com teto de segurança de 2400 s | 100 iterações em 01/09, 200 em 03/09 |
@@ -157,7 +203,7 @@ Decisão fechada não é imutável. Quando a evidência muda, a revisão vira no
 | `parallel` | 4 | **6** | não registrado |
 | Parede estimada da campanha | 15 h | **~73 h**, calculada sobre 316 s por avaliação medidos no log de 01/09 | 03/09 |
 | `mu` e `firstTest` | 20 e 5 | **20 e 10** | 03/09 |
-| Tamanho do espaço de busca | 13 parâmetros | **8 parâmetros** | 4 saíram em 01/09, 2 na D9 e entrou `razao_declinio` |
+| Tamanho do espaço de busca | 13 parâmetros | **9 parâmetros** | 4 saíram em 01/09, 2 na D9 e entrou `razao_declinio`; `selecao_reativa_delta` voltou ao espaço em 04/09 |
 
 A revisão do orçamento não invalida a D1: o que ela fixou foi o **método** (sintonizar em
 orçamento curto e validar a transferência para o orçamento final por teste pareado), e esse

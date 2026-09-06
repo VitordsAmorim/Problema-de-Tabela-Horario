@@ -95,9 +95,11 @@ Abaixo fica só o estado de cada fase, para leitura do roteiro.
 | 6. Escrita | **Em andamento.** Artigo do SBPO 2026 em revisão; capítulos 2 e 4 da dissertação receberam as primeiras seções em 02/09. |
 
 **Nota sobre a Fase 4 e o `parameters.txt`.** A lista de parâmetros que esta fase citava
-(`taxa_resfriamento`, `selecao_reativa_b`, `selecao_reativa_delta`) está vencida: os três
-saíram do espaço de busca em 01/09 e na D9. O espaço vigente tem 8 parâmetros e a fonte de
-verdade é `tuning/irace/scenarios/alns_proposto/parameters.txt`.
+(`taxa_resfriamento`, `selecao_reativa_b`, `selecao_reativa_delta`) está vencida:
+`taxa_resfriamento` saiu na D9, substituído por `razao_declinio`; `selecao_reativa_b` saiu em
+01/09 e segue fixado pelos wrappers; `selecao_reativa_delta` saiu em 01/09 e **voltou ao
+espaço em 04/09**. O espaço vigente tem 9 parâmetros e a fonte de verdade é
+`tuning/irace/scenarios/alns_proposto/parameters.txt`.
 
 ---
 

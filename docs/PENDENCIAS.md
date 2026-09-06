@@ -19,19 +19,25 @@
 
 ## 0. Escopo da versão-base (contexto, não é pendência)
 
+> Quadro completo dos parâmetros, com o que é sintonizado, o que é derivado, o que é
+> orçamento, o que é fixo e o que está inerte: [`espaco_de_busca.md`](espaco_de_busca.md),
+> levantado em 2026-09-04 contra o código.
+
 Fixado para evitar que as pendências abaixo sejam lidas fora de contexto:
 
 - **Método único:** a versão-base roda **só** com `SELECAO_OPERADOR = "selecao_reativa"`.
   `roleta_pesos` e `uniforme` permanecem no código, mas **não são executados nem
   sintonizados**.
 - **irace:** campanha de um único modo; `selecao_operador` está fora do espaço de busca.
-- **Espaço de busca:** **8 parâmetros** (era 13 até 31/08). As features que a versão-base
+- **Espaço de busca:** **9 parâmetros** (era 13 até 31/08, 8 até 03/09; `selecao_reativa_delta`
+  entrou em 04/09, com domínio log-uniforme em (0,5; 12,0), e a fixação dele foi removida dos
+  dois wrappers). As features que a versão-base
   declara desligadas não são grau de liberdade do tuning: limite de destruição decrescente e
   penalidade adaptativa são fixados em 0 pelo `target-runner`; em 2026-09-01 saíram
   `selecao_reativa_b`, `selecao_reativa_delta`, `temperatura_inicial_modo` e
   `temperatura_inicial`; em 2026-09-02 (D9) saíram `taxa_resfriamento` e
   `temperatura_minima`, substituídos por `razao_declinio`, do qual os dois são derivados
-  pelo orçamento. Nenhum parâmetro condicional: as 8 declarações são exercitadas em todas as
+  pelo orçamento. Nenhum parâmetro condicional: as 9 declarações são exercitadas em todas as
   avaliações.
 - **Orçamento:** contado em **iterações** desde 2026-09-01. Desde 2026-09-03 são **200 por
   avaliação** (`TT_IRACE_ITERS`), com teto de segurança de **2400 s**. `maxExperiments = 2400`
@@ -59,90 +65,174 @@ validada de ponta a ponta em 03/09, e os nove commits de 03/09 feitos (`cd430f0`
 
 **Bloco 3: validar a hipótese do orçamento, antes de gastar as 73 h.**
 
-1. `medir_snr.py`, ~2,5 h. **É o item que pode invalidar o desenho da campanha**, então vem
-   primeiro: se o SNR não crescer com o horizonte, as 200 iterações por avaliação respondem a
-   pergunta errada e não há razão para disparar 73 h.
-2. Vazão `parallel = 6` contra `parallel = 4`, com `medir_paralelismo.py`. Redimensiona a
-   parede; não bloqueia o desenho.
-3. **Resolver o conflito de `parallel` entre o `scenario.txt` e os launchers**, junto com o
-   item 2. Sem isso a campanha roda com 4 processos mesmo com o cenário pedindo 6.
-4. Solução inicial inviável na fase de teste: rodar as 10 sementes de `ALG_20241` com o
+1. **`PYTHONHASHSEED=0`: fixação CONCLUÍDA em 2026-09-04**, nos dois wrappers
+   (`target-runner`, `target-runner.bat`) e nos dois launchers (`run_irace.ps1`,
+   `run_irace.sh`), com o valor registrado no `manifesto.txt`, no harness de sensibilidade e no
+   bloco `orcamento_alns` do JSON de run. **A previsão de ganho de 1,6x a 2x no SNR foi
+   refutada pela medição do mesmo dia**: o $\sigma_{res}$ variou de −20% a +38% nas seis
+   células, sem redução sistemática. O que a fixação entrega é reprodutibilidade, não menos
+   ruído. Restam a causa raiz (ordenar antes de iterar sobre `set`/`dict`) e a decisão sobre a
+   Tabela 3. Detalhe e números na seção 1.
+2. **Refazer a medição de SNR, com amostra aleatória de configurações.** As duas varreduras
+   completas **não resolveram** o efeito do horizonte, e os intervalos de bootstrap seguem
+   todos sobrepostos: 300 avaliações em 03/09 com hash aleatório, 180 em 04/09 já com
+   `PYTHONHASHSEED=0`. O gargalo medido é o número de **configurações**, não de sementes: com
+   as 3 configurações fixas do `medir_snr.py` o $\sigma_{config}$ tem 2 graus de liberdade e
+   salta entre execuções. Aumentar sementes não fecha os intervalos, e por isso o item da
+   amostra aleatória na seção 1 subiu para `[ALTA]`. **A campanha não parte antes da decisão
+   D14, e a D14 não se decide sem esta medição.**
+3. Vazão `parallel = 6` contra `parallel = 4`: **resolvido em 04/09**, 5,77x medido com 6
+   processos. Não bloqueia mais nada.
+4. **Resolver o conflito de `parallel` entre o `scenario.txt` e os launchers.** Sem isso a
+   campanha roda com 4 processos mesmo com o cenário pedindo 6.
+5. Solução inicial inviável na fase de teste: rodar as 10 sementes de `ALG_20241` com o
    `default` e conferir `hard_ok`, ~15 min. Pode encerrar a questão sem alterar a função de
    custo.
 
 **Bloco 4: enxugar o portfólio.**
 
-5. Triagem de sensibilidade, 0,7 h de parede, **só nas instâncias de treino**.
+6. Triagem de sensibilidade, 0,7 h de parede, **só nas instâncias de treino**.
 
 **Bloco 5: campanha.**
 
-6. Campanha do irace com os parâmetros do §0. ~73 h, três dias de máquina. Depende de 1, 2,
-   3 e 5.
-7. Conferir o `avisos_orcamento.log` ao fim. Qualquer linha invalida a comparabilidade entre
+7. Campanha do irace com os parâmetros do §0, com o horizonte que a D14 fixar. ~73 h a 200
+   iterações, ~37 h a 100, ~18 h a 50. Depende de 1, 2, 4 e 6.
+8. Conferir o `avisos_orcamento.log` ao fim. Qualquer linha invalida a comparabilidade entre
    avaliações.
-8. `aplicar_config.py` → `config/experimento_tuned_alns_proposto.toml`, que **não é
+9. `aplicar_config.py` → `config/experimento_tuned_alns_proposto.toml`, que **não é
    versionado** (`.gitignore:79`) e deve ser regenerado após cada campanha.
 
 **Bloco 6: resultado.**
 
-9. Validação de transferência, `default` contra sintonizado. Depende de 6.
-10. Medição definitiva de sensibilidade sobre a configuração sintonizada, 11,7 h de parede.
-    Depende de 6.
-11. Tabela final por instância (média, desvio, melhor, pior, gap). Teste agregado declarado
+10. Validação de transferência, `default` contra sintonizado. Depende de 7.
+11. Medição definitiva de sensibilidade sobre a configuração sintonizada, 11,7 h de parede.
+    Depende de 7.
+12. Tabela final por instância (média, desvio, melhor, pior, gap). Teste agregado declarado
     como trabalho futuro, decisão D7.
 
 ## 1. Avaliação experimental
 
-- [ ] **[ALTA] Medir o SNR real do ALNS, em dois horizontes.** Script pronto:
-  `tuning/irace/bin/medir_snr.py`. **Rodar ANTES das ~73 h da campanha**, porque é ela que
-  valida a hipótese sobre a qual o orçamento de 200 iterações foi decidido.
+- [ ] **[ALTA] Fixar `PYTHONHASHSEED=0` no pipeline, por reprodutibilidade.** A não
+  determinação é real e está provada: mesma célula (`frio_destroymin`, semente 42,
+  `VIX_20232`, 25 iterações), FO best **13,0** com `PYTHONHASHSEED=0` nas duas repetições,
+  **16,0** com 1 e **14,0** com 2, com FO inicial idêntica nos quatro casos. O construtivo é
+  determinístico; o ALNS não é, porque a trajetória depende da ordem de iteração de
+  `set`/`dict`.
 
-  ```
-  python tuning/irace/bin/medir_snr.py --parallel 6
-  ```
+  **Retratação de 2026-09-04:** eu havia previsto que fixar a variável reduziria
+  $\sigma_{residuo}$ em 1,6x a 2x. **A medição refutou.** O $\sigma_{res}$ variou +38%, +8%,
+  −20%, +26%, −20% e −10% nas seis células, sem redução sistemática. Reprodutibilidade não é
+  redução de ruído: numa execução há uma observação por célula, e fixar o hash faz o desvio em
+  relação ao modelo aditivo ser sempre o mesmo, não menor. Reduzir o resíduo exigiria
+  **replicar dentro da célula**, não tornar uma trajetória repetível. Detalhes na entrada do
+  `CHANGELOG.md` de 2026-09-04.
 
-  Decompõe a FO em `configuração + semente + resíduo` e reporta
-  `SNR = sigma_config / sigma_residuo`, que é a mesma razão do eixo do piloto sintético,
-  portanto comparável à curva dele: SNR ≥ 0,5 o racing elimina, SNR = 0,25 ele colapsa.
-  Protocolo idêntico ao do `target_runner`, com um único `rng` alimentando construtivo e ALNS,
-  de modo que todas as configurações de uma semente partem da mesma solução inicial.
+  **O que continua sendo obrigatório, e por quê.** Sem a variável fixada, semente, commit,
+  parâmetros e ambiente **não bastam** para regenerar um resultado, ao contrário do que o
+  protocolo do projeto declara, e a Tabela 3 do artigo (10 sementes, refeita em 03/09) não é
+  reproduzível. Ações: (a) **CONCLUÍDA em 2026-09-04**: a variável é fixada em
+  `target-runner`, `target-runner.bat`, `run_irace.ps1` e `run_irace.sh`, sempre na forma "só
+  define se ainda não estiver definida", e o `manifesto.txt` passou a registrá-la, assim como o
+  harness de sensibilidade e o bloco `orcamento_alns` do JSON de run; (b) corrigir a causa
+  raiz, ordenando antes de iterar sobre `set`/`dict` na busca, para o determinismo não depender
+  de variável de ambiente; (c) decidir se a Tabela 3 é refeita com a variável fixada ou se a
+  limitação é declarada no texto.
+  *Origem: medição de 2026-09-04; previsão de ganho estatístico refutada no mesmo dia.*
+- [ ] **[ALTA] Amostra aleatória de configurações no `medir_snr.py`. Sem isso a D14 não se
+  decide com este instrumento.** Promovido de `[MÉDIA]` em 2026-09-04, com evidência. Duas
+  varreduras completas (300 avaliações em 03/09 com hash aleatório, 180 em 04/09 com
+  `PYTHONHASHSEED=0`) e o efeito do horizonte **continua não resolvível**: todos os intervalos
+  de bootstrap se sobrepõem.
 
-  Padrão: 3 configurações contrastantes, 5 sementes, 2 instâncias de treino, horizontes 100 e
-  400. Custo estimado sobre os custos relativos medidos em 02/09 (frio 0,18x, default 1x,
-  quente 2,33x): **~2,5 h com `parallel = 6`**. A variante `--horizontes 100,200` custa ~1,5 h
-  mas dá contraste menor para detectar tendência. Não há teto de tempo aqui, de propósito:
-  medição truncada não serve, e a avaliação mais cara (canto quente em 400 iterações) deve
-  levar cerca de 50 min.
+  | Instância | 50 | 100 | 200 |
+  |---|---|---|---|
+  | `ALG_20232` | 0,39 [0,18; 0,99] | 0,83 [0,62; 1,58] | 0,46 [0,25; 0,99] |
+  | `VIX_20232` | 1,16 [0,75; 2,31] | 0,91 [0,62; 1,59] | 0,89 [0,64; 1,69] |
 
-  **Como decidir com o resultado.** Se o SNR crescer com o horizonte, o orçamento de 200
-  iterações está justificado e o gargalo passa a ser a velocidade do solver, ou seja o
-  profiling. Se não crescer, as ~73 h respondem a pergunta errada e o problema está na função
-  objetivo ou no portfólio de operadores.
+  **O gargalo é o número de configurações, não de sementes.** O $\sigma_{config}$ tem
+  **2 graus de liberdade** (3 configurações), e por isso salta entre execuções: 66,29 para
+  48,21 a 50 iterações e 45,46 para 82,99 a 100, com as mesmas sementes. Dobrar sementes só
+  melhora o $\sigma_{residuo}$, que já tem 18 graus de liberdade. As 3 configurações estão
+  **fixas no código** (`CONFIGS`, linha 83) e são os dois cantos extremos mais o default, o que
+  além de imprecisar também **superestima o sinal** e torna o nível incomparável ao 0,16 da
+  campanha real.
 
-  **Viés declarado no próprio script:** as 3 configurações são os dois cantos extremos mais o
-  default, não uma amostra do espaço, o que superestima o sinal. SNR baixo é conclusão segura;
-  SNR alto exige confirmar com amostra aleatória.
+  O amostrador já existe e está testado em `tuning/irace/bin/medir_custo_avaliacao.py`, que
+  sorteia do `parameters.txt` respeitando log-uniforme e o bloco `[forbidden]`: é reaproveitá-lo
+  atrás de um `--configs N`. Com 10 a 12 configurações o $\sigma_{config}$ passa a ter 9 a 11
+  graus de liberdade, e o nível fica comparável ao da campanha.
+  *Origem: duas varreduras de SNR, 03 e 04/09, com bootstrap.*
+- [ ] **[MÉDIA] Corrigir o veredicto de tendência do `medir_snr.py`.** A saída "O SNR CRESCE
+  COM O HORIZONTE?" compara **apenas o primeiro e o último** ponto (`vals[-1] > vals[0]`, na
+  função `resumir`) e descarta os do meio. Na varredura de 5 pontos ela imprimiu "CRESCE, fator
+  1,11" para a `ALG_20232`, cuja sequência é 0,60, 0,74, 0,49, 0,50, 0,67: não há tendência
+  nenhuma. Trocar por regressão do SNR contra $\log(\text{iters})$ com intervalo, ou
+  simplesmente imprimir a curva e o intervalo de bootstrap e **não** emitir veredicto.
+  *Origem: leitura da saída em 2026-09-04.*
+- [ ] **[ALTA] Declarar no texto que a seleção reativa está inerte no orçamento sintonizado, e
+  decidir o que fazer com isso.** Confirmado no código em 2026-09-04, com o mecanismo que a
+  nota do `parameters.txt` não mencionava: o `escolher()` da seleção reativa
+  (`timetable/solver/selecao/selecao_reativa.py:118`) começa com **warm-up**, sorteando da fila
+  de operadores nunca escolhidos sem consultar probabilidade alguma, e o portfólio tem 16
+  destrutivos e 11 reparos; o recálculo das probabilidades roda em
+  `if iteracao % selecao_reativa_b == 0` (`alns.py:2144`) com `B = 100`.
 
-  *Origem: piloto de calibração, `CHANGELOG.md` de 2026-09-03. Script validado de ponta a
-  ponta em 03/09 com horizonte curto.*
-- [ ] **[ALTA] Resolver o conflito de `parallel` entre o `scenario.txt` e os launchers.**
-  **Defeito encontrado em 2026-09-03, antes de a campanha rodar.** O
-  `scenarios/alns_proposto/scenario.txt` declara `parallel = 6` na linha 323, mas os dois
-  launchers passam `--parallel` **sempre** na linha de comando, com default **4**
-  (`bin/run_irace.ps1` linha 54 e linha 285; `bin/run_irace.sh` linha 37 e linha 137), e no
-  irace a linha de comando sobrepõe o arquivo de cenário. Consequência: o comando
-  documentado, `.\tuning\irace\bin\run_irace.ps1 alns_proposto`, roda a campanha com
-  **4 processos**, não 6, e o `manifesto.txt` registra 4, então o defeito não é silencioso,
-  só não é visível antes de rodar. As 73 h de parede foram calculadas sobre 316 s por
-  avaliação medidos num log com `parallel = 6`, portanto a parede com 4 é outra.
-  Duas saídas: (a) **o launcher só passa `--parallel` quando o valor for informado**,
-  deixando o `scenario.txt` como fonte de verdade, que é o mesmo princípio já adotado para o
-  `maxExperiments` (sobreposição por linha de comando, arquivo intocado); (b) alinhar o
-  default dos dois launchers em 6. **Recomendação: (a)**, porque (b) deixa dois lugares para
-  manter em sincronia e o próximo ajuste de `parallel` volta a divergir. Resolver **antes**
-  de disparar a campanha, e resolver junto com o item de vazão: é ele que diz se 6 é melhor
-  que 4 nesta máquina, que tem 2 núcleos P e 8 E.
-  *Origem: auditoria da documentação em 2026-09-03.*
+  | Orçamento | Warm-up (destroy) | Recálculos | Regime efetivo |
+  |---|---|---|---|
+  | 100 iterações | 16 | 1, na última iteração | **uniforme de ponta a ponta** |
+  | 200 iterações (atual) | 16 | 2 | uniforme na 1ª metade |
+  | 1500 (default de produção) | 16 | 15 | o regime que o mecanismo pressupõe |
+
+  **O mecanismo que é a contribuição central da dissertação não opera no regime em que a
+  campanha sintoniza.** Três consequências: (a) a campanha sintoniza um ALNS de seleção
+  praticamente uniforme, e isso tem de estar declarado; (b) a decisão **D14** ganha um critério
+  que não é o SNR, porque dobrar o orçamento dobra o número de recálculos, e se o critério for
+  "o orçamento tem de permitir que o mecanismo opere", ele pede orçamento **maior**, o que
+  transfere o problema para a velocidade do solver; (c) `selecao_reativa_b` e
+  `selecao_reativa_delta` estão fixados nos **dois** wrappers, depois do `%*` que repassa os
+  parâmetros do irace, então reativá-los como sintonizáveis exige editar os dois wrappers, e
+  não só o `parameters.txt`: pelo `parameters.txt` sozinho a sobreposição seria silenciosa.
+  *Origem: levantamento do espaço de busca em 2026-09-04, `docs/espaco_de_busca.md`.*
+- [ ] **[MÉDIA] Expor `destroy_kappa` e `destroy_beta`, hoje invisíveis.** Os dois existem na
+  assinatura de `alns_search` (`alns.py:1597` e `1598`) e **não** estão em `PARAMETROS_ALNS`,
+  portanto não são sintonizáveis, não são configuráveis pelo TOML e não apareceriam numa tabela
+  de parâmetros gerada a partir do dicionário. `destroy_kappa = 5,0` é o $\kappa$ de Kiefer
+  (Algoritmo 3, Seção 3.2.3), que governa a roleta interna dos operadores
+  (`idx = floor(n \cdot U(0,1)^{\kappa})`, $\kappa = 1$ é uniforme) e é usado por pelo menos
+  quatro destrutivos; `destroy_beta = 1,0` pesa o termo de relatedness (Seção 3.2.1) no
+  `related_destroy`. Uma intensificação de $\kappa = 5$ é forte, e é plausível que pese mais no
+  desempenho do que `repair_noise_prioridade`, que **está** no espaço de busca. Ações: levar os
+  dois para o `PARAMETROS_ALNS` (fixados, com o valor declarado), e decidir depois da triagem
+  de sensibilidade se entram no espaço de busca. Também expor `repair_ops_ativos`, hoje
+  assimétrico em relação a `destroy_ops_ativos`, que está no `config.py`.
+  *Origem: levantamento do espaço de busca em 2026-09-04.*
+- [ ] **[ALTA] Decidir o que fazer com a saturação da `VIX_20232`.** **Medida em 2026-09-04.**
+  Com o `default`, a FO best chega a 11 e para:
+
+  | `iters` | 25 | 50 | 100 | 200 | 400 |
+  |---|---|---|---|---|---|
+  | Sementes no mínimo (11) | 2/10 | 7/10 | 9/10 | **10/10** | **10/10** |
+  | $\sigma_{config}$ | 1,91 | 1,50 | 1,37 | 0,81 | 0,40 |
+
+  A partir de 200 iterações **todas as sementes** batem no mesmo valor e o sinal da instância
+  desaba. Como o treino tem duas instâncias, **metade dos blocos do racing deixa de
+  discriminar** nesse regime, e isso é explicação alternativa e mais simples para o SNR baixo
+  do que qualquer teoria sobre o horizonte. Não se sabe se 11 é o ótimo: a instância não tem
+  limite inferior nem melhor valor conhecido calculado, e sem isso não se pode afirmar
+  saturação **no ótimo**, só saturação no que este ALNS alcança. Ações: (a) calcular um limite
+  inferior para a `VIX_20232`, ainda que fraco; (b) se 11 for o ótimo ou muito perto, a
+  instância é fácil demais para sintonizar e o treino fica efetivamente com uma instância, o
+  que precisa ser declarado; (c) considerar horizonte curto na sintonia, onde ela ainda
+  discrimina.
+  *Origem: varredura de horizontes de 03/09, analisada em 2026-09-04.*
+- [ ] **[MÉDIA] Amostra aleatória de configurações no `medir_snr.py`, para o nível do SNR ser
+  comparável ao da campanha.** As 3 configurações estão **fixas no código** (`CONFIGS`, linha
+  83) e são os dois cantos extremos mais o default. Não há flag para amostrar o espaço. Isso
+  torna o nível medido inutilizável para comparar com a curva do piloto sintético, que é o que
+  diria se o racing consegue eliminar. O amostrador já existe e está testado em
+  `tuning/irace/bin/medir_custo_avaliacao.py`, que sorteia do `parameters.txt` respeitando
+  log-uniforme e o bloco `[forbidden]`: é reaproveitá-lo atrás de um `--configs N`.
+  *Origem: viés declarado pelo próprio script, cobrado em 2026-09-03.*
 - [ ] **[ALTA] Rodar a campanha do irace.** O item central, que não estava listado: até
   2026-09-03 ele existia apenas dentro da ordem de execução do `decisoes_abertas.md`.
   Parâmetros vigentes, todos no §0: 200 iterações por avaliação com teto de 2400 s,
@@ -191,11 +281,13 @@ validada de ponta a ponta em 03/09, e os nove commits de 03/09 feitos (`cd430f0`
   o que reforça a leitura. **Consequência para o item anterior e para o
   `medir_custo_avaliacao.py`:** a deriva do custo ao longo da campanha ocorre na direção
   FAVORÁVEL, e a média sobre amostra uniforme é um TETO da parede, não um piso, ao contrário
-  do que registrei em 02/09. **O que ainda falta medir, e o que já não depende disso.** `maxExperiments = 2400` e o teto
-  de 2400 s já foram fixados em 03/09 sobre os 316 s medidos, então a medição não é mais
-  pré-requisito deles. Ela decide duas coisas: se `parallel = 6` de fato entrega mais
-  avaliações por hora do que `parallel = 4` nesta máquina, que tem **2 núcleos P e 8 E**, e
-  qual é a parede real das 73 h. Script pronto: `tuning/irace/bin/medir_paralelismo.py`.
+  do que registrei em 02/09. **RESOLVIDO em 2026-09-04, sem precisar do script.** A varredura de SNR da noite deu a
+  medida de graça, com a máquina dedicada: soma dos workers **28,1 h** contra **4,86 h** de
+  parede, ou **concorrência efetiva de 5,77x** com `--parallel 6`. Ou seja `parallel = 6`
+  entrega o que promete nesta máquina, e a base das ~73 h continua válida. A leitura anterior,
+  de 2,18x, era artefato de a máquina estar rodando o piloto do racing simultaneamente.
+  **O que sobra:** comparar 6 contra 4 continua sendo curiosidade legítima, mas deixou de ser
+  pré-requisito da campanha. Rebaixado para `[BAIXA]`.
   *Origem: `20260901_114053/irace.stdout.log`, analisado em 2026-09-03.*
 - [ ] **[ALTA] Decidir o que fazer com a solução inicial inviável na fase de teste do
   irace.** Medido em 2026-09-03: C3 completa a alocação em apenas **9 de 10 sementes** em
@@ -236,51 +328,51 @@ validada de ponta a ponta em 03/09, e os nove commits de 03/09 feitos (`cd430f0`
   ideal (número de avaliações da função objetivo, que exigiria um contador em
   `timetable/evaluation/avaliador.py`) entra como trabalho futuro.
   *Origem: medição de 2026-09-02.*
-- [ ] **[ALTA] Rodar a triagem de sensibilidade e decidir os cortes.** O harness já existe
-  (`scripts/sensibilidade_operadores.py`, criado em 26/08 e validado em smoke test). Falta
-  executar e ler o resultado:
+- [ ] **[ALTA] Refazer a triagem comparando GRUPOS de operadores, não um a um.** A triagem
+  um-a-um **rodou em 2026-09-04 e não sustenta corte nenhum**: 168 rodadas, 157 min, e
+  **26 dos 27 operadores com IC95 cobrindo zero** na `ALG_20232`. Detalhes na entrada do
+  `CHANGELOG.md`. Três defeitos, todos medidos:
 
-      python scripts/sensibilidade_operadores.py --modo triagem --processos 4
+  | Defeito | Evidência |
+  |---|---|
+  | A `VIX_20232` não informa nada | base FO 11,0 nas 3 sementes; **26 dos 27** operadores com delta exatamente 0,00 |
+  | Ruído do tamanho do sinal | desvio dos deltas 105,73 contra desvio da base entre sementes 96,52, com $n = 3$ |
+  | Deslocamento sistemático | delta médio **-43,27**; **25 dos 27** negativos, ou seja remover quase qualquer operador melhorou |
 
-  60 s por rodada, 3 sementes, **só as 2 instâncias de treino**: 168 rodadas, 2,8 h de CPU,
-  cerca de 0,7 h de parede em 4 processos. Sai um `resumo.csv` ordenado por contribuição,
-  com delta pareado por operador. Critério de corte a aplicar: delta médio próximo de zero
-  **e** número baixo de pares em que a remoção piorou.
+  **O deslocamento sistemático é o achado aproveitável:** com $P = 16$ e $B = 100$ em 200
+  iterações, qualquer redução do portfólio melhora, por menos diluição, aquecimento mais curto
+  e mais amostras por operador. A triagem mede isso somado à contribuição do operador, e as
+  duas não se separam. É evidência a favor de cortar, e não diz o que cortar.
 
-  Depois disso: (a) campanha do irace sobre o portfólio enxuto; (b) medição definitiva com
-  `--modo definitiva` sobre a configuração sintonizada (300 s, 5 sementes, as 4 instâncias:
-  560 rodadas, 46,7 h de CPU, 11,7 h de parede), que é a que vai para a dissertação e
-  responde PP1.
+  **Desenho novo:** comparar poucas carteiras (completo, só genéricos, só dirigidos, sem os
+  reparos dirigidos) com muitas sementes, em vez de 27 remoções com 27 testes simultâneos. Os
+  efeitos ficam maiores e a pergunta passa a ser a da dissertação, se o portfólio dirigido se
+  paga. Custo sobre os 332 s por rodada medidos: 4 carteiras × 20 sementes × 1 instância = 80
+  rodadas, **1,2 h de parede**. Exige acrescentar ao harness um modo de carteira, hoje ele só
+  remove um operador por vez.
 
-  **A triagem usa só o treino** porque ela *altera o algoritmo*: decidir a remoção olhando
-  o desempenho no teste faria o conjunto de teste influenciar o desenho do método, a mesma
-  contaminação que a regra "instâncias do tuning não entram na avaliação final" evita.
-
-  Nota: o conjunto de operadores **não** faz parte do `parameters.txt`, então cortar
-  operador não reduz os 8 parâmetros nem o `maxExperiments`; o ganho é o portfólio menos
-  diluído para a seleção reativa.
-  *Origem: sessão de 2026-08-25, decisão D8.*
+  **Sobre a instância:** a 200 iterações a `VIX_20232` satura e não discrimina. Ou a medição
+  roda só na `ALG_20232`, declarando isso, ou roda em horizonte curto (25 a 50 iterações), onde
+  a `VIX_20232` ainda tinha $\sigma_{config}$ de 1,91 e 1,50, respectivamente.
+  *Origem: sessão de 2026-08-25, decisão D8; triagem executada e desenho revisto em 2026-09-04.*
 - [ ] **[ALTA] Validar a transferência da configuração sintonizada.** O tuning roda a **200 iterações**
   por avaliação, com teto de 2400 s, e a avaliação final a 20 min. Ao fim da campanha, comparar `default` ×
   `sintonizado` **a 20 min**, 10 sementes, por Wilcoxon pareado, nas 2 instâncias de teste
   (40 rodadas, 13,3 h de CPU, 3,3 h de parede em 4 processos). Se o sintonizado não vencer,
   o resultado é reportável: significa que os parâmetros ótimos dependem do orçamento.
   *Origem: sessão de 2026-08-26, decisão D1.*
-- [ ] **[ALTA] Definir a unidade de orçamento da validação de transferência, por causa da
-  D9.** `razao_declinio` deriva `beta = rho^(1/I)` do orçamento em **iterações**. Se a
-  validação rodar com orçamento de **tempo** (os 20 min do item acima), `I` é apenas o
-  limite nominal `iters` da config e a rodada pode não cumpri-lo: β sairia de um horizonte
-  que não se realiza e o declínio ficaria truncado, ou seja o cronograma medido não é o
-  cronograma sintonizado. Duas saídas: (a) rodar a validação com orçamento em iterações,
-  medindo antes quantas iterações caberiam em 20 min por instância, o que preserva a
-  derivação e mantém a comparação pareada; (b) manter tempo e declarar que, nessa rodada, o
-  declínio é parcial, o que enfraquece a leitura do resultado. **Recomendação: (a)**, porque
-  a unidade em iterações já foi adotada em 2026-09-01 justamente para tirar o escalonador do
-  meio da medição, e mudar de unidade entre sintonia e avaliação reintroduz o problema.
-  Note que este item **não** é criado pela D9: a invariância ao horizonte do `rho` é o que
-  torna a transferência possível de argumentar; com um β absoluto o descasamento existiria e
-  seria pior, apenas invisível.
-  *Origem: contrapartida declarada da decisão D9, `CHANGELOG.md` de 2026-09-02.*
+- [ ] **[MÉDIA] Recalibrar o `iters` da avaliação final depois da campanha.** A unidade foi
+  **resolvida em 2026-09-04**: o `config/experimento.toml` passou a carregar o orçamento da
+  avaliação final em **iterações** (`iters = 740`, teto de 1500 s), o que preserva a derivação
+  $\beta = \rho^{1/I}$ da D9 e evita o declínio truncado. O que sobra é aritmética que só pode
+  ser feita depois da campanha: **740 saiu do custo da configuração DEFAULT** (1,62 s por
+  iteração na `ALG_20232`, logo 1200/1,62), e a avaliação final roda a configuração
+  **sintonizada**, cujo custo por iteração ainda não existe. Entre os cantos do espaço o custo
+  varia por um fator de 13, então 740 iterações podem passar bem dos 20 min. Ação: medir o
+  custo por iteração da configuração sintonizada em cada instância de teste e ajustar o `iters`,
+  ou aceitar a diferença e declarar. Enquanto isso, o teto de 1500 s (25% acima do alvo) faz o
+  caso aparecer no log em vez de correr em silêncio.
+  *Origem: contrapartida da D9; unidade resolvida em 2026-09-04, valor pendente da campanha.*
 - [ ] **[MÉDIA] Teste de significância agregado no conjunto de teste (ADIADO).** A tabela
   final reporta **por instância** (média, desvio, melhor, pior, gap sobre as sementes). O
   teste agregado entre instâncias entra quando o conjunto de teste crescer, o que depende
@@ -310,7 +402,7 @@ validada de ponta a ponta em 03/09, e os nove commits de 03/09 feitos (`cd430f0`
   justificativa e passos de reativação preservados em
   [`comparacao_modos_selecao.md`](comparacao_modos_selecao.md).
   *Origem: selecao_reativa_operadores.md (Próximos passos, item 2).*
-- [ ] **[MÉDIA] Aposentar a `tuning/irace/PARAMETROS_IRACE.xlsx`.** A planilha existe no
+- [x] **[MÉDIA] Aposentar a `tuning/irace/PARAMETROS_IRACE.xlsx`. FEITO em 2026-09-05.** A planilha existe no
   disco (20 KB, 12/08) e descreve o espaço de busca anterior, de 13 parâmetros. Ela **não é
   rastreada**: cai em `*.xlsx` no `.gitignore:82`, portanto nunca aparece em diff nem em
   revisão, e é uma fonte de verdade paralela e invisível sobre o espaço de busca. Sincronizar
@@ -323,18 +415,25 @@ validada de ponta a ponta em 03/09, e os nove commits de 03/09 feitos (`cd430f0`
   do espaço de busca fora do controle de versão, todas capturadas por regras do `.gitignore`
   e portanto invisíveis em diff e em revisão:
 
-  | Arquivo | Data | Regra que o ignora | Espaço que descreve |
+  | Arquivo | Data | Espaço que descrevia | Situação em 2026-09-05 |
   |---|---|---|---|
-  | `tuning/irace/PARAMETROS_IRACE.xlsx` | 12/08 | `*.xlsx` (linha 82) | 13 parâmetros |
-  | `docs/parametros_espaco_busca_alns_proposto_20260901.xlsx` | 01/09 | `*.xlsx` (linha 82) | 9 parâmetros, antes da D9 |
-  | `docs/irace_fluxograma_parametros_2026-08-25*.pdf` (3 versões) | 25/08 | `*.pdf` (linha 84) | 13 parâmetros |
+  | `tuning/irace/PARAMETROS_IRACE.xlsx` | 12/08 | 13 parâmetros | **apagado**; a aba ALNS-SBPO era redundante com `scenarios/_futuro/alns_sbpo/parameters.txt`, que é versionado |
+  | `docs/parametros_espaco_busca_alns_proposto_20260901.xlsx` | 01/09 | 9 parâmetros, antes da D9 | movido para `docs/historico/`, com README |
+  | `docs/irace_fluxograma_parametros_2026-08-25*.pdf` (2 versões) e `docs/irace_COMP-UFES_fluxograma_parametros.pdf` | 25/08 | 13 parâmetros | **apagados** |
+  | `docs/figuras_irace/{anatomia_campanha_irace_20260901,fig1_organizacao_arquivos,fig2_ciclo_iteracoes,fig3_uma_avaliacao,matriz_do_racing_irace}.pdf` | 25/08 e 01/09 | 9 parâmetros de 01/09, `iters = 100`, 1200 experimentos | movidos para `docs/historico/figuras_irace/`: **não há gerador no repositório**, apagar seria perda irreversível |
+  | `docs/figuras_irace/{fig4_racing_eliminacao,fig5_treino_teste,custo_de_uma_configuracao_irace}.pdf` | 25/08 | nenhum valor de parâmetro | mantidas: ilustram o mecanismo do irace e não vencem. Versionar com `git add -f` |
 
-  Nenhuma descreve os 8 vigentes. As figuras em `docs/figuras_irace/` (8 PDFs) estão na mesma
-  situação. **Recomendação:** manter o `parameters.txt` como fonte única, apagar as duas
-  planilhas, e para as figuras decidir caso a caso: as que ilustram o **mecanismo** do irace
-  (ciclo de iterações, matriz do racing, eliminação) não vencem e valem versionar com
-  `git add -f`; as que listam **valores de parâmetros** vencem a cada mudança do espaço e
-  devem ser regeradas no momento do uso.
+  Nenhuma descrevia os 9 vigentes. A recomendação foi executada em 05/09, com uma diferença:
+  em vez de manter só o `parameters.txt` como fonte única, a planilha passou a ser um
+  **artefato regenerável**. O `scripts/gerar_planilha_parametros.py` lê `parameters.txt`,
+  `default.txt`, `scenario.txt` e `PARAMETROS_ALNS`, e aborta se a classificação não cobrir
+  todas as chaves do dicionário. O script é versionado; o `.xlsx` continua ignorado, e é isso
+  que impede a próxima divergência: o arquivo fora do controle de versão deixou de ser fonte
+  de verdade e passou a ser saída.
+
+  **Pendência residual:** as cinco figuras vencidas foram movidas, não apagadas, porque não
+  existe gerador delas no repositório. Ou se escreve o gerador, ou elas seguem sendo trabalho
+  manual que vence a cada mudança do espaço.
   *Origem: sessão de 2026-08-25; situação reavaliada e ampliada em 2026-09-03.*
 
 ## 2. Redação e consistência com os pseudocódigos

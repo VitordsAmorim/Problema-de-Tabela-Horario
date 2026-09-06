@@ -317,7 +317,8 @@ uma delas exige reativá-la também no pseudocódigo e no texto.
 | 2026-08-12 | 18 | 3.600 | 7,5 h @8 núcleos (estimada) |
 | 2026-08-25 | 13 | 3.600 | 5,4 h @8 núcleos (estimada) |
 | 2026-09-01 | 9 | 1.200 | 13,6 h medidas para 932 experimentos, campanha descartada |
-| **atual (2026-09-03)** | **8** | **2.400** | **~73 h**, calculadas sobre 316 s por avaliação medidos |
+| 2026-09-03 | 8 | 2.400 | ~73 h, calculadas sobre 316 s por avaliação medidos |
+| **atual (2026-09-04)** | **9** | **2.400** | **~73 h**; `selecao_reativa_delta` voltou ao espaço |
 
 As paredes das três primeiras linhas eram **estimativas** sobre um custo por avaliação que
 nunca se confirmou. O custo real, medido no log da campanha de 01/09 com `parallel = 6` e
@@ -338,10 +339,11 @@ seção 5). Como efeito colateral bem-vindo, `fracao_destroy` e
 sintonizadas em **todas** as avaliações, o que aumenta a informação por
 experimento. **Situação em 2026-09-03: nenhum parâmetro condicional.** Os dois do ramo da
 temperatura inicial (`temperatura_inicial_modo` e `temperatura_inicial`) saíram do espaço em
-01/09, e as 8 declarações restantes são exercitadas em todas as avaliações.
+01/09, e as 9 declarações são exercitadas em todas as avaliações.
 
-> **`maxExperiments` está em 2.400 (2026-09-03).** Com 8 parâmetros, são **300 experimentos
-> por parâmetro**, acima dos 200 da regra de bolso pela primeira vez no projeto. A decisão de
+> **`maxExperiments` está em 2.400 (2026-09-03).** Com os 9 parâmetros vigentes desde 04/09,
+> são **267 experimentos por parâmetro**, acima dos 200 da regra de bolso pela primeira vez no
+> projeto. Eram 300 enquanto o espaço tinha 8. A decisão de
 > orçamento que estava aberta foi fechada: ver D1 e D2 em [`docs/decisoes.md`](../../docs/decisoes.md),
 > com as revisões posteriores listadas lá. O piso do irace com `mu = 20` e `firstTest = 10` é
 > 750, medido em 03/09; abaixo disso ele recusa a rodada.
@@ -380,8 +382,8 @@ temperatura inicial (`temperatura_inicial_modo` e `temperatura_inicial`) saíram
    Contrapartida positiva do treino menor: menos pares por corrida significa que o
    orçamento de cada iteração cobre **mais configurações**.
 
-2. **Custo computacional.** Situação em 2026-09-03: 8 parâmetros, `maxExperiments = 2400`,
-   ou 300 experimentos por parâmetro. Sobre os **316 s por avaliação medidos** (não
+2. **Custo computacional.** Situação em 2026-09-05: 9 parâmetros, `maxExperiments = 2400`,
+   ou 267 experimentos por parâmetro. Sobre os **316 s por avaliação medidos** (não
    estimados), são ~211 h de CPU e **~73 h de parede** com 6 processos, das quais 69,1 h de
    racing e 4,3 h de teste. Três dias de máquina. Se precisar reduzir, o caminho é fixar os
    parâmetros que a análise de sensibilidade mostrar pouco sensíveis (ver
