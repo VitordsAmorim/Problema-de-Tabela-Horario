@@ -101,6 +101,51 @@ PARAMETROS_EXPLOSAO = {
 DESTROY_OPS_ATIVOS = None
 
 # ----------------------------------------------------------------------
+# Seleção de reparos ativos no ALNS "proposto" (alns_search)
+# ----------------------------------------------------------------------
+# Simétrico ao DESTROY_OPS_ATIVOS acima. Exposto aqui em 2026-09-04: o
+# parâmetro já existia na assinatura do ``alns_search`` (usado pelo harness de
+# sensibilidade, que o passa direto), mas NÃO estava no ``PARAMETROS_ALNS``, e
+# por isso a campanha do irace nunca conseguia reduzir o portfólio de reparos.
+#
+#   None  → usa TODOS os 11 reparos (comportamento padrão).
+#   lista → usa SOMENTE os nomes listados.
+#
+# Nomes válidos (timetable/solver/alns.py → REPAIR_OPERATOR_STATES):
+#   greedy_repair, best_insertion_repair, regret_repair, greedy_noise_repair,
+#   regret_noise_repair, 2stage_best_repair, 2stage_best_noise_repair,
+#   sobrecarga_professor_repair, compactacao_curriculo_repair,
+#   janelas_professor_repair, optativas_turno_repair
+#
+# ══════════════════════════════════════════════════════════════════════
+# POR QUE ISTO IMPORTA MAIS DO QUE PARECE (2026-09-04)
+#
+# A seleção reativa recalcula as probabilidades a cada B iterações e estima
+# M_i a partir das amostras do segmento. Com P = max(|D|, |R|) operadores, um
+# segmento dá B/P amostras por operador. Para o mecanismo ADAPTAR, e não só
+# churnar, valem duas condições ao mesmo tempo:
+#
+#       B = m . P        e        I >= S . B = S . m . P
+#
+# com m amostras por operador (m >= 5, para M_i não sair de uma ou duas
+# observações) e S recálculos (S >= 5, para a distribuição ter onde evoluir).
+# m e S são escolhas de julgamento, da mesma ordem da nota do parameters.txt.
+#
+# Hoje P = max(16, 11) = 16, o que exige I >= 400 iterações, ou 146 h de
+# campanha. Com P = 8 a exigência cai para I >= 200, que é o orçamento já em
+# uso. Cortar SÓ a destruição não resolve: com 16 -> 8 destrutivos e 11
+# reparos, P continua 11 pelos reparos e a exigência fica em 275.
+#
+# Por isso as duas listas precisam ser cortadas juntas, e por isso esta
+# variável precisou existir.
+# ══════════════════════════════════════════════════════════════════════
+#
+# PENDENTE: preencher as duas listas com os sobreviventes da triagem de
+# sensibilidade (decisão D8). Enquanto forem None, o portfólio é o completo e
+# a seleção reativa NÃO opera no orçamento da campanha.
+REPAIR_OPS_ATIVOS = None
+
+# ----------------------------------------------------------------------
 # Modo de seleção dos operadores (destruição e reparo) no ALNS "proposto"
 # ----------------------------------------------------------------------
 #   "selecao_reativa" → SELEÇÃO REATIVA DE OPERADORES: probabilidades
@@ -143,6 +188,7 @@ SELECAO_OPERADOR = "selecao_reativa"
 PARAMETROS_ALNS = {
     # Subconjunto de destrutivos ativos (None = todos). Editar em DESTROY_OPS_ATIVOS acima.
     "destroy_ops_ativos": DESTROY_OPS_ATIVOS,
+    "repair_ops_ativos": REPAIR_OPS_ATIVOS,
     # Modo de seleção de operadores. Editar em SELECAO_OPERADOR acima.
     "selecao_operador": SELECAO_OPERADOR,
     # Parâmetros da seleção reativa (usados quando SELECAO_OPERADOR="selecao_reativa",
@@ -245,7 +291,22 @@ PARAMETROS_ALNS = {
     # Iterações consecutivas sem melhorar o best global; None desativa.
     "max_iters_sem_melhoria": 500,
     # Orçamento de tempo por chamada do ALNS (segundos); None desativa.
-    "tempo_max_s": 300,
+    #
+    # TETO ELEVADO DE 300 PARA 3600 EM 2026-09-04, por coerência interna.
+    # O default acima declara iters = 1500, e 300 s NUNCA davam 1500 iterações:
+    # medido em 04/09, a configuração default gasta 1,62 s por iteração na
+    # ALG_20232 e 1,39 s na VIX_20232, então 300 s paravam a busca em torno da
+    # iteração 185, e as 1500 declaradas eram um número que nunca acontecia.
+    # 1500 x 2,15 s (média medida sobre as 3 configurações e as 2 instâncias de
+    # treino) = 3225 s, arredondado para 3600.
+    #
+    # ISTO É TETO DE SEGURANÇA, NÃO ORÇAMENTO, e este valor NUNCA é o operativo:
+    # o pipeline de produção o sobrepõe pelo config/experimento.toml e a campanha
+    # de sintonia o sobrepõe por TT_IRACE_TEMPO_MAX_S nos wrappers. Ele só vale
+    # para quem chama o solver sem informar nada, ou seja scripts de diagnóstico.
+    # A contrapartida de elevá-lo é que uma configuração patológica chamada sem
+    # orçamento explícito agora pode rodar até 1 h antes de ser cortada.
+    "tempo_max_s": 3600,
     # ── Operador worst_destroy ───────────────────────────────────────────
     # Tamanho da amostra para avaliar impacto sem custar O(N).
     "worst_sample_size": 12,

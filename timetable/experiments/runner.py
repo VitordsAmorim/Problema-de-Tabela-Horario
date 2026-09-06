@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import os
 import random
 import time
 from dataclasses import dataclass
@@ -1007,13 +1008,36 @@ def run_instance(
             for variante, res_variante in todos_resultados.items()
             for nome_c, info_c in res_variante.items()
         },
+        # ── Orcamento EFETIVO do ALNS (2026-09-04) ─────────────────────────
+        # Existem tres lugares que podem definir o orcamento, e cada um serve a
+        # uma finalidade: o default de PARAMETROS_ALNS (ultimo recurso), este
+        # config/experimento.toml (avaliacao final) e os wrappers do irace
+        # (sintonia). Sem registrar aqui QUAL valeu, meses depois nao se sabe
+        # sob que orcamento um resultado foi obtido, e a regra do projeto e que
+        # todo resultado vem com semente, versao do codigo, parametros e
+        # ambiente. `PYTHONHASHSEED` entra junto porque, medido em 2026-09-04,
+        # a trajetoria do ALNS depende da ordem de iteracao de set/dict: sem
+        # essa variavel fixada, a semente NAO identifica a execucao.
+        "orcamento_alns": {
+            "iters": parametros_alns.get("iters"),
+            "tempo_max_s": parametros_alns.get("tempo_max_s"),
+            "max_iters_sem_melhoria": parametros_alns.get(
+                "max_iters_sem_melhoria"
+            ),
+            "unidade": (
+                "iteracoes (tempo_max_s e teto de seguranca)"
+                if parametros_alns.get("iters")
+                else "tempo"
+            ),
+            "pythonhashseed": os.environ.get("PYTHONHASHSEED", "<aleatorio>"),
+        },
         # ── Bloco ALNS (decisao D2 de 2026-08-25) ──────────────────────────
-        # O orcamento oficial e contado em TEMPO (tempo_max_s). O numero de
-        # iteracoes efetivamente executadas e uma grandeza OBSERVADA, nao um
-        # controle: registra-la aqui e o que permite reportar, na dissertacao,
-        # quantas iteracoes cabem no orcamento em cada instancia e em cada
-        # ambiente. Sem isso, a conversao entre as duas unidades so existiria
-        # no console.
+        # O numero de iteracoes efetivamente executadas e uma grandeza
+        # OBSERVADA, nao um controle: registra-la aqui e o que permite
+        # reportar, na dissertacao, quantas iteracoes cabem no orcamento em
+        # cada instancia e em cada ambiente. Desde 2026-09-01 o orcamento e
+        # contado em ITERACOES, e o `tempo_s` passou a ser a grandeza
+        # observada do outro lado da conversao.
         "alns": {
             f"{variante}_{nome_c}": {
                 "variante_janelas": variante,

@@ -112,17 +112,46 @@ modo = "unico"
 # Chaves validas: as mesmas de PARAMETROS_ALNS, PARAMETROS_ALNS_SBPO e
 # PARAMETROS_TABU em timetable/solver/config.py (chave desconhecida = erro).
 [parametros.alns]
-# ORCAMENTO EM ITERACOES (2026-09-01), o MESMO da campanha de irace. O tempo
-# deixou de ser a unidade porque a maquina do experimento tem nucleos
-# heterogeneos (i5-1334U: 2 P-cores e 8 E-cores) e o orcamento efetivo variava
-# ate 77% entre avaliacoes. Medicao em tuning/irace/bin/medir_paralelismo.py,
-# motivo no cabecalho de tuning/irace/target_runner.py.
-# Sintonizar num orcamento e rodar noutro invalida os parametros de trajetoria
-# (taxa_resfriamento, temperatura_minima, selecao_reativa_b), entao estes tres
-# valores devem acompanhar os do scenario.txt.
-iters                  = 100
-max_iters_sem_melhoria = 101  # desativa a parada por estagnacao: o orcamento e iters
-tempo_max_s            = 600  # TETO DE SEGURANCA, nao o orcamento
+# ══════════════════════════════════════════════════════════════════════════
+# ORCAMENTO DA AVALIACAO FINAL. NAO e o orcamento da sintonia.
+#
+# REGRA DE DONO (2026-09-04). Cada orcamento tem exatamente um dono:
+#   - SINTONIA: os wrappers do irace (TT_IRACE_ITERS / TT_IRACE_TEMPO_MAX_S).
+#   - AVALIACAO FINAL: este arquivo.
+#   - default de ultimo recurso: PARAMETROS_ALNS em timetable/solver/config.py,
+#     que nunca e o valor operativo.
+# Nenhum dos tres copia o outro, porque servem a finalidades diferentes:
+# sintonizar em orcamento curto e avaliar em orcamento longo e a decisao D1, e
+# a validacao de transferencia existe justamente para testa-la.
+#
+# CORRECAO DE 2026-09-04. Ate esta data este bloco trazia iters = 100, que era
+# o orcamento da SINTONIA em 01/09, e o comentario mandava acompanhar o
+# scenario.txt. Estava errado para o papel deste arquivo: com iters = 100 toda
+# execucao do `python -m timetable.cli` rodava o ALNS por cerca de 3,6 min, e
+# nao os 20 min que a decisao D1 fixou para a avaliacao final. Quem precisa
+# REPRODUZIR o regime da sintonia usa o TOML gerado pelo aplicar_config.py, que
+# ja escreve o iters do manifesto da campanha.
+#
+# UNIDADE EM ITERACOES, por causa da decisao D9: taxa_resfriamento e
+# temperatura_minima sao DERIVADAS de razao_declinio e do orcamento I, por
+# beta = rho^(1/I). Com orcamento em tempo, I e apenas um limite nominal que a
+# rodada pode nao cumprir, e o declinio do SA sai truncado: o cronograma medido
+# deixa de ser o cronograma sintonizado.
+#
+# DE ONDE SAI O 740, e por que ele e PROVISORIO. Medido em 2026-09-04 sobre 300
+# avaliacoes (outputs/tuning/snr/): a configuracao DEFAULT gasta 1,62 s por
+# iteracao na ALG_20232 e 1,39 s na VIX_20232. Os 20 min da D1 dao 1200/1,62 =
+# 740 iteracoes na ALG_20232 e 863 na VIX_20232; fica o menor dos dois, para que
+# nenhuma instancia estoure. RECALIBRAR DEPOIS DA CAMPANHA: a avaliacao final
+# roda a configuracao SINTONIZADA, cujo custo por iteracao ainda nao existe.
+# Entre os cantos do espaco de busca o custo varia por um fator de 13 (medido em
+# 02/09), entao 740 iteracoes podem levar bem mais que 20 min com outra
+# configuracao. O teto abaixo esta 25% acima do alvo justamente para que esse
+# caso apareca no log em vez de rodar em silencio.
+# ══════════════════════════════════════════════════════════════════════════
+iters                  = 740
+max_iters_sem_melhoria = 741   # desativa a parada por estagnacao: o orcamento e iters
+tempo_max_s            = 1500  # TETO DE SEGURANCA (25 min), nao o orcamento
 
 [parametros.alns_sbpo]
 
