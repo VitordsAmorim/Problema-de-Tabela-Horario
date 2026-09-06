@@ -250,6 +250,21 @@ targetRunnerRetries = 2
 ##
 ## ALTERNATIVA DESCARTADA: 1600 experimentos dariam exatamente os 200 da regra
 ## de bolso em 50,4 h, 23 h menos. Preferiu-se 2400.
+## ── ESPACO DE VOLTA A 9 PARAMETROS EM 2026-09-04 ───────────────────────────
+## `selecao_reativa_delta` VOLTOU ao espaco de busca (saira em 01/09) e a fixacao
+## foi removida dos dois wrappers. Justificativa e a medicao dos regimes de
+## concentracao estao no parameters.txt, secao "DELTA ENTROU NO ESPACO".
+##
+## EFEITO NO ORCAMENTO, VIGENTE: 2400 / 9 = 267 experimentos por parametro,
+## contra os 300 de 8 parametros. SEGUE ACIMA dos 200 da regra de bolso, entao `maxExperiments`
+## NAO foi alterado. O piso da regra sobe de 1600 para 1800.
+##
+## CONTINUA SEM PARAMETRO CONDICIONAL: as 9 declaracoes sao exercitadas em TODAS
+## as avaliacoes, e cada avaliacao envia 9 switches.
+##
+## RESSALVA JA REGISTRADA no parameters.txt: com P = 16, B = 100 e I = 200 ha 2
+## recalculos das probabilidades, e o primeiro cai na iteracao 100. Somado ao
+## warm-up de escolher(), delta so governa a SEGUNDA METADE da busca.
 maxExperiments     = 2400
 
 ## Alternativa: orcamento por TEMPO TOTAL de CPU, em segundos.

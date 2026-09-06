@@ -69,6 +69,8 @@ from timetable.solver.config import (  # noqa: E402
     PARAMETROS_EXPLOSAO,
 )
 from timetable.solver.construtivo import construir_solucao  # noqa: E402
+from timetable.solver.alns import REPAIR_OPERATOR_STATES  # noqa: E402
+from timetable.solver.alns_destroy_ops import DESTROY_OPS_DISPONIVEIS  # noqa: E402
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Constantes do protocolo de avaliacao (FIXAS durante toda a campanha irace)
@@ -279,6 +281,69 @@ def main(argv: list[str]) -> int:
         caminho = _RAIZ / caminho
     if not caminho.exists():
         raise SystemExit(f"[target_runner] instancia nao encontrada: {args.instance!r}")
+
+    # ══════════════════════════════════════════════════════════════════════
+    # GUARDA DO REGIME DA SELECAO REATIVA (2026-09-04)
+    #
+    # A selecao reativa recalcula as probabilidades a cada B iteracoes e estima
+    # M_i com as amostras do segmento. Com P = max(|D|, |R|) operadores, um
+    # segmento da B/P amostras por operador. Para o mecanismo ADAPTAR valem
+    # duas condicoes ao mesmo tempo:
+    #
+    #       amostras por operador  m = B / P     >= 5
+    #       recalculos             S = I / B     >= 5
+    #
+    # Alem disso, o `escolher()` gasta as primeiras |D| iteracoes em warm-up,
+    # sorteando da fila de operadores nunca escolhidos, sem consultar
+    # probabilidade nenhuma.
+    #
+    # POR QUE ESTE GUARDA EXISTE. Ate 2026-09-04 a campanha rodava com B = 100,
+    # I = 200 e P = 16: 2 recalculos, 6 amostras por operador de destroy, e
+    # metade da busca em regime uniforme. O mecanismo que e a contribuicao
+    # central da dissertacao estava INERTE no regime sintonizado, e nada no
+    # pipeline avisava. Este bloco faz o pipeline avisar.
+    #
+    # Como o aviso de orcamento, vai para ARQUIVO, nunca para stdout ou stderr:
+    # o irace exige que o targetRunner imprima no maximo dois numeros.
+    # ══════════════════════════════════════════════════════════════════════
+    if params.get("selecao_operador") == "selecao_reativa" and args.iters:
+        _B = int(params.get("selecao_reativa_b") or 0)
+        _D = params.get("destroy_ops_ativos")
+        _R = params.get("repair_ops_ativos")
+        _P = max(
+            len(_D) if _D else len(DESTROY_OPS_DISPONIVEIS),
+            len(_R) if _R else len(REPAIR_OPERATOR_STATES),
+        )
+        if _B > 0:
+            _m = _B / _P
+            _S = args.iters // _B
+            if _m < 5 or _S < 5:
+                _destino = (
+                    Path(os.environ.get("TT_IRACE_EXECDIR") or ".")
+                    / "avisos_selecao_reativa.log"
+                )
+                try:
+                    if not _destino.exists():
+                        with open(_destino, "w", encoding="utf-8") as fh:
+                            fh.write(
+                                "A SELECAO REATIVA NAO OPERA NESTE ORCAMENTO.\n"
+                                f"  B = {_B} iteracoes por segmento\n"
+                                f"  P = {_P} operadores na maior das duas distribuicoes\n"
+                                f"  I = {args.iters} iteracoes por avaliacao\n"
+                                f"  amostras por operador por segmento m = B/P = {_m:.2f}"
+                                f"   (minimo recomendado 5)\n"
+                                f"  recalculos S = I/B = {_S}"
+                                f"   (minimo recomendado 5)\n"
+                                f"  warm-up consome as primeiras {_P} iteracoes\n"
+                                "\n"
+                                "Para satisfazer as duas condicoes: B = 5*P e I = 5*B,\n"
+                                f"ou seja B = {5 * _P} e I = {25 * _P} com o portfolio atual.\n"
+                                "O caminho barato e reduzir P pela triagem de sensibilidade,\n"
+                                "nao aumentar I: a parede da campanha e linear em I.\n"
+                                "Ver docs/espaco_de_busca.md, secoes 7 e 7b.\n"
+                            )
+                except OSError:
+                    pass  # diagnostico nao pode derrubar a avaliacao
 
     t0 = time.perf_counter()
 

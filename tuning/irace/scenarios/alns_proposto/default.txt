@@ -56,14 +56,18 @@
 #   coluna vale 0.0476 de proposito: no irace o orcamento E em iteracoes. Nao
 #   "corrigir" um pelo outro sem ler a justificativa em config.py.
 
-minimo_destroy fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade
-3 0.18 0.05 0.0476 1000.0 5 0.04 6
+minimo_destroy fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta
+3 0.18 0.05 0.0476 1000.0 5 0.04 6 2.0
 
 ## selecao_reativa_b e selecao_reativa_delta SAIRAM deste arquivo em
 ## 2026-09-01 junto com a saida do parameters.txt: o default.txt precisa ter
-## exatamente as mesmas colunas do espaco de busca. Os dois ficam fixados pelo
-## target-runner nos defaults do projeto (100 e 2,0). Justificativa completa no
+## exatamente as mesmas colunas do espaco de busca. Justificativa completa no
 ## parameters.txt, secao "Selecao reativa de operadores: FORA DO ESPACO".
+##
+## ATUALIZACAO DE 2026-09-04: selecao_reativa_delta VOLTOU ao espaco e portanto a
+## este arquivo, como a NONA e ultima coluna, com o valor 2,0 (o default do
+## projeto). A fixacao dele foi removida dos dois wrappers. So selecao_reativa_b
+## continua fora, fixado pelo target-runner em 100.
 ##
 ## NOTA HISTORICA (revertida no mesmo dia):
 ## selecao_reativa_b: 100 -> 20 em 2026-09-01, OBRIGATORIO pela reducao do

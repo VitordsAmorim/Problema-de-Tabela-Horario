@@ -275,6 +275,101 @@ repair_k_regret           "--repair-k-regret "           i  (2, 8)
 repair_noise_insercao     "--repair-noise-insercao "     r  (0.0, 0.20)
 repair_noise_prioridade   "--repair-noise-prioridade "   i  (1, 12)
 
+## ── Selecao reativa: DELTA ENTROU NO ESPACO em 2026-09-04 ────────────────────
+## `selecao_reativa_delta` e o expoente de q_i = (1/M_i)^delta, que decide o
+## QUANTO a distribuicao concentra nos bons operadores. Nao confundir com
+## `selecao_reativa_b`, que decide QUANDO recalcular e continua FIXADO pelos
+## wrappers em 100.
+##
+## POR QUE ELE E SINTONIZAVEL E O B NAO. Dado o portfolio P e o orcamento I, o
+## B util esta preso pela aritmetica (B = m*P com m >= 5 amostras por operador,
+## e S = I/B >= 5 recalculos): sintonizar B e gastar orcamento de campanha para
+## redescobrir uma conta. Delta nao tem conta que o determine.
+##
+## DOMINIO, e por que log. O efeito e multiplicativo: a razao entre a
+## probabilidade de dois operadores e (M_j/M_i)^delta. Medido em 2026-09-04 na
+## toy_UFES, com os M_i reais da rodada (amplitude relativa de 33%), a razao
+## entre a probabilidade do melhor e a do pior dos 16 destrutivos e:
+##
+##     delta =  0,5  ->  1,18       delta =  5,0  ->   5,06
+##     delta =  2,0  ->  1,91       delta = 10,0  ->  25,62
+##
+## Com o default de 2,0 o melhor operador tem menos que o dobro da chance do
+## pior: adaptacao timida. O limite superior de 12 existe para que o irace possa
+## explorar o regime de concentracao forte, que nunca foi testado.
+##
+## RESSALVA REGISTRADA. Com P = 16 e B = 100 em 200 iteracoes ha 2 recalculos, e
+## o primeiro cai na iteracao 100: delta so governa a SEGUNDA METADE da busca.
+## O parametro tem efeito, mas menor do que teria com o portfolio enxuto. Se a
+## triagem por carteiras vier a cortar o portfolio, revisar este dominio.
+##
+## EFEITO NA CONTAGEM: espaco de 8 -> 9 parametros, nenhum condicional. Com
+## maxExperiments = 2400 sao 267 experimentos por parametro, contra os 300 de 8,
+## e segue acima dos 200 da regra de bolso.
+selecao_reativa_delta     "--selecao-reativa-delta "     r,log  (0.5, 12.0)
+
+## ══════════════════════════════════════════════════════════════════════════════
+## REATIVACAO DE selecao_reativa_b: PRONTA, DESARMADA (o delta ja entrou, acima)
+## Preparada em 2026-09-04. NAO descomentar antes de cortar o portfolio.
+##
+## POR QUE ELES SAIRAM (2026-09-01) E POR QUE PODEM VOLTAR. Sairam porque nao
+## havia valor de B que funcionasse com 100 iteracoes e 27 operadores, o que
+## segue verdadeiro. O que muda a conta e o TAMANHO DO PORTFOLIO. Com
+## P = max(|D|, |R|) operadores na maior das duas distribuicoes, um segmento da
+## B/P amostras por operador, e para o mecanismo adaptar valem:
+##
+##       m = B / P >= 5        (amostras por operador por segmento)
+##       S = I / B >= 5        (recalculos ao longo da busca)
+##
+##   P (hoje 16)   B = 5P   I minimo = 25P   parede da campanha (2400 aval.)
+##       16          80          400              146 h
+##       11          55          275              100 h
+##        8          40          200               73 h
+##        6          30          150               55 h
+##
+## Ou seja: com o portfolio atual, sintonizar B custa seis dias. Com o portfolio
+## cortado para 6 a 8 por distribuicao, cabe no orcamento que ja esta em uso.
+##
+## PRE-REQUISITOS, TODOS OBRIGATORIOS:
+##
+##   1. Triagem de sensibilidade rodada COM ORCAMENTO EM ITERACOES
+##      (`--iters N`, com o mesmo N da campanha; a opcao existe desde
+##      2026-09-04) e as duas listas preenchidas em timetable/solver/config.py:
+##      DESTROY_OPS_ATIVOS e REPAIR_OPS_ATIVOS. Cortar so a destruicao NAO
+##      resolve: P fica preso em 11 pelos reparos.
+##
+##   2. Remover a fixacao nos DOIS wrappers. Em tuning/irace/target-runner e em
+##      tuning/irace/target-runner.bat, apagar as linhas que definem
+##      SELECAO_REATIVA_B / SELECAO_REATIVA_DELTA (ou TT_IRACE_SELECAO_REATIVA_*)
+##      E as duas linhas que as passam ao target_runner.py:
+##          --selecao-reativa-b "..."
+##          --selecao-reativa-delta "..."
+##      Elas vem DEPOIS do "$@" / %*, portanto SOBREPOEM o que o irace mandar.
+##      Se este arquivo declarar os dois parametros e a fixacao ficar, o irace
+##      sorteia valores, os logs mostram B variando entre as configuracoes, e
+##      TODAS as avaliacoes rodam com B = 100. As elites teriam valores de B que
+##      nunca foram executados. E o mesmo defeito do piloto de 25/08, em que as
+##      cinco elites trouxeram B entre 45 e 381 sem um unico recalculo ter
+##      acontecido. O sintoma e SILENCIOSO.
+##
+##   3. Acrescentar as duas colunas ao default.txt, que e POSICIONAL: a linha de
+##      nomes e a linha de valores tem de ficar na mesma ordem deste arquivo.
+##
+##   4. Conferir o orcamento de experimentos: o espaco vai de 8 para 10
+##      parametros e a regra de bolso de 200 por parametro pede 2000 avaliacoes.
+##      maxExperiments = 2400 ainda cobre.
+##
+## AS DUAS LINHAS, com os limites a preencher a partir do P do portfolio enxuto
+## (B entre 3P e 8P mantem m entre 3 e 8; delta e proposta a decidir, sem
+## precedente verificado na literatura do projeto, entao o intervalo abaixo e
+## ponto de partida e precisa de justificativa propria no texto):
+##
+## selecao_reativa_b       "--selecao-reativa-b "       i  (<3P>, <8P>)
+##
+## Exemplo com P = 8:  i  (24, 64)
+## Exemplo com P = 6:  i  (18, 48)
+## ══════════════════════════════════════════════════════════════════════════════
+
 ## ══ MIGRACAO PARA O irace 4.x (2026-08-26) ═══════════════════════════════════
 ## O irace 4.0 REMOVEU as opcoes de cenario `digits` e `forbiddenFile`, que
 ## davam erro no --check com a mensagem "contains unknown variables". As duas
