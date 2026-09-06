@@ -29,7 +29,13 @@ USO
 ---
 Triagem (decide corte de operador, então usa SÓ o treino):
 
-    python scripts/sensibilidade_operadores.py --modo triagem
+    python scripts/sensibilidade_operadores.py --modo triagem --iters 200
+
+O ``--iters`` é o orçamento por rodada e tem de ser o MESMO da campanha do irace
+(``TT_IRACE_ITERS``). Sem ele o script cai no modo legado por tempo e avisa: sob
+tempo, um operador caro entrega menos iterações e aparece pior por custo, não
+por qualidade, e a campanha, contada em iterações, não penaliza esse custo. São
+dois critérios diferentes decidindo a mesma coisa.
 
 Medição definitiva (mede o algoritmo já sintonizado, cobre as 4 instâncias):
 
@@ -103,6 +109,7 @@ class Tarefa:
     instancia: str
     semente: int
     tempo_max_s: float
+    iters: Optional[int]       # None = orcamento por TEMPO (modo legado)
     overrides: Dict[str, Any]
 
 
@@ -113,6 +120,26 @@ def _params_da_tarefa(t: Tarefa) -> Dict[str, Any]:
     params["selecao_operador"] = SELECAO_OPERADOR
     params["tempo_max_s"] = t.tempo_max_s
     params["debug"] = False
+    # ------------------------------------------------------------------
+    # ORCAMENTO EM ITERACOES (2026-09-04).
+    #
+    # Motivo: a campanha do irace conta orcamento em ITERACOES desde
+    # 2026-09-01, e esta triagem contava em TEMPO. As duas unidades nao sao
+    # equivalentes e a diferenca tem direcao conhecida: sob tempo, um operador
+    # caro entrega menos iteracoes e aparece pior; sob iteracoes, ele nao paga
+    # pelo custo. Medido em 2026-09-02, o custo por avaliacao varia por um
+    # fator de 13 entre os cantos do espaco de busca, entao o vies nao e
+    # desprezivel: a triagem podia cortar um operador que era competitivo no
+    # regime em que o ALNS de fato e sintonizado e avaliado.
+    #
+    # Com `iters` informado, `max_iters_sem_melhoria` PRECISA sair do caminho,
+    # senao a parada por estagnacao dispara antes e a rodada executa menos
+    # iteracoes que as outras, o que destroi a igualdade de orcamento que e
+    # todo o motivo desta unidade. Mesmo tratamento do target_runner.py.
+    # ------------------------------------------------------------------
+    if t.iters is not None:
+        params["iters"] = int(t.iters)
+        params["max_iters_sem_melhoria"] = int(t.iters) + 1
     if t.tipo == "destroy":
         params["destroy_ops_ativos"] = [n for n in NOMES_DESTROY if n != t.operador_removido]
     elif t.tipo == "repair":
@@ -161,6 +188,7 @@ def executar(t: Tarefa) -> Dict[str, Any]:
         "iteracoes": int(res.iteracoes),
         "tempo_s": round(time.perf_counter() - t0, 3),
         "tempo_max_s": t.tempo_max_s,
+        "iters_orcamento": t.iters if t.iters is not None else "",
     }
 
 
@@ -169,20 +197,21 @@ def montar_tarefas(
     sementes: Sequence[int],
     tempo_max_s: float,
     overrides: Dict[str, Any],
+    iters: Optional[int] = None,
 ) -> List[Tarefa]:
     tarefas: List[Tarefa] = []
     for inst in instancias:
         for s in sementes:
             tarefas.append(
-                Tarefa("base", "base", "", inst, s, tempo_max_s, overrides)
+                Tarefa("base", "base", "", inst, s, tempo_max_s, iters, overrides)
             )
             for nome in NOMES_DESTROY:
                 tarefas.append(
-                    Tarefa(f"sem_{nome}", "destroy", nome, inst, s, tempo_max_s, overrides)
+                    Tarefa(f"sem_{nome}", "destroy", nome, inst, s, tempo_max_s, iters, overrides)
                 )
             for nome in NOMES_REPAIR:
                 tarefas.append(
-                    Tarefa(f"sem_{nome}", "repair", nome, inst, s, tempo_max_s, overrides)
+                    Tarefa(f"sem_{nome}", "repair", nome, inst, s, tempo_max_s, iters, overrides)
                 )
     return tarefas
 
@@ -276,7 +305,27 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     p.add_argument("--instancias", nargs="*", default=None, help="sobrepõe o modo")
     p.add_argument("--sementes", type=int, default=None, help="nº de sementes")
-    p.add_argument("--tempo-max-s", type=float, default=None, help="orçamento por rodada")
+    p.add_argument(
+        "--iters",
+        type=int,
+        default=None,
+        help=(
+            "ORÇAMENTO POR RODADA, EM ITERAÇÕES. É a unidade da campanha do irace desde "
+            "2026-09-01 e deve ser a mesma aqui, senão a triagem decide o corte num regime "
+            "diferente do que sintoniza. Sem este argumento, cai no valor de TT_IRACE_ITERS "
+            "se a variável estiver definida; sem ela, volta ao modo legado por tempo e o "
+            "script AVISA."
+        ),
+    )
+    p.add_argument(
+        "--tempo-max-s",
+        type=float,
+        default=None,
+        help=(
+            "Com --iters: TETO DE SEGURANÇA em segundos, não o orçamento (default 2400, o "
+            "mesmo teto da campanha). Sem --iters: orçamento por rodada, em segundos."
+        ),
+    )
     p.add_argument("--processos", type=int, default=4, help="rodadas simultâneas")
     p.add_argument(
         "--semente-base",
@@ -290,11 +339,41 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.modo == "triagem":
         instancias = args.instancias or INSTANCIAS_TREINO
         n_sementes = args.sementes or 3
-        tempo = args.tempo_max_s if args.tempo_max_s is not None else 60.0
     else:
         instancias = args.instancias or (INSTANCIAS_TREINO + INSTANCIAS_TESTE)
         n_sementes = args.sementes or 5
-        tempo = args.tempo_max_s if args.tempo_max_s is not None else 300.0
+
+    # ------------------------------------------------------------------
+    # ORCAMENTO: iteracoes por default, tempo so no modo legado.
+    #
+    # A fonte de verdade do numero de iteracoes e a MESMA dos wrappers do irace
+    # (TT_IRACE_ITERS), para que a triagem e a campanha nao divirjam sem que
+    # ninguem perceba. Ver o comentario em _params_da_tarefa.
+    # ------------------------------------------------------------------
+    iters = args.iters
+    if iters is None:
+        _env = os.environ.get("TT_IRACE_ITERS", "").strip()
+        if _env.isdigit() and int(_env) > 0:
+            iters = int(_env)
+            print(f"[orcamento] --iters nao informado; usando TT_IRACE_ITERS = {iters}")
+
+    if iters is not None:
+        tempo = args.tempo_max_s if args.tempo_max_s is not None else 2400.0
+        unidade = f"{iters} iteracoes (teto de seguranca de {tempo:.0f} s)"
+    else:
+        tempo = args.tempo_max_s if args.tempo_max_s is not None else (
+            60.0 if args.modo == "triagem" else 300.0
+        )
+        unidade = f"{tempo:.0f} s de tempo de parede (MODO LEGADO)"
+        print(
+            "\n[AVISO] Orcamento por TEMPO. A campanha do irace conta ITERACOES desde\n"
+            "        2026-09-01, e as duas unidades nao sao equivalentes: sob tempo, um\n"
+            "        operador caro entrega menos iteracoes e aparece pior; sob iteracoes,\n"
+            "        ele nao paga pelo custo. O custo por avaliacao varia por um fator de\n"
+            "        13 entre os cantos do espaco (medido em 2026-09-02), entao a triagem\n"
+            "        pode cortar um operador que era competitivo no regime da campanha.\n"
+            "        Passe --iters <N> com o mesmo N da campanha.\n"
+        )
 
     pool_sementes = [args.semente_base, 7, 123, 2024, 31337]
     while len(pool_sementes) < n_sementes:
@@ -309,7 +388,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     )
     dir_saida.mkdir(parents=True, exist_ok=True)
 
-    tarefas = montar_tarefas(instancias, sementes, tempo, overrides={})
+    tarefas = montar_tarefas(instancias, sementes, tempo, overrides={}, iters=iters)
     n_config = 1 + len(NOMES_DESTROY) + len(NOMES_REPAIR)
 
     manifesto = [
@@ -323,7 +402,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         f"processos          = {args.processos}",
         f"instancias         = {', '.join(Path(i).stem for i in instancias)}",
         f"sementes           = {sementes}",
+        f"orcamento          = {unidade}",
+        f"iters              = {iters if iters is not None else 'n/a (modo tempo)'}",
         f"tempo_max_s        = {tempo}",
+        f"pythonhashseed     = {os.environ.get('PYTHONHASHSEED', '<aleatorio>')}",
         f"construtivo        = {CONSTRUTIVO_PADRAO}",
         f"variante_janelas   = {VARIANTE_JANELAS}",
         f"selecao_operador   = {SELECAO_OPERADOR}",
@@ -331,7 +413,9 @@ def main(argv: Optional[List[str]] = None) -> int:
         f"reparos            = {len(NOMES_REPAIR)}",
         f"configuracoes      = {n_config}",
         f"rodadas            = {len(tarefas)}",
-        f"custo_estimado_min = {len(tarefas) * tempo / 60:.1f} min de CPU",
+        f"custo_estimado_min = {(len(tarefas) * (iters * 2.15 if iters is not None else tempo)) / 60:.1f}"
+        f" min de CPU"
+        + ("  (2,15 s por iteracao, medido em 2026-09-04)" if iters is not None else ""),
     ]
     (dir_saida / "manifesto.txt").write_text("\n".join(manifesto) + "\n", encoding="utf-8")
     print("\n".join(manifesto))

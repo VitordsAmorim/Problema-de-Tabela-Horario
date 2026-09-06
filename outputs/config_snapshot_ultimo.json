@@ -1,13 +1,13 @@
 {
-  "run_id": "20260825_223257_267434_seed42",
-  "timestamp": "2026-08-25T22:32:57",
+  "run_id": "20260904_201355_619939_seed42",
+  "timestamp": "2026-09-04T20:13:55",
   "seed": 42,
   "cli_args": {
-    "instancia": null,
+    "instancia": "data/instances/toy_UFES.ctt",
     "config": null,
     "instancias_cli": null,
     "construtivos": null,
-    "alns_variante": "nenhum",
+    "alns_variante": null,
     "alns_modo": null,
     "seed": 42,
     "elite": 0.5,
@@ -38,7 +38,7 @@
     "EXECUTAR_FO_ELITE": true,
     "EXECUTAR_TABU_PURO": false,
     "EXECUTAR_TABU_HIBRIDO": false,
-    "EXECUTAR_ALNS": false,
+    "EXECUTAR_ALNS": true,
     "ALNS_MODO": "unico",
     "ALNS_VARIANTE": "proposto",
     "ENABLE_RUN_LOGS": true,
@@ -66,10 +66,11 @@
     },
     "PARAMETROS_ALNS": {
       "destroy_ops_ativos": null,
+      "repair_ops_ativos": null,
       "selecao_operador": "selecao_reativa",
       "selecao_reativa_b": 100,
       "selecao_reativa_delta": 2.0,
-      "iters": 1500,
+      "iters": 740,
       "fracao_destroy": 0.18,
       "minimo_destroy": 3,
       "temperatura_inicial_modo": "auto",
@@ -77,6 +78,7 @@
       "fracao_piora_inicial": 0.05,
       "taxa_resfriamento": 0.97,
       "temperatura_minima": 0.05,
+      "razao_declinio": null,
       "resfriamento_modo": "geometrico",
       "penalidade_nao_alocada": 1000.0,
       "reaction_factor": 0.2,
@@ -86,8 +88,8 @@
       "reward_accept": 1.5,
       "reward_reject": 0.5,
       "peso_minimo": 0.0,
-      "max_iters_sem_melhoria": 500,
-      "tempo_max_s": 120,
+      "max_iters_sem_melhoria": 741,
+      "tempo_max_s": 1500,
       "worst_sample_size": 12,
       "debug": false,
       "debug_intervalo": 10,
@@ -143,85 +145,51 @@
   },
   "pesos_soft": {},
   "instancias": {
-    "ALG_20232.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20232.txt",
-      "tamanho_bytes": 2826,
-      "sha256": "93f675955accaec777a93b29e25933b3751512c83bfedf708fb19fa42075462c"
-    },
-    "ALG_20241.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\ALG_20241.txt",
-      "tamanho_bytes": 2412,
-      "sha256": "7217ee8a74a15c78af9e473d3799a31a21c7ddb6e38c094364e931f0e6f30512"
-    },
-    "VIX_20232.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20232.txt",
-      "tamanho_bytes": 2013,
-      "sha256": "66dfd039696f4e1e46758ea6a6305dec0663c5cbc36fd72f0a681a2f54ce9864"
-    },
-    "VIX_20241.txt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\VIX_20241.txt",
-      "tamanho_bytes": 2160,
-      "sha256": "59e05a8493516be2e11ed8655b5e52f067901128ed0e77083af98c731b9e2224"
-    },
     "toy_UFES.ctt": {
-      "caminho": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\data\\instances\\toy_UFES.ctt",
+      "caminho": "/sessions/rcw-01xtadi88nu6tbgbq4hta7x1/mnt/Problema-de-Tabela-Horario/data/instances/toy_UFES.ctt",
       "tamanho_bytes": 817,
       "sha256": "f7617bdfd4c9604365b34b8bf9113d683ed8781cb92405d1212e43dc23932acc"
     }
   },
   "git": {
-    "commit": "4c8d6f8ea200884e3340912f479859b973625327",
-    "commit_short": "4c8d6f8",
+    "commit": "03141669620da4bc713f96ca5e4c5c774e560da0",
+    "commit_short": "0314166",
     "branch": "main",
     "dirty": true,
     "arquivos_modificados": [
-      "M Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.pdf",
-      " M Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex",
+      "M .gitignore",
       " M CHANGELOG.md",
+      " M config/experimento.toml",
       " M docs/PENDENCIAS.md",
-      " M docs/analises.md",
-      " M docs/roteiro_dissertacao.md",
-      " M outputs/analises/destrutivos/toy_UFES__destrutivos.csv",
-      " M outputs/analises/reparos/toy_UFES__reparos.csv",
-      " M outputs/config_snapshot_ultimo.json",
-      " M tests/test_parser.py",
+      " M docs/decisoes.md",
+      " M scripts/sensibilidade_operadores.py",
       " M timetable/experiments/runner.py",
-      " M timetable/solver/alns.py",
-      " M tuning/irace/README.md",
-      " M tuning/irace/instances/test.txt",
-      " M tuning/irace/instances/train.txt",
-      " M tuning/irace/scenarios/alns_proposto/default.txt",
-      " M tuning/irace/scenarios/alns_proposto/forbidden.txt",
+      " M timetable/solver/config.py",
       " M tuning/irace/scenarios/alns_proposto/parameters.txt",
-      " M tuning/irace/target-runner",
-      " M tuning/irace/target-runner.bat",
-      "?? docs/decisoes_abertas.md",
-      "?? outputs/analises/destrutivos/ALG_20261__destrutivos.csv",
-      "?? outputs/analises/reparos/ALG_20261__reparos.csv",
-      "?? scripts/sensibilidade_operadores.py",
-      "?? tests/test_pipeline_e2e.py"
+      " M tuning/irace/target_runner.py",
+      "?? docs/espaco_de_busca.md"
     ]
   },
   "ambiente": {
-    "python_version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "python_version": "3.10.12 (main, Jun 22 2026, 18:55:27) [GCC 11.4.0]",
     "python_implementation": "CPython",
-    "platform": "Windows-10-10.0.26200-SP0",
-    "machine": "AMD64",
-    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+    "platform": "Linux-6.8.0-136-generic-x86_64-with-glibc2.35",
+    "machine": "x86_64",
+    "processor": "x86_64"
   },
   "extra": {
     "config_toml": {
-      "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\config\\experimento.toml",
+      "arquivo": "/sessions/rcw-01xtadi88nu6tbgbq4hta7x1/mnt/Problema-de-Tabela-Horario/config/experimento.toml",
       "overrides_parametros": {
         "alns": {
-          "tempo_max_s": 120
+          "iters": 740,
+          "max_iters_sem_melhoria": 741,
+          "tempo_max_s": 1500
         },
         "alns_sbpo": {},
         "tabu": {}
       }
     },
-    "overrides_cli": {
-      "alns_variante": "nenhum"
-    }
+    "overrides_cli": {}
   }
 }

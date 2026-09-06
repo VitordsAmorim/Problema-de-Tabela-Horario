@@ -60,6 +60,11 @@ outputs/comparativo_cpp_vs_python.xlsx
 # Saidas geradas por instancia (parser construtivo)
 data/saidas_construtivo/
 
+# Harness de sensibilidade: uma pasta carimbada por execucao, com manifesto,
+# bruto.csv e resumo.csv. 100% gerado por execucao. Resultado que va para a
+# dissertacao entra por outputs/results/ com `git add -f`.
+outputs/analises/sensibilidade/
+
 # Solucoes geradas pelo runner (antes gravadas em data/solucoes_cpp/)
 outputs/solucoes/
 
