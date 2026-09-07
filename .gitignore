@@ -1,5 +1,5 @@
 # =============================================================================
-# .gitignore — Problema de Tabela-Horario
+# .gitignore, Problema de Tabela-Horario
 # Princípio: o repositório versiona código, configuração e dados de entrada;
 # tudo que é gerado por execução deve ficar fora do controle de versão.
 # Resultados oficiais (relatórios definitivos da dissertação) podem ser
@@ -64,6 +64,18 @@ data/saidas_construtivo/
 # bruto.csv e resumo.csv. 100% gerado por execucao. Resultado que va para a
 # dissertacao entra por outputs/results/ com `git add -f`.
 outputs/analises/sensibilidade/
+
+# CSVs de eficiencia por operador e snapshot da configuracao: 100% REGENERADOS a
+# cada execucao do pipeline. Estavam RASTREADOS ate 2026-09-05, porque ignore nao
+# desrastreia arquivo que ja esta no indice, e por isso apareciam como
+# "modificados" em todo `git status` e entravam em commits sem que ninguem os
+# tivesse editado. Retirados do indice com `git rm --cached`; os arquivos seguem
+# no disco. Os caminhos continuam sendo a fonte canonica de consulta local
+# (docs/alns.md, docs/roteiro_dissertacao.md); o que mudou e que a VERSAO de cada
+# um nao e mais congelada no git. Resultado que va para a dissertacao entra por
+# outputs/results/ com `git add -f`.
+outputs/analises/
+outputs/config_snapshot_ultimo.json
 
 # Solucoes geradas pelo runner (antes gravadas em data/solucoes_cpp/)
 outputs/solucoes/

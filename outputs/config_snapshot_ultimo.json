@@ -1,25 +1,22 @@
 {
-  "run_id": "20260904_201355_619939_seed42",
-  "timestamp": "2026-09-04T20:13:55",
-  "seed": 42,
+  "run_id": "20260906_172827_977481_seed44",
+  "timestamp": "2026-09-06T17:28:27",
+  "seed": 44,
   "cli_args": {
-    "instancia": "data/instances/toy_UFES.ctt",
+    "instancia": "data/instances/ALG_20241.txt",
     "config": null,
     "instancias_cli": null,
-    "construtivos": null,
-    "alns_variante": null,
+    "construtivos": "fo_gulosa_cpp",
+    "alns_variante": "nenhum",
     "alns_modo": null,
-    "seed": 42,
+    "seed": 44,
     "elite": 0.5,
     "visualizar_construcao": false,
     "dir_visual": null,
-    "log_level": "INFO"
+    "log_level": "ERROR"
   },
   "construtivos_a_executar": [
-    "guloso_restricao_mrv_lcv",
-    "aleatorio",
-    "fo_gulosa_cpp",
-    "fo_elite"
+    "fo_gulosa_cpp"
   ],
   "cli_constants": {
     "INSTANCIAS": [
@@ -32,13 +29,13 @@
     "VARIANTES_JANELAS": [
       "v3"
     ],
-    "EXECUTAR_GULOSO_RESTRICAO_MRV_LCV": true,
-    "EXECUTAR_ALEATORIO": true,
+    "EXECUTAR_GULOSO_RESTRICAO_MRV_LCV": false,
+    "EXECUTAR_ALEATORIO": false,
     "EXECUTAR_FO_GULOSA_CPP": true,
-    "EXECUTAR_FO_ELITE": true,
+    "EXECUTAR_FO_ELITE": false,
     "EXECUTAR_TABU_PURO": false,
     "EXECUTAR_TABU_HIBRIDO": false,
-    "EXECUTAR_ALNS": true,
+    "EXECUTAR_ALNS": false,
     "ALNS_MODO": "unico",
     "ALNS_VARIANTE": "proposto",
     "ENABLE_RUN_LOGS": true,
@@ -112,7 +109,9 @@
       "repair_k_regret": 5,
       "repair_noise_insercao": 0.04,
       "repair_p_max_noise": null,
-      "repair_noise_prioridade": 6
+      "repair_noise_prioridade": 6,
+      "destroy_kappa": 5.0,
+      "destroy_beta": 1.0
     },
     "PARAMETROS_ALNS_SBPO": {
       "temperatura_inicial": 300.0,
@@ -145,29 +144,136 @@
   },
   "pesos_soft": {},
   "instancias": {
-    "toy_UFES.ctt": {
-      "caminho": "/sessions/rcw-01xtadi88nu6tbgbq4hta7x1/mnt/Problema-de-Tabela-Horario/data/instances/toy_UFES.ctt",
-      "tamanho_bytes": 817,
-      "sha256": "f7617bdfd4c9604365b34b8bf9113d683ed8781cb92405d1212e43dc23932acc"
+    "ALG_20241.txt": {
+      "caminho": "/sessions/rcw-01d2synzf7rhyhuptvt8obbc/mnt/Problema-de-Tabela-Horario/data/instances/ALG_20241.txt",
+      "tamanho_bytes": 2412,
+      "sha256": "7217ee8a74a15c78af9e473d3799a31a21c7ddb6e38c094364e931f0e6f30512"
     }
   },
   "git": {
-    "commit": "03141669620da4bc713f96ca5e4c5c774e560da0",
-    "commit_short": "0314166",
+    "commit": "b3b59f970695228b89289cbcdbf741dbb046eff8",
+    "commit_short": "b3b59f9",
     "branch": "main",
     "dirty": true,
     "arquivos_modificados": [
-      "M .gitignore",
+      "M .gitattributes",
+      " M .gitignore",
+      " M Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/.latexmkrc",
+      " M Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/.vscode/settings.json",
+      " D Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.pdf",
+      " M Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex",
+      " M Artigo_Dissertacao/dissertacao_mestrado/.latexmkrc",
+      " M Artigo_Dissertacao/dissertacao_mestrado/.vscode/settings.json",
+      " M Artigo_Dissertacao/dissertacao_mestrado/build/dissertacao-vitor_amorim.brf",
+      " M Artigo_Dissertacao/dissertacao_mestrado/build/dissertacao-vitor_amorim.pdf",
+      " M Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch4-avaliacao.tex",
+      " M Artigo_Dissertacao/pseudocodigos/README.md",
+      " M Artigo_Dissertacao/pseudocodigos/pseudocodigos_alns.tex",
       " M CHANGELOG.md",
+      " M README.md",
       " M config/experimento.toml",
+      " M docs/CC_20262_pendencias_ufes.md",
+      " M docs/CONTINUACAO_PROJETO.md",
       " M docs/PENDENCIAS.md",
+      " M docs/alns.md",
+      " M docs/analises.md",
+      " M docs/auditoria_pseudocodigos.md",
+      " M docs/banco_dados.md",
+      " M docs/comparacao_modos_selecao.md",
       " M docs/decisoes.md",
+      " M docs/divergencias_codigo_vs_pseudocodigo.md",
+      " M docs/espaco_de_busca.md",
+      " M docs/guias/arquitetura.md",
+      " M docs/guias/reparos/README.md",
+      " M docs/guias/reparos/operadores.md",
+      " M docs/guias/selecao_reativa_operadores.md",
+      " M docs/referencias/README.md",
+      " M docs/roteiro_dissertacao.md",
+      " M legacy/README.md",
+      " M legacy/analise_sensibilidade/README.md",
+      " M legacy/analise_sensibilidade/alns_kiefer/__init__.py",
+      " M legacy/analise_sensibilidade/alns_kiefer/aceitacao.py",
+      " M legacy/analise_sensibilidade/alns_kiefer/algoritmo.py",
+      " M legacy/analise_sensibilidade/alns_kiefer/destroy.py",
+      " M legacy/analise_sensibilidade/alns_kiefer/repair.py",
+      " M legacy/analise_sensibilidade/alns_kiefer/runner.py",
+      " M legacy/analise_sensibilidade/alns_kiefer/selecao.py",
+      " M legacy/evaluation_janelas/janelas_professor_v2.py",
+      " M legacy/gerar_pdf_alns/README.md",
+      " M legacy/gerar_pdf_alns/gerar_pdf_alns.py",
+      "D  outputs/analises/destrutivos/ALG_20232__destrutivos.csv",
+      "D  outputs/analises/destrutivos/ALG_20241__destrutivos.csv",
+      "D  outputs/analises/destrutivos/ALG_20261__destrutivos.csv",
+      "D  outputs/analises/destrutivos/VIX_20232__destrutivos.csv",
+      "D  outputs/analises/destrutivos/VIX_20241__destrutivos.csv",
+      "D  outputs/analises/destrutivos/toy_UFES__destrutivos.csv",
+      "D  outputs/analises/reparos/ALG_20232__reparos.csv",
+      "D  outputs/analises/reparos/ALG_20241__reparos.csv",
+      "D  outputs/analises/reparos/ALG_20261__reparos.csv",
+      "D  outputs/analises/reparos/VIX_20232__reparos.csv",
+      "D  outputs/analises/reparos/VIX_20241__reparos.csv",
+      "D  outputs/analises/reparos/toy_UFES__reparos.csv",
+      "D  outputs/config_snapshot_ultimo.json",
+      " M pyproject.toml",
+      " M scripts/comparativo_cpp_python.py",
+      " M scripts/gerar_catalogo_alns.py",
+      " M scripts/gerar_instancia_cc_20262.py",
+      " M scripts/gerar_planilha_parametros.py",
+      " M scripts/manutencao/limpar_travessoes.py",
       " M scripts/sensibilidade_operadores.py",
+      " M scripts/validar_instancia_cc_20262.py",
+      " M scripts/verificar_consistencia_docs.py",
+      " M tests/test_parser.py",
+      " M tests/test_pipeline_e2e.py",
+      " M tests/test_regressao_fo.py",
+      " M tests/test_solver_interface.py",
+      " M timetable/cli.py",
+      " M timetable/domain/dominio.py",
+      " M timetable/domain/slots.py",
+      " M timetable/evaluation/janelas_professor_v3.py",
+      " M timetable/evaluation/optativas_turno.py",
+      " M timetable/evaluation/sobrecarga_professor.py",
+      " M timetable/experiments/config_io.py",
+      " M timetable/experiments/destrutivos_stats.py",
+      " M timetable/experiments/pipeline.py",
+      " M timetable/experiments/reparos_stats.py",
       " M timetable/experiments/runner.py",
+      " M timetable/solver/alns.py",
+      " M timetable/solver/alns_destroy_ops.py",
+      " M timetable/solver/alns_features.py",
+      " M timetable/solver/alns_sbpo.py",
+      " M timetable/solver/base.py",
+      " M timetable/solver/candidatos.py",
       " M timetable/solver/config.py",
-      " M tuning/irace/scenarios/alns_proposto/parameters.txt",
+      " M timetable/solver/construtivo.py",
+      " M timetable/solver/explosao.py",
+      " M timetable/solver/reparos/soft.py",
+      " M timetable/solver/selecao/__init__.py",
+      " M timetable/solver/selecao/selecao_reativa.py",
+      " M timetable/solver/tabu_search.py",
+      " M timetable/utils/config_snapshot.py",
+      " M timetable/utils/experiment_logger.py",
+      " M timetable/utils/instance_readme.py",
+      " M timetable/utils/run_logger.py",
+      " M timetable/visualization/analise_fo_xlsx.py",
+      " M timetable/visualization/construction_html.py",
+      " M timetable/visualization/export_pipeline.py",
+      " M timetable/visualization/snapshots.py",
+      " M tuning/irace/README.md",
+      " M tuning/irace/bin/medir_snr.py",
+      " M tuning/irace/bin/smoke_test.py",
+      " M tuning/irace/instances/test.txt",
+      " M tuning/irace/instances/test_toy.txt",
+      " M tuning/irace/instances/train.txt",
+      " M tuning/irace/instances/train_toy.txt",
+      " M tuning/irace/scenarios/_futuro/README.md",
+      " M tuning/irace/scenarios/smoke_toy/scenario.txt",
+      " M tuning/irace/target-runner",
       " M tuning/irace/target_runner.py",
-      "?? docs/espaco_de_busca.md"
+      "?? Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/build/",
+      "?? _patch_trav_tmp.py",
+      "?? docs/mensagens_coordenacao_20260906.md",
+      "?? outputs/results/"
     ]
   },
   "ambiente": {
@@ -179,7 +285,7 @@
   },
   "extra": {
     "config_toml": {
-      "arquivo": "/sessions/rcw-01xtadi88nu6tbgbq4hta7x1/mnt/Problema-de-Tabela-Horario/config/experimento.toml",
+      "arquivo": "/sessions/rcw-01d2synzf7rhyhuptvt8obbc/mnt/Problema-de-Tabela-Horario/config/experimento.toml",
       "overrides_parametros": {
         "alns": {
           "iters": 740,
@@ -190,6 +296,11 @@
         "tabu": {}
       }
     },
-    "overrides_cli": {}
+    "overrides_cli": {
+      "alns_variante": "nenhum",
+      "construtivos": [
+        "fo_gulosa_cpp"
+      ]
+    }
   }
 }

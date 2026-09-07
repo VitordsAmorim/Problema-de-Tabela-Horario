@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "timetable"
 version = "0.1.0"
-description = "Solver para o problema de tabela-horario academico (mestrado UFES) — formato ITC/CCTT, com construtivos, Tabu Search e ALNS."
+description = "Solver para o problema de tabela-horario academico (mestrado UFES), formato ITC/CCTT, com construtivos, Tabu Search e ALNS."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
@@ -32,7 +32,7 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 
-# Dependencias minimas de runtime — somente o que e importado diretamente.
+# Dependencias minimas de runtime: somente o que e importado diretamente.
 # Versoes indicadas como compativeis (>=) e nao pinadas, para permitir
 # updates seguros. Para reproducao exata, use `uv lock` (gera uv.lock).
 dependencies = [
@@ -48,7 +48,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Ferramentas de desenvolvimento — instaladas com `uv pip install -e ".[dev]"`
+# Ferramentas de desenvolvimento: instaladas com `uv pip install -e ".[dev]"`
 dev = [
     "pytest>=8.0",
     "pytest-cov>=4.1",
@@ -66,13 +66,13 @@ timetable = "timetable.cli:main"
 Repository = "https://github.com/vitorsoares/Problema-de-Tabela-Horario"
 
 # ----------------------------------------------------------------------
-# Hatch — empacotamento
+# Hatch: empacotamento
 # ----------------------------------------------------------------------
 
 [tool.hatch.build.targets.wheel]
 # Empacota apenas o pacote `timetable/`. Pastas auxiliares como
 # `scripts/`, `data/`, `legacy/`, `docs/`, `outputs/` ficam de fora
-# do wheel — sao do repositorio, nao da biblioteca.
+# do wheel: sao do repositorio, nao da biblioteca.
 packages = ["timetable"]
 
 [tool.hatch.build.targets.sdist]
@@ -154,7 +154,7 @@ exclude = [
 ]
 
 # ----------------------------------------------------------------------
-# ruff (linter rapido — alternativa moderna ao flake8)
+# ruff (linter rapido, alternativa moderna ao flake8)
 # ----------------------------------------------------------------------
 
 [tool.ruff]

@@ -1,5 +1,5 @@
 # =============================================================================
-# .gitattributes — Problema de Tabela-Horario
+# .gitattributes: Problema de Tabela-Horario
 #
 # Adotado em 2026-08-13. Motivo: o repositorio e editado em duas maquinas
 # Windows e lido por ferramentas Linux. Sem normalizacao, cada lado reescrevia
