@@ -37,7 +37,7 @@ CONSTRUTIVO="${TT_IRACE_CONSTRUTIVO:-fo_gulosa_cpp}"
 # Mecanismo de selecao FIXADO (decisao de 2026-08-12): nao faz parte do espaco
 # de busca. O irace sintoniza os PARAMETROS do metodo, nao ESCOLHE o metodo.
 # A comparacao entre esquemas de selecao seria uma campanha propria, um cenario
-# por esquema — ADIADA em 2026-08-13 (docs/comparacao_modos_selecao.md).
+# por esquema: ADIADA em 2026-08-13 (docs/comparacao_modos_selecao.md).
 # Ver o cabecalho de scenarios/alns_proposto/parameters.txt.
 SELECAO="${TT_IRACE_SELECAO:-selecao_reativa}"
 PY="${TT_PYTHON:-python3}"

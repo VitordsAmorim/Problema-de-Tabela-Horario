@@ -1,8 +1,8 @@
 # =============================================================================
-# tuning/irace/instances/train_toy.txt — TREINO do cenario SMOKE TEST
+# tuning/irace/instances/train_toy.txt: TREINO do cenario SMOKE TEST
 #
 # APENAS toy_UFES, repetida. O irace atribui uma seed diferente a cada
-# ocorrencia, entao 8 linhas = 8 pares (instancia, seed) — o minimo para o
+# ocorrencia, entao 8 linhas = 8 pares (instancia, seed): o minimo para o
 # racing operar com firstTest = 5.
 #
 # !!! ISTO NAO PRODUZ CONFIGURACAO UTIL !!!

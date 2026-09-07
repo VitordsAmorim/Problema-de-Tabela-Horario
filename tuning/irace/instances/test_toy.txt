@@ -1,4 +1,4 @@
-# Teste do cenario SMOKE TEST — a MESMA instancia do treino, de proposito.
+# Teste do cenario SMOKE TEST: a MESMA instancia do treino, de proposito.
 # Nao ha separacao treino/teste aqui: o cenario existe para exercitar o
 # encanamento, nao para medir generalizacao. Ver train_toy.txt.
 

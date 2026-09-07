@@ -10,7 +10,7 @@ Diferença em relação a `legacy/` (na raiz do projeto): `legacy/` guarda o que
 
 ---
 
-## `alns_sbpo/` — estacionado em 12/08/2026
+## `alns_sbpo/`: estacionado em 12/08/2026
 
 **Motivo:** a campanha de sintonia começa pelo ALNS proposto. O comparativo com
 o ALNS-SBPO fica para depois de o pipeline de irace estar validado.
@@ -19,15 +19,15 @@ o ALNS-SBPO fica para depois de o pipeline de irace estar validado.
 da produção**, a pedido. `SOLVERS["alns_sbpo"]` saiu do registro em
 `timetable/solver/base.py`, e `variante = "sbpo"`/`"ambos"` passaram a falhar
 com erro explícito no `cli.py` e no `runner.py`. Reativar o cenário de irace
-**não basta** — é preciso reativar o registro primeiro (passo 0 abaixo).
+**não basta**: é preciso reativar o registro primeiro (passo 0 abaixo).
 
 **O que NÃO foi apagado:**
 
-- `timetable/solver/alns_sbpo.py` — intacto;
-- `PARAMETROS_ALNS_SBPO` em `timetable/solver/config.py` — intacto;
-- `solver_alns_sbpo` em `timetable/solver/base.py` — intacto, só fora do
+- `timetable/solver/alns_sbpo.py`: intacto;
+- `PARAMETROS_ALNS_SBPO` em `timetable/solver/config.py`: intacto;
+- `solver_alns_sbpo` em `timetable/solver/base.py`: intacto, só fora do
   registro e com import tardio;
-- o suporte a `--solver alns_sbpo` no `target_runner.py` — intacto (mas hoje
+- o suporte a `--solver alns_sbpo` no `target_runner.py`: intacto (mas hoje
   falha ao buscar a chave no `SOLVERS`, que é o comportamento desejado).
 
 **Para reativar:**
@@ -47,12 +47,12 @@ bash tuning/irace/bin/run_irace.sh alns_sbpo --check
 ```
 
 **Pendência conhecida ao reativar:** o cenário não tem `forbidden.txt` (o do
-ALNS proposto não se aplica — os nomes dos parâmetros são outros). Convém
+ALNS proposto não se aplica, os nomes dos parâmetros são outros). Convém
 verificar se `temperatura_final < temperatura_inicial` precisa virar restrição
 explícita antes de gastar orçamento.
 
 **Lembrete metodológico:** quando o comparativo entre as duas metaheurísticas
 for para a dissertação, o baseline precisa ser sintonizado com o mesmo orçamento
 e as mesmas instâncias do proposto. Comparar "proposto sintonizado" contra
-"SBPO com os parâmetros da Tabela 2 do artigo" — calibrados para roteamento
-florestal, não para timetabling — é comparação enviesada.
+"SBPO com os parâmetros da Tabela 2 do artigo", calibrados para roteamento
+florestal, não para timetabling, é comparação enviesada.

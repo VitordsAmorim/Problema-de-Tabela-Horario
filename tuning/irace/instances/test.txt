@@ -1,5 +1,5 @@
 # =============================================================================
-# tuning/irace/instances/test.txt — conjunto de TESTE do irace
+# tuning/irace/instances/test.txt: conjunto de TESTE do irace
 #
 # Instancias NUNCA vistas durante o racing. O irace reavalia as elites finais
 # aqui (testNbElites no scenario.txt) e e ESTE resultado que vai para a tabela
@@ -56,7 +56,7 @@ data/instances/ALG_20241.txt
 # resolve, e o ALNS com 20 min falhou nas 3 sementes testadas (42, 7, 123),
 # devolvendo custo 1e12 em todas. Enquanto o custo e 1e12, TODA configuracao
 # empata no teto e a instancia nao discrimina nada, contaminando a media do
-# conjunto de teste — o mesmo motivo que excluiu a CC_20262.
+# conjunto de teste: o mesmo motivo que excluiu a CC_20262.
 #
 # O gargalo esta no turno noturno (10 periodos: horarios 4 e 5 x 5 dias):
 #   - SI_2, SI_4 e SI_6 tem 10 aulas cada para 10 periodos: os tres curriculos
@@ -70,7 +70,7 @@ data/instances/ALG_20241.txt
 # data/instances/ALG_20261.txt
 
 # CC_20262 FORA (decisao de 2026-08-13): a instancia esta em construcao e suas
-# secoes SALAS:/LABS: estao VAZIAS — nenhuma fonte informa sala. Nao e
+# secoes SALAS:/LABS: estao VAZIAS: nenhuma fonte informa sala. Nao e
 # resolvivel, entao quebraria a fase de teste do irace. Reative a linha abaixo
 # quando a coordenacao da UFES responder e a instancia for regenerada.
 # Ver docs/CC_20262_pendencias_ufes.md.

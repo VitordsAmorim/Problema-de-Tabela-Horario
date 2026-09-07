@@ -1,5 +1,5 @@
 # ══════════════════════════════════════════════════════════════════════════════
-# config/experimento.toml — configuracao do pipeline experimental
+# config/experimento.toml: configuracao do pipeline experimental
 # ══════════════════════════════════════════════════════════════════════════════
 #
 # Este arquivo substitui as constantes que antes ficavam hardcoded no topo de
@@ -14,10 +14,10 @@
 #
 # Chaves ausentes assumem os defaults do codigo (que espelham os valores
 # historicos do cli.py). Chaves DESCONHECIDAS geram erro com a lista de chaves
-# validas — protecao contra typos silenciosos em experimentos de dissertacao.
+# validas: protecao contra typos silenciosos em experimentos de dissertacao.
 
 # ──────────────────────────────────────────────────────────────────────────────
-# [execucao] — o que executar e quais artefatos gerar
+# [execucao]: o que executar e quais artefatos gerar
 # ──────────────────────────────────────────────────────────────────────────────
 [execucao]
 # Instancias a executar (caminhos relativos a raiz do projeto).
@@ -56,7 +56,7 @@ enable_run_logs = true
 gerar_xlsx_horarios = true
 
 # ──────────────────────────────────────────────────────────────────────────────
-# [construtivos] — quais heuristicas construtivas rodar (true/false)
+# [construtivos]: quais heuristicas construtivas rodar (true/false)
 # ──────────────────────────────────────────────────────────────────────────────
 [construtivos]
 guloso_restricao_mrv_lcv = true  # guloso orientado por restricao (MRV+LCV, det.)
@@ -65,7 +65,7 @@ fo_gulosa_cpp = true
 fo_elite = true
 
 # ──────────────────────────────────────────────────────────────────────────────
-# [alns] — melhoria via Adaptive Large Neighborhood Search
+# [alns]: melhoria via Adaptive Large Neighborhood Search
 # ──────────────────────────────────────────────────────────────────────────────
 [alns]
 # Liga/desliga o ALNS nas rodadas comparativas.
@@ -93,10 +93,10 @@ variante = "proposto"
 modo = "unico"
 
 # ──────────────────────────────────────────────────────────────────────────────
-# [parametros.*] — OVERRIDES parciais dos dicts de timetable/solver/config.py
+# [parametros.*]: OVERRIDES parciais dos dicts de timetable/solver/config.py
 # ──────────────────────────────────────────────────────────────────────────────
 # Tabelas vazias (ou ausentes) = usa os defaults do codigo. Para sobrepor um
-# parametro, basta declarar SO ele — merge raso sobre uma copia do dict
+# parametro, basta declarar SO ele: merge raso sobre uma copia do dict
 # original (os dicts de solver/config.py nunca sao mutados). Exemplos:
 #
 #   [parametros.alns]

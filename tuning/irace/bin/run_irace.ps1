@@ -1,4 +1,4 @@
-# =============================================================================
+﻿# =============================================================================
 # tuning/irace/bin/run_irace.ps1
 #
 # Equivalente PowerShell do run_irace.sh, para a maquina do experimento
@@ -69,6 +69,16 @@ param(
     # reverter e como se roda a campanha final com orcamento de piloto sem
     # perceber; por isso a sobreposicao e por linha de comando.
     [int]    $MaxExperiments = 0,
+    # ROTULO DA MAQUINA (2026-09-07). Entra no NOME da pasta da campanha. A
+    # partir de 2026-09 os experimentos rodam em duas maquinas, uma para
+    # desenvolver e outra so para queimar CPU, e SO OS NUMEROS DA PRIMEIRA
+    # entram na dissertacao. Duas pastas nomeadas so por carimbo de tempo
+    # obrigam a abrir o manifesto para saber de qual maquina veio cada uma.
+    #
+    # O padrao e o nome da maquina, nao vazio: rotulo que precisa ser lembrado
+    # e rotulo que sera esquecido, e a pasta resultante fica com a cara de quem
+    # veio da maquina principal. Use algo curto: -Rotulo exp.
+    [string] $Rotulo = "",
     [switch] $Check,
     # RETOMADA de uma campanha interrompida. Recebe o execDir da corrida morta,
     # ou "auto" para pegar a mais recente do cenario que tenha irace.Rdata.
@@ -219,7 +229,11 @@ if ($Recuperar) {
 
 # ── Diretorio de execucao carimbado (rastreabilidade experimental) ───────────
 $carimbo = Get-Date -Format "yyyyMMdd_HHmmss"
-$execDir = "outputs/tuning/irace/$Cenario/$carimbo"
+$rotuloBruto = if ($Rotulo) { $Rotulo } elseif ($env:COMPUTERNAME) { $env:COMPUTERNAME } else { "desconhecido" }
+$rotulo = ($rotuloBruto -replace '[^A-Za-z0-9]+', '-').Trim('-').ToLower()
+if (-not $rotulo) { $rotulo = "desconhecido" }
+if ($rotulo.Length -gt 24) { $rotulo = $rotulo.Substring(0, 24) }
+$execDir = "outputs/tuning/irace/$Cenario/${carimbo}_$rotulo"
 New-Item -ItemType Directory -Force -Path $execDir | Out-Null
 
 if ($arquivoRecuperacao -eq "" -and $Recuperar) {
@@ -245,6 +259,7 @@ $rVer     = (& $Rscript -e "cat(as.character(getRversion()))" 2>&1 | Select-Obje
 $manifesto = @(
     "cenario            = $Cenario"
     "data_hora          = $(Get-Date -Format o)"
+    "rotulo             = $rotulo$(if (-not $Rotulo) { '  (do COMPUTERNAME; use -Rotulo para trocar)' })"
     "commit             = $commit"
     "git_sujo           = $sujos arquivo(s) modificado(s)"
     "orcamento         = iteracoes (unidade adotada em 2026-09-01)"
@@ -313,6 +328,28 @@ if (-not $Verboso) {
 }
 
 Write-Host ""
-Write-Host ">> Campanha concluida. Proximo passo, gerar o TOML da melhor config:"
-Write-Host "   python tuning/irace/aplicar_config.py $execDir/irace.Rdata ``"
-Write-Host "       --solver $Cenario --saida config/experimento_tuned_$Cenario.toml"
+# CORRIGIDO EM 2026-09-07. A mensagem antiga mandava passar o `irace.Rdata`
+# direto ao `aplicar_config.py`, que espera o `melhores_configuracoes.csv`: ela
+# OMITIA o passo do `extrair_melhor.R`. Rodada como estava, a linha morre com
+# UnicodeDecodeError, porque o .Rdata e binario. Ver a docstring do
+# aplicar_config.py, secao "Fluxo completo apos a campanha".
+Write-Host ">> Campanha concluida. Proximos passos:"
+Write-Host ""
+Write-Host "   1. extrair a melhor configuracao do .Rdata para CSV:"
+Write-Host "      Rscript tuning/irace/bin/extrair_melhor.R $execDir/irace.Rdata"
+Write-Host ""
+Write-Host "   2. gerar o TOML a partir do CSV:"
+Write-Host "      python tuning/irace/aplicar_config.py ``"
+Write-Host "          $execDir/melhores_configuracoes.csv ``"
+Write-Host "          --solver $Cenario --saida config/experimento_tuned_$Cenario.toml"
+Write-Host ""
+Write-Host "   3. CONFERIR o TOML contra o log da campanha, que nao passa pela cadeia acima:"
+Write-Host "      python tuning/irace/bin/conferir_config_tuned.py ``"
+Write-Host "          --toml config/experimento_tuned_$Cenario.toml ``"
+Write-Host "          --log $execDir/irace.stdout.log"
+Write-Host ""
+Write-Host "   4. confrontar default x sintonizado, nos DOIS orcamentos:"
+Write-Host "      python tuning/irace/bin/confrontar_configuracoes.py ``"
+Write-Host "          --sintonizado-de config/experimento_tuned_$Cenario.toml ``"
+Write-Host "          --iters 200 --sementes 10 --parallel 4"
+Write-Host "      (repita com --iters do orcamento da avaliacao final)"

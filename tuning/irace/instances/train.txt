@@ -1,5 +1,5 @@
 # =============================================================================
-# tuning/irace/instances/train.txt — conjunto de TREINO do irace
+# tuning/irace/instances/train.txt: conjunto de TREINO do irace
 #
 # Um caminho por linha, relativo a raiz do projeto (scenario.txt define
 # trainInstancesDir = "", entao nao ha prefixo automatico).
@@ -17,7 +17,7 @@
 # REPETICOES INTENCIONAIS
 # ----------------------
 # O irace atribui uma SEED DIFERENTE a cada ocorrencia de instancia no arquivo.
-# Com 2 instancias x 6 repeticoes sao 12 pares (instancia, semente) — acima do
+# Com 2 instancias x 6 repeticoes sao 12 pares (instancia, semente): acima do
 # minimo exigido por firstTest = 5 no scenario.txt. Menos pares por corrida
 # significa que o orcamento de cada iteracao cobre MAIS configuracoes.
 #

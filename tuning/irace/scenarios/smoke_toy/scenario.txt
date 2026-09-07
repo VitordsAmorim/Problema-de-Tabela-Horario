@@ -3,7 +3,7 @@
 ##
 ##                      *** CENARIO DE SMOKE TEST ***
 ##
-## OBJETIVO: validar o ENCANAMENTO da campanha de irace — target-runner,
+## OBJETIVO: validar o ENCANAMENTO da campanha de irace: target-runner,
 ## traducao dos switches, custo em stdout, condicoes do parameters.txt,
 ## escrita do irace.Rdata e extracao dos resultados. Roda em minutos.
 ##
@@ -11,7 +11,7 @@
 ## Usa apenas toy_UFES, que e resolvida trivialmente (FO otima = 5,0 em
 ## segundos). Quase todas as configuracoes empatam, o teste de Friedman nao
 ## encontra diferenca e o irace devolve elites ARBITRARIAS. Ele vai rodar e
-## terminar sem erro — produzindo numeros sem significado. NAO use a saida
+## terminar sem erro, produzindo numeros sem significado. NAO use a saida
 ## deste cenario para nada alem de "o pipeline funciona".
 ##
 ## Para a campanha real: scenarios/alns_proposto/.
@@ -23,7 +23,7 @@
 
 ## ── Espaco de busca: REUSA o do cenario real ────────────────────────────────
 ## De proposito. O smoke test tem de exercitar o MESMO parameters.txt que a
-## campanha vai usar — inclusive as condicoes entre parametros. Um espaco
+## campanha vai usar: inclusive as condicoes entre parametros. Um espaco
 ## proprio validaria um arquivo que ninguem roda.
 parameterFile      = "tuning/irace/scenarios/alns_proposto/parameters.txt"
 configurationsFile = "tuning/irace/scenarios/alns_proposto/default.txt"
@@ -68,6 +68,6 @@ elitist            = 1
 parallel           = 4
 seed               = 42
 
-## debugLevel = 2 imprime cada chamada do targetRunner — o que interessa num
+## debugLevel = 2 imprime cada chamada do targetRunner: o que interessa num
 ## smoke test: dá para ver os switches gerados e o custo devolvido.
 debugLevel         = 2

@@ -24,7 +24,7 @@ Saida esperada em stdout (uma linha)::
 
     <custo> <tempo_s>
 
-Qualquer erro deve ir para stderr e retornar exit code != 0 — o irace
+Qualquer erro deve ir para stderr e retornar exit code != 0, o irace
 aborta e mostra a mensagem, o que e o comportamento desejado (falha
 silenciosa mascarada como custo alto corromperia o racing).
 
@@ -42,7 +42,7 @@ Funcao de custo
 A penalidade externa e MAIOR que a usada internamente pelo SA para
 garantir ordenacao lexicografica de fato: qualquer solucao com aula nao
 alocada perde para qualquer solucao completa. Solucao com hard violado
-recebe custo INVIAVEL (constante grande) — nao deve acontecer, mas se
+recebe custo INVIAVEL (constante grande), nao deve acontecer, mas se
 acontecer o irace elimina a configuracao no racing em vez de quebrar.
 """
 
@@ -406,6 +406,6 @@ if __name__ == "__main__":
         sys.exit(main(sys.argv[1:]))
     except SystemExit:
         raise
-    except Exception as exc:  # noqa: BLE001 — falha deve ser visivel ao irace
+    except Exception as exc:  # noqa: BLE001  (falha deve ser visivel ao irace)
         print(f"[target_runner] ERRO: {type(exc).__name__}: {exc}", file=sys.stderr)
         sys.exit(1)

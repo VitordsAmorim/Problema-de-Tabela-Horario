@@ -14,15 +14,15 @@ usando **irace** (Iterated Racing, López-Ibáñez et al., 2016). O cenário do
 
 | Camada | O que é | Onde |
 |---|---|---|
-| `timetable/` | **biblioteca** — código importável, testado, versionado | pacote Python |
+| `timetable/` | **biblioteca**: código importável, testado, versionado | pacote Python |
 | `timetable/experiments/` | orquestração do pipeline *de produção* (roda instância → exporta artefatos) | pacote Python |
-| `tuning/` | **campanha experimental externa** — R + configuração declarativa, roda *por cima* da biblioteca | fora do pacote |
+| `tuning/` | **campanha experimental externa**: R + configuração declarativa, roda *por cima* da biblioteca | fora do pacote |
 | `outputs/tuning/` | resultados da campanha (`.Rdata`, logs, CSVs) | artefatos, não versionados |
 
 A sintonia não é código da biblioteca: é um experimento que a consome. Colocá-la
 em `timetable/` acoplaria o wheel a arquivos de R e a caminhos de instância, e
 `pyproject.toml` já declara `packages = ["timetable"]` de propósito. `tuning/`
-fica ao lado de `scripts/`, `notebooks/` e `legacy/` — o mesmo nível conceitual.
+fica ao lado de `scripts/`, `notebooks/` e `legacy/`: o mesmo nível conceitual.
 
 ---
 
@@ -80,7 +80,7 @@ custo = FO_best + 1e6 × nao_alocadas          (hard violado → 1e12)
 ```
 
 A penalidade externa (`1e6`) é maior que a interna do SA (`1000`) de propósito:
-garante ordenação lexicográfica de fato — qualquer solução incompleta perde para
+garante ordenação lexicográfica de fato, qualquer solução incompleta perde para
 qualquer solução completa, independentemente da FO soft.
 
 **Tradução de nomes:** o switch `--fracao-destroy` vira a chave `fracao_destroy`
@@ -131,7 +131,7 @@ Rscript -e "library(irace); irace_cmdline('--scenario tuning/irace/scenarios/aln
 > Se você usar irace 3.x, o `parameters.txt` atual **não** vai funcionar: as
 > seções entre colchetes não existem naquele formato.
 
-### Windows — leia antes de rodar
+### Windows: leia antes de rodar
 
 O `target-runner` é um script bash com shebang, e o Windows **não sabe executar
 isso**. Sintoma observado em 2026-08-13, rodando o smoke test pelo PowerShell:
@@ -140,7 +140,7 @@ isso**. Sintoma observado em 2026-08-13, rodando o smoke test pelo PowerShell:
 FileNotFoundError: [WinError 2] O sistema não pode encontrar o arquivo especificado
 ```
 
-Não era o `target-runner` que faltava — era o **`bash`**, que o script tentava
+Não era o `target-runner` que faltava, era o **`bash`**, que o script tentava
 invocar. O irace esbarraria no mesmo limite ao chamar o wrapper.
 
 Duas saídas, ambas suportadas:
@@ -149,7 +149,7 @@ Duas saídas, ambas suportadas:
 de ambiente e mesmo contrato do wrapper bash):
 
 ```powershell
-# encanamento, sem R — detecta sozinho que não há bash e usa o .bat
+# encanamento, sem R: detecta sozinho que não há bash e usa o .bat
 python tuning/irace/bin/smoke_test.py --tempo-max-s 5 -n 5
 
 # com o irace, apontando o target-runner nativo
@@ -162,7 +162,7 @@ bash se houver, senão o `.bat`, senão chama o `target_runner.py` direto. O mod
 `python` serve para isolar defeito: se ele passa e o wrapper falha, o problema
 está no wrapper, não no solver.
 
-**(b) Git Bash ou WSL** — aí o `run_irace.sh` e o wrapper bash funcionam como no
+**(b) Git Bash ou WSL**: aí o `run_irace.sh` e o wrapper bash funcionam como no
 Linux. Nesse caso, exporte o interpretador antes, porque o default é `python3` e
 no Windows o executável da venv é `python` (`python3` costuma ser o *stub* da
 Microsoft Store, que abre a loja em vez de rodar):
@@ -270,19 +270,19 @@ diferentes (ALG × VIX × CC); Friedman trabalha com postos e é o correto aqui.
 **O mecanismo de seleção está FORA do espaço de busca.** Fixado em
 `selecao_reativa` pelo `target-runner`. O irace sintoniza os *parâmetros* de um
 algoritmo fixo; colocar o mecanismo no espaço faria o irace **escolher o
-método** — e ele poderia devolver `roleta_pesos`, contradizendo o método
+método**, e ele poderia devolver `roleta_pesos`, contradizendo o método
 declarado na dissertação. Além disso, comparar métodos por irace é
 metodologicamente incorreto: ele minimiza custo no **treino**, sem orçamento
 igual por método, sem teste de significância e sem conjunto de teste. A
-comparação entre esquemas de seleção será uma campanha própria — um cenário por
+comparação entre esquemas de seleção será uma campanha própria, um cenário por
 esquema, mesmo orçamento e mesmas instâncias, confronto final no teste.
 
-**O baseline também precisa ser sintonizado — quando chegar a hora.** Comparar
+**O baseline também precisa ser sintonizado, quando chegar a hora.** Comparar
 "proposto sintonizado" contra "SBPO com os parâmetros do artigo original"
 (calibrados para roteamento florestal) seria enviesado. O cenário `alns_sbpo`
 existe para dar o comparativo justo, mas está **estacionado** em
 `scenarios/_futuro/` até o pipeline do cenário principal estar validado. O
-solver `timetable/solver/alns_sbpo.py` continua intacto e em produção — só a
+solver `timetable/solver/alns_sbpo.py` continua intacto e em produção, só a
 campanha de sintonia dele foi adiada.
 
 **Orçamento fica fora do espaço de busca.** `iters`, `tempo_max_s` e
@@ -330,7 +330,7 @@ mais baratas.
 A primeira redução veio de duas decisões registradas em
 `docs/divergencias_codigo_vs_pseudocodigo.md`: o mecanismo de seleção saiu do
 espaço (acima) e os 11 parâmetros dos pesos Ropke & Pisinger deixaram de ter
-efeito na versão-base — só rodam com `selecao_operador="roleta_pesos"`.
+efeito na versão-base, só rodam com `selecao_operador="roleta_pesos"`.
 Mantê-los seria sintonizar ruído: para qualquer valor, a FO sairia idêntica.
 
 A segunda tirou os 5 parâmetros das duas features declaradas desligadas (ver a
@@ -448,7 +448,7 @@ Regenerar após cada campanha. Os dois `.gitkeep` que dão o esqueleto de
 está no índice.
 
 Já `tuning/irace/scenarios/`, `tuning/irace/instances/` e os scripts **devem**
-ser versionados — são eles que tornam a campanha reproduzível.
+ser versionados, são eles que tornam a campanha reproduzível.
 
 ---
 
@@ -456,7 +456,7 @@ ser versionados — são eles que tornam a campanha reproduzível.
 
 - López-Ibáñez, M.; Dubois-Lacoste, J.; Pérez Cáceres, L.; Stützle, T.;
   Birattari, M. (2016). *The irace package: Iterated racing for automatic
-  algorithm configuration*. **Operations Research Perspectives**, 3, 43–58.
+  algorithm configuration*. **Operations Research Perspectives**, 3, 43-58.
 - Birattari, M.; Yuan, Z.; Balaprakash, P.; Stützle, T. (2010). *F-Race and
   Iterated F-Race: An Overview*. In: Experimental Methods for the Analysis of
   Optimization Algorithms. Springer.

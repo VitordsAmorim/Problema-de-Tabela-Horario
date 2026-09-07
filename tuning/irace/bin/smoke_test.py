@@ -20,7 +20,7 @@ reproduz localmente o que o irace faz a cada avaliação:
 5. valida o ``default.txt`` contra o ``parameters.txt`` (nomes, ordem, NA nas
    condicionais desativadas).
 
-Se isto passa, o que sobra de risco é do lado do R — não do projeto.
+Se isto passa, o que sobra de risco é do lado do R, não do projeto.
 
 Uso
 ---
@@ -104,7 +104,7 @@ def condicao_satisfeita(cond: Optional[str], config: Dict[str, str]) -> bool:
     Avalia condições do tipo ``a == "x"`` e ``a == "x" & b == "y"``.
 
     É o subconjunto usado nos cenários do projeto. Uma condição que referencie
-    parâmetro ainda não sorteado (ou desativado) é considerada FALSA — mesmo
+    parâmetro ainda não sorteado (ou desativado) é considerada FALSA, mesmo
     comportamento do irace.
     """
     if not cond:
@@ -213,19 +213,19 @@ def escolher_runner(modo: str, tempo_max_s: float, iters: int) -> tuple:
     """
     Decide COMO invocar o target-runner, respeitando a plataforma.
 
-    O wrapper `tuning/irace/target-runner` é um script bash com shebang — o
+    O wrapper `tuning/irace/target-runner` é um script bash com shebang, o
     Windows não sabe executá-lo (`WinError 2`), e o próprio irace esbarra no
     mesmo limite. Por isso existe o `target-runner.bat`, equivalente nativo.
 
     Retorna ``(prefixo_do_comando, rótulo_para_o_relatório)``.
 
     Modos:
-      ``auto``   (padrão) — bash se houver; senão o .bat no Windows; senão
+      ``auto``   (padrão), bash se houver; senão o .bat no Windows; senão
                  chama o ``target_runner.py`` direto, com os mesmos switches
                  fixos que os wrappers aplicam.
-      ``bash``   — força o wrapper bash (Linux/macOS/Git Bash/WSL).
-      ``bat``    — força o wrapper .bat (Windows).
-      ``python`` — pula os wrappers. Útil para isolar: se o .py passa e o
+      ``bash``: força o wrapper bash (Linux/macOS/Git Bash/WSL).
+      ``bat``: força o wrapper .bat (Windows).
+      ``python``: pula os wrappers. Útil para isolar: se o .py passa e o
                  wrapper falha, o defeito está no wrapper, não no solver.
     """
     base = _RAIZ / "tuning" / "irace"
@@ -299,7 +299,7 @@ def main() -> int:
         raise SystemExit(f"cenario inexistente: {scenario}")
 
     # O cenario pode apontar para o parameters.txt de OUTRO cenario (o smoke_toy
-    # reusa o do alns_proposto de proposito) — segue a referencia declarada.
+    # reusa o do alns_proposto de proposito): segue a referencia declarada.
     txt = scenario.read_text(encoding="utf-8")
 
     def _campo(chave: str) -> Optional[Path]:
@@ -367,12 +367,12 @@ def main() -> int:
     if falhas:
         print(f"VEREDITO: {falhas}/{args.n_configs} avaliacoes FALHARAM.")
         return 1
-    print(f"VEREDITO: OK — {args.n_configs}/{args.n_configs} avaliacoes bem-sucedidas.")
+    print(f"VEREDITO: OK, {args.n_configs}/{args.n_configs} avaliacoes bem-sucedidas.")
     print("O encanamento esta funcional. O risco restante e do lado do R/irace:")
     if shutil.which("bash") is not None:
         print("  bash tuning/irace/bin/run_irace.sh " + args.cenario + " --check")
     else:
-        print("  (sem bash no PATH — no Windows chame o irace direto:)")
+        print("  (sem bash no PATH, no Windows chame o irace direto:)")
         print(
             "  irace --scenario tuning/irace/scenarios/"
             + args.cenario
