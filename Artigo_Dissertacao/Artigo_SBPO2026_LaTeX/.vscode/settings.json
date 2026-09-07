@@ -1,6 +1,6 @@
 {
   // ==========================================================================
-  // LaTeX Workshop — configuracao local para tabela_horario.tex
+  // LaTeX Workshop: configuracao local para tabela_horario.tex
   //
   // Usa latexmk como compilador, que respeita o .latexmkrc e manda
   // todos os auxiliares + PDF para a pasta build/.
@@ -29,6 +29,6 @@
     }
   ],
 
-  // Compilar automaticamente ao salvar (opcional — mude para "never" se preferir manual)
+  // Compilar automaticamente ao salvar (opcional, mude para "never" se preferir manual)
   "latex-workshop.latex.autoBuild.run": "onSave"
 }

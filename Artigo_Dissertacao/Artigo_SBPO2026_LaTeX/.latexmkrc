@@ -1,5 +1,5 @@
 # ========================================================================
-# .latexmkrc — pasta SBPO 2026
+# .latexmkrc: pasta SBPO 2026
 #
 # Mantem auxiliares + PDF em build/. Roda bibtex automaticamente.
 #

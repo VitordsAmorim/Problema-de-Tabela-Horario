@@ -571,6 +571,17 @@ exponencialmente com fator de reação, o que torna a distribuição mais sensí
 ao regime recente da busca e menos dependente do histórico distante. As duas
 escolhas seguem o GRASP reativo de \citet{prais:00}.
 
+% Condição exata no código: o esquema de pesos só é atualizado quando o modo de
+% seleção NÃO é o reativo (`pesos_rp_ativos = sel_reativa_d is None`,
+% timetable/solver/alns.py:1894; o ramo inerte está em alns.py:2294). Manter esta
+% referência ao transportar o parágrafo abaixo para o capítulo da dissertação.
+A implementação disponibiliza os dois esquemas, e apenas o reativo opera na versão
+avaliada. O esquema clássico de pesos permanece no código como modo alternativo,
+com os parâmetros de recompensa e de reação correspondentes, e é desativado sempre
+que a seleção reativa está em uso: nenhuma atualização de peso influencia a busca
+reportada neste trabalho. O registro é necessário porque a leitura isolada do
+código poderia sugerir que os dois mecanismos atuam em conjunto, o que não ocorre.
+
 \subsection{Critério de aceitação}
 \label{sec:sa}
 
@@ -670,41 +681,52 @@ A Tabela~\ref{tab:construtivo} reporta a qualidade da solução inicial produzid
 pelo construtivo da Seção~\ref{sec:construtivo}, sobre dez sementes ($42$ a
 $51$). Esses valores são o ponto de partida do ALNS e a referência contra a qual
 o ganho do refinamento é medido. A instância \texttt{ALG\_20241} merece registro:
-em uma das dez sementes o construtivo não completa a alocação mesmo após o
-reparo por explosão, e a execução correspondente é reportada como inviável.
+na semente $51$ o construtivo não completa a alocação mesmo após o reparo por
+explosão, deixando uma aula fora, e a execução correspondente é reportada como
+inviável.
 
 \begin{table}[h]
 \centering
 \small
 \caption{Solução inicial sobre $10$ sementes ($42$ a $51$)}
 \label{tab:construtivo}
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
-\textbf{Instância} & $n$ & $\bar{f}(\sigma_0)$ & $s$ & \textbf{melhor} & \textbf{pior} \\
+\textbf{Instância} & $n$ & $\bar{f}(\sigma_0)$ & $s$ & \textbf{melhor} & \textbf{pior} & $\bar{t}$ (s) \\
 \midrule
-ALG\_20232 & $10$ & 1766{,}0 & 328{,}8 & 1465 & 2665 \\
-VIX\_20232 & $10$ &   21{,}3 &   3{,}2 &   16 &   26 \\
-ALG\_20241 & $9$  &  657{,}8 & 678{,}9 &  250 & 2435 \\
-VIX\_20241 & $10$ &   19{,}2 &   3{,}1 &   15 &   25 \\
+ALG\_20232 & $10$ & 1766{,}0 & 328{,}8 & 1465 & 2665 & $3{,}06 \pm 0{,}54$ \\
+VIX\_20232 & $10$ &   21{,}3 &   3{,}2 &   16 &   26 & $2{,}58 \pm 0{,}42$ \\
+ALG\_20241 & $9$  &  657{,}8 & 678{,}9 &  250 & 2435 & $2{,}76 \pm 1{,}11$ \\
+VIX\_20241 & $10$ &   19{,}2 &   3{,}1 &   15 &   25 & $2{,}88 \pm 0{,}81$ \\
 \bottomrule
 \end{tabular}
 
 \smallskip
 \footnotesize
-\textit{Notas:} $n$ é o número de sementes com solução completa. O tempo de
-construção ficou abaixo de $3{,}2$\,s por instância no ambiente declarado.
+\textit{Notas:} $n$ é o número de sementes com solução completa; na \texttt{ALG\_20241} a semente $51$ deixa uma aula não alocada mesmo após o reparo
+por explosão, e é excluída das estatísticas de função objetivo. O tempo $\bar{t}$ é a
+média mais o desvio padrão do construtivo sobre as dez sementes, medida no ambiente
+declarado e incluindo a semente incompleta, cujo custo de reparo é parte do custo do
+método. O máximo observado no conjunto foi de $4{,}99$\,s, na \texttt{ALG\_20241}.
 \end{table}
 
 \paragraph{Calibração dos parâmetros.}
 Os parâmetros do ALNS foram calibrados com o pacote \textit{irace}
 \citep{lopez-ibanez:16}, sobre as duas instâncias de sintonia. O espaço de busca
-tem oito parâmetros, com tipos e intervalos na Tabela~\ref{tab:irace}. Ficam
+tem nove parâmetros, com tipos e intervalos na Tabela~\ref{tab:irace}. Ficam
 \textbf{fora} do espaço de busca, por decisão de projeto, o orçamento de busca,
-o construtivo, o mecanismo de seleção de operadores e os interruptores das
-funcionalidades que a versão avaliada declara desligadas: sintonizar o orçamento
-faria o \textit{irace} simplesmente escolher rodar mais, e sintonizar um
-interruptor desligado devolveria uma configuração que não corresponde ao
-algoritmo descrito.
+o construtivo, a \emph{escolha} do mecanismo de seleção de operadores e os
+interruptores das funcionalidades que a versão avaliada declara desligadas:
+sintonizar o orçamento faria o \textit{irace} simplesmente escolher rodar mais, e
+sintonizar um interruptor desligado devolveria uma configuração que não
+corresponde ao algoritmo descrito.
+
+A distinção entre o mecanismo e seus parâmetros importa. O mecanismo de seleção é
+fixo, mas o expoente $\delta$, que governa o quanto a distribuição concentra nos
+operadores de melhor desempenho, é calibrado. Já o período $B$ entre atualizações
+permanece fixo: seu valor útil é determinado pela aritmética do portfólio e do
+orçamento, que exigem $B$ grande o bastante para estimar $M_i$ com amostra sadia e
+pequeno o bastante para caber vários blocos no horizonte, e não por busca.
 
 \begin{table}[h]
 \centering
@@ -723,12 +745,27 @@ $\pi$, penalidade por aula não alocada & Real (log)    & $[10^{2};\ 10^{4}]$  &
 $k$ do arrependimento                  & Inteiro       & $[2, 8]$             & \pendente{} \\
 Ruído na inserção                      & Real          & $[0{,}00;\ 0{,}20]$  & \pendente{} \\
 Ruído na prioridade                    & Inteiro       & $[1, 12]$            & \pendente{} \\
+$\delta$, expoente de intensificação    & Real (log)    & $[0{,}5;\ 12{,}0]$   & \pendente{} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 O orçamento da campanha foi de \pendente{maxExperiments} avaliações, com
-\pendente{iters} iterações por avaliação. O teste estatístico do \textit{racing}
+\pendente{iters} iterações por avaliação.
+
+A unidade do orçamento é o \textbf{número de iterações}, e não o tempo de execução, porque com
+orçamento em tempo configurações caras completam menos iterações dentro do mesmo limite, e a
+degradação não é uniforme entre elas: o \textit{racing} passaria a comparar configurações que
+receberam quantidades diferentes de busca. A contrapartida precisa ser declarada, e é
+mensurável: iterações iguais \textbf{não} são trabalho igual. Medido na \texttt{VIX\_20232}
+com a mesma semente e $100$ iterações, o custo por avaliação vai de $13$\,s no extremo de
+destruição mínima com $k = 2$ no arrependimento a $168$\,s no extremo de destruição máxima com
+$k = 8$, um \textbf{fator de $13$}. O consumo de processamento por configuração é, portanto,
+muito desigual, e configurações caras não são penalizadas por isso na comparação. A unidade que
+igualaria trabalho de fato seria o número de avaliações da função objetivo, que exigiria
+instrumentar o avaliador, e fica como trabalho futuro.
+
+O teste estatístico do \textit{racing}
 é o de Friedman, escolhido porque as instâncias têm escalas de função objetivo
 muito distintas, o que torna a comparação por ranks dentro de cada bloco a única
 agregação defensável. \pendente{informar $\mu$, \texttt{firstTest} e o número de
@@ -832,8 +869,18 @@ resultados são reportados por instância. A terceira é o regime de operação 
 seleção reativa: com $|\mathcal{O}|$ operadores e período $B$, um bloco fornece
 $B/|\mathcal{O}|$ observações por operador, e o mecanismo só adapta de fato
 quando o orçamento comporta vários blocos com amostra suficiente em cada um.
-\pendente{declarar o regime efetivo na configuração avaliada: número de
-recálculos e amostras por operador por bloco}
+Na configuração avaliada, $|\mathcal{D}| = 16$, $|\mathcal{R}| = 11$ e $B = 100$,
+de modo que cada bloco fornece $100/16 \approx 6{,}3$ observações por operador de
+destruição e $100/11 \approx 9{,}1$ por operador de reparo, amostra suficiente para
+a estimativa de $M_i$. O que varia com o orçamento é o número de blocos: a
+calibração automática executa 200 iterações por avaliação, o que corresponde a duas
+atualizações da distribuição, enquanto a avaliação final executa 740 iterações, ou
+sete atualizações. Como a primeira atualização ocorre na iteração $B = 100$, e as
+16 iterações iniciais são consumidas pelo aquecimento, a distribuição permanece
+uniforme durante metade do horizonte na configuração calibrada e durante cerca de
+$14\%$ dele na configuração avaliada. Os parâmetros são, portanto, calibrados em um
+regime menos adaptativo do que aquele em que são aplicados, e essa assimetria deve
+ser considerada na leitura dos resultados.
 
 \section{Conclusão}
 \label{sec:conclusao}

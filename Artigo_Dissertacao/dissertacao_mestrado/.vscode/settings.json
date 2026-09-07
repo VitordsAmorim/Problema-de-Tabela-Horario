@@ -1,6 +1,6 @@
 {
   // =========================================================================
-  // LaTeX Workshop — configuração local para dissertacao-nomealuno.tex
+  // LaTeX Workshop: configuração local para dissertacao-nomealuno.tex
   //
   // Usa latexmk como compilador (respeita o .latexmkrc) e mantém todos
   // os arquivos auxiliares + PDF dentro da pasta build/.

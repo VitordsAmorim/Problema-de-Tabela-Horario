@@ -1,5 +1,5 @@
 # =========================================================================
-# .latexmkrc — Dissertação de Mestrado (abntex2)
+# .latexmkrc: Dissertação de Mestrado (abntex2)
 #
 # Mantém auxiliares + PDF em build/. Roda bibtex automaticamente.
 # --shell-escape é necessário para converter figuras .eps em pdflatex.
