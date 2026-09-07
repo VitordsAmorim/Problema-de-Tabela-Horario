@@ -7,17 +7,17 @@ histórico de mudanças e referências cruzadas.
 
 Documentos relacionados:
 
-- [`docs/analises.md (seção Auditoria do ALNS)`](analises.md#auditoria-do-alns) — auditoria contra a
+- [`docs/analises.md (seção Auditoria do ALNS)`](analises.md#auditoria-do-alns): auditoria contra a
   literatura (estado anterior às correções; útil como baseline
   histórico).
-- [`timetable/solver/alns.py`](../timetable/solver/alns.py) — código.
-- [`timetable/solver/config.py`](../timetable/solver/config.py) —
+- [`timetable/solver/alns.py`](../timetable/solver/alns.py): código.
+- [`timetable/solver/config.py`](../timetable/solver/config.py):
   parâmetros (dict `PARAMETROS_ALNS`).
-- [`config/experimento.toml`](../config/experimento.toml) — configuração da
+- [`config/experimento.toml`](../config/experimento.toml): configuração da
   execução (variante/modo do ALNS, instâncias; sobreponível por args de CLI
   como `--alns-variante` e `--alns-modo`).
 - [`timetable/experiments/runner.py`](../timetable/experiments/runner.py)
-  — orquestração `(variante × construtivo) → ALNS → comparativo`.
+:   orquestração `(variante × construtivo) → ALNS → comparativo`.
 
 ---
 
@@ -82,28 +82,28 @@ sejam dominadas.
 13. `worst_turno_destroy` · 14. `janelas_professor_destroy` ·
 15. `sobrecarga_professor_destroy` · 16. `optativas_turno_destroy`.
 
-Itens 1–11 reproduzem Kiefer et al. (2017), §3.2; 12–16 são adaptações do projeto
+Itens 1-11 reproduzem Kiefer et al. (2017), §3.2; 12-16 são adaptações do projeto
 (turnos e softs próprias). A família `worst_<soft>_destroy` (6 operadores) está
 **desativada** (comentada em `DESTROY_OPS_DISPONIVEIS`) por redundância de propósito
 com os dedicados; o `worst_curso_turno_destroy` foi **removido**. Cada destrutivo pode
 ser ligado/desligado por `DESTROY_OPS_ATIVOS` (ver §3).
 
 **11 reparos ativos.** Genéricos (escolhem a posição pela FO inteira / arrependimento /
-2 estágios — os de arrependimento, ruído e 2 estágios vêm de Kiefer et al., 2017,
+2 estágios, os de arrependimento, ruído e 2 estágios vêm de Kiefer et al., 2017,
 Algoritmos 4 e 5): `greedy_repair`, `best_insertion_repair`, `regret_repair`,
 `greedy_noise_repair`, `regret_noise_repair`, `2stage_best_repair`,
 `2stage_best_noise_repair`.
 
 > **Nota (2026-07-15):** as variantes `2stage_mean_repair` e
 > `2stage_mean_noise_repair` foram **removidas**. No artigo, best/mean diferem
-> apenas na estimativa da penalidade de capacidade de sala — restrição *soft*
+> apenas na estimativa da penalidade de capacidade de sala: restrição *soft*
 > no CB-CTT, mas **hard** no COMP-UFES; sem essa penalidade, o mean não tem
 > contraparte teórica (a aproximação anterior, custo/η, não alterava nenhuma
 > escolha). Na mesma data, o **estágio 2** dos 2-stage (troca de sala
-> pós-inserção) foi **ativado** — estava inerte por bug. Motivos e impacto no
+> pós-inserção) foi **ativado**: estava inerte por bug. Motivos e impacto no
 > oráculo de regressão: ver CHANGELOG.
 
-**Soft-específicos** (subpacote [`timetable/solver/reparos/`](../timetable/solver/reparos/) —
+**Soft-específicos** (subpacote [`timetable/solver/reparos/`](../timetable/solver/reparos/):
 reinserem cada aula na posição viável que minimiza UMA soft, desempate pela FO; espelho dos
 destrutivos dedicados): `sobrecarga_professor_repair` (soft `sobrecarga_professor`),
 `compactacao_curriculo_repair` (soft `compactacao_curriculo`),
@@ -132,16 +132,16 @@ Dois esquemas disponíveis, controlados por `tamanho_segmento`:
 **Modo de seleção do operador** (`SELECAO_OPERADOR`):
 
 > **Decisão de 2026-08-12 (padrão) + 2026-08-13 (escopo).** O default é
-> **`"selecao_reativa"`**: é *o* mecanismo da versão-base da dissertação — o
+> **`"selecao_reativa"`**: é *o* mecanismo da versão-base da dissertação, o
 > pseudocódigo aprovado com a orientação monta o laço do ALNS em torno dele, não
 > como modo opcional. `"roleta_pesos"` e `"uniforme"` continuam implementados,
 > mas a comparação entre os três está **adiada** e fora do escopo atual
 > (inclusive do irace): ver [`comparacao_modos_selecao.md`](comparacao_modos_selecao.md).
 
-- **`"selecao_reativa"`** (**default — método da dissertação**): probabilidades no estilo do GRASP com α reativo
+- **`"selecao_reativa"`** (**default, método da dissertação**): probabilidades no estilo do GRASP com α reativo
   (Prais & Ribeiro, 2000; adaptação de Souza, 2024), aplicadas à escolha dos
   operadores. Módulo: [`timetable/solver/selecao/selecao_reativa.py`](../timetable/solver/selecao/selecao_reativa.py).
-  - O conjunto de candidatos `A` são os **operadores** — uma distribuição para
+  - O conjunto de candidatos `A` são os **operadores**: uma distribuição para
     destruição e outra para reparo (escolhidos separadamente por iteração).
   - Início uniforme: `Pᵢ = 1/n`. A cada `selecao_reativa_b` (B) iterações, recalcula
     a partir do desempenho do segmento:
@@ -155,12 +155,12 @@ Dois esquemas disponíveis, controlados por `tamanho_segmento`:
     (neutro), evitando probabilidade nula.
   - Parâmetros: `selecao_reativa_b` (B, default 100) e `selecao_reativa_delta`
     (δ, default 2.0).
-- **`"roleta_pesos"`** (*tratamento de comparação — adiado*): roleta proporcional
+- **`"roleta_pesos"`** (*tratamento de comparação, adiado*): roleta proporcional
   ao peso (esquema de pesos adaptativos do ALNS de **Ropke & Pisinger, 2006**;
   também usado no artigo SBPO 2024). Detalhes em §2.3 acima (atualização dos pesos).
-- **`"uniforme"`** (*tratamento de comparação — adiado*): todos os operadores com
+- **`"uniforme"`** (*tratamento de comparação, adiado*): todos os operadores com
   a MESMA probabilidade (`rng.choice`). Os pesos continuam sendo atualizados; muda
-  apenas o critério de ESCOLHA — seria o baseline do comparativo.
+  apenas o critério de ESCOLHA: seria o baseline do comparativo.
 
 ### 2.4 Temperatura inicial
 
@@ -176,7 +176,7 @@ Dois modos, controlados por `temperatura_inicial_modo`:
 
 ### 2.5 Critério de parada
 
-Híbrido — **qualquer** um dispara o break:
+Híbrido, **qualquer** um dispara o break:
 
 - `iters` atingido (limite superior absoluto);
 - `max_iters_sem_melhoria` iterações consecutivas sem melhorar o
@@ -187,7 +187,7 @@ Híbrido — **qualquer** um dispara o break:
 
 ---
 
-## 3. Parâmetros — referência rápida
+## 3. Parâmetros: referência rápida
 
 Editar em [`timetable/solver/config.py`](../timetable/solver/config.py)
 no dict `PARAMETROS_ALNS`.
@@ -198,21 +198,21 @@ no dict `PARAMETROS_ALNS`.
 | `selecao_operador` | `"selecao_reativa"` | **default e método da dissertação**: `"selecao_reativa"` (probabilidades reativas). Alternativas adiadas: `"roleta_pesos"` (roleta por peso adaptativo, Ropke & Pisinger 2006) e `"uniforme"` (chance igual); constante `SELECAO_OPERADOR` |
 | `selecao_reativa_b` | 100 | só no modo `"selecao_reativa"`: nº de iterações entre recálculos das probabilidades (B) |
 | `selecao_reativa_delta` | 2.0 | só no modo `"selecao_reativa"`: expoente δ de `qᵢ=(1/Mᵢ)^δ` (agressividade) |
-| `iters` | 1500 | limite superior de iterações; literatura usa 1k–100k |
-| `fracao_destroy` | 0.18 | fração de aulas destruídas (0.10–0.40) |
+| `iters` | 1500 | limite superior de iterações; literatura usa 1k-100k |
+| `fracao_destroy` | 0.18 | fração de aulas destruídas (0.10-0.40) |
 | `minimo_destroy` | 3 | piso de aulas destruídas por iteração |
 | `temperatura_inicial_modo` | `"auto"` | `"auto"` deriva T₀ da FO inicial; `"fixo"` usa literal |
 | `temperatura_inicial` | 5.0 | usado apenas se modo `"fixo"` |
 | `fracao_piora_inicial` | 0.05 | X em T₀_auto = −X·f₀/ln(0.5) |
-| `taxa_resfriamento` | 0.97 | geométrica por iteração (0.95–0.999) |
+| `taxa_resfriamento` | 0.97 | geométrica por iteração (0.95-0.999) |
 | `temperatura_minima` | 0.05 | piso do resfriamento |
 | `penalidade_nao_alocada` | 1000.0 | peso por aula fora da solução |
 | `reaction_factor` | 0.20 | α na atualização adaptativa (R&P usa 0.1) |
 | `tamanho_segmento` | 100 | 0 = EMA por iteração; >0 = R&P clássico |
-| `reward_best` | 8.0 | σ₁ — melhorou o best global |
-| `reward_improve` | 4.0 | σ₂ — melhorou a corrente |
-| `reward_accept` | 1.5 | σ₃ — aceito sem melhoria |
-| `reward_reject` | 0.5 | σ₄ — rejeitado (R&P canônico usa 0) |
+| `reward_best` | 8.0 | σ₁, melhorou o best global |
+| `reward_improve` | 4.0 | σ₂, melhorou a corrente |
+| `reward_accept` | 1.5 | σ₃, aceito sem melhoria |
+| `reward_reject` | 0.5 | σ₄, rejeitado (R&P canônico usa 0) |
 | `peso_minimo` | 0.0 | piso de peso por operador (0.0 = fiel ao artigo; operadores sem score decaem a ~0) |
 | `max_iters_sem_melhoria` | 500 | parada por estagnação; `None` desliga |
 | `tempo_max_s` | `None` | orçamento de tempo (s); `None` desliga |
@@ -235,7 +235,7 @@ variante = "proposto"   # "proposto" (ALNS do projeto, 16 destrutivos; alias "at
 modo     = "unico"      # "todos" | "focado" | "unico"
 ```
 
-Em [`timetable/solver/config.py`](../timetable/solver/config.py) (constantes / dict `PARAMETROS_ALNS` — sobreponíveis pela tabela `[parametros.alns]` do TOML):
+Em [`timetable/solver/config.py`](../timetable/solver/config.py) (constantes / dict `PARAMETROS_ALNS`, sobreponíveis pela tabela `[parametros.alns]` do TOML):
 
 ```python
 DESTROY_OPS_ATIVOS = None         # None = todos os 16; ou lista de nomes p/ subconjunto
@@ -254,7 +254,7 @@ python -m timetable.cli --alns-variante proposto --alns-modo unico   # CLI sobre
 > **Atenção (mudança de comportamento, 2026-07-15):** o runner antigo omitia
 > várias chaves de `PARAMETROS_ALNS` ao chamar `alns_search` (`reheat_*`,
 > `usar_scores_kiefer`, `penalidade_adaptativa`, `destroy_limit_decrescente`,
-> `normalizar_pesos_por_tempo`, `repair_*`) — elas rodavam com defaults
+> `normalizar_pesos_por_tempo`, `repair_*`), elas rodavam com defaults
 > `False`. Agora todas as chaves do dict são honradas; para reproduzir um run
 > antigo, desligue essas chaves via `[parametros.alns]`.
 
@@ -263,7 +263,7 @@ Com a variante `"proposto"`, cada instância gera também
 destrutivo: `chamadas, aceitos, melhorias, taxa_melhora_pct, ganho_fo_total,
 ganho_fo_medio, peso_final`. O **espelho por reparo** é gravado em
 `outputs/analises/reparos/<instancia>__reparos.csv` (mesmas colunas; uma linha
-por reparo — genéricos e soft-específicos), permitindo comparar empiricamente os
+por reparo: genéricos e soft-específicos), permitindo comparar empiricamente os
 dois grupos. Gerados por `timetable/experiments/destrutivos_stats.py` e
 `timetable/experiments/reparos_stats.py`.
 
@@ -283,14 +283,14 @@ viabilidade (`hard_ok=True`) → menos `nao_alocadas` → menor `FO`.
 > **Nota (15/07/2026):** os exports em Excel de log/comparativo
 > (`comparativo_instancias.xlsx`, `experimento.xlsx`,
 > `comparativo_alns_metodos.xlsx`, `avaliacao_operadores.xlsx`,
-> `alns_metricas*.xlsx`) foram **removidos** na limpeza de artefatos —
+> `alns_metricas*.xlsx`) foram **removidos** na limpeza de artefatos:
 > eram saídas não consumidas. As saídas por execução do ALNS hoje são:
 
-- `outputs/logs/runs/<inst>.json` — resumo da execução (FO, ganho,
+- `outputs/logs/runs/<inst>.json`: resumo da execução (FO, ganho,
   iterações, aceitos, melhorias do best, tempo, por variante × construtivo).
 - `outputs/analises/destrutivos/<inst>__destrutivos.csv` e
-  `outputs/analises/reparos/<inst>__reparos.csv` — eficiência por operador.
-- `outputs/instancias/<inst>/pos_alns/01_horarios.xlsx` + PDFs — solução
+  `outputs/analises/reparos/<inst>__reparos.csv`: eficiência por operador.
+- `outputs/instancias/<inst>/pos_alns/01_horarios.xlsx` + PDFs: solução
   pós-ALNS para inspeção visual.
 
 ---

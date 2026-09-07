@@ -1,4 +1,4 @@
-# Os 11 operadores de reparo — pseudocódigo, fluxogramas e exemplos
+# Os 11 operadores de reparo: pseudocódigo, fluxogramas e exemplos
 
 Complemento do [README.md](README.md). Para cada operador: pseudocódigo fiel
 ao código (`timetable/solver/alns.py` e `timetable/solver/reparos/soft.py`),
@@ -6,8 +6,8 @@ fluxograma quando o fluxo difere do esqueleto comum, e dois exemplos numéricos.
 
 **Cenário-base dos exemplos** (no espírito da `toy_UFES`): professores **P1**
 e **P2**; cursos **Prog** e **Calc** (aulas Prog#1, Calc#2, …); salas **S1** e
-**S2**; dias **seg–sex**; períodos **1–6** por dia (nos exemplos, 1–2 = manhã,
-3–4 = tarde, 5–6 = noite; "seg P1" = segunda, 1º período). Pesos soft da toy:
+**S2**; dias **seg-sex**; períodos **1-6** por dia (nos exemplos, 1-2 = manhã,
+3-4 = tarde, 5-6 = noite; "seg P1" = segunda, 1º período). Pesos soft da toy:
 `compactacao_curriculo` = 1, `estabilidade_sala` = 2, `optativas_turno` = 1,
 `estabilidade_horario` = 1, `janelas_professor` = 3, `sobrecarga_professor` = 4.
 Com esses pesos, **p̂max = 5 × (2 + 1 + 1) = 20** (função `estimar_p_max`) e a
@@ -15,7 +15,7 @@ amplitude do ruído dos operadores *noise* é **μ·p̂max = 0,04 × 20 = ±0,8*
 Parâmetros vigentes: k = 5 (regret), μ = 0,04, ν = 6.
 
 Em todos os operadores, aula sem vaga viável fica **pendente** (penalidade
-1000 por aula no score de aceitação — ver README).
+1000 por aula no score de aceitação: ver README).
 
 ---
 
@@ -24,7 +24,7 @@ Em todos os operadores, aula sem vaga viável fica **pendente** (penalidade
 ### 1.1 `greedy_repair`
 
 O único reparo que **não calcula custo nenhum**: pega a primeira vaga viável.
-Rápido, impreciso — serve de "linha de base" barata na roleta.
+Rápido, impreciso: serve de "linha de base" barata na roleta.
 
 ```text
 Entrada: solução parcial S, pendentes P, domínios dom
@@ -41,7 +41,7 @@ Entrada: solução parcial S, pendentes P, domínios dom
 
 **Exemplo 1 (simples).** Prog#1 tem 3 vagas viáveis, nesta ordem:
 (seg P1, S1, P1), (ter P1, S2, P1), (qua P3, S1, P1). O greedy aloca na
-**primeira** — seg P1, S1 — mesmo que ter P1 encostasse em outra aula de P1 e
+**primeira:** seg P1, S1, mesmo que ter P1 encostasse em outra aula de P1 e
 custasse menos. Nenhuma FO é avaliada.
 
 **Exemplo 2 (por que "mais difícil primeiro").** Pendentes: Prog#3 (domínio
@@ -49,7 +49,7 @@ com só 2 posições: seg P1 em S1 ou S2) e Calc#1 (8 posições, incluindo seg 
 em S1 e S2). A ordenação do passo 1 põe Prog#3 antes (2 < 8): ela ocupa
 seg P1/S1 e Calc#1 vai para qualquer uma das suas outras opções. Se a ordem
 fosse invertida e Calc#1 pegasse seg P1/S1 e outra aula ocupasse seg P1/S2,
-Prog#3 ficaria **pendente** (+1000 no score) — a ordem protege as aulas
+Prog#3 ficaria **pendente** (+1000 no score): a ordem protege as aulas
 restritas.
 
 ### 1.2 `best_insertion_repair`
@@ -80,7 +80,7 @@ P1), qua P3 em +2 (sala extra para o curso, peso 2). Escolhe **ter P1**.
 (qua P2, S1, P1) e (seg P3, S2, P1). A chave de desempate compara **horário
 antes do dia**: (horário 2, dia qua, S1, P1) < (horário 3, dia seg, S2, P1)
 porque 2 < 3 → vence **qua P2**, ainda que seg venha antes na semana. Sem
-essa regra, o vencedor dependeria da ordem de varredura — com ela, a mesma
+essa regra, o vencedor dependeria da ordem de varredura: com ela, a mesma
 entrada sempre produz a mesma saída (reprodutibilidade).
 
 ### 1.3 `greedy_noise_repair`
@@ -115,7 +115,7 @@ flowchart TD
 ```
 
 **Exemplo 1 (simples).** Na toy, amplitude = ±0,8. Vagas com custos reais
-10,0 e 10,3: após o ruído, a de 10,3 pode ficar com 9,6 e "vencer" — o ALNS
+10,0 e 10,3: após o ruído, a de 10,3 pode ficar com 9,6 e "vencer", o ALNS
 explora um caminho que o guloso puro nunca visitaria. Uma vaga de custo 25
 continua **nunca** sendo escolhida (25 − 0,8 ≫ 10 + 0,8): o ruído só decide
 quase-empates.
@@ -123,7 +123,7 @@ quase-empates.
 **Exemplo 2 (destravando empates estruturais).** Calc#2 tem 5 vagas viáveis,
 todas com custo real 0 (nenhuma soft é afetada). O `best_insertion` escolheria
 **sempre a mesma** (regra fixa de desempate); com ruído, o argmin é sorteado
-quase uniformemente entre as 5 — a cada iteração do ALNS a candidata gerada é
+quase uniformemente entre as 5: a cada iteração do ALNS a candidata gerada é
 outra, que é exatamente o tipo de diversificação que o Simulated Annealing
 precisa para não repetir soluções.
 
@@ -175,7 +175,7 @@ perder a vaga de custo 0 custaria caro.
 **Exemplo 2 (a aula com MENOS vagas ganha por causa do p̂max).** Na toy,
 p̂max = 20, k = 5. Aula A tem só **2 vagas**, custos 1 e 9 → regret =
 (9−1) + 20 + 20 + 20 = **68** (3 vagas faltantes). Aula B tem 5 vagas, custos
-0, 4, 5, 6, 9 → regret = 4+5+6+9 = **24**. A vence — mesmo com custos "piores",
+0, 4, 5, 6, 9 → regret = 4+5+6+9 = **24**. A vence, mesmo com custos "piores",
 ter poucas opções é tratado como urgência: se A esperar e alguém ocupar sua
 vaga de custo 1, pode sobrar só a de 9 (ou nenhuma). É o preenchimento com
 p̂max que codifica essa urgência.
@@ -183,7 +183,7 @@ p̂max que codifica essa urgência.
 ### 2.2 `regret_noise_repair`
 
 O mesmo algoritmo do `regret_repair` com uma única mudança: no passo 5, cada
-custo recebe **antes da ordenação** o ruído Uniforme(−μ·p̂max, +μ·p̂max) — o
+custo recebe **antes da ordenação** o ruído Uniforme(−μ·p̂max, +μ·p̂max), o
 mesmo do `greedy_noise`. O ruído afeta **dois** níveis: (a) qual vaga é "a
 melhor" de cada aula; (b) o valor do regret e, portanto, **a ordem em que as
 aulas entram**.
@@ -195,7 +195,7 @@ aulas entram**.
 ```
 
 **Exemplo 1 (ordem de inserção muda).** Aulas com regrets reais 12,1 e 12,4:
-com ruído ±0,8 em cada custo, ora uma entra primeiro, ora a outra — e quem
+com ruído ±0,8 em cada custo, ora uma entra primeiro, ora a outra, e quem
 entra primeiro pode ocupar a vaga que a outra queria, gerando soluções finais
 diferentes a cada chamada.
 
@@ -203,7 +203,7 @@ diferentes a cada chamada.
 3,0 e 3,1: com ruído, a vaga de 3,1 às vezes aparece como a mais barata
 (3,1 − 0,7 = 2,4 < 3,0 + 0,2). Nesse sorteio a aula é inserida na **outra**
 vaga e o seu regret também muda (a diferença 2º−1º é recalculada com os
-valores ruidosos) — diversificação dupla com um único mecanismo.
+valores ruidosos): diversificação dupla com um único mecanismo.
 
 ---
 
@@ -238,7 +238,7 @@ Entrada: S, P, dom, avaliador, rng
 8.      A ← posições do domínio com o MESMO (dia, horário) de t e sala ≠ r
 9.      se A = ∅: continue
 10.     f_atual ← FO(S);  desalocar a       ▷ checagem hard com a aula FORA
-                                            ▷ (evita autoconflito — o bug antigo)
+                                            ▷ (evita autoconflito, o bug antigo)
 11.     para cada alternativa r' ∈ A que passa nas hard:
 12.         alocar a em (t, r', p);  f' ← FO(S);  desalocar a
 13.         guardar r' se f' é o menor e f' < f_atual
@@ -259,15 +259,15 @@ flowchart TD
     G --> H
 ```
 
-**Exemplo 1 (simples — efeito do SD).** Pendentes: Prog#2, cujo domínio só
+**Exemplo 1 (simples: efeito do SD).** Pendentes: Prog#2, cujo domínio só
 tem **1 período** ainda com sala livre (SD = −1), e Calc#3, com 12 períodos
 livres (SD = −12). Ordenação decrescente: −1 > −12 → Prog#2 (a "sufocada")
 entra primeiro e garante seu único período; Calc#3, flexível, escolhe depois
 entre as 12 opções a de menor custo.
 
-**Exemplo 2 (interessante — estágio 2 melhorando `estabilidade_sala`).**
+**Exemplo 2 (interessante: estágio 2 melhorando `estabilidade_sala`).**
 No estágio 1 (ordem SD), Prog#3 entrou cedo, quando nenhuma outra aula de
-Prog estava alocada — ter P2 em S1 e em S2 custavam o mesmo, e ela ficou em
+Prog estava alocada, ter P2 em S1 e em S2 custavam o mesmo, e ela ficou em
 **S2**. Depois entraram Prog#1 (seg P1, S1) e Prog#2 (ter P1, S1): agora o
 curso Prog usa **duas** salas (S1 e S2), pagando 2 na soft
 `estabilidade_sala` (peso toy 2). No estágio 2, ao examinar Prog#3: S1 está
@@ -297,7 +297,7 @@ vira uma tendência, não uma lei.
 custo real 4,0 (ter P1) e 4,5 (qua P3). Ruído ±0,8: às vezes qua P3 "vence"
 (4,5 − 0,6 = 3,9 < 4,0 + 0,3). Se a escolha ruidosa deixar Prog#1 numa sala
 diferente da do resto do curso, o **estágio 2** (determinístico) ainda pode
-corrigir a sala no mesmo dia/horário — ruído para explorar, refinamento para
+corrigir a sala no mesmo dia/horário: ruído para explorar, refinamento para
 não pagar caro à toa.
 
 ---
@@ -324,7 +324,7 @@ Entrada: S, P, dom, avaliador, soft_alvo
 8.          chave ← (custos_por_soft[soft_alvo], FO_total)   ▷ ordem lexicográfica
 9.      alocar a na vaga de MENOR chave
             ▷ 1º critério: menor custo da soft-alvo (já ponderado pelo peso)
-            ▷ 2º critério (empate): menor FO total — não piora o resto à toa
+            ▷ 2º critério (empate): menor FO total, não piora o resto à toa
 10. devolver S
 ```
 
@@ -344,12 +344,12 @@ A soft penaliza aula isolada (sem vizinha adjacente) no dia do currículo.
 **Exemplo:** o currículo CC1 tem aulas em ter P1 e ter P2. Reinserindo
 Calc#2: vaga ter P3 → encosta no bloco, custo da soft 0; vaga ter P5 → aula
 isolada, custo 1. Escolhe **ter P3** (e o dia do currículo vira um bloco
-P1–P2–P3, sem buracos).
+P1-P2-P3, sem buracos).
 
 ### 4.3 `janelas_professor_repair` (soft-alvo: `janelas_professor`, v3, peso toy 3)
 
 A v3 penaliza aula isolada do professor no dia, **isentando** o dia com uma
-única aula. **Exemplo:** P2 dá aulas em qui P1 e qui P3 — ambas isoladas
+única aula. **Exemplo:** P2 dá aulas em qui P1 e qui P3, ambas isoladas
 (buraco em P2), custo atual da soft = 2 × 3 = 6. Reinserindo a pendente de
 P2: vaga qui P2 → as três aulas ficam adjacentes, custo da soft cai para 0;
 vaga sex P1 → o dia de 1 aula é isento (não soma nada), mas as duas de quinta
@@ -360,7 +360,7 @@ continuam isoladas: custo permanece 6. Escolhe **qui P2** (fecha o buraco).
 A soft penaliza disciplina apenas-optativa alocada fora do turno do seu
 currículo. **Exemplo:** optativa de um currículo **noturno** está pendente.
 Vaga qua P5 (noite): custo da soft 0; vaga qua P2 (manhã): custo 1. Entra em
-**qua P5** — desde que hard-viável (sala livre, professor disponível); se só
+**qua P5:** desde que hard-viável (sala livre, professor disponível); se só
 houver vaga viável fora do turno, o operador ainda insere (melhor pagar 1 na
 soft do que 1000 por aula pendente) na vaga de menor FO total.
 

@@ -11,7 +11,7 @@ de horário acadêmico (Curriculum-Based Course Timetabling, CB-CTT).
 
 > Escopo: avaliar **conformidade metodológica** e **justificativa dos
 > parâmetros**, sinalizando lacunas em relação à literatura. Não inclui
-> reescrita de código — apenas o diagnóstico.
+> reescrita de código: apenas o diagnóstico.
 
 ---
 
@@ -70,7 +70,7 @@ Há ainda **pontos sólidos** que devem ser preservados:
 | Operador na literatura | Implementado? | Comentário |
 |---|---|---|
 | Random destroy / removal | ✅ `_random_destroy` | OK |
-| Worst destroy / worst removal | ✅ `_worst_destroy` (com amostragem) | amostra muito pequena (12) — ver §3.7 |
+| Worst destroy / worst removal | ✅ `_worst_destroy` (com amostragem) | amostra muito pequena (12), ver §3.7 |
 | **Shaw / related removal** | ❌ | **ausência relevante**; ver §3.3 |
 | Cluster removal (por grupo) | ❌ | opcional |
 | History-based removal | ❌ | opcional |
@@ -80,7 +80,7 @@ Há ainda **pontos sólidos** que devem ser preservados:
 | Noised greedy / noised regret | ❌ | recomendado na literatura para diversificação |
 
 O operador `unassigned_focused_destroy` (l. 457-506) é uma adaptação do
-projeto para problemas com aulas não alocadas — não é exatamente um dos
+projeto para problemas com aulas não alocadas: não é exatamente um dos
 operadores canônicos do R&P, mas é defensável e útil aqui dado que o
 construtivo pode terminar com aulas pendentes. Vale documentar essa
 escolha na dissertação como contribuição metodológica menor.
@@ -113,13 +113,13 @@ operador.peso = max(peso_minimo,
 ```
 
 **Efeito prático.** Com `r = 0.20`, a meia-vida de uma recompensa é
-≈ 3 iterações — o peso oscila muito mais do que a literatura prevê. Em
+≈ 3 iterações: o peso oscila muito mais do que a literatura prevê. Em
 problemas pequenos (200 iterações), isso amplifica ruído. Em problemas
 maiores, dificulta a interpretação experimental de qual operador "ganhou".
 
 **Sugestão.** Migrar para segmentação clássica (sugerido: 100 iterações
-por segmento), o que dá ~2 atualizações no regime atual de 200 iters
-— já é um indício de que `iters` precisa subir junto (§3.6).
+por segmento), o que dá ~2 atualizações no regime atual de 200 iters,
+já é um indício de que `iters` precisa subir junto (§3.6).
 
 #### 3.2 Falta de operador *regret-k*
 
@@ -214,16 +214,16 @@ revertê-las em caso de rejeição.
 
 | Parâmetro | Valor atual | Faixa típica na literatura | Justificativa observada | Recomendação |
 |---|---|---|---|---|
-| `iters` | 200 | 1.000–100.000 (ALNS de CB-CTT roda em milhares) | baseline curto | subir para 5k+ ou usar critério híbrido |
-| `fracao_destroy` | 0.18 | 0.10–0.40 | dentro da faixa | manter; calibrar via tuner |
-| `minimo_destroy` | 3 | 2–5 | razoável | manter |
-| `temperatura_inicial` | 5.0 | calibrar p/ aceitar 5–10% de piora c/ p ≈ 0.5 | arbitrário | derivar de `f(s₀)` |
-| `taxa_resfriamento` | 0.97 | 0.99–0.9999 (lento), 0.95–0.99 (rápido) | dentro da faixa | manter; pareou bem com `iters` curto |
+| `iters` | 200 | 1.000-100.000 (ALNS de CB-CTT roda em milhares) | baseline curto | subir para 5k+ ou usar critério híbrido |
+| `fracao_destroy` | 0.18 | 0.10-0.40 | dentro da faixa | manter; calibrar via tuner |
+| `minimo_destroy` | 3 | 2-5 | razoável | manter |
+| `temperatura_inicial` | 5.0 | calibrar p/ aceitar 5-10% de piora c/ p ≈ 0.5 | arbitrário | derivar de `f(s₀)` |
+| `taxa_resfriamento` | 0.97 | 0.99-0.9999 (lento), 0.95-0.99 (rápido) | dentro da faixa | manter; pareou bem com `iters` curto |
 | `temperatura_minima` | 0.05 | depende da FO | absoluto | escalar com `f(s₀)` |
 | `penalidade_nao_alocada` | 1000.0 | >> max(FO) p/ dominar | razoável | manter |
-| `reaction_factor` | 0.20 | 0.1–0.3 (R&P usa 0.1) | dentro da faixa | manter |
+| `reaction_factor` | 0.20 | 0.1-0.3 (R&P usa 0.1) | dentro da faixa | manter |
 | `reward_best / improve / accept / reject` | 8 / 4 / 1.5 / 0.5 | 33 / 13 / 9 / 0 (R&P) | aproximadamente proporcional, mas reject ≠ 0 | zerar reject ou justificar |
-| `peso_minimo` | 0.2 | comum 0.05–0.2 | razoável | manter |
+| `peso_minimo` | 0.2 | comum 0.05-0.2 | razoável | manter |
 | `worst_sample_size` | 12 | proporcional a N | muito baixo | `min(64, max(12, N//8))` |
 
 ---
@@ -259,7 +259,7 @@ revertê-las em caso de rejeição.
 Para calibrar `PARAMETROS_ALNS` de modo metodologicamente defensável,
 em ordem de adequação ao tipo de espaço e ao orçamento de tempo:
 
-#### 6.1 Recomendado — irace (R)
+#### 6.1 Recomendado, irace (R)
 - **Referência:** López-Ibáñez et al. (2016), *Operations Research Perspectives* 3.
 - **Por quê:** padrão-ouro para configuração automática de
   metaheurísticas; baseia-se em *F-Race* (testes de Friedman para
@@ -268,10 +268,10 @@ em ordem de adequação ao tipo de espaço e ao orçamento de tempo:
 - **Insumos:** `parameters.txt` (definição do espaço), `scenario.txt`
   (orçamento, target runner, instâncias de treino), `target-runner.sh`
   (script Python que roda 1 instância com 1 configuração).
-- **Custo:** ~1.000–10.000 execuções do solver com instâncias
+- **Custo:** ~1.000-10.000 execuções do solver com instâncias
   reduzidas/representativas.
 
-#### 6.2 Alternativa Python — Optuna (TPE)
+#### 6.2 Alternativa Python, Optuna (TPE)
 - **Referência:** Akiba et al. (2019), *KDD*.
 - **Por quê:** otimização bayesiana com *Tree-structured Parzen
   Estimator*; nativo Python, integra trivialmente ao pipeline
@@ -279,24 +279,24 @@ em ordem de adequação ao tipo de espaço e ao orçamento de tempo:
   prontos via `optuna-dashboard`.
 - **Custo:** centenas de ensaios; bom *trade-off* qualidade × esforço.
 
-#### 6.3 Alternativa robusta para muitos parâmetros — SMAC3
+#### 6.3 Alternativa robusta para muitos parâmetros, SMAC3
 - **Referência:** Lindauer et al. (2022), *JMLR* 23.
 - **Por quê:** *Sequential Model-Based Algorithm Configuration*
   baseado em random forest. Maduro em ML/OR.
 - **Custo:** comparável ao irace; curva de aprendizado maior.
 
-#### 6.4 Análise de sensibilidade antes do tuning — DoE
+#### 6.4 Análise de sensibilidade antes do tuning: DoE
 - **Plackett-Burman / Fractional Factorial** (Montgomery, *Design and
   Analysis of Experiments*) para identificar **quais parâmetros importam**
   com poucas execuções, antes de tunar os relevantes.
 - **ANOVA** sobre os resultados, com efeitos principais e interações de
   2ª ordem.
-- **Custo:** ~12–32 execuções para 7–8 parâmetros (PB).
-- **Recomendado** como passo zero — restringe o espaço para o tuner.
+- **Custo:** ~12-32 execuções para 7-8 parâmetros (PB).
+- **Recomendado** como passo zero: restringe o espaço para o tuner.
 
 #### 6.5 Caminho mínimo viável (notebook exploratório)
-- Latin Hypercube Sampling de 50–100 pontos no espaço de parâmetros.
-- Rodar cada ponto em 3–5 instâncias com 3 seeds.
+- Latin Hypercube Sampling de 50-100 pontos no espaço de parâmetros.
+- Rodar cada ponto em 3-5 instâncias com 3 seeds.
 - Análise por regressão (random forest com feature importance) +
   parallel coordinates plot.
 - Útil para "primeira passada" antes de irace/Optuna.
@@ -315,22 +315,22 @@ Reportar para cada configuração:
 
 - Ropke, S.; Pisinger, D. (2006). *An Adaptive Large Neighborhood
   Search Heuristic for the Pickup and Delivery Problem with Time
-  Windows.* Transportation Science 40(4): 455–472.
+  Windows.* Transportation Science 40(4): 455-472.
 - Pisinger, D.; Ropke, S. (2007). *A general heuristic for vehicle
-  routing problems.* Computers & OR 34: 2403–2435.
+  routing problems.* Computers & OR 34: 2403-2435.
 - Pisinger, D.; Ropke, S. (2019). *Large Neighborhood Search.* In:
   *Handbook of Metaheuristics*, 3rd ed., Springer.
 - Shaw, P. (1997). *A new local search algorithm providing high
   quality solutions to vehicle routing problems.* Technical report,
   University of Strathclyde.
 - Kirkpatrick, S.; Gelatt, C. D.; Vecchi, M. P. (1983). *Optimization
-  by Simulated Annealing.* Science 220: 671–680.
+  by Simulated Annealing.* Science 220: 671-680.
 - Lü, Z.; Hao, J.-K. (2010). *Adaptive Tabu Search for course
   timetabling.* European Journal of Operational Research 200:
-  235–244. (referência forte para CB-CTT).
+  235-244. (referência forte para CB-CTT).
 - López-Ibáñez, M. et al. (2016). *The irace package: Iterated racing
   for automatic algorithm configuration.* Operations Research
-  Perspectives 3: 43–58.
+  Perspectives 3: 43-58.
 - Akiba, T. et al. (2019). *Optuna: A Next-generation Hyperparameter
   Optimization Framework.* KDD '19.
 - Lindauer, M. et al. (2022). *SMAC3: A Versatile Bayesian Optimization
@@ -344,13 +344,13 @@ Reportar para cada configuração:
 
 > Resumo do diagnóstico da inviabilidade estrutural de `VIX_20232` (4 aulas
 > não-alocadas) e `VIX_20241` (6 não-alocadas). Complementa a nota do
-> `CHANGELOG` ("Instâncias VIX — falhas estruturais de alocação").
+> `CHANGELOG` ("Instâncias VIX, falhas estruturais de alocação").
 
 ### Método do diagnóstico
 
 Para cada instância: parsing (`load_ctt`), expansão das aulas (`expandir_aulas`)
 e construção dos domínios sob restrições fortes (`domain.dominios`); em seguida,
-verificação de **conflitos entre as aulas-fixas** (RFt5) — pares de aulas fixadas
+verificação de **conflitos entre as aulas-fixas** (RFt5), pares de aulas fixadas
 no mesmo horário que compartilham professor (choque de RFt2) ou sala (choque de
 RFt3). Reproduzível a partir da raiz do projeto com o parser/domínio do próprio
 código (nenhuma dependência do solver).
@@ -360,10 +360,10 @@ código (nenhuma dependência do solver).
 O construtivo aciona a **explosão** uma vez por aula que não
 cabe, mas obtém **0 sucessos** (profundidade ilimitada). O motivo: as aulas
 envolvidas são **fixas** (RFt5) e estão pré-fixadas em **conflito direto** entre
-si — não há como movê-las nem abrir espaço. O número de conflitos coincide
+si, não há como movê-las nem abrir espaço. O número de conflitos coincide
 exatamente com o número de aulas não-alocadas observado na execução.
 
-#### VIX_20232 — 4 não-alocadas (21 aulas fixas)
+#### VIX_20232: 4 não-alocadas (21 aulas fixas)
 
 Quatro conflitos embutidos nas aulas-fixas:
 
@@ -376,11 +376,11 @@ Quatro conflitos embutidos nas aulas-fixas:
 
 → 2 (professor) + 2 (sala) = **4 aulas impossíveis de coexistir** = as 4 não-alocadas.
 
-#### VIX_20241 — 6 não-alocadas (35 aulas fixas)
+#### VIX_20241: 6 não-alocadas (35 aulas fixas)
 
 Seis conflitos de professor embutidos nas aulas-fixas (as colisões de "sala" ali
-são sobre aulas-fixas **sem sala definida** — a sala é atribuída livremente pelo
-solver — portanto não são o gargalo; o gargalo binding é o professor):
+são sobre aulas-fixas **sem sala definida**, a sala é atribuída livremente pelo
+solver, portanto não são o gargalo; o gargalo binding é o professor):
 
 | Restrição | Professor | Horário (dia, período) | Aulas fixadas em choque | Excesso |
 |---|---|---|---|---|
@@ -398,7 +398,7 @@ Os "professores" em conflito são **placeholders de departamento** (DPTELE =
 Elétrica, DPTMAT = Matemática), e não docentes individuais. Como o modelo aplica
 RFt2 ("aulas do mesmo professor não podem sobrepor") a esse placeholder, **duas
 disciplinas distintas de um mesmo departamento fixadas no mesmo horário** viram
-um choque de professor — mesmo que, na realidade, sejam lecionadas por docentes
+um choque de professor: mesmo que, na realidade, sejam lecionadas por docentes
 diferentes. Ou seja, parte da inviabilidade é um **artefato de modelagem**
 (departamento tratado como um único professor), não necessariamente um erro de
 horário real.
@@ -414,23 +414,23 @@ soluções C++). A verificação foi feita sobre a própria instância, e o resu
 
 - A instância **nomeia docentes individuais** para a maioria das disciplinas
   (ex.: ANDRE, BOERES, GIOVANNI, ROSANE, RODOLFO, ZAMBOM…). Os placeholders
-  `DPTELE`/`DPTMAT`/`DPTFIS`/`DPSEST` são usados só para um **subconjunto** — ou
+  `DPTELE`/`DPTMAT`/`DPTFIS`/`DPSEST` são usados só para um **subconjunto**: ou
   seja, o departamento é uma abstração deliberada quando o docente não foi
   especificado.
 - Cada placeholder "leciona" muitas aulas: **DPTELE = 11** (VIX_20232);
-  **DPTMAT = 16** e **DPTELE = 15** (VIX_20241) — impossível para um único
+  **DPTMAT = 16** e **DPTELE = 15** (VIX_20241), impossível para um único
   docente. Isso confirma quantitativamente que são **agregados de departamento**,
   não pessoas.
 - As disciplinas em choque são **cursos distintos** sob o mesmo departamento
   (DAC×SEMB1, FISEX×AMSD, CALC1_EC×CALC4_EC…). Aplicar RFt2 (mesmo docente não
-  sobrepõe) a elas trata o departamento inteiro como um professor só — o que
+  sobrepõe) a elas trata o departamento inteiro como um professor só: o que
   quase certamente **não corresponde a um choque real** (o departamento tem vários
   docentes).
 
 **(b) Choques de SALA = conflito genuíno de dados (2 dos 10, só VIX_20232).**
-ALGLIN (DPTMAT) e CELE2 (DPTELE) — cursos de **departamentos diferentes** — estão
+ALGLIN (DPTMAT) e CELE2 (DPTELE) (cursos de **departamentos diferentes**) estão
 fixados na **mesma Sala201, no mesmo horário**, em dois dias. Isso é uma **dupla
-reserva de sala real** (RFt3): independe de docente e não é artefato — é um erro
+reserva de sala real** (RFt3): independe de docente e não é artefato, é um erro
 nos dados das aulas-fixas que precisa ser corrigido.
 
 **Conclusão:** dos 10 choques, **8 são artefato de modelagem** (departamento
@@ -440,14 +440,14 @@ Ambos são corrigíveis; nenhum indica limitação do algoritmo.
 ### Saídas metodológicas (para a dissertação)
 
 1. **Corrigir os dados das aulas-fixas** de VIX_20232/20241 (remover os choques
-   de horário) — se forem erros de digitação/coleta.
+   de horário): se forem erros de digitação/coleta.
 2. **Refinar o modelo de professor:** não aplicar RFt2 entre disciplinas distintas
    que compartilham apenas um placeholder de departamento; usar o docente real
    quando houver, ou marcar o placeholder como "não-exclusivo".
 3. **Relaxar RFt5 (aulas-fixas)** apenas para as aulas em conflito, permitindo ao
    solver reposicioná-las.
 4. **Reportar como inviável** sob a formulação atual, com esta análise como
-   justificativa — é um resultado legítimo (a explosão com profundidade
+   justificativa: é um resultado legítimo (a explosão com profundidade
    ilimitada acionou N vezes e obteve 0 sucessos porque o conflito está nos dados).
 
 Recomendação: seguir com (2) e/ou (1); ambas transformam VIX em instâncias
@@ -462,7 +462,7 @@ Resultado: **ambas as VIX agora são viáveis** (VIX_20232: 65/65 aulas alocadas
 hard_ok=True; VIX_20241: 79/79, hard_ok=True). As instâncias ALG/toy **não têm
 placeholders de departamento** e não foram tocadas.
 
-**(1) Professores sintéticos (artefato de modelagem — os 8 choques de professor).**
+**(1) Professores sintéticos (artefato de modelagem: os 8 choques de professor).**
 Cada disciplina cujo professor era um placeholder de departamento recebeu um
 docente **único e rastreável**, numerado por departamento e por instância:
 `DPTMAT` → `DPTMAT_prof_01`, `DPTMAT_prof_02`, …; idem `DPTELE`, `DPTFIS`,
@@ -471,7 +471,7 @@ disciplinas distintas que só compartilhavam o rótulo do departamento. Alterado
 apenas o campo de professor na seção `CURSOS:` (11 disciplinas em VIX_20232, 16
 em VIX_20241; renomeação determinística, sequencial na ordem do arquivo).
 
-**(2) Sala201 (erro de dado real — os 2 choques de sala, só VIX_20232).**
+**(2) Sala201 (erro de dado real: os 2 choques de sala, só VIX_20232).**
 `ALGLIN` e `CELE2` estavam **fixadas na mesma Sala201, no mesmo horário** (dias 1
 e 3, período 0). Removeu-se a **fixação de sala** dessas 4 entradas em
 `AULAS_FIXAS:` (mantendo o horário fixo); o solver passa a escolher salas livres.
@@ -479,7 +479,7 @@ As demais fixações em Sala201 (FIS1, CALC2_EC, DAC), em horários distintos, f
 preservadas.
 
 > Nota de reprodutibilidade: quem usar versões antigas dessas instâncias verá 4/6
-> aulas não-alocadas — é o estado *pré-correção*. As instâncias corrigidas estão
+> aulas não-alocadas, é o estado *pré-correção*. As instâncias corrigidas estão
 > versionadas no repositório.
 
 ## Nota sobre a análise de sensibilidade do ALNS (a fazer)
@@ -498,7 +498,7 @@ projeto na dissertação:
 
 - **Justifica o portfólio de operadores.** Mostrar a deterioração da FO ao
   remover cada um dos **16 destrutivos** e **11 reparos** evidencia quais operadores
-  realmente importam — e dá base empírica para *manter*, *aposentar* ou destacar
+  realmente importam, e dá base empírica para *manter*, *aposentar* ou destacar
   operadores (ex.: os reparos soft-específicos novos; o `unassigned_focused_destroy`,
   candidato a descontinuação).
 - **Justifica as *features*.** Quantificar o impacto de ruído nos reparos, redução
@@ -513,7 +513,7 @@ projeto na dissertação:
 ### Como fazer (corretamente)
 
 Rodar a sensibilidade **sobre o ALNS de produção** (`timetable/solver/alns.py`,
-`alns_search`, com `PARAMETROS_ALNS` de `config.py`) — e **não** sobre a
+`alns_search`, com `PARAMETROS_ALNS` de `config.py`), e **não** sobre a
 implementação arquivada. Caso contrário, mede-se um algoritmo diferente do que
 gera os resultados principais (inconsistência metodológica).
 
@@ -523,7 +523,7 @@ Protocolo sugerido:
 - **Sensibilidade por operador (Tabela 10):** para cada operador, rodar com a lista
   sem ele (`DESTROY_OPS_ATIVOS` para destrutivos; análogo para reparos) e medir a
   deterioração da FO média.
-- **Sensibilidade por feature (Tabela 11):** desligar uma por vez — ruído
+- **Sensibilidade por feature (Tabela 11):** desligar uma por vez, ruído
   (excluir reparos `*_noise`), `destroy_limit` decrescente, *reheats*, aceitar
   inviáveis, e `SELECAO_OPERADOR="uniforme"`.
 - **Estatística:** múltiplas seeds por variante, mesmo orçamento de tempo; reportar
@@ -532,7 +532,7 @@ Protocolo sugerido:
 - **Instâncias:** as 5 do projeto (toy_UFES, ALG_20232/20241, VIX_20232/20241).
 
 O ponto de partida de código (a portar) era
-`legacy/analise_sensibilidade/sensibilidade_alns.py` — **apagado em 15/07/2026**
+`legacy/analise_sensibilidade/sensibilidade_alns.py`: **apagado em 15/07/2026**
 na limpeza de artefatos (recuperável no histórico do git). O README de
 `legacy/analise_sensibilidade/` detalha o mapa de tradução dos
 parâmetros/resultados do `alns_kiefer` para o `alns_search` de produção.
@@ -541,4 +541,4 @@ parâmetros/resultados do `alns_kiefer` para o `alns_search` de produção.
 
 Kiefer, A., Hartl, R. F., & Schnell, A. (2017). *Adaptive large neighborhood
 search for the curriculum-based course timetabling problem.* Annals of Operations
-Research, 252(2), 255–282. (Tabelas 10 e 11.)
+Research, 252(2), 255-282. (Tabelas 10 e 11.)

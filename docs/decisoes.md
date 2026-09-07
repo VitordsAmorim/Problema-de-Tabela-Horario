@@ -152,7 +152,7 @@ sensibilidade mede a contribuição dele e responde empiricamente. O item está 
 | D1 | 2026-08-26 | Orçamento da campanha em 60 s por avaliação, com validação de transferência a 20 min por Wilcoxon pareado | "Orçamento de tuning fixado em 60 s, com validação de transferência" | Citada como D1 no `PENDENCIAS.md` |
 | D2 | 2026-08-26 | Unidade do orçamento: tempo de parede, com o número de iterações registrado no log | "Orçamento contado em tempo, com iterações registradas" | Reconstruída por posição |
 | D3 | 2026-08-25 | Artigo A3 reduzido à formulação V3 de janelas | "Artigo A3 reduzido à formulação V3 de janelas" | Reconstruída por posição |
-| D4 | 25 ou 26/08 | Onde executar as rodadas: máquina Windows do autor | **Não localizada** | Só a menção em prosa |
+| D4 | 25 ou 26/08 | Onde executar as rodadas: máquina Windows do autor | Registrada retroativamente em 2026-09-06, na entrada de 01/09 | Só a menção em prosa; **data não atestável** |
 | D5 | 2026-08-26 | Conjunto de treino: 2 instâncias reais de 2023/2, separação treino/teste temporal, limitação declarada no texto | "Instâncias de treino: limitação aceita, e uma afirmação falsa corrigida" e "Conjuntos de treino e teste do irace, separação temporal" (25/08) | Citada como D5 no `PENDENCIAS.md` |
 | D6 | 2026-08-26 | `ALG_20261` retirada do conjunto de teste por inviabilidade medida (1e12 em 3 sementes de 20 min) | "`ALG_20261` retirada do conjunto de teste por inviabilidade medida" | Citada como D6 no `PENDENCIAS.md` |
 | D7 | 2026-08-26 | Confronto final reportado por instância (média, desvio, melhor, pior, gap); teste agregado adiado para quando o conjunto de teste crescer | "Reporte do confronto final: descritivo agora, teste agregado adiado" | Citada como D7 no `PENDENCIAS.md` |
@@ -179,10 +179,12 @@ reconstruídas em 2026-09-03, e a coluna de atestação acima diz como, uma por 
   identificadores: "orçamento e sua unidade" cobre dois deles. A ordem da prosa casa com a
   ordem dos números nos pontos verificáveis (D5 a D8), o que sustenta a inferência, mas ela
   **não é atestada por nenhum registro explícito**.
-- **D4** não tem registro localizável. O tema ("onde executar as rodadas") aparece só naquela
-  lista em prosa, e o mais próximo de um registro é o rótulo "(máquina do usuário, Windows)"
-  no bloco 1 da ordem de execução da mesma versão. A decisão de fato vigora, o ambiente
-  declarado do experimento é a máquina Windows, mas o registro dela não existe.
+- **D4** não tinha registro localizável. O tema ("onde executar as rodadas") aparece só
+  naquela lista em prosa, e o mais próximo de um registro é o rótulo "(máquina do usuário,
+  Windows)" no bloco 1 da ordem de execução da mesma versão. **Registrada retroativamente em
+  2026-09-06**, pelo que vigora: máquina Windows do autor, i5-1334U, 16 GB, Windows 11, Python
+  3.11, `parallel = 6` e `PYTHONHASHSEED = 0`. A **data** segue não atestável, 25 ou 26/08, e
+  isso fica declarado em vez de arbitrado.
 
 **Regra a partir da D10:** a entrada do `CHANGELOG.md` que fecha uma decisão leva o
 identificador no título, como a da D9 leva. Custa quatro caracteres e evita esta
@@ -213,7 +215,7 @@ método segue valendo. O que mudou foram os valores, e por medição.
 
 ## Lacunas conhecidas no registro histórico
 
-Três, todas com item correspondente no [`PENDENCIAS.md`](PENDENCIAS.md):
+Eram três, **todas fechadas em 2026-09-06** pela entrada retroativa do `CHANGELOG.md` na posição cronológica de 01/09. Ficam listadas porque a natureza de cada uma importa para quem auditar o registro:
 
 1. **As decisões de 2026-09-01 não têm entrada no `CHANGELOG.md`.** Orçamento contado em
    iterações e saída de `selecao_reativa_b`, `selecao_reativa_delta`,

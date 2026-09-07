@@ -4,7 +4,7 @@
 > anterior. Fonte de cada linha indicada por arquivo e linha.
 >
 > **Por que este arquivo existe.** O `parameters.txt` do cenário descreve os parâmetros que o
-> irace sintoniza, e descreve bem. O que não existia era o quadro completo: dos 48 parâmetros
+> irace sintoniza, e descreve bem. O que não existia era o quadro completo: dos 50 parâmetros
 > que o solver aceita via `PARAMETROS_ALNS`, **9 são sintonizados**, 2 são derivados, 3 são
 > orçamento e **34 estão fixos**, dos quais 26 não têm efeito nenhum na versão-base. Sem esse
 > quadro, a tabela de parâmetros da dissertação sai errada, e foi por falta dele que
@@ -130,6 +130,8 @@ se perderia.
 | `resfriamento_modo` | `"geometrico"` | `config.py` | |
 | `checar_regras_de_dominio` | `True` | `config.py` | Custa tempo por iteração; nunca foi medido quanto |
 | `worst_sample_size` | 12 | `config.py` | Amostra dos operadores `worst_*`; parâmetro de método, não sintonizado |
+| `destroy_kappa` | 5,0 | `config.py` | **Exposto em 2026-09-06**; antes só na assinatura. O $\kappa$ de Kiefer (Alg. 3, Seção 3.2.3): a roleta interna sorteia `idx = floor(n * U(0,1)^kappa)`. $\kappa = 1$ é uniforme; 5,0 concentra forte nas piores candidatas. Usado por pelo menos quatro destrutivos |
+| `destroy_beta` | 1,0 | `config.py` | **Exposto em 2026-09-06**. Peso do termo de *relatedness* (Seção 3.2.1) no `related_destroy` |
 
 ---
 
@@ -301,13 +303,14 @@ gerada a partir do dicionário:
 
 | Parâmetro | Default | O que faz |
 |---|---|---|
-| `destroy_kappa` | 5,0 | O $\kappa$ de Kiefer (Algoritmo 3, Seção 3.2.3): a roleta interna dos operadores sorteia `idx = floor(n \cdot U(0,1)^{\kappa})`. $\kappa = 1$ é uniforme; $\kappa$ grande intensifica nas piores candidatas. Usado por pelo menos quatro destrutivos |
-| `destroy_beta` | 1,0 | Peso do termo de *relatedness* (Seção 3.2.1), em `termo_alunos = beta * min(oi,oj)/max(oi,oj)`, dentro do `related_destroy` |
 | `operator_metrics` | `None` | Gancho de instrumentação |
 
-`destroy_kappa = 5` é uma intensificação forte, e é plausível que ele pese mais no desempenho
-do que, por exemplo, `repair_noise_prioridade`, que **está** no espaço de busca. Item aberto no
-`PENDENCIAS.md`.
+**Eram três até 2026-09-06.** `destroy_kappa` e `destroy_beta` foram levados para o
+`PARAMETROS_ALNS` como fixos e ativos (seção 4), e sobrou apenas o gancho de instrumentação. O
+motivo de expô-los: $\kappa = 5$ é intensificação forte, e é plausível que pese mais no
+desempenho do que `repair_noise_prioridade`, que **está** no espaço de busca. Enquanto o
+parâmetro era invisível ao dicionário, essa hipótese não podia nem ser formulada a partir da
+configuração. Se entram no espaço de busca é decisão para depois da triagem de sensibilidade.
 
 ---
 
@@ -338,13 +341,13 @@ declaradas.
 | Sintonizados pelo irace | **9** | Sim |
 | Derivados dos sintonizados | 2 | Sim (o valor do `config.py` é ignorado) |
 | Orçamento, fixado por fora | 3 | Sim |
-| Fixos e ativos | 8 | Sim, com a ressalva da seção 7 |
+| Fixos e ativos | 10 | Sim, com a ressalva da seção 7 |
 | Fixos desligados, mais os inertes que dependem deles | 9 | Não |
 | Inertes pelo esquema de pesos desligado | 13 | Não |
 | Inertes por motivo próprio | 4 | Não |
-| **Total em `PARAMETROS_ALNS`** | **48** | |
-| Só na assinatura, invisíveis ao `config.py` | 3 | 2 deles sim (`destroy_kappa`, `destroy_beta`) |
+| **Total em `PARAMETROS_ALNS`** | **50** | |
+| Só na assinatura, invisíveis ao `config.py` | 1 | Não (`operator_metrics`, gancho de instrumentação) |
 
-**Dos 48 parâmetros do dicionário, 26 não têm efeito nenhum na versão-base.** Eles não
+**Dos 50 parâmetros do dicionário, 26 não têm efeito nenhum na versão-base.** Eles não
 atrapalham a busca, mas atrapalham a leitura: qualquer tabela de parâmetros gerada a partir do
 `PARAMETROS_ALNS` sem esta classificação descreve um algoritmo que não é o que roda.

@@ -18,16 +18,16 @@ equipe) que for construir o banco tenha uma base clara para trabalhar.
 O modelo parte da leitura do código atual do projeto, não de teoria genérica
 de timetabling. As entidades e regras aqui descritas foram extraídas de:
 
-- `timetable/models/problema.py` — entidades `Problema`, `Curso`, `Sala`,
+- `timetable/models/problema.py`, entidades `Problema`, `Curso`, `Sala`,
   `Laboratorio`, `Turno`, `Curriculo`, `AulaFixa`, `Indisponibilidade`
   (o parser `timetable/parsing/parser_ctt.py` apenas as popula);
-- `timetable/models/aula.py` — entidade `Aula` (aula expandida);
-- `timetable/domain/recursos.py` e `timetable/domain/slots.py` — `Recurso`
+- `timetable/models/aula.py`, entidade `Aula` (aula expandida);
+- `timetable/domain/recursos.py` e `timetable/domain/slots.py`, `Recurso`
   e `Periodo`;
-- `timetable/solution/solucao.py` — `Alocacao` e os índices de ocupação
+- `timetable/solution/solucao.py`, `Alocacao` e os índices de ocupação
   (`ocupado_recurso`, `ocupado_professor`, `ocupado_curriculo`,
   `ocupado_curso`);
-- `timetable/utils/` (experiment logger/exporter) — o que hoje vira XLSX/JSON
+- `timetable/utils/` (experiment logger/exporter): o que hoje vira XLSX/JSON
   de uma execução, candidato a virar tabelas de histórico de execuções.
 
 Ver também [docs/guias/arquitetura.md](../guias/arquitetura.md) para o fluxo
@@ -48,7 +48,7 @@ Tabu/ALNS → exportação), que é a referência de onde os dados hoje "vivem".
 - [x] Levantamento das entidades a partir do código existente
 - [x] Modelo conceitual e diagrama ER de primeira versão
 - [ ] Decisões de arquitetura (motor de banco, multi-instância, histórico de
-      execuções, autenticação) — ver [decisoes_em_aberto.md](#decisões-em-aberto)
+      execuções, autenticação): ver [decisoes_em_aberto.md](#decisões-em-aberto)
 - [ ] Script DDL (SQL de criação das tabelas)
 - [ ] Camada de acesso a dados (ORM ou SQL direto) integrada ao projeto Python
 
@@ -74,8 +74,8 @@ O domínio tem três blocos:
    atômicas (`Curso#1`, `Curso#2`, ...), que são a unidade de decisão do
    solver.
 3. **Execução e resultado**: uma rodada do solver (guloso, Tabu, ALNS)
-   produz uma solução — um conjunto de alocações (aula → período + recurso
-   + professor) — e métricas associadas.
+   produz uma solução, um conjunto de alocações (aula → período + recurso
+   + professor), e métricas associadas.
 
 Uma decisão importante de escopo, hoje em aberto, é se o banco vai
 armazenar **apenas o estado atual de uma instância + sua melhor solução**
@@ -89,27 +89,27 @@ fora de uma primeira versão do banco.
 
 #### Instancia
 
-Representa um conjunto de dados de entrada — hoje, um arquivo `.ctt` (por
+Representa um conjunto de dados de entrada: hoje, um arquivo `.ctt` (por
 exemplo `VIX_20232`, `ALG_20241`). Tudo mais neste modelo pertence a uma
 instância.
 
 - `id` (PK)
-- `codigo` — identificador curto (ex.: `VIX_20232`)
-- `nome` — nome descritivo do header do `.ctt`
-- `dias` — quantidade de dias letivos considerados
-- `horarios_por_dia` — quantidade de períodos por dia
+- `codigo`, identificador curto (ex.: `VIX_20232`)
+- `nome`, nome descritivo do header do `.ctt`
+- `dias`, quantidade de dias letivos considerados
+- `horarios_por_dia`, quantidade de períodos por dia
 
 Fonte no código: `Problema` em `timetable/models/problema.py`.
 
 #### Professor
 
-Hoje o professor **não é uma entidade própria** no `.ctt` — é apenas uma
+Hoje o professor **não é uma entidade própria** no `.ctt`: é apenas uma
 string dentro da lista `professores` de `Curso`. Para banco de dados, faz
 sentido promovê-lo a entidade (evita nomes duplicados/inconsistentes e
 permite futuramente guardar e-mail, disponibilidade cadastrada, etc.).
 
 - `id` (PK)
-- `nome` (único dentro da instância, ou globalmente — ver decisões em aberto)
+- `nome` (único dentro da instância, ou globalmente, ver decisões em aberto)
 
 #### Curso
 
@@ -118,11 +118,11 @@ aulas.
 
 - `id` (PK)
 - `instancia_id` (FK → Instancia)
-- `codigo` — código do curso na instância (ex.: `TecCos`)
-- `aulas` — número de aulas semanais (define quantas `Aula` serão geradas)
-- `min_dias_trabalho` — mínimo de dias distintos em que o curso deve ocorrer
-- `alunos` — número de alunos matriculados
-- `tipo` — `SALA` ou `LAB` (define que tipo de recurso a aula exige)
+- `codigo`, código do curso na instância (ex.: `TecCos`)
+- `aulas`, número de aulas semanais (define quantas `Aula` serão geradas)
+- `min_dias_trabalho`, mínimo de dias distintos em que o curso deve ocorrer
+- `alunos`, número de alunos matriculados
+- `tipo`, `SALA` ou `LAB` (define que tipo de recurso a aula exige)
 
 Regra: `(instancia_id, codigo)` é único.
 
@@ -144,9 +144,9 @@ compatibilidade com `Curso.tipo`.
 
 - `id` (PK)
 - `instancia_id` (FK → Instancia)
-- `codigo` — identificador do recurso (ex.: `rA`, `lab1`)
-- `tipo` — `SALA` ou `LAB`
-- `capacidade` — número máximo de alunos
+- `codigo`, identificador do recurso (ex.: `rA`, `lab1`)
+- `tipo`, `SALA` ou `LAB`
+- `capacidade`, número máximo de alunos
 
 Regra: `(instancia_id, codigo)` é único.
 
@@ -162,8 +162,8 @@ noturno).
 - `id` (PK)
 - `instancia_id` (FK → Instancia)
 - `nome`
-- `periodo_inicio` — índice do horário inicial (inclusive)
-- `periodo_fim` — índice do horário final (inclusive)
+- `periodo_inicio`, índice do horário inicial (inclusive)
+- `periodo_fim`: índice do horário final (inclusive)
 
 Fonte: `Turno` em `timetable/models/problema.py`.
 
@@ -185,13 +185,13 @@ que também aceita vespertino).
 
 #### CurriculoCurso (associativa N:N, com atributo)
 
-Associa cursos a currículos, distinguindo obrigatório de optativo — essa
+Associa cursos a currículos, distinguindo obrigatório de optativo: essa
 distinção é usada pela regra de turno (RFt7, ver abaixo) e pela soft
 constraint "optativas no turno".
 
 - `curriculo_id` (FK → Curriculo)
 - `curso_id` (FK → Curso)
-- `obrigatorio` — booleano (`true` = curso obrigatório no currículo,
+- `obrigatorio`: booleano (`true` = curso obrigatório no currículo,
   `false` = optativo)
 
 Fonte: `Curriculo.cursos_obrigatorios` / `cursos_optativos` em
@@ -210,7 +210,7 @@ Fonte: `Indisponibilidade` em `timetable/models/problema.py`.
 
 #### AulaFixa
 
-Fixação de um curso (não de uma aula expandida específica — a associação a
+Fixação de um curso (não de uma aula expandida específica, a associação a
 `Curso#N` é feita por ordem de leitura, ver regra de negócio abaixo) em um
 período, opcionalmente com sala fixa.
 
@@ -228,14 +228,14 @@ Ocorrência atômica de um curso (unidade de decisão do solver). Gerada pela
 expansão de `Curso` (uma linha por aula semanal).
 
 - `id` (PK)
-- `id_aula` — identificador legível, ex. `TecCos#1` (único por instância)
+- `id_aula`: identificador legível, ex. `TecCos#1` (único por instância)
 - `curso_id` (FK → Curso)
-- `indice` — posição da aula dentro do curso (1, 2, 3, ...)
-- `eh_fixa` — booleano, derivado de haver ou não `AulaFixa` associada
+- `indice`, posição da aula dentro do curso (1, 2, 3, ...)
+- `eh_fixa`: booleano, derivado de haver ou não `AulaFixa` associada
 
 Os campos `tipo`, `alunos`, `curriculos`, `turnos_curriculos` hoje ficam
 duplicados em `Aula` (modelo em memória) mas **são deriváveis** de `Curso` e
-de `CurriculoCurso` — no banco, o recomendado é não duplicá-los como
+de `CurriculoCurso`: no banco, o recomendado é não duplicá-los como
 colunas, e sim obtê-los via `JOIN`/view. Isso evita inconsistência entre
 `Curso` e suas `Aula`s.
 
@@ -253,23 +253,23 @@ relatórios (ex.: "todas as alocações de segunda-feira").
 - `instancia_id` (FK → Instancia)
 - `dia`
 - `horario`
-- `id_global` — `dia * horarios_por_dia + horario` (calculado)
+- `id_global`: `dia * horarios_por_dia + horario` (calculado)
 
 Fonte: `Periodo` em `domain/slots.py`.
 
 #### Execucao
 
 Uma rodada do solver sobre uma instância (guloso, Tabu pura, Tabu híbrida ou
-ALNS). Só é necessária se o banco também guardar histórico experimental —
+ALNS). Só é necessária se o banco também guardar histórico experimental:
 ver [decisoes_em_aberto.md](#decisões-em-aberto).
 
 - `id` (PK)
 - `instancia_id` (FK → Instancia)
-- `metodo` — `guloso` | `tabu_puro` | `tabu_hibrido` | `alns`
+- `metodo`, `guloso` | `tabu_puro` | `tabu_hibrido` | `alns`
 - `seed`
-- `executado_em` — timestamp
-- `objetivo` — valor final da função objetivo
-- `hard_ok` — booleano
+- `executado_em`, timestamp
+- `objetivo`, valor final da função objetivo
+- `hard_ok`: booleano
 - `qtd_alocadas`
 - `qtd_nao_alocadas`
 
@@ -281,7 +281,7 @@ O resultado principal: para uma aula, em uma execução, qual período,
 recurso e professor foram escolhidos.
 
 - `id` (PK)
-- `execucao_id` (FK → Execucao) — ou, se não houver histórico de execuções,
+- `execucao_id` (FK → Execucao): ou, se não houver histórico de execuções,
   substituir por `instancia_id` direto (uma única "solução corrente" por
   instância)
 - `aula_id` (FK → Aula)
@@ -297,12 +297,12 @@ Fonte: `Alocacao` em `solution/solucao.py`.
 #### SoftDetalhe (opcional)
 
 Detalhamento por componente soft (estabilidade de sala, janelas de
-professor, etc.) de uma execução — hoje vira aba do XLSX
+professor, etc.) de uma execução: hoje vira aba do XLSX
 (`soft_constraints_detalhe`).
 
 - `id` (PK)
 - `execucao_id` (FK → Execucao)
-- `componente` — ex.: `estabilidade_sala`, `janelas_professor`
+- `componente`, ex.: `estabilidade_sala`, `janelas_professor`
 - `penalidade_bruta`
 - `penalidade_ponderada`
 
@@ -314,31 +314,31 @@ constraints de banco quando possível (unicidade, chave estrangeira,
 `CHECK`), e validação de aplicação quando não derem para expressar em SQL
 puro:
 
-- **RFt1 — Conflito de curso**: duas aulas do mesmo curso não podem ocupar o
+- **RFt1: Conflito de curso**: duas aulas do mesmo curso não podem ocupar o
   mesmo período na mesma execução. → constraint de unicidade composta
   envolvendo `curso_id` (via `aula_id`) + período + `execucao_id`, ou
   validação de aplicação.
-- **RFt2 — Conflito de professor/currículo**: um professor, ou um currículo,
+- **RFt2: Conflito de professor/currículo**: um professor, ou um currículo,
   não pode ter duas aulas no mesmo período na mesma execução. → mesma
   observação acima (envolve `JOIN` com `CursoProfessor`/`CurriculoCurso`,
   difícil de expressar só com `UNIQUE`).
-- **RFt3 — Conflito de recurso**: `UNIQUE(execucao_id, dia, horario,
+- **RFt3: Conflito de recurso**: `UNIQUE(execucao_id, dia, horario,
   recurso_id)` em `Alocacao` cobre isso diretamente.
-- **RFt4 — Indisponibilidades**: uma `Alocacao` não pode cair em
+- **RFt4: Indisponibilidades**: uma `Alocacao` não pode cair em
   `(dia, horario)` presente em `Indisponibilidade` para o curso da aula.
   Validação de aplicação.
-- **RFt5 — Aulas fixas**: a associação de `AulaFixa` a `Curso#i` respeita a
+- **RFt5: Aulas fixas**: a associação de `AulaFixa` a `Curso#i` respeita a
   ordem de leitura do arquivo (a *i*-ésima fixa do curso vale para a
   *i*-ésima aula expandida). Se `AulaFixa` referenciar sala, a alocação
   daquela aula deve usar exatamente esse `recurso_id`.
-- **RFt6 — Compatibilidade aula/recurso**: `Aula` do tipo `SALA` só pode ser
+- **RFt6: Compatibilidade aula/recurso**: `Aula` do tipo `SALA` só pode ser
   alocada em `Recurso.tipo = 'SALA'` (idem para `LAB`). → `CHECK`/trigger ou
   validação de aplicação, já que envolve duas tabelas.
-- **RFt7 — Turno**: se o curso é obrigatório em algum currículo, a aula só
+- **RFt7: Turno**: se o curso é obrigatório em algum currículo, a aula só
   pode ser alocada dentro dos turnos desse(s) currículo(s); ver
   `docs/guias/arquitetura.md` seção 7.7 para a assimetria conhecida entre
   obrigatório/optativo.
-- **RFt8 — Capacidade**: `Recurso.capacidade >= Curso.alunos`. → `CHECK`
+- **RFt8: Capacidade**: `Recurso.capacidade >= Curso.alunos`. → `CHECK`
   entre tabelas, também melhor tratado na aplicação.
 - Uma `AulaFixa` não pode coincidir com uma `Indisponibilidade` do mesmo
   curso (já validado hoje no parser).
@@ -368,7 +368,7 @@ A descrição textual completa de cada entidade está em
 [modelo_conceitual.md](#modelo-conceitual).
 
 As entidades `Execucao`, `SoftDetalhe` e `Periodo` são marcadas como
-opcionais no texto acima delas — ver [decisoes_em_aberto.md](#decisões-em-aberto)
+opcionais no texto acima delas: ver [decisoes_em_aberto.md](#decisões-em-aberto)
 sobre guardar ou não histórico de execuções.
 
 ```mermaid
@@ -502,7 +502,7 @@ erDiagram
 - As tabelas associativas `CURSO_PROFESSOR`, `CURRICULO_CURSO` e
   `CURRICULO_TURNO` foram representadas como relacionamentos N:N diretos no
   diagrama para simplicidade visual, mas são tabelas físicas próprias (ver
-  [modelo_conceitual.md](#modelo-conceitual)) — `CURRICULO_CURSO` carrega
+  [modelo_conceitual.md](#modelo-conceitual)), `CURRICULO_CURSO` carrega
   o atributo `obrigatorio`.
 - A tabela `PERIODO` (apoio para `(dia, horário)`) foi omitida do diagrama
   por ser opcional/normalizável; se adotada, substitui os pares de colunas
@@ -520,7 +520,7 @@ sobre SQLite vs PostgreSQL); ajuste para o dialeto escolhido na hora do DDL.
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
+| id | integer, PK | não | Identificador interno | - |
 | codigo | varchar(50), único | não | Código curto da instância (ex.: `VIX_20232`) | nome do arquivo `.ctt` |
 | nome | varchar(200) | sim | Nome descritivo do header | `Problema.nome` |
 | dias | integer | não | Quantidade de dias letivos | `Problema.dias` |
@@ -530,15 +530,15 @@ sobre SQLite vs PostgreSQL); ajuste para o dialeto escolhido na hora do DDL.
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
+| id | integer, PK | não | Identificador interno | - |
 | nome | varchar(200) | não | Nome do professor | string em `Curso.professores` |
 
 ### curso
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
-| instancia_id | integer, FK → instancia | não | Instância a que pertence | — |
+| id | integer, PK | não | Identificador interno | - |
+| instancia_id | integer, FK → instancia | não | Instância a que pertence | - |
 | codigo | varchar(50) | não | Código do curso (ex.: `TecCos`); único por instância | `Curso.codigo` |
 | aulas | integer | não | Quantidade de aulas semanais (gera `aulas` linhas em `aula`) | `Curso.aulas` |
 | min_dias_trabalho | integer | não | Mínimo de dias distintos exigido | `Curso.min_dias_trabalho` |
@@ -549,8 +549,8 @@ sobre SQLite vs PostgreSQL); ajuste para o dialeto escolhido na hora do DDL.
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| curso_id | integer, FK → curso | não | — | — |
-| professor_id | integer, FK → professor | não | — | `Curso.professores[i]` |
+| curso_id | integer, FK → curso | não | - | - |
+| professor_id | integer, FK → professor | não | - | `Curso.professores[i]` |
 
 Chave primária composta: `(curso_id, professor_id)`.
 
@@ -558,8 +558,8 @@ Chave primária composta: `(curso_id, professor_id)`.
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
-| instancia_id | integer, FK → instancia | não | — | — |
+| id | integer, PK | não | Identificador interno | - |
+| instancia_id | integer, FK → instancia | não | - | - |
 | codigo | varchar(50) | não | Código do recurso (ex.: `rA`, `lab1`); único por instância | `Sala.codigo` / `Laboratorio.codigo` |
 | tipo | varchar(4), CHECK IN ('SALA','LAB') | não | Tipo do recurso | seção do `.ctt` de origem (`SALAS` / `LABS`) |
 | capacidade | integer | não | Capacidade máxima de alunos | `Sala.capacidade` / `Laboratorio.capacidade` |
@@ -568,8 +568,8 @@ Chave primária composta: `(curso_id, professor_id)`.
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
-| instancia_id | integer, FK → instancia | não | — | — |
+| id | integer, PK | não | Identificador interno | - |
+| instancia_id | integer, FK → instancia | não | - | - |
 | nome | varchar(50) | não | Nome do turno (ex.: Mat/Vesp/Not) | `Turno.nome` |
 | periodo_inicio | integer | não | Índice do horário inicial (inclusive) | `Turno.periodo_inicio` |
 | periodo_fim | integer | não | Índice do horário final (inclusive) | `Turno.periodo_fim` |
@@ -578,16 +578,16 @@ Chave primária composta: `(curso_id, professor_id)`.
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
-| instancia_id | integer, FK → instancia | não | — | — |
+| id | integer, PK | não | Identificador interno | - |
+| instancia_id | integer, FK → instancia | não | - | - |
 | codigo | varchar(50) | não | Código do currículo; único por instância | `Curriculo.codigo` |
 
 ### curriculo_turno
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| curriculo_id | integer, FK → curriculo | não | — | — |
-| turno_id | integer, FK → turno | não | — | `Curriculo.turnos[i]` |
+| curriculo_id | integer, FK → curriculo | não | - | - |
+| turno_id | integer, FK → turno | não | - | `Curriculo.turnos[i]` |
 
 Chave primária composta: `(curriculo_id, turno_id)`.
 
@@ -595,8 +595,8 @@ Chave primária composta: `(curriculo_id, turno_id)`.
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| curriculo_id | integer, FK → curriculo | não | — | — |
-| curso_id | integer, FK → curso | não | — | — |
+| curriculo_id | integer, FK → curriculo | não | - | - |
+| curso_id | integer, FK → curso | não | - | - |
 | obrigatorio | boolean | não | `true` se o curso é obrigatório neste currículo, `false` se optativo | `Curriculo.cursos_obrigatorios` / `cursos_optativos` |
 
 Chave primária composta: `(curriculo_id, curso_id)`.
@@ -605,7 +605,7 @@ Chave primária composta: `(curriculo_id, curso_id)`.
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
+| id | integer, PK | não | Identificador interno | - |
 | curso_id | integer, FK → curso | não | Curso restrito | `Indisponibilidade.codigo_curso` |
 | dia | integer | não | Índice do dia | `Indisponibilidade.dia` |
 | horario | integer | não | Índice do horário no dia | `Indisponibilidade.horario` |
@@ -614,14 +614,14 @@ Chave primária composta: `(curriculo_id, curso_id)`.
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
+| id | integer, PK | não | Identificador interno | - |
 | curso_id | integer, FK → curso | não | Curso fixado | `AulaFixa.codigo_curso` |
 | dia | integer | não | Índice do dia | `AulaFixa.dia` |
 | horario | integer | não | Índice do horário no dia | `AulaFixa.horario` |
 | recurso_id | integer, FK → recurso | sim | Sala/laboratório fixo, se declarado | `AulaFixa.sala` |
 
 Nota: a ordem de leitura destas linhas (por `curso_id`) determina a qual
-`aula.indice` cada fixação se aplica — ver regra RFt5 em
+`aula.indice` cada fixação se aplica, ver regra RFt5 em
 [modelo_conceitual.md](#modelo-conceitual). Se persistida em banco, essa
 ordem deve ser preservada por uma coluna de ordenação explícita (ex.:
 `ordem`), já que SQL não garante ordem de leitura sem `ORDER BY` explícito.
@@ -630,7 +630,7 @@ ordem deve ser preservada por uma coluna de ordenação explícita (ex.:
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
+| id | integer, PK | não | Identificador interno | - |
 | id_aula | varchar(60), único por instância | não | Identificador legível (ex.: `TecCos#1`) | `Aula.id_aula` |
 | curso_id | integer, FK → curso | não | Curso de origem | `Aula.codigo_curso` |
 | indice | integer | não | Posição da aula no curso (1, 2, ...) | `Aula.indice` |
@@ -643,22 +643,22 @@ Campos **não** persistidos aqui por serem deriváveis via `JOIN`
 `periodo_fim` (todos presentes no dataclass `Aula` em memória, mas
 copiados de `Curso`/`Curriculo` na expansão).
 
-### periodo (opcional — ver decisões em aberto)
+### periodo (opcional, ver decisões em aberto)
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
-| instancia_id | integer, FK → instancia | não | — | — |
+| id | integer, PK | não | Identificador interno | - |
+| instancia_id | integer, FK → instancia | não | - | - |
 | dia | integer | não | Índice do dia | `Periodo.dia` |
 | horario | integer | não | Índice do horário no dia | `Periodo.horario` |
 | id_global | integer | não | `dia * horarios_por_dia + horario`, calculável | `Periodo.id_global()` |
 
-### execucao (opcional — ver decisões em aberto)
+### execucao (opcional, ver decisões em aberto)
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
-| instancia_id | integer, FK → instancia | não | — | — |
+| id | integer, PK | não | Identificador interno | - |
+| instancia_id | integer, FK → instancia | não | - | - |
 | metodo | varchar(20), CHECK IN ('guloso','tabu_puro','tabu_hibrido','alns') | não | Método usado | prefixos de log `GULOSO`, `TABU_PURO`, `TABU+RR`, ALNS |
 | seed | integer | não | Semente aleatória usada | CLI `--seed` |
 | executado_em | timestamp | não | Data/hora da execução | `run_logger.py` |
@@ -671,8 +671,8 @@ copiados de `Curso`/`Curriculo` na expansão).
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
-| execucao_id | integer, FK → execucao | não* | Execução que produziu esta alocação (*ou `instancia_id` direto, se não houver histórico — ver decisões em aberto) | — |
+| id | integer, PK | não | Identificador interno | - |
+| execucao_id | integer, FK → execucao | não* | Execução que produziu esta alocação (*ou `instancia_id` direto, se não houver histórico, ver decisões em aberto) | - |
 | aula_id | integer, FK → aula | não | Aula alocada | chave de `Solucao.alocacoes` |
 | dia | integer | não | Dia da alocação | `Alocacao.periodo.dia` |
 | horario | integer | não | Horário da alocação | `Alocacao.periodo.horario` |
@@ -682,12 +682,12 @@ copiados de `Curso`/`Curriculo` na expansão).
 Constraint recomendada: `UNIQUE(execucao_id, aula_id)` e
 `UNIQUE(execucao_id, dia, horario, recurso_id)` (RFt3).
 
-### soft_detalhe (opcional — ver decisões em aberto)
+### soft_detalhe (opcional, ver decisões em aberto)
 
 | Campo | Tipo sugerido | Nulo? | Descrição | Origem no código |
 |---|---|---|---|---|
-| id | integer, PK | não | Identificador interno | — |
-| execucao_id | integer, FK → execucao | não | — | — |
+| id | integer, PK | não | Identificador interno | - |
+| execucao_id | integer, FK → execucao | não | - | - |
 | componente | varchar(50) | não | Nome da soft constraint (ex.: `estabilidade_sala`) | `SoftResult` |
 | penalidade_bruta | float | não | Penalidade antes de aplicar peso | `soft_penalidades` |
 | penalidade_ponderada | float | não | Penalidade após aplicar peso (`PESOS_SOFT_PADRAO` em `exper
@@ -695,18 +695,18 @@ Constraint recomendada: `UNIQUE(execucao_id, aula_id)` e
 ## Decisões em aberto
 
 Estas são escolhas de arquitetura que mudam o schema e que dependem do que
-a aplicação futura precisa fazer — não dá para decidir só olhando o código
+a aplicação futura precisa fazer: não dá para decidir só olhando o código
 atual do solver, que hoje é 100% em memória. Registrar aqui para a pessoa
 que for implementar o banco decidir conscientemente, em vez de herdar uma
 suposição implícita.
 
 ### 1. Escopo: só o estado corrente, ou também histórico de execuções?
 
-- **Opção A — só estado corrente**: o banco guarda uma instância e a
+- **Opção A: só estado corrente**: o banco guarda uma instância e a
   "solução vigente" dela (a última/melhor gerada). Mais simples: dispensa
   `execucao` e `soft_detalhe`; `alocacao` referencia `instancia_id`
   diretamente.
-- **Opção B — histórico completo**: o banco guarda toda execução (guloso,
+- **Opção B: histórico completo**: o banco guarda toda execução (guloso,
   Tabu puro, Tabu híbrido, ALNS) com suas métricas, reproduzindo o que hoje
   vai para o XLSX/JSON em `outputs/`. Necessário se o banco também vai
   servir para análise experimental da dissertação.
@@ -716,11 +716,11 @@ descritas em [modelo_conceitual.md](#modelo-conceitual).
 
 ### 2. Motor de banco de dados
 
-- **SQLite**: simples, sem servidor, arquivo único — bom para protótipo,
+- **SQLite**: simples, sem servidor, arquivo único, bom para protótipo,
   para uso local/desktop, ou se a "aplicação" for uma ferramenta acadêmica
   de uso individual.
 - **PostgreSQL**: mais robusto, suporta acesso concorrente e múltiplos
-  usuários — melhor se a ideia é uma aplicação web real (ex.: coordenação
+  usuários, melhor se a ideia é uma aplicação web real (ex.: coordenação
   de curso acessando via navegador).
 
 A escolha influencia detalhes de tipo (ex.: `BOOLEAN` nativo no Postgres vs
@@ -796,7 +796,7 @@ banco deve:
 - criar uma nova versão da instância, mantendo a anterior para auditoria?
 
 Isso é relevante sobretudo se o banco também vai armazenar `execucao`
-(decisão 1) — execuções antigas ficam órfãs ou inválidas se a instância for
+(decisão 1): execuções antigas ficam órfãs ou inválidas se a instância for
 sobrescrita.
 
 ### Como usar esta lista

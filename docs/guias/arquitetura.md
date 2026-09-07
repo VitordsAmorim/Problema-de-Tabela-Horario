@@ -36,7 +36,7 @@ A arquitetura atual do codigo segue uma separacao razoavelmente clara:
 - `visualization` gera PDFs e organiza impressao de resumos.
 - `utils` cuida de instrumentacao experimental, serializacao e exportacao.
 
-Em termos de arquitetura de execucao, o ponto de entrada e `timetable/cli.py`. Ele organiza o pipeline experimental completo, executa os algoritmos de melhoria e produz os artefatos finais. A configuracao nao fica mais hardcoded no `cli.py`: ela vem do arquivo versionado `config/experimento.toml` (com precedencia defaults do codigo < TOML < argumentos de CLI — ver secao 18.1).
+Em termos de arquitetura de execucao, o ponto de entrada e `timetable/cli.py`. Ele organiza o pipeline experimental completo, executa os algoritmos de melhoria e produz os artefatos finais. A configuracao nao fica mais hardcoded no `cli.py`: ela vem do arquivo versionado `config/experimento.toml` (com precedencia defaults do codigo < TOML < argumentos de CLI, ver secao 18.1).
 
 ## 2. Fluxo completo do codigo
 
@@ -671,7 +671,7 @@ Problema-de-Tabela-Horario/
 
 Resumo por pacote:
 
-- `models`: modelo de dominio central — `problema.py` (Problema, Curso, Sala, Laboratorio, Turno, Curriculo, AulaFixa, Indisponibilidade) e `aula.py` (Aula).
+- `models`: modelo de dominio central, `problema.py` (Problema, Curso, Sala, Laboratorio, Turno, Curriculo, AulaFixa, Indisponibilidade) e `aula.py` (Aula).
 - `parsing`: leitura e validacao da instancia (`load_ctt()`; re-exporta os modelos por compatibilidade).
 - `expansion`: transformacao de cursos em aulas atomicas.
 - `domain`: espaco de busca estatico e filtragem incremental.
@@ -697,7 +697,7 @@ O modulo `timetable/experiments/pipeline.py` define `ContextoPipeline` e a funca
 
 ### 18.4 Suite de testes (`tests/`)
 
-A suite pytest (extra `[dev]`) cobre: parse de todas as instancias, consistencia do modelo, expansao/dominios, o registro `SOLVERS` e regressao de FO na `toy_UFES` (construtivo guloso seed 7 → FO 26.0 exata; ALNS seed 42 → best 5.0 em 143 iteracoes). A regressao do ALNS e bit-a-bit somente sob `PYTHONHASHSEED=0` — sem isso o teste e pulado e valem os testes de propriedade. Comandos: `pytest`, `PYTHONHASHSEED=0 pytest` (PowerShell: `$env:PYTHONHASHSEED="0"; pytest`).
+A suite pytest (extra `[dev]`) cobre: parse de todas as instancias, consistencia do modelo, expansao/dominios, o registro `SOLVERS` e regressao de FO na `toy_UFES` (construtivo guloso seed 7 → FO 26.0 exata; ALNS seed 42 → best 5.0 em 143 iteracoes). A regressao do ALNS e bit-a-bit somente sob `PYTHONHASHSEED=0`: sem isso o teste e pulado e valem os testes de propriedade. Comandos: `pytest`, `PYTHONHASHSEED=0 pytest` (PowerShell: `$env:PYTHONHASHSEED="0"; pytest`).
 
 ## 19. Observacoes arquiteturais importantes
 

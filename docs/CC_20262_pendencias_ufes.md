@@ -1,9 +1,9 @@
-# Instância CC_20262 — pendências a confirmar com a coordenação da UFES
+# Instância CC_20262: pendências a confirmar com a coordenação da UFES
 
 Curso de Ciência da Computação, semestre 2026/2.
 
 > **Escopo (decisão de 2026-08-13): FORA do experimento por enquanto.**
-> A instância ainda está em construção — bloqueada pelo dado de salas/laboratórios
+> A instância ainda está em construção, bloqueada pelo dado de salas/laboratórios
 > (§1). Os experimentos da versão-base rodam sobre as 5 instâncias do COMP-UFES
 > (toy_UFES, ALG_20232, ALG_20241, VIX_20232, VIX_20241). CC_20262 entra só depois
 > de a coordenação responder e a instância ficar resolvível.
@@ -13,12 +13,12 @@ Curso de Ciência da Computação, semestre 2026/2.
 | Fonte | Papel |
 |---|---|
 | `data/CC_Alocação_Oferta - 2026_2 - Ciência da Computação.xlsx` | Única fonte do **período** de cada turma → base dos currículos |
-| `data/informatica.pdf` — *Oferta de Disciplinas por Departamento (Modelo Ufes)*, Depto. de Informática, emitido em 23/07/2026 | Fonte primária de **professor, vagas e horário** |
+| `data/informatica.pdf`, *Oferta de Disciplinas por Departamento (Modelo Ufes)*, Depto. de Informática, emitido em 23/07/2026 | Fonte primária de **professor, vagas e horário** |
 | `data/oferta_di_20262.json` | Cache versionado da extração do PDF (87 turmas, 10 cursos) |
 
 **Validação cruzada:** as 33 turmas do Departamento de Informática presentes na
 planilha têm horário **idêntico** no PDF. As 3 restantes (`MAT15931`,
-`MAT15932`, `STA15932`) não constam do PDF — são de departamentos externos.
+`MAT15932`, `STA15932`) não constam do PDF: são de departamentos externos.
 
 ## Estado atual da instância
 
@@ -30,7 +30,7 @@ verificável). Ela serve, portanto, de baseline de comparação.
 
 ---
 
-## 1. Salas e laboratórios — BLOQUEANTE
+## 1. Salas e laboratórios: BLOQUEANTE
 
 Nenhuma das duas fontes informa sala: a planilha traz `CT? - Sala ?` em todas as
 células e o relatório do departamento não possui coluna de sala.
@@ -63,7 +63,7 @@ Preencher em `DISCIPLINAS_LABORATORIO`.
 ## 3. Disciplinas de departamentos externos
 
 Estão na grade de Ciência da Computação, mas fora do relatório do
-Departamento de Informática — sem professor e sem nº de alunos:
+Departamento de Informática, sem professor e sem nº de alunos:
 
 | Código | Sigla | Horário na planilha |
 |---|---|---|
@@ -109,7 +109,7 @@ Excluídas da instância por não terem horário: `INF16186` Estágio Supervisio
 ## 6. `INF16154` turma 03 conflita com AlgLin
 
 A turma 03 de Arquitetura e Organização de Computadores está em **Ter e Qui,
-07h-09h**, exatamente o horário de `MAT15932` AlgLin turma 05 — a outra
+07h-09h**, exatamente o horário de `MAT15932` AlgLin turma 05: a outra
 disciplina do 3º período nesse horário. Nenhuma combinação viável de turmas do
 3º período a acomoda.
 
@@ -137,7 +137,7 @@ A planilha coloca na mesma aba turmas paralelas da mesma disciplina:
 
 Como nenhum aluno cursa duas turmas da mesma disciplina, cada período foi
 expandido em um currículo por combinação de turmas (`CC_4A`..`CC_4D`,
-`CC_6A`/`CC_6B`) — cada um representando um perfil de aluno.
+`CC_6A`/`CC_6B`): cada um representando um perfil de aluno.
 
 **Perguntar:** confirmar essa leitura, e se as turmas paralelas de fato precisam
 ficar em horários distintos (para permitir troca de turma).
@@ -159,4 +159,4 @@ python scripts/validar_instancia_cc_20262.py # confere se a grade real segue vi�
 
 Saídas: a instância em `data/instances/CC_20262.txt` e a grade real da UFES em
 `outputs/solucoes/CC_20262/referencia_ufes.csv`. O gerador imprime no terminal
-todos os avisos de modelagem — os mesmos registrados neste documento.
+todos os avisos de modelagem: os mesmos registrados neste documento.

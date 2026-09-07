@@ -14,15 +14,15 @@
 ## 0. O que dizer na nova conversa (cole isto)
 
 > "Projeto de mestrado (PPGI/UFES): timetabling CB-CTT resolvido com ALNS
-> (variante 'proposto' — ALNS do projeto, base Kiefer et al. 2017, estendido).
+> (variante 'proposto', ALNS do projeto, base Kiefer et al. 2017, estendido).
 > O método da versão-base é a **seleção reativa de operadores**
 > (`SELECAO_OPERADOR = "selecao_reativa"`); `roleta_pesos` e `uniforme` existem
 > no código mas estão **fora do escopo atual**. Já revisamos os operadores de
 > destruição/reparo, os modos de seleção e a documentação. Leia
 > `docs/CONTINUACAO_PROJETO.md` (em especial a seção **0.1**), `docs/PENDENCIAS.md`
-> (seção 0 — escopo) e `docs/alns.md` para o estado atual e os próximos passos, e
+> (seção 0, escopo) e `docs/alns.md` para o estado atual e os próximos passos, e
 > vamos continuar de onde paramos:
-> [DIGA AQUI O QUE QUER — ex.: 'avaliar o projeto inteiro (estrutura de código,
+> [DIGA AQUI O QUE QUER, ex.: 'avaliar o projeto inteiro (estrutura de código,
 > organização de pastas, métricas, melhorias)', ou 'rodar a campanha do irace em
 > `tuning/irace/`', ou 'regerar os resultados das VIX pós-correção e atualizar o
 > artigo', ou 'seguir o docs/roteiro_dissertacao.md']."
@@ -44,7 +44,7 @@ em que `alns.py`, `config.py` e `runner.py` foram lidos e editados pelo lado do 
 truncamento. A receita fica registrada aqui como sintoma a reconhecer, caso reapareça, não
 como procedimento padrão.
 
-## 0.1 Briefing da sessão ~01–02/jul (para o modelo avaliador)
+## 0.1 Briefing da sessão ~01-02/jul (para o modelo avaliador)
 
 > Contexto para quem vai **avaliar o projeto inteiro** (melhorias, correções,
 > organização de pastas/arquivos, métricas, estrutura do código). Documentos de
@@ -64,7 +64,7 @@ como procedimento padrão.
   `CATALOGO_REPAIR` completado.
 - Variante `"atual"` **renomeada para `"proposto"`** (com alias de compatibilidade).
 - Coluna da soft `sobrecarga_professor` adicionada ao comparativo
-  (`utils/comparativo_exporter.py`) — antes a FO de Alegre parecia inconsistente
+  (`utils/comparativo_exporter.py`): antes a FO de Alegre parecia inconsistente
   porque essa 6ª soft (que domina Alegre) não tinha coluna. **Só aparece numa nova rodada.**
 - Análise de sensibilidade + subpacote `alns_kiefer` **arquivados** em
   `legacy/analise_sensibilidade/` (eram uma implementação paralela, distinta da de
@@ -83,9 +83,9 @@ que é sempre o `fo_gulosa_cpp`:
 | VIX_20241 | 29 → 20 | −31% | **NÃO** (6 não-alocadas) ⚠️ *ver (c)* | 616s |
 | toy_UFES | 6 → 5 | −16,7% | sim | 24s |
 
-> ⚠️ **Tabela histórica (rodada de ~01–02/jul/2026), anterior à correção das
+> ⚠️ **Tabela histórica (rodada de ~01-02/jul/2026), anterior à correção das
 > instâncias VIX.** Depois da correção (item (c)), VIX_20232 e VIX_20241 são
-> **viáveis** — 65/65 e 79/79 aulas alocadas, `hard_ok=True`. Os números de FO
+> **viáveis**: 65/65 e 79/79 aulas alocadas, `hard_ok=True`. Os números de FO
 > acima não valem mais para as VIX; regerar numa rodada nova.
 
 - **Operadores:** os reparos soft-específicos novos contribuem de fato (`optativas_turno`
@@ -95,8 +95,8 @@ que é sempre o `fo_gulosa_cpp`:
 - **Alerta do teto de 5 min:** ALG_20232 usava 1200s e ALG_20241 740s → a 5 min elas
   serão cortadas antes e o ganho cai. 5 min é confortável só para VIX/toy.
 
-**(c) Inconsistência nos dados de origem que impedia a VIX de alocar tudo**
-— ✅ **CORRIGIDA em 2026-07** (ver `CHANGELOG.md`, "Correção da inviabilidade das
+**(c) Inconsistência nos dados de origem que impedia a VIX de alocar tudo**:
+✅ **CORRIGIDA em 2026-07** (ver `CHANGELOG.md`, "Correção da inviabilidade das
 instâncias VIX"; detalhe completo em
 [`docs/analises.md (seção Conflito VIX)`](analises.md)). O diagnóstico abaixo
 fica como registro do problema original:
@@ -104,9 +104,9 @@ fica como registro do problema original:
   nas aulas-fixas (RFt5)**: aulas fixadas no mesmo horário compartilhando **professor**
   (viola RFt2) ou **sala** (viola RFt3). Os números batem exato (4 e 6).
 - A **explosão** aciona 1×/aula e obtém **0 sucessos** (profundidade
-  ilimitada) — porque as aulas são fixas e o conflito é irremovível pelo solver.
+  ilimitada): porque as aulas são fixas e o conflito é irremovível pelo solver.
 - **Verificação:** 8 dos 10 choques são **artefato de modelagem** (placeholders de
-  departamento `DPTELE`/`DPTMAT` — que acumulam 11–16 aulas — tratados como um único
+  departamento `DPTELE`/`DPTMAT` (que acumulam 11-16 aulas) tratados como um único
   professor por RFt2); 2 são **erro de dado real** (Sala201 duplicada em VIX_20232).
   **Nenhum é falha do algoritmo.**
 - ✅ **Correção aplicada (2026-07), confirmada com os professores:** (1) cada
@@ -117,20 +117,20 @@ fica como registro do problema original:
   `data/instances/`. **Resultado: ambas as VIX viáveis.**
 - ⏳ **Resta:** os resultados de VIX no artigo (A3,
   `Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex`) ainda são os
-  antigos — precisam ser regerados a partir de uma rodada pós-correção.
+  antigos, precisam ser regerados a partir de uma rodada pós-correção.
 
 **(d) Higiene / pendências de versionamento.**
-- ~~O trabalho desta sessão **ainda NÃO foi commitado**~~ — ✅ **commitado e
+- ~~O trabalho desta sessão **ainda NÃO foi commitado**~~: ✅ **commitado e
   enviado ao `origin/main` em 2026-08-13**, após remover o `.git/index.lock`
   preso (o sandbox não deleta em `.git/`; a remoção é feita no Windows).
   `.gitignore` já ganhou `.claude/` e `*.bkp*`.
-- ~~**Sem testes automatizados** (não há `tests/`)~~ — **resolvido em
+- ~~**Sem testes automatizados** (não há `tests/`)~~, **resolvido em
   2026-07-15**: suíte pytest em `tests/` (parser, modelo, regressão de FO,
   registro SOLVERS).
-- ~~Arquivos `runner.py.bkp_*` ainda rastreados~~ — ✅ **nada rastreado** (verificado em
+- ~~Arquivos `runner.py.bkp_*` ainda rastreados~~: ✅ **nada rastreado** (verificado em
   2026-08-13).
 - `scripts/gerar_pdf_alns.py` ainda tem "17 destroy" (tabela própria; passada dedicada pendente).
-- **Novo (2026-08-13):** repositório sem `.gitattributes` — diffs de fim de linha poluem os
+- **Novo (2026-08-13):** repositório sem `.gitattributes`, diffs de fim de linha poluem os
   commits. Ver `PENDENCIAS.md` §6.
 
 ## 1. Como está hoje (estado atual)
@@ -139,15 +139,15 @@ fica como registro do problema original:
 chave `variante` do `config/experimento.toml` ou pelo argumento
 `--alns-variante` (desde 2026-07-15 a configuração é externa, não mais
 constante do `cli.py`):
-- `"proposto"` (ALNS do projeto — base Kiefer et al. 2017, estendido) — **ATIVA**
+- `"proposto"` (ALNS do projeto, base Kiefer et al. 2017, estendido), **ATIVA**
   (é a que estamos usando). O nome antigo `"atual"` é aceito como **alias**.
-- `"sbpo"` (réplica do artigo SBPO 2024) — inativa.
-- `"ambos"` — roda as duas e compara.
+- `"sbpo"` (réplica do artigo SBPO 2024): inativa.
+- `"ambos"`: roda as duas e compara.
 
 **Configurações-chave já fixadas:**
 - `config/experimento.toml` (substitui as constantes do `cli.py`; precedência
   defaults do código < TOML < args de CLI): variante `"proposto"`, modo
-  `"unico"`, `variantes_janelas = ["v3"]` — só a v3 existe em produção; v1/v2
+  `"unico"`, `variantes_janelas = ["v3"]`, só a v3 existe em produção; v1/v2
   foram **arquivadas** em `legacy/evaluation_janelas/` (decisão com o
   orientador: v3 = penaliza aula isolada só quando o professor tem 2+ aulas
   no dia).
@@ -176,20 +176,20 @@ worst_turno, janelas_professor, sobrecarga_professor, optativas_turno.
 - 4 soft-específicos: `sobrecarga_professor_repair`,
   `compactacao_curriculo_repair`, `janelas_professor_repair` (soft
   `janelas_professor`, peso 50) e `optativas_turno_repair` (soft
-  `optativas_turno`, peso 100) — reinserem na posição viável que minimiza UMA
+  `optativas_turno`, peso 100), reinserem na posição viável que minimiza UMA
   soft (desempate pela FO).
 
 **Modos de seleção de operadores** (flag `SELECAO_OPERADOR`, valem p/ destruição
 e reparo, mesma mecânica):
-- `"selecao_reativa"` (**default desde 2026-08-12 — método da dissertação**) —
+- `"selecao_reativa"` (**default desde 2026-08-12, método da dissertação**):
   probabilidades reativas (inspiradas no GRASP com α reativo: Souza 2024;
   Prais & Ribeiro 2000): 𝒪 = operadores; Pi=1/n; a cada B iters recalcula
   `Mi = média da FO das soluções do operador`, `qi=(1/Mi)^δ`, `Pi=qi/Σqj`; com
   **warm-up** (cada operador ≥1 vez antes de a preferência concentrar). Módulo:
   `timetable/solver/selecao/selecao_reativa.py`.
-- `"roleta_pesos"` — roleta proporcional ao peso adaptativo
-  (Ropke & Pisinger, 2006). *Tratamento de comparação — adiado.*
-- `"uniforme"` — todos com a mesma probabilidade. *Tratamento de comparação — adiado.*
+- `"roleta_pesos"`: roleta proporcional ao peso adaptativo
+  (Ropke & Pisinger, 2006). *Tratamento de comparação, adiado.*
+- `"uniforme"`: todos com a mesma probabilidade. *Tratamento de comparação, adiado.*
 
 > **Escopo (decisão de 2026-08-13):** a versão-base trabalha **só** com a
 > seleção reativa. O comparativo entre os três modos foi adiado e seu protocolo
@@ -227,29 +227,29 @@ regressão bit-a-bit do ALNS na toy_UFES).
 
 ## 3. Mapa de arquivos
 
-- `config/experimento.toml` — configuração da execução (instâncias, variante,
+- `config/experimento.toml`: configuração da execução (instâncias, variante,
   modo, janelas, construtivos, overrides de parâmetros).
-- `timetable/cli.py` — ponto de entrada; args de CLI que sobrepõem o TOML.
-- `timetable/experiments/config_io.py` — loader do TOML (chave desconhecida = erro).
-- `timetable/experiments/pipeline.py` — `ContextoPipeline` / `montar_contexto()`
+- `timetable/cli.py`: ponto de entrada; args de CLI que sobrepõem o TOML.
+- `timetable/experiments/config_io.py`: loader do TOML (chave desconhecida = erro).
+- `timetable/experiments/pipeline.py`, `ContextoPipeline` / `montar_contexto()`
   (montagem canônica: parse → expansão → domínios → cache hard → Avaliador) e
   `PESOS_SOFT_PADRAO`.
-- `timetable/models/problema.py` — dataclasses do problema (Problema, Curso,
+- `timetable/models/problema.py`: dataclasses do problema (Problema, Curso,
   Sala, Laboratorio, Turno, Curriculo, AulaFixa, Indisponibilidade); o
   `parser_ctt.py` só contém o `load_ctt()` (com re-export de compatibilidade).
-- `timetable/solver/base.py` — `ResultadoSolver` + registro `SOLVERS`
+- `timetable/solver/base.py`: `ResultadoSolver` + registro `SOLVERS`
   (`alns_proposto`, `alns_sbpo`, `tabu`) com assinatura uniforme.
-- `timetable/solver/config.py` — `PARAMETROS_ALNS`, `DESTROY_OPS_ATIVOS`, `SELECAO_OPERADOR`.
-- `timetable/solver/alns.py` — ALNS "proposto" (laço, aceitação SA, pesos, reparos genéricos, dispatcher).
-- `timetable/solver/alns_destroy_ops.py` — os destrutivos.
-- `timetable/solver/selecao/` — modos de seleção (selecao_reativa).
-- `timetable/solver/reparos/` — reparos soft-específicos.
-- `timetable/experiments/destrutivos_stats.py` — CSV de eficiência por destrutivo.
-- `timetable/experiments/reparos_stats.py` — CSV de eficiência por reparo (espelho).
-- `timetable/experiments/runner.py` — orquestra os experimentos.
-- `legacy/analise_sensibilidade/` — análise de sensibilidade + `alns_kiefer` (arquivados; ver README de lá).
-- `legacy/evaluation_janelas/` — variantes v1/v2 da soft `janelas_professor` (arquivadas; só a v3 em produção).
-- `tests/` — suíte pytest (parser, modelo, regressão de FO na toy_UFES, registro SOLVERS).
+- `timetable/solver/config.py`: `PARAMETROS_ALNS`, `DESTROY_OPS_ATIVOS`, `SELECAO_OPERADOR`.
+- `timetable/solver/alns.py`: ALNS "proposto" (laço, aceitação SA, pesos, reparos genéricos, dispatcher).
+- `timetable/solver/alns_destroy_ops.py`: os destrutivos.
+- `timetable/solver/selecao/`: modos de seleção (selecao_reativa).
+- `timetable/solver/reparos/`: reparos soft-específicos.
+- `timetable/experiments/destrutivos_stats.py`: CSV de eficiência por destrutivo.
+- `timetable/experiments/reparos_stats.py`: CSV de eficiência por reparo (espelho).
+- `timetable/experiments/runner.py`: orquestra os experimentos.
+- `legacy/analise_sensibilidade/`: análise de sensibilidade + `alns_kiefer` (arquivados; ver README de lá).
+- `legacy/evaluation_janelas/`: variantes v1/v2 da soft `janelas_professor` (arquivadas; só a v3 em produção).
+- `tests/`: suíte pytest (parser, modelo, regressão de FO na toy_UFES, registro SOLVERS).
 - Documentação (`docs/`): `alns.md` (ALNS consolidado), `analises.md (seção Auditoria do ALNS)`
   (auditoria histórica vs. literatura), `guias/construtivos.md`,
   `guias/arquitetura.md` (visão geral do código),
@@ -257,13 +257,13 @@ regressão bit-a-bit do ALNS na toy_UFES).
   `analises.md (seção análise de sensibilidade)`, `guias/catalogo_alns.xlsx`,
   `guias/destrutivos_artigo_vs_codigo.docx`.
 - **Referências** (artigos + trabalhos de IC) em `docs/referencias/` (Kiefer 2017,
-  ERI-ES 2024, TCC Souza) — ver `docs/referencias/README.md`.
+  ERI-ES 2024, TCC Souza): ver `docs/referencias/README.md`.
 - Pseudocódigos: `Artigo_Dissertacao/pseudocodigos/pseudocodigos_alns.tex`.
 
 ## 4. Decisões metodológicas (com o orientador / UFES)
 
 - Variante de janelas: **v3** (padrão).
-- **Plano B mantido** (conforme o artigo) — não remover o random_destroy.
+- **Plano B mantido** (conforme o artigo): não remover o random_destroy.
 - **Parcimônia de operadores:** não manter, para a mesma soft, um operador
   "dedicado" E um "worst_<soft>" (por isso a família worst foi desativada).
 - Reparos soft-específicos só valem quando **não há** outro reparo com o mesmo
@@ -272,7 +272,7 @@ regressão bit-a-bit do ALNS na toy_UFES).
 
 ## 5. Próximos passos recomendados
 
-> Consolidados em [`docs/PENDENCIAS.md`](PENDENCIAS.md) — lista **única e rastreável** de
+> Consolidados em [`docs/PENDENCIAS.md`](PENDENCIAS.md): lista **única e rastreável** de
 > todas as pendências em aberto (avaliação experimental, decisões metodológicas,
 > nomenclatura, consistência dos pseudocódigos, melhorias e higiene). Este documento
 > permanece como referência de **estado atual** e **handoff**. 

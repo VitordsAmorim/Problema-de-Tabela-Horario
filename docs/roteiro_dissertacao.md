@@ -22,15 +22,15 @@
 
 O artigo ERI-ES 2024 já publicou "**COMP-UFES** + ALNS básico (2 destruições + 2
 reparos)". Portanto o *delta* da dissertação **não** é "aplicar ALNS ao PTHU da
-UFES" — é o que foi acrescentado sobre aquela base. A contribuição candidata:
+UFES": é o que foi acrescentado sobre aquela base. A contribuição candidata:
 
 > Um **ALNS proposto** para o COMP-UFES com (i) um **portfólio ampliado de
 > operadores dirigidos às restrições fracas específicas da UFES** (16 destruições
 > + 11 reparos, incluindo reparos *soft-específicos* para janelas de professor,
 > optativas no turno, sobrecarga e compactação de currículo) e (ii) a **comparação
-> de três estratégias de seleção de operadores** — roleta adaptativa por pesos
+> de três estratégias de seleção de operadores**, roleta adaptativa por pesos
 > (Ropke & Pisinger, 2006), seleção uniforme (baseline) e **GRASP com α reativo**
-> (adaptação de Souza) — avaliadas em instâncias reais de três campi.
+> (adaptação de Souza): avaliadas em instâncias reais de três campi.
 
 **Perguntas de pesquisa (sugestão).** Toda a parte experimental existe para
 respondê-las com evidência:
@@ -53,7 +53,7 @@ delas. Este é o passo que dá unidade à dissertação.
 
 Boa parte da infraestrutura já existe (não precisa reconstruir):
 
-- Formulação **COMP-UFES**: 8 restrições fortes (RFt1–8) e 6 fracas (RFc1–6), com
+- Formulação **COMP-UFES**: 8 restrições fortes (RFt1-8) e 6 fracas (RFc1-6), com
   pesos ajustáveis por campus (ERI-ES 2024).
 - **Instâncias no padrão ITC:** 4 reais no experimento, `ALG_20232` e `VIX_20232` de
   2023/2 (treino) contra `ALG_20241` e `VIX_20241` de 2024/1 (teste), separação temporal;
@@ -111,12 +111,12 @@ reportam best+média, e comparam com o estado da arte por **Friedman + Holm/Hoch
 | Item | Definição sugerida |
 |---|---|
 | Instâncias | 5 do COMP-UFES (toy + 4 reais); + 21 `comp` do ITC-2007 se Fase 5 |
-| Fatores | seleção **fixa em `selecao_reativa`** (decisão de 2026-08-13; o fator {roleta_pesos, uniforme, selecao_reativa} está adiado — ver `comparacao_modos_selecao.md`) × reparos {com, sem soft-específicos} |
+| Fatores | seleção **fixa em `selecao_reativa`** (decisão de 2026-08-13; o fator {roleta_pesos, uniforme, selecao_reativa} está adiado, ver `comparacao_modos_selecao.md`) × reparos {com, sem soft-específicos} |
 | Sementes | ≥ 10 por (config × instância); registrar cada seed |
 | Orçamento | mesmo `tempo_max_s` para todos; opcional espelhar por iterações |
 | Métricas | FO best, FO média, desvio/IC 95%, tempo, iterações, nº não-alocadas, hard_ok |
 | Repetibilidade | `config_snapshot` + hash da instância por execução |
-| Testes | Wilcoxon (par a par) — Friedman + Nemenyi/Holm só se o comparativo entre os 3 modos for retomado |
+| Testes | Wilcoxon (par a par), Friedman + Nemenyi/Holm só se o comparativo entre os 3 modos for retomado |
 | Figuras | convergência da FO por iteração; boxplots de FO por config; TTT (opcional) |
 | Tabelas | resultados por instância; ranking de operadores (sensibilidade); *gaps* vs. baselines |
 
@@ -143,24 +143,24 @@ A quinta pergunta que estava aqui, manter ou descontinuar o `unassigned_focused_
 
 Segue o padrão de trabalhos do PPGI (e a organização da dissertação de Souza):
 
-1. **Introdução** — problema (PTHU/CB-CTT), motivação (realidade UFES), objetivos
+1. **Introdução:** problema (PTHU/CB-CTT), motivação (realidade UFES), objetivos
    geral e específicos, **contribuições**, organização.
-2. **Referencial teórico e revisão** — CB-CTT e o ITC (2007/2019); metaheurísticas;
+2. **Referencial teórico e revisão:** CB-CTT e o ITC (2007/2019); metaheurísticas;
    **ALNS** (Ropke & Pisinger 2006; Kiefer et al. 2017); GRASP e α reativo; trabalhos
    de PTHU em universidades brasileiras.
-3. **Formulação COMP-UFES** — restrições fortes (RFt1–8) e fracas (RFc1–6), função
+3. **Formulação COMP-UFES:** restrições fortes (RFt1-8) e fracas (RFc1-6), função
    objetivo, pesos por campus; **o que herda do CB-CTT e o que muda** (turnos, aulas-
    fixas, laboratórios, obrigatórias/optativas).
 4. **Método**: construtivo (MRV, menos timeslots primeiro); **ALNS proposto**:
    operadores de destruição (16) e reparo (**11**), operadores soft-específicos, critério
    de aceitação (SA com cronograma pela razão de declínio, D9) e a **seleção reativa** como
    mecanismo da versão-base, com os outros dois modos descritos e adiados.
-5. **Experimentos e resultados** — instâncias; protocolo (§4); calibração; resultados
+5. **Experimentos e resultados:** instâncias; protocolo (§4); calibração; resultados
    por instância; **análise de sensibilidade** (remoção um-a-um); **testes estatísticos**;
    discussão por pergunta de pesquisa; (se Fase 5) resultados no ITC-2007.
-6. **Conclusão e trabalhos futuros** — respostas às PPs; limitações; extensões
+6. **Conclusão e trabalhos futuros:** respostas às PPs; limitações; extensões
    (GRASP-α no construtivo, ITC-2019, reparos de peso 5, novas instâncias).
-7. **Apêndices** — formato das instâncias; reprodutibilidade (seeds, snapshots, hashes);
+7. **Apêndices:** formato das instâncias; reprodutibilidade (seeds, snapshots, hashes);
    tabelas completas.
 
 ---
@@ -170,14 +170,14 @@ Segue o padrão de trabalhos do PPGI (e a organização da dissertação de Souz
 - Di Gaspero, McCollum, Schaerf (2007). *The Second International Timetabling
   Competition (ITC-2007): Curriculum-based Course Timetabling (Track 3).*
 - Kiefer, Hartl, Schnell (2017). *Adaptive large neighborhood search for the
-  curriculum-based course timetabling problem.* Annals of OR 252(2):255–282.
+  curriculum-based course timetabling problem.* Annals of OR 252(2):255-282.
 - Ropke, Pisinger (2006). *An adaptive large neighborhood search heuristic for the
   pickup and delivery problem with time windows.* Transportation Science 40(4).
 - Müller (2009). *ITC-2007 solver description: a hybrid approach.* Annals of OR 172(1).
 - Lima, Maciel, Boeres, Kampke (2024). *Algoritmo ALNS aplicado ao Problema de
-  Tabela-Horário para Cursos de Computação da UFES* (ERI-ES). — base COMP-UFES.
+  Tabela-Horário para Cursos de Computação da UFES* (ERI-ES). Base COMP-UFES.
 - Souza, F. G. A. de. *Algoritmos para o Problema da Árvore Geradora com Quantidade
-  Mínima de Vértices Branch.* — estrutura de texto e GRASP com α reativo.
+  Mínima de Vértices Branch.*: estrutura de texto e GRASP com α reativo.
 - Müller, Rudová et al. (2023). *Real-world university course timetabling at the
   International Timetabling Competition 2019.* Journal of Scheduling.
 - Benchmark CB-CTT (Udine): http://satt.diegm.uniud.it/ctt/ · ITC-2019: https://www.itc2019.org/
