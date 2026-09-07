@@ -61,6 +61,33 @@ sys.path.insert(0, str(RAIZ / "scripts"))
 
 from timetable.solver.config import PARAMETROS_ALNS  # noqa: E402
 
+try:                                  # 3.11+
+    import tomllib as _toml
+except ModuleNotFoundError:           # 3.10
+    import tomli as _toml             # type: ignore[no-redef]
+
+P_EXPERIMENTO = RAIZ / "config" / "experimento.toml"
+P_ARTIGO = "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex"
+
+
+def ler_iters_avaliacao_final() -> int:
+    """`iters` de [parametros.alns] no experimento.toml.
+
+    E o orcamento da AVALIACAO FINAL, em iteracoes por causa da decisao D9.
+    Provisorio por construcao: saiu do custo da configuracao DEFAULT e deve ser
+    recalibrado com o custo da configuracao SINTONIZADA depois da campanha (item
+    aberto no PENDENCIAS.md). As checagens abaixo existem para que, no dia em
+    que ele mudar, o paragrafo de limitacoes do artigo NAO fique para tras em
+    silencio: ele cita este numero e dois derivados dele.
+    """
+    dados = _toml.loads(P_EXPERIMENTO.read_text(encoding="utf-8"))
+    try:
+        return int(dados["parametros"]["alns"]["iters"])
+    except KeyError as e:
+        raise SystemExit(
+            f"VERIFICADOR: nao achei [parametros.alns].iters em {P_EXPERIMENTO}: {e}"
+        ) from e
+
 # Reaproveita os leitores e a classificacao do gerador da planilha: uma fonte
 # so para "o que e sintonizado, derivado, orcamento, fixo e inerte".
 from gerar_planilha_parametros import (  # noqa: E402
@@ -92,6 +119,31 @@ class Verdade:
     max_experiments: int
     exp_por_parametro: int
     nomes_espaco: List[str]
+    # Orcamento da AVALIACAO FINAL, em iteracoes, e o periodo do recalculo da
+    # selecao reativa. Os dois juntos determinam quantas vezes a distribuicao
+    # e atualizada e por quanto tempo ela fica uniforme, numeros que o artigo
+    # declara no paragrafo de limitacoes.
+    iters_final: int
+    selecao_reativa_b: int
+
+    @property
+    def atualizacoes_final(self) -> int:
+        """Quantas vezes a distribuicao e recalculada na avaliacao final.
+
+        O recalculo roda em `if iteracao % selecao_reativa_b == 0`
+        (timetable/solver/alns.py), logo floor(iters / B).
+        """
+        return self.iters_final // self.selecao_reativa_b
+
+    @property
+    def pct_uniforme_final(self) -> int:
+        """Fracao do horizonte da avaliacao final em regime uniforme, em %.
+
+        A primeira atualizacao acontece na iteracao B, entao a distribuicao
+        inicial 1/n governa as B primeiras iteracoes de um horizonte de `iters`.
+        Arredondado, porque o artigo declara "cerca de X%".
+        """
+        return round(100 * self.selecao_reativa_b / self.iters_final)
 
 
 def coletar_verdade() -> Verdade:
@@ -112,6 +164,8 @@ def coletar_verdade() -> Verdade:
         n_derivados=contagem.get("Derivado dos sintonizados", 0),
         n_orcamento=contagem.get("Orcamento, fixado por fora", 0),
         max_experiments=max_exp,
+        iters_final=ler_iters_avaliacao_final(),
+        selecao_reativa_b=int(PARAMETROS_ALNS["selecao_reativa_b"]),
         exp_por_parametro=round(max_exp / len(nomes)),
         nomes_espaco=nomes,
     )
@@ -121,12 +175,42 @@ def coletar_verdade() -> Verdade:
 # As declaracoes, capturadas por ancora
 # ---------------------------------------------------------------------------
 
+# Numeros por extenso. Texto academico em portugues escreve numero pequeno por
+# extenso ("sete atualizacoes"), e uma declaracao escrita assim precisa ser
+# conferida do mesmo jeito que uma escrita em digito. Sem isso, a alternativa
+# seria reescrever a prosa para caber no verificador, que e o rabo abanando o
+# cachorro.
+NUM_PT = {
+    "zero": 0, "um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "três": 3,
+    "quatro": 4, "cinco": 5, "seis": 6, "sete": 7, "oito": 8, "nove": 9,
+    "dez": 10, "onze": 11, "doze": 12, "treze": 13, "quatorze": 14,
+    "catorze": 14, "quinze": 15, "dezesseis": 16, "dezessete": 17,
+    "dezoito": 18, "dezenove": 19, "vinte": 20,
+}
+
+
+def por_extenso(s: str) -> int:
+    """Converte numero por extenso, ou digito, em int."""
+    s = s.strip().lower()
+    if s.isdigit():
+        return int(s)
+    if s not in NUM_PT:
+        raise SystemExit(
+            f"VERIFICADOR: nao sei converter o numeral {s!r} para inteiro.\n"
+            "Acrescente a entrada em NUM_PT neste script."
+        )
+    return NUM_PT[s]
+
+
 @dataclass
 class Checagem:
     arquivo: str
     padrao: str          # regex com UM grupo de captura, o numero declarado
     esperado: Callable[[Verdade], int]
     descricao: str
+    # Como ler o grupo capturado. `int` serve para digito; `por_extenso` aceita
+    # tambem numero escrito em palavra.
+    converter: Callable[[str], int] = int
 
 
 CHECAGENS: List[Checagem] = [
@@ -156,6 +240,34 @@ CHECAGENS: List[Checagem] = [
     Checagem("docs/espaco_de_busca.md", r"\*\*Dos \d+ parâmetros do dicionário, (\d+) não têm efeito",
              lambda v: v.n_inertes, "fecho: inertes"),
 
+    # ---- artigo do SBPO: o paragrafo de limitacoes -------------------------
+    # POR QUE ESTAS CINCO CHECAGENS EXISTEM. O paragrafo de limitacoes do artigo
+    # declara o orcamento da avaliacao final e DOIS numeros derivados dele: o
+    # numero de atualizacoes da distribuicao e a fracao do horizonte em regime
+    # uniforme. Esse orcamento (`iters` em [parametros.alns]) e PROVISORIO por
+    # construcao: saiu do custo da configuracao DEFAULT e sera recalibrado com o
+    # custo da configuracao SINTONIZADA depois da campanha. No dia em que ele
+    # mudar, os tres numeros do artigo mudam junto, e a maneira de descobrir isso
+    # nao pode ser reler o paragrafo por acaso.
+    Checagem(P_ARTIGO, r"a avaliação final executa (\d+) iterações",
+             lambda v: v.iters_final,
+             "artigo, limitacoes: orcamento da avaliacao final"),
+    Checagem(P_ARTIGO,
+             r"a avaliação final executa \d+ iterações, ou\s+(\w+)\s+atualizações",
+             lambda v: v.atualizacoes_final,
+             "artigo, limitacoes: atualizacoes da distribuicao = floor(iters/B)",
+             converter=por_extenso),
+    Checagem(P_ARTIGO,
+             r"durante cerca de\s+\$(\d+)\\%\$ dele na configuração avaliada",
+             lambda v: v.pct_uniforme_final,
+             "artigo, limitacoes: fracao do horizonte em regime uniforme = B/iters"),
+    Checagem(P_ARTIGO, r"a primeira atualização ocorre na iteração \$B = (\d+)\$",
+             lambda v: v.selecao_reativa_b,
+             "artigo, limitacoes: periodo B na primeira atualizacao"),
+    Checagem(P_ARTIGO, r"\$\|\\mathcal\{R\}\| = \d+\$ e \$B = (\d+)\$",
+             lambda v: v.selecao_reativa_b,
+             "artigo, limitacoes: periodo B na configuracao avaliada"),
+
     # ---- docs/PENDENCIAS.md ----------------------------------------------
     Checagem("docs/PENDENCIAS.md", r"\*\*Espaço de busca:\*\* \*\*(\d+) parâmetros\*\*",
              lambda v: v.n_espaco, "resumo fixo: tamanho do espaco"),
@@ -166,6 +278,11 @@ CHECAGENS: List[Checagem] = [
     Checagem("docs/decisoes.md",
              r"\| Tamanho do espaço de busca \| \d+ parâmetros \| \*\*(\d+) parâmetros\*\*",
              lambda v: v.n_espaco, "tabela de revisoes: valor vigente"),
+
+    # A conta do item de aleatorizar `k` depende do tamanho do espaco: sem ancora,
+    # ela venceu em silencio entre 04/09 e 05/09 (dizia 8 com o espaco em 9).
+    Checagem("docs/PENDENCIAS.md", r"hoje está em \*\*(\d+) parâmetros\*\* \(eram \d+ até",
+             lambda v: v.n_espaco, "item de aleatorizar k: tamanho do espaco"),
 
     # ---- docs/roteiro_dissertacao.md --------------------------------------
     Checagem("docs/roteiro_dissertacao.md", r"O espaço vigente tem (\d+) parâmetros",
@@ -296,7 +413,7 @@ def verificar(verbose: bool = False) -> List[Falha]:
                                 c.padrao, "ancora ausente"))
             continue
         linha = texto.count("\n", 0, m.start()) + 1
-        encontrado = int(m.group(1))
+        encontrado = c.converter(m.group(1))
         esperado = c.esperado(v)
         if encontrado != esperado:
             falhas.append(Falha(c.arquivo, linha, c.descricao, esperado, encontrado))

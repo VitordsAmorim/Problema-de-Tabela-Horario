@@ -7,7 +7,7 @@ FONTE DA VERDADE do catálogo ``docs/guias/catalogo_alns.xlsx``.
 Todo o conteúdo das 5 abas (Resumo, Destrutivos, Reparos, Janelas v1_v2_v3,
 Softs) está embutido neste módulo como dados Python (listas/strings em
 português). Para alterar o catálogo, edite os dados abaixo e regenere a
-planilha — NÃO edite o .xlsx à mão, pois a próxima regeneração sobrescreve.
+planilha: NÃO edite o .xlsx à mão, pois a próxima regeneração sobrescreve.
 
 Uso::
 
@@ -21,7 +21,7 @@ aproximadas pelo comprimento do texto (linhas = len/largura da coluna;
 altura = linhas x 13,5 + 6).
 
 Histórico relevante (2026-07-15): os reparos passaram de 13 para 11
-operadores — ``2stage_mean_repair`` e ``2stage_mean_noise_repair`` foram
+operadores, ``2stage_mean_repair`` e ``2stage_mean_noise_repair`` foram
 removidos (sem contraparte teórica na FO do COMP-UFES, onde capacidade de
 sala é hard) e o estágio 2 dos operadores 2-stage (troca de sala
 pós-inserção) foi ativado (bug corrigido). Ver CHANGELOG.md.
@@ -67,11 +67,11 @@ ALTURA_CABECALHO = 30.0
 
 
 # ======================================================================
-# ABA 1 — Resumo
+# ABA 1, Resumo
 # ======================================================================
 RESUMO = {
     "nome": "Resumo",
-    "titulo": 'Catálogo do ALNS "proposto" — COMP-UFES',
+    "titulo": 'Catálogo do ALNS "proposto", COMP-UFES',
     "subtitulo": (
         "Referência dos operadores, softs e variantes de janela. "
         "Gerado a partir do código (timetable/), jul/2026."
@@ -85,26 +85,26 @@ RESUMO = {
         ("secao", "Conteúdo da planilha"),
         ("cabecalho", ["Aba", "O que contém"]),
         ("linha", ["Destrutivos",
-                   "16 operadores de remoção (destroy) — o que removem e qual soft visam."]),
+                   "16 operadores de remoção (destroy), o que removem e qual soft visam."]),
         ("linha", ["Reparos",
-                   "11 operadores de reinserção (repair) — como reinserem, com exemplo, "
+                   "11 operadores de reinserção (repair), como reinserem, com exemplo, "
                    "e qual soft minimizam."]),
         ("linha", ["Janelas v1/v2/v3",
                    "As 3 formulações da soft de janelas do professor (v3 é a ativa)."]),
         ("linha", ["Softs",
-                   "As 6 restrições fracas (RFc1–RFc6), o que conta como violação e os "
+                   "As 6 restrições fracas (RFc1-RFc6), o que conta como violação e os "
                    "pesos por campus."]),
         ("vazio",),
         ("secao", "Números do ALNS proposto"),
         ("cabecalho", ["Item", "Valor"]),
         ("linha", ["Operadores de destruição (ativos)", "16"]),
         ("linha", ["Operadores de reparo", "11"]),
-        ("linha", ["Restrições fracas / softs (RFc1–6)", "6"]),
+        ("linha", ["Restrições fracas / softs (RFc1-6)", "6"]),
         ("linha", ["Variantes da soft de janelas",
-                   '3  (apenas v3 ativa — VARIANTES_JANELAS=["v3"])']),
+                   '3  (apenas v3 ativa, VARIANTES_JANELAS=["v3"])']),
         ("linha", ["Modos de seleção de operadores",
-                   "3  —  selecao_reativa (PADRÃO), roleta_pesos, uniforme"]),
-        ("linha", ["Restrições fortes / hard (RFt1–8)",
+                   "3,    selecao_reativa (PADRÃO), roleta_pesos, uniforme"]),
+        ("linha", ["Restrições fortes / hard (RFt1-8)",
                    "8  (sempre respeitadas durante destroy e repair)"]),
         ("vazio",),
         ("secao", "Observações"),
@@ -120,7 +120,7 @@ RESUMO = {
                    "defensável: penaliza aula isolada, mas isenta o dia com uma única "
                    "aula."]),
         ("linha", ["Seleção de operadores",
-                   "O modo PADRÃO — e método defendido na dissertação — é a "
+                   "O modo PADRÃO (e método defendido na dissertação) é a "
                    "selecao_reativa. Os modos roleta_pesos e uniforme seguem no "
                    "código como tratamentos de comparação, hoje ADIADOS (ver "
                    "docs/comparacao_modos_selecao.md). Os 3 compartilham o MESMO "
@@ -136,11 +136,11 @@ RESUMO = {
 
 
 # ======================================================================
-# ABA 2 — Destrutivos
+# ABA 2, Destrutivos
 # ======================================================================
 _DESTRUTIVOS_LINHAS = [
     (1, "random_destroy", "Diversificação pura (exploração base)",
-     "— (nenhuma específica)",
+     "- (nenhuma específica)",
      "Sorteia n aulas com probabilidade uniforme.", "Kiefer §3.2.2"),
     (2, "worst_destroy", "Remover as aulas de maior impacto na FO",
      "Todas (FO global)",
@@ -151,7 +151,7 @@ _DESTRUTIVOS_LINHAS = [
      "Ordena cursos por penalidade soft e remove o pior via roleta κ.",
      "Kiefer §3.2.3 (fiel)"),
     (4, "related_destroy", "Intensificação por similaridade",
-     "— (relatedness)",
+     "- (relatedness)",
      "Shaw 1998: remove aulas similares à semente (estudantes + conflitos "
      "compartilhados).",
      "Kiefer §3.2.1 / Shaw 1998"),
@@ -182,7 +182,7 @@ _DESTRUTIVOS_LINHAS = [
      "Sorteia um professor e remove todas as suas aulas.", "Kiefer §3.2.10"),
     (12, "unassigned_focused_destroy",
      "Abrir espaço para aulas não-alocadas (viabilidade)",
-     "— (foco em alocação)",
+     "- (foco em alocação)",
      "Remove aulas que bloqueiam aulas atualmente não alocadas.", "Projeto"),
     (13, "worst_turno_destroy", "Atacar o turno mais penalizado",
      "Todas (por turno)",
@@ -202,7 +202,7 @@ _DESTRUTIVOS_LINHAS = [
 
 DESTRUTIVOS = {
     "nome": "Destrutivos",
-    "titulo": "Operadores de destruição (destroy) — 16",
+    "titulo": "Operadores de destruição (destroy), 16",
     "subtitulo": (
         "Cada operador recebe n (nº de aulas a remover) e devolve as aulas "
         "retiradas. Softs-alvo = restrição fraca que o operador tende a melhorar."
@@ -220,7 +220,7 @@ DESTRUTIVOS = {
 
 
 # ======================================================================
-# ABA 3 — Reparos (11 operadores, auditados contra o código em 2026-07-15)
+# ABA 3: Reparos (11 operadores, auditados contra o código em 2026-07-15)
 # ======================================================================
 _REPAROS_LINHAS = [
     (1, "greedy_repair", "Reinserção rápida gulosa", "Todas (FO global)",
@@ -228,9 +228,9 @@ _REPAROS_LINHAS = [
      "viáveis primeiro; empate por mais currículos e mais alunos) e aloca cada "
      "uma na PRIMEIRA posição viável da sua lista de candidatos (ordem fixa do "
      "domínio), sem calcular a FO de nenhuma alternativa. É o único reparo que "
-     "não avalia custo — por isso é o mais rápido e o menos preciso.",
+     "não avalia custo, por isso é o mais rápido e o menos preciso.",
      "Prog#1 tem 3 vagas viáveis: (seg 8h, Sala1), (ter 8h, Sala2), (qua 10h, "
-     "Sala1). Entra na primeira da lista — seg 8h — mesmo que ter 8h criasse "
+     "Sala1). Entra na primeira da lista (seg 8h), mesmo que ter 8h criasse "
      "menos janelas. Segue para a próxima aula.",
      "Base do projeto"),
     (2, "best_insertion_repair", "Reinserção de menor impacto", "Todas (FO global)",
@@ -247,7 +247,7 @@ _REPAROS_LINHAS = [
      "k-regret com k=5, por rodadas. Em cada rodada calcula, para TODAS as "
      "pendentes, os custos (†) das suas vagas em ordem crescente e o "
      "arrependimento = (2º−1º)+(3º−1º)+(4º−1º)+(5º−1º). Se a aula tem menos de "
-     "5 vagas, cada vaga faltante soma a penalidade máxima estimada (p̂max) — "
+     "5 vagas, cada vaga faltante soma a penalidade máxima estimada (p̂max): "
      "quem tem poucas opções ganha regret alto de propósito. Insere a aula de "
      "MAIOR regret na sua melhor vaga e recomeça (os custos mudam após cada "
      "inserção).",
@@ -260,7 +260,7 @@ _REPAROS_LINHAS = [
      "a cada custo um ruído uniforme sorteado em [−0,04·p̂max, +0,04·p̂max], "
      "onde p̂max é a penalidade máxima estimada a partir dos pesos soft da "
      "instância. O ruído (4%) só inverte a escolha quando duas vagas estão "
-     "quase empatadas — diversifica sem destruir a qualidade.",
+     "quase empatadas, diversifica sem destruir a qualidade.",
      "Vagas com custos 10,0 e 10,3, ruído de até ±0,8: às vezes a de 10,3 "
      "'vence' e o ALNS explora um caminho que o guloso puro nunca visitaria. "
      "Uma vaga de custo 25 continua nunca sendo escolhida.",
@@ -270,14 +270,14 @@ _REPAROS_LINHAS = [
      "custo antes de ordenar as vagas. O ruído muda tanto qual vaga é 'a "
      "melhor' de cada aula quanto a ordem em que as aulas são inseridas.",
      "Duas aulas com regrets 12,1 e 12,4: com ruído, ora uma entra primeiro, "
-     "ora a outra — e quem entra primeiro pode ocupar a vaga que a outra "
+     "ora a outra, e quem entra primeiro pode ocupar a vaga que a outra "
      "queria, gerando soluções finais diferentes.",
      "Kiefer 2017"),
     (6, "2stage_best_repair", "2 estágios: prioridade + melhor vaga",
      "Todas (FO global)",
-     "Estágio 1: sorteia (chances iguais) uma regra de ordenação — SD (menos "
+     "Estágio 1: sorteia (chances iguais) uma regra de ordenação, SD (menos "
      "períodos livres primeiro = aula mais 'sufocada'), LD (mais "
-     "currículos+professores envolvidos primeiro) ou aleatória — e insere cada "
+     "currículos+professores envolvidos primeiro) ou aleatória, e insere cada "
      "aula na vaga de menor custo (†), como o best_insertion. Estágio 2: ao "
      "final, para cada aula alocada, testa as salas alternativas livres no "
      "mesmo dia/horário (a checagem hard é feita com a aula desalocada) e "
@@ -289,9 +289,9 @@ _REPAROS_LINHAS = [
      "Kiefer 2017"),
     (7, "2stage_best_noise_repair", "2 estágios best + ruído",
      "Todas (FO global)",
-     "O nº 6 com ruído em DOIS pontos: (a) na prioridade — soma um inteiro "
+     "O nº 6 com ruído em DOIS pontos: (a) na prioridade, soma um inteiro "
      "sorteado em [−6, +6] (ν=6) ao valor de SD/LD, bagunçando parcialmente a "
-     "ordem de inserção; (b) no custo — o ruído uniforme de ±0,04·p̂max em "
+     "ordem de inserção; (b) no custo, o ruído uniforme de ±0,04·p̂max em "
      "cada vaga. Duas fontes independentes de diversificação. O estágio 2 "
      "(troca de sala no mesmo dia/horário quando reduz a FO) é idêntico ao do "
      "nº 6, sem ruído.",
@@ -332,11 +332,11 @@ _REPAROS_LINHAS = [
     (11, "optativas_turno_repair", "Reinserir a optativa no turno certo",
      "optativas_turno",
      "Mesmo esqueleto, com alvo na soft optativas_turno: minimiza a penalidade "
-     "de disciplina optativa fora do turno do seu currículo — na prática, "
+     "de disciplina optativa fora do turno do seu currículo, na prática, "
      "empurra a optativa para uma vaga dentro do turno esperado; empate pela "
      "FO total.",
      "Optativa de currículo noturno pendente. Vaga das 19h: custo 0. Vaga das "
-     "10h: penalidade de turno. Entra às 19h — desde que hard-viável (sala "
+     "10h: penalidade de turno. Entra às 19h: desde que hard-viável (sala "
      "livre, professor disponível).",
      "Projeto (soft-específico)"),
 ]
@@ -353,13 +353,13 @@ _NOTA_VAGA = (
 _NOTA_NAO_ALOCADA = (
     "(‡) E se o reparo NÃO conseguir reinserir todas as aulas?  Uma aula que "
     "ficou sem nenhum timeslot viável (depois da destruição) simplesmente "
-    "permanece NÃO-ALOCADA na solução candidata — o reparo não força nem "
+    "permanece NÃO-ALOCADA na solução candidata: o reparo não força nem "
     "trava. O ALNS então avalia essa candidata somando uma penalidade alta "
     "por aula não-alocada (parâmetro penalidade_nao_alocada, padrão 1000) à "
     "FO. Isso a torna muito pior que uma solução completa, então o critério "
     "de aceitação (Simulated Annealing) quase sempre a REJEITA e a busca "
     "volta para a última solução completa. Ou seja: reparos parciais são "
-    "tentados, mas praticamente nunca sobrevivem — a solução corrente nunca "
+    "tentados, mas praticamente nunca sobrevivem, a solução corrente nunca "
     "perde aulas."
 )
 
@@ -368,13 +368,13 @@ _NOTA_AUDITORIA = (
     "(timetable/solver/alns.py e timetable/solver/reparos/soft.py): os 11 "
     "operadores acima existem, estão registrados na roleta e executam. "
     "Mudanças desta data: (1) 2stage_mean_repair e 2stage_mean_noise_repair "
-    "foram REMOVIDOS — no artigo de Kiefer et al. (2017), as variantes best e "
+    "foram REMOVIDOS, no artigo de Kiefer et al. (2017), as variantes best e "
     "mean diferem apenas na estimativa da penalidade de capacidade de sala, "
     "que lá é restrição soft; no COMP-UFES capacidade é restrição HARD, logo "
     "o mean não tem contraparte teórica nesta FO (a aproximação anterior, "
     "dividir todos os custos por η, não alterava nenhuma escolha). (2) O "
     "estágio 2 dos operadores 2-stage (troca de sala pós-inserção no mesmo "
-    "dia/horário) foi ATIVADO — estava inerte por bug; agora a checagem hard "
+    "dia/horário) foi ATIVADO: estava inerte por bug; agora a checagem hard "
     "roda com a aula desalocada e a melhor troca é efetivada quando reduz a "
     "FO. Parâmetros vigentes (solver/config.py): k=5, μ=0,04, ν=6, p̂max "
     "estimado a partir dos pesos soft da instância, penalidade por aula "
@@ -385,7 +385,7 @@ _NOTA_AUDITORIA = (
 
 REPAROS = {
     "nome": "Reparos",
-    "titulo": "Operadores de reparo (repair) — 11",
+    "titulo": "Operadores de reparo (repair), 11",
     "subtitulo": (
         "Depois da destruição, reinserem as aulas pendentes respeitando todas "
         "as hard. \"Custo de inserção\" (†) = quanto a FO sobe ao colocar a "
@@ -409,7 +409,7 @@ REPAROS = {
 
 
 # ======================================================================
-# ABA 4 — Janelas v1_v2_v3
+# ABA 4, Janelas v1_v2_v3
 # ======================================================================
 JANELAS = {
     "nome": "Janelas v1_v2_v3",
@@ -444,11 +444,11 @@ JANELAS = {
 
 
 # ======================================================================
-# ABA 5 — Softs
+# ABA 5, Softs
 # ======================================================================
 SOFTS = {
     "nome": "Softs",
-    "titulo": "Restrições fracas (softs) — registro e pesos",
+    "titulo": "Restrições fracas (softs), registro e pesos",
     "subtitulo": (
         "Cada soft é um módulo em timetable/evaluation/. FO = soma ponderada "
         "das violações. Pesos vêm do arquivo da instância (ou padrão)."

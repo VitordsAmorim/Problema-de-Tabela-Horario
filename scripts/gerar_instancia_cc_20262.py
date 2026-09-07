@@ -5,7 +5,7 @@ Fontes de dados
 ---------------
 1. ``data/CC_Alocação_Oferta - 2026_2 - Ciência da Computação.xlsx``
    Grade de oferta por período do curso de Ciência da Computação. É a ÚNICA
-   fonte que informa a que período cada turma pertence — usada para montar os
+   fonte que informa a que período cada turma pertence: usada para montar os
    currículos.
 
 2. ``data/informatica.pdf``
@@ -40,18 +40,18 @@ Modelagem
 - ``alunos``              = vagas disponíveis da turma de Ciência da Computação.
 - Currículos: um por período (abas 1P..8P) mais os de optativas (aba OPT).
   Um período que oferta turmas paralelas da mesma disciplina não é um
-  currículo único — nenhum aluno cursa as duas turmas. Ele é expandido em um
+  currículo único: nenhum aluno cursa as duas turmas. Ele é expandido em um
   sub-currículo por combinação viável de turmas (CC_4A..CC_4D, um por perfil
   de aluno). Optativas são agrupadas por coloração gulosa em conjuntos livres
   de conflito. Em ambos os casos a grade praticada pela UFES permanece uma
-  solução viável da instância — requisito para usá-la como baseline.
+  solução viável da instância: requisito para usá-la como baseline.
 - AULAS_FIXAS: apenas as disciplinas de departamentos externos (MAT/STA),
   cuja grade o Departamento de Informática não controla.
 
 Dados AINDA AUSENTES (a confirmar com a coordenação da UFES)
 ------------------------------------------------------------
 - Salas e laboratórios: nenhuma das duas fontes informa. As seções SALAS e
-  LABS são emitidas VAZIAS. Enquanto isso, a instância NÃO é resolvível —
+  LABS são emitidas VAZIAS. Enquanto isso, a instância NÃO é resolvível:
   basta preencher ``SALAS_UFES`` / ``LABS_UFES`` abaixo quando o dado chegar.
 - Tipo S (sala) ou L (laboratório) por disciplina: idem. Todas marcadas 'S'.
 - Nº de alunos das 3 disciplinas externas (MAT/STA): 0 (placeholder).
@@ -105,11 +105,11 @@ CURSO_ALVO = "11 - Ciência da Computação"
 # Departamentos externos ao Departamento de Informática: grade imposta.
 PREFIXOS_EXTERNOS = ("MAT", "STA", "FIS", "QUI")
 
-# PENDENTE UFES — preencher quando a coordenação informar.
+# PENDENTE UFES: preencher quando a coordenação informar.
 # Formato: (codigo, capacidade)
 SALAS_UFES: List[Tuple[str, int]] = []
 LABS_UFES: List[Tuple[str, int]] = []
-# PENDENTE UFES — disciplinas que exigem laboratório (código MEC).
+# PENDENTE UFES, disciplinas que exigem laboratório (código MEC).
 DISCIPLINAS_LABORATORIO: Set[str] = set()
 
 ALUNOS_DESCONHECIDO = 0
@@ -127,8 +127,8 @@ PESOS_SOFT = [
 # Encontros de 4h que começam às 8h, fora da malha de 2h iniciada às 7h.
 # Reposicionados para 9h-13h (horários 1 e 2), preservando duração e dia.
 AJUSTE_FORA_DA_MALHA: Dict[Tuple[str, str], List[int]] = {
-    ("INF16159", "03"): [1, 2],  # Computação e Sociedade — Sex 08h-12h
-    ("INF17421", "01"): [1, 2],  # Tópicos em Eng. de Software — Qua 08h-12h
+    ("INF16159", "03"): [1, 2],  # Computação e Sociedade, Sex 08h-12h
+    ("INF17421", "01"): [1, 2],  # Tópicos em Eng. de Software: Qua 08h-12h
 }
 
 # Aba da planilha -> código do currículo (período).
@@ -421,7 +421,7 @@ def dividir_periodo_por_turma(
     a um perfil de aluno e, portanto, a um currículo distinto.
 
     Combinações que apresentam sobreposição de horário na grade real são
-    descartadas — elas não correspondem a nenhum aluno possível, e mantê-las
+    descartadas: elas não correspondem a nenhum aluno possível, e mantê-las
     tornaria a grade praticada pela UFES inviável na instância.
 
     Args:
@@ -557,7 +557,7 @@ def montar() -> Tuple[str, List[Dict], Dict]:
             }
         )
         avisos.append(
-            f"{chave[0]} T{chave[1]}: departamento externo — professor e nº de alunos "
+            f"{chave[0]} T{chave[1]}: departamento externo, professor e nº de alunos "
             f"não informados em nenhuma fonte."
         )
 

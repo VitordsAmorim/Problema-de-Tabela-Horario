@@ -351,6 +351,8 @@ FIXOS_ATIVOS = [
     ("resfriamento_modo", "geometrico", "config.py", "Versao-base da dissertacao, identica ao pseudocodigo aprovado. O modo adaptativo (Kiefer 2017, Sec. 3.1.2) esta implementado e reservado para a etapa de melhorias."),
     ("checar_regras_de_dominio", "True", "config.py", "Custa tempo por iteracao; nunca foi medido quanto. Item registrado em docs/espaco_de_busca.md."),
     ("worst_sample_size", "12", "config.py", "Tamanho da amostra dos operadores worst_*, para avaliar impacto sem custar O(N). E parametro de metodo, nao foi sintonizado."),
+    ("destroy_kappa", "5,0", "config.py", "EXPOSTO em 2026-09-06; antes existia so na assinatura de alns_search. E o kappa de Kiefer (Alg. 3, Sec. 3.2.3): a roleta interna dos operadores sorteia idx = floor(n * U(0,1)^kappa). kappa = 1 e uniforme; 5,0 concentra fortemente nas piores candidatas. Usado por pelo menos quatro destrutivos. Intensificacao forte, e plausivelmente pesa mais que repair_noise_prioridade, que ESTA no espaco de busca. Entrar no espaco e decisao para depois da triagem."),
+    ("destroy_beta", "1,0", "config.py", "EXPOSTO em 2026-09-06, junto com destroy_kappa. Peso do termo de relatedness (Sec. 3.2.1) em termo_alunos = beta * min(oi,oj)/max(oi,oj), dentro do related_destroy."),
 ]
 
 # Inertes: nao tem efeito nenhum na versao-base.
@@ -385,9 +387,7 @@ INERTES = [
 
 # Existem na assinatura de alns_search e NAO em PARAMETROS_ALNS.
 SO_ASSINATURA = [
-    ("destroy_kappa", "5,0", "Sim", "O kappa de Kiefer (Algoritmo 3, Sec. 3.2.3): a roleta interna dos operadores sorteia idx = floor(n x U(0,1)^kappa). kappa = 1 e uniforme; kappa grande intensifica nas piores candidatas. Usado por pelo menos quatro destrutivos. kappa = 5 e intensificacao forte, e e plausivel que pese mais no desempenho do que repair_noise_prioridade, que ESTA no espaco de busca. Item aberto no PENDENCIAS.md."),
-    ("destroy_beta", "1,0", "Sim", "Peso do termo de relatedness (Sec. 3.2.1), em termo_alunos = beta x min(oi,oj)/max(oi,oj), dentro do related_destroy."),
-    ("operator_metrics", "None", "Nao", "Gancho de instrumentacao."),
+    ("operator_metrics", "None", "Nao", "Gancho de instrumentacao. Era um de tres ate 2026-09-06, quando destroy_kappa e destroy_beta foram expostos no PARAMETROS_ALNS; e o unico que resta."),
 ]
 
 # Fixo fora do PARAMETROS_ALNS.

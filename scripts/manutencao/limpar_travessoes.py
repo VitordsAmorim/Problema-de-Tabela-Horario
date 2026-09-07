@@ -51,6 +51,20 @@ EXTENSOES = {
     ".gitignore", "",
 }
 
+# ARQUIVOS FORA DA VARREDURA (2026-09-06)
+# Este script se incluia na propria varredura, e o resultado era autodestrutivo:
+# a linha `EM, EN = "\u2014", "\u2013"` virava `EM, EN = "-", "\u2013"` e a tabela de
+# regras da docstring perdia os caracteres que ela documenta. Os outros dois sao
+# registros que CITAM os caracteres ("872 linhas com ..."), e trocar apagaria o
+# proprio registro.
+AUTOEXCLUIDOS = {
+    "scripts/manutencao/limpar_travessoes.py",
+    # Area de DADOS. O campo "fonte" registra a procedencia do documento que
+    # originou a oferta, e reescrever a procedencia e alterar rastreabilidade,
+    # nao estilo. Mesmo principio que trata as instancias como somente leitura.
+    "data/oferta_di_20262.json",
+}
+
 # Trechos preservados na integra: o travessao faz parte do nome publicado da
 # referencia, trocar seria citar errado.
 EXCECOES = (
@@ -324,7 +338,7 @@ def main() -> int:
                                capture_output=True, text=True, check=True).stdout.strip())
     versionados = subprocess.run(["git", "ls-files"], capture_output=True, text=True,
                                  check=True, cwd=raiz).stdout.split("\n")
-    alvos = [a for a in versionados if a.strip()]
+    alvos = [a for a in versionados if a.strip() and a not in AUTOEXCLUIDOS]
     if args.somente:
         alvos = [a for a in alvos if any(a.startswith(s) for s in args.somente)]
 

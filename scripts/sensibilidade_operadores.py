@@ -7,9 +7,9 @@ O QUE FAZ
 Roda o ALNS de produção (``timetable.solver.alns.alns_search``, via o registro
 ``SOLVERS``) em 1 + 16 + 11 = 28 configurações:
 
-  * ``base``          — portfólio completo (16 destrutivos + 11 reparos);
-  * ``sem_<destrutivo>``  — o mesmo, menos um destrutivo (16 configurações);
-  * ``sem_<reparo>``      — o mesmo, menos um reparo (11 configurações).
+  * ``base``,           portfólio completo (16 destrutivos + 11 reparos);
+  * ``sem_<destrutivo>``,   o mesmo, menos um destrutivo (16 configurações);
+  * ``sem_<reparo>``:       o mesmo, menos um reparo (11 configurações).
 
 Cada configuração é avaliada nas instâncias e sementes pedidas. Como o
 ``base`` e cada configuração reduzida compartilham o par (instância, semente),
@@ -50,9 +50,9 @@ mede um algoritmo já fechado e é reportada por instância.
 SAÍDAS
 ------
 ``outputs/analises/sensibilidade/<carimbo>/``
-  * ``manifesto.txt``  — commit, host, Python, parâmetros, sementes, orçamento;
-  * ``rodadas.csv``    — uma linha por (configuração, instância, semente);
-  * ``resumo.csv``     — uma linha por operador, com a estatística pareada.
+  * ``manifesto.txt``,   commit, host, Python, parâmetros, sementes, orçamento;
+  * ``rodadas.csv``,     uma linha por (configuração, instância, semente);
+  * ``resumo.csv``:      uma linha por operador, com a estatística pareada.
 """
 from __future__ import annotations
 
@@ -447,7 +447,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"\n{'operador':<32} {'tipo':<8} {'delta médio':>13} {'%':>8} {'piorou':>7}")
     print("-" * 74)
     for r in resumo:
-        pct = "—" if r["delta_medio_pct"] is None else f"{r['delta_medio_pct']:.2f}"
+        pct = "-" if r["delta_medio_pct"] is None else f"{r['delta_medio_pct']:.2f}"
         print(
             f"{r['operador']:<32} {r['tipo']:<8} {r['delta_medio']:>13.2f} "
             f"{pct:>8} {r['pares_piorou']:>4}/{r['n_pares']:<3}"

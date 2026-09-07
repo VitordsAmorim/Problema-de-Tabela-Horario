@@ -137,12 +137,12 @@ def main() -> int:
 
     print()
     if erros:
-        print(f"FALHA — {len(erros)} problema(s):")
+        print(f"FALHA, {len(erros)} problema(s):")
         for erro in erros:
             print(f"  - {erro}")
         return 1
 
-    print("OK — a grade praticada pela UFES é uma solução viável da instância.")
+    print("OK, a grade praticada pela UFES é uma solução viável da instância.")
     print("     (restrição de sala não verificada: dado ausente nas fontes)")
     return 0
 

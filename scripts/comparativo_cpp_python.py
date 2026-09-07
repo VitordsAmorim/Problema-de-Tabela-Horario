@@ -1,6 +1,6 @@
 """
 Gera o Excel comparativo entre construtor_ic (C++) e timetable (Python).
-Estado: atualizado 2026-04-15 — inclui alterações de sobrecarga_professor,
+Estado: atualizado 2026-04-15, inclui alterações de sobrecarga_professor,
 modo multi-construtivo, exportação de horarios.xlsx e PDF com detalhes por soft.
 
 Localizado em scripts/ pois é uma ferramenta auxiliar (one-off) e não parte
@@ -62,14 +62,14 @@ def cell(ws, row, col, value, fill=WHITE, font=BODY_FONT, align=LEFT):
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  ABA 1 — Restrições Soft
+#  ABA 1, Restrições Soft
 # ══════════════════════════════════════════════════════════════════════════════
 ws1 = wb.active
 ws1.title = "Restricoes Soft"
 for col_letter, w in [("A",5),("B",30),("C",22),("D",12),("E",25),("F",14),("G",18),("H",60)]:
     ws1.column_dimensions[col_letter].width = w
 
-hdr(ws1, 1, 1, "COMPARATIVO: Restrições Soft — construtor_ic (C++) vs timetable (Python)", merge_to_col=8)
+hdr(ws1, 1, 1, "COMPARATIVO: Restrições Soft, construtor_ic (C++) vs timetable (Python)", merge_to_col=8)
 ws1.row_dimensions[1].height = 28
 
 for i, h in enumerate(["#","Restrição","Nome C++","Peso C++","Nome Python","Peso Python","Status","Observações"], 1):
@@ -151,13 +151,13 @@ for status_txt, fill, desc in [
     ws1.merge_cells(start_row=r, start_column=3, end_row=r, end_column=8)
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  ABA 2 — Pesos
+#  ABA 2, Pesos
 # ══════════════════════════════════════════════════════════════════════════════
 ws2 = wb.create_sheet("Pesos e Calibragem")
 for col_letter, w in [("A",5),("B",28),("C",14),("D",22),("E",14),("F",14),("G",50)]:
     ws2.column_dimensions[col_letter].width = w
 
-hdr(ws2, 1, 1, "CALIBRAGEM DE PESOS — construtor_ic (C++) vs timetable (Python)", merge_to_col=7)
+hdr(ws2, 1, 1, "CALIBRAGEM DE PESOS, construtor_ic (C++) vs timetable (Python)", merge_to_col=7)
 ws2.row_dimensions[1].height = 28
 
 for i, h in enumerate(["#","Restrição","Peso C++","Nome Python","Peso Python","Status","Observações"], 1):
@@ -236,7 +236,7 @@ for i, (nome, antigo, atual) in enumerate(pesos_anteriores):
     r3 += 1
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  ABA 3 — Algoritmos
+#  ABA 3, Algoritmos
 # ══════════════════════════════════════════════════════════════════════════════
 ws3 = wb.create_sheet("Algoritmos")
 for col_letter, w in [("A",28),("B",40),("C",40),("D",18),("E",40)]:
@@ -279,18 +279,18 @@ alg_data = [
      "🚀 Python mais preciso",
      "A FO final do Python reflete o estado real; C++ pode super-penalizar por efeito de ordem."),
     ("Reprodutibilidade",
-     "std::random_device — NÃO reproduzível entre execuções.",
+     "std::random_device, NÃO reproduzível entre execuções.",
      "Seed configurável (--seed). Resultados 100% reproduzíveis.",
      "🚀 Python superior",
      "Permite experimentos científicos comparáveis."),
     ("Falha de alocação",
-     "exit(1) — aborta o programa se não conseguir alocar uma aula.",
+     "exit(1), aborta o programa se não conseguir alocar uma aula.",
      "Mantém aula não alocada, reporta, e marca hard_ok=False (RF1).",
      "🚀 Python mais robusto",
      "Soluções com aulas faltando são classificadas como inviáveis e nunca selecionadas como melhor."),
     ("Busca local",
      "Não existe.",
-     "relocate.py, swap (busca_local.py) — movimentos de melhoria local.",
+     "relocate.py, swap (busca_local.py), movimentos de melhoria local.",
      "🚀 Python superior",
      "Usada internamente por Tabu e ALNS."),
     ("Leitura de pesos",
@@ -331,13 +331,13 @@ for i, row_data in enumerate(alg_data):
     ws3.row_dimensions[r].height = 60
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  ABA 4 — Detalhe Sobrecarga Professor (C++ vs Python)
+#  ABA 4, Detalhe Sobrecarga Professor (C++ vs Python)
 # ══════════════════════════════════════════════════════════════════════════════
 ws_sob = wb.create_sheet("Sobrecarga - Detalhe")
 for col_letter, w in [("A",20),("B",48),("C",48)]:
     ws_sob.column_dimensions[col_letter].width = w
 
-hdr(ws_sob, 1, 1, "DETALHE: Sobrecarga do Professor (S6) — C++ vs Python", merge_to_col=3)
+hdr(ws_sob, 1, 1, "DETALHE: Sobrecarga do Professor (S6), C++ vs Python", merge_to_col=3)
 ws_sob.row_dimensions[1].height = 28
 
 for i, h in enumerate(["Aspecto","C++ (VariacaoFO.cpp linhas 273-356)","Python (sobrecarga_professor.py)"], 1):
@@ -390,7 +390,7 @@ for i, (aspecto, cpp, py) in enumerate(sob_data):
     ws_sob.row_dimensions[r].height = 80
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  ABA 5 — Pesos no Arquivo de Entrada
+#  ABA 5, Pesos no Arquivo de Entrada
 # ══════════════════════════════════════════════════════════════════════════════
 ws4 = wb.create_sheet("Explicacao PESOS")
 for col_letter, w in [("A",8),("B",10),("C",18),("D",15),("E",50)]:
@@ -426,21 +426,21 @@ for i, h in enumerate(["Pos.","Valor","Tipo","ehForte (C++)","O que representa"]
 ws4.row_dimensions[r].height = 28
 
 pesos_linha = [
-    (1,  -1,  "HARD", "true",  "RF1 — Todas as aulas devem ser alocadas"),
-    (2,  -1,  "HARD", "true",  "RF2 — Sala não pode ter duas aulas no mesmo slot"),
-    (3,  -1,  "HARD", "true",  "RF3 — Professor não pode ter duas aulas no mesmo slot"),
-    (4,  -1,  "HARD", "true",  "RF4 — Currículo não pode ter duas aulas no mesmo slot"),
-    (5,  -1,  "HARD", "true",  "RF5 — Curso não pode ter duas aulas no mesmo slot"),
-    (6,  -1,  "HARD", "true",  "RF6 — Indisponibilidade do curso/professor deve ser respeitada"),
-    (7,  -1,  "HARD", "true",  "RF7 — Aulas fixas devem ser alocadas no slot especificado"),
-    (8,  -1,  "HARD", "true",  "RF8 — Capacidade da sala >= número de alunos"),
-    (9,  -1,  "HARD", "true",  "RF9 — Disciplinas obrigatórias devem estar no turno do currículo"),
-    (10, 100, "SOFT", "false", "S1 — Turno optativa: optativa fora do turno do currículo"),
-    (11,   5, "SOFT", "false", "S2 — Estabilidade de sala: aulas da mesma disciplina em salas diferentes"),
-    (12,   5, "SOFT", "false", "S3 — Estabilidade de horário: aulas da mesma disciplina em períodos diferentes"),
-    (13, 100, "SOFT", "false", "S4 — Compactação de currículo: aulas isoladas (sem adjacência) no dia"),
-    (14,  50, "SOFT", "false", "S5 — Janelas do professor: gaps no horário do professor no dia"),
-    (15,1000, "SOFT", "false", "S6 — Sobrecarga do professor: noturno→matutino e dupla jornada"),
+    (1,  -1,  "HARD", "true",  "RF1, Todas as aulas devem ser alocadas"),
+    (2,  -1,  "HARD", "true",  "RF2, Sala não pode ter duas aulas no mesmo slot"),
+    (3,  -1,  "HARD", "true",  "RF3, Professor não pode ter duas aulas no mesmo slot"),
+    (4,  -1,  "HARD", "true",  "RF4, Currículo não pode ter duas aulas no mesmo slot"),
+    (5,  -1,  "HARD", "true",  "RF5, Curso não pode ter duas aulas no mesmo slot"),
+    (6,  -1,  "HARD", "true",  "RF6, Indisponibilidade do curso/professor deve ser respeitada"),
+    (7,  -1,  "HARD", "true",  "RF7, Aulas fixas devem ser alocadas no slot especificado"),
+    (8,  -1,  "HARD", "true",  "RF8, Capacidade da sala >= número de alunos"),
+    (9,  -1,  "HARD", "true",  "RF9, Disciplinas obrigatórias devem estar no turno do currículo"),
+    (10, 100, "SOFT", "false", "S1, Turno optativa: optativa fora do turno do currículo"),
+    (11,   5, "SOFT", "false", "S2, Estabilidade de sala: aulas da mesma disciplina em salas diferentes"),
+    (12,   5, "SOFT", "false", "S3, Estabilidade de horário: aulas da mesma disciplina em períodos diferentes"),
+    (13, 100, "SOFT", "false", "S4, Compactação de currículo: aulas isoladas (sem adjacência) no dia"),
+    (14,  50, "SOFT", "false", "S5, Janelas do professor: gaps no horário do professor no dia"),
+    (15,1000, "SOFT", "false", "S6, Sobrecarga do professor: noturno→matutino e dupla jornada"),
 ]
 
 for i, (pos, val, tipo, eh_forte, desc) in enumerate(pesos_linha):
@@ -464,11 +464,11 @@ explicacao = (
     "Isso significa:\n"
     "• Quando o parser lê -1, ele seta o flag ehForte = true na restrição.\n"
     "• Restrições hard (ehForte=true) são verificadas ANTES da construção da solução.\n"
-    "  Se violadas, o slot é eliminado do domínio — a aula simplesmente não pode ser alocada ali.\n"
+    "  Se violadas, o slot é eliminado do domínio, a aula simplesmente não pode ser alocada ali.\n"
     "• O valor -1 em si NUNCA entra em nenhuma fórmula de custo/penalidade.\n"
     "• Restrições soft (ehForte=false) usam o peso normalmente: custo += penalidade * peso.\n\n"
     "No Python, as restrições hard são checadas em código (avaliador.py → checar_hard).\n"
-    "Não usamos -1; simplesmente não há peso configurável para elas — são binárias por definição."
+    "Não usamos -1; simplesmente não há peso configurável para elas, são binárias por definição."
 )
 c_exp = ws4.cell(row=exp_row, column=1, value=explicacao)
 c_exp.font = BODY_FONT; c_exp.alignment = LEFT_TOP; c_exp.fill = NOTE_FILL; c_exp.border = BORDER_THIN
@@ -476,13 +476,13 @@ ws4.merge_cells(start_row=exp_row, start_column=1, end_row=exp_row, end_column=5
 ws4.row_dimensions[exp_row].height = 185
 
 # ══════════════════════════════════════════════════════════════════════════════
-#  ABA 6 — Plano de Ação
+#  ABA 6, Plano de Ação
 # ══════════════════════════════════════════════════════════════════════════════
 ws5 = wb.create_sheet("Plano de Acao")
 for col_letter, w in [("A",6),("B",14),("C",35),("D",55),("E",22)]:
     ws5.column_dimensions[col_letter].width = w
 
-hdr(ws5, 1, 1, "PLANO DE AÇÃO — Reproduzir e superar o C++", merge_to_col=5)
+hdr(ws5, 1, 1, "PLANO DE AÇÃO, Reproduzir e superar o C++", merge_to_col=5)
 ws5.row_dimensions[1].height = 28
 
 for i, h in enumerate(["#","Prioridade","Ação","Detalhe","Arquivo(s) afetado(s)"], 1):
@@ -491,14 +491,14 @@ ws5.row_dimensions[2].height = 30
 
 plano = [
     ("1", "✅ CONCLUÍDO",
-     "Implementar S6 — Sobrecarga do Professor",
+     "Implementar S6, Sobrecarga do Professor",
      "Implementado em evaluation/sobrecarga_professor.py.\n"
      "Regra atualizada (2026-04-15): noturno→matutino entre dias consecutivos "
      "E dupla jornada (mat+not no mesmo dia).\n"
      "Usa turnos globais do problema (não do currículo como o C++).",
      "evaluation/\n  sobrecarga_professor.py\navaliador.py"),
     ("2", "✅ CONCLUÍDO",
-     "Calibrar pesos — leitura do arquivo de entrada",
+     "Calibrar pesos, leitura do arquivo de entrada",
      "Pesos lidos da seção PESOS_SOFT: do arquivo (formato nomeado).\n"
      "Todos os .txt/.ctt atualizados com pesos do C++.\n"
      "Fallback em cli.py para arquivos sem a seção.\n"
