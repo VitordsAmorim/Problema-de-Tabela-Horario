@@ -46,7 +46,7 @@ class AlocacaoSnapshot:
     id_aula: str
     codigo_curso: str
     dia: int
-    horario: int  # índice do horário no dia (struct de visualização — ver TODO de terminologia)
+    horario: int  # índice do horário no dia (struct de visualização, ver TODO de terminologia)
     recurso: str
     professor: str
     curriculos: List[str]  # currículos aos quais esta aula pertence
@@ -93,7 +93,7 @@ class SnapshotCollector:
 
     Uso::
         collector = SnapshotCollector()   # ativo
-        collector = None                  # zero overhead — não passa nada ao solver
+        collector = None                  # zero overhead, não passa nada ao solver
 
     Após a construção::
         collector.salvar_json(Path("steps.json"))

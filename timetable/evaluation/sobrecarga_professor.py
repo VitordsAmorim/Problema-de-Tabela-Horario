@@ -25,7 +25,7 @@ def _identificar_turnos(problema: Any) -> Tuple[Optional[FrozenSet[int]], Option
       - matutino = turno com menor período de início (o mais cedo do dia).
       - noturno  = turno com maior período de início (o mais tarde do dia).
 
-    Se existir apenas um turno, retorna (None, None) — a restrição não se aplica.
+    Se existir apenas um turno, retorna (None, None): a restrição não se aplica.
     Se existirem exatamente dois turnos, o primeiro é matutino e o segundo é
     considerado noturno para efeito da restrição.
     """
@@ -52,12 +52,12 @@ def sobrecarga_professor(
     """
     Penaliza dois padrões de sobrecarga de professor baseados nos turnos do problema.
 
-    Regra 1 — Transição noturno → matutino (dias consecutivos):
+    Regra 1, Transição noturno → matutino (dias consecutivos):
         Se um professor ministra qualquer aula no turno noturno do dia D,
         ele não pode ter qualquer aula no turno matutino do dia D+1.
         Cada violação gera penalidade += 1.
 
-    Regra 2 — Dupla jornada no mesmo dia:
+    Regra 2, Dupla jornada no mesmo dia:
         Se um professor ministra aulas no turno matutino E no turno noturno
         do mesmo dia (independentemente do vespertino), penalidade += 1.
 
@@ -104,7 +104,7 @@ def sobrecarga_professor(
         ocorrencias_transicao: List[Dict[str, Any]] = []
         ocorrencias_dupla: List[Dict[str, Any]] = []
 
-        # Regra 2 — dupla jornada no mesmo dia
+        # Regra 2, dupla jornada no mesmo dia
         for d in range(dias):
             ps = set(por_dia.get(d, []))
             tem_mat = bool(ps & periodos_mat)
@@ -118,7 +118,7 @@ def sobrecarga_professor(
                     }
                 )
 
-        # Regra 1 — transição noturno (dia D) → matutino (dia D+1)
+        # Regra 1, transição noturno (dia D) → matutino (dia D+1)
         for d in range(dias - 1):
             ps_d = set(por_dia.get(d, []))
             ps_d1 = set(por_dia.get(d + 1, []))

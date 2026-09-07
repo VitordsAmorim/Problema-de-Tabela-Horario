@@ -176,7 +176,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
         das aulas pendentes).
 
     Greedy sobre VIABILIDADE (conflito com dominios remanescentes),
-    nao sobre a FO soft. Totalmente deterministico — sem uso de rng.
+    nao sobre a FO soft. Totalmente deterministico: sem uso de rng.
     """
     sol = Solucao()
     if cache is None:
@@ -377,9 +377,9 @@ def construir_solucao_guloso_restricao_mrv_lcv(
 # MRV dinâmica e de filtragem hard do construtivo original. A diferença
 # está exclusivamente na estratégia de seleção do candidato final:
 #
-#   Construtivo 2 (aleatorio)  – escolha aleatória entre os viáveis.
-#   Construtivo 3 (fo_guloso)  – escolha pelo menor impacto na FO.
-#   Construtivo 4 (fo_elite)   – escolha aleatória dentro da elite da FO.
+#   Construtivo 2 (aleatorio),   escolha aleatória entre os viáveis.
+#   Construtivo 3 (fo_guloso):   escolha pelo menor impacto na FO.
+#   Construtivo 4 (fo_elite):    escolha aleatória dentro da elite da FO.
 #
 # O construtivo original (guloso_restricao_mrv_lcv) é mantido intacto
 # como baseline e referência experimental.
@@ -593,22 +593,22 @@ def _construir_solucao_variante(
 
     Fluxo de cada iteração do laço:
 
-        **Fase 1 – Filtragem de candidatos (idêntica ao original):**
+        **Fase 1, Filtragem de candidatos (idêntica ao original):**
             Para cada aula pendente, expande os pares (opção × professor) e
             aplica ``violacoes_hard`` para identificar candidatos viáveis.
             Aulas sem candidatos viáveis são registradas como falha.
 
-        **Fase 2 – Seleção da aula por MRV dinâmico (idêntica ao original):**
+        **Fase 2, Seleção da aula por MRV dinâmico (idêntica ao original):**
             A próxima aula a ser posicionada é aquela com o menor número de
             opções viáveis distintas (domínio mais restrito). Desempates
             seguem: maior número de currículos → maior turma → ordem original.
 
-        **Fase 3 – Seleção do candidato (varia por variante):**
+        **Fase 3, Seleção do candidato (varia por variante):**
             - ``mrv_aleatorio`` : seleção aleatória uniforme entre viáveis.
             - ``mrv_fo_guloso`` : candidato de menor impacto na FO soft.
             - ``mrv_fo_elite``  : aleatório dentro dos top ``percentual_elite``.
 
-        **Fase 4 – Alocação e métricas:**
+        **Fase 4, Alocação e métricas:**
             Aloca a aula no candidato escolhido e registra métricas se
             ``operator_metrics`` for fornecido.
 
@@ -953,7 +953,7 @@ def construir_solucao_aleatoria(
     explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
-    Construtivo 2 – MRV dinâmico com seleção aleatória entre candidatos viáveis.
+    Construtivo 2, MRV dinâmico com seleção aleatória entre candidatos viáveis.
 
     Mantém exatamente a mesma ordenação de aulas do construtivo guloso_restricao_mrv_lcv
     (MRV dinâmico) e a mesma filtragem de candidatos (verificações hard). A única
@@ -1010,7 +1010,7 @@ def construir_solucao_fo_gulosa_cpp(
     explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
-    Construtivo 3 – MRV dinâmico com seleção pelo menor impacto na FO soft.
+    Construtivo 3, MRV dinâmico com seleção pelo menor impacto na FO soft.
 
     Para cada aula selecionada por MRV, avalia o impacto de cada candidato viável
     na função objetivo parcial via avaliação incremental (alocar → avaliar → desalocar)
@@ -1029,7 +1029,7 @@ def construir_solucao_fo_gulosa_cpp(
         para instâncias grandes, mas semanticamente mais preciso em relação à FO.
 
     Args:
-        avaliador: Avaliador da FO — obrigatório para esta variante.
+        avaliador: Avaliador da FO, obrigatório para esta variante.
         (demais parâmetros: ver ``construir_solucao_aleatoria``.)
 
     Returns:
@@ -1063,7 +1063,7 @@ def construir_solucao_fo_elite(
     explosao_config: Optional[Dict[str, Any]] = None,
 ) -> ResultadoConstrutivo:
     """
-    Construtivo 4 – MRV dinâmico com seleção aleatória dentro da elite pela FO.
+    Construtivo 4, MRV dinâmico com seleção aleatória dentro da elite pela FO.
 
     Combina a avaliação pela FO do Construtivo 3 com a aleatoriedade controlada
     do Construtivo 2: avalia todos os candidatos viáveis, ordena pelo impacto na FO
@@ -1084,7 +1084,7 @@ def construir_solucao_fo_elite(
         ``--elite 0.5``  (passado como ``percentual_elite``)
 
     Args:
-        avaliador: Avaliador da FO — obrigatório para esta variante.
+        avaliador: Avaliador da FO, obrigatório para esta variante.
         percentual_elite: Fração do conjunto de candidatos considerada elite
             (padrão: 0.5). Deve estar em (0, 1]. Pelo menos 1 candidato é
             sempre garantido.
@@ -1114,12 +1114,12 @@ def construir_solucao_fo_elite(
 
 # Mapeamento de nomes aceitos (incluindo apelidos provisórios)
 CONSTRUTIVOS_DISPONIVEIS: Dict[str, str] = {
-    # Construtivo 1 – guloso orientado por restrição (MRV + LCV deterministico)
+    # Construtivo 1, guloso orientado por restrição (MRV + LCV deterministico)
     "guloso_restricao_mrv_lcv": "guloso_restricao_mrv_lcv",
-    "aleatorio": VARIANTE_ALEATORIO,  # Construtivo 2 – MRV + aleatório
-    "fo_gulosa_cpp": VARIANTE_FO_GULOSO,  # Construtivo 3 – MRV + menor FO (equiv. C++; Python puro)
+    "aleatorio": VARIANTE_ALEATORIO,  # Construtivo 2, MRV + aleatório
+    "fo_gulosa_cpp": VARIANTE_FO_GULOSO,  # Construtivo 3, MRV + menor FO (equiv. C++; Python puro)
     "fo_gulosa": VARIANTE_FO_GULOSO,  # alias sem o sufixo _cpp (mesmo construtivo)
-    "fo_elite": VARIANTE_FO_ELITE,  # Construtivo 4 – MRV + elite FO
+    "fo_elite": VARIANTE_FO_ELITE,  # Construtivo 4, MRV + elite FO
     # Apelidos legados para compatibilidade
     "guloso": "guloso_restricao_mrv_lcv",  # apelido antigo
     "construtivo2": VARIANTE_ALEATORIO,
@@ -1150,12 +1150,12 @@ def construir_solucao(
     detalhes de cada implementação.
 
     Nomes aceitos:
-        - ``"guloso_restricao_mrv_lcv"`` : Construtivo 1 – guloso orientado por restrição
+        - ``"guloso_restricao_mrv_lcv"`` : Construtivo 1, guloso orientado por restrição
                                            (MRV dinâmico + LCV aproximado, determinístico).
-        - ``"aleatorio"``                : Construtivo 2 – MRV + seleção aleatória entre viáveis.
-        - ``"fo_gulosa_cpp"``            : Construtivo 3 – MRV + candidato de menor impacto
+        - ``"aleatorio"``                : Construtivo 2, MRV + seleção aleatória entre viáveis.
+        - ``"fo_gulosa_cpp"``            : Construtivo 3, MRV + candidato de menor impacto
                                            na FO (equivalente ao construtor_ic C++).
-        - ``"fo_elite"``                 : Construtivo 4 – MRV + aleatório dentro da elite da FO.
+        - ``"fo_elite"``                 : Construtivo 4, MRV + aleatório dentro da elite da FO.
         - ``"guloso"``                   : Apelido legado para ``"guloso_restricao_mrv_lcv"``.
         - ``"construtivo2"``             : Apelido para ``"aleatorio"``.
         - ``"construtivo3"``             : Apelido para ``"fo_gulosa_cpp"``.

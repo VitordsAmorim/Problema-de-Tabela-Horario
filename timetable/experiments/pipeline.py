@@ -35,7 +35,7 @@ from timetable.expansion.expandir_aulas import expandir_aulas
 from timetable.parsing.parser_ctt import load_ctt
 
 # Pesos default das soft constraints, usados quando a instancia nao define
-# a secao PESOS. Fonte unica — runner, app e scripts importam daqui.
+# a secao PESOS. Fonte unica: runner, app e scripts importam daqui.
 PESOS_SOFT_PADRAO: Dict[str, float] = {
     "estabilidade_sala": 2.0,
     "janelas_professor": 1.0,

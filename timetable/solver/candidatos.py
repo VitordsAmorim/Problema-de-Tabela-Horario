@@ -37,7 +37,7 @@ def candidatos_ordenados(
     Args:
         priorizar_turnos: Se True (padrão), coloca slots dentro do turno preferido
             da aula antes dos demais. Se False, ordena só por período/dia/recurso/prof
-            — usado pelo ruin_recriate onde a prioridade de turno não se aplica.
+:             usado pelo ruin_recriate onde a prioridade de turno não se aplica.
     """
     candidatos: List[Tuple[Timeslot, str]] = []
     for op in opcoes:

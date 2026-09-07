@@ -106,7 +106,7 @@ class ALNSOperatorStat:
     melhorias: int
     aceitos: int
     # Peso do esquema Ropke & Pisinger. SÓ é significativo quando
-    # `selecao_operador="roleta_pesos"` — é o peso que alimenta a roleta.
+    # `selecao_operador="roleta_pesos"`: é o peso que alimenta a roleta.
     # Com a seleção reativa (padrão), a maquinaria de pesos não roda e este
     # campo fica no valor inicial; use `prob_selecao` / `fo_media_selecao`.
     peso_final: float
@@ -185,7 +185,7 @@ class _OperatorState:
 # ----------------------------------------------------------------------
 # Registro de operadores destroy.
 # A definicao das funcoes esta em ``alns_destroy_ops.py`` (modulo unico
-# que centraliza os operadores de destruição — 16 ativos). Aqui apenas registramos os
+# que centraliza os operadores de destruição: 16 ativos). Aqui apenas registramos os
 # ``_OperatorState`` para o esquema adaptativo de pesos.
 # ----------------------------------------------------------------------
 from timetable.solver.alns_destroy_ops import (
@@ -216,7 +216,7 @@ REPAIR_OPERATOR_STATES: Sequence[_OperatorState] = (
         descricao_curta="Escolhe insercoes pelo menor impacto imediato na FO.",
     ),
     # ------------------------------------------------------------------
-    # Adicionados de Kiefer et al. (2017) — Algoritmos 4 e 5.
+    # Adicionados de Kiefer et al. (2017): Algoritmos 4 e 5.
     # ------------------------------------------------------------------
     _OperatorState(
         tipo_operador="repair",
@@ -301,7 +301,7 @@ def _hash_solucao(sol: Solucao, horarios_por_dia: int) -> int:
     """
     Hash determinístico e leve da solução, usado para detectar soluções
     "inéditas" no esquema adaptativo (σ2/σ3 só são atribuídos quando a
-    solução é nova — Sec. 3.1.1 do artigo de Kiefer).
+    solução é nova, Sec. 3.1.1 do artigo de Kiefer).
 
     A representação canônica é uma tupla ordenada de
     ``(id_aula, slot_global, recurso, professor)``, garantindo igualdade
@@ -335,11 +335,11 @@ def _cooling_rate_iteracao(
 ) -> float:
     """
     Calcula a cooling rate ρ_i para a iteração corrente, conforme
-    Kiefer (2017, Sec. 3.1.2) — esquema baseado em Lewis & Thompson
+    Kiefer (2017, Sec. 3.1.2): esquema baseado em Lewis & Thompson
     (2015).
 
     .. note::
-       **MELHORIA FUTURA — desativada por padrão desde 2026-08-12.**
+       **MELHORIA FUTURA: desativada por padrão desde 2026-08-12.**
        Esta função só é chamada quando ``resfriamento_modo="adaptativo"``.
        A versão-base da dissertação usa resfriamento geométrico
        (``T ← max(T_min, γ·T)``), fiel ao pseudocódigo aprovado com a
@@ -409,7 +409,7 @@ def _selecionar_operador(
     modo: str = "roleta_pesos",
 ) -> _OperatorState:
     """
-    Escolhe um operador nos modos de COMPARAÇÃO (hoje adiados — ver
+    Escolhe um operador nos modos de COMPARAÇÃO (hoje adiados, ver
     docs/comparacao_modos_selecao.md). O modo padrão do projeto,
     "selecao_reativa", NÃO passa por aqui: é resolvido em `alns_search` pelas
     instâncias de `SelecaoReativa`.
@@ -615,7 +615,7 @@ def _custo_insercao_alns(
     avaliador: Avaliador,
     objetivo_base: float,
 ) -> float:
-    """Delta da FO ao inserir (aula, op, professor) — desfaz após medir."""
+    """Delta da FO ao inserir (aula, op, professor), desfaz após medir."""
     alocar(sol, problema, aula, op.periodo, op.recurso, professor)
     novo = avaliador.avaliar(sol).objetivo
     desalocar(sol, problema, aula)
@@ -637,7 +637,7 @@ def _repair_greedy_noise(
     p_max_noise: float,
 ) -> List[str]:
     """
-    Greedy com ruido — para cada aula a reinserir, escolhe a posicao que
+    Greedy com ruido, para cada aula a reinserir, escolhe a posicao que
     minimiza custo_real + ruido_uniforme(-mu*p_max, +mu*p_max).
     """
     inseridas: List[str] = []
@@ -785,7 +785,7 @@ def _prioridade_saturation_degree(
     problema: Problema,
     doms: Dict[str, List[Timeslot]],
 ) -> int:
-    """SD (Brelaz 1979): -(periodos livres) — quanto menos opcoes, maior prioridade."""
+    """SD (Brelaz 1979): -(periodos livres), quanto menos opcoes, maior prioridade."""
     livres = set()
     for op in doms.get(aula.id_aula, []):
         t = op.periodo.id_global(problema.horarios_por_dia)
@@ -826,7 +826,7 @@ def _repair_2stage(
     Estagio 2: ao final, troca a sala de cada aula alocada pela melhor
     sala alternativa livre do mesmo (dia, horario), quando isso reduz a FO
     (analogo, nesta formulacao, ao segundo estagio de atribuicao de salas
-    do artigo — aqui periodo+sala sao atribuidos juntos no estagio 1 por
+    do artigo, aqui periodo+sala sao atribuidos juntos no estagio 1 por
     causa das hard de capacidade/sala, entao o estagio 2 e um refinamento).
 
     Nota metodologica (2026-07-15): as variantes "mean" do artigo foram
@@ -835,7 +835,7 @@ def _repair_2stage(
     la e restricao soft; no COMP-UFES capacidade e restricao HARD, logo o
     operador mean nao tem contraparte teorica nesta FO. Ver CHANGELOG.
     """
-    # Estagio 1 — ordenacao por regra de prioridade
+    # Estagio 1: ordenacao por regra de prioridade
     regra = rng.choice(("SD", "LD", "random"))
     aulas_a_reinserir = [
         aula_por_id[i]
@@ -905,7 +905,7 @@ def _repair_2stage(
         alocar(sol, problema, aula, melhor_op.periodo, melhor_op.recurso, melhor_prof)
         inseridas.append(aula.id_aula)
 
-    # Estagio 2 — refinamento de sala dentro do mesmo horario
+    # Estagio 2, refinamento de sala dentro do mesmo horario
     for id_a in list(sol.alocacoes.keys()):
         aula = aula_por_id.get(id_a)
         if aula is None:
@@ -1159,7 +1159,7 @@ def _isolation_capacity_destroy(
             isolamento_por_aula.append((contador_isolada, id_aula))
 
     if not isolamento_por_aula:
-        # Fallback: nenhuma aula isolada — remove aleatoriamente
+        # Fallback: nenhuma aula isolada, remove aleatoriamente
         return _random_destroy(sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng)
 
     # Ordena por isolamento decrescente
@@ -1275,7 +1275,7 @@ def _aplicar_repair(
     #     s' <- r(s', A ∪ 𝒰)
     # onde A = aulas removidas pelo destrutivo nesta iteração e
     #      𝒰 = aulas que já estavam não alocadas na solução.
-    # NÃO confundir com 𝒰 sozinho — para esse, use _ids_nao_alocados().
+    # NÃO confundir com 𝒰 sozinho: para esse, use _ids_nao_alocados().
     ids_aulas_a_reinserir = sorted(set(list(ids_removidas) + _ids_nao_alocados(aulas, sol)))
     rng = rng or random.Random()
 
@@ -1345,7 +1345,7 @@ def _aplicar_repair(
             p_max_noise=repair_p_max_noise,
         )
     elif operador.nome_operador == "2stage_best_repair":
-        # Versao PURA (sem ruido) — fiel ao artigo (Sec. 3.3.1).
+        # Versao PURA (sem ruido), fiel ao artigo (Sec. 3.3.1).
         inseridas = _repair_2stage(
             sol=sol,
             problema=problema,
@@ -1455,7 +1455,7 @@ def _estatisticas_operadores(
     Monta as estatísticas por operador para exportação.
 
     Quando a seleção reativa está ativa (mecanismo padrão), inclui `P_i` e
-    `M_i` — as grandezas que de fato governam a escolha dos operadores. O
+    `M_i`: as grandezas que de fato governam a escolha dos operadores. O
     `peso_final` do esquema Ropke & Pisinger só é significativo no modo
     `roleta_pesos`; ver docs/divergencias_codigo_vs_pseudocodigo.md, item 6.
     """
@@ -1566,12 +1566,12 @@ def alns_search(
     rng: Optional[random.Random] = None,
     operator_metrics: Optional[OperatorMetricsCollector] = None,
     # =================================================================
-    # Features adaptativas — Kiefer et al. (2017)
+    # Features adaptativas, Kiefer et al. (2017)
     # =================================================================
     # (1) Destroy limit decrescente (Sec. 3.1.3)
     destroy_limit_decrescente: bool = False,
     destroy_pct_inicial: Optional[float] = None,  # default: usa fracao_destroy
-    destroy_delta: int = 3,  # δ — n_max final ≈ inicial/δ
+    destroy_delta: int = 3,  # δ, n_max final ≈ inicial/δ
     # (2) Penalidade adaptativa para inviabilidade (Sec. 3.1.5)
     penalidade_adaptativa: bool = False,
     penalidade_alpha: float = 1.001,
@@ -1583,7 +1583,7 @@ def alns_search(
     reheat_ativo: bool = False,
     reheat_iters: int = 5_000,
     reheat_psi: float = 0.04,
-    # (5) Scores estilo Kiefer (σ1, σ2, σ3) — opcional
+    # (5) Scores estilo Kiefer (σ1, σ2, σ3), opcional
     usar_scores_kiefer: bool = False,
     sigma1: float = 30.0,
     sigma2: float = 15.0,
@@ -1623,17 +1623,17 @@ def alns_search(
     resfriamento_modo : str
         Esquema de resfriamento do SA. Decisão de 2026-08-12 (ver CHANGELOG):
 
-        ``"geometrico"`` (PADRÃO) — ``T ← max(T_min, γ·T)`` com
+        ``"geometrico"`` (PADRÃO): ``T ← max(T_min, γ·T)`` com
         ``γ = taxa_resfriamento``. É a **versão-base da dissertação**,
         idêntica à linha correspondente do pseudocódigo aprovado com a
         orientação (``Artigo_Dissertacao/pseudocodigos/``).
 
-        ``"adaptativo"`` — cooling rate ``ρ_i = (T_end/T_i)^(1/μ_i)`` com
+        ``"adaptativo"``: cooling rate ``ρ_i = (T_end/T_i)^(1/μ_i)`` com
         ``μ_i = ν·(1 − t/t_end)`` (Kiefer 2017, Sec. 3.1.2; Lewis &
         Thompson 2015), implementada em :func:`_cooling_rate_iteracao`.
         Faz T atingir T_min exatamente quando o orçamento (tempo ou
         iterações) se esgota, dispensando a calibração manual de γ.
-        **Reservada para a etapa de melhorias** — não usar na versão-base,
+        **Reservada para a etapa de melhorias:** não usar na versão-base,
         sob pena de o texto e o código divergirem.
     temperatura_inicial_modo : str
         ``"fixo"`` usa o valor ``temperatura_inicial`` literalmente.
@@ -1644,7 +1644,7 @@ def alns_search(
         literatura (Ropke & Pisinger 2006).
     fracao_piora_inicial : float
         Fração X usada apenas quando ``temperatura_inicial_modo="auto"``.
-        Valores típicos: 0.03–0.10 (i.e., aceitar piora de 3–10 % com p ≈ 0.5).
+        Valores típicos: 0.03-0.10 (i.e., aceitar piora de 3-10 % com p ≈ 0.5).
     razao_declinio : float | None
         Razão de declínio da temperatura, ``ρ = T_final / T₀``, em (0, 1).
         Quando informada, ``taxa_resfriamento`` e ``temperatura_minima``
@@ -1867,25 +1867,25 @@ def alns_search(
     usar_segmentos = tamanho_segmento and tamanho_segmento > 0
 
     # ══════════════════════════════════════════════════════════════════════
-    # PESOS ADAPTATIVOS Ropke & Pisinger — ativos SÓ no modo "roleta_pesos"
+    # PESOS ADAPTATIVOS Ropke & Pisinger: ativos SÓ no modo "roleta_pesos"
     # ══════════════════════════════════════════════════════════════════════
     # Decisão de 2026-08-12 (item 6 da auditoria; ver CHANGELOG).
     #
     # A maquinaria de pesos (recompensas σ/reward, hash de ineditismo,
     # segmentos e normalização por tempo) existe para alimentar a ROLETA POR
-    # PESOS. Com a seleção reativa — mecanismo padrão da versão-base — a
+    # PESOS. Com a seleção reativa (mecanismo padrão da versão-base) a
     # escolha do operador vem de `sel_reativa_*` e os pesos NUNCA são
     # consultados.
     #
     # Antes desta data o bloco rodava em todos os modos, sob a justificativa
     # de "manter a mesma mecânica para comparar esquemas". Medido: custo
-    # desprezível (6,770 s x 6,807 s por 300 iterações — dentro do ruído) e
+    # desprezível (6,770 s x 6,807 s por 300 iterações, dentro do ruído) e
     # trajetória idêntica. Era inofensivo para a BUSCA, mas exportava
     # `peso_final` nos CSVs de análise: um número que já não influenciava
     # nada e podia ser lido como se influenciasse.
     #
     # Agora só roda quando de fato governa a busca; em seu lugar, as métricas
-    # da seleção reativa (P_i e M_i) passaram a ser exportadas — ver
+    # da seleção reativa (P_i e M_i) passaram a ser exportadas: ver
     # `_estatisticas_operadores`.
     #
     # Para religar em todos os modos (instrumentação comparativa entre
@@ -1958,7 +1958,7 @@ def alns_search(
         penalidade_inv = None
 
     # (3) Normalização de pesos pelo tempo médio
-    # Só faz sentido com os pesos R&P ativos — normaliza o peso do repair
+    # Só faz sentido com os pesos R&P ativos: normaliza o peso do repair
     # pelo tempo médio dos operadores. Sem a roleta por pesos, não há peso
     # a normalizar (ver bloco "PESOS ADAPTATIVOS" acima).
     if normalizar_pesos_por_tempo and pesos_rp_ativos:
@@ -2035,7 +2035,7 @@ def alns_search(
         # Número de aulas a remover (k)
         # ------------------------------------------------------------------
         # PADRÃO (destroy_limit_decrescente=False), conforme o pseudocódigo
-        # aprovado — fração das aulas ALOCADAS, arredondada ao inteiro mais
+        # aprovado, fração das aulas ALOCADAS, arredondada ao inteiro mais
         # próximo, com piso `minimo_destroy`:
         #
         #     k = min(|s|, max(minimo_destroy, round(|s| × fracao_destroy)))
@@ -2043,7 +2043,7 @@ def alns_search(
         # O arredondamento é necessário porque não se remove fração de aula:
         # com |s|=9 e fracao_destroy=0.18 → round(1.62) = 2.
         # (Nota: `round` do Python usa arredondamento bancário, então um
-        # produto exatamente .5 vai para o par mais próximo — round(2.5)=2.
+        # produto exatamente .5 vai para o par mais próximo, round(2.5)=2.
         # Irrelevante na prática, mas registrado para fidelidade ao texto.)
         #
         # MELHORIA FUTURA (destroy_limit_decrescente=True, Kiefer Sec. 3.1.3):
@@ -2122,14 +2122,14 @@ def alns_search(
         )
 
         # ------------------------------------------------------------------
-        # Seleção reativa — Registrar(d, f(s')) e Registrar(r, f(s'))
+        # Seleção reativa: Registrar(d, f(s')) e Registrar(r, f(s'))
         # ------------------------------------------------------------------
         # Credita `score_candidata` (= f(s') = softs + penalidade), NÃO a FO
         # soft pura. Alinhado ao Alg. 1 do pseudocódigo, cuja nota de
         # parâmetros define f como "softs + penalidade não alocada".
         #
         # POR QUE IMPORTA (decisão de 2026-08-12, ver CHANGELOG):
-        # registrar só a FO soft premiava o operador que FALHAVA — uma solução
+        # registrar só a FO soft premiava o operador que FALHAVA, uma solução
         # com aulas fora tem menos violações soft e, portanto, FO soft menor.
         # O reparo malsucedido "parecia" melhor e ganhava probabilidade. Como
         # essa distribuição é o mecanismo de seleção da versão-base, o viés
@@ -2232,26 +2232,26 @@ def alns_search(
             iters_sem_melhora_best += 1
 
         # ══════════════════════════════════════════════════════════════════
-        # PESOS ADAPTATIVOS Ropke & Pisinger — só no modo "roleta_pesos"
+        # PESOS ADAPTATIVOS Ropke & Pisinger: só no modo "roleta_pesos"
         # ══════════════════════════════════════════════════════════════════
         # Decisão de 2026-08-12 (item 6 da auditoria; ver CHANGELOG).
         #
         # Este bloco (recompensas σ/reward, hash de ineditismo, segmentos e
         # normalização por tempo) existe para alimentar a ROLETA POR PESOS.
-        # Com a seleção reativa — mecanismo padrão da versão-base — a escolha
+        # Com a seleção reativa (mecanismo padrão da versão-base) a escolha
         # do operador vem de `sel_reativa_*`, e os pesos calculados aqui
         # NUNCA são consultados.
         #
         # Antes desta data o bloco rodava em todos os modos, sob a
         # justificativa de "manter a mesma mecânica para comparar esquemas".
         # Medido: custo desprezível (6,770 s x 6,807 s por 300 iterações,
-        # dentro do ruído) e trajetória idêntica — ou seja, era inofensivo,
+        # dentro do ruído) e trajetória idêntica, ou seja, era inofensivo,
         # porém exportava `peso_final` nos CSVs de análise, um número que já
         # não influenciava nada e podia ser lido como se influenciasse.
         #
         # Agora o bloco só roda quando de fato governa a busca. As métricas
         # da seleção reativa (P_i e M_i) passaram a ser exportadas em seu
-        # lugar — ver `_estatisticas_operadores`.
+        # lugar: ver `_estatisticas_operadores`.
         #
         # Para religar em todos os modos (instrumentação comparativa entre
         # esquemas de seleção), troque a condição abaixo por `True`.
@@ -2260,7 +2260,7 @@ def alns_search(
         # Score da iteração (legado ou Kiefer)
         #
         # No esquema Kiefer (Sec. 3.1.1), σ2 e σ3 são atribuídos APENAS
-        # quando a solução resultante é "inédita" — i.e., não está no
+        # quando a solução resultante é "inédita": i.e., não está no
         # conjunto de hashes de soluções já aceitas. σ1 é dado quando
         # melhora o best global independentemente disso.
         # ------------------------------------------------------------------
@@ -2368,14 +2368,14 @@ def alns_search(
                     logger.info(f"[ALNS] REHEAT @ it={iteracao}: T={temperatura:.4f}")
 
         # ------------------------------------------------------------------
-        # RESFRIAMENTO — dois esquemas selecionáveis por `resfriamento_modo`
+        # RESFRIAMENTO, dois esquemas selecionáveis por `resfriamento_modo`
         # ------------------------------------------------------------------
         # "geometrico" (PADRÃO, versão-base da dissertação):
         #     T <- max(T_min, gamma * T), com gamma = `taxa_resfriamento`.
         #     Corresponde EXATAMENTE à linha do pseudocódigo aprovado
         #     (Artigo_Dissertacao/pseudocodigos/, jul/2026).
         #
-        # "adaptativo" (MELHORIA FUTURA — não usar na versão-base):
+        # "adaptativo" (MELHORIA FUTURA, não usar na versão-base):
         #     rho_i = (T_end / T_i)^(1/mu_i), com mu_i = nu*(1 - t/t_end)
         #     (Kiefer 2017, Sec. 3.1.2; Lewis & Thompson 2015). Faz T chegar
         #     em T_min exatamente quando o orçamento (tempo ou iterações) se

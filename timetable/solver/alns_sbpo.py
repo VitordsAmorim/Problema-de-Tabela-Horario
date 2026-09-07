@@ -2,9 +2,9 @@
 timetable.solver.alns_sbpo
 ==========================
 
-ALNS fiel ao artigo SBPO 2024 — Inácio et al., *"Adaptive Large
+ALNS fiel ao artigo SBPO 2024, Inácio et al., *"Adaptive Large
 Neighborhood Search aplicado ao Problema de Roteamento no Planejamento do
-Inventário Florestal"* (LVI SBPO, 2024) — adaptado ao problema de
+Inventário Florestal"* (LVI SBPO, 2024): adaptado ao problema de
 tabela-horário (CB-CTT) deste projeto.
 
 Por que um SEGUNDO ALNS?
@@ -40,32 +40,32 @@ Estrutura do algoritmo (Algoritmo 1 do artigo, com as 2 modificações)
     (1ª modificação do artigo) critério de parada é o tempo (ω_MAX), não T<T_f.
     (2ª modificação do artigo) ao atingir T_f, a temperatura é REINICIADA em T_i.
 
-Heurísticas de destruição (removem λ aulas) — Seção 4.2 do artigo
+Heurísticas de destruição (removem λ aulas): Seção 4.2 do artigo
 -----------------------------------------------------------------
-    1. Remoção Aleatória            — remove λ aulas ao acaso (diversificação).
-    2. Remoção do Pior              — remove as λ aulas de maior "custo" (maior
+    1. Remoção Aleatória:             remove λ aulas ao acaso (diversificação).
+    2. Remoção do Pior:               remove as λ aulas de maior "custo" (maior
                                       contribuição à FO).
-    3. Shaw por Custo               — remove aulas similares em CUSTO. No
+    3. Shaw por Custo:                remove aulas similares em CUSTO. No
                                       artigo a similaridade entre talhões é a
                                       diferença absoluta de custo; aqui o
                                       "custo do talhão" → contribuição da aula
                                       na FO. Mais similar = |Δcusto| menor.
-    4. Shaw por Distância           — remove aulas similares em DISTÂNCIA. No
+    4. Shaw por Distância:            remove aulas similares em DISTÂNCIA. No
                                       artigo é a distância de roteamento d_ij;
                                       aqui adaptada para proximidade temporal
                                       no horário (|slot_global_i − slot_global_j|),
                                       com bônus de relatedness quando as aulas
                                       compartilham currículo/professor.
 
-Heurísticas de reconstrução (reinserem λ aulas de L) — Seção 4.3 do artigo
+Heurísticas de reconstrução (reinserem λ aulas de L): Seção 4.3 do artigo
 --------------------------------------------------------------------------
-    1. Inserção Gulosa              — a cada passo, dentre todas as aulas
+    1. Inserção Gulosa:               a cada passo, dentre todas as aulas
                                       pendentes escolhe a (aula, posição) de
                                       MENOR incremento em f; repete até L vazia.
-    2. Inserção do Arrependimento   — k-regret (k=2 no artigo, Potvin &
+    2. Inserção do Arrependimento,    k-regret (k=2 no artigo, Potvin &
                                       Rousseau 1993): insere primeiro a aula
                                       cujo (2ª melhor − melhor) posição é maior.
-    3. Inserção do Mais Custoso 1º  — ordena L (uma única vez) por custo de
+    3. Inserção do Mais Custoso 1º:   ordena L (uma única vez) por custo de
                                       reinserção na melhor posição (decrescente)
                                       e insere os mais caros primeiro.
 
@@ -76,7 +76,7 @@ Compatibilidade
 ---------------
 ``alns_sbpo_search`` tem assinatura posicional idêntica a
 ``timetable.solver.alns.alns_search`` (sol, problema, aulas, doms, avaliador,
-cache) e devolve um ``ResultadoALNS`` — o MESMO dataclass — de modo que o
+cache) e devolve um ``ResultadoALNS`` (o MESMO dataclass), de modo que o
 runner e os exportadores funcionam sem alteração. Os parâmetros específicos do
 artigo vivem em ``PARAMETROS_ALNS_SBPO`` (ver ``timetable.solver.config``).
 """
@@ -201,7 +201,7 @@ def _atualizar_pesos_segmento(
 
 
 # ======================================================================
-# Custo (contribuição na FO) de cada aula alocada — usado por
+# Custo (contribuição na FO) de cada aula alocada: usado por
 # remocao_pior e shaw_custo. "Custo do talhão" do artigo → marginal da FO.
 # ======================================================================
 
@@ -263,7 +263,7 @@ def _destroy_aleatoria(
     k: int,
     rng: random.Random,
 ) -> List[str]:
-    """4.2.1 — Remoção Aleatória."""
+    """4.2.1, Remoção Aleatória."""
     ids = list(sol.alocacoes.keys())
     if not ids:
         return []
@@ -282,7 +282,7 @@ def _destroy_pior(
     sample_size: int,
 ) -> List[str]:
     """
-    4.2.2 — Remoção do Pior: remove as λ aulas de maior contribuição na FO.
+    4.2.2, Remoção do Pior: remove as λ aulas de maior contribuição na FO.
 
     O artigo recalcula a cada remoção; aqui usamos um ranking de passo único
     sobre uma amostra (``sample_size``) para limitar o custo de avaliação da
@@ -315,10 +315,10 @@ def _destroy_shaw_custo(
     rng: random.Random,
 ) -> List[str]:
     """
-    4.2.3 — Shaw baseada no custo do talhão.
+    4.2.3, Shaw baseada no custo do talhão.
 
     Escolhe uma aula τ ao acaso, remove-a e a insere em L. Repete λ−1 vezes:
-    sorteia τ' ∈ L e remove a aula τ'' (ainda em S) MAIS SIMILAR a τ' — aqui,
+    sorteia τ' ∈ L e remove a aula τ'' (ainda em S) MAIS SIMILAR a τ', aqui,
     a de menor |custo(τ'') − custo(τ')|. Similaridade = diferença de custo
     (contribuição na FO), análoga à do artigo.
     """
@@ -353,7 +353,7 @@ def _destroy_shaw_distancia(
     peso_relatedness: float = 5.0,
 ) -> List[str]:
     """
-    4.2.4 — Shaw baseada na distância para o próximo talhão.
+    4.2.4, Shaw baseada na distância para o próximo talhão.
 
     No artigo a similaridade é a distância de roteamento. Adaptamos para
     proximidade no horário: distância entre duas aulas = |slot_global_i −
@@ -519,7 +519,7 @@ def _repair_gulosa(
     checar_regras_de_dominio: bool,
 ) -> List[str]:
     """
-    4.3.1 — Inserção Gulosa (global). A cada passo, dentre TODAS as aulas
+    4.3.1, Inserção Gulosa (global). A cada passo, dentre TODAS as aulas
     pendentes, insere a (aula, posição) de menor incremento na FO. Repete até
     a lista esvaziar (ou nenhuma aula ser inserível).
     """
@@ -569,7 +569,7 @@ def _repair_arrependimento(
     k_regret: int = 2,
 ) -> List[str]:
     """
-    4.3.2 — Inserção do Arrependimento (Potvin & Rousseau 1993).
+    4.3.2, Inserção do Arrependimento (Potvin & Rousseau 1993).
 
     arrependimento(a) = custo(2ª melhor posição) − custo(melhor posição).
     A cada passo insere a aula de MAIOR arrependimento na sua melhor posição.
@@ -648,7 +648,7 @@ def _repair_mais_custoso(
     checar_regras_de_dominio: bool,
 ) -> List[str]:
     """
-    4.3.3 — Inserção do Mais Custoso Primeiro.
+    4.3.3, Inserção do Mais Custoso Primeiro.
 
     Ordena L UMA ÚNICA VEZ por custo de reinserção na melhor posição
     (decrescente) e insere os mais caros primeiro. A ordenação não é refeita
@@ -795,7 +795,7 @@ def _estatisticas(operadores_destroy, operadores_repair) -> List[ALNSOperatorSta
 
 
 # ======================================================================
-# Laço principal — ALNS do artigo SBPO 2024
+# Laço principal: ALNS do artigo SBPO 2024
 # ======================================================================
 
 
@@ -811,12 +811,12 @@ def alns_sbpo_search(
     temperatura_inicial: float = 300.0,  # T_i
     temperatura_final: float = 0.0015,  # T_f
     taxa_resfriamento: float = 0.985,  # beta
-    iters_por_ciclo: int = 500,  # eta — iters por nível de temperatura
+    iters_por_ciclo: int = 500,  # eta, iters por nível de temperatura
     # ── Pontuação adaptativa (artigo) ────────────────────────────────────
     sigma1: float = 50.0,  # melhorou o best global
     sigma2: float = 10.0,  # melhorou a corrente (mas não o best)
     sigma3: float = 7.0,  # piorou mas foi aceita pelo SA
-    tamanho_segmento: int = 50,  # phi — periodicidade da atualização de pesos
+    tamanho_segmento: int = 50,  # phi, periodicidade da atualização de pesos
     reaction_factor: float = 0.10,  # r da média ponderada
     peso_minimo: float = 0.0,
     # ── Destruição/Reconstrução ──────────────────────────────────────────
@@ -841,7 +841,7 @@ def alns_sbpo_search(
     ALNS fiel ao artigo SBPO 2024 (Inácio et al.) adaptado ao timetabling.
 
     Assinatura posicional idêntica a ``alns_search`` e retorno
-    ``ResultadoALNS`` — drop-in para o runner. Ver docstring do módulo para
+    ``ResultadoALNS``: drop-in para o runner. Ver docstring do módulo para
     a descrição completa do algoritmo e das adaptações.
 
     A solução ``sol`` é modificada in-place: ao final contém o best global

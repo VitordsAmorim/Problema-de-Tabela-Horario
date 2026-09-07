@@ -6,7 +6,7 @@ MOTIVO DESTE ARQUIVO
 Entre 2026-07-21 e 2026-08-25 o pipeline esteve QUEBRADO sem que ninguém
 notasse: o commit ``e3ec4de`` removeu a definição de ``path_xlsx`` e deixou a
 referência no dict ``summary``, de modo que TODA execução de ``run_instance``
-abortava com ``NameError`` no último passo — depois de já ter feito todo o
+abortava com ``NameError`` no último passo, depois de já ter feito todo o
 trabalho e escrito as exportações. Numa execução multi-instância, a primeira
 instância derrubava a corrida inteira.
 
@@ -45,7 +45,7 @@ def resultado_e2e(tmp_path: Path):
     Executa ``run_instance`` na toy_UFES com ALNS desligado, gravando em tmp_path.
 
     Devolve o payload do JSON de run. Se o pipeline abortar em qualquer ponto,
-    a exceção sobe aqui e todos os testes deste módulo falham — que é
+    a exceção sobe aqui e todos os testes deste módulo falham, que é
     exatamente o comportamento desejado.
     """
     from timetable.experiments.runner import ExperimentConfig, run_instance
@@ -107,7 +107,7 @@ def test_fo_do_melhor_construtivo_bate_com_o_oraculo(resultado_e2e):
     """
     Ancora o número que vai para a tabela do artigo.
 
-    Se este assert quebrar, ou houve regressão, ou a FO mudou de propósito —
+    Se este assert quebrar, ou houve regressão, ou a FO mudou de propósito,
     e nesse caso a tabela do artigo precisa ser regerada junto.
     """
     fo = resultado_e2e["resultados_construtivos"]["fo_gulosa_cpp"]["objetivo"]

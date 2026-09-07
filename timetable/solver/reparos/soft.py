@@ -15,7 +15,7 @@ Projeto (mesmo espírito dos destrutivos dedicados):
   devolve a FO no 1º elemento). Assim, melhora a soft-alvo sem piorar a FO
   desnecessariamente.
 - **Ordem de inserção:** aulas "mais difíceis" primeiro (menos posições
-  viáveis) — reutiliza o ``ordenar_aulas`` dos demais reparos.
+  viáveis), reutiliza o ``ordenar_aulas`` dos demais reparos.
 - **Sem dependência circular:** os utilitários de candidatura/ordenação são
   recebidos por injeção (parâmetros ``listar_candidatos`` / ``ordenar_aulas``),
   de modo que este módulo não importa ``timetable.solver.alns``.
@@ -75,7 +75,7 @@ def _repair_por_soft(
             alocar(sol, problema, aula, op.periodo, op.recurso, professor)
             total, custos, _, _ = avaliador.avaliar_soft(sol)
             desalocar(sol, problema, aula)
-            # Chave: (custo da soft-alvo, FO total) — minimiza a soft e, no
+            # Chave: (custo da soft-alvo, FO total), minimiza a soft e, no
             # empate, a FO. Menor é melhor.
             chave = (float(custos.get(nome_soft, 0.0)), float(total))
             if melhor_chave is None or chave < melhor_chave:

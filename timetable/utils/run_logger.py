@@ -29,7 +29,7 @@ def salvar_run_summary(
     """
     Salva um resumo da execução em JSON, com 1 arquivo por instância.
 
-    Cada chamada SOBRESCREVE o arquivo correspondente — não há histórico
+    Cada chamada SOBRESCREVE o arquivo correspondente: não há histórico
     de runs anteriores. O `run_id` da execução fica registrado dentro do
     próprio payload, para rastreabilidade.
 

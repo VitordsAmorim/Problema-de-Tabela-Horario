@@ -7,17 +7,17 @@ Implementação da Busca Tabu (amostrada) para o problema de timetabling.
 Este módulo oferece duas variantes da mesma Busca Tabu, controladas pelo
 parâmetro ``usar_ruin_recriate``:
 
-Variante 1 – Tabu Pura (``usar_ruin_recriate=False``)
+Variante 1, Tabu Pura (``usar_ruin_recriate=False``)
 ------------------------------------------------------
 Busca Tabu clássica amostrada:
 - A cada iteração, sorteia N pares (aula, posição_destino) como candidatos.
 - Avalia cada candidato computando a FO resultante (com rollback).
-- Aplica o melhor candidato não-tabu (ou tabu se bate o melhor global — aspiração).
+- Aplica o melhor candidato não-tabu (ou tabu se bate o melhor global, aspiração).
 - Mesmo que nenhum candidato melhore a FO atual, o melhor entre os avaliados é
   aplicado. Isso permite escapar de platôs locais (intensificação sem aspiração).
 - Ao final, restaura sempre a melhor solução global encontrada.
 
-Variante 2 – Tabu Híbrida com Ruin-and-Recreate (``usar_ruin_recriate=True``)
+Variante 2, Tabu Híbrida com Ruin-and-Recreate (``usar_ruin_recriate=True``)
 ------------------------------------------------------------------------------
 Idêntica à variante pura, mas com um mecanismo de **diversificação** acionado
 quando a busca fica ``max_iters_sem_melhoria`` iterações sem melhorar o best global:
@@ -319,7 +319,7 @@ def tabu_search(
     A cada iteração, sorteia ``amostras_por_iter`` candidatos de movimento
     (relocate ou swap), avalia a FO de cada um via aplicação temporária +
     rollback, e aplica o melhor candidato não-tabu. Mesmo que o melhor
-    candidato piore a FO atual, ele é aplicado — isso permite sair de platôs
+    candidato piore a FO atual, ele é aplicado: isso permite sair de platôs
     e evitar ciclos (comportamento caracterísico da Busca Tabu em oposição ao
     Hill Climbing).
 

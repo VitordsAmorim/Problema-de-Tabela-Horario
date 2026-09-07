@@ -8,7 +8,7 @@ Carga e validacao da configuracao externa do pipeline experimental
 Responsabilidades:
 
   - Ler o arquivo TOML (via ``tomllib`` no Python >= 3.11 ou ``tomli`` no
-    3.10) e validar chaves desconhecidas — typo em experimento de pesquisa
+    3.10) e validar chaves desconhecidas: typo em experimento de pesquisa
     nao pode falhar silenciosamente.
   - Aplicar defaults do codigo para chaves ausentes. Os defaults espelham
     EXATAMENTE os valores que historicamente ficavam hardcoded no topo de
@@ -35,7 +35,7 @@ from timetable.solver.config import (
 )
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Defaults do codigo — espelham as antigas constantes do topo de cli.py.
+# Defaults do codigo: espelham as antigas constantes do topo de cli.py.
 # ──────────────────────────────────────────────────────────────────────────────
 
 DEFAULTS: Dict[str, Dict[str, Any]] = {
@@ -127,14 +127,14 @@ def carregar_config_experimento(caminho: Optional[Path]) -> Dict[str, Any]:
     dict
         Configuracao efetiva com as secoes:
 
-        - ``"execucao"``, ``"construtivos"``, ``"alns"`` — dicts completos
+        - ``"execucao"``, ``"construtivos"``, ``"alns"``: dicts completos
           (defaults do codigo + valores do TOML por cima).
-        - ``"parametros"`` — ``{"alns": ..., "alns_sbpo": ..., "tabu": ...}``,
+        - ``"parametros"``, ``{"alns": ..., "alns_sbpo": ..., "tabu": ...}``,
           cada um sendo uma COPIA do dict correspondente de
           ``timetable/solver/config.py`` com o merge raso dos overrides do
           TOML aplicado (tabela vazia/ausente = copia identica ao default).
-        - ``"origem"`` — caminho do arquivo lido (str) ou ``None``.
-        - ``"overrides_parametros"`` — apenas os overrides brutos vindos do
+        - ``"origem"``: caminho do arquivo lido (str) ou ``None``.
+        - ``"overrides_parametros"``: apenas os overrides brutos vindos do
           TOML, util para registro no snapshot de configuracao.
 
     Raises
@@ -177,7 +177,7 @@ def carregar_config_experimento(caminho: Optional[Path]) -> Dict[str, Any]:
         if not isinstance(override, dict):
             raise ValueError(f"Secao [parametros.{nome}] deve ser uma tabela TOML.")
         _validar_chaves(override, base, contexto=f"parametros.{nome}")
-        # Merge raso sobre uma COPIA profunda — o dict de solver/config.py
+        # Merge raso sobre uma COPIA profunda, o dict de solver/config.py
         # permanece intacto (outros consumidores dependem dos defaults).
         efetivo = copy.deepcopy(base)
         efetivo.update(override)

@@ -19,16 +19,16 @@ Métricas exportadas (por reparo):
     - taxa_melhora_pct  : 100 * melhorias / chamadas (eficiência relativa).
     - ganho_fo_total    : soma das reduções de FO nas iterações de melhora.
     - ganho_fo_medio    : ganho_fo_total / melhorias (impacto médio por melhora).
-    - prob_selecao      : P_i final da SELEÇÃO REATIVA — probabilidade de o
+    - prob_selecao      : P_i final da SELEÇÃO REATIVA, probabilidade de o
                           operador ser sorteado ao fim da busca.
                           MAIOR = a busca aprendeu a confiar mais nele.
-    - fo_media_selecao  : M_i acumulado — FO média das candidatas produzidas
+    - fo_media_selecao  : M_i acumulado, FO média das candidatas produzidas
                           com este operador. **MENOR = MELHOR** (minimização);
                           é a entrada da Eq. 1, q_i = (1/M_i)^δ.
     - peso_final        : peso no esquema Ropke & Pisinger. SÓ é significativo
                           quando selecao_operador="roleta_pesos". Com a seleção
                           reativa (padrão) a maquinaria de pesos não roda e o
-                          valor fica no inicial — ver decisão de 2026-08-12 em
+                          valor fica no inicial: ver decisão de 2026-08-12 em
                           docs/divergencias_codigo_vs_pseudocodigo.md (item 6).
 
 O CSV é salvo em ``<dir_saida>/<nome_instancia>__reparos.csv``.

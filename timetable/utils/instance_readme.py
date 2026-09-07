@@ -17,17 +17,17 @@ from typing import Any, Dict
 
 DESC_VARIANTES: Dict[str, str] = {
     "v1": (
-        "Gaps Internos — penaliza o espaco ocioso entre a primeira e a "
+        "Gaps Internos, penaliza o espaco ocioso entre a primeira e a "
         "ultima aula do professor em cada dia. "
         "Formula: (periodo_max - periodo_min) - (n_aulas - 1)."
     ),
     "v2": (
-        "Aulas Isoladas (todos os dias) — uma aula e isolada quando nao ha "
+        "Aulas Isoladas (todos os dias), uma aula e isolada quando nao ha "
         "outra aula do mesmo professor em p-1 ou p+1. "
         "Inclui dias com apenas uma aula. Cada isolada vale 1 ponto."
     ),
     "v3": (
-        "Aulas Isoladas com isencao para dia unico — mesmo criterio da V2, "
+        "Aulas Isoladas com isencao para dia unico, mesmo criterio da V2, "
         "mas dias em que o professor tem exatamente uma aula sao isentos."
     ),
 }
@@ -48,7 +48,7 @@ def _fmt_fo(v: float) -> str:
 
 def _fmt_tempo(v: float | None) -> str:
     if v is None:
-        return "—"
+        return "-"
     return f"{v:.3f}"
 
 
@@ -101,7 +101,7 @@ def escrever_readme_instancia(
     )
     linhas.append(f"**Run:** {run_id} · **Seed:** {seed}")
     linhas.append("")
-    linhas.append(f"> **Variante {variante_ref.upper()}** — {desc_variante}")
+    linhas.append(f"> **Variante {variante_ref.upper()}**, {desc_variante}")
     linhas.append("")
     linhas.append(f"## Construtivos executados (variante {variante_ref})")
     linhas.append("")
@@ -119,7 +119,7 @@ def escrever_readme_instancia(
         linhas.append(
             f"| {rank:>4} "
             f"| {nome_col:<15} "
-            f"| {DESC_CONSTRUTIVOS.get(nome_c, '—'):<31} "
+            f"| {DESC_CONSTRUTIVOS.get(nome_c, '-'):<31} "
             f"| {_fmt_fo(res.objetivo):>8} "
             f"| {('✓' if res.hard_ok else '✗'):^7} "
             f"| {info['alocadas']:>8} "
@@ -131,12 +131,12 @@ def escrever_readme_instancia(
     linhas.append("## Arquivos desta pasta")
     linhas.append("")
     linhas.append(
-        "- `01_horarios.xlsx` — grades visuais (Salas / Currículos / Professores) + aba **Análise FO**"
+        "- `01_horarios.xlsx`: grades visuais (Salas / Currículos / Professores) + aba **Análise FO**"
     )
-    linhas.append("- `03_analise_fo.pdf` — análise da função objetivo em PDF")
-    linhas.append("- `04_horarios_por_sala.pdf` — grade por sala/laboratório")
-    linhas.append("- `05_grades_curriculos.pdf` — grade por currículo")
-    linhas.append("- `06_grades_professores.pdf` — grade por professor")
+    linhas.append("- `03_analise_fo.pdf`, análise da função objetivo em PDF")
+    linhas.append("- `04_horarios_por_sala.pdf`, grade por sala/laboratório")
+    linhas.append("- `05_grades_curriculos.pdf`, grade por currículo")
+    linhas.append("- `06_grades_professores.pdf`, grade por professor")
     linhas.append("")
 
     caminho_saida.parent.mkdir(parents=True, exist_ok=True)

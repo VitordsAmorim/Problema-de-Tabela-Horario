@@ -7,10 +7,10 @@ conjunto completo de períodos de uma instância.
 
 Terminologia (professores / artigo):
     - **horário**: índice do horário dentro do dia (0..horarios_por_dia-1).
-    - **período**: par ``(dia, horário)`` — ex.: "segunda às 10h".
+    - **período**: par ``(dia, horário)``, ex.: "segunda às 10h".
     - **timeslot**: período + sala (ver ``Timeslot`` em ``domain.dominio``).
 
-Períodos são imutáveis e hashable — usados como chave em virtualmente todos
+Períodos são imutáveis e hashable: usados como chave em virtualmente todos
 os índices de conflito (cache hard, vizinhanças, exportações).
 """
 

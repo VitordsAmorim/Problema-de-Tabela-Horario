@@ -21,7 +21,7 @@ INSTANCIAS = sorted(
 # que é o aviso de que a marca pode sair daqui.
 INCOMPLETAS = {
     "CC_20262.txt": (
-        "seções SALAS: e LABS: contêm apenas comentários 'PENDENTE UFES' — nenhuma "
+        "seções SALAS: e LABS: contêm apenas comentários 'PENDENTE UFES', nenhuma "
         "fonte informa sala. Instância fora do experimento até a coordenação "
         "responder (ver docs/PENDENCIAS.md e docs/CC_20262_pendencias_ufes.md)."
     ),

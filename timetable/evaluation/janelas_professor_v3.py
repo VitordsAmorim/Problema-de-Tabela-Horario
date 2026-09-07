@@ -27,7 +27,7 @@ def janelas_professor_v3(
     """
     Penaliza aulas isoladas do professor por dia, com isenção para dias de aula única.
 
-    Variante V3 — aulas isoladas, dias com 1 aula NÃO penalizados:
+    Variante V3, aulas isoladas, dias com 1 aula NÃO penalizados:
       Para cada professor e cada dia:
         - Dias com 0 aulas: ignorados.
         - Dias com 1 aula: isento de penalidade (a aula está necessariamente

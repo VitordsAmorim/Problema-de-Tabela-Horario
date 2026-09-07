@@ -315,7 +315,7 @@ def filtrar_dominio(
 
     Este filtro é um **subconjunto** das checagens HARD completas
     (``hard_checks.violacoes_hard``). Ele NÃO substitui a checagem HARD
-    posterior — serve apenas para reduzir a quantidade de tentativas que
+    posterior: serve apenas para reduzir a quantidade de tentativas que
     seriam trivialmente rejeitadas, melhorando o desempenho dos laços
     internos de busca.
 

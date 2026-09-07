@@ -5,7 +5,7 @@ do pipeline (montar_contexto).
 Verifica que:
   1. O registro SOLVERS expoe os tres adaptadores esperados.
   2. O adaptador "alns_proposto" reproduz o oraculo de regressao
-     (FO best 5.0 na toy_UFES, seed 42, sob PYTHONHASHSEED=0) — ou seja,
+     (FO best 5.0 na toy_UFES, seed 42, sob PYTHONHASHSEED=0), ou seja,
      a camada de adaptacao nao altera a trajetoria do solver real.
   3. montar_contexto produz o mesmo pipeline que a fixture ctx_toy
      (mesmo numero de aulas e mesma FO do construtivo guloso seed 7).
@@ -78,7 +78,7 @@ def test_registro_solvers_contem_os_adaptadores_ativos():
 
     Desvinculados em 2026-08-12: ``alns_sbpo`` e ``tabu`` sairam do registro
     enquanto a campanha de sintonia do ALNS proposto esta em andamento. Os
-    adaptadores continuam definidos em solver/base.py — o teste seguinte
+    adaptadores continuam definidos em solver/base.py, o teste seguinte
     garante que eles nao voltaram por acidente.
     """
     from timetable.solver.base import SOLVERS
@@ -98,7 +98,7 @@ def test_solvers_desvinculados_permanecem_fora_do_registro():
     reativacao intencional (entao atualize/remova este teste) ou um merge o
     trouxe de volta sem querer.
 
-    Verifica tambem que os adaptadores continuam DEFINIDOS — desvincular nao
+    Verifica tambem que os adaptadores continuam DEFINIDOS, desvincular nao
     e o mesmo que apagar, e o codigo precisa seguir disponivel para reativacao.
     """
     from timetable.solver import base
@@ -336,7 +336,7 @@ def test_selecao_reativa_registra_fo_penalizada():
 
     A selecao reativa deve creditar aos operadores a MESMA f que o SA usa para
     aceitar/rejeitar: ``f(s') = softs + penalidade por aula nao alocada``.
-    Registrar so a FO soft premiava o operador que FALHAVA — solucao com aulas
+    Registrar so a FO soft premiava o operador que FALHAVA, solucao com aulas
     fora tem menos violacoes soft e, portanto, FO soft menor.
 
     O oraculo de regressao NAO pega esta mudanca (na toy_UFES toda candidata e
@@ -367,7 +367,7 @@ def test_selecao_reativa_registra_fo_penalizada():
         "_pontuacao_aceitacao deve somar penalidade x nao_alocadas a FO soft"
     )
     assert score > _AvalFake.objetivo, (
-        "com aulas nao alocadas, f(s') tem de ser maior que a FO soft — e f(s') "
+        "com aulas nao alocadas, f(s') tem de ser maior que a FO soft, e f(s') "
         "e o que a selecao reativa registra desde 2026-08-12"
     )
 
@@ -375,7 +375,7 @@ def test_selecao_reativa_registra_fo_penalizada():
     fonte = inspect.getsource(A.alns_search)
     assert "sel_reativa_d.registrar(operador_destroy.nome_operador, score_candidata)" in fonte, (
         "a selecao reativa voltou a registrar a FO soft pura; ver o bloco "
-        "'Selecao reativa — Registrar' em timetable/solver/alns.py"
+        "'Selecao reativa: Registrar' em timetable/solver/alns.py"
     )
     assert "registrar(operador_repair.nome_operador, aval_candidata.objetivo)" not in fonte, (
         "o reparo voltou a ser creditado com a FO soft pura"
@@ -421,7 +421,7 @@ def test_features_kiefer_optin_desligadas_na_versao_base():
 
     A versao-base da dissertacao segue o pseudocodigo aprovado, que NAO inclui
     as features adaptativas de Kiefer et al. (2017). Todas continuam
-    implementadas e ativaveis — sao o material do capitulo de melhorias — mas
+    implementadas e ativaveis, sao o material do capitulo de melhorias, mas
     nenhuma pode estar LIGADA por padrao.
 
     O reheat merece nota: mesmo quando estava `True`, nunca disparava
@@ -431,9 +431,9 @@ def test_features_kiefer_optin_desligadas_na_versao_base():
     from timetable.solver.config import PARAMETROS_ALNS
 
     desligadas = {
-        "reheat_ativo": "reheat (Kiefer Sec. 3.1.4) — omitido no pseudocodigo",
-        "penalidade_adaptativa": "penalidade adaptativa (Sec. 3.1.5) — f e fixa no pseudocodigo",
-        "destroy_limit_decrescente": "destroy limit decrescente (Sec. 3.1.3) — k e fracao de |s|",
+        "reheat_ativo": "reheat (Kiefer Sec. 3.1.4), omitido no pseudocodigo",
+        "penalidade_adaptativa": "penalidade adaptativa (Sec. 3.1.5), f e fixa no pseudocodigo",
+        "destroy_limit_decrescente": "destroy limit decrescente (Sec. 3.1.3), k e fracao de |s|",
     }
     ligadas_indevidamente = [
         f"{chave} ({motivo})"
@@ -449,7 +449,7 @@ def test_features_kiefer_optin_desligadas_na_versao_base():
     assert PARAMETROS_ALNS["resfriamento_modo"] == "geometrico"
 
     # Se o reheat for reativado como melhoria, o gatilho precisa caber na
-    # busca — senao ele nunca dispara (era o caso ate 2026-08-12).
+    # busca: senao ele nunca dispara (era o caso ate 2026-08-12).
     if PARAMETROS_ALNS["reheat_ativo"]:
         limite = PARAMETROS_ALNS["max_iters_sem_melhoria"]
         assert limite is None or PARAMETROS_ALNS["reheat_iters"] < limite, (
@@ -464,7 +464,7 @@ def test_adaptadores_desvinculados_ainda_importam():
     Os imports tardios dos adaptadores desvinculados continuam resolviveis.
 
     Sem isto, um rename em tabu_search.py/alns_sbpo.py so quebraria na hora da
-    reativacao — meses depois, sem contexto.
+    reativacao, meses depois, sem contexto.
     """
     from timetable.solver.alns_sbpo import alns_sbpo_search
     from timetable.solver.ruin_recriate import RuinRecriateConfig
@@ -507,7 +507,7 @@ def test_montar_contexto_bate_com_fixture(ctx_toy):
 def test_adaptador_alns_proposto_reproduz_oraculo():
     """
     Rodar o ALNS proposto VIA ADAPTADOR (SOLVERS['alns_proposto']) com os
-    parametros de regressao reproduz o oraculo bit-a-bit — a interface
+    parametros de regressao reproduz o oraculo bit-a-bit, a interface
     comum nao pode alterar a trajetoria do solver real.
     """
     from timetable.experiments.pipeline import montar_contexto

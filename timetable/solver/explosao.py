@@ -11,12 +11,12 @@ aula ejetada da cadeia.
 
 Parâmetros configuráveis (via PARAMETROS_EXPLOSAO em solver/config.py):
 
-    ativada           : bool          – ativa/desativa o reparo (padrão True).
+    ativada           : bool,           ativa/desativa o reparo (padrão True).
     max_profundidade  : None | int | "auto"
         None  → ilimitado (a cadeia roda até esgotar opções ou ter sucesso).
         int   → limite fixo de passos.
         "auto"→ limite dinâmico = int(total_aulas × fator_limite).
-    fator_limite      : float         – usado com max_profundidade="auto".
+    fator_limite      : float,          usado com max_profundidade="auto".
 
 Estratégia implementada:
     - Profundidade  : ilimitada por padrão (ver acima).

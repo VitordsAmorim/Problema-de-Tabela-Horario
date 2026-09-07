@@ -17,7 +17,7 @@ o solver real nao aceita sao ignoradas (filtro pela assinatura), e chaves
 ausentes assumem os defaults do proprio solver.
 
 O resultado bruto do solver (``ResultadoALNS``/``ResultadoTabu``) fica
-preservado em ``ResultadoSolver.resultado_bruto`` — os exportadores que
+preservado em ``ResultadoSolver.resultado_bruto``: os exportadores que
 consomem trajetoria, estatisticas de operadores etc. continuam funcionando
 sem mudanca.
 """
@@ -37,7 +37,7 @@ from timetable.solver.alns import alns_search
 # SOLVERS e fazem seus imports de forma tardia (dentro da funcao). Ver o bloco
 # "Solvers desvinculados da producao" no final do arquivo.
 
-if TYPE_CHECKING:  # apenas para type hints — evita ciclo de import
+if TYPE_CHECKING:  # apenas para type hints, evita ciclo de import
     from timetable.experiments.pipeline import ContextoPipeline
 
 
@@ -56,7 +56,7 @@ class ResultadoSolver:
         Avaliacao do melhor global encontrado durante a busca.
     solucao_best : Solucao
         A solucao (o mesmo objeto ``sol`` passado, modificado in-place
-        pelos solvers — todos restauram o best global ao final).
+        pelos solvers, todos restauram o best global ao final).
     iteracoes : int
         Iteracoes efetivamente executadas.
     resultado_bruto : Any
@@ -84,7 +84,7 @@ def _filtrar_params(func: Callable[..., Any], params: Dict[str, Any]) -> Dict[st
 
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Adaptadores — normalizam a chamada de cada solver real
+# Adaptadores: normalizam a chamada de cada solver real
 # ──────────────────────────────────────────────────────────────────────────────
 
 
@@ -99,7 +99,7 @@ def solver_alns_proposto(
     """
     Adaptador do ALNS proposto do projeto (``timetable.solver.alns``).
 
-    ``params`` segue o formato de ``PARAMETROS_ALNS`` — TODAS as chaves
+    ``params`` segue o formato de ``PARAMETROS_ALNS``: TODAS as chaves
     presentes e aceitas por ``alns_search`` sao repassadas (inclusive
     ``tempo_max_s`` e ``normalizar_pesos_por_tempo`` quando presentes, como
     faz ``scripts/baseline_pre_unificacao.py``).
@@ -236,7 +236,7 @@ SOLVERS: Dict[str, Callable[..., ResultadoSolver]] = {
 }
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Solvers desvinculados da producao — 2026-08-12
+# Solvers desvinculados da producao, 2026-08-12
 # ──────────────────────────────────────────────────────────────────────────────
 # Decisao: a campanha de sintonia (irace) comeca pelo ALNS proposto, que passa
 # a ser o UNICO metodo de melhoria alcancavel. O ALNS-SBPO e a Busca Tabu nao
@@ -259,7 +259,7 @@ SOLVERS: Dict[str, Callable[..., ResultadoSolver]] = {
 # tentativa de alcancar esses solvers (cli.py, runner.py, target_runner.py do
 # irace) falha com erro explicito em vez de rodar silenciosamente.
 #
-# PARA REATIVAR — uma linha por solver:
+# PARA REATIVAR, uma linha por solver:
 #     SOLVERS["alns_sbpo"] = solver_alns_sbpo
 #     SOLVERS["tabu"] = solver_tabu
 # e reverter os bloqueios em timetable/cli.py e timetable/experiments/runner.py

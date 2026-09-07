@@ -47,7 +47,7 @@ PARAMETROS_TABU = {
 }
 
 # ----------------------------------------------------------------------
-# Explosão — reparo por deslocamento em cascata.
+# Explosão: reparo por deslocamento em cascata.
 # Nome canônico do projeto: EXPLOSÃO (decisão de 2026-08-13). Na literatura o
 # mecanismo é conhecido como *ejection chain* (Glover 1996; Rego 1998); o termo
 # em inglês é mantido apenas no abstract e nas keywords em inglês do artigo.
@@ -71,7 +71,7 @@ PARAMETROS_EXPLOSAO = {
 }
 
 # ----------------------------------------------------------------------
-# ALNS — implementação modular "alns_kiefer" (ARQUIVADA / desplugada)
+# ALNS: implementação modular "alns_kiefer" (ARQUIVADA / desplugada)
 # ----------------------------------------------------------------------
 # A implementação paralela ``alns_kiefer`` e a análise de sensibilidade que a
 # usava foram MOVIDAS para ``legacy/analise_sensibilidade/`` em ~01/07/2026
@@ -152,26 +152,26 @@ REPAIR_OPS_ATIVOS = None
 #                     recalculadas a cada B iterações a partir da FO média de
 #                     cada operador no segmento (qi=(1/Mi)^δ, Pi=qi/Σqj); ver
 #                     timetable/solver/selecao/selecao_reativa.py.
-#                     **PADRÃO — é o mecanismo da versão-base da dissertação.**
+#                     **PADRÃO: é o mecanismo da versão-base da dissertação.**
 #   "roleta_pesos"  → roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006).
 #   "uniforme"      → todos os operadores com a MESMA probabilidade de escolha.
 # Nos três modos os pesos continuam sendo atualizados; muda só o critério de
 # ESCOLHA, permitindo comparar os esquemas com a mesma mecânica.
 #
-# ── Decisão de 2026-08-12 (a) — padrão ────────────────────────────────────
+# ── Decisão de 2026-08-12 (a): padrão ────────────────────────────────────
 # O padrão era "roleta_pesos". O pseudocódigo aprovado com a orientação
 # (Artigo_Dissertacao/pseudocodigos/) monta o laço do ALNS inteiro em
-# torno da SELEÇÃO REATIVA, tratando-a como *o* mecanismo do algoritmo — não
+# torno da SELEÇÃO REATIVA, tratando-a como *o* mecanismo do algoritmo: não
 # como um modo opcional. Padrão alinhado ao pseudocódigo.
 #
 # "roleta_pesos" e "uniforme" permanecem disponíveis como tratamentos
 # experimentais para o comparativo entre esquemas de seleção.
 #
-# ── Decisão de 2026-08-12 (b) — nomenclatura (ponto P1) ───────────────────
+# ── Decisão de 2026-08-12 (b): nomenclatura (ponto P1) ───────────────────
 # O termo "grasp_reativo" foi ELIMINADO dos identificadores do projeto. O
 # método usado e defendido na dissertação é a **seleção reativa de
 # operadores**; o GRASP com α reativo (Prais & Ribeiro, 2000; Souza, 2024) é
-# a *fonte de inspiração* do mecanismo, não o método em si — e continua
+# a *fonte de inspiração* do mecanismo, não o método em si, e continua
 # citado como tal na prosa e nas referências.
 #
 # Renomes aplicados:
@@ -183,7 +183,7 @@ REPAIR_OPS_ATIVOS = None
 SELECAO_OPERADOR = "selecao_reativa"
 
 # ----------------------------------------------------------------------
-# ALNS (Adaptive Large Neighborhood Search) — versão própria do projeto
+# ALNS (Adaptive Large Neighborhood Search): versão própria do projeto
 # ----------------------------------------------------------------------
 PARAMETROS_ALNS = {
     # Subconjunto de destrutivos ativos (None = todos). Editar em DESTROY_OPS_ATIVOS acima.
@@ -203,7 +203,7 @@ PARAMETROS_ALNS = {
     # Fração das aulas ALOCADAS removidas por iteração. Com o esquema padrão
     # (destroy_limit_decrescente=False):
     #     k = max(minimo_destroy, round(|s| × fracao_destroy))
-    # O arredondamento é para o inteiro mais próximo — não faz sentido
+    # O arredondamento é para o inteiro mais próximo, não faz sentido
     # remover "1,6 aulas"; com |s|=9 e fração 0,18 remove-se 2.
     "fracao_destroy": 0.18,
     # Mínimo de aulas destruídas por iteração
@@ -251,7 +251,7 @@ PARAMETROS_ALNS = {
     #                (Kiefer 2017, Sec. 3.1.2; Lewis & Thompson 2015).
     #                Faz T chegar a T_min exatamente no fim do orçamento,
     #                dispensando calibrar γ à mão. RESERVADO para a etapa
-    #                de melhorias — o código está pronto e testado em
+    #                de melhorias, o código está pronto e testado em
     #                timetable/solver/alns.py::_cooling_rate_iteracao.
     #
     # Histórico: até 2026-08-12 o código usava "adaptativo" de fato (γ só
@@ -266,8 +266,8 @@ PARAMETROS_ALNS = {
     # É a penalidade EFETIVA da versão-base (`penalidade_adaptativa=False`).
     # O valor precisa DOMINAR a FO soft para garantir ordenação lexicográfica
     # de fato: qualquer grade completa vence qualquer grade incompleta. Nas
-    # instâncias do projeto a FO soft fica na casa de 10¹–10³, então 1000 por
-    # aula fora cumpre esse papel — e foi verificado empiricamente
+    # instâncias do projeto a FO soft fica na casa de 10¹-10³, então 1000 por
+    # aula fora cumpre esse papel, e foi verificado empiricamente
     # (ALG_20232: melhor solução volta a ter 0 aulas não alocadas).
     "penalidade_nao_alocada": 1000.0,
     # ── Atualização adaptativa dos pesos (Ropke & Pisinger 2006) ─────────
@@ -320,33 +320,33 @@ PARAMETROS_ALNS = {
     # Todas opt-in. Para replicar o comportamento "estilo Kiefer", basta
     # ativar as cinco. Defaults adaptados ao porte do projeto.
     #
-    # (1) Destroy limit decrescente — Sec. 3.1.3 do artigo.
+    # (1) Destroy limit decrescente: Sec. 3.1.3 do artigo.
     #     n_max parte de destroy_pct_inicial * total_aulas e decai até
     #     ~n0_max/destroy_delta no fim da busca; k é sorteado em
     #     [minimo_destroy, n_max(i)].
     #
-    #     MELHORIA FUTURA — DESATIVADA por padrão desde 2026-08-12.
+    #     MELHORIA FUTURA: DESATIVADA por padrão desde 2026-08-12.
     #     O pseudocódigo aprovado define k como fração de |s| arredondada,
     #     sem esquema decrescente, e NÃO menciona esta feature (diferente do
     #     reheat, que ele omite declaradamente). Enquanto ligada, ela
-    #     SUBSTITUI `fracao_destroy` no cálculo de k — os dois parâmetros são
+    #     SUBSTITUI `fracao_destroy` no cálculo de k: os dois parâmetros são
     #     mutuamente exclusivos na prática.
     #     Ver docs/divergencias_codigo_vs_pseudocodigo.md, item 3.
     "destroy_limit_decrescente": False,
     "destroy_pct_inicial": 0.30,  # 30% das aulas, regra ITC-2007 pequena
     "destroy_delta": 3,
-    # (2) Penalidade adaptativa para inviabilidade — Sec. 3.1.5.
+    # (2) Penalidade adaptativa para inviabilidade, Sec. 3.1.5.
     #     Substitui `penalidade_nao_alocada` constante; ajusta p a cada
     #     iteração aceita:  aceita inviável → p·α ;  aceita viável → p/α.
     #
-    #     MELHORIA FUTURA — DESATIVADA por padrão desde 2026-08-12.
+    #     MELHORIA FUTURA: DESATIVADA por padrão desde 2026-08-12.
     #     O pseudocódigo aprovado trata f = "softs + penalidade não alocada"
     #     como função FIXA. Mas a razão principal para desligar é empírica:
     #     no orçamento deste projeto a feature **não funciona e produz
     #     soluções finais incompletas**.
     #
     #     Medido em ALG_20232 (fo_gulosa_cpp, seed 42):
-    #       - p_inicial = f₀/n_aulas ≈ 17,4 — cerca de 1% da FO soft (~1600),
+    #       - p_inicial = f₀/n_aulas ≈ 17,4, cerca de 1% da FO soft (~1600),
     #         ou seja, deixar uma aula fora quase sempre compensa;
     #       - com α = 1,001, ir de 17,4 até p_max = 550 exigiria ~3.456
     #         aceites inviáveis CONSECUTIVOS. Observado: após 40 iterações,
@@ -356,10 +356,10 @@ PARAMETROS_ALNS = {
     #       - consequência: o ALNS RECEBIA grade completa do construtivo
     #         (0 não alocadas) e devolvia "melhor solução" com 3 aulas fora
     #         (FO 1405). Com penalidade constante 1000: FO 1475 e 0 fora.
-    #         A FO menor era ilusória — grade incompleta não é comparável.
+    #         A FO menor era ilusória: grade incompleta não é comparável.
     #
     #     Para reativar como melhoria, p_inicial e α precisam ser
-    #     recalibrados ao porte do projeto (α ≈ 1,05–1,10 daria movimento
+    #     recalibrados ao porte do projeto (α ≈ 1,05-1,10 daria movimento
     #     em centenas de iterações). Ver docs/divergencias_codigo_vs_pseudocodigo.md.
     "penalidade_adaptativa": False,
     "penalidade_alpha": 1.001,
@@ -370,16 +370,16 @@ PARAMETROS_ALNS = {
     # usa 2-stage best como referência t_ref. Mantemos fiel.
     "normalizar_pesos_por_tempo": True,
     "operador_referencia_tempo": "2stage_best_repair",
-    # (4) Reheats — Sec. 3.1.4. Após N iters sem melhora, T é reaquecida
+    # (4) Reheats, Sec. 3.1.4. Após N iters sem melhora, T é reaquecida
     #     E o destroy limit é restaurado ao valor inicial.
     #
-    #     MELHORIA FUTURA — DESATIVADO por padrão desde 2026-08-12.
+    #     MELHORIA FUTURA: DESATIVADO por padrão desde 2026-08-12.
     #     O pseudocódigo aprovado OMITE o reheat de propósito e declara isso
     #     nas notas ("melhoria futura"). A versão-base da dissertação não o
     #     inclui.
     #
     #     Nota: mesmo quando `reheat_ativo=True`, o reheat NUNCA disparava na
-    #     configuração padrão — `reheat_iters=1500` exige 1500 iterações sem
+    #     configuração padrão, `reheat_iters=1500` exige 1500 iterações sem
     #     melhoria, mas `max_iters_sem_melhoria=500` aborta a busca antes; e
     #     `iters=1500` faria o gatilho cair, no melhor caso, na última
     #     iteração. Medido em toy_UFES: 830 iterações executadas, 0 reheats.
@@ -387,7 +387,7 @@ PARAMETROS_ALNS = {
     #     concordam por decisão.
     #
     #     Para reativar como melhoria: `reheat_iters` precisa ser MENOR que
-    #     `max_iters_sem_melhoria` (ex.: 150–300 contra 500), senão a busca
+    #     `max_iters_sem_melhoria` (ex.: 150-300 contra 500), senão a busca
     #     para antes de o gatilho ser atingido.
     "reheat_ativo": False,
     "reheat_iters": 1_500,
@@ -401,16 +401,38 @@ PARAMETROS_ALNS = {
     # (6) Parametros dos novos operadores de reparo (Kiefer Alg. 4 e 5)
     #     k = 5 (5-regret), ruido mu = 0.04 (no custo) e nu = 6 (na prioridade).
     #     Nota (2026-07-15): "repair_eta" foi removido junto com os operadores
-    #     2stage_mean*/2stage_mean_noise* — sem penalidade soft de capacidade
+    #     2stage_mean*/2stage_mean_noise*, sem penalidade soft de capacidade
     #     nesta formulacao, o mean nao tem contraparte teorica (ver CHANGELOG).
     "repair_k_regret": 5,
     "repair_noise_insercao": 0.04,
     "repair_p_max_noise": None,
     "repair_noise_prioridade": 6,
+    # ── (7) Hiperparametros dos operadores de destruicao ─────────────────
+    # EXPOSTOS AQUI EM 2026-09-06. Os dois existiam apenas na assinatura de
+    # `alns_search`, com o mesmo valor que aparece abaixo. Ficavam invisiveis:
+    # nao eram configuraveis pelo `experimento.toml` e nao apareciam em
+    # nenhuma tabela de parametros gerada a partir deste dicionario.
+    #
+    # `destroy_kappa` e o kappa de Kiefer (Algoritmo 3, Secao 3.2.3): a roleta
+    # interna dos operadores sorteia `idx = floor(n * U(0,1)^kappa)`. Com
+    # kappa = 1 a escolha e uniforme; kappa = 5 concentra fortemente nas piores
+    # candidatas. E usado por pelo menos quatro destrutivos.
+    #
+    # POR QUE ISTO IMPORTA. Uma intensificacao de kappa = 5 e forte, e e
+    # plausivel que pese mais no desempenho do que `repair_noise_prioridade`,
+    # que ESTA no espaco de busca do irace. Enquanto o parametro era invisivel,
+    # essa hipotese nao podia nem ser formulada a partir da configuracao.
+    #
+    # FIXADOS, NAO SINTONIZADOS. Entram com o valor que a assinatura ja usava,
+    # entao o comportamento nao muda. Se entram no espaco de busca e decisao
+    # para DEPOIS da triagem de sensibilidade: acrescentar parametro ao espaco
+    # antes de saber quais operadores se pagam e gastar orcamento de campanha.
+    "destroy_kappa": 5.0,
+    "destroy_beta": 1.0,
 }
 
 # ----------------------------------------------------------------------
-# ALNS — réplica fiel do artigo SBPO 2024 (Inácio et al.)
+# ALNS: réplica fiel do artigo SBPO 2024 (Inácio et al.)
 # ----------------------------------------------------------------------
 # Variante implementada em ``timetable.solver.alns_sbpo.alns_sbpo_search``.
 # É uma segunda metaheurística ALNS, independente do PARAMETROS_ALNS acima,
@@ -433,12 +455,12 @@ PARAMETROS_ALNS_SBPO = {
     "temperatura_inicial": 300.0,  # T_i
     "temperatura_final": 0.0015,  # T_f
     "taxa_resfriamento": 0.985,  # beta
-    "iters_por_ciclo": 500,  # eta — iterações por nível de temperatura
+    "iters_por_ciclo": 500,  # eta, iterações por nível de temperatura
     # ── Pontuação adaptativa (artigo) ────────────────────────────────────
     "sigma1": 50.0,  # melhorou o best global
     "sigma2": 10.0,  # melhorou a corrente (mas não o best)
     "sigma3": 7.0,  # piorou mas foi aceita pelo SA
-    "tamanho_segmento": 50,  # phi — periodicidade da atualização de pesos
+    "tamanho_segmento": 50,  # phi, periodicidade da atualização de pesos
     "reaction_factor": 0.10,  # r da média ponderada dos pesos
     "peso_minimo": 0.0,  # 0.0 = fiel ao artigo (sem piso)
     # ── Destruição / Reconstrução ────────────────────────────────────────
@@ -452,7 +474,7 @@ PARAMETROS_ALNS_SBPO = {
     # atual, para comparação justa). O artigo penaliza inviabilidade na FO.
     "penalidade_nao_alocada": 1000.0,
     # ── Critério de parada (1ª modificação do artigo: por TEMPO) ─────────
-    "tempo_max_s": 60.0,  # ω_MAX (segundos) — ajustar ao porte
+    "tempo_max_s": 60.0,  # ω_MAX (segundos), ajustar ao porte
     "iters": None,  # teto opcional de iterações (None = só tempo)
     "max_iters_sem_melhoria": None,  # parada por estagnação (None = desativado)
     # ── Runtime ──────────────────────────────────────────────────────────

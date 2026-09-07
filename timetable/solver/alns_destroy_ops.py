@@ -9,50 +9,50 @@ Convenções de cada operador
 ---------------------------
 1. Toda função recebe ``k`` (número-alvo de aulas a remover) e devolve
    a lista de ``id_aula`` efetivamente removidas.
-2. Toda função PROTEGE aulas fixas (``aula.eh_fixa = True``) — elas
+2. Toda função PROTEGE aulas fixas (``aula.eh_fixa = True``): elas
    nunca entram no conjunto de candidatos.
 3. O número de aulas removidas pode ser MENOR que ``k`` quando não
    houver candidatos suficientes (ex.: poucos isolados, currículos
    pequenos). Pode ser MAIOR quando o operador remove em "blocos"
    (ex.: curriculum_destroy remove todas as aulas de um currículo).
 4. ``k`` é determinado pelo laço principal a partir de
-   ``destroy_limit_decrescente`` ou ``fracao_destroy`` — não é decidido
+   ``destroy_limit_decrescente`` ou ``fracao_destroy``: não é decidido
    pelo operador.
-5. Onde o artigo usa o parâmetro κ (kappa) — Algoritmo 3, Seção 3.2.3 —
+5. Onde o artigo usa o parâmetro κ (kappa), Algoritmo 3, Seção 3.2.3:
    replicamos a roleta indexada: idx = ⌊|A|·υ^κ⌋, com κ ≥ 1.
 
 Catálogo de operadores
 ----------------------
 **Do artigo (Kiefer et al. 2017, Seção 3.2):**
 
-1.  ``random_destroy``              — 3.2.2 — exploração base.
-2.  ``worst_destroy``               — 3.2.3 — aulas com maior impacto na FO (amostra).
-3.  ``worst_curso_destroy``         — 3.2.3 — variante fiel: remove cursos por penalidade.
-4.  ``related_destroy``             — 3.2.1 — relatedness Shaw (1998).
-5.  ``random_penalty_destroy``      — 3.2.4 — entre cursos penalizados.
-6.  ``random_period_destroy``       — 3.2.5 — todas de um (dia, período).
-7.  ``room_day_destroy``            — 3.2.6 — todas de (sala, dia).
-8.  ``isolation_capacity_destroy``  — 3.2.7 — aulas isoladas em currículos.
-9.  ``spread_stability_destroy``    — 3.2.8 — penalidades de spread/sala por curso.
-10. ``curriculum_destroy``          — 3.2.9 — currículos com mais compacidade ruim.
-11. ``teacher_destroy``             — 3.2.10 — todas as aulas de um professor.
+1.  ``random_destroy``:               3.2.2, exploração base.
+2.  ``worst_destroy``:                3.2.3, aulas com maior impacto na FO (amostra).
+3.  ``worst_curso_destroy``,          3.2.3, variante fiel: remove cursos por penalidade.
+4.  ``related_destroy``:              3.2.1, relatedness Shaw (1998).
+5.  ``random_penalty_destroy``:       3.2.4, entre cursos penalizados.
+6.  ``random_period_destroy``:        3.2.5, todas de um (dia, período).
+7.  ``room_day_destroy``:             3.2.6, todas de (sala, dia).
+8.  ``isolation_capacity_destroy``:   3.2.7, aulas isoladas em currículos.
+9.  ``spread_stability_destroy``:     3.2.8, penalidades de spread/sala por curso.
+10. ``curriculum_destroy``:           3.2.9, currículos com mais compacidade ruim.
+11. ``teacher_destroy``:              3.2.10, todas as aulas de um professor.
 
 **Adaptações ao domínio do projeto (turnos + soft próprias):**
 
-12. ``unassigned_focused_destroy``  — específico: remove bloqueadores de não-alocadas.
-13. ``worst_turno_destroy``         — turno (matutino/vesp/noturno) com pior FO.
-14. ``janelas_professor_destroy``   — aulas que causam janelas para um professor.
-15. ``sobrecarga_professor_destroy``— aulas que contribuem para sobrecarga.
-16. ``optativas_turno_destroy``     — optativas alocadas em turno errado.
+12. ``unassigned_focused_destroy``,   específico: remove bloqueadores de não-alocadas.
+13. ``worst_turno_destroy``:          turno (matutino/vesp/noturno) com pior FO.
+14. ``janelas_professor_destroy``:    aulas que causam janelas para um professor.
+15. ``sobrecarga_professor_destroy``: aulas que contribuem para sobrecarga.
+16. ``optativas_turno_destroy``:      optativas alocadas em turno errado.
 
 **Família worst_<soft>_destroy (worst_destroy dirigido a uma soft por vez):**
 
-18. ``worst_estabilidade_sala_destroy``      — worst por aula na soft estabilidade_sala.
-19. ``worst_janelas_professor_destroy``      — worst por aula na soft janelas_professor.
-20. ``worst_estabilidade_horario_destroy``   — worst por aula na soft estabilidade_horario.
-21. ``worst_compactacao_curriculo_destroy``  — worst por aula na soft compactacao_curriculo.
-22. ``worst_optativas_turno_destroy``        — worst por aula na soft optativas_turno.
-23. ``worst_sobrecarga_professor_destroy``   — worst por aula na soft sobrecarga_professor.
+18. ``worst_estabilidade_sala_destroy``:       worst por aula na soft estabilidade_sala.
+19. ``worst_janelas_professor_destroy``:       worst por aula na soft janelas_professor.
+20. ``worst_estabilidade_horario_destroy``:    worst por aula na soft estabilidade_horario.
+21. ``worst_compactacao_curriculo_destroy``:   worst por aula na soft compactacao_curriculo.
+22. ``worst_optativas_turno_destroy``:         worst por aula na soft optativas_turno.
+23. ``worst_sobrecarga_professor_destroy``:    worst por aula na soft sobrecarga_professor.
 
 (O `unassigned_focused_destroy` é pré-existente e foi mantido como item
 independente porque é central para resolver instâncias com aulas não
@@ -64,11 +64,11 @@ Referências
 -----------
 Kiefer, A., Hartl, R. F., & Schnell, A. (2017). Adaptive large
 neighborhood search for the curriculum-based course timetabling problem.
-*Annals of Operations Research*, 252(2), 255–282.
+*Annals of Operations Research*, 252(2), 255-282.
 
 Shaw, P. (1998). Using constraint programming and local search methods
 to solve vehicle routing problems. *Principles and Practice of
-Constraint Programming—CP98*, LNCS 1520, 417–431.
+Constraint Programming—CP98*, LNCS 1520, 417-431.
 """
 
 from __future__ import annotations
@@ -96,7 +96,7 @@ def _eh_removivel(aula: Optional[Aula]) -> bool:
 
 
 def _ids_alocados_removiveis(sol: Solucao, aula_por_id: Dict[str, Aula]) -> List[str]:
-    """Lista ids alocados que não são fixos — universo de candidatos."""
+    """Lista ids alocados que não são fixos, universo de candidatos."""
     return [id_a for id_a in sol.alocacoes if _eh_removivel(aula_por_id.get(id_a))]
 
 
@@ -185,7 +185,7 @@ def random_destroy(
 ) -> List[str]:
     """
     Remove ``k`` aulas escolhidas uniformemente entre as alocadas
-    removíveis (não-fixas). Baseline de exploração — referência do
+    removíveis (não-fixas). Baseline de exploração, referência do
     artigo: Ropke & Pisinger (2006).
 
     Regra de k:
@@ -209,7 +209,7 @@ def random_destroy(
 
 
 # =====================================================================
-# 2. worst_destroy (Seção 3.2.3 — variante por aula amostrada)
+# 2. worst_destroy (Seção 3.2.3, variante por aula amostrada)
 # =====================================================================
 
 
@@ -272,7 +272,7 @@ def worst_destroy(
 
 
 # =====================================================================
-# 3. worst_curso_destroy (Seção 3.2.3 — variante por CURSO, fiel ao artigo)
+# 3. worst_curso_destroy (Seção 3.2.3, variante por CURSO, fiel ao artigo)
 # =====================================================================
 
 
@@ -401,7 +401,7 @@ def related_destroy(
         Remove EXATAMENTE k aulas (ou todas se faltar candidatos).
 
     Por que funciona:
-        Aulas similares são fáceis de trocar entre si — o reparo tende
+        Aulas similares são fáceis de trocar entre si, o reparo tende
         a encontrar boa posição para todas reescalonando-as juntas.
     """
     candidatos = _ids_alocados_removiveis(sol, aula_por_id)
@@ -598,7 +598,7 @@ def room_day_destroy(
 
 
 # =====================================================================
-# 8. isolation_capacity_destroy (Seção 3.2.7 — adaptado: só isolamento)
+# 8. isolation_capacity_destroy (Seção 3.2.7, adaptado: só isolamento)
 # =====================================================================
 
 
@@ -614,7 +614,7 @@ def isolation_capacity_destroy(
 ) -> List[str]:
     """
     Adaptação ao projeto: como RoomCapacity é HARD (RFt8), foca apenas
-    em ISOLATED LECTURES — aulas cujo período não tem vizinho
+    em ISOLATED LECTURES, aulas cujo período não tem vizinho
     (anterior/posterior) do mesmo currículo.
 
     Ordena por contagem de currículos para os quais a aula está
@@ -675,7 +675,7 @@ def isolation_capacity_destroy(
 
 
 # =====================================================================
-# 9. spread_stability_destroy (Seção 3.2.8 — adaptado)
+# 9. spread_stability_destroy (Seção 3.2.8, adaptado)
 # =====================================================================
 
 
@@ -850,7 +850,7 @@ def teacher_destroy(
 
 
 # =====================================================================
-# 12. unassigned_focused_destroy (já existente — mantido)
+# 12. unassigned_focused_destroy (já existente, mantido)
 # =====================================================================
 
 
@@ -1020,7 +1020,7 @@ def janelas_professor_destroy(
     """
     Específico do projeto. Identifica professores com maior penalidade
     de ``janelas_professor`` e remove aulas que estão CAUSANDO as
-    janelas — preferencialmente as aulas extremas (primeira ou última
+    janelas: preferencialmente as aulas extremas (primeira ou última
     do dia desse professor).
 
     Regra de k:
@@ -1098,7 +1098,7 @@ def sobrecarga_professor_destroy(
 ) -> List[str]:
     """
     Específico do projeto. Identifica professores com maior penalidade
-    de ``sobrecarga_professor`` e remove aulas suas — preferencialmente
+    de ``sobrecarga_professor`` e remove aulas suas: preferencialmente
     aquelas em horários de sobrecarga (dupla jornada, noturno→matutino).
 
     Regra de k:
@@ -1220,13 +1220,13 @@ def optativas_turno_destroy(
 
 
 # =====================================================================
-# 18-23. Família worst_<soft>_destroy — uma versão por restrição soft
+# 18-23. Família worst_<soft>_destroy: uma versão por restrição soft
 # =====================================================================
 #
 # Motivação
 # ---------
 # O ``worst_destroy`` (item 2) ordena as aulas pelo impacto na FUNÇÃO
-# OBJETIVO inteira — ou seja, mistura a contribuição de todas as softs.
+# OBJETIVO inteira, ou seja, mistura a contribuição de todas as softs.
 # Esta família replica EXATAMENTE a mesma mecânica de avaliação
 # incremental por aula (remove → reavalia → restaura), mas usa como
 # critério de ordenação o custo ponderado de UMA ÚNICA soft por vez.
@@ -1475,7 +1475,7 @@ DESTROY_OPS_DISPONIVEIS = (
     "janelas_professor_destroy",
     "sobrecarga_professor_destroy",
     "optativas_turno_destroy",
-    # Família worst_<soft>_destroy — DESATIVADA (comentada) por decisão do projeto.
+    # Família worst_<soft>_destroy: DESATIVADA (comentada) por decisão do projeto.
     # Motivo: redundância de propósito com operadores dedicados (cada soft já tem
     # operador próprio entre os 16). As funções seguem definidas abaixo e no
     # despachante; para reativar, basta descomentar as linhas a seguir.
@@ -1498,15 +1498,15 @@ DESCRICOES_DESTROY: Dict[str, str] = {
     "random_period_destroy": "Remove todas as aulas de (dia, período) sorteados aleatoriamente.",
     "room_day_destroy": "Remove todas as aulas de (sala, dia) sorteados aleatoriamente.",
     "isolation_capacity_destroy": "Foca em aulas isoladas no currículo (sem vizinho no período ±1).",
-    "spread_stability_destroy": "Cursos com pior (estabilidade_horario + estabilidade_sala) — adaptação.",
+    "spread_stability_destroy": "Cursos com pior (estabilidade_horario + estabilidade_sala), adaptação.",
     "curriculum_destroy": "Currículos com pior compactacao_curriculo → remove todas as suas aulas.",
     "teacher_destroy": "Sorteia professor e remove todas as suas aulas.",
     "unassigned_focused_destroy": "Remove aulas que bloqueiam aulas atualmente não alocadas.",
-    "worst_turno_destroy": "Turno (matutino/vespertino/noturno) com pior penalidade total — remove aulas dele.",
-    "janelas_professor_destroy": "Professores com mais janelas — remove aulas extremas do dia (primeira/última).",
-    "sobrecarga_professor_destroy": "Professores mais sobrecarregados — remove suas aulas (dupla jornada, etc.).",
+    "worst_turno_destroy": "Turno (matutino/vespertino/noturno) com pior penalidade total, remove aulas dele.",
+    "janelas_professor_destroy": "Professores com mais janelas, remove aulas extremas do dia (primeira/última).",
+    "sobrecarga_professor_destroy": "Professores mais sobrecarregados, remove suas aulas (dupla jornada, etc.).",
     "optativas_turno_destroy": "Optativas alocadas em turno diferente do esperado pelo currículo.",
-    # Família worst_<soft>_destroy — worst_destroy dirigido a uma soft.
+    # Família worst_<soft>_destroy, worst_destroy dirigido a uma soft.
     "worst_estabilidade_sala_destroy": "worst_destroy dirigido à soft estabilidade_sala (impacto por aula).",
     "worst_janelas_professor_destroy": "worst_destroy dirigido à soft janelas_professor (impacto por aula).",
     "worst_estabilidade_horario_destroy": "worst_destroy dirigido à soft estabilidade_horario (impacto por aula).",

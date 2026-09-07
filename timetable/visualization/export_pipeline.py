@@ -17,7 +17,7 @@ from timetable.models.aula import Aula
 from timetable.models.problema import Problema
 
 # ---------------------------------------------------------------------------
-# Paleta de cores (mesma do PDF) — mapeada para fills do openpyxl
+# Paleta de cores (mesma do PDF): mapeada para fills do openpyxl
 # ---------------------------------------------------------------------------
 _PALETA_HEX = [
     "FFDCEBFF",  # azul bem claro
@@ -192,7 +192,7 @@ def exportar_excel_horarios(
         ws.sheet_format.defaultRowHeight = 36
 
     # ------------------------------------------------------------------ #
-    # ABA 1 — Salas                                                       #
+    # ABA 1, Salas                                                       #
     # ------------------------------------------------------------------ #
     ws_salas = wb.create_sheet("Salas")
     _ajustar_colunas(ws_salas)
@@ -231,7 +231,7 @@ def exportar_excel_horarios(
         )
 
     # ------------------------------------------------------------------ #
-    # ABA 2 — Currículos                                                  #
+    # ABA 2: Currículos                                                  #
     # ------------------------------------------------------------------ #
     ws_cur = wb.create_sheet("Curriculos")
     _ajustar_colunas(ws_cur)
@@ -261,7 +261,7 @@ def exportar_excel_horarios(
         )
 
     # ------------------------------------------------------------------ #
-    # ABA 3 — Professores                                                 #
+    # ABA 3: Professores                                                 #
     # ------------------------------------------------------------------ #
     ws_prof = wb.create_sheet("Professores")
     _ajustar_colunas(ws_prof)
@@ -289,7 +289,7 @@ def exportar_excel_horarios(
         )
 
     # ------------------------------------------------------------------ #
-    # ABA 4 — Análise FO (opcional)                                      #
+    # ABA 4, Análise FO (opcional)                                      #
     # ------------------------------------------------------------------ #
     if res is not None and pesos_soft is not None:
         ws_fo = wb.create_sheet("Análise FO")

@@ -279,7 +279,7 @@ def main() -> None:
         raise ValueError(
             f"alns.modo deve ser 'todos', 'focado' ou 'unico'; recebido: {alns_cfg['modo']!r}."
         )
-    # SBPO desvinculado (2026-08-12) — mensagem explicita em vez de KeyError.
+    # SBPO desvinculado (2026-08-12), mensagem explicita em vez de KeyError.
     if alns_variante in ("sbpo", "ambos"):
         raise ValueError(
             f"alns.variante = {alns_cfg['variante']!r} esta DESATIVADO desde 2026-08-12. "
@@ -294,7 +294,7 @@ def main() -> None:
             f"recebido: {alns_cfg['variante']!r}."
         )
 
-    # Tabu desvinculado (2026-08-12) — mensagem explicita em vez de KeyError.
+    # Tabu desvinculado (2026-08-12): mensagem explicita em vez de KeyError.
     _tabu_ligados = [
         chave
         for chave in ("executar_tabu_puro", "executar_tabu_hibrido")

@@ -10,7 +10,7 @@ que afeta o resultado: argumentos do CLI, flags de execucao, parametros
 de Tabu/ALNS, hash do commit git, status do working tree, versao do
 Python, plataforma, e SHA-256 das instancias de entrada.
 
-Esse arquivo torna a execucao 100% rastreavel — daqui a 6 meses, com o
+Esse arquivo torna a execucao 100% rastreavel: daqui a 6 meses, com o
 JSON na mao e o commit hash, e possivel reconstituir o estado exato em
 que a execucao rodou e reproduzir o experimento.
 """
@@ -112,7 +112,7 @@ def criar_config_snapshot(
     extra: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
-    Constroi o dicionario do snapshot. Nao escreve em disco — para gravar,
+    Constroi o dicionario do snapshot. Nao escreve em disco: para gravar,
     use ``salvar_config_snapshot``.
 
     Parameters

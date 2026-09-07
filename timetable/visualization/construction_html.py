@@ -3,7 +3,7 @@ timetable.visualization.construction_html
 ==========================================
 
 Gera um arquivo HTML auto-contido com visualização passo a passo
-da construção gulosa. Todos os dados ficam embutidos no HTML —
+da construção gulosa. Todos os dados ficam embutidos no HTML:
 nenhuma requisição externa é feita.
 
 Uso::
@@ -286,7 +286,7 @@ function buildContainers() {
       const div = document.createElement('div');
       div.className = 'cur-block';
       div.id = `block-${curId}`;
-      const courses = (cur.cursos || []).join(', ') || '—';
+      const courses = (cur.cursos || []).join(', ') || '-';
       div.innerHTML =
         `<div class="cur-header">` +
           `<span class="cur-id">${curId}</span>` +
@@ -409,7 +409,7 @@ function renderFailuresTop(step) {
 }
 
 function renderCurrent(step) {
-  const curricStr = (step.curriculos_aula_atual || []).join(', ') || '—';
+  const curricStr = (step.curriculos_aula_atual || []).join(', ') || '-';
   document.getElementById('sec-current').innerHTML =
     `<div class="section-title">Aula selecionada (MRV)</div>` +
     `<div class="kv"><span class="key">ID</span><span class="val hi">${step.id_aula_atual}</span></div>` +
@@ -465,7 +465,7 @@ function renderRemaining(step) {
     ? `<tr><td colspan="3" style="color:#585b70;font-size:10px;padding-top:3px">… mais ${rem.length - 30}</td></tr>`
     : '';
   el.innerHTML =
-    `<div class="section-title">Fila restante — ${rem.length} aulas</div>` +
+    `<div class="section-title">Fila restante, ${rem.length} aulas</div>` +
     `<table id="remaining-table">` +
       `<thead><tr><th>#</th><th>Curso</th><th>Opções</th></tr></thead>` +
       `<tbody>${rows}${extra}</tbody>` +

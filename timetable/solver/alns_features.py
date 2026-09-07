@@ -5,14 +5,14 @@ timetable.solver.alns_features
 Componentes adaptativos adicionados ao ALNS do projeto, inspirados em
 Kiefer, Hartl & Schnell (2017), "Adaptive large neighborhood search for
 the curriculum-based course timetabling problem", Annals of Operations
-Research 252(2):255–282.
+Research 252(2):255-282.
 
 Este módulo concentra as 5 melhorias estruturais incorporadas:
 
-    1. ``DestroyLimitDecrescente``    — Seção 3.1.3 do artigo
-    2. ``PenalidadeInviabAdaptativa`` — Seção 3.1.5
-    3. ``NormalizadorPesosTempo``     — Seção 3.1.1 (Pisinger & Ropke 2007)
-    4. ``Reheater``                   — Seção 3.1.4 (com restauração do destroy limit)
+    1. ``DestroyLimitDecrescente``:     Seção 3.1.3 do artigo
+    2. ``PenalidadeInviabAdaptativa``: Seção 3.1.5
+    3. ``NormalizadorPesosTempo``:      Seção 3.1.1 (Pisinger & Ropke 2007)
+    4. ``Reheater``:                    Seção 3.1.4 (com restauração do destroy limit)
     5. (operadores extras vivem em ``alns.py`` para minimizar dependências)
 
 A função ``alns_search`` do projeto consome estes componentes via
@@ -21,8 +21,8 @@ parâmetros opt-in para preservar retrocompatibilidade.
 Adaptações ao porte do problema do projeto
 ------------------------------------------
 - ``h`` (reheat_iters) padrão = 5 000 em vez de 60 000: o projeto opera
-  com instâncias de ~30–300 aulas, com 50–200 iters/s, então 5 000
-  iterações representa ~25–100 s sem melhora — gatilho realista.
+  com instâncias de ~30-300 aulas, com 50-200 iters/s, então 5 000
+  iterações representa ~25-100 s sem melhora, gatilho realista.
 - ``δ`` (destroy decrease) preservado em 3, conforme artigo.
 - ``α`` (penalidade inviabilidade) preservado em 1.001.
 """
@@ -55,7 +55,7 @@ class DestroyLimitDecrescente:
         - n_max(i) ≥ 1 sempre.
 
     Attributes:
-        n_max_inicial: n_0_max — valor de partida (ex.: 30% das aulas).
+        n_max_inicial: n_0_max, valor de partida (ex.: 30% das aulas).
         delta: parâmetro de decréscimo (δ = 3 no artigo).
         iters_esperadas: m, número total esperado de iterações.
         ativo: se False, n_max permanece constante (== n_max_inicial).
@@ -202,7 +202,7 @@ class TempoOperadorTracker:
 
 
 # =====================================================================
-# 4. Reheater — combina reheat de temperatura + restauração destroy
+# 4. Reheater: combina reheat de temperatura + restauração destroy
 # =====================================================================
 
 
@@ -220,8 +220,8 @@ class Reheater:
     Esta combinação é o mecanismo principal de escape de ótimos locais.
 
     Args:
-        reheat_iters: h — iterações sem melhora que disparam o reheat.
-        psi: ψ — fração de piora aceita com prob. 50 % após o reheat.
+        reheat_iters: h, iterações sem melhora que disparam o reheat.
+        psi: ψ, fração de piora aceita com prob. 50 % após o reheat.
         temperatura_alvo: T_end (limite inferior).
         ativo: se False, nunca dispara.
     """

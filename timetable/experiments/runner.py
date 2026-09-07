@@ -78,7 +78,7 @@ class ExperimentConfig:
     #   "proposto" → ALNS proposto do projeto (timetable.solver.alns). "atual" = alias.
     #
     # SBPO desvinculado (2026-08-12): "sbpo" e "ambos" NAO sao mais valores
-    # validos — o adaptador saiu do registro SOLVERS. O default deste campo era
+    # validos, o adaptador saiu do registro SOLVERS. O default deste campo era
     # "sbpo" e foi trocado para "proposto", fechando o acesso PROGRAMATICO
     # (notebooks/scripts que instanciam este config sem passar alns_variante
     # rodavam o SBPO silenciosamente). Reativacao: ver timetable/solver/base.py.
@@ -166,7 +166,7 @@ def _executar_tabu(
     experimento.iniciar_etapa(nome_metodo, objetivo_antes=res_gulosa.objetivo)
     timer.start(timer_label)
     # Dispatch uniforme via registro SOLVERS (adaptador converte o dict de
-    # parametros — inclusive ruin_recriate_config — para a assinatura real).
+    # parametros (inclusive ruin_recriate_config) para a assinatura real).
     ctx_solver = _contexto_para_solver(
         problema=problema, aulas=aulas, doms=doms, cache=cache, avaliador=avaliador
     )
@@ -307,8 +307,8 @@ def _executar_alns_em_construtivo(
         raise ValueError(
             f"alns_variante={_variante_norm!r} esta DESATIVADO desde 2026-08-12: o "
             "ALNS-SBPO foi desvinculado do registro SOLVERS enquanto a campanha de "
-            "sintonia do ALNS proposto esta em andamento. O solver nao foi removido "
-            "— reativacao no bloco 'ALNS-SBPO desvinculado' de timetable/solver/base.py."
+            "sintonia do ALNS proposto esta em andamento. O solver nao foi removido: "
+            "reativacao no bloco 'ALNS-SBPO desvinculado' de timetable/solver/base.py."
         )
     nome_solver = "alns_proposto"
     p = parametros_alns
@@ -420,7 +420,7 @@ def run_instance(
     experimento.finalizar_etapa("parsing")
 
     # Pesos default centralizados em timetable/experiments/pipeline.py
-    # (mesma fonte usada por scripts — fim da copia local).
+    # (mesma fonte usada por scripts, fim da copia local).
     pesos_soft = problema.pesos_soft if problema.pesos_soft else PESOS_SOFT_PADRAO
 
     experimento.registrar_metadata(
@@ -475,7 +475,7 @@ def run_instance(
         )
 
     # ╔══════════════════════════════════════════════════════════════╗
-    # ║  PASSO 1 — Rodar todos os construtivos para todas as         ║
+    # ║  PASSO 1: Rodar todos os construtivos para todas as         ║
     # ║  variantes. O ALNS é diferido para depois: no modo 'unico'   ║
     # ║  precisamos do ranking global antes de decidir quem recebe.  ║
     # ╚══════════════════════════════════════════════════════════════╝
@@ -629,7 +629,7 @@ def run_instance(
         alns_targets = {v: [] for v in config.variantes_janelas}
 
     # ╔══════════════════════════════════════════════════════════════╗
-    # ║  PASSO 2 — Executar ALNS nos alvos e construir               ║
+    # ║  PASSO 2: Executar ALNS nos alvos e construir               ║
     # ║  todos_resultados.                                           ║
     # ╚══════════════════════════════════════════════════════════════╝
     for variante in config.variantes_janelas:
@@ -815,7 +815,7 @@ def run_instance(
             "executar_tabu_puro/executar_tabu_hibrido estao DESATIVADOS desde "
             "2026-08-12: a Busca Tabu foi desvinculada do registro SOLVERS enquanto "
             "a campanha de sintonia do ALNS proposto esta em andamento. O solver nao "
-            "foi removido — reativacao no bloco 'Solvers desvinculados da producao' "
+            "foi removido: reativacao no bloco 'Solvers desvinculados da producao' "
             "em timetable/solver/base.py."
         )
 
@@ -842,8 +842,8 @@ def run_instance(
 
     # ── ALNS ────────────────────────────────────────────────────────────────
     # O ALNS agora é executado DENTRO do loop principal (uma vez por par
-    # variante × construtivo) — modo amplo — ou apenas no melhor construtivo
-    # por variante — modo focado, conforme config.alns_modo.
+    # variante × construtivo) (modo amplo), ou apenas no melhor construtivo
+    # por variante: modo focado, conforme config.alns_modo.
     # Ver _executar_alns_em_construtivo() acima.
 
     # ── Resumo executivo (melhor construtivo na variante de referencia) ─────

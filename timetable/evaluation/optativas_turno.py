@@ -67,7 +67,7 @@ def optativas_no_turno(
 
         # RFc3 só se aplica a cursos que NÃO são obrigatórios em nenhum currículo.
         # Se o curso é obrigatório em algum currículo, a restrição hard de turno
-        # já foi aplicada — não penalizamos adicionalmente pelas relações optativas.
+        # já foi aplicada: não penalizamos adicionalmente pelas relações optativas.
         if getattr(aula, "curriculos_obrigatorios", []):
             continue
 
