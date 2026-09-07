@@ -1,7 +1,7 @@
 # legacy/
 
 Codigo historico relacionado ao projeto, mantido por motivos de
-rastreabilidade cientifica e comparacao experimental — **nao faz parte do
+rastreabilidade cientifica e comparacao experimental: **nao faz parte do
 pipeline atual**.
 
 ## cpp/

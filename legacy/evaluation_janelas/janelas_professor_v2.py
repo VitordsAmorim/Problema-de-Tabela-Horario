@@ -27,7 +27,7 @@ def janelas_professor_v2(
     """
     Penaliza aulas isoladas do professor por dia (semana inteira).
 
-    Variante V2 — aulas isoladas, todos os dias penalizados:
+    Variante V2, aulas isoladas, todos os dias penalizados:
       Para cada professor e cada dia:
         - Uma aula no período p é isolada se NÃO existe aula em p-1 nem em p+1
           naquele mesmo dia.

@@ -126,7 +126,7 @@ def _capa(estilos):
         Spacer(1, 0.5 * cm),
         Paragraph(
             "Replicação adaptada de Kiefer, Hartl &amp; Schnell (2017)<br/>"
-            "<b>DOCUMENTO CONGELADO EM 12/08/2026 — descreve o algoritmo anterior "
+            "<b>DOCUMENTO CONGELADO EM 12/08/2026, descreve o algoritmo anterior "
             "às decisões dessa data. Fonte canônica: docs/alns.md</b>",
             ParagraphStyle("subtitulo", parent=estilos["corpo"],
                            fontSize=12, alignment=TA_CENTER,
@@ -145,7 +145,7 @@ def _capa(estilos):
             "Referência principal: Kiefer, A., Hartl, R. F., &amp; Schnell, A. "
             "(2017). <i>Adaptive large neighborhood search for the "
             "curriculum-based course timetabling problem</i>. Annals of "
-            "Operations Research 252(2):255–282.",
+            "Operations Research 252(2):255-282.",
             estilos["corpo_pequeno"],
         ),
         PageBreak(),
@@ -159,7 +159,7 @@ def _secao_introducao(estilos):
             "ALNS é uma metaheurística baseada em destruição parcial e reparo "
             "iterativos da solução, proposta por Ropke &amp; Pisinger (2006) como "
             "extensão do LNS de Shaw (1998). A cada iteração, dois operadores são "
-            "escolhidos por roleta ponderada — um destrói parte da solução "
+            "escolhidos por roleta ponderada: um destrói parte da solução "
             "corrente, removendo aulas; o outro reconstrói a parte removida. "
             "A nova solução é aceita ou rejeitada por um critério tipo "
             "Simulated Annealing. Pesos dos operadores são ajustados ao longo "
@@ -173,32 +173,32 @@ def _secao_introducao(estilos):
             estilos["corpo"],
         ),
         Paragraph(
-            "<b>(1)</b> destroy limit decrescente — o número máximo de aulas "
+            "<b>(1)</b> destroy limit decrescente, o número máximo de aulas "
             "removidas por iteração cai gradualmente ao longo da busca, "
             "favorecendo intensificação no final.",
             estilos["corpo"],
         ),
         Paragraph(
-            "<b>(2)</b> penalidade adaptativa para soluções inviáveis — a "
+            "<b>(2)</b> penalidade adaptativa para soluções inviáveis, a "
             "penalidade por aula não alocada se autorregula segundo a "
             "frequência de aceitação de inviáveis.",
             estilos["corpo"],
         ),
         Paragraph(
             "<b>(3)</b> normalização dos pesos dos operadores de reparo pelo "
-            "tempo computacional médio — operadores caros que entregam "
+            "tempo computacional médio, operadores caros que entregam "
             "qualidade não são penalizados pela roleta.",
             estilos["corpo"],
         ),
         Paragraph(
             "<b>(4)</b> reheats de temperatura combinados com restauração "
-            "do destroy limit — após estagnação por h iterações, o SA é "
+            "do destroy limit, após estagnação por h iterações, o SA é "
             "reaquecido e a destruição volta ao máximo, escapando de ótimos "
             "locais.",
             estilos["corpo"],
         ),
         Paragraph(
-            "<b>(5)</b> esquema de scores adaptativo σ1=30, σ2=15, σ3=18 — "
+            "<b>(5)</b> esquema de scores adaptativo σ1=30, σ2=15, σ3=18, "
             "diferentemente do esquema clássico, σ3 &gt; σ2 favorece "
             "explicitamente a diversificação via aceitação de pioras.",
             estilos["corpo"],
@@ -233,11 +233,11 @@ def _secao_destroy(estilos):
     """
     cabec = ["Operador", "Quantas remove (regra de k)", "Soft que ataca", "Por quê"]
 
-    # Bloco 1 — do artigo
+    # Bloco 1: do artigo
     bloco_artigo = [
         ["random_destroy",
          "Exatamente min(k, n_alocadas).",
-         "—",
+         "-",
          "Baseline. Mantém diversidade mesmo quando outros operadores ficam viesados."],
         ["worst_destroy",
          "Exatamente k aulas dentro de uma amostra de worst_sample_size (=12).",
@@ -281,7 +281,7 @@ def _secao_destroy(estilos):
          "Reescalonar um professor inteiro pode resolver janelas crônicas e dupla jornada."],
     ]
 
-    # Bloco 2 — específicos do projeto
+    # Bloco 2: específicos do projeto
     bloco_projeto = [
         ["unassigned_focused_destroy",
          "Até k aulas que bloqueiam as não-alocadas. Pode ser menos.",
@@ -335,7 +335,7 @@ def _secao_destroy(estilos):
             "~1/δ disso (δ=3) ao longo da busca. Quando desativado, "
             "k = max(minimo_destroy, round(qtd_alocadas × fracao_destroy)). "
             "Cada operador pode remover EXATAMENTE k, MENOS (quando faltam candidatos) "
-            "ou MAIS (operadores que removem em blocos — cursos, currículos, professores).",
+            "ou MAIS (operadores que removem em blocos, cursos, currículos, professores).",
             estilos["corpo"],
         ),
         Spacer(1, 0.3 * cm),
@@ -349,7 +349,7 @@ def _secao_destroy(estilos):
         Spacer(1, 0.3 * cm),
         Paragraph(
             "<b>Aulas fixas:</b> todos os operadores protegem aulas declaradas "
-            "como ``eh_fixa=True`` na instância — elas nunca são removidas. "
+            "como ``eh_fixa=True`` na instância, elas nunca são removidas. "
             "Isso é garantido pelo helper ``_eh_removivel`` no módulo "
             "``alns_destroy_ops``.",
             estilos["corpo"],
@@ -364,12 +364,12 @@ def _secao_repair(estilos):
         ["greedy_repair",
          "Para cada aula pendente (ordenada por MRV), insere no PRIMEIRO candidato "
          "viável da lista <code>candidatos_ordenados</code> (respeita turnos).",
-         "Barata — sem avaliação da FO.",
+         "Barata, sem avaliação da FO.",
          "1-stage clássico."],
         ["best_insertion_repair",
          "Para cada aula pendente, avalia delta da FO em TODAS as posições viáveis "
          "e insere na de menor impacto.",
-         "Cara — O(n · positions).",
+         "Cara, O(n · positions).",
          "1-stage clássico. Operador de referência para normalização por tempo."],
         ["regret_repair",
          "5-regret: a cada passo, calcula regret = Σ(custo_i − custo_1) para i=2..5. "
@@ -390,12 +390,12 @@ def _secao_repair(estilos):
          "e insere cada aula no slot de menor delta da FO. Estágio 2: tenta trocar sala "
          "dentro do mesmo período se reduzir FO.",
          "Cara (dois estágios).",
-         "Kiefer Alg. 4 — pura."],
+         "Kiefer Alg. 4, pura."],
         ["2stage_best_noise_repair",
          "Variante 2stage_best com ruído duplo: ν=6 perturba a prioridade na ordenação E "
          "μ·p_max=0.04·p_max perturba o custo de inserção. Diversifica.",
          "Cara.",
-         "Kiefer Alg. 4 — noise."],
+         "Kiefer Alg. 4: noise."],
     ]
     cabec_e_linhas = [cabec] + [
         [Paragraph(c, estilos["corpo_pequeno"]) for c in linha] for linha in linhas
@@ -413,7 +413,7 @@ def _secao_repair(estilos):
             "pré-existente do projeto. Todos respeitam as restrições hard via "
             "<code>violacoes_hard</code> e geram soluções hard-viáveis (ou parcialmente, "
             "se faltarem candidatos). Diferentemente dos destroy, o reparo SEMPRE TENTA "
-            "ALOCAR as aulas pendentes — não há regra de k aqui.",
+            "ALOCAR as aulas pendentes, não há regra de k aqui.",
             estilos["corpo"],
         ),
         Paragraph(
@@ -421,7 +421,7 @@ def _secao_repair(estilos):
             "hard-viável, o ALNS deixa a aula como não-alocada (contabilizada pela "
             "penalidade adaptativa). Para recuperação pesada, o projeto usa a "
             "<b>explosão</b> (módulo <code>timetable/solver/explosao.py</code>), "
-            "que removia conflitos em cadeia para abrir espaço — preservada por já se "
+            "que removia conflitos em cadeia para abrir espaço: preservada por já se "
             "mostrar mais eficiente que o backtracking estilo Carter et al. (1996) "
             "descrito no artigo.",
             estilos["corpo"],
@@ -477,7 +477,7 @@ def _secao_features(estilos):
         Paragraph(
             "Cinco mecanismos do artigo foram incorporados como features "
             "opt-in à função <code>alns_search</code>. Todos preservam "
-            "retrocompatibilidade — quando desativados, o ALNS funciona "
+            "retrocompatibilidade: quando desativados, o ALNS funciona "
             "como antes.",
             estilos["corpo"],
         ),
@@ -510,7 +510,7 @@ def _secao_parametros(estilos, parametros_usados):
         Paragraph(
             "Os parâmetros foram preservados do artigo sempre que possível. "
             "As adaptações refletem o porte das instâncias do projeto "
-            "(geralmente 30–300 aulas em vez das ~400 do ITC-2007).",
+            "(geralmente 30-300 aulas em vez das ~400 do ITC-2007).",
             estilos["corpo"],
         ),
         Spacer(1, 0.2 * cm),
@@ -520,8 +520,8 @@ def _secao_parametros(estilos, parametros_usados):
             "<b>Justificativa para h = 1 500.</b> O artigo usa h = 60 000 "
             "porque executa por 480 s a ~100 iters/s em instâncias grandes. "
             "Como este projeto opera com instâncias menores e laços de "
-            "200–1 500 iters, h = 60 000 nunca dispararia. h = 1 500 — "
-            "comparável a 1–2 segmentos — preserva a semântica.",
+            "200-1 500 iters, h = 60 000 nunca dispararia. h = 1 500, "
+            "comparável a 1-2 segmentos: preserva a semântica.",
             estilos["corpo"],
         ),
     ]
@@ -611,45 +611,45 @@ def _secao_referencias(estilos):
             "Kiefer, A., Hartl, R. F., &amp; Schnell, A. (2017). Adaptive "
             "large neighborhood search for the curriculum-based course "
             "timetabling problem. <i>Annals of Operations Research</i>, "
-            "252(2), 255–282.",
+            "252(2), 255-282.",
             estilos["corpo"],
         ),
         Paragraph(
             "Ropke, S., &amp; Pisinger, D. (2006). An adaptive large "
             "neighborhood search heuristic for the pickup and delivery "
             "problem with time windows. <i>Transportation Science</i>, "
-            "40(4), 455–472.",
+            "40(4), 455-472.",
             estilos["corpo"],
         ),
         Paragraph(
             "Pisinger, D., &amp; Ropke, S. (2007). A general heuristic for "
             "vehicle routing problems. <i>Computers and Operations "
-            "Research</i>, 34(8), 2403–2435.",
+            "Research</i>, 34(8), 2403-2435.",
             estilos["corpo"],
         ),
         Paragraph(
             "Shaw, P. (1998). Using constraint programming and local search "
             "methods to solve vehicle routing problems. In <i>Principles and "
-            "Practice of Constraint Programming—CP98</i>. LNCS 1520, 417–431.",
+            "Practice of Constraint Programming—CP98</i>. LNCS 1520, 417-431.",
             estilos["corpo"],
         ),
         Paragraph(
             "Kirkpatrick, S., Gelatt, C. D., &amp; Vecchi, M. P. (1983). "
             "Optimization by simulated annealing. <i>Science</i>, "
-            "220(4598), 671–680.",
+            "220(4598), 671-680.",
             estilos["corpo"],
         ),
         Paragraph(
             "Gendreau, M., Hertz, A., &amp; Laporte, G. (1994). A tabu search "
             "heuristic for the vehicle routing problem. <i>Management "
-            "Science</i>, 40(10), 1276–1290.",
+            "Science</i>, 40(10), 1276-1290.",
             estilos["corpo"],
         ),
         Paragraph(
             "Lewis, R., &amp; Thompson, J. (2015). Analysing the effects of "
             "solution space connectivity with an effective metaheuristic for "
             "the course timetabling problem. <i>European Journal of "
-            "Operational Research</i>, 240(3), 637–648.",
+            "Operational Research</i>, 240(3), 637-648.",
             estilos["corpo"],
         ),
     ]
@@ -737,7 +737,7 @@ def main():
     if not args.sem_execucao:
         if not args.instancia.exists():
             logger.warning(
-                "Instância %s não encontrada — gerando PDF sem métricas.",
+                "Instância %s não encontrada, gerando PDF sem métricas.",
                 args.instancia,
             )
         else:

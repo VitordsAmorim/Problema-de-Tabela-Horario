@@ -14,7 +14,7 @@ Mapeamento de equivalência entre operadores do artigo e penalidades:
 
     Artigo (CB-CTT)        →  Projeto (este código)
     ─────────────────────────────────────────────────────────
-    RoomCapacity           →  (sem equivalente direto — capacidade é HARD)
+    RoomCapacity           →  (sem equivalente direto, capacidade é HARD)
     RoomStability          →  estabilidade_sala
     MinWorkingDays         →  estabilidade_horario
     IsolatedLectures       →  compactacao_curriculo
@@ -83,7 +83,7 @@ def _sortear_por_kappa(
 
 
 # =====================================================================
-# 3.2.1 — Related removal (Shaw 1998)
+# 3.2.1: Related removal (Shaw 1998)
 # =====================================================================
 
 def _calcular_relatedness_curso(
@@ -188,7 +188,7 @@ def related_removal(
 
 
 # =====================================================================
-# 3.2.2 — Random removal
+# 3.2.2: Random removal
 # =====================================================================
 
 def random_removal(
@@ -208,7 +208,7 @@ def random_removal(
 
 
 # =====================================================================
-# 3.2.3 — Worst removal
+# 3.2.3: Worst removal
 # =====================================================================
 
 def _coletar_escalar(valor) -> float:
@@ -309,7 +309,7 @@ def worst_removal(
 
 
 # =====================================================================
-# 3.2.4 — Random penalty removal
+# 3.2.4: Random penalty removal
 # =====================================================================
 
 def random_penalty_removal(
@@ -345,7 +345,7 @@ def random_penalty_removal(
 
 
 # =====================================================================
-# 3.2.5 — Random period removal
+# 3.2.5: Random period removal
 # =====================================================================
 
 def random_period_removal(
@@ -384,7 +384,7 @@ def random_period_removal(
 
 
 # =====================================================================
-# 3.2.6 — Room day removal
+# 3.2.6: Room day removal
 # =====================================================================
 
 def room_day_removal(
@@ -424,7 +424,7 @@ def room_day_removal(
 
 
 # =====================================================================
-# 3.2.7 — Isolation and capacity removal
+# 3.2.7: Isolation and capacity removal
 # =====================================================================
 
 def isolation_capacity_removal(
@@ -486,7 +486,7 @@ def isolation_capacity_removal(
 
 
 # =====================================================================
-# 3.2.8 — Spread and stability removal
+# 3.2.8: Spread and stability removal
 # =====================================================================
 
 def spread_stability_removal(
@@ -546,7 +546,7 @@ def spread_stability_removal(
 
 
 # =====================================================================
-# 3.2.9 — Curriculum removal
+# 3.2.9: Curriculum removal
 # =====================================================================
 
 def curriculum_removal(
@@ -603,7 +603,7 @@ def curriculum_removal(
 
 
 # =====================================================================
-# 3.2.10 — Teacher removal
+# 3.2.10: Teacher removal
 # =====================================================================
 
 def teacher_removal(

@@ -4,7 +4,7 @@ timetable.solver.alns_kiefer.aceitacao
 
 Componentes do esquema de aceitação por Simulated Annealing, do destroy
 limit decrescente, das temperatura reheats e da penalidade adaptativa
-para inviabilidade — fielmente conforme Seções 3.1.2 a 3.1.5 de Kiefer
+para inviabilidade: fielmente conforme Seções 3.1.2 a 3.1.5 de Kiefer
 et al. (2017).
 
 Componentes:
@@ -30,7 +30,7 @@ from timetable.solver.alns_kiefer.estado import (
 
 
 # =====================================================================
-# Simulated Annealing — Seção 3.1.2
+# Simulated Annealing: Seção 3.1.2
 # =====================================================================
 
 def inicializar_temperatura_sa(
@@ -138,7 +138,7 @@ def aceitar_simulated_annealing(
         prob = min(1, exp(-(f(s') - f(s)) / T))
 
     Returns:
-        (aceito, motivo) — motivo ∈ {"melhora", "aceito_sa", "rejeitado"}.
+        (aceito, motivo), motivo ∈ {"melhora", "aceito_sa", "rejeitado"}.
     """
     delta = objetivo_candidato - objetivo_corrente
     if delta <= 0.0:
@@ -154,7 +154,7 @@ def aceitar_simulated_annealing(
 
 
 # =====================================================================
-# Destroy limit decrescente — Seção 3.1.3
+# Destroy limit decrescente: Seção 3.1.3
 # =====================================================================
 
 def inicializar_destroy_limit(
@@ -191,7 +191,7 @@ def calcular_destroy_limit(
     iteracao: int,
 ) -> int:
     """
-    Retorna n_max(i) — fórmula explícita da Seção 3.1.3.
+    Retorna n_max(i), fórmula explícita da Seção 3.1.3.
 
     Garante n_max(i) ≥ ⌊n_0_max / δ⌋ no final.
     """
@@ -205,7 +205,7 @@ def calcular_destroy_limit(
 
 
 # =====================================================================
-# Reheats — Seção 3.1.4
+# Reheats: Seção 3.1.4
 # =====================================================================
 
 def reheat_temperatura(
@@ -232,7 +232,7 @@ def reheat_temperatura(
 
 
 # =====================================================================
-# Penalidade adaptativa de inviabilidade — Seção 3.1.5
+# Penalidade adaptativa de inviabilidade: Seção 3.1.5
 # =====================================================================
 
 def inicializar_penalidade_inviabilidade(

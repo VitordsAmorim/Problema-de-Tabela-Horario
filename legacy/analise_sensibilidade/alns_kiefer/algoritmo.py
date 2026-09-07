@@ -4,7 +4,7 @@ timetable.solver.alns_kiefer.algoritmo
 
 Implementação fiel do **Algoritmo 1** de Kiefer et al. (2017),
 "Adaptive large neighborhood search for the curriculum-based course
-timetabling problem", Annals of Operations Research 252(2):255–282.
+timetabling problem", Annals of Operations Research 252(2):255-282.
 
 Pseudo-código (transcrição literal do artigo, p. 262):
 
@@ -116,11 +116,11 @@ class ResultadoALNSKiefer:
     n_reheats: int
     n_inviaveis_geradas: int
     n_inviaveis_aceitas: int
-    # Iteração em que o best global foi encontrado (Tabela 7 — coluna "Found").
+    # Iteração em que o best global foi encontrado (Tabela 7, coluna "Found").
     # Mantém 0 quando nenhuma melhoria global ocorreu (best == inicial).
     iteracao_do_best_global: int = 0
     # Soluções inviáveis (com aulas não alocadas) geradas, agregadas por
-    # grupo de operador de reparo (Tabela 7 — colunas "2-stage", "Greedy",
+    # grupo de operador de reparo (Tabela 7, colunas "2-stage", "Greedy",
     # "Regret"). Exemplo: {"2stage": 1234, "greedy": 567, "regret": 321}.
     inviaveis_por_grupo: Dict[str, int] = field(default_factory=dict)
     # Total de chamadas por grupo de operador de reparo, no mesmo formato.
@@ -217,7 +217,7 @@ def _executar_amostragem(
         ids = list(sol_copia.alocacoes.keys())
         if not ids:
             break
-        # Não precisamos chamar os ops reais — só simular custo de avaliação
+        # Não precisamos chamar os ops reais, só simular custo de avaliação
         avaliador.avaliar(sol_copia)
     return contador, time.perf_counter() - t0
 
@@ -288,7 +288,7 @@ def alns_kiefer_search(
     p_max = calcular_p_max(p_stab=p_stab, p_cap_por_aula=p_cap, p_comp_por_aula=p_comp)
 
     # -----------------------------------------------------------------
-    # Estimativa de iterações totais (ν) — Seção 3.1.2
+    # Estimativa de iterações totais (ν), Seção 3.1.2
     # -----------------------------------------------------------------
     tempo_orc = float(parametros.get("tempo_max_s") or 480.0)
     if pre_estimar_iters and tempo_orc >= 1.0:
@@ -353,7 +353,7 @@ def alns_kiefer_search(
     segmento_iters = int(parametros["segmento_iters"])
     reheat_iters = int(parametros["reheat_iters"])
 
-    # Flags de ablation (Tabela 11 do artigo) — defaults reproduzem o ALNS
+    # Flags de ablation (Tabela 11 do artigo): defaults reproduzem o ALNS
     # completo. Quando False, desligam o componente correspondente.
     flag_destroy_decrescente = bool(parametros.get("destroy_limit_decrescente", True))
     flag_reheats = bool(parametros.get("reheats_ativados", True))
@@ -375,7 +375,7 @@ def alns_kiefer_search(
     n_reheats = 0
     n_inviaveis_geradas = 0
     n_inviaveis_aceitas = 0
-    # Iteração em que o best global foi encontrado (Tabela 7 — "Found"):
+    # Iteração em que o best global foi encontrado (Tabela 7, "Found"):
     # quando nenhuma melhoria global ocorre, fica 0 e o best == inicial.
     iteracao_do_best_global = 0
 
@@ -388,7 +388,7 @@ def alns_kiefer_search(
     t_inicio = time.perf_counter()
 
     # =================================================================
-    # LOOP PRINCIPAL — Algoritmo 1
+    # LOOP PRINCIPAL, Algoritmo 1
     # =================================================================
     iteracao = 0
     while True:
@@ -479,7 +479,7 @@ def alns_kiefer_search(
         if eh_inviavel:
             n_inviaveis_geradas += 1
             # Atribui a inviabilidade ao repair operator usado (Seção 4.4
-            # do artigo — Tabela 7 agrega por grupo: 2-stage / greedy / regret).
+            # do artigo, Tabela 7 agrega por grupo: 2-stage / greedy / regret).
             op_repair.total_inviaveis_geradas += 1
         obj_candidata_efetivo = (
             aval_candidata.objetivo
@@ -539,7 +539,7 @@ def alns_kiefer_search(
                 score_d = sigma1
                 score_r = sigma1
                 # Registra a iteração em que o best global foi atingido
-                # (Tabela 7 — coluna "Found").
+                # (Tabela 7, coluna "Found").
                 iteracao_do_best_global = iteracao
             else:
                 estado_sa.iters_sem_melhora_global += 1
@@ -573,7 +573,7 @@ def alns_kiefer_search(
         # -------------------------------------------------------------
         # Quando ``flag_adaptar_pesos`` é False (ablation "Uniform operator
         # selection" da Tabela 11), pulamos a atualização e os pesos
-        # permanecem em 1.0 — equivalente à seleção uniforme.
+        # permanecem em 1.0, equivalente à seleção uniforme.
         if flag_adaptar_pesos and iteracao % segmento_iters == 0:
             # Para destroy: sem normalização por tempo (artigo)
             atualizar_pesos_segmento(
@@ -676,7 +676,7 @@ def alns_kiefer_search(
     sol.ocupado_curso = sol_best.ocupado_curso
 
     # ===================================================================
-    # Agregação por grupo de operador (Tabela 7 — Seção 4.4 do artigo)
+    # Agregação por grupo de operador (Tabela 7, Seção 4.4 do artigo)
     # ===================================================================
     inviaveis_por_grupo: Dict[str, int] = {}
     chamadas_por_grupo: Dict[str, int] = {}

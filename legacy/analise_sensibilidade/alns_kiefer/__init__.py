@@ -10,7 +10,7 @@ Referência
 ----------
 Kiefer, A., Hartl, R. F., & Schnell, A. (2017). Adaptive large
 neighborhood search for the curriculum-based course timetabling problem.
-*Annals of Operations Research*, 252(2), 255–282.
+*Annals of Operations Research*, 252(2), 255-282.
 https://doi.org/10.1007/s10479-016-2151-2
 
 Visão geral
@@ -27,7 +27,7 @@ do artigo, incluindo:
   normalizados pelo tempo computacional (Pisinger & Ropke 2007).
 - Aceitação por Simulated Annealing com cooling rate calculado por
   iteração (Lewis & Thompson 2015).
-- Destroy limit decrescente ao longo da busca — característica
+- Destroy limit decrescente ao longo da busca: característica
   distintiva do artigo.
 - Reheats de temperatura após h iterações sem melhora.
 - Penalidade adaptativa para soluções inviáveis (Gendreau et al. 1994).

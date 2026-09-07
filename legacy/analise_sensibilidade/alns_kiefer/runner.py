@@ -147,7 +147,7 @@ def rodar_experimento_alns_kiefer(
 
 
 def resumir_resultados(resultados: Sequence[ResultadoALNSKiefer]) -> dict:
-    """Sumário simples (média/mín/máx da FO) — útil para comparação rápida."""
+    """Sumário simples (média/mín/máx da FO), útil para comparação rápida."""
     if not resultados:
         return {}
     fos = [r.avaliacao_best_global.objetivo for r in resultados]

@@ -130,7 +130,7 @@ def tempo_medio_referencia_atual(
 ) -> Optional[float]:
     """
     Retorna o tempo médio atual do operador de referência, se existir.
-    O artigo usa "2-stage best" — ver Seção 3.1.1.
+    O artigo usa "2-stage best": ver Seção 3.1.1.
     """
     for op in operadores:
         if op.nome == nome_referencia:

@@ -1,4 +1,4 @@
-# `gerar_pdf_alns.py` — aposentado em 2026-08-13
+# `gerar_pdf_alns.py`: aposentado em 2026-08-13
 
 Script que gerava `docs/guias/alns_kiefer_explicacao.pdf`, um documento didático
 sobre o ALNS do projeto (operadores de destruição e reparo, mecanismos
@@ -8,7 +8,7 @@ adaptativos, parâmetros).
 
 O PDF tinha **tabelas escritas à mão**, sem nenhum vínculo com
 `DESTROY_OPS_DISPONIVEIS`/`CATALOGO_REPAIR`. Dessincronizou em silêncio: em
-13/08/2026 ele ainda descrevia o algoritmo **anterior** às decisões de 12/08 —
+13/08/2026 ele ainda descrevia o algoritmo **anterior** às decisões de 12/08:
 
 - seleção de operadores por **roleta ponderada** (hoje: seleção reativa);
 - os **cinco mecanismos adaptativos de Kiefer** apresentados como ativos
@@ -32,7 +32,7 @@ Para o documento não ficar factualmente errado caso alguém o gere:
   feita pela seleção reativa.
 
 **Não** foram reescritas as seções 1, 3 e 4 (prosa sobre roleta e mecanismos
-adaptativos) — é isso que torna o documento obsoleto, e reescrevê-las era o
+adaptativos): é isso que torna o documento obsoleto, e reescrevê-las era o
 trabalho que motivou aposentá-lo.
 
 ## Fontes canônicas hoje
@@ -53,7 +53,7 @@ python legacy/gerar_pdf_alns/gerar_pdf_alns.py --sem-execucao \
 
 Depende só de `reportlab` quando usado com `--sem-execucao`. Sem essa flag, ele
 importa `timetable.experiments.pipeline` e roda um ALNS de referência sobre
-`data/instances/toy_UFES.ctt` para coletar métricas reais — nesse caso precisa do
+`data/instances/toy_UFES.ctt` para coletar métricas reais: nesse caso precisa do
 pacote instalado (`pip install -e .`).
 
 Antes de voltar a usá-lo em qualquer contexto oficial, reescreva as seções 1, 3

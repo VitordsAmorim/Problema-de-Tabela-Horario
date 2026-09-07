@@ -15,13 +15,13 @@ Implementa:
       Atribui período e sala simultaneamente.
 
 Regras de prioridade no 2-stage:
-    - SD (saturation degree) — Brélaz (1979)
-    - LD (largest degree) — Broder (1964)
-    - random — Carter et al. (1996)
+    - SD (saturation degree), Brélaz (1979)
+    - LD (largest degree), Broder (1964)
+    - random, Carter et al. (1996)
 
 Atribuição de salas no 2-stage:
-    - greatest — sala maior primeiro
-    - match — sala menor primeiro
+    - greatest, sala maior primeiro
+    - match, sala menor primeiro
 
 Adaptação ao projeto:
     O artigo usa custo de inserção baseado em RoomCapacity, RoomStability,
@@ -151,7 +151,7 @@ def _prioridade(
 
 
 # =====================================================================
-# 2-stage operators — Algoritmo 4 do artigo
+# 2-stage operators: Algoritmo 4 do artigo
 # =====================================================================
 
 def _atribuir_periodo(
@@ -387,7 +387,7 @@ def repair_2stage(
 
 
 # =====================================================================
-# 1-stage operators — Algoritmo 5
+# 1-stage operators: Algoritmo 5
 # =====================================================================
 
 def repair_greedy(
