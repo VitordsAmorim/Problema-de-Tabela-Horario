@@ -21,13 +21,13 @@ relevantes para a dissertação (PPGI/UFES).
 | VIX\_20232   | 33     | 65    | 8     | 19    | 9          | 35    |
 | VIX\_20241   | 38     | 79    | 8     | 23    | 8          | 35    |
 
-ALG: campus Alegre, semestres 2023/2 e 2024/1 — turno noturno (5 dias × 6 períodos).
-VIX: Centro Tecnológico em Vitória, semestres 2023/2 e 2024/1 — matutino + noturno (5 dias × 7 períodos).
+ALG: campus Alegre, semestres 2023/2 e 2024/1, turno noturno (5 dias × 6 períodos).
+VIX: Centro Tecnológico em Vitória, semestres 2023/2 e 2024/1, matutino + noturno (5 dias × 7 períodos).
 
 ### Pipeline implementado
 
 ```
-Parsing → Construtivos (C1–C4 × V1–V3) → Reparo (cadeia de ejeção) → ALNS → Exportações
+Parsing → Construtivos (C1-C4 × V1-V3) → Reparo (cadeia de ejeção) → ALNS → Exportações
 ```
 
 - **Construtivos:** 4 variantes × 3 formulações de janelas = 12 configurações por instância.
@@ -38,7 +38,7 @@ Parsing → Construtivos (C1–C4 × V1–V3) → Reparo (cadeia de ejeção) �
 
 ## Decisões metodológicas
 
-### Heurísticas construtivas — quatro variantes
+### Heurísticas construtivas: quatro variantes
 
 **Decisão (2025-03):** implementar quatro variantes do mesmo esqueleto MRV dinâmico,
 diferindo apenas no critério de escolha de candidatos.
@@ -71,19 +71,19 @@ C4 fica próximo de C3 e é candidato para diversificação em multi-start.
 
 ---
 
-### Janelas do professor — variantes V1, V2, V3
+### Janelas do professor: variantes V1, V2, V3
 
 **Decisão (2025-04):** manter três formulações em paralelo para comparação experimental.
 
 - **V1** (gap clássico): `penalidade = max(0, (e − s) − (n_aulas − 1))`.
   Penaliza buracos internos ao bloco de aulas do dia.
-- **V2** (aulas isoladas — todos os dias): conta períodos sem vizinho imediato.
+- **V2** (aulas isoladas, todos os dias): conta períodos sem vizinho imediato.
   Penaliza inclusive dias com aula única (intrinsecamente isolada).
-- **V3** (aulas isoladas — isenta dia único): idêntica a V2, mas dias com
+- **V3** (aulas isoladas, isenta dia único): idêntica a V2, mas dias com
   exatamente uma aula recebem penalidade zero.
 
 **Justificativa da V3:** um professor com uma única aula num dia não tem como
-evitar o isolamento — penalizá-lo é injusto e distorce a FO. V3 é
+evitar o isolamento, penalizá-lo é injusto e distorce a FO. V3 é
 semanticamente mais defensável e empiricamente competitiva.
 
 **Resultado observado:** V2 produz FO sistematicamente maior que V1 e V3 em todas
@@ -92,7 +92,7 @@ as instâncias. V3 iguala ou supera V1 em 13 das 20 configurações avaliadas.
 
 ---
 
-### Reparo por cadeia de ejeção — profundidade ilimitada
+### Reparo por cadeia de ejeção: profundidade ilimitada
 
 **Decisão (2025-03):** usar `δ_max = ∞` (sem limite de profundidade) como padrão.
 
@@ -103,12 +103,12 @@ para instâncias maiores no futuro.
 
 **Resultado observado:** a cadeia de ejeção resolve 100 % das falhas do MRV em
 toy\_UFES, ALG\_20232 e ALG\_20241. Em VIX\_20232 e VIX\_20241, 4 e 6 aulas
-permanecem não alocadas em *todas* as configurações testadas — indicando
+permanecem não alocadas em *todas* as configurações testadas: indicando
 inviabilidade estrutural (aulas fixas + indisponibilidades criam subdomínios
 mutuamente conflitantes que excedem reparos locais).
 
 **Atualização (2026-07):** a inviabilidade das VIX foi diagnosticada como **erro
-de dados**, não do algoritmo — ver entrada dedicada abaixo. Após correção nos
+de dados**, não do algoritmo, ver entrada dedicada abaixo. Após correção nos
 arquivos de instância, ambas ficaram viáveis (0 aulas não-alocadas).
 
 ---
@@ -125,7 +125,7 @@ limitação do método.
 
 1. **Professores sintéticos por disciplina.** Os placeholders de departamento
    (`DPTMAT`, `DPTELE`, `DPTFIS`, `DPTSTA`, `DPSEST`) representavam o
-   *departamento*, não um docente específico — mas a RFt2 os tratava como um
+   *departamento*, não um docente específico, mas a RFt2 os tratava como um
    único professor, ligando disciplinas distintas. Cada disciplina passou a ter
    um docente **único e rastreável** (`DPTMAT_prof_01`, `DPTMAT_prof_02`, …),
    numerado por departamento na ordem do arquivo (11 disciplinas em VIX_20232, 16
@@ -147,33 +147,33 @@ e não foram tocadas. Instâncias corrigidas versionadas no repositório.
 
 ---
 
-### ALNS — modo de execução "unico"
+### ALNS: modo de execução "unico"
 
 **Decisão (2025-05):** das três opções (`"todos"`, `"focado"`, `"unico"`), adotar
 `"unico"` como padrão durante o desenvolvimento.
 
 | Modo      | Rodadas ALNS por instância | Critério de seleção                          |
 |-----------|---------------------------|----------------------------------------------|
-| `todos`   | 12 (todos os pares C×V)   | —                                            |
+| `todos`   | 12 (todos os pares C×V)   | - |
 | `focado`  | 3 (melhor C por variante)  | hard\_ok → menos não-alocadas → menor FO     |
 | `unico`   | 1 (melhor par global)     | hard\_ok → menos não-alocadas → menor FO     |
 
 **Justificativa:** com `tempo_max_s = 1200 s` por rodada ALNS, rodar no modo
-`"todos"` levaria até 12 × 20 min = 4 h por instância — inviável em
+`"todos"` levaria até 12 × 20 min = 4 h por instância, inviável em
 desenvolvimento iterativo. O modo `"unico"` testa o ganho do ALNS sobre a
 melhor solução disponível em tempo razoável. Migrar para `"focado"` ou `"todos"`
 na fase de experimentos finais.
 
 ---
 
-### ALNS — operadores e referência bibliográfica
+### ALNS: operadores e referência bibliográfica
 
 **Decisão (2025-04):** implementar os operadores de Kiefer et al. (2017)
 como referência, estendendo com operadores próprios.
 
 - **Artigo base:** Kiefer, A., Hartl, R. F., Schnell, A. (2017). *Adaptive large
   neighborhood search for the curriculum-based course timetabling problem.*
-  Annals of Operations Research, 252(2), 255–282.
+  Annals of Operations Research, 252(2), 255-282.
 - **Operadores do artigo:** 10 destroy + 8 repair.
 - **Implementação atual:** 17 destroy + 9 repair (extensões próprias).
 - **Critério de aceitação:** Simulated Annealing com resfriamento geométrico
@@ -184,7 +184,7 @@ como referência, estendendo com operadores próprios.
 
 ---
 
-### ALNS — reparos soft-específicos (nicho não coberto pelos genéricos)
+### ALNS: reparos soft-específicos (nicho não coberto pelos genéricos)
 
 **Decisão (2026-07):** adicionar reparos *dirigidos a uma única soft*, no
 subpacote `timetable/solver/reparos/`, espelhando os destrutivos dedicados.
@@ -192,7 +192,7 @@ subpacote `timetable/solver/reparos/`, espelhando os destrutivos dedicados.
 - **Motivo:** os 9 reparos genéricos (greedy / best_insertion / regret / 2-stage,
   com/sem ruído) escolhem a posição de reinserção pela **FO inteira**. Nenhum
   deles otimiza diretamente uma soft individual. Restrições soft de peso alto
-  ficavam sem um operador de reparo dedicado — o oposto dos destrutivos, que já
+  ficavam sem um operador de reparo dedicado: o oposto dos destrutivos, que já
   tinham operadores por soft.
 - **Mecânica (compartilhada, `_repair_por_soft`):** entre as posições
   **hard-viáveis** de cada aula pendente, escolhe a de menor custo ponderado da
@@ -206,12 +206,12 @@ subpacote `timetable/solver/reparos/`, espelhando os destrutivos dedicados.
   genéricos + 4 soft-específicos = **13 ativos**.
 - **Parcimônia:** só se cria um reparo soft-específico quando *nenhum* outro
   reparo tem o mesmo objetivo (os genéricos são todos por-FO). As softs de menor
-  peso (`estabilidade_horario`, `estabilidade_sala`, peso 5) ficam de fora por ora
-  — a de sala já é parcialmente coberta pelo estágio 2 do 2-stage.
+  peso (`estabilidade_horario`, `estabilidade_sala`, peso 5) ficam de fora por ora,
+  a de sala já é parcialmente coberta pelo estágio 2 do 2-stage.
 
 ---
 
-### ALNS — análise de sensibilidade arquivada (implementação paralela)
+### ALNS: análise de sensibilidade arquivada (implementação paralela)
 
 **Decisão (2026-07):** mover a análise de sensibilidade (`scripts/sensibilidade_alns.py`)
 e o subpacote `timetable/solver/alns_kiefer/` para `legacy/analise_sensibilidade/`,
@@ -219,7 +219,7 @@ desplugando-os do código principal.
 
 - **Motivo:** o `alns_kiefer` era uma implementação **paralela** do ALNS, distinta
   da de produção (`timetable/solver/alns.py`, 16 destrutivos + 13 reparos). A
-  sensibilidade rodava sobre ela — mediria a contribuição de operadores/features de
+  sensibilidade rodava sobre ela: mediria a contribuição de operadores/features de
   um algoritmo diferente do que gera os resultados principais (inconsistência
   metodológica), além de usar `variante_janelas="v1"` e pesos soft de *fallback*
   diferentes.
@@ -231,7 +231,7 @@ desplugando-os do código principal.
 
 ---
 
-### ALNS — variante "atual" renomeada para "proposto"
+### ALNS: variante "atual" renomeada para "proposto"
 
 **Decisão (2026-07):** renomear a variante de ALNS `"atual"` para `"proposto"`.
 
@@ -244,11 +244,11 @@ desplugando-os do código principal.
   (seletor, guarda `av=="proposto"`, colunas `proposto_*` do comparativo "ambos"),
   `utils/comparativo_alns_exporter.py` (colunas/rótulos/vencedor), `config.py` e docs.
 - **Compatibilidade:** `"atual"` é aceito como **alias** e normalizado para
-  `"proposto"` na entrada — configs/notebooks antigos não quebram.
+  `"proposto"` na entrada, configs/notebooks antigos não quebram.
 
 ---
 
-### Terminologia — período / horário / timeslot (alinhamento com professores/artigo)
+### Terminologia: período / horário / timeslot (alinhamento com professores/artigo)
 
 **Decisão (2026-07):** alinhar a nomenclatura do código à terminologia dos
 professores da UFES e do artigo (ITC/ERI-ES):
@@ -268,7 +268,7 @@ Renomes no **modelo de domínio central**: `Slot`→`Periodo` (campo `.periodo`�
   regex de **fronteira de palavra** (não colide com `TimeSlot` nem `.periodo_inicio`)
   + ajustes pontuais. Os structs de visualização (`AlocacaoSnapshot`,
   `CandidatoEscolhido`) também passaram a usar `horario`.
-- **Validação:** executado ponta a ponta no `toy_UFES` — construtivo (16 aulas,
+- **Validação:** executado ponta a ponta no `toy_UFES`, construtivo (16 aulas,
   hard_ok=True) + ALNS + `python -m timetable.cli` completo, com resultado numérico
   **idêntico** ao pré-refatoração (FO 6→5). Nenhum nome antigo ou alias remanescente.
 - **Passada cosmética concluída:** variáveis locais e parâmetros de função também
@@ -280,7 +280,7 @@ Renomes no **modelo de domínio central**: `Slot`→`Periodo` (campo `.periodo`�
 
 ---
 
-### Refatoração estrutural — modelos, configuração externa, interface de solver e testes
+### Refatoração estrutural: modelos, configuração externa, interface de solver e testes
 
 **Decisão (2026-07-15):** consolidar a arquitetura em uma passada única:
 modelo de domínio próprio, configuração externalizada em TOML, interface comum
@@ -312,16 +312,16 @@ de solver e suíte de testes de regressão.
    `ResultadoSolver` e o registro `SOLVERS = {"alns_proposto", "alns_sbpo",
    "tabu"}` com adaptadores de assinatura uniforme
    `(sol, ctx, *, params, rng, **extras)`. `timetable/experiments/pipeline.py`
-   define `ContextoPipeline` e `montar_contexto()` — a montagem canônica
+   define `ContextoPipeline` e `montar_contexto()`: a montagem canônica
    (parse → expandir_aulas → domínios → cache hard → Avaliador), com
    `PESOS_SOFT_PADRAO` centralizado. O runner usa o registro (sem branches por
    string); um n
 ---
 
-### Operadores de reparo 2-stage — remoção das variantes *mean* e ativação do estágio 2
+### Operadores de reparo 2-stage: remoção das variantes *mean* e ativação do estágio 2
 
 **Decisão (2026-07-15):** após auditoria do código contra Kiefer et al. (2017,
-Ann Oper Res 252, Seções 3.3.1–3.3.2), corrigir os operadores 2-stage em duas
+Ann Oper Res 252, Seções 3.3.1-3.3.2), corrigir os operadores 2-stage em duas
 frentes:
 
 1. **Operadores `2stage_mean_repair` e `2stage_mean_noise_repair` REMOVIDOS**
@@ -330,7 +330,7 @@ frentes:
    estimativa da **penalidade de capacidade de sala**, que lá é restrição
    *soft* (best: aula com x-ésimo maior nº de alunos recebe a x-ésima maior
    sala; mean: limite tolerante η·u·Σp por período). Na formulação COMP-UFES,
-   capacidade é restrição **HARD** — a penalidade que diferencia os dois
+   capacidade é restrição **HARD**: a penalidade que diferencia os dois
    operadores não existe na FO. A implementação anterior aproximava o *mean*
    dividindo todos os custos por η=1,3, o que **não altera o argmin**: sem
    ruído, o operador era comportamentalmente idêntico ao *best* (dois
@@ -341,7 +341,7 @@ frentes:
 
 2. **Estágio 2 dos operadores 2-stage ATIVADO** (`2stage_best_repair` e
    `2stage_best_noise_repair`). O código calculava a melhor troca de sala
-   pós-inserção (mesmo dia/horário) mas **não a aplicava** — dois bugs
+   pós-inserção (mesmo dia/horário) mas **não a aplicava**, dois bugs
    combinados: (a) a variável `melhor_alt` era descartada ao fim do loop;
    (b) a checagem hard das alternativas rodava com a própria aula ainda
    alocada, gerando autoconflito de professor/currículo que descartava toda
@@ -350,11 +350,1075 @@ frentes:
    do segundo estágio de atribuição de salas do artigo (aqui período+sala são
    atribuídos juntos no estágio 1 por causa das hard de capacidade/sala).
 
-**Impacto no oráculo de regressão:** toy_UFES, seed 42, PYTHONHASHSEED=0 —
+**Impacto no oráculo de regressão:** toy_UFES, seed 42, PYTHONHASHSEED=0:
 FO best permanece **5.0** (ótimo da instância); convergência mais rápida:
 **143 → 109 iterações**. Construtivo guloso inalterado (FO 26.0, seed 7).
 Testes atualizados em `tests/test_regressao_fo.py` e
 `tests/test_solver_interface.py`.
+
+### Rótulo de máquina no nome do arquivo, porque agora há duas máquinas e só uma conta (2026-09-07)
+
+**Contexto:** a partir de agora os experimentos rodam em duas máquinas, uma para desenvolver e
+outra só para queimar CPU, e **só os números da primeira entram na dissertação**. Duas classes de
+número e nada no arquivo dizendo qual é qual é média calculada por cima das duas sem ninguém
+perceber. O risco não vem da separação de máquinas, vem de ela ser invisível no arquivo.
+
+**Mudança, três linhas por script.** `medir_snr.py` e `confrontar_configuracoes.py` ganharam
+`--rotulo NOME`, e o `run_irace.ps1` ganhou `-Rotulo NOME`. O rótulo entra no **nome** do arquivo
+de saída e da pasta da campanha:
+
+| Onde | Antes | Depois |
+|---|---|---|
+| `medir_snr.py` | `snr_20260907_143000.jsonl` | `snr_20260907_143000_brisingr.jsonl` |
+| `confrontar_configuracoes.py` | `confronto_<carimbo>.jsonl` | `confronto_<carimbo>_exp.jsonl` |
+| `run_irace.ps1` | `.../alns_proposto/20260907_143000` | `.../alns_proposto/20260907_143000_exp` |
+
+**O padrão é o nome da máquina, não vazio, e essa é a decisão que importa.** Rótulo que precisa
+ser lembrado é rótulo que será esquecido, e o arquivo resultante ficaria com a cara de quem veio da
+máquina principal, que é exatamente a confusão que se quer evitar. Com o hostname como padrão
+**não existe estado "sem rótulo"**: o nome está sempre certo, e a flag serve só para trocar por
+algo curto. O `run_irace.ps1` também grava o rótulo no `manifesto.txt`, ao lado do `host` que já
+estava lá.
+
+Rótulo é normalizado: minúsculas, não alfanumérico vira hífen, 24 caracteres no máximo, e
+`desconhecido` se sobrar vazio. Conferido que `Computador 2` sai como `computador-2` e `!!!` como
+`desconhecido`.
+
+**Verificado que a retomada não quebrou.** O `-Recuperar auto` escolhe a corrida por
+`Sort-Object Name -Descending`, e como o carimbo de tempo é prefixo de largura fixa o rótulo não
+altera a ordenação: o mais recente continua vindo primeiro. **Ressalva a declarar:** o `auto`
+escolhe a corrida mais recente **sem olhar a máquina**. Enquanto as pastas viverem em discos
+separados isso é inócuo; se um dia as duas máquinas compartilharem a pasta por nuvem, use o
+caminho explícito em vez de `auto`.
+
+**Como ler os números da máquina de experimentos**, registrado aqui porque é decisão de método e
+não de nomenclatura: servem para **direção e triagem**, ordenação de configurações, qual carteira
+de operadores se paga, se um parâmetro tem efeito, se uma instância satura. **Não servem** para
+número absoluto que vá para tabela: custo por iteração, parede, tempo médio. A divergência medida
+de `iteracoes` entre interpretadores (130 contra 151, item aberto) é em contagem de iterações
+efetivas, então qualquer número por iteração medido na segunda máquina não transfere.
+
+### O comando que o `run_irace.ps1` imprime ao fim da campanha estava errado, e dois instrumentos entram para o confronto (2026-09-07)
+
+**Achado, e ele custaria tempo a quem seguisse a instrução.** A mensagem final do
+`run_irace.ps1` mandava rodar:
+
+    python tuning/irace/aplicar_config.py <execDir>/irace.Rdata --solver ... --saida ...
+
+O `aplicar_config.py` **não aceita `.Rdata`**: o primeiro argumento posicional é
+`melhores_configuracoes.csv`, gerado pelo `extrair_melhor.R`, como a própria docstring dele
+declara na seção "Fluxo completo apos a campanha". A mensagem **omitia um passo do fluxo e passava
+o arquivo errado**. Rodada como estava, a linha morre em `UnicodeDecodeError`, porque o `.Rdata` é
+binário e o script abre com `encoding="utf-8"`. Falha ruidosa, então não havia risco de resultado
+silenciosamente errado, mas havia o de perder tempo procurando defeito no script certo.
+
+Corrigido: a mensagem agora imprime os quatro passos, com os dois instrumentos novos descritos
+abaixo. O `execDir` de `20260904_201625` confirma o diagnóstico por ausência: tem
+`irace.Rdata`, `irace.stdout.log`, `manifesto.txt` e `avisos_selecao_reativa.log`, e **nenhum
+`melhores_configuracoes.csv`**: o passo do `extrair_melhor.R` nunca correu.
+
+---
+
+#### `conferir_config_tuned.py`: confere o TOML contra o log, que não passa pela cadeia
+
+**Por que existe.** Da configuração vencedora até o TOML há três saltos, `irace.Rdata` para CSV
+para TOML, e cada um tem índice de elite (`--linha`), nome de coluna e formatação de número. Um
+índice trocado produz um TOML **sintaticamente perfeito com a configuração errada**, e nada
+acusa: o solver roda, os números saem, e o resultado de 57,7 h fica atribuído a parâmetros que
+não venceram.
+
+O script confere contra o `irace.stdout.log`, e a escolha da fonte é o ponto: **o log não passa
+por nenhum dos três saltos**, é a saída direta do irace. Concordância entre log e TOML valida a
+cadeia inteira de uma vez.
+
+Confere três coisas: os nove valores contra o bloco `Best configurations as commandlines`; o
+`iters` do TOML contra o do `manifesto.txt`, porque os parâmetros de trajetória foram sintonizados
+para um horizonte (D9) e aplicar noutro é transferência, não aplicação, e tem de ser declarada
+como tal; e vazamento treino/teste na lista de instâncias, checagem repetida de propósito, porque
+esse é o tipo de erro que não deve depender de um único guarda.
+
+Detalhe de implementação que não era óbvio: **o log do irace no Windows sai em UTF-16 com BOM**
+(`ff fe`), e o script detecta a codificação em vez de supor UTF-8.
+
+**Verificado nos dois sentidos, contra o log real da campanha:**
+
+- extrai as **5 elites** do bloco de commandlines, com os 9 parâmetros de cada, e lê
+  `iters = 200` do manifesto;
+- TOML correto da 137: **9 de 9 parâmetros ok**, `iters` conferido, nenhuma instância de treino,
+  código de saída 0;
+- TOML da elite errada, simulando `--linha 1`, mais uma instância de treino plantada na lista:
+  **acusa as 9 divergências uma a uma, nomeando parâmetro, valor do log e valor do TOML**, mais o
+  vazamento, e sai com código 1.
+
+---
+
+#### `confrontar_configuracoes.py`: o confronto `default` × `sintonizado`
+
+Implementa a validação de transferência da decisão D1. Protocolo idêntico ao do `target_runner`:
+um único `random.Random(semente)` alimentando construtivo e ALNS na ordem certa, `fo_gulosa_cpp`,
+variante V3, custo `FO_best + 10^6 x nao_alocadas` e `10^{12}` se a solução final violar hard.
+
+**Decisão de desenho, e é a que mais importa: rodar em DOIS orçamentos, não só no da avaliação
+final.** Um orçamento só confunde duas causas de empate, que aparecem como o mesmo valor-$p$:
+
+| Resultado | Leitura |
+|---|---|
+| empate nos dois orçamentos | a sintonia não encontrou nada |
+| vence no da sintonia, empata no da avaliação | encontrou algo que **não transfere**, e isso é resultado publicável sobre o método |
+| vence nos dois | transferência confirmada |
+
+Por isso `--iters` é **obrigatório e sem valor padrão**. Um padrão silencioso aqui produziria
+cronograma de resfriamento truncado sem aviso, que é justamente o defeito que a D9 corrigiu.
+
+**Estatística, sem dependência de scipy.** Wilcoxon dos postos sinalizados, pareado por
+(instância, semente), **exato por enumeração dos $2^n$ padrões de sinal** quando há 20 pares ou
+menos. Acompanham o valor-$p$, porque $p$ sozinho não mede tamanho de efeito: **Hodges-Lehmann**
+(mediana das médias de Walsh), que é o estimador pontual que acompanha o signed-rank; o **$r$ de
+postos**, $(W^+ - W^-)/(W^+ + W^-)$; e a contagem de vitórias, derrotas e empates.
+
+**Divergência conhecida contra o scipy, declarada na docstring.** Sem empates de posto, esta
+implementação reproduz `scipy.stats.wilcoxon(method="exact")` dígito por dígito, conferido em seis
+amostras aleatórias de 10 pares. **Com** empates de posto os dois divergem (0,3438 aqui contra
+0,3223 no scipy numa amostra de teste), e a documentação do scipy avisa que o método exato não
+deve ser usado nesse caso, porque constrói a nula sobre postos inteiros. A enumeração de sinais
+sobre os postos **médios** observados continua sendo teste exato condicionado aos postos
+absolutos. Empate de posto é frequente nestas instâncias, então a diferença importa.
+
+**Dois guardas que valem mais que o teste em si:**
+
+1. **Guarda do pareamento.** As duas configurações têm de partir da **mesma** solução inicial para
+   a mesma semente, e é isso que autoriza o teste pareado. O script **confere** em vez de supor:
+   se a FO inicial divergir entre as duas configurações numa semente, ele nomeia as sementes e
+   **recusa interpretar** o teste daquela instância.
+2. **Guarda da degenerescência.** Se todas as diferenças pareadas são zero, o script declara
+   `DEGENERADO` e explica que a instância não distingue configuração naquele horizonte, em vez de
+   devolver `NaN` ou, pior, um número. É a lição do `inf` da `VIX_20232` aplicada antes do erro
+   acontecer, e não é hipótese remota: a `VIX_20232` já é degenerada a 400 iterações, e a
+   `VIX_20241` pode saturar no orçamento da avaliação final.
+
+Rodadas inviáveis (`10^{12}`) são listadas nominalmente antes de qualquer média, com o aviso de
+que uma célula assim domina qualquer média.
+
+**Verificado**, com a ressalva de que a verificação é da estatística e do carregamento, não de
+ponta a ponta: os seis casos contra o scipy; empates de valor (8 de 10 diferenças nulas) reduzindo
+$n$ efetivo para 2 e mudando o método impresso; o caso degenerado devolvendo a bandeira em vez de
+exceção; o sinal do Hodges-Lehmann e do $r$ de postos batendo com $-10$ e $-1{,}00$ num caso
+construído em que o sintonizado ganha por 10 em todas as sementes; e `postos_medios` com empates.
+**A execução do solver não foi testada aqui**, porque a VM Linux desta sessão não subiu: por isso
+o teste de fumaça de `--iters 25 --sementes 2` está documentado no cabeçalho, para rodar antes de
+comprometer horas.
+
+---
+
+#### O que fica para o autor rodar
+
+Os quatro passos que o `run_irace.ps1` agora imprime. E uma expectativa registrada **antes** de
+rodar, para não virar racionalização depois: o Friedman sobre as dez linhas da fase de teste deu
+$p = 0{,}94$, ou seja as dez elites são indistinguíveis entre si, então empate contra o `default`
+é o resultado provável. Empate **é** resultado: significa que, neste orçamento e neste conjunto, o
+espaço de parâmetros não tem gradiente que o irace possa explorar, e a conclusão aponta para o
+conjunto de treino, que é onde a varredura de SNR já apontava.
+
+### A campanha do irace rodou 57,7 h e quase não eliminou, e a varredura de SNR explica por quê: o gargalo é o conjunto de treino (2026-09-07)
+
+**Duas campanhas concluídas, nenhuma registrada até aqui. Este é o registro.** A leitura conjunta
+das duas responde a decisão **D14** e explica o comportamento do racing, e a resposta contraria a
+hipótese que motivou o aumento do orçamento em 03/09.
+
+---
+
+#### 1. Campanha do irace: `20260904_201625`
+
+Início 2026-09-04 20:16, fim 2026-09-07 07:22, **57,7 h de parede** (207.771 s), contra as ~73 h
+previstas sobre 316 s por avaliação. Ambiente: `PYTHONHASHSEED = 0`, Python 3.11.9, irace 4.4.3,
+R 4.6.1, host BRISINGR, 12 CPUs lógicos, `iters = 200`, teto de 2400 s,
+`maxExperiments = 2400`, `mu = 20`, `firstTest = 10`.
+
+**Configuração vencedora, a 137**, filha da 133:
+
+| Parâmetro | Valor |
+|---|---|
+| `minimo_destroy` | 6 |
+| `fracao_destroy` | 0,173004 |
+| `fracao_piora_inicial` | 0,157685 |
+| `razao_declinio` | 0,000568 |
+| `penalidade_nao_alocada` | 781,594172 |
+| `repair_k_regret` | 4 |
+| `repair_noise_insercao` | 0,100103 |
+| `repair_noise_prioridade` | 7 |
+| `selecao_reativa_delta` | 5,209776 |
+
+As cinco elites finais são 137, 85, 59, 134 e 58. Vale notar que quatro das cinco têm
+`selecao_reativa_delta` entre 4,09 e 8,15, bem acima do default 2,0: **o irace preferiu
+concentração forte na seleção reativa**, ainda que o mecanismo estivesse inerte, o que é um
+resultado curioso e a registrar, não a interpretar sem mais dado.
+
+**O racing quase não eliminou.** Sete iterações, e em quatro delas **zero eliminações**:
+
+| Iteração | Configurações no início | No fim | Eventos de eliminação |
+|---|---|---|---|
+| 1 | 22 | 22 | 0 |
+| 2 | 27 | 17 | 1 |
+| 3 | 29 | 21 | 1 |
+| 4 | 34 | 34 | 0 |
+| 5 | 42 | 42 | 0 |
+| 6 | 12 | 8 | 1 |
+| 7 | 8 | 8 | 0 |
+
+**Três eventos de eliminação em sete iterações.** Toda iteração terminou por
+`tests without elimination (2) >= elitistLimit (2)`, o W de Kendall caiu para 0,01 a 0,02 no fim,
+e o próprio irace imprimiu `You may either increase the budget or set 'minNbSurvival' to a lower
+value.` Isso é o regime de colapso que o piloto sintético de 03/09 previu, e a campanha o
+confirma em vez de escapar dele.
+
+**`avisos_orcamento.log`: o item `[ALTA]` passa, e passa limpo.** O arquivo **não existe** no
+execDir de `20260904_201625`. O mecanismo é de criação preguiçosa, e a prova é o contraste: a
+campanha de 01/09 tem o arquivo com 4.182 bytes, as 31 linhas registradas na época. Ausência,
+portanto, significa **zero avaliações truncadas pelo teto de 2400 s**, e o orçamento foi igual
+entre configurações. O teto de 2400 s, que subiu de 600 em 03/09, foi suficiente.
+
+A varredura de SNR permite dizer por que foi suficiente: a 200 iterações na `ALG_20232`, de 12
+configurações amostradas, **só uma** estoura o teto, a `s10`, com `fracao_destroy = 0,370`, em 3
+de 5 sementes. As cinco elites da campanha têm `fracao_destroy` entre 0,130 e 0,180, região
+tranquila. Sorte de amostragem ou consequência do racing preferir destruição moderada, não se
+sabe; o fato é que o teto não foi tocado.
+
+**`avisos_selecao_reativa.log`: o harness declarou a inércia por escrito, no início da corrida.**
+O arquivo está lá, com o diagnóstico completo: `B = 100`, `P = 16`, `I = 200`, portanto
+$m = B/P = 6{,}25$ amostras por operador por segmento e $S = I/B = 2$ recálculos, contra o mínimo
+recomendado de 5 para os dois, mais 16 iterações de aquecimento. É a confirmação empírica do item
+que declarava a seleção reativa inerte no orçamento sintonizado: **a campanha sintonizou um ALNS
+de seleção praticamente uniforme**, e o instrumento avisou antes de gastar 58 h.
+
+**Fase de teste: 10 configurações, 10 linhas, e nenhuma diferença detectável.** Médias por
+instância e soma de postos:
+
+| Config | `VIX_20241` média | `ALG_20241` média | Soma de postos |
+|---|---|---|---|
+| 137 | 12,8 | 153,0 | **46,5** |
+| 59 | 13,4 | 145,0 | 49,5 |
+| 85 | 13,2 | 148,0 | 49,5 |
+| 133 | 12,8 | 160,0 | 52,0 |
+| 7 | 13,2 | 152,0 | 53,5 |
+| 3 | 12,6 | 163,0 | 56,0 |
+| 56 | 13,0 | 179,0 | 59,5 |
+| 134 | 13,0 | 159,0 | 60,0 |
+| 4 | 13,4 | 171,0 | 61,5 |
+| 37 | 13,2 | 176,0 | 62,0 |
+
+A 137 tem a menor soma de postos, coerente com o que o irace declarou. Mas o **Friedman sobre as
+dez linhas dá $\chi^2 = 3{,}55$, 9 graus de liberdade, $p = 0{,}94$**: as dez elites são
+**indistinguíveis** no conjunto de teste. A escolha da 137 é a melhor disponível, não uma
+diferença demonstrada.
+
+**Um número do log que NÃO deve ser reportado como custo:** `Total CPU user time: 45,45`. É o
+tempo de CPU do processo R. O trabalho todo acontece em subprocessos Python, que o R não
+contabiliza. O custo da campanha é a parede, 57,7 h.
+
+---
+
+#### 2. Varredura de SNR: `snr_20260906_162254`
+
+360 avaliações, **13,0 h de parede** (779,1 min), 12 configurações sorteadas com semente 42, 5
+sementes de execução, 2 instâncias, 3 horizontes. Higiene do dado: **zero erros, zero
+`hard_ok = False`, e `iteracoes == iters` nas 360 linhas**, ou seja nenhuma avaliação terminou
+por tempo.
+
+| Instância | $I$ | $\sigma_{config}$ | $\sigma_{residuo}$ | SNR | Jackknife (deixa-uma-fora) |
+|---|---|---|---|---|---|
+| `ALG_20232` | 100 | 32,13 | 95,01 | 0,34 | 0,27 a 0,76 |
+| `ALG_20232` | 200 | 42,04 | 66,20 | **0,64** | 0,56 a 0,74 |
+| `ALG_20232` | 400 | 34,57 | 54,20 | **0,64** | 0,58 a 0,74 |
+| `VIX_20232` | 100 | 0,49 | 1,25 | 0,39 | 0,35 a 0,52 |
+| `VIX_20232` | 200 | 0,12 | 0,28 | 0,45 | 0,50 a 0,50 |
+| `VIX_20232` | 400 | **0,00** | **0,00** | **degenerado** | não se aplica |
+
+**A `VIX_20232` é degenerada a 400 iterações, no sentido literal:** as 60 células deram FO 11,0.
+A 200 iterações, o orçamento da campanha, **58 de 60 células deram 11,0**, e a instância
+discrimina em duas. Na prática, **o treino da campanha teve uma instância, não duas.**
+
+---
+
+#### 3. A leitura conjunta, que é o resultado
+
+O teste que decide não é o SNR, é o Friedman direto sobre as 12 configurações amostradas, porque
+é exatamente a estatística que o racing usa:
+
+| Instância | $I = 100$ | $I = 200$ (o da campanha) | $I = 400$ |
+|---|---|---|---|
+| `ALG_20232` | $p = 0{,}56$ | $p = 0{,}19$ | $p = 0{,}036$, **detecta** |
+| `VIX_20232` | $p = 0{,}63$ | $p = 0{,}44$ | degenerado, teste impossível |
+
+**No orçamento em que a campanha rodou, nenhuma das duas instâncias de treino produz um Friedman
+que detecte diferença entre configurações.** As três eliminações em sete iterações não são
+anomalia: são o que este conjunto de treino, neste horizonte, permite.
+
+**A hipótese do horizonte se confirma pela metade e depois morre.** De 100 para 200 iterações o
+SNR da `ALG_20232` quase dobrou, 0,34 para 0,64, e o Friedman melhorou de $p = 0{,}56$ para
+$p = 0{,}19$. De 200 para 400 o SNR **não mudou**, 0,64 para 0,64, embora o Friedman passe a
+detectar ($p = 0{,}036$), ao custo de aproximadamente dobrar a parede. E na `VIX_20232` o mesmo
+aumento a leva de quase degenerada a degenerada. Ou seja: **aumentar o horizonte ajuda uma
+instância e destrói a outra.**
+
+**Por que 0,64 não bastou, mesmo acima do limiar de 0,5 do piloto.** Três razões, e as três são
+medidas: metade dos blocos do racing vem da `VIX_20232`, que não discrimina; o SNR de 0,64 é o da
+**amostra uniforme**, isto é o início da corrida, e o irace concentra nas elites nas iterações
+seguintes, reduzindo a dispersão entre configurações; e o Friedman direto a $I = 200$ não detecta
+nem na `ALG_20232`.
+
+**Conclusão para a D14: o gargalo é o conjunto de treino, não o horizonte.** Subir `iters` para
+400 compraria detecção numa instância, perderia a outra por completo, dobraria a parede e
+reintroduziria o problema que esta campanha evitou, porque a 400 iterações **12 de 60 células da
+`ALG_20232` estouram o teto de 2400 s**. A ação que resta é sobre as instâncias.
+
+**Correção de um número já publicado internamente:** a razão entre o custo da avaliação mais cara
+e da mais barata era registrada como **fator 13**, medido em 02/09 sobre três configurações. Sobre
+12 configurações amostradas o fator é **25,9** a $I = 200$ e **26,4** a $I = 400$. O número antigo
+subestimava por metade, e a razão é a de sempre: três configurações não descrevem um espaço.
+
+---
+
+#### 4. Defeito corrigido no instrumento, encontrado por esta varredura
+
+A tabela imprimiu **`SNR = inf`** para a `VIX_20232` a 400 iterações, e a linha da curva disse
+`maximo inf em I=400`. **É defeito meu, do código escrito em 06/09.** Com $\sigma_{config} = 0$ e
+$\sigma_{residuo} = 0$ o quociente é $0/0$, e o `decompor` devolvia `float("inf")` sempre que o
+denominador fosse zero. Lido rápido, "inf" sugere sinal infinito; o que houve foi o oposto, sinal
+nenhum sobre ruído nenhum.
+
+Corrigido: `decompor` devolve `NaN` para $0/0$ e uma bandeira `degenerado`; a tabela imprime
+`DEGEN`; e a curva separa os horizontes degenerados em vez de propagá-los para o máximo, com a
+explicação de que a instância não contribui ao racing naquele horizonte. Verificado reprocessando
+o JSONL de 360 linhas da própria varredura: a linha agora sai como `DEGEN` e a razão max/min da
+`VIX_20232` passa a ser 1,15, calculada sobre os dois horizontes válidos, em vez de infinita.
+
+**Lição do método, não do código:** o `inf` não era só cosmético. Ele apareceria numa tabela de
+dissertação como sinal excelente onde há instância inútil, e o veredicto de tendência que foi
+removido em 06/09 por comparar dois pontos teria dito "CRESCE, fator infinito".
+
+---
+
+#### 5. Achado de protocolo, e é desconfortável
+
+O `manifesto.txt` registra `git_sujo = 21 arquivo(s) modificado(s)`. Pior que isso: **dois
+arquivos sob `timetable/` foram editados durante as 57,7 h de corrida**, e como cada avaliação do
+irace abre um processo Python novo, ela importou o que estava no disco naquele instante.
+
+| Quando | Arquivo | Mudança |
+|---|---|---|
+| 2026-09-05 | `timetable/solver/selecao/selecao_reativa.py` | `self.nomes` renomeado para `self.operadores` |
+| 2026-09-06 | `timetable/solver/config.py` | `destroy_kappa` e `destroy_beta` entraram no `PARAMETROS_ALNS` |
+
+As duas foram verificadas como neutras em comportamento no dia em que entraram, pelos testes de
+regressão bit-a-bit, e a segunda entrou com os mesmos valores que a assinatura já usava. É o que
+sustenta manter a campanha em vez de refazer 58 h. Mas a verificação foi feita **fora** da
+campanha, e o protocolo do projeto declara que semente, commit, parâmetros e ambiente bastam para
+regenerar um resultado: com árvore suja, o hash `0314166` não identifica o código que rodou. Fica
+como item aberto, com recomendação de declarar em vez de refazer, e com a regra que faltava:
+**não editar `timetable/` com campanha em curso.**
+
+---
+
+#### 6. Efeito no backlog
+
+Fecham: rodar a campanha; conferir o `avisos_orcamento.log`, limpo. Encolhe para `[BAIXA]` o item
+da solução inicial inviável na fase de teste, porque **as 100 avaliações de teste não têm um único
+`1e12`** e a alteração da função de custo sai de pauta. Ganham dado novo e ficam abertos: a
+saturação da `VIX_20232`, agora com degenerescência medida; a validação da transferência, agora
+desbloqueada e com a expectativa de empate registrada por escrito antes de rodar. Entram dois:
+gerar e conferir o TOML da 137, e declarar a árvore suja. Backlog de 21 para 20 itens, com
+`[ALTA]` de 9 para 8.
+
+### `medir_snr.py` ganha amostra aleatória do espaço de busca, e o instrumento deixa de ser cego ao $\delta$ (2026-09-06)
+
+**Item `[ALTA]` resolvido: o `medir_snr.py` agora sorteia configurações do próprio
+`parameters.txt`.** O gargalo da D14 nunca foi o número de sementes, era o de configurações: com
+as três fixas, $\sigma_{config}$ tem **2 graus de liberdade**, e por isso saltava entre execuções
+com as mesmas sementes (66,29 para 48,21 a 50 iterações, 45,46 para 82,99 a 100). Dobrar sementes
+melhora apenas $\sigma_{residuo}$, que já tinha 18.
+
+**Como foi feito, e o que NÃO foi feito.** Não há amostrador novo: o modo amostrado reaproveita
+`smoke_test.sortear_config` e o leitor de `[forbidden]` de `medir_custo_avaliacao.py`, que é o
+mesmo par que o script de custo já usava. Dois sorteadores do mesmo espaço seriam uma divergência
+esperando para acontecer.
+
+| Flag | Efeito |
+|---|---|
+| `--configs N` | sorteia N configurações; `0`, o padrão, preserva o modo contrastante histórico |
+| `--semente-configs S` | semente do sorteio, eixo independente das sementes de execução |
+| `--cenario` | de qual cenário sai o `parameters.txt` |
+| `--config-file` | reusa um sorteio gravado, e é como o worker recebe as configurações |
+
+**Uma decisão de desenho que não era óbvia: o arquivo de configurações é necessário, não é
+conveniência.** Os workers rodam em **processos separados**, e portanto não herdam o sorteio feito
+no processo pai. Sem gravar o sorteio e passá-lo por `--config-file`, cada worker sortearia o seu,
+e a tabela configuração × semente mediria coisas diferentes em cada célula, em silêncio. O arquivo
+vai para `<saida>.configs.json`, e serve de registro do que foi medido, que o protocolo do projeto
+exige junto de semente, versão e ambiente.
+
+**Cada linha do JSONL passou a carregar os próprios parâmetros**, no campo `params`. Assim o
+arquivo é auditável sozinho e o `--resumir` de uma medição antiga não depende do que está no
+código hoje. Junto veio a correção que isso exigiu: o `resumir` tirava os nomes das configurações
+do dicionário `CONFIGS` do módulo, e no modo amostrado elas se chamam `s01..sNN` e não existem no
+código. Agora os nomes saem do dado, com as fixas primeiro quando presentes, para a tabela não
+mudar de ordem entre execuções.
+
+**Tipagem, que era um erro esperando acontecer.** O `sortear_config` devolve tudo como string,
+porque é o que o irace passa na linha de comando, e o `PARAMETROS_ALNS` é tipado. Passar `"5"`
+onde se espera `5` muda comparação e aritmética em silêncio. O valor é convertido pelo tipo
+declarado no `parameters.txt`: `i` para int, `r` para float. Conferido: as configurações sorteadas
+saem com 3 inteiros e 6 floats.
+
+**O achado que o trabalho produziu, e que o item não previa: no modo contrastante o instrumento é
+cego ao parâmetro do mecanismo que é a contribuição central do trabalho.** As três configurações
+fixas têm **8 chaves**, e o espaço de busca tem **9** desde 04/09, quando `selecao_reativa_delta`
+entrou. Elas não variam o $\delta$. Ou seja, todas as medições de SNR feitas até aqui mediram um
+espaço em que o expoente da seleção reativa era constante. O modo amostrado inclui o $\delta$
+automaticamente, porque lê o `parameters.txt`. A declaração de viés do resumo foi reescrita para
+dizer isso no modo contrastante.
+
+**O resumo agora imprime os graus de liberdade antes do viés**, com aviso quando o numerador tem
+menos de 9: o SNR é razão entre dois desvios estimados, e sem essa linha quem lê a tabela não tem
+como saber que a segunda casa decimal é ficção. O aviso diz explicitamente que acrescentar
+sementes não resolve.
+
+**Verificado, em quatro frentes:**
+
+- **Amostrador isolado:** 9 chaves por configuração, incluindo `selecao_reativa_delta`; tipos
+  corretos; sorteio idêntico com a mesma semente e diferente com outra; **zero violações da seção
+  `[forbidden]` em 200 sorteios** (a regra `minimo_destroy > 8 & fracao_destroy < 0,10`).
+- **Ponta a ponta, modo amostrado:** 4 configurações × 3 sementes na `VIX_20232` a 25 iterações,
+  12 avaliações, todas com sucesso. O $\delta$ chega ao solver: a linha do JSONL da `s01` traz
+  `selecao_reativa_delta = 0,659119`.
+- **`--resumir`** do arquivo produzido devolve o mesmo SNR da execução ao vivo (0,53), o que prova
+  que a leitura não depende do estado do módulo.
+- **Modo histórico preservado:** sem `--configs`, o script roda as três fixas e imprime a
+  declaração de viés contrastante, incluindo o aviso novo sobre o $\delta$. Exclusão mútua entre
+  `--configs` e `--config-file` recusa com mensagem, em vez de escolher por conta própria.
+- Suíte completa com `PYTHONHASHSEED=0`: 33 passam, 1 `xfail`, idêntico a antes. `py_compile` no
+  arquivo alterado, e varredura de travessões em `tuning` reportando zero arquivos a alterar.
+
+**Ressalva de ambiente, e ela importa para o que vem depois:** as 12 avaliações de teste rodaram
+na VM Linux desta sessão, com 2 núcleos, e a média foi de 12 s por avaliação a 25 iterações. **Não
+são número de dissertação**, servem só para provar que o caminho funciona. A varredura de verdade
+tem de rodar na máquina do experimento, com `PYTHONHASHSEED=0`, e o comando sugerido é
+`--configs 12 --sementes 5`, que dá 11 graus de liberdade no numerador.
+
+**O que isto destrava:** a D14. Com o nível de SNR medido sobre uma amostra do espaço, e não sobre
+os dois cantos mais o default, o número passa a ser comparável ao 0,16 da campanha real e à curva
+do piloto sintético, que é a leitura que a decisão precisa.
+
+### Varredura dos `[ALTA]`: a Tabela 3 nunca esteve exposta ao `PYTHONHASHSEED`, e dois itens de redação já estavam escritos (2026-09-06)
+
+**Passagem de verificação sobre os onze itens `[ALTA]`, antes de gastar esforço executando
+qualquer um.** O padrão que apareceu na varredura dos `[MÉDIA]` se repetiu: três itens
+descreviam trabalho que já estava feito ou que partia de premissa falsa. **A lista cai de 11 para
+10 itens, e dois dos dez encolhem:** um item saiu inteiro, e dois perderam metade do escopo.
+
+**1. A premissa de exposição da Tabela 3 era falsa, e a medição prova.** O item do
+`PYTHONHASHSEED` afirmava, na ação (c), que a `tab:construtivo` do artigo (dez sementes, refeita
+em 03/09) não seria reproduzível sem a variável fixada. **A tabela reporta a solução construtiva,
+e o construtivo é invariante ao hash.** Medido com `--alns-variante nenhum --construtivos
+fo_gulosa_cpp` e quatro valores de `PYTHONHASHSEED` (0, 1, 2 e 7), em quatro casos escolhidos por
+serem os mais expostos a ordem de iteração:
+
+| Caso | FO com hash 0 / 1 / 2 / 7 |
+|---|---|
+| `VIX_20232`, semente 42 | 18 / 18 / 18 / 18 |
+| `ALG_20232`, semente 42 | 1635 / 1635 / 1635 / 1635 |
+| `ALG_20241`, semente 51, a que deixa aula fora e exerce o reparo por explosão | 400 / 400 / 400 / 400 |
+| `ALG_20241`, semente 44, o "pior" da tabela | 2435 / 2435 / 2435 / 2435 |
+
+A escolha dos casos não foi por conveniência: a semente 51 é justamente a que dispara o caminho
+de reparo por explosão, e a 44 é a de pior FO. Se houvesse dependência de ordem no construtivo,
+seria ali.
+
+**E as duas tabelas de resultado do ALNS estão inteiramente em `\pendente{}`.** Conferido no
+`tabela_horario.tex`: `tab:resultados` e `tab:comparacao` não têm um único número publicado.
+Somando as duas conferências, **nada do que hoje está no artigo depende da trajetória do ALNS**.
+
+**Consequência para o item, e ela não é "está tudo bem":** a ação (c) fecha sem trabalho, porque
+não havia exposição a corrigir. A ação (b), ordenar antes de iterar sobre `set`/`dict`, continua
+obrigatória, mas muda de natureza: deixa de ser conserto de resultado divulgado e passa a ser
+**pré-requisito da campanha**, a fazer antes que a `tab:resultados` seja preenchida. O prazo é
+melhor do que se pensava; a obrigação é a mesma.
+
+**2. A separação dos dois esquemas de adaptação já estava escrita.** O item pedia distinguir na
+redação o esquema em uso (média da FO por operador, estilo GRASP reativo) do esquema clássico de
+pesos (recompensa por evento discreto com média móvel exponencial, estilo Ropke e Pisinger),
+"sem misturar terminologia". A seção de seleção reativa do artigo faz exatamente isso, nomeando
+os dois eixos de diferença: **o sinal** (média da função objetivo contra pontuação por evento
+discreto) e **a memória** (reiniciada a cada bloco de $B$ iterações contra decaimento exponencial
+com fator de reação). E o parágrafo seguinte declara que a implementação disponibiliza os dois e
+só o reativo opera na versão avaliada, com comentário no fonte apontando a condição exata
+(`alns.py:1894` e o ramo inerte em `alns.py:2294`).
+
+**O terceiro eixo que o item pedia, o viés, está no texto em substância e não por rótulo:** a
+seção diz que reiniciar a memória torna a distribuição "mais sensível ao regime recente da busca
+e menos dependente do histórico distante", e a nota de invariância de escala diz que o que governa
+a concentração é a dispersão relativa dos $M_i$. **Não foi acrescentado parágrafo para nomear o
+eixo**, e a razão é explícita: o artigo está com 14 páginas contra o limite de 12, e gastar espaço
+rotulando o que já está dito seria trabalhar contra a outra restrição.
+
+**3. A declaração de inércia da seleção reativa também já estava escrita**, no parágrafo de
+limitações, com os números conferidos e agora protegidos pela trava do verificador. O item foi
+reescrito para o que de fato sobra dele: a **decisão D14**, que não é redação e que depende do
+instrumento, porque sem amostra aleatória de configurações no `medir_snr.py` a decisão não se
+sustenta com o que se mede hoje.
+
+**Higiene:** removido o `_patch_trav_tmp.py` da raiz do repositório, script descartável que eu
+deixei para trás na limpeza dos travessões. Não estava rastreado pelo git, então era lixo local
+puro.
+
+**O que a varredura NÃO fez, e é o ponto:** nenhum dos dez itens restantes foi executado. A
+verificação custou minutos, tirou um item da lista e cortou metade de outros dois; executar sem
+verificar teria custado horas escrevendo o que já estava escrito. Dos dez que ficam, sete dependem
+da campanha, de terceiros ou de decisão do autor, e três são trabalho de código que cabe fazer
+aqui: a amostra aleatória de configurações no `medir_snr.py`, o modo de carteira no harness de
+triagem, e a avaliação incremental da FO, que é o teto de velocidade de todo o resto.
+
+### Varredura dos seis itens `[MÉDIA]`: um estava resolvido há um dia, dois eram decisão disfarçada de tarefa (2026-09-06)
+
+**Resultado da varredura: dos seis itens `[MÉDIA]`, nenhum era uma tarefa técnica em aberto.**
+Um já estava resolvido, dois eram decisões já tomadas que o arquivo continuava apresentando como
+trabalho pendente, dois dependem de terceiros e um depende da campanha. O trabalho útil da
+passagem não foi executar seis itens, foi descobrir que o backlog estava classificando errado, e
+instalar uma trava no único deles que podia apodrecer em silêncio.
+
+**1. O veredicto de tendência do `medir_snr.py` já estava corrigido, e o item ficou no arquivo.**
+A correção entrou em 2026-09-06 e está registrada neste arquivo, na entrada dos três itens de
+redação e instrumento. O item do `PENDENCIAS.md` não foi removido junto. **É falha de processo,
+minha:** a política acordada é que o item sai do `PENDENCIAS.md` quando entra no `CHANGELOG.md`,
+e aqui a segunda metade aconteceu sem a primeira. Conferido no código antes de remover: o bloco
+`vals[-1] > vals[0]` não existe mais, e no lugar dele está a curva descritiva com o aviso
+explícito de ausência de veredicto (`medir_snr.py`, linhas 221 a 252).
+
+**2. `iters` da avaliação final: a parte que podia apodrecer em silêncio foi travada.** O item
+tem duas metades. A primeira, medir o custo por iteração da configuração **sintonizada** para
+recalibrar as 740 iterações, depende da campanha e continua aberta. A segunda era um risco de
+outra natureza: o parágrafo de limitações do artigo cita **740 iterações**, **sete atualizações**
+da distribuição e **14%** de horizonte em regime uniforme, e os três saem de `iters` e de
+`selecao_reativa_b`. No dia em que o `iters` fosse recalibrado, os três números do artigo ficariam
+errados, e a maneira de descobrir isso seria reler o parágrafo por acaso.
+
+**Cinco declarações novas no `scripts/verificar_consistencia_docs.py`** conferem os três números
+mais o período $B$ nos dois lugares em que o parágrafo o declara, contra
+`config/experimento.toml` (`[parametros.alns].iters`) e o `PARAMETROS_ALNS`. Os derivados são
+calculados, não copiados: `atualizacoes_final = iters // B` e
+`pct_uniforme_final = round(100 * B / iters)`, com o raciocínio de cada um documentado na
+propriedade. O verificador vai de 31 para **36 declarações**, e roda em
+`tests/test_consistencia_docs.py`, então a suíte acusa junto.
+
+**Verificado por teste destrutivo**, porque trava que nunca falhou não é trava: trocando `iters`
+para 900 em cópia do `experimento.toml`, o verificador sai com código 1 e nomeia as três linhas
+do artigo, dizendo em cada uma o que o código diz e o que o texto diz (900 contra 740, 9 contra 7,
+11 contra 14). Arquivo restaurado em seguida, `iters` confirmado de volta em 740.
+
+**Extensão de mecanismo, e por que ela era necessária.** O verificador convertia o grupo
+capturado com `int()`, o que só aceita dígito. O artigo escreve "sete atualizações" por extenso,
+como é de praxe em texto acadêmico em português para número pequeno. A alternativa seria reescrever
+a prosa para caber no verificador, o que é o rabo abanando o cachorro. Em vez disso, a `Checagem`
+ganhou um campo `converter`, com `int` como padrão, e o script ganhou um mapa `NUM_PT` mais a
+função `por_extenso`. Serve para qualquer declaração futura escrita em palavra.
+
+**3. Teste de significância agregado e limitação do treino: eram dois itens para o mesmo
+trabalho.** O primeiro pedia "declarar como trabalho futuro no texto", e a conferência mostrou que
+**isso já está no artigo**, em dois lugares: o parágrafo de limitações diz que o conjunto de
+avaliação de duas instâncias é insuficiente para teste agregado entre instâncias, razão do reporte
+por instância; e a conclusão prevê, como trabalho futuro, estender o conjunto para substituir o
+reporte por instância pelo teste agregado. O segundo item pedia transportar a limitação do treino
+para a dissertação. Os dois têm o mesmo resíduo, transportar para os capítulos 4 e 5 da
+dissertação, que seguem esqueletos. **Consolidados em um item `[BAIXA]`** que lista as três
+limitações e o trabalho futuro numerados, para que o transporte seja uma passagem só e não três.
+
+**4 e 5. As duas mensagens às coordenações: assinatura preenchida, para que só reste o envio.**
+Os dois itens dependem de resposta de terceiros e o gargalo declarado era "o que falta é o envio".
+A mensagem, porém, ainda tinha lacunas de autoria que o autor teria que preencher à mão. Foram
+preenchidas a partir da folha de aprovação da dissertação: autor, orientadora
+(Prof.ª Dr.ª Maria Claudia Boeres), coorientador (Prof. Dr. Edmar Hell Kampke) e programa.
+
+**Três lacunas ficaram, e ficaram de propósito**, porque nenhuma está no repositório: o
+destinatário; o nome oficial do curso do noturno de Alegre, que a instância não registra (ela traz
+só os códigos das disciplinas, `ED1CC`, `CIRCDIG`, `LOGCOMP1` e outros); e o contato de retorno,
+deixado como `[e-mail institucional / telefone]` porque mensagem a coordenação convém sair de
+endereço institucional, e o endereço que o projeto conhece não é institucional. Inventar qualquer
+um dos três seria pior que deixar em branco. Os dois itens foram marcados
+`[MÉDIA, AGUARDA ENVIO]`, para que o backlog distinga o que espera terceiro do que espera
+trabalho.
+
+**6. `percentual_elite` reativo: era decisão tomada apresentada como tarefa.** O texto do próprio
+item já dizia que o mecanismo reativo precisa de média sobre várias construções e que o construtivo
+roda uma vez por instância, ou seja, com uma observação não há média a reagir, e concluía que é
+"candidato natural a trabalho futuro, não a escopo atual". Um item que conclui contra a própria
+execução não é item de média importância. **Reclassificado para adiado, com critério explícito de
+retomada:** existir multi-start no construtivo, isto é, mais de uma construção por instância na
+mesma execução.
+
+**Estado do backlog depois da varredura:** 22 itens, sendo 11 `[ALTA]`, 1 `[MÉDIA]` de trabalho,
+2 `[MÉDIA, AGUARDA ENVIO]`, 6 `[BAIXA]` e 2 adiados. Verificador com 36 declarações,
+`tests/test_consistencia_docs.py` com 2 testes passando.
+
+### Compactação do artigo do SBPO: adiada por decisão, com o material da análise preservado (2026-09-06)
+
+**Decisão:** o artigo fica com 14 páginas por agora. A compactação sai do `PENDENCIAS.md` e passa
+para a revisão de conteúdo que o autor fará, na qual o que entra e o que sai será decidido junto,
+e não como corte de espaço isolado. **A restrição não deixou de existir**, e é por isso que o
+material da análise fica registrado aqui em vez de ser descartado com o item.
+
+**A restrição, com fonte.** Normas de submissão do SBPO 2026: no máximo **12 páginas A4** para
+artigo completo, **incluindo tabelas, gráficos, referências e agradecimentos** (resumo estendido:
+4). Fonte: <https://proceedings.science/cfp/sbpo-2026>, conferida em 2026-09-06. Submeter com 14
+páginas é motivo de recusa administrativa, antes de qualquer avaliação de mérito.
+
+**O que foi medido.** Compilação com `latexmk` e MiKTeX 25.4 na máquina do experimento: **14
+páginas**, 630 KB, sem erro de LaTeX. A estimativa anterior, de 13 mais 1 de crescimento, se
+confirmou. Faltam duas páginas.
+
+**A contagem está inflada, e a medição correta ainda não foi feita.** As 14 páginas incluem os
+**29 marcadores `\pendente{}`**, que renderizam em vermelho com o texto "[PENDENTE: ...]" e
+alguns ocupam frases inteiras. A versão a submeter não os terá. O preâmbulo já traz a macro vazia
+comentada, logo abaixo da versão colorida: trocar as duas linhas e recompilar dá o número real.
+**Esse é o primeiro passo de qualquer corte**, porque parte do estouro pode ser só marcador, e
+cortar conteúdo antes de saber quanto é marcador é cortar no escuro.
+
+**Onde cortar sem perder informação, se o estouro persistir:** fundir as colunas `melhor` e
+`pior` da `tab:construtivo` em uma só (`melhor / pior`) e mover as notas da tabela para o texto.
+**Não cortar as colunas $n$, $s$ nem $\bar{t}$**: são elas que sustentam a passagem de execução
+única para dez sementes, e a coluna de tempo entrou em 06/09 justamente porque o teto publicado
+estava subdeclarado (3,2 s contra os 4,99 s medidos).
+
+**Os três `Overfull \hbox` seguem no backlog, e por quê.** Eles não são problema de contagem de
+páginas: são texto saindo da margem, defeito visível no PDF submetido independentemente de o
+artigo ter 12 ou 14 páginas. Ficaram como item próprio, reclassificado para `[BAIXA]`, com as
+medidas de 06/09: 56,4 pt no parágrafo da fórmula de $k$ (linhas 484 a 491) e 24,1 pt em cada uma
+das duas tabelas de resultados (linhas 798 a 806 e 826 a 835).
+
+### Dissertação compilada: as quatro citações não resolvidas eram `.aux` obsoletos no diretório de fonte (2026-09-06)
+
+**Item encerrado:** compilar a dissertação e conferir as duas seções inseridas em 02/09. O PDF
+sai com 30 páginas, sem erro de LaTeX, com as duas seções numeradas como 2.1 e 4.1, no sumário
+e nas páginas 22 e 25.
+
+**O sintoma.** `latexmk` reportava `Latex failed to resolve 4 citation(s)`, todas de
+`ribeiro:25` e `lopez-ibanez:16`, as duas entradas novas do `bibliografia.bib`. O item
+suspeitava do `\textordmasculine{}` no `booktitle`. **A suspeita estava errada.**
+
+**A causa, provada.** O `bibtex` estava lendo `.aux` de 27/05, obsoletos, deixados no
+diretório de FONTE. O `latexmk` roda com `-outdir=build`, então o `bibtex` é invocado como
+`bibtex build/dissertacao-vitor_amorim`, com o diretório do projeto como diretório corrente. O
+`.aux` de topo traz `\@input{capitulos/ch2-literatura.aux}`, caminho RELATIVO, e o `bibtex`
+resolve esse caminho a partir do diretório corrente, não a partir do diretório do `.aux` de
+topo. Havia cinco `.aux` de 27/05 em `capitulos/`, anteriores às seções de 02/09 e portanto sem
+nenhum `\citation`. O `bibtex` os leu em vez dos de `build/capitulos/`, e as quatro citações
+simplesmente não existiam para ele.
+
+**O que tornava isso difícil de ver: o `bibtex` não avisa.** Ele avisa quando uma chave citada
+não está na base (`Warning--I didn't find a database entry for ...`), não quando a citação não
+chega até ele. O `.blg` fechava com `warning$ -- 0` e `You've used 5 entries`, tudo aparentando
+normalidade, e as quatro citações do capítulo 1, que ficam no `.aux` de topo e não em `.aux` de
+nível 1, resolviam corretamente. A bibliografia era gerada, aparecia no PDF e estava
+incompleta.
+
+**Reproduzido em experimento mínimo**, para não ficar em hipótese: documento com `\include` de
+um subdiretório, uma referência, compilação com `-output-directory=build`. Com um `.aux`
+obsoleto plantado no diretório de fonte, o `bibtex` lê o obsoleto, reporta `You've used 0
+entries`, escreve `.bbl` vazio e **não emite aviso algum**. Removido o obsoleto, o mesmo comando
+reporta `You've used 1 entry` e a referência entra.
+
+**Correção.** Removidos os cinco `.aux` de 27/05 em `capitulos/` e o `tabela_horario.aux` de
+27/05 na raiz do artigo (este último inofensivo, porque o artigo não usa `\include`, mas é o
+mesmo resíduo). Os `.aux` já estavam cobertos por `*.aux` no `.gitignore`, então eram resíduo
+local puro e nada se perdeu. Depois disso, `bibtex` usa 7 entradas, o `.bbl` traz os dois
+`\bibitem` novos e o `latexmk` fecha sem aviso de citação ou referência pendente.
+
+**A origem do resíduo é mistura de modos de compilação.** Quem compila uma vez sem
+`-outdir=build`, por exemplo abrindo o `.tex` num editor que chama `pdflatex` direto, deixa
+`.aux` no diretório de fonte, e a partir daí toda compilação com `-outdir` passa a ler a
+bibliografia pelo `.aux` errado, em silêncio. **A recomendação é não misturar:** ou sempre
+`-outdir=build`, ou `latexmk -C` antes de trocar de modo.
+
+**O `\textordmasculine{}` funciona.** A referência sai como
+`Anais do 57º Simpósio Brasileiro de Pesquisa Operacional`, e o `\citeonline{ribeiro:25}`
+renderiza `Ribeiro, Kampke e Mauri (2025)`. Verificado no texto extraído do PDF, não só no
+`.bbl`.
+
+**Achado secundário: o `abntex2-alf.bst` v1.9.7 ignora o campo `doi`.** A entrada `ribeiro:25`
+traz `doi = {10.59254/sbpo-2025-212456}` e o campo não aparece na referência formatada, que
+mostra apenas o `url`. Não é erro de compilação e não foi alterado: se o DOI precisar aparecer,
+a via é colocá-lo como `url = {https://doi.org/...}` ou em `note`, e isso é decisão de
+formatação da bibliografia, não desta correção.
+
+**Erro de conteúdo encontrado na conferência das seções, e corrigido.** A seção 4.1 fechava com
+"o espaço de busca passa de nove para oito parâmetros, elevando de 133 para 150 o número de
+experimentos por parâmetro sob o mesmo orçamento de 1200 avaliações". A frase estava correta em
+02/09 e ficou desatualizada duas vezes desde então: em 03/09 `maxExperiments` passou de 1200
+para 2400, e em 04/09 o expoente $\delta$ da seleção reativa entrou no espaço, que voltou a
+nove parâmetros. Os números 133 e 150 descreviam uma campanha que não é a executada. A frase
+agora registra o efeito da D9 (nove para oito) e, em parágrafo próprio, o estado da campanha:
+nove parâmetros, 2400 avaliações, 267 experimentos por parâmetro, acima do piso de 200 da regra
+de bolso. Conferido contra `parameters.txt` (nove linhas de parâmetro) e `scenario.txt`
+(`maxExperiments = 2400`).
+
+**Os demais números das duas seções foram conferidos um a um** contra o cabeçalho do
+`parameters.txt`, que é a fonte deles, e todos batem: $f(s_0) = 19$ e $1790$; $T_0 = 1{,}371$ e
+$129{,}1$; $T_{100} = 0{,}905\,T_0$ para $\beta = 0{,}999$; o teto
+$\beta \le \exp(-\ln(129{,}1)/100) = 0{,}953$; os $47\%$ de amplitude inoperante (46,9% na
+fonte); $T_{\min} = 1$ como $73\%$ de $T_0$ em VIX e $0{,}77\%$ em ALG; os tetos $0{,}967$ e
+$0{,}924$ com $T_{\min} = 0{,}05$. A conta de 140 níveis do trabalho citado,
+$\ln(10^{-4})/\ln(0{,}9362)$, fecha em 139,7.
+
+**Não verificado, e declarado como tal:** os valores atribuídos a Ribeiro, Kampke e Mauri (2025)
+no texto ($T_0 = 100$, $\beta = 0{,}9362$, $N_v = 500$, $T_{final} = 0{,}01$, seis parâmetros
+calibrados) não foram conferidos contra o PDF dos anais nesta passagem. O comentário do
+`bibliografia.bib` registra que foram extraídos de lá em 02/09. **Conferir antes da defesa**,
+porque atribuição de número a trabalho de terceiro é o tipo de afirmação que não se sustenta em
+memória.
+
+**Ruído herdado do template, registrado para não ser confundido com problema das seções novas:**
+`\settocpreprocessor` está marcado como obsoleto pelo `memoir` e será removido em 2026; o
+`todonotes` avisa que `marginparwidth` está abaixo de 2 cm; há `destination with the same
+identifier (name{page.1})` do `hyperref`; e os `Overfull`/`Underfull \hbox` se concentram na
+ficha catalográfica do template e nas listagens do `ch1-introducao.tex`. Os capítulos 3 e 5
+seguem esqueletos de oito linhas e não produzem página de conteúdo.
+
+**Verificação executada em ambiente independente.** A compilação foi refeita com TeX Live 2023 e
+`abntex2` sobre uma cópia da fonte, fora da máquina do experimento, para separar a causa de
+qualquer particularidade da instalação MiKTeX: mesmo resultado, 30 páginas, `rc = 0`, sem
+citação pendente.
+
+### `destroy_kappa` e `destroy_beta` saem da invisibilidade, e o artigo estoura o limite do SBPO (2026-09-06)
+
+**1. O artigo compila sem erro, e tem 14 páginas contra um limite de 12.** Primeira compilação
+depois das edições de 05 e 06/09, com `latexmk` e MiKTeX 25.4 na máquina do experimento: zero
+erros de LaTeX, nenhum `Extra alignment tab` nas duas tabelas alteradas, citações e referências
+resolvidas na terceira passada.
+
+O limite do SBPO 2026 foi confirmado nas normas de submissão: **12 páginas** A4 para artigo
+completo, incluindo tabelas, gráficos, referências e agradecimentos
+(<https://proceedings.science/cfp/sbpo-2026>). A estimativa que estava no backlog, 13 páginas
+mais uma de crescimento, se confirmou exatamente. O item foi promovido de `[MÉDIA]` para
+`[ALTA]`, porque deixou de ser "conferir contra o limite" e passou a ser "cortar duas páginas",
+com prazo externo.
+
+**Ressalva registrada no item, e ela pode mudar a conta:** as 14 páginas incluem os 29
+marcadores `\pendente{}`, que renderizam em vermelho e alguns ocupam frases inteiras. A versão
+a submeter não os terá, e o preâmbulo já traz a macro vazia comentada. Medir sem eles **antes**
+de planejar cortes.
+
+Três `Overfull \hbox` também ficaram registrados: 56,4 pt no parágrafo da fórmula de $k$, que é
+quase 2 cm fora da margem e se resolve levando a expressão para display, e 24,1 pt em cada uma
+das duas tabelas de resultados.
+
+**2. `destroy_kappa` e `destroy_beta` foram expostos no `PARAMETROS_ALNS`.** Os dois existiam
+apenas na assinatura de `alns_search`, com o default declarado lá. A consequência é que não
+eram configuráveis pelo `experimento.toml` e não apareciam em nenhuma tabela de parâmetros
+gerada a partir do dicionário.
+
+O que estava invisível é relevante: `destroy_kappa = 5,0` é o $\kappa$ de Kiefer (Algoritmo 3,
+Seção 3.2.3), que governa a roleta interna dos operadores por
+`idx = floor(n \cdot U(0,1)^{\kappa})`, é usado por pelo menos quatro destrutivos, e $\kappa = 5$
+é intensificação forte. **É plausível que pese mais no desempenho do que
+`repair_noise_prioridade`, que está no espaço de busca.** Enquanto o parâmetro não constava do
+dicionário, essa hipótese não podia nem ser formulada a partir da configuração.
+
+Entram **fixados**, com o valor que a assinatura já usava, então o comportamento não muda. Se
+entram no espaço de busca é decisão para depois da triagem de sensibilidade: acrescentar
+parâmetro ao espaço antes de saber quais operadores se pagam é gastar orçamento de campanha.
+
+**As duas travas funcionaram, e vale registrar porque foi o primeiro teste real delas.** O
+gerador da ficha acusou a mudança de 48 para 50 chaves e reclassificou sozinho; o
+`verificar_consistencia_docs.py` apontou **cinco divergências** no `espaco_de_busca.md`, com
+arquivo e linha: fixos ativos de 8 para 10, total de 48 para 50, só-da-assinatura de 3 para 1,
+e as duas contagens do fecho. Nenhuma delas teria sido notada à mão.
+
+**Verificado:** suíte completa com `PYTHONHASHSEED=0` em 33 passam e 1 `xfail`, idêntico a
+antes, e `smoke_test.py` do irace com os mesmos custos de sempre (9,0 e 11,0 na `toy_UFES`). É
+a prova de que expor as chaves com os mesmos valores não altera trajetória.
+
+**3. As mensagens para as duas coordenações foram redigidas**, em
+`docs/mensagens_coordenacao_20260906.md`: as três perguntas da `ALG_20261` e o pedido de salas
+e laboratórios da `CC_20262`, com os três pontos bloqueantes separados dos quatro que podem
+seguir com suposição declarada. Cada pergunta diz o que se pretende fazer com a resposta e o
+que acontece sem ela, porque pergunta sem contexto volta sem resposta ou com resposta genérica.
+
+Os dois itens continuam abertos, porque o que falta é o **envio**, mas deixaram de estar
+parados por falta de redação, o que é o estado deles desde 13 e 26/08. São os únicos itens do
+backlog cuja resposta não depende do projeto, e portanto os únicos que rendem em paralelo com
+todo o resto.
+
+### Três itens de redação e instrumento: SNR sem veredicto, registro histórico completo, orçamento declarado (2026-09-06)
+
+**1. O `medir_snr.py` emitia veredicto de tendência a partir de dois pontos.** O bloco "O SNR
+CRESCE COM O HORIZONTE?" decidia por `vals[-1] > vals[0]`, comparando o primeiro com o último
+horizonte e **descartando os do meio**. Na varredura de cinco pontos ele imprimiu "CRESCE,
+fator 1,11" para a `ALG_20232`, cuja sequência é 0,60 / 0,74 / 0,49 / 0,50 / 0,67. O máximo
+está em $I = 100$ e o mínimo em $I = 200$, ou seja o máximo vem **antes** do mínimo: não há
+tendência monotônica, e o veredicto saía em letras maiúsculas.
+
+O veredicto foi **removido em vez de melhorado**, e a escolha é deliberada: com uma observação
+por célula e poucos horizontes, nenhuma estatística de tendência calculada ali teria poder para
+sustentar afirmação, e número com intervalo largo apresentado como veredicto é pior que número
+nenhum. Ficam a curva, o mínimo e o máximo com os horizontes em que ocorrem, a razão entre eles
+e uma linha dizendo o que faltaria para afirmar: intervalo por reamostragem das sementes, que
+este script não produz. Verificado reexecutando a função com a sequência real de 03/09.
+
+Isso importa além da estética porque o script está no caminho crítico da **decisão D14**, e a
+decisão que ele informa é o orçamento por avaliação de uma campanha de 73 horas.
+
+**2. As três lacunas do registro histórico foram fechadas** por uma entrada retroativa na
+posição cronológica de 01/09, que documenta a mudança de unidade do orçamento, a saída dos
+quatro parâmetros do espaço de busca, a queda de `maxExperiments` de 3600 para 1200 em duas
+etapas no mesmo dia, e a decisão D4. Todo número vem dos comentários de `scenario.txt`,
+`parameters.txt` e `default.txt`, que são a fonte que sobreviveu; a data da D4 segue não
+atestável e isso ficou declarado em vez de arbitrado. O `decisoes.md` foi atualizado nos dois
+lugares que classificavam as lacunas como abertas.
+
+O motivo de isso vir antes de outros itens: a política adotada em 05/09, de que item só sai do
+`PENDENCIAS.md` depois de registrado no `CHANGELOG.md`, **depende de o registro ser confiável**.
+Com três lacunas conhecidas, ele não era.
+
+**3. O artigo passou a declarar que orçamento em iterações não é orçamento em trabalho.** O
+parágrafo novo explica por que a unidade é iteração e não tempo, que é a não uniformidade da
+degradação sob limite de tempo, e traz o número que quantifica a contrapartida: medido na
+`VIX_20232` com a mesma semente e 100 iterações, o custo por avaliação vai de **13 s** no
+extremo de destruição mínima com $k = 2$ a **168 s** no extremo de destruição máxima com
+$k = 8$, um **fator de 13**. Configurações caras não são penalizadas por isso na comparação.
+
+O item também pedia decidir o destino da unidade ideal, o número de avaliações da função
+objetivo. **Decidido: fica declarado como trabalho futuro no próprio artigo**, porque exigiria
+instrumentar o avaliador, e o profiling de 05/09 mostrou que são 642 avaliações completas da
+função objetivo por iteração, então o contador teria custo próprio no caminho quente.
+
+### Travessões: item encerrado, e a ferramenta do projeto se autodestruía (2026-09-06)
+
+**Encerrado o item de varredura de travessões.** De **872 linhas** com travessão (`U+2014`) ou
+meia-risca (`U+2013`) para **18**, e as 18 que restam são deliberadas:
+
+| Onde | Linhas | Por quê |
+|---|---|---|
+| `scripts/manutencao/limpar_travessoes.py` | 13 | é a ferramenta: documenta as regras e declara os dois caracteres como constantes |
+| `CHANGELOG.md` | 2 | registro que **cita** os caracteres ao relatar a contagem; reescrever apagaria o registro |
+| `alns_destroy_ops.py` e `legacy/gerar_pdf_alns.py` | 2 | "Constraint Programming" mais travessão mais "CP98": nome publicado da conferência, já previsto nas exceções da ferramenta |
+| `data/oferta_di_20262.json` | 1 | campo `fonte`, procedência do documento que originou a oferta |
+
+**O achado que travava o item: a ferramenta já existia, e se incluía na própria varredura.**
+`scripts/manutencao/limpar_travessoes.py`, de 26/08, tem 11 regras ordenadas, relatório por
+regra, modo seco, balde manual para o que precisa de decisão humana, detecção de pontuação
+suspeita introduzida e a flag `--somente` para restringir caminhos. É boa. O defeito era outro:
+sendo um arquivo versionado com extensão `.py`, ela varria a si mesma, e o modo seco mostrava a
+linha que define os dois caracteres sendo reescrita, junto com a tabela de regras da docstring.
+Rodar `--aplicar` no repositório inteiro teria quebrado a própria ferramenta.
+
+Corrigido com um conjunto `AUTOEXCLUIDOS`, hoje com duas entradas: a ferramenta e o JSON de
+dados. O segundo entrou por princípio, não por acidente: `data/` é área de dados, o campo
+`fonte` registra a procedência do documento que originou a oferta, e reescrever procedência é
+alterar rastreabilidade, não estilo. É o mesmo critério que trata as instâncias como somente
+leitura.
+
+**Segundo achado, e este é sobre método: eu havia reinventado a ferramenta.** Em 05/09 a
+varredura de `tests`, `tuning` e `Artigo_Dissertacao` foi feita com uma heurística escrita na
+hora, sem procurar antes o que o projeto já tinha. A heurística acertava a maior parte, mas
+divergia da política em pelo menos um ponto: preservava a meia-risca em faixa (intervalo de
+páginas de referência bibliográfica), enquanto a regra **R1** da ferramenta converte faixa para
+hífen ASCII. Os três diretórios foram **reprocessados com a ferramenta oficial**, e o que vale
+agora é a política do projeto, não a preferência de quem passou por lá.
+
+**Terceiro: o registro escrito ontem sobre travessões continha exemplos com os caracteres
+literais**, e a varredura os mutilaria, transformando o exemplo do intervalo de páginas e o do
+`# noqa` em texto sem sentido. Os dois foram reescritos para nomear os caracteres em vez de
+exibi-los. Documento que fala sobre um caractere não deve conter o caractere.
+
+**Aplicação, por diretório e com diff revisado**, como o item pedia: `scripts` (5 arquivos),
+`docs` (14), `timetable` (32) e o restante do repositório (23), incluindo `legacy`, `config`,
+`pyproject.toml`, `.gitignore`, `.gitattributes` e os arquivos de configuração do LaTeX. Ao
+fim, o modo seco reporta zero arquivos a alterar.
+
+**Verificado, porque a varredura tocou 54 arquivos `.py` e dois formatos estruturados:**
+
+- `py_compile` nos 54 arquivos `.py` alterados: sem erro;
+- `pyproject.toml` e `config/experimento.toml` carregam; `data/oferta_di_20262.json` continua
+  JSON válido;
+- suíte completa com `PYTHONHASHSEED=0`: 33 passam, 1 `xfail`, idêntico a antes;
+- `smoke_test.py` do irace pelo caminho de produção: 2 de 2 avaliações;
+- `bash -n` no `target-runner` e no `run_irace.sh`;
+- `scripts/verificar_consistencia_docs.py`: 31 declarações conferidas.
+
+**O que fica para quem retomar.** A ferramenta usa vírgula onde dois-pontos leria melhor, em
+rótulo curto seguido de descrição (`ABA 3` mais travessão mais `Algoritmos` virou `ABA 3,
+Algoritmos`). Não é erro e não foi alterado: mexer na regra **R3b** para tratar rótulo curto é
+melhoria da política, e política é decisão do projeto, não de uma passada de limpeza.
+
+### Tempos do construtivo medidos, e a Tabela 3 se reproduziu casa por casa (2026-09-06)
+
+**O item pedia o tempo médio sobre dez sementes e não foi preciso escrever nada para obter.**
+A CLI já isola a medição: `--alns-variante nenhum` desliga o ALNS, `--construtivos` restringe a
+um, e o JSON de run quebra o tempo por etapa. Na `ALG_20232` com a semente 42: parse 0,0068 s,
+expansão 0,0004 s, domínios 0,0092 s, **construtivo 3,1014 s**, exportação 0,4126 s. O campo
+`comparacao_metodos[0].tempo_total_s` é o construtivo puro, sem parse nem exportação, que é
+exatamente o que a tabela do artigo promete.
+
+**Reprodutibilidade: as quatro instâncias conferem com a Tabela 3 publicada.** Dez sementes por
+instância, quarenta execuções, e média, desvio, melhor e pior de função objetivo batem casa por
+casa com o que está no artigo, inclusive o $n = 9$ da `ALG_20241`. Vale como registro: o
+construtivo é determinístico dada a semente, ao contrário do ALNS, cuja trajetória depende da
+ordem de iteração de `set`/`dict`.
+
+**A semente que falha na `ALG_20241` é a 51**, com uma aula não alocada mesmo após o reparo por
+explosão. O artigo dizia "em uma das dez sementes" sem identificar; agora identifica.
+
+**Tempo do construtivo, em segundos:**
+
+| Instância | média | desvio | mín | máx | CV |
+|---|---|---|---|---|---|
+| `ALG_20232` | 3.055 | 0.535 | 2.213 | 3.963 | 17.5\% |
+| `VIX_20232` | 2.578 | 0.421 | 2.143 | 3.392 | 16.3\% |
+| `ALG_20241` | 2.764 | 1.115 | 1.726 | 4.990 | 40.3\% |
+| `VIX_20241` | 2.879 | 0.806 | 2.214 | 4.834 | 28.0\% |
+
+**O artigo subdeclarava o teto, e por um fator de 1,56.** A nota de rodapé dizia que o tempo
+"ficou abaixo de 3,2 s por instância". O máximo real é **4,99 s**, na `ALG_20241`. O 3,19 s
+publicado vinha de uma execução única com a semente 42, que por acaso foi uma das mais rápidas
+daquela instância (2,229 s). Não era erro de conta, era amostra de tamanho um apresentada como
+teto.
+
+**O que mudou no artigo:** a `tab:construtivo` ganhou a coluna $\bar{t}$ (s) com média mais
+desvio por instância, a nota passa a declarar o protocolo (dez sementes, incluindo a
+incompleta, cujo custo de reparo é parte do custo do método) e o máximo observado, e o
+parágrafo identifica a semente 51.
+
+**Ponto de método que fica registrado:** o desvio do tempo é alto, com CV de 16% a 40%, e a
+`ALG_20241` tem o maior justamente por causa da tentativa de reparo por explosão. Medir tempo
+com uma execução, como estava, não sustenta afirmação de teto. É o mesmo erro que a varredura
+de custo por avaliação do irace já havia corrigido em 03/09, quando a comparação inválida entre
+`--check` e execução direta foi substituída pela medição sobre a campanha real.
+
+**Dados brutos** em `outputs/results/tempo_construtivo_fo_gulosa_cpp_20260906.csv`, quarenta
+linhas com instância, semente, tempo, função objetivo e número de aulas não alocadas. É o
+primeiro arquivo em `outputs/results/`, o caminho que o `.gitignore` reserva para resultado
+destinado à dissertação, com `git add -f`.
+
+### Restart ao best global fica fora da versão-base, e travessões em `tests` e `tuning` (2026-09-05)
+
+**1. Restart decidido, não implementado.** O item estava aberto desde julho sem decisão. Ele
+fica **fora da versão-base**, pelo mesmo critério que já excluiu o reheat, o limite de
+destruição decrescente e a penalidade adaptativa: **não consta dos pseudocódigos A1 e A2**
+aprovados com a orientação. A diferença é que os outros três existem no código e estão
+desligados por flag, enquanto o restart nunca foi implementado, então não há o que desligar.
+
+O argumento técnico que o item já trazia fica registrado para a etapa de melhorias, porque ele
+não é trivial: um restart interage com a **decisão D9**. Reiniciar a solução sem reiniciar a
+temperatura é uma coisa; reiniciar as duas muda o significado de $\beta = \rho^{1/I}$, porque
+$I$ deixa de ser um horizonte único e o declínio passa a terminar antes do fim do orçamento em
+cada ciclo. Quem retomar precisa declarar qual das duas escolheu.
+
+Com isso o projeto fica coerente: quatro features adaptativas declaradas fora da versão-base,
+nenhuma pendurada sem decisão.
+
+**2. Travessões: `tests` e `tuning` limpos**, somados ao `Artigo_Dissertacao` de mais cedo. São
+três dos seis diretórios; restam `docs` (420 linhas), `timetable` (277) e `scripts` (102).
+
+O método, que fica registrado para repetir: script com **regra**, não substituição cega.
+Dois-pontos quando o trecho antes do travessão é rótulo (code span, negrito, título, célula de
+tabela), vírgula nos demais, e **meia-risca entre dígitos preservada**, porque intervalo de
+páginas em referência bibliográfica (meia-risca, `U+2013`, entre dois números) é faixa,
+não pausa. Das 73 linhas, a regra acertou 68 e cinco
+foram corrigidas à mão.
+
+**Uma delas era armadilha real:** um `# noqa: BLE001` seguido de travessão e da explicação
+viraria `# noqa: BLE001, falha deve ser visivel`, e o ruff lê a vírgula depois de `noqa:` como
+separador de códigos, o que teria transformado um comentário em diretiva quebrada. Ficou entre
+parênteses. É o argumento concreto contra rodar a varredura em massa nos três diretórios que
+faltam sem revisar o diff.
+
+**Verificado:** suíte completa com `PYTHONHASHSEED=0` antes e depois, 33 passam e 1 `xfail`
+nos dois casos; `bash -n` no `target-runner`; `smoke_test.py` do irace com os mesmos custos de
+antes (9,0 e 11,0 na `toy_UFES`).
+
+**3. Correção de rota.** O item de aleatorizar o `k` afirmava que o espaço de busca "hoje está
+em 8". São **9** desde 04/09. É a mesma classe de divergência auditada no dia anterior, e
+escapou porque o verificador não tinha âncora nessa frase. Corrigido, com o efeito no
+orçamento explicitado (267 experimentos por parâmetro passariam a 240, ainda acima dos 200 da
+regra de bolso), e a frase **ganhou âncora** em `scripts/verificar_consistencia_docs.py`.
+
+### `deepcopy` medido e descartado: o gargalo é reavaliar a FO inteira (2026-09-05)
+
+**A otimização mais citada nas notas antigas do projeto não tem efeito.** O item de otimizar o
+`deepcopy` com backup preguiçoso vinha da lista de julho e nunca havia sido medido. Ele próprio
+previa o critério de encerramento: *"se o `deepcopy` não aparecer no topo do perfil, o item se
+fecha sem código"*. Medido com `tuning/irace/bin/profile_alns.py` na `VIX_20232`, 20 iterações,
+semente 42 e `PYTHONHASHSEED=0`: **0,3% do tempo**, 0,098 s em 60.099 chamadas. Fecha.
+
+**O que a medição apontou no lugar.** O reparo consome **98,1%** do tempo da iteração, número
+consistente com os 98,5% do profiling de 01/09, e o custo está na **reavaliação completa da
+grade**: 12.839 chamadas de `avaliar_soft` em 20 iterações, ou **642 avaliações completas da FO
+por iteração**. Tempo próprio sobre 29,93 s totais:
+
+| Função | `tottime` | % | Chamadas |
+|---|---|---|---|
+| `sobrecarga_professor` | 6,64 s | **22,2%** | 12.839 |
+| `checar_hard` | 2,76 s | 9,2% | 9.172 |
+| `compactacao_curriculo` | 2,58 s | 8,6% | 12.839 |
+| `janelas_professor_v3` | 2,58 s | 8,6% | 12.839 |
+| `estabilidade_horario` | 2,28 s | 7,6% | 12.839 |
+| `estabilidade_sala` | 1,30 s | 4,4% | 12.839 |
+
+As seis funções de avaliação somam **53%** do tempo total. O item foi substituído por
+"avaliação incremental da FO em `_custo_insercao_alns`", **reclassificado de `[BAIXA]` para
+`[ALTA]`**: a velocidade do solver é o teto de todo o resto, é ela que fixa o orçamento por
+avaliação, que impede a seleção reativa de operar no regime sintonizado e que faz a campanha
+custar 73 h.
+
+**Ressalva do método, declarada:** 20 iterações numa instância medem a distribuição relativa do
+tempo, que estabiliza rápido, e não o custo absoluto. Repetir na `ALG_20232` antes de otimizar,
+porque ela tem só o turno noturno e o perfil pode diferir.
+
+**Travessões: `Artigo_Dissertacao` limpo, e o levantamento do resto.** São 872 linhas com `—`
+ou `–` no repositório, em `docs` (420), `timetable` (277), `scripts` (102), `tuning` (49),
+`tests` (24) e `Artigo_Dissertacao` (10). As 10 do artigo foram corrigidas, e o achado é que
+estavam **todas** em comentário LaTeX e no `README.md` dos pseudocódigos: nenhuma no texto
+compilado. O material que sai do projeto já estava correto. O restante fica para varredura por
+diretório, com diff revisado, porque cada ocorrência pede uma escolha diferente e substituição
+cega quebra travessão dentro de string e em citação de fonte externa.
+
+### Higiene: artefatos gerados saem do índice, e `self.nomes` vira `self.operadores` (2026-09-05)
+
+**1. Treze arquivos gerados estavam versionados sem que ninguém os tivesse editado.** Doze CSV
+de eficiência por operador (`outputs/analises/{destrutivos,reparos}/`, seis instâncias × dois
+tipos) e o `outputs/config_snapshot_ultimo.json` estavam no índice do git apesar das regras do
+`.gitignore`, porque **ignore não desrastreia arquivo que já está no índice**. O efeito prático
+era ruído permanente: apareciam como "modificados" em todo `git status` depois de qualquer
+execução do pipeline, e entravam em commits por arrasto. Aconteceu neste mesmo dia, no commit
+da triagem de sensibilidade.
+
+Retirados do índice com `git rm --cached`; **os arquivos seguem no disco**. O `.gitignore`
+ganhou `outputs/analises/` e `outputs/config_snapshot_ultimo.json`, com o motivo registrado no
+próprio arquivo. Os dois `.gitkeep` que dão o esqueleto de `outputs/tuning/irace/` continuam
+rastreados.
+
+**O que NÃO muda:** os caminhos seguem sendo a fonte canônica de consulta local, como declaram
+`docs/alns.md` e `docs/roteiro_dissertacao.md`. O que deixou de existir é a versão congelada de
+cada arquivo no git, que ninguém consultava e que mudava a cada rodada. Resultado que vá para a
+dissertação entra por `outputs/results/` com `git add -f`, princípio já declarado no topo do
+`.gitignore`.
+
+**2. `self.nomes` renomeado para `self.operadores`** em
+`timetable/solver/selecao/selecao_reativa.py`, alinhando o código ao $\mathcal{O}$ do texto e
+dos pseudocódigos. O item original suspeitava de colisão com o nome do conjunto de aulas
+removidas; a conferência mostrou que a colisão não existe, e sobrou só o alinhamento de
+notação. Dezessete ocorrências do atributo, mais a assinatura, a guarda de lista vazia e a
+construção.
+
+**Verificado, e o ponto aqui é que renomeação em solver estocástico exige prova, não
+confiança:**
+
+- suíte completa com `PYTHONHASHSEED=0` antes e depois, resultado idêntico: 33 passam, 1
+  `xfail`. Inclui os dois testes de regressão **bit-a-bit**, que comparam FO e número de
+  iterações contra oráculo fixo, então a trajetória da busca não mudou;
+- `smoke_test.py` do irace pelo caminho de produção, com os mesmos custos das duas
+  configurações de antes da mudança (9,0 e 11,0 na `toy_UFES`);
+- nenhuma referência a `.nomes` fora do arquivo, em `timetable`, `scripts`, `tuning`, `tests`,
+  `legacy` e `notebooks`; a instanciação em `alns.py` é posicional, então a troca do nome do
+  parâmetro não alcança o chamador.
 
 ### Auditoria de consistência: 25 divergências entre documentação e código (2026-09-05)
 
@@ -1781,10 +2845,106 @@ números e o que foi alterado no código.
 
 **Nota de rastreabilidade.** As decisões de 2026-09-01 (orçamento por iterações, saída de
 `selecao_reativa_b`, `selecao_reativa_delta`, `temperatura_inicial_modo` e
-`temperatura_inicial` do espaço de busca) estão documentadas **apenas** nos comentários de
-`parameters.txt`, `scenario.txt` e `target_runner.py`, e não têm entrada neste arquivo. As
-justificativas ali são completas e com números medidos; falta a entrada no registro
-histórico.
+`temperatura_inicial` do espaço de busca) estavam documentadas **apenas** nos comentários de
+`parameters.txt`, `scenario.txt` e `target_runner.py`. **Lacuna fechada em 2026-09-06** pela
+entrada retroativa "Registro retroativo: as decisões de 2026-09-01 e a queda de
+`maxExperiments`", que traz as justificativas com os números medidos, na posição cronológica de
+01/09.
+
+### Registro retroativo: as decisões de 2026-09-01 e a queda de `maxExperiments` (2026-09-01)
+
+> **Entrada escrita em 2026-09-06**, para fechar a lacuna que a "Nota de rastreabilidade" da
+> entrada de 02/09 já reconhecia. Todo número abaixo vem dos comentários de `scenario.txt`,
+> `parameters.txt` e `default.txt`, que são a fonte que sobreviveu. Nada foi reconstruído de
+> memória, e o que não tem fonte está declarado como tal.
+
+**1. A unidade do orçamento passou de tempo para iterações**, 100 por avaliação, revertendo a
+D2. Motivo: com orçamento em tempo, configurações caras executam menos iterações dentro do
+mesmo `tempo_max_s`, e a degradação não é uniforme entre configurações, o que enviesa o racing.
+Com orçamento em iterações, todas executam o mesmo número de iterações.
+
+A contrapartida foi declarada no mesmo dia e medida depois, em 02/09: o custo por avaliação
+varia por um **fator de 13** entre os cantos do espaço, de 13 s a 168 s na `VIX_20232` com a
+mesma semente. Orçamento em iterações iguala **iterações**, não **trabalho**.
+
+**2. `selecao_reativa_b` e `selecao_reativa_delta` saíram do espaço de busca.** O recálculo das
+probabilidades roda em `iteracao % B == 0`, então são `floor(I/B)` recálculos. Com $I = 100$,
+$B = 100$ e 16 operadores de destruição, o mecanismo faz 6,3 amostras por operador mas **um
+único recálculo**, na última iteração. Valores menores de $B$ dariam mais recálculos com uma ou
+duas amostras por operador, que é ruído amplificado, não adaptação. Não existe $B$ que opere
+nesse orçamento com 27 operadores, e não se sintoniza o que não pode operar no orçamento em que
+se mede. Os dois ficaram fixados pelos wrappers nos defaults do projeto, 100 e 2,0.
+
+O histórico que motivou a saída: até 31/08 o domínio de $B$ era $(25, 400)$, e o piloto de
+25/08 rodou com `tempo_max_s = 10`, ou seja 10 a 16 iterações por avaliação. **Nenhuma das 600
+avaliações recalculou nada**, e os valores de $B$ nas cinco elites, de 45 a 381, eram ruído
+puro. O `selecao_reativa_delta` voltou ao espaço em 04/09, quando o orçamento subiu para 200
+iterações; o $B$ segue fora.
+
+**3. `temperatura_inicial_modo` e `temperatura_inicial` saíram, com o modo fixado em `auto`.**
+O modo `fixo` usa $T_0$ literal, e as duas instâncias de treino têm função objetivo inicial
+separadas por quase duas ordens de grandeza: medido com `fo_gulosa_cpp` sob o protocolo do
+`target_runner`, $f(s_0)$ vale 19 na `VIX_20232` e 1790 na `ALG_20232`, um fator de 94. Como o
+critério de aceitação é $P = \exp(-\Delta/T)$ e $\Delta$ escala com a função objetivo, no
+domínio antigo de $(0{,}5;\ 50)$ o valor 50 é mais de três vezes a função objetivo inteira da
+`VIX` (aceita qualquer piora, o SA vira passeio aleatório) e 0,5 é 0,036% da da `ALG` (rejeita
+quase tudo, o SA vira busca gulosa). **Não existe valor único naquele domínio que sirva às
+duas.** O modo `auto` deriva $T_0 = -X f(s_0)/\ln(0{,}5)$ e resolve por construção: os $T_0$
+efetivos medidos são 1,3706 e 129,12.
+
+Ganho secundário: sem condicional no espaço, `fracao_piora_inicial` passou a ser exercitada em
+**todas** as avaliações, e não em cerca de metade. Era, junto com `temperatura_inicial`, o
+parâmetro pior amostrado do espaço.
+
+**O que se perdeu, e vale declarar:** o modo `fixo` era a via clássica do SA e serviria como
+controle experimental. Como as duas instâncias diferem por 94x, esse controle nunca teria
+chance no racing; se o resultado for necessário na dissertação, ele sai de uma comparação
+própria, com orçamento igual, não do racing.
+
+**Efeito na contagem:** o espaço caiu de 13 para **9 parâmetros**, e o piso da regra de bolso
+de 200 por parâmetro caiu de 2600 para 1800 avaliações. Nenhum parâmetro condicional restou.
+
+**4. `maxExperiments` caiu de 3600 para 1200, em duas etapas no mesmo dia**, e esta é a segunda
+lacuna que a entrada fecha. A cadeia, com o custo por avaliação em cada ponto:
+
+| Etapa | `maxExperiments` | Custo por avaliação | Parede-alvo | Base do número |
+|---|---|---|---|---|
+| até 31/08 | 3600 | 65 s estimado | 16,3 h com `parallel = 4` | estimativa que nunca se confirmou |
+| 01/09, manhã | 1700 | 70 s, sendo 10 s de overhead medido no piloto de 25/08 | 6 h com `parallel = 6` | overhead medido, tempo por iteração estimado |
+| 01/09, 07:50 | 1200 | ~200 s | 12 h | `--check` da campanha na `VIX_20232`: 305,987 s, 317,717 s e 199,248 s, ou ~2,7 s por iteração |
+
+A correção das 07:50 é o ponto que merece registro: a estimativa anterior **errava por um fator
+de três**, porque vinha do `bin/medir_paralelismo.py` rodado só na `ALG_20232`, onde a iteração
+custa cerca de 1,0 s com 6 processos. O `--check` na `VIX_20232` mediu 2,7 s por iteração.
+
+**Por que a instância menor é a mais lenta**, e isso vale para dimensionar qualquer campanha
+futura: a `ALG_20232` tem 94 aulas e **só o turno noturno**; a `VIX_20232` tem 65 aulas mas
+turno matutino **e** noturno. Mais turnos significam mais períodos no domínio de cada aula,
+mais posições candidatas por inserção, e o reparo é onde vai 98,5% do tempo da iteração. **O
+que pesa é o tamanho do domínio, não o número de aulas.** Medir custo em uma instância só não
+serve para dimensionar campanha.
+
+A escolha de 12 h com 1200 em vez de 6 h com cerca de 520 foi deliberada: com 520 experimentos
+seriam 47 por parâmetro, e o racing eliminaria candidata boa por falta de replicação. 1200 dá
+109 por parâmetro, ainda abaixo dos 200 da regra de bolso, e isso foi declarado. Em 03/09
+`maxExperiments` subiu para 2400, com o orçamento por avaliação em 200 iterações.
+
+**5. A decisão D4, "onde executar as rodadas", registrada agora pelo que vigora.** O
+`decisoes.md` classifica a D4 como **não localizada**: o tema aparece apenas na lista em prosa
+da versão de 26/08 do `decisoes_abertas.md`, e o mais próximo de um registro é o rótulo
+"(máquina do usuário, Windows)" no bloco 1 da ordem de execução daquela versão. **A data exata
+não é atestável**, é 25 ou 26/08.
+
+O que vigora, e é o ambiente declarado do experimento: as rodadas executam na máquina Windows
+do autor, processador Intel Core i5-1334U, 16 GB de RAM, Windows 11 e Python 3.11, com
+`parallel = 6` e `PYTHONHASHSEED = 0`. A consequência metodológica está registrada em outras
+entradas e se repete aqui porque é a razão de a decisão importar: toda medição de tempo do
+projeto é válida **para esse ambiente**, e a comparação de configurações exige mesmo hardware,
+o que essa decisão garante ao custo de não haver execução em cluster nem paralelismo além de 6
+processos.
+
+**Regra que fica**, e que a D9 já seguiu: a entrada que fecha uma decisão leva o identificador
+no título. Custa quatro caracteres e evita esta reconstrução.
 
 ### Migração do cenário para o irace 4.x, e cinco defeitos que ela revelou (2026-08-26)
 
@@ -2176,7 +3336,7 @@ coerência entre texto e código, optou-se pela segunda.
 no argumento semântico, que é o de não penalizar o isolamento inevitável do dia de aula
 única, e no contraste conceitual com V1, que confunde bloco compacto com aula solta ao
 medir apenas o vão. Os números da comparação empírica das três variantes continuam
-registrados neste arquivo, na entrada "Janelas do professor — variantes V1, V2, V3", e a
+registrados neste arquivo, na entrada "Janelas do professor: variantes V1, V2, V3", e a
 tabela pode ser reconstruída se a banca pedir.
 
 **Números regerados** (semente 42, formulação V3, ALNS desligado, todas as instâncias
@@ -2209,7 +3369,7 @@ somente a coluna de tempo.
 
 ---
 
-### Espaço de busca do irace — features desligadas saem do tuning (2026-08-25)
+### Espaço de busca do irace: features desligadas saem do tuning (2026-08-25)
 
 **Decisão.** Os 5 parâmetros que ativavam o **limite de destruição decrescente**
 (`destroy_limit_decrescente`, `destroy_pct_inicial`, `destroy_delta`) e a
@@ -2242,7 +3402,7 @@ definitivo depende da decisão de orçamento, ainda aberta.
 
 **O que NÃO se perdeu.** As duas features seguem implementadas e testadas. Podem
 virar experimento próprio na etapa de melhorias, comparadas contra a versão-base
-sob orçamento igual — a mesma decisão já tomada para o reheat e para o
+sob orçamento igual: a mesma decisão já tomada para o reheat e para o
 resfriamento adaptativo. Reativá-las no tuning exige reativá-las antes no
 pseudocódigo e no texto.
 
@@ -2268,7 +3428,7 @@ do R: `run_irace.sh alns_proposto --check`.
 
 ---
 
-### Conjuntos de treino e teste do irace — separação temporal (2026-08-25)
+### Conjuntos de treino e teste do irace: separação temporal (2026-08-25)
 
 **Decisão.** `train.txt` passa a ter **ALG_20232 e VIX_20232** (6 repetições cada,
 12 pares instância-semente). `ALG_20241` saiu do treino e foi para o `test.txt`,
@@ -2295,7 +3455,7 @@ Rodar os construtivos nela antes da campanha.
 
 ---
 
-### Escopo da versão-base — método único, campanha única (2026-08-13)
+### Escopo da versão-base: método único, campanha única (2026-08-13)
 
 **Decisão.** A **seleção reativa de operadores** é o método da versão-base da
 dissertação, e a versão-base trabalha **só com ela**. `roleta_pesos` e
@@ -2304,12 +3464,12 @@ executados nem sintonizados** por enquanto.
 
 **Por quê.** A decisão técnica já tinha sido tomada em 2026-08-12
 (`SELECAO_OPERADOR = "selecao_reativa"`), mas parte da documentação continuava
-descrevendo `roleta_pesos` como padrão — `README.md`, `docs/alns.md`,
+descrevendo `roleta_pesos` como padrão: `README.md`, `docs/alns.md`,
 `docs/CONTINUACAO_PROJETO.md`, `docs/roteiro_dissertacao.md`,
 `scripts/gerar_catalogo_alns.py` e o docstring de
 `timetable/solver/selecao/__init__.py`. Uma contradição entre o código e o texto
 é exatamente o tipo de coisa que reaparece como pergunta na banca; a passada de
-hoje eliminou a divergência. **Nenhum comportamento do solver mudou** — as
+hoje eliminou a divergência. **Nenhum comportamento do solver mudou**: as
 alterações são de documentação, docstrings e comentários.
 
 **Consequências registradas:**
@@ -2317,12 +3477,12 @@ alterações são de documentação, docstrings e comentários.
 1. **irace com um único modo.** `selecao_operador` fica fora do espaço de busca
    (já estava, via `target-runner`); a decisão passa de "a decidir" a fechada em
    `docs/divergencias_codigo_vs_pseudocodigo.md`. O irace sintoniza os
-   parâmetros de um algoritmo fixo — não escolhe o método.
+   parâmetros de um algoritmo fixo: não escolhe o método.
 2. **Comparativo dos 3 modos: ADIADO.** O protocolo (mesmo tempo, mesmas
    sementes, `uniforme` como baseline, Friedman + pós-teste, uma campanha irace
    por modo se houver tuning) foi preservado em
    `docs/comparacao_modos_selecao.md` para poder ser retomado sem redesenho.
-   Motivo do adiamento: escopo — não é falta de mérito do experimento.
+   Motivo do adiamento: escopo, não é falta de mérito do experimento.
 3. **Orçamento de tempo ainda em aberto.** O `tempo_max_s` baixo em uso
    (60 s/rodada no irace) é **provisório**, só para validar o encanamento. O
    valor oficial será definido depois, ciente de que ALG_20232 bateu o teto de
@@ -2331,7 +3491,7 @@ alterações são de documentação, docstrings e comentários.
    (bloqueada pelo dado de salas/laboratórios). Experimentos sobre as 5
    instâncias do COMP-UFES.
 
-### Higiene — PDF didático aposentado e fim de linha normalizado (2026-08-13)
+### Higiene: PDF didático aposentado e fim de linha normalizado (2026-08-13)
 
 **1. `scripts/gerar_pdf_alns.py` → `legacy/gerar_pdf_alns/`.** O documento tinha
 tabelas digitadas à mão, sem vínculo com `DESTROY_OPS_DISPONIVEIS`, e
@@ -2340,7 +3500,7 @@ seleção, os cinco mecanismos de Kiefer como ativos, "9 reparos" no texto com 7
 na tabela e "17 destrutivos" com 16 listados. Antes de arquivar, os números
 foram corrigidos (16 / 5 / 11) e a capa recebeu aviso de documento congelado,
 para que uma geração futura não produza um PDF factualmente errado. A prosa das
-seções 1, 3 e 4 **não** foi reescrita — era exatamente esse trabalho que
+seções 1, 3 e 4 **não** foi reescrita: era exatamente esse trabalho que
 motivou a aposentadoria. Fontes canônicas: `docs/alns.md` (mecânica) e
 `scripts/gerar_catalogo_alns.py` (catálogo gerado do código).
 
@@ -2350,9 +3510,9 @@ com 21 linhas trocadas por 21 sem mudança de conteúdo, e o
 `snapshots_construcao.json` com 151 mil. `* text=auto` faz o git guardar sempre
 LF no repositório; `*.sh` e `tuning/irace/target-runner` ficam com `eol=lf`
 explícito por serem executados via bash. Falta rodar `git add --renormalize .`
-em commit isolado — o arquivo sozinho não afeta o que já está no índice.
+em commit isolado: o arquivo sozinho não afeta o que já está no índice.
 
-### Terminologia — "Explosão" adotada como nome canônico (2026-08-13)
+### Terminologia: "Explosão" adotada como nome canônico (2026-08-13)
 
 **Decisão.** O reparo por deslocamento em cascata chama-se **Explosão**, em
 código **e** em texto. "Cadeia de ejeção" deixa de ser o termo formal do
@@ -2363,7 +3523,7 @@ trabalho.
 ocorrências em `construtivo.py`), enquanto o artigo e os docs usavam "cadeia de
 ejeção". Manter os dois é o tipo de divergência que vira pergunta na banca.
 Entre unificar no termo do código ou no termo da literatura, optou-se pelo do
-código: **nenhuma linha de código mudou** — a alteração é inteiramente textual,
+código: **nenhuma linha de código mudou**, a alteração é inteiramente textual,
 sem risco de regressão, e sem tocar no `config_snapshot` (a chave
 `PARAMETROS_EXPLOSAO` continua idêntica, então snapshots antigos seguem
 comparáveis).
@@ -2375,12 +3535,12 @@ prosa do A3 (`tabela_horario.tex`); resumo e palavras-chave da dissertação; A2
 `Artigo_Dissertacao/pseudocodigos/README.md`; comentário de cabeçalho em
 `timetable/solver/config.py`.
 
-**O vínculo com a literatura foi preservado de propósito em três pontos** — a
+**O vínculo com a literatura foi preservado de propósito em três pontos:** a
 técnica é conhecida como *ejection chain* e abandonar a expressão isolaria o
 trabalho da sua própria bibliografia:
 
 1. *Abstract* e *keywords* em inglês (A3 e dissertação) mantêm
-   "ejection chain(s)" — é o termo internacional pelo qual o método é indexado.
+   "ejection chain(s)": é o termo internacional pelo qual o método é indexado.
 2. A primeira menção no corpo do A3 e a definição na seção do reparo trazem
    "denominação adotada neste trabalho para a *cadeia de ejeção*
    \citep{rego:98,glover:96}".
@@ -2388,16 +3548,16 @@ trabalho da sua própria bibliografia:
    `.bib`.
 
 **Nota:** entradas anteriores a esta data neste arquivo usam o termo antigo e
-**não** foram reescritas — são registro datado, não documentação viva.
+**não** foram reescritas, são registro datado, não documentação viva.
 
-### Notação — colisão de símbolos resolvida nos pseudocódigos (2026-08-13)
+### Notação: colisão de símbolos resolvida nos pseudocódigos (2026-08-13)
 
 **Decisão.** `δ` passa a designar **exclusivamente** o expoente de
 intensificação da seleção reativa (`qᵢ=(1/Mᵢ)^δ`), em A1, A2 e A3.
 
 **Por quê `δ` ficou com a seleção reativa e não com a cadeia de ejeção:** é o
 mecanismo central da dissertação e o símbolo nomeia o parâmetro
-`selecao_reativa_delta` no código — trocá-lo obrigaria a renomear código para
+`selecao_reativa_delta` no código, trocá-lo obrigaria a renomear código para
 resolver um problema de texto. A profundidade da cadeia de ejeção só existe no
 A3 e não tem contraparte de mesmo nome no código.
 
@@ -2411,19 +3571,19 @@ A3 e não tem contraparte de mesmo nome no código.
 
 O terceiro renome resolve uma **segunda colisão** encontrada na mesma passada:
 `λ` já designa a fração de destruição do ALNS (`fracao_destroy = 0,18`) em A2 e
-A3 — dois significados para o mesmo símbolo no mesmo documento.
+A3, dois significados para o mesmo símbolo no mesmo documento.
 
 **Verificado na mesma passada (nenhuma ação necessária):**
 
 - **Reheat:** A1 o omite de propósito e o A2 o lista entre as features de Kiefer
-  *desligadas na versão-base* — coerente com `reheat_ativo=False`. A divergência
+  *desligadas na versão-base*, coerente com `reheat_ativo=False`. A divergência
   apontada em `PENDENCIAS.md` §4 já tinha morrido na reescrita do A2 (12/08).
 - **Tamanho da destruição `k`:** o A2 usa `k ← min(|s|, max(k_min, ⌊|s|·λ⌉))`,
   idêntico ao A1 e ao código (`destroy_limit_decrescente=False`). O sorteio em
   `[k_min, n_max(i)]` não consta mais do A2.
 - **`runner.py.bkp_*`:** nada rastreado no git; a pendência era fantasma.
 
-### ALNS — seleção reativa promovida a mecanismo padrão e `k` por fração (2026-08-12)
+### ALNS: seleção reativa promovida a mecanismo padrão e `k` por fração (2026-08-12)
 
 **Contexto:** continuação da auditoria código × pseudocódigo A1 (registro
 completo em `docs/divergencias_codigo_vs_pseudocodigo.md`). Dois pontos
@@ -2433,7 +3593,7 @@ resolvidos, ambos no padrão "versão simples primeiro, melhoria preservada".
 `docs/divergencias_pseudocodigos.md`).
 
 O pseudocódigo aprovado monta o laço do ALNS inteiro em torno das distribuições
-`P^D`/`P^R` da `SelecaoReativa`, tratando-a como *o* mecanismo — não como um modo
+`P^D`/`P^R` da `SelecaoReativa`, tratando-a como *o* mecanismo: não como um modo
 opcional. O código tinha `SELECAO_OPERADOR = "roleta_pesos"` (Ropke & Pisinger),
 e a reativa só rodava sob `selecao_operador="selecao_reativa"`.
 
@@ -2446,7 +3606,7 @@ rodada de 575 iterações, `SelecaoReativa.escolher()` foi chamada 1150 vezes
 **1g. Pesos Ropke & Pisinger só no modo "roleta_pesos"; exports corrigidos**
 (item 6; ponto P3).
 
-**A1:** um único mecanismo adaptativo — as distribuições `P^D`/`P^R`.
+**A1:** um único mecanismo adaptativo, as distribuições `P^D`/`P^R`.
 
 **Código antes:** mesmo com a seleção reativa no comando, o laço computava a
 cada iteração recompensas σ₁/σ₂/σ₃, segmentos, hashes de ineditismo e
@@ -2454,16 +3614,16 @@ normalização de pesos por tempo. Os pesos resultantes **nunca eram
 consultados** para escolher operador.
 
 **Medido antes de decidir** (toy_UFES, 300 iterações fixas, mediana de 3):
-6,770 s com a maquinaria ligada × 6,807 s desligada — diferença de 0,5%, dentro
+6,770 s com a maquinaria ligada × 6,807 s desligada, diferença de 0,5%, dentro
 do ruído, com trajetória idêntica. **Era inofensivo para a busca.**
 
 **O problema real era o relatório.** Os pesos alimentavam a coluna `peso_final`
-dos CSVs de análise — um número que já não influenciava nada, mas era o único
+dos CSVs de análise: um número que já não influenciava nada, mas era o único
 indicador por operador exportado. Enquanto isso,
 `SelecaoReativa.snapshot_probabilidades()` existia e **nunca era chamado**: a
 grandeza que de fato governa a busca (`P_i`) não aparecia em lugar nenhum.
 
-**Decisão — BASE + MELHORIA.**
+**Decisão: BASE + MELHORIA.**
 
 1. A maquinaria de pesos só roda quando `selecao_operador == "roleta_pesos"`
    (variável `pesos_rp_ativos`). Sem parâmetro novo: o acoplamento é automático
@@ -2474,26 +3634,26 @@ grandeza que de fato governa a busca (`P_i`) não aparecia em lugar nenhum.
 
 | Coluna | Significado | Direção |
 |---|---|---|
-| `prob_selecao` | `P_i` final — probabilidade de sorteio | maior = melhor |
-| `fo_media_selecao` | `M_i` acumulado — FO média com o operador | **menor = melhor** |
-| `peso_final` | peso R&P — só significativo em `roleta_pesos` | (constante fora dele) |
+| `prob_selecao` | `P_i` final, probabilidade de sorteio | maior = melhor |
+| `fo_media_selecao` | `M_i` acumulado, FO média com o operador | **menor = melhor** |
+| `peso_final` | peso R&P, só significativo em `roleta_pesos` | (constante fora dele) |
 
-`M_i` usa acumuladores próprios, não o histórico do segmento — este é zerado a
+`M_i` usa acumuladores próprios, não o histórico do segmento: este é zerado a
 cada `B` iterações por `atualizar()`.
 
 **Verificado:** `Σ P_i = 1,000000`, `M_i` preenchido, `peso_final = 1,0` para
-todos (valor inicial) — os pesos não são mais atualizados. Oráculo inalterado
+todos (valor inicial), os pesos não são mais atualizados. Oráculo inalterado
 (151 iterações), como esperado.
 
 **Efeito no irace.** Com os pesos inertes na configuração-base, **11 parâmetros**
 (`reaction_factor`, `tamanho_segmento`, `peso_minimo`,
 `normalizar_pesos_por_tempo`, `usar_scores_kiefer`, `sigma1..3`, `reward_*`)
 passaram a ser condicionados a `selecao_operador == "roleta_pesos"` no
-`parameters.txt`. Sem isso, o irace gastaria orçamento sintonizando ruído — para
+`parameters.txt`. Sem isso, o irace gastaria orçamento sintonizando ruído: para
 qualquer valor desses parâmetros a FO seria idêntica, e o racing não teria como
 distingui-los. A configuração-base tem agora **16 parâmetros ativos** (de 34).
 
-**1f. Reheat desligado — não faz parte da versão-base** (ponto P4).
+**1f. Reheat desligado: não faz parte da versão-base** (ponto P4).
 
 **Pseudocódigo:** omite o reheat **de propósito** e declara isso nas notas
 ("melhoria futura"). Não é divergência silenciosa: é escolha registrada.
@@ -2506,12 +3666,12 @@ e `iters = 1500` faria o gatilho cair, no melhor caso, na última iteração.
 Medido em toy_UFES: **830 iterações executadas, 0 reheats**. Ou seja, código e
 pseudocódigo concordavam **por acidente**.
 
-**Decisão — MELHORIA.** `reheat_ativo = False`. Agora concordam por decisão, e
+**Decisão: MELHORIA.** `reheat_ativo = False`. Agora concordam por decisão, e
 o `Reheater` nem chega a ser instanciado (verificado). O mecanismo permanece
 implementado em `alns_features.py::Reheater`.
 
 **Para reativar:** `reheat_iters` precisa ser **menor** que
-`max_iters_sem_melhoria` (ex.: 150–300 contra 500), senão o gatilho continua
+`max_iters_sem_melhoria` (ex.: 150-300 contra 500), senão o gatilho continua
 inalcançável. Essa condição virou asserção no teste-guarda, que dispara se
 alguém religar o reheat com valores incoerentes.
 
@@ -2526,11 +3686,11 @@ seguem implementadas e ativáveis para o capítulo de melhorias. Guarda única:
 
 **Pseudocódigo:** trata `f = softs + penalidade não alocada` como função fixa.
 
-**Código até aqui:** `penalidade_adaptativa = True` — a penalidade se
+**Código até aqui:** `penalidade_adaptativa = True`, a penalidade se
 autorregulava a cada iteração aceita (`p·α` se inviável, `p/α` se viável),
 conforme Kiefer (2017, Sec. 3.1.5).
 
-**O motivo de desligar não é só fidelidade ao texto — a feature não funciona
+**O motivo de desligar não é só fidelidade ao texto, a feature não funciona
 neste orçamento, e produzia soluções finais incompletas.** Medido em ALG_20232
 (`fo_gulosa_cpp`, seed 42):
 
@@ -2540,7 +3700,7 @@ neste orçamento, e produzia soluções finais incompletas.** Medido em ALG_2023
    O α é calibrado para as ~60.000 iterações do artigo; aqui rodamos dezenas a
    centenas. Na prática era uma penalidade constante baixa disfarçada de
    adaptativa.
-2. **E o valor é baixo demais.** 17,4 é ~1% da FO soft (~1.600) — deixar uma
+2. **E o valor é baixo demais.** 17,4 é ~1% da FO soft (~1.600): deixar uma
    aula fora quase sempre compensava.
 3. **Consequência concreta:**
 
@@ -2551,26 +3711,26 @@ neste orçamento, e produzia soluções finais incompletas.** Medido em ALG_2023
 | ALNS, penalidade constante = 1000 | 1475,0 | **0** |
 
 O ALNS **recebia grade completa e devolvia incompleta** como "melhor solução".
-A FO 1405 era ilusória — grade com 3 aulas a menos não é comparável com uma
+A FO 1405 era ilusória: grade com 3 aulas a menos não é comparável com uma
 completa. Após a mudança, verificado: ALG_20232 volta a **0 não alocadas**.
 
-**Decisão — BASE + MELHORIA.** `penalidade_adaptativa = False`;
+**Decisão: BASE + MELHORIA.** `penalidade_adaptativa = False`;
 `penalidade_nao_alocada = 1000` passa a ser a penalidade efetiva, valor que
 domina a FO soft das instâncias do projeto e garante ordenação lexicográfica
 (grade completa sempre vence incompleta). A penalidade adaptativa permanece
-implementada e ativável — com a ressalva documentada de que `p_inicial` e `α`
-precisam ser recalibrados ao porte do projeto (α ≈ 1,05–1,10 daria movimento em
+implementada e ativável: com a ressalva documentada de que `p_inicial` e `α`
+precisam ser recalibrados ao porte do projeto (α ≈ 1,05-1,10 daria movimento em
 centenas de iterações).
 
 **Interação com o item 4:** com multa de ~17, a FO penalizada era quase igual à
 soft e a seleção reativa continuava praticamente cega a reparos que falham. Com
 1000, a correção do item 4 passa a ter efeito real. Os dois se reforçam.
 
-**Impacto no oráculo: nenhum (151 iterações, FO 5,0)** — na toy_UFES nenhuma
+**Impacto no oráculo: nenhum (151 iterações, FO 5,0)** na toy_UFES nenhuma
 candidata tem aula fora, então a penalidade nunca entra na conta. Guarda
 dedicada: `test_penalidade_constante_e_domina_a_fo_soft`.
 
-**Resultados já salvos:** varridos os 5 run logs em `outputs/logs/runs/` —
+**Resultados já salvos:** varridos os 5 run logs em `outputs/logs/runs/`:
 **nenhum** registra aulas não alocadas pós-ALNS. As execuções arquivadas não
 foram afetadas por este defeito.
 
@@ -2579,17 +3739,17 @@ foram afetadas por este defeito.
 **Pseudocódigo (Alg. 1, linha 15):** `P^D.Registrar(d, f(s'))`, com a nota de
 parâmetros definindo `f` como *"softs + penalidade não alocada"*.
 
-**Código até aqui:** registrava `aval_candidata.objetivo` — **somente os
+**Código até aqui:** registrava `aval_candidata.objetivo`, **somente os
 softs**. Já a aceitação usava `score_candidata` = `objetivo + penalidade ×
 não_alocadas`. Duas contas diferentes para a mesma solução.
 
 **O defeito:** uma solução com aulas fora tem *menos* violações soft e,
 portanto, FO soft *menor*. Um reparo que **falha** em reinserir aparecia como
-bom para a seleção reativa e ganhava probabilidade — e essa distribuição é o
+bom para a seleção reativa e ganhava probabilidade, e essa distribuição é o
 mecanismo de seleção da versão-base desde a decisão (a) acima, ou seja, o viés
 atingia o coração do método.
 
-**Decisão — BASE.** Passa a registrar `score_candidata`. O cálculo do score foi
+**Decisão: BASE.** Passa a registrar `score_candidata`. O cálculo do score foi
 movido para **antes** do bloco de registro (era feito depois).
 
 **Evidência medida** (ALG_20232, `fo_gulosa_cpp`, seed 42):
@@ -2603,28 +3763,28 @@ movido para **antes** do bloco de registro (era feito depois).
 | penalidade **adaptativa** (default) | 30,3 | não |
 | penalidade **constante = 1000** | **800,0** | **sim** |
 
-A penalidade adaptativa parte de `f(s₀)/n_aulas` ≈ 16, não de 1000 — por isso a
+A penalidade adaptativa parte de `f(s₀)/n_aulas` ≈ 16, não de 1000: por isso a
 distorção **hoje** é pequena. Mas os itens 4 e 5 são **acoplados**: desligar a
 penalidade adaptativa (direção natural do item 5, já que o pseudocódigo trata
 `f` como fixa) levaria o gap a 800 e reordenaria os operadores. Corrigir o 4
 antes fecha essa porta.
 
-**Impacto no oráculo: NENHUM — 151 iterações, FO 5,0.** Motivo verificado: na
+**Impacto no oráculo: NENHUM: 151 iterações, FO 5,0.** Motivo verificado: na
 toy_UFES toda candidata é completa (`n_inviaveis_geradas = 0`), então
 `f == FO soft` e a trajetória é idêntica. A mudança só se manifesta em
-instâncias onde o reparo falha — em ALG_20232, 13 candidatas incompletas em 27
+instâncias onde o reparo falha: em ALG_20232, 13 candidatas incompletas em 27
 iterações.
 
 Como o oráculo não cobre esta mudança, foi adicionada a guarda
 `tests/test_solver_interface.py::test_selecao_reativa_registra_fo_penalizada`.
 
-**1c. `pendentes` renomeado — e a premissa do ponto P8 corrigida.**
+**1c. `pendentes` renomeado: e a premissa do ponto P8 corrigida.**
 
 O ponto P8 de `docs/divergencias_pseudocodigos.md` pedia renomear `pendentes` →
 `aulas_nao_alocadas` no código, para alinhar ao símbolo `𝒰` adotado no
 pseudocódigo A1. A auditoria mostrou que **a premissa estava errada**:
 
-- `_ids_nao_alocados()` **já era** o `𝒰` — nome correto desde sempre;
+- `_ids_nao_alocados()` **já era** o `𝒰`: nome correto desde sempre;
 - a variável chamada `pendentes` no reparo é
   `ids_removidas + _ids_nao_alocados(...)`, ou seja **A ∪ 𝒰** (a linha
   `s' ← r(s', A ∪ 𝒰)` do Alg. 1). Renomeá-la para `aulas_nao_alocadas` teria
@@ -2643,10 +3803,10 @@ Renomes aplicados (somente no ALNS proposto):
 | `aulas_pendentes` | `aulas_a_reinserir` | idem, objetos `Aula` |
 | `pendentes` (dict do regret) | `a_reinserir` | idem |
 | `pendentes` (destrutivos) | `aulas_nao_alocadas` | 𝒰 puro |
-| `self._pendentes` | `self._operadores_pendentes` | fila `pend` — operadores |
+| `self._pendentes` | `self._operadores_pendentes` | fila `pend`, operadores |
 
 Adicionei no ponto de montagem do conjunto um comentário explicitando
-`s' ← r(s', A ∪ 𝒰)` e advertindo para não confundir com `𝒰` sozinho — foi
+`s' ← r(s', A ∪ 𝒰)` e advertindo para não confundir com `𝒰` sozinho: foi
 justamente essa confusão que gerou o P8.
 
 *Fora do escopo por decisão:* `construtivo.py` mantém `ids_pendentes` (conceito
@@ -2657,15 +3817,15 @@ do algoritmo de construção, A3, não do laço do ALNS); `alns_sbpo.py` e
 `pendentes=N` para `a_reinserir=N`. Nenhum script consome essa string (verificado
 em `experiments/` e `scripts/`).
 
-*Verificação:* oráculo de regressão **inalterado em 151 iterações** — rename
+*Verificação:* oráculo de regressão **inalterado em 151 iterações**, rename
 puramente cosmético.
 
-**1b. Nomenclatura padronizada — "seleção reativa de operadores"** (ponto P1).
+**1b. Nomenclatura padronizada: "seleção reativa de operadores"** (ponto P1).
 
 O termo `grasp_reativo` foi **eliminado dos identificadores**. O método usado e
 defendido na dissertação é a *seleção reativa de operadores*; o **GRASP com α
 reativo** (Prais & Ribeiro, 2000; Souza, 2024) é a *fonte de inspiração* do
-mecanismo — aplicava a mesma mecânica reativa ao parâmetro α de um construtivo,
+mecanismo: aplicava a mesma mecânica reativa ao parâmetro α de um construtivo,
 não à escolha de operadores. A linhagem continua citada na prosa, nas docstrings
 e em `docs/referencias/README.md`.
 
@@ -2688,7 +3848,7 @@ como concluído.
 
 *Verificação:* o nome antigo não resolve mais (`ImportError` /
 `ModuleNotFoundError`), e o oráculo de regressão ficou **inalterado em 151
-iterações** — confirmando que o rename não mudou comportamento.
+iterações**, confirmando que o rename não mudou comportamento.
 
 *Pendente:* propagar o nome ao A2 (`Artigo_Dissertacao/pseudocodigos/
 pseudocodigos_alns.tex`), desatualizado por outros motivos também.
@@ -2696,8 +3856,8 @@ pseudocodigos_alns.tex`), desatualizado por outros motivos também.
 **2. `k` volta a ser fração de |s| arredondada** (item 3; ponto P5).
 
 O pseudocódigo define `k` como fração de |s|. O código usava o **destroy limit
-decrescente** (Kiefer, Sec. 3.1.3) por padrão — `k` sorteado em
-`[minimo_destroy, n_max(i)]` com `n_max` decaindo ao longo da busca — feature
+decrescente** (Kiefer, Sec. 3.1.3) por padrão, `k` sorteado em
+`[minimo_destroy, n_max(i)]` com `n_max` decaindo ao longo da busca: feature
 que o A1 nem menciona. `destroy_limit_decrescente` passou a `False`; a fórmula
 da versão-base é
 
@@ -2710,15 +3870,15 @@ com arredondamento ao inteiro mais próximo (não se remove fração de aula: co
 e ativável.
 
 *Sobre o piso:* com `minimo_destroy = 3`, o piso domina a fração para |s| < 14.
-Comportamento **mantido por decisão explícita** — em instâncias pequenas, remover
-1–2 aulas gera vizinhança tão restrita que o ALNS degenera em busca local, e o
+Comportamento **mantido por decisão explícita**: em instâncias pequenas, remover
+1-2 aulas gera vizinhança tão restrita que o ALNS degenera em busca local, e o
 custo de uma iteração (destruir + reparar + avaliar) não se paga. O piso garante
 perturbação mínima com significado; `minimo_destroy` segue no espaço de busca do
-irace (1–10) para calibração.
+irace (1-10) para calibração.
 
 **Correção nos testes de regressão:** `selecao_operador`, `selecao_reativa_b`,
 `selecao_reativa_delta` e `resfriamento_modo` **não constavam** da lista de chaves
-do modo regressão — o oráculo rodava com os defaults da assinatura de
+do modo regressão, o oráculo rodava com os defaults da assinatura de
 `alns_search`, medindo um regime que a produção não usava. Foram incluídos; a
 lista agora vem integralmente de `PARAMETROS_ALNS`, de modo que qualquer mudança
 de default passe a acusar no teste.
@@ -2730,28 +3890,28 @@ dia: 109 → 127 (resfriamento) → 151 (estes dois itens).
 **Cenário do irace atualizado:** `default.txt` sincronizado com os novos
 defaults (validado programaticamente contra `PARAMETROS_ALNS`, 34 colunas, zero
 divergências) e `parameters.txt` com `fracao_destroy` condicionado a
-`destroy_limit_decrescente == "0"` — os dois blocos de cálculo de `k` são
+`destroy_limit_decrescente == "0"`, os dois blocos de cálculo de `k` são
 mutuamente exclusivos, e sem a condição o irace gastaria orçamento sintonizando
 parâmetro morto.
 
-### ALNS — resfriamento do SA volta ao geométrico (versão-base) (2026-08-12)
+### ALNS: resfriamento do SA volta ao geométrico (versão-base) (2026-08-12)
 
 **Contexto:** auditoria do código contra o pseudocódigo aprovado com a
 orientação (`Artigo_Dissertacao/pseudocodigos/pseudocodigo_selecao_reativa.tex`,
 jul/2026) revelou divergência no resfriamento do Simulated Annealing.
 
-- **Pseudocódigo:** `T ← max(T_min, γ·T)`, com γ = 0,97 — geométrico.
+- **Pseudocódigo:** `T ← max(T_min, γ·T)`, com γ = 0,97, geométrico.
 - **Código até aqui:** cooling rate adaptativa
   `ρ_i = (T_end/T_i)^(1/μ_i)`, `μ_i = ν·(1 − t/t_end)` (Kiefer 2017,
   Sec. 3.1.2; Lewis & Thompson 2015), que faz T atingir T_min exatamente
   quando o orçamento se esgota. O γ existia apenas como *fallback* para o
-  caso de `tempo_max_s` **e** `iters` serem ambos `None` — situação que
+  caso de `tempo_max_s` **e** `iters` serem ambos `None`: situação que
   **nunca ocorre em produção**. Verificado numericamente: com
   `tempo_max_s=120` e `iters=1500`, ρ_i = 0,9968 na iteração 10, não 0,97.
 
 **Decisão:** adotar o esquema **geométrico como padrão**, seguindo a
 orientação dos professores de "primeiro a versão simples, depois as
-melhorias". A cooling rate adaptativa **não foi removida** — passou a ser
+melhorias". A cooling rate adaptativa **não foi removida**: passou a ser
 selecionável e fica reservada para a etapa de propostas de melhoria, onde
 tem valor como contribuição (dispensa a calibração manual de γ e garante
 convergência de T dentro do orçamento, o que é especialmente relevante
@@ -2773,7 +3933,7 @@ ser chamada por padrão. Guarda de regressão em
 a ser exatamente 0,97 por iteração (medido: razões T[i+1]/T[i] = 0,97),
 contra ≈0,9985 no adaptativo. FO best permanece **5,0** (ótimo da
 instância) nos dois modos; iterações 292 → 353. **Resultados anteriores a
-esta data foram gerados com o esquema adaptativo** — reexecutar antes de
+esta data foram gerados com o esquema adaptativo**: reexecutar antes de
 comparar com os novos.
 
 **Divergências restantes** entre pseudocódigo e código, levantadas na mesma
@@ -2790,10 +3950,10 @@ decisão:** `docs/divergencias_codigo_vs_pseudocodigo.md`. Esse arquivo
 também mantém o inventário das melhorias preservadas no código (desativadas
 por padrão) que servirão de material ao capítulo de propostas.
 
-### Limpeza de artefatos Excel — saídas não consumidas removidas (2026-07-15)
+### Limpeza de artefatos Excel: saídas não consumidas removidas (2026-07-15)
 
 **Decisão:** diagnóstico completo dos 24 `.xlsx` do repositório mostrou que
-nenhum código lia planilha alguma como *input* — todo Excel era saída pura, e
+nenhum código lia planilha alguma como *input*, todo Excel era saída pura, e
 boa parte estava desatualizada em relação ao solver (ex.: `alns_metricas*.xlsx`
 ainda listava os reparos `2stage_mean_*`, removidos em `c3aa67a`).
 
