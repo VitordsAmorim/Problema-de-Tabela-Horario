@@ -1,0 +1,148 @@
+% Gerado por scripts/relatar_estudo.py; não editar valores manualmente.
+
+\subsection{Protocolo}
+As instâncias de treino foram ALG\_20232 e VIX\_20232. O teste temporal utilizou
+ALG\_20241 e VIX\_20241. A Toy\_UFES foi reservada ao controle de regressão. As ofertas
+ALG\_20261 e CC\_20262 permanecem excluídas por pendências institucionais.
+A preparação executa os quatro construtivos com semente 42 e seleciona uma
+única inicial por instância. As sementes do ALNS são 42, 43, 44, 45 e 46.
+O estudo varia somente o horizonte, em 200, 740 e 1500 iterações; mantém a taxa
+geométrica de 0,97, os pesos e o portfólio. A estagnação é configurada acima do
+horizonte e o teto de segurança é de 2400 segundos por execução.
+
+Os experimentos utilizam Windows, Intel Core i5-1334U (dez núcleos, doze
+processadores lógicos), cerca de 16 GB de RAM e CPython 3.11.9, com PYTHONHASHSEED=0.
+O manifesto registra versões, comandos e hashes, e uma cópia dos fontes é
+arquivada e utilizada pelos processos. A matriz principal usa quatro processos;
+há concorrência com a verificação e o estudo de transferência. Seus tempos são
+tempos de parede observados, não estimativas de desempenho exclusivo de CPU.
+Os perfis completo/incremental foram executados sequencialmente antes da matriz.
+Não se misturam resultados históricos aos atuais na mesma amostra.
+
+\begin{table}[ht]
+\centering\small
+\caption{Caracterização das entradas utilizadas}
+\begin{tabular}{lrrrrrr}
+\toprule
+Instância & Discip. & Aulas & Prof. & Salas & Labs & Dias $\times$ horários \\
+\midrule
+ALG\_20232 & 50 & 94 & 24 & 3 & 5 & 5 $\times$ 6 \\
+VIX\_20232 & 33 & 65 & 26 & 8 & 3 & 5 $\times$ 7 \\
+ALG\_20241 & 43 & 79 & 21 & 2 & 5 & 5 $\times$ 6 \\
+VIX\_20241 & 38 & 79 & 35 & 8 & 3 & 5 $\times$ 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[ht]
+\centering\small
+\caption{Pesos efetivos das seis penalidades}
+\begin{tabular}{lrrrrrr}
+\toprule
+Instância & ES & EH & JP & CC & OT & SP \\
+\midrule
+ALG\_20232 & 5 & 5 & 50 & 100 & 100 & 1000 \\
+VIX\_20232 & 2 & 3 & 1 & 1 & 1 & 1 \\
+ALG\_20241 & 5 & 5 & 50 & 100 & 100 & 1000 \\
+VIX\_20241 & 2 & 3 & 1 & 1 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+ES: estabilidade de sala; EH: estabilidade de horário; JP: janelas do professor;
+CC: compactação curricular; OT: optativas por turno; SP: sobrecarga.
+Professores correspondem às identidades elegíveis distintas. Os pesos são
+extraídos do contexto de avaliação, não inferidos da linha legada de pesos.
+\subsection{Correção e custo de avaliação}
+A suíte de validação abrange restrições satisfeitas, violações unitárias,
+fronteiras, rejeição de relocate e swap, entrada inválida e interrupção.
+A Toy de semente 42 reproduziu a linha de base anterior: FO de 6 para 5,
+740 iterações, oito aulas alteradas e nenhuma violação rígida, com igualdade
+dos estados e da trajetória. Os custos incrementais foram confrontados com as
+seis componentes completas em sequências de inserções e remoções nas cinco
+instâncias, incluindo testes sintéticos com pesos fracionários.
+
+Em duas instâncias reais, 20 iterações com a mesma inicial e semente produziram
+trajetórias e avaliações finais idênticas nos modos completo e incremental.
+A tabela de perfil compara tempos com cProfile ligado; os fatores medidos não
+devem ser extrapolados como aceleração garantida de toda campanha.
+\begin{table}[ht]
+\centering\small
+\caption{Tempo perfilado de 20 iterações, em segundos}
+\begin{tabular}{lrrr}
+\toprule
+Instância & Completo & Incremental & Razão \\
+\midrule
+ALG\_20232 & 121,93 & 15,14 & 8,05 \\
+VIX\_20232 & 104,79 & 14,50 & 7,23 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Resultados por orçamento}
+\begin{table}[ht]
+\centering\small
+\caption{FO e tempo por instância e horizonte; menor FO é melhor}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Instância & $I$ & $n$ & $FO_0$ & Média & Mín. & $s$ & $t$ (s) & Factíveis \\
+\midrule
+ALG\_20232 & 200 & 5 & 1635 & 1298,0 & 1275 & 16,0 & 45,9 & 5/5 \\
+ALG\_20232 & 740 & 5 & 1635 & 1277,0 & 1250 & 16,8 & 192,1 & 5/5 \\
+ALG\_20232 & 1500 & 5 & 1635 & 1267,0 & 1250 & 14,4 & 433,0 & 5/5 \\
+VIX\_20232 & 200 & 5 & 18 & 11,0 & 11 & 0,0 & 73,9 & 5/5 \\
+VIX\_20232 & 740 & 5 & 18 & 11,0 & 11 & 0,0 & 270,0 & 5/5 \\
+VIX\_20232 & 1500 & 5 & 18 & 11,0 & 11 & 0,0 & 552,8 & 5/5 \\
+ALG\_20241 & 200 & 5 & 400 & 146,0 & 140 & 4,2 & 49,4 & 5/5 \\
+ALG\_20241 & 740 & 5 & 400 & 132,0 & 120 & 10,4 & 181,1 & 5/5 \\
+ALG\_20241 & 1500 & 5 & 400 & 125,0 & 120 & 5,0 & 379,8 & 5/5 \\
+VIX\_20241 & 200 & 5 & 22 & 12,0 & 12 & 0,0 & 98,0 & 5/5 \\
+VIX\_20241 & 740 & 5 & 22 & 12,0 & 12 & 0,0 & 352,1 & 5/5 \\
+VIX\_20241 & 1500 & 5 & 22 & 12,0 & 12 & 0,0 & 669,8 & 5/5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As médias e os desvios descrevem variação entre sementes condicionada à inicial
+salva. Não há teste agregado entre instâncias nem alegação de ótimo. A inspeção
+do conjunto de teste serve à descrição dos resultados; a recomendação do
+orçamento deve apoiar-se nas instâncias de treino.
+
+\subsection{Transferência de configuração histórica}
+A elite 137 foi extraída do Rdata da campanha iniciada em 04/09/2026,
+encerrada em 07/09. Sua classificação foi obtida por outro estado do código.
+A tabela abaixo a reavalia no solver corrigido, em sementes pareadas, mantendo
+seus nove parâmetros e derivando o resfriamento pelo horizonte. Uma diferença
+negativa significa FO menor da elite histórica. Esta é uma comparação de duas
+configurações preexistentes; não é uma nova campanha de sintonia nem uma
+estimativa causal do efeito de cada parâmetro.
+O treino usa três sementes em cada horizonte; o teste usa as mesmas três
+sementes somente em 740 iterações, sem nova seleção de parâmetros.
+\begin{table}[ht]
+\centering\small
+\caption{Elite histórica menos configuração corrente: treino 2023/2 e teste 2024/1}
+\begin{tabular}{lrrrrr}
+\toprule
+Instância & $I$ & $n$ & Dif. média & Vitórias & Empates \\
+\midrule
+ALG\_20232 & 200 & 3 & -5,0 & 1 & 1 \\
+ALG\_20232 & 740 & 3 & -6,7 & 2 & 0 \\
+ALG\_20232 & 1500 & 3 & -8,3 & 3 & 0 \\
+ALG\_20241 & 740 & 3 & -10,0 & 2 & 0 \\
+VIX\_20232 & 200 & 3 & 0,3 & 0 & 2 \\
+VIX\_20232 & 740 & 3 & 0,0 & 0 & 3 \\
+VIX\_20232 & 1500 & 3 & 0,0 & 0 & 3 \\
+VIX\_20241 & 740 & 3 & 0,0 & 0 & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Decisão de orçamento}
+Em ALG\_20232, as médias de treino foram 1298, 1277, 1267 para 200, 740 e 1500 iterações, respectivamente. Em VIX\_20232, a média foi 11 nos três horizontes. Mantém-se 740 como referência operacional, com 1500 como avaliação ampliada. O ganho adicional em ALG foi de 0,78\%, com aproximadamente o dobro das iterações; não há prova de orçamento ótimo. A sintonia futura destinada à produção deve usar 740 iterações; 200 permanece um orçamento de exploração que exige revalidação de transferência. A elite histórica fica em configuração separada: três sementes por instância não sustentam promoção automática nem superioridade geral.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{convergencia_20260908.pdf}
+\caption{Convergência em 1500 iterações, cinco sementes e inicial fixa.
+A faixa indica o mínimo e o máximo, não um intervalo de confiança.
+As linhas pontilhadas marcam os cortes de 200 e 740 iterações.}
+\end{figure}

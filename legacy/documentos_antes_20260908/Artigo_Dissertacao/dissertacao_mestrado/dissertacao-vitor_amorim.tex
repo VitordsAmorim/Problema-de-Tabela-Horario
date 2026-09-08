@@ -1,0 +1,557 @@
+% =========================================================
+% Modelo para Dissertação de Mestrado (em Português)
+% Prof. Vítor E. Silva Souza - NEMO/UFES :: DI/UFES :: PPGI/UFES
+%
+% Baseado em abtex2-modelo-trabalho-academico.tex, v-1.9.2 laurocesar
+% Copyright 2012-2014 by abnTeX2 group at http://abntex2.googlecode.com/ 
+%
+% This work may be distributed and/or modified under the conditions of the LaTeX 
+% Project Public License, either version 1.3 of this license or (at your option) 
+% any later version. The latest version of this license is in
+% http://www.latex-project.org/lppl.txt.
+%
+% IMPORTANTE:
+% Instruções encontram-se espalhadas pelo documento. Para facilitar sua leitura,
+% tais instruções são precedidas por (*) -- utilize a função localizar do seu
+% editor para passar por todas elas.
+% =========================================================
+
+% Usa o estilo abntex2, configurando detalhes de formatação e hifenização.
+\documentclass[
+	12pt,				% Tamanho da fonte.
+	openright,			% Capítulos começam em página ímpar (insere página vazia caso preciso).
+	oneside,			% Para impressão em verso e anverso. Oposto a oneside.
+	a4paper,			% Tamanho do papel.
+	english,			% Idioma adicional para hifenização.
+	french,				% Idioma adicional para hifenização.
+	spanish,			% Idioma adicional para hifenização.
+	brazil				% O último idioma é o principal do documento.
+	]{abntex2}
+
+
+
+%%% Importação de pacotes. %%%
+
+% Conserta o erro "No room for a new \count"
+\usepackage{etex}
+%\reserveinserts{28}
+
+% Usa a fonte Latin Modern.
+\usepackage{lmodern}
+
+% Seleção de códigos de fonte.
+\usepackage[T1]{fontenc}
+
+% Codificação do documento em Unicode.
+\usepackage[utf8]{inputenc}
+
+% Usado pela ficha catalográfica.
+\usepackage{lastpage}
+
+% Indenta o primeiro parágrafo de cada seção.
+\usepackage{indentfirst}
+
+% Controle das cores.
+\usepackage[usenames,dvipsnames]{xcolor}
+
+% Inclusão de gráficos.
+\usepackage{graphicx}
+
+% Tabularx package: for better control of table layout.
+\usepackage{tabularx}
+
+% Inclusão de páginas em PDF diretamente no documento (para uso nos apêndices).
+\usepackage{pdfpages}
+
+% Para melhorias de justificação.
+\usepackage{microtype}
+
+% Citações padrão ABNT.
+\usepackage[brazilian,hyperpageref]{backref}
+\usepackage[alf]{abntex2cite}	
+\renewcommand{\backrefpagesname}{Citado na(s) página(s):~}		% Usado sem a opção hyperpageref de backref.
+\renewcommand{\backref}{}										% Texto padrão antes do número das páginas.
+\renewcommand*{\backrefalt}[4]{									% Define os textos da citação.
+	\ifcase #1
+		Nenhuma citação no texto.
+	\or
+		Citado na página #2.
+	\else
+		Citado #1 vezes nas páginas #2.
+	\fi}
+
+% \rm is deprecated and should not be used in a LaTeX2e document
+% http://tex.stackexchange.com/questions/151897/always-textrm-never-rm-a-counterexample
+\renewcommand{\rm}{\textrm}
+
+% Pacotes não incluídos no template abntex2. 
+% Podem ser comentados caso não queira utilizá-los.
+
+% Inclusão de símbolos não padrão.
+\usepackage{amssymb}
+\usepackage{eurosym}
+
+% Para utilizar \eqref para referenciar equações.
+\usepackage{amsmath}
+
+% Permite mostrar figuras muito largas em modo paisagem com \begin{sidewaysfigure} ao invés de \begin{figure}.
+\usepackage{rotating}
+
+% Permite customizar listas enumeradas/com marcadores.
+\usepackage{enumitem}
+
+% Permite inserir hiperlinks com \url{}.
+\usepackage{bigfoot}
+\usepackage{hyperref}
+
+% Permite usar o comando \hl{} para evidenciar texto com fundo amarelo. Útil para chamar atenção a itens a fazer.
+\usepackage{soulutf8}
+
+% Permite inserir espaço em branco condicional (incluído no texto final só se necessário) em macros.
+\usepackage{xspace}
+
+% Colorinlistoftodos package: to insert colored comments so authors can collaborate on the content.
+\usepackage[colorinlistoftodos, textwidth=20mm, textsize=footnotesize]{todonotes}
+\newcommand{\aluno}[1]{\todo[author=\textbf{Aluno},color=green!30,caption={},inline]{#1}}
+\newcommand{\professor}[1]{\todo[author=\textbf{Professor},color=red!30,caption={},inline]{#1}}
+
+% Permite incluir listagens de código com o comando \lstinputlisting{}.
+\usepackage{listings}
+\usepackage{caption}
+\DeclareCaptionFont{white}{\color{white}}
+\DeclareCaptionFormat{listing}{\colorbox{gray}{\parbox{\textwidth}{#1#2#3}}}
+\captionsetup[lstlisting]{format=listing,labelfont=white,textfont=white}
+\renewcommand{\lstlistingname}{Listagem}
+\definecolor{mygray}{rgb}{0.5,0.5,0.5}
+\lstset{
+	basicstyle=\scriptsize,
+	breaklines=true,
+	numbers=left,
+	numbersep=5pt,
+	numberstyle=\tiny\color{mygray}, 
+	rulecolor=\color{black},
+	showstringspaces=false,
+	tabsize=2,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=%
+    {é}{{\'{e}}}1
+    {è}{{\`{e}}}1
+    {ê}{{\^{e}}}1
+    {ë}{{\¨{e}}}1
+    {É}{{\'{E}}}1
+    {Ê}{{\^{E}}}1
+    {û}{{\^{u}}}1
+    {ù}{{\`{u}}}1
+    {â}{{\^{a}}}1
+    {à}{{\`{a}}}1
+    {á}{{\'{a}}}1
+    {ã}{{\~{a}}}1
+    {Á}{{\'{A}}}1
+    {Â}{{\^{A}}}1
+    {Ã}{{\~{A}}}1
+    {ç}{{\c{c}}}1
+    {Ç}{{\c{C}}}1
+    {õ}{{\~{o}}}1
+    {ó}{{\'{o}}}1
+    {ô}{{\^{o}}}1
+    {Õ}{{\~{O}}}1
+    {Ó}{{\'{O}}}1
+    {Ô}{{\^{O}}}1
+    {î}{{\^{i}}}1
+    {Î}{{\^{I}}}1
+    {í}{{\'{i}}}1
+    {Í}{{\~{Í}}}1
+}
+
+
+
+%%% Definição de variáveis. %%%
+
+% (*) Substituir os textos abaixo com as informações apropriadas.
+\titulo{Heurísticas Construtivas e Busca Adaptativa por Grande Vizinhança
+        para o Problema de Tabela-Horário Universitária}
+\autor{Vitor Dos Santos Amorim}
+\local{Vitória, ES}
+\data{\the\year}
+\orientador{Prof.ª Dr.ª Maria Claudia Boeres}
+\coorientador{Prof. Dr. Edmar Hell Kampke}
+\instituicao{
+  Universidade Federal do Espírito Santo -- UFES
+  \par
+  Centro Tecnológico
+  \par
+  Programa de Pós-Graduação em Informática}
+\tipotrabalho{Dissertação de Mestrado}
+
+% Preâmbulo (tipo do trabalho, objetivo, nome da instituição, área de concentração, etc.).
+% (*) Verificar se está correto (ex.: substituir por Engenharia de Computação se for o caso).
+\preambulo{Dissertação de Mestrado apresentada ao Programa de Pós-Graduação em Informática da Universidade Federal do Espírito Santo, como requisito parcial para obtenção do Grau de Mestre em Informática.}
+
+% Macros específicas do trabalho.
+% (*) Inclua aqui termos que são utilizados muitas vezes e que demandam formatação especial.
+% Os exemplos abaixo incluem i* (substituindo o asterisco por uma estrela) e Java com TM em superscript.
+% Use sempre \xspace para que o LaTeX inclua espaço em branco após a macro somente quando necessário.
+\newcommand{\istar}{\textit{i}$^\star$\xspace}
+\newcommand{\java}{Java\texttrademark\xspace}
+\newcommand{\latex}{\LaTeX\xspace}
+
+
+
+
+%%% Configurações finais de aparência. %%%
+
+% Altera o aspecto da cor azul.
+\definecolor{blue}{RGB}{41,5,195}
+
+% Informações do PDF.
+\makeatletter
+\hypersetup{
+	pdftitle={\@title}, 
+	pdfauthor={\@author},
+	pdfsubject={\imprimirpreambulo},
+	pdfcreator={LaTeX with abnTeX2},
+	pdfkeywords={abnt}{latex}{abntex}{abntex2}{trabalho acadêmico}, 
+	colorlinks=true,				% Colore os links (ao invés de usar caixas).
+	linkcolor=blue,					% Cor dos links.
+	citecolor=blue,					% Cor dos links na bibliografia.
+	filecolor=magenta,				% Cor dos links de arquivo.
+	urlcolor=blue,					% Cor das URLs.
+	bookmarksdepth=4
+}
+\makeatother
+
+% Espaçamentos entre linhas e parágrafos.
+\setlength{\parindent}{1.3cm}
+\setlength{\parskip}{0.2cm}
+
+
+
+%%% Páginas iniciais do documento: capa, folha de rosto, ficha, resumo, tabelas, etc. %%%
+
+% Compila o índice.
+\makeindex
+
+% Inicia o documento.
+\begin{document}
+
+% Brasão da instituição.
+\begin{figure}
+	\centering
+	\includegraphics[width=.20\textwidth]{figuras/brasao.jpg} 
+	\label{fig-brasao}
+\end{figure}
+
+\begin{center}
+	\textbf{\textsf{UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO}}
+	
+	\textbf{\textsf{CENTRO TECNOLÓGICO}}
+	
+	\textbf{\textsf{PROGRAMA DE PÓS-GRADUAÇÃO EM INFORMÁTICA}}
+	
+	\large{\textbf{\textsf{  }}}
+	
+	\large{\textbf{\textsf{  }}}
+\end{center}
+
+% Retira espaço extra obsoleto entre as frases.
+\frenchspacing
+
+% Capa do trabalho.
+\imprimircapa
+
+% Folha de rosto (o * indica que haverá a ficha bibliográfica).
+\imprimirfolhaderosto*
+
+
+% Ficha catalográfica.
+% (*) Escolher entre as versões de ficha catalográfica abaixo (comente aquela que não quiser usar).
+
+% Versão 1: caso a biblioteca da sua universidade lhe forneça um PDF (adequar o nome do arquivo).
+% \begin{fichacatalografica}
+%     \includepdf{include-fichacatalografica.pdf}
+% \end{fichacatalografica}
+
+% Versão 2: caso você tenha que inserir sua própria ficha catalográfica.
+% (*) Neste caso, preencher palavras-chave e adicione co-orientador (se houver).
+\begin{fichacatalografica}
+	\vspace*{\fill}
+	\hrule
+	\begin{center}
+	\begin{minipage}[c]{12.5cm}
+	
+	\imprimirautor
+	
+	\hspace{0.5cm} \imprimirtitulo  / \imprimirautor. --
+	\imprimirlocal, \imprimirdata-
+	
+	\hspace{0.5cm} \pageref{LastPage} p. : il. (algumas color.) ; 30 cm.\\
+	
+	\hspace{0.5cm} \imprimirorientadorRotulo~\imprimirorientador\\
+	
+	\hspace{0.5cm}
+	\parbox[t]{\textwidth}{\imprimirtipotrabalho~--~\imprimirinstituicao,
+	\imprimirdata.}\\
+	
+	\hspace{0.5cm}
+		1. Tabela-horário universitária.
+		2. Heurísticas construtivas.
+		3. MRV dinâmico.
+		4. Busca adaptativa por grande vizinhança.
+		I. Boeres, Maria Claudia.
+		II. Kampke, Edmar Hell.
+		III. Universidade Federal do Espírito Santo.
+		IV. \imprimirtitulo \\
+	
+	\hspace{8.75cm} CDU 02:141:005.7\\
+	
+	\end{minipage}
+	\end{center}
+	\hrule
+\end{fichacatalografica}
+
+
+% Folha de aprovação.
+% (*) Escolher entre as versões de ficha catalográfica abaixo (comente aquela que não quiser usar).
+
+% Versão 1: cópia digitalizada da folha de aprovação assinada pela banca.
+% \includepdf{include-folhadeaprovacao.pdf}
+
+% Versão 2: folha de aprovação em branco.
+% (*) Ajustar a data e os nomes dos participantes da banca.
+\begin{folhadeaprovacao}
+  \begin{center}
+    {\ABNTEXchapterfont\large\imprimirautor}
+    \vspace*{\fill}\vspace*{\fill}
+    \begin{center}
+      \ABNTEXchapterfont\bfseries\Large\imprimirtitulo
+    \end{center}
+    \vspace*{\fill}
+    \hspace{.45\textwidth}
+    \begin{minipage}{.5\textwidth}
+        \imprimirpreambulo
+    \end{minipage}%
+    \vspace*{\fill}
+   \end{center}
+   Trabalho aprovado. \imprimirlocal, 25 de setembro de 2014:
+   \assinatura{\textbf{\imprimirorientador} \\ Orientador} 
+   \assinatura{\textbf{Professor} \\ Convidado 1}
+   \assinatura{\textbf{Professor} \\ Convidado 2}
+   %\assinatura{\textbf{Professor} \\ Convidado 3}
+   %\assinatura{\textbf{Professor} \\ Convidado 4}
+   \begin{center}
+    \vspace*{0.5cm}
+    {\large\imprimirlocal}
+    \par
+    {\large\imprimirdata}
+    \vspace*{1cm}
+  \end{center}  
+\end{folhadeaprovacao}
+
+
+% Dedicatória.
+% (*) Escrever dedicatória ou remover/comentar seção.
+\begin{dedicatoria}
+   \vspace*{\fill}
+   \centering
+   \noindent
+   \textit{An Profa. Maria Claudia ar Prof. Edmar,\\
+   an tirnë ar voronwë i lendessë.}
+
+   \vspace{1em}
+
+   \textit{An i nossenyë ar nildarnya Wyctor ar Thiago,\\
+   an olë pella i menna.}
+
+   \vspace{2em}
+
+   {\small\itshape
+   À Profa. Maria Claudia e ao Prof. Edmar,\\
+   pela orientação e paciência ao longo desta jornada.\\[0.5em]
+   À minha família e aos amigos Wyctor Fogos e Thiago Daher,\\
+   pela presença em cada etapa do caminho.}
+
+   \vspace*{\fill}
+\end{dedicatoria}
+
+
+% Agradecimentos.
+% (*) Escrever agradecimentos ou remover/comentar seção.
+\begin{agradecimentos}
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis malesuada laoreet leo at interdum. Nullam neque eros, dignissim sed ipsum sed, sagittis laoreet nisi. Duis a pulvinar nisl. Aenean varius nisl eu magna facilisis porttitor. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Ut mattis tortor nisi, facilisis molestie arcu hendrerit sed. Donec placerat velit at odio dignissim luctus. Suspendisse potenti. Integer tristique mattis arcu, ut venenatis nulla tempor non. Donec at tincidunt nulla. Cras ac dignissim neque. Morbi in odio nulla. Donec posuere sem finibus, auctor nisl eu, posuere nisl. Duis sit amet neque id massa vehicula commodo dapibus eu elit. Sed nec leo eu sem viverra aliquet. Nam at nunc nec massa rutrum aliquam sed ac ante.
+
+Vivamus nec quam iaculis, tempus ipsum eu, cursus ante. Phasellus cursus euismod auctor. Fusce luctus mauris id tortor cursus, volutpat cursus lacus ornare. Proin tristique metus sed est semper, id finibus neque efficitur. Cras venenatis augue ac venenatis mollis. Maecenas nec tellus quis libero consequat suscipit. Aliquam enim leo, pretium non elementum sit amet, vestibulum ut diam. Maecenas vitae diam ligula.
+
+Fusce ac pretium leo, in convallis augue. Mauris pulvinar elit rhoncus velit auctor finibus. Praesent et commodo est, eu luctus arcu. Vivamus ut porta tortor, eget facilisis ex. Nunc aliquet tristique mauris id sollicitudin. Donec quis commodo metus, sit amet accumsan nibh. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus.
+\end{agradecimentos}
+
+
+% Epígrafe.
+% (*) Escrever epígrafe ou remover/comentar seção.
+\begin{epigrafe}
+    \vspace*{\fill}
+	\begin{flushright}
+		\textit{``Lorem ipsum dolor sit amet, consectetur adipiscing elit. \\
+		Duis malesuada laoreet leo at interdum. Nullam neque eros, dignissim \\
+		sed ipsum sed, sagittis laoreet nisi.\\
+		(Lipsum generator)}
+	\end{flushright}
+\end{epigrafe}
+
+
+% Resumo em português.
+% (*) Escrever resumo e palavras-chave.
+\setlength{\absparsep}{18pt}
+\begin{resumo}
+A geração automática de tabelas-horárias acadêmicas é um problema de
+otimização combinatória NP-difícil que exige a alocação de disciplinas,
+professores e salas em períodos semanais, satisfazendo restrições rígidas
+e minimizando penalidades flexíveis. Esta dissertação aborda o Problema de
+Tabela-Horário Universitária no contexto da Universidade Federal do
+Espírito Santo (UFES), propondo e avaliando uma abordagem em dois estágios:
+fase construtiva e fase de melhoria.
+
+Na fase construtiva, são propostas e comparadas quatro variantes de
+heurísticas baseadas no princípio \textit{Minimum Remaining Values} (MRV)
+dinâmico, diferindo no critério de escolha de candidatos: heurística gulosa
+por LCV estimado (C1), seleção aleatória (C2), avaliação direta da função
+objetivo (C3) e seleção elite pela função objetivo (C4). O processo
+construtivo é complementado por um mecanismo de reparo por explosão
+para recuperar aulas que falharam na alocação inicial. São também propostas
+e analisadas três formulações para a restrição de compactação do professor,
+variando o tratamento de dias com aula única.
+
+Na fase de melhoria, implementa-se uma Busca Adaptativa por Grande
+Vizinhança (ALNS), com pares adaptativos de operadores de destruição e
+reparo, critério de aceitação por \textit{Simulated Annealing} e
+reaquecimento adaptativo.
+
+Os experimentos foram conduzidos sobre cinco instâncias reais da UFES,
+abrangendo os câmpus de Alegre e Vitória em dois semestres distintos.
+Os resultados mostram que a variante C3 reduz a penalidade \textit{soft}
+em até 98{,}2\% em relação ao \textit{baseline} C1, com tempo de execução
+abaixo de 3~s por instância. A formulação V3 da restrição de compactação
+iguala ou supera as demais em 13 das 20 configurações avaliadas. A fase
+ALNS proporciona redução adicional sobre o melhor resultado construtivo.
+
+\textbf{Palavras-chave}: tabela-horário universitária. heurísticas
+construtivas. MRV dinâmico. explosão (cadeia de ejeção). busca adaptativa por
+grande vizinhança.
+\end{resumo}
+
+
+% Resumo em inglês.
+% (*) Escrever resumo e palavras-chave.
+\begin{resumo}[Abstract]
+\begin{otherlanguage*}{english}
+The automatic generation of academic timetables is an NP-hard combinatorial
+optimization problem that requires assigning courses, teachers, and rooms to
+weekly time slots while satisfying hard constraints and minimizing
+soft-constraint penalties. This dissertation addresses the University Course
+Timetabling Problem in the context of the Federal University of Espírito
+Santo (UFES), proposing and evaluating a two-stage approach: a constructive
+phase followed by an improvement phase.
+
+In the constructive phase, four heuristic variants based on the dynamic
+\textit{Minimum Remaining Values} (MRV) principle are proposed and compared,
+differing in their candidate selection criterion: a greedy LCV-based
+heuristic (C1), random selection (C2), direct objective function evaluation
+(C3), and elite selection by objective function (C4). The constructive
+process is supplemented by an ejection chain repair mechanism to recover
+lessons that fail initial allocation. Three formulations for the teacher
+compactness constraint are also proposed and analyzed, varying the treatment
+of single-lesson days.
+
+In the improvement phase, an Adaptive Large Neighborhood Search (ALNS) is
+implemented, featuring adaptive destroy-and-repair operator pairs, a
+Simulated Annealing acceptance criterion, and adaptive reheating.
+
+Experiments were conducted on five real UFES instances covering the Alegre
+and Vitória campuses over two distinct semesters. Results show that variant
+C3 reduces the soft penalty by up to 98.2\% compared to the C1 baseline,
+with execution time below 3~s per instance. The V3 teacher compactness
+formulation matches or outperforms the alternatives in 13 of 20 evaluated
+configurations. The ALNS phase provides further reduction over the best
+constructive solution.
+
+\textbf{Keywords}: university course timetabling. constructive heuristics.
+dynamic MRV. ejection chains. adaptive large neighborhood search.
+\end{otherlanguage*}
+\end{resumo}
+
+
+% Insere lista de ilustrações.
+\pdfbookmark[0]{\listfigurename}{lof}
+\listoffigures*
+\cleardoublepage
+
+% Insere lista de tabelas.
+\pdfbookmark[0]{\listtablename}{lot}
+\listoftables*
+\cleardoublepage
+
+% Lista de abreviaturas e siglas.
+% (*) Preencher com as siglas usadas ao longo do texto e seus significados.
+\begin{siglas}
+  \item[UFO] Unified Foundational Ontology
+\end{siglas}
+
+% Insere o sumário.
+\pdfbookmark[0]{\contentsname}{toc}
+\tableofcontents*
+\cleardoublepage
+
+
+
+%%% Início da parte de conteúdo do documento. %%%
+
+% Marca o início dos elementos textuais.
+\textual
+
+% Inclusão dos capítulos.
+% (*) Para facilitar a organização, os capítulos foram divididos em arquivo separados e colocados dentro da
+% pasta capitulos. Caso o aluno prefira trabalhar com um só arquivo, basta substituir os comandos \include 
+% pelos conteúdos dos arquivos que estão sendo incluídos, excluindo a pasta capitulos em seguida.
+\include{capitulos/ch1-introducao}
+\include{capitulos/ch2-literatura}
+\include{capitulos/ch3-proposta}
+\include{capitulos/ch4-avaliacao}
+\include{capitulos/ch5-conclusoes}
+
+
+
+%%% Páginas finais do documento: bibliografia e anexos. %%%
+
+% Finaliza a parte no bookmark do PDF para que se inicie o bookmark na raiz e adiciona espaço de parte no sumário.
+\phantompart
+
+% Marca o início dos elementos pós-textuais.
+\postextual
+
+% Referências bibliográficas
+\bibliography{bibliografia}
+
+
+% Apêndices.
+\begin{apendicesenv}
+
+% Imprime uma página indicando o início dos apêndices.
+\partapendices
+
+% (*) Incluir como apêndice a documentação técnica produzida durante o TCC (especificação de requisitos,
+% projeto arquitetural, etc.). Utilizar o exemplo \includepdf caso o documento seja produzido em outro
+% editor de texto (Microsoft Word, LibreOffice Writer) e transformado em PDF. Utilizar o exemplo \include
+% caso os documentos tenham sido também escritos em LaTeX.
+% \includepdf[pages={1-}]{apendices/apendice01-requisitos.pdf}
+% \includepdf[pages={1-}]{apendices/apendice02-projeto.pdf}
+% \include{ap1-requisitos}
+% \include{ap2-projeto}
+\end{apendicesenv}
+
+
+% Índice remissivo.
+\phantompart
+\printindex
+
+% Fim do documento.
+\end{document}

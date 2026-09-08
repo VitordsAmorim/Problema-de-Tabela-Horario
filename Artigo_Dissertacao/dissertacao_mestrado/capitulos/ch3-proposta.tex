@@ -1,8 +1,208 @@
-% ==============================================================================
-% TCC - Nome do Aluno
-% Capítulo 3 - Proposta do Trabalho
-% ==============================================================================
+% Modelo implementado após a auditoria de 07/09/2026.
 \chapter{Proposta do Trabalho}
 \label{sec-proposta}
 
-Texto.
+\section{Representação e decisões de modelagem}
+
+A unidade de decisão é a aula atômica. Cada disciplina $c$ com $n_c$ encontros
+semanais é expandida em $c\#1,\ldots,c\#n_c$. Uma alocação associa a uma aula um
+dia, um índice de horário, um recurso físico e um professor. No código,
+\texttt{Curso} designa a disciplina, não o curso de graduação.
+
+A lista de professores da disciplina representa alternativas elegíveis.
+Exatamente um professor é escolhido por aula; aulas de uma mesma disciplina
+podem ter professores diferentes. Não se representa docência conjunta nem se
+impõe automaticamente um único professor a todos os encontros da disciplina.
+
+Currículos contêm vínculos obrigatórios e optativos. Ambos participam dos
+conflitos de simultaneidade curricular. Uma aula obrigatória em algum currículo
+deve ocorrer na união dos turnos dos seus vínculos obrigatórios. Portanto,
+não se exige a interseção desses turnos. A penalidade de optativas por turno
+aplica-se apenas a disciplinas sem vínculo obrigatório em qualquer currículo.
+
+As indisponibilidades disponíveis na instância são de disciplina. Não se
+presume disponibilidade individual de professor ou de sala além das regras
+explicitamente modeladas. Aulas fixas podem determinar período e, opcionalmente,
+sala. A associação das fixações aos identificadores atômicos segue sua ordem
+na entrada da disciplina.
+
+O campo \texttt{min\_dias\_trabalho} é preservado como metadado de entrada,
+mas não participa das restrições nem da função objetivo da implementação
+vigente. Sua eventual incorporação exige uma decisão explícita de modelagem.
+Os pesos legados e os dados incompletos da oferta permanecem sujeitos à
+validação do autor antes da consolidação dos experimentos.
+
+\section{Admissibilidade}
+
+Uma solução completa admissível aloca todas as aulas exatamente uma vez,
+respeitando o horizonte temporal, a existência do recurso, a elegibilidade do
+professor, a compatibilidade de tipo e a capacidade cadastrada. Não há
+sobreposição de recurso, professor, currículo ou disciplina no mesmo período.
+São respeitadas as indisponibilidades, as fixações de período e sala e os
+turnos obrigatórios.
+
+A validação final reconstrói os conflitos a partir das alocações, independentemente
+dos índices de ocupação usados pela busca. As regras locais são verificadas
+contra a instância original, inclusive quando o chamador não fornece um cache.
+Uma solução parcial pode respeitar as regras das aulas presentes e ainda assim
+não ser admissível por faltar algum encontro.
+
+\section{Função objetivo}
+
+A função objetivo reportada é
+\[
+  FO(s)=\sum_{r=1}^{6}w_r P_r(s).
+\]
+Os seis componentes possuem a seguinte semântica operacional:
+\begin{enumerate}
+  \item Estabilidade de sala: soma, por disciplina, do número de salas distintas
+        menos um, com mínimo zero.
+  \item Estabilidade de horário: número de aulas da disciplina menos a maior
+        frequência de um mesmo índice de horário entre os dias.
+  \item Compactação curricular: quantidade de aulas isoladas por currículo e
+        dia, sem aula imediatamente anterior ou posterior.
+  \item Janelas do professor, variante v3: quantidade de aulas isoladas em dias
+        com pelo menos duas aulas; dias com aula única são isentos. Não se mede
+        a duração dos intervalos ociosos.
+  \item Optativas por turno: uma ocorrência por aula e currículo optativo cujo
+        conjunto de turnos não contém o horário escolhido, observada a exclusão
+        das disciplinas obrigatórias descrita anteriormente.
+  \item Sobrecarga do professor: uma ocorrência por dia com aulas no primeiro
+        e no último turno, e uma ocorrência de último turno seguido do primeiro
+        no dia seguinte. Não há fechamento circular entre o último e o primeiro
+        dia da semana. Os turnos extremos são identificados pelos seus inícios;
+        com menos de dois turnos cadastrados a penalidade é zero.
+\end{enumerate}
+
+Os pesos efetivos e as penalidades puras são registrados em cada execução.
+Uma contribuição compartilhada pode ser atribuída igualmente às aulas
+participantes para orientar operadores e análises. Essa decomposição é contábil,
+preserva a soma da FO e não representa o efeito causal de remover uma aula.
+
+\section{Construção independente da busca}
+
+Uma etapa própria executa quatro construtivos: MRV com LCV, MRV com inserção
+aleatória, MRV com menor FO de inserção e MRV com escolha aleatória em uma elite
+de candidatos ordenados pela FO. A elite contém
+$\max(1,\lfloor\alpha n\rfloor)$ candidatos; não é um limiar entre custos
+mínimo e máximo.
+
+A melhor construção é escolhida priorizando admissibilidade, menor número de
+aulas faltantes e menor FO. A solução é salva com identificação da instância,
+pesos, código, semente de construção e resumos dos métodos executados.
+As rodadas subsequentes do ALNS carregam e revalidam esse arquivo, sem repetir
+os construtivos. Assim, o custo da construção é mensurado separadamente e a
+mesma inicial pode ser usada por todas as sementes e configurações comparadas.
+
+A recuperação por explosão desloca uma cadeia de aulas bloqueadoras.
+São considerados conflitos de recurso, professor, currículo e disciplina.
+Após uma explosão bem-sucedida, toda a lista de candidatos é recalculada,
+porque posições anteriormente livres podem ter sido ocupadas pela cadeia.
+Uma falha na construção não constitui prova de inviabilidade da instância.
+
+\section{ALNS com seleção reativa e incumbente admissível}
+
+O único método de melhoria em produção é o ALNS proposto com seleção reativa,
+com distribuições separadas para operadores de destruição e reparo.
+As implementações de busca local, Busca Tabu, Ruin \& Recreate e ALNS-SBPO
+são material histórico arquivado e não integram o método avaliado.
+
+A pontuação usada para explorar soluções parciais é
+\[
+  F(s)=FO(s)+\lambda\,|\mathcal{N}(s)|,
+\]
+onde $\mathcal{N}(s)$ é o conjunto de aulas não alocadas. Melhorias da corrente
+são aceitas e pioras podem ser aceitas por recozimento simulado.
+Candidatas que violam regras duras das aulas presentes são rejeitadas.
+
+A incumbente é ordenada por admissibilidade, quantidade de aulas faltantes e FO.
+Qualquer incumbente admissível domina todas as soluções parciais, independentemente
+de $\lambda$. Uma candidata que melhora essa incumbente é aceita.
+Ao término, restaura-se a melhor admissível encontrada; se nenhuma existir,
+retorna-se o melhor estado parcial com indicação explícita dessa condição.
+
+\section{Registro e protocolo experimental}
+
+Cada rodada gera um único registro com os estados anterior e posterior ao ALNS,
+as alocações completas, os custos por componente, as ocorrências resolvidas e
+novas, as mudanças por aula, a configuração efetiva e a trajetória.
+A redução de FO entre estados parciais não é apresentada como comparação entre
+soluções admissíveis.
+
+O orçamento de referência é de 740 iterações, com teto de segurança de
+1500 segundos. Esse valor não é uma prova de suficiência. Um perfil de
+1500 iterações e teto de 3600 segundos está disponível para estudar ganho
+adicional com as mesmas iniciais e sementes. Registram-se o orçamento realizado
+e o cronograma efetivo; rodadas interrompidas pelo teto são identificadas.
+A configuração definitiva depende das curvas de convergência e da confirmação
+dos dados. Os resultados antigos não devem ser combinados com os do modelo
+corrigido sem explicitar a mudança de versão.
+
+\section{Validação das entradas}
+O leitor rejeita vínculos curriculares repetidos, inclusive a mesma disciplina
+simultaneamente obrigatória e optativa no mesmo currículo, e códigos repetidos
+entre salas e laboratórios. Essas ambiguidades não são reparadas silenciosamente.
+A validação examina horizonte positivo, capacidade positiva, quantidade de aulas,
+valores de alunos, intervalos de turno, pesos suaves finitos e não negativos,
+e referências e quantidade de fixações. Seções desconhecidas também são rejeitadas.
+O arquivo é decodificado estritamente como UTF-8, admitindo BOM.
+
+Não se confunde uma entrada sintaticamente válida com uma instância factível.
+Uma oferta pode conter exigências incompatíveis mesmo quando seus identificadores
+e campos são válidos. As pendências institucionais da oferta de 2026 permanecem
+sem alteração neste trabalho.
+
+\section{Cálculo incremental da inserção}
+O avaliador incremental mantém agregados de salas e horários por disciplina,
+períodos por professor/dia e ocupação por currículo/dia. Uma inserção pode alterar
+somente os agregados das entidades participantes. Para sobrecarga, incluem-se
+as transições entre o dia afetado e seus vizinhos. A atualização de janelas
+considera explicitamente a passagem de uma para duas aulas no dia, pois a
+isenção da variante v3 deixa de valer nessa fronteira.
+
+Um snapshot das alocações permite invalidar os agregados inclusive quando há
+substituição direta de uma alocação. Essa checagem custa tempo linear no número
+de aulas; o procedimento não é anunciado como de tempo constante global.
+Os deltas das seis penalidades são aplicados às penalidades da solução parcial,
+e a soma ponderada conserva a ordem do avaliador completo.
+
+O cálculo não insere fisicamente o candidato para medi-lo. O modo completo
+permanece disponível pelo parâmetro \texttt{avaliacao\_incremental=false},
+permitindo a comparação controlada. No caminho completo, a remoção da inserção
+temporária ocorre em um bloco de finalização, inclusive quando a avaliação é
+interrompida. As avaliações completas de candidatas e da solução devolvida
+continuam independentes do mecanismo incremental.
+
+\section{Seleção e cronograma efetivos}
+A escolha utiliza 16 destrutivos e 11 reparos. O aquecimento inicial amostra
+cada operador uma vez antes da roleta; a lista de operadores pendentes não é
+reiniciada a cada segmento. A cada $B=100$ iterações, cada distribuição utiliza
+$\Pi_i=q_i/\sum_j q_j$, com $q_i=(1/\max(M_i,\varepsilon))^\delta$.
+Operadores sem observação no segmento recebem a média das médias observadas;
+se nenhum foi observado, preserva-se a distribuição anterior.
+A pontuação observada inclui a penalidade de aulas não alocadas.
+
+A configuração corrente aplica resfriamento geométrico com taxa $0{,}97$ e
+piso $0{,}05$. Quando a razão de declínio $\rho$ é fornecida, essas grandezas
+são derivadas como $\beta=\rho^{1/I}$ e $T_{\min}=\rho T_0$.
+O JSON registra o cronograma efetivamente aplicado. Manter $\rho$ ao transferir
+uma configuração não demonstra que sua classificação de qualidade permaneça.
+
+\section{Interrupção e identidade da execução}
+A CLI informa a instância, a etapa, a semente, a FO inicial e o progresso da
+busca. Uma interrupção por Ctrl+C dentro do laço restaura a incumbente,
+revalida a grade e grava o registro como interrompido. A quantidade de iterações
+conta somente iterações completas. A CLI encerra com código 130, sem avançar
+para a próxima instância.
+
+O registro interrompido preserva a melhor grade, mas não implementa retomada
+exata do gerador aleatório, da temperatura e das distribuições reativas.
+O limite de tempo é verificado entre iterações, podendo ser ultrapassado pela
+última iteração em curso. Essas duas limitações são registradas para evitar
+interpretar um teto de segurança como um prazo rígido.
+
+Além do commit e do estado do checkout, as execuções registram hashes dos
+fontes e versões das dependências. O estudo usa uma cópia congelada dos fontes
+para impedir que edições posteriores no diretório de trabalho alterem os
+processos experimentais em andamento. A integração contínua especifica Windows
+e Python 3.11.9 e executa os testes e uma rodada sintética.

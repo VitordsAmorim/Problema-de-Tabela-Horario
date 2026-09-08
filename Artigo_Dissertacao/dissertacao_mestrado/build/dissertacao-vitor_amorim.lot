@@ -1,5 +1,7 @@
 \babel@toc {brazil}{}\relax 
-\contentsline {table}{\numberline {1}{\ignorespaces Exemplo de tabela com diferentes alinhamentos de conteúdo.}}{18}{table.caption.25}%
-\contentsline {table}{\numberline {2}{\ignorespaces Exemplo que especifica largura de coluna e usa lista enumerada (adaptada de~\cite {souza-mylopoulos:spe13}).}}{18}{table.caption.26}%
-\contentsline {table}{\numberline {3}{\ignorespaces Exemplo que mostra equações em duas colunas (adaptada de~\cite {souza-mylopoulos:spe13}).}}{18}{table.caption.27}%
-\contentsline {table}{\numberline {4}{\ignorespaces Exemplo que utiliza o pacote \texttt {tabularx}, extraído de um artigo ainda não publicado.}}{21}{table.caption.28}%
+\contentsline {table}{\numberline {1}{\ignorespaces Caracterização das entradas utilizadas}}{19}{table.caption.12}%
+\contentsline {table}{\numberline {2}{\ignorespaces Pesos efetivos das seis penalidades}}{19}{table.caption.13}%
+\contentsline {table}{\numberline {3}{\ignorespaces Tempo perfilado de 20 iterações, em segundos}}{20}{table.caption.14}%
+\contentsline {table}{\numberline {4}{\ignorespaces FO e tempo por instância e horizonte; menor FO é melhor}}{20}{table.caption.15}%
+\contentsline {table}{\numberline {5}{\ignorespaces Elite histórica menos configuração corrente: treino 2023/2 e teste 2024/1}}{21}{table.caption.16}%
+\contentsline {table}{\numberline {6}{\ignorespaces Custos ponderados antes e depois do ALNS, semente 42}}{22}{table.caption.18}%

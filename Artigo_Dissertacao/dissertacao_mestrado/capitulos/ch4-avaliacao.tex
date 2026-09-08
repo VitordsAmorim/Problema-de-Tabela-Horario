@@ -1,119 +1,34 @@
-% ==============================================================================
-% TCC - Nome do Aluno
-% Capítulo 4 - Avaliação do Trabalho
-% ==============================================================================
 \chapter{Avaliação do Trabalho}
 \label{sec-avaliacao}
+\input{capitulos/resultados_20260908}
 
-Texto.
+\section{Leitura dos registros}
+Para cada repetição, a inicial e a incumbente final são armazenadas com todas
+as alocações. O relatório apresenta penalidade bruta, peso e custo por componente,
+além das ocorrências resolvidas e introduzidas. A soma das reduções dos custos
+ponderados deve coincidir com a redução da FO. Uma aula pode mudar sem que a
+FO mude, e uma redução de uma componente pode coexistir com aumento de outra.
+Por isso, a contagem de aulas alteradas não é interpretada como ganho de qualidade.
 
-% =============================================================================
-% Secao adicionada em 2026-09-02. Fechada com a decisao D9 (CHANGELOG.md,
-% 2026-09-02): o cronograma de resfriamento passou a ser parametrizado pela
-% razao de declinio, e beta deixou de ser sintonizado diretamente.
-%
-% Os numeros deste texto vem de (i) T0 = -X f(s0)/ln(0,5), implementado em
-% timetable/solver/alns.py (modo auto), e (ii) das FO da SOLUCAO CONSTRUTIVA,
-% MEDIDAS em 2026-09-02 com fo_gulosa_cpp e semente 1234567 sob o protocolo do
-% target_runner, com os T0 conferidos no campo `cronograma_efetivo` da execucao.
-% NAO usar as faixas de custo citadas na nota de 01/09 do parameters.txt: sao
-% custos FINAIS (pos-ALNS), e T0 sai da FO INICIAL. Recalcular se o construtivo,
-% a semente de referencia ou o orcamento por avaliacao mudarem.
-%
-% A FO do construtivo VARIA COM A SEMENTE (medido: VIX 18 a 22, ALG 1635 a 1845
-% em 4 sementes), logo T0 tambem varia. Isso nao afeta a comparacao no racing,
-% que e pareada por linha (instancia, semente), mas os valores acima sao os da
-% semente 1234567 e devem ser apresentados como tal.
-%
-% Rastreio: derivacao implementada no parametro `razao_declinio` de
-% timetable/solver/alns.py; espaco de busca em
-% tuning/irace/scenarios/alns_proposto/parameters.txt; guardas de regressao em
-% tests/test_solver_interface.py (4 testes com prefixo razao_declinio/espaco).
-% =============================================================================
-\section{Calibração dos parâmetros}
-\label{sec-avaliacao-calibracao}
+O tempo do ALNS exclui a preparação da inicial. Os tempos dos quatro construtivos
+são registrados no arquivo de preparação; o tempo do construtivo escolhido é
+identificável separadamente. Busca Local e Busca Tabu não executadas devem ser
+reportadas como não aplicáveis, e não como algoritmos que completaram em zero
+segundo. Uma execução interrompida não entra no grupo de orçamento completo.
 
-O primeiro domínio considerado para a taxa de resfriamento do critério de
-aceitação, $\beta \in [0{,}900;\ 0{,}999]$, é o utilizado por
-\citeonline{ribeiro:25}, que sintonizam por irace um \emph{Simulated Annealing}
-aplicado a um problema de tabela-horário de jogos. Ele não foi adotado, e a
-razão é medida, não de princípio: sob o orçamento de $I = 100$ iterações por
-avaliação desta campanha, a faixa superior do intervalo não completa o declínio
-de temperatura em nenhuma das instâncias de treino, de modo que parte do
-orçamento do procedimento de sintonia seria gasta em uma região do domínio onde
-o parâmetro não opera.
+\section{Ameaças à validade}
+As quatro instâncias representam dois campi e dois semestres. Repetir sementes
+não fornece novas amostras de instituições nem resolve a pequena diversidade do
+conjunto. A construção de semente 42 foi mantida fixa: a variabilidade observada
+é da busca condicionada a essa inicial, não de todo o processo de construção.
 
-A temperatura inicial é derivada da função objetivo da solução inicial, segundo
-a forma generalizada de Kirkpatrick, $T_0 = -X \cdot f(s_0) / \ln 0{,}5$, com
-$X$ igual à fração de piora inicial admitida. Com $X = 0{,}05$ e as funções
-objetivo da solução construtiva nas duas instâncias de treino, $f(s_0) = 19$ em
-\texttt{VIX\_20232} e $f(s_0) = 1790$ em \texttt{ALG\_20232}, resultam
-$T_0 = 1{,}371$ e $T_0 = 129{,}1$, respectivamente. Como o resfriamento é
-geométrico e aplicado uma vez por iteração, $T \leftarrow \max(T_{\min},
-\beta T)$, a temperatura ao fim do orçamento é $T_I = T_0 \beta^{I}$. Em
-\texttt{ALG\_20232}, $\beta = 0{,}999$ produz $T_{100} = 0{,}905\,T_0$, ou seja
-a temperatura permanece em cerca de $90\%$ do valor inicial durante toda a
-execução, e o critério de aceitação equivale a um passeio aleatório. Atingir
-$T_{\min} = 1$ dentro de $100$ iterações exige
-$\beta \le \exp(-\ln(129{,}1)/100) = 0{,}953$, o que deixa aproximadamente
-$47\%$ da amplitude do domínio em uma região inoperante.
+Os tempos dependem do equipamento, do profiler e da concorrência entre processos.
+O perfil de avaliação completa versus incremental é sequencial; o estudo de
+qualidade usa processos paralelos e seus tempos de parede são identificados
+como tal. Não se comparam tempos perfilados a tempos sem instrumentação como
+se fossem observações sob o mesmo tratamento.
 
-A razão da divergência é estrutural, não um erro do trabalho citado. Naquele
-algoritmo, $\beta$ é aplicado uma vez por \emph{nível} de temperatura, e a
-execução termina quando $T$ fica abaixo de $T_{final} = 0{,}01$; com
-$T_0 = 100$ e $\beta = 0{,}9362$, os valores reportados pela calibração, o
-declínio ocupa $\ln(10^{-4})/\ln(0{,}9362) \approx 140$ níveis, cada um com
-$N_v = 500$ soluções vizinhas. O número de aplicações de $\beta$ difere,
-portanto, por mais de duas ordens de magnitude em relação ao método proposto
-aqui, que aplica a taxa $100$ vezes e gera uma solução vizinha por iteração. O
-significado de $\beta$ é definido pelo número de vezes em que a taxa é
-aplicada, e não pelo intervalo em que é sorteada: o mesmo domínio descreve
-cronogramas distintos sob orçamentos distintos.
-
-O mesmo desacordo entre grandeza absoluta e grandeza relativa afeta a
-temperatura mínima. Como $T_0$ é derivada da função objetivo, um piso absoluto
-significa coisas diferentes em cada instância: $T_{\min} = 1$ corresponde a
-$73\%$ de $T_0$ em \texttt{VIX\_20232} e a $0{,}77\%$ em \texttt{ALG\_20232}.
-Fixando $T_{\min} = 0{,}05$, o maior $\beta$ que ainda permite completar o
-declínio em $100$ iterações é $0{,}967$ na primeira instância e $0{,}924$ na
-segunda, ou seja não existe um valor único de $\beta$ adequado às duas, e o teto
-conjunto exclui o próprio valor de referência do projeto, $\beta = 0{,}97$.
-
-Adotou-se, por isso, parametrizar o cronograma pelo orçamento em vez de pela
-taxa. O parâmetro submetido ao irace é a \emph{razão de declínio}
-$\rho = T_{final} / T_0$, sorteada em escala logarítmica no intervalo
-$[10^{-4};\ 10^{-1}]$, e dela derivam-se os dois anteriores:
-
-\begin{equation}
-  T_{\min} = \rho \cdot T_0,
-  \qquad
-  \beta = \rho^{1/I}.
-  \label{eq-cronograma-declinio}
-\end{equation}
-
-A recorrência do resfriamento permanece a do pseudocódigo,
-$T \leftarrow \max(T_{\min}, \beta T)$, geométrica: o que muda é a forma de
-obter $\beta$ e $T_{\min}$, não o esquema. Três consequências justificam a
-escolha. Primeira, o declínio termina exatamente ao fim do orçamento em
-qualquer instância e sob qualquer escala de função objetivo, o que elimina a
-região inoperante do domínio. Segunda, $T_{\min}$ passa a ser proporcional a
-$T_0$, ficando coerente com a derivação da temperatura inicial. Terceira, e é o
-ponto que distingue esta formulação de uma simples redução dos intervalos,
-$\rho$ é invariante ao horizonte: um valor sintonizado com $I = 100$ conserva o
-significado sob outro orçamento, enquanto um domínio de $\beta$ só é válido para
-o par $(T_0, I)$ em que foi calibrado. O espaço de busca passa de nove para oito
-parâmetros.
-
-Duas alterações posteriores mudaram a aritmética desse orçamento e são
-registradas aqui para que a contagem do texto corresponda à campanha efetivamente
-executada. O orçamento de experimentos passou de $1200$ para $2400$ avaliações, e
-o expoente $\delta$ da seleção reativa entrou no espaço de busca, que voltou a
-nove parâmetros. A campanha roda, portanto, com nove parâmetros e $2400$
-avaliações, ou $267$ experimentos por parâmetro, acima do piso de $200$ por
-parâmetro adotado como regra de bolso.
-
-A derivação pressupõe que a execução termine pelo orçamento em iterações, o que
-é o caso na campanha de sintonia. Sob orçamento de tempo, $\beta$ passaria a ser
-derivado de um horizonte nominal que a execução pode não cumprir, e o declínio
-ficaria truncado; a configuração padrão do solver mantém, por isso, o esquema
-absoluto, e a derivação é acionada explicitamente.
+As regras institucionais não foram renegociadas. A revisão dos dados e dos pesos,
+a disponibilidade de grades manuais e a análise causal dos operadores continuam
+fora deste experimento. Não foram calculados valores de significância para
+simular evidência que o protocolo não produz.

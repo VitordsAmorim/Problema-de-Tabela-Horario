@@ -204,7 +204,8 @@
 % Altera o aspecto da cor azul.
 \definecolor{blue}{RGB}{41,5,195}
 
-% Informações do PDF.
+% Informações do PDF. Citações autor-data são links para a entrada bibliográfica;
+% abntex2cite e hyperref criam os destinos individuais (cite.<chave>).
 \makeatletter
 \hypersetup{
 	pdftitle={\@title}, 
@@ -213,6 +214,7 @@
 	pdfcreator={LaTeX with abnTeX2},
 	pdfkeywords={abnt}{latex}{abntex}{abntex2}{trabalho acadêmico}, 
 	colorlinks=true,				% Colore os links (ao invés de usar caixas).
+	pdfhighlight=/I,				% Realça o link ao clicar na citação.
 	linkcolor=blue,					% Cor dos links.
 	citecolor=blue,					% Cor dos links na bibliografia.
 	filecolor=magenta,				% Cor dos links de arquivo.
@@ -289,8 +291,7 @@
 	
 	\hspace{0.5cm} \imprimirorientadorRotulo~\imprimirorientador\\
 	
-	\hspace{0.5cm}
-	\parbox[t]{\textwidth}{\imprimirtipotrabalho~--~\imprimirinstituicao,
+	\noindent\parbox[t]{\linewidth}{\imprimirtipotrabalho~--~\imprimirinstituicao,
 	\imprimirdata.}\\
 	
 	\hspace{0.5cm}
@@ -303,12 +304,13 @@
 		III. Universidade Federal do Espírito Santo.
 		IV. \imprimirtitulo \\
 	
-	\hspace{8.75cm} CDU 02:141:005.7\\
+	\small Ficha provisória; classificação a confirmar com a biblioteca.\\
 	
 	\end{minipage}
 	\end{center}
 	\hrule
 \end{fichacatalografica}
+\clearpage
 
 
 % Folha de aprovação.
@@ -319,34 +321,7 @@
 
 % Versão 2: folha de aprovação em branco.
 % (*) Ajustar a data e os nomes dos participantes da banca.
-\begin{folhadeaprovacao}
-  \begin{center}
-    {\ABNTEXchapterfont\large\imprimirautor}
-    \vspace*{\fill}\vspace*{\fill}
-    \begin{center}
-      \ABNTEXchapterfont\bfseries\Large\imprimirtitulo
-    \end{center}
-    \vspace*{\fill}
-    \hspace{.45\textwidth}
-    \begin{minipage}{.5\textwidth}
-        \imprimirpreambulo
-    \end{minipage}%
-    \vspace*{\fill}
-   \end{center}
-   Trabalho aprovado. \imprimirlocal, 25 de setembro de 2014:
-   \assinatura{\textbf{\imprimirorientador} \\ Orientador} 
-   \assinatura{\textbf{Professor} \\ Convidado 1}
-   \assinatura{\textbf{Professor} \\ Convidado 2}
-   %\assinatura{\textbf{Professor} \\ Convidado 3}
-   %\assinatura{\textbf{Professor} \\ Convidado 4}
-   \begin{center}
-    \vspace*{0.5cm}
-    {\large\imprimirlocal}
-    \par
-    {\large\imprimirdata}
-    \vspace*{1cm}
-  \end{center}  
-\end{folhadeaprovacao}
+% Folha de aprovação do modelo arquivada. A versão oficial será inserida após a defesa.
 
 
 % Dedicatória.
@@ -377,66 +352,31 @@
 
 % Agradecimentos.
 % (*) Escrever agradecimentos ou remover/comentar seção.
-\begin{agradecimentos}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis malesuada laoreet leo at interdum. Nullam neque eros, dignissim sed ipsum sed, sagittis laoreet nisi. Duis a pulvinar nisl. Aenean varius nisl eu magna facilisis porttitor. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Ut mattis tortor nisi, facilisis molestie arcu hendrerit sed. Donec placerat velit at odio dignissim luctus. Suspendisse potenti. Integer tristique mattis arcu, ut venenatis nulla tempor non. Donec at tincidunt nulla. Cras ac dignissim neque. Morbi in odio nulla. Donec posuere sem finibus, auctor nisl eu, posuere nisl. Duis sit amet neque id massa vehicula commodo dapibus eu elit. Sed nec leo eu sem viverra aliquet. Nam at nunc nec massa rutrum aliquam sed ac ante.
-
-Vivamus nec quam iaculis, tempus ipsum eu, cursus ante. Phasellus cursus euismod auctor. Fusce luctus mauris id tortor cursus, volutpat cursus lacus ornare. Proin tristique metus sed est semper, id finibus neque efficitur. Cras venenatis augue ac venenatis mollis. Maecenas nec tellus quis libero consequat suscipit. Aliquam enim leo, pretium non elementum sit amet, vestibulum ut diam. Maecenas vitae diam ligula.
-
-Fusce ac pretium leo, in convallis augue. Mauris pulvinar elit rhoncus velit auctor finibus. Praesent et commodo est, eu luctus arcu. Vivamus ut porta tortor, eget facilisis ex. Nunc aliquet tristique mauris id sollicitudin. Donec quis commodo metus, sit amet accumsan nibh. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus.
-\end{agradecimentos}
+% Bloco de exemplo preservado em legacy/documentos_antes_20260908.
 
 
 % Epígrafe.
 % (*) Escrever epígrafe ou remover/comentar seção.
-\begin{epigrafe}
-    \vspace*{\fill}
-	\begin{flushright}
-		\textit{``Lorem ipsum dolor sit amet, consectetur adipiscing elit. \\
-		Duis malesuada laoreet leo at interdum. Nullam neque eros, dignissim \\
-		sed ipsum sed, sagittis laoreet nisi.\\
-		(Lipsum generator)}
-	\end{flushright}
-\end{epigrafe}
+% Bloco de exemplo preservado em legacy/documentos_antes_20260908.
 
 
 % Resumo em português.
 % (*) Escrever resumo e palavras-chave.
 \setlength{\absparsep}{18pt}
 \begin{resumo}
-A geração automática de tabelas-horárias acadêmicas é um problema de
-otimização combinatória NP-difícil que exige a alocação de disciplinas,
-professores e salas em períodos semanais, satisfazendo restrições rígidas
-e minimizando penalidades flexíveis. Esta dissertação aborda o Problema de
-Tabela-Horário Universitária no contexto da Universidade Federal do
-Espírito Santo (UFES), propondo e avaliando uma abordagem em dois estágios:
-fase construtiva e fase de melhoria.
+Esta dissertação apresenta uma implementação de ALNS com seleção reativa para
+tabela-horário universitária na UFES. O método reutiliza uma solução salva pela
+comparação de quatro construtivos e minimiza seis penalidades, preservando uma
+incumbente factível mesmo quando explora estados parciais. A leitura valida as
+entradas, a verificação final independe dos índices da busca e o custo incremental
+de inserção é confrontado com o avaliador completo. O estudo considera quatro
+instâncias reais, sementes fixas e três orçamentos, com fontes e dependências
+identificadas. Os resultados são apresentados por instância e permanecem
+condicionados aos dados e à configuração avaliados. Não se reivindica ótimo,
+validação institucional dos dados ou superioridade de cada operador isolado.
 
-Na fase construtiva, são propostas e comparadas quatro variantes de
-heurísticas baseadas no princípio \textit{Minimum Remaining Values} (MRV)
-dinâmico, diferindo no critério de escolha de candidatos: heurística gulosa
-por LCV estimado (C1), seleção aleatória (C2), avaliação direta da função
-objetivo (C3) e seleção elite pela função objetivo (C4). O processo
-construtivo é complementado por um mecanismo de reparo por explosão
-para recuperar aulas que falharam na alocação inicial. São também propostas
-e analisadas três formulações para a restrição de compactação do professor,
-variando o tratamento de dias com aula única.
-
-Na fase de melhoria, implementa-se uma Busca Adaptativa por Grande
-Vizinhança (ALNS), com pares adaptativos de operadores de destruição e
-reparo, critério de aceitação por \textit{Simulated Annealing} e
-reaquecimento adaptativo.
-
-Os experimentos foram conduzidos sobre cinco instâncias reais da UFES,
-abrangendo os câmpus de Alegre e Vitória em dois semestres distintos.
-Os resultados mostram que a variante C3 reduz a penalidade \textit{soft}
-em até 98{,}2\% em relação ao \textit{baseline} C1, com tempo de execução
-abaixo de 3~s por instância. A formulação V3 da restrição de compactação
-iguala ou supera as demais em 13 das 20 configurações avaliadas. A fase
-ALNS proporciona redução adicional sobre o melhor resultado construtivo.
-
-\textbf{Palavras-chave}: tabela-horário universitária. heurísticas
-construtivas. MRV dinâmico. explosão (cadeia de ejeção). busca adaptativa por
-grande vizinhança.
+\textbf{Palavras-chave}: tabela-horário universitária. ALNS. seleção reativa.
+reprodutibilidade.
 \end{resumo}
 
 
@@ -444,38 +384,18 @@ grande vizinhança.
 % (*) Escrever resumo e palavras-chave.
 \begin{resumo}[Abstract]
 \begin{otherlanguage*}{english}
-The automatic generation of academic timetables is an NP-hard combinatorial
-optimization problem that requires assigning courses, teachers, and rooms to
-weekly time slots while satisfying hard constraints and minimizing
-soft-constraint penalties. This dissertation addresses the University Course
-Timetabling Problem in the context of the Federal University of Espírito
-Santo (UFES), proposing and evaluating a two-stage approach: a constructive
-phase followed by an improvement phase.
+This dissertation presents a reactive ALNS implementation for university course
+timetabling at UFES. The method reuses a saved solution selected from four
+constructive heuristics and minimizes six soft penalties while preserving a
+feasible incumbent during exploration of partial schedules. Input validation and
+independent final checking support the experimental workflow. Incremental insertion
+costs are compared with full evaluation. Four real instances, fixed random seeds
+and three iteration budgets are studied with identifiable source snapshots and
+dependencies. Results are reported per instance and remain conditional on the
+available data and configuration. They do not establish optimality, institutional
+data validity or the individual contribution of each operator.
 
-In the constructive phase, four heuristic variants based on the dynamic
-\textit{Minimum Remaining Values} (MRV) principle are proposed and compared,
-differing in their candidate selection criterion: a greedy LCV-based
-heuristic (C1), random selection (C2), direct objective function evaluation
-(C3), and elite selection by objective function (C4). The constructive
-process is supplemented by an ejection chain repair mechanism to recover
-lessons that fail initial allocation. Three formulations for the teacher
-compactness constraint are also proposed and analyzed, varying the treatment
-of single-lesson days.
-
-In the improvement phase, an Adaptive Large Neighborhood Search (ALNS) is
-implemented, featuring adaptive destroy-and-repair operator pairs, a
-Simulated Annealing acceptance criterion, and adaptive reheating.
-
-Experiments were conducted on five real UFES instances covering the Alegre
-and Vitória campuses over two distinct semesters. Results show that variant
-C3 reduces the soft penalty by up to 98.2\% compared to the C1 baseline,
-with execution time below 3~s per instance. The V3 teacher compactness
-formulation matches or outperforms the alternatives in 13 of 20 evaluated
-configurations. The ALNS phase provides further reduction over the best
-constructive solution.
-
-\textbf{Keywords}: university course timetabling. constructive heuristics.
-dynamic MRV. ejection chains. adaptive large neighborhood search.
+\textbf{Keywords}: university timetabling. ALNS. reactive selection. reproducibility.
 \end{otherlanguage*}
 \end{resumo}
 
@@ -493,7 +413,10 @@ dynamic MRV. ejection chains. adaptive large neighborhood search.
 % Lista de abreviaturas e siglas.
 % (*) Preencher com as siglas usadas ao longo do texto e seus significados.
 \begin{siglas}
-  \item[UFO] Unified Foundational Ontology
+  \item[ALNS] Adaptive Large Neighborhood Search
+  \item[FO] Função objetivo
+  \item[MRV] Minimum Remaining Values
+  \item[UFES] Universidade Federal do Espírito Santo
 \end{siglas}
 
 % Insere o sumário.
@@ -533,20 +456,7 @@ dynamic MRV. ejection chains. adaptive large neighborhood search.
 
 
 % Apêndices.
-\begin{apendicesenv}
-
-% Imprime uma página indicando o início dos apêndices.
-\partapendices
-
-% (*) Incluir como apêndice a documentação técnica produzida durante o TCC (especificação de requisitos,
-% projeto arquitetural, etc.). Utilizar o exemplo \includepdf caso o documento seja produzido em outro
-% editor de texto (Microsoft Word, LibreOffice Writer) e transformado em PDF. Utilizar o exemplo \include
-% caso os documentos tenham sido também escritos em LaTeX.
-% \includepdf[pages={1-}]{apendices/apendice01-requisitos.pdf}
-% \includepdf[pages={1-}]{apendices/apendice02-projeto.pdf}
-% \include{ap1-requisitos}
-% \include{ap2-projeto}
-\end{apendicesenv}
+% Bloco de exemplo preservado em legacy/documentos_antes_20260908.
 
 
 % Índice remissivo.
