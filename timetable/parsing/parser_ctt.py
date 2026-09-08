@@ -73,8 +73,7 @@ Observações de modelagem
 posteriormente, pois o solver opera no nível de aula.
 - Professores em CURSOS são interpretados como uma lista de opções: múltiplos tokens
 são considerados múltiplos professores possíveis para o curso.
-- Linhas em seções desconhecidas são armazenadas em memória durante o parsing para
-apoiar depuração e evolução do formato.
+- Seções desconhecidas são rejeitadas; o leitor não ignora possíveis erros de digitação.
 
 Função principal
 ----------------
@@ -151,7 +150,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     """
     path = Path(path)
 
-    linhas_raw = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    linhas_raw = path.read_text(encoding="utf-8-sig").splitlines()
     linhas = [_remover_comentario(linha) for linha in linhas_raw]
     linhas = [linha for linha in linhas if linha]
 
@@ -185,6 +184,9 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     def _set_secao(s: str) -> None:
         nonlocal secao
         secao = s.strip().rstrip(":").upper()
+        if secao not in {"CURSOS", "SALAS", "LABS", "TURNOS", "CURRICULA",
+                         "AULAS_FIXAS", "INDISPONIBILIDADES", "PESOS", "PESOS_SOFT"}:
+            raise ValueError(f"Seção desconhecida: {secao!r}")
         secoes_vistas.append(secao)
 
     i = 0
@@ -200,6 +202,8 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     # Rótulo novo "Horarios_por_dia" com fallback ao antigo "Periodos_por_dia" (compat).
     _chave_hpd = "Horarios_por_dia" if "Horarios_por_dia" in header else "Periodos_por_dia"
     horarios_por_dia = _int_obrigatorio(header, _chave_hpd)
+    if dias <= 0 or horarios_por_dia <= 0:
+        raise ValueError("Dias e Horarios_por_dia devem ser positivos.")
     nome = header.get("Nome", path.stem)
 
     # --- SEÇÕES
@@ -538,6 +542,9 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
         pesos=pesos,
         pesos_soft=pesos_soft_lidos,
     )
+
+    from timetable.parsing.validacao import validar_instancia
+    validar_instancia(problema)
 
     if debug:
         # Import local para não criar dependência de módulo entre a camada de

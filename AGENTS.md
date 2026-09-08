@@ -1,0 +1,69 @@
+# Orientações para agentes
+
+## Objetivo
+Projeto de dissertação de mestrado da UFES sobre tabela-horário universitária.
+Priorizar correção do modelo, rastreabilidade e validade experimental.
+
+## Estrutura
+- `timetable/cli.py`: entrada principal.
+- `timetable/parsing`, `models`, `expansion`, `domain`: instâncias e domínios.
+- `timetable/constraints`, `evaluation`: restrições duras e função objetivo.
+- `timetable/solution`, `solver`: alocações, construtivos e ALNS reativo.
+- `timetable/experiments`: execução, persistência e comparação antes/depois.
+- `config/`, `data/instances/`: configurações e entradas.
+- `tests/`, `tuning/irace/`: testes e sintonia.
+- `Artigo_Dissertacao/`, `docs/`: formulação e documentação.
+- `outputs/`: resultados; `legacy/`: implementações arquivadas.
+
+## Comandos — PowerShell, na raiz
+Usar Python 3.11, versão validada; o pacote declara Python >=3.10.
+
+    py -3.11 -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install -r requirements-lock.txt
+    python -m pip install --no-deps -e .
+    $env:PYTHONHASHSEED = "0"
+    python -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42
+    python -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42
+    python scripts/gerar_planilha_parametros.py
+    python -m pytest -q
+
+O ALNS exige uma construção salva compatível. Não reconstruir implicitamente.
+
+## Modelo e factibilidade
+Uma solução factível aloca todas as aulas exatamente uma vez e passa pela
+validação completa, independentemente dos índices incrementais.
+
+Nunca admitir na solução final:
+- conflitos simultâneos de professor, currículo, disciplina ou recurso;
+- professor inelegível, recurso inexistente ou período fora do horizonte;
+- incompatibilidade de tipo ou capacidade insuficiente;
+- violação de indisponibilidade da disciplina ou fixação de período/sala;
+- horário fora da união dos turnos dos vínculos obrigatórios.
+
+Vínculos optativos também participam dos conflitos curriculares.
+O ALNS pode explorar estados parciais, mas deve preservar a melhor factível.
+FO suave baixa não comprova factibilidade; aulas faltantes são registradas
+separadamente. Não alterar a semântica das restrições sem decisão explícita.
+
+## Código e preservação
+Seguir o estilo existente: snake_case, anotações de tipo e linhas de até
+100 caracteres. Preferir checagens e avaliações canônicas a duplicações.
+Preservar trabalhos existentes. Mover arquivos retirados para `legacy/`
+ou `to_delete/`, em vez de apagá-los definitivamente.
+
+## Reprodutibilidade
+Preservar e registrar sementes da construção e do ALNS, PYTHONHASHSEED,
+instância, inicial salva, pesos, parâmetros, orçamento, versões e código.
+Não sobrescrever linhas de base nem iniciais usadas por campanhas em curso.
+Nunca modificar vários algoritmos simultaneamente durante um experimento
+comparativo. Alterar um fator por vez, mantendo os demais controlados.
+
+## Conclusão de uma alteração
+Executar testes pertinentes e, quando afetar o fluxo, uma rodada Toy_UFES.
+Comparar com a linha de base; registrar FO por componente, factibilidade,
+mudanças na solução, tempos e orçamento efetivamente executado.
+Não ajustar expectativas para ocultar defeitos. Informar falhas existentes
+e novas; não declarar a suíte aprovada quando houver falhas.
+Atualizar documentação e formulação quando necessário e explicar o que
+mudou, como foi validado e quais limitações permanecem.

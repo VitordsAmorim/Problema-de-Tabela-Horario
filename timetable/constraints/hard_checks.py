@@ -14,7 +14,7 @@ Restricoes cobertas:
     RFt2: professor com duas aulas simultaneas
     RFt2 (curriculo): conflitos de horario entre disciplinas de um curriculo
     RFt3: recurso usado por mais de uma aula no mesmo periodo
-    RFt4: indisponibilidades (curso/recurso/professor)
+    RFt4: indisponibilidade da disciplina
     RFt5: aulas fixas
     RFt6: compatibilidade tipo de aula x tipo de recurso
     RFt8: capacidade do recurso vs numero de alunos
@@ -30,6 +30,7 @@ from timetable.solution.solucao import Solucao
 from timetable.domain.slots import Periodo
 from timetable.domain.recursos import Recurso
 from timetable.constraints.hard_preprocess import HardCache
+from timetable.constraints.alocacao import violacoes_alocacao
 
 
 def violacoes_hard(
@@ -93,8 +94,7 @@ def violacoes_hard(
         - As checagens de conflito utilizam um índice global `t`, obtido a partir do periodo,
           para indexar estruturas de ocupação (por exemplo, `sol.ocupado_recurso`).
         - A função não altera o estado de `sol`; apenas consulta estruturas já existentes.
-        - A regra de turno (RFt7) encontra-se comentada no código e, no estado atual,
-          não participa das restrições HARD.
+        - Todas as regras locais, inclusive turno e sala fixa, são verificadas.
     """
     erros: List[str] = []
     t = periodo.id_global(problema.horarios_por_dia)
@@ -125,37 +125,10 @@ def violacoes_hard(
                 f"RFt1 Curso conflitando: {aula.codigo_curso} no periodo ({periodo.dia},{periodo.horario})"
             )
 
-    # ------------------------------------------------------------------
-    # Regras que normalmente já são tratadas pelo DOMÍNIO (revalidação opcional)
-    # ------------------------------------------------------------------
-    if checar_regras_de_dominio:
-        # RFt4: indisponibilidade do curso no periodo
-        if (aula.codigo_curso, periodo.dia, periodo.horario) in cache.indisps:
-            erros.append(
-                f"RFt4 Indisponível: {aula.codigo_curso} em ({periodo.dia},{periodo.horario})"
-            )
-
-        # RFt5: aula fixa deve respeitar o periodo definido
-        slot_fixo = cache.fixas_por_aula.get(aula.id_aula)
-        if slot_fixo is not None and periodo != slot_fixo:
-            erros.append(f"RFt5 Aula fixa: {aula.id_aula} deve ser {slot_fixo}, tentou {periodo}")
-
-        # RFt6: tipo do recurso deve ser compatível com o tipo da aula
-        if aula.tipo == "S" and recurso.tipo != "SALA":
-            erros.append(f"RFt6 Tipo inválido: aula {aula.id_aula} é S, recurso é {recurso.tipo}")
-        if aula.tipo == "L" and recurso.tipo != "LAB":
-            erros.append(f"RFt6 Tipo inválido: aula {aula.id_aula} é L, recurso é {recurso.tipo}")
-
-        # RFt8: capacidade do recurso deve suportar a quantidade de alunos
-        if recurso.capacidade < aula.alunos:
-            erros.append(
-                f"RFt8 Capacidade insuficiente: {recurso.codigo} "
-                f"cap={recurso.capacidade} < alunos={aula.alunos}"
-            )
-
-        # RFt7 (turno por currículo) está planejada para virar soft constraint e, portanto, encontra-se desativada.
-
-    return erros
+    # O parâmetro antigo é mantido por compatibilidade de chamadas. Nenhuma
+    # inserção pode desativar identidade, horizonte, fixação ou turno.
+    erros.extend(violacoes_alocacao(problema, aula, periodo, recurso, professor, cache))
+    return list(dict.fromkeys(erros))
 
 
 def pode_alocar(

@@ -10,6 +10,8 @@
 .venv/
 venv/
 env/
+# Ambientes de validação são recriados a partir do lock; preservar seus logs.
+outputs/ambientes/validacao_*/
 
 # ---------- Python ----------
 __pycache__/
@@ -79,6 +81,9 @@ outputs/config_snapshot_ultimo.json
 
 # Solucoes geradas pelo runner (antes gravadas em data/solucoes_cpp/)
 outputs/solucoes/
+outputs/construtivos/
+outputs/execucoes/
+outputs/validacao_latex_*/
 
 # Campanhas e pilotos do irace: 100% gerado por execucao. Cada corrida grava
 # irace.Rdata, irace.stdout.log, manifesto.txt e, no caso do piloto, um

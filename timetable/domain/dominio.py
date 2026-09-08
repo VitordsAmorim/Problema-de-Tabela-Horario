@@ -368,24 +368,30 @@ def filtrar_dominio(
         t = op.periodo.id_global(ppd)
 
         # RFt3: recurso ocupado neste periodo?
-        if (t, op.recurso.codigo) in ocupado_recurso:
+        if ocupado_recurso.get((t, op.recurso.codigo)) not in (None, aula.id_aula):
             continue
 
         # RFt2: professor ocupado neste periodo?
-        if professor is not None and (t, professor) in ocupado_professor:
+        if professor is not None and ocupado_professor.get((t, professor)) not in (
+            None,
+            aula.id_aula,
+        ):
             continue
 
         # RFt2: currículo da aula ocupado neste periodo?
         conflito = False
         for cur in curriculos:
-            if (t, cur) in ocupado_curriculo:
+            if ocupado_curriculo.get((t, cur)) not in (None, aula.id_aula):
                 conflito = True
                 break
         if conflito:
             continue
 
         # RFt1: curso ocupado neste periodo?
-        if ocupado_curso is not None and (t, codigo_curso) in ocupado_curso:
+        if ocupado_curso is not None and ocupado_curso.get((t, codigo_curso)) not in (
+            None,
+            aula.id_aula,
+        ):
             continue
 
         resultado.append(op)

@@ -2,9 +2,8 @@
 timetable.evaluation.sobrecarga_professor
 =========================================
 
-Soft de sobrecarga de professor: penaliza professores que ultrapassam a
-quantidade maxima recomendada de aulas em um mesmo dia ou em uma mesma
-semana, conforme a configuracao do problema.
+Penaliza dupla jornada nos turnos extremos e transição do último turno
+para o primeiro do dia seguinte. Não impõe máximo de aulas diário/semanal.
 """
 
 from __future__ import annotations
@@ -77,6 +76,10 @@ def sobrecarga_professor(
 
     if problema is not None:
         periodos_mat, periodos_not = _identificar_turnos(problema)
+        if periodos_mat is None or periodos_not is None:
+            return SoftResult(
+                nome="sobrecarga_professor", penalidade=0.0, breakdown={"por_professor": {}}
+            )
 
     # fallback legado: usa primeiro e último período absoluto
     if periodos_mat is None or periodos_not is None:

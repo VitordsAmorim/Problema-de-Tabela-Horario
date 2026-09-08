@@ -30,8 +30,6 @@ from typing import Any, Dict, Optional
 
 from timetable.solver.config import (
     PARAMETROS_ALNS,
-    PARAMETROS_ALNS_SBPO,
-    PARAMETROS_TABU,
 )
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -50,12 +48,8 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
         ],
         # Antiga VARIANTES_JANELAS (v1/v2 arquivadas em legacy/).
         "variantes_janelas": ["v3"],
-        # Antigas EXECUTAR_TABU_PURO / EXECUTAR_TABU_HIBRIDO.
-        "executar_tabu_puro": False,
-        "executar_tabu_hibrido": False,
-        # Antigas ENABLE_RUN_LOGS / GERAR_PDFS_HORARIOS (renomeada p/ XLSX).
-        "enable_run_logs": True,
-        "gerar_xlsx_horarios": True,  # exporta XLSX de horarios por instancia
+        "etapa": "alns",
+        "dir_construtivos": "outputs/construtivos",
     },
     "construtivos": {
         # Antigas flags EXECUTAR_* dos construtivos.
@@ -75,8 +69,6 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
 # Dicts-base de parametros de solver (fonte: timetable/solver/config.py).
 _PARAMETROS_BASE: Dict[str, Dict[str, Any]] = {
     "alns": PARAMETROS_ALNS,
-    "alns_sbpo": PARAMETROS_ALNS_SBPO,
-    "tabu": PARAMETROS_TABU,
 }
 
 
@@ -186,4 +178,10 @@ def carregar_config_experimento(caminho: Optional[Path]) -> Dict[str, Any]:
     config["parametros"] = parametros
     config["origem"] = str(caminho) if caminho is not None else None
     config["overrides_parametros"] = copy.deepcopy(overrides_param)
+    if config["alns"] != {"executar": True, "variante": "proposto", "modo": "unico"}:
+        raise ValueError(
+            "Use apenas ALNS proposto, modo unico; para gerar iniciais use etapa=construir."
+        )
+    if config["parametros"]["alns"]["selecao_operador"] != "selecao_reativa":
+        raise ValueError("A seleção de produção é exclusivamente reativa.")
     return config

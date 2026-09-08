@@ -1,71 +1,13 @@
-"""
-timetable.solver.alns
-=====================
+"""ALNS de produção com seleção reativa e incumbente explicitamente preservada.
 
-Implementação do ALNS (Adaptive Large Neighborhood Search) para timetabling.
+Cada iteração copia a corrente, destrói e repara uma candidata, registra sua
+pontuação nas distribuições de destruição e reparo e decide a aceitação por SA.
+O sinal reativo é a pontuação da candidata, incluindo aulas ausentes; não há
+atualização simultânea de pesos por recompensas discretas em produção.
 
-Visão geral
------------
-O ALNS é uma metaheurística baseada em Busca em Vizinhança Grande Adaptativa.
-A cada iteração, aplica um par de operadores (destroy + repair) para gerar uma
-solução candidata e decide se a aceita usando um critério de Simulated Annealing.
-
-Os pesos dos operadores são atualizados ao longo da busca com base no desempenho
-de cada par, tornando o algoritmo adaptativo: operadores que produzem bons
-resultados recebem mais peso e são escolhidos com mais frequência.
-
-Fluxo de cada iteração
------------------------
-    1. **Seleção por roleta ponderada**: sorteia um operador destroy e um repair
-       com probabilidade proporcional aos seus pesos atuais.
-    2. **Destroy**: remove um subconjunto de aulas da solução corrente (em uma
-       cópia). O tamanho do subconjunto é proporcional a ``fracao_destroy``.
-    3. **Repair**: tenta reinserir as aulas removidas (e eventuais aulas já não
-       alocadas) na solução destruída.
-    4. **Critério de aceitação** (Simulated Annealing):
-       - Aceita sempre se a solução candidata melhorar o score corrente.
-       - Aceita com probabilidade ``exp(-Δ / T)`` se piorar, onde T decresce
-         geometricamente a cada iteração (resfriamento).
-    5. **Atualização de pesos**: recompensa/penaliza os operadores usados com
-       base no resultado (melhorou best global, melhorou corrente, aceito, rejeitado).
-
-Operadores de Destroy
----------------------
-    - **random_destroy**: remove aulas aleatoriamente (exploração uniforme).
-    - **worst_destroy**: remove aulas com maior impacto negativo na FO atual
-      (intensificação: desfaz más alocações). Avalia uma amostra para limitar custo.
-    - **unassigned_focused_destroy**: identifica aulas bloqueadoras de aulas não
-      alocadas e as remove, abrindo espaço para que aulas fora da solução entrem.
-      Útil quando há aulas que nunca conseguiram ser alocadas no construtivo.
-
-Operadores de Repair
---------------------
-    - **greedy_repair**: reinsere aulas por MRV, pegando o primeiro candidato
-      viável (determinístico, rápido).
-    - **best_insertion_repair**: reinsere escolhendo a posição de menor impacto
-      na FO (mais custoso, mas semanticamente melhor).
-
-Critério de aceitação (Simulated Annealing)
--------------------------------------------
-O score de aceitação penaliza aulas não alocadas com ``penalidade_nao_alocada``,
-garantindo que soluções com mais aulas fora da grade sejam penalizadas mesmo que
-a FO soft seja melhor. Isso incentiva o ALNS a manter e recuperar completude.
-
-Adaptatividade (atualização de pesos)
---------------------------------------
-Após cada iteração, os pesos dos operadores usados são ajustados:
-    - recompensa alta   → operador gerou best global
-    - recompensa média  → operador melhorou o corrente
-    - recompensa baixa  → operador foi aceito (sem melhoria)
-    - penalidade        → operador foi rejeitado
-A atualização é via média ponderada: peso_novo = (1-α)×peso_atual + α×recompensa,
-onde α é o ``reaction_factor``. Isso suaviza oscilações e mantém os pesos estáveis.
-
-Relação com a FO e com as restrições hard
------------------------------------------
-O ALNS respeita todas as restrições hard durante o repair (via ``violacoes_hard``).
-A FO minimizada é a mesma soma ponderada de penalidades soft do restante do projeto.
-O best global é restaurado ao final da busca (como na Busca Tabu).
+Candidatas parciais podem ser exploradas. A incumbente é ordenada por
+factibilidade, quantidade de aulas ausentes e FO. Ao terminar ou receber Ctrl+C
+no laço, o método restaura essa cópia e a revalida integralmente.
 """
 
 from __future__ import annotations
@@ -77,7 +19,7 @@ import math
 import random
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from timetable.constraints.hard_checks import violacoes_hard
 from timetable.constraints.hard_preprocess import HardCache
@@ -134,6 +76,8 @@ class TrajetoriaALNS:
     iteracoes: List[int] = field(default_factory=list)
     fo_corrente: List[float] = field(default_factory=list)
     fo_best_global: List[float] = field(default_factory=list)
+    best_hard_ok: List[bool] = field(default_factory=list)
+    n_faltantes_best: List[int] = field(default_factory=list)
     temperatura: List[float] = field(default_factory=list)
     destroy_limit: List[int] = field(default_factory=list)
     penalidade_inviavel: List[float] = field(default_factory=list)
@@ -168,6 +112,7 @@ class ResultadoALNS:
     # Chaves: razao_declinio, temperatura_inicial, taxa_resfriamento,
     # temperatura_minima, iters_orcamento, derivado (bool).
     cronograma_efetivo: Dict[str, Any] = field(default_factory=dict)
+    interrompido: bool = False
 
 
 @dataclass
@@ -451,7 +396,10 @@ def _pontuacao_aceitacao(
     penalidade_nao_alocada: float,
 ) -> float:
     nao_alocadas = max(0, total_aulas - sol.total_alocadas())
-    return float(avaliacao.objetivo + penalidade_nao_alocada * nao_alocadas)
+    score = float(avaliacao.objetivo + penalidade_nao_alocada * nao_alocadas)
+    if any(not v.startswith("RF1: Aula não alocada:") for v in avaliacao.violacoes_hard):
+        return max(1e12, abs(score) + 1e12)
+    return score
 
 
 def _listar_candidatos_viaveis(
@@ -567,9 +515,15 @@ def _repair_best_insertion(
         melhor_objetivo = float("inf")
 
         for op, professor in candidatos:
-            alocar(sol, problema, aula, op.periodo, op.recurso, professor)
-            objetivo_candidato = avaliador.avaliar(sol).objetivo
-            desalocar(sol, problema, aula)
+            objetivo_candidato = _custo_insercao_alns(
+                sol=sol,
+                problema=problema,
+                aula=aula,
+                op=op,
+                professor=professor,
+                avaliador=avaliador,
+                objetivo_base=0.0,
+            )
 
             chave = (op.periodo.horario, op.periodo.dia, op.recurso.codigo, professor)
             chave_melhor = (
@@ -615,10 +569,18 @@ def _custo_insercao_alns(
     avaliador: Avaliador,
     objetivo_base: float,
 ) -> float:
-    """Delta da FO ao inserir (aula, op, professor), desfaz após medir."""
+    """Delta de inserção; o modo incremental não modifica a solução."""
+    incremental = getattr(avaliador, "insercao_incremental", None)
+    if incremental is not None:
+        return (
+            incremental.objetivo_insercao(sol, aula, op.periodo, op.recurso, professor)
+            - objetivo_base
+        )
     alocar(sol, problema, aula, op.periodo, op.recurso, professor)
-    novo = avaliador.avaliar(sol).objetivo
-    desalocar(sol, problema, aula)
+    try:
+        novo = avaliador.avaliar(sol).objetivo
+    finally:
+        desalocar(sol, problema, aula)
     return novo - objetivo_base
 
 
@@ -859,6 +821,8 @@ def _repair_2stage(
             base += rng.randint(-noise_prioridade, +noise_prioridade)
         return base
 
+    if regra == "random":
+        rng.shuffle(aulas_a_reinserir)
     aulas_a_reinserir.sort(key=prioridade, reverse=True)
 
     inseridas: List[str] = []
@@ -1467,9 +1431,7 @@ def _estatisticas_operadores(
         origem = stats_d if operador.tipo_operador == DESTROY_VARIANTE else stats_r
         info = origem.get(operador.nome_operador)
         prob = round(info["prob"], 6) if info else None
-        fo_media = (
-            round(info["fo_media"], 4) if info and info["fo_media"] is not None else None
-        )
+        fo_media = round(info["fo_media"], 4) if info and info["fo_media"] is not None else None
         linhas.append(
             ALNSOperatorStat(
                 tipo_operador=operador.tipo_operador,
@@ -1562,6 +1524,8 @@ def alns_search(
     tempo_max_s: Optional[float] = None,
     debug: bool = False,
     debug_intervalo: int = 10,
+    progresso: Optional[Callable[[Dict[str, Any]], None]] = None,
+    avaliacao_incremental: bool = True,
     checar_regras_de_dominio: bool = True,
     rng: Optional[random.Random] = None,
     operator_metrics: Optional[OperatorMetricsCollector] = None,
@@ -1597,7 +1561,7 @@ def alns_search(
     destroy_kappa: float = 5.0,  # roleta interna dos operadores (Sec. 3.2.3)
     destroy_beta: float = 1.0,  # peso do relatedness (Sec. 3.2.1)
 ) -> ResultadoALNS:
-    """
+    r"""
     ALNS (Adaptive Large Neighborhood Search) para timetabling.
 
     A cada iteração, destrói parcialmente a solução corrente e a repara, aceitando
@@ -1759,9 +1723,7 @@ def alns_search(
                 "repair_ops_ativos contém nomes desconhecidos: "
                 f"{_invalidos_r}. Válidos: {sorted(_validos_r)}"
             )
-        _definicoes_repair = [
-            op for op in REPAIR_OPERATOR_STATES if op.nome_operador in _ativos_r
-        ]
+        _definicoes_repair = [op for op in REPAIR_OPERATOR_STATES if op.nome_operador in _ativos_r]
         if not _definicoes_repair:
             raise ValueError("repair_ops_ativos não selecionou nenhum operador válido.")
     operadores_repair = _clonar_operadores(_definicoes_repair)
@@ -1793,8 +1755,19 @@ def alns_search(
             rng=rng,
         )
 
+    if str(selecao_operador).lower().strip() != "selecao_reativa":
+        raise ValueError("Produção utiliza somente selecao_reativa.")
     # Avaliação inicial: score considera FO + penalidade por aulas não alocadas
+    from timetable.evaluation.incremental import InsercaoIncremental
+
+    avaliador.insercao_incremental = (
+        InsercaoIncremental(avaliador) if avaliacao_incremental else None
+    )
     aval_atual = avaliador.avaliar(sol)
+    if any(not v.startswith("RF1: Aula não alocada:") for v in aval_atual.violacoes_hard):
+        raise ValueError(
+            "Solução inicial contém violações duras: " + "; ".join(aval_atual.violacoes_hard)
+        )
     score_atual = _pontuacao_aceitacao(
         avaliacao=aval_atual,
         sol=sol,
@@ -1900,7 +1873,8 @@ def alns_search(
 
     aval_inicial = aval_atual
     best_global = aval_atual
-    best_score = score_atual
+    # Melhor admissível sempre domina qualquer solução parcial.
+    best_chave = (not aval_atual.hard_ok, total_aulas - sol.total_alocadas(), aval_atual.objetivo)
     best_sol = copy.deepcopy(sol)  # snapshot do best global
 
     # Conjunto de hashes das solucoes ja aceitas (Sec. 3.1.1 do artigo).
@@ -1987,456 +1961,499 @@ def alns_search(
     # ==================================================================
     # Laço principal do ALNS
     # ==================================================================
-    for iteracao in range(1, iters + 1):
-        # ------------------------------------------------------------------
-        # Critério híbrido de parada (avaliado no início da iteração):
-        # qualquer um dos três limites encerra o laço.
-        # ------------------------------------------------------------------
-        if max_iters_sem_melhoria is not None and iters_sem_melhora_best >= max_iters_sem_melhoria:
-            if debug:
-                logger.info(
-                    f"[ALNS] parada: estagnacao "
-                    f"({iters_sem_melhora_best} iters sem melhora do best)."
+    interrompido = False
+    try:
+        for iteracao in range(1, iters + 1):
+            # ------------------------------------------------------------------
+            # Critério híbrido de parada (avaliado no início da iteração):
+            # qualquer um dos três limites encerra o laço.
+            # ------------------------------------------------------------------
+            if (
+                max_iters_sem_melhoria is not None
+                and iters_sem_melhora_best >= max_iters_sem_melhoria
+            ):
+                if debug:
+                    logger.info(
+                        f"[ALNS] parada: estagnacao "
+                        f"({iters_sem_melhora_best} iters sem melhora do best)."
+                    )
+                break
+            if tempo_max_s is not None and (time.perf_counter() - t_inicio) >= tempo_max_s:
+                if debug:
+                    logger.info(f"[ALNS] parada: orcamento de tempo esgotado ({tempo_max_s}s).")
+                break
+
+            objetivo_antes_iter = aval_atual.objetivo
+
+            # ------------------------------------------------------------------
+            # SELEÇÃO DE OPERADORES
+            # PADRÃO ("selecao_reativa", método da dissertação): a escolha vem das
+            # distribuições reativas P_i, recalculadas a cada B iterações a partir
+            # da FO média de cada operador no segmento.
+            # Modos de comparação (adiados): roleta ponderada pelo peso adaptativo
+            # ("roleta_pesos") ou sorteio uniforme ("uniforme").
+            # ------------------------------------------------------------------
+            if sel_reativa_d is not None:
+                operador_destroy = mapa_destroy[sel_reativa_d.escolher()]
+                operador_repair = mapa_repair[sel_reativa_r.escolher()]
+            else:
+                operador_destroy = _selecionar_operador(rng, operadores_destroy, selecao_operador)
+                operador_repair = _selecionar_operador(rng, operadores_repair, selecao_operador)
+            operador_destroy.vezes_usado += 1
+            operador_repair.vezes_usado += 1
+
+            # Opera sobre uma cópia: a solução corrente só é atualizada se aceita
+            sol_candidata = copy.deepcopy(sol)
+
+            qtd_alocadas = sol_candidata.total_alocadas()
+
+            # ------------------------------------------------------------------
+            # Número de aulas a remover (k)
+            # ------------------------------------------------------------------
+            # PADRÃO (destroy_limit_decrescente=False), conforme o pseudocódigo
+            # aprovado, fração das aulas ALOCADAS, arredondada ao inteiro mais
+            # próximo, com piso `minimo_destroy`:
+            #
+            #     k = min(|s|, max(minimo_destroy, round(|s| × fracao_destroy)))
+            #
+            # O arredondamento é necessário porque não se remove fração de aula:
+            # com |s|=9 e fracao_destroy=0.18 → round(1.62) = 2.
+            # (Nota: `round` do Python usa arredondamento bancário, então um
+            # produto exatamente .5 vai para o par mais próximo, round(2.5)=2.
+            # Irrelevante na prática, mas registrado para fidelidade ao texto.)
+            #
+            # MELHORIA FUTURA (destroy_limit_decrescente=True, Kiefer Sec. 3.1.3):
+            # sorteia k ∈ [minimo_destroy, n_max(i)] com n_max(i) decrescente ao
+            # longo da busca. Nesse modo `fracao_destroy` deixa de ser usado.
+            # Ver docs/divergencias_codigo_vs_pseudocodigo.md, item 3.
+            # ------------------------------------------------------------------
+            if destroy_limit is not None:
+                iter_efetiva = iteracao - destroy_limit_offset  # zerada após reheat
+                n_max_iter = destroy_limit.n_max(max(iter_efetiva, 1))
+                n_max_iter = min(n_max_iter, qtd_alocadas)
+                k = rng.randint(minimo_destroy, max(minimo_destroy, n_max_iter))
+            else:
+                k = max(minimo_destroy, int(round(qtd_alocadas * fracao_destroy)))
+            k = min(k, qtd_alocadas)
+
+            inicio_destroy = time.perf_counter()
+            ids_removidas = _aplicar_destroy(
+                operador=operador_destroy,
+                sol=sol_candidata,
+                problema=problema,
+                aulas=aulas,
+                aula_por_id=aula_por_id,
+                doms=doms,
+                avaliador=avaliador,
+                k=k,
+                rng=rng,
+                worst_sample_size=worst_sample_size,
+                kappa=destroy_kappa,
+                beta=destroy_beta,
+                conflitos_por_par=conflitos_por_par_cache,
+            )
+            duracao_destroy = time.perf_counter() - inicio_destroy
+
+            inicio_repair = time.perf_counter()
+            ids_inseridas, total_aulas_a_reinserir = _aplicar_repair(
+                operador=operador_repair,
+                sol=sol_candidata,
+                problema=problema,
+                aulas=aulas,
+                aula_por_id=aula_por_id,
+                doms=doms,
+                avaliador=avaliador,
+                cache=cache,
+                ids_removidas=ids_removidas,
+                checar_regras_de_dominio=checar_regras_de_dominio,
+                rng=rng,
+                repair_k_regret=repair_k_regret,
+                repair_noise_insercao=repair_noise_insercao,
+                repair_p_max_noise=repair_p_max_noise,
+                repair_noise_prioridade=repair_noise_prioridade,
+            )
+            duracao_repair = time.perf_counter() - inicio_repair
+
+            # (Feature Kiefer 3) Registra tempos para normalização posterior
+            if tempo_tracker is not None:
+                tempo_tracker.registrar(operador_destroy.nome_operador, duracao_destroy)
+                tempo_tracker.registrar(operador_repair.nome_operador, duracao_repair)
+
+            # (Feature Kiefer 2) Penalidade adaptativa para inviabilidade
+            penalidade_efetiva = (
+                penalidade_inv.valor() if penalidade_inv is not None else penalidade_nao_alocada
+            )
+
+            # Compare a candidata e a corrente sob o mesmo lambda efetivo.
+            score_atual = _pontuacao_aceitacao(
+                avaliacao=aval_atual,
+                sol=sol,
+                total_aulas=total_aulas,
+                penalidade_nao_alocada=penalidade_efetiva,
+            )
+            aval_candidata = avaliador.avaliar(sol_candidata)
+
+            # f(s') do pseudocódigo = "softs + penalidade não alocada".
+            # Calculado ANTES do bloco de registro de propósito: a seleção reativa
+            # credita aos operadores exatamente a mesma f que o SA usa para aceitar
+            # ou rejeitar (ver nota abaixo).
+            score_candidata = _pontuacao_aceitacao(
+                avaliacao=aval_candidata,
+                sol=sol_candidata,
+                total_aulas=total_aulas,
+                penalidade_nao_alocada=penalidade_efetiva,
+            )
+
+            # ------------------------------------------------------------------
+            # Seleção reativa: Registrar(d, f(s')) e Registrar(r, f(s'))
+            # ------------------------------------------------------------------
+            # Credita `score_candidata` (= f(s') = softs + penalidade), NÃO a FO
+            # soft pura. Alinhado ao Alg. 1 do pseudocódigo, cuja nota de
+            # parâmetros define f como "softs + penalidade não alocada".
+            #
+            # POR QUE IMPORTA (decisão de 2026-08-12, ver CHANGELOG):
+            # registrar só a FO soft premiava o operador que FALHAVA, uma solução
+            # com aulas fora tem menos violações soft e, portanto, FO soft menor.
+            # O reparo malsucedido "parecia" melhor e ganhava probabilidade. Como
+            # essa distribuição é o mecanismo de seleção da versão-base, o viés
+            # atingia o coração do método.
+            #
+            # A cada `selecao_reativa_b` iterações, recalcula as probabilidades
+            # (Eqs. 1/2 do pseudocódigo).
+            # ------------------------------------------------------------------
+            if sel_reativa_d is not None:
+                sel_reativa_d.registrar(operador_destroy.nome_operador, score_candidata)
+                sel_reativa_r.registrar(operador_repair.nome_operador, score_candidata)
+                if iteracao % selecao_reativa_b == 0:
+                    sel_reativa_d.atualizar()
+                    sel_reativa_r.atualizar()
+
+            viavel_destroy = bool(ids_removidas)
+            viavel_repair = len(ids_inseridas) > 0 or total_aulas_a_reinserir == 0
+
+            if operator_metrics is not None:
+                operator_metrics.registrar_tentativa(
+                    nome_operador=operador_destroy.nome_operador,
+                    variante=DESTROY_VARIANTE,
+                    descricao_curta=operador_destroy.descricao_curta,
+                    viavel=viavel_destroy,
+                    duracao_s=duracao_destroy,
+                    objetivo_antes=objetivo_antes_iter,
+                    objetivo_depois=aval_candidata.objetivo,
+                    observacoes=f"removidas={len(ids_removidas)}",
                 )
-            break
-        if tempo_max_s is not None and (time.perf_counter() - t_inicio) >= tempo_max_s:
-            if debug:
-                logger.info(f"[ALNS] parada: orcamento de tempo esgotado " f"({tempo_max_s}s).")
-            break
+                operator_metrics.registrar_tentativa(
+                    nome_operador=operador_repair.nome_operador,
+                    variante=REPAIR_VARIANTE,
+                    descricao_curta=operador_repair.descricao_curta,
+                    viavel=viavel_repair,
+                    duracao_s=duracao_repair,
+                    objetivo_antes=objetivo_antes_iter,
+                    objetivo_depois=aval_candidata.objetivo,
+                    observacoes=(
+                        f"a_reinserir={total_aulas_a_reinserir}; inseridas={len(ids_inseridas)}"
+                    ),
+                )
 
-        iteracoes_executadas = iteracao
-        objetivo_antes_iter = aval_atual.objetivo
-
-        # ------------------------------------------------------------------
-        # SELEÇÃO DE OPERADORES
-        # PADRÃO ("selecao_reativa", método da dissertação): a escolha vem das
-        # distribuições reativas P_i, recalculadas a cada B iterações a partir
-        # da FO média de cada operador no segmento.
-        # Modos de comparação (adiados): roleta ponderada pelo peso adaptativo
-        # ("roleta_pesos") ou sorteio uniforme ("uniforme").
-        # ------------------------------------------------------------------
-        if sel_reativa_d is not None:
-            operador_destroy = mapa_destroy[sel_reativa_d.escolher()]
-            operador_repair = mapa_repair[sel_reativa_r.escolher()]
-        else:
-            operador_destroy = _selecionar_operador(rng, operadores_destroy, selecao_operador)
-            operador_repair = _selecionar_operador(rng, operadores_repair, selecao_operador)
-        operador_destroy.vezes_usado += 1
-        operador_repair.vezes_usado += 1
-
-        # Opera sobre uma cópia: a solução corrente só é atualizada se aceita
-        sol_candidata = copy.deepcopy(sol)
-
-        qtd_alocadas = sol_candidata.total_alocadas()
-        if qtd_alocadas == 0:
-            break
-
-        # ------------------------------------------------------------------
-        # Número de aulas a remover (k)
-        # ------------------------------------------------------------------
-        # PADRÃO (destroy_limit_decrescente=False), conforme o pseudocódigo
-        # aprovado, fração das aulas ALOCADAS, arredondada ao inteiro mais
-        # próximo, com piso `minimo_destroy`:
-        #
-        #     k = min(|s|, max(minimo_destroy, round(|s| × fracao_destroy)))
-        #
-        # O arredondamento é necessário porque não se remove fração de aula:
-        # com |s|=9 e fracao_destroy=0.18 → round(1.62) = 2.
-        # (Nota: `round` do Python usa arredondamento bancário, então um
-        # produto exatamente .5 vai para o par mais próximo, round(2.5)=2.
-        # Irrelevante na prática, mas registrado para fidelidade ao texto.)
-        #
-        # MELHORIA FUTURA (destroy_limit_decrescente=True, Kiefer Sec. 3.1.3):
-        # sorteia k ∈ [minimo_destroy, n_max(i)] com n_max(i) decrescente ao
-        # longo da busca. Nesse modo `fracao_destroy` deixa de ser usado.
-        # Ver docs/divergencias_codigo_vs_pseudocodigo.md, item 3.
-        # ------------------------------------------------------------------
-        if destroy_limit is not None:
-            iter_efetiva = iteracao - destroy_limit_offset  # zerada após reheat
-            n_max_iter = destroy_limit.n_max(max(iter_efetiva, 1))
-            n_max_iter = min(n_max_iter, qtd_alocadas)
-            k = rng.randint(minimo_destroy, max(minimo_destroy, n_max_iter))
-        else:
-            k = max(minimo_destroy, int(round(qtd_alocadas * fracao_destroy)))
-        k = min(k, qtd_alocadas)
-
-        inicio_destroy = time.perf_counter()
-        ids_removidas = _aplicar_destroy(
-            operador=operador_destroy,
-            sol=sol_candidata,
-            problema=problema,
-            aulas=aulas,
-            aula_por_id=aula_por_id,
-            doms=doms,
-            avaliador=avaliador,
-            k=k,
-            rng=rng,
-            worst_sample_size=worst_sample_size,
-            kappa=destroy_kappa,
-            beta=destroy_beta,
-            conflitos_por_par=conflitos_por_par_cache,
-        )
-        duracao_destroy = time.perf_counter() - inicio_destroy
-
-        inicio_repair = time.perf_counter()
-        ids_inseridas, total_aulas_a_reinserir = _aplicar_repair(
-            operador=operador_repair,
-            sol=sol_candidata,
-            problema=problema,
-            aulas=aulas,
-            aula_por_id=aula_por_id,
-            doms=doms,
-            avaliador=avaliador,
-            cache=cache,
-            ids_removidas=ids_removidas,
-            checar_regras_de_dominio=checar_regras_de_dominio,
-            rng=rng,
-            repair_k_regret=repair_k_regret,
-            repair_noise_insercao=repair_noise_insercao,
-            repair_p_max_noise=repair_p_max_noise,
-            repair_noise_prioridade=repair_noise_prioridade,
-        )
-        duracao_repair = time.perf_counter() - inicio_repair
-
-        # (Feature Kiefer 3) Registra tempos para normalização posterior
-        if tempo_tracker is not None:
-            tempo_tracker.registrar(operador_destroy.nome_operador, duracao_destroy)
-            tempo_tracker.registrar(operador_repair.nome_operador, duracao_repair)
-
-        # (Feature Kiefer 2) Penalidade adaptativa para inviabilidade
-        penalidade_efetiva = (
-            penalidade_inv.valor() if penalidade_inv is not None else penalidade_nao_alocada
-        )
-
-        aval_candidata = avaliador.avaliar(sol_candidata)
-
-        # f(s') do pseudocódigo = "softs + penalidade não alocada".
-        # Calculado ANTES do bloco de registro de propósito: a seleção reativa
-        # credita aos operadores exatamente a mesma f que o SA usa para aceitar
-        # ou rejeitar (ver nota abaixo).
-        score_candidata = _pontuacao_aceitacao(
-            avaliacao=aval_candidata,
-            sol=sol_candidata,
-            total_aulas=total_aulas,
-            penalidade_nao_alocada=penalidade_efetiva,
-        )
-
-        # ------------------------------------------------------------------
-        # Seleção reativa: Registrar(d, f(s')) e Registrar(r, f(s'))
-        # ------------------------------------------------------------------
-        # Credita `score_candidata` (= f(s') = softs + penalidade), NÃO a FO
-        # soft pura. Alinhado ao Alg. 1 do pseudocódigo, cuja nota de
-        # parâmetros define f como "softs + penalidade não alocada".
-        #
-        # POR QUE IMPORTA (decisão de 2026-08-12, ver CHANGELOG):
-        # registrar só a FO soft premiava o operador que FALHAVA, uma solução
-        # com aulas fora tem menos violações soft e, portanto, FO soft menor.
-        # O reparo malsucedido "parecia" melhor e ganhava probabilidade. Como
-        # essa distribuição é o mecanismo de seleção da versão-base, o viés
-        # atingia o coração do método.
-        #
-        # A cada `selecao_reativa_b` iterações, recalcula as probabilidades
-        # (Eqs. 1/2 do pseudocódigo).
-        # ------------------------------------------------------------------
-        if sel_reativa_d is not None:
-            sel_reativa_d.registrar(operador_destroy.nome_operador, score_candidata)
-            sel_reativa_r.registrar(operador_repair.nome_operador, score_candidata)
-            if iteracao % selecao_reativa_b == 0:
-                sel_reativa_d.atualizar()
-                sel_reativa_r.atualizar()
-
-        viavel_destroy = bool(ids_removidas)
-        viavel_repair = len(ids_inseridas) > 0 or total_aulas_a_reinserir == 0
-
-        if operator_metrics is not None:
-            operator_metrics.registrar_tentativa(
-                nome_operador=operador_destroy.nome_operador,
-                variante=DESTROY_VARIANTE,
-                descricao_curta=operador_destroy.descricao_curta,
-                viavel=viavel_destroy,
-                duracao_s=duracao_destroy,
-                objetivo_antes=objetivo_antes_iter,
-                objetivo_depois=aval_candidata.objetivo,
-                observacoes=f"removidas={len(ids_removidas)}",
+            melhorou_corrente = score_candidata < score_atual - 1e-9
+            candidata_consistente = not any(
+                not v.startswith("RF1: Aula não alocada:") for v in aval_candidata.violacoes_hard
             )
-            operator_metrics.registrar_tentativa(
-                nome_operador=operador_repair.nome_operador,
-                variante=REPAIR_VARIANTE,
-                descricao_curta=operador_repair.descricao_curta,
-                viavel=viavel_repair,
-                duracao_s=duracao_repair,
-                objetivo_antes=objetivo_antes_iter,
-                objetivo_depois=aval_candidata.objetivo,
-                observacoes=(
-                    f"a_reinserir={total_aulas_a_reinserir}; " f"inseridas={len(ids_inseridas)}"
-                ),
+            chave_candidata = (
+                not aval_candidata.hard_ok,
+                total_aulas - sol_candidata.total_alocadas(),
+                aval_candidata.objetivo,
             )
+            melhorou_global = candidata_consistente and chave_candidata < best_chave
 
-        melhorou_corrente = score_candidata < score_atual - 1e-9
-        melhorou_global = score_candidata < best_score - 1e-9
+            aceito = False
+            motivo_aceite = "rejeitado"
 
-        aceito = False
-        motivo_aceite = "rejeitado"
-
-        # ------------------------------------------------------------------
-        # CRITÉRIO DE ACEITAÇÃO (Simulated Annealing)
-        # ------------------------------------------------------------------
-        if melhorou_corrente:
-            aceito = True
-            motivo_aceite = "melhora_fo"
-        else:
-            delta = score_candidata - score_atual
-            temperatura_base = max(temperatura, temperatura_minima)
-            prob_aceite = math.exp(-delta / temperatura_base) if delta > 0.0 else 1.0
-            if rng.random() < prob_aceite:
+            # ------------------------------------------------------------------
+            # CRITÉRIO DE ACEITAÇÃO (Simulated Annealing)
+            # ------------------------------------------------------------------
+            if not candidata_consistente:
+                motivo_aceite = "violacao_hard"
+            elif melhorou_global or melhorou_corrente:
                 aceito = True
-                motivo_aceite = "aceito_sa"
+                motivo_aceite = "melhora_fo"
+            else:
+                delta = score_candidata - score_atual
+                temperatura_base = max(temperatura, temperatura_minima)
+                prob_aceite = math.exp(-delta / temperatura_base) if delta > 0.0 else 1.0
+                if rng.random() < prob_aceite:
+                    aceito = True
+                    motivo_aceite = "aceito_sa"
 
-        if aceito:
-            sol.alocacoes = sol_candidata.alocacoes
-            sol.ocupado_recurso = sol_candidata.ocupado_recurso
-            sol.ocupado_professor = sol_candidata.ocupado_professor
-            sol.ocupado_curriculo = sol_candidata.ocupado_curriculo
-            sol.ocupado_curso = sol_candidata.ocupado_curso
+            if aceito:
+                sol.alocacoes = sol_candidata.alocacoes
+                sol.ocupado_recurso = sol_candidata.ocupado_recurso
+                sol.ocupado_professor = sol_candidata.ocupado_professor
+                sol.ocupado_curriculo = sol_candidata.ocupado_curriculo
+                sol.ocupado_curso = sol_candidata.ocupado_curso
 
-            aval_atual = aval_candidata
-            score_atual = score_candidata
-            movimentos_aceitos += 1
-            operador_destroy.aceitos += 1
-            operador_repair.aceitos += 1
+                aval_atual = aval_candidata
+                score_atual = score_candidata
+                movimentos_aceitos += 1
+                operador_destroy.aceitos += 1
+                operador_repair.aceitos += 1
 
-            # (Feature Kiefer 2) Atualiza penalidade adaptativa
-            if penalidade_inv is not None:
-                n_inviaveis = total_aulas - sol_candidata.total_alocadas()
-                penalidade_inv.registrar_aceite(eh_inviavel=n_inviaveis > 0)
+                # (Feature Kiefer 2) Atualiza penalidade adaptativa
+                if penalidade_inv is not None:
+                    n_inviaveis = total_aulas - sol_candidata.total_alocadas()
+                    penalidade_inv.registrar_aceite(eh_inviavel=n_inviaveis > 0)
 
-            if melhorou_corrente:
-                melhorias_corrente += 1
-                operador_destroy.melhorias += 1
-                operador_repair.melhorias += 1
-                # Ganho de FO desta iteração (redução da FO bruta), atribuído
-                # ao par (destroy, repair) usado. Métrica de impacto por operador.
-                ganho_fo_iter = max(0.0, objetivo_antes_iter - aval_candidata.objetivo)
-                operador_destroy.ganho_fo += ganho_fo_iter
-                operador_repair.ganho_fo += ganho_fo_iter
+                if melhorou_corrente:
+                    melhorias_corrente += 1
+                    operador_destroy.melhorias += 1
+                    operador_repair.melhorias += 1
+                    # Ganho de FO desta iteração (redução da FO bruta), atribuído
+                    # ao par (destroy, repair) usado. Métrica de impacto por operador.
+                    ganho_fo_iter = max(0.0, objetivo_antes_iter - aval_candidata.objetivo)
+                    operador_destroy.ganho_fo += ganho_fo_iter
+                    operador_repair.ganho_fo += ganho_fo_iter
 
-            if melhorou_global:
-                best_global = aval_candidata
-                best_score = score_candidata
-                best_sol = copy.deepcopy(sol_candidata)
-                melhorias_best_global += 1
-                iters_sem_melhora_best = 0
+                if melhorou_global:
+                    best_global = aval_candidata
+                    best_chave = chave_candidata
+                    best_sol = copy.deepcopy(sol_candidata)
+                    melhorias_best_global += 1
+                    iters_sem_melhora_best = 0
+                else:
+                    iters_sem_melhora_best += 1
             else:
                 iters_sem_melhora_best += 1
-        else:
-            iters_sem_melhora_best += 1
 
-        # ══════════════════════════════════════════════════════════════════
-        # PESOS ADAPTATIVOS Ropke & Pisinger: só no modo "roleta_pesos"
-        # ══════════════════════════════════════════════════════════════════
-        # Decisão de 2026-08-12 (item 6 da auditoria; ver CHANGELOG).
-        #
-        # Este bloco (recompensas σ/reward, hash de ineditismo, segmentos e
-        # normalização por tempo) existe para alimentar a ROLETA POR PESOS.
-        # Com a seleção reativa (mecanismo padrão da versão-base) a escolha
-        # do operador vem de `sel_reativa_*`, e os pesos calculados aqui
-        # NUNCA são consultados.
-        #
-        # Antes desta data o bloco rodava em todos os modos, sob a
-        # justificativa de "manter a mesma mecânica para comparar esquemas".
-        # Medido: custo desprezível (6,770 s x 6,807 s por 300 iterações,
-        # dentro do ruído) e trajetória idêntica, ou seja, era inofensivo,
-        # porém exportava `peso_final` nos CSVs de análise, um número que já
-        # não influenciava nada e podia ser lido como se influenciasse.
-        #
-        # Agora o bloco só roda quando de fato governa a busca. As métricas
-        # da seleção reativa (P_i e M_i) passaram a ser exportadas em seu
-        # lugar: ver `_estatisticas_operadores`.
-        #
-        # Para religar em todos os modos (instrumentação comparativa entre
-        # esquemas de seleção), troque a condição abaixo por `True`.
-        # ══════════════════════════════════════════════════════════════════
-        # ------------------------------------------------------------------
-        # Score da iteração (legado ou Kiefer)
-        #
-        # No esquema Kiefer (Sec. 3.1.1), σ2 e σ3 são atribuídos APENAS
-        # quando a solução resultante é "inédita": i.e., não está no
-        # conjunto de hashes de soluções já aceitas. σ1 é dado quando
-        # melhora o best global independentemente disso.
-        # ------------------------------------------------------------------
-        if pesos_rp_ativos and aceito and usar_scores_kiefer:
-            hash_aceita = _hash_solucao(sol, problema.horarios_por_dia)
-            eh_inedita = hash_aceita not in solucoes_aceitas_hashes
-            if eh_inedita:
-                solucoes_aceitas_hashes.add(hash_aceita)
-        else:
-            eh_inedita = False
-
-        if usar_scores_kiefer:
-            if melhorou_global:
-                recompensa = sigma1
-            elif melhorou_corrente and aceito and eh_inedita:
-                recompensa = sigma2
-            elif aceito and eh_inedita:
-                recompensa = sigma3
+            # ══════════════════════════════════════════════════════════════════
+            # PESOS ADAPTATIVOS Ropke & Pisinger: só no modo "roleta_pesos"
+            # ══════════════════════════════════════════════════════════════════
+            # Decisão de 2026-08-12 (item 6 da auditoria; ver CHANGELOG).
+            #
+            # Este bloco (recompensas σ/reward, hash de ineditismo, segmentos e
+            # normalização por tempo) existe para alimentar a ROLETA POR PESOS.
+            # Com a seleção reativa (mecanismo padrão da versão-base) a escolha
+            # do operador vem de `sel_reativa_*`, e os pesos calculados aqui
+            # NUNCA são consultados.
+            #
+            # Antes desta data o bloco rodava em todos os modos, sob a
+            # justificativa de "manter a mesma mecânica para comparar esquemas".
+            # Medido: custo desprezível (6,770 s x 6,807 s por 300 iterações,
+            # dentro do ruído) e trajetória idêntica, ou seja, era inofensivo,
+            # porém exportava `peso_final` nos CSVs de análise, um número que já
+            # não influenciava nada e podia ser lido como se influenciasse.
+            #
+            # Agora o bloco só roda quando de fato governa a busca. As métricas
+            # da seleção reativa (P_i e M_i) passaram a ser exportadas em seu
+            # lugar: ver `_estatisticas_operadores`.
+            #
+            # Para religar em todos os modos (instrumentação comparativa entre
+            # esquemas de seleção), troque a condição abaixo por `True`.
+            # ══════════════════════════════════════════════════════════════════
+            # ------------------------------------------------------------------
+            # Score da iteração (legado ou Kiefer)
+            #
+            # No esquema Kiefer (Sec. 3.1.1), σ2 e σ3 são atribuídos APENAS
+            # quando a solução resultante é "inédita": i.e., não está no
+            # conjunto de hashes de soluções já aceitas. σ1 é dado quando
+            # melhora o best global independentemente disso.
+            # ------------------------------------------------------------------
+            if pesos_rp_ativos and aceito and usar_scores_kiefer:
+                hash_aceita = _hash_solucao(sol, problema.horarios_por_dia)
+                eh_inedita = hash_aceita not in solucoes_aceitas_hashes
+                if eh_inedita:
+                    solucoes_aceitas_hashes.add(hash_aceita)
             else:
-                recompensa = 0.0
-        else:
-            if melhorou_global:
-                recompensa = reward_best
-            elif melhorou_corrente and aceito:
-                recompensa = reward_improve
-            elif aceito:
-                recompensa = reward_accept
-            else:
-                recompensa = reward_reject
+                eh_inedita = False
 
-        if not pesos_rp_ativos:
-            pass  # seleção reativa no comando: pesos R&P não são atualizados
-        elif usar_segmentos:
-            seg_pi_destroy[operador_destroy.nome_operador] += recompensa
-            seg_pi_repair[operador_repair.nome_operador] += recompensa
-            seg_theta_destroy[operador_destroy.nome_operador] += 1
-            seg_theta_repair[operador_repair.nome_operador] += 1
-
-            if iteracao % tamanho_segmento == 0:
-                if tempo_tracker is not None:
-                    tempo_tracker.finalizar_segmento(reaction_factor)
-                    tempo_ref = tempo_tracker.tempo_referencia(operador_referencia_tempo)
+            if usar_scores_kiefer:
+                if melhorou_global:
+                    recompensa = sigma1
+                elif melhorou_corrente and aceito and eh_inedita:
+                    recompensa = sigma2
+                elif aceito and eh_inedita:
+                    recompensa = sigma3
                 else:
-                    tempo_ref = None
+                    recompensa = 0.0
+            else:
+                if melhorou_global:
+                    recompensa = reward_best
+                elif melhorou_corrente and aceito:
+                    recompensa = reward_improve
+                elif aceito:
+                    recompensa = reward_accept
+                else:
+                    recompensa = reward_reject
 
-                for op in operadores_destroy:
-                    score_medio = seg_pi_destroy[op.nome_operador] / max(
-                        seg_theta_destroy[op.nome_operador], 1
-                    )
-                    _atualizar_peso(
-                        op,
-                        recompensa=score_medio,
-                        reaction_factor=reaction_factor,
-                        peso_minimo=peso_minimo,
-                    )
-                    seg_pi_destroy[op.nome_operador] = 0.0
-                    seg_theta_destroy[op.nome_operador] = 0
-                for op in operadores_repair:
-                    score_medio = seg_pi_repair[op.nome_operador] / max(
-                        seg_theta_repair[op.nome_operador], 1
-                    )
-                    fator_tempo = 1.0
-                    if tempo_tracker is not None and tempo_ref is not None:
-                        fator_tempo = tempo_tracker.fator_normalizacao(
-                            op.nome_operador, operador_referencia_tempo
+            if not pesos_rp_ativos:
+                pass  # seleção reativa no comando: pesos R&P não são atualizados
+            elif usar_segmentos:
+                seg_pi_destroy[operador_destroy.nome_operador] += recompensa
+                seg_pi_repair[operador_repair.nome_operador] += recompensa
+                seg_theta_destroy[operador_destroy.nome_operador] += 1
+                seg_theta_repair[operador_repair.nome_operador] += 1
+
+                if iteracao % tamanho_segmento == 0:
+                    if tempo_tracker is not None:
+                        tempo_tracker.finalizar_segmento(reaction_factor)
+                        tempo_ref = tempo_tracker.tempo_referencia(operador_referencia_tempo)
+                    else:
+                        tempo_ref = None
+
+                    for op in operadores_destroy:
+                        score_medio = seg_pi_destroy[op.nome_operador] / max(
+                            seg_theta_destroy[op.nome_operador], 1
                         )
-                    _atualizar_peso(
-                        op,
-                        recompensa=score_medio * fator_tempo,
-                        reaction_factor=reaction_factor,
-                        peso_minimo=peso_minimo,
-                    )
-                    seg_pi_repair[op.nome_operador] = 0.0
-                    seg_theta_repair[op.nome_operador] = 0
-        else:
-            _atualizar_peso(
-                operador_destroy,
-                recompensa=recompensa,
-                reaction_factor=reaction_factor,
-                peso_minimo=peso_minimo,
-            )
-            _atualizar_peso(
-                operador_repair,
-                recompensa=recompensa,
-                reaction_factor=reaction_factor,
-                peso_minimo=peso_minimo,
-            )
+                        _atualizar_peso(
+                            op,
+                            recompensa=score_medio,
+                            reaction_factor=reaction_factor,
+                            peso_minimo=peso_minimo,
+                        )
+                        seg_pi_destroy[op.nome_operador] = 0.0
+                        seg_theta_destroy[op.nome_operador] = 0
+                    for op in operadores_repair:
+                        score_medio = seg_pi_repair[op.nome_operador] / max(
+                            seg_theta_repair[op.nome_operador], 1
+                        )
+                        fator_tempo = 1.0
+                        if tempo_tracker is not None and tempo_ref is not None:
+                            fator_tempo = tempo_tracker.fator_normalizacao(
+                                op.nome_operador, operador_referencia_tempo
+                            )
+                        _atualizar_peso(
+                            op,
+                            recompensa=score_medio * fator_tempo,
+                            reaction_factor=reaction_factor,
+                            peso_minimo=peso_minimo,
+                        )
+                        seg_pi_repair[op.nome_operador] = 0.0
+                        seg_theta_repair[op.nome_operador] = 0
+            else:
+                _atualizar_peso(
+                    operador_destroy,
+                    recompensa=recompensa,
+                    reaction_factor=reaction_factor,
+                    peso_minimo=peso_minimo,
+                )
+                _atualizar_peso(
+                    operador_repair,
+                    recompensa=recompensa,
+                    reaction_factor=reaction_factor,
+                    peso_minimo=peso_minimo,
+                )
 
-        # (Feature Kiefer 4) Reheat
-        if reheater is not None:
-            reheater.registrar_iteracao(melhorou_global=melhorou_global)
-            if reheater.deve_reheat():
-                temperatura = reheater.reheat(objetivo_incumbente=aval_atual.objetivo)
-                destroy_limit_offset = iteracao
-                eventos_reheat_local.append(
+            # (Feature Kiefer 4) Reheat
+            if reheater is not None:
+                reheater.registrar_iteracao(melhorou_global=melhorou_global)
+                if reheater.deve_reheat():
+                    temperatura = reheater.reheat(objetivo_incumbente=aval_atual.objetivo)
+                    destroy_limit_offset = iteracao
+                    eventos_reheat_local.append(
+                        {
+                            "iteracao": iteracao,
+                            "objetivo_incumbente": aval_atual.objetivo,
+                            "objetivo_best_global": best_global.objetivo,
+                            "temperatura_nova": temperatura,
+                            "n_reheats_acumulados": reheater.n_reheats_total,
+                        }
+                    )
+                    if debug:
+                        logger.info(f"[ALNS] REHEAT @ it={iteracao}: T={temperatura:.4f}")
+
+            # ------------------------------------------------------------------
+            # RESFRIAMENTO, dois esquemas selecionáveis por `resfriamento_modo`
+            # ------------------------------------------------------------------
+            # "geometrico" (PADRÃO, versão-base da dissertação):
+            #     T <- max(T_min, gamma * T), com gamma = `taxa_resfriamento`.
+            #     Corresponde EXATAMENTE à linha do pseudocódigo aprovado
+            #     (Artigo_Dissertacao/pseudocodigos/, jul/2026).
+            #
+            # "adaptativo" (MELHORIA FUTURA, não usar na versão-base):
+            #     rho_i = (T_end / T_i)^(1/mu_i), com mu_i = nu*(1 - t/t_end)
+            #     (Kiefer 2017, Sec. 3.1.2; Lewis & Thompson 2015). Faz T chegar
+            #     em T_min exatamente quando o orçamento (tempo ou iterações) se
+            #     esgota, em vez de depender do acerto manual de gamma.
+            #
+            # Ver a decisão registrada em CHANGELOG.md (2026-08-12).
+            # ------------------------------------------------------------------
+            if str(resfriamento_modo).lower().strip() == "adaptativo":
+                rho_i = _cooling_rate_iteracao(
+                    temperatura_atual=temperatura,
+                    temperatura_alvo=temperatura_minima,
+                    iteracao=iteracao,
+                    iters_total_esperadas=iters,
+                    tempo_consumido_s=(time.perf_counter() - t_inicio),
+                    tempo_max_s=tempo_max_s,
+                    taxa_resfriamento_fallback=taxa_resfriamento,
+                )
+            else:
+                rho_i = taxa_resfriamento
+            temperatura = max(temperatura_minima, temperatura * rho_i)
+
+            # ------------------------------------------------------------------
+            # Trajetoria por iteracao
+            # ------------------------------------------------------------------
+            nao_alocadas_iter = total_aulas - sol.total_alocadas()
+            nao_alocadas_candidata = total_aulas - sol_candidata.total_alocadas()
+
+            # Contadores de inviabilidade (Kiefer 2017, Sec. 3.1.3):
+            # "gerada" = candidata desta iteracao contem aulas nao alocadas;
+            # "aceita" = candidata inviavel foi efetivamente aceita pelo SA.
+            if nao_alocadas_candidata > 0:
+                n_inviaveis_geradas_local += 1
+                if aceito:
+                    n_inviaveis_aceitas_local += 1
+
+            # Serie temporal por iteracao (uma entrada por iteracao do laco).
+            trajetoria_alns.iteracoes.append(iteracao)
+            trajetoria_alns.fo_corrente.append(aval_atual.objetivo)
+            trajetoria_alns.fo_best_global.append(best_global.objetivo)
+            trajetoria_alns.best_hard_ok.append(best_global.hard_ok)
+            trajetoria_alns.n_faltantes_best.append(best_chave[1])
+            trajetoria_alns.temperatura.append(temperatura)
+            trajetoria_alns.destroy_limit.append(int(k))
+            trajetoria_alns.penalidade_inviavel.append(float(penalidade_efetiva))
+            trajetoria_alns.n_aulas_inviaveis.append(nao_alocadas_iter)
+            trajetoria_alns.aceito.append(bool(aceito))
+            trajetoria_alns.operador_destroy.append(operador_destroy.nome_operador)
+            trajetoria_alns.operador_repair.append(operador_repair.nome_operador)
+            trajetoria_alns.n_removidas.append(len(ids_removidas))
+            trajetoria_alns.n_inseridas.append(len(ids_inseridas))
+
+            # Log periodico de debug (intervalo, primeira / ultima iteracao ou melhora global)
+            if debug and (
+                iteracao == 1
+                or iteracao % debug_intervalo == 0
+                or iteracao == iters
+                or melhorou_global
+            ):
+                logger.info(
+                    f"[ALNS] it={iteracao:03d} "
+                    f"obj={aval_atual.objetivo:.4f} "
+                    f"best={best_global.objetivo:.4f} "
+                    f"T={temperatura:.4f} "
+                    f"nao_alocadas={nao_alocadas_iter} "
+                    f"aceito={aceito}"
+                )
+
+            iteracoes_executadas = iteracao
+            if progresso is not None:
+                progresso(
                     {
                         "iteracao": iteracao,
-                        "objetivo_incumbente": aval_atual.objetivo,
-                        "objetivo_best_global": best_global.objetivo,
-                        "temperatura_nova": temperatura,
-                        "n_reheats_acumulados": reheater.n_reheats_total,
+                        "total": iters,
+                        "fo_best": best_global.objetivo,
+                        "hard_ok": best_global.hard_ok,
+                        "tempo_s": time.perf_counter() - t_inicio,
                     }
                 )
-                if debug:
-                    logger.info(f"[ALNS] REHEAT @ it={iteracao}: T={temperatura:.4f}")
 
-        # ------------------------------------------------------------------
-        # RESFRIAMENTO, dois esquemas selecionáveis por `resfriamento_modo`
-        # ------------------------------------------------------------------
-        # "geometrico" (PADRÃO, versão-base da dissertação):
-        #     T <- max(T_min, gamma * T), com gamma = `taxa_resfriamento`.
-        #     Corresponde EXATAMENTE à linha do pseudocódigo aprovado
-        #     (Artigo_Dissertacao/pseudocodigos/, jul/2026).
-        #
-        # "adaptativo" (MELHORIA FUTURA, não usar na versão-base):
-        #     rho_i = (T_end / T_i)^(1/mu_i), com mu_i = nu*(1 - t/t_end)
-        #     (Kiefer 2017, Sec. 3.1.2; Lewis & Thompson 2015). Faz T chegar
-        #     em T_min exatamente quando o orçamento (tempo ou iterações) se
-        #     esgota, em vez de depender do acerto manual de gamma.
-        #
-        # Ver a decisão registrada em CHANGELOG.md (2026-08-12).
-        # ------------------------------------------------------------------
-        if str(resfriamento_modo).lower().strip() == "adaptativo":
-            rho_i = _cooling_rate_iteracao(
-                temperatura_atual=temperatura,
-                temperatura_alvo=temperatura_minima,
-                iteracao=iteracao,
-                iters_total_esperadas=iters,
-                tempo_consumido_s=(time.perf_counter() - t_inicio),
-                tempo_max_s=tempo_max_s,
-                taxa_resfriamento_fallback=taxa_resfriamento,
-            )
-        else:
-            rho_i = taxa_resfriamento
-        temperatura = max(temperatura_minima, temperatura * rho_i)
-
-        # ------------------------------------------------------------------
-        # Trajetoria por iteracao
-        # ------------------------------------------------------------------
-        nao_alocadas_iter = total_aulas - sol.total_alocadas()
-        nao_alocadas_candidata = total_aulas - sol_candidata.total_alocadas()
-
-        # Contadores de inviabilidade (Kiefer 2017, Sec. 3.1.3):
-        # "gerada" = candidata desta iteracao contem aulas nao alocadas;
-        # "aceita" = candidata inviavel foi efetivamente aceita pelo SA.
-        if nao_alocadas_candidata > 0:
-            n_inviaveis_geradas_local += 1
-            if aceito:
-                n_inviaveis_aceitas_local += 1
-
-        # Serie temporal por iteracao (uma entrada por iteracao do laco).
-        trajetoria_alns.iteracoes.append(iteracao)
-        trajetoria_alns.fo_corrente.append(aval_atual.objetivo)
-        trajetoria_alns.fo_best_global.append(best_global.objetivo)
-        trajetoria_alns.temperatura.append(temperatura)
-        trajetoria_alns.destroy_limit.append(int(k))
-        trajetoria_alns.penalidade_inviavel.append(float(penalidade_efetiva))
-        trajetoria_alns.n_aulas_inviaveis.append(nao_alocadas_iter)
-        trajetoria_alns.aceito.append(bool(aceito))
-        trajetoria_alns.operador_destroy.append(operador_destroy.nome_operador)
-        trajetoria_alns.operador_repair.append(operador_repair.nome_operador)
-        trajetoria_alns.n_removidas.append(len(ids_removidas))
-        trajetoria_alns.n_inseridas.append(len(ids_inseridas))
-
-        # Log periodico de debug (intervalo, primeira / ultima iteracao ou melhora global)
-        if debug and (
-            iteracao == 1 or iteracao % debug_intervalo == 0 or iteracao == iters or melhorou_global
-        ):
-            logger.info(
-                f"[ALNS] it={iteracao:03d} "
-                f"obj={aval_atual.objetivo:.4f} "
-                f"best={best_global.objetivo:.4f} "
-                f"T={temperatura:.4f} "
-                f"nao_alocadas={nao_alocadas_iter} "
-                f"aceito={aceito}"
-            )
+    except KeyboardInterrupt:
+        # A candidata pode estar parcial; a incumbente é uma cópia independente.
+        interrompido = True
+        # Interrupção durante o preenchimento da trajetória não cria iteração completa.
+        for serie in vars(trajetoria_alns).values():
+            del serie[iteracoes_executadas:]
 
     # ----------------------------------------------------------------------
     # Restauracao da melhor solucao global (analogamente a Busca Tabu).
@@ -2448,6 +2465,10 @@ def alns_search(
     sol.ocupado_curso = best_sol.ocupado_curso
 
     aval_final = avaliador.avaliar(sol)
+    if interrompido:
+        # Ctrl+C pode ocorrer no deepcopy de uma nova incumbente, depois de
+        # atualizar a avaliação. O estado realmente restaurado é a referência.
+        best_global = aval_final
 
     return ResultadoALNS(
         avaliacao_inicial=aval_inicial,
@@ -2469,4 +2490,5 @@ def alns_search(
         n_inviaveis_aceitas=n_inviaveis_aceitas_local,
         eventos_reheat=eventos_reheat_local,
         cronograma_efetivo=cronograma_efetivo_local,
+        interrompido=interrompido,
     )

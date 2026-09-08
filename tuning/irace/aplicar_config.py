@@ -72,15 +72,13 @@ if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
 from timetable.experiments.config_io import DEFAULTS  # noqa: E402
-from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_ALNS_SBPO  # noqa: E402
+from timetable.solver.config import PARAMETROS_ALNS  # noqa: E402
 
 _TABELA_TOML = {
     "alns_proposto": "parametros.alns",
-    "alns_sbpo": "parametros.alns_sbpo",
 }
 _BASE = {
     "alns_proposto": PARAMETROS_ALNS,
-    "alns_sbpo": PARAMETROS_ALNS_SBPO,
 }
 _BOOL = {
     "destroy_limit_decrescente",

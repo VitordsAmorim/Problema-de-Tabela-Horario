@@ -231,8 +231,7 @@ def worker(config: str, seed: int, instancia: str, iters: int,
 
     from timetable.experiments.pipeline import montar_contexto
     from timetable.solver.base import SOLVERS
-    from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_EXPLOSAO
-    from timetable.solver.construtivo import construir_solucao
+    from timetable.solver.config import PARAMETROS_ALNS
 
     # As configuracoes vem do arquivo quando o modo e amostrado. O worker roda em
     # OUTRO PROCESSO, entao ele nao enxerga o sorteio feito no pai: passar o
@@ -248,13 +247,12 @@ def worker(config: str, seed: int, instancia: str, iters: int,
     p.update(iters=iters, max_iters_sem_melhoria=iters + 1, tempo_max_s=None, debug=False)
 
     ctx = montar_contexto(f"data/instances/{instancia}", variante_janelas=VARIANTE_JANELAS)
-    rng = random.Random(seed)              # MESMO rng para construtivo e ALNS
-    resc = construir_solucao(CONSTRUTIVO, ctx.problema, ctx.aulas, ctx.doms,
-                             cache=ctx.cache, avaliador=ctx.avaliador, rng=rng,
-                             explosao_config=PARAMETROS_EXPLOSAO)
-    fo_ini = float(ctx.avaliador.avaliar(resc.solucao).objetivo)
+    rng = random.Random(seed)              # Gerador exclusivo do ALNS
+    from timetable.experiments.artefatos import carregar_inicial_padrao
+    sol, origem_inicial = carregar_inicial_padrao(f"data/instances/{instancia}", ctx)
+    fo_ini = float(ctx.avaliador.avaliar(sol).objetivo)
     t0 = time.perf_counter()
-    res = SOLVERS["alns_proposto"](resc.solucao, ctx, params=p, rng=rng)
+    res = SOLVERS["alns_proposto"](sol, ctx, params=p, rng=rng)
     dt = time.perf_counter() - t0
     b = res.resultado_bruto
     print(json.dumps(dict(

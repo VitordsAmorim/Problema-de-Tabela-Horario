@@ -288,20 +288,15 @@ CHECAGENS: List[Checagem] = [
     Checagem("docs/roteiro_dissertacao.md", r"O espaço vigente tem (\d+) parâmetros",
              lambda v: v.n_espaco, "nota da Fase 4"),
 
-    # ---- tuning/irace/README.md -------------------------------------------
-    Checagem("tuning/irace/README.md",
-             r"\| \*\*atual \(\d{4}-\d{2}-\d{2}\)\*\* \| \*\*(\d+)\*\* \|",
-             lambda v: v.n_espaco, "secao 5b: linha atual da tabela"),
-    Checagem("tuning/irace/README.md", r"e as (\d+) declarações são exercitadas",
-             lambda v: v.n_espaco, "secao 5b: declaracoes"),
-    Checagem("tuning/irace/README.md", r"Com os (\d+) parâmetros vigentes",
-             lambda v: v.n_espaco, "secao 5b: exp por parametro (n)"),
-    Checagem("tuning/irace/README.md", r"são \*\*(\d+) experimentos por parâmetro\*\*",
-             lambda v: v.exp_por_parametro, "secao 5b: exp por parametro (valor)"),
-    Checagem("tuning/irace/README.md", r"Situação em \d{4}-\d{2}-\d{2}: (\d+) parâmetros",
-             lambda v: v.n_espaco, "secao 6: custo computacional (n)"),
-    Checagem("tuning/irace/README.md", r"ou (\d+) experimentos por parâmetro",
-             lambda v: v.exp_por_parametro, "secao 6: custo computacional (valor)"),
+    # ---- tuning/irace/README.md: texto vigente reescrito em 08/09 ---------
+    Checagem("tuning/irace/README.md", r"seleção reativa e (\w+) parâmetros",
+             lambda v: v.n_espaco, "abertura: dimensão do espaço", converter=por_extenso),
+    Checagem("tuning/irace/README.md", r"as (\d+) declarações são exercitadas",
+             lambda v: v.n_espaco, "ausência de parâmetros condicionais"),
+    Checagem("tuning/irace/README.md", r"processos e (\d+)\s+avaliações",
+             lambda v: v.max_experiments, "orçamento do cenário"),
+    Checagem("tuning/irace/README.md", r"aproximadamente (\d+) avaliações por parâmetro",
+             lambda v: v.exp_por_parametro, "quociente aritmético do orçamento"),
 
     # ---- tuning/irace/scenarios/alns_proposto/scenario.txt ----------------
     # O rotulo "VIGENTE" separa este bloco dos blocos historicos do mesmo

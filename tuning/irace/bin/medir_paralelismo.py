@@ -67,8 +67,7 @@ def _worker(instancia: str, tempo_max_s: float, seed: int) -> int:
     """Roda UMA avaliacao e devolve o numero de iteracoes executadas."""
     from timetable.experiments.pipeline import montar_contexto
     from timetable.solver.base import SOLVERS
-    from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_EXPLOSAO
-    from timetable.solver.construtivo import construir_solucao
+    from timetable.solver.config import PARAMETROS_ALNS
 
     params = dict(PARAMETROS_ALNS)
     params["tempo_max_s"] = tempo_max_s
@@ -84,13 +83,10 @@ def _worker(instancia: str, tempo_max_s: float, seed: int) -> int:
 
     rng = random.Random(seed)
     ctx = montar_contexto(caminho, variante_janelas=VARIANTE_JANELAS)
-    resc = construir_solucao(
-        CONSTRUTIVO, ctx.problema, ctx.aulas, ctx.doms,
-        cache=ctx.cache, avaliador=ctx.avaliador, rng=rng,
-        explosao_config=PARAMETROS_EXPLOSAO,
-    )
+    from timetable.experiments.artefatos import carregar_inicial_padrao
+    sol, origem_inicial = carregar_inicial_padrao(caminho, ctx)
     t0 = time.perf_counter()
-    res = SOLVERS["alns_proposto"](resc.solucao, ctx, params=params, rng=rng)
+    res = SOLVERS["alns_proposto"](sol, ctx, params=params, rng=rng)
     elapsed = time.perf_counter() - t0
     print(json.dumps({"iteracoes": int(res.iteracoes), "segundos": round(elapsed, 2)}))
     return 0

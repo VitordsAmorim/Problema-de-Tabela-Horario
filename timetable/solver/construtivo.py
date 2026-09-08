@@ -206,6 +206,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
         validos_por_aula: Dict[str, List[Tuple[Timeslot, str]]] = {}
         opcoes_validas_por_aula: Dict[str, int] = {}
         proximos_pendentes: List[str] = []
+        reiniciar_varredura = False
 
         for id_aula in ids_pendentes:
             aula = aula_por_id[id_aula]
@@ -267,7 +268,8 @@ def construir_solucao_guloso_restricao_mrv_lcv(
                         _max_profundidade_exp,
                     ):
                         n_explosoes_sucesso += 1
-                        continue  # aula alocada com sucesso pela explosão
+                        reiniciar_varredura = True
+                        break  # a explosão invalida TODOS os candidatos já calculados
                 if id_aula not in ids_falha:
                     ids_falha.add(id_aula)
                     falhas.append(
@@ -283,6 +285,11 @@ def construir_solucao_guloso_restricao_mrv_lcv(
             opcoes_validas_por_aula[id_aula] = _contar_opcoes_distintas(candidatos_validos)
             proximos_pendentes.append(id_aula)
 
+        if reiniciar_varredura:
+            ids_pendentes = [
+                i for i in ids_pendentes if not sol.esta_alocada(i) and i not in ids_falha
+            ]
+            continue
         ids_pendentes = proximos_pendentes
         if not ids_pendentes:
             break
@@ -657,7 +664,6 @@ def _construir_solucao_variante(
     iteracao_construtivo = 0
 
     while ids_pendentes:
-
         # ------------------------------------------------------------------
         # FASE 1: Filtragem de candidatos viáveis para cada aula pendente
         # Idêntica ao construtivo guloso_restricao_mrv_lcv.
@@ -665,6 +671,7 @@ def _construir_solucao_variante(
         validos_por_aula: Dict[str, List[Tuple[Timeslot, str]]] = {}
         opcoes_validas_por_aula: Dict[str, int] = {}
         proximos_pendentes: List[str] = []
+        reiniciar_varredura = False
 
         for id_aula in ids_pendentes:
             aula = aula_por_id[id_aula]
@@ -726,7 +733,8 @@ def _construir_solucao_variante(
                         _max_profundidade_exp,
                     ):
                         n_explosoes_sucesso += 1
-                        continue  # aula alocada com sucesso pela explosão
+                        reiniciar_varredura = True
+                        break  # a explosão invalida TODOS os candidatos já calculados
                 if id_aula not in ids_falha:
                     ids_falha.add(id_aula)
                     falhas.append(
@@ -751,6 +759,11 @@ def _construir_solucao_variante(
 
             proximos_pendentes.append(id_aula)
 
+        if reiniciar_varredura:
+            ids_pendentes = [
+                i for i in ids_pendentes if not sol.esta_alocada(i) and i not in ids_falha
+            ]
+            continue
         ids_pendentes = proximos_pendentes
         if not ids_pendentes:
             break
@@ -1184,8 +1197,7 @@ def construir_solucao(
     if variante is None:
         disponiveis = ", ".join(f'"{k}"' for k in sorted(CONSTRUTIVOS_DISPONIVEIS))
         raise ValueError(
-            f"Construtivo desconhecido: '{nome_construtivo}'. "
-            f"Opções disponíveis: {disponiveis}."
+            f"Construtivo desconhecido: '{nome_construtivo}'. Opções disponíveis: {disponiveis}."
         )
 
     if variante == "guloso_restricao_mrv_lcv":

@@ -17,7 +17,7 @@
 #     TT_IRACE_ITERS=150 bash tuning/irace/bin/run_irace.sh alns_proposto 600 6
 #
 # Exemplos:
-#     bash tuning/irace/bin/run_irace.sh alns_proposto            # 60 s/rodada
+#     TT_IRACE_ITERS=740 bash tuning/irace/bin/run_irace.sh alns_proposto
 #     bash tuning/irace/bin/run_irace.sh alns_proposto 120 8
 #
 # Cenarios ATIVOS ficam em tuning/irace/scenarios/. Os estacionados ficam em
@@ -119,7 +119,7 @@ mkdir -p "${EXECDIR}"
     echo "orcamento          = iteracoes (unidade adotada em 2026-09-01)"
     echo "iters              = ${TT_IRACE_ITERS}"
     echo "teto_tempo_s       = ${TT_IRACE_TEMPO_MAX_S}"
-    echo "construtivo        = ${TT_IRACE_CONSTRUTIVO}"
+    echo "solucao_inicial    = melhor salvo; diretorio em config/experimento.toml"
     echo "parallel           = ${PARALLEL:-do scenario.txt}"
     echo "pythonhashseed     = ${PYTHONHASHSEED:-<aleatorio>}"
     echo "python             = $(${TT_PYTHON} --version 2>&1)"

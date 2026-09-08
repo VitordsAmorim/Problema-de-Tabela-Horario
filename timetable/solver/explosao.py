@@ -90,6 +90,10 @@ def _bloqueadores(
     t = op.periodo.id_global(horarios_por_dia)
     bloqs: Set[str] = set()
 
+    b = sol.ocupado_curso.get((t, aula.codigo_curso))
+    if b:
+        bloqs.add(b)
+
     b = sol.ocupado_recurso.get((t, op.recurso.codigo))
     if b:
         bloqs.add(b)

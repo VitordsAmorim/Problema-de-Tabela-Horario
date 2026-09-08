@@ -106,13 +106,14 @@ import itertools
 import json
 import os
 import random
+import re
 import statistics as st
 import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence
 
 _AQUI = Path(__file__).resolve().parent
 _RAIZ = _AQUI.parents[2]
@@ -242,8 +243,7 @@ def worker(nome: str, seed: int, instancia: str, iters: int, config_file: str) -
 
     from timetable.experiments.pipeline import montar_contexto
     from timetable.solver.base import SOLVERS
-    from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_EXPLOSAO
-    from timetable.solver.construtivo import construir_solucao
+    from timetable.solver.config import PARAMETROS_ALNS
 
     configs = json.loads(Path(config_file).read_text(encoding="utf-8"))
     if nome not in configs:
@@ -258,17 +258,16 @@ def worker(nome: str, seed: int, instancia: str, iters: int, config_file: str) -
     p.update(iters=iters, max_iters_sem_melhoria=iters + 1, tempo_max_s=None, debug=False)
 
     ctx = montar_contexto(instancia, variante_janelas=VARIANTE_JANELAS)
-    rng = random.Random(seed)              # MESMO rng para construtivo e ALNS
-    resc = construir_solucao(CONSTRUTIVO, ctx.problema, ctx.aulas, ctx.doms,
-                             cache=ctx.cache, avaliador=ctx.avaliador, rng=rng,
-                             explosao_config=PARAMETROS_EXPLOSAO)
-    aval_ini = ctx.avaliador.avaliar(resc.solucao)
+    rng = random.Random(seed)              # Gerador exclusivo do ALNS
+    from timetable.experiments.artefatos import carregar_inicial_padrao
+    sol, origem_inicial = carregar_inicial_padrao(instancia, ctx)
+    aval_ini = ctx.avaliador.avaliar(sol)
     t0 = time.perf_counter()
-    res = SOLVERS["alns_proposto"](resc.solucao, ctx, params=p, rng=rng)
+    res = SOLVERS["alns_proposto"](sol, ctx, params=p, rng=rng)
     dt = time.perf_counter() - t0
 
     aval = res.avaliacao_best
-    nao_alocadas = int(getattr(res.resultado_bruto, "nao_alocadas", 0) or 0)
+    nao_alocadas = len(ctx.aulas) - sol.total_alocadas()
     custo = (CUSTO_INVIAVEL if not aval.hard_ok
              else float(aval.objetivo) + PENALIDADE_NAO_ALOCADA_EXTERNA * nao_alocadas)
 

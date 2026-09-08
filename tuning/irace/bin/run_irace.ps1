@@ -16,7 +16,7 @@
 # tuning/irace/target_runner.py.
 #
 # Exemplos:
-#     .\tuning\irace\bin\run_irace.ps1 alns_proposto              # 60 s/rodada
+#     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Iters 740   # horizonte de producao
 #     .\tuning\irace\bin\run_irace.ps1 alns_proposto 120 8
 #     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Check
 #     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Iters 10 -MaxExperiments 750  # piloto
@@ -120,8 +120,10 @@ if (-not (Test-Path $ScenarioFile)) {
 # "smoke_toy" sintonizam o alns_proposto.
 $solverDoCenario = if ($Cenario -in @("alns_proposto", "alns_sbpo")) { $Cenario } else { "alns_proposto" }
 if (-not $env:TT_IRACE_SOLVER)      { $env:TT_IRACE_SOLVER = $solverDoCenario }
-if (-not $env:TT_IRACE_CONSTRUTIVO) { $env:TT_IRACE_CONSTRUTIVO = "fo_gulosa_cpp" }
-if (-not $env:TT_PYTHON)            { $env:TT_PYTHON = "python" }
+if (-not $env:TT_PYTHON) {
+    $pythonVenv = Join-Path $Raiz ".venv\Scripts\python.exe"
+    $env:TT_PYTHON = if (Test-Path $pythonVenv) { $pythonVenv } else { "python" }
+}
 # ORCAMENTO: NUNCA herdado da sessao (correcao de 31/08/2026).
 # A versao anterior so definia a variavel quando ela nao existia, e variavel de
 # ambiente PERSISTE entre invocacoes no mesmo terminal. Consequencia observada:
@@ -147,6 +149,12 @@ if ($itersHerdado -and $itersHerdado -ne $env:TT_IRACE_ITERS) {
 }
 
 $TargetRunner = "tuning/irace/target-runner.bat"
+# O Git prescreve CRLF, mas editores podem gravar LF no working tree.
+# O cmd.exe pode interpretar fragmentos de comentarios/comandos nesse caso.
+$batchTexto = [IO.File]::ReadAllText((Join-Path $Raiz $TargetRunner))
+if ($batchTexto -match '(?<!\r)\n') {
+    throw "$TargetRunner precisa de finais de linha CRLF. Converta o arquivo para CRLF antes de iniciar o irace."
+}
 
 # -- Resolucao do Rscript, independente do PATH -------------------------------
 # Motivo: no Windows o instalador do R NAO adiciona R-x.y.z\bin ao PATH, e
@@ -188,7 +196,13 @@ Write-Host ">> Rscript: $Rscript"
 function Invoke-Irace([string] $argumentos) {
     # Escapa as aspas simples para dentro da string R.
     $r = "library(irace); irace_cmdline('" + $argumentos.Replace("'", "\\'") + "')"
-    & $Rscript -e $r
+    # Windows PowerShell 5.1 transforma stderr nativo em ErrorRecord. Com
+    # Stop, a primeira linha abortava o pipeline e ocultava a causa real.
+    # A falha do processo e tratada pelo codigo de saida, apos ler TODAS as linhas.
+    $ErrorActionPreference = "Continue"
+    $PSNativeCommandUseErrorActionPreference = $false
+    & $Rscript -e $r 2>&1 | ForEach-Object { $_.ToString() }
+    $script:IraceExitCode = $LASTEXITCODE
 }
 
 # ── Modo -Check: valida cenario, parametros e o target-runner ────────────────
@@ -198,7 +212,7 @@ if ($Check) {
     Write-Host ">> irace --check ($Cenario)"
     Invoke-Irace ("--scenario $ScenarioFile --target-runner $TargetRunner " +
                   "--exec-dir $execDir --log-file irace.Rdata --check")
-    exit $LASTEXITCODE
+    exit $script:IraceExitCode
 }
 
 # ── Retomada: localiza e COPIA o log da corrida interrompida ────────────────
@@ -255,6 +269,8 @@ $sujos    = (& git status --porcelain 2>$null | Measure-Object -Line).Lines
 $pyVer    = (& $env:TT_PYTHON --version 2>&1)
 $iraceVer = (& $Rscript -e "cat(as.character(packageVersion('irace')))" 2>&1 | Select-Object -Last 1)
 $rVer     = (& $Rscript -e "cat(as.character(getRversion()))" 2>&1 | Select-Object -Last 1)
+$dirIniciais = (& $env:TT_PYTHON -c "from timetable.experiments.artefatos import diretorio_iniciais_padrao; print(diretorio_iniciais_padrao())")
+if ($LASTEXITCODE -ne 0) { throw "Não foi possível resolver o diretório de iniciais." }
 
 $manifesto = @(
     "cenario            = $Cenario"
@@ -265,7 +281,7 @@ $manifesto = @(
     "orcamento         = iteracoes (unidade adotada em 2026-09-01)"
     "iters              = $($env:TT_IRACE_ITERS)"
     "teto_tempo_s       = $($env:TT_IRACE_TEMPO_MAX_S)"
-    "construtivo        = $($env:TT_IRACE_CONSTRUTIVO)"
+    "solucao_inicial    = melhor salvo por instancia em $dirIniciais"
     "parallel           = $(if ($Parallel -gt 0) { "$Parallel (sobreposto na linha de comando)" } else { "do scenario.txt" })"
     "pythonhashseed     = $($env:PYTHONHASHSEED)"
     "python             = $pyVer"
@@ -315,10 +331,19 @@ $manter = @(
 
 if ($Parallel -gt 0) { $extra += " --parallel $Parallel" }
 
+$exibirErro = $false
 Invoke-Irace ("--scenario $ScenarioFile --target-runner $TargetRunner " +
               "--exec-dir $execDir --log-file irace.Rdata" + $extra) `
     2>&1 | Tee-Object -FilePath (Join-Path $execDir "irace.stdout.log") |
-    Where-Object { $Verboso -or ($_ -match $manter) }
+    Where-Object {
+        if ($_ -match '^Error|^Execution halted|^Traceback') { $exibirErro = $true }
+        $Verboso -or $exibirErro -or ($_ -match $manter)
+    }
+
+if ($script:IraceExitCode -ne 0) {
+    Write-Host ">> Campanha falhou (codigo $script:IraceExitCode). Diagnostico completo: $execDir/irace.stdout.log" -ForegroundColor Red
+    exit $script:IraceExitCode
+}
 
 if (-not $Verboso) {
     Write-Host ""

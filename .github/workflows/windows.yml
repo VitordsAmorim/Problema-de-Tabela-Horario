@@ -1,0 +1,39 @@
+name: Validacao Windows
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: windows-latest
+    env:
+      PYTHONHASHSEED: "0"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - name: Instalar dependencias congeladas
+        run: |
+          python -m pip install -r requirements-lock.txt
+          python -m pip install --no-deps -e .
+          python -m pip check
+      - name: Testar contratos e regressao
+        run: |
+          python scripts/gerar_planilha_parametros.py
+          python -m pytest -q --junitxml=outputs/ci/junit.xml
+      - name: Executar pipeline Toy
+        run: |
+          python -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42 --dir-construtivos outputs/ci/iniciais
+          python -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42 --iters 20 --dir-construtivos outputs/ci/iniciais
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: validacao-windows
+          path: |
+            outputs/ci
+            outputs/execucoes/toy_UFES

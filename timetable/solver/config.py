@@ -1,50 +1,4 @@
-"""
-timetable.solver.config
-=======================
-
-Parâmetros de configuração dos algoritmos de melhoria (Tabu Search e ALNS).
-
-Edite os valores aqui para ajustar o comportamento sem precisar mexer no cli.py.
-"""
-
-# ----------------------------------------------------------------------
-# Tabu Search
-# ----------------------------------------------------------------------
-PARAMETROS_TABU = {
-    # Número de iterações do Tabu Search
-    "iters": 200,
-    # Candidatos avaliados por iteração (vizinhança amostrada)
-    "amostras_por_iter": 1000,
-    # Tamanho da lista tabu (tenure)
-    "tenure": 12,
-    # Probabilidade de aplicar relocate em vez de swap a cada iteração
-    "p_relocate": 0.6,
-    # Ativa prints de depuração durante a busca
-    "debug": False,
-    # Intervalo de iterações entre prints de progresso (quando debug=True)
-    "debug_intervalo": 10,
-    # Aplica verificações extras de domínio nas restrições hard
-    "checar_regras_de_dominio": True,
-    # Usa a variante híbrida com Ruin & Recreate (ver EXECUTAR_TABU_HIBRIDO no cli.py)
-    "usar_ruin_recriate": True,
-    # Critério de parada antecipada: máximo de iterações sem melhoria
-    "max_iters_sem_melhoria": 12,
-    # Configuração do operador Ruin & Recreate usado na variante híbrida
-    "ruin_recriate_config": {
-        # Fração de aulas destruídas por aplicação
-        "fracao_ruina": 0.18,
-        # Mínimo de aulas destruídas por aplicação
-        "minimo_ruina": 3,
-        # Máximo de tentativas por aula no recriate (None = sem limite)
-        "max_tentativas_por_aula": None,
-        # Prioriza aulas não alocadas na fase de recriate
-        "priorizar_nao_alocadas": True,
-        # Ativa prints de depuração dentro do ruin & recreate
-        "debug": False,
-        # Aplica verificações extras de domínio no recriate
-        "checar_regras_de_dominio": True,
-    },
-}
+"""Parâmetros do ALNS reativo e da construção. Solvers antigos em legacy/solvers."""
 
 # ----------------------------------------------------------------------
 # Explosão: reparo por deslocamento em cascata.
@@ -140,9 +94,11 @@ DESTROY_OPS_ATIVOS = None
 # variável precisou existir.
 # ══════════════════════════════════════════════════════════════════════
 #
-# PENDENTE: preencher as duas listas com os sobreviventes da triagem de
-# sensibilidade (decisão D8). Enquanto forem None, o portfólio é o completo e
-# a seleção reativa NÃO opera no orçamento da campanha.
+# A discussão de custo acima é histórica (04/09), anterior ao avaliador
+# incremental. As listas permanecem completas; ablação foi adiada pelo autor.
+# A seleção reativa opera: em 200 passos uma atualização afeta escolhas futuras;
+# em 740, sete atualizações afetam escolhas futuras. Isso não garante amostragem
+# suficiente de cada operador nem estabelece o tamanho ideal do portfólio.
 REPAIR_OPS_ATIVOS = None
 
 # ----------------------------------------------------------------------
@@ -155,8 +111,8 @@ REPAIR_OPS_ATIVOS = None
 #                     **PADRÃO: é o mecanismo da versão-base da dissertação.**
 #   "roleta_pesos"  → roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006).
 #   "uniforme"      → todos os operadores com a MESMA probabilidade de escolha.
-# Nos três modos os pesos continuam sendo atualizados; muda só o critério de
-# ESCOLHA, permitindo comparar os esquemas com a mesma mecânica.
+# Produção aceita somente selecao_reativa; os outros nomes descrevem caminhos
+# históricos rejeitados na entrada. Pesos R&P não são atualizados nesse modo.
 #
 # ── Decisão de 2026-08-12 (a): padrão ────────────────────────────────────
 # O padrão era "roleta_pesos". O pseudocódigo aprovado com a orientação
@@ -164,8 +120,7 @@ REPAIR_OPS_ATIVOS = None
 # torno da SELEÇÃO REATIVA, tratando-a como *o* mecanismo do algoritmo: não
 # como um modo opcional. Padrão alinhado ao pseudocódigo.
 #
-# "roleta_pesos" e "uniforme" permanecem disponíveis como tratamentos
-# experimentais para o comparativo entre esquemas de seleção.
+# "roleta_pesos" e "uniforme" não são tratamentos ativos da versão corrente.
 #
 # ── Decisão de 2026-08-12 (b): nomenclatura (ponto P1) ───────────────────
 # O termo "grasp_reativo" foi ELIMINADO dos identificadores do projeto. O
@@ -186,6 +141,7 @@ SELECAO_OPERADOR = "selecao_reativa"
 # ALNS (Adaptive Large Neighborhood Search): versão própria do projeto
 # ----------------------------------------------------------------------
 PARAMETROS_ALNS = {
+    "avaliacao_incremental": True,
     # Subconjunto de destrutivos ativos (None = todos). Editar em DESTROY_OPS_ATIVOS acima.
     "destroy_ops_ativos": DESTROY_OPS_ATIVOS,
     "repair_ops_ativos": REPAIR_OPS_ATIVOS,
@@ -429,56 +385,4 @@ PARAMETROS_ALNS = {
     # antes de saber quais operadores se pagam e gastar orcamento de campanha.
     "destroy_kappa": 5.0,
     "destroy_beta": 1.0,
-}
-
-# ----------------------------------------------------------------------
-# ALNS: réplica fiel do artigo SBPO 2024 (Inácio et al.)
-# ----------------------------------------------------------------------
-# Variante implementada em ``timetable.solver.alns_sbpo.alns_sbpo_search``.
-# É uma segunda metaheurística ALNS, independente do PARAMETROS_ALNS acima,
-# usada para comparação metodológica. Mantém a estrutura do Algoritmo 1 do
-# artigo: SA com restart de temperatura, scores σ1/σ2/σ3, atualização de
-# pesos por segmento φ, parada por tempo (ω_MAX), 4 destroy + 3 repair.
-#
-# Valores do artigo (Tabela 2, calibrados para o roteamento florestal):
-#   T_i=300, T_f=0.0015, β=0.985, η=500, σ1=50, σ2=10, σ3=7, φ=50, λ=40%.
-# Aqui mantemos os parâmetros do SA/scores fiéis ao artigo e ADAPTAMOS ao
-# timetabling apenas o que o porte exige (documentado em cada campo):
-#   - λ (fracao_destroy): o artigo usa 0.40; no timetabling cada avaliação da
-#     FO é cara, então usamos 0.20 como default operacional. Para replicar o
-#     artigo, mude para 0.40.
-#   - tempo_max_s (ω_MAX): orçamento por chamada do ALNS; ajustar ao porte da
-#     instância (no artigo era proporcional ao nº de talhões).
-# ----------------------------------------------------------------------
-PARAMETROS_ALNS_SBPO = {
-    # ── Simulated Annealing (artigo, Tabela 2) ───────────────────────────
-    "temperatura_inicial": 300.0,  # T_i
-    "temperatura_final": 0.0015,  # T_f
-    "taxa_resfriamento": 0.985,  # beta
-    "iters_por_ciclo": 500,  # eta, iterações por nível de temperatura
-    # ── Pontuação adaptativa (artigo) ────────────────────────────────────
-    "sigma1": 50.0,  # melhorou o best global
-    "sigma2": 10.0,  # melhorou a corrente (mas não o best)
-    "sigma3": 7.0,  # piorou mas foi aceita pelo SA
-    "tamanho_segmento": 50,  # phi, periodicidade da atualização de pesos
-    "reaction_factor": 0.10,  # r da média ponderada dos pesos
-    "peso_minimo": 0.0,  # 0.0 = fiel ao artigo (sem piso)
-    # ── Destruição / Reconstrução ────────────────────────────────────────
-    # λ: artigo usa 0.40; 0.20 é o default operacional p/ timetabling (ver nota).
-    "fracao_destroy": 0.20,
-    "minimo_destroy": 2,
-    "worst_sample_size": 20,  # amostra do "remoção do pior" (desempenho)
-    "k_regret": 2,  # k da inserção do arrependimento
-    # ── Aceitação / penalidade ───────────────────────────────────────────
-    # Penalidade por aula não alocada no score de aceitação (mesma do ALNS
-    # atual, para comparação justa). O artigo penaliza inviabilidade na FO.
-    "penalidade_nao_alocada": 1000.0,
-    # ── Critério de parada (1ª modificação do artigo: por TEMPO) ─────────
-    "tempo_max_s": 60.0,  # ω_MAX (segundos), ajustar ao porte
-    "iters": None,  # teto opcional de iterações (None = só tempo)
-    "max_iters_sem_melhoria": None,  # parada por estagnação (None = desativado)
-    # ── Runtime ──────────────────────────────────────────────────────────
-    "checar_regras_de_dominio": True,
-    "debug": False,
-    "debug_intervalo": 50,
 }

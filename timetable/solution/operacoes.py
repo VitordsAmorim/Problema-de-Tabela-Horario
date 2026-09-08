@@ -123,6 +123,8 @@ def alocar(
     """
     t = periodo.id_global(problema.horarios_por_dia)
 
+    if aula.id_aula in sol.alocacoes:
+        raise ValueError(f"Aula já alocada: {aula.id_aula}; remova antes de realocar.")
     sol.alocacoes[aula.id_aula] = Alocacao(
         periodo=periodo,
         recurso=recurso,

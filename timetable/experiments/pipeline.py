@@ -42,6 +42,7 @@ PESOS_SOFT_PADRAO: Dict[str, float] = {
     "estabilidade_horario": 3.0,
     "compactacao_curriculo": 1.0,
     "optativas_turno": 1.0,
+    "sobrecarga_professor": 1.0,  # antes implícito no combinador; valor preservado
 }
 
 

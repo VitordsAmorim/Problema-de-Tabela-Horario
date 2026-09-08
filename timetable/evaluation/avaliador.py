@@ -10,9 +10,8 @@ um modulo proprio neste pacote (compactacao_curriculo, janelas_*,
 estabilidade_*, optativas_turno, sobrecarga_professor, ...), que o
 avaliador combina via combinar_softs.
 
-O parametro variante_janelas (atualmente apenas "v3") seleciona qual das
-tres formulacoes da restricao de janelas do professor sera usada - util
-para experimentos comparativos.
+A única variante de janelas exposta em produção é v3. As anteriores
+permanecem arquivadas e não participam das execuções correntes.
 """
 
 from __future__ import annotations
@@ -20,7 +19,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
-from timetable.constraints.hard_preprocess import HardCache
+from timetable.constraints.hard_preprocess import HardCache, construir_cache_hard
+from timetable.constraints.alocacao import violacoes_alocacao
 from timetable.models.aula import Aula
 from timetable.models.problema import Problema
 
@@ -76,7 +76,7 @@ class Avaliador:
         self.problema = problema
         self.aulas = aulas
         self.aula_por_id: Dict[str, Aula] = {a.id_aula: a for a in aulas}
-        self.cache = cache_hard
+        self.cache = cache_hard if cache_hard is not None else construir_cache_hard(problema)
         self.pesos_soft = pesos_soft or {}
         self.variante_janelas = variante_janelas
         self._fn_janelas = _VARIANTES_JANELAS[variante_janelas]
@@ -92,17 +92,12 @@ class Avaliador:
         ocupado_curr: set[Tuple[str, int, int]] = set()
         ocupado_curso: set[Tuple[str, int, int]] = set()
 
-        indisps = self.cache.indisps if self.cache else None
-        fixas_por_aula = self.cache.fixas_por_aula if self.cache else None
-        salas_fixas_por_aula = self.cache.salas_fixas_por_aula if self.cache else None
-
         # RF1: todas as aulas devem estar alocadas
         for aula in self.aulas:
             if not sol.esta_alocada(aula.id_aula):
                 viol.append(f"RF1: Aula não alocada: {aula.id_aula}")
 
         for id_aula, al in sol.alocacoes.items():
-
             aula = self.aula_por_id.get(id_aula)
             if aula is None:
                 viol.append(f"RF: Aula desconhecida na solução: {id_aula}")
@@ -112,6 +107,10 @@ class Avaliador:
             horario = al.periodo.horario
             rec = al.recurso.codigo
             prof = getattr(al, "professor", None)
+
+            viol.extend(
+                violacoes_alocacao(self.problema, aula, al.periodo, al.recurso, prof, self.cache)
+            )
 
             # RFt3: recurso não pode repetir no mesmo horario
             krec = (rec, dia, horario)
@@ -143,36 +142,6 @@ class Avaliador:
             else:
                 ocupado_curso.add(kcurso)
 
-            # RFt4: indisponibilidade do curso
-            if indisps is not None:
-                if (aula.codigo_curso, dia, horario) in indisps:
-                    viol.append(f"RFt4: Indisp | {aula.codigo_curso} em ({dia},{horario})")
-
-            # RFt5: aula fixa
-            if fixas_por_aula is not None:
-                slot_fixo = fixas_por_aula.get(id_aula)
-                if slot_fixo is not None:
-                    if slot_fixo.dia != dia or slot_fixo.horario != horario:
-                        viol.append(
-                            f"RFt5: Fixa | {id_aula} deveria ({slot_fixo.dia},{slot_fixo.horario})"
-                        )
-            if salas_fixas_por_aula is not None:
-                sala_fixa = salas_fixas_por_aula.get(id_aula)
-                if sala_fixa is not None and rec != sala_fixa:
-                    viol.append(f"RFt5: Sala fixa | {id_aula} deveria ser {sala_fixa}, foi {rec}")
-
-            # RFt7: turno HARD (hoje você está usando como hard; ok manter por enquanto)
-            turnos = getattr(aula, "turnos_curriculos", [])
-            if turnos:
-                ok = False
-                for t in turnos:
-                    intervalo = self.problema.turnos[t]
-                    if intervalo.periodo_inicio <= horario <= intervalo.periodo_fim:
-                        ok = True
-                        break
-                if not ok:
-                    viol.append(f"RFt7: Turno | {id_aula} horario={horario} fora {turnos}")
-
         return (len(viol) == 0), viol
 
     # -------------------- SOFT --------------------
@@ -188,7 +157,7 @@ class Avaliador:
         # 1) estabilidade de sala
         resultados.append(estabilidade_sala(sol, self.aula_por_id))
 
-        # 2) janelas por professor (variante configurada: v1=gaps, v2=isolada, v3=isolada_sem_dia_unico)
+        # 2) janelas por professor: isolamento, com isenção de dia com aula única.
         resultados.append(self._fn_janelas(sol, self.aula_por_id, dias=self.problema.dias))
 
         # 3) estabilidade de horário de uma mesma disciplina

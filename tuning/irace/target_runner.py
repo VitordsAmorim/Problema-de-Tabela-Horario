@@ -65,10 +65,7 @@ from timetable.experiments.pipeline import montar_contexto  # noqa: E402
 from timetable.solver.base import SOLVERS  # noqa: E402
 from timetable.solver.config import (  # noqa: E402
     PARAMETROS_ALNS,
-    PARAMETROS_ALNS_SBPO,
-    PARAMETROS_EXPLOSAO,
 )
-from timetable.solver.construtivo import construir_solucao  # noqa: E402
 from timetable.solver.alns import REPAIR_OPERATOR_STATES  # noqa: E402
 from timetable.solver.alns_destroy_ops import DESTROY_OPS_DISPONIVEIS  # noqa: E402
 
@@ -214,13 +211,13 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--solver",
         default="alns_proposto",
-        choices=["alns_proposto", "alns_sbpo"],
+        choices=["alns_proposto"],
         help="Qual solver esta sendo sintonizado. Define o dict base de parametros.",
     )
     parser.add_argument(
         "--construtivo",
-        default=CONSTRUTIVO_PADRAO,
-        help="Construtivo da solucao inicial (fixo durante a campanha).",
+        default=None,
+        help="Obsoleto: iniciais são carregadas de --dir-construtivos.",
     )
     parser.add_argument(
         "--iters",
@@ -246,17 +243,23 @@ def main(argv: list[str]) -> int:
     parser.add_argument(
         "--selecao-operador",
         default=None,
-        choices=["selecao_reativa", "roleta_pesos", "uniforme"],
+        choices=["selecao_reativa"],
         help=(
             "Mecanismo de selecao de operadores. FIXADO pelo target-runner, fora "
             "do espaco de busca do irace: o irace sintoniza os PARAMETROS do "
             "metodo, nao ESCOLHE o metodo. Ver o cabecalho de parameters.txt."
         ),
     )
+    parser.add_argument("--dir-construtivos", type=Path, default=None)
     args, extras = parser.parse_known_args(argv)
+    if args.construtivo is not None:
+        parser.error("--construtivo foi substituído pelo melhor construtivo salvo.")
 
-    base = PARAMETROS_ALNS if args.solver == "alns_proposto" else PARAMETROS_ALNS_SBPO
+    base = PARAMETROS_ALNS
     overrides = _parse_overrides(extras, base)
+    if args.dir_construtivos is None:
+        from timetable.experiments.artefatos import diretorio_iniciais_padrao
+        args.dir_construtivos = diretorio_iniciais_padrao()
 
     params: Dict[str, Any] = dict(base)
     params.update(overrides)
@@ -326,7 +329,7 @@ def main(argv: list[str]) -> int:
                     if not _destino.exists():
                         with open(_destino, "w", encoding="utf-8") as fh:
                             fh.write(
-                                "A SELECAO REATIVA NAO OPERA NESTE ORCAMENTO.\n"
+                                "POUCOS SEGMENTOS OU AMOSTRAS PARA A SELECAO REATIVA.\n"
                                 f"  B = {_B} iteracoes por segmento\n"
                                 f"  P = {_P} operadores na maior das duas distribuicoes\n"
                                 f"  I = {args.iters} iteracoes por avaliacao\n"
@@ -350,18 +353,12 @@ def main(argv: list[str]) -> int:
     rng = random.Random(args.seed)
     ctx = montar_contexto(caminho, variante_janelas=VARIANTE_JANELAS)
 
-    resc = construir_solucao(
-        args.construtivo,
-        ctx.problema,
-        ctx.aulas,
-        ctx.doms,
-        cache=ctx.cache,
-        avaliador=ctx.avaliador,
-        rng=rng,
-        explosao_config=PARAMETROS_EXPLOSAO,
-    )
-
-    res = SOLVERS[args.solver](resc.solucao, ctx, params=params, rng=rng)
+    from timetable.experiments.construcao import caminho_inicial
+    from timetable.experiments.artefatos import carregar_inicial
+    inicial = caminho_inicial(_RAIZ, caminho, args.dir_construtivos)
+    sol, _ = carregar_inicial(inicial, caminho, ctx)
+    # Mesma construção congelada para todas as configurações e sementes.
+    res = SOLVERS[args.solver](sol, ctx, params=params, rng=rng)
 
     # Se o TETO de tempo cortou antes de completar as iteracoes, esta avaliacao
     # recebeu orcamento MENOR que as demais. Nao ha como desfazer, mas tem de

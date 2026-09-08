@@ -1,27 +1,9 @@
-# ══════════════════════════════════════════════════════════════════════════════
-# config/experimento.toml: configuracao do pipeline experimental
-# ══════════════════════════════════════════════════════════════════════════════
-#
-# Este arquivo substitui as constantes que antes ficavam hardcoded no topo de
-# timetable/cli.py. Ordem de precedencia (da menor para a maior):
-#
-#     defaults do codigo  <  este arquivo TOML  <  argumentos de CLI
-#
-# Uso:
-#     python -m timetable.cli                          # usa este arquivo (padrao)
-#     python -m timetable.cli --config outro.toml      # usa outro arquivo
-#     python -m timetable.cli --alns-modo todos        # CLI sobrepoe o TOML
-#
-# Chaves ausentes assumem os defaults do codigo (que espelham os valores
-# historicos do cli.py). Chaves DESCONHECIDAS geram erro com a lista de chaves
-# validas: protecao contra typos silenciosos em experimentos de dissertacao.
-
-# ──────────────────────────────────────────────────────────────────────────────
-# [execucao]: o que executar e quais artefatos gerar
-# ──────────────────────────────────────────────────────────────────────────────
+# Pipeline em duas etapas. A construção é executada somente quando solicitada.
+# python -m timetable.cli --etapa construir
+# python -m timetable.cli --etapa alns --seed 42
 [execucao]
-# Instancias a executar (caminhos relativos a raiz do projeto).
-# Editar livremente: adicionar/remover entradas conforme necessidade.
+etapa = "alns"
+dir_construtivos = "outputs/construtivos_20260908"
 instancias = [
     "data/instances/ALG_20232.txt",
     "data/instances/ALG_20241.txt",
@@ -29,130 +11,25 @@ instancias = [
     "data/instances/VIX_20241.txt",
     "data/instances/toy_UFES.ctt",
 ]
-
-# Variantes da restricao janelas_professor:
-#   v3 - aulas isoladas, dias com aula unica isentos
-# DECISAO (com orientador): usar SOMENTE a v3 como formulacao padrao.
-# v1/v2 foram arquivadas em legacy/evaluation_janelas (2026-07).
 variantes_janelas = ["v3"]
 
-# Algoritmos de melhoria baseados em Busca Tabu (parametros em
-# [parametros.tabu] abaixo / timetable/solver/config.py).
-#
-# DESATIVADOS em 2026-08-12: colocar qualquer um em `true` gera erro explicito.
-# A Busca Tabu foi desvinculada do registro SOLVERS enquanto a campanha de
-# sintonia (irace) do ALNS proposto esta em andamento. O codigo dos solvers
-# (tabu_search.py, ruin_recriate.py, busca_local.py) NAO foi removido; a
-# reativacao esta documentada no bloco "Solvers desvinculados da producao"
-# em timetable/solver/base.py.
-executar_tabu_puro = false
-executar_tabu_hibrido = false
-
-# Salva 1 JSON por instancia em outputs/logs/runs/.
-enable_run_logs = true
-
-# XLSX de horarios, grades e analise_fo por instancia (Salas, Curriculos,
-# Professores, Analise FO). Substitui a antiga exportacao em PDF.
-gerar_xlsx_horarios = true
-
-# ──────────────────────────────────────────────────────────────────────────────
-# [construtivos]: quais heuristicas construtivas rodar (true/false)
-# ──────────────────────────────────────────────────────────────────────────────
 [construtivos]
-guloso_restricao_mrv_lcv = true  # guloso orientado por restricao (MRV+LCV, det.)
+guloso_restricao_mrv_lcv = true
 aleatorio = true
 fo_gulosa_cpp = true
 fo_elite = true
 
-# ──────────────────────────────────────────────────────────────────────────────
-# [alns]: melhoria via Adaptive Large Neighborhood Search
-# ──────────────────────────────────────────────────────────────────────────────
 [alns]
-# Liga/desliga o ALNS nas rodadas comparativas.
 executar = true
-
-# Qual implementacao de ALNS ativar quando executar=true:
-#   "proposto" -> ALNS proposto do projeto (timetable/solver/alns.py).
-#                 ("atual" e aceito como ALIAS de compatibilidade.)
-#
-# DESATIVADOS em 2026-08-12 (erro explicito se usados):
-#   "sbpo"     -> ALNS fiel ao artigo SBPO 2024 (timetable/solver/alns_sbpo.py).
-#   "ambos"    -> rodava os dois a partir da MESMA solucao construtiva.
-# O ALNS-SBPO foi desvinculado do registro SOLVERS enquanto a campanha de
-# sintonia (irace) do ALNS proposto esta em andamento. O codigo do solver NAO
-# foi removido; a reativacao esta documentada no bloco "ALNS-SBPO desvinculado"
-# em timetable/solver/base.py. Cenario de irace correspondente parqueado em
-# tuning/irace/scenarios/_futuro/alns_sbpo/.
 variante = "proposto"
-
-# Como distribuir as rodadas ALNS entre construtivos:
-#   "todos"  -> roda ALNS em cada par (variante x construtivo). Mais completo.
-#   "focado" -> roda ALNS apenas no MELHOR construtivo de cada variante.
-#   "unico"  -> roda ALNS apenas no melhor par global (1 rodada por instancia).
-# Criterio de "melhor": hard_ok primeiro, depois menos nao_alocadas, depois FO.
 modo = "unico"
 
-# ──────────────────────────────────────────────────────────────────────────────
-# [parametros.*]: OVERRIDES parciais dos dicts de timetable/solver/config.py
-# ──────────────────────────────────────────────────────────────────────────────
-# Tabelas vazias (ou ausentes) = usa os defaults do codigo. Para sobrepor um
-# parametro, basta declarar SO ele: merge raso sobre uma copia do dict
-# original (os dicts de solver/config.py nunca sao mutados). Exemplos:
-#
-#   [parametros.alns]
-#   iters = 500
-#   tempo_max_s = 60
-#
-#   [parametros.alns_sbpo]
-#   tempo_max_s = 120.0
-#
-#   [parametros.tabu]
-#   tenure = 20
-#
-# Chaves validas: as mesmas de PARAMETROS_ALNS, PARAMETROS_ALNS_SBPO e
-# PARAMETROS_TABU em timetable/solver/config.py (chave desconhecida = erro).
 [parametros.alns]
-# ══════════════════════════════════════════════════════════════════════════
-# ORCAMENTO DA AVALIACAO FINAL. NAO e o orcamento da sintonia.
-#
-# REGRA DE DONO (2026-09-04). Cada orcamento tem exatamente um dono:
-#   - SINTONIA: os wrappers do irace (TT_IRACE_ITERS / TT_IRACE_TEMPO_MAX_S).
-#   - AVALIACAO FINAL: este arquivo.
-#   - default de ultimo recurso: PARAMETROS_ALNS em timetable/solver/config.py,
-#     que nunca e o valor operativo.
-# Nenhum dos tres copia o outro, porque servem a finalidades diferentes:
-# sintonizar em orcamento curto e avaliar em orcamento longo e a decisao D1, e
-# a validacao de transferencia existe justamente para testa-la.
-#
-# CORRECAO DE 2026-09-04. Ate esta data este bloco trazia iters = 100, que era
-# o orcamento da SINTONIA em 01/09, e o comentario mandava acompanhar o
-# scenario.txt. Estava errado para o papel deste arquivo: com iters = 100 toda
-# execucao do `python -m timetable.cli` rodava o ALNS por cerca de 3,6 min, e
-# nao os 20 min que a decisao D1 fixou para a avaliacao final. Quem precisa
-# REPRODUZIR o regime da sintonia usa o TOML gerado pelo aplicar_config.py, que
-# ja escreve o iters do manifesto da campanha.
-#
-# UNIDADE EM ITERACOES, por causa da decisao D9: taxa_resfriamento e
-# temperatura_minima sao DERIVADAS de razao_declinio e do orcamento I, por
-# beta = rho^(1/I). Com orcamento em tempo, I e apenas um limite nominal que a
-# rodada pode nao cumprir, e o declinio do SA sai truncado: o cronograma medido
-# deixa de ser o cronograma sintonizado.
-#
-# DE ONDE SAI O 740, e por que ele e PROVISORIO. Medido em 2026-09-04 sobre 300
-# avaliacoes (outputs/tuning/snr/): a configuracao DEFAULT gasta 1,62 s por
-# iteracao na ALG_20232 e 1,39 s na VIX_20232. Os 20 min da D1 dao 1200/1,62 =
-# 740 iteracoes na ALG_20232 e 863 na VIX_20232; fica o menor dos dois, para que
-# nenhuma instancia estoure. RECALIBRAR DEPOIS DA CAMPANHA: a avaliacao final
-# roda a configuracao SINTONIZADA, cujo custo por iteracao ainda nao existe.
-# Entre os cantos do espaco de busca o custo varia por um fator de 13 (medido em
-# 02/09), entao 740 iteracoes podem levar bem mais que 20 min com outra
-# configuracao. O teto abaixo esta 25% acima do alvo justamente para que esse
-# caso apareca no log em vez de rodar em silencio.
-# ══════════════════════════════════════════════════════════════════════════
-iters                  = 740
-max_iters_sem_melhoria = 741   # desativa a parada por estagnacao: o orcamento e iters
-tempo_max_s            = 1500  # TETO DE SEGURANCA (25 min), nao o orcamento
-
-[parametros.alns_sbpo]
-
-[parametros.tabu]
+# Mantido como orçamento inicial de referência, não como ótimo certificado.
+# B=100 permite sete atualizações reativas que afetam iterações seguintes.
+# Estudo pareado de 200/740/1500 em outputs/estudo_20260908.
+# A construção salva não consome este orçamento.
+iters = 740
+max_iters_sem_melhoria = 741
+tempo_max_s = 1500
+selecao_operador = "selecao_reativa"

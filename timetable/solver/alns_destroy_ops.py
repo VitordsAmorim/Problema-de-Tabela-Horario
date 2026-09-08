@@ -143,19 +143,10 @@ def _sortear_por_kappa(*, rng: random.Random, n_candidatos: int, kappa: float) -
 
 
 def _coletar_escalar(valor) -> float:
-    """
-    Extrai um número de estruturas potencialmente aninhadas
-    (dicts/listas) retornadas por avaliador.soft_detalhes.
-    """
-    if valor is None:
-        return 0.0
-    if isinstance(valor, (int, float)):
-        return float(valor)
+    """Lê somente o campo contratual penalidade; nunca soma metadados."""
     if isinstance(valor, dict):
-        return sum(_coletar_escalar(v) for v in valor.values())
-    if isinstance(valor, (list, tuple)):
-        return sum(_coletar_escalar(v) for v in valor)
-    return 0.0
+        return float(valor.get("penalidade", 0.0))
+    return float(valor) if isinstance(valor, (int, float)) else 0.0
 
 
 def _identificar_turno(problema: Problema, horario: int) -> Optional[str]:
@@ -277,17 +268,15 @@ def worst_destroy(
 
 
 def _penalidades_soft_por_curso(sol: Solucao, avaliador: Avaliador) -> Dict[str, float]:
-    """Soma as penalidades soft de cada curso a partir dos detalhes do avaliador."""
+    """Atribuição das seis componentes ponderadas aos cursos participantes."""
+    from timetable.evaluation.atribuicao import custos_por_aula
+
     aval = avaliador.avaliar(sol)
-    detalhes = aval.soft_detalhes or {}
-    por_curso: Dict[str, float] = {}
-    for nome_comp, info in detalhes.items():
-        if not isinstance(info, dict):
-            continue
-        bloco = info.get("por_curso") or info.get("custo_por_curso") or {}
-        if isinstance(bloco, dict):
-            for cur, val in bloco.items():
-                por_curso[cur] = por_curso.get(cur, 0.0) + _coletar_escalar(val)
+    custos = custos_por_aula(sol, avaliador.aula_por_id, aval, avaliador.pesos_soft)
+    por_curso = {}
+    for id_aula, valor in custos.items():
+        curso = avaliador.aula_por_id[id_aula].codigo_curso
+        por_curso[curso] = por_curso.get(curso, 0.0) + valor
     return por_curso
 
 
@@ -429,7 +418,7 @@ def related_destroy(
         ref = aula_por_id[ref_id]
         candidatos_ordenados = sorted(
             pool,
-            key=lambda x: -relatedness(aula_por_id[x], ref),
+            key=lambda x: (-relatedness(aula_por_id[x], ref), x),
         )
         idx = _sortear_por_kappa(rng=rng, n_candidatos=len(candidatos_ordenados), kappa=kappa)
         escolhido = candidatos_ordenados[idx]
@@ -710,7 +699,9 @@ def spread_stability_destroy(
         if isinstance(info, dict):
             bloco = info.get("por_curso") or info.get("custo_por_curso") or {}
             for c, v in bloco.items():
-                pen_por_curso[c] = pen_por_curso.get(c, 0.0) + _coletar_escalar(v)
+                pen_por_curso[c] = pen_por_curso.get(c, 0.0) + float(
+                    avaliador.pesos_soft.get(nome, 1.0)
+                ) * _coletar_escalar(v)
 
     aulas_por_curso: Dict[str, List[str]] = {}
     for id_a in _ids_alocados_removiveis(sol, aula_por_id):
@@ -963,8 +954,9 @@ def worst_turno_destroy(
         Remove até k aulas do turno escolhido via roleta κ.
     """
     aval = avaliador.avaliar(sol)
-    detalhes = aval.soft_detalhes or {}
-    pen_por_curso = _penalidades_soft_por_curso(sol, avaliador)
+    from timetable.evaluation.atribuicao import custos_por_aula
+
+    pen_por_aula = custos_por_aula(sol, aula_por_id, aval, avaliador.pesos_soft)
 
     # Agrupa aulas alocadas (não-fixas) por turno
     aulas_por_turno: Dict[str, List[str]] = {}
@@ -975,9 +967,7 @@ def worst_turno_destroy(
         if turno is None:
             continue
         aulas_por_turno.setdefault(turno, []).append(id_a)
-        pen_por_turno[turno] = pen_por_turno.get(turno, 0.0) + pen_por_curso.get(
-            aula_por_id[id_a].codigo_curso, 0.0
-        )
+        pen_por_turno[turno] = pen_por_turno.get(turno, 0.0) + pen_por_aula.get(id_a, 0.0)
 
     if not aulas_por_turno:
         return []
@@ -1167,56 +1157,26 @@ def optativas_turno_destroy(
     soft contabilizada em ``optativas_turno``).
 
     Identificação:
-        Uma aula é considerada "fora do turno" se nenhum dos
-        ``aula.turnos_curriculos`` cobre o período de sua alocação.
+        Usa diretamente as violações de optativas do avaliador, inclusive
+        aulas sem vínculo obrigatório.
 
     Regra de k:
         Remove no máximo k. Se houver poucas violações, completa com
         random_destroy.
     """
-    candidatos_fora: List[str] = []
-    for id_a in _ids_alocados_removiveis(sol, aula_por_id):
-        aula = aula_por_id[id_a]
-        if not aula.turnos_curriculos:
-            continue  # sem turno preferido → não é "fora"
-        al = sol.alocacoes[id_a]
-        fora = True
-        for nome_turno in aula.turnos_curriculos:
-            faixa = problema.turnos.get(nome_turno)
-            if faixa is None:
-                continue
-            if faixa.periodo_inicio <= al.periodo.horario <= faixa.periodo_fim:
-                fora = False
-                break
-        if fora:
-            candidatos_fora.append(id_a)
-
+    aval = avaliador.avaliar(sol)
+    violacoes = aval.soft_detalhes.get("optativas_turno", {}).get("violacoes", [])
+    removiveis = set(_ids_alocados_removiveis(sol, aula_por_id))
+    candidatos_fora = sorted({v["id_aula"] for v in violacoes if v["id_aula"] in removiveis})
     rng.shuffle(candidatos_fora)
-    escolhidos = candidatos_fora[:k]
-    if len(escolhidos) < k:
-        # completa com random_destroy
-        extra = random_destroy(
-            sol=sol,
-            problema=problema,
-            aula_por_id=aula_por_id,
-            k=k - len(escolhidos),
-            rng=rng,
-        )
-        return (
-            _remover_ids(
-                sol=sol,
-                problema=problema,
-                aula_por_id=aula_por_id,
-                ids_remover=escolhidos,
-            )
-            + extra
-        )
-    return _remover_ids(
-        sol=sol,
-        problema=problema,
-        aula_por_id=aula_por_id,
-        ids_remover=escolhidos,
+    removidas = _remover_ids(
+        sol=sol, problema=problema, aula_por_id=aula_por_id, ids_remover=candidatos_fora[:k]
     )
+    if len(removidas) < k:
+        removidas += random_destroy(
+            sol=sol, problema=problema, aula_por_id=aula_por_id, k=k - len(removidas), rng=rng
+        )
+    return removidas
 
 
 # =====================================================================

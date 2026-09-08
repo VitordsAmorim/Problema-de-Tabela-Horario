@@ -25,7 +25,6 @@ REM   TT_IRACE_TEMPO_MAX_S TETO DE SEGURANCA, em s     (default: 2400)
 REM
 REM ORCAMENTO EM ITERACOES (2026-09-01): o orcamento por avaliacao deixou de ser
 REM tempo. Motivo e medicao no cabecalho de target_runner.py.
-REM   TT_IRACE_CONSTRUTIVO construtivo inicial fixo    (default: fo_gulosa_cpp)
 REM   TT_IRACE_SELECAO     mecanismo de selecao        (default: selecao_reativa)
 REM   TT_PYTHON            interpretador               (default: python)
 REM
@@ -42,7 +41,6 @@ if not defined TT_IRACE_SOLVER      set "TT_IRACE_SOLVER=alns_proposto"
 REM ORCAMENTO 200 ITERACOES E TETO 2400 s (decisao de 2026-09-03). Motivo e aritmetica no bloco de orcamento do scenario.txt.
 if not defined TT_IRACE_ITERS       set "TT_IRACE_ITERS=200"
 if not defined TT_IRACE_TEMPO_MAX_S set "TT_IRACE_TEMPO_MAX_S=2400"
-if not defined TT_IRACE_CONSTRUTIVO set "TT_IRACE_CONSTRUTIVO=fo_gulosa_cpp"
 
 REM Mecanismo de selecao FIXADO (decisao de 2026-08-12): nao faz parte do espaco
 REM de busca. O irace sintoniza os PARAMETROS do metodo, nao ESCOLHE o metodo.
@@ -103,7 +101,6 @@ cd /d "%RAIZ%"
     --solver "%TT_IRACE_SOLVER%" ^
     --iters "%TT_IRACE_ITERS%" ^
     --tempo-max-s "%TT_IRACE_TEMPO_MAX_S%" ^
-    --construtivo "%TT_IRACE_CONSTRUTIVO%" ^
     --selecao-operador "%TT_IRACE_SELECAO%" ^
     %* ^
     --destroy-limit-decrescente "%TT_DESTROY_LIMIT_DECRESCENTE%" ^

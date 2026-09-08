@@ -34,8 +34,7 @@ if str(_RAIZ) not in sys.path:
 
 from timetable.experiments.pipeline import montar_contexto  # noqa: E402
 from timetable.solver.base import SOLVERS  # noqa: E402
-from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_EXPLOSAO  # noqa: E402
-from timetable.solver.construtivo import construir_solucao  # noqa: E402
+from timetable.solver.config import PARAMETROS_ALNS  # noqa: E402
 
 
 def main() -> int:
@@ -59,18 +58,15 @@ def main() -> int:
 
     rng = random.Random(args.seed)
     ctx = montar_contexto(caminho, variante_janelas="v3")
-    resc = construir_solucao(
-        "fo_gulosa_cpp", ctx.problema, ctx.aulas, ctx.doms,
-        cache=ctx.cache, avaliador=ctx.avaliador, rng=rng,
-        explosao_config=PARAMETROS_EXPLOSAO,
-    )
+    from timetable.experiments.artefatos import carregar_inicial_padrao
+    sol, origem_inicial = carregar_inicial_padrao(caminho, ctx)
 
     print(f"instancia ... {args.instancia} ({len(ctx.aulas)} aulas)")
     print(f"iteracoes ... {args.iters}\n")
 
     prof = cProfile.Profile()
     prof.enable()
-    res = SOLVERS["alns_proposto"](resc.solucao, ctx, params=params, rng=rng)
+    res = SOLVERS["alns_proposto"](sol, ctx, params=params, rng=rng)
     prof.disable()
 
     st = pstats.Stats(prof)

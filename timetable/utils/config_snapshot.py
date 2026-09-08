@@ -1,18 +1,8 @@
-"""
-timetable.utils.config_snapshot
-===============================
+"""Metadados incorporados ao JSON canônico de cada execução.
 
-Snapshot da configuracao usada em uma execucao experimental.
-
-Para cada execucao do pipeline, salva em
-``outputs/experimentos/<run_id>/config_snapshot.json`` um JSON com tudo
-que afeta o resultado: argumentos do CLI, flags de execucao, parametros
-de Tabu/ALNS, hash do commit git, status do working tree, versao do
-Python, plataforma, e SHA-256 das instancias de entrada.
-
-Esse arquivo torna a execucao 100% rastreavel: daqui a 6 meses, com o
-JSON na mao e o commit hash, e possivel reconstituir o estado exato em
-que a execucao rodou e reproduzir o experimento.
+Registra configuração, sementes, ambiente, dependências e hashes dos fontes.
+Um commit com checkout modificado não identifica sozinho o código executado;
+os estudos complementam os hashes com uma cópia congelada dos arquivos.
 """
 
 from __future__ import annotations
@@ -23,6 +13,7 @@ import json
 import platform
 import subprocess
 import sys
+from importlib.metadata import distributions
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
@@ -139,6 +130,11 @@ def criar_config_snapshot(
     extra : Dict[str, Any], optional
         Campos arbitrarios para incluir no snapshot.
     """
+    fontes_raiz = Path(__file__).resolve().parents[2]
+    fontes_sha256 = {
+        p.relative_to(fontes_raiz).as_posix(): _sha256_arquivo(p)
+        for p in sorted((fontes_raiz / "timetable").rglob("*.py"))
+    }
     snapshot: Dict[str, Any] = {
         "run_id": run_id,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
@@ -150,12 +146,19 @@ def criar_config_snapshot(
         "pesos_soft": pesos_soft or {},
         "instancias": _checksums_instancias(instancias),
         "git": _git_metadata(raiz),
+        "fontes_sha256": fontes_sha256,
+        "fontes_digest": hashlib.sha256(
+            json.dumps(fontes_sha256, sort_keys=True).encode("utf-8")
+        ).hexdigest(),
         "ambiente": {
             "python_version": sys.version,
             "python_implementation": platform.python_implementation(),
             "platform": platform.platform(),
             "machine": platform.machine(),
             "processor": platform.processor(),
+            "dependencias": dict(sorted(
+                (d.metadata["Name"], d.version) for d in distributions() if d.metadata["Name"]
+            )),
         },
     }
     if extra:

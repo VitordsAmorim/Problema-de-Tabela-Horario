@@ -328,10 +328,9 @@ elitist            = 1
 
 ## ── Execucao / reprodutibilidade ─────────────────────────────────────────────
 ## AJUSTE `parallel` ao nº de nucleos fisicos disponiveis (deixe 1-2 livres).
-## parallel = 6: o orcamento e contado em TEMPO, entao o numero de processos
-## NAO pode passar o de nucleos FISICOS. Com mais processos que nucleos, cada
-## avaliacao executa menos iteracoes do ALNS dentro do mesmo tempo_max_s, e a
-## degradacao nao e uniforme entre configuracoes, o que enviesa o racing.
+## O orcamento atual e contado em ITERACOES. Concorrencia excessiva ainda pode
+## atingir o teto de seguranca e truncar avaliacoes de forma desigual; confira
+## os avisos de orcamento e dimensione parallel conforme a maquina.
 ## BRISINGR: 12 processadores logicos (manifesto de 25/08). Ajuste este valor
 ## ao numero de nucleos FISICOS medido com:
 ##     Get-CimInstance Win32_Processor | Select-Object NumberOfCores

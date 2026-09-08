@@ -343,6 +343,7 @@ ORCAMENTO = [
 
 # Fixos e ativos: governam a versao-base.
 FIXOS_ATIVOS = [
+    ("avaliacao_incremental", "True", "alns.py, evaluation/incremental.py", "Otimização da avaliação de inserções; comparar com False conserva operadores e critérios de aceitação."),
     ("selecao_operador", "selecao_reativa", "--selecao-operador nos dois wrappers", "O irace sintoniza os parametros de um algoritmo FIXO, nao escolhe o algoritmo. Com o mecanismo no espaco, o irace poderia devolver roleta_pesos, contradizendo o metodo declarado na dissertacao. Comparar metodos por irace tambem e incorreto: ele minimiza custo no TREINO, sem orcamento igual por metodo, sem teste de significancia e sem conjunto de teste."),
     ("selecao_reativa_b", "100", "--selecao-reativa-b nos dois wrappers", "Saiu do espaco em 01/09. O recalculo ocorre em iteracao % B == 0 (alns.py:2144), entao sao floor(I/B) recalculos: com I = 200 e B = 100, DOIS. Nao existe B que opere com 27 operadores neste orcamento: B <= 30 daria mais recalculos com 1 a 2 amostras por operador, que e ruido amplificado. Ver a aba Selecao reativa."),
     ("destroy_ops_ativos", "None (todos os 16)", "config.py", "PENDENTE (decisao D8): preencher com os sobreviventes da triagem de sensibilidade. Enquanto for None, o portfolio e o completo."),
@@ -387,6 +388,7 @@ INERTES = [
 
 # Existem na assinatura de alns_search e NAO em PARAMETROS_ALNS.
 SO_ASSINATURA = [
+    ("progresso", "None", "Nao", "Callback de observabilidade. Não consome números aleatórios nem altera a seleção."),
     ("operator_metrics", "None", "Nao", "Gancho de instrumentacao. Era um de tres ate 2026-09-06, quando destroy_kappa e destroy_beta foram expostos no PARAMETROS_ALNS; e o unico que resta."),
 ]
 

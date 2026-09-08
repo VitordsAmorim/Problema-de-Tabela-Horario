@@ -1,0 +1,201 @@
+"""Estudo pareado, com fontes congeladas e um JSON canônico por execução.
+
+python scripts/estudo_reprodutivel.py --modo perfil --saida outputs/perfil_atual
+python scripts/estudo_reprodutivel.py --modo orcamentos --saida outputs/estudo_atual
+Não reutiliza nem sobrescreve diretórios. --config permite validar TOML do irace.
+"""
+
+from __future__ import annotations
+
+import argparse
+import cProfile
+import contextlib
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import platform
+import pstats
+import statistics
+import subprocess
+import sys
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from zipfile import ZipFile, ZIP_DEFLATED
+
+RAIZ = Path(os.environ.get("TIMETABLE_FONTES_ESTUDO", Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(RAIZ))
+
+from timetable.experiments.artefatos import escrever_json, sha256_arquivo
+from timetable.experiments.config_io import carregar_config_experimento
+from timetable.experiments.construcao import CONSTRUTIVOS, preparar_construtivos
+from timetable.experiments.pipeline import montar_contexto
+from timetable.experiments.runner import ExperimentConfig, run_instance
+
+INSTANCIAS = ["ALG_20232", "VIX_20232", "ALG_20241", "VIX_20241"]
+
+
+def congelar(destino, args):
+    fontes = sorted(
+        set(
+            list((RAIZ / "timetable").rglob("*.py"))
+            + list((RAIZ / "config").glob("*.toml"))
+            + list((RAIZ / "tests").glob("*.py"))
+            + list((RAIZ / "tuning" / "irace").rglob("*.py"))
+            + [Path(__file__), RAIZ / "pyproject.toml", args.config]
+        )
+    )
+    fontes += [RAIZ / "data" / "instances" / (n + ".txt") for n in args.instancias]
+    fontes += [p for p in (RAIZ / "requirements-lock.txt",) if p.exists()]
+    hashes = {}
+    with ZipFile(destino / "fontes.zip", "x", compression=ZIP_DEFLATED) as arquivo:
+        for p in fontes:
+            nome = p.relative_to(RAIZ).as_posix()
+            hashes[nome] = sha256_arquivo(p)
+            arquivo.write(p, nome)
+    manifesto = {
+        "comando": subprocess.list2cmdline([sys.executable, *sys.argv]),
+        "python": sys.version,
+        "plataforma": platform.platform(),
+        "pythonhashseed": os.environ.get("PYTHONHASHSEED"),
+        "sementes_alns": args.seeds,
+        "semente_construcao": 42,
+        "treino": INSTANCIAS[:2],
+        "teste": INSTANCIAS[2:],
+        "hashes": hashes,
+        "fontes_zip_sha256": sha256_arquivo(destino / "fontes.zip"),
+        "config": str(args.config),
+        "modo": args.modo,
+        "workers": args.workers,
+    }
+    escrever_json(destino / "manifesto.json", manifesto, exclusivo=True)
+    with ZipFile(destino / "fontes.zip") as arquivo:
+        arquivo.extractall(destino / "fontes")
+    freeze = subprocess.check_output([sys.executable, "-m", "pip", "freeze"], text=True)
+    (destino / "dependencias.txt").write_text(freeze, encoding="utf-8")
+
+
+def executar(tarefa):
+    destino, nome, seed, iters, incremental, params, perfil = tarefa
+    destino = Path(destino)
+    run_id = f"seed{seed}_iters{iters}_{'incremental' if incremental else 'completo'}"
+    pasta = destino / "logs"
+    pasta.mkdir(exist_ok=True)
+    with (pasta / f"{nome}_{run_id}.log").open("x", encoding="utf-8") as log:
+        with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
+            profiler = cProfile.Profile() if perfil else None
+            if profiler:
+                profiler.enable()
+            resultado = run_instance(
+                caminho_instancia=RAIZ / "data" / "instances" / (nome + ".txt"),
+                run_id=run_id,
+                args=argparse.Namespace(elite=0.5),
+                raiz=destino,
+                seed_utilizada=seed,
+                construtivos_a_executar=list(CONSTRUTIVOS),
+                config=ExperimentConfig(
+                    dir_construtivos=str(destino / "construtivos"),
+                    parametros_alns={
+                        **params,
+                        "iters": iters,
+                        "max_iters_sem_melhoria": iters + 1,
+                        "tempo_max_s": 2400,
+                        "avaliacao_incremental": incremental,
+                    },
+                ),
+            )
+            if profiler:
+                profiler.disable()
+                profiler.dump_stats(str(pasta / f"{nome}_{run_id}.prof"))
+                pstats.Stats(profiler, stream=log).sort_stats("cumtime").print_stats(25)
+    return {
+        "instancia": nome,
+        "seed": seed,
+        "iters": iters,
+        "incremental": incremental,
+        "run_id": run_id,
+        "fo_inicial": resultado["antes"]["avaliacao"]["objetivo"],
+        "fo": resultado["depois"]["avaliacao"]["objetivo"],
+        "hard_ok": resultado["depois"]["avaliacao"]["hard_ok"],
+        "tempo_s": resultado["tempos_s"]["alns"],
+        "orcamento_completo": resultado["orcamento"]["orcamento_completo"],
+    }
+
+
+def resumir(destino, resultados):
+    grupos = {}
+    for r in resultados:
+        grupos.setdefault((r["instancia"], r["iters"], r["incremental"]), []).append(r)
+    resumo = []
+    for (nome, iters, incremental), rs in sorted(grupos.items()):
+        fos = [r["fo"] for r in rs]
+        resumo.append(
+            {
+                "instancia": nome,
+                "iters": iters,
+                "incremental": incremental,
+                "n": len(rs),
+                "fo_inicial": rs[0]["fo_inicial"],
+                "fo_min": min(fos),
+                "fo_media": statistics.mean(fos),
+                "fo_mediana": statistics.median(fos),
+                "fo_desvio": statistics.stdev(fos) if len(fos) > 1 else None,
+                "tempo_medio_s": statistics.mean(r["tempo_s"] for r in rs),
+                "factiveis": sum(r["hard_ok"] for r in rs),
+                "orcamentos_completos": sum(r["orcamento_completo"] for r in rs),
+            }
+        )
+    escrever_json(
+        destino / "resumo.json", {"grupos": resumo, "execucoes": resultados}, exclusivo=True
+    )
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--modo", choices=["perfil", "orcamentos"], required=True)
+    ap.add_argument("--saida", type=Path, required=True)
+    ap.add_argument("--config", type=Path, default=RAIZ / "config" / "experimento.toml")
+    ap.add_argument("--instancias", nargs="+", choices=INSTANCIAS, default=INSTANCIAS)
+    ap.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44, 45, 46])
+    ap.add_argument("--iters", nargs="+", type=int, default=[200, 740, 1500])
+    ap.add_argument("--workers", type=int, default=4)
+    args = ap.parse_args()
+    args.config = args.config.resolve()
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        ap.error("Defina PYTHONHASHSEED=0 antes de iniciar o Python.")
+    if args.workers < 1 or any(i < 1 for i in args.iters):
+        ap.error("workers e iters devem ser positivos.")
+    destino = args.saida.resolve()
+    destino.mkdir(parents=True, exist_ok=False)
+    congelar(destino, args)
+    # Os processos de busca importarão a cópia congelada; edições posteriores
+    # no checkout não alteram uma campanha em andamento.
+    os.environ["TIMETABLE_FONTES_ESTUDO"] = str(destino / "fontes")
+    params = carregar_config_experimento(args.config)["parametros"]["alns"]
+    for nome in args.instancias:
+        path = RAIZ / "data" / "instances" / (nome + ".txt")
+        print(f"Preparando quatro construtivos: {nome}", flush=True)
+        preparar_construtivos(
+            montar_contexto(path), path, destino / "construtivos" / nome / "melhor.json", seed=42
+        )
+    perfil = args.modo == "perfil"
+    tarefas = [
+        (str(destino), nome, seed, iters, inc, params, perfil)
+        for nome in args.instancias
+        for seed in ([42] if perfil else args.seeds)
+        for iters in ([20] if perfil else args.iters)
+        for inc in ([False, True] if perfil else [True])
+    ]
+    resultados = []
+    # Perfis sequenciais evitam confundir a medição com disputa de CPU.
+    with ProcessPoolExecutor(max_workers=1 if perfil else args.workers) as pool:
+        pendentes = [pool.submit(executar, tarefa) for tarefa in tarefas]
+        for futuro in as_completed(pendentes):
+            r = futuro.result()
+            resultados.append(r)
+            print(f"{len(resultados)}/{len(tarefas)} {r}", flush=True)
+    resumir(destino, resultados)
+
+
+if __name__ == "__main__":
+    main()

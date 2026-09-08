@@ -243,7 +243,6 @@ def escolher_runner(modo: str, tempo_max_s: float, iters: int) -> tuple:
                 "--solver", os.environ.get("TT_IRACE_SOLVER", "alns_proposto"),
                 "--iters", str(iters),
                 "--tempo-max-s", str(tempo_max_s),
-                "--construtivo", os.environ.get("TT_IRACE_CONSTRUTIVO", "fo_gulosa_cpp"),
                 "--selecao-operador", os.environ.get("TT_IRACE_SELECAO", "selecao_reativa"),
             ],
             "target_runner.py (direto)",

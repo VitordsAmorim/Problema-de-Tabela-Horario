@@ -4,9 +4,9 @@
 > anterior. Fonte de cada linha indicada por arquivo e linha.
 >
 > **Por que este arquivo existe.** O `parameters.txt` do cenário descreve os parâmetros que o
-> irace sintoniza, e descreve bem. O que não existia era o quadro completo: dos 50 parâmetros
+> irace sintoniza, e descreve bem. O que não existia era o quadro completo: dos 51 parâmetros
 > que o solver aceita via `PARAMETROS_ALNS`, **9 são sintonizados**, 2 são derivados, 3 são
-> orçamento e **34 estão fixos**, dos quais 26 não têm efeito nenhum na versão-base. Sem esse
+> orçamento e **37 estão fixos**, dos quais 26 não têm efeito nenhum na versão-base. Sem esse
 > quadro, a tabela de parâmetros da dissertação sai errada, e foi por falta dele que
 > apareceram três descrições paralelas do espaço de busca fora do controle de versão (duas
 > planilhas e três PDFs, todos vencidos).
@@ -304,9 +304,10 @@ gerada a partir do dicionário:
 | Parâmetro | Default | O que faz |
 |---|---|---|
 | `operator_metrics` | `None` | Gancho de instrumentação |
+| `progresso` | `None` | Callback de andamento, sem consumo de RNG |
 
 **Eram três até 2026-09-06.** `destroy_kappa` e `destroy_beta` foram levados para o
-`PARAMETROS_ALNS` como fixos e ativos (seção 4), e sobrou apenas o gancho de instrumentação. O
+`PARAMETROS_ALNS` como fixos e ativos (seção 4), e restaram os ganchos de instrumentação (`progresso` foi incluído em 08/09). O
 motivo de expô-los: $\kappa = 5$ é intensificação forte, e é plausível que pese mais no
 desempenho do que `repair_noise_prioridade`, que **está** no espaço de busca. Enquanto o
 parâmetro era invisível ao dicionário, essa hipótese não podia nem ser formulada a partir da
@@ -318,11 +319,11 @@ configuração. Se entram no espaço de busca é decisão para depois da triagem
 
 | O quê | Valor | Onde |
 |---|---|---|
-| Construtivo | `fo_gulosa_cpp` | `CONSTRUTIVO_PADRAO`, `target_runner.py` |
+| Inicial | melhor construção salva, revalidada | `experiments/artefatos.py`, `target_runner.py` |
 | Variante de janelas | `v3` | `VARIANTE_JANELAS`, `target_runner.py` |
 | Explosão (construtivo) | ativada, profundidade ilimitada, `fator_limite = 0,5` | `PARAMETROS_EXPLOSAO`, `config.py` |
 | Portfólio de operadores | 16 destrutivos, 11 reparos | `alns_destroy_ops.py`, `REPAIR_OPERATOR_STATES`. **Não** é parâmetro do irace: cortar operador não reduz o espaço de busca |
-| `rng` | um único `random.Random(seed)` alimenta construtivo **e** ALNS | `target_runner.py` |
+| `rng` | geradores separados para a construção salva e para o ALNS | `target_runner.py` |
 | `PYTHONHASHSEED` | **0**, fixado desde 04/09 | `export` nos dois wrappers (`target-runner:65`, `target-runner.bat:93`) e nos dois launchers (`run_irace.sh:44`, `run_irace.ps1:90`), gravado no manifesto (`run_irace.ps1:255`, `run_irace.sh:124`) e no JSON de run (`runner.py:1032`). Medido em 04/09: responde por 64% da variância residual. Resta a causa raiz, a dependência de ordem de iteração de `set`/`dict` |
 
 **Parâmetros do irace** (`scenario.txt`): `maxExperiments = 2400`, `mu = 20`,
@@ -341,13 +342,21 @@ declaradas.
 | Sintonizados pelo irace | **9** | Sim |
 | Derivados dos sintonizados | 2 | Sim (o valor do `config.py` é ignorado) |
 | Orçamento, fixado por fora | 3 | Sim |
-| Fixos e ativos | 10 | Sim, com a ressalva da seção 7 |
+| Fixos e ativos | 11 | Sim, com a ressalva da seção 7 |
 | Fixos desligados, mais os inertes que dependem deles | 9 | Não |
 | Inertes pelo esquema de pesos desligado | 13 | Não |
 | Inertes por motivo próprio | 4 | Não |
-| **Total em `PARAMETROS_ALNS`** | **50** | |
-| Só na assinatura, invisíveis ao `config.py` | 1 | Não (`operator_metrics`, gancho de instrumentação) |
+| **Total em `PARAMETROS_ALNS`** | **51** | |
+| Só na assinatura, invisíveis ao `config.py` | 2 | Não (`operator_metrics` e `progresso`, instrumentação) |
 
-**Dos 50 parâmetros do dicionário, 26 não têm efeito nenhum na versão-base.** Eles não
+**Dos 51 parâmetros do dicionário, 26 não têm efeito nenhum na versão-base.** Eles não
 atrapalham a busca, mas atrapalham a leitura: qualquer tabela de parâmetros gerada a partir do
 `PARAMETROS_ALNS` sem esta classificação descreve um algoritmo que não é o que roda.
+
+## Atualização de 08/09/2026
+
+`avaliacao_incremental=True` é um parâmetro fixo ativo de implementação.
+O modo `False` mantém o avaliador completo para comparações de equivalência.
+`progresso` é um callback opcional, sem consumo de RNG.
+As descrições e medições anteriores são históricas quando citam a construção
+dentro do target-runner; o fluxo atual carrega a melhor construção salva.

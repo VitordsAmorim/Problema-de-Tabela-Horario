@@ -82,8 +82,7 @@ from timetable.solver.alns import (  # noqa: E402
     REPAIR_OPERATOR_STATES,
 )
 from timetable.solver.base import SOLVERS  # noqa: E402
-from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_EXPLOSAO  # noqa: E402
-from timetable.solver.construtivo import construir_solucao  # noqa: E402
+from timetable.solver.config import PARAMETROS_ALNS  # noqa: E402
 
 # ── Constantes do protocolo ───────────────────────────────────────────────────
 # DEVEM COINCIDIR com tuning/irace/target_runner.py. Se um dia divergirem, a
@@ -153,19 +152,11 @@ def executar(t: Tarefa) -> Dict[str, Any]:
     rng = random.Random(t.semente)
     ctx = montar_contexto(RAIZ / t.instancia, variante_janelas=VARIANTE_JANELAS)
 
-    resc = construir_solucao(
-        CONSTRUTIVO_PADRAO,
-        ctx.problema,
-        ctx.aulas,
-        ctx.doms,
-        cache=ctx.cache,
-        avaliador=ctx.avaliador,
-        rng=rng,
-        explosao_config=PARAMETROS_EXPLOSAO,
-    )
-    res = SOLVERS["alns_proposto"](
-        resc.solucao, ctx, params=_params_da_tarefa(t), rng=rng
-    )
+    from timetable.experiments.construcao import caminho_inicial
+    from timetable.experiments.artefatos import carregar_inicial, sha256_arquivo
+    inicial = caminho_inicial(RAIZ, RAIZ / t.instancia)
+    sol, origem = carregar_inicial(inicial, RAIZ / t.instancia, ctx)
+    res = SOLVERS["alns_proposto"](sol, ctx, params=_params_da_tarefa(t), rng=rng)
 
     nao_alocadas = len(ctx.aulas) - res.solucao_best.total_alocadas()
     hard_ok = bool(res.avaliacao_best.hard_ok)
@@ -177,6 +168,8 @@ def executar(t: Tarefa) -> Dict[str, Any]:
     )
     return {
         "configuracao": t.configuracao,
+        "inicial_sha256": sha256_arquivo(inicial),
+        "construtivo": origem["construtivo_escolhido"],
         "tipo": t.tipo,
         "operador_removido": t.operador_removido,
         "instancia": Path(t.instancia).stem,
