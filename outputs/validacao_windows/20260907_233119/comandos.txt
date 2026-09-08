@@ -1,0 +1,3 @@
+PYTHONHASHSEED=0
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42 --dir-construtivos outputs/validacao_windows/20260907_233119/construtivos
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42 --iters 30 --tempo-max-s 60 --dir-construtivos outputs/validacao_windows/20260907_233119/construtivos

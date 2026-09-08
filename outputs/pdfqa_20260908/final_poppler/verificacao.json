@@ -1,0 +1,43 @@
+{
+  "artigo": {
+    "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\Artigo_Dissertacao\\Artigo_SBPO2026_LaTeX\\build\\tabela_horario.pdf",
+    "paginas": 8,
+    "sha256": "6fbdd29269d0c3d4e7f464a6587eb94a4cd7e928708b7859b556088aae35eca2",
+    "paginas_conferir": {
+      "Abstract": [],
+      "Ficha provisória": [],
+      "Elite histórica menos": [
+        7
+      ],
+      "Convergência em 1500": [
+        8
+      ],
+      "Custos ponderados antes": []
+    }
+  },
+  "dissertacao": {
+    "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\Artigo_Dissertacao\\dissertacao_mestrado\\build\\dissertacao-vitor_amorim.pdf",
+    "paginas": 26,
+    "sha256": "6d54e1d0de681291c12b6b47b97c20e7a53ba65005b2c121a9c9480a6696ae77",
+    "paginas_conferir": {
+      "Abstract": [
+        6
+      ],
+      "Ficha provisória": [
+        3
+      ],
+      "Elite histórica menos": [
+        8,
+        22
+      ],
+      "Convergência em 1500": [
+        7,
+        23
+      ],
+      "Custos ponderados antes": [
+        8,
+        23
+      ]
+    }
+  }
+}
