@@ -1,0 +1,90 @@
+[
+  {
+    "instancia": "ALG_20232",
+    "iters": 200,
+    "n": 3,
+    "diferencas": [
+      0.0,
+      5.0,
+      -20.0
+    ],
+    "media": -5.0
+  },
+  {
+    "instancia": "ALG_20232",
+    "iters": 740,
+    "n": 3,
+    "diferencas": [
+      -25.0,
+      20.0,
+      -15.0
+    ],
+    "media": -6.666666666666667
+  },
+  {
+    "instancia": "ALG_20232",
+    "iters": 1500,
+    "n": 3,
+    "diferencas": [
+      -15.0,
+      -5.0,
+      -5.0
+    ],
+    "media": -8.333333333333334
+  },
+  {
+    "instancia": "ALG_20241",
+    "iters": 740,
+    "n": 3,
+    "diferencas": [
+      -15.0,
+      -20.0,
+      5.0
+    ],
+    "media": -10.0
+  },
+  {
+    "instancia": "VIX_20232",
+    "iters": 200,
+    "n": 3,
+    "diferencas": [
+      0.0,
+      0.0,
+      1.0
+    ],
+    "media": 0.3333333333333333
+  },
+  {
+    "instancia": "VIX_20232",
+    "iters": 740,
+    "n": 3,
+    "diferencas": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "media": 0.0
+  },
+  {
+    "instancia": "VIX_20232",
+    "iters": 1500,
+    "n": 3,
+    "diferencas": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "media": 0.0
+  },
+  {
+    "instancia": "VIX_20241",
+    "iters": 740,
+    "n": 3,
+    "diferencas": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "media": 0.0
+  }
+]

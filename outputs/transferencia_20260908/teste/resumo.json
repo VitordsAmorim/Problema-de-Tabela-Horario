@@ -1,0 +1,106 @@
+{
+  "grupos": [
+    {
+      "instancia": "ALG_20241",
+      "iters": 740,
+      "incremental": true,
+      "n": 3,
+      "fo_inicial": 400.0,
+      "fo_min": 125.0,
+      "fo_media": 128.33333333333334,
+      "fo_mediana": 125.0,
+      "fo_desvio": 5.773502691896257,
+      "tempo_medio_s": 203.67360350008434,
+      "factiveis": 3,
+      "orcamentos_completos": 3
+    },
+    {
+      "instancia": "VIX_20241",
+      "iters": 740,
+      "incremental": true,
+      "n": 3,
+      "fo_inicial": 22.0,
+      "fo_min": 12.0,
+      "fo_media": 12.0,
+      "fo_mediana": 12.0,
+      "fo_desvio": 0.0,
+      "tempo_medio_s": 395.1146983334329,
+      "factiveis": 3,
+      "orcamentos_completos": 3
+    }
+  ],
+  "execucoes": [
+    {
+      "instancia": "ALG_20241",
+      "seed": 42,
+      "iters": 740,
+      "incremental": true,
+      "run_id": "seed42_iters740_incremental",
+      "fo_inicial": 400.0,
+      "fo": 125.0,
+      "hard_ok": true,
+      "tempo_s": 192.11273779999465,
+      "orcamento_completo": true
+    },
+    {
+      "instancia": "ALG_20241",
+      "seed": 43,
+      "iters": 740,
+      "incremental": true,
+      "run_id": "seed43_iters740_incremental",
+      "fo_inicial": 400.0,
+      "fo": 125.0,
+      "hard_ok": true,
+      "tempo_s": 201.64975840016268,
+      "orcamento_completo": true
+    },
+    {
+      "instancia": "ALG_20241",
+      "seed": 44,
+      "iters": 740,
+      "incremental": true,
+      "run_id": "seed44_iters740_incremental",
+      "fo_inicial": 400.0,
+      "fo": 135.0,
+      "hard_ok": true,
+      "tempo_s": 217.25831430009566,
+      "orcamento_completo": true
+    },
+    {
+      "instancia": "VIX_20241",
+      "seed": 42,
+      "iters": 740,
+      "incremental": true,
+      "run_id": "seed42_iters740_incremental",
+      "fo_inicial": 22.0,
+      "fo": 12.0,
+      "hard_ok": true,
+      "tempo_s": 417.48514650017023,
+      "orcamento_completo": true
+    },
+    {
+      "instancia": "VIX_20241",
+      "seed": 43,
+      "iters": 740,
+      "incremental": true,
+      "run_id": "seed43_iters740_incremental",
+      "fo_inicial": 22.0,
+      "fo": 12.0,
+      "hard_ok": true,
+      "tempo_s": 406.1424961001612,
+      "orcamento_completo": true
+    },
+    {
+      "instancia": "VIX_20241",
+      "seed": 44,
+      "iters": 740,
+      "incremental": true,
+      "run_id": "seed44_iters740_incremental",
+      "fo_inicial": 22.0,
+      "fo": 12.0,
+      "hard_ok": true,
+      "tempo_s": 361.71645239996724,
+      "orcamento_completo": true
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# Perfil opcional para verificar se aumentar o orçamento traz ganho.
+# Comparar com 740 nas mesmas instâncias, iniciais e sementes.
+# Não é uma configuração sintonizada nem substitui a medição de transferência.
+[parametros.alns]
+iters = 1500
+max_iters_sem_melhoria = 1501
+tempo_max_s = 3600
+selecao_operador = "selecao_reativa"

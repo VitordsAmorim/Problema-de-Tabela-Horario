@@ -1,0 +1,35 @@
+# Pipeline em duas etapas. A construção é executada somente quando solicitada.
+# python -m timetable.cli --etapa construir
+# python -m timetable.cli --etapa alns --seed 42
+[execucao]
+etapa = "alns"
+dir_construtivos = "outputs/construtivos_20260908"
+instancias = [
+    "data/instances/ALG_20232.txt",
+    "data/instances/ALG_20241.txt",
+    "data/instances/VIX_20232.txt",
+    "data/instances/VIX_20241.txt",
+    "data/instances/toy_UFES.ctt",
+]
+variantes_janelas = ["v3"]
+
+[construtivos]
+guloso_restricao_mrv_lcv = true
+aleatorio = true
+fo_gulosa_cpp = true
+fo_elite = true
+
+[alns]
+executar = true
+variante = "proposto"
+modo = "unico"
+
+[parametros.alns]
+# Mantido como orçamento inicial de referência, não como ótimo certificado.
+# B=100 permite sete atualizações reativas que afetam iterações seguintes.
+# Estudo pareado de 200/740/1500 em outputs/estudo_20260908.
+# A construção salva não consome este orçamento.
+iters = 740
+max_iters_sem_melhoria = 741
+tempo_max_s = 1500
+selecao_operador = "selecao_reativa"

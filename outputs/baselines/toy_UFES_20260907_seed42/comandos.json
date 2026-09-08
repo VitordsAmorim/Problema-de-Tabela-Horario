@@ -1,0 +1,51 @@
+{
+  "cwd": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+  "ambiente": {
+    "PYTHONHASHSEED": "0",
+    "PYTHONIOENCODING": "utf-8"
+  },
+  "comandos": [
+    [
+      "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\.venv\\Scripts\\python.exe",
+      "-m",
+      "timetable.cli",
+      "data/instances/toy_UFES.ctt",
+      "--config",
+      "config/experimento.toml",
+      "--etapa",
+      "construir",
+      "--seed",
+      "42",
+      "--dir-construtivos",
+      "outputs/baselines/toy_UFES_20260907_seed42/construtivos"
+    ],
+    [
+      "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\.venv\\Scripts\\python.exe",
+      "-m",
+      "timetable.cli",
+      "data/instances/toy_UFES.ctt",
+      "--config",
+      "config/experimento.toml",
+      "--etapa",
+      "alns",
+      "--seed",
+      "42",
+      "--dir-construtivos",
+      "outputs/baselines/toy_UFES_20260907_seed42/construtivos"
+    ],
+    [
+      "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\.venv\\Scripts\\python.exe",
+      "-m",
+      "timetable.cli",
+      "data/instances/toy_UFES.ctt",
+      "--config",
+      "config/experimento.toml",
+      "--etapa",
+      "alns",
+      "--seed",
+      "42",
+      "--dir-construtivos",
+      "outputs/baselines/toy_UFES_20260907_seed42/construtivos"
+    ]
+  ]
+}

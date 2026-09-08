@@ -1,0 +1,11 @@
+{
+  "data": "2026-09-08T01:53:46.5623952-03:00",
+  "processador": {
+    "Name": "13th Gen Intel(R) Core(TM) i5-1334U",
+    "NumberOfCores": 10,
+    "NumberOfLogicalProcessors": 12
+  },
+  "memoria": {
+    "TotalPhysicalMemory": 16849256448
+  }
+}

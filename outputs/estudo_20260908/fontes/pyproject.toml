@@ -1,0 +1,177 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "timetable"
+version = "0.1.0"
+description = "Tabela-horario universitária UFES: construção independente e ALNS com seleção reativa."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Vitor Soares" }
+]
+keywords = [
+    "timetabling",
+    "ITC",
+    "CCTT",
+    "ALNS",
+    "metaheuristic",
+    "operations-research",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering",
+]
+
+# Dependencias minimas de runtime: somente o que e importado diretamente.
+# Versoes indicadas como compativeis (>=) e nao pinadas, para permitir
+# outros ambientes. Para reproduzir o experimento Windows/Python 3.11,
+# use requirements-lock.txt e os snapshots de fontes e parâmetros.
+dependencies = [
+    "matplotlib>=3.10",
+    "numpy>=1.26",
+    "openpyxl>=3.1",
+    "pandas>=2.0",
+    "pillow>=10.0",
+    "reportlab>=4.0",
+    "markdown>=3.5",
+    # Leitor de TOML para config/experimento.toml (stdlib tomllib no 3.11+).
+    'tomli>=2.0; python_version<"3.11"',
+]
+
+[project.optional-dependencies]
+# Ferramentas de desenvolvimento: instaladas com `uv pip install -e ".[dev]"`
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.1",
+    "mypy>=1.10",
+    "black>=24.0",
+    "isort>=5.13",
+    "ruff>=0.4",
+]
+
+[project.scripts]
+# Cria o comando `timetable` no PATH apos instalar o pacote.
+timetable = "timetable.cli:main"
+
+[project.urls]
+Repository = "https://github.com/vitorsoares/Problema-de-Tabela-Horario"
+
+# ----------------------------------------------------------------------
+# Hatch: empacotamento
+# ----------------------------------------------------------------------
+
+[tool.hatch.build.targets.wheel]
+# Empacota apenas o pacote `timetable/`. Pastas auxiliares como
+# `scripts/`, `data/`, `legacy/`, `docs/`, `outputs/` ficam de fora
+# do wheel: sao do repositorio, nao da biblioteca.
+packages = ["timetable"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/timetable",
+    "/scripts",
+    "/data/instances",
+    "/docs",
+    "/CHANGELOG.md",
+    "/README.md",
+    "/LICENSE",
+]
+exclude = [
+    "/outputs",
+    "/legacy",
+    "/.venv",
+    "/.mypy_cache",
+    "/.pytest_cache",
+    "**/__pycache__",
+]
+
+# ----------------------------------------------------------------------
+# pytest
+# ----------------------------------------------------------------------
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-ra",                  # mostra resumo de testes pulados / falhos / com warnings
+    "--strict-markers",     # erros se marker desconhecido
+    "--strict-config",
+]
+
+# ----------------------------------------------------------------------
+# black
+# ----------------------------------------------------------------------
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311"]
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.venv
+  | __pycache__
+  | legacy
+  | outputs
+)/
+'''
+
+# ----------------------------------------------------------------------
+# isort
+# ----------------------------------------------------------------------
+
+[tool.isort]
+profile = "black"
+line_length = 100
+src_paths = ["timetable", "scripts", "tests"]
+known_first_party = ["timetable"]
+
+# ----------------------------------------------------------------------
+# mypy
+# ----------------------------------------------------------------------
+
+[tool.mypy]
+python_version = "3.10"
+strict = false
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+ignore_missing_imports = true
+exclude = [
+    "^outputs/",
+    "^legacy/",
+    "^\\.venv/",
+]
+
+# ----------------------------------------------------------------------
+# ruff (linter rapido, alternativa moderna ao flake8)
+# ----------------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+exclude = [
+    ".venv",
+    "outputs",
+    "legacy",
+    "__pycache__",
+]
+
+[tool.ruff.lint]
+# Conjunto enxuto: erros classicos do pyflakes (F),
+# pycodestyle (E, W), import order (I) e bugs comuns (B).
+select = ["E", "W", "F", "I", "B"]
+ignore = [
+    "E501",  # linha longa (cuidamos com black)
+    "B008",  # function call em default arg (comum em dataclasses)
+]
