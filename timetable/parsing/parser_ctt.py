@@ -417,6 +417,8 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
                     f"Linha inválida em PESOS_SOFT (esperado 'nome_restricao peso'): {linha!r}"
                 )
             nome_restricao, peso_str = partes
+            if nome_restricao in pesos_soft_lidos:
+                raise ValueError(f"PESOS_SOFT: peso repetido: {nome_restricao}")
             try:
                 pesos_soft_lidos[nome_restricao] = float(peso_str)
             except ValueError as e:

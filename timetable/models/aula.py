@@ -117,3 +117,4 @@ class Aula:
     curriculos_optativos: List[str]
 
     eh_fixa: bool
+    sala_fixa: str | None = None

@@ -121,6 +121,7 @@ def serializar_solucao(
         total_alocadas = len(alocacoes)
 
     payload = {
+        "professores_fixos": dict(sorted(getattr(sol, "professores_fixos", {}).items())),
         "total_aulas": int(total_aulas),
         "alocadas": int(total_alocadas),
         "nao_alocadas": int(max(0, total_aulas - total_alocadas)),

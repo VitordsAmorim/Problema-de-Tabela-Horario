@@ -11,8 +11,18 @@ from timetable.experiments.pipeline import montar_contexto
 from tests.conftest import INSTANCIA_TOY
 
 
-def test_fo_construtivo_mrv_lcv_permanece_26(ctx_toy, solucao_construtivo_toy):
-    res = ctx_toy["avaliador"].avaliar(solucao_construtivo_toy.solucao)
+def test_fo_construtivo_mrv_lcv_historico_permanece_26():
+    # Regressão histórica mantém os seis pesos antigos explicitamente.
+    # As execuções atuais da Toy usam o perfil unificado, testado separadamente.
+    ctx = montar_contexto(INSTANCIA_TOY, pesos_soft={
+        "estabilidade_sala": 2, "estabilidade_horario": 1, "janelas_professor": 3,
+        "compactacao_curriculo": 1, "optativas_turno": 1, "sobrecarga_professor": 4,
+    })
+    construida = construir_solucao(
+        "guloso_restricao_mrv_lcv", ctx.problema, ctx.aulas, ctx.doms,
+        cache=ctx.cache, avaliador=ctx.avaliador, rng=random.Random(7),
+    )
+    res = ctx.avaliador.avaliar(construida.solucao)
     assert res.hard_ok and res.objetivo == pytest.approx(26.0)
 
 

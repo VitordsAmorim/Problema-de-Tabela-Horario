@@ -288,7 +288,7 @@ def estimar_p_max(
     Returns:
         p_max ≥ 1.0.
     """
-    soma = sum(float(pesos_soft.get(nome, 1.0)) for nome in componentes_relevantes)
+    soma = sum(float(pesos_soft[nome]) for nome in componentes_relevantes)
     return max(1.0, soma * fator_seguranca)
 
 

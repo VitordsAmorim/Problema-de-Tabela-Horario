@@ -92,6 +92,7 @@ def preparar_construtivos(
         "explosao": explosao,
         "variante_janelas": ctx.avaliador.variante_janelas,
         "pesos_soft": ctx.pesos_soft,
+        "perfil_pesos": ctx.perfil_pesos,
         "construtivo_escolhido": melhor_nome,
         "resultados_construtivos": resultados,
         "melhor": estados[melhor_nome],

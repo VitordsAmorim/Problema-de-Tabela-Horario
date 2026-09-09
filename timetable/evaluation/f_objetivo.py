@@ -25,7 +25,8 @@ def combinar_softs(
     resultados: List[SoftResult],
     pesos_soft: Dict[str, float] | None = None,
 ) -> Tuple[float, Dict[str, float], Dict[str, float], Dict[str, Any]]:
-    pesos_soft = pesos_soft or {}
+    from timetable.evaluation.pesos import validar_pesos
+    pesos_soft = validar_pesos(pesos_soft)
 
     total = 0.0
     custos: Dict[str, float] = {}
@@ -33,7 +34,7 @@ def combinar_softs(
     detalhes: Dict[str, Any] = {}
 
     for r in resultados:
-        w = float(pesos_soft.get(r.nome, 1.0))
+        w = float(pesos_soft[r.nome])
         custo = float(r.penalidade) * w
 
         penalidades[r.nome] = float(r.penalidade)

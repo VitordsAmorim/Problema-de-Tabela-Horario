@@ -9,8 +9,9 @@ Convenções de cada operador
 ---------------------------
 1. Toda função recebe ``k`` (número-alvo de aulas a remover) e devolve
    a lista de ``id_aula`` efetivamente removidas.
-2. Toda função PROTEGE aulas fixas (``aula.eh_fixa = True``): elas
-   nunca entram no conjunto de candidatos.
+2. Fixas com sala explícita são protegidas integralmente. Sem sala explícita,
+   podem ser removidas após vincular o docente inicial; o reparo mantém
+   horário e professor e escolhe somente uma sala admissível.
 3. O número de aulas removidas pode ser MENOR que ``k`` quando não
    houver candidatos suficientes (ex.: poucos isolados, currículos
    pequenos). Pode ser MAIOR quando o operador remove em "blocos"
@@ -88,16 +89,18 @@ from timetable.solution.solucao import Solucao
 # =====================================================================
 
 
-def _eh_removivel(aula: Optional[Aula]) -> bool:
-    """Retorna True se a aula existe e NÃO é fixa."""
+def _eh_removivel(aula: Optional[Aula], sol: Solucao) -> bool:
+    """Libera fixas sem sala somente com referência docente preservada."""
     if aula is None:
         return False
-    return not getattr(aula, "eh_fixa", False)
+    return not aula.eh_fixa or (
+        aula.sala_fixa is None and aula.id_aula in sol.professores_fixos
+    )
 
 
 def _ids_alocados_removiveis(sol: Solucao, aula_por_id: Dict[str, Aula]) -> List[str]:
-    """Lista ids alocados que não são fixos, universo de candidatos."""
-    return [id_a for id_a in sol.alocacoes if _eh_removivel(aula_por_id.get(id_a))]
+    """Lista ids alocados cuja remoção respeita a política de fixações."""
+    return [id_a for id_a in sol.alocacoes if _eh_removivel(aula_por_id.get(id_a), sol)]
 
 
 def _remover_ids(
@@ -108,13 +111,13 @@ def _remover_ids(
     ids_remover: Sequence[str],
 ) -> List[str]:
     """
-    Remove uma lista de ids da solução, PROTEGENDO aulas fixas.
+    Remove ids elegíveis, preservando fixas com sala explícita.
     Retorna a lista das ids efetivamente removidas.
     """
     removidas: List[str] = []
     for id_aula in ids_remover:
         aula = aula_por_id.get(id_aula)
-        if not _eh_removivel(aula):
+        if not _eh_removivel(aula, sol):
             continue
         if not sol.esta_alocada(id_aula):
             continue
@@ -514,7 +517,7 @@ def random_period_destroy(
             for id_a, al in sol.alocacoes.items()
             if al.periodo.dia == dia
             and al.periodo.horario == per
-            and _eh_removivel(aula_por_id.get(id_a))
+            and _eh_removivel(aula_por_id.get(id_a), sol)
         ]
         if not ids_no_par:
             continue
@@ -572,7 +575,7 @@ def room_day_destroy(
             for id_a, al in sol.alocacoes.items()
             if al.recurso.codigo == sala
             and al.periodo.dia == dia
-            and _eh_removivel(aula_por_id.get(id_a))
+            and _eh_removivel(aula_por_id.get(id_a), sol)
         ]
         if not ids:
             continue
@@ -700,7 +703,7 @@ def spread_stability_destroy(
             bloco = info.get("por_curso") or info.get("custo_por_curso") or {}
             for c, v in bloco.items():
                 pen_por_curso[c] = pen_por_curso.get(c, 0.0) + float(
-                    avaliador.pesos_soft.get(nome, 1.0)
+                    avaliador.pesos_soft[nome]
                 ) * _coletar_escalar(v)
 
     aulas_por_curso: Dict[str, List[str]] = {}
@@ -828,7 +831,7 @@ def teacher_destroy(
         ids = [
             id_a
             for id_a, al in sol.alocacoes.items()
-            if al.professor == prof and _eh_removivel(aula_por_id.get(id_a))
+            if al.professor == prof and _eh_removivel(aula_por_id.get(id_a), sol)
         ]
         novos = _remover_ids(
             sol=sol,
@@ -889,15 +892,15 @@ def unassigned_focused_destroy(
                 (sol.ocupado_curso, (t, aula.codigo_curso)),
             ):
                 bloq = chave_idx.get(chave_val)
-                if bloq is not None and _eh_removivel(aula_por_id.get(bloq)):
+                if bloq is not None and _eh_removivel(aula_por_id.get(bloq), sol):
                     contagem[bloq] = contagem.get(bloq, 0) + 1
             for prof in aula.professores:
                 bloq = sol.ocupado_professor.get((t, prof))
-                if bloq is not None and _eh_removivel(aula_por_id.get(bloq)):
+                if bloq is not None and _eh_removivel(aula_por_id.get(bloq), sol):
                     contagem[bloq] = contagem.get(bloq, 0) + 1
             for curr in aula.curriculos:
                 bloq = sol.ocupado_curriculo.get((t, curr))
-                if bloq is not None and _eh_removivel(aula_por_id.get(bloq)):
+                if bloq is not None and _eh_removivel(aula_por_id.get(bloq), sol):
                     contagem[bloq] = contagem.get(bloq, 0) + 1
 
     if not contagem:
@@ -1044,7 +1047,7 @@ def janelas_professor_destroy(
         for id_a, al in sol.alocacoes.items():
             if al.professor != prof:
                 continue
-            if not _eh_removivel(aula_por_id.get(id_a)):
+            if not _eh_removivel(aula_por_id.get(id_a), sol):
                 continue
             aulas_prof.setdefault(al.periodo.dia, []).append((al.periodo.horario, id_a))
         # Para cada dia, identifica candidatas "extremas"
@@ -1120,7 +1123,7 @@ def sobrecarga_professor_destroy(
         ids = [
             id_a
             for id_a, al in sol.alocacoes.items()
-            if al.professor == prof and _eh_removivel(aula_por_id.get(id_a))
+            if al.professor == prof and _eh_removivel(aula_por_id.get(id_a), sol)
         ]
         rng.shuffle(ids)
         for id_a in ids:

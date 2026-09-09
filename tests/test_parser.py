@@ -15,24 +15,7 @@ INSTANCIAS = sorted(
     p for p in DIR_INSTANCIAS.iterdir() if p.suffix in {".ctt", ".txt"}
 )
 
-# Instâncias que se sabe INCOMPLETAS, com o motivo. Entram na parametrização
-# marcadas como xfail: a suíte não fica vermelha por um dado que a coordenação
-# ainda não forneceu, e no dia em que o dado chegar o pytest reporta XPASS, o
-# que é o aviso de que a marca pode sair daqui.
-INCOMPLETAS = {
-    "CC_20262.txt": (
-        "seções SALAS: e LABS: contêm apenas comentários 'PENDENTE UFES', nenhuma "
-        "fonte informa sala. Instância fora do experimento até a coordenação "
-        "responder (ver docs/PENDENCIAS.md e docs/CC_20262_pendencias_ufes.md)."
-    ),
-}
-
-
-def _param(caminho):
-    motivo = INCOMPLETAS.get(caminho.name)
-    if motivo is None:
-        return caminho
-    return pytest.param(caminho, marks=pytest.mark.xfail(reason=motivo, strict=False))
+# 2026-09-08: CC recebeu recursos; validação estrutural já não exige xfail.
 
 
 def test_ha_instancias_no_repositorio():
@@ -40,7 +23,7 @@ def test_ha_instancias_no_repositorio():
 
 
 @pytest.mark.parametrize(
-    "caminho", [_param(p) for p in INSTANCIAS], ids=lambda p: p.name
+    "caminho", INSTANCIAS, ids=lambda p: p.name
 )
 def test_parse_instancia(caminho):
     from timetable.parsing.parser_ctt import load_ctt

@@ -34,6 +34,7 @@ class ExperimentConfig:
     parametros_explosao: dict = field(default_factory=lambda: dict(PARAMETROS_EXPLOSAO))
     dir_construtivos: str | None = None
     solucao_inicial: str | None = None
+    perfil_pesos: dict | None = None
 
 
 def run_instance(
@@ -49,7 +50,8 @@ def run_instance(
         file=sys.stderr,
         flush=True,
     )
-    ctx = montar_contexto(caminho_instancia, variante_janelas="v3")
+    ctx = montar_contexto(caminho_instancia, variante_janelas="v3",
+                           perfil_pesos=config.perfil_pesos)
     inicial = (
         Path(config.solucao_inicial)
         if config.solucao_inicial
@@ -138,6 +140,7 @@ def run_instance(
         cli_constants={"etapa": "alns", "variante_janelas": "v3"},
         solver_params=params,
         pesos_soft=ctx.pesos_soft,
+        extra={"perfil_pesos": ctx.perfil_pesos},
     )
     bruto = resultado.resultado_bruto
     payload = {

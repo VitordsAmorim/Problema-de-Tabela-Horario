@@ -11,7 +11,7 @@ def custos_por_aula(sol, aula_por_id, avaliacao, pesos):
     def distribuir(nome, penalidade, ids):
         ids = sorted(set(ids) & custos.keys())
         if ids:
-            parcela = float(pesos.get(nome, 1.0)) * float(penalidade) / len(ids)
+            parcela = float(pesos[nome]) * float(penalidade) / len(ids)
             for i in ids:
                 custos[i] += parcela
 

@@ -77,6 +77,7 @@ def test_fronteiras_pesos_fracionarios_e_invalida_snapshot(turnos):
     currs = {"C": Curriculo("C", list(turnos), [], ["A", "B"])}
     ctx = contexto(cursos, turnos=turnos, curriculos=currs)
     ctx.avaliador.pesos_soft = {
+        "estabilidade_sala": 1.0, "optativas_turno": 1.0,
         "janelas_professor": 0.1,
         "estabilidade_horario": 0.3,
         "compactacao_curriculo": 0.0,

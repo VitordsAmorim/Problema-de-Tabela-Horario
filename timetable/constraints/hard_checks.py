@@ -31,6 +31,7 @@ from timetable.domain.slots import Periodo
 from timetable.domain.recursos import Recurso
 from timetable.constraints.hard_preprocess import HardCache
 from timetable.constraints.alocacao import violacoes_alocacao
+from timetable.solution.fixacoes import violacoes_professor_fixo
 
 
 def violacoes_hard(
@@ -128,6 +129,7 @@ def violacoes_hard(
     # O parâmetro antigo é mantido por compatibilidade de chamadas. Nenhuma
     # inserção pode desativar identidade, horizonte, fixação ou turno.
     erros.extend(violacoes_alocacao(problema, aula, periodo, recurso, professor, cache))
+    erros.extend(violacoes_professor_fixo(sol, aula.id_aula, professor))
     return list(dict.fromkeys(erros))
 
 

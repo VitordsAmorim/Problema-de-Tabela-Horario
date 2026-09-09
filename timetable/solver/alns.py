@@ -1682,6 +1682,9 @@ def alns_search(
     """
     rng = rng or random.Random()
 
+    from timetable.solution.fixacoes import vincular_professores_fixos
+
+    vincular_professores_fixos(sol, aulas)
     aula_por_id = {aula.id_aula: aula for aula in aulas}
 
     # Pre-computacao usada pelo related_destroy (Sec. 3.2.1).
@@ -1918,7 +1921,7 @@ def alns_search(
     # (2) Penalidade adaptativa para inviabilidade
     if penalidade_adaptativa:
         if penalidade_p_max is None:
-            p_max_estimado = estimar_p_max(pesos_soft=problema.pesos_soft or {})
+            p_max_estimado = estimar_p_max(pesos_soft=avaliador.pesos_soft)
         else:
             p_max_estimado = penalidade_p_max
         p_inicial_adapt = max(1.0, aval_atual.objetivo / max(total_aulas, 1))
@@ -1956,7 +1959,7 @@ def alns_search(
 
     # (6) p_max para os operadores de reparo com ruído (estimado se None)
     if repair_p_max_noise is None:
-        repair_p_max_noise = estimar_p_max(pesos_soft=problema.pesos_soft or {})
+        repair_p_max_noise = estimar_p_max(pesos_soft=avaliador.pesos_soft)
 
     # ==================================================================
     # Laço principal do ALNS

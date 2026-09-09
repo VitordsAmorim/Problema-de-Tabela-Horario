@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from timetable.constraints.hard_preprocess import HardCache, construir_cache_hard
 from timetable.constraints.alocacao import violacoes_alocacao
+from timetable.solution.fixacoes import violacoes_professor_fixo
 from timetable.models.aula import Aula
 from timetable.models.problema import Problema
 
@@ -77,7 +78,10 @@ class Avaliador:
         self.aulas = aulas
         self.aula_por_id: Dict[str, Aula] = {a.id_aula: a for a in aulas}
         self.cache = cache_hard if cache_hard is not None else construir_cache_hard(problema)
-        self.pesos_soft = pesos_soft or {}
+        from timetable.evaluation.pesos import carregar_perfil_pesos, validar_pesos
+        self.pesos_soft = validar_pesos(
+            carregar_perfil_pesos()["pesos_soft"] if pesos_soft is None else pesos_soft
+        )
         self.variante_janelas = variante_janelas
         self._fn_janelas = _VARIANTES_JANELAS[variante_janelas]
 
@@ -107,6 +111,7 @@ class Avaliador:
             horario = al.periodo.horario
             rec = al.recurso.codigo
             prof = getattr(al, "professor", None)
+            viol.extend(violacoes_professor_fixo(sol, id_aula, prof))
 
             viol.extend(
                 violacoes_alocacao(self.problema, aula, al.periodo, al.recurso, prof, self.cache)

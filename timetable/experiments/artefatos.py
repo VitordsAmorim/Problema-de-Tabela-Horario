@@ -11,6 +11,7 @@ from timetable.domain.recursos import Recurso
 from timetable.domain.slots import Periodo
 from timetable.solution.operacoes import alocar
 from timetable.solution.solucao import Solucao
+from timetable.solution.fixacoes import vincular_professores_fixos
 from timetable.utils.solution_serializer import serializar_solucao
 
 VERSAO_FORMATO = 1
@@ -62,6 +63,13 @@ def restaurar_solucao(payload, ctx):
     """Reconstrói índices e revalida; nunca confia no hard_ok gravado."""
     sol = Solucao()
     aulas = {a.id_aula: a for a in ctx.aulas}
+    referencias = payload.get("professores_fixos", {})
+    if not isinstance(referencias, dict) or any(
+        id_a not in aulas or not aulas[id_a].eh_fixa or prof not in aulas[id_a].professores
+        for id_a, prof in referencias.items()
+    ):
+        raise ValueError("Referências de professores fixos inválidas no arquivo")
+    sol.professores_fixos = dict(referencias)
     for item in payload["alocacoes"]:
         id_aula = item["id_aula"]
         if id_aula not in aulas or id_aula in sol.alocacoes:
@@ -119,11 +127,13 @@ def carregar_inicial(path, caminho_instancia, ctx):
             "O código de construção/validação/FO mudou; gere novamente os construtivos."
         )
     if (
-        payload.get("pesos_soft") != ctx.pesos_soft
+        payload.get("perfil_pesos", {}).get("sha256") != ctx.perfil_pesos.get("sha256")
+        or payload.get("pesos_soft") != ctx.pesos_soft
         or payload.get("variante_janelas") != ctx.avaliador.variante_janelas
     ):
         raise ValueError("Pesos ou variante diferentes da construção salva.")
     sol = restaurar_solucao(payload["melhor"]["solucao"], ctx)
+    vincular_professores_fixos(sol, ctx.aulas)
     atual = ctx.avaliador.avaliar(sol)
     gravada = payload["melhor"]["avaliacao"]
     if atual.hard_ok != gravada["hard_ok"] or atual.soft_custos != gravada["soft_custos"]:

@@ -13,6 +13,7 @@ from timetable.domain.recursos import Recurso
 from timetable.domain.slots import Periodo
 from timetable.evaluation.atribuicao import custos_por_aula
 from timetable.evaluation.avaliador import Avaliador
+from timetable.evaluation.pesos import PENALIDADES
 from timetable.expansion.expandir_aulas import expandir_aulas
 from timetable.models.problema import (
     AulaFixa,
@@ -62,8 +63,8 @@ def contexto(
         aulas=aulas,
         doms=dominios(p, aulas),
         cache=cache,
-        avaliador=Avaliador(p, aulas),
-        pesos_soft={},
+        avaliador=Avaliador(p, aulas, pesos_soft={k: 1.0 for k in PENALIDADES}),
+        pesos_soft={k: 1.0 for k in PENALIDADES},
     )
 
 
@@ -80,7 +81,7 @@ def inserir(ctx, sol, aula=0, dia=0, h=0, sala="r", prof=None):
 
 
 def conferir_indices(ctx, sol):
-    outra = Solucao()
+    outra = Solucao(professores_fixos=dict(sol.professores_fixos))
     for a in ctx.aulas:
         if a.id_aula in sol.alocacoes:
             x = sol.alocacoes[a.id_aula]
@@ -278,6 +279,7 @@ def test_componentes_soft_com_valores_calculados_manualmente():
         curriculos={"C": Curriculo("C", ["U"], ["A"], [])},
     )
     ctx.avaliador.pesos_soft = {
+        "janelas_professor": 1, "optativas_turno": 1, "sobrecarga_professor": 1,
         "estabilidade_sala": 2,
         "estabilidade_horario": 3,
         "compactacao_curriculo": 5,
@@ -316,7 +318,7 @@ def test_isolamento_e_sobrecarga_contam_ocorrencias_e_nao_duracao():
     assert av.hard_ok and av.objetivo == 6
     assert av.soft_penalidades["janelas_professor"] == 2
     assert av.soft_penalidades["sobrecarga_professor"] == 1
-    assert sum(custos_por_aula(sol, ctx.avaliador.aula_por_id, av, {}).values()) == pytest.approx(6)
+    assert sum(custos_por_aula(sol, ctx.avaliador.aula_por_id, av, ctx.pesos_soft).values()) == pytest.approx(6)
 
 
 @pytest.mark.parametrize("profundidade,sucesso", [(1, False), (2, True)])

@@ -64,12 +64,14 @@ def expandir_aulas(problema: Problema) -> List[Aula]:
     # ------------------------------------------------------------
     por_curso_fixas: Dict[str, int] = {}  # contador por curso
     aulas_fixas_set: Set[str] = set()
+    salas_fixas = {}
 
     for af in problema.aulas_fixas:
         cod = af.codigo_curso
         por_curso_fixas[cod] = por_curso_fixas.get(cod, 0) + 1
         idx = por_curso_fixas[cod]
         aulas_fixas_set.add(f"{cod}#{idx}")
+        salas_fixas[f"{cod}#{idx}"] = af.sala
 
     # ------------------------------------------------------------
     # (C) Expansão por curso
@@ -119,6 +121,7 @@ def expandir_aulas(problema: Problema) -> List[Aula]:
                 curriculos_optativos=currs_opt,
                 # fixa?
                 eh_fixa=(id_aula in aulas_fixas_set),
+                sala_fixa=salas_fixas.get(id_aula),
             )
 
             aulas.append(aula)

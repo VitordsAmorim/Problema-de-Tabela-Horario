@@ -97,5 +97,5 @@ class InsercaoIncremental:
         # Mesma ordem e operações de ponto flutuante de combinar_softs.
         total = 0.0
         for nome, valor in penalidades.items():
-            total += float(valor) * float(self.avaliador.pesos_soft.get(nome, 1.0))
+            total += float(valor) * float(self.avaliador.pesos_soft[nome])
         return total

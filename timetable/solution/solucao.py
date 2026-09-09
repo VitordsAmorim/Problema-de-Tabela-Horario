@@ -98,6 +98,8 @@ class Solucao:
     ocupado_professor: Dict[Tuple[int, str], str] = field(default_factory=dict)
     ocupado_curriculo: Dict[Tuple[int, str], str] = field(default_factory=dict)
     ocupado_curso: Dict[Tuple[int, str], str] = field(default_factory=dict)
+    # Referência docente da solução inicial, preservada mesmo após remoções.
+    professores_fixos: Dict[str, str] = field(default_factory=dict)
 
     def esta_alocada(self, id_aula: str) -> bool:
         """

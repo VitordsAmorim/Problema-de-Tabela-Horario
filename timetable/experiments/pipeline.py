@@ -7,7 +7,7 @@ Montagem canonica do pipeline de dados do problema.
 Historicamente a sequencia ``load_ctt -> expandir_aulas -> dominios ->
 construir_cache_hard -> Avaliador`` era remontada a mao em varios pontos
 (runner, scripts de analise), cada um com sua propria copia
-dos pesos default. Este modulo centraliza essa montagem em uma unica
+dos pesos. Este módulo exige um perfil explícito e centraliza a montagem em uma única
 funcao, ``montar_contexto``, que devolve um :class:`ContextoPipeline`
 imutavel na estrutura (os objetos internos continuam mutaveis, como o
 ``Avaliador``).
@@ -24,7 +24,7 @@ Uso tipico::
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -34,16 +34,7 @@ from timetable.evaluation.avaliador import Avaliador
 from timetable.expansion.expandir_aulas import expandir_aulas
 from timetable.parsing.parser_ctt import load_ctt
 
-# Pesos default das soft constraints, usados quando a instancia nao define
-# a secao PESOS. Fonte unica: runner, app e scripts importam daqui.
-PESOS_SOFT_PADRAO: Dict[str, float] = {
-    "estabilidade_sala": 2.0,
-    "janelas_professor": 1.0,
-    "estabilidade_horario": 3.0,
-    "compactacao_curriculo": 1.0,
-    "optativas_turno": 1.0,
-    "sobrecarga_professor": 1.0,  # antes implícito no combinador; valor preservado
-}
+from timetable.evaluation.pesos import carregar_perfil_pesos, validar_pesos
 
 
 @dataclass
@@ -65,7 +56,7 @@ class ContextoPipeline:
         Avaliador da FO configurado com ``pesos_soft`` e a variante de
         janelas escolhida.
     pesos_soft : dict[str, float]
-        Pesos efetivos das soft constraints (da instancia ou padrao).
+        Pesos efetivos do perfil obrigatório congelado para esta execução.
     """
 
     problema: Any
@@ -74,6 +65,7 @@ class ContextoPipeline:
     cache: Any
     avaliador: Avaliador
     pesos_soft: Dict[str, float]
+    perfil_pesos: dict = field(default_factory=dict)
 
 
 def montar_contexto(
@@ -82,6 +74,7 @@ def montar_contexto(
     variante_janelas: str = "v3",
     pesos_soft: Optional[Dict[str, float]] = None,
     debug: bool = False,
+    perfil_pesos: Optional[dict] = None,
 ) -> ContextoPipeline:
     """
     Monta o pipeline canonico para uma instancia.
@@ -94,8 +87,7 @@ def montar_contexto(
         Variante da soft ``janelas_professor`` (producao usa apenas "v3").
     pesos_soft : dict[str, float], optional
         Pesos das soft constraints. ``None`` (default) = usa os pesos
-        declarados na instancia; se a instancia nao declara,
-        cai em :data:`PESOS_SOFT_PADRAO`.
+        do perfil obrigatório config/pesos_soft.toml. A instância é só registro.
     debug : bool
         Repassa o modo verboso ao parser (``load_ctt``).
 
@@ -109,7 +101,14 @@ def montar_contexto(
     doms = dominios(problema, aulas)
     cache = construir_cache_hard(problema)
 
-    pesos_efetivos = pesos_soft if pesos_soft else (problema.pesos_soft or PESOS_SOFT_PADRAO)
+    perfil = perfil_pesos if perfil_pesos is not None else carregar_perfil_pesos()
+    pesos_efetivos = validar_pesos(perfil["pesos_soft"])
+    if pesos_soft is not None:
+        # Uso explícito em experimentos sintéticos; nunca mescla ou completa pesos.
+        pesos_efetivos = validar_pesos(pesos_soft)
+        perfil = {"arquivo": "explícito em memória", "pesos_soft": pesos_efetivos}
+    # O solver também consulta Problema.pesos_soft: deve ver a mesma fonte efetiva.
+    problema.pesos_soft = dict(pesos_efetivos)
 
     avaliador = Avaliador(
         problema,
@@ -125,4 +124,5 @@ def montar_contexto(
         cache=cache,
         avaliador=avaliador,
         pesos_soft=pesos_efetivos,
+        perfil_pesos=perfil,
     )

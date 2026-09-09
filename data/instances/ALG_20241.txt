@@ -106,6 +106,9 @@ TEOGRA 2 0
 ARQCOMP 2 4
 ARQCOMP 4 4
 
+# 2026-09-08: valores abaixo apenas para registro; fonte operacional obrigatória:
+# config/pesos_soft.toml. Alterar o perfil afeta somente novas campanhas.
+# min_dias_trabalho é metadado; não participa de restrições ou da FO.
 PESOS:
 -1 -1 -1 -1 -1 -1 -1 -1 -1 100 5 5 100 50 1000
 

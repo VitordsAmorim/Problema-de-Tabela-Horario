@@ -25,40 +25,14 @@ if str(RAIZ) not in sys.path:
 DIR_INSTANCIAS = RAIZ / "data" / "instances"
 INSTANCIA_TOY = DIR_INSTANCIAS / "toy_UFES.ctt"
 
-# Pesos default usados quando a instância não define PESOS (mesmos do runner).
-PESOS_SOFT_DEFAULT = {
-    "estabilidade_sala": 2.0,
-    "janelas_professor": 1.0,
-    "estabilidade_horario": 3.0,
-    "compactacao_curriculo": 1.0,
-    "optativas_turno": 1.0,
-}
-
-
 @pytest.fixture(scope="session")
 def ctx_toy():
     """Pipeline montado sobre a toy_UFES: problema, aulas, domínios, cache, avaliador."""
-    from timetable.constraints.hard_preprocess import construir_cache_hard
-    from timetable.domain.dominio import dominios
-    from timetable.evaluation.avaliador import Avaliador
-    from timetable.expansion.expandir_aulas import expandir_aulas
-    from timetable.parsing.parser_ctt import load_ctt
+    from timetable.experiments.pipeline import montar_contexto
+    ctx = montar_contexto(INSTANCIA_TOY)
+    return {"problema": ctx.problema, "aulas": ctx.aulas, "doms": ctx.doms,
+            "cache": ctx.cache, "avaliador": ctx.avaliador}
 
-    problema = load_ctt(str(INSTANCIA_TOY))
-    aulas = expandir_aulas(problema)
-    doms = dominios(problema, aulas)
-    cache = construir_cache_hard(problema)
-    pesos = problema.pesos_soft or PESOS_SOFT_DEFAULT
-    avaliador = Avaliador(
-        problema, aulas, cache_hard=cache, pesos_soft=pesos, variante_janelas="v3"
-    )
-    return {
-        "problema": problema,
-        "aulas": aulas,
-        "doms": doms,
-        "cache": cache,
-        "avaliador": avaliador,
-    }
 
 
 @pytest.fixture()
