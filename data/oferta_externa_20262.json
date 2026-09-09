@@ -1,0 +1,49 @@
+{
+  "semestre": "2026/2",
+  "criterio": "Somente ofertas usadas pelas grades de CC e EC; alunos = coluna Ofertadas.",
+  "fontes": {
+    "HID": "https://drive.google.com/file/d/1NmWujQIPHrLPAF5zo86dxiuKVvXVZxjV/view",
+    "ELE": "https://drive.google.com/file/d/1RR05_ij54oJiMcevfPF_AQO7gRXVovQP/view",
+    "EPR": "https://drive.google.com/file/d/1uwrtz8kW7bGxgui3S7dXeIKbBcYxWYpY/view",
+    "STA": "https://drive.google.com/file/d/1M1-7UYvFbcZhR4ujSiCAawN8reTz7Hv3/view",
+    "FIS": "https://drive.google.com/file/d/1aFFTE2uI1TcenMvMIq_hhQxg_mtCugWv/view",
+    "MAT": "https://drive.google.com/file/d/1Fx95PiiYveZCWlmsufYqshgwViRDuu5A/view"
+  },
+  "turmas": [
+    {"disciplina":"HID15930","nome_disciplina":"Hidrologia","turma":"05","ofertadas":45,"professor":"LAILA DE OLIVEIRA VAZ OLIVEIRA","horarios":[[0,"14:00","17:00"]]},
+    {"disciplina":"HID16196","nome_disciplina":"Ciências do Ambiente","turma":"05","ofertadas":40,"professor":"FLAVIO VASSALLO MATTOS","horarios":[[4,"09:00","12:00"]]},
+
+    {"disciplina":"ELE15929","nome_disciplina":"Circuitos Elétricos I","turma":"05.1N","ofertadas":40,"professor":"MARIANA LYRA SILVEIRA","horarios":[[0,"11:00","13:00"]]},
+    {"disciplina":"ELE15934","nome_disciplina":"Circuitos Elétricos II","turma":"05.1N","ofertadas":10,"professor":"PAULO JOSE MELLO MENEGAZ","horarios":[[1,"17:00","19:00"],[3,"15:00","17:00"],[3,"18:00","19:00"]]},
+    {"disciplina":"ELE15935","nome_disciplina":"Eletrônica I","turma":"05.1N","ofertadas":20,"professor":"ANSELMO FRIZERA NETO","horarios":[[3,"13:00","15:00"],[4,"13:00","15:00"]]},
+    {"disciplina":"ELE15940","nome_disciplina":"Laboratório de Circuitos Elétricos","turma":"05.1N","ofertadas":18,"professor":"ANDRE FERREIRA","horarios":[[0,"07:00","08:00"],[1,"07:00","09:00"],[3,"07:00","09:00"]]},
+    {"disciplina":"ELE15940","nome_disciplina":"Laboratório de Circuitos Elétricos","turma":"05.2N","ofertadas":18,"professor":"ANDRE FERREIRA","horarios":[[0,"08:00","09:00"],[1,"07:00","09:00"],[3,"07:00","09:00"]]},
+    {"disciplina":"ELE15941","nome_disciplina":"Sistemas Digitais","turma":"05.1N","ofertadas":40,"professor":"MARIA JOSE PONTES","horarios":[[1,"11:00","13:00"],[3,"11:00","13:00"]]},
+    {"disciplina":"ELE15942","nome_disciplina":"Sistemas Microprocessados","turma":"05.1N","ofertadas":20,"professor":"CAMILO ARTURO RODRIGUEZ DIAZ","horarios":[[0,"11:00","13:00"],[2,"11:00","13:00"],[4,"09:00","11:00"]]},
+    {"disciplina":"ELE15942","nome_disciplina":"Sistemas Microprocessados","turma":"05.2N","ofertadas":20,"professor":"CAMILO ARTURO RODRIGUEZ DIAZ","horarios":[[0,"11:00","13:00"],[2,"11:00","13:00"],[4,"11:00","13:00"]]},
+    {"disciplina":"ELE15944","nome_disciplina":"Eletrônica II","turma":"05.1N","ofertadas":15,"professor":"ELIZANDRA PEREIRA ROQUE COELHO","horarios":[[1,"13:00","15:00"],[3,"13:00","15:00"]]},
+    {"disciplina":"ELE15951","nome_disciplina":"Controle Automático I","turma":"05.1N","ofertadas":40,"professor":"KLAUS FABIAN COCO","horarios":[[1,"09:00","11:00"],[3,"09:00","11:00"]]},
+    {"disciplina":"ELE15956","nome_disciplina":"Processamento Digital de Sinais","turma":"06.1N","ofertadas":40,"professor":"JOSE LEANDRO FELIX SALLES","horarios":[[1,"15:00","17:00"],[3,"15:00","17:00"]]},
+    {"disciplina":"ELE16010","nome_disciplina":"Tópicos Especiais em Engenharia Elétrica","turma":"06.1N","ofertadas":10,"professor":"HANS JORG ANDREAS SCHNEEBELI","horarios":[[0,"15:00","17:00"],[0,"17:00","19:00"]]},
+    {"disciplina":"ELE16011","nome_disciplina":"Instrumentação Eletrônica","turma":"05.1N","ofertadas":10,"professor":"ELIETE MARIA DE OLIVEIRA CALDEIRA","horarios":[[0,"09:00","11:00"],[2,"09:00","11:00"]]},
+    {"disciplina":"ELE16195","nome_disciplina":"Instalações Elétricas","turma":"05.1N","ofertadas":40,"professor":"OURESTE ELIAS BATISTA","horarios":[[1,"09:00","11:00"],[3,"09:00","11:00"]]},
+
+    {"disciplina":"EPR07923","nome_disciplina":"Optativa oferecida à Engenharia de Computação - 9º período","turma":"06.1","ofertadas":40,"professor":"RITA DE CASSIA FERONI","horarios":[[0,"07:00","09:00"],[2,"07:00","09:00"]],"observacao":"Decisão do autor: manter EPR07923 apesar da divergência com o relatório de Produção."},
+    {"disciplina":"EPR12990","nome_disciplina":"Economia da Engenharia","turma":"06.1N","ofertadas":40,"professor":"MARTA MONTEIRO DA COSTA CRUZ","horarios":[[2,"07:00","09:00"],[4,"07:00","09:00"]]},
+    {"disciplina":"EPR15963","nome_disciplina":"Gestão de Projetos","turma":"05","ofertadas":40,"professor":"FRANCISCO ESTEVAO COTA","horarios":[[0,"09:00","11:00"],[2,"09:00","11:00"]]},
+
+    {"disciplina":"STA15932","nome_disciplina":"Probabilidade e Estatística","turma":"05","ofertadas":40,"professor":"ALESSANDRO JOSE QUEIROZ SARNAGLIA","horarios":[[0,"11:00","13:00"],[2,"11:00","13:00"]]},
+    {"disciplina":"STA15932","nome_disciplina":"Probabilidade e Estatística","turma":"11","ofertadas":10,"professor":"ALESSANDRO JOSE QUEIROZ SARNAGLIA","horarios":[[0,"11:00","13:00"],[2,"11:00","13:00"]]},
+
+    {"disciplina":"FIS13696","nome_disciplina":"Física I","turma":"05","ofertadas":45,"professor":"THIEBERSON SILVA GOMES","horarios":[[2,"07:00","09:00"],[4,"07:00","09:00"]]},
+    {"disciplina":"FIS13735","nome_disciplina":"Física II","turma":"06.1N","ofertadas":45,"professor":"ULYSSES RONDINA DUARTE","horarios":[[0,"15:00","17:00"],[2,"15:00","17:00"]]},
+    {"disciplina":"FIS13737","nome_disciplina":"Laboratório de Física","turma":"05.1","ofertadas":18,"professor":"FABIO TEIXEIRA DA SILVA","horarios":[[1,"09:00","11:00"]]},
+    {"disciplina":"FIS13737","nome_disciplina":"Laboratório de Física","turma":"05.2","ofertadas":18,"professor":"FABIO TEIXEIRA DA SILVA","horarios":[[3,"09:00","11:00"]]},
+
+    {"disciplina":"MAT15931","nome_disciplina":"Cálculo II","turma":"02","ofertadas":45,"professor":"ANTONIO CARLOS MOREIRA","horarios":[[0,"13:00","15:00"],[2,"13:00","15:00"]]},
+    {"disciplina":"MAT15931","nome_disciplina":"Cálculo II","turma":"05","ofertadas":45,"professor":"DIOGO CABRAL DE MELLO","horarios":[[0,"09:00","11:00"],[2,"09:00","11:00"]]},
+    {"disciplina":"MAT15932","nome_disciplina":"Álgebra Linear","turma":"05","ofertadas":45,"professor":"ALANCARDEK JOAO VIEIRA","horarios":[[1,"07:00","09:00"],[3,"07:00","09:00"]]},
+    {"disciplina":"MAT15936","nome_disciplina":"Cálculo III","turma":"06.1N","ofertadas":40,"professor":"JAQUELINE SCHNEIDER LEMOS","horarios":[[1,"13:00","15:00"],[3,"13:00","15:00"]]},
+    {"disciplina":"MAT15937","nome_disciplina":"Equações Diferenciais","turma":"06.1N","ofertadas":40,"professor":"MARIANE RIBEIRO SOARES","horarios":[[0,"13:00","15:00"],[2,"13:00","15:00"]]}
+  ]
+}

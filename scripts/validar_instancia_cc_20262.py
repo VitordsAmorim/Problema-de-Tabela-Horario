@@ -1,9 +1,9 @@
 """
-Validação da instância CC_20262 contra a grade praticada pela UFES em 2026/2.
+Validação da instância VIX_20262 contra a grade praticada pela UFES em 2026/2.
 
 Objetivo
 --------
-Garantir que a alocação real (``outputs/solucoes/CC_20262/referencia_ufes.csv``)
+Garantir que a alocação real (``outputs/solucoes/VIX_20262/referencia_ufes.csv``)
 seja uma
 solução VIÁVEL da instância gerada. Se não for, a instância está modelando
 restrições que a coordenação não impõe, e a grade real não serve de baseline.
@@ -11,16 +11,17 @@ restrições que a coordenação não impõe, e a grade real não serve de basel
 Verificações
 ------------
 1. A instância é lida sem erro por ``load_ctt``.
-2. Cada curso tem, na referência, exatamente ``aulas`` encontros e ocupa pelo
-   menos ``min_dias_trabalho`` dias distintos.
+2. Cada curso tem, na referência, exatamente ``aulas`` encontros.
 3. Nenhum professor está em dois encontros no mesmo par (dia, horário).
 4. Nenhum currículo tem duas disciplinas no mesmo par (dia, horário).
 5. Toda aula fixa declarada está respeitada na referência.
 6. Todo encontro respeita os turnos dos currículos em que a disciplina é
    obrigatória (restrição hard de turno do modelo).
+7. Cada curso possui ao menos um recurso do tipo correto com capacidade
+   suficiente.
 
-A restrição de sala NÃO é verificada: nenhuma fonte da UFES informa sala, e a
-instância é emitida com as seções SALAS e LABS vazias.
+A alocação de sala NÃO é verificada: as capacidades estão cadastradas, mas a
+referência não associa cada encontro a um recurso.
 
 Uso
 ---
@@ -40,8 +41,8 @@ sys.path.insert(0, str(RAIZ))
 
 from timetable.parsing.parser_ctt import load_ctt  # noqa: E402
 
-INSTANCIA = RAIZ / "data" / "instances" / "CC_20262.txt"
-REFERENCIA = RAIZ / "outputs" / "solucoes" / "CC_20262" / "referencia_ufes.csv"
+INSTANCIA = RAIZ / "data" / "instances" / "VIX_20262.txt"
+REFERENCIA = RAIZ / "outputs" / "solucoes" / "VIX_20262" / "referencia_ufes.csv"
 
 
 def carregar_referencia(caminho: Path) -> Dict[str, Set[Tuple[int, int]]]:
@@ -72,18 +73,12 @@ def main() -> int:
     if sobrando:
         erros.append(f"Cursos na referência que não existem na instância: {sorted(sobrando)}")
 
-    # 2) nº de aulas e dias mínimos -----------------------------------------
+    # 2) nº de aulas; min_dias_trabalho é apenas metadado -------------------
     for codigo, curso in problema.cursos.items():
         slots = referencia.get(codigo, set())
         if len(slots) != curso.aulas:
             erros.append(
                 f"{codigo}: referência tem {len(slots)} encontros, instância declara {curso.aulas}."
-            )
-        dias = len({d for d, _ in slots})
-        if dias < curso.min_dias_trabalho:
-            erros.append(
-                f"{codigo}: referência usa {dias} dia(s), instância exige "
-                f"min_dias={curso.min_dias_trabalho}."
             )
 
     # 3) conflito de professor ----------------------------------------------
@@ -107,9 +102,7 @@ def main() -> int:
                 ocupacao[slot].append(codigo)
         for slot, cursos in sorted(ocupacao.items()):
             if len(cursos) > 1:
-                erros.append(
-                    f"Conflito de currículo {cod_curriculo} em {slot}: {sorted(cursos)}."
-                )
+                erros.append(f"Conflito de currículo {cod_curriculo} em {slot}: {sorted(cursos)}.")
 
     # 5) aulas fixas ---------------------------------------------------------
     for fixa in problema.aulas_fixas:
@@ -135,6 +128,14 @@ def main() -> int:
                     f"{sorted(nomes)} exigidos pelos currículos onde é obrigatória."
                 )
 
+    # 7) existência de recurso admissível por tipo e capacidade -------------
+    for codigo, curso in problema.cursos.items():
+        recursos = problema.laboratorios if curso.tipo == "L" else problema.salas
+        if not any(recurso.capacidade >= curso.alunos for recurso in recursos.values()):
+            erros.append(
+                f"{codigo}: nenhum recurso tipo {curso.tipo} comporta {curso.alunos} alunos."
+            )
+
     print()
     if erros:
         print(f"FALHA, {len(erros)} problema(s):")
@@ -143,7 +144,7 @@ def main() -> int:
         return 1
 
     print("OK, a grade praticada pela UFES é uma solução viável da instância.")
-    print("     (restrição de sala não verificada: dado ausente nas fontes)")
+    print("     (alocação de sala não verificada: a referência não informa o recurso)")
     return 0
 
 

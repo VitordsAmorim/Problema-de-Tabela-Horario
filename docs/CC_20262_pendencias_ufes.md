@@ -1,162 +1,133 @@
-# Instância CC_20262: pendências a confirmar com a coordenação da UFES
+# Instância conjunta CC/EC 2026/2: decisões e pendências
 
-Curso de Ciência da Computação, semestre 2026/2.
+Atualização: 09/09/2026.
 
-> **Escopo (decisão de 2026-08-13): FORA do experimento por enquanto.**
-> A instância ainda está em construção, bloqueada pelo dado de salas/laboratórios
-> (§1). Os experimentos da versão-base rodam sobre as 5 instâncias do COMP-UFES
-> (toy_UFES, ALG_20232, ALG_20241, VIX_20232, VIX_20241). CC_20262 entra só depois
-> de a coordenação responder e a instância ficar resolvível.
+## Estado atual
 
-## Fontes utilizadas
+A instância `data/instances/VIX_20262.txt` passou a representar conjuntamente
+Ciência da Computação (CC) e Engenharia de Computação (EC), mantendo currículos
+separados, como ocorre com CC e SI em `ALG_20241.txt`.
 
-| Fonte | Papel |
+- 69 cursos/componentes;
+- 31 currículos/perfis de aluno;
+- 10 salas e 4 laboratórios;
+- 53 encontros fixos de disciplinas externas;
+- 5 dias × 6 blocos de duas horas;
+- nenhuma indisponibilidade docente nesta versão.
+
+A grade de referência gerada passou na validação estrutural, de conflitos de
+professor e currículo, de horários fixos e de existência de recurso compatível
+com tipo e capacidade. A disponibilidade temporal dos recursos ainda precisa
+ser confirmada antes de uma campanha experimental.
+
+## Fontes
+
+| Arquivo | Uso |
 |---|---|
-| `data/CC_Alocação_Oferta - 2026_2 - Ciência da Computação.xlsx` | Única fonte do **período** de cada turma → base dos currículos |
-| `data/informatica.pdf`, *Oferta de Disciplinas por Departamento (Modelo Ufes)*, Depto. de Informática, emitido em 23/07/2026 | Fonte primária de **professor, vagas e horário** |
-| `data/oferta_di_20262.json` | Cache versionado da extração do PDF (87 turmas, 10 cursos) |
+| `data/CC_Alocação_Oferta - 2026_2 - Ciência da Computação.xlsx` | períodos, turmas e indicações Sala/Lab de CC |
+| `data/EC_Alocação_Oferta - 2026_2 - Engenharia de Computação.xlsx` | períodos, turmas e indicações Sala/Lab de EC |
+| `data/informatica.pdf` e `data/oferta_di_20262.json` | professor, oferta e horário das disciplinas do Departamento de Informática |
+| `data/oferta_externa_20262.json` | extração auditável dos relatórios de ELE, EPR, FIS, HID, MAT e STA |
+| `config/pesos_soft.toml` | fonte operacional dos pesos suaves |
 
-**Validação cruzada:** as 33 turmas do Departamento de Informática presentes na
-planilha têm horário **idêntico** no PDF. As 3 restantes (`MAT15931`,
-`MAT15932`, `STA15932`) não constam do PDF: são de departamentos externos.
+Em todos os registros, `alunos` corresponde à coluna **Ofertadas**. As colunas
+Aumentadas, Ocupadas e Disponíveis não são usadas.
 
-## Estado atual da instância
+## Decisões de modelagem já aplicadas
 
-38 cursos · 14 currículos · 22 professores · 6 aulas fixas · 5 dias × 6 horários de 2h.
+### Instância conjunta e aulas compartilhadas
 
-`scripts/validar_instancia_cc_20262.py` confirma que a **grade praticada pela
-UFES é uma solução viável da instância** (exceto pela restrição de sala, não
-verificável). Ela serve, portanto, de baseline de comparação.
+Uma oferta com mesmo código, professor e horário, mas quotas separadas para CC
+e EC, é uma única aula compartilhada. As vagas são somadas e o evento é ligado
+aos currículos dos dois cursos. Isso evita criar um conflito falso no qual o
+mesmo professor apareceria ministrando duas aulas simultâneas.
 
----
+Exemplos: `INF15927` turmas 01+02 tem 40 vagas; `STA15932` turmas 05+11 tem
+50 vagas. Quando horários ou professores diferem, as turmas continuam sendo
+eventos distintos.
 
-## 1. Salas e laboratórios: BLOQUEANTE
+### Sala e laboratório
 
-Nenhuma das duas fontes informa sala: a planilha traz `CT? - Sala ?` em todas as
-células e o relatório do departamento não possui coluna de sala.
+Quando a célula da matriz diz explicitamente `Sala ... / Lab...`, todas as aulas
+da turma são do tipo `L`. Não há mais desdobramento em componentes `_S` e `_L`.
 
-As seções `SALAS:` e `LABS:` da instância estão **vazias**, o que a torna
-tecnicamente não resolvível até o dado chegar.
+Exemplo: `INF16190` produz somente `PIC1_T01`, com dois encontros semanais,
+40 alunos, o mesmo professor e tipo `L`. A regra foi aplicada a todas as células
+com essa indicação explícita, sem inferir laboratório apenas pela natureza
+aparente de outras disciplinas.
 
-**Perguntar:**
+`LabGrad1` e `LabGrad4` tiveram a capacidade atualizada de 44 para 45 por
+decisão do autor. Com isso, `REDES_T01_02` e `SO_T01_02`, ambos com 45
+alunos após a soma das quotas de CC e EC, passaram a possuir recurso admissível.
 
-- Quais salas e laboratórios ficam disponíveis para o curso, com **código
-  (prédio + número) e capacidade**?
-- Há salas de uso exclusivo do Departamento de Informática ou todas são
-  compartilhadas com outros departamentos do CT?
+`FIS13737` foi marcado como laboratório porque a própria oferta é Laboratório
+de Física. Para os casos especiais:
 
-Ao receber, basta preencher `SALAS_UFES` e `LABS_UFES` em
-`scripts/gerar_instancia_cc_20262.py` e regerar.
+- `ELE15940`: as duas quotas possuem o mesmo professor e, após a projeção na
+  malha de 2h, o mesmo conjunto de horários. Foram reunidas em uma oferta de
+  36 alunos, inteiramente do tipo `L`;
+- `ELE15942`: o encontro comum e os dois grupos alternativos foram preservados
+  para não criar conflito falso de professor, mas todos são do tipo `L`.
 
-## 2. Quais disciplinas exigem laboratório
+### Intervalos ímpares na malha de 2h
 
-Nenhuma fonte distingue sala comum de laboratório. Todas as 38 disciplinas
-estão marcadas como tipo `S` (sala).
+Aulas externas ocupam todos os blocos de 2h que interceptam o intervalo real.
+Assim, por exemplo:
 
-**Perguntar:** quais disciplinas precisam de laboratório de informática?
-(Candidatas naturais: Programação I e II, POO, Estruturas de Dados, Técnicas de
-Busca e Ordenação, Banco de Dados I, Redes, Computação Gráfica, Mobile,
-Introdução à Ciência de Dados, Sistemas Orientados a Eventos.)
+- `HID15930`, 14h–17h, ocupa 13h–15h e 15h–17h;
+- `HID16196`, 09h–12h, ocupa 09h–11h e 11h–13h.
 
-Preencher em `DISCIPLINAS_LABORATORIO`.
+Isso é conservador: pode bloquear até uma hora adicional, mas evita alterar o
+código para uma malha de 1h.
 
-## 3. Disciplinas de departamentos externos
+Permanece a decisão anterior para encontros internos de 08h–12h de
+`INF16159` turmas 02/03 e `INF17421` turma 01: são deslocados para 09h–13h,
+preservando dois blocos, em vez de ocupar três blocos por interseção.
 
-Estão na grade de Ciência da Computação, mas fora do relatório do
-Departamento de Informática, sem professor e sem nº de alunos:
+### `EPR07923`
 
-| Código | Sigla | Horário na planilha |
-|---|---|---|
-| `MAT15931` turma 02 | Calc2 | Seg e Qua, 13h-15h |
-| `MAT15932` turma 05 | AlgLin | Ter e Qui, 07h-09h |
-| `STA15932` turma 11 | Prob | Seg e Qua, 11h-13h |
+Por decisão do autor, `EPR07923`, turma 06.1, é mantida como optativa oferecida
+à Engenharia de Computação no 9º período:
 
-Estão modeladas como **aulas fixas** (o Departamento de Informática não controla
-esses horários), com professor `PROF_EXTERNO_01..03` e 0 alunos.
+- 40 ofertadas;
+- professora Rita de Cassia Feroni;
+- Seg/Qua 07h–09h;
+- horário e professora fixos por ser oferta externa.
 
-**Perguntar:** professor responsável e nº de vagas de cada uma. Confirmar
-também se os horários são de fato imutáveis.
+A divergência permanece registrada: o relatório de Produção associa esse
+horário a `EPR15969`, não a `EPR07923`. A instância segue deliberadamente o
+código informado pelo autor.
 
-## 4. Encontros de 4h começando às 8h
+### Perfis curriculares
 
-Dois encontros não se encaixam na malha de 2h iniciada às 7h:
+Turmas paralelas são expandidas em perfis de aluno. Em `CC_3`, `EC_3`, `EC_4`
+e `EC_7`, as próprias matrizes contêm componentes distintos simultâneos. Como
+as fontes não dizem quais grupos de alunos cursam cada combinação, esses
+períodos foram particionados em dois grupos livres de conflito. Componentes
+os componentes comuns e os grupos da mesma oferta são mantidos coerentes.
 
-| Disciplina | Turma | Horário no PDF |
-|---|---|---|
-| `INF16159` Computação e Sociedade | 03 | **Sexta, 08h-12h** |
-| `INF17421` Tópicos em Engenharia de Software | 01 | **Quarta, 08h-12h** |
+## Pendências restantes
 
-Ambos foram reposicionados para **09h-13h** (horários 1 e 2) para caber no
-modelo, preservando dia e duração.
+1. Confirmar os perfis reais de alunos nos períodos que contêm componentes
+   distintos simultâneos (`CC_3`, `EC_3`, `EC_4` e `EC_7`).
+2. Confirmar a disponibilidade temporal das 10 salas e 4 laboratórios. As
+   capacidades estão cadastradas, mas disponibilidade não foi fornecida.
+3. Confirmar tipos S/L das disciplinas que não possuem indicação inequívoca na
+   matriz. Nenhuma inferência geral foi feita.
+4. Informar indisponibilidades docentes quando essa camada passar a fazer
+   parte da instância.
+5. Revisar se salas explícitas das ofertas externas devem ser fixadas. Nesta
+   versão, apenas horário e professor são fixos; o recurso pode ser escolhido
+   entre os admissíveis do tipo e capacidade necessários.
 
-**Perguntar:** o início às 8h é intencional? Se sim, a granularidade do modelo
-precisa mudar (blocos de 1h) ou esses encontros precisam de tratamento especial.
+## Regeneração e validação
 
-## 5. Turmas no PDF que não estão na planilha
-
-| Código | Turma | Professor | Horário | Tratamento adotado |
-|---|---|---|---|---|
-| `INF16154` Arquitetura e Organização de Computadores | 03 | Jadir Eduardo Souza Lucas | Ter e Qui, 07h-09h | Incluída **sem currículo** (ver item 6) |
-| `INF17407` Meta-heurísticas | 01 | Maria Claudia Silva Boeres | Seg e Qua, 17h-19h | Optativa, grupo `CC_OPTA` |
-| `INF17421` Tópicos em Engenharia de Software | 01 | Monalessa Perini Barcellos | Qua, 08h-12h | Optativa, grupo `CC_OPTA` |
-
-**Perguntar:** a planilha está desatualizada em relação ao PDF, ou essas turmas
-foram deliberadamente omitidas da grade sugerida?
-
-Excluídas da instância por não terem horário: `INF16186` Estágio Supervisionado,
-`INF16187` TCC I, `INF16188` TCC II.
-
-## 6. `INF16154` turma 03 conflita com AlgLin
-
-A turma 03 de Arquitetura e Organização de Computadores está em **Ter e Qui,
-07h-09h**, exatamente o horário de `MAT15932` AlgLin turma 05: a outra
-disciplina do 3º período nesse horário. Nenhuma combinação viável de turmas do
-3º período a acomoda.
-
-Foi incluída na instância **sem vínculo de currículo** (ainda compete por
-professor e sala, mas não gera conflito de currículo).
-
-**Perguntar:** a que perfil de aluno essa turma se destina? Alunos fora de fase
-que já cursaram AlgLin?
-
-## 7. Optativas simultâneas
-
-`INF16022` Segurança em Computação e `INF17407` Meta-heurísticas estão **ambas
-em Seg e Qua, 17h-19h**. Como o modelo aplica conflito de currículo também às
-optativas, elas foram separadas em dois grupos (`CC_OPTA` e `CC_OPTB`).
-
-**Perguntar:** é aceitável que duas optativas colidam, ou a coordenação procura
-evitar isso?
-
-## 8. Turmas paralelas no mesmo período
-
-A planilha coloca na mesma aba turmas paralelas da mesma disciplina:
-
-- 4º período: POO turmas 01 e 04; TBO turmas 01 e 03
-- 6º período: Computação e Sociedade turmas 01 e 03
-
-Como nenhum aluno cursa duas turmas da mesma disciplina, cada período foi
-expandido em um currículo por combinação de turmas (`CC_4A`..`CC_4D`,
-`CC_6A`/`CC_6B`): cada um representando um perfil de aluno.
-
-**Perguntar:** confirmar essa leitura, e se as turmas paralelas de fato precisam
-ficar em horários distintos (para permitir troca de turma).
-
-## 9. Indisponibilidades de professores
-
-Nenhuma declarada. **Perguntar:** há dias/horários em que professores não podem
-ministrar aula (outro vínculo, atividade administrativa, deslocamento entre
-campi)?
-
----
-
-## Regenerar a instância
-
-```bash
-python scripts/gerar_instancia_cc_20262.py   # gera a instância e a grade real
-python scripts/validar_instancia_cc_20262.py # confere se a grade real segue viável
+```powershell
+python scripts/gerar_instancia_cc_20262.py
+python scripts/validar_instancia_cc_20262.py
 ```
 
-Saídas: a instância em `data/instances/CC_20262.txt` e a grade real da UFES em
-`outputs/solucoes/CC_20262/referencia_ufes.csv`. O gerador imprime no terminal
-todos os avisos de modelagem: os mesmos registrados neste documento.
+Saídas:
+
+- `data/instances/VIX_20262.txt`;
+- `outputs/solucoes/VIX_20262/referencia_ufes.csv`.
