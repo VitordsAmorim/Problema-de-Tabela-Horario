@@ -11,8 +11,9 @@ from timetable.experiments.pipeline import montar_contexto
 from tests.conftest import INSTANCIA_TOY
 
 
-def test_fo_construtivo_mrv_lcv_historico_permanece_26():
-    # Regressão histórica mantém os seis pesos antigos explicitamente.
+def test_fo_construtivo_mrv_lcv_com_pesos_antigos():
+    # Mantém os seis pesos antigos explicitamente, usando a métrica vigente.
+    # O total coincide neste caso; isso não equivale a restaurar a fórmula v3.
     # As execuções atuais da Toy usam o perfil unificado, testado separadamente.
     ctx = montar_contexto(INSTANCIA_TOY, pesos_soft={
         "estabilidade_sala": 2, "estabilidade_horario": 1, "janelas_professor": 3,

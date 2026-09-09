@@ -320,7 +320,7 @@ configuração. Se entram no espaço de busca é decisão para depois da triagem
 | O quê | Valor | Onde |
 |---|---|---|
 | Inicial | melhor construção salva, revalidada | `experiments/artefatos.py`, `target_runner.py` |
-| Variante de janelas | `v3` | `VARIANTE_JANELAS`, `target_runner.py` |
+| Variante de janelas | `periodos_vagos` | `VARIANTE_JANELAS`, `target_runner.py` |
 | Explosão (construtivo) | ativada, profundidade ilimitada, `fator_limite = 0,5` | `PARAMETROS_EXPLOSAO`, `config.py` |
 | Portfólio de operadores | 16 destrutivos, 11 reparos | `alns_destroy_ops.py`, `REPAIR_OPERATOR_STATES`. **Não** é parâmetro do irace: cortar operador não reduz o espaço de busca |
 | `rng` | geradores separados para a construção salva e para o ALNS | `target_runner.py` |

@@ -8,7 +8,7 @@ import pytest
 from timetable.evaluation.incremental import InsercaoIncremental
 from timetable.experiments.pipeline import montar_contexto
 from timetable.solution.operacoes import alocar, desalocar
-from timetable.solution.solucao import Solucao
+from timetable.solution.solucao import Alocacao, Solucao
 from timetable.solver.alns import _listar_candidatos_viaveis
 from tests.conftest import RAIZ
 from tests.test_solver_interface import rodar
@@ -94,14 +94,14 @@ def test_fronteiras_pesos_fracionarios_e_invalida_snapshot(turnos):
             recurso = Recurso("SALA", "r", 50)
             previstas = inc.penalidades_insercao(sol, aula, op, recurso, "P")
             fo = inc.objetivo_insercao(sol, aula, op, recurso, "P")
-            alocar(sol, ctx.problema, aula, op, recurso, "P")
-            av = ctx.avaliador.avaliar(sol)
+            # Inclui posições conflitantes para testar a aritmética soft.
+            # Injeta numa cópia; a API de produção agora recusa tais posições.
+            candidata = copy.deepcopy(sol)
+            candidata.alocacoes[aula.id_aula] = Alocacao(op, recurso, "P")
+            av = ctx.avaliador.avaliar(candidata)
             assert previstas == av.soft_penalidades
             assert fo == av.objetivo
-            desalocar(sol, ctx.problema, aula)
     # Mesma quantidade de aulas, mas substituição direta da alocação.
-    from timetable.solution.solucao import Alocacao
-
     sol.alocacoes[ctx.aulas[0].id_aula] = Alocacao(Periodo(1, 2), recurso, "P")
     previstas = inc.penalidades_insercao(sol, aula, Periodo(0, 0), recurso, "P")
     alocar(sol, ctx.problema, aula, Periodo(0, 0), recurso, "P")

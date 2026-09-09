@@ -182,9 +182,12 @@ def ocorrencias_soft(avaliacao):
     ):
         for entidade, info in det[nome][grupo].items():
             for dia, item in info[dias].items():
-                for h in item["isoladas"]:
+                # Permite ler ocorrências históricas sem reinterpretar a métrica.
+                campo = "periodos_vagos" if "periodos_vagos" in item else "isoladas"
+                for h in item[campo]:
                     saida.append(
-                        {"componente": nome, "entidade": entidade, "dia": int(dia), "horario": h}
+                        {"componente": nome, "entidade": entidade, "dia": int(dia),
+                         "horario": h, "tipo": campo}
                     )
     for item in det["optativas_turno"]["violacoes"]:
         saida.append({"componente": "optativas_turno", **item})

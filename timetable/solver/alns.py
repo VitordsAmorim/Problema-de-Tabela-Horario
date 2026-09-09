@@ -212,7 +212,7 @@ REPAIR_OPERATOR_STATES: Sequence[_OperatorState] = (
     _OperatorState(
         tipo_operador="repair",
         nome_operador="janelas_professor_repair",
-        descricao_curta="Reinsere minimizando a soft janelas_professor (aula isolada do professor no dia, v3).",
+        descricao_curta="Reinsere minimizando períodos vagos entre aulas do professor no mesmo dia.",
     ),
     _OperatorState(
         tipo_operador="repair",

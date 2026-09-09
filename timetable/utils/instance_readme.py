@@ -16,6 +16,10 @@ from pathlib import Path
 from typing import Any, Dict
 
 DESC_VARIANTES: Dict[str, str] = {
+    "periodos_vagos": (
+        "Períodos vagos entre aulas do professor: soma dos períodos vazios internos "
+        "por professor/dia, inclusive entre turnos. Zero/uma aula custa zero."
+    ),
     "v1": (
         "Gaps Internos, penaliza o espaco ocioso entre a primeira e a "
         "ultima aula do professor em cada dia. "

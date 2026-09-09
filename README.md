@@ -119,9 +119,15 @@ duras incluem completude, conflitos, indisponibilidades de disciplina, fixaçõe
 tipo/capacidade do recurso e turnos dos vínculos obrigatórios.
 
 A FO é a soma ponderada de seis componentes: estabilidade de sala, estabilidade
-de horário, compactação curricular, isolamento do professor (v3), optativas por
+de horário, compactação curricular, períodos vagos entre aulas do professor, optativas por
 turno e sobrecarga. A penalidade por aulas faltantes pertence à pontuação
 transitória da busca, não à FO suave reportada.
+
+Para entrar no projeto, ou passar o contexto para outra pessoa ou outra IA, o
+atalho é [docs/HANDOFF_20260909.md](docs/HANDOFF_20260909.md): contrato de
+reprodutibilidade, números medidos com procedência, armadilhas conhecidas do
+repositório e o plano priorizado. É registro datado de 09/09/2026; o backlog
+corrente é o [docs/PENDENCIAS.md](docs/PENDENCIAS.md).
 
 As decisões de modelagem estão no
 [capítulo de proposta](Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch3-proposta.tex).

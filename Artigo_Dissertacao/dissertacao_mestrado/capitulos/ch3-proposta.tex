@@ -58,20 +58,27 @@ Os seis componentes possuem a seguinte semântica operacional:
   \item Estabilidade de sala: soma, por disciplina, do número de salas distintas
         menos um, com mínimo zero.
   \item Estabilidade de horário: número de aulas da disciplina menos a maior
-        frequência de um mesmo índice de horário entre os dias.
+        frequência de um mesmo índice de horário entre os dias. Em empate,
+        apresenta-se o menor índice modal, preservando a penalidade.
   \item Compactação curricular: quantidade de aulas isoladas por currículo e
         dia, sem aula imediatamente anterior ou posterior.
-  \item Janelas do professor, variante v3: quantidade de aulas isoladas em dias
-        com pelo menos duas aulas; dias com aula única são isentos. Não se mede
-        a duração dos intervalos ociosos.
+  \item Períodos vagos entre aulas do professor: para cada professor $p$ e dia
+        $d$, ordenam-se os índices ocupados distintos $h_1<\cdots<h_n$ e soma-se
+        $G_{p,d}=\sum_{i=1}^{n-1}(h_{i+1}-h_i-1)$, definido como zero quando
+        $n\leq1$. A penalidade é $\sum_{p,d}G_{p,d}$, com peso 50. Contam-se
+        períodos vazios internos, inclusive entre turnos; não há isenção de
+        almoço ou outras pausas implícitas. Não se contam minutos nem períodos
+        anteriores à primeira aula ou posteriores à última.
   \item Optativas por turno: uma ocorrência por aula e currículo optativo cujo
         conjunto de turnos não contém o horário escolhido, observada a exclusão
         das disciplinas obrigatórias descrita anteriormente.
-  \item Sobrecarga do professor: uma ocorrência por dia com aulas no primeiro
-        e no último turno, e uma ocorrência de último turno seguido do primeiro
-        no dia seguinte. Não há fechamento circular entre o último e o primeiro
-        dia da semana. Os turnos extremos são identificados pelos seus inícios;
-        com menos de dois turnos cadastrados a penalidade é zero.
+  \item Sobrecarga do professor: uma ocorrência por professor e dia com aulas
+        no matutino e no noturno, e uma ocorrência de noturno seguido de
+        matutino no dia seguinte. Os dois padrões recebem o mesmo peso e
+        são cumulativos. Não há fechamento circular da semana. Os nomes dos
+        turnos determinam sua natureza; o vespertino não substitui o noturno.
+        Sem matutino ou sem noturno, a penalidade é zero. A entrada rejeita
+        turnos com intervalos sobrepostos, inclusive em uma única fronteira.
 \end{enumerate}
 
 Os pesos efetivos e as penalidades puras são registrados em cada execução.
@@ -156,9 +163,10 @@ sem alteração neste trabalho.
 O avaliador incremental mantém agregados de salas e horários por disciplina,
 períodos por professor/dia e ocupação por currículo/dia. Uma inserção pode alterar
 somente os agregados das entidades participantes. Para sobrecarga, incluem-se
-as transições entre o dia afetado e seus vizinhos. A atualização de janelas
-considera explicitamente a passagem de uma para duas aulas no dia, pois a
-isenção da variante v3 deixa de valer nessa fronteira.
+as transições entre o dia afetado e seus vizinhos. Para períodos vagos, o delta
+usa a diferença entre a amplitude diária inclusiva e a quantidade de índices
+ocupados distintos; o avaliador completo enumera os intervalos entre aulas.
+Zero ou uma aula tem custo zero nas duas avaliações.
 
 Um snapshot das alocações permite invalidar os agregados inclusive quando há
 substituição direta de uma alocação. Essa checagem custa tempo linear no número
@@ -249,8 +257,7 @@ O limite de tempo é verificado entre iterações, podendo ser ultrapassado pela
 última iteração em curso. Essas duas limitações são registradas para evitar
 interpretar um teto de segurança como um prazo rígido.
 
-Além do commit e do estado do checkout, as execuções registram hashes dos
-fontes e versões das dependências. O estudo usa uma cópia congelada dos fontes
-para impedir que edições posteriores no diretório de trabalho alterem os
-processos experimentais em andamento. A integração contínua especifica Windows
-e Python 3.11.9 e executa os testes e uma rodada sintética.
+Registram-se commit, estado do checkout, hashes dos fontes e dependências.
+Os estudos executam fontes congelados, preservando campanhas em andamento.
+A integração contínua especifica Windows e Python 3.11.9, com testes e uma
+rodada sintética.

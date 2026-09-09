@@ -211,21 +211,25 @@ execução. Não foram modificados neste estudo. As seis componentes são:
       distintos utilizados menos um, limitado inferiormente a zero.
 \item \textbf{Estabilidade de horário}: número de aulas da disciplina menos a
       frequência do período diário modal. Dias distintos podem compartilhar o
-      mesmo horário; em empate entre modas a penalidade não muda.
-\item \textbf{Janelas do professor, variante v3}: número de aulas sem vizinho no
-      período imediatamente anterior ou posterior do mesmo dia, com isenção de
-      dias que contêm apenas uma aula. Não se conta a duração de intervalos vazios.
+      mesmo horário; em empate, o menor índice representa a moda no relatório,
+      sem alterar a penalidade.
+\item \textbf{Períodos vagos entre aulas do professor}: para cada professor e
+      dia, sejam $h_1<\cdots<h_n$ os índices ocupados. Conta-se
+      $G_{p,d}=\sum_{i=1}^{n-1}(h_{i+1}-h_i-1)$, com valor zero para $n\leq1$.
+      Cada período vazio interno vale uma unidade, inclusive entre turnos;
+      não há isenções implícitas de pausas. A unidade é período, não minuto.
 \item \textbf{Compactação de currículo}: número de períodos ocupados isolados
-      por currículo e dia. Ao contrário da v3 do professor, um dia com uma aula
+      por currículo e dia. Ao contrário da métrica docente, um dia com uma aula
       é penalizado. Não há adjacência entre dias.
 \item \textbf{Optativas no turno}: uma unidade por par aula--currículo optativo
       fora da união de seus turnos preferidos. A componente aplica-se somente
       a disciplinas que não são obrigatórias em nenhum currículo.
-\item \textbf{Sobrecarga do professor}: uma unidade por ocorrência de aulas nos
-      dois turnos extremos no mesmo dia e uma por transição do último turno de
-      um dia ao primeiro do dia seguinte. Os extremos são identificados pela
-      ordem de início dos turnos. Com menos de dois turnos a penalidade é zero;
-      a semana não é circular.
+\item \textbf{Sobrecarga do professor}: uma unidade por professor e dia com
+      aulas no matutino e no noturno, e uma por transição do noturno para o
+      matutino do dia seguinte. Ambos os eventos têm o mesmo peso e são
+      cumulativos. Os turnos são identificados por seus nomes; o vespertino
+      não substitui o noturno. Sem matutino ou sem noturno, o custo é zero.
+      Os intervalos dos turnos não podem se sobrepor; a semana não é circular.
 \end{enumerate}
 
 O campo de mínimo de dias de trabalho permanece como metadado e não acrescenta
@@ -353,6 +357,12 @@ dentro da busca, restaura a incumbente e salva uma execução interrompida.
 Isso não equivale a retomar exatamente o estado do gerador e das distribuições.
 
 \section{Avaliação computacional}
+
+As tabelas e curvas a seguir preservam as campanhas anteriores à adoção da
+métrica de períodos vagos em 09/09/2026, realizadas com aulas isoladas do
+professor. São resultados históricos, não evidência experimental da nova FO.
+Novas iniciais, sintonia e repetições são necessárias para avaliar a formulação
+vigente; não se reinterpretam os valores antigos como períodos vagos.
 
 Como extensão experimental, está implementado um planejamento fatorial completo
 destrutivo $\times$ reparo: 176 pares fixos e uma referência com o portfólio

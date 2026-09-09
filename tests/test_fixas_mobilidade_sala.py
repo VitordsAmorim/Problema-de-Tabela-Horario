@@ -13,7 +13,7 @@ from timetable.experiments.artefatos import estado_solucao, restaurar_solucao
 from timetable.models.problema import AulaFixa, Curso, Indisponibilidade
 from timetable.solution.fixacoes import vincular_professores_fixos
 from timetable.solution.operacoes import alocar, desalocar
-from timetable.solution.solucao import Solucao
+from timetable.solution.solucao import Alocacao, Solucao
 from timetable.solver.alns import REPAIR_OPERATOR_STATES, _aplicar_repair
 from timetable.solver.alns_destroy_ops import DESTROY_OPS_DISPONIVEIS, _remover_ids, aplicar_destroy
 from timetable.solver.moves import tentar_swap_completo
@@ -71,7 +71,8 @@ def test_relocate_fixa_checa_regra_local_e_completa(regra):
                "tipo": Recurso("LAB", "lab", 50)}.get(regra, Recurso("SALA", "r2", 50))
     professor = "PA" if regra == "docente" else "PB"
     erros = violacoes_hard(sol, ctx.problema, aula, periodo, recurso, professor, ctx.cache)
-    alocar(sol, ctx.problema, aula, periodo, recurso, professor)
+    # O certificado deve rejeitar também corrupção externa à API de alocação.
+    sol.alocacoes[aula.id_aula] = Alocacao(periodo, recurso, professor)
     ok, completos = ctx.avaliador.checar_hard(sol)
     assert ok == (regra == "valida")
     assert bool(erros) == bool(completos) == (regra != "valida")

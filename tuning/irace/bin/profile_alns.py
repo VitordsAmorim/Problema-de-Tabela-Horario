@@ -57,7 +57,7 @@ def main() -> int:
     params["debug"] = False
 
     rng = random.Random(args.seed)
-    ctx = montar_contexto(caminho, variante_janelas="v3")
+    ctx = montar_contexto(caminho, variante_janelas="periodos_vagos")
     from timetable.experiments.artefatos import carregar_inicial_padrao
     sol, origem_inicial = carregar_inicial_padrao(caminho, ctx)
 

@@ -110,7 +110,7 @@ def print_janelas_professor(
     print(titulo)
     print("=" * 70)
 
-    print(f"{'Professor':<15} {'Dia':>5} {'Periodos':>20} {'Gaps':>8} {'PenDia':>8}")
+    print(f"{'Professor':<15} {'Dia':>5} {'Periodos':>20} {'Vagos':>8} {'PenDia':>8}")
     print("-" * 70)
 
     total_geral = 0.0
@@ -357,10 +357,10 @@ def print_softs_todas(
         )
 
         print_janelas_professor(
-            "JANELAS PROFESSOR (ANTES)", res_antes.soft_detalhes.get("janelas_professor")
+            "PERÍODOS VAGOS DO PROFESSOR (ANTES)", res_antes.soft_detalhes.get("janelas_professor")
         )
         print_janelas_professor(
-            "JANELAS PROFESSOR (DEPOIS)", res_depois.soft_detalhes.get("janelas_professor")
+            "PERÍODOS VAGOS DO PROFESSOR (DEPOIS)", res_depois.soft_detalhes.get("janelas_professor")
         )
 
         print_compactacao_curriculo(

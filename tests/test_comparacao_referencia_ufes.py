@@ -22,14 +22,16 @@ def test_referencia_ufes_projetada_e_factivel_e_auditavel():
     assert avaliacao.hard_ok
     assert avaliacao.stats == {"total_aulas": 135, "alocadas": 135}
     assert len(linhas) == 135
-    assert avaliacao.objetivo == 19615
+    # A oferta só tem Mat/Vesp: a regra institucional exclui as 13 ocorrências
+    # de manhã+tarde (13 * 1000) que integravam os 19615 da definição anterior.
+    assert avaliacao.objetivo == 6615
     assert avaliacao.soft_penalidades == {
         "estabilidade_sala": 0,
         "janelas_professor": 17,
         "estabilidade_horario": 13,
         "compactacao_curriculo": 57,
         "optativas_turno": 0,
-        "sobrecarga_professor": 13,
+        "sobrecarga_professor": 0,
     }
     for componente in COMPONENTES:
         penalidade = sum(

@@ -306,7 +306,7 @@ class ExperimentLogger:
         alocadas_finais: Optional[int],
         nao_alocadas_finais: Optional[int],
         observacoes: str = "",
-        variante_janelas: str = "v3",
+        variante_janelas: str = "periodos_vagos",
     ) -> None:
         self.comparacao_metodos.append(
             {

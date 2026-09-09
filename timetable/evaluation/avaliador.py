@@ -10,7 +10,7 @@ um modulo proprio neste pacote (compactacao_curriculo, janelas_*,
 estabilidade_*, optativas_turno, sobrecarga_professor, ...), que o
 avaliador combina via combinar_softs.
 
-A única variante de janelas exposta em produção é v3. As anteriores
+A única variante de janelas exposta em produção é periodos_vagos. As anteriores
 permanecem arquivadas e não participam das execuções correntes.
 """
 
@@ -29,13 +29,12 @@ from timetable.evaluation.components import SoftResult
 from timetable.evaluation.estabilidade_sala import estabilidade_sala
 from timetable.evaluation.f_objetivo import combinar_softs
 
-from timetable.evaluation.janelas_professor_v3 import janelas_professor_v3
+from timetable.evaluation.periodos_vagos_professor import periodos_vagos_professor
 from timetable.evaluation.estabilidade_horario import estabilidade_horario
 
-# Variantes v1 (gaps) e v2 (aulas isoladas) foram arquivadas em
-# legacy/evaluation_janelas/ em 2026-07; apenas a v3 permanece em produção.
+# As versões numeradas permanecem em legacy/evaluation_janelas/.
 _VARIANTES_JANELAS = {
-    "v3": janelas_professor_v3,
+    "periodos_vagos": periodos_vagos_professor,
 }
 
 from timetable.evaluation.compactacao_curriculo import compactacao_curriculo
@@ -67,7 +66,7 @@ class Avaliador:
         aulas: List[Aula],
         cache_hard: Optional[HardCache] = None,
         pesos_soft: Optional[Dict[str, float]] = None,
-        variante_janelas: str = "v3",
+        variante_janelas: str = "periodos_vagos",
     ) -> None:
         if variante_janelas not in _VARIANTES_JANELAS:
             raise ValueError(

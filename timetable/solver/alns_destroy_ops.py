@@ -1012,9 +1012,9 @@ def janelas_professor_destroy(
 ) -> List[str]:
     """
     Específico do projeto. Identifica professores com maior penalidade
-    de ``janelas_professor`` e remove aulas que estão CAUSANDO as
-    janelas: preferencialmente as aulas extremas (primeira ou última
-    do dia desse professor).
+    de ``janelas_professor`` e remove aulas extremas de dias com períodos vagos.
+    Remover uma extremidade pode reduzir a amplitude da agenda; não se presume
+    que cada remoção reduza imediatamente a penalidade.
 
     Regra de k:
         Remove até k aulas, priorizando professores com janelas piores.
@@ -1026,7 +1026,8 @@ def janelas_professor_destroy(
     if isinstance(info, dict):
         bloco = info.get("por_professor") or {}
         for prof, dados in bloco.items():
-            pen_prof[prof] = _coletar_escalar(dados)
+            if dados.get("penalidade", 0) > 0:
+                pen_prof[prof] = _coletar_escalar(dados)
     if not pen_prof:
         return random_destroy(
             sol=sol,
@@ -1047,18 +1048,18 @@ def janelas_professor_destroy(
         for id_a, al in sol.alocacoes.items():
             if al.professor != prof:
                 continue
-            if not _eh_removivel(aula_por_id.get(id_a), sol):
-                continue
             aulas_prof.setdefault(al.periodo.dia, []).append((al.periodo.horario, id_a))
         # Para cada dia, identifica candidatas "extremas"
         candidatos: List[str] = []
         for dia, lista in aulas_prof.items():
-            if len(lista) < 2:
+            if len(lista) < 2 or info["por_professor"][prof]["dias"][dia]["penalidade"] <= 0:
                 continue
             lista.sort()
             # primeira e última do dia: contribuem mais para o "span" → janelas
-            candidatos.append(lista[0][1])
-            candidatos.append(lista[-1][1])
+            candidatos.extend(
+                aid for _, aid in (lista[0], lista[-1])
+                if _eh_removivel(aula_por_id.get(aid), sol)
+            )
         # Remove até completar
         for id_a in candidatos:
             if len(removidas) >= k:

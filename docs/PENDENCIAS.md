@@ -1,9 +1,30 @@
 # Situação do desenvolvimento, 09/09/2026
 
+> **Decisão posterior: períodos vagos adotados em produção.** A fórmula agora
+> conta cada período vazio entre aulas consecutivas do professor, por dia;
+> zero/uma aula custa zero. A variante é `periodos_vagos`, com a chave
+> `janelas_professor` e peso 50 preservados. V3 foi movida para `legacy`.
+> A discussão de isenção do horário 2 foi encerrada pela aprovação da fórmula.
+> Novas iniciais usam `outputs/construtivos_periodos_vagos_20260909`.
+> Ver [migração e validação](PERIODOS_VAGOS_20260909.md).
+
+> **Correções autorizadas em 09/09/2026:** turnos sobrepostos agora são
+> rejeitados; sobrecarga usa manhã/noite por nome (sem substituir noite por
+> tarde); horário modal desempata pelo menor índice; alocar/desalocar protegem
+> as chaves de ocupação antes de qualquer mutação. A nomenclatura da métrica
+> docente passou a "Aulas isoladas do professor"; a fórmula de períodos vagos
+> continua em discussão. Ver [contratos e validação](CONTRATOS_DOCENTES_20260909.md).
+
 > **Atualização de 09/09/2026, auditorias e reprodutibilidade.** Três auditorias
 > de leitura foram feitas em 09/09 e nenhuma delas alterou o repositório. Este
 > arquivo é o ponto único de backlog; as auditorias são a evidência.
 > Ver a seção "Achados de 09/09/2026" abaixo.
+>
+> **Entrando no projeto agora, ou passando o contexto para outra pessoa ou outra
+> IA?** Leia [docs/HANDOFF_20260909.md](HANDOFF_20260909.md): contrato de
+> reprodutibilidade, números medidos com procedência, armadilhas do repositório,
+> achados técnicos que mudam o texto e o plano P1 a P5, num arquivo só. É registro
+> datado; as pendências correntes continuam sendo as deste arquivo.
 
 > **Atualização de 08/09/2026, pesos e recursos:** perfil único obrigatório
 > `config/pesos_soft.toml` adotado; os sete arquivos registram os mesmos pesos.
@@ -56,7 +77,7 @@ A existência de um workflow não significa que já foi executado no GitHub.
   orçamento, nova sintonia e experimentos definitivos. Atualizar os textos
   distinguindo os resultados anteriores dos obtidos com a política nova.
 - **Comparação com a grade oficial da UFES:** o procedimento e as limitações
-  metodológicas estão implementados, mas salas oficiais, semântica da sobrecarga,
+  metodológicas estão implementados, mas salas oficiais,
   efeito da malha de duas horas, validação institucional das ocorrências e análise
   com múltiplas sementes permanecem pendentes. Ver
   [registro específico](COMPARACAO_REFERENCIA_UFES.md#pendências-para-retomada-futura).
@@ -92,9 +113,12 @@ projeto do Claude (`claude/auditoria_solver_20260909.md`,
   isoladas, então um ou dois horários ociosos entre dois blocos custam **zero**.
   Está fixado em teste (`CASOS_SOFT`, `[(0,0),(0,1),(0,4),(0,5)] -> 0`), logo é
   especificação e não defeito, mas o nome e o peso 50 apontam para outra coisa.
-  Recomendação: renomear para isolamento do professor em código, texto e
-  planilhas, e usar a v1 de `legacy/evaluation_janelas/` como tratamento
-  comparativo. **Decisão do autor pendente.**
+  Renomeada para "Aulas isoladas do professor" em função, texto e planilhas;
+  os identificadores históricos são preservados. A alternativa da pasta
+  `legacy/evaluation_janelas/` chama-se "Períodos vagos entre aulas do professor".
+  **Resolvido:** adotada a contagem linear de períodos vagos, inclusive entre
+  turnos, sem isenções implícitas. Falta executar os experimentos definitivos
+  sob a nova FO; os registros anteriores permanecem históricos.
 - **`P_i` e `M_i` exportados têm escopos temporais diferentes** (`prob` do último
   segmento, `fo_media` do run inteiro), então a tabela de operadores não reproduz
   as equações da seleção reativa e a ordenação chega a se inverter. É
@@ -104,13 +128,15 @@ projeto do Claude (`claude/auditoria_solver_20260909.md`,
   commit `cd65713`, que preservou a trajetória (verificado: 14 séries idênticas).
 - **Nenhum gap contra melhor valor conhecido ou limite inferior** em `timetable`,
   `scripts` ou `tuning`. Todos os resultados são custo absoluto.
-- **Turnos sobrepostos não são validados.** Uma aula única em horário coberto por
-  dois turnos ativa dupla jornada e custa 1000. Nenhuma das sete instâncias
-  sobrepõe, então é risco latente; a correção são duas linhas em
-  `parsing/validacao.py`.
-- **`periodo_modal` exportado depende da ordem de inserção.** Trocar
-  `most_common(1)[0]` por desempate pelo menor horário resolve o relatório sem
-  alterar penalidade nenhuma.
+- **Turnos sobrepostos: corrigido.** O leitor rejeita intervalos sobrepostos,
+  inclusive fronteiras compartilhadas e intervalos contidos. As sete entradas
+  atuais passam. Sobrecarga identifica Mat/M/Matutino/Manhã e Not/N/Noturno/Noite
+  pelos nomes, sem distinção de caixa e acentos, sem inferência pela posição.
+- **`periodo_modal`: corrigido.** Menor horário entre as modas empatadas;
+  a penalidade permanece igual. Teste compara a mesma grade em ordens distintas.
+- **Índices de ocupação: corrigido.** Alocar verifica todas as ocupações e
+  desalocar verifica seus proprietários; rejeições não deixam mutações parciais.
+  A certificação independente continua detectando corrupção externa à API.
 
 ### Reprodutibilidade
 

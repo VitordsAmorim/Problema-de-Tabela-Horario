@@ -90,7 +90,7 @@ RESUMO = {
                    "11 operadores de reinserção (repair), como reinserem, com exemplo, "
                    "e qual soft minimizam."]),
         ("linha", ["Janelas v1/v2/v3",
-                   "As 3 formulações da soft de janelas do professor (v3 é a ativa)."]),
+                   "Períodos vagos em produção; versões numeradas preservadas em legacy."]),
         ("linha", ["Softs",
                    "As 6 restrições fracas (RFc1-RFc6), o que conta como violação e os "
                    "pesos por campus."]),
@@ -101,7 +101,7 @@ RESUMO = {
         ("linha", ["Operadores de reparo", "11"]),
         ("linha", ["Restrições fracas / softs (RFc1-6)", "6"]),
         ("linha", ["Variantes da soft de janelas",
-                   '3  (apenas v3 ativa, VARIANTES_JANELAS=["v3"])']),
+                   '1 ativa: periodos_vagos; v1/v2/v3 em legacy']),
         ("linha", ["Modos de seleção de operadores",
                    "3,    selecao_reativa (PADRÃO), roleta_pesos, uniforme"]),
         ("linha", ["Restrições fortes / hard (RFt1-8)",
@@ -114,11 +114,9 @@ RESUMO = {
                    "menos não-alocadas → menor FO); costuma ser o fo_gulosa_cpp. A "
                    "escolha da aula é por MRV em todos os construtivos. Ver "
                    "docs/guias/construtivos.md."]),
-        ("linha", ["Por que só a janela v3",
-                   "As três variantes (v1/v2/v3) coexistem no código; hoje só a v3 roda "
-                   "(v1/v2 mantidas para comparação histórica). v3 é a formulação mais "
-                   "defensável: penaliza aula isolada, mas isenta o dia com uma única "
-                   "aula."]),
+        ("linha", ["Períodos vagos do professor",
+                   "Cada período vazio entre aulas consecutivas vale uma unidade. "
+                   "Zero/uma aula custa zero. Sem isenções implícitas entre turnos."]),
         ("linha", ["Seleção de operadores",
                    "O modo PADRÃO (e método defendido na dissertação) é a "
                    "selecao_reativa. Os modos roleta_pesos e uniforme seguem no "
@@ -322,7 +320,7 @@ _REPAROS_LINHAS = [
     (10, "janelas_professor_repair", "Reinserir fechando buracos do professor",
      "janelas_professor",
      "Mesmo esqueleto, com alvo na soft janelas_professor, avaliada na "
-     "variante configurada (hoje v3: penaliza aula isolada do professor no "
+     "variante periodos_vagos (conta cada período vazio entre aulas do professor no "
      "dia, isento quando é a única aula dele no dia). Escolhe a vaga viável de "
      "menor custo dessa soft; empate pela FO total.",
      "O professor dá aula às 8h e 10h de quinta (janela às 9h). A vaga das 9h "
@@ -416,7 +414,7 @@ JANELAS = {
     "titulo": "Variantes da soft de janelas do professor (RFc5)",
     "subtitulo": (
         "Três formulações alternativas de \"buraco evitável\" na agenda do "
-        "professor. Só a v3 roda hoje."
+        "professor. Produção usa periodos_vagos; versões numeradas são históricas."
     ),
     "larguras": [8.0, 26.0, 34.0, 40.0, 24.0, 22.0],
     "n_cols_titulo": 6,
@@ -427,6 +425,10 @@ JANELAS = {
         ("cabecalho", ["Versão", "Módulo", "O que penaliza",
                        "Cálculo (por professor, por dia)", "Dia com 1 aula",
                        "Status"]),
+        ("linha", ["periodos_vagos", "periodos_vagos_professor.py",
+                   "Períodos vazios internos na agenda do professor",
+                   "soma(h[i+1] - h[i] - 1), horários distintos ordenados",
+                   "Isento", "ATIVA (padrão)"]),
         ("linha", ["v1", "janelas_professor.py",
                    "Janelas (buracos) entre a 1ª e a última aula do dia",
                    "gaps = span_dia − qtd_aulas_dia",
@@ -438,7 +440,7 @@ JANELAS = {
         ("linha", ["v3", "janelas_professor_v3.py",
                    "Aulas isoladas no dia, isentando o dia de 1 aula",
                    "Como a v2, mas dia com exatamente 1 aula recebe 0",
-                   "Isento (penalidade 0)", "ATIVA (padrão)"]),
+                   "Isento (penalidade 0)", "Histórica (legacy)"]),
     ],
 }
 
@@ -476,8 +478,8 @@ SOFTS = {
                    "Dispersão temporal das aulas de um curso (horários não "
                    "recorrentes).",
                    "por curso", 1, 5, 3]),
-        ("linha", ["RFc5", "janelas_professor", "janelas_professor_v3.py (ativa)",
-                   "Cada aula isolada do professor no dia (v3 isenta o dia de 1 "
+        ("linha", ["RFc5", "janelas_professor", "periodos_vagos_professor.py (ativa)",
+                   "Cada período vazio interno do professor no dia (isenta o dia de 1 "
                    "aula).",
                    "por professor × dia", 3, 50, 1]),
         ("linha", ["RFc6", "sobrecarga_professor", "sobrecarga_professor.py",

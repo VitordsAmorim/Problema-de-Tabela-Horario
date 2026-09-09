@@ -129,7 +129,7 @@ except ModuleNotFoundError:           # 3.10
 PENALIDADE_NAO_ALOCADA_EXTERNA = 1_000_000.0
 CUSTO_INVIAVEL = 1e12
 CONSTRUTIVO = "fo_gulosa_cpp"
-VARIANTE_JANELAS = "v3"
+VARIANTE_JANELAS = "periodos_vagos"
 
 
 # ══════════════════════════════════════════════════════════════════════════════

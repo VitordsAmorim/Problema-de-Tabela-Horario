@@ -2,13 +2,14 @@
 timetable.evaluation.sobrecarga_professor
 =========================================
 
-Penaliza dupla jornada nos turnos extremos e transição do último turno
-para o primeiro do dia seguinte. Não impõe máximo de aulas diário/semanal.
+Penaliza manhã e noite no mesmo dia e noite seguida de manhã no dia seguinte.
+Não impõe máximo de aulas diário/semanal. Vespertino não equivale a noturno.
 """
 
 from __future__ import annotations
 
-from typing import Any, Dict, FrozenSet, List, Optional, Set, Tuple
+from typing import Any, Dict, FrozenSet, List, Optional, Tuple
+import unicodedata
 
 from timetable.models.aula import Aula
 from timetable.solution.solucao import Solucao
@@ -17,28 +18,31 @@ from timetable.evaluation.components import SoftResult
 
 def _identificar_turnos(problema: Any) -> Tuple[Optional[FrozenSet[int]], Optional[FrozenSet[int]]]:
     """
-    Identifica os conjuntos de períodos do turno matutino e do turno noturno
-    a partir dos turnos definidos no problema.
+    Identifica turnos pelo nome, sem inferir sua natureza pela posição no dia.
 
-    Estratégia: ordena todos os turnos pelo período de início.
-      - matutino = turno com menor período de início (o mais cedo do dia).
-      - noturno  = turno com maior período de início (o mais tarde do dia).
-
-    Se existir apenas um turno, retorna (None, None): a restrição não se aplica.
-    Se existirem exatamente dois turnos, o primeiro é matutino e o segundo é
-    considerado noturno para efeito da restrição.
+    Nomes aceitos, sem distinção de caixa/acentos: M, Mat, Matutino, Manhã;
+    N, Not, Noturno, Noite. Outros nomes não representam manhã/noite.
+    Sem ambos os turnos, as duas regras de sobrecarga não se aplicam.
     """
+    if problema is None:
+        raise ValueError("Sobrecarga exige o problema com os nomes dos turnos.")
     turnos = getattr(problema, "turnos", {}) or {}
-    if len(turnos) < 2:
+    mat, noturno = set(), set()
+    for turno in turnos.values():
+        nome = "".join(
+            c for c in unicodedata.normalize("NFD", turno.nome.strip().casefold())
+            if not unicodedata.combining(c)
+        )
+        periodos = range(turno.periodo_inicio, turno.periodo_fim + 1)
+        if nome in {"m", "mat", "matutino", "manha"}:
+            mat.update(periodos)
+        elif nome in {"n", "not", "noturno", "noite"}:
+            noturno.update(periodos)
+    if mat & noturno:
+        raise ValueError("Turnos matutino e noturno sobrepostos.")
+    if not mat or not noturno:
         return None, None
-
-    ordenados = sorted(turnos.values(), key=lambda t: t.periodo_inicio)
-    turno_mat = ordenados[0]
-    turno_not = ordenados[-1]
-
-    periodos_mat = frozenset(range(turno_mat.periodo_inicio, turno_mat.periodo_fim + 1))
-    periodos_not = frozenset(range(turno_not.periodo_inicio, turno_not.periodo_fim + 1))
-    return periodos_mat, periodos_not
+    return frozenset(mat), frozenset(noturno)
 
 
 def sobrecarga_professor(
@@ -53,7 +57,7 @@ def sobrecarga_professor(
 
     Regra 1, Transição noturno → matutino (dias consecutivos):
         Se um professor ministra qualquer aula no turno noturno do dia D,
-        ele não pode ter qualquer aula no turno matutino do dia D+1.
+        penaliza a presença de qualquer aula no turno matutino do dia D+1.
         Cada violação gera penalidade += 1.
 
     Regra 2, Dupla jornada no mesmo dia:
@@ -61,30 +65,20 @@ def sobrecarga_professor(
         do mesmo dia (independentemente do vespertino), penalidade += 1.
 
     Identificação de turnos:
-        O turno matutino é o de menor período de início; o noturno, o de maior.
-        Se o problema tiver apenas um turno definido, a restrição retorna 0.
+        Usa os nomes definidos em _identificar_turnos. Sem manhã ou sem noite,
+        a restrição retorna 0, inclusive em uma oferta apenas Mat/Vesp.
 
     Parâmetros
     ----------
     problema : objeto Problema com atributo ``turnos: Dict[str, Turno]``.
                Cada Turno tem ``periodo_inicio: int`` e ``periodo_fim: int``.
-               Se None, o comportamento legado (último → primeiro período) é mantido.
+               Obrigatório: None gera erro, sem inferir turnos pelo horizonte.
     """
-    # --- identificação dos períodos de cada turno extremo -------------------
-    periodos_mat: Optional[FrozenSet[int]] = None
-    periodos_not: Optional[FrozenSet[int]] = None
-
-    if problema is not None:
-        periodos_mat, periodos_not = _identificar_turnos(problema)
-        if periodos_mat is None or periodos_not is None:
-            return SoftResult(
-                nome="sobrecarga_professor", penalidade=0.0, breakdown={"por_professor": {}}
-            )
-
-    # fallback legado: usa primeiro e último período absoluto
+    periodos_mat, periodos_not = _identificar_turnos(problema)
     if periodos_mat is None or periodos_not is None:
-        periodos_mat = frozenset({0})
-        periodos_not = frozenset({horarios_por_dia - 1})
+        return SoftResult(
+            nome="sobrecarga_professor", penalidade=0.0, breakdown={"por_professor": {}}
+        )
 
     # --- coleta períodos alocados por professor e dia -----------------------
     periodos_por_prof_dia: Dict[str, Dict[int, List[int]]] = {}

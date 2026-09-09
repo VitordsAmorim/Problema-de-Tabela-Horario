@@ -42,8 +42,12 @@ def custos_por_aula(sol, aula_por_id, avaliacao, pesos):
     nome = "janelas_professor"
     for prof, info in detalhes.get(nome, {}).get("por_professor", {}).items():
         for dia, det in info["dias"].items():
-            for h in det["isoladas"]:
-                distribuir(nome, 1, participantes(professor=prof, posicoes={(int(dia), h)}))
+            # Cada intervalo é dividido entre as aulas que o delimitam.
+            # A soma é contábil: não representa o delta de remoção dessas aulas.
+            for intervalo in det["intervalos"]:
+                pos = {(int(dia), intervalo["aula_anterior"]),
+                       (int(dia), intervalo["aula_posterior"])}
+                distribuir(nome, intervalo["quantidade"], participantes(professor=prof, posicoes=pos))
 
     nome = "optativas_turno"
     for item in detalhes.get(nome, {}).get("violacoes", []):

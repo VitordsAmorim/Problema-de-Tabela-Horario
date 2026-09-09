@@ -1,5 +1,13 @@
 # Comparação da referência UFES com o ALNS
 
+> **Revisão de 09/09/2026:** a regra de sobrecarga foi corrigida para manhã/noite
+> pelos nomes dos turnos. A mesma referência projetada VIX_20262 agora custa
+> **6.615**, com as demais componentes inalteradas: as 13 ocorrências Mat/Vesp
+> deixam de contribuir 13.000 pontos. A tabela de 19.615 abaixo é um registro
+> histórico da regra anterior, não uma medida da formulação vigente. A busca
+> deve ser repetida sob a nova regra antes de atualizar a comparação experimental.
+> [Detalhes e testes](CONTRATOS_DOCENTES_20260909.md).
+
 O comando abaixo reavalia, com o mesmo avaliador canônico, a grade oficial
 projetada e a execução ALNS concluída mais recente compatível com a instância:
 
@@ -77,16 +85,11 @@ o avaliador ou os resultados atuais.
    não contém o recurso de cada encontro. Até essa informação ser incorporada,
    a parcela de estabilidade de sala da referência é um limite favorável à UFES,
    e a FO 19.615 deve ser chamada de *FO da referência projetada*.
-2. **Corrigir a semântica da sobrecarga docente antes de usar a diferença em uma
-   conclusão científica.** Decisão do autor: os extremos são exclusivamente os
-   turnos semanticamente identificados como `MATUTINO` e `NOTURNO`;
-   `VESPERTINO` nunca substitui `NOTURNO`. O componente vigente infere os extremos
-   pela ordem dos turnos e, em `VIX_20262`, interpreta incorretamente `Mat` e
-   `Vesp` como o par matutino/noturno. Essa parcela indevida representa 13.000 dos
-   19.615 pontos da referência. A implementação deverá usar papéis semânticos
-   explícitos e retornar penalidade zero quando a instância não possuir ambos os
-   papéis. Até a correção e a repetição dos experimentos, a comparação atual não
-   deve fundamentar conclusão científica sobre a qualidade do ALNS.
+2. **Repetir a busca após a correção da sobrecarga.** A implementação agora
+   reconhece matutino e noturno pelos nomes e retorna zero sem ambos. A parcela
+   indevida de 13.000 saiu da referência projetada. A redução decorrente dessa
+   correção é uma mudança de avaliação, não um ganho do ALNS; a comparação
+   histórica não deve fundamentar uma conclusão sobre a nova formulação.
 3. **Validar institucionalmente cada ocorrência.** Conferir nas abas
    `Penalidades UFES` e `Penalidades ALNS` se janelas, aulas isoladas de currículo,
    instabilidade de horário e sobrecargas correspondem ao significado pretendido,

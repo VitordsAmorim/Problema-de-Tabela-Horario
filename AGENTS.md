@@ -59,6 +59,17 @@ O ALNS pode explorar estados parciais, mas deve preservar a melhor factível.
 min_dias_trabalho é apenas metadado por decisão do autor; não impor mínimo de dias.
 FO suave baixa não comprova factibilidade; aulas faltantes são registradas
 separadamente. Não alterar a semântica das restrições sem decisão explícita.
+Turnos têm intervalos disjuntos. Sobrecarga significa manhã e noite no mesmo
+dia ou noite e manhã no dia seguinte, uma unidade por evento/professor/dia,
+com o mesmo peso, sem fechamento circular. Identificar pelos nomes Mat/M/
+Matutino/Manhã e Not/N/Noturno/Noite (sem distinção de caixa ou acentos), nunca
+pelos extremos do horizonte; vespertino não é noturno.
+Produção usa variante periodos_vagos, chave janelas_professor e peso 50: conta
+cada período vazio entre aulas consecutivas do professor no mesmo dia, inclusive
+entre turnos, sem isenções implícitas. Zero/uma aula custa zero. Versões numeradas
+ficam em legacy; não reinterpretar registros v3 como a nova métrica.
+Alocar/desalocar verificam todas as chaves antes de mutações e rejeitam
+conflitos ou propriedade inconsistente sem alterações parciais.
 
 ## Código e preservação
 Seguir o estilo existente: snake_case, anotações de tipo e linhas de até

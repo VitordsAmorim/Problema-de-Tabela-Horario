@@ -16,6 +16,13 @@ def isoladas(periodos, *, isentar_unica=False):
     return sum(n for h, n in periodos.items() if h - 1 not in periodos and h + 1 not in periodos)
 
 
+def periodos_vagos(periodos):
+    """Oráculo incremental por amplitude menos ocupação, sem enumerar lacunas."""
+    if not periodos:
+        return 0
+    return max(periodos) - min(periodos) + 1 - len(periodos)
+
+
 class InsercaoIncremental:
     def __init__(self, avaliador):
         self.avaliador = avaliador
@@ -68,9 +75,7 @@ class InsercaoIncremental:
         antes = self.prof[professor, d]
         depois = antes.copy()
         depois[h] += 1
-        p["janelas_professor"] += isoladas(depois, isentar_unica=True) - isoladas(
-            antes, isentar_unica=True
-        )
+        p["janelas_professor"] += periodos_vagos(depois) - periodos_vagos(antes)
         p["sobrecarga_professor"] += self._sobrecarga(professor, d, depois) - self._sobrecarga(
             professor, d, antes
         )

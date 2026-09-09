@@ -11,7 +11,7 @@ from typing import Any, Iterable
 
 from timetable.domain.recursos import Recurso
 from timetable.domain.slots import Periodo
-from timetable.experiments.artefatos import restaurar_solucao, sha256_arquivo
+from timetable.experiments.artefatos import assinatura_modelo, restaurar_solucao, sha256_arquivo
 from timetable.solution.fixacoes import vincular_professores_fixos
 from timetable.solution.operacoes import alocar
 from timetable.solution.solucao import Solucao
@@ -28,7 +28,7 @@ COMPONENTES = (
 
 NOMES_COMPONENTES = {
     "estabilidade_sala": "Estabilidade de sala",
-    "janelas_professor": "Janelas do professor",
+    "janelas_professor": "Períodos vagos entre aulas do professor",
     "estabilidade_horario": "Estabilidade de horário",
     "compactacao_curriculo": "Compactação do currículo",
     "optativas_turno": "Optativas no turno",
@@ -259,6 +259,7 @@ def construir_solucao_referencia(path: Path, ctx) -> tuple[Solucao, list[dict[st
 def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> Path:
     base = diretorio or Path("outputs/execucoes") / instancia.stem
     candidatos = []
+    modelo = assinatura_modelo()
     for path in base.glob("*.json"):
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
@@ -269,6 +270,7 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
             and payload.get("execucao_status") == "concluida"
             and payload.get("status") == "admissivel"
             and payload.get("instancia_sha256") == sha256_arquivo(instancia)
+            and payload.get("construcao", {}).get("modelo_sha256") == modelo
         ):
             candidatos.append((path.stat().st_mtime_ns, path))
     if not candidatos:
@@ -280,6 +282,8 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
 
 def carregar_solucao_alns(path: Path, instancia: Path, ctx) -> tuple[Solucao, dict[str, Any]]:
     payload = json.loads(path.read_text(encoding="utf-8"))
+    if payload.get("construcao", {}).get("modelo_sha256") != assinatura_modelo():
+        raise ValueError("Modelo do resultado ALNS diferente do avaliador atual")
     if payload.get("instancia_sha256") != sha256_arquivo(instancia):
         raise ValueError("O resultado ALNS foi gerado para outra versão da instância")
     configuracao = payload.get("configuracao", {})
@@ -353,12 +357,12 @@ def detalhar_penalidades(avaliacao, pesos: dict[str, float]) -> list[dict[str, A
             )
     for professor, info in detalhes["janelas_professor"]["por_professor"].items():
         for dia, item in info["dias"].items():
-            for horario in item["isoladas"]:
+            for horario in item["periodos_vagos"]:
                 adicionar(
                     "janelas_professor",
                     professor,
                     1,
-                    "Aula isolada em dia no qual o professor tem pelo menos dois encontros.",
+                    "Período vazio entre aulas do professor no mesmo dia.",
                     dia=int(dia),
                     horario=horario,
                     contexto=f"encontros no dia: {_fmt_periodos(item['periodos'])}",
@@ -391,11 +395,11 @@ def detalhar_penalidades(avaliacao, pesos: dict[str, float]) -> list[dict[str, A
                 "sobrecarga_professor",
                 professor,
                 1,
-                "Professor atua nos turnos extremos no mesmo dia.",
+                "Professor atua no matutino e no noturno do mesmo dia.",
                 dia=item["dia"],
                 contexto=(
                     f"matutino={_fmt_periodos(item['periodos_mat'])}; "
-                    f"vespertino={_fmt_periodos(item['periodos_not'])}"
+                    f"noturno={_fmt_periodos(item['periodos_not'])}"
                 ),
             )
         for item in info["transicao_noturno_matutino"]:
@@ -403,7 +407,7 @@ def detalhar_penalidades(avaliacao, pesos: dict[str, float]) -> list[dict[str, A
                 "sobrecarga_professor",
                 professor,
                 1,
-                "Professor termina no turno final e atua no turno inicial do dia seguinte.",
+                "Professor atua no noturno e no matutino do dia seguinte.",
                 dia=item["dia_noturno"],
                 contexto=(
                     f"{rotulo_dia(item['dia_noturno'])} {_fmt_periodos(item['periodos_not'])} → "

@@ -304,7 +304,7 @@ def test_componentes_soft_com_valores_calculados_manualmente():
     ) == pytest.approx(20)
 
 
-def test_isolamento_e_sobrecarga_contam_ocorrencias_e_nao_duracao():
+def test_periodo_vago_e_sobrecarga_usam_unidades_distintas():
     ctx = contexto(
         {"A": Curso("A", 1, ["P"], 2, 1, 20, "S")},
         horarios=3,
@@ -315,10 +315,11 @@ def test_isolamento_e_sobrecarga_contam_ocorrencias_e_nao_duracao():
     inserir(ctx, sol, h=0)
     inserir(ctx, sol, aula=1, h=2)
     av = ctx.avaliador.avaliar(sol)
-    assert av.hard_ok and av.objetivo == 6
-    assert av.soft_penalidades["janelas_professor"] == 2
+    # Vago h=1 + duas isoladas curriculares + horário + sobrecarga = 5.
+    assert av.hard_ok and av.objetivo == 5
+    assert av.soft_penalidades["janelas_professor"] == 1
     assert av.soft_penalidades["sobrecarga_professor"] == 1
-    assert sum(custos_por_aula(sol, ctx.avaliador.aula_por_id, av, ctx.pesos_soft).values()) == pytest.approx(6)
+    assert sum(custos_por_aula(sol, ctx.avaliador.aula_por_id, av, ctx.pesos_soft).values()) == pytest.approx(5)
 
 
 @pytest.mark.parametrize("profundidade,sucesso", [(1, False), (2, True)])

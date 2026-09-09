@@ -111,8 +111,8 @@ CUSTO_INVIAVEL = 1e12
 # Mantido fixo: o objeto do tuning e o ALNS, nao o construtivo.
 CONSTRUTIVO_PADRAO = "fo_gulosa_cpp"
 
-# Variante da soft janelas_professor (decisao de projeto: somente v3).
-VARIANTE_JANELAS = "v3"
+# Variante da soft janelas_professor (decisao de projeto: períodos vagos entre aulas).
+VARIANTE_JANELAS = "periodos_vagos"
 
 # Chaves cujo valor vem do irace como "0"/"1" e deve virar bool.
 CHAVES_BOOL = {

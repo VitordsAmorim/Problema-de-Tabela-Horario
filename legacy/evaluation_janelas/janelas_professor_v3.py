@@ -2,12 +2,8 @@
 timetable.evaluation.janelas_professor_v3
 =========================================
 
-Soft de janelas do professor - variante v3.
-
-Refinamento de v2: tambem penaliza aulas isoladas, mas isenta dias com
-exatamente uma aula (nao ha "isolamento" se nao ha outra aula no mesmo
-dia para ser referencia). Tende a ser a formulacao mais aderente a
-intuicao de "buraco evitavel" e e candidata natural a baseline.
+Aulas isoladas do professor, com isenção de dia com aula única.
+O identificador histórico v3 permanece compatível; não mede períodos vagos.
 """
 
 from __future__ import annotations
@@ -19,7 +15,7 @@ from timetable.solution.solucao import Solucao
 from timetable.evaluation.components import SoftResult
 
 
-def janelas_professor_v3(
+def aulas_isoladas_professor(
     sol: Solucao,
     aula_por_id: Dict[str, Aula],
     dias: int,
@@ -115,3 +111,7 @@ def janelas_professor_v3(
         penalidade=float(penalidade_total),
         breakdown=detalhe,
     )
+
+
+# Identificador histórico de importação/configuração; mesma função e semântica.
+janelas_professor_v3 = aulas_isoladas_professor

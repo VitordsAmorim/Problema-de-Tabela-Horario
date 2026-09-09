@@ -60,7 +60,7 @@ if str(_RAIZ) not in sys.path:
 # media ponderada pela composicao do train.txt.
 INSTANCIA_PADRAO = "data/instances/ALG_20232.txt"
 CONSTRUTIVO = "fo_gulosa_cpp"
-VARIANTE_JANELAS = "v3"
+VARIANTE_JANELAS = "periodos_vagos"
 
 
 def _worker(instancia: str, tempo_max_s: float, seed: int) -> int:

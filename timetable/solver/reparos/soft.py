@@ -177,10 +177,10 @@ def repair_janelas_professor(
     listar_candidatos: Callable[..., List[Tuple[Any, str]]],
     ordenar_aulas: Callable[..., List[Aula]],
 ) -> List[str]:
-    """Reinsere minimizando a soft ``janelas_professor`` (aula isolada do
-    professor no dia; variante v3 = penaliza só quando o professor tem 2+ aulas
-    no dia). Escolhe, entre as posições viáveis, a que deixa a aula adjacente a
-    outra do mesmo professor no dia; desempate pela FO. Espelho, no reparo, do
+    """Reinsere minimizando a soft ``janelas_professor`` (períodos vagos entre
+    aulas consecutivas do professor no mesmo dia; zero/uma aula custa zero).
+    Escolhe o menor custo total dessa componente entre posições viáveis,
+    com desempate pela FO. Pode preencher uma lacuna interna. Espelho do
     ``janelas_professor_destroy``."""
     return _repair_por_soft(
         sol=sol,

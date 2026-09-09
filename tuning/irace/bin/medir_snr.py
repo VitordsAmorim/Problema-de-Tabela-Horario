@@ -127,7 +127,7 @@ CONFIGS: Dict[str, Dict[str, Any]] = {
                               repair_noise_prioridade=12),
 }
 
-VARIANTE_JANELAS = "v3"
+VARIANTE_JANELAS = "periodos_vagos"
 CONSTRUTIVO = "fo_gulosa_cpp"
 
 

@@ -28,9 +28,10 @@ _BORDA = Border(
 
 
 _NOME_VARIANTE_JANELAS = {
-    "v1": "Gaps Internos",
+    "periodos_vagos": "Períodos vagos entre aulas do professor",
+    "v1": "Períodos vagos entre aulas do professor",
     "v2": "Aulas Isoladas (todos os dias)",
-    "v3": "Aulas Isoladas (isencao para dia unico)",
+    "v3": "Aulas isoladas do professor (dia com aula única isento)",
 }
 
 
@@ -121,9 +122,10 @@ _DESC_ESTABILIDADE_HORARIO = (
 )
 
 _DESC_JANELAS = {
-    "v1": "[V1] Gaps internos: (periodo_max - periodo_min) - (n_aulas - 1) por dia/professor.",
+    "periodos_vagos": "Cada período vazio entre aulas consecutivas vale 1; dia com uma aula é isento.",
+    "v1": "Períodos vagos: (periodo_max - periodo_min) - (n_aulas - 1) por dia/professor.",
     "v2": "[V2] Aulas isoladas, todos os dias: aula sem vizinha em p-1 ou p+1 gera 1 ponto.",
-    "v3": "[V3] Aulas isoladas com isencao para dia unico: dias com 1 aula nao sao penalizados.",
+    "v3": "Aulas isoladas: sem vizinha em p-1 ou p+1; dia com uma aula é isento.",
 }
 
 _DESC_COMPACTACAO = (
@@ -230,7 +232,8 @@ def _tabela_janelas_professor(ws, linha: int, detalhe: Dict[str, Any], variante:
                     prof,
                     str(dia),
                     ", ".join(str(p) for p in periodos),
-                    str(gaps),
+                    (", ".join(map(str, dados["periodos_vagos"]))
+                     if variante == "periodos_vagos" else str(gaps)),
                     _fmt(float(gaps)),
                 ]
             )
@@ -241,11 +244,13 @@ def _tabela_janelas_professor(ws, linha: int, detalhe: Dict[str, Any], variante:
     var_key = variante.lower()
     nome_var = _NOME_VARIANTE_JANELAS.get(var_key, variante.upper())
     linha = _escrever_titulo(
-        ws, linha, n_cols, f"Janelas de Professor, [{variante.upper()}, {nome_var}]"
+        ws, linha, n_cols, nome_var
     )
     linha = _escrever_descricao(ws, linha, n_cols, _DESC_JANELAS.get(var_key, _DESC_JANELAS["v1"]))
     linha = _escrever_cabecalho(
-        ws, linha, ["Professor", "Dia", "Períodos com Aula", "Janelas (gaps)", "Penalidade"]
+        ws, linha, ["Professor", "Dia", "Períodos com Aula",
+                    "Períodos vagos" if var_key in {"v1", "periodos_vagos"} else "Aulas isoladas",
+                    "Penalidade"]
     )
     _escrever_linha(ws, linha, ["TOTAL", "-", "-", "-", _fmt(total_pen)], total=True)
     linha += 1
@@ -396,7 +401,7 @@ def escrever_aba_analise_fo(
     res: Any,
     pesos_soft: Dict[str, float],
     nome_construtivo: str,
-    variante_janelas: str = "v3",
+    variante_janelas: str = "periodos_vagos",
 ) -> None:
     """
     Preenche a worksheet `ws` com a tabela resumo da FO + tabelas de detalhe
@@ -419,7 +424,7 @@ def escrever_aba_analise_fo(
     n_cols = 5
     titulo_resumo = (
         f"Análise da Função Objetivo, {nome_construtivo.upper()}  "
-        f"(FO = {_fmt(objetivo)} · variante janelas: {variante_janelas.upper()})"
+        f"(FO = {_fmt(objetivo)})"
     )
     linha = _escrever_titulo(ws, linha, n_cols, titulo_resumo)
     linha = _escrever_cabecalho(
@@ -436,7 +441,9 @@ def escrever_aba_analise_fo(
         _escrever_linha(
             ws,
             linha,
-            [comp, _fmt(peso), _fmt(pen), _fmt(custo), _pct(custo, objetivo)],
+            [(_NOME_VARIANTE_JANELAS.get(variante_janelas, comp)
+              if comp == "janelas_professor" else comp),
+             _fmt(peso), _fmt(pen), _fmt(custo), _pct(custo, objetivo)],
             zebra=(i % 2 == 1),
         )
         linha += 1

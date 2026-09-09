@@ -147,7 +147,7 @@ def exportar_excel_horarios(
     res: Any | None = None,
     pesos_soft: Optional[Dict[str, float]] = None,
     nome_construtivo: str = "",
-    variante_janelas: str = "v3",
+    variante_janelas: str = "periodos_vagos",
 ) -> str:
     """
     Gera um arquivo Excel com abas espelhando os PDFs:

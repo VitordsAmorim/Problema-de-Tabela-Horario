@@ -20,7 +20,7 @@ from timetable.expansion.expandir_aulas import expandir_aulas
 from timetable.models.problema import AulaFixa, Curso, Curriculo, Indisponibilidade, Turno
 from timetable.parsing.parser_ctt import load_ctt
 from timetable.solution.operacoes import alocar, desalocar
-from timetable.solution.solucao import Solucao
+from timetable.solution.solucao import Alocacao, Solucao
 from timetable.solver.alns import _custo_insercao_alns, _listar_candidatos_viaveis
 from timetable.solver.moves import tentar_swap_completo
 
@@ -81,7 +81,9 @@ def test_hard_incremental_concorda_com_completo(regra, violar):
     incremental = violacoes_hard(sol, ctx.problema, ctx.aulas[0], periodo, recurso, prof, ctx.cache, False)
     assert sol == antes
     assert len(incremental) == int(violar), incremental
-    alocar(sol, ctx.problema, ctx.aulas[0], periodo, recurso, prof)
+    # Injeta inclusive estados inválidos fora da API defensiva de mutação.
+    # O objetivo aqui é certificar a grade independentemente dos índices.
+    sol.alocacoes[ctx.aulas[0].id_aula] = Alocacao(periodo, recurso, prof)
     # O certificado completo não pode depender dos índices da busca.
     for campo in ("ocupado_recurso", "ocupado_professor", "ocupado_curriculo", "ocupado_curso"):
         getattr(sol, campo).clear()
@@ -211,9 +213,9 @@ CASOS_SOFT = [
     ("janelas_professor", [(0, 0)], None, 0),
     ("janelas_professor", [(0, 0), (0, 1)], None, 0),
     ("janelas_professor", [(0, 0), (0, 1), (0, 3)], None, 1),
-    ("janelas_professor", [(0, 0), (0, 2)], None, 2),
-    ("janelas_professor", [(0, 0), (0, 5)], None, 2),
-    ("janelas_professor", [(0, 0), (0, 1), (0, 4), (0, 5)], None, 0),
+    ("janelas_professor", [(0, 0), (0, 2)], None, 1),
+    ("janelas_professor", [(0, 0), (0, 5)], None, 4),
+    ("janelas_professor", [(0, 0), (0, 1), (0, 4), (0, 5)], None, 2),
     ("janelas_professor", [(0, 5), (1, 0)], None, 0),
     ("compactacao_curriculo", [(0, 0), (0, 1)], None, 0),
     ("compactacao_curriculo", [(0, 0)], None, 1),
@@ -283,21 +285,21 @@ def test_seis_componentes_com_pesos_distintos_e_delta_misto():
     ctx.avaliador.pesos_soft = pesos
     sol = Solucao(); inserir(ctx, sol)
     inserir(ctx, sol, aula=1, h=2, sala="r2")
-    # Antes: sala=1, horário=1, isolamento=2, compactação=2,
-    # optativa=1, sobrecarga=0 -> 2+3+10+14+11 = 40.
+    # Antes: sala=1, horário=1, período vago=1 (h=1), compactação=2,
+    # optativa=1, sobrecarga=0 -> 2+3+5+14+11 = 35.
     base = ctx.avaliador.avaliar(sol)
-    assert base.objetivo == 40
+    assert base.objetivo == 35
     original = copy.deepcopy(sol)
     op = Timeslot(Periodo(0, 5), Recurso("SALA", "r2", 50))
     delta = _custo_insercao_alns(
         sol=sol, problema=ctx.problema, aula=ctx.aulas[2], op=op,
-        professor="PA", avaliador=ctx.avaliador, objetivo_base=40,
+        professor="PA", avaliador=ctx.avaliador, objetivo_base=35,
     )
-    assert delta == 39
+    assert delta == 44
     assert sol == original
     inserir(ctx, sol, aula=2, h=5, sala="r2")
     final = ctx.avaliador.avaliar(sol)
-    # Depois: 2 salas, 3 horários distintos, 3 isoladas, 2 optativas
+    # Depois: 2 salas, 3 horários distintos, 3 vagos (1, 3, 4), 2 optativas
     # fora do turno e uma dupla jornada -> 2+6+15+21+22+13 = 79.
     assert final.hard_ok
     assert final.soft_penalidades == dict(zip(SOFTS, (1, 2, 3, 3, 2, 1)))
@@ -310,7 +312,7 @@ def test_seis_componentes_com_pesos_distintos_e_delta_misto():
     ("estabilidade_sala", [(0, 0), (1, 0)], ["r", "r2"], 0, 1),
     ("estabilidade_horario", [(0, 0), (1, 1)], None, 0, 1),
     ("janelas_professor", [(0, 0), (0, 1), (0, 3)], None, 0, 1),
-    ("janelas_professor", [(0, 0), (0, 2), (0, 1)], None, 2, 0),
+    ("janelas_professor", [(0, 0), (0, 2), (0, 1)], None, 1, 0),
     ("compactacao_curriculo", [(0, 0), (0, 1)], None, 1, 0),
     ("optativas_turno", [(0, 2)], None, 0, 1),
     ("sobrecarga_professor", [(0, 0), (0, 5)], None, 0, 1),

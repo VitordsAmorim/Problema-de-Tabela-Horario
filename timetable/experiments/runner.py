@@ -29,7 +29,7 @@ from timetable.utils.config_snapshot import criar_config_snapshot
 @dataclass(frozen=True)
 class ExperimentConfig:
     etapa: str = "alns"
-    variantes_janelas: list[str] = field(default_factory=lambda: ["v3"])
+    variantes_janelas: list[str] = field(default_factory=lambda: ["periodos_vagos"])
     parametros_alns: dict = field(default_factory=dict)
     parametros_explosao: dict = field(default_factory=lambda: dict(PARAMETROS_EXPLOSAO))
     dir_construtivos: str | None = None
@@ -40,8 +40,8 @@ class ExperimentConfig:
 def run_instance(
     *, caminho_instancia, run_id, args, raiz, seed_utilizada, construtivos_a_executar, config
 ):
-    if config.variantes_janelas != ["v3"]:
-        raise ValueError("Produção utiliza apenas a variante v3.")
+    if config.variantes_janelas != ["periodos_vagos"]:
+        raise ValueError("Produção utiliza apenas a variante periodos_vagos.")
     if config.etapa not in ("construir", "alns"):
         raise ValueError("Etapa deve ser construir ou alns.")
     inicio = time.perf_counter()
@@ -50,7 +50,7 @@ def run_instance(
         file=sys.stderr,
         flush=True,
     )
-    ctx = montar_contexto(caminho_instancia, variante_janelas="v3",
+    ctx = montar_contexto(caminho_instancia, variante_janelas="periodos_vagos",
                            perfil_pesos=config.perfil_pesos)
     inicial = (
         Path(config.solucao_inicial)
@@ -137,7 +137,7 @@ def run_instance(
         raiz=Path(raiz),
         instancias=[Path(caminho_instancia)],
         construtivos_a_executar=[],
-        cli_constants={"etapa": "alns", "variante_janelas": "v3"},
+        cli_constants={"etapa": "alns", "variante_janelas": "periodos_vagos"},
         solver_params=params,
         pesos_soft=ctx.pesos_soft,
         extra={"perfil_pesos": ctx.perfil_pesos},

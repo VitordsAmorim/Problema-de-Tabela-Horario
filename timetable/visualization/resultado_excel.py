@@ -2,7 +2,7 @@
 from dataclasses import asdict
 from pathlib import Path
 
-from timetable.experiments.artefatos import restaurar_solucao, sha256_arquivo
+from timetable.experiments.artefatos import assinatura_modelo, restaurar_solucao, sha256_arquivo
 from timetable.experiments.pipeline import montar_contexto
 from timetable.visualization.export_pipeline import exportar_excel_horarios
 
@@ -13,6 +13,8 @@ def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
     destino = Path(diretorio) / f"{instancia.stem}.xlsx"
     if destino.exists():
         raise FileExistsError(f"Excel já existe; use outra pasta: {destino}")
+    if resultado.get("construcao", {}).get("modelo_sha256") != assinatura_modelo():
+        raise ValueError("Modelo diferente do registro; exporte com os fontes congelados da campanha.")
     if sha256_arquivo(instancia) != resultado["instancia_sha256"]:
         raise ValueError("A instância mudou desde a execução; não exportar outra grade.")
     perfil = resultado["configuracao"]["extra"]["perfil_pesos"]

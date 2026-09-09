@@ -47,7 +47,7 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
             "data/instances/toy_UFES.ctt",
         ],
         # Antiga VARIANTES_JANELAS (v1/v2 arquivadas em legacy/).
-        "variantes_janelas": ["v3"],
+        "variantes_janelas": ["periodos_vagos"],
         "etapa": "alns",
         "dir_construtivos": "outputs/construtivos",
     },
@@ -178,6 +178,11 @@ def carregar_config_experimento(caminho: Optional[Path]) -> Dict[str, Any]:
     config["parametros"] = parametros
     config["origem"] = str(caminho) if caminho is not None else None
     config["overrides_parametros"] = copy.deepcopy(overrides_param)
+    if config["execucao"]["variantes_janelas"] != ["periodos_vagos"]:
+        raise ValueError(
+            "Produção usa variantes_janelas = ['periodos_vagos']. "
+            "As variantes numeradas são históricas; não reutilize iniciais/campanhas antigas."
+        )
     if config["alns"] != {"executar": True, "variante": "proposto", "modo": "unico"}:
         raise ValueError(
             "Use apenas ALNS proposto, modo unico; para gerar iniciais use etapa=construir."

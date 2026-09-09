@@ -174,3 +174,10 @@ outputs/comparacoes/
 outputs/campanhas/
 outputs/arquivo/
 to_delete/campanhas/
+
+# Preparacao e evidencias locais da revisao de 09/09/2026.
+outputs/construtivos_periodos_vagos_*/
+outputs/periodos_vagos_*/
+outputs/revisao_contratos_*/
+outputs/verificacao_docs_*/
+outputs/verificacao_venv_*/

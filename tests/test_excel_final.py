@@ -41,6 +41,10 @@ def test_cli_excel_final_unico(tmp_path, monkeypatch):
     wb.close()
     with pytest.raises(FileExistsError):
         exportar_resultado_excel(r, excel)
+    # FOs podem coincidir entre fórmulas distintas; igualdade numérica não basta.
+    r["construcao"]["modelo_sha256"] = "modelo_antigo"
+    with pytest.raises(ValueError, match="Modelo diferente"):
+        exportar_resultado_excel(r, tmp_path / "outro_excel")
 
 
 def test_excel_nao_permitido_na_construcao():

@@ -2,7 +2,7 @@
 timetable.evaluation.janelas_professor (v1)
 ===========================================
 
-Soft de janelas (intervalos vazios) na agenda do professor - variante v1.
+Períodos vagos entre aulas do professor (identificador histórico v1).
 
 Definicao: penaliza, por dia, a quantidade de buracos entre a primeira
 e a ultima aula do professor. Formalmente: gaps = span_dia - qtd_aulas_dia.
@@ -21,7 +21,7 @@ from timetable.solution.solucao import Solucao
 from timetable.evaluation.components import SoftResult
 
 
-def janelas_professor(
+def periodos_vagos_professor(
     sol: Solucao,
     aula_por_id: Dict[str, Aula],
     dias: int,
@@ -90,3 +90,7 @@ def janelas_professor(
         penalidade=float(penalidade_total),
         breakdown=detalhe,
     )
+
+
+# Preserva importações históricas. Esta métrica não participa da FO de produção.
+janelas_professor = periodos_vagos_professor

@@ -71,7 +71,7 @@ class ContextoPipeline:
 def montar_contexto(
     caminho_instancia: Path | str,
     *,
-    variante_janelas: str = "v3",
+    variante_janelas: str = "periodos_vagos",
     pesos_soft: Optional[Dict[str, float]] = None,
     debug: bool = False,
     perfil_pesos: Optional[dict] = None,
@@ -84,7 +84,7 @@ def montar_contexto(
     caminho_instancia : Path | str
         Caminho do arquivo ``.ctt``/``.txt`` da instancia.
     variante_janelas : str
-        Variante da soft ``janelas_professor`` (producao usa apenas "v3").
+        Variante da soft ``janelas_professor`` (producao usa apenas "periodos_vagos").
     pesos_soft : dict[str, float], optional
         Pesos das soft constraints. ``None`` (default) = usa os pesos
         do perfil obrigatório config/pesos_soft.toml. A instância é só registro.

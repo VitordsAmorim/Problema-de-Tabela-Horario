@@ -36,6 +36,14 @@ def validar_instancia(p: Problema) -> None:
     for t in p.turnos.values():
         if not 0 <= t.periodo_inicio <= t.periodo_fim < p.horarios_por_dia:
             raise ValueError(f"Turno {t.nome}: intervalo inválido ou fora do horizonte.")
+    turnos = sorted(p.turnos.values(), key=lambda t: (t.periodo_inicio, t.nome))
+    for anterior, atual in zip(turnos, turnos[1:]):
+        if atual.periodo_inicio <= anterior.periodo_fim:
+            raise ValueError(
+                f"Turnos sobrepostos: {anterior.nome} e {atual.nome}, "
+                f"períodos {atual.periodo_inicio}.."
+                f"{min(anterior.periodo_fim, atual.periodo_fim)}."
+            )
     for c in p.curriculos.values():
         duplicados = [cod for cod, n in Counter(c.codigos_cursos).items() if n > 1]
         if duplicados:

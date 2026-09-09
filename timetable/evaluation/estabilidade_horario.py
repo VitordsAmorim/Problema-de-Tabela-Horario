@@ -53,7 +53,9 @@ def estabilidade_horario(sol: Solucao, aula_por_id: Dict[str, Aula]) -> SoftResu
             continue
 
         cont = Counter(periodos)
-        periodo_modal, freq_modal = cont.most_common(1)[0]
+        freq_modal = max(cont.values())
+        # Desempate de apresentação; a penalidade depende somente da frequência.
+        periodo_modal = min(h for h, n in cont.items() if n == freq_modal)
 
         n = len(periodos)
         pen = n - freq_modal  # >= 0

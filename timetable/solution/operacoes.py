@@ -7,6 +7,16 @@ from timetable.domain.recursos import Recurso
 from timetable.solution.solucao import Solucao, Alocacao
 
 
+def _chaves_ocupacao(aula: Aula, t: int, recurso: Recurso, professor: str):
+    """Chaves afetadas pela operação, incluindo cada currículo uma única vez."""
+    return [
+        ("ocupado_recurso", (t, recurso.codigo)),
+        ("ocupado_professor", (t, professor)),
+        ("ocupado_curso", (t, aula.codigo_curso)),
+        *(("ocupado_curriculo", (t, cur)) for cur in dict.fromkeys(aula.curriculos)),
+    ]
+
+
 def pode_alocar(
     sol: Solucao,
     problema: Problema,
@@ -25,6 +35,7 @@ def pode_alocar(
     As verificações realizadas neste nível são:
         - O recurso não pode estar ocupado no mesmo periodo;
         - O professor não pode estar ocupado no mesmo periodo;
+        - A disciplina não pode estar ocupada no mesmo periodo;
         - Nenhum currículo da aula pode estar ocupado no mesmo periodo.
 
     Não são verificadas aqui:
@@ -64,20 +75,10 @@ def pode_alocar(
     """
     t = periodo.id_global(problema.horarios_por_dia)
 
-    # 1) conflito de recurso
-    if (t, recurso.codigo) in sol.ocupado_recurso:
-        return False
-
-    # 2) conflito de professor
-    if (t, professor) in sol.ocupado_professor:
-        return False
-
-    # 3) conflito de currículos
-    for cur in aula.curriculos:
-        if (t, cur) in sol.ocupado_curriculo:
-            return False
-
-    return True
+    return aula.id_aula not in sol.alocacoes and all(
+        chave not in getattr(sol, campo)
+        for campo, chave in _chaves_ocupacao(aula, t, recurso, professor)
+    )
 
 
 def alocar(
@@ -117,27 +118,30 @@ def alocar(
         None.
 
     Notes:
-        - A função não realiza nenhuma verificação de consistência.
-        - A atualização é feita de forma incremental, assumindo que a
-          solução está em um estado válido antes da chamada.
+        - Verifica todas as ocupações antes de escrever: conflitos geram
+          ValueError sem alterações parciais. As demais regras locais continuam
+          sendo responsabilidade da checagem HARD anterior à chamada.
     """
     t = periodo.id_global(problema.horarios_por_dia)
 
     if aula.id_aula in sol.alocacoes:
         raise ValueError(f"Aula já alocada: {aula.id_aula}; remova antes de realocar.")
+    chaves = _chaves_ocupacao(aula, t, recurso, professor)
+    for campo, chave in chaves:
+        indice = getattr(sol, campo)
+        if chave in indice:
+            raise ValueError(
+                f"Conflito em {campo}{chave}: pertence a {indice[chave]}, "
+                f"não pode receber {aula.id_aula}."
+            )
     sol.alocacoes[aula.id_aula] = Alocacao(
         periodo=periodo,
         recurso=recurso,
         professor=professor,
     )
 
-    sol.ocupado_recurso[(t, recurso.codigo)] = aula.id_aula
-    sol.ocupado_professor[(t, professor)] = aula.id_aula
-    if hasattr(sol, "ocupado_curso"):
-        sol.ocupado_curso[(t, aula.codigo_curso)] = aula.id_aula
-
-    for cur in aula.curriculos:
-        sol.ocupado_curriculo[(t, cur)] = aula.id_aula
+    for campo, chave in chaves:
+        getattr(sol, campo)[chave] = aula.id_aula
 
 
 def desalocar(sol: Solucao, problema: Problema, aula: Aula) -> None:
@@ -161,19 +165,24 @@ def desalocar(sol: Solucao, problema: Problema, aula: Aula) -> None:
     Notes:
         - Esta função é essencial para algoritmos com backtracking,
           busca local ou metaheurísticas.
-        - A limpeza dos índices é feita de forma segura, utilizando
-          `pop(..., None)` para evitar exceções.
+        - Verifica a propriedade de todas as chaves antes de remover qualquer
+          dado. Índice ausente ou pertencente a outra aula gera ValueError,
+          preservando o estado para diagnóstico.
     """
-    al = sol.alocacoes.pop(aula.id_aula, None)
+    al = sol.alocacoes.get(aula.id_aula)
     if al is None:
         return
 
     t = al.periodo.id_global(problema.horarios_por_dia)
 
-    sol.ocupado_recurso.pop((t, al.recurso.codigo), None)
-    sol.ocupado_professor.pop((t, al.professor), None)
-    if hasattr(sol, "ocupado_curso"):
-        sol.ocupado_curso.pop((t, aula.codigo_curso), None)
-
-    for cur in aula.curriculos:
-        sol.ocupado_curriculo.pop((t, cur), None)
+    chaves = _chaves_ocupacao(aula, t, al.recurso, al.professor)
+    for campo, chave in chaves:
+        dono = getattr(sol, campo).get(chave)
+        if dono != aula.id_aula:
+            raise ValueError(
+                f"Índice inconsistente em {campo}{chave}: esperado {aula.id_aula}, "
+                f"encontrado {dono!r}."
+            )
+    del sol.alocacoes[aula.id_aula]
+    for campo, chave in chaves:
+        del getattr(sol, campo)[chave]

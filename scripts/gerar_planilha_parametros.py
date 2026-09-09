@@ -395,7 +395,7 @@ SO_ASSINATURA = [
 # Fixo fora do PARAMETROS_ALNS.
 FORA_DO_DICIONARIO = [
     ("Construtivo", "fo_gulosa_cpp", "CONSTRUTIVO_PADRAO, target_runner.py; --construtivo nos wrappers", "O objeto da sintonia e o ALNS, nao o construtivo. Toda avaliacao parte da mesma solucao inicial para que a comparacao seja sobre os parametros."),
-    ("Variante de janelas", "v3", "VARIANTE_JANELAS, target_runner.py", ""),
+    ("Variante de janelas", "periodos_vagos", "VARIANTE_JANELAS, target_runner.py", ""),
     ("Explosao (construtivo)", "ativada, profundidade ilimitada, fator_limite = 0,5", "PARAMETROS_EXPLOSAO, config.py", ""),
     ("Portfolio de operadores", "16 destrutivos, 11 reparos", "alns_destroy_ops.py, REPAIR_OPERATOR_STATES", "NAO e parametro do irace: cortar operador nao reduz o espaco de busca. Mas e o que decide se a selecao reativa opera (ver a aba Selecao reativa)."),
     ("rng", "um unico random.Random(seed) alimenta construtivo E ALNS", "target_runner.py", ""),
