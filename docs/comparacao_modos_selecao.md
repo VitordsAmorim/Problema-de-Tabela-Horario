@@ -37,7 +37,7 @@ responde "a forma reativa de adaptar é melhor que a forma clássica?".
 | Item | Definição |
 |---|---|
 | Fator | modo de seleção ∈ {`selecao_reativa`, `roleta_pesos`, `uniforme`} |
-| Instâncias | as 5 do COMP-UFES: toy_UFES, ALG_20232, ALG_20241, VIX_20232, VIX_20241 (CC_20262 fora, instância ainda em construção) |
+| Instâncias | as 5 do COMP-UFES: toy_UFES, ALG_20232, ALG_20241, VIX_20232, VIX_20241 (VIX_20262 fora, instância ainda em construção) |
 | Sementes | ≥ 10 por (modo × instância), **as mesmas** nos três modos; registrar cada seed |
 | Orçamento | **mesmo `tempo_max_s` para os três**, definido no valor oficial (ver §4), não comparar sob tempos diferentes |
 | Demais parâmetros | idênticos entre os modos, salvo `selecao_reativa_b` / `selecao_reativa_delta`, que só existem no modo reativo |

@@ -25,6 +25,9 @@ build/
 dist/
 .python-version
 
+# Dependências JavaScript instaladas localmente ou em pastas de validação.
+node_modules/
+
 # ---------- Ferramentas de qualidade ----------
 .mypy_cache/
 .pytest_cache/
@@ -149,3 +152,20 @@ legacy/**/bin/
 *.bkp_*
 *.bak
 *.orig
+
+# ---------- Campanhas de 2026-09-08 (geradas por execucao) ----------
+# Triagem de ablacao e baseline: 200 MB em outputs/ablacao_BRISINGR-* (706
+# arquivos) e 18 MB em outputs/baseline_* (208 arquivos). Cada pasta carrega
+# fontes.zip, uma copia completa de fontes/ e as execucoes por rodada, todas
+# reconstrutiveis a partir do manifesto. A evidencia curada (manifesto.json,
+# resumo.csv/json, rodadas.csv/json, dependencias.txt) entra com `git add -f`.
+outputs/ablacao_*/
+outputs/baseline_*/
+outputs/construtivos_fixas_BRISINGR-*/
+# Estudo completo por semente dentro das pastas de validacao (6,3 MB).
+outputs/validacao_*/estudo_seed42/
+
+# Comparacoes UFES vs ALNS: geradas por execucao (3,3 MB so no .ndjson de
+# inspecao do xlsx, mais os PNG de preview). Reconstrutiveis pelo JSON da
+# execucao correspondente.
+outputs/comparacoes/

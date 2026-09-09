@@ -1,5 +1,13 @@
 # Tabela-horário universitária — COMP-UFES
 
+> **Pesos unificados — 08/09/2026:** todas as execuções, inclusive Toy, usam
+> `config/pesos_soft.toml`: sala=5, horário=5, janelas=50, compactação=100,
+> optativas=100 e sobrecarga=1000. Os TXT/CTT contêm registros informativos.
+> Perfil ausente/incompleto/duplicado/inválido é erro. Iniciais da política
+> anterior não são reutilizáveis; o diretório atual é
+> `outputs/construtivos_pesos_unificados_20260908`.
+> Ver [migração e pendências](docs/PESOS_UNIFICADOS_20260908.md).
+
 Projeto de dissertação com construção de soluções e ALNS com seleção reativa.
 A produção utiliza apenas o ALNS proposto. Tabu, busca local, Ruin & Recreate e
 ALNS-SBPO estão preservados em [legacy/solvers](legacy/solvers).
@@ -174,3 +182,11 @@ estudos desta atualização estão descritos em `docs/ATUALIZACAO_20260908.md`.
 As iniciais compatíveis desta revisão já foram preparadas em
 `outputs/construtivos_20260908`; o caminho é definido em `config/experimento.toml`
 e compartilhado pelo target-runner. `outputs/construtivos` foi mantido intacto.
+
+## Atualização: aulas fixas e ablação
+
+Fixas sem sala explícita podem trocar de sala no ALNS, preservando período
+e docente inicial. Salas explicitamente indicadas continuam obrigatórias.
+Para esta versão, gere iniciais compatíveis em uma pasta nova e use
+`--dir-construtivos`; preserve as pastas das campanhas anteriores.
+Veja [regras, testes e comandos de ablação no treino](docs/FIXAS_E_ABLACAO_20260908.md).

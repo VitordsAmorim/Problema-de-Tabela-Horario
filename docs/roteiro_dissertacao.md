@@ -58,7 +58,7 @@ Boa parte da infraestrutura já existe (não precisa reconstruir):
 - **Instâncias no padrão ITC:** 4 reais no experimento, `ALG_20232` e `VIX_20232` de
   2023/2 (treino) contra `ALG_20241` e `VIX_20241` de 2024/1 (teste), separação temporal;
   mais a `toy_UFES`, sintética, que serve só ao smoke test. Fora do experimento:
-  `ALG_20261`, inviável, e `CC_20262`, sem salas nem laboratórios informados.
+  `ALG_20261`, inviável, e `VIX_20262`, sem salas nem laboratórios informados.
 - **ALNS proposto** (`timetable/solver/alns.py`): 16 destruições + 11 reparos,
   aceitação SA com cronograma derivado da razão de declínio (decisão D9), seleção reativa de
   operadores, critério de parada híbrido. O esquema de pesos de Ropke e Pisinger segue no

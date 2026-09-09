@@ -55,7 +55,7 @@ Programa de Pós-Graduação em Informática, UFES
 
 ---
 
-## 2. Departamento de Informática: instância `CC_20262`
+## 2. Departamento de Informática: instância `VIX_20262`
 
 **Assunto sugerido:** Salas e laboratórios da oferta de Ciência da Computação, 2026/2
 
@@ -127,8 +127,8 @@ Programa de Pós-Graduação em Informática, UFES
 retirou do conjunto de teste por inviabilidade medida, com 1e12 em três sementes de 20 minutos.
 Se a inviabilidade vier de um dos três pontos acima, ela volta ao conjunto.
 
-**`CC_20262`:** preencher `SALAS_UFES` e `LABS_UFES` em
+**`VIX_20262`:** preencher `SALAS_UFES` e `LABS_UFES` em
 `scripts/gerar_instancia_cc_20262.py`, mais `DISCIPLINAS_LABORATORIO`, e regerar. O
 `scripts/validar_instancia_cc_20262.py` confirma se a grade praticada continua sendo solução
-viável. O teste `test_parse_instancia[CC_20262.txt]` está marcado como `xfail` e deve voltar a
+viável. O teste `test_parse_instancia[VIX_20262.txt]` está marcado como `xfail` e deve voltar a
 passar, então a suíte acusa sozinha quando o dado chegar.

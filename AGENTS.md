@@ -41,8 +41,11 @@ Nunca admitir na solução final:
 - violação de indisponibilidade da disciplina ou fixação de período/sala;
 - horário fora da união dos turnos dos vínculos obrigatórios.
 
+Aula fixa preserva horário e professor da inicial; sala explícita também é
+obrigatória. Sem sala explícita, o ALNS pode trocar apenas o recurso admissível.
 Vínculos optativos também participam dos conflitos curriculares.
 O ALNS pode explorar estados parciais, mas deve preservar a melhor factível.
+min_dias_trabalho é apenas metadado por decisão do autor; não impor mínimo de dias.
 FO suave baixa não comprova factibilidade; aulas faltantes são registradas
 separadamente. Não alterar a semântica das restrições sem decisão explícita.
 
@@ -51,6 +54,11 @@ Seguir o estilo existente: snake_case, anotações de tipo e linhas de até
 100 caracteres. Preferir checagens e avaliações canônicas a duplicações.
 Preservar trabalhos existentes. Mover arquivos retirados para `legacy/`
 ou `to_delete/`, em vez de apagá-los definitivamente.
+
+## Pesos
+Fonte operacional obrigatória: config/pesos_soft.toml, seis nomes explícitos.
+TXT/CTT mantêm pesos somente para registro. Não preencher ausências com padrões.
+Congelar conteúdo e hash por campanha; mudanças valem para campanhas novas.
 
 ## Reprodutibilidade
 Preservar e registrar sementes da construção e do ALNS, PYTHONHASHSEED,

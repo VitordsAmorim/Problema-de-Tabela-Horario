@@ -87,7 +87,7 @@ seja aceita, exige uma interpretação sem falso conflito. Nenhum dos dois foi
 marcado como `xfail`, ignorado ou modificado para aceitar o defeito. Por isso
 o comando termina com código de saída 1 até a correção do código de produção.
 
-A marca `xfail` restante já existia para `CC_20262.txt`, sem recursos cadastrados.
+A marca `xfail` restante já existia para `VIX_20262.txt`, sem recursos cadastrados.
 Ela foi preservada.
 
 Registros completos:

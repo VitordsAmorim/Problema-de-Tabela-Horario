@@ -1,0 +1,27 @@
+{
+  "fontes_campanha_usuario_intactas": true,
+  "arquivos_conferidos": 107,
+  "toy": {
+    "fo_antes": 6.0,
+    "fo_depois": 5.0,
+    "penalidades_antes": {
+      "estabilidade_sala": 0.0,
+      "janelas_professor": 0.0,
+      "estabilidade_horario": 6.0,
+      "compactacao_curriculo": 0.0,
+      "optativas_turno": 0.0,
+      "sobrecarga_professor": 0.0
+    },
+    "penalidades_depois": {
+      "estabilidade_sala": 0.0,
+      "janelas_professor": 0.0,
+      "estabilidade_horario": 5.0,
+      "compactacao_curriculo": 0.0,
+      "optativas_turno": 0.0,
+      "sobrecarga_professor": 0.0
+    },
+    "aulas_alteradas": 11,
+    "fixacoes_preservadas": true,
+    "iteracoes": 740
+  }
+}

@@ -40,3 +40,6 @@ tuning/irace/target-runner text eol=lf
 *.py     diff=python
 *.md     diff=markdown
 *.tex    diff=tex
+
+# Relatorios JUnit sao evidencias brutas; nao alterar o texto capturado.
+outputs/validacao_*/*.xml -whitespace

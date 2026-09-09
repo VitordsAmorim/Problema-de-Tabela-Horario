@@ -1,0 +1,153 @@
+{
+  "perfil": {
+    "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\config\\pesos_soft.toml",
+    "sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+    "conteudo": "# 2026-09-08: pesos aprovados pelo autor para todas as instâncias, inclusive Toy.\n# Fonte única operacional. PESOS/PESOS_SOFT nos TXT/CTT são registros históricos.\n[pesos_soft]\nestabilidade_sala = 5\nestabilidade_horario = 5\njanelas_professor = 50\ncompactacao_curriculo = 100\noptativas_turno = 100\nsobrecarga_professor = 1000\n",
+    "pesos_soft": {
+      "estabilidade_sala": 5.0,
+      "estabilidade_horario": 5.0,
+      "janelas_professor": 50.0,
+      "compactacao_curriculo": 100.0,
+      "optativas_turno": 100.0,
+      "sobrecarga_professor": 1000.0
+    }
+  },
+  "rodadas_revalidadas": [
+    {
+      "instancia": "ALG_20232",
+      "seed": 42,
+      "iteracoes": 740,
+      "fo_inicial": 1635.0,
+      "fo_final": 1275.0,
+      "hard_violacoes": 0,
+      "custos_antes": {
+        "estabilidade_sala": 20.0,
+        "janelas_professor": 300.0,
+        "estabilidade_horario": 115.0,
+        "compactacao_curriculo": 200.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 1000.0
+      },
+      "custos_depois": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 200.0,
+        "estabilidade_horario": 75.0,
+        "compactacao_curriculo": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 1000.0
+      },
+      "aulas_alteradas": 61,
+      "tempo_alns_s": 170.26441669999622,
+      "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\validacao_pesos_unificados_20260908\\estudo_seed42\\outputs\\execucoes\\ALG_20232\\seed42_iters740_incremental.json"
+    },
+    {
+      "instancia": "ALG_20241",
+      "seed": 42,
+      "iteracoes": 740,
+      "fo_inicial": 400.0,
+      "fo_final": 125.0,
+      "hard_violacoes": 0,
+      "custos_antes": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 100.0,
+        "estabilidade_horario": 100.0,
+        "compactacao_curriculo": 200.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "custos_depois": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 25.0,
+        "compactacao_curriculo": 100.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "aulas_alteradas": 60,
+      "tempo_alns_s": 114.78519199998118,
+      "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\validacao_pesos_unificados_20260908\\estudo_seed42\\outputs\\execucoes\\ALG_20241\\seed42_iters740_incremental.json"
+    },
+    {
+      "instancia": "VIX_20232",
+      "seed": 42,
+      "iteracoes": 740,
+      "fo_inicial": 565.0,
+      "fo_final": 135.0,
+      "hard_violacoes": 0,
+      "custos_antes": {
+        "estabilidade_sala": 5.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 60.0,
+        "compactacao_curriculo": 500.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "custos_depois": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 35.0,
+        "compactacao_curriculo": 100.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "aulas_alteradas": 40,
+      "tempo_alns_s": 207.27468699985184,
+      "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\validacao_pesos_unificados_20260908\\estudo_seed42\\outputs\\execucoes\\VIX_20232\\seed42_iters740_incremental.json"
+    },
+    {
+      "instancia": "VIX_20241",
+      "seed": 42,
+      "iteracoes": 740,
+      "fo_inicial": 235.0,
+      "fo_final": 35.0,
+      "hard_violacoes": 0,
+      "custos_antes": {
+        "estabilidade_sala": 20.0,
+        "janelas_professor": 50.0,
+        "estabilidade_horario": 65.0,
+        "compactacao_curriculo": 100.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "custos_depois": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 35.0,
+        "compactacao_curriculo": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "aulas_alteradas": 58,
+      "tempo_alns_s": 171.92605330003425,
+      "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\validacao_pesos_unificados_20260908\\estudo_seed42\\outputs\\execucoes\\VIX_20241\\seed42_iters740_incremental.json"
+    },
+    {
+      "instancia": "toy_UFES",
+      "seed": 42,
+      "iteracoes": 740,
+      "fo_inicial": 350.0,
+      "fo_final": 35.0,
+      "hard_violacoes": 0,
+      "custos_antes": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 100.0,
+        "estabilidade_horario": 50.0,
+        "compactacao_curriculo": 200.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "custos_depois": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 35.0,
+        "compactacao_curriculo": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "aulas_alteradas": 12,
+      "tempo_alns_s": 10.783954000100493,
+      "arquivo": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\execucoes\\toy_UFES\\20260908_162404_327686_seed42.json"
+    }
+  ],
+  "limite": "Uma semente; validação da migração, não experimento definitivo."
+}

@@ -36,7 +36,7 @@ do RNG, temperatura e distribuições. O teto de tempo é verificado entre itera
   de interrupção durante a cópia. Os quatro testes de interrupção passaram depois.
 - Instalação nova em `outputs/ambientes/validacao_20260908`, a partir do lock e
   `pip install --no-deps -e .`: **234 aprovados, 1 xfail**; `pip check` sem problemas.
-- O xfail é exclusivamente `CC_20262.txt`, sem salas/laboratórios; é uma pendência
+- O xfail é exclusivamente `VIX_20262.txt`, sem salas/laboratórios; é uma pendência
   institucional preservada, não um teste desabilitado para esconder regressão.
 - A primeira coleta de testes teve uma importação incorreta no teste novo;
   foi corrigida para `timetable.models.problema`. O log da falha foi preservado.
