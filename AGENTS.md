@@ -16,17 +16,28 @@ Priorizar correção do modelo, rastreabilidade e validade experimental.
 - `outputs/`: resultados; `legacy/`: implementações arquivadas.
 
 ## Comandos — PowerShell, na raiz
-Usar Python 3.11, versão validada; o pacote declara Python >=3.10.
+Usar Python 3.11.9, a versão do experimento. O pacote declara `requires-python`
+>=3.11 desde 09/09/2026: a trajetória do ALNS não é invariante entre 3.10 e 3.11
+(Toy, semente 42, 740 iterações: FO 35 em 3.11 e 25 em 3.10). Não misture
+registros de versões diferentes na mesma análise.
 
-    py -3.11 -m venv .venv
-    .\.venv\Scripts\Activate.ps1
-    python -m pip install -r requirements-lock.txt
-    python -m pip install --no-deps -e .
+Não use `py -3.11`: o launcher não existe nesta máquina, porque o 3.11.9 aqui é
+o build da Microsoft Store. Resolva o interpretador pelo caminho.
+
+    $py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe"
+    & $py311 -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+    .\.venv\Scripts\python.exe -m pip install --no-deps -e .
     $env:PYTHONHASHSEED = "0"
-    python -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42
-    python -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42
-    python scripts/gerar_planilha_parametros.py
-    python -m pytest -q
+    .\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42
+    .\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42
+    .\.venv\Scripts\python.exe scripts/gerar_planilha_parametros.py
+    .\.venv\Scripts\python.exe -m pytest -q
+
+Instale do `requirements-lock.txt`, nunca do `requirements.txt`, que lista só as
+diretas com `>=`. Chamar o `python.exe` da `.venv` pelo caminho, em vez de
+ativar, não depende da política de execução do PowerShell e deixa registrado qual
+interpretador rodou.
 
 O ALNS exige uma construção salva compatível. Não reconstruir implicitamente.
 

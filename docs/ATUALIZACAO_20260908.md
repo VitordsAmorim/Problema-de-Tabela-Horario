@@ -1,5 +1,10 @@
 # Correções e avaliação — 08/09/2026
 
+> **Registro datado de 08/09/2026. Não atualizar.** Os números aqui descrevem
+> aquele momento, inclusive a contagem de testes (234) e a suíte de então.
+> Estado atual: [README](../README.md) e [EXECUCAO_WINDOWS](EXECUCAO_WINDOWS.md);
+> pendências em [PENDENCIAS](PENDENCIAS.md).
+
 Escopo autorizado: itens 1–7, 9 e 10. Dados e decisões institucionais (8),
 ablação/expansão do portfólio e manutenção ampliada (11) permanecem excluídos.
 Nenhuma instância ou peso suave foi alterado.

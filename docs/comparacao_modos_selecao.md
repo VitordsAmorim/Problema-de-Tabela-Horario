@@ -92,5 +92,5 @@ campanha atual. Retomar o comparativo exige recolocá-los no cenário do modo
 
 Item `[ALTA]` de `docs/PENDENCIAS.md` §1 e da lista de próximos passos de
 `docs/alns.md`; nasceu em `docs/guias/selecao_reativa_operadores.md`
-("Próximos passos", item 2) e em `docs/CONTINUACAO_PROJETO.md` §5.
+("Próximos passos", item 2) e em `docs/historico/CONTINUACAO_PROJETO.md` §5 (arquivado em 09/09/2026).
 Rebaixado a **adiado** por decisão de escopo em 2026-08-13.

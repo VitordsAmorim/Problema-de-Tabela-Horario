@@ -1,5 +1,16 @@
 # Modelagem de Banco de Dados do Projeto
 
+> **Retirado em 09/09/2026, movido de `docs/` para `to_delete/`, por decisão do
+> autor.** Motivo: 809 linhas de preparação para uma persistência futura em banco
+> que não entra na dissertação nem no artigo. O solver resolve tudo em memória e
+> os registros canônicos são os JSON de `outputs/execucoes/`. O conteúdo fica
+> preservado aqui, sem exclusão definitiva, conforme a regra do `AGENTS.md`.
+> Nada no código referenciava este documento; verificado com `git grep` antes de
+> mover.
+>
+> Se a persistência voltar à pauta, este é o ponto de partida, e vale reconferir o
+> esquema contra o código: ele descreve a estrutura de julho de 2026.
+
 > Documento consolidado em 2026-07-15 a partir de arquivos separados (historico completo no git).
 
 ## Visão geral
@@ -30,7 +41,7 @@ de timetabling. As entidades e regras aqui descritas foram extraídas de:
 - `timetable/utils/` (experiment logger/exporter): o que hoje vira XLSX/JSON
   de uma execução, candidato a virar tabelas de histórico de execuções.
 
-Ver também [docs/guias/arquitetura.md](../guias/arquitetura.md) para o fluxo
+Ver também [docs/guias/arquitetura.md](../docs/guias/arquitetura.md) para o fluxo
 completo do pipeline atual (parsing → expansão → domínio → construtivo →
 Tabu/ALNS → exportação), que é a referência de onde os dados hoje "vivem".
 

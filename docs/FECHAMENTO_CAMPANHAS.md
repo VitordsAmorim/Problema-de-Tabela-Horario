@@ -111,8 +111,11 @@ Arquivos: `scripts/fechar_campanha.py`, `timetable/experiments/fechamento.py` e
 
 ## Validação em 09/09/2026
 
-- Testes direcionados: 42 aprovados; suíte completa: **334 aprovados**, 168,81 s.
-  Registro: `outputs/validacao_fechamento_20260909/junit.xml`.
+- Testes direcionados: 42 aprovados; suíte completa: **334 aprovados**, zero
+  falhas, zero skip, 168,8 s, em 09/09/2026 11:30, antes do commit `cd65713`.
+  Registro: `outputs/validacao_fechamento_20260909/junit.xml`. Número daquele
+  momento, não a contagem corrente: `cd65713` acrescentou testes e a suíte passou
+  a coletar 353.
 - Uma falha inicial de teste revelou a decodificação incorreta do stderr do Python
   isolado no Windows. Corrigida com `-X utf8`; a verificação da FO adulterada passou
   a recusar o registro com a mensagem correta. Nenhuma expectativa científica mudou.

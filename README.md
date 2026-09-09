@@ -14,17 +14,26 @@ ALNS-SBPO estão preservados em [legacy/solvers](legacy/solvers).
 
 ## Instalar no Windows
 
-Python 3.11.9 é a versão do experimento. O pacote continua declarando Python
->=3.10; o lock abaixo é específico do ambiente experimental Python 3.11.
+Python 3.11.9 é a versão do experimento, e o pacote declara `requires-python`
+>=3.11 desde 09/09/2026. Medido: a trajetória do ALNS não é invariante entre
+3.10 e 3.11 (Toy, semente 42, 740 iterações, FO final 35 contra 25), então a
+versão do interpretador faz parte do contrato de reprodutibilidade, junto com
+`PYTHONHASHSEED=0`. Instale sempre do `requirements-lock.txt`, nunca do
+`requirements.txt`, que lista só as diretas com `>=`.
 
 ```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-lock.txt
-python -m pip install --no-deps -e .
+# `py -3.11` nao funciona nesta maquina: o 3.11.9 e o build da Microsoft Store e
+# a Store nao registra o launcher. Resolva pelo caminho.
+$py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe"
+& $py311 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m pip install --no-deps -e .
 $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
 ```
+
+Em outra máquina, ou para recriar a `.venv` do zero, veja
+[como descobrir o interpretador e o passo a passo](docs/EXECUCAO_WINDOWS.md#instalação).
 
 ## Executar
 
@@ -186,9 +195,11 @@ separada do padrão; sua existência não significa sintonia nova do modelo corr
 A validação Windows está em `.github/workflows/windows.yml`. Logs de testes e
 estudos desta atualização estão descritos em `docs/ATUALIZACAO_20260908.md`.
 
-As iniciais compatíveis desta revisão já foram preparadas em
-`outputs/construtivos_20260908`; o caminho é definido em `config/experimento.toml`
-e compartilhado pelo target-runner. `outputs/construtivos` foi mantido intacto.
+O diretório das iniciais é definido por `[execucao].dir_construtivos` em
+`config/experimento.toml` e compartilhado pelo target-runner do irace; hoje é
+`outputs/construtivos_avaliacao_20260909`. Este README não repete o literal, para
+não divergir do TOML. As pastas de iniciais de campanhas anteriores foram
+mantidas intactas.
 
 ## Atualização: aulas fixas e estudo fatorial
 

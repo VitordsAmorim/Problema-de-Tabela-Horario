@@ -1,13 +1,23 @@
 # docs/historico/
 
-Artefatos VENCIDOS do espaço de busca. Ficam aqui para reconstruir o que valia em
-cada campanha, e **não** para consulta corrente.
+Artefatos VENCIDOS. Ficam aqui para reconstruir o que valia em cada campanha, e
+**não** para consulta corrente.
+
+Duas famílias moram aqui: fichas e figuras vencidas do espaço de busca (seções
+abaixo) e **documentos aposentados**.
+
+## Documentos aposentados
+
+| Arquivo | Movido em | Por que saiu de `docs/` |
+|---|---|---|
+| `CONTINUACAO_PROJETO.md` | 09/09/2026 | Handoff escrito em julho de 2026. O próprio cabeçalho já avisava que as seções 0.1 em diante descrevem julho e não o estado atual, e quatro caminhos citados no corpo já não existem. Substituído, para consulta corrente, por `README.md`, `docs/EXECUCAO_WINDOWS.md` e `docs/PENDENCIAS.md`. |
 
 ## Fichas de parâmetros
 
 | Arquivo | Descreve | Por que venceu |
 |---|---|---|
 | `parametros_espaco_busca_alns_proposto_20260901.xlsx` | 9 parâmetros, com `taxa_resfriamento` e `temperatura_minima` sintonizados e `selecao_reativa_delta` fixado | Decisão D9 (02/09/2026) trocou os dois primeiros por `razao_declinio`; `selecao_reativa_delta` entrou no espaço em 04/09/2026 |
+| `parametros_espaco_busca_alns_proposto_20260908.xlsx` | 9 sintonizados e 51 no `PARAMETROS_ALNS`, exatamente o mesmo espaço da ficha corrente | **Venceu por regeneração, não por mudança de conteúdo.** Movida em 09/09/2026, quando `scripts/gerar_planilha_parametros.py` gerou a ficha de 09/09 e o `verificar_consistencia_docs.py` recusou as duas convivendo em `docs/`. Comparei as duas descompactando os `.xlsx`: diferem só no carimbo de geração, na data que aparece no cabeçalho de três abas e na linha de proveniência, que passou de `3b9fa77 mais alteracoes nao commitadas` para `cd65713 mais alteracoes nao commitadas`. Nenhum domínio, tipo ou classificação mudou |
 
 ## Figuras vencidas (`figuras_irace/`)
 
@@ -52,4 +62,14 @@ declarados nos documentos contra o código, e roda como teste em
 `tests/test_consistencia_docs.py`.
 
 **Regra:** ao mudar o espaço de busca, rode os dois. O gerador regera a ficha, o
-verificador aponta qual documento ficou para trás.
+verificador aponta qual documento ficou para trás. E ao regerar a ficha, mova a
+anterior para cá na mesma sessão: o verificador recusa duas em `docs/`, e foi
+assim que a de 08/09 chegou aqui.
+
+**Ressalva anotada em 09/09/2026.** A linha de proveniência que o gerador escreve
+na ficha registra o commit mais "mais alteracoes nao commitadas". As três fichas
+foram geradas de checkout sujo (`20260901` não verifiquei, `20260908` traz
+`3b9fa77`, `20260909` traz `cd65713`). É o mesmo problema dos registros de
+execução: o commit sozinho não identifica o código que gerou o artefato. Quem for
+citar uma ficha na dissertação precisa dizer isso, ou regerá-la de um checkout
+limpo.

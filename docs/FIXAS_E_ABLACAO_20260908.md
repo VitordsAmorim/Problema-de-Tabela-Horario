@@ -1,5 +1,10 @@
 # Aulas fixas e ablação de operadores — 08/09/2026
 
+> **Registro datado de 08/09/2026. Não atualizar.** A política de aulas fixas
+> continua vigente; as contagens de teste (57, 258 mais 1 xfail) são daquele dia.
+> Estado atual: [EXECUCAO_WINDOWS](EXECUCAO_WINDOWS.md). O estudo fatorial de 09/09
+> está em [ESTUDO_FATORIAL_E_AVALIACAO_20260909](ESTUDO_FATORIAL_E_AVALIACAO_20260909.md).
+
 ## Política confirmada pelo autor
 
 Em qualquer TXT/CTT, uma entrada de `AULAS_FIXAS` preserva dia e horário.

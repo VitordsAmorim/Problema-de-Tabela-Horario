@@ -8,7 +8,16 @@ version = "0.1.0"
 description = "Tabela-horario universitária UFES: construção independente e ALNS com seleção reativa."
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.10"
+# Estreitado de >=3.10 para >=3.11 em 09/09/2026. Dois motivos medidos, ambos
+# registrados em docs/EXECUCAO_WINDOWS.md e docs/PENDENCIAS.md:
+#  1. a trajetoria do ALNS nao e invariante entre 3.10 e 3.11. Toy, semente 42,
+#     740 iteracoes, commit f7148ea: FO final 35 em 3.11 e 25 em 3.10, com os
+#     quatro construtivos identicos nos dois. Declarar 3.10 convidava a
+#     reproducao com trajetoria diferente da que a dissertacao reporta;
+#  2. `fechar_campanha` roda a reavaliacao congelada com `-I`, que corta o user
+#     site-packages. Em 3.10 o pacote precisa de `tomli`, que nao entra nesse
+#     subprocesso, e 5 testes de tests/test_fechamento_campanha.py falham.
+requires-python = ">=3.11"
 authors = [
     { name = "Vitor Soares" }
 ]
@@ -25,7 +34,6 @@ classifiers = [
     "Intended Audience :: Science/Research",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Scientific/Engineering",
@@ -43,8 +51,11 @@ dependencies = [
     "pillow>=10.0",
     "reportlab>=4.0",
     "markdown>=3.5",
-    # Leitor de TOML para config/experimento.toml (stdlib tomllib no 3.11+).
-    'tomli>=2.0; python_version<"3.11"',
+    # `tomli` saiu das dependencias em 09/09/2026: com requires-python >= 3.11 o
+    # leitor de TOML e o `tomllib` da stdlib. Os fallbacks `tomllib -> tomli` que
+    # ainda existem no codigo passaram a ser ramo morto, previsto para a limpeza
+    # P4 (repositorio congelado antes), porque tocar timetable/**/*.py muda o
+    # `fontes_digest` dos registros.
 ]
 
 [project.optional-dependencies]
@@ -141,7 +152,7 @@ known_first_party = ["timetable"]
 # ----------------------------------------------------------------------
 
 [tool.mypy]
-python_version = "3.10"
+python_version = "3.11"
 strict = false
 warn_unused_configs = true
 warn_redundant_casts = true

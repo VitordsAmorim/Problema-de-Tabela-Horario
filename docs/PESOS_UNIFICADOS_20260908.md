@@ -1,5 +1,9 @@
 # Pesos unificados e recursos VIX_20262 — 08/09/2026
 
+> **Registro datado de 08/09/2026. Não atualizar.** O perfil obrigatório de pesos
+> continua vigente; a contagem de testes (314) é daquele dia.
+> Estado atual: [README](../README.md) e [EXECUCAO_WINDOWS](EXECUCAO_WINDOWS.md).
+
 ## Decisões do autor implementadas
 
 Todas as instâncias, inclusive Toy e a CC em elaboração, usam o arquivo

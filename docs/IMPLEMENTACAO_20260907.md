@@ -1,5 +1,8 @@
 # Correções e fluxo vigente — 07/09/2026
 
+> **Registro datado de 07/09/2026. Não atualizar.**
+> Estado atual: [README](../README.md) e [EXECUCAO_WINDOWS](EXECUCAO_WINDOWS.md).
+
 ## Decisões implementadas
 
 - Produção: apenas ALNS proposto com seleção reativa.

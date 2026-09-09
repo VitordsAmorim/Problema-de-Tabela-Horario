@@ -1,14 +1,20 @@
 # Continuação do projeto: estado atual e handoff
 
+> **Arquivado em 09/09/2026, movido de `docs/` para `docs/historico/`.**
+> Motivo: o próprio aviso abaixo declara que o conteúdo descreve julho de 2026, e
+> quatro caminhos citados no corpo já não existem. Fica como registro de handoff
+> daquela fase. Estado atual: [README](../../README.md),
+> [EXECUCAO_WINDOWS](../EXECUCAO_WINDOWS.md) e [PENDENCIAS](../PENDENCIAS.md).
+>
 > Documento de *handoff* para retomar o trabalho numa nova conversa (inclusive em
-> outra conta). Escrito em ~jul/2026. Leia também [`docs/alns.md`](alns.md)
+> outra conta). Escrito em ~jul/2026. Leia também [`docs/alns.md`](../alns.md)
 > (documento consolidado do ALNS) e o `CHANGELOG.md` da raiz.
 >
 > **Atenção ao ler:** as seções 0.1 em diante descrevem o estado de **julho de 2026** e são
 > registro daquela sessão, não do estado atual. Muita coisa mudou desde então, em especial na
 > sintonia de parâmetros. Para o estado corrente, a ordem de leitura é:
-> [`PENDENCIAS.md`](PENDENCIAS.md) seções 0 e 0.1 (escopo da versão-base e ordem de
-> execução), [`decisoes.md`](decisoes.md) (o que foi decidido e o que está aberto) e as
+> [`PENDENCIAS.md`](../PENDENCIAS.md) seções 0 e 0.1 (escopo da versão-base e ordem de
+> execução), [`decisoes.md`](../decisoes.md) (o que foi decidido e o que está aberto) e as
 > entradas de setembro do `CHANGELOG.md`. Revisado em 2026-09-03.
 
 ## 0. O que dizer na nova conversa (cole isto)
@@ -48,10 +54,10 @@ como procedimento padrão.
 
 > Contexto para quem vai **avaliar o projeto inteiro** (melhorias, correções,
 > organização de pastas/arquivos, métricas, estrutura do código). Documentos de
-> apoio: [`docs/roteiro_dissertacao.md`](roteiro_dissertacao.md) (próximos passos
-> da dissertação), [`docs/analises.md (seção Conflito VIX)`](analises.md)
-> (inconsistência dos dados VIX), [`docs/analises.md (seção análise de sensibilidade)`](analises.md),
-> [`docs/alns.md`](alns.md) e `CHANGELOG.md`.
+> apoio: [`docs/roteiro_dissertacao.md`](../roteiro_dissertacao.md) (próximos passos
+> da dissertação), [`docs/analises.md (seção Conflito VIX)`](../analises.md)
+> (inconsistência dos dados VIX), [`docs/analises.md (seção análise de sensibilidade)`](../analises.md),
+> [`docs/alns.md`](../alns.md) e `CHANGELOG.md`.
 
 **(a) O que mudou nesta sessão.**
 - +2 reparos soft-específicos: `janelas_professor_repair` e `optativas_turno_repair`
@@ -98,7 +104,7 @@ que é sempre o `fo_gulosa_cpp`:
 **(c) Inconsistência nos dados de origem que impedia a VIX de alocar tudo**:
 ✅ **CORRIGIDA em 2026-07** (ver `CHANGELOG.md`, "Correção da inviabilidade das
 instâncias VIX"; detalhe completo em
-[`docs/analises.md (seção Conflito VIX)`](analises.md)). O diagnóstico abaixo
+[`docs/analises.md (seção Conflito VIX)`](../analises.md)). O diagnóstico abaixo
 fica como registro do problema original:
 - VIX_20232 (4 não-alocadas) e VIX_20241 (6) são **inviáveis por conflitos embutidos
   nas aulas-fixas (RFt5)**: aulas fixadas no mesmo horário compartilhando **professor**
@@ -193,7 +199,7 @@ e reparo, mesma mecânica):
 
 > **Escopo (decisão de 2026-08-13):** a versão-base trabalha **só** com a
 > seleção reativa. O comparativo entre os três modos foi adiado e seu protocolo
-> está preservado em [`comparacao_modos_selecao.md`](comparacao_modos_selecao.md).
+> está preservado em [`comparacao_modos_selecao.md`](../comparacao_modos_selecao.md).
 
 **Instrumentação:** com a variante `"proposto"`, cada instância gera
 `outputs/analises/destrutivos/<instancia>__destrutivos.csv` com, por destrutivo:
@@ -272,7 +278,7 @@ regressão bit-a-bit do ALNS na toy_UFES).
 
 ## 5. Próximos passos recomendados
 
-> Consolidados em [`docs/PENDENCIAS.md`](PENDENCIAS.md): lista **única e rastreável** de
+> Consolidados em [`docs/PENDENCIAS.md`](../PENDENCIAS.md): lista **única e rastreável** de
 > todas as pendências em aberto (avaliação experimental, decisões metodológicas,
 > nomenclatura, consistência dos pseudocódigos, melhorias e higiene). Este documento
 > permanece como referência de **estado atual** e **handoff**. 

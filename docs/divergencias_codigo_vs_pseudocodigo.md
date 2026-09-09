@@ -428,7 +428,7 @@ do A1 não acompanhou.
 (2x), `timetable/solver/config.py` e `docs/guias/selecao_reativa_operadores.md`.
 
 **Deliberadamente NÃO alterados:** `CHANGELOG.md`, a tabela de histórico de
-`docs/alns.md`, `docs/CONTINUACAO_PROJETO.md` e `legacy/`. Nesses arquivos o
+`docs/alns.md`, `docs/historico/CONTINUACAO_PROJETO.md` e `legacy/`. Nesses arquivos o
 "13" é registro histórico: era verdade na data da entrada. Reescrever apagaria
 o rastro de quando e por que a contagem mudou.
 

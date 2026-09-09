@@ -254,9 +254,19 @@ Impacto na qualidade: favorece padroes mais estaveis para os estudantes, como ma
 
 ### 9.3 Janelas de professor
 
-Implementada em `evaluation/janelas_professor.py`.
+Implementada em `timetable/evaluation/janelas_professor_v3.py`, a única variante
+ativa (`_VARIANTES_JANELAS = {"v3": ...}` em `timetable/evaluation/avaliador.py`).
+As variantes v1 e v2 estão arquivadas em `legacy/evaluation_janelas/`.
 
-Significado: penaliza buracos entre aulas de um professor no mesmo dia.
+Significado, com cuidado: **a v3 não mede janela, mede isolamento.** Por professor
+e dia, um dia com uma única aula é isento e um dia com duas ou mais penaliza cada
+aula sem aula vizinha em `p-1` nem em `p+1`. É contagem de aulas isoladas, não
+duração de intervalo, então um ou dois horários ociosos entre dois blocos custam
+**zero**. Verificado em 09/09/2026 e fixado em teste (`CASOS_SOFT`,
+`[(0,0),(0,1),(0,4),(0,5)] -> 0`), logo é especificação, não defeito. A variante
+que mede o intervalo é a v1, `gaps = span_dia - qtd_aulas_dia`, em
+`legacy/evaluation_janelas/janelas_professor.py`. Renomear a componente para
+isolamento do professor é recomendação em aberto.
 
 Como e calculada:
 
@@ -324,7 +334,7 @@ O construtivo tambem registra falhas em `FalhaAlocacao`, o que e importante para
 
 ## 11. Busca local
 
-O projeto possui uma busca local em `timetable/solver/busca_local.py`. Ela esta implementada, instrumentada e conceitualmente pronta para comparacoes, mas **nao faz parte do pipeline principal atual do `cli.py`**.
+O projeto possui uma busca local, hoje **arquivada** em `legacy/solvers/busca_local.py`. Ela esta implementada e instrumentada, mas **nao faz parte do pipeline principal do `cli.py`** e nao esta mais no pacote `timetable`.
 
 Isso significa que ela deve ser descrita como componente existente no codigo, mas nao como metodo padrao das execucoes experimentais atuais.
 
@@ -379,7 +389,7 @@ Embora nao seja chamada de "movimento local" no sentido classico, o projeto regi
 
 ### 12.4 Ruin-and-Recreate
 
-Implementado em `timetable/solver/ruin_recriate.py`.
+Implementado em `legacy/solvers/ruin_recriate.py` (arquivado; nao esta mais no pacote `timetable`).
 
 Conceito: remove-se um subconjunto de aulas alocadas e tenta-se reconstruir a solucao priorizando aulas nao alocadas e ordem MRV.
 
@@ -400,7 +410,7 @@ Os operadores do ALNS nao sao movimentos unitarios classicos, mas sim operadores
 
 ## 13. Busca Tabu pura
 
-A implementacao da busca tabu esta em `timetable/solver/tabu_search.py`. Ela pode rodar em dois modos. No modo puro, `usar_ruin_recriate=False`.
+A implementacao da busca tabu esta em `legacy/solvers/tabu_search.py` (arquivada; nao esta mais no pacote `timetable`). Ela pode rodar em dois modos. No modo puro, `usar_ruin_recriate=False`.
 
 Estrutura da vizinhanca:
 

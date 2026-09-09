@@ -21,14 +21,17 @@ da produção**, a pedido. `SOLVERS["alns_sbpo"]` saiu do registro em
 com erro explícito no `cli.py` e no `runner.py`. Reativar o cenário de irace
 **não basta**: é preciso reativar o registro primeiro (passo 0 abaixo).
 
-**O que NÃO foi apagado:**
+**O que NÃO foi apagado** (caminhos conferidos em 09/09/2026; tudo migrou de
+`timetable/` para `legacy/` desde a redação original):
 
-- `timetable/solver/alns_sbpo.py`: intacto;
-- `PARAMETROS_ALNS_SBPO` em `timetable/solver/config.py`: intacto;
-- `solver_alns_sbpo` em `timetable/solver/base.py`: intacto, só fora do
-  registro e com import tardio;
-- o suporte a `--solver alns_sbpo` no `target_runner.py`: intacto (mas hoje
-  falha ao buscar a chave no `SOLVERS`, que é o comportamento desejado).
+- `legacy/solvers/alns_sbpo.py`: intacto;
+- `PARAMETROS_ALNS_SBPO`: intacto, hoje em `legacy/`, não mais em
+  `timetable/solver/config.py`;
+- `solver_alns_sbpo` em `legacy/solvers/base.py`: intacto, fora do registro;
+- o suporte a `--solver alns_sbpo` no `target_runner.py` **não existe mais**:
+  em 09/09/2026 `grep -rn alns_sbpo tuning/ --include='*.py'` não devolve nada.
+  Reativar o cenário exige reintroduzir o solver no pacote e o suporte no
+  target runner, não apenas reativar o registro.
 
 **Para reativar:**
 

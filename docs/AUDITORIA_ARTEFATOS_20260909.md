@@ -1,5 +1,9 @@
 # Auditoria de arquivos gerados — 09/09/2026
 
+> **Registro datado de 09/09/2026. Não atualizar.** Auditoria de leitura; os
+> caminhos citados descrevem o disco naquele momento e alguns já não existem.
+> Pendências derivadas: [PENDENCIAS](PENDENCIAS.md).
+
 ## Conclusão
 
 O núcleo atual é adequado: uma inicial reutilizável por instância e um JSON canônico

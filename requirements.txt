@@ -13,4 +13,6 @@ pandas>=2.0
 pillow>=10.0
 reportlab>=4.0
 markdown>=3.5
-tomli>=2.0; python_version<"3.11"
+
+# `tomli` removido em 09/09/2026: requires-python passou a >=3.11 e o leitor de
+# TOML e o `tomllib` da stdlib.

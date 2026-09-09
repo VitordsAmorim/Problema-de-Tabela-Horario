@@ -1,6 +1,11 @@
-# Situação do desenvolvimento — 08/09/2026
+# Situação do desenvolvimento, 09/09/2026
 
-> **Atualização de 08/09/2026 — pesos e recursos:** perfil único obrigatório
+> **Atualização de 09/09/2026, auditorias e reprodutibilidade.** Três auditorias
+> de leitura foram feitas em 09/09 e nenhuma delas alterou o repositório. Este
+> arquivo é o ponto único de backlog; as auditorias são a evidência.
+> Ver a seção "Achados de 09/09/2026" abaixo.
+
+> **Atualização de 08/09/2026, pesos e recursos:** perfil único obrigatório
 > `config/pesos_soft.toml` adotado; os sete arquivos registram os mesmos pesos.
 > VIX_20262 recebeu 10 salas e 4 laboratórios. A ausência de recursos deixou
 > de ser pendência, mas a instância permanece em construção e fora dos estudos.
@@ -41,9 +46,15 @@ A existência de um workflow não significa que já foi executado no GitHub.
   Ver [política, testes e comandos](FIXAS_E_ABLACAO_20260908.md).
   Ampliação do portfólio, seleção alternativa e limpeza abrangente continuam
   adiadas. Não promover várias alterações no mesmo experimento comparativo.
-- **Próximos experimentos:** executar ablação no treino, decidir o portfólio,
-  confirmar orçamento, rodar nova sintonia e experimentos definitivos. Atualizar
-  os textos distinguindo os resultados anteriores dos obtidos com a política nova.
+- **Próximos experimentos:** a ordem passou a ser a do plano P1 a P5 da auditoria
+  do solver de 09/09, porque P1 (custo por iteração) destrava as decisões de
+  orçamento: **P1** reduzir o custo por iteração; **P2** instrumentação e sinal de
+  crédito da seleção reativa; **P3** integridade do que vai à tabela (gap contra
+  melhor valor conhecido, teste pareado, defaults de `alns_search`); **P4** limpeza
+  do código morto, com o repositório congelado antes; **P5** formulação formal e
+  dados. Só depois: ablação no treino, decisão do portfólio, confirmação do
+  orçamento, nova sintonia e experimentos definitivos. Atualizar os textos
+  distinguindo os resultados anteriores dos obtidos com a política nova.
 - **Comparação com a grade oficial da UFES:** o procedimento e as limitações
   metodológicas estão implementados, mas salas oficiais, semântica da sobrecarga,
   efeito da malha de duas horas, validação institucional das ocorrências e análise
@@ -69,3 +80,117 @@ O espaço hoje está em **9 parâmetros** (eram 8 até 04/09), e não foi amplia
 - O teto de tempo é verificado entre iterações, não é um prazo rígido.
 - Ctrl+C preserva a incumbente; não salva o estado inteiro para retomada exata.
 - A verificação automatizada é evidência de correção, não uma prova formal.
+
+## Achados de 09/09/2026
+
+Três auditorias de leitura, nenhuma alteração de algoritmo. Registros completos no
+projeto do Claude (`claude/auditoria_solver_20260909.md`,
+`claude/auditoria_restricoes_20260909.md`, `claude/runbook_windows_20260909.md`,
+`claude/auditoria_documentacao_20260909.md`). O que muda o texto:
+
+- **`janelas_professor` não mede janela, mede isolamento.** A v3 conta aulas
+  isoladas, então um ou dois horários ociosos entre dois blocos custam **zero**.
+  Está fixado em teste (`CASOS_SOFT`, `[(0,0),(0,1),(0,4),(0,5)] -> 0`), logo é
+  especificação e não defeito, mas o nome e o peso 50 apontam para outra coisa.
+  Recomendação: renomear para isolamento do professor em código, texto e
+  planilhas, e usar a v1 de `legacy/evaluation_janelas/` como tratamento
+  comparativo. **Decisão do autor pendente.**
+- **`P_i` e `M_i` exportados têm escopos temporais diferentes** (`prob` do último
+  segmento, `fo_media` do run inteiro), então a tabela de operadores não reproduz
+  as equações da seleção reativa e a ordenação chega a se inverter. É
+  instrumentação, não busca. Parte já tratada no commit `cd65713`.
+- **80% do tempo por iteração está em avaliação completa evitável**, com o
+  incremental medido 20,5 vezes mais barato. Base do P1; parte já tratada no
+  commit `cd65713`, que preservou a trajetória (verificado: 14 séries idênticas).
+- **Nenhum gap contra melhor valor conhecido ou limite inferior** em `timetable`,
+  `scripts` ou `tuning`. Todos os resultados são custo absoluto.
+- **Turnos sobrepostos não são validados.** Uma aula única em horário coberto por
+  dois turnos ativa dupla jornada e custa 1000. Nenhuma das sete instâncias
+  sobrepõe, então é risco latente; a correção são duas linhas em
+  `parsing/validacao.py`.
+- **`periodo_modal` exportado depende da ordem de inserção.** Trocar
+  `most_common(1)[0]` por desempate pelo menor horário resolve o relatório sem
+  alterar penalidade nenhuma.
+
+### Reprodutibilidade
+
+- **A versão do interpretador faz parte do contrato, e não estava declarada
+  assim.** Medido na Toy, semente 42, 740 iterações, commit `f7148ea`: CPython
+  3.11 dá FO final 35 com 12 aulas alteradas, CPython 3.10.12 dá 25 com 13. Os
+  quatro construtivos são idênticos nos dois, logo a divergência está dentro do
+  ALNS. Não misturar registros de 3.10 e 3.11. **Decisão pendente:** estreitar
+  `requires-python` de `>=3.10` para `>=3.11`.
+- **`--fechar` está quebrado em Python 3.10.** A reavaliação congelada roda o
+  subprocesso com `-I`, que corta o user site-packages, e em 3.10 o pacote
+  depende de `tomli`. Cinco testes de `tests/test_fechamento_campanha.py` falham
+  por isso, e por nada mais. Resolvido junto com a decisão acima.
+- **O commit não identifica o código executado; o `fontes_digest` identifica.**
+  Nos 28 registros de `outputs/execucoes/`: `dirty = true` em 26, `null` em 2 e
+  `false` em nenhum. No commit `d95e8f0` existem **3 digests de fontes distintos**
+  e em `3b9fa77`, 2. Recomendações: promover `fontes_digest` a identidade primária
+  do código; estender `fontes_sha256` além de `timetable/**/*.py`, que hoje não
+  cobre `config/`, `scripts/` nem `tuning/`; e distinguir limpo, sujo e
+  indeterminado em vez de gravar `dirty = null` quando `git status` estoura o
+  timeout de 5 s (medido: 11,02 s neste repositório).
+- **15 dos 28 registros não têm `fontes_digest`** (schema antigo, os mesmos com
+  `dependencias` vazio): código não identificável. **Levantar, antes de escrever
+  resultados, se algum deles alimenta tabela do artigo.**
+- **O campo `dependencias` não descrevia o lock.** A `.venv` tinha 74
+  distribuições contra 36 do `requirements-lock.txt`, 27 das quais na árvore do
+  `streamlit 1.57.0`, e nenhum pacote do lock dependia de qualquer excedente.
+  A interface web foi aposentada e a `.venv` foi recriada a partir do lock em
+  09/09/2026. Recomendação em aberto: gravar no snapshot `sys.executable`,
+  `sys.prefix`, `sys.base_prefix`, `lock_sha256` e a lista de dependências fora
+  do lock, com aviso quando não estiver vazia.
+
+### Documentação
+
+- `docs/EXECUCAO_WINDOWS.md`, `README.md` e `docs/FECHAMENTO_CAMPANHAS.md`
+  corrigidos em 09/09: contagem de testes, FO da Toy e o caminho das iniciais,
+  que estava com três literais diferentes em três arquivos. O caminho agora é
+  citado como `[execucao].dir_construtivos` do `config/experimento.toml`, não
+  repetido.
+- Seis registros datados receberam cabeçalho "Não atualizar", para separar
+  registro de documento vivo.
+- `docs/CONTINUACAO_PROJETO.md` foi arquivado em `docs/historico/`.
+- **Feito em 09/09/2026.** Suíte reexecutada na `.venv` recriada, CPython 3.11.9,
+  commit `cd65713`: **352 aprovados e 1 skip**, 77,3 s. O skip é
+  `tests/test_irace_windows.py`, que exige `pwsh.exe`, o PowerShell 7, ausente
+  nesta máquina; instalá-lo fecha em 353 e é recomendável antes da próxima
+  campanha de irace, porque o lançador o usa. As cinco falhas de
+  `test_fechamento_campanha.py` desapareceram, confirmando na prática que eram
+  artefato do Python 3.10.
+- **Feito em 09/09/2026.** `.venv` recriada do lock com o CPython 3.11.9 da
+  Microsoft Store, que é o mesmo interpretador dos registros anteriores.
+  Conferido no registro: `dependencias` com 39 entradas,
+  `dependencias_fora_do_lock` vazio, `streamlit` ausente. Descoberta ao recriar:
+  **o launcher `py` não existe nesta máquina**, porque a Store não o registra, e
+  o bloco de instalação dos documentos dependia dele. Corrigido no README, no
+  AGENTS.md e no `docs/EXECUCAO_WINDOWS.md`, que agora resolvem o interpretador
+  pelo caminho. Nenhum lançador do projeto usa `py`.
+- **Pendente, decisão:** estender `scripts/verificar_consistencia_docs.py` para
+  conferir a contagem de testes. O docstring do próprio script exclui números de
+  medição do seu escopo, então isso é mudança de escopo e não correção.
+- **Decidido em 09/09/2026:** `docs/banco_dados.md` foi retirado para
+  `to_delete/banco_dados.md`. Eram 809 linhas sobre uma persistência futura em
+  banco que não entra na dissertação nem no artigo, e nada no código referenciava
+  o documento. Preservado, não apagado.
+- **Decidido em 09/09/2026:** `requires-python` estreitado de `>=3.10` para
+  `>=3.11`, e `tomli` saiu das dependências. Os fallbacks `tomllib -> tomli` que
+  restam em seis arquivos são ramo morto e ficam para a limpeza P4, porque editar
+  `timetable/**/*.py` muda o `fontes_digest` gravado nos registros.
+- **Decidido em 09/09/2026:** `timetable/utils/config_snapshot.py` passou a
+  gravar `estado_working_tree` (`limpo`, `sujo`, `indeterminado`) com `motivo`,
+  timeout de git de 60 s parametrizável por `TIMETABLE_GIT_TIMEOUT_S`, e no bloco
+  `ambiente` o interpretador, os prefixos, `em_virtualenv`, `lock_sha256`,
+  `dependencias_fora_do_lock` e `timetable_instalado`, com aviso em stderr quando
+  a verificação não fecha. `dirty` continua gravado, derivado, para os 28
+  registros antigos seguirem legíveis.
+- **Atenção, consequência do item acima:** o patch altera um arquivo de
+  `timetable/`, logo altera o `fontes_digest`. A campanha
+  `outputs/campanhas/fatorial_treino_planejado_20260909` foi planejada em 09/09
+  15:52 e **não tem rodada gravada**; ela executa a cópia congelada em `fontes/`
+  (verificado: o script congelado se relança com `RAIZ = <campanha>/fontes`),
+  então não quebra. Mas o `dependencias.txt` dela foi congelado com a `.venv`
+  contaminada, 72 linhas, `streamlit` incluído. **Replaneje essa campanha depois
+  de recriar a `.venv`**, para que o ambiente congelado corresponda ao que roda.

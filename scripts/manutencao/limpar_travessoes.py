@@ -82,7 +82,7 @@ DECISOES_MANUAIS = [
     ("CHANGELOG.md",
      "ficam de fora por ora\n  " + EM + " a de sala",
      "ficam de fora por ora,\n  a de sala"),
-    ("docs/CONTINUACAO_PROJETO.md",
+    ("docs/historico/CONTINUACAO_PROJETO.md",  # movido em 09/09/2026
      "impedia a VIX de alocar tudo**\n" + EM + " \u2705",
      "impedia a VIX de alocar tudo**:\n\u2705"),
     ("docs/analises.md",

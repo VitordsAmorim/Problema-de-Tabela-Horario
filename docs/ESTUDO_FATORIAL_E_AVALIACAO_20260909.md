@@ -1,5 +1,9 @@
 # Avaliação e estudo de operadores — 09/09/2026
 
+> **Registro datado de 09/09/2026. Não atualizar.**
+> Estado atual: [EXECUCAO_WINDOWS](EXECUCAO_WINDOWS.md); pendências em
+> [PENDENCIAS](PENDENCIAS.md).
+
 A referência continua sendo ALNS reativo, com B=100, crédito compartilhado e
 740 iterações. Nenhuma restrição ou peso foi alterado. O refinamento em duas
 etapas continua percorrendo todas as aulas para melhorar somente a sala.

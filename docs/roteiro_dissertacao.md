@@ -6,7 +6,7 @@
 > ALNS para CB-CTT), dissertação de F. G. A. de Souza (estrutura + GRASP com α
 > reativo) e nos benchmarks do ITC (2007/2019).
 >
-> Escrito em ~jul/2026. Complementa `docs/CONTINUACAO_PROJETO.md` (estado do
+> Escrito em ~jul/2026. Complementa `docs/historico/CONTINUACAO_PROJETO.md` (estado do
 > código) e `docs/alns.md` (mecânica do ALNS).
 >
 > **Este arquivo é narrativa, não backlog** (desde 2026-09-03). O checklist de fases que
