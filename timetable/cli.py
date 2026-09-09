@@ -27,11 +27,17 @@ def main(argv=None):
         "--solucao-inicial", type=Path, help="Arquivo explícito, para uma instância."
     )
     parser.add_argument("--dir-construtivos", type=Path)
+    parser.add_argument(
+        "--dir-excel", type=Path,
+        help="Na etapa alns, salva um Excel final por instância nesta pasta.",
+    )
     parser.add_argument("--iters", type=int, help="Orçamento ALNS em iterações.")
     parser.add_argument("--tempo-max-s", type=float, help="Teto de segurança do ALNS.")
     args = parser.parse_args(argv)
     config = carregar_config_experimento(args.config)
     etapa = args.etapa or config["execucao"]["etapa"]
+    if args.dir_excel and etapa != "alns":
+        parser.error("--dir-excel é exclusivo da etapa alns.")
     if args.construtivos and etapa != "construir":
         parser.error("--construtivos é exclusivo da etapa construir.")
     if not 0 < args.elite <= 1:
@@ -46,6 +52,13 @@ def main(argv=None):
     paths = args.instancias_cli or (
         [args.instancia] if args.instancia else config["execucao"]["instancias"]
     )
+    if args.dir_excel:
+        nomes_excel = [Path(p).stem for p in paths]
+        if len(set(nomes_excel)) != len(nomes_excel):
+            parser.error("Instâncias com mesmo nome gerariam o mesmo Excel.")
+        for nome in nomes_excel:
+            if (args.dir_excel / f"{nome}.xlsx").exists():
+                parser.error(f"Excel de {nome} já existe; use outra pasta em --dir-excel.")
     if args.solucao_inicial and len(paths) != 1:
         parser.error("--solucao-inicial exige exatamente uma instância.")
     params = config["parametros"]["alns"]
@@ -62,7 +75,9 @@ def main(argv=None):
     dir_iniciais = Path(dir_iniciais)
     if not dir_iniciais.is_absolute():
         dir_iniciais = raiz / dir_iniciais
+    from timetable.evaluation.pesos import carregar_perfil_pesos
     cfg = ExperimentConfig(
+        perfil_pesos=carregar_perfil_pesos(),
         etapa=etapa,
         variantes_janelas=config["execucao"]["variantes_janelas"],
         parametros_alns=params,
@@ -83,6 +98,10 @@ def main(argv=None):
             construtivos_a_executar=nomes,
             config=cfg,
         )
+        if args.dir_excel:
+            from timetable.visualization.resultado_excel import exportar_resultado_excel
+            arquivo_excel = exportar_resultado_excel(resultado, args.dir_excel)
+            print(f"Excel final: {arquivo_excel.resolve()}")
         if resultado.get("execucao_status") == "interrompida":
             raise SystemExit(130)
 

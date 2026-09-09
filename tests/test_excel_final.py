@@ -1,0 +1,49 @@
+"""A CLI exporta a mesma solução final do JSON, sem grades construtivas extras."""
+import json
+
+import openpyxl
+import pytest
+
+from timetable.cli import main
+from timetable.visualization.resultado_excel import exportar_resultado_excel
+from tests.conftest import INSTANCIA_TOY
+
+
+def test_cli_excel_final_unico(tmp_path, monkeypatch):
+    from timetable.experiments import runner
+    # Redireciona somente os artefatos do teste; a entrada e os pesos são reais.
+    original = runner.run_instance
+
+    def local(**kwargs):
+        kwargs["raiz"] = tmp_path
+        return original(**kwargs)
+
+    monkeypatch.setattr("timetable.cli.run_instance", local)
+    iniciais = tmp_path / "iniciais"
+    base = [str(INSTANCIA_TOY), "--seed", "42", "--dir-construtivos", str(iniciais)]
+    main([*base, "--etapa", "construir"])
+    excel = tmp_path / "excel"
+    main([*base, "--etapa", "alns", "--iters", "3", "--dir-excel", str(excel)])
+    arquivos = list(excel.glob("*.xlsx"))
+    assert [p.name for p in arquivos] == ["toy_UFES.xlsx"]
+    registros = list((tmp_path / "outputs/execucoes/toy_UFES").glob("*.json"))
+    assert len(registros) == 1
+    r = json.loads(registros[0].read_text(encoding="utf-8"))
+    wb = openpyxl.load_workbook(arquivos[0])
+    assert wb.sheetnames == ["Salas", "Curriculos", "Professores", "Análise FO"]
+    assert "ALNS FINAL" in wb["Análise FO"]["A1"].value
+    valores = list(wb["Análise FO"].values)
+    total = next(row for row in valores if row[0] == "TOTAL")
+    assert float(str(total[3]).replace(",", ".")) == r["depois"]["avaliacao"]["objetivo"]
+    textos = "\n".join(str(c.value) for row in wb["Salas"] for c in row if c.value)
+    for aula in r["depois"]["solucao"]["alocacoes"]:
+        assert aula["id_aula"] in textos
+    wb.close()
+    with pytest.raises(FileExistsError):
+        exportar_resultado_excel(r, excel)
+
+
+def test_excel_nao_permitido_na_construcao():
+    with pytest.raises(SystemExit) as exc:
+        main([str(INSTANCIA_TOY), "--etapa", "construir", "--dir-excel", "nao_criar"])
+    assert exc.value.code == 2
