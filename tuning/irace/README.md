@@ -1,5 +1,14 @@
 # Sintonia com irace — fluxo vigente em 08/09/2026
 
+> **08/09/2026 — perfil de pesos obrigatório:** os launchers congelam
+> `config/pesos_soft.toml` em cada campanha (`pesos_soft.toml` e `pesos_soft.json`).
+> O target usa essa cópia e rejeita alterações no hash durante a corrida.
+> Retomadas exigem o mesmo perfil; campanhas antigas sem perfil congelado não
+> podem ser retomadas pelo launcher novo. Preserve o checkout antigo para elas.
+> O congelamento é dos pesos; mantenha também fontes, instâncias e iniciais
+> inalteradas no computador que executa o irace. Gere novas iniciais para a
+> política unificada. Não misture os resultados com as antigas ponderações VIX.
+
 O cenário de produção é `alns_proposto`, com seleção reativa e nove parâmetros.
 Tabu e ALNS-SBPO não integram a execução. O README anterior foi preservado em
 `legacy/documentos_antes_20260908/tuning/irace/README.md`.

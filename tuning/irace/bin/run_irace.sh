@@ -85,10 +85,17 @@ if [[ ! -x "${TARGET_RUNNER}" && ! -f "${TARGET_RUNNER}" ]]; then
     exit 1
 fi
 
+freeze_pesos() {
+    export TT_IRACE_PESOS_SOFT="${RAIZ}/$1/pesos_soft.toml"
+    TT_IRACE_PESOS_SHA256=$("${TT_PYTHON}" -m timetable.experiments.congelar_pesos "${TT_IRACE_PESOS_SOFT}")
+    export TT_IRACE_PESOS_SHA256
+}
+
 # ── Modo --check: valida cenario, parametros e o target-runner ───────────────
 if [[ "${ARG2}" == "--check" ]]; then
-    EXECDIR_CHECK="outputs/tuning/irace/${CENARIO}"
+    EXECDIR_CHECK="outputs/tuning/irace/${CENARIO}/check_$(date +%Y%m%d_%H%M%S)_$$"
     mkdir -p "${EXECDIR_CHECK}"
+    freeze_pesos "${EXECDIR_CHECK}"
     echo ">> irace --check (${CENARIO})"
     # As tres flags sao obrigatorias, nao cosmeticas: no irace 4.x o execDir do
     # scenario.txt e resolvido a partir do diretorio DO CENARIO, e sem
@@ -109,9 +116,12 @@ fi
 CARIMBO="$(date +%Y%m%d_%H%M%S)"
 EXECDIR="outputs/tuning/irace/${CENARIO}/${CARIMBO}"
 mkdir -p "${EXECDIR}"
+freeze_pesos "${EXECDIR}"
 
 # Manifesto do experimento: sem isto a campanha nao e reproduzivel.
 {
+    echo "perfil_pesos       = ${TT_IRACE_PESOS_SOFT}"
+    echo "pesos_sha256       = ${TT_IRACE_PESOS_SHA256}"
     echo "cenario            = ${CENARIO}"
     echo "data_hora          = $(date -Iseconds)"
     echo "commit             = $(git rev-parse HEAD 2>/dev/null || echo 'sem-git')"

@@ -3,7 +3,7 @@
 # python -m timetable.cli --etapa alns --seed 42
 [execucao]
 etapa = "alns"
-dir_construtivos = "outputs/construtivos_20260908"
+dir_construtivos = "outputs/construtivos_pesos_unificados_20260908"
 instancias = [
     "data/instances/ALG_20232.txt",
     "data/instances/ALG_20241.txt",

@@ -2,7 +2,7 @@
 # Comparar com 740 nas mesmas instâncias, iniciais e sementes.
 # Não é uma configuração sintonizada nem substitui a medição de transferência.
 [execucao]
-dir_construtivos = "outputs/construtivos_20260908"
+dir_construtivos = "outputs/construtivos_pesos_unificados_20260908"
 
 [parametros.alns]
 iters = 1500

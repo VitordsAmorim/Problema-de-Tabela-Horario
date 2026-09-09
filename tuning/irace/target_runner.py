@@ -351,7 +351,13 @@ def main(argv: list[str]) -> int:
     t0 = time.perf_counter()
 
     rng = random.Random(args.seed)
-    ctx = montar_contexto(caminho, variante_janelas=VARIANTE_JANELAS)
+    from timetable.evaluation.pesos import carregar_perfil_pesos
+    perfil = carregar_perfil_pesos(os.environ.get("TT_IRACE_PESOS_SOFT"))
+    hash_esperado = os.environ.get("TT_IRACE_PESOS_SHA256")
+    if hash_esperado and perfil["sha256"] != hash_esperado:
+        raise ValueError("O perfil congelado de pesos da campanha foi modificado.")
+    ctx = montar_contexto(caminho, variante_janelas=VARIANTE_JANELAS,
+                         perfil_pesos=perfil)
 
     from timetable.experiments.construcao import caminho_inicial
     from timetable.experiments.artefatos import carregar_inicial

@@ -1,456 +1,325 @@
-#!/usr/bin/env python3
-"""
-Análise de sensibilidade dos operadores do ALNS proposto, por remoção um-a-um.
+"""Ablação pareada do ALNS de produção, com fontes e iniciais congeladas.
 
-O QUE FAZ
----------
-Roda o ALNS de produção (``timetable.solver.alns.alns_search``, via o registro
-``SOLVERS``) em 1 + 16 + 11 = 28 configurações:
-
-  * ``base``,           portfólio completo (16 destrutivos + 11 reparos);
-  * ``sem_<destrutivo>``,   o mesmo, menos um destrutivo (16 configurações);
-  * ``sem_<reparo>``:       o mesmo, menos um reparo (11 configurações).
-
-Cada configuração é avaliada nas instâncias e sementes pedidas. Como o
-``base`` e cada configuração reduzida compartilham o par (instância, semente),
-a comparação é **pareada**: o efeito de remover um operador é medido pela
-diferença de custo dentro do mesmo par, não pela diferença entre médias de
-amostras independentes.
-
-POR QUE ESTE SCRIPT EXISTE
---------------------------
-A versão anterior desta análise (arquivada em ``legacy/analise_sensibilidade/``)
-rodava sobre ``timetable/solver/alns_kiefer``, que é uma implementação
-**paralela**, distinta da de produção. Medir a contribuição de operadores de um
-algoritmo diferente do que gera os resultados principais é inconsistência
-metodológica. Este script roda sobre o ALNS de produção.
-
-USO
----
-Triagem (decide corte de operador, então usa SÓ o treino):
-
-    python scripts/sensibilidade_operadores.py --modo triagem --iters 200
-
-O ``--iters`` é o orçamento por rodada e tem de ser o MESMO da campanha do irace
-(``TT_IRACE_ITERS``). Sem ele o script cai no modo legado por tempo e avisa: sob
-tempo, um operador caro entrega menos iterações e aparece pior por custo, não
-por qualidade, e a campanha, contada em iterações, não penaliza esse custo. São
-dois critérios diferentes decidindo a mesma coisa.
-
-Medição definitiva (mede o algoritmo já sintonizado, cobre as 4 instâncias):
-
-    python scripts/sensibilidade_operadores.py --modo definitiva \\
-        --config config/experimento_tuned_alns_proposto.toml
-
-A triagem usa apenas as instâncias de TREINO de propósito: ela *altera o
-algoritmo*, e decidir a remoção olhando o desempenho no conjunto de teste faria
-o teste influenciar o desenho do método. A medição definitiva é diferente: ela
-mede um algoritmo já fechado e é reportada por instância.
-
-SAÍDAS
-------
-``outputs/analises/sensibilidade/<carimbo>/``
-  * ``manifesto.txt``,   commit, host, Python, parâmetros, sementes, orçamento;
-  * ``rodadas.csv``,     uma linha por (configuração, instância, semente);
-  * ``resumo.csv``:      uma linha por operador, com a estatística pareada.
+Triagem usa exclusivamente ALG_20232/VIX_20232. Cada rodada tem JSON canônico,
+log e o mesmo orçamento em iterações. Não elimina operadores automaticamente.
 """
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
+from dataclasses import asdict, dataclass
+from datetime import datetime
+import json
+import math
 import os
+from pathlib import Path
 import platform
-import random
 import socket
+import statistics
 import subprocess
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import dataclass
-from datetime import datetime
-from pathlib import Path
-from statistics import median, pstdev
-from typing import Any, Dict, List, Optional, Sequence
+from zipfile import ZIP_DEFLATED, ZipFile
 
-RAIZ = Path(__file__).resolve().parent.parent
-if str(RAIZ) not in sys.path:
-    sys.path.insert(0, str(RAIZ))
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.pipeline import montar_contexto  # noqa: E402
-from timetable.solver.alns import (  # noqa: E402
-    DESTROY_OPERATOR_STATES,
-    REPAIR_OPERATOR_STATES,
-)
-from timetable.solver.base import SOLVERS  # noqa: E402
-from timetable.solver.config import PARAMETROS_ALNS  # noqa: E402
-
-# ── Constantes do protocolo ───────────────────────────────────────────────────
-# DEVEM COINCIDIR com tuning/irace/target_runner.py. Se um dia divergirem, a
-# sensibilidade e o tuning passam a ranquear por funções de custo diferentes.
-PENALIDADE_NAO_ALOCADA_EXTERNA = 1_000_000.0
-CUSTO_INVIAVEL = 1e12
-CONSTRUTIVO_PADRAO = "fo_gulosa_cpp"
-VARIANTE_JANELAS = "v3"
-SELECAO_OPERADOR = "selecao_reativa"
+from timetable.experiments.artefatos import carregar_inicial, escrever_json, sha256_arquivo
+from timetable.experiments.config_io import carregar_config_experimento
+from timetable.experiments.construcao import caminho_inicial
+from timetable.experiments.pipeline import montar_contexto
+from timetable.evaluation.pesos import carregar_perfil_pesos
+from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.solver.alns import DESTROY_OPERATOR_STATES, REPAIR_OPERATOR_STATES
 
 INSTANCIAS_TREINO = ["data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt"]
 INSTANCIAS_TESTE = ["data/instances/ALG_20241.txt", "data/instances/VIX_20241.txt"]
-
+INSTANCIA_VERIFICACAO = "data/instances/toy_UFES.ctt"
 NOMES_DESTROY = [op.nome_operador for op in DESTROY_OPERATOR_STATES]
 NOMES_REPAIR = [op.nome_operador for op in REPAIR_OPERATOR_STATES]
 
 
 @dataclass(frozen=True)
 class Tarefa:
-    configuracao: str          # "base" ou "sem_<operador>"
-    tipo: str                  # "base" | "destroy" | "repair"
-    operador_removido: str     # "" na linha de base
+    configuracao: str
+    tipo: str
+    operador_removido: str
     instancia: str
     semente: int
     tempo_max_s: float
-    iters: Optional[int]       # None = orcamento por TEMPO (modo legado)
-    overrides: Dict[str, Any]
+    iters: int
+    overrides: dict
+    inicial: str = ""
+    saida: str = ""
 
 
-def _params_da_tarefa(t: Tarefa) -> Dict[str, Any]:
-    """Parâmetros efetivos do ALNS para uma tarefa."""
-    params = dict(PARAMETROS_ALNS)
-    params.update(t.overrides)
-    params["selecao_operador"] = SELECAO_OPERADOR
-    params["tempo_max_s"] = t.tempo_max_s
-    params["debug"] = False
-    # ------------------------------------------------------------------
-    # ORCAMENTO EM ITERACOES (2026-09-04).
-    #
-    # Motivo: a campanha do irace conta orcamento em ITERACOES desde
-    # 2026-09-01, e esta triagem contava em TEMPO. As duas unidades nao sao
-    # equivalentes e a diferenca tem direcao conhecida: sob tempo, um operador
-    # caro entrega menos iteracoes e aparece pior; sob iteracoes, ele nao paga
-    # pelo custo. Medido em 2026-09-02, o custo por avaliacao varia por um
-    # fator de 13 entre os cantos do espaco de busca, entao o vies nao e
-    # desprezivel: a triagem podia cortar um operador que era competitivo no
-    # regime em que o ALNS de fato e sintonizado e avaliado.
-    #
-    # Com `iters` informado, `max_iters_sem_melhoria` PRECISA sair do caminho,
-    # senao a parada por estagnacao dispara antes e a rodada executa menos
-    # iteracoes que as outras, o que destroi a igualdade de orcamento que e
-    # todo o motivo desta unidade. Mesmo tratamento do target_runner.py.
-    # ------------------------------------------------------------------
-    if t.iters is not None:
-        params["iters"] = int(t.iters)
-        params["max_iters_sem_melhoria"] = int(t.iters) + 1
-    if t.tipo == "destroy":
-        params["destroy_ops_ativos"] = [n for n in NOMES_DESTROY if n != t.operador_removido]
-    elif t.tipo == "repair":
-        params["repair_ops_ativos"] = [n for n in NOMES_REPAIR if n != t.operador_removido]
+def portfolio(params, chave, catalogo):
+    selecionados = params.get(chave)
+    if selecionados is None:
+        return list(catalogo)
+    if len(set(selecionados)) != len(selecionados) or set(selecionados) - set(catalogo):
+        raise ValueError(f"Portfólio inválido: {chave}")
+    if len(selecionados) < 2:
+        raise ValueError(f"Ablação exige pelo menos dois operadores em {chave}")
+    return [n for n in catalogo if n in selecionados]
+
+
+def _params_da_tarefa(t):
+    params = dict(t.overrides)
+    params.update(iters=t.iters, max_iters_sem_melhoria=t.iters + 1,
+                  tempo_max_s=t.tempo_max_s, selecao_operador="selecao_reativa")
+    if t.tipo != "base":
+        chave = "destroy_ops_ativos" if t.tipo == "destroy" else "repair_ops_ativos"
+        catalogo = NOMES_DESTROY if t.tipo == "destroy" else NOMES_REPAIR
+        params[chave] = [n for n in portfolio(params, chave, catalogo)
+                         if n != t.operador_removido]
     return params
 
 
-def executar(t: Tarefa) -> Dict[str, Any]:
-    """Uma rodada: construtivo fixo + ALNS. Roda num processo próprio."""
-    t0 = time.perf_counter()
-    rng = random.Random(t.semente)
-    ctx = montar_contexto(RAIZ / t.instancia, variante_janelas=VARIANTE_JANELAS)
-
-    from timetable.experiments.construcao import caminho_inicial
-    from timetable.experiments.artefatos import carregar_inicial, sha256_arquivo
-    inicial = caminho_inicial(RAIZ, RAIZ / t.instancia)
-    sol, origem = carregar_inicial(inicial, RAIZ / t.instancia, ctx)
-    res = SOLVERS["alns_proposto"](sol, ctx, params=_params_da_tarefa(t), rng=rng)
-
-    nao_alocadas = len(ctx.aulas) - res.solucao_best.total_alocadas()
-    hard_ok = bool(res.avaliacao_best.hard_ok)
-    fo_best = float(res.avaliacao_best.objetivo)
-    custo = (
-        CUSTO_INVIAVEL
-        if not hard_ok
-        else fo_best + PENALIDADE_NAO_ALOCADA_EXTERNA * nao_alocadas
-    )
-    return {
-        "configuracao": t.configuracao,
-        "inicial_sha256": sha256_arquivo(inicial),
-        "construtivo": origem["construtivo_escolhido"],
-        "tipo": t.tipo,
-        "operador_removido": t.operador_removido,
-        "instancia": Path(t.instancia).stem,
-        "semente": t.semente,
-        "custo": custo,
-        "fo_best": fo_best,
-        "hard_ok": hard_ok,
-        "nao_alocadas": nao_alocadas,
-        "iteracoes": int(res.iteracoes),
-        "tempo_s": round(time.perf_counter() - t0, 3),
-        "tempo_max_s": t.tempo_max_s,
-        "iters_orcamento": t.iters if t.iters is not None else "",
-    }
+def montar_tarefas(instancias, sementes, tempo_max_s, overrides, iters):
+    ds = portfolio(overrides, "destroy_ops_ativos", NOMES_DESTROY)
+    rs = portfolio(overrides, "repair_ops_ativos", NOMES_REPAIR)
+    variantes = [("base", "base", "")]
+    variantes += [(f"sem_{n}", "destroy", n) for n in ds]
+    variantes += [(f"sem_{n}", "repair", n) for n in rs]
+    return [Tarefa(nome, tipo, op, inst, seed, tempo_max_s, iters, overrides)
+            for inst in instancias for seed in sementes for nome, tipo, op in variantes]
 
 
-def montar_tarefas(
-    instancias: Sequence[str],
-    sementes: Sequence[int],
-    tempo_max_s: float,
-    overrides: Dict[str, Any],
-    iters: Optional[int] = None,
-) -> List[Tarefa]:
-    tarefas: List[Tarefa] = []
-    for inst in instancias:
-        for s in sementes:
-            tarefas.append(
-                Tarefa("base", "base", "", inst, s, tempo_max_s, iters, overrides)
+def executar(t):
+    nome = Path(t.instancia).stem
+    run_id = f"{t.configuracao}_seed{t.semente}"
+    log = Path(t.saida) / "logs" / f"{nome}_{run_id}.log"
+    with log.open("x", encoding="utf-8") as fh:
+        with contextlib.redirect_stdout(fh), contextlib.redirect_stderr(fh):
+            r = run_instance(
+                caminho_instancia=RAIZ / t.instancia, run_id=run_id,
+                args=argparse.Namespace(elite=0.5), raiz=Path(t.saida),
+                seed_utilizada=t.semente, construtivos_a_executar=[],
+                config=ExperimentConfig(solucao_inicial=t.inicial,
+                                        parametros_alns=_params_da_tarefa(t)),
             )
-            for nome in NOMES_DESTROY:
-                tarefas.append(
-                    Tarefa(f"sem_{nome}", "destroy", nome, inst, s, tempo_max_s, iters, overrides)
-                )
-            for nome in NOMES_REPAIR:
-                tarefas.append(
-                    Tarefa(f"sem_{nome}", "repair", nome, inst, s, tempo_max_s, iters, overrides)
-                )
-    return tarefas
-
-
-def resumir(linhas: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """
-    Estatística PAREADA por operador.
-
-    Para cada (instância, semente), compara o custo da configuração reduzida com
-    o custo da linha de base **do mesmo par**. Delta positivo = remover o
-    operador PIOROU a solução, ou seja, o operador contribui.
-    """
-    base = {
-        (l["instancia"], l["semente"]): l["custo"]
-        for l in linhas
-        if l["tipo"] == "base"
+    av = r["depois"]["avaliacao"]
+    completa = r["orcamento"]["orcamento_completo"] and r["execucao_status"] == "concluida"
+    return {
+        "configuracao": t.configuracao, "tipo": t.tipo,
+        "operador_removido": t.operador_removido, "instancia": nome, "semente": t.semente,
+        "inicial_sha256": r["construcao"]["arquivo_sha256"],
+        "construtivo": r["construcao"]["construtivo"],
+        "fo_inicial": r["antes"]["avaliacao"]["objetivo"], "fo_best": av["objetivo"],
+        "hard_ok": av["hard_ok"], "violacoes_duras": len(av["violacoes_hard"]),
+        "iteracoes": r["orcamento"]["iteracoes_executadas"], "iters_orcamento": t.iters,
+        "orcamento_completo": completa, "tempo_s": r["tempos_s"]["alns"],
+        "status": "concluida" if completa and av["hard_ok"] else "incomparavel",
+        "arquivo": f"outputs/execucoes/{nome}/{run_id}.json", "erro": "",
     }
-    por_operador: Dict[str, List[Dict[str, Any]]] = {}
-    for l in linhas:
-        if l["tipo"] == "base":
-            continue
-        por_operador.setdefault(l["operador_removido"], []).append(l)
 
-    resumo: List[Dict[str, Any]] = []
-    for operador, ls in sorted(por_operador.items()):
-        deltas: List[float] = []
-        for l in ls:
-            chave = (l["instancia"], l["semente"])
-            if chave in base:
-                deltas.append(l["custo"] - base[chave])
-        if not deltas:
-            continue
-        custos = [l["custo"] for l in ls]
-        custo_base_medio = sum(base[(l["instancia"], l["semente"])] for l in ls) / len(ls)
-        delta_medio = sum(deltas) / len(deltas)
-        resumo.append(
-            {
-                "operador": operador,
-                "tipo": ls[0]["tipo"],
-                "n_pares": len(deltas),
-                "delta_medio": round(delta_medio, 4),
-                "delta_mediana": round(median(deltas), 4),
-                "delta_desvio": round(pstdev(deltas), 4) if len(deltas) > 1 else 0.0,
-                "delta_medio_pct": (
-                    round(100.0 * delta_medio / custo_base_medio, 3)
-                    if custo_base_medio
-                    else None
-                ),
-                "pares_piorou": sum(1 for d in deltas if d > 0),
-                "pares_melhorou": sum(1 for d in deltas if d < 0),
-                "pares_igual": sum(1 for d in deltas if d == 0),
-                "custo_medio_sem_operador": round(sum(custos) / len(custos), 4),
-                "custo_medio_base": round(custo_base_medio, 4),
-            }
-        )
-    # Ordena por contribuição decrescente: quem mais faz falta aparece primeiro.
-    resumo.sort(key=lambda r: r["delta_medio"], reverse=True)
+
+def par_valido(linha, base):
+    return bool(base and all(
+        r.get("status") == "concluida" and r.get("hard_ok")
+        and r.get("orcamento_completo") and math.isfinite(r["fo_best"])
+        and r["iteracoes"] == r["iters_orcamento"]
+        for r in (linha, base)
+    ) and linha["inicial_sha256"] == base["inicial_sha256"]
+        and linha["iters_orcamento"] == base["iters_orcamento"])
+
+
+def resumir(linhas):
+    """Delta = FO sem operador - FO base; separa instâncias e pares inválidos."""
+    base = {(r["instancia"], r["semente"]): r for r in linhas if r["tipo"] == "base"}
+    grupos = {}
+    for r in linhas:
+        if r["tipo"] != "base":
+            grupos.setdefault((r["instancia"], r["tipo"], r["operador_removido"]), []).append(r)
+    resumo = []
+    for (inst, tipo, op), rs in sorted(grupos.items()):
+        pares = [(r, base.get((inst, r["semente"]))) for r in rs]
+        validos = [(r, b) for r, b in pares if par_valido(r, b)]
+        ds = [r["fo_best"] - b["fo_best"] for r, b in validos]
+        resumo.append({
+            "instancia": inst, "tipo": tipo, "operador": op,
+            "n_pares_previstos": len(rs), "n_pares_validos": len(ds),
+            "n_pares_invalidos": len(rs) - len(ds), "comparacao_completa": len(ds) == len(rs),
+            "delta_medio": statistics.mean(ds) if ds else None,
+            "delta_mediana": statistics.median(ds) if ds else None,
+            "delta_desvio_amostral": statistics.stdev(ds) if len(ds) > 1 else None,
+            "pares_piorou": sum(d > 0 for d in ds), "pares_melhorou": sum(d < 0 for d in ds),
+            "pares_igual": sum(d == 0 for d in ds),
+            "tempo_medio_sem_s": statistics.mean(r["tempo_s"] for r, _ in validos) if ds else None,
+            "tempo_medio_base_s": statistics.mean(b["tempo_s"] for _, b in validos) if ds else None,
+        })
     return resumo
 
 
-def _commit_atual() -> str:
-    try:
-        return subprocess.check_output(
-            ["git", "rev-parse", "--short", "HEAD"], cwd=RAIZ, text=True
-        ).strip()
-    except Exception:
-        return "desconhecido"
-
-
-def _escrever_csv(caminho: Path, linhas: List[Dict[str, Any]]) -> None:
+def _escrever_csv(path, linhas):
     if not linhas:
         return
-    with caminho.open("w", encoding="utf-8", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(linhas[0].keys()))
+    campos = list(dict.fromkeys(k for r in linhas for k in r))
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=campos)
         w.writeheader()
         w.writerows(linhas)
 
 
-def main(argv: Optional[List[str]] = None) -> int:
-    p = argparse.ArgumentParser(
-        description="Análise de sensibilidade por remoção um-a-um dos operadores do ALNS."
-    )
-    p.add_argument(
-        "--modo",
-        choices=["triagem", "definitiva"],
-        default="triagem",
-        help=(
-            "triagem: 60 s, 3 sementes, SÓ as instâncias de treino (decide corte). "
-            "definitiva: 300 s, 5 sementes, as 4 instâncias (vai para a dissertação)."
-        ),
-    )
-    p.add_argument("--instancias", nargs="*", default=None, help="sobrepõe o modo")
-    p.add_argument("--sementes", type=int, default=None, help="nº de sementes")
-    p.add_argument(
-        "--iters",
-        type=int,
-        default=None,
-        help=(
-            "ORÇAMENTO POR RODADA, EM ITERAÇÕES. É a unidade da campanha do irace desde "
-            "2026-09-01 e deve ser a mesma aqui, senão a triagem decide o corte num regime "
-            "diferente do que sintoniza. Sem este argumento, cai no valor de TT_IRACE_ITERS "
-            "se a variável estiver definida; sem ela, volta ao modo legado por tempo e o "
-            "script AVISA."
-        ),
-    )
-    p.add_argument(
-        "--tempo-max-s",
-        type=float,
-        default=None,
-        help=(
-            "Com --iters: TETO DE SEGURANÇA em segundos, não o orçamento (default 2400, o "
-            "mesmo teto da campanha). Sem --iters: orçamento por rodada, em segundos."
-        ),
-    )
-    p.add_argument("--processos", type=int, default=4, help="rodadas simultâneas")
-    p.add_argument(
-        "--semente-base",
-        type=int,
-        default=42,
-        help="1ª semente; as demais são 7, 123, 2024, 31337 (fixas e registradas)",
-    )
-    p.add_argument("--saida", default=None, help="diretório de saída")
-    args = p.parse_args(argv)
-
-    if args.modo == "triagem":
-        instancias = args.instancias or INSTANCIAS_TREINO
-        n_sementes = args.sementes or 3
-    else:
-        instancias = args.instancias or (INSTANCIAS_TREINO + INSTANCIAS_TESTE)
-        n_sementes = args.sementes or 5
-
-    # ------------------------------------------------------------------
-    # ORCAMENTO: iteracoes por default, tempo so no modo legado.
-    #
-    # A fonte de verdade do numero de iteracoes e a MESMA dos wrappers do irace
-    # (TT_IRACE_ITERS), para que a triagem e a campanha nao divirjam sem que
-    # ninguem perceba. Ver o comentario em _params_da_tarefa.
-    # ------------------------------------------------------------------
-    iters = args.iters
-    if iters is None:
-        _env = os.environ.get("TT_IRACE_ITERS", "").strip()
-        if _env.isdigit() and int(_env) > 0:
-            iters = int(_env)
-            print(f"[orcamento] --iters nao informado; usando TT_IRACE_ITERS = {iters}")
-
-    if iters is not None:
-        tempo = args.tempo_max_s if args.tempo_max_s is not None else 2400.0
-        unidade = f"{iters} iteracoes (teto de seguranca de {tempo:.0f} s)"
-    else:
-        tempo = args.tempo_max_s if args.tempo_max_s is not None else (
-            60.0 if args.modo == "triagem" else 300.0
-        )
-        unidade = f"{tempo:.0f} s de tempo de parede (MODO LEGADO)"
-        print(
-            "\n[AVISO] Orcamento por TEMPO. A campanha do irace conta ITERACOES desde\n"
-            "        2026-09-01, e as duas unidades nao sao equivalentes: sob tempo, um\n"
-            "        operador caro entrega menos iteracoes e aparece pior; sob iteracoes,\n"
-            "        ele nao paga pelo custo. O custo por avaliacao varia por um fator de\n"
-            "        13 entre os cantos do espaco (medido em 2026-09-02), entao a triagem\n"
-            "        pode cortar um operador que era competitivo no regime da campanha.\n"
-            "        Passe --iters <N> com o mesmo N da campanha.\n"
-        )
-
-    pool_sementes = [args.semente_base, 7, 123, 2024, 31337]
-    while len(pool_sementes) < n_sementes:
-        pool_sementes.append(pool_sementes[-1] * 2 + 1)
-    sementes = pool_sementes[:n_sementes]
-
-    carimbo = datetime.now().strftime("%Y%m%d_%H%M%S")
-    dir_saida = (
-        Path(args.saida)
-        if args.saida
-        else RAIZ / "outputs" / "analises" / "sensibilidade" / f"{carimbo}_{args.modo}"
-    )
-    dir_saida.mkdir(parents=True, exist_ok=True)
-
-    tarefas = montar_tarefas(instancias, sementes, tempo, overrides={}, iters=iters)
-    n_config = 1 + len(NOMES_DESTROY) + len(NOMES_REPAIR)
-
-    manifesto = [
-        f"carimbo            = {carimbo}",
-        f"modo               = {args.modo}",
-        f"commit             = {_commit_atual()}",
-        f"host               = {socket.gethostname()}",
-        f"plataforma         = {platform.platform()}",
-        f"python             = {platform.python_version()}",
-        f"cpus               = {os.cpu_count()}",
-        f"processos          = {args.processos}",
-        f"instancias         = {', '.join(Path(i).stem for i in instancias)}",
-        f"sementes           = {sementes}",
-        f"orcamento          = {unidade}",
-        f"iters              = {iters if iters is not None else 'n/a (modo tempo)'}",
-        f"tempo_max_s        = {tempo}",
-        f"pythonhashseed     = {os.environ.get('PYTHONHASHSEED', '<aleatorio>')}",
-        f"construtivo        = {CONSTRUTIVO_PADRAO}",
-        f"variante_janelas   = {VARIANTE_JANELAS}",
-        f"selecao_operador   = {SELECAO_OPERADOR}",
-        f"destrutivos        = {len(NOMES_DESTROY)}",
-        f"reparos            = {len(NOMES_REPAIR)}",
-        f"configuracoes      = {n_config}",
-        f"rodadas            = {len(tarefas)}",
-        f"custo_estimado_min = {(len(tarefas) * (iters * 2.15 if iters is not None else tempo)) / 60:.1f}"
-        f" min de CPU"
-        + ("  (2,15 s por iteracao, medido em 2026-09-04)" if iters is not None else ""),
-    ]
-    (dir_saida / "manifesto.txt").write_text("\n".join(manifesto) + "\n", encoding="utf-8")
-    print("\n".join(manifesto))
-    print(f"\nsaida: {dir_saida}\n")
-
-    linhas: List[Dict[str, Any]] = []
-    t_ini = time.perf_counter()
-    with ProcessPoolExecutor(max_workers=args.processos) as ex:
-        futuros = {ex.submit(executar, t): t for t in tarefas}
-        for i, fut in enumerate(as_completed(futuros), start=1):
-            t = futuros[fut]
+def rodar_campanha(manifesto):
+    m = json.loads(Path(manifesto).read_text(encoding="utf-8"))
+    destino = Path(manifesto).parent
+    tarefas = [Tarefa(**t) for t in m["tarefas"]]
+    linhas = []
+    inicio = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=m["processos"]) as pool:
+        futuros = {pool.submit(executar, t): t for t in tarefas}
+        for n, futuro in enumerate(as_completed(futuros), 1):
+            t = futuros[futuro]
             try:
-                linhas.append(fut.result())
-            except Exception as exc:  # uma rodada não derruba a campanha
-                print(f"[ERRO] {t.configuracao} | {t.instancia} | seed={t.semente}: {exc}")
-                continue
-            if i % 10 == 0 or i == len(tarefas):
-                decorrido = time.perf_counter() - t_ini
-                print(
-                    f"  {i}/{len(tarefas)} rodadas | {decorrido/60:.1f} min | "
-                    f"restam ~{(decorrido/i)*(len(tarefas)-i)/60:.1f} min"
-                )
-
-    linhas.sort(key=lambda l: (l["instancia"], l["semente"], l["configuracao"]))
-    _escrever_csv(dir_saida / "rodadas.csv", linhas)
+                r = futuro.result()
+            except Exception as exc:
+                r = {"configuracao": t.configuracao, "tipo": t.tipo,
+                     "operador_removido": t.operador_removido,
+                     "instancia": Path(t.instancia).stem, "semente": t.semente,
+                     "status": "erro", "erro": repr(exc)}
+            linhas.append(r)
+            # Checkpoint após CADA rodada, inclusive erros; não espera toda a campanha.
+            escrever_json(destino / "rodadas.json", {"rodadas": linhas})
+            _escrever_csv(destino / "rodadas.csv", linhas)
+            print(f"[{n}/{len(tarefas)}] {r['instancia']} | {t.configuracao} | "
+                  f"seed={t.semente} | {r['status']} | FO={r.get('fo_best', '-')} | "
+                  f"{(time.perf_counter()-inicio)/60:.1f} min", flush=True)
+    linhas.sort(key=lambda r: (r["instancia"], r["semente"], r["configuracao"]))
     resumo = resumir(linhas)
-    _escrever_csv(dir_saida / "resumo.csv", resumo)
-
-    print(f"\n{'operador':<32} {'tipo':<8} {'delta médio':>13} {'%':>8} {'piorou':>7}")
-    print("-" * 74)
-    for r in resumo:
-        pct = "-" if r["delta_medio_pct"] is None else f"{r['delta_medio_pct']:.2f}"
-        print(
-            f"{r['operador']:<32} {r['tipo']:<8} {r['delta_medio']:>13.2f} "
-            f"{pct:>8} {r['pares_piorou']:>4}/{r['n_pares']:<3}"
-        )
-    print(
-        "\nDelta positivo = remover o operador PIOROU a solução, ou seja, ele contribui.\n"
-        "Delta ~0 com 'piorou' baixo = candidato a corte.\n"
-        f"CSV: {dir_saida}"
+    _escrever_csv(destino / "rodadas.csv", linhas)
+    _escrever_csv(destino / "resumo.csv", resumo)
+    ok = all(r["status"] == "concluida" for r in linhas) and all(
+        r["comparacao_completa"] for r in resumo
     )
-    return 0
+    escrever_json(destino / "resumo.json", {
+        "campanha_completa": ok, "rodadas_previstas": len(tarefas),
+        "rodadas_concluidas": sum(r["status"] == "concluida" for r in linhas),
+        "grupos": resumo,
+        "interpretacao": "Delta positivo: retirar piorou; negativo: retirar melhorou; zero: empate.",
+    })
+    print(f"Resultados: {destino}. Sem remoção automática de operadores.", flush=True)
+    return 0 if ok else 2
+
+
+def preparar_campanha(args, config, instancias, sementes, iters, tempo):
+    destino = args.saida.resolve()
+    iniciais = args.dir_construtivos or Path(config["execucao"]["dir_construtivos"])
+    if not iniciais.is_absolute():
+        iniciais = RAIZ / iniciais
+    params = config["parametros"]["alns"]
+    if params["selecao_operador"] != "selecao_reativa":
+        raise ValueError("A ablação utiliza a seleção reativa de produção.")
+    tarefas = montar_tarefas(instancias, sementes, tempo, params, iters)
+    origens = {}
+    for inst in instancias:
+        path = caminho_inicial(RAIZ, inst, iniciais)
+        _, origem = carregar_inicial(path, RAIZ / inst, montar_contexto(RAIZ / inst))
+        origens[inst] = {"arquivo": str(path), "sha256": sha256_arquivo(path),
+                         "construtivo": origem["construtivo_escolhido"],
+                         "seed_construcao": origem["seed_construcao"]}
+    # Nunca reutilizar uma campanha ou sobrescrever iniciais usadas por outra.
+    destino.mkdir(parents=True, exist_ok=False)
+    (destino / "logs").mkdir()
+    fontes = destino / "fontes"
+    paths = sorted(set((RAIZ / "timetable").rglob("*.py")) |
+                   set((RAIZ / "config").glob("*.toml")) |
+                   {Path(__file__).resolve(), RAIZ / "requirements-lock.txt",
+                    RAIZ / "pyproject.toml", args.config.resolve()} |
+                   {RAIZ / i for i in instancias})
+    hashes = {}
+    with ZipFile(destino / "fontes.zip", "x", compression=ZIP_DEFLATED) as z:
+        for p in paths:
+            relativo = p.relative_to(RAIZ).as_posix()
+            hashes[relativo] = sha256_arquivo(p)
+            z.write(p, relativo)
+        for inst, origem in origens.items():
+            relativo = f"iniciais/{Path(inst).stem}/melhor.json"
+            hashes[relativo] = origem["sha256"]
+            z.write(origem["arquivo"], relativo)
+    with ZipFile(destino / "fontes.zip") as z:
+        z.extractall(fontes)
+    registros = []
+    for t in tarefas:
+        d = asdict(t)
+        d.update(inicial=str(fontes / "iniciais" / Path(t.instancia).stem / "melhor.json"),
+                 saida=str(destino))
+        registros.append(d)
+    try:
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=RAIZ, text=True).strip()
+        sujo = subprocess.check_output(["git", "status", "--porcelain"], cwd=RAIZ, text=True)
+    except (OSError, subprocess.CalledProcessError):
+        commit, sujo = "indisponivel", "indisponivel"
+    escrever_json(destino / "manifesto.json", {
+        "modo": args.modo, "comando": subprocess.list2cmdline([sys.executable, *sys.argv]),
+        "commit": commit, "git_status": sujo, "host": socket.gethostname(),
+        "python": sys.version, "plataforma": platform.platform(),
+        "pythonhashseed": os.environ.get("PYTHONHASHSEED"), "processos": args.processos,
+        "sementes": sementes, "iters": iters, "teto_tempo_s": tempo,
+        "config": str(args.config.resolve()), "iniciais": origens,
+        "hashes": hashes, "fontes_zip_sha256": sha256_arquivo(destino / "fontes.zip"),
+        "perfil_pesos": carregar_perfil_pesos(fontes / "config/pesos_soft.toml"),
+        "tarefas": registros,
+    }, exclusivo=True)
+    (destino / "dependencias.txt").write_text(subprocess.check_output(
+        [sys.executable, "-m", "pip", "freeze"], text=True), encoding="utf-8")
+    print(f"Campanha: {len(tarefas)} rodadas; {iters} iterações; sementes {sementes}.\n"
+          f"Fontes e iniciais congeladas em {destino}", flush=True)
+    return destino
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--modo", choices=["triagem", "definitiva", "verificacao"], default="triagem")
+    p.add_argument("--config", type=Path, default=RAIZ / "config" / "experimento.toml")
+    p.add_argument("--instancias", nargs="+")
+    grupo = p.add_mutually_exclusive_group()
+    grupo.add_argument("--seeds", nargs="+", type=int)
+    grupo.add_argument("--sementes", type=int, help="Quantidade de sementes consecutivas")
+    p.add_argument("--semente-base", type=int, default=42)
+    p.add_argument("--iters", type=int, help="Default: orçamento do TOML")
+    p.add_argument("--tempo-max-s", type=float, default=2400.0)
+    p.add_argument("--processos", type=int, default=4)
+    p.add_argument("--dir-construtivos", type=Path)
+    p.add_argument("--saida", type=Path)
+    p.add_argument("--executar-manifesto", type=Path, help=argparse.SUPPRESS)
+    args = p.parse_args(argv)
+    if args.executar_manifesto:
+        return rodar_campanha(args.executar_manifesto)
+    if os.environ.get("PYTHONHASHSEED") != "0":
+        p.error("Defina PYTHONHASHSEED=0 antes de iniciar o Python.")
+    if args.processos < 1 or not math.isfinite(args.tempo_max_s) or args.tempo_max_s <= 0:
+        p.error("processos e tempo-max-s devem ser positivos e finitos.")
+    if args.sementes is not None and args.sementes < 1:
+        p.error("sementes deve ser positivo.")
+    sementes = args.seeds or list(range(args.semente_base, args.semente_base + (args.sementes or 3)))
+    if len(set(sementes)) != len(sementes):
+        p.error("Sementes duplicadas não são réplicas independentes.")
+    permitidas = (INSTANCIAS_TREINO if args.modo == "triagem" else
+                  [INSTANCIA_VERIFICACAO] if args.modo == "verificacao" else
+                  INSTANCIAS_TREINO + INSTANCIAS_TESTE)
+    instancias = args.instancias or permitidas
+    if not set(instancias) <= set(permitidas) or len(set(instancias)) != len(instancias):
+        p.error(f"Instâncias permitidas neste modo, sem duplicatas: {permitidas}")
+    try:
+        config = carregar_config_experimento(args.config)
+        iters = args.iters if args.iters is not None else config["parametros"]["alns"]["iters"]
+        if iters < 1:
+            p.error("iters deve ser positivo.")
+        args.saida = args.saida or RAIZ / "outputs" / "analises" / "sensibilidade" / (
+            f"{datetime.now():%Y%m%d_%H%M%S_%f}_{args.modo}"
+        )
+        destino = preparar_campanha(args, config, instancias, sementes, iters, args.tempo_max_s)
+    except (ValueError, OSError) as exc:
+        p.error(str(exc))
+    # Novo interpretador e seus workers importam exclusivamente a cópia congelada.
+    return subprocess.call([
+        sys.executable, str(destino / "fontes" / "scripts" / Path(__file__).name),
+        "--executar-manifesto", str(destino / "manifesto.json"),
+    ])
 
 
 if __name__ == "__main__":

@@ -205,10 +205,22 @@ function Invoke-Irace([string] $argumentos) {
     $script:IraceExitCode = $LASTEXITCODE
 }
 
+# Pesos congelados por campanha; o target verifica o hash antes de cada rodada.
+function Freeze-Pesos([string] $destino, [string] $anterior = "") {
+    $perfilDestino = Join-Path $destino "pesos_soft.toml"
+    $argumentosPesos = @("-m", "timetable.experiments.congelar_pesos", $perfilDestino)
+    if ($anterior) { $argumentosPesos += @("--comparar", $anterior) }
+    $hashPesos = & $env:TT_PYTHON @argumentosPesos
+    if ($LASTEXITCODE -ne 0) { throw "Perfil de pesos inválido ou retomada incompatível." }
+    $env:TT_IRACE_PESOS_SOFT = (Resolve-Path $perfilDestino).Path
+    $env:TT_IRACE_PESOS_SHA256 = $hashPesos.Trim()
+}
+
 # ── Modo -Check: valida cenario, parametros e o target-runner ────────────────
 if ($Check) {
-    $execDir = "outputs/tuning/irace/$Cenario"
+    $execDir = "outputs/tuning/irace/$Cenario/check_$(Get-Date -Format yyyyMMdd_HHmmss_fffffff)"
     New-Item -ItemType Directory -Force -Path $execDir | Out-Null
+    Freeze-Pesos $execDir
     Write-Host ">> irace --check ($Cenario)"
     Invoke-Irace ("--scenario $ScenarioFile --target-runner $TargetRunner " +
                   "--exec-dir $execDir --log-file irace.Rdata --check")
@@ -263,6 +275,11 @@ if ($arquivoRecuperacao -eq "" -and $Recuperar) {
     Write-Host ">> copia para retomada: $arquivoRecuperacao"
 }
 
+$perfilAnterior = if ($Recuperar) {
+    Join-Path (Split-Path -Parent $origem) "pesos_soft.toml"
+} else { "" }
+Freeze-Pesos $execDir $perfilAnterior
+
 # Manifesto do experimento: sem isto a campanha nao e reproduzivel.
 $commit   = (& git rev-parse HEAD 2>$null); if (-not $commit) { $commit = "sem-git" }
 $sujos    = (& git status --porcelain 2>$null | Measure-Object -Line).Lines
@@ -273,6 +290,8 @@ $dirIniciais = (& $env:TT_PYTHON -c "from timetable.experiments.artefatos import
 if ($LASTEXITCODE -ne 0) { throw "Não foi possível resolver o diretório de iniciais." }
 
 $manifesto = @(
+    "perfil_pesos       = $($env:TT_IRACE_PESOS_SOFT)"
+    "pesos_sha256       = $($env:TT_IRACE_PESOS_SHA256)"
     "cenario            = $Cenario"
     "data_hora          = $(Get-Date -Format o)"
     "rotulo             = $rotulo$(if (-not $Rotulo) { '  (do COMPUTERNAME; use -Rotulo para trocar)' })"

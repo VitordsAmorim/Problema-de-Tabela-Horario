@@ -30,6 +30,7 @@ from timetable.experiments.artefatos import escrever_json, sha256_arquivo
 from timetable.experiments.config_io import carregar_config_experimento
 from timetable.experiments.construcao import CONSTRUTIVOS, preparar_construtivos
 from timetable.experiments.pipeline import montar_contexto
+from timetable.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.runner import ExperimentConfig, run_instance
 
 INSTANCIAS = ["ALG_20232", "VIX_20232", "ALG_20241", "VIX_20241"]
@@ -53,6 +54,8 @@ def congelar(destino, args):
             nome = p.relative_to(RAIZ).as_posix()
             hashes[nome] = sha256_arquivo(p)
             arquivo.write(p, nome)
+    with ZipFile(destino / "fontes.zip") as arquivo:
+        arquivo.extractall(destino / "fontes")
     manifesto = {
         "comando": subprocess.list2cmdline([sys.executable, *sys.argv]),
         "python": sys.version,
@@ -65,12 +68,11 @@ def congelar(destino, args):
         "hashes": hashes,
         "fontes_zip_sha256": sha256_arquivo(destino / "fontes.zip"),
         "config": str(args.config),
+        "perfil_pesos": carregar_perfil_pesos(destino / "fontes/config/pesos_soft.toml"),
         "modo": args.modo,
         "workers": args.workers,
     }
     escrever_json(destino / "manifesto.json", manifesto, exclusivo=True)
-    with ZipFile(destino / "fontes.zip") as arquivo:
-        arquivo.extractall(destino / "fontes")
     freeze = subprocess.check_output([sys.executable, "-m", "pip", "freeze"], text=True)
     (destino / "dependencias.txt").write_text(freeze, encoding="utf-8")
 
@@ -176,7 +178,9 @@ def main():
         path = RAIZ / "data" / "instances" / (nome + ".txt")
         print(f"Preparando quatro construtivos: {nome}", flush=True)
         preparar_construtivos(
-            montar_contexto(path), path, destino / "construtivos" / nome / "melhor.json", seed=42
+            montar_contexto(path, perfil_pesos=carregar_perfil_pesos(
+                destino / "fontes/config/pesos_soft.toml")),
+            path, destino / "construtivos" / nome / "melhor.json", seed=42
         )
     perfil = args.modo == "perfil"
     tarefas = [
