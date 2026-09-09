@@ -4,7 +4,7 @@
 #   pip install -e ".[dev]"             # com pip
 #
 # Lista somente dependencias DIRETAS (sem transitivas). Versoes
-# transitivas sao resolvidas pelo gerenciador de pacotes.
+# transitivas sao resolvidas pelo gerenciador de pacotes..
 
 matplotlib>=3.10
 numpy>=1.26
