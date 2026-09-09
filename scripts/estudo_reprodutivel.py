@@ -32,6 +32,7 @@ from timetable.experiments.construcao import CONSTRUTIVOS, preparar_construtivos
 from timetable.experiments.pipeline import montar_contexto
 from timetable.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.experiments.campanha import execucao_campanha
 
 INSTANCIAS = ["ALG_20232", "VIX_20232", "ALG_20241", "VIX_20241"]
 
@@ -71,6 +72,14 @@ def congelar(destino, args):
         "perfil_pesos": carregar_perfil_pesos(destino / "fontes/config/pesos_soft.toml"),
         "modo": args.modo,
         "workers": args.workers,
+        "rodadas_previstas": [
+            {"instancia": n, "seed": seed, "iters": i,
+             "run_id": f"seed{seed}_iters{i}_{'incremental' if inc else 'completo'}"}
+            for n in args.instancias
+            for seed in ([42] if args.modo == "perfil" else args.seeds)
+            for i in ([20] if args.modo == "perfil" else args.iters)
+            for inc in ([False, True] if args.modo == "perfil" else [True])
+        ],
     }
     escrever_json(destino / "manifesto.json", manifesto, exclusivo=True)
     freeze = subprocess.check_output([sys.executable, "-m", "pip", "freeze"], text=True)
@@ -161,14 +170,27 @@ def main():
     ap.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44, 45, 46])
     ap.add_argument("--iters", nargs="+", type=int, default=[200, 740, 1500])
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--fechar", action="store_true",
+                    help="Fecha em ZIP e move originais para to_delete após a validação.")
     args = ap.parse_args()
     args.config = args.config.resolve()
     if os.environ.get("PYTHONHASHSEED") != "0":
         ap.error("Defina PYTHONHASHSEED=0 antes de iniciar o Python.")
     if args.workers < 1 or any(i < 1 for i in args.iters):
         ap.error("workers e iters devem ser positivos.")
+    if len(set(args.seeds)) != len(args.seeds) or len(set(args.iters)) != len(args.iters):
+        ap.error("Sementes e orçamentos não podem conter duplicatas.")
     destino = args.saida.resolve()
     destino.mkdir(parents=True, exist_ok=False)
+    with execucao_campanha(destino):
+        _rodar(args, destino)
+    if args.fechar:
+        from timetable.experiments.fechamento import fechar_campanha
+        pacote, resumo = fechar_campanha(destino, mover_originais=True)
+        print(f"Pacote: {pacote}\nResumo publicado: {resumo}")
+
+
+def _rodar(args, destino):
     congelar(destino, args)
     # Os processos de busca importarão a cópia congelada; edições posteriores
     # no checkout não alteram uma campanha em andamento.

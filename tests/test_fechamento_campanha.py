@@ -1,0 +1,168 @@
+"""Fechamento real Toy, integridade, completude e preservação dos originais."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+from zipfile import ZIP_DEFLATED, ZipFile
+
+import pytest
+
+from timetable.evaluation.pesos import carregar_perfil_pesos
+from timetable.experiments.artefatos import escrever_json, sha256_arquivo
+from timetable.experiments.campanha import execucao_campanha
+from timetable.experiments.fechamento import conferir_pacote, fechar_campanha, validar
+from timetable.experiments.runner import ExperimentConfig, run_instance
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def campanha(tmp_path, monkeypatch):
+    monkeypatch.setenv("PYTHONHASHSEED", "0")
+    pasta = tmp_path / "outputs/campanhas/toy_fechamento"
+    pasta.mkdir(parents=True)
+    fontes = pasta / "fontes"
+    shutil.copytree(ROOT / "timetable", fontes / "timetable",
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    (fontes / "config").mkdir()
+    shutil.copy2(ROOT / "config/pesos_soft.toml", fontes / "config/pesos_soft.toml")
+    (fontes / "data/instances").mkdir(parents=True)
+    instancia = fontes / "data/instances/toy_UFES.ctt"
+    shutil.copy2(ROOT / "data/instances/toy_UFES.ctt", instancia)
+    hashes = {p.relative_to(fontes).as_posix(): sha256_arquivo(p)
+              for p in fontes.rglob("*") if p.is_file()}
+    with ZipFile(pasta / "fontes.zip", "x", compression=ZIP_DEFLATED) as z:
+        for nome in hashes:
+            z.write(fontes / nome, nome)
+    escrever_json(pasta / "manifesto.json", {
+        "hashes": hashes, "fontes_zip_sha256": sha256_arquivo(pasta / "fontes.zip"),
+        "perfil_pesos": carregar_perfil_pesos(fontes / "config/pesos_soft.toml"),
+        "pythonhashseed": "0", "rodadas_previstas": [
+            {"instancia": "toy_UFES", "run_id": "teste", "seed": 42, "iters": 3}],
+    })
+    base = dict(caminho_instancia=instancia, run_id="teste", raiz=pasta,
+                args=argparse.Namespace(elite=0.5), seed_utilizada=42,
+                construtivos_a_executar=["fo_gulosa_cpp"])
+    diretorio = str(pasta / "construtivos")
+    with execucao_campanha(pasta):
+        run_instance(**base, config=ExperimentConfig(
+            etapa="construir", dir_construtivos=diretorio))
+        run_instance(**base, config=ExperimentConfig(
+            dir_construtivos=diretorio,
+            parametros_alns={"iters": 3, "max_iters_sem_melhoria": 4, "tempo_max_s": None}))
+    return tmp_path, pasta
+
+
+def rodada(pasta):
+    return pasta / "outputs/execucoes/toy_UFES/teste.json"
+
+
+def editar(path, func):
+    r = json.loads(path.read_text(encoding="utf-8"))
+    func(r)
+    escrever_json(path, r)
+
+
+def test_toy_fecha_confere_move_e_repetir_nao_duplica(campanha):
+    raiz, pasta = campanha
+    original = rodada(pasta).read_bytes()
+    pacote, resumo = fechar_campanha(pasta, mover_originais=True, raiz=raiz)
+    assert not pasta.exists()
+    assert (raiz / "to_delete/campanhas/toy_fechamento" / rodada(pasta).relative_to(pasta)
+            ).read_bytes() == original
+    assert conferir_pacote(pacote)["rodadas"] == 1
+    with ZipFile(pacote) as z:
+        assert z.read("outputs/execucoes/toy_UFES/teste.json") == original
+        assert "fontes.zip" in z.namelist()
+        assert not any(n.startswith("fontes/") for n in z.namelist())
+        assert "resumo.csv" not in z.namelist()  # resumo de acesso rápido tem um local
+    assert "fo_media" in resumo.read_text(encoding="utf-8-sig")
+    antes = (sha256_arquivo(pacote), sha256_arquivo(resumo))
+    assert fechar_campanha(pasta, mover_originais=True, raiz=raiz) == (pacote, resumo)
+    assert antes == (sha256_arquivo(pacote), sha256_arquivo(resumo))
+    assert len(list((raiz / "outputs/arquivo").glob("*.zip"))) == 1
+
+
+@pytest.mark.parametrize("caso", ["ativa", "faltante", "extra", "orcamento", "seed",
+                                 "inviavel", "fo", "fonte", "inicial", "pesos"])
+def test_recusa_campanha_invalida_sem_publicar_ou_mover(campanha, caso):
+    raiz, pasta = campanha
+    if caso == "ativa":
+        editar(pasta / "execucao.json", lambda r: r.update(estado="em_execucao"))
+    elif caso == "faltante":
+        editar(pasta / "manifesto.json", lambda r: r["rodadas_previstas"].append(
+            {"instancia": "toy_UFES", "run_id": "faltante", "seed": 43, "iters": 3}))
+    elif caso == "extra":
+        shutil.copy2(rodada(pasta), rodada(pasta).with_name("duplicada.json"))
+    elif caso == "orcamento":
+        editar(rodada(pasta), lambda r: r["orcamento"].update(iteracoes_executadas=2))
+    elif caso == "seed":
+        editar(rodada(pasta), lambda r: r.update(seed_alns=99))
+    elif caso == "inviavel":
+        editar(rodada(pasta), lambda r: r["depois"]["avaliacao"].update(hard_ok=False))
+    elif caso == "fo":
+        editar(rodada(pasta), lambda r: r["depois"]["avaliacao"].update(objetivo=0))
+    elif caso == "fonte":
+        with (pasta / "fontes/timetable/__init__.py").open("a") as f:
+            f.write("\n# alterado")
+    elif caso == "inicial":
+        editar(pasta / "construtivos/toy_UFES/melhor.json", lambda r: r.update(seed_construcao=7))
+    elif caso == "pesos":
+        editar(rodada(pasta), lambda r: r["configuracao"]["pesos_soft"].update(janelas_professor=1))
+    with pytest.raises(ValueError):
+        fechar_campanha(pasta, mover_originais=True, raiz=raiz)
+    assert pasta.exists()
+    assert not (raiz / "outputs/arquivo/toy_fechamento.zip").exists()
+    assert not (raiz / "outputs/results/toy_fechamento/resumo.csv").exists()
+
+
+def test_campanha_alterada_apos_fechamento_nao_sobrescreve(campanha):
+    raiz, pasta = campanha
+    pacote, _ = fechar_campanha(pasta, raiz=raiz)
+    sha = sha256_arquivo(pacote)
+    (pasta / "novo.txt").write_text("novo")
+    with pytest.raises(ValueError, match="mudou"):
+        fechar_campanha(pasta, raiz=raiz)
+    assert sha256_arquivo(pacote) == sha
+
+
+def test_recupera_resumo_ausente_sem_recriar_pacote(campanha):
+    raiz, pasta = campanha
+    pacote, resumo = fechar_campanha(pasta, raiz=raiz)
+    sha = sha256_arquivo(pacote)
+    dados = resumo.read_bytes()
+    resumo.rename(resumo.with_suffix(".backup"))
+    fechar_campanha(pasta, raiz=raiz)
+    assert resumo.read_bytes() == dados
+    assert sha256_arquivo(pacote) == sha
+
+
+def test_pacote_adulterado_e_recusado(campanha):
+    raiz, pasta = campanha
+    pacote, _ = fechar_campanha(pasta, raiz=raiz)
+    with ZipFile(pacote, "a") as z:
+        z.writestr("intruso.txt", "alteração não prevista")
+    with pytest.raises(ValueError, match="Inventário"):
+        conferir_pacote(pacote)
+
+
+def test_ablacao_reconhece_plano_e_inicial_congelada(campanha):
+    _, pasta = campanha
+    editar(pasta / "manifesto.json", lambda m: (
+        m.pop("rodadas_previstas"), m.update(tarefas=[{
+            "instancia": "data/instances/toy_UFES.ctt", "configuracao": "base",
+            "semente": 42, "iters": 3}])))
+    editar(rodada(pasta), lambda r: r.update(run_id="base_seed42"))
+    assert len(validar(pasta)) == 1
+
+
+def test_estado_registra_falha_sem_rotular_conclusao(tmp_path):
+    with pytest.raises(RuntimeError):
+        with execucao_campanha(tmp_path):
+            raise RuntimeError("falhou")
+    assert json.loads((tmp_path / "execucao.json").read_text())["estado"] == "falhou"
+
+
+def test_recusa_caminhos_fora_de_outputs(tmp_path):
+    with pytest.raises(ValueError, match="subpasta"):
+        fechar_campanha(tmp_path, raiz=tmp_path)

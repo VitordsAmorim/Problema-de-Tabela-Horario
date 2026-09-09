@@ -59,7 +59,14 @@ Fixe `PYTHONHASHSEED` antes de iniciar o Python.
 
 ## Arquivos de saída
 
-- `outputs/construtivos_20260908/<instância>/melhor.json`: inicial escolhida, solução
+Para novas campanhas de orçamento ou ablação, use `--fechar` nos scripts
+`estudo_reprodutivel.py` e `sensibilidade_operadores.py`. Ao terminar, as rodadas
+são revalidadas, reunidas em `outputs/arquivo/<campanha>.zip` e resumidas em
+`outputs/results/<campanha>/resumo.csv`. Os originais vão para `to_delete/campanhas`,
+sem exclusão definitiva. Repetir o fechamento não cria cópias extras.
+Veja [comandos, retenção e limites](docs/FECHAMENTO_CAMPANHAS.md).
+
+- `outputs/construtivos_pesos_unificados_20260908/<instância>/melhor.json`: inicial escolhida, solução
   completa, resumos dos quatro métodos, semente, pesos e assinaturas da instância
   e do código. Reexecutar a etapa construir atualiza esse arquivo.
 - `outputs/execucoes/<instância>/<run_id>.json`: **um registro por rodada ALNS**,

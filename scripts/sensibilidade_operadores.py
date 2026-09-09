@@ -32,6 +32,7 @@ from timetable.experiments.construcao import caminho_inicial
 from timetable.experiments.pipeline import montar_contexto
 from timetable.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.experiments.campanha import execucao_campanha
 from timetable.solver.alns import DESTROY_OPERATOR_STATES, REPAIR_OPERATOR_STATES
 
 INSTANCIAS_TREINO = ["data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt"]
@@ -165,6 +166,11 @@ def _escrever_csv(path, linhas):
 
 
 def rodar_campanha(manifesto):
+    with execucao_campanha(Path(manifesto).parent):
+        return _rodar_campanha(manifesto)
+
+
+def _rodar_campanha(manifesto):
     m = json.loads(Path(manifesto).read_text(encoding="utf-8"))
     destino = Path(manifesto).parent
     tarefas = [Tarefa(**t) for t in m["tarefas"]]
@@ -184,14 +190,14 @@ def rodar_campanha(manifesto):
             linhas.append(r)
             # Checkpoint após CADA rodada, inclusive erros; não espera toda a campanha.
             escrever_json(destino / "rodadas.json", {"rodadas": linhas})
-            _escrever_csv(destino / "rodadas.csv", linhas)
             print(f"[{n}/{len(tarefas)}] {r['instancia']} | {t.configuracao} | "
                   f"seed={t.semente} | {r['status']} | FO={r.get('fo_best', '-')} | "
                   f"{(time.perf_counter()-inicio)/60:.1f} min", flush=True)
     linhas.sort(key=lambda r: (r["instancia"], r["semente"], r["configuracao"]))
     resumo = resumir(linhas)
-    _escrever_csv(destino / "rodadas.csv", linhas)
-    _escrever_csv(destino / "resumo.csv", resumo)
+    if m.get("exportar_csv", False):
+        _escrever_csv(destino / "rodadas.csv", linhas)
+        _escrever_csv(destino / "resumo.csv", resumo)
     ok = all(r["status"] == "concluida" for r in linhas) and all(
         r["comparacao_completa"] for r in resumo
     )
@@ -254,6 +260,7 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
     except (OSError, subprocess.CalledProcessError):
         commit, sujo = "indisponivel", "indisponivel"
     escrever_json(destino / "manifesto.json", {
+        "exportar_csv": args.exportar_csv,
         "modo": args.modo, "comando": subprocess.list2cmdline([sys.executable, *sys.argv]),
         "commit": commit, "git_status": sujo, "host": socket.gethostname(),
         "python": sys.version, "plataforma": platform.platform(),
@@ -285,6 +292,10 @@ def main(argv=None):
     p.add_argument("--processos", type=int, default=4)
     p.add_argument("--dir-construtivos", type=Path)
     p.add_argument("--saida", type=Path)
+    p.add_argument("--exportar-csv", action="store_true",
+                   help="Gera também CSVs derivados ao terminar (opcional).")
+    p.add_argument("--fechar", action="store_true",
+                   help="Fecha em ZIP e move originais para to_delete após a validação.")
     p.add_argument("--executar-manifesto", type=Path, help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     if args.executar_manifesto:
@@ -316,10 +327,15 @@ def main(argv=None):
     except (ValueError, OSError) as exc:
         p.error(str(exc))
     # Novo interpretador e seus workers importam exclusivamente a cópia congelada.
-    return subprocess.call([
+    retorno = subprocess.call([
         sys.executable, str(destino / "fontes" / "scripts" / Path(__file__).name),
         "--executar-manifesto", str(destino / "manifesto.json"),
     ])
+    if retorno == 0 and args.fechar:
+        from timetable.experiments.fechamento import fechar_campanha
+        pacote, resumo = fechar_campanha(destino, mover_originais=True)
+        print(f"Pacote: {pacote}\nResumo publicado: {resumo}")
+    return retorno
 
 
 if __name__ == "__main__":

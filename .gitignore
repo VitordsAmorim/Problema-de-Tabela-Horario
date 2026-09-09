@@ -169,3 +169,8 @@ outputs/validacao_*/estudo_seed42/
 # inspecao do xlsx, mais os PNG de preview). Reconstrutiveis pelo JSON da
 # execucao correspondente.
 outputs/comparacoes/
+
+# Ciclo de vida das novas campanhas. Resumos em outputs/results podem ser versionados.
+outputs/campanhas/
+outputs/arquivo/
+to_delete/campanhas/
