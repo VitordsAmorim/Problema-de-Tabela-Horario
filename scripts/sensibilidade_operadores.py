@@ -1,4 +1,4 @@
-"""Ablação pareada do ALNS de produção, com fontes e iniciais congeladas.
+"""Estudo fatorial destrutivo x reparo, com fontes e iniciais congeladas.
 
 Triagem usa exclusivamente ALG_20232/VIX_20232. Cada rodada tem JSON canônico,
 log e o mesmo orçamento em iterações. Não elimina operadores automaticamente.
@@ -15,8 +15,8 @@ import math
 import os
 from pathlib import Path
 import platform
+import random
 import socket
-import statistics
 import subprocess
 import sys
 import time
@@ -33,6 +33,7 @@ from timetable.experiments.pipeline import montar_contexto
 from timetable.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.experiments.campanha import execucao_campanha
+from timetable.experiments.fatorial import resumir_fatorial
 from timetable.solver.alns import DESTROY_OPERATOR_STATES, REPAIR_OPERATOR_STATES
 
 INSTANCIAS_TREINO = ["data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt"]
@@ -46,7 +47,8 @@ NOMES_REPAIR = [op.nome_operador for op in REPAIR_OPERATOR_STATES]
 class Tarefa:
     configuracao: str
     tipo: str
-    operador_removido: str
+    destroy: str
+    repair: str
     instancia: str
     semente: int
     tempo_max_s: float
@@ -62,8 +64,8 @@ def portfolio(params, chave, catalogo):
         return list(catalogo)
     if len(set(selecionados)) != len(selecionados) or set(selecionados) - set(catalogo):
         raise ValueError(f"Portfólio inválido: {chave}")
-    if len(selecionados) < 2:
-        raise ValueError(f"Ablação exige pelo menos dois operadores em {chave}")
+    if not selecionados:
+        raise ValueError(f"Portfólio vazio em {chave}")
     return [n for n in catalogo if n in selecionados]
 
 
@@ -71,22 +73,27 @@ def _params_da_tarefa(t):
     params = dict(t.overrides)
     params.update(iters=t.iters, max_iters_sem_melhoria=t.iters + 1,
                   tempo_max_s=t.tempo_max_s, selecao_operador="selecao_reativa")
-    if t.tipo != "base":
-        chave = "destroy_ops_ativos" if t.tipo == "destroy" else "repair_ops_ativos"
-        catalogo = NOMES_DESTROY if t.tipo == "destroy" else NOMES_REPAIR
-        params[chave] = [n for n in portfolio(params, chave, catalogo)
-                         if n != t.operador_removido]
+    if t.tipo == "par":
+        if t.destroy not in NOMES_DESTROY or t.repair not in NOMES_REPAIR:
+            raise ValueError("Par de operadores inválido")
+        params["destroy_ops_ativos"] = [t.destroy]
+        params["repair_ops_ativos"] = [t.repair]
+    elif t.tipo != "base":
+        raise ValueError("Tipo de tarefa desconhecido")
     return params
 
 
 def montar_tarefas(instancias, sementes, tempo_max_s, overrides, iters):
     ds = portfolio(overrides, "destroy_ops_ativos", NOMES_DESTROY)
     rs = portfolio(overrides, "repair_ops_ativos", NOMES_REPAIR)
-    variantes = [("base", "base", "")]
-    variantes += [(f"sem_{n}", "destroy", n) for n in ds]
-    variantes += [(f"sem_{n}", "repair", n) for n in rs]
-    return [Tarefa(nome, tipo, op, inst, seed, tempo_max_s, iters, overrides)
-            for inst in instancias for seed in sementes for nome, tipo, op in variantes]
+    variantes = [("base", "base", "", "")]
+    variantes += [(f"par_d{i:02d}_r{j:02d}", "par", d, r)
+                  for i, d in enumerate(ds) for j, r in enumerate(rs)]
+    tarefas = [Tarefa(nome, tipo, d, r, inst, seed, tempo_max_s, iters, overrides)
+               for inst in instancias for seed in sementes for nome, tipo, d, r in variantes]
+    # Ordem experimental independente do gerador usado dentro do solver.
+    random.Random(20260909).shuffle(tarefas)
+    return tarefas
 
 
 def executar(t):
@@ -106,7 +113,7 @@ def executar(t):
     completa = r["orcamento"]["orcamento_completo"] and r["execucao_status"] == "concluida"
     return {
         "configuracao": t.configuracao, "tipo": t.tipo,
-        "operador_removido": t.operador_removido, "instancia": nome, "semente": t.semente,
+        "destroy": t.destroy, "repair": t.repair, "instancia": nome, "semente": t.semente,
         "inicial_sha256": r["construcao"]["arquivo_sha256"],
         "construtivo": r["construcao"]["construtivo"],
         "fo_inicial": r["antes"]["avaliacao"]["objetivo"], "fo_best": av["objetivo"],
@@ -116,43 +123,6 @@ def executar(t):
         "status": "concluida" if completa and av["hard_ok"] else "incomparavel",
         "arquivo": f"outputs/execucoes/{nome}/{run_id}.json", "erro": "",
     }
-
-
-def par_valido(linha, base):
-    return bool(base and all(
-        r.get("status") == "concluida" and r.get("hard_ok")
-        and r.get("orcamento_completo") and math.isfinite(r["fo_best"])
-        and r["iteracoes"] == r["iters_orcamento"]
-        for r in (linha, base)
-    ) and linha["inicial_sha256"] == base["inicial_sha256"]
-        and linha["iters_orcamento"] == base["iters_orcamento"])
-
-
-def resumir(linhas):
-    """Delta = FO sem operador - FO base; separa instâncias e pares inválidos."""
-    base = {(r["instancia"], r["semente"]): r for r in linhas if r["tipo"] == "base"}
-    grupos = {}
-    for r in linhas:
-        if r["tipo"] != "base":
-            grupos.setdefault((r["instancia"], r["tipo"], r["operador_removido"]), []).append(r)
-    resumo = []
-    for (inst, tipo, op), rs in sorted(grupos.items()):
-        pares = [(r, base.get((inst, r["semente"]))) for r in rs]
-        validos = [(r, b) for r, b in pares if par_valido(r, b)]
-        ds = [r["fo_best"] - b["fo_best"] for r, b in validos]
-        resumo.append({
-            "instancia": inst, "tipo": tipo, "operador": op,
-            "n_pares_previstos": len(rs), "n_pares_validos": len(ds),
-            "n_pares_invalidos": len(rs) - len(ds), "comparacao_completa": len(ds) == len(rs),
-            "delta_medio": statistics.mean(ds) if ds else None,
-            "delta_mediana": statistics.median(ds) if ds else None,
-            "delta_desvio_amostral": statistics.stdev(ds) if len(ds) > 1 else None,
-            "pares_piorou": sum(d > 0 for d in ds), "pares_melhorou": sum(d < 0 for d in ds),
-            "pares_igual": sum(d == 0 for d in ds),
-            "tempo_medio_sem_s": statistics.mean(r["tempo_s"] for r, _ in validos) if ds else None,
-            "tempo_medio_base_s": statistics.mean(b["tempo_s"] for _, b in validos) if ds else None,
-        })
-    return resumo
 
 
 def _escrever_csv(path, linhas):
@@ -184,7 +154,7 @@ def _rodar_campanha(manifesto):
                 r = futuro.result()
             except Exception as exc:
                 r = {"configuracao": t.configuracao, "tipo": t.tipo,
-                     "operador_removido": t.operador_removido,
+                     "destroy": t.destroy, "repair": t.repair,
                      "instancia": Path(t.instancia).stem, "semente": t.semente,
                      "status": "erro", "erro": repr(exc)}
             linhas.append(r)
@@ -194,19 +164,12 @@ def _rodar_campanha(manifesto):
                   f"seed={t.semente} | {r['status']} | FO={r.get('fo_best', '-')} | "
                   f"{(time.perf_counter()-inicio)/60:.1f} min", flush=True)
     linhas.sort(key=lambda r: (r["instancia"], r["semente"], r["configuracao"]))
-    resumo = resumir(linhas)
+    resumo = resumir_fatorial(linhas, m["tarefas"])
     if m.get("exportar_csv", False):
         _escrever_csv(destino / "rodadas.csv", linhas)
-        _escrever_csv(destino / "resumo.csv", resumo)
-    ok = all(r["status"] == "concluida" for r in linhas) and all(
-        r["comparacao_completa"] for r in resumo
-    )
-    escrever_json(destino / "resumo.json", {
-        "campanha_completa": ok, "rodadas_previstas": len(tarefas),
-        "rodadas_concluidas": sum(r["status"] == "concluida" for r in linhas),
-        "grupos": resumo,
-        "interpretacao": "Delta positivo: retirar piorou; negativo: retirar melhorou; zero: empate.",
-    })
+        _escrever_csv(destino / "efeitos.csv", resumo["efeitos"])
+    ok = resumo["campanha_completa"]
+    escrever_json(destino / "resumo.json", resumo)
     print(f"Resultados: {destino}. Sem remoção automática de operadores.", flush=True)
     return 0 if ok else 2
 
@@ -218,7 +181,7 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
         iniciais = RAIZ / iniciais
     params = config["parametros"]["alns"]
     if params["selecao_operador"] != "selecao_reativa":
-        raise ValueError("A ablação utiliza a seleção reativa de produção.")
+        raise ValueError("A referência utiliza a seleção reativa de produção.")
     tarefas = montar_tarefas(instancias, sementes, tempo, params, iters)
     origens = {}
     for inst in instancias:
@@ -260,6 +223,7 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
     except (OSError, subprocess.CalledProcessError):
         commit, sujo = "indisponivel", "indisponivel"
     escrever_json(destino / "manifesto.json", {
+        "metodo": "fatorial_completo_destroy_x_repair", "seed_ordem": 20260909,
         "exportar_csv": args.exportar_csv,
         "modo": args.modo, "comando": subprocess.list2cmdline([sys.executable, *sys.argv]),
         "commit": commit, "git_status": sujo, "host": socket.gethostname(),
@@ -296,6 +260,8 @@ def main(argv=None):
                    help="Gera também CSVs derivados ao terminar (opcional).")
     p.add_argument("--fechar", action="store_true",
                    help="Fecha em ZIP e move originais para to_delete após a validação.")
+    p.add_argument("--somente-planejar", action="store_true",
+                   help="Congela o plano e as entradas sem iniciar as rodadas.")
     p.add_argument("--executar-manifesto", type=Path, help=argparse.SUPPRESS)
     args = p.parse_args(argv)
     if args.executar_manifesto:
@@ -327,6 +293,9 @@ def main(argv=None):
     except (ValueError, OSError) as exc:
         p.error(str(exc))
     # Novo interpretador e seus workers importam exclusivamente a cópia congelada.
+    if args.somente_planejar:
+        print("Plano salvo. Execute o script congelado com --executar-manifesto manifesto.json.")
+        return 0
     retorno = subprocess.call([
         sys.executable, str(destino / "fontes" / "scripts" / Path(__file__).name),
         "--executar-manifesto", str(destino / "manifesto.json"),

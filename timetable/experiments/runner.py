@@ -188,6 +188,7 @@ def run_instance(
         },
         "tempos_s": {"alns": tempo_alns, "total_sem_construcao": time.perf_counter() - inicio},
         "alns": {
+            "versao_estatisticas": 2,
             "melhorias_best": bruto.melhorias_best_global,
             "aceitos": bruto.movimentos_aceitos,
             "trajetoria": asdict(bruto.trajetoria),

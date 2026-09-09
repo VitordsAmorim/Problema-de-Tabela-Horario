@@ -50,7 +50,7 @@ class ALNSOperatorStat:
     # Peso do esquema Ropke & Pisinger. SÓ é significativo quando
     # `selecao_operador="roleta_pesos"`: é o peso que alimenta a roleta.
     # Com a seleção reativa (padrão), a maquinaria de pesos não roda e este
-    # campo fica no valor inicial; use `prob_selecao` / `fo_media_selecao`.
+    # campo fica no valor inicial; use `prob_selecao` e a janela `ultima_atualizacao`.
     peso_final: float
     # Soma das reduções de FO nas iterações em que este operador melhorou
     # a solução corrente (ganho acumulado). Default 0.0 para compatibilidade
@@ -60,10 +60,15 @@ class ALNSOperatorStat:
     # P_i final: probabilidade de o operador ser sorteado ao fim da busca.
     # None quando a seleção reativa não estava ativa.
     prob_selecao: Optional[float] = None
-    # M_i acumulado: FO média das candidatas produzidas com este operador.
-    # MENOR = MELHOR (minimização). É a entrada da Eq. 1, q_i=(1/M_i)^δ.
-    # None quando a seleção reativa não estava ativa ou o operador não foi usado.
-    fo_media_selecao: Optional[float] = None
+    # Média da pontuação da execução inteira; não alimenta a probabilidade final.
+    pontuacao_media_execucao: Optional[float] = None
+    ultima_atualizacao: Optional[dict] = None
+    n_usos_pendentes: int = 0
+
+    @property
+    def fo_media_selecao(self):
+        """Compatibilidade de leitura dos exportadores históricos; não vai ao JSON."""
+        return self.pontuacao_media_execucao
 
 
 @dataclass
@@ -87,6 +92,8 @@ class TrajetoriaALNS:
     operador_repair: List[str] = field(default_factory=list)
     n_removidas: List[int] = field(default_factory=list)
     n_inseridas: List[int] = field(default_factory=list)
+    # Permite reconstruir todas as janelas sem gerar outro arquivo de histórico.
+    pontuacao_candidata: List[float] = field(default_factory=list)
 
 
 @dataclass
@@ -578,7 +585,7 @@ def _custo_insercao_alns(
         )
     alocar(sol, problema, aula, op.periodo, op.recurso, professor)
     try:
-        novo = avaliador.avaliar(sol).objetivo
+        novo = avaliador.avaliar_soft(sol)[0]
     finally:
         desalocar(sol, problema, aula)
     return novo - objetivo_base
@@ -617,7 +624,7 @@ def _repair_greedy_noise(
         if not candidatos:
             continue
 
-        base = avaliador.avaliar(sol).objetivo
+        base = avaliador.avaliar_soft(sol)[0]
         melhor_op: Optional[Timeslot] = None
         melhor_prof: Optional[str] = None
         melhor_custo = float("inf")
@@ -680,7 +687,7 @@ def _repair_regret(
     amplitude = max(mu_noise * p_max_noise, 0.0)
 
     while a_reinserir:
-        base = avaliador.avaliar(sol).objetivo
+        base = avaliador.avaliar_soft(sol)[0]
 
         melhor_id: Optional[str] = None
         melhor_op: Optional[Timeslot] = None
@@ -841,7 +848,7 @@ def _repair_2stage(
         if not candidatos:
             continue
 
-        base = avaliador.avaliar(sol).objetivo
+        base = avaliador.avaliar_soft(sol)[0]
         melhor_op: Optional[Timeslot] = None
         melhor_prof: Optional[str] = None
         melhor_custo = float("inf")
@@ -885,7 +892,7 @@ def _repair_2stage(
         if not candidatos_outra_sala:
             continue
 
-        fo_atual = avaliador.avaliar(sol).objetivo
+        fo_atual = avaliador.avaliar_soft(sol)[0]
         melhor_alt: Optional[Timeslot] = None
         melhor_alt_custo = fo_atual
 
@@ -907,9 +914,10 @@ def _repair_2stage(
             )
             if erros:
                 continue
-            alocar(sol, problema, aula, op.periodo, op.recurso, al.professor)
-            f_alt = avaliador.avaliar(sol).objetivo
-            desalocar(sol, problema, aula)
+            f_alt = _custo_insercao_alns(
+                sol=sol, problema=problema, aula=aula, op=op,
+                professor=al.professor, avaliador=avaliador, objetivo_base=0.0,
+            )
             if f_alt + 1e-9 < melhor_alt_custo:
                 melhor_alt_custo = f_alt
                 melhor_alt = op
@@ -972,7 +980,7 @@ def _worst_destroy(
     if not ids_alocados:
         return []
 
-    base_objetivo = avaliador.avaliar(sol).objetivo
+    base_objetivo = avaliador.avaliar_soft(sol)[0]
     amostra = (
         ids_alocados if len(ids_alocados) <= sample_size else rng.sample(ids_alocados, sample_size)
     )
@@ -985,7 +993,7 @@ def _worst_destroy(
             continue
 
         desalocar(sol, problema, aula)
-        objetivo_sem_aula = avaliador.avaliar(sol).objetivo
+        objetivo_sem_aula = avaliador.avaliar_soft(sol)[0]
         alocar(
             sol,
             problema,
@@ -1418,8 +1426,8 @@ def _estatisticas_operadores(
     """
     Monta as estatísticas por operador para exportação.
 
-    Quando a seleção reativa está ativa (mecanismo padrão), inclui `P_i` e
-    `M_i`: as grandezas que de fato governam a escolha dos operadores. O
+    Quando a seleção reativa está ativa, separa a pontuação acumulada
+    da última janela que gerou a probabilidade vigente. O
     `peso_final` do esquema Ropke & Pisinger só é significativo no modo
     `roleta_pesos`; ver docs/divergencias_codigo_vs_pseudocodigo.md, item 6.
     """
@@ -1430,8 +1438,8 @@ def _estatisticas_operadores(
     for operador in list(operadores_destroy) + list(operadores_repair):
         origem = stats_d if operador.tipo_operador == DESTROY_VARIANTE else stats_r
         info = origem.get(operador.nome_operador)
-        prob = round(info["prob"], 6) if info else None
-        fo_media = round(info["fo_media"], 4) if info and info["fo_media"] is not None else None
+        prob = info["prob"] if info else None
+        media = info["pontuacao_media_execucao"] if info else None
         linhas.append(
             ALNSOperatorStat(
                 tipo_operador=operador.tipo_operador,
@@ -1442,7 +1450,9 @@ def _estatisticas_operadores(
                 peso_final=round(operador.peso, 6),
                 ganho_fo_total=round(operador.ganho_fo, 6),
                 prob_selecao=prob,
-                fo_media_selecao=fo_media,
+                pontuacao_media_execucao=media,
+                ultima_atualizacao=info["ultima_atualizacao"] if info else None,
+                n_usos_pendentes=info["n_usos_pendentes"] if info else 0,
             )
         )
     return linhas
@@ -2422,6 +2432,7 @@ def alns_search(
             trajetoria_alns.operador_repair.append(operador_repair.nome_operador)
             trajetoria_alns.n_removidas.append(len(ids_removidas))
             trajetoria_alns.n_inseridas.append(len(ids_inseridas))
+            trajetoria_alns.pontuacao_candidata.append(score_candidata)
 
             # Log periodico de debug (intervalo, primeira / ultima iteracao ou melhora global)
             if debug and (

@@ -319,7 +319,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
         observacao_objetivo = None
 
         if avaliador is not None:
-            objetivo_antes = avaliador.avaliar(sol).objetivo
+            objetivo_antes = avaliador.avaliar_soft(sol)[0]
             observacao_objetivo = "FO medida em solucao parcial durante o construtivo."
 
         inicio_aceite = time.perf_counter()
@@ -334,7 +334,7 @@ def construir_solucao_guloso_restricao_mrv_lcv(
         duracao_aceite = time.perf_counter() - inicio_aceite
 
         if avaliador is not None:
-            objetivo_depois = avaliador.avaliar(sol).objetivo
+            objetivo_depois = avaliador.avaliar_soft(sol)[0]
 
         if operator_metrics is not None:
             operator_metrics.registrar_aceite(
@@ -488,7 +488,7 @@ def _selecionar_candidato_menor_fo(
     for op, prof in candidatos_validos:
         # Avaliação incremental: alocar → avaliar → desalocar (rollback)
         alocar(sol, problema, aula, op.periodo, op.recurso, prof)
-        objetivo = avaliador.avaliar(sol).objetivo
+        objetivo = avaliador.avaliar_soft(sol)[0]
         desalocar(sol, problema, aula)
 
         if objetivo < melhor_objetivo - 1e-9:
@@ -554,7 +554,7 @@ def _selecionar_candidato_elite(
 
     for idx, (op, prof) in enumerate(candidatos_validos):
         alocar(sol, problema, aula, op.periodo, op.recurso, prof)
-        objetivo = avaliador.avaliar(sol).objetivo
+        objetivo = avaliador.avaliar_soft(sol)[0]
         desalocar(sol, problema, aula)
         avaliados.append((objetivo, idx, op, prof))
 
@@ -892,7 +892,7 @@ def _construir_solucao_variante(
         objetivo_antes: Optional[float] = None
         objetivo_depois: Optional[float] = None
         if avaliador is not None:
-            objetivo_antes = avaliador.avaliar(sol).objetivo
+            objetivo_antes = avaliador.avaliar_soft(sol)[0]
 
         inicio_aceite = time.perf_counter()
         alocar(
@@ -906,7 +906,7 @@ def _construir_solucao_variante(
         duracao_aceite = time.perf_counter() - inicio_aceite
 
         if avaliador is not None:
-            objetivo_depois = avaliador.avaliar(sol).objetivo
+            objetivo_depois = avaliador.avaliar_soft(sol)[0]
 
         if operator_metrics is not None:
             operator_metrics.registrar_aceite(

@@ -16,10 +16,10 @@ $campanha = "outputs/campanhas/orcamentos_$(Get-Date -Format yyyyMMdd_HHmmss)"
 python scripts/estudo_reprodutivel.py --modo orcamentos --iters 740 --seeds 42 43 44 45 46 --workers 4 --saida $campanha --fechar
 ```
 
-Para a ablação (exige iniciais compatíveis já preparadas):
+Para a estudo fatorial (exige iniciais compatíveis já preparadas):
 
 ```powershell
-$campanha = "outputs/campanhas/ablacao_$(Get-Date -Format yyyyMMdd_HHmmss)"
+$campanha = "outputs/campanhas/fatorial_$(Get-Date -Format yyyyMMdd_HHmmss)"
 python scripts/sensibilidade_operadores.py --modo triagem --iters 740 --seeds 42 43 44 45 46 --processos 4 --saida $campanha --fechar
 ```
 
@@ -63,7 +63,7 @@ exigem adaptação para reexecução em outra máquina, mantendo os hashes e arq
 
 - Cada rodada continua tendo apenas seu JSON canônico; não cria outra cópia de solução
   para cada formato de apresentação.
-- A ablação mantém um checkpoint `rodadas.json`. Os CSVs antigos de rodadas e resumo
+- A estudo fatorial mantém um checkpoint `rodadas.json`. Os CSVs antigos de rodadas e resumo
   agora só saem com `--exportar-csv`; não são regravados a cada rodada.
 - Repetir o fechamento não cria outro ZIP ou outro CSV. O comando confere os existentes
   e recusa sobrescrever dados alterados ou campanha diferente com o mesmo nome.
@@ -80,7 +80,7 @@ exigem adaptação para reexecução em outra máquina, mantendo os hashes e arq
 
 ## Proteções e limites
 
-O manifesto do estudo agora lista explicitamente todas as rodadas previstas. Na ablação,
+O manifesto do estudo agora lista explicitamente todas as rodadas previstas. No estudo fatorial,
 o plano vem de `tarefas`. `execucao.json` identifica execução em andamento, término ou falha.
 O fechamento exige conclusão, matriz exata (sem faltas/extras/duplicatas), sementes e
 orçamentos completos, inicial e instância correspondentes, pesos e fontes com os hashes
@@ -95,7 +95,7 @@ depois da validação/empacotamento e antes de mover os originais. Diretórios c
 junctions ou destinos fora de `outputs` são recusados. Uma falha de empacotamento pode
 deixar `.zip.parcial`; ele é preservado para inspeção, sem sobrescrita automática.
 
-O protocolo atual é para **estudos de orçamento/perfil e ablações novos**. Não fecha
+O protocolo atual é para **estudos de orçamento/perfil e estudos de operadores novos**. Não fecha
 automaticamente diretórios antigos sem estado de execução/matriz verificáveis, diretórios
 de JSONs soltos da CLI nem campanhas irace. Esses formatos precisam de adaptação específica;
 o comando os recusa em vez de presumir que terminaram. Em particular, não usar na campanha
@@ -123,7 +123,7 @@ Arquivos: `scripts/fechar_campanha.py`, `timetable/experiments/fechamento.py` e
   janelas 100/0, compactação 200/100, optativas 0/0, sobrecarga 0/0.
   Reproduz a FO da verificação anterior de três iterações; não compara esse resultado
   com as campanhas de 740 iterações. Os quatro construtivos não foram rerodados nessa
-  ablação: foi carregada a inicial compatível já salva, como exige o protocolo.
+  estudo fatorial: foi carregada a inicial compatível já salva, como exige o protocolo.
 - Estudo de integração: ALG_20232, seed 42, 3 iterações, 1 worker; os quatro
   construtivos foram preparados pelo script. FO **1635 → 1545**, factível, 3/3 iterações,
   ALNS 0,367 s. Pacote `verificacao_estudo_fechamento_20260909.zip`: 345.044 bytes.

@@ -71,10 +71,23 @@ def _repair_por_soft(
 
         melhor: Tuple[Any, str] | None = None
         melhor_chave: Tuple[float, float] | None = None
+        incremental = getattr(avaliador, "insercao_incremental", None)
         for op, professor in candidatos:
-            alocar(sol, problema, aula, op.periodo, op.recurso, professor)
-            total, custos, _, _ = avaliador.avaliar_soft(sol)
-            desalocar(sol, problema, aula)
+            if incremental is not None:
+                penalidades = incremental.penalidades_insercao(
+                    sol, aula, op.periodo, op.recurso, professor
+                )
+                custos = {nome: float(valor) * float(avaliador.pesos_soft[nome])
+                          for nome, valor in penalidades.items()}
+                total = 0.0
+                for custo in custos.values():
+                    total += custo
+            else:
+                alocar(sol, problema, aula, op.periodo, op.recurso, professor)
+                try:
+                    total, custos, _, _ = avaliador.avaliar_soft(sol)
+                finally:
+                    desalocar(sol, problema, aula)
             # Chave: (custo da soft-alvo, FO total), minimiza a soft e, no
             # empate, a FO. Menor é melhor.
             chave = (float(custos.get(nome_soft, 0.0)), float(total))

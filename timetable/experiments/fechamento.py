@@ -1,4 +1,4 @@
-"""Fechamento verificável de estudos e ablações, sem executar buscas."""
+"""Fechamento verificável de estudos e estudos de operadores, sem executar buscas."""
 from collections import defaultdict
 import csv
 import hashlib
@@ -77,7 +77,10 @@ def _plano(manifesto):
         plano = [{"instancia": Path(t["instancia"]).stem,
                   "run_id": f"{t['configuracao']}_seed{t['semente']}",
                   "seed": t["semente"], "iters": t["iters"],
-                  "configuracao": t["configuracao"]} for t in manifesto["tarefas"]]
+                  "configuracao": t["configuracao"],
+                  **({"destroy": t["destroy"], "repair": t["repair"],
+                      "tipo": t["tipo"], "overrides": t["overrides"]}
+                     if "destroy" in t else {})} for t in manifesto["tarefas"]]
     else:
         raise ValueError("Manifesto antigo sem matriz prevista; não inferir completude do resumo.")
     chaves = [(t["instancia"], t["run_id"]) for t in plano]
@@ -113,7 +116,7 @@ print("REAVALIACAO_OK")
 def validar(pasta):
     if not (pasta / "execucao.json").exists():
         raise ValueError("Campanha sem estado de execução verificável (antiga/irace). "
-                         "Preserve-a; este fechamento exige o protocolo novo de estudo/ablação.")
+                         "Preserve-a; este fechamento exige o protocolo novo de estudo/estudo fatorial.")
     estado = ler(pasta / "execucao.json")
     if estado.get("estado") != "concluida":
         raise ValueError("Campanha em execução ou com falha; fechamento recusado.")
@@ -129,6 +132,16 @@ def validar(pasta):
         if chave in encontrados or chave not in plano:
             raise ValueError(f"Rodada duplicada ou não prevista: {chave}")
         t = plano[chave]
+        if m.get("metodo") == "fatorial_completo_destroy_x_repair":
+            esperados = dict(t["overrides"])
+            esperados.update(iters=t["iters"], max_iters_sem_melhoria=t["iters"] + 1,
+                             selecao_operador="selecao_reativa",
+                             tempo_max_s=m["teto_tempo_s"])
+            if t["tipo"] == "par":
+                esperados.update(destroy_ops_ativos=[t["destroy"]],
+                                 repair_ops_ativos=[t["repair"]])
+            if any(r["parametros_alns"].get(k) != v for k, v in esperados.items()):
+                raise ValueError(f"Parâmetros do estudo fatorial divergentes: {chave}")
         o = r["orcamento"]
         if (r.get("tipo") != "execucao_alns" or r.get("execucao_status") != "concluida"
                 or r["seed_alns"] != t["seed"] or not o["orcamento_completo"]
@@ -194,6 +207,11 @@ def resumo_csv(rodadas):
                  "fo_mediana": statistics.median(fos), "fo_max": max(fos),
                  "fo_desvio": statistics.stdev(fos) if len(fos) > 1 else "",
                  "tempo_medio_s": statistics.mean(tempos), "violacoes_duras": 0}
+        # A identidade dos fatores fica legível no CSV; ids numéricos são locais.
+        tarefa = next(t for _, _, t in rodadas
+                      if t["instancia"] == inst and t.get("configuracao", "base") == config)
+        if "destroy" in tarefa:
+            linha.update(destroy=tarefa["destroy"], repair=tarefa["repair"])
         for lado in ("antes", "depois"):
             for componente in sorted(rs[0][lado]["avaliacao"]["soft_custos"]):
                 linha[f"{lado}_{componente}_custo_medio"] = statistics.mean(

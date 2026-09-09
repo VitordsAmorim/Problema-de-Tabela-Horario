@@ -265,6 +265,10 @@ sala/dia, currículo e professor, além de foco em aulas ausentes e nas
 penalidades de turno, janelas, sobrecarga e optativas. Os reparos incluem
 inserção gulosa, melhor inserção, arrependimento, inserção com ruído,
 reconstrução em duas etapas e procedimentos dirigidos às penalidades.
+Na reconstrução em duas etapas, o refinamento percorre todas as aulas alocadas
+e procura melhorar apenas a sala, preservando período, professor e sala explícita.
+Não há uma etapa independente de busca por \textit{relocate} ou \textit{swap};
+as realocações decorrem da remoção e reinserção e desse refinamento de salas.
 Os operadores dirigidos utilizam valores de penalidade; contagens e outros
 metadados de detalhamento não são tratados como custos.
 
@@ -314,6 +318,12 @@ $\Pi_i=q_i/\sum_j q_j$, com $q_i=(1/\max(M_i,\varepsilon))^\delta$ e
 $\varepsilon>0$. O código trata o caso de operadores sem observação e reinicia
 o histórico do segmento. O sinal registrado é a pontuação utilizada pela busca,
 incluindo a penalidade transitória quando há aulas ausentes.
+Destrutivo e reparo recebem a mesma pontuação da candidata; esse sinal não
+identifica a contribuição causal de cada operador. O registro separa a média
+acumulada da execução da média do segmento que determinou a probabilidade
+vigente, preservando contagens e valores imputados. Probabilidade final não
+é utilizada como classificação de contribuição. Um segmento incompleto ao
+final da busca não atualiza a distribuição.
 
 Com $|\mathcal{D}|=16$, $|\mathcal{R}| = 11$ e $B = 100$,
 a primeira atualização ocorre na iteração $B = 100$. Na configuração de
@@ -343,6 +353,15 @@ dentro da busca, restaura a incumbente e salva uma execução interrompida.
 Isso não equivale a retomar exatamente o estado do gerador e das distribuições.
 
 \section{Avaliação computacional}
+
+Como extensão experimental, está implementado um planejamento fatorial completo
+destrutivo $\times$ reparo: 176 pares fixos e uma referência com o portfólio
+reativo, por instância e semente. Estimam-se efeitos centrados e interações
+entre pares em blocos completos; instâncias são analisadas separadamente.
+Esse desenho examina compatibilidade dos pares, não contribuição marginal
+na seleção reativa. Seus resultados definitivos ainda não integram as tabelas
+históricas abaixo. A otimização da avaliação preserva os critérios de escolha;
+tempos de verificação funcional não substituem o estudo de desempenho.
 \label{sec:resultados}
 \input{resultados_20260908}
 

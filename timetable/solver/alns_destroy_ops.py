@@ -238,7 +238,7 @@ def worst_destroy(
         return []
 
     amostra = candidatos if len(candidatos) <= sample_size else rng.sample(candidatos, sample_size)
-    base_obj = avaliador.avaliar(sol).objetivo
+    base_obj = avaliador.avaliar_soft(sol)[0]
     impactos: List[Tuple[float, str]] = []
 
     for id_aula in amostra:
@@ -247,7 +247,7 @@ def worst_destroy(
         if al is None:
             continue
         desalocar(sol, problema, aula)
-        obj_sem = avaliador.avaliar(sol).objetivo
+        obj_sem = avaliador.avaliar_soft(sol)[0]
         # restaura
         from timetable.solution.operacoes import alocar
 
@@ -274,7 +274,7 @@ def _penalidades_soft_por_curso(sol: Solucao, avaliador: Avaliador) -> Dict[str,
     """Atribuição das seis componentes ponderadas aos cursos participantes."""
     from timetable.evaluation.atribuicao import custos_por_aula
 
-    aval = avaliador.avaliar(sol)
+    aval = avaliador.avaliar_componentes(sol)
     custos = custos_por_aula(sol, avaliador.aula_por_id, aval, avaliador.pesos_soft)
     por_curso = {}
     for id_aula, valor in custos.items():
@@ -694,7 +694,7 @@ def spread_stability_destroy(
         Pode REMOVER MAIS que k (blocos de curso). Cursos sem
         penalidade ficam fora da fila.
     """
-    aval = avaliador.avaliar(sol)
+    aval = avaliador.avaliar_componentes(sol)
     detalhes = aval.soft_detalhes or {}
     pen_por_curso: Dict[str, float] = {}
     for nome in ("estabilidade_horario", "estabilidade_sala"):
@@ -760,7 +760,7 @@ def curriculum_destroy(
         Permite reescalonar os currículos com pior compacidade sem
         afetar diretamente outros currículos.
     """
-    aval = avaliador.avaliar(sol)
+    aval = avaliador.avaliar_componentes(sol)
     detalhes = aval.soft_detalhes or {}
     pen_por_curriculo: Dict[str, float] = {}
     info = detalhes.get("compactacao_curriculo")
@@ -956,7 +956,7 @@ def worst_turno_destroy(
     Regra de k:
         Remove até k aulas do turno escolhido via roleta κ.
     """
-    aval = avaliador.avaliar(sol)
+    aval = avaliador.avaliar_componentes(sol)
     from timetable.evaluation.atribuicao import custos_por_aula
 
     pen_por_aula = custos_por_aula(sol, aula_por_id, aval, avaliador.pesos_soft)
@@ -1019,7 +1019,7 @@ def janelas_professor_destroy(
     Regra de k:
         Remove até k aulas, priorizando professores com janelas piores.
     """
-    aval = avaliador.avaliar(sol)
+    aval = avaliador.avaliar_componentes(sol)
     detalhes = aval.soft_detalhes or {}
     pen_prof: Dict[str, float] = {}
     info = detalhes.get("janelas_professor")
@@ -1097,7 +1097,7 @@ def sobrecarga_professor_destroy(
     Regra de k:
         Remove até k aulas, priorizando professores mais sobrecarregados.
     """
-    aval = avaliador.avaliar(sol)
+    aval = avaliador.avaliar_componentes(sol)
     detalhes = aval.soft_detalhes or {}
     pen_prof: Dict[str, float] = {}
     info = detalhes.get("sobrecarga_professor")
@@ -1167,7 +1167,7 @@ def optativas_turno_destroy(
         Remove no máximo k. Se houver poucas violações, completa com
         random_destroy.
     """
-    aval = avaliador.avaliar(sol)
+    aval = avaliador.avaliar_componentes(sol)
     violacoes = aval.soft_detalhes.get("optativas_turno", {}).get("violacoes", [])
     removiveis = set(_ids_alocados_removiveis(sol, aula_por_id))
     candidatos_fora = sorted({v["id_aula"] for v in violacoes if v["id_aula"] in removiveis})

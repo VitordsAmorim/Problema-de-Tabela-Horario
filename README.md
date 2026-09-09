@@ -5,7 +5,7 @@
 > optativas=100 e sobrecarga=1000. Os TXT/CTT contêm registros informativos.
 > Perfil ausente/incompleto/duplicado/inválido é erro. Iniciais da política
 > anterior não são reutilizáveis; o diretório atual é
-> `outputs/construtivos_pesos_unificados_20260908`.
+> `outputs/construtivos_avaliacao_20260909`.
 > Ver [migração e pendências](docs/PESOS_UNIFICADOS_20260908.md).
 
 Projeto de dissertação com construção de soluções e ALNS com seleção reativa.
@@ -59,14 +59,14 @@ Fixe `PYTHONHASHSEED` antes de iniciar o Python.
 
 ## Arquivos de saída
 
-Para novas campanhas de orçamento ou ablação, use `--fechar` nos scripts
+Para novas campanhas de orçamento ou estudo fatorial, use `--fechar` nos scripts
 `estudo_reprodutivel.py` e `sensibilidade_operadores.py`. Ao terminar, as rodadas
 são revalidadas, reunidas em `outputs/arquivo/<campanha>.zip` e resumidas em
 `outputs/results/<campanha>/resumo.csv`. Os originais vão para `to_delete/campanhas`,
 sem exclusão definitiva. Repetir o fechamento não cria cópias extras.
 Veja [comandos, retenção e limites](docs/FECHAMENTO_CAMPANHAS.md).
 
-- `outputs/construtivos_pesos_unificados_20260908/<instância>/melhor.json`: inicial escolhida, solução
+- `outputs/construtivos_avaliacao_20260909/<instância>/melhor.json`: inicial escolhida, solução
   completa, resumos dos quatro métodos, semente, pesos e assinaturas da instância
   e do código. Reexecutar a etapa construir atualiza esse arquivo.
 - `outputs/execucoes/<instância>/<run_id>.json`: **um registro por rodada ALNS**,
@@ -99,7 +99,7 @@ python scripts/avaliar_orcamentos.py --instancias data/instances/toy_UFES.ctt --
 O registro declara o orçamento realmente executado e eventuais cortes pelo teto.
 Não confundir o teto com o orçamento científico em iterações.
 
-O target runner do irace e os programas de confronto, ablação, SNR,
+O target runner do irace e os programas de confronto, estudo fatorial, SNR,
 paralelismo e perfilamento carregam as iniciais salvas. Prepare previamente as
 instâncias de treino e avaliação e não substitua as iniciais durante a campanha.
 
@@ -190,10 +190,10 @@ As iniciais compatíveis desta revisão já foram preparadas em
 `outputs/construtivos_20260908`; o caminho é definido em `config/experimento.toml`
 e compartilhado pelo target-runner. `outputs/construtivos` foi mantido intacto.
 
-## Atualização: aulas fixas e ablação
+## Atualização: aulas fixas e estudo fatorial
 
 Fixas sem sala explícita podem trocar de sala no ALNS, preservando período
 e docente inicial. Salas explicitamente indicadas continuam obrigatórias.
 Para esta versão, gere iniciais compatíveis em uma pasta nova e use
 `--dir-construtivos`; preserve as pastas das campanhas anteriores.
-Veja [regras, testes e comandos de ablação no treino](docs/FIXAS_E_ABLACAO_20260908.md).
+Veja [regras, testes e comandos de estudo fatorial no treino](docs/ESTUDO_FATORIAL_E_AVALIACAO_20260909.md).

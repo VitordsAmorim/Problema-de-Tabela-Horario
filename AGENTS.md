@@ -66,6 +66,9 @@ instância, inicial salva, pesos, parâmetros, orçamento, versões e código.
 Não sobrescrever linhas de base nem iniciais usadas por campanhas em curso.
 Nunca modificar vários algoritmos simultaneamente durante um experimento
 comparativo. Alterar um fator por vez, mantendo os demais controlados.
+O estudo de operadores usa planejamento fatorial destrutivo x reparo, com
+fatores explícitos e código congelado. Não confundir pares fixos com contribuição
+marginal dentro do portfólio reativo. Usar "estudo fatorial" ou "sensibilidade".
 
 ## Conclusão de uma alteração
 Executar testes pertinentes e, quando afetar o fluxo, uma rodada Toy_UFES.

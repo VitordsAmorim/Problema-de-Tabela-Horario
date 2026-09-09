@@ -129,13 +129,13 @@ Sem `-Iters`, o padrão histórico ainda é 200; isso exige revalidar a transfer
 para 740. O check não é uma campanha completa de sintonia. Veja o
 [guia do irace](../tuning/irace/README.md) para parâmetros, extração e logs.
 
-## Atualização: aulas fixas e ablação
+## Atualização: aulas fixas e estudo fatorial
 
-**09/09/2026 — fechamento de campanhas:** os scripts de estudo e ablação aceitam
+**09/09/2026 — fechamento de campanhas:** os scripts de estudo e estudo fatorial aceitam
 `--fechar`. O comando independente `python scripts/fechar_campanha.py <campanha>
 --mover-originais` verifica uma campanha do protocolo novo, produz um ZIP e um CSV
 consolidado e move os originais para `to_delete/campanhas`. Não apaga dados nem altera
-algoritmos. A ablação só gera os CSVs intermediários com `--exportar-csv`.
+algoritmos. A estudo fatorial só gera os CSVs intermediários com `--exportar-csv`.
 Veja [guia de fechamento](FECHAMENTO_CAMPANHAS.md), inclusive as limitações para
 campanhas antigas e irace.
 
@@ -143,4 +143,4 @@ Fixas sem sala explícita podem trocar de sala no ALNS, preservando período
 e docente inicial. Salas explicitamente indicadas continuam obrigatórias.
 Para esta versão, gere iniciais compatíveis em uma pasta nova e use
 `--dir-construtivos`; preserve as pastas das campanhas anteriores.
-Veja [regras, testes e comandos de ablação no treino](FIXAS_E_ABLACAO_20260908.md).
+Veja [regras, testes e comandos de estudo fatorial no treino](FIXAS_E_ABLACAO_20260908.md).

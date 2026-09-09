@@ -17,10 +17,10 @@ Métricas exportadas (por destrutivo):
     - ganho_fo_medio    : ganho_fo_total / melhorias (impacto médio por melhora).
     - prob_selecao      : P_i final da SELEÇÃO REATIVA, probabilidade de o
                           operador ser sorteado ao fim da busca.
-                          MAIOR = a busca aprendeu a confiar mais nele.
+                          Não representa contribuição individual.
     - fo_media_selecao  : M_i acumulado, FO média das candidatas produzidas
                           com este operador. **MENOR = MELHOR** (minimização);
-                          é a entrada da Eq. 1, q_i = (1/M_i)^δ.
+                          não é a entrada da probabilidade do último segmento.
     - peso_final        : peso no esquema Ropke & Pisinger. SÓ é significativo
                           quando selecao_operador="roleta_pesos". Com a seleção
                           reativa (padrão) a maquinaria de pesos não roda e o

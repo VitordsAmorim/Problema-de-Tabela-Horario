@@ -1,0 +1,227 @@
+% ---------------------------------------------------------------------------
+% Pseudocódigos do algoritmo (Problema de Tabela-Horário, PPGI/UFES)
+% Documento AUTOCONTIDO, apenas para os pseudocódigos. Compile com pdflatex.
+% Pacotes iguais aos do artigo: algorithm + algpseudocode.
+%
+% ATUALIZADO EM 2026-08-12 para refletir o código de produção após a auditoria
+% pseudocódigo x implementação. Ver:
+%   docs/auditoria_pseudocodigos.md
+%   docs/divergencias_codigo_vs_pseudocodigo.md
+%   CHANGELOG.md (entradas de 2026-08-12)
+%
+% Documento de referência (aprovado com a orientação, jul/2026):
+%   pseudocodigo_selecao_reativa.tex: usa algorithm2e, não algpseudocode.
+% Este arquivo é o panorama GERAL; aquele detalha a seleção reativa.
+% ---------------------------------------------------------------------------
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Palavras-chave em português
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
+\floatname{algorithm}{Algoritmo}
+
+\title{Pseudocódigos do algoritmo de solução\\\large Problema de Tabela-Horário
+  (ALNS com seleção reativa de operadores) --- estado atual}
+\author{}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\noindent Este documento reúne os pseudocódigos que descrevem \emph{como o
+algoritmo está hoje}. O método de melhoria é uma \textbf{Adaptive Large
+Neighborhood Search (ALNS)}: a cada iteração escolhe-se um operador de
+\textbf{destruição} e um de \textbf{reparo}, destrói-se e reconstrói-se parte da
+solução, e aceita-se a candidata por um critério de \emph{Simulated Annealing}.
+
+\medskip
+\noindent A escolha dos operadores é feita por \textbf{seleção reativa}
+(Algoritmo~\ref{alg:selreativa}): mantêm-se duas distribuições de probabilidade
+independentes --- uma para destruição, outra para reparo --- recalculadas a cada
+$B$ iterações a partir da \emph{FO média} obtida com cada operador. Mecanismo
+inspirado no GRASP com $\alpha$ reativo (Prais \& Ribeiro, 2000; Souza, 2024),
+adaptado para escolher \emph{operadores} em vez do parâmetro $\alpha$ de um
+construtivo.
+
+\medskip
+\noindent A roleta por pesos adaptativos de Ropke \& Pisinger (2006)
+--- Algoritmos~\ref{alg:roleta} e~\ref{alg:pesos} --- permanece implementada
+como \textbf{modo alternativo}, para o comparativo entre esquemas de seleção.
+Ela \emph{não} roda na configuração padrão.
+
+\vspace{1em}
+\begin{algorithm}[H]
+\caption{Pipeline geral de solução}
+\begin{algorithmic}[1]
+\Require instância no formato \texttt{.ctt}
+\Ensure grade de horários $s^{*}$
+\State $P \gets \Call{Parsing}{\text{instância}}$
+\State $s_0 \gets \Call{Construtivo}{P}$ \Comment{\texttt{fo\_gulosa\_cpp}: candidato de menor FO incremental}
+\State \textbf{durante a construção:} Reparo por \emph{Explosão} quando uma aula não cabe
+\State $s^{*} \gets \Call{ALNS}{s_0}$ \Comment{Algoritmo~\ref{alg:alns}}
+\State \Call{Exportar}{$s^{*}$} \Comment{XLSX/CSV/PDF}
+\State \Return $s^{*}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{ALNS com seleção reativa de operadores (estado atual)}
+\label{alg:alns}
+\begin{algorithmic}[1]
+\Require solução inicial $s_0$; destruições $D$ ($|D|=16$) e reparos $R$ ($|R|=11$);
+         aulas não alocadas $\mathcal{U}$ em $s_0$; período $B$; expoente $\delta$;
+         fração $\lambda$; mínimo $k_{\min}$; $T_0$, $\gamma$, $T_{\min}$;
+         penalidade $\pi$; critério de parada
+\Ensure melhor solução $s^{*}$
+\State $s \gets s_0$; \quad $s^{*} \gets s_0$; \quad $f^{*} \gets f(s_0)$
+\State $T \gets T_0$ \Comment{$T_0$ por Kirkpatrick generalizado (ver Observações)}
+\State $P^{D} \gets \Call{SelecaoReativa}{D, B, \delta}$;\quad
+       $P^{R} \gets \Call{SelecaoReativa}{R, B, \delta}$
+\State $i \gets 1$
+\While{critério de parada não atingido}
+  \State $d \gets P^{D}.\Call{Escolher}{}$;\quad $r \gets P^{R}.\Call{Escolher}{}$
+  \State $k \gets \min\big(|s|,\ \max(k_{\min},\ \lfloor |s| \cdot \lambda \rceil)\big)$
+         \Comment{fração das alocadas, arredondada}
+  \State $s' \gets$ cópia de $s$ \Comment{a corrente só muda se aceita}
+  \State $(s', A) \gets d(s', k)$ \Comment{remove até $k$ aulas; aulas fixas nunca}
+  \State $s' \gets r(s',\, A \cup \mathcal{U})$ \Comment{reinsere removidas $+$ não alocadas}
+  \State $\mathcal{U}' \gets \{\text{aulas de } s' \text{ ainda não alocadas}\}$
+  \State $f(s') \gets \textsc{Softs}(s') + \pi \cdot |\mathcal{U}'|$
+         \Comment{penalidade constante por aula fora}
+  \State $P^{D}.\Call{Registrar}{d, f(s')}$;\quad $P^{R}.\Call{Registrar}{r, f(s')}$
+  \If{$i \bmod B = 0$}
+     \State $P^{D}.\Call{Atualizar}{}$;\quad $P^{R}.\Call{Atualizar}{}$
+  \EndIf
+  \State $aceito \gets \textbf{falso}$
+  \If{$f(s') < f(s)$}
+     \State $aceito \gets \textbf{verdadeiro}$ \Comment{melhorou a corrente}
+  \ElsIf{$\exp\!\big(-(f(s')-f(s))/T\big) > U(0,1)$}
+     \State $aceito \gets \textbf{verdadeiro}$ \Comment{piora aceita pelo SA}
+  \EndIf
+  \If{$aceito$}
+     \State $s \gets s'$;\quad $\mathcal{U} \gets \mathcal{U}'$
+     \If{$f(s') < f^{*}$} \quad $s^{*} \gets s'$;\quad $f^{*} \gets f(s')$ \EndIf
+  \EndIf
+  \State $T \gets \max(T_{\min},\ \gamma \cdot T)$ \Comment{resfriamento geométrico}
+  \State $i \gets i + 1$
+\EndWhile
+\State \Return $s^{*}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{SelecaoReativa --- escolha e recálculo das probabilidades}
+\label{alg:selreativa}
+\begin{algorithmic}[1]
+\Require conjunto de operadores $\mathcal{O}$ (destruição \emph{ou} reparo);
+         período $B$; expoente $\delta$
+\State $P_i \gets 1/|\mathcal{O}|,\ \forall i \in \mathcal{O}$ \Comment{distribuição inicial uniforme}
+\State $\textit{somaFO}_i \gets 0$;\ $\textit{cont}_i \gets 0,\ \forall i$ \Comment{histórico do segmento}
+\State $\textit{pend} \gets \mathcal{O}$ \Comment{fila de exploração inicial (\emph{warm-up})}
+\Statex \textbf{Escolher():}
+\If{$\textit{pend} \neq \emptyset$}
+   \State \Return operador aleatório retirado de $\textit{pend}$ \Comment{garante 1 uso de cada}
+\Else
+   \State \Return operador sorteado pela distribuição acumulada $P$
+\EndIf
+\Statex \textbf{Registrar($i$, $f$):}
+\State $\textit{somaFO}_i \gets \textit{somaFO}_i + f$;\quad $\textit{cont}_i \gets \textit{cont}_i + 1$
+\Statex \textbf{Atualizar()} --- a cada $B$ iterações:
+\State $\textit{Usados} \gets \{\, i : \textit{cont}_i > 0 \,\}$
+\If{$\textit{Usados} \neq \emptyset$}
+  \State $M_i \gets \textit{somaFO}_i / \textit{cont}_i,\ \forall i \in \textit{Usados}$
+  \State $\bar{M} \gets$ média de $M_i$ sobre \textit{Usados};\quad
+         $M_i \gets \bar{M},\ \forall i \notin \textit{Usados}$ \Comment{valor neutro}
+  \State $q_i \gets (1/M_i)^{\delta}$;\quad $P_i \gets q_i / \sum_{j} q_j$ \Comment{Eqs.~1 e 2}
+\EndIf
+\State zera $\textit{somaFO}$ e $\textit{cont}$
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{0.5em}
+\noindent\textbf{Modo alternativo.} Os dois algoritmos a seguir descrevem a
+roleta por pesos adaptativos (Ropke \& Pisinger, 2006). Estão implementados e
+são ativados por \texttt{SELECAO\_OPERADOR="roleta\_pesos"}, mas
+\textbf{não rodam} na configuração padrão.
+
+\begin{algorithm}[H]
+\caption{SelecaoRoleta --- escolha proporcional ao peso (modo alternativo)}
+\label{alg:roleta}
+\begin{algorithmic}[1]
+\Require conjunto de operadores $O$; pesos $w$
+\Ensure operador escolhido
+\State $\textit{alvo} \gets U(0,1) \cdot \sum_{o \in O} \max(w_o, 0)$
+\State $\textit{acc} \gets 0$
+\For{$o \in O$}
+  \State $\textit{acc} \gets \textit{acc} + \max(w_o, 0)$
+  \If{$\textit{acc} \ge \textit{alvo}$} \quad \Return $o$ \EndIf
+\EndFor
+\State \Return último operador de $O$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[H]
+\caption{AtualizaPesos --- média móvel exponencial (modo alternativo)}
+\label{alg:pesos}
+\begin{algorithmic}[1]
+\Require operador $o$; recompensa acumulada $\sigma$; fator $\rho \in (0,1)$; piso $w_{\min}$
+\State $w_o \gets \max\!\big(w_{\min},\ (1-\rho)\, w_o + \rho\, \sigma\big)$
+\Statex \textbf{Recompensa:} $\sigma_1$ (novo melhor global), $\sigma_2$ (melhorou a corrente),
+        $\sigma_3$ (aceita pelo SA), $0$ caso contrário --- acumuladas por segmento.
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{0.5em}
+\noindent\textbf{Observações (estado em 12/08/2026).}
+\begin{itemize}\setlength{\itemsep}{3pt}
+  \item \textbf{Único método de melhoria ativo:} o ALNS proposto. O
+        \emph{ALNS-SBPO} (réplica do artigo SBPO 2024) e a \emph{Busca Tabu}
+        continuam implementados, mas foram \textbf{desvinculados da produção}
+        --- saíram do registro de solvers e não são alcançáveis por
+        configuração.
+  \item \textbf{Função objetivo:} $f(s) = \textsc{Softs}(s) + \pi \cdot
+        |\mathcal{U}|$, com $\pi = 1000$ \emph{constante}. O valor domina a FO
+        soft das instâncias do projeto, garantindo ordenação lexicográfica:
+        qualquer grade completa vence qualquer grade incompleta. A \emph{mesma}
+        $f$ é usada na aceitação do SA e no \textsc{Registrar} da seleção
+        reativa --- registrar apenas a componente soft premiaria o reparo que
+        \emph{falha}, pois solução com aulas fora tem menos violações soft.
+  \item \textbf{Temperatura inicial:} modo \texttt{auto} --- $T_0 = -X \cdot
+        f(s_0)/\ln(0{,}5)$, de modo que uma piora de $X = 5\%$ sobre a FO
+        inicial seja aceita com probabilidade $\approx 0{,}5$ (Kirkpatrick
+        generalizado). O modo \texttt{fixo} usa $T_0$ literal.
+  \item \textbf{Parâmetros padrão:} $B = 100$, $\delta = 2{,}0$,
+        $\lambda = 0{,}18$, $k_{\min} = 3$, $\gamma = 0{,}97$,
+        $T_{\min} = 0{,}05$, $\pi = 1000$.
+  \item \textbf{Critério de parada (híbrido, o que ocorrer primeiro):}
+        teto de $1500$ iterações; $500$ iterações sem melhoria do melhor global;
+        ou orçamento de tempo por chamada.
+  \item \textbf{Features adaptativas de Kiefer et al.\ (2017) --- todas
+        desligadas} na versão-base, por não constarem do pseudocódigo de
+        referência: \emph{cooling rate} adaptativa (Sec.~3.1.2), limite de
+        destruição decrescente (Sec.~3.1.3), \emph{reheat} (Sec.~3.1.4) e
+        penalidade adaptativa de inviabilidade (Sec.~3.1.5). Permanecem
+        implementadas e ativáveis --- são material do capítulo de propostas de
+        melhoria.
+  \item \textbf{Métricas por operador exportadas:} $P_i$ (probabilidade final
+        de sorteio) e $M_i$ do último segmento atualizado, com contagens e
+        imputações explícitas. A média acumulada da execução é registrada
+        separadamente e não é a entrada da probabilidade final. O peso $w_o$ da roleta só é significativo no modo alternativo.
+\end{itemize}
+
+\end{document}

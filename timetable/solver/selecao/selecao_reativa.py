@@ -47,8 +47,8 @@ Observações de projeto:
   global do segmento como Mi (valor neutro), de modo que continuam
   selecionáveis (evita zerar probabilidades e perder diversificação).
 - ``Mi`` usa a FO da solução produzida (menor = melhor), fiel ao trabalho de
-  referência. Caso se prefira medir "contribuição" (ganho de FO), basta
-  alterar o valor passado em :meth:`registrar` e inverter o expoente.
+  referência. Mudar para ganhos de FO exige outra definição de qualidade,
+  especialmente para ganhos nulos ou negativos; seria outro experimento.
 - **Qual FO é registrada (decisão de 2026-08-12):** o chamador credita
   ``f(s') = softs + penalidade por aula não alocada``, a MESMA função que o
   Simulated Annealing usa para aceitar ou rejeitar a candidata, como manda o
@@ -65,6 +65,7 @@ Observações de projeto:
 
 from __future__ import annotations
 
+import copy
 import random
 from typing import Dict, List, Sequence
 
@@ -99,12 +100,14 @@ class SelecaoReativa:
         self._soma_fo: Dict[str, float] = {nm: 0.0 for nm in self.operadores}
         self._contagem: Dict[str, int] = {nm: 0 for nm in self.operadores}
         # Acumuladores do RUN INTEIRO, NAO sao zerados por atualizar().
-        # Servem so para relatorio: `snapshot_estatisticas()` devolve o M_i
-        # acumulado de cada operador, que e a metrica de desempenho da
-        # selecao reativa (o _soma_fo/_contagem acima guarda apenas o
+        # Servem somente para relatório da pontuação acumulada; não geram Pi.
+        # A última janela é registrada separadamente.
+        # O _soma_fo/_contagem acima guarda apenas o
         # segmento corrente e e zerado a cada B iteracoes).
         self._soma_fo_total: Dict[str, float] = {nm: 0.0 for nm in self.operadores}
         self._contagem_total: Dict[str, int] = {nm: 0 for nm in self.operadores}
+        self._inicio_segmento = 1
+        self._ultima_atualizacao: dict[str, dict] = {}
         # Warm-up: garante que cada operador seja escolhido ao menos 1 vez antes
         # de a seleção passar a ser guiada pelas probabilidades. Sorteia sem
         # reposição entre os operadores pendentes; quando a lista esvazia,
@@ -155,6 +158,22 @@ class SelecaoReativa:
             soma_q = sum(q.values())
             if soma_q > 0:
                 self.prob = {nm: q[nm] / soma_q for nm in self.operadores}
+                fim = sum(self._contagem_total.values())
+                self._ultima_atualizacao = {
+                    nm: {
+                        "iteracao_inicio": self._inicio_segmento,
+                        "iteracao_fim": fim,
+                        "n_observacoes": self._contagem[nm],
+                        "media_observada": medias.get(nm),
+                        "media_utilizada": mi[nm],
+                        "imputada": self._contagem[nm] == 0,
+                        "q": q[nm],
+                        "delta": self.delta,
+                        "eps": self.eps,
+                    }
+                    for nm in self.operadores
+                }
+        self._inicio_segmento = sum(self._contagem_total.values()) + 1
         # Se ninguém foi usado no segmento, mantém a distribuição anterior.
         self._soma_fo = {nm: 0.0 for nm in self.operadores}
         self._contagem = {nm: 0 for nm in self.operadores}
@@ -165,33 +184,21 @@ class SelecaoReativa:
         return dict(self.prob)
 
     # ------------------------------------------------------------------
-    def snapshot_estatisticas(self) -> Dict[str, Dict[str, float]]:
+    def snapshot_estatisticas(self) -> dict[str, dict]:
+        """Separa a pontuação acumulada da janela que gerou a probabilidade.
+
+        A pontuação inclui aulas ausentes e pertence ao par destruição/reparo.
+        Probabilidade final não é uma estimativa de contribuição individual.
+        Sem atualização, a distribuição é inicial e a janela é None.
         """
-        Estatísticas por operador para relatório, acumuladas no RUN INTEIRO.
-
-        São as duas grandezas que governam a seleção reativa, e, portanto,
-        as que devem aparecer nas análises de operadores da dissertação:
-
-        ``prob``
-            ``P_i`` final: probabilidade de o operador ser sorteado ao fim
-            da busca. Quanto maior, mais a busca "aprendeu" a confiar nele.
-        ``fo_media``
-            ``M_i`` acumulado: FO média das candidatas produzidas quando o
-            operador foi usado. **Menor = melhor** (problema de minimização).
-            É a entrada da Eq. 1, ``q_i = (1/M_i)^δ``.
-        ``n_usos``
-            Nº de registros que formaram ``M_i``. ``fo_media`` é ``None``
-            quando o operador nunca foi usado.
-
-        Nota: usa acumuladores próprios, não o histórico do segmento:
-        este é zerado a cada ``B`` iterações por :meth:`atualizar`.
-        """
-        saida: Dict[str, Dict[str, float]] = {}
+        saida = {}
         for nm in self.operadores:
             n = self._contagem_total[nm]
             saida[nm] = {
                 "prob": self.prob[nm],
-                "fo_media": (self._soma_fo_total[nm] / n) if n else None,
-                "n_usos": n,
+                "pontuacao_media_execucao": (self._soma_fo_total[nm] / n) if n else None,
+                "n_usos_execucao": n,
+                "ultima_atualizacao": copy.deepcopy(self._ultima_atualizacao.get(nm)),
+                "n_usos_pendentes": self._contagem[nm],
             }
         return saida

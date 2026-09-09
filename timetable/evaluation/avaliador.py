@@ -203,6 +203,13 @@ class Avaliador:
 
     # -------------------- FULL --------------------
 
+    def avaliar_componentes(self, sol):
+        """Resultado somente suave, sem afirmar factibilidade da solução."""
+        from types import SimpleNamespace
+        objetivo, custos, penalidades, detalhes = self.avaliar_soft(sol)
+        return SimpleNamespace(objetivo=objetivo, soft_custos=custos,
+                               soft_penalidades=penalidades, soft_detalhes=detalhes)
+
     def avaliar(self, sol) -> ResultadoAvaliacao:
         hard_ok, viol = self.checar_hard(sol)
         objetivo, soft_custos, soft_penalidades, soft_detalhes = self.avaliar_soft(sol)
