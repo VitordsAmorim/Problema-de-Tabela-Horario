@@ -251,6 +251,7 @@ def main(argv: list[str]) -> int:
         ),
     )
     parser.add_argument("--dir-construtivos", type=Path, default=None)
+    parser.add_argument("--protocolo", type=Path, default=os.environ.get("TT_IRACE_PROTOCOLO"))
     args, extras = parser.parse_known_args(argv)
     if args.construtivo is not None:
         parser.error("--construtivo foi substituído pelo melhor construtivo salvo.")
@@ -275,6 +276,19 @@ def main(argv: list[str]) -> int:
         params["max_iters_sem_melhoria"] = args.iters + 1
     if args.selecao_operador is not None and "selecao_operador" in base:
         params["selecao_operador"] = args.selecao_operador
+
+    if args.protocolo is not None:
+        from timetable.experiments.protocolo_irace import (
+            carregar_protocolo, conferir_ambiente, parametros_protocolo,
+        )
+        protocolo = carregar_protocolo(args.protocolo)
+        conferir_ambiente(protocolo)
+        valores = dict(overrides)
+        if args.selecao_operador is not None:
+            valores["selecao_operador"] = args.selecao_operador
+        params = parametros_protocolo(
+            protocolo, valores, iters=args.iters, tempo_max_s=args.tempo_max_s,
+        )
 
     # O irace executa o targetRunner com cwd = execDir. As instancias do
     # train.txt/test.txt sao relativas a RAIZ do projeto, entao resolvemos

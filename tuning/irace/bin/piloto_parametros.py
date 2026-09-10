@@ -1,0 +1,290 @@
+"""Piloto pareado no treino, com referência, fontes e iniciais congeladas.
+
+--preparar grava o plano sem executar ALNS. --executar PASTA executa esse plano
+e preserva registros já existentes; incompletos são sinalizados. Não reconstrói iniciais.
+"""
+
+from __future__ import annotations
+
+import argparse
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import json
+from importlib.metadata import distributions
+import os
+from pathlib import Path
+import platform
+import shutil
+import statistics
+import subprocess
+import sys
+import time
+
+RAIZ = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(RAIZ))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from timetable.experiments.artefatos import (
+    carregar_inicial, diretorio_iniciais_padrao, escrever_json, sha256_arquivo,
+)
+from timetable.experiments.pipeline import montar_contexto
+from timetable.experiments.protocolo_irace import (
+    carregar_protocolo, conferir_ambiente, parametros_protocolo,
+)
+
+TREINO = ("ALG_20232.txt", "VIX_20232.txt")
+CENARIO = "alns_reativo_740"
+
+
+def configuracoes(n: int, seed: int, cenario: str) -> dict:
+    """N inclui a referência; demais pontos seguem os domínios do cenário."""
+    from medir_snr import sortear_configs
+    from smoke_test import ler_parametros
+
+    pasta = RAIZ / "tuning/irace/scenarios" / cenario
+    linhas = [s.split() for s in (pasta / "default.txt").read_text().splitlines()
+              if s.strip() and not s.lstrip().startswith("#")]
+    tipos = {p["nome"]: p["tipo"] for p in ler_parametros(pasta / "parameters.txt")}
+    if linhas[0] != list(tipos) or len(linhas[1]) != len(tipos):
+        raise ValueError("Default e parâmetros não têm as mesmas colunas.")
+    referencia = {k: int(v) if tipos[k] == "i" else float(v)
+                  for k, v in zip(*linhas)}
+    return {"referencia": referencia, **sortear_configs(n - 1, seed, cenario)}
+
+
+def preparar(args: argparse.Namespace) -> Path:
+    pasta = RAIZ / "tuning/irace/scenarios" / args.cenario
+    protocolo = carregar_protocolo(pasta / "protocolo.toml")
+    conferir_ambiente(protocolo)
+    configs = configuracoes(args.configs, args.semente_configs, args.cenario)
+    efetivos = {n: parametros_protocolo(protocolo, v, iters=args.iters,
+                                       tempo_max_s=args.tempo_max_s)
+                for n, v in configs.items()}
+    iniciais = []
+    dir_iniciais = args.dir_construtivos or diretorio_iniciais_padrao()
+    for instancia in args.instancias:
+        entrada = RAIZ / "data/instances" / instancia
+        inicial = Path(dir_iniciais) / Path(instancia).stem / "melhor.json"
+        ctx = montar_contexto(entrada)
+        sol, origem = carregar_inicial(inicial, entrada, ctx)
+        if not ctx.avaliador.avaliar(sol).hard_ok:
+            raise ValueError(f"Inicial não factível: {inicial}")
+        iniciais.append((instancia, inicial, origem["seed_construcao"]))
+    destino = args.saida.resolve()
+    destino.mkdir(parents=True, exist_ok=False)
+    fontes = destino / "fontes"
+    arquivos = set((RAIZ / "timetable").rglob("*.py"))
+    arquivos.update((RAIZ / "tuning/irace").rglob("*.py"))
+    arquivos.update((RAIZ / "config").glob("*.toml"))
+    arquivos.update(pasta.iterdir())
+    arquivos.update([RAIZ / "requirements-lock.txt", RAIZ / "pyproject.toml"])
+    hashes = {}
+    for origem in sorted(arquivos):
+        relativo = origem.relative_to(RAIZ)
+        alvo = fontes / relativo
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(origem, alvo)
+        hashes[relativo.as_posix()] = sha256_arquivo(alvo)
+    seeds_construcao = {}
+    for instancia, inicial, seed in iniciais:
+        seeds_construcao[instancia] = seed
+        for origem, relativo in [
+            (RAIZ / "data/instances" / instancia, Path("data/instances") / instancia),
+            (inicial, Path("iniciais") / Path(instancia).stem / "melhor.json"),
+        ]:
+            alvo = fontes / relativo
+            alvo.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(origem, alvo)
+            hashes[relativo.as_posix()] = sha256_arquivo(alvo)
+    sementes = list(range(args.semente_base, args.semente_base + args.sementes))
+    plano = {
+        "versao": 1, "cenario": args.cenario, "python": platform.python_version(),
+        "pythonhashseed": os.environ["PYTHONHASHSEED"], "plataforma": platform.platform(),
+        "comando_preparacao": subprocess.list2cmdline([sys.executable, *sys.argv]),
+        "semente_configs": args.semente_configs, "sementes_alns": sementes,
+        "sementes_construcao": seeds_construcao, "parallel": args.parallel,
+        "configuracoes": configs, "parametros_efetivos": efetivos, "hashes": hashes,
+        "tarefas": [{"config": c, "instancia": i, "seed": s}
+                    for c in configs for i in args.instancias for s in sementes],
+    }
+    escrever_json(destino / "plano.json", plano, exclusivo=True)
+    (destino / "plano.sha256").write_text(sha256_arquivo(destino / "plano.json"))
+    freeze = "\n".join(sorted(
+        f"{d.metadata['Name']}=={d.version}" for d in distributions()
+    )) + "\n"
+    (destino / "dependencias.txt").write_text(freeze, encoding="utf-8")
+    print(f"Preparado: {destino}\nAvaliações: {len(plano['tarefas'])}", flush=True)
+    return destino
+
+
+def registro(destino: Path, tarefa: dict) -> Path:
+    return (destino / "outputs/execucoes" / Path(tarefa["instancia"]).stem
+            / f"{tarefa['config']}_seed{tarefa['seed']}.json")
+
+
+def validar_plano(destino: Path) -> dict:
+    if sha256_arquivo(destino / "plano.json") != (destino / "plano.sha256").read_text():
+        raise ValueError("O plano congelado foi alterado.")
+    plano = json.loads((destino / "plano.json").read_text(encoding="utf-8"))
+    conferir_ambiente(plano)
+    for relativo, esperado in plano["hashes"].items():
+        if sha256_arquivo(destino / "fontes" / relativo) != esperado:
+            raise ValueError(f"Fonte congelada alterada: {relativo}")
+    return plano
+
+
+def worker(destino: Path, indice: int) -> int:
+    from timetable.evaluation.pesos import carregar_perfil_pesos
+    from timetable.experiments.runner import ExperimentConfig, run_instance
+
+    plano = json.loads((destino / "plano.json").read_text(encoding="utf-8"))
+    tarefa = plano["tarefas"][indice]
+    entrada = RAIZ / "data/instances" / tarefa["instancia"]
+    resultado = run_instance(
+        caminho_instancia=entrada, run_id=f"{tarefa['config']}_seed{tarefa['seed']}",
+        args=argparse.Namespace(), raiz=destino, seed_utilizada=tarefa["seed"],
+        construtivos_a_executar=[], config=ExperimentConfig(
+            solucao_inicial=str(RAIZ / "iniciais" / entrada.stem / "melhor.json"),
+            parametros_alns=plano["parametros_efetivos"][tarefa["config"]],
+            perfil_pesos=carregar_perfil_pesos(RAIZ / "config/pesos_soft.toml"),
+        ),
+    )
+    return 0 if (resultado["orcamento"]["orcamento_completo"]
+                 and resultado["depois"]["avaliacao"]["hard_ok"]
+                 and resultado["execucao_status"] == "concluida") else 1
+
+
+def resumir(destino: Path, plano: dict) -> dict:
+    linhas = []
+    for tarefa in plano["tarefas"]:
+        path = registro(destino, tarefa)
+        if not path.exists():
+            continue
+        r = json.loads(path.read_text(encoding="utf-8"))
+        traj = r["alns"]["trajetoria"]
+        n = len(traj["iteracoes"])
+        inicio_cauda = n * 4 // 5
+        anteriores = [r["antes"]["avaliacao"]["objetivo"]]
+        penalidade = r["parametros_alns"]["penalidade_nao_alocada"]
+        anteriores += [fo + penalidade * faltantes for fo, faltantes in zip(
+            traj["fo_corrente"], traj["n_aulas_inviaveis"])]
+        pioras = [i for i in range(inicio_cauda, n)
+                  if traj["pontuacao_candidata"][i] > anteriores[i]]
+        linhas.append({
+            **tarefa, "registro": str(path.relative_to(destino)),
+            "fo_inicial": r["antes"]["avaliacao"]["objetivo"],
+            "fo": r["depois"]["avaliacao"]["objetivo"],
+            "componentes": r["depois"]["avaliacao"]["soft_custos"],
+            "hard_ok": r["depois"]["avaliacao"]["hard_ok"],
+            "orcamento_completo": r["orcamento"]["orcamento_completo"],
+            "execucao_status": r["execucao_status"],
+            "iteracoes": r["orcamento"]["iteracoes_executadas"],
+            "tempo_s": r["tempos_s"]["alns"],
+            "aulas_alteradas": r["comparacao"]["aulas_alteradas"],
+            "remocoes_pedidas_media": statistics.mean(traj["destroy_limit"]) if n else None,
+            "remocoes_efetivas_media": statistics.mean(traj["n_removidas"]) if n else None,
+            "candidatas_incompletas": sum(
+                antes + removidas - inseridas > 0
+                for antes, removidas, inseridas in zip(
+                    [0, *traj["n_aulas_inviaveis"][:-1]],
+                    traj["n_removidas"], traj["n_inseridas"],
+                )
+            ),
+            "pioras_cauda": len(pioras),
+            "pioras_aceitas_cauda": sum(traj["aceito"][i] for i in pioras),
+            "operadores": r["alns"]["operadores"],
+        })
+    grupos = []
+    for nome in plano["configuracoes"]:
+        for inst in plano["sementes_construcao"]:
+            rs = [r for r in linhas if r["config"] == nome and r["instancia"] == inst]
+            validos = [r for r in rs if r["hard_ok"] and r["orcamento_completo"]
+                       and r["execucao_status"] == "concluida"]
+            fos = [r["fo"] for r in validos]
+            grupos.append({
+                "config": nome, "instancia": inst, "n": len(rs), "n_validos": len(fos),
+                "fo_media": statistics.mean(fos) if fos else None,
+                "fo_mediana": statistics.median(fos) if fos else None,
+                "fo_min": min(fos) if fos else None, "fo_max": max(fos) if fos else None,
+                "fo_desvio": statistics.stdev(fos) if len(fos) > 1 else None,
+                "tempo_medio_s": statistics.mean(r["tempo_s"] for r in rs) if rs else None,
+            })
+    completo = len(linhas) == len(plano["tarefas"]) and all(
+        r["hard_ok"] and r["orcamento_completo"] and r["execucao_status"] == "concluida"
+        for r in linhas)
+    resumo = {"previstas": len(plano["tarefas"]), "registradas": len(linhas),
+              "completo": completo, "grupos": grupos, "execucoes": linhas}
+    escrever_json(destino / "resumo.json", resumo)
+    return resumo
+
+
+def executar(destino: Path) -> int:
+    plano = validar_plano(destino)
+    logs = destino / "logs"
+    logs.mkdir(exist_ok=True)
+    script = destino / "fontes/tuning/irace/bin/piloto_parametros.py"
+    pendentes = [(i, t) for i, t in enumerate(plano["tarefas"])
+                 if not registro(destino, t).exists()]
+    inicio = time.perf_counter()
+
+    def chamar(item: tuple) -> tuple:
+        i, tarefa = item
+        path = logs / f"{Path(tarefa['instancia']).stem}_{tarefa['config']}_{tarefa['seed']}.log"
+        with path.open("a", encoding="utf-8") as log:
+            result = subprocess.run(
+                [sys.executable, str(script), "--worker", str(destino), str(i)],
+                cwd=destino / "fontes", stdout=log, stderr=subprocess.STDOUT,
+                env={**os.environ, "PYTHONHASHSEED": "0", "PYTHONUTF8": "1"},
+            )
+        return tarefa, result.returncode
+
+    print(f"Executando {len(pendentes)} pendentes; logs em {logs}", flush=True)
+    with ThreadPoolExecutor(max_workers=plano["parallel"]) as pool:
+        futuros = [pool.submit(chamar, t) for t in pendentes]
+        for pronto, futuro in enumerate(as_completed(futuros), 1):
+            tarefa, rc = futuro.result()
+            print(f"{pronto}/{len(pendentes)} {tarefa} rc={rc}", flush=True)
+    resumo = resumir(destino, plano)
+    print(f"Registros: {resumo['registradas']}/{resumo['previstas']}; "
+          f"completo={resumo['completo']}; parede={time.perf_counter() - inicio:.1f}s")
+    return 0 if resumo["completo"] else 1
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--saida", type=Path)
+    ap.add_argument("--preparar", action="store_true")
+    ap.add_argument("--executar", type=Path)
+    ap.add_argument("--resumir", type=Path)
+    ap.add_argument("--worker", nargs=2, metavar=("PASTA", "INDICE"))
+    ap.add_argument("--cenario", default=CENARIO)
+    ap.add_argument("--configs", type=int, default=12, help="Total, incluindo referência.")
+    ap.add_argument("--sementes", type=int, default=5)
+    ap.add_argument("--semente-base", type=int, default=20260910)
+    ap.add_argument("--semente-configs", type=int, default=20260910)
+    ap.add_argument("--parallel", type=int, default=6)
+    ap.add_argument("--iters", type=int, default=None, help="Omitir: 740; menor só para smoke.")
+    ap.add_argument("--tempo-max-s", type=float, default=None)
+    ap.add_argument("--dir-construtivos", type=Path)
+    ap.add_argument("--instancias", nargs="+", choices=[*TREINO, "toy_UFES.ctt"],
+                    default=list(TREINO))
+    args = ap.parse_args()
+    if args.worker:
+        return worker(Path(args.worker[0]), int(args.worker[1]))
+    if args.executar:
+        return executar(args.executar.resolve())
+    if args.resumir:
+        destino = args.resumir.resolve()
+        resumir(destino, validar_plano(destino))
+        return 0
+    if not args.saida:
+        ap.error("Informe --saida para preparar um plano novo.")
+    if min(args.configs, args.sementes, args.parallel) < 1 or args.configs < 2:
+        ap.error("Use pelo menos duas configurações; sementes e processos positivos.")
+    if len(set(args.instancias)) != len(args.instancias):
+        ap.error("Não repita instâncias; --sementes já define as repetições.")
+    destino = preparar(args)
+    return 0 if args.preparar else executar(destino)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

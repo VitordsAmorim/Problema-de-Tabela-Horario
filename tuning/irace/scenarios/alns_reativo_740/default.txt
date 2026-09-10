@@ -1,0 +1,4 @@
+# Referencia do irace; nao equivale ao cronograma absoluto de producao.
+# Candidata inicial, sem garantia de superioridade fora da amostra.
+fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b
+0.18 0.05 0.0476 1000.0 5 0.04 6 2.0 5.0 100

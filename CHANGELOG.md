@@ -9,6 +9,29 @@ relevantes para a dissertação (PPGI/UFES).
 
 ---
 
+## 10/09/2026 — D15: cenário de dez parâmetros e piloto a 740 iterações
+
+Criado `alns_reativo_740`, preservando `alns_proposto`. O piso de destruição
+passa a fixo em 3; entram `destroy_kappa` (1–10) e `selecao_reativa_b` (80–140).
+A piora inicial usa escala logarítmica e o ruído de prioridade admite zero.
+Os dois wrappers deixam de sobrescrever B; os demais domínios são preservados.
+A justificativa matemática e os precedentes bibliográficos estão no parecer
+`docs/AVALIACAO_PARAMETROS_IRACE_20260910.md` e foram incorporados à dissertação,
+com síntese no artigo. Os limites próprios do estudo não são atribuídos aos autores.
+
+O piloto inclui a referência e 11 configurações sorteadas, cinco sementes pareadas
+e as duas instâncias de treino: 120 avaliações a 740 iterações. Código, entradas,
+iniciais, pesos e parâmetros são copiados e identificados por hash. O plano exige
+Python 3.11.9 e PYTHONHASHSEED=0, preserva registros existentes e separa execuções
+truncadas. Não reconstrói iniciais e não consulta o teste temporal.
+
+Plano preparado em `outputs/piloto_irace_740_20260910`, sem iniciar suas avaliações.
+O `irace --check` passou; a referência Toy reproduziu solução, FO 35 e trajetória
+em 740 iterações. A única falha da suíte inicial foi uma âncora textual do verificador
+após a reescrita documental; corrigida e revalidada. Evidências e limitações em
+`docs/VALIDACAO_CENARIO_IRACE_20260910.md`. Não há conclusão de qualidade ou custo
+do piloto de treino antes de sua execução pelo autor.
+
 ## Estado atual do projeto (maio 2025)
 
 ### Instâncias utilizadas

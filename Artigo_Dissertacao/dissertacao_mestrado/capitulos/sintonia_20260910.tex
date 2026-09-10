@@ -1,0 +1,165 @@
+\section{Protocolo de sintonia da formulação vigente}
+\label{sec:sintonia-vigente}
+
+A configuração automática é realizada pelo irace, que emprega corridas
+iteradas para eliminar configurações de desempenho inferior e concentrar
+a amostragem nas sobreviventes \cite{lopez-ibanez:16}. O cenário
+\texttt{alns\_reativo\_740}, definido em 10/09/2026, utiliza a função objetivo
+com períodos vagos, pesos institucionais congelados e o portfólio completo de
+16 destrutivos e 11 reparos. Esta seção especifica o protocolo preparado;
+não apresenta resultados de uma campanha concluída nem parâmetros ótimos.
+Os experimentos anteriores são identificados separadamente neste capítulo.
+
+\subsection{Domínios e parâmetros fixos}
+
+A Tabela~\ref{tab:dominios-irace-vigente} apresenta os dez parâmetros
+sintonizados. Os valores de referência são candidatos iniciais do irace;
+sua inclusão não garante que o vencedor supere a referência fora do treino.
+Escala logarítmica significa amostragem inicial uniforme no logaritmo do
+parâmetro, privilegiando diferenças proporcionais em vez de absolutas.
+
+\begin{table}[htbp]
+\centering
+\caption{Domínios do cenário de sintonia a 740 iterações.}
+\label{tab:dominios-irace-vigente}
+\small
+\begin{tabular}{llll}
+\hline
+Parâmetro & Tipo/escala & Domínio & Referência \\
+\hline
+Fração de destruição $f$ & real & $[0{,}05;0{,}40]$ & $0{,}18$ \\
+Fração de piora inicial $X$ & real, log & $[0{,}01;0{,}30]$ & $0{,}05$ \\
+Razão de declínio $\rho$ & real, log & $[10^{-4};10^{-1}]$ & $0{,}0476$ \\
+Penalidade de ausência $\lambda$ & real, log & $[100;10\,000]$ & $1\,000$ \\
+Ordem do arrependimento $k_r$ & inteiro & $[2;8]$ & $5$ \\
+Ruído de inserção $\mu$ & real & $[0;0{,}20]$ & $0{,}04$ \\
+Ruído de prioridade $\nu$ & inteiro & $[0;12]$ & $6$ \\
+Expoente reativo $\delta$ & real, log & $[0{,}5;12]$ & $2$ \\
+Expoente da destruição $\kappa$ & real & $[1;10]$ & $5$ \\
+Período reativo $B$ & inteiro & $[80;140]$ & $100$ \\
+\hline
+\end{tabular}
+\end{table}
+
+Os domínios combinam valores de referência publicados com limites de
+exploração definidos para esta implementação. Na Tabela~3 de
+\citeonline{kiefer:17}, encontram-se $X=0{,}04$, $\kappa=5$, $\mu=0{,}04$ e
+$\nu=6$; o mesmo trabalho emprega arrependimento de ordem cinco.
+Esses valores fundamentam pontos interiores dos domínios, não seus limites
+integrais. O manuscrito disponibilizado pelos autores de \citeonline{ropke:06},
+Seção~4.3.2, testa o limite relativo de destruição entre 0,05 e 0,50,
+em passos de 0,05. Naquele algoritmo, a quantidade removida é sorteada até
+um limite; aqui, a fração determina o pedido de remoção. Portanto, esse
+precedente não constitui transferência direta de um domínio ótimo.
+
+O piso de destruição é fixado em três aulas. Para
+$k_d=\min\{|s|,\max(3,\operatorname{round}(f|s|))\}$, sintonizar
+simultaneamente um piso e a fração cria regiões nas quais um deles não altera
+$k_d$. Nas iniciais de treino, com 65 e 94 aulas e $f=0{,}18$, os pedidos são
+12 e 17: todos os pisos entre um e dez gerariam os mesmos pedidos. A fixação
+reduz essa redundância e preserva o piso de referência, sem afirmar que pisos
+menores sejam inferiores. O número efetivamente removido também depende das
+fixações e do operador. Em particular, \texttt{worst\_sample\_size}=12 limita
+o destrutivo amostrado a no máximo 12 remoções; esse parâmetro permanece fixo
+e é reconhecido como parâmetro do método, não apenas de custo computacional.
+
+O expoente $\kappa$ controla a seleção dentro do ranking de oito destrutivos
+ativos por meio de $\lfloor nU^\kappa\rfloor$, com $U$ uniforme em $[0,1)$.
+Antes do arredondamento, $E[U^\kappa]=1/(\kappa+1)$ e
+$P(U^\kappa<0{,}1)=0{,}1^{1/\kappa}$. Assim, a probabilidade de selecionar
+no primeiro décimo do ranking é 10\%, 63,1\% e 79,4\% para $\kappa=1$, 5
+e 10. O domínio permite explorar desde seleção uniforme até forte preferência
+pelas primeiras posições. O peso de similaridade \texttt{destroy\_beta}
+permanece em um, como em \citeonline{kiefer:17}.
+
+\subsection{Aceitação, ruído e escala da função objetivo}
+
+Se $F_0$ é a pontuação da inicial, o modo automático define
+\begin{equation}
+T_0=\frac{XF_0}{\ln 2},\qquad
+\beta=\rho^{1/I},\qquad T_{\min}=\rho T_0.
+\end{equation}
+Após $t$ resfriamentos, a temperatura é $T_t=T_0\rho^{t/I}$, e uma piora
+$\Delta>0$ é aceita com probabilidade
+\begin{equation}
+P_t(\Delta)=2^{-\Delta/(XF_0\rho^{t/I})}.
+\end{equation}
+Para uma piora inicial de 5\% de $F_0$, o domínio de $X$ abrange aceitação
+de aproximadamente 3,1\% a 89,1\%. A escala logarítmica evita concentrar a
+amostragem inicial nas frações maiores: em escala linear, cerca de 86\% do
+intervalo estaria acima de 0,05. O domínio de $\rho$ cobre três ordens de
+magnitude, mas seu efeito deve ser interpretado conjuntamente com $X$.
+Mesmo $\rho\leq0{,}1$ não garante baixa aceitação no fim da busca.
+
+As iniciais congeladas de VIX\_20232 e ALG\_20232 têm FO 565 e 1.685,
+respectivamente, ambas com todas as aulas alocadas e validação completa
+aprovada. Com $X=0{,}05$, as temperaturas iniciais são aproximadamente 40,76
+e 121,55. Nessas iniciais, a penalidade $\lambda$ não participa de $T_0$;
+ela atua na pontuação das candidatas parciais e na qualidade registrada pela
+seleção reativa. O domínio $[100;10\,000]$ inclui de 0,1 a dez vezes o peso
+1.000 da sobrecarga. Não se exige que a penalidade impeça toda passagem por
+estados parciais: a factibilidade final decorre da preservação e certificação
+da melhor solução factível, independentemente desse valor.
+
+A escala operacional do ruído é estimada como
+$p_{\max}=5(5+5+100)=550$. Portanto, $\mu=0{,}04$ produz ruído uniforme
+entre $-22$ e 22, enquanto o teto 0,20 produz amplitude 110. Essa estimativa
+não é um limite superior provado para a contribuição de uma aula na FO.
+O domínio de $\nu$ inclui zero para permitir que a ordem de prioridade não
+seja perturbada, mesmo quando o ruído de inserção está presente. O intervalo
+$k_r\in[2;8]$ inclui a referência publicada de ordem cinco; na implementação,
+alternativas faltantes acrescentam $p_{\max}$ ao arrependimento, detalhe que
+não deve ser confundido com a reprodução integral do reparo de Kiefer.
+
+\subsection{Horizonte e adaptação reativa}
+
+O expoente reativo satisfaz $\Pi_i/\Pi_j=(M_j/M_i)^\delta$ quando as médias
+são positivas e superiores à salvaguarda numérica. Seu domínio explora
+preferências fracas e fortes; os limites exatos são escolhas deste estudo,
+sem atribuição a um intervalo publicado. A concentração deve ser examinada
+junto com o período $B$ e o número de observações por operador.
+
+Sob seleção uniforme, cada destrutivo recebe em média $B/16$ observações
+por segmento. Em $I$ iterações, há $\lfloor(I-1)/B\rfloor$ atualizações
+capazes de afetar escolhas posteriores. Com $I=740$, o domínio $B\in[80;140]$
+combina 5 a 8,75 observações uniformes esperadas e cinco a nove atualizações
+úteis. Esses valores são critérios de projeto, não garantias de precisão
+estatística: após a adaptação, a esperança é $B\Pi_i$ e operadores raros
+podem não ser observados. A amostragem inicial obrigatória de cada operador
+não se repete a cada segmento. O cenário anterior a 200 iterações e $B=100$
+permitia apenas uma atualização que influenciava decisões futuras.
+
+\subsection{Piloto, congelamento e avaliação posterior}
+
+O piloto preparado utiliza 12 configurações: a referência e 11 sorteadas
+segundo os domínios, com semente de amostragem 20260910. Cada configuração
+é executada em ALG\_20232 e VIX\_20232 com cinco sementes de ALNS, de
+20260910 a 20260914, totalizando 120 avaliações. As sementes são pareadas
+entre configurações. A construção salva, de semente 42, é copiada sem
+reconstrução. O orçamento é 740 iterações, com parada por estagnação
+desativada e teto de segurança de 2.400 segundos, verificado entre iterações.
+Código, protocolo, pesos, entradas e iniciais são congelados e identificados
+por hash; exige-se Python 3.11.9 e \texttt{PYTHONHASHSEED=0}.
+
+Os registros incluem FO por componente, certificação completa, mudanças nas
+alocações, tempo, orçamento executado, trajetória, remoções solicitadas e
+efetivas, candidatas incompletas e estatísticas dos operadores. A análise do
+piloto deve investigar saturação dos limites, sucesso dos reparos, concentração
+reativa e aceitação de pioras no último quinto da busca. Execuções truncadas
+não são tratadas como observações de orçamento completo.
+
+O cenário de racing prevê 2.400 avaliações, Friedman, $\mu_{\mathrm{irace}}=20$
+e primeiro teste após dez avaliações por configuração, preservando a distinção
+entre esse controle do irace e o ruído $\mu$ do ALNS. O orçamento não garante
+convergência nem decorre de uma regra de suficiência por parâmetro. Sua confirmação
+e eventuais ajustes nos domínios dependem do piloto. O conjunto temporal
+ALG\_20241/VIX\_20241 permanece fora dessa seleção e não é consultado
+automaticamente pelo novo cenário.
+
+Na comparação posterior, devem ser identificadas duas referências: o candidato
+do irace com $\rho=0{,}0476$ e o padrão de produção com $\beta=0{,}97$ e
+$T_{\min}=0{,}05$. Em 740 passos, a primeira referência usa
+$\beta\simeq0{,}995894$ e pisos aproximados 1,94 e 5,79 nas iniciais de treino.
+Conservar $\rho$ entre horizontes não preserva a trajetória ou o desempenho.
+Resultados definitivos devem empregar sementes novas e pareadas, com análise
+por instância; repetições não ampliam o número de instâncias independentes.

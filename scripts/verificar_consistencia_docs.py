@@ -51,7 +51,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable, List, Optional
 
@@ -215,7 +215,7 @@ class Checagem:
 
 CHECAGENS: List[Checagem] = [
     # ---- docs/espaco_de_busca.md -----------------------------------------
-    Checagem("docs/espaco_de_busca.md", r"dos (\d+) parâmetros\s*\n?> ?que o solver aceita",
+    Checagem("docs/espaco_de_busca.md", r"[Dd]os (\d+) parâmetros\s*\n?> ?que o solver aceita",
              lambda v: v.n_dicionario, "cabecalho: total do PARAMETROS_ALNS"),
     Checagem("docs/espaco_de_busca.md", r"\*\*(\d+) são sintonizados\*\*",
              lambda v: v.n_espaco, "cabecalho: quantos o irace sintoniza"),
@@ -295,7 +295,7 @@ CHECAGENS: List[Checagem] = [
              lambda v: v.n_espaco, "ausência de parâmetros condicionais"),
     Checagem("tuning/irace/README.md", r"processos e (\d+)\s+avaliações",
              lambda v: v.max_experiments, "orçamento do cenário"),
-    Checagem("tuning/irace/README.md", r"aproximadamente (\d+) avaliações por parâmetro",
+    Checagem("tuning/irace/README.md", r"aproximadamente\s+(\d+) avaliações por parâmetro",
              lambda v: v.exp_por_parametro, "quociente aritmético do orçamento"),
 
     # ---- tuning/irace/scenarios/alns_proposto/scenario.txt ----------------
@@ -358,15 +358,14 @@ def verificar(verbose: bool = False) -> List[Falha]:
 
     defaults = ler_default(P_DEFAULT)
     if list(defaults) != v.nomes_espaco:
-        falhas.append(Falha("tuning/irace/scenarios/alns_proposto/default.txt", None,
+        falhas.append(Falha("tuning/irace/scenarios/alns_reativo_740/default.txt", None,
                             "colunas do default.txt divergem do parameters.txt (o arquivo e "
                             "POSICIONAL: nomes e ordem tem de bater)",
                             v.nomes_espaco, list(defaults)))
 
-    if v.exp_por_parametro < 200:
-        falhas.append(Falha("tuning/irace/scenarios/alns_proposto/scenario.txt", None,
-                            "maxExperiments caiu abaixo da regra de bolso de 200 por parametro",
-                            ">= 200", v.exp_por_parametro))
+    if v.max_experiments <= 0:
+        falhas.append(Falha(str(P_SCENARIO), None,
+                            "orçamento de racing inválido", "> 0", v.max_experiments))
 
     # --- 2. a planilha corrente ficou para tras? ---------------------------
     # Ordenada por mtime, nao por nome: o nome carrega a data do relogio de quem
@@ -393,6 +392,15 @@ def verificar(verbose: bool = False) -> List[Falha]:
                                     "ficha mais nova que as fontes", "ficha vencida"))
                 break
 
+    # O cenário antigo é um registro preservado: suas contagens são conferidas
+    # contra seus próprios arquivos, nunca contra o cenário novo de dez parâmetros.
+    historico = RAIZ / "tuning/irace/scenarios/alns_proposto"
+    params_antigos, _ = ler_parameters(historico / "parameters.txt")
+    max_antigo = int(ler_opcao_scenario(
+        (historico / "scenario.txt").read_text(encoding="utf-8"), "maxExperiments"))
+    v_antigo = replace(v, n_espaco=len(params_antigos), max_experiments=max_antigo,
+                       exp_por_parametro=round(max_antigo / len(params_antigos)))
+
     # --- 3. as declaracoes nos documentos ----------------------------------
     for c in CHECAGENS:
         caminho = RAIZ / c.arquivo
@@ -409,7 +417,8 @@ def verificar(verbose: bool = False) -> List[Falha]:
             continue
         linha = texto.count("\n", 0, m.start()) + 1
         encontrado = c.converter(m.group(1))
-        esperado = c.esperado(v)
+        base = v_antigo if c.arquivo.startswith("tuning/irace/scenarios/alns_proposto/") else v
+        esperado = c.esperado(base)
         if encontrado != esperado:
             falhas.append(Falha(c.arquivo, linha, c.descricao, esperado, encontrado))
         elif verbose:

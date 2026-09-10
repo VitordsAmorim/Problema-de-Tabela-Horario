@@ -11,7 +11,7 @@
 #     bash tuning/irace/bin/run_irace.sh <cenario> [teto_tempo_s] [parallel]
 #
 # ORCAMENTO EM ITERACOES (2026-09-01): o orcamento por avaliacao e
-# TT_IRACE_ITERS (default 200). O 2o argumento deixou de ser o orcamento e
+# TT_IRACE_ITERS (740 no cenário novo; 200 nos anteriores). O 2o argumento
 # passou a ser apenas o TETO DE SEGURANCA em segundos. Motivo e medicao no
 # cabecalho de tuning/irace/target_runner.py.
 #     TT_IRACE_ITERS=150 bash tuning/irace/bin/run_irace.sh alns_proposto 600 6
@@ -32,7 +32,7 @@ AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RAIZ="$(cd "${AQUI}/../../.." && pwd)"
 cd "${RAIZ}"
 
-CENARIO="${1:-alns_proposto}"
+CENARIO="${1:-alns_reativo_740}"
 ARG2="${2:-}"
 # PARALELISMO: vazio = NAO INFORMADO, e o valor vem do scenario.txt.
 # Corrigido em 2026-09-04, mesmo motivo do run_irace.ps1: a linha de comando
@@ -70,7 +70,16 @@ export TT_IRACE_SOLVER="${TT_IRACE_SOLVER:-${SOLVER_DO_CENARIO}}"
 # o manifesto, porque um valor esquecido na sessao produziu campanha com
 # orcamento errado em 31/08/2026 (ver run_irace.ps1).
 # ORCAMENTO 200 ITERACOES E TETO 2400 s (decisao de 2026-09-03). Motivo e aritmetica no bloco de orcamento do scenario.txt.
-export TT_IRACE_ITERS="${TT_IRACE_ITERS:-200}"
+export TT_PYTHON="${TT_PYTHON:-python3}"
+PROTOCOLO="${RAIZ}/tuning/irace/scenarios/${CENARIO}/protocolo.toml"
+ITERS_PADRAO=200
+if [[ -f "${PROTOCOLO}" ]]; then
+    export TT_IRACE_PROTOCOLO="${PROTOCOLO}"
+    ITERS_PADRAO=$("${TT_PYTHON}" -c "import sys,tomllib; print(tomllib.load(open(sys.argv[1],'rb'))['iters'])" "${PROTOCOLO}")
+else
+    unset TT_IRACE_PROTOCOLO
+fi
+export TT_IRACE_ITERS="${TT_IRACE_ITERS:-${ITERS_PADRAO}}"
 export TT_IRACE_TEMPO_MAX_S="${TT_IRACE_TEMPO_MAX_S:-2400}"
 echo ">> orcamento: iters=${TT_IRACE_ITERS}, teto_tempo_s=${TT_IRACE_TEMPO_MAX_S}"
 export TT_IRACE_CONSTRUTIVO="${TT_IRACE_CONSTRUTIVO:-fo_gulosa_cpp}"

@@ -98,7 +98,7 @@ Abaixo fica só o estado de cada fase, para leitura do roteiro.
 (`taxa_resfriamento`, `selecao_reativa_b`, `selecao_reativa_delta`) está vencida:
 `taxa_resfriamento` saiu na D9, substituído por `razao_declinio`; `selecao_reativa_b` saiu em
 01/09 e segue fixado pelos wrappers; `selecao_reativa_delta` saiu em 01/09 e **voltou ao
-espaço em 04/09**. O espaço vigente tem 9 parâmetros e a fonte de verdade é
+espaço em 04/09**. O espaço vigente tem 10 parâmetros e a fonte de verdade é
 `tuning/irace/scenarios/alns_proposto/parameters.txt`.
 
 ---

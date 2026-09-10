@@ -11,7 +11,7 @@
 #     .\tuning\irace\bin\run_irace.ps1 <cenario> [teto_tempo_s] [parallel] [-Iters N]
 #
 # ORCAMENTO EM ITERACOES (2026-09-01): o orcamento por avaliacao e -Iters
-# (default 100). O segundo posicional deixou de ser o orcamento e passou a ser
+# (740 no cenário novo; 200 nos anteriores). O segundo posicional passou a ser
 # apenas o TETO DE SEGURANCA em segundos. Motivo e medicao no cabecalho de
 # tuning/irace/target_runner.py.
 #
@@ -46,7 +46,7 @@
 # =============================================================================
 [CmdletBinding()]
 param(
-    [string] $Cenario = "alns_proposto",
+    [string] $Cenario = "alns_reativo_740",
     # TETO DE SEGURANCA em segundos, nao o orcamento (ver o cabecalho).
     [double] $TempoMaxS = 0,
     # ORCAMENTO POR AVALIACAO, em iteracoes do ALNS.
@@ -136,7 +136,16 @@ if (-not $env:TT_PYTHON) {
 $tetoHerdado  = $env:TT_IRACE_TEMPO_MAX_S
 $itersHerdado = $env:TT_IRACE_ITERS
 $env:TT_IRACE_TEMPO_MAX_S = if ($TempoMaxS -gt 0) { "$TempoMaxS" } else { "2400" }
-$env:TT_IRACE_ITERS       = if ($Iters -gt 0)     { "$Iters" }     else { "200" }
+$protocoloCenario = Join-Path (Split-Path -Parent $ScenarioFile) "protocolo.toml"
+$itersPadrao = 200
+if (Test-Path $protocoloCenario) {
+    $env:TT_IRACE_PROTOCOLO = (Resolve-Path $protocoloCenario).Path
+    $itersPadrao = [int](& $env:TT_PYTHON -c "import sys,tomllib; print(tomllib.load(open(sys.argv[1],'rb'))['iters'])" $env:TT_IRACE_PROTOCOLO)
+    if ($LASTEXITCODE -ne 0) { throw "Protocolo de sintonia invalido." }
+} else {
+    Remove-Item Env:TT_IRACE_PROTOCOLO -ErrorAction SilentlyContinue
+}
+$env:TT_IRACE_ITERS = if ($Iters -gt 0) { "$Iters" } else { "$itersPadrao" }
 if ($tetoHerdado -and $tetoHerdado -ne $env:TT_IRACE_TEMPO_MAX_S) {
     Write-Host (">> AVISO: TT_IRACE_TEMPO_MAX_S valia '{0}' nesta sessao e foi " +
                 "SOBRESCRITO para '{1}'." -f $tetoHerdado, $env:TT_IRACE_TEMPO_MAX_S) `
@@ -293,6 +302,7 @@ $manifesto = @(
     "perfil_pesos       = $($env:TT_IRACE_PESOS_SOFT)"
     "pesos_sha256       = $($env:TT_IRACE_PESOS_SHA256)"
     "cenario            = $Cenario"
+    "protocolo          = $($env:TT_IRACE_PROTOCOLO)"
     "data_hora          = $(Get-Date -Format o)"
     "rotulo             = $rotulo$(if (-not $Rotulo) { '  (do COMPUTERNAME; use -Rotulo para trocar)' })"
     "commit             = $commit"

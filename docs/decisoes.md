@@ -15,7 +15,7 @@
 >
 > **Convenção de identificadores.** D1, D2, ... são estáveis e **não reaproveitados**: um
 > número usado por uma decisão fechada não volta a ser usado por outra. D1 a D9 estão
-> fechadas; D10 a D14 estão abertas; a próxima decisão nova registrada aqui é **D15**.
+> fechadas; D10 a D14 estão abertas; D15 está fechada; a próxima decisão é **D16**.
 >
 > Cada decisão em aberto traz as opções, a recomendação e a origem de cada número (arquivo,
 > linha ou comando). Nenhum número aqui é estimado sem marcação explícita.
@@ -205,7 +205,7 @@ Decisão fechada não é imutável. Quando a evidência muda, a revisão vira no
 | `parallel` | 4 | **6** | não registrado |
 | Parede estimada da campanha | 15 h | **~73 h**, calculada sobre 316 s por avaliação medidos no log de 01/09 | 03/09 |
 | `mu` e `firstTest` | 20 e 5 | **20 e 10** | 03/09 |
-| Tamanho do espaço de busca | 13 parâmetros | **9 parâmetros** | 4 saíram em 01/09, 2 na D9 e entrou `razao_declinio`; `selecao_reativa_delta` voltou ao espaço em 04/09 |
+| Tamanho do espaço de busca | 13 parâmetros | **10 parâmetros** | 4 saíram em 01/09, 2 na D9 e entrou `razao_declinio`; `selecao_reativa_delta` voltou ao espaço em 04/09 |
 
 A revisão do orçamento não invalida a D1: o que ela fixou foi o **método** (sintonizar em
 orçamento curto e validar a transferência para o orçamento final por teste pareado), e esse
@@ -228,3 +228,12 @@ Eram três, **todas fechadas em 2026-09-06** pela entrada retroativa do `CHANGEL
    mesmo lote de 01/09, pela mudança de unidade, mas isso é leitura por contexto, não
    registro.
 3. **A D4 não tem registro**, como a ressalva acima detalha.
+
+## D15 — Sintonia a 740 iterações (10/09/2026, aprovada)
+
+Aprovado pelo autor: novo cenário alns_reativo_740 com dez parâmetros; piso fixo
+em 3, entrada de B=80–140 e kappa=1–10, prioridade 0–12, fração de piora em log.
+O cenário de nove parâmetros fica preservado. Preparar 120 avaliações de treino
+(12 configurações, cinco sementes, duas instâncias), sem iniciar a campanha pelo
+agente. Código e iniciais congelados no piloto; análise de limites e avaliação
+temporal aguardam seus resultados. Fundamentação no parecer de 10/09/2026.

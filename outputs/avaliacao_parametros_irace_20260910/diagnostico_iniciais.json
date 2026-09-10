@@ -1,0 +1,75 @@
+{
+  "python": "3.11.9",
+  "hashseed": "0",
+  "instancias": [
+    {
+      "nome": "VIX_20232",
+      "aulas": 65,
+      "alocadas": 65,
+      "hard_ok": true,
+      "FO": 565.0,
+      "componentes": {
+        "estabilidade_sala": 5.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 60.0,
+        "compactacao_curriculo": 500.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "removiveis": 48,
+      "LD": {
+        "2": 65
+      },
+      "p_max_noise": 550.0,
+      "seed_construcao": 42,
+      "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6"
+    },
+    {
+      "nome": "ALG_20232",
+      "aulas": 94,
+      "alocadas": 94,
+      "hard_ok": true,
+      "FO": 1685.0,
+      "componentes": {
+        "estabilidade_sala": 20.0,
+        "janelas_professor": 350.0,
+        "estabilidade_horario": 115.0,
+        "compactacao_curriculo": 200.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 1000.0
+      },
+      "removiveis": 94,
+      "LD": {
+        "2": 89,
+        "3": 5
+      },
+      "p_max_noise": 550.0,
+      "seed_construcao": 42,
+      "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6"
+    },
+    {
+      "nome": "toy_UFES",
+      "aulas": 16,
+      "alocadas": 16,
+      "hard_ok": true,
+      "FO": 40.0,
+      "componentes": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 40.0,
+        "compactacao_curriculo": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "removiveis": 16,
+      "LD": {
+        "2": 10,
+        "4": 3,
+        "3": 3
+      },
+      "p_max_noise": 550.0,
+      "seed_construcao": 42,
+      "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6"
+    }
+  ]
+}

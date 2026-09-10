@@ -64,12 +64,12 @@ from openpyxl.utils import get_column_letter  # noqa: E402
 from timetable.solver.alns import alns_search  # noqa: E402
 from timetable.solver.config import PARAMETROS_ALNS  # noqa: E402
 
-CENARIO = RAIZ / "tuning" / "irace" / "scenarios" / "alns_proposto"
+CENARIO = RAIZ / "tuning" / "irace" / "scenarios" / "alns_reativo_740"
 P_PARAMETERS = CENARIO / "parameters.txt"
 P_DEFAULT = CENARIO / "default.txt"
 P_SCENARIO = CENARIO / "scenario.txt"
 
-DATA_CONFERENCIA = "2026-09-05"
+DATA_CONFERENCIA = "2026-09-10"
 
 # ---------------------------------------------------------------------------
 # Leitura das fontes
@@ -147,7 +147,7 @@ def ler_digits(caminho: Path) -> str:
 # Prosa. Conferida contra o codigo em DATA_CONFERENCIA.
 # ---------------------------------------------------------------------------
 
-# Onde cada parametro sintonizado aparece no codigo (linha conferida em 05/09).
+# Pontos de implementação; preferir nomes estáveis às linhas do arquivo.
 ONDE_NO_CODIGO = {
     "minimo_destroy": "alns.py:1499 (assinatura), 2058-2060 (piso de k)",
     "fracao_destroy": "alns.py:1498 (assinatura), 2060 (formula de k)",
@@ -158,161 +158,39 @@ ONDE_NO_CODIGO = {
     "repair_noise_insercao": "alns.py:1593 (assinatura), 662, 718 e 897 (amplitude do ruido)",
     "repair_noise_prioridade": "alns.py:1595 (assinatura), 858 (_repair_2stage)",
     "selecao_reativa_delta": "alns.py:1515 (assinatura), 1786 e 1792 (injecao); selecao/selecao_reativa.py:152 (q_i)",
+    "destroy_kappa": "alns_destroy_ops.py: _indice_potencia e destrutivos por ranking",
+    "selecao_reativa_b": "selecao/selecao_reativa.py: fechamento dos segmentos",
 }
 
 # O que cada parametro sintonizado faz.
 # (nome, o que faz, formula no codigo, por que esta no espaco, observacoes e riscos)
 DESCRICOES: List[Tuple[str, str, str, str, str]] = [
-    (
-        "minimo_destroy",
-        "Piso do numero de aulas removidas por iteracao. O ALNS calcula quantas aulas arrancar da "
-        "solucao corrente em funcao do tamanho dela, e este parametro impede que esse numero fique "
-        "pequeno demais.",
-        "k = max(minimo_destroy, round(|s| x fracao_destroy))",
-        "Sem piso, instancias pequenas ou fracoes baixas produzem k = 1 ou 2, e o reparo tende a "
-        "recolocar as mesmas aulas nas mesmas posicoes: a iteracao gasta orcamento sem perturbar "
-        "nada. O piso garante perturbacao minima em qualquer tamanho de instancia.",
-        "Interage com fracao_destroy, e por isso existe a expressao [forbidden] no parameters.txt: "
-        "minimo_destroy > 8 combinado com fracao_destroy < 0,10 faria o piso vencer em toda "
-        "iteracao e tornaria fracao_destroy inerte. Nas instancias de treino |A| vale 65 "
-        "(VIX_20232) e 94 (ALG_20232).",
-    ),
-    (
-        "fracao_destroy",
-        "Fracao do tamanho da solucao corrente removida a cada iteracao. E o controle central do "
-        "equilibrio entre intensificacao e diversificacao: fracao pequena faz busca local "
-        "disfarcada, fracao grande reconstroi quase tudo e perde o que ja havia sido conquistado.",
-        "k = max(minimo_destroy, round(|s| x fracao_destroy))",
-        "E o parametro que define a intensidade da perturbacao, o mecanismo que distingue ALNS de "
-        "uma busca local. Nenhuma campanha de sintonia de ALNS deixa este de fora.",
-        "Tem efeito direto no custo computacional: k maior significa mais aulas a reinserir e mais "
-        "avaliacoes da FO por iteracao. Como o orcamento e contado em ITERACOES, configuracoes com "
-        "fracao alta consomem mais CPU pelo mesmo orcamento nominal. Medido em 02/09 nos extremos "
-        "do espaco: 13 s contra 168 s por avaliacao, fator 13. O orcamento em iteracoes iguala "
-        "ITERACOES, nao TRABALHO, e isso vai declarado.",
-    ),
-    (
-        "fracao_piora_inicial",
-        "Expressa a temperatura inicial do Simulated Annealing em unidade interpretavel: e a piora "
-        "relativa da FO que se deseja aceitar com probabilidade 0,5 na primeira iteracao. Um valor "
-        "de 0,05 significa aceitar, com 50% de chance, uma solucao 5% pior que a inicial.",
-        "T0 = -fracao_piora_inicial x f(s0) / ln(0,5)   (Kirkpatrick generalizada), alns.py:1820",
-        "Substitui um numero sem significado fisico (a temperatura literal) por um que o "
-        "pesquisador interpreta e defende em texto, e que se ajusta sozinho a escala da instancia "
-        "porque multiplica f(s0). E decisivo aqui: medido em 02/09 com fo_gulosa_cpp e semente "
-        "1234567, f(s0) = 19 em VIX_20232 e f(s0) = 1790 em ALG_20232, um fator de 94. Nenhum T0 "
-        "literal serve as duas; com X = 0,05 a mesma configuracao produz T0 = 1,3706 em VIX e "
-        "129,12 em ALG.",
-        "DEIXOU DE SER CONDICIONAL em 01/09/2026, quando o modo passou a ser fixado em auto: e "
-        "exercitado em TODAS as avaliacoes. ACOPLAMENTO A DECLARAR: T0 usa score_atual, nao a FO "
-        "pura, e score_atual = objetivo + penalidade_nao_alocada x nao_alocadas; se o construtivo "
-        "deixar aulas fora, f(s0) vem inflado e T0 sobe junto, acoplando este parametro a "
-        "penalidade_nao_alocada.",
-    ),
-    (
-        "razao_declinio",
-        "Razao de declinio rho = T_final / T_0 do recozimento. Substituiu, na decisao D9 de "
-        "02/09/2026, os dois parametros absolutos do cronograma: taxa_resfriamento e "
-        "temperatura_minima passaram a ser DERIVADOS dela e do orcamento em iteracoes I.",
-        "T_min = rho x T_0   e   beta = rho^(1/I)   (alns.py:1841-1842); o resfriamento segue "
-        "geometrico, T <- max(T_min, beta x T)",
-        "Os dois parametros anteriores estavam em termos ABSOLUTOS enquanto T_0 passou a ser "
-        "derivada da FO inicial em 01/09, e cronograma com ponto de partida relativo e trajetoria "
-        "absoluta nao fecha. Medido em 02/09: 46,9% da amplitude do dominio antigo de beta "
-        "(0,900 a 0,999) nao completava o declinio em I = 100, e o teto conjunto de beta para as "
-        "duas instancias (0,924) excluia o proprio default do projeto (0,97). Com rho o parametro "
-        "e invariante ao horizonte: o declinio termina no fim do orcamento em qualquer instancia e "
-        "em qualquer escala de FO.",
-        "O PSEUDOCODIGO NAO MUDA: muda so COMO beta e T_min sao obtidos. Nao confundir com "
-        "resfriamento_modo = adaptativo (Kiefer 2017, Sec. 3.1.2), que segue fora da versao-base. "
-        "COERENCIA DE HORIZONTE, ITEM ABERTO: a derivacao pressupoe corte por ITERACOES. Se a "
-        "avaliacao final rodar com orcamento de tempo, beta sai de um I nominal que a rodada pode "
-        "nao cumprir e o declinio fica truncado. Por isso o default em config.py e None, e a "
-        "candidata inicial vale 0,0476: e 0,97^100, o declinio que o beta default produzia em "
-        "I = 100, preservando o COMPORTAMENTO da linha de base, nao o numero nominal.",
-    ),
-    (
-        "penalidade_nao_alocada",
-        "Peso de cada aula nao alocada no score que o criterio de aceitacao enxerga. Governa o "
-        "quanto o SA tolera passear por solucoes incompletas durante a busca, em troca de "
-        "reorganizar a grade.",
-        "score = avaliacao.objetivo + penalidade_nao_alocada x nao_alocadas   (alns.py:451-454)",
-        "Um ALNS que nunca aceita solucao incompleta fica preso: para mover uma aula precisaria de "
-        "um movimento composto. Aceitar incompletude temporaria e o que permite atravessar o vale. "
-        "A penalidade certa depende da escala das softs da instancia, entao precisa ser "
-        "sintonizada. Escala log porque o dominio atravessa duas ordens de grandeza.",
-        "NAO CONFUNDIR com a penalidade EXTERNA de 1e6 aplicada em tuning/irace/target_runner.py "
-        "ao reportar o custo ao irace. A externa e deliberadamente maior que qualquer valor deste "
-        "dominio, para garantir ordenacao lexicografica: qualquer solucao incompleta perde para "
-        "qualquer solucao completa no ranking. Este parametro age dentro da busca; aquele age na "
-        "comparacao entre configuracoes.",
-    ),
-    (
-        "repair_k_regret",
-        "Profundidade do operador de reparo por arrependimento. A cada passo o operador escolhe a "
-        "aula com maior custo de oportunidade caso nao seja inserida agora, olhando as k melhores "
-        "posicoes disponiveis para ela.",
-        "regret(a) = soma_{i=2..k} (custo_i - custo_1)   (alns.py:688, _repair_regret)",
-        "k = 2 e o regret classico e olha so a segunda melhor posicao, sendo miope. k maior "
-        "antecipa melhor o estrago futuro, ao custo de mais avaliacoes por aula. O valor otimo "
-        "depende de quao apertada e a instancia, o que justifica sintonizar.",
-        "Usado por regret_repair e regret_noise_repair, dois dos onze reparos do portfolio. E o "
-        "parametro com maior impacto direto no custo da iteracao: o profiling de 01/09/2026 mediu "
-        "98,5% do tempo da iteracao dentro do reparo (numero repetido no parameters.txt); a ficha "
-        "de 01/09 registrava 499 avaliacoes completas da FO por iteracao e 3,73 s por chamada de "
-        "_repair_regret, valores que nao foram re-medidos em 05/09.",
-    ),
-    (
-        "repair_noise_insercao",
-        "Amplitude relativa do ruido somado ao custo de cada insercao candidata durante o reparo. "
-        "Faz o operador guloso errar de proposito, de vez em quando, escolhendo uma posicao que "
-        "nao era a melhor.",
-        "amplitude = repair_noise_insercao x p_max; ruido ~ U(-amplitude, +amplitude)   "
-        "(alns.py:662, 718, 897)",
-        "Reparo guloso puro e deterministico: dado o mesmo conjunto removido, devolve sempre a "
-        "mesma solucao, e o ALNS passa a girar em ciclo. O ruido e o mecanismo classico de Ropke e "
-        "Pisinger para quebrar esse determinismo.",
-        "E adimensional: a escala vem de p_max, estimado da propria instancia por "
-        "estimar_p_max(pesos_soft) (alns.py:1947 e 1985) quando nao informado. Isso e bom projeto, "
-        "porque o mesmo valor do parametro significa a mesma perturbacao relativa em ALG e em VIX. "
-        "Usado por greedy_noise_repair, regret_noise_repair e 2stage_best_noise_repair.",
-    ),
-    (
-        "repair_noise_prioridade",
-        "Ruido inteiro somado a pontuacao de prioridade que define a ORDEM de reinsercao das aulas "
-        "no reparo em dois estagios. Perturba a sequencia, nao o custo.",
-        "base += rng.randint(-repair_noise_prioridade, +repair_noise_prioridade), sobre a "
-        "prioridade SD (saturation degree) ou LD (largest degree)   (alns.py:858)",
-        "A ordem de reinsercao determina quem escolhe posicao primeiro, e em instancia apertada "
-        "isso decide a qualidade final tanto quanto a escolha da posicao. Perturbar a ordem explora "
-        "uma dimensao diferente da perturbada por repair_noise_insercao.",
-        "RISCO REGISTRADO, ainda aberto em 05/09: o dominio comeca em 1, mas o codigo trata 0 como "
-        "ausencia de ruido (alns.py:858 e um if noise_prioridade > 0). A campanha nunca avalia a "
-        "hipotese de que a ordem determinista SD ou LD pura seja melhor. Para testa-la, o dominio "
-        "precisa comecar em 0. Usado apenas por 2stage_best_noise_repair.",
-    ),
-    (
-        "selecao_reativa_delta",
-        "Expoente de intensificacao da selecao reativa: decide O QUANTO a distribuicao de "
-        "probabilidade concentra nos operadores que vem produzindo FO media melhor. Nao confundir "
-        "com selecao_reativa_b, que decide QUANDO recalcular e continua fixado em 100 pelos "
-        "wrappers.",
-        "q_i = (1 / M_i)^delta ; P_i = q_i / soma_j q_j   "
-        "(selecao/selecao_reativa.py:152, Eqs. 1 e 2 do pseudocodigo)",
-        "ENTROU NO ESPACO EM 04/09/2026. Dado o portfolio P e o orcamento I, o B util esta preso "
-        "pela aritmetica (B = m x P com m >= 5 amostras por operador, e S = I/B >= 5 recalculos): "
-        "sintonizar B e gastar orcamento de campanha para redescobrir uma conta. Delta nao tem "
-        "conta que o determine. Medido em 04/09 na toy_UFES, com os M_i reais da rodada, a razao "
-        "entre a probabilidade do melhor e a do pior dos 16 destrutivos vale 1,18 (delta = 0,5), "
-        "1,91 (2,0), 5,06 (5,0) e 25,62 (10,0): com o default de 2,0 o melhor operador tem menos "
-        "que o dobro da chance do pior. Escala log porque o efeito e multiplicativo.",
-        "RESSALVA QUE PRECISA ENTRAR NA LEITURA DO RESULTADO: com P = 16, B = 100 e I = 200 ha 2 "
-        "recalculos, e o primeiro cai na iteracao 100. Somado ao warm-up de escolher() "
-        "(selecao_reativa.py:114-121), que sorteia todo operador nunca escolhido antes de "
-        "consultar probabilidade, delta so governa a SEGUNDA METADE da busca. O parametro tem "
-        "efeito, mas menor do que teria com o portfolio enxuto. Se a triagem por sensibilidade "
-        "cortar o portfolio, revisar este dominio.",
-    ),
+    ("fracao_destroy", "Fração solicitada para destruição.", "k=max(3,round(f*|s|))",
+     "Domínio 0,05–0,40; Røpke e Pisinger exploram limite 0,05–0,50 com regra distinta.",
+     "worst_destroy remove no máximo 12. Removíveis e pedido diferem."),
+    ("fracao_piora_inicial", "Piora relativa aceita inicialmente com probabilidade 0,5.",
+     "T0=X*F0/ln(2)", "Kiefer: 0,04. Domínio próprio 0,01–0,30, log.",
+     "Iniciais completas: FO 565 e 1685; lambda não participa de T0."),
+    ("razao_declinio", "Razão final/inicial de temperatura.", "Tmin=rho*T0; beta=rho^(1/I)",
+     "Três ordens de magnitude em escala log.", "Não garante busca fria nem transferência."),
+    ("penalidade_nao_alocada", "Penalidade interna de exploração.", "F=FO+lambda*u",
+     "100–10000 abrange 0,1–10 vezes o peso 1000 da sobrecarga.",
+     "Preservação da melhor factível independe de lambda; custo externo fixo."),
+    ("repair_k_regret", "Ordem do arrependimento na inserção.", "Soma(c_i-c_1), i=2..k",
+     "Inclui regret-5 de Kiefer; domínio próprio 2–8.",
+     "Código usa p_max_noise para alternativas faltantes; não é cópia integral do artigo."),
+    ("repair_noise_insercao", "Ruído uniforme no custo de inserção.", "U(-mu*pmax,mu*pmax)",
+     "Kiefer usa 0,04; domínio 0–0,20.", "pmax=550: amplitude 22 no padrão e 110 no teto."),
+    ("repair_noise_prioridade", "Ruído inteiro na ordem de reinserção.", "randint(-nu,nu)",
+     "Kiefer usa 6; domínio 0–12 inclui ausência de ruído.", "LD varia pouco no treino."),
+    ("selecao_reativa_delta", "Concentração nas médias menores.", "Pi/Pj=(Mj/Mi)^delta",
+     "Domínio próprio 0,5–12 log; verificar concentração no piloto.",
+     "Sem precedente verificado para os limites exatos."),
+    ("destroy_kappa", "Intensificação dentro de oito destrutivos.", "idx=floor(n*U^kappa)",
+     "Kiefer usa 5; 1 é uniforme. Domínio próprio 1–10.", "Não confundir com delta reativo."),
+    ("selecao_reativa_b", "Período de atualização reativa.", "B/16; floor((I-1)/B)",
+     "80–140 dá 5–8,75 observações uniformes esperadas e 5–9 atualizações em 740.",
+     "Critério de projeto, não garantia estatística; warm-up apenas inicial."),
 ]
 
 # Derivados em tempo de execucao.
@@ -336,24 +214,16 @@ DERIVADOS = [
 
 # Orcamento: um dono por linha (regra adotada em 2026-09-04).
 ORCAMENTO = [
-    ("iters", "1500", "740", "200", "Orcamento da avaliacao. Nao e sintonizavel: o irace escolheria simplesmente rodar mais."),
+    ("iters", "1500", "740", "740", "Orcamento da avaliacao. Nao e sintonizavel: o irace escolheria simplesmente rodar mais."),
     ("tempo_max_s", "3600", "1500 (teto de 25 min)", "2400 (teto)", "Teto de seguranca, nunca o orcamento operativo. O teto de 04/09 subiu de 300 para 3600 s no config.py porque com 300 s as 1500 iteracoes declaradas nunca aconteciam (a busca parava perto da iteracao 185)."),
     ("max_iters_sem_melhoria", "500", "741 (desativado)", "iters + 1 (desativado, target_runner.py:272)", "PRECISA sair do caminho: se disparasse, uma avaliacao rodaria menos iteracoes que as outras e a igualdade de orcamento se perderia."),
 ]
 
 # Fixos e ativos: governam a versao-base.
 FIXOS_ATIVOS = [
-    ("avaliacao_incremental", "True", "alns.py, evaluation/incremental.py", "Otimização da avaliação de inserções; comparar com False conserva operadores e critérios de aceitação."),
-    ("selecao_operador", "selecao_reativa", "--selecao-operador nos dois wrappers", "O irace sintoniza os parametros de um algoritmo FIXO, nao escolhe o algoritmo. Com o mecanismo no espaco, o irace poderia devolver roleta_pesos, contradizendo o metodo declarado na dissertacao. Comparar metodos por irace tambem e incorreto: ele minimiza custo no TREINO, sem orcamento igual por metodo, sem teste de significancia e sem conjunto de teste."),
-    ("selecao_reativa_b", "100", "--selecao-reativa-b nos dois wrappers", "Saiu do espaco em 01/09. O recalculo ocorre em iteracao % B == 0 (alns.py:2144), entao sao floor(I/B) recalculos: com I = 200 e B = 100, DOIS. Nao existe B que opere com 27 operadores neste orcamento: B <= 30 daria mais recalculos com 1 a 2 amostras por operador, que e ruido amplificado. Ver a aba Selecao reativa."),
-    ("destroy_ops_ativos", "None (todos os 16)", "config.py", "PENDENTE (decisao D8): preencher com os sobreviventes da triagem de sensibilidade. Enquanto for None, o portfolio e o completo."),
-    ("repair_ops_ativos", "None (todos os 11)", "config.py", "ENTROU no PARAMETROS_ALNS em 04/09/2026. Antes disso existia so na assinatura do alns_search, e por isso a campanha nunca conseguia reduzir o portfolio de reparos. Cortar so a destruicao NAO resolve: P = max(|D|, |R|) ficaria preso em 11 pelos reparos."),
-    ("temperatura_inicial_modo", "auto", "--temperatura-inicial-modo nos dois wrappers", "Saiu do espaco em 01/09. O modo fixo usa T0 literal, e as duas instancias de treino tem f(s0) separadas por um fator de 94 (19 contra 1790, medidos em 02/09): nenhum valor literal serve as duas. O modo auto deriva T0 de f(s0) e resolve por construcao."),
-    ("resfriamento_modo", "geometrico", "config.py", "Versao-base da dissertacao, identica ao pseudocodigo aprovado. O modo adaptativo (Kiefer 2017, Sec. 3.1.2) esta implementado e reservado para a etapa de melhorias."),
-    ("checar_regras_de_dominio", "True", "config.py", "Custa tempo por iteracao; nunca foi medido quanto. Item registrado em docs/espaco_de_busca.md."),
-    ("worst_sample_size", "12", "config.py", "Tamanho da amostra dos operadores worst_*, para avaliar impacto sem custar O(N). E parametro de metodo, nao foi sintonizado."),
-    ("destroy_kappa", "5,0", "config.py", "EXPOSTO em 2026-09-06; antes existia so na assinatura de alns_search. E o kappa de Kiefer (Alg. 3, Sec. 3.2.3): a roleta interna dos operadores sorteia idx = floor(n * U(0,1)^kappa). kappa = 1 e uniforme; 5,0 concentra fortemente nas piores candidatas. Usado por pelo menos quatro destrutivos. Intensificacao forte, e plausivelmente pesa mais que repair_noise_prioridade, que ESTA no espaco de busca. Entrar no espaco e decisao para depois da triagem."),
-    ("destroy_beta", "1,0", "config.py", "EXPOSTO em 2026-09-06, junto com destroy_kappa. Peso do termo de relatedness (Sec. 3.2.1) em termo_alunos = beta * min(oi,oj)/max(oi,oj), dentro do related_destroy."),
+    (n, str(PARAMETROS_ALNS[n]), "protocolo.toml / config.py",
+     "Consulte docs/espaco_de_busca.md para o efeito e a procedência.")
+    for n in ['avaliacao_incremental', 'selecao_operador', 'destroy_ops_ativos', 'repair_ops_ativos', 'temperatura_inicial_modo', 'resfriamento_modo', 'checar_regras_de_dominio', 'worst_sample_size', 'destroy_beta', 'minimo_destroy']
 ]
 
 # Inertes: nao tem efeito nenhum na versao-base.
@@ -389,7 +259,7 @@ INERTES = [
 # Existem na assinatura de alns_search e NAO em PARAMETROS_ALNS.
 SO_ASSINATURA = [
     ("progresso", "None", "Nao", "Callback de observabilidade. Não consome números aleatórios nem altera a seleção."),
-    ("operator_metrics", "None", "Nao", "Gancho de instrumentacao. Era um de tres ate 2026-09-06, quando destroy_kappa e destroy_beta foram expostos no PARAMETROS_ALNS; e o unico que resta."),
+    ("operator_metrics", "None", "Nao", "Gancho de instrumentação; não é parâmetro de busca."),
 ]
 
 # Fixo fora do PARAMETROS_ALNS.
@@ -545,7 +415,7 @@ def aba_ficha(wb, params, defaults, digits, forbidden, data_str):
     r = titulo(
         ws,
         f"Espaco de busca do irace: {len(params)} parametros do ALNS proposto",
-        f"Cenario alns_proposto, estado de {data_str}. Dominios e tipos: parameters.txt. "
+        f"Cenario alns_reativo_740, estado de {data_str}. Dominios e tipos: parameters.txt. "
         f"Defaults: timetable/solver/config.py (PARAMETROS_ALNS). Candidata inicial: default.txt. "
         f"Gerado por scripts/gerar_planilha_parametros.py, que le os tres arquivos.",
         ncols,
@@ -558,7 +428,7 @@ def aba_ficha(wb, params, defaults, digits, forbidden, data_str):
         inteiro = p["tipo"].startswith("i")
         passo = 1 if inteiro else float(f"1e-{digits}")
         default = PARAMETROS_ALNS.get(p["nome"], "(fora do PARAMETROS_ALNS)")
-        default = "None (ver nota 4)" if default is None else default
+        default = "None (não sobreposto)" if default is None else default
         linhas.append([
             i, p["nome"], p["switch"], p["tipo"], "int" if inteiro else "float",
             float(p["minimo"]), float(p["maximo"]), passo,
@@ -571,20 +441,11 @@ def aba_ficha(wb, params, defaults, digits, forbidden, data_str):
     ws.freeze_panes = "C5"
     ws.auto_filter.ref = f"A{r}:M{fim - 1}"
     notas(ws, fim, [
-        f"1. Incremento: parametros inteiros andam de 1 em 1; os reais sao arredondados a {digits} "
-        f"casas decimais pela diretiva digits = {digits} da secao [global] do parameters.txt, entao "
-        f"o passo e 1e-{digits}. Nao ha incremento configuravel por parametro no irace 4.x.",
-        "2. Valores distintos e a granularidade nominal do dominio, nao o numero de valores que a "
-        "campanha visita. Os tres parametros com transform = log (razao_declinio, "
-        "penalidade_nao_alocada, selecao_reativa_delta) sao amostrados uniformemente em ln(x), "
-        "entao a contagem linear ao lado superestima a resolucao util.",
-        "3. Nenhum parametro e condicional desde 01/09/2026: as declaracoes sao exercitadas em "
-        "TODAS as avaliacoes, e cada avaliacao envia um switch por parametro.",
-        "4. razao_declinio tem default None em PARAMETROS_ALNS DE PROPOSITO, e a divergencia e "
-        "declarada: a derivacao pressupoe orcamento em iteracoes, e em producao o corte pode vir de "
-        "tempo_max_s antes de iters. No irace o orcamento E em iteracoes, por isso a candidata "
-        "inicial vale 0,0476 (= 0,97^100, o declinio que o beta default produz em I = 100).",
-        "5. Restricao declarada na secao [forbidden]: " + "; ".join(forbidden),
+        "Cenário alns_reativo_740: 10 parâmetros; piso de destruição fixo em 3.",
+        "I=740; B é sintonizado entre 80 e 140, sem sobreposição nos wrappers.",
+        "A referência rho=0,0476 difere do cronograma absoluto de produção.",
+        "Fontes: parameters.txt, default.txt e protocolo.toml do cenário.",
+        "Justificativas: docs/AVALIACAO_PARAMETROS_IRACE_20260910.md.",
     ], ncols)
 
 
@@ -746,8 +607,8 @@ def aba_contagem(wb, cls, sintonizados):
         "Sintonizado pelo irace": "Sim",
         "Derivado dos sintonizados": "Sim (o valor do config.py e ignorado)",
         "Orcamento, fixado por fora": "Sim",
-        "Fixo e ativo": "Sim, com a ressalva da aba Selecao reativa",
-        "Inerte": "Nao",
+        "Fixo e ativo": "Sim; ver protocolo.toml e config.py",
+        "Inerte": "Mecanismo desligado ou ausência de sobreposição",
     }
     r = titulo(ws, f"Contagem final: {len(PARAMETROS_ALNS)} parametros em PARAMETROS_ALNS",
                "Conferida por trava automatica no script gerador: a classificacao precisa cobrir "
@@ -757,19 +618,17 @@ def aba_contagem(wb, cls, sintonizados):
     linhas = [[k, contagens.get(k, 0), efeito[k]] for k in ordem]
     linhas.append(["TOTAL em PARAMETROS_ALNS", sum(contagens.values()), ""])
     linhas.append(["So na assinatura de alns_search", len(SO_ASSINATURA),
-                   "2 deles sim (destroy_kappa, destroy_beta)"])
+                   "Observabilidade: progresso e operator_metrics"])
     fim = corpo(ws, r + 1, linhas, [40, 12, 60])
     for j in range(1, 4):  # linha de TOTAL em negrito
         ws.cell(row=r + len(ordem) + 1, column=j).font = Font(bold=True, size=10, color=AZUL)
     inertes = contagens.get("Inerte", 0)
     notas(ws, fim, [
-        f"Dos {len(PARAMETROS_ALNS)} parametros do dicionario, {inertes} nao tem efeito nenhum na "
-        "versao-base.",
-        "CORRIGIDO EM 05/09/2026: docs/espaco_de_busca.md contava 47 e listava repair_ops_ativos "
-        "como existente so na assinatura. O parametro entrou no PARAMETROS_ALNS em 04/09 "
-        "(comentario proprio no config.py), entao o total e 48, os fixos ativos passam de 7 para 8 "
-        "e os so-da-assinatura de 4 para 3. O documento foi alinhado, e "
-        "scripts/verificar_consistencia_docs.py passou a conferir estas contagens.",
+        f"A categoria Inerte reúne {inertes} entradas com mecanismos desligados ou valores "
+        "sem sobreposição. repair_p_max_noise=None solicita estimativa dos pesos, "
+        "portanto não significa que o ruído esteja desligado.",
+        "Contagens verificadas por scripts/verificar_consistencia_docs.py; "
+        "a classificação refere-se ao cenário alns_reativo_740, de 10/09/2026.",
     ], ncols)
 
 
@@ -932,13 +791,22 @@ def main() -> int:
     wb = Workbook()
     aba_ficha(wb, params, defaults, int(digits), forbidden, data_str)
     aba_descricoes(wb, data_str)
-    aba_derivados(wb, data_str)
-    aba_fixos(wb, data_str)
-    aba_inertes(wb, data_str)
-    aba_selecao(wb, data_str)
-    aba_mudancas(wb, data_str)
     aba_contagem(wb, cls, nomes_espaco)
-    aba_notas(wb, opcoes, data_str, commit)
+    ws = wb.create_sheet("Protocolo")
+    ws.append(["Cenário", "alns_reativo_740"])
+    ws.append(["Orçamento", "740 iterações; teto de segurança 2400 s"])
+    ws.append(["Piloto", "12 configurações (referência + 11 sorteadas), 5 sementes, 2 instâncias"])
+    ws.append(["Base", "Iniciais salvas; Python 3.11.9; PYTHONHASHSEED=0; periodos_vagos"])
+    ws.append(["Referência", "rho=0,0476; distinta do padrão de produção beta=0,97/Tmin=0,05"])
+    ws.append(["Justificativas", "docs/AVALIACAO_PARAMETROS_IRACE_20260910.md"])
+    ws.append(["irace", opcoes])
+    ws.append(["Código", commit])
+    ws.column_dimensions["A"].width = 24
+    ws.column_dimensions["B"].width = 100
+    for row in ws:
+        ws.row_dimensions[row[0].row].height = 44
+        for cell in row:
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
 
     saida.parent.mkdir(parents=True, exist_ok=True)
     wb.save(saida)

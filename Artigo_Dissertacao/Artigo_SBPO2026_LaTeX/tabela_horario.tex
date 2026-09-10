@@ -358,6 +358,33 @@ Isso não equivale a retomar exatamente o estado do gerador e das distribuiçõe
 
 \section{Avaliação computacional}
 
+\subsection{Protocolo da nova sintonia}
+Foi preparado um novo cenário irace com dez parâmetros e orçamento de 740
+iterações por avaliação. Os domínios são: fração de destruição $[0{,}05;0{,}40]$;
+fração de piora inicial $[0{,}01;0{,}30]$, razão de declínio $[10^{-4};10^{-1}]$
+e penalidade de ausência $[100;10\,000]$, em escala logarítmica; ordem de
+arrependimento inteira $[2;8]$; ruído de inserção $[0;0{,}20]$; ruído de
+prioridade inteiro $[0;12]$; expoente reativo $[0{,}5;12]$, logarítmico;
+expoente da destruição $\kappa\in[1;10]$ e período reativo inteiro $B\in[80;140]$.
+O piso de destruição fica em três, reduzindo a sobreposição com a fração.
+Os valores de Kiefer et al.~\cite{kiefer:17} --- piora de 4\%, arrependimento
+de ordem cinco, $\kappa=5$ e ruídos 0,04 e 6 --- ancoram referências interiores,
+sem atribuir ao artigo esses intervalos completos.
+
+A temperatura usa $T_0=XF_0/\ln2$, $\beta=\rho^{1/I}$ e
+$T_{\min}=\rho T_0$. O intervalo de $B$ oferece cinco a nove atualizações
+que afetam escolhas posteriores e 5 a 8,75 observações uniformes esperadas por
+destrutivo; não garante precisão sob probabilidades concentradas.
+O piloto prevê referência mais 11 configurações sorteadas, cinco sementes
+pareadas e duas instâncias de treino, totalizando 120 execuções. Código, pesos
+e iniciais são congelados; exige-se Python 3.11.9 e \texttt{PYTHONHASHSEED=0}.
+O cenário prevê 2.400 avaliações de racing, cuja suficiência será examinada
+após o piloto. O teste temporal fica reservado; ainda não se reportam resultados
+da nova sintonia. A referência do irace com $\rho=0{,}0476$ e o padrão de
+produção com $\beta=0{,}97$ e piso 0,05 serão identificados separadamente.
+
+\subsection{Resultados históricos}
+
 As tabelas e curvas a seguir preservam as campanhas anteriores à adoção da
 métrica de períodos vagos em 09/09/2026, realizadas com aulas isoladas do
 professor. São resultados históricos, não evidência experimental da nova FO.

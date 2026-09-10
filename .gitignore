@@ -181,3 +181,7 @@ outputs/periodos_vagos_*/
 outputs/revisao_contratos_*/
 outputs/verificacao_docs_*/
 outputs/verificacao_venv_*/
+
+# Piloto de dez parâmetros: planos, cópias congeladas e verificações regeneráveis.
+outputs/piloto_irace_*/
+outputs/validacao_irace_*/

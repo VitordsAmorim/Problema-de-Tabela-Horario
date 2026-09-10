@@ -86,13 +86,15 @@ A existência de um workflow não significa que já foi executado no GitHub.
 
 ## Protocolo de sintonia vigente
 
-**Espaço de busca:** **9 parâmetros**.
-Nenhum parâmetro condicional: as 9 declarações são exercitadas no cenário.
-O período reativo B permanece fixo em 100; 200 iterações não equivalem ao
-horizonte de produção de 740. Manter a razão final de temperatura não prova
-transferência de qualidade. Uma nova campanha completa sobre o modelo corrigido
-não deve ser confundida com a reavaliação de uma configuração histórica.
-O espaço hoje está em **9 parâmetros** (eram 8 até 04/09), e não foi ampliado.
+**Espaço de busca:** **10 parâmetros** no cenário `alns_reativo_740`.
+Nenhum parâmetro condicional: as 10 declarações pertencem à configuração.
+O período B agora varia entre 80 e 140; kappa entre 1 e 10. Piso fixo em 3,
+ruído de prioridade inclui zero e fração de piora é logarítmica.
+O espaço hoje está em **10 parâmetros** (eram 9 até 10/09).
+Piloto preparado: 12 configurações, cinco sementes, duas instâncias de treino,
+740 iterações. Aguardar a execução pelo autor para avaliar limites, custo e sinal.
+O cenário antigo e as campanhas históricas foram preservados.
+Ver `tuning/irace/README.md` e `docs/AVALIACAO_PARAMETROS_IRACE_20260910.md`.
 
 ## Limitações que permanecem explícitas
 

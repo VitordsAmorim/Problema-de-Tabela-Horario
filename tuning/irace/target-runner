@@ -78,12 +78,12 @@ export PYTHONHASHSEED="${PYTHONHASHSEED:-0}"
 DESTROY_LIMIT_DECRESCENTE=0
 PENALIDADE_ADAPTATIVA=0
 
-# Parametros da selecao reativa, FIXADOS nos defaults do projeto em 2026-09-01
+# B e delta sao repassados sem sobreposicao final desde 10/09/2026.
+# Historico: parametros da selecao reativa fixados em 2026-09-01
 # (sairam do parameters.txt no mesmo dia). Nao operam no orcamento desta
 # campanha: com 16 operadores de destruicao, B = 100 da ~6 amostras por
 # operador por segmento, mas so 1 recalculo em 100 iteracoes. Justificativa
 # completa em scenarios/alns_proposto/parameters.txt.
-SELECAO_REATIVA_B="${TT_IRACE_SELECAO_REATIVA_B:-100}"
 
 # Modo da temperatura inicial, FIXADO em "auto" em 2026-09-01 (saiu do
 # parameters.txt no mesmo dia). O modo "fixo" e estruturalmente incapaz de
@@ -108,5 +108,4 @@ exec "${PY}" "${AQUI}/target_runner.py" \
     "$@" \
     --destroy-limit-decrescente "${DESTROY_LIMIT_DECRESCENTE}" \
     --penalidade-adaptativa "${PENALIDADE_ADAPTATIVA}" \
-    --selecao-reativa-b "${SELECAO_REATIVA_B}" \
     --temperatura-inicial-modo "${TEMP_MODO}"

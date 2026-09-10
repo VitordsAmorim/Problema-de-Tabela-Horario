@@ -1,0 +1,18 @@
+versao = 1
+python = "3.11.9"
+pythonhashseed = "0"
+iters = 740
+tempo_max_s = 2400
+
+[fixos]
+minimo_destroy = 3
+selecao_operador = "selecao_reativa"
+temperatura_inicial_modo = "auto"
+resfriamento_modo = "geometrico"
+destroy_limit_decrescente = false
+penalidade_adaptativa = false
+reheat_ativo = false
+worst_sample_size = 12
+destroy_beta = 1.0
+avaliacao_incremental = true
+debug = false

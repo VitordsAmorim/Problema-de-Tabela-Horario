@@ -54,10 +54,10 @@ REM penalidade_alpha.
 set "TT_DESTROY_LIMIT_DECRESCENTE=0"
 set "TT_PENALIDADE_ADAPTATIVA=0"
 
-REM Parametros da selecao reativa, FIXADOS nos defaults do projeto em
+REM B e delta sao repassados sem sobreposicao final desde 10/09/2026.
+REM Historico: parametros da selecao reativa fixados em
 REM 2026-09-01 (sairam do parameters.txt no mesmo dia): nao operam no orcamento
 REM desta campanha. Justificativa em scenarios/alns_proposto/parameters.txt.
-if not defined TT_IRACE_SELECAO_REATIVA_B     set "TT_IRACE_SELECAO_REATIVA_B=100"
 
 REM Modo da temperatura inicial, FIXADO em "auto" em 2026-09-01: o modo "fixo"
 REM nao atende o conjunto de treino (VIX_20232 tem FO ~15, ALG_20232 ~1400, e
@@ -105,7 +105,6 @@ cd /d "%RAIZ%"
     %* ^
     --destroy-limit-decrescente "%TT_DESTROY_LIMIT_DECRESCENTE%" ^
     --penalidade-adaptativa "%TT_PENALIDADE_ADAPTATIVA%" ^
-    --selecao-reativa-b "%TT_IRACE_SELECAO_REATIVA_B%" ^
     --temperatura-inicial-modo "%TT_IRACE_TEMPERATURA_MODO%"
 
 exit /b %ERRORLEVEL%
