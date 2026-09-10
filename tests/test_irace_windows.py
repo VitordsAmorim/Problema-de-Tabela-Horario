@@ -57,10 +57,23 @@ def test_stderr_completo_e_codigo_de_falha(tmp_path, shell):
         os.environ, TEST_LAUNCHER=str(ROOT / "tuning/irace/bin/run_irace.ps1"),
         TEST_RSCRIPT=str(fake_r),
     )
-    result = subprocess.run(
-        [executable, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(probe)],
-        env=env, capture_output=True, text=True, timeout=30,
-    )
+    try:
+        result = subprocess.run(
+            [executable, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(probe)],
+            env=env, capture_output=True, text=True, timeout=30,
+        )
+    except OSError as exc:
+        # WinError 1260 = ERROR_ACCESS_DISABLED_BY_POLICY. O `shutil.which` acima
+        # confirma que o executavel EXISTE, nao que pode ser EXECUTADO: numa
+        # maquina com AppLocker ou SRP os dois divergem e o lancamento e recusado
+        # pelo proprio sistema. Medido em 10/09/2026 no segundo computador, onde
+        # o powershell.exe 5.1 legado esta bloqueado por politica de grupo e o
+        # pwsh 7 funciona. E restricao da maquina, nao defeito do lancador, logo
+        # vira skip. Qualquer outro OSError segue falhando, de proposito: este
+        # ramo nao pode virar silenciador geral.
+        if getattr(exc, "winerror", None) == 1260:
+            pytest.skip(f"{shell} bloqueado por politica de grupo (WinError 1260)")
+        raise
     assert result.returncode == 7, result.stdout + result.stderr
     assert "primeira linha" in result.stdout
     assert "causa detalhada na segunda linha" in result.stdout
