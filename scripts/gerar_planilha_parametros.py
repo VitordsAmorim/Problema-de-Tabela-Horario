@@ -818,6 +818,51 @@ def aba_notas(wb, texto_scenario, data_str, commit):
 
 
 # ---------------------------------------------------------------------------
+# Arquivamento da ficha anterior
+# ---------------------------------------------------------------------------
+
+def _arquivar_fichas_anteriores(saida: Path) -> None:
+    """Move para docs/historico/ toda ficha em docs/ que nao seja a recem-gerada.
+
+    POR QUE ISTO EXISTE
+    -------------------
+    O nome da ficha carrega a data (`date.today()`), e
+    `scripts/verificar_consistencia_docs.py` FALHA quando ha mais de uma ficha em
+    `docs/`, por decisao deliberada: ficha paralela e o defeito que aquele
+    verificador existe para impedir. As duas coisas juntas significam que gerar a
+    ficha em um dia novo derruba a suite ate alguem mover a anterior a mao.
+
+    Aconteceu duas vezes em dois dias: 09/09/2026 na maquina do experimento e
+    10/09/2026 no segundo computador, nas duas vezes durante a validacao de
+    ambiente, porque o proprio bloco de testes do README manda rodar este
+    gerador antes do pytest.
+
+    A regra de mover a anterior para `docs/historico/` ja estava escrita em
+    `docs/historico/README.md` ("ao regerar a ficha, mova a anterior para ca na
+    mesma sessao"). Aqui ela passa a ser EXECUTADA em vez de lembrada.
+
+    Garantias: nada e apagado; nada em `docs/historico/` e sobrescrito (colisao
+    de nome recebe sufixo numerico); e o arquivamento so roda quando a saida esta
+    em `docs/`, para que um `--saida` apontando para fora nao mexa em `docs/`.
+    """
+    pasta_docs = RAIZ / "docs"
+    if saida.parent.resolve() != pasta_docs.resolve():
+        return
+    historico = pasta_docs / "historico"
+    for antiga in sorted(pasta_docs.glob("parametros_espaco_busca_alns_proposto_*.xlsx")):
+        if antiga.resolve() == saida.resolve():
+            continue
+        historico.mkdir(parents=True, exist_ok=True)
+        destino = historico / antiga.name
+        contador = 1
+        while destino.exists():
+            destino = historico / f"{antiga.stem}_{contador}{antiga.suffix}"
+            contador += 1
+        antiga.replace(destino)
+        print(f"    ficha anterior arquivada: docs/historico/{destino.name}")
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 
@@ -898,6 +943,7 @@ def main() -> int:
     saida.parent.mkdir(parents=True, exist_ok=True)
     wb.save(saida)
     print(f"OK  {saida}")
+    _arquivar_fichas_anteriores(saida)
     print(f"    espaco de busca: {len(params)} parametros -> {', '.join(nomes_espaco)}")
     print(f"    PARAMETROS_ALNS: {len(PARAMETROS_ALNS)} chaves, todas classificadas")
     print(f"    so na assinatura: {', '.join(sorted(so_sig))}")
