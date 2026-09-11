@@ -45,7 +45,7 @@ def _node_artifact_tool() -> tuple[Path, Path]:
     return node, modulos
 
 
-def _gerar_excel(payload: Path, saida: Path, previews: Path) -> None:
+def _gerar_excel(payload: Path, saida: Path, previews: Path | None = None) -> None:
     node, modulos = _node_artifact_tool()
     ambiente = os.environ.copy()
     ambiente["NODE_PATH"] = str(modulos)
@@ -54,16 +54,28 @@ def _gerar_excel(payload: Path, saida: Path, previews: Path) -> None:
         str(ROOT / "scripts/gerar_comparacao_ufes_alns.mjs"),
         str(payload),
         str(saida),
-        str(previews),
     ]
+    if previews is not None:
+        comando.append(str(previews))
     processo = subprocess.run(comando, cwd=ROOT, env=ambiente, check=False)
-    if processo.returncode:
-        # O runtime nativo de planilhas 2.8.58 pode encerrar com access violation
-        # no Windows depois de salvar. Só aceitamos o artefato se o ZIP/XLSX e
-        # todas as nove prévias já tiverem sido materializados corretamente.
-        previews_geradas = list(previews.glob("*.png"))
-        if not saida.is_file() or not zipfile.is_zipfile(saida) or len(previews_geradas) < 9:
-            raise subprocess.CalledProcessError(processo.returncode, comando)
+    # Somente o erro nativo conhecido após salvar admite recuperação.
+    if processo.returncode not in {0, -1073741819, 3221225477}:
+        raise subprocess.CalledProcessError(processo.returncode, comando)
+    from openpyxl import load_workbook
+    with zipfile.ZipFile(saida) as z:
+        if z.testzip():
+            raise ValueError("Planilha corrompida.")
+    wb = load_workbook(saida, read_only=True, data_only=False)
+    try:
+        if len(wb.worksheets) != 9 or "Componentes FO" not in wb.sheetnames:
+            raise ValueError("Planilha incompleta.")
+        for sheet in wb:
+            if any(cell.data_type == "e" for row in sheet for cell in row):
+                raise ValueError("Erro de fórmula na planilha exportada.")
+    finally:
+        wb.close()
+    if previews is not None and len(list(previews.glob("*.png"))) != 9:
+        raise ValueError("Prévias solicitadas incompletas.")
 
 
 def main() -> int:
@@ -85,8 +97,17 @@ def main() -> int:
         type=Path,
         help="Arquivo .xlsx de saída.",
     )
+    parser.add_argument("--diagnosticos", action="store_true",
+                        help="Gera também nove PNGs e inspeções detalhadas.")
     args = parser.parse_args()
+    if args.saida:
+        return comparar(args, args.saida.resolve())
+    from timetable.experiments.armazenamento import area_teste
+    with area_teste(ROOT, "comparacao_ufes") as destino:
+        return comparar(args, destino / "comparacao_ufes_alns.xlsx")
 
+
+def comparar(args: argparse.Namespace, saida: Path) -> int:
     instancia = args.instancia.resolve()
     referencia = args.referencia.resolve()
     resultado_alns = (
@@ -94,13 +115,10 @@ def main() -> int:
         if args.resultado_alns
         else localizar_resultado_alns(instancia)
     )
-    saida = (
-        args.saida.resolve()
-        if args.saida
-        else ROOT / "outputs/results/comparacoes" / instancia.stem / "comparacao_ufes_alns.xlsx"
-    )
     if saida.suffix.lower() != ".xlsx":
-        parser.error("--saida deve terminar em .xlsx")
+        raise ValueError("--saida deve terminar em .xlsx")
+    if saida.exists() or saida.with_suffix(".json").exists():
+        raise FileExistsError("Comparação já existe; use outro destino.")
 
     ctx = montar_contexto(instancia)
     relatorio = montar_relatorio(
@@ -112,7 +130,7 @@ def main() -> int:
     saida.parent.mkdir(parents=True, exist_ok=True)
     caminho_json = saida.with_suffix(".json")
     escrever_json(caminho_json, relatorio)
-    previews = saida.parent / f"{saida.stem}_previews"
+    previews = saida.parent / f"{saida.stem}_previews" if args.diagnosticos else None
     _gerar_excel(caminho_json, saida, previews)
 
     resumo = relatorio["resumo"]
@@ -124,7 +142,8 @@ def main() -> int:
     )
     print(f"Auditoria JSON: {caminho_json}")
     print(f"Comparação Excel: {saida}")
-    print(f"Pré-visualizações: {previews}")
+    if previews:
+        print(f"Pré-visualizações: {previews}")
     return 0
 
 

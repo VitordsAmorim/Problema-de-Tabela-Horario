@@ -8,12 +8,12 @@ const artifactEntry = require.resolve("@oai/artifact-tool");
 const { SpreadsheetFile, Workbook } = await import(pathToFileURL(artifactEntry).href);
 
 const [payloadPath, outputPath, previewDir] = process.argv.slice(2);
-if (!payloadPath || !outputPath || !previewDir) {
+if (!payloadPath || !outputPath) {
   throw new Error("Uso: gerar_comparacao_ufes_alns.mjs payload.json saida.xlsx previews/");
 }
 const report = JSON.parse(await fs.readFile(payloadPath, "utf8"));
 await fs.mkdir(path.dirname(outputPath), { recursive: true });
-await fs.mkdir(previewDir, { recursive: true });
+if (previewDir) await fs.mkdir(previewDir, { recursive: true });
 
 const wb = Workbook.create();
 const font = "Arial";
@@ -366,6 +366,7 @@ const componentAlns = report.componentes.reduce((sum, item) => sum + item.custo_
 if (Math.abs(componentUfes - expectedUfes) > 1e-9 || Math.abs(componentAlns - expectedAlns) > 1e-9) {
   throw new Error("A decomposição da FO não fecha com os totais do avaliador.");
 }
+if (previewDir) {
 const inspection = await wb.inspect({
   kind: "workbook,sheet,table",
   maxChars: 5000,
@@ -373,6 +374,7 @@ const inspection = await wb.inspect({
   tableMaxCols: 10,
 });
 await fs.writeFile(path.join(previewDir, "inspecao_componentes.txt"), inspection.ndjson, "utf8");
+}
 const valuesToCheck = [
   ...components.getRange("D5:H11").values.flat(),
   ...summary.getRange("B6:B13").values.flat(),
@@ -383,7 +385,7 @@ const formulaErrors = valuesToCheck.filter(
 if (formulaErrors.length) {
   throw new Error(`Erros de fórmula encontrados: ${formulaErrors.join(", ")}`);
 }
-await fs.writeFile(
+if (previewDir) await fs.writeFile(
   path.join(previewDir, "inspecao_erros.txt"),
   "Nenhum erro de fórmula encontrado nos totais e indicadores verificados.\n",
   "utf8",
@@ -400,7 +402,7 @@ const previewRanges = {
   "Grade ALNS": "A1:F35",
   "Metodologia": "A1:B20",
 };
-for (const sheet of wb.worksheets.items) {
+for (const sheet of previewDir ? wb.worksheets.items : []) {
   const preview = await wb.render({
     sheetName: sheet.name,
     range: previewRanges[sheet.name],
@@ -416,5 +418,7 @@ for (const sheet of wb.worksheets.items) {
 }
 
 const output = await SpreadsheetFile.exportXlsx(wb);
-await output.save(outputPath);
+// FileBlob.save também grava um NDJSON completo; mantê-lo só em diagnóstico.
+if (previewDir) await output.save(outputPath);
+else await fs.writeFile(outputPath, output.data, { flag: "wx" });
 process.exit(0);

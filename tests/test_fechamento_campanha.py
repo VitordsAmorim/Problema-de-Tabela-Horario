@@ -57,6 +57,52 @@ def rodada(pasta):
     return pasta / "outputs/execucoes/toy_UFES/teste.json"
 
 
+@pytest.fixture
+def piloto(campanha):
+    raiz, pasta = campanha
+    m = json.loads((pasta / "manifesto.json").read_text(encoding="utf-8"))
+    r = json.loads(rodada(pasta).read_text(encoding="utf-8"))
+    r["run_id"] = "referencia_seed42"
+    path = rodada(pasta).with_name("referencia_seed42.json")
+    rodada(pasta).rename(path)
+    escrever_json(path, r)
+    plano = {"versao": 2, "hashes": m["hashes"], "pythonhashseed": "0",
+             "tarefas": [{"instancia": "toy_UFES.ctt", "config": "referencia", "seed": 42}],
+             "sementes_construcao": {"toy_UFES.ctt": 42},
+             "parametros_efetivos": {"referencia": r["parametros_alns"]},
+             "iniciais": {"toy_UFES": {"sha256": r["construcao"]["arquivo_sha256"]}}}
+    escrever_json(pasta / "plano.json", plano)
+    (pasta / "plano.sha256").write_text(sha256_arquivo(pasta / "plano.json"))
+    return raiz, pasta, path
+
+
+def test_piloto_fecha_sem_modificar_registros_e_publica_origem(piloto):
+    raiz, pasta, path = piloto
+    original = path.read_bytes()
+    pacote, resumo = fechar_campanha(pasta, raiz=raiz)
+    assert conferir_pacote(pacote)["tipo"] == "piloto"
+    assert path.read_bytes() == original
+    assert resumo.with_name("origem.json").is_file()
+    assert (raiz / "outputs/results/indice_acervo.json").is_file()
+
+
+def test_piloto_interrompido_nao_e_confundido_com_concluido(piloto):
+    raiz, pasta, path = piloto
+    path.unlink()
+    with pytest.raises(ValueError, match="incompleto"):
+        fechar_campanha(pasta, raiz=raiz)
+    pacote, resumo = fechar_campanha(pasta, raiz=raiz, interrompida="worker interrompido")
+    assert conferir_pacote(pacote)["estado"] == "interrompida"
+    assert "ausente" in resumo.read_text(encoding="utf-8-sig")
+
+
+def test_piloto_com_worker_ativo_nao_pode_ser_arquivado(piloto):
+    raiz, pasta, _ = piloto
+    (pasta / "em_uso.lock").write_text("123")
+    with pytest.raises(ValueError, match="em uso"):
+        fechar_campanha(pasta, raiz=raiz, interrompida="não pode contornar o lock")
+
+
 def editar(path, func):
     r = json.loads(path.read_text(encoding="utf-8"))
     func(r)

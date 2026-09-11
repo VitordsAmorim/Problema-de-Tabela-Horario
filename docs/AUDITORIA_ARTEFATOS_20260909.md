@@ -1,8 +1,181 @@
 # Auditoria de arquivos gerados — 09/09/2026
 
-> **Registro datado de 09/09/2026. Não atualizar.** Auditoria de leitura; os
-> caminhos citados descrevem o disco naquele momento e alguns já não existem.
-> Pendências derivadas: [PENDENCIAS](PENDENCIAS.md).
+> **Revisado em 11/09/2026 a pedido do autor.** A atualização abaixo descreve o
+> estado atual. O relatório original de 09/09 foi preservado depois dela como
+> registro histórico: seus caminhos, contagens, linhas e estados de implementação
+> não devem ser usados como diagnóstico atual. Esta revisão altera somente este
+> documento; não executa algoritmos, migra arquivos nem modifica o Git.
+
+## Atualização de 11/09/2026 — armazenamento por finalidade
+
+> **Implementação posterior à recomendação, em 11/09/2026:** as cinco etapas
+> abaixo foram aplicadas. O procedimento operacional está em
+> [ACERVO_RESULTADOS.md](ACERVO_RESULTADOS.md). Irace agora executa fontes
+> congelados pelo mesmo executor nos dois launchers; pilotos/irace têm fechamento
+> verificável; existe reexportação sem ALNS; diagnósticos são opcionais; publicação,
+> índice, cópia e restauração têm comandos próprios. As regras de Git seguem
+> categorias. O formato dos JSONs canônicos não mudou. A classificação e os números
+> do levantamento abaixo descrevem o momento anterior a essa implementação.
+>
+> O piloto de 120 avaliações foi validado e fechado em
+> `outputs/arquivo/irace_740_20260910.zip` (6.002.064 bytes, aproximadamente 5,72 MiB,
+> contra 94,95 MiB na pasta original). Originais preservados; não houve limpeza
+> definitiva nem transferência externa. O pacote e todas as rodadas foram conferidos.
+> A exportação UFES sem diagnósticos deixou de gravar também o NDJSON automático
+> da biblioteca: no teste real gravou somente o XLSX de aproximadamente 62 KB.
+
+### Recomendação central
+
+Generalizar **descartável versus citável** para as saídas do projeto, mantendo
+uma única política de retenção e aproveitando os mecanismos já implementados.
+A categoria depende do uso do resultado, não da extensão, duração ou comando:
+um piloto pequeno que justificou o orçamento pode ser citável; uma execução
+longa feita apenas para depuração pode continuar descartável.
+
+Não é necessário criar outra árvore de pastas. `testes/` recebe tentativas
+substituíveis; `pilotos/` e `campanhas/` recebem experimentos preservados;
+`arquivo/` guarda pacotes fechados; `results/` reúne os derivados selecionados
+para consulta e publicação. `referencias/` e as entradas em `data/` têm tratamento
+próprio: não são cache. `construtivos/` conserva históricos; as novas iniciais
+citáveis seguem a convenção já adotada dentro da campanha.
+
+O estado **em execução, concluído, interrompido ou arquivado** é diferente da
+finalidade de retenção. Uma campanha científica interrompida não vira lixo:
+seus erros, cortes de orçamento e critérios de exclusão podem ser evidência.
+
+### O que já existe e o que ainda falta
+
+| Tema | Situação conferida nesta revisão |
+|---|---|
+| Testes substituíveis | Implementados em `timetable/experiments/armazenamento.py`: trabalho em `em_execucao/`, publicação em `atual/` ao concluir e retenção de `falha/` após erro. Um sucesso posterior limpa a falha anterior; `anterior/` é transitório, não um histórico ilimitado. CLI, `-Check` e piloto `--teste` já usam esse mecanismo. |
+| Iniciais citáveis | Convenção `campanhas/<nome>/construtivos/<instancia>/melhor.json`, manifesto, hashes e semente esperada. As iniciais e o manifesto têm exceções específicas no Git; isso não versiona todos os resultados. |
+| Acervo antigo | Migração de 10/09 já realizada, com índice e hashes. A raiz tem sete categorias, não as antigas pastas datadas soltas. Os registros congelados mantêm seus caminhos históricos. |
+| Fechamento de campanha | **Já implementado**, por `scripts/fechar_campanha.py` e `timetable/experiments/fechamento.py`, para estudos de orçamento e estudo fatorial compatíveis. Valida a matriz, reavalia soluções com fontes congelados, gera ZIP e resumo e permite mover originais para quarentena. Não é ainda um fechamento universal para irace, pilotos ou qualquer JSON da CLI. |
+| Redundância de fontes | O fechamento já evita incluir novamente a árvore `fontes/`, conferida contra `fontes.zip`. A cópia de trabalho continua útil enquanto o estudo executa. |
+| CSVs do estudo fatorial | Exportação já opcional por `--exportar-csv`; não tratar este item como totalmente pendente. |
+| Excel da execução ALNS | Já é opcional. Existe `exportar_resultado_excel` em `timetable/visualization/resultado_excel.py`; falta um comando dedicado que leia um registro salvo sem executar o solver. |
+| Comparação UFES | `gerar_comparacao_ufes_alns.mjs` ainda produz inspeções e PNGs automaticamente. A recuperação de erro nativo em `avaliar_referencia_ufes.py` exige nove prévias; tornar os diagnósticos opcionais exige adaptar essa validação também. |
+| Proveniência do irace | Pesos e iniciais já são preservados e conferidos; versões e commit são registrados. Ainda falta congelamento completo do código, entradas, cenário e protocolo efetivamente usados, com execução a partir desse conjunto. Registrar um caminho ou hash não preserva os bytes. |
+| Piloto sintético do racing | `piloto_racing.ps1` usa um runner sintético e cria `outputs/pilotos/racing/<carimbo>`. Não mede qualidade do ALNS; ainda cabe integrar a escolha explícita entre teste substituível e piloto preservado. |
+
+Referências operacionais atuais:
+[armazenamento](ARMAZENAMENTO_RESULTADOS.md),
+[iniciais citáveis](INICIAIS_CITAVEIS.md),
+[fechamento](FECHAMENTO_CAMPANHAS.md) e
+[migração](MIGRACAO_OUTPUTS_20260910.md).
+O plano P1 a P5 citado em `PENDENCIAS.md` refere-se à auditoria do **solver**;
+não deve ser confundido com as recomendações de armazenamento desta auditoria.
+
+### Inventário atual e prioridade por volume
+
+Leitura recursiva dos arquivos físicos de `outputs/` em 11/09/2026, sem executar
+geradores. MiB significa 1.048.576 bytes; não é espaço alocado pelo sistema de
+arquivos. A contagem inclui arquivos auxiliares presentes nessa árvore e conta
+cada ZIP como um arquivo, sem somar novamente seus membros internos. Não inclui
+`.venv`, histórico `.git`, `to_delete/` nem outros diretórios externos a `outputs/`.
+
+| Categoria | Arquivos | MiB |
+|---|---:|---:|
+| `arquivo/` | 11 | 28,61 |
+| `campanhas/` | 788 | 78,80 |
+| `construtivos/` | 23 | 7,65 |
+| `pilotos/` | 408 | 94,95 |
+| `referencias/` | 346 | 20,20 |
+| `results/` | 19 | 5,40 |
+| `testes/` | 420 | 8,30 |
+| `README.md` | 1 | < 0,01 |
+| **Total** | **2.016** | **243,91** |
+
+`git ls-files outputs` retorna **474 arquivos**, não os 636 da medição histórica.
+Todo o volume atual de `pilotos/` está no piloto preservado
+`irace_740_20260910` (120 avaliações). Ele é candidato a fechamento compatível
+e compressão, não a descarte nem reconstrução. Não foi medido nesta revisão
+quanto seu ZIP economizaria. O maior benefício potencial está em controlar
+campanhas e pilotos, não em eliminar pequenos manifestos ou TOMLs.
+
+### O que conservar, regenerar e não tratar como saída descartável
+
+| Artefato | Política recomendada |
+|---|---|
+| JSON canônico por rodada ALNS | Substituível em testes; preservar todas as réplicas de um experimento citável, com factibilidade, componentes da FO, orçamento, tempo e trajetória necessária às análises. Não guardar somente a melhor. |
+| `irace.Rdata` | Substituível nos ensaios descartáveis; preservar cada corrida científica, inclusive registros relevantes de interrupção e retomada. O CSV de elites não substitui a evidência do racing. |
+| TOML sintonizado aplicado | A cópia usada na avaliação final faz parte da campanha, vinculada à corrida e à elite escolhida. Não depender de um arquivo genérico que será sobrescrito pela próxima sintonia. |
+| Excel, CSVs de operadores e demais visualizações | Gerar sob demanda a partir da evidência preservada. Manter a versão selecionada quando consultada regularmente ou publicada; não gerar uma planilha por avaliação do irace. Regenerabilidade exige também entradas e gerador compatíveis, não apenas o JSON. |
+| PNGs de prévia e NDJSON de inspeção | Diagnóstico opcional, normalmente na área substituível. Conservar se documentarem um defeito ou uma decisão relevante. A inspeção da comparação UFES ocupa hoje cerca de 3,28 MiB, mas o ganho maior continua nas campanhas. |
+| `.prof`, logs e avisos | Descartáveis na depuração comum. Perfis que fundamentam afirmações de desempenho, erros e avisos que justificam cortes ou exclusões devem acompanhar o experimento. A política não deve apagar silenciosamente a evidência de falhas. |
+| TEX, PDF, figuras e JSON de resultados publicados | Conservar os selecionados e sua ligação com campanha, dados e gerador. Auxiliares de compilação e prévias intermediárias podem ser regenerados. |
+| Entradas oficiais e referências | Preservar `data/oferta_di_20262.json`, pesos, instâncias, planilhas institucionais e `outputs/referencias/solucoes/VIX_20262/referencia_ufes.csv`. `data/informatica.pdf` continua com zero bytes: o JSON da oferta não pode ser tratado como cache recuperável desse PDF. |
+
+O artigo ainda inclui `resultados_20260908.tex` e a dissertação inclui seu
+correspondente; a figura `convergencia_20260908.pdf` continua referenciada.
+Preservar as fontes históricas dessas tabelas em
+`outputs/campanhas/historicas/`, mesmo que não representem o protocolo atual.
+
+### Próximas alterações recomendadas, em ordem
+
+1. **Completar a preservação do irace antes das dez corridas finais.** Congelar
+   código, entradas, parâmetros, cenário, divisão treino/teste, protocolo, pesos,
+   iniciais e dependências uma vez por campanha, conferindo a identidade nas
+   rodadas seguintes. Registrar sementes do configurador e avaliações, versões
+   Python/R/irace, hardware, paralelismo, comandos e orçamento efetivo. Manter
+   `rodada_01` a `rodada_10`, cada uma com seu Rdata, metadados e logs relevantes.
+   O target atual não gera um JSON completo por avaliação: conservar esse
+   comportamento e usar o runner nas reavaliações selecionadas das elites.
+
+2. **Estender o fechamento existente a pilotos e irace.** Cada tipo precisa
+   validar seu próprio plano, arquivos e estado; não basta aceitar qualquer
+   pasta e compactá-la. Publicar um ZIP verificável e um resumo por experimento,
+   mantendo uma única cópia dos dados compartilhados dentro do pacote. Para o
+   piloto de 120 avaliações, respeitar o formato congelado original. O fechamento
+   atual exige estudos completos; arquivamento de interrupções deve identificar
+   o estado e as lacunas, sem declarar a campanha concluída.
+
+3. **Oferecer reexportação sem solver e diagnósticos opcionais.** Um comando
+   dedicado deve ler o JSON canônico e as entradas compatíveis para gerar
+   Excel/CSV no destino escolhido. Prévias e inspeções ficam sob opção explícita,
+   com validação adequada da planilha mesmo quando não são geradas. Usar os
+   slots existentes de teste para perfis, medições rápidas e ensaios sintéticos,
+   sem inventar uma categoria datada a cada comando.
+
+4. **Definir o conjunto mínimo publicado e o destino do acervo.** Em `results/`,
+   manter resumo, tabelas e figuras escolhidas, com identificação e hash do
+   pacote de origem. No pacote, manter todas as rodadas e evidências necessárias
+   à análise, inclusive falhas relevantes, e os dados necessários à reprodução.
+   Um índice pequeno deve indicar finalidade, estado, localização, tamanho,
+   hash e publicações que usam cada campanha. Não copiar todo o acervo para
+   cada diretório de relatório.
+
+5. **Consolidar a política de Git e retenção local.** Versionar código, entradas,
+   configuração, iniciais pequenas já autorizadas e resultados curados. Pacotes
+   volumosos ficam em armazenamento de acervo com cópia independente e localização
+   registrada; Git não precisa transportar todos os brutos entre computadores.
+   Ignorar arquivos não os remove do índice nem reduz o histórico já existente.
+   Uma revisão futura das regras antigas deve ser precedida de classificação
+   dos arquivos rastreados, sem `git rm --cached` indiscriminado.
+
+   A quarentena `to_delete/campanhas/` é transitória: mover originais para ela
+   reduz a desordem, mas não libera seus bytes. Após conferir o pacote, testar
+   sua restauração, garantir uma cópia independente e verificar que nenhum
+   consumidor usa a origem, propor uma limpeza explícita dos duplicados.
+   Esta revisão não autoriza nem executa essa remoção.
+
+6. **Adiar alterações de formato até medir a necessidade.** Reduzir metadados
+   repetidos nos JSONs pode ajudar, mas requer versão de esquema, leitores
+   compatíveis e preservação das referências por hash. A compressão já evita
+   parte desse custo sem alterar os registros científicos. Arquivar exportadores
+   antigos e generalizar `relatar_estudo.py` são melhorias de manutenção; têm
+   prioridade menor para o volume em disco que os itens anteriores.
+
+Não impor um limite de duas versões às campanhas científicas: a limitação vale
+para tentativas descartáveis. Para resultados citáveis, limitar **derivados e
+cópias redundantes**, preservando cada experimento que sustenta uma conclusão.
+O objetivo é ter poucos pacotes consultáveis e resultados selecionados, mantendo
+a evidência completa recuperável. Não há necessidade atual de banco de dados
+nem de reexecutar experimentos apenas para reorganizar arquivos.
+
+---
+
+## Relatório original de 09/09/2026 — preservado para consulta histórica
 
 ## Conclusão
 

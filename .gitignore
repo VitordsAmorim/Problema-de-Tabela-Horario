@@ -1,34 +1,17 @@
-# =============================================================================
-# .gitignore, Problema de Tabela-Horario
-# Princípio: o repositório versiona código, configuração e dados de entrada;
-# tudo que é gerado por execução deve ficar fora do controle de versão.
-# Resultados oficiais (relatórios definitivos da dissertação) podem ser
-# versionados explicitamente em outputs/results/ via git add -f.
-# =============================================================================
-
-# ---------- Ambiente virtual ----------
+# Código, entradas, configuração e resultados selecionados são versionados.
+# Brutos ficam em pacotes verificáveis; ignore não desrastreia históricos existentes.
 .venv/
 venv/
 env/
-# Ambientes de validação são recriados a partir do lock; preservar seus logs.
-outputs/ambientes/validacao_*/
-
-# ---------- Python ----------
 __pycache__/
-*.pyc
-*.pyo
-*.pyd
+*.py[cod]
 *.egg-info/
 *.egg
 .eggs/
 build/
 dist/
 .python-version
-
-# Dependências JavaScript instaladas localmente ou em pastas de validação.
 node_modules/
-
-# ---------- Ferramentas de qualidade ----------
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
@@ -36,90 +19,33 @@ node_modules/
 .coverage.*
 htmlcov/
 .tox/
-
-# ---------- IDEs / editores ----------
-# Versionamos so settings/launch/tasks do .vscode (uteis para o time).
-# Tudo o mais (caches locais, history etc.) e ignorado.
 .vscode/*
 !.vscode/settings.json
 !.vscode/launch.json
 !.vscode/tasks.json
-!.vscode/extensions.json
-
 .idea/
 *.swp
 *.swo
 *~
 .DS_Store
 Thumbs.db
-
-# ---------- Artefatos gerados (outputs) ----------
-# Toda a pasta de saídas é gerada por execução. Mantemos só o esqueleto
-# das subpastas via .gitkeep (opcional) e os resultados oficiais em results/.
-outputs/experimentos/
-outputs/logs/
-outputs/horarios_pdf/
-outputs/visualizacao_construcao/
-outputs/comparativo_cpp_vs_python.xlsx
-
-# Saidas geradas por instancia (parser construtivo)
+.cache/
+*.tmp
+.claude/
+*.bkp
+*.bkp_*
+*.bak
+*.orig
+legacy/**/obj/
+legacy/**/bin/
+*.o
+*.exe
 data/saidas_construtivo/
 
-# Harness de sensibilidade: uma pasta carimbada por execucao, com manifesto,
-# bruto.csv e resumo.csv. 100% gerado por execucao. Resultado que va para a
-# dissertacao entra por outputs/results/ com `git add -f`.
-outputs/analises/sensibilidade/
-
-# CSVs de eficiencia por operador e snapshot da configuracao: 100% REGENERADOS a
-# cada execucao do pipeline. Estavam RASTREADOS ate 2026-09-05, porque ignore nao
-# desrastreia arquivo que ja esta no indice, e por isso apareciam como
-# "modificados" em todo `git status` e entravam em commits sem que ninguem os
-# tivesse editado. Retirados do indice com `git rm --cached`; os arquivos seguem
-# no disco. Os caminhos continuam sendo a fonte canonica de consulta local
-# (docs/alns.md, docs/roteiro_dissertacao.md); o que mudou e que a VERSAO de cada
-# um nao e mais congelada no git. Resultado que va para a dissertacao entra por
-# outputs/results/ com `git add -f`.
-outputs/analises/
-outputs/config_snapshot_ultimo.json
-
-# Solucoes geradas pelo runner (antes gravadas em data/solucoes_cpp/)
-outputs/solucoes/
-outputs/construtivos/*
-outputs/execucoes/
-outputs/validacao_latex_*/
-
-# Campanhas e pilotos do irace: 100% gerado por execucao. Cada corrida grava
-# irace.Rdata, irace.stdout.log, manifesto.txt e, no caso do piloto, um
-# scenario.txt e um train.txt temporarios. Em 2026-09-03 esta pasta tinha 7,7 MB,
-# 6 MB deles so de pilotos, em 222 arquivos. Os .gitkeep que dao o esqueleto das
-# subpastas ja estao rastreados e continuam versionados.
-# Resultado que precise ir para a dissertacao entra por outputs/results/ com
-# `git add -f`, como manda o princípio no topo deste arquivo.
-outputs/tuning/
-
-# TOML gerado por tuning/irace/aplicar_config.py a partir de uma campanha.
-# Nao versionar: o arquivo carrega o orcamento e a lista de instancias DAQUELA
-# campanha, e versionar um TOML de campanha antiga e a forma mais facil de rodar
-# a avaliacao final com a configuracao errada. Regenerar apos cada campanha.
-config/experimento_tuned_*.toml
-
-# ---------- Arquivos binarios soltos ----------
+# Derivados e auxiliares de edição/compilação.
 *.xlsx
 *.xls
 *.pdf
-# Permitir explicitamente os PDFs do artigo IEEE
-!IEEE-Transactions-LaTeX2/*.pdf
-# Permitir os PDFs do artigo/dissertacao (inclui subpastas, ex: build/)
-# Precisa desbloquear o diretorio build/ aqui, pois a regra "build/" acima
-# (para artefatos Python) impede o git de entrar nele para aplicar a negacao abaixo.
-!Artigo_Dissertacao/**/build/
-!Artigo_Dissertacao/**/*.pdf
-# Permitir os PDFs de referencia (artigos + trabalhos de IC)
-!docs/referencias/*.pdf
-# Permitir resultados oficiais marcados manualmente
-!outputs/results/**
-
-# ---------- LaTeX (artefatos de compilacao) ----------
 *.aux
 *.log
 *.out
@@ -129,103 +55,48 @@ config/experimento_tuned_*.toml
 *.synctex.gz
 *.fls
 *.fdb_latexmk
-
-# Pastas de build do latexmk
+!IEEE-Transactions-LaTeX2/*.pdf
+!Artigo_Dissertacao/**/build/
+!Artigo_Dissertacao/**/*.pdf
+!docs/referencias/*.pdf
 IEEE-Transactions-LaTeX2/build/
 Template_SBPO2026_LaTeX_ptbr/build/
+config/experimento_tuned_*.toml
 
-# ---------- C++ legado (caso seja mantido em legacy/) ----------
-legacy/**/obj/
-legacy/**/bin/
-*.o
-*.exe
-
-# ---------- Sistema operacional ----------
-.cache/
-*.tmp
-
-# ---------- Config de sessão de assistente (não é fonte do projeto) ----------
-.claude/
-
-# ---------- Backups/rascunhos acidentais ----------
-*.bkp
-*.bkp_*
-*.bak
-*.orig
-
-# ---------- Campanhas de 2026-09-08 (geradas por execucao) ----------
-# Triagem de ablacao e baseline: 200 MB em outputs/ablacao_BRISINGR-* (706
-# arquivos) e 18 MB em outputs/baseline_* (208 arquivos). Cada pasta carrega
-# fontes.zip, uma copia completa de fontes/ e as execucoes por rodada, todas
-# reconstrutiveis a partir do manifesto. A evidencia curada (manifesto.json,
-# resumo.csv/json, rodadas.csv/json, dependencias.txt) entra com `git add -f`.
-outputs/ablacao_*/
-outputs/baseline_*/
-outputs/construtivos_fixas_BRISINGR-*/
-# Estudo completo por semente dentro das pastas de validacao (6,3 MB).
-outputs/validacao_*/estudo_seed42/
-
-# Comparacoes UFES vs ALNS: geradas por execucao (3,3 MB so no .ndjson de
-# inspecao do xlsx, mais os PNG de preview). Reconstrutiveis pelo JSON da
-# execucao correspondente.
-outputs/comparacoes/
-
-# Ciclo de vida das novas campanhas. Resumos em outputs/results podem ser versionados.
-outputs/campanhas/*
-outputs/arquivo/*
-to_delete/campanhas/
-
-# Preparacao e evidencias locais da revisao de 09/09/2026.
-outputs/construtivos_periodos_vagos_*/
-outputs/periodos_vagos_*/
-outputs/revisao_contratos_*/
-outputs/verificacao_docs_*/
-outputs/verificacao_venv_*/
-
-# Piloto de dez parâmetros: planos, cópias congeladas e verificações regeneráveis.
-outputs/piloto_irace_*/
-outputs/validacao_irace_*/
-outputs/testes/
-outputs/pilotos/
-
-# Migração de 10/09/2026: preservar os históricos e entradas já versionados.
-!outputs/campanhas/historicas/
-!outputs/construtivos/avaliacao_20260909/
-!outputs/construtivos/pesos_unificados_20260908/
-outputs/referencias/*
-!outputs/referencias/baselines/
-!outputs/referencias/solucoes/
-outputs/referencias/solucoes/*
-!outputs/referencias/solucoes/VIX_20262/
-outputs/referencias/solucoes/VIX_20262/*
-!outputs/referencias/solucoes/VIX_20262/referencia_ufes.csv
-!outputs/arquivo/historicos/
-outputs/arquivo/historicos/*
-!outputs/arquivo/historicos/avaliacao_manual_20260908_164123.zip
-!outputs/arquivo/historicos/verificacao_avaliacao_20260909.zip
-!outputs/arquivo/historicos/tuning_ate_20260910.zip
-outputs/results/comparacoes/
-outputs/results/diagnosticos/
-outputs/results/execucoes/
-!outputs/arquivo/migracao_20260910/
-
-# Citáveis: permitir somente iniciais e seu manifesto, mantendo os brutos ignorados.
-!outputs/campanhas/*/
-outputs/campanhas/*/*
-!outputs/campanhas/*/construtivos/
-outputs/campanhas/*/construtivos/*
-!outputs/campanhas/*/construtivos/*/
-outputs/campanhas/*/construtivos/*/*
-!outputs/campanhas/*/construtivos/*/melhor.json
-!outputs/campanhas/*/construtivos/manifesto.json
-!outputs/campanhas/historicas/*/
+# Outputs: novas pastas ficam ignoradas por padrão, sem regras por data.
+outputs/*
+!outputs/README.md
+!outputs/campanhas/
 !outputs/pilotos/
+outputs/campanhas/*
 outputs/pilotos/*
+!outputs/campanhas/*/
 !outputs/pilotos/*/
+outputs/campanhas/*/*
 outputs/pilotos/*/*
+!outputs/campanhas/*/construtivos/
 !outputs/pilotos/*/construtivos/
+outputs/campanhas/*/construtivos/*
 outputs/pilotos/*/construtivos/*
+!outputs/campanhas/*/construtivos/*/
 !outputs/pilotos/*/construtivos/*/
+outputs/campanhas/*/construtivos/*/*
 outputs/pilotos/*/construtivos/*/*
+!outputs/campanhas/*/construtivos/*/melhor.json
 !outputs/pilotos/*/construtivos/*/melhor.json
+!outputs/campanhas/*/construtivos/manifesto.json
 !outputs/pilotos/*/construtivos/manifesto.json
+
+# Publicação explícita pelo acervo. Outros resultados exigem seleção manual.
+!outputs/results/
+outputs/results/*
+!outputs/results/indice_acervo.json
+!outputs/results/*/
+outputs/results/*/*
+!outputs/results/*/resumo.csv
+!outputs/results/*/origem.json
+!outputs/results/*/selecionados/
+!outputs/results/*/selecionados/**
+
+# Quarentena não é backup nem destino permanente.
+to_delete/campanhas/

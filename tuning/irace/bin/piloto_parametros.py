@@ -235,6 +235,16 @@ def resumir(destino: Path, plano: dict) -> dict:
 
 
 def executar(destino: Path) -> int:
+    lock = destino / "em_uso.lock"
+    with lock.open("x") as f:
+        f.write(str(os.getpid()))
+    try:
+        return _executar(destino)
+    finally:
+        lock.unlink()
+
+
+def _executar(destino: Path) -> int:
     plano = validar_plano(destino)
     logs = destino / "logs"
     logs.mkdir(exist_ok=True)

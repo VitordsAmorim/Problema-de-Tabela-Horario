@@ -233,6 +233,9 @@ def conferir_pacote(path):
         if set(z.namelist()) != set(meta["arquivos"]) | {"fechamento.json"}:
             raise ValueError("Inventário do pacote divergente.")
         for nome, sha in meta["arquivos"].items():
+            rel = PurePosixPath(nome)
+            if rel.is_absolute() or ".." in rel.parts or "\\" in nome or ":" in nome:
+                raise ValueError("Caminho inseguro no pacote.")
             if digest(z.read(nome)) != sha:
                 raise ValueError(f"Hash divergente no pacote: {nome}")
     return meta
@@ -241,6 +244,8 @@ def conferir_pacote(path):
 def _resumo_do_pacote(path):
     """Reconstrói o único CSV externo sem duplicá-lo dentro do arquivo."""
     with ZipFile(path) as z:
+        if "_acervo/resumo.csv" in z.namelist():
+            return z.read("_acervo/resumo.csv")
         plano = _plano(json.loads(z.read("manifesto.json")))
         rodadas = []
         for nome in sorted(z.namelist()):
@@ -251,7 +256,8 @@ def _resumo_do_pacote(path):
     return resumo_csv(rodadas)
 
 
-def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ):
+def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
+                   interrompida=None, rscript="Rscript"):
     """Não sobrescreve pacotes; repetir uma operação concluída não cria outra cópia."""
     raiz = Path(raiz).resolve()
     pasta = Path(campanha).resolve()
@@ -282,21 +288,40 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ):
         if publicado.exists():
             raise FileExistsError(f"Resumo já existe: {publicado}")
         antes = inventario(pasta)
-        rodadas = validar(pasta)
-        resumo = resumo_csv(rodadas)
+        adicional = (pasta / "plano.json").exists() or (
+            (pasta / "manifesto.json").exists()
+            and ler(pasta / "manifesto.json").get("tipo") == "campanha_irace")
+        extras = {}
+        if adicional:
+            from timetable.experiments.fechamento_adicional import validar_adicional
+            extras, resumo = validar_adicional(pasta, interrompida, rscript)
+        else:
+            if interrompida:
+                raise ValueError("Arquivamento interrompido disponível para pilotos/irace.")
+            rodadas = validar(pasta)
+            resumo = resumo_csv(rodadas)
         if inventario(pasta) != antes:
             raise ValueError("Campanha mudou durante a validação.")
         # fontes.zip já contém a árvore fontes/: não empacotá-la duas vezes.
-        selecionados = {n: h for n, h in antes.items() if not n.startswith("fontes/")}
-        meta = {"versao": 1, "origem": str(pasta), "rodadas": len(rodadas),
+        selecionados = {n: h for n, h in antes.items()
+                        if not ((pasta / "fontes.zip").exists() and n.startswith("fontes/"))}
+        if adicional:
+            selecionados["_acervo/resumo.csv"] = digest(resumo)
+        meta = {"versao": 2 if adicional else 1, "origem": str(pasta),
+                "rodadas": extras.get("rodadas", 0) if adicional else len(rodadas),
                 "reavaliacao": "antes/depois com fontes congelados",
                 "originais": antes, "arquivos": selecionados,
-                "resumo_sha256": digest(resumo)}
+                "resumo_sha256": digest(resumo), **extras}
+        if extras.get("tipo") == "irace":
+            meta["reavaliacao"] = "integridade, matriz de corridas e leitura dos Rdata"
         pacote.parent.mkdir(parents=True, exist_ok=True)
         temporario = pacote.with_suffix(".zip.parcial")
         with ZipFile(temporario, "x", compression=ZIP_DEFLATED, compresslevel=9) as z:
             for nome in selecionados:
-                z.write(pasta / nome, nome)
+                if adicional and nome == "_acervo/resumo.csv":
+                    z.writestr(nome, resumo)
+                else:
+                    z.write(pasta / nome, nome)
             z.writestr("fechamento.json", json.dumps(meta, ensure_ascii=False, indent=2))
         conferir_pacote(temporario)
         if inventario(pasta) != antes:
@@ -319,4 +344,7 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ):
             raise ValueError("Campanha mudou; originais não serão movidos.")
         quarentena.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(pasta), str(quarentena))
+    from timetable.experiments.acervo import publicar, indexar
+    publicar(pacote, [], raiz=raiz)
+    indexar(raiz=raiz)
     return pacote, publicado

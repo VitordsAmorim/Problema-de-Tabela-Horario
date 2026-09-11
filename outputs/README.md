@@ -1,5 +1,11 @@
 # Resultados por finalidade
 
+Desde 11/09/2026, o [acervo](../docs/ACERVO_RESULTADOS.md) inclui fechamento de
+pilotos/irace, reexportação, publicação seletiva, cópia e restauração. O índice
+`results/indice_acervo.json` identifica os ZIPs e seus hashes. O piloto
+`irace_740_20260910` também está fechado em `arquivo/irace_740_20260910.zip`, com
+resumo em `results/irace_740_20260910/`; os originais continuam preservados.
+
 Organização concluída em 10/09/2026. A raiz contém somente sete categorias:
 
 | Pasta | Conteúdo |

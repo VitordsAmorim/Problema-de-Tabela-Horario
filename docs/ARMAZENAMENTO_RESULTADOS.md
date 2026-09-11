@@ -1,5 +1,9 @@
 # Armazenamento por finalidade
 
+Atualização de 11/09/2026: [acervo, exportação e transferência](ACERVO_RESULTADOS.md)
+completam esta política. Pilotos e irace compatíveis podem ser fechados; o irace
+usa fontes congelados; Excel/CSV podem ser reexportados sem executar ALNS.
+
 Política aprovada em 10/09/2026: sobrescrita por padrão nos testes rápidos;
 preservação explícita nos pilotos relevantes e nas campanhas científicas.
 O solver, as sementes, os pesos e a função objetivo não mudam por essa escolha.
@@ -102,13 +106,14 @@ Repetir para as rodadas 2 a 10, com sementes distintas do configurador, quando
 a campanha final for autorizada. As rodadas compartilham `construtivos/` na pasta
 da campanha e verificam sua identidade antes de executar.
 
-Uma pasta de rodada existente é erro; não é sobrescrita. Para retomada de rodada
-nomeada, indicar o caminho em `-Recuperar`
-e uma nova pasta de destino. `-Recuperar auto` busca `outputs/campanhas/irace/<cenario>`.
-Sem `-Campanha`, o launcher cria uma pasta com carimbo de tempo nessa mesma área.
-Campanhas anteriores à migração estão no ZIP histórico de tuning; para retomá-las,
-extrair o ZIP em uma pasta separada e informar o caminho explícito em `-Recuperar`.
-No Bash, os equivalentes são `TT_IRACE_CAMPANHA`, `TT_IRACE_RODADA` e `TT_IRACE_SEED`.
+Uma pasta de rodada existente é erro; não é sobrescrita. No protocolo de 11/09,
+a retomada informa `-Recuperar` explicitamente e conserva rodada e semente:
+a nova tentativa ocupa `rodada_01/tentativa_02/`. A tentativa anterior precisa
+estar marcada como falha. Retomada não conta como outra réplica independente.
+`-Recuperar auto` não é aceito; campanhas antigas não são convertidas implicitamente.
+Sem `-Campanha`, o launcher cria `outputs/campanhas/irace_<cenario>_<carimbo>/`.
+No Bash, os equivalentes incluem `TT_IRACE_CAMPANHA`, `TT_IRACE_RODADAS`,
+`TT_IRACE_RODADA`, `TT_IRACE_SEED` e `TT_IRACE_RECUPERAR`.
 
 O formato canônico dos registros científicos e os arquivos de retomada do irace
 são mantidos. Esta alteração não converte resultados para JSONL nem descarta

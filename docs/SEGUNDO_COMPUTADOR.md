@@ -1,5 +1,11 @@
 # Preparar o segundo computador para a campanha
 
+Desde 11/09/2026, resultados fechados podem ser transferidos como um único ZIP,
+conferidos e restaurados com `scripts/acervo.py`. O piloto de 120 avaliações está
+em `outputs/arquivo/irace_740_20260910.zip` (aproximadamente 5,72 MiB), com originais
+preservados. Veja os [comandos de cópia e restauração](ACERVO_RESULTADOS.md).
+O ZIP novo é ignorado pelo Git; resumos, índice e origem podem ser versionados.
+
 Versão de produção: períodos vagos entre aulas do professor, peso 50.
 Use o mesmo commit nos dois computadores. As iniciais citáveis vigentes e seu
 manifesto agora entram no Git; resultados brutos continuam separados.

@@ -1,5 +1,13 @@
 # Situação do desenvolvimento, 09/09/2026
 
+> **11/09/2026 — ciclo de vida dos resultados implementado.** Congelamento do
+> irace, fechamento de pilotos/irace, reexportação sem solver, diagnósticos
+> opcionais, publicação seletiva e comandos de cópia/restauração estão em
+> [ACERVO_RESULTADOS.md](ACERVO_RESULTADOS.md). JSONs canônicos preservados.
+> Falta escolher o destino externo e fazer a primeira cópia independente; não
+> houve exclusão de originais nem transferência para a nuvem. Formatos históricos
+> não compatíveis com o fechamento novo continuam conservados como históricos.
+
 > **Decisão posterior: períodos vagos adotados em produção.** A fórmula agora
 > conta cada período vazio entre aulas consecutivas do professor, por dia;
 > zero/uma aula custa zero. A variante é `periodos_vagos`, com a chave

@@ -1,4 +1,4 @@
-﻿# =============================================================================
+# =============================================================================
 # tuning/irace/bin/run_irace.ps1
 #
 # Equivalente PowerShell do run_irace.sh, para a maquina do experimento
@@ -81,6 +81,8 @@ param(
     [string] $Rotulo = "",
     [switch] $Check,
     [string] $Campanha = "",
+    [ValidateRange(1, 999)] [int] $Rodadas = 10,
+    [switch] $Preparar,
     [ValidateRange(1, 999)] [int] $Rodada = 1,
     [ValidateRange(0, 2147483647)] [int] $Seed = 0,
     # RETOMADA de uma campanha interrompida. Recebe o execDir da corrida morta,
@@ -236,191 +238,19 @@ if ($Check) {
     exit $LASTEXITCODE
 }
 
-# ── Retomada: localiza e COPIA o log da corrida interrompida ────────────────
-# A copia e deliberada. O irace grava o log novo em --log-file enquanto le o
-# antigo em --recovery-file; apontar os dois para o mesmo arquivo e pedir para
-# sobrescrever a fonte durante a leitura. Copiando, a corrida morta fica
-# intacta para auditoria e a retomada trabalha sobre uma copia.
-$arquivoRecuperacao = ""
-if ($Recuperar) {
-    if ($Recuperar -eq "auto") {
-        $base = "outputs/campanhas/irace/$Cenario"
-        $cand = Get-ChildItem $base -Directory -ErrorAction SilentlyContinue |
-                Where-Object { Test-Path (Join-Path $_.FullName "irace.Rdata") } |
-                Sort-Object Name -Descending | Select-Object -First 1
-        if (-not $cand) { Write-Error "nenhuma corrida com irace.Rdata em $base" }
-        $origem = Join-Path $cand.FullName "irace.Rdata"
-    } else {
-        $origem = if (Test-Path (Join-Path $Recuperar "irace.Rdata")) {
-            Join-Path $Recuperar "irace.Rdata" } else { $Recuperar }
-        if (-not (Test-Path $origem)) { Write-Error "arquivo de recuperacao inexistente: $origem" }
-    }
-    $origem = (Resolve-Path $origem).Path
-    Write-Host ">> RETOMADA a partir de: $origem" -ForegroundColor Cyan
-    Write-Host ">> ATENCAO: a retomada so e valida se o cenario NAO mudou desde" -ForegroundColor Yellow
-    Write-Host "   aquela corrida (parametros, dominios, instancias, orcamento)." -ForegroundColor Yellow
-    Write-Host "   Compare o commit no manifesto da corrida antiga com o de agora." -ForegroundColor Yellow
+# Campanhas reais usam o mesmo executor congelado no Windows e no Bash.
+if (-not $Campanha) {
+    $rotuloSeguro = ($Rotulo -replace '[^A-Za-z0-9_-]', '-')
+    $Campanha = "irace_${Cenario}_$(Get-Date -Format yyyyMMdd_HHmmss)_$rotuloSeguro"
+    if (-not $PSBoundParameters.ContainsKey('Rodadas')) { $Rodadas = 1 }
 }
-
-# ── Diretorio de execucao carimbado (rastreabilidade experimental) ───────────
-$carimbo = Get-Date -Format "yyyyMMdd_HHmmss"
-$rotuloBruto = if ($Rotulo) { $Rotulo } elseif ($env:COMPUTERNAME) { $env:COMPUTERNAME } else { "desconhecido" }
-$rotulo = ($rotuloBruto -replace '[^A-Za-z0-9]+', '-').Trim('-').ToLower()
-if (-not $rotulo) { $rotulo = "desconhecido" }
-if ($rotulo.Length -gt 24) { $rotulo = $rotulo.Substring(0, 24) }
-if ($Campanha) {
-    if ($Campanha -notmatch '^[A-Za-z0-9][A-Za-z0-9_.-]*$') { throw "Nome de campanha inválido." }
-    $execDir = "outputs/campanhas/$Campanha/rodada_$('{0:D2}' -f $Rodada)"
-} else {
-    $execDir = "outputs/campanhas/irace/$Cenario/${carimbo}_$rotulo"
-}
-if (Test-Path -LiteralPath $execDir) { throw "Rodada preservada já existe: $execDir" }
-New-Item -ItemType Directory -Force -Path (Split-Path -Parent $execDir) | Out-Null
-New-Item -ItemType Directory -Path $execDir | Out-Null
-$baseIniciais = if ($Campanha) { Split-Path -Parent $execDir } else { $execDir }
-$dirIniciais = Join-Path $baseIniciais "construtivos"
-$shaIniciais = & $env:TT_PYTHON -m timetable.experiments.iniciais --destino $dirIniciais
-if ($LASTEXITCODE -ne 0) { throw "Não foi possível congelar/conferir as iniciais da campanha." }
-$env:TT_IRACE_INICIAIS_MANIFESTO = (Resolve-Path (Join-Path $dirIniciais "manifesto.json")).Path
-$env:TT_IRACE_INICIAIS_SHA256 = [string]$shaIniciais
-
-if ($arquivoRecuperacao -eq "" -and $Recuperar) {
-    $arquivoRecuperacao = Join-Path $execDir "irace_recuperacao.Rdata"
-    Copy-Item $origem $arquivoRecuperacao
-    # BARRA PARA A FRENTE, OBRIGATORIO. O argumento inteiro vai para dentro de
-    # uma string R em `irace_cmdline('...')`, e o R interpreta a barra invertida
-    # como escape: um caminho como `outputs\tuning\irace\...` faz o R abortar com
-    # "'\i' is an unrecognized escape in character string". Defeito observado no
-    # primeiro teste de retomada, em 03/09. Os outros caminhos do script nao
-    # sofrem disso porque ja sao escritos com barra para a frente.
-    $arquivoRecuperacao = $arquivoRecuperacao -replace '\\', '/'
-    Write-Host ">> copia para retomada: $arquivoRecuperacao"
-}
-
-$perfilAnterior = if ($Recuperar) {
-    Join-Path (Split-Path -Parent $origem) "pesos_soft.toml"
-} else { "" }
-Freeze-Pesos $execDir $perfilAnterior
-
-# Manifesto do experimento: sem isto a campanha nao e reproduzivel.
-$commit   = (& git rev-parse HEAD 2>$null); if (-not $commit) { $commit = "sem-git" }
-$sujos    = (& git status --porcelain 2>$null | Measure-Object -Line).Lines
-$pyVer    = (& $env:TT_PYTHON --version 2>&1)
-$iraceVer = (& $Rscript -e "cat(as.character(packageVersion('irace')))" 2>&1 | Select-Object -Last 1)
-$rVer     = (& $Rscript -e "cat(as.character(getRversion()))" 2>&1 | Select-Object -Last 1)
-
-$manifesto = @(
-    "iniciais_manifesto = $($env:TT_IRACE_INICIAIS_MANIFESTO)"
-    "iniciais_sha256    = $($env:TT_IRACE_INICIAIS_SHA256)"
-    "perfil_pesos       = $($env:TT_IRACE_PESOS_SOFT)"
-    "pesos_sha256       = $($env:TT_IRACE_PESOS_SHA256)"
-    "cenario            = $Cenario"
-    "campanha           = $Campanha"
-    "rodada             = $Rodada"
-    "seed_irace         = $(if ($Seed -gt 0) { $Seed } else { 'do scenario.txt' })"
-    "protocolo          = $($env:TT_IRACE_PROTOCOLO)"
-    "data_hora          = $(Get-Date -Format o)"
-    "rotulo             = $rotulo$(if (-not $Rotulo) { '  (do COMPUTERNAME; use -Rotulo para trocar)' })"
-    "commit             = $commit"
-    "git_sujo           = $sujos arquivo(s) modificado(s)"
-    "orcamento         = iteracoes (unidade adotada em 2026-09-01)"
-    "iters              = $($env:TT_IRACE_ITERS)"
-    "teto_tempo_s       = $($env:TT_IRACE_TEMPO_MAX_S)"
-    "solucao_inicial    = melhor salvo por instancia em $dirIniciais"
-    "parallel           = $(if ($Parallel -gt 0) { "$Parallel (sobreposto na linha de comando)" } else { "do scenario.txt" })"
-    "pythonhashseed     = $($env:PYTHONHASHSEED)"
-    "python             = $pyVer"
-    "irace              = $iraceVer"
-    "R                  = $rVer"
-    "rscript            = $Rscript"
-    "host               = $env:COMPUTERNAME"
-    "os                 = $([System.Environment]::OSVersion.VersionString)"
-    "cpus_logicos       = $([System.Environment]::ProcessorCount)"
-    "max_experiments    = $(if ($MaxExperiments -gt 0) { "$MaxExperiments (sobreposto na linha de comando)" } else { "do scenario.txt" })"
-    "retomada_de        = $(if ($Recuperar) { $origem } else { "nao (corrida nova)" })"
-)
-$manifesto | Set-Content -Encoding UTF8 (Join-Path $execDir "manifesto.txt")
-
-Write-Host ">> execDir: $execDir"
-$manifesto | ForEach-Object { Write-Host $_ }
-Write-Host ""
-
-$extra = ""
-if ($Seed -gt 0) { $extra += " --seed $Seed" }
-if ($MaxExperiments -gt 0) {
-    $extra += " --max-experiments $MaxExperiments"
-    Write-Host ">> maxExperiments sobreposto para $MaxExperiments (piloto)"
-}
-if ($arquivoRecuperacao) {
-    $extra += " --recovery-file $arquivoRecuperacao"
-}
-
-# ── EXIBICAO FILTRADA ───────────────────────────────────────────────────────
-# O irace em debugLevel >= 1 imprime o dump inteiro do cenario, a estrutura dos
-# 8 parametros, a tabela de configuracoes e, em debugLevel 2, o modelo completo
-# a cada iteracao. Sao centenas de linhas que soterram o que se quer olhar: a
-# tabela do racing, o orcamento e as elites.
-#
-# O `Tee-Object` grava TUDO em disco ANTES do filtro, entao nada e perdido: o
-# irace.stdout.log continua completo e auditavel. O filtro atua so no que chega
-# ao terminal. `-Verboso` desliga o filtro.
-$manter = @(
-    '^\|',                       # linhas da tabela do racing
-    '^\+-\+',                    # bordas da tabela
-    '^# +\d{4}-\d{2}-\d{2}.*(Iteration|Extracting elites|End of iteration|Recover|Launch race|Testing|Finished|Initialization)',
-    '^# (experimentsUsed|remainingBudget|currentBudget|nbConfigurations|nbIterations|minNbSurvival|budget|mu|deterministic|Iteration|Total CPU|number of elites|Available experiments)',
-    '^# Stopped because',
-    '^# (Elitist|You may either)',
-    '^Best-so-far configuration',
-    '^Error|^Warning|Insufficient budget'
-) -join '|'
-
-if ($Parallel -gt 0) { $extra += " --parallel $Parallel" }
-
-$exibirErro = $false
-Invoke-Irace ("--scenario $ScenarioFile --target-runner $TargetRunner " +
-              "--exec-dir $execDir --log-file irace.Rdata" + $extra) `
-    2>&1 | Tee-Object -FilePath (Join-Path $execDir "irace.stdout.log") |
-    Where-Object {
-        if ($_ -match '^Error|^Execution halted|^Traceback') { $exibirErro = $true }
-        $Verboso -or $exibirErro -or ($_ -match $manter)
-    }
-
-if ($script:IraceExitCode -ne 0) {
-    Write-Host ">> Campanha falhou (codigo $script:IraceExitCode). Diagnostico completo: $execDir/irace.stdout.log" -ForegroundColor Red
-    exit $script:IraceExitCode
-}
-
-if (-not $Verboso) {
-    Write-Host ""
-    Write-Host (">> saida filtrada. O log COMPLETO esta em " +
-                "$execDir/irace.stdout.log (use -Verboso para ver tudo no terminal).") `
-               -ForegroundColor DarkGray
-}
-
-Write-Host ""
-# CORRIGIDO EM 2026-09-07. A mensagem antiga mandava passar o `irace.Rdata`
-# direto ao `aplicar_config.py`, que espera o `melhores_configuracoes.csv`: ela
-# OMITIA o passo do `extrair_melhor.R`. Rodada como estava, a linha morre com
-# UnicodeDecodeError, porque o .Rdata e binario. Ver a docstring do
-# aplicar_config.py, secao "Fluxo completo apos a campanha".
-Write-Host ">> Campanha concluida. Proximos passos:"
-Write-Host ""
-Write-Host "   1. extrair a melhor configuracao do .Rdata para CSV:"
-Write-Host "      Rscript tuning/irace/bin/extrair_melhor.R $execDir/irace.Rdata"
-Write-Host ""
-Write-Host "   2. gerar o TOML a partir do CSV:"
-Write-Host "      python tuning/irace/aplicar_config.py ``"
-Write-Host "          $execDir/melhores_configuracoes.csv ``"
-Write-Host "          --solver $Cenario --saida config/experimento_tuned_$Cenario.toml"
-Write-Host ""
-Write-Host "   3. CONFERIR o TOML contra o log da campanha, que nao passa pela cadeia acima:"
-Write-Host "      python tuning/irace/bin/conferir_config_tuned.py ``"
-Write-Host "          --toml config/experimento_tuned_$Cenario.toml ``"
-Write-Host "          --log $execDir/irace.stdout.log"
-Write-Host ""
-Write-Host "   4. confrontar default x sintonizado, nos DOIS orcamentos:"
-Write-Host "      python tuning/irace/bin/confrontar_configuracoes.py ``"
-Write-Host "          --sintonizado-de config/experimento_tuned_$Cenario.toml ``"
-Write-Host "          --iters 200 --sementes 10 --parallel 4"
-Write-Host "      (repita com --iters do orcamento da avaliacao final)"
+$argumentos = @('-m', 'timetable.experiments.irace_campanha',
+    '--campanha', $Campanha, '--cenario', $Cenario, '--rscript', $Rscript,
+    '--rodada', $Rodada, '--rodadas', $Rodadas, '--seed', $Seed,
+    '--iters', $env:TT_IRACE_ITERS, '--tempo', $env:TT_IRACE_TEMPO_MAX_S,
+    '--parallel', $Parallel, '--max-experiments', $MaxExperiments)
+if ($Recuperar) { $argumentos += @('--recuperar', $Recuperar) }
+if ($Preparar) { $argumentos += '--preparar' }
+if ($Verboso) { $argumentos += '--verboso' }
+& $env:TT_PYTHON @argumentos
+exit $LASTEXITCODE

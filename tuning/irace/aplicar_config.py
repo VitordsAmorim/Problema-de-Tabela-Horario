@@ -137,6 +137,16 @@ def _ler_lista_instancias(caminho: Path) -> List[str]:
 
 def _campo_do_manifesto(caminho_csv: Path, chave: str) -> Optional[float]:
     """Le um campo numerico do manifesto.txt que fica ao lado do CSV."""
+    rodada = caminho_csv.parent / "rodada.json"
+    if rodada.exists():
+        import json
+        from timetable.experiments.artefatos import sha256_arquivo
+        meta = json.loads(rodada.read_text(encoding="utf-8"))
+        path = rodada.parent.parent / "manifesto.json"
+        if sha256_arquivo(path) != meta["manifesto_sha256"]:
+            raise ValueError("Manifesto da campanha alterado.")
+        plano = json.loads(path.read_text(encoding="utf-8"))["protocolo"]
+        return plano.get({"teto_tempo_s": "tempo", "tempo_max_s": "tempo"}.get(chave, chave))
     manifesto = caminho_csv.parent / "manifesto.txt"
     if not manifesto.exists():
         return None
@@ -256,11 +266,21 @@ def main() -> int:
     args = ap.parse_args()
 
     caminho_csv = Path(args.csv)
+    if (caminho_csv.parent / "rodada.json").exists():
+        fontes = caminho_csv.resolve().parent.parent / "fontes"
+        if "--base-toml" not in sys.argv:
+            args.base_toml = str(fontes / "config/experimento.toml")
+        if "--instancias-de" not in sys.argv:
+            args.instancias_de = str(fontes / "tuning/irace/instances/test.txt")
+        if "--train-de" not in sys.argv:
+            args.train_de = str(fontes / "tuning/irace/instances/train.txt")
+    if Path(args.saida).exists() or Path(args.saida).with_suffix(".origem.json").exists():
+        raise SystemExit("TOML de destino já existe; use outro nome para preservar sua origem.")
     with open(caminho_csv, newline="", encoding="utf-8") as fh:
         linhas = list(csv.DictReader(fh))
     if not linhas:
         raise SystemExit(f"CSV vazio: {args.csv}")
-    if args.linha >= len(linhas):
+    if args.linha < 0 or args.linha >= len(linhas):
         raise SystemExit(f"--linha {args.linha} fora do intervalo (0..{len(linhas)-1})")
 
     config: Dict[str, Any] = linhas[args.linha]
@@ -430,7 +450,14 @@ def main() -> int:
 
     destino = Path(args.saida)
     destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text("\n".join(out), encoding="utf-8")
+    with destino.open("x", encoding="utf-8") as arquivo:
+        arquivo.write("\n".join(out))
+    from timetable.experiments.artefatos import escrever_json, sha256_arquivo
+    escrever_json(destino.with_suffix(".origem.json"), {
+        "tipo": "configuracao_sintonizada", "csv": str(caminho_csv.resolve()),
+        "csv_sha256": sha256_arquivo(caminho_csv), "linha_elite": args.linha,
+        "toml_sha256": sha256_arquivo(destino), "base_sha256": sha256_arquivo(base_path),
+    }, exclusivo=True)
 
     print(f"OK - {len(itens)} parametros escritos em {destino}")
     print(f"     orcamento = {unidade} ({origem_orc})")

@@ -117,69 +117,15 @@ fi
 
 [[ -n "${ARG2}" ]] && export TT_IRACE_TEMPO_MAX_S="${ARG2}"
 
-# ── Diretorio de execucao carimbado (rastreabilidade experimental) ───────────
-CARIMBO="$(date +%Y%m%d_%H%M%S)"
-EXECDIR="outputs/campanhas/irace/${CENARIO}/${CARIMBO}"
-if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then
-    [[ "${TT_IRACE_CAMPANHA}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || exit 2
-    RODADA="${TT_IRACE_RODADA:-1}"
-    [[ "${RODADA}" =~ ^[1-9][0-9]{0,2}$ ]] || exit 2
-    printf -v RODADA_FORMATADA '%02d' "${RODADA}"
-    EXECDIR="outputs/campanhas/${TT_IRACE_CAMPANHA}/rodada_${RODADA_FORMATADA}"
-fi
-mkdir -p "$(dirname "${EXECDIR}")"
-mkdir "${EXECDIR}"  # Uma rodada científica existente nunca é sobrescrita.
-BASE_INICIAIS="${EXECDIR}"
-if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then BASE_INICIAIS="$(dirname "${EXECDIR}")"; fi
-export TT_IRACE_INICIAIS_SHA256
-TT_IRACE_INICIAIS_SHA256="$("${TT_PYTHON}" -m timetable.experiments.iniciais --destino "${BASE_INICIAIS}/construtivos")"
-export TT_IRACE_INICIAIS_MANIFESTO="${RAIZ}/${BASE_INICIAIS}/construtivos/manifesto.json"
-freeze_pesos "${EXECDIR}"
-
-# Manifesto do experimento: sem isto a campanha nao e reproduzivel.
-{
-    echo "iniciais_manifesto = ${TT_IRACE_INICIAIS_MANIFESTO}"
-    echo "iniciais_sha256    = ${TT_IRACE_INICIAIS_SHA256}"
-    echo "perfil_pesos       = ${TT_IRACE_PESOS_SOFT}"
-    echo "pesos_sha256       = ${TT_IRACE_PESOS_SHA256}"
-    echo "cenario            = ${CENARIO}"
-    echo "data_hora          = $(date -Iseconds)"
-    echo "commit             = $(git rev-parse HEAD 2>/dev/null || echo 'sem-git')"
-    echo "git_sujo           = $(git status --porcelain 2>/dev/null | wc -l) arquivo(s) modificado(s)"
-    echo "orcamento          = iteracoes (unidade adotada em 2026-09-01)"
-    echo "iters              = ${TT_IRACE_ITERS}"
-    echo "teto_tempo_s       = ${TT_IRACE_TEMPO_MAX_S}"
-    echo "solucao_inicial    = conjunto congelado compartilhado pelas rodadas"
-    echo "parallel           = ${PARALLEL:-do scenario.txt}"
-    echo "pythonhashseed     = ${PYTHONHASHSEED:-<aleatorio>}"
-    echo "python             = $(${TT_PYTHON} --version 2>&1)"
-    # irace 4.x: a versao do pacote e a do R vem do proprio R, nao do
-    # executavel `irace`, que pode nao existir no PATH (Windows).
-    echo "irace              = $(Rscript -e 'cat(as.character(packageVersion("irace")))' 2>&1 | tail -1)"
-    echo "R                  = $(Rscript -e 'cat(as.character(getRversion()))' 2>&1 | tail -1)"
-    echo "host               = $(hostname)"
-} > "${EXECDIR}/manifesto.txt"
-
-echo ">> execDir: ${EXECDIR}"
-cat "${EXECDIR}/manifesto.txt"
-echo
-
-# irace 4.x (verificado em 2026-08-26): o --log-file e resolvido RELATIVO AO
-# --exec-dir, nao ao diretorio de trabalho. Passar "${EXECDIR}/irace.Rdata"
-# duplica o caminho e o irace aborta com "cannot create 'logFile'". Aqui vai so
-# o nome do arquivo; ele cai dentro do EXECDIR.
+CAMPANHA="${TT_IRACE_CAMPANHA:-irace_${CENARIO}_$(date +%Y%m%d_%H%M%S)}"
+RODADAS="${TT_IRACE_RODADAS:-1}"
+if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then RODADAS="${TT_IRACE_RODADAS:-10}"; fi
 EXTRA=()
-if [[ -n "${TT_IRACE_SEED:-}" ]]; then EXTRA+=(--seed "${TT_IRACE_SEED}"); fi
-if [[ -n "${PARALLEL}" ]]; then EXTRA+=(--parallel "${PARALLEL}"); fi
-
-irace --scenario "${SCENARIO_FILE}" \
-      --target-runner "${TARGET_RUNNER}" \
-      --exec-dir "${EXECDIR}" \
-      --log-file "irace.Rdata" \
-      ${EXTRA[@]+"${EXTRA[@]}"} \
-      2>&1 | tee "${EXECDIR}/irace.stdout.log"
-
-echo
-echo ">> Campanha concluida. Proximo passo, gerar o TOML da melhor config:"
-echo "   python tuning/irace/aplicar_config.py ${EXECDIR}/irace.Rdata \\"
-echo "       --solver ${CENARIO} --saida config/experimento_tuned_${CENARIO}.toml"
+[[ "${TT_IRACE_PREPARAR:-0}" == 1 ]] && EXTRA+=(--preparar)
+[[ -n "${TT_IRACE_RECUPERAR:-}" ]] && EXTRA+=(--recuperar "$TT_IRACE_RECUPERAR")
+exec "${TT_PYTHON}" -m timetable.experiments.irace_campanha \
+    --campanha "$CAMPANHA" --cenario "$CENARIO" --rscript "${TT_RSCRIPT:-Rscript}" \
+    --rodada "${TT_IRACE_RODADA:-1}" --rodadas "$RODADAS" --seed "${TT_IRACE_SEED:-0}" \
+    --iters "$TT_IRACE_ITERS" --tempo "$TT_IRACE_TEMPO_MAX_S" \
+    --parallel "${PARALLEL:-0}" --max-experiments "${TT_IRACE_MAX_EXPERIMENTS:-0}" \
+    "${EXTRA[@]}"

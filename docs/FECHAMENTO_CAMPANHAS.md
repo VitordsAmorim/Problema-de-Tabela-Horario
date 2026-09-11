@@ -1,5 +1,10 @@
 # Fechamento de campanhas
 
+> Ampliação em 11/09/2026: pilotos de parâmetros e campanhas do novo executor irace
+> também podem ser fechados. Ver [Acervo de resultados](ACERVO_RESULTADOS.md) para
+> comandos, retomadas, arquivamento interrompido e transferência. O procedimento
+> abaixo detalha o protocolo original dos estudos, que permanece compatível.
+
 O fechamento não muda o solver. Reavalia as soluções com o código congelado, verifica
 completude e proveniência e conserva todas as rodadas em um ZIP. Um único CSV agregado,
 com FO, dispersão, sementes, tempo e custos por componente, fica disponível para análise.

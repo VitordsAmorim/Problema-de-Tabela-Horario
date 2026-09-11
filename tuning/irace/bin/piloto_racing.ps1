@@ -72,13 +72,29 @@ param(
     # rodaram com firstTest = 5; manter o valor aqui preserva a comparabilidade
     # com aqueles resultados.
     [int]      $FirstTest = 5,
-    [string]   $Cenario = "alns_proposto"
+    [string]   $Cenario = "alns_proposto",
+    [string]   $Saida = "",
+    [string]   $Preservar = ""
 )
 
 $ErrorActionPreference = "Stop"
 $Aqui = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Raiz = (Resolve-Path (Join-Path $Aqui "..\..\..")).Path
 Set-Location $Raiz
+
+if ($Saida -and $Preservar) { throw 'Escolha -Saida ou -Preservar.' }
+if (-not $Saida -and -not $Preservar) {
+    $json = ($PSBoundParameters | ConvertTo-Json -Compress).Replace("'", "''")
+    $script = $MyInvocation.MyCommand.Path.Replace("'", "''")
+    $comando = '$p=ConvertFrom-Json ''' + $json + '''; $h=@{}; ' +
+        '$p.PSObject.Properties | ForEach-Object { $h[$_.Name]=$_.Value }; ' +
+        '$h["Saida"]="{saida}/racing"; & ''' + $script + ''' @h'
+    $python = Join-Path $Raiz '.venv/Scripts/python.exe'
+    $shell = (Get-Process -Id $PID).Path
+    & $python scripts/teste_rapido.py --categoria racing -- $shell -NoProfile `
+        -ExecutionPolicy Bypass -Command $comando
+    exit $LASTEXITCODE
+}
 
 # Mesma resolucao do run_irace.ps1: o instalador do R no Windows nao mexe no PATH.
 function Resolve-Rscript {
@@ -104,8 +120,16 @@ $Rscript = Resolve-Rscript
 Write-Host ">> Rscript: $Rscript"
 
 $carimbo = Get-Date -Format "yyyyMMdd_HHmmss"
-$Base = "outputs/pilotos/racing/$carimbo"
-New-Item -ItemType Directory -Force -Path $Base | Out-Null
+if ($Preservar) {
+    if ($Preservar -notmatch '^[A-Za-z0-9][A-Za-z0-9_.-]*$') { throw 'Nome inválido.' }
+    $Base = "outputs/pilotos/$Preservar"
+} else { $Base = $Saida }
+if (Test-Path -LiteralPath $Base) { throw "Destino já existe: $Base" }
+New-Item -ItemType Directory -Path $Base | Out-Null
+$Base = $Base -replace '\\', '/'
+@{ tipo = 'piloto_sintetico'; mede_qualidade_alns = $false;
+   parametros = $PSBoundParameters; data = (Get-Date -Format o) } |
+    ConvertTo-Json -Depth 8 | Set-Content -Encoding UTF8 (Join-Path $Base 'finalidade.json')
 
 $CenarioBase = "tuning/irace/scenarios/$Cenario/scenario.txt"
 $Runner = "tuning/irace/bin/piloto/runner_sintetico.bat"
@@ -134,7 +158,9 @@ $TextoBase = ([System.IO.File]::ReadAllText(
 # derrubou a primeira execucao do piloto.
 $Utf8SemBom = New-Object System.Text.UTF8Encoding($false)
 function Write-Texto([string] $caminho, [string] $texto) {
-    $abs = [System.IO.Path]::GetFullPath((Join-Path (Get-Location) $caminho))
+    $abs = if ([System.IO.Path]::IsPathRooted($caminho)) { $caminho } else {
+        [System.IO.Path]::GetFullPath((Join-Path (Get-Location) $caminho))
+    }
     [System.IO.File]::WriteAllText($abs, $texto, $Utf8SemBom)
 }
 
@@ -190,15 +216,15 @@ targetRunner       = "$Runner"
 
       Write-Host ("[{0}/{1}] mu={2} blocos={3} efeito={4} ruido={5}" -f $k, $total, $m, $b, $ef, $ru) -NoNewline
       $t0 = Get-Date
-      $args = "--scenario $cen --exec-dir $dir --log-file irace.Rdata"
-      $r = "library(irace); irace_cmdline('" + $args.Replace("'", "\\'") + "')"
+      $argumentosR = @('--scenario', $cen, '--exec-dir', $dir, '--log-file', 'irace.Rdata')
+      $r = "library(irace); irace_cmdline(commandArgs(TRUE))"
       # `$ErrorActionPreference = "Stop"` faz o PowerShell tratar a PRIMEIRA linha
       # de stderr de um comando nativo como erro terminante, e o script morria na
       # primeira corrida, com o log cortado no meio. Aqui o codigo de saida e
       # quem decide.
       $prev = $ErrorActionPreference
       $ErrorActionPreference = "Continue"
-      & $Rscript -e $r *> "$dir/irace.stdout.log"
+      & $Rscript -e $r @argumentosR *> "$dir/irace.stdout.log"
       $rc = $LASTEXITCODE
       $ErrorActionPreference = $prev
       $dt = (Get-Date) - $t0
