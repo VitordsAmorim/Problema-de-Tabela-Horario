@@ -258,6 +258,17 @@ def main(argv: list[str]) -> int:
 
     base = PARAMETROS_ALNS
     overrides = _parse_overrides(extras, base)
+    manifesto_iniciais = os.environ.get("TT_IRACE_INICIAIS_MANIFESTO")
+    exigir_manifesto = args.dir_construtivos is None or bool(manifesto_iniciais)
+    if manifesto_iniciais:
+        from timetable.experiments.artefatos import sha256_arquivo
+
+        if sha256_arquivo(manifesto_iniciais) != os.environ.get("TT_IRACE_INICIAIS_SHA256"):
+            raise ValueError("Manifesto de iniciais mudou durante a campanha irace.")
+        pasta = Path(manifesto_iniciais).parent
+        if args.dir_construtivos and args.dir_construtivos.resolve() != pasta.resolve():
+            raise ValueError("Diretório explícito diverge das iniciais congeladas do irace.")
+        args.dir_construtivos = pasta
     if args.dir_construtivos is None:
         from timetable.experiments.artefatos import diretorio_iniciais_padrao
         args.dir_construtivos = diretorio_iniciais_padrao()
@@ -277,6 +288,7 @@ def main(argv: list[str]) -> int:
     if args.selecao_operador is not None and "selecao_operador" in base:
         params["selecao_operador"] = args.selecao_operador
 
+    protocolo = {}
     if args.protocolo is not None:
         from timetable.experiments.protocolo_irace import (
             carregar_protocolo, conferir_ambiente, parametros_protocolo,
@@ -376,7 +388,9 @@ def main(argv: list[str]) -> int:
     from timetable.experiments.construcao import caminho_inicial
     from timetable.experiments.artefatos import carregar_inicial
     inicial = caminho_inicial(_RAIZ, caminho, args.dir_construtivos)
-    sol, _ = carregar_inicial(inicial, caminho, ctx)
+    sol, _ = carregar_inicial(inicial, caminho, ctx,
+                             seed_esperada=protocolo.get("seed_construcao"),
+                             manifesto_obrigatorio=exigir_manifesto)
     # Mesma construção congelada para todas as configurações e sementes.
     res = SOLVERS[args.solver](sol, ctx, params=params, rng=rng)
 

@@ -19,10 +19,17 @@ def main(argv=None):
     args = ap.parse_args(argv)
     raiz = Path(__file__).resolve().parents[2]
     with area_teste(raiz, "irace_check") as destino:
+        from timetable.experiments.iniciais import preparar_conjunto
+        from timetable.experiments.artefatos import sha256_arquivo
+
+        preparar_conjunto(destino / "construtivos")
+        manifesto = destino / "construtivos/manifesto.json"
         perfil = destino / "pesos_soft.toml"
         sha = congelar_perfil_pesos(perfil)["sha256"]
         env = {**os.environ, "TT_IRACE_PESOS_SOFT": str(perfil),
-               "TT_IRACE_PESOS_SHA256": sha}
+               "TT_IRACE_PESOS_SHA256": sha,
+               "TT_IRACE_INICIAIS_MANIFESTO": str(manifesto),
+               "TT_IRACE_INICIAIS_SHA256": sha256_arquivo(manifesto)}
         argumentos = ["--scenario", args.cenario, "--target-runner", args.runner,
                       "--exec-dir", destino.relative_to(raiz).as_posix(),
                       "--log-file", "irace.Rdata", "--check"]

@@ -129,10 +129,17 @@ if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then
 fi
 mkdir -p "$(dirname "${EXECDIR}")"
 mkdir "${EXECDIR}"  # Uma rodada científica existente nunca é sobrescrita.
+BASE_INICIAIS="${EXECDIR}"
+if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then BASE_INICIAIS="$(dirname "${EXECDIR}")"; fi
+export TT_IRACE_INICIAIS_SHA256
+TT_IRACE_INICIAIS_SHA256="$("${TT_PYTHON}" -m timetable.experiments.iniciais --destino "${BASE_INICIAIS}/construtivos")"
+export TT_IRACE_INICIAIS_MANIFESTO="${RAIZ}/${BASE_INICIAIS}/construtivos/manifesto.json"
 freeze_pesos "${EXECDIR}"
 
 # Manifesto do experimento: sem isto a campanha nao e reproduzivel.
 {
+    echo "iniciais_manifesto = ${TT_IRACE_INICIAIS_MANIFESTO}"
+    echo "iniciais_sha256    = ${TT_IRACE_INICIAIS_SHA256}"
     echo "perfil_pesos       = ${TT_IRACE_PESOS_SOFT}"
     echo "pesos_sha256       = ${TT_IRACE_PESOS_SHA256}"
     echo "cenario            = ${CENARIO}"
@@ -142,7 +149,7 @@ freeze_pesos "${EXECDIR}"
     echo "orcamento          = iteracoes (unidade adotada em 2026-09-01)"
     echo "iters              = ${TT_IRACE_ITERS}"
     echo "teto_tempo_s       = ${TT_IRACE_TEMPO_MAX_S}"
-    echo "solucao_inicial    = melhor salvo; diretorio em config/experimento.toml"
+    echo "solucao_inicial    = conjunto congelado compartilhado pelas rodadas"
     echo "parallel           = ${PARALLEL:-do scenario.txt}"
     echo "pythonhashseed     = ${PYTHONHASHSEED:-<aleatorio>}"
     echo "python             = $(${TT_PYTHON} --version 2>&1)"

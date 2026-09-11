@@ -5,7 +5,7 @@
 > optativas=100 e sobrecarga=1000. Os TXT/CTT contêm registros informativos.
 > Perfil ausente/incompleto/duplicado/inválido é erro. Iniciais da política
 > anterior não são reutilizáveis; o diretório atual é
-> `outputs/construtivos/periodos_vagos_20260909`.
+> `outputs/campanhas/iniciais_producao_20260909/construtivos`.
 > Ver [migração e pendências](docs/PESOS_UNIFICADOS_20260908.md).
 
 Projeto de dissertação com construção de soluções e ALNS com seleção reativa.
@@ -72,6 +72,9 @@ pyproject descreve as dependências de desenvolvimento sem congelar suas versõe
 Fixe `PYTHONHASHSEED` antes de iniciar o Python.
 
 ## Arquivos de saída
+
+As iniciais citáveis e seus manifestos são versionados para uso entre computadores.
+Consulte [construtivos descartáveis e citáveis](docs/INICIAIS_CITAVEIS.md).
 
 A raiz de `outputs` está organizada por finalidade. Consulte o
 [índice da migração](docs/MIGRACAO_OUTPUTS_20260910.md) para localizar resultados

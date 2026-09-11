@@ -49,4 +49,5 @@ outputs/campanhas/historicas/** -text
 outputs/construtivos/** -text
 outputs/referencias/** -text
 outputs/pilotos/** -text
+outputs/campanhas/*/construtivos/** -text
 outputs/arquivo/migracao_20260910/** -text

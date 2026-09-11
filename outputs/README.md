@@ -7,7 +7,7 @@ Organização concluída em 10/09/2026. A raiz contém somente sete categorias:
 | `testes/` | Último teste concluído e última falha por categoria; substituíveis. |
 | `pilotos/` | Pilotos preservados, incluindo `irace_740_20260910` (120 avaliações). |
 | `campanhas/` | Estudos científicos e rodadas irace; históricos consultados em `historicas/`. |
-| `construtivos/` | Iniciais por protocolo; produção em `periodos_vagos_20260909/`. |
+| `construtivos/` | Iniciais históricas por protocolo. |
 | `referencias/` | Solução UFES, baselines, execuções antigas e validação irace. |
 | `results/` | Resumos, comparações e resultados para consulta. |
 | `arquivo/` | Campanhas fechadas, sete ZIPs históricos e manifesto da migração. |
@@ -23,5 +23,7 @@ foram atualizados; os nomes originais continuam no manifesto para rastreabilidad
 
 Política e comandos: [armazenamento](../docs/ARMAZENAMENTO_RESULTADOS.md).
 Transferência entre máquinas: [segundo computador](../docs/SEGUNDO_COMPUTADOR.md).
-Parte dos resultados é ignorada pelo Git; `git push` não transfere o piloto completo
-nem todas as iniciais. Copiar os diretórios preservados quando necessário.
+As iniciais citáveis vigentes e seu manifesto entram no Git. O piloto completo
+continua ignorado e precisa ser copiado para analisar seus resultados em outra máquina.
+
+Política das iniciais atuais: [descartáveis e citáveis](../docs/INICIAIS_CITAVEIS.md).

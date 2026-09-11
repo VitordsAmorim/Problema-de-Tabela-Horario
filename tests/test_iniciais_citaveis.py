@@ -1,0 +1,101 @@
+"""Identidade da construção separada da semente ALNS e retenção citável."""
+
+import json
+from pathlib import Path
+import subprocess
+
+import pytest
+
+from timetable import cli
+from timetable.experiments.artefatos import carregar_inicial, sha256_arquivo
+from timetable.experiments.iniciais import (
+    congelar_iniciais, preparar_conjunto, registrar_manifesto,
+)
+from timetable.experiments.pipeline import montar_contexto
+from tests.conftest import INSTANCIA_TOY, RAIZ
+
+
+@pytest.fixture
+def citavel(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, 'RAIZ_SAIDAS', tmp_path)
+    cli.main([str(INSTANCIA_TOY), '--etapa', 'construir', '--seed', '7',
+              '--preservar', 'construcao_7'])
+    return tmp_path / 'outputs/campanhas/construcao_7/construtivos/toy_UFES/melhor.json'
+
+
+def test_cli_constroi_citavel_e_separa_sementes(citavel, tmp_path):
+    manifesto = json.loads((citavel.parents[1] / 'manifesto.json').read_text('utf-8'))
+    assert manifesto['iniciais']['toy_UFES']['seed_construcao'] == 7
+    assert manifesto['iniciais']['toy_UFES']['sha256'] == sha256_arquivo(citavel)
+    cli.main([str(INSTANCIA_TOY), '--etapa', 'alns', '--seed', '99', '--iters', '3',
+              '--seed-construcao', '7', '--solucao-inicial', str(citavel),
+              '--preservar', 'alns_99'])
+    base = tmp_path / 'outputs/campanhas/alns_99'
+    (registro,) = (base / 'resultados/toy_UFES').glob('*.json')
+    r = json.loads(registro.read_text('utf-8'))
+    assert r['seed_alns'] == 99 and r['construcao']['seed'] == 7
+    assert (base / 'construtivos/toy_UFES/melhor.json').read_bytes() == citavel.read_bytes()
+    with pytest.raises(FileExistsError):
+        cli.main([str(INSTANCIA_TOY), '--etapa', 'construir', '--preservar', 'construcao_7'])
+
+
+def test_semente_e_hash_esperados_sao_exigidos(citavel):
+    ctx = montar_contexto(INSTANCIA_TOY)
+    with pytest.raises(ValueError, match='Semente da construção'):
+        carregar_inicial(citavel, INSTANCIA_TOY, ctx, seed_esperada=42)
+    with pytest.raises(ValueError, match='Hash da inicial'):
+        carregar_inicial(citavel, INSTANCIA_TOY, ctx, sha256_esperado='0' * 64)
+    carregar_inicial(citavel, INSTANCIA_TOY, ctx, seed_esperada=7,
+                     sha256_esperado=sha256_arquivo(citavel))
+
+
+def test_troca_por_outra_inicial_e_detectada(citavel):
+    dados = json.loads(citavel.read_text('utf-8'))
+    dados['seed_construcao'] = 42
+    citavel.write_text(json.dumps(dados), encoding='utf-8')
+    with pytest.raises(ValueError, match='manifesto citável'):
+        carregar_inicial(citavel, INSTANCIA_TOY, montar_contexto(INSTANCIA_TOY))
+    with pytest.raises(ValueError, match='não será sobrescrito'):
+        registrar_manifesto(citavel.parents[1])
+
+
+def test_manifesto_obrigatorio_nao_pode_sumir(citavel):
+    (citavel.parents[1] / 'manifesto.json').unlink()
+    with pytest.raises(FileNotFoundError, match='Manifesto citável ausente'):
+        carregar_inicial(citavel, INSTANCIA_TOY, montar_contexto(INSTANCIA_TOY),
+                         manifesto_obrigatorio=True)
+
+
+def test_falha_na_origem_nao_cria_conjunto(citavel, tmp_path):
+    destino = tmp_path / 'nao_criar'
+    with pytest.raises(ValueError, match='Semente da construção'):
+        congelar_iniciais({INSTANCIA_TOY: citavel}, destino, seed_esperada=42)
+    assert not destino.exists()
+
+
+def test_rodadas_irace_reutilizam_conjunto_sem_regravar(tmp_path):
+    destino = tmp_path / 'campanha/construtivos'
+    primeiro = preparar_conjunto(destino)
+    antes = {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in destino.rglob('*.json')}
+    assert preparar_conjunto(destino) == primeiro
+    assert all((p.stat().st_mtime_ns, p.read_bytes()) == valor for p, valor in antes.items())
+    path = destino / 'toy_UFES/melhor.json'
+    path.write_bytes(path.read_bytes() + b'\n')
+    with pytest.raises(ValueError, match='Hash da inicial'):
+        preparar_conjunto(destino)
+
+
+@pytest.mark.parametrize('path,ignorado', [
+    ('outputs/campanhas/exemplo/construtivos/toy_UFES/melhor.json', False),
+    ('outputs/campanhas/exemplo/construtivos/manifesto.json', False),
+    ('outputs/pilotos/exemplo/construtivos/toy_UFES/melhor.json', False),
+    ('outputs/pilotos/exemplo/construtivos/manifesto.json', False),
+    ('outputs/campanhas/exemplo/fontes/timetable/cli.py', True),
+    ('outputs/campanhas/exemplo/logs/execucao.log', True),
+    ('outputs/campanhas/exemplo/rodada_01/irace.Rdata', True),
+    ('outputs/pilotos/exemplo/outputs/execucoes/toy_UFES/r.json', True),
+    ('outputs/testes/construtivo/atual/iniciais/toy_UFES/melhor.json', True),
+])
+def test_git_inclui_apenas_iniciais_citaveis(path, ignorado):
+    res = subprocess.run(['git', 'check-ignore', '-q', '--no-index', path], cwd=RAIZ)
+    assert res.returncode == (0 if ignorado else 1)

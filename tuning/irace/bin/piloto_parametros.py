@@ -31,6 +31,7 @@ from timetable.experiments.protocolo_irace import (
     carregar_protocolo, conferir_ambiente, parametros_protocolo,
 )
 from timetable.experiments.armazenamento import area_teste, nome_seguro
+from timetable.experiments.iniciais import congelar_iniciais
 
 TREINO = ("ALG_20232.txt", "VIX_20232.txt")
 CENARIO = "alns_reativo_740"
@@ -66,12 +67,17 @@ def preparar(args: argparse.Namespace) -> Path:
         entrada = RAIZ / "data/instances" / instancia
         inicial = Path(dir_iniciais) / Path(instancia).stem / "melhor.json"
         ctx = montar_contexto(entrada)
-        sol, origem = carregar_inicial(inicial, entrada, ctx)
+        sol, origem = carregar_inicial(inicial, entrada, ctx,
+                                      seed_esperada=protocolo.get("seed_construcao"))
         if not ctx.avaliador.avaliar(sol).hard_ok:
             raise ValueError(f"Inicial não factível: {inicial}")
         iniciais.append((instancia, inicial, origem["seed_construcao"]))
     destino = args.saida.resolve()
     destino.mkdir(parents=True, exist_ok=False)
+    conjunto = congelar_iniciais(
+        {RAIZ / "data/instances" / i: p for i, p, _ in iniciais},
+        destino / "construtivos", seed_esperada=protocolo.get("seed_construcao"),
+    )
     fontes = destino / "fontes"
     arquivos = set((RAIZ / "timetable").rglob("*.py"))
     arquivos.update((RAIZ / "tuning/irace").rglob("*.py"))
@@ -90,7 +96,6 @@ def preparar(args: argparse.Namespace) -> Path:
         seeds_construcao[instancia] = seed
         for origem, relativo in [
             (RAIZ / "data/instances" / instancia, Path("data/instances") / instancia),
-            (inicial, Path("iniciais") / Path(instancia).stem / "melhor.json"),
         ]:
             alvo = fontes / relativo
             alvo.parent.mkdir(parents=True, exist_ok=True)
@@ -98,7 +103,8 @@ def preparar(args: argparse.Namespace) -> Path:
             hashes[relativo.as_posix()] = sha256_arquivo(alvo)
     sementes = list(range(args.semente_base, args.semente_base + args.sementes))
     plano = {
-        "versao": 1, "cenario": args.cenario, "python": platform.python_version(),
+        "versao": 2, "cenario": args.cenario, "python": platform.python_version(),
+        "iniciais": conjunto["iniciais"],
         "pythonhashseed": os.environ["PYTHONHASHSEED"], "plataforma": platform.platform(),
         "comando_preparacao": subprocess.list2cmdline([sys.executable, *sys.argv]),
         "semente_configs": args.semente_configs, "sementes_alns": sementes,
@@ -130,6 +136,10 @@ def validar_plano(destino: Path) -> dict:
     for relativo, esperado in plano["hashes"].items():
         if sha256_arquivo(destino / "fontes" / relativo) != esperado:
             raise ValueError(f"Fonte congelada alterada: {relativo}")
+    for nome, esperado in plano.get("iniciais", {}).items():
+        path = destino / "construtivos" / nome / "melhor.json"
+        if sha256_arquivo(path) != esperado["sha256"]:
+            raise ValueError(f"Inicial congelada alterada: {path}")
     return plano
 
 
@@ -140,11 +150,17 @@ def worker(destino: Path, indice: int) -> int:
     plano = json.loads((destino / "plano.json").read_text(encoding="utf-8"))
     tarefa = plano["tarefas"][indice]
     entrada = RAIZ / "data/instances" / tarefa["instancia"]
+    nova = plano.get("versao", 1) >= 2
+    inicial = ((destino / "construtivos") if nova else RAIZ / "iniciais")
+    identidade = plano.get("iniciais", {}).get(entrada.stem, {})
     resultado = run_instance(
         caminho_instancia=entrada, run_id=f"{tarefa['config']}_seed{tarefa['seed']}",
         args=argparse.Namespace(), raiz=destino, seed_utilizada=tarefa["seed"],
         construtivos_a_executar=[], config=ExperimentConfig(
-            solucao_inicial=str(RAIZ / "iniciais" / entrada.stem / "melhor.json"),
+            solucao_inicial=str(inicial / entrada.stem / "melhor.json"),
+            seed_construcao_esperada=plano["sementes_construcao"][tarefa["instancia"]],
+            inicial_sha256_esperado=identidade.get("sha256"),
+            manifesto_iniciais_obrigatorio=nova,
             parametros_alns=plano["parametros_efetivos"][tarefa["config"]],
             perfil_pesos=carregar_perfil_pesos(RAIZ / "config/pesos_soft.toml"),
         ),

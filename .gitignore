@@ -208,3 +208,24 @@ outputs/results/comparacoes/
 outputs/results/diagnosticos/
 outputs/results/execucoes/
 !outputs/arquivo/migracao_20260910/
+
+# Citáveis: permitir somente iniciais e seu manifesto, mantendo os brutos ignorados.
+!outputs/campanhas/*/
+outputs/campanhas/*/*
+!outputs/campanhas/*/construtivos/
+outputs/campanhas/*/construtivos/*
+!outputs/campanhas/*/construtivos/*/
+outputs/campanhas/*/construtivos/*/*
+!outputs/campanhas/*/construtivos/*/melhor.json
+!outputs/campanhas/*/construtivos/manifesto.json
+!outputs/campanhas/historicas/*/
+!outputs/pilotos/
+outputs/pilotos/*
+!outputs/pilotos/*/
+outputs/pilotos/*/*
+!outputs/pilotos/*/construtivos/
+outputs/pilotos/*/construtivos/*
+!outputs/pilotos/*/construtivos/*/
+outputs/pilotos/*/construtivos/*/*
+!outputs/pilotos/*/construtivos/*/melhor.json
+!outputs/pilotos/*/construtivos/manifesto.json

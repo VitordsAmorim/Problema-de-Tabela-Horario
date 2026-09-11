@@ -37,6 +37,12 @@ from timetable.experiments.campanha import execucao_campanha
 INSTANCIAS = ["ALG_20232", "VIX_20232", "ALG_20241", "VIX_20241"]
 
 
+def entrada_instancia(nome):
+    base = RAIZ / "data/instances"
+    txt = base / (nome + ".txt")
+    return txt if txt.is_file() else base / (nome + ".ctt")
+
+
 def congelar(destino, args):
     fontes = sorted(
         set(
@@ -47,7 +53,7 @@ def congelar(destino, args):
             + [Path(__file__), RAIZ / "pyproject.toml", args.config]
         )
     )
-    fontes += [RAIZ / "data" / "instances" / (n + ".txt") for n in args.instancias]
+    fontes += [entrada_instancia(n) for n in args.instancias]
     fontes += [p for p in (RAIZ / "requirements-lock.txt",) if p.exists()]
     hashes = {}
     with ZipFile(destino / "fontes.zip", "x", compression=ZIP_DEFLATED) as arquivo:
@@ -98,7 +104,7 @@ def executar(tarefa):
             if profiler:
                 profiler.enable()
             resultado = run_instance(
-                caminho_instancia=RAIZ / "data" / "instances" / (nome + ".txt"),
+                caminho_instancia=entrada_instancia(nome),
                 run_id=run_id,
                 args=argparse.Namespace(elite=0.5),
                 raiz=destino,
@@ -106,6 +112,11 @@ def executar(tarefa):
                 construtivos_a_executar=list(CONSTRUTIVOS),
                 config=ExperimentConfig(
                     dir_construtivos=str(destino / "construtivos"),
+                    seed_construcao_esperada=42,
+                    inicial_sha256_esperado=json.loads(
+                        (destino / "manifesto.json").read_text(encoding="utf-8")
+                    )["iniciais"][nome]["sha256"],
+                    manifesto_iniciais_obrigatorio=True,
                     parametros_alns={
                         **params,
                         "iters": iters,
@@ -166,7 +177,8 @@ def main():
     ap.add_argument("--modo", choices=["perfil", "orcamentos"], required=True)
     ap.add_argument("--saida", type=Path, required=True)
     ap.add_argument("--config", type=Path, default=RAIZ / "config" / "experimento.toml")
-    ap.add_argument("--instancias", nargs="+", choices=INSTANCIAS, default=INSTANCIAS)
+    ap.add_argument("--instancias", nargs="+", choices=[*INSTANCIAS, "toy_UFES"],
+                    default=INSTANCIAS)
     ap.add_argument("--seeds", nargs="+", type=int, default=[42, 43, 44, 45, 46])
     ap.add_argument("--iters", nargs="+", type=int, default=[200, 740, 1500])
     ap.add_argument("--workers", type=int, default=4)
@@ -197,13 +209,20 @@ def _rodar(args, destino):
     os.environ["TIMETABLE_FONTES_ESTUDO"] = str(destino / "fontes")
     params = carregar_config_experimento(args.config)["parametros"]["alns"]
     for nome in args.instancias:
-        path = RAIZ / "data" / "instances" / (nome + ".txt")
+        path = entrada_instancia(nome)
         print(f"Preparando quatro construtivos: {nome}", flush=True)
         preparar_construtivos(
             montar_contexto(path, perfil_pesos=carregar_perfil_pesos(
                 destino / "fontes/config/pesos_soft.toml")),
             path, destino / "construtivos" / nome / "melhor.json", seed=42
         )
+    from timetable.experiments.iniciais import registrar_manifesto
+
+    conjunto = registrar_manifesto(destino / "construtivos")
+    path_manifesto = destino / "manifesto.json"
+    manifesto = json.loads(path_manifesto.read_text(encoding="utf-8"))
+    manifesto["iniciais"] = conjunto["iniciais"]
+    escrever_json(path_manifesto, manifesto)
     perfil = args.modo == "perfil"
     tarefas = [
         (str(destino), nome, seed, iters, inc, params, perfil)

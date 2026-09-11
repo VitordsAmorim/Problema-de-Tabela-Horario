@@ -37,6 +37,9 @@ class ExperimentConfig:
     perfil_pesos: dict | None = None
     diretorio_resultados: str | None = None
     construcao_exclusiva: bool = False
+    seed_construcao_esperada: int | None = None
+    inicial_sha256_esperado: str | None = None
+    manifesto_iniciais_obrigatorio: bool = False
 
 
 def run_instance(
@@ -91,7 +94,11 @@ def run_instance(
 
     # Falha explícita se o arquivo estiver ausente ou desatualizado. Não executa
     # construtivos implicitamente: o custo da construção é uma etapa separada.
-    sol, origem = carregar_inicial(inicial, caminho_instancia, ctx)
+    sol, origem = carregar_inicial(
+        inicial, caminho_instancia, ctx, seed_esperada=config.seed_construcao_esperada,
+        sha256_esperado=config.inicial_sha256_esperado,
+        manifesto_obrigatorio=config.manifesto_iniciais_obrigatorio,
+    )
     antes = estado_solucao(sol, ctx)
     params = copy.deepcopy(PARAMETROS_ALNS)
     params.update(config.parametros_alns)

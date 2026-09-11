@@ -3,7 +3,9 @@
 # python -m timetable.cli --etapa alns --seed 42
 [execucao]
 etapa = "alns"
-dir_construtivos = "outputs/construtivos/periodos_vagos_20260909"
+dir_construtivos = "outputs/campanhas/iniciais_producao_20260909/construtivos"
+seed_construcao = 42
+manifesto_iniciais_obrigatorio = true
 instancias = [
     "data/instances/ALG_20232.txt",
     "data/instances/ALG_20241.txt",

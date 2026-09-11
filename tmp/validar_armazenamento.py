@@ -14,7 +14,7 @@ with area_teste(raiz, 'regressao_armazenamento') as saida:
     cmd = [sys.executable, '-m', 'timetable.cli', 'data/instances/toy_UFES.ctt',
            '--config', str(config), '--etapa', 'alns', '--seed', '42',
            '--iters', '740', '--tempo-max-s', '2400', '--dir-construtivos',
-           'outputs/construtivos/periodos_vagos_20260909']
+           'outputs/campanhas/iniciais_producao_20260909/construtivos']
     for _ in range(2):
         subprocess.run(cmd, cwd=raiz, check=True)
     antes = json.loads((raiz / 'outputs/referencias/validacao_irace_740_20260910/outputs/execucoes/toy_UFES/antes.json').read_text(encoding='utf-8'))

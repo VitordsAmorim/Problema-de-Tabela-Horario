@@ -30,7 +30,7 @@ Use `--parallel 4` ao preparar para reduzir concorrência. O limite de tempo é
 verificado entre iterações; não é prazo rígido de parede.
 
 O preparo valida e copia as iniciais de `execucao.dir_construtivos` do TOML de
-produção, atualmente `outputs/construtivos/periodos_vagos_20260909`. Copia fontes,
+produção, atualmente `outputs/campanhas/iniciais_producao_20260909/construtivos`. Copia fontes,
 pesos, entradas e protocolo, grava hashes, plano, parâmetros efetivos e versões.
 O executor verifica os hashes e roda o código copiado, sem reconstruir iniciais.
 Python precisa ser 3.11.9, inclusive ao executar um plano já preparado.

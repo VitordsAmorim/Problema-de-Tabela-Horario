@@ -29,6 +29,8 @@ def main(argv=None):
         "--solucao-inicial", type=Path, help="Arquivo explícito, para uma instância."
     )
     parser.add_argument("--dir-construtivos", type=Path)
+    parser.add_argument("--seed-construcao", type=int,
+                        help="Semente esperada na inicial salva; independente da semente ALNS.")
     parser.add_argument("--excel", action="store_true",
                         help="Exporta Excel dentro da mesma área de saída do teste/campanha.")
     parser.add_argument(
@@ -84,13 +86,23 @@ def main(argv=None):
     if not dir_iniciais.is_absolute():
         dir_iniciais = raiz / dir_iniciais
     categoria = "construtivo" if etapa == "construir" else "alns"
+    seed_inicial = (args.seed_construcao if args.seed_construcao is not None
+                    else config["execucao"]["seed_construcao"])
     area = (area_preservada(RAIZ_SAIDAS, args.preservar) if args.preservar
             else area_teste(RAIZ_SAIDAS, categoria))
     from timetable.evaluation.pesos import carregar_perfil_pesos
     with area as destino:
         # Construção de teste nunca sobrescreve a inicial indicada pelo TOML de produção.
         if etapa == "construir" and not args.dir_construtivos:
-            dir_iniciais = destino / "iniciais"
+            dir_iniciais = destino / ("construtivos" if args.preservar else "iniciais")
+        if etapa == "alns" and args.preservar:
+            from timetable.experiments.iniciais import congelar_iniciais
+
+            entradas = [Path(p) if Path(p).is_absolute() else raiz / p for p in paths]
+            fontes = {p: args.solucao_inicial or dir_iniciais / p.stem / "melhor.json"
+                      for p in entradas}
+            dir_iniciais = destino / "construtivos"
+            congelar_iniciais(fontes, dir_iniciais, seed_esperada=seed_inicial)
         run_id = gerar_run_id(args.seed) if args.preservar else "ultimo"
         for path in paths:
             instancia = Path(path)
@@ -98,7 +110,7 @@ def main(argv=None):
                 instancia = raiz / instancia
             inicial_teste = (RAIZ_SAIDAS / "outputs/testes/construtivo/atual/iniciais"
                              / instancia.stem / "melhor.json")
-            inicial = args.solucao_inicial
+            inicial = None if args.preservar else args.solucao_inicial
             if (etapa == "alns" and not args.preservar and not args.dir_construtivos
                     and not inicial and inicial_teste.exists()):
                 inicial = inicial_teste
@@ -109,6 +121,10 @@ def main(argv=None):
                 solucao_inicial=str(inicial) if inicial else None,
                 diretorio_resultados=str(destino / "resultados"),
                 construcao_exclusiva=True,
+                seed_construcao_esperada=seed_inicial,
+                manifesto_iniciais_obrigatorio=(bool(args.preservar) or (
+                    config["execucao"]["manifesto_iniciais_obrigatorio"]
+                    and not inicial and not args.dir_construtivos)),
             )
             resultado = run_instance(
                 caminho_instancia=instancia, run_id=run_id, args=args, raiz=raiz,
@@ -125,6 +141,10 @@ def main(argv=None):
             if not args.preservar and etapa == "alns":
                 if not resultado["orcamento"]["orcamento_completo"]:
                     raise RuntimeError("Teste truncado; última execução completa preservada.")
+        if args.preservar and etapa == "construir" and not args.dir_construtivos:
+            from timetable.experiments.iniciais import registrar_manifesto
+
+            registrar_manifesto(dir_iniciais)
     final = (destino if args.preservar
              else RAIZ_SAIDAS / "outputs/testes" / categoria / "atual")
     print(f"Saída {'preservada' if args.preservar else 'substituível'}: {final}")

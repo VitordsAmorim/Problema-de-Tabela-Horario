@@ -111,13 +111,21 @@ def restaurar_solucao(payload, ctx):
     return sol
 
 
-def carregar_inicial(path, caminho_instancia, ctx):
+def carregar_inicial(path, caminho_instancia, ctx, *, seed_esperada=None, sha256_esperado=None,
+                     manifesto_obrigatorio=False):
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(
-            f"Solução inicial ausente: {path}. Execute primeiro --etapa construir."
+            f"Solução inicial ausente: {path}. Copie uma inicial compatível ou prepare "
+            f"uma nova com --etapa construir --dir-construtivos \"{path.parent.parent}\"."
         )
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    from timetable.experiments.iniciais import conferir_identidade
+
+    dados = path.read_bytes()
+    conferir_identidade(path, dados, seed_esperada=seed_esperada,
+                       sha256_esperado=sha256_esperado,
+                       manifesto_obrigatorio=manifesto_obrigatorio)
+    payload = json.loads(dados)
     if payload.get("tipo") != "melhor_construtivo" or payload.get("versao") != VERSAO_FORMATO:
         raise ValueError("Formato de solução inicial incompatível; gere novamente os construtivos.")
     if payload.get("instancia_sha256") != sha256_arquivo(caminho_instancia):
@@ -154,13 +162,17 @@ def diretorio_iniciais_padrao():
 def carregar_inicial_padrao(caminho_instancia, ctx):
     """Mesmo arquivo inicial para perfilamento, ablação, confronto e produção."""
     from timetable.experiments.construcao import caminho_inicial
+    from timetable.experiments.config_io import carregar_config_experimento
 
     raiz = Path(__file__).resolve().parents[2]
+    config = carregar_config_experimento(raiz / "config/experimento.toml")["execucao"]
     instancia = Path(caminho_instancia)
     if not instancia.is_absolute():
         instancia = raiz / instancia
     return carregar_inicial(
-        caminho_inicial(raiz, instancia, diretorio_iniciais_padrao()), instancia, ctx
+        caminho_inicial(raiz, instancia, diretorio_iniciais_padrao()), instancia, ctx,
+        seed_esperada=config["seed_construcao"],
+        manifesto_obrigatorio=config["manifesto_iniciais_obrigatorio"],
     )
 
 

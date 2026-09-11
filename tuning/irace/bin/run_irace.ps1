@@ -277,6 +277,12 @@ if ($Campanha) {
 if (Test-Path -LiteralPath $execDir) { throw "Rodada preservada já existe: $execDir" }
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $execDir) | Out-Null
 New-Item -ItemType Directory -Path $execDir | Out-Null
+$baseIniciais = if ($Campanha) { Split-Path -Parent $execDir } else { $execDir }
+$dirIniciais = Join-Path $baseIniciais "construtivos"
+$shaIniciais = & $env:TT_PYTHON -m timetable.experiments.iniciais --destino $dirIniciais
+if ($LASTEXITCODE -ne 0) { throw "Não foi possível congelar/conferir as iniciais da campanha." }
+$env:TT_IRACE_INICIAIS_MANIFESTO = (Resolve-Path (Join-Path $dirIniciais "manifesto.json")).Path
+$env:TT_IRACE_INICIAIS_SHA256 = [string]$shaIniciais
 
 if ($arquivoRecuperacao -eq "" -and $Recuperar) {
     $arquivoRecuperacao = Join-Path $execDir "irace_recuperacao.Rdata"
@@ -302,10 +308,10 @@ $sujos    = (& git status --porcelain 2>$null | Measure-Object -Line).Lines
 $pyVer    = (& $env:TT_PYTHON --version 2>&1)
 $iraceVer = (& $Rscript -e "cat(as.character(packageVersion('irace')))" 2>&1 | Select-Object -Last 1)
 $rVer     = (& $Rscript -e "cat(as.character(getRversion()))" 2>&1 | Select-Object -Last 1)
-$dirIniciais = (& $env:TT_PYTHON -c "from timetable.experiments.artefatos import diretorio_iniciais_padrao; print(diretorio_iniciais_padrao())")
-if ($LASTEXITCODE -ne 0) { throw "Não foi possível resolver o diretório de iniciais." }
 
 $manifesto = @(
+    "iniciais_manifesto = $($env:TT_IRACE_INICIAIS_MANIFESTO)"
+    "iniciais_sha256    = $($env:TT_IRACE_INICIAIS_SHA256)"
     "perfil_pesos       = $($env:TT_IRACE_PESOS_SOFT)"
     "pesos_sha256       = $($env:TT_IRACE_PESOS_SHA256)"
     "cenario            = $Cenario"

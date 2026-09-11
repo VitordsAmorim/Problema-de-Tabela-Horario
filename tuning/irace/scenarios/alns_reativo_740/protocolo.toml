@@ -1,6 +1,7 @@
 versao = 1
 python = "3.11.9"
 pythonhashseed = "0"
+seed_construcao = 42
 iters = 740
 tempo_max_s = 2400
 

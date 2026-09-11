@@ -9,6 +9,64 @@ relevantes para a dissertação (PPGI/UFES).
 
 ---
 
+## 10/09/2026 — Iniciais descartáveis e citáveis, com identidade e versionamento
+
+Novas construções citáveis da CLI e dos scripts usam `construtivos/<instancia>/melhor.json`
+e um manifesto com SHA-256 e semente da construção. O modo descartável continua
+substituindo a área de testes. A execução ALNS preservada copia sua inicial uma
+única vez. Os pilotos novos usam plano versão 2; planos históricos são mantidos.
+Os estudos fatorial e de orçamento passaram a conferir explicitamente a identidade
+da inicial, separada da semente ALNS. O estudo de orçamento aceita Toy por opção
+explícita para verificar o fluxo, sem alterar as instâncias padrão do protocolo.
+
+As cinco iniciais de produção, 1,61 MiB, foram copiadas byte a byte para
+`outputs/campanhas/iniciais_producao_20260909/construtivos`, sem recalcular construções.
+O TOML aponta para esse conjunto, exige manifesto e semente 42. Hash ou semente
+divergente impedem a busca. A CLI aceita `--seed-construcao` como expectativa da
+inicial, independente de `--seed` do ALNS. A preparação da segunda máquina continua
+validando arquivos existentes e detecta os dois caminhos históricos para reaproveitamento.
+
+As regras do Git incluem somente iniciais e seus manifestos nos novos conjuntos
+citáveis e preservam bytes via `-text`; resultados brutos e testes permanecem
+ignorados. As rodadas nomeadas do irace compartilham um conjunto de iniciais:
+na primeira ele é congelado, nas demais é conferido sem regravar. Cada rodada
+registra o hash do manifesto, conferido pelo target antes de carregar a inicial.
+O código/ambiente ainda deve ser congelado na preparação da campanha final.
+
+Validação: 600 testes aprovados. Verificações reais: piloto Toy (2 avaliações),
+fatorial Toy (base + um par, semente ALNS 99, construção 42) com fechamento validado,
+estudo de orçamento Toy e irace --check. Duas execuções Toy de 740 iterações
+reproduziram solução, componentes e trajetória da referência: FO 40→35, onze aulas
+alteradas, factibilidade e orçamento completos; tempos de aproximadamente 2,9 e
+3,1 s, sem inferência de desempenho. O piloto histórico mantém 120 resultados e
+109 fontes conferidas; as cinco iniciais versionáveis são idênticas às originais.
+O PowerShell de somente verificação passou no novo caminho. Comandos e limites
+em `docs/INICIAIS_CITAVEIS.md`.
+
+## 10/09/2026 — Correção da preparação de iniciais na segunda máquina
+
+O diagnóstico externo identificou uma regressão real: o preparador chamava a CLI
+sem destino explícito, que passou a escrever na área de testes, e depois tentava
+ler a inicial no diretório científico do TOML. A chamada agora informa o TOML,
+`--dir-construtivos` e os quatro construtivos, mantendo a semente 42.
+
+O modo `True` continua somente verificação. `False --origem-iniciais` valida e
+copia as iniciais ausentes sem reconstruir, alterar bytes ou sobrescrever arquivos.
+O caminho antigo de produção é detectado antes de construir; a mensagem orienta
+o reaproveitamento. Fontes e iniciais existentes são verificadas antes de qualquer
+gravação. A opção também está disponível no PowerShell como `-OrigemIniciais`.
+O carregador passou a orientar o destino explícito quando uma inicial está ausente.
+
+Validação: 28 testes pertinentes aprovados, incluindo oito casos novos com Toy,
+cópia byte a byte, detecção do layout antigo e proteção de iniciais incompatíveis.
+O PowerShell `-SomenteVerificar` passou com Python 3.11.9, R 4.6.1 e irace 4.4.3,
+lock conferido e as cinco iniciais válidas. Duas execuções Toy a 740 iterações
+reproduziram solução, avaliação por componente e trajetória da referência:
+FO 40→35, onze aulas alteradas, factibilidade e orçamento completo; ALNS em cerca
+de 2,4 e 3,6 s, sem inferência de desempenho. Nenhuma inicial científica foi refeita.
+O estado físico do segundo computador depende do relato recebido; os testes foram
+executados no computador de desenvolvimento e em diretórios temporários isolados.
+
 ## 10/09/2026 — Migração dos resultados existentes para sete categorias
 
 Para reduzir pastas soltas sem refazer experimentos, 20 conjuntos foram movidos

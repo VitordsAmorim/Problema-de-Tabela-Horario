@@ -1,17 +1,36 @@
 # Preparar o segundo computador para a campanha
 
 Versão de produção: períodos vagos entre aulas do professor, peso 50.
-Use o mesmo commit nos dois computadores. Os resultados brutos e iniciais não
-entram no commit; serão gerados no clone de execução.
+Use o mesmo commit nos dois computadores. As iniciais citáveis vigentes e seu
+manifesto agora entram no Git; resultados brutos continuam separados.
+Veja a [política das iniciais citáveis](INICIAIS_CITAVEIS.md).
 
 Após a migração de 10/09/2026, o piloto existente fica em
 `outputs/pilotos/irace_740_20260910` e as iniciais vigentes em
-`outputs/construtivos/periodos_vagos_20260909`. Para continuar esse piloto, copiar
-essas pastas completas preservando os bytes e conferir a compatibilidade, sem
-regenerar as iniciais que integram o plano congelado. `git pull` sozinho não
-transfere os dados ignorados pelo Git. O script de migração do primeiro computador
+`outputs/campanhas/iniciais_producao_20260909/construtivos`. Para continuar esse piloto, copiar
+o piloto completo preservando os bytes e conferir a compatibilidade, sem
+regenerar as iniciais que integram o plano congelado. `git pull` transfere o conjunto
+citável de produção depois do commit, mas não os resultados ignorados do piloto.
+O script de migração do primeiro computador
 pressupõe o inventário antigo completo; não aplicá-lo a um clone sem esses dados.
 Veja o [índice da migração](MIGRACAO_OUTPUTS_20260910.md).
+
+Se a segunda máquina ainda tiver as cinco iniciais no caminho antigo, reaproveitar
+os arquivos. Com o ambiente já instalado, na raiz e após atualizar o código:
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe scripts/verificar_iniciais_preparacao.py False --origem-iniciais outputs/construtivos_periodos_vagos_20260909
+.\.venv\Scripts\python.exe scripts/verificar_iniciais_preparacao.py True
+```
+
+O primeiro comando confere o lock, valida as origens e copia somente iniciais
+ausentes para o destino do TOML. Preserva os bytes, a pasta antiga e quaisquer
+iniciais existentes. Fonte ausente/incompatível interrompe a preparação; não há
+reconstrução como alternativa à cópia. `True` apenas verifica, sem criar pastas.
+Sem `--origem-iniciais`, `False` detecta o caminho antigo e orienta a reutilização,
+em vez de executar os construtivos novamente.
 
 ## 1. Atualizar o clone
 
@@ -50,6 +69,7 @@ O script:
 - verifica as versões de todas as dependências Python fixadas e `pip check`;
 - fixa `PYTHONHASHSEED=0` e `PYTHONUTF8=1`;
 - gera os quatro construtivos com semente 42 somente nas instâncias sem inicial;
+- passa explicitamente o destino do TOML à CLI, sem gravar iniciais na área de testes;
 - valida as iniciais existentes contra instância, modelo, pesos e certificado;
 - executa a suíte de testes e imprime o commit utilizado.
 
@@ -64,7 +84,11 @@ Para conferir uma preparação já concluída, sem instalar, construir ou testar
 .\scripts\preparar_segundo_computador.ps1 -SomenteVerificar
 ```
 
-As iniciais ficam em `outputs/construtivos/periodos_vagos_20260909`:
+Na preparação completa, `-OrigemIniciais outputs/construtivos_periodos_vagos_20260909`
+reaproveita as iniciais antigas. Essa opção não pode ser combinada com
+`-SomenteVerificar`, pois copiar arquivos é uma operação de preparação.
+
+As iniciais ficam em `outputs/campanhas/iniciais_producao_20260909/construtivos`:
 
 | Instância | FO de referência (semente 42) |
 |---|---:|
@@ -75,22 +99,23 @@ As iniciais ficam em `outputs/construtivos/periodos_vagos_20260909`:
 | toy_UFES | 40 |
 
 Esses valores servem à conferência; igualdade da FO não prova igualdade da grade.
-Prefira regerar no clone: as assinaturas usam bytes dos fontes e entradas, e uma
-conversão LF/CRLF pelo Git pode tornar uma inicial copiada incompatível.
+Ausência no caminho configurado não implica reconstrução: primeiro localizar e
+validar a inicial existente. Divergência de hash exige conferir commit, ambiente,
+bytes das fontes/entradas, pesos e protocolo. Reconstruir somente para um novo
+conjunto experimental, se não houver inicial compatível disponível; não substituir
+uma inicial de campanha congelada. Falha de factibilidade ou da avaliação exige
+investigação, não uma reconstrução automática que oculte o problema.
 
 ## 3. Conferir a integração com o irace
 
 ```powershell
-.\tuning\irace\bin\run_irace.ps1 -Cenario alns_proposto -Iters 2 -Check
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Iters 2 -Check
 ```
 
-Exigir `Check successful`. Este check executa três avaliações curtas; não inicia
-a campanha de 2400 avaliações nem mede a duração da campanha completa.
-O modo `-Check` atual usa o paralelismo do cenário, mesmo com `-Parallel` informado.
-
-Esta preparação não altera o cenário: ele ainda avalia elites nas instâncias de
-teste. Antes da sintonia exclusivamente em treino, resolver esse ajuste de protocolo
-e sincronizar o respectivo commit. Não iniciar a campanha por este documento.
+Exigir `Check successful`. Este check executa avaliações curtas; não inicia
+a campanha completa nem mede sua duração. `-Parallel` permite informar o paralelismo.
+O cenário `alns_reativo_740` é o protocolo de dez parâmetros com treino separado;
+a preparação não autoriza nem inicia a campanha final.
 
 Durante a campanha, não alterar nem atualizar o clone de execução. O lançador
 congela pesos, mas continua lendo código, entradas e iniciais desse clone.

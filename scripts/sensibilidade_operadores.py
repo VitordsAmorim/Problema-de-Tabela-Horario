@@ -56,6 +56,8 @@ class Tarefa:
     overrides: dict
     inicial: str = ""
     saida: str = ""
+    seed_construcao: int | None = None
+    inicial_sha256: str | None = None
 
 
 def portfolio(params, chave, catalogo):
@@ -106,7 +108,9 @@ def executar(t):
                 caminho_instancia=RAIZ / t.instancia, run_id=run_id,
                 args=argparse.Namespace(elite=0.5), raiz=Path(t.saida),
                 seed_utilizada=t.semente, construtivos_a_executar=[],
-                config=ExperimentConfig(solucao_inicial=t.inicial,
+                config=ExperimentConfig(solucao_inicial=str(Path(t.saida) / t.inicial),
+                                        seed_construcao_esperada=t.seed_construcao,
+                                        inicial_sha256_esperado=t.inicial_sha256,
                                         parametros_alns=_params_da_tarefa(t)),
             )
     av = r["depois"]["avaliacao"]
@@ -143,7 +147,7 @@ def rodar_campanha(manifesto):
 def _rodar_campanha(manifesto):
     m = json.loads(Path(manifesto).read_text(encoding="utf-8"))
     destino = Path(manifesto).parent
-    tarefas = [Tarefa(**t) for t in m["tarefas"]]
+    tarefas = [Tarefa(**{**t, "saida": str(destino)}) for t in m["tarefas"]]
     linhas = []
     inicio = time.perf_counter()
     with ProcessPoolExecutor(max_workers=m["processos"]) as pool:
@@ -192,6 +196,12 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
                          "seed_construcao": origem["seed_construcao"]}
     # Nunca reutilizar uma campanha ou sobrescrever iniciais usadas por outra.
     destino.mkdir(parents=True, exist_ok=False)
+    from timetable.experiments.iniciais import congelar_iniciais
+
+    conjunto = congelar_iniciais(
+        {RAIZ / inst: Path(origem["arquivo"]) for inst, origem in origens.items()},
+        destino / "construtivos", seed_esperada=config["execucao"]["seed_construcao"],
+    )
     (destino / "logs").mkdir()
     fontes = destino / "fontes"
     paths = sorted(set((RAIZ / "timetable").rglob("*.py")) |
@@ -205,17 +215,15 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
             relativo = p.relative_to(RAIZ).as_posix()
             hashes[relativo] = sha256_arquivo(p)
             z.write(p, relativo)
-        for inst, origem in origens.items():
-            relativo = f"iniciais/{Path(inst).stem}/melhor.json"
-            hashes[relativo] = origem["sha256"]
-            z.write(origem["arquivo"], relativo)
     with ZipFile(destino / "fontes.zip") as z:
         z.extractall(fontes)
     registros = []
     for t in tarefas:
         d = asdict(t)
-        d.update(inicial=str(fontes / "iniciais" / Path(t.instancia).stem / "melhor.json"),
-                 saida=str(destino))
+        identidade = conjunto["iniciais"][Path(t.instancia).stem]
+        d.update(inicial=f"construtivos/{Path(t.instancia).stem}/melhor.json",
+                 seed_construcao=identidade["seed_construcao"],
+                 inicial_sha256=identidade["sha256"], saida=str(destino))
         registros.append(d)
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=RAIZ, text=True).strip()
@@ -286,8 +294,8 @@ def main(argv=None):
         iters = args.iters if args.iters is not None else config["parametros"]["alns"]["iters"]
         if iters < 1:
             p.error("iters deve ser positivo.")
-        args.saida = args.saida or RAIZ / "outputs" / "analises" / "sensibilidade" / (
-            f"{datetime.now():%Y%m%d_%H%M%S_%f}_{args.modo}"
+        args.saida = args.saida or RAIZ / "outputs" / "campanhas" / (
+            f"fatorial_{datetime.now():%Y%m%d_%H%M%S_%f}_{args.modo}"
         )
         destino = preparar_campanha(args, config, instancias, sementes, iters, args.tempo_max_s)
     except (ValueError, OSError) as exc:

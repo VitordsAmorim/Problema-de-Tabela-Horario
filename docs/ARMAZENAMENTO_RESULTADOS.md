@@ -3,6 +3,7 @@
 Política aprovada em 10/09/2026: sobrescrita por padrão nos testes rápidos;
 preservação explícita nos pilotos relevantes e nas campanhas científicas.
 O solver, as sementes, os pesos e a função objetivo não mudam por essa escolha.
+Construtivos novos seguem [duas categorias e uma convenção citável](INICIAIS_CITAVEIS.md).
 
 ```text
 outputs/
@@ -15,13 +16,15 @@ outputs/
     <categoria>/falha/                        # somente a última tentativa falha
   pilotos/<nome>/                             # preservado, nome exclusivo
   campanhas/<nome>/                          # execução CLI preservada
+    construtivos/<instancia>/melhor.json
+    construtivos/manifesto.json
   campanhas/<campanha_irace>/rodada_01/       # rodada irace preservada
   campanhas/<campanha_irace>/rodada_02/
 ```
 
 As saídas anteriores foram migradas em 10/09/2026, com conferência por SHA-256.
 O piloto completo de 120 avaliações está em `outputs/pilotos/irace_740_20260910`;
-as iniciais vigentes estão em `outputs/construtivos/periodos_vagos_20260909`.
+as iniciais vigentes estão em `outputs/campanhas/iniciais_producao_20260909/construtivos`.
 Consulte [o índice da migração](MIGRACAO_OUTPUTS_20260910.md) para localizar históricos
 e arquivos compactados. Registros congelados conservam seus caminhos originais.
 
@@ -73,7 +76,7 @@ Ambientes virtuais ficam na `.venv` da raiz; dependências nunca em `outputs/`.
 
 ```powershell
 # Registro CLI preservado; informar a inicial científica explicitamente
-.\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --iters 740 --preservar comparacao_01 --solucao-inicial outputs/construtivos/periodos_vagos_20260909/toy_UFES/melhor.json
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --iters 740 --preservar comparacao_01 --solucao-inicial outputs/campanhas/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json
 
 # Preparar piloto novo, sem executá-lo; o nome não pode existir
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --nome piloto_02 --preparar
@@ -82,7 +85,7 @@ Ambientes virtuais ficam na `.venv` da raiz; dependências nunca em `outputs/`.
 
 `--saida` continua aceito para pilotos e estudos existentes. O piloto congela
 código, pesos, protocolo, dados e iniciais, uma vez por plano. O modo CLI
-`--preservar` conserva o registro e seus metadados; não substitui o congelamento
+`--preservar` conserva o registro, as iniciais e seus metadados; não substitui o congelamento
 completo realizado pelos scripts de campanhas. Não promover automaticamente um
 ensaio descartável a evidência definitiva. Para um piloto relevante, preparar
 um plano com nome próprio desde o início.
@@ -96,8 +99,11 @@ Depois de aprovar os domínios e o protocolo, cada rodada pode ser organizada as
 ```
 
 Repetir para as rodadas 2 a 10, com sementes distintas do configurador, quando
-a campanha final for autorizada. Uma pasta de rodada existente é erro; não é
-sobrescrita. Para retomada de rodada nomeada, indicar o caminho em `-Recuperar`
+a campanha final for autorizada. As rodadas compartilham `construtivos/` na pasta
+da campanha e verificam sua identidade antes de executar.
+
+Uma pasta de rodada existente é erro; não é sobrescrita. Para retomada de rodada
+nomeada, indicar o caminho em `-Recuperar`
 e uma nova pasta de destino. `-Recuperar auto` busca `outputs/campanhas/irace/<cenario>`.
 Sem `-Campanha`, o launcher cria uma pasta com carimbo de tempo nessa mesma área.
 Campanhas anteriores à migração estão no ZIP histórico de tuning; para retomá-las,

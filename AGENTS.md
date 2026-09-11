@@ -85,6 +85,10 @@ Na migração autorizada de 10/09/2026, históricos foram compactados e as pasta
 originais retiradas somente após conferir todos os SHA-256. Consultar
 `docs/MIGRACAO_OUTPUTS_20260910.md` e o manifesto antes de procurar caminhos antigos.
 Não editar fontes/planos congelados para atualizar caminhos; corrigir os consumidores.
+Construtivos citáveis novos usam `<campanha>/construtivos/<instancia>/melhor.json`
+e `construtivos/manifesto.json`, versionáveis no Git. Descartáveis ficam em testes.
+Produção aponta para `outputs/campanhas/iniciais_producao_20260909/construtivos`.
+Preservar bytes, conferir manifesto e separar a semente da construção da seed ALNS.
 Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.
 Usar `.venv` na raiz. Para testes genéricos, usar `scripts/teste_rapido.py` e `{saida}`.
 

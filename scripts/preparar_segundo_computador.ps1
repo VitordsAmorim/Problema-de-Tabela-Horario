@@ -3,11 +3,15 @@
 param(
     [string] $PythonExe = "",
     [string] $RscriptExe = "",
-    [switch] $SomenteVerificar
+    [switch] $SomenteVerificar,
+    [string] $OrigemIniciais = ""
 )
 $ErrorActionPreference = "Stop"
 $raizProjeto = Split-Path -Parent $PSScriptRoot
 Set-Location $raizProjeto
+if ($SomenteVerificar -and $OrigemIniciais) {
+    throw 'SomenteVerificar nao copia arquivos. Use OrigemIniciais sem esse switch.'
+}
 
 function Invoke-Checked([string] $Exe, [string[]] $Argumentos) {
     & $Exe @Argumentos
@@ -61,7 +65,9 @@ $env:TT_RSCRIPT = (Resolve-Path $RscriptExe).Path
 
 # Conferir tambem as versoes de todas as dependencias do lock.
 
-Invoke-Checked $venvPython @((Join-Path $PSScriptRoot "verificar_iniciais_preparacao.py"), [string][bool]$SomenteVerificar)
+$argsIniciais = @((Join-Path $PSScriptRoot "verificar_iniciais_preparacao.py"), [string][bool]$SomenteVerificar)
+if ($OrigemIniciais) { $argsIniciais += @("--origem-iniciais", $OrigemIniciais) }
+Invoke-Checked $venvPython $argsIniciais
 if (-not $SomenteVerificar) {
     Invoke-Checked $venvPython @("-m", "pytest", "-q")
 }
