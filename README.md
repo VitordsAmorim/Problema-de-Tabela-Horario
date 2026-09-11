@@ -5,7 +5,7 @@
 > optativas=100 e sobrecarga=1000. Os TXT/CTT contêm registros informativos.
 > Perfil ausente/incompleto/duplicado/inválido é erro. Iniciais da política
 > anterior não são reutilizáveis; o diretório atual é
-> `outputs/construtivos_avaliacao_20260909`.
+> `outputs/construtivos_periodos_vagos_20260909`.
 > Ver [migração e pendências](docs/PESOS_UNIFICADOS_20260908.md).
 
 Projeto de dissertação com construção de soluções e ALNS com seleção reativa.
@@ -36,6 +36,11 @@ Em outra máquina, ou para recriar a `.venv` do zero, veja
 [como descobrir o interpretador e o passo a passo](docs/EXECUCAO_WINDOWS.md#instalação).
 
 ## Executar
+
+Por padrão, a CLI faz um **teste com saída substituível** em `outputs/testes/`.
+Repetições não criam pastas por data. Para conservar uma execução, use
+`--preservar NOME`; para pilotos, use `--nome NOME`. O piloto de 120 avaliações
+já existente continua preservado. [Política e comandos](docs/ARMAZENAMENTO_RESULTADOS.md).
 
 No ambiente Python do projeto, a partir da raiz:
 
@@ -75,11 +80,11 @@ são revalidadas, reunidas em `outputs/arquivo/<campanha>.zip` e resumidas em
 sem exclusão definitiva. Repetir o fechamento não cria cópias extras.
 Veja [comandos, retenção e limites](docs/FECHAMENTO_CAMPANHAS.md).
 
-- `outputs/construtivos_avaliacao_20260909/<instância>/melhor.json`: inicial escolhida, solução
-  completa, resumos dos quatro métodos, semente, pesos e assinaturas da instância
-  e do código. Reexecutar a etapa construir atualiza esse arquivo.
-- `outputs/execucoes/<instância>/<run_id>.json`: **um registro por rodada ALNS**,
-  sem sobrescrever rodadas anteriores.
+- `outputs/testes/construtivo/atual/iniciais/<instância>/melhor.json`: última construção
+  de teste. A construção padrão não altera as iniciais científicas.
+- `outputs/testes/alns/atual/resultados/<instância>/ultimo.json`: último teste ALNS.
+- `outputs/campanhas/<nome>/resultados/`: registros CLI com `--preservar NOME`.
+  Os scripts científicos continuam preservando cada rodada e seu formato canônico.
 
 O registro contém `antes`, `depois`, `comparacao`, configuração efetiva e
 trajetória. A comparação informa FO, redução por componente, penalidades puras,

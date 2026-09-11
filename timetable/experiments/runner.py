@@ -35,6 +35,8 @@ class ExperimentConfig:
     dir_construtivos: str | None = None
     solucao_inicial: str | None = None
     perfil_pesos: dict | None = None
+    diretorio_resultados: str | None = None
+    construcao_exclusiva: bool = False
 
 
 def run_instance(
@@ -58,6 +60,8 @@ def run_instance(
         else caminho_inicial(raiz, caminho_instancia, config.dir_construtivos)
     )
     if config.etapa == "construir":
+        if config.construcao_exclusiva and inicial.exists():
+            raise FileExistsError(f"Inicial preservada já existe: {inicial}")
 
         def progresso_construcao(nome, avaliacao):
             print(
@@ -76,6 +80,7 @@ def run_instance(
             construtivos=construtivos_a_executar,
             explosao=config.parametros_explosao,
             progresso=progresso_construcao,
+            exclusivo=config.construcao_exclusiva,
         )
         av = payload["melhor"]["avaliacao"]
         print(
@@ -94,9 +99,9 @@ def run_instance(
         raise ValueError("A seleção de produção é exclusivamente reativa.")
     if not re.fullmatch(r"[\w.-]+", run_id):
         raise ValueError("run_id inválido")
-    destino = (
-        Path(raiz) / "outputs" / "execucoes" / Path(caminho_instancia).stem / (run_id + ".json")
-    )
+    pasta_resultados = (Path(config.diretorio_resultados) if config.diretorio_resultados
+                        else Path(raiz) / "outputs/execucoes")
+    destino = pasta_resultados / Path(caminho_instancia).stem / (run_id + ".json")
     if destino.exists():
         raise FileExistsError(f"Registro já existe, use outro run_id: {destino}")
     t_alns = time.perf_counter()

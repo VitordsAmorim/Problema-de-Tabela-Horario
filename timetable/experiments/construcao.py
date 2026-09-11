@@ -38,6 +38,7 @@ def preparar_construtivos(
     construtivos=CONSTRUTIVOS,
     explosao=None,
     progresso=None,
+    exclusivo=False,
 ):
     if not 0 < elite <= 1:
         raise ValueError("elite deve estar em (0,1]")
@@ -97,5 +98,5 @@ def preparar_construtivos(
         "resultados_construtivos": resultados,
         "melhor": estados[melhor_nome],
     }
-    escrever_json(destino, payload)
+    escrever_json(destino, payload, exclusivo=exclusivo)
     return payload

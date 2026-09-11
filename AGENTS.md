@@ -76,6 +76,13 @@ Seguir o estilo existente: snake_case, anotações de tipo e linhas de até
 100 caracteres. Preferir checagens e avaliações canônicas a duplicações.
 Preservar trabalhos existentes. Mover arquivos retirados para `legacy/`
 ou `to_delete/`, em vez de apagá-los definitivamente.
+Exceção autorizada em 10/09/2026: testes rápidos usam `outputs/testes/`, com
+sobrescrita por padrão. Apenas slots identificados pelo gerenciador de armazenamento
+podem ser substituídos/excluídos, sem gerar quarentenas sucessivas. Preservar a última
+execução concluída até a nova terminar; conservar somente a última falha.
+Pilotos relevantes, campanhas, baselines e iniciais científicas continuam preservados.
+Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.
+Usar `.venv` na raiz. Para testes genéricos, usar `scripts/teste_rapido.py` e `{saida}`.
 
 ## Pesos
 Fonte operacional obrigatória: config/pesos_soft.toml, seis nomes explícitos.

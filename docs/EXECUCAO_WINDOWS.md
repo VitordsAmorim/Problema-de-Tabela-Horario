@@ -19,16 +19,16 @@ Análise FO. Os JSONs continuam sendo os registros canônicos da execução.
 ```powershell
 $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
-$pasta = "outputs/avaliacao_manual_$(Get-Date -Format yyyyMMdd_HHmmss)"
-
-python -m timetable.cli --etapa construir --seed 42 --construtivos guloso_restricao_mrv_lcv,aleatorio,fo_gulosa_cpp,fo_elite --dir-construtivos "$pasta/iniciais"
+python -m timetable.cli --etapa construir --seed 42
 
 if ($LASTEXITCODE -eq 0) {
-    python -m timetable.cli --etapa alns --seed 42 --iters 740 --dir-construtivos "$pasta/iniciais" --dir-excel "$pasta/excel"
-    if ($LASTEXITCODE -eq 0) { Invoke-Item "$pasta/excel" }
+    python -m timetable.cli --etapa alns --seed 42 --iters 740 --excel
+    if ($LASTEXITCODE -eq 0) { Invoke-Item "outputs/testes/alns/atual/excel" }
 }
 ```
 
+O bloco reutiliza as áreas de teste; para preservar uma avaliação, use
+`--preservar NOME`. Veja [armazenamento por finalidade](ARMAZENAMENTO_RESULTADOS.md).
 `--dir-excel` só é aceito em `--etapa alns`. Uma planilha existente no destino
 é rejeitada antes de iniciar a busca. A planilha representa a mesma solução
 `depois` do JSON e é revalidada antes de exportar. Caso a execução seja

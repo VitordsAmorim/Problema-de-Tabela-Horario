@@ -80,6 +80,9 @@ param(
     # veio da maquina principal. Use algo curto: -Rotulo exp.
     [string] $Rotulo = "",
     [switch] $Check,
+    [string] $Campanha = "",
+    [ValidateRange(1, 999)] [int] $Rodada = 1,
+    [ValidateRange(0, 2147483647)] [int] $Seed = 0,
     # RETOMADA de uma campanha interrompida. Recebe o execDir da corrida morta,
     # ou "auto" para pegar a mais recente do cenario que tenha irace.Rdata.
     # A opcao do irace e `--recovery-file`, e ela recebe o LOG SALVO da corrida
@@ -145,7 +148,7 @@ if (Test-Path $protocoloCenario) {
 } else {
     Remove-Item Env:TT_IRACE_PROTOCOLO -ErrorAction SilentlyContinue
 }
-$env:TT_IRACE_ITERS = if ($Iters -gt 0) { "$Iters" } else { "$itersPadrao" }
+$env:TT_IRACE_ITERS = if ($Iters -gt 0) { "$Iters" } elseif ($Check) { "2" } else { "$itersPadrao" }
 if ($tetoHerdado -and $tetoHerdado -ne $env:TT_IRACE_TEMPO_MAX_S) {
     Write-Host (">> AVISO: TT_IRACE_TEMPO_MAX_S valia '{0}' nesta sessao e foi " +
                 "SOBRESCRITO para '{1}'." -f $tetoHerdado, $env:TT_IRACE_TEMPO_MAX_S) `
@@ -227,13 +230,10 @@ function Freeze-Pesos([string] $destino, [string] $anterior = "") {
 
 # ── Modo -Check: valida cenario, parametros e o target-runner ────────────────
 if ($Check) {
-    $execDir = "outputs/tuning/irace/$Cenario/check_$(Get-Date -Format yyyyMMdd_HHmmss_fffffff)"
-    New-Item -ItemType Directory -Force -Path $execDir | Out-Null
-    Freeze-Pesos $execDir
     Write-Host ">> irace --check ($Cenario)"
-    Invoke-Irace ("--scenario $ScenarioFile --target-runner $TargetRunner " +
-                  "--exec-dir $execDir --log-file irace.Rdata --check")
-    exit $script:IraceExitCode
+    & $env:TT_PYTHON -m timetable.experiments.verificar_irace `
+        --cenario $ScenarioFile --runner $TargetRunner --rscript $Rscript --parallel $Parallel
+    exit $LASTEXITCODE
 }
 
 # ── Retomada: localiza e COPIA o log da corrida interrompida ────────────────
@@ -268,8 +268,15 @@ $rotuloBruto = if ($Rotulo) { $Rotulo } elseif ($env:COMPUTERNAME) { $env:COMPUT
 $rotulo = ($rotuloBruto -replace '[^A-Za-z0-9]+', '-').Trim('-').ToLower()
 if (-not $rotulo) { $rotulo = "desconhecido" }
 if ($rotulo.Length -gt 24) { $rotulo = $rotulo.Substring(0, 24) }
-$execDir = "outputs/tuning/irace/$Cenario/${carimbo}_$rotulo"
-New-Item -ItemType Directory -Force -Path $execDir | Out-Null
+if ($Campanha) {
+    if ($Campanha -notmatch '^[A-Za-z0-9][A-Za-z0-9_.-]*$') { throw "Nome de campanha inválido." }
+    $execDir = "outputs/campanhas/$Campanha/rodada_$('{0:D2}' -f $Rodada)"
+} else {
+    $execDir = "outputs/tuning/irace/$Cenario/${carimbo}_$rotulo"
+}
+if (Test-Path -LiteralPath $execDir) { throw "Rodada preservada já existe: $execDir" }
+New-Item -ItemType Directory -Force -Path (Split-Path -Parent $execDir) | Out-Null
+New-Item -ItemType Directory -Path $execDir | Out-Null
 
 if ($arquivoRecuperacao -eq "" -and $Recuperar) {
     $arquivoRecuperacao = Join-Path $execDir "irace_recuperacao.Rdata"
@@ -302,6 +309,9 @@ $manifesto = @(
     "perfil_pesos       = $($env:TT_IRACE_PESOS_SOFT)"
     "pesos_sha256       = $($env:TT_IRACE_PESOS_SHA256)"
     "cenario            = $Cenario"
+    "campanha           = $Campanha"
+    "rodada             = $Rodada"
+    "seed_irace         = $(if ($Seed -gt 0) { $Seed } else { 'do scenario.txt' })"
     "protocolo          = $($env:TT_IRACE_PROTOCOLO)"
     "data_hora          = $(Get-Date -Format o)"
     "rotulo             = $rotulo$(if (-not $Rotulo) { '  (do COMPUTERNAME; use -Rotulo para trocar)' })"
@@ -330,8 +340,9 @@ $manifesto | ForEach-Object { Write-Host $_ }
 Write-Host ""
 
 $extra = ""
+if ($Seed -gt 0) { $extra += " --seed $Seed" }
 if ($MaxExperiments -gt 0) {
-    $extra = " --max-experiments $MaxExperiments"
+    $extra += " --max-experiments $MaxExperiments"
     Write-Host ">> maxExperiments sobreposto para $MaxExperiments (piloto)"
 }
 if ($arquivoRecuperacao) {

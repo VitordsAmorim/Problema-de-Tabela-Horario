@@ -11,6 +11,7 @@ from tests.conftest import INSTANCIA_TOY
 
 def test_cli_excel_final_unico(tmp_path, monkeypatch):
     from timetable.experiments import runner
+    monkeypatch.setattr("timetable.cli.RAIZ_SAIDAS", tmp_path)
     # Redireciona somente os artefatos do teste; a entrada e os pesos são reais.
     original = runner.run_instance
 
@@ -26,7 +27,7 @@ def test_cli_excel_final_unico(tmp_path, monkeypatch):
     main([*base, "--etapa", "alns", "--iters", "3", "--dir-excel", str(excel)])
     arquivos = list(excel.glob("*.xlsx"))
     assert [p.name for p in arquivos] == ["toy_UFES.xlsx"]
-    registros = list((tmp_path / "outputs/execucoes/toy_UFES").glob("*.json"))
+    registros = list((tmp_path / "outputs/testes/alns/atual/resultados/toy_UFES").glob("*.json"))
     assert len(registros) == 1
     r = json.loads(registros[0].read_text(encoding="utf-8"))
     wb = openpyxl.load_workbook(arquivos[0])

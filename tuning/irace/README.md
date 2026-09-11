@@ -1,5 +1,11 @@
 # Sintonia com irace — cenário de 10/09/2026
 
+**Armazenamento:** `-Check` reutiliza `outputs/testes/irace_check/atual` (duas
+iterações por padrão). `piloto_parametros.py --teste` reutiliza um ensaio Toy
+curto; `--nome NOME` prepara um piloto preservado em `outputs/pilotos/NOME`.
+Campanhas nomeadas usam `-Campanha NOME -Rodada N -Seed S`; nunca sobrescrevem
+uma rodada. [Política completa](../../docs/ARMAZENAMENTO_RESULTADOS.md).
+
 O cenário vigente é `alns_reativo_740`, com seleção reativa e dez parâmetros.
 `alns_proposto` preserva os nove parâmetros anteriores. A descrição anterior foi
 preservada em `legacy/irace_antes_20260910/tuning/irace/README.md`.

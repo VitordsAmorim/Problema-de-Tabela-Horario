@@ -9,6 +9,34 @@ relevantes para a dissertação (PPGI/UFES).
 
 ---
 
+## 10/09/2026 — Retenção por finalidade: testes substituíveis e campanhas preservadas
+
+Testes rápidos passam a reutilizar áreas identificadas em `outputs/testes/`.
+A CLI e `irace --check` usam essa política por padrão. Uma tentativa nova só
+substitui a conclusão anterior quando termina; falhas preservam a última conclusão
+e apenas o diagnóstico mais recente. Slots antigos são removidos sem gerar novas
+quarentenas, por autorização do autor. A regra correspondente foi registrada no AGENTS.md.
+Há bloqueio de concorrência por categoria, recusa de pastas não identificadas e
+de links/junctions, recuperação da troca de diretório e retentativa limitada
+para bloqueios temporários de arquivos no Windows.
+
+Construção de teste é separada das iniciais científicas. Destinos explícitos de
+construção recusam sobrescrita, inclusive na abertura final do arquivo. A CLI
+aceita `--preservar NOME` e `--excel`; o piloto aceita `--teste` (Toy curto) e
+`--nome NOME` (preservado). O launcher irace aceita campanha/rodada/semente com
+pasta exclusiva. Scripts de estudos científicos mantêm preservação e fechamento.
+`scripts/teste_rapido.py` permite relatórios reutilizáveis de pytest e diagnósticos.
+Ambientes virtuais ficam fora de outputs, na `.venv` da raiz.
+
+Validação: suíte completa com 574 testes aprovados; depois do ajuste de bloqueios
+Windows e da proteção de escrita de iniciais, 24 testes relevantes aprovados,
+incluindo duas novas regressões de publicação. Duas execuções Toy a 740 iterações
+reproduziram exatamente solução, avaliação e trajetória da referência salva:
+FO 40→35, onze aulas alteradas, factibilidade e orçamento completo. O ensaio Toy
+do piloto e o check real do irace foram repetidos na mesma pasta, sem acúmulo.
+O piloto científico completo de 120 avaliações e as iniciais vigentes são preservados.
+Política e comandos em `docs/ARMAZENAMENTO_RESULTADOS.md`.
+
 ## 10/09/2026 — D15: cenário de dez parâmetros e piloto a 740 iterações
 
 Criado `alns_reativo_740`, preservando `alns_proposto`. O piso de destruição

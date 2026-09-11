@@ -30,6 +30,7 @@ from timetable.experiments.pipeline import montar_contexto
 from timetable.experiments.protocolo_irace import (
     carregar_protocolo, conferir_ambiente, parametros_protocolo,
 )
+from timetable.experiments.armazenamento import area_teste, nome_seguro
 
 TREINO = ("ALG_20232.txt", "VIX_20232.txt")
 CENARIO = "alns_reativo_740"
@@ -252,22 +253,28 @@ def executar(destino: Path) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--saida", type=Path)
+    ap.add_argument("--nome", help="Preserva em outputs/pilotos/NOME, sem sobrescrever.")
+    ap.add_argument("--teste", action="store_true",
+                    help="Ensaio descartável em outputs/testes/piloto; substitui o anterior.")
     ap.add_argument("--preparar", action="store_true")
     ap.add_argument("--executar", type=Path)
     ap.add_argument("--resumir", type=Path)
     ap.add_argument("--worker", nargs=2, metavar=("PASTA", "INDICE"))
     ap.add_argument("--cenario", default=CENARIO)
-    ap.add_argument("--configs", type=int, default=12, help="Total, incluindo referência.")
-    ap.add_argument("--sementes", type=int, default=5)
+    ap.add_argument("--configs", type=int, default=None, help="Total, incluindo referência.")
+    ap.add_argument("--sementes", type=int, default=None)
     ap.add_argument("--semente-base", type=int, default=20260910)
     ap.add_argument("--semente-configs", type=int, default=20260910)
-    ap.add_argument("--parallel", type=int, default=6)
+    ap.add_argument("--parallel", type=int, default=None)
     ap.add_argument("--iters", type=int, default=None, help="Omitir: 740; menor só para smoke.")
     ap.add_argument("--tempo-max-s", type=float, default=None)
     ap.add_argument("--dir-construtivos", type=Path)
     ap.add_argument("--instancias", nargs="+", choices=[*TREINO, "toy_UFES.ctt"],
-                    default=list(TREINO))
+                    default=None)
     args = ap.parse_args()
+    if args.teste and (args.nome or args.saida or args.preparar or args.executar
+                       or args.resumir or args.worker):
+        ap.error("--teste executa um ensaio novo; não combinar com destinos ou retomada.")
     if args.worker:
         return worker(Path(args.worker[0]), int(args.worker[1]))
     if args.executar:
@@ -276,12 +283,33 @@ def main() -> int:
         destino = args.resumir.resolve()
         resumir(destino, validar_plano(destino))
         return 0
-    if not args.saida:
-        ap.error("Informe --saida para preparar um plano novo.")
+    args.configs = args.configs if args.configs is not None else (2 if args.teste else 12)
+    args.sementes = args.sementes if args.sementes is not None else (1 if args.teste else 5)
+    args.parallel = args.parallel if args.parallel is not None else (2 if args.teste else 6)
+    args.instancias = args.instancias or (["toy_UFES.ctt"] if args.teste else list(TREINO))
+    if args.teste and args.iters is None:
+        args.iters = 20
+    if args.teste and args.tempo_max_s is None:
+        args.tempo_max_s = 60
+    if args.nome and args.saida:
+        ap.error("Use --nome ou --saida, não ambos.")
+    if args.nome:
+        args.saida = RAIZ / "outputs/pilotos" / nome_seguro(args.nome)
+    if not args.saida and not args.teste:
+        ap.error("Informe --nome/--saida para preservar ou --teste para substituir.")
     if min(args.configs, args.sementes, args.parallel) < 1 or args.configs < 2:
         ap.error("Use pelo menos duas configurações; sementes e processos positivos.")
     if len(set(args.instancias)) != len(args.instancias):
         ap.error("Não repita instâncias; --sementes já define as repetições.")
+    if args.teste:
+        with area_teste(RAIZ, "piloto") as pasta:
+            args.saida = pasta / "ensaio"
+            destino = preparar(args)
+            codigo = executar(destino)
+            if codigo:
+                raise SystemExit(codigo)
+        print(f"Ensaio salvo em {RAIZ / 'outputs/testes/piloto/atual/ensaio'}")
+        return 0
     destino = preparar(args)
     return 0 if args.preparar else executar(destino)
 

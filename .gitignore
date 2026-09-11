@@ -185,3 +185,5 @@ outputs/verificacao_venv_*/
 # Piloto de dez parâmetros: planos, cópias congeladas e verificações regeneráveis.
 outputs/piloto_irace_*/
 outputs/validacao_irace_*/
+outputs/testes/
+outputs/pilotos/

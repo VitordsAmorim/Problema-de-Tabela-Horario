@@ -79,6 +79,7 @@ if [[ -f "${PROTOCOLO}" ]]; then
 else
     unset TT_IRACE_PROTOCOLO
 fi
+if [[ "${ARG2}" == "--check" ]]; then ITERS_PADRAO=2; fi
 export TT_IRACE_ITERS="${TT_IRACE_ITERS:-${ITERS_PADRAO}}"
 export TT_IRACE_TEMPO_MAX_S="${TT_IRACE_TEMPO_MAX_S:-2400}"
 echo ">> orcamento: iters=${TT_IRACE_ITERS}, teto_tempo_s=${TT_IRACE_TEMPO_MAX_S}"
@@ -102,20 +103,15 @@ freeze_pesos() {
 
 # ── Modo --check: valida cenario, parametros e o target-runner ───────────────
 if [[ "${ARG2}" == "--check" ]]; then
-    EXECDIR_CHECK="outputs/tuning/irace/${CENARIO}/check_$(date +%Y%m%d_%H%M%S)_$$"
-    mkdir -p "${EXECDIR_CHECK}"
-    freeze_pesos "${EXECDIR_CHECK}"
     echo ">> irace --check (${CENARIO})"
     # As tres flags sao obrigatorias, nao cosmeticas: no irace 4.x o execDir do
     # scenario.txt e resolvido a partir do diretorio DO CENARIO, e sem
     # --exec-dir o --check aborta com "execution directory does not exist"; o
     # --log-file leva SO o nome (ele e relativo ao execDir); e o --target-runner
     # tem de ser passado porque no Windows o wrapper e o .bat.
-    irace --scenario "${SCENARIO_FILE}" \
-          --target-runner "${TARGET_RUNNER}" \
-          --exec-dir "${EXECDIR_CHECK}" \
-          --log-file "irace.Rdata" \
-          --check
+    "${TT_PYTHON}" -m timetable.experiments.verificar_irace \
+          --cenario "${SCENARIO_FILE}" --runner "${TARGET_RUNNER}" \
+          --parallel "${PARALLEL:-0}"
     exit $?
 fi
 
@@ -124,7 +120,15 @@ fi
 # ── Diretorio de execucao carimbado (rastreabilidade experimental) ───────────
 CARIMBO="$(date +%Y%m%d_%H%M%S)"
 EXECDIR="outputs/tuning/irace/${CENARIO}/${CARIMBO}"
-mkdir -p "${EXECDIR}"
+if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then
+    [[ "${TT_IRACE_CAMPANHA}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || exit 2
+    RODADA="${TT_IRACE_RODADA:-1}"
+    [[ "${RODADA}" =~ ^[1-9][0-9]{0,2}$ ]] || exit 2
+    printf -v RODADA_FORMATADA '%02d' "${RODADA}"
+    EXECDIR="outputs/campanhas/${TT_IRACE_CAMPANHA}/rodada_${RODADA_FORMATADA}"
+fi
+mkdir -p "$(dirname "${EXECDIR}")"
+mkdir "${EXECDIR}"  # Uma rodada científica existente nunca é sobrescrita.
 freeze_pesos "${EXECDIR}"
 
 # Manifesto do experimento: sem isto a campanha nao e reproduzivel.
@@ -158,6 +162,7 @@ echo
 # duplica o caminho e o irace aborta com "cannot create 'logFile'". Aqui vai so
 # o nome do arquivo; ele cai dentro do EXECDIR.
 EXTRA=()
+if [[ -n "${TT_IRACE_SEED:-}" ]]; then EXTRA+=(--seed "${TT_IRACE_SEED}"); fi
 if [[ -n "${PARALLEL}" ]]; then EXTRA+=(--parallel "${PARALLEL}"); fi
 
 irace --scenario "${SCENARIO_FILE}" \

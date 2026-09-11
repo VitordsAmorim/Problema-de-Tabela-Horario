@@ -8,8 +8,10 @@ from pathlib import Path
 from timetable.experiments.config_io import carregar_config_experimento
 from timetable.experiments.construcao import CONSTRUTIVOS
 from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.experiments.armazenamento import area_preservada, area_teste
 from timetable.utils.run_logger import gerar_run_id
 
+RAIZ_SAIDAS = Path(__file__).resolve().parents[1]
 
 def main(argv=None):
     raiz = Path(__file__).resolve().parents[1]
@@ -27,17 +29,23 @@ def main(argv=None):
         "--solucao-inicial", type=Path, help="Arquivo explícito, para uma instância."
     )
     parser.add_argument("--dir-construtivos", type=Path)
+    parser.add_argument("--excel", action="store_true",
+                        help="Exporta Excel dentro da mesma área de saída do teste/campanha.")
     parser.add_argument(
         "--dir-excel", type=Path,
         help="Na etapa alns, salva um Excel final por instância nesta pasta.",
     )
     parser.add_argument("--iters", type=int, help="Orçamento ALNS em iterações.")
     parser.add_argument("--tempo-max-s", type=float, help="Teto de segurança do ALNS.")
+    parser.add_argument("--preservar", metavar="NOME",
+                        help="Cria outputs/campanhas/NOME; recusa pasta existente.")
     args = parser.parse_args(argv)
     config = carregar_config_experimento(args.config)
     etapa = args.etapa or config["execucao"]["etapa"]
-    if args.dir_excel and etapa != "alns":
+    if (args.dir_excel or args.excel) and etapa != "alns":
         parser.error("--dir-excel é exclusivo da etapa alns.")
+    if args.dir_excel and args.excel:
+        parser.error("Use --excel ou --dir-excel, não ambos.")
     if args.construtivos and etapa != "construir":
         parser.error("--construtivos é exclusivo da etapa construir.")
     if not 0 < args.elite <= 1:
@@ -75,35 +83,51 @@ def main(argv=None):
     dir_iniciais = Path(dir_iniciais)
     if not dir_iniciais.is_absolute():
         dir_iniciais = raiz / dir_iniciais
+    categoria = "construtivo" if etapa == "construir" else "alns"
+    area = (area_preservada(RAIZ_SAIDAS, args.preservar) if args.preservar
+            else area_teste(RAIZ_SAIDAS, categoria))
     from timetable.evaluation.pesos import carregar_perfil_pesos
-    cfg = ExperimentConfig(
-        perfil_pesos=carregar_perfil_pesos(),
-        etapa=etapa,
-        variantes_janelas=config["execucao"]["variantes_janelas"],
-        parametros_alns=params,
-        dir_construtivos=str(dir_iniciais),
-        solucao_inicial=str(args.solucao_inicial) if args.solucao_inicial else None,
-    )
-    run_id = gerar_run_id(args.seed)
-    for path in paths:
-        instancia = Path(path)
-        if not instancia.is_absolute():
-            instancia = raiz / instancia
-        resultado = run_instance(
-            caminho_instancia=instancia,
-            run_id=run_id,
-            args=args,
-            raiz=raiz,
-            seed_utilizada=args.seed,
-            construtivos_a_executar=nomes,
-            config=cfg,
-        )
-        if args.dir_excel:
-            from timetable.visualization.resultado_excel import exportar_resultado_excel
-            arquivo_excel = exportar_resultado_excel(resultado, args.dir_excel)
-            print(f"Excel final: {arquivo_excel.resolve()}")
-        if resultado.get("execucao_status") == "interrompida":
-            raise SystemExit(130)
+    with area as destino:
+        # Construção de teste nunca sobrescreve a inicial indicada pelo TOML de produção.
+        if etapa == "construir" and not args.dir_construtivos:
+            dir_iniciais = destino / "iniciais"
+        run_id = gerar_run_id(args.seed) if args.preservar else "ultimo"
+        for path in paths:
+            instancia = Path(path)
+            if not instancia.is_absolute():
+                instancia = raiz / instancia
+            inicial_teste = (RAIZ_SAIDAS / "outputs/testes/construtivo/atual/iniciais"
+                             / instancia.stem / "melhor.json")
+            inicial = args.solucao_inicial
+            if (etapa == "alns" and not args.preservar and not args.dir_construtivos
+                    and not inicial and inicial_teste.exists()):
+                inicial = inicial_teste
+            cfg = ExperimentConfig(
+                perfil_pesos=carregar_perfil_pesos(), etapa=etapa,
+                variantes_janelas=config["execucao"]["variantes_janelas"],
+                parametros_alns=params, dir_construtivos=str(dir_iniciais),
+                solucao_inicial=str(inicial) if inicial else None,
+                diretorio_resultados=str(destino / "resultados"),
+                construcao_exclusiva=True,
+            )
+            resultado = run_instance(
+                caminho_instancia=instancia, run_id=run_id, args=args, raiz=raiz,
+                seed_utilizada=args.seed, construtivos_a_executar=nomes, config=cfg,
+            )
+            if args.dir_excel or args.excel:
+                from timetable.visualization.resultado_excel import exportar_resultado_excel
+                arquivo_excel = exportar_resultado_excel(
+                    resultado, args.dir_excel or destino / "excel"
+                )
+                print(f"Excel final: {arquivo_excel.resolve()}")
+            if resultado.get("execucao_status") == "interrompida":
+                raise SystemExit(130)
+            if not args.preservar and etapa == "alns":
+                if not resultado["orcamento"]["orcamento_completo"]:
+                    raise RuntimeError("Teste truncado; última execução completa preservada.")
+    final = (destino if args.preservar
+             else RAIZ_SAIDAS / "outputs/testes" / categoria / "atual")
+    print(f"Saída {'preservada' if args.preservar else 'substituível'}: {final}")
 
 
 if __name__ == "__main__":
