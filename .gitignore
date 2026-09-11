@@ -84,7 +84,7 @@ outputs/config_snapshot_ultimo.json
 
 # Solucoes geradas pelo runner (antes gravadas em data/solucoes_cpp/)
 outputs/solucoes/
-outputs/construtivos/
+outputs/construtivos/*
 outputs/execucoes/
 outputs/validacao_latex_*/
 
@@ -171,8 +171,8 @@ outputs/validacao_*/estudo_seed42/
 outputs/comparacoes/
 
 # Ciclo de vida das novas campanhas. Resumos em outputs/results podem ser versionados.
-outputs/campanhas/
-outputs/arquivo/
+outputs/campanhas/*
+outputs/arquivo/*
 to_delete/campanhas/
 
 # Preparacao e evidencias locais da revisao de 09/09/2026.
@@ -187,3 +187,24 @@ outputs/piloto_irace_*/
 outputs/validacao_irace_*/
 outputs/testes/
 outputs/pilotos/
+
+# Migração de 10/09/2026: preservar os históricos e entradas já versionados.
+!outputs/campanhas/historicas/
+!outputs/construtivos/avaliacao_20260909/
+!outputs/construtivos/pesos_unificados_20260908/
+outputs/referencias/*
+!outputs/referencias/baselines/
+!outputs/referencias/solucoes/
+outputs/referencias/solucoes/*
+!outputs/referencias/solucoes/VIX_20262/
+outputs/referencias/solucoes/VIX_20262/*
+!outputs/referencias/solucoes/VIX_20262/referencia_ufes.csv
+!outputs/arquivo/historicos/
+outputs/arquivo/historicos/*
+!outputs/arquivo/historicos/avaliacao_manual_20260908_164123.zip
+!outputs/arquivo/historicos/verificacao_avaliacao_20260909.zip
+!outputs/arquivo/historicos/tuning_ate_20260910.zip
+outputs/results/comparacoes/
+outputs/results/diagnosticos/
+outputs/results/execucoes/
+!outputs/arquivo/migracao_20260910/

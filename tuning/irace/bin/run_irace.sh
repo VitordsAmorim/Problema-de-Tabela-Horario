@@ -119,7 +119,7 @@ fi
 
 # ── Diretorio de execucao carimbado (rastreabilidade experimental) ───────────
 CARIMBO="$(date +%Y%m%d_%H%M%S)"
-EXECDIR="outputs/tuning/irace/${CENARIO}/${CARIMBO}"
+EXECDIR="outputs/campanhas/irace/${CENARIO}/${CARIMBO}"
 if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then
     [[ "${TT_IRACE_CAMPANHA}" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]] || exit 2
     RODADA="${TT_IRACE_RODADA:-1}"

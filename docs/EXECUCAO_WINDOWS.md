@@ -152,7 +152,7 @@ as 36 do lock mais `timetable`, `pip` e `setuptools`. Se aparecer qualquer outra
 alguma coisa foi instalada na `.venv` do experimento por engano.
 
 Executado em 09/09/2026 e conferido no registro
-`outputs/execucoes/toy_UFES/20260909_150959_558926_seed42.json`:
+`outputs/referencias/execucoes_ate_20260910/toy_UFES/20260909_150959_558926_seed42.json`:
 `dependencias` com **39** entradas, `dependencias_fora_do_lock` **vazio**,
 `streamlit` ausente, `timetable_instalado = true`, `em_virtualenv = true`,
 `lock_n_pacotes = 36`, `lock_sha256 = 36cc1112…`, e `pip check` silencioso.
@@ -220,9 +220,9 @@ O teto é verificado entre iterações e pode ser ultrapassado pela iteração e
 - `<dir-construtivos>/<instância>/melhor.json`: inicial, resumos dos quatro
   métodos, tempos, semente e assinaturas. O diretório vigente é o de
   `[execucao].dir_construtivos` em `config/experimento.toml`, hoje
-  `outputs/construtivos_avaliacao_20260909`; `--dir-construtivos` sobrescreve.
+  `outputs/construtivos/avaliacao_20260909`; `--dir-construtivos` recusa iniciais existentes.
   Não sobrescreva o diretório durante uma campanha.
-- `outputs/execucoes/<instância>/<run_id>.json`: um registro por rodada ALNS com
+- `outputs/results/execucoes/<instância>/<run_id>.json`: um registro por rodada ALNS com
   inicial/final, seis penalidades brutas e ponderadas, violações duras, mudanças
   nas aulas, ocorrências resolvidas/novas, configuração e trajetória.
 
@@ -283,7 +283,7 @@ escolhido) e 840 (`fo_elite`).
 Medido em 09/09/2026 na `.venv` recriada, CPython 3.11.9, commit `cd65713`,
 `fontes_digest` `fc6f0faf`, perfil de pesos `config/pesos_soft.toml`
 (sha256 `239a6a00`). Registro:
-`outputs/execucoes/toy_UFES/20260909_150959_558926_seed42.json`.
+`outputs/referencias/execucoes_ate_20260910/toy_UFES/20260909_150959_558926_seed42.json`.
 
 A FO final de 35 é **toda** de `estabilidade_horario`: penalidade 7 vezes peso 5,
 com as outras cinco componentes em zero. Por curso: ArcTec 2, TecCos 2, Geotec 1,

@@ -49,7 +49,7 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
         # Antiga VARIANTES_JANELAS (v1/v2 arquivadas em legacy/).
         "variantes_janelas": ["periodos_vagos"],
         "etapa": "alns",
-        "dir_construtivos": "outputs/construtivos",
+        "dir_construtivos": "outputs/construtivos/legado_20260907",
     },
     "construtivos": {
         # Antigas flags EXECUTAR_* dos construtivos.

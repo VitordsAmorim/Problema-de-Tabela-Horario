@@ -14,7 +14,7 @@ projetada e a execução ALNS concluída mais recente compatível com a instânc
 ```powershell
 python scripts/avaliar_referencia_ufes.py `
   data/instances/VIX_20262.txt `
-  outputs/solucoes/VIX_20262/referencia_ufes.csv
+  outputs/referencias/solucoes/VIX_20262/referencia_ufes.csv
 ```
 
 É possível escolher uma execução e o destino explicitamente:
@@ -22,14 +22,14 @@ python scripts/avaliar_referencia_ufes.py `
 ```powershell
 python scripts/avaliar_referencia_ufes.py `
   data/instances/VIX_20262.txt `
-  outputs/solucoes/VIX_20262/referencia_ufes.csv `
+  outputs/referencias/solucoes/VIX_20262/referencia_ufes.csv `
   --resultado-alns outputs/execucoes/VIX_20262/EXECUCAO.json `
-  --saida outputs/comparacoes/VIX_20262/comparacao_ufes_alns.xlsx
+  --saida outputs/results/comparacoes/VIX_20262/comparacao_ufes_alns.xlsx
 ```
 
 ## Artefatos
 
-O destino padrão é `outputs/comparacoes/VIX_20262/` e contém:
+O destino padrão é `outputs/results/comparacoes/VIX_20262/` e contém:
 
 - `comparacao_ufes_alns.xlsx`: relatório final com resumo, gráfico por componente,
   ocorrências penalizadas, comparação por curso, alocações atômicas, grades visuais

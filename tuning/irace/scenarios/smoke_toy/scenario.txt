@@ -33,7 +33,7 @@ targetRunner       = "tuning/irace/target-runner"
 ## Mesma armadilha de caminho relativo do cenario alns_proposto: execDir e
 ## logFile sao resolvidos a partir da pasta DESTE arquivo. Passe --exec-dir e
 ## --log-file ao rodar o irace na mao. Ver o cabecalho de alns_proposto/scenario.txt.
-execDir            = "outputs/tuning/irace/smoke_toy"
+execDir            = "outputs/campanhas/irace/smoke_toy"
 ## logFile relativo ao execDir: so o nome do arquivo.
 logFile            = "irace.Rdata"
 

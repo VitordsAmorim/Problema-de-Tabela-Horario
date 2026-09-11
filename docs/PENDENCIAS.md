@@ -5,7 +5,7 @@
 > zero/uma aula custa zero. A variante é `periodos_vagos`, com a chave
 > `janelas_professor` e peso 50 preservados. V3 foi movida para `legacy`.
 > A discussão de isenção do horário 2 foi encerrada pela aprovação da fórmula.
-> Novas iniciais usam `outputs/construtivos_periodos_vagos_20260909`.
+> Novas iniciais usam `outputs/construtivos/periodos_vagos_20260909`.
 > Ver [migração e validação](PERIODOS_VAGOS_20260909.md).
 
 > **Correções autorizadas em 09/09/2026:** turnos sobrepostos agora são

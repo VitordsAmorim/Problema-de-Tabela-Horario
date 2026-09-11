@@ -9,7 +9,7 @@
 #   (b) Quantos blocos (pares instancia x semente) e quanta razao sinal/ruido o
 #       racing precisa para efetivamente ELIMINAR configuracoes?
 #
-# MOTIVO. A campanha de 01/09 (log em outputs/tuning/irace/alns_proposto/
+# MOTIVO. A campanha de 01/09 (log em outputs/campanhas/irace/alns_proposto/
 # 20260901_114053) fez 2 eventos de eliminacao em ~36 testes de Friedman, com
 # Kendall W caindo de 0,65 para 0,21 dentro de uma iteracao. O racing nao esta
 # correndo: gasta o orcamento reavaliando configuracoes que nunca caem. Antes de
@@ -104,7 +104,7 @@ $Rscript = Resolve-Rscript
 Write-Host ">> Rscript: $Rscript"
 
 $carimbo = Get-Date -Format "yyyyMMdd_HHmmss"
-$Base = "outputs/tuning/piloto_racing/$carimbo"
+$Base = "outputs/pilotos/racing/$carimbo"
 New-Item -ItemType Directory -Force -Path $Base | Out-Null
 
 $CenarioBase = "tuning/irace/scenarios/$Cenario/scenario.txt"

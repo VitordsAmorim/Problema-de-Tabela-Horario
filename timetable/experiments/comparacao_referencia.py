@@ -257,10 +257,15 @@ def construir_solucao_referencia(path: Path, ctx) -> tuple[Solucao, list[dict[st
 
 
 def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> Path:
-    base = diretorio or Path("outputs/execucoes") / instancia.stem
+    raiz = Path(__file__).resolve().parents[2]
+    bases = [diretorio] if diretorio is not None else [
+        raiz / "outputs/testes/alns/atual/resultados" / instancia.stem,
+        raiz / "outputs/results/execucoes" / instancia.stem,
+        raiz / "outputs/referencias/execucoes_ate_20260910" / instancia.stem,
+    ]
     candidatos = []
     modelo = assinatura_modelo()
-    for path in base.glob("*.json"):
+    for path in (p for base in bases for p in base.glob("*.json")):
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -275,7 +280,7 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
             candidatos.append((path.stat().st_mtime_ns, path))
     if not candidatos:
         raise FileNotFoundError(
-            f"Nenhuma execução ALNS concluída e compatível encontrada em {base}"
+            f"Nenhuma execução ALNS concluída e compatível encontrada em {bases}"
         )
     return max(candidatos)[1]
 

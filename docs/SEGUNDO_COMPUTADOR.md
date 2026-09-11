@@ -4,6 +4,15 @@ Versão de produção: períodos vagos entre aulas do professor, peso 50.
 Use o mesmo commit nos dois computadores. Os resultados brutos e iniciais não
 entram no commit; serão gerados no clone de execução.
 
+Após a migração de 10/09/2026, o piloto existente fica em
+`outputs/pilotos/irace_740_20260910` e as iniciais vigentes em
+`outputs/construtivos/periodos_vagos_20260909`. Para continuar esse piloto, copiar
+essas pastas completas preservando os bytes e conferir a compatibilidade, sem
+regenerar as iniciais que integram o plano congelado. `git pull` sozinho não
+transfere os dados ignorados pelo Git. O script de migração do primeiro computador
+pressupõe o inventário antigo completo; não aplicá-lo a um clone sem esses dados.
+Veja o [índice da migração](MIGRACAO_OUTPUTS_20260910.md).
+
 ## 1. Atualizar o clone
 
 Na raiz do repositório do segundo computador, sem alterações locais pendentes:
@@ -55,7 +64,7 @@ Para conferir uma preparação já concluída, sem instalar, construir ou testar
 .\scripts\preparar_segundo_computador.ps1 -SomenteVerificar
 ```
 
-As iniciais ficam em `outputs/construtivos_periodos_vagos_20260909`:
+As iniciais ficam em `outputs/construtivos/periodos_vagos_20260909`:
 
 | Instância | FO de referência (semente 42) |
 |---|---:|

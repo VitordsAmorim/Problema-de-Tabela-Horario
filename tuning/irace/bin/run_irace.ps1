@@ -29,7 +29,7 @@
 # 600, que os exemplos antigos sugeriam, agora FALHAM na largada.
 #     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Recuperar auto            # retoma a ultima
 #     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Verboso                    # sem filtro de saida
-#     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Recuperar outputs/tuning/irace/alns_proposto/20260901_114053
+#     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Recuperar outputs/campanhas/irace/alns_proposto/20260901_114053
 #
 # DIFERENCAS EM RELACAO AO run_irace.sh, todas por causa do Windows:
 #   1. TT_PYTHON default = "python" (no Windows `python3` costuma ser o stub da
@@ -244,7 +244,7 @@ if ($Check) {
 $arquivoRecuperacao = ""
 if ($Recuperar) {
     if ($Recuperar -eq "auto") {
-        $base = "outputs/tuning/irace/$Cenario"
+        $base = "outputs/campanhas/irace/$Cenario"
         $cand = Get-ChildItem $base -Directory -ErrorAction SilentlyContinue |
                 Where-Object { Test-Path (Join-Path $_.FullName "irace.Rdata") } |
                 Sort-Object Name -Descending | Select-Object -First 1
@@ -272,7 +272,7 @@ if ($Campanha) {
     if ($Campanha -notmatch '^[A-Za-z0-9][A-Za-z0-9_.-]*$') { throw "Nome de campanha inválido." }
     $execDir = "outputs/campanhas/$Campanha/rodada_$('{0:D2}' -f $Rodada)"
 } else {
-    $execDir = "outputs/tuning/irace/$Cenario/${carimbo}_$rotulo"
+    $execDir = "outputs/campanhas/irace/$Cenario/${carimbo}_$rotulo"
 }
 if (Test-Path -LiteralPath $execDir) { throw "Rodada preservada já existe: $execDir" }
 New-Item -ItemType Directory -Force -Path (Split-Path -Parent $execDir) | Out-Null

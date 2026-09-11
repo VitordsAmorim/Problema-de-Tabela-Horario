@@ -43,3 +43,10 @@ tuning/irace/target-runner text eol=lf
 
 # Relatorios JUnit sao evidencias brutas; nao alterar o texto capturado.
 outputs/validacao_*/*.xml -whitespace
+
+# Conteúdos científicos migrados: hashes devem sobreviver a add/checkout em outra máquina.
+outputs/campanhas/historicas/** -text
+outputs/construtivos/** -text
+outputs/referencias/** -text
+outputs/pilotos/** -text
+outputs/arquivo/migracao_20260910/** -text

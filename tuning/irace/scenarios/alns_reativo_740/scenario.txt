@@ -2,7 +2,7 @@
 parameterFile = "tuning/irace/scenarios/alns_reativo_740/parameters.txt"
 configurationsFile = "tuning/irace/scenarios/alns_reativo_740/default.txt"
 targetRunner = "tuning/irace/target-runner"
-execDir = "outputs/tuning/irace/alns_reativo_740"
+execDir = "outputs/campanhas/irace/alns_reativo_740"
 logFile = "irace.Rdata"
 trainInstancesDir = ""
 trainInstancesFile = "tuning/irace/instances/train.txt"

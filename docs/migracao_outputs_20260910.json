@@ -1,0 +1,137 @@
+[
+  {
+    "origem": "construtivos/ALG_20232",
+    "destino": "construtivos/legado_20260907/ALG_20232",
+    "modo": "mover"
+  },
+  {
+    "origem": "construtivos/ALG_20241",
+    "destino": "construtivos/legado_20260907/ALG_20241",
+    "modo": "mover"
+  },
+  {
+    "origem": "construtivos/toy_UFES",
+    "destino": "construtivos/legado_20260907/toy_UFES",
+    "modo": "mover"
+  },
+  {
+    "origem": "construtivos/VIX_20232",
+    "destino": "construtivos/legado_20260907/VIX_20232",
+    "modo": "mover"
+  },
+  {
+    "origem": "construtivos/VIX_20241",
+    "destino": "construtivos/legado_20260907/VIX_20241",
+    "modo": "mover"
+  },
+  {
+    "origem": "construtivos/VIX_20262",
+    "destino": "construtivos/legado_20260907/VIX_20262",
+    "modo": "mover"
+  },
+  {
+    "origem": "construtivos_periodos_vagos_20260909",
+    "destino": "construtivos/periodos_vagos_20260909",
+    "modo": "mover"
+  },
+  {
+    "origem": "construtivos_avaliacao_20260909",
+    "destino": "construtivos/avaliacao_20260909",
+    "modo": "mover"
+  },
+  {
+    "origem": "construtivos_pesos_unificados_20260908",
+    "destino": "construtivos/pesos_unificados_20260908",
+    "modo": "mover"
+  },
+  {
+    "origem": "construtivos_fixas_BRISINGR-20260908_114314",
+    "destino": "construtivos/fixas_BRISINGR-20260908_114314",
+    "modo": "mover"
+  },
+  {
+    "origem": "piloto_irace_740_20260910",
+    "destino": "pilotos/irace_740_20260910",
+    "modo": "mover"
+  },
+  {
+    "origem": "estudo_20260908",
+    "destino": "campanhas/historicas/estudo_20260908",
+    "modo": "mover"
+  },
+  {
+    "origem": "perfil_20260908",
+    "destino": "campanhas/historicas/perfil_20260908",
+    "modo": "mover"
+  },
+  {
+    "origem": "transferencia_20260908",
+    "destino": "campanhas/historicas/transferencia_20260908",
+    "modo": "mover"
+  },
+  {
+    "origem": "solucoes",
+    "destino": "referencias/solucoes",
+    "modo": "mover"
+  },
+  {
+    "origem": "baselines",
+    "destino": "referencias/baselines",
+    "modo": "mover"
+  },
+  {
+    "origem": "execucoes",
+    "destino": "referencias/execucoes_ate_20260910",
+    "modo": "mover"
+  },
+  {
+    "origem": "comparacoes",
+    "destino": "results/comparacoes",
+    "modo": "mover"
+  },
+  {
+    "origem": "avaliacao_parametros_irace_20260910",
+    "destino": "results/avaliacao_parametros_irace_20260910",
+    "modo": "mover"
+  },
+  {
+    "origem": "validacao_irace_740_20260910",
+    "destino": "referencias/validacao_irace_740_20260910",
+    "modo": "mover"
+  },
+  {
+    "origem": "ablacao_BRISINGR-20260908_114314",
+    "destino": "arquivo/historicos/ablacao_BRISINGR-20260908_114314.zip",
+    "modo": "zip"
+  },
+  {
+    "origem": "baseline_BRISINGR-20260908_032024",
+    "destino": "arquivo/historicos/baseline_BRISINGR-20260908_032024.zip",
+    "modo": "zip"
+  },
+  {
+    "origem": "avaliacao_manual_20260908_164123",
+    "destino": "arquivo/historicos/avaliacao_manual_20260908_164123.zip",
+    "modo": "zip"
+  },
+  {
+    "origem": "periodos_vagos_20260909",
+    "destino": "arquivo/historicos/periodos_vagos_20260909.zip",
+    "modo": "zip"
+  },
+  {
+    "origem": "revisao_contratos_20260909",
+    "destino": "arquivo/historicos/revisao_contratos_20260909.zip",
+    "modo": "zip"
+  },
+  {
+    "origem": "verificacao_avaliacao_20260909",
+    "destino": "arquivo/historicos/verificacao_avaliacao_20260909.zip",
+    "modo": "zip"
+  },
+  {
+    "origem": "tuning",
+    "destino": "arquivo/historicos/tuning_ate_20260910.zip",
+    "modo": "zip"
+  }
+]

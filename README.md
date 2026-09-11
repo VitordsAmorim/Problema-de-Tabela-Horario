@@ -5,7 +5,7 @@
 > optativas=100 e sobrecarga=1000. Os TXT/CTT contêm registros informativos.
 > Perfil ausente/incompleto/duplicado/inválido é erro. Iniciais da política
 > anterior não são reutilizáveis; o diretório atual é
-> `outputs/construtivos_periodos_vagos_20260909`.
+> `outputs/construtivos/periodos_vagos_20260909`.
 > Ver [migração e pendências](docs/PESOS_UNIFICADOS_20260908.md).
 
 Projeto de dissertação com construção de soluções e ALNS com seleção reativa.
@@ -72,6 +72,10 @@ pyproject descreve as dependências de desenvolvimento sem congelar suas versõe
 Fixe `PYTHONHASHSEED` antes de iniciar o Python.
 
 ## Arquivos de saída
+
+A raiz de `outputs` está organizada por finalidade. Consulte o
+[índice da migração](docs/MIGRACAO_OUTPUTS_20260910.md) para localizar resultados
+antigos, iniciais e históricos compactados; não é necessário refazer os experimentos.
 
 Para novas campanhas de orçamento ou estudo fatorial, use `--fechar` nos scripts
 `estudo_reprodutivel.py` e `sensibilidade_operadores.py`. Ao terminar, as rodadas
@@ -180,8 +184,8 @@ de busca importam a cópia congelada, protegendo a campanha de edições posteri
 
 ```powershell
 $env:PYTHONHASHSEED = "0"
-python scripts/estudo_reprodutivel.py --modo perfil --instancias ALG_20232 VIX_20232 --saida outputs/novo_perfil
-python scripts/estudo_reprodutivel.py --modo orcamentos --saida outputs/novo_estudo --workers 4
+python scripts/estudo_reprodutivel.py --modo perfil --instancias ALG_20232 VIX_20232 --saida outputs/campanhas/novo_perfil
+python scripts/estudo_reprodutivel.py --modo orcamentos --saida outputs/campanhas/novo_estudo --workers 4
 ```
 
 O padrão usa sementes 42–46, inicial de semente 42 e horizontes 200/740/1500.
@@ -208,7 +212,7 @@ estudos desta atualização estão descritos em `docs/ATUALIZACAO_20260908.md`.
 
 O diretório das iniciais é definido por `[execucao].dir_construtivos` em
 `config/experimento.toml` e compartilhado pelo target-runner do irace; hoje é
-`outputs/construtivos_avaliacao_20260909`. Este README não repete o literal, para
+`outputs/construtivos/avaliacao_20260909`. Este README não repete o literal, para
 não divergir do TOML. As pastas de iniciais de campanhas anteriores foram
 mantidas intactas.
 

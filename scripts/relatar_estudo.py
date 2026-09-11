@@ -115,13 +115,13 @@ def curva_convergencia(g, destino):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--estudo", type=Path, default=RAIZ / "outputs/estudo_20260908")
-    ap.add_argument("--perfil", type=Path, default=RAIZ / "outputs/perfil_20260908")
+    ap.add_argument("--estudo", type=Path, default=RAIZ / "outputs/campanhas/historicas/estudo_20260908")
+    ap.add_argument("--perfil", type=Path, default=RAIZ / "outputs/campanhas/historicas/perfil_20260908")
     ap.add_argument(
-        "--transferencia", type=Path, default=RAIZ / "outputs/transferencia_20260908/treino"
+        "--transferencia", type=Path, default=RAIZ / "outputs/campanhas/historicas/transferencia_20260908/treino"
     )
     ap.add_argument(
-        "--transferencia-teste", type=Path, default=RAIZ / "outputs/transferencia_20260908/teste"
+        "--transferencia-teste", type=Path, default=RAIZ / "outputs/campanhas/historicas/transferencia_20260908/teste"
     )
     ap.add_argument(
         "--parcial", action="store_true", help="Marca o texto como rascunho incompleto."

@@ -383,7 +383,7 @@ def main() -> int:
     # ── CSV ──────────────────────────────────────────────────────────────────
     carimbo = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     saida = Path(args.saida) if args.saida else (
-        _RAIZ / "outputs" / "tuning" / "custo" / f"custo_avaliacao_{carimbo}.csv")
+        _RAIZ / "outputs" / "results" / "diagnosticos" / "custo" / f"custo_avaliacao_{carimbo}.csv")
     saida.parent.mkdir(parents=True, exist_ok=True)
     with open(saida, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)

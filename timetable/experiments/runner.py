@@ -100,7 +100,11 @@ def run_instance(
     if not re.fullmatch(r"[\w.-]+", run_id):
         raise ValueError("run_id inválido")
     pasta_resultados = (Path(config.diretorio_resultados) if config.diretorio_resultados
-                        else Path(raiz) / "outputs/execucoes")
+                        else Path(raiz) / (
+                            "outputs/results/execucoes"
+                            if Path(raiz).resolve() == Path(__file__).resolve().parents[2]
+                            else "outputs/execucoes"
+                        ))
     destino = pasta_resultados / Path(caminho_instancia).stem / (run_id + ".json")
     if destino.exists():
         raise FileExistsError(f"Registro já existe, use outro run_id: {destino}")

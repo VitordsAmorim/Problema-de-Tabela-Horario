@@ -20,12 +20,12 @@ Serve tambem para reler campanhas reais: o formato do log e o mesmo.
 USO
     python tuning/irace/bin/resumir_piloto.py
         Sem argumento: usa a pasta de piloto MAIS RECENTE em
-        outputs/tuning/piloto_racing/. E o uso normal, logo depois do piloto.
+        outputs/pilotos/racing/. E o uso normal, logo depois do piloto.
 
     python tuning/irace/bin/resumir_piloto.py <pasta>
         Uma pasta especifica. Serve tambem para reler campanhas reais, porque o
         formato do log e o mesmo:
-        python tuning/irace/bin/resumir_piloto.py outputs/tuning/irace/alns_proposto/20260901_114053
+        python tuning/irace/bin/resumir_piloto.py outputs/campanhas/irace/alns_proposto/20260901_114053
 """
 
 from __future__ import annotations
@@ -114,7 +114,7 @@ def rotulo(d: Path) -> Dict[str, str]:
 
 
 _RAIZ = Path(__file__).resolve().parents[3]
-_PILOTOS = _RAIZ / "outputs" / "tuning" / "piloto_racing"
+_PILOTOS = _RAIZ / "outputs" / "pilotos" / "racing"
 
 
 def _mais_recente() -> Optional[Path]:
@@ -147,7 +147,7 @@ def main(argv: List[str]) -> int:
     else:
         base = _mais_recente()
         if base is None:
-            print("Nenhum piloto encontrado em outputs/tuning/piloto_racing/.\n"
+            print("Nenhum piloto encontrado em outputs/pilotos/racing/.\n"
                   "Rode primeiro:\n"
                   "    .\\tuning\\irace\\bin\\piloto_racing.ps1", file=sys.stderr)
             return 1

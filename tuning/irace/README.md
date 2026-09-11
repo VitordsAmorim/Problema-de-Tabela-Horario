@@ -18,8 +18,8 @@ Na raiz, em PowerShell, use o Python da venv pelo caminho:
 $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
 .\.venv\Scripts\python.exe --version
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --saida outputs/piloto_irace_740_20260910 --preparar
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar outputs/piloto_irace_740_20260910
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --saida outputs/pilotos/irace_740_20260910 --preparar
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar outputs/pilotos/irace_740_20260910
 ```
 
 Se a pasta já estiver preparada, execute somente o último comando. O preparador
@@ -30,7 +30,7 @@ Use `--parallel 4` ao preparar para reduzir concorrência. O limite de tempo é
 verificado entre iterações; não é prazo rígido de parede.
 
 O preparo valida e copia as iniciais de `execucao.dir_construtivos` do TOML de
-produção, atualmente `outputs/construtivos_periodos_vagos_20260909`. Copia fontes,
+produção, atualmente `outputs/construtivos/periodos_vagos_20260909`. Copia fontes,
 pesos, entradas e protocolo, grava hashes, plano, parâmetros efetivos e versões.
 O executor verifica os hashes e roda o código copiado, sem reconstruir iniciais.
 Python precisa ser 3.11.9, inclusive ao executar um plano já preparado.
@@ -53,7 +53,7 @@ Não inicia testes temporais, racing ou escolha automática de elite.
 
 ```powershell
 # Atualizar o resumo de resultados já salvos, sem executar ALNS
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir outputs/piloto_irace_740_20260910
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir outputs/pilotos/irace_740_20260910
 ```
 
 ## Cenário e parâmetros

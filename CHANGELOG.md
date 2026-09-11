@@ -9,6 +9,32 @@ relevantes para a dissertação (PPGI/UFES).
 
 ---
 
+## 10/09/2026 — Migração dos resultados existentes para sete categorias
+
+Para reduzir pastas soltas sem refazer experimentos, 20 conjuntos foram movidos
+e sete históricos foram compactados em `outputs/arquivo/historicos`. Cada arquivo
+foi inventariado e conferido por SHA-256 antes de retirar a origem. Nos conjuntos
+migrados: 2.699→1.485 arquivos físicos, 435,08→224,45 MiB. O plano e o manifesto
+registram todos os caminhos e hashes. A raiz agora usa testes, pilotos, campanhas,
+construtivos, referencias, results e arquivo.
+
+O piloto de 120 avaliações passou para `outputs/pilotos/irace_740_20260910`; iniciais
+vigentes para `outputs/construtivos/periodos_vagos_20260909`. Configurações, scripts,
+comparação UFES, CI e guias operacionais foram adaptados. Registros e fontes
+congeladas conservam seus bytes e caminhos históricos. As regras do Git mantêm os
+artefatos antes versionados e impedem normalização de fim de linha nos conjuntos
+científicos migrados. Referência: `docs/MIGRACAO_OUTPUTS_20260910.md`.
+
+Validação: 27 destinos íntegros, 109 fontes do piloto conferidas, 120 resultados
+lidos e resumo recalculado idêntico. A suíte teve 575 aprovações e uma falha de
+atualidade da ficha XLSX após alterar o caminho do cenário; a ficha foi regenerada
+e os dois testes de consistência passaram. O check real do irace passou com duas
+iterações e dois processos (avisos de locale do R sem falha). Duas execuções Toy
+de 740 iterações reproduziram solução, avaliação e trajetória da referência:
+FO 40→35, onze aulas alteradas, factibilidade e orçamento completos. Tempos ALNS
+aproximados de 4,0 e 4,3 s, com outras verificações concorrentes, contra 2,22 s
+na referência; não se infere alteração de desempenho desse ensaio.
+
 ## 10/09/2026 — Retenção por finalidade: testes substituíveis e campanhas preservadas
 
 Testes rápidos passam a reutilizar áreas identificadas em `outputs/testes/`.

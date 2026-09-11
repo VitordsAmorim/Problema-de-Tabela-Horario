@@ -19,10 +19,11 @@ outputs/
   campanhas/<campanha_irace>/rodada_02/
 ```
 
-As saídas anteriores, inclusive o piloto completo de 120 avaliações em
-`outputs/piloto_irace_740_20260910`, continuam nos mesmos caminhos. As iniciais
-científicas vigentes continuam em `outputs/construtivos_periodos_vagos_20260909`.
-Esta política não migra nem apaga resultados científicos existentes.
+As saídas anteriores foram migradas em 10/09/2026, com conferência por SHA-256.
+O piloto completo de 120 avaliações está em `outputs/pilotos/irace_740_20260910`;
+as iniciais vigentes estão em `outputs/construtivos/periodos_vagos_20260909`.
+Consulte [o índice da migração](MIGRACAO_OUTPUTS_20260910.md) para localizar históricos
+e arquivos compactados. Registros congelados conservam seus caminhos originais.
 
 ## Teste rápido: comandos padrão
 
@@ -72,7 +73,7 @@ Ambientes virtuais ficam na `.venv` da raiz; dependências nunca em `outputs/`.
 
 ```powershell
 # Registro CLI preservado; informar a inicial científica explicitamente
-.\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --iters 740 --preservar comparacao_01 --solucao-inicial outputs/construtivos_periodos_vagos_20260909/toy_UFES/melhor.json
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --iters 740 --preservar comparacao_01 --solucao-inicial outputs/construtivos/periodos_vagos_20260909/toy_UFES/melhor.json
 
 # Preparar piloto novo, sem executá-lo; o nome não pode existir
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --nome piloto_02 --preparar
@@ -97,8 +98,10 @@ Depois de aprovar os domínios e o protocolo, cada rodada pode ser organizada as
 Repetir para as rodadas 2 a 10, com sementes distintas do configurador, quando
 a campanha final for autorizada. Uma pasta de rodada existente é erro; não é
 sobrescrita. Para retomada de rodada nomeada, indicar o caminho em `-Recuperar`
-e uma nova pasta de destino. `-Recuperar auto` continua buscando o layout legado.
-Sem `-Campanha`, o launcher conserva o layout histórico com carimbo de tempo.
+e uma nova pasta de destino. `-Recuperar auto` busca `outputs/campanhas/irace/<cenario>`.
+Sem `-Campanha`, o launcher cria uma pasta com carimbo de tempo nessa mesma área.
+Campanhas anteriores à migração estão no ZIP histórico de tuning; para retomá-las,
+extrair o ZIP em uma pasta separada e informar o caminho explícito em `-Recuperar`.
 No Bash, os equivalentes são `TT_IRACE_CAMPANHA`, `TT_IRACE_RODADA` e `TT_IRACE_SEED`.
 
 O formato canônico dos registros científicos e os arquivos de retomada do irace

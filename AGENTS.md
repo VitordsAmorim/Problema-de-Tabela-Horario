@@ -81,6 +81,10 @@ sobrescrita por padrão. Apenas slots identificados pelo gerenciador de armazena
 podem ser substituídos/excluídos, sem gerar quarentenas sucessivas. Preservar a última
 execução concluída até a nova terminar; conservar somente a última falha.
 Pilotos relevantes, campanhas, baselines e iniciais científicas continuam preservados.
+Na migração autorizada de 10/09/2026, históricos foram compactados e as pastas
+originais retiradas somente após conferir todos os SHA-256. Consultar
+`docs/MIGRACAO_OUTPUTS_20260910.md` e o manifesto antes de procurar caminhos antigos.
+Não editar fontes/planos congelados para atualizar caminhos; corrigir os consumidores.
 Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.
 Usar `.venv` na raiz. Para testes genéricos, usar `scripts/teste_rapido.py` e `{saida}`.
 

@@ -3,7 +3,7 @@
 #
 # GERADO AUTOMATICAMENTE por tuning/irace/aplicar_config.py em
 # 2026-09-08T01:27:44.
-# Fonte: outputs/transferencia_20260908/origem/melhores_configuracoes.csv (elite #0)
+# Fonte: outputs/campanhas/historicas/transferencia_20260908/origem/melhores_configuracoes.csv (elite #0)
 #
 # ARQUIVO AUTOCONTIDO: a CLI resolve `defaults do codigo < TOML < flags` e
 # o --config SUBSTITUI config/experimento.toml, nao o complementa. Por isso
@@ -30,7 +30,7 @@ variantes_janelas = [
     "v3",
 ]
 etapa             = "alns"
-dir_construtivos  = "outputs/construtivos_pesos_unificados_20260908"
+dir_construtivos  = "outputs/construtivos/pesos_unificados_20260908"
 
 [construtivos]
 guloso_restricao_mrv_lcv = true

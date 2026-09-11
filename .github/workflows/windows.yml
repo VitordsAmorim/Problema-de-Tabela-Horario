@@ -25,15 +25,14 @@ jobs:
       - name: Testar contratos e regressao
         run: |
           python scripts/gerar_planilha_parametros.py
-          python -m pytest -q --junitxml=outputs/ci/junit.xml
+          python scripts/teste_rapido.py --categoria ci -- python -m pytest -q --junitxml "{saida}/junit.xml"
       - name: Executar pipeline Toy
         run: |
-          python -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42 --dir-construtivos outputs/ci/iniciais
-          python -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42 --iters 20 --dir-construtivos outputs/ci/iniciais
+          python -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42
+          python -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42 --iters 20
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: validacao-windows
           path: |
-            outputs/ci
-            outputs/execucoes/toy_UFES
+            outputs/testes

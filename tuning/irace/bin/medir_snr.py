@@ -507,7 +507,7 @@ def main(argv: List[str]) -> int:
     carimbo = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     rot = rotulo_maquina(args.rotulo)
     saida = Path(args.saida) if args.saida else (
-        _RAIZ / "outputs" / "tuning" / "snr" / f"snr_{carimbo}_{rot}.jsonl")
+        _RAIZ / "outputs" / "results" / "diagnosticos" / "snr" / f"snr_{carimbo}_{rot}.jsonl")
     saida.parent.mkdir(parents=True, exist_ok=True)
 
     # ══════════════════════════════════════════════════════════════════════

@@ -1,7 +1,7 @@
 """Estudo pareado, com fontes congeladas e um JSON canônico por execução.
 
-python scripts/estudo_reprodutivel.py --modo perfil --saida outputs/perfil_atual
-python scripts/estudo_reprodutivel.py --modo orcamentos --saida outputs/estudo_atual
+python scripts/estudo_reprodutivel.py --modo perfil --saida outputs/campanhas/perfil_atual
+python scripts/estudo_reprodutivel.py --modo orcamentos --saida outputs/campanhas/estudo_atual
 Não reutiliza nem sobrescreve diretórios. --config permite validar TOML do irace.
 """
 

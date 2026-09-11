@@ -3,7 +3,7 @@
 # python -m timetable.cli --etapa alns --seed 42
 [execucao]
 etapa = "alns"
-dir_construtivos = "outputs/construtivos_periodos_vagos_20260909"
+dir_construtivos = "outputs/construtivos/periodos_vagos_20260909"
 instancias = [
     "data/instances/ALG_20232.txt",
     "data/instances/ALG_20241.txt",
@@ -27,7 +27,7 @@ modo = "unico"
 [parametros.alns]
 # Mantido como orçamento inicial de referência, não como ótimo certificado.
 # B=100 permite sete atualizações reativas que afetam iterações seguintes.
-# Estudo pareado de 200/740/1500 em outputs/estudo_20260908.
+# Estudo pareado de 200/740/1500 em outputs/campanhas/historicas/estudo_20260908.
 # A construção salva não consome este orçamento.
 iters = 740
 max_iters_sem_melhoria = 741

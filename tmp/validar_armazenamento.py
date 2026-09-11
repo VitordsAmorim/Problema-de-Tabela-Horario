@@ -14,10 +14,10 @@ with area_teste(raiz, 'regressao_armazenamento') as saida:
     cmd = [sys.executable, '-m', 'timetable.cli', 'data/instances/toy_UFES.ctt',
            '--config', str(config), '--etapa', 'alns', '--seed', '42',
            '--iters', '740', '--tempo-max-s', '2400', '--dir-construtivos',
-           'outputs/construtivos_periodos_vagos_20260909']
+           'outputs/construtivos/periodos_vagos_20260909']
     for _ in range(2):
         subprocess.run(cmd, cwd=raiz, check=True)
-    antes = json.loads((raiz / 'outputs/validacao_irace_740_20260910/outputs/execucoes/toy_UFES/antes.json').read_text(encoding='utf-8'))
+    antes = json.loads((raiz / 'outputs/referencias/validacao_irace_740_20260910/outputs/execucoes/toy_UFES/antes.json').read_text(encoding='utf-8'))
     depois = json.loads((raiz / 'outputs/testes/alns/atual/resultados/toy_UFES/ultimo.json').read_text(encoding='utf-8'))
     mesmo = {
         'solucao_identica': antes['depois']['solucao'] == depois['depois']['solucao'],

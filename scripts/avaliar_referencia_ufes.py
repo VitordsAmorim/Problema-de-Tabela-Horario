@@ -92,12 +92,12 @@ def main() -> int:
     resultado_alns = (
         args.resultado_alns.resolve()
         if args.resultado_alns
-        else localizar_resultado_alns(instancia, ROOT / "outputs/execucoes" / instancia.stem)
+        else localizar_resultado_alns(instancia)
     )
     saida = (
         args.saida.resolve()
         if args.saida
-        else ROOT / "outputs/comparacoes" / instancia.stem / "comparacao_ufes_alns.xlsx"
+        else ROOT / "outputs/results/comparacoes" / instancia.stem / "comparacao_ufes_alns.xlsx"
     )
     if saida.suffix.lower() != ".xlsx":
         parser.error("--saida deve terminar em .xlsx")

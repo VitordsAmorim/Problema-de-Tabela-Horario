@@ -13,8 +13,8 @@ configurationsFile = "tuning/irace/scenarios/_futuro/alns_sbpo/default.txt"
 
 targetRunner       = "tuning/irace/target-runner"
 
-execDir            = "outputs/tuning/irace/alns_sbpo"
-logFile            = "outputs/tuning/irace/alns_sbpo/irace.Rdata"
+execDir            = "outputs/campanhas/irace/alns_sbpo"
+logFile            = "outputs/campanhas/irace/alns_sbpo/irace.Rdata"
 
 trainInstancesDir  = ""
 trainInstancesFile = "tuning/irace/instances/train.txt"
