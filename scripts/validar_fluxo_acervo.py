@@ -11,8 +11,7 @@ from timetable.experiments.armazenamento import area_teste
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.experiments.reexportacao import exportar
 
-base = json.loads((ROOT / "outputs/referencias/validacao_irace_740_20260910/"
-                  "outputs/execucoes/toy_UFES/antes.json").read_bytes())
+base = json.loads((ROOT / "tests/fixtures/regressao_toy_740/referencia.json").read_bytes())
 with area_teste(ROOT, "acervo") as saida:
     atual = run_instance(
         caminho_instancia=ROOT / "data/instances/toy_UFES.ctt", run_id="comparacao_740",

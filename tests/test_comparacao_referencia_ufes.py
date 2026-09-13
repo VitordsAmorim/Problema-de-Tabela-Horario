@@ -10,7 +10,7 @@ from timetable.experiments.pipeline import montar_contexto
 
 RAIZ = Path(__file__).resolve().parents[1]
 INSTANCIA = RAIZ / "data/instances/VIX_20262.txt"
-REFERENCIA = RAIZ / "outputs/referencias/solucoes/VIX_20262/referencia_ufes.csv"
+REFERENCIA = RAIZ / "data/referencias/VIX_20262/referencia_ufes.csv"
 
 
 def test_referencia_ufes_projetada_e_factivel_e_auditavel():

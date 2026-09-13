@@ -261,7 +261,6 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
     bases = [diretorio] if diretorio is not None else [
         raiz / "outputs/testes/alns/atual/resultados" / instancia.stem,
         raiz / "outputs/results/execucoes" / instancia.stem,
-        raiz / "outputs/referencias/execucoes_ate_20260910" / instancia.stem,
     ]
     candidatos = []
     modelo = assinatura_modelo()
@@ -280,7 +279,8 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
             candidatos.append((path.stat().st_mtime_ns, path))
     if not candidatos:
         raise FileNotFoundError(
-            f"Nenhuma execução ALNS concluída e compatível encontrada em {bases}"
+            f"Nenhuma execução ALNS concluída e compatível encontrada em {bases}. "
+            "Execute uma avaliação com o modelo atual ou informe o diretório do resultado."
         )
     return max(candidatos)[1]
 

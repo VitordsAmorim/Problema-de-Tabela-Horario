@@ -62,12 +62,30 @@ if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
 from timetable.experiments.pipeline import montar_contexto  # noqa: E402
+from timetable.experiments.armazenamento import area_teste  # noqa: E402
 from timetable.solver.base import SOLVERS  # noqa: E402
 from timetable.solver.config import (  # noqa: E402
     PARAMETROS_ALNS,
 )
 from timetable.solver.alns import REPAIR_OPERATOR_STATES  # noqa: E402
 from timetable.solver.alns_destroy_ops import DESTROY_OPS_DISPONIVEIS  # noqa: E402
+
+
+def _registrar_aviso(nome: str, texto: str, *, acumular: bool = False) -> None:
+    """Guarda avisos na campanha ou substitui o último aviso de teste direto."""
+    try:
+        execdir = os.environ.get("TT_IRACE_EXECDIR")
+        if execdir:
+            # Na campanha, conservar o primeiro diagnóstico ou acumular ocorrências.
+            with (Path(execdir) / nome).open(
+                "a" if acumular else "x", encoding="utf-8"
+            ) as arquivo:
+                arquivo.write(texto)
+        else:
+            with area_teste(_RAIZ, Path(nome).stem) as saida:
+                (saida / nome).write_text(texto, encoding="utf-8")
+    except (OSError, ValueError):
+        pass  # Diagnóstico não pode derrubar a avaliação nem poluir stdout/stderr.
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Constantes do protocolo de avaliacao (FIXAS durante toda a campanha irace)
@@ -347,32 +365,24 @@ def main(argv: list[str]) -> int:
             _m = _B / _P
             _S = args.iters // _B
             if _m < 5 or _S < 5:
-                _destino = (
-                    Path(os.environ.get("TT_IRACE_EXECDIR") or ".")
-                    / "avisos_selecao_reativa.log"
+                _registrar_aviso(
+                    "avisos_selecao_reativa.log",
+                    "POUCOS SEGMENTOS OU AMOSTRAS PARA A SELECAO REATIVA.\n"
+                    f"  B = {_B} iteracoes por segmento\n"
+                    f"  P = {_P} operadores na maior das duas distribuicoes\n"
+                    f"  I = {args.iters} iteracoes por avaliacao\n"
+                    f"  amostras por operador por segmento m = B/P = {_m:.2f}"
+                    f"   (minimo recomendado 5)\n"
+                    f"  recalculos S = I/B = {_S}"
+                    f"   (minimo recomendado 5)\n"
+                    f"  warm-up consome as primeiras {_P} iteracoes\n"
+                    "\n"
+                    "Para satisfazer as duas condicoes: B = 5*P e I = 5*B,\n"
+                    f"ou seja B = {5 * _P} e I = {25 * _P} com o portfolio atual.\n"
+                    "O caminho barato e reduzir P pela triagem de sensibilidade,\n"
+                    "nao aumentar I: a parede da campanha e linear em I.\n"
+                    "Ver docs/espaco_de_busca.md, secoes 7 e 7b.\n"
                 )
-                try:
-                    if not _destino.exists():
-                        with open(_destino, "w", encoding="utf-8") as fh:
-                            fh.write(
-                                "POUCOS SEGMENTOS OU AMOSTRAS PARA A SELECAO REATIVA.\n"
-                                f"  B = {_B} iteracoes por segmento\n"
-                                f"  P = {_P} operadores na maior das duas distribuicoes\n"
-                                f"  I = {args.iters} iteracoes por avaliacao\n"
-                                f"  amostras por operador por segmento m = B/P = {_m:.2f}"
-                                f"   (minimo recomendado 5)\n"
-                                f"  recalculos S = I/B = {_S}"
-                                f"   (minimo recomendado 5)\n"
-                                f"  warm-up consome as primeiras {_P} iteracoes\n"
-                                "\n"
-                                "Para satisfazer as duas condicoes: B = 5*P e I = 5*B,\n"
-                                f"ou seja B = {5 * _P} e I = {25 * _P} com o portfolio atual.\n"
-                                "O caminho barato e reduzir P pela triagem de sensibilidade,\n"
-                                "nao aumentar I: a parede da campanha e linear em I.\n"
-                                "Ver docs/espaco_de_busca.md, secoes 7 e 7b.\n"
-                            )
-                except OSError:
-                    pass  # diagnostico nao pode derrubar a avaliacao
 
     t0 = time.perf_counter()
 
@@ -411,17 +421,14 @@ def main(argv: list[str]) -> int:
     # o irace os chama (o execDir da campanha) ANTES de mudarem para a raiz do
     # projeto. Assim o aviso fica ao lado do irace.Rdata daquela corrida.
     if args.iters is not None and int(res.iteracoes) < args.iters:
-        destino = Path(os.environ.get("TT_IRACE_EXECDIR") or ".") / "avisos_orcamento.log"
-        try:
-            with open(destino, "a", encoding="utf-8") as fh:
-                fh.write(
-                    f"orcamento cortado pelo teto de tempo: "
-                    f"{int(res.iteracoes)} de {args.iters} iteracoes | "
-                    f"config={args.config_id} par={args.instance_id} "
-                    f"semente={args.seed} instancia={args.instance}\n"
-                )
-        except OSError:
-            pass  # registro e diagnostico, nao pode derrubar a avaliacao
+        _registrar_aviso(
+            "avisos_orcamento.log",
+            f"orcamento cortado pelo teto de tempo: "
+            f"{int(res.iteracoes)} de {args.iters} iteracoes | "
+            f"config={args.config_id} par={args.instance_id} "
+            f"semente={args.seed} instancia={args.instance}\n",
+            acumular=True,
+        )
 
     nao_alocadas = len(ctx.aulas) - res.solucao_best.total_alocadas()
     custo = _custo(res.avaliacao_best, nao_alocadas)

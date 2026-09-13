@@ -2,7 +2,9 @@
 # Comparar com 740 nas mesmas instâncias, iniciais e sementes.
 # Não é uma configuração sintonizada nem substitui a medição de transferência.
 [execucao]
-dir_construtivos = "outputs/construtivos/pesos_unificados_20260908"
+dir_construtivos = "outputs/campanhas/iniciais_producao_20260909/construtivos"
+seed_construcao = 42
+manifesto_iniciais_obrigatorio = true
 
 [parametros.alns]
 iters = 1500

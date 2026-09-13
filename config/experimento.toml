@@ -29,7 +29,7 @@ modo = "unico"
 [parametros.alns]
 # Mantido como orçamento inicial de referência, não como ótimo certificado.
 # B=100 permite sete atualizações reativas que afetam iterações seguintes.
-# Estudo pareado de 200/740/1500 em outputs/campanhas/historicas/estudo_20260908.
+# A adequação deste orçamento será reavaliada no novo piloto de treino.
 # A construção salva não consome este orçamento.
 iters = 740
 max_iters_sem_melhoria = 741

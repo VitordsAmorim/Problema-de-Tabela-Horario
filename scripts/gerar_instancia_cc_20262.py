@@ -24,7 +24,7 @@ PDF = ROOT / "data/informatica.pdf"
 CACHE = ROOT / "data/oferta_di_20262.json"
 EXTERNAL = ROOT / "data/oferta_externa_20262.json"
 OUTPUT = ROOT / "data/instances/VIX_20262.txt"
-REFERENCE = ROOT / "outputs/referencias/solucoes/VIX_20262/referencia_ufes.csv"
+REFERENCE = ROOT / "data/referencias/VIX_20262/referencia_ufes.csv"
 
 DAYS, SLOTS, FIRST_HOUR = 5, 6, 7
 SHIFTS = [("Mat", 0, 2), ("Vesp", 3, 5)]
