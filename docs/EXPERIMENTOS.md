@@ -1,6 +1,6 @@
 # Protocolo experimental
 
-Referência operacional revisada em 12/09/2026. Comandos abaixo são exemplos para executar
+Referência operacional revisada em 13/09/2026. Comandos abaixo são exemplos para executar
 na raiz do projeto, depois de definir o protocolo; a leitura deste guia não inicia uma campanha.
 Instalação e conferência da máquina: [Windows](EXECUCAO_WINDOWS.md).
 
@@ -44,6 +44,65 @@ O plano congela fontes, entradas, iniciais, parâmetros, sementes e dependência
 Não se reconstrói inicial durante a execução. Registros existentes são preservados; uma falha
 deve ser investigada, sem tratá-la como observação completa ou apagá-la para ocultar o problema.
 O modo `--teste` é um ensaio descartável na Toy, não o piloto científico.
+
+## Reavaliação das elites do ensaio de racing
+
+Em 13/09/2026, `piloto_atual` completou 120 avaliações válidas e
+`ensaio_irace_750/rodada_01` concluiu 750 avaliações, com cinco elites finais.
+Esses ensaios precedem a campanha oficial. A próxima etapa compara todas as cinco elites
+com a referência do `default.txt`, usando dez sementes novas pareadas nas duas instâncias
+de treino: 120 avaliações, 740 iterações e teto de 2.400 segundos por avaliação.
+
+O executor lê as elites diretamente do Rdata e preserva a precisão dos valores. Confere
+os hashes do racing, a identidade do código operacional atual, pesos, protocolo, entradas,
+iniciais e dependências. Reutiliza as iniciais da campanha sem reconstrução. Recusa sementes
+presentes no plano do piloto ou reservadas no Rdata; o conjunto de teste permanece excluído.
+
+Preparar uma única vez, sem iniciar ALNS (o destino deve estar livre):
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+$env:TT_RSCRIPT = "C:\Program Files\R\R-4.6.1\bin\Rscript.exe"
+.\.venv\Scripts\python.exe tuning/irace/bin/reavaliar_elites.py --preparar `
+    --rodada outputs/campanhas/ensaio_irace_750/rodada_01 `
+    --nome reavaliacao_elites_750 --sementes 10 --semente-base 20261001 --parallel 4
+```
+
+Executar o plano já preparado e consultar o resumo:
+
+```powershell
+.\.venv\Scripts\python.exe tuning/irace/bin/reavaliar_elites.py `
+    --executar outputs/pilotos/reavaliacao_elites_750
+if ($LASTEXITCODE -ne 0) { throw "Reavaliação incompleta; conferir os logs." }
+.\.venv\Scripts\python.exe tuning/irace/bin/reavaliar_elites.py `
+    --resumir outputs/pilotos/reavaliacao_elites_750
+$resumo = Get-Content outputs/pilotos/reavaliacao_elites_750/resumo.json -Raw |
+    ConvertFrom-Json
+$resumo | Select-Object previstas, registradas, completo
+$resumo.comparacoes_pareadas | Format-Table config, instancia, n_pares, `
+    diferenca_media, diferenca_desvio, vitorias, empates, derrotas -AutoSize
+```
+
+`diferenca_media` é FO da elite menos FO da referência, pareadas por instância e semente;
+negativo favorece a elite. Somente pares com ambas as execuções válidas entram na comparação.
+`n_pares` deve ser dez em cada grupo e `completo` deve ser verdadeiro. Examinar também
+`grupos` (FO e tempo) e `execucoes` (componentes, factibilidade, orçamento e alterações).
+O resumo é descritivo: dez sementes não garantem significância estatística nem suficiência
+do orçamento de sintonia. Não combinar FO de instâncias diferentes em uma média única.
+
+O diretório é preservado, com fontes, plano, cópia do Rdata de origem, metadados, iniciais,
+logs e JSON canônico de cada avaliação. Repetir `--executar` só agenda tarefas sem registro;
+execuções inválidas existentes exigem investigação. Após interrupção abrupta, verificar os
+processos antes de tratar `em_uso.lock`; nunca remover o marcador de uma execução ativa.
+Analisar esta comparação antes de fixar o orçamento e iniciar as dez corridas oficiais.
+
+Validação do executor em 13/09/2026: 17 testes pertinentes aprovados e duas execuções Toy
+com semente 42, ambas factíveis e com 740 iterações completas. A referência reproduziu
+FO 40 → 35, 11 aulas alteradas e custo 35 em estabilidade de horário (demais componentes
+zerados), como no controle Toy; ALNS em aproximadamente 3 s. O ponto amostrado terminou
+com FO 35, dez aulas alteradas e aproximadamente 10 s. Esses registros são descartáveis
+em `outputs/testes/piloto/atual/ensaio`, separados da reavaliação das elites.
 
 ## Racing e campanha oficial
 

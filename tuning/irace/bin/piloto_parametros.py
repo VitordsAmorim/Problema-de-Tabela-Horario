@@ -53,11 +53,15 @@ def configuracoes(n: int, seed: int, cenario: str) -> dict:
     return {"referencia": referencia, **sortear_configs(n - 1, seed, cenario)}
 
 
-def preparar(args: argparse.Namespace) -> Path:
+def preparar(
+    args: argparse.Namespace, *, configs: dict | None = None,
+    proveniencia: dict[str, Path] | None = None,
+) -> Path:
     pasta = RAIZ / "tuning/irace/scenarios" / args.cenario
     protocolo = carregar_protocolo(pasta / "protocolo.toml")
     conferir_ambiente(protocolo)
-    configs = configuracoes(args.configs, args.semente_configs, args.cenario)
+    if configs is None:
+        configs = configuracoes(args.configs, args.semente_configs, args.cenario)
     efetivos = {n: parametros_protocolo(protocolo, v, iters=args.iters,
                                        tempo_max_s=args.tempo_max_s)
                 for n, v in configs.items()}
@@ -113,11 +117,22 @@ def preparar(args: argparse.Namespace) -> Path:
         "tarefas": [{"config": c, "instancia": i, "seed": s}
                     for c in configs for i in args.instancias for s in sementes],
     }
-    escrever_json(destino / "plano.json", plano, exclusivo=True)
-    (destino / "plano.sha256").write_text(sha256_arquivo(destino / "plano.json"))
+    if proveniencia:
+        plano["proveniencia"] = {}
+        for nome, origem in proveniencia.items():
+            relativo = Path("proveniencia") / nome_seguro(nome)
+            alvo = destino / relativo
+            alvo.parent.mkdir(exist_ok=True)
+            shutil.copy2(origem, alvo)
+            plano["proveniencia"][relativo.as_posix()] = {
+                "origem": str(origem.resolve()), "sha256": sha256_arquivo(alvo),
+            }
     freeze = "\n".join(sorted(
         f"{d.metadata['Name']}=={d.version}" for d in distributions()
     )) + "\n"
+    plano["dependencias"] = freeze.splitlines()
+    escrever_json(destino / "plano.json", plano, exclusivo=True)
+    (destino / "plano.sha256").write_text(sha256_arquivo(destino / "plano.json"))
     (destino / "dependencias.txt").write_text(freeze, encoding="utf-8")
     print(f"Preparado: {destino}\nAvaliações: {len(plano['tarefas'])}", flush=True)
     return destino
@@ -133,6 +148,10 @@ def validar_plano(destino: Path) -> dict:
         raise ValueError("O plano congelado foi alterado.")
     plano = json.loads((destino / "plano.json").read_text(encoding="utf-8"))
     conferir_ambiente(plano)
+    instaladas = {f"{d.metadata['Name']}=={d.version}" for d in distributions()}
+    faltantes = set(plano.get("dependencias", [])) - instaladas
+    if faltantes:
+        raise ValueError(f"Dependências diferentes das do plano: {sorted(faltantes)}")
     for relativo, esperado in plano["hashes"].items():
         if sha256_arquivo(destino / "fontes" / relativo) != esperado:
             raise ValueError(f"Fonte congelada alterada: {relativo}")
@@ -140,6 +159,9 @@ def validar_plano(destino: Path) -> dict:
         path = destino / "construtivos" / nome / "melhor.json"
         if sha256_arquivo(path) != esperado["sha256"]:
             raise ValueError(f"Inicial congelada alterada: {path}")
+    for relativo, esperado in plano.get("proveniencia", {}).items():
+        if sha256_arquivo(destino / relativo) != esperado["sha256"]:
+            raise ValueError(f"Proveniência alterada: {relativo}")
     return plano
 
 
@@ -168,6 +190,38 @@ def worker(destino: Path, indice: int) -> int:
     return 0 if (resultado["orcamento"]["orcamento_completo"]
                  and resultado["depois"]["avaliacao"]["hard_ok"]
                  and resultado["execucao_status"] == "concluida") else 1
+
+
+def comparar_pares(linhas: list[dict], plano: dict) -> list[dict]:
+    """Diferença elite - referência: negativa favorece a elite; só pares válidos."""
+    validos = {(r["config"], r["instancia"], r["seed"]): r for r in linhas
+               if r["hard_ok"] and r["orcamento_completo"]
+               and r["execucao_status"] == "concluida"}
+    grupos = []
+    for nome in plano["configuracoes"]:
+        if nome == "referencia":
+            continue
+        for instancia in plano["sementes_construcao"]:
+            pares = []
+            for seed in plano["sementes_alns"]:
+                ref = validos.get(("referencia", instancia, seed))
+                atual = validos.get((nome, instancia, seed))
+                if ref is not None and atual is not None:
+                    pares.append({"seed": seed, "fo_referencia": ref["fo"],
+                                  "fo_config": atual["fo"],
+                                  "diferenca": atual["fo"] - ref["fo"],
+                                  "diferenca_tempo_s": atual["tempo_s"] - ref["tempo_s"]})
+            difs = [p["diferenca"] for p in pares]
+            grupos.append({
+                "config": nome, "instancia": instancia, "n_pares": len(pares),
+                "pares_previstos": len(plano["sementes_alns"]),
+                "diferenca_media": statistics.mean(difs) if difs else None,
+                "diferenca_mediana": statistics.median(difs) if difs else None,
+                "diferenca_desvio": statistics.stdev(difs) if len(difs) > 1 else None,
+                "vitorias": sum(d < 0 for d in difs), "empates": sum(d == 0 for d in difs),
+                "derrotas": sum(d > 0 for d in difs), "pares": pares,
+            })
+    return grupos
 
 
 def resumir(destino: Path, plano: dict) -> dict:
@@ -229,7 +283,8 @@ def resumir(destino: Path, plano: dict) -> dict:
         r["hard_ok"] and r["orcamento_completo"] and r["execucao_status"] == "concluida"
         for r in linhas)
     resumo = {"previstas": len(plano["tarefas"]), "registradas": len(linhas),
-              "completo": completo, "grupos": grupos, "execucoes": linhas}
+              "completo": completo, "grupos": grupos, "execucoes": linhas,
+              "comparacoes_pareadas": comparar_pares(linhas, plano)}
     escrever_json(destino / "resumo.json", resumo)
     return resumo
 
