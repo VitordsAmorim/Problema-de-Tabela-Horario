@@ -54,6 +54,7 @@ import sys
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable, List, Optional
+from urllib.parse import unquote
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
@@ -76,7 +77,7 @@ def ler_iters_avaliacao_final() -> int:
     E o orcamento da AVALIACAO FINAL, em iteracoes por causa da decisao D9.
     Provisorio por construcao: saiu do custo da configuracao DEFAULT e deve ser
     recalibrado com o custo da configuracao SINTONIZADA depois da campanha (item
-    aberto no PENDENCIAS.md). As checagens abaixo existem para que, no dia em
+    descrito em docs/EXPERIMENTOS.md). As checagens abaixo existem para que, no dia em
     que ele mudar, o paragrafo de limitacoes do artigo NAO fique para tras em
     silencio: ele cita este numero e dois derivados dele.
     """
@@ -268,25 +269,12 @@ CHECAGENS: List[Checagem] = [
              lambda v: v.selecao_reativa_b,
              "artigo, limitacoes: periodo B na configuracao avaliada"),
 
-    # ---- docs/PENDENCIAS.md ----------------------------------------------
-    Checagem("docs/PENDENCIAS.md", r"\*\*Espaço de busca:\*\* \*\*(\d+) parâmetros\*\*",
-             lambda v: v.n_espaco, "resumo fixo: tamanho do espaco"),
-    Checagem("docs/PENDENCIAS.md", r"Nenhum parâmetro condicional: as (\d+) declarações",
-             lambda v: v.n_espaco, "resumo fixo: declaracoes"),
-
-    # ---- docs/decisoes.md -------------------------------------------------
-    Checagem("docs/decisoes.md",
-             r"\| Tamanho do espaço de busca \| \d+ parâmetros \| \*\*(\d+) parâmetros\*\*",
-             lambda v: v.n_espaco, "tabela de revisoes: valor vigente"),
-
-    # A conta do item de aleatorizar `k` depende do tamanho do espaco: sem ancora,
-    # ela venceu em silencio entre 04/09 e 05/09 (dizia 8 com o espaco em 9).
-    Checagem("docs/PENDENCIAS.md", r"hoje está em \*\*(\d+) parâmetros\*\* \(eram \d+ até",
-             lambda v: v.n_espaco, "item de aleatorizar k: tamanho do espaco"),
-
-    # ---- docs/roteiro_dissertacao.md --------------------------------------
-    Checagem("docs/roteiro_dissertacao.md", r"O espaço vigente tem (\d+) parâmetros",
-             lambda v: v.n_espaco, "nota da Fase 4"),
+    # ---- Guia consolidado: as repetições dos documentos retirados saíram. --
+    Checagem("docs/EXPERIMENTOS.md", r"com (\w+) parâmetros e \d+ iterações",
+             lambda v: v.n_espaco, "protocolo: tamanho do espaco", converter=por_extenso),
+    Checagem("docs/EXPERIMENTOS.md", r"com \w+ parâmetros e (\d+) iterações",
+             lambda v: int(_toml.loads(P_PARAMETERS.with_name("protocolo.toml").read_text(
+                 encoding="utf-8"))["iters"]), "protocolo: iteracoes do target"),
 
     # ---- tuning/irace/README.md: texto vigente reescrito em 08/09 ---------
     Checagem("tuning/irace/README.md", r"seleção reativa e (\w+) parâmetros",
@@ -345,9 +333,68 @@ class Falha:
                 f"    codigo diz {self.esperado!r}, o texto diz {self.encontrado!r}")
 
 
+def verificar_tabela_parametros(texto: str) -> List[Falha]:
+    """Confere domínios, tipos e defaults, além da contagem das declarações."""
+    params, _ = ler_parameters(P_PARAMETERS)
+    defaults = ler_default(P_DEFAULT)
+    linhas = re.findall(
+        r"^\| ([a-z_]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", texto, re.M
+    )
+    nomes = [p["nome"] for p in params]
+    falhas = []
+    if [linha[0] for linha in linhas] != nomes:
+        falhas.append(Falha("docs/espaco_de_busca.md", None,
+                            "nomes e ordem da tabela de parametros", nomes,
+                            [linha[0] for linha in linhas]))
+        return falhas
+    for p, (nome, tipo, dominio, padrao) in zip(params, linhas):
+        tipo_esperado = "inteiro" if p["tipo"].startswith("i") else "real"
+        if "log" in p["tipo"]:
+            tipo_esperado += ", log"
+        esperado = (tipo_esperado, float(p["minimo"]), float(p["maximo"]),
+                    float(defaults[nome]))
+        try:
+            minimo, maximo = dominio.strip().split("–")
+            numeros = [float(n.strip().replace(".", "").replace(",", "."))
+                       for n in (minimo, maximo, padrao)]
+            encontrado = (tipo.strip(), *numeros)
+        except ValueError:
+            encontrado = (tipo, dominio, padrao)
+        if encontrado != esperado:
+            falhas.append(Falha("docs/espaco_de_busca.md", None, nome,
+                                esperado, encontrado))
+    return falhas
+
+
+def verificar_links_guias() -> List[Falha]:
+    """Documentação atual não pode apontar para guias removidos na consolidação."""
+    arquivos = [*sorted((RAIZ / "docs").rglob("*.md")), RAIZ / "README.md",
+                RAIZ / "outputs/README.md", RAIZ / "tuning/irace/README.md",
+                RAIZ / "Artigo_Dissertacao/pseudocodigos/README.md"]
+    falhas = []
+    for arquivo in arquivos:
+        if not arquivo.is_file():
+            falhas.append(Falha(str(arquivo.relative_to(RAIZ)), None,
+                                "guia ausente", "arquivo existente", "ausente"))
+            continue
+        texto = arquivo.read_text(encoding="utf-8")
+        for m in re.finditer(r"\[[^\]\n]+\]\(([^)\n]+)\)", texto):
+            alvo = unquote(m.group(1).strip().strip("<>").split("#", 1)[0])
+            if not alvo or re.match(r"^[a-zA-Z][\w+.-]*:", alvo):
+                continue
+            if not (arquivo.parent / alvo).exists():
+                falhas.append(Falha(str(arquivo.relative_to(RAIZ)),
+                                    texto.count("\n", 0, m.start()) + 1,
+                                    "link local sem destino", "arquivo existente", alvo))
+    return falhas
+
+
 def verificar(verbose: bool = False) -> List[Falha]:
     v = coletar_verdade()
-    falhas: List[Falha] = []
+    falhas = verificar_links_guias()
+    guia = RAIZ / "docs/espaco_de_busca.md"
+    if guia.is_file():
+        falhas.extend(verificar_tabela_parametros(guia.read_text(encoding="utf-8")))
 
     # --- 1. coerencia estrutural, antes de olhar texto ---------------------
     try:

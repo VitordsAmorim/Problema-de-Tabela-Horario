@@ -445,7 +445,7 @@ def aba_ficha(wb, params, defaults, digits, forbidden, data_str):
         "I=740; B é sintonizado entre 80 e 140, sem sobreposição nos wrappers.",
         "A referência rho=0,0476 difere do cronograma absoluto de produção.",
         "Fontes: parameters.txt, default.txt e protocolo.toml do cenário.",
-        "Justificativas: docs/AVALIACAO_PARAMETROS_IRACE_20260910.md.",
+        "Justificativas: docs/espaco_de_busca.md.",
     ], ncols)
 
 
@@ -696,9 +696,9 @@ def _arquivar_fichas_anteriores(saida: Path) -> None:
     ambiente, porque o proprio bloco de testes do README manda rodar este
     gerador antes do pytest.
 
-    A regra de mover a anterior para `docs/historico/` ja estava escrita em
-    `docs/historico/README.md` ("ao regerar a ficha, mova a anterior para ca na
-    mesma sessao"). Aqui ela passa a ser EXECUTADA em vez de lembrada.
+    A política de manter uma ficha corrente e arquivar as anteriores em
+    `docs/historico/` está consolidada em `docs/ACERVO_RESULTADOS.md`.
+    O gerador aplica essa política sem depender de movimentação manual.
 
     Garantias: nada e apagado; nada em `docs/historico/` e sobrescrito (colisao
     de nome recebe sufixo numerico); e o arquivamento so roda quando a saida esta
@@ -798,7 +798,7 @@ def main() -> int:
     ws.append(["Piloto", "12 configurações (referência + 11 sorteadas), 5 sementes, 2 instâncias"])
     ws.append(["Base", "Iniciais salvas; Python 3.11.9; PYTHONHASHSEED=0; periodos_vagos"])
     ws.append(["Referência", "rho=0,0476; distinta do padrão de produção beta=0,97/Tmin=0,05"])
-    ws.append(["Justificativas", "docs/AVALIACAO_PARAMETROS_IRACE_20260910.md"])
+    ws.append(["Justificativas", "docs/espaco_de_busca.md"])
     ws.append(["irace", opcoes])
     ws.append(["Código", commit])
     ws.column_dimensions["A"].width = 24

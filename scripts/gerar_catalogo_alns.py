@@ -113,7 +113,7 @@ RESUMO = {
                    "O ALNS parte da melhor solução construtiva da instância (viável → "
                    "menos não-alocadas → menor FO); costuma ser o fo_gulosa_cpp. A "
                    "escolha da aula é por MRV em todos os construtivos. Ver "
-                   "docs/guias/construtivos.md."]),
+                   "docs/MODELO_E_ALGORITMO.md."]),
         ("linha", ["Períodos vagos do professor",
                    "Cada período vazio entre aulas consecutivas vale uma unidade. "
                    "Zero/uma aula custa zero. Sem isenções implícitas entre turnos."]),
@@ -121,7 +121,7 @@ RESUMO = {
                    "O modo PADRÃO (e método defendido na dissertação) é a "
                    "selecao_reativa. Os modos roleta_pesos e uniforme seguem no "
                    "código como tratamentos de comparação, hoje ADIADOS (ver "
-                   "docs/comparacao_modos_selecao.md). Os 3 compartilham o MESMO "
+                   "docs/EXPERIMENTOS.md). Os 3 compartilham o MESMO "
                    "conjunto de 16+11 operadores; diferem só em como sorteiam o "
                    "par (destroy, repair) a cada iteração. Configurável em "
                    "solver/config.py (SELECAO_OPERADOR)."]),

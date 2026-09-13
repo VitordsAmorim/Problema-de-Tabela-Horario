@@ -1,8 +1,31 @@
-# Instância conjunta CC/EC 2026/2: decisões e pendências
+# Dados institucionais e referência UFES
 
-Atualização: 09/09/2026.
+Revisado em 12/09/2026. Não inferir alterações em pesos, turnos, capacidade ou vínculos.
+As quatro instâncias adotadas para treino/teste são descritas em [experimentos](EXPERIMENTOS.md).
+ALG_20261 e VIX_20262 continuam fora da campanha até confirmação institucional.
+Uma falha do construtivo não prova inviabilidade matemática.
 
-## Estado atual
+## Entradas que precisam ser preservadas
+
+`data/instances/`, `config/pesos_soft.toml`, as planilhas institucionais, os JSONs de oferta
+e o CSV da referência são entradas do experimento, mesmo quando gerados por scripts.
+Não são cache. Em particular, `data/oferta_di_20262.json` é fonte efetiva enquanto o PDF
+disponível não permite regenerá-lo; não apagar presumindo que toda extração seja reproduzível.
+Congelar os bytes e hashes utilizados em cada campanha.
+
+## ALG_20261: confirmações necessárias
+
+- Confirmar se o noturno realmente tem dois horários por dia; três currículos ocupam toda
+  essa malha nos dados registrados.
+- Confirmar o número de alunos de `REDESCOMP` e a capacidade disponível: o diagnóstico
+  existente aponta 40 alunos frente a 30 lugares no `lab2`.
+- Confirmar se as fixações de `PROG1MAT` são imutáveis ou podem ser renegociadas.
+
+As respostas podem exigir nova entrada e nova inicial. Não alterar a versão usada por
+campanha anterior. Não há necessidade de incluir esta instância para executar o protocolo
+atual de duas instâncias de treino e duas de teste.
+
+## VIX_20262: oferta conjunta CC/EC
 
 A instância `data/instances/VIX_20262.txt` passou a representar conjuntamente
 Ciência da Computação (CC) e Engenharia de Computação (EC), mantendo currículos
@@ -103,10 +126,9 @@ código informado pelo autor.
 Turmas paralelas são expandidas em perfis de aluno. Em `CC_3`, `EC_3`, `EC_4`
 e `EC_7`, as próprias matrizes contêm componentes distintos simultâneos. Como
 as fontes não dizem quais grupos de alunos cursam cada combinação, esses
-períodos foram particionados em dois grupos livres de conflito. Componentes
-os componentes comuns e os grupos da mesma oferta são mantidos coerentes.
+períodos foram particionados em dois grupos livres de conflito. Os componentes comuns e os grupos da mesma oferta são mantidos coerentes.
 
-## Pendências restantes
+## Confirmações institucionais necessárias
 
 1. Confirmar os perfis reais de alunos nos períodos que contêm componentes
    distintos simultâneos (`CC_3`, `EC_3`, `EC_4` e `EC_7`).
@@ -122,12 +144,53 @@ os componentes comuns e os grupos da mesma oferta são mantidos coerentes.
 
 ## Regeneração e validação
 
+Regenerar somente depois de validar as decisões e preservar as entradas utilizadas por
+experimentos anteriores. O gerador reescreve a instância e a referência; não é uma
+verificação somente de leitura. Não executá-lo durante uma campanha que dependa desses dados.
+O validador pode ser usado separadamente para conferir os arquivos existentes.
+
 ```powershell
-python scripts/gerar_instancia_cc_20262.py
-python scripts/validar_instancia_cc_20262.py
+.\.venv\Scripts\python.exe scripts/gerar_instancia_cc_20262.py
+.\.venv\Scripts\python.exe scripts/validar_instancia_cc_20262.py
 ```
 
 Saídas:
 
 - `data/instances/VIX_20262.txt`;
-- `outputs/solucoes/VIX_20262/referencia_ufes.csv`.
+- `data/referencias/VIX_20262/referencia_ufes.csv`.
+
+
+## Comparação com a grade oficial
+
+O comando usa o avaliador canônico para comparar a referência projetada com uma execução
+ALNS compatível. Exige soluções completas e factíveis sob as mesmas regras e pesos.
+Se não houver registro ALNS compatível, falha; não executa uma busca automaticamente.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/avaliar_referencia_ufes.py `
+    data/instances/VIX_20262.txt `
+    data/referencias/VIX_20262/referencia_ufes.csv
+```
+
+`--resultado-alns` seleciona um JSON explícito. Sem `--saida`, o destino é descartável em
+`outputs/testes/comparacao_ufes/atual`; `--saida arquivo.xlsx` preserva explicitamente e recusa
+sobrescrita. Por padrão gera JSON e Excel. `--diagnosticos` habilita PNGs e inspeções adicionais.
+O relatório detalha componente, entidade, período, peso e motivo; as ocorrências devem somar
+o valor da avaliação. Não se precisa gerar prévias para cada execução.
+
+O CSV institucional não contém as salas reais. A atribuição de recursos admissível criada
+para a referência favorece sua estabilidade de sala e não mede exatamente esse componente
+institucional. Usar a expressão **referência projetada**. Confirmar salas e disponibilidade,
+efeito da malha de duas horas, perfis de alunos, vínculos e ocorrências antes de conclusões.
+
+A antiga comparação 19.615 versus 1.725 precede a correção de sobrecarga e não sustenta uma
+conclusão sobre a formulação atual. Nem esse valor nem uma reavaliação intermediária isolada
+substituem nova comparação com modelo, dados e pesos congelados e múltiplas sementes.
+As fontes oficiais também devem acompanhar o pacote científico.
+
+## Bibliografia
+
+O [índice de PDFs locais](referencias/README.md) identifica os trabalhos de base.
+A [fundamentação dos parâmetros](espaco_de_busca.md) distingue valores publicados de
+intervalos escolhidos para este projeto. Não apresentar heurística inspirada em outro
+trabalho como reprodução integral sem comprovação de equivalência.

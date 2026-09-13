@@ -81,9 +81,10 @@ sobrescrita por padrão. Apenas slots identificados pelo gerenciador de armazena
 podem ser substituídos/excluídos, sem gerar quarentenas sucessivas. Preservar a última
 execução concluída até a nova terminar; conservar somente a última falha.
 Pilotos relevantes, campanhas, baselines e iniciais científicas continuam preservados.
-Na migração autorizada de 10/09/2026, históricos foram compactados e as pastas
-originais retiradas somente após conferir todos os SHA-256. Consultar
-`docs/MIGRACAO_OUTPUTS_20260910.md` e o manifesto antes de procurar caminhos antigos.
+Limpeza autorizada em 12/09/2026: resultados anteriores de outputs foram reunidos
+em ZIP externo e conferidos por SHA-256 antes da remoção. Não restaurar pastas
+históricas implicitamente. Consultar `docs/ACERVO_RESULTADOS.md`. Entradas UFES ficam
+em `data/referencias/`; controle Toy em `tests/fixtures/regressao_toy_740/`.
 Não editar fontes/planos congelados para atualizar caminhos; corrigir os consumidores.
 Construtivos citáveis novos usam `<campanha>/construtivos/<instancia>/melhor.json`
 e `construtivos/manifesto.json`, versionáveis no Git. Descartáveis ficam em testes.

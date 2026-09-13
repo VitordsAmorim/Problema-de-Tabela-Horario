@@ -1,15 +1,16 @@
 \chapter{Avaliação do Trabalho}
 \label{sec-avaliacao}
-Os resultados datados deste capítulo antecedem a adoção de períodos vagos
-entre aulas do professor em 09/09/2026. As campanhas usaram a métrica histórica
-de aulas isoladas. Preservam-se as tabelas e curvas com essa procedência;
-não constituem avaliação experimental da nova função objetivo do Capítulo~3.
-A nova formulação exige regenerar iniciais, executar sintonia e repetir os
-experimentos relevantes sob fontes e pesos congelados.
+Este capítulo apresenta o protocolo da formulação vigente. Os resultados
+anteriores foram retirados desta versão e preservados em arquivo externo;
+não constituem avaliação da função objetivo atual. As iniciais compatíveis
+foram verificadas e serão reutilizadas sem alterar seus bytes. O piloto,
+a sintonia e as comparações finais serão executados sob fontes e pesos congelados.
 \input{capitulos/sintonia_20260910}
 
-\section{Resultados históricos anteriores à nova sintonia}
-\input{capitulos/resultados_20260908}
+\section{Resultados da nova campanha}
+As tabelas, curvas e análises desta seção aguardam a execução e validação
+dos novos experimentos. Os testes de regressão certificam os casos examinados,
+mas não substituem a avaliação de desempenho nem a comparação científica.
 
 \section{Leitura dos registros}
 Para cada repetição, a inicial e a incumbente final são armazenadas com todas
@@ -28,13 +29,13 @@ segundo. Uma execução interrompida não entra no grupo de orçamento completo.
 \section{Ameaças à validade}
 As quatro instâncias representam dois campi e dois semestres. Repetir sementes
 não fornece novas amostras de instituições nem resolve a pequena diversidade do
-conjunto. A construção de semente 42 foi mantida fixa: a variabilidade observada
-é da busca condicionada a essa inicial, não de todo o processo de construção.
+conjunto. A construção será mantida em semente 42: a variabilidade medida será da
+busca condicionada a essa inicial, não de todo o processo de construção.
 
 Os tempos dependem do equipamento, do profiler e da concorrência entre processos.
-O perfil de avaliação completa versus incremental é sequencial; o estudo de
-qualidade usa processos paralelos e seus tempos de parede são identificados
-como tal. Não se comparam tempos perfilados a tempos sem instrumentação como
+Comparações de avaliação completa versus incremental devem ser sequenciais;
+experimentos paralelos devem identificar seus tempos como tempos de parede
+sob concorrência. Não se comparam tempos perfilados a tempos sem instrumentação como
 se fossem observações sob o mesmo tratamento.
 
 As regras institucionais não foram renegociadas. A revisão dos dados e dos pesos,

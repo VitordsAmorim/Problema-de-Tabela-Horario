@@ -1,6 +1,6 @@
 # Resultados descartáveis e citáveis
 
-Implementado em 11/09/2026. O formato dos JSONs canônicos da construção e do ALNS
+Guia consolidado em 12/09/2026. O formato dos JSONs canônicos da construção e do ALNS
 permanece inalterado. Manifestos de campanha e de publicação são arquivos separados.
 Nenhum algoritmo, domínio do irace, peso ou restrição foi modificado.
 
@@ -14,77 +14,22 @@ Nenhum algoritmo, domínio do irace, peso ou restrição foi modificado.
 | Experimento fechado | `outputs/arquivo/<nome>.zip`; conteúdo completo verificável e restaurável. |
 | Consulta e publicação | `outputs/results/<nome>/`: resumo, origem com hash do pacote e arquivos explicitamente selecionados. |
 
-As entradas oficiais, iniciais científicas e históricos usados no texto continuam
-preservados. Um resultado interrompido pode ser citável; a interrupção não autoriza
+Entradas oficiais ficam em `data/referencias/`; a referência de regressão Toy fica em
+`tests/fixtures/regressao_toy_740/`. As iniciais de produção continuam preservadas.
+Os resultados anteriores foram retirados da avaliação vigente e arquivados fora do projeto.
+Um resultado interrompido pode ser citável; a interrupção não autoriza
 apagar suas evidências. O limite de versões aplica-se aos testes descartáveis.
 
-## 1. Preparar e executar irace
+## Campanhas irace
 
-Na raiz do projeto, PowerShell, com a `.venv` de Python 3.11.9:
+Preparação, execução, aplicação de elites e retomada estão em [experimentos](EXPERIMENTOS.md).
+O executor usa fontes congelados e preserva um Rdata por tentativa. Dez rodadas compartilham
+iniciais; o fechamento não substitui a reavaliação científica das configurações escolhidas.
 
-```powershell
-$env:PYTHONHASHSEED = "0"
-$env:PYTHONUTF8 = "1"
-# Prepara fontes e iniciais, sem iniciar a corrida.
-.\tuning\irace\bin\run_irace.ps1 -Campanha irace_final_01 -Rodadas 10 -Preparar
-# Executar somente quando o protocolo estiver aprovado para a campanha final.
-.\tuning\irace\bin\run_irace.ps1 -Campanha irace_final_01 -Rodadas 10 -Rodada 1 -Seed 1001
-```
-
-Repetir a segunda chamada para as rodadas 2 a 10 e sementes 1002 a 1010.
-Os valores de orçamento e paralelismo precisam ser iguais aos usados na preparação.
-Se informar `-Iters`, `-Parallel` ou `-MaxExperiments`, repeti-los em todas as chamadas.
-Omitir `-Seed` usa a semente numérica do cenário acrescida de `Rodada - 1`.
-Sementes repetidas em corridas independentes são recusadas.
-
-O executor `timetable.experiments.irace_campanha` é compartilhado pelos launchers
-PowerShell e Bash. O Bash aceita `TT_IRACE_CAMPANHA`, `TT_IRACE_RODADAS`,
-`TT_IRACE_RODADA`, `TT_IRACE_SEED`, `TT_IRACE_PREPARAR=1` e `TT_RSCRIPT`.
-Sem nome explícito, o launcher preserva uma campanha de uma rodada com nome datado.
-`-Check` continua sendo descartável e não executa o racing.
-
-Cada campanha preserva `fontes.zip`, sua árvore de trabalho, instâncias, configuração,
-cenários/parâmetros/divisão treino-teste, pesos, lock de dependências e iniciais.
-As rodadas executam o target da cópia congelada. Código, ambiente e protocolo
-divergentes exigem outra campanha; documentos fora do conjunto congelado podem mudar.
-São registrados Python/R/irace, dependências instaladas, máquina, paralelismo,
-comando, semente, estado, log e hash do Rdata. Não se cria uma grade/Excel por
-avaliação do racing. As soluções detalhadas vêm das reavaliações das elites pelo runner.
-
-Uma retomada conserva a tentativa anterior dentro da mesma rodada lógica:
+## Fechar, conferir e restaurar
 
 ```powershell
-.\tuning\irace\bin\run_irace.ps1 -Campanha irace_final_01 -Rodadas 10 -Rodada 1 -Seed 1001 `
-    -Recuperar outputs/campanhas/irace_final_01/rodada_01/irace.Rdata
-```
-
-A tentativa anterior precisa estar marcada como falha. O novo resultado fica em
-`rodada_01/tentativa_02/`. Retomar novamente exige apontar para a última tentativa.
-A cadeia e os hashes são conferidos no fechamento; retomada não conta como outra
-réplica independente. Após queda abrupta, não remova marcadores de execução sem
-conferir que os processos terminaram. `-Recuperar auto` não é aceito neste protocolo;
-campanhas antigas continuam preservadas e não são convertidas implicitamente.
-
-Para testar o executor completo com orçamento pequeno, existe modo substituível:
-
-```powershell
-.\.venv\Scripts\python.exe -m timetable.experiments.irace_campanha --teste `
-    --cenario smoke_toy --iters 2 --parallel 4 --max-experiments 300 `
-    --rscript "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
-```
-
-O modo de armazenamento não reduz o orçamento por conta própria.
-
-Ao aplicar uma elite, grave o TOML dentro da campanha antes de fechá-la. Execute
-`extrair_melhor.R` sobre o Rdata, depois `aplicar_config.py` sobre o CSV resultante.
-O conversor reconhece os metadados novos, usa as entradas congeladas por padrão,
-recusa sobrescrita e grava `.origem.json` com os hashes do CSV, TOML e base.
-O TOML aplicado na avaliação final deve acompanhar a campanha de avaliação também.
-
-## 2. Fechar, conferir e restaurar
-
-```powershell
-.\.venv\Scripts\python.exe scripts/fechar_campanha.py outputs/pilotos/irace_740_20260910
+.\.venv\Scripts\python.exe scripts/fechar_campanha.py outputs/pilotos/piloto_atual
 .\.venv\Scripts\python.exe scripts/fechar_campanha.py outputs/campanhas/irace_final_01 `
     --rscript "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
 .\.venv\Scripts\python.exe scripts/fechar_campanha.py outputs/arquivo/irace_final_01.zip --conferir
@@ -106,7 +51,7 @@ compatível e continua exigindo completude.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/acervo.py restaurar `
-    outputs/arquivo/irace_740_20260910.zip
+    outputs/arquivo/piloto_atual.zip
 ```
 
 Sem destino, usa `outputs/testes/restauracao/atual/pacote`, substituível. Um destino
@@ -119,7 +64,7 @@ intactos; reexportação aceita uma instância equivalente por hash em outro loc
 `to_delete/campanhas/<nome>/` após validação. Não libera espaço nem apaga os dados.
 Não mover campanhas ainda usadas por análises ou outras execuções.
 
-## 3. Exportar somente o que for necessário
+## Exportar somente o que for necessário
 
 ```powershell
 # Lê a última rodada salva; não executa ALNS. Saída substituível.
@@ -145,7 +90,7 @@ atual continuam recusados, sem reconstrução implícita.
 sintético: não é evidência de qualidade do ALNS. Este tipo não é confundido com
 o piloto de parâmetros no fechamento científico.
 
-## 4. Publicar um conjunto pequeno e identificável
+## Publicar um conjunto pequeno e identificável
 
 O fechamento gera `resumo.csv`, `origem.json` com hash do ZIP e atualiza
 `outputs/results/indice_acervo.json`. Para selecionar um arquivo que já está no pacote:
@@ -162,13 +107,13 @@ O índice inclui também ZIPs históricos, distinguindo a verificação do hash 
 da validação interna oferecida pelo protocolo novo. Não promover automaticamente
 todos os PNGs, planilhas ou JSONs de diagnóstico a resultados publicados.
 
-## 5. Git, cópia independente e retenção
+## Git, cópia independente e retenção
 
 As regras de ignore agora seguem categorias, sem acrescentar uma regra por pasta
 datada. São permitidos iniciais/manifestos citáveis, índice, resumos, origem e
 arquivos explicitamente publicados em `selecionados/`. Brutos, logs, ZIPs novos e
-testes permanecem ignorados. Arquivos históricos já rastreados não foram removidos
-do índice; nenhum histórico Git foi reescrito. Os bytes dos resultados selecionados
+testes permanecem ignorados. As remoções dos arquivos antigos rastreados devem entrar no próximo commit.
+Nenhum histórico Git é reescrito; excluir arquivos atuais não reduz os commits anteriores. Os bytes dos resultados selecionados
 são preservados por `.gitattributes` para manter os hashes entre máquinas.
 
 Recomendação de cópia: arquivos de trabalho locais; ZIPs fechados também em pasta
@@ -180,9 +125,9 @@ por isso transferir pacotes fechados e conferir seu hash.
 ```powershell
 # Substitua o destino por uma pasta sua, sincronizada ou em outro dispositivo.
 .\.venv\Scripts\python.exe scripts/acervo.py copiar `
-    outputs/arquivo/irace_740_20260910.zip "D:/AcervoMestrado"
+    outputs/arquivo/piloto_atual.zip "D:/AcervoMestrado"
 .\.venv\Scripts\python.exe scripts/fechar_campanha.py `
-    "D:/AcervoMestrado/irace_740_20260910.zip" --conferir
+    "D:/AcervoMestrado/piloto_atual.zip" --conferir
 ```
 
 O comando confere origem e destino e recusa um pacote diferente com o mesmo nome.
@@ -194,32 +139,128 @@ numa pasta temporária. Produz somente um plano: não apaga arquivos. Antes de u
 remoção definitiva, conferir dependências de consumidores e independência da cópia.
 O projeto não elimina evidências científicas automaticamente por idade ou tamanho.
 
-## Validação em 11/09/2026
+## Testes rápidos e iniciais
 
-- Suíte completa: **611 testes aprovados**, em 90,41 s, com Python 3.11.9.
-  Após a checagem adicional de semente no fechamento, os oito testes de acervo e
-  reexportação também passaram. Sintaxe dos launchers PowerShell/Bash conferida.
-- `scripts/validar_fluxo_acervo.py`: Toy, seed 42, 740 iterações e parâmetros
-  idênticos à referência. FO **40 → 35**, factível, 11 aulas alteradas e 740/740
-  iterações. Solução final e trajetória serializadas idênticas à referência.
-  Custo final: estabilidade de horário 35, demais cinco componentes zero.
-  ALNS 2,303 s nesta verificação; não é medição comparativa de desempenho.
-- Racing real de integração em área substituível: cenário `smoke_toy`, seed 4242,
-  duas iterações por avaliação, limite de 300 avaliações, 299 registradas no Rdata
-  e cinco elites. Fechamento e restauração conferidos numa cópia temporária.
-  Não é uma campanha científica nem evidência da qualidade do ALNS.
-- Piloto sintético pelo PowerShell: uma combinação (`mu=5`, cinco blocos,
-  ruído 0,1, limite de 300 avaliações, dois processos), concluída em cerca de 64 s
-  no modo descartável. Corrigidos caminhos absolutos e passagem de argumentos
-  com espaços. Nenhuma execução ALNS nesse teste.
-- Piloto real de 120 avaliações: plano, hashes e grades revalidados, sem nova
-  busca. ZIP de **6.002.064 bytes (5,72 MiB)**; originais de aproximadamente
-  94,95 MiB preservados. Restauração integral e reexportação Excel/CSV com fontes
-  históricos verificadas. A cópia de teste foi substituída por um registro pequeno
-  da verificação, sem manter outra árvore de 95 MiB.
-- Comparação UFES histórica reexportada sem diagnósticos: somente XLSX de
-  62.090 bytes; sem NDJSON nem PNGs. A avaliação automática de uma nova comparação
-  foi corretamente recusada porque não havia registro VIX_20262 compatível com o
-  modelo atual; não se executou ALNS para contornar essa proteção.
-- Nenhuma mudança nos arquivos de solver, pesos, restrições ou operações da solução.
-  Pacotes novos e testes permanecem ignorados; resumos e origem são versionáveis.
+Construção descartável: `outputs/testes/construtivo/atual/iniciais/<instancia>/melhor.json`.
+Construção citável: `outputs/campanhas/<nome>/construtivos/<instancia>/melhor.json`, com manifesto.
+Para gerar uma construção citável individual, usar CLI `--etapa construir --preservar NOME`.
+`--dir-construtivos` é destino explícito e recusa iniciais existentes. A duração da execução
+não determina se o resultado é descartável ou citável.
+
+O ALNS descartável pode reutilizar uma inicial de teste compatível antes da inicial do TOML.
+Para eliminar ambiguidade, informar `--solucao-inicial`. A construção de produção e o manifesto
+estão versionados no Git; cerca de 1,61 MiB para os cinco `melhor.json`. Tempos e datas tornam
+arquivos regenerados diferentes: copiar os bytes existentes é preferível para reproduzir campanhas.
+`--seed-construcao` confere a semente esperada da inicial; não muda a semente do ALNS.
+
+Um `--preservar` da CLI guarda registro e inicial, mas não faz o congelamento completo dos
+scripts científicos. O modo descartável não reduz sozinho o orçamento do solver.
+Para testes de programas que aceitam saída configurável:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/teste_rapido.py --categoria pytest -- python -m pytest -q --junitxml "{saida}/junit.xml"
+```
+
+O token `python` usa o interpretador do gerenciador. O marcador `{saida}` precisa ser passado
+ao programa; arquivos gravados em outros locais não são redirecionados automaticamente.
+Ambientes e dependências ficam fora de `outputs`. Excel, PNGs, perfis e CSVs derivados não
+precisam acompanhar cada ensaio; reexportar a partir do registro preservado quando necessário.
+
+## Identidade da inicial
+
+Cada conjunto citável novo inclui `construtivos/manifesto.json`: nome da instância,
+SHA-256 do arquivo, semente da construção e hashes de instância, modelo e pesos.
+O carregador confere o manifesto quando presente; produção e os consumidores que
+exigem um conjunto citável recusam sua ausência. Hash ou semente divergente causam
+erro antes do ALNS. Expectativas explícitas também podem ser fornecidas pela API.
+Fontes legadas sem manifesto continuam legíveis quando o consumidor permite isso.
+
+Um manifesto existente não é atualizado para aceitar arquivos alterados. Mudanças
+intencionais exigem um novo conjunto/experimento. Não editar `melhor.json` nem
+`manifesto.json` para contornar uma falha de compatibilidade.
+
+As iniciais vigentes são as mesmas cinco construções já utilizadas em produção,
+sem recalculá-las, agora em:
+
+```text
+outputs/campanhas/iniciais_producao_20260909/construtivos/
+  manifesto.json
+  ALG_20232/melhor.json
+  ALG_20241/melhor.json
+  VIX_20232/melhor.json
+  VIX_20241/melhor.json
+  toy_UFES/melhor.json
+```
+
+As cópias anteriores e o piloto antigo estão somente no ZIP externo.
+Novos pilotos usam a versão 2 do plano e o diretório unificado.
+
+
+## Substituição e falhas
+
+Cada área de teste possui `politica.json`. O gerenciador recusa pastas preexistentes
+sem essa identificação, nomes que escapem da área, symlinks/junctions e execuções
+simultâneas na mesma categoria. Durante a execução escreve em `em_execucao/`.
+Ao concluir, promove para `atual/` e remove a versão anterior. Se falhar, mantém
+`atual/` intacta e substitui apenas `falha/`. Portanto, há no máximo uma conclusão
+e uma falha por categoria, sem acúmulo de quarentenas.
+
+Encerramento abrupto do processo pode deixar `em_uso.lock`. Só remover esse arquivo
+depois de confirmar que não existe teste daquela categoria em execução. A próxima
+execução recupera uma promoção interrompida e limpa apenas seus próprios slots.
+Não guardar iniciais científicas, ambientes, arquivos manuais ou dados únicos
+dentro de `outputs/testes/`.
+
+
+## Limpeza e arquivo externo em 12/09/2026
+
+Por decisão do autor, os resultados anteriores deixam a área ativa. O pacote
+`historico_anterior_nova_campanha_20260912.zip` fica fora do projeto, para transferência
+manual à pasta de arquivo. Inclui os 2.109 arquivos anteriores de `outputs` e fontes,
+configurações, entradas e textos de apoio: 2.426 arquivos, além de `MANIFESTO_ARQUIVO.json`.
+Tamanho do ZIP: 66.588.329 bytes. SHA-256:
+
+```text
+24ebd6eec7da70ee32deda7c5b65e6cf2aebed6b5d60b25141f5502683474e64
+```
+
+Todos os arquivos foram conferidos contra o manifesto por tamanho e SHA-256 no ZIP
+e na origem antes da limpeza. O pacote conserva a estrutura relativa ao repositório.
+É um arquivo de transição completo, não um pacote científico do `fechar_campanha.py`;
+o índice corrente não o apresenta como resultado da nova campanha.
+Para consultá-lo, extrair fora do projeto. Não restaurar o ZIP inteiro sobre a árvore atual.
+O manifesto e o script de migração de 10/09 também estão dentro dele, nos caminhos originais.
+O arquivo foi entregue em `Downloads`, fora do repositório; a cópia também teve o hash conferido.
+Mover para o destino definitivo de sua preferência. Nenhuma cópia em outro dispositivo foi feita.
+
+Permanecem ativas somente as cinco iniciais compatíveis e o manifesto, as entradas
+institucionais e o controle Toy. As cópias para `data/referencias/` e `tests/fixtures/`
+preservam os bytes e entram no Git. O diretório `outputs/construtivos` deixou de ser usado.
+As categorias de saída são criadas sob demanda. O índice corrente passa a listar apenas
+pacotes novos. As tabelas antigas não integram a avaliação vigente dos textos.
+
+A data de um arquivo não determina sua compatibilidade: mudanças na FO, nos pesos ou
+no algoritmo exigem verificar o protocolo. Reavaliar a grade final antiga não reproduz
+a trajetória que seria obtida pelo modelo novo. A referência Toy serve para regressão,
+e as iniciais foram aceitas pelos validadores atuais; nenhuma delas comprova desempenho
+da nova campanha. O piloto antigo permanece apenas no ZIP externo.
+
+Validação desta limpeza: 614 testes passaram antes da remoção; com as pastas históricas
+ausentes, passaram os 39 testes de integração selecionados, o piloto descartável Toy
+(duas avaliações) e a regressão Toy de 740 iterações. Solução e trajetória coincidiram
+com a referência: FO 40 → 35, factível, 11 aulas alteradas; custo final de estabilidade
+de horário 35 e demais componentes zero. Artigo e dissertação compilaram sem referências
+indefinidas; permanecem avisos de pacotes e formatação da classe LaTeX.
+
+O novo `outputs/pilotos/piloto_atual` foi preparado, sem executar suas 120 avaliações,
+com 12 configurações, cinco sementes, duas instâncias de treino e quatro processos.
+Fontes, pesos e iniciais estão congelados. Comandos no [protocolo](EXPERIMENTOS.md).
+As dez rodadas oficiais dependem da análise desse piloto e da definição final do orçamento.
+
+## Fichas e catálogos derivados
+
+`scripts/gerar_planilha_parametros.py` mantém uma ficha corrente em `docs/` e move
+as anteriores para `docs/historico/`, sem sobrescrever históricos. Os PDFs bibliográficos
+em `docs/referencias/` são fontes externas; planilhas e figuras geradas são derivados.
+Esta organização dos Markdown não removeu esses arquivos. Regenerar uma planilha pode
+ser necessário para atualizar seus links, mesmo que seu conteúdo numérico não tenha mudado.

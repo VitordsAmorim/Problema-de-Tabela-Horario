@@ -5,7 +5,7 @@
 %
 %  Revisado em 08/09/2026 para a implementação corrente.
 %  Versão anterior preservada em legacy/documentos_antes_20260908.
-%  Tabelas e curva são geradas dos registros por scripts/relatar_estudo.py.
+%  Avaliação vigente aguardando nova campanha; resultados anteriores no arquivo externo.
 % =============================================================================
 \documentclass[a4paper,11pt]{article}
 \usepackage{sbpo-template}
@@ -95,10 +95,10 @@ construtivos e salva a melhor solução, reutilizada nas repetições do ALNS.
 A função objetivo reúne seis penalidades; estados parciais recebem uma
 penalidade transitória, sem substituir uma incumbente factível por uma solução
 incompleta. A avaliação incremental de inserções é confrontada com o cálculo
-completo por componente e por trajetória. O estudo computacional considera
-quatro instâncias da UFES, sementes fixas e três horizontes de busca. Os
-resultados são descritivos e preservam a separação temporal entre treino e teste;
-não representam certificação de ótimo nem validação institucional dos dados.
+completo por componente e por trajetória. O protocolo experimental prevê
+quatro instâncias da UFES, com separação temporal entre treino e teste.
+A avaliação da formulação vigente depende de uma nova campanha; não são
+apresentados resultados finais de desempenho nem certificação de ótimo.
 \end{resumo}
 \bigskip
 \begin{palchaves}
@@ -113,9 +113,9 @@ and saves the best schedule for subsequent ALNS runs. Six soft penalties define
 the objective; a temporary penalty guides partial schedules without replacing
 a feasible incumbent by an incomplete schedule. Incremental insertion costs are
 checked against full evaluation, including component values and search
-trajectories. A computational study uses four UFES instances, fixed random seeds
-and three search horizons. Results are descriptive, with a temporal training/test
-split, and do not establish optimality or institutional validation of the data.
+trajectories. The experimental protocol specifies four UFES instances with a temporal
+training/test split. Evaluation of the current formulation awaits a new
+campaign; no final performance results or optimality claims are presented.
 \end{abstract}
 \bigskip
 \begin{keywords}
@@ -383,32 +383,23 @@ após o piloto. O teste temporal fica reservado; ainda não se reportam resultad
 da nova sintonia. A referência do irace com $\rho=0{,}0476$ e o padrão de
 produção com $\beta=0{,}97$ e piso 0,05 serão identificados separadamente.
 
-\subsection{Resultados históricos}
-
-As tabelas e curvas a seguir preservam as campanhas anteriores à adoção da
-métrica de períodos vagos em 09/09/2026, realizadas com aulas isoladas do
-professor. São resultados históricos, não evidência experimental da nova FO.
-Novas iniciais, sintonia e repetições são necessárias para avaliar a formulação
-vigente; não se reinterpretam os valores antigos como períodos vagos.
-
-Como extensão experimental, está implementado um planejamento fatorial completo
-destrutivo $\times$ reparo: 176 pares fixos e uma referência com o portfólio
-reativo, por instância e semente. Estimam-se efeitos centrados e interações
-entre pares em blocos completos; instâncias são analisadas separadamente.
-Esse desenho examina compatibilidade dos pares, não contribuição marginal
-na seleção reativa. Seus resultados definitivos ainda não integram as tabelas
-históricas abaixo. A otimização da avaliação preserva os critérios de escolha;
-tempos de verificação funcional não substituem o estudo de desempenho.
+\subsection{Avaliação pendente da campanha vigente}
 \label{sec:resultados}
-\input{resultados_20260908}
+Os resultados anteriores foram retirados desta versão, pois antecedem a
+formulação e o protocolo que serão avaliados. Permanecem em arquivo externo
+para rastreabilidade. As iniciais compatíveis foram verificadas e serão
+reutilizadas sob os mesmos hashes; o piloto e a sintonia serão executados
+com fontes, pesos, parâmetros e sementes congelados. As tabelas e curvas
+serão incluídas após a conclusão e validação dos novos experimentos.
+Não se infere desempenho científico a partir dos testes funcionais.
 
 \section{Conclusão}
 \label{sec:conclusao}
 A implementação integra construção independente, ALNS reativo, avaliação
 incremental e certificação final. A comparação antes/depois permite identificar
 se a redução da FO decorre de estabilidade, compactação ou outra preferência,
-sem confundir incompletude com qualidade. Os testes e as repetições controladas
-sustentam a consistência computacional nos casos examinados; não constituem uma
+sem confundir incompletude com qualidade. Os testes funcionais
+sustentam verificações de consistência nos casos examinados; não constituem uma
 prova formal de correção para toda entrada.
 
 Permanecem como trabalhos futuros a validação institucional dos dados e das

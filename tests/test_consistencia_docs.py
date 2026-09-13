@@ -53,3 +53,38 @@ def test_verdade_extraida_e_coerente() -> None:
     assert len(verificar_consistencia_docs.CHECAGENS) >= 20, (
         "a tabela de checagens encolheu; alguem removeu conferencias em vez de corrigir texto"
     )
+
+
+def test_intervalo_documentado_divergente_e_detectado():
+    texto = (RAIZ / "docs/espaco_de_busca.md").read_text(encoding="utf-8")
+    assert not verificar_consistencia_docs.verificar_tabela_parametros(texto)
+    adulterado = texto.replace("| 80–140 |", "| 80–150 |", 1)
+    assert adulterado != texto
+    falhas = verificar_consistencia_docs.verificar_tabela_parametros(adulterado)
+    assert len(falhas) == 1
+    assert falhas[0].descricao == "selecao_reativa_b"
+
+
+def test_parametro_omitido_da_tabela_e_detectado():
+    texto = (RAIZ / "docs/espaco_de_busca.md").read_text(encoding="utf-8")
+    adulterado = "\n".join(l for l in texto.splitlines()
+                           if not l.startswith("| destroy_kappa |"))
+    falhas = verificar_consistencia_docs.verificar_tabela_parametros(adulterado)
+    assert falhas and "nomes e ordem" in falhas[0].descricao
+
+
+def test_link_para_documento_removido_e_detectado(tmp_path, monkeypatch):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "outputs").mkdir()
+    (tmp_path / "tuning/irace").mkdir(parents=True)
+    (tmp_path / "Artigo_Dissertacao/pseudocodigos").mkdir(parents=True)
+    for nome in ("README.md", "outputs/README.md", "tuning/irace/README.md",
+                 "Artigo_Dissertacao/pseudocodigos/README.md"):
+        (tmp_path / nome).write_text("# Índice\n", encoding="utf-8")
+    (tmp_path / "docs/README.md").write_text(
+        "[Antigo](guia_removido.md)\n[Interno](#secao)\n"
+        "[Web](https://example.org/artigo)\n", encoding="utf-8")
+    monkeypatch.setattr(verificar_consistencia_docs, "RAIZ", tmp_path)
+    falhas = verificar_consistencia_docs.verificar_links_guias()
+    assert len(falhas) == 1
+    assert falhas[0].encontrado == "guia_removido.md"
