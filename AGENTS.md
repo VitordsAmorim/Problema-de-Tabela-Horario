@@ -87,7 +87,9 @@ históricas implicitamente. Consultar `docs/ACERVO_RESULTADOS.md`. Entradas UFES
 em `data/referencias/`; controle Toy em `tests/fixtures/regressao_toy_740/`.
 Não editar fontes/planos congelados para atualizar caminhos; corrigir os consumidores.
 Construtivos citáveis novos usam `<campanha>/construtivos/<instancia>/melhor.json`
-e `construtivos/manifesto.json`, versionáveis no Git. Descartáveis ficam em testes.
+e `construtivos/manifesto.json`. Apenas as iniciais de produção e seu manifesto são
+versionados no Git; cópias de campanhas/pilotos ficam locais e nos pacotes verificados.
+Descartáveis ficam em testes.
 Produção aponta para `outputs/campanhas/iniciais_producao_20260909/construtivos`.
 Preservar bytes, conferir manifesto e separar a semente da construção da seed ALNS.
 Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.

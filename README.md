@@ -144,8 +144,9 @@ nem ignorar o erro. Referência: [instalação do irace](https://mlopez-ibanez.g
 As cinco iniciais científicas e seu manifesto vêm pelo Git em
 `outputs/campanhas/iniciais_producao_20260909/construtivos/`.
 Não é preciso reconstruí-las nem repetir os pilotos já feitos por Vitor para iniciar uma
-campanha nova. As pastas de outros experimentos podem conter só construtivos após um clone:
-isso não significa que seus planos ou resultados estejam disponíveis nessa máquina.
+campanha nova. As cópias dos construtivos em outros experimentos são ignoradas pelo Git;
+para transferir um experimento existente, levar seu pacote completo e conferir os hashes.
+Clones antigos podem ter recebido pastas parciais contendo somente construtivos.
 
 ```powershell
 .\scripts\preparar_segundo_computador.ps1 -SomenteVerificar -RscriptExe $env:TT_RSCRIPT

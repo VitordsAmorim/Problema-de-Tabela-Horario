@@ -109,10 +109,19 @@ todos os PNGs, planilhas ou JSONs de diagnóstico a resultados publicados.
 
 ## Git, cópia independente e retenção
 
-As regras de ignore agora seguem categorias, sem acrescentar uma regra por pasta
-datada. São permitidos iniciais/manifestos citáveis, índice, resumos, origem e
-arquivos explicitamente publicados em `selecionados/`. Brutos, logs, ZIPs novos e
-testes permanecem ignorados. As remoções dos arquivos antigos rastreados devem entrar no próximo commit.
+As regras de ignore seguem categorias, com uma exceção explícita para as iniciais de
+produção em `outputs/campanhas/iniciais_producao_20260909/construtivos/`: seus cinco
+`melhor.json` e o manifesto permanecem versionados. As cópias de construtivos e manifestos
+de outras campanhas/pilotos ficam ignoradas, preservadas localmente e em pacotes completos
+verificados. Uma nova campanha não exige nova regra nem commit de seus construtivos.
+Índice, resumos, origem e arquivos explicitamente publicados em `selecionados/` também
+são permitidos. Brutos, logs, ZIPs novos e testes permanecem ignorados.
+
+Na migração desta política, cópias anteriormente rastreadas são retiradas apenas do índice
+com `git rm --cached`, mantendo os arquivos locais. Antes de atualizar um clone antigo em
+outra máquina, preservar uma cópia dos experimentos afetados: o `git pull` desse commit
+pode remover os arquivos antes rastreados naquele clone. Restaurá-los depois a partir do
+pacote preservado mantém o experimento local, agora ignorado pelo Git.
 Nenhum histórico Git é reescrito; excluir arquivos atuais não reduz os commits anteriores. Os bytes dos resultados selecionados
 são preservados por `.gitattributes` para manter os hashes entre máquinas.
 

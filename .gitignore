@@ -63,29 +63,19 @@ IEEE-Transactions-LaTeX2/build/
 Template_SBPO2026_LaTeX_ptbr/build/
 config/experimento_tuned_*.toml
 
-# Outputs: novas pastas ficam ignoradas por padrão, sem regras por data.
+# Outputs: experimentos ficam ignorados; apenas as iniciais de produção entram no Git.
 outputs/*
 !outputs/README.md
 !outputs/campanhas/
-!outputs/pilotos/
 outputs/campanhas/*
-outputs/pilotos/*
-!outputs/campanhas/*/
-!outputs/pilotos/*/
-outputs/campanhas/*/*
-outputs/pilotos/*/*
-!outputs/campanhas/*/construtivos/
-!outputs/pilotos/*/construtivos/
-outputs/campanhas/*/construtivos/*
-outputs/pilotos/*/construtivos/*
-!outputs/campanhas/*/construtivos/*/
-!outputs/pilotos/*/construtivos/*/
-outputs/campanhas/*/construtivos/*/*
-outputs/pilotos/*/construtivos/*/*
-!outputs/campanhas/*/construtivos/*/melhor.json
-!outputs/pilotos/*/construtivos/*/melhor.json
-!outputs/campanhas/*/construtivos/manifesto.json
-!outputs/pilotos/*/construtivos/manifesto.json
+!outputs/campanhas/iniciais_producao_20260909/
+outputs/campanhas/iniciais_producao_20260909/*
+!outputs/campanhas/iniciais_producao_20260909/construtivos/
+outputs/campanhas/iniciais_producao_20260909/construtivos/*
+!outputs/campanhas/iniciais_producao_20260909/construtivos/*/
+outputs/campanhas/iniciais_producao_20260909/construtivos/*/*
+!outputs/campanhas/iniciais_producao_20260909/construtivos/*/melhor.json
+!outputs/campanhas/iniciais_producao_20260909/construtivos/manifesto.json
 
 # Publicação explícita pelo acervo. Outros resultados exigem seleção manual.
 !outputs/results/
