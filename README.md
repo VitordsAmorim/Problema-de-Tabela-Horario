@@ -89,6 +89,44 @@ sem reconstruí-las. Elas já vêm pelo Git em
 `outputs/campanhas/iniciais_producao_20260909/construtivos/`.
 Se houver falha, resolver antes de iniciar uma campanha.
 
+## 5. Executar a campanha completa do irace
+
+Após a verificação do tópico 4, executar o bloco inteiro no mesmo terminal, na raiz
+do projeto. Combinar com Vitor um **nome de campanha ainda inexistente**; o exemplo
+abaixo inicia um novo conjunto de dez corridas. Antes de começar, desativar a suspensão
+automática nas configurações de energia do Windows e manter o computador na tomada,
+com a tampa aberta. Os comandos abaixo não impedem a suspensão do computador.
+
+```powershell
+$ErrorActionPreference = "Stop"
+$nomeCampanha = "irace_oficial_2400_colega_01"
+if (Test-Path "outputs/campanhas/$nomeCampanha") {
+    throw "Campanha ja existente. Consulte Vitor antes de continuar."
+}
+
+foreach ($rodada in 1..10) {
+    .\tuning\irace\bin\run_irace.ps1 `
+        -Cenario alns_reativo_740 -Campanha $nomeCampanha `
+        -Rodadas 10 -Rodada $rodada -Seed (2000 + $rodada) `
+        -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400
+    if ($LASTEXITCODE -ne 0) { throw "Falha na rodada $rodada. Preserve os logs." }
+
+    $pastaRodada = "outputs/campanhas/$nomeCampanha/rodada_{0:D2}" -f $rodada
+    $resultado = Get-Content "$pastaRodada/resultado_irace.json" -Raw | ConvertFrom-Json
+    if ($null -eq $resultado.avisos_orcamento -or $resultado.avisos_orcamento -ne 0) {
+        throw "Rodada $rodada com avisos ou resumo incompleto. Consulte Vitor."
+    }
+    Write-Host "Rodada $rodada de 10 concluida sem avisos de orcamento."
+}
+```
+
+A primeira chamada prepara e congela a campanha. As corridas são **sequenciais**,
+com sementes 2001 a 2010, e cada uma executa quatro avaliações em paralelo.
+`-Rodadas 10` declara o total planejado; o `foreach` inicia cada corrida.
+Os resultados ficam em `outputs/campanhas/<nome>/rodada_01/` até `rodada_10/`.
+Reservar vários dias de processamento. Se houver erro ou interrupção, preservar os
+arquivos e consultar Vitor antes de retomar; não executar novamente o bloco completo.
+
 ## Experimentos e resultados
 
 A campanha completa prevê **dez corridas independentes**, sementes 2001 a 2010,
