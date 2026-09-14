@@ -91,18 +91,35 @@ Se houver falha, resolver antes de iniciar uma campanha.
 
 ## 5. Executar a campanha completa do irace
 
+Primeiro, desativar os temporizadores de suspensão, hibernação e desligamento da tela
+**enquanto o computador estiver na tomada**, no plano de energia atual:
+
+```powershell
+powercfg /change standby-timeout-ac 0
+if ($LASTEXITCODE -ne 0) { throw "Falha ao desativar a suspensao automatica." }
+powercfg /change hibernate-timeout-ac 0
+if ($LASTEXITCODE -ne 0) { throw "Falha ao desativar a hibernacao automatica." }
+powercfg /change monitor-timeout-ac 0
+if ($LASTEXITCODE -ne 0) { throw "Falha ao manter a tela ligada." }
+```
+
+O valor `0` significa nunca. As alterações permanecem após fechar o terminal;
+ao terminar a campanha, restaurar os tempos desejados nas configurações de energia
+do Windows. Se houver acesso negado, executar somente esse bloco em um PowerShell
+como administrador. Manter o computador na tomada e com a tampa aberta: os comandos
+não impedem suspensão manual, fechamento da tampa ou reinícios do Windows.
+
 Após a verificação do tópico 4, executar o bloco inteiro no mesmo terminal, na raiz
-do projeto. Combinar com Vitor um **nome de campanha ainda inexistente**; o exemplo
-abaixo inicia um novo conjunto de dez corridas. Antes de começar, desativar a suspensão
-automática nas configurações de energia do Windows e manter o computador na tomada,
-com a tampa aberta. Os comandos abaixo não impedem a suspensão do computador.
+do projeto. O bloco inicia **uma campanha nova com as dez corridas**, sem depender de
+campanhas ou pilotos anteriores. O nome é gerado automaticamente pela data e hora.
 
 ```powershell
 $ErrorActionPreference = "Stop"
-$nomeCampanha = "irace_oficial_2400_colega_01"
+$nomeCampanha = "irace_oficial_2400_$(Get-Date -Format yyyyMMdd_HHmmss)"
 if (Test-Path "outputs/campanhas/$nomeCampanha") {
-    throw "Campanha ja existente. Consulte Vitor antes de continuar."
+    throw "Destino ja existente. Aguarde um segundo e inicie novamente."
 }
+Write-Host "Campanha: $nomeCampanha"
 
 foreach ($rodada in 1..10) {
     .\tuning\irace\bin\run_irace.ps1 `
@@ -134,7 +151,8 @@ até **2.400 avaliações por corrida**, **740 iterações por avaliação**, te
 2.400 segundos e quatro avaliações em paralelo. O cenário é `alns_reativo_740`:
 treino em ALG_20232/VIX_20232 e teste reservado em ALG_20241/VIX_20241.
 
-Combinar com Vitor o commit e um nome novo de campanha. Manter o computador na tomada,
+Usar a versão do projeto recebida, mantendo o mesmo código nas dez corridas.
+Manter o computador na tomada,
 sem suspensão, hibernação ou reinício durante as corridas. Não atualizar código nem
 dependências nesse período. Avaliações interrompidas antes das 740 iterações exigem
 investigação; o executor atual registra esses cortes como avisos. Conferir os resultados
