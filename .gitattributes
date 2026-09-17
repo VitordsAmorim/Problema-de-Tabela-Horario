@@ -56,6 +56,9 @@ outputs/results/** -text
 # Campanha VIX preservada integralmente: não converter bytes assinados, inclusive fontes.
 outputs/campanhas/irace_final_vix_01/** -text -whitespace
 
+# Orquestrador original recebido da VIX: preservar os bytes do arquivo fornecido.
+scripts/rodar_campanha.ps1 -text -whitespace
+
 # Entradas institucionais e referência de regressão preservadas byte a byte.
 *.ctt binary
 data/pacotes_instancias/**/*.csv -text

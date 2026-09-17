@@ -21,6 +21,16 @@ Executar a partir da raiz, usando `.venv/Scripts/python.exe`.
 `teste_rapido.py` e `validar_fluxo_acervo.py` na raiz desta pasta são entradas
 de compatibilidade; encaminham aos executores em `manutencao/`.
 
+`rodar_campanha.ps1` preserva o orquestrador fornecido pelo autor após a execução
+da campanha VIX. Foi mantido no caminho original, pois resolve a raiz do projeto
+a partir dessa localização. Seu conteúdo é idêntico ao anexo recebido, sem alterações
+de lógica. Ele prepara a campanha, percorre as rodadas e registra um transcript.
+O padrão aponta para `irace_final_vix_01`, já concluída com fontes anteriores à
+reorganização: não usar esse padrão para tentar retomá-la com o código atual.
+Sua presença não comprova compatibilidade de reprodução nem dispensa a validação
+dos registros; o script usa a existência de `resultado_irace.json` para pular rodadas.
+Para campanhas novas, seguir o [protocolo vigente](../docs/EXPERIMENTOS.md).
+
 A comparação institucional usa
 `scripts/analises/avaliar_referencia_ufes.py INSTANCIA REFERENCIA
 --resultado-alns ... --saida ...xlsx`. Ela reavalia os dois horários com o mesmo
