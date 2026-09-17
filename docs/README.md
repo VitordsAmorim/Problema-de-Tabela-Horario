@@ -11,6 +11,7 @@ desenvolvimento podem ser consultados no histórico Git, sem manter cópias para
 | Preparar pilotos, irace e avaliação científica | [Experimentos](EXPERIMENTOS.md) |
 | Salvar, exportar, fechar, copiar ou localizar resultados antigos | [Acervo](ACERVO_RESULTADOS.md) |
 | Consultar premissas institucionais e a comparação com a UFES | [Dados e referências](DADOS_E_REFERENCIAS.md) |
+| Consultar a reorganização UFES e sua validação | [Migração UFES](MIGRACAO_UFES.md) |
 | Encontrar a bibliografia local | [Referências bibliográficas](referencias/README.md) |
 
 ## Como manter
