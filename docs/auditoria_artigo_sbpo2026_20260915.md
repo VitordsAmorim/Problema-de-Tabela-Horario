@@ -723,7 +723,7 @@ Pontos a melhorar:
   Lima et al. (2024), que permitem pesos **variáveis por campus** (com $\omega_6=0$ em Vitória).
   Fixar pesos iguais entre instâncias é decisão defensável, mas é decisão e precisa de argumento.
 - *(BAIXO, textual)* A chave interna do peso continua `janelas_professor`, enquanto a métrica se
-  chama "períodos vagos". Uma nota evita confusão para quem abrir `config/pesos_soft.toml`.
+  chama "períodos vagos". Uma nota evita confusão para quem abrir `config/ufes/pesos_soft.toml`.
 
 ### 5.5 Pontuação de aceitação e ordem lexicográfica
 
@@ -995,7 +995,7 @@ target-runner não as registra. Correto. Consequências para a campanha final:
 | **2** | **E6. Confundimento de crédito.** Tabela $16\times 11$ de média de $F(s')$ por par (destrutivo, reparo), a partir das trajetórias já registradas. Decomposição de variância entre linhas e colunas. | O crédito do destrutivo é dominado pelo reparo pareado? | **Forte e barata.** Não exige execução nova se as trajetórias tiverem sido salvas. |
 | **2** | **E7. Sensibilidade à solução inicial.** Rodar a partir das quatro iniciais construtivas em vez de só da melhor. | O ALNS converge para a mesma qualidade independentemente do ponto de partida, ou o resultado é herdado do construtivo? | **Forte.** Especialmente porque o `fo_gulosa_cpp` domina os outros por fator 3,7 a 55,8 (7.6 abaixo). Se o ALNS partindo da pior inicial chegar perto, isso é um resultado positivo forte sobre o método. |
 | **3** | **E8. Evolução de $\Pi_i$ ao longo dos segmentos.** Série das sete atualizações, média sobre sementes, por instância. | A distribuição de fato se afasta da uniforme, e em que direção? | Média. É a figura que ilustra o mecanismo; sozinha não prova benefício. |
-| **3** | **E9. Estudo de orçamento.** 740 versus 1.500 iterações (o perfil `config/avaliacao_1500.toml` já existe), mesmas sementes. | 740 iterações são suficientes, ou o método ainda está melhorando quando para? | Média. Responde à pergunta que o artigo levanta e não responde. |
+| **3** | **E9. Estudo de orçamento.** 740 versus 1.500 iterações (o perfil `config/ufes/avaliacao_1500.toml` já existe), mesmas sementes. | 740 iterações são suficientes, ou o método ainda está melhorando quando para? | Média. Responde à pergunta que o artigo levanta e não responde. |
 | **3** | **E10. Sensibilidade aos pesos.** Perturbar $(w_1,\dots,w_6)$ e verificar se a ordenação entre configurações se mantém. | As conclusões dependem da ponderação arbitrária das softs? | Média. É a defesa contra a crítica "os pesos foram escolhidos para dar esse resultado". |
 | **4** | **E11. Comparação entre a métrica de $\phi_3$ atual e a variante que conta aulas isoladas** (preservada em `legacy/evaluation_janelas/`). | Medir duração em vez de ocorrência produz grade melhor para o docente? | Baixa para o artigo, alta para a dissertação. É material de capítulo de propostas. |
 

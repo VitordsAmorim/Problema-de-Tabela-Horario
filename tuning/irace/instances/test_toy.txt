@@ -2,4 +2,4 @@
 # Nao ha separacao treino/teste aqui: o cenario existe para exercitar o
 # encanamento, nao para medir generalizacao. Ver train_toy.txt.
 
-data/instances/toy_UFES.ctt
+data/instances/ufes/toy_UFES.ctt

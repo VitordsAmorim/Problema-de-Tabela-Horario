@@ -164,7 +164,7 @@ def diretorio_iniciais_padrao():
     from timetable.experiments.config_io import carregar_config_experimento
 
     raiz = Path(__file__).resolve().parents[2]
-    config = carregar_config_experimento(raiz / "config" / "experimento.toml")
+    config = carregar_config_experimento(raiz / "config" / "ufes" / "experimento.toml")
     path = Path(config["execucao"]["dir_construtivos"])
     return path if path.is_absolute() else raiz / path
 
@@ -175,7 +175,7 @@ def carregar_inicial_padrao(caminho_instancia, ctx):
     from timetable.experiments.config_io import carregar_config_experimento
 
     raiz = Path(__file__).resolve().parents[2]
-    config = carregar_config_experimento(raiz / "config/experimento.toml")["execucao"]
+    config = carregar_config_experimento(raiz / "config/ufes/experimento.toml")["execucao"]
     instancia = Path(caminho_instancia)
     if not instancia.is_absolute():
         instancia = raiz / instancia

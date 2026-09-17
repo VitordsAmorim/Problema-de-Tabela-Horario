@@ -16,7 +16,7 @@ license = { file = "LICENSE" }
 #     reproducao com trajetoria diferente da que a dissertacao reporta;
 #  2. `fechar_campanha` roda a reavaliacao congelada com `-I`, que corta o user
 #     site-packages. Em 3.10 o pacote precisa de `tomli`, que nao entra nesse
-#     subprocesso, e 5 testes de tests/test_fechamento_campanha.py falham.
+#     subprocesso, e 5 testes de tests/experiments/test_fechamento_campanha.py falham.
 requires-python = ">=3.11"
 authors = [
     { name = "Vitor Soares" }
@@ -93,6 +93,7 @@ include = [
     "/timetable",
     "/scripts",
     "/data/instances",
+    "/config",
     "/docs",
     "/CHANGELOG.md",
     "/README.md",

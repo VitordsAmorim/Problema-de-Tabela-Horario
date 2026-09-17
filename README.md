@@ -8,6 +8,23 @@ O **irace** realiza a sintonia de dez parâmetros do ALNS.
 Este guia prepara um computador Windows para executar o projeto. Os procedimentos
 da campanha estão no [guia de experimentos](docs/EXPERIMENTOS.md).
 
+## Organização do repositório
+
+O modelo UFES está em `timetable/problems/ufes/`: leitura, expansão de aulas,
+domínios, restrições, avaliação, solução e referência institucional. Os construtivos
+estão em `timetable/solver/construtivos/ufes/`, e o ALNS em
+`timetable/solver/alns/ufes/`. `alns/selecao/` contém a seleção dos operadores.
+
+Configurações UFES ficam em `config/ufes/`, instâncias em `data/instances/ufes/`
+e fontes institucionais em `data/pacotes_instancias/ufes/`. Os
+[scripts](scripts/README.md) são organizados por finalidade; os testes estão
+divididos entre UFES, solvers e experimentos. `core/` contém apenas caminhos e o
+envelope de resultado compartilhado.
+
+As áreas BRKGA, CPLEX e ITC-2007/CB-CTT estão reservadas para implementação posterior.
+A CLI continua executando os construtivos e o ALNS-UFES. Consulte o
+[registro da migração e validação](docs/MIGRACAO_UFES.md).
+
 ## Requisitos
 
 Instalar os programas abaixo antes de abrir o terminal:
@@ -71,7 +88,7 @@ Instalar a biblioteca R uma vez:
 
 ```powershell
 Remove-Item Env:TT_PREPARAR_VERIFICAR -ErrorAction SilentlyContinue
-& $env:TT_RSCRIPT --vanilla scripts/preparar_irace.R
+& $env:TT_RSCRIPT --vanilla scripts/manutencao/preparar_irace.R
 ```
 
 O preparador instala o binário do irace **4.4.3** e suas dependências, ou confere a
@@ -81,7 +98,7 @@ compatível a Vitor; não substituir por outra versão.
 ## 4. Verificar a instalação
 
 ```powershell
-.\scripts\preparar_segundo_computador.ps1 -SomenteVerificar -RscriptExe $env:TT_RSCRIPT
+.\scripts\manutencao\preparar_segundo_computador.ps1 -SomenteVerificar -RscriptExe $env:TT_RSCRIPT
 ```
 
 A verificação confere versões, dependências, hashes e factibilidade das iniciais,

@@ -62,6 +62,8 @@ def main() -> int:
             fonte = args.fontes.resolve()
             inst = args.instancia or fonte / "data/instances" / Path(
                 json.loads(args.registro.read_bytes())["instancia"]).name
+            if not inst.exists():
+                inst = fonte / "data/instances/ufes" / inst.name
             boot = ("import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); "
                     "runpy.run_path(sys.argv.pop(1),run_name='__main__')")
             subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c", boot,

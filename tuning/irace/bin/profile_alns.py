@@ -39,7 +39,7 @@ from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[3])
-    ap.add_argument("--instancia", default="data/instances/ALG_20232.txt")
+    ap.add_argument("--instancia", default="data/instances/ufes/ALG_20232.txt")
     ap.add_argument("--iters", type=int, default=30)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--top", type=int, default=25)

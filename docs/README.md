@@ -20,7 +20,7 @@ Não abrir outro relatório datado para repetir a orientação operacional. Medi
 data, parâmetros e procedência; resultados experimentais ficam nos manifestos e pacotes em
 `outputs`, com os resumos selecionados em `outputs/results`.
 
-Fontes de verdade: `config/pesos_soft.toml` para pesos, `config/experimento.toml` para execução,
+Fontes de verdade: `config/ufes/pesos_soft.toml` para pesos, `config/ufes/experimento.toml` para execução,
 `tuning/irace/scenarios/alns_reativo_740/` para sintonia e os manifestos para cada experimento.
 Documentação descritiva não substitui esses arquivos.
 

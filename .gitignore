@@ -71,6 +71,7 @@ Artigo_Dissertacao/**/build_validacao_*/
 IEEE-Transactions-LaTeX2/build/
 Template_SBPO2026_LaTeX_ptbr/build/
 config/experimento_tuned_*.toml
+config/ufes/experimento_tuned_*.toml
 
 # Outputs: experimentos ficam ignorados; apenas as iniciais de produção entram no Git.
 outputs/*

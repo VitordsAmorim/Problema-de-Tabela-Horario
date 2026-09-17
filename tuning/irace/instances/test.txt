@@ -40,16 +40,16 @@
 # 70 s por avaliacao em 6 processos, ~23 min de parede, ja descontados do
 # maxExperiments no scenario.txt.
 
-data/instances/VIX_20241.txt
-data/instances/ALG_20241.txt
-data/instances/VIX_20241.txt
-data/instances/ALG_20241.txt
-data/instances/VIX_20241.txt
-data/instances/ALG_20241.txt
-data/instances/VIX_20241.txt
-data/instances/ALG_20241.txt
-data/instances/VIX_20241.txt
-data/instances/ALG_20241.txt
+data/instances/ufes/VIX_20241.txt
+data/instances/ufes/ALG_20241.txt
+data/instances/ufes/VIX_20241.txt
+data/instances/ufes/ALG_20241.txt
+data/instances/ufes/VIX_20241.txt
+data/instances/ufes/ALG_20241.txt
+data/instances/ufes/VIX_20241.txt
+data/instances/ufes/ALG_20241.txt
+data/instances/ufes/VIX_20241.txt
+data/instances/ufes/ALG_20241.txt
 
 # ALG_20261 FORA (decisao de 2026-08-26, apos medicao). A instancia nao fecha:
 # os 4 construtivos param em 90 de 91 aulas (fo_elite em 89), a explosao nao
@@ -67,11 +67,11 @@ data/instances/ALG_20241.txt
 # Currículo real raramente satura 100% do turno: o mais provavel e que o
 # noturno esteja modelado com horarios de menos. Confirmar com a coordenacao
 # antes de reativar. Ver docs/decisoes.md (decisao D6) e docs/PENDENCIAS.md.
-# data/instances/ALG_20261.txt
+# data/instances/ufes/ALG_20261.txt
 
 # CC_20262 FORA (decisao de 2026-08-13): a instancia esta em construcao e suas
 # secoes SALAS:/LABS: estao VAZIAS: nenhuma fonte informa sala. Nao e
 # resolvivel, entao quebraria a fase de teste do irace. Reative a linha abaixo
 # quando a coordenacao da UFES responder e a instancia for regenerada.
 # Ver docs/CC_20262_pendencias_ufes.md.
-# data/instances/CC_20262.txt
+# data/instances/ufes/CC_20262.txt

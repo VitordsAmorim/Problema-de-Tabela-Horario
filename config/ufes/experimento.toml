@@ -1,0 +1,37 @@
+# Pipeline em duas etapas. A construção é executada somente quando solicitada.
+# python -m timetable.cli --etapa construir
+# python -m timetable.cli --etapa alns --seed 42
+[execucao]
+etapa = "alns"
+dir_construtivos = "outputs/campanhas/iniciais_producao_20260909/construtivos"
+seed_construcao = 42
+manifesto_iniciais_obrigatorio = true
+instancias = [
+    "data/instances/ufes/ALG_20232.txt",
+    "data/instances/ufes/ALG_20241.txt",
+    "data/instances/ufes/VIX_20232.txt",
+    "data/instances/ufes/VIX_20241.txt",
+    "data/instances/ufes/toy_UFES.ctt",
+]
+variantes_janelas = ["periodos_vagos"]
+
+[construtivos]
+guloso_restricao_mrv_lcv = true
+aleatorio = true
+fo_gulosa_cpp = true
+fo_elite = true
+
+[alns]
+executar = true
+variante = "proposto"
+modo = "unico"
+
+[parametros.alns]
+# Mantido como orçamento inicial de referência, não como ótimo certificado.
+# B=100 permite sete atualizações reativas que afetam iterações seguintes.
+# A adequação deste orçamento será reavaliada no novo piloto de treino.
+# A construção salva não consome este orçamento.
+iters = 740
+max_iters_sem_melhoria = 741
+tempo_max_s = 1500
+selecao_operador = "selecao_reativa"

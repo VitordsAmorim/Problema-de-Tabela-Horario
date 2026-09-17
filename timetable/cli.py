@@ -19,7 +19,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("instancia", nargs="?")
     parser.add_argument("--instancia", dest="instancias_cli", action="append")
-    parser.add_argument("--config", type=Path, default=raiz / "config" / "experimento.toml")
+    parser.add_argument("--config", type=Path, default=raiz / "config" / "ufes" / "experimento.toml")
     parser.add_argument("--etapa", choices=["construir", "alns"])
     parser.add_argument("--seed", type=int, default=42, help="Semente da etapa executada.")
     parser.add_argument("--elite", type=float, default=0.5)

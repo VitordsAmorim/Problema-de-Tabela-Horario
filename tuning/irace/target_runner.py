@@ -32,8 +32,8 @@ Traducao dos parametros
 -----------------------
 Cada switch ``--nome-do-parametro`` e convertido para a chave
 ``nome_do_parametro`` do dict ``PARAMETROS_ALNS`` / ``PARAMETROS_ALNS_SBPO``
-de ``timetable/solver/config.py``. Chaves desconhecidas geram erro (mesma
-filosofia anti-typo do ``config/experimento.toml``).
+de ``timetable/solver/alns/ufes/config.py``. Chaves desconhecidas geram erro (mesma
+filosofia anti-typo do ``config/ufes/experimento.toml``).
 
 Funcao de custo
 ---------------
@@ -115,7 +115,7 @@ def _registrar_aviso(nome: str, texto: str, *, acumular: bool = False) -> None:
 # em CPU deixa de ser igual entre configuracoes. Essa diferenca e deterministica
 # e atribuivel ao parametro, ao contrario do ruido de escalonamento. A unidade
 # mais justa seria o numero de avaliacoes da funcao objetivo, que exigiria um
-# contador em timetable/evaluation/avaliador.py (nao existe hoje).
+# contador em timetable/problems/ufes/evaluation/avaliador.py (nao existe hoje).
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Peso externo de cada aula nao alocada no custo reportado ao irace.

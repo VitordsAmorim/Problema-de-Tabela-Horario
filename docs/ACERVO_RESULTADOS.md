@@ -14,7 +14,7 @@ Nenhum algoritmo, domínio do irace, peso ou restrição foi modificado.
 | Experimento fechado | `outputs/arquivo/<nome>.zip`; conteúdo completo verificável e restaurável. |
 | Consulta e publicação | `outputs/results/<nome>/`: resumo, origem com hash do pacote e arquivos explicitamente selecionados. |
 
-Entradas oficiais ficam em `data/pacotes_instancias/`; a referência de regressão Toy fica em
+Entradas oficiais ficam em `data/pacotes_instancias/ufes/`; a referência de regressão Toy fica em
 `tests/fixtures/regressao_toy_740/`. As iniciais de produção continuam preservadas.
 Os resultados anteriores foram retirados da avaliação vigente e arquivados fora do projeto.
 Um resultado interrompido pode ser citável; a interrupção não autoriza
@@ -29,10 +29,10 @@ iniciais; o fechamento não substitui a reavaliação científica das configura�
 ## Fechar, conferir e restaurar
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/fechar_campanha.py outputs/pilotos/piloto_atual
-.\.venv\Scripts\python.exe scripts/fechar_campanha.py outputs/campanhas/irace_final_01 `
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/pilotos/piloto_atual
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/campanhas/irace_final_01 `
     --rscript "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
-.\.venv\Scripts\python.exe scripts/fechar_campanha.py outputs/arquivo/irace_final_01.zip --conferir
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/arquivo/irace_final_01.zip --conferir
 ```
 
 O fechamento valida o plano e todas as rodadas. Para pilotos, confere fontes,
@@ -50,7 +50,7 @@ recusados. O fechamento de estudos de orçamento/fatoriais anteriores permanece
 compatível e continua exigindo completude.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/acervo.py restaurar `
+.\.venv\Scripts\python.exe scripts/manutencao/acervo.py restaurar `
     outputs/arquivo/piloto_atual.zip
 ```
 
@@ -68,7 +68,7 @@ Não mover campanhas ainda usadas por análises ou outras execuções.
 
 ```powershell
 # Lê a última rodada salva; não executa ALNS. Saída substituível.
-.\.venv\Scripts\python.exe scripts/reexportar_resultado.py `
+.\.venv\Scripts\python.exe scripts/analises/reexportar_resultado.py `
     outputs/testes/alns/atual/resultados/toy_UFES/ultimo.json --formatos excel csv
 ```
 
@@ -96,9 +96,9 @@ O fechamento gera `resumo.csv`, `origem.json` com hash do ZIP e atualiza
 `outputs/results/indice_acervo.json`. Para selecionar um arquivo que já está no pacote:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/acervo.py publicar outputs/arquivo/irace_final_01.zip `
+.\.venv\Scripts\python.exe scripts/manutencao/acervo.py publicar outputs/arquivo/irace_final_01.zip `
     --arquivos rodada_01/configuracao_tuned.toml
-.\.venv\Scripts\python.exe scripts/acervo.py indexar
+.\.venv\Scripts\python.exe scripts/manutencao/acervo.py indexar
 ```
 
 O caminho precisa existir no ZIP. A publicação preserva esse caminho sob
@@ -133,16 +133,16 @@ por isso transferir pacotes fechados e conferir seu hash.
 
 ```powershell
 # Substitua o destino por uma pasta sua, sincronizada ou em outro dispositivo.
-.\.venv\Scripts\python.exe scripts/acervo.py copiar `
+.\.venv\Scripts\python.exe scripts/manutencao/acervo.py copiar `
     outputs/arquivo/piloto_atual.zip "D:/AcervoMestrado"
-.\.venv\Scripts\python.exe scripts/fechar_campanha.py `
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py `
     "D:/AcervoMestrado/piloto_atual.zip" --conferir
 ```
 
 O comando confere origem e destino e recusa um pacote diferente com o mesmo nome.
 Nenhum serviço de nuvem foi configurado e nenhuma transferência externa foi feita.
 
-Para originais já movidos à quarentena, `scripts/acervo.py planejar-limpeza PACOTE
+Para originais já movidos à quarentena, `scripts/manutencao/acervo.py planejar-limpeza PACOTE
 --backup COPIA` exige hashes idênticos, confere a quarentena e testa restauração
 numa pasta temporária. Produz somente um plano: não apaga arquivos. Antes de uma
 remoção definitiva, conferir dependências de consumidores e independência da cópia.
@@ -167,7 +167,7 @@ scripts científicos. O modo descartável não reduz sozinho o orçamento do sol
 Para testes de programas que aceitam saída configurável:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/teste_rapido.py --categoria pytest -- python -m pytest -q --junitxml "{saida}/junit.xml"
+.\.venv\Scripts\python.exe scripts/manutencao/teste_rapido.py --categoria pytest -- python -m pytest -q --junitxml "{saida}/junit.xml"
 ```
 
 O token `python` usa o interpretador do gerenciador. O marcador `{saida}` precisa ser passado
@@ -243,7 +243,7 @@ O arquivo foi entregue em `Downloads`, fora do repositório; a cópia também te
 Mover para o destino definitivo de sua preferência. Nenhuma cópia em outro dispositivo foi feita.
 
 Permanecem ativas somente as cinco iniciais compatíveis e o manifesto, as entradas
-institucionais e o controle Toy. As cópias para `data/pacotes_instancias/` e
+institucionais e o controle Toy. As cópias para `data/pacotes_instancias/ufes/` e
 `tests/fixtures/` preservam os bytes e entram no Git. O diretório
 `outputs/construtivos` deixou de ser usado.
 As categorias de saída são criadas sob demanda. O índice corrente passa a listar apenas
@@ -382,7 +382,7 @@ tempo não serve para comparar desempenho. Evidências em
 
 ## Fichas e catálogos derivados
 
-`scripts/gerar_planilha_parametros.py` mantém uma ficha corrente em `docs/` e move
+`scripts/analises/gerar_planilha_parametros.py` mantém uma ficha corrente em `docs/` e move
 as anteriores para `docs/historico/`, sem sobrescrever históricos. Os PDFs bibliográficos
 em `docs/referencias/` são fontes externas; planilhas e figuras geradas são derivados.
 Esta organização dos Markdown não removeu esses arquivos. Regenerar uma planilha pode

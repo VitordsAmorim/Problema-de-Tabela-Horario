@@ -9,6 +9,7 @@ import subprocess
 import sys
 
 from timetable.experiments.artefatos import sha256_arquivo
+from timetable.core.caminhos import caminho_projeto
 from timetable.experiments.fechamento import REAVALIAR, _fontes, inventario, ler
 
 
@@ -57,7 +58,8 @@ def validar_piloto(pasta: Path, motivo: str | None) -> tuple[list[dict], str]:
                 or r["parametros_alns"] != p["parametros_efetivos"][t["config"]]
                 or r["construcao"]["seed"] != p["sementes_construcao"][t["instancia"]]):
             raise ValueError("Semente, parâmetros ou ambiente do piloto divergentes.")
-        if sha256_arquivo(pasta / "fontes/data/instances" / t["instancia"]) != r["instancia_sha256"]:
+        if sha256_arquivo(caminho_projeto(
+            "data/instances/" + t["instancia"], raiz=pasta / "fontes")) != r["instancia_sha256"]:
             raise ValueError("Instância do piloto divergente.")
         for nome, sha in r["configuracao"]["fontes_sha256"].items():
             if p["hashes"].get(nome) != sha:

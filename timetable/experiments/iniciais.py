@@ -97,7 +97,7 @@ def preparar_conjunto(destino: Path, origem: Path | None = None) -> dict:
     from timetable.problems.ufes.contexto import montar_contexto
 
     raiz = Path(__file__).resolve().parents[2]
-    config = carregar_config_experimento(raiz / "config/experimento.toml")
+    config = carregar_config_experimento(raiz / "config/ufes/experimento.toml")
     origem = origem or diretorio_iniciais_padrao()
     fontes = {raiz / i: origem / Path(i).stem / "melhor.json"
               for i in config["execucao"]["instancias"]}

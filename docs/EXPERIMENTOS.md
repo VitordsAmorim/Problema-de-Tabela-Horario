@@ -194,14 +194,14 @@ criar um plano novo com o ambiente atual e as iniciais compatíveis.
 
 ```powershell
 $saida = "outputs/campanhas/fatorial_treino_novo"
-.\.venv\Scripts\python.exe scripts/sensibilidade_operadores.py --modo triagem --iters 740 `
+.\.venv\Scripts\python.exe scripts/experimentos/sensibilidade_operadores.py --modo triagem --iters 740 `
     --seeds 42 43 44 45 46 --processos 4 --saida $saida --somente-planejar
 # Executar somente depois de revisar o manifesto preparado:
-.\.venv\Scripts\python.exe "$saida/fontes/scripts/sensibilidade_operadores.py" `
+.\.venv\Scripts\python.exe "$saida/fontes/scripts/experimentos/sensibilidade_operadores.py" `
     --executar-manifesto "$saida/manifesto.json"
 ```
 
-`--modo verificacao` usa Toy para validar o fluxo. `scripts/estudo_reprodutivel.py` oferece
+`--modo verificacao` usa Toy para validar o fluxo. `scripts/experimentos/estudo_reprodutivel.py` oferece
 `--modo perfil` e `--modo orcamentos`; este aceita `--iters 200 740 1500` e `--workers`.
 Esses scripts podem preparar construtivos próprios e exigem saída nova. Não confundir esse
 planejamento explícito com reconstrução implícita no target do irace.

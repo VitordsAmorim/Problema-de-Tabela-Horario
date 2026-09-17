@@ -1,0 +1,755 @@
+{
+  "instancia": "VIX_20251",
+  "semestre": "2025/1",
+  "conflitos_fontes": [
+    {
+      "tipo": "turma_divergente",
+      "matriz": "ELE16011 turma 05",
+      "relatorio": "ELE16011 turma 06.1, 20 vagas, mesmo horario curricular",
+      "decisao": "usar a oferta oficial 06.1 vinculada a EC_OPT"
+    },
+    {
+      "tipo": "fontes_ausentes",
+      "fontes": [
+        "HID/DEA",
+        "EPR"
+      ],
+      "decisao": "gerar ofertas imputadas e registra-las nos derivados"
+    }
+  ],
+  "decisoes_modelagem": [
+    {
+      "tipo": "equivalencia_hst",
+      "codigos": [
+        "HID07777",
+        "DEA07777",
+        "HID15964",
+        "HID16196"
+      ],
+      "decisao": "preservar HID07777 e usar os demais apenas como evidencia da quantidade"
+    },
+    {
+      "tipo": "capacidade_salas",
+      "decisao": "salas anteriormente com capacidade 50 usam capacidade 55",
+      "origem": "orientacao de professores da UFES ao autor"
+    }
+  ],
+  "imputacoes": [
+    {
+      "disciplina": "DEA07756",
+      "turma": "05",
+      "alunos_imputados": 40,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "DEA07756",
+          "turma": "01",
+          "ofertadas": 20
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "DEA07756",
+          "turma": "01V",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "DEA07756",
+          "turma": "08",
+          "ofertadas": 20
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "HID_Oferta_2026_1.pdf",
+          "disciplina": "DEA07756",
+          "turma": "01.4",
+          "ofertadas": 35
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "HID_Oferta_2026_1.pdf",
+          "disciplina": "DEA07756",
+          "turma": "08",
+          "ofertadas": 20
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "DEA07756",
+          "turma": "01",
+          "ofertadas": 20
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "DEA07756",
+          "turma": "01V",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "DEA07756",
+          "turma": "08",
+          "ofertadas": 20
+        }
+      ]
+    },
+    {
+      "disciplina": "EPR07923",
+      "turma": "03",
+      "alunos_imputados": 45,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07923",
+          "turma": "01",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07923",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07923",
+          "turma": "08",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07923",
+          "turma": "01.4",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07923",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07923",
+          "turma": "08",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR07923",
+          "turma": "01",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR07923",
+          "turma": "08",
+          "ofertadas": 40
+        }
+      ]
+    },
+    {
+      "disciplina": "EPR07935",
+      "turma": "01",
+      "alunos_imputados": 40,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07935",
+          "turma": "02",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07935",
+          "turma": "08",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07935",
+          "turma": "01.4",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07935",
+          "turma": "08",
+          "ofertadas": 20
+        }
+      ]
+    },
+    {
+      "disciplina": "EPR07935",
+      "turma": "02",
+      "alunos_imputados": 40,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07935",
+          "turma": "02",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07935",
+          "turma": "08",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07935",
+          "turma": "01.4",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07935",
+          "turma": "08",
+          "ofertadas": 20
+        }
+      ]
+    },
+    {
+      "disciplina": "EPR07961",
+      "turma": "01",
+      "alunos_imputados": 45,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "01",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "08",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07961",
+          "turma": "01.4",
+          "ofertadas": 15
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07961",
+          "turma": "06.1",
+          "ofertadas": 10
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07961",
+          "turma": "08",
+          "ofertadas": 10
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "01",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "08",
+          "ofertadas": 20
+        }
+      ]
+    },
+    {
+      "disciplina": "EPR07961",
+      "turma": "08",
+      "alunos_imputados": 45,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "01",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "08",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07961",
+          "turma": "01.4",
+          "ofertadas": 15
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07961",
+          "turma": "06.1",
+          "ofertadas": 10
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR07961",
+          "turma": "08",
+          "ofertadas": 10
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "01",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR07961",
+          "turma": "08",
+          "ofertadas": 20
+        }
+      ]
+    },
+    {
+      "disciplina": "EPR12990",
+      "turma": "05.1",
+      "alunos_imputados": 40,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "EPR_Oferta_2025_2.pdf",
+          "disciplina": "EPR12990",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR12990",
+          "turma": "01V",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR12990",
+          "turma": "05.1",
+          "ofertadas": 30
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR12990",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR12990",
+          "turma": "01.4",
+          "ofertadas": 20
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR12990",
+          "turma": "01N",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR12990",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR12990",
+          "turma": "08",
+          "ofertadas": 20
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR12990",
+          "turma": "7",
+          "ofertadas": 40
+        }
+      ]
+    },
+    {
+      "disciplina": "EPR15969",
+      "turma": "05.1",
+      "alunos_imputados": 40,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "EPR_Oferta_2026_1.pdf",
+          "disciplina": "EPR15969",
+          "turma": "05.1",
+          "ofertadas": 30
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "EPR_Oferta_2026_2.pdf",
+          "disciplina": "EPR15969",
+          "turma": "06.1",
+          "ofertadas": 40
+        }
+      ]
+    },
+    {
+      "disciplina": "HID07777",
+      "turma": "05",
+      "alunos_imputados": 45,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "DEA07777",
+          "turma": "01",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "HID15964",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "HID16196",
+          "turma": "05",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "HID_Oferta_2026_1.pdf",
+          "disciplina": "DEA07777",
+          "turma": "01.4",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "HID_Oferta_2026_1.pdf",
+          "disciplina": "HID15964",
+          "turma": "06.1",
+          "ofertadas": 15
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "DEA07777",
+          "turma": "01",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "HID15964",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "HID16196",
+          "turma": "05",
+          "ofertadas": 40
+        }
+      ]
+    },
+    {
+      "disciplina": "HID15930",
+      "turma": "05",
+      "alunos_imputados": 50,
+      "tipo": "S",
+      "professor": "generico distinto por oferta",
+      "horario": "preservado da grade de 2025/1",
+      "sala": "decisao do solver",
+      "regra": "maior numero de vagas ofertadas observado",
+      "evidencias": [
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "01.4",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "05",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "06.1",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "06.2",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20252",
+          "arquivo_fonte": "HID_Oferta_2025_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "08",
+          "ofertadas": 50
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "HID_Oferta_2026_1.pdf",
+          "disciplina": "HID15930",
+          "turma": "01.4",
+          "ofertadas": 35
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "HID_Oferta_2026_1.pdf",
+          "disciplina": "HID15930",
+          "turma": "05",
+          "ofertadas": 7
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "HID_Oferta_2026_1.pdf",
+          "disciplina": "HID15930",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "HID_Oferta_2026_1.pdf",
+          "disciplina": "HID15930",
+          "turma": "06.2",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20261",
+          "arquivo_fonte": "HID_Oferta_2026_1.pdf",
+          "disciplina": "HID15930",
+          "turma": "08",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "01.4",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "05",
+          "ofertadas": 45
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "06.1",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "06.2",
+          "ofertadas": 40
+        },
+        {
+          "instancia_fonte": "VIX_20262",
+          "arquivo_fonte": "HID_Oferta_2026_2.pdf",
+          "disciplina": "HID15930",
+          "turma": "08",
+          "ofertadas": 45
+        }
+      ]
+    }
+  ],
+  "pendencias_modelagem": [
+    {
+      "tipo": "perfis_curriculares_sinteticos",
+      "situacao": "requer avaliacao",
+      "avisos": [
+        "EC_1: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
+        "EC_2: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
+        "EC_4: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
+        "EC_6: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito."
+      ]
+    }
+  ],
+  "contagens": {
+    "cursos_modelados": 79,
+    "curriculos": 37,
+    "aulas_fixas": 79,
+    "registros_di_extraidos": 84,
+    "registros_externos_operacionais": 312,
+    "ofertas_imputadas": 10
+  },
+  "avisos_gerador": [
+    "ELE15934: encontro comum e grupos praticos preservados.",
+    "ELE15935: encontro comum e grupos praticos preservados.",
+    "ELE15943: encontro comum e grupos praticos preservados.",
+    "2025/1: ofertas HID/DEA e EPR ausentes foram imputadas conforme decisao do autor.",
+    "ELE16011: usada a oferta oficial 06.1; a turma 05 da grade nao foi criada.",
+    "EPR07923 T03: PROFESSOR NÃO DEFINIDO representado por PROF_EPR_01.",
+    "EPR07935 T01: PROFESSOR NÃO DEFINIDO representado por PROF_EPR_02.",
+    "EPR07935 T02: PROFESSOR NÃO DEFINIDO representado por PROF_EPR_03.",
+    "EPR07961 T01: PROFESSOR NÃO DEFINIDO representado por PROF_EPR_04.",
+    "EPR07961 T08: PROFESSOR NÃO DEFINIDO representado por PROF_EPR_05.",
+    "EPR12990 T05.1: PROFESSOR NÃO DEFINIDO representado por PROF_EPR_06.",
+    "EPR15969 T05.1: PROFESSOR NÃO DEFINIDO representado por PROF_EPR_07.",
+    "DEA07756 T05: PROFESSOR NÃO DEFINIDO representado por PROF_HID_01.",
+    "HID07777 T05: PROFESSOR NÃO DEFINIDO representado por PROF_HID_02.",
+    "HID15930 T05: PROFESSOR NÃO DEFINIDO representado por PROF_HID_03.",
+    "MAT15925 T05: PROFESSOR NÃO DEFINIDO representado por PROF_MAT_01.",
+    "INF15927 03+04 agrupadas: 40 ofertadas.",
+    "INF15933 01+02 agrupadas: 40 ofertadas.",
+    "INF15974 01+04 agrupadas: 40 ofertadas.",
+    "INF15974 02+03 agrupadas: 40 ofertadas.",
+    "INF15975 01+02 agrupadas: 40 ofertadas.",
+    "INF15976 01+02 agrupadas: 20 ofertadas.",
+    "INF15978 01+02 agrupadas: 45 ofertadas.",
+    "INF15979 01+02 agrupadas: 45 ofertadas.",
+    "INF15980 01+02 agrupadas: 45 ofertadas.",
+    "INF16016 01+02 agrupadas: 40 ofertadas.",
+    "INF16025 01+02 agrupadas: 20 ofertadas.",
+    "INF16027 01+02 agrupadas: 20 ofertadas.",
+    "INF16153 01+04 agrupadas: 40 ofertadas.",
+    "INF16153 02+03 agrupadas: 40 ofertadas.",
+    "INF16154 01+02 agrupadas: 50 ofertadas.",
+    "INF16158 01+02 agrupadas: 45 ofertadas.",
+    "INF16161 01+02 agrupadas: 45 ofertadas.",
+    "INF16165 01+02 agrupadas: 45 ofertadas.",
+    "INF16170 01+02 agrupadas: 25 ofertadas.",
+    "INF16172 01+02 agrupadas: 25 ofertadas.",
+    "STA15932 01Nov+02 agrupadas: 45 ofertadas.",
+    "POO_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "ED_T01_04: indicação Sala/Lab; todas as aulas marcadas L.",
+    "ED_T02_03: indicação Sala/Lab; todas as aulas marcadas L.",
+    "TBO_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "ES1_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "BD1_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "SO_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "IA_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "TSC_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "ALGNUM_T01: indicação Sala/Lab; todas as aulas marcadas L.",
+    "REDES_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "PAP_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "CC_T01: indicação Sala/Lab; todas as aulas marcadas L.",
+    "TIC_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "BD2_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
+    "EC_1: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
+    "EC_2: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
+    "EC_4: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
+    "EC_6: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito."
+  ]
+}

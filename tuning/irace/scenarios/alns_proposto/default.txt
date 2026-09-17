@@ -1,5 +1,5 @@
 # Configuracao DEFAULT atual do projeto (PARAMETROS_ALNS em
-# timetable/solver/config.py), injetada no irace como candidata inicial
+# timetable/solver/alns/ufes/config.py), injetada no irace como candidata inicial
 # (scenario.txt -> configurationsFile).
 #
 # Serve a dois propositos metodologicos:
@@ -40,7 +40,7 @@
 #
 #   VALOR 0.0476: preserva o COMPORTAMENTO do default do projeto, nao o numero
 #   nominal. E 0,97^100, ou seja o declinio que beta = 0,97 (o default em
-#   timetable/solver/config.py) produz no orcamento de I = 100 iteracoes desta
+#   timetable/solver/alns/ufes/config.py) produz no orcamento de I = 100 iteracoes desta
 #   campanha. A linha de base do racing, portanto, executa a mesma trajetoria
 #   de temperatura de antes. Mesmo criterio usado em 2026-09-01 na nota
 #   historica sobre selecao_reativa_b.

@@ -81,17 +81,17 @@ teste com empates, 0,3438 aqui contra 0,3223 no scipy.
 USO
     # antes de gastar horas, um teste de fumaca de poucos minutos
     python tuning/irace/bin/confrontar_configuracoes.py \
-        --sintonizado-de config/experimento_tuned_alns_proposto.toml \
+        --sintonizado-de config/ufes/experimento_tuned_alns_proposto.toml \
         --iters 25 --sementes 2 --parallel 4
 
     # o confronto no orcamento da SINTONIA
     python tuning/irace/bin/confrontar_configuracoes.py \
-        --sintonizado-de config/experimento_tuned_alns_proposto.toml \
+        --sintonizado-de config/ufes/experimento_tuned_alns_proposto.toml \
         --iters 200 --sementes 10 --parallel 4
 
     # o confronto no orcamento da AVALIACAO FINAL
     python tuning/irace/bin/confrontar_configuracoes.py \
-        --sintonizado-de config/experimento_tuned_alns_proposto.toml \
+        --sintonizado-de config/ufes/experimento_tuned_alns_proposto.toml \
         --iters 740 --sementes 10 --parallel 4
 
     # so reanalisar um JSONL ja produzido

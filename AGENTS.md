@@ -6,11 +6,15 @@ Priorizar correção do modelo, rastreabilidade e validade experimental.
 
 ## Estrutura
 - `timetable/cli.py`: entrada principal.
-- `timetable/parsing`, `models`, `expansion`, `domain`: instâncias e domínios.
-- `timetable/constraints`, `evaluation`: restrições duras e função objetivo.
-- `timetable/solution`, `solver`: alocações, construtivos e ALNS reativo.
+- `timetable/problems/ufes/`: instâncias, domínios, restrições, FO e soluções UFES.
+- `timetable/problems/ufes/referencia_institucional.py`: grade institucional e comparação.
+- `timetable/solver/construtivos/ufes/` e `solver/alns/ufes/`: algoritmos UFES.
+- `timetable/solver/alns/selecao/`: seleção reativa dos operadores, não um problema.
+- `timetable/core/`: caminhos e envelope de resultado; não contém regras UFES.
+- BRKGA, CPLEX e ITC-2007/CB-CTT estão reservados, sem implementação ativa.
 - `timetable/experiments`: execução, persistência e comparação antes/depois.
-- `config/`, `data/instances/`: configurações e entradas.
+- `config/ufes/`, `data/instances/ufes/`: configurações e entradas UFES.
+- `scripts/{dados,experimentos,analises,manutencao}/`: executores por finalidade.
 - `tests/`, `tuning/irace/`: testes e sintonia.
 - `Artigo_Dissertacao/`, `docs/`: formulação e documentação.
 - `outputs/`: resultados; implementações históricas removidas estão no histórico Git.
@@ -29,9 +33,9 @@ o build da Microsoft Store. Resolva o interpretador pelo caminho.
     .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
     .\.venv\Scripts\python.exe -m pip install --no-deps -e .
     $env:PYTHONHASHSEED = "0"
-    .\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42
-    .\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42
-    .\.venv\Scripts\python.exe scripts/gerar_planilha_parametros.py
+    .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
+    .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns --seed 42
+    .\.venv\Scripts\python.exe scripts/analises/gerar_planilha_parametros.py
     .\.venv\Scripts\python.exe -m pytest -q
 
 Instale do `requirements-lock.txt`. As dependências diretas são declaradas no
@@ -41,6 +45,10 @@ ativar, não depende da política de execução do PowerShell e deixa registrado
 interpretador rodou.
 
 O ALNS exige uma construção salva compatível. Não reconstruir implicitamente.
+Compatibilidade da reorganização: somente o par exato de assinaturas registrado em
+`timetable/problems/ufes/compatibilidade.py` aceita as iniciais anteriores.
+Mudança posterior no modelo invalida o par; nunca acrescentar uma assinatura para
+contornar uma divergência de validação. Preservar os bytes dos artefatos anteriores.
 
 ## Modelo e factibilidade
 Uma solução factível aloca todas as aulas exatamente uma vez e passa pela
@@ -94,7 +102,7 @@ Pilotos relevantes, campanhas, baselines e iniciais científicas continuam prese
 Limpeza autorizada em 12/09/2026: resultados anteriores de outputs foram reunidos
 em ZIP externo e conferidos por SHA-256 antes da remoção. Não restaurar pastas
 históricas implicitamente. Consultar `docs/ACERVO_RESULTADOS.md`. Entradas UFES ficam
-em `data/pacotes_instancias/`; controle Toy em `tests/fixtures/regressao_toy_740/`.
+em `data/pacotes_instancias/ufes/`; controle Toy em `tests/fixtures/regressao_toy_740/`.
 Não editar fontes/planos congelados para atualizar caminhos; corrigir os consumidores.
 Construtivos citáveis novos usam `<campanha>/construtivos/<instancia>/melhor.json`
 e `construtivos/manifesto.json`. Apenas as iniciais de produção e seu manifesto são
@@ -103,10 +111,10 @@ Descartáveis ficam em testes.
 Produção aponta para `outputs/campanhas/iniciais_producao_20260909/construtivos`.
 Preservar bytes, conferir manifesto e separar a semente da construção da seed ALNS.
 Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.
-Usar `.venv` na raiz. Para testes genéricos, usar `scripts/teste_rapido.py` e `{saida}`.
+Usar `.venv` na raiz. Para testes genéricos, usar `scripts/manutencao/teste_rapido.py` e `{saida}`.
 
 ## Pesos
-Fonte operacional obrigatória: config/pesos_soft.toml, seis nomes explícitos.
+Fonte operacional obrigatória: config/ufes/pesos_soft.toml, seis nomes explícitos.
 TXT/CTT mantêm pesos somente para registro. Não preencher ausências com padrões.
 Congelar conteúdo e hash por campanha; mudanças valem para campanhas novas.
 

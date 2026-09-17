@@ -119,7 +119,7 @@ def main() -> int:
         pastas = ("data", "outputs/campanhas", "outputs/pilotos", "outputs/results", "tests/fixtures")
         arquivos = {p for pasta in pastas for p in (ROOT / pasta).rglob("*")
                     if p.is_file() and "__pycache__" not in p.parts}
-        arquivos.add(ROOT / "config/pesos_soft.toml")
+        arquivos.add(arquivo("config/pesos_soft.toml"))
         # READMEs ativos podem mudar na reorganização; dados e acervos permanecem íntegros.
         arquivos = {p for p in arquivos if not (p.is_relative_to(ROOT / "data") and p.suffix == ".md")}
         escrever_json(args.saida / "protegidos.json", {

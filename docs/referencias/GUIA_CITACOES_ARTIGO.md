@@ -26,7 +26,7 @@ As chaves abaixo estão em
 As duas novas figuras do artigo são próprias. O exemplo de movimentação contém
 alocações prescritas e foi conferido pelo avaliador canônico. Não é uma trajetória
 observada do ALNS. O gerador está em
-[`gerar_figuras_metodo_artigo.py`](../../scripts/gerar_figuras_metodo_artigo.py);
+[`gerar_figuras_metodo_artigo.py`](../../scripts/analises/gerar_figuras_metodo_artigo.py);
 as figuras e o pequeno registro de validação ficam em
 [`figuras/metodo/`](../../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/figuras/metodo/).
 

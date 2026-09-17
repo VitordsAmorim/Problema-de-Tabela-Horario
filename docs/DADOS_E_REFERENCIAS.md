@@ -11,8 +11,8 @@ aba ainda se chama `Todas Optativas 20242` deve ser usada em `VIX_20251` e que
 
 ## Entradas que precisam ser preservadas
 
-`data/instances/`, `config/pesos_soft.toml` e os pacotes em
-`data/pacotes_instancias/` são entradas do experimento, mesmo quando parte deles
+`data/instances/ufes/`, `config/ufes/pesos_soft.toml` e os pacotes em
+`data/pacotes_instancias/ufes/` são entradas do experimento, mesmo quando parte deles
 é gerada por scripts.
 Não são cache. Em particular, o JSON `oferta_di_20262.json` é a fonte efetiva usada na
 instância: ele representa um relatório de 23/07/2026, enquanto o PDF recuperado do mesmo
@@ -58,7 +58,7 @@ sintéticos de `CC_3`, `EC_3`, `EC_5` e `EC_7`.
 
 ## VIX_20261: construção preliminar
 
-As fontes de 2026/1 foram preservadas em `data/pacotes_instancias/VIX_20261/` e deram
+As fontes de 2026/1 foram preservadas em `data/pacotes_instancias/ufes/VIX_20261/` e deram
 origem à instância, à referência projetada e às extrações auditáveis. O arquivo
 `dados_derivados/diagnostico_fontes_20261.json` registra as divergências de
 código ou turma reconciliadas entre matrizes, planilha de optativas e relatórios.
@@ -77,7 +77,7 @@ novas versões, sem substituir as entradas experimentais históricas.
 
 ## VIX_20262: oferta conjunta CC/EC
 
-A instância `data/instances/VIX_20262.txt` passou a representar conjuntamente
+A instância `data/instances/ufes/VIX_20262.txt` passou a representar conjuntamente
 Ciência da Computação (CC) e Engenharia de Computação (EC), mantendo currículos
 separados, como ocorre com CC e SI em `ALG_20241.txt`.
 
@@ -98,14 +98,14 @@ decisão do solver, inclusive para as disciplinas externas.
 
 | Arquivo | Uso |
 |---|---|
-| `data/pacotes_instancias/VIX_20262/fontes_originais/grades/CC_Alocacao_Oferta_2026_2.xlsx` | períodos, turmas e indicações Sala/Lab de CC |
-| `data/pacotes_instancias/VIX_20262/fontes_originais/grades/EC_Alocacao_Oferta_2026_2.xlsx` | períodos, turmas e indicações Sala/Lab de EC |
-| `data/pacotes_instancias/VIX_20262/fontes_originais/grades/Optativas_2026_2.xlsx` | arquivo do link de optativas; a aba interna ainda se chama `Todas Optativas 20242` e requer conferência antes de uso específico para 2026/2 |
-| `data/pacotes_instancias/VIX_20262/fontes_originais/ofertas_departamentos/INF_Oferta_2026_2.pdf` | relatório de Informática recuperado, emitido em 21/08/2026; não substitui o derivado congelado de 23/07/2026 |
-| `data/pacotes_instancias/VIX_20262/fontes_originais/ofertas_departamentos/{HID,ELE,EPR,STA,FIS,MAT}_Oferta_2026_2.pdf` | relatórios departamentais originais recuperados dos links registrados |
-| `data/pacotes_instancias/VIX_20262/dados_derivados/oferta_di_20262.json` | professor, oferta e horário das disciplinas do Departamento de Informática |
-| `data/pacotes_instancias/VIX_20262/dados_derivados/oferta_externa_20262.json` | extração auditável dos relatórios de ELE, EPR, FIS, HID, MAT e STA |
-| `config/pesos_soft.toml` | fonte operacional dos pesos suaves |
+| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/grades/CC_Alocacao_Oferta_2026_2.xlsx` | períodos, turmas e indicações Sala/Lab de CC |
+| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/grades/EC_Alocacao_Oferta_2026_2.xlsx` | períodos, turmas e indicações Sala/Lab de EC |
+| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/grades/Optativas_2026_2.xlsx` | arquivo do link de optativas; a aba interna ainda se chama `Todas Optativas 20242` e requer conferência antes de uso específico para 2026/2 |
+| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/ofertas_departamentos/INF_Oferta_2026_2.pdf` | relatório de Informática recuperado, emitido em 21/08/2026; não substitui o derivado congelado de 23/07/2026 |
+| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/ofertas_departamentos/{HID,ELE,EPR,STA,FIS,MAT}_Oferta_2026_2.pdf` | relatórios departamentais originais recuperados dos links registrados |
+| `data/pacotes_instancias/ufes/VIX_20262/dados_derivados/oferta_di_20262.json` | professor, oferta e horário das disciplinas do Departamento de Informática |
+| `data/pacotes_instancias/ufes/VIX_20262/dados_derivados/oferta_externa_20262.json` | extração auditável dos relatórios de ELE, EPR, FIS, HID, MAT e STA |
+| `config/ufes/pesos_soft.toml` | fonte operacional dos pesos suaves |
 
 Em todos os registros, `alunos` corresponde à coluna **Ofertadas**. As colunas
 Aumentadas, Ocupadas e Disponíveis não são usadas.
@@ -212,14 +212,14 @@ durante uma campanha que dependa desses dados. O validador pode ser usado separa
 conferir os arquivos existentes.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/gerar_instancia_cc_20262.py
-.\.venv\Scripts\python.exe scripts/validar_instancia_cc_20262.py
+.\.venv\Scripts\python.exe scripts/dados/gerar_instancia_cc_20262.py
+.\.venv\Scripts\python.exe scripts/dados/validar_instancia_cc_20262.py
 ```
 
 Saídas:
 
-- `data/instances/VIX_20262.txt`;
-- `data/pacotes_instancias/VIX_20262/referencia_ufes.csv`.
+- `data/instances/ufes/VIX_20262.txt`;
+- `data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv`.
 
 
 ## Comparação com a grade oficial
@@ -229,9 +229,9 @@ ALNS compatível. Exige soluções completas e factíveis sob as mesmas regras e
 Se não houver registro ALNS compatível, falha; não executa uma busca automaticamente.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/avaliar_referencia_ufes.py `
-    data/instances/VIX_20262.txt `
-    data/pacotes_instancias/VIX_20262/referencia_ufes.csv
+.\.venv\Scripts\python.exe scripts/analises/avaliar_referencia_ufes.py `
+    data/instances/ufes/VIX_20262.txt `
+    data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv
 ```
 
 `--resultado-alns` seleciona um JSON explícito. Sem `--saida`, o destino é descartável em

@@ -246,10 +246,10 @@ def worker(config: str, seed: int, instancia: str, iters: int,
     p.update(valores)
     p.update(iters=iters, max_iters_sem_melhoria=iters + 1, tempo_max_s=None, debug=False)
 
-    ctx = montar_contexto(f"data/instances/{instancia}", variante_janelas=VARIANTE_JANELAS)
+    ctx = montar_contexto(f"data/instances/ufes/{instancia}", variante_janelas=VARIANTE_JANELAS)
     rng = random.Random(seed)              # Gerador exclusivo do ALNS
     from timetable.experiments.artefatos import carregar_inicial_padrao
-    sol, origem_inicial = carregar_inicial_padrao(f"data/instances/{instancia}", ctx)
+    sol, origem_inicial = carregar_inicial_padrao(f"data/instances/ufes/{instancia}", ctx)
     fo_ini = float(ctx.avaliador.avaliar(sol).objetivo)
     t0 = time.perf_counter()
     res = SOLVERS["alns_proposto"](sol, ctx, params=p, rng=rng)

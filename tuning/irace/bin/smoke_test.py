@@ -274,7 +274,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[3])
     ap.add_argument("--cenario", default="smoke_toy")
     ap.add_argument("-n", "--n-configs", type=int, default=3)
-    ap.add_argument("--instancia", default="data/instances/toy_UFES.ctt")
+    ap.add_argument("--instancia", default="data/instances/ufes/toy_UFES.ctt")
     ap.add_argument("--iters", type=int, default=20,
                     help="ORCAMENTO por avaliacao, em iteracoes do ALNS "
                          "(unidade adotada em 2026-09-01).")

@@ -1,6 +1,8 @@
 """Campanhas irace executadas com fontes congelados, sem alterar registros ALNS."""
 from __future__ import annotations
 
+from timetable.core.caminhos import caminho_projeto
+
 import argparse
 import csv
 from datetime import datetime, timezone
@@ -41,9 +43,9 @@ def fontes_projeto(raiz: Path) -> dict[str, str]:
               if p.is_file() and "__pycache__" not in p.parts
               and (p.suffix in {".py", ".R", ".txt", ".toml", ".ps1", ".sh", ".bat"}
                    or p.name == "target-runner")]
-    paths += list((raiz / "data/instances").glob("*.txt"))
-    paths += list((raiz / "data/instances").glob("*.ctt"))
-    paths += [raiz / p for p in ("config/experimento.toml", "config/pesos_soft.toml",
+    paths += list((raiz / "data/instances/ufes").glob("*.txt"))
+    paths += list((raiz / "data/instances/ufes").glob("*.ctt"))
+    paths += [raiz / p for p in ("config/ufes/experimento.toml", "config/ufes/pesos_soft.toml",
                                 "requirements-lock.txt", "pyproject.toml")]
     return {p.relative_to(raiz).as_posix(): sha256_arquivo(p) for p in sorted(set(paths))}
 
@@ -154,7 +156,7 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
         escrever_json(reservas / f"{args.seed}.json", {"rodada": args.rodada}, exclusivo=True)
     fontes = destino / "fontes"
     inicial = destino / "construtivos/manifesto.json"
-    perfil = fontes / "config/pesos_soft.toml"
+    perfil = caminho_projeto("config/pesos_soft.toml", raiz=fontes)
     env = {k: v for k, v in os.environ.items() if not k.startswith("TT_")}
     env.update(TT_PYTHON=sys.executable, PYTHONHASHSEED="0", PYTHONUTF8="1",
                PYTHONDONTWRITEBYTECODE="1", TT_IRACE_EXECDIR=str(rodada),

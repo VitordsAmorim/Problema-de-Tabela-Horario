@@ -1,7 +1,7 @@
 # Pacotes de construção das instâncias
 
-Cada subpasta `VIX_AAAAS` reúne o pacote de construção e a linhagem da
-instância homônima em `data/instances/`: fontes originais, dados derivados,
+Cada subpasta `ufes/VIX_AAAAS` reúne o pacote de construção e a linhagem da
+instância homônima em `data/instances/ufes/`: fontes originais, dados derivados,
 manifesto de procedência, decisões de modelagem e a grade UFES projetada na
 malha do solver.
 
@@ -76,3 +76,6 @@ SHA-256 da referência operacional existente:
   `80e5f4c490cb7c476ba66a9713d65f3f69c9faead57eb510e1b2d8f554972ff3`.
 
 Detalhes institucionais estão em `docs/DADOS_E_REFERENCIAS.md`.
+
+Os manifestos preservam os caminhos registrados na preparação original. A reorganização
+moveu os pacotes para `ufes/` sem reescrever fontes, derivados ou manifestos.

@@ -1,6 +1,6 @@
 ## ============================================================================
 ## tuning/irace/scenarios/alns_proposto/parameters.txt
-## Espaco de parametros do ALNS proposto (timetable/solver/alns.py),
+## Espaco de parametros do ALNS proposto (timetable/solver/alns/ufes/algoritmo.py),
 ## VERSAO-BASE da dissertacao: ALNS com SELECAO REATIVA DE OPERADORES.
 ##
 ## Formato irace:
@@ -54,7 +54,7 @@
 ## `taxa_resfriamento` e `temperatura_minima` SAIRAM do espaco de busca e foram
 ## substituidos por UM parametro, a razao de declinio `razao_declinio`
 ## (rho = T_final/T_0), da qual os dois passam a ser DERIVADOS em
-## timetable/solver/alns.py a partir do orcamento em iteracoes I:
+## timetable/solver/alns/ufes/algoritmo.py a partir do orcamento em iteracoes I:
 ##
 ##     T_min = rho * T_0                beta = rho^(1/I)
 ##
@@ -73,7 +73,7 @@
 ##   iters, tempo_max_s, max_iters_sem_melhoria, worst_sample_size, debug*
 ##   -> fixados via --tempo-max-s no target-runner.
 ##
-## Referencia dos defaults: PARAMETROS_ALNS em timetable/solver/config.py
+## Referencia dos defaults: PARAMETROS_ALNS em timetable/solver/alns/ufes/config.py
 ## ============================================================================
 
 ## ── Destruicao ───────────────────────────────────────────────────────────────
@@ -232,7 +232,7 @@ razao_declinio            "--razao-declinio "            r,log  (0.0001, 0.1)
 ## que se esta medindo.
 ##
 ## MEDIDA, nao suposta. O recalculo das probabilidades acontece em
-## `if iteracao % selecao_reativa_b == 0` (timetable/solver/alns.py:2060), entao
+## `if iteracao % selecao_reativa_b == 0` (timetable/solver/alns/ufes/algoritmo.py:2060), entao
 ## o numero de recalculos e floor(iteracoes / B). O portfolio tem 16 operadores
 ## de destruicao e 11 de reparo, entao cada operador de destroy e escolhido
 ## B/16 vezes por segmento, e e dessa amostra que sai a estimativa de M_i:
@@ -334,7 +334,7 @@ selecao_reativa_delta     "--selecao-reativa-delta "     r,log  (0.5, 12.0)
 ##
 ##   1. Triagem de sensibilidade rodada COM ORCAMENTO EM ITERACOES
 ##      (`--iters N`, com o mesmo N da campanha; a opcao existe desde
-##      2026-09-04) e as duas listas preenchidas em timetable/solver/config.py:
+##      2026-09-04) e as duas listas preenchidas em timetable/solver/alns/ufes/config.py:
 ##      DESTROY_OPS_ATIVOS e REPAIR_OPS_ATIVOS. Cortar so a destruicao NAO
 ##      resolve: P fica preso em 11 pelos reparos.
 ##

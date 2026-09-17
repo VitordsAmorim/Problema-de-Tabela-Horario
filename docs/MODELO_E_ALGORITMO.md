@@ -9,7 +9,7 @@ da árvore ativa e podem ser consultados no histórico Git. Para execução, ver
 
 | Etapa | Fonte principal | Responsabilidade |
 |---|---|---|
-| Entrada | `timetable/cli.py`, `config/experimento.toml` | Selecionar etapa, parâmetros e destino |
+| Entrada | `timetable/cli.py`, `config/ufes/experimento.toml` | Selecionar etapa, parâmetros e destino |
 | Leitura | `parsing/`, `models/`, `expansion/`, `domain/` | Validar instância, expandir aulas e domínios |
 | Contexto | `experiments/pipeline.py` | Montar problema, aulas, cache e avaliador canônicos |
 | Construção | `solver/construtivo.py`, `experiments/construcao.py` | Comparar quatro métodos e salvar a inicial |
@@ -54,7 +54,7 @@ comprovam admissibilidade: aulas ausentes são contabilizadas separadamente.
 
 ## Função objetivo
 
-`config/pesos_soft.toml` é obrigatório e fornece seis pesos explícitos. Os valores gravados
+`config/ufes/pesos_soft.toml` é obrigatório e fornece seis pesos explícitos. Os valores gravados
 em TXT/CTT são históricos. Para uma solução completa, `FO(s) = soma(w_r * P_r(s))`:
 
 | Componente | Peso | Penalidade bruta |

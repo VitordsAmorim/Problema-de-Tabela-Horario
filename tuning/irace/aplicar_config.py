@@ -4,9 +4,9 @@ tuning/irace/aplicar_config.py
 ==============================
 
 Converte a melhor configuracao encontrada pelo irace em um arquivo TOML
-AUTOCONTIDO no formato de ``config/experimento.toml``, pronto para::
+AUTOCONTIDO no formato de ``config/ufes/experimento.toml``, pronto para::
 
-    python -m timetable.cli --config config/experimento_tuned_alns_proposto.toml
+    python -m timetable.cli --config config/ufes/experimento_tuned_alns_proposto.toml
 
 Fluxo completo apos a campanha::
 
@@ -14,11 +14,11 @@ Fluxo completo apos a campanha::
     python  tuning/irace/aplicar_config.py \
             outputs/tuning/irace/<...>/melhores_configuracoes.csv \
             --solver alns_proposto \
-            --saida config/experimento_tuned_alns_proposto.toml
+            --saida config/ufes/experimento_tuned_alns_proposto.toml
 
 Por que gerar TOML em vez de editar solver/config.py
 ----------------------------------------------------
-``timetable/solver/config.py`` guarda os DEFAULTS de referencia do projeto
+``timetable/solver/alns/ufes/config.py`` guarda os DEFAULTS de referencia do projeto
 (inclusive os do artigo SBPO). Sobrescrever aquele arquivo apagaria a linha de
 base e quebraria a rastreabilidade dos experimentos ja publicados. A camada de
 override por TOML ja existe justamente para isso: o tuning entra por ela.
@@ -29,7 +29,7 @@ A versao anterior escrevia SO a tabela ``[parametros.<solver>]``. Como a CLI
 resolve ``defaults do codigo < TOML < flags`` e o ``--config`` SUBSTITUI o
 arquivo padrao (nao o complementa), as secoes ausentes vinham do dict
 ``DEFAULTS`` de ``timetable/experiments/config_io.py``, e nao do
-``config/experimento.toml``. Isso produzia tres defeitos silenciosos:
+``config/ufes/experimento.toml``. Isso produzia tres defeitos silenciosos:
 
 1. ORCAMENTO DESIGUAL. O ``experimento.toml`` sobrescreve ``tempo_max_s``; o
    TOML gerado nao. Comparar default contra sintonizado rodava os dois com
@@ -217,7 +217,7 @@ def main() -> int:
     ap.add_argument("--saida", required=True, help="Caminho do TOML a gerar.")
     ap.add_argument(
         "--base-toml",
-        default="config/experimento.toml",
+        default="config/ufes/experimento.toml",
         help=(
             "TOML de referencia. As secoes [execucao], [construtivos] e [alns] sao "
             "COPIADAS dele para o arquivo gerado, para que o resultado seja "
@@ -269,7 +269,8 @@ def main() -> int:
     if (caminho_csv.parent / "rodada.json").exists():
         fontes = caminho_csv.resolve().parent.parent / "fontes"
         if "--base-toml" not in sys.argv:
-            args.base_toml = str(fontes / "config/experimento.toml")
+            from timetable.core.caminhos import caminho_projeto
+            args.base_toml = str(caminho_projeto("config/experimento.toml", raiz=fontes))
         if "--instancias-de" not in sys.argv:
             args.instancias_de = str(fontes / "tuning/irace/instances/test.txt")
         if "--train-de" not in sys.argv:
@@ -414,7 +415,7 @@ def main() -> int:
         f"# Fonte: {args.csv} (elite #{args.linha})",
         "#",
         "# ARQUIVO AUTOCONTIDO: a CLI resolve `defaults do codigo < TOML < flags` e",
-        "# o --config SUBSTITUI config/experimento.toml, nao o complementa. Por isso",
+        "# o --config SUBSTITUI config/ufes/experimento.toml, nao o complementa. Por isso",
         f"# as secoes [execucao], [construtivos] e [alns] vem copiadas de {args.base_toml}",
         "# e o tempo_max_s vem escrito explicitamente: sem isso o arquivo herdaria os",
         "# defaults do codigo e rodaria com outro orcamento e com as instancias de",

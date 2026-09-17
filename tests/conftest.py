@@ -22,7 +22,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
-DIR_INSTANCIAS = RAIZ / "data" / "instances"
+DIR_INSTANCIAS = RAIZ / "data" / "instances" / "ufes"
 INSTANCIA_TOY = DIR_INSTANCIAS / "toy_UFES.ctt"
 
 @pytest.fixture(scope="session")

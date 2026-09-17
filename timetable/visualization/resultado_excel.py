@@ -1,6 +1,7 @@
 """Excel da solução final, derivado do mesmo registro canônico do ALNS."""
 from dataclasses import asdict
 from pathlib import Path
+from timetable.core.caminhos import caminho_projeto
 
 from timetable.experiments.artefatos import assinatura_modelo, assinatura_modelo_compativel, restaurar_solucao, sha256_arquivo
 from timetable.problems.ufes.contexto import montar_contexto
@@ -9,7 +10,7 @@ from timetable.visualization.export_pipeline import exportar_excel_horarios
 
 def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
     """Revalida e exporta somente `depois`, preservando o layout já existente."""
-    instancia = Path(resultado["instancia"])
+    instancia = caminho_projeto(resultado["instancia"])
     destino = Path(diretorio) / f"{instancia.stem}.xlsx"
     if destino.exists():
         raise FileExistsError(f"Excel já existe; use outra pasta: {destino}")

@@ -91,7 +91,7 @@ if (-not $Saida -and -not $Preservar) {
         '$h["Saida"]="{saida}/racing"; & ''' + $script + ''' @h'
     $python = Join-Path $Raiz '.venv/Scripts/python.exe'
     $shell = (Get-Process -Id $PID).Path
-    & $python scripts/teste_rapido.py --categoria racing -- $shell -NoProfile `
+    & $python scripts/manutencao/teste_rapido.py --categoria racing -- $shell -NoProfile `
         -ExecutionPolicy Bypass -Command $comando
     exit $LASTEXITCODE
 }
@@ -167,7 +167,7 @@ function Write-Texto([string] $caminho, [string] $texto) {
 # Instancias de treino: o numero de BLOCOS e o numero de linhas, e cada linha
 # recebe do irace uma semente diferente. Alterna as duas instancias de 2023/2.
 function New-TrainFile([int] $n, [string] $destino) {
-    $insts = @("data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt")
+    $insts = @("data/instances/ufes/ALG_20232.txt", "data/instances/ufes/VIX_20232.txt")
     $linhas = @("# gerado por piloto_racing.ps1: $n blocos (pares instancia x semente)")
     for ($i = 0; $i -lt $n; $i++) { $linhas += $insts[$i % 2] }
     Write-Texto $destino (($linhas -join "`n") + "`n")

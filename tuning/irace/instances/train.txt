@@ -36,22 +36,22 @@
 #       END., e nao tem laboratorio, turno nem aula fixa. Exigiria conversor e
 #       uma decisao sobre qual conjunto de softs vale nessas instancias.
 #   (b) Instancias sinteticas perturbadas: exigiria escrever um gerador
-#       parametrico. O scripts/gerar_instancia_cc_20262.py constroi UMA
+#       parametrico. O scripts/dados/gerar_instancia_cc_20262.py constroi UMA
 #       instancia a partir de dados reais, nao e um gerador.
 # =============================================================================
 
-data/instances/ALG_20232.txt
-data/instances/VIX_20232.txt
-data/instances/ALG_20232.txt
-data/instances/VIX_20232.txt
-data/instances/ALG_20232.txt
-data/instances/VIX_20232.txt
-data/instances/ALG_20232.txt
-data/instances/VIX_20232.txt
-data/instances/ALG_20232.txt
-data/instances/VIX_20232.txt
-data/instances/ALG_20232.txt
-data/instances/VIX_20232.txt
+data/instances/ufes/ALG_20232.txt
+data/instances/ufes/VIX_20232.txt
+data/instances/ufes/ALG_20232.txt
+data/instances/ufes/VIX_20232.txt
+data/instances/ufes/ALG_20232.txt
+data/instances/ufes/VIX_20232.txt
+data/instances/ufes/ALG_20232.txt
+data/instances/ufes/VIX_20232.txt
+data/instances/ufes/ALG_20232.txt
+data/instances/ufes/VIX_20232.txt
+data/instances/ufes/ALG_20232.txt
+data/instances/ufes/VIX_20232.txt
 
 # toy_UFES fica FORA do treino de proposito: com 16 aulas ela e resolvida
 # trivialmente e favorece configuracoes de destruicao agressiva que nao escalam.

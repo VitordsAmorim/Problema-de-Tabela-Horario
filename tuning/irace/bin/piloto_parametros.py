@@ -68,7 +68,7 @@ def preparar(
     iniciais = []
     dir_iniciais = args.dir_construtivos or diretorio_iniciais_padrao()
     for instancia in args.instancias:
-        entrada = RAIZ / "data/instances" / instancia
+        entrada = RAIZ / "data/instances/ufes" / instancia
         inicial = Path(dir_iniciais) / Path(instancia).stem / "melhor.json"
         ctx = montar_contexto(entrada)
         sol, origem = carregar_inicial(inicial, entrada, ctx,
@@ -79,13 +79,13 @@ def preparar(
     destino = args.saida.resolve()
     destino.mkdir(parents=True, exist_ok=False)
     conjunto = congelar_iniciais(
-        {RAIZ / "data/instances" / i: p for i, p, _ in iniciais},
+        {RAIZ / "data/instances/ufes" / i: p for i, p, _ in iniciais},
         destino / "construtivos", seed_esperada=protocolo.get("seed_construcao"),
     )
     fontes = destino / "fontes"
     arquivos = set((RAIZ / "timetable").rglob("*.py"))
     arquivos.update((RAIZ / "tuning/irace").rglob("*.py"))
-    arquivos.update((RAIZ / "config").glob("*.toml"))
+    arquivos.update((RAIZ / "config/ufes").glob("*.toml"))
     arquivos.update(pasta.iterdir())
     arquivos.update([RAIZ / "requirements-lock.txt", RAIZ / "pyproject.toml"])
     hashes = {}
@@ -99,7 +99,7 @@ def preparar(
     for instancia, inicial, seed in iniciais:
         seeds_construcao[instancia] = seed
         for origem, relativo in [
-            (RAIZ / "data/instances" / instancia, Path("data/instances") / instancia),
+            (RAIZ / "data/instances/ufes" / instancia, Path("data/instances/ufes") / instancia),
         ]:
             alvo = fontes / relativo
             alvo.parent.mkdir(parents=True, exist_ok=True)
@@ -171,7 +171,7 @@ def worker(destino: Path, indice: int) -> int:
 
     plano = json.loads((destino / "plano.json").read_text(encoding="utf-8"))
     tarefa = plano["tarefas"][indice]
-    entrada = RAIZ / "data/instances" / tarefa["instancia"]
+    entrada = RAIZ / "data/instances/ufes" / tarefa["instancia"]
     nova = plano.get("versao", 1) >= 2
     inicial = ((destino / "construtivos") if nova else RAIZ / "iniciais")
     identidade = plano.get("iniciais", {}).get(entrada.stem, {})
@@ -184,7 +184,7 @@ def worker(destino: Path, indice: int) -> int:
             inicial_sha256_esperado=identidade.get("sha256"),
             manifesto_iniciais_obrigatorio=nova,
             parametros_alns=plano["parametros_efetivos"][tarefa["config"]],
-            perfil_pesos=carregar_perfil_pesos(RAIZ / "config/pesos_soft.toml"),
+            perfil_pesos=carregar_perfil_pesos(RAIZ / "config/ufes/pesos_soft.toml"),
         ),
     )
     return 0 if (resultado["orcamento"]["orcamento_completo"]

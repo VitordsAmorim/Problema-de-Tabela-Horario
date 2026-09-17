@@ -51,16 +51,16 @@ git rev-parse HEAD
 As cinco iniciais científicas e seu manifesto entram no Git. Primeiro verificar:
 
 ```powershell
-.\scripts\preparar_segundo_computador.ps1 -SomenteVerificar
+.\scripts\manutencao\preparar_segundo_computador.ps1 -SomenteVerificar
 ```
 
 Esse modo não instala, constrói nem executa a suíte. Confere Python/R/irace, dependências,
 `pip check` e iniciais. Para preparar uma máquina nova após instalar Python e R:
 
 ```powershell
-.\scripts\preparar_segundo_computador.ps1
+.\scripts\manutencao\preparar_segundo_computador.ps1
 # Caminhos personalizados, se necessário:
-.\scripts\preparar_segundo_computador.ps1 -PythonExe 'C:\caminho\python.exe' `
+.\scripts\manutencao\preparar_segundo_computador.ps1 -PythonExe 'C:\caminho\python.exe' `
     -RscriptExe 'C:\caminho\Rscript.exe'
 ```
 
@@ -74,9 +74,9 @@ As iniciais vigentes vêm pelo Git. Para importar uma cópia externa compatível
 substituir o caminho de exemplo abaixo; a antiga árvore de outputs não é necessária:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/verificar_iniciais_preparacao.py False `
+.\.venv\Scripts\python.exe scripts/manutencao/verificar_iniciais_preparacao.py False `
     --origem-iniciais "D:/AcervoMestrado/iniciais/construtivos"
-.\.venv\Scripts\python.exe scripts/verificar_iniciais_preparacao.py True
+.\.venv\Scripts\python.exe scripts/manutencao/verificar_iniciais_preparacao.py True
 ```
 
 `True` é somente leitura. `False` sem origem pode construir arquivos ausentes; não usá-lo
@@ -106,9 +106,9 @@ $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
 .\.venv\Scripts\python.exe -m timetable.cli --help
 # Teste de construção descartável:
-.\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
 # Teste ALNS; usa a inicial de teste se disponível e compatível:
-.\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42 --iters 30 --excel
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns --seed 42 --iters 30 --excel
 ```
 
 Sem instância explícita, a CLI usa as cinco do TOML. O ALNS exige inicial salva; nunca a
@@ -119,7 +119,7 @@ erro, sem fallback silencioso. A construção padrão grava em `outputs/testes/c
 Para preservar uma avaliação e fixar a inicial científica:
 
 ```powershell
-.\.venv\Scripts\python.exe -m timetable.cli data/instances/toy_UFES.ctt --etapa alns `
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns `
     --seed 99 --iters 740 --preservar avaliacao_toy_01 `
     --solucao-inicial outputs/campanhas/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json
 ```
@@ -136,8 +136,8 @@ o orçamento ou salvar o estado inteiro do ALNS para retomada.
 ## Testes e integração com irace
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/gerar_planilha_parametros.py
-.\.venv\Scripts\python.exe scripts/verificar_consistencia_docs.py
+.\.venv\Scripts\python.exe scripts/analises/gerar_planilha_parametros.py
+.\.venv\Scripts\python.exe scripts/manutencao/verificar_consistencia_docs.py
 .\.venv\Scripts\python.exe -m pytest -q
 .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Iters 2 -Parallel 2 -Check
 ```

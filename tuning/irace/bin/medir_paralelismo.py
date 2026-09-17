@@ -58,7 +58,7 @@ if str(_RAIZ) not in sys.path:
 # aulas, DOIS turnos) custa ~2,7 s, tres vezes mais, porque o que pesa e o
 # tamanho do dominio de cada aula, nao o numero de aulas. Rode nas duas e use a
 # media ponderada pela composicao do train.txt.
-INSTANCIA_PADRAO = "data/instances/ALG_20232.txt"
+INSTANCIA_PADRAO = "data/instances/ufes/ALG_20232.txt"
 CONSTRUTIVO = "fo_gulosa_cpp"
 VARIANTE_JANELAS = "periodos_vagos"
 

@@ -114,7 +114,7 @@ targetRunnerRetries = 2
 ## horizonte por avaliacao. Para atingir os 2600 do piso mantendo 60 s seriam
 ## necessarias ~16 h de parede com parallel = 6.
 ##
-## COERENCIA DE HORIZONTE: config/experimento.toml passou a usar
+## COERENCIA DE HORIZONTE: config/ufes/experimento.toml passou a usar
 ## tempo_max_s = 60 na mesma data, para que o orcamento de USO seja o mesmo
 ## em que os parametros foram sintonizados. Parametros de trajetoria
 ## (taxa_resfriamento, temperatura_minima, selecao_reativa_b) so tem sentido

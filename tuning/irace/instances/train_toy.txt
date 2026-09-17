@@ -13,11 +13,11 @@
 # do Rdata. Para calibrar de verdade, use scenarios/alns_proposto/.
 # =============================================================================
 
-data/instances/toy_UFES.ctt
-data/instances/toy_UFES.ctt
-data/instances/toy_UFES.ctt
-data/instances/toy_UFES.ctt
-data/instances/toy_UFES.ctt
-data/instances/toy_UFES.ctt
-data/instances/toy_UFES.ctt
-data/instances/toy_UFES.ctt
+data/instances/ufes/toy_UFES.ctt
+data/instances/ufes/toy_UFES.ctt
+data/instances/ufes/toy_UFES.ctt
+data/instances/ufes/toy_UFES.ctt
+data/instances/ufes/toy_UFES.ctt
+data/instances/ufes/toy_UFES.ctt
+data/instances/ufes/toy_UFES.ctt
+data/instances/ufes/toy_UFES.ctt

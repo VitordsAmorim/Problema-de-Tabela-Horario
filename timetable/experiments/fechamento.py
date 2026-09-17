@@ -14,6 +14,7 @@ import sys
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from timetable.experiments.artefatos import sha256_arquivo
+from timetable.core.caminhos import caminho_projeto
 
 RAIZ = Path(__file__).resolve().parents[2]
 IGNORADOS = {"__pycache__", ".pytest_cache", "node_modules"}
@@ -102,6 +103,8 @@ from timetable.experiments.artefatos import restaurar_solucao
 for item in json.load(sys.stdin):
     r = json.loads((raiz / item["arquivo"]).read_text(encoding="utf-8"))
     inst = raiz / "fontes/data/instances" / Path(r["instancia"]).name
+    if not inst.exists():
+        inst = raiz / "fontes/data/instances/ufes" / Path(r["instancia"]).name
     ctx = montar_contexto(inst, pesos_soft=r["configuracao"]["pesos_soft"])
     for lado in ("antes", "depois"):
         sol = restaurar_solucao(r[lado]["solucao"], ctx)
@@ -123,7 +126,7 @@ def validar(pasta):
     m = ler(pasta / "manifesto.json")
     plano = _plano(m)
     _fontes(pasta, m)
-    if sha256_arquivo(pasta / "fontes/config/pesos_soft.toml") != m["perfil_pesos"]["sha256"]:
+    if sha256_arquivo(caminho_projeto("config/pesos_soft.toml", raiz=pasta / "fontes")) != m["perfil_pesos"]["sha256"]:
         raise ValueError("Perfil de pesos difere do manifesto.")
     encontrados = {}
     for path in sorted((pasta / "outputs/execucoes").glob("*/*.json")):
@@ -151,7 +154,8 @@ def validar(pasta):
         if (not r["depois"]["avaliacao"]["hard_ok"]
                 or r["depois"]["avaliacao"]["violacoes_hard"]):
             raise ValueError(f"Solução final não factível: {chave}")
-        inst = pasta / "fontes/data/instances" / Path(r["instancia"]).name
+        inst = caminho_projeto(
+            "data/instances/" + Path(r["instancia"]).name, raiz=pasta / "fontes")
         if sha256_arquivo(inst) != r["instancia_sha256"]:
             raise ValueError(f"Instância divergente: {chave}")
         for nome, hash_fonte in r["configuracao"]["fontes_sha256"].items():

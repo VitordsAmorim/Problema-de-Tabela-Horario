@@ -39,7 +39,7 @@ em vez de supor UTF-8.
 
 USO
     python tuning/irace/bin/conferir_config_tuned.py \
-        --toml config/experimento_tuned_alns_proposto.toml \
+        --toml config/ufes/experimento_tuned_alns_proposto.toml \
         --log  outputs/tuning/irace/alns_proposto/20260904_201625/irace.stdout.log
 """
 

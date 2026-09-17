@@ -3,7 +3,7 @@ timetable.experiments.config_io
 ===============================
 
 Carga e validacao da configuracao externa do pipeline experimental
-(``config/experimento.toml``).
+(``config/ufes/experimento.toml``).
 
 Responsabilidades:
 
@@ -41,11 +41,11 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
     "execucao": {
         # Antiga constante INSTANCIAS.
         "instancias": [
-            "data/instances/ALG_20232.txt",
-            "data/instances/ALG_20241.txt",
-            "data/instances/VIX_20232.txt",
-            "data/instances/VIX_20241.txt",
-            "data/instances/toy_UFES.ctt",
+            "data/instances/ufes/ALG_20232.txt",
+            "data/instances/ufes/ALG_20241.txt",
+            "data/instances/ufes/VIX_20232.txt",
+            "data/instances/ufes/VIX_20241.txt",
+            "data/instances/ufes/toy_UFES.ctt",
         ],
         # Antiga VARIANTES_JANELAS (v1/v2 arquivadas em legacy/).
         "variantes_janelas": ["periodos_vagos"],
