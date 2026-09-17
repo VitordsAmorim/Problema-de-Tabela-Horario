@@ -86,16 +86,20 @@ def test_rodadas_irace_reutilizam_conjunto_sem_regravar(tmp_path):
 
 
 @pytest.mark.parametrize('path,ignorado', [
-    ('outputs/campanhas/exemplo/construtivos/toy_UFES/melhor.json', False),
-    ('outputs/campanhas/exemplo/construtivos/manifesto.json', False),
-    ('outputs/pilotos/exemplo/construtivos/toy_UFES/melhor.json', False),
-    ('outputs/pilotos/exemplo/construtivos/manifesto.json', False),
+    ('outputs/campanhas/exemplo/construtivos/toy_UFES/melhor.json', True),
+    ('outputs/campanhas/exemplo/construtivos/manifesto.json', True),
+    ('outputs/pilotos/exemplo/construtivos/toy_UFES/melhor.json', True),
+    ('outputs/pilotos/exemplo/construtivos/manifesto.json', True),
+    ('outputs/campanhas/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json', False),
+    ('outputs/campanhas/iniciais_producao_20260909/construtivos/manifesto.json', False),
     ('outputs/campanhas/exemplo/fontes/timetable/cli.py', True),
     ('outputs/campanhas/exemplo/logs/execucao.log', True),
     ('outputs/campanhas/exemplo/rodada_01/irace.Rdata', True),
     ('outputs/pilotos/exemplo/outputs/execucoes/toy_UFES/r.json', True),
     ('outputs/testes/construtivo/atual/iniciais/toy_UFES/melhor.json', True),
 ])
-def test_git_inclui_apenas_iniciais_citaveis(path, ignorado):
+def test_git_inclui_apenas_iniciais_de_producao(path, ignorado):
+    # Política vigente desde 9904996: campanhas/pilotos ficam nos pacotes locais;
+    # somente o conjunto de produção é versionado. Não muda a regra do .gitignore.
     res = subprocess.run(['git', 'check-ignore', '-q', '--no-index', path], cwd=RAIZ)
     assert res.returncode == (0 if ignorado else 1)
