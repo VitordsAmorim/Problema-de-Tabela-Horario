@@ -1,0 +1,2850 @@
+{
+  "irace_version": "4.4.3.dd8d85f",
+  "estado": "Not enough budget to race more than the minimum configurations",
+  "configuracoes": "171",
+  "seed": "2001",
+  "max_experiments": "2400",
+  "test_type": "friedman",
+  "elites": [
+    {
+      ".ID.": 124,
+      "fracao_destroy": 0.229927,
+      "fracao_piora_inicial": 0.077541,
+      "razao_declinio": 0.000149,
+      "penalidade_nao_alocada": 509.062323,
+      "repair_k_regret": 8.0,
+      "repair_noise_insercao": 0.000296,
+      "repair_noise_prioridade": 0.0,
+      "selecao_reativa_delta": 3.298964,
+      "destroy_kappa": 7.901716,
+      "selecao_reativa_b": 137.0,
+      ".PARENT.": 88
+    },
+    {
+      ".ID.": 88,
+      "fracao_destroy": 0.211047,
+      "fracao_piora_inicial": 0.095332,
+      "razao_declinio": 0.000446,
+      "penalidade_nao_alocada": 953.30742,
+      "repair_k_regret": 8.0,
+      "repair_noise_insercao": 0.000756,
+      "repair_noise_prioridade": 1.0,
+      "selecao_reativa_delta": 5.235548,
+      "destroy_kappa": 8.348778,
+      "selecao_reativa_b": 135.0,
+      ".PARENT.": 68
+    },
+    {
+      ".ID.": 135,
+      "fracao_destroy": 0.144379,
+      "fracao_piora_inicial": 0.06758,
+      "razao_declinio": 0.000245,
+      "penalidade_nao_alocada": 4802.850178,
+      "repair_k_regret": 8.0,
+      "repair_noise_insercao": 0.011184,
+      "repair_noise_prioridade": 3.0,
+      "selecao_reativa_delta": 0.978603,
+      "destroy_kappa": 7.292212,
+      "selecao_reativa_b": 128.0,
+      ".PARENT.": 68
+    },
+    {
+      ".ID.": 105,
+      "fracao_destroy": 0.221161,
+      "fracao_piora_inicial": 0.086093,
+      "razao_declinio": 0.000398,
+      "penalidade_nao_alocada": 720.857555,
+      "repair_k_regret": 8.0,
+      "repair_noise_insercao": 0.00299,
+      "repair_noise_prioridade": 1.0,
+      "selecao_reativa_delta": 4.778296,
+      "destroy_kappa": 7.913835,
+      "selecao_reativa_b": 131.0,
+      ".PARENT.": 88
+    },
+    {
+      ".ID.": 151,
+      "fracao_destroy": 0.122243,
+      "fracao_piora_inicial": 0.054503,
+      "razao_declinio": 0.000201,
+      "penalidade_nao_alocada": 7717.924228,
+      "repair_k_regret": 7.0,
+      "repair_noise_insercao": 0.019096,
+      "repair_noise_prioridade": 1.0,
+      "selecao_reativa_delta": 0.976958,
+      "destroy_kappa": 8.965325,
+      "selecao_reativa_b": 134.0,
+      ".PARENT.": 135
+    }
+  ],
+  "status": "exploratorio_com_cortes_nao_integra_dez_corridas_validas",
+  "origens_sha256": {
+    "outputs/campanhas/irace_oficial_2400/rodada_01/irace.Rdata": "8e7b4942a511097ce7395d35d2b69e0f1e9b8086cf32bf73d9e4cc1908dc5c14",
+    "outputs/campanhas/irace_oficial_2400/rodada_01/resultado_irace.json": "7f8bec23c2b2cc279ef4f0d5331fe955b8db64b10b51b894b4cfd4c2d6dca218",
+    "outputs/campanhas/irace_oficial_2400/rodada_01/execucao.json": "ab16e975b926e257f8d97ca7ae86935b8d75dedfc31a57ca43c7274b6e08c490",
+    "outputs/campanhas/irace_oficial_2400/rodada_01/rodada.json": "1e8ea7dd4d1034868b26d1729957ab5796812aa4377d7752483ba2855d806fee",
+    "outputs/campanhas/irace_oficial_2400/rodada_01/avisos_orcamento.log": "52dfb97b175ebe974017d307e6c50e0260956e773d9469cb2da3898235459ee8",
+    "outputs/campanhas/irace_oficial_2400/manifesto.json": "90afe944e47fb053ffb4bb16146e1d1fb6eeb6d2fbd0e72f76b1f3fe9fce15db",
+    "outputs/pilotos/piloto_atual/plano.json": "3ab600a1999fd7c74fc570abbe2291b649f7752a7ac8575c04dbac87837119b6",
+    "outputs/pilotos/piloto_atual/resumo.json": "f1991bc24ba711f0a8db3e872c28e21bf4607e87a6d9641a264cee1620c98f9b",
+    "outputs/pilotos/reavaliacao_elites_750/plano.json": "736d9e3ac8cdd7cd4a3a528b67572f2e3754d79aff81e3f7699825cc80c2e1d6",
+    "outputs/pilotos/reavaliacao_elites_750/resumo.json": "c9cc99e3d97d98f17efbb82f627540ad78c580e421ccf89d5567fe0b3da5d8fe",
+    "outputs/campanhas/ensaio_irace_750/rodada_01/resultado_irace.json": "f73cdd0949dfcf6e749d926a5e8fe9bc770cbc0d9316337208a65529534fde5b",
+    "outputs/testes/diagnostico_cortes_irace/atual/diagnostico.json": "933962cbd56ce170fac322964b088c4f7bacf9db937261f9b28a748f59b9f55d",
+    "outputs/testes/diagnostico_cortes_irace/atual/eventos_energia.json": "397c225568cdb1672f3927956a7544b6507356cbe71e620f80df435bd3a59489"
+  },
+  "protocolo": {
+    "rodadas": 10,
+    "iters": 740,
+    "tempo": 2400.0,
+    "parallel": 4,
+    "max_experiments": 2400,
+    "solver": "alns_proposto",
+    "selecao": "selecao_reativa",
+    "temperatura": "auto"
+  },
+  "iniciais_sha256": {
+    "ALG_20232/melhor.json": "3cfd0f7511fb2c6e45c68257dc082036871172d202a15bc65877b55f4c5c7bfa",
+    "ALG_20241/melhor.json": "76ee944689061fe9a60ad5c75db8e86481e9bb29c107d65031f16871e53e4b43",
+    "manifesto.json": "b9be60fd0199a297377deb829bba7a56116dfd722a7f8c8946307808899a6e81",
+    "toy_UFES/melhor.json": "29c4bc475946b588931de20cd7d308d42e04d3057a6c812fdb32f5e9048aafc4",
+    "VIX_20232/melhor.json": "3ad83af52e093f8844f336cb1d581bee76df56f343b872b5fc984d05aad1bbc2",
+    "VIX_20241/melhor.json": "e057d4629e1e45216ac0b773cd104415571efda50ade1c9839f8c903a003ee01"
+  },
+  "computador": {
+    "host": "Brisingr",
+    "plataforma": "Windows-10-10.0.26200-SP0",
+    "processador": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "cpus": 12
+  },
+  "diagnostico_cortes": {
+    "resultados": [
+      {
+        "config": "config_165",
+        "instancia": "VIX_20232.txt",
+        "seed": 2014695359,
+        "iteracoes": 740,
+        "completo": true,
+        "hard_ok": true,
+        "fo": 135.0,
+        "tempo_s": 78.64763070002664
+      },
+      {
+        "config": "config_167",
+        "instancia": "VIX_20232.txt",
+        "seed": 2014695359,
+        "iteracoes": 740,
+        "completo": true,
+        "hard_ok": true,
+        "fo": 135.0,
+        "tempo_s": 86.24205589998746
+      },
+      {
+        "config": "config_166",
+        "instancia": "VIX_20232.txt",
+        "seed": 2014695359,
+        "iteracoes": 740,
+        "completo": true,
+        "hard_ok": true,
+        "fo": 135.0,
+        "tempo_s": 86.80299110000487
+      },
+      {
+        "config": "config_168",
+        "instancia": "VIX_20232.txt",
+        "seed": 2014695359,
+        "iteracoes": 740,
+        "completo": true,
+        "hard_ok": true,
+        "fo": 135.0,
+        "tempo_s": 93.39617279998492
+      },
+      {
+        "config": "config_170",
+        "instancia": "ALG_20232.txt",
+        "seed": 2076284744,
+        "iteracoes": 740,
+        "completo": true,
+        "hard_ok": true,
+        "fo": 1380.0,
+        "tempo_s": 85.81622129998868
+      },
+      {
+        "config": "config_171",
+        "instancia": "ALG_20232.txt",
+        "seed": 2076284744,
+        "iteracoes": 740,
+        "completo": true,
+        "hard_ok": true,
+        "fo": 1495.0,
+        "tempo_s": 83.89319620002061
+      }
+    ],
+    "parede_s": 174.06507419998525,
+    "fontes": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\campanhas\\irace_oficial_2400\\fontes",
+    "origem_rdata": "8e7b4942a511097ce7395d35d2b69e0f1e9b8086cf32bf73d9e4cc1908dc5c14"
+  },
+  "eventos_energia": [
+    {
+      "HorarioLocal": "2026-09-13T11:55:47.7071638-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: Idle Timeout. ",
+      "Registro": 211378
+    },
+    {
+      "HorarioLocal": "2026-09-13T16:11:26.6770606-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: Input Keyboard. ",
+      "Registro": 211396
+    },
+    {
+      "HorarioLocal": "2026-09-13T18:19:57.4576081-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: Idle Timeout. ",
+      "Registro": 211405
+    },
+    {
+      "HorarioLocal": "2026-09-13T18:33:28.3725197-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: Input Mouse. ",
+      "Registro": 211408
+    },
+    {
+      "HorarioLocal": "2026-09-13T18:51:18.9762168-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: Idle Timeout. ",
+      "Registro": 211411
+    },
+    {
+      "HorarioLocal": "2026-09-13T18:51:47.3423392-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: Input Keyboard. ",
+      "Registro": 211412
+    },
+    {
+      "HorarioLocal": "2026-09-14T02:01:43.7815169-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: Screen Off Request. ",
+      "Registro": 211428
+    },
+    {
+      "HorarioLocal": "2026-09-14T02:01:47.8161672-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: Input Mouse. ",
+      "Registro": 211429
+    },
+    {
+      "HorarioLocal": "2026-09-14T02:02:08.3563903-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: Screen Off Request. ",
+      "Registro": 211432
+    },
+    {
+      "HorarioLocal": "2026-09-14T02:02:10.7042044-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: 16777220. ",
+      "Registro": 211438
+    },
+    {
+      "HorarioLocal": "2026-09-14T02:02:10.7083090-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: 16777220. ",
+      "Registro": 211440
+    },
+    {
+      "HorarioLocal": "2026-09-14T02:02:14.8642170-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: 16777220. ",
+      "Registro": 211442
+    },
+    {
+      "HorarioLocal": "2026-09-14T02:02:14.8668042-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: 16777220. ",
+      "Registro": 211444
+    },
+    {
+      "HorarioLocal": "2026-09-14T03:01:13.3820435-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: 16777220. ",
+      "Registro": 211448
+    },
+    {
+      "HorarioLocal": "2026-09-14T03:01:13.3849753-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: 16777220. ",
+      "Registro": 211450
+    },
+    {
+      "HorarioLocal": "2026-09-14T07:21:05.4284309-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: Input Keyboard. ",
+      "Registro": 211455
+    },
+    {
+      "HorarioLocal": "2026-09-14T07:21:43.7489660-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: Idle Timeout. ",
+      "Registro": 211465
+    },
+    {
+      "HorarioLocal": "2026-09-14T07:30:51.0092672-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: Input Keyboard. ",
+      "Registro": 211473
+    },
+    {
+      "HorarioLocal": "2026-09-14T07:52:52.6852559-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: Lid. ",
+      "Registro": 211477
+    },
+    {
+      "HorarioLocal": "2026-09-14T08:00:02.8347119-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: Austerity Battery Drain Budget Exceeded. ",
+      "Registro": 211484
+    },
+    {
+      "HorarioLocal": "2026-09-14T08:00:02.8372320-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: Austerity Battery Drain Budget Exceeded. ",
+      "Registro": 211486
+    },
+    {
+      "HorarioLocal": "2026-09-14T08:42:01.7952346-03:00",
+      "Id": 507,
+      "Mensagem": "O sistema está saindo do motivo de \r\n\r\nem espera moderna: Lid. ",
+      "Registro": 211493
+    },
+    {
+      "HorarioLocal": "2026-09-14T08:58:49.9029010-03:00",
+      "Id": 506,
+      "Mensagem": "O sistema está entrando em modo de espera \r\n\r\nmoderno: Idle Timeout. ",
+      "Registro": 211500
+    }
+  ],
+  "ambiente": {
+    "python": "3.11.9",
+    "r_irace": "4.6.1\n4.4.3",
+    "pythonhashseed": "0",
+    "dependencias": [
+      "Markdown==3.10.2",
+      "Pygments==2.19.2",
+      "black==26.1.0",
+      "charset-normalizer==3.4.7",
+      "click==8.3.1",
+      "colorama==0.4.6",
+      "contourpy==1.3.3",
+      "coverage==7.13.5",
+      "cycler==0.12.1",
+      "et_xmlfile==2.0.0",
+      "fonttools==4.61.1",
+      "iniconfig==2.3.0",
+      "isort==7.0.0",
+      "kiwisolver==1.4.9",
+      "librt==0.7.8",
+      "matplotlib==3.10.8",
+      "mypy==1.19.1",
+      "mypy_extensions==1.1.0",
+      "numpy==2.4.2",
+      "openpyxl==3.1.5",
+      "packaging==26.0",
+      "pandas==3.0.0",
+      "pathspec==1.0.4",
+      "pillow==12.1.0",
+      "pip==26.2.1",
+      "platformdirs==4.5.1",
+      "pluggy==1.6.0",
+      "pyparsing==3.3.2",
+      "pytest-cov==7.1.0",
+      "pytest==9.0.2",
+      "python-dateutil==2.9.0.post0",
+      "pytokens==0.4.1",
+      "reportlab==4.5.0",
+      "ruff==0.15.12",
+      "setuptools==65.5.0",
+      "six==1.17.0",
+      "timetable==0.1.0",
+      "typing_extensions==4.15.0",
+      "tzdata==2025.3"
+    ]
+  },
+  "resumo": {
+    "seed": "2001",
+    "avaliacoes": "2399",
+    "configuracoes": "171",
+    "elites": "5",
+    "rdata_sha256": "8e7b4942a511097ce7395d35d2b69e0f1e9b8086cf32bf73d9e4cc1908dc5c14",
+    "avisos_orcamento": 6
+  },
+  "parede_s": 76976.237874,
+  "grupos": [
+    {
+      "config": 124,
+      "instancia": "ALG_20232.txt",
+      "n": 14,
+      "media": 1320.357142857143,
+      "desvio": 9.896441807011268,
+      "minimo": 1300.0
+    },
+    {
+      "config": 124,
+      "instancia": "VIX_20232.txt",
+      "n": 14,
+      "media": 135.0,
+      "desvio": 0.0,
+      "minimo": 135.0
+    },
+    {
+      "config": 88,
+      "instancia": "ALG_20232.txt",
+      "n": 14,
+      "media": 1328.9285714285713,
+      "desvio": 19.03221675804673,
+      "minimo": 1300.0
+    },
+    {
+      "config": 88,
+      "instancia": "VIX_20232.txt",
+      "n": 14,
+      "media": 134.64285714285714,
+      "desvio": 1.3363062095621219,
+      "minimo": 130.0
+    },
+    {
+      "config": 135,
+      "instancia": "ALG_20232.txt",
+      "n": 14,
+      "media": 1326.0714285714287,
+      "desvio": 10.034281896917845,
+      "minimo": 1310.0
+    },
+    {
+      "config": 135,
+      "instancia": "VIX_20232.txt",
+      "n": 14,
+      "media": 135.0,
+      "desvio": 0.0,
+      "minimo": 135.0
+    },
+    {
+      "config": 105,
+      "instancia": "ALG_20232.txt",
+      "n": 14,
+      "media": 1332.5,
+      "desvio": 29.53159976390349,
+      "minimo": 1300.0
+    },
+    {
+      "config": 105,
+      "instancia": "VIX_20232.txt",
+      "n": 14,
+      "media": 135.0,
+      "desvio": 0.0,
+      "minimo": 135.0
+    },
+    {
+      "config": 151,
+      "instancia": "ALG_20232.txt",
+      "n": 14,
+      "media": 1328.9285714285713,
+      "desvio": 10.410529327518407,
+      "minimo": 1315.0
+    },
+    {
+      "config": 151,
+      "instancia": "VIX_20232.txt",
+      "n": 14,
+      "media": 135.71428571428572,
+      "desvio": 2.6726124191242437,
+      "minimo": 135.0
+    }
+  ],
+  "avaliacoes_elites": [
+    {
+      "iteration": 4,
+      "instance": 18,
+      "configuration": 88,
+      "cost": 1320.0,
+      "time": 101.754,
+      "seed": 553726592,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 6,
+      "configuration": 88,
+      "cost": 1300.0,
+      "time": 92.911,
+      "seed": 1021597640,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 10,
+      "configuration": 88,
+      "cost": 130.0,
+      "time": 64.712,
+      "seed": 890448057,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 12,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 74.866,
+      "seed": 1754535209,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 16,
+      "configuration": 88,
+      "cost": 1300.0,
+      "time": 72.719,
+      "seed": 2042509456,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 3,
+      "configuration": 88,
+      "cost": 1310.0,
+      "time": 91.524,
+      "seed": 1567307705,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 1,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 68.422,
+      "seed": 2014695359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 7,
+      "configuration": 88,
+      "cost": 1345.0,
+      "time": 64.623,
+      "seed": 2076284744,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 2,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 90.716,
+      "seed": 1190484363,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 17,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 71.864,
+      "seed": 166686570,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 9,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 70.009,
+      "seed": 1305078781,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 15,
+      "configuration": 88,
+      "cost": 1340.0,
+      "time": 98.454,
+      "seed": 2064083305,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 13,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 65.051,
+      "seed": 1957850359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 11,
+      "configuration": 88,
+      "cost": 1325.0,
+      "time": 77.746,
+      "seed": 1394007177,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 14,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 71.2,
+      "seed": 166048080,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 4,
+      "configuration": 88,
+      "cost": 1325.0,
+      "time": 77.846,
+      "seed": 2002080926,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 8,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 65.825,
+      "seed": 490623979,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 5,
+      "configuration": 88,
+      "cost": 1340.0,
+      "time": 69.939,
+      "seed": 1270354791,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 4,
+      "instance": 19,
+      "configuration": 88,
+      "cost": 1355.0,
+      "time": 74.121,
+      "seed": 1743630696,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 20,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 66.108,
+      "seed": 796896430,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 20,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 72.664,
+      "seed": 796896430,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 20,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 83.518,
+      "seed": 796896430,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 20,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 56.757,
+      "seed": 796896430,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 15,
+      "configuration": 105,
+      "cost": 1325.0,
+      "time": 85.243,
+      "seed": 2064083305,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 15,
+      "configuration": 124,
+      "cost": 1315.0,
+      "time": 112.455,
+      "seed": 2064083305,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 15,
+      "configuration": 135,
+      "cost": 1325.0,
+      "time": 73.89,
+      "seed": 2064083305,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 1,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 71.134,
+      "seed": 2014695359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 1,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 79.515,
+      "seed": 2014695359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 1,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 45.317,
+      "seed": 2014695359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 14,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 82.069,
+      "seed": 166048080,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 14,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 89.963,
+      "seed": 166048080,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 14,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 52.714,
+      "seed": 166048080,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 2,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 62.193,
+      "seed": 1190484363,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 2,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 83.96,
+      "seed": 1190484363,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 2,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 50.433,
+      "seed": 1190484363,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 6,
+      "configuration": 105,
+      "cost": 1315.0,
+      "time": 87.302,
+      "seed": 1021597640,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 6,
+      "configuration": 124,
+      "cost": 1335.0,
+      "time": 92.469,
+      "seed": 1021597640,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 6,
+      "configuration": 135,
+      "cost": 1320.0,
+      "time": 66.782,
+      "seed": 1021597640,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 9,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 75.062,
+      "seed": 1305078781,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 9,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 78.069,
+      "seed": 1305078781,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 9,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 55.771,
+      "seed": 1305078781,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 17,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 85.358,
+      "seed": 166686570,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 17,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 89.383,
+      "seed": 166686570,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 17,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 47.076,
+      "seed": 166686570,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 5,
+      "configuration": 105,
+      "cost": 1310.0,
+      "time": 112.894,
+      "seed": 1270354791,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 5,
+      "configuration": 124,
+      "cost": 1310.0,
+      "time": 102.232,
+      "seed": 1270354791,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 5,
+      "configuration": 135,
+      "cost": 1330.0,
+      "time": 72.28,
+      "seed": 1270354791,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 8,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 66.569,
+      "seed": 490623979,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 8,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 77.461,
+      "seed": 490623979,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 8,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 47.186,
+      "seed": 490623979,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 19,
+      "configuration": 105,
+      "cost": 1320.0,
+      "time": 119.322,
+      "seed": 1743630696,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 19,
+      "configuration": 124,
+      "cost": 1330.0,
+      "time": 103.736,
+      "seed": 1743630696,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 19,
+      "configuration": 135,
+      "cost": 1315.0,
+      "time": 72.449,
+      "seed": 1743630696,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 18,
+      "configuration": 105,
+      "cost": 1330.0,
+      "time": 102.452,
+      "seed": 553726592,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 18,
+      "configuration": 124,
+      "cost": 1325.0,
+      "time": 97.76,
+      "seed": 553726592,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 18,
+      "configuration": 135,
+      "cost": 1320.0,
+      "time": 71.176,
+      "seed": 553726592,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 12,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 81.71,
+      "seed": 1754535209,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 12,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 73.955,
+      "seed": 1754535209,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 12,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 56.396,
+      "seed": 1754535209,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 3,
+      "configuration": 105,
+      "cost": 1330.0,
+      "time": 101.041,
+      "seed": 1567307705,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 3,
+      "configuration": 124,
+      "cost": 1310.0,
+      "time": 105.62,
+      "seed": 1567307705,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 3,
+      "configuration": 135,
+      "cost": 1310.0,
+      "time": 74.212,
+      "seed": 1567307705,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 16,
+      "configuration": 105,
+      "cost": 1340.0,
+      "time": 89.954,
+      "seed": 2042509456,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 16,
+      "configuration": 124,
+      "cost": 1330.0,
+      "time": 114.492,
+      "seed": 2042509456,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 16,
+      "configuration": 135,
+      "cost": 1320.0,
+      "time": 73.115,
+      "seed": 2042509456,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 7,
+      "configuration": 105,
+      "cost": 1300.0,
+      "time": 105.509,
+      "seed": 2076284744,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 7,
+      "configuration": 124,
+      "cost": 1320.0,
+      "time": 110.508,
+      "seed": 2076284744,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 7,
+      "configuration": 135,
+      "cost": 1325.0,
+      "time": 70.9,
+      "seed": 2076284744,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 4,
+      "configuration": 105,
+      "cost": 1355.0,
+      "time": 90.875,
+      "seed": 2002080926,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 4,
+      "configuration": 124,
+      "cost": 1315.0,
+      "time": 100.57,
+      "seed": 2002080926,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 4,
+      "configuration": 135,
+      "cost": 1320.0,
+      "time": 78.633,
+      "seed": 2002080926,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 10,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 86.24,
+      "seed": 890448057,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 10,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 93.365,
+      "seed": 890448057,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 10,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 51.871,
+      "seed": 890448057,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 11,
+      "configuration": 105,
+      "cost": 1315.0,
+      "time": 90.73,
+      "seed": 1394007177,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 11,
+      "configuration": 124,
+      "cost": 1315.0,
+      "time": 106.364,
+      "seed": 1394007177,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 11,
+      "configuration": 135,
+      "cost": 1330.0,
+      "time": 63.847,
+      "seed": 1394007177,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 13,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 73.047,
+      "seed": 1957850359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 13,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 83.75,
+      "seed": 1957850359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 13,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 48.324,
+      "seed": 1957850359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 21,
+      "configuration": 88,
+      "cost": 1320.0,
+      "time": 83.398,
+      "seed": 437264014,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 21,
+      "configuration": 105,
+      "cost": 1310.0,
+      "time": 102.573,
+      "seed": 437264014,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 21,
+      "configuration": 124,
+      "cost": 1325.0,
+      "time": 100.047,
+      "seed": 437264014,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 5,
+      "instance": 21,
+      "configuration": 135,
+      "cost": 1330.0,
+      "time": 53.466,
+      "seed": 437264014,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 22,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 73.717,
+      "seed": 1967373321,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 22,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 52.488,
+      "seed": 1967373321,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 22,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 70.191,
+      "seed": 1967373321,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 22,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 67.65,
+      "seed": 1967373321,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 22,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 42.721,
+      "seed": 1967373321,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 1,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 44.81,
+      "seed": 2014695359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 12,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 46.76,
+      "seed": 1754535209,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 21,
+      "configuration": 151,
+      "cost": 1315.0,
+      "time": 54.717,
+      "seed": 437264014,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 5,
+      "configuration": 151,
+      "cost": 1335.0,
+      "time": 52.801,
+      "seed": 1270354791,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 20,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 34.338,
+      "seed": 796896430,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 9,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 43.766,
+      "seed": 1305078781,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 19,
+      "configuration": 151,
+      "cost": 1325.0,
+      "time": 43.402,
+      "seed": 1743630696,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 2,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 36.028,
+      "seed": 1190484363,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 7,
+      "configuration": 151,
+      "cost": 1315.0,
+      "time": 44.553,
+      "seed": 2076284744,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 11,
+      "configuration": 151,
+      "cost": 1330.0,
+      "time": 43.005,
+      "seed": 1394007177,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 17,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 37.282,
+      "seed": 166686570,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 16,
+      "configuration": 151,
+      "cost": 1335.0,
+      "time": 46.777,
+      "seed": 2042509456,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 10,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 42.094,
+      "seed": 890448057,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 8,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 44.295,
+      "seed": 490623979,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 13,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 45.703,
+      "seed": 1957850359,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 15,
+      "configuration": 151,
+      "cost": 1325.0,
+      "time": 52.725,
+      "seed": 2064083305,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 14,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 44.136,
+      "seed": 166048080,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 4,
+      "configuration": 151,
+      "cost": 1330.0,
+      "time": 56.357,
+      "seed": 2002080926,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 18,
+      "configuration": 151,
+      "cost": 1325.0,
+      "time": 53.052,
+      "seed": 553726592,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 6,
+      "configuration": 151,
+      "cost": 1320.0,
+      "time": 51.812,
+      "seed": 1021597640,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 3,
+      "configuration": 151,
+      "cost": 1355.0,
+      "time": 47.49,
+      "seed": 1567307705,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 23,
+      "configuration": 124,
+      "cost": 1325.0,
+      "time": 87.359,
+      "seed": 344826258,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 23,
+      "configuration": 135,
+      "cost": 1350.0,
+      "time": 59.052,
+      "seed": 344826258,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 23,
+      "configuration": 105,
+      "cost": 1420.0,
+      "time": 102.734,
+      "seed": 344826258,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 23,
+      "configuration": 88,
+      "cost": 1320.0,
+      "time": 85.371,
+      "seed": 344826258,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 23,
+      "configuration": 151,
+      "cost": 1330.0,
+      "time": 55.078,
+      "seed": 344826258,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 24,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 82.964,
+      "seed": 327684764,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 24,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 48.251,
+      "seed": 327684764,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 24,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 68.77,
+      "seed": 327684764,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 24,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 74.297,
+      "seed": 327684764,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 6,
+      "instance": 24,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 44.638,
+      "seed": 327684764,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 25,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 69.694,
+      "seed": 41233560,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 25,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 76.934,
+      "seed": 41233560,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 25,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 46.079,
+      "seed": 41233560,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 25,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 61.159,
+      "seed": 41233560,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 25,
+      "configuration": 151,
+      "cost": 145.0,
+      "time": 39.125,
+      "seed": 41233560,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 26,
+      "configuration": 124,
+      "cost": 1330.0,
+      "time": 72.867,
+      "seed": 580706344,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 26,
+      "configuration": 88,
+      "cost": 1360.0,
+      "time": 49.984,
+      "seed": 580706344,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 26,
+      "configuration": 135,
+      "cost": 1335.0,
+      "time": 52.195,
+      "seed": 580706344,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 26,
+      "configuration": 105,
+      "cost": 1345.0,
+      "time": 72.316,
+      "seed": 580706344,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 7,
+      "instance": 26,
+      "configuration": 151,
+      "cost": 1340.0,
+      "time": 39.365,
+      "seed": 580706344,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 27,
+      "configuration": 124,
+      "cost": 135.0,
+      "time": 68.542,
+      "seed": 2026283775,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 27,
+      "configuration": 88,
+      "cost": 135.0,
+      "time": 62.246,
+      "seed": 2026283775,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 27,
+      "configuration": 135,
+      "cost": 135.0,
+      "time": 37.595,
+      "seed": 2026283775,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 27,
+      "configuration": 105,
+      "cost": 135.0,
+      "time": 59.344,
+      "seed": 2026283775,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 27,
+      "configuration": 151,
+      "cost": 135.0,
+      "time": 40.424,
+      "seed": 2026283775,
+      "instancia": "VIX_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 28,
+      "configuration": 124,
+      "cost": 1300.0,
+      "time": 82.603,
+      "seed": 112153359,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 28,
+      "configuration": 88,
+      "cost": 1345.0,
+      "time": 87.933,
+      "seed": 112153359,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 28,
+      "configuration": 135,
+      "cost": 1335.0,
+      "time": 65.44,
+      "seed": 112153359,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 28,
+      "configuration": 105,
+      "cost": 1340.0,
+      "time": 96.684,
+      "seed": 112153359,
+      "instancia": "ALG_20232.txt"
+    },
+    {
+      "iteration": 8,
+      "instance": 28,
+      "configuration": 151,
+      "cost": 1325.0,
+      "time": 47.572,
+      "seed": 112153359,
+      "instancia": "ALG_20232.txt"
+    }
+  ],
+  "etapas": [
+    {
+      "iteracao": 1,
+      "avaliacoes": 274,
+      "configuracoes": 22,
+      "cortes": 0
+    },
+    {
+      "iteracao": 2,
+      "avaliacoes": 265,
+      "configuracoes": 27,
+      "cortes": 0
+    },
+    {
+      "iteracao": 3,
+      "avaliacoes": 302,
+      "configuracoes": 30,
+      "cortes": 0
+    },
+    {
+      "iteracao": 4,
+      "avaliacoes": 383,
+      "configuracoes": 36,
+      "cortes": 0
+    },
+    {
+      "iteracao": 5,
+      "avaliacoes": 692,
+      "configuracoes": 50,
+      "cortes": 0
+    },
+    {
+      "iteracao": 6,
+      "avaliacoes": 311,
+      "configuracoes": 23,
+      "cortes": 0
+    },
+    {
+      "iteracao": 7,
+      "avaliacoes": 106,
+      "configuracoes": 11,
+      "cortes": 4
+    },
+    {
+      "iteracao": 8,
+      "avaliacoes": 66,
+      "configuracoes": 7,
+      "cortes": 2
+    }
+  ],
+  "cortes": [
+    {
+      "iteration": 7,
+      "instance": 1,
+      "configuration": 167,
+      "cost": 135.0,
+      "time": 3620.305,
+      "seed": 2014695359,
+      "instancia": "VIX_20232.txt",
+      "iteracoes": 572,
+      "limite": 740
+    },
+    {
+      "iteration": 7,
+      "instance": 1,
+      "configuration": 165,
+      "cost": 135.0,
+      "time": 3620.426,
+      "seed": 2014695359,
+      "instancia": "VIX_20232.txt",
+      "iteracoes": 688,
+      "limite": 740
+    },
+    {
+      "iteration": 7,
+      "instance": 1,
+      "configuration": 166,
+      "cost": 135.0,
+      "time": 3620.397,
+      "seed": 2014695359,
+      "instancia": "VIX_20232.txt",
+      "iteracoes": 542,
+      "limite": 740
+    },
+    {
+      "iteration": 7,
+      "instance": 1,
+      "configuration": 168,
+      "cost": 565.0,
+      "time": 15591.808,
+      "seed": 2014695359,
+      "instancia": "VIX_20232.txt",
+      "iteracoes": 1,
+      "limite": 740
+    },
+    {
+      "iteration": 8,
+      "instance": 7,
+      "configuration": 170,
+      "cost": 1380.0,
+      "time": 2989.607,
+      "seed": 2076284744,
+      "instancia": "ALG_20232.txt",
+      "iteracoes": 551,
+      "limite": 740
+    },
+    {
+      "iteration": 8,
+      "instance": 7,
+      "configuration": 171,
+      "cost": 1495.0,
+      "time": 2989.745,
+      "seed": 2076284744,
+      "instancia": "ALG_20232.txt",
+      "iteracoes": 520,
+      "limite": 740
+    }
+  ],
+  "piloto": {
+    "previstas": 120,
+    "registradas": 120,
+    "completo": true
+  },
+  "ensaio_750": {
+    "seed": "1001",
+    "avaliacoes": "750",
+    "configuracoes": "42",
+    "elites": "5",
+    "rdata_sha256": "24da0a9755b2ad4551c93f7233386969b793bd6a684fcee107a94b7e04702cac",
+    "avisos_orcamento": 0
+  },
+  "reavaliacao_750": {
+    "previstas": 120,
+    "registradas": 120,
+    "completo": true,
+    "grupos": [
+      {
+        "config": "referencia",
+        "instancia": "ALG_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 1339.5,
+        "fo_mediana": 1340.0,
+        "fo_min": 1320.0,
+        "fo_max": 1350.0,
+        "fo_desvio": 9.264628073124864,
+        "tempo_medio_s": 57.09633193000336
+      },
+      {
+        "config": "referencia",
+        "instancia": "VIX_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 135.0,
+        "fo_mediana": 135.0,
+        "fo_min": 135.0,
+        "fo_max": 135.0,
+        "fo_desvio": 0.0,
+        "tempo_medio_s": 50.96982040000148
+      },
+      {
+        "config": "elite_24",
+        "instancia": "ALG_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 1328.0,
+        "fo_mediana": 1322.5,
+        "fo_min": 1320.0,
+        "fo_max": 1345.0,
+        "fo_desvio": 10.327955589886445,
+        "tempo_medio_s": 79.24565331000194
+      },
+      {
+        "config": "elite_24",
+        "instancia": "VIX_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 135.0,
+        "fo_mediana": 135.0,
+        "fo_min": 135.0,
+        "fo_max": 135.0,
+        "fo_desvio": 0.0,
+        "tempo_medio_s": 67.59858996999974
+      },
+      {
+        "config": "elite_31",
+        "instancia": "ALG_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 1332.5,
+        "fo_mediana": 1330.0,
+        "fo_min": 1310.0,
+        "fo_max": 1350.0,
+        "fo_desvio": 13.385315336840842,
+        "tempo_medio_s": 61.909779429997435
+      },
+      {
+        "config": "elite_31",
+        "instancia": "VIX_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 136.0,
+        "fo_mediana": 135.0,
+        "fo_min": 135.0,
+        "fo_max": 145.0,
+        "fo_desvio": 3.1622776601683795,
+        "tempo_medio_s": 46.32402989000548
+      },
+      {
+        "config": "elite_34",
+        "instancia": "ALG_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 1339.5,
+        "fo_mediana": 1340.0,
+        "fo_min": 1310.0,
+        "fo_max": 1380.0,
+        "fo_desvio": 18.173546098045307,
+        "tempo_medio_s": 90.27564581000188
+      },
+      {
+        "config": "elite_34",
+        "instancia": "VIX_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 134.5,
+        "fo_mediana": 135.0,
+        "fo_min": 130.0,
+        "fo_max": 135.0,
+        "fo_desvio": 1.5811388300841898,
+        "tempo_medio_s": 77.08622160999512
+      },
+      {
+        "config": "elite_41",
+        "instancia": "ALG_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 1331.0,
+        "fo_mediana": 1335.0,
+        "fo_min": 1305.0,
+        "fo_max": 1345.0,
+        "fo_desvio": 12.202003478482084,
+        "tempo_medio_s": 67.52613298999495
+      },
+      {
+        "config": "elite_41",
+        "instancia": "VIX_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 136.0,
+        "fo_mediana": 135.0,
+        "fo_min": 135.0,
+        "fo_max": 145.0,
+        "fo_desvio": 3.1622776601683795,
+        "tempo_medio_s": 50.08369449999882
+      },
+      {
+        "config": "elite_18",
+        "instancia": "ALG_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 1351.5,
+        "fo_mediana": 1347.5,
+        "fo_min": 1335.0,
+        "fo_max": 1380.0,
+        "fo_desvio": 13.133925536563698,
+        "tempo_medio_s": 71.65901195000333
+      },
+      {
+        "config": "elite_18",
+        "instancia": "VIX_20232.txt",
+        "n": 10,
+        "n_validos": 10,
+        "fo_media": 136.0,
+        "fo_mediana": 135.0,
+        "fo_min": 135.0,
+        "fo_max": 140.0,
+        "fo_desvio": 2.1081851067789197,
+        "tempo_medio_s": 53.21614910999779
+      }
+    ],
+    "comparacoes_pareadas": [
+      {
+        "config": "elite_24",
+        "instancia": "ALG_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": -11.5,
+        "diferenca_mediana": -12.5,
+        "diferenca_desvio": 12.03005495507906,
+        "vitorias": 7,
+        "empates": 2,
+        "derrotas": 1,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 1345.0,
+            "fo_config": 1345.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 12.221247899986338
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 1350.0,
+            "fo_config": 1320.0,
+            "diferenca": -30.0,
+            "diferenca_tempo_s": 11.044137799995951
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 1335.0,
+            "fo_config": 1320.0,
+            "diferenca": -15.0,
+            "diferenca_tempo_s": 19.77987289999146
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 1330.0,
+            "fo_config": 1320.0,
+            "diferenca": -10.0,
+            "diferenca_tempo_s": 18.280171600024914
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 1350.0,
+            "fo_config": 1320.0,
+            "diferenca": -30.0,
+            "diferenca_tempo_s": 27.586727999994764
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 1320.0,
+            "fo_config": 1320.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 18.2429747999995
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 1340.0,
+            "fo_config": 1345.0,
+            "diferenca": 5.0,
+            "diferenca_tempo_s": 23.265393200010294
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 1340.0,
+            "fo_config": 1335.0,
+            "diferenca": -5.0,
+            "diferenca_tempo_s": 35.58387109998148
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 1340.0,
+            "fo_config": 1325.0,
+            "diferenca": -15.0,
+            "diferenca_tempo_s": 24.518239099998027
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 1345.0,
+            "fo_config": 1330.0,
+            "diferenca": -15.0,
+            "diferenca_tempo_s": 30.970577400003094
+          }
+        ]
+      },
+      {
+        "config": "elite_24",
+        "instancia": "VIX_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": 0.0,
+        "diferenca_mediana": 0.0,
+        "diferenca_desvio": 0.0,
+        "vitorias": 0,
+        "empates": 10,
+        "derrotas": 0,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 21.712939899996854
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 16.529142200015485
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 18.831256800011033
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 5.011274800024694
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 10.95309929997893
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 9.618003199982923
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 23.05878669998492
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 20.518504300009226
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 10.818458599998849
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 29.236229899979662
+          }
+        ]
+      },
+      {
+        "config": "elite_31",
+        "instancia": "ALG_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": -7.0,
+        "diferenca_mediana": -2.5,
+        "diferenca_desvio": 14.757295747452437,
+        "vitorias": 5,
+        "empates": 2,
+        "derrotas": 3,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 1345.0,
+            "fo_config": 1345.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 5.5833644999947865
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 1350.0,
+            "fo_config": 1345.0,
+            "diferenca": -5.0,
+            "diferenca_tempo_s": 2.2471678000001702
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 1335.0,
+            "fo_config": 1320.0,
+            "diferenca": -15.0,
+            "diferenca_tempo_s": 7.443150099978084
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 1330.0,
+            "fo_config": 1335.0,
+            "diferenca": 5.0,
+            "diferenca_tempo_s": -6.600166799966246
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 1350.0,
+            "fo_config": 1310.0,
+            "diferenca": -40.0,
+            "diferenca_tempo_s": 5.07522619998781
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 1320.0,
+            "fo_config": 1325.0,
+            "diferenca": 5.0,
+            "diferenca_tempo_s": 11.028854899981525
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 1340.0,
+            "fo_config": 1325.0,
+            "diferenca": -15.0,
+            "diferenca_tempo_s": 0.131559900008142
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 1340.0,
+            "fo_config": 1325.0,
+            "diferenca": -15.0,
+            "diferenca_tempo_s": 7.688335899991216
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 1340.0,
+            "fo_config": 1350.0,
+            "diferenca": 10.0,
+            "diferenca_tempo_s": 11.798542699980317
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 1345.0,
+            "fo_config": 1345.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 3.738439799984917
+          }
+        ]
+      },
+      {
+        "config": "elite_31",
+        "instancia": "VIX_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": 1.0,
+        "diferenca_mediana": 0.0,
+        "diferenca_desvio": 3.1622776601683795,
+        "vitorias": 0,
+        "empates": 9,
+        "derrotas": 1,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 5.174904699990293
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 8.82908949998091
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -11.344519699981902
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -16.836299699964
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -8.56508109997958
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -5.17299059999641
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -6.834430499991868
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -3.529312500002561
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -1.0074851000099443
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 135.0,
+            "fo_config": 145.0,
+            "diferenca": 10.0,
+            "diferenca_tempo_s": -7.17178010000498
+          }
+        ]
+      },
+      {
+        "config": "elite_34",
+        "instancia": "ALG_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": 0.0,
+        "diferenca_mediana": 0.0,
+        "diferenca_desvio": 21.47349787787521,
+        "vitorias": 3,
+        "empates": 4,
+        "derrotas": 3,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 1345.0,
+            "fo_config": 1310.0,
+            "diferenca": -35.0,
+            "diferenca_tempo_s": 24.156904200004647
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 1350.0,
+            "fo_config": 1325.0,
+            "diferenca": -25.0,
+            "diferenca_tempo_s": 24.075819499994395
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 1335.0,
+            "fo_config": 1350.0,
+            "diferenca": 15.0,
+            "diferenca_tempo_s": 28.500627300003543
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 1330.0,
+            "fo_config": 1330.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 27.75584860003437
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 1350.0,
+            "fo_config": 1335.0,
+            "diferenca": -15.0,
+            "diferenca_tempo_s": 23.945871099975193
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 1320.0,
+            "fo_config": 1345.0,
+            "diferenca": 25.0,
+            "diferenca_tempo_s": 30.07394529998419
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 1340.0,
+            "fo_config": 1340.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 34.990379299997585
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 1340.0,
+            "fo_config": 1340.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 39.22556259998237
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 1340.0,
+            "fo_config": 1340.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 47.13205859999289
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 1345.0,
+            "fo_config": 1380.0,
+            "diferenca": 35.0,
+            "diferenca_tempo_s": 51.936122300015995
+          }
+        ]
+      },
+      {
+        "config": "elite_34",
+        "instancia": "VIX_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": -0.5,
+        "diferenca_mediana": 0.0,
+        "diferenca_desvio": 1.5811388300841898,
+        "vitorias": 1,
+        "empates": 9,
+        "derrotas": 0,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 37.080644299974665
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 39.37303499999689
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 135.0,
+            "fo_config": 130.0,
+            "diferenca": -5.0,
+            "diferenca_tempo_s": 22.43449200000032
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 19.64710160001414
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 13.20311249999213
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 27.982315699977335
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 32.66350130000501
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 25.773060400009854
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 21.92745669998112
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 21.07929259998491
+          }
+        ]
+      },
+      {
+        "config": "elite_41",
+        "instancia": "ALG_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": -8.5,
+        "diferenca_mediana": -7.5,
+        "diferenca_desvio": 15.465014279549393,
+        "vitorias": 7,
+        "empates": 0,
+        "derrotas": 3,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 1345.0,
+            "fo_config": 1335.0,
+            "diferenca": -10.0,
+            "diferenca_tempo_s": 8.23227889998816
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 1350.0,
+            "fo_config": 1305.0,
+            "diferenca": -45.0,
+            "diferenca_tempo_s": 12.61489509997773
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 1335.0,
+            "fo_config": 1340.0,
+            "diferenca": 5.0,
+            "diferenca_tempo_s": 11.681214299984276
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 1330.0,
+            "fo_config": 1340.0,
+            "diferenca": 10.0,
+            "diferenca_tempo_s": 6.857151700009126
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 1350.0,
+            "fo_config": 1335.0,
+            "diferenca": -15.0,
+            "diferenca_tempo_s": 11.348715299973264
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 1320.0,
+            "fo_config": 1315.0,
+            "diferenca": -5.0,
+            "diferenca_tempo_s": 15.838804600003641
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 1340.0,
+            "fo_config": 1335.0,
+            "diferenca": -5.0,
+            "diferenca_tempo_s": 4.845881499990355
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 1340.0,
+            "fo_config": 1330.0,
+            "diferenca": -10.0,
+            "diferenca_tempo_s": 13.3888609999849
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 1340.0,
+            "fo_config": 1345.0,
+            "diferenca": 5.0,
+            "diferenca_tempo_s": 6.826018599997042
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 1345.0,
+            "fo_config": 1330.0,
+            "diferenca": -15.0,
+            "diferenca_tempo_s": 12.664189600007376
+          }
+        ]
+      },
+      {
+        "config": "elite_41",
+        "instancia": "VIX_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": 1.0,
+        "diferenca_mediana": 0.0,
+        "diferenca_desvio": 3.1622776601683795,
+        "vitorias": 0,
+        "empates": 9,
+        "derrotas": 1,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 6.1423869999998715
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 11.313559799978975
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -6.378863599995384
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -9.324137499992503
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -0.44544529999257065
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 135.0,
+            "fo_config": 145.0,
+            "diferenca": 10.0,
+            "diferenca_tempo_s": -5.942783700011205
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 0.12044779999996535
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -4.013867200003006
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -1.3207770999870263
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 0.9882207999762613
+          }
+        ]
+      },
+      {
+        "config": "elite_18",
+        "instancia": "ALG_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": 12.0,
+        "diferenca_mediana": 12.5,
+        "diferenca_desvio": 12.516655570345725,
+        "vitorias": 2,
+        "empates": 1,
+        "derrotas": 7,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 1345.0,
+            "fo_config": 1355.0,
+            "diferenca": 10.0,
+            "diferenca_tempo_s": 14.78278649999993
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 1350.0,
+            "fo_config": 1380.0,
+            "diferenca": 30.0,
+            "diferenca_tempo_s": 12.690404100023443
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 1335.0,
+            "fo_config": 1335.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 18.996008199988864
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 1330.0,
+            "fo_config": 1345.0,
+            "diferenca": 15.0,
+            "diferenca_tempo_s": 20.556537800002843
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 1350.0,
+            "fo_config": 1345.0,
+            "diferenca": -5.0,
+            "diferenca_tempo_s": 10.878036599984625
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 1320.0,
+            "fo_config": 1345.0,
+            "diferenca": 25.0,
+            "diferenca_tempo_s": 13.53706780000357
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 1340.0,
+            "fo_config": 1350.0,
+            "diferenca": 10.0,
+            "diferenca_tempo_s": 4.911670100002084
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 1340.0,
+            "fo_config": 1355.0,
+            "diferenca": 15.0,
+            "diferenca_tempo_s": 28.06740109997918
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 1340.0,
+            "fo_config": 1365.0,
+            "diferenca": 25.0,
+            "diferenca_tempo_s": 13.287754099990707
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 1345.0,
+            "fo_config": 1340.0,
+            "diferenca": -5.0,
+            "diferenca_tempo_s": 7.9191339000244625
+          }
+        ]
+      },
+      {
+        "config": "elite_18",
+        "instancia": "VIX_20232.txt",
+        "n_pares": 10,
+        "pares_previstos": 10,
+        "diferenca_media": 1.0,
+        "diferenca_mediana": 0.0,
+        "diferenca_desvio": 2.1081851067789197,
+        "vitorias": 0,
+        "empates": 8,
+        "derrotas": 2,
+        "pares": [
+          {
+            "seed": 20261001,
+            "fo_referencia": 135.0,
+            "fo_config": 140.0,
+            "diferenca": 5.0,
+            "diferenca_tempo_s": 8.380597999988822
+          },
+          {
+            "seed": 20261002,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 12.416474199999357
+          },
+          {
+            "seed": 20261003,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -6.726038399996469
+          },
+          {
+            "seed": 20261004,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": -10.766011600004276
+          },
+          {
+            "seed": 20261005,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 0.9326543000061065
+          },
+          {
+            "seed": 20261006,
+            "fo_referencia": 135.0,
+            "fo_config": 140.0,
+            "diferenca": 5.0,
+            "diferenca_tempo_s": 0.9880766999849584
+          },
+          {
+            "seed": 20261007,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 0.03731829999014735
+          },
+          {
+            "seed": 20261008,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 0.11179809999885038
+          },
+          {
+            "seed": 20261009,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 3.4676430000108667
+          },
+          {
+            "seed": 20261010,
+            "fo_referencia": 135.0,
+            "fo_config": 135.0,
+            "diferenca": 0.0,
+            "diferenca_tempo_s": 13.620774499984691
+          }
+        ]
+      }
+    ]
+  }
+}

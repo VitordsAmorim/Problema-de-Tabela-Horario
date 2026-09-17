@@ -1,0 +1,107 @@
+{
+  "natureza": "Exemplo sintético prescrito, não é um resultado experimental",
+  "professores": [
+    "P"
+  ],
+  "curriculos": [
+    "K"
+  ],
+  "recurso": "R",
+  "alunos_por_aula": 20,
+  "capacidade": 30,
+  "pi": 1000,
+  "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+  "estados": [
+    {
+      "estado": "Antes",
+      "hard_ok": true,
+      "violacoes_hard": [],
+      "fo": 200.0,
+      "ausentes": 0,
+      "pontuacao_com_pi_1000": 200.0,
+      "penalidades": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 2.0,
+        "estabilidade_horario": 0.0,
+        "compactacao_curriculo": 1.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "custos": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 100.0,
+        "estabilidade_horario": 0.0,
+        "compactacao_curriculo": 100.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "grade": {
+        "A": 1,
+        "B": 4,
+        "C": 5,
+        "D": 6
+      }
+    },
+    {
+      "estado": "Após remoção",
+      "hard_ok": false,
+      "violacoes_hard": [
+        "RF1: Aula não alocada: B#1",
+        "RF1: Aula não alocada: C#1",
+        "RF1: Aula não alocada: D#1"
+      ],
+      "fo": 100.0,
+      "ausentes": 3,
+      "pontuacao_com_pi_1000": 3100.0,
+      "penalidades": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 0.0,
+        "compactacao_curriculo": 1.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "custos": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 0.0,
+        "compactacao_curriculo": 100.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "grade": {
+        "A": 1
+      }
+    },
+    {
+      "estado": "Após reinserção",
+      "hard_ok": true,
+      "violacoes_hard": [],
+      "fo": 0.0,
+      "ausentes": 0,
+      "pontuacao_com_pi_1000": 0.0,
+      "penalidades": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 0.0,
+        "compactacao_curriculo": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "custos": {
+        "estabilidade_sala": 0.0,
+        "janelas_professor": 0.0,
+        "estabilidade_horario": 0.0,
+        "compactacao_curriculo": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "grade": {
+        "A": 1,
+        "B": 2,
+        "C": 3,
+        "D": 4
+      }
+    }
+  ]
+}

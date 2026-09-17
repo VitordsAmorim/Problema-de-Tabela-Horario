@@ -1,11 +1,11 @@
 % =============================================================================
 %  tabela_horario.tex
 %  Submissao para o LVIII SBPO 2026 - formato sbpo-template.sty
-%  Limite de trabalho: 14 paginas, A4, 11pt, Times, coluna unica.
+%  Versão de trabalho ampliada: até 16 páginas; ajustar ao edital na submissão.
 %
-%  Revisado em 08/09/2026 para a implementação corrente.
+%  Revisado em 14/09/2026 para a implementação e os dados provisórios correntes.
 %  Versão anterior preservada em legacy/documentos_antes_20260908.
-%  Avaliação vigente aguardando nova campanha; resultados anteriores no arquivo externo.
+%  Corrida de 13-14/09: exploratória, com seis cortes; não integra as dez válidas.
 % =============================================================================
 \documentclass[a4paper,11pt]{article}
 \usepackage{sbpo-template}
@@ -39,6 +39,21 @@
 \algnewcommand\Retorne{\textbf{retorne}\ }
 \algnewcommand\Verdadeiro{\textbf{verdadeiro}}
 \algnewcommand\Falso{\textbf{falso}}
+\floatname{algorithm}{Algoritmo}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
+\algrenewcommand\algorithmicensure{\textbf{Saída:}}
+% Permitir pseudocódigos altos junto ao texto, sem páginas de float quase vazias.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
 
 % -----------------------------------------------------------------------------
 % MARCACAO DE LACUNAS
@@ -47,6 +62,8 @@
 % -----------------------------------------------------------------------------
 \newcommand{\pendente}[1]{\textcolor{red}{\textbf{[PENDENTE: #1]}}}
 % \newcommand{\pendente}[1]{}
+% Campo editorial: substituir somente após consolidar e conferir os resultados.
+\newcommand{\resultadoapreencher}[1]{\colorbox{yellow}{\strut #1}}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -59,7 +76,7 @@
 
 \begin{document}
 
-\title{Busca em Vizinhança Ampla Adaptativa com Seleção Reativa de Operadores
+\title{Adaptive Large Neighborhood Search com Seleção Reativa de Operadores
        para o Problema de Tabela-Horário Universitária}
 
 \maketitle
@@ -69,7 +86,7 @@
 \name{Vitor Dos Santos Amorim}
 \institute{Programa de Pós-Graduação em Informática (PPGI), UFES}
 \iaddress{Av.\ Fernando Ferrari, 514, 29075-910, Vitória, ES, Brasil}
-\email{vitors@vix.com.br}
+\email{vitor.amorim@edu.ufes.br}
 }
 
 \author{
@@ -87,150 +104,384 @@
 }
 
 \vspace{8mm}
+% RESUMO/ABSTRACT: a frase final abaixo é um molde editorial, não um resultado
+% já demonstrado. X permanece destacado em amarelo nas duas versões.
+% Comparador proposto: iniciais construtivas compatíveis; confirmar na análise final.
+% Calcular reduções relativas com a mesma FO e explicitar a agregação no corpo.
+% A corrida de 13--14/09/2026 teve seis cortes por suspensão do computador;
+% suas 2.399 avaliações são exploratórias e não sustentam o percentual final.
+% Substituir X e revisar a frase (inclusive a direção do ganho) após as corridas válidas.
 \begin{resumo}
-Apresenta-se uma implementação de Busca em Vizinhança Ampla Adaptativa (ALNS)
-para tabela-horário universitária, com seleção reativa de operadores e
-validação independente da solução final. Uma etapa separada executa quatro
-construtivos e salva a melhor solução, reutilizada nas repetições do ALNS.
-A função objetivo reúne seis penalidades; estados parciais recebem uma
-penalidade transitória, sem substituir uma incumbente factível por uma solução
-incompleta. A avaliação incremental de inserções é confrontada com o cálculo
-completo por componente e por trajetória. O protocolo experimental prevê
-quatro instâncias da UFES, com separação temporal entre treino e teste.
-A avaliação da formulação vigente depende de uma nova campanha; não são
-apresentados resultados finais de desempenho nem certificação de ótimo.
+Este trabalho apresenta uma abordagem baseada em Adaptive Large Neighborhood Search (ALNS) para o Problema de Tabela-Horário Universitária no contexto da
+Universidade Federal do Espírito Santo (UFES). O problema consiste em distribuir
+aulas entre horários, professores, salas e laboratórios, respeitando restrições
+de alocação e minimizando penalidades associadas às necessidades acadêmicas.
+A partir de uma solução inicial, o método remove e reinsere conjuntos de aulas
+para explorar diferentes organizações da grade. A seleção dos operadores é
+ajustada de forma reativa conforme a qualidade das soluções produzidas, enquanto
+o critério do Simulated Annealing permite aceitar pioras para diversificar a
+busca, preservando a melhor solução factível encontrada. Em instâncias reais da
+UFES, o método obtém soluções, em média, \resultadoapreencher{X\% melhores}
+que as soluções iniciais, considerando a redução do valor da função objetivo.
 \end{resumo}
 \bigskip
 \begin{palchaves}
-Tabela-horário universitária. ALNS. Seleção reativa. Reprodutibilidade.
+Tabela-horário universitária. Adaptive Large Neighborhood Search. Seleção reativa.
 \end{palchaves}
 \bigskip
 \begin{abstract}
-This paper presents an Adaptive Large Neighborhood Search implementation for
-university course timetabling with reactive operator selection and independent
-final feasibility checking. A separate stage runs four constructive heuristics
-and saves the best schedule for subsequent ALNS runs. Six soft penalties define
-the objective; a temporary penalty guides partial schedules without replacing
-a feasible incumbent by an incomplete schedule. Incremental insertion costs are
-checked against full evaluation, including component values and search
-trajectories. The experimental protocol specifies four UFES instances with a temporal
-training/test split. Evaluation of the current formulation awaits a new
-campaign; no final performance results or optimality claims are presented.
+This paper presents an approach based on Adaptive Large Neighborhood Search
+(ALNS) for the University Course Timetabling Problem at the Federal University
+of Espírito Santo (UFES). The problem consists of assigning lectures to time
+periods, instructors, classrooms, and laboratories while satisfying assignment
+constraints and minimizing penalties associated with academic preferences.
+Starting from an initial solution, the method removes and reinserts sets of
+lectures to explore different timetable arrangements. Operator selection is
+reactively adjusted according to the quality of the generated solutions, while
+the Simulated Annealing acceptance criterion allows worsening moves to diversify
+the search, preserving the best feasible solution found. On real UFES instances,
+the method obtains solutions that are, on average, \resultadoapreencher{X\% better}
+than the initial solutions in terms of objective function value reduction.
 \end{abstract}
 \bigskip
 \begin{keywords}
-University timetabling. Adaptive large neighborhood search. Reactive selection.
+University timetabling. Adaptive Large Neighborhood Search. Reactive selection.
 \end{keywords}
 
 \section{Introdução}
 \label{sec:introducao}
-A elaboração de uma tabela-horário universitária combina decisões de período,
-recurso e professor. Uma grade pode evitar conflitos e, ainda assim, apresentar
-horários dispersos ou mudanças de sala inconvenientes. O problema tratado neste
-trabalho distingue a factibilidade dessas preferências: as restrições rígidas
-precisam ser satisfeitas integralmente; as flexíveis contribuem para uma função
-objetivo ponderada.
+A organização dos horários de aula é uma atividade recorrente da gestão
+universitária que afeta estudantes, professores e responsáveis pela
+infraestrutura de ensino. Para os estudantes, a compatibilidade entre horários
+condiciona quais disciplinas podem ser cursadas conjuntamente; para os
+professores, a distribuição das aulas define parte da organização de sua jornada de trabalho;
+para a instituição, determina a ocupação de salas e laboratórios compartilhados.
+Conforme \citet{schaerf:99}, a elaboração manual pode demandar vários dias de
+trabalho e ainda produzir conflitos que impeçam o estudante de frequentar as
+disciplinas desejadas. Assim, construir uma grade adequada envolve conciliar
+necessidades acadêmicas e disponibilidade de recursos, com consequências que
+se estendem por todo o período letivo.
 
-O objetivo é desenvolver e avaliar uma implementação reprodutível para a
-formulação operacional presente nas instâncias da Universidade Federal do
-Espírito Santo (UFES). O método utiliza ALNS com duas distribuições reativas,
-para destruição e reparo, e aceitação por Simulated Annealing. O interesse deste
-estudo está no comportamento da implementação sob orçamento controlado e na
-rastreabilidade das melhorias, e não em afirmar superioridade sobre todos os
-métodos de tabela-horário.
+No Brasil, a dimensão do ensino superior reforça a relevância dessa tarefa.
+O Censo da Educação Superior de 2024 registra mais de cinco milhões de
+matrículas em cursos de graduação presenciais, das quais 54,2\% estão no turno
+noturno \citep{inep:26}. A coexistência de ofertas diurnas e noturnas evidencia
+a importância de considerar os turnos na organização das aulas e no uso dos
+espaços disponíveis. Nesse contexto, métodos de apoio à elaboração de horários
+têm aplicação potencial em universidades, centros universitários, faculdades
+e institutos federais, públicos ou privados, desde que suas regras acadêmicas
+sejam representadas. O alcance do problema ultrapassa, portanto, uma instituição
+ou área de formação específica.
 
-A contribuição implementada compreende a integração do portfólio ao mecanismo
-reativo, a preservação explícita da melhor solução factível e a separação entre
-preparação da solução inicial e execução da busca. Também se apresenta uma
-avaliação incremental que preserva as seis componentes da função objetivo.
-A contribuição isolada de cada operador não foi estabelecida por ablação.
+O Problema de Tabela-Horário Universitária (PTHU) consiste em distribuir aulas
+em períodos e recursos disponíveis, atendendo às condições estabelecidas pela
+instituição. Essas condições usualmente se dividem em restrições
+\textit{hard}, indispensáveis à viabilidade da grade, e \textit{soft}, que
+expressam características desejáveis e cuja violação gera penalidades
+\citep{bettinelli:15}. Evitar a ocupação simultânea de um professor ou de uma
+sala é necessário, mas não basta para obter uma grade conveniente. Períodos
+vagos entre aulas, encontros isolados e mudanças frequentes de sala são
+exemplos de aspectos que também podem ser considerados na avaliação de sua
+qualidade. A otimização permite comparar alternativas a partir de critérios
+explícitos e apoiar a escolha de uma organização mais adequada.
 
-\section{Referencial e delimitação}
+A dificuldade decorre da interdependência dessas decisões: alterar o horário
+de uma aula pode exigir a reorganização de outras que compartilham professores,
+estudantes ou recursos. Além disso, as exigências variam entre instituições,
+o que demanda métodos capazes de incorporar particularidades locais.
+\citet{lewis:08} destaca essa diversidade e o uso de meta-heurísticas para
+tratar diferentes formulações do problema. Questões semelhantes de alocação
+temporal aparecem na programação de exames e de aulas escolares
+\citep{schaerf:99}; a adaptação dos métodos a esses contextos requer, contudo,
+a definição de suas próprias restrições e critérios de qualidade e aceitação.
+
+Na Universidade Federal do Espírito Santo (UFES), os cursos da área de
+Computação constituem uma aplicação concreta desse desafio.
+\citet{lima:24} apresentam uma formulação institucional e uma abordagem baseada
+em Adaptive Large Neighborhood Search (ALNS). Neste trabalho, consideram-se
+instâncias de Alegre e Vitória, nas quais a elaboração da grade envolve
+professores elegíveis, salas e laboratórios, vínculos curriculares, turnos e
+aulas previamente fixadas. A melhoria da solução busca reduzir penalidades
+associadas à organização das aulas, preservando as condições necessárias à
+sua utilização.
+
+O objetivo deste trabalho é desenvolver e avaliar uma abordagem de ALNS com
+seleção reativa de operadores para essa formulação. A partir de uma solução
+inicial, o método remove e reinsere conjuntos de aulas, ajusta as probabilidades
+de seleção dos operadores conforme a qualidade das soluções produzidas e
+emprega o critério do Simulated Annealing para aceitar determinadas pioras.
+A proposta preserva a melhor solução factível encontrada e busca apoiar a
+construção de grades adequadas às necessidades institucionais.
+
+\section{Revisão da literatura}
 \label{sec:literatura}
-O ALNS alterna destruição e reparo de soluções, selecionando operadores de
-acordo com informações obtidas durante a busca \citep{ropke:06,pisinger:10}.
-Sua aplicação ao problema de tabela-horário baseado em currículos é estudada
-por \citet{kiefer:17}. O presente portfólio contém operadores genéricos e
-operadores dirigidos às penalidades da formulação local, mas não constitui uma
-reprodução integral daquele algoritmo.
+As revisões de \citet{schaerf:99} e \citet{lewis:08} mostram que os problemas
+educacionais de tabela-horário abrangem formulações distintas, cujo tratamento
+exige diferenciar viabilidade e qualidade. \citet{babaei:15} reúnem abordagens
+exatas, meta-heurísticas e cooperativas, enquanto \citet{bettinelli:15}
+sistematizam modelos, limitantes e algoritmos para a formulação baseada em
+currículos. Esses estudos fundamentam a comparação entre formulações e métodos.
 
-O GRASP reativo de \citet{prais:00} fornece a referência para a adaptação por
-qualidade média. Aqui, a distribuição é aplicada a operadores de destruição e
-reparo. Esse mecanismo difere da atualização de pesos por recompensas discretas:
-os dois esquemas não atuam simultaneamente na execução de produção.
+Os trabalhos brasileiros ilustram essa diversidade. Na UFSM,
+\citet{sales:15} propõem um modelo matemático para alocar aulas a salas com
+horários previamente definidos. No IME/UERJ, \citet{costa:17} tratam
+conjuntamente horários e salas, utilizando Simulated Annealing e Late Acceptance
+Hill Climbing. As decisões consideradas delimitam problemas distintos
+de organização dos recursos acadêmicos.
 
-O pacote irace implementa a configuração automática por corridas iteradas
-\citep{lopez-ibanez:16}. O repositório dispõe dessa interface, mas uma configuração
-obtida com uma versão anterior do solver não é considerada automaticamente
-calibrada para a versão corrigida. A avaliação abaixo distingue a configuração
-corrente, os registros históricos e as limitações da transferência entre
-horizontes.
+Na pesquisa desenvolvida na UFES, \citet{rocha:13} investigou Greedy Randomized
+Adaptive Search Procedure (GRASP), e \citet{segatto:15} incorporaram Kempe Chain
+à combinação de GRASP, Simulated Annealing e Path Relinking.
+\citet{monteiro:17} empregaram Iterated Local Search com Simulated Annealing e
+perturbações por Kempe Chain. Esses trabalhos combinam intensificação e
+diversificação por diferentes vizinhanças e mecanismos de aceitação.
+
+O antecedente institucional direto é o COMP-UFES de \citet{lima:24}, que
+reúne oito restrições fortes, seis fracas e construção seguida de ALNS.
+A formulação atual explicita contagens de períodos vagos, sobrecarga, pesos e
+fixações. Além disso, capacidade de sala é uma condição rígida e mínimo de
+dias não é penalizado, diferentemente do modelo clássico do ITC-2007
+\citep{bettinelli:15}. Essas particularidades impedem a comparação direta de
+valores de função objetivo obtidos sob regras diferentes.
+
+O ALNS combina operadores de destruição e reparo, ajustando sua seleção durante
+a busca \citep{ropke:06,pisinger:10}. \citet{kiefer:17} aplicaram essa estrutura
+ao problema baseado em currículos, com operadores específicos. Sua análise da
+contribuição dos componentes mostra que o efeito da adaptação depende também
+do portfólio utilizado. Neste trabalho, a seleção por qualidade média deriva
+do Reactive GRASP de \citet{prais:00}, com inspiração adicional em
+\citet{souza:25}: a escolha passa a ocorrer entre operadores, em duas
+distribuições, em vez de valores do parâmetro construtivo. A aceitação segue
+o critério do Simulated Annealing \citep{kirkpatrick:83}.
+
+A configuração automática complementa essas escolhas. O irace
+\citep{lopez-ibanez:16} seleciona vetores de parâmetros por corridas iteradas;
+\citet{ribeiro:25} apresentam uma aplicação à sintonia de um método híbrido
+para jogos de voleibol. Aqui, as configurações de elite orientam a avaliação
+posterior com sementes novas e instâncias reservadas. A
+Tabela~\ref{tab:origem-metodo} sintetiza as referências e adaptações adotadas.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Referências metodológicas e adaptações na implementação.}
+\label{tab:origem-metodo}
+\begin{tabular}{p{0.21\linewidth}p{0.28\linewidth}p{0.42\linewidth}}
+\toprule
+Elemento & Referência & Delimitação neste trabalho \\
+\midrule
+Modelo institucional & Lima et al.\ \cite{lima:24} & Contagens, pesos e fixações
+explicitados na formulação atual. \\
+Destruição e reparo & Ropke e Pisinger \cite{ropke:06}; Kiefer et al.\ \cite{kiefer:17}
+& Portfólio de 16 destrutivos e 11 reparos para as penalidades locais. \\
+Seleção reativa & Prais e Ribeiro \cite{prais:00}; Souza \cite{souza:25}
+& Duas distribuições sobre operadores, com crédito pela pontuação da candidata. \\
+Aceitação & Kirkpatrick et al.\ \cite{kirkpatrick:83}
+& SA com proteção lexicográfica da melhor solução e rejeição de conflitos rígidos. \\
+Configuração automática & López-Ibáñez et al.\ \cite{lopez-ibanez:16}
+& Dez parâmetros, treino temporal e reavaliação posterior das elites. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Formulação implementada}
 \label{sec:modelagem}
-Sejam $A$ as aulas atômicas, $D$ os dias, $H$ os períodos diários, $R$ os
-recursos e $P_a$ os professores elegíveis para a aula $a$. Cada disciplina é
-expandida no número exigido de aulas. Uma solução completa associa a cada
-$a\in A$ uma tupla $(d,h,r,p)$, com $p\in P_a$. A escolha do professor ocorre
-por aula; não se impõe que todas as aulas da disciplina tenham o mesmo docente.
-Currículos vinculam disciplinas obrigatórias e optativas a turnos.
+Cada disciplina é representada pelo número de \textbf{aulas individuais} que
+precisam ser distribuídas na grade. Uma aula individual ocupa um período e
+recebe uma alocação própria. O conjunto dessas aulas é denotado por $A$.
+Para cada aula $a\in A$, a solução $s$ informa quatro escolhas: o dia $d_a$,
+o período $h_a$, a sala ou laboratório $r_a$ e o professor $p_a$.
+Essas escolhas são registradas por $s(a)=(d_a,h_a,r_a,p_a)$.
 
-\subsection{Restrições rígidas}
-Uma solução final factível deve alocar todas as aulas exatamente uma vez,
-utilizando identificadores, recursos, professores e períodos válidos. No mesmo
-período, duas aulas não podem compartilhar professor, currículo, disciplina ou
-recurso. Vínculos optativos também participam dos conflitos curriculares.
-O tipo do recurso precisa ser compatível com a aula e sua capacidade deve ser
-maior ou igual ao número de alunos. Códigos de salas e laboratórios pertencem
-a um único espaço de identificação.
+\noindent\textit{Exemplo ilustrativo.} Uma disciplina com três aulas na grade
+origina três elementos de $A$, identificados por $a_1$, $a_2$ e $a_3$.
+A alocação
+$s(a_1)=(\text{segunda-feira},2,\text{Sala 101},\text{Ana})$
+significa que a primeira dessas aulas ocorre no segundo período da
+segunda-feira, na Sala 101, com a professora Ana. As outras duas aulas
+recebem suas próprias alocações, respeitando as condições apresentadas a seguir.
 
-As indisponibilidades declaradas são de disciplina, não calendários individuais
-de professor ou de sala. As fixações impõem período e, quando especificado,
-recurso. Os períodos de disciplinas obrigatórias devem pertencer à união dos
-turnos de seus vínculos obrigatórios; não se utiliza a interseção desses turnos.
-As fixações são associadas às aulas atômicas na ordem de entrada.
+As opções disponíveis pertencem aos conjuntos $D$ (dias), $H$ (períodos de
+cada dia), $R$ (salas e laboratórios) e $P$ (professores). Os períodos de $H$
+são numerados consecutivamente dentro do dia. Denotam-se ainda por $C$ o
+conjunto de disciplinas e por $K$ o conjunto de currículos. Cada currículo
+reúne disciplinas com vínculos obrigatórios ou optativos e possui turnos
+associados. A notação adicional é introduzida junto à condição em que é utilizada.
 
-O domínio pré-calculado elimina combinações localmente proibidas. Índices de
-ocupação permitem verificar conflitos durante a busca. A certificação final
-reconstrói as ocupações a partir das alocações e confere também completude,
-identidades, elegibilidade, capacidade, tipo, indisponibilidades, fixações e
-turnos. Portanto, índices consistentes ou uma FO baixa, isoladamente, não
-certificam factibilidade. A busca pode visitar estados parciais; somente a
-incumbente final completa e sem violações é denominada factível.
+\subsection{Restrições rígidas: condições para uma grade factível}
+Uma grade é factível quando todas as aulas estão alocadas e as oito condições
+abaixo são satisfeitas. As expressões descrevem as regras verificadas pelo
+algoritmo sobre a alocação $s$.
+A organização em H1--H8 agrupa essas verificações; não altera a classificação
+das restrições do COMP-UFES.
+\begin{description}
+\item[H1 --- Alocar todas as aulas, uma única vez.]
+Cada aula do conjunto $A$ deve receber exatamente um dia, um período, um
+recurso e um professor existentes na entrada. Matematicamente, $s$ é uma
+função definida para todas as aulas:
+\begin{equation}
+ s:A\longrightarrow D\times H\times R\times P,
+ \qquad s(a)=(d_a,h_a,r_a,p_a).
+\end{equation}
+O produto $D\times H\times R\times P$ representa as combinações dessas quatro
+escolhas. As demais condições determinam quais combinações são permitidas.
+
+\item[H2 --- Escolher um professor elegível.]
+Seja $P_a\subseteq P$ o conjunto de professores autorizados a ministrar a aula
+$a$. O professor escolhido, $p_a$, deve pertencer a esse conjunto:
+\begin{equation}p_a\in P_a,\qquad \forall a\in A.\end{equation}
+A expressão $\forall a\in A$ indica que a condição vale para todas as aulas.
+A escolha ocorre por aula; não se exige que todas as aulas de uma mesma
+disciplina tenham o mesmo docente.
+
+\item[H3 --- Evitar conflitos de professor, disciplina e currículo.]
+Considere duas aulas distintas, $a$ e $b$. Seus horários completos são
+$t_a=(d_a,h_a)$ e $t_b=(d_b,h_b)$, isto é, pares de dia e período.
+Escreve-se $c(a)$ para a disciplina da aula $a$ e $K(a)$ para os currículos
+aos quais essa disciplina está vinculada. Se as duas aulas ocorrerem
+simultaneamente, devem ter professores diferentes, pertencer a disciplinas
+diferentes e não compartilhar nenhum currículo:
+\begin{equation}
+ t_a=t_b\ \Longrightarrow\
+ p_a\ne p_b\ \land\ c(a)\ne c(b)\ \land\ K(a)\cap K(b)=\varnothing.
+\end{equation}
+O símbolo $\land$ significa que as três exigências valem conjuntamente;
+a interseção vazia indica ausência de currículo comum. Para distinguir os
+vínculos, $K^O(a)$ reúne os currículos em que a disciplina é obrigatória e
+$K^E(a)$ aqueles em que é optativa. Assim, $K(a)=K^O(a)\cup K^E(a)$:
+ambos os tipos de vínculo impedem a simultaneidade.
+
+\item[H4 --- Não ocupar uma sala ou laboratório com duas aulas.]
+Se duas aulas distintas ocorrerem no mesmo dia e período ($t_a=t_b$),
+seus recursos, $r_a$ e $r_b$, devem ser diferentes:
+\begin{equation}t_a=t_b\ \Longrightarrow\ r_a\ne r_b,\qquad a\ne b.\end{equation}
+Salas e laboratórios pertencem ao mesmo conjunto $R$ e possuem identificadores
+únicos, permitindo verificar sua ocupação pela mesma regra.
+
+\item[H5 --- Respeitar o tipo e a capacidade do ambiente.]
+Para cada aula $a$, sejam $\tau_a$ o tipo de ambiente necessário e $n_a$ o
+número de alunos. O recurso escolhido $r_a$ deve ter esse tipo e capacidade
+suficiente para a turma:
+\begin{equation}
+ \operatorname{tipo}(r_a)=\tau_a,\qquad \operatorname{cap}(r_a)\geq n_a.
+\end{equation}
+As funções $\operatorname{tipo}$ e $\operatorname{cap}$ informam,
+respectivamente, o tipo e a capacidade do recurso. Sala comum e laboratório
+são tipos distintos; um não substitui automaticamente o outro.
+
+\item[H6 --- Evitar os horários indisponíveis da disciplina.]
+Denota-se por $U_c\subseteq D\times H$ o conjunto de pares de dia e período
+em que a disciplina $c$ não pode ter aulas. Portanto, o horário $t_a$ da
+aula $a$ não pode pertencer às indisponibilidades de sua disciplina $c(a)$:
+\begin{equation}t_a\notin U_{c(a)},\qquad \forall a\in A.\end{equation}
+Essa regra utiliza as indisponibilidades das disciplinas: a entrada não define
+calendários individuais de professor ou de sala.
+
+\item[H7 --- Preservar as aulas previamente fixadas.]
+O conjunto $A_f\subseteq A$ contém as aulas fixas. Para uma aula $a\in A_f$,
+$t_a^0$ é o horário definido na entrada e $p_a^0$ é o professor registrado na
+solução inicial. Quando a entrada também fixa o recurso, ele é denotado por
+$r_a^0$. Esses valores devem ser mantidos:
+\begin{equation}
+ t_a=t_a^0,\qquad p_a=p_a^0,\qquad
+ r_a=r_a^0\ \text{se o recurso foi explicitamente fixado}.
+\end{equation}
+O sobrescrito $0$ identifica o valor de referência a preservar.
+As fixações são associadas às aulas individuais na ordem da entrada.
+Sem recurso explícito, pode-se trocar somente a sala ou laboratório, desde
+que o novo recurso seja admissível; horário e professor permanecem fixos.
+
+\item[H8 --- Alocar as disciplinas obrigatórias em turnos permitidos.]
+Seja $H_k\subseteq H$ o conjunto de períodos dos turnos declarados para o
+currículo $k$. Para uma aula $a$ cuja disciplina é obrigatória em pelo menos
+um currículo, ou seja, $K^O(a)\ne\varnothing$, o período escolhido $h_a$
+deve pertencer à união dos períodos permitidos por esses currículos:
+\begin{equation}
+ K^O(a)\ne\varnothing\ \Longrightarrow\
+ h_a\in\bigcup_{k\in K^O(a)}H_k.
+\end{equation}
+A união reúne as alternativas: basta que o período pertença ao turno de ao
+menos um dos vínculos obrigatórios. Por exemplo, se um vínculo permite o
+matutino e outro o noturno, a aula pode ser alocada em qualquer um desses
+turnos, respeitadas as demais condições.
+\end{description}
+
+Durante a busca, domínios pré-calculados e índices de ocupação ajudam a
+identificar alocações proibidas. Ao final, a verificação é refeita a partir
+das próprias alocações, conferindo todas as condições H1--H8. Dessa forma,
+uma função objetivo baixa não é suficiente para declarar uma grade factível.
+Embora o algoritmo possa explorar estados com aulas ainda não alocadas,
+a melhor solução factível é preservada e deve permanecer completa e sem
+violações rígidas.
 
 \subsection{Penalidades e função objetivo}
 \label{sec:objetivo}
-A função objetivo reportada é
+A otimização busca $\min_{s\in\mathcal S}FO(s)$, onde $\mathcal S$ é o conjunto
+das alocações que satisfazem H1--H8. A função objetivo reportada é
 \begin{equation}
  FO(s)=\sum_{j=1}^{6} w_j\phi_j(s),\qquad w_j\geq0.
 \end{equation}
-Os pesos efetivos são os carregados pela implementação e registrados em cada
-execução. Não foram modificados neste estudo. As seis componentes são:
+Os pesos são definidos em \texttt{config/pesos\_soft.toml}, congelados por
+campanha e registrados em cada execução. Na ordem abaixo, valem
+$(5,5,50,100,100,1000)$; não variam entre instâncias nem durante a sintonia.
+Nas expressões seguintes, $A_c(s)$ contém as aulas alocadas da disciplina $c$,
+$R_c(s)$ seus recursos utilizados e $N_{c,h}(s)$ o número de suas aulas no
+período diário $h$, somando os dias. A notação $[E]$ vale um quando a condição
+$E$ é verdadeira e zero caso contrário. As seis componentes são:
 \begin{enumerate}
 \item \textbf{Estabilidade de sala}: para cada disciplina, número de recursos
       distintos utilizados menos um, limitado inferiormente a zero.
+      \begin{equation}\phi_1(s)=\sum_{c\in C}\max\{|R_c(s)|-1,0\}.\end{equation}
 \item \textbf{Estabilidade de horário}: número de aulas da disciplina menos a
       frequência do período diário modal. Dias distintos podem compartilhar o
       mesmo horário; em empate, o menor índice representa a moda no relatório,
       sem alterar a penalidade.
+      \begin{equation}
+      \phi_2(s)=\sum_{c\in C}\left(|A_c(s)|-\max_{h\in H}N_{c,h}(s)\right).
+      \end{equation}
 \item \textbf{Períodos vagos entre aulas do professor}: para cada professor e
       dia, sejam $h_1<\cdots<h_n$ os índices ocupados. Conta-se
       $G_{p,d}=\sum_{i=1}^{n-1}(h_{i+1}-h_i-1)$, com valor zero para $n\leq1$.
       Cada período vazio interno vale uma unidade, inclusive entre turnos;
       não há isenções implícitas de pausas. A unidade é período, não minuto.
+      \begin{equation}\phi_3(s)=\sum_{p\in P}\sum_{d\in D}G_{p,d}.\end{equation}
 \item \textbf{Compactação de currículo}: número de períodos ocupados isolados
       por currículo e dia. Ao contrário da métrica docente, um dia com uma aula
       é penalizado. Não há adjacência entre dias.
+      Sendo $o_{k,d,h}$ a indicação de ocupação curricular,
+      \begin{equation}
+      \phi_4(s)=\sum_{k\in K}\sum_{d\in D}\sum_{h\in H}
+      o_{k,d,h}(1-o_{k,d,h-1})(1-o_{k,d,h+1}).
+      \end{equation}
+      Os vizinhos externos ao horizonte diário têm ocupação zero. Os vínculos
+      obrigatórios e optativos entram na mesma ocupação curricular.
 \item \textbf{Optativas no turno}: uma unidade por par aula--currículo optativo
       fora da união de seus turnos preferidos. A componente aplica-se somente
       a disciplinas que não são obrigatórias em nenhum currículo.
+      \begin{equation}
+      \phi_5(s)=\sum_{\substack{a\in A(s)\\K^O(a)=\varnothing}}
+      \sum_{k\in K^E(a)}[h_a\notin H_k].
+      \end{equation}
+      Para esta preferência, um currículo sem turnos declarados é tratado
+      com $H_k=H$, sem custo adicional.
 \item \textbf{Sobrecarga do professor}: uma unidade por professor e dia com
       aulas no matutino e no noturno, e uma por transição do noturno para o
       matutino do dia seguinte. Ambos os eventos têm o mesmo peso e são
       cumulativos. Os turnos são identificados por seus nomes; o vespertino
       não substitui o noturno. Sem matutino ou sem noturno, o custo é zero.
       Os intervalos dos turnos não podem se sobrepor; a semana não é circular.
+      Com $m_{p,d}$ e $n_{p,d}$ indicando presença no matutino e no noturno,
+      respectivamente, e dias indexados de 1 a $|D|$,
+      \begin{equation}
+      \phi_6(s)=\sum_{p\in P}\left(
+        \sum_{d=1}^{|D|}m_{p,d}n_{p,d}+
+        \sum_{d=1}^{|D|-1}n_{p,d}m_{p,d+1}\right).
+      \end{equation}
 \end{enumerate}
+
+Os pesos não representam uma ordenação lexicográfica entre preferências.
+Por exemplo, uma aula curricular isolada custa 100, o mesmo que dois períodos
+vagos docentes de peso 50. Uma redução em uma componente pode compensar aumento
+em outra; a factibilidade, contudo, nunca é compensada por uma FO menor.
 
 O campo de mínimo de dias de trabalho permanece como metadado e não acrescenta
 restrição nem penalidade. Os pesos legados da entrada podem divergir dos pesos
@@ -244,6 +495,9 @@ $\pi$ é a penalidade por aula ausente. Essa pontuação transitória não subst
 FO suave no relatório. A incumbente é comparada lexicograficamente por
 inadmissibilidade, quantidade de aulas ausentes e FO; uma candidata parcial
 não pode substituir uma incumbente factível apenas por ser mais barata.
+Formalmente, usa-se $\chi(s)=([s\notin\mathcal S],|A\setminus A(s)|,FO(s))$,
+em ordem crescente. Nas campanhas estudadas, a inicial é factível; logo,
+essa proteção mantém disponível uma solução completa durante toda a busca.
 
 \section{Método implementado}
 \label{sec:metodo}
@@ -255,6 +509,30 @@ melhor resultado é escolhido por factibilidade, quantidade de aulas ausentes
 e FO; o arquivo guarda a grade escolhida e a avaliação dos quatro métodos.
 A etapa \texttt{alns} exige esse arquivo, verifica sua compatibilidade e
 reavalia a solução antes de iniciar a busca. Não há reconstrução implícita.
+
+O Algoritmo~\ref{alg:preparacao} sintetiza essa preparação. A separação entre
+construção e refinamento segue o antecedente de \citet{lima:24}; o uso de
+quatro construtivos, seleção lexicográfica e persistência verificável descreve
+a implementação deste projeto, não uma transcrição do pseudocódigo original.
+
+\begin{algorithm}[htbp]
+\caption{Preparação das iniciais na implementação proposta}
+\label{alg:preparacao}
+\begin{algorithmic}[1]
+\Require Instância, pesos, quatro construtivos $\mathcal C$, semente $z_c$
+\Ensure Inicial salva e avaliações de todos os construtivos
+\State Expandir aulas; preparar domínios e fixações; $L\gets\varnothing$
+\ForEach{$c\in\mathcal C$}
+  \State Inicializar um novo gerador com semente $z_c$
+  \State $s_c\gets c(\text{instância, domínios, gerador})$
+  \State Avaliar $s_c$; abortar se houver violação rígida além de aulas ausentes
+  \State Inserir $(s_c,\chi(s_c))$ em $L$
+\EndFor
+\State $s_0\gets\arg\min_{s_c\in L}\chi(s_c)$, com desempate pela ordem dos métodos
+\State Salvar $s_0$, avaliações, semente e identificadores de compatibilidade
+\State Antes do ALNS, conferir compatibilidade e reavaliar a inicial carregada
+\end{algorithmic}
+\end{algorithm}
 
 Quando a construção fica sem candidato, a explosão tenta deslocamentos em
 cadeia. Os conflitos incluem a própria disciplina, além de professor,
@@ -278,49 +556,151 @@ metadados de detalhamento não são tratados como custos.
 
 O tamanho da destruição é
 $k=\min\{|A(s)|,\max(k_{\min},\operatorname{round}(\rho_d|A(s)|))\}$.
-Esse tamanho não é sorteado em cada iteração. Não se modificou o portfólio
+Esse tamanho não é sorteado em cada iteração. É uma meta de remoção: operadores
+de bloco podem ultrapassá-la e aulas protegidas podem limitar a remoção.
+Não se modificou o portfólio
 nem se atribuiu ganho a um operador isolado neste estudo.
 
-\begin{algorithm}[ht]
-\caption{ALNS reativo com incumbente explícita}
+Na inserção por arrependimento, para cada aula ausente $a$ ordenam-se os custos
+das inserções admissíveis $c_{a,1}\leq\cdots\leq c_{a,m_a}$. O custo é a
+variação ponderada da FO; na variante com ruído, soma-se uma perturbação
+uniforme de amplitude $\eta p_{\max}$. Na configuração operacional,
+$p_{\max}=\max\{1,5(w_1+w_2+w_4)\}=550$ é uma escala heurística de ruído,
+não um limite superior demonstrado para o custo de uma inserção.
+Quando há pelo menos $k_r$ alternativas, o arrependimento é
+\begin{equation}
+ \operatorname{regret}_{k_r}(a)=\sum_{j=2}^{k_r}(c_{a,j}-c_{a,1}).
+\end{equation}
+A aula de maior arrependimento é inserida em sua melhor alternativa, e as
+possibilidades são recalculadas. Para cada alternativa em falta até $k_r$,
+o código adiciona $p_{\max}$ à soma. Aulas sem inserção admissível são
+temporariamente ignoradas; se nenhuma puder ser inserida, o reparo encerra
+com uma solução parcial. Essa descrição especializa a estratégia de
+arrependimento discutida por \citet{ropke:06,kiefer:17}.
+
+A Figura~\ref{fig:movimento} mostra uma realização possível de remoção e
+reinserção. Há quatro disciplinas, cada uma com uma aula de 20 alunos, um
+professor, um currículo obrigatório e uma sala de capacidade 30. Os seis
+períodos pertencem ao mesmo turno e a aula A tem período, professor e sala
+fixos. Inicialmente há dois períodos vagos docentes e uma aula curricular
+isolada: $FO=2\times50+1\times100=200$. Após reinserir B, C e D, ambas as
+penalidades desaparecem; as outras quatro componentes são zero nos três estados.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{figuras/metodo/movimento_alns.pdf}
+\caption{Exemplo didático próprio de destruição e reparo, validado pelo avaliador
+do projeto. As posições de reinserção foram prescritas para ilustrar o movimento;
+não representam uma trajetória experimental nem uma escolha garantida do reparo.}
+\label{fig:movimento}
+\end{figure}
+
+O estado intermediário tem $FO=100$, mas deixa três aulas ausentes e recebe
+$F=100+3\times1000=3100$. Ele não é uma solução final admissível. O exemplo
+explica por que minimizar apenas a FO suave de estados parciais produziria
+uma avaliação enganosa. Sua construção é original, inspirada no uso de grades
+antes/depois em \citet{lima:24,monteiro:17}; não foi copiada uma figura dessas fontes.
+
+% Transcrição do Algoritmo 1 do PDF pseudocodigo_selecao_reativa.pdf (22/07/2026).
+% Somente apresentação adaptada ao pacote algorithmicx do artigo.
+% A lógica solicitada é preservada, inclusive a comparação escalar f(s') < f*.
+% Ressalvas editoriais: este esquema não explicita a proteção lexicográfica nem
+% a rejeição de conflitos rígidos presentes no código e descritas no texto.
+% D, R e A têm aqui significado local; f corresponde à pontuação F do artigo.
+% A menção original a Eqs. 1/2 no comentário foi substituída por "probabilidades"
+% para não apontar erroneamente para as equações de restrições deste artigo.
+\begin{algorithm}[htbp]
+\small
+\caption{ALNS com seleção reativa dos operadores}
+\label{alg:alns}
+\algrenewcommand{\algorithmiccomment}[1]{\hfill$\triangleright$\ {\scriptsize\textcolor{gray}{#1}}}
 \begin{algorithmic}[1]
-\State Carregar e validar a solução salva $s$; copiar $s^*\gets s$
-\State Inicializar temperatura e distribuições reativas
-\For{$i=1,\ldots,I$}
-  \State Verificar limites de tempo e estagnação
-  \State Selecionar um destrutivo e um reparo; copiar $s'\gets s$
-  \State Destruir e reparar $s'$; avaliar restrições e penalidades
-  \State Registrar desempenho dos operadores e atualizar as distribuições
-  \State Aceitar melhorias da incumbente ou aplicar aceitação pela pontuação $F$
-  \State Atualizar $s^*$ quando a candidata aceita melhorar a chave lexicográfica
-  \State Resfriar e registrar a trajetória da iteração completa
-\EndFor
-\State Restaurar $s^*$; revalidar e exportar comparação antes/depois
+\Require \begin{tabular}[t]{@{}l@{\ $=$\ }p{0.74\linewidth}@{}}
+$s_0$ & solução inicial (construtivo)\\
+$D$ & conjunto de operadores de destruição\\
+$R$ & conjunto de operadores de reparo\\
+$\mathcal U$ & aulas não alocadas em $s_0$\\
+$B$ & período de recálculo das distribuições de probabilidade\\
+$\delta$ & controla a intensificação da preferência na seleção reativa\\
+$T_0$ & temperatura inicial do Simulated Annealing (SA)\\
+$\gamma$ & fator de resfriamento do SA, com $0<\gamma<1$\\
+$T_{\min}$ & temperatura mínima do SA\\
+\multicolumn{2}{@{}l@{}}{\textit{critério de parada}}
+\end{tabular}
+\Ensure $s^*$ = melhor solução encontrada
+\State $s\gets s_0$; $s^*\gets s_0$; $f^*\gets f(s_0)$ \Comment{corrente, melhor global e sua FO}
+\State $T\gets T_0$ \Comment{temperatura do Simulated Annealing}
+\State $P^D\gets\textsc{SelecaoReativa}(D,B,\delta)$ \Comment{distribuição dos operadores de destruição}
+\State $P^R\gets\textsc{SelecaoReativa}(R,B,\delta)$ \Comment{distribuição dos operadores de reparo}
+\State $i\gets1$
+\While{\textit{critério de parada} não satisfeito}
+  \State $d\gets P^D.\textsc{Escolher}()$ \Comment{exploração inicial ou sorteio por $P_i$}
+  \State $r\gets P^R.\textsc{Escolher}()$ \Comment{exploração inicial ou sorteio por $P_i$}
+  \State $k\gets$ número de aulas a remover \Comment{fração de $|s|$}
+  \State $s'\gets$ cópia de $s$ \Comment{a corrente só muda se aceita}
+  \State $(s',A)\gets d(s',k)$ \Comment{remove $k$ aulas (as fixas nunca)}
+  \State $s'\gets r(s',A\cup\mathcal U)$ \Comment{reinsere removidas ($A$) e não alocadas ($\mathcal U$)}
+  \State $\mathcal U'\gets\{\text{aulas de }s'\text{ ainda não alocadas}\}$ \Comment{o que o reparo não inseriu}
+  \State Avaliar $f(s')$ \Comment{softs e penalidade por não alocação}
+  \State $P^D.\textsc{Registrar}(d,f(s'))$; $P^R.\textsc{Registrar}(r,f(s'))$ \Comment{credita a FO aos operadores}
+  \If{$i\bmod B=0$}
+    \State $P^D.\textsc{Atualizar}()$; $P^R.\textsc{Atualizar}()$ \Comment{recalcula as probabilidades}
+  \EndIf
+  \State Sortear $u\gets U(0,1)$ \Comment{$u$ escolhido aleatoriamente entre $[0,1]$}
+  \State $\textit{aceito}\gets(f(s')<f(s))\ \textbf{ou}\ (u<\exp(-(f(s')-f(s))/T))$ \Comment{Simulated Annealing}
+  \If{\textit{aceito}}
+    \State $s\gets s'$; $\mathcal U\gets\mathcal U'$ \Comment{candidata vira corrente}
+    \If{$f(s')<f^*$}
+      \State $s^*\gets s'$; $f^*\gets f(s')$ \Comment{atualiza o melhor global}
+    \EndIf
+  \EndIf
+  \State $T\gets\max(T_{\min},\gamma\cdot T)$ \Comment{resfriamento geométrico}
+  \State $i\gets i+1$
+\EndWhile
+\State \Retorne $s^*$
 \end{algorithmic}
 \end{algorithm}
 
-Uma candidata com violação rígida além da ausência de aulas é rejeitada.
-Para candidatas elegíveis, uma melhoria da pontuação é aceita; uma piora
-$\Delta>0$ é aceita com probabilidade $\exp(-\Delta/T)$. O resfriamento
-geométrico usa $T\gets\max(T_{\min},\beta T)$. Na configuração corrente,
-$\beta=0{,}97$ e $T_{\min}=0{,}05$. O modo automático estima $T_0$ a partir
-da FO inicial e da fração de piora admitida, com salvaguarda para FO nula.
-Quando \texttt{razao\_declinio} é fornecida, o código deriva
-$\beta=\rho^{1/I}$ e $T_{\min}=\rho T_0$. São dois protocolos distintos:
-manter $\rho$ preserva a razão final de temperatura entre horizontes, mas não
-garante preservar trajetórias, qualidade ou classificação de configurações.
+O Algoritmo~\ref{alg:alns} adapta a estrutura ALNS de
+\citet{ropke:06,pisinger:10} ao portfólio e à proteção da incumbente deste
+projeto. A Figura~\ref{fig:fluxo} destaca que a aceitação altera a solução
+corrente, enquanto a pontuação da candidata alimenta a seleção reativa mesmo
+quando ela é rejeitada. O pseudocódigo omite apenas detalhes de instrumentação
+e tolerâncias numéricas.
 
-Busca Tabu, busca local independente, ruin-and-recreate e ALNS-SBPO estão
-arquivados e não participam do fluxo de produção. Reaquecimento, penalidade
-adaptativa e destruição decrescente não estão ativos no protocolo estudado.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\linewidth]{figuras/metodo/fluxo_alns.pdf}
+\caption{Fluxo conceitual próprio do ALNS implementado. A atualização das
+probabilidades e a decisão de aceitação usam a mesma candidata, com funções distintas.}
+\label{fig:fluxo}
+\end{figure}
+
+Uma candidata com violação rígida além da ausência de aulas é rejeitada.
+Para candidatas elegíveis, uma melhoria lexicográfica da incumbente é aceita
+incondicionalmente. Nos demais casos, uma melhoria da pontuação é aceita e uma
+piora $\Delta>0$ é aceita com probabilidade $\exp(-\Delta/T)$. O resfriamento
+geométrico usa $T\gets\max(T_{\min},\beta T)$. No protocolo de sintonia,
+$T_0=XF_0/\ln 2$, com $F_0=\max(F(s_0),10^{-9})$, de modo que uma piora
+$XF_0$ tenha probabilidade inicial de aceitação igual a $0{,}5$.
+A razão $\rho=T_{\min}/T_0$ determina $\beta=\rho^{1/I}$ e
+$T_{\min}=\rho T_0$, para $I=740$. O cronograma absoluto padrão da CLI,
+com $\beta=0{,}97$ e piso 0,05, não é utilizado nas avaliações do irace.
+Manter $\rho$ entre horizontes não garante preservar trajetórias ou qualidade.
+
+Reaquecimento, penalidade adaptativa e destruição decrescente não estão ativos
+no protocolo estudado.
 
 \subsection{Seleção reativa}
 Para destruição e reparo mantêm-se distribuições independentes. Antes de usar a
 roleta, operadores ainda não amostrados desde o início da busca são escolhidos por sorteio.
 Após $B$ iterações, calcula-se a qualidade média $M_i$ observada por operador e
 $\Pi_i=q_i/\sum_j q_j$, com $q_i=(1/\max(M_i,\varepsilon))^\delta$ e
-$\varepsilon>0$. O código trata o caso de operadores sem observação e reinicia
-o histórico do segmento. O sinal registrado é a pontuação utilizada pela busca,
+$\varepsilon>0$. Operadores sem observação recebem a média aritmética das
+médias dos operadores utilizados no segmento, sem ponderação por suas contagens.
+Se o segmento não contiver observações, a distribuição anterior é mantida.
+O Algoritmo~\ref{alg:reativa} torna explícita essa regra. O sinal registrado é
+a pontuação utilizada pela busca,
 incluindo a penalidade transitória quando há aulas ausentes.
 Destrutivo e reparo recebem a mesma pontuação da candidata; esse sinal não
 identifica a contribuição causal de cada operador. O registro separa a média
@@ -328,6 +708,31 @@ acumulada da execução da média do segmento que determinou a probabilidade
 vigente, preservando contagens e valores imputados. Probabilidade final não
 é utilizada como classificação de contribuição. Um segmento incompleto ao
 final da busca não atualiza a distribuição.
+
+\begin{algorithm}[htbp]
+\caption{Atualização reativa de um portfólio: adaptação por qualidade média}
+\label{alg:reativa}
+\begin{algorithmic}[1]
+\Require Operadores $\mathcal O$, somas $S_o$, contagens $n_o$, expoente $\delta$
+\Ensure Probabilidades para o próximo segmento
+\State $U\gets\{o\in\mathcal O:n_o>0\}$
+\If{$U\ne\varnothing$}
+  \State $M_o\gets S_o/n_o$ para $o\in U$
+  \State $\overline M\gets |U|^{-1}\sum_{o\in U}M_o$
+  \State $M_o\gets\overline M$ para $o\in\mathcal O\setminus U$
+  \State $q_o\gets(1/\max\{M_o,\varepsilon\})^\delta$ para todo $o\in\mathcal O$
+  \State $\Pi_o\gets q_o/\sum_{v\in\mathcal O}q_v$ para todo $o\in\mathcal O$
+\EndIf
+\State Zerar somente $S_o$ e $n_o$ do segmento; preservar estatísticas acumuladas
+\end{algorithmic}
+\end{algorithm}
+
+A adaptação de \citet{prais:00,souza:25} compreende a mudança do objeto
+selecionado, a inicialização sem reposição e o tratamento de operadores sem
+observação. A inicialização não recomeça a cada segmento. Para médias positivas
+acima de $\varepsilon$, a razão entre probabilidades é
+$\Pi_i/\Pi_j=(M_j/M_i)^\delta$. Valores maiores de $\delta$ acentuam a
+preferência pelas menores médias; o expoente não mede a contribuição individual.
 
 Com $|\mathcal{D}|=16$, $|\mathcal{R}| = 11$ e $B = 100$,
 a primeira atualização ocorre na iteração $B = 100$. Na configuração de
@@ -348,66 +753,240 @@ A avaliação completa continua responsável por certificar a candidata e a solu
 final. A ordem da soma ponderada é preservada para evitar diferenças artificiais
 de ponto flutuante nos desempates.
 
-Cada execução gera um JSON canônico com semente, entrada e inicial identificadas
+Execuções detalhadas da CLI e dos pilotos geram um JSON canônico com semente,
+entrada e inicial identificadas
 por hash, configuração, solução antes/depois, penalidades cruas e ponderadas,
 violações duras, aulas alteradas, trajetória e tempo do ALNS. O tempo dos
-construtivos pertence à etapa de preparação. Não há tempos de Busca Tabu ou de
+construtivos pertence à etapa de preparação. Não há tempos de Tabu Search ou de
 busca local independente a somar. A CLI informa progresso e, ao receber Ctrl+C
 dentro da busca, restaura a incumbente e salva uma execução interrompida.
 Isso não equivale a retomar exatamente o estado do gerador e das distribuições.
+Nas avaliações internas do racing, o target-runner devolve a FO; o irace
+preserva parâmetros, pares instância--semente, custos e tempos no Rdata.
+Não se exportam grades e trajetórias completas para cada avaliação interna.
+As fontes, os pesos e as iniciais são congelados uma vez por campanha e
+compartilhados pelas suas corridas; hashes permitem conferir a procedência.
 
 \section{Avaliação computacional}
 
-\subsection{Protocolo da nova sintonia}
-Foi preparado um novo cenário irace com dez parâmetros e orçamento de 740
-iterações por avaliação. Os domínios são: fração de destruição $[0{,}05;0{,}40]$;
-fração de piora inicial $[0{,}01;0{,}30]$, razão de declínio $[10^{-4};10^{-1}]$
-e penalidade de ausência $[100;10\,000]$, em escala logarítmica; ordem de
-arrependimento inteira $[2;8]$; ruído de inserção $[0;0{,}20]$; ruído de
-prioridade inteiro $[0;12]$; expoente reativo $[0{,}5;12]$, logarítmico;
-expoente da destruição $\kappa\in[1;10]$ e período reativo inteiro $B\in[80;140]$.
-O piso de destruição fica em três, reduzindo a sobreposição com a fração.
+\subsection{Instâncias, ambiente e protocolo}
+O treino utiliza ALG\_20232 e VIX\_20232; ALG\_20241 e VIX\_20241 ficam
+reservadas para a avaliação temporal final. A instância Toy é usada somente
+para verificação funcional. As FOs das iniciais salvas são, respectivamente,
+1685, 565, 400 e 285, obtidas com semente de construção 42. Essas iniciais
+permanecem fixas: a semente da busca ALNS varia, sem reconstruir a grade.
+
+O ambiente registrado utiliza Windows (build 26200), processador Intel com
+12 processadores lógicos, Python 3.11.9, R 4.6.1 e irace 4.4.3,
+com a variável \texttt{PYTHONHASHSEED} fixada em zero. O cenário de sintonia fixa 740
+iterações por avaliação, teto de segurança de 2.400 segundos e quatro
+avaliações simultâneas. As dez corridas planejadas usam sementes irace de
+2001 a 2010 e até 2.400 avaliações por corrida. Essas sementes identificam
+as corridas do configurador; as sementes ALNS são administradas pelo irace.
+O racing é elitista, com teste de Friedman e primeira comparação estatística
+após dez avaliações por candidata ainda participante. A avaliação automática
+no conjunto reservado está desativada durante a sintonia
+(\texttt{testNbElites = 0} no cenário), de modo que nenhuma das instâncias
+reservadas foi executada nesta campanha.
+
+\subsection{Espaço de busca e calibração dos parâmetros}
+\begin{table}[htbp]
+\centering\small
+\caption{Espaço único de sintonia do cenário ALNS reativo a 740 iterações.
+R: real; I: inteiro. Referência é a configuração anterior ao racing.}
+\label{tab:calibracao}
+\begin{tabular}{llclll}
+\toprule
+Símbolo & Parâmetro & Tipo & Intervalo & Escala & Referência \\
+\midrule
+$\rho_d$ & Fração de destruição & R & $[0{,}05;0{,}40]$ & Linear & $0{,}18$ \\
+$X$ & Piora inicial relativa & R & $[0{,}01;0{,}30]$ & Log & $0{,}05$ \\
+$\rho$ & Razão $T_{\min}/T_0$ & R & $[10^{-4};10^{-1}]$ & Log & $0{,}0476$ \\
+$\pi$ & Penalidade de ausência & R & $[100;10\,000]$ & Log & $1000$ \\
+$k_r$ & Ordem de arrependimento & I & $[2;8]$ & Linear & $5$ \\
+$\eta$ & Ruído de inserção & R & $[0;0{,}20]$ & Linear & $0{,}04$ \\
+$\nu$ & Ruído de prioridade & I & $[0;12]$ & Linear & $6$ \\
+$\delta$ & Expoente reativo & R & $[0{,}5;12]$ & Log & $2$ \\
+$\kappa$ & Expoente da destruição & R & $[1;10]$ & Linear & $5$ \\
+$B$ & Período reativo & I & $[80;140]$ & Linear & $100$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+A Tabela~\ref{tab:calibracao} reúne os dez parâmetros, os domínios e o vetor
+de referência. A escala logarítmica permite explorar ordens de grandeza de
+$X$, $\rho$, $\pi$ e $\delta$. Os demais parâmetros reais usam escala linear;
+os três parâmetros inteiros assumem somente valores inteiros nos intervalos.
+O piso de destruição fica em três, reduzindo a sobreposição com $\rho_d$.
 Os valores de Kiefer et al.~\cite{kiefer:17} --- piora de 4\%, arrependimento
 de ordem cinco, $\kappa=5$ e ruídos 0,04 e 6 --- ancoram referências interiores,
 sem atribuir ao artigo esses intervalos completos.
 
-A temperatura usa $T_0=XF_0/\ln2$, $\beta=\rho^{1/I}$ e
-$T_{\min}=\rho T_0$. O intervalo de $B$ oferece cinco a nove atualizações
+O intervalo de $B$ oferece cinco a nove atualizações
 que afetam escolhas posteriores e 5 a 8,75 observações uniformes esperadas por
 destrutivo; não garante precisão sob probabilidades concentradas.
-O piloto prevê referência mais 11 configurações sorteadas, cinco sementes
-pareadas e duas instâncias de treino, totalizando 120 execuções. Código, pesos
-e iniciais são congelados; exige-se Python 3.11.9 e \texttt{PYTHONHASHSEED=0}.
-O cenário prevê 2.400 avaliações de racing, cuja suficiência será examinada
-após o piloto. O teste temporal fica reservado; ainda não se reportam resultados
-da nova sintonia. A referência do irace com $\rho=0{,}0476$ e o padrão de
-produção com $\beta=0{,}97$ e piso 0,05 serão identificados separadamente.
+Os intervalos delimitam uma hipótese de busca; não demonstram que o ótimo
+esteja no domínio nem que 2.400 avaliações sejam suficientes para identificá-lo.
 
-\subsection{Avaliação pendente da campanha vigente}
+\subsection{Ensaios preparatórios concluídos}
+O piloto avaliou a referência e 11 configurações sorteadas, com cinco sementes
+pareadas por configuração nas duas instâncias de treino: 120 execuções válidas
+de 740 iterações. Um ensaio irace posterior completou 750 avaliações e retornou
+as elites 24, 31, 34, 41 e 18. Elas e a referência foram reavaliadas em dez
+sementes novas (20261001 a 20261010) nas duas instâncias, perfazendo mais 120
+execuções completas e factíveis. Os identificadores são locais a cada corrida:
+a elite 24 deste ensaio não é uma elite da corrida de 2.399 avaliações.
+
+A Figura~\ref{fig:reavaliacao-pareada} apresenta as diferenças médias pareadas
+$FO(\text{elite})-FO(\text{referência})$; valores negativos favorecem a elite.
+Em ALG\_20232, a elite 24 obteve média 1328,0 (DP 10,33), contra 1339,5
+(DP 9,26) da referência, diferença de $-11{,}5$ ou redução média de 0,86\%.
+Foram sete vitórias, dois empates e uma derrota nas dez sementes. Em
+VIX\_20232, ambas obtiveram FO 135 em todas as sementes. O ganho em ALG
+veio acompanhado de aumento do tempo médio de 57,10 para 79,25 segundos;
+em VIX, de 50,97 para 67,60 segundos. As demais elites não dominaram a
+referência nas duas instâncias. São comparações descritivas no treino,
+sem declaração de significância estatística ou superioridade no teste reservado.
+
+As 60 execuções dessa reavaliação em VIX\_20232 permitem decompor a FO final,
+registro que a corrida de sintonia não exporta. Em todas as 60, a parcela de
+compactação de currículo termina em 100, correspondente a uma única violação;
+a variação restante concentra-se em estabilidade de horário, que assume 30 em
+uma execução, 35 em 57 e 45 em duas, e em estabilidade de sala, que assume 5 em
+duas. As parcelas de janelas de professor, sobrecarga docente e optativas fora
+do turno terminam em zero em todas. O valor 135, observado em 55 das 60
+execuções, é portanto 100 de compactação mais 35 de estabilidade de horário.
+Não há limitante inferior calculado para essa instância, de modo que não se
+afirma otimalidade; registra-se apenas que a busca reincide no mesmo ponto sob
+configurações e sementes distintas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{resultados/provisorios_20260914/reavaliacao_pareada.pdf}
+\caption{Reavaliação das elites do ensaio de 750 avaliações em sementes novas.
+Cada barra é a média de dez diferenças pareadas. As escalas verticais diferem
+entre painéis; as barras não representam intervalos de confiança.}
+\label{fig:reavaliacao-pareada}
+\end{figure}
+
+\subsection{Corrida exploratória de 2.399 avaliações}
 \label{sec:resultados}
-Os resultados anteriores foram retirados desta versão, pois antecedem a
-formulação e o protocolo que serão avaliados. Permanecem em arquivo externo
-para rastreabilidade. As iniciais compatíveis foram verificadas e serão
-reutilizadas sob os mesmos hashes; o piloto e a sintonia serão executados
-com fontes, pesos, parâmetros e sementes congelados. As tabelas e curvas
-serão incluídas após a conclusão e validação dos novos experimentos.
-Não se infere desempenho científico a partir dos testes funcionais.
+Entre 13 e 14/09/2026, uma corrida de semente irace 2001 avaliou 171
+configurações em oito etapas de racing, totalizando 2.399 chamadas ao ALNS
+(Figura~\ref{fig:avaliacoes-racing}). O encerramento registrado foi insuficiência
+do saldo para realizar outro racing com o número mínimo de candidatas.
+Logo, a diferença de uma avaliação em relação ao máximo de 2.400 não é, por si,
+uma falha: o parâmetro estabelece um teto, não uma contagem obrigatória.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\linewidth]{resultados/provisorios_20260914/avaliacoes_racing.pdf}
+\caption{Distribuição das 2.399 avaliações novas pelas etapas de racing.
+As etapas 7 e 8 incluem quatro e dois cortes, respectivamente. Não é uma curva
+de convergência do ALNS: cada avaliação interna possui seu próprio horizonte.}
+\label{fig:avaliacoes-racing}
+\end{figure}
+
+A limitação relevante é distinta: seis chamadas terminaram antes de 740
+iterações, com 572, 688, 542, 1, 551 e 520 iterações. A investigação local
+associou esses cortes à suspensão do Windows, contabilizada no tempo decorrido
+usado pelo teto de segurança. O executor registrou os avisos, mas devolveu custos
+numéricos ao irace, permitindo que o racing prosseguisse. O tempo de parede da
+corrida foi 21,38 horas, incluindo os períodos de suspensão; não é utilizado
+como estimativa limpa do custo computacional. As 2.393 chamadas sem aviso
+não tornam a corrida válida, pois os custos truncados podem afetar decisões
+de eliminação e amostragem. Remover ou substituir seis observações posteriormente
+não recompõe a história adaptativa. Esta corrida permanece como material
+exploratório e não integra o conjunto das dez corridas válidas.
+
+\subsection{Configurações de elite provisórias}
+A ordem final do racing foi 124, 88, 135, 105 e 151. A
+Tabela~\ref{tab:elites-provisorias} apresenta os dez parâmetros de cada vetor,
+extraídos do Rdata e ordenados pelo registro final de elites. Uma única corrida
+já fornece esse conjunto; as cinco configurações não são cinco corridas
+independentes. Também não se deve formar uma nova configuração escolhendo,
+separadamente, valores de colunas diferentes: as interações entre parâmetros
+fazem parte do comportamento avaliado.
+
+\input{resultados/provisorios_20260914/tabelas.tex}
+
+As cinco elites foram avaliadas nos mesmos 28 pares instância--semente, sendo
+14 por instância (Tabela~\ref{tab:fo-elites}). As duas colunas da tabela são as
+instâncias de treino ALG\_20232 e VIX\_20232, e nenhuma outra: as instâncias
+reservadas não foram avaliadas nesta corrida. O total de 14 pares por instância
+excede as 12 linhas do arquivo de treino porque o racing elitista acrescenta uma
+instância nova por iteração, com semente inédita. Nenhuma das seis chamadas
+truncadas pertence diretamente a essas elites, mas a seleção do conjunto
+continua condicionada ao racing afetado.
+
+Em ALG\_20232 as médias vão de 1320,36 a 1332,50, com desvios amostrais de 9,90
+a 29,53. Em VIX\_20232 o quadro é outro: das 70 avaliações das cinco elites, 68
+devolvem exatamente 135, e três elites apresentam desvio nulo. As duas médias
+que diferem de 135,00 decorrem de uma única observação discrepante cada, 130 na
+elite 88 e 145 na elite 151; nesses casos o desvio amostral mede o ponto
+isolado, não dispersão de desempenho. A menor média em VIX\_20232, portanto,
+não identifica a melhor configuração nessa instância.
+
+A consequência é metodológica. O racing decide por Friedman sobre os postos de
+cada par instância--semente. Com VIX\_20232 praticamente constante entre
+candidatas, os postos nessa instância são empates quase perfeitos e a
+discriminação provém, na prática, de ALG\_20232; o orçamento gasto na primeira
+contribui pouco para separar configurações. A ordem do irace decorre dos
+rankings no racing, não de uma prova de dominância em cada instância. Médias
+obtidas nos pares usados para selecionar as elites não estimam imparcialmente a
+generalização; por isso, não são comparadas como se fossem a reavaliação em
+sementes novas.
+
+Observam-se $B$ entre 128 e 137, arrependimento de ordem 7 ou 8 e razões de
+declínio entre 0,000149 e 0,000446. Essas concentrações são hipóteses a observar
+nas próximas corridas, não justificativas suficientes para estreitar os
+intervalos. Em particular, a proximidade de alguns valores aos limites do
+domínio não estabelece sua importância isolada. A referência e os intervalos
+permanecem fixos para a campanha planejada.
+
+\subsection{Consolidação e rastreabilidade}
+As dez corridas válidas serão executadas com o mesmo código, iniciais, pesos,
+domínios e orçamento, variando a semente do irace. Seus conjuntos de elites
+serão reunidos, com remoção de vetores duplicados, e comparados à referência
+em sementes pareadas novas no treino, sob regra e orçamento de reavaliação
+definidos antes dessa comparação. Somente depois será fixada a configuração
+para avaliação nas instâncias temporais reservadas. Devem ser reportados
+factibilidade, FO por componente, dispersão entre sementes, custo computacional
+e estabilidade entre corridas, sem confundir repetições do irace com repetições
+do ALNS.
+
+As tabelas e figuras desta versão são derivadas por scripts de leitura, sem
+reescrever o Rdata ou reexecutar o solver. O arquivo de dados que acompanha
+o artigo preserva os hashes das fontes, parâmetros e resultados selecionados.
+Não se apresentam curvas internas das 740 iterações nem decomposição da FO
+das elites desta corrida: esses registros não foram exportados pelo target-runner.
+Eles deverão ser obtidos na reavaliação detalhada. A decomposição apresentada
+para VIX\_20232 provém da reavaliação pareada do ensaio de 750 avaliações, cujos
+registros por execução preservam as parcelas antes e depois da busca.
+Resultados da formulação
+anterior permanecem no arquivo histórico e não foram misturados aos presentes.
 
 \section{Conclusão}
 \label{sec:conclusao}
 A implementação integra construção independente, ALNS reativo, avaliação
-incremental e certificação final. A comparação antes/depois permite identificar
-se a redução da FO decorre de estabilidade, compactação ou outra preferência,
-sem confundir incompletude com qualidade. Os testes funcionais
-sustentam verificações de consistência nos casos examinados; não constituem uma
-prova formal de correção para toda entrada.
+incremental e certificação final. A comparação antes/depois distingue redução
+de penalidades e incompletude. Os testes sustentam a consistência nos casos
+examinados, sem constituir prova formal para toda entrada.
 
-Permanecem como trabalhos futuros a validação institucional dos dados e das
-decisões de modelagem, a ampliação do conjunto de instâncias e a investigação
-isolada do portfólio. A interface irace possibilita novas campanhas sobre a
-versão congelada, mas resultados históricos de sintonia não substituem essa
-avaliação. Não se apresenta comparação com uma solução manual que não tenha
-sido disponibilizada e reavaliada sob as mesmas regras.
+Na reavaliação, a elite 24 reduziu modestamente a FO média em ALG\_20232,
+com maior tempo e empate em VIX\_20232. A corrida posterior forneceu cinco
+vetores de parâmetros, mas os seis cortes impedem contá-la entre as dez
+corridas válidas. Não se conclui suficiência do orçamento ou superioridade do método.
+
+A corrida também expôs uma limitação do conjunto de treino: VIX\_20232 termina
+em 135 em quase todas as configurações e sementes examinadas, de modo que
+contribui pouco para a discriminação estatística do racing. Antes das dez
+corridas válidas cabe decidir entre substituí-la por instância de dificuldade
+comparável à de ALG\_20232 e mantê-la, declarando que a sintonia se apoia
+sobretudo em uma instância.
+
+Os próximos passos são concluir as dez corridas, reavaliar suas elites e
+executar o teste reservado. Permanecem em aberto a validação institucional,
+a ampliação das instâncias e a investigação isolada do portfólio.
 
 \bibliographystyle{sbpo}
 \bibliography{tabela_horario}
