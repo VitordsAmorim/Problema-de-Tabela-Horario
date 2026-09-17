@@ -18,7 +18,7 @@
     "status_validacao": "aprovada_referencia_sem_sala"
   },
   "referencia_ufes": {
-    "caminho": "data/referencias/VIX_20262/referencia_ufes.csv",
+    "caminho": "data/pacotes_instancias/VIX_20262/referencia_ufes.csv",
     "tamanho_bytes": 8107,
     "sha256": "80e5f4c490cb7c476ba66a9713d65f3f69c9faead57eb510e1b2d8f554972ff3"
   },

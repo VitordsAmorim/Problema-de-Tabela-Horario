@@ -46,8 +46,8 @@ data/saidas_construtivo/
 *.xlsx
 *.xls
 *.pdf
-!data/referencias/**/*.xlsx
-!data/referencias/**/*.pdf
+!data/pacotes_instancias/**/*.xlsx
+!data/pacotes_instancias/**/*.pdf
 *.aux
 *.log
 *.out

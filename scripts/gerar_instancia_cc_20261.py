@@ -13,7 +13,7 @@ from pathlib import Path
 import gerar_instancia_cc_20262 as base
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "data/referencias/VIX_20261"
+PACKAGE = ROOT / "data/pacotes_instancias/VIX_20261"
 PDF_DIR = PACKAGE / "fontes_originais/ofertas_departamentos"
 DI_CACHE = PACKAGE / "dados_derivados/oferta_di_20261.json"
 EXTERNAL_CACHE = PACKAGE / "dados_derivados/oferta_externa_20261.json"

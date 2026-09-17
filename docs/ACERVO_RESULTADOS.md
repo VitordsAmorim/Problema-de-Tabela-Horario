@@ -14,7 +14,7 @@ Nenhum algoritmo, domínio do irace, peso ou restrição foi modificado.
 | Experimento fechado | `outputs/arquivo/<nome>.zip`; conteúdo completo verificável e restaurável. |
 | Consulta e publicação | `outputs/results/<nome>/`: resumo, origem com hash do pacote e arquivos explicitamente selecionados. |
 
-Entradas oficiais ficam em `data/referencias/`; a referência de regressão Toy fica em
+Entradas oficiais ficam em `data/pacotes_instancias/`; a referência de regressão Toy fica em
 `tests/fixtures/regressao_toy_740/`. As iniciais de produção continuam preservadas.
 Os resultados anteriores foram retirados da avaliação vigente e arquivados fora do projeto.
 Um resultado interrompido pode ser citável; a interrupção não autoriza
@@ -243,8 +243,9 @@ O arquivo foi entregue em `Downloads`, fora do repositório; a cópia também te
 Mover para o destino definitivo de sua preferência. Nenhuma cópia em outro dispositivo foi feita.
 
 Permanecem ativas somente as cinco iniciais compatíveis e o manifesto, as entradas
-institucionais e o controle Toy. As cópias para `data/referencias/` e `tests/fixtures/`
-preservam os bytes e entram no Git. O diretório `outputs/construtivos` deixou de ser usado.
+institucionais e o controle Toy. As cópias para `data/pacotes_instancias/` e
+`tests/fixtures/` preservam os bytes e entram no Git. O diretório
+`outputs/construtivos` deixou de ser usado.
 As categorias de saída são criadas sob demanda. O índice corrente passa a listar apenas
 pacotes novos. As tabelas antigas não integram a avaliação vigente dos textos.
 

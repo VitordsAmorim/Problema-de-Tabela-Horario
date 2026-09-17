@@ -11,7 +11,7 @@
     "status_validacao": "aprovada_referencia_sem_sala_pendencia_perfis_curriculares"
   },
   "referencia_ufes": {
-    "caminho": "data/referencias/VIX_20252/referencia_ufes.csv",
+    "caminho": "data/pacotes_instancias/VIX_20252/referencia_ufes.csv",
     "tamanho_bytes": 8531,
     "sha256": "666994595591545d814b1f4895e7f86bee7d18c0a1b66ee703a740a296c86db5"
   },

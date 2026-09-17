@@ -103,7 +103,7 @@ def imputation_evidence(subjects: set[str]) -> list[dict[str, Any]]:
         for package in ("VIX_20252", "VIX_20261", "VIX_20262"):
             pdf_dir = (
                 ROOT
-                / "data/referencias"
+                / "data/pacotes_instancias"
                 / package
                 / "fontes_originais/ofertas_departamentos"
             )

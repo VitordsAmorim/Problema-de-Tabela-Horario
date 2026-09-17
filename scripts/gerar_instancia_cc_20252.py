@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from gerar_instancia_cc_2025 import ROOT, configure_and_generate, print_summary
 
-PACKAGE = ROOT / "data/referencias/VIX_20252"
+PACKAGE = ROOT / "data/pacotes_instancias/VIX_20252"
 PDF_DIR = PACKAGE / "fontes_originais/ofertas_departamentos"
 
 CONFIG = {

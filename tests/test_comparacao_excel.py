@@ -19,7 +19,7 @@ from timetable.visualization.comparacao_excel import gerar_comparacao_excel
 
 RAIZ = Path(__file__).resolve().parents[1]
 INSTANCIA = RAIZ / "data/instances/VIX_20262.txt"
-REFERENCIA = RAIZ / "data/referencias/VIX_20262/referencia_ufes.csv"
+REFERENCIA = RAIZ / "data/pacotes_instancias/VIX_20262/referencia_ufes.csv"
 
 
 @pytest.fixture

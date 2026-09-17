@@ -94,7 +94,7 @@ Pilotos relevantes, campanhas, baselines e iniciais científicas continuam prese
 Limpeza autorizada em 12/09/2026: resultados anteriores de outputs foram reunidos
 em ZIP externo e conferidos por SHA-256 antes da remoção. Não restaurar pastas
 históricas implicitamente. Consultar `docs/ACERVO_RESULTADOS.md`. Entradas UFES ficam
-em `data/referencias/`; controle Toy em `tests/fixtures/regressao_toy_740/`.
+em `data/pacotes_instancias/`; controle Toy em `tests/fixtures/regressao_toy_740/`.
 Não editar fontes/planos congelados para atualizar caminhos; corrigir os consumidores.
 Construtivos citáveis novos usam `<campanha>/construtivos/<instancia>/melhor.json`
 e `construtivos/manifesto.json`. Apenas as iniciais de produção e seu manifesto são

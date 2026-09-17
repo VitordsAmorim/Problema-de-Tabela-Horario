@@ -3,8 +3,8 @@ Validação da instância VIX_20262 contra a grade praticada pela UFES em 2026/2
 
 Objetivo
 --------
-Garantir que a alocação real (``data/referencias/VIX_20262/referencia_ufes.csv``)
-seja uma
+Garantir que a alocação real
+(``data/pacotes_instancias/VIX_20262/referencia_ufes.csv``) seja uma
 solução VIÁVEL da instância gerada. Se não for, a instância está modelando
 restrições que a coordenação não impõe, e a grade real não serve de baseline.
 
@@ -42,7 +42,9 @@ sys.path.insert(0, str(RAIZ))
 from timetable.parsing.parser_ctt import load_ctt  # noqa: E402
 
 INSTANCIA = RAIZ / "data" / "instances" / "VIX_20262.txt"
-REFERENCIA = RAIZ / "data" / "referencias" / "VIX_20262" / "referencia_ufes.csv"
+REFERENCIA = (
+    RAIZ / "data" / "pacotes_instancias" / "VIX_20262" / "referencia_ufes.csv"
+)
 
 
 def carregar_referencia(caminho: Path) -> Dict[str, Set[Tuple[int, int]]]:

@@ -62,7 +62,7 @@ AUTOEXCLUIDOS = {
     # Area de DADOS. O campo "fonte" registra a procedencia do documento que
     # originou a oferta, e reescrever a procedencia e alterar rastreabilidade,
     # nao estilo. Mesmo principio que trata as instancias como somente leitura.
-    "data/referencias/VIX_20262/dados_derivados/oferta_di_20262.json",
+    "data/pacotes_instancias/VIX_20262/dados_derivados/oferta_di_20262.json",
 }
 
 # Trechos preservados na integra: o travessao faz parte do nome publicado da

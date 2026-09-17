@@ -20,18 +20,18 @@ INSTANCE_NAME = "VIX-2026-2"
 SEMESTER = "2026/2"
 SHEETS = {
     "CC": ROOT
-    / "data/referencias/VIX_20262/fontes_originais/grades/CC_Alocacao_Oferta_2026_2.xlsx",
+    / "data/pacotes_instancias/VIX_20262/fontes_originais/grades/CC_Alocacao_Oferta_2026_2.xlsx",
     "EC": ROOT
-    / "data/referencias/VIX_20262/fontes_originais/grades/EC_Alocacao_Oferta_2026_2.xlsx",
+    / "data/pacotes_instancias/VIX_20262/fontes_originais/grades/EC_Alocacao_Oferta_2026_2.xlsx",
 }
 PDF = (
     ROOT
-    / "data/referencias/VIX_20262/fontes_originais/ofertas_departamentos/INF_Oferta_2026_2.pdf"
+    / "data/pacotes_instancias/VIX_20262/fontes_originais/ofertas_departamentos/INF_Oferta_2026_2.pdf"
 )
-CACHE = ROOT / "data/referencias/VIX_20262/dados_derivados/oferta_di_20262.json"
-EXTERNAL = ROOT / "data/referencias/VIX_20262/dados_derivados/oferta_externa_20262.json"
+CACHE = ROOT / "data/pacotes_instancias/VIX_20262/dados_derivados/oferta_di_20262.json"
+EXTERNAL = ROOT / "data/pacotes_instancias/VIX_20262/dados_derivados/oferta_externa_20262.json"
 OUTPUT = ROOT / "data/instances/VIX_20262.txt"
-REFERENCE = ROOT / "data/referencias/VIX_20262/referencia_ufes.csv"
+REFERENCE = ROOT / "data/pacotes_instancias/VIX_20262/referencia_ufes.csv"
 
 DAYS, SLOTS, FIRST_HOUR = 5, 6, 7
 SHIFTS = [("Mat", 0, 2), ("Vesp", 3, 5)]

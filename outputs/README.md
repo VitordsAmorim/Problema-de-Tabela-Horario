@@ -20,7 +20,7 @@ Git, mas devem ser preservadas localmente e nos pacotes completos dos experiment
 Cada campanha mantém seu próprio manifesto, compartilhado entre suas rodadas; ele não
 deve ser apagado nem reescrito para aceitar alterações nas iniciais.
 
-Entradas institucionais ficam em `data/referencias/`; a referência Toy fica em
+Entradas institucionais ficam em `data/pacotes_instancias/`; a referência Toy fica em
 `tests/fixtures/regressao_toy_740/`. Não dependem dos resultados antigos.
 Não copiar o ZIP histórico sobre esta árvore nem usar as tabelas antigas como resultados
 da nova campanha. Preparação e próximos comandos: [experimentos](../docs/EXPERIMENTOS.md).

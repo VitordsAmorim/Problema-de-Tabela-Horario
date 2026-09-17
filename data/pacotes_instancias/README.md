@@ -1,8 +1,9 @@
-# Referências institucionais
+# Pacotes de construção das instâncias
 
-Cada subpasta `VIX_AAAAS` reúne a linhagem da instância homônima em
-`data/instances/`: fontes originais, dados derivados, manifesto de procedência,
-decisões de modelagem e a grade UFES projetada na malha do solver.
+Cada subpasta `VIX_AAAAS` reúne o pacote de construção e a linhagem da
+instância homônima em `data/instances/`: fontes originais, dados derivados,
+manifesto de procedência, decisões de modelagem e a grade UFES projetada na
+malha do solver.
 
 Esses arquivos são entradas institucionais, não resultados descartáveis do
 ALNS. Preservar seus bytes e hashes. Um documento original nunca deve ser
@@ -40,6 +41,22 @@ uma solução produzida pelo ALNS.
   composição dos perfis `EC_4A/B` e `EC_6A/B` aguarda confirmação da UFES.
 - `VIX_20262`: pacote operacional da oferta conjunta de CC e EC; validação
   estrutural aprovada.
+
+## Pendências de modelagem em aberto
+
+As duas pendências abaixo não correspondem a arquivos ausentes ou erros do
+validador. Elas surgem porque as grades colocam componentes distintos no mesmo
+horário sem identificar explicitamente quais grupos de alunos cursam cada
+componente:
+
+1. `VIX_20251`: confirmar a composição dos perfis sintéticos `EC_1A/B`,
+   `EC_2A/B`, `EC_4A/B` e `EC_6A/B`.
+2. `VIX_20252`: confirmar a composição dos perfis sintéticos `CC_3A/B`,
+   `EC_3A/B`, `EC_5A/B` e `EC_7A/B`.
+
+Até essa confirmação, as duas instâncias permanecem estruturalmente válidas,
+mas devem ser tratadas como preliminares e não congeladas para uma nova
+campanha experimental.
 
 Por orientação de professores da UFES, `Sala104`, `Sala108`, `Sala201`,
 `Sala204`, `Sala207` e `Sala208` têm capacidade 55 nas instâncias VIX novas.
