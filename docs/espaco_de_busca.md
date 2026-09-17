@@ -4,7 +4,8 @@
 > Dos 51 parâmetros
 > que o solver aceita em `PARAMETROS_ALNS`, **10 são sintonizados**.
 > O cenário `alns_proposto` preserva seus nove parâmetros históricos.
-> A descrição anterior está em `legacy/irace_antes_20260910/docs/espaco_de_busca.md`.
+> A descrição anterior pode ser consultada no histórico Git, no antigo caminho
+> `legacy/irace_antes_20260910/docs/espaco_de_busca.md`.
 
 ## 1. O que o irace sintoniza: 10 parâmetros
 

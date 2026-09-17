@@ -90,7 +90,7 @@ RESUMO = {
                    "11 operadores de reinserção (repair), como reinserem, com exemplo, "
                    "e qual soft minimizam."]),
         ("linha", ["Janelas v1/v2/v3",
-                   "Períodos vagos em produção; versões numeradas preservadas em legacy."]),
+                   "Períodos vagos em produção; versões numeradas no histórico Git."]),
         ("linha", ["Softs",
                    "As 6 restrições fracas (RFc1-RFc6), o que conta como violação e os "
                    "pesos por campus."]),
@@ -101,7 +101,7 @@ RESUMO = {
         ("linha", ["Operadores de reparo", "11"]),
         ("linha", ["Restrições fracas / softs (RFc1-6)", "6"]),
         ("linha", ["Variantes da soft de janelas",
-                   '1 ativa: periodos_vagos; v1/v2/v3 em legacy']),
+                   '1 ativa: periodos_vagos; v1/v2/v3 no histórico Git']),
         ("linha", ["Modos de seleção de operadores",
                    "3,    selecao_reativa (PADRÃO), roleta_pesos, uniforme"]),
         ("linha", ["Restrições fortes / hard (RFt1-8)",
@@ -440,7 +440,7 @@ JANELAS = {
         ("linha", ["v3", "janelas_professor_v3.py",
                    "Aulas isoladas no dia, isentando o dia de 1 aula",
                    "Como a v2, mas dia com exatamente 1 aula recebe 0",
-                   "Isento (penalidade 0)", "Histórica (legacy)"]),
+                   "Isento (penalidade 0)", "Histórica (Git)"]),
     ],
 }
 

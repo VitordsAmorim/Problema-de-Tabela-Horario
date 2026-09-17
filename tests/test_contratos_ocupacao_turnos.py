@@ -203,23 +203,15 @@ def test_certificado_continua_independente_de_indices_corrompidos():
     assert not ok and len(erros) == 1 and "RFt3" in erros[0]
 
 
-def test_nomes_descritivos_preservam_metricas_e_aliases_historicos():
-    from legacy.evaluation_janelas.janelas_professor_v3 import (
-        aulas_isoladas_professor, janelas_professor_v3,
-    )
-    from legacy.evaluation_janelas.janelas_professor import (
-        periodos_vagos_professor, janelas_professor,
-    )
+def test_periodos_vagos_entre_blocos_de_aulas_consecutivas():
+    from timetable.evaluation.periodos_vagos_professor import periodos_vagos_professor
 
-    assert aulas_isoladas_professor is janelas_professor_v3
-    assert periodos_vagos_professor is janelas_professor
     ctx = contexto({"A": Curso("A", 1, ["PA"], 4, 0, 20, "S")})
     sol = Solucao()
     for i, h in enumerate([0, 1, 4, 5]):
         inserir(ctx, sol, aula=i, h=h)
-    assert aulas_isoladas_professor(sol, {}, 2).penalidade == 0
     assert periodos_vagos_professor(sol, {}, 2).penalidade == 2
-    # Produção passou a contar os dois períodos vazios (2 e 3).
+    # Há dois períodos vazios (2 e 3), mesmo sem nenhuma aula isolada.
     assert ctx.avaliador.avaliar(sol).soft_penalidades["janelas_professor"] == 2
 
 

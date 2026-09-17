@@ -1,7 +1,8 @@
 # Modelo e algoritmo de produção
 
-Revisado em 12/09/2026. Descreve o fluxo atual; algoritmos em `legacy/` não são tratamentos
-ativos. Para execução, ver [Windows](EXECUCAO_WINDOWS.md); para sintonia,
+Revisado em 16/09/2026. Descreve o fluxo atual; os algoritmos históricos foram retirados
+da árvore ativa e podem ser consultados no histórico Git. Para execução, ver
+[Windows](EXECUCAO_WINDOWS.md); para sintonia,
 [espaço de busca](espaco_de_busca.md) e [experimentos](EXPERIMENTOS.md).
 
 ## Arquitetura

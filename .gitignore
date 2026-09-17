@@ -46,6 +46,8 @@ data/saidas_construtivo/
 *.xlsx
 *.xls
 *.pdf
+!data/referencias/**/*.xlsx
+!data/referencias/**/*.pdf
 *.aux
 *.log
 *.out
@@ -55,10 +57,17 @@ data/saidas_construtivo/
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+*.brf
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
 !IEEE-Transactions-LaTeX2/*.pdf
 !Artigo_Dissertacao/**/build/
 !Artigo_Dissertacao/**/*.pdf
 !docs/referencias/*.pdf
+Artigo_Dissertacao/**/build_validacao_*/
 IEEE-Transactions-LaTeX2/build/
 Template_SBPO2026_LaTeX_ptbr/build/
 config/experimento_tuned_*.toml
