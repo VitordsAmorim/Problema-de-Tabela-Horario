@@ -6,16 +6,16 @@ from types import SimpleNamespace
 
 import pytest
 
-from timetable.constraints.hard_checks import violacoes_hard
-from timetable.constraints.hard_preprocess import construir_cache_hard
-from timetable.domain.dominio import Timeslot, dominios, filtrar_dominio
-from timetable.domain.recursos import Recurso
-from timetable.domain.slots import Periodo
-from timetable.evaluation.atribuicao import custos_por_aula
-from timetable.evaluation.avaliador import Avaliador
-from timetable.evaluation.pesos import PENALIDADES
-from timetable.expansion.expandir_aulas import expandir_aulas
-from timetable.models.problema import (
+from timetable.problems.ufes.constraints.hard_checks import violacoes_hard
+from timetable.problems.ufes.constraints.hard_preprocess import construir_cache_hard
+from timetable.problems.ufes.domain.dominio import Timeslot, dominios, filtrar_dominio
+from timetable.problems.ufes.domain.recursos import Recurso
+from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.evaluation.atribuicao import custos_por_aula
+from timetable.problems.ufes.evaluation.avaliador import Avaliador
+from timetable.problems.ufes.evaluation.pesos import PENALIDADES
+from timetable.problems.ufes.expansion.expandir_aulas import expandir_aulas
+from timetable.problems.ufes.models.problema import (
     AulaFixa,
     Curso,
     Curriculo,
@@ -25,12 +25,12 @@ from timetable.models.problema import (
     Sala,
     Turno,
 )
-from timetable.solution.operacoes import alocar, desalocar
-from timetable.solution.solucao import Solucao
-from timetable.solver.construtivo import construir_solucao
-from timetable.solver.explosao import _slot_livre, tentar_explosao
-from timetable.solver.moves import tentar_swap_completo
-from timetable.solver.alns_destroy_ops import (
+from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from timetable.problems.ufes.solution.solucao import Solucao
+from timetable.solver.construtivos.ufes.construtivo import construir_solucao
+from timetable.solver.construtivos.ufes.explosao import _slot_livre, tentar_explosao
+from timetable.solver.alns.ufes.moves import tentar_swap_completo
+from timetable.solver.alns.ufes.destrutivos import (
     DESTROY_OPS_DISPONIVEIS,
     aplicar_destroy,
     _coletar_escalar,
@@ -359,7 +359,7 @@ def test_todos_destrutivos_preservam_fixas_e_indices(nome, ctx_toy, solucao_cons
 
 
 def test_prioridade_random_do_reparo_dois_estagios_embaralha(monkeypatch):
-    import timetable.solver.alns as modulo
+    import timetable.solver.alns.ufes.algoritmo as modulo
     ctx = contexto({c: Curso(c, 1, ["P"+c], 1, 1, 20, "S") for c in "ABC"})
     visitadas = []
     class Rng:

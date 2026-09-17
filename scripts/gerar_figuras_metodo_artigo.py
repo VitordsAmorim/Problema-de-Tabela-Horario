@@ -17,14 +17,14 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
 
-from timetable.domain.recursos import Recurso
-from timetable.domain.slots import Periodo
-from timetable.evaluation.avaliador import Avaliador
-from timetable.expansion.expandir_aulas import expandir_aulas
-from timetable.models.problema import AulaFixa, Curriculo, Curso, Problema, Sala, Turno
-from timetable.solution.fixacoes import vincular_professores_fixos
-from timetable.solution.operacoes import alocar, desalocar
-from timetable.solution.solucao import Solucao
+from timetable.problems.ufes.domain.recursos import Recurso
+from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.evaluation.avaliador import Avaliador
+from timetable.problems.ufes.expansion.expandir_aulas import expandir_aulas
+from timetable.problems.ufes.models.problema import AulaFixa, Curriculo, Curso, Problema, Sala, Turno
+from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
+from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from timetable.problems.ufes.solution.solucao import Solucao
 
 
 RAIZ = Path(__file__).resolve().parents[1]

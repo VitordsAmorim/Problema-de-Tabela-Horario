@@ -11,18 +11,18 @@ from pathlib import Path
 import pytest
 
 from tests.test_corretude import contexto, inserir, conferir_indices
-from timetable.constraints.hard_checks import violacoes_hard
-from timetable.domain.dominio import Timeslot
-from timetable.domain.recursos import Recurso
-from timetable.domain.slots import Periodo
-from timetable.evaluation.avaliador import Avaliador
-from timetable.expansion.expandir_aulas import expandir_aulas
-from timetable.models.problema import AulaFixa, Curso, Curriculo, Indisponibilidade, Turno
-from timetable.parsing.parser_ctt import load_ctt
-from timetable.solution.operacoes import alocar, desalocar
-from timetable.solution.solucao import Alocacao, Solucao
-from timetable.solver.alns import _custo_insercao_alns, _listar_candidatos_viaveis
-from timetable.solver.moves import tentar_swap_completo
+from timetable.problems.ufes.constraints.hard_checks import violacoes_hard
+from timetable.problems.ufes.domain.dominio import Timeslot
+from timetable.problems.ufes.domain.recursos import Recurso
+from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.evaluation.avaliador import Avaliador
+from timetable.problems.ufes.expansion.expandir_aulas import expandir_aulas
+from timetable.problems.ufes.models.problema import AulaFixa, Curso, Curriculo, Indisponibilidade, Turno
+from timetable.problems.ufes.parsing.parser_ctt import load_ctt
+from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
+from timetable.solver.alns.ufes.algoritmo import _custo_insercao_alns, _listar_candidatos_viaveis
+from timetable.solver.alns.ufes.moves import tentar_swap_completo
 
 
 HARDS = (

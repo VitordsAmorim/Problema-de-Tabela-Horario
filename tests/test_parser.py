@@ -26,7 +26,7 @@ def test_ha_instancias_no_repositorio():
     "caminho", INSTANCIAS, ids=lambda p: p.name
 )
 def test_parse_instancia(caminho):
-    from timetable.parsing.parser_ctt import load_ctt
+    from timetable.problems.ufes.parsing.parser_ctt import load_ctt
 
     problema = load_ctt(str(caminho))
 
@@ -56,8 +56,8 @@ def test_parse_instancia(caminho):
 
 def test_dominio_extraido_do_parser_e_reexportado():
     """O re-export de compatibilidade deve apontar para a MESMA classe."""
-    from timetable.models.problema import Problema as ProblemaModels
-    from timetable.parsing.parser_ctt import Problema as ProblemaParser
+    from timetable.problems.ufes.models.problema import Problema as ProblemaModels
+    from timetable.problems.ufes.parsing.parser_ctt import Problema as ProblemaParser
 
     assert ProblemaModels is ProblemaParser
 

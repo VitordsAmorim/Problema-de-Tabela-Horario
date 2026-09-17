@@ -6,18 +6,18 @@ import random
 import pytest
 
 from tests.test_corretude import contexto, inserir
-from timetable.evaluation.avaliador import Avaliador
-from timetable.evaluation.incremental import InsercaoIncremental
-from timetable.evaluation.atribuicao import custos_por_aula
-from timetable.evaluation.periodos_vagos_professor import periodos_vagos_professor
+from timetable.problems.ufes.evaluation.avaliador import Avaliador
+from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
+from timetable.problems.ufes.evaluation.atribuicao import custos_por_aula
+from timetable.problems.ufes.evaluation.periodos_vagos_professor import periodos_vagos_professor
 from timetable.experiments.artefatos import estado_solucao, comparar_estados
-from timetable.experiments.comparacao_referencia import detalhar_penalidades
-from timetable.models.problema import Curso, AulaFixa
-from timetable.solution.solucao import Solucao
-from timetable.solution.operacoes import alocar, desalocar
-from timetable.domain.recursos import Recurso
-from timetable.domain.slots import Periodo
-from timetable.solver.alns_destroy_ops import janelas_professor_destroy
+from timetable.problems.ufes.referencia_institucional import detalhar_penalidades
+from timetable.problems.ufes.models.problema import Curso, AulaFixa
+from timetable.problems.ufes.solution.solucao import Solucao
+from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from timetable.problems.ufes.domain.recursos import Recurso
+from timetable.problems.ufes.domain.slots import Periodo
+from timetable.solver.alns.ufes.destrutivos import janelas_professor_destroy
 
 
 def montar(horarios):

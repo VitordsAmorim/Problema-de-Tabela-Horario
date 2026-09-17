@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from timetable.solver.selecao.selecao_reativa import SelecaoReativa
+from timetable.solver.alns.selecao.selecao_reativa import SelecaoReativa
 
 
 def test_probabilidade_usa_segmento_e_nao_media_acumulada():
@@ -84,7 +84,7 @@ def test_json_do_solver_reproduz_ultima_janela_e_preserva_segmento_parcial(
     solucao_construtivo_toy
 ):
     import copy
-    from timetable.experiments.pipeline import montar_contexto
+    from timetable.problems.ufes.contexto import montar_contexto
     from tests.conftest import RAIZ
     from tests.test_solver_interface import rodar
     ctx = montar_contexto(RAIZ / "data/instances/toy_UFES.ctt")

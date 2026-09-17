@@ -4,12 +4,12 @@ import random
 
 import pytest
 
-from timetable.evaluation.incremental import InsercaoIncremental
-from timetable.experiments.pipeline import montar_contexto
-from timetable.solution.operacoes import desalocar
-from timetable.solver.alns import _repair_2stage, _listar_candidatos_viaveis
-from timetable.solver.alns import _ordenar_aulas_para_reparo
-from timetable.solver.reparos.soft import _repair_por_soft
+from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
+from timetable.problems.ufes.contexto import montar_contexto
+from timetable.problems.ufes.solution.operacoes import desalocar
+from timetable.solver.alns.ufes.algoritmo import _repair_2stage, _listar_candidatos_viaveis
+from timetable.solver.alns.ufes.algoritmo import _ordenar_aulas_para_reparo
+from timetable.solver.alns.ufes.reparos.soft import _repair_por_soft
 from tests.conftest import RAIZ
 
 

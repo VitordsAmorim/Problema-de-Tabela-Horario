@@ -11,7 +11,7 @@ from timetable.experiments.artefatos import carregar_inicial, sha256_arquivo
 from timetable.experiments.iniciais import (
     congelar_iniciais, preparar_conjunto, registrar_manifesto,
 )
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 from tests.conftest import INSTANCIA_TOY, RAIZ
 
 

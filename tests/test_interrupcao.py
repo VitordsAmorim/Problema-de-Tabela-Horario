@@ -8,7 +8,7 @@ import pytest
 from tests.test_corretude import contexto, inserir
 from tests.test_solver_interface import rodar
 from tests.test_pipeline_e2e import preparada
-from timetable.solution.solucao import Solucao
+from timetable.problems.ufes.solution.solucao import Solucao
 from timetable.experiments.runner import ExperimentConfig, run_instance
 
 
@@ -17,7 +17,7 @@ def interromper(**kwargs):
 
 
 def test_interrupcao_dentro_do_reparo_restaura_inicial(monkeypatch):
-    import timetable.solver.alns as modulo
+    import timetable.solver.alns.ufes.algoritmo as modulo
 
     ctx, sol = contexto(), Solucao()
     inserir(ctx, sol)
@@ -40,7 +40,7 @@ def test_interrupcao_apos_iteracao_conta_apenas_iteracoes_completas():
 
 
 def test_interrupcao_ao_copiar_nova_incumbente_nao_publica_avaliacao_de_outra_grade(monkeypatch):
-    import timetable.solver.alns as modulo
+    import timetable.solver.alns.ufes.algoritmo as modulo
 
     ctx, sol = contexto(), Solucao()
     deepcopy = copy.deepcopy
@@ -59,7 +59,7 @@ def test_interrupcao_ao_copiar_nova_incumbente_nao_publica_avaliacao_de_outra_gr
 
 
 def test_runner_salva_registro_interrompido(preparada, monkeypatch):
-    import timetable.solver.alns as modulo
+    import timetable.solver.alns.ufes.algoritmo as modulo
 
     raiz, base, _ = preparada
     monkeypatch.setattr(modulo, "_aplicar_repair", interromper)

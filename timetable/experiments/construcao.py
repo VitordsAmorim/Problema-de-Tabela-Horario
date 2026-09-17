@@ -14,8 +14,8 @@ from timetable.experiments.artefatos import (
     estado_solucao,
     sha256_arquivo,
 )
-from timetable.solver.config import PARAMETROS_EXPLOSAO
-from timetable.solver.construtivo import construir_solucao
+from timetable.solver.construtivos.ufes.config import PARAMETROS_EXPLOSAO
+from timetable.solver.construtivos.ufes.construtivo import construir_solucao
 
 CONSTRUTIVOS = ("guloso_restricao_mrv_lcv", "aleatorio", "fo_gulosa_cpp", "fo_elite")
 

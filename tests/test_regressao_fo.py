@@ -5,9 +5,9 @@ import random
 
 import pytest
 
-from timetable.solver.construtivo import construir_solucao
+from timetable.solver.construtivos.ufes.construtivo import construir_solucao
 from tests.test_solver_interface import rodar
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 from tests.conftest import INSTANCIA_TOY
 
 

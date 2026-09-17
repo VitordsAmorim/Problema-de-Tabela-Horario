@@ -29,12 +29,12 @@ sys.path.insert(0, str(RAIZ))
 from timetable.experiments.artefatos import carregar_inicial, escrever_json, sha256_arquivo
 from timetable.experiments.config_io import carregar_config_experimento
 from timetable.experiments.construcao import caminho_inicial
-from timetable.experiments.pipeline import montar_contexto
-from timetable.evaluation.pesos import carregar_perfil_pesos
+from timetable.problems.ufes.contexto import montar_contexto
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.experiments.campanha import execucao_campanha
 from timetable.experiments.fatorial import resumir_fatorial
-from timetable.solver.alns import DESTROY_OPERATOR_STATES, REPAIR_OPERATOR_STATES
+from timetable.solver.alns.ufes.algoritmo import DESTROY_OPERATOR_STATES, REPAIR_OPERATOR_STATES
 
 INSTANCIAS_TREINO = ["data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt"]
 INSTANCIAS_TESTE = ["data/instances/ALG_20241.txt", "data/instances/VIX_20241.txt"]

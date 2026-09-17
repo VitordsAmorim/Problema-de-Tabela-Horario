@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from timetable.evaluation.pesos import carregar_perfil_pesos, congelar_perfil_pesos
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos, congelar_perfil_pesos
 
 
 def main():

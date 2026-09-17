@@ -33,3 +33,18 @@ busca. Esta última não é resultado científico de um ALNS executado sobre VIX
 
 Campanhas, iniciais, planos e fontes congeladas permanecem imutáveis. Mover um
 arquivo científico não autoriza reescrever seus bytes ou atualizar seus manifestos.
+
+## Pacotes e equivalência
+
+O controle `migracao_ufes_pacotes/atual` confirmou igualdade dos estados completos,
+trajetórias, componentes da FO, quatro construções Toy e relatório institucional.
+Uma auditoria da AST confirmou lógica idêntica em 34 módulos após desconsiderar
+imports e docstrings. A suíte intermediária teve 651 aprovações, um skip e apenas
+um link documental quebrado pelo movimento, corrigido no mesmo lote.
+
+O leitor aceita a assinatura anterior somente quando a assinatura atual corresponde
+exatamente à versão certificada em `problems/ufes/compatibilidade.py`. Alterações
+futuras nas fontes assinadas invalidam essa equivalência. As assinaturas reais
+continuam diferentes e os registros antigos não são reescritos. Fontes assinadas
+usam LF também no checkout Windows. `experiments/pipeline.py` permanece como
+entrada mínima para os consumidores de snapshots antigos.

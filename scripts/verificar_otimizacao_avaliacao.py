@@ -20,9 +20,9 @@ sys.path.insert(0, str(RAIZ))
 from timetable.experiments.artefatos import (
     carregar_inicial_padrao, escrever_json, estado_solucao, restaurar_solucao, sha256_arquivo,
 )
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 from timetable.solver.base import SOLVERS
-from timetable.solver.config import PARAMETROS_ALNS
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
 
 
 def main():

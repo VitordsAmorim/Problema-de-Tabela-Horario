@@ -6,14 +6,14 @@ import random
 
 import pytest
 
-from timetable.experiments.pipeline import montar_contexto
-from timetable.solver.alns import alns_search
+from timetable.problems.ufes.contexto import montar_contexto
+from timetable.solver.alns.ufes.algoritmo import alns_search
 from timetable.solver.base import SOLVERS
-from timetable.solver.config import PARAMETROS_ALNS
-from timetable.solution.operacoes import desalocar
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+from timetable.problems.ufes.solution.operacoes import desalocar
 from tests.conftest import INSTANCIA_TOY
 from tests.test_corretude import contexto, inserir
-from timetable.solution.solucao import Solucao
+from timetable.problems.ufes.solution.solucao import Solucao
 
 
 def params(**overrides):
@@ -62,7 +62,7 @@ def test_producao_aceita_apenas_selecao_reativa(modo):
 
 
 def test_incumbente_admissivel_sobrevive_a_candidata_parcial_barata(monkeypatch):
-    import timetable.solver.alns as modulo
+    import timetable.solver.alns.ufes.algoritmo as modulo
 
     ctx = contexto()
     sol = Solucao()
@@ -84,15 +84,15 @@ def test_incumbente_admissivel_sobrevive_a_candidata_parcial_barata(monkeypatch)
 
 
 def test_candidata_com_conflito_duro_e_rejeitada(monkeypatch):
-    import timetable.solver.alns as modulo
+    import timetable.solver.alns.ufes.algoritmo as modulo
 
     ctx, sol = contexto(), Solucao()
     inserir(ctx, sol)
     inicial = copy.deepcopy(sol)
 
     def corromper(**kwargs):
-        from timetable.solution.solucao import Alocacao
-        from timetable.domain.slots import Periodo
+        from timetable.problems.ufes.solution.solucao import Alocacao
+        from timetable.problems.ufes.domain.slots import Periodo
 
         atual = kwargs["sol"].alocacoes["A#1"]
         kwargs["sol"].alocacoes["A#1"] = Alocacao(Periodo(99, 99), atual.recurso, atual.professor)

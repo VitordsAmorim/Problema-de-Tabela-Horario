@@ -8,7 +8,7 @@ import pytest
 
 from timetable.experiments.artefatos import carregar_inicial, comparar_estados, restaurar_solucao
 from timetable.experiments.construcao import CONSTRUTIVOS, caminho_inicial
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from tests.conftest import INSTANCIA_TOY
 

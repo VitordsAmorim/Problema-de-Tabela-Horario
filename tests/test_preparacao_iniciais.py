@@ -8,7 +8,7 @@ import pytest
 from scripts import verificar_iniciais_preparacao as preparacao
 from timetable import cli
 from timetable.experiments.construcao import CONSTRUTIVOS, preparar_construtivos
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 from tests.conftest import INSTANCIA_TOY
 
 

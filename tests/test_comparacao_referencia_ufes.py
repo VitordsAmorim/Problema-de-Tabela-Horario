@@ -1,11 +1,11 @@
 from pathlib import Path
 
-from timetable.experiments.comparacao_referencia import (
+from timetable.problems.ufes.referencia_institucional import (
     COMPONENTES,
     construir_solucao_referencia,
     detalhar_penalidades,
 )
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 
 
 RAIZ = Path(__file__).resolve().parents[1]

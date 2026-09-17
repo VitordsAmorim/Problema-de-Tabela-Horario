@@ -5,17 +5,17 @@ import random
 
 import pytest
 
-from timetable.evaluation.incremental import InsercaoIncremental
-from timetable.experiments.pipeline import montar_contexto
-from timetable.solution.operacoes import alocar, desalocar
-from timetable.solution.solucao import Alocacao, Solucao
-from timetable.solver.alns import _listar_candidatos_viaveis
+from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
+from timetable.problems.ufes.contexto import montar_contexto
+from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
+from timetable.solver.alns.ufes.algoritmo import _listar_candidatos_viaveis
 from tests.conftest import RAIZ
 from tests.test_solver_interface import rodar
 from tests.test_corretude import contexto, inserir
-from timetable.models.problema import Curso, Curriculo, Turno
-from timetable.domain.slots import Periodo
-from timetable.domain.recursos import Recurso
+from timetable.problems.ufes.models.problema import Curso, Curriculo, Turno
+from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.domain.recursos import Recurso
 
 
 @pytest.mark.parametrize(

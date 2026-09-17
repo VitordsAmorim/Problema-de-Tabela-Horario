@@ -6,14 +6,14 @@ from pathlib import Path
 
 import pytest
 
-from timetable.evaluation.pesos import (
+from timetable.problems.ufes.evaluation.pesos import (
     carregar_perfil_pesos,
     congelar_perfil_pesos,
     validar_pesos,
 )
-from timetable.evaluation.f_objetivo import combinar_softs
-from timetable.experiments.pipeline import montar_contexto
-from timetable.parsing.parser_ctt import load_ctt
+from timetable.problems.ufes.evaluation.f_objetivo import combinar_softs
+from timetable.problems.ufes.contexto import montar_contexto
+from timetable.problems.ufes.parsing.parser_ctt import load_ctt
 from tests.conftest import RAIZ, INSTANCIA_TOY
 
 APROVADOS = {
@@ -69,7 +69,7 @@ def test_zero_explicito_permitido_mas_dicionario_vazio_nao():
 
 
 def test_reponderacao_manual_da_grade_vix_20232_e_1060():
-    from timetable.evaluation.components import SoftResult
+    from timetable.problems.ufes.evaluation.components import SoftResult
 
     # Penalidades brutas da inicial histórica: não é uma nova busca.
     brutas = {

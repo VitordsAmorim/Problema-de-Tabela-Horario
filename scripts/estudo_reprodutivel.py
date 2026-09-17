@@ -29,8 +29,8 @@ sys.path.insert(0, str(RAIZ))
 from timetable.experiments.artefatos import escrever_json, sha256_arquivo
 from timetable.experiments.config_io import carregar_config_experimento
 from timetable.experiments.construcao import CONSTRUTIVOS, preparar_construtivos
-from timetable.experiments.pipeline import montar_contexto
-from timetable.evaluation.pesos import carregar_perfil_pesos
+from timetable.problems.ufes.contexto import montar_contexto
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.experiments.campanha import execucao_campanha
 

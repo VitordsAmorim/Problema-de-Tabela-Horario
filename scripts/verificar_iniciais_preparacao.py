@@ -17,7 +17,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 from timetable.experiments.artefatos import carregar_inicial
 from timetable.experiments.construcao import CONSTRUTIVOS
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 
 
 def conferir_dependencias() -> None:

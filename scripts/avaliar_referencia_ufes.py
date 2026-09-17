@@ -11,11 +11,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from timetable.experiments.artefatos import escrever_json  # noqa: E402
-from timetable.experiments.comparacao_referencia import (  # noqa: E402
+from timetable.problems.ufes.referencia_institucional import (  # noqa: E402
     localizar_resultado_alns,
     montar_relatorio,
 )
-from timetable.experiments.pipeline import montar_contexto  # noqa: E402
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.visualization.comparacao_excel import gerar_comparacao_excel  # noqa: E402
 
 

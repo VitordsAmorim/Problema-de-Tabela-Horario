@@ -20,11 +20,11 @@ sys.path.insert(0, str(ROOT))
 from timetable.experiments.artefatos import (  # noqa: E402
     assinatura_modelo, escrever_json, estado_solucao,
 )
-from timetable.experiments.comparacao_referencia import (  # noqa: E402
+from timetable.problems.ufes.referencia_institucional import (  # noqa: E402
     construir_solucao_referencia, montar_relatorio,
 )
 from timetable.experiments.construcao import preparar_construtivos  # noqa: E402
-from timetable.experiments.pipeline import montar_contexto  # noqa: E402
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
 from timetable.visualization.comparacao_excel import gerar_comparacao_excel  # noqa: E402
 
@@ -105,7 +105,7 @@ def main() -> int:
     parser.add_argument("--saida", required=True, type=Path)
     parser.add_argument("--referencia", type=Path)
     args = parser.parse_args()
-    resultado = controles(args.saida)
+    resultado = json.loads(json.dumps(controles(args.saida)))
     if args.referencia:
         anterior = json.loads((args.referencia / "controle.json").read_bytes())
         for campo in ("execucoes", "construcao", "institucional", "python", "pythonhashseed"):

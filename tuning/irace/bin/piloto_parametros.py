@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from timetable.experiments.artefatos import (
     carregar_inicial, diretorio_iniciais_padrao, escrever_json, sha256_arquivo,
 )
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 from timetable.experiments.protocolo_irace import (
     carregar_protocolo, conferir_ambiente, parametros_protocolo,
 )
@@ -166,7 +166,7 @@ def validar_plano(destino: Path) -> dict:
 
 
 def worker(destino: Path, indice: int) -> int:
-    from timetable.evaluation.pesos import carregar_perfil_pesos
+    from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
     from timetable.experiments.runner import ExperimentConfig, run_instance
 
     plano = json.loads((destino / "plano.json").read_text(encoding="utf-8"))

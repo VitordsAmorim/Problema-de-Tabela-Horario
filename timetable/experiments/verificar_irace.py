@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 from timetable.experiments.armazenamento import area_teste
-from timetable.evaluation.pesos import congelar_perfil_pesos
+from timetable.problems.ufes.evaluation.pesos import congelar_perfil_pesos
 
 
 def main(argv=None):

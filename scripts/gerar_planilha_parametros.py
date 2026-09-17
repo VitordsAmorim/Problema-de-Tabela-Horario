@@ -61,8 +61,8 @@ from openpyxl import Workbook  # noqa: E402
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side  # noqa: E402
 from openpyxl.utils import get_column_letter  # noqa: E402
 
-from timetable.solver.alns import alns_search  # noqa: E402
-from timetable.solver.config import PARAMETROS_ALNS  # noqa: E402
+from timetable.solver.alns.ufes.algoritmo import alns_search  # noqa: E402
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
 
 CENARIO = RAIZ / "tuning" / "irace" / "scenarios" / "alns_reativo_740"
 P_PARAMETERS = CENARIO / "parameters.txt"

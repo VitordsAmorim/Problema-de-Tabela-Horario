@@ -5,18 +5,18 @@ import random
 
 import pytest
 
-from timetable.constraints.hard_checks import violacoes_hard
-from timetable.domain.recursos import Recurso
-from timetable.domain.slots import Periodo
-from timetable.evaluation.incremental import InsercaoIncremental
+from timetable.problems.ufes.constraints.hard_checks import violacoes_hard
+from timetable.problems.ufes.domain.recursos import Recurso
+from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
 from timetable.experiments.artefatos import estado_solucao, restaurar_solucao
-from timetable.models.problema import AulaFixa, Curso, Indisponibilidade
-from timetable.solution.fixacoes import vincular_professores_fixos
-from timetable.solution.operacoes import alocar, desalocar
-from timetable.solution.solucao import Alocacao, Solucao
-from timetable.solver.alns import REPAIR_OPERATOR_STATES, _aplicar_repair
-from timetable.solver.alns_destroy_ops import DESTROY_OPS_DISPONIVEIS, _remover_ids, aplicar_destroy
-from timetable.solver.moves import tentar_swap_completo
+from timetable.problems.ufes.models.problema import AulaFixa, Curso, Indisponibilidade
+from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
+from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
+from timetable.solver.alns.ufes.algoritmo import REPAIR_OPERATOR_STATES, _aplicar_repair
+from timetable.solver.alns.ufes.destrutivos import DESTROY_OPS_DISPONIVEIS, _remover_ids, aplicar_destroy
+from timetable.solver.alns.ufes.moves import tentar_swap_completo
 from tests.test_corretude import contexto, inserir, conferir_indices
 from tests.test_solver_interface import rodar
 

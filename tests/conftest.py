@@ -28,7 +28,7 @@ INSTANCIA_TOY = DIR_INSTANCIAS / "toy_UFES.ctt"
 @pytest.fixture(scope="session")
 def ctx_toy():
     """Pipeline montado sobre a toy_UFES: problema, aulas, domínios, cache, avaliador."""
-    from timetable.experiments.pipeline import montar_contexto
+    from timetable.problems.ufes.contexto import montar_contexto
     ctx = montar_contexto(INSTANCIA_TOY)
     return {"problema": ctx.problema, "aulas": ctx.aulas, "doms": ctx.doms,
             "cache": ctx.cache, "avaliador": ctx.avaliador}
@@ -38,7 +38,7 @@ def ctx_toy():
 @pytest.fixture()
 def solucao_construtivo_toy(ctx_toy):
     """Solução do construtivo guloso MRV/LCV com seed fixa (7)."""
-    from timetable.solver.construtivo import (
+    from timetable.solver.construtivos.ufes.construtivo import (
         construir_solucao_guloso_restricao_mrv_lcv,
     )
 

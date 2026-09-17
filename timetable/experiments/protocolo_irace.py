@@ -7,7 +7,7 @@ from pathlib import Path
 import platform
 import tomllib
 
-from timetable.solver.config import PARAMETROS_ALNS
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
 
 
 def carregar_protocolo(caminho: Path | str) -> dict:

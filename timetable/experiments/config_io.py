@@ -25,10 +25,11 @@ Ordem de precedencia final (aplicada pelo ``cli.py``):
 from __future__ import annotations
 
 import copy
+from timetable.core.caminhos import caminho_projeto
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from timetable.solver.config import (
+from timetable.solver.alns.ufes.config import (
     PARAMETROS_ALNS,
 )
 
@@ -141,7 +142,7 @@ def carregar_config_experimento(caminho: Optional[Path]) -> Dict[str, Any]:
     """
     bruto: Dict[str, Any] = {}
     if caminho is not None:
-        caminho = Path(caminho)
+        caminho = caminho_projeto(caminho)
         if not caminho.exists():
             raise FileNotFoundError(f"Arquivo de configuracao nao encontrado: {caminho}")
         bruto = _carregar_toml(caminho)

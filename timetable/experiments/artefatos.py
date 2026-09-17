@@ -7,11 +7,11 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from timetable.domain.recursos import Recurso
-from timetable.domain.slots import Periodo
-from timetable.solution.operacoes import alocar
-from timetable.solution.solucao import Solucao
-from timetable.solution.fixacoes import vincular_professores_fixos
+from timetable.problems.ufes.domain.recursos import Recurso
+from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.solution.operacoes import alocar
+from timetable.problems.ufes.solution.solucao import Solucao
+from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.utils.solution_serializer import serializar_solucao
 
 VERSAO_FORMATO = 1
@@ -34,15 +34,25 @@ def assinatura_modelo():
         "evaluation",
         "solution",
     ):
-        paths.extend((raiz / pasta).glob("*.py"))
+        paths.extend((raiz / "problems/ufes" / pasta).glob("*.py"))
     paths.extend(
-        raiz / "solver" / nome for nome in ("construtivo.py", "candidatos.py", "explosao.py")
+        raiz / "solver/construtivos/ufes" / nome for nome in ("construtivo.py", "candidatos.py", "explosao.py")
     )
+    paths.extend((raiz / "core").glob("*.py"))
+    paths.append(raiz / "solver/construtivos/ufes/config.py")
     digest = hashlib.sha256()
     for path in sorted(paths):
         digest.update(path.relative_to(raiz).as_posix().encode())
         digest.update(path.read_bytes())
     return digest.hexdigest()
+
+
+def assinatura_modelo_compativel(assinatura: str | None) -> bool:
+    """Aceita somente a versão atual ou a equivalência exata validada na migração."""
+    from timetable.problems.ufes.compatibilidade import MODELO_ANTES, MODELO_REORGANIZADO
+
+    atual = assinatura_modelo()
+    return assinatura == atual or (atual == MODELO_REORGANIZADO and assinatura == MODELO_ANTES)
 
 
 def estado_solucao(sol, ctx):
@@ -130,7 +140,7 @@ def carregar_inicial(path, caminho_instancia, ctx, *, seed_esperada=None, sha256
         raise ValueError("Formato de solução inicial incompatível; gere novamente os construtivos.")
     if payload.get("instancia_sha256") != sha256_arquivo(caminho_instancia):
         raise ValueError("A instância mudou; gere novamente os construtivos.")
-    if payload.get("modelo_sha256") != assinatura_modelo():
+    if not assinatura_modelo_compativel(payload.get("modelo_sha256")):
         raise ValueError(
             "O código de construção/validação/FO mudou; gere novamente os construtivos."
         )

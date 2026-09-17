@@ -1,5 +1,5 @@
 from __future__ import annotations
-from timetable.solution.solucao import Solucao
+from timetable.problems.ufes.solution.solucao import Solucao
 
 import pandas as pd
 

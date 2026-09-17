@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from timetable.core.caminhos import caminho_projeto
 from pathlib import Path
 
 from timetable.experiments.config_io import carregar_config_experimento
@@ -90,7 +91,7 @@ def main(argv=None):
                     else config["execucao"]["seed_construcao"])
     area = (area_preservada(RAIZ_SAIDAS, args.preservar) if args.preservar
             else area_teste(RAIZ_SAIDAS, categoria))
-    from timetable.evaluation.pesos import carregar_perfil_pesos
+    from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
     with area as destino:
         # Construção de teste nunca sobrescreve a inicial indicada pelo TOML de produção.
         if etapa == "construir" and not args.dir_construtivos:
@@ -98,14 +99,14 @@ def main(argv=None):
         if etapa == "alns" and args.preservar:
             from timetable.experiments.iniciais import congelar_iniciais
 
-            entradas = [Path(p) if Path(p).is_absolute() else raiz / p for p in paths]
+            entradas = [caminho_projeto(p) for p in paths]
             fontes = {p: args.solucao_inicial or dir_iniciais / p.stem / "melhor.json"
                       for p in entradas}
             dir_iniciais = destino / "construtivos"
             congelar_iniciais(fontes, dir_iniciais, seed_esperada=seed_inicial)
         run_id = gerar_run_id(args.seed) if args.preservar else "ultimo"
         for path in paths:
-            instancia = Path(path)
+            instancia = caminho_projeto(path)
             if not instancia.is_absolute():
                 instancia = raiz / instancia
             inicial_teste = (RAIZ_SAIDAS / "outputs/testes/construtivo/atual/iniciais"

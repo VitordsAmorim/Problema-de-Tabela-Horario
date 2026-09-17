@@ -72,7 +72,7 @@ if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
 from timetable.experiments.config_io import DEFAULTS  # noqa: E402
-from timetable.solver.config import PARAMETROS_ALNS  # noqa: E402
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
 
 _TABELA_TOML = {
     "alns_proposto": "parametros.alns",

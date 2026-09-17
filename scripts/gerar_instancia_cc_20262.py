@@ -50,7 +50,7 @@ ROOMS = [
 ]
 LABS = [("LabGrad1", 45), ("LabGrad3", 40), ("LabGrad2", 30), ("LabGrad4", 45)]
 
-from timetable.evaluation.pesos import carregar_perfil_pesos  # noqa: E402
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos  # noqa: E402
 
 _profile = carregar_perfil_pesos()
 _names = [

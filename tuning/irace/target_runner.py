@@ -10,8 +10,8 @@ Este script e o unico ponto de acoplamento entre o irace e o codigo do
 solver. Ele NAO modifica nada do pacote ``timetable``: apenas reusa as
 portas publicas ja existentes:
 
-    timetable.experiments.pipeline.montar_contexto   (parsing -> avaliador)
-    timetable.solver.construtivo.construir_solucao   (solucao inicial)
+    timetable.problems.ufes.contexto.montar_contexto   (parsing -> avaliador)
+    timetable.solver.construtivos.ufes.construtivo.construir_solucao   (solucao inicial)
     timetable.solver.base.SOLVERS                    (adaptador uniforme)
 
 Contrato do irace (targetRunner)
@@ -61,14 +61,14 @@ _RAIZ = Path(__file__).resolve().parents[2]
 if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
-from timetable.experiments.pipeline import montar_contexto  # noqa: E402
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.experiments.armazenamento import area_teste  # noqa: E402
 from timetable.solver.base import SOLVERS  # noqa: E402
-from timetable.solver.config import (  # noqa: E402
+from timetable.solver.alns.ufes.config import (  # noqa: E402
     PARAMETROS_ALNS,
 )
-from timetable.solver.alns import REPAIR_OPERATOR_STATES  # noqa: E402
-from timetable.solver.alns_destroy_ops import DESTROY_OPS_DISPONIVEIS  # noqa: E402
+from timetable.solver.alns.ufes.algoritmo import REPAIR_OPERATOR_STATES  # noqa: E402
+from timetable.solver.alns.ufes.destrutivos import DESTROY_OPS_DISPONIVEIS  # noqa: E402
 
 
 def _registrar_aviso(nome: str, texto: str, *, acumular: bool = False) -> None:
@@ -387,7 +387,7 @@ def main(argv: list[str]) -> int:
     t0 = time.perf_counter()
 
     rng = random.Random(args.seed)
-    from timetable.evaluation.pesos import carregar_perfil_pesos
+    from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
     perfil = carregar_perfil_pesos(os.environ.get("TT_IRACE_PESOS_SOFT"))
     hash_esperado = os.environ.get("TT_IRACE_PESOS_SHA256")
     if hash_esperado and perfil["sha256"] != hash_esperado:

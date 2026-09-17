@@ -39,7 +39,7 @@ from typing import Dict, List, Set, Tuple
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 
-from timetable.parsing.parser_ctt import load_ctt  # noqa: E402
+from timetable.problems.ufes.parsing.parser_ctt import load_ctt  # noqa: E402
 
 INSTANCIA = RAIZ / "data" / "instances" / "VIX_20262.txt"
 REFERENCIA = (

@@ -20,9 +20,10 @@ from timetable.experiments.artefatos import (
     sha256_arquivo,
 )
 from timetable.experiments.construcao import caminho_inicial, preparar_construtivos
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 from timetable.solver.base import SOLVERS
-from timetable.solver.config import PARAMETROS_ALNS, PARAMETROS_EXPLOSAO
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+from timetable.solver.construtivos.ufes.config import PARAMETROS_EXPLOSAO
 from timetable.utils.config_snapshot import criar_config_snapshot
 
 

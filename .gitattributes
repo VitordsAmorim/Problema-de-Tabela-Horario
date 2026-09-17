@@ -57,3 +57,8 @@ outputs/results/** -text
 *.ctt binary
 data/pacotes_instancias/**/*.csv -text
 tests/fixtures/regressao_toy_740/referencia.json -text
+
+# Assinaturas da reorganizacao usam os mesmos bytes em Windows e Linux.
+timetable/problems/ufes/**/*.py text eol=lf
+timetable/solver/construtivos/ufes/*.py text eol=lf
+timetable/core/*.py text eol=lf

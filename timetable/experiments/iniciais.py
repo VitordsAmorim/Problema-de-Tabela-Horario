@@ -64,7 +64,7 @@ def congelar_iniciais(fontes: dict[Path, Path], destino: Path,
                      *, seed_esperada: int | None = None) -> dict:
     """Valida todas as origens e copia uma vez, antes de qualquer rodada ALNS."""
     from timetable.experiments.artefatos import carregar_inicial
-    from timetable.experiments.pipeline import montar_contexto
+    from timetable.problems.ufes.contexto import montar_contexto
 
     copias = {}
     for instancia, fonte in fontes.items():
@@ -94,7 +94,7 @@ def preparar_conjunto(destino: Path, origem: Path | None = None) -> dict:
     """Prepara uma vez; rodadas seguintes exigem exatamente o mesmo conjunto."""
     from timetable.experiments.artefatos import carregar_inicial, diretorio_iniciais_padrao
     from timetable.experiments.config_io import carregar_config_experimento
-    from timetable.experiments.pipeline import montar_contexto
+    from timetable.problems.ufes.contexto import montar_contexto
 
     raiz = Path(__file__).resolve().parents[2]
     config = carregar_config_experimento(raiz / "config/experimento.toml")

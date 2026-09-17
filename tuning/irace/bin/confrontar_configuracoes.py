@@ -241,9 +241,9 @@ def worker(nome: str, seed: int, instancia: str, iters: int, config_file: str) -
     sys.path.insert(0, str(_RAIZ))
     os.chdir(_RAIZ)
 
-    from timetable.experiments.pipeline import montar_contexto
+    from timetable.problems.ufes.contexto import montar_contexto
     from timetable.solver.base import SOLVERS
-    from timetable.solver.config import PARAMETROS_ALNS
+    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
 
     configs = json.loads(Path(config_file).read_text(encoding="utf-8"))
     if nome not in configs:

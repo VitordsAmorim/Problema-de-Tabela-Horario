@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from tests.test_restricoes_contratos import ENTRADA_MINIMA
-from timetable.parsing.parser_ctt import load_ctt
+from timetable.problems.ufes.parsing.parser_ctt import load_ctt
 
 
 @pytest.mark.parametrize(

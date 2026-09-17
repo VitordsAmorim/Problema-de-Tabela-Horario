@@ -229,9 +229,9 @@ def worker(config: str, seed: int, instancia: str, iters: int,
     os.chdir(_RAIZ)
     import random
 
-    from timetable.experiments.pipeline import montar_contexto
+    from timetable.problems.ufes.contexto import montar_contexto
     from timetable.solver.base import SOLVERS
-    from timetable.solver.config import PARAMETROS_ALNS
+    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
 
     # As configuracoes vem do arquivo quando o modo e amostrado. O worker roda em
     # OUTRO PROCESSO, entao ele nao enxerga o sorteio feito no pai: passar o

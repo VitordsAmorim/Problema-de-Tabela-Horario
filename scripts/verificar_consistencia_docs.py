@@ -60,7 +60,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from timetable.solver.config import PARAMETROS_ALNS  # noqa: E402
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
 
 try:                                  # 3.11+
     import tomllib as _toml

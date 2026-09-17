@@ -10,11 +10,11 @@ from PIL import Image
 
 from scripts.avaliar_referencia_ufes import main
 from timetable.experiments.artefatos import assinatura_modelo, estado_solucao, sha256_arquivo
-from timetable.experiments.comparacao_referencia import (
+from timetable.problems.ufes.referencia_institucional import (
     construir_solucao_referencia,
     montar_relatorio,
 )
-from timetable.experiments.pipeline import montar_contexto
+from timetable.problems.ufes.contexto import montar_contexto
 from timetable.visualization.comparacao_excel import gerar_comparacao_excel
 
 RAIZ = Path(__file__).resolve().parents[1]

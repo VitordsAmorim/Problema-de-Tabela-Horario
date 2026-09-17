@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
 
-from timetable.evaluation.pesos import carregar_perfil_pesos
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.artefatos import escrever_json, sha256_arquivo
 from timetable.experiments.campanha import execucao_campanha
 from timetable.experiments.fechamento import conferir_pacote, fechar_campanha, validar

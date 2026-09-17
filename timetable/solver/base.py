@@ -4,20 +4,10 @@ from __future__ import annotations
 
 import inspect
 import random
-from dataclasses import dataclass
-from typing import Any
 
-from timetable.solver.alns import alns_search
+from timetable.core.resultado import ResultadoSolver
 
-
-@dataclass
-class ResultadoSolver:
-    nome_solver: str
-    avaliacao_final: Any
-    avaliacao_best: Any
-    solucao_best: Any
-    iteracoes: int
-    resultado_bruto: Any
+from timetable.solver.alns.ufes.algoritmo import alns_search
 
 
 def _filtrar_params(func, params):

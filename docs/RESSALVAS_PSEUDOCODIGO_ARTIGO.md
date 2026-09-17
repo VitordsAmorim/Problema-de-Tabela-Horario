@@ -9,7 +9,7 @@ Não constituem uma auditoria completa do artigo.
 - Artigo editável: [tabela_horario.tex](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex).
 - PDF atualizado: [tabela_horario.pdf](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.pdf).
 - Referência: [pseudocodigo_selecao_reativa.pdf](../Artigo_Dissertacao/pseudocodigos/pseudocodigo_selecao_reativa.pdf), Algoritmo 1, página 2.
-- Implementação consultada: [alns.py](../timetable/solver/alns.py).
+- Implementação consultada: [alns.py](../timetable/solver/alns/ufes/algoritmo.py).
 
 A substituição preservou a lógica das 30 linhas do pseudocódigo de referência,
 adaptando sua apresentação ao formato do artigo. O comentário que remetia às

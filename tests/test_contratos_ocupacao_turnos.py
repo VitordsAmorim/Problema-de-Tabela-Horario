@@ -7,17 +7,17 @@ import pytest
 
 from tests.test_corretude import contexto, conferir_indices, inserir
 from tests.test_restricoes_contratos import ENTRADA_MINIMA, caso_hard
-from timetable.constraints.hard_checks import pode_alocar
-from timetable.domain.recursos import Recurso
-from timetable.domain.slots import Periodo
-from timetable.evaluation.estabilidade_horario import estabilidade_horario
-from timetable.evaluation.incremental import InsercaoIncremental
-from timetable.evaluation.sobrecarga_professor import _identificar_turnos
-from timetable.models.problema import Curso, Curriculo, Turno
-from timetable.parsing.parser_ctt import load_ctt
-from timetable.parsing.validacao import validar_instancia
-from timetable.solution.operacoes import alocar, desalocar
-from timetable.solution.solucao import Alocacao, Solucao
+from timetable.problems.ufes.constraints.hard_checks import pode_alocar
+from timetable.problems.ufes.domain.recursos import Recurso
+from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.evaluation.estabilidade_horario import estabilidade_horario
+from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
+from timetable.problems.ufes.evaluation.sobrecarga_professor import _identificar_turnos
+from timetable.problems.ufes.models.problema import Curso, Curriculo, Turno
+from timetable.problems.ufes.parsing.parser_ctt import load_ctt
+from timetable.problems.ufes.parsing.validacao import validar_instancia
+from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
 
 
 @pytest.mark.parametrize("faixas,erro", [
@@ -204,7 +204,7 @@ def test_certificado_continua_independente_de_indices_corrompidos():
 
 
 def test_periodos_vagos_entre_blocos_de_aulas_consecutivas():
-    from timetable.evaluation.periodos_vagos_professor import periodos_vagos_professor
+    from timetable.problems.ufes.evaluation.periodos_vagos_professor import periodos_vagos_professor
 
     ctx = contexto({"A": Curso("A", 1, ["PA"], 4, 0, 20, "S")})
     sol = Solucao()

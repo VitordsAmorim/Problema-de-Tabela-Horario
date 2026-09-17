@@ -65,9 +65,9 @@ VARIANTE_JANELAS = "periodos_vagos"
 
 def _worker(instancia: str, tempo_max_s: float, seed: int) -> int:
     """Roda UMA avaliacao e devolve o numero de iteracoes executadas."""
-    from timetable.experiments.pipeline import montar_contexto
+    from timetable.problems.ufes.contexto import montar_contexto
     from timetable.solver.base import SOLVERS
-    from timetable.solver.config import PARAMETROS_ALNS
+    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
 
     params = dict(PARAMETROS_ALNS)
     params["tempo_max_s"] = tempo_max_s

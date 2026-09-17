@@ -14,7 +14,7 @@ from typing import Any
 import xlsxwriter
 from openpyxl import load_workbook
 
-from timetable.experiments.comparacao_referencia import COMPONENTES
+from timetable.problems.ufes.referencia_institucional import COMPONENTES
 
 AZUL = "#17365D"
 CLARO = "#D9EAF7"

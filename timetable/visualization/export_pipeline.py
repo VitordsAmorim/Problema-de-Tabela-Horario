@@ -13,8 +13,8 @@ from timetable.visualization.grade import (
     construir_grade_professor,
     construir_grade_recurso,
 )
-from timetable.models.aula import Aula
-from timetable.models.problema import Problema
+from timetable.problems.ufes.models.aula import Aula
+from timetable.problems.ufes.models.problema import Problema
 
 # ---------------------------------------------------------------------------
 # Paleta de cores (mesma do PDF): mapeada para fills do openpyxl
