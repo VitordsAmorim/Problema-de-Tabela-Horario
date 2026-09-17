@@ -1,190 +1,102 @@
-# Tabela-horário universitária — UFES
+# Tabela-horário universitária — UFES e ITC-2007
 
-Projeto de dissertação de mestrado sobre geração de horários universitários com
-**ALNS e seleção reativa**. O algoritmo parte de uma solução construída e salva,
-preserva a melhor solução factível e registra os resultados para análise.
-O **irace** realiza a sintonia de dez parâmetros do ALNS.
+Projeto de dissertação de mestrado da UFES. A implementação atual resolve o problema
+UFES com quatro construtivos e ALNS com seleção reativa. Também avalia a grade
+institucional projetada com a mesma função objetivo e exporta a comparação em Excel.
 
-Este guia prepara um computador Windows para executar o projeto. Os procedimentos
-da campanha estão no [guia de experimentos](docs/EXPERIMENTOS.md).
+O repositório reúne os problemas e algoritmos, mantendo suas regras separadas.
 
-## Organização do repositório
+| Recurso | UFES | ITC-2007 |
+|---|---|---|
+| Leitura, restrições e avaliação | Implementados | Implementação posterior |
+| Construtivos e ALNS | Implementados e validados | Adaptação posterior |
+| BRKGA | Implementação posterior | Implementação posterior |
+| CPLEX | Implementação posterior | Fora do escopo previsto |
+| Comparação institucional | Disponível, com as ressalvas da referência projetada | Não se aplica |
 
-O modelo UFES está em `timetable/problems/ufes/`: leitura, expansão de aulas,
-domínios, restrições, avaliação, solução e referência institucional. Os construtivos
-estão em `timetable/solver/construtivos/ufes/`, e o ALNS em
-`timetable/solver/alns/ufes/`. `alns/selecao/` contém a seleção dos operadores.
+As 21 instâncias CB-CTT estão preservadas, mas a existência dessa pasta não torna a
+CLI compatível com ITC. A modalidade e o protocolo da futura implementação devem ser
+confirmados antes de desenvolver seus algoritmos.
 
-Configurações UFES ficam em `config/ufes/`, instâncias em `data/instances/ufes/`
-e fontes institucionais em `data/pacotes_instancias/ufes/`. Os
-[scripts](scripts/README.md) são organizados por finalidade; os testes estão
-divididos entre UFES, solvers e experimentos. `core/` contém apenas caminhos e o
-envelope de resultado compartilhado.
+## Começar
 
-As áreas BRKGA, CPLEX e ITC-2007/CB-CTT estão reservadas para implementação posterior.
-A CLI continua executando os construtivos e o ALNS-UFES. Consulte o
-[registro da migração e validação](docs/MIGRACAO_UFES.md).
+Usar **Python 3.11.9**, ambiente `.venv` na raiz e dependências do
+`requirements-lock.txt`; `pyproject.toml` declara as dependências diretas.
+Instalação, R/irace e configuração do terminal estão no
+[guia Windows](docs/EXECUCAO_WINDOWS.md). R só é necessário para a sintonia.
 
-## Requisitos
-
-Instalar os programas abaixo antes de abrir o terminal:
-
-| Programa | Versão |
-|---|---|
-| [Git para Windows](https://git-scm.com/downloads/win) | Git |
-| [Python — instalador Windows de 64 bits](https://www.python.org/downloads/release/python-3119/) | **3.11.9** |
-| [R para Windows](https://stat.ethz.ch/CRAN/bin/windows/base/old/4.6.1/) | **4.6.1** |
-| [PowerShell para Windows](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell-on-windows) | **7** |
-
-A biblioteca R **irace 4.4.3** será instalada abaixo. Manter essas versões para
-compatibilidade experimental. VS Code e RStudio são opcionais.
-
-## 1. Obter o projeto
-
-Abrir o PowerShell 7 e executar os comandos em ordem. Se já recebeu o repositório,
-apenas entrar na pasta dele. Não copiar a `.venv` de outro computador.
+Com o ambiente instalado, executar no PowerShell, na raiz do projeto:
 
 ```powershell
-Set-Location "$env:USERPROFILE\Documents"
-git clone https://github.com/VitordsAmorim/Problema-de-Tabela-Horario.git
-Set-Location Problema-de-Tabela-Horario
-git rev-parse HEAD
-```
-
-## 2. Criar o ambiente Python
-
-O caminho abaixo corresponde à instalação padrão por usuário. Ajustá-lo se necessário;
-para a Microsoft Store, consultar o [guia Windows](docs/EXECUCAO_WINDOWS.md).
-Conferir que o primeiro comando informa **Python 3.11.9** antes de criar a `.venv`.
-Se ela já existe com essa versão, pular apenas sua criação.
-
-```powershell
-& "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" --version
-& "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-.\.venv\Scripts\python.exe -m pip install --no-deps -e .
-.\.venv\Scripts\python.exe -m pip check
-```
-
-Usar **`requirements-lock.txt`**, que fixa as versões das dependências.
-A ativação da `.venv` é opcional: os comandos usam seu interpretador diretamente.
-Se algum comando falhar, corrigir o erro antes de continuar.
-
-## 3. Configurar o terminal e instalar o irace
-
-Na raiz do projeto, executar o bloco abaixo **em cada terminal novo**.
-Ajustar o caminho do R se ele foi instalado em outro local.
-
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned -Force
 $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
-$env:TT_PYTHON = (Resolve-Path ".\.venv\Scripts\python.exe").Path
-$env:TT_RSCRIPT = "C:\Program Files\R\R-4.6.1\bin\Rscript.exe"
-& $env:TT_RSCRIPT --version
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
+    --etapa construir --seed 42
+if ($LASTEXITCODE -ne 0) { throw "Falha na construção." }
+
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
+    --etapa alns --seed 42 --seed-construcao 42 `
+    --solucao-inicial outputs/testes/construtivo/atual/iniciais/toy_UFES/melhor.json `
+    --iters 740 --tempo-max-s 2400 --excel
+if ($LASTEXITCODE -ne 0) { throw "Falha no ALNS ou na exportação." }
 ```
 
-Instalar a biblioteca R uma vez:
+Nesse teste, o padrão atual da CLI produz construção **FO 40** e ALNS **FO 25**,
+com solução factível e 740 iterações completas. A regressão congelada produz **FO 35**:
+ela usa outro resfriamento. A distinção e os comandos de conferência estão no
+[guia de execução](docs/EXECUCAO_WINDOWS.md#conferir-a-toy).
 
-```powershell
-Remove-Item Env:TT_PREPARAR_VERIFICAR -ErrorAction SilentlyContinue
-& $env:TT_RSCRIPT --vanilla scripts/manutencao/preparar_irace.R
+Os resultados descartáveis ficam em `outputs/testes/construtivo/atual/` e
+`outputs/testes/alns/atual/`. O ALNS exige uma inicial salva compatível e não a
+reconstrói implicitamente. Campanhas científicas usam fontes, pesos e iniciais congelados.
+
+## Organização
+
+```text
+timetable/
+├── cli.py
+├── core/                      # caminhos e envelope de resultado
+├── problems/
+│   ├── ufes/                  # modelo, parsing, domínios, restrições, FO e soluções
+│   └── itc2007/cb_ctt/        # reservado
+├── solver/
+│   ├── construtivos/ufes/
+│   ├── alns/
+│   │   ├── ufes/             # algoritmo, destrutivos e reparos UFES
+│   │   └── selecao/          # seleção dos operadores
+│   ├── brkga/                # reservado
+│   └── cplex/                # reservado para UFES
+├── experiments/              # execução, persistência e campanhas
+└── visualization/            # relatórios e exportações
+config/ufes/                  # execução e pesos operacionais
+data/instances/               # entradas separadas por problema
+data/pacotes_instancias/ufes/  # fontes e referências institucionais
+scripts/                     # dados, experimentos, análises e manutenção
+tests/                       # UFES, solvers, experimentos, fixtures e reserva ITC
+tuning/irace/                 # cenários e executores de sintonia
+docs/                        # guias e evidências
+Artigo_Dissertacao/           # textos, figuras e anotações acadêmicas
+outputs/                     # testes, pilotos e campanhas
 ```
 
-O preparador instala o binário do irace **4.4.3** e suas dependências, ou confere a
-instalação existente. Se a versão exigida não estiver disponível, solicitar o pacote
-compatível a Vitor; não substituir por outra versão.
+`alns/selecao/` escolhe operadores; não corresponde a um segundo problema.
+Seu reaproveitamento será avaliado ao implementar o ALNS-ITC. O núcleo compartilhado
+permanece pequeno; restrições e avaliação UFES estão em `problems/ufes/`.
 
-## 4. Verificar a instalação
+## Guias
 
-```powershell
-.\scripts\manutencao\preparar_segundo_computador.ps1 -SomenteVerificar -RscriptExe $env:TT_RSCRIPT
-```
-
-A verificação confere versões, dependências, hashes e factibilidade das iniciais,
-sem reconstruí-las. Elas já vêm pelo Git em
-`outputs/campanhas/iniciais_producao_20260909/construtivos/`.
-Se houver falha, resolver antes de iniciar uma campanha.
-
-## 5. Executar a campanha completa do irace
-
-Primeiro, desativar os temporizadores de suspensão, hibernação e desligamento da tela
-**enquanto o computador estiver na tomada**, no plano de energia atual:
-
-```powershell
-powercfg /change standby-timeout-ac 0
-if ($LASTEXITCODE -ne 0) { throw "Falha ao desativar a suspensao automatica." }
-powercfg /change hibernate-timeout-ac 0
-if ($LASTEXITCODE -ne 0) { throw "Falha ao desativar a hibernacao automatica." }
-powercfg /change monitor-timeout-ac 0
-if ($LASTEXITCODE -ne 0) { throw "Falha ao manter a tela ligada." }
-```
-
-O valor `0` significa nunca. As alterações permanecem após fechar o terminal;
-ao terminar a campanha, restaurar os tempos desejados nas configurações de energia
-do Windows. Se houver acesso negado, executar somente esse bloco em um PowerShell
-como administrador. Manter o computador na tomada e com a tampa aberta: os comandos
-não impedem suspensão manual, fechamento da tampa ou reinícios do Windows.
-
-Após a verificação do tópico 4, executar o bloco inteiro no mesmo terminal, na raiz
-do projeto. O bloco inicia **uma campanha nova com as dez corridas**, sem depender de
-campanhas ou pilotos anteriores. O nome é gerado automaticamente pela data e hora.
-
-```powershell
-$ErrorActionPreference = "Stop"
-$nomeCampanha = "irace_oficial_2400_$(Get-Date -Format yyyyMMdd_HHmmss)"
-if (Test-Path "outputs/campanhas/$nomeCampanha") {
-    throw "Destino ja existente. Aguarde um segundo e inicie novamente."
-}
-Write-Host "Campanha: $nomeCampanha"
-
-foreach ($rodada in 1..10) {
-    .\tuning\irace\bin\run_irace.ps1 `
-        -Cenario alns_reativo_740 -Campanha $nomeCampanha `
-        -Rodadas 10 -Rodada $rodada -Seed (2000 + $rodada) `
-        -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400
-    if ($LASTEXITCODE -ne 0) { throw "Falha na rodada $rodada. Preserve os logs." }
-
-    $pastaRodada = "outputs/campanhas/$nomeCampanha/rodada_{0:D2}" -f $rodada
-    $resultado = Get-Content "$pastaRodada/resultado_irace.json" -Raw | ConvertFrom-Json
-    if ($null -eq $resultado.avisos_orcamento -or $resultado.avisos_orcamento -ne 0) {
-        throw "Rodada $rodada com avisos ou resumo incompleto. Consulte Vitor."
-    }
-    Write-Host "Rodada $rodada de 10 concluida sem avisos de orcamento."
-}
-```
-
-A primeira chamada prepara e congela a campanha. As corridas são **sequenciais**,
-com sementes 2001 a 2010, e cada uma executa quatro avaliações em paralelo.
-`-Rodadas 10` declara o total planejado; o `foreach` inicia cada corrida.
-Os resultados ficam em `outputs/campanhas/<nome>/rodada_01/` até `rodada_10/`.
-Reservar vários dias de processamento. Se houver erro ou interrupção, preservar os
-arquivos e consultar Vitor antes de retomar; não executar novamente o bloco completo.
-
-## Experimentos e resultados
-
-A campanha completa prevê **dez corridas independentes**, sementes 2001 a 2010,
-até **2.400 avaliações por corrida**, **740 iterações por avaliação**, teto de
-2.400 segundos e quatro avaliações em paralelo. O cenário é `alns_reativo_740`:
-treino em ALG_20232/VIX_20232 e teste reservado em ALG_20241/VIX_20241.
-
-Usar a versão do projeto recebida, mantendo o mesmo código nas dez corridas.
-Manter o computador na tomada,
-sem suspensão, hibernação ou reinício durante as corridas. Não atualizar código nem
-dependências nesse período. Avaliações interrompidas antes das 740 iterações exigem
-investigação; o executor atual registra esses cortes como avisos. Conferir os resultados
-de cada corrida antes de iniciar a próxima.
-
-Os resultados ficam em `outputs/campanhas/<nome>/`. Testes descartáveis usam
-`outputs/testes/`; campanhas preservam fontes, iniciais e manifestos.
-O Git transfere as iniciais de produção, mas não os experimentos completos.
-Para compartilhar resultados, enviar o pacote ZIP verificado e seu SHA-256.
-
-| Assunto | Documentação |
+| Quero… | Onde consultar |
 |---|---|
-| Executar pilotos e campanhas do irace | [Experimentos](docs/EXPERIMENTOS.md) |
-| Parâmetros e intervalos de busca | [Espaço de busca](docs/espaco_de_busca.md) |
-| Configuração e problemas no Windows | [Execução no Windows](docs/EXECUCAO_WINDOWS.md) |
-| Preservar, verificar e transferir resultados | [Acervo](docs/ACERVO_RESULTADOS.md) |
-| Restrições, pesos e algoritmo | [Modelo](docs/MODELO_E_ALGORITMO.md) |
-| Demais documentos | [Índice](docs/README.md) |
+| Instalar e testar construção/ALNS | [Execução no Windows](docs/EXECUCAO_WINDOWS.md) |
+| Rodar um irace curto ou uma campanha completa | [Experimentos](docs/EXPERIMENTOS.md) |
+| Entender os parâmetros da sintonia | [Espaço de busca](docs/espaco_de_busca.md) |
+| Entender restrições, FO e algoritmos | [Modelo](docs/MODELO_E_ALGORITMO.md) |
+| Comparar com a grade institucional | [Dados e referências](docs/DADOS_E_REFERENCIAS.md#comparação-com-a-grade-oficial) |
+| Preservar, exportar ou transferir resultados | [Acervo](docs/ACERVO_RESULTADOS.md) |
+| Encontrar um executor | [Scripts](scripts/README.md) |
+| Consultar todos os documentos | [Índice](docs/README.md) |
+
+A reorganização UFES foi validada com **654 testes aprovados**, regressão Toy e
+controles em quatro instâncias reais. Esse é um registro da migração, não uma
+afirmação de que a suíte foi executada a cada edição deste README. Os parâmetros,
+resultados e limites estão no [registro da migração](docs/MIGRACAO_UFES.md).

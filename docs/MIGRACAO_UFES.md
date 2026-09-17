@@ -3,6 +3,9 @@
 Marco: UFES reorganizada, ALNS equivalente à referência e comparação institucional
 preservada. Origem: commit `e923ed4`, Python 3.11.9, PYTHONHASHSEED=0.
 
+Registro da migração concluída; instruções de uso corrente estão no
+[guia Windows](EXECUCAO_WINDOWS.md) e no [protocolo experimental](EXPERIMENTOS.md).
+
 ## Plano e escopo
 
 1. Registrar controles anteriores e corrigir o teste desatualizado da política Git.
@@ -107,6 +110,10 @@ como se fosse uma instância (um deles era o skip inicial).
 | VIX_20241 | 40 | 285 | 55 / 55 | 36 |
 
 Todas as soluções finais são factíveis. Sementes da construção e do ALNS: 42.
+O controle Toy utiliza os parâmetros da referência congelada, incluindo
+`razao_declinio=0.0476`. A CLI padrão usa taxa 0,97, piso 0,05 e produz FO 25
+nas mesmas 740 iterações. Essa diferença de configuração não é uma regressão
+introduzida pela migração; [como conferir os dois casos](EXECUCAO_WINDOWS.md#conferir-a-toy).
 Teto de segurança: 2400 segundos; orçamento de iterações integralmente executado.
 As comparações verificaram os estados completos, as trajetórias e os seis
 componentes da FO, não apenas os totais. As quantidades de aulas alteradas são

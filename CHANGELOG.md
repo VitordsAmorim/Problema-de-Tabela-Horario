@@ -3,11 +3,40 @@
 Histórico de decisões metodológicas, escolhas de modelagem e resultados
 relevantes para a dissertação (PPGI/UFES).
 
+As entradas preservam o estado de cada data, inclusive caminhos removidos, regras
+substituídas e medições antigas. Para executar o projeto atual, usar o
+[README](README.md) e o [índice de guias](docs/README.md).
+
 > **Convenção:** cada entrada registra o *porquê* da decisão, não apenas
 > o *o quê*. Isso distingue este arquivo do git log e o torna material
 > direto para a escrita da dissertação.
 
 ---
+
+## 17/09/2026 — Estrutura UFES validada e documentação consolidada
+
+O modelo UFES foi isolado em `timetable/problems/ufes/`; construtivos e ALNS estão
+agrupados por problema. Scripts, configurações, instâncias e testes foram organizados
+por finalidade. BRKGA, CPLEX-UFES e ITC continuam reservados, sem novas implementações.
+O registro da [migração](docs/MIGRACAO_UFES.md) detalha compatibilidade e evidências:
+654 testes aprovados, equivalência de solução e trajetória da Toy, quatro controles
+reais, comparação institucional e verificação de integridade dos artefatos.
+
+Na revisão documental, o README passou a apresentar estrutura, estado dos algoritmos
+e teste Toy; instalação ficou no guia Windows e campanhas no guia de experimentos.
+Foram corrigidos caminhos antigos, estados de execução apresentados fora de sua data
+e descrições de dados já gerados. Manifestos, controles e pareceres científicos
+foram preservados; registros datados foram diferenciados dos guias operacionais.
+
+A Toy da CLI em Python 3.11.9 produz FO 40 → 25, enquanto o controle congelado faz
+40 → 35. A diferença é o resfriamento (`razao_declinio=None` versus `0.0476`), com
+sementes 42 e 740 iterações nos dois casos. Nenhuma expectativa foi alterada para
+igualar esses resultados. Esta revisão modifica documentação, sem alterar os algoritmos.
+
+Validação documental: cinco testes aprovados, 31 declarações coerentes com o código,
+113 links locais conferidos nos 33 Markdown e 34 blocos PowerShell sem erros de
+sintaxe. Hashes das quatro referências institucionais conferidos sem divergência.
+Não foi executada uma nova campanha científica nesta revisão.
 
 ## 16/09/2026 — Módulos sem uso e ambiente de PDF/Excel
 

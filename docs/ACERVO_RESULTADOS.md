@@ -1,8 +1,10 @@
 # Resultados descartáveis e citáveis
 
-Guia consolidado em 12/09/2026. O formato dos JSONs canônicos da construção e do ALNS
+Guia operacional revisado em 17/09/2026. O formato dos JSONs canônicos da construção e do ALNS
 permanece inalterado. Manifestos de campanha e de publicação são arquivos separados.
-Nenhum algoritmo, domínio do irace, peso ou restrição foi modificado.
+As seções de limpeza datadas abaixo preservam os resultados de cada etapa, inclusive
+falhas posteriormente resolvidas. O estado ao fechar a reorganização está em
+[Migração UFES](MIGRACAO_UFES.md): 654 testes aprovados, sem falhas ou skips.
 
 ## Política
 
@@ -79,7 +81,7 @@ o modelo histórico isolado, sem editar o registro. CSVs de operadores são deri
 diretamente das estatísticas salvas. `origem.json` vincula cada exportação ao JSON.
 
 Na comparação UFES, `--diagnosticos` habilita PNGs e inspeções. Sem essa opção,
-o programa gera JSON da comparação e Excel, sem o NDJSON automático da biblioteca.
+o programa gera JSON da comparação e Excel, sem prévias tabulares.
 A planilha é conferida independentemente das prévias. O destino padrão passou a
 `outputs/testes/comparacao_ufes/atual/`; `--saida arquivo.xlsx` é explícito e não
 sobrescreve arquivos existentes. Registros históricos incompatíveis com o modelo
@@ -204,6 +206,11 @@ outputs/campanhas/iniciais_producao_20260909/construtivos/
 As cópias anteriores e o piloto antigo estão somente no ZIP externo.
 Novos pilotos usam a versão 2 do plano e o diretório unificado.
 
+A reorganização não recalculou as iniciais. O carregador reconhece apenas o par
+exato de assinaturas certificado em `timetable/problems/ufes/compatibilidade.py`,
+além de conferir instância, pesos, semente, manifesto e avaliação. Isso não autoriza
+alterar planos ou substituir fontes congeladas de campanhas antigas.
+
 
 ## Substituição e falhas
 
@@ -222,6 +229,9 @@ dentro de `outputs/testes/`.
 
 
 ## Limpeza e arquivo externo em 12/09/2026
+
+Registro histórico desta data. Os caminhos operacionais atuais estão nas seções acima;
+os estados de pilotos descritos abaixo não acompanham suas execuções posteriores.
 
 Por decisão do autor, os resultados anteriores deixam a área ativa. O pacote
 `historico_anterior_nova_campanha_20260912.zip` fica fora do projeto, para transferência
@@ -268,6 +278,9 @@ Fontes, pesos e iniciais estão congelados. Comandos no [protocolo](EXPERIMENTOS
 As dez rodadas oficiais dependem da análise desse piloto e da definição final do orçamento.
 
 ## Limpeza de código e auxiliares em 16/09/2026
+
+Registro histórico anterior à migração UFES. As falhas listadas nesta seção foram
+tratadas nas etapas seguintes; consultar a [validação final](MIGRACAO_UFES.md#validação-final).
 
 Por autorização explícita do autor, foram removidos `legacy/`, `data/solucoes_cpp/`,
 o notebook de avaliação de alpha e seu README, `scripts/baseline_pre_unificacao.py`,

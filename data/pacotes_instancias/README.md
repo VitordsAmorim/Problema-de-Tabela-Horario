@@ -28,6 +28,10 @@ uma solução produzida pelo ALNS.
 
 ## Estado atual
 
+Revisão documental de 17/09/2026; contagens conferidas nos cabeçalhos das instâncias.
+Os quatro pacotes permanecem fora da campanha vigente de treino/teste.
+Validação estrutural não substitui confirmação institucional das premissas.
+
 - `VIX_20251`: instância, derivados e referência projetada gerados; validação
   estrutural aprovada. Dez ofertas HID/DEA e EPR foram imputadas conforme as
   decisões do autor e estão auditadas no diagnóstico. Os perfis sintéticos de
@@ -40,11 +44,12 @@ uma solução produzida pelo ALNS.
   estrutural aprovada após a correção das maiores salas para 55 lugares. A
   composição dos perfis `EC_4A/B` e `EC_6A/B` aguarda confirmação da UFES.
 - `VIX_20262`: pacote operacional da oferta conjunta de CC e EC; validação
-  estrutural aprovada.
+  estrutural aprovada. Perfis sintéticos e tipos sem indicação inequívoca ainda
+  precisam de confirmação, conforme o guia de dados.
 
 ## Pendências de modelagem em aberto
 
-As duas pendências abaixo não correspondem a arquivos ausentes ou erros do
+As pendências de perfis abaixo não correspondem a arquivos ausentes ou erros do
 validador. Elas surgem porque as grades colocam componentes distintos no mesmo
 horário sem identificar explicitamente quais grupos de alunos cursam cada
 componente:
@@ -53,8 +58,10 @@ componente:
    `EC_2A/B`, `EC_4A/B` e `EC_6A/B`.
 2. `VIX_20252`: confirmar a composição dos perfis sintéticos `CC_3A/B`,
    `EC_3A/B`, `EC_5A/B` e `EC_7A/B`.
+3. `VIX_20261`: confirmar os perfis sintéticos `EC_4A/B` e `EC_6A/B`.
+4. `VIX_20262`: confirmar os perfis dos períodos `CC_3`, `EC_3`, `EC_4` e `EC_7`.
 
-Até essa confirmação, as duas instâncias permanecem estruturalmente válidas,
+Até essas confirmações, as instâncias permanecem estruturalmente válidas,
 mas devem ser tratadas como preliminares e não congeladas para uma nova
 campanha experimental.
 
@@ -66,16 +73,19 @@ não foram sobrescritas.
 
 SHA-256 da referência operacional existente:
 
-- `VIX_20251/referencia_ufes.csv`:
+- `ufes/VIX_20251/referencia_ufes.csv`:
   `d5efcdaa531e120421eedb003ffd90fb6434b89cb75d1cb1f2445ff7a6a65366`.
-- `VIX_20252/referencia_ufes.csv`:
+- `ufes/VIX_20252/referencia_ufes.csv`:
   `666994595591545d814b1f4895e7f86bee7d18c0a1b66ee703a740a296c86db5`.
-- `VIX_20261/referencia_ufes.csv`:
+- `ufes/VIX_20261/referencia_ufes.csv`:
   `4c724a99c9d133393bd95d8ee03e9d8d6e21271c7d41ad537c2185b7814845ea`.
-- `VIX_20262/referencia_ufes.csv`:
+- `ufes/VIX_20262/referencia_ufes.csv`:
   `80e5f4c490cb7c476ba66a9713d65f3f69c9faead57eb510e1b2d8f554972ff3`.
 
-Detalhes institucionais estão em `docs/DADOS_E_REFERENCIAS.md`.
+Detalhes institucionais estão no [guia de dados](../../docs/DADOS_E_REFERENCIAS.md).
+Procedência de cada semestre: [2025/1](ufes/VIX_20251/README.md),
+[2025/2](ufes/VIX_20252/README.md), [2026/1](ufes/VIX_20261/README.md) e
+[2026/2](ufes/VIX_20262/README.md).
 
 Os manifestos preservam os caminhos registrados na preparação original. A reorganização
 moveu os pacotes para `ufes/` sem reescrever fontes, derivados ou manifestos.

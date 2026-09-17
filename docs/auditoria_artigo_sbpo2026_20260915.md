@@ -1,5 +1,10 @@
 # Auditoria científica do artigo SBPO 2026, 15/09/2026
 
+> Registro histórico da edição de 15/09/2026. Diagnósticos, caminhos e números de
+> linha abaixo se referem àquele estado; não são uma nova auditoria da versão atual.
+> A reorganização posterior está em [Migração UFES](MIGRACAO_UFES.md), e os comandos
+> vigentes em [Experimentos](EXPERIMENTOS.md). O conteúdo do parecer foi preservado.
+
 Objeto: `Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex` (47.298 bytes, 6.112 palavras
 de texto corrido após remoção de comandos LaTeX, contado por script), `tabela_horario.bib`,
 `resultados/provisorios_20260914/`, confrontados com o código de `timetable/`, `tuning/irace/`,

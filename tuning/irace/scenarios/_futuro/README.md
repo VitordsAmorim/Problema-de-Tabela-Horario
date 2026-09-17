@@ -1,9 +1,8 @@
-# Cenários estacionados
+# Área reservada a cenários estacionados
 
-Não há cenários estacionados nesta revisão. O cenário ALNS-SBPO foi removido
-em 16/09/2026, por autorização do autor, junto com as implementações históricas.
-Sua configuração anterior pode ser consultada no histórico Git.
+Não há cenários estacionados. ALNS-SBPO foi removido em 16/09/2026 e permanece
+recuperável no histórico Git. Este aviso é mantido porque os launchers apontam
+para ele quando detectam um cenário estacionado.
 
-O cenário de produção continua sendo `../alns_reativo_740/`. O cenário
-`../alns_proposto/` e o teste `../smoke_toy/` permanecem disponíveis para seus
-consumidores atuais. Ver [guia do irace](../../README.md).
+Não reativar configurações históricas sem validar solver, parâmetros e protocolo.
+Cenários disponíveis e comandos: [guia do irace](../../README.md).

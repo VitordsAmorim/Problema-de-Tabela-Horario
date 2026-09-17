@@ -1,6 +1,6 @@
 # Protocolo experimental
 
-Referência operacional revisada em 13/09/2026. Comandos abaixo são exemplos para executar
+Referência operacional revisada em 17/09/2026. Comandos abaixo são exemplos para executar
 na raiz do projeto, depois de definir o protocolo; a leitura deste guia não inicia uma campanha.
 Instalação e conferência da máquina: [Windows](EXECUCAO_WINDOWS.md).
 
@@ -11,7 +11,7 @@ Instalação e conferência da máquina: [Windows](EXECUCAO_WINDOWS.md).
 | Treino e escolha dos parâmetros | ALG_20232, VIX_20232 |
 | Teste temporal reservado | ALG_20241, VIX_20241 |
 | Verificação funcional | toy_UFES |
-| Fora dos experimentos até validação dos dados | ALG_20261, VIX_20261, VIX_20262 |
+| Fora da campanha vigente; dados preliminares ou confirmações pendentes | ALG_20261, VIX_20251, VIX_20252, VIX_20261, VIX_20262 |
 
 O cenário vigente é `alns_reativo_740`, com dez parâmetros e 740 iterações por avaliação.
 O teste automático de elites está desativado: `testNbElites=0` e `testIterationElites=0`.
@@ -19,11 +19,51 @@ Não usar o conjunto reservado para escolher intervalos, portfólio, orçamento 
 O algoritmo de produção mantém 16 destrutivos e 11 reparos com seleção reativa.
 Os [intervalos e fundamentos](espaco_de_busca.md) não demonstram que o espaço seja ótimo.
 
+## Teste curto do irace: uma rodada
+
+Há dois testes diferentes. `-Check` verifica a integração do cenário atual de dez
+parâmetros, sem realizar racing:
+
+```powershell
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Iters 2 -Parallel 2 -Check
+```
+
+Para executar um racing pequeno com ALNS real, usar o cenário existente `smoke_toy`:
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+$env:TT_PYTHON = (Resolve-Path ".venv/Scripts/python.exe").Path
+$env:TT_RSCRIPT = "C:\Program Files\R\R-4.6.1\bin\Rscript.exe"
+$campanhaTeste = "teste_irace_toy_$(Get-Date -Format yyyyMMdd_HHmmss)"
+.\tuning\irace\bin\run_irace.ps1 `
+    -Cenario smoke_toy -Campanha $campanhaTeste `
+    -Rodadas 1 -Rodada 1 -Seed 2001 `
+    -MaxExperiments 300 -Iters 20 -TempoMaxS 60 -Parallel 2
+if ($LASTEXITCODE -ne 0) { throw "O teste do irace falhou; conferir os logs." }
+
+$pastaRodadaTeste = "outputs/campanhas/$campanhaTeste/rodada_01"
+Get-Content "$pastaRodadaTeste/execucao.json" -Raw | ConvertFrom-Json | Format-List
+Get-Content "$pastaRodadaTeste/resultado_irace.json" -Raw | ConvertFrom-Json |
+    Format-List seed, avaliacoes, configuracoes, elites, avisos_orcamento
+```
+
+Conferir estado `concluida`, elites registradas e zero avisos de orçamento. São
+300 avaliações como orçamento do irace, 20 iterações por chamada ALNS e teto de
+60 segundos **por chamada**, não para toda a rodada. O nome explícito preserva
+o ensaio em `outputs/campanhas/`; este comando não usa uma área substituível.
+
+`smoke_toy` utiliza a configuração histórica de **nove parâmetros** de
+`alns_proposto`. É um teste funcional na Toy; não substitui a sintonia vigente de
+dez parâmetros nem avalia a qualidade do método. Já `piloto_racing.ps1` usa um
+runner sintético, sem executar ALNS, e serve apenas para estudar o racing.
+
 ## Piloto de comportamento
 
-O piloto anterior foi retirado da área ativa e preservado no ZIP externo descrito
-no [acervo](ACERVO_RESULTADOS.md). Ele não será usado como resultado da nova campanha.
-Preparar um piloto novo com 12 configurações, cinco sementes pareadas e as duas instâncias
+O piloto anterior à limpeza de 12/09 foi preservado no ZIP externo descrito no
+[acervo](ACERVO_RESULTADOS.md). Em 13/09, o novo `piloto_atual` completou 120 avaliações;
+esse registro é anterior à reorganização e não deve ser sobrescrito.
+Para outro piloto, preparar um nome novo com 12 configurações, cinco sementes pareadas e as duas instâncias
 de treino: 120 avaliações a 740 iterações. A construção permanece em semente 42.
 
 Após concluir as alterações e conferir as iniciais, preparar e executar:
@@ -31,9 +71,12 @@ Após concluir as alterações e conferir as iniciais, preparar e executar:
 ```powershell
 $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --nome piloto_atual --configs 12 --sementes 5 --parallel 4 --preparar
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar outputs/pilotos/piloto_atual
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir outputs/pilotos/piloto_atual
+$nomePiloto = "piloto_$(Get-Date -Format yyyyMMdd_HHmmss)"
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --nome $nomePiloto --configs 12 --sementes 5 --parallel 4 --preparar
+if ($LASTEXITCODE -ne 0) { throw "Falha na preparação do piloto." }
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar "outputs/pilotos/$nomePiloto"
+if ($LASTEXITCODE -ne 0) { throw "Piloto incompleto; conferir os logs." }
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir "outputs/pilotos/$nomePiloto"
 ```
 
 O nome deve estar livre na preparação. Quatro processos são um ponto inicial conservador;
@@ -49,7 +92,7 @@ O modo `--teste` é um ensaio descartável na Toy, não o piloto científico.
 
 Em 13/09/2026, `piloto_atual` completou 120 avaliações válidas e
 `ensaio_irace_750/rodada_01` concluiu 750 avaliações, com cinco elites finais.
-Esses ensaios precedem a campanha oficial. A próxima etapa compara todas as cinco elites
+Esses ensaios precedem a campanha oficial. O plano de reavaliação de 13/09 compara as cinco elites
 com a referência do `default.txt`, usando dez sementes novas pareadas nas duas instâncias
 de treino: 120 avaliações, 740 iterações e teto de 2.400 segundos por avaliação.
 
@@ -58,7 +101,14 @@ os hashes do racing, a identidade do código operacional atual, pesos, protocolo
 iniciais e dependências. Reutiliza as iniciais da campanha sem reconstrução. Recusa sementes
 presentes no plano do piloto ou reservadas no Rdata; o conjunto de teste permanece excluído.
 
-Preparar uma única vez, sem iniciar ALNS (o destino deve estar livre):
+O exemplo abaixo documenta aquele plano histórico; não é um comando para preparar
+a campanha antiga no checkout reorganizado. O executor exige identidade das fontes:
+a compatibilidade das iniciais não libera a mistura de código anterior e atual.
+Para reavaliar uma rodada nova, informar seu caminho e um nome livre, mantendo o código
+compatível com a origem. Para reproduzir o plano histórico, usar seu ambiente e fontes
+congelados, sem editar hashes ou planos para forçar aceitação.
+
+Preparação histórica, sem iniciar ALNS:
 
 ```powershell
 $env:PYTHONHASHSEED = "0"
@@ -95,7 +145,7 @@ O diretório é preservado, com fontes, plano, cópia do Rdata de origem, metada
 logs e JSON canônico de cada avaliação. Repetir `--executar` só agenda tarefas sem registro;
 execuções inválidas existentes exigem investigação. Após interrupção abrupta, verificar os
 processos antes de tratar `em_uso.lock`; nunca remover o marcador de uma execução ativa.
-Analisar esta comparação antes de fixar o orçamento e iniciar as dez corridas oficiais.
+Analisar a comparação correspondente ao protocolo adotado antes de fixar uma nova campanha.
 
 Validação do executor em 13/09/2026: 17 testes pertinentes aprovados e duas execuções Toy
 com semente 42, ambas factíveis e com 740 iterações completas. A referência reproduziu
@@ -106,7 +156,7 @@ em `outputs/testes/piloto/atual/ensaio`, separados da reavaliação das elites.
 
 ## Racing e campanha oficial
 
-Antes de executar as dez rodadas: concluir e analisar o novo piloto, fazer um piloto
+Antes de uma nova campanha de dez rodadas: analisar o piloto correspondente, fazer um piloto
 do racing no treino e fixar orçamento, paralelismo, referências e critério de seleção final.
 O mínimo aceito pelo irace deve ser conferido na versão instalada; o valor histórico 750
 não é garantia para qualquer cenário. O orçamento configurado de 2.400 avaliações é inicial,
@@ -119,18 +169,32 @@ sem garantia de convergência. Um `-Check` curto verifica a integração, não e
 Preparar uma campanha nomeada, sem iniciar a busca:
 
 ```powershell
-.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha irace_final_01 `
-    -Rodadas 10 -Iters 740 -Parallel 6 -MaxExperiments 2400 -Preparar
+$nomeCampanha = "irace_oficial_2400_$(Get-Date -Format yyyyMMdd_HHmmss)"
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha $nomeCampanha `
+    -Rodadas 10 -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400 -Preparar
+if ($LASTEXITCODE -ne 0) { throw "Falha na preparação da campanha." }
 ```
 
-Executar a primeira rodada, depois repetir com `-Rodada 2` a `10` e sementes 1002 a 1010:
+No mesmo terminal, executar as dez rodadas sequencialmente, com sementes 2001 a 2010:
 
 ```powershell
-.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha irace_final_01 `
-    -Rodadas 10 -Rodada 1 -Seed 1001 -Iters 740 -Parallel 6 -MaxExperiments 2400
+foreach ($rodada in 1..10) {
+    .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha $nomeCampanha `
+        -Rodadas 10 -Rodada $rodada -Seed (2000 + $rodada) `
+        -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400
+    if ($LASTEXITCODE -ne 0) { throw "Falha na rodada $rodada. Preserve os logs." }
+    $pastaRodada = "outputs/campanhas/$nomeCampanha/rodada_{0:D2}" -f $rodada
+    $resultado = Get-Content "$pastaRodada/resultado_irace.json" -Raw | ConvertFrom-Json
+    if ($null -eq $resultado.avisos_orcamento -or $resultado.avisos_orcamento -ne 0) {
+        throw "Rodada $rodada com avisos ou resumo incompleto."
+    }
+}
 ```
 
-Esses nomes e sementes são exemplos. Valores informados na preparação devem se repetir nas
+Este roteiro usa quatro avaliações ALNS em paralelo, sobrepondo o padrão de seis
+do cenário. `-Rodadas 10` declara o total; o laço inicia cada rodada. Se interromper,
+preservar o nome da campanha e investigar antes de continuar; não reiniciar o laço inteiro.
+Valores informados na preparação devem se repetir nas
 rodadas; mudanças de código, ambiente ou protocolo exigem uma campanha nova. Não executar
 as rodadas independentes simultaneamente sem dimensionar a concorrência total dos targets.
 O executor congela código, tuning, pesos, entradas, lock e iniciais; o target roda nessa cópia.
@@ -142,9 +206,10 @@ avaliação: os detalhes das soluções vêm das reavaliações das configuraç�
 Uma pasta de rodada existente não é sobrescrita. Para retomar uma rodada marcada como falha:
 
 ```powershell
-.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha irace_final_01 `
-    -Rodadas 10 -Rodada 1 -Seed 1001 -Iters 740 -Parallel 6 -MaxExperiments 2400 `
-    -Recuperar outputs/campanhas/irace_final_01/rodada_01/irace.Rdata
+# Exemplo para a rodada 1 da campanha preparada acima; ajustar à rodada interrompida.
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha $nomeCampanha `
+    -Rodadas 10 -Rodada 1 -Seed 2001 -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400 `
+    -Recuperar "outputs/campanhas/$nomeCampanha/rodada_01/irace.Rdata"
 ```
 
 A tentativa seguinte fica em `rodada_01/tentativa_02/`; outra retomada usa a última tentativa.

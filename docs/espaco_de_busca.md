@@ -1,6 +1,6 @@
 # Espaço de busca e parâmetros fixos do ALNS proposto
 
-> Revisado em 12/09/2026. Cenário vigente: `alns_reativo_740`.
+> Guia operacional revisado em 17/09/2026. Cenário vigente: `alns_reativo_740`.
 > Dos 51 parâmetros
 > que o solver aceita em `PARAMETROS_ALNS`, **10 são sintonizados**.
 > O cenário `alns_proposto` preserva seus nove parâmetros históricos.
@@ -33,6 +33,9 @@ A fundamentação matemática e bibliográfica está nas seções abaixo.
 A escala de ruído `repair_p_max_noise=None` usa a estimativa operacional 550;
 None representa ausência de sobreposição, não ausência de ruído.
 A referência de sintonia difere da produção com taxa 0,97 e piso absoluto 0,05.
+Na Toy de controle, isso distingue FO final 35 (rho=0,0476) de FO 25 (CLI padrão),
+com o mesmo Python 3.11.9, sementes 42 e 740 iterações. Os parâmetros completos
+e a trajetória, não apenas a FO, identificam a referência.
 
 ## 3. Orçamento: 3 parâmetros
 
@@ -61,7 +64,9 @@ de treino (ALG_20232 e VIX_20232): 120 avaliações a 740 iterações.
 As iniciais são carregadas e copiadas, nunca reconstruídas implicitamente.
 Código, parâmetros, pesos, entradas, iniciais e plano ficam congelados e têm hash.
 O piloto usa Python 3.11.9 e PYTHONHASHSEED=0, e exclui o conjunto de teste.
-O piloto está completo; falta concluir sua análise. [Comandos](EXPERIMENTOS.md).
+O piloto `piloto_atual` de 13/09 completou esse plano antes da reorganização.
+Esse registro não atesta a análise ou a execução de um novo piloto.
+[Comandos e separação dos protocolos](EXPERIMENTOS.md).
 
 ## 6. Contagem para rastreabilidade
 

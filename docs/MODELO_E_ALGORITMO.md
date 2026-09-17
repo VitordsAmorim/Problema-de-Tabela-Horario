@@ -1,6 +1,6 @@
 # Modelo e algoritmo de produção
 
-Revisado em 16/09/2026. Descreve o fluxo atual; os algoritmos históricos foram retirados
+Revisado em 17/09/2026. Descreve o fluxo UFES atual; os algoritmos históricos foram retirados
 da árvore ativa e podem ser consultados no histórico Git. Para execução, ver
 [Windows](EXECUCAO_WINDOWS.md); para sintonia,
 [espaço de busca](espaco_de_busca.md) e [experimentos](EXPERIMENTOS.md).
@@ -10,17 +10,23 @@ da árvore ativa e podem ser consultados no histórico Git. Para execução, ver
 | Etapa | Fonte principal | Responsabilidade |
 |---|---|---|
 | Entrada | `timetable/cli.py`, `config/ufes/experimento.toml` | Selecionar etapa, parâmetros e destino |
-| Leitura | `parsing/`, `models/`, `expansion/`, `domain/` | Validar instância, expandir aulas e domínios |
-| Contexto | `experiments/pipeline.py` | Montar problema, aulas, cache e avaliador canônicos |
-| Construção | `solver/construtivo.py`, `experiments/construcao.py` | Comparar quatro métodos e salvar a inicial |
+| Leitura | `problems/ufes/{parsing,models,expansion,domain}/` | Validar instância, expandir aulas e domínios |
+| Contexto | `problems/ufes/contexto.py` | Montar problema, aulas, cache e avaliador canônicos |
+| Construção | `solver/construtivos/ufes/`, `experiments/construcao.py` | Comparar quatro métodos e salvar a inicial |
 | Carregamento | `experiments/artefatos.py`, `experiments/iniciais.py` | Conferir compatibilidade e manifesto |
-| Busca | `solver/alns.py`, `solver/selecao/selecao_reativa.py` | Destruir, reparar, aceitar e preservar incumbente |
-| Validação | `constraints/`, `evaluation/`, `solution/` | Restrições, penalidades e integridade da solução |
+| Busca | `solver/alns/ufes/algoritmo.py`, `solver/alns/selecao/` | Destruir, reparar, aceitar e preservar incumbente |
+| Validação | `problems/ufes/{constraints,evaluation,solution}/` | Restrições, penalidades e integridade da solução |
+| Referência institucional | `problems/ufes/referencia_institucional.py` | Avaliar e comparar a grade projetada |
 | Registro | `experiments/runner.py`, `utils/config_snapshot.py` | JSON canônico, orçamento e procedência |
 | Derivados | `experiments/reexportacao.py`, `visualization/resultado_excel.py` | Excel/CSV a partir do JSON |
 
 Os diretórios da tabela são relativos a `timetable/`, salvo os caminhos explicitamente completos.
 R/irace é necessário apenas à sintonia. Não há interface Streamlit no fluxo de produção.
+
+`experiments/pipeline.py` é uma entrada de compatibilidade para o contexto UFES.
+`core/` contém caminhos e envelope de resultado, sem regras do problema. BRKGA,
+CPLEX e ITC ainda não estão implementados; o compartilhamento de motores e operadores
+será definido a partir de usos concretos. Estrutura e equivalência: [migração](MIGRACAO_UFES.md).
 
 ## Representação e admissibilidade
 
@@ -138,7 +144,7 @@ O portfólio ativo contém:
 | `sobrecarga_professor_destroy`, `optativas_turno_destroy` | Componentes docentes e optativas |
 
 `worst_destroy` usa `worst_sample_size=12`, limitando a remoção desse operador à amostra.
-O catálogo exato está em `solver/alns_destroy_ops.py`; operadores definidos mas fora da lista
+O catálogo exato está em `solver/alns/ufes/destrutivos.py`; operadores definidos mas fora da lista
 ativa não integram automaticamente o experimento.
 
 | Reparos | Regra principal |

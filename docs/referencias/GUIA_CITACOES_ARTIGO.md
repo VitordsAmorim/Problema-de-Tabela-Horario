@@ -2,6 +2,8 @@
 
 Revisão do acervo local em 14/09/2026. A seleção considera a relação com o modelo
 e com o algoritmo implementado, não apenas a frequência de citação.
+Preserva as constatações bibliográficas e editoriais daquela edição; a organização
+documental de 17/09 não realizou uma nova revisão da literatura nem sincronizou os textos.
 As chaves abaixo estão em
 [`tabela_horario.bib`](../../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.bib).
 
@@ -96,5 +98,5 @@ o de 1983; não precisa citar ambos apenas para ampliar a bibliografia.
 
 Os intervalos de calibração são decisões do protocolo atual. Fontes e argumentos
 específicos estão também em [`espaco_de_busca.md`](../espaco_de_busca.md).
-Resultados da corrida com seis cortes continuam exploratórios. Novas citações
+Os resultados da corrida com seis cortes analisada nessa revisão são exploratórios. Novas citações
 e figuras explicativas não mudam essa limitação experimental.

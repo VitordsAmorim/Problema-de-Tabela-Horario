@@ -1,8 +1,9 @@
 # Dados institucionais e referência UFES
 
-Revisado em 16/09/2026. Não inferir alterações em pesos, turnos, capacidade ou vínculos.
+Revisado em 17/09/2026. Não inferir alterações em pesos, turnos, capacidade ou vínculos.
 As quatro instâncias adotadas para treino/teste são descritas em [experimentos](EXPERIMENTOS.md).
-ALG_20261 e VIX_20262 continuam fora da campanha até confirmação institucional.
+ALG_20261 e os quatro pacotes VIX de 2025/2026 continuam fora da campanha vigente;
+as ressalvas e confirmações necessárias estão descritas abaixo.
 Uma falha do construtivo não prova inviabilidade matemática.
 
 Para os pacotes de 2025, o autor confirmou que a planilha cuja
@@ -231,10 +232,15 @@ Se não houver registro ALNS compatível, falha; não executa uma busca automati
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/avaliar_referencia_ufes.py `
     data/instances/ufes/VIX_20262.txt `
-    data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv
+    data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv `
+    --resultado-alns outputs/testes/alns/atual/resultados/VIX_20262/ultimo.json
 ```
 
-`--resultado-alns` seleciona um JSON explícito. Sem `--saida`, o destino é descartável em
+O exemplo exige uma execução ALNS de VIX_20262 salva nesse caminho; ajustar a origem
+ao registro que se pretende comparar. O resultado Toy não serve para essa comparação.
+Omitir `--resultado-alns` permite a procura automática de um registro compatível;
+informá-lo explicitamente torna a origem da tabela inequívoca.
+Sem `--saida`, o destino é descartável em
 `outputs/testes/comparacao_ufes/atual`; `--saida arquivo.xlsx` preserva explicitamente e recusa
 sobrescrita. Por padrão gera JSON e Excel. `--diagnosticos` habilita nove prévias
 tabulares PNG (até 35 linhas por aba) e `inspecao.json`. São recortes dos valores
@@ -260,6 +266,11 @@ A antiga comparação 19.615 versus 1.725 precede a correção de sobrecarga e n
 conclusão sobre a formulação atual. Nem esse valor nem uma reavaliação intermediária isolada
 substituem nova comparação com modelo, dados e pesos congelados e múltiplas sementes.
 As fontes oficiais também devem acompanhar o pacote científico.
+
+Na migração, a exportação foi validada com autocomparação da referência VIX_20262:
+135 aulas factíveis, FO 6615 em ambos os lados. Esse controle não mede melhoria do
+ALNS. Para uma tabela científica, usar uma busca real e conservar seus parâmetros,
+semente e orçamento junto da referência projetada.
 
 ## Bibliografia
 

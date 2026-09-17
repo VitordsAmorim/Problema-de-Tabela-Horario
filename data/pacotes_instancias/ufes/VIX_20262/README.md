@@ -43,4 +43,7 @@ Links, nomes locais, tamanhos e hashes constam em `manifesto_fontes.json`.
 - Indisponibilidades docentes não integram esta instância.
 - Encontros internos 08h–12h são projetados como 09h–13h na referência.
 
-Detalhes e ressalvas estão em `docs/DADOS_E_REFERENCIAS.md`.
+O pacote permanece fora da campanha vigente até as confirmações institucionais.
+Detalhes, perfis sintéticos e comparação com ALNS estão no
+[guia de dados](../../../../docs/DADOS_E_REFERENCIAS.md).
+Consultar também o [índice dos pacotes](../../README.md).

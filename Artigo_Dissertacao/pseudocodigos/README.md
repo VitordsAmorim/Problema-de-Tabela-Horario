@@ -14,15 +14,18 @@ Não presumir sincronização integral de um PDF antigo com o código atual. Ao 
 conferir os contratos de fixações, períodos vagos, pontuação transitória, pedido de destruição
 por fração e atualização por segmento. Resultados históricos devem manter sua procedência.
 Esta consolidação documental não alterou os fontes LaTeX nem recompilou os PDFs.
+As [ressalvas de 15/09](../../docs/RESSALVAS_PSEUDOCODIGO_ARTIGO.md) registram
+diferenças de aceitação, factibilidade e notação identificadas no pseudocódigo do artigo.
 
 ## Compilação
 
 O documento da seleção reativa usa `algorithm2e`; o documento geral usa
 `algorithm` e `algpseudocode`. As sintaxes não são intercambiáveis.
 
-Na pasta `Artigo_Dissertacao/pseudocodigos`, com LaTeX instalado e `build` existente:
+Na pasta `Artigo_Dissertacao/pseudocodigos`, com LaTeX instalado:
 
 ```powershell
+New-Item -ItemType Directory -Path build -Force | Out-Null
 pdflatex -output-directory=build pseudocodigo_selecao_reativa.tex
 pdflatex -output-directory=build pseudocodigo_selecao_reativa.tex
 pdflatex -output-directory=build pseudocodigos_alns.tex

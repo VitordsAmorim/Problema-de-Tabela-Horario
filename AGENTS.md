@@ -22,8 +22,11 @@ Priorizar correção do modelo, rastreabilidade e validade experimental.
 ## Comandos — PowerShell, na raiz
 Usar Python 3.11.9, a versão do experimento. O pacote declara `requires-python`
 >=3.11 desde 09/09/2026: a trajetória do ALNS não é invariante entre 3.10 e 3.11
-(Toy, semente 42, 740 iterações: FO 35 em 3.11 e 25 em 3.10). Não misture
-registros de versões diferentes na mesma análise.
+(na medição histórica com parâmetros da regressão: FO 35 em 3.11 e 25 em 3.10).
+Não misture registros de versões diferentes na mesma análise. A CLI atual também
+produz FO 25 em Python 3.11.9, mas com resfriamento diferente: `razao_declinio=None`,
+taxa 0,97 e piso 0,05. O controle congelado usa `razao_declinio=0.0476` e produz
+FO 35. Ambos usam Toy, sementes 42 e 740 iterações; FO isolada não identifica o ambiente.
 
 Não use `py -3.11`: o launcher não existe nesta máquina, porque o 3.11.9 aqui é
 o build da Microsoft Store. Resolva o interpretador pelo caminho.
@@ -129,6 +132,11 @@ fatores explícitos e código congelado. Não confundir pares fixos com contribu
 marginal dentro do portfólio reativo. Usar "estudo fatorial" ou "sensibilidade".
 
 ## Conclusão de uma alteração
+Para documentação, conferir caminhos e comandos contra o código e executar
+`scripts/manutencao/verificar_consistencia_docs.py` e os testes documentais.
+Usar [docs/README.md](docs/README.md) como índice dos guias. Registros datados,
+manifestos e fontes congeladas não devem ser reescritos como se fossem o estado atual.
+
 Executar testes pertinentes e, quando afetar o fluxo, uma rodada Toy_UFES.
 Comparar com a linha de base; registrar FO por componente, factibilidade,
 mudanças na solução, tempos e orçamento efetivamente executado.

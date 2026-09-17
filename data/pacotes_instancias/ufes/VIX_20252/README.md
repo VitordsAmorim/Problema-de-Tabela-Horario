@@ -3,6 +3,9 @@
 Pacote de procedência da instância conjunta de Ciência da Computação e
 Engenharia de Computação da UFES para 2025/2.
 
+Instância preliminar, fora da campanha vigente. [Índice dos pacotes](../../README.md)
+e [premissas institucionais](../../../../docs/DADOS_E_REFERENCIAS.md).
+
 ## Estado atual
 
 As fontes originais fornecidas pelo autor foram organizadas e preservadas em
@@ -21,13 +24,13 @@ devem ser inferidos.
 ## Decisões de modelagem
 
 A ocorrência `ELE16013`, turma `02`, na aba `OPT` da grade de Engenharia de
-Computação será interpretada como `INF16013`, turma `02`. A disciplina é de
+Computação foi interpretada como `INF16013`, turma `02`. A disciplina é de
 Informática; o relatório de INF e o conteúdo `Lógica para Computação II`
 concordam com esse código.
 
-Quando uma oferta usada pela instância tiver `PROFESSOR NÃO DEFINIDO`, será
+Quando uma oferta usada pela instância tem `PROFESSOR NÃO DEFINIDO`, é
 atribuído um identificador determinístico por departamento e por oferta. Neste
-semestre, `MAT15925`, turma `11`, receberá `PROF_MAT_01`. Uma segunda oferta
+semestre, `MAT15925`, turma `11`, recebeu `PROF_MAT_01`. Uma segunda oferta
 distinta sem professor do mesmo departamento receberia `PROF_MAT_02`.
 
 Repetições da mesma disciplina/turma reutilizam o mesmo identificador. Ofertas

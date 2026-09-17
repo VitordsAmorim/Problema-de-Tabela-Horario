@@ -4,12 +4,16 @@ Registro de 15/09/2026, para revisão posterior. Estas observações se referem 
 substituição do Algoritmo 2 do artigo pelo Algoritmo 1 do documento de referência.
 Não constituem uma auditoria completa do artigo.
 
+Registro histórico: as referências a "atual" abaixo descrevem a edição de 15/09.
+A revisão documental de 17/09 não alterou o artigo nem declarou essas ressalvas
+resolvidas. Para a implementação vigente, consultar [Modelo e algoritmo](MODELO_E_ALGORITMO.md).
+
 ## Contexto da alteração
 
 - Artigo editável: [tabela_horario.tex](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex).
 - PDF atualizado: [tabela_horario.pdf](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.pdf).
 - Referência: [pseudocodigo_selecao_reativa.pdf](../Artigo_Dissertacao/pseudocodigos/pseudocodigo_selecao_reativa.pdf), Algoritmo 1, página 2.
-- Implementação consultada: [alns.py](../timetable/solver/alns/ufes/algoritmo.py).
+- Implementação consultada, no caminho após a migração: [algoritmo.py](../timetable/solver/alns/ufes/algoritmo.py).
 
 A substituição preservou a lógica das 30 linhas do pseudocódigo de referência,
 adaptando sua apresentação ao formato do artigo. O comentário que remetia às
