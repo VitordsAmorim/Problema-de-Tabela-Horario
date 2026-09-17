@@ -1,0 +1,2012 @@
+{
+  "semestre": "2025/2",
+  "fonte": "INF_Oferta_2025_2.pdf",
+  "data_emissao": "2025-10-13",
+  "n_turmas": 94,
+  "turmas": [
+    {
+      "disciplina": "INF05116",
+      "nome_disciplina": "PROGRAMAÇÃO",
+      "turma": "1",
+      "curso": "16 - Estatística",
+      "ofertadas": 40,
+      "professor": "NORMINDA LUIZA OLIVEIRA BODART",
+      "horarios": [
+        [
+          1,
+          "09:00",
+          "11:00"
+        ],
+        [
+          3,
+          "09:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF05116",
+      "nome_disciplina": "PROGRAMAÇÃO",
+      "turma": "12B",
+      "curso": "12 B - Matemática - Bacharelado",
+      "ofertadas": 25,
+      "professor": "ALEXANDRE ADLER CUNHA DE FREITAS",
+      "horarios": [
+        [
+          2,
+          "09:00",
+          "11:00"
+        ],
+        [
+          4,
+          "09:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF06894",
+      "nome_disciplina": "Banco de Dados",
+      "turma": "1",
+      "curso": "16 - Estatística",
+      "ofertadas": 20,
+      "professor": "RODRIGO LAIOLA GUIMARAES",
+      "horarios": [
+        [
+          2,
+          "09:00",
+          "11:00"
+        ],
+        [
+          4,
+          "09:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF09270",
+      "nome_disciplina": "Algoritmos Numéricos I",
+      "turma": "08",
+      "curso": "08 - Engenharia Mecânica",
+      "ofertadas": 45,
+      "professor": "SAULO BORTOLON",
+      "horarios": [
+        [
+          2,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF09290",
+      "nome_disciplina": "Estágio Supervisionado",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 30,
+      "professor": "CLAUDIA GALARDA VARASSIN",
+      "horarios": [],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF09325",
+      "nome_disciplina": "Programação Básica de Computadores",
+      "turma": "07",
+      "curso": "07 - Engenharia Ambiental",
+      "ofertadas": 20,
+      "professor": "NORMINDA LUIZA OLIVEIRA BODART",
+      "horarios": [
+        [
+          0,
+          "07:00",
+          "09:00"
+        ],
+        [
+          2,
+          "07:00",
+          "09:00"
+        ],
+        [
+          4,
+          "12:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF09335",
+      "nome_disciplina": "Projeto de Graduação I",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 40,
+      "professor": "RODOLFO DA SILVA VILLACA",
+      "horarios": [],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF09336",
+      "nome_disciplina": "Projeto de Graduação II",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 40,
+      "professor": "RODOLFO DA SILVA VILLACA",
+      "horarios": [],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF09416",
+      "nome_disciplina": "Tópicos Especiais em Programação I",
+      "turma": "06.1",
+      "curso": "06 - Engenharia Elétrica",
+      "ofertadas": 10,
+      "professor": "ALBERTO FERREIRA DE SOUZA",
+      "horarios": [
+        [
+          1,
+          "15:00",
+          "17:00"
+        ],
+        [
+          3,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF13683",
+      "nome_disciplina": "PROGRAMAÇÃO",
+      "turma": "12L",
+      "curso": "12 L - Matemática - Licenciatura",
+      "ofertadas": 25,
+      "professor": "ALEXANDRE ADLER CUNHA DE FREITAS",
+      "horarios": [
+        [
+          2,
+          "09:00",
+          "11:00"
+        ],
+        [
+          4,
+          "09:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15927",
+      "nome_disciplina": "PROGRAMAÇÃO I",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 20,
+      "professor": "FLAVIO MIGUEL VAREJAO",
+      "horarios": [
+        [
+          2,
+          "11:00",
+          "13:00"
+        ],
+        [
+          4,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15927",
+      "nome_disciplina": "PROGRAMAÇÃO I",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 20,
+      "professor": "FLAVIO MIGUEL VAREJAO",
+      "horarios": [
+        [
+          2,
+          "11:00",
+          "13:00"
+        ],
+        [
+          4,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15927",
+      "nome_disciplina": "PROGRAMAÇÃO I",
+      "turma": "06.1",
+      "curso": "06 - Engenharia Elétrica",
+      "ofertadas": 30,
+      "professor": "NORMINDA LUIZA OLIVEIRA BODART",
+      "horarios": [
+        [
+          1,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15927",
+      "nome_disciplina": "PROGRAMAÇÃO I",
+      "turma": "06.2",
+      "curso": "06 - Engenharia Elétrica",
+      "ofertadas": 31,
+      "professor": "NORMINDA LUIZA OLIVEIRA BODART",
+      "horarios": [
+        [
+          1,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15933",
+      "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 35,
+      "professor": "CAMILA ZACCHE DE AGUIAR",
+      "horarios": [
+        [
+          1,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15933",
+      "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 5,
+      "professor": "FILIPE WALL MUTZ",
+      "horarios": [
+        [
+          0,
+          "09:00",
+          "11:00"
+        ],
+        [
+          2,
+          "09:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15933",
+      "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS",
+      "turma": "03",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 35,
+      "professor": "FILIPE WALL MUTZ",
+      "horarios": [
+        [
+          0,
+          "09:00",
+          "11:00"
+        ],
+        [
+          2,
+          "09:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15933",
+      "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS",
+      "turma": "04",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 5,
+      "professor": "CAMILA ZACCHE DE AGUIAR",
+      "horarios": [
+        [
+          1,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15933",
+      "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS",
+      "turma": "06.1",
+      "curso": "06 - Engenharia Elétrica",
+      "ofertadas": 45,
+      "professor": "ALEXANDRE ADLER CUNHA DE FREITAS",
+      "horarios": [
+        [
+          0,
+          "11:00",
+          "13:00"
+        ],
+        [
+          2,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15933",
+      "nome_disciplina": "PROGRAMAÇÃO ORIENTADA A OBJETOS",
+      "turma": "06.2",
+      "curso": "06 - Engenharia Elétrica",
+      "ofertadas": 0,
+      "professor": "PROFESSOR NÃO DEFINIDO",
+      "horarios": [
+        [
+          1,
+          "09:00",
+          "11:00"
+        ],
+        [
+          3,
+          "09:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15939",
+      "nome_disciplina": "ALGORITMOS NUMÉRICOS",
+      "turma": "01.4",
+      "curso": "04 - Engenharia Civil",
+      "ofertadas": 45,
+      "professor": "CLAUDIA GALARDA VARASSIN",
+      "horarios": [
+        [
+          2,
+          "07:00",
+          "09:00"
+        ],
+        [
+          4,
+          "07:00",
+          "09:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15939",
+      "nome_disciplina": "ALGORITMOS NUMÉRICOS",
+      "turma": "06.1",
+      "curso": "06 - Engenharia Elétrica",
+      "ofertadas": 40,
+      "professor": "CLAUDIA GALARDA VARASSIN",
+      "horarios": [
+        [
+          0,
+          "11:00",
+          "13:00"
+        ],
+        [
+          2,
+          "11:00",
+          "12:00"
+        ],
+        [
+          2,
+          "12:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15973",
+      "nome_disciplina": "LÓGICA PARA COMPUTAÇÃO I",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 20,
+      "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+      "horarios": [
+        [
+          2,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15973",
+      "nome_disciplina": "LÓGICA PARA COMPUTAÇÃO I",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 20,
+      "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+      "horarios": [
+        [
+          2,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15973",
+      "nome_disciplina": "LÓGICA PARA COMPUTAÇÃO I",
+      "turma": "03",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 2,
+      "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+      "horarios": [
+        [
+          2,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15974",
+      "nome_disciplina": "ESTRUTURAS DE DADOS",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 30,
+      "professor": "PATRICIA DOCKHORN COSTA",
+      "horarios": [
+        [
+          0,
+          "15:00",
+          "17:00"
+        ],
+        [
+          2,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15974",
+      "nome_disciplina": "ESTRUTURAS DE DADOS",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 30,
+      "professor": "PATRICIA DOCKHORN COSTA",
+      "horarios": [
+        [
+          0,
+          "11:00",
+          "13:00"
+        ],
+        [
+          2,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15974",
+      "nome_disciplina": "ESTRUTURAS DE DADOS",
+      "turma": "03",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 10,
+      "professor": "PATRICIA DOCKHORN COSTA",
+      "horarios": [
+        [
+          0,
+          "11:00",
+          "13:00"
+        ],
+        [
+          2,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15974",
+      "nome_disciplina": "ESTRUTURAS DE DADOS",
+      "turma": "04",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 10,
+      "professor": "PATRICIA DOCKHORN COSTA",
+      "horarios": [
+        [
+          0,
+          "15:00",
+          "17:00"
+        ],
+        [
+          2,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15975",
+      "nome_disciplina": "TÉCNICAS DE BUSCA E ORDENAÇÃO",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 30,
+      "professor": "LUIS ANTONIO DE SOUZA JUNIOR",
+      "horarios": [
+        [
+          1,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15975",
+      "nome_disciplina": "TÉCNICAS DE BUSCA E ORDENAÇÃO",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 10,
+      "professor": "LUIS ANTONIO DE SOUZA JUNIOR",
+      "horarios": [
+        [
+          1,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15977",
+      "nome_disciplina": "PROGRAMAÇÃO PARA DISPOSITIVOS MÓVEIS",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "ANDRE GEORGHTON CARDOSO PACHECO",
+      "horarios": [
+        [
+          1,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15977",
+      "nome_disciplina": "PROGRAMAÇÃO PARA DISPOSITIVOS MÓVEIS",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 15,
+      "professor": "ANDRE GEORGHTON CARDOSO PACHECO",
+      "horarios": [
+        [
+          1,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15978",
+      "nome_disciplina": "ENGENHARIA DE SOFTWARE I",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 30,
+      "professor": "MONALESSA PERINI BARCELLOS",
+      "horarios": [
+        [
+          1,
+          "07:00",
+          "09:00"
+        ],
+        [
+          3,
+          "07:00",
+          "09:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15978",
+      "nome_disciplina": "ENGENHARIA DE SOFTWARE I",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 10,
+      "professor": "MONALESSA PERINI BARCELLOS",
+      "horarios": [
+        [
+          1,
+          "07:00",
+          "09:00"
+        ],
+        [
+          3,
+          "07:00",
+          "09:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15979",
+      "nome_disciplina": "BANCO DE DADOS I",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 30,
+      "professor": "RODRIGO LAIOLA GUIMARAES",
+      "horarios": [
+        [
+          0,
+          "11:00",
+          "13:00"
+        ],
+        [
+          2,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15979",
+      "nome_disciplina": "BANCO DE DADOS I",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 10,
+      "professor": "RODRIGO LAIOLA GUIMARAES",
+      "horarios": [
+        [
+          0,
+          "11:00",
+          "13:00"
+        ],
+        [
+          2,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15980",
+      "nome_disciplina": "SISTEMAS OPERACIONAIS",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 35,
+      "professor": "ROBERTA LIMA GOMES",
+      "horarios": [
+        [
+          0,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15980",
+      "nome_disciplina": "SISTEMAS OPERACIONAIS",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 10,
+      "professor": "ROBERTA LIMA GOMES",
+      "horarios": [
+        [
+          0,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15981",
+      "nome_disciplina": "INTRODUÇÃO À CIÊNCIA DE DADOS",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 12,
+      "professor": "GIOVANNI VENTORIM COMARELA",
+      "horarios": [
+        [
+          0,
+          "17:00",
+          "19:00"
+        ],
+        [
+          2,
+          "17:00",
+          "19:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF15981",
+      "nome_disciplina": "INTRODUÇÃO À CIÊNCIA DE DADOS",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 12,
+      "professor": "GIOVANNI VENTORIM COMARELA",
+      "horarios": [
+        [
+          0,
+          "17:00",
+          "19:00"
+        ],
+        [
+          2,
+          "17:00",
+          "19:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16013",
+      "nome_disciplina": "LÓGICA PARA COMPUTAÇÃO II",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 10,
+      "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+      "horarios": [
+        [
+          2,
+          "07:00",
+          "09:00"
+        ],
+        [
+          4,
+          "07:00",
+          "09:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16013",
+      "nome_disciplina": "LÓGICA PARA COMPUTAÇÃO II",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 10,
+      "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+      "horarios": [
+        [
+          2,
+          "07:00",
+          "09:00"
+        ],
+        [
+          4,
+          "07:00",
+          "09:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16014",
+      "nome_disciplina": "COMPUTAÇÃO GRÁFICA",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 12,
+      "professor": "THIAGO OLIVEIRA DOS SANTOS",
+      "horarios": [
+        [
+          1,
+          "11:00",
+          "13:00"
+        ],
+        [
+          3,
+          "11:00",
+          "12:00"
+        ],
+        [
+          3,
+          "12:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16014",
+      "nome_disciplina": "COMPUTAÇÃO GRÁFICA",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 12,
+      "professor": "THIAGO OLIVEIRA DOS SANTOS",
+      "horarios": [
+        [
+          1,
+          "11:00",
+          "13:00"
+        ],
+        [
+          3,
+          "11:00",
+          "12:00"
+        ],
+        [
+          3,
+          "12:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16022",
+      "nome_disciplina": "SEGURANÇA EM COMPUTAÇÃO",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 12,
+      "professor": "RODOLFO DA SILVA VILLACA",
+      "horarios": [
+        [
+          1,
+          "11:00",
+          "13:00"
+        ],
+        [
+          3,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16022",
+      "nome_disciplina": "SEGURANÇA EM COMPUTAÇÃO",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 13,
+      "professor": "RODOLFO DA SILVA VILLACA",
+      "horarios": [
+        [
+          1,
+          "11:00",
+          "13:00"
+        ],
+        [
+          3,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16024",
+      "nome_disciplina": "TÓPICOS EM OTIMIZAÇÃO",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 7,
+      "professor": "MARIA CLAUDIA SILVA BOERES",
+      "horarios": [
+        [
+          3,
+          "07:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16024",
+      "nome_disciplina": "TÓPICOS EM OTIMIZAÇÃO",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 8,
+      "professor": "MARIA CLAUDIA SILVA BOERES",
+      "horarios": [
+        [
+          3,
+          "07:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16027",
+      "nome_disciplina": "TÓPICOS EM TECNOLOGIA E INOVAÇÃO",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 20,
+      "professor": "FILIPE WALL MUTZ",
+      "horarios": [
+        [
+          1,
+          "17:00",
+          "19:00"
+        ],
+        [
+          3,
+          "17:00",
+          "19:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16027",
+      "nome_disciplina": "TÓPICOS EM TECNOLOGIA E INOVAÇÃO",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 20,
+      "professor": "FILIPE WALL MUTZ",
+      "horarios": [
+        [
+          1,
+          "17:00",
+          "19:00"
+        ],
+        [
+          3,
+          "17:00",
+          "19:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16028",
+      "nome_disciplina": "TEORIA DOS GRAFOS",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 45,
+      "professor": "BERILHES BORGES GARCIA",
+      "horarios": [
+        [
+          0,
+          "15:00",
+          "17:00"
+        ],
+        [
+          2,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16152",
+      "nome_disciplina": "Elementos de Lógica Digital",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 30,
+      "professor": "JADIR EDUARDO SOUZA LUCAS",
+      "horarios": [
+        [
+          1,
+          "15:00",
+          "17:00"
+        ],
+        [
+          3,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16152",
+      "nome_disciplina": "Elementos de Lógica Digital",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 30,
+      "professor": "JOAO PAULO ANDRADE ALMEIDA",
+      "horarios": [
+        [
+          1,
+          "15:00",
+          "17:00"
+        ],
+        [
+          3,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16153",
+      "nome_disciplina": "Programação II",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 40,
+      "professor": "BRUNO LEGORA SOUZA DA SILVA",
+      "horarios": [
+        [
+          1,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16153",
+      "nome_disciplina": "Programação II",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 40,
+      "professor": "ANDRE GEORGHTON CARDOSO PACHECO",
+      "horarios": [
+        [
+          1,
+          "09:00",
+          "11:00"
+        ],
+        [
+          3,
+          "09:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16154",
+      "nome_disciplina": "Arquitetura e Organização de Computadores",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 30,
+      "professor": "JADIR EDUARDO SOUZA LUCAS",
+      "horarios": [
+        [
+          1,
+          "09:00",
+          "11:00"
+        ],
+        [
+          3,
+          "09:00",
+          "10:00"
+        ],
+        [
+          3,
+          "10:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16154",
+      "nome_disciplina": "Arquitetura e Organização de Computadores",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "JADIR EDUARDO SOUZA LUCAS",
+      "horarios": [
+        [
+          1,
+          "09:00",
+          "11:00"
+        ],
+        [
+          3,
+          "09:00",
+          "10:00"
+        ],
+        [
+          3,
+          "10:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16155",
+      "nome_disciplina": "Linguagens Formais e Autômatos",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+      "horarios": [
+        [
+          2,
+          "13:00",
+          "15:00"
+        ],
+        [
+          4,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16155",
+      "nome_disciplina": "Linguagens Formais e Autômatos",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+      "horarios": [
+        [
+          2,
+          "13:00",
+          "15:00"
+        ],
+        [
+          4,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16156",
+      "nome_disciplina": "Algoritmos Numéricos",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 20,
+      "professor": "CLAUDINE SANTOS BADUE",
+      "horarios": [
+        [
+          1,
+          "09:00",
+          "11:00"
+        ],
+        [
+          3,
+          "09:00",
+          "10:00"
+        ],
+        [
+          3,
+          "10:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16158",
+      "nome_disciplina": "Redes de Computadores",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 25,
+      "professor": "MAGNOS MARTINELLO",
+      "horarios": [
+        [
+          0,
+          "09:00",
+          "11:00"
+        ],
+        [
+          2,
+          "09:00",
+          "10:00"
+        ],
+        [
+          2,
+          "10:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16158",
+      "nome_disciplina": "Redes de Computadores",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "MAGNOS MARTINELLO",
+      "horarios": [
+        [
+          0,
+          "09:00",
+          "11:00"
+        ],
+        [
+          2,
+          "09:00",
+          "10:00"
+        ],
+        [
+          2,
+          "10:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16159",
+      "nome_disciplina": "Computação e Sociedade",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 35,
+      "professor": "CAMILA ZACCHE DE AGUIAR",
+      "horarios": [
+        [
+          0,
+          "13:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16159",
+      "nome_disciplina": "Computação e Sociedade",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 30,
+      "professor": "SAULO BORTOLON",
+      "horarios": [
+        [
+          4,
+          "08:00",
+          "12:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16159",
+      "nome_disciplina": "Computação e Sociedade",
+      "turma": "03",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 10,
+      "professor": "SAULO BORTOLON",
+      "horarios": [
+        [
+          4,
+          "08:00",
+          "12:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16159",
+      "nome_disciplina": "Computação e Sociedade",
+      "turma": "04",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 5,
+      "professor": "CAMILA ZACCHE DE AGUIAR",
+      "horarios": [
+        [
+          0,
+          "13:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16160",
+      "nome_disciplina": "Engenharia de Software II",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 35,
+      "professor": "VITOR ESTEVAO SILVA SOUZA",
+      "horarios": [
+        [
+          1,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16160",
+      "nome_disciplina": "Engenharia de Software II",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 5,
+      "professor": "VITOR ESTEVAO SILVA SOUZA",
+      "horarios": [
+        [
+          1,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16161",
+      "nome_disciplina": "Paradigmas de Programação",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 30,
+      "professor": "BRUNO LEGORA SOUZA DA SILVA",
+      "horarios": [
+        [
+          1,
+          "15:00",
+          "17:00"
+        ],
+        [
+          3,
+          "15:00",
+          "16:00"
+        ],
+        [
+          3,
+          "16:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16161",
+      "nome_disciplina": "Paradigmas de Programação",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 10,
+      "professor": "BRUNO LEGORA SOUZA DA SILVA",
+      "horarios": [
+        [
+          1,
+          "15:00",
+          "17:00"
+        ],
+        [
+          3,
+          "15:00",
+          "16:00"
+        ],
+        [
+          3,
+          "16:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16162",
+      "nome_disciplina": "Teoria da Computação",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 35,
+      "professor": "BERILHES BORGES GARCIA",
+      "horarios": [
+        [
+          2,
+          "13:00",
+          "15:00"
+        ],
+        [
+          4,
+          "13:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16165",
+      "nome_disciplina": "Metodologia de Pesquisa Científica",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 35,
+      "professor": "MARIA CLAUDIA SILVA BOERES",
+      "horarios": [
+        [
+          0,
+          "13:00",
+          "15:00"
+        ],
+        [
+          0,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16165",
+      "nome_disciplina": "Metodologia de Pesquisa Científica",
+      "turma": "02",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 5,
+      "professor": "MARIA CLAUDIA SILVA BOERES",
+      "horarios": [
+        [
+          0,
+          "13:00",
+          "15:00"
+        ],
+        [
+          0,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16170",
+      "nome_disciplina": "Tópicos em Inteligência Computacional",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "FLAVIO MIGUEL VAREJAO",
+      "horarios": [
+        [
+          2,
+          "15:00",
+          "17:00"
+        ],
+        [
+          3,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16172",
+      "nome_disciplina": "Banco de Dados II",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "RODRIGO LAIOLA GUIMARAES",
+      "horarios": [
+        [
+          0,
+          "07:00",
+          "09:00"
+        ],
+        [
+          3,
+          "07:00",
+          "09:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16178",
+      "nome_disciplina": "Projeto Integrado II",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 30,
+      "professor": "VITOR ESTEVAO SILVA SOUZA",
+      "horarios": [
+        [
+          2,
+          "07:00",
+          "09:00"
+        ],
+        [
+          4,
+          "07:00",
+          "09:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16181",
+      "nome_disciplina": "Tópicos em Lógica para Computação",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "ROSANE SANTOS CARUSO DE OLIVEIRA",
+      "horarios": [
+        [
+          1,
+          "07:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16186",
+      "nome_disciplina": "Estágio Supervisionado",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 30,
+      "professor": "CLAUDIA GALARDA VARASSIN",
+      "horarios": [],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16187",
+      "nome_disciplina": "Trabalho de Conclusão de Curso I",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 20,
+      "professor": "GIOVANNI VENTORIM COMARELA",
+      "horarios": [],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16188",
+      "nome_disciplina": "Trabalho de Conclusão de Curso II",
+      "turma": "02",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 20,
+      "professor": "GIOVANNI VENTORIM COMARELA",
+      "horarios": [],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16190",
+      "nome_disciplina": "Projeto Integrado de Computação I",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 40,
+      "professor": "JADIR EDUARDO SOUZA LUCAS",
+      "horarios": [
+        [
+          1,
+          "11:00",
+          "12:00"
+        ],
+        [
+          1,
+          "12:00",
+          "13:00"
+        ],
+        [
+          3,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16192",
+      "nome_disciplina": "Computabilidade e Complexidade",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 35,
+      "professor": "BERILHES BORGES GARCIA",
+      "horarios": [
+        [
+          1,
+          "11:00",
+          "13:00"
+        ],
+        [
+          3,
+          "11:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16197",
+      "nome_disciplina": "Estágio Supervisionado Obrigatório",
+      "turma": "05",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 30,
+      "professor": "CLAUDIA GALARDA VARASSIN",
+      "horarios": [],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16198",
+      "nome_disciplina": "Trabalho de Conclusão de Curso I",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 30,
+      "professor": "RODOLFO DA SILVA VILLACA",
+      "horarios": [],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16199",
+      "nome_disciplina": "Trabalho de Conclusão de Curso II",
+      "turma": "01",
+      "curso": "05 - Engenharia de Computação",
+      "ofertadas": 30,
+      "professor": "RODOLFO DA SILVA VILLACA",
+      "horarios": [],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16268",
+      "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES",
+      "turma": "01.4",
+      "curso": "04 - Engenharia Civil",
+      "ofertadas": 25,
+      "professor": "ALEXANDRE ADLER CUNHA DE FREITAS",
+      "horarios": [
+        [
+          0,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16268",
+      "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES",
+      "turma": "01V",
+      "curso": "09 V - Engenharia de Produção -",
+      "ofertadas": 40,
+      "professor": "ALEXANDRE ADLER CUNHA DE FREITAS",
+      "horarios": [
+        [
+          1,
+          "13:00",
+          "15:00"
+        ],
+        [
+          3,
+          "13:00",
+          "14:00"
+        ],
+        [
+          3,
+          "14:00",
+          "15:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16268",
+      "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES",
+      "turma": "02.4",
+      "curso": "04 - Engenharia Civil",
+      "ofertadas": 25,
+      "professor": "JOAO PAULO LEBARCK PIZZAIA",
+      "horarios": [
+        [
+          0,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16268",
+      "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES",
+      "turma": "8.1",
+      "curso": "08 - Engenharia Mecânica",
+      "ofertadas": 25,
+      "professor": "NORMINDA LUIZA OLIVEIRA BODART",
+      "horarios": [
+        [
+          2,
+          "09:00",
+          "11:00"
+        ],
+        [
+          4,
+          "09:00",
+          "10:00"
+        ],
+        [
+          4,
+          "10:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF16268",
+      "nome_disciplina": "INTRODUÇÃO À PROGRAMAÇÃO DE COMPUTADORES",
+      "turma": "8.2",
+      "curso": "08 - Engenharia Mecânica",
+      "ofertadas": 25,
+      "professor": "NORMINDA LUIZA OLIVEIRA BODART",
+      "horarios": [
+        [
+          2,
+          "09:00",
+          "11:00"
+        ],
+        [
+          4,
+          "09:00",
+          "10:00"
+        ],
+        [
+          4,
+          "10:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF17403",
+      "nome_disciplina": "Robótica Probabilística",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "CLAUDINE SANTOS BADUE",
+      "horarios": [
+        [
+          2,
+          "15:00",
+          "17:00"
+        ],
+        [
+          4,
+          "15:00",
+          "17:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF17412",
+      "nome_disciplina": "Matemática para Ciência de Dados",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 20,
+      "professor": "SAULO BORTOLON",
+      "horarios": [
+        [
+          1,
+          "09:00",
+          "11:00"
+        ],
+        [
+          3,
+          "09:00",
+          "11:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    },
+    {
+      "disciplina": "INF17417",
+      "nome_disciplina": "Ontologias e Grafos de Conhecimento",
+      "turma": "01",
+      "curso": "11 - Ciência da Computação",
+      "ofertadas": 15,
+      "professor": "JOAO PAULO ANDRADE ALMEIDA",
+      "horarios": [
+        [
+          4,
+          "09:00",
+          "13:00"
+        ]
+      ],
+      "departamento_fonte": "INF",
+      "arquivo_fonte": "INF_Oferta_2025_2.pdf"
+    }
+  ]
+}

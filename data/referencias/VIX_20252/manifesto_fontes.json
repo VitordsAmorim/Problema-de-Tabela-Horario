@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "instancia": "VIX_20252",
+  "semestre": "2025/2",
+  "status": "instancia_preliminar_validada_pendencia_perfis_curriculares",
+  "atualizado_em": "2026-09-16",
+  "arquivo_instancia": {
+    "caminho": "data/instances/VIX_20252.txt",
+    "tamanho_bytes": 9855,
+    "sha256": "2f6903ed81cc7b326dbdc4d1c5987e4464bf06fb07be4f03e134fada36744893",
+    "status_validacao": "aprovada_referencia_sem_sala_pendencia_perfis_curriculares"
+  },
+  "referencia_ufes": {
+    "caminho": "data/referencias/VIX_20252/referencia_ufes.csv",
+    "tamanho_bytes": 8531,
+    "sha256": "666994595591545d814b1f4895e7f86bee7d18c0a1b66ee703a740a296c86db5"
+  },
+  "gerador": "scripts/gerar_instancia_cc_20252.py",
+  "validador": "scripts/validar_instancia_cc_20252.py",
+  "observacoes": [
+    "Arquivos fornecidos pelo autor e organizados em 15/09/2026.",
+    "Os links de origem ainda não foram registrados e não devem ser inferidos.",
+    "Os sete PDFs identificam o semestre 2025/2 e foram emitidos em 13/10/2025.",
+    "Decisão de modelagem: MAT15925 turma 11 usará PROF_MAT_01 porque o relatório informa PROFESSOR NÃO DEFINIDO.",
+    "Decisão de modelagem: ELE16013 turma 02 na grade de EC será interpretada como INF16013 turma 02.",
+    "Instância e referência projetada geradas em 16/09/2026; a validação estrutural foi aprovada sem verificação da sala, que não consta na referência.",
+    "Pendência de modelagem: a composição dos perfis sintéticos CC_3A/B, EC_3A/B, EC_5A/B e EC_7A/B requer avaliação."
+  ],
+  "fontes": [
+    {
+      "id": "grade_cc",
+      "descricao": "Grade de Ciência da Computação",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "nome_original": "_Alocação_Oferta - 2025_2 - Ciência da Computação.xlsx",
+      "arquivo_local": "fontes_originais/grades/CC_Alocacao_Oferta_2025_2.xlsx",
+      "tamanho_bytes": 34508,
+      "sha256": "160c342f0eb5776a0896288ce21180fb62ddc9842425a88441c77ba0040aeb31",
+      "status": "preservado"
+    },
+    {
+      "id": "grade_ec",
+      "descricao": "Grade de Engenharia de Computação",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "nome_original": "Alocação_Oferta - 2025_2 - Engenharia de Computação.xlsx",
+      "arquivo_local": "fontes_originais/grades/EC_Alocacao_Oferta_2025_2.xlsx",
+      "tamanho_bytes": 35331,
+      "sha256": "1e7d804b6b5673cadf069f7b7dc83b0f4b5e1df366639897d7bf4fbd56a0cc76",
+      "status": "preservado"
+    },
+    {
+      "id": "optativas",
+      "descricao": "Planilha de optativas com aba interna Todas Optativas 20252",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "nome_original": "Optativas - 2025_2.xlsx",
+      "arquivo_local": "fontes_originais/grades/Optativas_2025_2.xlsx",
+      "tamanho_bytes": 12574,
+      "sha256": "abc1d532e4e57a4b40864ec85c780c95a180c86cac6733f41eacf9eecf48a0e0",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_inf",
+      "descricao": "Oferta do Departamento de Informática",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-10-13",
+      "nome_original": "oferta_di_2025-2.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/INF_Oferta_2025_2.pdf",
+      "tamanho_bytes": 94435,
+      "sha256": "a9e840e3c49d0c2f937d28931d7c2c900188010257a698d2ba01c86600038faa",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_hid",
+      "descricao": "Oferta do Departamento de Engenharia Ambiental",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-10-13",
+      "nome_original": "oferta_dea_2025-2.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/HID_Oferta_2025_2.pdf",
+      "tamanho_bytes": 75005,
+      "sha256": "4499157f96a3f54ab00096c4f49d19ea0cfe2af01852741de4c6c89e70969ba8",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_ele",
+      "descricao": "Oferta do Departamento de Engenharia Elétrica",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-10-13",
+      "nome_original": "oferta_del_2025-2.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/ELE_Oferta_2025_2.pdf",
+      "tamanho_bytes": 94288,
+      "sha256": "197726633c460682f2bd0e6366e656c7ae0ddc04124a93c122eb31b0c4602814",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_epr",
+      "descricao": "Oferta do Departamento de Engenharia de Produção",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-10-13",
+      "nome_original": "oferta_depr_2025-2.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/EPR_Oferta_2025_2.pdf",
+      "tamanho_bytes": 83301,
+      "sha256": "f8246478745e5e4e5f3d6a289028982e7c4915b71b89982a00a8264d76cc7ed5",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_sta",
+      "descricao": "Oferta do Departamento de Estatística",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-10-13",
+      "nome_original": "oferta_dest_2025-2.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/STA_Oferta_2025_2.pdf",
+      "tamanho_bytes": 79242,
+      "sha256": "b732cb086f7520e0cdb101c940c5305bf40b936cdc5447f3fb7f083f477dd779",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_fis",
+      "descricao": "Oferta do Departamento de Física",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-10-13",
+      "nome_original": "oferta_dfis_2025-2.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/FIS_Oferta_2025_2.pdf",
+      "tamanho_bytes": 84228,
+      "sha256": "a6445a17e8750f90c4dc7cef225a3eac636ac8c6d58f1972854e2c12e80c1c46",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_mat",
+      "descricao": "Oferta do Departamento de Matemática",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-10-13",
+      "nome_original": "oferta_dmat_2025-2.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/MAT_Oferta_2025_2.pdf",
+      "tamanho_bytes": 91522,
+      "sha256": "e135cc0083d2f756a40a44b5bf4edba259282eb79f2f4fedc4a016c57b1640bd",
+      "status": "preservado"
+    }
+  ],
+  "dados_derivados": [
+    {
+      "id": "oferta_di_20252",
+      "arquivo_local": "dados_derivados/oferta_di_20252.json",
+      "tamanho_bytes": 47682,
+      "sha256": "f28026f9caadc9b9c1406e4a5a024c907003ef802a8bffcc29975233947fac4b",
+      "status": "gerado_preservado"
+    },
+    {
+      "id": "oferta_externa_20252",
+      "arquivo_local": "dados_derivados/oferta_externa_20252.json",
+      "tamanho_bytes": 195785,
+      "sha256": "c6a63c2cbfea1cc93a03e2b6e8e438c1b1552bd4fa94d5280ab0c5bd973d28d3",
+      "status": "gerado_preservado"
+    },
+    {
+      "id": "diagnostico_fontes_20252",
+      "arquivo_local": "dados_derivados/diagnostico_fontes_20252.json",
+      "tamanho_bytes": 3174,
+      "sha256": "592d62272bdb16060a8d507a8483729ef2b619981c0676979bf22c0f3d17ab68",
+      "status": "codigo_conciliado_pendencia_perfis_curriculares"
+    }
+  ]
+}

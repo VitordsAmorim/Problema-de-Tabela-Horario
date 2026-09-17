@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "instancia": "VIX_20262",
+  "semestre": "2026/2",
+  "status": "fontes_originais_recuperadas_e_derivados_congelados",
+  "atualizado_em": "2026-09-16",
+  "observacoes": [
+    "Os PDFs recuperados em 15/09/2026 têm o mesmo SHA-256 das cópias baixadas em 08/09/2026.",
+    "O PDF de Informática disponível no link foi emitido em 21/08/2026, mas o derivado congelado registra a versão de 23/07/2026 e continua sendo a fonte efetiva da instância.",
+    "A planilha denominada Optativas - 2026_2 conserva internamente a aba Todas Optativas 20242; o arquivo foi preservado como recebido e requer conferência antes de uso específico para 2026/2.",
+    "Decisão institucional aplicável às instâncias VIX novas: Sala104, Sala108, Sala201, Sala204, Sala207 e Sala208 foram corrigidas de capacidade 50 para 55, conforme orientação de professores da UFES.",
+    "A referência projetada passou na validação estrutural após a correção de capacidade; a referência não informa a sala utilizada."
+  ],
+  "arquivo_instancia": {
+    "caminho": "data/instances/VIX_20262.txt",
+    "tamanho_bytes": 9132,
+    "sha256": "4843bf89c296aa1b58bfca86f48a340c3ed627c74b1c32901026be1222c9d1fa",
+    "status_validacao": "aprovada_referencia_sem_sala"
+  },
+  "referencia_ufes": {
+    "caminho": "data/referencias/VIX_20262/referencia_ufes.csv",
+    "tamanho_bytes": 8107,
+    "sha256": "80e5f4c490cb7c476ba66a9713d65f3f69c9faead57eb510e1b2d8f554972ff3"
+  },
+  "gerador": "scripts/gerar_instancia_cc_20262.py",
+  "fontes": [
+    {
+      "id": "grade_cc",
+      "descricao": "Grade de Ciência da Computação",
+      "url": "https://docs.google.com/spreadsheets/d/11gwkGmMw01XcaHx4zSEWC99ADkemJa2p5eOOVnBESU0/edit?gid=243549856#gid=243549856",
+      "data_acesso": "2026-09-08",
+      "data_revalidacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/grades/CC_Alocacao_Oferta_2026_2.xlsx",
+      "tamanho_bytes": 34490,
+      "sha256": "2584995a6a85cc980cf3760b21dbb3f12aaefe0d28eebd5917dab45f14dbf2a0",
+      "status": "preservado",
+      "uso": "Períodos, turmas, currículos e indicação Sala/Lab de CC. A reexportação foi equivalente por conteúdo de células."
+    },
+    {
+      "id": "grade_ec",
+      "descricao": "Grade de Engenharia de Computação",
+      "url": "https://docs.google.com/spreadsheets/d/17PhFUXmgIXMBTb_gKbxir-7S7sC_WemUfdTTw0luRfU/edit?gid=243549856#gid=243549856",
+      "data_acesso": "2026-09-08",
+      "data_revalidacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/grades/EC_Alocacao_Oferta_2026_2.xlsx",
+      "tamanho_bytes": 35352,
+      "sha256": "e831bf88857be6b5b1e39c8cc493f02a51702d437e29f011d6a92458d396741c",
+      "status": "preservado",
+      "uso": "Períodos, turmas, currículos e indicação Sala/Lab de EC. A reexportação foi equivalente por conteúdo de células."
+    },
+    {
+      "id": "optativas",
+      "descricao": "Planilha identificada no Google Sheets como Optativas - 2026_2",
+      "url": "https://docs.google.com/spreadsheets/d/1Y4CtHvd3NhXJi_4N8Epo7ZibyZ2DzWD06g6Ye1HztpI/edit?gid=0#gid=0",
+      "data_acesso": "2026-09-15",
+      "arquivo_local": "fontes_originais/grades/Optativas_2026_2.xlsx",
+      "tamanho_bytes": 11574,
+      "sha256": "6500043db2c355035ce2426558af4c72e52508891631d5b836d43ccae03ea8be",
+      "status": "preservado_com_ressalva_metadado_interno",
+      "uso": "Conferência das optativas oferecidas; a aba interna Todas Optativas 20242 requer verificação antes do uso."
+    },
+    {
+      "id": "oferta_inf",
+      "descricao": "Oferta do Departamento de Informática",
+      "url": "https://drive.google.com/file/d/1bYNk-dZwfkq0Rea_-dDx19AK5e6ghdMI/view",
+      "data_acesso": "2026-09-08",
+      "data_revalidacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/INF_Oferta_2026_2.pdf",
+      "tamanho_bytes": 91877,
+      "sha256": "265e2517ee8bdcbe59157f98b4e95456fa6b364199f54faa77594a4104ec580f",
+      "status": "preservado_recuperado",
+      "uso": "Documento de 21/08/2026 preservado para auditoria; o derivado congelado da versão de 23/07/2026 permanece como entrada efetiva."
+    },
+    {
+      "id": "oferta_hid",
+      "descricao": "Oferta do Departamento de Engenharia Ambiental",
+      "url": "https://drive.google.com/file/d/1NmWujQIPHrLPAF5zo86dxiuKVvXVZxjV/view",
+      "data_acesso": "2026-09-08",
+      "data_revalidacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/HID_Oferta_2026_2.pdf",
+      "tamanho_bytes": 73071,
+      "sha256": "3f5f55798934052176c1b5d23bd45a33a0e5d1bb8c87798c53d0531307be09fe",
+      "status": "preservado_recuperado"
+    },
+    {
+      "id": "oferta_ele",
+      "descricao": "Oferta do Departamento de Engenharia Elétrica",
+      "url": "https://drive.google.com/file/d/1RR05_ij54oJiMcevfPF_AQO7gRXVovQP/view",
+      "data_acesso": "2026-09-08",
+      "data_revalidacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/ELE_Oferta_2026_2.pdf",
+      "tamanho_bytes": 94643,
+      "sha256": "e44382b5bb33d5806b02b28fdfe1fca6be5a17ecbb17c6a5d162dedc1e51671c",
+      "status": "preservado_recuperado"
+    },
+    {
+      "id": "oferta_epr",
+      "descricao": "Oferta do Departamento de Engenharia de Produção",
+      "url": "https://drive.google.com/file/d/1uwrtz8kW7bGxgui3S7dXeIKbBcYxWYpY/view",
+      "data_acesso": "2026-09-08",
+      "data_revalidacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/EPR_Oferta_2026_2.pdf",
+      "tamanho_bytes": 83436,
+      "sha256": "6d08014ac76afb436fc48ead0580ecb89b160ada13197e6bee3e4b5f6141eb50",
+      "status": "preservado_recuperado"
+    },
+    {
+      "id": "oferta_sta",
+      "descricao": "Oferta do Departamento de Estatística",
+      "url": "https://drive.google.com/file/d/1M1-7UYvFbcZhR4ujSiCAawN8reTz7Hv3/view",
+      "data_acesso": "2026-09-08",
+      "data_revalidacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/STA_Oferta_2026_2.pdf",
+      "tamanho_bytes": 79802,
+      "sha256": "21bd24f6342fd2b9d3124c72cd7f27f2e74d5553765348ea2552029fbfb30dad",
+      "status": "preservado_recuperado"
+    },
+    {
+      "id": "oferta_fis",
+      "descricao": "Oferta do Departamento de Física",
+      "url": "https://drive.google.com/file/d/1aFFTE2uI1TcenMvMIq_hhQxg_mtCugWv/view",
+      "data_acesso": "2026-09-08",
+      "data_revalidacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/FIS_Oferta_2026_2.pdf",
+      "tamanho_bytes": 86110,
+      "sha256": "be001f991ca064e397a532a285533fc9a3d06d1320de0dd7dc339d088f4a6108",
+      "status": "preservado_recuperado"
+    },
+    {
+      "id": "oferta_mat",
+      "descricao": "Oferta do Departamento de Matemática",
+      "url": "https://drive.google.com/file/d/1Fx95PiiYveZCWlmsufYqshgwViRDuu5A/view",
+      "data_acesso": "2026-09-08",
+      "data_revalidacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/MAT_Oferta_2026_2.pdf",
+      "tamanho_bytes": 94846,
+      "sha256": "6e1a46454a4100a25d73e1a1cd6a085f61c615c43f6fd6d880037dcd7daba60c",
+      "status": "preservado_recuperado"
+    }
+  ],
+  "dados_derivados": [
+    {
+      "id": "oferta_di_20262",
+      "arquivo_local": "dados_derivados/oferta_di_20262.json",
+      "tamanho_bytes": 31499,
+      "sha256": "4e513ebbee557bc973ab7f8aea9e2484946cbca513688376b67b1f2c49a4b398",
+      "status": "preservado_congelado"
+    },
+    {
+      "id": "oferta_externa_20262",
+      "arquivo_local": "dados_derivados/oferta_externa_20262.json",
+      "tamanho_bytes": 6672,
+      "sha256": "d611475360b189316fc5022e4127de3ad23912649067b5d78097a4ee60da76a2",
+      "status": "preservado_congelado"
+    }
+  ]
+}

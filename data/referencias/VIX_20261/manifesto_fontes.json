@@ -1,0 +1,161 @@
+{
+  "schema_version": 1,
+  "instancia": "VIX_20261",
+  "semestre": "2026/1",
+  "status": "instancia_preliminar_validada_aguardando_confirmacao_perfis_curriculares",
+  "atualizado_em": "2026-09-16",
+  "arquivo_instancia": {
+    "caminho": "data/instances/VIX_20261.txt",
+    "tamanho_bytes": 10600,
+    "sha256": "6df4b7ae3949cce58d621013a625b07686bb6f4e73eade96219938f1e0ee6fdd",
+    "status_validacao": "aprovada_referencia_sem_sala_pendencia_institucional_perfis_curriculares"
+  },
+  "referencia_ufes": {
+    "caminho": "data/referencias/VIX_20261/referencia_ufes.csv",
+    "tamanho_bytes": 8880,
+    "sha256": "4c724a99c9d133393bd95d8ee03e9d8d6e21271c7d41ad537c2185b7814845ea"
+  },
+  "gerador": "scripts/gerar_instancia_cc_20261.py",
+  "validador": "scripts/validar_instancia_cc_20261.py",
+  "observacoes": [
+    "Arquivos fornecidos pelo autor e organizados em 15/09/2026.",
+    "Os links de origem de 2026/1 ainda não foram registrados e não devem ser inferidos.",
+    "Os sete PDFs identificam o semestre 2026/1 e foram emitidos em 29/03/2026.",
+    "Regra aprovada: ofertas modeladas com PROFESSOR NÃO DEFINIDO usam identificadores sequenciais por departamento e oferta; a versão atual não contém caso selecionado.",
+    "Decisão institucional: as salas da instância anteriormente cadastradas com capacidade 50 foram corrigidas para 55, conforme orientação de professores da UFES; AOC_T01_02 passa a caber exatamente nessas salas.",
+    "Decisão de modelagem: HID07777, DEA07777, HID15964 e HID16196 são códigos equivalentes de Higiene e Segurança do Trabalho; em 2026/1, DEA07777 e HID15964 são alternativas do grupo HST associado a HID07777.",
+    "Pendência institucional: a composição dos grupos de alunos representados pelos perfis EC_4A, EC_4B, EC_6A e EC_6B aguarda confirmação de professores da UFES."
+  ],
+  "fontes": [
+    {
+      "id": "grade_cc",
+      "descricao": "Grade de Ciência da Computação",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/grades/CC_Alocacao_Oferta_2026_1.xlsx",
+      "tamanho_bytes": 34373,
+      "sha256": "abef457f6ff9e35b7f30e90126418a30d5dc5f05e69fa3524684c8f2aef8f3e6",
+      "status": "preservado"
+    },
+    {
+      "id": "grade_ec",
+      "descricao": "Grade de Engenharia de Computação",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/grades/EC_Alocacao_Oferta_2026_1.xlsx",
+      "tamanho_bytes": 35861,
+      "sha256": "17c2f56d3c86ab6674eaf60dba059c501fabb8951fd179a03e27cdf47ac31adc",
+      "status": "preservado"
+    },
+    {
+      "id": "optativas",
+      "descricao": "Planilha de optativas com aba interna Todas Optativas 20261",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "arquivo_local": "fontes_originais/grades/Optativas_2026_1.xlsx",
+      "tamanho_bytes": 11971,
+      "sha256": "80dce7426b10f6ac8da6f84b79da9fd8166309762ba88696727c3aa423dd2ac0",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_inf",
+      "descricao": "Oferta do Departamento de Informática",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2026-03-29",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/INF_Oferta_2026_1.pdf",
+      "tamanho_bytes": 91343,
+      "sha256": "ba1e1b94441b34e6213f59cc1fcb30d47bd3f291329105348d9ed4235c58de63",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_hid",
+      "descricao": "Oferta do Departamento de Engenharia Ambiental",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2026-03-29",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/HID_Oferta_2026_1.pdf",
+      "tamanho_bytes": 73535,
+      "sha256": "5eb4511a52c4268539dce789295e6f356fca0f2cc70c15fdc36675560b5d1556",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_ele",
+      "descricao": "Oferta do Departamento de Engenharia Elétrica",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2026-03-29",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/ELE_Oferta_2026_1.pdf",
+      "tamanho_bytes": 99541,
+      "sha256": "d74cc061acb74638fd75a59d1f8720ddff93252eddbe25f54d2e8204821f8405",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_epr",
+      "descricao": "Oferta do Departamento de Engenharia de Produção",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2026-03-29",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/EPR_Oferta_2026_1.pdf",
+      "tamanho_bytes": 78877,
+      "sha256": "587bee20133e3e5fe5875967a8d9c7a61dd1738493dea5893fe60ed95779fe64",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_sta",
+      "descricao": "Oferta do Departamento de Estatística",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2026-03-29",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/STA_Oferta_2026_1.pdf",
+      "tamanho_bytes": 82009,
+      "sha256": "2fcdbdbb7320b95b8bbd127535ed0fc8c44c22b877f90339c1c67a9f26590ae0",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_fis",
+      "descricao": "Oferta do Departamento de Física",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2026-03-29",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/FIS_Oferta_2026_1.pdf",
+      "tamanho_bytes": 87775,
+      "sha256": "53f5f5fddab84c528b0711bee4a72d352444f5c45d8f911d99f796c87892d271",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_mat",
+      "descricao": "Oferta do Departamento de Matemática",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2026-03-29",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/MAT_Oferta_2026_1.pdf",
+      "tamanho_bytes": 96272,
+      "sha256": "b10d8b330e2d30fc9c7466d9363f2e599c3679fdfc337042a7805a06c12ab5e9",
+      "status": "preservado"
+    }
+  ],
+  "dados_derivados": [
+    {
+      "id": "oferta_di_20261",
+      "arquivo_local": "dados_derivados/oferta_di_20261.json",
+      "tamanho_bytes": 36003,
+      "sha256": "66c10496860f3f28747595bb65802b7f1ca701baf7e299f8d0b6d6c2c0f1ad63",
+      "status": "preservado_congelado"
+    },
+    {
+      "id": "oferta_externa_20261",
+      "arquivo_local": "dados_derivados/oferta_externa_20261.json",
+      "tamanho_bytes": 211281,
+      "sha256": "68485aa0d4d510989414b950d4783e269c58dfa66ee2dbbeaff9d3d694836bb3",
+      "status": "preservado_congelado"
+    },
+    {
+      "id": "diagnostico_fontes_20261",
+      "arquivo_local": "dados_derivados/diagnostico_fontes_20261.json",
+      "tamanho_bytes": 4998,
+      "sha256": "1ada15c7032ec20f6c26934f5c4e4150ea78f8cf3e26a122d7a6190e105921aa",
+      "status": "capacidade_resolvida_pendencia_perfis_curriculares"
+    }
+  ]
+}

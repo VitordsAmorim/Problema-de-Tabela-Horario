@@ -1,16 +1,22 @@
 # Dados institucionais e referência UFES
 
-Revisado em 12/09/2026. Não inferir alterações em pesos, turnos, capacidade ou vínculos.
+Revisado em 16/09/2026. Não inferir alterações em pesos, turnos, capacidade ou vínculos.
 As quatro instâncias adotadas para treino/teste são descritas em [experimentos](EXPERIMENTOS.md).
 ALG_20261 e VIX_20262 continuam fora da campanha até confirmação institucional.
 Uma falha do construtivo não prova inviabilidade matemática.
 
+Para os pacotes de 2025, o autor confirmou que a planilha cuja
+aba ainda se chama `Todas Optativas 20242` deve ser usada em `VIX_20251` e que
+`ELE16013`, turma 02, na grade de EC de 2025/2 representa `INF16013`, turma 02.
+
 ## Entradas que precisam ser preservadas
 
-`data/instances/`, `config/pesos_soft.toml`, as planilhas institucionais, os JSONs de oferta
-e o CSV da referência são entradas do experimento, mesmo quando gerados por scripts.
-Não são cache. Em particular, `data/oferta_di_20262.json` é fonte efetiva enquanto o PDF
-disponível não permite regenerá-lo; não apagar presumindo que toda extração seja reproduzível.
+`data/instances/`, `config/pesos_soft.toml` e os pacotes em `data/referencias/`
+são entradas do experimento, mesmo quando parte deles é gerada por scripts.
+Não são cache. Em particular, o JSON `oferta_di_20262.json` é a fonte efetiva usada na
+instância: ele representa um relatório de 23/07/2026, enquanto o PDF recuperado do mesmo
+link em setembro foi emitido em 21/08/2026. Não o apagar nem o substituir presumindo que
+toda extração seja reproduzível.
 Congelar os bytes e hashes utilizados em cada campanha.
 
 ## ALG_20261: confirmações necessárias
@@ -24,6 +30,49 @@ Congelar os bytes e hashes utilizados em cada campanha.
 As respostas podem exigir nova entrada e nova inicial. Não alterar a versão usada por
 campanha anterior. Não há necessidade de incluir esta instância para executar o protocolo
 atual de duas instâncias de treino e duas de teste.
+
+## VIX_20251: construção preliminar com imputações
+
+A instância contém 79 cursos/componentes, 37 currículos/perfis e 79 encontros
+fixos de ofertas externas. Como o lote de 2025/1 não contém os relatórios HID/DEA
+e EPR, dez ofertas foram reconstruídas com código, turma, horário e currículo da
+grade. Cada uma usa professor genérico distinto, tipo `S`, sala decidida pelo
+solver e o maior número de vagas observado para a disciplina nos relatórios de
+2025/2, 2026/1 e 2026/2. Para HST, a busca considera os quatro códigos
+equivalentes aprovados pelo autor.
+
+O arquivo `dados_derivados/diagnostico_fontes_20251.json` registra cada valor e
+todas as evidências consultadas. A validação estrutural foi aprovada. Permanecem
+para avaliação os perfis sintéticos de `EC_1`, `EC_2`, `EC_4` e `EC_6`.
+
+## VIX_20252: construção preliminar
+
+A instância contém 73 cursos/componentes, 33 currículos/perfis e 65 encontros
+fixos de ofertas externas. Não houve imputação de quantidade. A ocorrência
+`ELE16013` T02 da grade foi conciliada como `INF16013` T02, conforme decisão do
+autor, e `MAT15925` T11 usa `PROF_MAT_01`.
+
+A validação estrutural foi aprovada. Permanecem para avaliação os perfis
+sintéticos de `CC_3`, `EC_3`, `EC_5` e `EC_7`.
+
+## VIX_20261: construção preliminar
+
+As fontes de 2026/1 foram preservadas em `data/referencias/VIX_20261/` e deram
+origem à instância, à referência projetada e às extrações auditáveis. O arquivo
+`dados_derivados/diagnostico_fontes_20261.json` registra as divergências de
+código ou turma reconciliadas entre matrizes, planilha de optativas e relatórios.
+
+`AOC_T01_02` (`INF16154`) soma 55 vagas das quotas de CC e EC. Por orientação
+de professores da UFES recebida pelo autor, as seis salas das instâncias VIX
+novas que estavam cadastradas com capacidade 50 foram corrigidas para 55. A
+referência projetada de `VIX_20261` passou na validação estrutural após essa
+correção. Permanece pendente apenas a confirmação institucional da composição
+dos perfis sintéticos `EC_4A`, `EC_4B`, `EC_6A` e `EC_6B`.
+
+A correção de capacidade vale para `VIX_20251`, `VIX_20252`, `VIX_20261` e
+`VIX_20262`. `VIX_20232` e `VIX_20241` permanecem congeladas nos
+bytes usados pelas campanhas anteriores; qualquer atualização delas deve gerar
+novas versões, sem substituir as entradas experimentais históricas.
 
 ## VIX_20262: oferta conjunta CC/EC
 
@@ -40,21 +89,34 @@ separados, como ocorre com CC e SI em `ALG_20241.txt`.
 
 A grade de referência gerada passou na validação estrutural, de conflitos de
 professor e currículo, de horários fixos e de existência de recurso compatível
-com tipo e capacidade. A disponibilidade temporal dos recursos ainda precisa
-ser confirmada antes de uma campanha experimental.
+com tipo e capacidade. Por decisão do autor, as 10 salas e os 4 laboratórios
+são considerados disponíveis em todos os períodos; a alocação do recurso é
+decisão do solver, inclusive para as disciplinas externas.
 
 ## Fontes
 
 | Arquivo | Uso |
 |---|---|
-| `data/CC_Alocação_Oferta - 2026_2 - Ciência da Computação.xlsx` | períodos, turmas e indicações Sala/Lab de CC |
-| `data/EC_Alocação_Oferta - 2026_2 - Engenharia de Computação.xlsx` | períodos, turmas e indicações Sala/Lab de EC |
-| `data/informatica.pdf` e `data/oferta_di_20262.json` | professor, oferta e horário das disciplinas do Departamento de Informática |
-| `data/oferta_externa_20262.json` | extração auditável dos relatórios de ELE, EPR, FIS, HID, MAT e STA |
+| `data/referencias/VIX_20262/fontes_originais/grades/CC_Alocacao_Oferta_2026_2.xlsx` | períodos, turmas e indicações Sala/Lab de CC |
+| `data/referencias/VIX_20262/fontes_originais/grades/EC_Alocacao_Oferta_2026_2.xlsx` | períodos, turmas e indicações Sala/Lab de EC |
+| `data/referencias/VIX_20262/fontes_originais/grades/Optativas_2026_2.xlsx` | arquivo do link de optativas; a aba interna ainda se chama `Todas Optativas 20242` e requer conferência antes de uso específico para 2026/2 |
+| `data/referencias/VIX_20262/fontes_originais/ofertas_departamentos/INF_Oferta_2026_2.pdf` | relatório de Informática recuperado, emitido em 21/08/2026; não substitui o derivado congelado de 23/07/2026 |
+| `data/referencias/VIX_20262/fontes_originais/ofertas_departamentos/{HID,ELE,EPR,STA,FIS,MAT}_Oferta_2026_2.pdf` | relatórios departamentais originais recuperados dos links registrados |
+| `data/referencias/VIX_20262/dados_derivados/oferta_di_20262.json` | professor, oferta e horário das disciplinas do Departamento de Informática |
+| `data/referencias/VIX_20262/dados_derivados/oferta_externa_20262.json` | extração auditável dos relatórios de ELE, EPR, FIS, HID, MAT e STA |
 | `config/pesos_soft.toml` | fonte operacional dos pesos suaves |
 
 Em todos os registros, `alunos` corresponde à coluna **Ofertadas**. As colunas
 Aumentadas, Ocupadas e Disponíveis não são usadas.
+
+### Professores não definidos
+
+Quando um relatório registra `PROFESSOR NÃO DEFINIDO`, cada oferta distinta
+recebe um identificador determinístico e sequencial dentro do departamento,
+como `PROF_MAT_01` e `PROF_MAT_02`. Repetições da mesma disciplina, turma e
+horário reutilizam o identificador; ofertas distintas não compartilham o mesmo
+professor genérico. Essa regra evita criar conflitos falsos entre docentes cuja
+identidade institucional ainda não foi publicada.
 
 ## Decisões de modelagem já aplicadas
 
@@ -132,22 +194,21 @@ períodos foram particionados em dois grupos livres de conflito. Os componentes 
 
 1. Confirmar os perfis reais de alunos nos períodos que contêm componentes
    distintos simultâneos (`CC_3`, `EC_3`, `EC_4` e `EC_7`).
-2. Confirmar a disponibilidade temporal das 10 salas e 4 laboratórios. As
-   capacidades estão cadastradas, mas disponibilidade não foi fornecida.
-3. Confirmar tipos S/L das disciplinas que não possuem indicação inequívoca na
+2. Confirmar tipos S/L das disciplinas que não possuem indicação inequívoca na
    matriz. Nenhuma inferência geral foi feita.
-4. Informar indisponibilidades docentes quando essa camada passar a fazer
-   parte da instância.
-5. Revisar se salas explícitas das ofertas externas devem ser fixadas. Nesta
-   versão, apenas horário e professor são fixos; o recurso pode ser escolhido
-   entre os admissíveis do tipo e capacidade necessários.
+
+Não são pendências desta instância: indisponibilidades docentes não serão
+modeladas; todas as salas e laboratórios ficam disponíveis durante o horizonte;
+e salas citadas nas ofertas externas não são fixas. Apenas horário e professor
+das ofertas externas permanecem fixados.
 
 ## Regeneração e validação
 
 Regenerar somente depois de validar as decisões e preservar as entradas utilizadas por
-experimentos anteriores. O gerador reescreve a instância e a referência; não é uma
-verificação somente de leitura. Não executá-lo durante uma campanha que dependa desses dados.
-O validador pode ser usado separadamente para conferir os arquivos existentes.
+experimentos anteriores. O gerador dá precedência ao derivado congelado de Informática e
+reescreve a instância e a referência; não é uma verificação somente de leitura. Não executá-lo
+durante uma campanha que dependa desses dados. O validador pode ser usado separadamente para
+conferir os arquivos existentes.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/gerar_instancia_cc_20262.py
@@ -174,9 +235,20 @@ Se não houver registro ALNS compatível, falha; não executa uma busca automati
 
 `--resultado-alns` seleciona um JSON explícito. Sem `--saida`, o destino é descartável em
 `outputs/testes/comparacao_ufes/atual`; `--saida arquivo.xlsx` preserva explicitamente e recusa
-sobrescrita. Por padrão gera JSON e Excel. `--diagnosticos` habilita PNGs e inspeções adicionais.
+sobrescrita. Por padrão gera JSON e Excel. `--diagnosticos` habilita nove prévias
+tabulares PNG (até 35 linhas por aba) e `inspecao.json`. São recortes dos valores
+salvos; gráficos e formatação condicional devem ser consultados no XLSX.
 O relatório detalha componente, entidade, período, peso e motivo; as ocorrências devem somar
 o valor da avaliação. Não se precisa gerar prévias para cada execução.
+
+Desde 16/09/2026, a exportação roda inteiramente em Python, com XlsxWriter fixado
+no `requirements-lock.txt`. As nove abas, o gráfico de componentes e as fórmulas
+incluem os valores calculados no momento da exportação; leitores sem recálculo
+conseguem consultar os resultados. O exportador confere peso × penalidade,
+totais e reduções contra o JSON antes de salvar. O relatório detalhado é um
+retrato da avaliação: para mudar pesos e manter ocorrências/JSON coerentes,
+gerar uma nova comparação pelo avaliador, em vez de editar somente o Excel.
+O antigo script JavaScript e a exigência de Node/runtime do Codex foram removidos.
 
 O CSV institucional não contém as salas reais. A atribuição de recursos admissível criada
 para a referência favorece sua estabilidade de sala e não mede exatamente esse componente

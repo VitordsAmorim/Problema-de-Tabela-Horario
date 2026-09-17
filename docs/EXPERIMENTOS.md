@@ -11,7 +11,7 @@ Instalação e conferência da máquina: [Windows](EXECUCAO_WINDOWS.md).
 | Treino e escolha dos parâmetros | ALG_20232, VIX_20232 |
 | Teste temporal reservado | ALG_20241, VIX_20241 |
 | Verificação funcional | toy_UFES |
-| Fora dos experimentos até validação dos dados | ALG_20261, VIX_20262 |
+| Fora dos experimentos até validação dos dados | ALG_20261, VIX_20261, VIX_20262 |
 
 O cenário vigente é `alns_reativo_740`, com dez parâmetros e 740 iterações por avaliação.
 O teste automático de elites está desativado: `testNbElites=0` e `testIterationElites=0`.

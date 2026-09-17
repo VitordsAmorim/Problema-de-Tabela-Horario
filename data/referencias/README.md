@@ -1,14 +1,61 @@
 # Referências institucionais
 
-Estes CSVs são entradas do projeto, não resultados descartáveis do ALNS.
-Foram copiados byte a byte de `outputs/referencias/solucoes/` na limpeza de 12/09/2026.
-Conservar ambos: `CC_20262` registra a projeção anterior; `VIX_20262` é a referência
-usada pelos consumidores operacionais atuais. Não os substituir por soluções do solver.
+Cada subpasta `VIX_AAAAS` reúne a linhagem da instância homônima em
+`data/instances/`: fontes originais, dados derivados, manifesto de procedência,
+decisões de modelagem e a grade UFES projetada na malha do solver.
 
-SHA-256 dos arquivos `referencia_ufes.csv`:
+Esses arquivos são entradas institucionais, não resultados descartáveis do
+ALNS. Preservar seus bytes e hashes. Um documento original nunca deve ser
+substituído silenciosamente por uma versão obtida depois no mesmo link.
 
-- `VIX_20262`: `80e5f4c490cb7c476ba66a9713d65f3f69c9faead57eb510e1b2d8f554972ff3`
-- `CC_20262`: `ab25730f9c8cb08982bd86ce1ca52c64da0cb5cdea0940bfffb06b0048a44053`
+Estrutura esperada:
 
-A comparação exige avaliar a referência e a solução ALNS com a mesma instância,
-regras e pesos. Detalhes institucionais estão em `docs/DADOS_E_REFERENCIAS.md`.
+```text
+VIX_AAAAS/
+├── README.md
+├── manifesto_fontes.json
+├── referencia_ufes.csv
+├── fontes_originais/
+│   ├── grades/
+│   └── ofertas_departamentos/
+└── dados_derivados/
+```
+
+`referencia_ufes.csv` representa a grade institucional projetada em aulas
+atômicas do modelo. Ela é usada para validação e comparação com o solver; não é
+uma solução produzida pelo ALNS.
+
+## Estado atual
+
+- `VIX_20251`: instância, derivados e referência projetada gerados; validação
+  estrutural aprovada. Dez ofertas HID/DEA e EPR foram imputadas conforme as
+  decisões do autor e estão auditadas no diagnóstico. Os perfis sintéticos de
+  `EC_1`, `EC_2`, `EC_4` e `EC_6` ainda requerem avaliação.
+- `VIX_20252`: instância, derivados e referência projetada gerados sem
+  imputação de quantidade; validação estrutural aprovada. `ELE16013` foi
+  conciliada como `INF16013`. Os perfis sintéticos de `CC_3`, `EC_3`, `EC_5`
+  e `EC_7` ainda requerem avaliação.
+- `VIX_20261`: instância, derivados e referência projetada gerados; validação
+  estrutural aprovada após a correção das maiores salas para 55 lugares. A
+  composição dos perfis `EC_4A/B` e `EC_6A/B` aguarda confirmação da UFES.
+- `VIX_20262`: pacote operacional da oferta conjunta de CC e EC; validação
+  estrutural aprovada.
+
+Por orientação de professores da UFES, `Sala104`, `Sala108`, `Sala201`,
+`Sala204`, `Sala207` e `Sala208` têm capacidade 55 nas instâncias VIX novas.
+A regra vale para `VIX_20251`, `VIX_20252`, `VIX_20261` e `VIX_20262`. As
+entradas experimentais congeladas `VIX_20232` e `VIX_20241`
+não foram sobrescritas.
+
+SHA-256 da referência operacional existente:
+
+- `VIX_20251/referencia_ufes.csv`:
+  `d5efcdaa531e120421eedb003ffd90fb6434b89cb75d1cb1f2445ff7a6a65366`.
+- `VIX_20252/referencia_ufes.csv`:
+  `666994595591545d814b1f4895e7f86bee7d18c0a1b66ee703a740a296c86db5`.
+- `VIX_20261/referencia_ufes.csv`:
+  `4c724a99c9d133393bd95d8ee03e9d8d6e21271c7d41ad537c2185b7814845ea`.
+- `VIX_20262/referencia_ufes.csv`:
+  `80e5f4c490cb7c476ba66a9713d65f3f69c9faead57eb510e1b2d8f554972ff3`.
+
+Detalhes institucionais estão em `docs/DADOS_E_REFERENCIAS.md`.

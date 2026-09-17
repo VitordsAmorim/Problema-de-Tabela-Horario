@@ -16,13 +16,20 @@ import pdfplumber
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+INSTANCE_NAME = "VIX-2026-2"
+SEMESTER = "2026/2"
 SHEETS = {
-    "CC": ROOT / "data/CC_Alocação_Oferta - 2026_2 - Ciência da Computação.xlsx",
-    "EC": ROOT / "data/EC_Alocação_Oferta - 2026_2 - Engenharia de Computação.xlsx",
+    "CC": ROOT
+    / "data/referencias/VIX_20262/fontes_originais/grades/CC_Alocacao_Oferta_2026_2.xlsx",
+    "EC": ROOT
+    / "data/referencias/VIX_20262/fontes_originais/grades/EC_Alocacao_Oferta_2026_2.xlsx",
 }
-PDF = ROOT / "data/informatica.pdf"
-CACHE = ROOT / "data/oferta_di_20262.json"
-EXTERNAL = ROOT / "data/oferta_externa_20262.json"
+PDF = (
+    ROOT
+    / "data/referencias/VIX_20262/fontes_originais/ofertas_departamentos/INF_Oferta_2026_2.pdf"
+)
+CACHE = ROOT / "data/referencias/VIX_20262/dados_derivados/oferta_di_20262.json"
+EXTERNAL = ROOT / "data/referencias/VIX_20262/dados_derivados/oferta_externa_20262.json"
 OUTPUT = ROOT / "data/instances/VIX_20262.txt"
 REFERENCE = ROOT / "data/referencias/VIX_20262/referencia_ufes.csv"
 
@@ -30,13 +37,13 @@ DAYS, SLOTS, FIRST_HOUR = 5, 6, 7
 SHIFTS = [("Mat", 0, 2), ("Vesp", 3, 5)]
 TARGET_PROGRAMS = {"11 - Ciência da Computação", "05 - Engenharia de Computação"}
 ROOMS = [
-    ("Sala104", 50),
-    ("Sala108", 50),
-    ("Sala201", 50),
+    ("Sala104", 55),
+    ("Sala108", 55),
+    ("Sala201", 55),
     ("Sala202", 40),
-    ("Sala204", 50),
-    ("Sala207", 50),
-    ("Sala208", 50),
+    ("Sala204", 55),
+    ("Sala207", 55),
+    ("Sala208", 55),
     ("Sala206", 40),
     ("CT13_Sala2", 30),
     ("CT13_Sala10", 40),
@@ -65,12 +72,73 @@ def normalize(text):
 
 
 def class_id(value):
-    return re.sub(r"N$", "", re.sub(r"\s+", "", str(value).upper()))
+    return re.sub(r"(?:NOV|N)$", "", re.sub(r"\s+", "", str(value).upper()))
+
+
+GENERIC_PROFESSOR_RE = re.compile(r"PROF_[A-Z0-9]+_\d{2}")
+CLASS_RE = re.compile(
+    r"\bT(?:URMAS?)?\.?\s*([0-9]{1,2}(?:\.[0-9])?(?:-[0-9])?N?)",
+    re.I,
+)
 
 
 def professor_token(name):
+    explicit = str(name).strip().upper()
+    if GENERIC_PROFESSOR_RE.fullmatch(explicit):
+        return explicit
     parts = [normalize(p).upper() for p in name.split() if len(normalize(p)) > 2]
     return parts[0] if len(parts) == 1 else f"{parts[0]}_{parts[-1]}"
+
+
+def professor_nao_definido(name):
+    token = normalize(name).upper()
+    return token in {"PROFESSORNAODEFINIDO", "PROFESSORNODEFINIDO"}
+
+
+def departamento_generico(record):
+    source = normalize(record.get("departamento_fonte", "")).upper()
+    if re.fullmatch(r"[A-Z]{2,5}", source):
+        return source
+    match = re.match(r"[A-Z]{3}", str(record.get("disciplina", "")).upper())
+    return match.group() if match else "GEN"
+
+
+def atribuir_professores_genericos(records):
+    """Substituir professor não definido por identificadores estáveis por oferta."""
+    identities = {
+        (
+            departamento_generico(record),
+            record["disciplina"],
+            class_id(record["turma"]),
+            tuple(sorted(record.get("slots", set()))),
+        )
+        for record in records
+        if professor_nao_definido(record.get("professor", ""))
+    }
+    counters = defaultdict(int)
+    aliases = {}
+    for identity in sorted(identities):
+        department = identity[0]
+        counters[department] += 1
+        aliases[identity] = f"PROF_{department}_{counters[department]:02d}"
+
+    notes = []
+    for record in records:
+        if not professor_nao_definido(record.get("professor", "")):
+            continue
+        identity = (
+            departamento_generico(record),
+            record["disciplina"],
+            class_id(record["turma"]),
+            tuple(sorted(record.get("slots", set()))),
+        )
+        record["professor"] = aliases[identity]
+    for identity, alias in sorted(aliases.items()):
+        _, discipline, class_name, _ = identity
+        notes.append(
+            f"{discipline} T{class_name}: PROFESSOR NÃO DEFINIDO representado por {alias}."
+        )
+    return records, notes
 
 
 def interval_blocks(day, start, end):
@@ -119,7 +187,9 @@ def read_di_pdf(path):
                     if current is not None:
                         current["horarios"].append((days[texts[0]], texts[1], texts[2]))
                     continue
-                if subject and 65 < xs[0] < 85 and re.fullmatch(r"[\d.]+[A-Z]?", texts[0]):
+                if subject and 65 < xs[0] < 85 and re.fullmatch(
+                    r"(?=.*\d)[0-9A-Za-z.-]+", texts[0]
+                ):
                     vacancies = field(280, 470)
                     current = {
                         "disciplina": subject["code"],
@@ -135,6 +205,11 @@ def read_di_pdf(path):
 
 
 def load_di():
+    # O derivado congelado corresponde ao relatório emitido em 23/07/2026.
+    # O PDF recuperado depois, no mesmo link, foi emitido em 21/08/2026 e não
+    # deve substituir silenciosamente a fonte efetivamente usada na instância.
+    if CACHE.exists():
+        return json.loads(CACHE.read_text(encoding="utf-8"))["turmas"]
     if PDF.exists() and PDF.stat().st_size:
         records = read_di_pdf(PDF)
         CACHE.write_text(
@@ -146,7 +221,7 @@ def load_di():
             encoding="utf-8",
         )
         return records
-    return json.loads(CACHE.read_text(encoding="utf-8"))["turmas"]
+    raise FileNotFoundError(f"Nenhuma fonte de oferta do DI encontrada: {CACHE} ou {PDF}")
 
 
 def merged_height(ws, row, col):
@@ -159,7 +234,6 @@ def merged_height(ws, row, col):
 def read_matrices():
     links, abbreviations, mixed = defaultdict(set), {}, defaultdict(set)
     code_re = re.compile(r"[A-Z]{3}\d{5}")
-    class_re = re.compile(r"\bT(?:URMA)?\.?\s*([0-9]{1,2}(?:\.[0-9])?(?:-[0-9])?N?)", re.I)
     for program, path in SHEETS.items():
         if not path.exists():
             raise FileNotFoundError(path)
@@ -181,7 +255,7 @@ def read_matrices():
                     for i, match in enumerate(matches):
                         stop = matches[i + 1].start() if i + 1 < len(matches) else len(text)
                         chunk, code = text[match.start() : stop], match.group()
-                        found = class_re.search(chunk)
+                        found = CLASS_RE.search(chunk)
                         if not found:
                             continue
                         key = (code, class_id(found.group(1)))
@@ -363,6 +437,8 @@ def fallback_profiles(codes, by_code):
 def assemble():
     links, abbreviations, mixed = read_matrices()
     raw, notes = build_raw(links)
+    raw, extra = atribuir_professores_genericos(raw)
+    notes += extra
     courses, extra = build_courses(raw, abbreviations)
     notes += extra
     courses, extra = mark_mixed_as_lab(courses, mixed)
@@ -370,7 +446,14 @@ def assemble():
     names = sorted({c["professor"] for c in courses})
     tokens = {n: professor_token(n) for n in names}
     if len(set(tokens.values())) != len(tokens):
-        tokens = {n: "_".join(normalize(x).upper() for x in n.split()) for n in names}
+        tokens = {
+            n: (
+                professor_token(n)
+                if GENERIC_PROFESSOR_RE.fullmatch(str(n).strip().upper())
+                else "_".join(normalize(x).upper() for x in n.split())
+            )
+            for n in names
+        }
     for c in courses:
         c["professor_token"] = tokens[c["professor"]]
     courses.sort(key=lambda c: c["code"])
@@ -414,7 +497,7 @@ def assemble():
         f"{c['code']} {d} {h}" for c in courses if c["external"] for d, h in sorted(c["slots"])
     ]
     out = [
-        "Nome: VIX-2026-2",
+        f"Nome: {INSTANCE_NAME}",
         f"Disciplinas: {len(courses)}",
         f"Salas: {len(ROOMS)}",
         f"Labs: {len(LABS)}",
@@ -426,7 +509,7 @@ def assemble():
         "Indisponibilidades: 0",
         f"Pesos: {len(WEIGHTS)}",
         "",
-        "# CC + EC, UFES, 2026/2; alunos = Ofertadas.",
+        f"# CC + EC, UFES, {SEMESTER}; alunos = Ofertadas.",
         "# Externas: horario/professor fixos. Intervalos impares ocupam blocos interceptados.",
         "# Sala/Lab na matriz: todas as aulas da turma sao do tipo L.",
         "",

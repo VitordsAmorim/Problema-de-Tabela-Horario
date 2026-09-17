@@ -134,13 +134,13 @@ def test_perfil_congelado_sobrevive_a_atualizacao_e_nao_sobrescreve(tmp_path):
 def test_cc_ec_20262_recursos_e_dados_externos_atualizados():
     p = load_ctt(RAIZ / "data/instances/VIX_20262.txt")
     assert {c: r.capacidade for c, r in p.salas.items()} == {
-        "Sala104": 50,
-        "Sala108": 50,
-        "Sala201": 50,
+        "Sala104": 55,
+        "Sala108": 55,
+        "Sala201": 55,
         "Sala202": 40,
-        "Sala204": 50,
-        "Sala207": 50,
-        "Sala208": 50,
+        "Sala204": 55,
+        "Sala207": 55,
+        "Sala208": 55,
         "Sala206": 40,
         "CT13_Sala2": 30,
         "CT13_Sala10": 40,

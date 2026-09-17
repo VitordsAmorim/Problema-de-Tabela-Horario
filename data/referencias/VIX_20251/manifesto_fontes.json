@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "instancia": "VIX_20251",
+  "semestre": "2025/1",
+  "status": "instancia_preliminar_validada_com_dados_imputados_pendencia_perfis_curriculares",
+  "atualizado_em": "2026-09-16",
+  "arquivo_instancia": {
+    "caminho": "data/instances/VIX_20251.txt",
+    "tamanho_bytes": 11700,
+    "sha256": "f2c28e23d46c0e1679ca98c0149140a089b4495a648a015e49cd94861be33b4a",
+    "status_validacao": "aprovada_referencia_sem_sala_com_dados_imputados_pendencia_perfis_curriculares"
+  },
+  "referencia_ufes": {
+    "caminho": "data/referencias/VIX_20251/referencia_ufes.csv",
+    "tamanho_bytes": 10050,
+    "sha256": "d5efcdaa531e120421eedb003ffd90fb6434b89cb75d1cb1f2445ff7a6a65366"
+  },
+  "gerador": "scripts/gerar_instancia_cc_20251.py",
+  "validador": "scripts/validar_instancia_cc_20251.py",
+  "observacoes": [
+    "Arquivos fornecidos pelo autor e organizados em 15/09/2026.",
+    "Os links de origem ainda não foram registrados e não devem ser inferidos.",
+    "Os cinco PDFs recebidos identificam o semestre 2025/1 e foram emitidos em 20/04/2025.",
+    "A planilha denominada Optativas - 2025_1 conserva internamente a aba Todas Optativas 20242; o autor confirmou seu uso como fonte de 2025/1.",
+    "O lote recebido não contém relatórios de Engenharia Ambiental nem de Engenharia de Produção; o autor decidiu gerar a instância com imputações explicitamente registradas.",
+    "Decisão de modelagem: MAT15925 turma 05Nov usará PROF_MAT_01 porque o relatório informa PROFESSOR NÃO DEFINIDO.",
+    "Decisão de modelagem: ofertas HID/DEA e EPR sem relatório preservarão código, turma, horário e currículo da grade, usarão professor genérico distinto por oferta, tipo S, sala decidida pelo solver e alunos_imputados pelo maior número de vagas ofertadas observado para a mesma disciplina em outro semestre.",
+    "Decisão de modelagem: ELE16011 será representada pela oferta oficial turma 06.1, com 20 vagas e professora Eliete Maria de Oliveira Caldeira, vinculada a EC_OPT; a turma 05 da grade não será criada.",
+    "Decisão de modelagem: HID07777, DEA07777, HID15964 e HID16196 serão tratados como códigos equivalentes de Higiene e Segurança do Trabalho; a instância preservará HID07777 e imputará 45 alunos, o maior número de vagas ofertadas observado entre as fontes equivalentes.",
+    "Instância e referência projetada geradas em 16/09/2026; a validação estrutural foi aprovada sem verificação da sala, que não consta na referência.",
+    "Foram imputadas dez ofertas HID/DEA e EPR; cada valor e todas as evidências consultadas constam em dados_derivados/diagnostico_fontes_20251.json.",
+    "Pendência de modelagem: a composição dos perfis sintéticos EC_1A/B, EC_2A/B, EC_4A/B e EC_6A/B requer avaliação."
+  ],
+  "fontes_ausentes_no_lote": [
+    {
+      "id": "oferta_hid",
+      "descricao": "Oferta do Departamento de Engenharia Ambiental"
+    },
+    {
+      "id": "oferta_epr",
+      "descricao": "Oferta do Departamento de Engenharia de Produção"
+    }
+  ],
+  "fontes": [
+    {
+      "id": "grade_cc",
+      "descricao": "Grade de Ciência da Computação",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "nome_original": "1_2025_1 - Oferta e Alocação -  Ciência da Computação.xlsx",
+      "arquivo_local": "fontes_originais/grades/CC_Alocacao_Oferta_2025_1.xlsx",
+      "tamanho_bytes": 34254,
+      "sha256": "5aa98322220d51543df6f64b729241574249b3fe664d08a2222fb93ad52cce0b",
+      "status": "preservado"
+    },
+    {
+      "id": "grade_ec",
+      "descricao": "Grade de Engenharia de Computação",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "nome_original": "1_2025_1 - Oferta e Alocação -  Engenharia de Computação.xlsx",
+      "arquivo_local": "fontes_originais/grades/EC_Alocacao_Oferta_2025_1.xlsx",
+      "tamanho_bytes": 35864,
+      "sha256": "be6ad46038d4f01046883e651e4584cfdf451b5add80ae6618f790d98bc1414e",
+      "status": "preservado"
+    },
+    {
+      "id": "optativas",
+      "descricao": "Planilha denominada Optativas - 2025_1",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "nome_original": "Optativas - 2025_1.xlsx",
+      "arquivo_local": "fontes_originais/grades/Optativas_2025_1.xlsx",
+      "tamanho_bytes": 11887,
+      "sha256": "5d913c1a914a3a9ffb21ccdf2d99407a00d3aa38838d2402eea4c3acd6b2d4d3",
+      "status": "preservado_metadado_interno_confirmado",
+      "ressalva": "A aba interna se chama Todas Optativas 20242, mas o autor confirmou o uso do arquivo para 2025/1."
+    },
+    {
+      "id": "oferta_inf",
+      "descricao": "Oferta do Departamento de Informática",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-04-20",
+      "nome_original": "oferta_2025_1_di.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/INF_Oferta_2025_1.pdf",
+      "tamanho_bytes": 91737,
+      "sha256": "08f6c0963da45bba8022f5703cb5a1576a0611dd84ba5034d701cb1db1fcc480",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_ele",
+      "descricao": "Oferta do Departamento de Engenharia Elétrica",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-04-20",
+      "nome_original": "oferta_2025_1_dee.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/ELE_Oferta_2025_1.pdf",
+      "tamanho_bytes": 95086,
+      "sha256": "212cb66be9a1122f0e34f9cfd7ac679d492b051c07b395e32a2692c51575f51a",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_sta",
+      "descricao": "Oferta do Departamento de Estatística",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-04-20",
+      "nome_original": "oferta_2025_1_dest.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/STA_Oferta_2025_1.pdf",
+      "tamanho_bytes": 76035,
+      "sha256": "bb70b6c4fef36e04edfcd2046da0d3f67337b85f5c2ddd5d41038c21fe398f41",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_fis",
+      "descricao": "Oferta do Departamento de Física",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-04-20",
+      "nome_original": "oferta_2025_1_dfis.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/FIS_Oferta_2025_1.pdf",
+      "tamanho_bytes": 89595,
+      "sha256": "b734f4c2edc253bac0f1609e4b44f54d4515f55fe4a557f00ebce59f4d6a8aee",
+      "status": "preservado"
+    },
+    {
+      "id": "oferta_mat",
+      "descricao": "Oferta do Departamento de Matemática",
+      "url": null,
+      "data_preservacao": "2026-09-15",
+      "data_emissao": "2025-04-20",
+      "nome_original": "oferta_2025_1_dmat.pdf",
+      "arquivo_local": "fontes_originais/ofertas_departamentos/MAT_Oferta_2025_1.pdf",
+      "tamanho_bytes": 91992,
+      "sha256": "65db346977c89b0f2569a9f4892675f6d552db8ab7861453b8348d51bdedd991",
+      "status": "preservado"
+    }
+  ],
+  "dados_derivados": [
+    {
+      "id": "oferta_di_20251",
+      "arquivo_local": "dados_derivados/oferta_di_20251.json",
+      "tamanho_bytes": 43360,
+      "sha256": "511624760f940feeffbba1066f2af4b2a9233fd3c1b4c1ebabad111a4620f7f6",
+      "status": "gerado_preservado"
+    },
+    {
+      "id": "oferta_externa_20251",
+      "arquivo_local": "dados_derivados/oferta_externa_20251.json",
+      "tamanho_bytes": 193593,
+      "sha256": "2b3a4a406c58163b94789ba26ec1edb042a40865b7d5345f1299072346350272",
+      "status": "gerado_com_dez_ofertas_imputadas"
+    },
+    {
+      "id": "diagnostico_fontes_20251",
+      "arquivo_local": "dados_derivados/diagnostico_fontes_20251.json",
+      "tamanho_bytes": 24583,
+      "sha256": "44a403bd79812cbf77769ade8dae323e368d9062256fc1930cc5dad6a2f41909",
+      "status": "imputacoes_documentadas_pendencia_perfis_curriculares"
+    }
+  ]
+}
