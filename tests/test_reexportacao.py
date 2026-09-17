@@ -1,5 +1,4 @@
 import json
-from pathlib import Path
 
 import pytest
 
@@ -7,8 +6,10 @@ from timetable.experiments.reexportacao import exportar
 
 
 def test_csv_derivado_preserva_registro_e_recusa_sobrescrita(tmp_path):
-    r = {"tipo": "execucao_alns", "alns": {"operadores": [
-        {"nome": "operador", "chamadas": 4, "detalhes": {"aceitos": 2}}]}}
+    r = {
+        "tipo": "execucao_alns",
+        "alns": {"operadores": [{"nome": "operador", "chamadas": 4, "detalhes": {"aceitos": 2}}]},
+    }
     path = tmp_path / "registro.json"
     path.write_text(json.dumps(r))
     original = path.read_bytes()
@@ -28,12 +29,11 @@ def test_rejeita_artefato_que_nao_e_registro_alns(tmp_path):
     assert not (tmp_path / "saida").exists()
 
 
-def test_erro_nativo_generico_nao_e_aceito_como_planilha_valida(tmp_path, monkeypatch):
+def test_payload_invalido_nao_cria_planilha(tmp_path):
     import scripts.avaliar_referencia_ufes as modulo
-    from types import SimpleNamespace
-    import subprocess
 
-    monkeypatch.setattr(modulo, "_node_artifact_tool", lambda: (Path("node"), tmp_path))
-    monkeypatch.setattr(modulo.subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=2))
-    with pytest.raises(subprocess.CalledProcessError):
-        modulo._gerar_excel(tmp_path / "p.json", tmp_path / "p.xlsx")
+    payload = tmp_path / "p.json"
+    payload.write_text("JSON inválido", encoding="utf-8")
+    with pytest.raises(json.JSONDecodeError):
+        modulo._gerar_excel(payload, tmp_path / "p.xlsx")
+    assert not (tmp_path / "p.xlsx").exists()

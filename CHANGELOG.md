@@ -9,6 +9,50 @@ relevantes para a dissertação (PPGI/UFES).
 
 ---
 
+## 16/09/2026 — Módulos sem uso e ambiente de PDF/Excel
+
+Após autorização complementar, foram removidos os doze módulos listados em
+`docs/ACERVO_RESULTADOS.md` e o `requirements.txt` duplicado. `pyproject.toml`
+declara as dependências diretas e `requirements-lock.txt` fixa o ambiente completo.
+O lock passou a incluir pdfplumber, suas transitivas e XlsxWriter, preservando as
+versões que já estavam fixadas; instalação e `pip check` concluídos na `.venv`.
+
+A comparação UFES/ALNS agora exporta em Python, sem Node ou runtime do Codex.
+Mantém nove abas, fórmulas com resultados em cache, gráfico e rastreabilidade.
+Os diagnósticos opcionais são prévias tabulares das abas, com sua limitação
+documentada. A ausência de pdfplumber que impedia a coleta dos testes foi resolvida.
+
+A assinatura do modelo e os 17 arquivos conferidos de iniciais/configurações/dados
+permaneceram iguais. A regressão Toy reproduziu solução, FO e trajetória da referência
+(740 iterações; FO 40 → 35). A suíte completa registrou 641 aprovações, quatro falhas
+antigas de ignore e um skip; após os ajustes finais, os 19 testes direcionados passaram.
+Fontes e dependências congeladas de campanhas anteriores foram preservadas.
+
+## 16/09/2026 — Remoção autorizada de código histórico e auxiliares
+
+O autor autorizou apagar `legacy/`, as saídas C++ antigas, o notebook de alpha,
+o baseline anterior à unificação, o cenário futuro ALNS-SBPO, validadores pontuais
+de `tmp/`, exemplos de template e auxiliares/builds antigos de LaTeX. A limpeza
+também remove os caches do código de trabalho. `tmp/node_modules` era uma junção
+para o runtime externo do Codex: somente o link foi removido.
+
+O teste que importava aliases históricos passou a conferir diretamente a métrica
+vigente de períodos vagos, mantendo a expectativa de duas lacunas entre blocos de
+aulas consecutivas. Permanecem os testes de rejeição de v3 e de identificação das
+unidades nos relatórios históricos. Os fontes de `timetable/`, os pesos, as instâncias,
+as iniciais e as campanhas existentes não foram alterados por esta limpeza.
+
+PDFs atuais, figuras utilizadas e anotações da orientação foram preservados. Não
+foi criada nova quarentena nem ZIP; arquivos antes versionados permanecem no
+histórico Git. Escopo e preservação em `docs/ACERVO_RESULTADOS.md`.
+
+Validação: 622 testes passaram; quatro expectativas antigas do `.gitignore`
+falharam e a coleta de um módulo foi impedida pela ausência de `pdfplumber`.
+As divergências de ignore foram reproduzidas com a versão commitada em HEAD.
+A Toy de 740 iterações coincidiu integralmente com a referência (FO 40 → 35,
+factível, 11 aulas alteradas). Quatro documentos LaTeX compilaram; os hashes de
+227 arquivos protegidos permaneceram iguais. A suíte completa não está aprovada.
+
 ## 10/09/2026 — Iniciais descartáveis e citáveis, com identidade e versionamento
 
 Novas construções citáveis da CLI e dos scripts usam `construtivos/<instancia>/melhor.json`

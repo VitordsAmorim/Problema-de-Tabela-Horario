@@ -1,6 +1,6 @@
 # Executar e reproduzir no Windows
 
-Revisado em 12/09/2026. Usar CPython **3.11.9**, `.venv` na raiz e
+Revisado em 16/09/2026. Usar CPython **3.11.9**, `.venv` na raiz e
 `requirements-lock.txt`. Para sintonia, o preparador exige R **4.6.1** e irace **4.4.3**.
 As versões efetivamente usadas ficam registradas na campanha. O pacote aceitar Python >=3.11
 não autoriza misturar versões na mesma análise experimental.
@@ -23,9 +23,20 @@ $env:PYTHONUTF8 = "1"
 ```
 
 Em outra instalação, informar o caminho real do executável 3.11.9. Não substituir uma
-`.venv` existente sem investigar sua versão e os processos que a usam. Não instalar pelo
-`requirements.txt`, que permite versões novas. Chamar o executável diretamente dispensa
+`.venv` existente sem investigar sua versão e os processos que a usam. As dependências
+diretas ficam no `pyproject.toml`; o lock fixa também as transitivas e ferramentas de
+desenvolvimento. O `requirements.txt` duplicado foi retirado. Chamar o executável dispensa
 ativação do ambiente e mantém explícito qual Python está sendo usado.
+
+O lock inclui `pdfplumber==0.11.9` e suas transitivas para ler as ofertas em PDF,
+e `xlsxwriter==3.2.9` para exportar a comparação UFES/ALNS. Essa exportação usa
+somente Python; não exige Node, Codex nem `@oai/artifact-tool`. `openpyxl` continua
+usado nos demais exportadores e na leitura/conferência das planilhas.
+
+Essas inclusões, em 16/09/2026, preservaram todas as versões já fixadas. Ainda assim,
+mudam o lock e o registro do ambiente: campanhas novas devem congelar esse estado.
+Para reproduzir uma campanha anterior, usar suas fontes e dependências congeladas;
+não retomar uma campanha antiga substituindo seu lock pelo atual.
 
 ## Segundo computador
 

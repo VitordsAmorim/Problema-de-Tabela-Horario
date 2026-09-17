@@ -266,6 +266,119 @@ com 12 configurações, cinco sementes, duas instâncias de treino e quatro proc
 Fontes, pesos e iniciais estão congelados. Comandos no [protocolo](EXPERIMENTOS.md).
 As dez rodadas oficiais dependem da análise desse piloto e da definição final do orçamento.
 
+## Limpeza de código e auxiliares em 16/09/2026
+
+Por autorização explícita do autor, foram removidos `legacy/`, `data/solucoes_cpp/`,
+o notebook de avaliação de alpha e seu README, `scripts/baseline_pre_unificacao.py`,
+o cenário estacionado ALNS-SBPO, os três validadores pontuais de `tmp/`,
+`tmp/node_modules/`, exemplos do template da dissertação e auxiliares/builds antigos
+de LaTeX. `tmp/node_modules` era uma junção: somente o link foi removido,
+preservando o runtime externo do Codex. Os caches do código de trabalho também foram limpos.
+Arquivos antes versionados continuam recuperáveis no histórico Git; esta remoção não criou ZIP
+nem nova quarentena. A autorização de exclusão é específica para esses itens.
+
+Permanecem os PDFs de consulta atuais, as figuras e tabelas utilizadas nos textos,
+as anotações da orientação e as referências bibliográficas. A suíte deixou de
+importar métricas de `legacy/`: o exemplo de duas lacunas entre blocos consecutivos
+continua verificado contra a métrica de produção. A rejeição de v3 como métrica
+atual e a identificação da unidade dos relatórios históricos continuam testadas.
+
+Os fontes de `timetable/`, as configurações operacionais, os pesos e as iniciais
+não foram alterados por esta limpeza. Comentários históricos nesses fontes ainda
+podem citar `legacy/`; os caminhos referem-se ao estado anterior recuperável no Git.
+Campanhas e pilotos existentes, inclusive suas fontes congeladas, foram preservados.
+O ambiente `.venv` não foi modificado. A reorganização do pacote e a retirada de
+outros módulos sem consumidores ficam para uma etapa separada.
+
+Validação: os 215 testes selecionados passaram antes da limpeza. Depois, a execução
+completa com continuação após erros de coleta registrou 622 testes aprovados,
+quatro falhas em `test_iniciais_citaveis.py` e um erro de coleta em
+`test_professores_genericos_ufes.py`. As quatro expectativas exigem versionar
+iniciais de qualquer campanha/piloto, contrariando a política vigente; os mesmos
+caminhos também são ignorados pelo `.gitignore` já commitado em HEAD. O erro de
+coleta é a ausência de `pdfplumber`, importado pelo gerador de instâncias, mas não
+declarado no lock. Nenhuma expectativa nem dependência foi alterada para ocultar
+essas ocorrências. A suíte completa, portanto, não está aprovada.
+
+A regressão Toy em Python 3.11.9, PYTHONHASHSEED=0, seed 42 e 740 iterações
+reproduziu integralmente solução, avaliação e trajetória da referência: FO 40 → 35,
+factível, 11 aulas alteradas; estabilidade de horário 35 e os outros cinco custos
+zero. O ALNS levou 3,393 s, contra 2,219 s registrados na referência histórica;
+essas medições isoladas não permitem inferir mudança de desempenho. O teto era
+2.400 s e todas as 740 iterações foram executadas, sem reconstruir a inicial.
+
+Artigo, dissertação e os dois pseudocódigos compilaram em área de testes, sem
+substituir os PDFs de consulta. Permanecem avisos de pacotes e formatação da
+dissertação, sem referências indefinidas nos logs finais. A conferência de SHA-256
+dos 227 arquivos protegidos não encontrou alterações: inclui os fontes Python de
+produção, configurações, entradas, iniciais e PDFs preservados. A remoção local
+somou aproximadamente 130 MiB; os 320 MiB do destino externo da junção não foram
+apagados. Evidências em `outputs/testes/limpeza_antes/atual/`,
+`outputs/testes/limpeza_depois/falha/`, `outputs/testes/limpeza_gitignore/atual/`,
+`outputs/testes/limpeza_latex/atual/` e `outputs/testes/acervo/atual/`.
+
+## Limpeza complementar e dependências em 16/09/2026
+
+Em nova autorização, o autor solicitou a exclusão definitiva dos doze módulos sem
+consumidores operacionais encontrados na inspeção:
+
+- `timetable/utils/`: `experiment_logger.py`, `instance_readme.py`, `logging_setup.py`,
+  `metrics.py`, `random_utils.py` e `solution_writer.py`;
+- `timetable/visualization/`: `construction_html.py` e `prints_soft.py`;
+- `timetable/experiments/`: `destrutivos_stats.py` e `reparos_stats.py`;
+- `timetable/solver/`: `relocate.py` e `types.py` (consumido apenas pelo primeiro).
+
+Também foi removido `requirements.txt`. A declaração das dependências diretas fica
+no `pyproject.toml`; o ambiente experimental completo continua fixado no
+`requirements-lock.txt`. Foram acrescentados `pdfplumber==0.11.9`,
+`pdfminer.six==20251230`, `pypdfium2==5.13.0`, `cryptography==50.0.1`,
+`cffi==2.1.1`, `pycparser==3.0` e `xlsxwriter==3.2.9`. A resolução respeitou o lock
+anterior: nenhuma versão já fixada foi atualizada. Instalação e `pip check` concluídos
+na `.venv` de Python 3.11.9. Um PDF original de oferta INF foi lido com sucesso
+(13 páginas, 22.706 caracteres), sem regenerar instâncias.
+
+O exportador `scripts/gerar_comparacao_ufes_alns.mjs` foi substituído por
+`timetable/visualization/comparacao_excel.py`, chamado pelo mesmo comando Python
+de comparação. A planilha mantém nove abas, gráfico, fórmulas e resultados em cache;
+confere custos ponderados, totais e reduções antes de salvar. XlsxWriter permite
+gravar os caches das fórmulas sem executar Excel ou Node. `openpyxl` continua usado
+para leitura/conferência e pelos outros exportadores. Não há mais dependência
+operacional de `@oai/artifact-tool` ou do runtime do Codex nessa comparação.
+
+`--diagnosticos` passa a produzir nove prévias **tabulares** e uma inspeção JSON,
+usando Pillow, Matplotlib e openpyxl já presentes no lock. Os PNGs mostram até 35
+linhas por aba; não reproduzem gráficos nem formatação condicional do Excel.
+Os arquivos XLSX continuam contendo esses recursos. A impressão do resumo também
+trata FO de referência zero, sem tentar formatar um percentual indefinido.
+
+A assinatura do modelo permaneceu
+`4bfa8e645cca5bebca7b92f8e36154795098c07bb1b467eea5afe628acb8726c`.
+Foram conferidos, antes/depois, os hashes de 17 arquivos: cinco iniciais e seu
+manifesto, configurações e instâncias. Nenhum mudou. As fontes e dependências
+congeladas das campanhas anteriores não foram editadas. A retirada de módulos
+altera o digest geral das fontes e a ampliação do lock altera o registro do ambiente;
+campanhas novas devem congelar o novo estado. A limpeza e a exportação não exigem
+reconstruir as iniciais nem invalidam, por si só, os resultados anteriores.
+
+Validação completa: **641 aprovados, quatro falhas e um skip**, sem erro de coleta.
+As quatro falhas são as mesmas expectativas antigas de ignore já identificadas na
+primeira etapa (`test_iniciais_citaveis.py`); não foram modificadas para obter verde.
+Após os ajustes finais de precisão de valores fracionários e metadados do exportador,
+os **19 testes direcionados passaram**, incluindo execução do comando, nove abas,
+fórmulas/caches, percentuais, FO zero, diagnósticos, recusa de sobrescrita e entradas
+inconsistentes. O controle de exportação usa autocomparação da referência, identificado
+como `CONTROLE_EXPORTACAO_SEM_BUSCA`; não representa um resultado de busca ALNS.
+Lint dos arquivos alterados aprovado. A suíte completa continua com as quatro falhas
+conhecidas, portanto não está integralmente aprovada.
+
+A Toy executou 740/740 iterações, seed 42, PYTHONHASHSEED=0, com igualdade integral
+da solução, avaliação e trajetória histórica: FO 40 → 35, factível, 11 aulas
+alteradas, custo de estabilidade de horário 35 e demais componentes zero.
+Tempo ALNS: 6,249 s, com teto de 2.400 s; a suíte rodava em paralelo, portanto esse
+tempo não serve para comparar desempenho. Evidências em
+`outputs/testes/limpeza_dependencias/falha/`,
+`outputs/testes/exportador_python/atual/` e `outputs/testes/acervo/atual/`.
+
 ## Fichas e catálogos derivados
 
 `scripts/gerar_planilha_parametros.py` mantém uma ficha corrente em `docs/` e move

@@ -13,7 +13,7 @@ Priorizar correção do modelo, rastreabilidade e validade experimental.
 - `config/`, `data/instances/`: configurações e entradas.
 - `tests/`, `tuning/irace/`: testes e sintonia.
 - `Artigo_Dissertacao/`, `docs/`: formulação e documentação.
-- `outputs/`: resultados; `legacy/`: implementações arquivadas.
+- `outputs/`: resultados; implementações históricas removidas estão no histórico Git.
 
 ## Comandos — PowerShell, na raiz
 Usar Python 3.11.9, a versão do experimento. O pacote declara `requires-python`
@@ -34,8 +34,9 @@ o build da Microsoft Store. Resolva o interpretador pelo caminho.
     .\.venv\Scripts\python.exe scripts/gerar_planilha_parametros.py
     .\.venv\Scripts\python.exe -m pytest -q
 
-Instale do `requirements-lock.txt`, nunca do `requirements.txt`, que lista só as
-diretas com `>=`. Chamar o `python.exe` da `.venv` pelo caminho, em vez de
+Instale do `requirements-lock.txt`. As dependências diretas são declaradas no
+`pyproject.toml`; o `requirements.txt` duplicado foi removido. Chamar o `python.exe`
+da `.venv` pelo caminho, em vez de
 ativar, não depende da política de execução do PowerShell e deixa registrado qual
 interpretador rodou.
 
@@ -67,7 +68,7 @@ pelos extremos do horizonte; vespertino não é noturno.
 Produção usa variante periodos_vagos, chave janelas_professor e peso 50: conta
 cada período vazio entre aulas consecutivas do professor no mesmo dia, inclusive
 entre turnos, sem isenções implícitas. Zero/uma aula custa zero. Versões numeradas
-ficam em legacy; não reinterpretar registros v3 como a nova métrica.
+foram retiradas da árvore ativa; não reinterpretar registros v3 como a nova métrica.
 Alocar/desalocar verificam todas as chaves antes de mutações e rejeitam
 conflitos ou propriedade inconsistente sem alterações parciais.
 
@@ -76,6 +77,15 @@ Seguir o estilo existente: snake_case, anotações de tipo e linhas de até
 100 caracteres. Preferir checagens e avaliações canônicas a duplicações.
 Preservar trabalhos existentes. Mover arquivos retirados para `legacy/`
 ou `to_delete/`, em vez de apagá-los definitivamente.
+Exceção autorizada em 16/09/2026: remover definitivamente os caches do projeto,
+`tmp/node_modules`, os três validadores pontuais de `tmp/`,
+`scripts/baseline_pre_unificacao.py`, o notebook de alpha, o cenário futuro
+ALNS-SBPO, `legacy/`, `data/solucoes_cpp`, exemplos de template e auxiliares/builds
+antigos de LaTeX. Preservar PDFs finais, figuras usadas e anotações da orientação.
+Autorização complementar em 16/09/2026: remover os doze módulos sem consumidores
+listados em `docs/ACERVO_RESULTADOS.md` e o `requirements.txt` duplicado.
+O exportador da comparação UFES foi migrado para Python, substituindo o script
+Node dependente do runtime do Codex. Campanhas e iniciais permanecem preservadas.
 Exceção autorizada em 10/09/2026: testes rápidos usam `outputs/testes/`, com
 sobrescrita por padrão. Apenas slots identificados pelo gerenciador de armazenamento
 podem ser substituídos/excluídos, sem gerar quarentenas sucessivas. Preservar a última

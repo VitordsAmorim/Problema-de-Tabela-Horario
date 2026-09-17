@@ -1,12 +1,15 @@
 # Ambiente experimental Windows, CPython 3.11.9; coletado em 2026-09-08.
 # Dependências runtime/dev e transitivas instaladas, sem pacotes de interfaces externas.
 # Instalar com: python -m pip install -r requirements-lock.txt
+# Ampliado em 2026-09-16 para PDFs/Excel; versões anteriores mantidas.
 black==26.1.0
+cffi==2.1.1
 charset-normalizer==3.4.7
 click==8.3.1
 colorama==0.4.6
 contourpy==1.3.3
 coverage==7.13.5
+cryptography==50.0.1
 cycler==0.12.1
 et-xmlfile==2.0.0
 fonttools==4.61.1
@@ -23,11 +26,15 @@ openpyxl==3.1.5
 packaging==26.0
 pandas==3.0.0
 pathspec==1.0.4
+pdfminer.six==20251230
+pdfplumber==0.11.9
 pillow==12.1.0
 platformdirs==4.5.1
 pluggy==1.6.0
+pycparser==3.0
 pygments==2.19.2
 pyparsing==3.3.2
+pypdfium2==5.13.0
 pytest==9.0.2
 pytest-cov==7.1.0
 python-dateutil==2.9.0.post0
@@ -37,3 +44,4 @@ ruff==0.15.12
 six==1.17.0
 typing-extensions==4.15.0
 tzdata==2025.3
+xlsxwriter==3.2.9

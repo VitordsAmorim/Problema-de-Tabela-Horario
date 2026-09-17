@@ -48,9 +48,11 @@ dependencies = [
     "numpy>=1.26",
     "openpyxl>=3.1",
     "pandas>=2.0",
+    "pdfplumber>=0.11.9",
     "pillow>=10.0",
     "reportlab>=4.0",
     "markdown>=3.5",
+    "xlsxwriter>=3.2.9",
     # `tomli` saiu das dependencias em 09/09/2026: com requires-python >= 3.11 o
     # leitor de TOML e o `tomllib` da stdlib. Os fallbacks `tomllib -> tomli` que
     # ainda existem no codigo passaram a ser ramo morto, previsto para a limpeza
