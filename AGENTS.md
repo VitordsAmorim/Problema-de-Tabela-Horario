@@ -112,6 +112,10 @@ e `construtivos/manifesto.json`. Apenas as iniciais de produção e seu manifest
 versionados no Git; cópias de campanhas/pilotos ficam locais e nos pacotes verificados.
 Descartáveis ficam em testes.
 Produção aponta para `outputs/campanhas/iniciais_producao_20260909/construtivos`.
+Exceção adicional autorizada em 17/09/2026: versionar integralmente a campanha
+`outputs/campanhas/irace_final_vix_01/`, mantendo seus 209 arquivos, fontes e iniciais
+originais. Não normalizar finais de linha nem promover suas iniciais ao padrão atual.
+Outras campanhas e pilotos continuam ignorados. Caches Python permanecem descartáveis.
 Preservar bytes, conferir manifesto e separar a semente da construção da seed ALNS.
 Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.
 Usar `.venv` na raiz. Para testes genéricos, usar `scripts/manutencao/teste_rapido.py` e `{saida}`.

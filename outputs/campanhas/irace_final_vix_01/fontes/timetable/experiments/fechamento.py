@@ -1,0 +1,350 @@
+"""Fechamento verificável de estudos e estudos de operadores, sem executar buscas."""
+from collections import defaultdict
+import csv
+import hashlib
+import io
+import json
+import math
+from pathlib import Path, PurePosixPath
+import shutil
+import statistics
+import stat
+import subprocess
+import sys
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from timetable.experiments.artefatos import sha256_arquivo
+
+RAIZ = Path(__file__).resolve().parents[2]
+IGNORADOS = {"__pycache__", ".pytest_cache", "node_modules"}
+
+
+def ler(path):
+    def invalido(valor):
+        raise ValueError(f"Número não finito no JSON: {valor}")
+    return json.loads(Path(path).read_text(encoding="utf-8-sig"), parse_constant=invalido)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def arquivos(pasta):
+    """Não seguir links nem empacotar dependências/caches."""
+    for path in sorted(pasta.iterdir()):
+        if path.name in IGNORADOS:
+            continue
+        reparse = getattr(path.lstat(), "st_file_attributes", 0) & getattr(
+            stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)
+        if path.is_symlink() or reparse:
+            raise ValueError(f"Link não permitido na campanha: {path}")
+        if path.is_dir():
+            yield from arquivos(path)
+        elif path.is_file():
+            yield path
+
+
+def inventario(pasta):
+    return {p.relative_to(pasta).as_posix(): sha256_arquivo(p) for p in arquivos(pasta)}
+
+
+def _fontes(pasta, manifesto):
+    zip_path = pasta / "fontes.zip"
+    if sha256_arquivo(zip_path) != manifesto["fontes_zip_sha256"]:
+        raise ValueError("Hash de fontes.zip divergente.")
+    with ZipFile(zip_path) as z:
+        nomes = z.namelist()
+        if len(nomes) != len(set(nomes)) or set(nomes) != set(manifesto["hashes"]):
+            raise ValueError("Inventário de fontes.zip diverge do manifesto.")
+        for nome in nomes:
+            rel = PurePosixPath(nome)
+            if rel.is_absolute() or ".." in rel.parts or "\\" in nome or ":" in nome:
+                raise ValueError("Caminho inseguro no snapshot.")
+            esperado = manifesto["hashes"][nome]
+            if digest(z.read(nome)) != esperado:
+                raise ValueError(f"Fonte arquivada divergente: {nome}")
+            if sha256_arquivo(pasta / "fontes" / nome) != esperado:
+                raise ValueError(f"Fonte de trabalho divergente: {nome}")
+    extras = set(inventario(pasta / "fontes")) - set(nomes)
+    if extras:
+        raise ValueError(f"Fontes não previstas: {sorted(extras)}")
+
+
+def _plano(manifesto):
+    if "rodadas_previstas" in manifesto:
+        plano = manifesto["rodadas_previstas"]
+    elif "tarefas" in manifesto:
+        plano = [{"instancia": Path(t["instancia"]).stem,
+                  "run_id": f"{t['configuracao']}_seed{t['semente']}",
+                  "seed": t["semente"], "iters": t["iters"],
+                  "configuracao": t["configuracao"],
+                  **({"destroy": t["destroy"], "repair": t["repair"],
+                      "tipo": t["tipo"], "overrides": t["overrides"]}
+                     if "destroy" in t else {})} for t in manifesto["tarefas"]]
+    else:
+        raise ValueError("Manifesto antigo sem matriz prevista; não inferir completude do resumo.")
+    chaves = [(t["instancia"], t["run_id"]) for t in plano]
+    if not plano or len(set(chaves)) != len(chaves):
+        raise ValueError("Matriz prevista vazia ou duplicada.")
+    return dict(zip(chaves, plano))
+
+
+# O interpretador isolado importa a versão CONGELADA, nunca a avaliação do checkout.
+# Somente leitura: -B impede a criação de pycache; não há execução de construtivos/ALNS.
+REAVALIAR = r'''
+import json, sys
+from pathlib import Path
+from dataclasses import asdict
+raiz = Path(sys.argv[1])
+sys.path.insert(0, str(raiz / "fontes"))
+from timetable.experiments.pipeline import montar_contexto
+from timetable.experiments.artefatos import restaurar_solucao
+for item in json.load(sys.stdin):
+    r = json.loads((raiz / item["arquivo"]).read_text(encoding="utf-8"))
+    inst = raiz / "fontes/data/instances" / Path(r["instancia"]).name
+    ctx = montar_contexto(inst, pesos_soft=r["configuracao"]["pesos_soft"])
+    for lado in ("antes", "depois"):
+        sol = restaurar_solucao(r[lado]["solucao"], ctx)
+        atual = asdict(ctx.avaliador.avaliar(sol))
+        for campo in ("objetivo", "soft_custos", "soft_penalidades", "hard_ok", "stats"):
+            if atual[campo] != r[lado]["avaliacao"][campo]:
+                raise ValueError(f"{item['arquivo']}: {lado}.{campo} diverge da reavaliação")
+print("REAVALIACAO_OK")
+'''
+
+
+def validar(pasta):
+    if not (pasta / "execucao.json").exists():
+        raise ValueError("Campanha sem estado de execução verificável (antiga/irace). "
+                         "Preserve-a; este fechamento exige o protocolo novo de estudo/estudo fatorial.")
+    estado = ler(pasta / "execucao.json")
+    if estado.get("estado") != "concluida":
+        raise ValueError("Campanha em execução ou com falha; fechamento recusado.")
+    m = ler(pasta / "manifesto.json")
+    plano = _plano(m)
+    _fontes(pasta, m)
+    if sha256_arquivo(pasta / "fontes/config/pesos_soft.toml") != m["perfil_pesos"]["sha256"]:
+        raise ValueError("Perfil de pesos difere do manifesto.")
+    encontrados = {}
+    for path in sorted((pasta / "outputs/execucoes").glob("*/*.json")):
+        r = ler(path)
+        chave = (Path(r["instancia"]).stem, r["run_id"])
+        if chave in encontrados or chave not in plano:
+            raise ValueError(f"Rodada duplicada ou não prevista: {chave}")
+        t = plano[chave]
+        if m.get("metodo") == "fatorial_completo_destroy_x_repair":
+            esperados = dict(t["overrides"])
+            esperados.update(iters=t["iters"], max_iters_sem_melhoria=t["iters"] + 1,
+                             selecao_operador="selecao_reativa",
+                             tempo_max_s=m["teto_tempo_s"])
+            if t["tipo"] == "par":
+                esperados.update(destroy_ops_ativos=[t["destroy"]],
+                                 repair_ops_ativos=[t["repair"]])
+            if any(r["parametros_alns"].get(k) != v for k, v in esperados.items()):
+                raise ValueError(f"Parâmetros do estudo fatorial divergentes: {chave}")
+        o = r["orcamento"]
+        if (r.get("tipo") != "execucao_alns" or r.get("execucao_status") != "concluida"
+                or r["seed_alns"] != t["seed"] or not o["orcamento_completo"]
+                or o["iteracoes_executadas"] != t["iters"]
+                or o["iteracoes_solicitadas"] != t["iters"]):
+            raise ValueError(f"Rodada incompleta ou orçamento/semente divergente: {chave}")
+        if (not r["depois"]["avaliacao"]["hard_ok"]
+                or r["depois"]["avaliacao"]["violacoes_hard"]):
+            raise ValueError(f"Solução final não factível: {chave}")
+        inst = pasta / "fontes/data/instances" / Path(r["instancia"]).name
+        if sha256_arquivo(inst) != r["instancia_sha256"]:
+            raise ValueError(f"Instância divergente: {chave}")
+        for nome, hash_fonte in r["configuracao"]["fontes_sha256"].items():
+            if m["hashes"].get(nome) != hash_fonte:
+                raise ValueError(f"Código da rodada difere do snapshot: {nome}")
+        inicial = pasta / "construtivos" / chave[0] / "melhor.json"
+        if not inicial.exists():
+            inicial = pasta / "fontes/iniciais" / chave[0] / "melhor.json"
+        if sha256_arquivo(inicial) != r["construcao"]["arquivo_sha256"]:
+            raise ValueError(f"Inicial divergente: {chave}")
+        ini = ler(inicial)
+        if ini["melhor"]["solucao"]["alocacoes"] != r["antes"]["solucao"]["alocacoes"]:
+            raise ValueError(f"A rodada não parte da inicial declarada: {chave}")
+        if (r["antes"]["solucao"].get("professores_fixos")
+                != r["depois"]["solucao"].get("professores_fixos")):
+            raise ValueError(f"Referências docentes mudaram: {chave}")
+        pesos = r["configuracao"]["pesos_soft"]
+        if pesos != m["perfil_pesos"]["pesos_soft"] or pesos != ini["pesos_soft"]:
+            raise ValueError(f"Pesos divergentes: {chave}")
+        if r.get("pythonhashseed") != m.get("pythonhashseed"):
+            raise ValueError(f"PYTHONHASHSEED divergente: {chave}")
+        encontrados[chave] = (path, r, t)
+    if set(encontrados) != set(plano):
+        raise ValueError(f"Faltam {len(set(plano) - set(encontrados))} rodadas previstas.")
+    itens = [{"arquivo": p.relative_to(pasta).as_posix()} for p, _, _ in encontrados.values()]
+    processo = subprocess.run(
+        [sys.executable, "-I", "-B", "-X", "utf8", "-c", REAVALIAR, str(pasta)],
+        input=json.dumps(itens), text=True, encoding="utf-8", capture_output=True,
+    )
+    if processo.returncode or "REAVALIACAO_OK" not in processo.stdout:
+        raise ValueError("Reavaliação congelada falhou:\n" + processo.stderr[-4000:])
+    return list(encontrados.values())
+
+
+def resumo_csv(rodadas):
+    grupos = defaultdict(list)
+    for _, r, t in rodadas:
+        grupo = (t["instancia"], t["iters"], t.get("configuracao", "base"),
+                 r["parametros_alns"].get("avaliacao_incremental", False))
+        grupos[grupo].append(r)
+    linhas = []
+    for (inst, iters, config, inc), rs in sorted(grupos.items()):
+        fos = [r["depois"]["avaliacao"]["objetivo"] for r in rs]
+        tempos = [r["tempos_s"]["alns"] for r in rs]
+        if any(not math.isfinite(v) for v in fos + tempos):
+            raise ValueError("FO/tempo não finitos.")
+        linha = {"instancia": inst, "configuracao": config, "iters": iters,
+                 "incremental": inc, "n": len(rs),
+                 "sementes": " ".join(str(r["seed_alns"]) for r in rs),
+                 "fo_inicial_media": statistics.mean(r["antes"]["avaliacao"]["objetivo"]
+                                                      for r in rs),
+                 "fo_min": min(fos), "fo_media": statistics.mean(fos),
+                 "fo_mediana": statistics.median(fos), "fo_max": max(fos),
+                 "fo_desvio": statistics.stdev(fos) if len(fos) > 1 else "",
+                 "tempo_medio_s": statistics.mean(tempos), "violacoes_duras": 0}
+        # A identidade dos fatores fica legível no CSV; ids numéricos são locais.
+        tarefa = next(t for _, _, t in rodadas
+                      if t["instancia"] == inst and t.get("configuracao", "base") == config)
+        if "destroy" in tarefa:
+            linha.update(destroy=tarefa["destroy"], repair=tarefa["repair"])
+        for lado in ("antes", "depois"):
+            for componente in sorted(rs[0][lado]["avaliacao"]["soft_custos"]):
+                linha[f"{lado}_{componente}_custo_medio"] = statistics.mean(
+                    r[lado]["avaliacao"]["soft_custos"][componente] for r in rs)
+        linhas.append(linha)
+    out = io.StringIO(newline="")
+    writer = csv.DictWriter(out, fieldnames=list(linhas[0]))
+    writer.writeheader()
+    writer.writerows(linhas)
+    return out.getvalue().encode("utf-8-sig")
+
+
+def conferir_pacote(path):
+    """Verifica CRC, nomes únicos e todos os hashes; pode ser usado após transferência."""
+    with ZipFile(path) as z:
+        if z.testzip() or len(z.namelist()) != len(set(z.namelist())):
+            raise ValueError("Pacote corrompido ou com nomes duplicados.")
+        meta = json.loads(z.read("fechamento.json"))
+        if set(z.namelist()) != set(meta["arquivos"]) | {"fechamento.json"}:
+            raise ValueError("Inventário do pacote divergente.")
+        for nome, sha in meta["arquivos"].items():
+            rel = PurePosixPath(nome)
+            if rel.is_absolute() or ".." in rel.parts or "\\" in nome or ":" in nome:
+                raise ValueError("Caminho inseguro no pacote.")
+            if digest(z.read(nome)) != sha:
+                raise ValueError(f"Hash divergente no pacote: {nome}")
+    return meta
+
+
+def _resumo_do_pacote(path):
+    """Reconstrói o único CSV externo sem duplicá-lo dentro do arquivo."""
+    with ZipFile(path) as z:
+        if "_acervo/resumo.csv" in z.namelist():
+            return z.read("_acervo/resumo.csv")
+        plano = _plano(json.loads(z.read("manifesto.json")))
+        rodadas = []
+        for nome in sorted(z.namelist()):
+            if nome.startswith("outputs/execucoes/") and nome.endswith(".json"):
+                r = json.loads(z.read(nome))
+                chave = (Path(r["instancia"]).stem, r["run_id"])
+                rodadas.append((Path(nome), r, plano[chave]))
+    return resumo_csv(rodadas)
+
+
+def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
+                   interrompida=None, rscript="Rscript"):
+    """Não sobrescreve pacotes; repetir uma operação concluída não cria outra cópia."""
+    raiz = Path(raiz).resolve()
+    pasta = Path(campanha).resolve()
+    outputs = raiz / "outputs"
+    if not pasta.is_relative_to(outputs) or pasta == outputs:
+        raise ValueError("A campanha deve ser uma subpasta de outputs dentro deste projeto.")
+    if any(pasta.is_relative_to(outputs / n) for n in ("arquivo", "results")):
+        raise ValueError("Não fechar arquivo/results como campanha.")
+    pacote = outputs / "arquivo" / f"{pasta.name}.zip"
+    publicado = outputs / "results" / pasta.name / "resumo.csv"
+    quarentena = raiz / "to_delete/campanhas" / pasta.name
+    if pacote.exists():
+        meta = conferir_pacote(pacote)
+        if meta["origem"] != str(pasta):
+            raise ValueError("Nome de campanha em uso; não sobrescrever.")
+        if not publicado.exists():
+            resumo = _resumo_do_pacote(pacote)
+            if digest(resumo) != meta["resumo_sha256"]:
+                raise ValueError("O resumo não pode ser recuperado com integridade.")
+            publicado.parent.mkdir(parents=True, exist_ok=True)
+            with publicado.open("xb") as fh:
+                fh.write(resumo)
+        if sha256_arquivo(publicado) != meta["resumo_sha256"]:
+            raise ValueError("Resumo publicado foi modificado.")
+        if pasta.exists() and inventario(pasta) != meta["originais"]:
+            raise ValueError("A campanha mudou depois do fechamento.")
+    else:
+        if publicado.exists():
+            raise FileExistsError(f"Resumo já existe: {publicado}")
+        antes = inventario(pasta)
+        adicional = (pasta / "plano.json").exists() or (
+            (pasta / "manifesto.json").exists()
+            and ler(pasta / "manifesto.json").get("tipo") == "campanha_irace")
+        extras = {}
+        if adicional:
+            from timetable.experiments.fechamento_adicional import validar_adicional
+            extras, resumo = validar_adicional(pasta, interrompida, rscript)
+        else:
+            if interrompida:
+                raise ValueError("Arquivamento interrompido disponível para pilotos/irace.")
+            rodadas = validar(pasta)
+            resumo = resumo_csv(rodadas)
+        if inventario(pasta) != antes:
+            raise ValueError("Campanha mudou durante a validação.")
+        # fontes.zip já contém a árvore fontes/: não empacotá-la duas vezes.
+        selecionados = {n: h for n, h in antes.items()
+                        if not ((pasta / "fontes.zip").exists() and n.startswith("fontes/"))}
+        if adicional:
+            selecionados["_acervo/resumo.csv"] = digest(resumo)
+        meta = {"versao": 2 if adicional else 1, "origem": str(pasta),
+                "rodadas": extras.get("rodadas", 0) if adicional else len(rodadas),
+                "reavaliacao": "antes/depois com fontes congelados",
+                "originais": antes, "arquivos": selecionados,
+                "resumo_sha256": digest(resumo), **extras}
+        if extras.get("tipo") == "irace":
+            meta["reavaliacao"] = "integridade, matriz de corridas e leitura dos Rdata"
+        pacote.parent.mkdir(parents=True, exist_ok=True)
+        temporario = pacote.with_suffix(".zip.parcial")
+        with ZipFile(temporario, "x", compression=ZIP_DEFLATED, compresslevel=9) as z:
+            for nome in selecionados:
+                if adicional and nome == "_acervo/resumo.csv":
+                    z.writestr(nome, resumo)
+                else:
+                    z.write(pasta / nome, nome)
+            z.writestr("fechamento.json", json.dumps(meta, ensure_ascii=False, indent=2))
+        conferir_pacote(temporario)
+        if inventario(pasta) != antes:
+            raise ValueError("Campanha mudou durante o empacotamento; parcial preservado.")
+        # rename não substitui arquivo existente no Windows. Escritas são exclusivas.
+        if pacote.exists():
+            raise FileExistsError(pacote)
+        temporario.rename(pacote)
+        publicado.parent.mkdir(parents=True, exist_ok=True)
+        with publicado.open("xb") as fh:
+            fh.write(resumo)
+    if mover_originais and pasta.exists():
+        if quarentena.exists():
+            raise FileExistsError(f"Quarentena já existe: {quarentena}")
+        # Verificação explícita dos alvos absolutos antes de mover diretório no Windows.
+        if (not pasta.is_relative_to(outputs.resolve())
+                or not quarentena.resolve().is_relative_to((raiz / "to_delete").resolve())):
+            raise ValueError("Destino da movimentação fora da área permitida.")
+        if inventario(pasta) != meta["originais"]:
+            raise ValueError("Campanha mudou; originais não serão movidos.")
+        quarentena.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(pasta), str(quarentena))
+    from timetable.experiments.acervo import publicar, indexar
+    publicar(pacote, [], raiz=raiz)
+    indexar(raiz=raiz)
+    return pacote, publicado

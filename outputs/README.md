@@ -15,8 +15,13 @@ procedimentos: [acervo](../docs/ACERVO_RESULTADOS.md).
 As pastas são criadas sob demanda. Não é necessário conservar subpastas antigas vazias.
 As cinco iniciais de `campanhas/iniciais_producao_20260909/construtivos/` e o manifesto
 continuam versionados. A data é sua procedência, não uma indicação de incompatibilidade.
-As cópias de construtivos e manifestos nas demais campanhas e pilotos são ignoradas pelo
-Git, mas devem ser preservadas localmente e nos pacotes completos dos experimentos.
+Por autorização do autor, `campanhas/irace_final_vix_01/` também pode ser versionada
+integralmente: dez rodadas, fontes congeladas, iniciais e manifestos. São 209 arquivos
+conferidos por SHA-256 na transferência da VIX. `.gitattributes` impede conversão de
+finais de linha nesse conjunto. Essa exceção não promove suas iniciais ao padrão atual.
+As demais campanhas e pilotos são ignorados pelo Git, mas devem ser preservados
+localmente e nos pacotes completos dos experimentos. Manter também o backup externo
+da campanha VIX; disponibilizá-la no GitHub exige commit e push explícitos.
 Cada campanha mantém seu próprio manifesto, compartilhado entre suas rodadas; ele não
 deve ser apagado nem reescrito para aceitar alterações nas iniciais.
 

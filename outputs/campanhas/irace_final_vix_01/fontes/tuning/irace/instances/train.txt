@@ -1,0 +1,58 @@
+# =============================================================================
+# tuning/irace/instances/train.txt: conjunto de TREINO do irace
+#
+# Um caminho por linha, relativo a raiz do projeto (scenario.txt define
+# trainInstancesDir = "", entao nao ha prefixo automatico).
+#
+# COMPOSICAO (decisao de 2026-08-25)
+# ---------------------------------
+# Duas instancias, ambas do semestre 2023/2, uma de cada campus:
+#   ALG_20232 (Alegre, noturno, 94 aulas) e VIX_20232 (Vitoria, matutino +
+#   noturno, 65 aulas).
+# ALG_20241 SAIU do treino e foi para o test.txt. A separacao passou a ser
+# TEMPORAL: sintoniza-se em 2023/2 e mede-se em semestres posteriores
+# (2024/1 e 2026/1), o que e uma afirmacao de generalizacao mais forte e mais
+# facil de defender do que um sorteio arbitrario de instancias.
+#
+# REPETICOES INTENCIONAIS
+# ----------------------
+# O irace atribui uma SEED DIFERENTE a cada ocorrencia de instancia no arquivo.
+# Com 2 instancias x 6 repeticoes sao 12 pares (instancia, semente): acima do
+# minimo exigido por firstTest = 5 no scenario.txt. Menos pares por corrida
+# significa que o orcamento de cada iteracao cobre MAIS configuracoes.
+#
+# LIMITACAO ACEITA E DECLARADA (decisao de 2026-08-26)
+# ----------------------------------------------------
+# 2 instancias de treino e pouco para afirmar generalizacao entre instancias;
+# 6 repeticoes medem robustez a SEMENTE, nao a instancia. A limitacao fica, e
+# vai declarada na dissertacao junto com o que a compensa: a separacao
+# treino/teste e TEMPORAL (sintoniza em 2023/2, mede em 2024/1 e 2026/1).
+#
+# As duas alternativas foram avaliadas e descartadas:
+#   (a) ITC-2007 / CB-CTT (comp01..comp21, Udine). CORRECAO DE 2026-08-26: a
+#       versao anterior deste comentario dizia que "o parser CTT ja le" essas
+#       instancias. E FALSO. O parser so reconhece as secoes do formato
+#       COMP-UFES; o CB-CTT usa COURSES:, ROOMS:, UNAVAILABILITY_CONSTRAINTS: e
+#       END., e nao tem laboratorio, turno nem aula fixa. Exigiria conversor e
+#       uma decisao sobre qual conjunto de softs vale nessas instancias.
+#   (b) Instancias sinteticas perturbadas: exigiria escrever um gerador
+#       parametrico. O scripts/gerar_instancia_cc_20262.py constroi UMA
+#       instancia a partir de dados reais, nao e um gerador.
+# =============================================================================
+
+data/instances/ALG_20232.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/VIX_20232.txt
+data/instances/ALG_20232.txt
+data/instances/VIX_20232.txt
+
+# toy_UFES fica FORA do treino de proposito: com 16 aulas ela e resolvida
+# trivialmente e favorece configuracoes de destruicao agressiva que nao escalam.
+# Serve apenas ao cenario smoke_toy.

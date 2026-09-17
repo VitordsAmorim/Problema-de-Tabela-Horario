@@ -73,7 +73,7 @@ Template_SBPO2026_LaTeX_ptbr/build/
 config/experimento_tuned_*.toml
 config/ufes/experimento_tuned_*.toml
 
-# Outputs: experimentos ficam ignorados; apenas as iniciais de produção entram no Git.
+# Outputs: iniciais de produção e campanhas explicitamente autorizadas entram no Git.
 outputs/*
 !outputs/README.md
 !outputs/campanhas/
@@ -86,6 +86,12 @@ outputs/campanhas/iniciais_producao_20260909/construtivos/*
 outputs/campanhas/iniciais_producao_20260909/construtivos/*/*
 !outputs/campanhas/iniciais_producao_20260909/construtivos/*/melhor.json
 !outputs/campanhas/iniciais_producao_20260909/construtivos/manifesto.json
+
+# Exceção autorizada: preservar as dez rodadas concluídas na VIX, com fontes e iniciais.
+!outputs/campanhas/irace_final_vix_01/
+!outputs/campanhas/irace_final_vix_01/**
+outputs/campanhas/irace_final_vix_01/**/__pycache__/
+outputs/campanhas/irace_final_vix_01/**/*.py[cod]
 
 # Publicação explícita pelo acervo. Outros resultados exigem seleção manual.
 !outputs/results/

@@ -115,7 +115,8 @@ As regras de ignore seguem categorias, com uma exceção explícita para as inic
 produção em `outputs/campanhas/iniciais_producao_20260909/construtivos/`: seus cinco
 `melhor.json` e o manifesto permanecem versionados. As cópias de construtivos e manifestos
 de outras campanhas/pilotos ficam ignoradas, preservadas localmente e em pacotes completos
-verificados. Uma nova campanha não exige nova regra nem commit de seus construtivos.
+verificados, salvo a exceção nominal VIX descrita abaixo. Uma nova campanha não exige
+nova regra nem commit de seus construtivos.
 Índice, resumos, origem e arquivos explicitamente publicados em `selecionados/` também
 são permitidos. Brutos, logs, ZIPs novos e testes permanecem ignorados.
 
@@ -126,6 +127,16 @@ pode remover os arquivos antes rastreados naquele clone. Restaurá-los depois a 
 pacote preservado mantém o experimento local, agora ignorado pelo Git.
 Nenhum histórico Git é reescrito; excluir arquivos atuais não reduz os commits anteriores. Os bytes dos resultados selecionados
 são preservados por `.gitattributes` para manter os hashes entre máquinas.
+
+Exceção autorizada em 17/09/2026: `outputs/campanhas/irace_final_vix_01/` pode entrar
+integralmente no Git por sua relevância experimental. A transferência para o Brisingr
+preservou os 209 arquivos por SHA-256. A validação conferiu fontes, iniciais e os dez
+Rdata: sementes 1001 a 1010, 23.981 avaliações somadas dos resumos e zero avisos de
+orçamento. As iniciais da campanha continuam ligadas ao manifesto
+`b456bd94253ac81e8363d83ccf9c2abb98f6744664903f95d80becdb081ea922`; o padrão de
+produção não mudou. A exceção de ignore vale somente para essa pasta e conserva a
+exclusão de caches Python. Todos os arquivos da campanha têm conversão de texto
+desativada no Git para preservar seus hashes. O backup externo continua necessário.
 
 Recomendação de cópia: arquivos de trabalho locais; ZIPs fechados também em pasta
 sincronizada com histórico de versões, acessível na segunda máquina. Alternativa:

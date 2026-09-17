@@ -1,0 +1,645 @@
+#------------------------------------------------------------------------------
+# irace: An implementation in R of (Elitist) Iterated Racing
+# Version: 4.4.3.dd8d85f
+# Copyright (C) 2010-2025
+# Manuel Lopez-Ibanez     <manuel.lopez-ibanez@manchester.ac.uk>
+# Jeremie Dubois-Lacoste
+# Leslie Perez Caceres    <leslie.perez.caceres@ulb.ac.be>
+#
+# This is free software, and you are welcome to redistribute it under certain
+# conditions.  See the GNU General Public License for details. There is NO
+# WARRANTY; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+#
+# irace builds upon previous code from the race package:
+#     race: Racing methods for the selection of the best
+#     Copyright (C) 2003 Mauro Birattari
+#------------------------------------------------------------------------------
+# installed at: C:/Users/vitors/AppData/Local/R/win-library/4.6/irace
+# called with: --scenario tuning/irace/scenarios/alns_reativo_740/scenario.txt --target-runner tuning/irace/target-runner.bat --exec-dir C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario\outputs\campanhas\irace_final_vix_01\rodada_09 --log-file irace.Rdata --seed 1009 --parallel 6 --max-experiments 2400
+# 2026-09-16 17:10:51 -03: Reading parameter file 'C:/Users/vitors/DOCUME~1/GITPRO~1/PROBLE~1/outputs/CAMPAN~1/IRACE_~1/fontes/tuning/irace/SCENAR~1/ALNS_R~1/PARAME~1.TXT'.
+# --- Parameters Hierarchy ---
+                 Parameter Level              Depends.on
+1           fracao_destroy     1          fracao_destroy
+2     fracao_piora_inicial     1    fracao_piora_inicial
+3           razao_declinio     1          razao_declinio
+4   penalidade_nao_alocada     1  penalidade_nao_alocada
+5          repair_k_regret     1         repair_k_regret
+6    repair_noise_insercao     1   repair_noise_insercao
+7  repair_noise_prioridade     1 repair_noise_prioridade
+8    selecao_reativa_delta     1   selecao_reativa_delta
+9            destroy_kappa     1           destroy_kappa
+10       selecao_reativa_b     1       selecao_reativa_b
+# ------------------------
+## irace scenario:
+scenarioFile = "C:/Users/vitors/DOCUME~1/GITPRO~1/PROBLE~1/outputs/CAMPAN~1/IRACE_~1/fontes/tuning/irace/SCENAR~1/ALNS_R~1/scenario.txt"
+execDir = "C:/Users/vitors/Documents/Git Projects/Problema-de-Tabela-Horario/outputs/campanhas/irace_final_vix_01/rodada_09"
+parameterFile = "C:/Users/vitors/DOCUME~1/GITPRO~1/PROBLE~1/outputs/CAMPAN~1/IRACE_~1/fontes/tuning/irace/SCENAR~1/ALNS_R~1/PARAME~1.TXT"
+parameters = <environment>
+initConfigurations = NULL
+configurationsFile = "C:/Users/vitors/DOCUME~1/GITPRO~1/PROBLE~1/outputs/CAMPAN~1/IRACE_~1/fontes/tuning/irace/SCENAR~1/ALNS_R~1/default.txt"
+logFile = "C:/Users/vitors/Documents/Git Projects/Problema-de-Tabela-Horario/outputs/campanhas/irace_final_vix_01/rodada_09/irace.Rdata"
+recoveryFile = ""
+instances = c("data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt", "data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt", "data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt", "data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt", "data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt", "data/instances/ALG_20232.txt", "data/instances/VIX_20232.txt")
+trainInstancesDir = ""
+trainInstancesFile = "C:/Users/vitors/DOCUME~1/GITPRO~1/PROBLE~1/outputs/CAMPAN~1/IRACE_~1/fontes/tuning/irace/INSTAN~1/train.txt"
+sampleInstances = TRUE
+testInstancesDir = ""
+testInstancesFile = ""
+testInstances = NULL
+testNbElites = 0L
+testIterationElites = FALSE
+testType = "friedman"
+firstTest = 10L
+blockSize = 1L
+eachTest = 1L
+targetRunner = "C:/Users/vitors/DOCUME~1/GITPRO~1/PROBLE~1/outputs/CAMPAN~1/IRACE_~1/fontes/tuning/irace/TARGET~1.BAT"
+targetRunnerLauncher = ""
+targetCmdline = "{configurationID} {instanceID} {seed} {instance} {bound} {targetRunnerArgs}"
+targetRunnerRetries = 2L
+targetRunnerTimeout = 0L
+targetRunnerData = ""
+targetRunnerParallel = NULL
+targetEvaluator = NULL
+deterministic = FALSE
+maxExperiments = 2400L
+minExperiments = NA_character_
+maxTime = 0L
+budgetEstimation = 0.05
+minMeasurableTime = 0.01
+parallel = 6L
+loadBalancing = TRUE
+mpi = FALSE
+batchmode = "0"
+quiet = FALSE
+debugLevel = 1L
+seed = 1009L
+softRestart = TRUE
+softRestartThreshold = 1e-04
+elitist = TRUE
+elitistNewInstances = 1L
+elitistLimit = 2L
+repairConfiguration = NULL
+capping = FALSE
+cappingAfterFirstTest = FALSE
+cappingType = "median"
+boundType = "candidate"
+boundMax = NULL
+boundDigits = 0L
+boundPar = 1L
+boundAsTimeout = TRUE
+postselection = TRUE
+aclib = FALSE
+nbIterations = 0L
+nbExperimentsPerIteration = 0L
+minNbSurvival = 0L
+nbConfigurations = 0L
+mu = 20L
+confidence = 0.95
+## end of irace scenario
+# 2026-09-16 17:10:51 -03: Read 1 configuration(s) from file 'C:/Users/vitors/DOCUME~1/GITPRO~1/PROBLE~1/outputs/CAMPAN~1/IRACE_~1/fontes/tuning/irace/SCENAR~1/ALNS_R~1/default.txt'
+# 2026-09-16 17:10:53 -03: makeCluster initialized for 6 jobs.
+# 2026-09-16 17:10:54 -03: Initialization
+# Elitist race
+# Elitist new instances: 1
+# Elitist limit: 2
+# nbIterations: 5
+# minNbSurvival: 5
+# nbParameters: 10
+# seed: 1009
+# confidence level: 0.95
+# budget: 2400
+# mu: 20
+# deterministic: FALSE
+
+# 2026-09-16 17:10:54 -03: Iteration 1 of 5
+# experimentsUsed: 0
+# remainingBudget: 2400
+# currentBudget: 480
+# nbConfigurations: 22
+# 2026-09-16 17:10:54 -03: Sample 21 configurations from Sobol distribution
+# 2026-09-16 17:10:54 -03: Launch race
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|          1|         22|          1|     135.0000000|         22|00:03:32|   NA|  NA|    NA|
+|x|          2|         22|          1|     135.0000000|         44|00:03:54|-0.12|0.44|1.0745|
+|x|          3|         22|          6|     525.0000000|         66|00:04:33|+0.07|0.38|0.9490|
+|x|          4|         22|         12|     430.0000000|         88|00:03:42|+0.07|0.30|0.9445|
+|x|          5|         22|         12|     612.0000000|        110|00:04:52|+0.08|0.26|0.8805|
+|x|          6|         22|         12|     732.5000000|        132|00:04:28|+0.09|0.24|0.8936|
+|x|          7|         22|          6|     815.7142857|        154|00:04:28|+0.07|0.20|0.8868|
+|x|          8|         22|          6|     730.6250000|        176|00:03:53|+0.05|0.17|0.9029|
+|x|          9|         22|          6|     664.4444444|        198|00:04:03|+0.07|0.18|0.8810|
+|-|         10|         16|          6|     732.0000000|        220|00:04:18|-0.03|0.07|0.9719|
+|=|         11|         16|         22|     789.5454545|        236|00:03:18|-0.02|0.07|0.9571|
+|=|         12|         16|         22|     735.0000000|        252|00:02:35|-0.03|0.06|0.9646|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+# Stopped because tests without elimination (2) >= elitistLimit (2)
+Best-so-far configuration:          22    mean value:      735.0000000
+Description of the best-so-far configuration:
+   .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT.
+22   22       0.159476             0.039824       0.000311             314.351633               2              0.111899                       1              5.720076      7.991514               134       NA
+
+# 2026-09-16 17:58:37 -03: Extracting elites
+# 2026-09-16 17:58:37 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+   .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT. .RANK.           .WEIGHT.
+22   22       0.159476             0.039824       0.000311             314.351633               2              0.111899                       1              5.720076      7.991514               134       NA     80 0.3333333333333333
+6     6       0.148539             0.012371       0.000914            1530.790580               4              0.093149                       7              0.710621      7.710264               129       NA     88 0.2666666666666667
+10   10       0.126664             0.054781       0.001407             204.134177               6              0.080649                       2              4.246264      1.522764               133       NA     91 0.2000000000000000
+4     4       0.279789             0.242588       0.002167            8608.268033               6              0.168149                       6              2.340008      8.835264               136       NA     92 0.1333333333333333
+21   21       0.203226             0.142583       0.000736             176.772914               2              0.186899                       9              1.737091      4.616514                81       NA     92 0.0666666666666667
+# 2026-09-16 17:58:37 -03: Initialise model
+# 2026-09-16 17:58:37 -03: End of iteration 1
+# 2026-09-16 17:58:37 -03: Iteration 2 of 5
+# experimentsUsed: 252
+# remainingBudget: 2148
+# currentBudget: 537
+# nbConfigurations: 27
+# 2026-09-16 17:58:37 -03: Update model
+# 2026-09-16 17:58:37 -03: Sample 22 configurations from model
+# 2026-09-16 17:58:37 -03: Computing similarity of configurations ........................... DONE
+# 2026-09-16 17:58:37 -03: Launch race
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|         13|         27|         21|     1320.000000|         27|00:04:49|   NA|  NA|    NA|
+|x|          6|         27|         31|     1325.000000|         49|00:04:01|+0.26|0.63|0.5541|
+|x|          7|         27|         32|     1325.000000|         71|00:04:03|+0.20|0.46|0.5212|
+|x|          5|         27|         22|     1331.250000|         93|00:04:12|+0.14|0.36|0.6811|
+|x|          1|         27|         22|     1092.000000|        115|00:03:16|+0.10|0.28|0.7921|
+|x|          9|         27|         22|     932.5000000|        137|00:03:34|+0.12|0.27|0.7808|
+|x|         12|         27|         22|     818.5714286|        159|00:03:40|+0.10|0.22|0.8287|
+|x|          4|         27|         22|     733.1250000|        181|00:03:28|+0.11|0.22|0.8057|
+|x|          8|         27|         22|     666.6666667|        203|00:03:43|+0.12|0.21|0.8270|
+|-|          3|         18|         32|     732.0000000|        225|00:03:54|-0.03|0.08|0.9695|
+|=|          2|         18|         32|     677.7272727|        238|00:01:38|-0.02|0.07|0.9722|
+|=|         11|         18|         31|     735.0000000|        251|00:02:01|-0.02|0.06|0.9549|
+|=|         10|         18|         31|     781.1538462|        264|00:01:59|-0.02|0.06|0.9457|
+|=|         14|         18|         31|     821.4285714|        282|00:03:09|-0.01|0.07|0.9379|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+# Stopped because tests without elimination (2) >= elitistLimit (2)
+Best-so-far configuration:          31    mean value:      821.4285714
+Description of the best-so-far configuration:
+   .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT.
+31   31       0.168754             0.071804       0.000302            4723.286519               6              0.053727                       0              8.309804      5.586942               104       22
+
+# 2026-09-16 18:46:12 -03: Extracting elites
+# 2026-09-16 18:46:12 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+   .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT. .RANK.           .WEIGHT.
+31   31       0.168754             0.071804       0.000302            4723.286519               6              0.053727                       0              8.309804      5.586942               104       22  114.0 0.3333333333333333
+22   22       0.159476             0.039824       0.000311             314.351633               2              0.111899                       1              5.720076      7.991514               134       NA  114.5 0.2666666666666667
+6     6       0.148539             0.012371       0.000914            1530.790580               4              0.093149                       7              0.710621      7.710264               129       NA  115.5 0.2000000000000000
+21   21       0.203226             0.142583       0.000736             176.772914               2              0.186899                       9              1.737091      4.616514                81       NA  116.0 0.1333333333333333
+10   10       0.126664             0.054781       0.001407             204.134177               6              0.080649                       2              4.246264      1.522764               133       NA  120.5 0.0666666666666667
+# 2026-09-16 18:46:12 -03: End of iteration 2
+# 2026-09-16 18:46:12 -03: Iteration 3 of 5
+# experimentsUsed: 534
+# remainingBudget: 1866
+# currentBudget: 622
+# nbConfigurations: 30
+# 2026-09-16 18:46:12 -03: Update model
+# 2026-09-16 18:46:12 -03: Sample 25 configurations from model
+# 2026-09-16 18:46:12 -03: Computing similarity of configurations .............................. DONE
+# 2026-09-16 18:46:12 -03: Launch race
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|         15|         30|         31|     135.0000000|         30|00:04:04|   NA|  NA|    NA|
+|x|         11|         30|         21|     725.0000000|         55|00:04:02|-0.09|0.46|1.0123|
+|x|         13|         30|         21|     923.3333333|         80|00:03:42|+0.07|0.38|0.9055|
+|x|          6|         30|         51|     1027.500000|        105|00:03:52|+0.11|0.33|0.7388|
+|x|          5|         30|         22|     1093.000000|        130|00:03:59|+0.00|0.20|0.8263|
+|x|          3|         30|         45|     1129.166667|        155|00:04:02|+0.03|0.19|0.8202|
+|x|          8|         30|         45|     987.1428571|        180|00:03:09|+0.04|0.18|0.8057|
+|x|          2|         30|         45|     880.6250000|        205|00:03:15|+0.02|0.15|0.8577|
+|x|         10|         30|         45|     931.1111111|        230|00:04:04|+0.03|0.14|0.8634|
+|-|          1|         27|         45|     851.5000000|        255|00:03:08|-0.04|0.06|0.9703|
+|=|          9|         27|         45|     786.3636364|        277|00:02:51|-0.02|0.07|0.9480|
+|=|          7|         27|         45|     830.4166667|        299|00:03:39|-0.02|0.06|0.9595|
+|=|         14|         27|         45|     868.8461538|        321|00:03:44|-0.00|0.07|0.9510|
+|=|         12|         27|         45|     817.1428571|        343|00:02:55|-0.01|0.06|0.9645|
+|=|          4|         27|         45|     771.6666667|        365|00:03:08|-0.01|0.05|0.9742|
+|=|         16|         27|         45|     731.8750000|        392|00:03:24|-0.01|0.05|0.9703|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+# Stopped because tests without elimination (2) >= elitistLimit (2)
+Best-so-far configuration:          45    mean value:      731.8750000
+Description of the best-so-far configuration:
+   .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT.
+45   45       0.102024             0.067596       0.000275             324.174279               2              0.001274                       3              5.978074      6.629955               134       22
+
+# 2026-09-16 19:43:18 -03: Extracting elites
+# 2026-09-16 19:43:18 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+   .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT. .RANK.           .WEIGHT.
+45   45       0.102024             0.067596       0.000275             324.174279               2              0.001274                       3              5.978074      6.629955               134       22  183.0 0.3333333333333333
+22   22       0.159476             0.039824       0.000311             314.351633               2              0.111899                       1              5.720076      7.991514               134       NA  188.0 0.2666666666666667
+21   21       0.203226             0.142583       0.000736             176.772914               2              0.186899                       9              1.737091      4.616514                81       NA  189.5 0.2000000000000000
+66   66       0.159536             0.034418       0.001246             590.651939               3              0.062910                       1              6.649679      2.219517               123       22  202.0 0.1333333333333333
+67   67       0.202778             0.034059       0.001153            1820.992240               7              0.116994                       5              0.578413      9.758355               138        6  203.0 0.0666666666666667
+# 2026-09-16 19:43:18 -03: End of iteration 3
+# 2026-09-16 19:43:18 -03: Iteration 4 of 5
+# experimentsUsed: 926
+# remainingBudget: 1474
+# currentBudget: 737
+# nbConfigurations: 34
+# 2026-09-16 19:43:18 -03: Update model
+# 2026-09-16 19:43:18 -03: Sample 29 configurations from model
+# 2026-09-16 19:43:18 -03: Computing similarity of configurations .................................. DONE
+# 2026-09-16 19:43:18 -03: Launch race
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|         17|         34|         45|     135.0000000|         34|00:04:33|   NA|  NA|    NA|
+|x|         13|         34|         87|     725.0000000|         63|00:05:11|-0.33|0.34|1.2519|
+|x|          9|         34|         87|     528.3333333|         92|00:04:07|-0.14|0.24|1.0937|
+|x|         10|         34|         21|     730.0000000|        121|00:04:57|+0.02|0.27|0.9684|
+|x|          5|         34|         73|     846.0000000|        150|00:05:06|+0.01|0.21|0.9934|
+|x|          1|         34|         73|     727.5000000|        179|00:04:12|+0.01|0.18|0.9714|
+|x|          4|         34|         73|     642.8571429|        208|00:04:00|-0.00|0.14|0.9552|
+|x|         11|         34|         73|     728.1250000|        237|00:05:26|+0.05|0.17|0.9262|
+|x|         12|         34|         73|     662.2222222|        266|00:04:04|+0.05|0.16|0.9322|
+|=|          8|         34|         73|     609.5000000|        295|00:04:12|+0.05|0.14|0.9403|
+|-|          7|         25|         73|     676.3636364|        324|00:05:15|-0.04|0.06|0.9827|
+|=|          2|         25|         21|     633.3333333|        344|00:02:48|-0.03|0.05|0.9690|
+|=|          6|         25|         73|     684.6153846|        364|00:03:43|-0.01|0.07|0.9625|
+|=|         14|         25|         94|     731.4285714|        384|00:03:32|+0.01|0.08|0.9495|
+|=|         15|         25|         94|     691.6666667|        404|00:02:49|+0.01|0.08|0.9554|
+|=|          3|         25|         94|     731.5625000|        424|00:03:33|+0.01|0.07|0.9625|
+|=|         16|         25|         73|     695.5882353|        444|00:03:04|+0.01|0.06|0.9606|
+|=|         18|         25|         73|     730.8333333|        469|00:04:23|+0.01|0.07|0.9587|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+# Stopped because tests without elimination (2) >= elitistLimit (2)
+Best-so-far configuration:          73    mean value:      730.8333333
+Description of the best-so-far configuration:
+   .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT.
+73   73       0.150826             0.066017       0.001243             475.352073               4              0.007859                       5              6.350232      7.159285               127       45
+
+# 2026-09-16 20:58:23 -03: Extracting elites
+# 2026-09-16 20:58:23 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+   .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT. .RANK.           .WEIGHT.
+73   73       0.150826             0.066017       0.001243             475.352073               4              0.007859                       5              6.350232      7.159285               127       45  189.5 0.3333333333333333
+89   89       0.152398             0.017349       0.000218             155.467737               3              0.035404                       0              3.561579      1.654326               135       66  194.0 0.2666666666666667
+94   94       0.225700             0.013918       0.001156            1428.145788               7              0.129387                       5              0.702330      8.075000               124       67  195.0 0.2000000000000000
+80   80       0.132521             0.021224       0.000263            1703.633625               4              0.035760                       4              4.436649      4.868103               107       66  202.5 0.1333333333333333
+84   84       0.135152             0.072568       0.000167             197.061108               4              0.025025                       3              2.307113      4.592060               133       45  203.0 0.0666666666666667
+# 2026-09-16 20:58:23 -03: End of iteration 4
+# 2026-09-16 20:58:23 -03: Iteration 5 of 5
+# experimentsUsed: 1395
+# remainingBudget: 1005
+# currentBudget: 1005
+# nbConfigurations: 43
+# 2026-09-16 20:58:23 -03: Update model
+# 2026-09-16 20:58:23 -03: Sample 38 configurations from model
+# 2026-09-16 20:58:23 -03: Computing similarity of configurations ........................................... DONE
+# 2026-09-16 20:58:23 -03: Launch race
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|         19|         43|        101|     1310.000000|         43|00:07:29|   NA|  NA|    NA|
+|x|         13|         43|         73|     1317.500000|         81|00:06:34|+0.27|0.63|0.6782|
+|x|          4|         43|         73|     923.3333333|        119|00:05:09|+0.14|0.43|0.8510|
+|x|         11|         43|         73|     1023.750000|        157|00:06:37|+0.08|0.31|0.8681|
+|x|          7|         43|         89|     1083.000000|        195|00:06:37|+0.01|0.21|0.9177|
+|x|         18|         43|         89|     1123.333333|        233|00:06:23|+0.01|0.18|0.9374|
+|x|          2|         43|         89|     982.1428571|        271|00:05:08|+0.01|0.16|0.9574|
+|x|          9|         43|         89|     876.2500000|        309|00:05:11|+0.00|0.13|0.9640|
+|x|          6|         43|         89|     926.6666667|        347|00:06:30|+0.02|0.13|0.9489|
+|=|         10|         43|        118|     969.0000000|        385|00:06:53|+0.02|0.12|0.9459|
+|=|         17|         43|        118|     893.1818182|        423|00:05:00|+0.01|0.10|0.9626|
+|=|         15|         43|        118|     830.0000000|        461|00:05:15|+0.01|0.09|0.9594|
+|=|          8|         43|        118|     776.5384615|        499|00:05:11|+0.02|0.09|0.9482|
+|=|         12|         43|        118|     730.7142857|        537|00:05:04|+0.02|0.09|0.9409|
+|-|          1|         32|        118|     691.0000000|        575|00:05:21|-0.03|0.04|1.0054|
+|=|         16|         32|         73|     656.2500000|        602|00:04:16|-0.02|0.05|0.9971|
+|=|          5|         32|         73|     695.0000000|        629|00:05:01|-0.01|0.05|0.9990|
+|=|         14|         32|         73|     730.2777778|        656|00:04:54|-0.00|0.05|0.9913|
+|=|          3|         32|         73|     761.5789474|        683|00:05:16|+0.01|0.06|0.9804|
+|=|         20|         32|         73|     730.2500000|        715|00:04:11|+0.01|0.06|0.9742|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+# Stopped because tests without elimination (2) >= elitistLimit (2)
+Best-so-far configuration:          73    mean value:      730.2500000
+Description of the best-so-far configuration:
+   .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT.
+73   73       0.150826             0.066017       0.001243             475.352073               4              0.007859                       5              6.350232      7.159285               127       45
+
+# 2026-09-16 22:50:34 -03: Extracting elites
+# 2026-09-16 22:50:34 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT. .RANK.           .WEIGHT.
+73    73       0.150826             0.066017       0.001243             475.352073               4              0.007859                       5              6.350232      7.159285               127       45  259.0 0.3333333333333333
+89    89       0.152398             0.017349       0.000218             155.467737               3              0.035404                       0              3.561579      1.654326               135       66  267.5 0.2666666666666667
+121  121       0.161675             0.046282       0.001209             582.353585               4              0.004194                       8              4.054989      7.877622               129       73  280.0 0.2000000000000000
+80    80       0.132521             0.021224       0.000263            1703.633625               4              0.035760                       4              4.436649      4.868103               107       66  290.5 0.1333333333333333
+116  116       0.145181             0.024817       0.000344             237.103041               3              0.060232                       2              3.089288      1.409870               137       89  295.0 0.0666666666666667
+# 2026-09-16 22:50:34 -03: End of iteration 5
+# 2026-09-16 22:50:34 -03: Iteration 6 of 6
+# experimentsUsed: 2110
+# remainingBudget: 290
+# currentBudget: 290
+# nbConfigurations: 15
+# 2026-09-16 22:50:34 -03: Update model
+# 2026-09-16 22:50:34 -03: Sample 10 configurations from model
+# 2026-09-16 22:50:34 -03: Computing similarity of configurations ............... DONE
+# 2026-09-16 22:50:34 -03: Launch race
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|         21|         15|        140|     1310.000000|         15|00:03:10|   NA|  NA|    NA|
+|x|          9|         15|        140|     722.5000000|         25|00:01:34|+0.00|0.50|0.4667|
+|x|          5|         15|        140|     923.3333333|         35|00:01:40|+0.03|0.35|0.6428|
+|x|          8|         15|        140|     726.2500000|         45|00:01:26|-0.00|0.25|0.7055|
+|x|         15|         15|        140|     608.0000000|         55|00:01:28|-0.00|0.20|0.5633|
+|x|          1|         15|        140|     529.1666667|         65|00:01:24|+0.00|0.17|0.6173|
+|x|         12|         15|        140|     472.8571429|         75|00:01:30|+0.01|0.15|0.6570|
+|x|         13|         15|        140|     578.7500000|         85|00:01:50|+0.04|0.16|0.6597|
+|x|         10|         15|        140|     661.1111111|         95|00:01:48|+0.05|0.15|0.6835|
+|=|          4|         15|        140|     608.5000000|        105|00:01:20|+0.04|0.14|0.6194|
+|=|          7|         15|        141|     676.8181818|        115|00:01:45|+0.01|0.10|0.6592|
+|=|         17|         15|        141|     631.6666667|        125|00:01:29|+0.00|0.09|0.6915|
+|=|         16|         15|        141|     593.4615385|        135|00:01:26|+0.01|0.08|0.7004|
+|=|          3|         15|        140|     645.3571429|        145|00:01:46|+0.01|0.08|0.7200|
+|=|         18|         15|        140|     691.3333333|        155|00:01:58|-0.01|0.06|0.7429|
+|=|          6|         15|        140|     731.2500000|        165|00:01:53|-0.01|0.05|0.7585|
+|=|         20|         15|        140|     696.1764706|        175|00:01:29|+0.00|0.06|0.7678|
+|=|         11|         15|        140|     730.5555556|        185|00:01:50|-0.00|0.05|0.7778|
+|=|         14|         15|        140|     762.6315789|        195|00:01:43|-0.00|0.05|0.7858|
+|=|         19|         15|        140|     790.2500000|        205|00:01:46|+0.00|0.05|0.7948|
+|=|          2|         15|        140|     759.0476190|        215|00:01:24|+0.00|0.05|0.8026|
+|=|         22|         15|        140|     730.6818182|        230|00:02:22|+0.00|0.05|0.8069|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+# Stopped because tests without elimination (2) >= elitistLimit (2)
+Best-so-far configuration:         140    mean value:      730.6818182
+Description of the best-so-far configuration:
+    .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT.
+140  140       0.195608             0.013582       0.000308             110.532415               2              0.003616                       0              2.291778      1.979108               126       89
+
+# 2026-09-16 23:28:44 -03: Extracting elites
+# 2026-09-16 23:28:44 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT. .RANK.           .WEIGHT.
+140  140       0.195608             0.013582       0.000308             110.532415               2              0.003616                       0              2.291778      1.979108               126       89  142.0 0.3333333333333333
+144  144       0.149801             0.019668       0.000453             108.971086               3              0.046391                       4              3.180114      3.340764               140      116  154.0 0.2666666666666667
+73    73       0.150826             0.066017       0.001243             475.352073               4              0.007859                       5              6.350232      7.159285               127       45  158.0 0.2000000000000000
+89    89       0.152398             0.017349       0.000218             155.467737               3              0.035404                       0              3.561579      1.654326               135       66  166.0 0.1333333333333333
+121  121       0.161675             0.046282       0.001209             582.353585               4              0.004194                       8              4.054989      7.877622               129       73  167.5 0.0666666666666667
+# 2026-09-16 23:28:44 -03: End of iteration 6
+# 2026-09-16 23:28:44 -03: Iteration 7 of 7
+# experimentsUsed: 2340
+# remainingBudget: 60
+# currentBudget: 60
+# nbConfigurations: 6
+# 2026-09-16 23:28:44 -03: Update model
+# 2026-09-16 23:28:44 -03: Sample 1 configurations from model
+# 2026-09-16 23:28:44 -03: Computing similarity of configurations ...... DONE
+# 2026-09-16 23:28:44 -03: Launch race
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|         23|          6|        140|     135.0000000|          6|00:00:53|   NA|  NA|    NA|
+|x|         19|          6|        140|     725.0000000|          7|00:00:28|+0.00|0.50|0.4167|
+|x|          5|          6|         73|     921.6666667|          8|00:00:33|+0.28|0.52|0.4195|
+|x|          1|          6|         73|     725.0000000|          9|00:00:24|-0.03|0.23|0.7021|
+|x|         21|          6|        140|     844.0000000|         10|00:00:31|-0.09|0.13|0.7647|
+|x|          3|          6|        140|     921.6666667|         11|00:00:27|-0.01|0.16|0.7457|
+|x|         17|          6|        140|     809.2857143|         12|00:00:26|-0.01|0.13|0.7603|
+|x|          9|          6|        140|     725.0000000|         13|00:00:24|-0.01|0.12|0.6595|
+|x|          4|          6|        140|     659.4444444|         14|00:00:25|-0.01|0.10|0.5824|
+|=|         13|          6|        140|     725.5000000|         15|00:00:34|+0.01|0.11|0.6004|
+|=|         16|          6|        140|     671.8181818|         16|00:00:25|+0.01|0.10|0.5442|
+|=|          7|          6|        140|     730.0000000|         17|00:00:27|-0.02|0.06|0.5825|
+|=|          8|          6|        140|     684.2307692|         18|00:00:24|-0.02|0.06|0.6000|
+|=|         10|          6|        140|     729.6428571|         19|00:00:28|-0.01|0.07|0.6109|
+|=|          2|          6|        140|     690.0000000|         20|00:00:24|-0.01|0.06|0.6305|
+|=|         15|          6|        140|     655.3125000|         21|00:00:26|-0.01|0.05|0.5899|
+|=|          6|          6|        140|     695.0000000|         22|00:00:32|+0.00|0.06|0.6012|
+|=|         12|          6|        140|     663.8888889|         23|00:00:24|+0.00|0.06|0.5671|
+|=|         22|          6|        140|     636.0526316|         24|00:00:24|+0.00|0.06|0.5366|
+|=|         11|          6|        140|     670.0000000|         25|00:00:28|+0.03|0.08|0.5402|
+|=|         14|          6|        140|     701.9047619|         26|00:00:31|+0.03|0.07|0.5557|
+|=|         18|          6|        140|     730.6818182|         27|00:00:29|+0.02|0.06|0.5709|
+|=|         20|          6|        140|     704.7826087|         28|00:00:24|+0.02|0.06|0.5460|
+|=|         24|          6|        140|     729.7916667|         34|00:00:52|+0.01|0.05|0.5593|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+# Stopped because tests without elimination (2) >= elitistLimit (2)
+Best-so-far configuration:         140    mean value:      729.7916667
+Description of the best-so-far configuration:
+    .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT.
+140  140       0.195608             0.013582       0.000308             110.532415               2              0.003616                       0              2.291778      1.979108               126       89
+
+# 2026-09-16 23:40:41 -03: Extracting elites
+# 2026-09-16 23:40:41 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT. .RANK.           .WEIGHT.
+140  140       0.195608             0.013582       0.000308             110.532415               2              0.003616                       0              2.291778      1.979108               126       89   74.0 0.3333333333333333
+144  144       0.149801             0.019668       0.000453             108.971086               3              0.046391                       4              3.180114      3.340764               140      116   78.5 0.2666666666666667
+73    73       0.150826             0.066017       0.001243             475.352073               4              0.007859                       5              6.350232      7.159285               127       45   82.0 0.2000000000000000
+89    89       0.152398             0.017349       0.000218             155.467737               3              0.035404                       0              3.561579      1.654326               135       66   85.5 0.1333333333333333
+121  121       0.161675             0.046282       0.001209             582.353585               4              0.004194                       8              4.054989      7.877622               129       73   88.0 0.0666666666666667
+# 2026-09-16 23:40:41 -03: End of iteration 7
+# 2026-09-16 23:40:41 -03: Iteration 8 of 8
+# experimentsUsed: 2374
+# remainingBudget: 26
+# currentBudget: 26
+# nbConfigurations: 6
+# 2026-09-16 23:40:41 -03: Update model
+# 2026-09-16 23:40:41 -03: Sample 1 configurations from model
+# 2026-09-16 23:40:41 -03: Computing similarity of configurations ...... DONE
+# 2026-09-16 23:40:41 -03: Launch race
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|x|         12|          6|        140|     135.0000000|          1|00:00:18|   NA|  NA|    NA|
+|x|          3|          6|        140|     722.5000000|          2|00:00:27|+0.50|0.75|0.3185|
+|x|          8|          6|        140|     526.6666667|          3|00:00:19|+0.33|0.56|0.5457|
+|x|         14|          6|        140|     730.0000000|          4|00:00:27|+0.08|0.31|0.7582|
+|x|          5|          6|         73|     848.0000000|          5|00:00:24|+0.25|0.40|0.6240|
+|x|         24|          6|        140|     925.0000000|          6|00:00:25|+0.12|0.27|0.7471|
+|x|         23|          6|        140|     812.1428571|          7|00:00:18|+0.10|0.23|0.6527|
+|x|         10|          6|        140|     875.6250000|          8|00:00:24|+0.14|0.25|0.6072|
+|x|          9|          6|        140|     793.3333333|          9|00:00:19|+0.20|0.29|0.5616|
+|-|          4|          5|        140|     727.5000000|         10|00:00:19|-0.07|0.04|0.5054|
+|.|         11|          5|        140|     780.9090909|         10|00:00:00|-0.02|0.07|0.5245|
+|.|         16|          5|        140|     727.0833333|         10|00:00:00|-0.02|0.07|0.4795|
+|.|         20|          5|        140|     681.5384615|         10|00:00:00|-0.02|0.06|0.4416|
+|.|         17|          5|        140|     642.5000000|         10|00:00:00|-0.01|0.06|0.4628|
+|.|         22|          5|        140|     608.6666667|         10|00:00:00|-0.01|0.06|0.4315|
+|.|         18|          5|        140|     654.0625000|         10|00:00:00|-0.04|0.02|0.4651|
+|.|          6|          5|        140|     693.8235294|         10|00:00:00|-0.03|0.03|0.4854|
+|.|         19|          5|        140|     728.3333333|         10|00:00:00|-0.01|0.05|0.4959|
+|.|         13|          5|        140|     759.4736842|         10|00:00:00|+0.01|0.06|0.5088|
+|.|          2|          5|        140|     728.2500000|         10|00:00:00|-0.01|0.05|0.5311|
+|.|          1|          5|        140|     700.0000000|         10|00:00:00|-0.00|0.05|0.5460|
+|.|         15|          5|        140|     674.3181818|         10|00:00:00|-0.00|0.04|0.5206|
+|.|         21|          5|        140|     701.9565217|         10|00:00:00|+0.01|0.05|0.5273|
+|.|          7|          5|        140|     729.7916667|         10|00:00:00|-0.01|0.03|0.5479|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+# Stopped because number of alive configurations (5) <= minimum number of configurations (5)
+Best-so-far configuration:         140    mean value:      729.7916667
+Description of the best-so-far configuration:
+    .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT.
+140  140       0.195608             0.013582       0.000308             110.532415               2              0.003616                       0              2.291778      1.979108               126       89
+
+# 2026-09-16 23:44:25 -03: Extracting elites
+# 2026-09-16 23:44:25 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT. .RANK.           .WEIGHT.
+140  140       0.195608             0.013582       0.000308             110.532415               2              0.003616                       0              2.291778      1.979108               126       89   66.0 0.3333333333333333
+144  144       0.149801             0.019668       0.000453             108.971086               3              0.046391                       4              3.180114      3.340764               140      116   68.0 0.2666666666666667
+73    73       0.150826             0.066017       0.001243             475.352073               4              0.007859                       5              6.350232      7.159285               127       45   73.0 0.2000000000000000
+89    89       0.152398             0.017349       0.000218             155.467737               3              0.035404                       0              3.561579      1.654326               135       66   75.5 0.1333333333333333
+121  121       0.161675             0.046282       0.001209             582.353585               4              0.004194                       8              4.054989      7.877622               129       73   77.5 0.0666666666666667
+# 2026-09-16 23:44:25 -03: End of iteration 8
+# 2026-09-16 23:44:25 -03: Stopped because there is not enough budget left to race more than the minimum (5).
+# You may either increase the budget or set 'minNbSurvival' to a lower value.
+# Iteration: 9
+# nbIterations: 9
+# experimentsUsed: 2384
+# timeUsed: 0
+# remainingBudget: 16
+# currentBudget: 16
+# number of elites: 5
+# nbConfigurations: 5
+# Total CPU user time: 13.5, CPU sys time: 11.81, Wall-clock time: 23613.51
+# 2026-09-16 23:44:25 -03: Starting post-selection:
+# Configurations selected: 140, 144, 73, 89, 121, 80, 116, 94.
+# Pending instances: 1, 1, 1, 1, 1, 3, 3, 5.
+# 2026-09-16 23:44:25 -03: seed: 1009
+# Configurations: 8
+# Available experiments: 16
+# minSurvival: 1
+# Markers:
+     x No test is performed.
+     c Configurations are discarded only due to capping.
+     - The test is performed and some configurations are discarded.
+     = The test is performed but no configuration is discarded.
+     ! The test is performed and configurations could be discarded but elite configurations are preserved.
+     . Alive configurations were already evaluated on this instance and nothing is discarded.
+     : All alive configurations are elite, but some need to be evaluated on this instance.
+
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+| |   Instance|      Alive|       Best|       Mean best| Exp so far|  W time|  rho|KenW|  Qvar|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+|.|          2|          8|         80|     135.0000000|          0|00:00:00|   NA|  NA|    NA|
+|.|          5|          8|         80|     740.0000000|          0|00:00:00|-0.51|0.25|1.4730|
+|x|         21|          8|        140|     923.3333333|          1|00:00:37|-0.05|0.30|0.9655|
+|.|          1|          8|        140|     726.2500000|          1|00:00:00|-0.03|0.23|0.9242|
+|.|         16|          8|        140|     608.0000000|          1|00:00:00|-0.05|0.16|0.9259|
+|.|          9|          8|        140|     529.1666667|          1|00:00:00|-0.04|0.13|0.7631|
+|.|          3|          8|        140|     640.7142857|          1|00:00:00|+0.02|0.16|0.7875|
+|.|         10|          8|        140|     725.6250000|          1|00:00:00|-0.02|0.11|0.8070|
+|.|          4|          8|        140|     660.0000000|          1|00:00:00|-0.02|0.10|0.8015|
+|.|         20|          8|        140|     607.5000000|          1|00:00:00|-0.00|0.10|0.7803|
+|x|         24|          8|        140|     670.9090909|          4|00:00:46|+0.04|0.13|0.7682|
+|.|         11|          8|        140|     724.5833333|          4|00:00:00|+0.07|0.15|0.7650|
+|.|          6|          8|        140|     771.1538462|          4|00:00:00|+0.04|0.12|0.7844|
+|.|         15|          8|        140|     725.7142857|          4|00:00:00|+0.04|0.11|0.7300|
+|.|         19|          8|        140|     765.0000000|          4|00:00:00|+0.04|0.11|0.7409|
+|.|         12|          8|        140|     725.6250000|          4|00:00:00|+0.04|0.10|0.6957|
+|.|         17|          8|        140|     690.8823529|          4|00:00:00|+0.04|0.09|0.7041|
+|.|          7|          8|        140|     728.6111111|          4|00:00:00|+0.01|0.06|0.7209|
+|x|         23|          8|        140|     697.3684211|          7|00:00:39|+0.01|0.06|0.6834|
+|x|         22|          8|        140|     669.2500000|          8|00:00:32|+0.01|0.06|0.6496|
+|.|         14|          8|        140|     701.1904762|          8|00:00:00|-0.01|0.04|0.6647|
+|.|         18|          8|        140|     730.0000000|          8|00:00:00|-0.03|0.02|0.6885|
+|.|          8|          8|        140|     704.1304348|          8|00:00:00|-0.03|0.02|0.7017|
+|.|         13|          8|        140|     729.7916667|          8|00:00:00|-0.02|0.02|0.7075|
+|=|         25|          8|        140|     753.0000000|         16|00:01:32|-0.01|0.03|0.7106|
++-+-----------+-----------+-----------+----------------+-----------+--------+-----+----+------+
+# Stopped because experiments for next test (24) > max experiments (16)
+Best-so-far configuration:         140    mean value:      753.0000000
+Description of the best-so-far configuration:
+    .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT.
+140  140       0.195608             0.013582       0.000308             110.532415               2              0.003616                       0              2.291778      1.979108               126       89
+
+# 2026-09-16 23:48:34 -03: Elite configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    .ID. fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b .PARENT. .RANK.           .WEIGHT.
+140  140       0.195608             0.013582       0.000308             110.532415               2              0.003616                       0              2.291778      1.979108               126       89   97.5 0.3333333333333333
+144  144       0.149801             0.019668       0.000453             108.971086               3              0.046391                       4              3.180114      3.340764               140      116  103.5 0.2666666666666667
+94    94       0.225700             0.013918       0.001156            1428.145788               7              0.129387                       5              0.702330      8.075000               124       67  113.0 0.2000000000000000
+73    73       0.150826             0.066017       0.001243             475.352073               4              0.007859                       5              6.350232      7.159285               127       45  115.0 0.1333333333333333
+121  121       0.161675             0.046282       0.001209             582.353585               4              0.004194                       8              4.054989      7.877622               129       73  116.0 0.0666666666666667
+# Total CPU user time: 13.91, CPU sys time: 11.9, Wall-clock time: 23862.43
+# Best configurations (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+    fracao_destroy fracao_piora_inicial razao_declinio penalidade_nao_alocada repair_k_regret repair_noise_insercao repair_noise_prioridade selecao_reativa_delta destroy_kappa selecao_reativa_b
+140       0.195608             0.013582       0.000308             110.532415               2              0.003616                       0              2.291778      1.979108               126
+144       0.149801             0.019668       0.000453             108.971086               3              0.046391                       4              3.180114      3.340764               140
+94        0.225700             0.013918       0.001156            1428.145788               7              0.129387                       5              0.702330      8.075000               124
+73        0.150826             0.066017       0.001243             475.352073               4              0.007859                       5              6.350232      7.159285               127
+121       0.161675             0.046282       0.001209             582.353585               4              0.004194                       8              4.054989      7.877622               129
+# Best configurations as commandlines (first number is the configuration ID; listed from best to worst according to the sum of ranks):
+140 --fracao-destroy 0.195608 --fracao-piora-inicial 0.013582 --razao-declinio 0.000308 --penalidade-nao-alocada 110.532415 --repair-k-regret 2 --repair-noise-insercao 0.003616 --repair-noise-prioridade 0 --selecao-reativa-delta 2.291778 --destroy-kappa 1.979108 --selecao-reativa-b 126
+144 --fracao-destroy 0.149801 --fracao-piora-inicial 0.019668 --razao-declinio 0.000453 --penalidade-nao-alocada 108.971086 --repair-k-regret 3 --repair-noise-insercao 0.046391 --repair-noise-prioridade 4 --selecao-reativa-delta 3.180114 --destroy-kappa 3.340764 --selecao-reativa-b 140
+94  --fracao-destroy 0.2257 --fracao-piora-inicial 0.013918 --razao-declinio 0.001156 --penalidade-nao-alocada 1428.145788 --repair-k-regret 7 --repair-noise-insercao 0.129387 --repair-noise-prioridade 5 --selecao-reativa-delta 0.70233 --destroy-kappa 8.075 --selecao-reativa-b 124
+73  --fracao-destroy 0.150826 --fracao-piora-inicial 0.066017 --razao-declinio 0.001243 --penalidade-nao-alocada 475.352073 --repair-k-regret 4 --repair-noise-insercao 0.007859 --repair-noise-prioridade 5 --selecao-reativa-delta 6.350232 --destroy-kappa 7.159285 --selecao-reativa-b 127
+121 --fracao-destroy 0.161675 --fracao-piora-inicial 0.046282 --razao-declinio 0.001209 --penalidade-nao-alocada 582.353585 --repair-k-regret 4 --repair-noise-insercao 0.004194 --repair-noise-prioridade 8 --selecao-reativa-delta 4.054989 --destroy-kappa 7.877622 --selecao-reativa-b 129
+
+
+# Testing of elite configurations: 0 
+# Testing iteration configurations: FALSE 
