@@ -60,10 +60,11 @@ def estado_solucao(sol, ctx):
     return {"solucao": serializar_solucao(sol, aulas=ctx.aulas), "avaliacao": asdict(aval)}
 
 
-def escrever_json(path, payload, *, exclusivo=False):
+def escrever_json(path, payload, *, exclusivo=False, compacto=False):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    texto = json.dumps(payload, ensure_ascii=False, indent=2, allow_nan=False)
+    texto = json.dumps(payload, ensure_ascii=False, indent=None if compacto else 2,
+                       separators=(",", ":") if compacto else None, allow_nan=False)
     with path.open("x" if exclusivo else "w", encoding="utf-8") as arquivo:
         arquivo.write(texto + "\n")
     return path
@@ -123,7 +124,9 @@ def restaurar_solucao(payload, ctx):
 
 def carregar_inicial(path, caminho_instancia, ctx, *, seed_esperada=None, sha256_esperado=None,
                      manifesto_obrigatorio=False):
-    path = Path(path)
+    from timetable.experiments.catalogo import caminho_output
+
+    path = caminho_output(path)
     if not path.is_file():
         raise FileNotFoundError(
             f"Solução inicial ausente: {path}. Copie uma inicial compatível ou prepare "
@@ -136,7 +139,7 @@ def carregar_inicial(path, caminho_instancia, ctx, *, seed_esperada=None, sha256
                        sha256_esperado=sha256_esperado,
                        manifesto_obrigatorio=manifesto_obrigatorio)
     payload = json.loads(dados)
-    if payload.get("tipo") != "melhor_construtivo" or payload.get("versao") != VERSAO_FORMATO:
+    if payload.get("tipo") != "melhor_construtivo" or payload.get("versao") not in (1, 2):
         raise ValueError("Formato de solução inicial incompatível; gere novamente os construtivos.")
     if payload.get("instancia_sha256") != sha256_arquivo(caminho_instancia):
         raise ValueError("A instância mudou; gere novamente os construtivos.")
@@ -162,11 +165,12 @@ def carregar_inicial(path, caminho_instancia, ctx, *, seed_esperada=None, sha256
 def diretorio_iniciais_padrao():
     """Diretório compartilhado pela CLI, irace e ferramentas experimentais."""
     from timetable.experiments.config_io import carregar_config_experimento
+    from timetable.experiments.catalogo import caminho_output
 
     raiz = Path(__file__).resolve().parents[2]
     config = carregar_config_experimento(raiz / "config" / "ufes" / "experimento.toml")
     path = Path(config["execucao"]["dir_construtivos"])
-    return path if path.is_absolute() else raiz / path
+    return caminho_output(path if path.is_absolute() else raiz / path)
 
 
 def carregar_inicial_padrao(caminho_instancia, ctx):

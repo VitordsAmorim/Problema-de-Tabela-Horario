@@ -47,7 +47,8 @@ def main(argv=None):
             codigo = proc.wait()
         if codigo:
             raise SystemExit(codigo)
-    print(f"Verificação salva em {raiz / 'outputs/testes/irace_check/atual'}")
+    from timetable.experiments.armazenamento import caminho_teste
+    print(f"Verificação salva em {caminho_teste(raiz, 'irace_check') / 'atual'}")
     return 0
 
 

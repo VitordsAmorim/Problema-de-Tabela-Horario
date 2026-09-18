@@ -4,10 +4,12 @@ from __future__ import annotations
 from timetable.core.caminhos import caminho_projeto
 
 import argparse
+from contextlib import contextmanager
 import csv
 from datetime import datetime, timezone
 from importlib.metadata import distributions
 import io
+import math
 import os
 from pathlib import Path
 import platform
@@ -22,6 +24,11 @@ from timetable.experiments.artefatos import escrever_json, sha256_arquivo
 from timetable.experiments.campanha import execucao_campanha
 from timetable.experiments.fechamento import _fontes, inventario, ler
 from timetable.experiments.iniciais import preparar_conjunto
+from timetable.experiments.catalogo import (
+    encerrar_campanha, reabrir_campanha, registrar_campanha,
+    registrar_tarefa, resolver_campanha,
+)
+from timetable.experiments.irace_resultados import compactar_avaliacoes, resumir_rodada
 
 RAIZ = Path(__file__).resolve().parents[2]
 
@@ -84,6 +91,7 @@ def preparar(destino: Path, cenario: str, protocolo: dict, runtime: dict,
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=raiz,
                          capture_output=True, text=True)
     m = {"versao": 1, "tipo": "campanha_irace", "cenario": cenario,
+         "retencao": {"formato": "irace_compacto_v1", "captura_original": True},
          "protocolo": protocolo, "ambiente": runtime, "hashes": hashes,
          "fontes_zip_sha256": sha256_arquivo(destino / "fontes.zip"),
          "iniciais_hashes": inventario(destino / "construtivos"),
@@ -104,28 +112,163 @@ def inspecionar_rdata(path: Path, rscript: str, script: Path | None = None) -> d
     return rows[0]
 
 
+def _processo_ativo(pid: int) -> bool:
+    if pid <= 0:
+        raise ValueError("PID inválido no registro operacional.")
+    if os.name != "nt":
+        try:
+            os.kill(pid, 0)
+            return True
+        except ProcessLookupError:
+            return False
+        except PermissionError:
+            return True
+    # os.kill(pid, 0) não serve como consulta no Windows: pode encerrar o PID.
+    import ctypes
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel.OpenProcess.argtypes = (wintypes.DWORD, wintypes.BOOL, wintypes.DWORD)
+    kernel.OpenProcess.restype = wintypes.HANDLE
+    kernel.GetExitCodeProcess.argtypes = (wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD))
+    kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
+    handle = kernel.OpenProcess(0x1000, False, pid)
+    if not handle:
+        erro = ctypes.get_last_error()
+        if erro == 87:  # ERROR_INVALID_PARAMETER: PID já não existe.
+            return False
+        if erro == 5:  # Acesso negado: não há prova de que terminou.
+            return True
+        raise ctypes.WinError(erro)
+    try:
+        codigo = wintypes.DWORD()
+        if not kernel.GetExitCodeProcess(handle, ctypes.byref(codigo)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return codigo.value == 259  # STILL_ACTIVE
+    finally:
+        kernel.CloseHandle(handle)
+
+
+def reconhecer_interrupcao(destino: Path, motivo: str) -> None:
+    """Reconhece morte comprovada, antes do encerramento parcial explícito.
+
+    Não reescreve manifestos nem resultados científicos. Um processo vivo ou
+    um registro de outra máquina impede a alteração do estado operacional.
+    """
+    estado = ler(destino / "estado.json")
+    pendentes = []
+    for tarefa_id, tarefa in estado["tarefas"].items():
+        if tarefa["estado"] != "em_execucao":
+            continue
+        base = destino / tarefa_id
+        ultima = [base, *sorted(base.glob("tentativa_*"))][-1]
+        path = ultima / "execucao.json"
+        operacional = ler(path)
+        pids = [operacional["pid"]]
+        if operacional.get("worker_pid"):
+            pids.append(operacional["worker_pid"])
+        if operacional.get("host") != platform.node() or any(_processo_ativo(p) for p in pids):
+            raise ValueError("Rodada ativa ou de outra máquina; interrupção não comprovada.")
+        pendentes.append((tarefa_id, path, operacional))
+    lock = destino / "em_uso.lock"
+    if lock.exists():
+        host, pid = lock.read_text(encoding="utf-8").strip().rsplit(":", 1)
+        if host != platform.node() or _processo_ativo(int(pid)):
+            raise ValueError("Lock de processo vivo ou de outra máquina; aguarde o encerramento.")
+    for tarefa_id, path, operacional in pendentes:
+        operacional.update(estado="falhou", interrupcao_reconhecida=motivo,
+                           fim=datetime.now(timezone.utc).isoformat())
+        escrever_json(path, operacional)
+        registrar_tarefa(destino, tarefa_id, estado="interrompida", valido=False, motivo=motivo)
+    lock.unlink(missing_ok=True)
+
+
+@contextmanager
+def _acompanhar_rodada(destino: Path, rodada: Path, numero: int, gerenciada: bool):
+    """Publica o estado da campanha somente depois do encerramento dos workers."""
+    if not gerenciada:
+        yield
+        return
+    tarefa = f"rodada_{numero:02d}"
+    lock = destino / "em_uso.lock"
+    with lock.open("x", encoding="utf-8") as arquivo:
+        arquivo.write(f"{platform.node()}:{os.getpid()}\n")
+    try:
+        try:
+            registrar_tarefa(destino, tarefa, estado="em_execucao", valido=False)
+            yield
+        finally:
+            lock.unlink()
+    except BaseException as exc:
+        registrar_tarefa(destino, tarefa, estado="falhou", valido=False,
+                          motivo=f"{type(exc).__name__}: {exc}")
+        novo = encerrar_campanha(RAIZ, destino, motivo=f"Rodada {numero} interrompida.")
+        print(f"Campanha parcial preservada: {novo}", file=sys.stderr)
+        raise
+    else:
+        resultado = ler(rodada / "resultado_irace.json")
+        registrar_tarefa(destino, tarefa, valido=resultado["elegivel"],
+                          avisos_orcamento=resultado["avisos_orcamento"],
+                          avaliacoes=int(resultado["avaliacoes"]),
+                          captura=resultado["captura"],
+                          motivo=None if resultado["elegivel"] else
+                          "Avaliações ausentes, inviáveis ou com orçamento incompleto.")
+        previstas = ler(destino / "manifesto.json")["protocolo"]["rodadas"]
+        encerradas = 0
+        for n in range(1, previstas + 1):
+            base = destino / f"rodada_{n:02d}"
+            ultima = [base, *sorted(base.glob("tentativa_*"))][-1]
+            estado = ultima / "execucao.json"
+            if estado.exists() and ler(estado)["estado"] == "concluida":
+                encerradas += 1
+        if encerradas == previstas:
+            novo = encerrar_campanha(RAIZ, destino,
+                                     motivo="Todas as rodadas previstas foram encerradas.")
+            print(f"Campanha encerrada: {novo}")
+
+
 def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
-    destino = destino or (RAIZ / "outputs/campanhas" / nome_seguro(args.campanha)).resolve()
-    if (RAIZ / "outputs/arquivo" / f"{destino.name}.zip").exists():
+    gerenciada = destino is None
+    destino = destino or resolver_campanha(RAIZ, nome_seguro(args.campanha))
+    if (destino / "em_uso.lock").exists():
+        raise ValueError("Campanha em uso. Se o processo morreu, reconheça a interrupção "
+                         "com --encerrar-parcial MOTIVO antes de retomar.")
+    if any((RAIZ / "outputs/arquivo" / f"{nome}.zip").exists()
+           for nome in (destino.name, f"ufes__alns__{destino.name}")):
         raise ValueError("Campanha fechada; não acrescentar rodadas ao acervo publicado.")
-    if not 1 <= args.rodada <= args.rodadas or args.iters < 1 or args.tempo <= 0:
+    if (not 1 <= args.rodada <= args.rodadas or args.iters < 1
+            or not math.isfinite(args.tempo) or args.tempo <= 0
+            or args.parallel < 0 or args.max_experiments < 0):
         raise ValueError("Rodada ou orçamento inválido.")
-    protocolo = {"rodadas": args.rodadas, "iters": args.iters, "tempo": args.tempo,
-                 "parallel": args.parallel, "max_experiments": args.max_experiments,
-                 "solver": os.environ.get("TT_IRACE_SOLVER", "alns_proposto"),
-                 "selecao": os.environ.get("TT_IRACE_SELECAO", "selecao_reativa"),
-                 "temperatura": os.environ.get("TT_IRACE_TEMPERATURA_MODO", "auto")}
-    m = preparar(destino, args.cenario, protocolo, ambiente(args.rscript))
-    if args.preparar:
-        print(f"Campanha preparada: {destino}")
-        return 0
     if args.seed <= 0:
-        texto = (destino / f"fontes/tuning/irace/scenarios/{args.cenario}/scenario.txt"
+        texto = (RAIZ / f"tuning/irace/scenarios/{args.cenario}/scenario.txt"
                  ).read_text(encoding="utf-8-sig")
         match = re.search(r"(?m)^\s*seed\s*=\s*(\d+)\s*(?:#.*)?$", texto)
         if not match:
             raise ValueError("Informe uma semente positiva explícita.")
         args.seed = int(match[1]) + args.rodada - 1
+    seed_base = args.seed - args.rodada + 1
+    if seed_base <= 0:
+        raise ValueError("A semente inicial do plano deve ser positiva.")
+    protocolo = {"rodadas": args.rodadas, "iters": args.iters, "tempo": args.tempo,
+                 "seed_irace_base": seed_base,
+                 "parallel": args.parallel, "max_experiments": args.max_experiments,
+                 "solver": os.environ.get("TT_IRACE_SOLVER", "alns_proposto"),
+                 "selecao": os.environ.get("TT_IRACE_SELECAO", "selecao_reativa"),
+                 "temperatura": os.environ.get("TT_IRACE_TEMPERATURA_MODO", "auto")}
+    m = preparar(destino, args.cenario, protocolo, ambiente(args.rscript))
+    if gerenciada:
+        registrar_campanha(
+            destino, finalidade="sintonia",
+            tarefas=[{"id": f"rodada_{n:02d}", "rodada": n,
+                      "seed_irace": seed_base + n - 1}
+                     for n in range(1, args.rodadas + 1)],
+            metadados={"cenario": args.cenario,
+                       "manifesto_sha256": sha256_arquivo(destino / "manifesto.json")},
+        )
+    if args.preparar:
+        print(f"Campanha preparada: {destino}")
+        return 0
     rodada_base = destino / f"rodada_{args.rodada:02d}"
     rodada = rodada_base
     if rodada.exists() and not args.recuperar:
@@ -149,6 +292,13 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
     for path in destino.glob("rodada_*/rodada.json"):
         if ler(path)["seed_irace"] == args.seed and recuperacao is None:
             raise ValueError("Semente repetida entre corridas independentes.")
+    if gerenciada:
+        rodada_relativa = rodada.relative_to(destino)
+        recuperacao_relativa = recuperacao.relative_to(destino) if recuperacao else None
+        destino = reabrir_campanha(RAIZ, destino)
+        rodada_base = destino / f"rodada_{args.rodada:02d}"
+        rodada = destino / rodada_relativa
+        recuperacao = destino / recuperacao_relativa if recuperacao_relativa else None
     rodada.mkdir()
     if recuperacao is None:
         reservas = destino / "sementes"
@@ -165,6 +315,7 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
                TT_IRACE_TEMPERATURA_MODO=protocolo["temperatura"],
                TT_IRACE_INICIAIS_MANIFESTO=str(inicial),
                TT_IRACE_INICIAIS_SHA256=sha256_arquivo(inicial),
+               TT_IRACE_CAPTURAR_RESULTADOS="1",
                TT_IRACE_PESOS_SOFT=str(perfil), TT_IRACE_PESOS_SHA256=sha256_arquivo(perfil))
     proto = fontes / f"tuning/irace/scenarios/{args.cenario}/protocolo.toml"
     if proto.exists():
@@ -193,7 +344,7 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
     meta["ambiente"] = {k: v for k, v in env.items()
                         if k.startswith("TT_") or k in {"PYTHONHASHSEED", "PYTHONUTF8"}}
     escrever_json(rodada / "rodada.json", meta, exclusivo=True)
-    with execucao_campanha(rodada):
+    with _acompanhar_rodada(destino, rodada, args.rodada, gerenciada), execucao_campanha(rodada):
         with (rodada / "irace.stdout.log").open("x", encoding="utf-8") as log:
             proc = subprocess.Popen(cmd, cwd=fontes, env=env, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, text=True,
@@ -201,6 +352,10 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
                                     creationflags=(subprocess.CREATE_NEW_PROCESS_GROUP
                                                    if os.name == "nt" else 0),
                                     start_new_session=os.name != "nt")
+            # Se o supervisor morrer, a retomada também confere o processo R.
+            operacional = ler(rodada / "execucao.json")
+            operacional["worker_pid"] = proc.pid
+            escrever_json(rodada / "execucao.json", operacional)
             try:
                 for line in proc.stdout:
                     log.write(line)
@@ -228,8 +383,25 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
             raise ValueError("A semente efetiva do Rdata diverge da rodada planejada.")
         avisos = rodada / "avisos_orcamento.log"
         registro["avisos_orcamento"] = len(avisos.read_text().splitlines()) if avisos.exists() else 0
+        registro["captura"] = resumir_rodada(rodada_base)
+        # Uma retomada conserva as avaliações anteriores e soma as novas.
+        if recuperacao is not None:
+            for tentativa in [rodada_base, *sorted(rodada_base.glob("tentativa_*"))]:
+                if tentativa == rodada:
+                    break
+                aviso = tentativa / "avisos_orcamento.log"
+                if aviso.exists():
+                    registro["avisos_orcamento"] += len(aviso.read_text().splitlines())
+        registro["elegivel"] = bool(
+            registro["captura"]["avaliacoes"] >= int(registro["avaliacoes"])
+            and registro["captura"]["elegiveis"] > 0
+            and registro["captura"]["inelegiveis"] == 0
+            and registro["avisos_orcamento"] == 0
+        )
+        for tentativa in [rodada_base, *sorted(rodada_base.glob("tentativa_*"))]:
+            compactar_avaliacoes(tentativa)
         escrever_json(rodada / "resultado_irace.json", registro, exclusivo=True)
-    print(f"Rodada concluída: {rodada}")
+    print(f"Rodada {args.rodada} concluída: {destino.name}")
     return 0
 
 
@@ -250,15 +422,34 @@ def main() -> int:
     p.add_argument("--recuperar")
     p.add_argument("--preparar", action="store_true")
     p.add_argument("--verboso", action="store_true")
+    p.add_argument("--encerrar-parcial", metavar="MOTIVO",
+                   help="Encerra a campanha preparada, preservando seu resultado parcial.")
     try:
         args = p.parse_args()
+        if args.encerrar_parcial:
+            if not args.campanha or args.teste or args.recuperar or args.preparar:
+                p.error("--encerrar-parcial exige --campanha e nenhum modo de execução.")
+            destino = resolver_campanha(RAIZ, nome_seguro(args.campanha))
+            reconhecer_interrupcao(destino, args.encerrar_parcial)
+            destino = encerrar_campanha(RAIZ, destino, motivo=args.encerrar_parcial)
+            print(f"Campanha encerrada: {destino}")
+            return 0
         if args.teste:
             if args.campanha or args.recuperar or args.preparar or args.rodada != 1:
                 p.error("--teste executa uma corrida nova em área substituível.")
             from timetable.experiments.armazenamento import area_teste
             args.rodadas = 1
-            with area_teste(RAIZ, "irace_campanha") as destino:
-                return executar(args, destino / "campanha")
+            with area_teste(RAIZ, "irace_campanha", problema="ufes", algoritmo="alns",
+                            finalidade="diagnostico") as destino:
+                retorno = executar(args, destino / "campanha")
+                resultado = ler(destino / "campanha/rodada_01/resultado_irace.json")
+                if (retorno != 0 or resultado.get("elegivel") is not True
+                        or resultado.get("avisos_orcamento", 0)):
+                    raise RuntimeError(
+                        "Teste irace inelegível ou com orçamento truncado; "
+                        "última execução válida preservada."
+                    )
+                return retorno
         if not args.campanha:
             p.error("Informe --campanha ou --teste.")
         return executar(args)

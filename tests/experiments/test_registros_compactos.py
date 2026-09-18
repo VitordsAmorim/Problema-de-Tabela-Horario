@@ -1,0 +1,256 @@
+"""Persistência compacta preserva resultados, identidades e reavaliação canônica."""
+
+from concurrent.futures import ThreadPoolExecutor
+import copy
+import csv
+import gzip
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+
+import pytest
+
+from timetable.experiments.artefatos import assinatura_modelo
+from timetable.experiments.registros import (
+    consolidar_registros, ler_registro, listar_registros, metricas_trajetoria,
+    salvar_registro,
+)
+from tests.conftest import INSTANCIA_TOY, RAIZ
+
+
+@pytest.fixture
+def payload():
+    path = RAIZ / "tests/fixtures/regressao_toy_740/referencia.json"
+    registro = json.loads(path.read_bytes())
+    registro["instancia"] = str(INSTANCIA_TOY)
+    registro["construcao"]["modelo_sha256"] = assinatura_modelo()
+    return registro
+
+
+def _salvar(base, payload, nome="seed001", **kwargs):
+    registro = copy.deepcopy(payload)
+    registro["run_id"] = nome
+    registro["configuracao"]["run_id"] = nome
+    path = base / "toy_UFES" / f"{nome}.json"
+    salvar_registro(path, registro, **kwargs)
+    return path, registro
+
+
+def test_leitura_historica_preserva_campos():
+    path = RAIZ / "tests/fixtures/regressao_toy_740/referencia.json"
+    assert ler_registro(path) == json.loads(path.read_bytes())
+
+
+def test_compacto_preserva_grade_e_resumos_sem_mutar_entrada(tmp_path, payload):
+    original = copy.deepcopy(payload)
+    path = tmp_path / "toy_UFES" / "antes.json"
+    salvar_registro(path, payload)
+    assert payload == original
+    lido = ler_registro(path)
+    for nome in ("antes", "construcao", "configuracao", "parametros_alns", "orcamento"):
+        assert lido[nome] == original[nome]
+    assert lido["depois"]["solucao"] == original["depois"]["solucao"]
+    assert lido["depois"]["avaliacao"]["soft_custos"] == original["depois"]["avaliacao"][
+        "soft_custos"]
+    assert "soft_detalhes" not in lido["depois"]["avaliacao"]
+    assert "trajetoria" not in lido["alns"]
+    assert lido["alns"]["metricas_trajetoria"]["checkpoints"] == 740
+    assert lido["alns"]["eventos_melhoria"][-1]["objetivo"] == 35
+    completo = ler_registro(path, detalhar=True)
+    assert completo["depois"] == original["depois"]
+    assert completo["comparacao"] == original["comparacao"]
+
+
+def test_diagnostico_conserva_trajetoria_completa(tmp_path, payload):
+    path, original = _salvar(tmp_path, payload, perfil="diagnostico")
+    lido = ler_registro(path)
+    assert lido["alns"]["trajetoria"] == original["alns"]["trajetoria"]
+    assert lido["depois"] == original["depois"]
+    assert lido["comparacao"] == original["comparacao"]
+
+
+def test_objetos_e_detalhes_compartilhados_por_grupo(tmp_path, payload):
+    _, a = _salvar(tmp_path, payload)
+    objetos = set((tmp_path / "_compartilhados").iterdir())
+    path, b = _salvar(tmp_path, payload, "seed002")
+    assert set((tmp_path / "_compartilhados").iterdir()) == objetos
+    assert len(list((tmp_path / "_melhores").iterdir())) == 1
+    assert len(listar_registros(tmp_path)) == 2
+    lido = ler_registro(path, detalhar=True)
+    assert lido["depois"] == b["depois"]
+    assert lido["comparacao"] == a["comparacao"]
+    diferente = copy.deepcopy(payload)
+    diferente["parametros_alns"]["iters"] += 1
+    _salvar(tmp_path, diferente, "outro_protocolo")
+    assert len(list((tmp_path / "_melhores").iterdir())) == 2
+
+
+def test_melhor_custo_infactivel_nao_substitui_factivel(tmp_path, payload):
+    _salvar(tmp_path, payload)
+    invalido = copy.deepcopy(payload)
+    invalido["depois"]["avaliacao"].update(objetivo=0, hard_ok=False)
+    invalido["depois"]["solucao"]["nao_alocadas"] = 1
+    _salvar(tmp_path, invalido, "incompleta")
+    campeao = next((tmp_path / "_melhores").glob("*.gz"))
+    assert json.loads(gzip.decompress(campeao.read_bytes()))["run_id"] == "seed001"
+
+
+@pytest.mark.parametrize("campo", ["orcamento", "interrupcao"])
+def test_corte_nao_substitui_campeao_com_orcamento_completo(tmp_path, payload, campo):
+    _salvar(tmp_path, payload)
+    parcial = copy.deepcopy(payload)
+    parcial["depois"]["avaliacao"]["objetivo"] = 0
+    if campo == "orcamento":
+        parcial["orcamento"]["orcamento_completo"] = False
+    else:
+        parcial["execucao_status"] = "interrompida"
+    _salvar(tmp_path, parcial, "cortada")
+    campeao = next((tmp_path / "_melhores").glob("*.gz"))
+    assert json.loads(gzip.decompress(campeao.read_bytes()))["run_id"] == "seed001"
+
+
+def test_nao_campeao_exige_modelo_compativel_para_detalhar(tmp_path, payload):
+    payload["construcao"]["modelo_sha256"] = "modelo_incompativel"
+    _salvar(tmp_path, payload)
+    path, _ = _salvar(tmp_path, payload, "seed002")
+    assert ler_registro(path)["depois"]["avaliacao"]["objetivo"] == 35
+    with pytest.raises(ValueError, match="fontes compatíveis"):
+        ler_registro(path, detalhar=True)
+
+
+def test_detalhamento_localiza_instancia_de_campanha_movida(tmp_path, payload):
+    campanha = tmp_path / "em_andamento" / "campanha"
+    instancia = campanha / "fontes/data/instances/ufes/toy_UFES.ctt"
+    instancia.parent.mkdir(parents=True)
+    shutil.copy2(INSTANCIA_TOY, instancia)
+    (campanha / "manifesto.json").write_text("{}", encoding="utf-8")
+    payload["instancia"] = str(instancia)
+    base = campanha / "outputs/execucoes"
+    _salvar(base, payload)
+    path, _ = _salvar(base, payload, "seed002")
+    destino = tmp_path / "completas" / "campanha"
+    destino.parent.mkdir()
+    campanha.rename(destino)
+    lido = ler_registro(destino / path.relative_to(campanha), detalhar=True)
+    assert lido["instancia"] == str(instancia)
+    assert lido["depois"] == payload["depois"]
+
+
+def test_consolidacao_preserva_linhas_ponteiros_e_retomada(tmp_path, payload):
+    salvos = [_salvar(tmp_path, payload, f"seed{i:03}") for i in range(4)]
+    expandidos = [ler_registro(path) for path, _ in salvos]
+    arquivo = consolidar_registros(tmp_path)
+    assert len(gzip.decompress(arquivo.read_bytes()).splitlines()) == 4
+    assert [ler_registro(path) for path, _ in salvos] == expandidos
+    assert len(listar_registros(tmp_path)) == 4
+    for path, _ in salvos:
+        assert json.loads(path.read_bytes())["tipo"] == "referencia_execucao"
+    with (tmp_path / "resultados.csv").open(encoding="utf-8-sig", newline="") as arquivo_csv:
+        linhas = list(csv.DictReader(arquivo_csv))
+    assert len(linhas) == 4
+    assert all(linha["fo"] == "35.0" for linha in linhas)
+    assert "soft_custos_janelas_professor" in linhas[0]
+    assert "soft_penalidades_janelas_professor" in linhas[0]
+    antes = arquivo.read_bytes()
+    consolidar_registros(tmp_path)
+    assert arquivo.read_bytes() == antes
+    novo, _ = _salvar(tmp_path, payload, "seed005")
+    consolidar_registros(tmp_path)
+    assert len(gzip.decompress(arquivo.read_bytes()).splitlines()) == 5
+    assert ler_registro(novo)["run_id"] == "seed005"
+    with pytest.raises(FileExistsError):
+        _salvar(tmp_path, payload, "seed005")
+
+
+def test_consolidacao_nao_reescreve_registro_historico(tmp_path, payload):
+    legado = tmp_path / "toy_UFES" / "legado.json"
+    legado.parent.mkdir()
+    dados = json.dumps(payload, indent=2).encode()
+    legado.write_bytes(dados)
+    _salvar(tmp_path, payload)
+    consolidar_registros(tmp_path)
+    assert legado.read_bytes() == dados
+
+
+def test_rejeita_objeto_adulterado_e_referencia_insegura(tmp_path, payload):
+    path, _ = _salvar(tmp_path, payload)
+    bruto = json.loads(path.read_bytes())
+    sha = bruto["_armazenamento"]["compartilhados"]["antes"]
+    objeto = tmp_path / "_compartilhados" / f"{sha}.json.gz"
+    original = objeto.read_bytes()
+    objeto.write_bytes(gzip.compress(b"{}"))
+    with pytest.raises(ValueError, match="Hash divergente"):
+        ler_registro(path)
+    objeto.write_bytes(original)
+    consolidar_registros(tmp_path)
+    ponteiro = json.loads(path.read_bytes())
+    ponteiro["arquivo"] = "../../arquivo.jsonl.gz"
+    path.write_text(json.dumps(ponteiro), encoding="utf-8")
+    with pytest.raises(ValueError, match="consolidado inválido"):
+        ler_registro(path)
+
+
+def test_concorrencia_nao_perde_execucoes_nem_campeao(tmp_path, payload):
+    nomes = [f"seed{i:03}" for i in range(8)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        resultados = list(pool.map(lambda nome: _salvar(tmp_path, payload, nome), nomes))
+    assert len(listar_registros(tmp_path)) == len(nomes)
+    campeao = next((tmp_path / "_melhores").glob("*.gz"))
+    assert json.loads(gzip.decompress(campeao.read_bytes()))["run_id"] == "seed000"
+    assert all(ler_registro(path)["run_id"] == r["run_id"] for path, r in resultados)
+
+
+def test_compactacao_tem_reducao_material_no_controle_real(tmp_path, payload):
+    salvos = [_salvar(tmp_path, payload, f"seed{i:03}") for i in range(10)]
+    tamanho_historico = sum(len(json.dumps(r, indent=2).encode()) for _, r in salvos)
+    consolidar_registros(tmp_path)
+    tamanho_compacto = sum(p.stat().st_size for p in tmp_path.rglob("*") if p.is_file())
+    assert tamanho_compacto < tamanho_historico * 0.2
+
+
+def test_recusa_trajetoria_truncada_sem_descartar_dados(tmp_path, payload):
+    payload["alns"]["trajetoria"]["n_removidas"].pop()
+    with pytest.raises(ValueError, match="Trajetória incompleta"):
+        _salvar(tmp_path, payload)
+    assert not list(tmp_path.rglob("*.json"))
+
+
+def test_metricas_consideram_faltantes_iniciais(payload):
+    payload["antes"]["avaliacao"]["objetivo"] = 0
+    payload["antes"]["solucao"]["nao_alocadas"] = 1
+    payload["parametros_alns"]["penalidade_nao_alocada"] = 100
+    payload["alns"]["trajetoria"] = {
+        "iteracoes": [1], "fo_corrente": [50], "n_aulas_inviaveis": [1],
+        "pontuacao_candidata": [50], "aceito": [True], "destroy_limit": [0],
+        "n_removidas": [0], "n_inseridas": [0],
+    }
+    metricas = metricas_trajetoria(payload)
+    assert metricas["candidatas_incompletas"] == 1
+    assert metricas["pioras_cauda"] == 0
+
+
+@pytest.mark.parametrize("faltante", [False, True])
+def test_estudo_classifica_registros_realmente_salvos(tmp_path, payload, monkeypatch, faltante):
+    from timetable.experiments.catalogo import iniciar_campanha
+
+    spec = importlib.util.spec_from_file_location(
+        "estudo_outputs", RAIZ / "scripts/experimentos/estudo_reprodutivel.py")
+    estudo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(estudo)
+    monkeypatch.setattr(estudo, "RAIZ", tmp_path)
+    tarefas = [{"id": "toy_UFES/seed001", "instancia": "toy_UFES"}]
+    if faltante:
+        tarefas.append({"id": "toy_UFES/seed002", "instancia": "toy_UFES"})
+    pasta = iniciar_campanha(tmp_path, "controle", tarefas=tarefas)
+    _salvar(pasta / "outputs/execucoes", payload)
+    final = estudo.finalizar_estudo(pasta, motivo="interrupção" if faltante else None)
+    classe = "parciais" if faltante else "completas"
+    assert final == tmp_path / "outputs" / classe / "ufes/alns/controle"
+    assert not pasta.exists()
+    assert (final / "outputs/execucoes/registros.jsonl.gz").is_file()
+    estado = json.loads((final / "estado.json").read_bytes())
+    assert estado["resumo"]["completa"] is not faltante
+    assert estado["resumo"]["concluidas"] == 1
+    assert ler_registro(final / "outputs/execucoes/toy_UFES/seed001.json")[
+        "depois"]["avaliacao"]["objetivo"] == 35

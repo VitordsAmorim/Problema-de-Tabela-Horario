@@ -76,6 +76,25 @@ config/ufes/experimento_tuned_*.toml
 # Outputs: iniciais de produção e campanhas explicitamente autorizadas entram no Git.
 outputs/*
 !outputs/README.md
+!outputs/indice.csv
+!outputs/migracao_layout_20260917.json
+!outputs/iniciais/
+outputs/iniciais/*
+!outputs/iniciais/ufes/
+outputs/iniciais/ufes/*
+!outputs/iniciais/ufes/iniciais_producao_20260909/
+!outputs/iniciais/ufes/iniciais_producao_20260909/**
+!outputs/completas/
+outputs/completas/*
+!outputs/completas/ufes/
+outputs/completas/ufes/*
+!outputs/completas/ufes/alns/
+outputs/completas/ufes/alns/*
+!outputs/completas/ufes/alns/irace_final_vix_01/
+!outputs/completas/ufes/alns/irace_final_vix_01/**
+outputs/completas/ufes/alns/irace_final_vix_01/derivadas/
+outputs/completas/ufes/alns/irace_final_vix_01/**/__pycache__/
+outputs/completas/ufes/alns/irace_final_vix_01/**/*.py[cod]
 !outputs/campanhas/
 outputs/campanhas/*
 !outputs/campanhas/iniciais_producao_20260909/

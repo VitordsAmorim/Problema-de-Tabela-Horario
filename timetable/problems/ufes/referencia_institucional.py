@@ -257,15 +257,18 @@ def construir_solucao_referencia(path: Path, ctx) -> tuple[Solucao, list[dict[st
 
 
 def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> Path:
+    from timetable.experiments.armazenamento import caminho_teste
+    from timetable.experiments.registros import ler_registro
+
     raiz = Path(__file__).resolve().parents[3]
     bases = [diretorio] if diretorio is not None else [
-        raiz / "outputs/testes/alns/atual/resultados" / instancia.stem,
+        caminho_teste(raiz, "alns") / "atual/resultados" / instancia.stem,
         raiz / "outputs/results/execucoes" / instancia.stem,
     ]
     candidatos = []
     for path in (p for base in bases for p in base.glob("*.json")):
         try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload = ler_registro(path)
         except (OSError, json.JSONDecodeError):
             continue
         if (
@@ -285,7 +288,9 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
 
 
 def carregar_solucao_alns(path: Path, instancia: Path, ctx) -> tuple[Solucao, dict[str, Any]]:
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    from timetable.experiments.registros import ler_registro
+
+    payload = ler_registro(path)
     if not assinatura_modelo_compativel(payload.get("construcao", {}).get("modelo_sha256")):
         raise ValueError("Modelo do resultado ALNS diferente do avaliador atual")
     if payload.get("instancia_sha256") != sha256_arquivo(instancia):

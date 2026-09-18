@@ -2,6 +2,8 @@
 
 Uso na raiz: python scripts/analises/gerar_resultados_irace_artigo.py --rscript CAMINHO
 As fontes cientificas sao somente lidas; os derivados editoriais sao substituiveis.
+Se as fontes historicas locais tiverem sido removidas, os derivados podem ser
+recriados do ``dados.json`` versionado, sem alegar nova verificacao das fontes.
 """
 from __future__ import annotations
 
@@ -13,6 +15,7 @@ import math
 import re
 import statistics as stats
 import subprocess
+import sys
 import tempfile
 from datetime import datetime
 from pathlib import Path
@@ -23,9 +26,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 RAIZ = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RAIZ))
+from timetable.experiments.catalogo import caminho_output
+
 DESTINO = RAIZ / "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/resultados/provisorios_20260914"
-RODADA = RAIZ / "outputs/campanhas/irace_oficial_2400/rodada_01"
+RODADA = caminho_output("outputs/campanhas/irace_oficial_2400/rodada_01")
 PILOTOS = RAIZ / "outputs/pilotos"
+DIAGNOSTICO = RAIZ / "outputs/testes/diagnostico_cortes_irace/atual"
 INSTANCIAS = ["ALG_20232.txt", "VIX_20232.txt"]
 SHA_RDATA = "8e7b4942a511097ce7395d35d2b69e0f1e9b8086cf32bf73d9e4cc1908dc5c14"
 PARAMETROS = [
@@ -47,7 +54,7 @@ def sha(path: Path) -> str:
 
 
 def ler(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(caminho_output(path).read_text(encoding="utf-8"))
 
 
 def numero(x: float, casas: int = 2) -> str:
@@ -61,6 +68,127 @@ def tabela(caption: str, label: str, colunas: str, linhas: list[str]) -> str:
         r"\begin{tabular}{" + colunas + "}", r"\toprule", *linhas,
         r"\bottomrule\end{tabular}\end{table}", "",
     ])
+
+
+def fontes_historicas_ausentes() -> list[Path]:
+    """Lista somente fontes necessarias para reconstruir o snapshot cientifico."""
+    snapshot = DESTINO / "dados.json"
+    if snapshot.is_file():
+        origens = ler(snapshot).get("origens_sha256", {})
+        if origens:
+            return [caminho_output(nome) for nome in origens
+                    if not caminho_output(nome).is_file()]
+    obrigatorias = [
+        *(RODADA / nome for nome in [
+            "irace.Rdata", "resultado_irace.json", "execucao.json", "rodada.json",
+            "avisos_orcamento.log",
+        ]),
+        RODADA.parent / "manifesto.json",
+        *(PILOTOS / nome / arquivo
+          for nome in ["piloto_atual", "reavaliacao_elites_750"]
+          for arquivo in ["plano.json", "plano.sha256", "resumo.json"]),
+        DIAGNOSTICO / "diagnostico.json",
+        DIAGNOSTICO / "eventos_energia.json",
+    ]
+    ensaio_original = RAIZ / "outputs/campanhas/ensaio_irace_750/rodada_01/irace.Rdata"
+    ensaio_preservado = PILOTOS / "reavaliacao_elites_750/proveniencia/irace.Rdata"
+    if not ensaio_original.is_file() and not ensaio_preservado.is_file():
+        obrigatorias.append(ensaio_preservado)
+    return [path for path in obrigatorias if not path.is_file()]
+
+
+def carregar_snapshot_editorial() -> dict:
+    """Carrega o snapshot rastreado quando os resultados brutos nao estao locais."""
+    path = DESTINO / "dados.json"
+    if not path.is_file():
+        raise FileNotFoundError(
+            "Fontes historicas ausentes e snapshot editorial indisponivel: " + str(path)
+        )
+    dados = ler(path)
+    obrigatorios = {
+        "elites", "grupos", "etapas", "parede_s", "reavaliacao_750",
+        "origens_sha256",
+    }
+    faltantes = sorted(obrigatorios - dados.keys())
+    if faltantes:
+        raise ValueError(f"Snapshot editorial incompleto: {faltantes}")
+    return dados
+
+
+def conferir_fontes_do_snapshot(dados: dict) -> None:
+    """Impede que uma reexecucao seja confundida com a evidencia historica."""
+    for nome, esperado in dados["origens_sha256"].items():
+        path = RAIZ / nome
+        if not path.is_file():
+            raise FileNotFoundError(f"Fonte historica ausente: {path}")
+        if sha(path) != esperado:
+            raise ValueError(f"Fonte historica diverge do snapshot editorial: {path}")
+
+
+def renderizar_derivados(dados: dict) -> dict:
+    """Recria tabelas e figuras somente a partir do snapshot editorial."""
+    elites = dados["elites"]
+    ids = [e[".ID."] for e in elites]
+    grupos = dados["grupos"]
+    etapas = dados["etapas"]
+    parede = dados["parede_s"]
+    reavaliacao = dados["reavaliacao_750"]
+
+    linhas = ["Parâmetro & " + " & ".join(f"ID {i}" for i in ids) + r" \\", r"\midrule"]
+    for chave, simbolo, casas in PARAMETROS:
+        linhas.append(simbolo + " & " + " & ".join(numero(e[chave], casas) for e in elites)
+                      + r" \\")
+    tex = tabela("Configurações de elite da corrida exploratória (ordem final do racing). "
+                 "Valores arredondados somente para apresentação.", "tab:elites-provisorias",
+                 "lrrrrr", linhas)
+    linhas = [r"ID & $n$ por instância & ALG: média $\pm$ DP & VIX: média $\pm$ DP \\",
+              r"\midrule"]
+    for id_ in ids:
+        gs = [g for g in grupos if g["config"] == id_]
+        if len(gs) != 2 or gs[0]["n"] != gs[1]["n"]:
+            raise ValueError("Tabela requer duas amostras equilibradas por configuração.")
+        linhas.append(f"{id_} & {gs[0]['n']} & " + " & ".join(
+            f"${numero(g['media'])} \\pm {numero(g['desvio'])}$" for g in gs) + r" \\")
+    tex += tabela("FO observada nas elites finais, nos pares de treino do próprio racing. "
+                  "DP é desvio-padrão amostral; não constitui validação externa.",
+                  "tab:fo-elites", "lrrr", linhas)
+    (DESTINO / "tabelas.tex").write_text(tex, encoding="utf-8")
+
+    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10,
+                         "axes.spines.top": False, "axes.spines.right": False,
+                         "pdf.fonttype": 42})
+    fig, ax = plt.subplots(figsize=(7.4, 2.9), layout="constrained")
+    xs = [e["iteracao"] for e in etapas]
+    counts = [e["avaliacoes"] for e in etapas]
+    ax.bar(xs, counts, color="#3d647a")
+    for e in etapas:
+        ax.text(e["iteracao"], e["avaliacoes"] + 10, str(e["avaliacoes"]),
+                ha="center", fontsize=9)
+        if e["cortes"]:
+            ax.annotate(f"{e['cortes']} cortes", (e["iteracao"], e["avaliacoes"]),
+                        xytext=(0, 35), textcoords="offset points", ha="center",
+                        color="#a53632", arrowprops={"arrowstyle": "-", "color": "#a53632"})
+    ax.set(xlabel="Etapa de racing", ylabel="Avaliações novas do ALNS", xticks=xs,
+           ylim=(0, max(counts) * 1.15))
+    ax.set_title("Corrida exploratória: 2.399 avaliações, incluindo seis cortes", fontsize=11)
+    fig.savefig(DESTINO / "avaliacoes_racing.pdf", metadata={"CreationDate": None})
+    plt.close(fig)
+
+    comparacoes = reavaliacao["comparacoes_pareadas"]
+    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.1), layout="constrained")
+    for ax, instancia in zip(axes, INSTANCIAS):
+        cs = [c for c in comparacoes if c["instancia"] == instancia]
+        ax.bar(range(len(cs)), [c["diferenca_media"] for c in cs], color="#3d647a")
+        ax.axhline(0, color="black", linewidth=0.8)
+        ax.set_xticks(range(len(cs)), [c["config"].replace("elite_", "") for c in cs])
+        ax.set(xlabel="ID da elite do ensaio de 750 avaliações", title=instancia[:-4])
+        ax.set_ylabel("Diferença média de FO")
+        ax.grid(axis="y", alpha=0.2)
+    fig.suptitle("Reavaliação independente: 10 sementes novas por instância", fontsize=11)
+    fig.savefig(DESTINO / "reavaliacao_pareada.pdf", metadata={"CreationDate": None})
+    plt.close(fig)
+    return {"elites": ids, "grupos": grupos, "etapas": etapas,
+            "parede_h": parede / 3600, "destino": str(DESTINO)}
 
 
 def piloto_validado(nome: str, origens: dict) -> dict:
@@ -93,6 +221,18 @@ def piloto_validado(nome: str, origens: dict) -> dict:
 
 
 def gerar(rscript: str) -> None:
+    ausentes = fontes_historicas_ausentes()
+    if ausentes:
+        dados = carregar_snapshot_editorial()
+        resumo_renderizacao = renderizar_derivados(dados)
+        resumo_renderizacao.update(
+            modo="snapshot_editorial",
+            fontes_historicas_ausentes=len(ausentes),
+        )
+        print(json.dumps(resumo_renderizacao, indent=2, ensure_ascii=False))
+        return
+
+    conferir_fontes_do_snapshot(carregar_snapshot_editorial())
     fontes = [RODADA / f for f in ["irace.Rdata", "resultado_irace.json", "execucao.json",
                                   "rodada.json", "avisos_orcamento.log"]]
     fontes += [RODADA.parent / "manifesto.json"]
@@ -113,8 +253,12 @@ def gerar(rscript: str) -> None:
     if resumo["rdata_sha256"] != SHA_RDATA:
         raise ValueError("Resumo nao corresponde ao Rdata.")
     with tempfile.TemporaryDirectory(prefix="irace_artigo_") as tmp:
-        subprocess.run([rscript, "--vanilla", str(RAIZ / "scripts/analises/exportar_irace_artigo.R"),
-                        str(RODADA / "irace.Rdata"), tmp], check=True, cwd=RAIZ)
+        subprocess.run(
+            [rscript, "--vanilla", str(RAIZ / "scripts/analises/exportar_irace_artigo.R"),
+             str(RODADA / "irace.Rdata"), tmp],
+            check=True,
+            cwd=RAIZ,
+        )
         def csv_linhas(nome: str) -> list[dict]:
             with (Path(tmp) / nome).open(encoding="utf-8", newline="") as f:
                 return list(csv.DictReader(f))
@@ -170,16 +314,20 @@ def gerar(rscript: str) -> None:
     # Guardar apenas campos usados nas figuras/tabelas; JSONs canonicos nao sao alterados.
     reavaliacao.pop("execucoes")
     ensaio_path = RAIZ / "outputs/campanhas/ensaio_irace_750/rodada_01/resultado_irace.json"
+    if not ensaio_path.is_file():
+        # Campanha removida pelo autor em 17/09/2026; o piloto conserva a procedência.
+        ensaio_path = PILOTOS / "reavaliacao_elites_750/proveniencia/resultado_irace.json"
     ensaio = ler(ensaio_path)
+    if sha(ensaio_path.with_name("irace.Rdata")) != ensaio["rdata_sha256"]:
+        raise ValueError("Resultado do ensaio não corresponde ao Rdata preservado.")
     if int(ensaio["avaliacoes"]) != 750 or ensaio["avisos_orcamento"] != 0:
         raise ValueError("Ensaio preparatorio inesperado ou com avisos.")
     origens[ensaio_path.relative_to(RAIZ).as_posix()] = sha(ensaio_path)
-    diagnostico = RAIZ / "outputs/testes/diagnostico_cortes_irace/atual"
-    diagnostico_dados = ler(diagnostico / "diagnostico.json")
+    diagnostico_dados = ler(DIAGNOSTICO / "diagnostico.json")
     if diagnostico_dados["origem_rdata"] != SHA_RDATA:
         raise ValueError("Diagnostico pertence a outra corrida.")
     for nome in ["diagnostico.json", "eventos_energia.json"]:
-        path = diagnostico / nome
+        path = DIAGNOSTICO / nome
         origens[path.relative_to(RAIZ).as_posix()] = sha(path)
     estado = ler(RODADA / "execucao.json")
     parede = (datetime.fromisoformat(estado["fim"]) -
@@ -187,9 +335,12 @@ def gerar(rscript: str) -> None:
     dados.update(status="exploratorio_com_cortes_nao_integra_dez_corridas_validas",
                  origens_sha256=origens, protocolo=manifesto["protocolo"],
                  iniciais_sha256=manifesto["iniciais_hashes"],
-                 computador={k: meta_rodada[k] for k in ["host", "plataforma", "processador", "cpus"]},
+                 computador={
+                     k: meta_rodada[k]
+                     for k in ["host", "plataforma", "processador", "cpus"]
+                 },
                  diagnostico_cortes=diagnostico_dados,
-                 eventos_energia=ler(diagnostico / "eventos_energia.json"),
+                 eventos_energia=ler(DIAGNOSTICO / "eventos_energia.json"),
                  ambiente=manifesto["ambiente"], resumo=resumo, parede_s=parede,
                  grupos=grupos, avaliacoes_elites=selecionadas, etapas=etapas, cortes=cortes,
                  piloto={k: piloto[k] for k in ["previstas", "registradas", "completo"]},
@@ -197,68 +348,15 @@ def gerar(rscript: str) -> None:
     DESTINO.mkdir(parents=True, exist_ok=True)
     (DESTINO / "dados.json").write_text(json.dumps(dados, indent=2, ensure_ascii=False) + "\n",
                                        encoding="utf-8")
-
-    linhas = ["Parâmetro & " + " & ".join(f"ID {i}" for i in ids) + r" \\", r"\midrule"]
-    for chave, simbolo, casas in PARAMETROS:
-        linhas.append(simbolo + " & " + " & ".join(numero(e[chave], casas) for e in elites)
-                      + r" \\")
-    tex = tabela("Configurações de elite da corrida exploratória (ordem final do racing). "
-                 "Valores arredondados somente para apresentação.", "tab:elites-provisorias",
-                 "lrrrrr", linhas)
-    linhas = [r"ID & $n$ por instância & ALG: média $\pm$ DP & VIX: média $\pm$ DP \\",
-              r"\midrule"]
-    for id_ in ids:
-        gs = [g for g in grupos if g["config"] == id_]
-        if gs[0]["n"] != gs[1]["n"]:
-            raise ValueError("Tabela requer amostras equilibradas por instancia.")
-        linhas.append(f"{id_} & {gs[0]['n']} & " + " & ".join(
-            f"${numero(g['media'])} \\pm {numero(g['desvio'])}$" for g in gs) + r" \\")
-    tex += tabela("FO observada nas elites finais, nos pares de treino do próprio racing. "
-                  "DP é desvio-padrão amostral; não constitui validação externa.",
-                  "tab:fo-elites", "lrrr", linhas)
-    (DESTINO / "tabelas.tex").write_text(tex, encoding="utf-8")
-
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10,
-                         "axes.spines.top": False, "axes.spines.right": False,
-                         "pdf.fonttype": 42})
-    fig, ax = plt.subplots(figsize=(7.4, 2.9), layout="constrained")
-    xs = [e["iteracao"] for e in etapas]
-    counts = [e["avaliacoes"] for e in etapas]
-    ax.bar(xs, counts, color="#3d647a")
-    for e in etapas:
-        ax.text(e["iteracao"], e["avaliacoes"] + 10, str(e["avaliacoes"]),
-                ha="center", fontsize=9)
-        if e["cortes"]:
-            ax.annotate(f"{e['cortes']} cortes", (e["iteracao"], e["avaliacoes"]),
-                        xytext=(0, 35), textcoords="offset points", ha="center",
-                        color="#a53632", arrowprops={"arrowstyle": "-", "color": "#a53632"})
-    ax.set(xlabel="Etapa de racing", ylabel="Avaliações novas do ALNS", xticks=xs,
-           ylim=(0, max(counts) * 1.15))
-    ax.set_title("Corrida exploratória: 2.399 avaliações, incluindo seis cortes", fontsize=11)
-    fig.savefig(DESTINO / "avaliacoes_racing.pdf", metadata={"CreationDate": None})
-    plt.close(fig)
-
-    comparacoes = reavaliacao["comparacoes_pareadas"]
-    fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.1), layout="constrained")
-    for ax, instancia in zip(axes, INSTANCIAS):
-        cs = [c for c in comparacoes if c["instancia"] == instancia]
-        ax.bar(range(len(cs)), [c["diferenca_media"] for c in cs], color="#3d647a")
-        ax.axhline(0, color="black", linewidth=0.8)
-        ax.set_xticks(range(len(cs)), [c["config"].replace("elite_", "") for c in cs])
-        ax.set(xlabel="ID da elite do ensaio de 750 avaliações", title=instancia[:-4])
-        ax.set_ylabel("Diferença média de FO")
-        ax.grid(axis="y", alpha=0.2)
-    fig.suptitle("Reavaliação independente: 10 sementes novas por instância", fontsize=11)
-    fig.savefig(DESTINO / "reavaliacao_pareada.pdf", metadata={"CreationDate": None})
-    plt.close(fig)
+    resumo_renderizacao = renderizar_derivados(dados)
     for nome, esperado in origens.items():
         if sha(RAIZ / nome) != esperado:
             raise ValueError(f"Fonte alterada durante a exportacao: {nome}")
-    print(json.dumps({"elites": ids, "grupos": grupos, "etapas": etapas,
-                      "parede_h": parede / 3600, "destino": str(DESTINO)}, indent=2))
+    resumo_renderizacao["modo"] = "fontes_historicas_validadas"
+    print(json.dumps(resumo_renderizacao, indent=2, ensure_ascii=False))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rscript", required=True)
+    parser.add_argument("--rscript", default="Rscript")
     gerar(parser.parse_args().rscript)

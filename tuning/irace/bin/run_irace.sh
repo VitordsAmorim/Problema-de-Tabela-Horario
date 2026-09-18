@@ -117,14 +117,15 @@ fi
 
 [[ -n "${ARG2}" ]] && export TT_IRACE_TEMPO_MAX_S="${ARG2}"
 
-CAMPANHA="${TT_IRACE_CAMPANHA:-irace_${CENARIO}_$(date +%Y%m%d_%H%M%S)}"
+CAMPANHA="${TT_IRACE_CAMPANHA:-}"
 RODADAS="${TT_IRACE_RODADAS:-1}"
 if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then RODADAS="${TT_IRACE_RODADAS:-10}"; fi
 EXTRA=()
+if [[ -n "$CAMPANHA" ]]; then EXTRA+=(--campanha "$CAMPANHA"); else EXTRA+=(--teste); fi
 [[ "${TT_IRACE_PREPARAR:-0}" == 1 ]] && EXTRA+=(--preparar)
 [[ -n "${TT_IRACE_RECUPERAR:-}" ]] && EXTRA+=(--recuperar "$TT_IRACE_RECUPERAR")
 exec "${TT_PYTHON}" -m timetable.experiments.irace_campanha \
-    --campanha "$CAMPANHA" --cenario "$CENARIO" --rscript "${TT_RSCRIPT:-Rscript}" \
+    --cenario "$CENARIO" --rscript "${TT_RSCRIPT:-Rscript}" \
     --rodada "${TT_IRACE_RODADA:-1}" --rodadas "$RODADAS" --seed "${TT_IRACE_SEED:-0}" \
     --iters "$TT_IRACE_ITERS" --tempo "$TT_IRACE_TEMPO_MAX_S" \
     --parallel "${PARALLEL:-0}" --max-experiments "${TT_IRACE_MAX_EXPERIMENTS:-0}" \

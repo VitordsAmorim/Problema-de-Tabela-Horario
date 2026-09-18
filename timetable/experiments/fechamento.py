@@ -14,6 +14,8 @@ import sys
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from timetable.experiments.artefatos import sha256_arquivo
+from timetable.experiments.registros import ler_registro, listar_registros
+from timetable.experiments.catalogo import caminho_output, CLASSES, validar_grupo
 from timetable.core.caminhos import caminho_projeto
 
 RAIZ = Path(__file__).resolve().parents[2]
@@ -23,7 +25,11 @@ IGNORADOS = {"__pycache__", ".pytest_cache", "node_modules"}
 def ler(path):
     def invalido(valor):
         raise ValueError(f"Número não finito no JSON: {valor}")
-    return json.loads(Path(path).read_text(encoding="utf-8-sig"), parse_constant=invalido)
+    registro = json.loads(Path(path).read_text(encoding="utf-8-sig"), parse_constant=invalido)
+    if isinstance(registro, dict) and registro.get("tipo") in {
+            "execucao_alns", "referencia_execucao"}:
+        return ler_registro(path)
+    return registro
 
 
 def digest(data):
@@ -101,7 +107,9 @@ sys.path.insert(0, str(raiz / "fontes"))
 from timetable.experiments.pipeline import montar_contexto
 from timetable.experiments.artefatos import restaurar_solucao
 for item in json.load(sys.stdin):
-    r = json.loads((raiz / item["arquivo"]).read_text(encoding="utf-8"))
+    r = item.get("registro")
+    if r is None:
+        r = json.loads((raiz / item["arquivo"]).read_text(encoding="utf-8"))
     inst = raiz / "fontes/data/instances" / Path(r["instancia"]).name
     if not inst.exists():
         inst = raiz / "fontes/data/instances/ufes" / Path(r["instancia"]).name
@@ -129,7 +137,7 @@ def validar(pasta):
     if sha256_arquivo(caminho_projeto("config/pesos_soft.toml", raiz=pasta / "fontes")) != m["perfil_pesos"]["sha256"]:
         raise ValueError("Perfil de pesos difere do manifesto.")
     encontrados = {}
-    for path in sorted((pasta / "outputs/execucoes").glob("*/*.json")):
+    for path in listar_registros(pasta / "outputs/execucoes"):
         r = ler(path)
         chave = (Path(r["instancia"]).stem, r["run_id"])
         if chave in encontrados or chave not in plano:
@@ -180,7 +188,8 @@ def validar(pasta):
         encontrados[chave] = (path, r, t)
     if set(encontrados) != set(plano):
         raise ValueError(f"Faltam {len(set(plano) - set(encontrados))} rodadas previstas.")
-    itens = [{"arquivo": p.relative_to(pasta).as_posix()} for p, _, _ in encontrados.values()]
+    itens = [{"arquivo": p.relative_to(pasta).as_posix(), "registro": r}
+             for p, r, _ in encontrados.values()]
     processo = subprocess.run(
         [sys.executable, "-I", "-B", "-X", "utf8", "-c", REAVALIAR, str(pasta)],
         input=json.dumps(itens), text=True, encoding="utf-8", capture_output=True,
@@ -264,15 +273,25 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
                    interrompida=None, rscript="Rscript"):
     """Não sobrescreve pacotes; repetir uma operação concluída não cria outra cópia."""
     raiz = Path(raiz).resolve()
-    pasta = Path(campanha).resolve()
+    original = Path(campanha)
+    original = original if original.is_absolute() else raiz / original
+    resolvido = caminho_output(original, raiz=raiz)
+    # Após mover para a quarentena, conservar a identidade já gravada no ZIP.
+    # Um alias sem destino existente não deve inventar uma campanha em andamento.
+    pasta = (resolvido if resolvido.exists() else original).resolve()
     outputs = raiz / "outputs"
     if not pasta.is_relative_to(outputs) or pasta == outputs:
         raise ValueError("A campanha deve ser uma subpasta de outputs dentro deste projeto.")
     if any(pasta.is_relative_to(outputs / n) for n in ("arquivo", "results")):
         raise ValueError("Não fechar arquivo/results como campanha.")
-    pacote = outputs / "arquivo" / f"{pasta.name}.zip"
-    publicado = outputs / "results" / pasta.name / "resumo.csv"
-    quarentena = raiz / "to_delete/campanhas" / pasta.name
+    partes = pasta.relative_to(outputs).parts
+    nome_acervo = pasta.name
+    if len(partes) == 4 and partes[0] in CLASSES:
+        validar_grupo(partes[1], partes[2])
+        nome_acervo = "__".join(partes[1:])
+    pacote = outputs / "arquivo" / f"{nome_acervo}.zip"
+    publicado = outputs / "results" / nome_acervo / "resumo.csv"
+    quarentena = raiz / "to_delete/campanhas" / nome_acervo
     if pacote.exists():
         meta = conferir_pacote(pacote)
         if meta["origem"] != str(pasta):
@@ -309,8 +328,8 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
         # fontes.zip já contém a árvore fontes/: não empacotá-la duas vezes.
         selecionados = {n: h for n, h in antes.items()
                         if not ((pasta / "fontes.zip").exists() and n.startswith("fontes/"))}
-        if adicional:
-            selecionados["_acervo/resumo.csv"] = digest(resumo)
+        # Permite recuperar o resumo sem extrair coleções v2 e seus objetos comuns.
+        selecionados["_acervo/resumo.csv"] = digest(resumo)
         meta = {"versao": 2 if adicional else 1, "origem": str(pasta),
                 "rodadas": extras.get("rodadas", 0) if adicional else len(rodadas),
                 "reavaliacao": "antes/depois com fontes congelados",
@@ -322,7 +341,7 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
         temporario = pacote.with_suffix(".zip.parcial")
         with ZipFile(temporario, "x", compression=ZIP_DEFLATED, compresslevel=9) as z:
             for nome in selecionados:
-                if adicional and nome == "_acervo/resumo.csv":
+                if nome == "_acervo/resumo.csv":
                     z.writestr(nome, resumo)
                 else:
                     z.write(pasta / nome, nome)

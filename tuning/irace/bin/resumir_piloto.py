@@ -114,15 +114,14 @@ def rotulo(d: Path) -> Dict[str, str]:
 
 
 _RAIZ = Path(__file__).resolve().parents[3]
-_PILOTOS = _RAIZ / "outputs" / "pilotos" / "racing"
+_PILOTOS = _RAIZ / "outputs/testes/ufes/alns/diagnostico/atual/racing"
 
 
 def _mais_recente() -> Optional[Path]:
     """Pasta de piloto mais recente, quando o caminho nao e informado."""
     if not _PILOTOS.is_dir():
         return None
-    cands = [d for d in _PILOTOS.iterdir() if d.is_dir() and any(d.rglob("irace.stdout.log"))]
-    return max(cands, key=lambda d: d.name) if cands else None
+    return _PILOTOS if any(_PILOTOS.rglob("irace.stdout.log")) else None
 
 
 def main(argv: List[str]) -> int:
@@ -147,7 +146,7 @@ def main(argv: List[str]) -> int:
     else:
         base = _mais_recente()
         if base is None:
-            print("Nenhum piloto encontrado em outputs/pilotos/racing/.\n"
+            print(f"Nenhum piloto sintético encontrado em {_PILOTOS}.\n"
                   "Rode primeiro:\n"
                   "    .\\tuning\\irace\\bin\\piloto_racing.ps1", file=sys.stderr)
             return 1

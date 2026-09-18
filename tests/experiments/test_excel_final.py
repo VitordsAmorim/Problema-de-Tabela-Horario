@@ -5,6 +5,7 @@ import openpyxl
 import pytest
 
 from timetable.cli import main
+from timetable.experiments.registros import ler_registro
 from timetable.visualization.resultado_excel import exportar_resultado_excel
 from tests.conftest import INSTANCIA_TOY
 
@@ -27,9 +28,10 @@ def test_cli_excel_final_unico(tmp_path, monkeypatch):
     main([*base, "--etapa", "alns", "--iters", "3", "--dir-excel", str(excel)])
     arquivos = list(excel.glob("*.xlsx"))
     assert [p.name for p in arquivos] == ["toy_UFES.xlsx"]
-    registros = list((tmp_path / "outputs/testes/alns/atual/resultados/toy_UFES").glob("*.json"))
+    base_resultados = tmp_path / "outputs/testes/ufes/alns/sanidade/atual/resultados/toy_UFES"
+    registros = list(base_resultados.glob("*.json"))
     assert len(registros) == 1
-    r = json.loads(registros[0].read_text(encoding="utf-8"))
+    r = ler_registro(registros[0])
     wb = openpyxl.load_workbook(arquivos[0])
     assert wb.sheetnames == ["Salas", "Curriculos", "Professores", "Análise FO"]
     assert "ALNS FINAL" in wb["Análise FO"]["A1"].value

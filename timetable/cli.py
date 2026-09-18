@@ -9,7 +9,9 @@ from pathlib import Path
 from timetable.experiments.config_io import carregar_config_experimento
 from timetable.experiments.construcao import CONSTRUTIVOS
 from timetable.experiments.runner import ExperimentConfig, run_instance
-from timetable.experiments.armazenamento import area_preservada, area_teste
+from timetable.experiments.armazenamento import area_preservada, area_teste, caminho_teste
+from timetable.experiments.catalogo import caminho_output, registrar_tarefa, resolver_campanha
+from timetable.experiments.registros import consolidar_registros
 from timetable.utils.run_logger import gerar_run_id
 
 RAIZ_SAIDAS = Path(__file__).resolve().parents[1]
@@ -41,7 +43,9 @@ def main(argv=None):
     parser.add_argument("--iters", type=int, help="Orçamento ALNS em iterações.")
     parser.add_argument("--tempo-max-s", type=float, help="Teto de segurança do ALNS.")
     parser.add_argument("--preservar", metavar="NOME",
-                        help="Cria outputs/campanhas/NOME; recusa pasta existente.")
+                        help="Preserva campanha com plano e classificação automática de conclusão.")
+    parser.add_argument("--perfil-saida", choices=["compacto", "diagnostico"],
+                        default="compacto", help="Diagnóstico conserva a trajetória integral.")
     args = parser.parse_args(argv)
     config = carregar_config_experimento(args.config)
     etapa = args.etapa or config["execucao"]["etapa"]
@@ -72,6 +76,8 @@ def main(argv=None):
                 parser.error(f"Excel de {nome} já existe; use outra pasta em --dir-excel.")
     if args.solucao_inicial and len(paths) != 1:
         parser.error("--solucao-inicial exige exatamente uma instância.")
+    if len({Path(p).stem for p in paths}) != len(paths):
+        parser.error("As instâncias devem ter nomes únicos na mesma execução.")
     params = config["parametros"]["alns"]
     if args.iters is not None:
         if args.iters < 1:
@@ -86,13 +92,28 @@ def main(argv=None):
     dir_iniciais = Path(dir_iniciais)
     if not dir_iniciais.is_absolute():
         dir_iniciais = raiz / dir_iniciais
+    dir_iniciais = caminho_output(dir_iniciais)
+    if args.solucao_inicial:
+        args.solucao_inicial = caminho_output(args.solucao_inicial)
     categoria = "construtivo" if etapa == "construir" else "alns"
     seed_inicial = (args.seed_construcao if args.seed_construcao is not None
                     else config["execucao"]["seed_construcao"])
-    area = (area_preservada(RAIZ_SAIDAS, args.preservar) if args.preservar
+    tarefas = [{"id": Path(p).stem, "instancia": Path(p).stem, "seed": args.seed}
+               for p in paths]
+    area = (area_preservada(
+                RAIZ_SAIDAS, args.preservar, algoritmo=categoria, tarefas=tarefas,
+                finalidade="construcao" if etapa == "construir" else "avaliacao_final",
+                metadados={"etapa": etapa, "parametros_alns": params,
+                           "seed_construcao": seed_inicial,
+                           "perfil_armazenamento": args.perfil_saida},
+            ) if args.preservar
             else area_teste(RAIZ_SAIDAS, categoria))
     from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
     with area as destino:
+        if args.preservar:
+            from timetable.experiments.protocolo import congelar_protocolo_cli
+
+            congelar_protocolo_cli(destino, raiz, [caminho_projeto(p) for p in paths])
         # Construção de teste nunca sobrescreve a inicial indicada pelo TOML de produção.
         if etapa == "construir" and not args.dir_construtivos:
             dir_iniciais = destino / ("construtivos" if args.preservar else "iniciais")
@@ -109,7 +130,7 @@ def main(argv=None):
             instancia = caminho_projeto(path)
             if not instancia.is_absolute():
                 instancia = raiz / instancia
-            inicial_teste = (RAIZ_SAIDAS / "outputs/testes/construtivo/atual/iniciais"
+            inicial_teste = (caminho_teste(RAIZ_SAIDAS, "construtivo") / "atual/iniciais"
                              / instancia.stem / "melhor.json")
             inicial = None if args.preservar else args.solucao_inicial
             if (etapa == "alns" and not args.preservar and not args.dir_construtivos
@@ -122,6 +143,7 @@ def main(argv=None):
                 solucao_inicial=str(inicial) if inicial else None,
                 diretorio_resultados=str(destino / "resultados"),
                 construcao_exclusiva=True,
+                perfil_armazenamento=args.perfil_saida,
                 seed_construcao_esperada=seed_inicial,
                 manifesto_iniciais_obrigatorio=(bool(args.preservar) or (
                     config["execucao"]["manifesto_iniciais_obrigatorio"]
@@ -131,6 +153,17 @@ def main(argv=None):
                 caminho_instancia=instancia, run_id=run_id, args=args, raiz=raiz,
                 seed_utilizada=args.seed, construtivos_a_executar=nomes, config=cfg,
             )
+            if args.preservar:
+                av = resultado["melhor" if etapa == "construir" else "depois"]["avaliacao"]
+                valido = (etapa == "construir" or (
+                    resultado["execucao_status"] == "concluida"
+                    and resultado["orcamento"]["orcamento_completo"]))
+                registrar_tarefa(
+                    destino, instancia.stem, valido=valido, factivel=av["hard_ok"],
+                    fo=av["objetivo"], estado=resultado.get("execucao_status", "concluida"),
+                    componentes=av["soft_custos"],
+                    motivo=resultado.get("orcamento", {}).get("motivo_parada"),
+                )
             if args.dir_excel or args.excel:
                 from timetable.visualization.resultado_excel import exportar_resultado_excel
                 arquivo_excel = exportar_resultado_excel(
@@ -146,8 +179,10 @@ def main(argv=None):
             from timetable.experiments.iniciais import registrar_manifesto
 
             registrar_manifesto(dir_iniciais)
-    final = (destino if args.preservar
-             else RAIZ_SAIDAS / "outputs/testes" / categoria / "atual")
+        if etapa == "alns":
+            consolidar_registros(destino / "resultados")
+    final = (resolver_campanha(RAIZ_SAIDAS, args.preservar, algoritmo=categoria)
+             if args.preservar else caminho_teste(RAIZ_SAIDAS, categoria) / "atual")
     print(f"Saída {'preservada' if args.preservar else 'substituível'}: {final}")
 
 

@@ -1,0 +1,54 @@
+{
+  "versao": 1,
+  "id": "ufes:alns:irace_final_vix_01",
+  "nome": "irace_final_vix_01",
+  "problema": "ufes",
+  "algoritmo": "alns",
+  "finalidade": "sintonia",
+  "tarefas": [
+    {
+      "id": "rodada_01",
+      "rodada": 1
+    },
+    {
+      "id": "rodada_02",
+      "rodada": 2
+    },
+    {
+      "id": "rodada_03",
+      "rodada": 3
+    },
+    {
+      "id": "rodada_04",
+      "rodada": 4
+    },
+    {
+      "id": "rodada_05",
+      "rodada": 5
+    },
+    {
+      "id": "rodada_06",
+      "rodada": 6
+    },
+    {
+      "id": "rodada_07",
+      "rodada": 7
+    },
+    {
+      "id": "rodada_08",
+      "rodada": 8
+    },
+    {
+      "id": "rodada_09",
+      "rodada": 9
+    },
+    {
+      "id": "rodada_10",
+      "rodada": 10
+    }
+  ],
+  "metadados": {
+    "origem": "legado",
+    "manifesto_sha256": "8a3840adc74d38c156396d1147c0088843b57ceda1c108caecf798c7759825b1"
+  }
+}

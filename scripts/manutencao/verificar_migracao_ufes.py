@@ -35,7 +35,9 @@ def arquivo(rel: str) -> Path:
         from timetable.core.caminhos import caminho_projeto
     except ImportError:
         return ROOT / rel
-    return caminho_projeto(rel)
+    from timetable.experiments.catalogo import caminho_output
+
+    return caminho_output(caminho_projeto(rel))
 
 
 def sha(path: Path) -> str:
@@ -48,7 +50,7 @@ def controles(saida: Path) -> dict:
     assert os.environ.get("PYTHONHASHSEED") == "0"
     saida.mkdir(parents=True, exist_ok=True)
     base = json.loads(arquivo("tests/fixtures/regressao_toy_740/referencia.json").read_bytes())
-    iniciais = ROOT / "outputs/campanhas/iniciais_producao_20260909/construtivos"
+    iniciais = arquivo("outputs/campanhas/iniciais_producao_20260909/construtivos")
     resultado = {"modelo_sha256": assinatura_modelo(), "python": platform.python_version(),
                  "pythonhashseed": "0", "execucoes": {}, "tempos": {}}
     for nome in ("toy_UFES", "ALG_20232", "VIX_20232", "ALG_20241", "VIX_20241"):
@@ -116,7 +118,8 @@ def main() -> int:
         resultado["igual_referencia"] = True
         resultado["arquivos_protegidos_conferidos"] = len(protegidos)
     else:
-        pastas = ("data", "outputs/campanhas", "outputs/pilotos", "outputs/results", "tests/fixtures")
+        pastas = ("data", "outputs/iniciais", "outputs/completas", "outputs/parciais",
+                  "outputs/results", "tests/fixtures")
         arquivos = {p for pasta in pastas for p in (ROOT / pasta).rglob("*")
                     if p.is_file() and "__pycache__" not in p.parts}
         arquivos.add(arquivo("config/pesos_soft.toml"))

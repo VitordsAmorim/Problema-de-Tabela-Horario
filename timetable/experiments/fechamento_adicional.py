@@ -11,6 +11,7 @@ import sys
 from timetable.experiments.artefatos import sha256_arquivo
 from timetable.core.caminhos import caminho_projeto
 from timetable.experiments.fechamento import REAVALIAR, _fontes, inventario, ler
+from timetable.experiments.registros import listar_registros
 
 
 def csv_bytes(linhas: list[dict]) -> bytes:
@@ -40,7 +41,7 @@ def validar_piloto(pasta: Path, motivo: str | None) -> tuple[list[dict], str]:
         raise ValueError("Tarefas duplicadas no piloto.")
     registros = {}
     itens = []
-    for path in (pasta / "outputs/execucoes").glob("*/*.json"):
+    for path in listar_registros(pasta / "outputs/execucoes"):
         r = ler(path)
         chave = (Path(r["instancia"]).stem, r["run_id"])
         if chave not in tarefas or chave in registros:
@@ -67,7 +68,7 @@ def validar_piloto(pasta: Path, motivo: str | None) -> tuple[list[dict], str]:
         if r["antes"]["solucao"]["alocacoes"] != ler(inicial)["melhor"]["solucao"]["alocacoes"]:
             raise ValueError("Estado inicial do piloto divergente.")
         registros[chave] = r
-        itens.append({"arquivo": path.relative_to(pasta).as_posix()})
+        itens.append({"arquivo": path.relative_to(pasta).as_posix(), "registro": r})
     linhas = []
     completo = True
     for chave, t in tarefas.items():
@@ -95,6 +96,7 @@ def validar_piloto(pasta: Path, motivo: str | None) -> tuple[list[dict], str]:
 
 def validar_irace(pasta: Path, motivo: str | None, rscript: str) -> tuple[list[dict], str]:
     from timetable.experiments.irace_campanha import inspecionar_rdata
+    from timetable.experiments.irace_resultados import resumir_rodada
 
     m = ler(pasta / "manifesto.json")
     _fontes(pasta, m)
@@ -144,6 +146,20 @@ def validar_irace(pasta: Path, motivo: str | None, rscript: str) -> tuple[list[d
                 raise ValueError("Semente do Rdata difere da rodada.")
             linha.update(avaliacoes=atual["avaliacoes"], elites=atual["elites"])
             linha["avisos_orcamento"] = salvo.get("avisos_orcamento", 0)
+            if m.get("retencao", {}).get("captura_original"):
+                captura = resumir_rodada(base)
+                if captura != salvo.get("captura"):
+                    raise ValueError("Captura original diverge do resumo da rodada irace.")
+                elegivel = bool(
+                    captura["avaliacoes"] >= int(atual["avaliacoes"])
+                    and captura["elegiveis"] > 0 and captura["inelegiveis"] == 0
+                    and linha["avisos_orcamento"] == 0)
+                if elegivel != salvo.get("elegivel"):
+                    raise ValueError("Elegibilidade divergente na rodada irace.")
+                if not elegivel:
+                    linha["estado"] = "incompleta"
+            if linha["avisos_orcamento"]:
+                linha["estado"] = "incompleta"
         encontradas[n] = linha
     for n in previstas - encontradas.keys():
         encontradas[n] = {"rodada": n, "seed": "", "estado": "ausente",

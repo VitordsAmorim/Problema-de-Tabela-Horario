@@ -52,7 +52,7 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
         "etapa": "alns",
         "seed_construcao": None,
         "manifesto_iniciais_obrigatorio": False,
-        "dir_construtivos": "outputs/campanhas/iniciais_producao_20260909/construtivos",
+        "dir_construtivos": "outputs/iniciais/ufes/iniciais_producao_20260909/construtivos",
     },
     "construtivos": {
         # Antigas flags EXECUTAR_* dos construtivos.

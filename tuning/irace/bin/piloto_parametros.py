@@ -30,8 +30,15 @@ from timetable.problems.ufes.contexto import montar_contexto
 from timetable.experiments.protocolo_irace import (
     carregar_protocolo, conferir_ambiente, parametros_protocolo,
 )
-from timetable.experiments.armazenamento import area_teste, nome_seguro
+from timetable.experiments.armazenamento import area_teste, caminho_teste, nome_seguro
+from timetable.experiments.catalogo import (
+    caminho_output, encerrar_campanha, gerar_indice, reabrir_campanha,
+    registrar_campanha, registrar_tarefa, resolver_campanha,
+)
 from timetable.experiments.iniciais import congelar_iniciais
+from timetable.experiments.registros import (
+    consolidar_registros, ler_registro, metricas_trajetoria,
+)
 
 TREINO = ("ALG_20232.txt", "VIX_20232.txt")
 CENARIO = "alns_reativo_740"
@@ -67,6 +74,7 @@ def preparar(
                 for n, v in configs.items()}
     iniciais = []
     dir_iniciais = args.dir_construtivos or diretorio_iniciais_padrao()
+    dir_iniciais = caminho_output(dir_iniciais, raiz=RAIZ)
     for instancia in args.instancias:
         entrada = RAIZ / "data/instances/ufes" / instancia
         inicial = Path(dir_iniciais) / Path(instancia).stem / "melhor.json"
@@ -134,6 +142,14 @@ def preparar(
     escrever_json(destino / "plano.json", plano, exclusivo=True)
     (destino / "plano.sha256").write_text(sha256_arquivo(destino / "plano.json"))
     (destino / "dependencias.txt").write_text(freeze, encoding="utf-8")
+    if destino.parent == RAIZ / "outputs/em_andamento/ufes/alns":
+        registrar_campanha(
+            destino, finalidade=getattr(args, "finalidade", "sensibilidade"),
+            tarefas=[{"id": tarefa_id(t), "grupo": t["config"], **t}
+                     for t in plano["tarefas"]],
+            metadados={"tipo": "piloto", "plano_sha256": sha256_arquivo(destino / "plano.json")},
+        )
+        gerar_indice(RAIZ)
     print(f"Preparado: {destino}\nAvaliações: {len(plano['tarefas'])}", flush=True)
     return destino
 
@@ -230,16 +246,8 @@ def resumir(destino: Path, plano: dict) -> dict:
         path = registro(destino, tarefa)
         if not path.exists():
             continue
-        r = json.loads(path.read_text(encoding="utf-8"))
-        traj = r["alns"]["trajetoria"]
-        n = len(traj["iteracoes"])
-        inicio_cauda = n * 4 // 5
-        anteriores = [r["antes"]["avaliacao"]["objetivo"]]
-        penalidade = r["parametros_alns"]["penalidade_nao_alocada"]
-        anteriores += [fo + penalidade * faltantes for fo, faltantes in zip(
-            traj["fo_corrente"], traj["n_aulas_inviaveis"])]
-        pioras = [i for i in range(inicio_cauda, n)
-                  if traj["pontuacao_candidata"][i] > anteriores[i]]
+        r = ler_registro(path)
+        metricas = metricas_trajetoria(r)
         linhas.append({
             **tarefa, "registro": str(path.relative_to(destino)),
             "fo_inicial": r["antes"]["avaliacao"]["objetivo"],
@@ -251,17 +259,9 @@ def resumir(destino: Path, plano: dict) -> dict:
             "iteracoes": r["orcamento"]["iteracoes_executadas"],
             "tempo_s": r["tempos_s"]["alns"],
             "aulas_alteradas": r["comparacao"]["aulas_alteradas"],
-            "remocoes_pedidas_media": statistics.mean(traj["destroy_limit"]) if n else None,
-            "remocoes_efetivas_media": statistics.mean(traj["n_removidas"]) if n else None,
-            "candidatas_incompletas": sum(
-                antes + removidas - inseridas > 0
-                for antes, removidas, inseridas in zip(
-                    [0, *traj["n_aulas_inviaveis"][:-1]],
-                    traj["n_removidas"], traj["n_inseridas"],
-                )
-            ),
-            "pioras_cauda": len(pioras),
-            "pioras_aceitas_cauda": sum(traj["aceito"][i] for i in pioras),
+            **{nome: metricas[nome] for nome in (
+                "remocoes_pedidas_media", "remocoes_efetivas_media", "candidatas_incompletas",
+                "pioras_cauda", "pioras_aceitas_cauda")},
             "operadores": r["alns"]["operadores"],
         })
     grupos = []
@@ -289,14 +289,51 @@ def resumir(destino: Path, plano: dict) -> dict:
     return resumo
 
 
+def tarefa_id(tarefa: dict) -> str:
+    return f"{Path(tarefa['instancia']).stem}:{tarefa['config']}:{tarefa['seed']}"
+
+
+def registrar_estado_piloto(destino: Path, resumo: dict) -> None:
+    """Todos os resultados ficam registrados; factibilidade não define conclusão."""
+    for linha in resumo["execucoes"]:
+        concluida = linha["execucao_status"] == "concluida"
+        registrar_tarefa(
+            destino, tarefa_id(linha), estado="concluida" if concluida else "interrompida",
+            valido=bool(concluida and linha["orcamento_completo"]),
+            factivel=linha["hard_ok"], fo=linha["fo"],
+            componentes=linha["componentes"], tempo_s=linha["tempo_s"],
+            iteracoes=linha["iteracoes"], orcamento_completo=linha["orcamento_completo"],
+        )
+
+
 def executar(destino: Path) -> int:
+    destino = caminho_output(destino, raiz=RAIZ)
+    gerenciada = (destino / "catalogo.json").exists()
+    if gerenciada and destino.parent.parent.parent.name == "completas":
+        raise ValueError("Piloto completo; use --resumir para consultar seus resultados.")
+    if gerenciada and destino.parent.parent.parent.name == "parciais":
+        destino = reabrir_campanha(RAIZ, destino)
     lock = destino / "em_uso.lock"
     with lock.open("x") as f:
         f.write(str(os.getpid()))
     try:
-        return _executar(destino)
-    finally:
+        codigo = _executar(destino)
+    except BaseException as exc:
         lock.unlink()
+        if gerenciada:
+            encerrar_campanha(RAIZ, destino, motivo=f"{type(exc).__name__}: {exc}")
+        raise
+    else:
+        lock.unlink()
+        if gerenciada:
+            plano = validar_plano(destino)
+            registrar_estado_piloto(destino, resumir(destino, plano))
+            final = encerrar_campanha(RAIZ, destino)
+            print(f"Campanha salva: {final}", flush=True)
+        return codigo
+    finally:
+        if lock.exists():
+            lock.unlink()
 
 
 def _executar(destino: Path) -> int:
@@ -326,6 +363,7 @@ def _executar(destino: Path) -> int:
             tarefa, rc = futuro.result()
             print(f"{pronto}/{len(pendentes)} {tarefa} rc={rc}", flush=True)
     resumo = resumir(destino, plano)
+    consolidar_registros(destino / "outputs/execucoes")
     print(f"Registros: {resumo['registradas']}/{resumo['previstas']}; "
           f"completo={resumo['completo']}; parede={time.perf_counter() - inicio:.1f}s")
     return 0 if resumo["completo"] else 1
@@ -334,9 +372,9 @@ def _executar(destino: Path) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--saida", type=Path)
-    ap.add_argument("--nome", help="Preserva em outputs/pilotos/NOME, sem sobrescrever.")
+    ap.add_argument("--nome", help="Cria campanha UFES/ALNS; classifica ao encerrar.")
     ap.add_argument("--teste", action="store_true",
-                    help="Ensaio descartável em outputs/testes/piloto; substitui o anterior.")
+                    help="Ensaio descartável no slot UFES/ALNS/diagnostico.")
     ap.add_argument("--preparar", action="store_true")
     ap.add_argument("--executar", type=Path)
     ap.add_argument("--resumir", type=Path)
@@ -359,9 +397,9 @@ def main() -> int:
     if args.worker:
         return worker(Path(args.worker[0]), int(args.worker[1]))
     if args.executar:
-        return executar(args.executar.resolve())
+        return executar(caminho_output(args.executar, raiz=RAIZ))
     if args.resumir:
-        destino = args.resumir.resolve()
+        destino = caminho_output(args.resumir, raiz=RAIZ)
         resumir(destino, validar_plano(destino))
         return 0
     args.configs = args.configs if args.configs is not None else (2 if args.teste else 12)
@@ -375,9 +413,13 @@ def main() -> int:
     if args.nome and args.saida:
         ap.error("Use --nome ou --saida, não ambos.")
     if args.nome:
-        args.saida = RAIZ / "outputs/pilotos" / nome_seguro(args.nome)
+        args.saida = resolver_campanha(RAIZ, nome_seguro(args.nome))
+        if args.saida.exists():
+            ap.error("Campanha já existe; use --executar ou outro nome.")
     if not args.saida and not args.teste:
         ap.error("Informe --nome/--saida para preservar ou --teste para substituir.")
+    if args.saida and args.saida.resolve().parent != RAIZ / "outputs/em_andamento/ufes/alns":
+        ap.error("--saida deve usar outputs/em_andamento/ufes/alns/NOME; prefira --nome.")
     if min(args.configs, args.sementes, args.parallel) < 1 or args.configs < 2:
         ap.error("Use pelo menos duas configurações; sementes e processos positivos.")
     if len(set(args.instancias)) != len(args.instancias):
@@ -389,7 +431,7 @@ def main() -> int:
             codigo = executar(destino)
             if codigo:
                 raise SystemExit(codigo)
-        print(f"Ensaio salvo em {RAIZ / 'outputs/testes/piloto/atual/ensaio'}")
+        print(f"Ensaio salvo em {caminho_teste(RAIZ, 'piloto') / 'atual/ensaio'}")
         return 0
     destino = preparar(args)
     return 0 if args.preparar else executar(destino)

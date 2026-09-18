@@ -109,7 +109,7 @@ def conferir_sementes(sementes: list[int], usadas: set[int]) -> None:
 
 
 def preparar(args: argparse.Namespace) -> Path:
-    rodada = args.rodada.resolve()
+    rodada = piloto.caminho_output(args.rodada, raiz=RAIZ)
     manifesto = conferir_campanha(rodada)
     protocolo = manifesto["protocolo"]
     pasta_cenario = RAIZ / "tuning/irace/scenarios" / piloto.CENARIO
@@ -119,7 +119,8 @@ def preparar(args: argparse.Namespace) -> Path:
     if (protocolo["solver"], protocolo["selecao"], protocolo["temperatura"]) != (
             "alns_proposto", "selecao_reativa", "auto"):
         raise ValueError("Método do racing diferente do protocolo de reavaliação.")
-    anterior = piloto.validar_plano(args.piloto.resolve())
+    args.piloto = piloto.caminho_output(args.piloto, raiz=RAIZ)
+    anterior = piloto.validar_plano(args.piloto)
     seeds_piloto = set(anterior["sementes_alns"])
     proc = subprocess.run(
         [args.rscript, "--vanilla", str(Path(__file__).with_name(
@@ -131,12 +132,14 @@ def preparar(args: argparse.Namespace) -> Path:
     sementes = list(range(args.semente_base, args.semente_base + args.sementes))
     conferir_sementes(sementes, seeds_piloto | seeds_racing)
     configs = {**piloto.configuracoes(1, 0, piloto.CENARIO), **elites}
-    destino = RAIZ / "outputs/pilotos" / piloto.nome_seguro(args.nome)
+    destino = piloto.resolver_campanha(RAIZ, piloto.nome_seguro(args.nome))
+    if destino.exists():
+        raise FileExistsError(f"Campanha já existe: {destino}")
     opcoes = argparse.Namespace(
         cenario=piloto.CENARIO, iters=protocolo["iters"], tempo_max_s=protocolo["tempo"],
         dir_construtivos=rodada.parent / "construtivos", instancias=list(piloto.TREINO),
         saida=destino, semente_base=args.semente_base, sementes=args.sementes,
-        semente_configs=None, parallel=args.parallel,
+        semente_configs=None, parallel=args.parallel, finalidade="avaliacao_final",
     )
     return piloto.preparar(opcoes, configs=configs, proveniencia={
         "irace.Rdata": rodada / "irace.Rdata",
@@ -156,21 +159,26 @@ def main() -> int:
     modo.add_argument("--resumir", type=Path)
     ap.add_argument("--rodada", type=Path)
     ap.add_argument("--nome")
-    ap.add_argument("--piloto", type=Path, default=RAIZ / "outputs/pilotos/piloto_atual")
+    ap.add_argument("--piloto", type=Path,
+                    help="Piloto concluído que definiu as sementes já utilizadas.")
     ap.add_argument("--sementes", type=int, default=10)
     ap.add_argument("--semente-base", type=int, default=20261001)
     ap.add_argument("--parallel", type=int, default=4)
     ap.add_argument("--rscript", default=os.environ.get("TT_RSCRIPT", "Rscript"))
     args = ap.parse_args()
     if args.executar:
-        return piloto.executar(args.executar.resolve())
+        return piloto.executar(piloto.caminho_output(args.executar, raiz=RAIZ))
     if args.resumir:
-        destino = args.resumir.resolve()
+        destino = piloto.caminho_output(args.resumir, raiz=RAIZ)
         resumo = piloto.resumir(destino, piloto.validar_plano(destino))
         print(f"Completo: {resumo['completo']}; resumo em {destino / 'resumo.json'}")
         return 0
-    if not args.rodada or not args.nome or min(args.sementes, args.parallel) < 1:
-        ap.error("Preparar exige --rodada, --nome e números positivos de sementes/processos.")
+    if (not args.rodada or not args.nome or not args.piloto
+            or min(args.sementes, args.parallel) < 1):
+        ap.error(
+            "Preparar exige --rodada, --nome, --piloto e números positivos "
+            "de sementes/processos."
+        )
     preparar(args)
     return 0
 

@@ -12,6 +12,12 @@ import stat
 import time
 
 from timetable.experiments.artefatos import escrever_json
+from timetable.experiments.catalogo import (
+    FINALIDADES_TESTE,
+    encerrar_campanha,
+    iniciar_campanha,
+    validar_grupo,
+)
 
 
 def nome_seguro(nome: str) -> str:
@@ -58,11 +64,37 @@ def _remover_gerado(base: Path, pasta: Path) -> None:
         _operacao_windows(lambda: shutil.rmtree(pasta) if pasta.exists() else None)
 
 
+def caminho_teste(
+    raiz: Path, categoria: str = "sanidade", *, problema: str = "ufes",
+    algoritmo: str | None = None, finalidade: str | None = None,
+) -> Path:
+    """Categorias antigas são rótulos, sem criar um novo slot por experimento."""
+    nome_seguro(categoria)
+    algoritmo = algoritmo or ("construtivo" if categoria == "construtivo" else "alns")
+    validar_grupo(problema, algoritmo)
+    if finalidade is None:
+        if categoria in FINALIDADES_TESTE:
+            finalidade = categoria
+        elif categoria in {"alns", "construtivo", "irace_check"}:
+            finalidade = "sanidade"
+        elif any(termo in categoria.lower() for termo in ("perfil", "tempo", "benchmark")):
+            finalidade = "desempenho"
+        else:
+            finalidade = "diagnostico"
+    if finalidade not in FINALIDADES_TESTE:
+        raise ValueError(f"Finalidade de teste inválida: {finalidade}")
+    return Path(raiz).resolve() / "outputs/testes" / problema / algoritmo / finalidade
+
+
 @contextmanager
-def area_teste(raiz: Path, categoria: str) -> Iterator[Path]:
+def area_teste(
+    raiz: Path, categoria: str = "sanidade", *, problema: str = "ufes",
+    algoritmo: str | None = None, finalidade: str | None = None,
+) -> Iterator[Path]:
     """Publica em atual/ só ao concluir; falhas mantêm a última conclusão intacta."""
     raiz = Path(raiz).resolve()
-    base = raiz / "outputs/testes" / nome_seguro(categoria)
+    base = caminho_teste(raiz, categoria, problema=problema, algoritmo=algoritmo,
+                         finalidade=finalidade)
     if not base.resolve().is_relative_to(raiz / "outputs/testes"):
         raise ValueError("Área de testes não pode ser um link para outra pasta.")
     marcador = base / "politica.json"
@@ -108,14 +140,25 @@ def area_teste(raiz: Path, categoria: str) -> Iterator[Path]:
                     _mover(anterior, atual)
                 raise
             _remover_gerado(base, anterior)
-            _remover_gerado(base, base / "falha")
     finally:
         _operacao_windows(lock.unlink)
 
 
 @contextmanager
-def area_preservada(raiz: Path, nome: str) -> Iterator[Path]:
-    destino = Path(raiz) / "outputs/campanhas" / nome_seguro(nome)
-    destino.mkdir(parents=True, exist_ok=False)
-    escrever_json(destino / "politica.json", {"versao": 1, "tipo": "preservado"})
-    yield destino
+def area_preservada(
+    raiz: Path, nome: str, *, problema: str = "ufes", algoritmo: str = "alns",
+    finalidade: str = "avaliacao_final", tarefas: list[dict] | None = None,
+    metadados: dict | None = None,
+) -> Iterator[Path]:
+    """Preserva o protocolo; somente a matriz explicitamente validada é completa."""
+    destino = iniciar_campanha(
+        raiz, nome, problema=problema, algoritmo=algoritmo, finalidade=finalidade,
+        tarefas=tarefas or [{"id": "execucao"}], metadados=metadados,
+    )
+    try:
+        yield destino
+    except BaseException as exc:
+        encerrar_campanha(raiz, destino, motivo=f"{type(exc).__name__}: {exc}")
+        raise
+    else:
+        encerrar_campanha(raiz, destino)

@@ -9,7 +9,6 @@ import argparse
 import contextlib
 import csv
 from dataclasses import asdict, dataclass
-from datetime import datetime
 import json
 import math
 import os
@@ -33,7 +32,13 @@ from timetable.problems.ufes.contexto import montar_contexto
 from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.experiments.campanha import execucao_campanha
+from timetable.experiments.armazenamento import area_teste, caminho_teste
+from timetable.experiments.catalogo import (
+    CLASSES, caminho_output, encerrar_campanha, gerar_indice,
+    registrar_campanha, registrar_tarefa, resolver_campanha,
+)
 from timetable.experiments.fatorial import resumir_fatorial
+from timetable.experiments.registros import consolidar_registros
 from timetable.solver.alns.ufes.algoritmo import DESTROY_OPERATOR_STATES, REPAIR_OPERATOR_STATES
 
 INSTANCIAS_TREINO = ["data/instances/ufes/ALG_20232.txt", "data/instances/ufes/VIX_20232.txt"]
@@ -121,6 +126,7 @@ def executar(t):
         "inicial_sha256": r["construcao"]["arquivo_sha256"],
         "construtivo": r["construcao"]["construtivo"],
         "fo_inicial": r["antes"]["avaliacao"]["objetivo"], "fo_best": av["objetivo"],
+        "componentes": av["soft_custos"],
         "hard_ok": av["hard_ok"], "violacoes_duras": len(av["violacoes_hard"]),
         "iteracoes": r["orcamento"]["iteracoes_executadas"], "iters_orcamento": t.iters,
         "orcamento_completo": completa, "tempo_s": r["tempos_s"]["alns"],
@@ -140,8 +146,34 @@ def _escrever_csv(path, linhas):
 
 
 def rodar_campanha(manifesto):
-    with execucao_campanha(Path(manifesto).parent):
-        return _rodar_campanha(manifesto)
+    destino = Path(manifesto).parent
+    raiz = raiz_area(destino)
+    try:
+        with execucao_campanha(destino):
+            retorno = _rodar_campanha(manifesto)
+    except BaseException as exc:
+        if (destino / "catalogo.json").exists():
+            encerrar_campanha(raiz or RAIZ, destino, mover=raiz is not None,
+                              motivo=f"{type(exc).__name__}: {exc}")
+        raise
+    if (destino / "catalogo.json").exists():
+        final = encerrar_campanha(raiz or RAIZ, destino, mover=raiz is not None)
+        print(f"Campanha registrada: {final}", flush=True)
+    return retorno
+
+
+def raiz_area(destino: Path) -> Path | None:
+    """Reconhece a raiz externa mesmo quando executado pelas fontes congeladas."""
+    if (len(destino.parents) >= 5 and destino.parents[0].name == "alns"
+            and destino.parents[1].name == "ufes"
+            and destino.parents[2].name in CLASSES
+            and destino.parents[3].name == "outputs"):
+        return destino.parents[4]
+    return None
+
+
+def tarefa_id(instancia: str, configuracao: str, semente: int) -> str:
+    return f"{Path(instancia).stem}:{configuracao}:{semente}"
 
 
 def _rodar_campanha(manifesto):
@@ -162,6 +194,15 @@ def _rodar_campanha(manifesto):
                      "instancia": Path(t.instancia).stem, "semente": t.semente,
                      "status": "erro", "erro": repr(exc)}
             linhas.append(r)
+            if (destino / "catalogo.json").exists():
+                registrar_tarefa(
+                    destino, tarefa_id(t.instancia, t.configuracao, t.semente),
+                    estado="falhou" if r["status"] == "erro" else "concluida",
+                    valido=bool(r.get("orcamento_completo")),
+                    factivel=r.get("hard_ok"), fo=r.get("fo_best"),
+                    motivo=r.get("erro") or None, componentes=r.get("componentes"),
+                    tempo_s=r.get("tempo_s"), iteracoes=r.get("iteracoes"),
+                )
             # Checkpoint após CADA rodada, inclusive erros; não espera toda a campanha.
             escrever_json(destino / "rodadas.json", {"rodadas": linhas})
             print(f"[{n}/{len(tarefas)}] {r['instancia']} | {t.configuracao} | "
@@ -174,6 +215,7 @@ def _rodar_campanha(manifesto):
         _escrever_csv(destino / "efeitos.csv", resumo["efeitos"])
     ok = resumo["campanha_completa"]
     escrever_json(destino / "resumo.json", resumo)
+    consolidar_registros(destino / "outputs/execucoes")
     print(f"Resultados: {destino}. Sem remoção automática de operadores.", flush=True)
     return 0 if ok else 2
 
@@ -183,6 +225,7 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
     iniciais = args.dir_construtivos or Path(config["execucao"]["dir_construtivos"])
     if not iniciais.is_absolute():
         iniciais = RAIZ / iniciais
+    iniciais = caminho_output(iniciais, raiz=RAIZ)
     params = config["parametros"]["alns"]
     if params["selecao_operador"] != "selecao_reativa":
         raise ValueError("A referência utiliza a seleção reativa de produção.")
@@ -245,6 +288,18 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
     }, exclusivo=True)
     (destino / "dependencias.txt").write_text(subprocess.check_output(
         [sys.executable, "-m", "pip", "freeze"], text=True), encoding="utf-8")
+    registrar_campanha(
+        destino, finalidade="sensibilidade", tarefas=[
+            {"id": tarefa_id(t.instancia, t.configuracao, t.semente),
+             "instancia": Path(t.instancia).stem, "grupo": t.configuracao,
+             "seed_alns": t.semente, "destroy": t.destroy, "repair": t.repair}
+            for t in tarefas
+        ], metadados={"modo": args.modo, "manifesto_sha256": sha256_arquivo(
+            destino / "manifesto.json")},
+    )
+    raiz = raiz_area(destino)
+    if raiz:
+        gerar_indice(raiz)
     print(f"Campanha: {len(tarefas)} rodadas; {iters} iterações; sementes {sementes}.\n"
           f"Fontes e iniciais congeladas em {destino}", flush=True)
     return destino
@@ -264,6 +319,7 @@ def main(argv=None):
     p.add_argument("--processos", type=int, default=4)
     p.add_argument("--dir-construtivos", type=Path)
     p.add_argument("--saida", type=Path)
+    p.add_argument("--nome", help="Campanha preservada UFES/ALNS, sem sobrescrita.")
     p.add_argument("--exportar-csv", action="store_true",
                    help="Gera também CSVs derivados ao terminar (opcional).")
     p.add_argument("--fechar", action="store_true",
@@ -294,12 +350,34 @@ def main(argv=None):
         iters = args.iters if args.iters is not None else config["parametros"]["alns"]["iters"]
         if iters < 1:
             p.error("iters deve ser positivo.")
-        args.saida = args.saida or RAIZ / "outputs" / "campanhas" / (
-            f"fatorial_{datetime.now():%Y%m%d_%H%M%S_%f}_{args.modo}"
-        )
-        destino = preparar_campanha(args, config, instancias, sementes, iters, args.tempo_max_s)
+        if args.nome and args.saida:
+            p.error("Use --nome ou --saida, não ambos.")
+        if args.nome:
+            args.saida = resolver_campanha(RAIZ, args.nome)
+            if args.saida.exists():
+                p.error("Campanha já existe; escolha outro nome.")
+        if not args.saida and args.modo != "verificacao":
+            p.error("Triagem e definitiva exigem --nome ou --saida para preservar o estudo.")
+        if args.saida and args.saida.resolve().is_relative_to(RAIZ / "outputs"):
+            if args.saida.resolve().parent != RAIZ / "outputs/em_andamento/ufes/alns":
+                p.error("Use --nome ou --saida outputs/em_andamento/ufes/alns/NOME.")
+        if not args.saida:
+            if args.somente_planejar or args.fechar:
+                p.error("Planejamento ou fechamento requer um destino preservado explícito.")
+            with area_teste(RAIZ, "fatorial", finalidade="diagnostico") as slot:
+                args.saida = slot / "fatorial"
+                retorno = preparar_e_executar(args, config, instancias, sementes, iters)
+                if retorno:
+                    raise SystemExit(retorno)
+            print(f"Verificação: {caminho_teste(RAIZ, 'fatorial') / 'atual/fatorial'}")
+            return 0
+        return preparar_e_executar(args, config, instancias, sementes, iters)
     except (ValueError, OSError) as exc:
         p.error(str(exc))
+
+
+def preparar_e_executar(args, config, instancias, sementes, iters):
+    destino = preparar_campanha(args, config, instancias, sementes, iters, args.tempo_max_s)
     # Novo interpretador e seus workers importam exclusivamente a cópia congelada.
     if args.somente_planejar:
         print("Plano salvo. Execute o script congelado com --executar-manifesto manifesto.json.")
@@ -308,6 +386,7 @@ def main(argv=None):
         sys.executable, str(destino / "fontes" / "scripts/experimentos" / Path(__file__).name),
         "--executar-manifesto", str(destino / "manifesto.json"),
     ])
+    destino = caminho_output(destino, raiz=RAIZ)
     if retorno == 0 and args.fechar:
         from timetable.experiments.fechamento import fechar_campanha
         pacote, resumo = fechar_campanha(destino, mover_originais=True)

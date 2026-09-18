@@ -4,7 +4,7 @@
 # Equivalente PowerShell do run_irace.sh, para a maquina do experimento
 # (Windows, sem bash). Lanca uma campanha irace de forma reprodutivel:
 #   - roda sempre a partir da RAIZ do projeto (caminhos do scenario.txt);
-#   - cria o execDir carimbado com data/hora e grava o manifesto;
+#   - usa um teste substituível ou uma campanha explicitamente nomeada;
 #   - fixa via ambiente o que nao pertence ao espaco de busca.
 #
 # Uso:
@@ -80,6 +80,7 @@ param(
     # veio da maquina principal. Use algo curto: -Rotulo exp.
     [string] $Rotulo = "",
     [switch] $Check,
+    [switch] $Teste,
     [string] $Campanha = "",
     [ValidateRange(1, 999)] [int] $Rodadas = 10,
     [switch] $Preparar,
@@ -238,17 +239,15 @@ if ($Check) {
     exit $LASTEXITCODE
 }
 
-# Campanhas reais usam o mesmo executor congelado no Windows e no Bash.
-if (-not $Campanha) {
-    $rotuloSeguro = ($Rotulo -replace '[^A-Za-z0-9_-]', '-')
-    $Campanha = "irace_${Cenario}_$(Get-Date -Format yyyyMMdd_HHmmss)_$rotuloSeguro"
-    if (-not $PSBoundParameters.ContainsKey('Rodadas')) { $Rodadas = 1 }
-}
+# Sem nome de campanha, reutiliza o slot de diagnóstico.
+if ($Teste -and $Campanha) { throw "Use -Teste ou -Campanha, nunca ambos." }
 $argumentos = @('-m', 'timetable.experiments.irace_campanha',
-    '--campanha', $Campanha, '--cenario', $Cenario, '--rscript', $Rscript,
+    '--cenario', $Cenario, '--rscript', $Rscript,
     '--rodada', $Rodada, '--rodadas', $Rodadas, '--seed', $Seed,
     '--iters', $env:TT_IRACE_ITERS, '--tempo', $env:TT_IRACE_TEMPO_MAX_S,
     '--parallel', $Parallel, '--max-experiments', $MaxExperiments)
+if ($Campanha) { $argumentos += @('--campanha', $Campanha) }
+else { $argumentos += '--teste' }
 if ($Recuperar) { $argumentos += @('--recuperar', $Recuperar) }
 if ($Preparar) { $argumentos += '--preparar' }
 if ($Verboso) { $argumentos += '--verboso' }

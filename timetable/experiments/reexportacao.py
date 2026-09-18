@@ -13,12 +13,29 @@ import sys
 RAIZ = Path(__file__).resolve().parents[2]
 
 
+def _caminho(path: Path) -> Path:
+    try:
+        from timetable.experiments.catalogo import caminho_output
+    except ImportError:  # Código executado com o pacote histórico isolado.
+        return path
+    return caminho_output(path)
+
+
+def _ler(path: Path) -> dict:
+    try:
+        from timetable.experiments.registros import ler_registro
+    except ImportError:
+        return json.loads(path.read_bytes())
+    return ler_registro(path)
+
+
 def exportar(registro: Path, destino: Path, formatos: list[str],
              instancia: Path | None = None) -> dict:
     from timetable.visualization.resultado_excel import exportar_resultado_excel
 
+    registro = _caminho(registro)
     dados = registro.read_bytes()
-    r = json.loads(dados)
+    r = _ler(registro)
     if r.get("tipo") != "execucao_alns":
         raise ValueError("Informe um JSON canônico de execução ALNS.")
     # Adaptação somente em memória para transferência entre máquinas.
@@ -56,12 +73,13 @@ def main() -> int:
     p.add_argument("--instancia", type=Path, help="Mesma instância, validada pelo hash do JSON.")
     p.add_argument("--fontes", type=Path, help="Fontes congelados para registros históricos.")
     args = p.parse_args()
+    args.registro = _caminho(args.registro)
 
     def gerar(destino: Path) -> None:
         if args.fontes:
             fonte = args.fontes.resolve()
             inst = args.instancia or fonte / "data/instances" / Path(
-                json.loads(args.registro.read_bytes())["instancia"]).name
+                _ler(args.registro)["instancia"]).name
             if not inst.exists():
                 inst = fonte / "data/instances/ufes" / inst.name
             boot = ("import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); "
@@ -79,10 +97,10 @@ def main() -> int:
             gerar(args.saida.resolve())
             print(f"Derivados: {args.saida.resolve()}")
         else:
-            from timetable.experiments.armazenamento import area_teste
+            from timetable.experiments.armazenamento import area_teste, caminho_teste
             with area_teste(RAIZ, "exportacao") as destino:
                 gerar(destino / "derivados")
-            print(f"Derivados: {RAIZ / 'outputs/testes/exportacao/atual/derivados'}")
+            print(f"Derivados: {caminho_teste(RAIZ, 'exportacao') / 'atual/derivados'}")
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         p.exit(2, f"Reexportação recusada: {exc}\n")
     return 0

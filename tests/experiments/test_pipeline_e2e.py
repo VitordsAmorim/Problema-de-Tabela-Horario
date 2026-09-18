@@ -10,7 +10,8 @@ from timetable.experiments.artefatos import carregar_inicial, comparar_estados, 
 from timetable.experiments.construcao import CONSTRUTIVOS, caminho_inicial
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.experiments.runner import ExperimentConfig, run_instance
-from tests.conftest import INSTANCIA_TOY
+from timetable.experiments.registros import ler_registro, listar_registros
+from tests.conftest import INSTANCIA_TOY, RAIZ
 
 
 @pytest.fixture
@@ -28,6 +29,13 @@ def preparada(tmp_path):
     return tmp_path, base, inicial
 
 
+def test_runner_nao_grava_resultado_solto_na_raiz():
+    with pytest.raises(ValueError, match="área gerenciada"):
+        run_instance(caminho_instancia=INSTANCIA_TOY, run_id="nao_gravar",
+                     args=argparse.Namespace(), raiz=RAIZ, seed_utilizada=42,
+                     construtivos_a_executar=[], config=ExperimentConfig())
+
+
 def test_etapa_alns_nao_chama_construtivo_e_grava_um_registro(preparada, monkeypatch):
     raiz, base, inicial = preparada
     import timetable.experiments.construcao as construcao
@@ -42,9 +50,9 @@ def test_etapa_alns_nao_chama_construtivo_e_grava_um_registro(preparada, monkeyp
             parametros_alns={"iters": 3, "max_iters_sem_melhoria": 4, "tempo_max_s": None}
         ),
     )
-    arquivos = list((raiz / "outputs" / "execucoes").rglob("*.*"))
+    arquivos = listar_registros(raiz / "outputs" / "execucoes")
     assert len(arquivos) == 1 and arquivos[0].suffix == ".json"
-    salvo = json.loads(arquivos[0].read_text(encoding="utf-8"))
+    salvo = ler_registro(arquivos[0])
     assert salvo["status"] == "admissivel"
     assert salvo["construcao"]["construtivo"] == inicial["construtivo_escolhido"]
     assert salvo["antes"]["avaliacao"]["objetivo"] == inicial["melhor"]["avaliacao"]["objetivo"]

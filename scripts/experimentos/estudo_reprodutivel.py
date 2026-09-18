@@ -1,7 +1,7 @@
-"""Estudo pareado, com fontes congeladas e um JSON canônico por execução.
+"""Estudo pareado, com fontes congeladas e resultados compactos por execução.
 
-python scripts/experimentos/estudo_reprodutivel.py --modo perfil --saida outputs/campanhas/perfil_atual
-python scripts/experimentos/estudo_reprodutivel.py --modo orcamentos --saida outputs/campanhas/estudo_atual
+python scripts/experimentos/estudo_reprodutivel.py --modo perfil --nome perfil_atual
+python scripts/experimentos/estudo_reprodutivel.py --modo orcamentos --nome estudo_atual
 Não reutiliza nem sobrescreve diretórios. --config permite validar TOML do irace.
 """
 
@@ -33,6 +33,10 @@ from timetable.problems.ufes.contexto import montar_contexto
 from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.experiments.campanha import execucao_campanha
+from timetable.experiments.catalogo import (
+    encerrar_campanha, registrar_campanha, registrar_tarefa, resolver_campanha,
+)
+from timetable.experiments.registros import consolidar_registros, ler_registro, listar_registros
 
 INSTANCIAS = ["ALG_20232", "VIX_20232", "ALG_20241", "VIX_20241"]
 
@@ -88,6 +92,14 @@ def congelar(destino, args):
         ],
     }
     escrever_json(destino / "manifesto.json", manifesto, exclusivo=True)
+    registrar_campanha(
+        destino, finalidade="desempenho" if args.modo == "perfil" else "sensibilidade",
+        tarefas=[{"id": f"{t['instancia']}/{t['run_id']}", "instancia": t["instancia"],
+                  "grupo": t["run_id"].split("_", 1)[1],
+                  "seed_alns": t["seed"], "iters": t["iters"]}
+                 for t in manifesto["rodadas_previstas"]],
+        metadados={"modo": args.modo, "seed_construcao": 42},
+    )
     freeze = subprocess.check_output([sys.executable, "-m", "pip", "freeze"], text=True)
     (destino / "dependencias.txt").write_text(freeze, encoding="utf-8")
 
@@ -141,6 +153,7 @@ def executar(tarefa):
         "hard_ok": resultado["depois"]["avaliacao"]["hard_ok"],
         "tempo_s": resultado["tempos_s"]["alns"],
         "orcamento_completo": resultado["orcamento"]["orcamento_completo"],
+        "execucao_status": resultado["execucao_status"],
     }
 
 
@@ -175,7 +188,9 @@ def resumir(destino, resultados):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--modo", choices=["perfil", "orcamentos"], required=True)
-    ap.add_argument("--saida", type=Path, required=True)
+    destinos = ap.add_mutually_exclusive_group(required=True)
+    destinos.add_argument("--saida", type=Path, help="Diretório novo explícito.")
+    destinos.add_argument("--nome", help="Campanha na hierarquia outputs/ufes/alns.")
     ap.add_argument("--config", type=Path, default=RAIZ / "config" / "ufes" / "experimento.toml")
     ap.add_argument("--instancias", nargs="+", choices=[*INSTANCIAS, "toy_UFES"],
                     default=INSTANCIAS)
@@ -192,14 +207,44 @@ def main():
         ap.error("workers e iters devem ser positivos.")
     if len(set(args.seeds)) != len(args.seeds) or len(set(args.iters)) != len(args.iters):
         ap.error("Sementes e orçamentos não podem conter duplicatas.")
-    destino = args.saida.resolve()
+    destino = (resolver_campanha(RAIZ, args.nome) if args.nome else args.saida.resolve())
     destino.mkdir(parents=True, exist_ok=False)
-    with execucao_campanha(destino):
-        _rodar(args, destino)
+    try:
+        with execucao_campanha(destino):
+            _rodar(args, destino)
+    except BaseException as exc:
+        if (destino / "catalogo.json").exists():
+            finalizar_estudo(destino, motivo=f"{type(exc).__name__}: {exc}")
+        raise
+    destino = finalizar_estudo(destino)
     if args.fechar:
         from timetable.experiments.fechamento import fechar_campanha
         pacote, resumo = fechar_campanha(destino, mover_originais=True)
         print(f"Pacote: {pacote}\nResumo publicado: {resumo}")
+
+
+def finalizar_estudo(destino, *, motivo=None):
+    """Fecha o plano com os registros que realmente chegaram ao disco."""
+    base = destino / "outputs/execucoes"
+    for path in listar_registros(base):
+        registro = ler_registro(path)
+        valido = bool(registro["execucao_status"] == "concluida"
+                      and registro["orcamento"]["orcamento_completo"])
+        registrar_tarefa(
+            destino, f"{Path(registro['instancia']).stem}/{registro['run_id']}",
+            estado=registro["execucao_status"], valido=valido,
+            factivel=registro["depois"]["avaliacao"]["hard_ok"],
+            fo=registro["depois"]["avaliacao"]["objetivo"],
+            iteracoes=registro["orcamento"]["iteracoes_executadas"],
+            tempo_s=registro["tempos_s"]["alns"],
+            motivo=None if valido else registro["orcamento"]["motivo_parada"],
+        )
+    if base.exists():
+        consolidar_registros(base)
+    gerenciada = destino == resolver_campanha(RAIZ, destino.name)
+    novo = encerrar_campanha(RAIZ, destino, motivo=motivo, mover=gerenciada)
+    print(f"Estudo registrado: {novo}", flush=True)
+    return novo
 
 
 def _rodar(args, destino):

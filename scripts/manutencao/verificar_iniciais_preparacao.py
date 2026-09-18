@@ -16,6 +16,7 @@ import tomllib
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 from timetable.experiments.artefatos import carregar_inicial
+from timetable.experiments.catalogo import caminho_output
 from timetable.experiments.construcao import CONSTRUTIVOS
 from timetable.problems.ufes.contexto import montar_contexto
 
@@ -33,7 +34,7 @@ def conferir_dependencias() -> None:
 
 def caminho_absoluto(path: str | Path) -> Path:
     path = Path(path)
-    return path if path.is_absolute() else RAIZ / path
+    return caminho_output(path if path.is_absolute() else RAIZ / path)
 
 
 def validar_inicial(inicial: Path, instancia: Path) -> float:

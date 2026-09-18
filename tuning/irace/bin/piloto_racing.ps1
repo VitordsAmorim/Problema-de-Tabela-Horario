@@ -83,6 +83,9 @@ $Raiz = (Resolve-Path (Join-Path $Aqui "..\..\..")).Path
 Set-Location $Raiz
 
 if ($Saida -and $Preservar) { throw 'Escolha -Saida ou -Preservar.' }
+if ($Preservar) {
+    throw '-Preservar é legado. Este racing é sintético: use -Saida explícita ou o teste substituível padrão.'
+}
 if (-not $Saida -and -not $Preservar) {
     $json = ($PSBoundParameters | ConvertTo-Json -Compress).Replace("'", "''")
     $script = $MyInvocation.MyCommand.Path.Replace("'", "''")
@@ -120,10 +123,7 @@ $Rscript = Resolve-Rscript
 Write-Host ">> Rscript: $Rscript"
 
 $carimbo = Get-Date -Format "yyyyMMdd_HHmmss"
-if ($Preservar) {
-    if ($Preservar -notmatch '^[A-Za-z0-9][A-Za-z0-9_.-]*$') { throw 'Nome inválido.' }
-    $Base = "outputs/pilotos/$Preservar"
-} else { $Base = $Saida }
+$Base = $Saida
 if (Test-Path -LiteralPath $Base) { throw "Destino já existe: $Base" }
 New-Item -ItemType Directory -Path $Base | Out-Null
 $Base = $Base -replace '\\', '/'

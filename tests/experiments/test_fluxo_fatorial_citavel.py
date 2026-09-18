@@ -1,7 +1,6 @@
 """Duas rodadas reais, com uma única inicial congelada fora de fontes/."""
 
 from argparse import Namespace
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -10,6 +9,7 @@ import sys
 from scripts.experimentos import sensibilidade_operadores as estudo
 from timetable.experiments.config_io import carregar_config_experimento
 from timetable.experiments.fechamento import validar
+from timetable.experiments.registros import ler_registro
 from tests.conftest import RAIZ
 
 
@@ -36,6 +36,6 @@ def test_fatorial_congelado_executa_e_fecha_com_construtivos_unificados(tmp_path
     registros = list((destino / 'outputs/execucoes/toy_UFES').glob('*.json'))
     assert len(registros) == 2
     for path in registros:
-        r = json.loads(path.read_text('utf-8'))
+        r = ler_registro(path)
         assert r['seed_alns'] == 99 and r['construcao']['seed'] == 42
     assert len(validar(destino)) == 2

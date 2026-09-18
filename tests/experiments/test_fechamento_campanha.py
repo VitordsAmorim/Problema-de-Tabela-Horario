@@ -11,6 +11,7 @@ from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.artefatos import escrever_json, sha256_arquivo
 from timetable.experiments.campanha import execucao_campanha
 from timetable.experiments.fechamento import conferir_pacote, fechar_campanha, validar
+from timetable.experiments.registros import consolidar_registros, ler_registro
 from timetable.experiments.runner import ExperimentConfig, run_instance
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -57,11 +58,22 @@ def rodada(pasta):
     return pasta / "outputs/execucoes/toy_UFES/teste.json"
 
 
+def test_fecha_campanha_movida_sem_colidir_problema_algoritmo(campanha):
+    raiz, antiga = campanha
+    nova = raiz / "outputs/completas/ufes/alns/toy_fechamento"
+    nova.parent.mkdir(parents=True)
+    antiga.rename(nova)
+    pacote, resumo = fechar_campanha(antiga, raiz=raiz)
+    assert pacote.name == "ufes__alns__toy_fechamento.zip"
+    assert resumo.parent.name == "ufes__alns__toy_fechamento"
+    assert conferir_pacote(pacote)["rodadas"] == 1
+
+
 @pytest.fixture
 def piloto(campanha):
     raiz, pasta = campanha
     m = json.loads((pasta / "manifesto.json").read_text(encoding="utf-8"))
-    r = json.loads(rodada(pasta).read_text(encoding="utf-8"))
+    r = ler_registro(rodada(pasta))
     r["run_id"] = "referencia_seed42"
     path = rodada(pasta).with_name("referencia_seed42.json")
     rodada(pasta).rename(path)
@@ -104,7 +116,8 @@ def test_piloto_com_worker_ativo_nao_pode_ser_arquivado(piloto):
 
 
 def editar(path, func):
-    r = json.loads(path.read_text(encoding="utf-8"))
+    from timetable.experiments.fechamento import ler
+    r = ler(path)
     func(r)
     escrever_json(path, r)
 
@@ -181,6 +194,23 @@ def test_recupera_resumo_ausente_sem_recriar_pacote(campanha):
     fechar_campanha(pasta, raiz=raiz)
     assert resumo.read_bytes() == dados
     assert sha256_arquivo(pacote) == sha
+
+
+def test_fecha_colecao_consolidada_reavaliando_fontes_congeladas(campanha):
+    raiz, pasta = campanha
+    consolidar_registros(pasta / "outputs/execucoes")
+    ponteiro = rodada(pasta).read_bytes()
+    assert json.loads(ponteiro)["tipo"] == "referencia_execucao"
+    assert len(validar(pasta)) == 1
+    pacote, resumo = fechar_campanha(pasta, raiz=raiz)
+    original = resumo.read_bytes()
+    with ZipFile(pacote) as arquivo:
+        assert arquivo.read("outputs/execucoes/toy_UFES/teste.json") == ponteiro
+        assert "outputs/execucoes/registros.jsonl.gz" in arquivo.namelist()
+        assert arquivo.read("_acervo/resumo.csv") == original
+    resumo.unlink()
+    fechar_campanha(pasta, raiz=raiz)
+    assert resumo.read_bytes() == original
 
 
 def test_pacote_adulterado_e_recusado(campanha):

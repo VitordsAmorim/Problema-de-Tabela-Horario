@@ -10,6 +10,7 @@ from tests.solver.test_solver_interface import rodar
 from tests.experiments.test_pipeline_e2e import preparada
 from timetable.problems.ufes.solution.solucao import Solucao
 from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.experiments.registros import ler_registro
 
 
 def interromper(**kwargs):
@@ -65,8 +66,12 @@ def test_runner_salva_registro_interrompido(preparada, monkeypatch):
     monkeypatch.setattr(modulo, "_aplicar_repair", interromper)
     resultado = run_instance(**base, config=ExperimentConfig())
     (arquivo,) = (raiz / "outputs" / "execucoes").rglob("*.json")
-    salvo = json.loads(arquivo.read_text(encoding="utf-8"))
-    assert salvo == json.loads(json.dumps(resultado))
+    salvo = ler_registro(arquivo, detalhar=True)
+    esperado = json.loads(json.dumps(resultado))
+    for campo in ("antes", "depois", "comparacao", "construcao", "configuracao",
+                  "parametros_alns", "orcamento", "tempos_s", "seed_alns"):
+        assert salvo[campo] == esperado[campo]
+    assert salvo["alns"]["metricas_trajetoria"]["checkpoints"] == 0
     assert salvo["execucao_status"] == "interrompida"
     assert salvo["orcamento"]["motivo_parada"] == "interrupcao"
     assert salvo["status"] == "admissivel"

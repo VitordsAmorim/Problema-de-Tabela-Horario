@@ -49,6 +49,7 @@ acontecer o irace elimina a configuracao no racing em vez de quebrar.
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
 import os
 import random
 import sys
@@ -398,7 +399,7 @@ def main(argv: list[str]) -> int:
     from timetable.experiments.construcao import caminho_inicial
     from timetable.experiments.artefatos import carregar_inicial
     inicial = caminho_inicial(_RAIZ, caminho, args.dir_construtivos)
-    sol, _ = carregar_inicial(inicial, caminho, ctx,
+    sol, inicial_dados = carregar_inicial(inicial, caminho, ctx,
                              seed_esperada=protocolo.get("seed_construcao"),
                              manifesto_obrigatorio=exigir_manifesto)
     # Mesma construção congelada para todas as configurações e sementes.
@@ -433,6 +434,38 @@ def main(argv: list[str]) -> int:
     nao_alocadas = len(ctx.aulas) - res.solucao_best.total_alocadas()
     custo = _custo(res.avaliacao_best, nao_alocadas)
     tempo = time.perf_counter() - t0
+
+    # Persistência ocorre depois da busca e da medição histórica de tempo.
+    # O custo, o RNG e o critério de seleção do racing permanecem os mesmos.
+    if os.environ.get("TT_IRACE_CAPTURAR_RESULTADOS") == "1":
+        from timetable.experiments.artefatos import sha256_arquivo
+        from timetable.experiments.irace_resultados import registrar_avaliacao
+        from timetable.utils.solution_serializer import serializar_solucao
+
+        aval = ctx.avaliador.avaliar(res.solucao_best)
+        if (aval.hard_ok != res.avaliacao_best.hard_ok
+                or aval.soft_custos != res.avaliacao_best.soft_custos
+                or aval.objetivo != res.avaliacao_best.objetivo):
+            raise ValueError("A validação completa diverge da avaliação retornada pelo ALNS.")
+        orcamento_completo = args.iters is None or int(res.iteracoes) == args.iters
+        factivel = bool(aval.hard_ok and nao_alocadas == 0)
+        registrar_avaliacao(
+            Path(os.environ["TT_IRACE_EXECDIR"]),
+            {"versao": 1, "config_id": args.config_id, "instance_id": args.instance_id,
+             "instancia": args.instance, "instancia_sha256": sha256_arquivo(caminho),
+             "seed_alns": args.seed, "inicial_sha256": sha256_arquivo(inicial),
+             "seed_construcao": inicial_dados["seed_construcao"],
+             "custo_irace": custo, "fo": float(aval.objetivo),
+             "soft_custos": aval.soft_custos, "soft_penalidades": aval.soft_penalidades,
+             "hard_ok": bool(aval.hard_ok), "nao_alocadas": nao_alocadas,
+             "factivel": factivel, "elegivel": factivel and orcamento_completo,
+             "iteracoes_previstas": args.iters, "iteracoes_executadas": int(res.iteracoes),
+             "teto_tempo_s": params.get("tempo_max_s"), "tempo_s": tempo,
+             "orcamento_completo": orcamento_completo,
+             "motivo_termino": ("iteracoes" if args.iters and orcamento_completo else
+                                "teto_tempo" if args.iters else "protocolo_tempo")},
+            params, serializar_solucao(res.solucao_best, aulas=ctx.aulas), asdict(aval),
+        )
 
     # Linha unica consumida pelo irace: "<custo> <tempo>"
     print(f"{custo:.6f} {tempo:.3f}")

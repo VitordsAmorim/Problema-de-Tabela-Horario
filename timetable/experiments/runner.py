@@ -15,11 +15,12 @@ from timetable.experiments.artefatos import (
     VERSAO_FORMATO,
     carregar_inicial,
     comparar_estados,
-    escrever_json,
     estado_solucao,
     sha256_arquivo,
 )
 from timetable.experiments.construcao import caminho_inicial, preparar_construtivos
+from timetable.experiments.catalogo import caminho_output
+from timetable.experiments.registros import salvar_registro
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.solver.base import SOLVERS
 from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
@@ -41,6 +42,7 @@ class ExperimentConfig:
     seed_construcao_esperada: int | None = None
     inicial_sha256_esperado: str | None = None
     manifesto_iniciais_obrigatorio: bool = False
+    perfil_armazenamento: str = "compacto"
 
 
 def run_instance(
@@ -50,6 +52,9 @@ def run_instance(
         raise ValueError("Produção utiliza apenas a variante periodos_vagos.")
     if config.etapa not in ("construir", "alns"):
         raise ValueError("Etapa deve ser construir ou alns.")
+    if (Path(raiz).resolve() == Path(__file__).resolve().parents[2]
+            and config.etapa == "alns" and not config.diretorio_resultados):
+        raise ValueError("Informe diretorio_resultados em uma área gerenciada de teste/campanha.")
     inicio = time.perf_counter()
     print(
         f"[{Path(caminho_instancia).stem}] etapa={config.etapa} seed={seed_utilizada}",
@@ -59,7 +64,7 @@ def run_instance(
     ctx = montar_contexto(caminho_instancia, variante_janelas="periodos_vagos",
                            perfil_pesos=config.perfil_pesos)
     inicial = (
-        Path(config.solucao_inicial)
+        caminho_output(config.solucao_inicial)
         if config.solucao_inicial
         else caminho_inicial(raiz, caminho_instancia, config.dir_construtivos)
     )
@@ -108,11 +113,7 @@ def run_instance(
     if not re.fullmatch(r"[\w.-]+", run_id):
         raise ValueError("run_id inválido")
     pasta_resultados = (Path(config.diretorio_resultados) if config.diretorio_resultados
-                        else Path(raiz) / (
-                            "outputs/results/execucoes"
-                            if Path(raiz).resolve() == Path(__file__).resolve().parents[2]
-                            else "outputs/execucoes"
-                        ))
+                        else Path(raiz) / "outputs/execucoes")
     destino = pasta_resultados / Path(caminho_instancia).stem / (run_id + ".json")
     if destino.exists():
         raise FileExistsError(f"Registro já existe, use outro run_id: {destino}")
@@ -212,7 +213,7 @@ def run_instance(
             "operadores": [asdict(x) for x in bruto.estatisticas_operadores],
         },
     }
-    escrever_json(destino, payload, exclusivo=True)
+    salvar_registro(destino, payload, perfil=config.perfil_armazenamento)
     c = payload["comparacao"]
     print(
         f"ALNS: FO {c['fo_antes']:.4f} -> {c['fo_depois']:.4f} | "

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import os
+import platform
 import random
 import time
 from datetime import datetime, timezone
 from pathlib import Path
 
 from timetable.experiments.artefatos import (
-    VERSAO_FORMATO,
     assinatura_modelo,
     escrever_json,
     estado_solucao,
@@ -21,7 +22,9 @@ CONSTRUTIVOS = ("guloso_restricao_mrv_lcv", "aleatorio", "fo_gulosa_cpp", "fo_el
 
 
 def caminho_inicial(raiz, instancia, diretorio=None):
-    return (
+    from timetable.experiments.catalogo import caminho_output
+
+    return caminho_output(
         Path(diretorio or Path(raiz) / "outputs" / "construtivos")
         / Path(instancia).stem
         / "melhor.json"
@@ -83,20 +86,25 @@ def preparar_construtivos(
     )
     payload = {
         "tipo": "melhor_construtivo",
-        "versao": VERSAO_FORMATO,
+        "versao": 2,
         "criado_em": datetime.now(timezone.utc).isoformat(),
         "instancia": str(Path(instancia).resolve()),
         "instancia_sha256": sha256_arquivo(instancia),
         "modelo_sha256": assinatura_modelo(),
         "seed_construcao": seed,
+        "python": platform.python_version(),
+        "pythonhashseed": os.environ.get("PYTHONHASHSEED"),
         "elite": elite,
         "explosao": explosao,
         "variante_janelas": ctx.avaliador.variante_janelas,
         "pesos_soft": ctx.pesos_soft,
         "perfil_pesos": ctx.perfil_pesos,
         "construtivo_escolhido": melhor_nome,
-        "resultados_construtivos": resultados,
+        "resultados_construtivos": {
+            nome: {k: v for k, v in avaliacao.items() if k != "soft_detalhes"}
+            for nome, avaliacao in resultados.items()
+        },
         "melhor": estados[melhor_nome],
     }
-    escrever_json(destino, payload, exclusivo=exclusivo)
+    escrever_json(destino, payload, exclusivo=exclusivo, compacto=True)
     return payload

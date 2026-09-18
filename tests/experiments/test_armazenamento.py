@@ -2,14 +2,15 @@ from pathlib import Path
 
 import pytest
 
-from timetable.experiments.armazenamento import area_preservada, area_teste
+from timetable.experiments.armazenamento import area_preservada, area_teste, caminho_teste
+from timetable.experiments.catalogo import resolver_campanha
 
 
 def test_repeticoes_substituem_sem_acumular(tmp_path):
     for i in range(4):
         with area_teste(tmp_path, "alns") as pasta:
             (pasta / f"resultado_{i}.txt").write_text(str(i))
-    base = tmp_path / "outputs/testes/alns"
+    base = caminho_teste(tmp_path, "alns")
     assert sorted(p.name for p in base.iterdir()) == ["atual", "politica.json"]
     assert sorted(p.name for p in (base / "atual").iterdir()) == [
         "estado.json", "resultado_3.txt"
@@ -24,7 +25,7 @@ def test_falha_preserva_sucesso_e_so_ultima_falha(tmp_path):
             with area_teste(tmp_path, "alns") as pasta:
                 (pasta / f"falha_{i}").touch()
                 raise RuntimeError("falha simulada")
-    base = tmp_path / "outputs/testes/alns"
+    base = caminho_teste(tmp_path, "alns")
     assert (base / "atual/grade.json").read_bytes() == b"original"
     assert not (base / "falha/falha_0").exists()
     assert (base / "falha/falha_1").exists()
@@ -39,7 +40,7 @@ def test_concorrencia_na_mesma_area_e_recusada(tmp_path):
 
 
 def test_pasta_sem_marcador_nao_e_alterada(tmp_path):
-    pasta = tmp_path / "outputs/testes/alns"
+    pasta = caminho_teste(tmp_path, "alns")
     pasta.mkdir(parents=True)
     (pasta / "importante").write_text("preservar")
     with pytest.raises(ValueError, match="sem identificação"):
@@ -54,7 +55,9 @@ def test_campanha_nunca_e_sobrescrita(tmp_path):
     with pytest.raises(FileExistsError):
         with area_preservada(tmp_path, "irace_01"):
             pass
-    assert (pasta / "resultado.json").read_bytes() == b"preservado"
+    final = resolver_campanha(tmp_path, "irace_01")
+    assert final.parent.parent.parent.name == "parciais"
+    assert (final / "resultado.json").read_bytes() == b"preservado"
 
 
 def test_bloqueio_transitorio_windows_e_retentado(tmp_path, monkeypatch):
@@ -76,7 +79,7 @@ def test_bloqueio_transitorio_windows_e_retentado(tmp_path, monkeypatch):
     with area_teste(tmp_path, "alns") as pasta:
         (pasta / "resultado").touch()
     assert chamadas
-    assert (tmp_path / "outputs/testes/alns/atual/resultado").exists()
+    assert (caminho_teste(tmp_path, "alns") / "atual/resultado").exists()
 
 
 def test_falha_na_promocao_restaura_ultima_saida(tmp_path, monkeypatch):
@@ -93,7 +96,7 @@ def test_falha_na_promocao_restaura_ultima_saida(tmp_path, monkeypatch):
     with pytest.raises(OSError, match="publicação"):
         with area_teste(tmp_path, "alns") as pasta:
             (pasta / "resultado").write_text("novo")
-    base = tmp_path / "outputs/testes/alns"
+    base = caminho_teste(tmp_path, "alns")
     assert (base / "atual/resultado").read_text() == "original"
     assert not (base / "em_uso.lock").exists()
 
@@ -113,11 +116,11 @@ def test_cli_reutiliza_resultado_e_preserva_registro_nomeado(tmp_path, monkeypat
     base = [str(INSTANCIA_TOY), "--seed", "42"]
     cli.main([*base, "--etapa", "construir"])
     cli.main([*base, "--etapa", "alns", "--iters", "3"])
-    destino = tmp_path / "outputs/testes/alns/atual/resultados/toy_UFES/ultimo.json"
+    destino = caminho_teste(tmp_path, "alns") / "atual/resultados/toy_UFES/ultimo.json"
     assert destino.exists()
     cli.main([*base, "--etapa", "alns", "--iters", "3"])
-    assert len(list((tmp_path / "outputs/testes/alns").rglob("ultimo.json"))) == 1
-    inicial = tmp_path / "outputs/testes/construtivo/atual/iniciais/toy_UFES/melhor.json"
+    assert len(list(caminho_teste(tmp_path, "alns").rglob("ultimo.json"))) == 1
+    inicial = caminho_teste(tmp_path, "construtivo") / "atual/iniciais/toy_UFES/melhor.json"
     cli.main([*base, "--etapa", "alns", "--iters", "3", "--preservar", "avaliacao",
               "--solucao-inicial", str(inicial)])
     with pytest.raises(FileExistsError):

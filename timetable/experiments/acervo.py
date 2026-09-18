@@ -155,10 +155,10 @@ def main() -> int:
                 restaurar(args.pacote, args.destino)
                 print(f"Restauração conferida: {args.destino}")
             else:
-                from timetable.experiments.armazenamento import area_teste
+                from timetable.experiments.armazenamento import area_teste, caminho_teste
                 with area_teste(RAIZ, "restauracao") as destino:
                     restaurar(args.pacote, destino / "pacote")
-                print(f"Restauração conferida: {RAIZ / 'outputs/testes/restauracao/atual/pacote'}")
+                print(f"Restauração conferida: {caminho_teste(RAIZ, 'restauracao') / 'atual/pacote'}")
         elif args.acao == "publicar":
             print(publicar(args.pacote, args.arquivos))
         else:
