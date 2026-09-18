@@ -17,6 +17,8 @@ Executar a partir da raiz, usando `.venv/Scripts/python.exe`.
 | Verificar documentação | `manutencao/verificar_consistencia_docs.py` | [Documentação](../docs/README.md) |
 | Executar sintonia | `../tuning/irace/bin/run_irace.ps1` | [Experimentos](../docs/EXPERIMENTOS.md) |
 | Fechar ou transferir resultados | `manutencao/fechar_campanha.py`, `manutencao/acervo.py` | [Acervo](../docs/ACERVO_RESULTADOS.md) |
+| Localizar campanhas e reconstruir índice | `manutencao/organizar_outputs.py --indice` | [Outputs](../outputs/README.md) |
+| Ler registros V1/V2 sem nova busca | `analises/consultar_resultado.py REGISTRO` | [Formato compacto](../docs/OUTPUTS_COMPACTOS.md) |
 
 `teste_rapido.py` e `validar_fluxo_acervo.py` na raiz desta pasta são entradas
 de compatibilidade; encaminham aos executores em `manutencao/`.
@@ -38,3 +40,37 @@ modelo UFES e exporta a tabela, sem iniciar uma busca.
 
 Geradores em `dados/` reescrevem instâncias e derivados; validadores conferem os
 arquivos existentes. Não executar geradores como teste de sanidade durante uma campanha.
+
+## Horários das melhores execuções do irace
+
+`analises/gerar_horarios_irace.py` lê os `irace.Rdata` de uma campanha concluída,
+seleciona o menor custo observado **por instância de treino** e exporta o layout
+tradicional: salas com capacidade, aulas com número de alunos, professores e
+currículos, com cores por disciplina. Usa Python/openpyxl/pandas já presentes no
+lock e `Rscript` para ler Rdata. Não depende de Node nem do runtime do Codex.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/analises/gerar_horarios_irace.py `
+    outputs/completas/ufes/alns/irace_final_vix_01 `
+    --saida outputs/completas/ufes/alns/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/02_horarios_e_restricoes.xlsx `
+    --sobrescrever
+```
+
+Se R não estiver no PATH, informar `--rscript "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"`.
+Para um relatório novo, usar outro destino e omitir `--sobrescrever`.
+O modo de atualização exige as mesmas alocações e componentes da FO, conserva as
+demais abas e guarda uma cópia anterior em `evidencias/historico/`. Relatórios novos
+incluem resumo da FO, alocações e análise detalhada por instância.
+
+O comando confere fontes, iniciais e Rdata por SHA-256. Campanhas novas exportam a grade
+original capturada, sem executar o solver. Em campanhas antigas, reutiliza as reproduções
+compatíveis de `evidencias/reproducao_<instancia>.json`, reavaliando-as com o código
+congelado. Se ausentes, executa uma reprodução por instância, com orçamento e
+semente históricos, no Python exigido pela campanha; não executa novo racing nem
+reconstrói iniciais. Recusa custo divergente, incompletude e violação dura.
+A procedência e hashes do Excel/gerador ficam em `evidencias/exportacao_horarios.json`.
+
+Empates usam rodada, ID da configuração, semente e par em ordem crescente. O menor
+custo individual não identifica a configuração com melhor média. Grades originais
+não armazenadas pelo target-runner não podem ser recuperadas a partir do custo:
+o arquivo identifica explicitamente as reproduções. A campanha congelada não muda.

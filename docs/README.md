@@ -12,6 +12,7 @@ foram produzidos; seus caminhos e resultados não são instruções para a vers�
 | Entender o modelo, os construtivos e o ALNS | [Modelo e algoritmo](MODELO_E_ALGORITMO.md) |
 | Entender os parâmetros e justificar seus intervalos | [Espaço de busca](espaco_de_busca.md) |
 | Preparar pilotos, irace e avaliação científica | [Experimentos](EXPERIMENTOS.md) |
+| Entender retenção, formato V2 e migração dos outputs | [Outputs compactos](OUTPUTS_COMPACTOS.md) |
 | Salvar, exportar, fechar, copiar ou localizar resultados antigos | [Acervo](ACERVO_RESULTADOS.md) |
 | Consultar premissas institucionais e a comparação com a UFES | [Dados e referências](DADOS_E_REFERENCIAS.md) |
 | Encontrar a bibliografia local | [Referências bibliográficas](referencias/README.md) |
@@ -37,7 +38,8 @@ foram produzidos; seus caminhos e resultados não são instruções para a vers�
 Atualizar o guia do assunto quando o comportamento mudar, conferindo os comandos contra o código.
 Não abrir outro relatório datado para repetir a orientação operacional. Medições precisam de
 data, parâmetros e procedência; resultados experimentais ficam nos manifestos e pacotes em
-`outputs`, com os resumos selecionados em `outputs/results`.
+`outputs`, classificados em completas/parciais/em_andamento; consulte `outputs/indice.csv`.
+`outputs/results` permanece compatível com publicações explícitas de pacotes antigos.
 
 Fontes de verdade: `config/ufes/pesos_soft.toml` para pesos, `config/ufes/experimento.toml` para execução,
 `tuning/irace/scenarios/alns_reativo_740/` para sintonia e os manifestos para cada experimento.

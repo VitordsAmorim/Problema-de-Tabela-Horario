@@ -1,18 +1,40 @@
 # Resultados descartáveis e citáveis
 
-Guia operacional revisado em 17/09/2026. O formato dos JSONs canônicos da construção e do ALNS
-permanece inalterado. Manifestos de campanha e de publicação são arquivos separados.
+Guia operacional revisado em 17/09/2026. Novas construções e execuções ALNS usam formato
+compacto V2; os JSONs históricos permanecem intocados. Manifestos continuam separados.
+Consulte [formato e retenção](OUTPUTS_COMPACTOS.md) e a [árvore de outputs](../outputs/README.md).
 As seções de limpeza datadas abaixo preservam os resultados de cada etapa, inclusive
 falhas posteriormente resolvidas. O estado ao fechar a reorganização está em
 [Migração UFES](MIGRACAO_UFES.md): 654 testes aprovados, sem falhas ou skips.
 
 ## Política
 
+Limpeza adicional autorizada e realizada em 17/09/2026: removidas definitivamente
+`outputs/campanhas/ensaio_irace_750/`,
+`outputs/campanhas/irace_oficial_2400_20260914_114827/` e
+`outputs/campanhas/teste_irace_toy_20260917_151523/`.
+Na mesma data, por decisão do autor, foram removidas integralmente as áreas locais
+`outputs/testes/` e `outputs/pilotos/`. Elas não estavam rastreadas no Git nem foram
+fechadas em `outputs/arquivo/`; novos testes e pilotos devem ser executados novamente.
+O `dados.json` editorial versionado conserva os números e hashes usados naquela edição
+do artigo. O gerador pode recriar tabelas e figuras desse snapshot, mas informa esse
+modo e não declara nova conferência das fontes científicas removidas.
+
+A análise derivada de `irace_final_vix_01` fica em
+`outputs/completas/ufes/alns/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/`: dois Excel, leitura estatística
+resumida e subpasta de evidências. É local e ignorada pelo Git. Contém 23.981 custos
+de treino extraídos dos dez Rdata, 50 elites e duas grades reproduzidas com as
+fontes congeladas. Não há resultados de teste em 2024/1 nesta campanha.
+As grades reproduzidas conferiram FO 1.290 (ALG) e 130 (VIX), 740 iterações,
+94 e 65 aulas alocadas e validação dura completa. A campanha não guardou as grades
+históricas; igualdade de FO não comprova identidade da solução.
+
 | Finalidade | Local e retenção |
 |---|---|
-| Testar e depurar | `outputs/testes/<categoria>/atual/`; substituição somente ao concluir. Falhas ficam no slot gerenciado, sem acumular versões. |
-| Piloto relevante | `outputs/pilotos/<nome>/`; preservado e fechável quando compatível com o plano de parâmetros. |
-| Campanha científica | `outputs/campanhas/<nome>/`; fontes e iniciais compartilhados, rodadas separadas. Não sobrescrever. |
+| Testar e depurar | `outputs/testes/<problema>/<algoritmo>/<finalidade>/atual/`; última conclusão e uma falha. |
+| Execução ativa | `outputs/em_andamento/<problema>/<algoritmo>/<nome>/`; plano anterior à execução. |
+| Estudo parcial relevante | `outputs/parciais/<problema>/<algoritmo>/<nome>/`; preservado com propósito/motivo. |
+| Protocolo completo | `outputs/completas/<problema>/<algoritmo>/<nome>/`; matriz cumprida e validada. |
 | Experimento fechado | `outputs/arquivo/<nome>.zip`; conteúdo completo verificável e restaurável. |
 | Consulta e publicação | `outputs/results/<nome>/`: resumo, origem com hash do pacote e arquivos explicitamente selecionados. |
 
@@ -31,10 +53,10 @@ iniciais; o fechamento não substitui a reavaliação científica das configura�
 ## Fechar, conferir e restaurar
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/pilotos/piloto_atual
-.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/campanhas/irace_final_01 `
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/completas/ufes/alns/piloto_atual
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/completas/ufes/alns/irace_final_01 `
     --rscript "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
-.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/arquivo/irace_final_01.zip --conferir
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/arquivo/ufes__alns__irace_final_01.zip --conferir
 ```
 
 O fechamento valida o plano e todas as rodadas. Para pilotos, confere fontes,
@@ -45,6 +67,11 @@ O CSV informa avaliações efetivas e avisos de orçamento para análise posteri
 O ZIP inclui logs e evidências; `fontes/` não é duplicado quando já consta em
 `fontes.zip`. Pilotos antigos sem esse ZIP conservam a árvore dentro do pacote.
 
+Na hierarquia nova, os pacotes e publicações usam `problema__algoritmo__nome`, evitando
+colisões entre estudos UFES/ITC ou algoritmos distintos. Pacotes legados mantêm seus nomes.
+Esse fechamento científico atende estudos, fatoriais, pilotos e irace; o manifesto compacto
+da CLI é um registro preservado separado, não um plano de estudo aceito por esse fechador.
+
 Pilotos/irace interrompidos podem ser arquivados explicitamente com
 `--interrompida "motivo da interrupção"`. O resumo mantém tarefas ausentes e
 incompletas; o pacote fica marcado como interrompido. Experimentos ativos são
@@ -53,10 +80,10 @@ compatível e continua exigindo completude.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/manutencao/acervo.py restaurar `
-    outputs/arquivo/piloto_atual.zip
+    outputs/arquivo/ufes__alns__piloto_atual.zip
 ```
 
-Sem destino, usa `outputs/testes/restauracao/atual/pacote`, substituível. Um destino
+Sem destino, usa `outputs/testes/ufes/alns/diagnostico/atual/pacote`, substituível. Um destino
 explícito precisa ser uma pasta nova, sem sobrescrever uma campanha existente.
 A restauração confere os arquivos originais e reconstrói `fontes/` quando
 necessário. Não executa o conteúdo. Caminhos absolutos antigos nos JSONs continuam
@@ -71,7 +98,7 @@ Não mover campanhas ainda usadas por análises ou outras execuções.
 ```powershell
 # Lê a última rodada salva; não executa ALNS. Saída substituível.
 .\.venv\Scripts\python.exe scripts/analises/reexportar_resultado.py `
-    outputs/testes/alns/atual/resultados/toy_UFES/ultimo.json --formatos excel csv
+    outputs/testes/ufes/alns/sanidade/atual/resultados/toy_UFES/ultimo.json --formatos excel csv
 ```
 
 `--saida PASTA_NOVA` preserva explicitamente os derivados. `--instancia CAMINHO`
@@ -83,12 +110,11 @@ diretamente das estatísticas salvas. `origem.json` vincula cada exportação ao
 Na comparação UFES, `--diagnosticos` habilita PNGs e inspeções. Sem essa opção,
 o programa gera JSON da comparação e Excel, sem prévias tabulares.
 A planilha é conferida independentemente das prévias. O destino padrão passou a
-`outputs/testes/comparacao_ufes/atual/`; `--saida arquivo.xlsx` é explícito e não
+`outputs/testes/ufes/alns/diagnostico/atual/`; `--saida arquivo.xlsx` é explícito e não
 sobrescreve arquivos existentes. Registros históricos incompatíveis com o modelo
 atual continuam recusados, sem reconstrução implícita.
 
-`piloto_racing.ps1` usa uma área substituível por padrão; `-Preservar NOME` ou
-`-Saida PASTA_NOVA` preserva o ensaio. O manifesto identifica que o runner é
+`piloto_racing.ps1` usa uma área substituível por padrão; `-Saida PASTA_NOVA` preserva explicitamente o ensaio. O manifesto identifica que o runner é
 sintético: não é evidência de qualidade do ALNS. Este tipo não é confundido com
 o piloto de parâmetros no fechamento científico.
 
@@ -98,7 +124,7 @@ O fechamento gera `resumo.csv`, `origem.json` com hash do ZIP e atualiza
 `outputs/results/indice_acervo.json`. Para selecionar um arquivo que já está no pacote:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/manutencao/acervo.py publicar outputs/arquivo/irace_final_01.zip `
+.\.venv\Scripts\python.exe scripts/manutencao/acervo.py publicar outputs/arquivo/ufes__alns__irace_final_01.zip `
     --arquivos rodada_01/configuracao_tuned.toml
 .\.venv\Scripts\python.exe scripts/manutencao/acervo.py indexar
 ```
@@ -112,7 +138,7 @@ todos os PNGs, planilhas ou JSONs de diagnóstico a resultados publicados.
 ## Git, cópia independente e retenção
 
 As regras de ignore seguem categorias, com uma exceção explícita para as iniciais de
-produção em `outputs/campanhas/iniciais_producao_20260909/construtivos/`: seus cinco
+produção em `outputs/iniciais/ufes/iniciais_producao_20260909/construtivos/`: seus cinco
 `melhor.json` e o manifesto permanecem versionados. As cópias de construtivos e manifestos
 de outras campanhas/pilotos ficam ignoradas, preservadas localmente e em pacotes completos
 verificados, salvo a exceção nominal VIX descrita abaixo. Uma nova campanha não exige
@@ -128,7 +154,7 @@ pacote preservado mantém o experimento local, agora ignorado pelo Git.
 Nenhum histórico Git é reescrito; excluir arquivos atuais não reduz os commits anteriores. Os bytes dos resultados selecionados
 são preservados por `.gitattributes` para manter os hashes entre máquinas.
 
-Exceção autorizada em 17/09/2026: `outputs/campanhas/irace_final_vix_01/` pode entrar
+Exceção autorizada em 17/09/2026: `outputs/completas/ufes/alns/irace_final_vix_01/` pode entrar
 integralmente no Git por sua relevância experimental. A transferência para o Brisingr
 preservou os 209 arquivos por SHA-256. A validação conferiu fontes, iniciais e os dez
 Rdata: sementes 1001 a 1010, 23.981 avaliações somadas dos resumos e zero avisos de
@@ -147,9 +173,9 @@ por isso transferir pacotes fechados e conferir seu hash.
 ```powershell
 # Substitua o destino por uma pasta sua, sincronizada ou em outro dispositivo.
 .\.venv\Scripts\python.exe scripts/manutencao/acervo.py copiar `
-    outputs/arquivo/piloto_atual.zip "D:/AcervoMestrado"
+    outputs/arquivo/ufes__alns__piloto_atual.zip "D:/AcervoMestrado"
 .\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py `
-    "D:/AcervoMestrado/piloto_atual.zip" --conferir
+    "D:/AcervoMestrado/ufes__alns__piloto_atual.zip" --conferir
 ```
 
 O comando confere origem e destino e recusa um pacote diferente com o mesmo nome.
@@ -163,8 +189,8 @@ O projeto não elimina evidências científicas automaticamente por idade ou tam
 
 ## Testes rápidos e iniciais
 
-Construção descartável: `outputs/testes/construtivo/atual/iniciais/<instancia>/melhor.json`.
-Construção citável: `outputs/campanhas/<nome>/construtivos/<instancia>/melhor.json`, com manifesto.
+Construção descartável: `outputs/testes/ufes/construtivo/sanidade/atual/iniciais/<instancia>/melhor.json`.
+Construção citável: `outputs/completas/ufes/construtivo/<nome>/construtivos/<instancia>/melhor.json`.
 Para gerar uma construção citável individual, usar CLI `--etapa construir --preservar NOME`.
 `--dir-construtivos` é destino explícito e recusa iniciais existentes. A duração da execução
 não determina se o resultado é descartável ou citável.
@@ -175,8 +201,9 @@ estão versionados no Git; cerca de 1,61 MiB para os cinco `melhor.json`. Tempos
 arquivos regenerados diferentes: copiar os bytes existentes é preferível para reproduzir campanhas.
 `--seed-construcao` confere a semente esperada da inicial; não muda a semente do ALNS.
 
-Um `--preservar` da CLI guarda registro e inicial, mas não faz o congelamento completo dos
-scripts científicos. O modo descartável não reduz sozinho o orçamento do solver.
+Um `--preservar` da CLI guarda plano, registro, inicial, fontes comprimidas e ambiente.
+Isso documenta somente a matriz solicitada, não executa dez sementes automaticamente.
+O modo descartável não reduz sozinho o orçamento do solver.
 Para testes de programas que aceitam saída configurável:
 
 ```powershell
@@ -205,7 +232,7 @@ As iniciais vigentes são as mesmas cinco construções já utilizadas em produ�
 sem recalculá-las, agora em:
 
 ```text
-outputs/campanhas/iniciais_producao_20260909/construtivos/
+outputs/iniciais/ufes/iniciais_producao_20260909/construtivos/
   manifesto.json
   ALG_20232/melhor.json
   ALG_20241/melhor.json
@@ -227,10 +254,10 @@ alterar planos ou substituir fontes congeladas de campanhas antigas.
 
 Cada área de teste possui `politica.json`. O gerenciador recusa pastas preexistentes
 sem essa identificação, nomes que escapem da área, symlinks/junctions e execuções
-simultâneas na mesma categoria. Durante a execução escreve em `em_execucao/`.
+simultâneas no mesmo slot. Durante a execução escreve em `em_execucao/`.
 Ao concluir, promove para `atual/` e remove a versão anterior. Se falhar, mantém
 `atual/` intacta e substitui apenas `falha/`. Portanto, há no máximo uma conclusão
-e uma falha por categoria, sem acúmulo de quarentenas.
+e uma falha por finalidade, sem acúmulo de quarentenas.
 
 Encerramento abrupto do processo pode deixar `em_uso.lock`. Só remover esse arquivo
 depois de confirmar que não existe teste daquela categoria em execução. A próxima

@@ -1,35 +1,69 @@
 # Resultados e áreas de execução
 
-Os resultados anteriores foram arquivados fora do projeto em 12/09/2026,
-com conferência de todos os hashes antes da limpeza. Identidade do pacote e
-procedimentos: [acervo](../docs/ACERVO_RESULTADOS.md).
+A organização distingue problema, algoritmo, propósito e conclusão do protocolo.
+As pastas são criadas sob demanda; BRKGA, CPLEX e ITC ainda não têm solver ativo.
 
-| Categoria | Finalidade |
+```text
+outputs/
+  indice.csv
+  iniciais/ufes/<conjunto>/construtivos/
+  completas/<problema>/<algoritmo>/<campanha>/
+  parciais/<problema>/<algoritmo>/<campanha>/
+  em_andamento/<problema>/<algoritmo>/<campanha>/
+  testes/<problema>/<algoritmo>/<finalidade>/{atual,falha,em_execucao}/
+```
+
+Problemas: `ufes` e `itc2007_cbctt`. Algoritmos previstos: UFES com ALNS, BRKGA e
+CPLEX; ITC com ALNS e BRKGA. Construtivos têm área própria quando executados isoladamente.
+Testes têm somente três finalidades: `sanidade`, `desempenho` e `diagnostico`.
+Um novo rótulo de teste não cria outra coleção permanente.
+
+## O que consultar
+
+| Arquivo | Para que serve |
 |---|---|
-| `testes/` | Último teste concluído e última falha por categoria; substituíveis. |
-| `pilotos/` | Pilotos novos explicitamente preservados. |
-| `campanhas/` | Iniciais compatíveis e campanhas nomeadas com fontes congeladas. |
-| `arquivo/` | Pacotes de campanhas novas, fechados e verificados. |
-| `results/` | Índice e resultados selecionados da nova fase. |
+| `indice.csv` | Catálogo regenerável: caminho, propósito, previstas, concluídas, válidas, tamanho. |
+| `catalogo.json` | Matriz planejada antes das execuções; não é inferida dos arquivos encontrados. |
+| `estado.json` | Progresso e conclusão; factibilidade é registrada separadamente. |
+| `manifesto.json` / `plano.json` | Código, ambiente, entradas, pesos, sementes e protocolo verificáveis. |
+| `resultados.csv` | Resumo de todas as execuções ALNS: FO, componentes, penalidades, orçamento e tempos. |
+| `registros.jsonl.gz` e `_compartilhados/` | Registros compactos e grades finais; não separar ao copiar. |
+| `_melhores/` | Detalhes dos campeões elegíveis de cada grupo comparável. |
+| `derivadas/` | Excel, figuras e análises solicitadas; não gerados a cada execução. |
 
-As pastas são criadas sob demanda. Não é necessário conservar subpastas antigas vazias.
-As cinco iniciais de `campanhas/iniciais_producao_20260909/construtivos/` e o manifesto
-continuam versionados. A data é sua procedência, não uma indicação de incompatibilidade.
-Por autorização do autor, `campanhas/irace_final_vix_01/` também pode ser versionada
-integralmente: dez rodadas, fontes congeladas, iniciais e manifestos. São 209 arquivos
-conferidos por SHA-256 na transferência da VIX. `.gitattributes` impede conversão de
-finais de linha nesse conjunto. Essa exceção não promove suas iniciais ao padrão atual.
-As demais campanhas e pilotos são ignorados pelo Git, mas devem ser preservados
-localmente e nos pacotes completos dos experimentos. Manter também o backup externo
-da campanha VIX; disponibilizá-la no GitHub exige commit e push explícitos.
-Cada campanha mantém seu próprio manifesto, compartilhado entre suas rodadas; ele não
-deve ser apagado nem reescrito para aceitar alterações nas iniciais.
+Um JSON pequeno por execução pode ser apenas um ponteiro para a coleção comprimida.
+Leia com `timetable.experiments.registros.ler_registro` ou
+`scripts/analises/consultar_resultado.py`, não diretamente com `json.loads`.
+O perfil padrão conserva os resultados de todas as sementes e as grades finais mínimas;
+`--perfil-saida diagnostico` da CLI conserva também a trajetória integral.
 
-Uma campanha nomeada pode ser apenas um teste funcional, como o racing curto Toy.
-Seu nome e sua localização não a tornam evidência científica. Identificar protocolo,
-orçamento efetivo, factibilidade e origem antes de usar qualquer resultado.
+No irace, cada tentativa guarda `resultados.jsonl.gz`, configurações deduplicadas e apenas
+a melhor grade original elegível por instância em `melhores/`. Não são grades de todas
+as avaliações do racing. `irace.Rdata` continua preservado. A avaliação final oficial
+mantém a grade de cada execução. Sintonia não equivale à avaliação final.
 
-Entradas institucionais ficam em `data/pacotes_instancias/ufes/`; a referência Toy fica em
-`tests/fixtures/regressao_toy_740/`. Não dependem dos resultados antigos.
-Não copiar o ZIP histórico sobre esta árvore nem usar as tabelas antigas como resultados
-da nova campanha. Preparação e próximos comandos: [experimentos](../docs/EXPERIMENTOS.md).
+## Conclusão e retenção
+
+Completa significa matriz declarada cumprida e validada: um protocolo de dez rodadas
+só termina com as dez válidas. Não significa ótimo, factível nem avaliação final.
+Parciais guardam propósito e motivo; não são apagadas automaticamente. Ensaios de teste
+substituem somente seu slot identificado, conservando a última conclusão e uma falha.
+Logs do gerenciador de testes são limitados a 1 MiB, e fixtures pytest ficam temporárias.
+
+A migração de 17/09/2026 preservou os 486 arquivos originais por SHA-256:
+VIX em `completas/ufes/alns/irace_final_vix_01`; `irace_oficial_2400` em `parciais`;
+iniciais de produção em `iniciais/ufes/iniciais_producao_20260909`; análises VIX em
+`derivadas/`. O inventário está em `migracao_layout_20260917.json`.
+Manifestos, fontes e iniciais antigos não foram convertidos ao formato novo.
+A campanha parcial tem uma rodada encerrada (com seis avisos de orçamento) e outra
+sem encerramento registrado; não contém duas rodadas concluídas.
+
+Somente as iniciais de produção e a campanha VIX nominal continuam autorizadas no Git.
+Os 209 arquivos originais VIX conservam os bytes; derivados continuam ignorados.
+Nenhum commit ou push é feito automaticamente. `arquivo/` e `results/` permanecem
+interfaces de compatibilidade para pacotes ZIP e publicações explicitamente selecionadas,
+não destinos padrão de novas execuções.
+
+Para reconstruir o índice: `python scripts/manutencao/organizar_outputs.py --indice`.
+Detalhes: [acervo](../docs/ACERVO_RESULTADOS.md), [formato](../docs/OUTPUTS_COMPACTOS.md)
+e [execução dos experimentos](../docs/EXPERIMENTOS.md).

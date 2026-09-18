@@ -125,7 +125,7 @@ como tentativa automática de resolver uma falha de hash. `--origem-iniciais` va
 apenas ausentes. O conjunto vigente vem de `[execucao].dir_construtivos` no TOML:
 
 ```text
-outputs/campanhas/iniciais_producao_20260909/construtivos/
+outputs/iniciais/ufes/iniciais_producao_20260909/construtivos/
 ```
 
 | Instância | FO inicial de referência, construção seed 42 |
@@ -152,26 +152,26 @@ if ($LASTEXITCODE -ne 0) { throw "Falha na construção." }
 # Teste ALNS com origem explícita da inicial:
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
     --etapa alns --seed 42 --seed-construcao 42 --iters 740 --tempo-max-s 2400 `
-    --solucao-inicial outputs/testes/construtivo/atual/iniciais/toy_UFES/melhor.json --excel
+    --solucao-inicial outputs/testes/ufes/construtivo/sanidade/atual/iniciais/toy_UFES/melhor.json --excel
 if ($LASTEXITCODE -ne 0) { throw "Falha no ALNS ou na exportação." }
 ```
 
 Sem instância explícita, a CLI usa as cinco do TOML. O ALNS exige inicial salva; nunca a
 reconstrói implicitamente. No modo descartável, procura a inicial de teste antes da padrão.
 `--solucao-inicial` ou `--dir-construtivos` explicita a origem. Uma inicial incompatível causa
-erro, sem fallback silencioso. A construção padrão grava em `outputs/testes/construtivo/atual`.
+erro, sem fallback silencioso. A construção padrão grava em `outputs/testes/ufes/construtivo/sanidade/atual`.
 
 Para preservar uma avaliação e fixar a inicial científica:
 
 ```powershell
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns `
     --seed 99 --iters 740 --preservar avaliacao_toy_01 `
-    --solucao-inicial outputs/campanhas/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json
+    --solucao-inicial outputs/iniciais/ufes/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json
 ```
 
 O nome deve ser novo. `--seed` controla o ALNS; `--seed-construcao` informa a semente esperada
-da inicial, sem construí-la. `--preservar` conserva o registro e a inicial; campanhas científicas
-usam também os executores que congelam os fontes. O TOML padrão tem 740 iterações e teto
+da inicial, sem construí-la. `--preservar` conserva plano, registro, inicial, fontes e ambiente;
+matrizes com várias sementes usam os executores científicos. O TOML padrão tem 740 iterações e teto
 de 1500 s; o protocolo de sintonia tem teto de 2400 s. Não confundir as configurações.
 
 Ctrl+C preserva a incumbente como interrompida e encerra a CLI com código 130.
@@ -197,14 +197,15 @@ toda a trajetória, usando os parâmetros salvos na referência:
 if ($LASTEXITCODE -ne 0) { throw "Falha na regressão Toy." }
 ```
 
-Esse comando grava em `outputs/testes/acervo/atual/`. Para consultar o teste da CLI:
+Esse comando grava em `outputs/testes/ufes/alns/diagnostico/atual/`. Para consultar o teste da CLI:
 
 ```powershell
-$resultadoTeste = Get-Content outputs/testes/alns/atual/resultados/toy_UFES/ultimo.json -Raw |
+$resultadoTeste = .\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py `
+    outputs/testes/ufes/alns/sanidade/atual/resultados/toy_UFES/ultimo.json |
     ConvertFrom-Json
 $resultadoTeste.depois.avaliacao | Format-List objetivo, hard_ok
 $resultadoTeste.orcamento | Format-List iteracoes_executadas, orcamento_completo
-Get-ChildItem outputs/testes/alns/atual/excel | Format-Table Name, Length
+Get-ChildItem outputs/testes/ufes/alns/sanidade/atual/excel | Format-Table Name, Length
 ```
 
 Conferir `hard_ok=True`, `iteracoes_executadas=740`, `orcamento_completo=True` e a

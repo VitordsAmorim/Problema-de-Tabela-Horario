@@ -1,0 +1,98 @@
+# Contrato dos outputs compactos
+
+Implementação de 17/09/2026. O modelo UFES e os algoritmos não foram alterados.
+O leitor aceita os registros anteriores; a migração de pastas não converte nem regrava
+fontes, iniciais ou resultados históricos. Organização: [outputs](../outputs/README.md).
+
+## Cinco mudanças
+
+1. Hierarquia por conclusão, problema e algoritmo; índice reconstruível.
+2. Plano anterior à execução, com propósito, matriz esperada e estados verificáveis.
+3. Registros V2 compactos, compartilhamento por hash e compressão ao consolidar.
+4. Retenção limitada dos testes e captura original dos melhores resultados do irace.
+5. Migração conferida por SHA-256, leitores compatíveis e controles de regressão.
+
+## Dados que permanecem
+
+Cada avaliação oficial conserva semente ALNS, vínculo à inicial e sua semente, instância,
+parâmetros, pesos, ambiente/código, FO e parcelas, penalidades, factibilidade, aulas faltantes,
+tempos, orçamento solicitado/executado e motivo da parada. As alocações finais mínimas
+continuam disponíveis para revalidar cada execução: guardar somente FO não seria suficiente.
+
+Os detalhes explicativos extensos são mantidos para o campeão elegível de cada grupo de
+instância, inicial, configuração e modelo/pesos. Cortes de orçamento não vencem uma execução
+elegível. Empates são resolvidos deterministicamente; não misturar campanhas/protocolos.
+O perfil compacto mantém eventos de melhoria e métricas calculadas da trajetória real.
+Ele não inventa os pontos intermediários descartados. Para estudá-los, executar em perfil
+diagnóstico, que conserva a trajetória integral comprimida.
+
+Novos construtivos guardam resumo dos quatro candidatos e detalhes completos somente do
+escolhido, uma vez. Os arquivos de produção existentes continuam idênticos e citáveis.
+
+## Formato e leitura
+
+O registro individual V2 referencia objetos em `_compartilhados/` por SHA-256. Ao consolidar,
+os registros passam a `registros.jsonl.gz`, com ponteiros pequenos nos caminhos individuais
+para retomada e compatibilidade. Grades usam colunas e linhas sem repetir os nomes dos campos.
+Todos esses arquivos formam uma coleção: não copiar somente o ponteiro.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py `
+    outputs/testes/ufes/alns/sanidade/atual/resultados/toy_UFES/ultimo.json
+```
+
+A API `ler_registro(path, detalhar=False)` devolve o envelope expandido, incluindo grade e
+resumo. `detalhar=True` recupera o detalhe do campeão ou reavalia com o modelo/entrada
+compatíveis, conferindo hashes, FO, parcelas e contagens. Não serve para reinterpretar
+resultados históricos com uma métrica diferente. Para estes, usar suas fontes congeladas.
+
+`resultados.csv` é derivado, não substitui grades nem metadados. `manifesto.json` não é
+um log redundante: vincula os resultados ao experimento. Seu tamanho é pequeno comparado
+à duplicação de trajetórias e descrições das restrições em cada execução.
+
+## Irace e avaliação final são diferentes
+
+Cada tentativa de sintonia registra uma linha de resumo por avaliação, configurações
+deduplicadas e a grade original do melhor resultado elegível por instância. O Rdata permanece
+para auditar o racing. O exportador utiliza a grade capturada sem executar novamente o ALNS.
+Campanhas históricas sem grades continuam identificadas como reproduções, não originais.
+As dez rodadas do configurador não são dez sementes ALNS de avaliação final.
+
+## Testes e segurança
+
+Teste padrão é substituível; preservar requer nome/protocolo explícito. Os slots são
+`sanidade`, `desempenho` e `diagnostico`, por problema/algoritmo. O nome antigo da categoria
+é apenas roteamento, não abre infinitas pastas. A última conclusão só é substituída após
+sucesso; conserva-se somente a última falha. O gerenciador recusa links e pastas sem marcação.
+
+O `teste_rapido.py` mantém o final do log limitado a 1 MiB. Para `python -m pytest`, usa
+fixtures temporárias fora de outputs, apagadas após a execução; JUnit e log permanecem.
+Não colocar dados científicos únicos em áreas de teste. Um diagnóstico substitui outro
+diagnóstico: copie explicitamente a evidência relevante para uma campanha antes de continuar.
+
+O catálogo considera completa somente a matriz planejada validada. Factibilidade e propósito
+ficam separados: uma sintonia concluída não vira avaliação final. Parciais não são removidas
+por tamanho/idade. Não promova uma campanha cortada simplesmente por conter arquivos.
+
+## Validação e medição
+
+Controle de 17/09/2026: dez execuções Toy reais, sementes ALNS 42–51, inicial seed 42,
+Python 3.11.9, PYTHONHASHSEED=0, 740 iterações e parâmetros da referência congelada.
+As dez grades finais foram reconstituídas e revalidadas com os mesmos componentes e FO.
+A seed 42 manteve a solução e toda a trajetória da referência: FO 40 → 35, 11 aulas alteradas.
+
+Os envelopes V1 equivalentes ocupariam 3.465.065 bytes; a coleção V2 completa medida ocupou
+54.183 bytes (redução de 98,44%, aproximadamente 3,30 MiB → 52,9 KiB). Inclui registros,
+grades, objetos compartilhados, CSV e detalhes do campeão; não inclui fontes/inputs, que
+seriam comuns aos dois formatos. Esse ganho é desta medição Toy, não promessa para toda
+campanha. Não foi aplicada compressão retroativa nos 486 arquivos científicos migrados.
+
+Reproduzir o controle: `python scripts/manutencao/validar_outputs_compactos.py`.
+Evidência substituível: `outputs/testes/ufes/alns/desempenho/atual/validacao_outputs.json`.
+
+Na suíte completa desta alteração, 722 testes passaram e um teste já falhava antes:
+`test_todas_instancias_registram_e_executam_pesos_aprovados` para `ALG_20262.txt`, cuja
+entrada não contém o registro dos seis pesos. A entrada foi preservada; a falha não foi
+ocultada nem a expectativa alterada. Após os ajustes finais de compatibilidade, os 212
+testes de experimentos/interrupção passaram. As 31 conferências documentais também passaram.
+Modelo, pesos operacionais e algoritmos não tiveram alterações.

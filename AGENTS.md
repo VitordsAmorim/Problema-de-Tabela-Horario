@@ -111,11 +111,22 @@ Construtivos citáveis novos usam `<campanha>/construtivos/<instancia>/melhor.js
 e `construtivos/manifesto.json`. Apenas as iniciais de produção e seu manifesto são
 versionados no Git; cópias de campanhas/pilotos ficam locais e nos pacotes verificados.
 Descartáveis ficam em testes.
-Produção aponta para `outputs/campanhas/iniciais_producao_20260909/construtivos`.
+Produção aponta para `outputs/iniciais/ufes/iniciais_producao_20260909/construtivos`.
 Exceção adicional autorizada em 17/09/2026: versionar integralmente a campanha
 `outputs/campanhas/irace_final_vix_01/`, mantendo seus 209 arquivos, fontes e iniciais
 originais. Não normalizar finais de linha nem promover suas iniciais ao padrão atual.
 Outras campanhas e pilotos continuam ignorados. Caches Python permanecem descartáveis.
+Reorganização autorizada em 17/09/2026: os cinco itens do plano de outputs foram
+implementados. A campanha VIX foi movida, preservando bytes, para
+`outputs/completas/ufes/alns/irace_final_vix_01/`; a exceção Git acompanha o novo caminho.
+`irace_oficial_2400` fica em `outputs/parciais/ufes/alns/` (uma rodada encerrada e outra
+sem encerramento). Manifestos/fontes antigos permanecem intocados. Consulte
+`outputs/migracao_layout_20260917.json`, `outputs/README.md` e `docs/OUTPUTS_COMPACTOS.md`.
+Novas campanhas declaram matriz antes de executar e são classificadas pelo catálogo.
+Testes usam slots finitos `outputs/testes/<problema>/<algoritmo>/<finalidade>/`;
+finalidades: sanidade, desempenho, diagnostico. Categorias não abrem pastas ilimitadas.
+Registros ALNS V2 são lidos por `ler_registro`, inclusive ponteiros após consolidação;
+não copiar o JSON isolado sem a coleção e não ler ponteiros como envelopes completos.
 Preservar bytes, conferir manifesto e separar a semente da construção da seed ALNS.
 Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.
 Usar `.venv` na raiz. Para testes genéricos, usar `scripts/manutencao/teste_rapido.py` e `{saida}`.

@@ -4,6 +4,13 @@ Referência operacional revisada em 17/09/2026. Comandos abaixo são exemplos pa
 na raiz do projeto, depois de definir o protocolo; a leitura deste guia não inicia uma campanha.
 Instalação e conferência da máquina: [Windows](EXECUCAO_WINDOWS.md).
 
+Saídas novas seguem [a hierarquia por estado/problema/algoritmo](../outputs/README.md).
+Uma campanha começa em `outputs/em_andamento/ufes/alns/NOME` e, ao encerrar, vai para
+`completas` ou `parciais`, conforme a matriz planejada. Para localizar seu caminho atual:
+`python scripts/manutencao/organizar_outputs.py --localizar NOME`.
+Os leitores de produção resolvem caminhos anteriores; fontes e manifestos congelados
+não são editados. O perfil compacto é padrão; [retenção e leitura V2](OUTPUTS_COMPACTOS.md).
+
 ## Escopo e separação das amostras
 
 | Papel | Instâncias |
@@ -35,14 +42,13 @@ $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
 $env:TT_PYTHON = (Resolve-Path ".venv/Scripts/python.exe").Path
 $env:TT_RSCRIPT = "C:\Program Files\R\R-4.6.1\bin\Rscript.exe"
-$campanhaTeste = "teste_irace_toy_$(Get-Date -Format yyyyMMdd_HHmmss)"
 .\tuning\irace\bin\run_irace.ps1 `
-    -Cenario smoke_toy -Campanha $campanhaTeste `
+    -Cenario smoke_toy -Teste `
     -Rodadas 1 -Rodada 1 -Seed 2001 `
     -MaxExperiments 300 -Iters 20 -TempoMaxS 60 -Parallel 2
 if ($LASTEXITCODE -ne 0) { throw "O teste do irace falhou; conferir os logs." }
 
-$pastaRodadaTeste = "outputs/campanhas/$campanhaTeste/rodada_01"
+$pastaRodadaTeste = "outputs/testes/ufes/alns/diagnostico/atual/campanha/rodada_01"
 Get-Content "$pastaRodadaTeste/execucao.json" -Raw | ConvertFrom-Json | Format-List
 Get-Content "$pastaRodadaTeste/resultado_irace.json" -Raw | ConvertFrom-Json |
     Format-List seed, avaliacoes, configuracoes, elites, avisos_orcamento
@@ -50,8 +56,8 @@ Get-Content "$pastaRodadaTeste/resultado_irace.json" -Raw | ConvertFrom-Json |
 
 Conferir estado `concluida`, elites registradas e zero avisos de orçamento. São
 300 avaliações como orçamento do irace, 20 iterações por chamada ALNS e teto de
-60 segundos **por chamada**, não para toda a rodada. O nome explícito preserva
-o ensaio em `outputs/campanhas/`; este comando não usa uma área substituível.
+60 segundos **por chamada**, não para toda a rodada. Este ensaio é substituível.
+Para preservá-lo deliberadamente, substituir `-Teste` por `-Campanha NOME`.
 
 `smoke_toy` utiliza a configuração histórica de **nove parâmetros** de
 `alns_proposto`. É um teste funcional na Toy; não substitui a sintonia vigente de
@@ -62,7 +68,10 @@ runner sintético, sem executar ALNS, e serve apenas para estudar o racing.
 
 O piloto anterior à limpeza de 12/09 foi preservado no ZIP externo descrito no
 [acervo](ACERVO_RESULTADOS.md). Em 13/09, o novo `piloto_atual` completou 120 avaliações;
-esse registro é anterior à reorganização e não deve ser sobrescrito.
+esse registro era anterior à reorganização e foi removido por decisão do autor em
+17/09/2026, junto com `reavaliacao_elites_750`. Os números editoriais daquela execução
+permanecem no snapshot versionado do artigo; uma avaliação científica nova exige executar
+um piloto com nome novo. Os comandos históricos abaixo não indicam que essas pastas existam.
 Para outro piloto, preparar um nome novo com 12 configurações, cinco sementes pareadas e as duas instâncias
 de treino: 120 avaliações a 740 iterações. A construção permanece em semente 42.
 
@@ -74,9 +83,10 @@ $env:PYTHONUTF8 = "1"
 $nomePiloto = "piloto_$(Get-Date -Format yyyyMMdd_HHmmss)"
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --nome $nomePiloto --configs 12 --sementes 5 --parallel 4 --preparar
 if ($LASTEXITCODE -ne 0) { throw "Falha na preparação do piloto." }
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar "outputs/pilotos/$nomePiloto"
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar "outputs/em_andamento/ufes/alns/$nomePiloto"
 if ($LASTEXITCODE -ne 0) { throw "Piloto incompleto; conferir os logs." }
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir "outputs/pilotos/$nomePiloto"
+$pastaPiloto = .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.py --localizar $nomePiloto
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir $pastaPiloto
 ```
 
 O nome deve estar livre na preparação. Quatro processos são um ponto inicial conservador;
@@ -116,6 +126,7 @@ $env:PYTHONUTF8 = "1"
 $env:TT_RSCRIPT = "C:\Program Files\R\R-4.6.1\bin\Rscript.exe"
 .\.venv\Scripts\python.exe tuning/irace/bin/reavaliar_elites.py --preparar `
     --rodada outputs/campanhas/ensaio_irace_750/rodada_01 `
+    --piloto outputs/pilotos/piloto_atual `
     --nome reavaliacao_elites_750 --sementes 10 --semente-base 20261001 --parallel 4
 ```
 
@@ -183,7 +194,9 @@ foreach ($rodada in 1..10) {
         -Rodadas 10 -Rodada $rodada -Seed (2000 + $rodada) `
         -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400
     if ($LASTEXITCODE -ne 0) { throw "Falha na rodada $rodada. Preserve os logs." }
-    $pastaRodada = "outputs/campanhas/$nomeCampanha/rodada_{0:D2}" -f $rodada
+    $pastaCampanha = .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.py `
+        --localizar $nomeCampanha
+    $pastaRodada = "$pastaCampanha/rodada_{0:D2}" -f $rodada
     $resultado = Get-Content "$pastaRodada/resultado_irace.json" -Raw | ConvertFrom-Json
     if ($null -eq $resultado.avisos_orcamento -or $resultado.avisos_orcamento -ne 0) {
         throw "Rodada $rodada com avisos ou resumo incompleto."
@@ -201,15 +214,16 @@ O executor congela código, tuning, pesos, entradas, lock e iniciais; o target r
 As dez rodadas compartilham as iniciais e usam sementes distintas do configurador.
 Não representam dez sementes ALNS da avaliação final.
 
-Cada rodada guarda log, metadados e `irace.Rdata`. O racing não grava uma grade/Excel por
-avaliação: os detalhes das soluções vêm das reavaliações das configurações selecionadas.
+Cada rodada guarda log, metadados, `irace.Rdata`, resumos compactos de todas as avaliações
+e a melhor grade original elegível por instância. Não grava Excel nem todas as grades
+do racing. O exportador usa a grade capturada; a avaliação final continua separada.
 Uma pasta de rodada existente não é sobrescrita. Para retomar uma rodada marcada como falha:
 
 ```powershell
 # Exemplo para a rodada 1 da campanha preparada acima; ajustar à rodada interrompida.
 .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha $nomeCampanha `
     -Rodadas 10 -Rodada 1 -Seed 2001 -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400 `
-    -Recuperar "outputs/campanhas/$nomeCampanha/rodada_01/irace.Rdata"
+    -Recuperar "$pastaCampanha/rodada_01/irace.Rdata"
 ```
 
 A tentativa seguinte fica em `rodada_01/tentativa_02/`; outra retomada usa a última tentativa.
@@ -258,7 +272,7 @@ Não é requisito para sintonizar o portfólio completo. Se esse estudo for apro
 criar um plano novo com o ambiente atual e as iniciais compatíveis.
 
 ```powershell
-$saida = "outputs/campanhas/fatorial_treino_novo"
+$saida = "outputs/em_andamento/ufes/alns/fatorial_treino_novo"
 .\.venv\Scripts\python.exe scripts/experimentos/sensibilidade_operadores.py --modo triagem --iters 740 `
     --seeds 42 43 44 45 46 --processos 4 --saida $saida --somente-planejar
 # Executar somente depois de revisar o manifesto preparado:
