@@ -1,6 +1,6 @@
 Nome: ALG-2026-1
 Disciplinas: 50
-Salas: 2
+Salas: 3
 Labs: 5
 Dias: 5
 Horarios_por_dia: 6
@@ -63,6 +63,7 @@ PROG1MAT 1 Paulo 2 2 40 L
 ED1SI 1 Juliana 2 2 30 L
 
 SALAS:
+S1 70
 S4 70
 S9 40
 
