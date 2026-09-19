@@ -32,7 +32,9 @@ AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RAIZ="$(cd "${AQUI}/../../.." && pwd)"
 cd "${RAIZ}"
 
-CENARIO="${1:-alns_reativo_740}"
+# Uso local com 740 e quatro instâncias; 1480 permanece como cenário explícito.
+# O cenário alns_reativo_740 sem sufixo conserva o protocolo histórico.
+CENARIO="${1:-alns_reativo_740_4inst}"
 ARG2="${2:-}"
 # PARALELISMO: vazio = NAO INFORMADO, e o valor vem do scenario.txt.
 # Corrigido em 2026-09-04, mesmo motivo do run_irace.ps1: a linha de comando
@@ -119,7 +121,7 @@ fi
 
 CAMPANHA="${TT_IRACE_CAMPANHA:-}"
 RODADAS="${TT_IRACE_RODADAS:-1}"
-if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then RODADAS="${TT_IRACE_RODADAS:-10}"; fi
+if [[ -n "${TT_IRACE_CAMPANHA:-}" ]]; then RODADAS="${TT_IRACE_RODADAS:-3}"; fi
 EXTRA=()
 if [[ -n "$CAMPANHA" ]]; then EXTRA+=(--campanha "$CAMPANHA"); else EXTRA+=(--teste); fi
 [[ "${TT_IRACE_PREPARAR:-0}" == 1 ]] && EXTRA+=(--preparar)

@@ -461,6 +461,7 @@ def main(argv: list[str]) -> int:
              "factivel": factivel, "elegivel": factivel and orcamento_completo,
              "iteracoes_previstas": args.iters, "iteracoes_executadas": int(res.iteracoes),
              "teto_tempo_s": params.get("tempo_max_s"), "tempo_s": tempo,
+             "historico_fo": res.resultado_bruto.historico_fo,
              "orcamento_completo": orcamento_completo,
              "motivo_termino": ("iteracoes" if args.iters and orcamento_completo else
                                 "teto_tempo" if args.iters else "protocolo_tempo")},

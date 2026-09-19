@@ -108,6 +108,8 @@ class ResultadoALNS:
     estatisticas_operadores: List[ALNSOperatorStat]
     # Trajetoria e eventos das features Kiefer
     trajetoria: "TrajetoriaALNS" = field(default_factory=lambda: TrajetoriaALNS())
+    # Inicial, melhorias factíveis e término; tempos observados não são determinísticos.
+    historico_fo: List[Dict[str, Any]] = field(default_factory=list, compare=False)
     n_reheats: int = 0
     n_inviaveis_geradas: int = 0
     n_inviaveis_aceitas: int = 0
@@ -1902,6 +1904,11 @@ def alns_search(
     iteracoes_executadas = 0
     iters_sem_melhora_best = 0
     t_inicio = time.perf_counter()
+    historico_fo = [{
+        "tipo": "inicial", "iteracao": 0, "tempo_s": 0.0,
+        "objetivo": float(aval_inicial.objetivo),
+        "hard_ok": bool(aval_inicial.hard_ok), "nao_alocadas": best_chave[1],
+    }]
 
     # ==================================================================
     # Inicialização das features Kiefer (opt-in)
@@ -2230,6 +2237,13 @@ def alns_search(
                     best_global = aval_candidata
                     best_chave = chave_candidata
                     best_sol = copy.deepcopy(sol_candidata)
+                    if best_global.hard_ok and best_chave[1] == 0:
+                        historico_fo.append({
+                            "tipo": "melhoria", "iteracao": iteracao,
+                            "tempo_s": time.perf_counter() - t_inicio,
+                            "objetivo": float(best_global.objetivo),
+                            "hard_ok": True, "nao_alocadas": 0,
+                        })
                     melhorias_best_global += 1
                     iters_sem_melhora_best = 0
                 else:
@@ -2484,6 +2498,16 @@ def alns_search(
         # atualizar a avaliação. O estado realmente restaurado é a referência.
         best_global = aval_final
 
+    historico_fo.append({
+        "tipo": "final",
+        # Uma interrupção pode ocorrer depois de encontrar a incumbente, mas antes
+        # de concluir a iteração. O orçamento continua contando só as concluídas.
+        "iteracao": max(iteracoes_executadas, historico_fo[-1]["iteracao"]),
+        "tempo_s": time.perf_counter() - t_inicio,
+        "objetivo": float(aval_final.objetivo), "hard_ok": bool(aval_final.hard_ok),
+        "nao_alocadas": total_aulas - sol.total_alocadas(),
+    })
+
     return ResultadoALNS(
         avaliacao_inicial=aval_inicial,
         avaliacao_final=aval_final,
@@ -2499,6 +2523,7 @@ def alns_search(
             sel_reativa_r=sel_reativa_r,
         ),
         trajetoria=trajetoria_alns,
+        historico_fo=historico_fo,
         n_reheats=(reheater.n_reheats_total if reheater is not None else 0),
         n_inviaveis_geradas=n_inviaveis_geradas_local,
         n_inviaveis_aceitas=n_inviaveis_aceitas_local,

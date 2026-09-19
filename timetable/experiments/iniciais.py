@@ -90,7 +90,9 @@ def congelar_iniciais(fontes: dict[Path, Path], destino: Path,
     return registrar_manifesto(destino)
 
 
-def preparar_conjunto(destino: Path, origem: Path | None = None) -> dict:
+def preparar_conjunto(
+    destino: Path, origem: Path | None = None, *, instancias: list[Path] | None = None,
+) -> dict:
     """Prepara uma vez; rodadas seguintes exigem exatamente o mesmo conjunto."""
     from timetable.experiments.artefatos import carregar_inicial, diretorio_iniciais_padrao
     from timetable.experiments.config_io import carregar_config_experimento
@@ -99,8 +101,8 @@ def preparar_conjunto(destino: Path, origem: Path | None = None) -> dict:
     raiz = Path(__file__).resolve().parents[2]
     config = carregar_config_experimento(raiz / "config/ufes/experimento.toml")
     origem = origem or diretorio_iniciais_padrao()
-    fontes = {raiz / i: origem / Path(i).stem / "melhor.json"
-              for i in config["execucao"]["instancias"]}
+    entradas = instancias if instancias is not None else config["execucao"]["instancias"]
+    fontes = {raiz / i: origem / Path(i).stem / "melhor.json" for i in entradas}
     seed = config["execucao"]["seed_construcao"]
     if not destino.exists():
         return congelar_iniciais(fontes, destino, seed_esperada=seed)

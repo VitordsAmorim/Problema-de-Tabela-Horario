@@ -5,9 +5,34 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import platform
+import re
 import tomllib
 
 from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+
+
+def instancias_treino(cenario: Path, raiz: Path) -> list[Path]:
+    """Lê a lista explícita UFES; repetições não duplicam as iniciais congeladas."""
+    texto = cenario.read_text(encoding="utf-8-sig")
+    match = re.search(r'^\s*trainInstancesFile\s*=\s*"([^"]+)"\s*(?:#.*)?$',
+                      texto, re.MULTILINE)
+    if not match:
+        raise ValueError(f"Cenário sem lista explícita de treino: {cenario}")
+    caminhos = []
+    for linha in (raiz / match[1]).read_text(encoding="utf-8-sig").splitlines():
+        relativo = linha.split("#", 1)[0].strip()
+        if not relativo:
+            continue
+        caminho = (raiz / relativo).resolve()
+        if not caminho.is_relative_to((raiz / "data/instances/ufes").resolve()):
+            raise ValueError(f"Instância fora das entradas UFES: {relativo}")
+        if not caminho.is_file():
+            raise FileNotFoundError(caminho)
+        if caminho not in caminhos:
+            caminhos.append(caminho)
+    if not caminhos:
+        raise ValueError("Lista de treino vazia.")
+    return caminhos
 
 
 def carregar_protocolo(caminho: Path | str) -> dict:

@@ -42,7 +42,7 @@ data, parâmetros e procedência; resultados experimentais ficam nos manifestos 
 `outputs/results` permanece compatível com publicações explícitas de pacotes antigos.
 
 Fontes de verdade: `config/ufes/pesos_soft.toml` para pesos, `config/ufes/experimento.toml` para execução,
-`tuning/irace/scenarios/alns_reativo_740/` para sintonia e os manifestos para cada experimento.
+`tuning/irace/scenarios/alns_reativo_740_4inst/` para sintonia e os manifestos para cada experimento.
 Documentação descritiva não substitui esses arquivos.
 
 Conferir a documentação com `.\.venv\Scripts\python.exe

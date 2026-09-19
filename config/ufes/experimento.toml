@@ -27,11 +27,13 @@ variante = "proposto"
 modo = "unico"
 
 [parametros.alns]
-# Mantido como orçamento inicial de referência, não como ótimo certificado.
-# B=100 permite sete atualizações reativas que afetam iterações seguintes.
-# A adequação deste orçamento será reavaliada no novo piloto de treino.
+# Horizonte operacional: 740, por decisão do autor para reduzir o custo local.
+# O cenário alns_reativo_1480 permanece disponível para uma máquina mais potente.
+# A comparação anterior é preservada em docs/decisao_horizonte_20260918.md.
+# B=100 dá 7 atualizações reativas úteis em 740 passos (mínimo de projeto: 5).
 # A construção salva não consome este orçamento.
 iters = 740
 max_iters_sem_melhoria = 741
+# Teto de segurança independente do horizonte em iterações.
 tempo_max_s = 1500
 selecao_operador = "selecao_reativa"

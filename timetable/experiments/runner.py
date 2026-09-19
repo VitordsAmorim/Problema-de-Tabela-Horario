@@ -210,6 +210,7 @@ def run_instance(
             "melhorias_best": bruto.melhorias_best_global,
             "aceitos": bruto.movimentos_aceitos,
             "trajetoria": asdict(bruto.trajetoria),
+            "historico_fo": bruto.historico_fo,
             "operadores": [asdict(x) for x in bruto.estatisticas_operadores],
         },
     }

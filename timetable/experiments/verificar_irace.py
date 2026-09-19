@@ -22,7 +22,10 @@ def main(argv=None):
         from timetable.experiments.iniciais import preparar_conjunto
         from timetable.experiments.artefatos import sha256_arquivo
 
-        preparar_conjunto(destino / "construtivos")
+        from timetable.experiments.protocolo_irace import instancias_treino
+
+        preparar_conjunto(destino / "construtivos",
+                          instancias=instancias_treino(raiz / args.cenario, raiz))
         manifesto = destino / "construtivos/manifesto.json"
         perfil = destino / "pesos_soft.toml"
         sha = congelar_perfil_pesos(perfil)["sha256"]

@@ -15,13 +15,38 @@ não são editados. O perfil compacto é padrão; [retenção e leitura V2](OUTP
 
 | Papel | Instâncias |
 |---|---|
-| Treino e escolha dos parâmetros | ALG_20232, VIX_20232 |
-| Teste temporal reservado | ALG_20241, VIX_20241 |
+| Treino e escolha dos parâmetros | ALG_20232, ALG_20241, VIX_20232, VIX_20241 |
+| Teste reservado | Outras instâncias fechadas e validadas; lista final ainda a declarar |
 | Verificação funcional | toy_UFES |
 | Fora da campanha vigente; dados preliminares ou confirmações pendentes | ALG_20261, VIX_20251, VIX_20252, VIX_20261, VIX_20262 |
 
-O cenário vigente é `alns_reativo_740`, com dez parâmetros e 740 iterações por avaliação.
+O cenário vigente é `alns_reativo_740_4inst`, com dez parâmetros e 740 iterações
+por avaliação. O autor optou pelo horizonte menor para reduzir o custo no computador
+atual. `selecao_reativa_b` volta a 80–140: com B=140 há cinco atualizações úteis;
+o padrão B=100 permanece válido, com sete. O limite sem melhoria é 741, para não
+encerrar antes das 740 iterações. `rho` e os tetos de segurança não dependem desse
+limite; o resfriamento derivado de `rho` é recalculado automaticamente pelo ALNS.
+O cenário `alns_reativo_1480` continua disponível para uso futuro explícito, com
+B=80–290. A evidência anterior permanece em
+[decisao_horizonte_20260918.md](decisao_horizonte_20260918.md).
+O `alns_reativo_740` sem sufixo é o protocolo antigo da campanha `irace_final_vix_01`.
+O treino vigente usa `tuning/irace/instances/train_4inst.txt`: seis blocos de quatro
+instâncias, com a mesma ordem em cada bloco. `blockSize=4`, `firstTest=3` e `mu=12`
+fazem o primeiro teste ocorrer após 12 avaliações por configuração. `sampleInstances=1`
+embaralha blocos novos inteiros. No irace 4.4.3 instalado, `elitist_init_instances`
+reordena individualmente avaliações antigas nas corridas seguintes: não presumir
+três avaliações de cada instância nos primeiros 12 casos de toda corrida.
+Quando há bloco novo inicial (`elitistNewInstances=1`, multiplicado por quatro), ele
+contém as quatro instâncias antes do primeiro teste. Perto do fim do orçamento, o irace
+pode fazer uma corrida só com avaliações antigas; não há garantia geral de balanceamento
+por instância em cada eliminação nessa versão. Esses valores são candidatos a validar em piloto.
+Friedman, elitismo e pós-seleção ficam habilitados; `deterministic=0`, `capping=0` e
+`nbIterations`, `nbConfigurations`, `minNbSurvival` em automático.
 O teste automático de elites está desativado: `testNbElites=0` e `testIterationElites=0`.
+As listas `train.txt` e `test.txt` pertencem ao protocolo anterior de 740 iterações.
+ALG_20241 e VIX_20241 não são mais teste da nova campanha. Não usar essas listas
+antigas implicitamente no confronto final: `confrontar_configuracoes.py` exige
+`--instancias-de` explícito. A nova lista de teste deve excluir as quatro do treino.
 Não usar o conjunto reservado para escolher intervalos, portfólio, orçamento ou configuração.
 O algoritmo de produção mantém 16 destrutivos e 11 reparos com seleção reativa.
 Os [intervalos e fundamentos](espaco_de_busca.md) não demonstram que o espaço seja ótimo.
@@ -32,7 +57,7 @@ Há dois testes diferentes. `-Check` verifica a integração do cenário atual d
 parâmetros, sem realizar racing:
 
 ```powershell
-.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Iters 2 -Parallel 2 -Check
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Iters 2 -Parallel 2 -Check
 ```
 
 Para executar um racing pequeno com ALNS real, usar o cenário existente `smoke_toy`:
@@ -72,8 +97,9 @@ esse registro era anterior à reorganização e foi removido por decisão do aut
 17/09/2026, junto com `reavaliacao_elites_750`. Os números editoriais daquela execução
 permanecem no snapshot versionado do artigo; uma avaliação científica nova exige executar
 um piloto com nome novo. Os comandos históricos abaixo não indicam que essas pastas existam.
-Para outro piloto, preparar um nome novo com 12 configurações, cinco sementes pareadas e as duas instâncias
-de treino: 120 avaliações a 740 iterações. A construção permanece em semente 42.
+Para outro piloto, preparar um nome novo com 12 configurações, cinco sementes pareadas
+e as quatro instâncias de treino: 240 avaliações a 740 iterações.
+A construção permanece em semente 42.
 
 Após concluir as alterações e conferir as iniciais, preparar e executar:
 
@@ -97,6 +123,40 @@ O plano congela fontes, entradas, iniciais, parâmetros, sementes e dependência
 Não se reconstrói inicial durante a execução. Registros existentes são preservados; uma falha
 deve ser investigada, sem tratá-la como observação completa ou apagá-la para ocultar o problema.
 O modo `--teste` é um ensaio descartável na Toy, não o piloto científico.
+
+## Reavaliação de novas elites: 15 sementes por instância
+
+Novos planos de `tuning/irace/bin/reavaliar_elites.py` usam **15 sementes ALNS por
+instância de treino**, iguais para todas as elites finais e para a referência.
+O executor lê do Rdata as instâncias efetivamente usadas no racing, remove as
+repetições da lista e usa o cenário do manifesto (`alns_reativo_740`,
+`alns_reativo_740_4inst` ou `alns_reativo_1480`). Não inclui instâncias de teste
+nem reconstrói iniciais.
+
+O orçamento é `(número de elites + 1 referência) × instâncias de treino × 15`.
+Com cinco elites e quatro instâncias, são **360 execuções ALNS adicionais**.
+Isso é uma reavaliação pareada separada; não altera `train.txt` nem configura o
+`psRace`. Os demais ajustes do racing continuam sendo decisões independentes.
+
+Após concluir uma rodada nova compatível com o código atual, preparar o plano:
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+$env:TT_RSCRIPT = "C:\Program Files\R\R-4.6.1\bin\Rscript.exe"
+$rodada = "outputs/ufes/alns/completas/NOME_DA_CAMPANHA/rodada_01"
+.\.venv\Scripts\python.exe tuning/irace/bin/reavaliar_elites.py --preparar `
+    --rodada $rodada --nome reavaliacao_elites_15 --sementes 15 --parallel 4
+```
+
+Substituir o caminho ilustrativo por uma rodada concluída. Se houver piloto anterior,
+informar também `--piloto CAMINHO_DO_PILOTO` para excluir suas sementes. As sementes
+reservadas no racing e na pós-seleção são sempre excluídas; uma colisão exige outra
+`--semente-base`. O plano registra a lista exata, as configurações, fontes e iniciais.
+Executar com `--executar CAMINHO_DO_PLANO` e consultar com `--resumir CAMINHO_DO_PLANO`.
+Esses comandos usam as sementes congeladas, sem converter planos antigos para 15.
+O resumo completo deve ter 15 pares válidos por elite/instância no novo padrão.
+Quinze sementes não garantem significância; verificar também factibilidade e orçamento.
 
 ## Reavaliação das elites do ensaio de racing
 
@@ -167,32 +227,57 @@ em `outputs/ufes/alns/testes/diagnostico/atual/ensaio`, separados da reavaliaç�
 
 ## Racing e campanha oficial
 
-Antes de uma nova campanha de dez rodadas: analisar o piloto correspondente, fazer um piloto
+Antes da campanha de três rodadas: analisar o piloto correspondente, fazer um piloto
 do racing no treino e fixar orçamento, paralelismo, referências e critério de seleção final.
-O mínimo aceito pelo irace deve ser conferido na versão instalada; o valor histórico 750
-não é garantia para qualquer cenário. O orçamento configurado de 2.400 avaliações é inicial,
-sem garantia de convergência. Um `-Check` curto verifica a integração, não esse orçamento.
+O mínimo medido no irace 4.4.3 com estes blocos é **960 avaliações**; usar **1.200**
+no piloto. O antigo mínimo 750 não se aplica. Cada rodada usa **7.000 avaliações**, totalizando
+21.000; reservar **3.000 avaliações adicionais** para seleção. O plano consta de
+`[campanha]` no `protocolo.toml` do cenário. A reserva não é gasta automaticamente.
+Reavaliar cada elite e referência com 15 sementes novas por instância; contar o custo
+real antes de executar (cinco elites + referência: 360 avaliações por rodada).
+Uma verificação curta confirma integração, não qualidade nem convergência.
+
+Novas avaliações do racing e da reavaliação das elites registram a FO inicial,
+cada melhoria factível com iteração/tempo e o término. O campo `historico_fo`
+permite reconstruir curvas em degraus e localizar a última melhoria, sem guardar
+toda a trajetória. Formato e origem do tempo:
+[outputs compactos](OUTPUTS_COMPACTOS.md#histórico-da-melhor-fo-factível).
 
 ```powershell
-.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Iters 2 -Parallel 2 -Check
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Iters 2 -Parallel 2 -Check
 ```
+
+Piloto técnico descartável, com ALNS real e horizonte reduzido (não escolhe parâmetros):
+
+```powershell
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Teste `
+    -MaxExperiments 1200 -Iters 20 -Parallel 4 -Seed 6001
+```
+
+Para julgar qualidade, preparar um piloto nomeado com `-Rodadas 1`,
+`-MaxExperiments 1200`, `-Iters 740`, `-Seed 6001` e `-Preparar`; executar retirando
+somente `-Preparar`. Examinar eliminações, factibilidade, orçamento e desempenho
+por instância antes da campanha completa. Não interpretar o piloto de 20 iterações
+como evidência de superioridade de `firstTest=3`/`mu=12`. Mudanças posteriores exigem
+outro nome e novas fontes congeladas. Pilotos consomem orçamento separado dos 24.000.
 
 Preparar uma campanha nomeada, sem iniciar a busca:
 
 ```powershell
-$nomeCampanha = "irace_oficial_2400_$(Get-Date -Format yyyyMMdd_HHmmss)"
-.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha $nomeCampanha `
-    -Rodadas 10 -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400 -Preparar
+$nomeCampanha = "irace_740_4inst_$(Get-Date -Format yyyyMMdd_HHmmss)"
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Campanha $nomeCampanha `
+    -Rodadas 3 -Seed 2001 -Iters 740 -TempoMaxS 2400 -Parallel 4 `
+    -MaxExperiments 7000 -Preparar
 if ($LASTEXITCODE -ne 0) { throw "Falha na preparação da campanha." }
 ```
 
-No mesmo terminal, executar as dez rodadas sequencialmente, com sementes 2001 a 2010:
+Depois da análise do piloto, executar três rodadas sequenciais, com sementes 2001 a 2003:
 
 ```powershell
-foreach ($rodada in 1..10) {
-    .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha $nomeCampanha `
-        -Rodadas 10 -Rodada $rodada -Seed (2000 + $rodada) `
-        -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400
+foreach ($rodada in 1..3) {
+    .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Campanha $nomeCampanha `
+        -Rodadas 3 -Rodada $rodada -Seed (2000 + $rodada) `
+        -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 7000
     if ($LASTEXITCODE -ne 0) { throw "Falha na rodada $rodada. Preserve os logs." }
     $pastaCampanha = .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.py `
         --localizar $nomeCampanha
@@ -205,14 +290,14 @@ foreach ($rodada in 1..10) {
 ```
 
 Este roteiro usa quatro avaliações ALNS em paralelo, sobrepondo o padrão de seis
-do cenário. `-Rodadas 10` declara o total; o laço inicia cada rodada. Se interromper,
+do cenário. `-Rodadas 3` declara o total; o laço inicia cada rodada. Se interromper,
 preservar o nome da campanha e investigar antes de continuar; não reiniciar o laço inteiro.
 Valores informados na preparação devem se repetir nas
 rodadas; mudanças de código, ambiente ou protocolo exigem uma campanha nova. Não executar
 as rodadas independentes simultaneamente sem dimensionar a concorrência total dos targets.
 O executor congela código, tuning, pesos, entradas, lock e iniciais; o target roda nessa cópia.
-As dez rodadas compartilham as iniciais e usam sementes distintas do configurador.
-Não representam dez sementes ALNS da avaliação final.
+As três rodadas compartilham as quatro iniciais de treino e usam sementes distintas
+do configurador. Não representam três sementes ALNS da avaliação final.
 
 Cada rodada guarda log, metadados, `irace.Rdata`, resumos compactos de todas as avaliações
 e a melhor grade original elegível por instância. Não grava Excel nem todas as grades
@@ -221,8 +306,8 @@ Uma pasta de rodada existente não é sobrescrita. Para retomar uma rodada marca
 
 ```powershell
 # Exemplo para a rodada 1 da campanha preparada acima; ajustar à rodada interrompida.
-.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Campanha $nomeCampanha `
-    -Rodadas 10 -Rodada 1 -Seed 2001 -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 2400 `
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Campanha $nomeCampanha `
+    -Rodadas 3 -Rodada 1 -Seed 2001 -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 7000 `
     -Recuperar "$pastaCampanha/rodada_01/irace.Rdata"
 ```
 
@@ -247,9 +332,11 @@ A construção fica fixa em semente 42. Comparar métodos com sementes ALNS nova
 Separar resultados por instância, com FO por componente, factibilidade, orçamento efetivo,
 tempo, diferenças pareadas e incerteza. Cinco sementes são evidência preliminar.
 
-740 iterações são a referência de uso e sintonia. Avaliar outro horizonte exige protocolo
-de transferência explícito; manter rho conserva a interpretação da temperatura relativa,
-não a trajetória nem a qualidade. Tempo por execução varia com configuração e hardware.
+O piloto pareado motivou a adoção de 1480 em 18/09/2026; por custo computacional,
+o autor voltou operacionalmente a 740. O registro completo, com a regra fixada antes
+de rodar, está em [decisao_horizonte_20260918.md](decisao_horizonte_20260918.md). Avaliar
+outro horizonte exige protocolo de transferência explícito; manter rho conserva a
+interpretação da temperatura relativa, não a trajetória nem a qualidade. Tempo por execução varia com configuração e hardware.
 Medições paralelas incluem concorrência; não confundir com perfis sequenciais de desempenho.
 
 O gerador das tabelas históricas de 200/740/1500 está no ZIP externo. Preparar o relatório

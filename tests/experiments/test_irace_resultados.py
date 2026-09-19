@@ -116,6 +116,16 @@ def test_target_captura_nao_altera_custo_e_revalida_grade(tmp_path, monkeypatch,
     assert aval.objetivo == melhor["registro"]["fo"]
     assert aval.soft_custos == melhor["avaliacao"]["soft_custos"]
     assert melhor["registro"]["seed_construcao"] == 42
+    historico = melhor["registro"]["historico_fo"]
+    assert historico[0]["tipo"] == "inicial"
+    assert historico[0]["iteracao"] == historico[0]["tempo_s"] == 0
+    assert historico[-1]["tipo"] == "final"
+    assert historico[-1]["iteracao"] == 5
+    assert historico[-1]["objetivo"] == aval.objetivo
+    assert historico[-1]["tempo_s"] <= melhor["registro"]["tempo_s"]
+    compactar_avaliacoes(rodada)
+    with gzip.open(rodada / "resultados.jsonl.gz", "rt", encoding="utf-8") as arquivo:
+        assert json.loads(arquivo.readline())["historico_fo"] == historico
 
     # A exportação original deve funcionar mesmo se toda chamada de busca falhar.
     from timetable.experiments.artefatos import sha256_arquivo
@@ -140,7 +150,8 @@ def test_target_captura_nao_altera_custo_e_revalida_grade(tmp_path, monkeypatch,
         "ambiente": {"python": "3.11.9", "pythonhashseed": "0"},
     }), encoding="utf-8")
     path_original = next((campanha / "rodada_01/melhores").glob("*.json.gz"))
-    config = json.loads((rodada / "configuracoes.jsonl").read_text(encoding="utf-8"))
+    with gzip.open(rodada / "configuracoes.jsonl.gz", "rt", encoding="utf-8") as arquivo:
+        config = json.loads(arquivo.readline())
     tarefa = {
         "campanha": str(campanha),
         "selecao": {"rodada": 1, "configuration": 1, "instance": 1,
@@ -229,7 +240,8 @@ def test_irace_teste_inelegivel_preserva_ultima_conclusao(
     from timetable.experiments.artefatos import escrever_json
 
     monkeypatch.setattr(modulo, "RAIZ", tmp_path)
-    monkeypatch.setattr(sys, "argv", ["irace_campanha", "--teste"])
+    # O teste isola o armazenamento em raiz vazia, sem protocolos de cenário.
+    monkeypatch.setattr(sys, "argv", ["irace_campanha", "--teste", "--iters", "740"])
     execucoes = 0
 
     def executar(args, destino):

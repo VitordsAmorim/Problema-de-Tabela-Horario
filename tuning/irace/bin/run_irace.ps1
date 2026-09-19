@@ -22,11 +22,12 @@
 #     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Iters 10 -MaxExperiments 750  # piloto
 #
 # PISO DE ORCAMENTO (medido em 2026-09-03): o irace recusa `maxExperiments`
-# abaixo de um minimo que depende de `mu` e `firstTest`. Com os valores atuais
-# do cenario, mu = 20 e firstTest = 10, esse minimo e 750, e a mensagem e
+# abaixo de um minimo que depende de `mu`, `firstTest` e `blockSize`. No cenario
+# antigo, mu = 20 e firstTest = 10, esse minimo era 750, e a mensagem era
 # explicita: "Insufficient budget: With the current settings, irace will
 # require a value of 'maxExperiments' of at least '750'". Pilotos com 200 ou
-# 600, que os exemplos antigos sugeriam, agora FALHAM na largada.
+# 600, que os exemplos antigos sugeriam, falhavam na largada.
+# Com firstTest=3, blockSize=4 e mu=12, usar 1200 no piloto (piso medido: 960).
 #     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Recuperar auto            # retoma a ultima
 #     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Verboso                    # sem filtro de saida
 #     .\tuning\irace\bin\run_irace.ps1 alns_proposto -Recuperar outputs/campanhas/irace/alns_proposto/20260901_114053
@@ -46,7 +47,9 @@
 # =============================================================================
 [CmdletBinding()]
 param(
-    [string] $Cenario = "alns_reativo_740",
+    # Uso local com 740 e quatro instâncias; 1480 permanece como cenário explícito.
+    # O cenário alns_reativo_740 sem sufixo conserva o protocolo histórico.
+    [string] $Cenario = "alns_reativo_740_4inst",
     # TETO DE SEGURANCA em segundos, nao o orcamento (ver o cabecalho).
     [double] $TempoMaxS = 0,
     # ORCAMENTO POR AVALIACAO, em iteracoes do ALNS.
@@ -64,8 +67,8 @@ param(
     # fonte de verdade, e a linha de comando so sobrepoe quando alguem pede.
     [int]    $Parallel = 0,
     # Sobrepoe o maxExperiments do scenario.txt SEM editar o arquivo. Serve para
-    # piloto: `-MaxExperiments 750` (750 e o PISO com mu = 20 e firstTest = 10;
-    # abaixo disso o irace recusa). Editar o scenario.txt e depois esquecer de
+    # piloto vigente: `-MaxExperiments 1200` (piso medido: 960).
+    # Editar o scenario.txt e depois esquecer de
     # reverter e como se roda a campanha final com orcamento de piloto sem
     # perceber; por isso a sobreposicao e por linha de comando.
     [int]    $MaxExperiments = 0,
@@ -82,7 +85,7 @@ param(
     [switch] $Check,
     [switch] $Teste,
     [string] $Campanha = "",
-    [ValidateRange(1, 999)] [int] $Rodadas = 10,
+    [ValidateRange(1, 999)] [int] $Rodadas = 3,
     [switch] $Preparar,
     [ValidateRange(1, 999)] [int] $Rodada = 1,
     [ValidateRange(0, 2147483647)] [int] $Seed = 0,

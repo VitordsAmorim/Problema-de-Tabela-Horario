@@ -70,6 +70,22 @@ def test_diagnostico_conserva_trajetoria_completa(tmp_path, payload):
     assert lido["comparacao"] == original["comparacao"]
 
 
+@pytest.mark.parametrize("perfil", ["compacto", "diagnostico"])
+def test_historico_fo_sobrevive_a_consolidacao(tmp_path, payload, perfil):
+    historico = [
+        {"tipo": "inicial", "iteracao": 0, "tempo_s": 0.0, "objetivo": 40.0,
+         "hard_ok": True, "nao_alocadas": 0},
+        {"tipo": "melhoria", "iteracao": 12, "tempo_s": 0.3, "objetivo": 35.0,
+         "hard_ok": True, "nao_alocadas": 0},
+        {"tipo": "final", "iteracao": 740, "tempo_s": 5.0, "objetivo": 35.0,
+         "hard_ok": True, "nao_alocadas": 0},
+    ]
+    payload["alns"]["historico_fo"] = historico
+    path, _ = _salvar(tmp_path, payload, perfil=perfil)
+    consolidar_registros(tmp_path)
+    assert ler_registro(path)["alns"]["historico_fo"] == historico
+
+
 def test_objetos_e_detalhes_compartilhados_por_grupo(tmp_path, payload):
     _, a = _salvar(tmp_path, payload)
     objetos = set((tmp_path / "_compartilhados").iterdir())

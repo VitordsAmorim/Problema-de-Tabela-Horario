@@ -1,26 +1,33 @@
 # Sintonia com irace
 
-O cenário vigente é `alns_reativo_740`, com seleção reativa e dez parâmetros.
+O cenário vigente é `alns_reativo_740_4inst`, com seleção reativa e dez parâmetros.
+Usa 740 iterações e B=80–140 por custo local. `alns_reativo_1480` permanece disponível
+explicitamente para o futuro, com 1480 iterações e B=80–290.
 Não há parâmetros condicionais: as 10 declarações são exercitadas conforme os operadores escolhidos.
-O cenário permite seis processos e 2400 avaliações; são aproximadamente
-240 avaliações por parâmetro por divisão aritmética, sem garantia de suficiência.
+O cenário permite seis processos e 7000 avaliações; são aproximadamente
+700 avaliações por parâmetro por divisão aritmética, sem garantia de suficiência.
+O plano tem três rodadas, reserva de 3000 avaliações para seleção e reavaliação
+das elites com 15 sementes por instância. O treino usa seis blocos das quatro
+instâncias ALG/VIX de 2023/2 e 2024/1; `blockSize=4`, `firstTest=3`, `mu=12`.
+Validar esses valores no piloto antes da campanha completa.
 
 - [Parâmetros, valores fixos e fundamentação](../../docs/espaco_de_busca.md).
-- [Teste curto, pilotos, dez rodadas e avaliação final](../../docs/EXPERIMENTOS.md).
+- [Teste curto, pilotos, três rodadas e avaliação final](../../docs/EXPERIMENTOS.md).
 - [Instalação e segundo computador](../../docs/EXECUCAO_WINDOWS.md).
 - [Preservação, fechamento, retomada e transferência](../../docs/ACERVO_RESULTADOS.md).
 
-As fontes operacionais são `scenarios/alns_reativo_740/parameters.txt`, `default.txt`,
-`scenario.txt` e `protocolo.toml`. O cenário `alns_proposto` conserva a configuração histórica.
+As fontes operacionais são `scenarios/alns_reativo_740_4inst/parameters.txt`, `default.txt`,
+`scenario.txt` e `protocolo.toml`. Os cenários `alns_proposto` e `alns_reativo_740`
+conservam configurações anteriores, com suas listas de treino/teste.
 O teste reservado não é consultado automaticamente pelo cenário atual. Campanhas
 anteriores conservam seus próprios fontes e planos; a reorganização não permite
 retomá-las com o código atual em substituição ao snapshot original.
 
 | Fluxo | Uso |
 |---|---|
-| `alns_reativo_740 -Check` | Integração com o cenário vigente, sem racing |
+| `alns_reativo_740_4inst -Check` | Integração com o cenário vigente, sem racing |
 | `smoke_toy` | Racing curto com ALNS real na Toy; utiliza os nove parâmetros históricos de `alns_proposto` |
-| `alns_reativo_740` | Sintonia vigente de dez parâmetros, com treino e teste separados |
+| `alns_reativo_740_4inst` | Sintonia de dez parâmetros em quatro instâncias; teste reservado separado |
 | `bin/piloto_parametros.py` | Avaliações pareadas de configurações ALNS; não executa racing |
 | `bin/piloto_racing.ps1` | Runner sintético para estudar o racing; não executa ALNS |
 

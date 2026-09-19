@@ -52,6 +52,36 @@ O perfil compacto mantém eventos de melhoria e métricas calculadas da trajetó
 Ele não inventa os pontos intermediários descartados. Para estudá-los, executar em perfil
 diagnóstico, que conserva a trajetória integral comprimida.
 
+### Histórico da melhor FO factível
+
+Novas execuções ALNS também preservam `alns.historico_fo` nos dois perfis.
+Cada avaliação capturada pelo irace guarda o mesmo campo `historico_fo` na linha
+de `resultados.jsonl.gz`, inclusive quando não vence a seleção de melhores grades.
+O histórico contém pontos com `tipo` (`inicial`, `melhoria`, `final`), `iteracao`,
+`tempo_s`, `objetivo`, `hard_ok` e `nao_alocadas`:
+
+- Inicial: iteração e tempo zero, com a FO e a factibilidade da solução inicial.
+- Melhoria: somente uma nova incumbente factível, com a iteração e o instante
+  em que sua cópia foi preservada. A primeira solução factível também conta.
+- Final: estado restaurado e validado, mesmo quando não houve nenhuma melhoria.
+
+`tempo_s` usa o relógio monotônico do orçamento ALNS, iniciado após a avaliação
+inicial, e termina após a validação final. Exclui carregar a instância/construção
+e persistir o resultado; não é o tempo total do target-runner. Com interrupção
+dentro de uma iteração, o ponto final usa a maior iteração concluída ou com melhoria
+registrada; `orcamento.iteracoes_executadas` continua contando somente as concluídas.
+
+Para os gráficos, filtrar `hard_ok = true` e `nao_alocadas = 0` e desenhar degraus,
+mantendo cada FO até o próximo ponto. A inicial parcial fica registrada, mas não deve
+ser tratada como incumbente factível. O ponto final estende o último patamar até o
+término. Assim é possível medir o tempo e as iterações sem melhoria no trecho observado.
+Não confundir essa curva com a FO corrente, que pode piorar durante a busca.
+
+Sementes, instância, parâmetros e orçamento continuam no envelope da execução.
+Comparar curvas de sementes da mesma configuração e instância; não agregar FOs brutas
+de instâncias diferentes. Registros antigos sem `historico_fo` permanecem legíveis;
+o tempo de cada melhoria não pode ser recuperado a partir do tempo total.
+
 Novos construtivos guardam resumo dos quatro candidatos e detalhes completos somente do
 escolhido, uma vez. Os arquivos de produção existentes continuam idênticos e citáveis.
 

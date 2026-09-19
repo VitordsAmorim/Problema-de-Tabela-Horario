@@ -1,6 +1,6 @@
 # Espaço de busca e parâmetros fixos do ALNS proposto
 
-> Guia operacional revisado em 17/09/2026. Cenário vigente: `alns_reativo_740`.
+> Cenário vigente: `alns_reativo_740_4inst`, com horizonte operacional de 740.
 > Dos 51 parâmetros
 > que o solver aceita em `PARAMETROS_ALNS`, **10 são sintonizados**.
 > O cenário `alns_proposto` preserva seus nove parâmetros históricos.
@@ -38,6 +38,13 @@ com o mesmo Python 3.11.9, sementes 42 e 740 iterações. Os parâmetros complet
 e a trajetória, não apenas a FO, identificam a referência.
 
 ## 3. Orçamento: 3 parâmetros
+
+> **Decisão operacional posterior:** usar **740** no computador atual e reservar
+> `alns_reativo_1480` para uma máquina mais potente. No cenário ativo
+> `alns_reativo_740_4inst`, B volta a 80–140; as derivações abaixo para I=740 se aplicam.
+> O treino e o racing foram atualizados para quatro instâncias: ver [EXPERIMENTOS.md](EXPERIMENTOS.md).
+> O cenário futuro mantém I=1480 e B=80–290. A comparação que motivou o horizonte maior
+> permanece em [decisao_horizonte_20260918.md](decisao_horizonte_20260918.md).
 
 I=740; teto de segurança=2400 s; `max_iters_sem_melhoria=741`, desativado.
 O launcher sem `-Iters` lê 740 do protocolo novo; o cenário antigo mantém 200.

@@ -40,8 +40,8 @@ from timetable.experiments.registros import (
     consolidar_registros, ler_registro, metricas_trajetoria,
 )
 
-TREINO = ("ALG_20232.txt", "VIX_20232.txt")
-CENARIO = "alns_reativo_740"
+TREINO = ("ALG_20232.txt", "ALG_20241.txt", "VIX_20232.txt", "VIX_20241.txt")
+CENARIO = "alns_reativo_740_4inst"
 
 
 def configuracoes(n: int, seed: int, cenario: str) -> dict:
@@ -385,7 +385,8 @@ def main() -> int:
     ap.add_argument("--semente-base", type=int, default=20260910)
     ap.add_argument("--semente-configs", type=int, default=20260910)
     ap.add_argument("--parallel", type=int, default=None)
-    ap.add_argument("--iters", type=int, default=None, help="Omitir: 740; menor só para smoke.")
+    ap.add_argument("--iters", type=int, default=None,
+                    help="Omitir: horizonte do protocolo selecionado; menor só para smoke.")
     ap.add_argument("--tempo-max-s", type=float, default=None)
     ap.add_argument("--dir-construtivos", type=Path)
     ap.add_argument("--instancias", nargs="+", choices=[*TREINO, "toy_UFES.ctt"],
@@ -405,7 +406,11 @@ def main() -> int:
     args.configs = args.configs if args.configs is not None else (2 if args.teste else 12)
     args.sementes = args.sementes if args.sementes is not None else (1 if args.teste else 5)
     args.parallel = args.parallel if args.parallel is not None else (2 if args.teste else 6)
-    args.instancias = args.instancias or (["toy_UFES.ctt"] if args.teste else list(TREINO))
+    if not args.instancias:
+        from timetable.experiments.protocolo_irace import instancias_treino
+
+        args.instancias = (["toy_UFES.ctt"] if args.teste else [p.name for p in
+            instancias_treino(RAIZ / f"tuning/irace/scenarios/{args.cenario}/scenario.txt", RAIZ)])
     if args.teste and args.iters is None:
         args.iters = 20
     if args.teste and args.tempo_max_s is None:

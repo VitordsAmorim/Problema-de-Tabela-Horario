@@ -66,6 +66,12 @@ def preparar(destino: Path, cenario: str, protocolo: dict, runtime: dict,
     if runtime["python"] != "3.11.9" or runtime["pythonhashseed"] != "0":
         raise ValueError("Use Python 3.11.9 e PYTHONHASHSEED=0.")
     hashes = fontes_projeto(raiz)
+    opcoes_iniciais = {}
+    if cenario in {"alns_reativo_740_4inst", "alns_reativo_1480"}:
+        from timetable.experiments.protocolo_irace import instancias_treino
+
+        opcoes_iniciais["instancias"] = instancias_treino(
+            raiz / f"tuning/irace/scenarios/{cenario}/scenario.txt", raiz)
     if destino.exists():
         m = ler(destino / "manifesto.json")
         if (m.get("tipo") != "campanha_irace" or m["cenario"] != cenario
@@ -73,12 +79,12 @@ def preparar(destino: Path, cenario: str, protocolo: dict, runtime: dict,
                 or m["hashes"] != hashes):
             raise ValueError("Campanha incompatível com fontes/ambiente/protocolo atuais.")
         _fontes(destino, m)
-        preparar_conjunto(destino / "construtivos")
+        preparar_conjunto(destino / "construtivos", **opcoes_iniciais)
         if inventario(destino / "construtivos") != m["iniciais_hashes"]:
             raise ValueError("Iniciais da campanha alteradas.")
         return m
     destino.mkdir(parents=True, exist_ok=False)
-    preparar_conjunto(destino / "construtivos")
+    preparar_conjunto(destino / "construtivos", **opcoes_iniciais)
     with ZipFile(destino / "fontes.zip", "x", compression=ZIP_DEFLATED) as z:
         for nome, sha in hashes.items():
             dados = (raiz / nome).read_bytes()
@@ -410,12 +416,14 @@ def main() -> int:
     p.add_argument("--campanha")
     p.add_argument("--teste", action="store_true",
                    help="Racing descartável; orçamento continua sendo o informado.")
-    p.add_argument("--cenario", default="alns_reativo_740")
+    # 740 para uso local; o cenário de 1480 continua disponível explicitamente.
+    p.add_argument("--cenario", default="alns_reativo_740_4inst")
     p.add_argument("--rscript", default="Rscript")
     p.add_argument("--rodada", type=int, default=1)
-    p.add_argument("--rodadas", type=int, default=10)
+    p.add_argument("--rodadas", type=int, default=3)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--iters", type=int, default=740)
+    p.add_argument("--iters", type=int, default=None,
+                   help="Omitir: horizonte do protocolo do cenário selecionado.")
     p.add_argument("--tempo", type=float, default=2400)
     p.add_argument("--parallel", type=int, default=0)
     p.add_argument("--max-experiments", type=int, default=0)
@@ -426,6 +434,12 @@ def main() -> int:
                    help="Encerra a campanha preparada, preservando seu resultado parcial.")
     try:
         args = p.parse_args()
+        if args.iters is None:
+            from timetable.experiments.protocolo_irace import carregar_protocolo
+
+            nome_seguro(args.cenario)
+            args.iters = carregar_protocolo(
+                RAIZ / f"tuning/irace/scenarios/{args.cenario}/protocolo.toml")["iters"]
         if args.encerrar_parcial:
             if not args.campanha or args.teste or args.recuperar or args.preparar:
                 p.error("--encerrar-parcial exige --campanha e nenhum modo de execução.")

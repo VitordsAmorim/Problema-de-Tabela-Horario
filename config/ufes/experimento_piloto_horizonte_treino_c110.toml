@@ -1,0 +1,107 @@
+# =============================================================================
+# experimento_piloto_horizonte_treino_c110.toml
+#
+# PILOTO DE HORIZONTE NO CONJUNTO DE TREINO. NAO E CONFIGURACAO DE PRODUCAO.
+#
+# POR QUE ESTE ARQUIVO EXISTE (decisao de 2026-09-18)
+# ---------------------------------------------------
+# O piloto de 17/09 (campanha piloto_orc_c110) rodou 740/1480/2960 nas
+# instancias de TESTE (ALG_20241, VIX_20241) e encontrou, em ALG, vantagem de
+# 1480 sobre 740 (7 vitorias, 0 derrotas, 3 empates; Wilcoxon exato bilateral
+# p = 0,0156; Hodges-Lehmann -7,5) e nenhum ganho de 2960 sobre 1480.
+#
+# Usar aquele resultado para ESCOLHER o horizonte transformaria o conjunto de
+# teste em conjunto de validacao, e os numeros futuros nele deixariam de medir
+# generalizacao. O horizonte e uma decisao de projeto do algoritmo, e decisoes
+# de projeto pertencem ao TREINO. Por isso este piloto repete o mesmo desenho
+# em ALG_20232 e VIX_20232, e a decisao sai daqui. O piloto de teste fica como
+# evidencia exploratoria, declarada como tal.
+#
+# DESENHO
+#   instancias .... ALG_20232, VIX_20232 (as duas do train.txt)
+#   orcamentos .... 740, 1480, 2960 (mesma grade do piloto de teste, para que
+#                   os dois sejam diretamente comparaveis)
+#   sementes ...... 10, novas e disjuntas do piloto de teste (91001..91010)
+#   inicial ....... a congelada de producao, seed 42, a MESMA que o irace usou
+#   configuracao .. elite 110 da rodada 02 da campanha irace_final_vix_01
+#
+# ORIGEM DOS PARAMETROS
+#   Campanha ...... outputs/ufes/alns/completas/irace_final_vix_01
+#   Rodada ........ 02 (seed_irace 1002), cenario alns_reativo_740
+#   Elite ......... .ID. = 110, primeira colocada da rodada
+#   Extracao ...... tmp/analise_vix_20260917/rodada_02/elites.csv
+#
+# RESSALVA OBRIGATORIA
+#   ALG_20232 e VIX_20232 sao as instancias em que o irace SINTONIZOU esta
+#   configuracao, com 6 repeticoes cada. As FO medidas aqui sao otimistas por
+#   construcao e NAO sao desempenho: servem apenas para comparar horizontes
+#   entre si, que e para o que o treino existe. Nao levar estes numeros para a
+#   tabela de resultados.
+#
+# ORCAMENTO E CRONOGRAMA
+#   iters / max_iters_sem_melhoria / tempo_max_s abaixo sao SOBRESCRITOS pelo
+#   avaliar_orcamentos.py a cada execucao.
+#
+#   razao_declinio esta ATIVA: beta = razao_declinio^(1/iters) e
+#   T_min = razao_declinio * T_0. Trocar o orcamento muda a trajetoria de
+#   temperatura desde a primeira iteracao. Este piloto mede horizonte E
+#   cronograma em conjunto, de proposito. Nao descrever o resultado como efeito
+#   isolado de orcamento.
+#
+# Uso:
+#   python scripts/experimentos/avaliar_orcamentos.py `
+#       --config config/ufes/experimento_piloto_horizonte_treino_c110.toml `
+#       --instancias data/instances/ufes/ALG_20232.txt data/instances/ufes/VIX_20232.txt `
+#       --orcamentos 740 1480 2960 `
+#       --sementes 91001 91002 91003 91004 91005 91006 91007 91008 91009 91010 `
+#       --teto-s 3600 --preservar piloto_horizonte_treino_c110
+# =============================================================================
+
+[execucao]
+etapa = "alns"
+dir_construtivos = "outputs/ufes/iniciais/iniciais_producao_20260909/construtivos"
+seed_construcao = 42
+manifesto_iniciais_obrigatorio = true
+instancias = [
+    "data/instances/ufes/ALG_20232.txt",
+    "data/instances/ufes/VIX_20232.txt",
+]
+variantes_janelas = ["periodos_vagos"]
+
+[construtivos]
+guloso_restricao_mrv_lcv = true
+aleatorio = true
+fo_gulosa_cpp = true
+fo_elite = true
+
+[alns]
+executar = true
+variante = "proposto"
+modo = "unico"
+
+# Os dez parametros sintonizados pelo irace, elite 110 da rodada 02.
+# Copiados sem arredondar de tmp/analise_vix_20260917/rodada_02/elites.csv.
+# Identicos aos do experimento_piloto_orcamento_r02_c110.toml: os dois pilotos
+# diferem SO nas instancias, para que a comparacao treino/teste seja limpa.
+[parametros.alns]
+fracao_destroy          = 0.22583
+fracao_piora_inicial    = 0.021399
+razao_declinio          = 0.005686
+penalidade_nao_alocada  = 2321.687527
+repair_k_regret         = 6
+repair_noise_insercao   = 0.002003
+repair_noise_prioridade = 0
+selecao_reativa_delta   = 2.097414
+destroy_kappa           = 6.170625
+selecao_reativa_b       = 121
+
+# Fixos do cenario alns_reativo_740 (protocolo.toml), fora do espaco de busca.
+selecao_operador          = "selecao_reativa"
+temperatura_inicial_modo  = "auto"
+resfriamento_modo         = "geometrico"
+minimo_destroy            = 3
+
+# Sobrescritos pelo avaliar_orcamentos.py; valores nominais de referencia.
+iters                   = 740
+max_iters_sem_melhoria  = 741
+tempo_max_s             = 3600

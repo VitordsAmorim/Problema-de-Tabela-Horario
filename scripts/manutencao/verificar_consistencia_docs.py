@@ -69,6 +69,12 @@ except ModuleNotFoundError:           # 3.10
 
 P_EXPERIMENTO = RAIZ / "config" / "ufes" / "experimento.toml"
 P_ARTIGO = "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex"
+P_CENARIO_VIGENTE = RAIZ / "tuning/irace/scenarios/alns_reativo_740_4inst"
+
+
+def orcamento_racing_vigente() -> int:
+    return int(ler_opcao_scenario(
+        (P_CENARIO_VIGENTE / "scenario.txt").read_text(encoding="utf-8"), "maxExperiments"))
 
 
 def ler_iters_avaliacao_final() -> int:
@@ -273,7 +279,7 @@ CHECAGENS: List[Checagem] = [
     Checagem("docs/EXPERIMENTOS.md", r"com (\w+) parâmetros e \d+ iterações",
              lambda v: v.n_espaco, "protocolo: tamanho do espaco", converter=por_extenso),
     Checagem("docs/EXPERIMENTOS.md", r"com \w+ parâmetros e (\d+) iterações",
-             lambda v: int(_toml.loads(P_PARAMETERS.with_name("protocolo.toml").read_text(
+             lambda v: int(_toml.loads((P_CENARIO_VIGENTE / "protocolo.toml").read_text(
                  encoding="utf-8"))["iters"]), "protocolo: iteracoes do target"),
 
     # ---- tuning/irace/README.md: texto vigente reescrito em 08/09 ---------
@@ -282,9 +288,10 @@ CHECAGENS: List[Checagem] = [
     Checagem("tuning/irace/README.md", r"as (\d+) declarações são exercitadas",
              lambda v: v.n_espaco, "ausência de parâmetros condicionais"),
     Checagem("tuning/irace/README.md", r"processos e (\d+)\s+avaliações",
-             lambda v: v.max_experiments, "orçamento do cenário"),
+             lambda v: orcamento_racing_vigente(), "orçamento do cenário"),
     Checagem("tuning/irace/README.md", r"aproximadamente\s+(\d+) avaliações por parâmetro",
-             lambda v: v.exp_por_parametro, "quociente aritmético do orçamento"),
+             lambda v: round(orcamento_racing_vigente() / v.n_espaco),
+             "quociente aritmético do orçamento"),
 
     # ---- tuning/irace/scenarios/alns_proposto/scenario.txt ----------------
     # O rotulo "VIGENTE" separa este bloco dos blocos historicos do mesmo

@@ -489,7 +489,8 @@ def main(argv: List[str]) -> int:
                          "silencioso produziria cronograma truncado sem aviso.")
     ap.add_argument("--sementes", type=int, default=10)
     ap.add_argument("--semente-base", type=int, default=42)
-    ap.add_argument("--instancias-de", default="tuning/irace/instances/test.txt")
+    ap.add_argument("--instancias-de",
+                    help="Lista explícita de avaliação; test.txt pertence ao protocolo antigo.")
     ap.add_argument("--parallel", type=int, default=4)
     ap.add_argument("--saida", default=None)
     ap.add_argument("--rotulo", default=None, metavar="NOME",
@@ -517,6 +518,8 @@ def main(argv: List[str]) -> int:
             "AVALIACAO FINAL, e rode os dois: um orcamento so confunde 'nao encontrou "
             "nada' com 'encontrou algo que nao transfere'."
         )
+    if not args.instancias_de:
+        ap.error("Informe --instancias-de explicitamente; o treino atual inclui ALG/VIX_20241.")
     if not args.sintonizado_de:
         raise SystemExit("--sintonizado-de e obrigatorio (o TOML gerado pelo aplicar_config.py)")
 
@@ -546,6 +549,8 @@ def main(argv: List[str]) -> int:
             [*argv, "--saida", str(pasta / "confronto.jsonl")]))
 
     instancias = ler_instancias(_RAIZ / args.instancias_de)
+    if not instancias:
+        ap.error("A lista de avaliação não pode estar vazia.")
     seeds = [args.semente_base + i for i in range(args.sementes)]
 
     carimbo = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")

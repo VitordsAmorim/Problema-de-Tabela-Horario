@@ -16,6 +16,20 @@ from timetable.problems.ufes.contexto import montar_contexto
 from tests.conftest import INSTANCIA_TOY, RAIZ
 
 
+def test_conjunto_explicito_carrega_so_as_quatro_iniciais_de_treino(tmp_path):
+    from timetable.experiments.protocolo_irace import instancias_treino
+
+    entradas = instancias_treino(
+        RAIZ / "tuning/irace/scenarios/alns_reativo_1480/scenario.txt", RAIZ)
+    destino = tmp_path / "construtivos"
+    manifesto = preparar_conjunto(destino, instancias=entradas)
+    assert set(manifesto["iniciais"]) == {p.stem for p in entradas}
+    assert "toy_UFES" not in manifesto["iniciais"]
+    hashes = {p: sha256_arquivo(p) for p in destino.rglob("*.json")}
+    assert preparar_conjunto(destino, instancias=entradas) == manifesto
+    assert hashes == {p: sha256_arquivo(p) for p in destino.rglob("*.json")}
+
+
 @pytest.fixture
 def citavel(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, 'RAIZ_SAIDAS', tmp_path)
