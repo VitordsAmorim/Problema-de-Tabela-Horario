@@ -109,6 +109,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 _AQUI = Path(__file__).resolve().parent
 _RAIZ = _AQUI.parents[2]
+sys.path.insert(0, str(_RAIZ))
 
 # Configuracoes contrastantes medidas em 2026-09-02 em VIX_20232 (semente
 # 1234567, 100 iteracoes): FO 11, 13 e 14 respectivamente.
@@ -500,14 +501,19 @@ def main(argv: List[str]) -> int:
         resumir(linhas)
         return 0
 
+    if not args.saida:
+        from timetable.experiments.armazenamento import executar_diagnostico
+
+        return executar_diagnostico(_RAIZ, "diagnostico", lambda pasta: main(
+            [*argv, "--saida", str(pasta / "snr.jsonl")]))
+
     horizontes = [int(x) for x in args.horizontes.split(",")]
     instancias = args.instancias.split(",")
     seeds = [args.semente_base + i for i in range(args.sementes)]
 
     carimbo = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     rot = rotulo_maquina(args.rotulo)
-    saida = Path(args.saida) if args.saida else (
-        _RAIZ / "outputs" / "results" / "diagnosticos" / "snr" / f"snr_{carimbo}_{rot}.jsonl")
+    saida = Path(args.saida)
     saida.parent.mkdir(parents=True, exist_ok=True)
 
     # ══════════════════════════════════════════════════════════════════════

@@ -57,6 +57,8 @@ outputs/results/** -text
 outputs/campanhas/irace_final_vix_01/** -text -whitespace
 outputs/completas/ufes/alns/irace_final_vix_01/** -text -whitespace
 outputs/iniciais/** -text -whitespace
+outputs/ufes/alns/completas/irace_final_vix_01/** -text -whitespace
+outputs/ufes/iniciais/** -text -whitespace
 *.gz binary
 
 # Orquestrador original recebido da VIX: preservar os bytes do arquivo fornecido.

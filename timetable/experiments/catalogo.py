@@ -24,6 +24,7 @@ RAIZ_PROJETO = Path(__file__).resolve().parents[2]
 CLASSES = ("completas", "parciais", "em_andamento")
 ALGORITMOS = {
     "ufes": {"alns", "brkga", "cplex", "construtivo"},
+    "itc": {"alns", "brkga", "construtivo"},
     "itc2007_cbctt": {"alns", "brkga", "construtivo"},
 }
 FINALIDADES_TESTE = {"sanidade", "desempenho", "diagnostico"}
@@ -64,6 +65,19 @@ def _nome(nome: str) -> str:
 def validar_grupo(problema: str, algoritmo: str) -> None:
     if algoritmo not in ALGORITMOS.get(problema, set()):
         raise ValueError(f"Grupo de resultados não previsto: {problema}/{algoritmo}")
+
+
+def pasta_problema(problema: str) -> str:
+    if problema not in ALGORITMOS:
+        raise ValueError(f"Problema não previsto: {problema}")
+    return "itc" if problema == "itc2007_cbctt" else problema
+
+
+def caminho_grupo(raiz: Path, problema: str, algoritmo: str) -> Path:
+    """Nome curto no disco; identificadores científicos antigos são preservados."""
+    validar_grupo(problema, algoritmo)
+    metodo = "iniciais" if algoritmo == "construtivo" else algoritmo
+    return Path(raiz).resolve() / "outputs" / pasta_problema(problema) / metodo
 
 
 def _ler(path: Path) -> dict:
@@ -140,6 +154,15 @@ def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
     if len(partes) >= 5 and partes[0] == "outputs" and partes[1] in CLASSES:
         encontrada = resolver_campanha(raiz, partes[4], problema=partes[2], algoritmo=partes[3])
         return encontrada.joinpath(*partes[5:])
+    if len(partes) >= 3 and partes[:2] == ("outputs", "iniciais"):
+        return raiz.joinpath("outputs", pasta_problema(partes[2]), "iniciais", *partes[3:])
+    if len(partes) >= 4 and partes[:2] == ("outputs", "testes"):
+        return caminho_grupo(raiz, partes[2], partes[3]).joinpath("testes", *partes[4:])
+    if (len(partes) >= 5 and partes[0] == "outputs"
+            and partes[1] in ALGORITMOS and partes[3] in CLASSES):
+        algoritmo = "construtivo" if partes[2] == "iniciais" else partes[2]
+        encontrada = resolver_campanha(raiz, partes[4], problema=partes[1], algoritmo=algoritmo)
+        return encontrada.joinpath(*partes[5:])
     return path
 
 
@@ -149,7 +172,8 @@ def resolver_campanha(
     validar_grupo(problema, algoritmo)
     nome = _nome(nome)
     raiz = Path(raiz).resolve()
-    candidatos = [raiz / "outputs" / c / problema / algoritmo / nome for c in CLASSES]
+    candidatos = [caminho_grupo(raiz, problema, algoritmo) / c / nome for c in CLASSES]
+    candidatos += [raiz / "outputs" / c / problema / algoritmo / nome for c in CLASSES]
     candidatos.append(raiz / "outputs/campanhas" / nome)
     presentes = [p for p in candidatos if p.exists()]
     if len(presentes) > 1:
@@ -253,12 +277,15 @@ def _mudar_area(raiz: Path, pasta: Path, area: str) -> Path:
     validar_grupo(dados["problema"], dados["algoritmo"])
     _nome(dados["nome"])
     permitidas = [
+        caminho_grupo(raiz, dados["problema"], dados["algoritmo"]) / classe / dados["nome"]
+        for classe in CLASSES
+    ] + [
         raiz / "outputs" / classe / dados["problema"] / dados["algoritmo"] / dados["nome"]
         for classe in CLASSES
     ] + [raiz / "outputs/campanhas" / dados["nome"]]
     if pasta not in permitidas:
         raise ValueError(f"Campanha fora da hierarquia gerenciada: {pasta}")
-    destino = raiz / "outputs" / area / dados["problema"] / dados["algoritmo"] / dados["nome"]
+    destino = caminho_grupo(raiz, dados["problema"], dados["algoritmo"]) / area / dados["nome"]
     _sem_links(pasta, raiz / "outputs")
     _sem_links(destino, raiz / "outputs")
     if pasta != destino:
@@ -456,7 +483,9 @@ def _gerar_indice(raiz: Path) -> Path:
     saidas = raiz / "outputs"
     linhas = []
     for area in CLASSES:
-        for arquivo in sorted((saidas / area).glob("*/*/*/catalogo.json")):
+        arquivos = set(saidas.glob(f"*/*/{area}/*/catalogo.json"))
+        arquivos.update((saidas / area).glob("*/*/*/catalogo.json"))
+        for arquivo in sorted(arquivos):
             pasta = arquivo.parent
             if not (pasta / "estado.json").is_file():
                 continue  # Cadastramento ainda está publicando seu estado inicial.

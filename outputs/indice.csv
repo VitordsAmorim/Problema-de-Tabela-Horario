@@ -1,3 +1,6 @@
 campanha_id,problema,algoritmo,campanha,finalidade,classe,previstas,concluidas,validas,melhor_fo_por_instancia_grupo,bytes,caminho
-ufes:alns:irace_final_vix_01,ufes,alns,irace_final_vix_01,sintonia,completas,10,10,10,{},7241250,outputs/completas/ufes/alns/irace_final_vix_01
-ufes:alns:irace_oficial_2400,ufes,alns,irace_oficial_2400,sintonia,parciais,10,1,0,{},3813590,outputs/parciais/ufes/alns/irace_oficial_2400
+ufes:alns:irace_final_vix_01,ufes,alns,irace_final_vix_01,sintonia,completas,10,10,10,{},7241250,outputs/ufes/alns/completas/irace_final_vix_01
+ufes:alns:piloto_horizonte_treino_c110,ufes,alns,piloto_horizonte_treino_c110,sensibilidade,completas,60,60,60,"{""ALG_20232/iters_1480"": 1295.0, ""ALG_20232/iters_2960"": 1300.0, ""ALG_20232/iters_740"": 1310.0, ""VIX_20232/iters_1480"": 130.0, ""VIX_20232/iters_2960"": 130.0, ""VIX_20232/iters_740"": 135.0}",1521938,outputs/ufes/alns/completas/piloto_horizonte_treino_c110
+ufes:alns:piloto_orc_c110,ufes,alns,piloto_orc_c110,sensibilidade,completas,60,60,60,"{""ALG_20241/iters_1480"": 115.0, ""ALG_20241/iters_2960"": 115.0, ""ALG_20241/iters_740"": 115.0, ""VIX_20241/iters_1480"": 30.0, ""VIX_20241/iters_2960"": 30.0, ""VIX_20241/iters_740"": 30.0}",1532216,outputs/ufes/alns/completas/piloto_orc_c110
+ufes:alns:piloto_orc_c110_g1,ufes,alns,piloto_orc_c110_g1,sensibilidade,completas,12,12,12,"{""ALG_20241/iters_1480"": 120.0, ""ALG_20241/iters_2960"": 115.0, ""ALG_20241/iters_740"": 125.0, ""VIX_20241/iters_1480"": 30.0, ""VIX_20241/iters_2960"": 30.0, ""VIX_20241/iters_740"": 35.0}",1362457,outputs/ufes/alns/completas/piloto_orc_c110_g1
+ufes:alns:irace_oficial_2400,ufes,alns,irace_oficial_2400,sintonia,parciais,10,1,0,{},3813590,outputs/ufes/alns/parciais/irace_oficial_2400

@@ -26,6 +26,10 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--processos-conferidos", action="store_true",
                         help="Confirma que nenhuma campanha a mover tem processos ativos.")
     parser.add_argument("--indice", action="store_true", help="Somente reconstrói indice.csv.")
+    parser.add_argument("--por-problema", action="store_true",
+                        help="Layout problema/método/estado (operação padrão).")
+    parser.add_argument("--legado-20260917", action="store_true",
+                        help="Migração histórica, apenas para cópias anteriores a 18/09.")
     parser.add_argument("--localizar", metavar="NOME", help="Imprime o caminho atual da campanha.")
     parser.add_argument("--problema", default="ufes")
     parser.add_argument("--algoritmo", default="alns")
@@ -37,6 +41,21 @@ def main(argv: list[str] | None = None) -> None:
     if args.indice:
         print(gerar_indice(RAIZ))
         return
+    if args.por_problema and args.legado_20260917:
+        parser.error("Escolha somente uma geração da migração.")
+    if not args.legado_20260917:
+        from timetable.experiments.migracao_outputs import executar, planejar
+
+        plano = planejar(RAIZ)
+        for item in plano["movimentos"]:
+            print(f"{item['origem']} -> {item['destino']} ({len(item['arquivos'])} arquivos)")
+        if args.executar:
+            if not args.processos_conferidos:
+                parser.error("Confira os processos antes de usar --processos-conferidos.")
+            executar(RAIZ, plano)
+        return
+    if args.executar and (RAIZ / "outputs/migracao_layout_20260918.json").exists():
+        parser.error("Layout atual já migrado; não reaplicar a classificação histórica.")
     plano = planejar_migracao(RAIZ)
     for item in plano["movimentos"]:
         arquivos = item["arquivos"]

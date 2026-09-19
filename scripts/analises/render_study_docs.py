@@ -16,7 +16,7 @@ from reportlab.platypus import PageBreak, Paragraph, Preformatted, SimpleDocTemp
 
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT_DIR = ROOT / "outputs" / "documentacao"
+OUT_DIR = ROOT / "docs" / "gerados"
 MD_PATH = OUT_DIR / "documentacao_projeto_timetable.md"
 HTML_PATH = OUT_DIR / "documentacao_projeto_timetable.html"
 PDF_PATH = OUT_DIR / "documentacao_projeto_timetable.pdf"
@@ -331,10 +331,13 @@ def _render_pdf(markdown_text: str) -> None:
 
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    markdown_text = MD_PATH.read_text(encoding="utf-8")
+    # Aceita a entrada anterior sem voltar a gerar documentação em outputs/.
+    entrada = MD_PATH if MD_PATH.exists() else (
+        ROOT / "outputs/documentacao" / MD_PATH.name)
+    markdown_text = entrada.read_text(encoding="utf-8")
     HTML_PATH.write_text(_render_html(markdown_text), encoding="utf-8")
     _render_pdf(markdown_text)
-    print(f"Markdown: {MD_PATH}")
+    print(f"Markdown: {entrada}")
     print(f"HTML: {HTML_PATH}")
     print(f"PDF: {PDF_PATH}")
 

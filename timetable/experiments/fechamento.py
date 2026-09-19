@@ -289,6 +289,9 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
     if len(partes) == 4 and partes[0] in CLASSES:
         validar_grupo(partes[1], partes[2])
         nome_acervo = "__".join(partes[1:])
+    elif len(partes) == 4 and partes[2] in CLASSES:
+        validar_grupo(partes[0], "construtivo" if partes[1] == "iniciais" else partes[1])
+        nome_acervo = "__".join((partes[0], partes[1], partes[3]))
     pacote = outputs / "arquivo" / f"{nome_acervo}.zip"
     publicado = outputs / "results" / nome_acervo / "resumo.csv"
     quarentena = raiz / "to_delete/campanhas" / nome_acervo

@@ -14,6 +14,7 @@ import time
 from timetable.experiments.artefatos import escrever_json
 from timetable.experiments.catalogo import (
     FINALIDADES_TESTE,
+    caminho_grupo,
     encerrar_campanha,
     iniciar_campanha,
     validar_grupo,
@@ -24,6 +25,22 @@ def nome_seguro(nome: str) -> str:
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", nome):
         raise ValueError("Use um nome com letras, números, ponto, hífen ou sublinhado.")
     return nome
+
+
+def executar_diagnostico(raiz: Path, categoria: str, acao: Callable[[Path], int]) -> int:
+    """Adapta executores com código de saída ao ciclo atômico dos slots de teste."""
+    class FalhaDiagnostico(RuntimeError):
+        pass
+
+    codigo = 0
+    try:
+        with area_teste(raiz, categoria) as destino:
+            codigo = acao(destino)
+            if codigo:
+                raise FalhaDiagnostico(f"Diagnóstico terminou com código {codigo}.")
+    except FalhaDiagnostico:
+        return codigo
+    return 0
 
 
 def _operacao_windows(operacao: Callable[[], object]) -> None:
@@ -83,7 +100,7 @@ def caminho_teste(
             finalidade = "diagnostico"
     if finalidade not in FINALIDADES_TESTE:
         raise ValueError(f"Finalidade de teste inválida: {finalidade}")
-    return Path(raiz).resolve() / "outputs/testes" / problema / algoritmo / finalidade
+    return caminho_grupo(raiz, problema, algoritmo) / "testes" / finalidade
 
 
 @contextmanager
@@ -95,7 +112,7 @@ def area_teste(
     raiz = Path(raiz).resolve()
     base = caminho_teste(raiz, categoria, problema=problema, algoritmo=algoritmo,
                          finalidade=finalidade)
-    if not base.resolve().is_relative_to(raiz / "outputs/testes"):
+    if base.resolve() != base.absolute():
         raise ValueError("Área de testes não pode ser um link para outra pasta.")
     marcador = base / "politica.json"
     if base.exists():

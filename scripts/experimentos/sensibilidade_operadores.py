@@ -164,9 +164,9 @@ def rodar_campanha(manifesto):
 
 def raiz_area(destino: Path) -> Path | None:
     """Reconhece a raiz externa mesmo quando executado pelas fontes congeladas."""
-    if (len(destino.parents) >= 5 and destino.parents[0].name == "alns"
-            and destino.parents[1].name == "ufes"
-            and destino.parents[2].name in CLASSES
+    if (len(destino.parents) >= 5 and destino.parents[0].name in CLASSES
+            and destino.parents[1].name == "alns"
+            and destino.parents[2].name == "ufes"
             and destino.parents[3].name == "outputs"):
         return destino.parents[4]
     return None
@@ -359,8 +359,8 @@ def main(argv=None):
         if not args.saida and args.modo != "verificacao":
             p.error("Triagem e definitiva exigem --nome ou --saida para preservar o estudo.")
         if args.saida and args.saida.resolve().is_relative_to(RAIZ / "outputs"):
-            if args.saida.resolve().parent != RAIZ / "outputs/em_andamento/ufes/alns":
-                p.error("Use --nome ou --saida outputs/em_andamento/ufes/alns/NOME.")
+            if args.saida.resolve().parent != RAIZ / "outputs/ufes/alns/em_andamento":
+                p.error("Use --nome ou --saida outputs/ufes/alns/em_andamento/NOME.")
         if not args.saida:
             if args.somente_planejar or args.fechar:
                 p.error("Planejamento ou fechamento requer um destino preservado explícito.")

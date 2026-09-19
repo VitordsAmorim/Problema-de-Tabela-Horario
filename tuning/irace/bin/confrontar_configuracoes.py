@@ -117,6 +117,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 _AQUI = Path(__file__).resolve().parent
 _RAIZ = _AQUI.parents[2]
+sys.path.insert(0, str(_RAIZ))
 
 try:                                  # 3.11+
     import tomllib as _toml
@@ -538,13 +539,18 @@ def main(argv: List[str]) -> int:
         print("  gerado carrega mais coisa que o default.txt) mas confira antes de ler")
         print("  o resultado: chave a mais e outro algoritmo, nao outra configuracao.\n")
 
+    if not args.saida:
+        from timetable.experiments.armazenamento import executar_diagnostico
+
+        return executar_diagnostico(_RAIZ, "diagnostico", lambda pasta: main(
+            [*argv, "--saida", str(pasta / "confronto.jsonl")]))
+
     instancias = ler_instancias(_RAIZ / args.instancias_de)
     seeds = [args.semente_base + i for i in range(args.sementes)]
 
     carimbo = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     rot = rotulo_maquina(args.rotulo)
-    saida = Path(args.saida) if args.saida else (
-        _RAIZ / "outputs" / "results" / f"confronto_{carimbo}_{rot}.jsonl")
+    saida = Path(args.saida)
     saida.parent.mkdir(parents=True, exist_ok=True)
 
     configs = {NOME_DEFAULT: cfg_default, NOME_TUNED: cfg_tuned}

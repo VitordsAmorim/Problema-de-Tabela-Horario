@@ -42,12 +42,17 @@ Set-Location $raiz
 $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8     = "1"
 
-$base = "outputs\campanhas\$Campanha"
+function Localizar-Campanha {
+    $local = & .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.py --localizar $Campanha
+    if ($LASTEXITCODE -ne 0) { throw "Nao foi possivel localizar a campanha." }
+    return $local.Trim()
+}
+$base = Localizar-Campanha
 
 # O log fica FORA da pasta da campanha de proposito: criar a pasta antes da
 # preparacao faz o preparador entrar no ramo "campanha ja existe" e procurar um
 # manifesto.json que ainda nao existe.
-$dirLog = "outputs\logs_campanha"
+$dirLog = Join-Path ([IO.Path]::GetTempPath()) "timetable-logs-campanha"
 New-Item -ItemType Directory -Force -Path $dirLog | Out-Null
 $log = Join-Path $dirLog ("{0}_{1}.log" -f $Campanha, (Get-Date -Format yyyyMMdd_HHmmss))
 Start-Transcript -Path $log | Out-Null
@@ -60,6 +65,7 @@ try {
     .\tuning\irace\bin\run_irace.ps1 -Cenario $Cenario -Campanha $Campanha `
         -Rodadas $Rodadas -Iters $Iters -Parallel $Parallel `
         -MaxExperiments $MaxExperiments -Preparar
+    $base = Localizar-Campanha
     if (-not (Test-Path (Join-Path $base "manifesto.json"))) {
         throw "Preparacao nao concluida: manifesto.json ausente em $base"
     }
@@ -87,6 +93,9 @@ try {
         .\tuning\irace\bin\run_irace.ps1 -Cenario $Cenario -Campanha $Campanha `
             -Rodadas $Rodadas -Rodada $r -Seed $seed -Iters $Iters `
             -Parallel $Parallel -MaxExperiments $MaxExperiments
+        $base = Localizar-Campanha
+        $pasta = Join-Path $base ("rodada_{0:D2}" -f $r)
+        $marca = Join-Path $pasta "resultado_irace.json"
 
         $min = [int]((Get-Date) - $ini).TotalMinutes
         # A conferencia e pelo arquivo, nao pelo codigo de saida: o
@@ -126,4 +135,10 @@ try {
 }
 finally {
     Stop-Transcript | Out-Null
+    $base = Localizar-Campanha
+    if (Test-Path (Join-Path $base "manifesto.json")) {
+        $destinoLog = Join-Path $base "logs"
+        New-Item -ItemType Directory -Force -Path $destinoLog | Out-Null
+        Move-Item -LiteralPath $log -Destination $destinoLog
+    }
 }

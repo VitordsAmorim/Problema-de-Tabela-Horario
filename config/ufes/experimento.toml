@@ -3,7 +3,7 @@
 # python -m timetable.cli --etapa alns --seed 42
 [execucao]
 etapa = "alns"
-dir_construtivos = "outputs/iniciais/ufes/iniciais_producao_20260909/construtivos"
+dir_construtivos = "outputs/ufes/iniciais/iniciais_producao_20260909/construtivos"
 seed_construcao = 42
 manifesto_iniciais_obrigatorio = true
 instancias = [

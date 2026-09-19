@@ -142,7 +142,7 @@ def preparar(
     escrever_json(destino / "plano.json", plano, exclusivo=True)
     (destino / "plano.sha256").write_text(sha256_arquivo(destino / "plano.json"))
     (destino / "dependencias.txt").write_text(freeze, encoding="utf-8")
-    if destino.parent == RAIZ / "outputs/em_andamento/ufes/alns":
+    if destino.parent == RAIZ / "outputs/ufes/alns/em_andamento":
         registrar_campanha(
             destino, finalidade=getattr(args, "finalidade", "sensibilidade"),
             tarefas=[{"id": tarefa_id(t), "grupo": t["config"], **t}
@@ -418,8 +418,8 @@ def main() -> int:
             ap.error("Campanha já existe; use --executar ou outro nome.")
     if not args.saida and not args.teste:
         ap.error("Informe --nome/--saida para preservar ou --teste para substituir.")
-    if args.saida and args.saida.resolve().parent != RAIZ / "outputs/em_andamento/ufes/alns":
-        ap.error("--saida deve usar outputs/em_andamento/ufes/alns/NOME; prefira --nome.")
+    if args.saida and args.saida.resolve().parent != RAIZ / "outputs/ufes/alns/em_andamento":
+        ap.error("--saida deve usar outputs/ufes/alns/em_andamento/NOME; prefira --nome.")
     if min(args.configs, args.sementes, args.parallel) < 1 or args.configs < 2:
         ap.error("Use pelo menos duas configurações; sementes e processos positivos.")
     if len(set(args.instancias)) != len(args.instancias):

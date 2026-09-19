@@ -71,6 +71,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 _AQUI = Path(__file__).resolve().parent
 _RAIZ = _AQUI.parents[2]
+sys.path.insert(0, str(_RAIZ))
 sys.path.insert(0, str(_AQUI))
 
 from smoke_test import (  # noqa: E402
@@ -231,7 +232,7 @@ def spearman(xs: Sequence[float], ys: Sequence[float]) -> float:
 # ══════════════════════════════════════════════════════════════════════════════
 
 
-def main() -> int:
+def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[4])
     ap.add_argument("--cenario", default="alns_proposto")
     ap.add_argument("-n", "--n-configs", type=int, default=12)
@@ -248,7 +249,13 @@ def main() -> int:
     ap.add_argument("--parede-h", type=float, default=12.0,
                     help="Parede-alvo, em horas, para dimensionar maxExperiments.")
     ap.add_argument("--saida", default=None)
-    args = ap.parse_args()
+    argv = list(sys.argv[1:] if argv is None else argv)
+    args = ap.parse_args(argv)
+    if not args.saida:
+        from timetable.experiments.armazenamento import executar_diagnostico
+
+        return executar_diagnostico(_RAIZ, "desempenho", lambda pasta: main(
+            [*argv, "--saida", str(pasta / "custo_avaliacao.csv")]))
 
     cen = _RAIZ / "tuning" / "irace" / "scenarios" / args.cenario
     params = ler_parametros(cen / "parameters.txt")
@@ -382,8 +389,7 @@ def main() -> int:
 
     # ── CSV ──────────────────────────────────────────────────────────────────
     carimbo = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
-    saida = Path(args.saida) if args.saida else (
-        _RAIZ / "outputs" / "results" / "diagnosticos" / "custo" / f"custo_avaliacao_{carimbo}.csv")
+    saida = Path(args.saida)
     saida.parent.mkdir(parents=True, exist_ok=True)
     with open(saida, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)

@@ -21,7 +21,7 @@ def citavel(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, 'RAIZ_SAIDAS', tmp_path)
     cli.main([str(INSTANCIA_TOY), '--etapa', 'construir', '--seed', '7',
               '--preservar', 'construcao_7'])
-    base = tmp_path / 'outputs/completas/ufes/construtivo/construcao_7'
+    base = tmp_path / 'outputs/ufes/iniciais/completas/construcao_7'
     return base / 'construtivos/toy_UFES/melhor.json'
 
 
@@ -32,7 +32,7 @@ def test_cli_constroi_citavel_e_separa_sementes(citavel, tmp_path):
     cli.main([str(INSTANCIA_TOY), '--etapa', 'alns', '--seed', '99', '--iters', '3',
               '--seed-construcao', '7', '--solucao-inicial', str(citavel),
               '--preservar', 'alns_99'])
-    base = tmp_path / 'outputs/completas/ufes/alns/alns_99'
+    base = tmp_path / 'outputs/ufes/alns/completas/alns_99'
     (registro,) = (base / 'resultados/toy_UFES').glob('*.json')
     r = ler_registro(registro)
     assert r['seed_alns'] == 99 and r['construcao']['seed'] == 7
@@ -88,13 +88,13 @@ def test_rodadas_irace_reutilizam_conjunto_sem_regravar(tmp_path):
 
 
 @pytest.mark.parametrize('path,ignorado', [
-    ('outputs/iniciais/ufes/iniciais_producao_20260909/construtivos/manifesto.json', False),
-    ('outputs/iniciais/ufes/outro_conjunto/construtivos/manifesto.json', True),
-    ('outputs/completas/ufes/alns/irace_final_vix_01/rodada_10/irace.Rdata', False),
-    ('outputs/completas/ufes/alns/irace_final_vix_01/rodada_10/irace.stdout.log', False),
-    ('outputs/completas/ufes/alns/irace_final_vix_01/derivadas/relatorio.xlsx', True),
-    ('outputs/completas/ufes/alns/outra_campanha/manifesto.json', True),
-    ('outputs/parciais/ufes/alns/irace_oficial_2400/manifesto.json', True),
+    ('outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/manifesto.json', False),
+    ('outputs/ufes/iniciais/outro_conjunto/construtivos/manifesto.json', True),
+    ('outputs/ufes/alns/completas/irace_final_vix_01/rodada_10/irace.Rdata', False),
+    ('outputs/ufes/alns/completas/irace_final_vix_01/rodada_10/irace.stdout.log', False),
+    ('outputs/ufes/alns/completas/irace_final_vix_01/derivadas/relatorio.xlsx', True),
+    ('outputs/ufes/alns/completas/outra_campanha/manifesto.json', True),
+    ('outputs/ufes/alns/parciais/irace_oficial_2400/manifesto.json', True),
     ('outputs/campanhas/exemplo/construtivos/toy_UFES/melhor.json', True),
     ('outputs/campanhas/exemplo/construtivos/manifesto.json', True),
     ('outputs/pilotos/exemplo/construtivos/toy_UFES/melhor.json', True),

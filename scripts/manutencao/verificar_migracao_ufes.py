@@ -118,7 +118,7 @@ def main() -> int:
         resultado["igual_referencia"] = True
         resultado["arquivos_protegidos_conferidos"] = len(protegidos)
     else:
-        pastas = ("data", "outputs/iniciais", "outputs/completas", "outputs/parciais",
+        pastas = ("data", "outputs/ufes", "outputs/itc",
                   "outputs/results", "tests/fixtures")
         arquivos = {p for pasta in pastas for p in (ROOT / pasta).rglob("*")
                     if p.is_file() and "__pycache__" not in p.parts}

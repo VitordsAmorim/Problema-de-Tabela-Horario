@@ -358,7 +358,9 @@ def _detalhar(registro: dict, base: Path, grupo: str) -> None:
 
 def ler_registro(path: Path | str, *, detalhar: bool = False) -> dict:
     """Lê v1, v2 e referências; detalhes extensos são reconstituídos sob demanda."""
-    path = Path(path)
+    from timetable.experiments.catalogo import caminho_output
+
+    path = caminho_output(path)
     registro = _ler_bruto(path)
     if registro.get("versao") != VERSAO_REGISTRO:
         return registro

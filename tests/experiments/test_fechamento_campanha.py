@@ -60,7 +60,7 @@ def rodada(pasta):
 
 def test_fecha_campanha_movida_sem_colidir_problema_algoritmo(campanha):
     raiz, antiga = campanha
-    nova = raiz / "outputs/completas/ufes/alns/toy_fechamento"
+    nova = raiz / "outputs/ufes/alns/completas/toy_fechamento"
     nova.parent.mkdir(parents=True)
     antiga.rename(nova)
     pacote, resumo = fechar_campanha(antiga, raiz=raiz)

@@ -246,7 +246,7 @@ def test_estudo_classifica_registros_realmente_salvos(tmp_path, payload, monkeyp
     _salvar(pasta / "outputs/execucoes", payload)
     final = estudo.finalizar_estudo(pasta, motivo="interrupção" if faltante else None)
     classe = "parciais" if faltante else "completas"
-    assert final == tmp_path / "outputs" / classe / "ufes/alns/controle"
+    assert final == tmp_path / "outputs/ufes/alns" / classe / "controle"
     assert not pasta.exists()
     assert (final / "outputs/execucoes/registros.jsonl.gz").is_file()
     estado = json.loads((final / "estado.json").read_bytes())
