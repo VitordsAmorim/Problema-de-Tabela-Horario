@@ -51,8 +51,8 @@ lock e `Rscript` para ler Rdata. Não depende de Node nem do runtime do Codex.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/gerar_horarios_irace.py `
-    outputs/completas/ufes/alns/irace_final_vix_01 `
-    --saida outputs/completas/ufes/alns/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/02_horarios_e_restricoes.xlsx `
+    outputs/ufes/alns/completas/irace_final_vix_01 `
+    --saida outputs/ufes/alns/completas/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/02_horarios_e_restricoes.xlsx `
     --sobrescrever
 ```
 
@@ -74,3 +74,13 @@ Empates usam rodada, ID da configuração, semente e par em ordem crescente. O m
 custo individual não identifica a configuração com melhor média. Grades originais
 não armazenadas pelo target-runner não podem ser recuperadas a partir do custo:
 o arquivo identifica explicitamente as reproduções. A campanha congelada não muda.
+
+## Destinos de saída
+
+Execuções seguem `outputs/<ufes|itc>/<metodo>/<estado>/<campanha>/`.
+`organizar_outputs.py --por-problema` planeja a migração; somente
+`--executar --processos-conferidos` move arquivos e confere hashes.
+`--indice` reconstrói o catálogo.
+Diagnósticos de custo, SNR e confronto usam slots gerenciados por padrão; `--saida`
+continua permitindo um destino explicitamente escolhido. O renderizador de documentação
+gera HTML/PDF em `docs/gerados/`, fora dos resultados experimentais.

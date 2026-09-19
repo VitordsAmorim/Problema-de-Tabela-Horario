@@ -5,7 +5,7 @@ na raiz do projeto, depois de definir o protocolo; a leitura deste guia não ini
 Instalação e conferência da máquina: [Windows](EXECUCAO_WINDOWS.md).
 
 Saídas novas seguem [a hierarquia por estado/problema/algoritmo](../outputs/README.md).
-Uma campanha começa em `outputs/em_andamento/ufes/alns/NOME` e, ao encerrar, vai para
+Uma campanha começa em `outputs/ufes/alns/em_andamento/NOME` e, ao encerrar, vai para
 `completas` ou `parciais`, conforme a matriz planejada. Para localizar seu caminho atual:
 `python scripts/manutencao/organizar_outputs.py --localizar NOME`.
 Os leitores de produção resolvem caminhos anteriores; fontes e manifestos congelados
@@ -48,7 +48,7 @@ $env:TT_RSCRIPT = "C:\Program Files\R\R-4.6.1\bin\Rscript.exe"
     -MaxExperiments 300 -Iters 20 -TempoMaxS 60 -Parallel 2
 if ($LASTEXITCODE -ne 0) { throw "O teste do irace falhou; conferir os logs." }
 
-$pastaRodadaTeste = "outputs/testes/ufes/alns/diagnostico/atual/campanha/rodada_01"
+$pastaRodadaTeste = "outputs/ufes/alns/testes/diagnostico/atual/campanha/rodada_01"
 Get-Content "$pastaRodadaTeste/execucao.json" -Raw | ConvertFrom-Json | Format-List
 Get-Content "$pastaRodadaTeste/resultado_irace.json" -Raw | ConvertFrom-Json |
     Format-List seed, avaliacoes, configuracoes, elites, avisos_orcamento
@@ -83,7 +83,7 @@ $env:PYTHONUTF8 = "1"
 $nomePiloto = "piloto_$(Get-Date -Format yyyyMMdd_HHmmss)"
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --nome $nomePiloto --configs 12 --sementes 5 --parallel 4 --preparar
 if ($LASTEXITCODE -ne 0) { throw "Falha na preparação do piloto." }
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar "outputs/em_andamento/ufes/alns/$nomePiloto"
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar "outputs/ufes/alns/em_andamento/$nomePiloto"
 if ($LASTEXITCODE -ne 0) { throw "Piloto incompleto; conferir os logs." }
 $pastaPiloto = .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.py --localizar $nomePiloto
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir $pastaPiloto
@@ -163,7 +163,7 @@ com semente 42, ambas factíveis e com 740 iterações completas. A referência 
 FO 40 → 35, 11 aulas alteradas e custo 35 em estabilidade de horário (demais componentes
 zerados), como no controle Toy; ALNS em aproximadamente 3 s. O ponto amostrado terminou
 com FO 35, dez aulas alteradas e aproximadamente 10 s. Esses registros são descartáveis
-em `outputs/testes/piloto/atual/ensaio`, separados da reavaliação das elites.
+em `outputs/ufes/alns/testes/diagnostico/atual/ensaio`, separados da reavaliação das elites.
 
 ## Racing e campanha oficial
 
@@ -272,7 +272,7 @@ Não é requisito para sintonizar o portfólio completo. Se esse estudo for apro
 criar um plano novo com o ambiente atual e as iniciais compatíveis.
 
 ```powershell
-$saida = "outputs/em_andamento/ufes/alns/fatorial_treino_novo"
+$saida = "outputs/ufes/alns/em_andamento/fatorial_treino_novo"
 .\.venv\Scripts\python.exe scripts/experimentos/sensibilidade_operadores.py --modo triagem --iters 740 `
     --seeds 42 43 44 45 46 --processos 4 --saida $saida --somente-planejar
 # Executar somente depois de revisar o manifesto preparado:

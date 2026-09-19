@@ -21,7 +21,7 @@ do artigo. O gerador pode recriar tabelas e figuras desse snapshot, mas informa 
 modo e não declara nova conferência das fontes científicas removidas.
 
 A análise derivada de `irace_final_vix_01` fica em
-`outputs/completas/ufes/alns/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/`: dois Excel, leitura estatística
+`outputs/ufes/alns/completas/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/`: dois Excel, leitura estatística
 resumida e subpasta de evidências. É local e ignorada pelo Git. Contém 23.981 custos
 de treino extraídos dos dez Rdata, 50 elites e duas grades reproduzidas com as
 fontes congeladas. Não há resultados de teste em 2024/1 nesta campanha.
@@ -31,10 +31,10 @@ históricas; igualdade de FO não comprova identidade da solução.
 
 | Finalidade | Local e retenção |
 |---|---|
-| Testar e depurar | `outputs/testes/<problema>/<algoritmo>/<finalidade>/atual/`; última conclusão e uma falha. |
-| Execução ativa | `outputs/em_andamento/<problema>/<algoritmo>/<nome>/`; plano anterior à execução. |
-| Estudo parcial relevante | `outputs/parciais/<problema>/<algoritmo>/<nome>/`; preservado com propósito/motivo. |
-| Protocolo completo | `outputs/completas/<problema>/<algoritmo>/<nome>/`; matriz cumprida e validada. |
+| Testar e depurar | `outputs/<problema>/<algoritmo>/testes/<finalidade>/atual/`; última conclusão e uma falha. |
+| Execução ativa | `outputs/<problema>/<algoritmo>/em_andamento/<nome>/`; plano anterior à execução. |
+| Estudo parcial relevante | `outputs/<problema>/<algoritmo>/parciais/<nome>/`; preservado com propósito/motivo. |
+| Protocolo completo | `outputs/<problema>/<algoritmo>/completas/<nome>/`; matriz cumprida e validada. |
 | Experimento fechado | `outputs/arquivo/<nome>.zip`; conteúdo completo verificável e restaurável. |
 | Consulta e publicação | `outputs/results/<nome>/`: resumo, origem com hash do pacote e arquivos explicitamente selecionados. |
 
@@ -53,8 +53,8 @@ iniciais; o fechamento não substitui a reavaliação científica das configura�
 ## Fechar, conferir e restaurar
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/completas/ufes/alns/piloto_atual
-.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/completas/ufes/alns/irace_final_01 `
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/ufes/alns/completas/piloto_atual
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/ufes/alns/completas/irace_final_01 `
     --rscript "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
 .\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/arquivo/ufes__alns__irace_final_01.zip --conferir
 ```
@@ -83,7 +83,7 @@ compatível e continua exigindo completude.
     outputs/arquivo/ufes__alns__piloto_atual.zip
 ```
 
-Sem destino, usa `outputs/testes/ufes/alns/diagnostico/atual/pacote`, substituível. Um destino
+Sem destino, usa `outputs/ufes/alns/testes/diagnostico/atual/pacote`, substituível. Um destino
 explícito precisa ser uma pasta nova, sem sobrescrever uma campanha existente.
 A restauração confere os arquivos originais e reconstrói `fontes/` quando
 necessário. Não executa o conteúdo. Caminhos absolutos antigos nos JSONs continuam
@@ -98,7 +98,7 @@ Não mover campanhas ainda usadas por análises ou outras execuções.
 ```powershell
 # Lê a última rodada salva; não executa ALNS. Saída substituível.
 .\.venv\Scripts\python.exe scripts/analises/reexportar_resultado.py `
-    outputs/testes/ufes/alns/sanidade/atual/resultados/toy_UFES/ultimo.json --formatos excel csv
+    outputs/ufes/alns/testes/sanidade/atual/resultados/toy_UFES/ultimo.json --formatos excel csv
 ```
 
 `--saida PASTA_NOVA` preserva explicitamente os derivados. `--instancia CAMINHO`
@@ -110,7 +110,7 @@ diretamente das estatísticas salvas. `origem.json` vincula cada exportação ao
 Na comparação UFES, `--diagnosticos` habilita PNGs e inspeções. Sem essa opção,
 o programa gera JSON da comparação e Excel, sem prévias tabulares.
 A planilha é conferida independentemente das prévias. O destino padrão passou a
-`outputs/testes/ufes/alns/diagnostico/atual/`; `--saida arquivo.xlsx` é explícito e não
+`outputs/ufes/alns/testes/diagnostico/atual/`; `--saida arquivo.xlsx` é explícito e não
 sobrescreve arquivos existentes. Registros históricos incompatíveis com o modelo
 atual continuam recusados, sem reconstrução implícita.
 
@@ -138,7 +138,7 @@ todos os PNGs, planilhas ou JSONs de diagnóstico a resultados publicados.
 ## Git, cópia independente e retenção
 
 As regras de ignore seguem categorias, com uma exceção explícita para as iniciais de
-produção em `outputs/iniciais/ufes/iniciais_producao_20260909/construtivos/`: seus cinco
+produção em `outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/`: seus cinco
 `melhor.json` e o manifesto permanecem versionados. As cópias de construtivos e manifestos
 de outras campanhas/pilotos ficam ignoradas, preservadas localmente e em pacotes completos
 verificados, salvo a exceção nominal VIX descrita abaixo. Uma nova campanha não exige
@@ -154,7 +154,7 @@ pacote preservado mantém o experimento local, agora ignorado pelo Git.
 Nenhum histórico Git é reescrito; excluir arquivos atuais não reduz os commits anteriores. Os bytes dos resultados selecionados
 são preservados por `.gitattributes` para manter os hashes entre máquinas.
 
-Exceção autorizada em 17/09/2026: `outputs/completas/ufes/alns/irace_final_vix_01/` pode entrar
+Exceção autorizada em 17/09/2026: `outputs/ufes/alns/completas/irace_final_vix_01/` pode entrar
 integralmente no Git por sua relevância experimental. A transferência para o Brisingr
 preservou os 209 arquivos por SHA-256. A validação conferiu fontes, iniciais e os dez
 Rdata: sementes 1001 a 1010, 23.981 avaliações somadas dos resumos e zero avisos de
@@ -189,8 +189,8 @@ O projeto não elimina evidências científicas automaticamente por idade ou tam
 
 ## Testes rápidos e iniciais
 
-Construção descartável: `outputs/testes/ufes/construtivo/sanidade/atual/iniciais/<instancia>/melhor.json`.
-Construção citável: `outputs/completas/ufes/construtivo/<nome>/construtivos/<instancia>/melhor.json`.
+Construção descartável: `outputs/ufes/iniciais/testes/sanidade/atual/iniciais/<instancia>/melhor.json`.
+Construção citável: `outputs/ufes/iniciais/completas/<nome>/construtivos/<instancia>/melhor.json`.
 Para gerar uma construção citável individual, usar CLI `--etapa construir --preservar NOME`.
 `--dir-construtivos` é destino explícito e recusa iniciais existentes. A duração da execução
 não determina se o resultado é descartável ou citável.
@@ -232,7 +232,7 @@ As iniciais vigentes são as mesmas cinco construções já utilizadas em produ�
 sem recalculá-las, agora em:
 
 ```text
-outputs/iniciais/ufes/iniciais_producao_20260909/construtivos/
+outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/
   manifesto.json
   ALG_20232/melhor.json
   ALG_20241/melhor.json

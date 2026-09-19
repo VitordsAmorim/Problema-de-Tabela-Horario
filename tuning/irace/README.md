@@ -29,5 +29,5 @@ ALNS-SBPO foi removido; sua configuração anterior permanece no histórico Git.
 
 Os avisos do target runner ficam na pasta indicada por `TT_IRACE_EXECDIR` nas campanhas.
 Em chamadas diretas sem essa variável, ficam em
-`outputs/testes/avisos_selecao_reativa/atual/` ou `outputs/testes/avisos_orcamento/atual/`.
+`outputs/ufes/alns/testes/diagnostico/atual/` (slot substituível).
 Cada categoria conserva somente o último aviso concluído, usando o gerenciador de testes.

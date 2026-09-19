@@ -1,6 +1,6 @@
 # Documentação do projeto
 
-Revisada em 17/09/2026. Começar pelo [README do projeto](../README.md).
+Revisada em 18/09/2026. Começar pelo [README do projeto](../README.md).
 Cada assunto tem um guia principal. Registros datados descrevem a revisão em que
 foram produzidos; seus caminhos e resultados não são instruções para a versão atual.
 

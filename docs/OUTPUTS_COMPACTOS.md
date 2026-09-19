@@ -4,9 +4,35 @@ Implementação de 17/09/2026. O modelo UFES e os algoritmos não foram alterado
 O leitor aceita os registros anteriores; a migração de pastas não converte nem regrava
 fontes, iniciais ou resultados históricos. Organização: [outputs](../outputs/README.md).
 
+## Revisão da hierarquia em 18/09/2026
+
+Destinos atuais: `outputs/<ufes|itc>/<metodo>/<estado>/<campanha>/`.
+Construções isoladas usam `iniciais` no lugar do método. Os conjuntos compartilhados
+continuam separados das cópias congeladas dentro das campanhas. O identificador
+`itc2007_cbctt` permanece aceito e é armazenado na pasta `itc`, sem converter metadados.
+
+Foram migrados 740 arquivos sem alterar seus bytes, incluindo os três pilotos recentes.
+Inventário: `outputs/migracao_layout_20260918.json`; o inventário de 17/09 foi preservado.
+Índice, leitores, fechamento, CLI, pilotos, estudo fatorial e orquestração usam a nova
+hierarquia. Caminhos anteriores são traduzidos pelo catálogo. Slots de teste permanecem
+substituíveis: o inventário atesta seus bytes no momento da migração, não após novos testes.
+As interfaces explícitas de pacotes/publicação `arquivo/` e `results/` continuam compatíveis;
+não são destinos das novas execuções. Documentação renderizada usa `docs/gerados/`.
+
+Validação: suíte completa com 741 testes aprovados e duas falhas preexistentes: pesos
+ausentes em `ALG_20262.txt` e quatro divergências documentais relacionadas ao horizonte
+740/1480. Essas alterações prévias não foram modificadas para ocultar falhas.
+Após os ajustes finais, 82 testes direcionados de armazenamento, catálogo, migração,
+registros e fechamento passaram; sintaxe Python e PowerShell também conferida.
+Controle Toy com Python 3.11.9, hashseed 0, sementes 42 e 740 iterações: solução e
+trajetória idênticas à referência, factível, FO 40 → 35, 11 aulas alteradas; custo 35
+em estabilidade de horário e zero nos outros cinco componentes. ALNS: 4,118 s;
+total sem construção: 5,073 s. Evidência substituível:
+`outputs/ufes/alns/testes/diagnostico/atual/validacao.json`.
+
 ## Cinco mudanças
 
-1. Hierarquia por conclusão, problema e algoritmo; índice reconstruível.
+1. Hierarquia por problema, método e conclusão (revisada em 18/09); índice reconstruível.
 2. Plano anterior à execução, com propósito, matriz esperada e estados verificáveis.
 3. Registros V2 compactos, compartilhamento por hash e compressão ao consolidar.
 4. Retenção limitada dos testes e captura original dos melhores resultados do irace.
@@ -38,7 +64,7 @@ Todos esses arquivos formam uma coleção: não copiar somente o ponteiro.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py `
-    outputs/testes/ufes/alns/sanidade/atual/resultados/toy_UFES/ultimo.json
+    outputs/ufes/alns/testes/sanidade/atual/resultados/toy_UFES/ultimo.json
 ```
 
 A API `ler_registro(path, detalhar=False)` devolve o envelope expandido, incluindo grade e
@@ -88,7 +114,7 @@ seriam comuns aos dois formatos. Esse ganho é desta medição Toy, não promess
 campanha. Não foi aplicada compressão retroativa nos 486 arquivos científicos migrados.
 
 Reproduzir o controle: `python scripts/manutencao/validar_outputs_compactos.py`.
-Evidência substituível: `outputs/testes/ufes/alns/desempenho/atual/validacao_outputs.json`.
+Evidência substituível: `outputs/ufes/alns/testes/desempenho/atual/validacao_outputs.json`.
 
 Na suíte completa desta alteração, 722 testes passaram e um teste já falhava antes:
 `test_todas_instancias_registram_e_executam_pesos_aprovados` para `ALG_20262.txt`, cuja

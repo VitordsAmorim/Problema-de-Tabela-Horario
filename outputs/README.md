@@ -6,15 +6,26 @@ As pastas são criadas sob demanda; BRKGA, CPLEX e ITC ainda não têm solver at
 ```text
 outputs/
   indice.csv
-  iniciais/ufes/<conjunto>/construtivos/
-  completas/<problema>/<algoritmo>/<campanha>/
-  parciais/<problema>/<algoritmo>/<campanha>/
-  em_andamento/<problema>/<algoritmo>/<campanha>/
-  testes/<problema>/<algoritmo>/<finalidade>/{atual,falha,em_execucao}/
+  ufes/
+    iniciais/<conjunto>/construtivos/
+    alns/
+      completas/<campanha>/
+      parciais/<campanha>/
+      em_andamento/<campanha>/
+      testes/<finalidade>/{atual,falha,em_execucao}/
+    brkga/   # mesmas áreas; reservado
+    cplex/   # mesmas áreas; reservado
+  itc/
+    iniciais/
+    alns/    # mesmas áreas; reservado
+    brkga/   # mesmas áreas; reservado
 ```
 
-Problemas: `ufes` e `itc2007_cbctt`. Algoritmos previstos: UFES com ALNS, BRKGA e
-CPLEX; ITC com ALNS e BRKGA. Construtivos têm área própria quando executados isoladamente.
+Pastas dos problemas: `ufes` e `itc`; o identificador técnico `itc2007_cbctt` continua
+aceito, sem alterar metadados científicos. Algoritmos previstos: UFES com ALNS, BRKGA e
+CPLEX; ITC com ALNS e BRKGA. Construções isoladas ficam em `iniciais/<estado>/<campanha>`;
+seus testes ficam em `iniciais/testes/<finalidade>`. Iniciais compartilhadas ficam no
+nível do problema; cópias congeladas das campanhas continuam dentro de cada campanha.
 Testes têm somente três finalidades: `sanidade`, `desempenho` e `diagnostico`.
 Um novo rótulo de teste não cria outra coleção permanente.
 
@@ -65,5 +76,11 @@ interfaces de compatibilidade para pacotes ZIP e publicações explicitamente se
 não destinos padrão de novas execuções.
 
 Para reconstruir o índice: `python scripts/manutencao/organizar_outputs.py --indice`.
+Em 18/09/2026, a hierarquia passou a problema → método → estado → campanha.
+Os 740 arquivos existentes foram movidos sem alteração de conteúdo, com inventário em
+`migracao_layout_20260918.json`. Caminhos antigos são aceitos pelos leitores do catálogo;
+os registros de 17/09 acima descrevem a organização daquela data.
+Para planejar em outra cópia: `python scripts/manutencao/organizar_outputs.py --por-problema`.
+Após conferir ausência de experimentos ativos, acrescentar `--executar --processos-conferidos`.
 Detalhes: [acervo](../docs/ACERVO_RESULTADOS.md), [formato](../docs/OUTPUTS_COMPACTOS.md)
 e [execução dos experimentos](../docs/EXPERIMENTOS.md).

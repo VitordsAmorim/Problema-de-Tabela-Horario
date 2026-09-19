@@ -125,7 +125,7 @@ como tentativa automática de resolver uma falha de hash. `--origem-iniciais` va
 apenas ausentes. O conjunto vigente vem de `[execucao].dir_construtivos` no TOML:
 
 ```text
-outputs/iniciais/ufes/iniciais_producao_20260909/construtivos/
+outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/
 ```
 
 | Instância | FO inicial de referência, construção seed 42 |
@@ -152,21 +152,21 @@ if ($LASTEXITCODE -ne 0) { throw "Falha na construção." }
 # Teste ALNS com origem explícita da inicial:
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
     --etapa alns --seed 42 --seed-construcao 42 --iters 740 --tempo-max-s 2400 `
-    --solucao-inicial outputs/testes/ufes/construtivo/sanidade/atual/iniciais/toy_UFES/melhor.json --excel
+    --solucao-inicial outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json --excel
 if ($LASTEXITCODE -ne 0) { throw "Falha no ALNS ou na exportação." }
 ```
 
 Sem instância explícita, a CLI usa as cinco do TOML. O ALNS exige inicial salva; nunca a
 reconstrói implicitamente. No modo descartável, procura a inicial de teste antes da padrão.
 `--solucao-inicial` ou `--dir-construtivos` explicita a origem. Uma inicial incompatível causa
-erro, sem fallback silencioso. A construção padrão grava em `outputs/testes/ufes/construtivo/sanidade/atual`.
+erro, sem fallback silencioso. A construção padrão grava em `outputs/ufes/iniciais/testes/sanidade/atual`.
 
 Para preservar uma avaliação e fixar a inicial científica:
 
 ```powershell
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns `
     --seed 99 --iters 740 --preservar avaliacao_toy_01 `
-    --solucao-inicial outputs/iniciais/ufes/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json
+    --solucao-inicial outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json
 ```
 
 O nome deve ser novo. `--seed` controla o ALNS; `--seed-construcao` informa a semente esperada
@@ -197,15 +197,15 @@ toda a trajetória, usando os parâmetros salvos na referência:
 if ($LASTEXITCODE -ne 0) { throw "Falha na regressão Toy." }
 ```
 
-Esse comando grava em `outputs/testes/ufes/alns/diagnostico/atual/`. Para consultar o teste da CLI:
+Esse comando grava em `outputs/ufes/alns/testes/diagnostico/atual/`. Para consultar o teste da CLI:
 
 ```powershell
 $resultadoTeste = .\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py `
-    outputs/testes/ufes/alns/sanidade/atual/resultados/toy_UFES/ultimo.json |
+    outputs/ufes/alns/testes/sanidade/atual/resultados/toy_UFES/ultimo.json |
     ConvertFrom-Json
 $resultadoTeste.depois.avaliacao | Format-List objetivo, hard_ok
 $resultadoTeste.orcamento | Format-List iteracoes_executadas, orcamento_completo
-Get-ChildItem outputs/testes/ufes/alns/sanidade/atual/excel | Format-Table Name, Length
+Get-ChildItem outputs/ufes/alns/testes/sanidade/atual/excel | Format-Table Name, Length
 ```
 
 Conferir `hard_ok=True`, `iteracoes_executadas=740`, `orcamento_completo=True` e a

@@ -36,7 +36,7 @@ if ($LASTEXITCODE -ne 0) { throw "Falha na construção." }
 
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
     --etapa alns --seed 42 --seed-construcao 42 `
-    --solucao-inicial outputs/testes/ufes/construtivo/sanidade/atual/iniciais/toy_UFES/melhor.json `
+    --solucao-inicial outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json `
     --iters 740 --tempo-max-s 2400 --excel
 if ($LASTEXITCODE -ne 0) { throw "Falha no ALNS ou na exportação." }
 ```
@@ -46,8 +46,8 @@ com solução factível e 740 iterações completas. A regressão congelada prod
 ela usa outro resfriamento. A distinção e os comandos de conferência estão no
 [guia de execução](docs/EXECUCAO_WINDOWS.md#conferir-a-toy).
 
-Os resultados descartáveis ficam em `outputs/testes/ufes/construtivo/sanidade/atual/` e
-`outputs/testes/ufes/alns/sanidade/atual/`. O ALNS exige uma inicial salva compatível e não a
+Os resultados descartáveis ficam em `outputs/ufes/iniciais/testes/sanidade/atual/` e
+`outputs/ufes/alns/testes/sanidade/atual/`. O ALNS exige uma inicial salva compatível e não a
 reconstrói implicitamente. Campanhas científicas usam fontes, pesos e iniciais congelados.
 
 ## Organização
