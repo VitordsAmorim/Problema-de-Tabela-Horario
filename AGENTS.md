@@ -11,7 +11,10 @@ Priorizar correção do modelo, rastreabilidade e validade experimental.
 - `timetable/solver/construtivos/ufes/` e `solver/alns/ufes/`: algoritmos UFES.
 - `timetable/solver/alns/selecao/`: seleção reativa dos operadores, não um problema.
 - `timetable/core/`: caminhos e envelope de resultado; não contém regras UFES.
-- BRKGA, CPLEX e ITC-2007/CB-CTT estão reservados, sem implementação ativa.
+- `timetable/problems/itc2007/cb_ctt/`: modelo, parser, avaliação e CLI CB-CTT/UD2.
+- `timetable/solver/construtivos/itc2007/`: construção inicial ITC independente.
+- `timetable/solver/alns/mecanismos.py`: mecanismos comuns sem regras de domínio.
+- BRKGA, CPLEX e ALNS-ITC estão reservados, sem implementação ativa.
 - `timetable/experiments`: execução, persistência e comparação antes/depois.
 - `config/ufes/`, `data/instances/ufes/`: configurações e entradas UFES.
 - `scripts/{dados,experimentos,analises,manutencao}/`: executores por finalidade.
@@ -53,7 +56,7 @@ Compatibilidade da reorganização: somente o par exato de assinaturas registrad
 Mudança posterior no modelo invalida o par; nunca acrescentar uma assinatura para
 contornar uma divergência de validação. Preservar os bytes dos artefatos anteriores.
 
-## Modelo e factibilidade
+## Modelo e factibilidade UFES
 Uma solução factível aloca todas as aulas exatamente uma vez e passa pela
 validação completa, independentemente dos índices incrementais.
 
@@ -82,6 +85,19 @@ entre turnos, sem isenções implícitas. Zero/uma aula custa zero. Versões num
 foram retiradas da árvore ativa; não reinterpretar registros v3 como a nova métrica.
 Alocar/desalocar verificam todas as chaves antes de mutações e rejeitam
 conflitos ou propriedade inconsistente sem alterações parciais.
+
+## Modelo ITC-2007 / CB-CTT
+Adaptação autorizada em 19/09/2026: modelo independente Track 3/UD2 e construtivo próprio.
+Capacidade de sala é soft; mínimo de dias é soft obrigatório. Pesos oficiais fixos
+1/5/2/1 para capacidade, mínimo de dias, compactação curricular e estabilidade de sala.
+Professor é dado pela disciplina. Não importar regras de turnos, fixações, elegibilidade,
+tipos de sala ou FO UFES. Conferir as oito parcelas com o validador oficial preservado
+em `tests/fixtures/itc2007/`; os testes exigem g++ no PATH. Manter bytes das 21 entradas.
+Não publicar inicial incompleta nem reconstruir ao carregar. Iniciais são objetos
+únicos com identificador e hash, e seed de construção separada da futura seed ALNS.
+Extrações do ALNS devem passar por `tests/solver/test_protecao_ufes.py`: solução,
+trajetória, FO, factibilidade e ordem de todos os sorteios primitivos. Não atualizar
+esse controle para mascarar mudanças. Consulte `docs/ITC2007.md`.
 
 ## Código e preservação
 Seguir o estilo existente: snake_case, anotações de tipo e linhas de até
@@ -138,7 +154,18 @@ Consultar `outputs/migracao_layout_20260918.json`. Manter aliases de leitura ant
 Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.
 Usar `.venv` na raiz. Para testes genéricos, usar `scripts/manutencao/teste_rapido.py` e `{saida}`.
 
-## Pesos
+Atualização autorizada em 19/09/2026: novas campanhas não guardam `fontes/` nem
+`fontes.zip`. Executam revisão Git commitada em cache temporário compartilhado fora
+de outputs. Iniciais são compartilhadas por conteúdo e referenciadas com hash;
+`construtivos/manifesto.json` V2 não implica a existência de `melhor.json` na campanha.
+Resultados novos usam `colecao.sqlite3`; identificadores de execução são lógicos.
+Usar `listar_registros`, `ler_registro` e `registro_existe`, sem exigir um JSON físico.
+Os ZIPs de outputs foram explicitamente autorizados para exclusão, inclusive o da VIX;
+consultar `docs/REGISTRO_REMOCAO_ZIPS_20260919.json`. Preservar os demais históricos.
+Não criar commits automaticamente para contornar a exigência de revisão commitada.
+
+## Pesos UFES
+
 Fonte operacional obrigatória: config/ufes/pesos_soft.toml, seis nomes explícitos.
 TXT/CTT mantêm pesos somente para registro. Não preencher ausências com padrões.
 Congelar conteúdo e hash por campanha; mudanças valem para campanhas novas.

@@ -1,0 +1,27 @@
+{
+  "python": "3.11.9",
+  "pythonhashseed": "0",
+  "seed_construcao": 42,
+  "seed_alns": 42,
+  "iteracoes": 740,
+  "referencia_sha256": "69108fed0a609f30b702fb3ab7f26fcd1723b744670d34b0d4e5650f1af443b8",
+  "instancia_sha256": "c080b09a0cab419a9afff625fdf25314ad7866f83984dee9df1dd6ac66e0999b",
+  "inicial_sha256": "29c4bc475946b588931de20cd7d308d42e04d3057a6c812fdb32f5e9048aafc4",
+  "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+  "parametros_sha256": "5b7daa58e26321b17bbafad54989bd3b8847a8ae2e553ca467eef32f0f6ca0e3",
+  "solucao_sha256": "87b38e9f644f4641a0752d3f25ebecc9bf779d733df5072bb0d6e28f4c732506",
+  "trajetoria_sha256": "cad72e736b46f51c00151550d618d9507ce84c28a7944ac04ba59ca6b9b44800",
+  "fo": 35.0,
+  "componentes": {
+    "estabilidade_sala": 0.0,
+    "janelas_professor": 0.0,
+    "estabilidade_horario": 35.0,
+    "compactacao_curriculo": 0.0,
+    "optativas_turno": 0.0,
+    "sobrecarga_professor": 0.0
+  },
+  "hard_ok": true,
+  "rng_chamadas": 46098,
+  "rng_sequencia_sha256": "95712e73f24a740dee2bb463bb8cca1802fa8b9ab45e2844f1e3b2ee9d963d07",
+  "rng_estado_final_sha256": "89e81422e2b561614007bfb95c4b08182f23da9a4404bea6f5015bc8e0af374a"
+}

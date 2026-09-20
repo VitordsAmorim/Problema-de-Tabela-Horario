@@ -31,6 +31,11 @@ from timetable.problems.ufes.solution.operacoes import alocar, desalocar
 from timetable.problems.ufes.solution.solucao import Solucao
 from timetable.solver.construtivos.ufes.candidatos import candidatos_ordenados
 from timetable.utils.operator_metrics import OperatorMetricsCollector
+from timetable.solver.alns.mecanismos import (
+    Orcamento, aceitar_candidata, capturar_incumbente, chave_incumbente,
+    cooling_rate_iteracao as _cooling_rate_iteracao, criar_seletores,
+    preparar_cronograma, resfriar,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -275,70 +280,6 @@ def _hash_solucao(sol: Solucao, horarios_por_dia: int) -> int:
         for id_aula, al in sol.alocacoes.items()
     )
     return hash(tuple(chaves))
-
-
-def _cooling_rate_iteracao(
-    *,
-    temperatura_atual: float,
-    temperatura_alvo: float,
-    iteracao: int,
-    iters_total_esperadas: Optional[int],
-    tempo_consumido_s: float,
-    tempo_max_s: Optional[float],
-    taxa_resfriamento_fallback: float,
-) -> float:
-    """
-    Calcula a cooling rate ρ_i para a iteração corrente, conforme
-    Kiefer (2017, Sec. 3.1.2): esquema baseado em Lewis & Thompson
-    (2015).
-
-    .. note::
-       **MELHORIA FUTURA: desativada por padrão desde 2026-08-12.**
-       Esta função só é chamada quando ``resfriamento_modo="adaptativo"``.
-       A versão-base da dissertação usa resfriamento geométrico
-       (``T ← max(T_min, γ·T)``), fiel ao pseudocódigo aprovado com a
-       orientação. O código abaixo permanece intacto e testado para ser
-       ativado na etapa de propostas de melhoria. Ver CHANGELOG.md.
-
-    A fórmula garante que T → T_end exatamente quando o
-    orçamento (tempo ou iterações) se esgota:
-
-        μ_i = ν · (1 − t_i / t_end)
-        ρ_i = (T_end / T_i)^(1/μ_i)
-
-    Estratégia de fallback (ordem de preferência):
-        1. ``tempo_max_s`` definido: usa tempo consumido vs total.
-        2. ``iters_total_esperadas`` definido: usa iter atual vs total.
-        3. Nenhum dos dois: retorna ``taxa_resfriamento_fallback``
-           (cooling geométrico fixo, comportamento legado).
-
-    Returns:
-        ρ_i ∈ (0, 1]. Quando T_i já atingiu T_end, retorna 1.0 (sem
-        mais resfriamento). Quando μ_i é muito pequeno (busca quase
-        terminando), também retorna 1.0 para evitar divisão instável.
-    """
-    if temperatura_atual <= temperatura_alvo:
-        return 1.0
-
-    # Determina a fração de orçamento restante
-    if tempo_max_s is not None and tempo_max_s > 0:
-        fracao_resta = max(0.0, 1.0 - tempo_consumido_s / tempo_max_s)
-        nu = max(1, iters_total_esperadas or iteracao * 2)
-    elif iters_total_esperadas and iters_total_esperadas > 0:
-        fracao_resta = max(0.0, 1.0 - iteracao / iters_total_esperadas)
-        nu = iters_total_esperadas
-    else:
-        # Sem orçamento definido → cooling geométrico fixo (legado)
-        return taxa_resfriamento_fallback
-
-    mu_i = nu * fracao_resta
-    if mu_i <= 1.0:
-        return 1.0
-
-    razao = temperatura_alvo / temperatura_atual
-    if razao <= 0.0 or razao >= 1.0:
-        return 1.0
-    return razao ** (1.0 / mu_i)
 
 
 def _escolher_por_roleta(
@@ -1753,21 +1694,11 @@ def alns_search(
     mapa_destroy: Dict[str, _OperatorState] = {}
     mapa_repair: Dict[str, _OperatorState] = {}
     if str(selecao_operador).lower().strip() == "selecao_reativa":
-        from timetable.solver.alns.selecao import SelecaoReativa
-
         mapa_destroy = {op.nome_operador: op for op in operadores_destroy}
         mapa_repair = {op.nome_operador: op for op in operadores_repair}
-        sel_reativa_d = SelecaoReativa(
-            list(mapa_destroy),
-            B=selecao_reativa_b,
-            delta=selecao_reativa_delta,
-            rng=rng,
-        )
-        sel_reativa_r = SelecaoReativa(
-            list(mapa_repair),
-            B=selecao_reativa_b,
-            delta=selecao_reativa_delta,
-            rng=rng,
+        sel_reativa_d, sel_reativa_r = criar_seletores(
+            list(mapa_destroy), list(mapa_repair), B=selecao_reativa_b,
+            delta=selecao_reativa_delta, rng=rng,
         )
 
     if str(selecao_operador).lower().strip() != "selecao_reativa":
@@ -1795,55 +1726,13 @@ def alns_search(
     # da FO inicial via Kirkpatrick generalizado (R&P 2006).
     # T₀_auto = -X · f(s₀) / ln(0.5), com X = fracao_piora_inicial.
     # ------------------------------------------------------------------
-    modo_norm = (temperatura_inicial_modo or "fixo").lower().strip()
-    if modo_norm not in ("fixo", "auto"):
-        raise ValueError(
-            f"temperatura_inicial_modo deve ser 'fixo' ou 'auto'; recebido: "
-            f"{temperatura_inicial_modo!r}"
-        )
-    if modo_norm == "auto":
-        # Usa score_atual (FO + penalidades por não alocadas) como referência
-        # de magnitude, fallback para temperatura_inicial se score for zero.
-        f0 = max(score_atual, 1e-9)
-        t0_base = -fracao_piora_inicial * f0 / math.log(0.5)
-    else:
-        t0_base = temperatura_inicial
-
-    # ------------------------------------------------------------------
-    # DERIVAÇÃO DO CRONOGRAMA A PARTIR DO ORÇAMENTO (decisão D9, 2026-09-02)
-    #   T_min = ρ · T₀        β = ρ^(1/I)
-    # Justificativa completa no comentário de `razao_declinio`, na assinatura.
-    # ------------------------------------------------------------------
-    if razao_declinio is not None:
-        if not (0.0 < float(razao_declinio) < 1.0):
-            raise ValueError(
-                "razao_declinio deve estar em (0, 1): é ρ = T_final/T₀, uma "
-                f"fração da temperatura inicial. Recebido: {razao_declinio!r}"
-            )
-        if not iters or int(iters) <= 0:
-            raise ValueError(
-                "razao_declinio exige orçamento em iterações (iters > 0), pois "
-                f"β = ρ^(1/iters). Recebido iters={iters!r}"
-            )
-        # Ordem importa: T_min sai de t0_base ANTES do piso ser aplicado.
-        temperatura_minima = float(razao_declinio) * t0_base
-        taxa_resfriamento = float(razao_declinio) ** (1.0 / int(iters))
-
-    temperatura = max(t0_base, temperatura_minima)
-    temperatura_inicial_efetiva = temperatura  # registrada em cronograma_efetivo
-
-    # O cronograma efetivo vai no resultado: com `razao_declinio` ativa, os
-    # valores de `taxa_resfriamento`/`temperatura_minima` da config NÃO
-    # descrevem a rodada, e sem isto não há como reconstruir a execução a
-    # partir do registro (regra de reprodutibilidade do projeto).
-    cronograma_efetivo_local: Dict[str, Any] = {
-        "derivado": razao_declinio is not None,
-        "razao_declinio": (float(razao_declinio) if razao_declinio is not None else None),
-        "iters_orcamento": int(iters) if iters else None,
-        "temperatura_inicial": float(temperatura_inicial_efetiva),
-        "taxa_resfriamento": float(taxa_resfriamento),
-        "temperatura_minima": float(temperatura_minima),
-    }
+    (temperatura, temperatura_minima, taxa_resfriamento,
+     cronograma_efetivo_local) = preparar_cronograma(
+        score_atual=score_atual, temperatura_inicial_modo=temperatura_inicial_modo,
+        temperatura_inicial=temperatura_inicial, fracao_piora_inicial=fracao_piora_inicial,
+        temperatura_minima=temperatura_minima, taxa_resfriamento=taxa_resfriamento,
+        razao_declinio=razao_declinio, iters=iters,
+    )
 
     # ------------------------------------------------------------------
     # Acumuladores para esquema adaptativo POR SEGMENTOS (R&P 2006, §5.5).
@@ -1887,10 +1776,11 @@ def alns_search(
     seg_theta_repair: Dict[str, int] = {op.nome_operador: 0 for op in operadores_repair}
 
     aval_inicial = aval_atual
-    best_global = aval_atual
-    # Melhor admissível sempre domina qualquer solução parcial.
-    best_chave = (not aval_atual.hard_ok, total_aulas - sol.total_alocadas(), aval_atual.objetivo)
-    best_sol = copy.deepcopy(sol)  # snapshot do best global
+    best_global, best_chave, best_sol = capturar_incumbente(
+        sol, aval_atual,
+        chave_incumbente(aval_atual.hard_ok, total_aulas - sol.total_alocadas(),
+                          aval_atual.objetivo), copy.deepcopy,
+    )
 
     # Conjunto de hashes das solucoes ja aceitas (Sec. 3.1.1 do artigo).
     # Necessario para distinguir "inedita" no esquema sigma1/sigma2/sigma3.
@@ -1904,6 +1794,8 @@ def alns_search(
     iteracoes_executadas = 0
     iters_sem_melhora_best = 0
     t_inicio = time.perf_counter()
+    orcamento = Orcamento(iters, tempo_max_s, max_iters_sem_melhoria,
+                          t_inicio, time.perf_counter)
     historico_fo = [{
         "tipo": "inicial", "iteracao": 0, "tempo_s": 0.0,
         "objetivo": float(aval_inicial.objetivo),
@@ -1983,24 +1875,15 @@ def alns_search(
     # ==================================================================
     interrompido = False
     try:
-        for iteracao in range(1, iters + 1):
+        for iteracao in orcamento.iteracoes():
             # ------------------------------------------------------------------
             # Critério híbrido de parada (avaliado no início da iteração):
             # qualquer um dos três limites encerra o laço.
             # ------------------------------------------------------------------
-            if (
-                max_iters_sem_melhoria is not None
-                and iters_sem_melhora_best >= max_iters_sem_melhoria
-            ):
+            parada = orcamento.motivo_parada(iters_sem_melhora_best)
+            if parada is not None:
                 if debug:
-                    logger.info(
-                        f"[ALNS] parada: estagnacao "
-                        f"({iters_sem_melhora_best} iters sem melhora do best)."
-                    )
-                break
-            if tempo_max_s is not None and (time.perf_counter() - t_inicio) >= tempo_max_s:
-                if debug:
-                    logger.info(f"[ALNS] parada: orcamento de tempo esgotado ({tempo_max_s}s).")
+                    logger.info(f"[ALNS] parada: {parada}.")
                 break
 
             objetivo_antes_iter = aval_atual.objetivo
@@ -2179,31 +2062,19 @@ def alns_search(
             candidata_consistente = not any(
                 not v.startswith("RF1: Aula não alocada:") for v in aval_candidata.violacoes_hard
             )
-            chave_candidata = (
-                not aval_candidata.hard_ok,
+            chave_candidata = chave_incumbente(
+                aval_candidata.hard_ok,
                 total_aulas - sol_candidata.total_alocadas(),
                 aval_candidata.objetivo,
             )
             melhorou_global = candidata_consistente and chave_candidata < best_chave
 
-            aceito = False
-            motivo_aceite = "rejeitado"
-
-            # ------------------------------------------------------------------
-            # CRITÉRIO DE ACEITAÇÃO (Simulated Annealing)
-            # ------------------------------------------------------------------
-            if not candidata_consistente:
-                motivo_aceite = "violacao_hard"
-            elif melhorou_global or melhorou_corrente:
-                aceito = True
-                motivo_aceite = "melhora_fo"
-            else:
-                delta = score_candidata - score_atual
-                temperatura_base = max(temperatura, temperatura_minima)
-                prob_aceite = math.exp(-delta / temperatura_base) if delta > 0.0 else 1.0
-                if rng.random() < prob_aceite:
-                    aceito = True
-                    motivo_aceite = "aceito_sa"
+            aceito, motivo_aceite = aceitar_candidata(
+                consistente=candidata_consistente, melhorou_global=melhorou_global,
+                melhorou_corrente=melhorou_corrente, score_candidata=score_candidata,
+                score_atual=score_atual, temperatura=temperatura,
+                temperatura_minima=temperatura_minima, rng=rng,
+            )
 
             if aceito:
                 sol.alocacoes = sol_candidata.alocacoes
@@ -2234,9 +2105,9 @@ def alns_search(
                     operador_repair.ganho_fo += ganho_fo_iter
 
                 if melhorou_global:
-                    best_global = aval_candidata
-                    best_chave = chave_candidata
-                    best_sol = copy.deepcopy(sol_candidata)
+                    best_global, best_chave, best_sol = capturar_incumbente(
+                        sol_candidata, aval_candidata, chave_candidata, copy.deepcopy,
+                    )
                     if best_global.hard_ok and best_chave[1] == 0:
                         historico_fo.append({
                             "tipo": "melhoria", "iteracao": iteracao,
@@ -2415,7 +2286,7 @@ def alns_search(
                 )
             else:
                 rho_i = taxa_resfriamento
-            temperatura = max(temperatura_minima, temperatura * rho_i)
+            temperatura = resfriar(temperatura, temperatura_minima, rho_i)
 
             # ------------------------------------------------------------------
             # Trajetoria por iteracao

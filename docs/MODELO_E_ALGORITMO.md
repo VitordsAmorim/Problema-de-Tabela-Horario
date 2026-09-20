@@ -25,8 +25,10 @@ R/irace é necessário apenas à sintonia. Não há interface Streamlit no fluxo
 
 `experiments/pipeline.py` é uma entrada de compatibilidade para o contexto UFES.
 `core/` contém caminhos e envelope de resultado, sem regras do problema. BRKGA,
-CPLEX e ITC ainda não estão implementados; o compartilhamento de motores e operadores
-será definido a partir de usos concretos. Estrutura e equivalência: [migração](MIGRACAO_UFES.md).
+CPLEX e o ALNS-ITC ainda não estão implementados. O [modelo e construtivo ITC](ITC2007.md)
+são independentes. `solver/alns/mecanismos.py` reúne seleção, aceitação SA, resfriamento,
+orçamento e captura da incumbente, mantendo os operadores em cada problema.
+Estrutura e equivalência anteriores: [migração](MIGRACAO_UFES.md).
 
 ## Representação e admissibilidade
 

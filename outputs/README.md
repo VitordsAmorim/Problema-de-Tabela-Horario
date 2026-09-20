@@ -1,7 +1,8 @@
 # Resultados e áreas de execução
 
 A organização distingue problema, algoritmo, propósito e conclusão do protocolo.
-As pastas são criadas sob demanda; BRKGA, CPLEX e ITC ainda não têm solver ativo.
+As pastas são criadas sob demanda; BRKGA, CPLEX e ALNS-ITC ainda não têm solver ativo.
+O construtivo ITC já usa `itc/iniciais/`; consulte o [guia ITC](../docs/ITC2007.md).
 
 ```text
 outputs/
@@ -25,7 +26,8 @@ Pastas dos problemas: `ufes` e `itc`; o identificador técnico `itc2007_cbctt` c
 aceito, sem alterar metadados científicos. Algoritmos previstos: UFES com ALNS, BRKGA e
 CPLEX; ITC com ALNS e BRKGA. Construções isoladas ficam em `iniciais/<estado>/<campanha>`;
 seus testes ficam em `iniciais/testes/<finalidade>`. Iniciais compartilhadas ficam no
-nível do problema; cópias congeladas das campanhas continuam dentro de cada campanha.
+nível do problema. Novas campanhas guardam somente referências com hash às iniciais;
+as cópias de campanhas históricas permanecem legíveis.
 Testes têm somente três finalidades: `sanidade`, `desempenho` e `diagnostico`.
 Um novo rótulo de teste não cria outra coleção permanente.
 
@@ -37,19 +39,22 @@ Um novo rótulo de teste não cria outra coleção permanente.
 | `catalogo.json` | Matriz planejada antes das execuções; não é inferida dos arquivos encontrados. |
 | `estado.json` | Progresso e conclusão; factibilidade é registrada separadamente. |
 | `manifesto.json` / `plano.json` | Código, ambiente, entradas, pesos, sementes e protocolo verificáveis. |
-| `resultados.csv` | Resumo de todas as execuções ALNS: FO, componentes, penalidades, orçamento e tempos. |
-| `registros.jsonl.gz` e `_compartilhados/` | Registros compactos e grades finais; não separar ao copiar. |
-| `_melhores/` | Detalhes dos campeões elegíveis de cada grupo comparável. |
+| `resultados/colecao.sqlite3` | Todas as execuções, grades, configurações e detalhes dos campeões. Nos estudos fica em `outputs/execucoes/`. |
+| `construtivos/manifesto.json` | Identidades e hashes das iniciais compartilhadas. |
+| `registros.jsonl.gz` e `_compartilhados/` | Formato V2 histórico, ainda legível sem conversão. |
 | `derivadas/` | Excel, figuras e análises solicitadas; não gerados a cada execução. |
 
-Um JSON pequeno por execução pode ser apenas um ponteiro para a coleção comprimida.
+Novas execuções não criam JSONs individuais nem ponteiros. O identificador lógico
+`<coleção>/<instância>/<run_id>.json` continua aceito pelo leitor, mesmo sem arquivo físico.
+`listar_registros` enumera esses identificadores. Os JSONs pequenos do acervo V2 podem
+ser ponteiros; não devem ser copiados isoladamente.
 Leia com `timetable.experiments.registros.ler_registro` ou
 `scripts/analises/consultar_resultado.py`, não diretamente com `json.loads`.
 O perfil padrão conserva os resultados de todas as sementes e as grades finais mínimas;
 `--perfil-saida diagnostico` da CLI conserva também a trajetória integral.
 
 No irace, cada tentativa guarda `resultados.jsonl.gz`, configurações deduplicadas e apenas
-a melhor grade original elegível por instância em `melhores/`. Não são grades de todas
+a melhor grade original elegível por instância em `solucoes.json`. Não são grades de todas
 as avaliações do racing. `irace.Rdata` continua preservado. A avaliação final oficial
 mantém a grade de cada execução. Sintonia não equivale à avaliação final.
 
@@ -70,7 +75,11 @@ A campanha parcial tem uma rodada encerrada (com seis avisos de orçamento) e ou
 sem encerramento registrado; não contém duas rodadas concluídas.
 
 Somente as iniciais de produção e a campanha VIX nominal continuam autorizadas no Git.
-Os 209 arquivos originais VIX conservam os bytes; derivados continuam ignorados.
+Os arquivos históricos remanescentes conservam os bytes; derivados continuam ignorados.
+Em 19/09, a exclusão dos ZIPs de outputs foi autorizada pelo usuário, inclusive
+`fontes.zip` da VIX. O [inventário da remoção](../docs/REGISTRO_REMOCAO_ZIPS_20260919.json)
+registra os arquivos retirados. Os manifestos antigos não foram reescritos: seu inventário
+é histórico, e o hash de um ZIP ausente não é apresentado como verificado.
 Nenhum commit ou push é feito automaticamente. `arquivo/` e `results/` permanecem
 interfaces de compatibilidade para pacotes ZIP e publicações explicitamente selecionadas,
 não destinos padrão de novas execuções.

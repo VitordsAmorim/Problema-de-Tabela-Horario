@@ -1,9 +1,10 @@
 # ITC-2007 / CB-CTT
 
-Espaço reservado para o problema CB-CTT. As instâncias estão em
-`data/instances/itc2007/cb_ctt/`; ainda não há parser, avaliador ou solver ativo.
-As restrições UFES não devem ser reutilizadas como se fossem as regras do ITC.
+Modelo ativo do Track 3, CB-CTT/UD2: parser estrito, solução mínima, verificação
+das quatro restrições hard e avaliação das quatro penalidades oficiais.
+As regras são independentes da UFES, incluindo capacidade como soft e mínimo de dias.
 
-A presença desses dados não define automaticamente o protocolo da dissertação.
-Confirmar modalidade e variante antes da implementação. A procedência dos arquivos
-está no [manifesto CB-CTT](../../../../data/instances/itc2007/cb_ctt/MANIFESTO.md).
+Entrada: `python -m timetable.problems.itc2007.cb_ctt`, subcomandos `avaliar` e `construir`.
+O construtivo fica em `solver/construtivos/itc2007/`. ALNS-ITC ainda não implementado.
+Comandos e validação: [guia ITC](../../../../docs/ITC2007.md).
+Procedência: [manifesto CB-CTT](../../../../data/instances/itc2007/cb_ctt/MANIFESTO.md).

@@ -60,6 +60,7 @@ outputs/iniciais/** -text -whitespace
 outputs/ufes/alns/completas/irace_final_vix_01/** -text -whitespace
 outputs/ufes/iniciais/** -text -whitespace
 *.gz binary
+*.sqlite3 binary
 
 # Orquestrador original recebido da VIX: preservar os bytes do arquivo fornecido.
 scripts/rodar_campanha.ps1 -text -whitespace
@@ -73,6 +74,11 @@ tests/fixtures/regressao_toy_740/referencia.json -text
 timetable/problems/ufes/**/*.py text eol=lf
 timetable/solver/construtivos/ufes/*.py text eol=lf
 timetable/core/*.py text eol=lf
+timetable/problems/itc2007/**/*.py text eol=lf
+timetable/solver/construtivos/itc2007/*.py text eol=lf
+
+# Oráculo oficial ITC: conferir o SHA-256 dos bytes obtidos na fonte original.
+tests/fixtures/itc2007/validator.cc -text -whitespace
 
 # Entradas e pesos preservam os hashes usados pelas iniciais cientificas.
 data/instances/ufes/* -text -whitespace

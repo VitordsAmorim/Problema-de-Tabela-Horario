@@ -10,9 +10,10 @@ foram produzidos; seus caminhos e resultados não são instruções para a vers�
 |---|---|
 | Instalar, verificar ou usar o segundo computador | [Execução no Windows](EXECUCAO_WINDOWS.md) |
 | Entender o modelo, os construtivos e o ALNS | [Modelo e algoritmo](MODELO_E_ALGORITMO.md) |
+| Usar o modelo e a construção inicial ITC-2007 | [CB-CTT/UD2](ITC2007.md) |
 | Entender os parâmetros e justificar seus intervalos | [Espaço de busca](espaco_de_busca.md) |
 | Preparar pilotos, irace e avaliação científica | [Experimentos](EXPERIMENTOS.md) |
-| Entender retenção, formato V2 e migração dos outputs | [Outputs compactos](OUTPUTS_COMPACTOS.md) |
+| Entender coleções, revisões e retenção dos outputs | [Outputs compactos](OUTPUTS_COMPACTOS.md) |
 | Salvar, exportar, fechar, copiar ou localizar resultados antigos | [Acervo](ACERVO_RESULTADOS.md) |
 | Consultar premissas institucionais e a comparação com a UFES | [Dados e referências](DADOS_E_REFERENCIAS.md) |
 | Encontrar a bibliografia local | [Referências bibliográficas](referencias/README.md) |
@@ -30,7 +31,7 @@ foram produzidos; seus caminhos e resultados não são instruções para a vers�
 | [Ressalvas do pseudocódigo](RESSALVAS_PSEUDOCODIGO_ARTIGO.md) | Diferenças identificadas na edição de 15/09 |
 | [Pseudocódigos](../Artigo_Dissertacao/pseudocodigos/README.md) | Fontes LaTeX e anotações da orientação |
 | [Guia de citações](referencias/GUIA_CITACOES_ARTIGO.md) | Revisão bibliográfica local de 14/09 e limites das citações |
-| [Manifesto CB-CTT](../data/instances/itc2007/cb_ctt/MANIFESTO.md) | Procedência dos 21 dados ITC preservados, sem solver implementado |
+| [Manifesto CB-CTT](../data/instances/itc2007/cb_ctt/MANIFESTO.md) | Procedência histórica dos 21 dados ITC preservados |
 | [Controle Toy](../tests/fixtures/regressao_toy_740/README.md) | Referência congelada de solução e trajetória |
 
 ## Como manter
@@ -41,7 +42,7 @@ data, parâmetros e procedência; resultados experimentais ficam nos manifestos 
 `outputs`, classificados em completas/parciais/em_andamento; consulte `outputs/indice.csv`.
 `outputs/results` permanece compatível com publicações explícitas de pacotes antigos.
 
-Fontes de verdade: `config/ufes/pesos_soft.toml` para pesos, `config/ufes/experimento.toml` para execução,
+Fontes de verdade UFES: `config/ufes/pesos_soft.toml` para pesos, `config/ufes/experimento.toml` para execução,
 `tuning/irace/scenarios/alns_reativo_740_4inst/` para sintonia e os manifestos para cada experimento.
 Documentação descritiva não substitui esses arquivos.
 

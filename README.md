@@ -8,15 +8,17 @@ O repositório reúne os problemas e algoritmos, mantendo suas regras separadas.
 
 | Recurso | UFES | ITC-2007 |
 |---|---|---|
-| Leitura, restrições e avaliação | Implementados | Implementação posterior |
-| Construtivos e ALNS | Implementados e validados | Adaptação posterior |
+| Leitura, restrições e avaliação | Implementados | CB-CTT/UD2 validado contra o avaliador oficial |
+| Construção inicial | Quatro métodos | Construtivo próprio com reparos e reinícios limitados |
+| ALNS | Implementado e validado | Operadores e integração posteriores |
 | BRKGA | Implementação posterior | Implementação posterior |
 | CPLEX | Implementação posterior | Fora do escopo previsto |
 | Comparação institucional | Disponível, com as ressalvas da referência projetada | Não se aplica |
 
-As 21 instâncias CB-CTT estão preservadas, mas a existência dessa pasta não torna a
-CLI compatível com ITC. A modalidade e o protocolo da futura implementação devem ser
-confirmados antes de desenvolver seus algoritmos.
+As 21 instâncias CB-CTT estão preservadas byte a byte. O ITC tem uma entrada própria
+para ler, avaliar e construir iniciais; consulte o [guia ITC-2007](docs/ITC2007.md).
+Os mecanismos comuns do ALNS foram extraídos com controle de solução, trajetória
+e ordem dos sorteios UFES. O ALNS completo para ITC será uma etapa posterior.
 
 ## Começar
 
@@ -48,7 +50,8 @@ ela usa outro resfriamento. A distinção e os comandos de conferência estão n
 
 Os resultados descartáveis ficam em `outputs/ufes/iniciais/testes/sanidade/atual/` e
 `outputs/ufes/alns/testes/sanidade/atual/`. O ALNS exige uma inicial salva compatível e não a
-reconstrói implicitamente. Campanhas científicas usam fontes, pesos e iniciais congelados.
+reconstrói implicitamente. Campanhas científicas executam uma revisão Git commitada,
+registram pesos e parâmetros e referenciam iniciais compartilhadas por hash.
 
 ## Organização
 
@@ -58,12 +61,14 @@ timetable/
 ├── core/                      # caminhos e envelope de resultado
 ├── problems/
 │   ├── ufes/                  # modelo, parsing, domínios, restrições, FO e soluções
-│   └── itc2007/cb_ctt/        # reservado
+│   └── itc2007/cb_ctt/        # modelo, parser, avaliação e intercâmbio oficial
 ├── solver/
 │   ├── construtivos/ufes/
+│   ├── construtivos/itc2007/  # inicial CB-CTT independente
 │   ├── alns/
 │   │   ├── ufes/             # algoritmo, destrutivos e reparos UFES
-│   │   └── selecao/          # seleção dos operadores
+│   │   ├── selecao/          # seleção dos operadores
+│   │   └── mecanismos.py    # SA, resfriamento, orçamento e incumbente
 │   ├── brkga/                # reservado
 │   └── cplex/                # reservado para UFES
 ├── experiments/              # execução, persistência e campanhas
@@ -72,7 +77,7 @@ config/ufes/                  # execução e pesos operacionais
 data/instances/               # entradas separadas por problema
 data/pacotes_instancias/ufes/  # fontes e referências institucionais
 scripts/                     # dados, experimentos, análises e manutenção
-tests/                       # UFES, solvers, experimentos, fixtures e reserva ITC
+tests/                       # UFES, ITC, solvers, experimentos e fixtures
 tuning/irace/                 # cenários e executores de sintonia
 docs/                        # guias e evidências
 Artigo_Dissertacao/           # textos, figuras e anotações acadêmicas
@@ -80,8 +85,8 @@ outputs/                     # testes, pilotos e campanhas
 ```
 
 `alns/selecao/` escolhe operadores; não corresponde a um segundo problema.
-Seu reaproveitamento será avaliado ao implementar o ALNS-ITC. O núcleo compartilhado
-permanece pequeno; restrições e avaliação UFES estão em `problems/ufes/`.
+O núcleo compartilhado permanece pequeno; os domínios, avaliações e operadores
+continuam separados por problema.
 
 ## Guias
 
@@ -91,6 +96,7 @@ permanece pequeno; restrições e avaliação UFES estão em `problems/ufes/`.
 | Rodar um irace curto ou uma campanha completa | [Experimentos](docs/EXPERIMENTOS.md) |
 | Entender os parâmetros da sintonia | [Espaço de busca](docs/espaco_de_busca.md) |
 | Entender restrições, FO e algoritmos | [Modelo](docs/MODELO_E_ALGORITMO.md) |
+| Avaliar ou construir uma inicial ITC | [ITC-2007 / CB-CTT](docs/ITC2007.md) |
 | Comparar com a grade institucional | [Dados e referências](docs/DADOS_E_REFERENCIAS.md#comparação-com-a-grade-oficial) |
 | Preservar, exportar ou transferir resultados | [Acervo](docs/ACERVO_RESULTADOS.md) |
 | Encontrar um executor | [Scripts](scripts/README.md) |
