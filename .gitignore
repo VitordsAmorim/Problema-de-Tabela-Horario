@@ -149,3 +149,6 @@ outputs/results/*/*
 
 # Quarentena não é backup nem destino permanente.
 to_delete/campanhas/
+
+# Novas campanhas registram uma revisão Git; ZIPs de fontes foram retirados em 19/09.
+outputs/**/fontes.zip

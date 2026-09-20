@@ -108,6 +108,11 @@ def _git_metadata(raiz: Path) -> Dict[str, Any]:
     limpo e ``null`` para indeterminado. Quem quiser distinguir "nao sei" de
     "limpo" tem de ler ``estado_working_tree``, nao ``dirty``.
     """
+    from timetable.experiments.revisoes import codigo_em_execucao
+    if os.environ.get("TIMETABLE_CODIGO_JSON"):
+        codigo = codigo_em_execucao(Path(__file__).resolve().parents[2])
+        return {**codigo, "commit_short": codigo["commit"][:7], "branch": None,
+                "dirty": False, "estado_motivo": None, "arquivos_modificados": []}
     _, commit, _ = _git(["rev-parse", "HEAD"], raiz)
     _, short, _ = _git(["rev-parse", "--short", "HEAD"], raiz)
     _, branch, _ = _git(["rev-parse", "--abbrev-ref", "HEAD"], raiz)
@@ -297,9 +302,9 @@ def criar_config_snapshot(
     extra : Dict[str, Any], optional
         Campos arbitrarios para incluir no snapshot.
     """
-    ambiente = _ambiente(raiz)
-    _avisar_ambiente(ambiente)
     fontes_raiz = Path(__file__).resolve().parents[2]
+    ambiente = _ambiente(fontes_raiz)
+    _avisar_ambiente(ambiente)
     fontes_sha256 = {
         p.relative_to(fontes_raiz).as_posix(): _sha256_arquivo(p)
         for p in sorted((fontes_raiz / "timetable").rglob("*.py"))
@@ -314,7 +319,7 @@ def criar_config_snapshot(
         "solver_params": solver_params or {},
         "pesos_soft": pesos_soft or {},
         "instancias": _checksums_instancias(instancias),
-        "git": _git_metadata(raiz),
+        "git": _git_metadata(fontes_raiz),
         "fontes_sha256": fontes_sha256,
         "fontes_digest": hashlib.sha256(
             json.dumps(fontes_sha256, sort_keys=True).encode("utf-8")

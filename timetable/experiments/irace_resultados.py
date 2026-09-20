@@ -106,7 +106,7 @@ def registrar_avaliacao(pasta: Path, registro: dict, parametros: dict,
     identidade = registro["instancia_sha256"]
     if len(identidade) != 64 or any(c not in "0123456789abcdef" for c in identidade):
         raise ValueError("SHA-256 da instância inválido no registro irace.")
-    destino = pasta / "melhores" / f"{identidade}.json.gz"
+    destino = pasta / "solucoes.json"
     with _trava(pasta):
         if (pasta / "resultados.jsonl.gz").exists():
             raise ValueError("Tentativa encerrada; uma retomada exige outra pasta.")
@@ -117,19 +117,17 @@ def registrar_avaliacao(pasta: Path, registro: dict, parametros: dict,
                                        "parametros": parametros})
         melhor = False
         if registro["elegivel"]:
-            anterior = None
-            if destino.exists():
-                with gzip.open(destino, "rt", encoding="utf-8") as arquivo:
-                    anterior = json.load(arquivo)["registro"]
+            solucoes = json.loads(destino.read_bytes()) if destino.exists() else {}
+            anterior = solucoes.get(identidade, {}).get("registro")
             melhor = anterior is None or _ordem(registro) < _ordem(anterior)
             if melhor:
-                destino.parent.mkdir(exist_ok=True)
                 temporario = destino.with_suffix(f".{os.getpid()}.tmp")
                 try:
                     dados = {"versao": 1, "tipo": "melhor_irace_original",
                              "registro": registro, "solucao": solucao,
                              "avaliacao": avaliacao}
-                    temporario.write_bytes(gzip.compress(_json(dados), mtime=0))
+                    solucoes[identidade] = dados
+                    temporario.write_bytes(_json(solucoes))
                     os.replace(temporario, destino)
                 finally:
                     temporario.unlink(missing_ok=True)
@@ -197,6 +195,19 @@ def resumir_avaliacoes(pasta: Path) -> dict:
             "arquivo": path.relative_to(pasta).as_posix(),
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         }
+    path = Path(pasta) / "solucoes.json"
+    if path.exists():
+        dados = path.read_bytes()
+        for chave, original in json.loads(dados).items():
+            r = original["registro"]
+            if chave != r["instancia_sha256"] or chave in resumo["melhores"]:
+                raise ValueError("Grade original duplicada ou com identidade divergente")
+            resumo["melhores"][chave] = {
+                "instancia": r["instancia"], "fo": r["fo"], "seed_alns": r["seed_alns"],
+                "config_id": r["config_id"], "instance_id": r["instance_id"],
+                "arquivo": path.name, "chave": chave,
+                "sha256": hashlib.sha256(dados).hexdigest(),
+            }
     return resumo
 
 

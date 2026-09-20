@@ -17,7 +17,7 @@ from pathlib import Path
 def main() -> None:
     tarefa = json.loads(sys.stdin.read())
     campanha = Path(tarefa["campanha"])
-    fontes = campanha / "fontes"
+    fontes = Path(tarefa.get("fontes", campanha / "fontes"))
     sys.path.insert(0, str(fontes))
     import timetable
 
@@ -35,6 +35,7 @@ def main() -> None:
         carregar_inicial,
         estado_solucao,
         restaurar_solucao,
+        sha256_arquivo,
     )
     from timetable.experiments.protocolo_irace import (
         carregar_protocolo,
@@ -71,10 +72,13 @@ def main() -> None:
         if (not path.resolve().is_relative_to(campanha.resolve())
                 or hashlib.sha256(path.read_bytes()).hexdigest() != original["sha256"]):
             raise ValueError("A captura original foi alterada antes da revalidação.")
-        with gzip.open(path, "rt", encoding="utf-8") as arquivo:
-            capturado = json.load(arquivo)
+        if "chave" in original:
+            capturado = json.loads(path.read_bytes())[original["chave"]]
+        else:
+            with gzip.open(path, "rt", encoding="utf-8") as arquivo:
+                capturado = json.load(arquivo)
         if (capturado["registro"]["inicial_sha256"]
-                != hashlib.sha256(inicial.read_bytes()).hexdigest()
+                != sha256_arquivo(inicial)
                 or capturado["registro"]["instancia_sha256"]
                 != hashlib.sha256(instancia.read_bytes()).hexdigest()):
             raise ValueError("Instância ou inicial diverge da captura original.")

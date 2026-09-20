@@ -18,7 +18,11 @@ VERSAO_FORMATO = 1
 
 
 def sha256_arquivo(path):
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    from timetable.experiments.iniciais import resolver_inicial
+    path = Path(path)
+    if not path.is_file() and path.name == "melhor.json":
+        path = resolver_inicial(path)
+    return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def assinatura_modelo():
@@ -127,14 +131,16 @@ def carregar_inicial(path, caminho_instancia, ctx, *, seed_esperada=None, sha256
     from timetable.experiments.catalogo import caminho_output
 
     path = caminho_output(path)
-    if not path.is_file():
+    from timetable.experiments.iniciais import resolver_inicial
+    fisico = resolver_inicial(path)
+    if not fisico.is_file():
         raise FileNotFoundError(
             f"Solução inicial ausente: {path}. Copie uma inicial compatível ou prepare "
             f"uma nova com --etapa construir --dir-construtivos \"{path.parent.parent}\"."
         )
     from timetable.experiments.iniciais import conferir_identidade
 
-    dados = path.read_bytes()
+    dados = fisico.read_bytes()
     conferir_identidade(path, dados, seed_esperada=seed_esperada,
                        sha256_esperado=sha256_esperado,
                        manifesto_obrigatorio=manifesto_obrigatorio)

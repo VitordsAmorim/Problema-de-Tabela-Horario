@@ -23,6 +23,13 @@ IGNORADOS = {"__pycache__", ".pytest_cache", "node_modules"}
 
 
 def ler(path):
+    path = Path(path)
+    if not path.exists():
+        if path.name == "melhor.json":
+            from timetable.experiments.iniciais import resolver_inicial
+            path = resolver_inicial(path)
+        else:
+            return ler_registro(path)
     def invalido(valor):
         raise ValueError(f"Número não finito no JSON: {valor}")
     registro = json.loads(Path(path).read_text(encoding="utf-8-sig"), parse_constant=invalido)
@@ -56,6 +63,20 @@ def inventario(pasta):
 
 
 def _fontes(pasta, manifesto):
+    from timetable.experiments.revisoes import fontes_campanha
+    fontes = fontes_campanha(pasta, manifesto)
+    if "codigo" in manifesto or not (pasta / "fontes.zip").exists():
+        # ZIPs históricos podem ser retirados sem reescrever o manifesto original.
+        # Nesse caso verificam-se os bytes remanescentes, não o hash do ZIP ausente.
+        for nome, esperado in manifesto["hashes"].items():
+            rel = PurePosixPath(nome)
+            if rel.is_absolute() or ".." in rel.parts or "\\" in nome or ":" in nome:
+                raise ValueError("Caminho inseguro no snapshot")
+            if sha256_arquivo(fontes / nome) != esperado:
+                raise ValueError(f"Fonte de trabalho divergente: {nome}")
+        if "codigo" not in manifesto and set(inventario(fontes)) != set(manifesto["hashes"]):
+            raise ValueError("Fontes não previstas no manifesto histórico")
+        return
     zip_path = pasta / "fontes.zip"
     if sha256_arquivo(zip_path) != manifesto["fontes_zip_sha256"]:
         raise ValueError("Hash de fontes.zip divergente.")
@@ -103,16 +124,17 @@ import json, sys
 from pathlib import Path
 from dataclasses import asdict
 raiz = Path(sys.argv[1])
-sys.path.insert(0, str(raiz / "fontes"))
+fontes = Path(sys.argv[2]) if len(sys.argv) > 2 else raiz / "fontes"
+sys.path.insert(0, str(fontes))
 from timetable.experiments.pipeline import montar_contexto
 from timetable.experiments.artefatos import restaurar_solucao
 for item in json.load(sys.stdin):
     r = item.get("registro")
     if r is None:
         r = json.loads((raiz / item["arquivo"]).read_text(encoding="utf-8"))
-    inst = raiz / "fontes/data/instances" / Path(r["instancia"]).name
+    inst = fontes / "data/instances" / Path(r["instancia"]).name
     if not inst.exists():
-        inst = raiz / "fontes/data/instances/ufes" / Path(r["instancia"]).name
+        inst = fontes / "data/instances/ufes" / Path(r["instancia"]).name
     ctx = montar_contexto(inst, pesos_soft=r["configuracao"]["pesos_soft"])
     for lado in ("antes", "depois"):
         sol = restaurar_solucao(r[lado]["solucao"], ctx)
@@ -125,6 +147,7 @@ print("REAVALIACAO_OK")
 
 
 def validar(pasta):
+    from timetable.experiments.revisoes import fontes_campanha
     if not (pasta / "execucao.json").exists():
         raise ValueError("Campanha sem estado de execução verificável (antiga/irace). "
                          "Preserve-a; este fechamento exige o protocolo novo de estudo/estudo fatorial.")
@@ -134,7 +157,8 @@ def validar(pasta):
     m = ler(pasta / "manifesto.json")
     plano = _plano(m)
     _fontes(pasta, m)
-    if sha256_arquivo(caminho_projeto("config/pesos_soft.toml", raiz=pasta / "fontes")) != m["perfil_pesos"]["sha256"]:
+    fontes = fontes_campanha(pasta, m)
+    if sha256_arquivo(caminho_projeto("config/pesos_soft.toml", raiz=fontes)) != m["perfil_pesos"]["sha256"]:
         raise ValueError("Perfil de pesos difere do manifesto.")
     encontrados = {}
     for path in listar_registros(pasta / "outputs/execucoes"):
@@ -163,14 +187,14 @@ def validar(pasta):
                 or r["depois"]["avaliacao"]["violacoes_hard"]):
             raise ValueError(f"Solução final não factível: {chave}")
         inst = caminho_projeto(
-            "data/instances/" + Path(r["instancia"]).name, raiz=pasta / "fontes")
+            "data/instances/" + Path(r["instancia"]).name, raiz=fontes)
         if sha256_arquivo(inst) != r["instancia_sha256"]:
             raise ValueError(f"Instância divergente: {chave}")
         for nome, hash_fonte in r["configuracao"]["fontes_sha256"].items():
             if m["hashes"].get(nome) != hash_fonte:
                 raise ValueError(f"Código da rodada difere do snapshot: {nome}")
         inicial = pasta / "construtivos" / chave[0] / "melhor.json"
-        if not inicial.exists():
+        if not inicial.exists() and not (pasta / "construtivos/manifesto.json").exists():
             inicial = pasta / "fontes/iniciais" / chave[0] / "melhor.json"
         if sha256_arquivo(inicial) != r["construcao"]["arquivo_sha256"]:
             raise ValueError(f"Inicial divergente: {chave}")
@@ -191,7 +215,7 @@ def validar(pasta):
     itens = [{"arquivo": p.relative_to(pasta).as_posix(), "registro": r}
              for p, r, _ in encontrados.values()]
     processo = subprocess.run(
-        [sys.executable, "-I", "-B", "-X", "utf8", "-c", REAVALIAR, str(pasta)],
+        [sys.executable, "-I", "-B", "-X", "utf8", "-c", REAVALIAR, str(pasta), str(fontes)],
         input=json.dumps(itens), text=True, encoding="utf-8", capture_output=True,
     )
     if processo.returncode or "REAVALIACAO_OK" not in processo.stdout:

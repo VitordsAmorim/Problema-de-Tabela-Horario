@@ -14,7 +14,7 @@ import pytest
 from timetable.experiments.artefatos import assinatura_modelo
 from timetable.experiments.registros import (
     consolidar_registros, ler_registro, listar_registros, metricas_trajetoria,
-    salvar_registro,
+    _salvar_v2 as salvar_registro,
 )
 from tests.conftest import INSTANCIA_TOY, RAIZ
 
@@ -23,7 +23,7 @@ from tests.conftest import INSTANCIA_TOY, RAIZ
 def payload():
     path = RAIZ / "tests/fixtures/regressao_toy_740/referencia.json"
     registro = json.loads(path.read_bytes())
-    registro["instancia"] = str(INSTANCIA_TOY)
+    registro["instancia"] = str(RAIZ / "outputs/ufes/alns/completas/irace_final_vix_01/fontes/data/instances/toy_UFES.ctt")
     registro["construcao"]["modelo_sha256"] = assinatura_modelo()
     return registro
 
@@ -139,7 +139,7 @@ def test_detalhamento_localiza_instancia_de_campanha_movida(tmp_path, payload):
     campanha = tmp_path / "em_andamento" / "campanha"
     instancia = campanha / "fontes/data/instances/ufes/toy_UFES.ctt"
     instancia.parent.mkdir(parents=True)
-    shutil.copy2(INSTANCIA_TOY, instancia)
+    shutil.copy2(payload["instancia"], instancia)
     (campanha / "manifesto.json").write_text("{}", encoding="utf-8")
     payload["instancia"] = str(instancia)
     base = campanha / "outputs/execucoes"
@@ -255,6 +255,7 @@ def test_estudo_classifica_registros_realmente_salvos(tmp_path, payload, monkeyp
     estudo = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(estudo)
     monkeypatch.setattr(estudo, "RAIZ", tmp_path)
+    monkeypatch.setattr(estudo, "raiz_dados", lambda: tmp_path)
     tarefas = [{"id": "toy_UFES/seed001", "instancia": "toy_UFES"}]
     if faltante:
         tarefas.append({"id": "toy_UFES/seed002", "instancia": "toy_UFES"})

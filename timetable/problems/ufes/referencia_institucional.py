@@ -258,7 +258,7 @@ def construir_solucao_referencia(path: Path, ctx) -> tuple[Solucao, list[dict[st
 
 def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> Path:
     from timetable.experiments.armazenamento import caminho_teste
-    from timetable.experiments.registros import ler_registro
+    from timetable.experiments.registros import ler_registro, listar_registros
 
     raiz = Path(__file__).resolve().parents[3]
     bases = [diretorio] if diretorio is not None else [
@@ -266,7 +266,11 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
         raiz / "outputs/results/execucoes" / instancia.stem,
     ]
     candidatos = []
-    for path in (p for base in bases for p in base.glob("*.json")):
+    paths = set()
+    for base in bases:
+        paths.update(base.glob("*.json"))
+        paths.update(p for p in listar_registros(base.parent) if p.parent == base)
+    for path in paths:
         try:
             payload = ler_registro(path)
         except (OSError, json.JSONDecodeError):
@@ -278,7 +282,8 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
             and payload.get("instancia_sha256") == sha256_arquivo(instancia)
             and assinatura_modelo_compativel(payload.get("construcao", {}).get("modelo_sha256"))
         ):
-            candidatos.append((path.stat().st_mtime_ns, path))
+            fisico = path if path.exists() else path.parent.parent / "colecao.sqlite3"
+            candidatos.append((fisico.stat().st_mtime_ns, path))
     if not candidatos:
         raise FileNotFoundError(
             f"Nenhuma execução ALNS concluída e compatível encontrada em {bases}. "

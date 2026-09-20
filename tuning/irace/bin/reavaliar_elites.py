@@ -53,7 +53,7 @@ def conferir_campanha(rodada: Path) -> dict:
     cenario = manifesto["cenario"]
     if cenario not in CENARIOS:
         raise ValueError(f"Cenário não suportado pela reavaliação: {cenario}")
-    conferir_hashes(campanha / "fontes", manifesto["hashes"])
+    conferir_hashes(piloto.fontes_campanha(campanha, manifesto), manifesto["hashes"])
     conferir_hashes(campanha / "construtivos", manifesto["iniciais_hashes"])
     # Permite evoluir os executores, mas exige modelo, parâmetros e entradas idênticos.
     operacionais = {p: h for p, h in manifesto["hashes"].items()
@@ -122,7 +122,7 @@ def conferir_sementes(sementes: list[int], usadas: set[int]) -> None:
 
 
 def preparar(args: argparse.Namespace) -> Path:
-    rodada = piloto.caminho_output(args.rodada, raiz=RAIZ)
+    rodada = piloto.caminho_output(args.rodada, raiz=piloto.raiz_dados())
     manifesto = conferir_campanha(rodada)
     protocolo = manifesto["protocolo"]
     cenario = manifesto["cenario"]
@@ -135,7 +135,7 @@ def preparar(args: argparse.Namespace) -> Path:
         raise ValueError("Método do racing diferente do protocolo de reavaliação.")
     seeds_piloto = set()
     if args.piloto:
-        args.piloto = piloto.caminho_output(args.piloto, raiz=RAIZ)
+        args.piloto = piloto.caminho_output(args.piloto, raiz=piloto.raiz_dados())
         anterior = piloto.validar_plano(args.piloto)
         seeds_piloto = set(anterior["sementes_alns"])
     proc = subprocess.run(
@@ -152,7 +152,7 @@ def preparar(args: argparse.Namespace) -> Path:
     sementes = list(range(args.semente_base, args.semente_base + args.sementes))
     conferir_sementes(sementes, seeds_piloto | seeds_racing)
     configs = {**piloto.configuracoes(1, 0, cenario), **elites}
-    destino = piloto.resolver_campanha(RAIZ, piloto.nome_seguro(args.nome))
+    destino = piloto.resolver_campanha(piloto.raiz_dados(), piloto.nome_seguro(args.nome))
     if destino.exists():
         raise FileExistsError(f"Campanha já existe: {destino}")
     opcoes = argparse.Namespace(
@@ -189,10 +189,14 @@ def main() -> int:
     ap.add_argument("--parallel", type=int, default=4)
     ap.add_argument("--rscript", default=os.environ.get("TT_RSCRIPT", "Rscript"))
     args = ap.parse_args()
+    retorno = piloto.relancar(RAIZ, ["tuning/irace/bin/reavaliar_elites.py", *sys.argv[1:]],
+                               preservar=bool(args.preparar))
+    if retorno is not None:
+        return retorno
     if args.executar:
-        return piloto.executar(piloto.caminho_output(args.executar, raiz=RAIZ))
+        return piloto.executar(piloto.caminho_output(args.executar, raiz=piloto.raiz_dados()))
     if args.resumir:
-        destino = piloto.caminho_output(args.resumir, raiz=RAIZ)
+        destino = piloto.caminho_output(args.resumir, raiz=piloto.raiz_dados())
         resumo = piloto.resumir(destino, piloto.validar_plano(destino))
         print(f"Completo: {resumo['completo']}; resumo em {destino / 'resumo.json'}")
         return 0

@@ -20,7 +20,7 @@ import tempfile
 import time
 from typing import Any
 
-RAIZ_PROJETO = Path(__file__).resolve().parents[2]
+RAIZ_PROJETO = Path(os.environ.get("TIMETABLE_REPOSITORIO", Path(__file__).resolve().parents[2]))
 CLASSES = ("completas", "parciais", "em_andamento")
 ALGORITMOS = {
     "ufes": {"alns", "brkga", "cplex", "construtivo"},
@@ -137,6 +137,9 @@ def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
     """Resolve somente aliases locais conhecidos; arquivos existentes têm precedência."""
     raiz = Path(raiz).resolve()
     path = Path(caminho)
+    fontes = Path(__file__).resolve().parents[2]
+    if fontes != raiz and path.is_absolute() and path.is_relative_to(fontes / "outputs"):
+        path = raiz / path.relative_to(fontes)
     path = path if path.is_absolute() else raiz / path
     if path.exists():
         return path

@@ -17,6 +17,7 @@ from timetable.experiments.catalogo import caminho_output, registrar_tarefa, res
 from timetable.experiments.iniciais import congelar_iniciais
 from timetable.experiments.protocolo import congelar_protocolo_cli
 from timetable.experiments.registros import consolidar_registros
+from timetable.experiments.revisoes import raiz_dados, relancar
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 
@@ -31,6 +32,14 @@ def main(argv=None):
     parser.add_argument("--preservar", metavar="NOME",
                         help="Preserva uma campanha de sensibilidade; padrão reutiliza teste.")
     args = parser.parse_args(argv)
+    retorno = relancar(RAIZ, ["scripts/experimentos/avaliar_orcamentos.py",
+                             *(argv if argv is not None else sys.argv[1:])],
+                       preservar=bool(args.preservar))
+    if retorno is not None:
+        raise SystemExit(retorno)
+    if args.preservar:
+        from timetable.experiments.revisoes import conferir_entrada
+        conferir_entrada(RAIZ, args.config)
     if any(i < 1 for i in args.orcamentos) or not math.isfinite(args.teto_s) or args.teto_s <= 0:
         parser.error("Orçamentos e teto devem ser positivos.")
     if (len(set(args.sementes)) != len(args.sementes)
@@ -44,17 +53,17 @@ def main(argv=None):
     dir_iniciais = Path(config["execucao"]["dir_construtivos"])
     if not dir_iniciais.is_absolute():
         dir_iniciais = RAIZ / dir_iniciais
-    dir_iniciais = caminho_output(dir_iniciais, raiz=RAIZ)
+    dir_iniciais = caminho_output(dir_iniciais)
     tarefas = [
         {"id": f"{path.stem}:s{seed}:i{iters}", "instancia": path.stem,
          "seed_alns": seed, "iters": iters, "grupo": f"iters_{iters}"}
         for path in instancias for seed in args.sementes for iters in args.orcamentos
     ]
     area = (area_preservada(
-        RAIZ, args.preservar, finalidade="sensibilidade", tarefas=tarefas,
+        raiz_dados(), args.preservar, finalidade="sensibilidade", tarefas=tarefas,
         metadados={"estudo": "orcamentos", "parametros_base": params, "teto_s": args.teto_s,
                    "seed_construcao": config["execucao"]["seed_construcao"]},
-    ) if args.preservar else area_teste(RAIZ, "orcamentos", finalidade="desempenho"))
+    ) if args.preservar else area_teste(raiz_dados(), "orcamentos", finalidade="desempenho"))
     perfil_pesos = carregar_perfil_pesos(RAIZ / "config/ufes/pesos_soft.toml")
     with area as destino:
         if args.preservar:
@@ -98,8 +107,8 @@ def main(argv=None):
         consolidar_registros(destino / "resultados")
         if not completas and not args.preservar:
             raise RuntimeError("Teste de orçamento incompleto; última conclusão preservada.")
-    final = (resolver_campanha(RAIZ, args.preservar) if args.preservar
-             else caminho_teste(RAIZ, "orcamentos", finalidade="desempenho") / "atual")
+    final = (resolver_campanha(raiz_dados(), args.preservar) if args.preservar
+             else caminho_teste(raiz_dados(), "orcamentos", finalidade="desempenho") / "atual")
     print(f"Avaliação de orçamentos: {final}")
 
 

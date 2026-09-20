@@ -21,7 +21,6 @@ import statistics
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from zipfile import ZipFile, ZIP_DEFLATED
 
 RAIZ = Path(os.environ.get("TIMETABLE_FONTES_ESTUDO", Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(RAIZ))
@@ -37,6 +36,7 @@ from timetable.experiments.catalogo import (
     encerrar_campanha, registrar_campanha, registrar_tarefa, resolver_campanha,
 )
 from timetable.experiments.registros import consolidar_registros, ler_registro, listar_registros
+from timetable.experiments.revisoes import codigo_em_execucao, raiz_dados, relancar
 
 INSTANCIAS = ["ALG_20232", "VIX_20232", "ALG_20241", "VIX_20241"]
 
@@ -59,14 +59,7 @@ def congelar(destino, args):
     )
     fontes += [entrada_instancia(n) for n in args.instancias]
     fontes += [p for p in (RAIZ / "requirements-lock.txt",) if p.exists()]
-    hashes = {}
-    with ZipFile(destino / "fontes.zip", "x", compression=ZIP_DEFLATED) as arquivo:
-        for p in fontes:
-            nome = p.relative_to(RAIZ).as_posix()
-            hashes[nome] = sha256_arquivo(p)
-            arquivo.write(p, nome)
-    with ZipFile(destino / "fontes.zip") as arquivo:
-        arquivo.extractall(destino / "fontes")
+    hashes = {p.relative_to(RAIZ).as_posix(): sha256_arquivo(p) for p in fontes}
     manifesto = {
         "comando": subprocess.list2cmdline([sys.executable, *sys.argv]),
         "python": sys.version,
@@ -77,9 +70,9 @@ def congelar(destino, args):
         "treino": INSTANCIAS[:2],
         "teste": INSTANCIAS[2:],
         "hashes": hashes,
-        "fontes_zip_sha256": sha256_arquivo(destino / "fontes.zip"),
+        "codigo": codigo_em_execucao(RAIZ),
         "config": str(args.config),
-        "perfil_pesos": carregar_perfil_pesos(destino / "fontes/config/ufes/pesos_soft.toml"),
+        "perfil_pesos": carregar_perfil_pesos(RAIZ / "config/ufes/pesos_soft.toml"),
         "modo": args.modo,
         "workers": args.workers,
         "rodadas_previstas": [
@@ -91,6 +84,8 @@ def congelar(destino, args):
             for inc in ([False, True] if args.modo == "perfil" else [True])
         ],
     }
+    manifesto["dependencias"] = subprocess.check_output(
+        [sys.executable, "-m", "pip", "freeze"], text=True).splitlines()
     escrever_json(destino / "manifesto.json", manifesto, exclusivo=True)
     registrar_campanha(
         destino, finalidade="desempenho" if args.modo == "perfil" else "sensibilidade",
@@ -100,8 +95,6 @@ def congelar(destino, args):
                  for t in manifesto["rodadas_previstas"]],
         metadados={"modo": args.modo, "seed_construcao": 42},
     )
-    freeze = subprocess.check_output([sys.executable, "-m", "pip", "freeze"], text=True)
-    (destino / "dependencias.txt").write_text(freeze, encoding="utf-8")
 
 
 def executar(tarefa):
@@ -109,8 +102,11 @@ def executar(tarefa):
     destino = Path(destino)
     run_id = f"seed{seed}_iters{iters}_{'incremental' if incremental else 'completo'}"
     pasta = destino / "logs"
-    pasta.mkdir(exist_ok=True)
-    with (pasta / f"{nome}_{run_id}.log").open("x", encoding="utf-8") as log:
+    if perfil:
+        pasta.mkdir(exist_ok=True)
+    saida = ((pasta / f"{nome}_{run_id}.log").open("x", encoding="utf-8")
+             if perfil else open(os.devnull, "w", encoding="utf-8"))
+    with saida as log:
         with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
             profiler = cProfile.Profile() if perfil else None
             if profiler:
@@ -200,6 +196,10 @@ def main():
     ap.add_argument("--fechar", action="store_true",
                     help="Fecha em ZIP e move originais para to_delete após a validação.")
     args = ap.parse_args()
+    retorno = relancar(RAIZ, ["scripts/experimentos/estudo_reprodutivel.py", *sys.argv[1:]],
+                       preservar=True)
+    if retorno is not None:
+        raise SystemExit(retorno)
     args.config = args.config.resolve()
     if os.environ.get("PYTHONHASHSEED") != "0":
         ap.error("Defina PYTHONHASHSEED=0 antes de iniciar o Python.")
@@ -207,7 +207,7 @@ def main():
         ap.error("workers e iters devem ser positivos.")
     if len(set(args.seeds)) != len(args.seeds) or len(set(args.iters)) != len(args.iters):
         ap.error("Sementes e orçamentos não podem conter duplicatas.")
-    destino = (resolver_campanha(RAIZ, args.nome) if args.nome else args.saida.resolve())
+    destino = (resolver_campanha(raiz_dados(), args.nome) if args.nome else args.saida.resolve())
     destino.mkdir(parents=True, exist_ok=False)
     try:
         with execucao_campanha(destino):
@@ -241,8 +241,8 @@ def finalizar_estudo(destino, *, motivo=None):
         )
     if base.exists():
         consolidar_registros(base)
-    gerenciada = destino == resolver_campanha(RAIZ, destino.name)
-    novo = encerrar_campanha(RAIZ, destino, motivo=motivo, mover=gerenciada)
+    gerenciada = destino == resolver_campanha(raiz_dados(), destino.name)
+    novo = encerrar_campanha(raiz_dados(), destino, motivo=motivo, mover=gerenciada)
     print(f"Estudo registrado: {novo}", flush=True)
     return novo
 
@@ -251,19 +251,11 @@ def _rodar(args, destino):
     congelar(destino, args)
     # Os processos de busca importarão a cópia congelada; edições posteriores
     # no checkout não alteram uma campanha em andamento.
-    os.environ["TIMETABLE_FONTES_ESTUDO"] = str(destino / "fontes")
+    os.environ["TIMETABLE_FONTES_ESTUDO"] = str(RAIZ)
     params = carregar_config_experimento(args.config)["parametros"]["alns"]
-    for nome in args.instancias:
-        path = entrada_instancia(nome)
-        print(f"Preparando quatro construtivos: {nome}", flush=True)
-        preparar_construtivos(
-            montar_contexto(path, perfil_pesos=carregar_perfil_pesos(
-                destino / "fontes/config/ufes/pesos_soft.toml")),
-            path, destino / "construtivos" / nome / "melhor.json", seed=42
-        )
-    from timetable.experiments.iniciais import registrar_manifesto
-
-    conjunto = registrar_manifesto(destino / "construtivos")
+    from timetable.experiments.iniciais import preparar_conjunto
+    conjunto = preparar_conjunto(destino / "construtivos",
+                                 instancias=[entrada_instancia(n) for n in args.instancias])
     path_manifesto = destino / "manifesto.json"
     manifesto = json.loads(path_manifesto.read_text(encoding="utf-8"))
     manifesto["iniciais"] = conjunto["iniciais"]

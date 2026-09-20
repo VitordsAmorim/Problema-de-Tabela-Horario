@@ -1,9 +1,7 @@
-"""Registros enxutos, compartilhamento por conteúdo e leitura do formato histórico.
+"""Coleção SQLite nova e leitura compatível dos formatos históricos V1 e V2.
 
-Uma coleção é ``<base>/<instância>/<run_id>.json``. Os JSONs referenciam objetos
-comuns em ``<base>/_compartilhados`` e um detalhamento por grupo comparável em
-``<base>/_melhores``. A consolidação substitui somente registros v2 por pequenos
-ponteiros, conservando seus caminhos para planos, retomadas e publicações.
+``<base>/<instância>/<run_id>.json`` é um identificador lógico no formato novo.
+Os arquivos e ponteiros físicos V2 continuam legíveis, sem conversão automática.
 
 O leitor expande a estrutura canônica v1. Séries descartadas nunca são inventadas:
 ``alns.trajetoria`` fica ausente no perfil compacto, com métricas e eventos reais
@@ -233,7 +231,18 @@ def _ranking(registro: dict) -> tuple:
             not concluida, registro["run_id"])
 
 
-def salvar_registro(path: Path | str, payload: dict, *, perfil: str = "compacto") -> Path:
+def salvar_registro(path: Path | str, payload: dict, *, perfil: str = "compacto",
+                    formato: int = 3) -> Path:
+    """Novas execuções usam uma coleção única; formato 2 atende testes do legado."""
+    if formato == 3:
+        from timetable.experiments.colecao import salvar
+        return salvar(path, payload, perfil)
+    if formato != 2:
+        raise ValueError("Formato de armazenamento desconhecido")
+    return _salvar_v2(path, payload, perfil=perfil)
+
+
+def _salvar_v2(path: Path | str, payload: dict, *, perfil: str = "compacto") -> Path:
     """Salva exclusivamente uma nova execução; nunca modifica o payload recebido."""
     if perfil not in {"compacto", "diagnostico"}:
         raise ValueError("Perfil deve ser compacto ou diagnostico")
@@ -284,6 +293,10 @@ def salvar_registro(path: Path | str, payload: dict, *, perfil: str = "compacto"
 
 
 def _ler_bruto(path: Path) -> dict:
+    if not path.exists():
+        from timetable.experiments.colecao import ler_item
+        base = path.parent.parent
+        return ler_item(base, "registros", path.relative_to(base).as_posix())
     registro = _ler_json(path.read_bytes())
     if registro.get("tipo") != "referencia_execucao":
         return registro
@@ -312,8 +325,15 @@ def _detalhar(registro: dict, base: Path, grupo: str) -> None:
     if not isinstance(grupo, str) or not re.fullmatch(r"[0-9a-f]{64}", grupo):
         raise ValueError("Identidade do grupo comparável inválida")
     path = _interno(base, f"_melhores/{grupo}.json.gz")
-    if path.exists():
-        campeao = _ler_json(gzip.decompress(path.read_bytes()))
+    from timetable.experiments.colecao import NOME, ler_item
+    if (base / NOME).exists() and not path.exists():
+        try:
+            campeao = ler_item(base, "melhores", grupo)
+        except FileNotFoundError:
+            campeao = None
+    else:
+        campeao = _ler_json(gzip.decompress(path.read_bytes())) if path.exists() else None
+    if campeao is not None:
         if (campeao["run_id"] == registro["run_id"]
                 and campeao["solucao_sha256"] == _digest(_json(registro["depois"]["solucao"]))
                 and campeao.get("soft_detalhes") is not None):
@@ -333,6 +353,13 @@ def _detalhar(registro: dict, base: Path, grupo: str) -> None:
         if (pasta / "manifesto.json").is_file() or (pasta / "catalogo.json").is_file():
             candidatos.extend(pasta / relativo / original.name for relativo in (
                 "fontes/data/instances/ufes", "fontes/data/instances"))
+            manifesto = pasta / "manifesto.json"
+            if manifesto.is_file():
+                m = _ler_json(manifesto.read_bytes())
+                if m.get("codigo", {}).get("tipo") == "revisao_git":
+                    from timetable.experiments.revisoes import fontes_campanha
+                    candidatos.append(fontes_campanha(pasta, m) /
+                                      "data/instances/ufes" / original.name)
     instancia = next((p for p in candidatos if p.is_file()
                       and sha256_arquivo(p) == registro["instancia_sha256"]), None)
     if instancia is None:
@@ -368,10 +395,20 @@ def ler_registro(path: Path | str, *, detalhar: bool = False) -> dict:
         raise ValueError("Tipo de registro v2 incompatível")
     base = path.parent.parent
     armazenamento = registro.pop("_armazenamento")
+    colecao = armazenamento.get("formato") == "colecao_v3"
     for nome, sha in armazenamento["compartilhados"].items():
         if nome not in {"antes", "construcao", "parametros_alns", "configuracao"}:
             raise ValueError("Referência compartilhada desconhecida")
-        registro[nome] = _carregar_objeto(base, sha)
+        if colecao:
+            from timetable.experiments.colecao import ler_item
+            registro[nome] = ler_item(base, "objetos", sha)
+        else:
+            registro[nome] = _carregar_objeto(base, sha)
+    if colecao:
+        registro["depois"]["solucao"] = ler_item(base, "solucoes", armazenamento["solucao"])
+        if "inicial" in armazenamento:
+            from timetable.experiments.colecao import restaurar_inicial
+            restaurar_inicial(registro, ler_item(base, "objetos", armazenamento["inicial"]))
     registro["configuracao"].update(registro.pop("configuracao_execucao"))
     registro["depois"]["solucao"] = _expandir_solucao(registro["depois"]["solucao"])
     registro["versao"] = 1
@@ -394,7 +431,21 @@ def listar_registros(base: Path | str) -> list[Path]:
         if isinstance(registro, dict) and registro.get("tipo") in {
                 "execucao_alns", "referencia_execucao"}:
             paths.append(path)
-    return paths
+    from timetable.experiments.colecao import NOME, chaves
+    for colecao in Path(base).rglob(NOME):
+        paths.extend(_interno(colecao.parent, chave) for chave in chaves(colecao.parent))
+    if len(paths) != len(set(paths)):
+        raise ValueError("Execução duplicada entre coleção e arquivos individuais")
+    return sorted(paths)
+
+
+def registro_existe(path: Path | str) -> bool:
+    path = Path(path).absolute()
+    if path.exists():
+        return True
+    from timetable.experiments.colecao import NOME, chaves
+    base = path.parent.parent
+    return ((base / NOME).exists() and path.relative_to(base).as_posix() in chaves(base))
 
 
 def _tabela(registros: list[dict]) -> bytes:
@@ -432,6 +483,12 @@ def consolidar_registros(base: Path | str) -> Path:
     a publicação do gzip e dos ponteiros é recuperável repetindo esta chamada.
     """
     base = Path(base).absolute()
+    from timetable.experiments.colecao import NOME
+    if (base / NOME).exists():
+        # A coleção já é transacional e consolidada. Confere todos os vínculos.
+        for path in listar_registros(base):
+            ler_registro(path)
+        return base / NOME
     with _travar(base):
         paths = listar_registros(base)
         compactos = []

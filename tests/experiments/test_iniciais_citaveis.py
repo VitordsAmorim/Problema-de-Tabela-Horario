@@ -8,9 +8,9 @@ import pytest
 
 from timetable import cli
 from timetable.experiments.artefatos import carregar_inicial, sha256_arquivo
-from timetable.experiments.registros import ler_registro
+from timetable.experiments.registros import ler_registro, listar_registros
 from timetable.experiments.iniciais import (
-    congelar_iniciais, preparar_conjunto, registrar_manifesto,
+    congelar_iniciais, preparar_conjunto, registrar_manifesto, resolver_inicial,
 )
 from timetable.problems.ufes.contexto import montar_contexto
 from tests.conftest import INSTANCIA_TOY, RAIZ
@@ -32,6 +32,12 @@ def test_conjunto_explicito_carrega_so_as_quatro_iniciais_de_treino(tmp_path):
 
 @pytest.fixture
 def citavel(tmp_path, monkeypatch):
+    from timetable.experiments import protocolo, revisoes
+    # Teste unitário do armazenamento; a execução Git real é coberta em outputs_enxutos.
+    monkeypatch.setattr(cli, 'relancar', lambda *a, **kw: None)
+    monkeypatch.setattr(revisoes, 'codigo_em_execucao',
+                        lambda raiz: {'tipo': 'checkout_descartavel', 'raiz': str(raiz)})
+    monkeypatch.setattr(revisoes, 'raiz_dados', lambda: tmp_path)
     monkeypatch.setattr(cli, 'RAIZ_SAIDAS', tmp_path)
     cli.main([str(INSTANCIA_TOY), '--etapa', 'construir', '--seed', '7',
               '--preservar', 'construcao_7'])
@@ -47,10 +53,12 @@ def test_cli_constroi_citavel_e_separa_sementes(citavel, tmp_path):
               '--seed-construcao', '7', '--solucao-inicial', str(citavel),
               '--preservar', 'alns_99'])
     base = tmp_path / 'outputs/ufes/alns/completas/alns_99'
-    (registro,) = (base / 'resultados/toy_UFES').glob('*.json')
+    (registro,) = listar_registros(base / 'resultados')
     r = ler_registro(registro)
     assert r['seed_alns'] == 99 and r['construcao']['seed'] == 7
-    assert (base / 'construtivos/toy_UFES/melhor.json').read_bytes() == citavel.read_bytes()
+    virtual = base / 'construtivos/toy_UFES/melhor.json'
+    assert not virtual.exists()
+    assert resolver_inicial(virtual).read_bytes() == citavel.read_bytes()
     with pytest.raises(FileExistsError):
         cli.main([str(INSTANCIA_TOY), '--etapa', 'construir', '--preservar', 'construcao_7'])
 
@@ -91,14 +99,19 @@ def test_falha_na_origem_nao_cria_conjunto(citavel, tmp_path):
 
 def test_rodadas_irace_reutilizam_conjunto_sem_regravar(tmp_path):
     destino = tmp_path / 'campanha/construtivos'
-    primeiro = preparar_conjunto(destino)
+    from timetable.experiments.protocolo_irace import instancias_treino
+    entradas = instancias_treino(
+        RAIZ / 'tuning/irace/scenarios/alns_reativo_1480/scenario.txt', RAIZ)
+    primeiro = preparar_conjunto(destino, instancias=entradas)
     antes = {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in destino.rglob('*.json')}
-    assert preparar_conjunto(destino) == primeiro
+    assert preparar_conjunto(destino, instancias=entradas) == primeiro
     assert all((p.stat().st_mtime_ns, p.read_bytes()) == valor for p, valor in antes.items())
-    path = destino / 'toy_UFES/melhor.json'
-    path.write_bytes(path.read_bytes() + b'\n')
-    with pytest.raises(ValueError, match='Hash da inicial'):
-        preparar_conjunto(destino)
+    path = destino / 'manifesto.json'
+    m = json.loads(path.read_bytes())
+    m['iniciais'][entradas[0].stem]['sha256'] = '0' * 64
+    path.write_text(json.dumps(m), encoding='utf-8')
+    with pytest.raises(ValueError, match='outro conjunto'):
+        preparar_conjunto(destino, instancias=entradas)
 
 
 @pytest.mark.parametrize('path,ignorado', [
@@ -119,7 +132,7 @@ def test_rodadas_irace_reutilizam_conjunto_sem_regravar(tmp_path):
     ('outputs/campanhas/exemplo/logs/execucao.log', True),
     ('outputs/campanhas/exemplo/rodada_01/irace.Rdata', True),
     ('outputs/campanhas/irace_final_vix_01/manifesto.json', False),
-    ('outputs/campanhas/irace_final_vix_01/fontes.zip', False),
+    ('outputs/campanhas/irace_final_vix_01/fontes.zip', True),
     ('outputs/campanhas/irace_final_vix_01/fontes/timetable/cli.py', False),
     ('outputs/campanhas/irace_final_vix_01/construtivos/manifesto.json', False),
     ('outputs/campanhas/irace_final_vix_01/rodada_10/irace.Rdata', False),

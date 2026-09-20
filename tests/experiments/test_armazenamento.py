@@ -110,16 +110,22 @@ def test_recusa_nomes_fora_da_area(tmp_path, nome):
 
 def test_cli_reutiliza_resultado_e_preserva_registro_nomeado(tmp_path, monkeypatch):
     from timetable import cli
+    from timetable.experiments import revisoes
+    from timetable.experiments.registros import registro_existe, listar_registros
     from tests.conftest import INSTANCIA_TOY
 
     monkeypatch.setattr(cli, "RAIZ_SAIDAS", tmp_path)
+    monkeypatch.setattr(cli, 'relancar', lambda *a, **kw: None)
+    monkeypatch.setattr(revisoes, 'codigo_em_execucao',
+                        lambda raiz: {'tipo': 'checkout_descartavel', 'raiz': str(raiz)})
+    monkeypatch.setattr(revisoes, 'raiz_dados', lambda: tmp_path)
     base = [str(INSTANCIA_TOY), "--seed", "42"]
     cli.main([*base, "--etapa", "construir"])
     cli.main([*base, "--etapa", "alns", "--iters", "3"])
     destino = caminho_teste(tmp_path, "alns") / "atual/resultados/toy_UFES/ultimo.json"
-    assert destino.exists()
+    assert registro_existe(destino)
     cli.main([*base, "--etapa", "alns", "--iters", "3"])
-    assert len(list(caminho_teste(tmp_path, "alns").rglob("ultimo.json"))) == 1
+    assert len(listar_registros(caminho_teste(tmp_path, "alns"))) == 1
     inicial = caminho_teste(tmp_path, "construtivo") / "atual/iniciais/toy_UFES/melhor.json"
     cli.main([*base, "--etapa", "alns", "--iters", "3", "--preservar", "avaliacao",
               "--solucao-inicial", str(inicial)])

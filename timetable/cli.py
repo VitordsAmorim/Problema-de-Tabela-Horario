@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from timetable.core.caminhos import caminho_projeto
 from pathlib import Path
 
@@ -14,7 +15,9 @@ from timetable.experiments.catalogo import caminho_output, registrar_tarefa, res
 from timetable.experiments.registros import consolidar_registros
 from timetable.utils.run_logger import gerar_run_id
 
-RAIZ_SAIDAS = Path(__file__).resolve().parents[1]
+from timetable.experiments.revisoes import raiz_dados, relancar
+
+RAIZ_SAIDAS = raiz_dados()
 
 def main(argv=None):
     raiz = Path(__file__).resolve().parents[1]
@@ -47,6 +50,15 @@ def main(argv=None):
     parser.add_argument("--perfil-saida", choices=["compacto", "diagnostico"],
                         default="compacto", help="Diagnóstico conserva a trajetória integral.")
     args = parser.parse_args(argv)
+    retorno = relancar(raiz, ["-m", "timetable.cli", *(argv if argv is not None else sys.argv[1:])],
+                       preservar=bool(args.preservar))
+    if retorno is not None:
+        if retorno:
+            raise SystemExit(retorno)
+        return
+    if args.preservar:
+        from timetable.experiments.revisoes import conferir_entrada
+        conferir_entrada(raiz, args.config)
     config = carregar_config_experimento(args.config)
     etapa = args.etapa or config["execucao"]["etapa"]
     if (args.dir_excel or args.excel) and etapa != "alns":

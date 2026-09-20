@@ -34,8 +34,12 @@ def exportar(registro: Path, destino: Path, formatos: list[str],
     from timetable.visualization.resultado_excel import exportar_resultado_excel
 
     registro = _caminho(registro)
-    dados = registro.read_bytes()
     r = _ler(registro)
+    def bytes_registro():
+        if registro.is_file():
+            return registro.read_bytes()
+        return json.dumps(_ler(registro), ensure_ascii=False, sort_keys=True).encode("utf-8")
+    dados = bytes_registro()
     if r.get("tipo") != "execucao_alns":
         raise ValueError("Informe um JSON canônico de execução ALNS.")
     # Adaptação somente em memória para transferência entre máquinas.
@@ -54,7 +58,7 @@ def exportar(registro: Path, destino: Path, formatos: list[str],
                 w.writerows({k: json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list))
                              else v for k, v in row.items()} for row in linhas)
     sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
-    if registro.read_bytes() != dados:
+    if bytes_registro() != dados:
         raise ValueError("Registro mudou durante a exportação.")
     meta = {"tipo": "derivado", "registro": str(registro.resolve()),
             "registro_sha256": hashlib.sha256(dados).hexdigest(),

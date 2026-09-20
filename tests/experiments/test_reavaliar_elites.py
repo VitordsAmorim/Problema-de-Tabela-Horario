@@ -44,6 +44,7 @@ def test_elites_preservam_valores_e_sementes_do_rdata():
 def test_preparacao_usa_cenario_e_quatro_instancias_do_racing(
     tmp_path, monkeypatch, cenario, iters,
 ):
+    monkeypatch.setattr(mod.piloto, "relancar", lambda *a, **kw: None)
     instancias = ["ALG_20232.txt", "ALG_20241.txt", "VIX_20232.txt", "VIX_20241.txt"]
     protocolo = mod.piloto.carregar_protocolo(
         ROOT / "tuning/irace/scenarios" / cenario / "protocolo.toml")
@@ -78,6 +79,8 @@ def test_preparacao_usa_cenario_e_quatro_instancias_do_racing(
 
 def test_plano_congela_15_sementes_para_cada_elite_e_instancia(tmp_path, monkeypatch):
     piloto = mod.piloto
+    monkeypatch.setattr(piloto, "codigo_em_execucao",
+                        lambda raiz: {"tipo": "checkout_descartavel", "raiz": str(raiz)})
     raiz = tmp_path / "projeto"
     cenario = "alns_reativo_1480"
     pasta = raiz / "tuning/irace/scenarios" / cenario

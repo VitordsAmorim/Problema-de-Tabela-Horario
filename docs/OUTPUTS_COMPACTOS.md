@@ -1,5 +1,70 @@
 # Contrato dos outputs compactos
 
+## Formato vigente desde 19/09/2026
+
+Novas campanhas preservadas usam uma revisão commitada do código e das entradas.
+O lançamento recusa mudanças relevantes ainda não commitadas, incluindo arquivos novos.
+O identificador do commit, hashes, parâmetros efetivos, pesos, sementes e ambiente ficam
+no manifesto e nos registros. Nenhum commit é criado automaticamente.
+
+O processo reinicia importando exclusivamente os arquivos do commit. A árvore fica no
+cache temporário `%TEMP%/timetable-revisoes/<repositório>/<commit>/`, compartilhado entre
+campanhas da mesma revisão, fora de outputs. Não existem novos `fontes/` ou `fontes.zip`
+nas campanhas. O cache pode ser removido quando não houver execuções usando a revisão;
+ele é reconstruível pelo Git. O commit precisa permanecer acessível no repositório.
+Testes descartáveis continuam aceitando o checkout em edição, sem copiar fontes.
+
+Cada inicial é preservada uma única vez no conjunto compartilhado. As iniciais científicas
+existentes são reutilizadas pelos mesmos bytes; outras entradas são guardadas por SHA-256
+em `outputs/ufes/iniciais/objetos/`. A campanha conserva somente
+`construtivos/manifesto.json`, com origem relativa, hash, semente, instância e modelo.
+O carregamento verifica os hashes e a factibilidade, sem reconstrução implícita.
+Nas campanhas novas, a coleção também referencia a grade inicial e os diagnósticos
+da construção, em vez de repetir esses dados dentro dos resultados.
+Ao transferir uma campanha, inclua as iniciais referenciadas e o repositório com o commit.
+
+O ALNS grava `colecao.sqlite3`: tabelas de resultados, grades finais mínimas,
+configurações compartilhadas e detalhes dos campeões. É um arquivo SQLite da biblioteca
+padrão do Python, com gravação transacional, concorrência e verificação de hashes.
+São mantidas todas as sementes e grades da avaliação final. O perfil `compacto` conserva
+componentes da FO, factibilidade, orçamento, tempos, métricas e eventos de melhoria;
+`diagnostico` conserva também a trajetória integral. Planilhas e figuras são sob demanda.
+
+`listar_registros(base)` devolve identificadores lógicos no formato anterior
+`instancia/run_id.json`; use `ler_registro` para lê-los e `registro_existe` para consultá-los.
+Não existem arquivos individuais nem ponteiros no formato novo. O leitor mantém V1/V2
+sem converter os históricos. `consolidar_registros` valida a coleção nova e mantém a
+consolidação anterior exclusivamente para coleções antigas.
+
+No irace, cada tentativa conserva `resultados.jsonl.gz`, `configuracoes.jsonl.gz`,
+`solucoes.json` com os campeões originais e seu `irace.Rdata`, além dos metadados de execução.
+O racing continua distinto da avaliação final. Logs por execução dos pilotos e estudos
+deixam de ser gerados no perfil comum; o modo de perfilamento conserva seus diagnósticos.
+
+Os ZIPs existentes em outputs foram removidos por autorização explícita, registrada em
+[REGISTRO_REMOCAO_ZIPS_20260919.json](REGISTRO_REMOCAO_ZIPS_20260919.json).
+Manifestos, fontes extraídas, resultados e iniciais históricos não foram reescritos.
+Onde a árvore extraída permanece, sua integridade é conferida pelos hashes originais.
+Um ZIP removido não é declarado íntegro nem restaurado implicitamente.
+Três pilotos antigos não tinham a árvore de fontes extraída: seus resultados permanecem,
+mas a auditoria com aquelas fontes depende de recuperar o código correspondente de outra
+origem. O inventário identifica esses casos; nenhuma identidade histórica foi alterada.
+
+Validação desta implementação: 781 testes da suíte completa aprovados; após o ajuste
+final de recuperação de uma coleção vazia, dez testes específicos também aprovados.
+As 31 declarações documentais foram conferidas contra o código. O teste real de dez
+sementes Toy (42–51) revalidou todas as grades: a coleção ocupou 98.304 bytes em um arquivo,
+contra 3.283.392 bytes dos JSONs completos V1 equivalentes, redução de 97,01%.
+Essa comparação mede os registros, não todo o acervo nem o formato V2 já compactado.
+O controle de semente 42 preservou solução e trajetória exatas: FO 40 → 35, factível,
+740 iterações, 11 aulas alteradas, custo 35 em estabilidade de horário e zero nos
+outros cinco componentes. ALNS: 2,290 s; total sem construção: 2,739 s.
+A entrada do controle foi selecionada pelo hash da referência, pois o Toy corrente
+tem bytes diferentes. Nenhuma inicial de produção foi reconstruída.
+Evidência substituível: `outputs/ufes/alns/testes/desempenho/atual/validacao_outputs.json`.
+
+As seções datadas abaixo documentam o formato anterior e suas medições.
+
 Implementação de 17/09/2026. O modelo UFES e os algoritmos não foram alterados.
 O leitor aceita os registros anteriores; a migração de pastas não converte nem regrava
 fontes, iniciais ou resultados históricos. Organização: [outputs](../outputs/README.md).

@@ -7,8 +7,32 @@ import json
 from pathlib import Path
 
 
+def resolver_inicial(path: Path) -> Path:
+    """Resolve referências novas sem reconstruir nem alterar a inicial original."""
+    from timetable.experiments.catalogo import caminho_output
+    from timetable.experiments.revisoes import raiz_dados
+
+    path = caminho_output(path)
+    manifesto = path.parent.parent / "manifesto.json"
+    if manifesto.is_file():
+        m = json.loads(manifesto.read_bytes())
+        if m.get("tipo") == "iniciais_citaveis" and m.get("versao") == 2:
+            ref = m["iniciais"].get(path.parent.name)
+            if not ref or ref["arquivo"] != f"{path.parent.name}/{path.name}":
+                raise ValueError(f"Inicial não declarada no manifesto: {path}")
+            origem = Path(ref["origem"])
+            if origem.is_absolute() or ".." in origem.parts:
+                raise ValueError("Referência de inicial fora do repositório")
+            origem = raiz_dados() / origem
+            origem = caminho_output(origem)
+            if hashlib.sha256(origem.read_bytes()).hexdigest() != ref["sha256"]:
+                raise ValueError(f"Hash da inicial compartilhada divergente: {origem}")
+            return origem
+    return path
+
+
 def identidade_inicial(path: Path) -> dict:
-    dados = path.read_bytes()
+    dados = resolver_inicial(path).read_bytes()
     registro = json.loads(dados)
     return {
         "arquivo": f"{path.parent.name}/melhor.json",
@@ -51,7 +75,7 @@ def conferir_identidade(path: Path, dados: bytes, *, seed_esperada: int | None =
         raise FileNotFoundError(f"Manifesto citável ausente: {manifesto}")
     if manifesto.exists():
         m = json.loads(manifesto.read_text(encoding="utf-8"))
-        if m.get("versao") != 1 or m.get("tipo") != "iniciais_citaveis":
+        if m.get("versao") not in (1, 2) or m.get("tipo") != "iniciais_citaveis":
             raise ValueError(f"Manifesto de iniciais inválido: {manifesto}")
         esperado = m["iniciais"].get(path.parent.name)
         if (not esperado or esperado["arquivo"] != f"{path.parent.name}/{path.name}"
@@ -62,32 +86,51 @@ def conferir_identidade(path: Path, dados: bytes, *, seed_esperada: int | None =
 
 def congelar_iniciais(fontes: dict[Path, Path], destino: Path,
                      *, seed_esperada: int | None = None) -> dict:
-    """Valida todas as origens e copia uma vez, antes de qualquer rodada ALNS."""
+    """Valida origens e grava somente referências a conteúdo compartilhado imutável."""
     from timetable.experiments.artefatos import carregar_inicial
+    from timetable.experiments.artefatos import escrever_json
+    from timetable.experiments.revisoes import raiz_dados
     from timetable.problems.ufes.contexto import montar_contexto
 
     copias = {}
     for instancia, fonte in fontes.items():
-        dados = fonte.read_bytes()
+        dados = resolver_inicial(fonte).read_bytes()
         ctx = montar_contexto(instancia)
         sol, _ = carregar_inicial(fonte, instancia, ctx,
                                  seed_esperada=seed_esperada)
         if not ctx.avaliador.avaliar(sol).hard_ok:
             raise ValueError(f"Inicial não factível: {fonte}")
-        if fonte.read_bytes() != dados:
+        if resolver_inicial(fonte).read_bytes() != dados:
             raise ValueError(f"Inicial alterada durante a cópia: {fonte}")
         if instancia.stem in copias:
             raise ValueError("Instâncias com o mesmo nome no conjunto de iniciais.")
-        copias[instancia.stem] = dados
+        copias[instancia.stem] = (fonte, dados)
+    raiz = raiz_dados()
+    compartilhadas = raiz / "outputs/ufes/iniciais"
+    itens = {}
+    for nome, (fonte, dados) in copias.items():
+        identidade = identidade_inicial(fonte)
+        sha = identidade["sha256"]
+        # Reutiliza as iniciais científicas existentes sem duplicá-las no depósito.
+        candidatos = [p for p in compartilhadas.rglob("melhor.json")
+                      if not {"testes", "fontes"}.intersection(p.relative_to(compartilhadas).parts)]
+        candidatos += list(compartilhadas.glob("objetos/*.json"))
+        origem = next((p for p in candidatos
+                       if hashlib.sha256(p.read_bytes()).hexdigest() == sha), None)
+        if origem is None:
+            origem = compartilhadas / "objetos" / f"{sha}.json"
+            origem.parent.mkdir(parents=True, exist_ok=True)
+            from timetable.experiments.registros import _atomico
+            if not origem.exists():
+                _atomico(origem, dados)
+            if origem.read_bytes() != dados:
+                raise ValueError(f"Inicial compartilhada divergente: {origem}")
+        itens[nome] = {**identidade, "arquivo": f"{nome}/melhor.json",
+                      "origem": origem.relative_to(raiz).as_posix()}
+    manifesto = {"versao": 2, "tipo": "iniciais_citaveis", "iniciais": itens}
     destino.mkdir(parents=True, exist_ok=False)
-    for nome, dados in copias.items():
-        path = destino / nome / "melhor.json"
-        path.parent.mkdir()
-        with path.open("xb") as arquivo:
-            arquivo.write(dados)
-        if path.read_bytes() != dados:
-            raise ValueError(f"Cópia divergente: {path}")
-    return registrar_manifesto(destino)
+    escrever_json(destino / "manifesto.json", manifesto, exclusivo=True)
+    return manifesto
 
 
 def preparar_conjunto(
@@ -111,11 +154,13 @@ def preparar_conjunto(
         carregar_inicial(path, instancia, montar_contexto(instancia), seed_esperada=seed)
         esperado[instancia.stem] = identidade_inicial(path)
     manifesto = json.loads((destino / "manifesto.json").read_text(encoding="utf-8"))
-    if manifesto["iniciais"] != esperado:
+    comparaveis = {n: {k: v for k, v in item.items() if k != "origem"}
+                   for n, item in manifesto["iniciais"].items()}
+    if comparaveis != esperado:
         raise ValueError("A campanha já usa outro conjunto de iniciais. Use uma nova campanha.")
     for instancia in fontes:
         path = destino / instancia.stem / "melhor.json"
-        conferir_identidade(path, path.read_bytes(), seed_esperada=seed,
+        conferir_identidade(path, resolver_inicial(path).read_bytes(), seed_esperada=seed,
                             sha256_esperado=esperado[instancia.stem]["sha256"],
                             manifesto_obrigatorio=True)
     return manifesto

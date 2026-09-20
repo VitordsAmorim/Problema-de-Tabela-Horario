@@ -19,6 +19,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.fixture
 def campanha(tmp_path, monkeypatch):
+    # Exercita o acervo V2 histórico, inclusive seus arquivos e ponteiros originais.
+    from timetable.experiments import runner, registros
+    monkeypatch.setattr(runner, "salvar_registro", registros._salvar_v2)
     monkeypatch.setenv("PYTHONHASHSEED", "0")
     pasta = tmp_path / "outputs/campanhas/toy_fechamento"
     pasta.mkdir(parents=True)

@@ -92,6 +92,7 @@ def test_treino_1480_tem_seis_blocos_completos_sem_mudar_740():
 
 def test_tres_rodadas_e_orcamento_coerentes_com_plano(monkeypatch):
     from timetable.experiments import irace_campanha
+    monkeypatch.setattr(irace_campanha, "relancar", lambda *a, **kw: None)
     from scripts.analises.gerar_planilha_parametros import ler_opcao_scenario
 
     pasta = ROOT / "tuning/irace/scenarios/alns_reativo_740_4inst"
@@ -128,6 +129,7 @@ def test_tres_rodadas_e_orcamento_coerentes_com_plano(monkeypatch):
 ])
 def test_horizonte_e_derivados_do_cenario(monkeypatch, cenario, iters, teto_b):
     from timetable.experiments import irace_campanha
+    monkeypatch.setattr(irace_campanha, "relancar", lambda *a, **kw: None)
 
     piloto = carregar_piloto()
     pasta = ROOT / "tuning/irace/scenarios" / cenario

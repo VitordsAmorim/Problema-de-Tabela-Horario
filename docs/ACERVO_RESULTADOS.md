@@ -1,7 +1,11 @@
 # Resultados descartáveis e citáveis
 
-Guia operacional revisado em 17/09/2026. Novas construções e execuções ALNS usam formato
-compacto V2; os JSONs históricos permanecem intocados. Manifestos continuam separados.
+Guia operacional revisado em 19/09/2026. Novas execuções ALNS usam a coleção SQLite V3;
+iniciais são compartilhadas por hash. Os JSONs históricos permanecem intocados.
+Manifestos continuam separados. As rotinas de ZIP abaixo são ferramentas opcionais de
+acervo legado, não o formato das novas campanhas. Os ZIPs que existiam em `outputs/`
+foram removidos por solicitação do autor, com inventário em
+[REGISTRO_REMOCAO_ZIPS_20260919.json](REGISTRO_REMOCAO_ZIPS_20260919.json).
 Consulte [formato e retenção](OUTPUTS_COMPACTOS.md) e a [árvore de outputs](../outputs/README.md).
 As seções de limpeza datadas abaixo preservam os resultados de cada etapa, inclusive
 falhas posteriormente resolvidas. O estado ao fechar a reorganização está em
@@ -139,10 +143,11 @@ todos os PNGs, planilhas ou JSONs de diagnóstico a resultados publicados.
 
 As regras de ignore seguem categorias, com uma exceção explícita para as iniciais de
 produção em `outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/`: seus cinco
-`melhor.json` e o manifesto permanecem versionados. As cópias de construtivos e manifestos
-de outras campanhas/pilotos ficam ignoradas, preservadas localmente e em pacotes completos
-verificados, salvo a exceção nominal VIX descrita abaixo. Uma nova campanha não exige
-nova regra nem commit de seus construtivos.
+`melhor.json` e o manifesto permanecem versionados. Novas campanhas registram referências
+dessas iniciais ou de objetos únicos em `outputs/ufes/iniciais/objetos/`, sem copiá-los
+por campanha. As cópias históricas e manifestos de outras campanhas/pilotos ficam ignorados,
+salvo as exceções nominais. Uma nova campanha não exige nova regra de ignore nem commit
+de seus construtivos; exige o commit do código e das entradas executadas.
 Índice, resumos, origem e arquivos explicitamente publicados em `selecionados/` também
 são permitidos. Brutos, logs, ZIPs novos e testes permanecem ignorados.
 
@@ -164,11 +169,10 @@ produção não mudou. A exceção de ignore vale somente para essa pasta e cons
 exclusão de caches Python. Todos os arquivos da campanha têm conversão de texto
 desativada no Git para preservar seus hashes. O backup externo continua necessário.
 
-Recomendação de cópia: arquivos de trabalho locais; ZIPs fechados também em pasta
-sincronizada com histórico de versões, acessível na segunda máquina. Alternativa:
-HD externo atualizado regularmente. Outra pasta no mesmo disco não protege de
-defeito do disco. Sincronização de pastas ativas propaga alterações/exclusões;
-por isso transferir pacotes fechados e conferir seu hash.
+Para copiar uma campanha nova concluída, incluir suas coleções, manifestos e as iniciais
+referenciadas; manter disponível a revisão Git registrada. Não copiar o cache temporário.
+Conferir os hashes ao transferir. As rotinas abaixo continuam disponíveis para pacotes
+legados que existam em outro local; ZIP não é requisito das novas campanhas.
 
 ```powershell
 # Substitua o destino por uma pasta sua, sincronizada ou em outro dispositivo.
@@ -201,7 +205,8 @@ estão versionados no Git; cerca de 1,61 MiB para os cinco `melhor.json`. Tempos
 arquivos regenerados diferentes: copiar os bytes existentes é preferível para reproduzir campanhas.
 `--seed-construcao` confere a semente esperada da inicial; não muda a semente do ALNS.
 
-Um `--preservar` da CLI guarda plano, registro, inicial, fontes comprimidas e ambiente.
+Um `--preservar` da CLI guarda plano, coleção de resultados e grades, referência da
+inicial, revisão Git e ambiente. Não cria uma cópia do projeto nem um ZIP de fontes.
 Isso documenta somente a matriz solicitada, não executa dez sementes automaticamente.
 O modo descartável não reduz sozinho o orçamento do solver.
 Para testes de programas que aceitam saída configurável:

@@ -88,14 +88,15 @@ def test_snapshot_irace_recusa_mudanca_de_codigo_e_protocolo(tmp_path, monkeypat
     monkeypatch.setattr(modulo, "preparar_conjunto", iniciais)
     env = {"python": "3.11.9", "pythonhashseed": "0", "dependencias": []}
     destino = raiz / "outputs/campanhas/toy"
-    primeiro = preparar(destino, "toy", {"iters": 2}, env, raiz=raiz)
-    assert preparar(destino, "toy", {"iters": 2}, env, raiz=raiz) == primeiro
+    primeiro = preparar(destino, "toy", {"iters": 2}, env, raiz=raiz, preservar=False)
+    assert preparar(destino, "toy", {"iters": 2}, env, raiz=raiz, preservar=False) == primeiro
     with pytest.raises(ValueError, match="incompatível"):
-        preparar(destino, "toy", {"iters": 3}, env, raiz=raiz)
+        preparar(destino, "toy", {"iters": 3}, env, raiz=raiz, preservar=False)
     (raiz / "timetable/__init__.py").write_text("# mudado")
     with pytest.raises(ValueError, match="incompatível"):
-        preparar(destino, "toy", {"iters": 2}, env, raiz=raiz)
-    assert (destino / "fontes/timetable/__init__.py").read_text() == "# original\n"
+        preparar(destino, "toy", {"iters": 2}, env, raiz=raiz, preservar=False)
+    assert not (destino / "fontes").exists()
+    assert not (destino / "fontes.zip").exists()
 
 
 def test_irace_retomada_e_uma_rodada_e_cadeia_e_conferida(tmp_path, monkeypatch):

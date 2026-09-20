@@ -28,9 +28,7 @@ def _registrar(args):
 
 
 def _melhor(pasta):
-    path = next((pasta / "melhores").glob("*.json.gz"))
-    with gzip.open(path, "rt", encoding="utf-8") as arquivo:
-        return json.load(arquivo)
+    return next(iter(json.loads((pasta / "solucoes.json").read_bytes()).values()))
 
 
 def test_melhor_exige_factivel_e_orcamento_completo(tmp_path):
@@ -63,7 +61,7 @@ def test_retomada_consulta_melhores_e_contagens_de_todas_tentativas(tmp_path):
     assert resumo["avaliacoes"] == 2
     assert resumo["por_instancia"]["a" * 64]["avaliacoes"] == 2
     assert resumo["melhores"]["a" * 64]["fo"] == 20
-    assert resumo["melhores"]["a" * 64]["arquivo"].startswith("melhores/")
+    assert resumo["melhores"]["a" * 64]["arquivo"] == "solucoes.json"
 
 
 def test_comprimir_confere_bytes_e_nao_muda_resultados(tmp_path):
@@ -149,7 +147,7 @@ def test_target_captura_nao_altera_custo_e_revalida_grade(tmp_path, monkeypatch,
     (campanha / "manifesto.json").write_text(json.dumps({
         "ambiente": {"python": "3.11.9", "pythonhashseed": "0"},
     }), encoding="utf-8")
-    path_original = next((campanha / "rodada_01/melhores").glob("*.json.gz"))
+    path_original = campanha / "rodada_01/solucoes.json"
     with gzip.open(rodada / "configuracoes.jsonl.gz", "rt", encoding="utf-8") as arquivo:
         config = json.loads(arquivo.readline())
     tarefa = {
@@ -158,6 +156,7 @@ def test_target_captura_nao_altera_custo_e_revalida_grade(tmp_path, monkeypatch,
                     "seed": 42, "instancia": instancia.name, "cost": aval.objetivo,
                     "parametros": {}},
         "original": {"arquivo": str(path_original), "sha256": sha256_arquivo(path_original),
+                     "chave": sha256_arquivo(instancia),
                      "parametros": config["parametros"]},
         "instancia": "data/instances/ufes/toy_UFES.ctt",
         "pesos": "config/ufes/pesos_soft.toml", "cache": str(tmp_path / "cache.json"),
@@ -183,6 +182,8 @@ def test_ciclo_irace_completa_so_apos_todas_rodadas(tmp_path, monkeypatch):
     from timetable.experiments.catalogo import registrar_campanha, resolver_campanha
 
     monkeypatch.setattr(modulo, "RAIZ", tmp_path)
+    monkeypatch.setattr(modulo, "raiz_dados", lambda: tmp_path)
+    monkeypatch.setattr(modulo, "raiz_dados", lambda: tmp_path)
     destino = resolver_campanha(tmp_path, "teste")
     registrar_campanha(destino, finalidade="sintonia",
                        tarefas=[{"id": "rodada_01"}, {"id": "rodada_02"}])
@@ -240,6 +241,7 @@ def test_irace_teste_inelegivel_preserva_ultima_conclusao(
     from timetable.experiments.artefatos import escrever_json
 
     monkeypatch.setattr(modulo, "RAIZ", tmp_path)
+    monkeypatch.setattr(modulo, "raiz_dados", lambda: tmp_path)
     # O teste isola o armazenamento em raiz vazia, sem protocolos de cenário.
     monkeypatch.setattr(sys, "argv", ["irace_campanha", "--teste", "--iters", "740"])
     execucoes = 0

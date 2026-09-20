@@ -12,6 +12,7 @@ from timetable.experiments.artefatos import sha256_arquivo
 from timetable.core.caminhos import caminho_projeto
 from timetable.experiments.fechamento import REAVALIAR, _fontes, inventario, ler
 from timetable.experiments.registros import listar_registros
+from timetable.experiments.revisoes import fontes_campanha
 
 
 def csv_bytes(linhas: list[dict]) -> bytes:
@@ -30,7 +31,7 @@ def validar_piloto(pasta: Path, motivo: str | None) -> tuple[list[dict], str]:
     if p.get("versao") not in {1, 2} or not p["tarefas"]:
         raise ValueError("Formato de piloto não reconhecido.")
     for nome, sha in p["hashes"].items():
-        if sha256_arquivo(pasta / "fontes" / nome) != sha:
+        if sha256_arquivo(fontes_campanha(pasta, p) / nome) != sha:
             raise ValueError(f"Fonte do piloto alterada: {nome}")
     if (pasta / "fontes.zip").exists():
         _fontes(pasta, {"hashes": p["hashes"],
@@ -60,7 +61,7 @@ def validar_piloto(pasta: Path, motivo: str | None) -> tuple[list[dict], str]:
                 or r["construcao"]["seed"] != p["sementes_construcao"][t["instancia"]]):
             raise ValueError("Semente, parâmetros ou ambiente do piloto divergentes.")
         if sha256_arquivo(caminho_projeto(
-            "data/instances/" + t["instancia"], raiz=pasta / "fontes")) != r["instancia_sha256"]:
+            "data/instances/" + t["instancia"], raiz=fontes_campanha(pasta, p))) != r["instancia_sha256"]:
             raise ValueError("Instância do piloto divergente.")
         for nome, sha in r["configuracao"]["fontes_sha256"].items():
             if p["hashes"].get(nome) != sha:
@@ -87,7 +88,7 @@ def validar_piloto(pasta: Path, motivo: str | None) -> tuple[list[dict], str]:
         raise ValueError("Piloto incompleto; não declarar conclusão. Use --interrompida MOTIVO.")
     if itens:
         proc = subprocess.run([sys.executable, "-I", "-B", "-X", "utf8", "-c",
-                               REAVALIAR, str(pasta)], input=json.dumps(itens),
+                               REAVALIAR, str(pasta), str(fontes_campanha(pasta, p))], input=json.dumps(itens),
                               capture_output=True, text=True, encoding="utf-8")
         if proc.returncode or "REAVALIACAO_OK" not in proc.stdout:
             raise ValueError("Reavaliação congelada do piloto falhou: " + proc.stderr[-3000:])
@@ -139,7 +140,7 @@ def validar_irace(pasta: Path, motivo: str | None, rscript: str) -> tuple[list[d
             if sha256_arquivo(rodada / "irace.Rdata") != salvo["rdata_sha256"]:
                 raise ValueError("Rdata alterado após a execução.")
             atual = inspecionar_rdata(rodada / "irace.Rdata", rscript,
-                                      pasta / "fontes/tuning/irace/bin/registro_campanha.R")
+                                      fontes_campanha(pasta, m) / "tuning/irace/bin/registro_campanha.R")
             if any(atual[k] != salvo[k] for k in atual):
                 raise ValueError("Resumo diverge do Rdata.")
             if int(atual["seed"]) != meta["seed_irace"]:

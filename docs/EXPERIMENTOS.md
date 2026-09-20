@@ -1,6 +1,6 @@
 # Protocolo experimental
 
-Referência operacional revisada em 17/09/2026. Comandos abaixo são exemplos para executar
+Referência operacional revisada em 19/09/2026. Comandos abaixo são exemplos para executar
 na raiz do projeto, depois de definir o protocolo; a leitura deste guia não inicia uma campanha.
 Instalação e conferência da máquina: [Windows](EXECUCAO_WINDOWS.md).
 
@@ -9,7 +9,7 @@ Uma campanha começa em `outputs/ufes/alns/em_andamento/NOME` e, ao encerrar, va
 `completas` ou `parciais`, conforme a matriz planejada. Para localizar seu caminho atual:
 `python scripts/manutencao/organizar_outputs.py --localizar NOME`.
 Os leitores de produção resolvem caminhos anteriores; fontes e manifestos congelados
-não são editados. O perfil compacto é padrão; [retenção e leitura V2](OUTPUTS_COMPACTOS.md).
+não são editados. O perfil compacto é padrão; [formatos e retenção](OUTPUTS_COMPACTOS.md).
 
 ## Escopo e separação das amostras
 
@@ -212,8 +212,8 @@ negativo favorece a elite. Somente pares com ambas as execuções válidas entra
 O resumo é descritivo: dez sementes não garantem significância estatística nem suficiência
 do orçamento de sintonia. Não combinar FO de instâncias diferentes em uma média única.
 
-O diretório é preservado, com fontes, plano, cópia do Rdata de origem, metadados, iniciais,
-logs e JSON canônico de cada avaliação. Repetir `--executar` só agenda tarefas sem registro;
+O diretório preserva plano, revisão Git, Rdata de origem, metadados e referências das
+iniciais. Resultados e grades ficam em uma coleção. Repetir `--executar` só agenda tarefas sem registro;
 execuções inválidas existentes exigem investigação. Após interrupção abrupta, verificar os
 processos antes de tratar `em_uso.lock`; nunca remover o marcador de uma execução ativa.
 Analisar a comparação correspondente ao protocolo adotado antes de fixar uma nova campanha.
@@ -259,7 +259,7 @@ Para julgar qualidade, preparar um piloto nomeado com `-Rodadas 1`,
 somente `-Preparar`. Examinar eliminações, factibilidade, orçamento e desempenho
 por instância antes da campanha completa. Não interpretar o piloto de 20 iterações
 como evidência de superioridade de `firstTest=3`/`mu=12`. Mudanças posteriores exigem
-outro nome e novas fontes congeladas. Pilotos consomem orçamento separado dos 24.000.
+outro nome e uma nova revisão registrada. Pilotos consomem orçamento separado dos 24.000.
 
 Preparar uma campanha nomeada, sem iniciar a busca:
 
@@ -295,7 +295,9 @@ preservar o nome da campanha e investigar antes de continuar; não reiniciar o l
 Valores informados na preparação devem se repetir nas
 rodadas; mudanças de código, ambiente ou protocolo exigem uma campanha nova. Não executar
 as rodadas independentes simultaneamente sem dimensionar a concorrência total dos targets.
-O executor congela código, tuning, pesos, entradas, lock e iniciais; o target roda nessa cópia.
+O executor exige código, tuning, pesos, entradas e lock commitados. O target executa a
+revisão em um cache temporário compartilhado, fora de outputs. Parâmetros e ambiente
+ficam no manifesto; as iniciais são referenciadas e conferidas por hash.
 As três rodadas compartilham as quatro iniciais de treino e usam sementes distintas
 do configurador. Não representam três sementes ALNS da avaliação final.
 
@@ -363,14 +365,14 @@ $saida = "outputs/ufes/alns/em_andamento/fatorial_treino_novo"
 .\.venv\Scripts\python.exe scripts/experimentos/sensibilidade_operadores.py --modo triagem --iters 740 `
     --seeds 42 43 44 45 46 --processos 4 --saida $saida --somente-planejar
 # Executar somente depois de revisar o manifesto preparado:
-.\.venv\Scripts\python.exe "$saida/fontes/scripts/experimentos/sensibilidade_operadores.py" `
+.\.venv\Scripts\python.exe scripts/experimentos/sensibilidade_operadores.py `
     --executar-manifesto "$saida/manifesto.json"
 ```
 
 `--modo verificacao` usa Toy para validar o fluxo. `scripts/experimentos/estudo_reprodutivel.py` oferece
 `--modo perfil` e `--modo orcamentos`; este aceita `--iters 200 740 1500` e `--workers`.
-Esses scripts podem preparar construtivos próprios e exigem saída nova. Não confundir esse
-planejamento explícito com reconstrução implícita no target do irace.
+Esses scripts exigem saída nova e iniciais salvas compatíveis; não as reconstroem.
+O executor carrega a revisão registrada ao executar um manifesto já preparado.
 Fechamento e cópia: [acervo](ACERVO_RESULTADOS.md).
 
 Modificar crédito, memória, reaquecimento ou alcance do reparo cria variantes do algoritmo.

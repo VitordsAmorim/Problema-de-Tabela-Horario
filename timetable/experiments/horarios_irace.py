@@ -17,6 +17,7 @@ from timetable.experiments.artefatos import sha256_arquivo
 from timetable.experiments.catalogo import caminho_output
 from timetable.experiments.fechamento import _fontes, inventario, ler
 from timetable.experiments.irace_resultados import carregar_parametros
+from timetable.experiments.revisoes import fontes_campanha
 
 RAIZ = Path(__file__).resolve().parents[2]
 
@@ -122,8 +123,11 @@ def localizar_original(campanha: Path, selecao: dict, manifesto: dict) -> dict:
     path = (base / item["arquivo"]).resolve()
     if not path.is_relative_to(base.resolve()) or sha256_arquivo(path) != item["sha256"]:
         raise ValueError("Caminho ou hash da grade original divergente.")
-    with gzip.open(path, "rt", encoding="utf-8") as arquivo:
-        original = json.load(arquivo)
+    if "chave" in item:
+        original = json.loads(path.read_bytes())[item["chave"]]
+    else:
+        with gzip.open(path, "rt", encoding="utf-8") as arquivo:
+            original = json.load(arquivo)
     registro = original["registro"]
     if (registro["instancia_sha256"] != sha or not registro["elegivel"]
             or registro["fo"] != selecao["cost"]
@@ -131,10 +135,12 @@ def localizar_original(campanha: Path, selecao: dict, manifesto: dict) -> dict:
             or int(registro["config_id"]) != selecao["configuration"]
             or int(registro["instance_id"]) != selecao["instance"]):
         raise ValueError("A grade original não corresponde ao mínimo do Rdata.")
-    params = carregar_parametros(path.parent.parent, registro["configuracao_sha256"])
+    params = carregar_parametros(path.parent if "chave" in item else path.parent.parent,
+                                 registro["configuracao_sha256"])
     if any(params.get(chave) != valor for chave, valor in selecao["parametros"].items()):
         raise ValueError("Configuração original diverge dos parâmetros selecionados no Rdata.")
-    return {"arquivo": str(path), "sha256": item["sha256"], "parametros": params}
+    return {"arquivo": str(path), "sha256": item["sha256"], "parametros": params,
+            **({"chave": item["chave"]} if "chave" in item else {})}
 
 
 def preparar_registros(campanha: Path, rscript: str, evidencias: Path) -> tuple[list[dict], dict]:
@@ -151,6 +157,7 @@ def preparar_registros(campanha: Path, rscript: str, evidencias: Path) -> tuple[
         original = (localizar_original(campanha, selecao, manifesto)
                     if manifesto.get("retencao", {}).get("captura_original") else None)
         tarefa = {
+            "fontes": str(fontes_campanha(campanha, manifesto)),
             "campanha": str(campanha), "selecao": selecao,
             "protocolo": (None if original else caminho_fonte(
                 manifesto, f"scenarios/{manifesto['cenario']}/protocolo.toml")),

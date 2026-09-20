@@ -20,13 +20,15 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from zipfile import ZIP_DEFLATED, ZipFile
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
 from timetable.experiments.artefatos import carregar_inicial, escrever_json, sha256_arquivo
 from timetable.experiments.config_io import carregar_config_experimento
+from timetable.experiments.revisoes import (
+    codigo_em_execucao, fontes_campanha, raiz_dados, relancar,
+)
 from timetable.experiments.construcao import caminho_inicial
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
@@ -106,8 +108,7 @@ def montar_tarefas(instancias, sementes, tempo_max_s, overrides, iters):
 def executar(t):
     nome = Path(t.instancia).stem
     run_id = f"{t.configuracao}_seed{t.semente}"
-    log = Path(t.saida) / "logs" / f"{nome}_{run_id}.log"
-    with log.open("x", encoding="utf-8") as fh:
+    with open(os.devnull, "w", encoding="utf-8") as fh:
         with contextlib.redirect_stdout(fh), contextlib.redirect_stderr(fh):
             r = run_instance(
                 caminho_instancia=RAIZ / t.instancia, run_id=run_id,
@@ -221,11 +222,13 @@ def _rodar_campanha(manifesto):
 
 
 def preparar_campanha(args, config, instancias, sementes, iters, tempo):
+    codigo = (codigo_em_execucao(RAIZ) if not getattr(args, "descartavel", False)
+              else {"tipo": "checkout_descartavel", "raiz": str(RAIZ)})
     destino = args.saida.resolve()
     iniciais = args.dir_construtivos or Path(config["execucao"]["dir_construtivos"])
     if not iniciais.is_absolute():
         iniciais = RAIZ / iniciais
-    iniciais = caminho_output(iniciais, raiz=RAIZ)
+    iniciais = caminho_output(iniciais)
     params = config["parametros"]["alns"]
     if params["selecao_operador"] != "selecao_reativa":
         raise ValueError("A referência utiliza a seleção reativa de produção.")
@@ -245,21 +248,13 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
         {RAIZ / inst: Path(origem["arquivo"]) for inst, origem in origens.items()},
         destino / "construtivos", seed_esperada=config["execucao"]["seed_construcao"],
     )
-    (destino / "logs").mkdir()
-    fontes = destino / "fontes"
+    fontes = RAIZ
     paths = sorted(set((RAIZ / "timetable").rglob("*.py")) |
                    set((RAIZ / "config/ufes").glob("*.toml")) |
                    {Path(__file__).resolve(), RAIZ / "requirements-lock.txt",
                     RAIZ / "pyproject.toml", args.config.resolve()} |
                    {RAIZ / i for i in instancias})
-    hashes = {}
-    with ZipFile(destino / "fontes.zip", "x", compression=ZIP_DEFLATED) as z:
-        for p in paths:
-            relativo = p.relative_to(RAIZ).as_posix()
-            hashes[relativo] = sha256_arquivo(p)
-            z.write(p, relativo)
-    with ZipFile(destino / "fontes.zip") as z:
-        z.extractall(fontes)
+    hashes = {p.relative_to(RAIZ).as_posix(): sha256_arquivo(p) for p in paths}
     registros = []
     for t in tarefas:
         d = asdict(t)
@@ -268,21 +263,18 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
                  seed_construcao=identidade["seed_construcao"],
                  inicial_sha256=identidade["sha256"], saida=str(destino))
         registros.append(d)
-    try:
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=RAIZ, text=True).strip()
-        sujo = subprocess.check_output(["git", "status", "--porcelain"], cwd=RAIZ, text=True)
-    except (OSError, subprocess.CalledProcessError):
-        commit, sujo = "indisponivel", "indisponivel"
     escrever_json(destino / "manifesto.json", {
         "metodo": "fatorial_completo_destroy_x_repair", "seed_ordem": 20260909,
         "exportar_csv": args.exportar_csv,
         "modo": args.modo, "comando": subprocess.list2cmdline([sys.executable, *sys.argv]),
-        "commit": commit, "git_status": sujo, "host": socket.gethostname(),
+        "commit": codigo.get("commit"), "git_status": codigo.get("estado_working_tree"),
+        "host": socket.gethostname(),
         "python": sys.version, "plataforma": platform.platform(),
         "pythonhashseed": os.environ.get("PYTHONHASHSEED"), "processos": args.processos,
         "sementes": sementes, "iters": iters, "teto_tempo_s": tempo,
         "config": str(args.config.resolve()), "iniciais": origens,
-        "hashes": hashes, "fontes_zip_sha256": sha256_arquivo(destino / "fontes.zip"),
+        "hashes": hashes,
+        "codigo": codigo,
         "perfil_pesos": carregar_perfil_pesos(fontes / "config/ufes/pesos_soft.toml"),
         "tarefas": registros,
     }, exclusivo=True)
@@ -301,7 +293,7 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
     if raiz:
         gerar_indice(raiz)
     print(f"Campanha: {len(tarefas)} rodadas; {iters} iterações; sementes {sementes}.\n"
-          f"Fontes e iniciais congeladas em {destino}", flush=True)
+          f"Revisão e referências das iniciais registradas em {destino}", flush=True)
     return destino
 
 
@@ -328,6 +320,16 @@ def main(argv=None):
                    help="Congela o plano e as entradas sem iniciar as rodadas.")
     p.add_argument("--executar-manifesto", type=Path, help=argparse.SUPPRESS)
     args = p.parse_args(argv)
+    codigo = None
+    if args.executar_manifesto:
+        codigo = json.loads(args.executar_manifesto.read_bytes()).get("codigo")
+    retorno = relancar(RAIZ, ["scripts/experimentos/sensibilidade_operadores.py",
+                             *(argv if argv is not None else sys.argv[1:])],
+                       preservar=(bool(args.nome or args.saida)
+                                   or bool(codigo and codigo["tipo"] == "revisao_git")),
+                       codigo=codigo)
+    if retorno is not None:
+        return retorno
     if args.executar_manifesto:
         return rodar_campanha(args.executar_manifesto)
     if os.environ.get("PYTHONHASHSEED") != "0":
@@ -353,23 +355,24 @@ def main(argv=None):
         if args.nome and args.saida:
             p.error("Use --nome ou --saida, não ambos.")
         if args.nome:
-            args.saida = resolver_campanha(RAIZ, args.nome)
+            args.saida = resolver_campanha(raiz_dados(), args.nome)
             if args.saida.exists():
                 p.error("Campanha já existe; escolha outro nome.")
         if not args.saida and args.modo != "verificacao":
             p.error("Triagem e definitiva exigem --nome ou --saida para preservar o estudo.")
-        if args.saida and args.saida.resolve().is_relative_to(RAIZ / "outputs"):
-            if args.saida.resolve().parent != RAIZ / "outputs/ufes/alns/em_andamento":
+        if args.saida and args.saida.resolve().is_relative_to(raiz_dados() / "outputs"):
+            if args.saida.resolve().parent != raiz_dados() / "outputs/ufes/alns/em_andamento":
                 p.error("Use --nome ou --saida outputs/ufes/alns/em_andamento/NOME.")
         if not args.saida:
             if args.somente_planejar or args.fechar:
                 p.error("Planejamento ou fechamento requer um destino preservado explícito.")
-            with area_teste(RAIZ, "fatorial", finalidade="diagnostico") as slot:
+            with area_teste(raiz_dados(), "fatorial", finalidade="diagnostico") as slot:
+                args.descartavel = True
                 args.saida = slot / "fatorial"
                 retorno = preparar_e_executar(args, config, instancias, sementes, iters)
                 if retorno:
                     raise SystemExit(retorno)
-            print(f"Verificação: {caminho_teste(RAIZ, 'fatorial') / 'atual/fatorial'}")
+            print(f"Verificação: {caminho_teste(raiz_dados(), 'fatorial') / 'atual/fatorial'}")
             return 0
         return preparar_e_executar(args, config, instancias, sementes, iters)
     except (ValueError, OSError) as exc:
@@ -378,15 +381,16 @@ def main(argv=None):
 
 def preparar_e_executar(args, config, instancias, sementes, iters):
     destino = preparar_campanha(args, config, instancias, sementes, iters, args.tempo_max_s)
-    # Novo interpretador e seus workers importam exclusivamente a cópia congelada.
+    # Novo interpretador e seus workers importam a revisão registrada.
     if args.somente_planejar:
-        print("Plano salvo. Execute o script congelado com --executar-manifesto manifesto.json.")
+        print("Plano salvo. Use este executor com --executar-manifesto CAMINHO/manifesto.json.")
         return 0
     retorno = subprocess.call([
-        sys.executable, str(destino / "fontes" / "scripts/experimentos" / Path(__file__).name),
+        sys.executable, "-B", str(fontes_campanha(destino) / "scripts/experimentos"
+                                 / Path(__file__).name),
         "--executar-manifesto", str(destino / "manifesto.json"),
     ])
-    destino = caminho_output(destino, raiz=RAIZ)
+    destino = caminho_output(destino, raiz=raiz_dados())
     if retorno == 0 and args.fechar:
         from timetable.experiments.fechamento import fechar_campanha
         pacote, resumo = fechar_campanha(destino, mover_originais=True)

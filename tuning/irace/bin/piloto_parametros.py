@@ -35,6 +35,10 @@ from timetable.experiments.catalogo import (
     caminho_output, encerrar_campanha, gerar_indice, reabrir_campanha,
     registrar_campanha, registrar_tarefa, resolver_campanha,
 )
+from timetable.experiments.revisoes import (
+    codigo_em_execucao, fontes_campanha, raiz_dados, relancar,
+)
+from timetable.experiments.registros import registro_existe
 from timetable.experiments.iniciais import congelar_iniciais
 from timetable.experiments.registros import (
     consolidar_registros, ler_registro, metricas_trajetoria,
@@ -64,6 +68,8 @@ def preparar(
     args: argparse.Namespace, *, configs: dict | None = None,
     proveniencia: dict[str, Path] | None = None,
 ) -> Path:
+    codigo = (codigo_em_execucao(RAIZ) if not getattr(args, "teste", False)
+              else {"tipo": "checkout_descartavel", "raiz": str(RAIZ)})
     pasta = RAIZ / "tuning/irace/scenarios" / args.cenario
     protocolo = carregar_protocolo(pasta / "protocolo.toml")
     conferir_ambiente(protocolo)
@@ -74,7 +80,7 @@ def preparar(
                 for n, v in configs.items()}
     iniciais = []
     dir_iniciais = args.dir_construtivos or diretorio_iniciais_padrao()
-    dir_iniciais = caminho_output(dir_iniciais, raiz=RAIZ)
+    dir_iniciais = caminho_output(dir_iniciais, raiz=raiz_dados())
     for instancia in args.instancias:
         entrada = RAIZ / "data/instances/ufes" / instancia
         inicial = Path(dir_iniciais) / Path(instancia).stem / "melhor.json"
@@ -90,7 +96,6 @@ def preparar(
         {RAIZ / "data/instances/ufes" / i: p for i, p, _ in iniciais},
         destino / "construtivos", seed_esperada=protocolo.get("seed_construcao"),
     )
-    fontes = destino / "fontes"
     arquivos = set((RAIZ / "timetable").rglob("*.py"))
     arquivos.update((RAIZ / "tuning/irace").rglob("*.py"))
     arquivos.update((RAIZ / "config/ufes").glob("*.toml"))
@@ -99,23 +104,18 @@ def preparar(
     hashes = {}
     for origem in sorted(arquivos):
         relativo = origem.relative_to(RAIZ)
-        alvo = fontes / relativo
-        alvo.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(origem, alvo)
-        hashes[relativo.as_posix()] = sha256_arquivo(alvo)
+        hashes[relativo.as_posix()] = sha256_arquivo(origem)
     seeds_construcao = {}
     for instancia, inicial, seed in iniciais:
         seeds_construcao[instancia] = seed
         for origem, relativo in [
             (RAIZ / "data/instances/ufes" / instancia, Path("data/instances/ufes") / instancia),
         ]:
-            alvo = fontes / relativo
-            alvo.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(origem, alvo)
-            hashes[relativo.as_posix()] = sha256_arquivo(alvo)
+            hashes[relativo.as_posix()] = sha256_arquivo(origem)
     sementes = list(range(args.semente_base, args.semente_base + args.sementes))
     plano = {
-        "versao": 2, "cenario": args.cenario, "python": platform.python_version(),
+        "versao": 2, "codigo": codigo,
+        "cenario": args.cenario, "python": platform.python_version(),
         "iniciais": conjunto["iniciais"],
         "pythonhashseed": os.environ["PYTHONHASHSEED"], "plataforma": platform.platform(),
         "comando_preparacao": subprocess.list2cmdline([sys.executable, *sys.argv]),
@@ -141,15 +141,14 @@ def preparar(
     plano["dependencias"] = freeze.splitlines()
     escrever_json(destino / "plano.json", plano, exclusivo=True)
     (destino / "plano.sha256").write_text(sha256_arquivo(destino / "plano.json"))
-    (destino / "dependencias.txt").write_text(freeze, encoding="utf-8")
-    if destino.parent == RAIZ / "outputs/ufes/alns/em_andamento":
+    if destino.parent == raiz_dados() / "outputs/ufes/alns/em_andamento":
         registrar_campanha(
             destino, finalidade=getattr(args, "finalidade", "sensibilidade"),
             tarefas=[{"id": tarefa_id(t), "grupo": t["config"], **t}
                      for t in plano["tarefas"]],
             metadados={"tipo": "piloto", "plano_sha256": sha256_arquivo(destino / "plano.json")},
         )
-        gerar_indice(RAIZ)
+        gerar_indice(raiz_dados())
     print(f"Preparado: {destino}\nAvaliações: {len(plano['tarefas'])}", flush=True)
     return destino
 
@@ -169,7 +168,7 @@ def validar_plano(destino: Path) -> dict:
     if faltantes:
         raise ValueError(f"Dependências diferentes das do plano: {sorted(faltantes)}")
     for relativo, esperado in plano["hashes"].items():
-        if sha256_arquivo(destino / "fontes" / relativo) != esperado:
+        if sha256_arquivo(fontes_campanha(destino, plano) / relativo) != esperado:
             raise ValueError(f"Fonte congelada alterada: {relativo}")
     for nome, esperado in plano.get("iniciais", {}).items():
         path = destino / "construtivos" / nome / "melhor.json"
@@ -244,7 +243,7 @@ def resumir(destino: Path, plano: dict) -> dict:
     linhas = []
     for tarefa in plano["tarefas"]:
         path = registro(destino, tarefa)
-        if not path.exists():
+        if not registro_existe(path):
             continue
         r = ler_registro(path)
         metricas = metricas_trajetoria(r)
@@ -307,12 +306,18 @@ def registrar_estado_piloto(destino: Path, resumo: dict) -> None:
 
 
 def executar(destino: Path) -> int:
-    destino = caminho_output(destino, raiz=RAIZ)
+    destino = caminho_output(destino, raiz=raiz_dados())
+    plano = validar_plano(destino)
+    codigo = plano.get("codigo")
+    retorno = relancar(RAIZ, ["tuning/irace/bin/piloto_parametros.py", "--executar", str(destino)],
+                       preservar=bool(codigo and codigo["tipo"] == "revisao_git"), codigo=codigo)
+    if retorno is not None:
+        return retorno
     gerenciada = (destino / "catalogo.json").exists()
     if gerenciada and destino.parent.parent.parent.name == "completas":
         raise ValueError("Piloto completo; use --resumir para consultar seus resultados.")
     if gerenciada and destino.parent.parent.parent.name == "parciais":
-        destino = reabrir_campanha(RAIZ, destino)
+        destino = reabrir_campanha(raiz_dados(), destino)
     lock = destino / "em_uso.lock"
     with lock.open("x") as f:
         f.write(str(os.getpid()))
@@ -321,14 +326,14 @@ def executar(destino: Path) -> int:
     except BaseException as exc:
         lock.unlink()
         if gerenciada:
-            encerrar_campanha(RAIZ, destino, motivo=f"{type(exc).__name__}: {exc}")
+            encerrar_campanha(raiz_dados(), destino, motivo=f"{type(exc).__name__}: {exc}")
         raise
     else:
         lock.unlink()
         if gerenciada:
             plano = validar_plano(destino)
             registrar_estado_piloto(destino, resumir(destino, plano))
-            final = encerrar_campanha(RAIZ, destino)
+            final = encerrar_campanha(raiz_dados(), destino)
             print(f"Campanha salva: {final}", flush=True)
         return codigo
     finally:
@@ -338,25 +343,23 @@ def executar(destino: Path) -> int:
 
 def _executar(destino: Path) -> int:
     plano = validar_plano(destino)
-    logs = destino / "logs"
-    logs.mkdir(exist_ok=True)
-    script = destino / "fontes/tuning/irace/bin/piloto_parametros.py"
+    fontes = fontes_campanha(destino, plano)
+    script = fontes / "tuning/irace/bin/piloto_parametros.py"
     pendentes = [(i, t) for i, t in enumerate(plano["tarefas"])
-                 if not registro(destino, t).exists()]
+                 if not registro_existe(registro(destino, t))]
     inicio = time.perf_counter()
 
     def chamar(item: tuple) -> tuple:
         i, tarefa = item
-        path = logs / f"{Path(tarefa['instancia']).stem}_{tarefa['config']}_{tarefa['seed']}.log"
-        with path.open("a", encoding="utf-8") as log:
+        with open(os.devnull, "w", encoding="utf-8") as log:
             result = subprocess.run(
-                [sys.executable, str(script), "--worker", str(destino), str(i)],
-                cwd=destino / "fontes", stdout=log, stderr=subprocess.STDOUT,
+                [sys.executable, "-B", str(script), "--worker", str(destino), str(i)],
+                cwd=fontes, stdout=log, stderr=subprocess.STDOUT,
                 env={**os.environ, "PYTHONHASHSEED": "0", "PYTHONUTF8": "1"},
             )
         return tarefa, result.returncode
 
-    print(f"Executando {len(pendentes)} pendentes; logs em {logs}", flush=True)
+    print(f"Executando {len(pendentes)} pendentes", flush=True)
     with ThreadPoolExecutor(max_workers=plano["parallel"]) as pool:
         futuros = [pool.submit(chamar, t) for t in pendentes]
         for pronto, futuro in enumerate(as_completed(futuros), 1):
@@ -392,15 +395,24 @@ def main() -> int:
     ap.add_argument("--instancias", nargs="+", choices=[*TREINO, "toy_UFES.ctt"],
                     default=None)
     args = ap.parse_args()
+    codigo = None
+    if args.executar:
+        codigo = json.loads((caminho_output(args.executar) / "plano.json").read_bytes()).get("codigo")
+    retorno = relancar(RAIZ, ["tuning/irace/bin/piloto_parametros.py", *sys.argv[1:]],
+                       preservar=(not (args.teste or args.worker or args.resumir or args.executar)
+                                   or bool(codigo and codigo["tipo"] == "revisao_git")),
+                       codigo=codigo)
+    if retorno is not None:
+        return retorno
     if args.teste and (args.nome or args.saida or args.preparar or args.executar
                        or args.resumir or args.worker):
         ap.error("--teste executa um ensaio novo; não combinar com destinos ou retomada.")
     if args.worker:
         return worker(Path(args.worker[0]), int(args.worker[1]))
     if args.executar:
-        return executar(caminho_output(args.executar, raiz=RAIZ))
+        return executar(caminho_output(args.executar, raiz=raiz_dados()))
     if args.resumir:
-        destino = caminho_output(args.resumir, raiz=RAIZ)
+        destino = caminho_output(args.resumir, raiz=raiz_dados())
         resumir(destino, validar_plano(destino))
         return 0
     args.configs = args.configs if args.configs is not None else (2 if args.teste else 12)
@@ -418,25 +430,25 @@ def main() -> int:
     if args.nome and args.saida:
         ap.error("Use --nome ou --saida, não ambos.")
     if args.nome:
-        args.saida = resolver_campanha(RAIZ, nome_seguro(args.nome))
+        args.saida = resolver_campanha(raiz_dados(), nome_seguro(args.nome))
         if args.saida.exists():
             ap.error("Campanha já existe; use --executar ou outro nome.")
     if not args.saida and not args.teste:
         ap.error("Informe --nome/--saida para preservar ou --teste para substituir.")
-    if args.saida and args.saida.resolve().parent != RAIZ / "outputs/ufes/alns/em_andamento":
+    if args.saida and args.saida.resolve().parent != raiz_dados() / "outputs/ufes/alns/em_andamento":
         ap.error("--saida deve usar outputs/ufes/alns/em_andamento/NOME; prefira --nome.")
     if min(args.configs, args.sementes, args.parallel) < 1 or args.configs < 2:
         ap.error("Use pelo menos duas configurações; sementes e processos positivos.")
     if len(set(args.instancias)) != len(args.instancias):
         ap.error("Não repita instâncias; --sementes já define as repetições.")
     if args.teste:
-        with area_teste(RAIZ, "piloto") as pasta:
+        with area_teste(raiz_dados(), "piloto") as pasta:
             args.saida = pasta / "ensaio"
             destino = preparar(args)
             codigo = executar(destino)
             if codigo:
                 raise SystemExit(codigo)
-        print(f"Ensaio salvo em {caminho_teste(RAIZ, 'piloto') / 'atual/ensaio'}")
+        print(f"Ensaio salvo em {caminho_teste(raiz_dados(), 'piloto') / 'atual/ensaio'}")
         return 0
     destino = preparar(args)
     return 0 if args.preparar else executar(destino)

@@ -17,7 +17,6 @@ import re
 import shutil
 import subprocess
 import sys
-from zipfile import ZipFile, ZIP_DEFLATED
 
 from timetable.experiments.armazenamento import nome_seguro
 from timetable.experiments.artefatos import escrever_json, sha256_arquivo
@@ -29,6 +28,9 @@ from timetable.experiments.catalogo import (
     registrar_tarefa, resolver_campanha,
 )
 from timetable.experiments.irace_resultados import compactar_avaliacoes, resumir_rodada
+from timetable.experiments.revisoes import (
+    codigo_em_execucao, fontes_campanha, raiz_dados, relancar,
+)
 
 RAIZ = Path(__file__).resolve().parents[2]
 
@@ -58,7 +60,7 @@ def fontes_projeto(raiz: Path) -> dict[str, str]:
 
 
 def preparar(destino: Path, cenario: str, protocolo: dict, runtime: dict,
-             *, raiz: Path = RAIZ) -> dict:
+             *, raiz: Path = RAIZ, preservar: bool = True) -> dict:
     """Cria uma vez; código, ambiente e orçamento divergentes exigem outra campanha."""
     nome_seguro(cenario)
     if not (raiz / f"tuning/irace/scenarios/{cenario}/scenario.txt").is_file():
@@ -66,6 +68,8 @@ def preparar(destino: Path, cenario: str, protocolo: dict, runtime: dict,
     if runtime["python"] != "3.11.9" or runtime["pythonhashseed"] != "0":
         raise ValueError("Use Python 3.11.9 e PYTHONHASHSEED=0.")
     hashes = fontes_projeto(raiz)
+    codigo = (codigo_em_execucao(raiz) if preservar else
+              {"tipo": "checkout_descartavel", "raiz": str(raiz)})
     opcoes_iniciais = {}
     if cenario in {"alns_reativo_740_4inst", "alns_reativo_1480"}:
         from timetable.experiments.protocolo_irace import instancias_treino
@@ -85,25 +89,13 @@ def preparar(destino: Path, cenario: str, protocolo: dict, runtime: dict,
         return m
     destino.mkdir(parents=True, exist_ok=False)
     preparar_conjunto(destino / "construtivos", **opcoes_iniciais)
-    with ZipFile(destino / "fontes.zip", "x", compression=ZIP_DEFLATED) as z:
-        for nome, sha in hashes.items():
-            dados = (raiz / nome).read_bytes()
-            from timetable.experiments.fechamento import digest
-            if digest(dados) != sha:
-                raise ValueError(f"Fonte mudou durante o congelamento: {nome}")
-            z.writestr(nome, dados)
-    with ZipFile(destino / "fontes.zip") as z:
-        z.extractall(destino / "fontes")
-    git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=raiz,
-                         capture_output=True, text=True)
-    m = {"versao": 1, "tipo": "campanha_irace", "cenario": cenario,
+    m = {"versao": 2, "tipo": "campanha_irace", "cenario": cenario,
          "retencao": {"formato": "irace_compacto_v1", "captura_original": True},
          "protocolo": protocolo, "ambiente": runtime, "hashes": hashes,
-         "fontes_zip_sha256": sha256_arquivo(destino / "fontes.zip"),
+         "codigo": codigo,
          "iniciais_hashes": inventario(destino / "construtivos"),
-         "commit": git.stdout.strip(), "criado": datetime.now(timezone.utc).isoformat()}
+         "commit": codigo.get("commit"), "criado": datetime.now(timezone.utc).isoformat()}
     escrever_json(destino / "manifesto.json", m, exclusivo=True)
-    (destino / "dependencias.txt").write_text("\n".join(runtime["dependencias"]) + "\n")
     _fontes(destino, m)
     return m
 
@@ -208,7 +200,7 @@ def _acompanhar_rodada(destino: Path, rodada: Path, numero: int, gerenciada: boo
     except BaseException as exc:
         registrar_tarefa(destino, tarefa, estado="falhou", valido=False,
                           motivo=f"{type(exc).__name__}: {exc}")
-        novo = encerrar_campanha(RAIZ, destino, motivo=f"Rodada {numero} interrompida.")
+        novo = encerrar_campanha(raiz_dados(), destino, motivo=f"Rodada {numero} interrompida.")
         print(f"Campanha parcial preservada: {novo}", file=sys.stderr)
         raise
     else:
@@ -228,18 +220,18 @@ def _acompanhar_rodada(destino: Path, rodada: Path, numero: int, gerenciada: boo
             if estado.exists() and ler(estado)["estado"] == "concluida":
                 encerradas += 1
         if encerradas == previstas:
-            novo = encerrar_campanha(RAIZ, destino,
+            novo = encerrar_campanha(raiz_dados(), destino,
                                      motivo="Todas as rodadas previstas foram encerradas.")
             print(f"Campanha encerrada: {novo}")
 
 
 def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
     gerenciada = destino is None
-    destino = destino or resolver_campanha(RAIZ, nome_seguro(args.campanha))
+    destino = destino or resolver_campanha(raiz_dados(), nome_seguro(args.campanha))
     if (destino / "em_uso.lock").exists():
         raise ValueError("Campanha em uso. Se o processo morreu, reconheça a interrupção "
                          "com --encerrar-parcial MOTIVO antes de retomar.")
-    if any((RAIZ / "outputs/arquivo" / f"{nome}.zip").exists()
+    if any((raiz_dados() / "outputs/arquivo" / f"{nome}.zip").exists()
            for nome in (destino.name, f"ufes__alns__{destino.name}")):
         raise ValueError("Campanha fechada; não acrescentar rodadas ao acervo publicado.")
     if (not 1 <= args.rodada <= args.rodadas or args.iters < 1
@@ -262,7 +254,8 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
                  "solver": os.environ.get("TT_IRACE_SOLVER", "alns_proposto"),
                  "selecao": os.environ.get("TT_IRACE_SELECAO", "selecao_reativa"),
                  "temperatura": os.environ.get("TT_IRACE_TEMPERATURA_MODO", "auto")}
-    m = preparar(destino, args.cenario, protocolo, ambiente(args.rscript))
+    m = preparar(destino, args.cenario, protocolo, ambiente(args.rscript),
+                 preservar=not getattr(args, "teste", False))
     if gerenciada:
         registrar_campanha(
             destino, finalidade="sintonia",
@@ -301,7 +294,7 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
     if gerenciada:
         rodada_relativa = rodada.relative_to(destino)
         recuperacao_relativa = recuperacao.relative_to(destino) if recuperacao else None
-        destino = reabrir_campanha(RAIZ, destino)
+        destino = reabrir_campanha(raiz_dados(), destino)
         rodada_base = destino / f"rodada_{args.rodada:02d}"
         rodada = destino / rodada_relativa
         recuperacao = destino / recuperacao_relativa if recuperacao_relativa else None
@@ -310,7 +303,7 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
         reservas = destino / "sementes"
         reservas.mkdir(exist_ok=True)
         escrever_json(reservas / f"{args.seed}.json", {"rodada": args.rodada}, exclusivo=True)
-    fontes = destino / "fontes"
+    fontes = fontes_campanha(destino, m)
     inicial = destino / "construtivos/manifesto.json"
     perfil = caminho_projeto("config/pesos_soft.toml", raiz=fontes)
     env = {k: v for k, v in os.environ.items() if not k.startswith("TT_")}
@@ -351,7 +344,8 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
                         if k.startswith("TT_") or k in {"PYTHONHASHSEED", "PYTHONUTF8"}}
     escrever_json(rodada / "rodada.json", meta, exclusivo=True)
     with _acompanhar_rodada(destino, rodada, args.rodada, gerenciada), execucao_campanha(rodada):
-        with (rodada / "irace.stdout.log").open("x", encoding="utf-8") as log:
+        log_path = rodada / "irace.stdout.log"
+        with log_path.open("x+", encoding="utf-8") as log:
             proc = subprocess.Popen(cmd, cwd=fontes, env=env, stdout=subprocess.PIPE,
                                     stderr=subprocess.STDOUT, text=True,
                                     encoding="utf-8", errors="replace",
@@ -366,6 +360,11 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
                 for line in proc.stdout:
                     log.write(line)
                     log.flush()
+                    if log.tell() > 1024 * 1024:
+                        cauda = log_path.read_bytes()[-1024 * 1024:].decode("utf-8", "replace")
+                        log.seek(0)
+                        log.write(cauda)
+                        log.truncate()
                     if args.verboso or re.match(r"^(\||#.*(Iteration|Finished)|Error|Warning)", line):
                         print(line, end="", flush=True)
                 rc = proc.wait()
@@ -434,6 +433,15 @@ def main() -> int:
                    help="Encerra a campanha preparada, preservando seu resultado parcial.")
     try:
         args = p.parse_args()
+        codigo = None
+        if args.campanha:
+            existente = resolver_campanha(raiz_dados(), nome_seguro(args.campanha))
+            if (existente / "manifesto.json").is_file():
+                codigo = ler(existente / "manifesto.json").get("codigo")
+        retorno = relancar(RAIZ, ["-m", "timetable.experiments.irace_campanha", *sys.argv[1:]],
+                           preservar=not args.teste and not args.encerrar_parcial, codigo=codigo)
+        if retorno is not None:
+            return retorno
         if args.iters is None:
             from timetable.experiments.protocolo_irace import carregar_protocolo
 
@@ -443,9 +451,9 @@ def main() -> int:
         if args.encerrar_parcial:
             if not args.campanha or args.teste or args.recuperar or args.preparar:
                 p.error("--encerrar-parcial exige --campanha e nenhum modo de execução.")
-            destino = resolver_campanha(RAIZ, nome_seguro(args.campanha))
+            destino = resolver_campanha(raiz_dados(), nome_seguro(args.campanha))
             reconhecer_interrupcao(destino, args.encerrar_parcial)
-            destino = encerrar_campanha(RAIZ, destino, motivo=args.encerrar_parcial)
+            destino = encerrar_campanha(raiz_dados(), destino, motivo=args.encerrar_parcial)
             print(f"Campanha encerrada: {destino}")
             return 0
         if args.teste:
@@ -453,7 +461,7 @@ def main() -> int:
                 p.error("--teste executa uma corrida nova em área substituível.")
             from timetable.experiments.armazenamento import area_teste
             args.rodadas = 1
-            with area_teste(RAIZ, "irace_campanha", problema="ufes", algoritmo="alns",
+            with area_teste(raiz_dados(), "irace_campanha", problema="ufes", algoritmo="alns",
                             finalidade="diagnostico") as destino:
                 retorno = executar(args, destino / "campanha")
                 resultado = ler(destino / "campanha/rodada_01/resultado_irace.json")

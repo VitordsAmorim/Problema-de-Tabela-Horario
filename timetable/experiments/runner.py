@@ -20,7 +20,7 @@ from timetable.experiments.artefatos import (
 )
 from timetable.experiments.construcao import caminho_inicial, preparar_construtivos
 from timetable.experiments.catalogo import caminho_output
-from timetable.experiments.registros import salvar_registro
+from timetable.experiments.registros import registro_existe, salvar_registro
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.solver.base import SOLVERS
 from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
@@ -115,7 +115,7 @@ def run_instance(
     pasta_resultados = (Path(config.diretorio_resultados) if config.diretorio_resultados
                         else Path(raiz) / "outputs/execucoes")
     destino = pasta_resultados / Path(caminho_instancia).stem / (run_id + ".json")
-    if destino.exists():
+    if registro_existe(destino):
         raise FileExistsError(f"Registro já existe, use outro run_id: {destino}")
     t_alns = time.perf_counter()
     ultimo_aviso = t_alns

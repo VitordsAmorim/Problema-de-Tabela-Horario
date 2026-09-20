@@ -1,4 +1,4 @@
-"""Dez testes Toy reais: grades/FO revalidadas e tamanho V1 versus coleção V2."""
+"""Dez testes Toy reais: grades/FO revalidadas e tamanho V1 versus coleção V3."""
 
 import argparse
 import json
@@ -15,6 +15,7 @@ from timetable.experiments.catalogo import caminho_output
 from timetable.experiments.registros import consolidar_registros, ler_registro, salvar_registro
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.problems.ufes.contexto import montar_contexto
+from scripts.manutencao.controle_toy import entrada_controle
 
 
 def main() -> None:
@@ -22,7 +23,7 @@ def main() -> None:
         raise ValueError("Use Python 3.11.9 e PYTHONHASHSEED=0.")
     fixture = RAIZ / "tests/fixtures/regressao_toy_740/referencia.json"
     referencia = json.loads(fixture.read_bytes())
-    instancia = RAIZ / "data/instances/ufes/toy_UFES.ctt"
+    instancia = entrada_controle(RAIZ, referencia)
     inicial = caminho_output("outputs/campanhas/iniciais_producao_20260909/"
                              "construtivos/toy_UFES/melhor.json")
     ctx = montar_contexto(instancia)
@@ -70,7 +71,9 @@ def main() -> None:
             "tipo": "teste_armazenamento_nao_campanha_cientifica", "execucoes_reais": 10,
             "python": platform.python_version(), "seed_construcao": 42, "sementes": [42, 51],
             "controle_seed42_identico": True, "grades_revalidadas": 10,
-            "bytes_equivalentes_v1": bytes_v1, "bytes_colecao_v2": bytes_v2,
+            "bytes_equivalentes_v1": bytes_v1, "bytes_colecao_v3": bytes_v2,
+            "arquivos_colecao": len([p for p in base.rglob("*") if p.is_file()]),
+            "instancia_controle": str(instancia),
             "reducao_percentual": round(100 * (1 - bytes_v2 / bytes_v1), 2),
             "execucoes": linhas,
         }
