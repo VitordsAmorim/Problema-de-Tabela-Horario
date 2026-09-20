@@ -1,0 +1,115 @@
+"""Execução explícita BRKGA; população própria e referência UFES somente para fixações."""
+
+import argparse
+from dataclasses import asdict, replace
+import os
+from pathlib import Path
+import platform
+import time
+import tomllib
+
+from .armazenamento import area_preservada, area_teste, caminho_teste
+from .brkga import executar, preparar
+from .catalogo import registrar_tarefa, resolver_campanha
+from .registros import _atomico, _digest, _json
+from .revisoes import codigo_em_execucao, raiz_dados, relancar
+from timetable.solver.brkga.motor import ParametrosBRKGA
+
+
+def carregar(path: Path, problema: str):
+    config = tomllib.loads(path.read_text(encoding='utf-8'))
+    if (config.get('problema') != problema or config.get('metodo') != 'brkga'
+            or set(config) != {'problema', 'metodo', 'parametros', 'decodificador'}):
+        raise ValueError('Configuração BRKGA incompatível com o problema/método')
+    params = ParametrosBRKGA(**config['parametros'])
+    params.validar()
+    if set(config['decodificador']) != {'rcl_tamanho'}:
+        raise ValueError('Configuração de decodificador desconhecida')
+    rcl = config['decodificador']['rcl_tamanho']
+    if type(rcl) is not int or rcl < 1:
+        raise ValueError('RCL deve ter tamanho inteiro positivo')
+    return params, rcl
+
+
+def main(problema: str, argv: list[str]) -> None:
+    problema = 'ufes' if problema == 'ufes' else 'itc2007_cbctt'
+    pasta_problema = 'ufes' if problema == 'ufes' else 'itc'
+    raiz = Path(__file__).resolve().parents[2]
+    padrao = 'config/ufes/brkga.toml' if problema == 'ufes' else 'config/itc2007/cb_ctt/brkga.toml'
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('instancia', type=Path)
+    ap.add_argument('--config', type=Path, default=raiz / padrao)
+    ap.add_argument('--seed', type=int, default=42, help='Semente exclusiva da população BRKGA.')
+    ap.add_argument('--referencia-fixas', type=Path)
+    ap.add_argument('--seed-referencia', type=int)
+    ap.add_argument('--populacao', type=int)
+    ap.add_argument('--geracoes', type=int)
+    ap.add_argument('--tempo-max-s', type=float)
+    ap.add_argument('--criterio-parada', choices=['tempo', 'geracoes'])
+    ap.add_argument('--preservar')
+    ap.add_argument('--perfil-saida', choices=['compacto', 'diagnostico'], default='compacto')
+    args = ap.parse_args(argv)
+    retorno = relancar(raiz, ['-m', 'timetable.cli', '--problema', pasta_problema,
+                              '--metodo', 'brkga', *argv], preservar=bool(args.preservar))
+    if retorno is not None:
+        if retorno:
+            raise SystemExit(retorno)
+        return
+    if platform.python_version() != '3.11.9' or os.environ.get('PYTHONHASHSEED') != '0':
+        ap.error('Use Python 3.11.9 e PYTHONHASHSEED=0')
+    instancia = args.instancia.resolve()
+    if args.preservar and any(not p.resolve().is_relative_to(raiz)
+                             for p in (instancia, args.config)):
+        ap.error('Configuração e instância preservadas devem pertencer à revisão commitada')
+    if args.seed_referencia is not None and args.referencia_fixas is None:
+        ap.error('--seed-referencia exige --referencia-fixas')
+    params, rcl = carregar(args.config, problema)
+    params = replace(params, **{k: v for k, v in {
+        'populacao': args.populacao, 'geracoes': args.geracoes,
+        'tempo_max_s': args.tempo_max_s, 'criterio_parada': args.criterio_parada
+    }.items() if v is not None})
+    params.validar()
+    # Verificar a referência antes de abrir/substituir um slot de saída.
+    inicio_validacao = time.perf_counter()
+    _, entrada = preparar(problema, instancia, referencia=args.referencia_fixas,
+                           seed_referencia=args.seed_referencia, rcl_tamanho=rcl)
+    pre_validacao = time.perf_counter() - inicio_validacao
+    codigo = (codigo_em_execucao(raiz) if args.preservar else
+              {'tipo': 'checkout_descartavel', 'raiz': str(raiz)})
+    protocolo = {'variante': 'brkga_classico', 'busca_local': False,
+                 'problema': problema, 'metodo': 'brkga', 'codigo': codigo,
+                 'seed_brkga': args.seed, 'parametros_brkga': asdict(params),
+                 'entrada': entrada, 'instancia_sha256': _digest(instancia.read_bytes()),
+                 'config_sha256': _digest(args.config.read_bytes()),
+                 'ambiente': {'python': platform.python_version(),
+                              'pythonhashseed': os.environ.get('PYTHONHASHSEED')}}
+    tarefas = [{'id': instancia.stem, 'instancia': instancia.stem, 'seed_brkga': args.seed}]
+    area = (area_preservada(raiz_dados(), args.preservar, problema=pasta_problema,
+                           algoritmo='brkga', finalidade='avaliacao_final', tarefas=tarefas)
+            if args.preservar else area_teste(raiz_dados(), 'brkga', problema=pasta_problema,
+                                             algoritmo='brkga', finalidade='sanidade'))
+    with area as pasta:
+        _atomico(pasta / 'manifesto.json', _json(protocolo))
+        r = executar(problema, instancia, seed=args.seed, parametros=params, codigo=codigo,
+                     destino=pasta / 'resultados', run_id=f'seed{args.seed}',
+                     referencia=args.referencia_fixas, seed_referencia=args.seed_referencia,
+                     rcl_tamanho=rcl, perfil=args.perfil_saida, protocolo=protocolo,
+                     tempo_pre_validacao_s=pre_validacao)
+        av = r['depois']['avaliacao'] if r['depois'] else None
+        if args.preservar:
+            registrar_tarefa(pasta, instancia.stem, estado=r['execucao_status'],
+                              valido=r['orcamento']['orcamento_completo'], factivel=bool(av),
+                              fo=None if av is None else av['objetivo'])
+        print(f"{instancia.stem}: " + (f"FO {av['objetivo']}; factível" if av else
+                                        'nenhuma solução factível') +
+              f"; {r['orcamento']['geracoes_completas']} gerações; "
+              f"{r['orcamento']['avaliacoes']} avaliações", flush=True)
+        if r['execucao_status'] == 'interrompida':
+            raise SystemExit(130)
+        if not r['orcamento']['orcamento_completo']:
+            raise RuntimeError('Orçamento BRKGA truncado; resultado preservado como parcial')
+    final = (resolver_campanha(raiz_dados(), args.preservar, problema=pasta_problema,
+                               algoritmo='brkga') if args.preservar else caminho_teste(
+        raiz_dados(), 'brkga', problema=pasta_problema, algoritmo='brkga',
+        finalidade='sanidade') / 'atual')
+    print(f'Saída: {final}')

@@ -16,6 +16,10 @@ Executar a partir da raiz, usando `.venv/Scripts/python.exe`.
 | Validar a regressão Toy | `manutencao/validar_fluxo_acervo.py` | [Controle Toy](../docs/EXECUCAO_WINDOWS.md#conferir-a-toy) |
 | Verificar documentação | `manutencao/verificar_consistencia_docs.py` | [Documentação](../docs/README.md) |
 | Executar sintonia | `../tuning/irace/bin/run_irace.ps1` | [Experimentos](../docs/EXPERIMENTOS.md) |
+| Executar pilotos e sintonia ITC | `experimentos/itc_piloto_sintonia.py` | [ITC](../docs/ITC2007.md) |
+| Comparar a integração BRKGA/ALNS na Toy e comp01/02 | `experimentos/brkga_piloto.py` | [BRKGA](../docs/BRKGA.md) |
+| Medir modelos UFES e preparar piloto CPLEX/ALNS/BRKGA | `experimentos/cplex_piloto.py` | [CPLEX](../docs/CPLEX_UFES.md) |
+| Exportar solução oficial ITC | `analises/consultar_resultado.py --exportar-itc` | [ITC](../docs/ITC2007.md) |
 | Fechar ou transferir resultados | `manutencao/fechar_campanha.py`, `manutencao/acervo.py` | [Acervo](../docs/ACERVO_RESULTADOS.md) |
 | Localizar campanhas e reconstruir índice | `manutencao/organizar_outputs.py --indice` | [Outputs](../outputs/README.md) |
 | Ler registros V1/V2 sem nova busca | `analises/consultar_resultado.py REGISTRO` | [Formato compacto](../docs/OUTPUTS_COMPACTOS.md) |

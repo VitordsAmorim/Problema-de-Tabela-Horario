@@ -10,15 +10,30 @@ from timetable.visualization.export_pipeline import exportar_excel_horarios
 
 def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
     """Revalida e exporta somente `depois`, preservando o layout já existente."""
-    instancia = caminho_projeto(resultado["instancia"])
+    if resultado.get("problema", "ufes") != "ufes":
+        raise ValueError("Layout Excel exclusivo UFES; use consultar_resultado.py --exportar-itc")
+    cplex = resultado.get('tipo') == 'execucao_cplex'
+    brkga = resultado.get('tipo') == 'execucao_brkga' or cplex
+    if brkga:
+        from timetable.experiments.brkga import detalhar, instancia_salva
+        if cplex:
+            from timetable.experiments.cplex import detalhar
+        detalhar(resultado)
+        if resultado['depois'] is None:
+            raise ValueError('Sem solução final factível para Excel')
+        instancia = instancia_salva(resultado)
+    else:
+        instancia = caminho_projeto(resultado["instancia"])
     destino = Path(diretorio) / f"{instancia.stem}.xlsx"
     if destino.exists():
         raise FileExistsError(f"Excel já existe; use outra pasta: {destino}")
-    if not assinatura_modelo_compativel(resultado.get("construcao", {}).get("modelo_sha256")):
+    modelo = resultado['entrada'] if brkga else resultado.get('construcao', {})
+    if not assinatura_modelo_compativel(modelo.get("modelo_sha256")):
         raise ValueError("Modelo diferente do registro; exporte com os fontes congelados da campanha.")
     if sha256_arquivo(instancia) != resultado["instancia_sha256"]:
         raise ValueError("A instância mudou desde a execução; não exportar outra grade.")
-    perfil = resultado["configuracao"]["extra"]["perfil_pesos"]
+    perfil = (resultado['entrada']['perfil_pesos'] if brkga else
+              resultado["configuracao"]["extra"]["perfil_pesos"])
     ctx = montar_contexto(instancia, perfil_pesos=perfil)
     sol = restaurar_solucao(resultado["depois"]["solucao"], ctx)
     aval = ctx.avaliador.avaliar(sol)
@@ -27,11 +42,12 @@ def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
     atual = asdict(aval)
     campos = ("hard_ok", "objetivo", "soft_custos", "soft_penalidades", "stats")
     if any(atual[c] != resultado["depois"]["avaliacao"][c] for c in campos):
-        raise ValueError("Avaliação do Excel diverge do registro final do ALNS.")
+        raise ValueError("Avaliação do Excel diverge do registro final.")
     if not aval.hard_ok:
         raise ValueError("Sem solução final factível para Excel; consulte o JSON da execução.")
-    rotulo = ("ALNS final" if resultado["execucao_status"] == "concluida"
-              else "ALNS interrompido: melhor factível")
+    metodo = 'CPLEX' if cplex else 'BRKGA' if brkga else 'ALNS'
+    rotulo = (f"{metodo} final" if resultado["execucao_status"] == "concluida"
+              else f"{metodo} interrompido: melhor factível")
     return Path(exportar_excel_horarios(
         ctx.problema, ctx.aulas, sol, destino.parent, destino.name,
         res=aval, pesos_soft=ctx.pesos_soft, nome_construtivo=rotulo,

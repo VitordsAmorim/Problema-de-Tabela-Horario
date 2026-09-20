@@ -1,0 +1,14 @@
+problema = "itc2007_cbctt"
+variante = "UD2"
+# Divisão explícita, fixada antes de observar os resultados da sintonia.
+treino = ["comp01", "comp02", "comp03", "comp04", "comp05", "comp06", "comp07"]
+validacao = ["comp08", "comp09", "comp10", "comp11", "comp12", "comp13", "comp14"]
+avaliacao_final = ["comp15", "comp16", "comp17", "comp18", "comp19", "comp20", "comp21"]
+seed_construcao = 42
+seed_irace = 1942
+seeds_validacao = [31, 47]
+iters = 360
+tempo_max_s = 120.0
+max_experiments = 84
+# Sintonia piloto; não confundir com campanha final ou ótimo do espaço de parâmetros.
+criterio_validacao = "media das razoes FO_elite / max(1, FO_base), menor que 1"

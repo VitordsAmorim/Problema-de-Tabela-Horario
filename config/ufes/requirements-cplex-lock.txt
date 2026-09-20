@@ -1,0 +1,4 @@
+# Extensão opcional: instalar após requirements-lock.txt, no mesmo .venv da raiz.
+cplex==22.1.2.1
+docplex==2.32.264
+six==1.17.0

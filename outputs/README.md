@@ -1,8 +1,10 @@
 # Resultados e áreas de execução
 
 A organização distingue problema, algoritmo, propósito e conclusão do protocolo.
-As pastas são criadas sob demanda; BRKGA, CPLEX e ALNS-ITC ainda não têm solver ativo.
-O construtivo ITC já usa `itc/iniciais/`; consulte o [guia ITC](../docs/ITC2007.md).
+As pastas são criadas sob demanda. O [CPLEX UFES](../docs/CPLEX_UFES.md) usa
+a mesma coleção SQLite, com status, limites e gaps próprios.
+O ITC usa `itc/iniciais/`, `itc/alns/` e `itc/brkga/`; consulte o
+[guia ITC](../docs/ITC2007.md) e o [guia BRKGA](../docs/BRKGA.md).
 
 ```text
 outputs/
@@ -14,12 +16,12 @@ outputs/
       parciais/<campanha>/
       em_andamento/<campanha>/
       testes/<finalidade>/{atual,falha,em_execucao}/
-    brkga/   # mesmas áreas; reservado
-    cplex/   # mesmas áreas; reservado
+    brkga/   # mesmas áreas; motor clássico
+    cplex/   # mesmas áreas; MILP opcional UFES
   itc/
     iniciais/
-    alns/    # mesmas áreas; reservado
-    brkga/   # mesmas áreas; reservado
+    alns/    # completas, parciais, em_andamento e testes
+    brkga/   # mesmas áreas; motor clássico
 ```
 
 Pastas dos problemas: `ufes` e `itc`; o identificador técnico `itc2007_cbctt` continua

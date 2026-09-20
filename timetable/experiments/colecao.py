@@ -87,6 +87,17 @@ def _referenciar_inicial(registro: dict) -> dict | None:
     from timetable.experiments.iniciais import resolver_inicial
     from timetable.experiments.registros import _digest, _json
 
+    if registro.get("problema") == "itc2007_cbctt":
+        from timetable.experiments.itc import grade, ler_inicial_referenciada
+        from timetable.problems.itc2007.cb_ctt import Alocacao, Solucao
+        ref = registro["construcao"]["referencia"]
+        inicial = ler_inicial_referenciada(ref)
+        original = grade(Solucao(tuple(Alocacao(*a) for a in inicial["grade"])))
+        if _json(original) != _json(registro["antes"]["solucao"]):
+            raise ValueError("Grade inicial ITC diverge do objeto compartilhado")
+        registro["antes"].pop("solucao")
+        return ref
+
     path = caminho_output(registro["construcao"]["arquivo"])
     manifesto = path.parent.parent / "manifesto.json"
     if not manifesto.is_file():
@@ -116,6 +127,14 @@ def restaurar_inicial(registro: dict, ref: dict) -> None:
     from timetable.experiments.revisoes import raiz_dados
     from timetable.experiments.catalogo import caminho_output
 
+    if ref.get("problema") == "itc2007_cbctt":
+        from timetable.experiments.itc import grade, ler_inicial_referenciada
+        from timetable.problems.itc2007.cb_ctt import Alocacao, Solucao
+        inicial = ler_inicial_referenciada(ref)
+        registro["antes"]["solucao"] = grade(Solucao(tuple(Alocacao(*a)
+                                                          for a in inicial["grade"])))
+        return
+
     relativo = Path(ref["origem"])
     if relativo.is_absolute() or ".." in relativo.parts:
         raise ValueError("Referência de inicial fora do repositório")
@@ -130,6 +149,13 @@ def restaurar_inicial(registro: dict, ref: dict) -> None:
 
 
 def salvar(path: Path | str, payload: dict, perfil: str) -> Path:
+    if payload.get('tipo') == 'execucao_cplex':
+        from .cplex_registros import salvar as salvar_cplex
+        return salvar_cplex(path, payload, perfil)
+    if payload.get("tipo") == "execucao_brkga":
+        from timetable.experiments.brkga_registros import salvar as salvar_brkga
+        return salvar_brkga(Path(path), payload, perfil)
+
     from timetable.experiments.registros import (
         _compactar_solucao, _DETALHES_COMPARACAO, _DINAMICOS, _digest, _eventos,
         _grupo, _interno, _json, _ranking, metricas_trajetoria,

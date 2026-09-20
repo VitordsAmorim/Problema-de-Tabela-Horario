@@ -1,0 +1,87 @@
+"""CLI e coleção BRKGA nos dois problemas e em revisão isolada."""
+
+import sqlite3
+
+import pytest
+
+from tests.experiments.test_outputs_enxutos import repositorio
+from tests.itc2007.test_execucao_alns import cli
+from timetable.experiments.registros import ler_registro, listar_registros, _tabela
+from timetable.experiments.itc import exportar_oficial
+
+
+@pytest.mark.parametrize('preservar', [False, True])
+@pytest.mark.parametrize('problema', ['ufes', 'itc'])
+def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
+        repositorio, problema, preservar, monkeypatch, tmp_path):
+    instancia = ('data/instances/ufes/toy_UFES.ctt' if problema == 'ufes' else
+                 'data/instances/itc2007/cb_ctt/comp01.ctt')
+    ref = repositorio / ('outputs/ufes/iniciais/iniciais_producao_20260909'
+                         '/construtivos/toy_UFES/melhor.json')
+    original = ref.read_bytes()
+    cli(repositorio, '--problema', problema, '--metodo', 'brkga', instancia,
+        '--seed', 7, '--populacao', 6, '--geracoes', 1,
+        *(['--referencia-fixas', ref, '--seed-referencia', 42] if problema == 'ufes' else []),
+        *(['--preservar', 'brkga_basico'] if preservar else []))
+    assert ref.read_bytes() == original
+    base = repositorio / f'outputs/{problema}/brkga' / (
+        'completas/brkga_basico' if preservar else 'testes/sanidade/atual')
+    monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
+    paths = listar_registros(base)
+    assert len(paths) == 1 and not paths[0].exists()
+    r = ler_registro(paths[0], detalhar=True)
+    assert r['tipo'] == 'execucao_brkga' and r['depois']['avaliacao']['hard_ok']
+    assert r['orcamento']['geracoes_completas'] == 1
+    assert r['orcamento']['avaliacoes'] == 11
+    assert 'iters_executadas' not in r['orcamento'] and 'alns' not in r
+    assert 'trajetoria' not in r['brkga'] and 'solucao' not in r['antes']
+    assert not list(base.rglob('*.zip')) and not list(base.rglob('fontes'))
+    assert list((base / 'resultados').iterdir()) == [base / 'resultados/colecao.sqlite3']
+    assert b'geracoes_completas' in _tabela([r])
+    from timetable.experiments.reexportacao import exportar
+    exportar(paths[0], tmp_path / 'derivadas', ['csv'])
+    assert (tmp_path / 'derivadas/resultados.csv').is_file()
+    if problema == 'itc':
+        exportar_oficial(r, tmp_path / 'itc.out')
+    else:
+        from timetable.visualization.resultado_excel import exportar_resultado_excel
+        assert exportar_resultado_excel(r, tmp_path / 'excel').is_file()
+        ref.write_bytes(original + b'\n')
+        with pytest.raises(ValueError, match='Hash da referência'):
+            ler_registro(paths[0])
+    with sqlite3.connect(base / 'resultados/colecao.sqlite3') as db:
+        db.execute('UPDATE solucoes SET digest=?', ('0' * 64,))
+    with pytest.raises(ValueError, match='Hash divergente'):
+        ler_registro(paths[0])
+
+
+def test_config_de_outro_problema_nao_e_aceita(repositorio):
+    p = cli(repositorio, '--problema', 'itc', '--metodo', 'brkga',
+            'data/instances/itc2007/cb_ctt/comp01.ctt',
+            '--config', 'config/ufes/brkga.toml', ok=False)
+    assert p.returncode != 0 and 'incompatível' in p.stderr
+
+
+def test_sem_factivel_nao_publica_grade_nem_exporta_e_nao_duplica_config(tmp_path):
+    from timetable.experiments.brkga import executar
+    from timetable.solver.brkga.motor import ParametrosBRKGA
+    from timetable.experiments.colecao import conectar
+    from tests.itc2007.test_modelo import TOY
+    entrada = tmp_path / 'impossivel.ctt'
+    texto = TOY.replace('Constraints: 1', 'Constraints: 6').replace(
+        'A 1 2\n', ''.join(f'A {d} {p}\n' for d in range(2) for p in range(3)))
+    entrada.write_text(texto)
+    params = ParametrosBRKGA(populacao=3, geracoes=1, tempo_max_s=None)
+    base = tmp_path / 'resultados'
+    for n in range(3):
+        r = executar('itc2007_cbctt', entrada, seed=n, parametros=params,
+                     codigo={'tipo': 'checkout_descartavel'}, destino=base, run_id=f'seed{n}')
+        assert r['depois'] is None and r['status'] == 'sem_solucao_admissivel'
+        assert r['orcamento']['avaliacoes'] == 5 and r['orcamento']['orcamento_completo']
+        with pytest.raises(ValueError, match='factível'):
+            exportar_oficial(r, tmp_path / 'oficial.out')
+    assert not (tmp_path / 'oficial.out').exists()
+    with conectar(base) as db:
+        assert db.execute('SELECT COUNT(*) FROM solucoes').fetchone()[0] == 0
+        assert db.execute('SELECT COUNT(*) FROM objetos').fetchone()[0] == 4
+    assert all(ler_registro(p, detalhar=True)['depois'] is None for p in listar_registros(base))

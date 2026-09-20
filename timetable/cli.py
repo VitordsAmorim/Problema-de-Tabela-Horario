@@ -1,4 +1,4 @@
-"""Duas etapas explícitas: preparar os construtivos e melhorar a solução salva."""
+"""Seleção de problema/método; ALNS com inicial salva ou BRKGA com população própria."""
 
 from __future__ import annotations
 
@@ -20,8 +20,26 @@ from timetable.experiments.revisoes import raiz_dados, relancar
 RAIZ_SAIDAS = raiz_dados()
 
 def main(argv=None):
+    seletor = argparse.ArgumentParser(add_help=False)
+    seletor.add_argument("--problema", choices=["ufes", "itc", "itc2007_cbctt"], default="ufes")
+    seletor.add_argument("--metodo", choices=["alns", "brkga", "cplex"], default="alns")
+    escolha, argumentos = seletor.parse_known_args(argv)
+    if escolha.metodo == "cplex":
+        if escolha.problema != "ufes":
+            seletor.error('CPLEX está implementado somente para UFES')
+        from timetable.experiments.cplex_cli import main as main_cplex
+        return main_cplex(argumentos)
+    if escolha.metodo == "brkga":
+        from timetable.experiments.brkga_cli import main as main_brkga
+        return main_brkga(escolha.problema, argumentos)
+    if escolha.problema != "ufes":
+        from timetable.experiments.itc_cli import main as main_itc
+        return main_itc(argumentos)
     raiz = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--metodo", choices=["alns", "brkga", "cplex"], default="alns")
+    parser.add_argument("--problema", choices=["ufes", "itc", "itc2007_cbctt"], default="ufes",
+                        help="UFES por padrão; ITC usa configuração e operadores próprios.")
     parser.add_argument("instancia", nargs="?")
     parser.add_argument("--instancia", dest="instancias_cli", action="append")
     parser.add_argument("--config", type=Path, default=raiz / "config" / "ufes" / "experimento.toml")

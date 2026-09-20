@@ -203,6 +203,12 @@ def _eventos(registro: dict) -> list[dict]:
 
 
 def _grupo(registro: dict) -> str:
+    if registro.get("tipo") == "execucao_cplex":
+        from timetable.experiments.cplex import grupo
+        return grupo(registro)
+    if registro.get("tipo") == "execucao_brkga":
+        from timetable.experiments.brkga_registros import grupo
+        return grupo(registro)
     config = registro.get("configuracao", {})
     ambiente = config.get("ambiente", {})
     identidade = {
@@ -216,6 +222,9 @@ def _grupo(registro: dict) -> str:
         "pythonhashseed": registro.get("pythonhashseed"),
         "protocolo": registro.get("protocolo"),
     }
+    if registro.get("problema") == "itc2007_cbctt":
+        identidade["problema"] = "itc2007_cbctt"
+        identidade["codigo"] = config.get("codigo")
     return _digest(_json(identidade))
 
 
@@ -320,6 +329,10 @@ def _ler_bruto(path: Path) -> dict:
 
 
 def _detalhar(registro: dict, base: Path, grupo: str) -> None:
+    if registro.get("problema") == "itc2007_cbctt":
+        from timetable.experiments.itc import detalhar
+        detalhar(registro)
+        return
     if "soft_detalhes" in registro["depois"]["avaliacao"]:
         return
     if not isinstance(grupo, str) or not re.fullmatch(r"[0-9a-f]{64}", grupo):
@@ -389,6 +402,12 @@ def ler_registro(path: Path | str, *, detalhar: bool = False) -> dict:
 
     path = caminho_output(path)
     registro = _ler_bruto(path)
+    if registro.get('tipo') == 'execucao_cplex' and registro.get('versao') == 2:
+        from .cplex_registros import ler
+        return ler(path, registro, detalhar=detalhar)
+    if registro.get("tipo") == "execucao_brkga" and registro.get("versao") == 2:
+        from timetable.experiments.brkga_registros import ler
+        return ler(path, registro, detalhar=detalhar)
     if registro.get("versao") != VERSAO_REGISTRO:
         return registro
     if registro.get("tipo") != "execucao_alns":
@@ -429,7 +448,7 @@ def listar_registros(base: Path | str) -> list[Path]:
         except (ValueError, UnicodeDecodeError):
             continue
         if isinstance(registro, dict) and registro.get("tipo") in {
-                "execucao_alns", "referencia_execucao"}:
+                "execucao_alns", "execucao_brkga", "execucao_cplex", "referencia_execucao"}:
             paths.append(path)
     from timetable.experiments.colecao import NOME, chaves
     for colecao in Path(base).rglob(NOME):
@@ -451,6 +470,14 @@ def registro_existe(path: Path | str) -> bool:
 def _tabela(registros: list[dict]) -> bytes:
     linhas = []
     for r in registros:
+        if r.get('tipo') == 'execucao_cplex':
+            from .cplex import linha_csv
+            linhas.append(linha_csv(r))
+            continue
+        if r.get("tipo") == "execucao_brkga":
+            from timetable.experiments.brkga_registros import linha_csv
+            linhas.append(linha_csv(r))
+            continue
         av = r["depois"]["avaliacao"]
         linha = {"instancia": Path(r["instancia"]).stem, "run_id": r["run_id"],
                  "algoritmo": "alns", "grupo_comparavel": _grupo(r),

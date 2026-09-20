@@ -1,0 +1,11 @@
+problema = "ufes"
+metodo = "cplex"
+formulacao = "ufes_milp_v1"
+
+[parametros]
+tempo_max_s = 60.0
+threads = 1
+seed = 7
+gap_relativo = 0.0
+gap_absoluto = 0.0
+memoria_arvore_mb = 512.0

@@ -10,15 +10,21 @@ O repositório reúne os problemas e algoritmos, mantendo suas regras separadas.
 |---|---|---|
 | Leitura, restrições e avaliação | Implementados | CB-CTT/UD2 validado contra o avaliador oficial |
 | Construção inicial | Quatro métodos | Construtivo próprio com reparos e reinícios limitados |
-| ALNS | Implementado e validado | Operadores e integração posteriores |
-| BRKGA | Implementação posterior | Implementação posterior |
-| CPLEX | Implementação posterior | Fora do escopo previsto |
+| ALNS | Implementado e validado | Portfólio próprio CB-CTT/UD2, execução e sintonia piloto |
+| BRKGA | Clássico, decodificador próprio | Clássico, decodificador CB-CTT/UD2 |
+| CPLEX | MILP opcional; equivalência em casos pequenos, licença completa pendente | Fora do escopo previsto |
 | Comparação institucional | Disponível, com as ressalvas da referência projetada | Não se aplica |
 
 As 21 instâncias CB-CTT estão preservadas byte a byte. O ITC tem uma entrada própria
 para ler, avaliar e construir iniciais; consulte o [guia ITC-2007](docs/ITC2007.md).
 Os mecanismos comuns do ALNS foram extraídos com controle de solução, trajetória
-e ordem dos sorteios UFES. O ALNS completo para ITC será uma etapa posterior.
+e ordem dos sorteios UFES. `--problema itc` seleciona a adaptação ITC; omitir a opção
+mantém o fluxo UFES. Novas estratégias e avaliação competitiva ficam para estudos próprios.
+`--metodo brkga` seleciona o motor clássico de uma população, sem busca local.
+Os decodificadores usam as restrições e avaliações canônicas de cada problema;
+consulte [BRKGA: execução e protocolo](docs/BRKGA.md).
+`--metodo cplex` seleciona o MILP UFES via DOcplex; consulte o
+[guia CPLEX](docs/CPLEX_UFES.md), incluindo instalação opcional e limites da validação.
 
 ## Começar
 
@@ -67,10 +73,11 @@ timetable/
 │   ├── construtivos/itc2007/  # inicial CB-CTT independente
 │   ├── alns/
 │   │   ├── ufes/             # algoritmo, destrutivos e reparos UFES
+│   │   ├── itc2007/          # estado incremental, operadores e busca CB-CTT
 │   │   ├── selecao/          # seleção dos operadores
 │   │   └── mecanismos.py    # SA, resfriamento, orçamento e incumbente
-│   ├── brkga/                # reservado
-│   └── cplex/                # reservado para UFES
+│   ├── brkga/                # motor clássico e decodificadores UFES/ITC
+│   └── cplex/ufes/           # MILP UFES, dependências opcionais
 ├── experiments/              # execução, persistência e campanhas
 └── visualization/            # relatórios e exportações
 config/ufes/                  # execução e pesos operacionais

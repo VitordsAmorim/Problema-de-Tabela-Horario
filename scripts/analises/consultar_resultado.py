@@ -1,4 +1,4 @@
-"""Consulta registros ALNS históricos e identificadores lógicos da coleção SQLite."""
+"""Consulta registros ALNS/BRKGA/CPLEX e identificadores lógicos da coleção SQLite."""
 
 import argparse
 import json
@@ -18,6 +18,8 @@ def main() -> None:
                         help="Lista os identificadores de uma pasta ou coleção SQLite.")
     parser.add_argument("--detalhar", action="store_true",
                         help="Reavalia detalhes ausentes; exige modelo e entrada compatíveis.")
+    parser.add_argument("--exportar-itc", type=Path,
+                        help="Escreve a grade final ITC no formato oficial, em arquivo novo.")
     args = parser.parse_args()
     if args.listar:
         base = caminho_output(args.registro)
@@ -26,6 +28,11 @@ def main() -> None:
         print(json.dumps([str(p) for p in listar_registros(base)], ensure_ascii=False, indent=2))
         return
     registro = ler_registro(caminho_output(args.registro), detalhar=args.detalhar)
+    if args.exportar_itc:
+        from timetable.experiments.itc import exportar_oficial
+        exportar_oficial(registro, args.exportar_itc)
+        print(f"Grade ITC: {args.exportar_itc}")
+        return
     print(json.dumps(registro, ensure_ascii=False, indent=2, allow_nan=False))
 
 

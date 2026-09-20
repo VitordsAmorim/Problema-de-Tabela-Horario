@@ -1,0 +1,167 @@
+"""Execução UFES/CPLEX e envelope próprio na coleção compacta comum."""
+
+from dataclasses import asdict
+from copy import deepcopy
+import json
+import os
+from pathlib import Path
+import time
+
+from .artefatos import (
+    assinatura_modelo, carregar_inicial, estado_solucao, restaurar_solucao,
+    assinatura_modelo_compativel,
+)
+from .brkga import assinatura_execucao, conferir_referencia, detalhar as reavaliar_grade
+from .iniciais import identidade_inicial, resolver_inicial
+from .registros import _digest, _json, salvar_registro
+from .revisoes import raiz_dados
+from timetable.problems.ufes.contexto import montar_contexto
+from timetable.solver.cplex.ufes.busca import ParametrosCPLEX, buscar
+
+RAIZ = Path(__file__).resolve().parents[2]
+
+
+def carregar_grade(path, instancia, ctx, seed=None):
+    if path is None:
+        return None, None
+    sol, registro = carregar_inicial(path, instancia, ctx, seed_esperada=seed,
+                                     manifesto_obrigatorio=True)
+    fisico = resolver_inicial(path).resolve()
+    if not fisico.is_relative_to(raiz_dados().resolve()):
+        raise ValueError('Referência CPLEX deve pertencer ao repositório de dados')
+    ref = {**identidade_inicial(path),
+           'origem': fisico.relative_to(raiz_dados().resolve()).as_posix()}
+    return sol, ref
+
+
+def carregar_inicio(path, instancia, ctx):
+    if path is None:
+        return None, None
+    from .registros import ler_registro
+    from .catalogo import caminho_output
+    path = caminho_output(path).resolve()
+    manifesto = path.parent.parent / 'manifesto.json'
+    if (manifesto.is_file()
+            and json.loads(manifesto.read_bytes()).get('tipo') == 'iniciais_citaveis'):
+        r = json.loads(resolver_inicial(path).read_bytes())
+    else:
+        r = ler_registro(path)
+    if r.get('tipo') not in {'execucao_alns', 'execucao_brkga', 'execucao_cplex'}:
+        sol, ref = carregar_grade(path, instancia, ctx)
+        ref['tempos_origem'] = r.get('resultados_construtivos', {})
+        return sol, ref
+    if (r.get('problema', 'ufes') != 'ufes' or not r.get('depois')
+            or r['instancia_sha256'] != _digest(instancia.read_bytes())
+            or not path.is_relative_to(raiz_dados().resolve())):
+        raise ValueError('Início MIP deve ser uma grade UFES compatível e salva')
+    modelo = r.get('entrada', r.get('construcao', {})).get('modelo_sha256')
+    if not assinatura_modelo_compativel(modelo):
+        raise ValueError('Modelo incompatível no início MIP')
+    sol = restaurar_solucao(r['depois']['solucao'], ctx)
+    av = asdict(ctx.avaliador.avaliar(sol))
+    if not av['hard_ok'] or any(av[k] != r['depois']['avaliacao'][k]
+                              for k in ('objetivo', 'soft_custos', 'soft_penalidades')):
+        raise ValueError('Avaliação ou pesos do início MIP divergem do modelo CPLEX')
+    return sol, {'tipo': 'registro', 'origem': path.relative_to(raiz_dados()).as_posix(),
+                 'sha256': _digest(_json(r)), 'metodo': r.get('metodo', 'alns'),
+                 'tempos_origem': r.get('tempos_s', {}),
+                 'construcao_origem': r.get('construcao', {}).get('resultados_construtivos'),
+                 'orcamento_origem': r.get('orcamento', {})}
+
+
+def conferir_inicio(ref):
+    if ref is None or ref.get('tipo') != 'registro':
+        return conferir_referencia(ref)
+    from .registros import ler_registro
+    rel = Path(ref['origem'])
+    if rel.is_absolute() or '..' in rel.parts:
+        raise ValueError('Referência de início MIP fora do repositório')
+    r = ler_registro(raiz_dados() / rel)
+    if _digest(_json(r)) != ref['sha256']:
+        raise ValueError('Hash do registro de início MIP divergente')
+
+
+def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
+              destino: Path, run_id: str, referencia: Path | None = None,
+              seed_referencia: int | None = None, inicio_mip: Path | None = None,
+              montar_apenas: bool = False, diagnostico: Path | None = None,
+              protocolo: dict | None = None, perfil: str = 'compacto') -> dict:
+    from .armazenamento import nome_seguro
+    nome_seguro(run_id)
+    inicio = time.perf_counter()
+    assinatura = assinatura_execucao()
+    instancia = instancia.resolve()
+    sha = _digest(instancia.read_bytes())
+    ctx = montar_contexto(instancia)
+    sol_ref, ref = carregar_grade(referencia, instancia, ctx, seed_referencia)
+    warm, warm_ref = carregar_inicio(inicio_mip, instancia, ctx)
+    preparo = time.perf_counter() - inicio
+    res = buscar(ctx, referencia=sol_ref, inicio_mip=warm, parametros=parametros,
+                  montar_apenas=montar_apenas, diagnostico=diagnostico)
+    if assinatura_execucao() != assinatura or _digest(instancia.read_bytes()) != sha:
+        raise ValueError('Fontes ou entrada mudaram durante a execução CPLEX')
+    conferir_referencia(ref)
+    conferir_inicio(warm_ref)
+    sol, av = res.pop('solucao'), res.pop('avaliacao')
+    final = estado_solucao(sol, ctx) if sol is not None else None
+    tempos = res.pop('tempos_s')
+    tempos.update(preparacao=preparo, total_sem_persistencia=time.perf_counter() - inicio)
+    falhou = res['status'] in {'limite_licenca', 'modelo_montado'}
+    lock_cplex = RAIZ / 'config/ufes/requirements-cplex-lock.txt'
+    r = {'tipo': 'execucao_cplex', 'versao': 1, 'problema': 'ufes', 'metodo': 'cplex',
+         'instancia': str(instancia), 'instancia_sha256': sha,
+         'instancia_relativa': (instancia.relative_to(RAIZ).as_posix()
+                                if instancia.is_relative_to(RAIZ) else None),
+         'run_id': run_id, 'seed_cplex': parametros.seed,
+         'pythonhashseed': os.environ.get('PYTHONHASHSEED'),
+         'status': res['status'],
+         'execucao_status': ('falhou' if falhou else 'interrompida'
+                             if res['motivo_parada'] == 'interrupcao' else 'concluida'),
+         'entrada': {'modelo_sha256': assinatura_modelo(), 'referencia_fixas': ref,
+                     'inicio_mip': warm_ref, 'pesos_soft': ctx.pesos_soft,
+                     'perfil_pesos': ctx.perfil_pesos, 'formulacao': 'ufes_milp_v1'},
+         'parametros_cplex': asdict(parametros),
+         'protocolo': protocolo or {'variante': 'com_inicio_mip' if warm else 'sem_inicio_mip'},
+         'configuracao': {'codigo': codigo, 'fontes_sha256': assinatura,
+                          'pesos_soft': ctx.pesos_soft, 'ambiente': res['ambiente'],
+                          'lock_cplex_sha256': _digest(lock_cplex.read_bytes())},
+         'depois': final, 'cplex': res, 'tempos_s': tempos,
+         'orcamento': {'criterio': 'tempo_ou_certificado', 'tempo_max_s': parametros.tempo_max_s,
+                       'orcamento_completo': res['motivo_parada'] in {
+                           'tempo', 'otimalidade', 'tolerancia_gap', 'inviabilidade'},
+                       'motivo_parada': res['motivo_parada']}}
+    salvar_registro(destino / instancia.stem / f'{run_id}.json', r, perfil=perfil)
+    return r
+
+
+def conferir_entradas(r: dict):
+    conferir_referencia(r['entrada']['referencia_fixas'])
+    conferir_inicio(r['entrada'].get('inicio_mip'))
+
+
+def detalhar(r: dict):
+    conferir_entradas(r)
+    reavaliar_grade(r)
+
+
+def grupo(r):
+    identidade = deepcopy({k: r[k] for k in (
+        'tipo', 'instancia_sha256', 'entrada', 'parametros_cplex', 'configuracao', 'protocolo')})
+    identidade['parametros_cplex'].pop('seed', None)
+    identidade['protocolo'].get('parametros', {}).pop('seed', None)
+    identidade['pythonhashseed'] = r.get('pythonhashseed')
+    return _digest(_json(identidade))
+
+
+def linha_csv(r):
+    av = r['depois']['avaliacao'] if r['depois'] else {}
+    return {'instancia': Path(r['instancia']).stem, 'run_id': r['run_id'], 'algoritmo': 'cplex',
+            'grupo_comparavel': grupo(r), 'seed_cplex': r['seed_cplex'],
+            'fo': av.get('objetivo'), 'hard_ok': av.get('hard_ok', False),
+            'status': r['status'], 'limite_inferior': r['cplex']['limite_inferior'],
+            'gap_relativo': r['cplex']['gap_relativo'], 'gap_absoluto': r['cplex']['gap_absoluto'],
+            'pico_rss_processo_mb': r['cplex']['pico_rss_processo_mb'],
+            'nos_processados': r['cplex']['nos_processados'],
+            **r['orcamento'], **r['cplex']['tamanho'],
+            **{f'tempo_{k}_s': v for k, v in r['tempos_s'].items()},
+            **{f'fo_{k}': v for k, v in av.get('soft_custos', {}).items()}}

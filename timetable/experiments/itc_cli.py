@@ -1,0 +1,109 @@
+"""CLI ITC explícita; inicial obrigatória e coleção compacta, sem regras UFES."""
+
+import argparse
+from dataclasses import asdict, replace
+import os
+from pathlib import Path
+import platform
+
+from timetable.experiments.armazenamento import area_preservada, area_teste, caminho_teste
+from timetable.experiments.catalogo import registrar_tarefa, resolver_campanha
+from timetable.experiments.itc import executar, ler_inicial
+from timetable.experiments.registros import _atomico, _digest, _json
+from timetable.experiments.revisoes import codigo_em_execucao, raiz_dados, relancar
+from timetable.problems.itc2007.cb_ctt.avaliacao import PESOS
+from timetable.solver.alns.itc2007.config import carregar
+
+
+def main(argv: list[str]) -> None:
+    raiz = Path(__file__).resolve().parents[2]
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('instancia', nargs='?')
+    ap.add_argument('--instancia', dest='instancias_cli', action='append')
+    ap.add_argument('--config', type=Path, default=raiz / 'config/itc2007/cb_ctt/experimento.toml')
+    ap.add_argument('--etapa', choices=['construir', 'alns'])
+    ap.add_argument('--seed', type=int, default=42)
+    ap.add_argument('--seed-construcao', type=int)
+    ap.add_argument('--manifesto-iniciais', type=Path)
+    ap.add_argument('--iters', type=int)
+    ap.add_argument('--tempo-max-s', type=float)
+    ap.add_argument('--preservar')
+    ap.add_argument('--perfil-saida', choices=['compacto', 'diagnostico'], default='compacto')
+    args = ap.parse_args(argv)
+    retorno = relancar(raiz, ['-m', 'timetable.cli', '--problema', 'itc', *argv],
+                       preservar=bool(args.preservar))
+    if retorno is not None:
+        if retorno:
+            raise SystemExit(retorno)
+        return
+    if platform.python_version() != '3.11.9' or os.environ.get('PYTHONHASHSEED') != '0':
+        ap.error('Use Python 3.11.9 e PYTHONHASHSEED=0')
+    if args.preservar and not args.config.resolve().is_relative_to(raiz):
+        ap.error('Configuração preservada deve pertencer à revisão commitada')
+    config, params = carregar(args.config)
+    etapa = args.etapa or config['execucao']['etapa']
+    paths = args.instancias_cli or ([args.instancia] if args.instancia
+                                   else config['execucao']['instancias'])
+    entradas = [(Path(p) if Path(p).is_absolute() else raiz / p).resolve() for p in paths]
+    if not entradas or len({p.stem for p in entradas}) != len(entradas):
+        ap.error('Instâncias vazias ou repetidas')
+    if args.preservar and any(not p.is_relative_to(raiz) for p in entradas):
+        ap.error('Entradas preservadas devem pertencer à revisão commitada')
+    if etapa == 'construir':
+        from timetable.problems.itc2007.cb_ctt.__main__ import main as construir
+        comando = ['construir', *map(str, entradas), '--seed', str(args.seed)]
+        for k, v in config.get('parametros', {}).get('construcao', {}).items():
+            comando += ['--' + k.replace('_', '-'), str(v)]
+        if args.tempo_max_s is not None:
+            comando += ['--tempo-max-s', str(args.tempo_max_s)]
+        if args.preservar:
+            comando += ['--preservar', args.preservar]
+        retorno = construir(comando)
+        if retorno:
+            raise SystemExit(retorno)
+        return
+    if not args.manifesto_iniciais:
+        ap.error('ALNS-ITC exige --manifesto-iniciais; a construção não é implícita')
+    manifesto = args.manifesto_iniciais.resolve()
+    seed_inicial = (args.seed_construcao if args.seed_construcao is not None
+                    else config['execucao']['seed_construcao'])
+    params = replace(params, **{k: v for k, v in {
+        'iters': args.iters, 'tempo_max_s': args.tempo_max_s}.items() if v is not None})
+    params.validar()
+    iniciais = {p.stem: ler_inicial(manifesto, p, seed_inicial)[1] for p in entradas}
+    codigo = (codigo_em_execucao(raiz) if args.preservar
+              else {'tipo': 'checkout_descartavel', 'raiz': str(raiz)})
+    tarefas = [{'id': p.stem, 'instancia': p.stem, 'seed_alns': args.seed,
+                'seed_construcao': seed_inicial} for p in entradas]
+    area = (area_preservada(raiz_dados(), args.preservar, problema='itc', algoritmo='alns',
+                           finalidade='avaliacao_final', tarefas=tarefas)
+            if args.preservar else area_teste(raiz_dados(), 'alns', problema='itc',
+                                             algoritmo='alns', finalidade='sanidade'))
+    with area as pasta:
+        protocolo = {'problema': 'itc2007_cbctt', 'variante': 'UD2', 'codigo': codigo,
+                     'parametros_alns': asdict(params), 'pesos': dict(PESOS), 'iniciais': iniciais,
+                     'seed_alns': args.seed, 'seed_construcao': seed_inicial,
+                     'ambiente': {'python': platform.python_version(),
+                                  'pythonhashseed': os.environ.get('PYTHONHASHSEED')},
+                     'instancias': {p.stem: _digest(p.read_bytes()) for p in entradas}}
+        _atomico(pasta / 'manifesto.json', _json(protocolo))
+        for entrada in entradas:
+            r = executar(entrada, manifesto, seed=args.seed, seed_construcao=seed_inicial,
+                         parametros=params, codigo=codigo, destino=pasta / 'resultados',
+                         run_id=f'seed{args.seed}', perfil=args.perfil_saida)
+            if args.preservar:
+                registrar_tarefa(pasta, entrada.stem, estado=r['execucao_status'],
+                                  valido=r['orcamento']['orcamento_completo'], factivel=True,
+                                  fo=r['depois']['avaliacao']['objetivo'])
+            print(f"{entrada.stem}: FO {r['antes']['avaliacao']['objetivo']} -> "
+                  f"{r['depois']['avaliacao']['objetivo']}; "
+                  f"{r['orcamento']['iters_executadas']} iterações; factível", flush=True)
+            if r['execucao_status'] == 'interrompida':
+                raise SystemExit(130)
+            if not r['orcamento']['orcamento_completo']:
+                raise RuntimeError('Orçamento ITC truncado; resultado preservado como parcial')
+    final = (resolver_campanha(raiz_dados(), args.preservar, problema='itc', algoritmo='alns')
+             if args.preservar else caminho_teste(
+                 raiz_dados(), 'alns', problema='itc', algoritmo='alns',
+                 finalidade='sanidade') / 'atual')
+    print(f'Saída: {final}')

@@ -1,0 +1,23 @@
+problema = "itc2007_cbctt"
+variante = "UD2"
+
+[execucao]
+etapa = "alns"
+seed_construcao = 42
+instancias = ["data/instances/itc2007/cb_ctt/comp01.ctt"]
+
+[parametros.alns]
+# Perfil inicial a conferir em pilotos; não é uma configuração vencedora do irace.
+iters = 360
+tempo_max_s = 120.0
+destroy_fracao_min = 0.02
+destroy_fracao_max = 0.08
+destroy_kappa = 5.0
+regret_k = 5
+ruido = 0.1
+selecao_reativa_b = 60
+selecao_reativa_delta = 2.0
+fracao_piora_inicial = 0.05
+razao_declinio = 0.05
+penalidade_nao_alocada = 1000.0
+verificar_cada = 25

@@ -14,7 +14,9 @@ Priorizar correção do modelo, rastreabilidade e validade experimental.
 - `timetable/problems/itc2007/cb_ctt/`: modelo, parser, avaliação e CLI CB-CTT/UD2.
 - `timetable/solver/construtivos/itc2007/`: construção inicial ITC independente.
 - `timetable/solver/alns/mecanismos.py`: mecanismos comuns sem regras de domínio.
-- BRKGA, CPLEX e ALNS-ITC estão reservados, sem implementação ativa.
+- `timetable/solver/alns/itc2007/`: estado incremental, operadores e busca CB-CTT/UD2.
+- `timetable/solver/brkga/`: motor clássico e decodificadores independentes UFES/ITC.
+- `timetable/solver/cplex/ufes/`: MILP UFES via DOcplex, dependência opcional.
 - `timetable/experiments`: execução, persistência e comparação antes/depois.
 - `config/ufes/`, `data/instances/ufes/`: configurações e entradas UFES.
 - `scripts/{dados,experimentos,analises,manutencao}/`: executores por finalidade.
@@ -98,6 +100,14 @@ Não publicar inicial incompleta nem reconstruir ao carregar. Iniciais são obje
 Extrações do ALNS devem passar por `tests/solver/test_protecao_ufes.py`: solução,
 trajetória, FO, factibilidade e ordem de todos os sorteios primitivos. Não atualizar
 esse controle para mascarar mudanças. Consulte `docs/ITC2007.md`.
+Continuação autorizada: `--problema itc` seleciona o fluxo próprio; UFES segue padrão.
+ALNS-ITC exige manifesto de iniciais, não reconstrói. Penalidade interna por faltantes
+é separada da FO oficial; só publicar a melhor factível após avaliação completa.
+O irace ITC tem target e espaço próprios em `tuning/irace/itc2007/`. Respeitar a divisão
+fixada em `config/itc2007/cb_ctt/protocolo.toml`: comp01–07 treino, comp08–14 validação,
+comp15–21 avaliação final. Testes de correção nas 21 não são dados de escolha de parâmetros.
+Não selecionar parâmetros por resultados do conjunto final nem promover piloto a conclusão
+competitiva. Guardar o Rdata e distinguir testes de checkout de campanha commitada.
 
 ## Código e preservação
 Seguir o estilo existente: snake_case, anotações de tipo e linhas de até
@@ -164,7 +174,35 @@ Os ZIPs de outputs foram explicitamente autorizados para exclusão, inclusive o 
 consultar `docs/REGISTRO_REMOCAO_ZIPS_20260919.json`. Preservar os demais históricos.
 Não criar commits automaticamente para contornar a exigência de revisão commitada.
 
+## BRKGA
+
+Implementação autorizada em 19/09/2026: `--metodo brkga`, com UFES como problema padrão.
+Motor clássico de uma população: elites, cruzamento enviesado e mutantes, sem busca local.
+Decodificadores determinísticos, dois genes por aula (prioridade e escolha na RCL).
+Não usar sorteios dentro da decodificação. Compartilhar operações canônicas de cada
+problema, não importar o motor/operadores ALNS para o BRKGA. UFES conserva suas seis
+softs e capacidade hard; ITC conserva os quatro componentes oficiais UD2.
+Classificar factibilidade, outras violações, faltantes e FO separadamente. Publicar somente
+a melhor completamente factível; se nenhuma existir, guardar métricas sem grade final.
+UFES com fixações exige `--referencia-fixas`: preserva período e docente da referência
+salva, sala explícita obrigatória; não converte essa grade em população implicitamente.
+Seeds da referência e do BRKGA são distintas. Registrar gerações, avaliações e tempo,
+sem chamar gerações de iterações ALNS. Coleção compacta comum, envelope próprio.
+Guia: `docs/BRKGA.md`. Configurações iniciais não são parâmetros sintonizados.
+
 ## Pesos UFES
+
+CPLEX autorizado em 19/09/2026: `--problema ufes --metodo cplex`, configuração
+`config/ufes/cplex.toml`, extensão `config/ufes/requirements-cplex-lock.txt`.
+ALNS/BRKGA não importam DOcplex/CPLEX. A referência salva das fixações é obrigatória
+quando há aulas fixas e não implica início MIP. `--inicio-mip` é uma variante explícita,
+com hash e custo de origem registrados. Não relaxar hard para caber na licença.
+As seis penalidades são exatas também com peso zero; toda incumbente publicada passa
+pelo avaliador canônico e pela comparação dos componentes do modelo. Community resolveu
+os casos pequenos, mas recusou a Toy completa e as quatro instâncias reais por tamanho.
+Não declarar esses marcos resolvidos nem desempenho comparativo sem licença adequada.
+Tempo limite, licença insuficiente e ausência de solução não provam inviabilidade.
+Consulte `docs/CPLEX_UFES.md` para formulação, comandos e protocolo do piloto.
 
 Fonte operacional obrigatória: config/ufes/pesos_soft.toml, seis nomes explícitos.
 TXT/CTT mantêm pesos somente para registro. Não preencher ausências com padrões.

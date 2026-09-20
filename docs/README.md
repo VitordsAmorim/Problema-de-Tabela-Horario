@@ -10,7 +10,10 @@ foram produzidos; seus caminhos e resultados não são instruções para a vers�
 |---|---|
 | Instalar, verificar ou usar o segundo computador | [Execução no Windows](EXECUCAO_WINDOWS.md) |
 | Entender o modelo, os construtivos e o ALNS | [Modelo e algoritmo](MODELO_E_ALGORITMO.md) |
-| Usar o modelo e a construção inicial ITC-2007 | [CB-CTT/UD2](ITC2007.md) |
+| Usar o modelo, construção, ALNS e sintonia ITC-2007 | [CB-CTT/UD2](ITC2007.md) |
+| Executar BRKGA e entender os decodificadores UFES/ITC | [BRKGA](BRKGA.md) |
+| Instalar CPLEX opcional, conferir a formulação e executar UFES | [CPLEX UFES](CPLEX_UFES.md) |
+| Conferir a validação da integração ALNS ITC | [Registro de 19/09/2026](ITC2007_VALIDACAO_ALNS_20260919.md) |
 | Entender os parâmetros e justificar seus intervalos | [Espaço de busca](espaco_de_busca.md) |
 | Preparar pilotos, irace e avaliação científica | [Experimentos](EXPERIMENTOS.md) |
 | Entender coleções, revisões e retenção dos outputs | [Outputs compactos](OUTPUTS_COMPACTOS.md) |

@@ -33,12 +33,15 @@ def identidade_pedido(instancia: Path, seed: int, parametros: ParametrosConstruc
         "problema": "itc2007_cbctt", "variante": "UD2",
         "instancia_sha256": _sha(instancia.read_bytes()), "modelo_sha256": identidade_modelo(),
         "construtivo_sha256": _sha(codigo.read_bytes()), "seed_construcao": seed,
+        "operacoes_sha256": _sha((Path(__file__).resolve().parents[1]
+                                  / "problems/itc2007/cb_ctt/operacoes.py").read_bytes()),
         "parametros": asdict(parametros), "python": platform.python_version(),
         "pythonhashseed": os.environ.get("PYTHONHASHSEED"),
     }
 
 
-def carregar_referencia(deposito: Path, referencia: dict, instancia: Path) -> dict:
+def ler_objeto(deposito: Path, referencia: dict) -> dict:
+    """Lê bytes históricos verificados sem impor a revisão do modelo em execução."""
     sha = referencia["sha256"]
     if not isinstance(sha, str) or len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
         raise ValueError("Hash da inicial ITC inválido")
@@ -49,6 +52,12 @@ def carregar_referencia(deposito: Path, referencia: dict, instancia: Path) -> di
     pedido = payload["identidade"]
     if _sha(_bytes(pedido)) != referencia["id"]:
         raise ValueError("Identificador da inicial ITC divergente")
+    return payload
+
+
+def carregar_referencia(deposito: Path, referencia: dict, instancia: Path) -> dict:
+    payload = ler_objeto(deposito, referencia)
+    pedido = payload["identidade"]
     if (pedido["instancia_sha256"] != _sha(instancia.read_bytes())
             or pedido["modelo_sha256"] != identidade_modelo()):
         raise ValueError("Instância ou modelo incompatível com a inicial ITC")

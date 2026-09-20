@@ -61,6 +61,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+cplex = ["cplex==22.1.2.1", "docplex==2.32.264"]
 # Ferramentas de desenvolvimento: instaladas com `uv pip install -e ".[dev]"`
 dev = [
     "pytest>=8.0",

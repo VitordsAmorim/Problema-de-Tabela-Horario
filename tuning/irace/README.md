@@ -1,6 +1,9 @@
 # Sintonia com irace
 
-O cenário vigente é `alns_reativo_740_4inst`, com seleção reativa e dez parâmetros.
+Para ITC-2007, consulte o [protocolo próprio](itc2007/README.md), com treino,
+validação e avaliação final separados. Os cenários abaixo continuam exclusivos UFES.
+
+O cenário UFES vigente é `alns_reativo_740_4inst`, com seleção reativa e dez parâmetros.
 Usa 740 iterações e B=80–140 por custo local. `alns_reativo_1480` permanece disponível
 explicitamente para o futuro, com 1480 iterações e B=80–290.
 Não há parâmetros condicionais: as 10 declarações são exercitadas conforme os operadores escolhidos.

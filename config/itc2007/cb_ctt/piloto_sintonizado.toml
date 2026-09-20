@@ -1,0 +1,41 @@
+problema = "itc2007_cbctt"
+variante = "UD2"
+
+[proveniencia]
+tipo = "piloto_exploratorio"
+data = "2026-09-19"
+avaliacoes_irace = 84
+seed_irace = 1942
+media_razao_elite_base = 0.8863431846580325
+registro = "docs/ITC2007_VALIDACAO_ALNS_20260919.md"
+# A avaliação final permanece reservada. Este perfil não altera o padrão UFES.
+
+[execucao]
+etapa = "alns"
+seed_construcao = 42
+instancias = ["data/instances/itc2007/cb_ctt/comp01.ctt"]
+
+[parametros.alns]
+iters = 360
+tempo_max_s = 120.0
+destroy_fracao_min = 0.02
+destroy_fracao_max = 0.1682
+destroy_kappa = 1.6054
+regret_k = 8
+ruido = 0.0896
+selecao_reativa_b = 60
+selecao_reativa_delta = 3.9697
+fracao_piora_inicial = 0.0688
+razao_declinio = 0.0356
+penalidade_nao_alocada = 377.4783
+verificar_cada = 25
+destroy_ops = [
+    "random_destroy", "worst_destroy", "worst_curso_destroy", "related_destroy",
+    "random_penalty_destroy", "random_period_destroy", "room_day_destroy",
+    "isolation_capacity_destroy", "spread_stability_destroy", "curriculum_destroy",
+    "teacher_destroy", "unassigned_focused_destroy",
+]
+repair_ops = [
+    "greedy_repair", "best_insertion_repair", "regret_repair",
+    "greedy_noise_repair", "regret_noise_repair",
+]

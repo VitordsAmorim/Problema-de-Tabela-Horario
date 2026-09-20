@@ -40,8 +40,8 @@ def exportar(registro: Path, destino: Path, formatos: list[str],
             return registro.read_bytes()
         return json.dumps(_ler(registro), ensure_ascii=False, sort_keys=True).encode("utf-8")
     dados = bytes_registro()
-    if r.get("tipo") != "execucao_alns":
-        raise ValueError("Informe um JSON canônico de execução ALNS.")
+    if r.get("tipo") not in {"execucao_alns", "execucao_brkga", "execucao_cplex"}:
+        raise ValueError("Informe um registro canônico de execução ALNS/BRKGA/CPLEX.")
     # Adaptação somente em memória para transferência entre máquinas.
     adaptado = copy.deepcopy(r)
     if instancia:
@@ -50,8 +50,16 @@ def exportar(registro: Path, destino: Path, formatos: list[str],
     if "excel" in formatos:
         exportar_resultado_excel(adaptado, destino)
     if "csv" in formatos:
-        linhas = r["alns"]["operadores"]
-        with (destino / "operadores.csv").open("x", encoding="utf-8-sig", newline="") as f:
+        brkga = r['tipo'] in {'execucao_brkga', 'execucao_cplex'}
+        if brkga:
+            from timetable.experiments.brkga_registros import linha_csv
+            if r['tipo'] == 'execucao_cplex':
+                from timetable.experiments.cplex import linha_csv
+            linhas = [linha_csv(r)]
+        else:
+            linhas = r["alns"]["operadores"]
+        nome_csv = 'resultados.csv' if brkga else 'operadores.csv'
+        with (destino / nome_csv).open("x", encoding="utf-8-sig", newline="") as f:
             if linhas:
                 w = csv.DictWriter(f, fieldnames=list(linhas[0]))
                 w.writeheader()
@@ -102,9 +110,12 @@ def main() -> int:
             print(f"Derivados: {args.saida.resolve()}")
         else:
             from timetable.experiments.armazenamento import area_teste, caminho_teste
-            with area_teste(RAIZ, "exportacao") as destino:
+            r = _ler(args.registro)
+            grupo = {'problema': r.get('problema', 'ufes'),
+                     'algoritmo': r.get('metodo', 'alns')}
+            with area_teste(RAIZ, "exportacao", **grupo) as destino:
                 gerar(destino / "derivados")
-            print(f"Derivados: {caminho_teste(RAIZ, 'exportacao') / 'atual/derivados'}")
+            print(f"Derivados: {caminho_teste(RAIZ, 'exportacao', **grupo) / 'atual/derivados'}")
     except (ValueError, OSError, subprocess.CalledProcessError) as exc:
         p.exit(2, f"Reexportação recusada: {exc}\n")
     return 0

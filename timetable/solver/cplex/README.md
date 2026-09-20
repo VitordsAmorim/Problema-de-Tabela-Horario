@@ -1,6 +1,10 @@
 # CPLEX
 
-Espaço reservado à formulação UFES. Implementação, licença e dependências serão
-tratadas em outra etapa. Nenhum solver CPLEX está registrado neste marco.
+MILP UFES em `ufes/modelo.py`; resolução, licença e status em `ufes/busca.py`.
+Dependências carregadas somente ao selecionar `--metodo cplex`. A execução fica
+em `timetable/experiments/cplex*.py`, separada dos motores ALNS e BRKGA.
+
+Formulação, instalação, testes e pendência da licença completa:
+[CPLEX UFES](../../../docs/CPLEX_UFES.md).
 
 Escopo e organização: [README do projeto](../../../README.md).

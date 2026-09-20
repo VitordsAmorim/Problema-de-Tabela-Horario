@@ -1,0 +1,8 @@
+destroy_fracao_max       "" r       (0.04, 0.20)
+destroy_kappa            "" r       (1.0, 10.0)
+regret_k                 "" i       (2, 8)
+ruido                    "" r       (0.0, 0.20)
+selecao_reativa_delta     "" r       (0.5, 4.0)
+fracao_piora_inicial      "" r,log   (0.01, 0.30)
+razao_declinio           "" r,log   (0.001, 0.10)
+penalidade_nao_alocada    "" r,log   (100, 10000)

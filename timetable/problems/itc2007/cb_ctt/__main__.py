@@ -11,7 +11,7 @@ import sys
 from . import avaliar, ler_instancia, ler_solucao
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     modos = ap.add_subparsers(dest="modo", required=True)
     validar = modos.add_parser("avaliar")
@@ -25,7 +25,7 @@ def main() -> int:
     construir.add_argument("--max-ejecoes", type=int, default=3)
     construir.add_argument("--tempo-max-s", type=float, default=60)
     construir.add_argument("--preservar", metavar="NOME")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if args.modo == "avaliar":
         inst = ler_instancia(args.instancia)
         av = avaliar(inst, ler_solucao(args.solucao, inst))
@@ -41,7 +41,8 @@ def main() -> int:
     from timetable.solver.construtivos.itc2007.cb_ctt import ParametrosConstrucao
 
     raiz_codigo = Path(__file__).resolve().parents[4]
-    retorno = relancar(raiz_codigo, ["-m", "timetable.problems.itc2007.cb_ctt", *sys.argv[1:]],
+    retorno = relancar(raiz_codigo, ["-m", "timetable.problems.itc2007.cb_ctt",
+                                    *(sys.argv[1:] if argv is None else argv)],
                        preservar=bool(args.preservar))
     if retorno is not None:
         return retorno
