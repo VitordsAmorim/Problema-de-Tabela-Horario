@@ -99,9 +99,9 @@ def test_tres_rodadas_e_orcamento_coerentes_com_plano(monkeypatch):
     plano = carregar_protocolo(pasta / "protocolo.toml")["campanha"]
     texto = (pasta / "scenario.txt").read_text()
     valor = lambda nome: int(ler_opcao_scenario(texto, nome))
-    assert valor("maxExperiments") == plano["avaliacoes_por_rodada"] == 7000
+    assert valor("maxExperiments") == plano["avaliacoes_por_rodada"] == 10000
     assert valor("firstTest") * valor("blockSize") == valor("mu") == 12
-    assert plano["rodadas"] * valor("maxExperiments") + plano["reserva_selecao"] == 24000
+    assert plano["rodadas"] * valor("maxExperiments") + plano["reserva_selecao"] == 33000
     assert plano["sementes_reavaliacao_por_instancia"] == 15
     for nome in ("nbIterations", "nbConfigurations", "minNbSurvival", "capping",
                  "deterministic"):

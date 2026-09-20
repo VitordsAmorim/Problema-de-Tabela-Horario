@@ -7,8 +7,8 @@ O cenário UFES vigente é `alns_reativo_740_4inst`, com seleção reativa e dez
 Usa 740 iterações e B=80–140 por custo local. `alns_reativo_1480` permanece disponível
 explicitamente para o futuro, com 1480 iterações e B=80–290.
 Não há parâmetros condicionais: as 10 declarações são exercitadas conforme os operadores escolhidos.
-O cenário permite seis processos e 7000 avaliações; são aproximadamente
-700 avaliações por parâmetro por divisão aritmética, sem garantia de suficiência.
+O cenário permite seis processos e 10000 avaliações; são aproximadamente
+1000 avaliações por parâmetro por divisão aritmética, sem garantia de suficiência.
 O plano tem três rodadas, reserva de 3000 avaliações para seleção e reavaliação
 das elites com 15 sementes por instância. O treino usa seis blocos das quatro
 instâncias ALG/VIX de 2023/2 e 2024/1; `blockSize=4`, `firstTest=3`, `mu=12`.

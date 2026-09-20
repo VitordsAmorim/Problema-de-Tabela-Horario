@@ -9,7 +9,7 @@ tempo_max_s = 2400
 
 [campanha]
 rodadas = 3
-avaliacoes_por_rodada = 7000
+avaliacoes_por_rodada = 10000
 reserva_selecao = 3000
 sementes_reavaliacao_por_instancia = 15
 # Piloto separado da campanha completa; usar o mesmo horizonte para avaliar qualidade.

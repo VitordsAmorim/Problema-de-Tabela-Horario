@@ -230,8 +230,8 @@ em `outputs/ufes/alns/testes/diagnostico/atual/ensaio`, separados da reavaliaç�
 Antes da campanha de três rodadas: analisar o piloto correspondente, fazer um piloto
 do racing no treino e fixar orçamento, paralelismo, referências e critério de seleção final.
 O mínimo medido no irace 4.4.3 com estes blocos é **960 avaliações**; usar **1.200**
-no piloto. O antigo mínimo 750 não se aplica. Cada rodada usa **7.000 avaliações**, totalizando
-21.000; reservar **3.000 avaliações adicionais** para seleção. O plano consta de
+no piloto. O antigo mínimo 750 não se aplica. Cada rodada usa **10.000 avaliações**, totalizando
+30.000; reservar **3.000 avaliações adicionais** para seleção. O plano consta de
 `[campanha]` no `protocolo.toml` do cenário. A reserva não é gasta automaticamente.
 Reavaliar cada elite e referência com 15 sementes novas por instância; contar o custo
 real antes de executar (cinco elites + referência: 360 avaliações por rodada).
@@ -259,7 +259,7 @@ Para julgar qualidade, preparar um piloto nomeado com `-Rodadas 1`,
 somente `-Preparar`. Examinar eliminações, factibilidade, orçamento e desempenho
 por instância antes da campanha completa. Não interpretar o piloto de 20 iterações
 como evidência de superioridade de `firstTest=3`/`mu=12`. Mudanças posteriores exigem
-outro nome e uma nova revisão registrada. Pilotos consomem orçamento separado dos 24.000.
+outro nome e uma nova revisão registrada. Pilotos consomem orçamento separado dos 33.000.
 
 Preparar uma campanha nomeada, sem iniciar a busca:
 
@@ -267,7 +267,7 @@ Preparar uma campanha nomeada, sem iniciar a busca:
 $nomeCampanha = "irace_740_4inst_$(Get-Date -Format yyyyMMdd_HHmmss)"
 .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Campanha $nomeCampanha `
     -Rodadas 3 -Seed 2001 -Iters 740 -TempoMaxS 2400 -Parallel 4 `
-    -MaxExperiments 7000 -Preparar
+    -MaxExperiments 10000 -Preparar
 if ($LASTEXITCODE -ne 0) { throw "Falha na preparação da campanha." }
 ```
 
@@ -277,7 +277,7 @@ Depois da análise do piloto, executar três rodadas sequenciais, com sementes 2
 foreach ($rodada in 1..3) {
     .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Campanha $nomeCampanha `
         -Rodadas 3 -Rodada $rodada -Seed (2000 + $rodada) `
-        -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 7000
+        -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 10000
     if ($LASTEXITCODE -ne 0) { throw "Falha na rodada $rodada. Preserve os logs." }
     $pastaCampanha = .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.py `
         --localizar $nomeCampanha
@@ -309,7 +309,7 @@ Uma pasta de rodada existente não é sobrescrita. Para retomar uma rodada marca
 ```powershell
 # Exemplo para a rodada 1 da campanha preparada acima; ajustar à rodada interrompida.
 .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Campanha $nomeCampanha `
-    -Rodadas 3 -Rodada 1 -Seed 2001 -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 7000 `
+    -Rodadas 3 -Rodada 1 -Seed 2001 -Iters 740 -TempoMaxS 2400 -Parallel 4 -MaxExperiments 10000 `
     -Recuperar "$pastaCampanha/rodada_01/irace.Rdata"
 ```
 
