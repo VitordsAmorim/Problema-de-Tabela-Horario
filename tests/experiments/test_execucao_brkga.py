@@ -2,6 +2,7 @@
 
 import sqlite3
 
+import openpyxl
 import pytest
 
 from tests.experiments.test_outputs_enxutos import repositorio
@@ -22,6 +23,7 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
     cli(repositorio, '--problema', problema, '--metodo', 'brkga', instancia,
         '--seed', 7, '--populacao', 6, '--geracoes', 1,
         *(['--referencia-fixas', ref, '--seed-referencia', 42] if problema == 'ufes' else []),
+        *(['--excel'] if problema == 'ufes' else []),
         *(['--preservar', 'brkga_basico'] if preservar else []))
     assert ref.read_bytes() == original
     base = repositorio / f'outputs/{problema}/brkga' / (
@@ -37,6 +39,19 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
     assert 'trajetoria' not in r['brkga'] and 'solucao' not in r['antes']
     assert not list(base.rglob('*.zip')) and not list(base.rglob('fontes'))
     assert list((base / 'resultados').iterdir()) == [base / 'resultados/colecao.sqlite3']
+    if problema == 'ufes':
+        excel = base / 'excel/toy_UFES.xlsx'
+        assert excel.is_file()
+        wb = openpyxl.load_workbook(excel)
+        try:
+            assert wb.sheetnames == ['Salas', 'Curriculos', 'Professores', 'Análise FO']
+            assert 'BRKGA FINAL' in wb['Análise FO']['A1'].value
+            total = next(row for row in wb['Análise FO'].values if row[0] == 'TOTAL')
+            assert float(str(total[3]).replace(',', '.')) == r['depois']['avaliacao']['objetivo']
+        finally:
+            wb.close()
+    else:
+        assert not (base / 'excel').exists()
     assert b'geracoes_completas' in _tabela([r])
     from timetable.experiments.reexportacao import exportar
     exportar(paths[0], tmp_path / 'derivadas', ['csv'])
@@ -60,6 +75,20 @@ def test_config_de_outro_problema_nao_e_aceita(repositorio):
             'data/instances/itc2007/cb_ctt/comp01.ctt',
             '--config', 'config/ufes/brkga.toml', ok=False)
     assert p.returncode != 0 and 'incompatível' in p.stderr
+
+
+def test_excel_brkga_em_pasta_escolhida_e_itc_recusado(repositorio, tmp_path):
+    ref = repositorio / ('outputs/ufes/iniciais/iniciais_producao_20260909'
+                         '/construtivos/toy_UFES/melhor.json')
+    excel = tmp_path / 'excel'
+    cli(repositorio, '--problema', 'ufes', '--metodo', 'brkga',
+        'data/instances/ufes/toy_UFES.ctt', '--seed', 7,
+        '--populacao', 6, '--geracoes', 1, '--referencia-fixas', ref,
+        '--seed-referencia', 42, '--dir-excel', excel)
+    assert (excel / 'toy_UFES.xlsx').is_file()
+    p = cli(repositorio, '--problema', 'itc', '--metodo', 'brkga',
+            'data/instances/itc2007/cb_ctt/comp01.ctt', '--excel', ok=False)
+    assert p.returncode != 0 and 'somente para UFES' in p.stderr
 
 
 def test_sem_factivel_nao_publica_grade_nem_exporta_e_nao_duplica_config(tmp_path):

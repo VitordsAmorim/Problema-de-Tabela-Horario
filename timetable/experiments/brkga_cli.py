@@ -48,7 +48,15 @@ def main(problema: str, argv: list[str]) -> None:
     ap.add_argument('--criterio-parada', choices=['tempo', 'geracoes'])
     ap.add_argument('--preservar')
     ap.add_argument('--perfil-saida', choices=['compacto', 'diagnostico'], default='compacto')
+    ap.add_argument('--excel', action='store_true',
+                    help='Exporta a melhor solução UFES factível na campanha ou teste.')
+    ap.add_argument('--dir-excel', type=Path,
+                    help='Exporta o Excel UFES para esta pasta.')
     args = ap.parse_args(argv)
+    if args.excel and args.dir_excel:
+        ap.error('Use --excel ou --dir-excel, não ambos.')
+    if problema != 'ufes' and (args.excel or args.dir_excel):
+        ap.error('Exportação Excel disponível somente para UFES.')
     retorno = relancar(raiz, ['-m', 'timetable.cli', '--problema', pasta_problema,
                               '--metodo', 'brkga', *argv], preservar=bool(args.preservar))
     if retorno is not None:
@@ -88,6 +96,7 @@ def main(problema: str, argv: list[str]) -> None:
                            algoritmo='brkga', finalidade='avaliacao_final', tarefas=tarefas)
             if args.preservar else area_teste(raiz_dados(), 'brkga', problema=pasta_problema,
                                              algoritmo='brkga', finalidade='sanidade'))
+    arquivo_excel = None
     with area as pasta:
         _atomico(pasta / 'manifesto.json', _json(protocolo))
         r = executar(problema, instancia, seed=args.seed, parametros=params, codigo=codigo,
@@ -96,6 +105,13 @@ def main(problema: str, argv: list[str]) -> None:
                      rcl_tamanho=rcl, perfil=args.perfil_saida, protocolo=protocolo,
                      tempo_pre_validacao_s=pre_validacao)
         av = r['depois']['avaliacao'] if r['depois'] else None
+        if args.excel or args.dir_excel:
+            if av is None:
+                print('Excel não gerado: nenhuma solução factível.', flush=True)
+            else:
+                from timetable.visualization.resultado_excel import exportar_resultado_excel
+
+                arquivo_excel = exportar_resultado_excel(r, args.dir_excel or pasta / 'excel')
         if args.preservar:
             registrar_tarefa(pasta, instancia.stem, estado=r['execucao_status'],
                               valido=r['orcamento']['orcamento_completo'], factivel=bool(av),
@@ -113,3 +129,7 @@ def main(problema: str, argv: list[str]) -> None:
         raiz_dados(), 'brkga', problema=pasta_problema, algoritmo='brkga',
         finalidade='sanidade') / 'atual')
     print(f'Saída: {final}')
+    if arquivo_excel is not None:
+        destino_excel = (arquivo_excel if args.dir_excel else
+                         final / 'excel' / arquivo_excel.name)
+        print(f'Excel final: {destino_excel.resolve()}')

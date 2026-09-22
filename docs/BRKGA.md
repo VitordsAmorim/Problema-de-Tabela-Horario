@@ -95,7 +95,7 @@ if ($LASTEXITCODE -ne 0) { throw "Falha na referência UFES." }
 .\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo brkga `
     data/instances/ufes/toy_UFES.ctt --seed 7 --populacao 12 --geracoes 5 `
     --referencia-fixas outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json `
-    --seed-referencia 42
+    --seed-referencia 42 --excel
 ```
 
 A referência é validada integralmente, mantida sem alteração e identificada por
@@ -103,6 +103,13 @@ caminho, hash, instância, modelo, pesos e semente. Período e professor das fix
 continuam os da referência; sala explícita permanece obrigatória. Sala não explícita
 pode mudar dentro do domínio admissível. Não se converte a grade de referência em
 indivíduo nem se exige uma mesma população inicial para comparar com o ALNS.
+
+Na UFES, `--excel` salva `<instancia>.xlsx` na pasta `excel/` do teste ou da campanha,
+com uma única grade: a melhor solução final completamente factível do BRKGA. A opção
+`--dir-excel PASTA` grava esse arquivo em outra pasta; use uma das duas opções por vez.
+Se nenhuma solução factível for encontrada, o registro é preservado e nenhum Excel é
+gerado. A exportação Excel não se aplica ao ITC. O arquivo usa o mesmo layout UFES
+do ALNS e é revalidado antes de ser escrito.
 
 `--criterio-parada tempo --tempo-max-s 60` executa até o limite de tempo,
 independentemente de `--geracoes`. Esse orçamento inclui criação/avaliação da
