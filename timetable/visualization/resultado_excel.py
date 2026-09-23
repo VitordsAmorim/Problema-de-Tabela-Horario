@@ -3,7 +3,9 @@ from dataclasses import asdict
 from pathlib import Path
 from timetable.core.caminhos import caminho_projeto
 
-from timetable.experiments.artefatos import assinatura_modelo, assinatura_modelo_compativel, restaurar_solucao, sha256_arquivo
+from timetable.experiments.artefatos import (
+    assinatura_modelo_compativel, restaurar_solucao, sha256_arquivo,
+)
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.visualization.export_pipeline import exportar_excel_horarios
 
@@ -24,12 +26,15 @@ def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
         instancia = instancia_salva(resultado)
     else:
         instancia = caminho_projeto(resultado["instancia"])
-    destino = Path(diretorio) / f"{instancia.stem}.xlsx"
+    metodo = 'CPLEX' if cplex else 'BRKGA' if brkga else 'ALNS'
+    destino = Path(diretorio) / f"{metodo}_{instancia.stem}.xlsx"
     if destino.exists():
         raise FileExistsError(f"Excel já existe; use outra pasta: {destino}")
     modelo = resultado['entrada'] if brkga else resultado.get('construcao', {})
     if not assinatura_modelo_compativel(modelo.get("modelo_sha256")):
-        raise ValueError("Modelo diferente do registro; exporte com os fontes congelados da campanha.")
+        raise ValueError(
+            "Modelo diferente do registro; exporte com os fontes congelados da campanha."
+        )
     if sha256_arquivo(instancia) != resultado["instancia_sha256"]:
         raise ValueError("A instância mudou desde a execução; não exportar outra grade.")
     perfil = (resultado['entrada']['perfil_pesos'] if brkga else
@@ -45,7 +50,6 @@ def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
         raise ValueError("Avaliação do Excel diverge do registro final.")
     if not aval.hard_ok:
         raise ValueError("Sem solução final factível para Excel; consulte o JSON da execução.")
-    metodo = 'CPLEX' if cplex else 'BRKGA' if brkga else 'ALNS'
     rotulo = (f"{metodo} final" if resultado["execucao_status"] == "concluida"
               else f"{metodo} interrompido: melhor factível")
     return Path(exportar_excel_horarios(

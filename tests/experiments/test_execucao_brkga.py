@@ -27,7 +27,7 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
         *(['--preservar', 'brkga_basico'] if preservar else []))
     assert ref.read_bytes() == original
     base = repositorio / f'outputs/{problema}/brkga' / (
-        'completas/brkga_basico' if preservar else 'testes/sanidade/atual')
+        'completas/pilotos/brkga_basico' if preservar else 'testes/sanidade/atual')
     monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
     paths = listar_registros(base)
     assert len(paths) == 1 and not paths[0].exists()
@@ -40,7 +40,7 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
     assert not list(base.rglob('*.zip')) and not list(base.rglob('fontes'))
     assert list((base / 'resultados').iterdir()) == [base / 'resultados/colecao.sqlite3']
     if problema == 'ufes':
-        excel = base / 'excel/toy_UFES.xlsx'
+        excel = base / 'excel/BRKGA_toy_UFES.xlsx'
         assert excel.is_file()
         wb = openpyxl.load_workbook(excel)
         try:
@@ -85,7 +85,7 @@ def test_excel_brkga_em_pasta_escolhida_e_itc_recusado(repositorio, tmp_path):
         'data/instances/ufes/toy_UFES.ctt', '--seed', 7,
         '--populacao', 6, '--geracoes', 1, '--referencia-fixas', ref,
         '--seed-referencia', 42, '--dir-excel', excel)
-    assert (excel / 'toy_UFES.xlsx').is_file()
+    assert (excel / 'BRKGA_toy_UFES.xlsx').is_file()
     p = cli(repositorio, '--problema', 'itc', '--metodo', 'brkga',
             'data/instances/itc2007/cb_ctt/comp01.ctt', '--excel', ok=False)
     assert p.returncode != 0 and 'somente para UFES' in p.stderr

@@ -7,6 +7,12 @@ from timetable.experiments.catalogo import (
 from timetable.experiments.migracao_outputs import executar, planejar
 
 
+def test_migracao_sem_origens_nao_recria_inventario(tmp_path):
+    with pytest.raises(ValueError, match="Nenhuma campanha"):
+        executar(tmp_path)
+    assert not (tmp_path / "outputs/migracao_layout_20260918.json").exists()
+
+
 @pytest.mark.parametrize("problema,metodo,pasta", [
     ("ufes", "alns", "ufes/alns"), ("ufes", "brkga", "ufes/brkga"),
     ("ufes", "cplex", "ufes/cplex"), ("itc", "alns", "itc/alns"),
@@ -16,7 +22,7 @@ from timetable.experiments.migracao_outputs import executar, planejar
 def test_layout_e_alias_apos_promocao(tmp_path, problema, metodo, pasta):
     campanha = iniciar_campanha(tmp_path, "controle", problema=problema, algoritmo=metodo,
                                 tarefas=[{"id": "a"}])
-    assert campanha == tmp_path / "outputs" / pasta / "em_andamento/controle"
+    assert campanha == tmp_path / "outputs" / pasta / "em_andamento/avaliacao_final/controle"
     (campanha / "evidencia").write_bytes(b"original\r\n")
     registrar_tarefa(campanha, "a", valido=True)
     final = encerrar_campanha(tmp_path, campanha)

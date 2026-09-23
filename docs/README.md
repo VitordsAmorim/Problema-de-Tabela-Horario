@@ -16,6 +16,7 @@ foram produzidos; seus caminhos e resultados não são instruções para a vers�
 | Conferir a validação da integração ALNS ITC | [Registro de 19/09/2026](ITC2007_VALIDACAO_ALNS_20260919.md) |
 | Entender os parâmetros e justificar seus intervalos | [Espaço de busca](espaco_de_busca.md) |
 | Preparar pilotos, irace e avaliação científica | [Experimentos](EXPERIMENTOS.md) |
+| Planejar a sintonia UFES/ITC na segunda máquina, com etapas e prazos | [Plano de sintonia](PLANO_SINTONIA_UFES_ITC.md) |
 | Entender coleções, revisões e retenção dos outputs | [Outputs compactos](OUTPUTS_COMPACTOS.md) |
 | Salvar, exportar, fechar, copiar ou localizar resultados antigos | [Acervo](ACERVO_RESULTADOS.md) |
 | Consultar premissas institucionais e a comparação com a UFES | [Dados e referências](DADOS_E_REFERENCIAS.md) |
@@ -42,8 +43,9 @@ foram produzidos; seus caminhos e resultados não são instruções para a vers�
 Atualizar o guia do assunto quando o comportamento mudar, conferindo os comandos contra o código.
 Não abrir outro relatório datado para repetir a orientação operacional. Medições precisam de
 data, parâmetros e procedência; resultados experimentais ficam nos manifestos e pacotes em
-`outputs`, classificados em completas/parciais/em_andamento; consulte `outputs/indice.csv`.
-`outputs/results` permanece compatível com publicações explícitas de pacotes antigos.
+`outputs`, classificados em completas/parciais/em_andamento. O índice opcional é gerado
+com `scripts/manutencao/organizar_outputs.py --indice` quando necessário.
+`outputs/results` só aparece mediante publicação explícita de pacotes antigos.
 
 Fontes de verdade UFES: `config/ufes/pesos_soft.toml` para pesos, `config/ufes/experimento.toml` para execução,
 `tuning/irace/scenarios/alns_reativo_740_4inst/` para sintonia e os manifestos para cada experimento.

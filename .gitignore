@@ -20,7 +20,6 @@ node_modules/
 htmlcov/
 .tox/
 .vscode/*
-!.vscode/settings.json
 !.vscode/launch.json
 !.vscode/tasks.json
 .idea/
@@ -77,9 +76,7 @@ config/ufes/experimento_tuned_*.toml
 docs/gerados/
 outputs/*
 !outputs/README.md
-!outputs/indice.csv
 !outputs/migracao_layout_20260917.json
-!outputs/migracao_layout_20260918.json
 !outputs/ufes/
 outputs/ufes/*
 !outputs/ufes/iniciais/
@@ -90,18 +87,20 @@ outputs/ufes/iniciais/*
 outputs/ufes/alns/*
 !outputs/ufes/alns/completas/
 outputs/ufes/alns/completas/*
-!outputs/ufes/alns/completas/irace_final_vix_01/
-!outputs/ufes/alns/completas/irace_final_vix_01/**
-outputs/ufes/alns/completas/irace_final_vix_01/derivadas/
-outputs/ufes/alns/completas/irace_final_vix_01/**/__pycache__/
-outputs/ufes/alns/completas/irace_final_vix_01/**/*.py[cod]
+!outputs/ufes/alns/completas/sintonia/
+outputs/ufes/alns/completas/sintonia/*
+!outputs/ufes/alns/completas/sintonia/irace_final_vix_01/
+!outputs/ufes/alns/completas/sintonia/irace_final_vix_01/**
+outputs/ufes/alns/completas/sintonia/irace_final_vix_01/derivadas/
+outputs/ufes/alns/completas/sintonia/irace_final_vix_01/**/__pycache__/
+outputs/ufes/alns/completas/sintonia/irace_final_vix_01/**/*.py[cod]
 
 # Piloto 740 (4 instancias): commit autorizado em 2026-09-19. Revisao do que
 # cada rodada gera (snapshot de fontes, melhor.json) fica pendente.
-!outputs/ufes/alns/completas/piloto_740_4inst_20260919_000406/
-!outputs/ufes/alns/completas/piloto_740_4inst_20260919_000406/**
-outputs/ufes/alns/completas/piloto_740_4inst_20260919_000406/**/__pycache__/
-outputs/ufes/alns/completas/piloto_740_4inst_20260919_000406/**/*.py[cod]
+!outputs/ufes/alns/completas/sintonia/piloto_740_4inst_20260919_000406/
+!outputs/ufes/alns/completas/sintonia/piloto_740_4inst_20260919_000406/**
+outputs/ufes/alns/completas/sintonia/piloto_740_4inst_20260919_000406/**/__pycache__/
+outputs/ufes/alns/completas/sintonia/piloto_740_4inst_20260919_000406/**/*.py[cod]
 !outputs/iniciais/
 outputs/iniciais/*
 !outputs/iniciais/ufes/

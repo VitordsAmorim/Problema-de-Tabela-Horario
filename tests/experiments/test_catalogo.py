@@ -100,9 +100,10 @@ def test_promocao_repete_bloqueio_transitorio_windows(tmp_path, monkeypatch):
 def test_catalogo_independe_do_solver_implementado(tmp_path, problema, algoritmo):
     pasta = iniciar_campanha(tmp_path, "futuro", problema=problema, algoritmo=algoritmo,
                              tarefas=[{"id": "a"}])
-    assert pasta.parent.name == "em_andamento"
-    assert pasta.parents[1].name == algoritmo
-    assert pasta.parents[2].name == ("itc" if problema == "itc2007_cbctt" else problema)
+    assert pasta.parent.name == "avaliacao_final"
+    assert pasta.parents[1].name == "em_andamento"
+    assert pasta.parents[2].name == ("iniciais" if algoritmo == "construtivo" else algoritmo)
+    assert pasta.parents[3].name == ("itc" if problema == "itc2007_cbctt" else problema)
 
 
 def test_nao_inventa_cplex_itc(tmp_path):
@@ -147,6 +148,9 @@ def test_indice_duas_campanhas_concorrentes(tmp_path):
     with ThreadPoolExecutor(max_workers=2) as pool:
         finais = list(pool.map(lambda pasta: encerrar_campanha(tmp_path, pasta), pastas))
     assert all(p.is_dir() for p in finais)
+    assert not (tmp_path / "outputs/indice.csv").exists()
+    assert not (tmp_path / "outputs/.indice.lock").exists()
+    gerar_indice(tmp_path)
     with (tmp_path / "outputs/indice.csv").open(encoding="utf-8", newline="") as arquivo:
         assert {r["campanha"] for r in csv.DictReader(arquivo)} == {"primeira", "segunda"}
 

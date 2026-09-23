@@ -25,7 +25,7 @@ def payload(nome="seed42"):
     r = json.loads((RAIZ / "tests/fixtures/regressao_toy_740/referencia.json").read_bytes())
     r["run_id"] = nome
     r["configuracao"]["run_id"] = nome
-    r["instancia"] = str(RAIZ / "outputs/ufes/alns/completas/irace_final_vix_01"
+    r["instancia"] = str(RAIZ / "outputs/ufes/alns/completas/sintonia/irace_final_vix_01"
                         / "fontes/data/instances/toy_UFES.ctt")
     r["construcao"]["modelo_sha256"] = assinatura_modelo()
     return r
@@ -96,7 +96,7 @@ def test_iniciais_reutilizadas_e_hash_verificado(tmp_path, monkeypatch):
     origem = (RAIZ / "outputs/ufes/iniciais/iniciais_producao_20260909"
               / "construtivos/toy_UFES/melhor.json")
     antes = origem.read_bytes()
-    instancia = RAIZ / ("outputs/ufes/alns/completas/irace_final_vix_01/"
+    instancia = RAIZ / ("outputs/ufes/alns/completas/sintonia/irace_final_vix_01/"
                         "fontes/data/instances/toy_UFES.ctt")
     for nome in ("a", "b"):
         iniciais.congelar_iniciais({instancia: origem}, tmp_path / nome / "construtivos",
@@ -166,7 +166,7 @@ def test_campanha_cli_real_executa_commit_sem_fontes_nem_copias(repositorio, mon
         cwd=repositorio, env=env, capture_output=True, text=True, encoding="utf-8", timeout=90,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    campanha = repositorio / "outputs/ufes/alns/completas/toy"
+    campanha = repositorio / "outputs/ufes/alns/completas/avaliacao_final/toy"
     m = json.loads((campanha / "manifesto.json").read_bytes())
     assert m["codigo"]["commit"] == revisoes.identificar(repositorio)["commit"]
     assert not list(campanha.rglob("fontes*"))

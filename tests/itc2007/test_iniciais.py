@@ -53,7 +53,8 @@ def test_cli_independente_e_deposito_resolvido_apos_encerrar(repositorio, preser
                           text=True, encoding="utf-8", timeout=90)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     base = repositorio / "outputs/itc/iniciais"
-    pasta = (base / "completas/itc_exemplo" if preservar else base / "testes/sanidade/atual")
+    pasta = (base / "completas/construcao/itc_exemplo" if preservar
+             else base / "testes/sanidade/atual")
     m = json.loads((pasta / "manifesto.json").read_bytes())
     ref = m["iniciais"]["comp01"]
     deposito = (repositorio if preservar else pasta) / ref["deposito"]
@@ -78,7 +79,7 @@ def test_cli_preservada_registra_limite_e_falha_sem_publicar_inicial(repositorio
         cwd=repositorio, env=env, capture_output=True, text=True, encoding="utf-8", timeout=90,
     )
     assert proc.returncode != 0 and "Construção incompleta" in proc.stderr
-    pasta = repositorio / "outputs/itc/iniciais/parciais/itc_incompleta"
+    pasta = repositorio / "outputs/itc/iniciais/parciais/construcao/itc_incompleta"
     manifesto = json.loads((pasta / "manifesto.json").read_bytes())
     estado = json.loads((pasta / "estado.json").read_bytes())
     assert manifesto["parametros_construcao"]["max_passos"] == 1

@@ -48,7 +48,7 @@ def test_cli_resolve_e_exporta_colecao(repositorio, preservar, monkeypatch, tmp_
     cli(repositorio, '--metodo', 'cplex', p, '--tempo-max-s', 3,
         *(['--preservar', 'cplex_micro'] if preservar else []))
     base = repositorio / 'outputs/ufes/cplex' / (
-        'completas/cplex_micro' if preservar else 'testes/sanidade/atual')
+        'completas/avaliacao_final/cplex_micro' if preservar else 'testes/sanidade/atual')
     monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
     paths = listar_registros(base)
     assert len(paths) == 1 and not paths[0].exists()
@@ -61,7 +61,7 @@ def test_cli_resolve_e_exporta_colecao(repositorio, preservar, monkeypatch, tmp_
     assert list((base / 'resultados').iterdir()) == [base / 'resultados/colecao.sqlite3']
     from timetable.experiments.reexportacao import exportar
     exportar(paths[0], tmp_path / 'derivadas', ['excel', 'csv'])
-    assert (tmp_path / 'derivadas/micro_cplex.xlsx').is_file()
+    assert (tmp_path / 'derivadas/CPLEX_micro_cplex.xlsx').is_file()
     assert (tmp_path / 'derivadas/resultados.csv').is_file()
     from timetable.experiments.cplex import carregar_inicio, conferir_inicio
     from timetable.problems.ufes.contexto import montar_contexto

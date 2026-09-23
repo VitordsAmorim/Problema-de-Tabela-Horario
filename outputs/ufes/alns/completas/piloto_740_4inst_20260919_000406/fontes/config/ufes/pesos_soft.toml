@@ -1,9 +1,0 @@
-# 2026-09-08: pesos aprovados pelo autor para todas as instâncias, inclusive Toy.
-# Fonte única operacional. PESOS/PESOS_SOFT nos TXT/CTT são registros históricos.
-[pesos_soft]
-estabilidade_sala = 5
-estabilidade_horario = 5
-janelas_professor = 50
-compactacao_curriculo = 100
-optativas_turno = 100
-sobrecarga_professor = 1000

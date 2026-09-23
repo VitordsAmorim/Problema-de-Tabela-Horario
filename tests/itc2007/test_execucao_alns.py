@@ -34,7 +34,7 @@ def test_cli_itc_revisao_colecao_referencia_e_exportacao(repositorio, preservar,
     cli(repositorio, '--problema', 'itc', entrada, '--etapa', 'construir', '--seed', 42,
         *(['--preservar', 'iniciais_itc'] if preservar else []))
     pasta = repositorio / 'outputs/itc/iniciais'
-    manifesto = pasta / ('completas/iniciais_itc/manifesto.json' if preservar
+    manifesto = pasta / ('completas/construcao/iniciais_itc/manifesto.json' if preservar
                          else 'testes/sanidade/atual/manifesto.json')
     bytes_antes = manifesto.read_bytes()
     sem_inicial = cli(repositorio, '--problema', 'itc', entrada, '--etapa', 'alns', ok=False)
@@ -44,7 +44,7 @@ def test_cli_itc_revisao_colecao_referencia_e_exportacao(repositorio, preservar,
         *(['--preservar', 'alns_itc'] if preservar else []))
     assert manifesto.read_bytes() == bytes_antes
     resultado = repositorio / 'outputs/itc/alns' / (
-        'completas/alns_itc' if preservar else 'testes/sanidade/atual')
+        'completas/avaliacao_final/alns_itc' if preservar else 'testes/sanidade/atual')
     monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
     registros = listar_registros(resultado)
     assert len(registros) == 1 and not registros[0].exists()

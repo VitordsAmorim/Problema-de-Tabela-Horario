@@ -23,7 +23,10 @@ from tests.conftest import INSTANCIA_TOY, RAIZ
 def payload():
     path = RAIZ / "tests/fixtures/regressao_toy_740/referencia.json"
     registro = json.loads(path.read_bytes())
-    registro["instancia"] = str(RAIZ / "outputs/ufes/alns/completas/irace_final_vix_01/fontes/data/instances/toy_UFES.ctt")
+    registro["instancia"] = str(
+        RAIZ / "outputs/ufes/alns/completas/sintonia/irace_final_vix_01"
+        / "fontes/data/instances/toy_UFES.ctt"
+    )
     registro["construcao"]["modelo_sha256"] = assinatura_modelo()
     return registro
 
@@ -263,7 +266,7 @@ def test_estudo_classifica_registros_realmente_salvos(tmp_path, payload, monkeyp
     _salvar(pasta / "outputs/execucoes", payload)
     final = estudo.finalizar_estudo(pasta, motivo="interrupção" if faltante else None)
     classe = "parciais" if faltante else "completas"
-    assert final == tmp_path / "outputs/ufes/alns" / classe / "controle"
+    assert final == tmp_path / "outputs/ufes/alns" / classe / "avaliacao_final/controle"
     assert not pasta.exists()
     assert (final / "outputs/execucoes/registros.jsonl.gz").is_file()
     estado = json.loads((final / "estado.json").read_bytes())

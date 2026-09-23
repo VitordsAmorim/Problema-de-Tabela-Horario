@@ -68,7 +68,8 @@ def test_fecha_campanha_movida_sem_colidir_problema_algoritmo(campanha):
     antiga.rename(nova)
     pacote, resumo = fechar_campanha(antiga, raiz=raiz)
     assert pacote.name == "ufes__alns__toy_fechamento.zip"
-    assert resumo.parent.name == "ufes__alns__toy_fechamento"
+    assert resumo is None
+    assert not (raiz / "outputs/results").exists()
     assert conferir_pacote(pacote)["rodadas"] == 1
 
 
@@ -91,14 +92,14 @@ def piloto(campanha):
     return raiz, pasta, path
 
 
-def test_piloto_fecha_sem_modificar_registros_e_publica_origem(piloto):
+def test_piloto_fecha_sem_modificar_registros_ou_publicar(piloto):
     raiz, pasta, path = piloto
     original = path.read_bytes()
     pacote, resumo = fechar_campanha(pasta, raiz=raiz)
     assert conferir_pacote(pacote)["tipo"] == "piloto"
     assert path.read_bytes() == original
-    assert resumo.with_name("origem.json").is_file()
-    assert (raiz / "outputs/results/indice_acervo.json").is_file()
+    assert resumo is None
+    assert not (raiz / "outputs/results").exists()
 
 
 def test_piloto_interrompido_nao_e_confundido_com_concluido(piloto):
@@ -108,7 +109,9 @@ def test_piloto_interrompido_nao_e_confundido_com_concluido(piloto):
         fechar_campanha(pasta, raiz=raiz)
     pacote, resumo = fechar_campanha(pasta, raiz=raiz, interrompida="worker interrompido")
     assert conferir_pacote(pacote)["estado"] == "interrompida"
-    assert "ausente" in resumo.read_text(encoding="utf-8-sig")
+    with ZipFile(pacote) as arquivo:
+        assert "ausente" in arquivo.read("_acervo/resumo.csv").decode("utf-8-sig")
+    assert resumo is None
 
 
 def test_piloto_com_worker_ativo_nao_pode_ser_arquivado(piloto):
@@ -137,11 +140,12 @@ def test_toy_fecha_confere_move_e_repetir_nao_duplica(campanha):
         assert z.read("outputs/execucoes/toy_UFES/teste.json") == original
         assert "fontes.zip" in z.namelist()
         assert not any(n.startswith("fontes/") for n in z.namelist())
-        assert "resumo.csv" not in z.namelist()  # resumo de acesso rápido tem um local
-    assert "fo_media" in resumo.read_text(encoding="utf-8-sig")
-    antes = (sha256_arquivo(pacote), sha256_arquivo(resumo))
+        assert "_acervo/resumo.csv" in z.namelist()
+        assert "fo_media" in z.read("_acervo/resumo.csv").decode("utf-8-sig")
+    assert resumo is None
+    antes = sha256_arquivo(pacote)
     assert fechar_campanha(pasta, mover_originais=True, raiz=raiz) == (pacote, resumo)
-    assert antes == (sha256_arquivo(pacote), sha256_arquivo(resumo))
+    assert antes == sha256_arquivo(pacote)
     assert len(list((raiz / "outputs/arquivo").glob("*.zip"))) == 1
 
 
@@ -188,15 +192,18 @@ def test_campanha_alterada_apos_fechamento_nao_sobrescreve(campanha):
     assert sha256_arquivo(pacote) == sha
 
 
-def test_recupera_resumo_ausente_sem_recriar_pacote(campanha):
+def test_repeticao_preserva_resumo_embutido_sem_publicacao(campanha):
     raiz, pasta = campanha
     pacote, resumo = fechar_campanha(pasta, raiz=raiz)
     sha = sha256_arquivo(pacote)
-    dados = resumo.read_bytes()
-    resumo.rename(resumo.with_suffix(".backup"))
+    with ZipFile(pacote) as arquivo:
+        dados = arquivo.read("_acervo/resumo.csv")
     fechar_campanha(pasta, raiz=raiz)
-    assert resumo.read_bytes() == dados
+    with ZipFile(pacote) as arquivo:
+        assert arquivo.read("_acervo/resumo.csv") == dados
     assert sha256_arquivo(pacote) == sha
+    assert resumo is None
+    assert not (raiz / "outputs/results").exists()
 
 
 def test_fecha_colecao_consolidada_reavaliando_fontes_congeladas(campanha):
@@ -206,14 +213,16 @@ def test_fecha_colecao_consolidada_reavaliando_fontes_congeladas(campanha):
     assert json.loads(ponteiro)["tipo"] == "referencia_execucao"
     assert len(validar(pasta)) == 1
     pacote, resumo = fechar_campanha(pasta, raiz=raiz)
-    original = resumo.read_bytes()
+    with ZipFile(pacote) as arquivo:
+        original = arquivo.read("_acervo/resumo.csv")
     with ZipFile(pacote) as arquivo:
         assert arquivo.read("outputs/execucoes/toy_UFES/teste.json") == ponteiro
         assert "outputs/execucoes/registros.jsonl.gz" in arquivo.namelist()
         assert arquivo.read("_acervo/resumo.csv") == original
-    resumo.unlink()
     fechar_campanha(pasta, raiz=raiz)
-    assert resumo.read_bytes() == original
+    with ZipFile(pacote) as arquivo:
+        assert arquivo.read("_acervo/resumo.csv") == original
+    assert resumo is None
 
 
 def test_pacote_adulterado_e_recusado(campanha):

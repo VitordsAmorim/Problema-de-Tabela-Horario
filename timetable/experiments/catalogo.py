@@ -28,6 +28,10 @@ ALGORITMOS = {
     "itc2007_cbctt": {"alns", "brkga", "construtivo"},
 }
 FINALIDADES_TESTE = {"sanidade", "desempenho", "diagnostico"}
+FINALIDADES_CAMPANHA = {
+    "avaliacao_final", "construcao", "desempenho", "diagnostico", "piloto",
+    "sensibilidade", "sintonia",
+}
 MIGRACOES = (
     ("outputs/campanhas/irace_final_vix_01",
      "outputs/completas/ufes/alns/irace_final_vix_01"),
@@ -80,6 +84,12 @@ def caminho_grupo(raiz: Path, problema: str, algoritmo: str) -> Path:
     return Path(raiz).resolve() / "outputs" / pasta_problema(problema) / metodo
 
 
+def pasta_finalidade(finalidade: str) -> str:
+    if finalidade not in FINALIDADES_CAMPANHA:
+        raise ValueError(f"Finalidade de campanha não prevista: {finalidade}")
+    return "pilotos" if finalidade == "piloto" else finalidade
+
+
 def _ler(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -100,7 +110,14 @@ def _gravar(path: Path, dados: Any) -> None:
             temporario.unlink(missing_ok=True)
             raise
     try:
-        temporario.replace(path)
+        for tentativa in range(11):
+            try:
+                temporario.replace(path)
+                break
+            except OSError as exc:
+                if getattr(exc, "winerror", None) not in {5, 32, 33} or tentativa == 10:
+                    raise
+                time.sleep(0.5)
     finally:
         temporario.unlink(missing_ok=True)
 
@@ -161,6 +178,12 @@ def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
         return raiz.joinpath("outputs", pasta_problema(partes[2]), "iniciais", *partes[3:])
     if len(partes) >= 4 and partes[:2] == ("outputs", "testes"):
         return caminho_grupo(raiz, partes[2], partes[3]).joinpath("testes", *partes[4:])
+    if (len(partes) >= 6 and partes[0] == "outputs"
+            and partes[1] in ALGORITMOS and partes[3] in CLASSES
+            and partes[4] in {pasta_finalidade(f) for f in FINALIDADES_CAMPANHA}):
+        algoritmo = "construtivo" if partes[2] == "iniciais" else partes[2]
+        encontrada = resolver_campanha(raiz, partes[5], problema=partes[1], algoritmo=algoritmo)
+        return encontrada.joinpath(*partes[6:])
     if (len(partes) >= 5 and partes[0] == "outputs"
             and partes[1] in ALGORITMOS and partes[3] in CLASSES):
         algoritmo = "construtivo" if partes[2] == "iniciais" else partes[2]
@@ -170,18 +193,23 @@ def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
 
 
 def resolver_campanha(
-    raiz: Path, nome: str, *, problema: str = "ufes", algoritmo: str = "alns"
+    raiz: Path, nome: str, *, problema: str = "ufes", algoritmo: str = "alns",
+    finalidade: str = "avaliacao_final",
 ) -> Path:
     validar_grupo(problema, algoritmo)
     nome = _nome(nome)
     raiz = Path(raiz).resolve()
-    candidatos = [caminho_grupo(raiz, problema, algoritmo) / c / nome for c in CLASSES]
+    grupo = caminho_grupo(raiz, problema, algoritmo)
+    candidatos = [p for classe in CLASSES for p in (grupo / classe).glob(f"*/{nome}")]
+    candidatos += [p for c in CLASSES for p in [grupo / c / nome]
+                   if (p / "catalogo.json").is_file() or (p / "manifesto.json").is_file()]
     candidatos += [raiz / "outputs" / c / problema / algoritmo / nome for c in CLASSES]
     candidatos.append(raiz / "outputs/campanhas" / nome)
     presentes = [p for p in candidatos if p.exists()]
     if len(presentes) > 1:
         raise ValueError(f"Campanha duplicada entre áreas: {nome}")
-    return presentes[0] if presentes else candidatos[2]
+    return (presentes[0] if presentes else
+            grupo / "em_andamento" / pasta_finalidade(finalidade) / nome)
 
 
 def registrar_campanha(
@@ -191,7 +219,7 @@ def registrar_campanha(
     """Congela a matriz esperada antes da execução, sem inferir dez repetições."""
     pasta = Path(pasta)
     validar_grupo(problema, algoritmo)
-    _nome(finalidade)
+    pasta_finalidade(finalidade)
     ids = [t.get("id") for t in tarefas]
     if not ids or any(not isinstance(i, str) or not i for i in ids) or len(set(ids)) != len(ids):
         raise ValueError("O plano exige tarefas não vazias com IDs únicos.")
@@ -219,7 +247,8 @@ def registrar_campanha(
 def iniciar_campanha(raiz: Path, nome: str, **protocolo: Any) -> Path:
     problema = protocolo.get("problema", "ufes")
     algoritmo = protocolo.get("algoritmo", "alns")
-    pasta = resolver_campanha(raiz, nome, problema=problema, algoritmo=algoritmo)
+    pasta = resolver_campanha(raiz, nome, problema=problema, algoritmo=algoritmo,
+                             finalidade=protocolo.get("finalidade", "avaliacao_final"))
     if pasta.exists():
         raise FileExistsError(f"Campanha já existe: {pasta}")
     pasta.mkdir(parents=True, exist_ok=False)
@@ -279,16 +308,18 @@ def _mudar_area(raiz: Path, pasta: Path, area: str) -> Path:
     dados = _ler(pasta / "catalogo.json")
     validar_grupo(dados["problema"], dados["algoritmo"])
     _nome(dados["nome"])
-    permitidas = [
-        caminho_grupo(raiz, dados["problema"], dados["algoritmo"]) / classe / dados["nome"]
-        for classe in CLASSES
-    ] + [
+    grupo = caminho_grupo(raiz, dados["problema"], dados["algoritmo"])
+    finalidade_pasta = (pasta.parent.name if pasta.parent.parent.name in CLASSES else
+                        pasta_finalidade(dados["finalidade"]))
+    permitidas = [grupo / classe / finalidade_pasta / dados["nome"]
+                 for classe in CLASSES] + [grupo / classe / dados["nome"]
+                 for classe in CLASSES] + [
         raiz / "outputs" / classe / dados["problema"] / dados["algoritmo"] / dados["nome"]
         for classe in CLASSES
     ] + [raiz / "outputs/campanhas" / dados["nome"]]
     if pasta not in permitidas:
         raise ValueError(f"Campanha fora da hierarquia gerenciada: {pasta}")
-    destino = caminho_grupo(raiz, dados["problema"], dados["algoritmo"]) / area / dados["nome"]
+    destino = grupo / area / finalidade_pasta / dados["nome"]
     _sem_links(pasta, raiz / "outputs")
     _sem_links(destino, raiz / "outputs")
     if pasta != destino:
@@ -314,9 +345,8 @@ def encerrar_campanha(
     if not mover:
         return Path(pasta)
     raiz = Path(raiz).resolve()
-    with _travar_indice(raiz / "outputs"):
+    with _travar_catalogo(raiz / "outputs"):
         destino = _mudar_area(raiz, pasta, "completas" if resumo["completa"] else "parciais")
-        _gerar_indice(raiz)
     return destino
 
 
@@ -327,12 +357,11 @@ def reabrir_campanha(raiz: Path, pasta: Path) -> Path:
     if resumo_campanha(pasta)["completa"]:
         raise ValueError("Campanha completa não pode ser reaberta; crie outro protocolo.")
     raiz = Path(raiz).resolve()
-    with _travar_indice(raiz / "outputs"):
+    with _travar_catalogo(raiz / "outputs"):
         destino = _mudar_area(raiz, pasta, "em_andamento")
         estado = _ler(destino / "estado.json")
         estado.update({"estado": "em_andamento", "atualizado_em": _agora()})
         _gravar(destino / "estado.json", estado)
-        _gerar_indice(raiz)
     return destino
 
 
@@ -448,9 +477,12 @@ def cadastrar_legado(pasta: Path, *, motivo: str | None = None) -> dict:
 
 
 @contextmanager
-def _travar_indice(saidas: Path):
-    """Lock do sistema operacional, liberado mesmo quando o processo é encerrado."""
-    with (saidas / ".indice.lock").open("a+b") as arquivo:
+def _travar_catalogo(saidas: Path):
+    """Serializa mudanças no catálogo sem criar artefatos dentro de outputs."""
+    identificador = hashlib.sha256(str(saidas.resolve()).casefold().encode()).hexdigest()
+    diretorio = Path(tempfile.gettempdir()) / "timetable-catalogo-locks"
+    diretorio.mkdir(parents=True, exist_ok=True)
+    with (diretorio / f"{identificador}.lock").open("a+b") as arquivo:
         arquivo.seek(0, os.SEEK_END)
         if arquivo.tell() == 0:
             arquivo.write(b"0")
@@ -478,7 +510,7 @@ def gerar_indice(raiz: Path = RAIZ_PROJETO) -> Path:
     raiz = Path(raiz).resolve()
     saidas = raiz / "outputs"
     saidas.mkdir(parents=True, exist_ok=True)
-    with _travar_indice(saidas):
+    with _travar_catalogo(saidas):
         return _gerar_indice(raiz)
 
 
@@ -486,7 +518,8 @@ def _gerar_indice(raiz: Path) -> Path:
     saidas = raiz / "outputs"
     linhas = []
     for area in CLASSES:
-        arquivos = set(saidas.glob(f"*/*/{area}/*/catalogo.json"))
+        arquivos = set(saidas.glob(f"*/*/{area}/*/*/catalogo.json"))
+        arquivos.update(saidas.glob(f"*/*/{area}/*/catalogo.json"))
         arquivos.update((saidas / area).glob("*/*/*/catalogo.json"))
         for arquivo in sorted(arquivos):
             pasta = arquivo.parent
@@ -494,10 +527,14 @@ def _gerar_indice(raiz: Path) -> Path:
                 continue  # Cadastramento ainda está publicando seu estado inicial.
             dados = _ler(arquivo)
             resumo = resumo_campanha(pasta)
+            finalidade = ("piloto" if pasta.parent.name == "pilotos" else
+                          pasta.parent.name if pasta.parent.name in {
+                              pasta_finalidade(f) for f in FINALIDADES_CAMPANHA
+                          } else dados["finalidade"])
             linhas.append({
                 "campanha_id": dados["id"], "problema": dados["problema"],
                 "algoritmo": dados["algoritmo"], "campanha": dados["nome"],
-                "finalidade": dados["finalidade"], "classe": area,
+                "finalidade": finalidade, "classe": area,
                 "previstas": resumo["previstas"], "concluidas": resumo["concluidas"],
                 "validas": resumo["validas"],
                 "melhor_fo_por_instancia_grupo": json.dumps(resumo["melhor_fo"], sort_keys=True),

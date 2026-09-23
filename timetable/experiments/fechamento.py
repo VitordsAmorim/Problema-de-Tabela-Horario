@@ -278,24 +278,9 @@ def conferir_pacote(path):
     return meta
 
 
-def _resumo_do_pacote(path):
-    """Reconstrói o único CSV externo sem duplicá-lo dentro do arquivo."""
-    with ZipFile(path) as z:
-        if "_acervo/resumo.csv" in z.namelist():
-            return z.read("_acervo/resumo.csv")
-        plano = _plano(json.loads(z.read("manifesto.json")))
-        rodadas = []
-        for nome in sorted(z.namelist()):
-            if nome.startswith("outputs/execucoes/") and nome.endswith(".json"):
-                r = json.loads(z.read(nome))
-                chave = (Path(r["instancia"]).stem, r["run_id"])
-                rodadas.append((Path(nome), r, plano[chave]))
-    return resumo_csv(rodadas)
-
-
 def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
                    interrompida=None, rscript="Rscript"):
-    """Não sobrescreve pacotes; repetir uma operação concluída não cria outra cópia."""
+    """Fecha em ZIP; retorna (pacote, None), sem publicar um resumo externo."""
     raiz = Path(raiz).resolve()
     original = Path(campanha)
     original = original if original.is_absolute() else raiz / original
@@ -317,26 +302,14 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
         validar_grupo(partes[0], "construtivo" if partes[1] == "iniciais" else partes[1])
         nome_acervo = "__".join((partes[0], partes[1], partes[3]))
     pacote = outputs / "arquivo" / f"{nome_acervo}.zip"
-    publicado = outputs / "results" / nome_acervo / "resumo.csv"
     quarentena = raiz / "to_delete/campanhas" / nome_acervo
     if pacote.exists():
         meta = conferir_pacote(pacote)
         if meta["origem"] != str(pasta):
             raise ValueError("Nome de campanha em uso; não sobrescrever.")
-        if not publicado.exists():
-            resumo = _resumo_do_pacote(pacote)
-            if digest(resumo) != meta["resumo_sha256"]:
-                raise ValueError("O resumo não pode ser recuperado com integridade.")
-            publicado.parent.mkdir(parents=True, exist_ok=True)
-            with publicado.open("xb") as fh:
-                fh.write(resumo)
-        if sha256_arquivo(publicado) != meta["resumo_sha256"]:
-            raise ValueError("Resumo publicado foi modificado.")
         if pasta.exists() and inventario(pasta) != meta["originais"]:
             raise ValueError("A campanha mudou depois do fechamento.")
     else:
-        if publicado.exists():
-            raise FileExistsError(f"Resumo já existe: {publicado}")
         antes = inventario(pasta)
         adicional = (pasta / "plano.json").exists() or (
             (pasta / "manifesto.json").exists()
@@ -380,9 +353,6 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
         if pacote.exists():
             raise FileExistsError(pacote)
         temporario.rename(pacote)
-        publicado.parent.mkdir(parents=True, exist_ok=True)
-        with publicado.open("xb") as fh:
-            fh.write(resumo)
     if mover_originais and pasta.exists():
         if quarentena.exists():
             raise FileExistsError(f"Quarentena já existe: {quarentena}")
@@ -394,7 +364,4 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
             raise ValueError("Campanha mudou; originais não serão movidos.")
         quarentena.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(pasta), str(quarentena))
-    from timetable.experiments.acervo import publicar, indexar
-    publicar(pacote, [], raiz=raiz)
-    indexar(raiz=raiz)
-    return pacote, publicado
+    return pacote, None

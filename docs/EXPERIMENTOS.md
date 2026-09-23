@@ -4,8 +4,12 @@ Referência operacional revisada em 19/09/2026. Comandos abaixo são exemplos pa
 na raiz do projeto, depois de definir o protocolo; a leitura deste guia não inicia uma campanha.
 Instalação e conferência da máquina: [Windows](EXECUCAO_WINDOWS.md).
 
-Saídas novas seguem [a hierarquia por estado/problema/algoritmo](../outputs/README.md).
-Uma campanha começa em `outputs/ufes/alns/em_andamento/NOME` e, ao encerrar, vai para
+Para coordenar a sintonia ALNS UFES e ITC na segunda máquina, consultar o
+[plano de etapas, estimativas e automação](PLANO_SINTONIA_UFES_ITC.md).
+O plano distingue os executores existentes das adaptações ainda necessárias no ITC.
+
+Saídas novas seguem [a hierarquia por problema/método/estado/finalidade](../outputs/README.md).
+Uma sintonia começa em `outputs/ufes/alns/em_andamento/sintonia/NOME` e, ao encerrar, vai para
 `completas` ou `parciais`, conforme a matriz planejada. Para localizar seu caminho atual:
 `python scripts/manutencao/organizar_outputs.py --localizar NOME`.
 Os leitores de produção resolvem caminhos anteriores; fontes e manifestos congelados
@@ -109,7 +113,7 @@ $env:PYTHONUTF8 = "1"
 $nomePiloto = "piloto_$(Get-Date -Format yyyyMMdd_HHmmss)"
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --nome $nomePiloto --configs 12 --sementes 5 --parallel 4 --preparar
 if ($LASTEXITCODE -ne 0) { throw "Falha na preparação do piloto." }
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar "outputs/ufes/alns/em_andamento/$nomePiloto"
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar "outputs/ufes/alns/em_andamento/sensibilidade/$nomePiloto"
 if ($LASTEXITCODE -ne 0) { throw "Piloto incompleto; conferir os logs." }
 $pastaPiloto = .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.py --localizar $nomePiloto
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir $pastaPiloto
@@ -144,7 +148,7 @@ Após concluir uma rodada nova compatível com o código atual, preparar o plano
 $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
 $env:TT_RSCRIPT = "C:\Program Files\R\R-4.6.1\bin\Rscript.exe"
-$rodada = "outputs/ufes/alns/completas/NOME_DA_CAMPANHA/rodada_01"
+$rodada = "outputs/ufes/alns/completas/sintonia/NOME_DA_CAMPANHA/rodada_01"
 .\.venv\Scripts\python.exe tuning/irace/bin/reavaliar_elites.py --preparar `
     --rodada $rodada --nome reavaliacao_elites_15 --sementes 15 --parallel 4
 ```
@@ -361,7 +365,7 @@ Não é requisito para sintonizar o portfólio completo. Se esse estudo for apro
 criar um plano novo com o ambiente atual e as iniciais compatíveis.
 
 ```powershell
-$saida = "outputs/ufes/alns/em_andamento/fatorial_treino_novo"
+$saida = "outputs/ufes/alns/em_andamento/sensibilidade/fatorial_treino_novo"
 .\.venv\Scripts\python.exe scripts/experimentos/sensibilidade_operadores.py --modo triagem --iters 740 `
     --seeds 42 43 44 45 46 --processos 4 --saida $saida --somente-planejar
 # Executar somente depois de revisar o manifesto preparado:

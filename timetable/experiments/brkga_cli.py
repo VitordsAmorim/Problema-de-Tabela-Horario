@@ -47,6 +47,8 @@ def main(problema: str, argv: list[str]) -> None:
     ap.add_argument('--tempo-max-s', type=float)
     ap.add_argument('--criterio-parada', choices=['tempo', 'geracoes'])
     ap.add_argument('--preservar')
+    ap.add_argument('--finalidade', choices=['piloto', 'avaliacao_final'], default='piloto',
+                    help='Classificação da campanha preservada; padrão piloto.')
     ap.add_argument('--perfil-saida', choices=['compacto', 'diagnostico'], default='compacto')
     ap.add_argument('--excel', action='store_true',
                     help='Exporta a melhor solução UFES factível na campanha ou teste.')
@@ -93,7 +95,7 @@ def main(problema: str, argv: list[str]) -> None:
                               'pythonhashseed': os.environ.get('PYTHONHASHSEED')}}
     tarefas = [{'id': instancia.stem, 'instancia': instancia.stem, 'seed_brkga': args.seed}]
     area = (area_preservada(raiz_dados(), args.preservar, problema=pasta_problema,
-                           algoritmo='brkga', finalidade='avaliacao_final', tarefas=tarefas)
+                           algoritmo='brkga', finalidade=args.finalidade, tarefas=tarefas)
             if args.preservar else area_teste(raiz_dados(), 'brkga', problema=pasta_problema,
                                              algoritmo='brkga', finalidade='sanidade'))
     arquivo_excel = None

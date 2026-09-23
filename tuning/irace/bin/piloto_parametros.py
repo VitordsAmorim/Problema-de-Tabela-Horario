@@ -32,7 +32,7 @@ from timetable.experiments.protocolo_irace import (
 )
 from timetable.experiments.armazenamento import area_teste, caminho_teste, nome_seguro
 from timetable.experiments.catalogo import (
-    caminho_output, encerrar_campanha, gerar_indice, reabrir_campanha,
+    caminho_output, encerrar_campanha, reabrir_campanha,
     registrar_campanha, registrar_tarefa, resolver_campanha,
 )
 from timetable.experiments.revisoes import (
@@ -141,14 +141,13 @@ def preparar(
     plano["dependencias"] = freeze.splitlines()
     escrever_json(destino / "plano.json", plano, exclusivo=True)
     (destino / "plano.sha256").write_text(sha256_arquivo(destino / "plano.json"))
-    if destino.parent == raiz_dados() / "outputs/ufes/alns/em_andamento":
+    if destino.parent.parent == raiz_dados() / "outputs/ufes/alns/em_andamento":
         registrar_campanha(
             destino, finalidade=getattr(args, "finalidade", "sensibilidade"),
             tarefas=[{"id": tarefa_id(t), "grupo": t["config"], **t}
                      for t in plano["tarefas"]],
             metadados={"tipo": "piloto", "plano_sha256": sha256_arquivo(destino / "plano.json")},
         )
-        gerar_indice(raiz_dados())
     print(f"Preparado: {destino}\nAvaliações: {len(plano['tarefas'])}", flush=True)
     return destino
 
@@ -430,13 +429,15 @@ def main() -> int:
     if args.nome and args.saida:
         ap.error("Use --nome ou --saida, não ambos.")
     if args.nome:
-        args.saida = resolver_campanha(raiz_dados(), nome_seguro(args.nome))
+        args.saida = resolver_campanha(raiz_dados(), nome_seguro(args.nome),
+                                      finalidade=getattr(args, "finalidade", "sensibilidade"))
         if args.saida.exists():
             ap.error("Campanha já existe; use --executar ou outro nome.")
     if not args.saida and not args.teste:
         ap.error("Informe --nome/--saida para preservar ou --teste para substituir.")
-    if args.saida and args.saida.resolve().parent != raiz_dados() / "outputs/ufes/alns/em_andamento":
-        ap.error("--saida deve usar outputs/ufes/alns/em_andamento/NOME; prefira --nome.")
+    if (args.saida and args.saida.resolve().parent.parent !=
+            raiz_dados() / "outputs/ufes/alns/em_andamento"):
+        ap.error("--saida deve usar outputs/ufes/alns/em_andamento/FINALIDADE/NOME.")
     if min(args.configs, args.sementes, args.parallel) < 1 or args.configs < 2:
         ap.error("Use pelo menos duas configurações; sementes e processos positivos.")
     if len(set(args.instancias)) != len(args.instancias):

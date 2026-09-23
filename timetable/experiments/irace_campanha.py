@@ -227,7 +227,8 @@ def _acompanhar_rodada(destino: Path, rodada: Path, numero: int, gerenciada: boo
 
 def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
     gerenciada = destino is None
-    destino = destino or resolver_campanha(raiz_dados(), nome_seguro(args.campanha))
+    destino = destino or resolver_campanha(raiz_dados(), nome_seguro(args.campanha),
+                                          finalidade="sintonia")
     if (destino / "em_uso.lock").exists():
         raise ValueError("Campanha em uso. Se o processo morreu, reconheça a interrupção "
                          "com --encerrar-parcial MOTIVO antes de retomar.")
@@ -451,7 +452,8 @@ def main() -> int:
         if args.encerrar_parcial:
             if not args.campanha or args.teste or args.recuperar or args.preparar:
                 p.error("--encerrar-parcial exige --campanha e nenhum modo de execução.")
-            destino = resolver_campanha(raiz_dados(), nome_seguro(args.campanha))
+            destino = resolver_campanha(raiz_dados(), nome_seguro(args.campanha),
+                                       finalidade="sintonia")
             reconhecer_interrupcao(destino, args.encerrar_parcial)
             destino = encerrar_campanha(raiz_dados(), destino, motivo=args.encerrar_parcial)
             print(f"Campanha encerrada: {destino}")

@@ -1,6 +1,6 @@
 # Resultados e áreas de execução
 
-A organização distingue problema, algoritmo, propósito e conclusão do protocolo.
+A organização distingue problema, algoritmo, conclusão e finalidade do protocolo.
 As pastas são criadas sob demanda. O [CPLEX UFES](../docs/CPLEX_UFES.md) usa
 a mesma coleção SQLite, com status, limites e gaps próprios.
 O ITC usa `itc/iniciais/`, `itc/alns/` e `itc/brkga/`; consulte o
@@ -8,13 +8,13 @@ O ITC usa `itc/iniciais/`, `itc/alns/` e `itc/brkga/`; consulte o
 
 ```text
 outputs/
-  indice.csv
+  indice.csv  # opcional; gerado apenas sob demanda
   ufes/
-    iniciais/<conjunto>/construtivos/
+    iniciais/<conjunto>/construtivos/  # conjunto compartilhado
     alns/
-      completas/<campanha>/
-      parciais/<campanha>/
-      em_andamento/<campanha>/
+      completas/<finalidade>/<campanha>/
+      parciais/<finalidade>/<campanha>/
+      em_andamento/<finalidade>/<campanha>/
       testes/<finalidade>/{atual,falha,em_execucao}/
     brkga/   # mesmas áreas; motor clássico
     cplex/   # mesmas áreas; MILP opcional UFES
@@ -26,10 +26,15 @@ outputs/
 
 Pastas dos problemas: `ufes` e `itc`; o identificador técnico `itc2007_cbctt` continua
 aceito, sem alterar metadados científicos. Algoritmos previstos: UFES com ALNS, BRKGA e
-CPLEX; ITC com ALNS e BRKGA. Construções isoladas ficam em `iniciais/<estado>/<campanha>`;
+CPLEX; ITC com ALNS e BRKGA. Construções isoladas ficam em
+`iniciais/<estado>/construcao/<campanha>`;
 seus testes ficam em `iniciais/testes/<finalidade>`. Iniciais compartilhadas ficam no
 nível do problema. Novas campanhas guardam somente referências com hash às iniciais;
 as cópias de campanhas históricas permanecem legíveis.
+Campanhas usam `sintonia`, `sensibilidade`, `desempenho`, `diagnostico`,
+`construcao`, `pilotos` ou `avaliacao_final` como finalidade. As 11 execuções BRKGA
+de 22/09/2026 foram classificadas como pilotos no inventário, sem editar seus
+catálogos congelados.
 Testes têm somente três finalidades: `sanidade`, `desempenho` e `diagnostico`.
 Um novo rótulo de teste não cria outra coleção permanente.
 
@@ -37,7 +42,7 @@ Um novo rótulo de teste não cria outra coleção permanente.
 
 | Arquivo | Para que serve |
 |---|---|
-| `indice.csv` | Catálogo regenerável: caminho, propósito, previstas, concluídas, válidas, tamanho. |
+| `indice.csv` | Catálogo opcional, gerado sob demanda: caminho, propósito, previstas, concluídas, válidas, tamanho. |
 | `catalogo.json` | Matriz planejada antes das execuções; não é inferida dos arquivos encontrados. |
 | `estado.json` | Progresso e conclusão; factibilidade é registrada separadamente. |
 | `manifesto.json` / `plano.json` | Código, ambiente, entradas, pesos, sementes e protocolo verificáveis. |
@@ -82,14 +87,22 @@ Em 19/09, a exclusão dos ZIPs de outputs foi autorizada pelo usuário, inclusiv
 `fontes.zip` da VIX. O [inventário da remoção](../docs/REGISTRO_REMOCAO_ZIPS_20260919.json)
 registra os arquivos retirados. Os manifestos antigos não foram reescritos: seu inventário
 é histórico, e o hash de um ZIP ausente não é apresentado como verificado.
-Nenhum commit ou push é feito automaticamente. `arquivo/` e `results/` permanecem
-interfaces de compatibilidade para pacotes ZIP e publicações explicitamente selecionadas,
-não destinos padrão de novas execuções.
+Nenhum commit ou push é feito automaticamente. `arquivo/` permanece disponível para
+fechamento explícito em ZIP. O resumo fica dentro do ZIP em `_acervo/resumo.csv`;
+`results/` só é criado por publicação manual via `scripts/manutencao/acervo.py`.
 
-Para reconstruir o índice: `python scripts/manutencao/organizar_outputs.py --indice`.
+Para gerar o índice sob demanda: `python scripts/manutencao/organizar_outputs.py --indice`.
+Encerrar, reabrir ou migrar campanhas não gera esse arquivo automaticamente.
+O layout vigente desde 22/09/2026 acrescenta a finalidade após o estado. O inventário
+`migracao_finalidades_20260922.json` registrou os movimentos e hashes, mas foi removido
+por decisão do autor após a reorganização; aliases continuam resolvendo os caminhos anteriores.
+Para planejar essa migração em outra cópia, usar
+`python scripts/manutencao/organizar_outputs.py --por-finalidade`; após conferir os
+processos, acrescentar `--executar --processos-conferidos`.
 Em 18/09/2026, a hierarquia passou a problema → método → estado → campanha.
-Os 740 arquivos existentes foram movidos sem alteração de conteúdo, com inventário em
-`migracao_layout_20260918.json`. Caminhos antigos são aceitos pelos leitores do catálogo;
+Os 740 arquivos existentes foram movidos sem alteração de conteúdo. O inventário
+`migracao_layout_20260918.json` foi removido por decisão do autor. Caminhos antigos
+são aceitos pelos leitores do catálogo;
 os registros de 17/09 acima descrevem a organização daquela data.
 Para planejar em outra cópia: `python scripts/manutencao/organizar_outputs.py --por-problema`.
 Após conferir ausência de experimentos ativos, acrescentar `--executar --processos-conferidos`.

@@ -1,0 +1,19 @@
+{
+  "versao": 1,
+  "id": "ufes:alns:piloto_740_4inst_20260919_000406",
+  "nome": "piloto_740_4inst_20260919_000406",
+  "problema": "ufes",
+  "algoritmo": "alns",
+  "finalidade": "sintonia",
+  "tarefas": [
+    {
+      "id": "rodada_01",
+      "rodada": 1,
+      "seed_irace": 6001
+    }
+  ],
+  "metadados": {
+    "cenario": "alns_reativo_740_4inst",
+    "manifesto_sha256": "f3e606c314d90ff99f249f9cc6de64e2fa961662b3ff4ffea28797eaf5c2c357"
+  }
+}

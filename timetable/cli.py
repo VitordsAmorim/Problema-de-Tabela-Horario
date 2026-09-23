@@ -102,7 +102,7 @@ def main(argv=None):
         if len(set(nomes_excel)) != len(nomes_excel):
             parser.error("Instâncias com mesmo nome gerariam o mesmo Excel.")
         for nome in nomes_excel:
-            if (args.dir_excel / f"{nome}.xlsx").exists():
+            if (args.dir_excel / f"ALNS_{nome}.xlsx").exists():
                 parser.error(f"Excel de {nome} já existe; use outra pasta em --dir-excel.")
     if args.solucao_inicial and len(paths) != 1:
         parser.error("--solucao-inicial exige exatamente uma instância.")

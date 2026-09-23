@@ -26,10 +26,10 @@ def main(argv=None):
             meta = conferir_pacote(args.campanha)
             print(f"Pacote íntegro: {meta['rodadas']} rodadas.")
         else:
-            pacote, resumo = fechar_campanha(args.campanha,
-                                             mover_originais=args.mover_originais,
-                                             interrompida=args.interrompida, rscript=args.rscript)
-            print(f"Pacote: {pacote}\nResumo publicado: {resumo}")
+            pacote, _ = fechar_campanha(args.campanha,
+                                        mover_originais=args.mover_originais,
+                                        interrompida=args.interrompida, rscript=args.rscript)
+            print(f"Pacote: {pacote}\nResumo: _acervo/resumo.csv dentro do ZIP")
     except (OSError, ValueError, KeyError, BadZipFile) as exc:
         p.exit(2, f"Fechamento recusado: {exc}\n")
 

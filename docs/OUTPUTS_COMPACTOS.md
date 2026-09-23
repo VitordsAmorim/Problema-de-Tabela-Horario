@@ -1,5 +1,12 @@
 # Contrato dos outputs compactos
 
+Desde 22/09/2026, campanhas gerenciadas usam
+`outputs/<problema>/<metodo>/<estado>/<finalidade>/<campanha>/`.
+Os registros datados abaixo documentam os layouts anteriores; seus caminhos são
+resolvidos por aliases, sem reescrever manifestos e fontes congeladas. A migração
+foi inventariada em `outputs/migracao_finalidades_20260922.json`, retirado após a
+reorganização por decisão do autor. O catálogo e os manifestos permanecem nas campanhas.
+
 ## Formato vigente desde 19/09/2026
 
 Novas campanhas preservadas usam uma revisão commitada do código e das entradas.
@@ -77,7 +84,8 @@ continuam separados das cópias congeladas dentro das campanhas. O identificador
 `itc2007_cbctt` permanece aceito e é armazenado na pasta `itc`, sem converter metadados.
 
 Foram migrados 740 arquivos sem alterar seus bytes, incluindo os três pilotos recentes.
-Inventário: `outputs/migracao_layout_20260918.json`; o inventário de 17/09 foi preservado.
+O inventário de 18/09 (`outputs/migracao_layout_20260918.json`) foi retirado após a
+reorganização; o inventário de 17/09 foi preservado.
 Índice, leitores, fechamento, CLI, pilotos, estudo fatorial e orquestração usam a nova
 hierarquia. Caminhos anteriores são traduzidos pelo catálogo. Slots de teste permanecem
 substituíveis: o inventário atesta seus bytes no momento da migração, não após novos testes.

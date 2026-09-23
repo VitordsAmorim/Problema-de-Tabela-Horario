@@ -25,7 +25,7 @@ do artigo. O gerador pode recriar tabelas e figuras desse snapshot, mas informa 
 modo e não declara nova conferência das fontes científicas removidas.
 
 A análise derivada de `irace_final_vix_01` fica em
-`outputs/ufes/alns/completas/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/`: dois Excel, leitura estatística
+`outputs/ufes/alns/completas/sintonia/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/`: dois Excel, leitura estatística
 resumida e subpasta de evidências. É local e ignorada pelo Git. Contém 23.981 custos
 de treino extraídos dos dez Rdata, 50 elites e duas grades reproduzidas com as
 fontes congeladas. Não há resultados de teste em 2024/1 nesta campanha.
@@ -36,11 +36,11 @@ históricas; igualdade de FO não comprova identidade da solução.
 | Finalidade | Local e retenção |
 |---|---|
 | Testar e depurar | `outputs/<problema>/<algoritmo>/testes/<finalidade>/atual/`; última conclusão e uma falha. |
-| Execução ativa | `outputs/<problema>/<algoritmo>/em_andamento/<nome>/`; plano anterior à execução. |
-| Estudo parcial relevante | `outputs/<problema>/<algoritmo>/parciais/<nome>/`; preservado com propósito/motivo. |
-| Protocolo completo | `outputs/<problema>/<algoritmo>/completas/<nome>/`; matriz cumprida e validada. |
+| Execução ativa | `outputs/<problema>/<algoritmo>/em_andamento/<finalidade>/<nome>/`; plano anterior à execução. |
+| Estudo parcial relevante | `outputs/<problema>/<algoritmo>/parciais/<finalidade>/<nome>/`; preservado com propósito/motivo. |
+| Protocolo completo | `outputs/<problema>/<algoritmo>/completas/<finalidade>/<nome>/`; matriz cumprida e validada. |
 | Experimento fechado | `outputs/arquivo/<nome>.zip`; conteúdo completo verificável e restaurável. |
-| Consulta e publicação | `outputs/results/<nome>/`: resumo, origem com hash do pacote e arquivos explicitamente selecionados. |
+| Publicação manual | `outputs/results/<nome>/`: origem com hash do pacote e arquivos explicitamente selecionados. |
 
 Entradas oficiais ficam em `data/pacotes_instancias/ufes/`; a referência de regressão Toy fica em
 `tests/fixtures/regressao_toy_740/`. As iniciais de produção continuam preservadas.
@@ -57,13 +57,15 @@ iniciais; o fechamento não substitui a reavaliação científica das configura�
 ## Fechar, conferir e restaurar
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/ufes/alns/completas/piloto_atual
-.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/ufes/alns/completas/irace_final_01 `
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/ufes/alns/completas/pilotos/piloto_atual
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/ufes/alns/completas/sintonia/irace_final_01 `
     --rscript "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
 .\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/arquivo/ufes__alns__irace_final_01.zip --conferir
 ```
 
-O fechamento valida o plano e todas as rodadas. Para pilotos, confere fontes,
+O fechamento valida o plano e todas as rodadas. O resumo fica no ZIP em
+`_acervo/resumo.csv`; o fechamento não cria `outputs/results/`.
+Para pilotos, confere fontes,
 iniciais, parâmetros, sementes e orçamento e reavalia as grades com o código
 congelado. Para irace, confere a matriz de corridas, cadeia de retomada e os Rdata
 com R; essa verificação não reexecuta ALNS nem comprova a qualidade das elites.
@@ -124,8 +126,8 @@ o piloto de parâmetros no fechamento científico.
 
 ## Publicar um conjunto pequeno e identificável
 
-O fechamento gera `resumo.csv`, `origem.json` com hash do ZIP e atualiza
-`outputs/results/indice_acervo.json`. Para selecionar um arquivo que já está no pacote:
+O fechamento não publica resultados automaticamente. Para selecionar um arquivo que
+já está no pacote e gerar `origem.json`, use explicitamente:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/manutencao/acervo.py publicar outputs/arquivo/ufes__alns__irace_final_01.zip `
@@ -135,6 +137,7 @@ O fechamento gera `resumo.csv`, `origem.json` com hash do ZIP e atualiza
 
 O caminho precisa existir no ZIP. A publicação preserva esse caminho sob
 `selecionados/`, evitando colisões de nomes. `origem.json` registra os hashes.
+O comando `indexar` cria `outputs/results/indice_acervo.json` sob demanda.
 O índice inclui também ZIPs históricos, distinguindo a verificação do hash externo
 da validação interna oferecida pelo protocolo novo. Não promover automaticamente
 todos os PNGs, planilhas ou JSONs de diagnóstico a resultados publicados.
@@ -168,6 +171,8 @@ orçamento. As iniciais da campanha continuam ligadas ao manifesto
 produção não mudou. A exceção de ignore vale somente para essa pasta e conserva a
 exclusão de caches Python. Todos os arquivos da campanha têm conversão de texto
 desativada no Git para preservar seus hashes. O backup externo continua necessário.
+Desde 22/09/2026, a pasta está em `outputs/ufes/alns/completas/sintonia/irace_final_vix_01/`;
+a exceção do Git acompanha esse destino.
 
 Para copiar uma campanha nova concluída, incluir suas coleções, manifestos e as iniciais
 referenciadas; manter disponível a revisão Git registrada. Não copiar o cache temporário.
@@ -194,7 +199,7 @@ O projeto não elimina evidências científicas automaticamente por idade ou tam
 ## Testes rápidos e iniciais
 
 Construção descartável: `outputs/ufes/iniciais/testes/sanidade/atual/iniciais/<instancia>/melhor.json`.
-Construção citável: `outputs/ufes/iniciais/completas/<nome>/construtivos/<instancia>/melhor.json`.
+Construção citável: `outputs/ufes/iniciais/completas/construcao/<nome>/construtivos/<instancia>/melhor.json`.
 Para gerar uma construção citável individual, usar CLI `--etapa construir --preservar NOME`.
 `--dir-construtivos` é destino explícito e recusa iniciais existentes. A duração da execução
 não determina se o resultado é descartável ou citável.

@@ -56,7 +56,7 @@ def test_campanha_nunca_e_sobrescrita(tmp_path):
         with area_preservada(tmp_path, "irace_01"):
             pass
     final = resolver_campanha(tmp_path, "irace_01")
-    assert final.parent.name == "parciais"
+    assert final.parent.parent.name == "parciais"
     assert (final / "resultado.json").read_bytes() == b"preservado"
 
 

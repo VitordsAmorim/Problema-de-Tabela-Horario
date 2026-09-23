@@ -7,7 +7,7 @@ from timetable.experiments.artefatos import sha256_arquivo
 
 def entrada_controle(raiz: Path, referencia: dict) -> Path:
     candidatos = [raiz / "data/instances/ufes/toy_UFES.ctt",
-                  raiz / "outputs/ufes/alns/completas/irace_final_vix_01"
+                  raiz / "outputs/ufes/alns/completas/sintonia/irace_final_vix_01"
                   / "fontes/data/instances/toy_UFES.ctt"]
     for path in candidatos:
         if path.is_file() and sha256_arquivo(path) == referencia["instancia_sha256"]:

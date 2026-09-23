@@ -18,6 +18,9 @@ $env:PYTHONUTF8 = "1"
 
 Versões verificadas: DOcplex 2.32.264, pacote cplex 22.1.2.1, runtime nativo
 22.1.2.0. Essa diferença entre versão de distribuição e runtime é registrada.
+O registro de ambiente conserva `cplex` e `docplex` como dependências fora do lock
+principal e identifica suas versões e o hash do lock opcional. Uma distribuição fora
+do principal só gera aviso quando sua versão não está coberta pelo lock opcional.
 ALNS/BRKGA continuam executáveis sem essas dependências. A distribuição instalada
 no desenvolvimento é Community e recusou modelos acima de 1.000 variáveis ou
 1.000 restrições, erro 1016. Versão do pacote não identifica licença.
@@ -67,7 +70,7 @@ Uma divergência impede publicar a solução.
 Exemplo com a **entrada histórica correspondente à inicial de produção**:
 
 ```powershell
-$instancia = "outputs/ufes/alns/completas/irace_final_vix_01/fontes/data/instances/toy_UFES.ctt"
+$instancia = "outputs/ufes/alns/completas/sintonia/irace_final_vix_01/fontes/data/instances/toy_UFES.ctt"
 $referencia = "outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json"
 .\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo cplex `
     $instancia --referencia-fixas $referencia --seed-referencia 42 --montar-apenas

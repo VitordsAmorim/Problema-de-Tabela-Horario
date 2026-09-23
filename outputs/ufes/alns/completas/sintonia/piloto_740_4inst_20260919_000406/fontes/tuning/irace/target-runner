@@ -1,0 +1,111 @@
+#!/bin/bash
+# =============================================================================
+# tuning/irace/target-runner
+#
+# Wrapper chamado pelo irace a cada avaliacao. Responsabilidades:
+#   1. localizar a raiz do projeto (o irace roda com cwd = execDir);
+#   2. fixar o que NAO faz parte do espaco de busca (solver, orcamento);
+#   3. repassar os switches gerados pelo irace ao target_runner.py.
+#
+# Contrato irace:
+#   $1 = configuration_id   $2 = instance_id   $3 = seed   $4 = instancia
+#   $5.. = switches dos parametros
+# Saida: uma linha em stdout -> "<custo> <tempo_s>"
+#
+# Variaveis de ambiente (definidas por bin/run_irace.sh):
+#   TT_IRACE_SOLVER      alns_proposto | alns_sbpo     (default: alns_proposto)
+#   TT_IRACE_ITERS       ORCAMENTO por avaliacao, em iteracoes  (default: 200)
+#   TT_IRACE_TEMPO_MAX_S TETO DE SEGURANCA, em s       (default: 2400)
+#
+# ORCAMENTO EM ITERACOES (2026-09-01): o orcamento por avaliacao deixou de ser
+# tempo. Motivo e medicao no cabecalho de target_runner.py. TT_IRACE_TEMPO_MAX_S
+# passou a ser apenas o teto que impede uma configuracao patologica de travar a
+# campanha; se ele cortar, o target_runner avisa em stderr.
+#   TT_IRACE_CONSTRUTIVO construtivo inicial fixo      (default: fo_gulosa_cpp)
+#   TT_PYTHON            interpretador                 (default: python3)
+# =============================================================================
+set -euo pipefail
+
+AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+RAIZ="$(cd "${AQUI}/../.." && pwd)"
+
+SOLVER="${TT_IRACE_SOLVER:-alns_proposto}"
+# ORCAMENTO 200 ITERACOES E TETO 2400 s (decisao de 2026-09-03). Motivo e aritmetica no bloco de orcamento do scenario.txt.
+ITERS="${TT_IRACE_ITERS:-200}"
+TEMPO="${TT_IRACE_TEMPO_MAX_S:-2400}"
+# Mecanismo de selecao FIXADO (decisao de 2026-08-12): nao faz parte do espaco
+# de busca. O irace sintoniza os PARAMETROS do metodo, nao ESCOLHE o metodo.
+# A comparacao entre esquemas de selecao seria uma campanha propria, um cenario
+# por esquema: ADIADA em 2026-08-13 (docs/comparacao_modos_selecao.md).
+# Ver o cabecalho de scenarios/alns_proposto/parameters.txt.
+SELECAO="${TT_IRACE_SELECAO:-selecao_reativa}"
+PY="${TT_PYTHON:-python3}"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# PYTHONHASHSEED FIXADO EM 0 (2026-09-04)
+#
+# Medido em 04/09: a MESMA celula (frio_destroymin, semente 42, VIX_20232, 25
+# iteracoes) devolve FO best 13,0 com PYTHONHASHSEED=0 nas duas repeticoes,
+# 16,0 com 1 e 14,0 com 2. A FO INICIAL e identica nos quatro casos, ou seja o
+# construtivo e deterministico e o ALNS nao e: a trajetoria depende da ordem de
+# iteracao de set/dict, que o Python randomiza por processo.
+#
+# Sem esta variavel, SEMENTE + COMMIT + PARAMETROS + AMBIENTE NAO BASTAM para
+# regenerar um resultado, ao contrario do que o protocolo do projeto declara.
+#
+# NAO melhora o SNR. Isso foi previsto e MEDIDO COMO FALSO em 04/09: com a
+# variavel fixada o sigma_residuo variou +38%, +8%, -20%, +26%, -20% e -10% nas
+# seis celulas, sem reducao sistematica. Reproducibilidade nao e reducao de
+# ruido. A razao de fixar e reprodutibilidade, so.
+#
+# Tem de ser definida ANTES do interpretador arrancar, por isso vai aqui no
+# wrapper e nao dentro do target_runner.py.
+# ─────────────────────────────────────────────────────────────────────────────
+export PYTHONHASHSEED="${PYTHONHASHSEED:-0}"
+
+# Features adaptativas de Kiefer et al. (2017) que a versao-base declara
+# DESLIGADAS e que nao constam do pseudocodigo de referencia. Fixadas aqui em 0
+# (decisao de 2026-08-25), pelo mesmo motivo do mecanismo de selecao: o irace
+# sintoniza os PARAMETROS de um algoritmo fixo, nao decide QUAL algoritmo.
+# Sairam do parameters.txt junto com destroy_pct_inicial, destroy_delta e
+# penalidade_alpha. Reativar aqui exige reativa-las tambem no pseudocodigo.
+# Os dois switches sao passados DEPOIS de "$@" de proposito: o target_runner.py
+# usa parse_known_args, e um switch desconhecido pelo argparse antes do bloco de
+# posicionais (config_id, instance_id, seed, instancia) faz o parser jogar o
+# primeiro posicional em extras ("token inesperado (esperava --switch)").
+# Vindo depois, os posicionais ficam contiguos e a fixacao ainda tem a ultima
+# palavra sobre qualquer valor que o irace envie.
+DESTROY_LIMIT_DECRESCENTE=0
+PENALIDADE_ADAPTATIVA=0
+
+# B e delta sao repassados sem sobreposicao final desde 10/09/2026.
+# Historico: parametros da selecao reativa fixados em 2026-09-01
+# (sairam do parameters.txt no mesmo dia). Nao operam no orcamento desta
+# campanha: com 16 operadores de destruicao, B = 100 da ~6 amostras por
+# operador por segmento, mas so 1 recalculo em 100 iteracoes. Justificativa
+# completa em scenarios/alns_proposto/parameters.txt.
+
+# Modo da temperatura inicial, FIXADO em "auto" em 2026-09-01 (saiu do
+# parameters.txt no mesmo dia). O modo "fixo" e estruturalmente incapaz de
+# atender o conjunto de treino: VIX_20232 tem FO ~15 e ALG_20232 tem FO ~1400,
+# e nenhum valor literal de T0 serve as duas. Ver parameters.txt, secao
+# "Criterio de aceitacao".
+TEMP_MODO="${TT_IRACE_TEMPERATURA_MODO:-auto}"
+
+# O irace executa este wrapper com cwd = execDir da campanha, e o `cd` abaixo
+# troca isso pela raiz do projeto (os caminhos das instancias sao relativos a
+# raiz). Guarda o execDir antes, para que o target_runner.py grave o
+# avisos_orcamento.log ao lado do irace.Rdata daquela corrida, e nao na raiz.
+export TT_IRACE_EXECDIR="${TT_IRACE_EXECDIR:-$PWD}"
+
+cd "${RAIZ}"
+
+exec "${PY}" "${AQUI}/target_runner.py" \
+    --solver "${SOLVER}" \
+    --iters "${ITERS}" \
+    --tempo-max-s "${TEMPO}" \
+    --selecao-operador "${SELECAO}" \
+    "$@" \
+    --destroy-limit-decrescente "${DESTROY_LIMIT_DECRESCENTE}" \
+    --penalidade-adaptativa "${PENALIDADE_ADAPTATIVA}" \
+    --temperatura-inicial-modo "${TEMP_MODO}"

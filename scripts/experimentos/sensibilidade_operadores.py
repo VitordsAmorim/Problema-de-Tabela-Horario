@@ -36,7 +36,7 @@ from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.experiments.campanha import execucao_campanha
 from timetable.experiments.armazenamento import area_teste, caminho_teste
 from timetable.experiments.catalogo import (
-    CLASSES, caminho_output, encerrar_campanha, gerar_indice,
+    CLASSES, caminho_output, encerrar_campanha,
     registrar_campanha, registrar_tarefa, resolver_campanha,
 )
 from timetable.experiments.fatorial import resumir_fatorial
@@ -289,9 +289,6 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
         ], metadados={"modo": args.modo, "manifesto_sha256": sha256_arquivo(
             destino / "manifesto.json")},
     )
-    raiz = raiz_area(destino)
-    if raiz:
-        gerar_indice(raiz)
     print(f"Campanha: {len(tarefas)} rodadas; {iters} iterações; sementes {sementes}.\n"
           f"Revisão e referências das iniciais registradas em {destino}", flush=True)
     return destino
@@ -355,14 +352,16 @@ def main(argv=None):
         if args.nome and args.saida:
             p.error("Use --nome ou --saida, não ambos.")
         if args.nome:
-            args.saida = resolver_campanha(raiz_dados(), args.nome)
+            args.saida = resolver_campanha(raiz_dados(), args.nome,
+                                          finalidade="sensibilidade")
             if args.saida.exists():
                 p.error("Campanha já existe; escolha outro nome.")
         if not args.saida and args.modo != "verificacao":
             p.error("Triagem e definitiva exigem --nome ou --saida para preservar o estudo.")
         if args.saida and args.saida.resolve().is_relative_to(raiz_dados() / "outputs"):
-            if args.saida.resolve().parent != raiz_dados() / "outputs/ufes/alns/em_andamento":
-                p.error("Use --nome ou --saida outputs/ufes/alns/em_andamento/NOME.")
+            if (args.saida.resolve().parent.parent !=
+                    raiz_dados() / "outputs/ufes/alns/em_andamento"):
+                p.error("Use --nome ou --saida em_andamento/sensibilidade/NOME.")
         if not args.saida:
             if args.somente_planejar or args.fechar:
                 p.error("Planejamento ou fechamento requer um destino preservado explícito.")
@@ -393,8 +392,8 @@ def preparar_e_executar(args, config, instancias, sementes, iters):
     destino = caminho_output(destino, raiz=raiz_dados())
     if retorno == 0 and args.fechar:
         from timetable.experiments.fechamento import fechar_campanha
-        pacote, resumo = fechar_campanha(destino, mover_originais=True)
-        print(f"Pacote: {pacote}\nResumo publicado: {resumo}")
+        pacote, _ = fechar_campanha(destino, mover_originais=True)
+        print(f"Pacote: {pacote}\nResumo: _acervo/resumo.csv dentro do ZIP")
     return retorno
 
 

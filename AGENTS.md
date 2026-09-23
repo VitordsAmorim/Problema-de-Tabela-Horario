@@ -160,7 +160,10 @@ Construções isoladas usam `iniciais` no lugar do método; conjuntos compartilh
 ficam em `outputs/<problema>/iniciais/<conjunto>/`. As exceções Git de produção e
 VIX acompanham os novos caminhos. Os caminhos citados nos registros datados acima
 permanecem históricos; não reescrever manifestos, fontes ou inventários anteriores.
-Consultar `outputs/migracao_layout_20260918.json`. Manter aliases de leitura antigos.
+O inventário de 18/09 foi consultado na reorganização original. Manter aliases de leitura antigos.
+Atualização de 22/09/2026: por decisão do autor, os inventários de migração de 18/09 e
+22/09 foram removidos. O de 17/09 permanece. O índice de campanhas é opcional e só deve
+ser gerado sob demanda; fechamento de pacotes não publica automaticamente em `results/`.
 Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.
 Usar `.venv` na raiz. Para testes genéricos, usar `scripts/manutencao/teste_rapido.py` e `{saida}`.
 

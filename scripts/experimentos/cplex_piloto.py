@@ -81,7 +81,7 @@ def main():
         args.seeds = args.seeds[:1]  # Montagem determinística não depende de semente.
     if len(set(args.seeds)) != len(args.seeds) or len(set(args.instancias)) != len(args.instancias):
         ap.error('Sementes e instâncias não podem se repetir')
-    base = RAIZ / 'outputs/ufes/alns/completas/irace_final_vix_01/fontes/data/instances'
+    base = RAIZ / 'outputs/ufes/alns/completas/sintonia/irace_final_vix_01/fontes/data/instances'
     refs = RAIZ / 'outputs/ufes/iniciais/iniciais_producao_20260909/construtivos'
     entradas = []
     permitidas = {'toy_UFES', 'ALG_20232', 'ALG_20241', 'VIX_20232', 'VIX_20241'}

@@ -59,7 +59,7 @@ def test_preparacao_usa_cenario_e_quatro_instancias_do_racing(
         f"data/instances/ufes/{i}" for i in instancias * 6)
     monkeypatch.setattr(mod.subprocess, "run", lambda *a, **kw: SimpleNamespace(
         stdout="\n".join(linhas)))
-    monkeypatch.setattr(mod.piloto, "resolver_campanha", lambda *a: tmp_path / "nova")
+    monkeypatch.setattr(mod.piloto, "resolver_campanha", lambda *a, **kw: tmp_path / "nova")
     capturado = {}
 
     def preparar(opcoes, **kwargs):

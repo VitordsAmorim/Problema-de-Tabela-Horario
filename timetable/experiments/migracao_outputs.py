@@ -4,7 +4,7 @@ from pathlib import Path
 
 from timetable.experiments.catalogo import (
     ALGORITMOS, CLASSES, _agora, _gravar, _ler, _mover, _nome, _sem_links,
-    caminho_grupo, gerar_indice, inventario, pasta_problema,
+    caminho_grupo, inventario, pasta_problema,
 )
 
 REGISTRO = "outputs/migracao_layout_20260918.json"
@@ -59,6 +59,8 @@ def executar(raiz: Path, plano: dict | None = None) -> dict:
     """Exige ausência de processos; valida todas as origens antes do primeiro movimento."""
     raiz = Path(raiz).resolve()
     plano = plano if plano is not None else planejar(raiz)
+    if not plano["movimentos"]:
+        raise ValueError("Nenhuma campanha antiga a migrar; inventário não será recriado.")
     for item in plano["movimentos"]:
         origem, destino = raiz / item["origem"], raiz / item["destino"]
         if destino != _destino(raiz, item["origem"]):
@@ -88,5 +90,4 @@ def executar(raiz: Path, plano: dict | None = None) -> dict:
         _gravar(raiz / REGISTRO, plano)
     plano["concluido_em"] = plano.get("concluido_em") or _agora()
     _gravar(raiz / REGISTRO, plano)
-    gerar_indice(raiz)
     return plano

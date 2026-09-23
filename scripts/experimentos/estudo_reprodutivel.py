@@ -207,7 +207,9 @@ def main():
         ap.error("workers e iters devem ser positivos.")
     if len(set(args.seeds)) != len(args.seeds) or len(set(args.iters)) != len(args.iters):
         ap.error("Sementes e orçamentos não podem conter duplicatas.")
-    destino = (resolver_campanha(raiz_dados(), args.nome) if args.nome else args.saida.resolve())
+    finalidade = "desempenho" if args.modo == "perfil" else "sensibilidade"
+    destino = (resolver_campanha(raiz_dados(), args.nome, finalidade=finalidade)
+               if args.nome else args.saida.resolve())
     destino.mkdir(parents=True, exist_ok=False)
     try:
         with execucao_campanha(destino):
@@ -219,8 +221,8 @@ def main():
     destino = finalizar_estudo(destino)
     if args.fechar:
         from timetable.experiments.fechamento import fechar_campanha
-        pacote, resumo = fechar_campanha(destino, mover_originais=True)
-        print(f"Pacote: {pacote}\nResumo publicado: {resumo}")
+        pacote, _ = fechar_campanha(destino, mover_originais=True)
+        print(f"Pacote: {pacote}\nResumo: _acervo/resumo.csv dentro do ZIP")
 
 
 def finalizar_estudo(destino, *, motivo=None):

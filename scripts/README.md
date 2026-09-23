@@ -55,8 +55,8 @@ lock e `Rscript` para ler Rdata. Não depende de Node nem do runtime do Codex.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/gerar_horarios_irace.py `
-    outputs/ufes/alns/completas/irace_final_vix_01 `
-    --saida outputs/ufes/alns/completas/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/02_horarios_e_restricoes.xlsx `
+    outputs/ufes/alns/completas/sintonia/irace_final_vix_01 `
+    --saida outputs/ufes/alns/completas/sintonia/irace_final_vix_01/derivadas/irace_final_vix_01_20260917/02_horarios_e_restricoes.xlsx `
     --sobrescrever
 ```
 

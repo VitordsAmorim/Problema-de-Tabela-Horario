@@ -55,6 +55,7 @@ VAR_TIMEOUT_GIT = "TIMETABLE_GIT_TIMEOUT_S"
 # Distribuicoes que legitimamente NAO constam do requirements-lock.txt: o proprio
 # pacote, instalado em modo editavel com --no-deps, e o bootstrap do venv.
 ESPERADOS_FORA_DO_LOCK = frozenset({"pip", "setuptools", "timetable"})
+LOCKS_OPCIONAIS = ("config/ufes/requirements-cplex-lock.txt",)
 
 
 def _normalizar_nome(nome: str) -> str:
@@ -160,6 +161,20 @@ def _nomes_do_lock(raiz: Path) -> set:
     return nomes
 
 
+def _versoes_do_lock_opcional(caminho: Path) -> Dict[str, str]:
+    """Somente pins exatos de um lock opcional podem justificar a instalação."""
+    versoes = {}
+    for linha in caminho.read_text(encoding="utf-8", errors="replace").splitlines():
+        linha = linha.split("#", 1)[0].strip()
+        if not linha:
+            continue
+        partes = linha.split("==", 1)
+        if len(partes) != 2 or not partes[0].strip() or not partes[1].strip():
+            continue
+        versoes[_normalizar_nome(partes[0])] = partes[1].strip()
+    return versoes
+
+
 def _ambiente(raiz: Path) -> Dict[str, Any]:
     """Identificacao do ambiente: interpretador, prefixos, lock e dependencias."""
     dependencias = dict(sorted(
@@ -172,6 +187,29 @@ def _ambiente(raiz: Path) -> Dict[str, Any]:
         if _normalizar_nome(nome) not in lock
         and _normalizar_nome(nome) not in ESPERADOS_FORA_DO_LOCK
     ) if lock else []
+    instalados_por_nome = {_normalizar_nome(nome): (nome, versao)
+                           for nome, versao in dependencias.items()}
+    locks_opcionais = {}
+    cobertos_por_opcional = set()
+    for relativo in LOCKS_OPCIONAIS:
+        caminho = raiz / relativo
+        if not caminho.is_file():
+            continue
+        versoes = _versoes_do_lock_opcional(caminho)
+        compativeis = {
+            instalados_por_nome[nome][0]: versao
+            for nome, versao in versoes.items()
+            if nome in instalados_por_nome and instalados_por_nome[nome][1] == versao
+        }
+        cobertos_por_opcional.update(_normalizar_nome(nome) for nome in compativeis)
+        locks_opcionais[relativo] = {
+            "sha256": _sha256_arquivo(caminho),
+            "dependencias_instaladas_compativeis": dict(sorted(compativeis.items())),
+        }
+    nao_declaradas = sorted(
+        nome for nome in fora_do_lock
+        if _normalizar_nome(nome) not in cobertos_por_opcional
+    )
     return {
         "python_version": sys.version,
         "python_implementation": platform.python_implementation(),
@@ -187,16 +225,20 @@ def _ambiente(raiz: Path) -> Dict[str, Any]:
         "timetable_instalado": "timetable" in instalados,
         "dependencias": dependencias,
         "dependencias_fora_do_lock": fora_do_lock,
+        "locks_opcionais": locks_opcionais,
+        "dependencias_nao_declaradas": nao_declaradas,
     }
 
 
 def _avisar_ambiente(ambiente: Dict[str, Any]) -> None:
-    """Avisa em stderr quando o ambiente nao corresponde ao lock declarado.
+    """Avisa quando um pacote fora do lock principal não tem cobertura opcional.
 
     Aviso, nao erro: um registro de diagnostico feito fora da .venv continua
     valido como diagnostico. O que nao pode e sair sem sinal, como saia antes.
     """
-    fora = ambiente.get("dependencias_fora_do_lock") or []
+    fora = ambiente.get("dependencias_nao_declaradas")
+    if fora is None:
+        fora = ambiente.get("dependencias_fora_do_lock") or []
     if fora:
         # A lista inteira vai para o JSON; no stderr sai truncada, porque rodar
         # fora da .venv devolve mais de cem nomes e um aviso desse tamanho deixa
@@ -204,12 +246,11 @@ def _avisar_ambiente(ambiente: Dict[str, Any]) -> None:
         amostra = ", ".join(fora[:12])
         resto = f" e outras {len(fora) - 12}" if len(fora) > 12 else ""
         print(
-            f"AVISO [config_snapshot]: {len(fora)} distribuicoes instaladas fora do "
-            "requirements-lock.txt entram no campo 'dependencias' deste registro: "
-            f"{amostra}{resto}. Um apendice de dependencias tirado desse campo nao "
-            "descreve o lock. A lista completa esta em "
-            "ambiente.dependencias_fora_do_lock. Recrie a .venv a partir do lock "
-            "antes de abrir campanha.",
+            f"AVISO [config_snapshot]: {len(fora)} distribuicoes fora do "
+            "requirements-lock.txt sem versao compativel no lock opcional "
+            "entram no registro: "
+            f"{amostra}{resto}. Consulte ambiente.dependencias_nao_declaradas "
+            "e confira a .venv antes de abrir campanha.",
             file=sys.stderr,
         )
     if not ambiente.get("timetable_instalado"):

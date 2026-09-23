@@ -1,0 +1,29 @@
+# Horizonte operacional reduzido para 740 por custo, a pedido do autor. Historico:
+# docs/decisao_horizonte_20260918.md
+versao = 1
+python = "3.11.9"
+pythonhashseed = "0"
+seed_construcao = 42
+iters = 740
+tempo_max_s = 2400
+
+[campanha]
+rodadas = 3
+avaliacoes_por_rodada = 7000
+reserva_selecao = 3000
+sementes_reavaliacao_por_instancia = 15
+# Piloto separado da campanha completa; usar o mesmo horizonte para avaliar qualidade.
+avaliacoes_piloto = 1200
+
+[fixos]
+minimo_destroy = 3
+selecao_operador = "selecao_reativa"
+temperatura_inicial_modo = "auto"
+resfriamento_modo = "geometrico"
+destroy_limit_decrescente = false
+penalidade_adaptativa = false
+reheat_ativo = false
+worst_sample_size = 12
+destroy_beta = 1.0
+avaliacao_incremental = true
+debug = false

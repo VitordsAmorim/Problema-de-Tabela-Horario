@@ -152,7 +152,8 @@ def preparar(args: argparse.Namespace) -> Path:
     sementes = list(range(args.semente_base, args.semente_base + args.sementes))
     conferir_sementes(sementes, seeds_piloto | seeds_racing)
     configs = {**piloto.configuracoes(1, 0, cenario), **elites}
-    destino = piloto.resolver_campanha(piloto.raiz_dados(), piloto.nome_seguro(args.nome))
+    destino = piloto.resolver_campanha(piloto.raiz_dados(), piloto.nome_seguro(args.nome),
+                                      finalidade="avaliacao_final")
     if destino.exists():
         raise FileExistsError(f"Campanha já existe: {destino}")
     opcoes = argparse.Namespace(
