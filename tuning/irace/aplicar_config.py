@@ -104,10 +104,10 @@ def _ler_toml(caminho: Path) -> Dict[str, Any]:
     except ModuleNotFoundError:  # pragma: no cover
         try:
             import tomli as tomllib  # type: ignore[no-redef]
-        except ModuleNotFoundError:
+        except ModuleNotFoundError as exc:
             raise SystemExit(
                 "Nenhum leitor de TOML disponivel. Instale com: pip install tomli"
-            )
+            ) from exc
     with open(caminho, "rb") as fh:
         return tomllib.load(fh)
 
@@ -140,6 +140,7 @@ def _campo_do_manifesto(caminho_csv: Path, chave: str) -> Optional[float]:
     rodada = caminho_csv.parent / "rodada.json"
     if rodada.exists():
         import json
+
         from timetable.experiments.artefatos import sha256_arquivo
         meta = json.loads(rodada.read_text(encoding="utf-8"))
         path = rodada.parent.parent / "manifesto.json"

@@ -6,13 +6,13 @@ cada instância conserva a grade e a explicação completa das penalizações.
 """
 from __future__ import annotations
 
-from contextlib import contextmanager
 import gzip
 import hashlib
 import json
 import os
-from pathlib import Path
 import time
+from contextlib import contextmanager
+from pathlib import Path
 from typing import Iterator
 
 
@@ -39,9 +39,9 @@ def _trava(pasta: Path, timeout: float = 60) -> Iterator[None]:
                     import fcntl
                     fcntl.flock(arquivo.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
                 break
-            except OSError:
+            except OSError as exc:
                 if time.monotonic() >= limite:
-                    raise TimeoutError("Não foi possível gravar os resultados do irace.")
+                    raise TimeoutError("Não foi possível gravar os resultados do irace.") from exc
                 time.sleep(0.05)
         try:
             yield

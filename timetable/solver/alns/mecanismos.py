@@ -4,10 +4,10 @@ O adaptador mantém domínio, movimentos, validação e restauração da soluç�
 das chamadas ao RNG, inclusive a aceitação de empates, é parte do contrato UFES.
 """
 
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
 import math
 import random
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from typing import TypeVar
 
 from timetable.solver.alns.selecao import SelecaoReativa

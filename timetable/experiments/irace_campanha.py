@@ -1,35 +1,40 @@
 """Campanhas irace executadas com fontes congelados, sem alterar registros ALNS."""
 from __future__ import annotations
 
-from timetable.core.caminhos import caminho_projeto
-
 import argparse
-from contextlib import contextmanager
 import csv
-from datetime import datetime, timezone
-from importlib.metadata import distributions
 import io
 import math
 import os
-from pathlib import Path
 import platform
 import re
 import shutil
 import subprocess
 import sys
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from importlib.metadata import distributions
+from pathlib import Path
 
+from timetable.core.caminhos import caminho_projeto
 from timetable.experiments.armazenamento import nome_seguro
 from timetable.experiments.artefatos import escrever_json, sha256_arquivo
 from timetable.experiments.campanha import execucao_campanha
+from timetable.experiments.catalogo import (
+    encerrar_campanha,
+    reabrir_campanha,
+    registrar_campanha,
+    registrar_tarefa,
+    resolver_campanha,
+)
 from timetable.experiments.fechamento import _fontes, inventario, ler
 from timetable.experiments.iniciais import preparar_conjunto
-from timetable.experiments.catalogo import (
-    encerrar_campanha, reabrir_campanha, registrar_campanha,
-    registrar_tarefa, resolver_campanha,
-)
 from timetable.experiments.irace_resultados import compactar_avaliacoes, resumir_rodada
 from timetable.experiments.revisoes import (
-    codigo_em_execucao, fontes_campanha, raiz_dados, relancar,
+    codigo_em_execucao,
+    fontes_campanha,
+    raiz_dados,
+    relancar,
 )
 
 RAIZ = Path(__file__).resolve().parents[2]

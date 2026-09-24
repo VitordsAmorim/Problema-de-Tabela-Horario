@@ -5,25 +5,31 @@ licença capaz de resolver a instância. Não escolhe parâmetros nem declara su
 """
 
 import argparse
-from dataclasses import asdict, replace
 import json
 import os
-from pathlib import Path
 import platform
 import subprocess
 import sys
 import tomllib
+from dataclasses import asdict, replace
+from pathlib import Path
 from types import SimpleNamespace
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.armazenamento import area_teste
-from timetable.experiments.brkga import assinatura_execucao
-from timetable.experiments.cplex import executar
-from timetable.experiments.cplex_cli import carregar
-from timetable.experiments.registros import _atomico, _json, _digest, listar_registros, ler_registro
-from timetable.solver.brkga.motor import ParametrosBRKGA
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.armazenamento import area_teste  # noqa: E402
+from timetable.experiments.brkga import assinatura_execucao  # noqa: E402
+from timetable.experiments.cplex import executar  # noqa: E402
+from timetable.experiments.cplex_cli import carregar  # noqa: E402
+from timetable.experiments.persistencia import (  # noqa: E402
+    escrever_atomico,
+    serializar_json,
+    sha256_bytes,
+)
+from timetable.experiments.registros import ler_registro, listar_registros  # noqa: E402
+from timetable.solver.brkga.motor import ParametrosBRKGA  # noqa: E402
 
 
 def parametros(tempo):
@@ -91,7 +97,7 @@ def main():
         p = base / (nome + ('.ctt' if nome == 'toy_UFES' else '.txt'))
         inicial = refs / nome / 'melhor.json'
         # Confere bytes antes de lançar qualquer busca.
-        if _digest(p.read_bytes()) != json.loads(inicial.read_bytes())['instancia_sha256']:
+        if sha256_bytes(p.read_bytes()) != json.loads(inicial.read_bytes())['instancia_sha256']:
             raise ValueError(f'Inicial incompatível: {nome}')
         entradas.append((p, inicial))
     alns, brkga = parametros(args.tempo_max_s)
@@ -102,8 +108,8 @@ def main():
     assinatura = assinatura_execucao()
     protocolo = {'tipo': 'piloto_checkout', 'fontes_sha256': assinatura,
         'resolver': args.resolver, 'comparar': args.comparar, 'seeds': args.seeds,
-        'entradas': {p.stem: {'instancia': _digest(p.read_bytes()),
-                             'referencia': _digest(ref.read_bytes())} for p, ref in entradas},
+        'entradas': {p.stem: {'instancia': sha256_bytes(p.read_bytes()),
+                             'referencia': sha256_bytes(ref.read_bytes())} for p, ref in entradas},
         'cplex': asdict(cplex), 'alns': alns, 'brkga': asdict(brkga),
         'threads': 1, 'ordem': 'CPLEX; ALNS/BRKGA alternados por semente',
         'variante': 'sem_inicio_mip', 'orcamento':
@@ -114,7 +120,7 @@ def main():
     env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
     with area_teste(RAIZ, 'cplex_piloto', problema='ufes', algoritmo='cplex',
                      finalidade='desempenho') as pasta:
-        _atomico(pasta / 'manifesto.json', _json(protocolo))
+        escrever_atomico(pasta / 'manifesto.json', serializar_json(protocolo))
         destino = pasta / 'resultados'
 
         def rodar(p, ref, metodo, seed):
@@ -141,7 +147,7 @@ def main():
             resumo.append({k: r.get(k) for k in ('run_id', 'instancia', 'status', 'tempos_s',
                                                 'orcamento', 'cplex')}
                           | {'avaliacao': r['depois']['avaliacao'] if r['depois'] else None})
-        _atomico(pasta / 'resumo.json', _json(resumo))
+        escrever_atomico(pasta / 'resumo.json', serializar_json(resumo))
 
 
 if __name__ == '__main__':

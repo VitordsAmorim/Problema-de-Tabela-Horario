@@ -2,26 +2,31 @@
 
 import argparse
 import csv
-from dataclasses import asdict, replace
-import json
 import os
-from pathlib import Path
 import platform
 import shutil
 import statistics
 import subprocess
 import sys
 import tomllib
+from dataclasses import asdict, replace
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.armazenamento import area_preservada, area_teste
-from timetable.experiments.catalogo import registrar_tarefa
-from timetable.experiments.itc import executar, ler_inicial
-from timetable.experiments.registros import _atomico, _digest, _json, listar_registros, ler_registro
-from timetable.experiments.revisoes import codigo_em_execucao, raiz_dados, relancar
-from timetable.solver.alns.itc2007.config import carregar
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.armazenamento import area_preservada, area_teste  # noqa: E402
+from timetable.experiments.catalogo import registrar_tarefa  # noqa: E402
+from timetable.experiments.itc import executar, ler_inicial  # noqa: E402
+from timetable.experiments.persistencia import (  # noqa: E402
+    escrever_atomico,
+    serializar_json,
+    sha256_bytes,
+)
+from timetable.experiments.registros import ler_registro, listar_registros  # noqa: E402
+from timetable.experiments.revisoes import codigo_em_execucao, raiz_dados, relancar  # noqa: E402
+from timetable.solver.alns.itc2007.config import carregar  # noqa: E402
 
 
 def validar_protocolo(protocolo: dict) -> None:
@@ -38,7 +43,7 @@ def assinatura_codigo() -> str:
                 if p.is_file() and '__pycache__' not in p.parts
                 and p.suffix in {'.py', '.R', '.toml', '.txt'}]
     arquivos += [Path(__file__), RAIZ / 'requirements-lock.txt']
-    return _digest(b''.join(p.relative_to(RAIZ).as_posix().encode() + p.read_bytes()
+    return sha256_bytes(b''.join(p.relative_to(RAIZ).as_posix().encode() + p.read_bytes()
                             for p in sorted(arquivos)))
 
 
@@ -55,15 +60,15 @@ def executar_estudo(pasta: Path, manifesto: Path, rscript: str, codigo: dict,
         ref_iniciais[nome] = {**ref, 'deposito': Path(ref['origem']).parent.parent.as_posix(),
                               'base_deposito': 'repositorio',
                               'seed_construcao': protocolo['seed_construcao']}
-        entradas[nome] = _digest(entrada.read_bytes())
-    protocolo_sha = _digest(_json(protocolo))
+        entradas[nome] = sha256_bytes(entrada.read_bytes())
+    protocolo_sha = sha256_bytes(serializar_json(protocolo))
     metadados = {'problema': 'itc2007_cbctt', 'codigo': codigo, 'protocolo': protocolo,
                  'protocolo_sha256': protocolo_sha, 'fontes_sha256': assinatura,
                  'parametros_base': asdict(params), 'instancias_sha256': entradas,
                  'ambiente': {'python': platform.python_version(),
                               'pythonhashseed': os.environ.get('PYTHONHASHSEED')}}
-    _atomico(pasta / 'manifesto.json', _json(metadados))
-    _atomico(pasta / 'iniciais.json', _json({'problema': 'itc2007_cbctt',
+    escrever_atomico(pasta / 'manifesto.json', serializar_json(metadados))
+    escrever_atomico(pasta / 'iniciais.json', serializar_json({'problema': 'itc2007_cbctt',
                                           'iniciais': ref_iniciais}))
     (pasta / 'treino.txt').write_text('\n'.join(str(RAIZ / (
         f'data/instances/itc2007/cb_ctt/{n}.ctt')) for n in protocolo['treino']) + '\n',
@@ -89,7 +94,7 @@ def executar_estudo(pasta: Path, manifesto: Path, rscript: str, codigo: dict,
                             'tempo_s': r['tempos_s']['alns']})
             print(f"Piloto {nome}/{horizonte}: FO={pilotos[-1]['fo']}, "
                   f"{pilotos[-1]['tempo_s']:.3f}s", flush=True)
-    _atomico(pasta / 'pilotos.json', _json(pilotos))
+    escrever_atomico(pasta / 'pilotos.json', serializar_json(pilotos))
     if preservado:
         registrar_tarefa(pasta, 'pilotos', valido=True, factivel=True)
     with (pasta / 'irace.log').open('w', encoding='utf-8') as log:
@@ -109,7 +114,7 @@ def executar_estudo(pasta: Path, manifesto: Path, rscript: str, codigo: dict,
 def validar_elite(pasta: Path, codigo: dict, protocolo: dict, params,
                   assinatura: str, *, preservado: bool) -> dict:
     """Validação pareada após o racing; também permite recuperar somente o fechamento."""
-    protocolo_sha = _digest(_json(protocolo))
+    protocolo_sha = sha256_bytes(serializar_json(protocolo))
 
     def rodada(nome, seed, cfg, run_id, etapa):
         registro = executar(
@@ -145,9 +150,9 @@ def validar_elite(pasta: Path, codigo: dict, protocolo: dict, params,
                'media_razao_elite_base': media, 'elite_superou_base': media < 1,
                'parametros_recomendados': asdict(escolhido), 'avaliacoes_irace': len(reg_sintonia),
                'avaliacao_final_executada': False, 'fontes_sha256': assinatura,
-               'rdata_sha256': _digest((pasta / 'irace.Rdata').read_bytes())}
-    _atomico(pasta / 'resumo.json', _json(resumo))
-    _atomico(pasta / 'parametros_recomendados.json', _json(asdict(escolhido)))
+               'rdata_sha256': sha256_bytes((pasta / 'irace.Rdata').read_bytes())}
+    escrever_atomico(pasta / 'resumo.json', serializar_json(resumo))
+    escrever_atomico(pasta / 'parametros_recomendados.json', serializar_json(asdict(escolhido)))
     if assinatura_codigo() != assinatura:
         raise ValueError('Código mudou durante a validação')
     if preservado:

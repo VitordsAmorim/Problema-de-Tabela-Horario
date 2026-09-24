@@ -1,19 +1,20 @@
 """Execução explícita BRKGA; população própria e referência UFES somente para fixações."""
 
 import argparse
-from dataclasses import asdict, replace
 import os
-from pathlib import Path
 import platform
 import time
 import tomllib
+from dataclasses import asdict, replace
+from pathlib import Path
+
+from timetable.solver.brkga.motor import ParametrosBRKGA
 
 from .armazenamento import area_preservada, area_teste, caminho_teste
 from .brkga import executar, preparar
 from .catalogo import registrar_tarefa, resolver_campanha
-from .registros import _atomico, _digest, _json
+from .persistencia import escrever_atomico, serializar_json, sha256_bytes
 from .revisoes import codigo_em_execucao, raiz_dados, relancar
-from timetable.solver.brkga.motor import ParametrosBRKGA
 
 
 def carregar(path: Path, problema: str):
@@ -89,8 +90,8 @@ def main(problema: str, argv: list[str]) -> None:
     protocolo = {'variante': 'brkga_classico', 'busca_local': False,
                  'problema': problema, 'metodo': 'brkga', 'codigo': codigo,
                  'seed_brkga': args.seed, 'parametros_brkga': asdict(params),
-                 'entrada': entrada, 'instancia_sha256': _digest(instancia.read_bytes()),
-                 'config_sha256': _digest(args.config.read_bytes()),
+                 'entrada': entrada, 'instancia_sha256': sha256_bytes(instancia.read_bytes()),
+                 'config_sha256': sha256_bytes(args.config.read_bytes()),
                  'ambiente': {'python': platform.python_version(),
                               'pythonhashseed': os.environ.get('PYTHONHASHSEED')}}
     tarefas = [{'id': instancia.stem, 'instancia': instancia.stem, 'seed_brkga': args.seed}]
@@ -100,7 +101,7 @@ def main(problema: str, argv: list[str]) -> None:
                                              algoritmo='brkga', finalidade='sanidade'))
     arquivo_excel = None
     with area as pasta:
-        _atomico(pasta / 'manifesto.json', _json(protocolo))
+        escrever_atomico(pasta / 'manifesto.json', serializar_json(protocolo))
         r = executar(problema, instancia, seed=args.seed, parametros=params, codigo=codigo,
                      destino=pasta / 'resultados', run_id=f'seed{args.seed}',
                      referencia=args.referencia_fixas, seed_referencia=args.seed_referencia,

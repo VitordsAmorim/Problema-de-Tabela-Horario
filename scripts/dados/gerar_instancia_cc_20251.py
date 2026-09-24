@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 from gerar_instancia_cc_2025 import ROOT, configure_and_generate, print_summary
 
 PACKAGE = ROOT / "data/pacotes_instancias/ufes/VIX_20251"

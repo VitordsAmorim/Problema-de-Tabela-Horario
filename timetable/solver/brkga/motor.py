@@ -1,11 +1,11 @@
 """BRKGA clássico de uma população, sem busca local e sem regras UFES/ITC."""
 
-from collections.abc import Callable
-from copy import deepcopy
-from dataclasses import dataclass
 import math
 import random
 import time
+from collections.abc import Callable
+from copy import deepcopy
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 
@@ -104,7 +104,7 @@ def conferir_cromossomo(cromossomo: tuple[float, ...], tamanho: int) -> None:
 
 def cruzar(elite: tuple[float, ...], outro: tuple[float, ...], rho: float,
             rng: random.Random) -> tuple[float, ...]:
-    return tuple(a if rng.random() < rho else b for a, b in zip(elite, outro))
+    return tuple(a if rng.random() < rho else b for a, b in zip(elite, outro, strict=False))
 
 
 def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRKGA,

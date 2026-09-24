@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import argparse
 import csv
-from importlib.metadata import distributions
 import io
 import json
 import math
 import os
-from pathlib import Path
 import subprocess
 import sys
+from importlib.metadata import distributions
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import piloto_parametros as piloto

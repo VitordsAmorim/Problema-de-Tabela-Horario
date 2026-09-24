@@ -10,20 +10,25 @@ from pathlib import Path
 
 import pytest
 
-from tests.ufes.test_corretude import contexto, inserir, conferir_indices
+from tests.apoio.ufes import ENTRADA_MINIMA, caso_hard, conferir_indices, contexto, inserir
 from timetable.problems.ufes.constraints.hard_checks import violacoes_hard
 from timetable.problems.ufes.domain.dominio import Timeslot
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
 from timetable.problems.ufes.evaluation.avaliador import Avaliador
 from timetable.problems.ufes.expansion.expandir_aulas import expandir_aulas
-from timetable.problems.ufes.models.problema import AulaFixa, Curso, Curriculo, Indisponibilidade, Turno
+from timetable.problems.ufes.models.problema import (
+    AulaFixa,
+    Curriculo,
+    Curso,
+    Indisponibilidade,
+    Turno,
+)
 from timetable.problems.ufes.parsing.parser_ctt import load_ctt
 from timetable.problems.ufes.solution.operacoes import alocar, desalocar
 from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
-from timetable.solver.alns.ufes.algoritmo import _custo_insercao_alns, _listar_candidatos_viaveis
 from timetable.solver.alns.ufes.moves import tentar_swap_completo
-
+from timetable.solver.alns.ufes.reparacao import _custo_insercao_alns, _listar_candidatos_viaveis
 
 HARDS = (
     "professor", "curriculo", "recurso", "disciplina", "capacidade", "tipo",
@@ -35,41 +40,9 @@ SOFTS = (
 )
 
 
-def caso_hard(regra):
-    """A#1 pendente, demais aulas presentes; candidato viola só uma regra."""
-    cursos = {c: Curso(c, 1, ["P" + c], 1, 1, 20, "S") for c in "AB"}
-    if regra == "professor":
-        cursos["B"] = Curso("B", 1, ["PA"], 1, 1, 20, "S")
-    if regra == "disciplina":
-        cursos = {"A": Curso("A", 2, ["PA", "PB"], 2, 1, 20, "S")}
-    currs = {"C": Curriculo("C", ["U"], ["A"], ["B"])} if regra == "curriculo" else {}
-    if regra == "turno":
-        currs = {"C": Curriculo("C", ["M"], ["A"], [])}
-    ctx = contexto(
-        cursos, turnos={"U": Turno("U", 0, 5), "M": Turno("M", 0, 1)},
-        curriculos=currs,
-        fixas=[AulaFixa("A", 0, 0, "r" if regra == "fixa_sala" else None)]
-        if regra in ("fixa_periodo", "fixa_sala") else [],
-        indisps=[Indisponibilidade("A", 0, 2)] if regra == "indisponibilidade" else [],
-    )
-    s = Solucao()
-    inserir(ctx, s, aula=1, h=1, sala="r2", prof="PA" if regra == "professor" else "PB")
-    valido = (Periodo(0, 0), Recurso("SALA", "r", 50), "PA")
-    invalidos = {
-        "professor": (Periodo(0, 1), valido[1], "PA"),
-        "curriculo": (Periodo(0, 1), valido[1], "PA"),
-        "disciplina": (Periodo(0, 1), valido[1], "PA"),
-        "recurso": (Periodo(0, 1), Recurso("SALA", "r2", 50), "PA"),
-        "capacidade": (Periodo(0, 0), Recurso("SALA", "pequena", 5), "PA"),
-        "tipo": (Periodo(0, 0), Recurso("LAB", "lab", 50), "PA"),
-        "indisponibilidade": (Periodo(0, 2), valido[1], "PA"),
-        "fixa_periodo": (Periodo(0, 2), valido[1], "PA"),
-        "fixa_sala": (Periodo(0, 0), Recurso("SALA", "r2", 50), "PA"),
-        "turno": (Periodo(0, 2), valido[1], "PA"),
-        "horizonte": (Periodo(-1, 0), valido[1], "PA"),
-        "elegibilidade": (Periodo(0, 0), valido[1], "OUTRO"),
-    }
-    return ctx, s, valido, invalidos[regra]
+
+
+pytestmark = pytest.mark.rapido
 
 
 @pytest.mark.parametrize("regra", HARDS)
@@ -119,7 +92,8 @@ def test_relocate_invalido_excluido_pela_geracao_real_de_candidatos(regra):
 @pytest.mark.parametrize("alunos,ok", [(49, True), (50, True), (51, False)])
 def test_capacidade_fronteira(alunos, ok):
     ctx = contexto({"A": Curso("A", 1, ["PA"], 1, 1, alunos, "S")})
-    sol = Solucao(); inserir(ctx, sol)
+    sol = Solucao()
+    inserir(ctx, sol)
     assert ctx.avaliador.checar_hard(sol)[0] is ok
     assert any(op.recurso.codigo == "r" for op in ctx.doms["A#1"]) is ok
 
@@ -127,7 +101,9 @@ def test_capacidade_fronteira(alunos, ok):
 @pytest.mark.parametrize("d,h,ok", [(0, 0, True), (1, 5, True), (-1, 0, False),
                                    (2, 0, False), (0, -1, False), (0, 6, False)])
 def test_horizonte_fronteiras(d, h, ok):
-    ctx = contexto(); sol = Solucao(); inserir(ctx, sol, dia=d, h=h)
+    ctx = contexto()
+    sol = Solucao()
+    inserir(ctx, sol, dia=d, h=h)
     valido, erros = ctx.avaliador.checar_hard(sol)
     assert valido is ok
     assert len(erros) == int(not ok)
@@ -137,26 +113,31 @@ def test_horizonte_fronteiras(d, h, ok):
 def test_turnos_uniao_sem_liberar_intervalo(h, ok):
     ctx = contexto(turnos={"M": Turno("M", 0, 1), "N": Turno("N", 4, 5)},
                    curriculos={c: Curriculo(c, [c], ["A"], []) for c in ("M", "N")})
-    sol = Solucao(); inserir(ctx, sol, h=h)
+    sol = Solucao()
+    inserir(ctx, sol, h=h)
     assert ctx.avaliador.checar_hard(sol)[0] is ok
     assert any(op.periodo.horario == h for op in ctx.doms["A#1"]) is ok
 
 
 def test_mesmo_professor_e_recurso_em_dias_distintos_nao_conflitam():
     ctx = contexto({"A": Curso("A", 1, ["PA"], 2, 1, 20, "S")})
-    sol = Solucao(); inserir(ctx, sol); inserir(ctx, sol, aula=1, dia=1)
+    sol = Solucao()
+    inserir(ctx, sol)
+    inserir(ctx, sol, aula=1, dia=1)
     assert ctx.avaliador.checar_hard(sol) == (True, [])
 
 
 def test_professores_alternativos_podem_variar_entre_encontros():
     ctx = contexto({"A": Curso("A", 2, ["PA", "PB"], 2, 1, 20, "S")})
-    sol = Solucao(); inserir(ctx, sol, prof="PA")
+    sol = Solucao()
+    inserir(ctx, sol, prof="PA")
     inserir(ctx, sol, aula=1, h=1, prof="PB")
     assert ctx.avaliador.checar_hard(sol) == (True, [])
 
 
 def test_completude_uma_aula_faltante_e_duplicacao_proibida():
-    ctx = contexto(); sol = Solucao()
+    ctx = contexto()
+    sol = Solucao()
     assert ctx.avaliador.checar_hard(sol) == (False, ["RF1: Aula não alocada: A#1"])
     inserir(ctx, sol)
     assert ctx.avaliador.checar_hard(sol) == (True, [])
@@ -168,7 +149,8 @@ def test_completude_uma_aula_faltante_e_duplicacao_proibida():
 
 def test_fixa_sem_sala_admite_outro_recurso_no_mesmo_periodo():
     ctx = contexto(fixas=[AulaFixa("A", 0, 1)])
-    sol = Solucao(); inserir(ctx, sol, h=1, sala="r2")
+    sol = Solucao()
+    inserir(ctx, sol, h=1, sala="r2")
     assert ctx.avaliador.checar_hard(sol) == (True, [])
     assert {op.periodo for op in ctx.doms["A#1"]} == {Periodo(0, 1)}
 
@@ -268,7 +250,8 @@ def test_sobrecarga_turno_unico_nao_inventa_dupla_jornada():
 def test_optativa_conta_uma_ocorrencia_por_curriculo():
     ctx = contexto(turnos={"M": Turno("M", 0, 1)},
                    curriculos={c: Curriculo(c, ["M"], [], ["A"]) for c in ("C1", "C2")})
-    sol = Solucao(); inserir(ctx, sol, h=2)
+    sol = Solucao()
+    inserir(ctx, sol, h=2)
     av = ctx.avaliador.avaliar(sol)
     assert av.hard_ok
     assert av.soft_penalidades["optativas_turno"] == 2
@@ -281,9 +264,10 @@ def test_seis_componentes_com_pesos_distintos_e_delta_misto():
         turnos={"M": Turno("M", 0, 1), "N": Turno("N", 4, 5)},
         curriculos={"C": Curriculo("C", ["M"], [], ["A"])},
     )
-    pesos = dict(zip(SOFTS, (2, 3, 5, 7, 11, 13)))
+    pesos = dict(zip(SOFTS, (2, 3, 5, 7, 11, 13), strict=False))
     ctx.avaliador.pesos_soft = pesos
-    sol = Solucao(); inserir(ctx, sol)
+    sol = Solucao()
+    inserir(ctx, sol)
     inserir(ctx, sol, aula=1, h=2, sala="r2")
     # Antes: sala=1, horário=1, período vago=1 (h=1), compactação=2,
     # optativa=1, sobrecarga=0 -> 2+3+5+14+11 = 35.
@@ -302,8 +286,8 @@ def test_seis_componentes_com_pesos_distintos_e_delta_misto():
     # Depois: 2 salas, 3 horários distintos, 3 vagos (1, 3, 4), 2 optativas
     # fora do turno e uma dupla jornada -> 2+6+15+21+22+13 = 79.
     assert final.hard_ok
-    assert final.soft_penalidades == dict(zip(SOFTS, (1, 2, 3, 3, 2, 1)))
-    assert final.soft_custos == dict(zip(SOFTS, (2, 6, 15, 21, 22, 13)))
+    assert final.soft_penalidades == dict(zip(SOFTS, (1, 2, 3, 3, 2, 1), strict=False))
+    assert final.soft_custos == dict(zip(SOFTS, (2, 6, 15, 21, 22, 13), strict=False))
     assert final.objetivo == base.objetivo + delta == 79
     conferir_indices(ctx, sol)
 
@@ -361,7 +345,8 @@ def test_swap_rejeitado_preserva_solucao_e_indices(regra, inverter):
                    fixas=[AulaFixa("A", 0, 0, "r" if regra == "fixa_sala" else None)]
                    if regra in ("fixa_periodo", "fixa_sala") else [],
                    indisps=[Indisponibilidade("A", 0, 1)] if regra == "indisponibilidade" else [])
-    sol = Solucao(); inserir(ctx, sol)
+    sol = Solucao()
+    inserir(ctx, sol)
     if regra == "tipo":
         alocar(sol, ctx.problema, ctx.aulas[1], Periodo(0, 1), Recurso("LAB", "lab", 50), "PB")
     else:
@@ -380,7 +365,9 @@ def test_swap_rejeitado_preserva_solucao_e_indices(regra, inverter):
 
 def test_swap_valido_e_relocate_valido_conservam_avaliacao_e_indices():
     ctx = contexto({c: Curso(c, 1, ["P" + c], 1, 1, 20, "S") for c in "AB"})
-    sol = Solucao(); inserir(ctx, sol); inserir(ctx, sol, aula=1, h=1, sala="r2")
+    sol = Solucao()
+    inserir(ctx, sol)
+    inserir(ctx, sol, aula=1, h=1, sala="r2")
     original = copy.deepcopy(sol)
     a, b = ctx.aulas
     assert tentar_swap_completo(sol, ctx.problema, a, b, ctx.cache).ok
@@ -403,29 +390,13 @@ def test_swap_valido_e_relocate_valido_conservam_avaliacao_e_indices():
 @pytest.mark.parametrize("ausente", [False, True])
 def test_swap_mesma_aula_ou_aula_ausente_rejeitado(ausente):
     ctx = contexto({"A": Curso("A", 1, ["PA"], 2, 1, 20, "S")})
-    sol = Solucao(); inserir(ctx, sol)
+    sol = Solucao()
+    inserir(ctx, sol)
     original = copy.deepcopy(sol)
     assert not tentar_swap_completo(sol, ctx.problema, ctx.aulas[0], ctx.aulas[int(ausente)], ctx.cache).ok
     assert sol == original
 
 
-ENTRADA_MINIMA = """Nome: Sintetica
-Dias: 1
-Horarios_por_dia: 4
-CURSOS:
-A 1 PA 1 1 10 S
-B 1 PB 1 1 10 L
-SALAS:
-r 20
-LABS:
-lab 20
-TURNOS:
-U 0 3
-CURRICULA:
-CA 1 U 1 A 0
-CB 1 U 1 B 0
-FIM.
-"""
 
 
 @pytest.mark.parametrize("defeito", [None, "vinculo_repetido", "identidade_recurso"])

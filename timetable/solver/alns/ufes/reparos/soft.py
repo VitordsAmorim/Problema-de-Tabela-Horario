@@ -30,8 +30,8 @@ from typing import Any, Callable, Dict, List, Sequence, Tuple
 
 from timetable.problems.ufes.models.aula import Aula
 from timetable.problems.ufes.models.problema import Problema
-from timetable.problems.ufes.solution.solucao import Solucao
 from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from timetable.problems.ufes.solution.solucao import Solucao
 
 
 def _repair_por_soft(

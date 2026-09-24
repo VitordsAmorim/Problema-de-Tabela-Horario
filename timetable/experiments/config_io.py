@@ -25,10 +25,11 @@ Ordem de precedencia final (aplicada pelo ``cli.py``):
 from __future__ import annotations
 
 import copy
-from timetable.core.caminhos import caminho_projeto
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, cast
 
+from timetable.core.caminhos import caminho_projeto
+from timetable.experiments.contratos import ConfiguracaoExperimento
 from timetable.solver.alns.ufes.config import (
     PARAMETROS_ALNS,
 )
@@ -78,7 +79,7 @@ _PARAMETROS_BASE: Dict[str, Dict[str, Any]] = {
 def _carregar_toml(caminho: Path) -> Dict[str, Any]:
     """Le um arquivo TOML, com fallback tomllib (3.11+) -> tomli (3.10)."""
     try:
-        import tomllib  # type: ignore[import-not-found]  # Python >= 3.11
+        import tomllib  # Python >= 3.11
     except ImportError:
         try:
             import tomli as tomllib  # type: ignore[no-redef]
@@ -107,7 +108,7 @@ def _validar_chaves(
         )
 
 
-def carregar_config_experimento(caminho: Optional[Path]) -> Dict[str, Any]:
+def carregar_config_experimento(caminho: Optional[Path]) -> ConfiguracaoExperimento:
     """
     Carrega a configuracao do experimento a partir de um TOML opcional.
 
@@ -192,4 +193,6 @@ def carregar_config_experimento(caminho: Optional[Path]) -> Dict[str, Any]:
         )
     if config["parametros"]["alns"]["selecao_operador"] != "selecao_reativa":
         raise ValueError("A seleção de produção é exclusivamente reativa.")
-    return config
+    # Limite entre o TOML dinâmico e o contrato consumido pela CLI. Mantém as
+    # validações e os campos históricos; TypedDict não converte valores em runtime.
+    return cast(ConfiguracaoExperimento, config)

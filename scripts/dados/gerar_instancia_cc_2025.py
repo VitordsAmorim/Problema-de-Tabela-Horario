@@ -8,9 +8,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
-import openpyxl
-
 import gerar_instancia_cc_20262 as base
+import openpyxl
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE_RE = re.compile(r"[A-Z]{3}\d{5}")
@@ -294,7 +293,6 @@ def propagate_shared_lab_type(selected: list[dict[str, Any]]) -> None:
 
 
 def configure_and_generate(config: dict[str, Any]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    package: Path = config["package"]
     base.INSTANCE_NAME = config["instance_name"]
     base.SEMESTER = config["semester"]
     base.SHEETS = config["sheets"]

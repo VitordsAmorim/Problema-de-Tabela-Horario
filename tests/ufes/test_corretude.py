@@ -6,87 +6,34 @@ from types import SimpleNamespace
 
 import pytest
 
+from tests.apoio.ufes import conferir_indices, contexto, inserir
 from timetable.problems.ufes.constraints.hard_checks import violacoes_hard
-from timetable.problems.ufes.constraints.hard_preprocess import construir_cache_hard
 from timetable.problems.ufes.domain.dominio import Timeslot, dominios, filtrar_dominio
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
 from timetable.problems.ufes.evaluation.atribuicao import custos_por_aula
-from timetable.problems.ufes.evaluation.avaliador import Avaliador
-from timetable.problems.ufes.evaluation.pesos import PENALIDADES
-from timetable.problems.ufes.expansion.expandir_aulas import expandir_aulas
 from timetable.problems.ufes.models.problema import (
     AulaFixa,
-    Curso,
     Curriculo,
+    Curso,
     Indisponibilidade,
-    Laboratorio,
-    Problema,
     Sala,
     Turno,
 )
 from timetable.problems.ufes.solution.operacoes import alocar, desalocar
 from timetable.problems.ufes.solution.solucao import Solucao
-from timetable.solver.construtivos.ufes.construtivo import construir_solucao
-from timetable.solver.construtivos.ufes.explosao import _slot_livre, tentar_explosao
-from timetable.solver.alns.ufes.moves import tentar_swap_completo
 from timetable.solver.alns.ufes.destrutivos import (
     DESTROY_OPS_DISPONIVEIS,
-    aplicar_destroy,
     _coletar_escalar,
     _penalidades_soft_por_curso,
+    aplicar_destroy,
     optativas_turno_destroy,
 )
+from timetable.solver.alns.ufes.moves import tentar_swap_completo
+from timetable.solver.construtivos.ufes.construtivo import construir_solucao
+from timetable.solver.construtivos.ufes.explosao import _slot_livre, tentar_explosao
 
-
-def contexto(
-    cursos=None, *, dias=2, horarios=6, turnos=None, curriculos=None, fixas=None, indisps=None
-):
-    cursos = cursos or {"A": Curso("A", 1, ["PA"], 1, 1, 20, "S")}
-    p = Problema(
-        "teste",
-        dias,
-        horarios,
-        cursos,
-        {"r": Sala("r", 50), "r2": Sala("r2", 50), "pequena": Sala("pequena", 5)},
-        {"lab": Laboratorio("lab", 50)},
-        turnos or {},
-        curriculos or {},
-        fixas or [],
-        indisps or [],
-        [],
-    )
-    aulas = expandir_aulas(p)
-    cache = construir_cache_hard(p)
-    return SimpleNamespace(
-        problema=p,
-        aulas=aulas,
-        doms=dominios(p, aulas),
-        cache=cache,
-        avaliador=Avaliador(p, aulas, pesos_soft={k: 1.0 for k in PENALIDADES}),
-        pesos_soft={k: 1.0 for k in PENALIDADES},
-    )
-
-
-def inserir(ctx, sol, aula=0, dia=0, h=0, sala="r", prof=None):
-    a = ctx.aulas[aula]
-    alocar(
-        sol,
-        ctx.problema,
-        a,
-        Periodo(dia, h),
-        Recurso("SALA", sala, ctx.problema.salas[sala].capacidade),
-        prof or a.professores[0],
-    )
-
-
-def conferir_indices(ctx, sol):
-    outra = Solucao(professores_fixos=dict(sol.professores_fixos))
-    for a in ctx.aulas:
-        if a.id_aula in sol.alocacoes:
-            x = sol.alocacoes[a.id_aula]
-            alocar(outra, ctx.problema, a, x.periodo, x.recurso, x.professor)
-    assert sol == outra
+pytestmark = pytest.mark.rapido
 
 
 @pytest.mark.parametrize(
@@ -359,7 +306,7 @@ def test_todos_destrutivos_preservam_fixas_e_indices(nome, ctx_toy, solucao_cons
 
 
 def test_prioridade_random_do_reparo_dois_estagios_embaralha(monkeypatch):
-    import timetable.solver.alns.ufes.algoritmo as modulo
+    import timetable.solver.alns.ufes.reparacao as modulo
     ctx = contexto({c: Curso(c, 1, ["P"+c], 1, 1, 20, "S") for c in "ABC"})
     visitadas = []
     class Rng:

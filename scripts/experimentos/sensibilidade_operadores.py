@@ -8,11 +8,9 @@ from __future__ import annotations
 import argparse
 import contextlib
 import csv
-from dataclasses import asdict, dataclass
 import json
 import math
 import os
-from pathlib import Path
 import platform
 import random
 import socket
@@ -20,28 +18,45 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.artefatos import carregar_inicial, escrever_json, sha256_arquivo
-from timetable.experiments.config_io import carregar_config_experimento
-from timetable.experiments.revisoes import (
-    codigo_em_execucao, fontes_campanha, raiz_dados, relancar,
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.armazenamento import area_teste, caminho_teste  # noqa: E402
+from timetable.experiments.artefatos import (  # noqa: E402
+    carregar_inicial,
+    escrever_json,
+    sha256_arquivo,
 )
-from timetable.experiments.construcao import caminho_inicial
-from timetable.problems.ufes.contexto import montar_contexto
-from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
-from timetable.experiments.runner import ExperimentConfig, run_instance
-from timetable.experiments.campanha import execucao_campanha
-from timetable.experiments.armazenamento import area_teste, caminho_teste
-from timetable.experiments.catalogo import (
-    CLASSES, caminho_output, encerrar_campanha,
-    registrar_campanha, registrar_tarefa, resolver_campanha,
+from timetable.experiments.campanha import execucao_campanha  # noqa: E402
+from timetable.experiments.catalogo import (  # noqa: E402
+    CLASSES,
+    caminho_output,
+    encerrar_campanha,
+    registrar_campanha,
+    registrar_tarefa,
+    resolver_campanha,
 )
-from timetable.experiments.fatorial import resumir_fatorial
-from timetable.experiments.registros import consolidar_registros
-from timetable.solver.alns.ufes.algoritmo import DESTROY_OPERATOR_STATES, REPAIR_OPERATOR_STATES
+from timetable.experiments.config_io import carregar_config_experimento  # noqa: E402
+from timetable.experiments.construcao import caminho_inicial  # noqa: E402
+from timetable.experiments.fatorial import resumir_fatorial  # noqa: E402
+from timetable.experiments.registros import consolidar_registros  # noqa: E402
+from timetable.experiments.revisoes import (  # noqa: E402
+    codigo_em_execucao,
+    fontes_campanha,
+    raiz_dados,
+    relancar,
+)
+from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos  # noqa: E402
+from timetable.solver.alns.ufes.algoritmo import (  # noqa: E402
+    DESTROY_OPERATOR_STATES,
+    REPAIR_OPERATOR_STATES,
+)
 
 INSTANCIAS_TREINO = ["data/instances/ufes/ALG_20232.txt", "data/instances/ufes/VIX_20232.txt"]
 INSTANCIAS_TESTE = ["data/instances/ufes/ALG_20241.txt", "data/instances/ufes/VIX_20241.txt"]

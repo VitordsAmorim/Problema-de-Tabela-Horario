@@ -94,7 +94,6 @@ USO
 from __future__ import annotations
 
 import argparse
-import datetime as _dt
 import json
 import math
 import os
@@ -231,8 +230,8 @@ def worker(config: str, seed: int, instancia: str, iters: int,
     import random
 
     from timetable.problems.ufes.contexto import montar_contexto
-    from timetable.solver.base import SOLVERS
     from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+    from timetable.solver.base import SOLVERS
 
     # As configuracoes vem do arquivo quando o modo e amostrado. O worker roda em
     # OUTRO PROCESSO, entao ele nao enxerga o sorteio feito no pai: passar o
@@ -497,7 +496,11 @@ def main(argv: List[str]) -> int:
         return worker(c, int(s), i, int(it), args.config_file)
 
     if args.resumir:
-        linhas = [json.loads(l) for l in Path(args.resumir).read_text(encoding="utf-8").splitlines() if l.strip()]
+        linhas = [
+            json.loads(linha)
+            for linha in Path(args.resumir).read_text(encoding="utf-8").splitlines()
+            if linha.strip()
+        ]
         resumir(linhas)
         return 0
 
@@ -511,7 +514,6 @@ def main(argv: List[str]) -> int:
     instancias = args.instancias.split(",")
     seeds = [args.semente_base + i for i in range(args.sementes)]
 
-    carimbo = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     rot = rotulo_maquina(args.rotulo)
     saida = Path(args.saida)
     saida.parent.mkdir(parents=True, exist_ok=True)

@@ -2,9 +2,14 @@ import pytest
 
 from timetable.experiments.armazenamento import area_teste, caminho_teste
 from timetable.experiments.catalogo import (
-    caminho_output, encerrar_campanha, iniciar_campanha, registrar_tarefa,
+    caminho_output,
+    encerrar_campanha,
+    iniciar_campanha,
+    registrar_tarefa,
 )
 from timetable.experiments.migracao_outputs import executar, planejar
+
+pytestmark = pytest.mark.rapido
 
 
 def test_migracao_sem_origens_nao_recria_inventario(tmp_path):

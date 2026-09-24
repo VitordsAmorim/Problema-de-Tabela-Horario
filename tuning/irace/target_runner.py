@@ -49,11 +49,11 @@ acontecer o irace elimina a configuracao no racing em vez de quebrar.
 from __future__ import annotations
 
 import argparse
-from dataclasses import asdict
 import os
 import random
 import sys
 import time
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Dict
 
@@ -62,14 +62,14 @@ _RAIZ = Path(__file__).resolve().parents[2]
 if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
-from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.experiments.armazenamento import area_teste  # noqa: E402
-from timetable.solver.base import SOLVERS  # noqa: E402
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
+from timetable.solver.alns.ufes.algoritmo import REPAIR_OPERATOR_STATES  # noqa: E402
 from timetable.solver.alns.ufes.config import (  # noqa: E402
     PARAMETROS_ALNS,
 )
-from timetable.solver.alns.ufes.algoritmo import REPAIR_OPERATOR_STATES  # noqa: E402
 from timetable.solver.alns.ufes.destrutivos import DESTROY_OPS_DISPONIVEIS  # noqa: E402
+from timetable.solver.base import SOLVERS  # noqa: E402
 
 
 def _registrar_aviso(nome: str, texto: str, *, acumular: bool = False) -> None:
@@ -310,7 +310,9 @@ def main(argv: list[str]) -> int:
     protocolo = {}
     if args.protocolo is not None:
         from timetable.experiments.protocolo_irace import (
-            carregar_protocolo, conferir_ambiente, parametros_protocolo,
+            carregar_protocolo,
+            conferir_ambiente,
+            parametros_protocolo,
         )
         protocolo = carregar_protocolo(args.protocolo)
         conferir_ambiente(protocolo)
@@ -396,8 +398,8 @@ def main(argv: list[str]) -> int:
     ctx = montar_contexto(caminho, variante_janelas=VARIANTE_JANELAS,
                          perfil_pesos=perfil)
 
-    from timetable.experiments.construcao import caminho_inicial
     from timetable.experiments.artefatos import carregar_inicial
+    from timetable.experiments.construcao import caminho_inicial
     inicial = caminho_inicial(_RAIZ, caminho, args.dir_construtivos)
     sol, inicial_dados = carregar_inicial(inicial, caminho, ctx,
                              seed_esperada=protocolo.get("seed_construcao"),

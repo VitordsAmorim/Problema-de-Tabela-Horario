@@ -1,9 +1,9 @@
 """Parâmetros próprios ITC; não herda defaults, pesos ou portfólio UFES."""
 
-from dataclasses import dataclass, fields
 import math
-from pathlib import Path
 import tomllib
+from dataclasses import dataclass, fields
+from pathlib import Path
 
 from .operadores import DESTRUTIVOS, REPAROS
 

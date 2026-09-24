@@ -6,9 +6,9 @@ import copy
 import csv
 import hashlib
 import json
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 
@@ -65,7 +65,8 @@ def exportar(registro: Path, destino: Path, formatos: list[str],
                 w.writeheader()
                 w.writerows({k: json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list))
                              else v for k, v in row.items()} for row in linhas)
-    sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+    def sha(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
     if bytes_registro() != dados:
         raise ValueError("Registro mudou durante a exportação.")
     meta = {"tipo": "derivado", "registro": str(registro.resolve()),

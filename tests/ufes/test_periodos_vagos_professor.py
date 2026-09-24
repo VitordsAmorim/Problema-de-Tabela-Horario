@@ -5,19 +5,21 @@ import random
 
 import pytest
 
-from tests.ufes.test_corretude import contexto, inserir
-from timetable.problems.ufes.evaluation.avaliador import Avaliador
-from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
-from timetable.problems.ufes.evaluation.atribuicao import custos_por_aula
-from timetable.problems.ufes.evaluation.periodos_vagos_professor import periodos_vagos_professor
-from timetable.experiments.artefatos import estado_solucao, comparar_estados
-from timetable.problems.ufes.referencia_institucional import detalhar_penalidades
-from timetable.problems.ufes.models.problema import Curso, AulaFixa
-from timetable.problems.ufes.solution.solucao import Solucao
-from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from tests.apoio.ufes import contexto, inserir
+from timetable.experiments.artefatos import comparar_estados, estado_solucao
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.evaluation.atribuicao import custos_por_aula
+from timetable.problems.ufes.evaluation.avaliador import Avaliador
+from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
+from timetable.problems.ufes.evaluation.periodos_vagos_professor import periodos_vagos_professor
+from timetable.problems.ufes.models.problema import AulaFixa, Curso
+from timetable.problems.ufes.referencia_institucional import detalhar_penalidades
+from timetable.problems.ufes.solution.operacoes import alocar, desalocar
+from timetable.problems.ufes.solution.solucao import Solucao
 from timetable.solver.alns.ufes.destrutivos import janelas_professor_destroy
+
+pytestmark = pytest.mark.rapido
 
 
 def montar(horarios):
@@ -122,6 +124,7 @@ def test_atribuicao_intervalos_eventos_e_resolucao():
 
 def test_configuracao_e_excel_descrevem_nova_metrica(tmp_path):
     from openpyxl import Workbook
+
     from timetable.experiments.config_io import carregar_config_experimento
     from timetable.visualization.analise_fo_xlsx import escrever_aba_analise_fo
 

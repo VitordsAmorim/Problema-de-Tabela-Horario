@@ -6,8 +6,8 @@ from .modelo import Disciplina, Instancia, Sala
 
 
 def ler_instancia(path: str | Path) -> Instancia:
-    linhas = iter(l.strip() for l in Path(path).read_text(encoding="utf-8-sig").splitlines()
-                  if l.strip())
+    linhas = iter(linha.strip() for linha in Path(path).read_text(encoding="utf-8-sig").splitlines()
+                  if linha.strip())
 
     def proxima() -> str:
         try:

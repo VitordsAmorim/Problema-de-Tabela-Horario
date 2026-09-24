@@ -60,7 +60,6 @@ import argparse
 import csv
 import datetime as _dt
 import os
-import re
 import statistics as st
 import subprocess
 import sys
@@ -74,15 +73,14 @@ _RAIZ = _AQUI.parents[2]
 sys.path.insert(0, str(_RAIZ))
 sys.path.insert(0, str(_AQUI))
 
+import random  # noqa: E402
+
 from smoke_test import (  # noqa: E402
     escolher_runner,
     ler_parametros,
     montar_argv,
     sortear_config,
 )
-
-import random  # noqa: E402
-
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Secao [forbidden] do parameters.txt (o smoke_test nao a interpreta)
@@ -224,7 +222,7 @@ def spearman(xs: Sequence[float], ys: Sequence[float]) -> float:
 
     a, b = postos(xs), postos(ys)
     ma, mb = st.mean(a), st.mean(b)
-    num = sum((x - ma) * (y - mb) for x, y in zip(a, b))
+    num = sum((x - ma) * (y - mb) for x, y in zip(a, b, strict=False))
     den = (sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b)) ** 0.5
     return num / den if den else 0.0
 

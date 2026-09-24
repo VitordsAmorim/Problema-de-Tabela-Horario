@@ -1,0 +1,220 @@
+"""Preparação de uma execução ALNS a partir da solução inicial fornecida."""
+
+from __future__ import annotations
+
+import copy
+import random
+import time
+from collections.abc import Sequence
+
+from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
+from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
+from timetable.problems.ufes.solution.solucao import Solucao
+from timetable.solver.alns.mecanismos import (
+    Orcamento,
+    capturar_incumbente,
+    chave_incumbente,
+    criar_seletores,
+    preparar_cronograma,
+)
+from timetable.utils.operator_metrics import OperatorMetricsCollector
+
+from .catalogo import (
+    DESTROY_OPERATOR_STATES,
+    REPAIR_OPERATOR_STATES,
+    _clonar_operadores,
+    _OperatorState,
+    _registrar_operadores_no_collector,
+)
+from .destrutivos import _precomputar_conflitos_entre_cursos
+from .estado import (
+    AcompanhamentoALNS,
+    BuscaPreparada,
+    ContextoALNS,
+    ControleExecucao,
+    EstadoBusca,
+    PortfolioALNS,
+    pontuacao_aceitacao,
+)
+from .features import DestroyLimitDecrescente, PenalidadeInviabAdaptativa, Reheater, estimar_p_max
+from .parametros import ParametrosALNS
+
+
+def _preparar_operadores(
+    definicoes: Sequence[_OperatorState],
+    ativos: Sequence[str] | None,
+    campo: str,
+) -> list[_OperatorState]:
+    if ativos is not None:
+        nomes = set(ativos)
+        validos = {op.nome_operador for op in definicoes}
+        invalidos = sorted(nomes - validos)
+        if invalidos:
+            raise ValueError(
+                f"{campo} contém nomes desconhecidos: {invalidos}. Válidos: {sorted(validos)}"
+            )
+        definicoes = [op for op in definicoes if op.nome_operador in nomes]
+        if not definicoes:
+            raise ValueError(f"{campo} não selecionou nenhum operador válido.")
+    # A ordem do catálogo, não a ordem da configuração, governa os sorteios.
+    return _clonar_operadores(definicoes)
+
+
+def preparar_busca(
+    sol: Solucao,
+    contexto: ContextoALNS,
+    parametros: ParametrosALNS,
+    rng: random.Random,
+    operator_metrics: OperatorMetricsCollector | None,
+) -> BuscaPreparada:
+    aulas, avaliador = contexto.aulas, contexto.avaliador
+    vincular_professores_fixos(sol, aulas)
+    aula_por_id = {aula.id_aula: aula for aula in aulas}
+    conflitos = _precomputar_conflitos_entre_cursos(aulas)
+    total_aulas = len(aulas)
+
+    destruicao, reparo, selecao = parametros.destruicao, parametros.reparo, parametros.selecao
+    destroy = _preparar_operadores(
+        DESTROY_OPERATOR_STATES,
+        destruicao.destroy_ops_ativos,
+        "destroy_ops_ativos",
+    )
+    repair = _preparar_operadores(
+        REPAIR_OPERATOR_STATES,
+        reparo.repair_ops_ativos,
+        "repair_ops_ativos",
+    )
+    _registrar_operadores_no_collector(operator_metrics, destroy)
+    _registrar_operadores_no_collector(operator_metrics, repair)
+    if str(selecao.selecao_operador).lower().strip() != "selecao_reativa":
+        raise ValueError("Produção utiliza somente selecao_reativa.")
+    mapa_destroy = {op.nome_operador: op for op in destroy}
+    mapa_repair = {op.nome_operador: op for op in repair}
+    seletor_destroy, seletor_repair = criar_seletores(
+        list(mapa_destroy),
+        list(mapa_repair),
+        B=selecao.selecao_reativa_b,
+        delta=selecao.selecao_reativa_delta,
+        rng=rng,
+    )
+    portfolio = PortfolioALNS(
+        destroy,
+        repair,
+        mapa_destroy,
+        mapa_repair,
+        seletor_destroy,
+        seletor_repair,
+    )
+
+    # Extensão dinâmica preexistente, consultada por getattr nos operadores. Não alterar
+    # o modelo canônico só para declará-la: isso invalidaria as assinaturas das iniciais.
+    avaliador.insercao_incremental = (  # type: ignore[attr-defined]
+        InsercaoIncremental(avaliador) if parametros.avaliacao.avaliacao_incremental else None
+    )
+    avaliacao = avaliador.avaliar(sol)
+    if any(not v.startswith("RF1: Aula não alocada:") for v in avaliacao.violacoes_hard):
+        raise ValueError(
+            "Solução inicial contém violações duras: " + "; ".join(avaliacao.violacoes_hard)
+        )
+    pontuacao = pontuacao_aceitacao(
+        avaliacao,
+        sol,
+        total_aulas,
+        parametros.penalidade.penalidade_nao_alocada,
+    )
+    termico = parametros.temperatura
+    temperatura, minima, taxa, cronograma = preparar_cronograma(
+        score_atual=pontuacao,
+        temperatura_inicial_modo=termico.temperatura_inicial_modo,
+        temperatura_inicial=termico.temperatura_inicial,
+        fracao_piora_inicial=termico.fracao_piora_inicial,
+        temperatura_minima=termico.temperatura_minima,
+        taxa_resfriamento=termico.taxa_resfriamento,
+        razao_declinio=termico.razao_declinio,
+        iters=parametros.orcamento.iters,
+    )
+    best_global, best_chave, best_sol = capturar_incumbente(
+        sol,
+        avaliacao,
+        chave_incumbente(avaliacao.hard_ok, total_aulas - sol.total_alocadas(), avaliacao.objetivo),
+        copy.deepcopy,
+    )
+    estado = EstadoBusca(avaliacao, pontuacao, best_global, best_chave, best_sol)
+    inicio = time.perf_counter()
+    limites = parametros.orcamento
+    orcamento = Orcamento(
+        limites.iters,
+        limites.tempo_max_s,
+        limites.max_iters_sem_melhoria,
+        inicio,
+        time.perf_counter,
+    )
+    acompanhamento = AcompanhamentoALNS(
+        avaliacao,
+        [
+            {
+                "tipo": "inicial",
+                "iteracao": 0,
+                "tempo_s": 0.0,
+                "objetivo": float(avaliacao.objetivo),
+                "hard_ok": bool(avaliacao.hard_ok),
+                "nao_alocadas": best_chave[1],
+            }
+        ],
+    )
+
+    destroy_limit = None
+    if destruicao.destroy_limit_decrescente:
+        pct = (
+            destruicao.destroy_pct_inicial
+            if destruicao.destroy_pct_inicial is not None
+            else destruicao.fracao_destroy
+        )
+        destroy_limit = DestroyLimitDecrescente(
+            n_max_inicial=max(destruicao.minimo_destroy, int(round(pct * total_aulas))),
+            delta=destruicao.destroy_delta,
+            iters_esperadas=max(limites.iters, 1),
+            ativo=True,
+        )
+    penalidade = None
+    pena = parametros.penalidade
+    if pena.penalidade_adaptativa:
+        p_max = (
+            estimar_p_max(pesos_soft=avaliador.pesos_soft)
+            if pena.penalidade_p_max is None
+            else pena.penalidade_p_max
+        )
+        penalidade = PenalidadeInviabAdaptativa(
+            p_inicial=max(1.0, avaliacao.objetivo / max(total_aulas, 1)),
+            p_max=p_max,
+            alpha=pena.penalidade_alpha,
+            ativo=True,
+        )
+    reheat = parametros.reaquecimento
+    reheater = (
+        Reheater(
+            reheat_iters=reheat.reheat_iters,
+            psi=reheat.reheat_psi,
+            temperatura_alvo=minima,
+            ativo=True,
+        )
+        if reheat.reheat_ativo
+        else None
+    )
+    p_max_noise = reparo.repair_p_max_noise
+    if p_max_noise is None:
+        p_max_noise = estimar_p_max(pesos_soft=avaliador.pesos_soft)
+    controle = ControleExecucao(
+        orcamento,
+        temperatura,
+        minima,
+        taxa,
+        cronograma,
+        destroy_limit,
+        penalidade,
+        reheater,
+        p_max_noise,
+    )
+    return BuscaPreparada(
+        aula_por_id, conflitos, total_aulas, portfolio, estado, controle, acompanhamento
+    )

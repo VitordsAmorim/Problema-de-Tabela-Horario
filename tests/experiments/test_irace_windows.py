@@ -1,16 +1,15 @@
 """Regressões da integração cmd.exe / PowerShell, sem iniciar campanhas."""
 
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
-
 ROOT = Path(__file__).resolve().parents[2]
-pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Integração Windows")
+pytestmark = [pytest.mark.integracao, pytest.mark.skipif(sys.platform != "win32", reason="Integração Windows")]
 
 
 def test_batch_funciona_fora_da_raiz(tmp_path):

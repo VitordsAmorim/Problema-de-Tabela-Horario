@@ -1,12 +1,12 @@
 """Entrada independente: avaliar grades oficiais ou preparar iniciais CB-CTT."""
 
 import argparse
-from dataclasses import asdict
 import json
 import os
-from pathlib import Path
 import platform
 import sys
+from dataclasses import asdict
+from pathlib import Path
 
 from . import avaliar, ler_instancia, ler_solucao
 
@@ -35,7 +35,7 @@ def main(argv: list[str] | None = None) -> int:
     from timetable.experiments.armazenamento import area_preservada, area_teste
     from timetable.experiments.catalogo import registrar_tarefa
     from timetable.experiments.itc_iniciais import ConstrucaoIncompleta, preparar_inicial
-    from timetable.experiments.registros import _atomico
+    from timetable.experiments.persistencia import escrever_atomico
     from timetable.experiments.revisoes import codigo_em_execucao, raiz_dados, relancar
     from timetable.problems.itc2007.cb_ctt.avaliacao import PESOS
     from timetable.solver.construtivos.itc2007.cb_ctt import ParametrosConstrucao
@@ -76,13 +76,13 @@ def main(argv: list[str] | None = None) -> int:
                          "pythonhashseed": os.environ.get("PYTHONHASHSEED"),
                          "plataforma": platform.platform()},
         }
-        _atomico(pasta / "manifesto.json", json.dumps(manifesto, indent=2).encode())
+        escrever_atomico(pasta / "manifesto.json", json.dumps(manifesto, indent=2).encode())
         for path in paths:
             try:
                 ref, payload = preparar_inicial(path, deposito, seed=args.seed,
                                                 parametros=parametros, codigo=codigo)
             except ConstrucaoIncompleta as exc:
-                _atomico(pasta / "falha_construcao.json", json.dumps({
+                escrever_atomico(pasta / "falha_construcao.json", json.dumps({
                     "instancia": path.name, "avaliacao": asdict(exc.resultado.avaliacao),
                     "tentativas": exc.resultado.tentativas,
                     "tempo_s": exc.resultado.tempo_s,
@@ -98,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
                 "base_deposito": "repositorio" if args.preservar else "manifesto",
                 "seed_construcao": args.seed,
             }
-            _atomico(pasta / "manifesto.json", json.dumps(manifesto, indent=2).encode())
+            escrever_atomico(pasta / "manifesto.json", json.dumps(manifesto, indent=2).encode())
             if args.preservar:
                 registrar_tarefa(pasta, path.stem, estado="concluida", valido=True,
                                   factivel=True, fo=sum(payload["avaliacao"]["custos"].values()))

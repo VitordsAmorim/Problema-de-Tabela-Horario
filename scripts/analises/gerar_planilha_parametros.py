@@ -63,6 +63,7 @@ from openpyxl.utils import get_column_letter  # noqa: E402
 
 from timetable.solver.alns.ufes.algoritmo import alns_search  # noqa: E402
 from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
+from timetable.solver.alns.ufes.parametros import ParametrosALNS  # noqa: E402
 
 CENARIO = RAIZ / "tuning" / "irace" / "scenarios" / "alns_reativo_740"
 P_PARAMETERS = CENARIO / "parameters.txt"
@@ -129,7 +130,7 @@ def ler_default(caminho: Path) -> Dict[str, str]:
         if all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", c) for c in campos):
             nomes = campos
         elif nomes is not None:
-            return dict(zip(nomes, campos))
+            return dict(zip(nomes, campos, strict=False))
     raise RuntimeError(f"nao achei a linha de valores em {caminho}")
 
 
@@ -453,7 +454,7 @@ def aba_descricoes(wb, data_str):
     ws = wb.create_sheet("O que cada um faz")
     ncols = 6
     r = titulo(ws, "O papel de cada parametro no algoritmo",
-               f"Descricoes derivadas da leitura de timetable/solver/alns/ufes/algoritmo.py e "
+               f"Descricoes derivadas dos modulos em timetable/solver/alns/ufes/ e "
                f"timetable/solver/alns/selecao/selecao_reativa.py, conferidas em {data_str}. "
                f"As formulas sao transcritas do codigo, nao do artigo.", ncols)
     cabecalho(ws, r, ["N", "Parametro", "O que faz", "Formula no codigo",
@@ -758,11 +759,14 @@ def main() -> int:
     cls = montar_classificacao(nomes_espaco)
     conferir_cobertura(cls)
 
-    # Parametros que existem so na assinatura, conferidos contra o codigo.
+    # A configuração tipada deve preservar todos os nomes dos registros planos.
+    if ParametrosALNS.nomes() != set(PARAMETROS_ALNS):
+        raise SystemExit("TRAVA DE COERENCIA: ParametrosALNS diverge de PARAMETROS_ALNS.")
+    # Instrumentação é separada dos parâmetros científicos na assinatura.
     sig = inspect.signature(alns_search)
     so_sig = [n for n in sig.parameters
               if n not in PARAMETROS_ALNS and sig.parameters[n].default is not inspect._empty
-              and n != "rng"]
+              and n not in ("rng", "parametros")]
     declarados = {n for n, *_ in SO_ASSINATURA}
     if set(so_sig) != declarados:
         raise SystemExit(

@@ -4,9 +4,9 @@ Cada célula usa um par fixo. A referência é o portfólio reativo completo.
 Interação = média da célula - média da linha - média da coluna + média geral.
 Não estima a contribuição marginal de operadores dentro da seleção reativa.
 """
-from collections import defaultdict
 import math
 import statistics
+from collections import defaultdict
 
 
 def estatistica(valores):

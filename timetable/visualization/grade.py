@@ -1,7 +1,8 @@
 from __future__ import annotations
-from timetable.problems.ufes.solution.solucao import Solucao
 
 import pandas as pd
+
+from timetable.problems.ufes.solution.solucao import Solucao
 
 
 def construir_grade_recurso(

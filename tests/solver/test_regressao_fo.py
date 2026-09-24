@@ -5,10 +5,12 @@ import random
 
 import pytest
 
-from timetable.solver.construtivos.ufes.construtivo import construir_solucao
-from tests.solver.test_solver_interface import rodar
+from tests.apoio.alns import rodar
+from tests.apoio.caminhos import INSTANCIA_TOY
 from timetable.problems.ufes.contexto import montar_contexto
-from tests.conftest import INSTANCIA_TOY
+from timetable.solver.construtivos.ufes.construtivo import construir_solucao
+
+pytestmark = pytest.mark.regressao
 
 
 def test_fo_construtivo_mrv_lcv_com_pesos_antigos():

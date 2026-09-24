@@ -101,7 +101,6 @@ USO
 from __future__ import annotations
 
 import argparse
-import datetime as _dt
 import itertools
 import json
 import os
@@ -122,7 +121,7 @@ sys.path.insert(0, str(_RAIZ))
 try:                                  # 3.11+
     import tomllib as _toml
 except ModuleNotFoundError:           # 3.10
-    import tomli as _toml             # type: ignore[no-redef]
+    import tomli as _toml  # type: ignore[no-redef]
 
 # Mesmos valores do target_runner. Repetidos aqui, e nao importados, porque o
 # target_runner e um executavel de linha de comando do irace: importa-lo
@@ -167,8 +166,8 @@ NOME_TUNED = "sintonizado"
 
 def ler_default_txt(caminho: Path) -> Dict[str, Any]:
     """Le o `default.txt` do cenario: uma linha de nomes, uma de valores."""
-    linhas = [l.strip() for l in caminho.read_text(encoding="utf-8").splitlines()
-              if l.strip() and not l.strip().startswith("#")]
+    linhas = [linha.strip() for linha in caminho.read_text(encoding="utf-8").splitlines()
+              if linha.strip() and not linha.strip().startswith("#")]
     if len(linhas) < 2:
         raise SystemExit(f"{caminho}: esperava linha de nomes e linha de valores")
     nomes = linhas[0].split()
@@ -178,7 +177,7 @@ def ler_default_txt(caminho: Path) -> Dict[str, Any]:
             f"{caminho}: {len(nomes)} nomes contra {len(valores)} valores. "
             "O arquivo e POSICIONAL: as duas linhas tem de ter o mesmo tamanho."
         )
-    return {n: _num(v) for n, v in zip(nomes, valores)}
+    return {n: _num(v) for n, v in zip(nomes, valores, strict=False)}
 
 
 def ler_tuned(caminho: Path, solver: str) -> Dict[str, Any]:
@@ -243,8 +242,8 @@ def worker(nome: str, seed: int, instancia: str, iters: int, config_file: str) -
     os.chdir(_RAIZ)
 
     from timetable.problems.ufes.contexto import montar_contexto
-    from timetable.solver.base import SOLVERS
     from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+    from timetable.solver.base import SOLVERS
 
     configs = json.loads(Path(config_file).read_text(encoding="utf-8"))
     if nome not in configs:
@@ -314,7 +313,7 @@ def wilcoxon_pareado(a: Sequence[float], b: Sequence[float],
     """
     if len(a) != len(b):
         raise ValueError("a e b tem tamanhos diferentes")
-    d = [x - y for x, y in zip(a, b)]
+    d = [x - y for x, y in zip(a, b, strict=False)]
     nulos = sum(1 for v in d if v == 0)
     dnz = [v for v in d if v != 0]
     n = len(dnz)
@@ -325,8 +324,8 @@ def wilcoxon_pareado(a: Sequence[float], b: Sequence[float],
         return saida
 
     r = postos_medios([abs(v) for v in dnz])
-    w_mais = sum(ri for ri, v in zip(r, dnz) if v > 0)
-    w_menos = sum(ri for ri, v in zip(r, dnz) if v < 0)
+    w_mais = sum(ri for ri, v in zip(r, dnz, strict=False) if v > 0)
+    w_menos = sum(ri for ri, v in zip(r, dnz, strict=False) if v < 0)
     obs = min(w_mais, w_menos)
     total = w_mais + w_menos
 
@@ -336,7 +335,7 @@ def wilcoxon_pareado(a: Sequence[float], b: Sequence[float],
         casos = 0
         for sinais in itertools.product((0, 1), repeat=n):
             casos += 1
-            wp = sum(ri for ri, s in zip(r, sinais) if s)
+            wp = sum(ri for ri, s in zip(r, sinais, strict=False) if s)
             if min(wp, total - wp) <= obs:
                 piores += 1
         p = piores / casos
@@ -372,7 +371,8 @@ def wilcoxon_pareado(a: Sequence[float], b: Sequence[float],
 def resumir(linhas: List[Dict[str, Any]]) -> None:
     bons = [r for r in linhas if "erro" not in r]
     if not bons:
-        print("nenhuma rodada valida"); return
+        print("nenhuma rodada valida")
+        return
     instancias = sorted({r["inst"] for r in bons})
     horizontes = sorted({r["iters"] for r in bons})
 
@@ -407,7 +407,6 @@ def resumir(linhas: List[Dict[str, Any]]) -> None:
         print(f"\n{'instancia':12s} {'pares':>5s} {'empates':>7s} {'HL':>8s} "
               f"{'r postos':>8s} {'p':>8s}  veredicto")
         for inst in instancias:
-            d = {r["config"]: {} for r in bons}
             porcfg: Dict[str, Dict[int, float]] = {NOME_DEFAULT: {}, NOME_TUNED: {}}
             ini: Dict[str, Dict[int, float]] = {NOME_DEFAULT: {}, NOME_TUNED: {}}
             for r in bons:
@@ -507,8 +506,8 @@ def main(argv: List[str]) -> int:
         return worker(c, int(s), i, int(it), args.config_file)
 
     if args.resumir:
-        linhas = [json.loads(l) for l in
-                  Path(args.resumir).read_text(encoding="utf-8").splitlines() if l.strip()]
+        linhas = [json.loads(linha) for linha in
+                  Path(args.resumir).read_text(encoding="utf-8").splitlines() if linha.strip()]
         resumir(linhas)
         return 0
 
@@ -553,7 +552,6 @@ def main(argv: List[str]) -> int:
         ap.error("A lista de avaliação não pode estar vazia.")
     seeds = [args.semente_base + i for i in range(args.sementes)]
 
-    carimbo = _dt.datetime.now().strftime("%Y%m%d_%H%M%S")
     rot = rotulo_maquina(args.rotulo)
     saida = Path(args.saida)
     saida.parent.mkdir(parents=True, exist_ok=True)

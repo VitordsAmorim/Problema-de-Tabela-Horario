@@ -1,15 +1,16 @@
 """Decodificação UFES usando os domínios, hard checks e as seis softs canônicas."""
 
-from copy import deepcopy
 import hashlib
 import heapq
 import json
+from copy import deepcopy
 
 from timetable.problems.ufes.constraints.hard_checks import violacoes_hard
 from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
 from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.problems.ufes.solution.operacoes import alocar, pode_alocar
 from timetable.problems.ufes.solution.solucao import Solucao
+
 from .motor import Decodificacao, DecodificacaoInterrompida, conferir_cromossomo
 
 

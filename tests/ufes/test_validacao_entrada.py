@@ -4,8 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from tests.ufes.test_restricoes_contratos import ENTRADA_MINIMA
+from tests.apoio.ufes import ENTRADA_MINIMA
 from timetable.problems.ufes.parsing.parser_ctt import load_ctt
+
+pytestmark = pytest.mark.rapido
 
 
 @pytest.mark.parametrize(

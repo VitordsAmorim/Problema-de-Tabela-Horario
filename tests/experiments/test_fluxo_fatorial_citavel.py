@@ -1,16 +1,19 @@
 """Duas rodadas reais, com uma única inicial congelada fora de fontes/."""
 
-from argparse import Namespace
 import os
-from pathlib import Path
 import subprocess
 import sys
+from argparse import Namespace
+
+import pytest
 
 from scripts.experimentos import sensibilidade_operadores as estudo
+from tests.apoio.caminhos import RAIZ
 from timetable.experiments.config_io import carregar_config_experimento
 from timetable.experiments.fechamento import validar
 from timetable.experiments.registros import ler_registro, listar_registros
-from tests.conftest import RAIZ
+
+pytestmark = pytest.mark.integracao
 
 
 def test_fatorial_congelado_executa_e_fecha_com_construtivos_unificados(tmp_path, monkeypatch):
@@ -20,8 +23,8 @@ def test_fatorial_congelado_executa_e_fecha_com_construtivos_unificados(tmp_path
     config['parametros']['alns']['destroy_ops_ativos'] = estudo.NOMES_DESTROY[:1]
     config['parametros']['alns']['repair_ops_ativos'] = estudo.NOMES_REPAIR[:1]
     from timetable.experiments.construcao import preparar_construtivos
-    from timetable.problems.ufes.contexto import montar_contexto
     from timetable.experiments.iniciais import resolver_inicial
+    from timetable.problems.ufes.contexto import montar_contexto
     instancia = RAIZ / 'data/instances/ufes/toy_UFES.ctt'
     iniciais = tmp_path / 'iniciais'
     preparar_construtivos(montar_contexto(instancia), instancia,

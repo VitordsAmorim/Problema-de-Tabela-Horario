@@ -10,6 +10,8 @@ from openpyxl.worksheet.table import Table
 from timetable.experiments.horarios_irace import selecionar_minimos
 from timetable.visualization.horarios_irace import exportar_horarios_irace
 
+pytestmark = pytest.mark.integracao
+
 
 def observacao(instancia="A.txt", cost=10, rodada=1, config=1, seed=42):
     return dict(instancia=instancia, cost=cost, rodada=rodada, configuration=config,

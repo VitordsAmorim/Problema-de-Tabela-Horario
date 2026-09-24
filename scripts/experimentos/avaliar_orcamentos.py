@@ -4,22 +4,31 @@ from __future__ import annotations
 
 import argparse
 import math
-from pathlib import Path
 import sys
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.config_io import carregar_config_experimento
-from timetable.core.caminhos import caminho_projeto
-from timetable.experiments.armazenamento import area_preservada, area_teste, caminho_teste
-from timetable.experiments.catalogo import caminho_output, registrar_tarefa, resolver_campanha
-from timetable.experiments.iniciais import congelar_iniciais
-from timetable.experiments.protocolo import congelar_protocolo_cli
-from timetable.experiments.registros import consolidar_registros
-from timetable.experiments.revisoes import raiz_dados, relancar
-from timetable.experiments.runner import ExperimentConfig, run_instance
-from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.core.caminhos import caminho_projeto  # noqa: E402
+from timetable.experiments.armazenamento import (  # noqa: E402
+    area_preservada,
+    area_teste,
+    caminho_teste,
+)
+from timetable.experiments.catalogo import (  # noqa: E402
+    caminho_output,
+    registrar_tarefa,
+    resolver_campanha,
+)
+from timetable.experiments.config_io import carregar_config_experimento  # noqa: E402
+from timetable.experiments.iniciais import congelar_iniciais  # noqa: E402
+from timetable.experiments.protocolo import congelar_protocolo_cli  # noqa: E402
+from timetable.experiments.registros import consolidar_registros  # noqa: E402
+from timetable.experiments.revisoes import raiz_dados, relancar  # noqa: E402
+from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos  # noqa: E402
 
 
 def main(argv=None):

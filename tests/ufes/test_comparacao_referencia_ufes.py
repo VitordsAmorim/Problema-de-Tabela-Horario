@@ -1,16 +1,20 @@
 from pathlib import Path
 
+import pytest
+
+from timetable.problems.ufes.contexto import montar_contexto
 from timetable.problems.ufes.referencia_institucional import (
     COMPONENTES,
     construir_solucao_referencia,
     detalhar_penalidades,
 )
-from timetable.problems.ufes.contexto import montar_contexto
-
 
 RAIZ = Path(__file__).resolve().parents[2]
 INSTANCIA = RAIZ / "data/instances/ufes/VIX_20262.txt"
 REFERENCIA = RAIZ / "data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv"
+
+
+pytestmark = pytest.mark.rapido
 
 
 def test_referencia_ufes_projetada_e_factivel_e_auditavel():

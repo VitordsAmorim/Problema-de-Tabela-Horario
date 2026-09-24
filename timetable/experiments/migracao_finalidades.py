@@ -5,8 +5,16 @@ from __future__ import annotations
 from pathlib import Path
 
 from .catalogo import (
-    ALGORITMOS, CLASSES, _agora, _gravar, _ler, _mover, _sem_links,
-    caminho_grupo, inventario, pasta_finalidade,
+    ALGORITMOS,
+    CLASSES,
+    _agora,
+    _gravar,
+    _ler,
+    _mover,
+    _sem_links,
+    caminho_grupo,
+    inventario,
+    pasta_finalidade,
 )
 
 REGISTRO = "outputs/migracao_finalidades_20260922.json"

@@ -363,7 +363,7 @@ _NOTA_NAO_ALOCADA = (
 
 _NOTA_AUDITORIA = (
     "(‡‡) Auditoria/decisão de 2026-07-15, conferida contra o código "
-    "(timetable/solver/alns/ufes/algoritmo.py e timetable/solver/alns/ufes/reparos/soft.py): os 11 "
+    "(timetable/solver/alns/ufes/reparacao.py e timetable/solver/alns/ufes/reparos/soft.py): os 11 "
     "operadores acima existem, estão registrados na roleta e executam. "
     "Mudanças desta data: (1) 2stage_mean_repair e 2stage_mean_noise_repair "
     "foram REMOVIDOS, no artigo de Kiefer et al. (2017), as variantes best e "

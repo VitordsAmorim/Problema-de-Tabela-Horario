@@ -30,6 +30,9 @@ INSTANCIAS = sorted(
 )
 
 
+pytestmark = pytest.mark.rapido
+
+
 def test_ha_instancias_para_verificar():
     """Falha se o glob parar de encontrar instâncias, evitando suíte vazia e verde."""
     assert INSTANCIAS, f"Nenhuma instância .txt/.ctt em {DIR_INSTANCIAS}"

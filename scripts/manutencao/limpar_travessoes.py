@@ -382,7 +382,7 @@ def main() -> int:
         tocados += 1
         antes_l, depois_l = base.split("\n"), novo.split("\n")
         if len(antes_l) == len(depois_l):
-            for i, (a, d) in enumerate(zip(antes_l, depois_l), 1):
+            for i, (a, d) in enumerate(zip(antes_l, depois_l, strict=False), 1):
                 if a != d:
                     linhas_rel += [f"{rel}:{i}", f"  - {a}", f"  + {d}", ""]
         else:

@@ -20,6 +20,8 @@ from timetable.experiments.catalogo import (
     resumo_campanha,
 )
 
+pytestmark = pytest.mark.rapido
+
 
 def test_matriz_persiste_falhas_retomada_e_factibilidade_independente(tmp_path):
     pasta = iniciar_campanha(tmp_path, "dez_rodadas", tarefas=[
@@ -72,6 +74,7 @@ def test_tarefa_ativa_nao_pode_ser_movida(tmp_path):
 
 def test_promocao_repete_bloqueio_transitorio_windows(tmp_path, monkeypatch):
     from pathlib import Path
+
     from timetable.experiments import catalogo
 
     pasta = iniciar_campanha(tmp_path, "transitorio", tarefas=[{"id": "1"}])

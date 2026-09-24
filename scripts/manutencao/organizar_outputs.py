@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.catalogo import (
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.catalogo import (  # noqa: E402
     cadastrar_legado,
     encerrar_campanha,
     executar_migracao,

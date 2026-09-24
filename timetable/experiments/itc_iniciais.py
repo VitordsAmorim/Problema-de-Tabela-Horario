@@ -1,13 +1,13 @@
 """Iniciais CB-CTT por conteúdo: índice único e referências verificadas, sem cópias."""
 
-from dataclasses import asdict
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
+from dataclasses import asdict
+from pathlib import Path
 
-from timetable.experiments.registros import _atomico, _travar
+from timetable.experiments.persistencia import escrever_atomico, travar_diretorio
 from timetable.problems.itc2007.cb_ctt import Alocacao, Solucao, avaliar, ler_instancia
 from timetable.solver.construtivos.itc2007.cb_ctt import ParametrosConstrucao, construir
 
@@ -77,7 +77,7 @@ def preparar_inicial(instancia: Path, deposito: Path, *, seed: int,
     deposito.mkdir(parents=True, exist_ok=True)
     indice_path = deposito / "indice.json"
     # Serializa preparações do mesmo depósito para não executar duas vezes o mesmo pedido.
-    with _travar(deposito):
+    with travar_diretorio(deposito):
         indice = json.loads(indice_path.read_bytes()) if indice_path.exists() else {}
         if identificador in indice:
             ref = {"id": identificador, "sha256": indice[identificador]}
@@ -101,9 +101,9 @@ def preparar_inicial(instancia: Path, deposito: Path, *, seed: int,
         if objeto.exists() and objeto.read_bytes() != dados:
             raise ValueError("Objeto ITC existente diverge de seu hash")
         if not objeto.exists():
-            _atomico(objeto, dados)
+            escrever_atomico(objeto, dados)
         indice[identificador] = sha
-        _atomico(indice_path, _bytes(indice))
+        escrever_atomico(indice_path, _bytes(indice))
         ref = {"id": identificador, "sha256": sha}
         return ref, carregar_referencia(deposito, ref, instancia)
 

@@ -66,8 +66,8 @@ VARIANTE_JANELAS = "periodos_vagos"
 def _worker(instancia: str, tempo_max_s: float, seed: int) -> int:
     """Roda UMA avaliacao e devolve o numero de iteracoes executadas."""
     from timetable.problems.ufes.contexto import montar_contexto
-    from timetable.solver.base import SOLVERS
     from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+    from timetable.solver.base import SOLVERS
 
     params = dict(PARAMETROS_ALNS)
     params["tempo_max_s"] = tempo_max_s
@@ -124,7 +124,7 @@ def main() -> int:
         iters = []
         for p in procs:
             out, err = p.communicate()
-            linha = [l for l in out.splitlines() if l.strip().startswith("{")]
+            linha = [texto for texto in out.splitlines() if texto.strip().startswith("{")]
             if not linha:
                 print(f"{k:>3}  FALHOU: {err.strip().splitlines()[-1] if err.strip() else 'sem saida'}")
                 iters = []

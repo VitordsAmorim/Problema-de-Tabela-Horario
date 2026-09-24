@@ -1,14 +1,16 @@
 """O fechamento real do irace deve conservar histórico, não só a tabela de elites."""
 
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
-
 RAIZ = Path(__file__).resolve().parents[2]
+
+
+pytestmark = pytest.mark.integracao
 
 
 def test_fechamento_r_preserva_rdata_e_exporta_elite(tmp_path):

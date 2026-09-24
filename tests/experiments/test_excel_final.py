@@ -1,13 +1,14 @@
 """A CLI exporta a mesma solução final do JSON, sem grades construtivas extras."""
-import json
 
 import openpyxl
 import pytest
 
+from tests.apoio.caminhos import INSTANCIA_TOY
 from timetable.cli import main
 from timetable.experiments.registros import ler_registro, listar_registros
 from timetable.visualization.resultado_excel import exportar_resultado_excel
-from tests.conftest import INSTANCIA_TOY
+
+pytestmark = pytest.mark.integracao
 
 
 def test_cli_excel_final_unico(tmp_path, monkeypatch):

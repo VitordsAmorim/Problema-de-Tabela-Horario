@@ -1,16 +1,16 @@
 """MILP UFES exato: auxiliares definem as seis penalidades inclusive com peso zero."""
 
+import math
 from collections import defaultdict
 from copy import deepcopy
 from dataclasses import dataclass
-import math
 
 from timetable.problems.ufes.constraints.hard_checks import violacoes_hard
 from timetable.problems.ufes.evaluation.optativas_turno import optativas_no_turno
 from timetable.problems.ufes.evaluation.sobrecarga_professor import _identificar_turnos
 from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.problems.ufes.solution.operacoes import alocar
-from timetable.problems.ufes.solution.solucao import Solucao, Alocacao
+from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
 
 
 def dependencia():
@@ -171,7 +171,7 @@ def construir(contexto, *, referencia: Solucao | None = None) -> ModeloUFES:
             modal = m.integer_var(lb=0, ub=n)
             seletores = m.binary_var_list(len(contagens))
             m.add_constraint(m.sum(seletores) == 1)
-            for s, contagem in zip(seletores, contagens):
+            for s, contagem in zip(seletores, contagens, strict=False):
                 m.add_constraint(modal >= contagem)
                 m.add_constraint(modal <= contagem + n * (1 - s))
             instabilidade.append(n - modal)

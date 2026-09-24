@@ -1,9 +1,9 @@
 """Estado da campanha; não interfere nas sementes nem nos algoritmos."""
+import os
+import socket
 from contextlib import contextmanager
 from datetime import datetime, timezone
-import os
 from pathlib import Path
-import socket
 
 from timetable.experiments.artefatos import escrever_json
 

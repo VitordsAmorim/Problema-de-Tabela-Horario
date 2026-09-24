@@ -5,10 +5,11 @@ import sqlite3
 import openpyxl
 import pytest
 
-from tests.experiments.test_outputs_enxutos import repositorio
-from tests.itc2007.test_execucao_alns import cli
-from timetable.experiments.registros import ler_registro, listar_registros, _tabela
+from tests.apoio.execucao import cli
 from timetable.experiments.itc import exportar_oficial
+from timetable.experiments.registros import _tabela, ler_registro, listar_registros
+
+pytestmark = pytest.mark.integracao
 
 
 @pytest.mark.parametrize('preservar', [False, True])
@@ -92,10 +93,10 @@ def test_excel_brkga_em_pasta_escolhida_e_itc_recusado(repositorio, tmp_path):
 
 
 def test_sem_factivel_nao_publica_grade_nem_exporta_e_nao_duplica_config(tmp_path):
+    from tests.apoio.itc import TOY
     from timetable.experiments.brkga import executar
-    from timetable.solver.brkga.motor import ParametrosBRKGA
     from timetable.experiments.colecao import conectar
-    from tests.itc2007.test_modelo import TOY
+    from timetable.solver.brkga.motor import ParametrosBRKGA
     entrada = tmp_path / 'impossivel.ctt'
     texto = TOY.replace('Constraints: 1', 'Constraints: 6').replace(
         'A 1 2\n', ''.join(f'A {d} {p}\n' for d in range(2) for p in range(3)))

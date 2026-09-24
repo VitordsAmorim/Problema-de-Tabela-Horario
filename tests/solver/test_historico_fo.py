@@ -4,11 +4,13 @@ import copy
 
 import pytest
 
-from tests.conftest import INSTANCIA_TOY
-from tests.solver.test_solver_interface import rodar
-from tests.ufes.test_corretude import contexto, inserir
+from tests.apoio.alns import rodar
+from tests.apoio.caminhos import INSTANCIA_TOY
+from tests.apoio.ufes import contexto, inserir
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.problems.ufes.solution.solucao import Solucao
+
+pytestmark = pytest.mark.integracao
 
 
 def test_eventos_reconstroem_curva_por_iteracao(solucao_construtivo_toy):
@@ -25,9 +27,9 @@ def test_eventos_reconstroem_curva_por_iteracao(solucao_construtivo_toy):
     assert [p["tempo_s"] for p in pontos] == sorted(p["tempo_s"] for p in pontos)
     assert all(p["hard_ok"] and p["nao_alocadas"] == 0 for p in pontos)
     assert all(p["tipo"] == "melhoria" for p in pontos[1:-1])
-    for anterior, melhoria in zip(pontos, pontos[1:-1]):
+    for anterior, melhoria in zip(pontos, pontos[1:-1], strict=False):
         assert melhoria["objetivo"] < anterior["objetivo"]
-    for it, fo in zip(res.trajetoria.iteracoes, res.trajetoria.fo_best_global):
+    for it, fo in zip(res.trajetoria.iteracoes, res.trajetoria.fo_best_global, strict=False):
         assert [p for p in pontos if p["iteracao"] <= it][-1]["objetivo"] == fo
 
 

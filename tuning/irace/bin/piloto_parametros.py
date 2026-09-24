@@ -7,42 +7,57 @@ e preserva registros já existentes; incompletos são sinalizados. Não reconstr
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
-from importlib.metadata import distributions
 import os
-from pathlib import Path
 import platform
 import shutil
 import statistics
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from importlib.metadata import distributions
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from timetable.experiments.artefatos import (
-    carregar_inicial, diretorio_iniciais_padrao, escrever_json, sha256_arquivo,
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.armazenamento import area_teste, caminho_teste, nome_seguro  # noqa: E402
+from timetable.experiments.artefatos import (  # noqa: E402
+    carregar_inicial,
+    diretorio_iniciais_padrao,
+    escrever_json,
+    sha256_arquivo,
 )
-from timetable.problems.ufes.contexto import montar_contexto
-from timetable.experiments.protocolo_irace import (
-    carregar_protocolo, conferir_ambiente, parametros_protocolo,
+from timetable.experiments.catalogo import (  # noqa: E402
+    caminho_output,
+    encerrar_campanha,
+    reabrir_campanha,
+    registrar_campanha,
+    registrar_tarefa,
+    resolver_campanha,
 )
-from timetable.experiments.armazenamento import area_teste, caminho_teste, nome_seguro
-from timetable.experiments.catalogo import (
-    caminho_output, encerrar_campanha, reabrir_campanha,
-    registrar_campanha, registrar_tarefa, resolver_campanha,
+from timetable.experiments.iniciais import congelar_iniciais  # noqa: E402
+from timetable.experiments.protocolo_irace import (  # noqa: E402
+    carregar_protocolo,
+    conferir_ambiente,
+    parametros_protocolo,
 )
-from timetable.experiments.revisoes import (
-    codigo_em_execucao, fontes_campanha, raiz_dados, relancar,
+from timetable.experiments.registros import (  # noqa: E402
+    consolidar_registros,
+    ler_registro,
+    metricas_trajetoria,
+    registro_existe,
 )
-from timetable.experiments.registros import registro_existe
-from timetable.experiments.iniciais import congelar_iniciais
-from timetable.experiments.registros import (
-    consolidar_registros, ler_registro, metricas_trajetoria,
+from timetable.experiments.revisoes import (  # noqa: E402
+    codigo_em_execucao,
+    fontes_campanha,
+    raiz_dados,
+    relancar,
 )
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 
 TREINO = ("ALG_20232.txt", "ALG_20241.txt", "VIX_20232.txt", "VIX_20241.txt")
 CENARIO = "alns_reativo_740_4inst"
@@ -60,7 +75,7 @@ def configuracoes(n: int, seed: int, cenario: str) -> dict:
     if linhas[0] != list(tipos) or len(linhas[1]) != len(tipos):
         raise ValueError("Default e parâmetros não têm as mesmas colunas.")
     referencia = {k: int(v) if tipos[k] == "i" else float(v)
-                  for k, v in zip(*linhas)}
+                  for k, v in zip(*linhas, strict=False)}
     return {"referencia": referencia, **sortear_configs(n - 1, seed, cenario)}
 
 
@@ -106,7 +121,7 @@ def preparar(
         relativo = origem.relative_to(RAIZ)
         hashes[relativo.as_posix()] = sha256_arquivo(origem)
     seeds_construcao = {}
-    for instancia, inicial, seed in iniciais:
+    for instancia, _inicial, seed in iniciais:
         seeds_construcao[instancia] = seed
         for origem, relativo in [
             (RAIZ / "data/instances/ufes" / instancia, Path("data/instances/ufes") / instancia),
@@ -180,8 +195,8 @@ def validar_plano(destino: Path) -> dict:
 
 
 def worker(destino: Path, indice: int) -> int:
-    from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
     from timetable.experiments.runner import ExperimentConfig, run_instance
+    from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 
     plano = json.loads((destino / "plano.json").read_text(encoding="utf-8"))
     tarefa = plano["tarefas"][indice]

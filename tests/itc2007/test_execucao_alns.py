@@ -1,30 +1,17 @@
 """Fluxo explícito, coleção comum e iniciais ITC referenciadas sem duplicação."""
 
 import json
-import os
-from pathlib import Path
-import subprocess
-import sys
 
 import pytest
 
+from tests.apoio.execucao import cli
+from tests.apoio.itc import conferir_oficial
+from timetable.experiments.colecao import chaves, conectar, ler_item_transacao
 from timetable.experiments.itc import exportar_oficial
 from timetable.experiments.registros import ler_registro, listar_registros
-from timetable.experiments.colecao import chaves, conectar, _ler
-from tests.experiments.test_outputs_enxutos import repositorio
-from tests.itc2007.test_modelo import conferir_oficial, oficial
 from timetable.problems.itc2007.cb_ctt import avaliar, ler_instancia, ler_solucao
 
-
-def cli(repo, *args, ok=True):
-    env = {**os.environ, 'PYTHONHASHSEED': '0', 'PYTHONUTF8': '1'}
-    env.pop('TIMETABLE_CODIGO_JSON', None)
-    env.pop('TIMETABLE_REPOSITORIO', None)
-    proc = subprocess.run([sys.executable, '-m', 'timetable.cli', *map(str, args)], cwd=repo,
-                          env=env, capture_output=True, text=True, encoding='utf-8', timeout=90)
-    if ok:
-        assert proc.returncode == 0, proc.stdout + proc.stderr
-    return proc
+pytestmark = pytest.mark.integracao
 
 
 @pytest.mark.parametrize('preservar', [False, True])
@@ -54,8 +41,9 @@ def test_cli_itc_revisao_colecao_referencia_e_exportacao(repositorio, preservar,
     assert 'trajetoria' not in r['alns']
     base = resultado / 'resultados'
     with conectar(base) as db:
-        bruto = _ler(db, 'registros', chaves(base)[0])
-        antes = _ler(db, 'objetos', bruto['_armazenamento']['compartilhados']['antes'])
+        bruto = ler_item_transacao(db, 'registros', chaves(base)[0])
+        antes = ler_item_transacao(
+            db, 'objetos', bruto['_armazenamento']['compartilhados']['antes'])
         assert 'solucao' not in antes
         assert 'inicial' in bruto['_armazenamento']
     assert not list(resultado.rglob('*.zip')) and not list(resultado.rglob('fontes'))

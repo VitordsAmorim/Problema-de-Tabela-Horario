@@ -6,13 +6,12 @@ import hashlib
 import io
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tarfile
 import tempfile
-
+from pathlib import Path
 
 CAMINHOS = ("timetable", "scripts", "tuning/irace", "config", "data/instances",
             "requirements-lock.txt", "pyproject.toml")

@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import platform
 import re
 import tomllib
+from pathlib import Path
 
 from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
 

@@ -43,11 +43,17 @@ import platform
 import re
 import subprocess
 import sys
-from importlib.metadata import distributions
 from datetime import datetime
+from importlib.metadata import distributions
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+from timetable.experiments.contratos import (
+    AmbienteRegistro,
+    ConfiguracaoRegistro,
+    IdentidadeInstancia,
+    LockOpcional,
+)
 
 TIMEOUT_GIT_PADRAO_S = 60.0
 VAR_TIMEOUT_GIT = "TIMETABLE_GIT_TIMEOUT_S"
@@ -175,7 +181,7 @@ def _versoes_do_lock_opcional(caminho: Path) -> Dict[str, str]:
     return versoes
 
 
-def _ambiente(raiz: Path) -> Dict[str, Any]:
+def _ambiente(raiz: Path) -> AmbienteRegistro:
     """Identificacao do ambiente: interpretador, prefixos, lock e dependencias."""
     dependencias = dict(sorted(
         (d.metadata["Name"], d.version) for d in distributions() if d.metadata["Name"]
@@ -189,8 +195,8 @@ def _ambiente(raiz: Path) -> Dict[str, Any]:
     ) if lock else []
     instalados_por_nome = {_normalizar_nome(nome): (nome, versao)
                            for nome, versao in dependencias.items()}
-    locks_opcionais = {}
-    cobertos_por_opcional = set()
+    locks_opcionais: dict[str, LockOpcional] = {}
+    cobertos_por_opcional: set[str] = set()
     for relativo in LOCKS_OPCIONAIS:
         caminho = raiz / relativo
         if not caminho.is_file():
@@ -230,7 +236,7 @@ def _ambiente(raiz: Path) -> Dict[str, Any]:
     }
 
 
-def _avisar_ambiente(ambiente: Dict[str, Any]) -> None:
+def _avisar_ambiente(ambiente: AmbienteRegistro) -> None:
     """Avisa quando um pacote fora do lock principal não tem cobertura opcional.
 
     Aviso, nao erro: um registro de diagnostico feito fora da .venv continua
@@ -278,9 +284,9 @@ def _sha256_arquivo(caminho: Path, chunk: int = 65536) -> Optional[str]:
     return h.hexdigest()
 
 
-def _checksums_instancias(instancias: Iterable[Path]) -> Dict[str, Any]:
+def _checksums_instancias(instancias: Iterable[Path]) -> dict[str, IdentidadeInstancia]:
     """Para cada instancia, calcula tamanho + sha256."""
-    out: Dict[str, Any] = {}
+    out: dict[str, IdentidadeInstancia] = {}
     for p in instancias:
         out[p.name] = {
             "caminho": str(p),
@@ -314,7 +320,7 @@ def criar_config_snapshot(
     solver_params: Optional[Dict[str, Any]] = None,
     pesos_soft: Optional[Dict[str, float]] = None,
     extra: Optional[Dict[str, Any]] = None,
-) -> Dict[str, Any]:
+) -> ConfiguracaoRegistro:
     """
     Constroi o dicionario do snapshot. Nao escreve em disco: para gravar,
     use ``salvar_config_snapshot``.
@@ -350,7 +356,7 @@ def criar_config_snapshot(
         p.relative_to(fontes_raiz).as_posix(): _sha256_arquivo(p)
         for p in sorted((fontes_raiz / "timetable").rglob("*.py"))
     }
-    snapshot: Dict[str, Any] = {
+    snapshot: ConfiguracaoRegistro = {
         "run_id": run_id,
         "timestamp": datetime.now().isoformat(timespec="seconds"),
         "seed": seed,
@@ -373,7 +379,7 @@ def criar_config_snapshot(
 
 
 def salvar_config_snapshot(
-    snapshot: Dict[str, Any],
+    snapshot: ConfiguracaoRegistro,
     caminho: Path,
 ) -> Path:
     """Persiste o snapshot em JSON formatado. Retorna o caminho efetivo."""

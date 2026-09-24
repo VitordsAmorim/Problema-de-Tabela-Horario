@@ -1,63 +1,30 @@
 """Modelo UD2 contra contas manuais e o programa oficial, sem ALNS ou modelo UFES."""
 
 import hashlib
-from pathlib import Path
 import random
 import re
-import shutil
-import subprocess
+from pathlib import Path
 
 import pytest
 
+from tests.apoio.itc import DADOS, TOY, conferir_oficial
 from timetable.problems.itc2007.cb_ctt import (
-    Alocacao, Solucao, avaliar, escrever_solucao, ler_instancia, ler_solucao,
+    Alocacao,
+    Solucao,
+    avaliar,
+    escrever_solucao,
+    ler_instancia,
+    ler_solucao,
 )
 
 RAIZ = Path(__file__).resolve().parents[2]
-DADOS = RAIZ / "data/instances/itc2007/cb_ctt"
-TOY = """Name: teste
-Courses: 3
-Rooms: 2
-Days: 2
-Periods_per_day: 3
-Curricula: 2
-Constraints: 1
-COURSES:
-A t1 2 2 30
-B t1 1 1 10
-C t2 1 1 10
-ROOMS:
-R1 20
-R2 40
-CURRICULA:
-K1 2 A B
-K2 2 A C
-UNAVAILABILITY_CONSTRAINTS:
-A 1 2
-END.
-"""
 
 
-@pytest.fixture(scope="session")
-def oficial(tmp_path_factory):
-    compiler = shutil.which("g++")
-    if compiler is None:
-        pytest.fail("Comparação oficial exige g++ disponível no PATH")
-    fonte = RAIZ / "tests/fixtures/itc2007/validator.cc"
-    assert hashlib.sha256(fonte.read_bytes()).hexdigest() == (
-        "994234100519ace008926c55e08ede9c638dbb5fb054b7b2cda02de468cd345a")
-    exe = tmp_path_factory.mktemp("itc_oraculo") / "validator.exe"
-    subprocess.run([compiler, "-include", "cstdlib", "-O2", str(fonte), "-o", str(exe)],
-                   check=True, capture_output=True, timeout=60)
-    return exe
 
 
-def conferir_oficial(exe, entrada, saida, resultado):
-    proc = subprocess.run([str(exe), str(entrada), str(saida)], check=True,
-                          capture_output=True, text=True, timeout=20)
-    assert not proc.stderr and "warnings!" not in proc.stdout, proc.stdout + proc.stderr
-    valores = [int(n) for n in re.findall(r"(?:hard|soft)\)\s*:\s*(\d+)", proc.stdout)]
-    assert valores == [*resultado.violacoes_hard.values(), *resultado.custos.values()]
+
+
+pytestmark = pytest.mark.integracao
 
 
 def test_as_21_instancias_preservam_hashes_do_manifesto():

@@ -1,12 +1,13 @@
 """Valida e fecha estudos/ablações; não executa algoritmos nem apaga dados."""
 import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
 from zipfile import BadZipFile
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
-from timetable.experiments.fechamento import fechar_campanha, conferir_pacote
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.fechamento import conferir_pacote, fechar_campanha  # noqa: E402
 
 
 def main(argv=None):

@@ -2,9 +2,9 @@
 
 import argparse
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 from timetable.experiments.armazenamento import area_teste
 from timetable.problems.ufes.evaluation.pesos import congelar_perfil_pesos
@@ -19,9 +19,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     raiz = Path(__file__).resolve().parents[2]
     with area_teste(raiz, "irace_check") as destino:
-        from timetable.experiments.iniciais import preparar_conjunto
         from timetable.experiments.artefatos import sha256_arquivo
-
+        from timetable.experiments.iniciais import preparar_conjunto
         from timetable.experiments.protocolo_irace import instancias_treino
 
         preparar_conjunto(destino / "construtivos",

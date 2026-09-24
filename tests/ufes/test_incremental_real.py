@@ -5,17 +5,19 @@ import random
 
 import pytest
 
-from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
+from tests.apoio.alns import rodar
+from tests.apoio.caminhos import RAIZ
+from tests.apoio.ufes import contexto, inserir
 from timetable.problems.ufes.contexto import montar_contexto
+from timetable.problems.ufes.domain.recursos import Recurso
+from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
+from timetable.problems.ufes.models.problema import Curriculo, Curso, Turno
 from timetable.problems.ufes.solution.operacoes import alocar, desalocar
 from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
-from timetable.solver.alns.ufes.algoritmo import _listar_candidatos_viaveis
-from tests.conftest import RAIZ
-from tests.solver.test_solver_interface import rodar
-from tests.ufes.test_corretude import contexto, inserir
-from timetable.problems.ufes.models.problema import Curso, Curriculo, Turno
-from timetable.problems.ufes.domain.slots import Periodo
-from timetable.problems.ufes.domain.recursos import Recurso
+from timetable.solver.alns.ufes.reparacao import _listar_candidatos_viaveis
+
+pytestmark = pytest.mark.regressao
 
 
 @pytest.mark.parametrize(

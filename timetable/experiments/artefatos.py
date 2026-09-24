@@ -9,10 +9,12 @@ from pathlib import Path
 
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
+from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.problems.ufes.solution.operacoes import alocar
 from timetable.problems.ufes.solution.solucao import Solucao
-from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.utils.solution_serializer import serializar_solucao
+
+from .contratos import EstadoRegistrado
 
 VERSAO_FORMATO = 1
 
@@ -59,7 +61,7 @@ def assinatura_modelo_compativel(assinatura: str | None) -> bool:
     return assinatura == atual or (atual == MODELO_REORGANIZADO and assinatura == MODELO_ANTES)
 
 
-def estado_solucao(sol, ctx):
+def estado_solucao(sol, ctx) -> EstadoRegistrado:
     aval = ctx.avaliador.avaliar(sol)
     return {"solucao": serializar_solucao(sol, aulas=ctx.aulas), "avaliacao": asdict(aval)}
 
@@ -170,8 +172,8 @@ def carregar_inicial(path, caminho_instancia, ctx, *, seed_esperada=None, sha256
 
 def diretorio_iniciais_padrao():
     """Diretório compartilhado pela CLI, irace e ferramentas experimentais."""
-    from timetable.experiments.config_io import carregar_config_experimento
     from timetable.experiments.catalogo import caminho_output
+    from timetable.experiments.config_io import carregar_config_experimento
 
     raiz = Path(__file__).resolve().parents[2]
     config = carregar_config_experimento(raiz / "config" / "ufes" / "experimento.toml")
@@ -181,8 +183,8 @@ def diretorio_iniciais_padrao():
 
 def carregar_inicial_padrao(caminho_instancia, ctx):
     """Mesmo arquivo inicial para perfilamento, ablação, confronto e produção."""
-    from timetable.experiments.construcao import caminho_inicial
     from timetable.experiments.config_io import carregar_config_experimento
+    from timetable.experiments.construcao import caminho_inicial
 
     raiz = Path(__file__).resolve().parents[2]
     config = carregar_config_experimento(raiz / "config/ufes/experimento.toml")["execucao"]

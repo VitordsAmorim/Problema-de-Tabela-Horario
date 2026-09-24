@@ -3,16 +3,21 @@ import gzip
 import json
 import multiprocessing
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from timetable.experiments.irace_resultados import (
-    compactar_avaliacoes, registrar_avaliacao, resumir_avaliacoes, resumir_rodada,
+    compactar_avaliacoes,
+    registrar_avaliacao,
+    resumir_avaliacoes,
+    resumir_rodada,
 )
+
+pytestmark = pytest.mark.integracao
 
 
 def _registrar(args):

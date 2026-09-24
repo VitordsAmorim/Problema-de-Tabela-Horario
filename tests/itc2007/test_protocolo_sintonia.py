@@ -1,9 +1,9 @@
 """Separação de dados, parâmetro interno e portfólio próprio no protocolo ITC."""
 
 import json
-from pathlib import Path
 import sys
 import tomllib
+from pathlib import Path
 
 import pytest
 
@@ -12,6 +12,9 @@ from timetable.solver.alns.itc2007.config import carregar
 from tuning.irace.itc2007 import target
 
 RAIZ = Path(__file__).resolve().parents[2]
+
+
+pytestmark = pytest.mark.rapido
 
 
 def test_grupos_disjuntos_e_orcamento_reativo():

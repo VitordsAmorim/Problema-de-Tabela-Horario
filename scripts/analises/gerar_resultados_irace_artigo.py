@@ -27,7 +27,8 @@ import matplotlib.pyplot as plt
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
-from timetable.experiments.catalogo import caminho_output
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.catalogo import caminho_output  # noqa: E402
 
 DESTINO = RAIZ / "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/resultados/provisorios_20260914"
 RODADA = caminho_output("outputs/campanhas/irace_oficial_2400/rodada_01")
@@ -176,7 +177,7 @@ def renderizar_derivados(dados: dict) -> dict:
 
     comparacoes = reavaliacao["comparacoes_pareadas"]
     fig, axes = plt.subplots(1, 2, figsize=(7.4, 3.1), layout="constrained")
-    for ax, instancia in zip(axes, INSTANCIAS):
+    for ax, instancia in zip(axes, INSTANCIAS, strict=False):
         cs = [c for c in comparacoes if c["instancia"] == instancia]
         ax.bar(range(len(cs)), [c["diferenca_media"] for c in cs], color="#3d647a")
         ax.axhline(0, color="black", linewidth=0.8)

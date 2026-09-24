@@ -2,32 +2,33 @@
 
 from __future__ import annotations
 
-import inspect
 import random
+from collections.abc import Mapping
+from typing import Any
 
 from timetable.core.resultado import ResultadoSolver
-
+from timetable.problems.ufes.solution.solucao import Solucao
 from timetable.solver.alns.ufes.algoritmo import alns_search
+from timetable.solver.alns.ufes.estado import ContextoALNS
+from timetable.solver.alns.ufes.parametros import ParametrosALNS
 
 
-def _filtrar_params(func, params):
-    aceitos = set(inspect.signature(func).parameters)
-    desconhecidos = set(params) - aceitos
-    if desconhecidos:
-        raise ValueError(f"Parâmetros desconhecidos: {sorted(desconhecidos)}")
-    return dict(params)
-
-
-def solver_alns_proposto(sol, ctx, *, params: dict, rng: random.Random, **extras):
+def solver_alns_proposto(
+    sol: Solucao,
+    ctx: ContextoALNS,
+    *,
+    params: Mapping[str, Any] | ParametrosALNS,
+    rng: random.Random,
+    **extras,
+) -> ResultadoSolver:
+    parametros = (
+        params if isinstance(params, ParametrosALNS) else ParametrosALNS.de_mapeamento(params)
+    )
     res = alns_search(
         sol=sol,
-        problema=ctx.problema,
-        aulas=ctx.aulas,
-        doms=ctx.doms,
-        avaliador=ctx.avaliador,
-        cache=ctx.cache,
+        contexto=ctx,
+        parametros=parametros,
         rng=rng,
-        **_filtrar_params(alns_search, params),
         **extras,
     )
     return ResultadoSolver(

@@ -1,22 +1,29 @@
 """Execução UFES/CPLEX e envelope próprio na coleção compacta comum."""
 
-from dataclasses import asdict
-from copy import deepcopy
 import json
 import os
-from pathlib import Path
 import time
+from copy import deepcopy
+from dataclasses import asdict
+from pathlib import Path
 
-from .artefatos import (
-    assinatura_modelo, carregar_inicial, estado_solucao, restaurar_solucao,
-    assinatura_modelo_compativel,
-)
-from .brkga import assinatura_execucao, conferir_referencia, detalhar as reavaliar_grade
-from .iniciais import identidade_inicial, resolver_inicial
-from .registros import _digest, _json, salvar_registro
-from .revisoes import raiz_dados
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.solver.cplex.ufes.busca import ParametrosCPLEX, buscar
+
+from .artefatos import (
+    assinatura_modelo,
+    assinatura_modelo_compativel,
+    carregar_inicial,
+    estado_solucao,
+    restaurar_solucao,
+)
+from .brkga import assinatura_execucao, conferir_referencia
+from .brkga import detalhar as reavaliar_grade
+from .contratos import RegistroCPLEX
+from .iniciais import identidade_inicial, resolver_inicial
+from .persistencia import serializar_json, sha256_bytes
+from .registros import salvar_registro
+from .revisoes import raiz_dados
 
 RAIZ = Path(__file__).resolve().parents[2]
 
@@ -37,8 +44,8 @@ def carregar_grade(path, instancia, ctx, seed=None):
 def carregar_inicio(path, instancia, ctx):
     if path is None:
         return None, None
-    from .registros import ler_registro
     from .catalogo import caminho_output
+    from .registros import ler_registro
     path = caminho_output(path).resolve()
     manifesto = path.parent.parent / 'manifesto.json'
     if (manifesto.is_file()
@@ -51,7 +58,7 @@ def carregar_inicio(path, instancia, ctx):
         ref['tempos_origem'] = r.get('resultados_construtivos', {})
         return sol, ref
     if (r.get('problema', 'ufes') != 'ufes' or not r.get('depois')
-            or r['instancia_sha256'] != _digest(instancia.read_bytes())
+            or r['instancia_sha256'] != sha256_bytes(instancia.read_bytes())
             or not path.is_relative_to(raiz_dados().resolve())):
         raise ValueError('Início MIP deve ser uma grade UFES compatível e salva')
     modelo = r.get('entrada', r.get('construcao', {})).get('modelo_sha256')
@@ -63,7 +70,7 @@ def carregar_inicio(path, instancia, ctx):
                               for k in ('objetivo', 'soft_custos', 'soft_penalidades')):
         raise ValueError('Avaliação ou pesos do início MIP divergem do modelo CPLEX')
     return sol, {'tipo': 'registro', 'origem': path.relative_to(raiz_dados()).as_posix(),
-                 'sha256': _digest(_json(r)), 'metodo': r.get('metodo', 'alns'),
+                 'sha256': sha256_bytes(serializar_json(r)), 'metodo': r.get('metodo', 'alns'),
                  'tempos_origem': r.get('tempos_s', {}),
                  'construcao_origem': r.get('construcao', {}).get('resultados_construtivos'),
                  'orcamento_origem': r.get('orcamento', {})}
@@ -77,7 +84,7 @@ def conferir_inicio(ref):
     if rel.is_absolute() or '..' in rel.parts:
         raise ValueError('Referência de início MIP fora do repositório')
     r = ler_registro(raiz_dados() / rel)
-    if _digest(_json(r)) != ref['sha256']:
+    if sha256_bytes(serializar_json(r)) != ref['sha256']:
         raise ValueError('Hash do registro de início MIP divergente')
 
 
@@ -85,30 +92,32 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
               destino: Path, run_id: str, referencia: Path | None = None,
               seed_referencia: int | None = None, inicio_mip: Path | None = None,
               montar_apenas: bool = False, diagnostico: Path | None = None,
-              protocolo: dict | None = None, perfil: str = 'compacto') -> dict:
+              protocolo: dict | None = None, perfil: str = 'compacto') -> RegistroCPLEX:
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
     inicio = time.perf_counter()
     assinatura = assinatura_execucao()
     instancia = instancia.resolve()
-    sha = _digest(instancia.read_bytes())
+    sha = sha256_bytes(instancia.read_bytes())
     ctx = montar_contexto(instancia)
     sol_ref, ref = carregar_grade(referencia, instancia, ctx, seed_referencia)
     warm, warm_ref = carregar_inicio(inicio_mip, instancia, ctx)
     preparo = time.perf_counter() - inicio
     res = buscar(ctx, referencia=sol_ref, inicio_mip=warm, parametros=parametros,
                   montar_apenas=montar_apenas, diagnostico=diagnostico)
-    if assinatura_execucao() != assinatura or _digest(instancia.read_bytes()) != sha:
+    if assinatura_execucao() != assinatura or sha256_bytes(instancia.read_bytes()) != sha:
         raise ValueError('Fontes ou entrada mudaram durante a execução CPLEX')
     conferir_referencia(ref)
     conferir_inicio(warm_ref)
-    sol, av = res.pop('solucao'), res.pop('avaliacao')
+    sol = res.pop('solucao')
+    res.pop('avaliacao')
     final = estado_solucao(sol, ctx) if sol is not None else None
     tempos = res.pop('tempos_s')
     tempos.update(preparacao=preparo, total_sem_persistencia=time.perf_counter() - inicio)
     falhou = res['status'] in {'limite_licenca', 'modelo_montado'}
     lock_cplex = RAIZ / 'config/ufes/requirements-cplex-lock.txt'
-    r = {'tipo': 'execucao_cplex', 'versao': 1, 'problema': 'ufes', 'metodo': 'cplex',
+    r: RegistroCPLEX = {
+         'tipo': 'execucao_cplex', 'versao': 1, 'problema': 'ufes', 'metodo': 'cplex',
          'instancia': str(instancia), 'instancia_sha256': sha,
          'instancia_relativa': (instancia.relative_to(RAIZ).as_posix()
                                 if instancia.is_relative_to(RAIZ) else None),
@@ -124,7 +133,7 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
          'protocolo': protocolo or {'variante': 'com_inicio_mip' if warm else 'sem_inicio_mip'},
          'configuracao': {'codigo': codigo, 'fontes_sha256': assinatura,
                           'pesos_soft': ctx.pesos_soft, 'ambiente': res['ambiente'],
-                          'lock_cplex_sha256': _digest(lock_cplex.read_bytes())},
+                          'lock_cplex_sha256': sha256_bytes(lock_cplex.read_bytes())},
          'depois': final, 'cplex': res, 'tempos_s': tempos,
          'orcamento': {'criterio': 'tempo_ou_certificado', 'tempo_max_s': parametros.tempo_max_s,
                        'orcamento_completo': res['motivo_parada'] in {
@@ -150,7 +159,7 @@ def grupo(r):
     identidade['parametros_cplex'].pop('seed', None)
     identidade['protocolo'].get('parametros', {}).pop('seed', None)
     identidade['pythonhashseed'] = r.get('pythonhashseed')
-    return _digest(_json(identidade))
+    return sha256_bytes(serializar_json(identidade))
 
 
 def linha_csv(r):

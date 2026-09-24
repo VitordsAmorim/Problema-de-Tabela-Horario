@@ -3,11 +3,14 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/dados"))
 
 import gerar_instancia_cc_20262 as gerador  # noqa: E402
+
+pytestmark = pytest.mark.rapido
 
 
 def _registro(disciplina: str, turma: str, professor: str, slot: tuple[int, int]):

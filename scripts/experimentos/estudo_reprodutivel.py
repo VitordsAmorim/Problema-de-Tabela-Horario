@@ -8,35 +8,40 @@ Não reutiliza nem sobrescreve diretórios. --config permite validar TOML do ira
 from __future__ import annotations
 
 import argparse
-import cProfile
 import contextlib
-import hashlib
-import io
+import cProfile
 import json
 import os
-from pathlib import Path
 import platform
 import pstats
 import statistics
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
 
 RAIZ = Path(os.environ.get("TIMETABLE_FONTES_ESTUDO", Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.artefatos import escrever_json, sha256_arquivo
-from timetable.experiments.config_io import carregar_config_experimento
-from timetable.experiments.construcao import CONSTRUTIVOS, preparar_construtivos
-from timetable.problems.ufes.contexto import montar_contexto
-from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
-from timetable.experiments.runner import ExperimentConfig, run_instance
-from timetable.experiments.campanha import execucao_campanha
-from timetable.experiments.catalogo import (
-    encerrar_campanha, registrar_campanha, registrar_tarefa, resolver_campanha,
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.artefatos import escrever_json, sha256_arquivo  # noqa: E402
+from timetable.experiments.campanha import execucao_campanha  # noqa: E402
+from timetable.experiments.catalogo import (  # noqa: E402
+    encerrar_campanha,
+    registrar_campanha,
+    registrar_tarefa,
+    resolver_campanha,
 )
-from timetable.experiments.registros import consolidar_registros, ler_registro, listar_registros
-from timetable.experiments.revisoes import codigo_em_execucao, raiz_dados, relancar
+from timetable.experiments.config_io import carregar_config_experimento  # noqa: E402
+from timetable.experiments.construcao import CONSTRUTIVOS  # noqa: E402
+from timetable.experiments.registros import (  # noqa: E402
+    consolidar_registros,
+    ler_registro,
+    listar_registros,
+)
+from timetable.experiments.revisoes import codigo_em_execucao, raiz_dados, relancar  # noqa: E402
+from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos  # noqa: E402
 
 INSTANCIAS = ["ALG_20232", "VIX_20232", "ALG_20241", "VIX_20241"]
 

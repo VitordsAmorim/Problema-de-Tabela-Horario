@@ -1,14 +1,17 @@
 """Execução BRKGA por problema, referência de fixações e grade final mínima."""
 
-from dataclasses import asdict
 import os
-from pathlib import Path
 import platform
 import time
+from dataclasses import asdict
+from pathlib import Path
 
-from .registros import _digest, _json, salvar_registro
-from .revisoes import raiz_dados
 from timetable.solver.brkga.motor import ParametrosBRKGA, buscar
+
+from .contratos import EstadoRegistrado, RegistroBRKGA
+from .persistencia import serializar_json, sha256_bytes
+from .registros import salvar_registro
+from .revisoes import raiz_dados
 
 RAIZ = Path(__file__).resolve().parents[2]
 
@@ -16,7 +19,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 def assinatura_execucao() -> str:
     arquivos = sorted(p for p in (RAIZ / 'timetable').rglob('*.py')
                        if '__pycache__' not in p.parts)
-    return _digest(b''.join(p.relative_to(RAIZ).as_posix().encode() + p.read_bytes()
+    return sha256_bytes(b''.join(p.relative_to(RAIZ).as_posix().encode() + p.read_bytes()
                             for p in arquivos))
 
 
@@ -29,7 +32,7 @@ def conferir_referencia(ref: dict | None) -> Path | None:
         raise ValueError('Referência de fixações fora do repositório')
     path = caminho_output(raiz_dados() / relativo).resolve()
     if (not path.is_relative_to(raiz_dados().resolve())
-            or _digest(path.read_bytes()) != ref['sha256']):
+            or sha256_bytes(path.read_bytes()) != ref['sha256']):
         raise ValueError('Hash da referência de fixações divergente')
     return path
 
@@ -42,6 +45,7 @@ def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
         from timetable.problems.itc2007.cb_ctt import ler_instancia
         from timetable.problems.itc2007.cb_ctt.avaliacao import PESOS
         from timetable.solver.brkga.itc2007 import DecodificadorITC
+
         from .itc_iniciais import identidade_modelo
         dec = DecodificadorITC(ler_instancia(instancia), rcl_tamanho=rcl_tamanho)
         entrada = {'modelo_sha256': identidade_modelo(), 'pesos_soft': dict(PESOS),
@@ -49,6 +53,7 @@ def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
     elif problema == 'ufes':
         from timetable.problems.ufes.contexto import montar_contexto
         from timetable.solver.brkga.ufes import DecodificadorUFES
+
         from .artefatos import assinatura_modelo, carregar_inicial
         from .iniciais import identidade_inicial, resolver_inicial
         ctx = montar_contexto(instancia, perfil_pesos=perfil_pesos)
@@ -72,11 +77,11 @@ def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
     return dec, entrada
 
 
-def estado_final(problema: str, dec, resultado) -> dict:
+def estado_final(problema: str, dec, resultado) -> EstadoRegistrado:
     if not resultado.factivel:
         raise ValueError('A grade final BRKGA deve ser factível')
     if problema == 'itc2007_cbctt':
-        from .itc import grade, envelope_avaliacao
+        from .itc import envelope_avaliacao, grade
         return {'solucao': grade(resultado.solucao),
                 'avaliacao': envelope_avaliacao(resultado.avaliacao)}
     from .artefatos import estado_solucao
@@ -87,19 +92,19 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
               codigo: dict, destino: Path, run_id: str, referencia: Path | None = None,
               seed_referencia: int | None = None, rcl_tamanho: int = 3,
               perfil_pesos=None, perfil: str = 'compacto', protocolo: dict | None = None,
-              tempo_pre_validacao_s: float = 0.0) -> dict:
+              tempo_pre_validacao_s: float = 0.0) -> RegistroBRKGA:
     inicio = time.perf_counter()
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
     assinatura = assinatura_execucao()
     instancia = instancia.resolve()
-    instancia_sha = _digest(instancia.read_bytes())
+    instancia_sha = sha256_bytes(instancia.read_bytes())
     dec, entrada = preparar(problema, instancia, referencia=referencia,
                              seed_referencia=seed_referencia, rcl_tamanho=rcl_tamanho,
                              perfil_pesos=perfil_pesos)
     preparo = time.perf_counter() - inicio
     r = buscar(dec, seed=seed, parametros=parametros)
-    if assinatura_execucao() != assinatura or _digest(instancia.read_bytes()) != instancia_sha:
+    if assinatura_execucao() != assinatura or sha256_bytes(instancia.read_bytes()) != instancia_sha:
         raise ValueError('Código ou entrada mudou durante a execução BRKGA')
     conferir_referencia(entrada['referencia_fixas'])
     final = None if r.melhor is None else estado_final(problema, dec, r.melhor.resultado)
@@ -107,7 +112,7 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
         'objetivo': r.inicial.objetivo, 'hard_ok': r.inicial.factivel,
         'faltantes': r.inicial.faltantes, 'violacoes': r.inicial.violacoes}
     completo = r.motivo_parada == parametros.criterio_parada
-    registro = {
+    registro: RegistroBRKGA = {
         'tipo': 'execucao_brkga', 'versao': 1, 'problema': problema, 'metodo': 'brkga',
         'instancia': str(instancia), 'instancia_sha256': instancia_sha,
         'instancia_relativa': (instancia.relative_to(RAIZ).as_posix()
@@ -121,7 +126,7 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
                          'pesos_soft': entrada['pesos_soft'],
                          'ambiente': {'python_version': platform.python_version(),
                                       'plataforma': platform.platform(),
-                                      'lock_sha256': _digest((RAIZ / 'requirements-lock.txt')
+                                      'lock_sha256': sha256_bytes((RAIZ / 'requirements-lock.txt')
                                                              .read_bytes())}},
         'antes': {'tipo': 'melhor_da_populacao_inicial', 'avaliacao': inicial}, 'depois': final,
         'orcamento': {'criterio': parametros.criterio_parada,
@@ -141,7 +146,7 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
                   'solucoes_distintas': r.solucoes_distintas,
                   'eventos_melhoria': list(r.historico), 'trajetoria': list(r.trajetoria),
                   'melhor_cromossomo_sha256': (None if r.melhor is None else
-                                               _digest(_json(r.melhor.cromossomo)))},
+                                               sha256_bytes(serializar_json(r.melhor.cromossomo)))},
     }
     if perfil == 'diagnostico' and r.melhor is not None:
         registro['brkga']['melhor_cromossomo'] = list(r.melhor.cromossomo)
@@ -158,13 +163,13 @@ def instancia_salva(registro: dict) -> Path:
             raise ValueError('Caminho da instância BRKGA inválido')
         candidatos.append(raiz_dados() / rel)
     for p in candidatos:
-        if p.is_file() and _digest(p.read_bytes()) == registro['instancia_sha256']:
+        if p.is_file() and sha256_bytes(p.read_bytes()) == registro['instancia_sha256']:
             return p
     codigo = registro['configuracao']['codigo']
     if codigo.get('tipo') == 'revisao_git' and relativo:
         from .revisoes import materializar
         p = materializar(raiz_dados(), codigo) / relativo
-        if p.is_file() and _digest(p.read_bytes()) == registro['instancia_sha256']:
+        if p.is_file() and sha256_bytes(p.read_bytes()) == registro['instancia_sha256']:
             return p
     raise ValueError('Instância BRKGA original ausente ou alterada')
 
@@ -176,16 +181,18 @@ def detalhar(registro: dict) -> None:
     if registro['depois'] is None:
         return
     if registro['problema'] == 'itc2007_cbctt':
-        from .itc_iniciais import identidade_modelo
-        from .itc import envelope_avaliacao, solucao_da_grade
         from timetable.problems.itc2007.cb_ctt import avaliar, ler_instancia
+
+        from .itc import envelope_avaliacao, solucao_da_grade
+        from .itc_iniciais import identidade_modelo
         if entrada['modelo_sha256'] != identidade_modelo():
             raise ValueError('Modelo ITC incompatível com o registro BRKGA')
-        av = envelope_avaliacao(avaliar(ler_instancia(instancia),
-                                        solucao_da_grade(registro['depois']['solucao'])))
+        av = dict(envelope_avaliacao(avaliar(ler_instancia(instancia),
+                                        solucao_da_grade(registro['depois']['solucao']))))
     else:
-        from .artefatos import assinatura_modelo_compativel, restaurar_solucao
         from timetable.problems.ufes.contexto import montar_contexto
+
+        from .artefatos import assinatura_modelo_compativel, restaurar_solucao
         if not assinatura_modelo_compativel(entrada['modelo_sha256']):
             raise ValueError('Modelo UFES incompatível com o registro BRKGA')
         ctx = montar_contexto(instancia, perfil_pesos=entrada['perfil_pesos'])
@@ -207,6 +214,7 @@ def exportar_oficial(registro: dict, destino: Path) -> None:
     if registro['problema'] != 'itc2007_cbctt' or registro['depois'] is None:
         raise ValueError('Exportação ITC exige grade final factível CB-CTT')
     from timetable.problems.itc2007.cb_ctt import escrever_solucao, ler_instancia
+
     from .itc import solucao_da_grade
     detalhar(registro)
     escrever_solucao(destino, ler_instancia(instancia_salva(registro)),

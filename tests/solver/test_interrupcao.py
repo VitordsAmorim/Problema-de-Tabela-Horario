@@ -5,12 +5,13 @@ import json
 
 import pytest
 
-from tests.ufes.test_corretude import contexto, inserir
-from tests.solver.test_solver_interface import rodar
-from tests.experiments.test_pipeline_e2e import preparada
-from timetable.problems.ufes.solution.solucao import Solucao
-from timetable.experiments.runner import ExperimentConfig, run_instance
+from tests.apoio.alns import rodar
+from tests.apoio.ufes import contexto, inserir
 from timetable.experiments.registros import ler_registro, listar_registros
+from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.problems.ufes.solution.solucao import Solucao
+
+pytestmark = pytest.mark.integracao
 
 
 def interromper(**kwargs):

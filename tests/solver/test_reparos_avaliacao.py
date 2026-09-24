@@ -4,13 +4,18 @@ import random
 
 import pytest
 
-from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
+from tests.apoio.caminhos import RAIZ
 from timetable.problems.ufes.contexto import montar_contexto
+from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
 from timetable.problems.ufes.solution.operacoes import desalocar
-from timetable.solver.alns.ufes.algoritmo import _repair_2stage, _listar_candidatos_viaveis
-from timetable.solver.alns.ufes.algoritmo import _ordenar_aulas_para_reparo
+from timetable.solver.alns.ufes.reparacao import (
+    _listar_candidatos_viaveis,
+    _ordenar_aulas_para_reparo,
+    _repair_2stage,
+)
 from timetable.solver.alns.ufes.reparos.soft import _repair_por_soft
-from tests.conftest import RAIZ
+
+pytestmark = pytest.mark.rapido
 
 
 @pytest.mark.parametrize("nome", ["sobrecarga_professor", "compactacao_curriculo",
@@ -61,7 +66,7 @@ def test_reparo_soft_desfaz_insercao_quando_avaliacao_falha(
 
 @pytest.mark.parametrize("explicita", [False, True])
 def test_dois_estagios_refina_aula_nao_reinserida_e_respeita_sala_fixa(explicita):
-    from tests.ufes.test_fixas_mobilidade_sala import cenario
+    from tests.apoio.ufes import cenario
     ctx, inicial = cenario("r" if explicita else None, fixar_segunda=True)
     finais = []
     for inc in (False, True):

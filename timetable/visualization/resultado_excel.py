@@ -1,10 +1,12 @@
 """Excel da solução final, derivado do mesmo registro canônico do ALNS."""
 from dataclasses import asdict
 from pathlib import Path
-from timetable.core.caminhos import caminho_projeto
 
+from timetable.core.caminhos import caminho_projeto
 from timetable.experiments.artefatos import (
-    assinatura_modelo_compativel, restaurar_solucao, sha256_arquivo,
+    assinatura_modelo_compativel,
+    restaurar_solucao,
+    sha256_arquivo,
 )
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.visualization.export_pipeline import exportar_excel_horarios

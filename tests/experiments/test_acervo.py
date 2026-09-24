@@ -1,13 +1,14 @@
 """Proteção do acervo contra perda, sobrescrita e referências adulteradas."""
 import json
-from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
 
-from timetable.experiments.acervo import copiar, publicar, restaurar, planejar_limpeza
-from timetable.experiments.fechamento import digest, conferir_pacote
+from timetable.experiments.acervo import copiar, planejar_limpeza, publicar, restaurar
+from timetable.experiments.fechamento import conferir_pacote, digest
 from timetable.experiments.irace_campanha import preparar
+
+pytestmark = pytest.mark.integracao
 
 
 @pytest.fixture

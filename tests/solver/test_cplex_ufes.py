@@ -8,14 +8,15 @@ import pytest
 pytest.importorskip('docplex', reason='Extensão CPLEX opcional não instalada')
 pytest.importorskip('cplex', reason='Runtime CPLEX opcional não instalado')
 
-from timetable.solver.cplex.ufes.modelo import construir
-from timetable.solver.cplex.ufes.busca import buscar, classificar, ParametrosCPLEX
-from timetable.problems.ufes.models.problema import Curso, Curriculo, Turno, Indisponibilidade
-from timetable.problems.ufes.solution.solucao import Solucao
-from timetable.problems.ufes.solution.operacoes import alocar
+from tests.apoio.ufes import cenario, contexto, inserir
 from timetable.problems.ufes.evaluation.avaliador import Avaliador
-from tests.ufes.test_corretude import contexto, inserir
-from tests.ufes.test_fixas_mobilidade_sala import cenario
+from timetable.problems.ufes.models.problema import Curriculo, Curso, Indisponibilidade, Turno
+from timetable.problems.ufes.solution.operacoes import alocar
+from timetable.problems.ufes.solution.solucao import Solucao
+from timetable.solver.cplex.ufes.busca import ParametrosCPLEX, buscar, classificar
+from timetable.solver.cplex.ufes.modelo import construir
+
+pytestmark = pytest.mark.integracao
 
 
 def grade_conhecida(ctx, posicoes):
@@ -139,7 +140,7 @@ def test_otimo_contra_enumeracao_completa_sem_exigir_professor_unico():
         for escolhas in product(*(f.candidatos[a.id_aula] for a in ctx.aulas)):
             sol = Solucao()
             try:
-                for aula, candidato in zip(ctx.aulas, escolhas):
+                for aula, candidato in zip(ctx.aulas, escolhas, strict=False):
                     alocar(sol, ctx.problema, aula, *candidato)
             except ValueError:
                 continue

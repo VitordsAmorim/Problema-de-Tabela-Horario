@@ -13,10 +13,9 @@ mesmo tipo: o espaco de busca mudou (D9 em 02/09, entrada de
 acompanharam. Havia contradicao dentro do MESMO arquivo, com "9 parametros" em
 um paragrafo e "as 8 declaracoes" no seguinte.
 
-Repetir um numero em oito lugares e uma decisao ruim que ja esta tomada: os
-documentos existem, sao lidos por gente, e transformar todos em ponteiros para
-uma fonte unica tornaria a leitura pior. A alternativa e esta: manter a
-repeticao e AUTOMATIZAR a conferencia.
+Os guias principais concentram execução e armazenamento. Números necessários
+ao protocolo, à explicação do modelo e ao artigo continuam conferidos contra
+as fontes; links dos índices e READMEs ativos também precisam ter destino.
 
 O QUE E VERDADE E O QUE E DECLARACAO
 ------------------------------------
@@ -65,7 +64,7 @@ from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
 try:                                  # 3.11+
     import tomllib as _toml
 except ModuleNotFoundError:           # 3.10
-    import tomli as _toml             # type: ignore[no-redef]
+    import tomli as _toml  # type: ignore[no-redef]
 
 P_EXPERIMENTO = RAIZ / "config" / "ufes" / "experimento.toml"
 P_ARTIGO = "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex"
@@ -108,7 +107,6 @@ from scripts.analises.gerar_planilha_parametros import (  # noqa: E402
     ler_parameters,
     montar_classificacao,
 )
-
 
 # ---------------------------------------------------------------------------
 # A verdade, extraida do codigo
@@ -282,14 +280,15 @@ CHECAGENS: List[Checagem] = [
              lambda v: int(_toml.loads((P_CENARIO_VIGENTE / "protocolo.toml").read_text(
                  encoding="utf-8"))["iters"]), "protocolo: iteracoes do target"),
 
-    # ---- tuning/irace/README.md: texto vigente reescrito em 08/09 ---------
+    # O índice identifica o cenário; o protocolo concentra seus orçamentos.
     Checagem("tuning/irace/README.md", r"seleção reativa e (\w+) parâmetros",
              lambda v: v.n_espaco, "abertura: dimensão do espaço", converter=por_extenso),
-    Checagem("tuning/irace/README.md", r"as (\d+) declarações são exercitadas",
+    Checagem("docs/EXPERIMENTOS.md", r"as (\d+) declarações são exercitadas",
              lambda v: v.n_espaco, "ausência de parâmetros condicionais"),
-    Checagem("tuning/irace/README.md", r"processos e (\d+)\s+avaliações",
-             lambda v: orcamento_racing_vigente(), "orçamento do cenário"),
-    Checagem("tuning/irace/README.md", r"aproximadamente\s+(\d+) avaliações por parâmetro",
+    Checagem("docs/EXPERIMENTOS.md", r"três rodadas de ([\d.]+) avaliações",
+             lambda v: orcamento_racing_vigente(), "orçamento do cenário",
+             converter=lambda s: int(s.replace(".", ""))),
+    Checagem("docs/EXPERIMENTOS.md", r"aproximadamente\s+(\d+) avaliações por parâmetro",
              lambda v: round(orcamento_racing_vigente() / v.n_espaco),
              "quociente aritmético do orçamento"),
 
@@ -354,7 +353,7 @@ def verificar_tabela_parametros(texto: str) -> List[Falha]:
                             "nomes e ordem da tabela de parametros", nomes,
                             [linha[0] for linha in linhas]))
         return falhas
-    for p, (nome, tipo, dominio, padrao) in zip(params, linhas):
+    for p, (nome, tipo, dominio, padrao) in zip(params, linhas, strict=False):
         tipo_esperado = "inteiro" if p["tipo"].startswith("i") else "real"
         if "log" in p["tipo"]:
             tipo_esperado += ", log"
@@ -373,13 +372,27 @@ def verificar_tabela_parametros(texto: str) -> List[Falha]:
     return falhas
 
 
+GUIAS_OBRIGATORIOS = (
+    "README.md", "docs/EXECUCAO_WINDOWS.md", "outputs/README.md", "scripts/README.md",
+    "tests/README.md", "tuning/irace/README.md", "data/pacotes_instancias/README.md",
+    "Artigo_Dissertacao/pseudocodigos/README.md",
+)
+
+
 def verificar_links_guias() -> List[Falha]:
-    """Documentação atual não pode apontar para guias removidos na consolidação."""
-    arquivos = [*sorted((RAIZ / "docs").rglob("*.md")), RAIZ / "README.md",
-                RAIZ / "outputs/README.md", RAIZ / "tuning/irace/README.md",
-                RAIZ / "Artigo_Dissertacao/pseudocodigos/README.md"]
+    """Confere guias e READMEs ativos, sem exigir atualização de registros históricos."""
+    arquivos = {RAIZ / nome for nome in GUIAS_OBRIGATORIOS}
+    arquivos.update(
+        p for p in (RAIZ / "docs").rglob("*.md")
+        if not {"historico", "gerados"}.intersection(p.relative_to(RAIZ / "docs").parts)
+    )
+    for pasta in ("scripts", "tests", "timetable", "config", "tuning/irace"):
+        arquivos.update(
+            p for p in (RAIZ / pasta).rglob("README.md")
+            if "fixtures" not in p.relative_to(RAIZ).parts
+        )
     falhas = []
-    for arquivo in arquivos:
+    for arquivo in sorted(arquivos):
         if not arquivo.is_file():
             falhas.append(Falha(str(arquivo.relative_to(RAIZ)), None,
                                 "guia ausente", "arquivo existente", "ausente"))
@@ -488,7 +501,7 @@ def main() -> int:
 
     v = coletar_verdade()
     if args.verbose:
-        print(f"Verdade extraida do codigo:")
+        print("Verdade extraida do codigo:")
         print(f"  espaco de busca ......... {v.n_espaco} parametros")
         print(f"  PARAMETROS_ALNS ......... {v.n_dicionario} chaves "
               f"({v.n_fixos_ativos} fixos ativos, {v.n_inertes} inertes)")

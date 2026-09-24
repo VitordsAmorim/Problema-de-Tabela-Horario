@@ -6,38 +6,15 @@ import random
 
 import pytest
 
+from tests.apoio.alns import params, rodar
+from tests.apoio.caminhos import INSTANCIA_TOY
+from tests.apoio.ufes import contexto, inserir
 from timetable.problems.ufes.contexto import montar_contexto
-from timetable.solver.alns.ufes.algoritmo import alns_search
-from timetable.solver.base import SOLVERS
-from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
 from timetable.problems.ufes.solution.operacoes import desalocar
-from tests.conftest import INSTANCIA_TOY
-from tests.ufes.test_corretude import contexto, inserir
 from timetable.problems.ufes.solution.solucao import Solucao
+from timetable.solver.base import SOLVERS
 
-
-def params(**overrides):
-    return {
-        **PARAMETROS_ALNS,
-        "iters": 10,
-        "max_iters_sem_melhoria": 11,
-        "tempo_max_s": None,
-        "normalizar_pesos_por_tempo": False,
-        **overrides,
-    }
-
-
-def rodar(ctx, sol, **overrides):
-    return alns_search(
-        sol=sol,
-        problema=ctx.problema,
-        aulas=ctx.aulas,
-        doms=ctx.doms,
-        avaliador=ctx.avaliador,
-        cache=ctx.cache,
-        rng=random.Random(42),
-        **params(**overrides),
-    )
+pytestmark = pytest.mark.integracao
 
 
 def test_apenas_alns_proposto_exposto():
@@ -91,8 +68,8 @@ def test_candidata_com_conflito_duro_e_rejeitada(monkeypatch):
     inicial = copy.deepcopy(sol)
 
     def corromper(**kwargs):
-        from timetable.problems.ufes.solution.solucao import Alocacao
         from timetable.problems.ufes.domain.slots import Periodo
+        from timetable.problems.ufes.solution.solucao import Alocacao
 
         atual = kwargs["sol"].alocacoes["A#1"]
         kwargs["sol"].alocacoes["A#1"] = Alocacao(Periodo(99, 99), atual.recurso, atual.professor)

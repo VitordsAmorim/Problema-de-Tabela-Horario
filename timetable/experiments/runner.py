@@ -10,6 +10,7 @@ import sys
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Any, Literal
 
 from timetable.experiments.artefatos import (
     VERSAO_FORMATO,
@@ -18,35 +19,38 @@ from timetable.experiments.artefatos import (
     estado_solucao,
     sha256_arquivo,
 )
-from timetable.experiments.construcao import caminho_inicial, preparar_construtivos
 from timetable.experiments.catalogo import caminho_output
+from timetable.experiments.construcao import caminho_inicial, preparar_construtivos
 from timetable.experiments.registros import registro_existe, salvar_registro
 from timetable.problems.ufes.contexto import montar_contexto
-from timetable.solver.base import SOLVERS
 from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+from timetable.solver.base import SOLVERS
 from timetable.solver.construtivos.ufes.config import PARAMETROS_EXPLOSAO
 from timetable.utils.config_snapshot import criar_config_snapshot
+
+from .contratos import PerfilArmazenamento, PerfilPesos, RegistroALNS
 
 
 @dataclass(frozen=True)
 class ExperimentConfig:
-    etapa: str = "alns"
+    etapa: Literal["construir", "alns"] = "alns"
     variantes_janelas: list[str] = field(default_factory=lambda: ["periodos_vagos"])
-    parametros_alns: dict = field(default_factory=dict)
-    parametros_explosao: dict = field(default_factory=lambda: dict(PARAMETROS_EXPLOSAO))
+    parametros_alns: dict[str, Any] = field(default_factory=dict)
+    parametros_explosao: dict[str, Any] = field(default_factory=lambda: dict(PARAMETROS_EXPLOSAO))
     dir_construtivos: str | None = None
     solucao_inicial: str | None = None
-    perfil_pesos: dict | None = None
+    perfil_pesos: PerfilPesos | None = None
     diretorio_resultados: str | None = None
     construcao_exclusiva: bool = False
     seed_construcao_esperada: int | None = None
     inicial_sha256_esperado: str | None = None
     manifesto_iniciais_obrigatorio: bool = False
-    perfil_armazenamento: str = "compacto"
+    perfil_armazenamento: PerfilArmazenamento = "compacto"
 
 
 def run_instance(
-    *, caminho_instancia, run_id, args, raiz, seed_utilizada, construtivos_a_executar, config
+    *, caminho_instancia, run_id, args, raiz, seed_utilizada,
+    construtivos_a_executar, config: ExperimentConfig
 ):
     if config.variantes_janelas != ["periodos_vagos"]:
         raise ValueError("Produção utiliza apenas a variante periodos_vagos.")
@@ -80,7 +84,7 @@ def run_instance(
                 flush=True,
             )
 
-        payload = preparar_construtivos(
+        inicial_payload = preparar_construtivos(
             ctx,
             caminho_instancia,
             inicial,
@@ -91,12 +95,12 @@ def run_instance(
             progresso=progresso_construcao,
             exclusivo=config.construcao_exclusiva,
         )
-        av = payload["melhor"]["avaliacao"]
+        av = inicial_payload["melhor"]["avaliacao"]
         print(
-            f"Construção: {payload['construtivo_escolhido']} | FO={av['objetivo']:.4f} "
+            f"Construção: {inicial_payload['construtivo_escolhido']} | FO={av['objetivo']:.4f} "
             f"| admissível={av['hard_ok']}\nSalvo: {inicial}"
         )
-        return payload
+        return inicial_payload
 
     # Falha explícita se o arquivo estiver ausente ou desatualizado. Não executa
     # construtivos implicitamente: o custo da construção é uma etapa separada.
@@ -161,7 +165,7 @@ def run_instance(
         extra={"perfil_pesos": ctx.perfil_pesos},
     )
     bruto = resultado.resultado_bruto
-    payload = {
+    payload: RegistroALNS = {
         "versao": VERSAO_FORMATO,
         "tipo": "execucao_alns",
         "run_id": run_id,

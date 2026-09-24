@@ -8,16 +8,16 @@ campanha concluída pode conter soluções inviáveis: conclusão não é factib
 from __future__ import annotations
 
 import csv
-from contextlib import contextmanager
-from datetime import datetime, timezone
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import stat
 import tempfile
 import time
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Any
 
 RAIZ_PROJETO = Path(os.environ.get("TIMETABLE_REPOSITORIO", Path(__file__).resolve().parents[2]))

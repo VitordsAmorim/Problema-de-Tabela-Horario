@@ -5,8 +5,42 @@ on:
   workflow_dispatch:
 
 jobs:
+  qualidade:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.9"
+          cache: pip
+          cache-dependency-path: requirements-lock.txt
+      - name: Instalar ferramentas do lock
+        run: |
+          python -m pip install -r requirements-lock.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-deps -e .
+      - name: Conferir lint dos diretórios ativos
+        run: python -m ruff check timetable scripts tests tuning/irace
+      - name: Conferir contratos e produtores dos registros
+        run: >-
+          python -m mypy --follow-imports=skip
+          timetable/experiments/contratos.py timetable/experiments/persistencia.py
+          timetable/experiments/colecao.py timetable/experiments/runner.py
+          timetable/experiments/config_io.py
+          timetable/experiments/brkga.py timetable/experiments/cplex.py
+          timetable/experiments/itc.py timetable/utils/config_snapshot.py
   testes:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo: [rapido, integracao, regressao]
+    defaults:
+      run:
+        shell: pwsh
     env:
       PYTHONHASHSEED: "0"
       PYTHONUTF8: "1"
@@ -17,22 +51,63 @@ jobs:
           python-version: "3.11.9"
           cache: pip
           cache-dependency-path: requirements-lock.txt
+      - name: Conferir caminhos do workflow
+        run: python scripts/manutencao/verificar_workflow.py
       - name: Instalar dependencias congeladas
         run: |
           python -m pip install -r requirements-lock.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-deps -e .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
-      - name: Testar contratos e regressao
+      - name: Instalar extensao CPLEX nos testes de integracao
+        if: matrix.grupo == 'integracao'
         run: |
-          python scripts/gerar_planilha_parametros.py
-          python scripts/teste_rapido.py --categoria ci -- python -m pytest -q --junitxml "{saida}/junit.xml"
-      - name: Executar pipeline Toy
+          python -m pip install -r config/ufes/requirements-cplex-lock.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+      - name: Instalar compilador do validador oficial ITC
+        if: matrix.grupo == 'integracao'
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc
+      - name: Expor compilador ao Python Windows
+        if: matrix.grupo == 'integracao'
+        env:
+          MSYS2_LOCATION: ${{ steps.msys2.outputs.msys2-location }}
         run: |
-          python -m timetable.cli data/instances/toy_UFES.ctt --etapa construir --seed 42
-          python -m timetable.cli data/instances/toy_UFES.ctt --etapa alns --seed 42 --iters 20
+          $bin = Join-Path $env:MSYS2_LOCATION 'ucrt64/bin'
+          if (!(Test-Path (Join-Path $bin 'g++.exe'))) { throw 'Compilador ITC ausente' }
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Gerar ficha de parametros
+        run: python scripts/analises/gerar_planilha_parametros.py
+      - name: Testar grupo ${{ matrix.grupo }}
+        run: >-
+          python scripts/manutencao/teste_rapido.py --categoria ci --finalidade diagnostico
+          -- python -m pytest -q -m "${{ matrix.grupo }}" --durations=15
+          --junitxml "{saida}/junit.xml"
+      - name: Construir inicial Toy
+        if: matrix.grupo == 'regressao'
+        run: |
+          python -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (!(Test-Path 'outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json')) {
+            throw 'Construcao Toy nao produziu a inicial esperada'
+          }
+      - name: Executar ALNS Toy com inicial salva
+        if: matrix.grupo == 'regressao'
+        run: >-
+          python -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns
+          --seed 42 --seed-construcao 42 --iters 740 --tempo-max-s 2400
+          --solucao-inicial outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: validacao-windows
+          name: validacao-windows-${{ matrix.grupo }}
+          if-no-files-found: error
           path: |
-            outputs/testes
+            outputs/ufes/alns/testes/diagnostico/
+            outputs/ufes/alns/testes/sanidade/
+            outputs/ufes/iniciais/testes/sanidade/

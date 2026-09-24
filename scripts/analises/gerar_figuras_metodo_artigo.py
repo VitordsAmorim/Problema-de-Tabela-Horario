@@ -21,11 +21,17 @@ from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
 from timetable.problems.ufes.evaluation.avaliador import Avaliador
 from timetable.problems.ufes.expansion.expandir_aulas import expandir_aulas
-from timetable.problems.ufes.models.problema import AulaFixa, Curriculo, Curso, Problema, Sala, Turno
+from timetable.problems.ufes.models.problema import (
+    AulaFixa,
+    Curriculo,
+    Curso,
+    Problema,
+    Sala,
+    Turno,
+)
 from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.problems.ufes.solution.operacoes import alocar, desalocar
 from timetable.problems.ufes.solution.solucao import Solucao
-
 
 RAIZ = Path(__file__).resolve().parents[2]
 DESTINO = RAIZ / "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/figuras/metodo"
@@ -62,14 +68,14 @@ def exemplo_validado() -> list[dict]:
             },
         }
 
-    for codigo, horario in zip("ABCD", (0, 3, 4, 5)):
+    for codigo, horario in zip("ABCD", (0, 3, 4, 5), strict=False):
         alocar(solucao, problema, por_curso[codigo], Periodo(0, horario), recurso, "P")
     vincular_professores_fixos(solucao, aulas)
     estados = [registrar("Antes")]
     for codigo in "BCD":
         desalocar(solucao, problema, por_curso[codigo])
     estados.append(registrar("Após remoção"))
-    for codigo, horario in zip("BCD", (1, 2, 3)):
+    for codigo, horario in zip("BCD", (1, 2, 3), strict=False):
         alocar(solucao, problema, por_curso[codigo], Periodo(0, horario), recurso, "P")
     estados.append(registrar("Após reinserção"))
     assert [s["fo"] for s in estados] == [200, 100, 0], estados

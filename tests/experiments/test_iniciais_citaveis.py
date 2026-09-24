@@ -1,19 +1,23 @@
 """Identidade da construção separada da semente ALNS e retenção citável."""
 
 import json
-from pathlib import Path
 import subprocess
 
 import pytest
 
+from tests.apoio.caminhos import INSTANCIA_TOY, RAIZ
 from timetable import cli
 from timetable.experiments.artefatos import carregar_inicial, sha256_arquivo
-from timetable.experiments.registros import ler_registro, listar_registros
 from timetable.experiments.iniciais import (
-    congelar_iniciais, preparar_conjunto, registrar_manifesto, resolver_inicial,
+    congelar_iniciais,
+    preparar_conjunto,
+    registrar_manifesto,
+    resolver_inicial,
 )
+from timetable.experiments.registros import ler_registro, listar_registros
 from timetable.problems.ufes.contexto import montar_contexto
-from tests.conftest import INSTANCIA_TOY, RAIZ
+
+pytestmark = pytest.mark.integracao
 
 
 def test_conjunto_explicito_carrega_so_as_quatro_iniciais_de_treino(tmp_path):
@@ -32,7 +36,7 @@ def test_conjunto_explicito_carrega_so_as_quatro_iniciais_de_treino(tmp_path):
 
 @pytest.fixture
 def citavel(tmp_path, monkeypatch):
-    from timetable.experiments import protocolo, revisoes
+    from timetable.experiments import revisoes
     # Teste unitário do armazenamento; a execução Git real é coberta em outputs_enxutos.
     monkeypatch.setattr(cli, 'relancar', lambda *a, **kw: None)
     monkeypatch.setattr(revisoes, 'codigo_em_execucao',

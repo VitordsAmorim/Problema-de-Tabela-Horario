@@ -115,7 +115,7 @@ def serializar_solucao(
     else:
         total_aulas = len(aulas)
 
-    if hasattr(sol, "total_alocadas") and callable(getattr(sol, "total_alocadas")):
+    if hasattr(sol, "total_alocadas") and callable(sol.total_alocadas):
         total_alocadas = int(sol.total_alocadas())
     else:
         total_alocadas = len(alocacoes)

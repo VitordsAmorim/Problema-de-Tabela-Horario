@@ -1,15 +1,15 @@
 """Saídas de testes limitadas a uma conclusão e uma falha; campanhas exclusivas."""
 
-from contextlib import contextmanager
-from collections.abc import Callable, Iterator
-from datetime import datetime, timezone
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import stat
 import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
 
 from timetable.experiments.artefatos import escrever_json
 from timetable.experiments.catalogo import (

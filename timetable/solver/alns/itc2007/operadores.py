@@ -1,10 +1,11 @@
 """Estratégias do portfólio base, com domínios e custos próprios CB-CTT/UD2."""
 
-from collections import defaultdict
 import heapq
 import random
+from collections import defaultdict
 
 from timetable.problems.itc2007.cb_ctt import Alocacao
+
 from .estado import Estado
 
 DESTRUTIVOS = (

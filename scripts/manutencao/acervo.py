@@ -1,6 +1,6 @@
 """Gerencia os pacotes e resultados selecionados do projeto."""
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from timetable.experiments.acervo import main

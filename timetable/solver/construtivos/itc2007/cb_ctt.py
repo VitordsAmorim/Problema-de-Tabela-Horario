@@ -1,15 +1,13 @@
 """MRV, inserção pelo custo UD2 e ejeções limitadas; nunca filtra sala por capacidade."""
 
-from collections import Counter
-
-from dataclasses import asdict, dataclass
 import math
 import random
 import time
+from collections import Counter
+from dataclasses import asdict, dataclass
 
 from timetable.problems.itc2007.cb_ctt.avaliacao import Avaliacao, avaliar
 from timetable.problems.itc2007.cb_ctt.modelo import Alocacao, Instancia, Solucao
-
 from timetable.problems.itc2007.cb_ctt.operacoes import Aula, Estado
 
 

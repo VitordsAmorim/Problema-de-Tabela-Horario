@@ -4,25 +4,30 @@ Ferramenta de regressão entre versões; não substitui a carga estrita da CLI.
 O arquivo de referência fornece explicitamente as iniciais antigas, revalidadas.
 """
 import argparse
-from dataclasses import asdict
 import json
 import os
-from pathlib import Path
 import platform
 import random
 import subprocess
 import sys
 import time
+from dataclasses import asdict
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.artefatos import (
-    carregar_inicial_padrao, escrever_json, estado_solucao, restaurar_solucao, sha256_arquivo,
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.artefatos import (  # noqa: E402
+    carregar_inicial_padrao,
+    escrever_json,
+    estado_solucao,
+    restaurar_solucao,
+    sha256_arquivo,
 )
-from timetable.problems.ufes.contexto import montar_contexto
-from timetable.solver.base import SOLVERS
-from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
+from timetable.solver.base import SOLVERS  # noqa: E402
 
 
 def main():

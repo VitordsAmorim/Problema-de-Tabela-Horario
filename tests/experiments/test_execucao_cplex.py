@@ -1,6 +1,5 @@
 """Execução real do backend opcional em instância pequena, coleção e isolamento Git."""
 
-import json
 import subprocess
 import sys
 
@@ -9,9 +8,8 @@ import pytest
 pytest.importorskip('docplex', reason='Extensão CPLEX opcional não instalada')
 pytest.importorskip('cplex', reason='Runtime CPLEX opcional não instalado')
 
-from tests.experiments.test_outputs_enxutos import repositorio
-from tests.itc2007.test_execucao_alns import cli
-from timetable.experiments.registros import listar_registros, ler_registro
+from tests.apoio.execucao import cli
+from timetable.experiments.registros import ler_registro, listar_registros
 
 MICRO = '''Nome: Micro_CPLEX
 Disciplinas: 1
@@ -35,6 +33,9 @@ AULAS_FIXAS:
 INDISPONIBILIDADES:
 FIM.
 '''
+
+
+pytestmark = pytest.mark.integracao
 
 
 @pytest.mark.parametrize('preservar', [False, True])

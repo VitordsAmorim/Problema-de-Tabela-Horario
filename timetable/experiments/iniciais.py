@@ -87,8 +87,7 @@ def conferir_identidade(path: Path, dados: bytes, *, seed_esperada: int | None =
 def congelar_iniciais(fontes: dict[Path, Path], destino: Path,
                      *, seed_esperada: int | None = None) -> dict:
     """Valida origens e grava somente referências a conteúdo compartilhado imutável."""
-    from timetable.experiments.artefatos import carregar_inicial
-    from timetable.experiments.artefatos import escrever_json
+    from timetable.experiments.artefatos import carregar_inicial, escrever_json
     from timetable.experiments.revisoes import raiz_dados
     from timetable.problems.ufes.contexto import montar_contexto
 
@@ -120,9 +119,9 @@ def congelar_iniciais(fontes: dict[Path, Path], destino: Path,
         if origem is None:
             origem = compartilhadas / "objetos" / f"{sha}.json"
             origem.parent.mkdir(parents=True, exist_ok=True)
-            from timetable.experiments.registros import _atomico
+            from timetable.experiments.persistencia import escrever_atomico
             if not origem.exists():
-                _atomico(origem, dados)
+                escrever_atomico(origem, dados)
             if origem.read_bytes() != dados:
                 raise ValueError(f"Inicial compartilhada divergente: {origem}")
         itens[nome] = {**identidade, "arquivo": f"{nome}/melhor.json",

@@ -31,10 +31,9 @@ from typing import Any, Dict, List, Optional
 from timetable.problems.ufes.constraints.hard_preprocess import construir_cache_hard
 from timetable.problems.ufes.domain.dominio import dominios
 from timetable.problems.ufes.evaluation.avaliador import Avaliador
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos, validar_pesos
 from timetable.problems.ufes.expansion.expandir_aulas import expandir_aulas
 from timetable.problems.ufes.parsing.parser_ctt import load_ctt
-
-from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos, validar_pesos
 
 
 @dataclass

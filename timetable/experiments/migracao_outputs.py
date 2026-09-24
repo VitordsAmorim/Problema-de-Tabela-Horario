@@ -3,8 +3,17 @@
 from pathlib import Path
 
 from timetable.experiments.catalogo import (
-    ALGORITMOS, CLASSES, _agora, _gravar, _ler, _mover, _nome, _sem_links,
-    caminho_grupo, inventario, pasta_problema,
+    ALGORITMOS,
+    CLASSES,
+    _agora,
+    _gravar,
+    _ler,
+    _mover,
+    _nome,
+    _sem_links,
+    caminho_grupo,
+    inventario,
+    pasta_problema,
 )
 
 REGISTRO = "outputs/migracao_layout_20260918.json"

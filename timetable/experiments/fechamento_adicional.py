@@ -4,12 +4,12 @@ from __future__ import annotations
 import csv
 import io
 import json
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
-from timetable.experiments.artefatos import sha256_arquivo
 from timetable.core.caminhos import caminho_projeto
+from timetable.experiments.artefatos import sha256_arquivo
 from timetable.experiments.fechamento import REAVALIAR, _fontes, inventario, ler
 from timetable.experiments.registros import listar_registros
 from timetable.experiments.revisoes import fontes_campanha

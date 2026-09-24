@@ -15,6 +15,9 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 
+pytestmark = pytest.mark.integracao
+
+
 def tabela_elites(**alteracoes):
     params = mod.ler_parametros(ROOT / "tuning/irace/scenarios/alns_reativo_740/parameters.txt")
     ref = mod.piloto.configuracoes(1, 0, mod.piloto.CENARIO)["referencia"]

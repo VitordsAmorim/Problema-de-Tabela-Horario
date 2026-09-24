@@ -1,13 +1,14 @@
 """Decodificação determinística CB-CTT: prioridades, MRV e escolha em RCL por custo UD2."""
 
-from collections import defaultdict
-from dataclasses import asdict
 import hashlib
 import heapq
 import json
+from collections import defaultdict
+from dataclasses import asdict
 
 from timetable.problems.itc2007.cb_ctt import Alocacao, Instancia, avaliar
 from timetable.problems.itc2007.cb_ctt.operacoes import Estado
+
 from .motor import Decodificacao, DecodificacaoInterrompida, conferir_cromossomo
 
 

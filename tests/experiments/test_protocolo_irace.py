@@ -2,19 +2,24 @@
 
 import importlib.util
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tomllib
+from pathlib import Path
 
 import pytest
 
 from timetable.experiments.protocolo_irace import (
-    carregar_protocolo, instancias_treino, parametros_protocolo,
+    carregar_protocolo,
+    instancias_treino,
+    parametros_protocolo,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
 CENARIO = ROOT / "tuning/irace/scenarios/alns_reativo_740"
+
+
+pytestmark = pytest.mark.integracao
 
 
 def carregar_piloto():
@@ -98,7 +103,8 @@ def test_tres_rodadas_e_orcamento_coerentes_com_plano(monkeypatch):
     pasta = ROOT / "tuning/irace/scenarios/alns_reativo_740_4inst"
     plano = carregar_protocolo(pasta / "protocolo.toml")["campanha"]
     texto = (pasta / "scenario.txt").read_text()
-    valor = lambda nome: int(ler_opcao_scenario(texto, nome))
+    def valor(nome):
+        return int(ler_opcao_scenario(texto, nome))
     assert valor("maxExperiments") == plano["avaliacoes_por_rodada"] == 10000
     assert valor("firstTest") * valor("blockSize") == valor("mu") == 12
     assert plano["rodadas"] * valor("maxExperiments") + plano["reserva_selecao"] == 33000

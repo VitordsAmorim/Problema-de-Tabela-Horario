@@ -118,6 +118,11 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
+markers = [
+    "rapido: contratos pequenos, sem campanhas completas ou ferramentas externas",
+    "integracao: persistencia, CLI, subprocessos e validadores externos",
+    "regressao: resultados cientificos, trajetorias e reproducibilidade dos solvers",
+]
 addopts = [
     "-ra",                  # mostra resumo de testes pulados / falhos / com warnings
     "--strict-markers",     # erros se marker desconhecido
@@ -130,7 +135,7 @@ addopts = [
 
 [tool.black]
 line-length = 100
-target-version = ["py310", "py311"]
+target-version = ["py311"]
 include = '\.pyi?$'
 extend-exclude = '''
 /(
@@ -174,7 +179,7 @@ exclude = [
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 exclude = [
     ".venv",
     "outputs",
@@ -190,3 +195,25 @@ ignore = [
     "E501",  # linha longa (cuidamos com black)
     "B008",  # function call em default arg (comum em dataclasses)
 ]
+
+# Bytes protegidos pela assinatura do modelo UFES (AGENTS.md).
+# Somente regras já presentes nesses arquivos; rever ao renovar modelo/iniciais.
+[tool.ruff.lint.per-file-ignores]
+"timetable/problems/ufes/constraints/hard_checks.py" = ["I001"]
+"timetable/problems/ufes/constraints/hard_preprocess.py" = ["I001"]
+"timetable/problems/ufes/domain/dominio.py" = ["I001"]
+"timetable/problems/ufes/domain/recursos.py" = ["I001"]
+"timetable/problems/ufes/domain/slots.py" = ["I001"]
+"timetable/problems/ufes/evaluation/avaliador.py" = ["E402", "I001"]
+"timetable/problems/ufes/evaluation/compactacao_curriculo.py" = ["I001"]
+"timetable/problems/ufes/evaluation/estabilidade_horario.py" = ["I001"]
+"timetable/problems/ufes/evaluation/estabilidade_sala.py" = ["I001"]
+"timetable/problems/ufes/evaluation/optativas_turno.py" = ["F401"]
+"timetable/problems/ufes/evaluation/periodos_vagos_professor.py" = ["B905"]
+"timetable/problems/ufes/evaluation/sobrecarga_professor.py" = ["B007", "I001"]
+"timetable/problems/ufes/expansion/expandir_aulas.py" = ["I001"]
+"timetable/problems/ufes/models/aula.py" = ["I001"]
+"timetable/problems/ufes/parsing/validacao.py" = ["B905"]
+"timetable/problems/ufes/solution/operacoes.py" = ["I001"]
+"timetable/problems/ufes/solution/solucao.py" = ["I001"]
+"timetable/solver/construtivos/ufes/construtivo.py" = ["I001"]

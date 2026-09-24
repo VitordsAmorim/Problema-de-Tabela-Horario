@@ -18,14 +18,17 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from timetable.experiments.artefatos import (  # noqa: E402
-    assinatura_modelo, escrever_json, estado_solucao,
-)
-from timetable.problems.ufes.referencia_institucional import (  # noqa: E402
-    construir_solucao_referencia, montar_relatorio,
+    assinatura_modelo,
+    escrever_json,
+    estado_solucao,
 )
 from timetable.experiments.construcao import preparar_construtivos  # noqa: E402
-from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
+from timetable.problems.ufes.referencia_institucional import (  # noqa: E402
+    construir_solucao_referencia,
+    montar_relatorio,
+)
 from timetable.visualization.comparacao_excel import gerar_comparacao_excel  # noqa: E402
 
 

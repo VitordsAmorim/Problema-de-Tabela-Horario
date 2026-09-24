@@ -1,20 +1,26 @@
 """Operadores, incremental e preservação da melhor factível CB-CTT."""
 
-from dataclasses import replace
 import random
+from dataclasses import replace
 
 import pytest
 
+from tests.apoio.itc import DADOS, TOY, conferir_oficial
 from timetable.problems.itc2007.cb_ctt import (
-    Alocacao, Solucao, avaliar, escrever_solucao, ler_instancia,
+    Alocacao,
+    Solucao,
+    avaliar,
+    escrever_solucao,
+    ler_instancia,
 )
 from timetable.problems.itc2007.cb_ctt.modelo import Disciplina, Instancia, Sala
-from timetable.solver.construtivos.itc2007.cb_ctt import construir
 from timetable.solver.alns.itc2007 import algoritmo
 from timetable.solver.alns.itc2007.config import ParametrosALNS
 from timetable.solver.alns.itc2007.estado import Estado
 from timetable.solver.alns.itc2007.operadores import DESTRUTIVOS, REPAROS, destruir, reparar
-from tests.itc2007.test_modelo import DADOS, TOY, conferir_oficial, oficial
+from timetable.solver.construtivos.itc2007.cb_ctt import construir
+
+pytestmark = pytest.mark.integracao
 
 
 @pytest.fixture

@@ -1,26 +1,29 @@
 """Fechamento real Toy, integridade, completude e preservação dos originais."""
 import argparse
 import json
-from pathlib import Path
 import shutil
+from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
 
-from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 from timetable.experiments.artefatos import escrever_json, sha256_arquivo
 from timetable.experiments.campanha import execucao_campanha
 from timetable.experiments.fechamento import conferir_pacote, fechar_campanha, validar
 from timetable.experiments.registros import consolidar_registros, ler_registro
 from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+pytestmark = pytest.mark.integracao
 
 
 @pytest.fixture
 def campanha(tmp_path, monkeypatch):
     # Exercita o acervo V2 histórico, inclusive seus arquivos e ponteiros originais.
-    from timetable.experiments import runner, registros
+    from timetable.experiments import registros, runner
     monkeypatch.setattr(runner, "salvar_registro", registros._salvar_v2)
     monkeypatch.setenv("PYTHONHASHSEED", "0")
     pasta = tmp_path / "outputs/campanhas/toy_fechamento"

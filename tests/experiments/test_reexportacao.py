@@ -4,6 +4,8 @@ import pytest
 
 from timetable.experiments.reexportacao import exportar
 
+pytestmark = pytest.mark.integracao
+
 
 def test_csv_derivado_preserva_registro_e_recusa_sobrescrita(tmp_path):
     r = {

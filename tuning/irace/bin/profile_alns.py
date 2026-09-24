@@ -33,8 +33,8 @@ if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
 from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
-from timetable.solver.base import SOLVERS  # noqa: E402
 from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
+from timetable.solver.base import SOLVERS  # noqa: E402
 
 
 def main() -> int:

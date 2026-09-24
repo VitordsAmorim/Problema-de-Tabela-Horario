@@ -2,11 +2,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from timetable.problems.ufes.parsing.parser_ctt import load_ctt
+import pytest
 
+from timetable.problems.ufes.parsing.parser_ctt import load_ctt
 
 ROOT = Path(__file__).resolve().parents[2]
 LARGE_ROOMS = {"Sala104", "Sala108", "Sala201", "Sala204", "Sala207", "Sala208"}
+
+
+pytestmark = pytest.mark.rapido
 
 
 def _load(name: str):

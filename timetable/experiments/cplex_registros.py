@@ -3,8 +3,9 @@
 import copy
 from pathlib import Path
 
-from .colecao import conectar, _guardar, _ler, ler_item
-from .registros import _compactar_solucao, _expandir_solucao, _json, _digest, _interno
+from .colecao import conectar, gravar_item, ler_item, ler_item_transacao
+from .formato_registro import compactar_solucao, expandir_solucao
+from .persistencia import caminho_interno, serializar_json, sha256_bytes
 
 CAMPOS = ('entrada', 'configuracao', 'parametros_cplex', 'protocolo')
 
@@ -12,10 +13,10 @@ CAMPOS = ('entrada', 'configuracao', 'parametros_cplex', 'protocolo')
 def salvar(path, payload, perfil):
     if payload.get('versao') != 1 or perfil not in {'compacto', 'diagnostico'}:
         raise ValueError('Envelope/perfil CPLEX inválido')
-    _json(payload)
+    serializar_json(payload)
     path = Path(path).absolute()
     base, chave = path.parent.parent, path.parent.name + '/' + path.name
-    _interno(base, chave)
+    caminho_interno(base, chave)
     if path.exists():
         raise FileExistsError(path)
     r = copy.deepcopy(payload)
@@ -27,24 +28,24 @@ def salvar(path, payload, perfil):
             raise FileExistsError(path)
 
         def objeto(valor, tabela='objetos'):
-            sha = _digest(_json(valor))
+            sha = sha256_bytes(serializar_json(valor))
             try:
-                existente = _ler(db, tabela, sha)
+                existente = ler_item_transacao(db, tabela, sha)
             except FileNotFoundError:
-                _guardar(db, tabela, sha, valor)
+                gravar_item(db, tabela, sha, valor)
             else:
-                if _json(existente) != _json(valor):
+                if serializar_json(existente) != serializar_json(valor):
                     raise ValueError('Objeto CPLEX divergente')
             return sha
 
         refs = {k: objeto(r.pop(k)) for k in CAMPOS}
         meta = {'formato': 'cplex_colecao_v1', 'compartilhados': refs, 'perfil': perfil}
         if r['depois']:
-            meta['solucao'] = objeto(_compactar_solucao(r['depois'].pop('solucao')), 'solucoes')
+            meta['solucao'] = objeto(compactar_solucao(r['depois'].pop('solucao')), 'solucoes')
             if perfil == 'compacto':
                 r['depois']['avaliacao'].pop('soft_detalhes', None)
         r.update(versao=2, _armazenamento=meta)
-        _guardar(db, 'registros', chave, r)
+        gravar_item(db, 'registros', chave, r)
     return path
 
 
@@ -55,9 +56,10 @@ def ler(path, r, *, detalhar=False):
         raise ValueError('Transporte CPLEX incompatível')
     r.update({k: ler_item(base, 'objetos', sha) for k, sha in meta['compartilhados'].items()})
     if r['depois']:
-        r['depois']['solucao'] = _expandir_solucao(ler_item(base, 'solucoes', meta['solucao']))
+        r['depois']['solucao'] = expandir_solucao(ler_item(base, 'solucoes', meta['solucao']))
     r['versao'] = 1
-    from .cplex import conferir_entradas, detalhar as reavaliar
+    from .cplex import conferir_entradas
+    from .cplex import detalhar as reavaliar
     conferir_entradas(r)
     if detalhar:
         reavaliar(r)

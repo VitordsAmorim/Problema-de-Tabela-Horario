@@ -2,7 +2,11 @@
 
 import json
 
+import pytest
+
 from tests.solver.controle_ufes import RAIZ, executar_controle
+
+pytestmark = pytest.mark.regressao
 
 
 def test_toy_740_preserva_solucao_trajetoria_componentes_e_sorteios():

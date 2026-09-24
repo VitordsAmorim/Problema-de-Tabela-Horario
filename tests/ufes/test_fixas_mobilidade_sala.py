@@ -5,33 +5,26 @@ import random
 
 import pytest
 
+from tests.apoio.alns import rodar
+from tests.apoio.ufes import cenario, conferir_indices, contexto, inserir
+from timetable.experiments.artefatos import estado_solucao, restaurar_solucao
 from timetable.problems.ufes.constraints.hard_checks import violacoes_hard
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
 from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
-from timetable.experiments.artefatos import estado_solucao, restaurar_solucao
 from timetable.problems.ufes.models.problema import AulaFixa, Curso, Indisponibilidade
 from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.problems.ufes.solution.operacoes import alocar, desalocar
 from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
 from timetable.solver.alns.ufes.algoritmo import REPAIR_OPERATOR_STATES, _aplicar_repair
-from timetable.solver.alns.ufes.destrutivos import DESTROY_OPS_DISPONIVEIS, _remover_ids, aplicar_destroy
+from timetable.solver.alns.ufes.destrutivos import (
+    DESTROY_OPS_DISPONIVEIS,
+    _remover_ids,
+    aplicar_destroy,
+)
 from timetable.solver.alns.ufes.moves import tentar_swap_completo
-from tests.ufes.test_corretude import contexto, inserir, conferir_indices
-from tests.solver.test_solver_interface import rodar
 
-
-def cenario(sala_fixa=None, *, fixar_segunda=False):
-    ctx = contexto(
-        {"A": Curso("A", 2, ["PA", "PB"], 2, 1, 20, "S")},
-        fixas=[AulaFixa("A", 0, 0, sala_fixa)]
-        + ([AulaFixa("A", 0, 1, "r2")] if fixar_segunda else []),
-    )
-    sol = Solucao()
-    inserir(ctx, sol, prof="PB")
-    inserir(ctx, sol, aula=1, h=1, sala="r2", prof="PB")
-    vincular_professores_fixos(sol, ctx.aulas)
-    return ctx, sol
+pytestmark = pytest.mark.rapido
 
 
 @pytest.mark.parametrize("explicita", [False, True])

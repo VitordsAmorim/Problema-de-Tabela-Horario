@@ -12,8 +12,8 @@ RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
 from timetable.experiments.artefatos import sha256_arquivo  # noqa: E402
-from timetable.experiments.horarios_irace import preparar_registros  # noqa: E402
 from timetable.experiments.catalogo import caminho_output  # noqa: E402
+from timetable.experiments.horarios_irace import preparar_registros  # noqa: E402
 from timetable.visualization.horarios_irace import exportar_horarios_irace  # noqa: E402
 
 

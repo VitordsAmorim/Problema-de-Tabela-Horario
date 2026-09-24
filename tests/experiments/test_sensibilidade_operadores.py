@@ -4,10 +4,17 @@ from dataclasses import asdict
 import pytest
 
 from scripts.experimentos.sensibilidade_operadores import (
-    INSTANCIAS_TREINO, INSTANCIAS_TESTE, NOMES_DESTROY, NOMES_REPAIR,
-    _params_da_tarefa, main, montar_tarefas,
+    INSTANCIAS_TESTE,
+    INSTANCIAS_TREINO,
+    NOMES_DESTROY,
+    NOMES_REPAIR,
+    _params_da_tarefa,
+    main,
+    montar_tarefas,
 )
 from timetable.experiments.fatorial import resumir_fatorial
+
+pytestmark = pytest.mark.rapido
 
 
 def test_fatorial_cruza_todos_os_pares_com_referencia_reativa():

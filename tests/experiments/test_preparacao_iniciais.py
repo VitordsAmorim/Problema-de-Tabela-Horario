@@ -1,15 +1,16 @@
 """Preparação da segunda máquina: destino científico e reutilização sem sobrescrita."""
 
 import json
-from pathlib import Path
 
 import pytest
 
 from scripts.manutencao import verificar_iniciais_preparacao as preparacao
+from tests.apoio.caminhos import INSTANCIA_TOY
 from timetable import cli
 from timetable.experiments.construcao import CONSTRUTIVOS, preparar_construtivos
 from timetable.problems.ufes.contexto import montar_contexto
-from tests.conftest import INSTANCIA_TOY
+
+pytestmark = pytest.mark.integracao
 
 
 @pytest.fixture

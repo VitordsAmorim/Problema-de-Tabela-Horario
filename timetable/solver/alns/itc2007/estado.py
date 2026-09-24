@@ -5,7 +5,8 @@ from copy import copy
 
 from timetable.problems.itc2007.cb_ctt import Alocacao, Instancia, Solucao, avaliar
 from timetable.problems.itc2007.cb_ctt.avaliacao import PESOS
-from timetable.solver.construtivos.itc2007.cb_ctt import Aula, Estado as EstadoConstrucao
+from timetable.solver.construtivos.itc2007.cb_ctt import Aula
+from timetable.solver.construtivos.itc2007.cb_ctt import Estado as EstadoConstrucao
 
 
 class Estado(EstadoConstrucao):

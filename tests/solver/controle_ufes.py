@@ -1,16 +1,19 @@
 """Controle independente do armazenamento: inclui todos os sorteios primitivos do ALNS."""
 
-from dataclasses import asdict
 import hashlib
 import json
 import os
-from pathlib import Path
 import platform
 import random
+from dataclasses import asdict
+from pathlib import Path
 
 from scripts.manutencao.controle_toy import entrada_controle
 from timetable.experiments.artefatos import (
-    assinatura_modelo, carregar_inicial, estado_solucao, sha256_arquivo,
+    assinatura_modelo,
+    carregar_inicial,
+    estado_solucao,
+    sha256_arquivo,
 )
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.solver.base import SOLVERS

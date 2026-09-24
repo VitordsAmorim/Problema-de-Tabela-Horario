@@ -1,15 +1,21 @@
 """Construção ITC: domínio, deltas e orçamento conferidos independentemente."""
 
-from dataclasses import replace
 import random
+from dataclasses import replace
 
 import pytest
 
+from tests.apoio.itc import DADOS, TOY, conferir_oficial
 from timetable.problems.itc2007.cb_ctt import (
-    Alocacao, Solucao, avaliar, escrever_solucao, ler_instancia,
+    Alocacao,
+    Solucao,
+    avaliar,
+    escrever_solucao,
+    ler_instancia,
 )
 from timetable.solver.construtivos.itc2007.cb_ctt import Estado, ParametrosConstrucao, construir
-from tests.itc2007.test_modelo import DADOS, TOY, conferir_oficial, oficial
+
+pytestmark = pytest.mark.integracao
 
 
 @pytest.mark.parametrize("numero", range(1, 22))

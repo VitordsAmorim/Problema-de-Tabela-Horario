@@ -1,24 +1,27 @@
 """Contratos novos: coleção transacional, referências e revisão realmente executada."""
 
-from concurrent.futures import ThreadPoolExecutor
 import copy
 import json
 import os
-from pathlib import Path
-import shutil
 import sqlite3
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from tests.apoio.caminhos import RAIZ
 from timetable.experiments import colecao, iniciais, revisoes
 from timetable.experiments.artefatos import assinatura_modelo, carregar_inicial, sha256_arquivo
 from timetable.experiments.registros import (
-    consolidar_registros, ler_registro, listar_registros, salvar_registro,
+    consolidar_registros,
+    ler_registro,
+    listar_registros,
+    salvar_registro,
 )
 from timetable.problems.ufes.contexto import montar_contexto
-from tests.conftest import RAIZ, INSTANCIA_TOY
+
+pytestmark = pytest.mark.integracao
 
 
 def payload(nome="seed42"):
@@ -72,21 +75,21 @@ def test_diagnostico_e_adulteracao_da_colecao(tmp_path):
 
 
 def test_transacao_falha_sem_registro_parcial(tmp_path, monkeypatch):
-    guardar = colecao._guardar
+    guardar = colecao.gravar_item
 
     def falhar(db, tabela, *args, **kwargs):
         if tabela == "registros":
             raise RuntimeError("interrupção simulada")
         return guardar(db, tabela, *args, **kwargs)
 
-    monkeypatch.setattr(colecao, "_guardar", falhar)
+    monkeypatch.setattr(colecao, "gravar_item", falhar)
     with pytest.raises(RuntimeError):
         salvar_registro(tmp_path / "toy_UFES/teste.json", payload())
     assert listar_registros(tmp_path) == []
     with colecao.conectar(tmp_path) as db:
         for tabela in ("registros", "objetos", "solucoes", "melhores"):
             assert db.execute(f"SELECT COUNT(*) FROM {tabela}").fetchone()[0] == 0
-    monkeypatch.setattr(colecao, "_guardar", guardar)
+    monkeypatch.setattr(colecao, "gravar_item", guardar)
     salvar_registro(tmp_path / "toy_UFES/teste.json", payload())
     assert len(listar_registros(tmp_path)) == 1
 
@@ -114,34 +117,6 @@ def test_iniciais_reutilizadas_e_hash_verificado(tmp_path, monkeypatch):
     assert origem.read_bytes() == antes
 
 
-@pytest.fixture
-def repositorio(tmp_path):
-    repo = tmp_path / "repositorio"
-    repo.mkdir()
-    for nome in (*revisoes.CAMINHOS, ".gitattributes", ".gitignore"):
-        fonte = RAIZ / nome
-        alvo = repo / nome
-        if fonte.is_dir():
-            shutil.copytree(fonte, alvo, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-        else:
-            alvo.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(fonte, alvo)
-    for comando in (["init", "-q"], ["add", "."],
-                    ["-c", "user.name=Teste", "-c", "user.email=teste@example.invalid",
-                     "commit", "-qm", "revisão de teste"]):
-        subprocess.run(["git", "-c", "core.autocrlf=false", *comando], cwd=repo,
-                       check=True, capture_output=True)
-    origem = "outputs/ufes/iniciais/iniciais_producao_20260909"
-    shutil.copytree(RAIZ / origem, repo / origem)
-    # Inicial exclusiva deste teste, compatível com a entrada corrente.
-    from timetable.experiments.construcao import preparar_construtivos
-    instancia = repo / "data/instances/ufes/toy_UFES.ctt"
-    diretorio = repo / origem / "construtivos"
-    preparar_construtivos(montar_contexto(instancia), instancia,
-                          diretorio / "toy_UFES/melhor.json", seed=42)
-    (diretorio / "manifesto.json").unlink()
-    iniciais.registrar_manifesto(diretorio)
-    return repo
 
 
 def test_revisao_isolada_reutiliza_cache_e_recusa_checkout_sujo(repositorio):

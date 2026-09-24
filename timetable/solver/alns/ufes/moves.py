@@ -3,14 +3,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional
 
-from timetable.problems.ufes.models.aula import Aula
-from timetable.problems.ufes.models.problema import Problema
-from timetable.problems.ufes.solution.solucao import Solucao
-from timetable.problems.ufes.constraints.hard_preprocess import HardCache
-
 # from timetable.problems.ufes.constraints.hard_checks import pode_alocar  #  hard_checks.py
 from timetable.problems.ufes.constraints.hard_checks import pode_alocar as pode_alocar_hard
+from timetable.problems.ufes.constraints.hard_preprocess import HardCache
+from timetable.problems.ufes.models.aula import Aula
+from timetable.problems.ufes.models.problema import Problema
 from timetable.problems.ufes.solution.operacoes import alocar, desalocar  # operações na solução
+from timetable.problems.ufes.solution.solucao import Solucao
 
 
 @dataclass(frozen=True)

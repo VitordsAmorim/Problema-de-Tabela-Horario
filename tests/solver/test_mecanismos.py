@@ -6,9 +6,15 @@ import random
 import pytest
 
 from timetable.solver.alns.mecanismos import (
-    Orcamento, aceitar_candidata, capturar_incumbente, chave_incumbente,
-    preparar_cronograma, resfriar,
+    Orcamento,
+    aceitar_candidata,
+    capturar_incumbente,
+    chave_incumbente,
+    preparar_cronograma,
+    resfriar,
 )
+
+pytestmark = pytest.mark.rapido
 
 
 def test_aceitacao_empate_consume_sorteio_e_melhora_nao():

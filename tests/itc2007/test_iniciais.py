@@ -7,10 +7,11 @@ import sys
 
 import pytest
 
+from tests.apoio.itc import DADOS
 from timetable.experiments import itc_iniciais as mod
 from timetable.solver.construtivos.itc2007.cb_ctt import ParametrosConstrucao
-from tests.itc2007.test_modelo import DADOS
-from tests.experiments.test_outputs_enxutos import repositorio
+
+pytestmark = pytest.mark.integracao
 
 
 def test_pedido_existente_reutiliza_bytes_e_nao_chama_construtivo(tmp_path, monkeypatch):

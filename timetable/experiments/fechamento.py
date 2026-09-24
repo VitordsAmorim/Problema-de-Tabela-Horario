@@ -1,22 +1,22 @@
 """Fechamento verificável de estudos e estudos de operadores, sem executar buscas."""
-from collections import defaultdict
 import csv
 import hashlib
 import io
 import json
 import math
-from pathlib import Path, PurePosixPath
 import shutil
-import statistics
 import stat
+import statistics
 import subprocess
 import sys
+from collections import defaultdict
+from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from timetable.experiments.artefatos import sha256_arquivo
-from timetable.experiments.registros import ler_registro, listar_registros
-from timetable.experiments.catalogo import caminho_output, CLASSES, validar_grupo
 from timetable.core.caminhos import caminho_projeto
+from timetable.experiments.artefatos import sha256_arquivo
+from timetable.experiments.catalogo import CLASSES, caminho_output, validar_grupo
+from timetable.experiments.registros import ler_registro, listar_registros
 
 RAIZ = Path(__file__).resolve().parents[2]
 IGNORADOS = {"__pycache__", ".pytest_cache", "node_modules"}
@@ -114,7 +114,7 @@ def _plano(manifesto):
     chaves = [(t["instancia"], t["run_id"]) for t in plano]
     if not plano or len(set(chaves)) != len(chaves):
         raise ValueError("Matriz prevista vazia ou duplicada.")
-    return dict(zip(chaves, plano))
+    return dict(zip(chaves, plano, strict=False))
 
 
 # O interpretador isolado importa a versão CONGELADA, nunca a avaliação do checkout.

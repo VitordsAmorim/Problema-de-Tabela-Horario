@@ -10,16 +10,19 @@ from PIL import Image
 
 from scripts.analises.avaliar_referencia_ufes import main
 from timetable.experiments.artefatos import assinatura_modelo, estado_solucao, sha256_arquivo
+from timetable.problems.ufes.contexto import montar_contexto
 from timetable.problems.ufes.referencia_institucional import (
     construir_solucao_referencia,
     montar_relatorio,
 )
-from timetable.problems.ufes.contexto import montar_contexto
 from timetable.visualization.comparacao_excel import gerar_comparacao_excel
 
 RAIZ = Path(__file__).resolve().parents[2]
 INSTANCIA = RAIZ / "data/instances/ufes/VIX_20262.txt"
 REFERENCIA = RAIZ / "data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv"
+
+
+pytestmark = pytest.mark.integracao
 
 
 @pytest.fixture

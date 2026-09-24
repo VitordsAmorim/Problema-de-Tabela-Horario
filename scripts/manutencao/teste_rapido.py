@@ -1,17 +1,18 @@
 """Executa um comando em uma área reutilizável, com log e saída {saida}."""
 
 import argparse
+import subprocess
+import sys
 from collections import deque
 from contextlib import ExitStack
 from pathlib import Path
-import subprocess
-import sys
 from tempfile import TemporaryDirectory
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.armazenamento import area_teste, caminho_teste
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.armazenamento import area_teste, caminho_teste  # noqa: E402
 
 
 def main():

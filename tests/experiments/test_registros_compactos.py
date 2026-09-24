@@ -1,22 +1,28 @@
 """Persistência compacta preserva resultados, identidades e reavaliação canônica."""
 
-from concurrent.futures import ThreadPoolExecutor
 import copy
 import csv
 import gzip
 import importlib.util
 import json
-from pathlib import Path
 import shutil
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
+from tests.apoio.caminhos import RAIZ
 from timetable.experiments.artefatos import assinatura_modelo
 from timetable.experiments.registros import (
-    consolidar_registros, ler_registro, listar_registros, metricas_trajetoria,
     _salvar_v2 as salvar_registro,
 )
-from tests.conftest import INSTANCIA_TOY, RAIZ
+from timetable.experiments.registros import (
+    consolidar_registros,
+    ler_registro,
+    listar_registros,
+    metricas_trajetoria,
+)
+
+pytestmark = pytest.mark.integracao
 
 
 @pytest.fixture

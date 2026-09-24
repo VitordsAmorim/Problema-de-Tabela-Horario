@@ -5,6 +5,8 @@ import pytest
 from timetable.experiments.armazenamento import area_preservada, area_teste, caminho_teste
 from timetable.experiments.catalogo import resolver_campanha
 
+pytestmark = pytest.mark.integracao
+
 
 def test_repeticoes_substituem_sem_acumular(tmp_path):
     for i in range(4):
@@ -109,10 +111,10 @@ def test_recusa_nomes_fora_da_area(tmp_path, nome):
 
 
 def test_cli_reutiliza_resultado_e_preserva_registro_nomeado(tmp_path, monkeypatch):
+    from tests.apoio.caminhos import INSTANCIA_TOY
     from timetable import cli
     from timetable.experiments import revisoes
-    from timetable.experiments.registros import registro_existe, listar_registros
-    from tests.conftest import INSTANCIA_TOY
+    from timetable.experiments.registros import listar_registros, registro_existe
 
     monkeypatch.setattr(cli, "RAIZ_SAIDAS", tmp_path)
     monkeypatch.setattr(cli, 'relancar', lambda *a, **kw: None)

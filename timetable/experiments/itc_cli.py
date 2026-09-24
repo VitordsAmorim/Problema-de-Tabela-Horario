@@ -1,15 +1,15 @@
 """CLI ITC explícita; inicial obrigatória e coleção compacta, sem regras UFES."""
 
 import argparse
-from dataclasses import asdict, replace
 import os
-from pathlib import Path
 import platform
+from dataclasses import asdict, replace
+from pathlib import Path
 
 from timetable.experiments.armazenamento import area_preservada, area_teste, caminho_teste
 from timetable.experiments.catalogo import registrar_tarefa, resolver_campanha
 from timetable.experiments.itc import executar, ler_inicial
-from timetable.experiments.registros import _atomico, _digest, _json
+from timetable.experiments.persistencia import escrever_atomico, serializar_json, sha256_bytes
 from timetable.experiments.revisoes import codigo_em_execucao, raiz_dados, relancar
 from timetable.problems.itc2007.cb_ctt.avaliacao import PESOS
 from timetable.solver.alns.itc2007.config import carregar
@@ -85,8 +85,8 @@ def main(argv: list[str]) -> None:
                      'seed_alns': args.seed, 'seed_construcao': seed_inicial,
                      'ambiente': {'python': platform.python_version(),
                                   'pythonhashseed': os.environ.get('PYTHONHASHSEED')},
-                     'instancias': {p.stem: _digest(p.read_bytes()) for p in entradas}}
-        _atomico(pasta / 'manifesto.json', _json(protocolo))
+                     'instancias': {p.stem: sha256_bytes(p.read_bytes()) for p in entradas}}
+        escrever_atomico(pasta / 'manifesto.json', serializar_json(protocolo))
         for entrada in entradas:
             r = executar(entrada, manifesto, seed=args.seed, seed_construcao=seed_inicial,
                          parametros=params, codigo=codigo, destino=pasta / 'resultados',

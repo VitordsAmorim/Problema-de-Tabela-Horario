@@ -1,20 +1,18 @@
 """Perfil estrito, sem fallback, e preservação da ponderação por campanha."""
 
 import copy
-import json
-from pathlib import Path
 
 import pytest
 
+from tests.apoio.caminhos import INSTANCIA_TOY, RAIZ
+from timetable.problems.ufes.contexto import montar_contexto
+from timetable.problems.ufes.evaluation.f_objetivo import combinar_softs
 from timetable.problems.ufes.evaluation.pesos import (
     carregar_perfil_pesos,
     congelar_perfil_pesos,
     validar_pesos,
 )
-from timetable.problems.ufes.evaluation.f_objetivo import combinar_softs
-from timetable.problems.ufes.contexto import montar_contexto
 from timetable.problems.ufes.parsing.parser_ctt import load_ctt
-from tests.conftest import RAIZ, INSTANCIA_TOY
 
 APROVADOS = {
     "estabilidade_sala": 5,
@@ -24,6 +22,9 @@ APROVADOS = {
     "optativas_turno": 100,
     "sobrecarga_professor": 1000,
 }
+
+
+pytestmark = pytest.mark.regressao
 
 
 @pytest.mark.parametrize("path", sorted((RAIZ / "data/instances/ufes").glob("*")))
@@ -163,8 +164,8 @@ def test_cc_ec_20262_recursos_e_dados_externos_atualizados():
 
 
 def test_mudanca_de_pesos_invalida_inicial(tmp_path):
-    from timetable.experiments.construcao import preparar_construtivos
     from timetable.experiments.artefatos import carregar_inicial
+    from timetable.experiments.construcao import preparar_construtivos
 
     ctx = montar_contexto(INSTANCIA_TOY)
     path = tmp_path / "melhor.json"

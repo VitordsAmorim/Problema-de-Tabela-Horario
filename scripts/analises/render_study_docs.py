@@ -14,7 +14,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer
 
-
 ROOT = Path(__file__).resolve().parents[2]
 OUT_DIR = ROOT / "docs" / "gerados"
 MD_PATH = OUT_DIR / "documentacao_projeto_timetable.md"
@@ -244,7 +243,7 @@ def _story_from_markdown(markdown_text: str):
     def flush_paragraph() -> None:
         nonlocal paragraph_lines
         if paragraph_lines:
-            texto = " ".join(l.strip() for l in paragraph_lines).strip()
+            texto = " ".join(linha.strip() for linha in paragraph_lines).strip()
             if texto:
                 story.append(Paragraph(_inline_to_para(texto), styles["Normal"]))
             paragraph_lines = []

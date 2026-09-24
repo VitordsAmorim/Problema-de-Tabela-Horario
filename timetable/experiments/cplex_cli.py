@@ -1,18 +1,19 @@
 """CPLEX UFES: montagem auditável ou resolução, com referência fixa e início MIP distintos."""
 
 import argparse
-from dataclasses import replace, asdict
 import os
-from pathlib import Path
 import platform
 import tomllib
+from dataclasses import asdict, replace
+from pathlib import Path
+
+from timetable.solver.cplex.ufes.busca import ParametrosCPLEX, ambiente
 
 from .armazenamento import area_preservada, area_teste, caminho_teste
-from .catalogo import registrar_tarefa, resolver_campanha, caminho_output
+from .catalogo import caminho_output, registrar_tarefa, resolver_campanha
 from .cplex import executar
-from .registros import _atomico, _json, _digest
-from .revisoes import relancar, raiz_dados, codigo_em_execucao
-from timetable.solver.cplex.ufes.busca import ParametrosCPLEX, ambiente
+from .persistencia import escrever_atomico, serializar_json, sha256_bytes
+from .revisoes import codigo_em_execucao, raiz_dados, relancar
 
 
 def carregar(path):
@@ -71,8 +72,8 @@ def main(argv):
     protocolo = {'metodo': 'cplex', 'problema': 'ufes', 'formulacao': 'ufes_milp_v1',
                  'variante': 'com_inicio_mip' if args.inicio_mip else 'sem_inicio_mip',
                  'parametros': asdict(parametros), 'codigo': codigo, 'ambiente': env,
-                 'instancia_sha256': _digest(instancia.read_bytes()),
-                 'config_sha256': _digest(args.config.read_bytes()),
+                 'instancia_sha256': sha256_bytes(instancia.read_bytes()),
+                 'config_sha256': sha256_bytes(args.config.read_bytes()),
                  'montar_apenas': args.montar_apenas}
     finalidade = 'diagnostico' if args.montar_apenas or args.diagnostico else 'sanidade'
     if not args.preservar:
@@ -88,7 +89,7 @@ def main(argv):
             else area_teste(raiz_dados(), 'cplex', problema='ufes', algoritmo='cplex',
                             finalidade=finalidade))
     with area as pasta:
-        _atomico(pasta / 'manifesto.json', _json(protocolo))
+        escrever_atomico(pasta / 'manifesto.json', serializar_json(protocolo))
         r = executar(instancia, parametros=parametros, codigo=codigo,
                      destino=pasta / 'resultados', run_id=f'seed{parametros.seed}',
                      referencia=args.referencia_fixas, seed_referencia=args.seed_referencia,

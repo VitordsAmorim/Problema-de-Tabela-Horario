@@ -152,8 +152,8 @@ def sortear_config(params: List[Dict[str, Any]], rng: random.Random) -> Dict[str
 def validar_default(caminho: Path, params: List[Dict[str, Any]]) -> List[str]:
     problemas: List[str] = []
     linhas = [
-        l for l in caminho.read_text(encoding="utf-8").splitlines()
-        if l.strip() and not l.lstrip().startswith("#")
+        linha for linha in caminho.read_text(encoding="utf-8").splitlines()
+        if linha.strip() and not linha.lstrip().startswith("#")
     ]
     if len(linhas) < 2:
         return [f"{caminho.name}: esperava cabecalho + >=1 linha de valores"]
@@ -178,10 +178,10 @@ def validar_default(caminho: Path, params: List[Dict[str, Any]]) -> List[str]:
                 f"{len(nomes_default)} colunas"
             )
             continue
-        cfg = {n: v for n, v in zip(nomes_default, vals) if v != "NA"}
+        cfg = {n: v for n, v in zip(nomes_default, vals, strict=False) if v != "NA"}
         for p in params:
             ativo = condicao_satisfeita(p["cond"], cfg)
-            valor = dict(zip(nomes_default, vals)).get(p["nome"])
+            valor = dict(zip(nomes_default, vals, strict=False)).get(p["nome"])
             if ativo and valor == "NA":
                 problemas.append(
                     f"default.txt linha {i}: {p['nome']} esta ATIVO pela condicao "
@@ -326,7 +326,7 @@ def main() -> int:
             for p in problemas:
                 print(f"        - {p}")
             return 1
-        print(f"[2/3] default.txt .......... coerente com parameters.txt")
+        print("[2/3] default.txt .......... coerente com parameters.txt")
     else:
         print("[2/3] default.txt .......... ausente (opcional)")
 

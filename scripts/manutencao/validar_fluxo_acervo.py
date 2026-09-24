@@ -1,17 +1,18 @@
 """Regressão Toy contra a referência de 740 iterações, na área de teste acervo."""
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from timetable.experiments.artefatos import escrever_json
-from timetable.experiments.armazenamento import area_teste
-from timetable.experiments.runner import ExperimentConfig, run_instance
-from timetable.experiments.reexportacao import exportar
-from timetable.experiments.registros import ler_registro
-from scripts.manutencao.controle_toy import entrada_controle
+# Imports após selecionar a raiz usada pela execução direta do script.
+from scripts.manutencao.controle_toy import entrada_controle  # noqa: E402
+from timetable.experiments.armazenamento import area_teste  # noqa: E402
+from timetable.experiments.artefatos import escrever_json  # noqa: E402
+from timetable.experiments.reexportacao import exportar  # noqa: E402
+from timetable.experiments.registros import ler_registro  # noqa: E402
+from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
 
 base = json.loads((ROOT / "tests/fixtures/regressao_toy_740/referencia.json").read_bytes())
 with area_teste(ROOT, "acervo") as saida:

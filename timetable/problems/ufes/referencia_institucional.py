@@ -9,13 +9,16 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Any, Iterable
 
+from timetable.experiments.artefatos import (
+    assinatura_modelo_compativel,
+    restaurar_solucao,
+    sha256_arquivo,
+)
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
-from timetable.experiments.artefatos import assinatura_modelo, assinatura_modelo_compativel, restaurar_solucao, sha256_arquivo
 from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.problems.ufes.solution.operacoes import alocar
 from timetable.problems.ufes.solution.solucao import Solucao
-
 
 COMPONENTES = (
     "estabilidade_sala",

@@ -1,24 +1,30 @@
 """Piloto de integração ALNS/BRKGA: esforço próprio fixo, sem conclusão competitiva."""
 
-from dataclasses import asdict
 import json
 import os
-from pathlib import Path
 import platform
 import sys
+from dataclasses import asdict
+from pathlib import Path
 from types import SimpleNamespace
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from scripts.manutencao.controle_toy import entrada_controle
-from timetable.experiments.armazenamento import area_teste
-from timetable.experiments.brkga import executar, assinatura_execucao
-from timetable.experiments.itc import executar as executar_itc
-from timetable.experiments.registros import _atomico, _digest, _json, ler_registro, listar_registros
-from timetable.experiments.runner import ExperimentConfig, run_instance
-from timetable.solver.alns.itc2007.config import ParametrosALNS
-from timetable.solver.brkga.motor import ParametrosBRKGA
+# Imports após selecionar a raiz usada pela execução direta do script.
+from scripts.manutencao.controle_toy import entrada_controle  # noqa: E402
+from timetable.experiments.armazenamento import area_teste  # noqa: E402
+from timetable.experiments.brkga import assinatura_execucao, executar  # noqa: E402
+from timetable.experiments.itc import executar as executar_itc  # noqa: E402
+from timetable.experiments.persistencia import (  # noqa: E402
+    escrever_atomico,
+    serializar_json,
+    sha256_bytes,
+)
+from timetable.experiments.registros import ler_registro, listar_registros  # noqa: E402
+from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
+from timetable.solver.alns.itc2007.config import ParametrosALNS  # noqa: E402
+from timetable.solver.brkga.motor import ParametrosBRKGA  # noqa: E402
 
 
 def main():
@@ -41,12 +47,12 @@ def main():
                      'comparacao_tempos_iguais': False, 'busca_local': False,
                      'fontes_sha256': assinatura, 'brkga': asdict(brkga),
                      'alns': ref['parametros_alns'] if problema == 'ufes' else asdict(alns_itc),
-                     'entradas': {p.name: _digest(p.read_bytes()) for p in entradas},
+                     'entradas': {p.name: sha256_bytes(p.read_bytes()) for p in entradas},
                      'nota': 'Orçamentos próprios; não sustenta superioridade entre métodos. '
                      'Construção ALNS previamente salva; população BRKGA contada no tempo.'}
         with area_teste(RAIZ, 'comparacao_brkga', problema=pasta_problema,
                          algoritmo='brkga', finalidade='desempenho') as pasta:
-            _atomico(pasta / 'manifesto.json', _json(protocolo))
+            escrever_atomico(pasta / 'manifesto.json', serializar_json(protocolo))
             for path in entradas:
                 for seed in seeds:
                     for metodo in ('alns', 'brkga') if seed != 11 else ('brkga', 'alns'):
@@ -81,7 +87,7 @@ def main():
                 r = ler_registro(path, detalhar=True)
                 resumo.append({k: r[k] for k in ('run_id', 'instancia', 'orcamento', 'tempos_s')}
                               | {'avaliacao': r['depois']['avaliacao'] if r['depois'] else None})
-            _atomico(pasta / 'resumo.json', _json(resumo))
+            escrever_atomico(pasta / 'resumo.json', serializar_json(resumo))
 
 
 if __name__ == '__main__':

@@ -5,19 +5,20 @@ from pathlib import Path
 
 import pytest
 
-from tests.ufes.test_corretude import contexto, conferir_indices, inserir
-from tests.ufes.test_restricoes_contratos import ENTRADA_MINIMA, caso_hard
+from tests.apoio.ufes import ENTRADA_MINIMA, caso_hard, conferir_indices, contexto, inserir
 from timetable.problems.ufes.constraints.hard_checks import pode_alocar
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
 from timetable.problems.ufes.evaluation.estabilidade_horario import estabilidade_horario
 from timetable.problems.ufes.evaluation.incremental import InsercaoIncremental
 from timetable.problems.ufes.evaluation.sobrecarga_professor import _identificar_turnos
-from timetable.problems.ufes.models.problema import Curso, Curriculo, Turno
+from timetable.problems.ufes.models.problema import Curriculo, Curso, Turno
 from timetable.problems.ufes.parsing.parser_ctt import load_ctt
 from timetable.problems.ufes.parsing.validacao import validar_instancia
 from timetable.problems.ufes.solution.operacoes import alocar, desalocar
 from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
+
+pytestmark = pytest.mark.rapido
 
 
 @pytest.mark.parametrize("faixas,erro", [
@@ -69,7 +70,7 @@ def test_natureza_turno_nao_depende_da_ordem(mat, noturno):
 @pytest.mark.parametrize("nomes", [("Mat", "Vesp"), ("Vesp", "Not"), ("A", "B")])
 def test_nao_inferir_manha_noite_pelos_extremos(nomes):
     p = contexto(turnos={n: Turno(n, *faixa)
-                        for n, faixa in zip(nomes, [(0, 1), (4, 5)])}).problema
+                        for n, faixa in zip(nomes, [(0, 1), (4, 5)], strict=False)}).problema
     assert _identificar_turnos(p) == (None, None)
 
 
@@ -221,6 +222,7 @@ def test_periodos_vagos_entre_blocos_de_aulas_consecutivas():
 ])
 def test_excel_identifica_a_unidade_da_metrica(variante, titulo, coluna):
     from openpyxl import Workbook
+
     from timetable.visualization.analise_fo_xlsx import _tabela_janelas_professor
 
     wb = Workbook()

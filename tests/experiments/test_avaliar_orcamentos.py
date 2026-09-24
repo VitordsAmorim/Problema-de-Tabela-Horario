@@ -1,12 +1,16 @@
+import pytest
+
 from scripts.experimentos import avaliar_orcamentos as estudo
+from tests.apoio.caminhos import INSTANCIA_TOY
 from timetable.experiments import armazenamento, catalogo
 from timetable.experiments.artefatos import sha256_arquivo
 from timetable.experiments.registros import ler_registro, listar_registros
-from tests.conftest import INSTANCIA_TOY
+
+pytestmark = pytest.mark.integracao
 
 
 def redirecionar_outputs(monkeypatch, tmp_path):
-    from timetable.experiments import protocolo, revisoes
+    from timetable.experiments import revisoes
     from timetable.experiments.construcao import preparar_construtivos
     from timetable.experiments.iniciais import registrar_manifesto
     from timetable.problems.ufes.contexto import montar_contexto

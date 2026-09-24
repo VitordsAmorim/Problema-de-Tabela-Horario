@@ -1,8 +1,12 @@
 """Proteções da migração: compatibilidade restrita e caminhos congelados."""
 
+import pytest
+
 from timetable.core.caminhos import caminho_projeto
 from timetable.experiments import artefatos
 from timetable.problems.ufes.compatibilidade import MODELO_ANTES, MODELO_REORGANIZADO
+
+pytestmark = pytest.mark.rapido
 
 
 def test_equivalencia_exige_modelo_certificado(monkeypatch):

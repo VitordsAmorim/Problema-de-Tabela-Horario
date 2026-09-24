@@ -7,14 +7,14 @@ import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 
+from timetable.problems.ufes.models.aula import Aula
+from timetable.problems.ufes.models.problema import Problema
 from timetable.visualization.analise_fo_xlsx import escrever_aba_analise_fo
 from timetable.visualization.grade import (
     construir_grade_curriculo,
     construir_grade_professor,
     construir_grade_recurso,
 )
-from timetable.problems.ufes.models.aula import Aula
-from timetable.problems.ufes.models.problema import Problema
 
 # ---------------------------------------------------------------------------
 # Paleta de cores (mesma do PDF): mapeada para fills do openpyxl

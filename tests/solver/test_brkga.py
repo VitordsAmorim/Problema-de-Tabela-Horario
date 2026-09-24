@@ -1,21 +1,26 @@
 """Referência clássica, ausência de sorteios no decoder e separação UFES/UD2."""
 
+import random
 from copy import deepcopy
 from dataclasses import replace
-import random
 
 import pytest
 
-from timetable.solver.brkga.motor import (
-    Decodificacao, DecodificacaoInterrompida, ParametrosBRKGA, buscar, cruzar,
-)
-from timetable.solver.brkga.itc2007 import DecodificadorITC
-from timetable.solver.brkga.ufes import DecodificadorUFES
-from timetable.problems.itc2007.cb_ctt import ler_instancia, escrever_solucao
-from tests.itc2007.test_modelo import DADOS, TOY, conferir_oficial, oficial
-from tests.ufes.test_corretude import contexto
-from tests.ufes.test_fixas_mobilidade_sala import cenario
+from tests.apoio.itc import DADOS, TOY, conferir_oficial
+from tests.apoio.ufes import cenario, contexto
+from timetable.problems.itc2007.cb_ctt import escrever_solucao, ler_instancia
 from timetable.problems.ufes.models.problema import Curso
+from timetable.solver.brkga.itc2007 import DecodificadorITC
+from timetable.solver.brkga.motor import (
+    Decodificacao,
+    DecodificacaoInterrompida,
+    ParametrosBRKGA,
+    buscar,
+    cruzar,
+)
+from timetable.solver.brkga.ufes import DecodificadorUFES
+
+pytestmark = pytest.mark.integracao
 
 
 class Decoder:
@@ -50,7 +55,7 @@ def test_motor_classico_contra_evolucao_manual_e_sem_reavaliar_elites():
         avaliados.append(proxima[-1])
         for _ in range(7):
             a, b = rng.choice(pop[:2]), rng.choice(pop[2:])
-            filho = tuple(x if rng.random() < .7 else y for x, y in zip(a, b))
+            filho = tuple(x if rng.random() < .7 else y for x, y in zip(a, b, strict=False))
             proxima.append(filho)
             avaliados.append(filho)
         pop = proxima
@@ -58,7 +63,7 @@ def test_motor_classico_contra_evolucao_manual_e_sem_reavaliar_elites():
     assert r.avaliacoes == 42 and r.geracoes == 4
     assert r.melhor.resultado.objetivo == min(map(sum, avaliados))
     assert all(a['melhor_fo'] >= b['melhor_fo'] for a, b in
-               zip(r.trajetoria, r.trajetoria[1:]))
+               zip(r.trajetoria, r.trajetoria[1:], strict=False))
 
 
 def test_cruzamento_so_herda_alelos_e_tem_vies_elite():

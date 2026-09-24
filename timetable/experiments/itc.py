@@ -1,23 +1,30 @@
 """Adaptador de execução e envelope canônico ITC; sem regras ou reconstrução UFES."""
 
-from dataclasses import asdict
 import json
 import os
-from pathlib import Path
 import platform
+from dataclasses import asdict
+from pathlib import Path
 
 from timetable.problems.itc2007.cb_ctt import (
-    Alocacao, Solucao, avaliar, escrever_solucao, ler_instancia,
+    Alocacao,
+    Solucao,
+    avaliar,
+    escrever_solucao,
+    ler_instancia,
 )
 from timetable.problems.itc2007.cb_ctt.avaliacao import PESOS
 from timetable.solver.alns.itc2007.algoritmo import buscar
 from timetable.solver.alns.itc2007.config import ParametrosALNS
+
+from .contratos import AvaliacaoRegistrada, EstadoRegistrado, RegistroALNS, SolucaoRegistrada
 from .itc_iniciais import carregar_referencia, identidade_modelo, ler_objeto
-from .registros import _digest, _json, salvar_registro
+from .persistencia import sha256_bytes
+from .registros import salvar_registro
 from .revisoes import raiz_dados
 
 
-def grade(solucao: Solucao) -> dict:
+def grade(solucao: Solucao) -> SolucaoRegistrada:
     return {'alocacoes': [asdict(a) for a in solucao.alocacoes], 'nao_alocadas': 0}
 
 
@@ -25,7 +32,7 @@ def solucao_da_grade(valor: dict) -> Solucao:
     return Solucao(tuple(Alocacao(**a) for a in valor['alocacoes']))
 
 
-def envelope_avaliacao(av) -> dict:
+def envelope_avaliacao(av) -> AvaliacaoRegistrada:
     return {'objetivo': av.objetivo, 'hard_ok': av.hard_ok,
             'soft_custos': av.custos, 'soft_penalidades': av.penalidades,
             'violacoes_hard': av.violacoes_hard,
@@ -70,23 +77,24 @@ def ler_inicial_referenciada(ref: dict) -> dict:
 
 def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: int,
              parametros: ParametrosALNS, codigo: dict, destino: Path,
-             run_id: str, perfil: str = 'compacto', protocolo: dict | None = None) -> dict:
+             run_id: str, perfil: str = 'compacto', protocolo: dict | None = None) -> RegistroALNS:
     instancia = instancia.resolve()
     inst = ler_instancia(instancia)
     inicial, ref = ler_inicial(manifesto, instancia, seed_construcao)
     if codigo.get('tipo') == 'revisao_git' and inicial['codigo'].get('tipo') != 'revisao_git':
         raise ValueError('Campanha preservada exige inicial produzida por revisão commitada')
     sol = Solucao(tuple(Alocacao(*a) for a in inicial['grade']))
-    antes = {'solucao': grade(sol), 'avaliacao': envelope_avaliacao(avaliar(inst, sol))}
+    antes: EstadoRegistrado = {
+        'solucao': grade(sol), 'avaliacao': envelope_avaliacao(avaliar(inst, sol))}
     resultado = buscar(inst, sol, seed=seed, parametros=parametros)
     operadores = [
         {'tipo': tipo, 'nome': nome, **valores}
         for tipo, grupo in resultado.operadores.items() for nome, valores in grupo.items()
     ]
     lock = Path(__file__).resolve().parents[2] / 'requirements-lock.txt'
-    registro = {
+    registro: RegistroALNS = {
         'tipo': 'execucao_alns', 'versao': 1, 'problema': 'itc2007_cbctt', 'variante': 'UD2',
-        'instancia': str(instancia), 'instancia_sha256': _digest(instancia.read_bytes()),
+        'instancia': str(instancia), 'instancia_sha256': sha256_bytes(instancia.read_bytes()),
         'run_id': run_id, 'seed_alns': seed, 'pythonhashseed': os.environ.get('PYTHONHASHSEED'),
         'execucao_status': ('interrompida' if resultado.motivo_parada == 'interrompida'
                            else 'concluida'),
@@ -103,7 +111,7 @@ def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: in
             'seed': seed, 'run_id': run_id,
             'ambiente': {'python_version': platform.python_version(),
                          'plataforma': platform.platform(),
-                         'lock_sha256': _digest(lock.read_bytes())},
+                         'lock_sha256': sha256_bytes(lock.read_bytes())},
         },
         'orcamento': {'iters_solicitadas': parametros.iters,
                       'iters_executadas': resultado.iteracoes,
@@ -128,7 +136,7 @@ def instancia_do_registro(registro: dict) -> Path:
         candidatos.append(materializar(raiz_dados(), codigo)
                            / 'data/instances/itc2007/cb_ctt' / original.name)
     for p in candidatos:
-        if p.is_file() and _digest(p.read_bytes()) == registro['instancia_sha256']:
+        if p.is_file() and sha256_bytes(p.read_bytes()) == registro['instancia_sha256']:
             return p
     raise ValueError('Instância original ITC ausente ou com hash divergente')
 
@@ -140,7 +148,7 @@ def detalhar(registro: dict) -> None:
     for lado in ('antes', 'depois'):
         av = envelope_avaliacao(avaliar(inst, solucao_da_grade(registro[lado]['solucao'])))
         for k, v in registro[lado]['avaliacao'].items():
-            if k != 'soft_detalhes' and av[k] != v:
+            if k != 'soft_detalhes' and dict(av)[k] != v:
                 raise ValueError(f'Reavaliação ITC difere do registro: {lado}.{k}')
         registro[lado]['avaliacao'] = av
 

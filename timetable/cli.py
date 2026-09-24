@@ -4,18 +4,17 @@ from __future__ import annotations
 
 import argparse
 import sys
-from timetable.core.caminhos import caminho_projeto
 from pathlib import Path
 
-from timetable.experiments.config_io import carregar_config_experimento
-from timetable.experiments.construcao import CONSTRUTIVOS
-from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.core.caminhos import caminho_projeto
 from timetable.experiments.armazenamento import area_preservada, area_teste, caminho_teste
 from timetable.experiments.catalogo import caminho_output, registrar_tarefa, resolver_campanha
+from timetable.experiments.config_io import carregar_config_experimento
+from timetable.experiments.construcao import CONSTRUTIVOS
 from timetable.experiments.registros import consolidar_registros
-from timetable.utils.run_logger import gerar_run_id
-
 from timetable.experiments.revisoes import raiz_dados, relancar
+from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.utils.run_logger import gerar_run_id
 
 RAIZ_SAIDAS = raiz_dados()
 

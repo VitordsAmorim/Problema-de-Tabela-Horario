@@ -1,16 +1,17 @@
 """Target ITC: custo oficial da melhor factível, inicial explícita, resultado na coleção."""
 
 import argparse
-from dataclasses import replace
 import json
-from pathlib import Path
 import sys
+from dataclasses import replace
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(RAIZ))
 
-from timetable.experiments.itc import executar
-from timetable.solver.alns.itc2007.config import ParametrosALNS
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.itc import executar  # noqa: E402
+from timetable.solver.alns.itc2007.config import ParametrosALNS  # noqa: E402
 
 
 def main() -> None:

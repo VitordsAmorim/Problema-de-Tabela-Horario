@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import importlib.metadata
 import os
-from pathlib import Path
 import platform
 import sys
+from pathlib import Path
 
 from timetable.experiments.artefatos import escrever_json, sha256_arquivo
 
 
 def congelar_protocolo_cli(destino: Path, raiz: Path, instancias: list[Path]) -> None:
     from timetable.experiments.irace_campanha import fontes_projeto
-    from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
     from timetable.experiments.revisoes import codigo_em_execucao
+    from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 
     codigo = codigo_em_execucao(raiz)
     perfil_pesos = carregar_perfil_pesos(raiz / "config/ufes/pesos_soft.toml")

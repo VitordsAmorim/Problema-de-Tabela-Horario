@@ -2,13 +2,14 @@
 
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
-from timetable.experiments.catalogo import caminho_output
-from timetable.experiments.registros import ler_registro, listar_registros
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.catalogo import caminho_output  # noqa: E402
+from timetable.experiments.registros import ler_registro, listar_registros  # noqa: E402
 
 
 def main() -> None:

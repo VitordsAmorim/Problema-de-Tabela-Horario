@@ -3,19 +3,24 @@
 import argparse
 import json
 import os
-from pathlib import Path
 import platform
 import sys
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
-from timetable.experiments.armazenamento import area_teste
-from timetable.experiments.artefatos import escrever_json, restaurar_solucao
-from timetable.experiments.catalogo import caminho_output
-from timetable.experiments.registros import consolidar_registros, ler_registro, salvar_registro
-from timetable.experiments.runner import ExperimentConfig, run_instance
-from timetable.problems.ufes.contexto import montar_contexto
-from scripts.manutencao.controle_toy import entrada_controle
+# Imports após selecionar a raiz usada pela execução direta do script.
+from scripts.manutencao.controle_toy import entrada_controle  # noqa: E402
+from timetable.experiments.armazenamento import area_teste  # noqa: E402
+from timetable.experiments.artefatos import escrever_json, restaurar_solucao  # noqa: E402
+from timetable.experiments.catalogo import caminho_output  # noqa: E402
+from timetable.experiments.registros import (  # noqa: E402
+    consolidar_registros,
+    ler_registro,
+    salvar_registro,
+)
+from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 
 
 def main() -> None:

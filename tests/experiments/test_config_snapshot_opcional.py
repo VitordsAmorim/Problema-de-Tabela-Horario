@@ -2,7 +2,11 @@
 
 from types import SimpleNamespace
 
+import pytest
+
 from timetable.utils import config_snapshot
+
+pytestmark = pytest.mark.rapido
 
 
 def _distribuicao(nome: str, versao: str) -> SimpleNamespace:

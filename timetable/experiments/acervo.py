@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import shutil
 import tempfile
+from pathlib import Path
 from zipfile import ZipFile
 
 from timetable.experiments.artefatos import escrever_json, sha256_arquivo

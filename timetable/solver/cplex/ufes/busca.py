@@ -1,11 +1,11 @@
 """Resolução CPLEX local, diagnóstico de licença e estados sem falsa prova de ótimo."""
 
-from dataclasses import asdict, dataclass
-from importlib.metadata import version
 import math
-from pathlib import Path
 import platform
 import time
+from dataclasses import asdict, dataclass
+from importlib.metadata import version
+from pathlib import Path
 
 from .modelo import construir, dependencia
 
@@ -124,7 +124,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
         if montar_apenas:
             dados.update(status='modelo_montado', motivo_parada='montagem')
         else:
-            from docplex.mp.progress import ProgressListener, ProgressClock
+            from docplex.mp.progress import ProgressClock, ProgressListener
             class Melhorias(ProgressListener):
                 def __init__(self):
                     super().__init__(ProgressClock.Solutions)

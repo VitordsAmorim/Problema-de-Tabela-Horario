@@ -6,9 +6,15 @@ import pytest
 
 from timetable.experiments import migracao_finalidades
 from timetable.experiments.catalogo import (
-    caminho_output, gerar_indice, registrar_campanha, registrar_tarefa, resolver_campanha,
+    caminho_output,
+    gerar_indice,
+    registrar_campanha,
+    registrar_tarefa,
+    resolver_campanha,
 )
 from timetable.experiments.migracao_finalidades import executar, planejar
+
+pytestmark = pytest.mark.rapido
 
 
 def test_migracao_sem_origens_nao_recria_inventario(tmp_path):
@@ -41,7 +47,7 @@ def test_migra_todos_metodos_e_classifica_brkga_como_piloto(tmp_path):
     assert executar(tmp_path)["concluido_em"] == plano["concluido_em"]
     destinos = {item["destino"] for item in plano["movimentos"]}
     assert "outputs/ufes/brkga/completas/pilotos/brkga_20260922_ALG_20232" in destinos
-    for fonte, item in zip(fontes, plano["movimentos"]):
+    for fonte, _item in zip(fontes, plano["movimentos"], strict=False):
         # A ordem do plano é por grupo, portanto associar pelo caminho registrado.
         esperado = next(i for i in plano["movimentos"]
                         if i["origem"] == fonte.relative_to(tmp_path).as_posix())

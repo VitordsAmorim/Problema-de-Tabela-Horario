@@ -6,27 +6,14 @@ import json
 
 import pytest
 
+from tests.apoio.caminhos import INSTANCIA_TOY, RAIZ
 from timetable.experiments.artefatos import carregar_inicial, comparar_estados, restaurar_solucao
 from timetable.experiments.construcao import CONSTRUTIVOS, caminho_inicial
-from timetable.problems.ufes.contexto import montar_contexto
-from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.experiments.registros import ler_registro, listar_registros
-from tests.conftest import INSTANCIA_TOY, RAIZ
+from timetable.experiments.runner import ExperimentConfig, run_instance
+from timetable.problems.ufes.contexto import montar_contexto
 
-
-@pytest.fixture
-def preparada(tmp_path):
-    args = argparse.Namespace(elite=0.5)
-    base = dict(
-        caminho_instancia=INSTANCIA_TOY,
-        run_id="teste",
-        args=args,
-        raiz=tmp_path,
-        seed_utilizada=42,
-        construtivos_a_executar=list(CONSTRUTIVOS),
-    )
-    inicial = run_instance(**base, config=ExperimentConfig(etapa="construir"))
-    return tmp_path, base, inicial
+pytestmark = pytest.mark.integracao
 
 
 def test_runner_nao_grava_resultado_solto_na_raiz():

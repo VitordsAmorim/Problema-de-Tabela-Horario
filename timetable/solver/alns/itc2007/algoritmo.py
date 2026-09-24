@@ -1,16 +1,22 @@
 """Busca CB-CTT com mecanismos comuns e operadores específicos; nunca reconstrói inicial."""
 
-from dataclasses import dataclass
 import math
 import random
 import time
+from dataclasses import dataclass
 
 from timetable.problems.itc2007.cb_ctt import Instancia, Solucao, avaliar
 from timetable.problems.itc2007.cb_ctt.avaliacao import Avaliacao
 from timetable.solver.alns.mecanismos import (
-    Orcamento, aceitar_candidata, capturar_incumbente, chave_incumbente,
-    criar_seletores, preparar_cronograma, resfriar,
+    Orcamento,
+    aceitar_candidata,
+    capturar_incumbente,
+    chave_incumbente,
+    criar_seletores,
+    preparar_cronograma,
+    resfriar,
 )
+
 from .config import ParametrosALNS
 from .estado import Estado
 from .operadores import destruir, reparar
@@ -103,7 +109,7 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
             valores = (it, atual.objetivo, atual.faltantes, score, aceito, k, len(removidas),
                        inseridas, av_best.objetivo, av_best.hard_ok, melhor.faltantes,
                        destroy, repair, t)
-            for nome, valor in zip(traj, valores):
+            for nome, valor in zip(traj, valores, strict=False):
                 traj[nome].append(valor)
             executadas = it
             t = resfriar(t, piso, taxa)

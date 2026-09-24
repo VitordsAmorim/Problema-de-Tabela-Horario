@@ -7,18 +7,19 @@ True apenas verifica. False cria as ausentes no destino do TOML.
 from __future__ import annotations
 
 import argparse
-from importlib.metadata import version
-from pathlib import Path
 import subprocess
 import sys
 import tomllib
+from importlib.metadata import version
+from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
-from timetable.experiments.artefatos import carregar_inicial
-from timetable.experiments.catalogo import caminho_output
-from timetable.experiments.construcao import CONSTRUTIVOS
-from timetable.problems.ufes.contexto import montar_contexto
+# Imports após selecionar a raiz usada pela execução direta do script.
+from timetable.experiments.artefatos import carregar_inicial  # noqa: E402
+from timetable.experiments.catalogo import caminho_output  # noqa: E402
+from timetable.experiments.construcao import CONSTRUTIVOS  # noqa: E402
+from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 
 
 def conferir_dependencias() -> None:
