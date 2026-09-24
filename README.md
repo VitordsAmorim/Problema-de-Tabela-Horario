@@ -1,4 +1,4 @@
-# Tabela-horário universitária — UFES e ITC-2007
+# Tabela-horário universitária: UFES e ITC-2007
 
 Projeto de dissertação de mestrado da UFES. A implementação atual resolve o problema
 UFES com quatro construtivos e ALNS com seleção reativa. Também avalia a grade
@@ -22,42 +22,20 @@ e ordem dos sorteios UFES. `--problema itc` seleciona a adaptação ITC; omitir 
 mantém o fluxo UFES. Novas estratégias e avaliação competitiva ficam para estudos próprios.
 `--metodo brkga` seleciona o motor clássico de uma população, sem busca local.
 Os decodificadores usam as restrições e avaliações canônicas de cada problema;
-consulte [BRKGA: execução e protocolo](docs/BRKGA.md).
+consulte [BRKGA: execução e protocolo](docs/BRKGA_E_CPLEX.md#brkga).
 `--metodo cplex` seleciona o MILP UFES via DOcplex; consulte o
-[guia CPLEX](docs/CPLEX_UFES.md), incluindo instalação opcional e limites da validação.
+[guia CPLEX](docs/BRKGA_E_CPLEX.md#cplex-ufes), incluindo instalação opcional e limites da validação.
 
 ## Começar
 
-Usar **Python 3.11.9**, ambiente `.venv` na raiz e dependências do
-`requirements-lock.txt`; `pyproject.toml` declara as dependências diretas.
-Instalação, R/irace e configuração do terminal estão no
-[guia Windows](docs/EXECUCAO_WINDOWS.md). R só é necessário para a sintonia.
+1. Preparar o ambiente pelo [guia principal de execução](docs/EXECUCAO_WINDOWS.md).
+2. Seguir o exemplo de [construção e ALNS](docs/EXECUCAO_WINDOWS.md#executar-a-cli)
+   e [conferir a Toy](docs/EXECUCAO_WINDOWS.md#conferir-a-toy).
+3. Consultar, exportar e preservar os resultados pelo
+   [guia principal de armazenamento](outputs/README.md).
 
-Com o ambiente instalado, executar no PowerShell, na raiz do projeto:
-
-```powershell
-$env:PYTHONHASHSEED = "0"
-$env:PYTHONUTF8 = "1"
-.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
-    --etapa construir --seed 42
-if ($LASTEXITCODE -ne 0) { throw "Falha na construção." }
-
-.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
-    --etapa alns --seed 42 --seed-construcao 42 `
-    --solucao-inicial outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json `
-    --iters 740 --tempo-max-s 2400 --excel
-if ($LASTEXITCODE -ne 0) { throw "Falha no ALNS ou na exportação." }
-```
-
-Nesse teste, o padrão atual da CLI produz construção **FO 40** e ALNS **FO 25**,
-com solução factível e 740 iterações completas. A regressão congelada produz **FO 35**:
-ela usa outro resfriamento. A distinção e os comandos de conferência estão no
-[guia de execução](docs/EXECUCAO_WINDOWS.md#conferir-a-toy).
-
-Os resultados descartáveis ficam em `outputs/ufes/iniciais/testes/sanidade/atual/` e
-`outputs/ufes/alns/testes/sanidade/atual/`. O ALNS exige uma inicial salva compatível e não a
-reconstrói implicitamente. Campanhas científicas executam uma revisão Git commitada,
-registram pesos e parâmetros e referenciam iniciais compartilhadas por hash.
+Esses dois guias concentram as instruções operacionais comuns. Os guias abaixo tratam
+das regras de cada problema, das opções de cada método e dos protocolos experimentais.
 
 ## Organização
 
@@ -86,7 +64,7 @@ data/pacotes_instancias/ufes/  # fontes e referências institucionais
 scripts/                     # dados, experimentos, análises e manutenção
 tests/                       # UFES, ITC, solvers, experimentos e fixtures
 tuning/irace/                 # cenários e executores de sintonia
-docs/                        # guias e evidências
+docs/                        # guias
 Artigo_Dissertacao/           # textos, figuras e anotações acadêmicas
 outputs/                     # testes, pilotos e campanhas
 ```
@@ -99,17 +77,21 @@ continuam separados por problema.
 
 | Quero… | Onde consultar |
 |---|---|
-| Instalar e testar construção/ALNS | [Execução no Windows](docs/EXECUCAO_WINDOWS.md) |
-| Rodar um irace curto ou uma campanha completa | [Experimentos](docs/EXPERIMENTOS.md) |
+| Instalar, rodar a CLI e conferir a Toy | [Execução no Windows](docs/EXECUCAO_WINDOWS.md) |
+| Entender restrições, FO, construtivos e ALNS UFES | [Modelo e algoritmo](docs/MODELO_E_ALGORITMO.md) |
 | Entender os parâmetros da sintonia | [Espaço de busca](docs/espaco_de_busca.md) |
-| Entender restrições, FO e algoritmos | [Modelo](docs/MODELO_E_ALGORITMO.md) |
-| Avaliar ou construir uma inicial ITC | [ITC-2007 / CB-CTT](docs/ITC2007.md) |
-| Comparar com a grade institucional | [Dados e referências](docs/DADOS_E_REFERENCIAS.md#comparação-com-a-grade-oficial) |
-| Preservar, exportar ou transferir resultados | [Acervo](docs/ACERVO_RESULTADOS.md) |
-| Encontrar um executor | [Scripts](scripts/README.md) |
-| Consultar todos os documentos | [Índice](docs/README.md) |
+| Ver o estado, o protocolo, o irace e as decisões em aberto | [Experimentos](docs/EXPERIMENTOS.md) |
+| Avaliar, construir ou rodar ALNS no ITC-2007 | [ITC-2007 / CB-CTT](docs/ITC2007.md) |
+| Rodar BRKGA ou o MILP CPLEX | [Métodos de comparação](docs/BRKGA_E_CPLEX.md) |
+| Saber onde ficam, como ler e como transferir resultados | [Outputs](outputs/README.md) |
+| Consultar instâncias UFES, premissas e a grade oficial | [Dados UFES](data/pacotes_instancias/README.md) |
+| Encontrar a bibliografia | [Referências](docs/referencias/README.md) |
+| Encontrar um executor ou um cenário irace | [Scripts](scripts/README.md), [irace](tuning/irace/README.md) |
 
-A reorganização UFES foi validada com **654 testes aprovados**, regressão Toy e
-controles em quatro instâncias reais. Esse é um registro da migração, não uma
-afirmação de que a suíte foi executada a cada edição deste README. Os parâmetros,
-resultados e limites estão no [registro da migração](docs/MIGRACAO_UFES.md).
+Fontes de verdade: `config/ufes/pesos_soft.toml` (pesos), `config/ufes/experimento.toml`
+(execução), `tuning/irace/scenarios/alns_reativo_740_4inst/` (sintonia) e os manifestos de
+cada experimento. Os guias descrevem o estado atual; ao mudar o comportamento, atualizar o
+guia do assunto em vez de abrir relatório datado, e rodar
+`scripts/manutencao/verificar_consistencia_docs.py`. Registros de migração, auditorias e
+decisões antigas têm consulta própria em
+[documentação histórica](outputs/README.md#documentação-histórica).

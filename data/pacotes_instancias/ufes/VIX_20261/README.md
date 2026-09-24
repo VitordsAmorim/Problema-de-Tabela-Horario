@@ -4,7 +4,7 @@ Pacote de procedência da instância conjunta de Ciência da Computação e
 Engenharia de Computação da UFES para 2026/1.
 
 Instância preliminar, fora da campanha vigente. [Índice dos pacotes](../../README.md)
-e [premissas institucionais](../../../../docs/DADOS_E_REFERENCIAS.md).
+e [premissas institucionais](../../README.md).
 
 ## Estado atual
 

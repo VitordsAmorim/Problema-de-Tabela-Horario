@@ -16,4 +16,4 @@ Estado da implementação: [problema ITC](../../../timetable/problems/itc2007/cb
 
 `piloto_sintonizado.toml` é opcional e reproduz os parâmetros escolhidos no piloto
 de 19/09/2026. Usar com `--config`; `experimento.toml` continua o perfil base padrão.
-Consulte [a validação](../../../docs/ITC2007_VALIDACAO_ALNS_20260919.md) antes da campanha final.
+Consulte [a validação](../../../docs/ITC2007.md#resultado-do-piloto-de-sintonia-19092026) antes da campanha final.

@@ -1,37 +1,34 @@
-# Modelo e algoritmo de produção
+# Modelo e algoritmo UFES
 
-Revisado em 17/09/2026. Descreve o fluxo UFES atual; os algoritmos históricos foram retirados
-da árvore ativa e podem ser consultados no histórico Git. Para execução, ver
-[Windows](EXECUCAO_WINDOWS.md); para sintonia,
-[espaço de busca](espaco_de_busca.md) e [experimentos](EXPERIMENTOS.md).
+Fluxo UFES vigente: representação, restrições, função objetivo, construtivos e ALNS.
+O ITC-2007 está em [ITC2007.md](ITC2007.md), os métodos de comparação em
+[BRKGA_E_CPLEX.md](BRKGA_E_CPLEX.md), a execução em [EXECUCAO_WINDOWS.md](EXECUCAO_WINDOWS.md)
+e os parâmetros da sintonia em [espaco_de_busca.md](espaco_de_busca.md).
 
 ## Arquitetura
 
 | Etapa | Fonte principal | Responsabilidade |
 |---|---|---|
-| Entrada | `timetable/cli.py`, `config/ufes/experimento.toml` | Selecionar etapa, parâmetros e destino |
+| Entrada | `timetable/cli.py`, `config/ufes/experimento.toml` | Selecionar problema, método, etapa, parâmetros e destino |
 | Leitura | `problems/ufes/{parsing,models,expansion,domain}/` | Validar instância, expandir aulas e domínios |
 | Contexto | `problems/ufes/contexto.py` | Montar problema, aulas, cache e avaliador canônicos |
 | Construção | `solver/construtivos/ufes/`, `experiments/construcao.py` | Comparar quatro métodos e salvar a inicial |
-| Carregamento | `experiments/artefatos.py`, `experiments/iniciais.py` | Conferir compatibilidade e manifesto |
-| Busca | `solver/alns/ufes/algoritmo.py`, `solver/alns/selecao/` | Destruir, reparar, aceitar e preservar incumbente |
+| Carregamento | `experiments/artefatos.py`, `experiments/iniciais.py` | Conferir compatibilidade e manifesto da inicial |
+| Configuração ALNS | `solver/alns/ufes/parametros.py`, `solver/base.py` | Agrupar parâmetros tipados e adaptar os dicionários externos |
+| Preparação ALNS | `solver/alns/ufes/preparacao.py`, `estado.py` no mesmo diretório | Preparar portfólio, avaliação inicial, orçamento e estado da execução |
+| Busca | `solver/alns/ufes/algoritmo.py`, `solver/alns/selecao/` | Coordenar destruição, reparação, aceitação e temperatura |
+| Operadores UFES | `solver/alns/ufes/catalogo.py`, `destrutivos.py`, `reparacao.py` e `reparos/` no mesmo diretório | Catálogo e aplicação dos operadores |
+| Acompanhamento ALNS | `solver/alns/ufes/acompanhamento.py`, `resultado.py` no mesmo diretório | Registrar checkpoints, restaurar a incumbente e montar o resultado |
+| Mecanismos comuns | `solver/alns/mecanismos.py` | Seleção, aceitação SA, resfriamento, orçamento e captura da incumbente |
 | Validação | `problems/ufes/{constraints,evaluation,solution}/` | Restrições, penalidades e integridade da solução |
 | Referência institucional | `problems/ufes/referencia_institucional.py` | Avaliar e comparar a grade projetada |
-| Registro | `experiments/runner.py`, `utils/config_snapshot.py` | JSON canônico, orçamento e procedência |
-| Derivados | `experiments/reexportacao.py`, `visualization/resultado_excel.py` | Excel/CSV a partir do JSON |
+| Registro | `experiments/runner.py`, `utils/config_snapshot.py` | Coleção de resultados, orçamento e procedência |
+| Derivados | `experiments/reexportacao.py`, `visualization/resultado_excel.py` | Excel/CSV a partir do registro |
 
-Os diretórios da tabela são relativos a `timetable/`, salvo os caminhos explicitamente completos.
-R/irace é necessário apenas à sintonia. Não há interface Streamlit no fluxo de produção.
-
-`experiments/pipeline.py` é uma entrada de compatibilidade para o contexto UFES.
-`core/` contém caminhos e envelope de resultado, sem regras do problema.
-O [BRKGA clássico](BRKGA.md) tem motor compartilhado e decodificadores próprios.
-O [MILP CPLEX UFES](CPLEX_UFES.md) mantém essas mesmas regras e seis componentes;
-seu guia descreve as linearizações e a validação limitada pela licença Community.
-O [modelo, construtivo e ALNS-ITC](ITC2007.md)
-são independentes. `solver/alns/mecanismos.py` reúne seleção, aceitação SA, resfriamento,
-orçamento e captura da incumbente, mantendo os operadores em cada problema.
-Estrutura e equivalência anteriores: [migração](MIGRACAO_UFES.md).
+Os diretórios são relativos a `timetable/`. R/irace só é necessário para a sintonia.
+Não há interface Streamlit no fluxo de produção. `core/` contém caminhos e o envelope de
+resultado, sem regras do problema. `experiments/pipeline.py` é entrada de compatibilidade.
+Os operadores ficam em cada problema; só os mecanismos de `mecanismos.py` são compartilhados.
 
 ## Representação e admissibilidade
 
@@ -40,7 +37,7 @@ recurso e professor elegível. `Curso` no código significa disciplina. Professo
 para uma disciplina são alternativas: não representam docência conjunta nem obrigam que
 todos os encontros escolham o mesmo professor.
 
-Uma solução final admissível precisa:
+Restrições hard. Uma solução final admissível precisa:
 
 - alocar todas as aulas exatamente uma vez, dentro do horizonte;
 - usar recurso existente, tipo compatível, capacidade suficiente e professor elegível;
@@ -58,17 +55,18 @@ Aula fixa preserva dia, horário e professor escolhido na inicial. Sala explíci
 é obrigatória; sem sala explícita, a busca pode trocar apenas por recurso admissível.
 Uma fixa temporariamente removida mantém essa referência de professor.
 
-Alocar e desalocar verificam chaves e propriedade dos índices antes de mutações.
-A certificação final reconstrói conflitos a partir das alocações, independentemente dos
-índices incrementais. Avaliação suave baixa ou uma solução parcial sem conflitos não
-comprovam admissibilidade: aulas ausentes são contabilizadas separadamente.
+Alocar e desalocar verificam chaves e índices antes de mutações. A certificação final
+reconstrói conflitos a partir das alocações, independentemente dos índices incrementais.
+FO baixa ou solução parcial sem conflitos não comprovam admissibilidade: aulas ausentes
+são contabilizadas separadamente.
 
 ## Função objetivo
 
-`config/ufes/pesos_soft.toml` é obrigatório e fornece seis pesos explícitos. Os valores gravados
-em TXT/CTT são históricos. Para uma solução completa, `FO(s) = soma(w_r * P_r(s))`:
+`config/ufes/pesos_soft.toml` é obrigatório e fornece seis pesos explícitos. Os pesos
+gravados nos TXT/CTT são apenas registro. Para uma solução completa,
+$FO(s)=\sum_r w_r\,P_r(s)$:
 
-| Componente | Peso | Penalidade bruta |
+| Componente | Peso | Penalidade bruta $P_r$ |
 |---|---:|---|
 | `estabilidade_sala` | 5 | Salas distintas por disciplina menos uma, com mínimo zero |
 | `estabilidade_horario` | 5 | Aulas da disciplina menos a frequência de seu índice de horário modal |
@@ -78,16 +76,13 @@ em TXT/CTT são históricos. Para uma solução completa, `FO(s) = soma(w_r * P_
 | `sobrecarga_professor` | 1000 | Eventos manhã/noite no mesmo dia e noite/manhã no dia seguinte |
 
 No horário modal, empates são apresentados pelo menor índice, sem mudar a penalidade.
-Para períodos vagos, ordenar os horários ocupados distintos `h1 < ... < hn` por professor/dia:
+Para períodos vagos, com os horários ocupados distintos $h_1<\dots<h_n$ do professor no dia:
 
-```text
-G = soma(h[i+1] - h[i] - 1), para i=1,...,n-1
-G = 0 se n <= 1
-```
+$$G=\sum_{i=1}^{n-1}\left(h_{i+1}-h_i-1\right),\qquad G=0\ \text{se}\ n\le 1.$$
 
 Contam-se inclusive lacunas entre turnos. Não há isenção de almoço nem contagem antes da
 primeira ou depois da última aula. A unidade é período, não minuto. A variante vigente é
-`periodos_vagos`; registros antigos v3 mediam isolamento e não podem ser reinterpretados.
+`periodos_vagos`; a métrica v3 (isolamento) é recusada como métrica atual.
 
 Sobrecarga identifica manhã por Mat/M/Matutino/Manhã e noite por Not/N/Noturno/Noite, sem
 distinção de caixa ou acentos. Vespertino não substitui noturno. Cada padrão vale uma unidade
@@ -105,37 +100,72 @@ O pipeline executa quatro métodos com geradores reiniciados na semente de const
 | `fo_elite` | MRV e sorteio entre os melhores candidatos por FO |
 
 MRV prioriza a aula com menos opções viáveis no estado corrente. A elite tem
-`max(1, floor(alpha * n))` candidatos; `--elite` controla sua fração. Não é um limiar
-entre custos mínimo/máximo. O nome `fo_gulosa_cpp` é histórico: a implementação é Python
-e seu nome não comprova equivalência exata com uma implementação C++.
+$\max(1,\lfloor\alpha n\rfloor)$ candidatos; `--elite` controla $\alpha$. Não é um limiar
+entre custos mínimo e máximo. O nome `fo_gulosa_cpp` é histórico: a implementação é Python.
 
-LCV é determinístico na escolha usual, mas a recuperação por explosão usa sorteios.
-Os outros métodos também usam aleatoriedade. Mesmos dados, código, parâmetros, ambiente e
-semente permitem reproduzir a grade; isso não significa independência da semente nem
-igualdade byte a byte de arquivos regenerados, que incluem tempos e datas.
-
-Quando não há candidato, a explosão tenta deslocar uma cadeia de bloqueadores. Uma explosão
-bem-sucedida invalida os candidatos previamente calculados, que precisam ser reconstruídos.
-Falha heurística não prova inviabilidade matemática da instância.
+Quando não há candidato, a explosão tenta deslocar uma cadeia de bloqueadores e invalida os
+candidatos calculados antes. Falha heurística não prova inviabilidade da instância.
+Mesmos dados, código, parâmetros, ambiente e semente reproduzem a grade; arquivos
+regenerados diferem em tempos e datas.
 
 A escolha entre construtivos prioriza factibilidade, menos aulas ausentes e menor FO.
-`melhor.json` conserva a solução, avaliações dos quatro métodos, semente, parâmetros e hashes.
-O ALNS carrega uma inicial compatível existente; não chama o construtivo para contornar falhas.
+`melhor.json` conserva a solução, as avaliações dos quatro métodos, semente, parâmetros e
+hashes. O ALNS carrega uma inicial compatível existente e nunca chama o construtivo para
+contornar falhas.
 
 ## ALNS
 
-Produção aceita a seleção reativa. A busca parte da construção salva, escolhe um destrutivo
+### Interface e organização interna
+
+A chamada interna é `alns_search(sol, contexto, *, parametros, rng, progresso,
+operator_metrics)`. `ParametrosALNS` agrupa orçamento, destruição, reparo, seleção,
+temperatura, penalidade, reaquecimento e avaliação em configurações imutáveis.
+Os campos históricos de recompensas R&P ficam em `compatibilidade`: continuam nos
+registros, mas não governam a seleção reativa. Os ramos inalcançáveis de atualização
+R&P foram retirados do laço; produção continua recusando outros modos de seleção.
+
+CLI, TOMLs, irace e registros mantêm as mesmas chaves e valores planos. A conversão
+ocorre em `solver/base.py`, que rejeita chaves desconhecidas. A chamada Python direta
+com dezenas de palavras-chave foi substituída pela configuração tipada:
+
+```python
+import random
+from timetable.solver.alns.ufes.algoritmo import alns_search
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+from timetable.solver.alns.ufes.parametros import ParametrosALNS
+
+# contexto e solucao_inicial já carregados e validados pelo fluxo existente.
+parametros = ParametrosALNS.de_mapeamento({**PARAMETROS_ALNS, "iters": 740})
+resultado = alns_search(solucao_inicial, contexto, parametros=parametros,
+                        rng=random.Random(42))
+```
+
+Para variar uma configuração tipada, usar `dataclasses.replace` no grupo relevante.
+`ParametrosALNS()` preserva os defaults da antiga API direta; os defaults operacionais
+continuam em `PARAMETROS_ALNS`, por isso o exemplo os fornece explicitamente.
+Callbacks e coleta de métricas são argumentos separados, sem integrar a configuração
+científica. Cada busca cria seu próprio estado e seus próprios contadores de operadores.
+
+A refatoração é protegida pelo controle congelado Toy de 740 iterações e por nove
+cenários capturados antes da extração em 23/09/2026. Conferem solução, componentes,
+resultado completo, trajetória, métricas, callbacks e sorteios primitivos. O relógio
+artificial dos cenários adicionais permite comparar a parada por tempo; tempos reais
+e buscas limitadas por tempo de parede podem variar entre execuções e máquinas.
+As referências anteriores não foram recalculadas para acomodar a refatoração.
+
+### Dinâmica da busca
+
+Produção usa seleção reativa. A busca parte da construção salva, escolhe um destrutivo
 e um reparo a cada iteração e preserva separadamente a melhor solução completa factível.
-Pode explorar candidatas parciais com pontuação `F(s) = FO(s) + lambda * u(s)`, em que `u`
-é o número de aulas ausentes. Essa penalidade não integra a FO suave reportada.
+Pode explorar candidatas parciais com pontuação $F(s)=FO(s)+\lambda\,u(s)$, em que $u$
+é o número de aulas ausentes. Essa penalidade não integra a FO reportada.
 
-O pedido de destruição é `min(|s|, max(m, round(f * |s|)))`. Remoção efetiva depende do
-operador e das fixações: o pedido não garante a mesma quantidade removida em todas as regras.
-Após o reparo, a aceitação de uma piora de pontuação `Delta` usa `exp(-Delta/T)`.
-O resfriamento de produção é geométrico; a sintonia deriva temperatura mínima e taxa a
-partir de rho e do orçamento. Fórmulas e limites estão no guia de parâmetros.
+O pedido de destruição é $k=\min\{|s|,\max(m,\operatorname{round}(f|s|))\}$. A remoção
+efetiva depende do operador e das fixações. Após o reparo, uma piora $\Delta$ de pontuação
+é aceita com probabilidade $e^{-\Delta/T}$. O resfriamento é geométrico; na sintonia,
+temperatura mínima e taxa derivam de $\rho$ e do orçamento ([espaço de busca](espaco_de_busca.md)).
 
-O portfólio ativo contém:
+Portfólio ativo, 16 destrutivos:
 
 | Destrutivos | Orientação |
 |---|---|
@@ -148,9 +178,11 @@ O portfólio ativo contém:
 | `worst_turno_destroy`, `janelas_professor_destroy` | Turnos e períodos vagos |
 | `sobrecarga_professor_destroy`, `optativas_turno_destroy` | Componentes docentes e optativas |
 
-`worst_destroy` usa `worst_sample_size=12`, limitando a remoção desse operador à amostra.
-O catálogo exato está em `solver/alns/ufes/destrutivos.py`; operadores definidos mas fora da lista
-ativa não integram automaticamente o experimento.
+`worst_destroy` usa `worst_sample_size=12` e remove no máximo 12 aulas. O catálogo exato
+está em `solver/alns/ufes/destrutivos.py`; operadores definidos fora da lista ativa não
+entram no experimento.
+
+E 11 reparos:
 
 | Reparos | Regra principal |
 |---|---|
@@ -162,42 +194,67 @@ ativa não integram automaticamente o experimento.
 | `sobrecarga_professor_repair`, `compactacao_curriculo_repair` | Custo priorizado para o componente indicado |
 | `janelas_professor_repair`, `optativas_turno_repair` | Custo priorizado para o componente indicado |
 
-O refinamento em duas etapas pode percorrer todas as aulas alocadas para melhorar salas;
-não se limita às recém-inseridas. Regret-k soma excessos de custo das alternativas sobre a
-melhor; alternativas faltantes recebem `p_max_noise`, que é uma estimativa operacional,
-não limite superior provado da FO. Alterar essas regras é mudar o método.
-Reaquecimento, penalidade adaptativa e destruição decrescente estão desligados no protocolo
-vigente. Swap e relocate isolados não são etapas adicionais do laço de produção.
+O refinamento em duas etapas pode percorrer todas as aulas alocadas para melhorar salas.
+Regret-k soma excessos de custo das alternativas sobre a melhor; alternativas faltantes
+recebem `p_max_noise`, estimativa operacional e não limite superior provado da FO.
+Reaquecimento, penalidade adaptativa e destruição decrescente estão desligados.
+Swap e relocate isolados não fazem parte do laço.
 
-## Seleção reativa e leitura das estatísticas
+Custo devolvido ao irace (`tuning/irace/target_runner.py`, `_custo`): $FO_{best}+10^6\cdot u$
+se a solução final é hard-factível e $10^{12}$ caso contrário. Na prática é lexicográfico,
+e é distinto da penalidade interna $\lambda$ que o irace sintoniza.
 
-Cada família mantém sua distribuição. O aquecimento sorteia sem reposição até todos os
-operadores terem sido escolhidos uma vez; não reinicia a cada segmento. A cada B iterações:
+## Seleção reativa
 
-```text
-M_i = média da pontuação F das candidatas no segmento em que i foi usado
-q_i = (1 / max(M_i, epsilon)) ** delta
-P_i = q_i / soma(q_j)
-```
+Cada família (destrutivos, reparos) mantém sua distribuição. O aquecimento sorteia sem
+reposição até todos os operadores terem sido escolhidos uma vez; não se repete a cada
+segmento. A cada $B$ iterações:
 
-Para operador sem observação, usa-se a média das médias dos operadores observados.
-Sem observação de nenhum operador, mantém-se a distribuição. Destruição e reparo recebem
-a mesma pontuação da candidata: o crédito é compartilhado e não estima efeito causal separado.
+$$M_i=\text{média de }F\text{ das candidatas do segmento em que }i\text{ foi usado},\qquad
+q_i=\left(\frac{1}{\max(M_i,\varepsilon)}\right)^{\delta},\qquad P_i=\frac{q_i}{\sum_j q_j}.$$
 
-`pontuacao_media_execucao` resume toda a execução; `ultima_atualizacao` registra a janela,
-contagens, média observada, média utilizada, imputação e q que produziram `prob_selecao`.
-Não reconstruir a probabilidade final usando a média acumulada. O segmento parcial final
-não causa recálculo forçado. O campo de pesos da roleta histórica não mede seleção reativa.
+Operador sem observação recebe a média das médias dos observados; sem nenhuma observação,
+a distribuição é mantida. Destruição e reparo recebem a mesma pontuação da candidata: o
+crédito é compartilhado e não estima efeito separado de cada um.
 
-O avaliador incremental acelera custos e é confrontado com a avaliação completa nos testes.
-O registro final conserva componentes, trajetória, mudanças e orçamento cumprido. Ctrl+C
-preserva a incumbente como interrompida, sem salvar todo o estado para retomada exata do ALNS.
+`pontuacao_media_execucao` resume a execução; `ultima_atualizacao` registra janela,
+contagens, média observada, média utilizada, imputação e $q$ que produziram `prob_selecao`.
+Não reconstruir a probabilidade final pela média acumulada. O segmento parcial final não
+força recálculo.
+
+## Registro e interrupção
+
+O avaliador incremental é confrontado com a avaliação completa nos testes. O registro final
+conserva componentes, histórico da melhor FO, mudanças e orçamento cumprido. Ctrl+C preserva
+a incumbente como interrompida (código 130), sem salvar o estado do RNG para retomada exata.
 O teto de tempo é checado entre iterações; não é prazo rígido.
 
 ## Texto acadêmico
 
-Descrever o que está implementado, distinguindo pontuação transitória, FO e admissibilidade.
-O capítulo de proposta está em
+Descrever o que está implementado, distinguindo pontuação $F$, FO e admissibilidade. O
+capítulo de proposta está em
 [ch3-proposta.tex](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch3-proposta.tex).
-A formulação indexada completa ainda deve ser consolidada no texto; isso não exige um novo
-solver exato. A avaliação com uma construção fixa mede a busca condicionada àquela inicial.
+A formulação indexada ainda precisa ser consolidada no texto; o MILP do
+[CPLEX UFES](BRKGA_E_CPLEX.md#cplex-ufes) serve de base. Avaliar com construção fixa
+mede a busca condicionada àquela inicial.
+
+Divergências entre o pseudocódigo do artigo (`Artigo_SBPO2026_LaTeX/tabela_horario.tex`,
+Algoritmo 2) e a implementação, levantadas em 15/09 e ainda não aplicadas (o parágrafo do
+item 5 continua no texto em 22/09):
+
+1. **Incumbente.** O pseudocódigo atualiza a melhor por $f(s')<f^*$, com $f$ incluindo a
+   penalidade de faltantes; uma parcial poderia substituir uma completa. O código usa a
+   chave lexicográfica $\chi$ (factibilidade, faltantes, FO). Usar $\chi$ no pseudocódigo.
+2. **Hard.** O código rejeita candidata com conflito hard antes da decisão do SA; o
+   pseudocódigo não mostra isso. Incluir, mantendo a pontuação registrada para os dois
+   operadores mesmo quando a candidata é rejeitada.
+3. **Notação.** $D$ (dias e destrutivos), $R$ (salas e reparos), $A$ (aulas e aulas
+   removidas), $f$ e $F$, $\gamma$ e $\beta$ estão reutilizados. Usar símbolos distintos.
+4. **Sorteio.** O código sorteia $u$ só no ramo em que a aceitação é necessária; sortear em
+   toda iteração muda a trajetória. Pôr o sorteio no ramo ou declarar que o pseudocódigo
+   não especifica o consumo do RNG.
+5. **Texto ao redor.** O parágrafo que diz que o pseudocódigo "omite apenas detalhes de
+   instrumentação" deixou de ser verdadeiro.
+
+Ajustar apenas o artigo; os arquivos de referência em `Artigo_Dissertacao/pseudocodigos/`
+não devem ser alterados.

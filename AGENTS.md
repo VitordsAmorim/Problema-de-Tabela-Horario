@@ -1,236 +1,215 @@
 # Orientações para agentes
 
-## Objetivo
-Projeto de dissertação de mestrado da UFES sobre tabela-horário universitária.
-Priorizar correção do modelo, rastreabilidade e validade experimental.
+Dissertação de mestrado (PPGI/UFES) e artigo SBPO sobre tabela-horário universitária:
+problema UFES com construtivos e ALNS com seleção reativa, ITC-2007 CB-CTT/UD2 como problema
+separado, e BRKGA e MILP CPLEX como métodos de comparação. Prioridade: correção do modelo,
+rastreabilidade e validade experimental. O índice dos guias é a seção Guias do
+[README](README.md#guias); este arquivo traz só as regras que um agente não pode quebrar.
+
+## Contexto de trabalho
+
+- Duas máquinas usam o repositório: brisingr (desenvolvimento) e VIXNBK235659 (campanhas).
+  Campanhas ignoradas pelo Git são transferidas à parte. Outro agente pode estar editando o
+  mesmo checkout: conferir `git status` antes de começar e reler um arquivo antes de reescrevê-lo.
 
 ## Estrutura
-- `timetable/cli.py`: entrada principal.
-- `timetable/problems/ufes/`: instâncias, domínios, restrições, FO e soluções UFES.
-- `timetable/problems/ufes/referencia_institucional.py`: grade institucional e comparação.
-- `timetable/solver/construtivos/ufes/` e `solver/alns/ufes/`: algoritmos UFES.
-- `timetable/solver/alns/selecao/`: seleção reativa dos operadores, não um problema.
-- `timetable/core/`: caminhos e envelope de resultado; não contém regras UFES.
-- `timetable/problems/itc2007/cb_ctt/`: modelo, parser, avaliação e CLI CB-CTT/UD2.
-- `timetable/solver/construtivos/itc2007/`: construção inicial ITC independente.
-- `timetable/solver/alns/mecanismos.py`: mecanismos comuns sem regras de domínio.
-- `timetable/solver/alns/itc2007/`: estado incremental, operadores e busca CB-CTT/UD2.
-- `timetable/solver/brkga/`: motor clássico e decodificadores independentes UFES/ITC.
-- `timetable/solver/cplex/ufes/`: MILP UFES via DOcplex, dependência opcional.
-- `timetable/experiments`: execução, persistência e comparação antes/depois.
-- `config/ufes/`, `data/instances/ufes/`: configurações e entradas UFES.
-- `scripts/{dados,experimentos,analises,manutencao}/`: executores por finalidade.
-- `tests/`, `tuning/irace/`: testes e sintonia.
-- `Artigo_Dissertacao/`, `docs/`: formulação e documentação.
-- `outputs/`: resultados; implementações históricas removidas estão no histórico Git.
 
-## Comandos — PowerShell, na raiz
-Usar Python 3.11.9, a versão do experimento. O pacote declara `requires-python`
->=3.11 desde 09/09/2026: a trajetória do ALNS não é invariante entre 3.10 e 3.11
-(na medição histórica com parâmetros da regressão: FO 35 em 3.11 e 25 em 3.10).
-Não misture registros de versões diferentes na mesma análise. A CLI atual também
-produz FO 25 em Python 3.11.9, mas com resfriamento diferente: `razao_declinio=None`,
-taxa 0,97 e piso 0,05. O controle congelado usa `razao_declinio=0.0476` e produz
-FO 35. Ambos usam Toy, sementes 42 e 740 iterações; FO isolada não identifica o ambiente.
+| Caminho | Conteúdo |
+|---|---|
+| `timetable/cli.py` | Entrada única: `--problema ufes/itc`, `--metodo alns/brkga/cplex`, `--etapa construir/alns` |
+| `timetable/problems/ufes/` | Modelo, parser, expansão, domínios, restrições, FO, solução e referência institucional |
+| `timetable/problems/itc2007/cb_ctt/` | Modelo, parser, avaliação oficial e CLI próprios do ITC |
+| `timetable/solver/construtivos/{ufes,itc2007}/` | Construtivos de cada problema |
+| `timetable/solver/alns/{ufes,itc2007,selecao}/`, `mecanismos.py` | ALNS por problema; seleção reativa e mecanismos comuns sem regra de domínio |
+| `timetable/solver/brkga/`, `timetable/solver/cplex/ufes/` | Motor BRKGA com decodificadores UFES/ITC; MILP UFES opcional |
+| `timetable/experiments/` | Execução, iniciais, persistência, campanhas e revisões Git |
+| `timetable/core/` | Caminhos e envelope de resultado; sem regras de problema |
+| `config/ufes/`, `config/itc2007/cb_ctt/` | Execução, pesos, protocolos e configurações |
+| `data/instances/`, `data/pacotes_instancias/ufes/` | Entradas e fontes institucionais |
+| `tuning/irace/` | Cenários UFES, target, executores e sintonia ITC em `itc2007/` |
+| `scripts/{dados,experimentos,analises,manutencao}/` | Executores por finalidade ([índice](scripts/README.md)) |
+| `tests/` | Testes em três grupos ([como rodar](tests/README.md)) |
+| `docs/` | Guias de execução, modelo, experimentos, parâmetros, ITC e métodos de comparação |
+| `Artigo_Dissertacao/` | Artigo, dissertação e pseudocódigos de referência |
+| `outputs/` | Resultados ([organização](outputs/README.md)) |
 
-Não use `py -3.11`: o launcher não existe nesta máquina, porque o 3.11.9 aqui é
-o build da Microsoft Store. Resolva o interpretador pelo caminho.
+## Ambiente e comandos (PowerShell, na raiz)
 
-    $py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe"
-    & $py311 -m venv .venv
-    .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
-    .\.venv\Scripts\python.exe -m pip install --no-deps -e .
-    $env:PYTHONHASHSEED = "0"
-    .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
-    .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns --seed 42
-    .\.venv\Scripts\python.exe scripts/analises/gerar_planilha_parametros.py
-    .\.venv\Scripts\python.exe -m pytest -q
+Python **3.11.9** na `.venv` da raiz, com `requirements-lock.txt`; R 4.6.1 e irace 4.4.3 só
+para sintonia. Não há launcher `py`: o 3.11.9 desta máquina é da Microsoft Store e se chama
+pelo caminho. A trajetória do ALNS muda entre versões de Python (no controle Toy, FO 35 em
+3.11 e 25 em 3.10): não misturar versões numa análise nem comparar resultados de ALNS
+obtidos fora dessa `.venv`.
 
-Instale do `requirements-lock.txt`. As dependências diretas são declaradas no
-`pyproject.toml`; o `requirements.txt` duplicado foi removido. Chamar o `python.exe`
-da `.venv` pelo caminho, em vez de
-ativar, não depende da política de execução do PowerShell e deixa registrado qual
-interpretador rodou.
+```powershell
+$py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe"
+& $py311 -m venv .venv    # só se a .venv não existir
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m pip install --no-deps -e .
+$env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns --seed 42 `
+    --seed-construcao 42 --iters 740 --solucao-inicial outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json
+.\.venv\Scripts\python.exe scripts/manutencao/validar_fluxo_acervo.py      # regressão Toy congelada
+.\.venv\Scripts\python.exe scripts/analises/gerar_planilha_parametros.py
+.\.venv\Scripts\python.exe scripts/manutencao/verificar_consistencia_docs.py
+.\.venv\Scripts\python.exe scripts/manutencao/teste_rapido.py --categoria pytest --finalidade diagnostico -- python -m pytest -q -m rapido
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Iters 2 -Parallel 2 -Check
+```
 
-O ALNS exige uma construção salva compatível. Não reconstruir implicitamente.
-Compatibilidade da reorganização: somente o par exato de assinaturas registrado em
-`timetable/problems/ufes/compatibilidade.py` aceita as iniciais anteriores.
-Mudança posterior no modelo invalida o par; nunca acrescentar uma assinatura para
-contornar uma divergência de validação. Preservar os bytes dos artefatos anteriores.
+Toy com sementes 42 e 740 iterações: a CLI padrão (taxa 0,97, piso 0,05) vai de FO 40 a 25;
+a regressão congelada (`razao_declinio=0.0476`) vai de 40 a 35. São configurações diferentes;
+não alterar uma para coincidir com a outra. Instalação completa, segundo computador e
+consulta de resultados: [docs/EXECUCAO_WINDOWS.md](docs/EXECUCAO_WINDOWS.md).
 
-## Modelo e factibilidade UFES
-Uma solução factível aloca todas as aulas exatamente uma vez e passa pela
-validação completa, independentemente dos índices incrementais.
+## Invariantes do código
 
-Nunca admitir na solução final:
-- conflitos simultâneos de professor, currículo, disciplina ou recurso;
-- professor inelegível, recurso inexistente ou período fora do horizonte;
-- incompatibilidade de tipo ou capacidade insuficiente;
-- violação de indisponibilidade da disciplina ou fixação de período/sala;
+**Assinatura do modelo.** `timetable/experiments/artefatos.py::assinatura_modelo` faz hash dos
+bytes de `timetable/problems/ufes/{models,parsing,expansion,domain,constraints,evaluation,solution}/*.py`,
+`timetable/core/*.py` e `timetable/solver/construtivos/ufes/{construtivo,candidatos,explosao,config}.py`.
+As iniciais de produção têm a assinatura anterior à reorganização e só carregam porque a atual
+é exatamente `MODELO_REORGANIZADO` (`timetable/problems/ufes/compatibilidade.py`). Qualquer byte
+alterado nesses arquivos, inclusive comentário ou fim de linha (são LF pelo `.gitattributes`),
+torna as iniciais incompatíveis e exige novo conjunto de iniciais e nova campanha. Só mexer neles
+com decisão explícita do autor. Nunca acrescentar assinatura em `compatibilidade.py` para contornar.
+
+**Iniciais.** O ALNS exige inicial salva e compatível e nunca reconstrói implicitamente.
+Produção: `outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/`, com
+`manifesto_iniciais_obrigatorio = true`. Nunca editar `melhor.json` nem `manifesto.json` para
+aceitar divergência. Sementes de construção, ALNS e irace são campos distintos.
+
+**Proteção do ALNS UFES.** `tests/solver/test_protecao_ufes.py` e
+`tests/fixtures/regressao_toy_740/` conferem solução, trajetória, FO por componente,
+factibilidade e a sequência completa de sorteios do RNG. Mudar a ordem de chamadas ao RNG muda
+a trajetória. Nunca atualizar esse controle para esconder uma mudança.
+
+**Estilo.** snake_case, anotações de tipo, linhas de até 100 caracteres. Usar as checagens e o
+avaliador canônicos em vez de duplicá-los; preferir avaliação incremental (delta) com conferência
+contra a avaliação completa nos testes.
+
+## Modelo UFES
+
+Solução factível: todas as aulas alocadas exatamente uma vez e aprovadas pela validação
+completa, independente dos índices incrementais. Nunca admitir na solução final:
+
+- conflito simultâneo de professor, currículo (inclusive vínculo optativo), disciplina ou recurso;
+- professor inelegível, recurso inexistente, tipo incompatível ou capacidade insuficiente;
+- período fora do horizonte, indisponibilidade da disciplina ou fixação violada;
 - horário fora da união dos turnos dos vínculos obrigatórios.
 
-Aula fixa preserva horário e professor da inicial; sala explícita também é
-obrigatória. Sem sala explícita, o ALNS pode trocar apenas o recurso admissível.
-Vínculos optativos também participam dos conflitos curriculares.
-O ALNS pode explorar estados parciais, mas deve preservar a melhor factível.
-min_dias_trabalho é apenas metadado por decisão do autor; não impor mínimo de dias.
-FO suave baixa não comprova factibilidade; aulas faltantes são registradas
-separadamente. Não alterar a semântica das restrições sem decisão explícita.
-Turnos têm intervalos disjuntos. Sobrecarga significa manhã e noite no mesmo
-dia ou noite e manhã no dia seguinte, uma unidade por evento/professor/dia,
-com o mesmo peso, sem fechamento circular. Identificar pelos nomes Mat/M/
-Matutino/Manhã e Not/N/Noturno/Noite (sem distinção de caixa ou acentos), nunca
-pelos extremos do horizonte; vespertino não é noturno.
-Produção usa variante periodos_vagos, chave janelas_professor e peso 50: conta
-cada período vazio entre aulas consecutivas do professor no mesmo dia, inclusive
-entre turnos, sem isenções implícitas. Zero/uma aula custa zero. Versões numeradas
-foram retiradas da árvore ativa; não reinterpretar registros v3 como a nova métrica.
-Alocar/desalocar verificam todas as chaves antes de mutações e rejeitam
-conflitos ou propriedade inconsistente sem alterações parciais.
+Aula fixa preserva horário e professor da inicial; sala explícita também é obrigatória, e sem
+ela só o recurso admissível pode mudar. `min_dias_trabalho` é metadado: não impor mínimo de dias.
+O ALNS pode explorar estados parciais, mas preserva a melhor factível; FO baixa não comprova
+factibilidade e faltantes são registrados à parte. Alocar e desalocar verificam as chaves antes
+de mutar e não deixam alteração parcial.
 
-## Modelo ITC-2007 / CB-CTT
-Adaptação autorizada em 19/09/2026: modelo independente Track 3/UD2 e construtivo próprio.
-Capacidade de sala é soft; mínimo de dias é soft obrigatório. Pesos oficiais fixos
-1/5/2/1 para capacidade, mínimo de dias, compactação curricular e estabilidade de sala.
-Professor é dado pela disciplina. Não importar regras de turnos, fixações, elegibilidade,
-tipos de sala ou FO UFES. Conferir as oito parcelas com o validador oficial preservado
-em `tests/fixtures/itc2007/`; os testes exigem g++ no PATH. Manter bytes das 21 entradas.
-Não publicar inicial incompleta nem reconstruir ao carregar. Iniciais são objetos
-únicos com identificador e hash, e seed de construção separada da futura seed ALNS.
-Extrações do ALNS devem passar por `tests/solver/test_protecao_ufes.py`: solução,
-trajetória, FO, factibilidade e ordem de todos os sorteios primitivos. Não atualizar
-esse controle para mascarar mudanças. Consulte `docs/ITC2007.md`.
-Continuação autorizada: `--problema itc` seleciona o fluxo próprio; UFES segue padrão.
-ALNS-ITC exige manifesto de iniciais, não reconstrói. Penalidade interna por faltantes
-é separada da FO oficial; só publicar a melhor factível após avaliação completa.
-O irace ITC tem target e espaço próprios em `tuning/irace/itc2007/`. Respeitar a divisão
-fixada em `config/itc2007/cb_ctt/protocolo.toml`: comp01–07 treino, comp08–14 validação,
-comp15–21 avaliação final. Testes de correção nas 21 não são dados de escolha de parâmetros.
-Não selecionar parâmetros por resultados do conjunto final nem promover piloto a conclusão
-competitiva. Guardar o Rdata e distinguir testes de checkout de campanha commitada.
+FO: seis componentes com pesos de `config/ufes/pesos_soft.toml`, arquivo obrigatório com os seis
+nomes explícitos; pesos nos TXT/CTT são só registro; não preencher ausências com padrão; congelar
+conteúdo e hash por campanha. Janelas: variante `periodos_vagos`, cada período vazio entre aulas
+do professor no dia, inclusive entre turnos, sem isenções; registros v3 não são essa métrica.
+Sobrecarga: manhã e noite no mesmo dia ou noite e manhã no dia seguinte, uma unidade por evento,
+sem fechamento circular, identificando turnos pelos nomes (Mat/M/Matutino/Manhã,
+Not/N/Noturno/Noite, sem caixa ou acento), nunca pelos extremos do horizonte; vespertino não é
+noturno. Não mudar a semântica de restrição ou componente sem decisão do autor. Detalhes:
+[docs/MODELO_E_ALGORITMO.md](docs/MODELO_E_ALGORITMO.md).
 
-## Código e preservação
-Seguir o estilo existente: snake_case, anotações de tipo e linhas de até
-100 caracteres. Preferir checagens e avaliações canônicas a duplicações.
-Preservar trabalhos existentes. Mover arquivos retirados para `legacy/`
-ou `to_delete/`, em vez de apagá-los definitivamente.
-Exceção autorizada em 16/09/2026: remover definitivamente os caches do projeto,
-`tmp/node_modules`, os três validadores pontuais de `tmp/`,
-`scripts/baseline_pre_unificacao.py`, o notebook de alpha, o cenário futuro
-ALNS-SBPO, `legacy/`, `data/solucoes_cpp`, exemplos de template e auxiliares/builds
-antigos de LaTeX. Preservar PDFs finais, figuras usadas e anotações da orientação.
-Autorização complementar em 16/09/2026: remover os doze módulos sem consumidores
-listados em `docs/ACERVO_RESULTADOS.md` e o `requirements.txt` duplicado.
-O exportador da comparação UFES foi migrado para Python, substituindo o script
-Node dependente do runtime do Codex. Campanhas e iniciais permanecem preservadas.
-Exceção autorizada em 10/09/2026: testes rápidos usam `outputs/testes/`, com
-sobrescrita por padrão. Apenas slots identificados pelo gerenciador de armazenamento
-podem ser substituídos/excluídos, sem gerar quarentenas sucessivas. Preservar a última
-execução concluída até a nova terminar; conservar somente a última falha.
-Pilotos relevantes, campanhas, baselines e iniciais científicas continuam preservados.
-Limpeza autorizada em 12/09/2026: resultados anteriores de outputs foram reunidos
-em ZIP externo e conferidos por SHA-256 antes da remoção. Não restaurar pastas
-históricas implicitamente. Consultar `docs/ACERVO_RESULTADOS.md`. Entradas UFES ficam
-em `data/pacotes_instancias/ufes/`; controle Toy em `tests/fixtures/regressao_toy_740/`.
-Não editar fontes/planos congelados para atualizar caminhos; corrigir os consumidores.
-Construtivos citáveis novos usam `<campanha>/construtivos/<instancia>/melhor.json`
-e `construtivos/manifesto.json`. Apenas as iniciais de produção e seu manifesto são
-versionados no Git; cópias de campanhas/pilotos ficam locais e nos pacotes verificados.
-Descartáveis ficam em testes.
-Produção aponta para `outputs/ufes/iniciais/iniciais_producao_20260909/construtivos`.
-Exceção adicional autorizada em 17/09/2026: versionar integralmente a campanha
-`outputs/campanhas/irace_final_vix_01/`, mantendo seus 209 arquivos, fontes e iniciais
-originais. Não normalizar finais de linha nem promover suas iniciais ao padrão atual.
-Outras campanhas e pilotos continuam ignorados. Caches Python permanecem descartáveis.
-Reorganização autorizada em 17/09/2026: os cinco itens do plano de outputs foram
-implementados. A campanha VIX foi movida, preservando bytes, para
-`outputs/completas/ufes/alns/irace_final_vix_01/`; a exceção Git acompanha o novo caminho.
-`irace_oficial_2400` fica em `outputs/parciais/ufes/alns/` (uma rodada encerrada e outra
-sem encerramento). Manifestos/fontes antigos permanecem intocados. Consulte
-`outputs/migracao_layout_20260917.json`, `outputs/README.md` e `docs/OUTPUTS_COMPACTOS.md`.
-Novas campanhas declaram matriz antes de executar e são classificadas pelo catálogo.
-Testes usam slots finitos `outputs/testes/<problema>/<algoritmo>/<finalidade>/`;
-finalidades: sanidade, desempenho, diagnostico. Categorias não abrem pastas ilimitadas.
-Registros ALNS V2 são lidos por `ler_registro`, inclusive ponteiros após consolidação;
-não copiar o JSON isolado sem a coleção e não ler ponteiros como envelopes completos.
-Preservar bytes, conferir manifesto e separar a semente da construção da seed ALNS.
-Reorganização autorizada em 18/09/2026: os caminhos atuais seguem
-`outputs/<ufes|itc>/<metodo>/<completas|parciais|em_andamento|testes>/`.
-Construções isoladas usam `iniciais` no lugar do método; conjuntos compartilhados
-ficam em `outputs/<problema>/iniciais/<conjunto>/`. As exceções Git de produção e
-VIX acompanham os novos caminhos. Os caminhos citados nos registros datados acima
-permanecem históricos; não reescrever manifestos, fontes ou inventários anteriores.
-O inventário de 18/09 foi consultado na reorganização original. Manter aliases de leitura antigos.
-Atualização de 22/09/2026: por decisão do autor, os inventários de migração de 18/09 e
-22/09 foram removidos. O de 17/09 permanece. O índice de campanhas é opcional e só deve
-ser gerado sob demanda; fechamento de pacotes não publica automaticamente em `results/`.
-Não criar ambientes virtuais nem instalar dependências dentro de `outputs/`.
-Usar `.venv` na raiz. Para testes genéricos, usar `scripts/manutencao/teste_rapido.py` e `{saida}`.
+## ITC-2007, BRKGA e CPLEX
 
-Atualização autorizada em 19/09/2026: novas campanhas não guardam `fontes/` nem
-`fontes.zip`. Executam revisão Git commitada em cache temporário compartilhado fora
-de outputs. Iniciais são compartilhadas por conteúdo e referenciadas com hash;
-`construtivos/manifesto.json` V2 não implica a existência de `melhor.json` na campanha.
-Resultados novos usam `colecao.sqlite3`; identificadores de execução são lógicos.
-Usar `listar_registros`, `ler_registro` e `registro_existe`, sem exigir um JSON físico.
-Os ZIPs de outputs foram explicitamente autorizados para exclusão, inclusive o da VIX;
-consultar `docs/REGISTRO_REMOCAO_ZIPS_20260919.json`. Preservar os demais históricos.
-Não criar commits automaticamente para contornar a exigência de revisão commitada.
+**ITC** ([guia](docs/ITC2007.md)). Modelo independente Track 3/UD2: capacidade e mínimo de dias
+são soft; pesos oficiais fixos 1/5/2/1 (capacidade, mínimo de dias, compactação, estabilidade de
+sala); professor dado pela disciplina. Não importar regras nem FO da UFES. Conferir as oito parcelas
+com o validador oficial em `tests/fixtures/itc2007/` (exige `g++`); preservar os bytes das 21
+entradas. Iniciais ITC são objetos com hash, nunca incompletas nem reconstruídas ao carregar.
+A penalidade interna por faltantes não entra na FO oficial. Respeitar `config/itc2007/cb_ctt/protocolo.toml`:
+comp01 a comp07 treino, comp08 a comp14 validação, comp15 a comp21 avaliação final. Testes de
+correção nas 21 não escolhem parâmetros. O piloto de sintonia não é conclusão competitiva.
 
-## BRKGA
+**BRKGA** ([guia](docs/BRKGA_E_CPLEX.md#brkga)). Motor clássico sem busca local; decodificadores
+determinísticos, sem sorteio, dois genes por aula. Não importar motor nem operadores do ALNS.
+Classificar factibilidade, outras violações, faltantes e FO; publicar só a melhor factível.
+UFES com fixas exige `--referencia-fixas`, que não vira população. Gerações não são iterações.
+Configurações iniciais não são parâmetros sintonizados.
 
-Implementação autorizada em 19/09/2026: `--metodo brkga`, com UFES como problema padrão.
-Motor clássico de uma população: elites, cruzamento enviesado e mutantes, sem busca local.
-Decodificadores determinísticos, dois genes por aula (prioridade e escolha na RCL).
-Não usar sorteios dentro da decodificação. Compartilhar operações canônicas de cada
-problema, não importar o motor/operadores ALNS para o BRKGA. UFES conserva suas seis
-softs e capacidade hard; ITC conserva os quatro componentes oficiais UD2.
-Classificar factibilidade, outras violações, faltantes e FO separadamente. Publicar somente
-a melhor completamente factível; se nenhuma existir, guardar métricas sem grade final.
-UFES com fixações exige `--referencia-fixas`: preserva período e docente da referência
-salva, sala explícita obrigatória; não converte essa grade em população implicitamente.
-Seeds da referência e do BRKGA são distintas. Registrar gerações, avaliações e tempo,
-sem chamar gerações de iterações ALNS. Coleção compacta comum, envelope próprio.
-Guia: `docs/BRKGA.md`. Configurações iniciais não são parâmetros sintonizados.
+**CPLEX** ([guia](docs/BRKGA_E_CPLEX.md#cplex-ufes)). Extensão opcional
+(`config/ufes/requirements-cplex-lock.txt`); ALNS e BRKGA não importam DOcplex. Penalidades
+exatas também com peso zero; toda incumbente passa pelo avaliador canônico. A licença Community
+recusa a Toy e as quatro instâncias reais: não relaxar hard para caber, não declarar resolução nem
+desempenho comparativo sem licença adequada. Limite de tempo ou de licença não prova inviabilidade.
 
-## Pesos UFES
+## Experimentos
 
-CPLEX autorizado em 19/09/2026: `--problema ufes --metodo cplex`, configuração
-`config/ufes/cplex.toml`, extensão `config/ufes/requirements-cplex-lock.txt`.
-ALNS/BRKGA não importam DOcplex/CPLEX. A referência salva das fixações é obrigatória
-quando há aulas fixas e não implica início MIP. `--inicio-mip` é uma variante explícita,
-com hash e custo de origem registrados. Não relaxar hard para caber na licença.
-As seis penalidades são exatas também com peso zero; toda incumbente publicada passa
-pelo avaliador canônico e pela comparação dos componentes do modelo. Community resolveu
-os casos pequenos, mas recusou a Toy completa e as quatro instâncias reais por tamanho.
-Não declarar esses marcos resolvidos nem desempenho comparativo sem licença adequada.
-Tempo limite, licença insuficiente e ausência de solução não provam inviabilidade.
-Consulte `docs/CPLEX_UFES.md` para formulação, comandos e protocolo do piloto.
+Estado, protocolo, comandos e decisões em aberto: [docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md);
+parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
 
-Fonte operacional obrigatória: config/ufes/pesos_soft.toml, seis nomes explícitos.
-TXT/CTT mantêm pesos somente para registro. Não preencher ausências com padrões.
-Congelar conteúdo e hash por campanha; mudanças valem para campanhas novas.
+- Cenário UFES vigente: `alns_reativo_740_4inst` (10 parâmetros, 740 iterações). Treino:
+  ALG_20232, ALG_20241, VIX_20232, VIX_20241. **Não há conjunto de teste UFES declarado**:
+  não rodar avaliação final nessas quatro. Instância usada na sintonia nunca entra na avaliação
+  final; se o pedido implicar isso, avisar o autor antes de executar.
+- Metaheurística é estocástica: várias sementes, com média, desvio, melhor e pior; teste pareado
+  não paramétrico (Wilcoxon para dois métodos, Friedman com pós-teste para vários); mesmo
+  orçamento, hardware e instâncias; gap contra limite inferior ou melhor valor conhecido quando
+  existir. Registrar semente, commit, parâmetros e ambiente de todo resultado.
+- Campanha preservada roda revisão Git commitada: `timetable/experiments/revisoes.py` recusa
+  mudanças não commitadas em `timetable`, `scripts`, `tuning/irace`, `config`, `data/instances`,
+  lock e `pyproject.toml`. Não criar commit para contornar, não mudar código nem dependências
+  durante a campanha e não retomar campanha antiga com o código atual.
+- Alterar um fator por vez. Pares fixos destrutivo × reparo são "estudo fatorial" ou
+  "sensibilidade", não contribuição marginal no portfólio reativo. Piloto não é conclusão.
+- O custo devolvido ao irace é $FO+10^6\cdot$faltantes, ou $10^{12}$ com violação hard
+  (`tuning/irace/target_runner.py`), distinto da penalidade interna sintonizada.
 
-## Reprodutibilidade
-Preservar e registrar sementes da construção e do ALNS, PYTHONHASHSEED,
-instância, inicial salva, pesos, parâmetros, orçamento, versões e código.
-Não sobrescrever linhas de base nem iniciais usadas por campanhas em curso.
-Nunca modificar vários algoritmos simultaneamente durante um experimento
-comparativo. Alterar um fator por vez, mantendo os demais controlados.
-O estudo de operadores usa planejamento fatorial destrutivo x reparo, com
-fatores explícitos e código congelado. Não confundir pares fixos com contribuição
-marginal dentro do portfólio reativo. Usar "estudo fatorial" ou "sensibilidade".
+## Dados
 
-## Conclusão de uma alteração
-Para documentação, conferir caminhos e comandos contra o código e executar
-`scripts/manutencao/verificar_consistencia_docs.py` e os testes documentais.
-Usar [docs/README.md](docs/README.md) como índice dos guias. Registros datados,
-manifestos e fontes congeladas não devem ser reescritos como se fossem o estado atual.
+`data/instances/`, `config/ufes/pesos_soft.toml` e `data/pacotes_instancias/ufes/` são entradas
+com bytes preservados (conversão de texto desligada no `.gitattributes`): não normalizar fim de
+linha. Não inferir pesos, turnos, capacidades ou vínculos. VIX_20232 e VIX_20241 estão congeladas;
+as instâncias novas são preliminares ([dados UFES](data/pacotes_instancias/README.md)).
+Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste nem durante campanha.
 
-Executar testes pertinentes e, quando afetar o fluxo, uma rodada Toy_UFES.
-Comparar com a linha de base; registrar FO por componente, factibilidade,
-mudanças na solução, tempos e orçamento efetivamente executado.
-Não ajustar expectativas para ocultar defeitos. Informar falhas existentes
-e novas; não declarar a suíte aprovada quando houver falhas.
-Atualizar documentação e formulação quando necessário e explicar o que
-mudou, como foi validado e quais limitações permanecem.
+## Outputs e Git
+
+- Layout `outputs/<problema>/<metodo>/<estado>/<finalidade>/<campanha>/`, descrito em
+  [outputs/README.md](outputs/README.md). Testes usam slots substituíveis
+  (`sanidade`, `desempenho`, `diagnostico`) pelo gerenciador `scripts/manutencao/teste_rapido.py`
+  e o marcador `{saida}`; não guardar dado científico único em slot de teste.
+- Ler registros com `listar_registros`, `ler_registro` e `registro_existe`; identificadores são
+  lógicos e não se copia ponteiro sem a coleção. Não criar ambiente virtual nem instalar nada em
+  `outputs/`. Evidência científica não é apagada por idade ou tamanho; campanhas retiradas vão para
+  `to_delete/campanhas/` pelo `--mover-originais`.
+- No Git ficam, de `outputs/`, só o README, o inventário de 17/09, as iniciais de produção e as
+  exceções nominais do `.gitignore`.
+  Não reescrever manifestos, fontes congeladas (`fontes/`) nem inventários de campanhas antigas;
+  corrigir os consumidores. `scripts/rodar_campanha.ps1` preserva bytes recebidos: não editar e não
+  usar seu padrão para retomar `irace_final_vix_01`.
+
+## Testes
+
+Cada teste pertence a exatamente um grupo, `rapido`, `integracao` ou `regressao`, declarado por
+marcador; a coleta recusa grupo ausente ou duplicado. Arquivos `test_*.py` não importam outros
+testes nem `conftest.py`; auxiliares ficam em `tests/apoio/` e fixtures congeladas em
+`tests/fixtures/`. A CI (`.github/workflows/windows.yml`) roda os três grupos em Python 3.11.9.
+Localmente, testes ITC exigem `g++`, os de CPLEX são pulados sem a extensão e a auditoria com irace
+exige `Rscript`; skip não valida a integração. Comandos em [tests/README.md](tests/README.md).
+
+## Documentação
+
+Guias vigentes: `docs/` (execução, modelo, experimentos, espaço de busca, ITC, BRKGA e CPLEX),
+`outputs/README.md`, `data/pacotes_instancias/README.md` e `docs/referencias/README.md`.
+Quando o comportamento mudar, atualizar o guia do assunto e conferir comandos e caminhos contra o
+código; não abrir relatório datado, backlog geral nem documento paralelo. Rodar
+`scripts/manutencao/verificar_consistencia_docs.py`: ele confere números dos guias, do parágrafo
+de limitações do artigo e dos comentários dos cenários, os links locais e a existência de uma
+única ficha de parâmetros em `docs/`. `CHANGELOG.md` é registro histórico de decisões (última
+entrada em 17/09/2026): não é guia e só recebe entrada a pedido do autor. Documentos retirados
+estão no histórico Git. Não alterar os pseudocódigos de referência em
+`Artigo_Dissertacao/pseudocodigos/`; ajustes de texto vão para o artigo.
+
+## Ao concluir uma alteração
+
+- Rodar os testes pertinentes e, se o fluxo for afetado, a Toy e a regressão congelada.
+- Comparar com a linha de base: FO por componente, factibilidade, aulas alteradas, tempo e
+  orçamento executado.
+- Não ajustar expectativas para esconder defeitos. Informar falhas antigas e novas; não declarar
+  a suíte aprovada quando houver falha ou quando ela não foi executada.
+- Atualizar guias e formulação quando necessário e dizer o que mudou, como foi validado e quais
+  limitações permanecem.

@@ -1,14 +1,17 @@
 # Executar e reproduzir no Windows
 
-Revisado em 17/09/2026. Usar CPython **3.11.9**, `.venv` na raiz e
-`requirements-lock.txt`. Para sintonia, o preparador exige R **4.6.1** e irace **4.4.3**.
-As versões efetivamente usadas ficam registradas na campanha. O pacote aceitar Python >=3.11
-não autoriza misturar versões na mesma análise experimental.
+Guia principal para preparar o ambiente, executar a CLI e validar o projeto. Para localizar,
+ler, exportar ou transferir resultados, usar o [guia de armazenamento](../outputs/README.md).
+Os exemplos abaixo são executados em PowerShell, na raiz do repositório.
+
+Versões fixas: CPython **3.11.9**, `.venv` na raiz, `requirements-lock.txt`; para sintonia,
+R **4.6.1** e irace **4.4.3**, com PowerShell 7. O pacote aceitar Python >= 3.11 não autoriza
+misturar versões numa mesma análise experimental. As versões usadas ficam registradas em
+cada campanha.
 
 ## Instalação
 
-Instalar Git e Python. Para sintonia, instalar também R e usar PowerShell 7.
-Em uma máquina nova, obter o projeto:
+Instalar Git e Python (e R, para sintonia). Em uma máquina nova:
 
 ```powershell
 Set-Location "$env:USERPROFILE\Documents"
@@ -17,12 +20,8 @@ Set-Location Problema-de-Tabela-Horario
 git rev-parse HEAD
 ```
 
-Se já existe um clone, entrar nele. O Python instalado pelo instalador tradicional
-pode estar em `$env:LOCALAPPDATA\Programs\Python\Python311\python.exe`;
-conferir a versão pelo caminho real antes de criar o ambiente.
-
-PowerShell, na raiz do projeto. Não copiar `.venv` entre computadores nem instalar em `outputs`.
-Nesta máquina o Python 3.11.9 é da Microsoft Store e não há launcher `py`:
+Na raiz do projeto. Nesta máquina o Python 3.11.9 é da Microsoft Store e não há launcher `py`;
+em outra instalação, informar o caminho real do executável 3.11.9.
 
 ```powershell
 $py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe"
@@ -32,29 +31,17 @@ $py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Pytho
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 .\.venv\Scripts\python.exe -m pip install --no-deps -e .
 .\.venv\Scripts\python.exe -m pip check
-$env:PYTHONHASHSEED = "0"
-$env:PYTHONUTF8 = "1"
 ```
 
-Em outra instalação, informar o caminho real do executável 3.11.9. Não substituir uma
-`.venv` existente sem investigar sua versão e os processos que a usam. As dependências
-diretas ficam no `pyproject.toml`; o lock fixa também as transitivas e ferramentas de
-desenvolvimento. O `requirements.txt` duplicado foi retirado. Chamar o executável dispensa
-ativação do ambiente e mantém explícito qual Python está sendo usado.
-
-O lock inclui `pdfplumber==0.11.9` e suas transitivas para ler as ofertas em PDF,
-e `xlsxwriter==3.2.9` para exportar a comparação UFES/ALNS. Essa exportação usa
-somente Python; não exige Node, Codex nem `@oai/artifact-tool`. `openpyxl` continua
-usado nos demais exportadores e na leitura/conferência das planilhas.
-
-Essas inclusões, em 16/09/2026, preservaram todas as versões já fixadas. Ainda assim,
-mudam o lock e o registro do ambiente: campanhas novas devem congelar esse estado.
-Para reproduzir uma campanha anterior, usar suas fontes e dependências congeladas;
-não retomar uma campanha antiga substituindo seu lock pelo atual.
+Não copiar `.venv` entre computadores, não instalar em `outputs` e não substituir uma `.venv`
+existente sem conferir sua versão e os processos que a usam. `pyproject.toml` declara as
+dependências diretas; o lock fixa também as transitivas. A extensão opcional do CPLEX tem
+lock próprio ([BRKGA e CPLEX](BRKGA_E_CPLEX.md#cplex-ufes)). Para reproduzir uma campanha
+antiga, usar a revisão Git e o lock registrados nela, não o lock atual.
 
 ## Terminal e R/irace
 
-Definir em cada terminal novo, na raiz do projeto, ajustando o caminho do R:
+Em cada terminal novo, na raiz, ajustando o caminho do R:
 
 ```powershell
 $env:PYTHONHASHSEED = "0"
@@ -64,7 +51,7 @@ $env:TT_RSCRIPT = "C:\Program Files\R\R-4.6.1\bin\Rscript.exe"
 & $env:TT_RSCRIPT --version
 ```
 
-Para instalar ou conferir o irace 4.4.3 e suas dependências:
+Instalar ou conferir o irace 4.4.3 e suas dependências:
 
 ```powershell
 Remove-Item Env:TT_PREPARAR_VERIFICAR -ErrorAction SilentlyContinue
@@ -72,47 +59,28 @@ Remove-Item Env:TT_PREPARAR_VERIFICAR -ErrorAction SilentlyContinue
 if ($LASTEXITCODE -ne 0) { throw "Falha na preparação do irace." }
 ```
 
-Se o Windows bloquear os scripts PowerShell do projeto, a política pode ser ajustada
-somente para a sessão com `Set-ExecutionPolicy -Scope Process RemoteSigned`.
-Durante campanhas longas, configurar o Windows para não suspender ou hibernar quando
-ligado à tomada. Registrar a configuração anterior para restaurá-la ao terminar.
-Tela ligada não é requisito do solver; fechamento da tampa e reinícios também precisam
-ser considerados. Execução e retomada estão em [experimentos](EXPERIMENTOS.md).
+Se o Windows bloquear os scripts do projeto: `Set-ExecutionPolicy -Scope Process RemoteSigned`.
+Em campanhas longas, desativar suspensão, hibernação e ação da tampa na tomada, registrando a
+configuração anterior para restaurá-la.
 
 ## Segundo computador
 
-Com alterações locais preservadas, atualizar o clone e comparar o commit:
+Com alterações locais preservadas, atualizar e conferir o commit:
 
 ```powershell
 git status --short
 git pull --ff-only
 git rev-parse HEAD
-```
-
-As cinco iniciais científicas e seu manifesto entram no Git. Primeiro verificar:
-
-```powershell
 .\scripts\manutencao\preparar_segundo_computador.ps1 -SomenteVerificar
 ```
 
-Esse modo não instala, constrói nem executa a suíte. Confere Python/R/irace, dependências,
-`pip check` e iniciais. Para preparar uma máquina nova após instalar Python e R:
+`-SomenteVerificar` não instala, não constrói e não roda a suíte: confere Python, R, irace,
+dependências, `pip check` e iniciais. Sem a opção, o script instala o lock e o projeto,
+pode construir iniciais ausentes e roda os testes; `-PythonExe` e `-RscriptExe` aceitam
+caminhos personalizados. Obter antes as iniciais existentes pelo Git ou por cópia; não
+reconstruí-las só porque um caminho mudou. Inicial existente e incompatível faz o script falhar.
 
-```powershell
-.\scripts\manutencao\preparar_segundo_computador.ps1
-# Caminhos personalizados, se necessário:
-.\scripts\manutencao\preparar_segundo_computador.ps1 -PythonExe 'C:\caminho\python.exe' `
-    -RscriptExe 'C:\caminho\Rscript.exe'
-```
-
-O modo completo instala o lock e o projeto, pode construir iniciais ausentes e roda testes.
-Antes dele, obter por Git ou cópia as iniciais existentes da campanha; não reconstruir só
-porque um caminho antigo mudou. Se uma inicial existe mas é incompatível, o script falha.
-Para o teste documental em um clone sem a planilha derivada, gerar a ficha de parâmetros
-conforme a seção de testes antes de repetir a suíte.
-
-As iniciais vigentes vêm pelo Git. Para importar uma cópia externa compatível,
-substituir o caminho de exemplo abaixo; a antiga árvore de outputs não é necessária:
+Importar uma cópia externa compatível das iniciais:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/manutencao/verificar_iniciais_preparacao.py False `
@@ -120,13 +88,10 @@ substituir o caminho de exemplo abaixo; a antiga árvore de outputs não é nece
 .\.venv\Scripts\python.exe scripts/manutencao/verificar_iniciais_preparacao.py True
 ```
 
-`True` é somente leitura. `False` sem origem pode construir arquivos ausentes; não usá-lo
-como tentativa automática de resolver uma falha de hash. `--origem-iniciais` valida e copia
-apenas ausentes. O conjunto vigente vem de `[execucao].dir_construtivos` no TOML:
-
-```text
-outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/
-```
+`True` é somente leitura. `False` sem origem pode construir arquivos ausentes; não usá-lo para
+contornar falha de hash. O conjunto vigente vem de `[execucao].dir_construtivos` no
+`config/ufes/experimento.toml`:
+`outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/` (versionado no Git).
 
 | Instância | FO inicial de referência, construção seed 42 |
 |---|---:|
@@ -136,99 +101,151 @@ outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/
 | VIX_20241 | 285 |
 | toy_UFES | 40 |
 
-Igualdade da FO não comprova igualdade da grade: os hashes e a factibilidade são conferidos.
-Nunca editar um manifesto para aceitar arquivos divergentes. Pacotes completos de resultados
-ignorados pelo Git são transferidos separadamente, pelos comandos do [acervo](ACERVO_RESULTADOS.md).
+Igualdade de FO não comprova igualdade da grade: hashes e factibilidade são conferidos.
+Nunca editar um manifesto para aceitar arquivos divergentes. Campanhas ignoradas pelo Git
+são transferidas à parte ([outputs](../outputs/README.md#transferir-e-arquivar)).
 
 ## Executar a CLI
 
+Com o ambiente e as variáveis de terminal preparados nas seções anteriores:
+
 ```powershell
-$env:PYTHONHASHSEED = "0"
-$env:PYTHONUTF8 = "1"
 .\.venv\Scripts\python.exe -m timetable.cli --help
-# Teste de construção descartável:
+# Construção descartável:
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
 if ($LASTEXITCODE -ne 0) { throw "Falha na construção." }
-# Teste ALNS com origem explícita da inicial:
+# ALNS com origem explícita da inicial:
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
     --etapa alns --seed 42 --seed-construcao 42 --iters 740 --tempo-max-s 2400 `
     --solucao-inicial outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json --excel
 if ($LASTEXITCODE -ne 0) { throw "Falha no ALNS ou na exportação." }
 ```
 
-Sem instância explícita, a CLI usa as cinco do TOML. O ALNS exige inicial salva; nunca a
-reconstrói implicitamente. No modo descartável, procura a inicial de teste antes da padrão.
-`--solucao-inicial` ou `--dir-construtivos` explicita a origem. Uma inicial incompatível causa
-erro, sem fallback silencioso. A construção padrão grava em `outputs/ufes/iniciais/testes/sanidade/atual`.
+Sem instância explícita, a CLI usa as cinco do TOML. `--problema itc` e `--metodo brkga|cplex`
+selecionam os outros fluxos. O ALNS exige inicial salva e nunca a reconstrói; no modo
+descartável procura a inicial de teste antes da padrão. `--solucao-inicial` ou
+`--dir-construtivos` tornam a origem explícita; inicial incompatível causa erro, sem fallback.
 
-Para preservar uma avaliação e fixar a inicial científica:
+Para preservar o exemplo com a Toy atual, salvar primeiro um conjunto de iniciais citável:
 
 ```powershell
+.\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir `
+    --seed 42 --preservar iniciais_toy_01
+if ($LASTEXITCODE -ne 0) { throw "Falha ao preservar as iniciais Toy." }
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns `
-    --seed 99 --iters 740 --preservar avaliacao_toy_01 `
-    --solucao-inicial outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json
+    --seed 99 --seed-construcao 42 --iters 740 --preservar avaliacao_toy_01 `
+    --solucao-inicial outputs/ufes/iniciais/completas/construcao/iniciais_toy_01/construtivos/toy_UFES/melhor.json
+if ($LASTEXITCODE -ne 0) { throw "Falha na avaliação Toy preservada." }
 ```
 
-O nome deve ser novo. `--seed` controla o ALNS; `--seed-construcao` informa a semente esperada
-da inicial, sem construí-la. `--preservar` conserva plano, registro, inicial, fontes e ambiente;
-matrizes com várias sementes usam os executores científicos. O TOML padrão tem 740 iterações e teto
-de 1500 s; o protocolo de sintonia tem teto de 2400 s. Não confundir as configurações.
+Os dois nomes devem ser novos e o código precisa estar commitado. A inicial deve corresponder
+aos bytes da entrada: a Toy atual não usa a inicial de produção da Toy histórica.
+Os [conjuntos e regras de compatibilidade](../outputs/README.md#iniciais) ficam no guia de
+armazenamento. `--seed` controla o ALNS;
+`--seed-construcao` só confere a semente esperada da inicial. Matrizes com várias sementes
+usam os executores de [experimentos](EXPERIMENTOS.md). O TOML padrão tem 740 iterações e
+teto de 1500 s; o protocolo de sintonia usa teto de 2400 s. Ctrl+C preserva a incumbente
+como interrompida e sai com código 130; isso não equivale a orçamento completo.
 
-Ctrl+C preserva a incumbente como interrompida e encerra a CLI com código 130.
-O teto de tempo é verificado entre iterações. Nenhuma dessas situações equivale a completar
-o orçamento ou salvar o estado inteiro do ALNS para retomada.
+As opções específicas e os protocolos ficam em seus respectivos guias:
+
+| Execução | Guia |
+|---|---|
+| Construção, avaliação e ALNS ITC | [ITC-2007](ITC2007.md#construção-inicial) |
+| BRKGA UFES/ITC e CPLEX UFES | [Métodos de comparação](BRKGA_E_CPLEX.md) |
+| Pilotos, sintonia e campanhas com várias sementes | [Experimentos](EXPERIMENTOS.md) |
 
 ## Conferir a Toy
 
-Com Python 3.11.9, PYTHONHASHSEED=0, sementes de construção/ALNS 42 e orçamento
-completo de 740 iterações:
+Python 3.11.9, PYTHONHASHSEED=0, sementes de construção e ALNS 42, 740 iterações:
 
 | Execução | Resfriamento | FO inicial → final | Aulas alteradas |
 |---|---|---|---:|
 | CLI padrão, comando acima | `razao_declinio=None`, taxa 0,97, piso 0,05 | 40 → 25 | 12 |
 | Regressão congelada | `razao_declinio=0.0476`, taxa e piso derivados | 40 → 35 | 11 |
 
-São configurações diferentes no mesmo Python. Não alterar o baseline para fazê-lo
-coincidir com a CLI. O controle compara a solução completa, os componentes da FO e
-toda a trajetória, usando os parâmetros salvos na referência:
+São configurações diferentes; não alterar a referência para coincidir com a CLI. A regressão
+compara solução completa, componentes da FO e trajetória, com os parâmetros salvos na referência:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/manutencao/validar_fluxo_acervo.py
 if ($LASTEXITCODE -ne 0) { throw "Falha na regressão Toy." }
 ```
 
-Esse comando grava em `outputs/ufes/alns/testes/diagnostico/atual/`. Para consultar o teste da CLI:
+A leitura do registro, a conferência do orçamento e a localização do Excel estão em
+[consultar um resultado](../outputs/README.md#consultar-um-resultado).
+
+## Testes
+
+Executar um grupo por vez, conforme a alteração:
 
 ```powershell
-$resultadoTeste = .\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py `
-    outputs/ufes/alns/testes/sanidade/atual/resultados/toy_UFES/ultimo.json |
-    ConvertFrom-Json
-$resultadoTeste.depois.avaliacao | Format-List objetivo, hard_ok
-$resultadoTeste.orcamento | Format-List iteracoes_executadas, orcamento_completo
-Get-ChildItem outputs/ufes/alns/testes/sanidade/atual/excel | Format-Table Name, Length
+.\.venv\Scripts\python.exe scripts/manutencao/teste_rapido.py --categoria pytest --finalidade diagnostico -- python -m pytest -q -m rapido
+.\.venv\Scripts\python.exe scripts/manutencao/teste_rapido.py --categoria pytest --finalidade diagnostico -- python -m pytest -q -m integracao
+.\.venv\Scripts\python.exe scripts/manutencao/teste_rapido.py --categoria pytest --finalidade diagnostico -- python -m pytest -q -m regressao
 ```
 
-Conferir `hard_ok=True`, `iteracoes_executadas=740`, `orcamento_completo=True` e a
-presença da planilha. A FO esperada vale para os dados, pesos e parâmetros desta revisão.
+Antes de abrir uma campanha científica, executar a suíte completa, sem filtro:
 
-## Testes e integração com irace
+```powershell
+.\.venv\Scripts\python.exe scripts/manutencao/teste_rapido.py --categoria pytest --finalidade diagnostico -- python -m pytest -q --durations=15 --junitxml "{saida}/junit.xml"
+```
+
+Os comandos usam o mesmo slot: executá-los em sequência. `{saida}` é substituído pelo
+gerenciador; destino, retenção dos logs/XML e regras de substituição estão em
+[armazenamento de testes](../outputs/README.md#testes). A alternativa direta
+`python -m pytest -q` executa tudo usando os temporários padrão do pytest.
+
+Verificações auxiliares:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/gerar_planilha_parametros.py
 .\.venv\Scripts\python.exe scripts/manutencao/verificar_consistencia_docs.py
-.\.venv\Scripts\python.exe -m pytest -q
-.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740 -Iters 2 -Parallel 2 -Check
+.\.venv\Scripts\python.exe scripts/manutencao/verificar_workflow.py
 ```
 
-O gerador mantém uma ficha corrente em `docs` e arquiva versões anteriores em `docs/historico`.
-Essa planilha é um derivado e não autoriza trocar parâmetros. Os testes exigem as dependências
-do lock; testes de launcher podem depender do PowerShell 7. Conferir falhas e skips na máquina
-real, sem presumir que a contagem de uma execução passada continua válida.
-`-Check` realiza avaliações curtas e deve terminar com `Check successful`; não inicia o racing.
-Configuração da campanha e retomada: [experimentos](EXPERIMENTOS.md).
+O gerador mantém uma única ficha de parâmetros em `docs/` e move as anteriores para
+`docs/historico/`; a ficha é derivada e não autoriza trocar parâmetros. O verificador confere
+contra o código os números declarados nos guias, no parágrafo de limitações do artigo e nos
+comentários dos cenários, além dos links locais dos guias e READMEs ativos. Os testes ITC
+exigem `g++` no PATH; os de CPLEX são pulados sem a extensão. A auditoria com irace exige
+`Rscript` e irace 4.4.3 e é pulada quando indisponíveis. Skips aparecem no resumo e não
+validam essas integrações. Para conferir o target antes da sintonia, seguir o
+[teste curto do irace](EXPERIMENTOS.md#teste-curto-do-irace).
 
-O workflow está em `.github/workflows/windows.yml`; sua existência não comprova execução no GitHub.
-A validação integral da reorganização registrou 654 testes aprovados, sem falhas ou
-skips, além da igualdade da Toy e de quatro controles reais. Esse resultado é histórico;
-não substitui a execução da suíte após uma alteração. Evidências e limites:
-[migração UFES](MIGRACAO_UFES.md).
+A CI roda os três grupos em jobs separados em todo push
+e pull request, com Python 3.11.9 e `PYTHONHASHSEED=0`; confere os caminhos dos
+scripts, instâncias e locks antes de executar. O job de integração instala g++ e
+a extensão CPLEX. O job de regressão também executa construção e ALNS Toy, com
+a inicial salva indicada explicitamente. Logs/XML e saídas Toy são anexados a
+cada execução da CI a partir dos slots atuais de `outputs/ufes/`.
+O workflow existir não comprova uma execução aprovada no GitHub.
+
+Critérios de classificação dos testes, fixtures e auxiliares:
+[organização dos testes](../tests/README.md).
+
+## Qualidade do código
+
+As ferramentas usam Python 3.11 e as versões já fixadas no lock. Executar antes de enviar:
+
+```powershell
+.\.venv\Scripts\python.exe -m ruff check timetable scripts tests tuning/irace
+.\.venv\Scripts\python.exe -m mypy --follow-imports=skip `
+    timetable/experiments/contratos.py timetable/experiments/persistencia.py `
+    timetable/experiments/colecao.py timetable/experiments/runner.py `
+    timetable/experiments/config_io.py timetable/experiments/brkga.py `
+    timetable/experiments/cplex.py timetable/experiments/itc.py timetable/utils/config_snapshot.py
+```
+
+O job `qualidade` da CI executa esses mesmos comandos. A checagem de tipos cobre os
+contratos e seus produtores; `--follow-imports=skip` delimita esse escopo, sem declarar
+o restante do projeto integralmente tipado. Black, Ruff e mypy estão alinhados ao Python 3.11;
+o gate de lint é o Ruff, sem acrescentar outro formatador obrigatório.
+
+Há 24 ocorrências históricas de lint em 18 arquivos protegidos pela assinatura do modelo
+UFES. As exceções estão enumeradas por arquivo e regra no `pyproject.toml`, sem ignorar
+pastas inteiras. `tests/test_qualidade.py` exige a assinatura congelada enquanto essas
+exceções existirem: quando o modelo e as iniciais forem renovados, corrigir esses arquivos
+e retirar suas exceções. Nos scripts, `noqa: E402` documenta imports que precisam ocorrer
+depois de selecionar a raiz de execução. Os demais apontamentos dos diretórios ativos
+foram corrigidos; não aplicar `ruff --fix` indiscriminadamente aos arquivos congelados.

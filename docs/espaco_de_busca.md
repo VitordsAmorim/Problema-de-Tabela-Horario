@@ -4,8 +4,6 @@
 > Dos 51 parâmetros
 > que o solver aceita em `PARAMETROS_ALNS`, **10 são sintonizados**.
 > O cenário `alns_proposto` preserva seus nove parâmetros históricos.
-> A descrição anterior pode ser consultada no histórico Git, no antigo caminho
-> `legacy/irace_antes_20260910/docs/espaco_de_busca.md`.
 
 ## 1. O que o irace sintoniza: 10 parâmetros
 
@@ -39,12 +37,9 @@ e a trajetória, não apenas a FO, identificam a referência.
 
 ## 3. Orçamento: 3 parâmetros
 
-> **Decisão operacional posterior:** usar **740** no computador atual e reservar
-> `alns_reativo_1480` para uma máquina mais potente. No cenário ativo
-> `alns_reativo_740_4inst`, B volta a 80–140; as derivações abaixo para I=740 se aplicam.
-> O treino e o racing foram atualizados para quatro instâncias: ver [EXPERIMENTOS.md](EXPERIMENTOS.md).
-> O cenário futuro mantém I=1480 e B=80–290. A comparação que motivou o horizonte maior
-> permanece em [decisao_horizonte_20260918.md](decisao_horizonte_20260918.md).
+> Horizonte operacional de 740 iterações, por custo. `alns_reativo_1480` (I=1480,
+> B de 80 a 290) fica para uso futuro; evidência e decisão em
+> [experimentos](EXPERIMENTOS.md#decisões-em-aberto).
 
 I=740; teto de segurança=2400 s; `max_iters_sem_melhoria=741`, desativado.
 O launcher sem `-Iters` lê 740 do protocolo novo; o cenário antigo mantém 200.
@@ -66,14 +61,10 @@ médias: as probabilidades adaptadas deixam de ser uniformes.
 
 ## 5. Piloto e referências
 
-12 configurações = referência mais 11 sorteadas; 5 sementes novas; 2 instâncias
-de treino (ALG_20232 e VIX_20232): 120 avaliações a 740 iterações.
-As iniciais são carregadas e copiadas, nunca reconstruídas implicitamente.
-Código, parâmetros, pesos, entradas, iniciais e plano ficam congelados e têm hash.
-O piloto usa Python 3.11.9 e PYTHONHASHSEED=0, e exclui o conjunto de teste.
-O piloto `piloto_atual` de 13/09 completou esse plano antes da reorganização.
-Esse registro não atesta a análise ou a execução de um novo piloto.
-[Comandos e separação dos protocolos](EXPERIMENTOS.md).
+Plano, sementes e comandos do piloto estão em
+[experimentos](EXPERIMENTOS.md#piloto-de-parâmetros). As iniciais são carregadas,
+nunca reconstruídas; código, parâmetros, pesos, entradas, iniciais e plano ficam
+congelados e com hash, e o conjunto de teste é excluído.
 
 ## 6. Contagem para rastreabilidade
 
@@ -95,7 +86,8 @@ não à afirmação de que todos esses nomes seriam incapazes de alterar outro m
 
 As contas abaixo usam as iniciais científicas: VIX_20232 tem 65 aulas, 48 removíveis e FO 565;
 ALG_20232 tem 94 aulas removíveis e FO 1685. Semente de construção 42 e pesos operacionais
-do modelo `periodos_vagos`. Os cálculos justificam escolhas de projeto; propostas de
+do modelo `periodos_vagos`. ALG_20241 (FO 400) e VIX_20241 (FO 285), que entraram no
+treino depois, não estão nessas contas. Os cálculos justificam escolhas de projeto; propostas de
 sensibilidade abaixo não são mudanças aprovadas nem prova de que os limites sejam ótimos.
 
 ## 7. Fundamentação da destruição
@@ -236,8 +228,7 @@ exclusão de B por orçamento curto não é impedimento matemático para I=740.
 
 ## 10. Literatura e limites das justificativas
 
-As referências desta seção foram conferidas no parecer de 10/09/2026 e preservadas
-nesta consolidação; não representam uma nova revisão bibliográfica em 12/09.
+Referências conferidas em 10/09/2026.
 
 **Kiefer, Hartl e Schnell (2017), Annals of Operations Research 252, 255–282.**
 No PDF local, páginas 271–272, seção 4.2 e Tabela 3: piora inicial 4%,

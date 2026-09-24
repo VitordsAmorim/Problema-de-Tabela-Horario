@@ -14,7 +14,7 @@ Não presumir sincronização integral de um PDF antigo com o código atual. Ao 
 conferir os contratos de fixações, períodos vagos, pontuação transitória, pedido de destruição
 por fração e atualização por segmento. Resultados históricos devem manter sua procedência.
 Esta consolidação documental não alterou os fontes LaTeX nem recompilou os PDFs.
-As [ressalvas de 15/09](../../docs/RESSALVAS_PSEUDOCODIGO_ARTIGO.md) registram
+As [ressalvas de 15/09](../../docs/MODELO_E_ALGORITMO.md#texto-acadêmico) registram
 diferenças de aceitação, factibilidade e notação identificadas no pseudocódigo do artigo.
 
 ## Compilação

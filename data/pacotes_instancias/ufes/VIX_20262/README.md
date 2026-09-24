@@ -45,5 +45,5 @@ Links, nomes locais, tamanhos e hashes constam em `manifesto_fontes.json`.
 
 O pacote permanece fora da campanha vigente até as confirmações institucionais.
 Detalhes, perfis sintéticos e comparação com ALNS estão no
-[guia de dados](../../../../docs/DADOS_E_REFERENCIAS.md).
+[guia de dados](../../README.md).
 Consultar também o [índice dos pacotes](../../README.md).

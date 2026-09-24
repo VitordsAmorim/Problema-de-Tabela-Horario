@@ -5,13 +5,45 @@ relevantes para a dissertação (PPGI/UFES).
 
 As entradas preservam o estado de cada data, inclusive caminhos removidos, regras
 substituídas e medições antigas. Para executar o projeto atual, usar o
-[README](README.md) e o [índice de guias](docs/README.md).
+[README](README.md), seção [Guias](README.md#guias).
 
 > **Convenção:** cada entrada registra o *porquê* da decisão, não apenas
 > o *o quê*. Isso distingue este arquivo do git log e o torna material
 > direto para a escrita da dissertação.
 
 ---
+
+## 23/09/2026 — Separação das responsabilidades do ALNS UFES
+
+Para reduzir o acoplamento da busca, `alns_search` passou de 60 para seis argumentos
+e de 1.001 para 38 linhas; `algoritmo.py`, de 2.404 para 286 linhas. `ParametrosALNS`
+agrupa a configuração imutável por responsabilidade. Preparação, estado, catálogo,
+reparação, acompanhamento e resultado têm módulos próprios. O adaptador mantém as
+51 chaves planas usadas pela CLI, irace, TOMLs e registros; os defaults da API direta
+e os defaults operacionais permanecem distintos e preservados. Campos R&P históricos
+continuam registráveis, sem ativar modos de seleção recusados pela produção.
+
+O controle congelado Toy reproduziu a mesma solução, trajetória, seis componentes,
+factibilidade e sequência dos 46.098 sorteios primitivos, incluindo estado final do RNG:
+740 iterações, FO 40 → 35. Nove cenários adicionais foram capturados antes da extração,
+com hash do fonte anterior, abrangendo opções adaptativas, portfólio restrito, inicial
+parcial, orçamento, métricas e callbacks. Um relógio artificial protege a ordem das
+medições e a parada por tempo. Os controles anteriores e as assinaturas do modelo
+não foram modificados para acomodar a refatoração.
+
+Na CLI corrente, sementes 42 e orçamento integral de 740 iterações reproduziram
+FO 40 → 25, com solução admissível e cerca de 2,34 s no ALNS. Apenas
+`estabilidade_horario` teve custo diferente de zero nos dois controles; as demais
+cinco parcelas permaneceram zeradas. O controle congelado usa `razao_declinio=0.0476`;
+a CLI usa `None`, taxa 0,97 e piso 0,05. Tempos observados não são comparação de
+desempenho; orçamento por tempo de parede continua sujeito à variação de execução.
+
+Validação: suíte completa com 1.075 aprovações, sem falhas ou skips (489,91 s);
+16 verificações direcionadas passaram novamente após os ajustes finais de tipagem.
+Ruff passou nos módulos refatorados; mypy aprovou os seis módulos de configuração,
+estado, preparação, acompanhamento, algoritmo e adaptador, além da compatibilidade
+com `ContextoPipeline`. A conferência documental e o gerador de planilha de parâmetros
+também passaram. Esta é uma validação de checkout, não uma nova campanha científica.
 
 ## 17/09/2026 — Estrutura UFES validada e documentação consolidada
 
