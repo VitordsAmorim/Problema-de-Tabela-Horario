@@ -1,5 +1,4 @@
 """Persistência concorrente e seleção das grades originais do racing."""
-import gzip
 import json
 import multiprocessing
 import os
@@ -10,8 +9,11 @@ from pathlib import Path
 
 import pytest
 
+from timetable.experiments.irace_colecao import itens, transacao
 from timetable.experiments.irace_resultados import (
+    carregar_parametros,
     compactar_avaliacoes,
+    listar_avaliacoes,
     registrar_avaliacao,
     resumir_avaliacoes,
     resumir_rodada,
@@ -33,7 +35,12 @@ def _registrar(args):
 
 
 def _melhor(pasta):
-    return next(iter(json.loads((pasta / "solucoes.json").read_bytes()).values()))
+    return _itens(pasta, "melhores")[0][1]
+
+
+def _itens(pasta, tipo):
+    with transacao(pasta) as db:
+        return list(itens(db, tipo))
 
 
 def test_melhor_exige_factivel_e_orcamento_completo(tmp_path):
@@ -45,17 +52,17 @@ def test_melhor_exige_factivel_e_orcamento_completo(tmp_path):
     assert resumo["avaliacoes"] == 3
     assert resumo["elegiveis"] == 1
     assert resumo["inelegiveis"] == 2
-    assert len((tmp_path / "configuracoes.jsonl").read_text().splitlines()) == 1
+    assert len(_itens(tmp_path, "configuracoes")) == 1
 
 
 def test_processos_concorrentes_preservam_tabela_e_desempate(tmp_path):
     args = [(str(tmp_path), seed, 35, True, True) for seed in range(12, 0, -1)]
     with multiprocessing.get_context("spawn").Pool(4) as pool:
         pool.map(_registrar, args)
-    linhas = [json.loads(s) for s in (tmp_path / "resultados.jsonl").read_text().splitlines()]
+    linhas = listar_avaliacoes(tmp_path)
     assert sorted(r["seed_alns"] for r in linhas) == list(range(1, 13))
     assert _melhor(tmp_path)["solucao"]["alocacoes"] == [[1]]
-    assert len([p for p in tmp_path.rglob("*") if p.is_file()]) == 4
+    assert [p.name for p in tmp_path.iterdir()] == ["colecao.sqlite3"]
 
 
 def test_retomada_consulta_melhores_e_contagens_de_todas_tentativas(tmp_path):
@@ -66,18 +73,18 @@ def test_retomada_consulta_melhores_e_contagens_de_todas_tentativas(tmp_path):
     assert resumo["avaliacoes"] == 2
     assert resumo["por_instancia"]["a" * 64]["avaliacoes"] == 2
     assert resumo["melhores"]["a" * 64]["fo"] == 20
-    assert resumo["melhores"]["a" * 64]["arquivo"] == "solucoes.json"
+    assert resumo["melhores"]["a" * 64]["arquivo"] == "colecao.sqlite3"
 
 
 def test_comprimir_confere_bytes_e_nao_muda_resultados(tmp_path):
     for seed in range(12):
         _registrar((tmp_path, seed, seed + 35, True, True))
     resumo = resumir_avaliacoes(tmp_path)
-    original = (tmp_path / "resultados.jsonl").read_bytes()
+    original = listar_avaliacoes(tmp_path)
     compactar_avaliacoes(tmp_path)
     assert not (tmp_path / "resultados.jsonl").exists()
-    assert gzip.decompress((tmp_path / "resultados.jsonl.gz").read_bytes()) == original
-    assert (tmp_path / "resultados.jsonl.gz").stat().st_size < len(original)
+    assert listar_avaliacoes(tmp_path) == original
+    assert _itens(tmp_path, "resumos")[0][1] == resumo
     assert resumir_avaliacoes(tmp_path) == resumo
     compactar_avaliacoes(tmp_path)
     with pytest.raises(ValueError, match="encerrada"):
@@ -127,8 +134,7 @@ def test_target_captura_nao_altera_custo_e_revalida_grade(tmp_path, monkeypatch,
     assert historico[-1]["objetivo"] == aval.objetivo
     assert historico[-1]["tempo_s"] <= melhor["registro"]["tempo_s"]
     compactar_avaliacoes(rodada)
-    with gzip.open(rodada / "resultados.jsonl.gz", "rt", encoding="utf-8") as arquivo:
-        assert json.loads(arquivo.readline())["historico_fo"] == historico
+    assert listar_avaliacoes(rodada)[0]["historico_fo"] == historico
 
     # A exportação original deve funcionar mesmo se toda chamada de busca falhar.
     from timetable.experiments.artefatos import sha256_arquivo
@@ -152,17 +158,18 @@ def test_target_captura_nao_altera_custo_e_revalida_grade(tmp_path, monkeypatch,
     (campanha / "manifesto.json").write_text(json.dumps({
         "ambiente": {"python": "3.11.9", "pythonhashseed": "0"},
     }), encoding="utf-8")
-    path_original = campanha / "rodada_01/solucoes.json"
-    with gzip.open(rodada / "configuracoes.jsonl.gz", "rt", encoding="utf-8") as arquivo:
-        config = json.loads(arquivo.readline())
+    path_original = campanha / "rodada_01/colecao.sqlite3"
+    params = carregar_parametros(rodada, melhor["registro"]["configuracao_sha256"])
+    item = next(iter(resumir_avaliacoes(rodada)["melhores"].values()))
     tarefa = {
         "campanha": str(campanha),
         "selecao": {"rodada": 1, "configuration": 1, "instance": 1,
                     "seed": 42, "instancia": instancia.name, "cost": aval.objetivo,
                     "parametros": {}},
-        "original": {"arquivo": str(path_original), "sha256": sha256_arquivo(path_original),
+        "original": {"arquivo": str(path_original), "sha256": item["sha256"],
+                     "formato": "sqlite",
                      "chave": sha256_arquivo(instancia),
-                     "parametros": config["parametros"]},
+                     "parametros": params},
         "instancia": "data/instances/ufes/toy_UFES.ctt",
         "pesos": "config/ufes/pesos_soft.toml", "cache": str(tmp_path / "cache.json"),
     }

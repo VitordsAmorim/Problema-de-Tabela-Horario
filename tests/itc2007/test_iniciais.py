@@ -55,7 +55,7 @@ def test_cli_independente_e_deposito_resolvido_apos_encerrar(repositorio, preser
     assert proc.returncode == 0, proc.stdout + proc.stderr
     base = repositorio / "outputs/itc/iniciais"
     pasta = (base / "completas/construcao/itc_exemplo" if preservar
-             else base / "testes/sanidade/atual")
+             else repositorio / ".tmp/testes/itc/iniciais/sanidade/atual")
     m = json.loads((pasta / "manifesto.json").read_bytes())
     ref = m["iniciais"]["comp01"]
     deposito = (repositorio if preservar else pasta) / ref["deposito"]

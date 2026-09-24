@@ -27,8 +27,8 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
         *(['--excel'] if problema == 'ufes' else []),
         *(['--preservar', 'brkga_basico'] if preservar else []))
     assert ref.read_bytes() == original
-    base = repositorio / f'outputs/{problema}/brkga' / (
-        'completas/pilotos/brkga_basico' if preservar else 'testes/sanidade/atual')
+    base = repositorio / (f'outputs/{problema}/brkga/completas/pilotos/brkga_basico'
+                          if preservar else f'.tmp/testes/{problema}/brkga/sanidade/atual')
     monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
     paths = listar_registros(base)
     assert len(paths) == 1 and not paths[0].exists()

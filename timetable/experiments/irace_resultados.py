@@ -1,19 +1,19 @@
 """Registros compactos do racing e melhores grades da execução original.
 
-O lock do sistema operacional é liberado quando um worker morre. Os resultados
-de todas as avaliações ficam em uma tabela JSONL; apenas o campeão elegível de
-cada instância conserva a grade e a explicação completa das penalizações.
+SQLite confirma avaliação e campeão na mesma transação. Apenas o campeão elegível
+de cada instância conserva a grade e a explicação completa das penalizações.
+JSONL e grades legadas continuam legíveis sem conversão.
 """
 from __future__ import annotations
 
 import gzip
 import hashlib
 import json
-import os
-import time
-from contextlib import contextmanager
+import uuid
 from pathlib import Path
-from typing import Iterator
+
+from . import irace_colecao as banco
+from .legado.irace import linhas as _linhas
 
 
 def _json(dados: dict) -> bytes:
@@ -21,66 +21,10 @@ def _json(dados: dict) -> bytes:
                       separators=(",", ":"), allow_nan=False).encode("utf-8")
 
 
-@contextmanager
-def _trava(pasta: Path, timeout: float = 60) -> Iterator[None]:
-    """Exclusão mútua entre processos, sem lock órfão após interrupção."""
-    with (pasta / "resultados.lock").open("a+b") as arquivo:
-        if arquivo.tell() == 0:
-            arquivo.write(b"0")
-            arquivo.flush()
-        limite = time.monotonic() + timeout
-        while True:
-            arquivo.seek(0)
-            try:
-                if os.name == "nt":
-                    import msvcrt
-                    msvcrt.locking(arquivo.fileno(), msvcrt.LK_NBLCK, 1)
-                else:
-                    import fcntl
-                    fcntl.flock(arquivo.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-                break
-            except OSError as exc:
-                if time.monotonic() >= limite:
-                    raise TimeoutError("Não foi possível gravar os resultados do irace.") from exc
-                time.sleep(0.05)
-        try:
-            yield
-        finally:
-            arquivo.seek(0)
-            if os.name == "nt":
-                msvcrt.locking(arquivo.fileno(), msvcrt.LK_UNLCK, 1)
-            else:
-                fcntl.flock(arquivo.fileno(), fcntl.LOCK_UN)
-
-
-def _linhas(path: Path) -> Iterator[dict]:
-    comprimido = path.with_suffix(path.suffix + ".gz")
-    if path.exists() and comprimido.exists():
-        if gzip.decompress(comprimido.read_bytes()) != path.read_bytes():
-            raise ValueError("Tabela irace divergente entre versão original e comprimida.")
-    if not path.exists() and comprimido.exists():
-        with gzip.open(comprimido, "rt", encoding="utf-8") as arquivo:
-            for linha in arquivo:
-                if linha.strip():
-                    yield json.loads(linha)
-        return
-    if path.exists():
-        with path.open(encoding="utf-8") as arquivo:
-            for linha in arquivo:
-                if linha.strip():
-                    yield json.loads(linha)
-
-
-def _adicionar(path: Path, dados: dict) -> None:
-    with path.open("ab") as arquivo:
-        arquivo.write(_json(dados) + b"\n")
-        arquivo.flush()
-
-
 def _ordem(registro: dict) -> tuple:
     # Mesmo desempate do exportador do Rdata: configuração, seed, par instância/seed.
     return (registro["fo"], int(registro["config_id"]), registro["seed_alns"],
-            int(registro["instance_id"]), registro["configuracao_sha256"])
+            int(str(registro["instance_id"]).removesuffix("t")), registro["configuracao_sha256"])
 
 
 def registrar_avaliacao(pasta: Path, registro: dict, parametros: dict,
@@ -94,6 +38,7 @@ def registrar_avaliacao(pasta: Path, registro: dict, parametros: dict,
     pasta = Path(pasta)
     pasta.mkdir(parents=True, exist_ok=True)
     registro = dict(registro)
+    registro["fase"] = "teste" if str(registro["instance_id"]).endswith("t") else "treino"
     registro["configuracao_sha256"] = hashlib.sha256(_json(parametros)).hexdigest()
     if registro["fo"] != avaliacao["objetivo"]:
         raise ValueError("FO do resumo diverge da avaliação completa.")
@@ -106,64 +51,64 @@ def registrar_avaliacao(pasta: Path, registro: dict, parametros: dict,
     identidade = registro["instancia_sha256"]
     if len(identidade) != 64 or any(c not in "0123456789abcdef" for c in identidade):
         raise ValueError("SHA-256 da instância inválido no registro irace.")
-    destino = pasta / "solucoes.json"
-    with _trava(pasta):
-        if (pasta / "resultados.jsonl.gz").exists():
+    if any((pasta / nome).exists() for nome in (
+        "resultados.jsonl", "resultados.jsonl.gz", "configuracoes.jsonl",
+        "configuracoes.jsonl.gz", "solucoes.json", "melhores",
+    )):
+        raise ValueError("Tentativa legada preservada; uma retomada exige outra pasta.")
+    with banco.transacao(pasta, escrita=True) as db:
+        if db.execute("SELECT 1 FROM irace_itens WHERE tipo='controle' AND chave='encerrada'").fetchone():
             raise ValueError("Tentativa encerrada; uma retomada exige outra pasta.")
-        configuracoes = pasta / "configuracoes.jsonl"
-        if not any(r["sha256"] == registro["configuracao_sha256"]
-                   for r in _linhas(configuracoes)):
-            _adicionar(configuracoes, {"sha256": registro["configuracao_sha256"],
-                                       "parametros": parametros})
+        sha = registro["configuracao_sha256"]
+        try:
+            anterior_config = banco.ler_item(db, "configuracoes", sha)
+        except FileNotFoundError:
+            banco.gravar(db, "configuracoes", sha, parametros, exclusivo=True)
+        else:
+            if _json(anterior_config) != _json(parametros):
+                raise ValueError("Configuração original adulterada.")
+        try:
+            meta = banco.ler_item(db, "metadados", "rodada.json")
+        except FileNotFoundError:
+            meta = {}
+        registro.update(rodada=meta.get("rodada"), tentativa=meta.get("tentativa", 1))
         melhor = False
         if registro["elegivel"]:
-            solucoes = json.loads(destino.read_bytes()) if destino.exists() else {}
-            anterior = solucoes.get(identidade, {}).get("registro")
+            tabela = "melhores_teste" if registro["fase"] == "teste" else "melhores"
+            try:
+                anterior = banco.ler_item(db, tabela, identidade)["registro"]
+            except FileNotFoundError:
+                anterior = None
             melhor = anterior is None or _ordem(registro) < _ordem(anterior)
             if melhor:
-                temporario = destino.with_suffix(f".{os.getpid()}.tmp")
-                try:
-                    dados = {"versao": 1, "tipo": "melhor_irace_original",
-                             "registro": registro, "solucao": solucao,
-                             "avaliacao": avaliacao}
-                    solucoes[identidade] = dados
-                    temporario.write_bytes(_json(solucoes))
-                    os.replace(temporario, destino)
-                finally:
-                    temporario.unlink(missing_ok=True)
-        _adicionar(pasta / "resultados.jsonl", registro)
+                banco.gravar(db, tabela, identidade, {
+                    "versao": 1, "tipo": "melhor_irace_original", "registro": registro,
+                    "solucao": solucao, "avaliacao": avaliacao,
+                })
+        banco.gravar(db, "avaliacoes", uuid.uuid4().hex, registro, exclusivo=True)
     return melhor
 
 
 def compactar_avaliacoes(pasta: Path) -> None:
-    """Comprime as tabelas encerradas e confere os bytes antes de retirar o intermediário."""
+    """Sela SQLite; arquivos históricos são apenas lidos."""
     pasta = Path(pasta)
-    with _trava(pasta):
-        for nome in ("resultados.jsonl", "configuracoes.jsonl"):
-            origem = pasta / nome
-            destino = pasta / (nome + ".gz")
-            if not origem.exists():
-                continue
-            dados = origem.read_bytes()
-            if destino.exists():
-                if gzip.decompress(destino.read_bytes()) != dados:
-                    raise ValueError("Tabela comprimida diverge do intermediário original.")
-            else:
-                temporario = destino.with_suffix(f".{os.getpid()}.tmp")
-                try:
-                    temporario.write_bytes(gzip.compress(dados, mtime=0))
-                    if gzip.decompress(temporario.read_bytes()) != dados:
-                        raise ValueError("Falha ao conferir a compressão das avaliações.")
-                    os.replace(temporario, destino)
-                finally:
-                    temporario.unlink(missing_ok=True)
-            if origem.read_bytes() != dados:
-                raise ValueError("Tabela foi alterada durante o encerramento.")
-            origem.unlink()
+    if banco.tem_colecao(pasta):
+        with banco.transacao(pasta, escrita=True) as db:
+            banco.gravar(db, "resumos", "avaliacoes", banco.resumir(db))
+            banco.gravar(db, "controle", "encerrada", True)
+        return
+    # Acervo histórico permanece byte a byte; apenas confere a leitura.
+    resumir_avaliacoes(pasta)
 
 
 def carregar_parametros(pasta: Path, sha: str) -> dict:
     """Lê a configuração compartilhada e verifica sua identidade por conteúdo."""
+    if banco.tem_colecao(pasta):
+        with banco.transacao(pasta) as db:
+            params = banco.ler_item(db, "configuracoes", sha)
+        if hashlib.sha256(_json(params)).hexdigest() != sha:
+            raise ValueError("Configuração original adulterada.")
+        return params
     for registro in _linhas(Path(pasta) / "configuracoes.jsonl"):
         if registro["sha256"] == sha:
             params = registro["parametros"]
@@ -175,7 +120,10 @@ def carregar_parametros(pasta: Path, sha: str) -> dict:
 
 def resumir_avaliacoes(pasta: Path) -> dict:
     """Resume todas as avaliações persistidas, sem reconstruir buscas."""
-    resumo = {"avaliacoes": 0, "elegiveis": 0, "inelegiveis": 0,
+    if banco.tem_colecao(pasta):
+        with banco.transacao(pasta) as db:
+            return banco.resumir(db)
+    resumo: dict = {"avaliacoes": 0, "elegiveis": 0, "inelegiveis": 0,
               "por_instancia": {}, "melhores": {}}
     for registro in _linhas(Path(pasta) / "resultados.jsonl"):
         resumo["avaliacoes"] += 1
@@ -211,13 +159,22 @@ def resumir_avaliacoes(pasta: Path) -> dict:
     return resumo
 
 
+def listar_avaliacoes(pasta: Path) -> list[dict]:
+    if banco.tem_colecao(pasta):
+        with banco.transacao(pasta) as db:
+            return [valor for _, valor in banco.itens(db, "avaliacoes")]
+    return list(_linhas(Path(pasta) / "resultados.jsonl"))
+
+
 def resumir_rodada(base: Path) -> dict:
     """Inclui avaliações e campeões das tentativas anteriores de uma retomada."""
     base = Path(base)
-    total = {"avaliacoes": 0, "elegiveis": 0, "inelegiveis": 0,
+    total: dict = {"avaliacoes": 0, "elegiveis": 0, "inelegiveis": 0,
              "por_instancia": {}, "melhores": {}}
     for tentativa in [base, *sorted(base.glob("tentativa_*"))]:
         resumo = resumir_avaliacoes(tentativa)
+        if "avaliacoes_teste" in resumo:
+            total["avaliacoes_teste"] = total.get("avaliacoes_teste", 0) + resumo["avaliacoes_teste"]
         for campo in ("avaliacoes", "elegiveis", "inelegiveis"):
             total[campo] += resumo[campo]
         for sha, item in resumo["por_instancia"].items():

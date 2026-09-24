@@ -9,6 +9,7 @@ import stat
 import statistics
 import subprocess
 import sys
+import tempfile
 from collections import defaultdict
 from pathlib import Path, PurePosixPath
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -25,6 +26,10 @@ IGNORADOS = {"__pycache__", ".pytest_cache", "node_modules"}
 def ler(path):
     path = Path(path)
     if not path.exists():
+        from timetable.experiments.irace_colecao import METADADOS, ler_metadado, tem_colecao
+
+        if path.name in METADADOS and tem_colecao(path.parent):
+            return ler_metadado(path)
         if path.name == "melhor.json":
             from timetable.experiments.iniciais import resolver_inicial
             path = resolver_inicial(path)
@@ -279,9 +284,14 @@ def conferir_pacote(path):
 
 
 def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
-                   interrompida=None, rscript="Rscript"):
+                   interrompida=None, rscript="Rscript", historica=None,
+                   processos_conferidos=False):
     """Fecha em ZIP; retorna (pacote, None), sem publicar um resumo externo."""
     raiz = Path(raiz).resolve()
+    if historica is not None and interrompida is not None:
+        raise ValueError("Escolha fechamento científico ou preservação histórica.")
+    if historica is not None and (not historica.strip() or not processos_conferidos):
+        raise ValueError("Acervo histórico exige motivo e --processos-conferidos.")
     original = Path(campanha)
     original = original if original.is_absolute() else raiz / original
     resolvido = caminho_output(original, raiz=raiz)
@@ -311,11 +321,18 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
             raise ValueError("A campanha mudou depois do fechamento.")
     else:
         antes = inventario(pasta)
+        if {"fechamento.json", "_acervo/resumo.csv"}.intersection(antes):
+            raise ValueError("Campanha contém nomes reservados do pacote; não sobrescrever.")
         adicional = (pasta / "plano.json").exists() or (
             (pasta / "manifesto.json").exists()
             and ler(pasta / "manifesto.json").get("tipo") == "campanha_irace")
         extras = {}
-        if adicional:
+        if historica is not None:
+            from timetable.experiments.fechamento_historico import descrever_historico
+
+            extras, resumo = descrever_historico(
+                pasta, historica, processos_conferidos=processos_conferidos)
+        elif adicional:
             from timetable.experiments.fechamento_adicional import validar_adicional
             extras, resumo = validar_adicional(pasta, interrompida, rscript)
         else:
@@ -327,11 +344,13 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
             raise ValueError("Campanha mudou durante a validação.")
         # fontes.zip já contém a árvore fontes/: não empacotá-la duas vezes.
         selecionados = {n: h for n, h in antes.items()
-                        if not ((pasta / "fontes.zip").exists() and n.startswith("fontes/"))}
+                        if historica is not None
+                        or not ((pasta / "fontes.zip").exists() and n.startswith("fontes/"))}
         # Permite recuperar o resumo sem extrair coleções v2 e seus objetos comuns.
         selecionados["_acervo/resumo.csv"] = digest(resumo)
-        meta = {"versao": 2 if adicional else 1, "origem": str(pasta),
-                "rodadas": extras.get("rodadas", 0) if adicional else len(rodadas),
+        meta = {"versao": 2 if adicional or historica is not None else 1, "origem": str(pasta),
+                "rodadas": extras.get("rodadas", 0) if adicional or historica is not None
+                else len(rodadas),
                 "reavaliacao": "antes/depois com fontes congelados",
                 "originais": antes, "arquivos": selecionados,
                 "resumo_sha256": digest(resumo), **extras}
@@ -354,6 +373,10 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
             raise FileExistsError(pacote)
         temporario.rename(pacote)
     if mover_originais and pasta.exists():
+        from timetable.experiments.acervo import restaurar
+        from timetable.experiments.fechamento_historico import conferir_inatividade
+
+        conferir_inatividade(pasta, processos_conferidos=processos_conferidos)
         if quarentena.exists():
             raise FileExistsError(f"Quarentena já existe: {quarentena}")
         # Verificação explícita dos alvos absolutos antes de mover diretório no Windows.
@@ -362,6 +385,11 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
             raise ValueError("Destino da movimentação fora da área permitida.")
         if inventario(pasta) != meta["originais"]:
             raise ValueError("Campanha mudou; originais não serão movidos.")
+        with tempfile.TemporaryDirectory(prefix="timetable-restauracao-") as temporario:
+            restaurar(pacote, Path(temporario) / "campanha")
+        if inventario(pasta) != meta["originais"]:
+            raise ValueError("Campanha mudou durante a restauração; originais preservados.")
+        conferir_inatividade(pasta, processos_conferidos=processos_conferidos)
         quarentena.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(str(pasta), str(quarentena))
     return pacote, None

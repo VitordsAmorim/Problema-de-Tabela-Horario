@@ -165,6 +165,15 @@ def instancia_salva(registro: dict) -> Path:
     for p in candidatos:
         if p.is_file() and sha256_bytes(p.read_bytes()) == registro['instancia_sha256']:
             return p
+    if registro.get('problema', 'ufes') == 'ufes':
+        from .entradas import resolver_instancia_ufes
+
+        try:
+            return resolver_instancia_ufes(
+                registro['instancia'], registro['instancia_sha256'], raiz=raiz_dados(),
+            )
+        except ValueError:
+            pass  # A revisão Git declarada ainda pode conter a entrada exata.
     codigo = registro['configuracao']['codigo']
     if codigo.get('tipo') == 'revisao_git' and relativo:
         from .revisoes import materializar

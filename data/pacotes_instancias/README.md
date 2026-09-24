@@ -11,7 +11,7 @@ Uma falha do construtivo não prova inviabilidade da instância.
 | ALG_20232, ALG_20241, VIX_20232, VIX_20241 | Treino do cenário vigente | Congeladas nos bytes usados pelas campanhas; não sobrescrever |
 | toy_UFES | Controle funcional e regressão | Congelada |
 | ALG_20261 | Fora da campanha | Aguarda as confirmações abaixo |
-| ALG_20262 | Fora da campanha | Procedência não documentada aqui; mudou em 18/09 durante a preparação de um piloto (motivo em `outputs/ufes/alns/parciais/sintonia/piloto_irace_1480_4inst_20260918*/estado.json`) |
+| ALG_20262 | Fora da campanha | Procedência não documentada aqui; mudou em 18/09 durante a preparação de um piloto (motivo no `estado.json` de `outputs/arquivo/piloto_irace_1480_4inst_20260918*.zip`) |
 | VIX_20251 | Fora da campanha | Preliminar: dez ofertas HID/DEA e EPR imputadas (`dados_derivados/diagnostico_fontes_20251.json`); perfis sintéticos `EC_1A/B`, `EC_2A/B`, `EC_4A/B`, `EC_6A/B` |
 | VIX_20252 | Fora da campanha | Preliminar, sem imputação; `ELE16013` T02 conciliada como `INF16013` T02; perfis `CC_3A/B`, `EC_3A/B`, `EC_5A/B`, `EC_7A/B` |
 | VIX_20261 | Fora da campanha | Preliminar; divergências conciliadas em `dados_derivados/diagnostico_fontes_20261.json`; perfis `EC_4A/B`, `EC_6A/B` |
@@ -63,10 +63,6 @@ VIX_AAAAS/
 └── dados_derivados/
 ```
 
-`referencia_ufes.csv` representa a grade institucional projetada em aulas
-atômicas do modelo. Ela é usada para validação e comparação com o solver; não é
-uma solução produzida pelo ALNS.
-
 `referencia_ufes.csv` é a grade institucional projetada em aulas atômicas do modelo, usada para
 validação e comparação; não é solução do ALNS. Os manifestos preservam os caminhos da
 preparação original.
@@ -102,16 +98,15 @@ eventos distintos.
 ### Sala e laboratório
 
 Quando a célula da matriz diz explicitamente `Sala ... / Lab...`, todas as aulas
-da turma são do tipo `L`. Não há mais desdobramento em componentes `_S` e `_L`.
+da turma são do tipo `L`, sem desdobrar componentes `_S` e `_L`.
 
 Exemplo: `INF16190` produz somente `PIC1_T01`, com dois encontros semanais,
 40 alunos, o mesmo professor e tipo `L`. A regra foi aplicada a todas as células
 com essa indicação explícita, sem inferir laboratório apenas pela natureza
 aparente de outras disciplinas.
 
-`LabGrad1` e `LabGrad4` tiveram a capacidade atualizada de 44 para 45 por
-decisão do autor. Com isso, `REDES_T01_02` e `SO_T01_02`, ambos com 45
-alunos após a soma das quotas de CC e EC, passaram a possuir recurso admissível.
+`LabGrad1` e `LabGrad4` têm capacidade 45 por decisão do autor, o que dá recurso
+admissível a `REDES_T01_02` e `SO_T01_02` (45 alunos após somar as quotas de CC e EC).
 
 `FIS13737` foi marcado como laboratório porque a própria oferta é Laboratório
 de Física. Para os casos especiais:
@@ -127,15 +122,15 @@ de Física. Para os casos especiais:
 Aulas externas ocupam todos os blocos de 2h que interceptam o intervalo real.
 Assim, por exemplo:
 
-- `HID15930`, 14h–17h, ocupa 13h–15h e 15h–17h;
-- `HID16196`, 09h–12h, ocupa 09h–11h e 11h–13h.
+- `HID15930`, 14h-17h, ocupa 13h-15h e 15h-17h;
+- `HID16196`, 09h-12h, ocupa 09h-11h e 11h-13h.
 
 Isso é conservador: pode bloquear até uma hora adicional, mas evita alterar o
 código para uma malha de 1h.
 
-Permanece a decisão anterior para encontros internos de 08h–12h de
-`INF16159` turmas 02/03 e `INF17421` turma 01: são deslocados para 09h–13h,
-preservando dois blocos, em vez de ocupar três blocos por interseção.
+Exceção: encontros internos de 08h-12h de `INF16159` turmas 02/03 e `INF17421`
+turma 01 são deslocados para 09h-13h, preservando dois blocos, em vez de ocupar três
+blocos por interseção.
 
 ### `EPR07923`
 
@@ -144,7 +139,7 @@ Por decisão do autor, `EPR07923`, turma 06.1, é mantida como optativa oferecid
 
 - 40 ofertadas;
 - professora Rita de Cassia Feroni;
-- Seg/Qua 07h–09h;
+- Seg/Qua 07h-09h;
 - horário e professora fixos por ser oferta externa.
 
 A divergência permanece registrada: o relatório de Produção associa esse
@@ -211,7 +206,7 @@ compatível, falha e não executa busca.
 .\.venv\Scripts\python.exe scripts/analises/avaliar_referencia_ufes.py `
     data/instances/ufes/VIX_20262.txt `
     data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv `
-    --resultado-alns outputs/ufes/alns/testes/sanidade/atual/resultados/VIX_20262/ultimo.json
+    --resultado-alns .tmp/testes/ufes/alns/sanidade/atual/resultados/VIX_20262/ultimo.json
 ```
 
 Ajustar `--resultado-alns` ao registro que se quer comparar; omitido, o script procura um

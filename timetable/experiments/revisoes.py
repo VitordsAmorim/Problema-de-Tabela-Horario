@@ -14,6 +14,7 @@ import tempfile
 from pathlib import Path
 
 CAMINHOS = ("timetable", "scripts", "tuning/irace", "config", "data/instances",
+            "data/instances_historicas",
             "requirements-lock.txt", "pyproject.toml")
 
 
@@ -47,7 +48,8 @@ def materializar(raiz: Path, codigo: dict) -> Path:
     identidade = hashlib.sha256(str(Path(raiz).resolve()).encode()).hexdigest()[:20]
     base = Path(tempfile.gettempdir()) / "timetable-revisoes" / identidade
     destino = base / commit
-    dados = _git(raiz, "archive", "--format=tar", commit, "--", *CAMINHOS)
+    escopo = codigo.get("escopo", tuple(p for p in CAMINHOS if p != "data/instances_historicas"))
+    dados = _git(raiz, "archive", "--format=tar", commit, "--", *escopo)
     with tarfile.open(fileobj=io.BytesIO(dados)) as pacote:
         membros = [m for m in pacote.getmembers() if not m.isdir()]
         esperados = {}
@@ -56,7 +58,10 @@ def materializar(raiz: Path, codigo: dict) -> Path:
             path = destino / membro.name
             if not membro.isfile() or not path.resolve().is_relative_to(destino.resolve()):
                 raise ValueError("Entrada não regular no código commitado")
-            conteudos[membro.name] = pacote.extractfile(membro).read()
+            arquivo = pacote.extractfile(membro)
+            if arquivo is None:
+                raise ValueError("Conteúdo regular ausente no código commitado")
+            conteudos[membro.name] = arquivo.read()
             esperados[membro.name] = hashlib.sha256(conteudos[membro.name]).hexdigest()
     if destino.exists():
         for nome, sha in esperados.items():

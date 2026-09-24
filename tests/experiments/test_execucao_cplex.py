@@ -48,8 +48,8 @@ def test_cli_resolve_e_exporta_colecao(repositorio, preservar, monkeypatch, tmp_
             subprocess.run(['git', *args], cwd=repositorio, check=True, capture_output=True)
     cli(repositorio, '--metodo', 'cplex', p, '--tempo-max-s', 3,
         *(['--preservar', 'cplex_micro'] if preservar else []))
-    base = repositorio / 'outputs/ufes/cplex' / (
-        'completas/avaliacao_final/cplex_micro' if preservar else 'testes/sanidade/atual')
+    base = repositorio / ('outputs/ufes/cplex/completas/avaliacao_final/cplex_micro'
+                          if preservar else '.tmp/testes/ufes/cplex/sanidade/atual')
     monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
     paths = listar_registros(base)
     assert len(paths) == 1 and not paths[0].exists()
@@ -80,7 +80,7 @@ def test_cli_resolve_e_exporta_colecao(repositorio, preservar, monkeypatch, tmp_
         assert rejeitado.returncode != 0 and 'próprio slot' in rejeitado.stderr
         assert colecao.read_bytes() == original
         cli(repositorio, '--metodo', 'brkga', p, '--populacao', 3, '--geracoes', 0)
-        warm = listar_registros(repositorio / 'outputs/ufes/brkga/testes/sanidade/atual')[0]
+        warm = listar_registros(repositorio / '.tmp/testes/ufes/brkga/sanidade/atual')[0]
         cli(repositorio, '--metodo', 'cplex', p, '--inicio-mip', warm, '--tempo-max-s', 3)
         r = ler_registro(listar_registros(base)[0], detalhar=True)
         assert r['entrada']['inicio_mip']['metodo'] == 'brkga'
@@ -95,7 +95,7 @@ def test_montagem_toy_e_limite_licenca_sem_falsa_inviabilidade(repositorio, monk
     cli(repositorio, '--metodo', 'cplex', entrada, '--referencia-fixas', ref,
         '--montar-apenas', '--inicio-mip', ref, '--diagnostico')
     monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
-    base = repositorio / 'outputs/ufes/cplex/testes/diagnostico/atual'
+    base = repositorio / '.tmp/testes/ufes/cplex/diagnostico/atual'
     r = ler_registro(listar_registros(base)[0], detalhar=True)
     assert r['status'] == 'modelo_montado' and r['depois'] is None
     assert r['cplex']['tamanho']['restricoes'] > 1000
@@ -104,7 +104,7 @@ def test_montagem_toy_e_limite_licenca_sem_falsa_inviabilidade(repositorio, monk
     assert (base / 'diagnostico/modelo.mps').is_file()
     proc = cli(repositorio, '--metodo', 'cplex', entrada, '--referencia-fixas', ref,
                '--tempo-max-s', 1, ok=False)
-    base = repositorio / 'outputs/ufes/cplex/testes/sanidade'
+    base = repositorio / '.tmp/testes/ufes/cplex/sanidade'
     paths = listar_registros(base)
     assert len(paths) == 1
     r = ler_registro(paths[0])

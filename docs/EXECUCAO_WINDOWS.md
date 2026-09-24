@@ -117,7 +117,7 @@ if ($LASTEXITCODE -ne 0) { throw "Falha na construção." }
 # ALNS com origem explícita da inicial:
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
     --etapa alns --seed 42 --seed-construcao 42 --iters 740 --tempo-max-s 2400 `
-    --solucao-inicial outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json --excel
+    --solucao-inicial .tmp/testes/ufes/iniciais/sanidade/atual/iniciais/toy_UFES/melhor.json --excel
 if ($LASTEXITCODE -ne 0) { throw "Falha no ALNS ou na exportação." }
 ```
 
@@ -242,10 +242,9 @@ contratos e seus produtores; `--follow-imports=skip` delimita esse escopo, sem d
 o restante do projeto integralmente tipado. Black, Ruff e mypy estão alinhados ao Python 3.11;
 o gate de lint é o Ruff, sem acrescentar outro formatador obrigatório.
 
-Há 24 ocorrências históricas de lint em 18 arquivos protegidos pela assinatura do modelo
-UFES. As exceções estão enumeradas por arquivo e regra no `pyproject.toml`, sem ignorar
-pastas inteiras. `tests/test_qualidade.py` exige a assinatura congelada enquanto essas
+Os 18 arquivos protegidos pela assinatura do modelo UFES têm exceções de lint enumeradas
+por arquivo e regra no `pyproject.toml`, sem ignorar pastas inteiras. `tests/test_qualidade.py` exige a assinatura congelada enquanto essas
 exceções existirem: quando o modelo e as iniciais forem renovados, corrigir esses arquivos
 e retirar suas exceções. Nos scripts, `noqa: E402` documenta imports que precisam ocorrer
-depois de selecionar a raiz de execução. Os demais apontamentos dos diretórios ativos
-foram corrigidos; não aplicar `ruff --fix` indiscriminadamente aos arquivos congelados.
+depois de selecionar a raiz de execução. Fora disso não há exceções de lint; não aplicar
+`ruff --fix` indiscriminadamente aos arquivos congelados.

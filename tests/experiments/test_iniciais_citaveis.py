@@ -119,35 +119,40 @@ def test_rodadas_irace_reutilizam_conjunto_sem_regravar(tmp_path):
 
 
 @pytest.mark.parametrize('path,ignorado', [
+    ('outputs/arquivo/irace_final_vix_01.zip', False),
+    ('outputs/arquivo/apoio_tmp.zip', False),
+    ('outputs/arquivo/outra.zip', True),
+    ('tmp/backup_instancias_20260918/toy_UFES.ctt', True),
+    ('to_delete/temporarios/tmp/exemplo.txt', True),
     ('outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/manifesto.json', False),
     ('outputs/ufes/iniciais/outro_conjunto/construtivos/manifesto.json', True),
-    ('outputs/ufes/alns/completas/sintonia/irace_final_vix_01/rodada_10/irace.Rdata', False),
-    ('outputs/ufes/alns/completas/sintonia/irace_final_vix_01/rodada_10/irace.stdout.log', False),
+    ('outputs/ufes/alns/completas/sintonia/irace_final_vix_01/rodada_10/irace.Rdata', True),
+    ('outputs/ufes/alns/completas/sintonia/irace_final_vix_01/rodada_10/irace.stdout.log', True),
     ('outputs/ufes/alns/completas/sintonia/irace_final_vix_01/derivadas/relatorio.xlsx', True),
-    ('outputs/ufes/alns/completas/sintonia/piloto_740_4inst_20260919_000406/manifesto.json', False),
+    ('outputs/ufes/alns/completas/sintonia/piloto_740_4inst_20260919_000406/manifesto.json', True),
     ('outputs/ufes/alns/completas/sintonia/outra_campanha/manifesto.json', True),
     ('outputs/ufes/alns/parciais/sintonia/irace_oficial_2400/manifesto.json', True),
     ('outputs/campanhas/exemplo/construtivos/toy_UFES/melhor.json', True),
     ('outputs/campanhas/exemplo/construtivos/manifesto.json', True),
     ('outputs/pilotos/exemplo/construtivos/toy_UFES/melhor.json', True),
     ('outputs/pilotos/exemplo/construtivos/manifesto.json', True),
-    ('outputs/campanhas/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json', False),
-    ('outputs/campanhas/iniciais_producao_20260909/construtivos/manifesto.json', False),
+    ('outputs/campanhas/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json', True),
+    ('outputs/campanhas/iniciais_producao_20260909/construtivos/manifesto.json', True),
     ('outputs/campanhas/exemplo/fontes/timetable/cli.py', True),
     ('outputs/campanhas/exemplo/logs/execucao.log', True),
     ('outputs/campanhas/exemplo/rodada_01/irace.Rdata', True),
-    ('outputs/campanhas/irace_final_vix_01/manifesto.json', False),
+    ('outputs/campanhas/irace_final_vix_01/manifesto.json', True),
     ('outputs/campanhas/irace_final_vix_01/fontes.zip', True),
-    ('outputs/campanhas/irace_final_vix_01/fontes/timetable/cli.py', False),
-    ('outputs/campanhas/irace_final_vix_01/construtivos/manifesto.json', False),
-    ('outputs/campanhas/irace_final_vix_01/rodada_10/irace.Rdata', False),
-    ('outputs/campanhas/irace_final_vix_01/rodada_10/irace.stdout.log', False),
+    ('outputs/campanhas/irace_final_vix_01/fontes/timetable/cli.py', True),
+    ('outputs/campanhas/irace_final_vix_01/construtivos/manifesto.json', True),
+    ('outputs/campanhas/irace_final_vix_01/rodada_10/irace.Rdata', True),
+    ('outputs/campanhas/irace_final_vix_01/rodada_10/irace.stdout.log', True),
     ('outputs/campanhas/irace_final_vix_01/fontes/timetable/__pycache__/cli.pyc', True),
     ('outputs/campanhas/irace_final_vix_02/rodada_01/irace.Rdata', True),
     ('outputs/pilotos/exemplo/outputs/execucoes/toy_UFES/r.json', True),
     ('outputs/testes/construtivo/atual/iniciais/toy_UFES/melhor.json', True),
 ])
 def test_git_inclui_apenas_iniciais_e_campanha_autorizada(path, ignorado):
-    # A exceção VIX é nominal; outras campanhas, pilotos e caches continuam ignorados.
+    # Apenas os pacotes e as iniciais nominais são publicáveis.
     res = subprocess.run(['git', 'check-ignore', '-q', '--no-index', path], cwd=RAIZ)
     assert res.returncode == (0 if ignorado else 1)

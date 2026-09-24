@@ -7,10 +7,11 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import pytest
 
+from tests.apoio.registros_v2 import consolidar_registros
 from timetable.experiments.artefatos import escrever_json, sha256_arquivo
 from timetable.experiments.campanha import execucao_campanha
 from timetable.experiments.fechamento import conferir_pacote, fechar_campanha, validar
-from timetable.experiments.registros import consolidar_registros, ler_registro
+from timetable.experiments.registros import ler_registro
 from timetable.experiments.runner import ExperimentConfig, run_instance
 from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos
 
@@ -23,8 +24,9 @@ pytestmark = pytest.mark.integracao
 @pytest.fixture
 def campanha(tmp_path, monkeypatch):
     # Exercita o acervo V2 histórico, inclusive seus arquivos e ponteiros originais.
-    from timetable.experiments import registros, runner
-    monkeypatch.setattr(runner, "salvar_registro", registros._salvar_v2)
+    from tests.apoio.registros_v2 import _salvar_v2
+    from timetable.experiments import runner
+    monkeypatch.setattr(runner, "salvar_registro", _salvar_v2)
     monkeypatch.setenv("PYTHONHASHSEED", "0")
     pasta = tmp_path / "outputs/campanhas/toy_fechamento"
     pasta.mkdir(parents=True)

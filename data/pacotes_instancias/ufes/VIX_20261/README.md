@@ -3,8 +3,8 @@
 Pacote de procedência da instância conjunta de Ciência da Computação e
 Engenharia de Computação da UFES para 2026/1.
 
-Instância preliminar, fora da campanha vigente. [Índice dos pacotes](../../README.md)
-e [premissas institucionais](../../README.md).
+Instância preliminar, fora da campanha vigente. Premissas comuns e pendências:
+[índice dos pacotes](../../README.md).
 
 ## Estado atual
 
@@ -48,12 +48,10 @@ ao código curricular `HID07777`.
 de Ciência da Computação e 10 vagas da turma 02 de Engenharia de Computação,
 totalizando 55. As duas turmas têm o mesmo professor e os mesmos horários.
 
-Conforme orientação de professores da UFES recebida pelo autor, as salas antes
-cadastradas com capacidade 50 foram corrigidas para 55: `Sala104`, `Sala108`,
-`Sala201`, `Sala204`, `Sala207` e `Sala208`. Com isso, `AOC_T01_02` cabe
-exatamente nessas salas e a pendência de capacidade está encerrada.
+Por orientação de professores da UFES, `Sala104`, `Sala108`, `Sala201`, `Sala204`,
+`Sala207` e `Sala208` têm capacidade 55; `AOC_T01_02` cabe exatamente nessas salas.
 
-Após a correção, o validador aprovou cobertura, capacidade, conflitos de
+O validador aprovou cobertura, capacidade, conflitos de
 professor e currículo, horários fixos e turnos. A alocação de sala da referência
 não é conferida porque a grade praticada não informa o recurso usado.
 

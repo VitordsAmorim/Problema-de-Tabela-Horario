@@ -77,11 +77,9 @@ def _registrar_aviso(nome: str, texto: str, *, acumular: bool = False) -> None:
     try:
         execdir = os.environ.get("TT_IRACE_EXECDIR")
         if execdir:
-            # Na campanha, conservar o primeiro diagnóstico ou acumular ocorrências.
-            with (Path(execdir) / nome).open(
-                "a" if acumular else "x", encoding="utf-8"
-            ) as arquivo:
-                arquivo.write(texto)
+            from timetable.experiments.irace_colecao import registrar_aviso
+
+            registrar_aviso(Path(execdir), nome, texto, acumular=acumular)
         else:
             with area_teste(_RAIZ, Path(nome).stem) as saida:
                 (saida / nome).write_text(texto, encoding="utf-8")

@@ -19,6 +19,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
 # Imports após selecionar a raiz usada pela execução direta do script.
+from scripts.manutencao.controle_toy import entrada_controle  # noqa: E402
 from timetable.experiments.armazenamento import area_teste  # noqa: E402
 from timetable.experiments.brkga import assinatura_execucao  # noqa: E402
 from timetable.experiments.cplex import executar  # noqa: E402
@@ -87,7 +88,7 @@ def main():
         args.seeds = args.seeds[:1]  # Montagem determinística não depende de semente.
     if len(set(args.seeds)) != len(args.seeds) or len(set(args.instancias)) != len(args.instancias):
         ap.error('Sementes e instâncias não podem se repetir')
-    base = RAIZ / 'outputs/ufes/alns/completas/sintonia/irace_final_vix_01/fontes/data/instances'
+    base = RAIZ / 'data/instances/ufes'
     refs = RAIZ / 'outputs/ufes/iniciais/iniciais_producao_20260909/construtivos'
     entradas = []
     permitidas = {'toy_UFES', 'ALG_20232', 'ALG_20241', 'VIX_20232', 'VIX_20241'}
@@ -96,6 +97,8 @@ def main():
             ap.error(f'Instância fora do piloto declarado: {nome}')
         p = base / (nome + ('.ctt' if nome == 'toy_UFES' else '.txt'))
         inicial = refs / nome / 'melhor.json'
+        if nome == 'toy_UFES':
+            p = entrada_controle(RAIZ, json.loads(inicial.read_bytes()))
         # Confere bytes antes de lançar qualquer busca.
         if sha256_bytes(p.read_bytes()) != json.loads(inicial.read_bytes())['instancia_sha256']:
             raise ValueError(f'Inicial incompatível: {nome}')

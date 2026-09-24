@@ -69,10 +69,15 @@ def main() -> None:
     cache = Path(tarefa["cache"])
     if original:
         path = Path(original["arquivo"])
-        if (not path.resolve().is_relative_to(campanha.resolve())
-                or hashlib.sha256(path.read_bytes()).hexdigest() != original["sha256"]):
+        if not path.resolve().is_relative_to(campanha.resolve()):
             raise ValueError("A captura original foi alterada antes da revalidação.")
-        if "chave" in original:
+        if original.get("formato") == "sqlite":
+            from timetable.experiments.irace_colecao import carregar_melhor
+
+            capturado = carregar_melhor(path.parent, original["chave"], original["sha256"])
+        elif hashlib.sha256(path.read_bytes()).hexdigest() != original["sha256"]:
+            raise ValueError("A captura original foi alterada antes da revalidação.")
+        elif "chave" in original:
             capturado = json.loads(path.read_bytes())[original["chave"]]
         else:
             with gzip.open(path, "rt", encoding="utf-8") as arquivo:

@@ -2,9 +2,27 @@ import json
 
 import pytest
 
+from tests.apoio.caminhos import RAIZ
+from timetable.experiments.artefatos import assinatura_modelo
 from timetable.experiments.reexportacao import exportar
 
 pytestmark = pytest.mark.integracao
+
+
+def test_excel_usa_toy_preservada_sem_reescrever_caminho_historico(tmp_path):
+    r = json.loads((RAIZ / "tests/fixtures/regressao_toy_740/referencia.json").read_bytes())
+    r["instancia"] = "Z:/campanha_ausente/fontes/toy_UFES.ctt"
+    r["construcao"]["modelo_sha256"] = assinatura_modelo()
+    registro = tmp_path / "registro.json"
+    registro.write_text(json.dumps(r), encoding="utf-8")
+    original = registro.read_bytes()
+    meta = exportar(registro, tmp_path / "excel", ["excel"])
+    assert "ALNS_toy_UFES.xlsx" in meta["arquivos"]
+    assert registro.read_bytes() == original
+    with pytest.raises(ValueError, match="SHA-256"):
+        exportar(registro, tmp_path / "errado", ["excel"],
+                 RAIZ / "data/instances/ufes/toy_UFES.ctt")
+    assert not (tmp_path / "errado").exists()
 
 
 def test_csv_derivado_preserva_registro_e_recusa_sobrescrita(tmp_path):

@@ -11,6 +11,7 @@ from contextlib import closing
 import pytest
 
 from tests.apoio.caminhos import RAIZ
+from tests.apoio.registros_v2 import _salvar_v2
 from timetable.experiments import persistencia
 from timetable.experiments.registros import ler_registro, salvar_registro
 
@@ -26,7 +27,10 @@ def test_conteudo_identico_ao_gravador_anterior(tmp_path, formato, perfil):
     payload["construcao"]["arquivo"] = "iniciais/controle/melhor.json"
     original = copy.deepcopy(payload)
     path = tmp_path / "toy_UFES/controle.json"
-    salvar_registro(path, payload, formato=formato, perfil=perfil)
+    if formato == 2:
+        _salvar_v2(path, payload, perfil=perfil)
+    else:
+        salvar_registro(path, payload, formato=formato, perfil=perfil)
     assert payload == original
     hashes = {}
     if formato == 3:

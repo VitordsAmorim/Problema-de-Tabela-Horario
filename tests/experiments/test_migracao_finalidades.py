@@ -4,7 +4,6 @@ import csv
 
 import pytest
 
-from timetable.experiments import migracao_finalidades
 from timetable.experiments.catalogo import (
     caminho_output,
     gerar_indice,
@@ -12,7 +11,8 @@ from timetable.experiments.catalogo import (
     registrar_tarefa,
     resolver_campanha,
 )
-from timetable.experiments.migracao_finalidades import executar, planejar
+from timetable.experiments.legado import migracao_finalidades
+from timetable.experiments.legado.migracao_finalidades import executar, planejar
 
 pytestmark = pytest.mark.rapido
 

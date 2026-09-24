@@ -93,7 +93,7 @@ jobs:
         run: |
           python -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          if (!(Test-Path 'outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json')) {
+          if (!(Test-Path '.tmp/testes/ufes/iniciais/sanidade/atual/iniciais/toy_UFES/melhor.json')) {
             throw 'Construcao Toy nao produziu a inicial esperada'
           }
       - name: Executar ALNS Toy com inicial salva
@@ -101,13 +101,14 @@ jobs:
         run: >-
           python -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns
           --seed 42 --seed-construcao 42 --iters 740 --tempo-max-s 2400
-          --solucao-inicial outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json
+          --solucao-inicial .tmp/testes/ufes/iniciais/sanidade/atual/iniciais/toy_UFES/melhor.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: validacao-windows-${{ matrix.grupo }}
           if-no-files-found: error
+          include-hidden-files: true
           path: |
-            outputs/ufes/alns/testes/diagnostico/
-            outputs/ufes/alns/testes/sanidade/
-            outputs/ufes/iniciais/testes/sanidade/
+            .tmp/testes/ufes/alns/diagnostico/
+            .tmp/testes/ufes/alns/sanidade/
+            .tmp/testes/ufes/iniciais/sanidade/

@@ -7,7 +7,7 @@ from timetable.experiments.catalogo import (
     iniciar_campanha,
     registrar_tarefa,
 )
-from timetable.experiments.migracao_outputs import executar, planejar
+from timetable.experiments.legado.migracao_outputs import executar, planejar
 
 pytestmark = pytest.mark.rapido
 
@@ -35,7 +35,7 @@ def test_layout_e_alias_apos_promocao(tmp_path, problema, metodo, pasta):
     antigo = f"outputs/completas/{problema}/{metodo}/controle/evidencia"
     assert caminho_output(antigo, raiz=tmp_path) == final / "evidencia"
     with area_teste(tmp_path, problema=problema, algoritmo=metodo) as teste:
-        assert teste == tmp_path / "outputs" / pasta / "testes/sanidade/em_execucao"
+        assert teste == tmp_path / ".tmp/testes" / pasta / "sanidade/em_execucao"
     assert caminho_teste(tmp_path, problema=problema, algoritmo=metodo).is_dir()
 
 

@@ -120,13 +120,11 @@ contornar falhas.
 A chamada interna é `alns_search(sol, contexto, *, parametros, rng, progresso,
 operator_metrics)`. `ParametrosALNS` agrupa orçamento, destruição, reparo, seleção,
 temperatura, penalidade, reaquecimento e avaliação em configurações imutáveis.
-Os campos históricos de recompensas R&P ficam em `compatibilidade`: continuam nos
-registros, mas não governam a seleção reativa. Os ramos inalcançáveis de atualização
-R&P foram retirados do laço; produção continua recusando outros modos de seleção.
+Os campos de recompensas R&P ficam em `compatibilidade`: são registrados, mas não
+governam a seleção reativa, e a produção recusa outros modos de seleção.
 
 CLI, TOMLs, irace e registros mantêm as mesmas chaves e valores planos. A conversão
-ocorre em `solver/base.py`, que rejeita chaves desconhecidas. A chamada Python direta
-com dezenas de palavras-chave foi substituída pela configuração tipada:
+ocorre em `solver/base.py`, que rejeita chaves desconhecidas. Chamada Python direta:
 
 ```python
 import random
@@ -141,17 +139,16 @@ resultado = alns_search(solucao_inicial, contexto, parametros=parametros,
 ```
 
 Para variar uma configuração tipada, usar `dataclasses.replace` no grupo relevante.
-`ParametrosALNS()` preserva os defaults da antiga API direta; os defaults operacionais
-continuam em `PARAMETROS_ALNS`, por isso o exemplo os fornece explicitamente.
+`ParametrosALNS()` tem defaults próprios, distintos dos operacionais em `PARAMETROS_ALNS`;
+por isso o exemplo fornece estes explicitamente.
 Callbacks e coleta de métricas são argumentos separados, sem integrar a configuração
 científica. Cada busca cria seu próprio estado e seus próprios contadores de operadores.
 
-A refatoração é protegida pelo controle congelado Toy de 740 iterações e por nove
-cenários capturados antes da extração em 23/09/2026. Conferem solução, componentes,
+O comportamento é protegido pelo controle congelado Toy de 740 iterações e por nove
+cenários adicionais ([testes](../tests/README.md)), que conferem solução, componentes,
 resultado completo, trajetória, métricas, callbacks e sorteios primitivos. O relógio
 artificial dos cenários adicionais permite comparar a parada por tempo; tempos reais
 e buscas limitadas por tempo de parede podem variar entre execuções e máquinas.
-As referências anteriores não foram recalculadas para acomodar a refatoração.
 
 ### Dinâmica da busca
 
@@ -239,8 +236,7 @@ A formulação indexada ainda precisa ser consolidada no texto; o MILP do
 mede a busca condicionada àquela inicial.
 
 Divergências entre o pseudocódigo do artigo (`Artigo_SBPO2026_LaTeX/tabela_horario.tex`,
-Algoritmo 2) e a implementação, levantadas em 15/09 e ainda não aplicadas (o parágrafo do
-item 5 continua no texto em 22/09):
+Algoritmo 2) e a implementação, ainda não corrigidas no texto:
 
 1. **Incumbente.** O pseudocódigo atualiza a melhor por $f(s')<f^*$, com $f$ incluindo a
    penalidade de faltantes; uma parcial poderia substituir uma completa. O código usa a

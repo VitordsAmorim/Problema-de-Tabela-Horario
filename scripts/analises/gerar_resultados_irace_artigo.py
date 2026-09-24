@@ -29,6 +29,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 # Imports após selecionar a raiz usada pela execução direta do script.
 from timetable.experiments.catalogo import caminho_output  # noqa: E402
+from timetable.experiments.derivados import gravar_origem  # noqa: E402
 
 DESTINO = RAIZ / "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/resultados/provisorios_20260914"
 RODADA = caminho_output("outputs/campanhas/irace_oficial_2400/rodada_01")
@@ -188,6 +189,19 @@ def renderizar_derivados(dados: dict) -> dict:
     fig.suptitle("Reavaliação independente: 10 sementes novas por instância", fontsize=11)
     fig.savefig(DESTINO / "reavaliacao_pareada.pdf", metadata={"CreationDate": None})
     plt.close(fig)
+    gravar_origem(
+        DESTINO, campanha={"id": "irace_oficial_2400", "rodada": "rodada_01",
+                           "natureza": dados.get("status", "exploratorio")},
+        fontes={"snapshot": {"arquivo": "dados.json", "sha256": sha(DESTINO / "dados.json")},
+                "hashes_historicos_declarados": dados["origens_sha256"],
+                "verificacao": "derivação do snapshot; não revalida as fontes históricas"},
+        parametros={"instancias": INSTANCIAS, "elites": ids, "parametros": PARAMETROS,
+                    "exportador_sha256": sha(Path(__file__)),
+                    "matplotlib": matplotlib.__version__, "fonte": "DejaVu Sans",
+                    "tamanho_fonte": 10, "figuras_polegadas": [[7.4, 2.9], [7.4, 3.1]]},
+        arquivos=[DESTINO / nome for nome in (
+            "dados.json", "tabelas.tex", "avaliacoes_racing.pdf", "reavaliacao_pareada.pdf")],
+    )
     return {"elites": ids, "grupos": grupos, "etapas": etapas,
             "parede_h": parede / 3600, "destino": str(DESTINO)}
 

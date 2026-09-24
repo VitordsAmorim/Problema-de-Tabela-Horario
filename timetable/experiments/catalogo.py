@@ -32,19 +32,6 @@ FINALIDADES_CAMPANHA = {
     "avaliacao_final", "construcao", "desempenho", "diagnostico", "piloto",
     "sensibilidade", "sintonia",
 }
-MIGRACOES = (
-    ("outputs/campanhas/irace_final_vix_01",
-     "outputs/completas/ufes/alns/irace_final_vix_01"),
-    ("outputs/campanhas/irace_oficial_2400",
-     "outputs/parciais/ufes/alns/irace_oficial_2400"),
-    ("outputs/campanhas/iniciais_producao_20260909",
-     "outputs/iniciais/ufes/iniciais_producao_20260909"),
-    ("outputs/analises/irace_final_vix_01_20260917",
-     "outputs/completas/ufes/alns/irace_final_vix_01/derivadas/"
-     "irace_final_vix_01_20260917"),
-)
-
-
 def _agora() -> str:
     return datetime.now(timezone.utc).isoformat()
 
@@ -164,31 +151,18 @@ def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
         relativo = path.relative_to(raiz).as_posix()
     except ValueError:
         return path
-    for origem, destino in MIGRACOES:
-        if relativo == origem or relativo.startswith(origem + "/"):
-            return caminho_output(raiz / (destino + relativo[len(origem):]), raiz=raiz)
+    from .legado.caminhos import resolver_alias
+
+    alias = resolver_alias(raiz, relativo)
+    if alias is not None:
+        return alias
     partes = Path(relativo).parts
-    if len(partes) >= 3 and partes[:2] == ("outputs", "campanhas"):
-        encontrada = resolver_campanha(raiz, partes[2])
-        return encontrada.joinpath(*partes[3:])
-    if len(partes) >= 5 and partes[0] == "outputs" and partes[1] in CLASSES:
-        encontrada = resolver_campanha(raiz, partes[4], problema=partes[2], algoritmo=partes[3])
-        return encontrada.joinpath(*partes[5:])
-    if len(partes) >= 3 and partes[:2] == ("outputs", "iniciais"):
-        return raiz.joinpath("outputs", pasta_problema(partes[2]), "iniciais", *partes[3:])
-    if len(partes) >= 4 and partes[:2] == ("outputs", "testes"):
-        return caminho_grupo(raiz, partes[2], partes[3]).joinpath("testes", *partes[4:])
     if (len(partes) >= 6 and partes[0] == "outputs"
             and partes[1] in ALGORITMOS and partes[3] in CLASSES
             and partes[4] in {pasta_finalidade(f) for f in FINALIDADES_CAMPANHA}):
         algoritmo = "construtivo" if partes[2] == "iniciais" else partes[2]
         encontrada = resolver_campanha(raiz, partes[5], problema=partes[1], algoritmo=algoritmo)
         return encontrada.joinpath(*partes[6:])
-    if (len(partes) >= 5 and partes[0] == "outputs"
-            and partes[1] in ALGORITMOS and partes[3] in CLASSES):
-        algoritmo = "construtivo" if partes[2] == "iniciais" else partes[2]
-        encontrada = resolver_campanha(raiz, partes[4], problema=partes[1], algoritmo=algoritmo)
-        return encontrada.joinpath(*partes[5:])
     return path
 
 
@@ -376,104 +350,6 @@ def inventario(pasta: Path, *, raiz: Path | None = None) -> dict[str, dict]:
         }
         for p in sorted(pasta.rglob("*")) if p.is_file()
     }
-
-
-def planejar_migracao(raiz: Path) -> dict:
-    raiz = Path(raiz).resolve()
-    registro = raiz / "outputs/migracao_layout_20260917.json"
-    if registro.exists():
-        return _ler(registro)
-    movimentos = []
-    for origem, destino in MIGRACOES:
-        fonte, alvo = raiz / origem, raiz / destino
-        _sem_links(fonte, raiz / "outputs")
-        _sem_links(alvo, raiz / "outputs")
-        if not fonte.exists():
-            if alvo.exists():
-                raise FileExistsError(f"Destino sem registro de migração: {alvo}")
-            continue
-        if alvo.exists():
-            raise FileExistsError(f"Origem e destino presentes: {fonte} / {alvo}")
-        movimentos.append({
-            "origem": origem, "destino": destino, "arquivos": inventario(fonte, raiz=raiz),
-            "estado": "planejado",
-        })
-    return {"versao": 1, "criado_em": _agora(), "movimentos": movimentos}
-
-
-def executar_migracao(raiz: Path, plano: dict | None = None) -> dict:
-    """Move somente as árvores nominais; verifica cada byte e permite retomada.
-
-    Deve ser chamado após confirmar que as campanhas não possuem processos ativos.
-    Não limpa árvores vazias nem altera qualquer arquivo científico original.
-    """
-    raiz = Path(raiz).resolve()
-    plano = plano or planejar_migracao(raiz)
-    registro = raiz / "outputs/migracao_layout_20260917.json"
-    permitidos = set(MIGRACOES)
-    for item in plano["movimentos"]:
-        if (item["origem"], item["destino"]) not in permitidos:
-            raise ValueError("Movimento não pertence à migração nominal autorizada.")
-        origem, destino = raiz / item["origem"], raiz / item["destino"]
-        _sem_links(origem, raiz / "outputs")
-        _sem_links(destino, raiz / "outputs")
-        if origem.exists() and destino.exists():
-            raise FileExistsError(f"Destino ocupado: {destino}")
-        atual = origem if origem.exists() else destino
-        conferido = inventario(atual, raiz=raiz)
-        if origem.exists() and conferido != item["arquivos"]:
-            raise ValueError(f"Origem mudou após planejar: {origem}")
-        if not origem.exists() and any(
-            conferido.get(k) != v for k, v in item["arquivos"].items()
-        ):
-            raise ValueError(f"Destino diverge do inventário original: {destino}")
-    _gravar(registro, plano)
-    for item in plano["movimentos"]:
-        origem, destino = raiz / item["origem"], raiz / item["destino"]
-        if origem.exists():
-            destino.parent.mkdir(parents=True, exist_ok=True)
-            _mover(origem, destino)
-        atual = inventario(destino, raiz=raiz)
-        if any(atual.get(k) != v for k, v in item["arquivos"].items()):
-            raise ValueError(f"Verificação após mover falhou: {destino}")
-        item["estado"] = "verificado"
-        _gravar(registro, plano)
-    plano["concluido_em"] = plano.get("concluido_em") or _agora()
-    _gravar(registro, plano)
-    return plano
-
-
-def cadastrar_legado(pasta: Path, *, motivo: str | None = None) -> dict:
-    """Deriva a matriz de rodadas irace sem reescrever o manifesto histórico."""
-    pasta = Path(pasta)
-    manifesto = _ler(pasta / "manifesto.json")
-    rodadas = int(manifesto["protocolo"]["rodadas"])
-    tarefas = [{"id": f"rodada_{i:02d}", "rodada": i} for i in range(1, rodadas + 1)]
-    dados = registrar_campanha(pasta, finalidade="sintonia", tarefas=tarefas, metadados={
-        "origem": "legado", "manifesto_sha256": hashlib.sha256(
-            (pasta / "manifesto.json").read_bytes()
-        ).hexdigest(),
-    })
-    for tarefa in tarefas:
-        rodada = pasta / tarefa["id"]
-        resultado_path = rodada / "resultado_irace.json"
-        execucao = _ler(rodada / "execucao.json") if (rodada / "execucao.json").is_file() else {}
-        resultado = _ler(resultado_path) if resultado_path.is_file() else {}
-        rdata = rodada / "irace.Rdata"
-        autentico = rdata.is_file() and resultado.get("rdata_sha256") == hashlib.sha256(
-            rdata.read_bytes()
-        ).hexdigest()
-        concluida = execucao.get("estado") == "concluida"
-        if execucao:
-            registrar_tarefa(
-                pasta, tarefa["id"], estado="concluida" if concluida else "interrompida",
-                valido=bool(concluida and autentico and not resultado.get("avisos_orcamento")),
-                motivo=None if concluida else motivo or "Registro histórico sem encerramento.",
-                avisos_orcamento=resultado.get("avisos_orcamento"),
-                avaliacoes=resultado.get("avaliacoes"),
-                estado_historico=execucao.get("estado"),
-            )
-    return dados
 
 
 @contextmanager

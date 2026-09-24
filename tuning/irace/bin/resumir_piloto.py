@@ -114,7 +114,7 @@ def rotulo(d: Path) -> Dict[str, str]:
 
 
 _RAIZ = Path(__file__).resolve().parents[3]
-_PILOTOS = _RAIZ / "outputs/ufes/alns/testes/diagnostico/atual/racing"
+_PILOTOS = _RAIZ / ".tmp/testes/ufes/alns/diagnostico/atual/racing"
 
 
 def _mais_recente() -> Optional[Path]:

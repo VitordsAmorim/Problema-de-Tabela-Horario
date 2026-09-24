@@ -10,21 +10,10 @@ Download manual feito por Vitor Amorim em 2026-09-17, arquivo por arquivo, pelo 
 Os bytes desta pasta são exatamente os bytes servidos por aquele endereço: nenhuma
 conversão de fim de linha, nenhuma renormalização, nenhuma reescrita.
 
-### Histórico da verificação
-
-Uma primeira cópia foi obtida de um espelho no GitHub (`Docheinstein/itc2007-cct`),
-porque o host oficial responde 403 à rede de onde o download automatizado foi
-tentado. Essa cópia foi comparada arquivo a arquivo com o download oficial:
-
-| | Instâncias | Comparação com o oficial |
-|---|---|---|
-| Bytes idênticos | comp08 a comp21 (14) | hash igual |
-| Idênticas exceto fim de linha | comp01 a comp07 (7) | zero linhas divergentes; o espelho havia convertido CRLF para LF e acrescentado uma quebra após `END.` |
-
-**Nenhuma linha de conteúdo divergiu em nenhuma das 21 instâncias.** Confirmado o
-conteúdo, os arquivos do espelho foram substituídos pelos oficiais, para que a
-proveniência registrada e os bytes em disco sejam a mesma coisa. Os hashes da tabela
-abaixo são os dos arquivos oficiais.
+Uma cópia anterior, de um espelho no GitHub (`Docheinstein/itc2007-cct`), foi comparada
+arquivo a arquivo com o download oficial: nenhuma linha de conteúdo divergiu nas 21; o
+espelho só havia convertido CRLF em LF (e acrescentado uma quebra após `END.`) em comp01 a
+comp07. Os arquivos desta pasta e os hashes abaixo são os oficiais.
 
 ## Formato: dois detalhes que o parser precisa tratar
 
@@ -33,12 +22,8 @@ Ambos são característica **original** do conjunto oficial, não artefato de c�
 **1. Fim de linha misto.** comp01 a comp07 usam CRLF; comp08 a comp21 usam LF. Em
 Python, `open()` em modo texto normaliza sozinho; em leitura binária, trate os dois.
 Atenção também ao parsear o cabeçalho com regex `re.M`: `$` não consome o `\r`, então
-normalize antes ou inclua `\r?` no padrão. Se versionar em Git, marque `*.ctt` como
-binário para o Git não reescrever os finais de linha e invalidar os hashes:
-
-```gitattributes
-*.ctt binary
-```
+normalize antes ou inclua `\r?` no padrão. O `.gitattributes` marca `*.ctt` como binário
+para o Git não reescrever os finais de linha e invalidar os hashes.
 
 **2. Separador na seção `ROOMS:` varia.** comp01 a comp14 separam nome e capacidade
 por TAB; comp15 a comp21 separam por espaço. A coluna `tabs` mostra a contagem por
@@ -112,11 +97,12 @@ nenhum somatório misture as duas escalas.
 
 ## Checklist
 
-- [x] Conferir os 21 arquivos contra o download oficial do QUB. Feito em 2026-09-17: conteúdo idêntico nos 21.
-- [x] Substituir as cópias do espelho pelos arquivos oficiais. Feito em 2026-09-17.
-- [x] Adicionar `*.ctt binary` ao `.gitattributes` para preservar os bytes oficiais.
-- [ ] Implementar parser `.ctt` (CB-CTT) tratando espaço e TAB como separadores equivalentes.
-- [ ] Implementar avaliador UD2 e validar contra solução publicada de custo conhecido.
+- [x] Conferir os 21 arquivos contra o download oficial do QUB (conteúdo idêntico nos 21).
+- [x] Preservar os bytes oficiais (`*.ctt binary` no `.gitattributes`).
+- [x] Parser `.ctt` com espaço e TAB como separadores equivalentes
+      (`timetable/problems/itc2007/cb_ctt/`).
+- [x] Avaliador UD2 conferido parcela a parcela contra o validador oficial
+      (`tests/itc2007/`, `tests/fixtures/itc2007/validator.cc`).
 - [ ] Registrar limitantes inferiores e melhores valores conhecidos por instância, com fonte,
       para reportar gap em vez de custo absoluto. A tese de Edmar Hell Kampke
-      (`docs/referencias/`) prova otimalidade em 15 das 21 e é ponto de partida.
+      (`docs/referencias/`) é ponto de partida.

@@ -121,9 +121,15 @@ def localizar_original(campanha: Path, selecao: dict, manifesto: dict) -> dict:
     if not item:
         raise ValueError("A grade original do mínimo selecionado está ausente.")
     path = (base / item["arquivo"]).resolve()
-    if not path.is_relative_to(base.resolve()) or sha256_arquivo(path) != item["sha256"]:
+    if not path.is_relative_to(base.resolve()):
         raise ValueError("Caminho ou hash da grade original divergente.")
-    if "chave" in item:
+    if item.get("formato") == "sqlite":
+        from .irace_colecao import carregar_melhor
+
+        original = carregar_melhor(path.parent, item["chave"], item["sha256"])
+    elif sha256_arquivo(path) != item["sha256"]:
+        raise ValueError("Caminho ou hash da grade original divergente.")
+    elif "chave" in item:
         original = json.loads(path.read_bytes())[item["chave"]]
     else:
         with gzip.open(path, "rt", encoding="utf-8") as arquivo:
@@ -140,6 +146,7 @@ def localizar_original(campanha: Path, selecao: dict, manifesto: dict) -> dict:
     if any(params.get(chave) != valor for chave, valor in selecao["parametros"].items()):
         raise ValueError("Configuração original diverge dos parâmetros selecionados no Rdata.")
     return {"arquivo": str(path), "sha256": item["sha256"], "parametros": params,
+            **({"formato": item["formato"]} if "formato" in item else {}),
             **({"chave": item["chave"]} if "chave" in item else {})}
 
 

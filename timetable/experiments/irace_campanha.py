@@ -29,6 +29,7 @@ from timetable.experiments.catalogo import (
 )
 from timetable.experiments.fechamento import _fontes, inventario, ler
 from timetable.experiments.iniciais import preparar_conjunto
+from timetable.experiments.irace_colecao import contar_avisos, gravar_metadado, metadado_existe
 from timetable.experiments.irace_resultados import compactar_avaliacoes, resumir_rodada
 from timetable.experiments.revisoes import (
     codigo_em_execucao,
@@ -95,7 +96,7 @@ def preparar(destino: Path, cenario: str, protocolo: dict, runtime: dict,
     destino.mkdir(parents=True, exist_ok=False)
     preparar_conjunto(destino / "construtivos", **opcoes_iniciais)
     m = {"versao": 2, "tipo": "campanha_irace", "cenario": cenario,
-         "retencao": {"formato": "irace_compacto_v1", "captura_original": True},
+         "retencao": {"formato": "irace_sqlite_v2", "captura_original": True},
          "protocolo": protocolo, "ambiente": runtime, "hashes": hashes,
          "codigo": codigo,
          "iniciais_hashes": inventario(destino / "construtivos"),
@@ -181,7 +182,7 @@ def reconhecer_interrupcao(destino: Path, motivo: str) -> None:
     for tarefa_id, path, operacional in pendentes:
         operacional.update(estado="falhou", interrupcao_reconhecida=motivo,
                            fim=datetime.now(timezone.utc).isoformat())
-        escrever_json(path, operacional)
+        gravar_metadado(path, operacional)
         registrar_tarefa(destino, tarefa_id, estado="interrompida", valido=False, motivo=motivo)
     lock.unlink(missing_ok=True)
 
@@ -222,7 +223,7 @@ def _acompanhar_rodada(destino: Path, rodada: Path, numero: int, gerenciada: boo
             base = destino / f"rodada_{n:02d}"
             ultima = [base, *sorted(base.glob("tentativa_*"))][-1]
             estado = ultima / "execucao.json"
-            if estado.exists() and ler(estado)["estado"] == "concluida":
+            if metadado_existe(estado) and ler(estado)["estado"] == "concluida":
                 encerradas += 1
         if encerradas == previstas:
             novo = encerrar_campanha(raiz_dados(), destino,
@@ -294,8 +295,8 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
         if recuperacao.parent != tentativas[-1]:
             raise ValueError("Retome somente a última tentativa da rodada.")
         rodada = rodada_base / f"tentativa_{len(tentativas) + 1:02d}"
-    for path in destino.glob("rodada_*/rodada.json"):
-        if ler(path)["seed_irace"] == args.seed and recuperacao is None:
+    for pasta in destino.glob("rodada_*"):
+        if ler(pasta / "rodada.json")["seed_irace"] == args.seed and recuperacao is None:
             raise ValueError("Semente repetida entre corridas independentes.")
     if gerenciada:
         rodada_relativa = rodada.relative_to(destino)
@@ -339,7 +340,8 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
     if recuperacao:
         shutil.copy2(recuperacao, rodada / "recuperacao.Rdata")
         cmd += ["--recovery-file", str(rodada / "recuperacao.Rdata")]
-    meta = {"rodada": args.rodada, "seed_irace": args.seed,
+    meta = {"rodada": args.rodada, "tentativa": len(tentativas) + 1 if recuperacao else 1,
+            "seed_irace": args.seed,
             "manifesto_sha256": sha256_arquivo(destino / "manifesto.json"),
             "retomada_de": recuperacao.relative_to(destino).as_posix() if recuperacao else None,
             "recuperacao_sha256": sha256_arquivo(recuperacao) if recuperacao else None,
@@ -348,8 +350,8 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
     # Somente variáveis experimentais, nunca credenciais herdadas do processo.
     meta["ambiente"] = {k: v for k, v in env.items()
                         if k.startswith("TT_") or k in {"PYTHONHASHSEED", "PYTHONUTF8"}}
-    escrever_json(rodada / "rodada.json", meta, exclusivo=True)
-    with _acompanhar_rodada(destino, rodada, args.rodada, gerenciada), execucao_campanha(rodada):
+    gravar_metadado(rodada / "rodada.json", meta, exclusivo=True)
+    with _acompanhar_rodada(destino, rodada, args.rodada, gerenciada), execucao_campanha(rodada, irace=True):
         log_path = rodada / "irace.stdout.log"
         with log_path.open("x+", encoding="utf-8") as log:
             proc = subprocess.Popen(cmd, cwd=fontes, env=env, stdout=subprocess.PIPE,
@@ -361,7 +363,7 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
             # Se o supervisor morrer, a retomada também confere o processo R.
             operacional = ler(rodada / "execucao.json")
             operacional["worker_pid"] = proc.pid
-            escrever_json(rodada / "execucao.json", operacional)
+            gravar_metadado(rodada / "execucao.json", operacional)
             try:
                 for line in proc.stdout:
                     log.write(line)
@@ -392,17 +394,14 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
         registro["rdata_sha256"] = sha256_arquivo(rodada / "irace.Rdata")
         if int(registro["seed"]) != args.seed:
             raise ValueError("A semente efetiva do Rdata diverge da rodada planejada.")
-        avisos = rodada / "avisos_orcamento.log"
-        registro["avisos_orcamento"] = len(avisos.read_text().splitlines()) if avisos.exists() else 0
+        registro["avisos_orcamento"] = contar_avisos(rodada, "avisos_orcamento.log")
         registro["captura"] = resumir_rodada(rodada_base)
         # Uma retomada conserva as avaliações anteriores e soma as novas.
         if recuperacao is not None:
             for tentativa in [rodada_base, *sorted(rodada_base.glob("tentativa_*"))]:
                 if tentativa == rodada:
                     break
-                aviso = tentativa / "avisos_orcamento.log"
-                if aviso.exists():
-                    registro["avisos_orcamento"] += len(aviso.read_text().splitlines())
+                registro["avisos_orcamento"] += contar_avisos(tentativa, "avisos_orcamento.log")
         registro["elegivel"] = bool(
             registro["captura"]["avaliacoes"] >= int(registro["avaliacoes"])
             and registro["captura"]["elegiveis"] > 0
@@ -411,7 +410,7 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
         )
         for tentativa in [rodada_base, *sorted(rodada_base.glob("tentativa_*"))]:
             compactar_avaliacoes(tentativa)
-        escrever_json(rodada / "resultado_irace.json", registro, exclusivo=True)
+        gravar_metadado(rodada / "resultado_irace.json", registro, exclusivo=True)
     print(f"Rodada {args.rodada} concluída: {destino.name}")
     return 0
 

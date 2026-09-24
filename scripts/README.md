@@ -25,17 +25,19 @@ ficam no [guia principal de armazenamento](../outputs/README.md).
 | Exportar os melhores horários do irace | `analises/gerar_horarios_irace.py` | [Horários irace](../outputs/README.md#horários-das-melhores-execuções-do-irace) |
 | Fechar ou transferir resultados | `manutencao/fechar_campanha.py`, `manutencao/acervo.py` | [Acervo](../outputs/README.md) |
 | Localizar campanhas e reconstruir índice | `manutencao/organizar_outputs.py --indice` | [Outputs](../outputs/README.md) |
-| Ler registros V1/V2 sem nova busca | `analises/consultar_resultado.py REGISTRO` | [Formato compacto](../outputs/README.md) |
+| Migrar uma cópia de layout histórico | `manutencao/migrar_outputs_historicos.py` | [Outputs](../outputs/README.md) |
+| Ler registros (inclusive V1/V2) sem nova busca | `analises/consultar_resultado.py REGISTRO` | [Registros](../outputs/README.md#registros) |
+| Consultar metadados ou avaliações do irace | `analises/consultar_irace.py PASTA` | [Registros](../outputs/README.md#registros) |
+| Guardar explicitamente um slot temporário em ZIP | `manutencao/exportar_teste.py DESTINO.zip` | [Testes](../outputs/README.md#testes) |
 
 `teste_rapido.py` e `validar_fluxo_acervo.py` na raiz desta pasta são entradas
 de compatibilidade; encaminham aos executores em `manutencao/`.
 
-**Entrada histórica:** `rodar_campanha.ps1` preserva os bytes do orquestrador fornecido
-pelo autor, no caminho original necessário à resolução da raiz. Seu padrão aponta para
-`irace_final_vix_01`, já concluída com fontes antigas; não usá-lo para retomá-la com o código
-atual. O teste de existência de `resultado_irace.json` nesse script não valida a rodada.
-Campanhas novas seguem o [protocolo vigente](../docs/EXPERIMENTOS.md); a consulta ao passado
-segue as regras de [documentação histórica](../outputs/README.md#documentação-histórica).
+`rodar_campanha.ps1` é o orquestrador fornecido pelo autor, preservado byte a byte neste
+caminho (necessário à resolução da raiz). Seu padrão aponta para `irace_final_vix_01`, já
+arquivada: não usá-lo para retomá-la com o código atual. O teste de existência de
+`resultado_irace.json` nesse script não valida a rodada. Campanhas novas seguem o
+[protocolo vigente](../docs/EXPERIMENTOS.md).
 
 Geradores em `dados/` reescrevem instâncias e derivados; validadores conferem os
 arquivos existentes. Não executar geradores como teste de sanidade durante uma campanha.

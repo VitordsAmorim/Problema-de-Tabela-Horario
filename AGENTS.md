@@ -49,7 +49,7 @@ $py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Pytho
 $env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns --seed 42 `
-    --seed-construcao 42 --iters 740 --solucao-inicial outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json
+    --seed-construcao 42 --iters 740 --solucao-inicial .tmp/testes/ufes/iniciais/sanidade/atual/iniciais/toy_UFES/melhor.json
 .\.venv\Scripts\python.exe scripts/manutencao/validar_fluxo_acervo.py      # regressão Toy congelada
 .\.venv\Scripts\python.exe scripts/analises/gerar_planilha_parametros.py
 .\.venv\Scripts\python.exe scripts/manutencao/verificar_consistencia_docs.py
@@ -151,6 +151,7 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   existir. Registrar semente, commit, parâmetros e ambiente de todo resultado.
 - Campanha preservada roda revisão Git commitada: `timetable/experiments/revisoes.py` recusa
   mudanças não commitadas em `timetable`, `scripts`, `tuning/irace`, `config`, `data/instances`,
+  `data/instances_historicas`,
   lock e `pyproject.toml`. Não criar commit para contornar, não mudar código nem dependências
   durante a campanha e não retomar campanha antiga com o código atual.
 - Alterar um fator por vez. Pares fixos destrutivo × reparo são "estudo fatorial" ou
@@ -169,15 +170,18 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
 ## Outputs e Git
 
 - Layout `outputs/<problema>/<metodo>/<estado>/<finalidade>/<campanha>/`, descrito em
-  [outputs/README.md](outputs/README.md). Testes usam slots substituíveis
+  [outputs/README.md](outputs/README.md). Testes usam `.tmp/testes/<problema>/<metodo>/`,
+  fora de `outputs/`, com slots substituíveis
   (`sanidade`, `desempenho`, `diagnostico`) pelo gerenciador `scripts/manutencao/teste_rapido.py`
   e o marcador `{saida}`; não guardar dado científico único em slot de teste.
 - Ler registros com `listar_registros`, `ler_registro` e `registro_existe`; identificadores são
   lógicos e não se copia ponteiro sem a coleção. Não criar ambiente virtual nem instalar nada em
   `outputs/`. Evidência científica não é apagada por idade ou tamanho; campanhas retiradas vão para
   `to_delete/campanhas/` pelo `--mover-originais`.
-- No Git ficam, de `outputs/`, só o README, o inventário de 17/09, as iniciais de produção e as
-  exceções nominais do `.gitignore`.
+- No Git ficam, de `outputs/`, só o README, o inventário de 17/09, as iniciais de produção,
+  `results/indice_acervo.json` e os ZIPs `arquivo/irace_final_vix_01.zip` e
+  `arquivo/piloto_740_4inst_20260919_000406.zip`, além de `arquivo/apoio_tmp.zip`
+  (acervo auxiliar, sem certificação científica; exceções nominais do `.gitignore`).
   Não reescrever manifestos, fontes congeladas (`fontes/`) nem inventários de campanhas antigas;
   corrigir os consumidores. `scripts/rodar_campanha.ps1` preserva bytes recebidos: não editar e não
   usar seu padrão para retomar `irace_final_vix_01`.
@@ -199,9 +203,10 @@ Quando o comportamento mudar, atualizar o guia do assunto e conferir comandos e 
 código; não abrir relatório datado, backlog geral nem documento paralelo. Rodar
 `scripts/manutencao/verificar_consistencia_docs.py`: ele confere números dos guias, do parágrafo
 de limitações do artigo e dos comentários dos cenários, os links locais e a existência de uma
-única ficha de parâmetros em `docs/`. `CHANGELOG.md` é registro histórico de decisões (última
-entrada em 17/09/2026): não é guia e só recebe entrada a pedido do autor. Documentos retirados
-estão no histórico Git. Não alterar os pseudocódigos de referência em
+única ficha de parâmetros em `docs/`. Os guias descrevem só o estado atual: não acrescentar
+narrativa de mudanças, datas de refatoração nem valores antigos. Histórico de decisões e
+documentos retirados ficam no Git (o antigo `CHANGELOG.md` está na revisão `464d1c3`). Não
+alterar os pseudocódigos de referência em
 `Artigo_Dissertacao/pseudocodigos/`; ajustes de texto vão para o artigo.
 
 ## Ao concluir uma alteração

@@ -13,9 +13,9 @@ UFES:
 - [x] Cenário vigente `alns_reativo_740_4inst`: 10 parâmetros, 740 iterações, quatro
   instâncias de treino, 10.000 avaliações por rodada.
 - [x] Piloto de racing `piloto_740_4inst_20260919_000406`: 1.200 avaliações, 740 iterações,
-  quatro processos, 4h32 no host VIXNBK235659 (versionado em `outputs/ufes/alns/completas/sintonia/`).
+  quatro processos, 4h32 no host VIXNBK235659. Arquivado em
+  `outputs/arquivo/piloto_740_4inst_20260919_000406.zip` (versionado, sem certificação).
 - [ ] Registrar a análise desse piloto (eliminações, factibilidade, orçamento por instância).
-  Não há registro nos guias.
 - [ ] Declarar o conjunto de teste reservado (ver decisões em aberto).
 - [ ] Campanha: três rodadas de 10.000 avaliações, sementes irace 2001 a 2003.
 - [ ] Reavaliar as elites com 15 sementes e escolher a configuração.
@@ -46,7 +46,7 @@ relatar) ainda não existe; os executores UFES já permitem rodar as rodadas uma
 As quatro instâncias UFES congeladas estão todas no treino. As candidatas restantes são
 preliminares ([dados](../data/pacotes_instancias/README.md)). Não usar o conjunto reservado
 para escolher intervalos, portfólio, horizonte ou configuração. `train.txt` e `test.txt`
-pertencem ao protocolo antigo (duas instâncias); `confrontar_configuracoes.py` exige
+pertencem ao cenário `alns_reativo_740` (duas instâncias); `confrontar_configuracoes.py` exige
 `--instancias-de` explícito para não usá-los por engano. Repetir sementes nas mesmas
 instâncias mede robustez à aleatoriedade, não generalização.
 
@@ -73,8 +73,8 @@ instância. São aproximadamente 1000 avaliações por parâmetro por rodada, po
 aritmética, sem garantia de suficiência. Pilotos têm orçamento separado.
 
 Outros cenários: `alns_reativo_1480` (uso futuro explícito, B de 80 a 290),
-`alns_reativo_740` (protocolo da campanha antiga `irace_final_vix_01`) e `alns_proposto`
-(nove parâmetros históricos, usado por `smoke_toy`).
+`alns_reativo_740` (protocolo de `irace_final_vix_01`) e `alns_proposto` (nove parâmetros,
+usado só por `smoke_toy`).
 
 ## Teste curto do irace
 
@@ -84,22 +84,21 @@ Integração com o cenário vigente, sem racing (deve terminar com `Check succes
 .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Iters 2 -Parallel 2 -Check
 ```
 
-Racing pequeno com ALNS real na Toy, substituível:
+Racing pequeno com ALNS real na Toy, em cópia temporária com inicial compatível:
 
 ```powershell
-.\tuning\irace\bin\run_irace.ps1 `
-    -Cenario smoke_toy -Teste `
-    -Rodadas 1 -Rodada 1 -Seed 2001 `
-    -MaxExperiments 300 -Iters 20 -TempoMaxS 60 -Parallel 2
-if ($LASTEXITCODE -ne 0) { throw "O teste do irace falhou; conferir os logs." }
-$p = "outputs/ufes/alns/testes/diagnostico/atual/campanha/rodada_01"
-Get-Content "$p/resultado_irace.json" -Raw | ConvertFrom-Json |
-    Format-List seed, avaliacoes, configuracoes, elites, avisos_orcamento
+.\.venv\Scripts\python.exe scripts/manutencao/teste_rapido.py `
+    --categoria irace --finalidade diagnostico -- python -m pytest -q `
+    tests/experiments/test_irace_colecao.py::test_racing_real_grava_tres_arquivos_e_resumos_verificaveis
 ```
 
-Conferir estado `concluida`, elites registradas e zero avisos de orçamento. `-TempoMaxS` é
-por chamada ALNS, não por rodada. `smoke_toy` usa os parâmetros históricos e não avalia
-qualidade. `piloto_racing.ps1` usa runner sintético, sem ALNS, só para estudar o racing.
+O teste exige R/irace e confere conclusão, elites, zero cortes de orçamento e correspondência
+entre Rdata e SQLite. Usa `smoke_toy`, orçamento de 300 avaliações, duas iterações ALNS por
+chamada, quatro workers e semente irace 2001; não avalia qualidade. A preparação ocorre na
+cópia de teste: a inicial histórica de produção não é substituída pela da Toy corrente.
+`-TempoMaxS` é por chamada ALNS, não por rodada. `piloto_racing.ps1` usa runner sintético,
+sem ALNS, só para estudar o racing. Para consultar uma tentativa existente, usar
+`scripts/analises/consultar_irace.py PASTA_DA_TENTATIVA`.
 
 ## Piloto de parâmetros
 
@@ -155,7 +154,7 @@ foreach ($rodada in 1..3) {
     $pastaCampanha = .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.py `
         --localizar $nomeCampanha
     $pastaRodada = "$pastaCampanha/rodada_{0:D2}" -f $rodada
-    $resultado = Get-Content "$pastaRodada/resultado_irace.json" -Raw | ConvertFrom-Json
+    $resultado = .\.venv\Scripts\python.exe scripts/analises/consultar_irace.py $pastaRodada | ConvertFrom-Json
     if ($null -eq $resultado.avisos_orcamento -or $resultado.avisos_orcamento -ne 0) {
         throw "Rodada $rodada com avisos ou resumo incompleto."
     }
@@ -267,8 +266,8 @@ $saida = "outputs/ufes/alns/em_andamento/sensibilidade/fatorial_treino_novo"
 - **Recomendação: (a), declarada antes da campanha**, com o ITC como evidência complementar
   do método.
 
-**2. Horizonte 740 ou 1480.** Piloto de 18/09 (config 110 de `irace_final_vix_01`, 10
-sementes, Wilcoxon exato bilateral): em ALG_20232, 1480 venceu 740 por 7 a 0 com 3 empates,
+**2. Horizonte 740 ou 1480.** Piloto `piloto_horizonte_treino_c110` (config 110 de
+`irace_final_vix_01`, 10 sementes, Wilcoxon exato bilateral; `outputs/arquivo/`): em ALG_20232, 1480 venceu 740 por 7 a 0 com 3 empates,
 p = 0,0156, FO média 1324,5 → 1311,5 (0,98%), tempo por semente nas duas instâncias
 198 s → 381 s; em VIX_20232 não houve diferença (p = 1,0). ALG_20232 não saturou até 2960;
 VIX satura bem antes de 740. O autor voltou a 740 por custo.
@@ -292,9 +291,9 @@ desvio maior que a média: pouco identificável, porque as iniciais não têm au
   iniciar, e testar a contribuição do SA num estudo próprio. Exige atualizar
   `parameters.txt`, `default.txt` e a tabela do espaço de busca juntos.
 
-**4. Ablação da seleção reativa.** A auditoria do artigo (15/09) apontou que a contribuição
-central não está demonstrada sem um braço de comparação (seleção uniforme), e Kiefer et al.
-(2017, Tabela 11) mediram essa ablação no CB-CTT. A produção aceita só `selecao_reativa`:
+**4. Ablação da seleção reativa.** A contribuição central não está demonstrada sem um braço
+de comparação (seleção uniforme); Kiefer et al. (2017, Tabela 11) mediram essa ablação no
+CB-CTT. A produção aceita só `selecao_reativa`:
 `uniforme` é rejeitada na entrada (`solver/alns/ufes/config.py`), então a ablação exige
 implementar a variante. **Recomendação:** fazer antes da campanha, com mesmo orçamento,
 mesmas iniciais e sementes pareadas, porque o resultado pode mudar título e contribuições.

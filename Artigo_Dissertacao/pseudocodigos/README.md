@@ -12,10 +12,9 @@ A descrição operacional atual está em [Modelo e algoritmo](../../docs/MODELO_
 Os algoritmos do artigo permanecem em `../Artigo_SBPO2026_LaTeX/tabela_horario.tex`.
 Não presumir sincronização integral de um PDF antigo com o código atual. Ao revisar o texto,
 conferir os contratos de fixações, períodos vagos, pontuação transitória, pedido de destruição
-por fração e atualização por segmento. Resultados históricos devem manter sua procedência.
-Esta consolidação documental não alterou os fontes LaTeX nem recompilou os PDFs.
-As [ressalvas de 15/09](../../docs/MODELO_E_ALGORITMO.md#texto-acadêmico) registram
-diferenças de aceitação, factibilidade e notação identificadas no pseudocódigo do artigo.
+por fração e atualização por segmento. As
+[divergências pendentes](../../docs/MODELO_E_ALGORITMO.md#texto-acadêmico) entre o
+pseudocódigo do artigo e o código tratam de aceitação, factibilidade e notação.
 
 ## Compilação
 
@@ -33,6 +32,5 @@ pdflatex -output-directory=build pseudocodigos_alns.tex
 ```
 
 Os novos PDFs ficam em `build`; conferir antes de substituir cópias de consulta.
-Os relatórios antigos de auditoria podem ser recuperados no Git. Para consultar a
-fundamentação vigente, ver [parâmetros](../../docs/espaco_de_busca.md) e
+Fundamentação vigente: [parâmetros](../../docs/espaco_de_busca.md) e
 [protocolo experimental](../../docs/EXPERIMENTOS.md).

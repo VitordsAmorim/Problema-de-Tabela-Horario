@@ -1,6 +1,0 @@
-# Valores do artigo SBPO 2024 (Tabela 2) + adaptacoes documentadas em
-# PARAMETROS_ALNS_SBPO. Injetado como candidata inicial para que o irace
-# nunca entregue algo pior que a configuracao do artigo.
-
-temperatura_inicial temperatura_final taxa_resfriamento iters_por_ciclo sigma1 sigma2 sigma3 tamanho_segmento reaction_factor peso_minimo fracao_destroy minimo_destroy k_regret penalidade_nao_alocada
-300.0 0.0015 0.985 500 50.0 10.0 7.0 50 0.10 0.0 0.20 2 2 1000.0

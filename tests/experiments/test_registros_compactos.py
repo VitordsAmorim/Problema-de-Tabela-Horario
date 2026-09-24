@@ -11,12 +11,14 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from tests.apoio.caminhos import RAIZ
-from timetable.experiments.artefatos import assinatura_modelo
-from timetable.experiments.registros import (
+from tests.apoio.registros_v2 import (
     _salvar_v2 as salvar_registro,
 )
-from timetable.experiments.registros import (
+from tests.apoio.registros_v2 import (
     consolidar_registros,
+)
+from timetable.experiments.artefatos import assinatura_modelo
+from timetable.experiments.registros import (
     ler_registro,
     listar_registros,
     metricas_trajetoria,
@@ -30,8 +32,7 @@ def payload():
     path = RAIZ / "tests/fixtures/regressao_toy_740/referencia.json"
     registro = json.loads(path.read_bytes())
     registro["instancia"] = str(
-        RAIZ / "outputs/ufes/alns/completas/sintonia/irace_final_vix_01"
-        / "fontes/data/instances/toy_UFES.ctt"
+        RAIZ / "tests/fixtures/regressao_toy_740/toy_UFES.ctt"
     )
     registro["construcao"]["modelo_sha256"] = assinatura_modelo()
     return registro
@@ -49,6 +50,17 @@ def _salvar(base, payload, nome="seed001", **kwargs):
 def test_leitura_historica_preserva_campos():
     path = RAIZ / "tests/fixtures/regressao_toy_740/referencia.json"
     assert ler_registro(path) == json.loads(path.read_bytes())
+
+
+def test_detalhamento_sem_campanha_resolve_entrada_preservada(tmp_path, payload):
+    payload["instancia"] = "Z:/campanha_ausente/fontes/toy_UFES.ctt"
+    _salvar(tmp_path, payload)
+    path, original = _salvar(tmp_path, payload, "seed002")
+    # O não campeão exige reavaliação, sem aproveitar detalhes armazenados.
+    completo = ler_registro(path, detalhar=True)
+    assert completo["depois"] == original["depois"]
+    assert completo["comparacao"] == original["comparacao"]
+    assert completo["instancia"] == payload["instancia"]
 
 
 def test_compacto_preserva_grade_e_resumos_sem_mutar_entrada(tmp_path, payload):
@@ -274,7 +286,7 @@ def test_estudo_classifica_registros_realmente_salvos(tmp_path, payload, monkeyp
     classe = "parciais" if faltante else "completas"
     assert final == tmp_path / "outputs/ufes/alns" / classe / "avaliacao_final/controle"
     assert not pasta.exists()
-    assert (final / "outputs/execucoes/registros.jsonl.gz").is_file()
+    assert not (final / "outputs/execucoes/registros.jsonl.gz").exists()
     estado = json.loads((final / "estado.json").read_bytes())
     assert estado["resumo"]["completa"] is not faltante
     assert estado["resumo"]["concluidas"] == 1

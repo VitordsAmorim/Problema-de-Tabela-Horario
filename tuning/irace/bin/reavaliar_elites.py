@@ -10,7 +10,6 @@ from __future__ import annotations
 import argparse
 import csv
 import io
-import json
 import math
 import os
 import subprocess
@@ -28,7 +27,9 @@ CENARIOS = {"alns_reativo_740", "alns_reativo_740_4inst", "alns_reativo_1480"}
 
 
 def ler_json(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    from timetable.experiments.fechamento import ler
+
+    return ler(path)
 
 
 def conferir_hashes(raiz: Path, hashes: dict) -> None:
@@ -38,7 +39,7 @@ def conferir_hashes(raiz: Path, hashes: dict) -> None:
 
 
 def conferir_campanha(rodada: Path) -> dict:
-    campanha = rodada.parent
+    campanha = rodada.parent.parent if rodada.name.startswith("tentativa_") else rodada.parent
     manifesto = ler_json(campanha / "manifesto.json")
     registro = ler_json(rodada / "rodada.json")
     resultado = ler_json(rodada / "resultado_irace.json")
@@ -158,17 +159,23 @@ def preparar(args: argparse.Namespace) -> Path:
         raise FileExistsError(f"Campanha já existe: {destino}")
     opcoes = argparse.Namespace(
         cenario=cenario, iters=protocolo["iters"], tempo_max_s=protocolo["tempo"],
-        dir_construtivos=rodada.parent / "construtivos", instancias=instancias,
+        dir_construtivos=(rodada.parent.parent if rodada.name.startswith("tentativa_")
+                         else rodada.parent) / "construtivos", instancias=instancias,
         saida=destino, semente_base=args.semente_base, sementes=args.sementes,
         semente_configs=None, parallel=args.parallel, finalidade="avaliacao_final",
     )
     proveniencia = {
         "irace.Rdata": rodada / "irace.Rdata",
-        "manifesto_racing.json": rodada.parent / "manifesto.json",
+        "manifesto_racing.json": (rodada.parent.parent if rodada.name.startswith("tentativa_")
+                                 else rodada.parent) / "manifesto.json",
         "rodada.json": rodada / "rodada.json",
         "resultado_irace.json": rodada / "resultado_irace.json",
         "leitor_elites.R": Path(__file__).with_name("ler_elites_reavaliacao.R"),
     }
+    if (rodada / "colecao.sqlite3").is_file():
+        proveniencia.pop("rodada.json")
+        proveniencia.pop("resultado_irace.json")
+        proveniencia["colecao.sqlite3"] = rodada / "colecao.sqlite3"
     if args.piloto:
         proveniencia["plano_piloto.json"] = args.piloto / "plano.json"
     return piloto.preparar(opcoes, configs=configs, proveniencia=proveniencia)

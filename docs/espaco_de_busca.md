@@ -3,7 +3,7 @@
 > Cenário vigente: `alns_reativo_740_4inst`, com horizonte operacional de 740.
 > Dos 51 parâmetros
 > que o solver aceita em `PARAMETROS_ALNS`, **10 são sintonizados**.
-> O cenário `alns_proposto` preserva seus nove parâmetros históricos.
+> O cenário `alns_proposto` (nove parâmetros) é usado só pelo `smoke_toy`.
 
 ## 1. O que o irace sintoniza: 10 parâmetros
 
@@ -42,7 +42,7 @@ e a trajetória, não apenas a FO, identificam a referência.
 > [experimentos](EXPERIMENTOS.md#decisões-em-aberto).
 
 I=740; teto de segurança=2400 s; `max_iters_sem_melhoria=741`, desativado.
-O launcher sem `-Iters` lê 740 do protocolo novo; o cenário antigo mantém 200.
+O launcher sem `-Iters` lê 740 do `protocolo.toml` do cenário (`alns_proposto` usa 200).
 O orçamento em iterações não iguala trabalho nem tempo. Avaliações truncadas
 precisam ser investigadas e não entram como execuções completas.
 
@@ -55,8 +55,8 @@ incremental. Reaquecimento, penalidade adaptativa e destruição decrescente des
 B e kappa não são sobrescritos pelos wrappers. Um conflito com os parâmetros
 fixos do protocolo gera erro, em vez de registrar um valor e executar outro.
 
-O limite B=80–140 fornece 5–8,75 observações uniformes esperadas por destrutivo e
-5–9 atualizações úteis em 740 passos. Esses critérios não garantem precisão das
+O limite B=80-140 fornece 5-8,75 observações uniformes esperadas por destrutivo e
+5-9 atualizações úteis em 740 passos. Esses critérios não garantem precisão das
 médias: as probabilidades adaptadas deixam de ser uniformes.
 
 ## 5. Piloto e referências
@@ -83,7 +83,6 @@ no protocolo vigente** (inclui features desligadas, diagnósticos e None para
 estimar a escala de ruído). A classificação refere-se aos valores da configuração,
 não à afirmação de que todos esses nomes seriam incapazes de alterar outro método.
 
-
 As contas abaixo usam as iniciais científicas: VIX_20232 tem 65 aulas, 48 removíveis e FO 565;
 ALG_20232 tem 94 aulas removíveis e FO 1685. Semente de construção 42 e pesos operacionais
 do modelo `periodos_vagos`. ALG_20241 (FO 400) e VIX_20241 (FO 285), que entraram no
@@ -91,7 +90,6 @@ treino depois, não estão nessas contas. Os cálculos justificam escolhas de pr
 sensibilidade abaixo não são mudanças aprovadas nem prova de que os limites sejam ótimos.
 
 ## 7. Fundamentação da destruição
-
 
 O pedido de destruição é
 
@@ -101,14 +99,13 @@ k=\min\{|s|,\max(m,\operatorname{round}(f|s|))\}.
 
 Com f=0,18, as iniciais de treino pedem k=12 e k=17. Todos os valores m=1,…,10
 produzem o mesmo pedido. Quando m domina, é a fração que perde efeito localmente.
-A regra antiga `(minimo_destroy > 8) & (fracao_destroy < 0.10)` eliminava apenas
-parte dessas regiões; duplicidade de comportamento não é inviabilidade.
-O cenário vigente fixa m=3 e não contém essa regra proibida.
+Por isso o cenário vigente fixa m=3 e dispensa regra forbidden: duplicidade de
+comportamento não é inviabilidade.
 
 Em VIX, f=0,40 pede 26 aulas, equivalentes a **54% das 48 removíveis** na inicial;
-em ALG pede 38. Portanto 40% do total já é destruição expressiva. Não aumentaria o
+em ALG pede 38. Portanto 40% do total já é destruição expressiva. Não aumentar o
 teto antes de medir tempo e sucesso dos reparos. Se o piloto concentrar elites no
-limite inferior, testaria 0,02 antes de congelar a campanha; isso é expansão
+limite inferior, testar 0,02 antes de congelar a campanha; isso é expansão
 exploratória própria, não intervalo publicado.
 
 O pedido não garante remoção igual para todos os operadores. Em particular,
@@ -117,11 +114,10 @@ remove no máximo essa quantidade. Na inicial ALG, f=0,18 pede 17, mas esse oper
 remove no máximo 12. Variações de f acima desse patamar não ampliam sua remoção.
 
 Logo **`worst_sample_size` é parâmetro de método e custo, não apenas orçamento**.
-Eu o manteria em 12 nesta primeira proposta enxuta, declarando o limite, e faria
-uma sensibilidade separada com 12, 24 e 48 no treino, com demais valores fixos.
-Só o incluiria na campanha se essa comparação mostrar ganho que justifique outra
-dimensão. Esses valores são uma proposta de duplicação progressiva, sem precedente
-bibliográfico específico verificado. Não mudaria silenciosamente a semântica do operador.
+Fica fixo em 12, declarando o limite. Uma sensibilidade separada com 12, 24 e 48 no
+treino, com os demais valores fixos, decidiria se vale outra dimensão na campanha.
+Esses valores são uma proposta de duplicação progressiva, sem precedente bibliográfico
+específico verificado. Não mudar silenciosamente a semântica do operador.
 
 Para kappa, o código sorteia índice `floor(n * U**kappa)`. Se U é uniforme,
 
@@ -133,8 +129,8 @@ P(U^\kappa<a)=a^{1/\kappa}.
 Antes do arredondamento, a chance de escolher no primeiro décimo do ranking vai
 de 10% em kappa=1 para 63,1% em 5 e 79,4% em 10. O parâmetro modifica diretamente
 diversificação/intensificação e afeta mais operadores que os ruídos de reparo.
-Por isso considero sua inclusão mais prioritária que ampliar `destroy_beta`,
-que só afeta `related_destroy`. Manter beta=1 também tem precedente em Kiefer.
+Por isso é sintonizado, enquanto `destroy_beta`, que só afeta `related_destroy`,
+fica fixo. Manter beta=1 também tem precedente em Kiefer.
 
 ## 8. Temperatura e penalidade
 
@@ -222,16 +218,12 @@ segmento de 100 com probabilidade aproximada (0,999)^100=90,5%. O warm-up do có
 garante primeira observação de cada operador apenas no começo; não se repete por
 segmento. B e delta precisam ser avaliados conjuntamente.
 
-Com I=200 e B=100 existe apenas **uma** atualização que afeta escolhas futuras.
-A atualização ao final da iteração 200 não influencia aquela execução. A antiga
-exclusão de B por orçamento curto não é impedimento matemático para I=740.
-
 ## 10. Literatura e limites das justificativas
 
 Referências conferidas em 10/09/2026.
 
-**Kiefer, Hartl e Schnell (2017), Annals of Operations Research 252, 255–282.**
-No PDF local, páginas 271–272, seção 4.2 e Tabela 3: piora inicial 4%,
+**Kiefer, Hartl e Schnell (2017), Annals of Operations Research 252, 255-282.**
+No PDF local, páginas 271-272, seção 4.2 e Tabela 3: piora inicial 4%,
 kappa=5, beta=1, ruído de prioridade 6, ruído de inserção 0,04; regret-5 descrito
 na página 271. Limites iniciais de destruição 30%/25% para instâncias pequenas/grandes.
 O artigo usa destruição decrescente e outros mecanismos ausentes da versão-base.
@@ -239,7 +231,7 @@ Relata ajustes de valores vizinhos, não os ranges completos do seu `parameters.
 Referência: [DOI](https://doi.org/10.1007/s10479-016-2151-2);
 cópia consultada: `docs/referencias/ALNS_Kiefer.pdf`.
 
-**Røpke e Pisinger (2006), Transportation Science 40, 455–472.** Na versão anterior
+**Røpke e Pisinger (2006), Transportation Science 40, 455-472.** Na versão anterior
 ao artigo disponível no repositório DTU, seção 4.3.2, Tabela 2, o limite relativo
 de destruição foi testado de 0,05 a 0,50, em passos de 0,05, com 0,40 escolhido.
 Eles sorteiam a quantidade removida entre um piso e um teto; aqui a fração determina

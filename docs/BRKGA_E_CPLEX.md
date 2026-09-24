@@ -68,7 +68,7 @@ Para o exemplo UFES, preparar primeiro a inicial pelo
 # UFES com aulas fixas exige referência compatível:
 .\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo brkga `
     data/instances/ufes/toy_UFES.ctt --seed 7 --populacao 12 --geracoes 5 `
-    --referencia-fixas outputs/ufes/iniciais/testes/sanidade/atual/iniciais/toy_UFES/melhor.json `
+    --referencia-fixas .tmp/testes/ufes/iniciais/sanidade/atual/iniciais/toy_UFES/melhor.json `
     --seed-referencia 42 --excel
 ```
 
@@ -79,7 +79,7 @@ escolhe outra pasta. `--criterio-parada tempo --tempo-max-s 60` roda até o limi
 com critério `geracoes`, o tempo é teto de segurança e atingi-lo registra orçamento
 incompleto e retorna falha. Ctrl+C conserva a melhor factível validada.
 
-**Registros.** Testes em `outputs/<ufes|itc>/brkga/testes/sanidade/atual/`. `--preservar NOME`
+**Registros.** Testes em `.tmp/testes/<ufes|itc>/brkga/sanidade/atual/`. `--preservar NOME`
 exige revisão commitada; campanhas preservadas usam `finalidade=piloto` por padrão
 (`--finalidade avaliacao_final` é explícito). A coleção guarda configurações, resultados,
 componentes e grade mínima por execução factível; `--perfil-saida diagnostico` acrescenta
@@ -138,10 +138,11 @@ parcela e a FO com o avaliador canônico; divergência impede publicar.
 
 ### Execução
 
-A inicial de produção corresponde à entrada histórica da Toy; a Toy atual tem outros bytes.
+A inicial de produção Toy corresponde à entrada preservada em
+`tests/fixtures/regressao_toy_740/`; a Toy de `data/instances/ufes/` tem outros bytes.
 
 ```powershell
-$instancia = "outputs/ufes/alns/completas/sintonia/irace_final_vix_01/fontes/data/instances/toy_UFES.ctt"
+$instancia = "tests/fixtures/regressao_toy_740/toy_UFES.ctt"
 $referencia = "outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json"
 .\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo cplex `
     $instancia --referencia-fixas $referencia --seed-referencia 42 --montar-apenas

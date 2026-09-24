@@ -23,6 +23,7 @@ from timetable.experiments.artefatos import (  # noqa: E402
     estado_solucao,
 )
 from timetable.experiments.construcao import preparar_construtivos  # noqa: E402
+from timetable.experiments.entradas import resolver_instancia_ufes  # noqa: E402
 from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
 from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.problems.ufes.referencia_institucional import (  # noqa: E402
@@ -60,12 +61,17 @@ def controles(saida: Path) -> dict:
         params = dict(base["parametros_alns"])
         iters = 740 if nome == "toy_UFES" else 40
         params.update(iters=iters, max_iters_sem_melhoria=iters + 1, tempo_max_s=2400)
+        inicial = iniciais / nome / "melhor.json"
+        instancia = resolver_instancia_ufes(
+            arquivo(f"data/instances/{nome}." + ("ctt" if nome == "toy_UFES" else "txt")),
+            json.loads(inicial.read_bytes())["instancia_sha256"],
+        )
         registro = run_instance(
-            caminho_instancia=arquivo(f"data/instances/{nome}." + ("ctt" if nome == "toy_UFES" else "txt")),
+            caminho_instancia=instancia,
             run_id="controle_migracao", args=argparse.Namespace(), raiz=saida,
             seed_utilizada=42, construtivos_a_executar=[],
             config=ExperimentConfig(parametros_alns=params,
-                                    solucao_inicial=str(iniciais / nome / "melhor.json"),
+                                    solucao_inicial=str(inicial),
                                     seed_construcao_esperada=42, manifesto_iniciais_obrigatorio=True),
         )
         registro = json.loads(json.dumps(registro))

@@ -14,9 +14,9 @@ from pathlib import Path
 from timetable.experiments.artefatos import escrever_json
 from timetable.experiments.catalogo import (
     FINALIDADES_TESTE,
-    caminho_grupo,
     encerrar_campanha,
     iniciar_campanha,
+    pasta_problema,
     validar_grupo,
 )
 
@@ -100,7 +100,8 @@ def caminho_teste(
             finalidade = "diagnostico"
     if finalidade not in FINALIDADES_TESTE:
         raise ValueError(f"Finalidade de teste inválida: {finalidade}")
-    return caminho_grupo(raiz, problema, algoritmo) / "testes" / finalidade
+    metodo = "iniciais" if algoritmo == "construtivo" else algoritmo
+    return Path(raiz).resolve() / ".tmp/testes" / pasta_problema(problema) / metodo / finalidade
 
 
 @contextmanager

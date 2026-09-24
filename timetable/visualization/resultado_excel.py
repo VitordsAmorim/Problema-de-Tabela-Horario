@@ -2,12 +2,12 @@
 from dataclasses import asdict
 from pathlib import Path
 
-from timetable.core.caminhos import caminho_projeto
 from timetable.experiments.artefatos import (
     assinatura_modelo_compativel,
     restaurar_solucao,
     sha256_arquivo,
 )
+from timetable.experiments.entradas import resolver_instancia_ufes
 from timetable.problems.ufes.contexto import montar_contexto
 from timetable.visualization.export_pipeline import exportar_excel_horarios
 
@@ -27,7 +27,7 @@ def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
             raise ValueError('Sem solução final factível para Excel')
         instancia = instancia_salva(resultado)
     else:
-        instancia = caminho_projeto(resultado["instancia"])
+        instancia = resolver_instancia_ufes(resultado["instancia"], resultado["instancia_sha256"])
     metodo = 'CPLEX' if cplex else 'BRKGA' if brkga else 'ALNS'
     destino = Path(diretorio) / f"{metodo}_{instancia.stem}.xlsx"
     if destino.exists():

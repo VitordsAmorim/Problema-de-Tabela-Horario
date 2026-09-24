@@ -21,7 +21,7 @@ def restaurar(pacote: Path, destino: Path) -> dict:
     with ZipFile(pacote) as z:
         z.extractall(destino)
     fontes = destino / "fontes.zip"
-    if fontes.exists():
+    if fontes.exists() and meta.get("tipo") != "historico":
         from pathlib import PurePosixPath
         with ZipFile(fontes) as z:
             nomes = z.namelist()
@@ -105,6 +105,11 @@ def indexar(*, raiz: Path = RAIZ) -> Path:
                       "tipo": meta.get("tipo", "estudo" if verificavel else "historico"),
                       "estado": meta.get("estado", "concluida" if verificavel else "historico"),
                       "verificacao": "hashes internos" if verificavel else "hash do ZIP",
+                      "origem": meta.get("origem"),
+                      "arquivos_originais": len(meta.get("originais", {})),
+                      "motivo": meta.get("motivo"),
+                      "reavaliacao": meta.get("reavaliacao"),
+                      "divergencias_fontes": meta.get("divergencias_fontes", []),
                       "resultados": f"outputs/results/{path.stem}"})
     destino = raiz / "outputs/results/indice_acervo.json"
     escrever_json(destino, {"versao": 1, "pacotes": itens})

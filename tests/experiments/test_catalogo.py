@@ -6,18 +6,20 @@ import pytest
 
 from timetable.experiments.armazenamento import area_teste, caminho_teste
 from timetable.experiments.catalogo import (
-    cadastrar_legado,
     caminho_output,
     encerrar_campanha,
-    executar_migracao,
     gerar_indice,
     iniciar_campanha,
-    planejar_migracao,
     reabrir_campanha,
     registrar_campanha,
     registrar_tarefa,
     resolver_campanha,
     resumo_campanha,
+)
+from timetable.experiments.legado.migracao_nominal import (
+    cadastrar_legado,
+    executar_migracao,
+    planejar_migracao,
 )
 
 pytestmark = pytest.mark.rapido

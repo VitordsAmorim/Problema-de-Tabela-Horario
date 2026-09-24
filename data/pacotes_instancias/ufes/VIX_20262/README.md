@@ -36,14 +36,12 @@ Links, nomes locais, tamanhos e hashes constam em `manifesto_fontes.json`.
 - Indicação explícita `Sala/Lab` torna toda a turma laboratorial.
 - As salas e os laboratórios estão disponíveis em todos os períodos.
 - Por orientação de professores da UFES, `Sala104`, `Sala108`, `Sala201`,
-  `Sala204`, `Sala207` e `Sala208` têm capacidade 55 nas instâncias VIX novas;
-  anteriormente estavam cadastradas com 50.
+  `Sala204`, `Sala207` e `Sala208` têm capacidade 55 nas instâncias VIX novas.
 - O solver escolhe a sala, inclusive para ofertas externas.
 - Horário e professor das ofertas externas são fixos.
 - Indisponibilidades docentes não integram esta instância.
-- Encontros internos 08h–12h são projetados como 09h–13h na referência.
+- Encontros internos 08h-12h são projetados como 09h-13h na referência.
 
 O pacote permanece fora da campanha vigente até as confirmações institucionais.
 Detalhes, perfis sintéticos e comparação com ALNS estão no
 [guia de dados](../../README.md).
-Consultar também o [índice dos pacotes](../../README.md).

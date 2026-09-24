@@ -138,12 +138,15 @@ def _ler_lista_instancias(caminho: Path) -> List[str]:
 def _campo_do_manifesto(caminho_csv: Path, chave: str) -> Optional[float]:
     """Le um campo numerico do manifesto.txt que fica ao lado do CSV."""
     rodada = caminho_csv.parent / "rodada.json"
-    if rodada.exists():
+    from timetable.experiments.irace_colecao import ler_metadado, metadado_existe
+
+    if metadado_existe(rodada):
         import json
 
         from timetable.experiments.artefatos import sha256_arquivo
-        meta = json.loads(rodada.read_text(encoding="utf-8"))
-        path = rodada.parent.parent / "manifesto.json"
+        meta = ler_metadado(rodada)
+        base = rodada.parent.parent if rodada.parent.name.startswith("tentativa_") else rodada.parent
+        path = base.parent / "manifesto.json"
         if sha256_arquivo(path) != meta["manifesto_sha256"]:
             raise ValueError("Manifesto da campanha alterado.")
         plano = json.loads(path.read_text(encoding="utf-8"))["protocolo"]
@@ -267,7 +270,9 @@ def main() -> int:
     args = ap.parse_args()
 
     caminho_csv = Path(args.csv)
-    if (caminho_csv.parent / "rodada.json").exists():
+    from timetable.experiments.irace_colecao import metadado_existe
+
+    if metadado_existe(caminho_csv.parent / "rodada.json"):
         fontes = caminho_csv.resolve().parent.parent / "fontes"
         if "--base-toml" not in sys.argv:
             from timetable.core.caminhos import caminho_projeto

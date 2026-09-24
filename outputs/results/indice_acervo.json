@@ -1,0 +1,384 @@
+{
+  "versao": 1,
+  "pacotes": [
+    {
+      "pacote": "outputs/arquivo/apoio_tmp.zip",
+      "sha256": "656d1cd72d1969ba9bfbd7976b41bbe7079eac945d4e24be73cf66be3867a6f3",
+      "bytes": 1912715,
+      "tipo": "historico",
+      "estado": "preservada_sem_certificacao",
+      "verificacao": "hashes internos",
+      "origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\tmp",
+      "arquivos_originais": 112,
+      "motivo": "Material auxiliar de tmp; entradas classificadas por SHA-256.",
+      "reavaliacao": "integridade dos bytes; sem validação científica dos rascunhos",
+      "divergencias_fontes": [],
+      "resultados": "outputs/results/apoio_tmp"
+    },
+    {
+      "pacote": "outputs/arquivo/irace_final_vix_01.zip",
+      "sha256": "6f77a691b8efc98b8338d3c43f8e06a6a53165bc2868c726c55dc5c30280d207",
+      "bytes": 1691554,
+      "tipo": "irace",
+      "estado": "concluida",
+      "verificacao": "hashes internos",
+      "origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\ufes\\alns\\completas\\sintonia\\irace_final_vix_01",
+      "arquivos_originais": 270,
+      "motivo": null,
+      "reavaliacao": "integridade, matriz de corridas e leitura dos Rdata",
+      "divergencias_fontes": [],
+      "resultados": "outputs/results/irace_final_vix_01"
+    },
+    {
+      "pacote": "outputs/arquivo/irace_oficial_2400.zip",
+      "sha256": "86d86dd02da2e0a035a2b1cdbb4d044b56d8728c1bd955e488aa93cd8ad5a5ca",
+      "bytes": 599977,
+      "tipo": "historico",
+      "estado": "preservada_sem_certificacao",
+      "verificacao": "hashes internos",
+      "origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\ufes\\alns\\parciais\\sintonia\\irace_oficial_2400",
+      "arquivos_originais": 162,
+      "motivo": "Campanha parcial: rodada 01 com seis avisos de orcamento; rodada 02 com estado historico em_execucao, processo local 8024 ja encerrado. Preservar os registros sem reescrita.",
+      "reavaliacao": "integridade dos bytes presentes; sem validação científica",
+      "divergencias_fontes": [],
+      "resultados": "outputs/results/irace_oficial_2400"
+    },
+    {
+      "pacote": "outputs/arquivo/piloto_740_4inst_20260919_000406.zip",
+      "sha256": "b6efe00371beb80f75f70082d97c94f32332c54935295744cf958d1b6460e175",
+      "bytes": 840002,
+      "tipo": "historico",
+      "estado": "preservada_sem_certificacao",
+      "verificacao": "hashes internos",
+      "origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\ufes\\alns\\completas\\sintonia\\piloto_740_4inst_20260919_000406",
+      "arquivos_originais": 183,
+      "motivo": "Fechamento cientifico recusado: fontes divergem dos hashes do manifesto; preservar exatamente os bytes presentes e as ressalvas.",
+      "reavaliacao": "integridade dos bytes presentes; sem validação científica",
+      "divergencias_fontes": [
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/config/ufes/pesos_soft.toml",
+          "esperado": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+          "encontrado": "dec25739f64916b381541e0c47509e4955fba901b797fccbf155d9b7b88605a9"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/core/__init__.py",
+          "esperado": "389e8288eb1a6e42f6caefd37109eb4df3a9b781cb750488d632dcba4597345d",
+          "encontrado": "3e13eeb0a4a2062f84b97b39f30994046d8b2d456d6221a2cecd481464a96b29"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/core/caminhos.py",
+          "esperado": "adc90200f9c155997e194a650c40b4084a6ad9b34c933043da0f87f0504487eb",
+          "encontrado": "3ed0948b32060c5daa2217ef83b2c541fea94fb398964716ee9369bc5ea06d39"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/core/resultado.py",
+          "esperado": "c0f01d16f53ebe6b4c43a1955670f248c2a84e5a69f9194b8793f31662bc5222",
+          "encontrado": "4a1c171ab1aee2327ff3c317835ee5bf6547751126df966a957fff1cfb054323"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/__init__.py",
+          "esperado": "6b5c9a1c67cb2e217fc00799334a2cd6cb720132ba20434eb7768a100691ff0b",
+          "encontrado": "66959ca7a91a953452e4f0ef0d9cf6baa9f28c73c070add2adb7b82dc9f189a7"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/compatibilidade.py",
+          "esperado": "79410dd3cc53995ba3ba4221501d407e6fac5cdca26da86f8d3cc17a4d53c620",
+          "encontrado": "7e780a94f44912662a02fadfebf9cf79d57bc5896a48960d2c98bdb3c6a6e04c"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/constraints/alocacao.py",
+          "esperado": "fa350ba6218fd32b841d041ece8ef81d92730959c505b025db5ffc23b68faaca",
+          "encontrado": "4d3aea38cb3b385b27049a1f8f737268d9eb80e97594e728ca3b705bd1e4cc00"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/constraints/hard_checks.py",
+          "esperado": "c139cd3e8b8388dcf29de3892590367504d5e48f3d0b27079f83608e8b9c63c1",
+          "encontrado": "3e4acb8468a3d1e7bc47005b3eb0e8a933da6eb9147b628c192ab574dea7b894"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/constraints/hard_preprocess.py",
+          "esperado": "2bc3a730f8f3033536ae263ae4f36f5b1fddae57c5f105c11b4dc4379187ad5b",
+          "encontrado": "d124ecc71bc63a942f3f6237b195c228df681b12b2dde3642255fb89893bbb3b"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/contexto.py",
+          "esperado": "4a4f666d43262ac8af2596a4a520dc8bba5972216aba6c60bbf31075dd5a6e56",
+          "encontrado": "8def01a5264be4f4f8960f84f9ff3352464dd31d29491a825f6222587cade055"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/domain/dominio.py",
+          "esperado": "7baa6fb04492a59ef2555a27c0bf77e108894f57f5d5106d519d29594594ea72",
+          "encontrado": "a920365ae6049405a3b6a1f83a0b3b44fb29c44a70accac7dc74e8837d568ce6"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/domain/recursos.py",
+          "esperado": "8098153c3602dd73be2e43d0aad0b20699aee814d5f2b15277480f04851f1f3d",
+          "encontrado": "ae849ec86607dd46f6ead98f9efd1937a5395ae484dffc4ff4e5d592848d4e1c"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/domain/slots.py",
+          "esperado": "458b890942c123da7659904cdc696f87b96767867d8dcfce24e95ab409190ffd",
+          "encontrado": "1fae4c0b598e31b10f31f1b6bb65757f4c8978dff25369eda7fe8841b2e5de8c"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/atribuicao.py",
+          "esperado": "a297e0812424ede098596799d70ae19c03390953c4431275af3d97bb24a8a8e4",
+          "encontrado": "132aedca956bfc362092c20e73b353573a195731d2495bb63765d8a70a3d7b34"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/avaliador.py",
+          "esperado": "e4382ea9db1a81d615ee49dcc8684ec9fff34cbf5944fe63a48e4fc5ef248116",
+          "encontrado": "c6e35f7b93575d211035afb09903e0a738360740189870658b2db5851240af0d"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/compactacao_curriculo.py",
+          "esperado": "4845fa23548968ec00fbfc6189b2d0b14d266b52ded5075798147fffdc2d97e8",
+          "encontrado": "836a3e34b310f4d58def713a1b2dc97634eaa84141099de2a29b8e3f89556a5d"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/components.py",
+          "esperado": "764c2cac9f637bd9285e4b8097a00b12ca3d995b8c1ecd329cfab9cced1b62b6",
+          "encontrado": "fc9a3c6514121ee8d9349638c9b1b42c6d4fe1e1321ee7a6562851eabcf95952"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/estabilidade_horario.py",
+          "esperado": "000625040c22c8a3e1e9da0d3e4a4d6aef4d4375fed3c5dbde268798b93a36cc",
+          "encontrado": "9bdce77baf38e6fbc53bdb26bb97cddb055493d7113597a649533a0091671959"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/estabilidade_sala.py",
+          "esperado": "df38a5781ab950134b0c5fe318d42f38bd1c413ce21610250572e9f3ce544aea",
+          "encontrado": "ed6a010795c40b36af5a40f0c03444fa9e56dfb231af0c09b01ebbb8364240bc"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/f_objetivo.py",
+          "esperado": "d663aa5ed24beada36f3cf31240132ab35d31b99b9475f922d37585c45ee478d",
+          "encontrado": "de71e52e03784aeef188e9b5bc7313d4dbcf4022be2965cf9356e9fb654fe05e"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/incremental.py",
+          "esperado": "1b5eb59857baeec02ec2bf1334f8112cd74652d74912c9ba7760ca7d7a9721a7",
+          "encontrado": "3bc275c7f0ea8a63736c12091f356289f00a5a6f84eee66a8481bd7523aeac8f"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/optativas_turno.py",
+          "esperado": "7275e5838edca5f6241a00f21c927b2803436b775a1190042bd5b6ffec23bf47",
+          "encontrado": "f3e65ce36b31b9a9b4301bf03acd933cae361f8a15b38c3fe63ee24b8278318c"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/periodos_vagos_professor.py",
+          "esperado": "6bc8144f8df93dc755b2d24b2d323fbb5d4d52ea8fc3a0e4a200233ab85c5712",
+          "encontrado": "f582e3fe85fd469f32b69bbde4aafb70b2d9605b45a5ca37f5d89d35ec9f2cd6"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/pesos.py",
+          "esperado": "35695a0d0fe05ea9f02b05db514579a6c8960a7e8e37e8379c67f847e134489c",
+          "encontrado": "9ce607c59b30c13083c6313dc4c00bbf1c63a4acd52cd7ae4b5d2e7571b9dec7"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/evaluation/sobrecarga_professor.py",
+          "esperado": "e9bafbba5ec914e5447169fa9efafaf7429c51d927b26a429cdfc475ae16f79b",
+          "encontrado": "1d813c2b334aae5cddf31d443e287ca5c1fa9cae49d88c500eb0e2f85b5c318a"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/expansion/expandir_aulas.py",
+          "esperado": "6bf1d9b03996e92dfd5a15e933f17835a7a893572e277cda90d56595607b54ca",
+          "encontrado": "8b61acd1275a75b8b0670b4f3e1fae1b13a0ce2cbfe4062933c3513b05535af4"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/models/aula.py",
+          "esperado": "365e869b9dc4f0373a886aea609a2af3ba10fac3ce1a1c11181305474a5864fb",
+          "encontrado": "356112e7a12b87d1de4205bf4208b2768374aa133a6968441594533f204150dc"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/models/problema.py",
+          "esperado": "8fa1a3ef7f60b25152e80fcfe57bbf7d164150d376180f067976cfc861823ec8",
+          "encontrado": "79390d17bc50274dbd8d545e18b467986e61423c3c1e7c51c38f788f9f2d5edd"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/parsing/__init__.py",
+          "esperado": "87f15fc50f3b52acffaac32a1eb8fb98d5e539b32c943e9ffc3f161914529368",
+          "encontrado": "e4b5ea04503779b6243ee94313f4f6cb322e04d12b7408c8ada42ea6efbba094"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/parsing/parser_ctt.py",
+          "esperado": "d27ced46f002b21f050bdb2a449a4b5ed7c19e56ef37dcdd38dea684c6223d29",
+          "encontrado": "7be89c07f3b4100fb078880ab08df8c916abfe15df7cc36ff6c4061c00eb0220"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/parsing/validacao.py",
+          "esperado": "7b70bd530ea686e6cb9f8b562d6b78627af2d72ee2f7d021e280a97c181ee212",
+          "encontrado": "11a33dae38264ec35dd6918969983b32905355b7f46e626e9b2efee5fdfcf70c"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/referencia_institucional.py",
+          "esperado": "deb4851e70b9bd68733a1330f6cfadd23b6e176df37be68f74ab3b99d8116968",
+          "encontrado": "b054e16b9d3c56837f3ec51afbc7524c6eab4afa88ca7a0a24c43e03a95a5613"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/solution/__init__.py",
+          "esperado": "07eb8f5ec6777e9b27d1526966866ee21df0f988d92085c77f8eb3fd72584dcf",
+          "encontrado": "31b5816fbf532c7b3130c2be43dc6cd80f8d596e1728f1ac76b97a7a89280233"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/solution/fixacoes.py",
+          "esperado": "9e9397ef346ee105d052fb3608fc43d021f8cf996e7c075f67e8e0e77b2ed658",
+          "encontrado": "444312ed5b91da45bd486252684ab68f9406150ee8f3aa243759d98d78f359e3"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/solution/operacoes.py",
+          "esperado": "9a16b016176317903c7d79d74e2c63bcd07be56983bb843df4604a824d16347c",
+          "encontrado": "b2c771b1f93b91cf00892c5c17a727b4e833af8a00b500e65b176c9686eb1763"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/problems/ufes/solution/solucao.py",
+          "esperado": "fa010c73af72a937abfa846049837c8484479b864eb0e94b90752842fc96f86a",
+          "encontrado": "2d31106b0029f0bd9a3854c02013ce81235b7edbb4dc2be8d4112b07739b4cfe"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/solver/construtivos/ufes/__init__.py",
+          "esperado": "a19b5b4786ea5bb55f555ae353df77b3168930a56cdeb82bdc78f4a2a48d3fa6",
+          "encontrado": "921f1b99adfe357c41f4c4293ebb9cde2b9478e13837fcbbcffc6839474221c9"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/solver/construtivos/ufes/candidatos.py",
+          "esperado": "e39c243ad9b420c914a5e9c15380a4df4ee67ffb5d532dc60b84545a6e5ea8b5",
+          "encontrado": "13238890f1b27135592b0e8f4208dae9818a35f7b6d816c44c9b8d620f6973dd"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/solver/construtivos/ufes/config.py",
+          "esperado": "c3abda0120c3512c5ecd6f045a1c993cf26824eaa999c8c59cdff7d1b4156a92",
+          "encontrado": "c94755dc4a71718f172777bc43642df451838b70d3b7f5eea1c23ab39d229dd6"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/solver/construtivos/ufes/construtivo.py",
+          "esperado": "346dc667b014dfeb5c88388c93f254b50655d3ff09364a64ba0f4e9eb20e2bfd",
+          "encontrado": "12bd94b1494240b9849e89fef2b530fc4bcc5775c2dfe06836ddea51a153fedc"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/timetable/solver/construtivos/ufes/explosao.py",
+          "esperado": "545251c51bbc2c21da8dfc7310063f7df4e965e759e4de5bf85401e762230ca0",
+          "encontrado": "a0dbb8fc02dc993a2452f23ffd11302f7ccc462430a58c67c4be3545f575836f"
+        },
+        {
+          "manifesto": "manifesto.json",
+          "arquivo": "fontes/tuning/irace/target-runner",
+          "esperado": "b0a9227855b7febd0ad4470a05982addd437278d821819482c8965ce49873267",
+          "encontrado": "2179ed7d59ae396d9b5c97179dd884d80fc1bee71afc6862dc22f79b8d1d87d5"
+        }
+      ],
+      "resultados": "outputs/results/piloto_740_4inst_20260919_000406"
+    },
+    {
+      "pacote": "outputs/arquivo/piloto_horizonte_treino_c110.zip",
+      "sha256": "cfbe4b0609099dc81a5060d805f08ee908076c2d596933edcfa8d88449c17c29",
+      "bytes": 294272,
+      "tipo": "historico",
+      "estado": "preservada_sem_certificacao",
+      "verificacao": "hashes internos",
+      "origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\ufes\\alns\\completas\\sensibilidade\\piloto_horizonte_treino_c110",
+      "arquivos_originais": 88,
+      "motivo": "Piloto historico sem execucao.json/plano no formato aceito pelo fechamento cientifico; preservar fontes, resultados e metadados sem certificacao adicional.",
+      "reavaliacao": "integridade dos bytes presentes; sem validação científica",
+      "divergencias_fontes": [],
+      "resultados": "outputs/results/piloto_horizonte_treino_c110"
+    },
+    {
+      "pacote": "outputs/arquivo/piloto_irace_1480_4inst_20260918.zip",
+      "sha256": "717257c02cc90cfa54e12cb10e35d78ffaea21d60c297c5f1223d71ec78dc5f5",
+      "bytes": 477007,
+      "tipo": "irace",
+      "estado": "interrompida",
+      "verificacao": "hashes internos",
+      "origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\ufes\\alns\\parciais\\sintonia\\piloto_irace_1480_4inst_20260918",
+      "arquivos_originais": 165,
+      "motivo": "Plano historico nao iniciado; entrada ALG_20262 mudou apos congelamento.",
+      "reavaliacao": "integridade, matriz de corridas e leitura dos Rdata",
+      "divergencias_fontes": [],
+      "resultados": "outputs/results/piloto_irace_1480_4inst_20260918"
+    },
+    {
+      "pacote": "outputs/arquivo/piloto_irace_1480_4inst_20260918_r2.zip",
+      "sha256": "9588e3197b97b71d761cfc7c9206ec75af4057b90eb477005eaff56ff7569bce",
+      "bytes": 476915,
+      "tipo": "irace",
+      "estado": "interrompida",
+      "verificacao": "hashes internos",
+      "origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\ufes\\alns\\parciais\\sintonia\\piloto_irace_1480_4inst_20260918_r2",
+      "arquivos_originais": 165,
+      "motivo": "Plano historico nao iniciado; entrada ALG_20262 mudou apos congelamento.",
+      "reavaliacao": "integridade, matriz de corridas e leitura dos Rdata",
+      "divergencias_fontes": [],
+      "resultados": "outputs/results/piloto_irace_1480_4inst_20260918_r2"
+    },
+    {
+      "pacote": "outputs/arquivo/piloto_orc_c110.zip",
+      "sha256": "25432cb221af35e68aa52db7a3ed495aa3ccf76739089b8b3f2ce614f0740f58",
+      "bytes": 278647,
+      "tipo": "historico",
+      "estado": "preservada_sem_certificacao",
+      "verificacao": "hashes internos",
+      "origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\ufes\\alns\\completas\\sensibilidade\\piloto_orc_c110",
+      "arquivos_originais": 88,
+      "motivo": "Piloto historico sem execucao.json/plano no formato aceito pelo fechamento cientifico; preservar fontes, resultados e metadados sem certificacao adicional.",
+      "reavaliacao": "integridade dos bytes presentes; sem validação científica",
+      "divergencias_fontes": [],
+      "resultados": "outputs/results/piloto_orc_c110"
+    },
+    {
+      "pacote": "outputs/arquivo/piloto_orc_c110_g1.zip",
+      "sha256": "7f5acd945ac96421447ee806c56212ebedb3ed1f9105c5d06c57122a1d91294a",
+      "bytes": 163887,
+      "tipo": "historico",
+      "estado": "preservada_sem_certificacao",
+      "verificacao": "hashes internos",
+      "origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario\\outputs\\ufes\\alns\\completas\\sensibilidade\\piloto_orc_c110_g1",
+      "arquivos_originais": 40,
+      "motivo": "Piloto historico sem execucao.json/plano no formato aceito pelo fechamento cientifico; preservar fontes, resultados e metadados sem certificacao adicional.",
+      "reavaliacao": "integridade dos bytes presentes; sem validação científica",
+      "divergencias_fontes": [],
+      "resultados": "outputs/results/piloto_orc_c110_g1"
+    }
+  ]
+}

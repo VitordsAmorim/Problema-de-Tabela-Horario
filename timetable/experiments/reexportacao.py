@@ -31,10 +31,25 @@ def _ler(path: Path) -> dict:
 
 def exportar(registro: Path, destino: Path, formatos: list[str],
              instancia: Path | None = None) -> dict:
+    try:
+        from timetable.experiments.derivados import gravar_origem, identificar_campanha
+        from timetable.experiments.persistencia import serializar_json, sha256_bytes
+    except ImportError:  # O modelo congelado pode preceder os módulos de procedência.
+        import runpy
+
+        apoio = runpy.run_path(str(Path(__file__).with_name("derivados.py")))
+        gravar_origem = apoio["gravar_origem"]
+        identificar_campanha = apoio["identificar_campanha"]
+        serializar_json = apoio["serializar_json"]
+        sha256_bytes = apoio["sha256_bytes"]
     from timetable.visualization.resultado_excel import exportar_resultado_excel
 
+    if not formatos or set(formatos) - {"excel", "csv"}:
+        raise ValueError("Informe formatos excel e/ou csv")
     registro = _caminho(registro)
     r = _ler(registro)
+    campanha = identificar_campanha(registro)
+    hash_conteudo = sha256_bytes(serializar_json(r))
     def bytes_registro():
         if registro.is_file():
             return registro.read_bytes()
@@ -45,6 +60,8 @@ def exportar(registro: Path, destino: Path, formatos: list[str],
     # Adaptação somente em memória para transferência entre máquinas.
     adaptado = copy.deepcopy(r)
     if instancia:
+        if hashlib.sha256(instancia.read_bytes()).hexdigest() != r["instancia_sha256"]:
+            raise ValueError("A instância informada difere do SHA-256 do registro.")
         adaptado["instancia"] = str(instancia.resolve())
     destino.mkdir(parents=True, exist_ok=False)
     if "excel" in formatos:
@@ -65,17 +82,21 @@ def exportar(registro: Path, destino: Path, formatos: list[str],
                 w.writeheader()
                 w.writerows({k: json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list))
                              else v for k, v in row.items()} for row in linhas)
-    def sha(path):
-        return hashlib.sha256(path.read_bytes()).hexdigest()
     if bytes_registro() != dados:
         raise ValueError("Registro mudou durante a exportação.")
-    meta = {"tipo": "derivado", "registro": str(registro.resolve()),
-            "registro_sha256": hashlib.sha256(dados).hexdigest(),
-            "formatos": formatos,
-            "arquivos": {p.name: sha(p) for p in destino.iterdir() if p.is_file()}}
-    (destino / "origem.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2),
-                                       encoding="utf-8")
-    return meta
+    if identificar_campanha(registro) != campanha:
+        raise ValueError("Identidade da campanha mudou durante a exportação.")
+    return gravar_origem(
+        destino, campanha=campanha,
+        fontes={"registro": {"run_id": r.get("run_id"), "caminho": str(registro.resolve()),
+                             "conteudo_sha256": hash_conteudo,
+                             "instancia_sha256": r.get("instancia_sha256")}},
+        parametros={"formatos": formatos, "instancia": str(instancia) if instancia else None,
+                    "exportador_sha256": sha256_bytes(Path(__file__).read_bytes())},
+        arquivos=[p for p in destino.iterdir() if p.is_file()],
+        extras={"registro": str(registro.resolve()),
+                "registro_sha256": hashlib.sha256(dados).hexdigest(), "formatos": formatos},
+    )
 
 
 def main() -> int:

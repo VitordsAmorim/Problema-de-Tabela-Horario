@@ -3,8 +3,8 @@
 Pacote de procedência da instância conjunta de Ciência da Computação e
 Engenharia de Computação da UFES para 2025/2.
 
-Instância preliminar, fora da campanha vigente. [Índice dos pacotes](../../README.md)
-e [premissas institucionais](../../README.md).
+Instância preliminar, fora da campanha vigente. Premissas comuns e pendências:
+[índice dos pacotes](../../README.md).
 
 ## Estado atual
 
