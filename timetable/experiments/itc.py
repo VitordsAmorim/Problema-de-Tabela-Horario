@@ -17,6 +17,7 @@ from timetable.problems.itc2007.cb_ctt.avaliacao import PESOS
 from timetable.solver.alns.itc2007.algoritmo import buscar
 from timetable.solver.alns.itc2007.config import ParametrosALNS
 
+from .catalogo import caminho_output
 from .contratos import AvaliacaoRegistrada, EstadoRegistrado, RegistroALNS, SolucaoRegistrada
 from .itc_iniciais import carregar_referencia, identidade_modelo, ler_objeto
 from .persistencia import sha256_bytes
@@ -42,6 +43,7 @@ def envelope_avaliacao(av) -> AvaliacaoRegistrada:
 
 
 def ler_inicial(manifesto: Path, instancia: Path, seed: int) -> tuple[dict, dict]:
+    manifesto = caminho_output(manifesto, raiz=raiz_dados())
     m = json.loads(manifesto.read_bytes())
     if m.get('problema') != 'itc2007_cbctt':
         raise ValueError('Manifesto de iniciais não é ITC')
@@ -52,7 +54,7 @@ def ler_inicial(manifesto: Path, instancia: Path, seed: int) -> tuple[dict, dict
     if ref['base_deposito'] not in {'repositorio', 'manifesto'}:
         raise ValueError('Base do depósito ITC desconhecida')
     base = raiz_dados() if ref['base_deposito'] == 'repositorio' else manifesto.parent
-    deposito = (base / relativo).resolve()
+    deposito = caminho_output(base / relativo, raiz=raiz_dados()).resolve()
     if not deposito.is_relative_to(raiz_dados().resolve()):
         raise ValueError('Inicial deve estar no repositório de dados')
     payload = carregar_referencia(deposito, ref, instancia)
@@ -68,7 +70,7 @@ def ler_inicial_referenciada(ref: dict) -> dict:
     relativo = Path(ref['origem'])
     if relativo.is_absolute() or '..' in relativo.parts:
         raise ValueError('Referência ITC fora do repositório')
-    objeto = (raiz_dados() / relativo).resolve()
+    objeto = caminho_output(raiz_dados() / relativo, raiz=raiz_dados()).resolve()
     if (not objeto.is_relative_to(raiz_dados().resolve())
             or objeto.name != f"{ref['sha256']}.json" or objeto.parent.name != 'objetos'):
         raise ValueError('Referência de objeto ITC incompatível')

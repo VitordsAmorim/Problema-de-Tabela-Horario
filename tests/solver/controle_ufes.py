@@ -55,7 +55,7 @@ def executar_controle() -> dict:
     referencia_path = RAIZ / "tests/fixtures/regressao_toy_740/referencia.json"
     ref = json.loads(referencia_path.read_bytes())
     instancia = entrada_controle(RAIZ, ref)
-    inicial = (RAIZ / "outputs/ufes/iniciais/iniciais_producao_20260909"
+    inicial = (RAIZ / "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909"
                / "construtivos/toy_UFES/melhor.json")
     ctx = montar_contexto(instancia)
     sol, _ = carregar_inicial(inicial, instancia, ctx, seed_esperada=42,

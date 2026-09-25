@@ -3,7 +3,7 @@
 Comandos por grupo, suíte completa, dependências e validação no GitHub:
 [guia principal de execução](../docs/EXECUCAO_WINDOWS.md#testes).
 Destino e substituição dos logs/XML: [armazenamento de testes](../outputs/README.md#testes).
-Os slots ficam em `.tmp/testes/`, com uma conclusão e uma falha por grupo/finalidade.
+Os slots dos testes automatizados ficam em `.tmp/testes/`, com uma conclusão e uma falha por grupo/finalidade.
 Usar `scripts/manutencao/exportar_teste.py` para preservar explicitamente uma evidência.
 Ruff, tipagem e exceções dos arquivos congelados:
 [qualidade do código](../docs/EXECUCAO_WINDOWS.md#qualidade-do-código).

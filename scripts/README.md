@@ -26,6 +26,7 @@ ficam no [guia principal de armazenamento](../outputs/README.md).
 | Fechar ou transferir resultados | `manutencao/fechar_campanha.py`, `manutencao/acervo.py` | [Acervo](../outputs/README.md) |
 | Localizar campanhas e reconstruir índice | `manutencao/organizar_outputs.py --indice` | [Outputs](../outputs/README.md) |
 | Migrar uma cópia de layout histórico | `manutencao/migrar_outputs_historicos.py` | [Outputs](../outputs/README.md) |
+| Migrar para caminhos estáveis e soluções construtivas | `manutencao/reorganizar_outputs.py --aplicar` | [Migração](../outputs/README.md#migrar-outro-checkout) |
 | Ler registros (inclusive V1/V2) sem nova busca | `analises/consultar_resultado.py REGISTRO` | [Registros](../outputs/README.md#registros) |
 | Consultar metadados ou avaliações do irace | `analises/consultar_irace.py PASTA` | [Registros](../outputs/README.md#registros) |
 | Guardar explicitamente um slot temporário em ZIP | `manutencao/exportar_teste.py DESTINO.zip` | [Testes](../outputs/README.md#testes) |
@@ -44,7 +45,7 @@ arquivos existentes. Não executar geradores como teste de sanidade durante uma 
 
 ## Destinos de saída
 
-A estrutura por problema, método, estado, **finalidade** e campanha é definida no
+A estrutura por problema, método e uso (`testes`, `campanhas`, `irace`) é definida no
 [guia principal de armazenamento](../outputs/README.md). Ali também estão os comandos
 para consultar registros, exportar horários, localizar campanhas e migrar layouts antigos.
 Diagnósticos de custo, SNR e confronto usam [slots gerenciados](../outputs/README.md#testes)

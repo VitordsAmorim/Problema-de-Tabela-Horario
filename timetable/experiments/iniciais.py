@@ -105,7 +105,7 @@ def congelar_iniciais(fontes: dict[Path, Path], destino: Path,
             raise ValueError("Instâncias com o mesmo nome no conjunto de iniciais.")
         copias[instancia.stem] = (fonte, dados)
     raiz = raiz_dados()
-    compartilhadas = raiz / "outputs/ufes/iniciais"
+    compartilhadas = raiz / "outputs/ufes/solucoes_construtivas"
     itens = {}
     for nome, (fonte, dados) in copias.items():
         identidade = identidade_inicial(fonte)

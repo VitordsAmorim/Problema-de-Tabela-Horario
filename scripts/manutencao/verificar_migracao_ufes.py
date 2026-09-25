@@ -128,7 +128,7 @@ def main() -> int:
         resultado["arquivos_protegidos_conferidos"] = len(protegidos)
     else:
         pastas = ("data", "outputs/ufes", "outputs/itc",
-                  "outputs/results", "tests/fixtures")
+                  "outputs/acervo/ufes/derivados", "tests/fixtures")
         arquivos = {p for pasta in pastas for p in (ROOT / pasta).rglob("*")
                     if p.is_file() and "__pycache__" not in p.parts}
         arquivos.add(arquivo("config/pesos_soft.toml"))

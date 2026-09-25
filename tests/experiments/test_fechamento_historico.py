@@ -15,7 +15,7 @@ pytestmark = pytest.mark.integracao
 
 @pytest.fixture
 def historica(tmp_path):
-    pasta = tmp_path / "outputs/ufes/alns/parciais/sintonia/legado"
+    pasta = tmp_path / "outputs/ufes/alns/irace/legado"
     (pasta / "fontes").mkdir(parents=True)
     (pasta / "fontes/entrada.txt").write_bytes(b"bytes preservados\r\n")
     (pasta / "manifesto.json").write_text(json.dumps({
@@ -53,7 +53,7 @@ def test_historico_exige_motivo_e_conferencia(historica, motivo, conferidos):
     raiz, pasta = historica
     with pytest.raises(ValueError, match="motivo"):
         fechar_campanha(pasta, raiz=raiz, historica=motivo, processos_conferidos=conferidos)
-    assert not (raiz / "outputs/arquivo").exists()
+    assert not (raiz / "outputs/acervo/ufes").exists()
 
 
 @pytest.mark.parametrize("caso", ["vivo", "remoto", "lock", "sem_pid"])

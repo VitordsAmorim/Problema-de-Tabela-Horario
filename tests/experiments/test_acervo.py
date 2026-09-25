@@ -13,7 +13,7 @@ pytestmark = pytest.mark.integracao
 
 @pytest.fixture
 def pacote(tmp_path):
-    path = tmp_path / "outputs/arquivo/campanha.zip"
+    path = tmp_path / "outputs/acervo/ufes/campanha.zip"
     path.parent.mkdir(parents=True)
     dados = {"dados/rodada.json": b'{"seed":42}', "tabela.csv": b"fo\n35\n"}
     hashes = {n: digest(b) for n, b in dados.items()}

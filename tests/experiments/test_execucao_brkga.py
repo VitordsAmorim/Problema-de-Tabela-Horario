@@ -18,7 +18,7 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
         repositorio, problema, preservar, monkeypatch, tmp_path):
     instancia = ('data/instances/ufes/toy_UFES.ctt' if problema == 'ufes' else
                  'data/instances/itc2007/cb_ctt/comp01.ctt')
-    ref = repositorio / ('outputs/ufes/iniciais/iniciais_producao_20260909'
+    ref = repositorio / ('outputs/ufes/solucoes_construtivas/iniciais_producao_20260909'
                          '/construtivos/toy_UFES/melhor.json')
     original = ref.read_bytes()
     cli(repositorio, '--problema', problema, '--metodo', 'brkga', instancia,
@@ -27,8 +27,8 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
         *(['--excel'] if problema == 'ufes' else []),
         *(['--preservar', 'brkga_basico'] if preservar else []))
     assert ref.read_bytes() == original
-    base = repositorio / (f'outputs/{problema}/brkga/completas/pilotos/brkga_basico'
-                          if preservar else f'.tmp/testes/{problema}/brkga/sanidade/atual')
+    base = repositorio / (f'outputs/{problema}/brkga/campanhas/brkga_basico'
+                          if preservar else f'outputs/{problema}/brkga/testes/atual')
     monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
     paths = listar_registros(base)
     assert len(paths) == 1 and not paths[0].exists()
@@ -79,7 +79,7 @@ def test_config_de_outro_problema_nao_e_aceita(repositorio):
 
 
 def test_excel_brkga_em_pasta_escolhida_e_itc_recusado(repositorio, tmp_path):
-    ref = repositorio / ('outputs/ufes/iniciais/iniciais_producao_20260909'
+    ref = repositorio / ('outputs/ufes/solucoes_construtivas/iniciais_producao_20260909'
                          '/construtivos/toy_UFES/melhor.json')
     excel = tmp_path / 'excel'
     cli(repositorio, '--problema', 'ufes', '--metodo', 'brkga',

@@ -4,41 +4,58 @@ Guia principal de armazenamento, consulta, exportação e preservação dos resu
 Ambiente e comandos para executar os algoritmos estão no
 [guia de execução](../docs/EXECUCAO_WINDOWS.md).
 
-As saídas experimentais seguem `outputs/<problema>/<metodo>/<estado>/<finalidade>/<campanha>/`.
-As pastas são criadas sob demanda. Saídas descartáveis ficam em `.tmp/testes/`, fora de
-`outputs/` e ignoradas pelo Git. Nenhum commit ou push é feito automaticamente.
+As saídas são separadas por problema, método e uso. Os caminhos de campanhas são
+estáveis: estado e finalidade ficam em `estado.json` e `catalogo.json`, sem mover a
+campanha ao concluir ou interromper. As pastas são criadas sob demanda.
 
 ```text
 outputs/
   ufes/
-    iniciais/<conjunto>/construtivos/          # conjuntos compartilhados de iniciais
-    iniciais/objetos/<sha256>.json             # iniciais novas, uma cópia por conteúdo
+    solucoes_construtivas/
+      iniciais_producao_20260909/construtivos/
+      objetos/<sha256>.json
+      testes/{atual,falha}/
+      campanhas/<nome>/
     alns/
-      completas/<finalidade>/<campanha>/
-      parciais/<finalidade>/<campanha>/
-      em_andamento/<finalidade>/<campanha>/
-    brkga/                                     # mesmas áreas
-    cplex/                                     # mesmas áreas
+      testes/{atual,falha}/
+      campanhas/<nome>/
+      irace/<nome>/
+    brkga/                       # testes, campanhas e irace
+    cplex/                       # testes e campanhas
   itc/
-    iniciais/                                  # compartilhadas/objetos e completas
-    alns/                                      # mesmas áreas
-    brkga/                                     # mesmas áreas
-  arquivo/                                     # só quando se fecha um pacote ZIP
-  results/                                     # só por publicação manual
-.tmp/testes/<problema>/<metodo>/<finalidade>/{atual,falha,em_execucao}/
+    solucoes_construtivas/        # testes, campanhas e compartilhadas/objetos
+    alns/                        # testes, campanhas e irace
+    brkga/                       # testes, campanhas e irace
+  acervo/
+    indice.json
+    ufes/<nome>.zip
+    itc/<nome>.zip
 ```
 
-| Estado | Significado |
-|---|---|
-| `completas` | Matriz declarada cumprida e validada. Não significa ótimo, factível nem avaliação final |
-| `parciais` | Interrompida ou incompleta, com propósito e motivo; não é apagada automaticamente |
-| `em_andamento` | Plano declarado, execução em curso |
-| `.tmp/testes/` | Slots substituíveis: `sanidade`, `desempenho`, `diagnostico` |
+`testes/atual/` contém o último lote concluído; uma nova execução do mesmo problema e
+método substitui esse lote. `falha/` conserva a última falha, sem apagar `atual/`.
+Durante a execução existe `em_execucao/`; `politica.json` identifica a área substituível.
+`campanhas/` contém execuções preservadas. `irace/` contém campanhas de sintonia.
+`acervo/` contém pacotes verificáveis; derivados selecionados são publicados explicitamente
+em `acervo/<problema>/derivados/<nome>/`.
 
-Finalidades de campanha: `sintonia`, `sensibilidade`, `desempenho`, `diagnostico`,
-`construcao`, `pilotos`, `avaliacao_final`. Construções isoladas usam `iniciais` no lugar do
-método. O identificador `itc2007_cbctt` continua aceito e é armazenado em `itc/`.
+O estado pode ser `em_andamento`, `completa` ou `parcial`. Completa significa que a matriz
+declarada foi cumprida e validada; não significa ótimo, factível ou avaliação final.
+Finalidades: `sintonia`, `sensibilidade`, `desempenho`, `diagnostico`, `construcao`,
+`piloto` e `avaliacao_final`. O identificador `itc2007_cbctt` continua aceito como `itc/`.
+O índice mantém a classificação histórica dos pilotos BRKGA sem reescrever seus catálogos.
 Localizar uma campanha: `python scripts/manutencao/organizar_outputs.py --localizar NOME`.
+
+Ferramentas de manutenção, pytest e verificações internas usam `.tmp/testes/`, separados
+dos testes dos algoritmos. Nenhum commit ou push é feito automaticamente.
+
+### Migrar outro checkout
+
+`python scripts/manutencao/reorganizar_outputs.py` mostra o plano; `--aplicar` move os
+arquivos e confere todos os hashes. Recusa destinos ocupados, locks, execuções pendentes e
+links. O inventário da movimentação fica em `.tmp/migracao_outputs.json`. Os manifestos e
+registros históricos permanecem byte a byte; leitores aceitam aliases dos caminhos antigos.
+Depois, `python scripts/manutencao/acervo.py indexar` atualiza o índice consultável do acervo.
 
 ## Campanhas preservadas
 
@@ -66,16 +83,16 @@ Cada campanha declara a matriz antes de executar:
 ## Iniciais
 
 Conjunto de produção, versionado no Git e apontado por `[execucao].dir_construtivos` em
-`config/ufes/experimento.toml`: `ufes/iniciais/iniciais_producao_20260909/construtivos/`, com
+`config/ufes/experimento.toml`: `ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`, com
 `manifesto.json` e um `melhor.json` por instância (ALG_20232, ALG_20241, VIX_20232, VIX_20241,
 toy_UFES).
 
 | Uso | Caminho |
 |---|---|
-| Construção descartável (fora de outputs) | `.tmp/testes/ufes/iniciais/sanidade/atual/iniciais/<instancia>/melhor.json` |
-| Construção citável (`--etapa construir --preservar NOME`) | `ufes/iniciais/completas/construcao/<nome>/construtivos/<instancia>/melhor.json` |
-| Inicial nova referenciada por campanha | `ufes/iniciais/objetos/<sha256>.json` |
-| ITC | `itc/iniciais/compartilhadas/objetos/<sha256>.json`, com um `indice.json` ([ITC](../docs/ITC2007.md#construção-inicial)) |
+| Construção em slot substituível | `outputs/ufes/solucoes_construtivas/testes/atual/iniciais/<instancia>/melhor.json` |
+| Construção citável (`--etapa construir --preservar NOME`) | `ufes/solucoes_construtivas/campanhas/<nome>/construtivos/<instancia>/melhor.json` |
+| Inicial nova referenciada por campanha | `ufes/solucoes_construtivas/objetos/<sha256>.json` |
+| ITC | `itc/solucoes_construtivas/compartilhadas/objetos/<sha256>.json`, com um `indice.json` ([ITC](../docs/ITC2007.md#construção-inicial)) |
 
 O manifesto registra instância, SHA-256 do arquivo, semente de construção e hashes de
 instância, modelo e pesos. O carregador confere hash, semente, compatibilidade e avaliação
@@ -154,10 +171,10 @@ Após o [exemplo ALNS Toy](../docs/EXECUCAO_WINDOWS.md#executar-a-cli), conferir
 
 ```powershell
 $r = .\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py `
-    .tmp/testes/ufes/alns/sanidade/atual/resultados/toy_UFES/ultimo.json | ConvertFrom-Json
+    outputs/ufes/alns/testes/atual/resultados/toy_UFES/ultimo.json | ConvertFrom-Json
 $r.depois.avaliacao | Format-List objetivo, hard_ok
 $r.orcamento | Format-List iteracoes_executadas, orcamento_completo
-Get-ChildItem .tmp/testes/ufes/alns/sanidade/atual/excel | Format-Table Name, Length
+Get-ChildItem outputs/ufes/alns/testes/atual/excel | Format-Table Name, Length
 ```
 
 ## Exportar derivados
@@ -166,7 +183,7 @@ Exportar derivados sem nova busca:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/reexportar_resultado.py `
-    .tmp/testes/ufes/alns/sanidade/atual/resultados/toy_UFES/ultimo.json --formatos excel csv
+    outputs/ufes/alns/testes/atual/resultados/toy_UFES/ultimo.json --formatos excel csv
 ```
 
 `--saida PASTA_NOVA` preserva os derivados; `--instancia CAMINHO` aceita a entrada em outro
@@ -189,7 +206,7 @@ Depois do [exemplo ALNS ITC](../docs/ITC2007.md#execução-integrada-e-coleção
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py `
-    .tmp/testes/itc/alns/sanidade/atual/resultados/comp01/seed7.json `
+    outputs/itc/alns/testes/atual/resultados/comp01/seed7.json `
     --exportar-itc grade_comp01.out
 ```
 
@@ -206,8 +223,8 @@ ler o Rdata.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/gerar_horarios_irace.py `
-    outputs/ufes/alns/completas/sintonia/NOME_DA_CAMPANHA `
-    --saida outputs/ufes/alns/completas/sintonia/NOME_DA_CAMPANHA/derivadas/horarios.xlsx
+    outputs/ufes/alns/irace/NOME_DA_CAMPANHA `
+    --saida outputs/ufes/alns/irace/NOME_DA_CAMPANHA/derivadas/horarios.xlsx
 ```
 
 Substituir `NOME_DA_CAMPANHA` pela campanha concluída. O exemplo cria um relatório novo.
@@ -232,13 +249,13 @@ o arquivo identifica explicitamente as reproduções. A campanha congelada não 
 
 ## Testes
 
-Cada slot (`.tmp/testes/<problema>/<metodo>/<finalidade>/`) tem `politica.json`.
+Cada slot de algoritmo (`outputs/<problema>/<metodo>/testes/`) tem `politica.json`.
 O gerenciador escreve em
 `em_execucao/`, promove para `atual/` ao concluir e, se falhar, mantém `atual/` e substitui só
-`falha/`: no máximo uma conclusão e uma falha por finalidade. Recusa pastas sem marcação,
+`falha/`: no máximo uma conclusão e uma falha por problema e método. Recusa pastas sem marcação,
 symlinks, junctions e execuções simultâneas no mesmo slot. Após queda abrupta, remover
 `em_uso.lock` só depois de confirmar que nada daquele slot está rodando. Não guardar dados
-científicos únicos em slots de teste; copiar a evidência para uma campanha antes.
+científicos únicos em slots de teste; exportar a evidência antes de substituí-la.
 
 Os [comandos de teste](../docs/EXECUCAO_WINDOWS.md#testes) usam o gerenciador
 `scripts/manutencao/teste_rapido.py`. O marcador `{saida}` aponta para a pasta da execução.
@@ -255,7 +272,8 @@ Exportar explicitamente a evidência que precisar conservar antes de outro diagn
 
 O ZIP novo contém o slot e um manifesto de hashes conferidos. `--estado falha` exporta a
 última falha; `--problema` e `--algoritmo` escolhem outro grupo. O comando recusa sobrescrita
-e slot em uso. A CI publica explicitamente seus logs temporários como artefatos.
+e slot em uso. Para exportar o lote ALNS em outputs, usar `--categoria alns`;
+`--categoria diagnostico` (padrão) exporta o slot interno. A CI publica explicitamente seus logs temporários como artefatos.
 
 ## Transferir e arquivar
 
@@ -263,15 +281,15 @@ Para copiar uma campanha nova: coleções, manifestos e as iniciais referenciada
 Git registrada acessível; não copiar o cache temporário. SQLite só com escritores encerrados.
 Conferir SHA-256 na origem e no destino.
 
-Fechamento opcional em ZIP (`arquivo/<nome>.zip` no layout por finalidade; layouts anteriores
+Fechamento opcional em ZIP (`acervo/ufes/<nome>.zip` para UFES; `acervo/itc/` para ITC; layouts anteriores
 podem usar `<problema>__<algoritmo>__<nome>.zip`), resumo em `_acervo/resumo.csv`:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/ufes/alns/completas/sintonia/NOME `
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/ufes/alns/irace/NOME `
     --rscript "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
-.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/arquivo/NOME.zip --conferir
-.\.venv\Scripts\python.exe scripts/manutencao/acervo.py restaurar outputs/arquivo/NOME.zip
-.\.venv\Scripts\python.exe scripts/manutencao/acervo.py copiar outputs/arquivo/NOME.zip "D:/AcervoMestrado"
+.\.venv\Scripts\python.exe scripts/manutencao/fechar_campanha.py outputs/acervo/ufes/NOME.zip --conferir
+.\.venv\Scripts\python.exe scripts/manutencao/acervo.py restaurar outputs/acervo/ufes/NOME.zip
+.\.venv\Scripts\python.exe scripts/manutencao/acervo.py copiar outputs/acervo/ufes/NOME.zip "D:/AcervoMestrado"
 ```
 
 O fechamento valida plano e rodadas; em pilotos reavalia as grades com o código registrado, no
@@ -282,7 +300,7 @@ precisa ser pasta nova. `--mover-originais` testa a restauração em uma pasta t
 confere novamente o inventário e move os originais validados para
 `to_delete/campanhas/<nome>/`. `acervo.py planejar-limpeza PACOTE --backup COPIA` só produz um
 plano, sem apagar. `acervo.py publicar ... --arquivos CAMINHO` e `acervo.py indexar` criam
-`results/` apenas quando chamados. Nada é apagado automaticamente por idade ou tamanho.
+`acervo/<problema>/derivados/` e `acervo/indice.json` apenas quando chamados. Nada é apagado automaticamente por idade ou tamanho.
 
 Legado que não atende ao fechamento científico pode ser preservado integralmente com
 `--historica "MOTIVO" --processos-conferidos`. Esse modo registra
@@ -293,7 +311,7 @@ Locks impedem o arquivamento. Um estado histórico de execução só é aceito q
 processos também é exigida para campanhas antigas sem registro operacional.
 
 O inventário e as ressalvas ficam no `fechamento.json` dentro de cada ZIP. O índice
-`results/indice_acervo.json` registra SHA-256 dos pacotes, origem e tipo de validação.
+`acervo/indice.json` registra SHA-256 dos pacotes, origem e tipo de validação.
 `to_delete/campanhas/` conserva os diretórios originais e não é apagado por esse fluxo.
 Hashes e restauração local não substituem uma cópia em outro dispositivo.
 O mecanismo exclui caches regeneráveis (`__pycache__`, `.pytest_cache`, `node_modules`)
@@ -302,8 +320,8 @@ do pacote; esses diretórios, se presentes, permanecem nos originais movidos.
 ## Git
 
 Versionado em `outputs/`: este README, `migracao_layout_20260917.json`, o conjunto de iniciais
-de produção, o índice do acervo e, por exceção nominal, `arquivo/irace_final_vix_01.zip` e
-`arquivo/piloto_740_4inst_20260919_000406.zip`, com o conteúdo integral dessas campanhas.
+de produção, o índice do acervo e, por exceção nominal, `acervo/ufes/irace_final_vix_01.zip` e
+`acervo/ufes/piloto_740_4inst_20260919_000406.zip`, com o conteúdo integral dessas campanhas.
 Os demais pacotes são locais e precisam ser transferidos à parte entre máquinas. O
 `.gitignore` ainda tem regras para caminhos de layouts anteriores; os diretórios originais
 das campanhas arquivadas estão em `to_delete/campanhas/`, ignorado pelo Git. Uma campanha nova
@@ -316,11 +334,11 @@ instruções para uma campanha atual.
 
 | Campanha | Local | O que é |
 |---|---|---|
-| `irace_final_vix_01` | `arquivo/irace_final_vix_01.zip` | 10 rodadas (sementes 1001 a 1010), cenário `alns_reativo_740`, treino ALG_20232 e VIX_20232, 23.981 avaliações, zero avisos de orçamento |
-| `piloto_740_4inst_20260919_000406` | `arquivo/piloto_740_4inst_20260919_000406.zip` | Piloto de racing do cenário vigente, 1.200 avaliações; preservado sem certificação, com divergências de fontes registradas no pacote |
-| `piloto_horizonte_treino_c110`, `piloto_orc_c110`, `piloto_orc_c110_g1` | `arquivo/<nome>.zip` | Pilotos de horizonte com a config 110 de `irace_final_vix_01`, 17 e 18/09; preservados sem certificação por usarem formato antigo |
-| `irace_oficial_2400` | `arquivo/irace_oficial_2400.zip` | Uma rodada encerrada (seis avisos de orçamento) e outra sem encerramento; estado órfão preservado sem reescrita e sem certificação |
-| `piloto_irace_1480_4inst_20260918`, `_r2` | `arquivo/<nome>.zip` | Planos de piloto do cenário 1480 não iniciados: ALG_20262 mudou após o congelamento; arquivados como interrompidos |
+| `irace_final_vix_01` | `acervo/ufes/irace_final_vix_01.zip` | 10 rodadas (sementes 1001 a 1010), cenário `alns_reativo_740`, treino ALG_20232 e VIX_20232, 23.981 avaliações, zero avisos de orçamento |
+| `piloto_740_4inst_20260919_000406` | `acervo/ufes/piloto_740_4inst_20260919_000406.zip` | Piloto de racing do cenário vigente, 1.200 avaliações; preservado sem certificação, com divergências de fontes registradas no pacote |
+| `piloto_horizonte_treino_c110`, `piloto_orc_c110`, `piloto_orc_c110_g1` | `acervo/ufes/<nome>.zip` | Pilotos de horizonte com a config 110 de `irace_final_vix_01`, 17 e 18/09; preservados sem certificação por usarem formato antigo |
+| `irace_oficial_2400` | `acervo/ufes/irace_oficial_2400.zip` | Uma rodada encerrada (seis avisos de orçamento) e outra sem encerramento; estado órfão preservado sem reescrita e sem certificação |
+| `piloto_irace_1480_4inst_20260918`, `_r2` | `acervo/ufes/<nome>.zip` | Planos de piloto do cenário 1480 não iniciados: ALG_20262 mudou após o congelamento; arquivados como interrompidos |
 
 `irace_final_vix_01` usa iniciais ligadas ao manifesto
 `b456bd94253ac81e8363d83ccf9c2abb98f6744664903f95d80becdb081ea922`, não ao conjunto de produção,
@@ -353,7 +371,7 @@ Na reexportação, um `--instancia` explícito com hash diferente é recusado.
 Análises de campanhas históricas e modelos incompatíveis ainda exigem restauração explícita
 do pacote correspondente; preservar a entrada não torna modelos diferentes compatíveis.
 
-O pacote `arquivo/apoio_tmp.zip` preserva os arquivos auxiliares de análise e os backups,
+O pacote `acervo/ufes/apoio_tmp.zip` preserva os arquivos auxiliares de análise e os backups,
 com inventário interno verificável pelo mesmo mecanismo de acervo. Não representa uma
 campanha certificada. Os originais ficam em `to_delete/temporarios/tmp/`, ignorados pelo Git.
 As exceções do Git permitem os pacotes nominais e as iniciais de produção; árvores antigas

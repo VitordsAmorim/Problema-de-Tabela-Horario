@@ -283,11 +283,10 @@ def test_estudo_classifica_registros_realmente_salvos(tmp_path, payload, monkeyp
     pasta = iniciar_campanha(tmp_path, "controle", tarefas=tarefas)
     _salvar(pasta / "outputs/execucoes", payload)
     final = estudo.finalizar_estudo(pasta, motivo="interrupção" if faltante else None)
-    classe = "parciais" if faltante else "completas"
-    assert final == tmp_path / "outputs/ufes/alns" / classe / "avaliacao_final/controle"
-    assert not pasta.exists()
+    assert final == pasta == tmp_path / "outputs/ufes/alns/campanhas/controle"
     assert not (final / "outputs/execucoes/registros.jsonl.gz").exists()
     estado = json.loads((final / "estado.json").read_bytes())
+    assert estado["estado"] == ("parcial" if faltante else "completa")
     assert estado["resumo"]["completa"] is not faltante
     assert estado["resumo"]["concluidas"] == 1
     assert ler_registro(final / "outputs/execucoes/toy_UFES/seed001.json")[

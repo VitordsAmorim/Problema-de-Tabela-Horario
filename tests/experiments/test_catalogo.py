@@ -32,14 +32,14 @@ def test_matriz_persiste_falhas_retomada_e_factibilidade_independente(tmp_path):
     registrar_tarefa(pasta, "1", valido=True, factivel=False, fo=0)
     registrar_tarefa(pasta, "2", estado="falhou", valido=False, motivo="corte")
     parcial = encerrar_campanha(tmp_path, pasta, motivo="interrupção planejada")
-    assert parcial.relative_to(tmp_path).as_posix().startswith("outputs/ufes/alns/parciais/")
+    assert parcial.relative_to(tmp_path).as_posix().startswith("outputs/ufes/alns/campanhas/")
     assert resumo_campanha(parcial)["concluidas"] == 1
     assert resumo_campanha(parcial)["melhor_fo"] == {}
     pasta = reabrir_campanha(tmp_path, parcial)
     for i in range(2, 11):
         registrar_tarefa(pasta, str(i), valido=True, factivel=True, fo=i)
     completa = encerrar_campanha(tmp_path, pasta)
-    assert completa.relative_to(tmp_path).as_posix().startswith("outputs/ufes/alns/completas/")
+    assert completa.relative_to(tmp_path).as_posix().startswith("outputs/ufes/alns/campanhas/")
     assert resumo_campanha(completa)["melhor_fo"] == {"toy/padrao": 2}
     with pytest.raises(ValueError, match="completa"):
         reabrir_campanha(tmp_path, completa)
@@ -95,7 +95,7 @@ def test_promocao_repete_bloqueio_transitorio_windows(tmp_path, monkeypatch):
     monkeypatch.setattr(Path, "rename", ocupado)
     monkeypatch.setattr(catalogo.time, "sleep", lambda _: None)
     final = encerrar_campanha(tmp_path, pasta)
-    assert final.is_dir() and len(chamadas) == 2
+    assert final == pasta and not chamadas
 
 
 @pytest.mark.parametrize("problema,algoritmo", [
@@ -105,10 +105,9 @@ def test_promocao_repete_bloqueio_transitorio_windows(tmp_path, monkeypatch):
 def test_catalogo_independe_do_solver_implementado(tmp_path, problema, algoritmo):
     pasta = iniciar_campanha(tmp_path, "futuro", problema=problema, algoritmo=algoritmo,
                              tarefas=[{"id": "a"}])
-    assert pasta.parent.name == "avaliacao_final"
-    assert pasta.parents[1].name == "em_andamento"
-    assert pasta.parents[2].name == ("iniciais" if algoritmo == "construtivo" else algoritmo)
-    assert pasta.parents[3].name == ("itc" if problema == "itc2007_cbctt" else problema)
+    assert pasta.parent.name == "campanhas"
+    assert pasta.parents[1].name == ("solucoes_construtivas" if algoritmo == "construtivo" else algoritmo)
+    assert pasta.parents[2].name == ("itc" if problema == "itc2007_cbctt" else problema)
 
 
 def test_nao_inventa_cplex_itc(tmp_path):
@@ -223,7 +222,7 @@ def test_migracao_recusa_sobrescrita(tmp_path):
 
 
 def test_legado_preserva_manifesto_e_registra_interrupcao_e_avisos(tmp_path):
-    pasta = tmp_path / "outputs/ufes/alns/parciais/legado"
+    pasta = tmp_path / "outputs/ufes/alns/campanhas/legado"
     rodada = pasta / "rodada_01"
     rodada.mkdir(parents=True)
     original = b'{"protocolo": {"rodadas": 2}}\r\n'

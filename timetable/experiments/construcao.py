@@ -25,7 +25,7 @@ def caminho_inicial(raiz, instancia, diretorio=None):
     from timetable.experiments.catalogo import caminho_output
 
     return caminho_output(
-        Path(diretorio or Path(raiz) / "outputs/ufes/iniciais/construtivos")
+        Path(diretorio or Path(raiz) / "outputs/ufes/solucoes_construtivas/construtivos")
         / Path(instancia).stem
         / "melhor.json", raiz=Path(raiz)
     )

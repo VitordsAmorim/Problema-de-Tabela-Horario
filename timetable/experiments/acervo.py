@@ -58,7 +58,11 @@ def copiar(pacote: Path, destino: Path) -> Path:
 
 def publicar(pacote: Path, membros: list[str], *, raiz: Path = RAIZ) -> Path:
     meta = conferir_pacote(pacote)
-    destino = raiz / "outputs/results" / pacote.stem
+    from .catalogo import pasta_problema
+
+    problema = pasta_problema(meta.get("problema",
+        pacote.parent.name if pacote.parent.name in {"ufes", "itc"} else "ufes"))
+    destino = raiz / "outputs/acervo" / problema / "derivados" / pacote.stem
     origem = destino / "origem.json"
     sha = sha256_arquivo(pacote)
     anterior = ler(origem) if origem.exists() else {
@@ -96,7 +100,7 @@ def publicar(pacote: Path, membros: list[str], *, raiz: Path = RAIZ) -> Path:
 
 def indexar(*, raiz: Path = RAIZ) -> Path:
     itens = []
-    for path in sorted((raiz / "outputs/arquivo").rglob("*.zip")):
+    for path in sorted((raiz / "outputs/acervo").glob("*/*.zip")):
         with ZipFile(path) as z:
             verificavel = "fechamento.json" in z.namelist()
         meta = conferir_pacote(path) if verificavel else {}
@@ -110,8 +114,8 @@ def indexar(*, raiz: Path = RAIZ) -> Path:
                       "motivo": meta.get("motivo"),
                       "reavaliacao": meta.get("reavaliacao"),
                       "divergencias_fontes": meta.get("divergencias_fontes", []),
-                      "resultados": f"outputs/results/{path.stem}"})
-    destino = raiz / "outputs/results/indice_acervo.json"
+                      "resultados": f"outputs/acervo/{path.parent.name}/derivados/{path.stem}"})
+    destino = raiz / "outputs/acervo/indice.json"
     escrever_json(destino, {"versao": 1, "pacotes": itens})
     return destino
 

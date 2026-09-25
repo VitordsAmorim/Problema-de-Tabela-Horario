@@ -95,14 +95,14 @@ def test_transacao_falha_sem_registro_parcial(tmp_path, monkeypatch):
 
 def test_iniciais_reutilizadas_e_hash_verificado(tmp_path, monkeypatch):
     monkeypatch.setattr(revisoes, "raiz_dados", lambda: tmp_path)
-    origem = (RAIZ / "outputs/ufes/iniciais/iniciais_producao_20260909"
+    origem = (RAIZ / "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909"
               / "construtivos/toy_UFES/melhor.json")
     antes = origem.read_bytes()
     instancia = RAIZ / "tests/fixtures/regressao_toy_740/toy_UFES.ctt"
     for nome in ("a", "b"):
         iniciais.congelar_iniciais({instancia: origem}, tmp_path / nome / "construtivos",
                                   seed_esperada=42)
-    objetos = list((tmp_path / "outputs/ufes/iniciais/objetos").glob("*.json"))
+    objetos = list((tmp_path / "outputs/ufes/solucoes_construtivas/objetos").glob("*.json"))
     assert len(objetos) == 1
     virtual = tmp_path / "b/construtivos/toy_UFES/melhor.json"
     assert not virtual.exists()
@@ -139,7 +139,7 @@ def test_campanha_cli_real_executa_commit_sem_fontes_nem_copias(repositorio, mon
         cwd=repositorio, env=env, capture_output=True, text=True, encoding="utf-8", timeout=90,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    campanha = repositorio / "outputs/ufes/alns/completas/avaliacao_final/toy"
+    campanha = repositorio / "outputs/ufes/alns/campanhas/toy"
     m = json.loads((campanha / "manifesto.json").read_bytes())
     assert m["codigo"]["commit"] == revisoes.identificar(repositorio)["commit"]
     assert not list(campanha.rglob("fontes*"))

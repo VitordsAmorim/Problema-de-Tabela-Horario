@@ -37,6 +37,8 @@ def planejar(raiz: Path) -> dict:
             continue  # Alias de itc; não é uma pasta física separada.
         for algoritmo in sorted(algoritmos):
             grupo = caminho_grupo(raiz, problema, algoritmo)
+            if algoritmo == "construtivo":
+                grupo = grupo.with_name("iniciais")  # Layout de entrada desta migração histórica.
             for classe in CLASSES:
                 for origem in sorted((grupo / classe).glob("*/catalogo.json")):
                     pasta = origem.parent

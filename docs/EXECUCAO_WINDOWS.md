@@ -91,7 +91,7 @@ Importar uma cópia externa compatível das iniciais:
 `True` é somente leitura. `False` sem origem pode construir arquivos ausentes; não usá-lo para
 contornar falha de hash. O conjunto vigente vem de `[execucao].dir_construtivos` no
 `config/ufes/experimento.toml`:
-`outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/` (versionado no Git).
+`outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/` (versionado no Git).
 
 | Instância | FO inicial de referência, construção seed 42 |
 |---|---:|
@@ -117,9 +117,12 @@ if ($LASTEXITCODE -ne 0) { throw "Falha na construção." }
 # ALNS com origem explícita da inicial:
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
     --etapa alns --seed 42 --seed-construcao 42 --iters 740 --tempo-max-s 2400 `
-    --solucao-inicial .tmp/testes/ufes/iniciais/sanidade/atual/iniciais/toy_UFES/melhor.json --excel
+    --solucao-inicial outputs/ufes/solucoes_construtivas/testes/atual/iniciais/toy_UFES/melhor.json --excel
 if ($LASTEXITCODE -ne 0) { throw "Falha no ALNS ou na exportação." }
 ```
+
+O resultado fica em `outputs/ufes/alns/testes/atual/`; o próximo lote ALNS substitui
+esse slot. As soluções construtivas ficam em `outputs/ufes/solucoes_construtivas/`.
 
 Sem instância explícita, a CLI usa as cinco do TOML. `--problema itc` e `--metodo brkga|cplex`
 selecionam os outros fluxos. O ALNS exige inicial salva e nunca a reconstrói; no modo
@@ -134,7 +137,7 @@ Para preservar o exemplo com a Toy atual, salvar primeiro um conjunto de iniciai
 if ($LASTEXITCODE -ne 0) { throw "Falha ao preservar as iniciais Toy." }
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns `
     --seed 99 --seed-construcao 42 --iters 740 --preservar avaliacao_toy_01 `
-    --solucao-inicial outputs/ufes/iniciais/completas/construcao/iniciais_toy_01/construtivos/toy_UFES/melhor.json
+    --solucao-inicial outputs/ufes/solucoes_construtivas/campanhas/iniciais_toy_01/construtivos/toy_UFES/melhor.json
 if ($LASTEXITCODE -ne 0) { throw "Falha na avaliação Toy preservada." }
 ```
 

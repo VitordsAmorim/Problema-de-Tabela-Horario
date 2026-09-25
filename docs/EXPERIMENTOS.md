@@ -14,7 +14,7 @@ UFES:
   instâncias de treino, 10.000 avaliações por rodada.
 - [x] Piloto de racing `piloto_740_4inst_20260919_000406`: 1.200 avaliações, 740 iterações,
   quatro processos, 4h32 no host VIXNBK235659. Arquivado em
-  `outputs/arquivo/piloto_740_4inst_20260919_000406.zip` (versionado, sem certificação).
+  `outputs/acervo/ufes/piloto_740_4inst_20260919_000406.zip` (versionado, sem certificação).
 - [ ] Registrar a análise desse piloto (eliminações, factibilidade, orçamento por instância).
 - [ ] Declarar o conjunto de teste reservado (ver decisões em aberto).
 - [ ] Campanha: três rodadas de 10.000 avaliações, sementes irace 2001 a 2003.
@@ -24,7 +24,7 @@ UFES:
 ITC ([guia](ITC2007.md)):
 
 - [x] Piloto de sintonia: 84 avaliações irace e 28 de validação; perfil `piloto_sintonizado.toml`.
-- [ ] Iniciais científicas preservadas: hoje só existe o slot de testes em `outputs/itc/iniciais/`.
+- [ ] Iniciais científicas preservadas: hoje só existe o slot de testes em `outputs/itc/solucoes_construtivas/`.
 - [ ] Executor de campanha completa: o piloto limita o racing a duas iterações e seis
   configurações iniciais; aumentar `max_experiments` não basta.
 - [ ] Paralelismo: contador e stderr do executor atual não podem ser compartilhados entre workers.
@@ -109,7 +109,7 @@ padrão são 20260910 a 20260914.
 ```powershell
 $nomePiloto = "piloto_$(Get-Date -Format yyyyMMdd_HHmmss)"
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --nome $nomePiloto --configs 12 --sementes 5 --parallel 4 --preparar
-.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar "outputs/ufes/alns/em_andamento/sensibilidade/$nomePiloto"
+.\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --executar "outputs/ufes/alns/campanhas/$nomePiloto"
 $pastaPiloto = .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.py --localizar $nomePiloto
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir $pastaPiloto
 ```
@@ -191,7 +191,7 @@ Custo: $(\text{elites}+1)\times\text{instâncias}\times 15$; com cinco elites, 3
 por rodada (630 no ITC, com sete instâncias).
 
 ```powershell
-$rodada = "outputs/ufes/alns/completas/sintonia/NOME_DA_CAMPANHA/rodada_01"
+$rodada = "outputs/ufes/alns/irace/NOME_DA_CAMPANHA/rodada_01"
 .\.venv\Scripts\python.exe tuning/irace/bin/reavaliar_elites.py --preparar `
     --rodada $rodada --nome reavaliacao_elites_15 --sementes 15 --parallel 4
 ```
@@ -243,7 +243,7 @@ instância/semente; não estima a contribuição marginal no portfólio reativo.
 para escolher o portfólio, fazê-lo no treino antes da sintonia.
 
 ```powershell
-$saida = "outputs/ufes/alns/em_andamento/sensibilidade/fatorial_treino_novo"
+$saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
 .\.venv\Scripts\python.exe scripts/experimentos/sensibilidade_operadores.py --modo triagem --iters 740 `
     --seeds 42 43 44 45 46 --processos 4 --saida $saida --somente-planejar
 .\.venv\Scripts\python.exe scripts/experimentos/sensibilidade_operadores.py `
@@ -267,7 +267,7 @@ $saida = "outputs/ufes/alns/em_andamento/sensibilidade/fatorial_treino_novo"
   do método.
 
 **2. Horizonte 740 ou 1480.** Piloto `piloto_horizonte_treino_c110` (config 110 de
-`irace_final_vix_01`, 10 sementes, Wilcoxon exato bilateral; `outputs/arquivo/`): em ALG_20232, 1480 venceu 740 por 7 a 0 com 3 empates,
+`irace_final_vix_01`, 10 sementes, Wilcoxon exato bilateral; `outputs/acervo/ufes/`): em ALG_20232, 1480 venceu 740 por 7 a 0 com 3 empates,
 p = 0,0156, FO média 1324,5 → 1311,5 (0,98%), tempo por semente nas duas instâncias
 198 s → 381 s; em VIX_20232 não houve diferença (p = 1,0). ALG_20232 não saturou até 2960;
 VIX satura bem antes de 740. O autor voltou a 740 por custo.

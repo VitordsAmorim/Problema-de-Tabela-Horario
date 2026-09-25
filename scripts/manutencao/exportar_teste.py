@@ -45,10 +45,11 @@ def main() -> None:
     p.add_argument("destino", type=Path)
     p.add_argument("--problema", default="ufes")
     p.add_argument("--algoritmo", default="alns")
+    p.add_argument("--categoria", default="diagnostico")
     p.add_argument("--finalidade", default="diagnostico")
     p.add_argument("--estado", choices=["atual", "falha"], default="atual")
     args = p.parse_args()
-    base = caminho_teste(RAIZ, problema=args.problema, algoritmo=args.algoritmo,
+    base = caminho_teste(RAIZ, args.categoria, problema=args.problema, algoritmo=args.algoritmo,
                          finalidade=args.finalidade)
     print(exportar(base, args.destino, estado=args.estado))
 

@@ -44,7 +44,7 @@ def test_recusa_entrada_preservada_ausente_ou_adulterada(tmp_path, conteudo) -> 
 
 @pytest.mark.parametrize("nome", ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"])
 def test_entradas_reais_conferem_com_iniciais_de_producao(nome: str) -> None:
-    inicial = RAIZ / "outputs/ufes/iniciais/iniciais_producao_20260909/construtivos"
+    inicial = RAIZ / "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos"
     sha = json.loads((inicial / nome / "melhor.json").read_bytes())["instancia_sha256"]
     assert resolver_instancia_ufes(f"Z:/campanha_ausente/fontes/{nome}.txt", sha) == (
         RAIZ / "data/instances/ufes" / f"{nome}.txt"

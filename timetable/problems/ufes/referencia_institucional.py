@@ -266,7 +266,7 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
     raiz = Path(__file__).resolve().parents[3]
     bases = [diretorio] if diretorio is not None else [
         caminho_teste(raiz, "alns") / "atual/resultados" / instancia.stem,
-        raiz / "outputs/results/execucoes" / instancia.stem,
+        raiz / "outputs/acervo/ufes/derivados/execucoes" / instancia.stem,
     ]
     candidatos = []
     paths = set()

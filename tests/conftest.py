@@ -74,7 +74,7 @@ def repositorio(tmp_path):
                      "commit", "-qm", "revisão de teste"]):
         subprocess.run(["git", "-c", "core.autocrlf=false", *comando], cwd=repo,
                        check=True, capture_output=True)
-    origem = "outputs/ufes/iniciais/iniciais_producao_20260909"
+    origem = "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909"
     shutil.copytree(RAIZ / origem, repo / origem)
     # Inicial exclusiva deste teste, compatível com a entrada corrente.
     from timetable.experiments.construcao import preparar_construtivos

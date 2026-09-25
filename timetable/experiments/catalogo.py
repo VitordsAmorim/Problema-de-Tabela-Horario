@@ -67,7 +67,7 @@ def pasta_problema(problema: str) -> str:
 def caminho_grupo(raiz: Path, problema: str, algoritmo: str) -> Path:
     """Nome curto no disco; identificadores científicos antigos são preservados."""
     validar_grupo(problema, algoritmo)
-    metodo = "iniciais" if algoritmo == "construtivo" else algoritmo
+    metodo = "solucoes_construtivas" if algoritmo == "construtivo" else algoritmo
     return Path(raiz).resolve() / "outputs" / pasta_problema(problema) / metodo
 
 
@@ -160,7 +160,8 @@ def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
     if (len(partes) >= 6 and partes[0] == "outputs"
             and partes[1] in ALGORITMOS and partes[3] in CLASSES
             and partes[4] in {pasta_finalidade(f) for f in FINALIDADES_CAMPANHA}):
-        algoritmo = "construtivo" if partes[2] == "iniciais" else partes[2]
+        algoritmo = ("construtivo" if partes[2] in {"iniciais", "solucoes_construtivas"}
+                     else partes[2])
         encontrada = resolver_campanha(raiz, partes[5], problema=partes[1], algoritmo=algoritmo)
         return encontrada.joinpath(*partes[6:])
     return path
@@ -174,7 +175,12 @@ def resolver_campanha(
     nome = _nome(nome)
     raiz = Path(raiz).resolve()
     grupo = caminho_grupo(raiz, problema, algoritmo)
-    candidatos = [p for classe in CLASSES for p in (grupo / classe).glob(f"*/{nome}")]
+    pasta_finalidade(finalidade)
+    candidatos = [grupo / area / nome for area in ("campanhas", "irace")]
+    candidatos += [p for classe in CLASSES for p in (grupo / classe).glob(f"*/{nome}")]
+    if algoritmo == "construtivo":
+        antigo = grupo.with_name("iniciais")
+        candidatos += [p for classe in CLASSES for p in (antigo / classe).glob(f"*/{nome}")]
     candidatos += [p for c in CLASSES for p in [grupo / c / nome]
                    if (p / "catalogo.json").is_file() or (p / "manifesto.json").is_file()]
     candidatos += [raiz / "outputs" / c / problema / algoritmo / nome for c in CLASSES]
@@ -183,7 +189,7 @@ def resolver_campanha(
     if len(presentes) > 1:
         raise ValueError(f"Campanha duplicada entre áreas: {nome}")
     return (presentes[0] if presentes else
-            grupo / "em_andamento" / pasta_finalidade(finalidade) / nome)
+            grupo / ("irace" if finalidade == "sintonia" else "campanhas") / nome)
 
 
 def registrar_campanha(
@@ -276,7 +282,7 @@ def resumo_campanha(pasta: Path) -> dict:
     }
 
 
-def _mudar_area(raiz: Path, pasta: Path, area: str) -> Path:
+def _mudar_area(raiz: Path, pasta: Path) -> Path:
     raiz = Path(raiz).resolve()
     pasta = Path(pasta).absolute()
     dados = _ler(pasta / "catalogo.json")
@@ -291,9 +297,10 @@ def _mudar_area(raiz: Path, pasta: Path, area: str) -> Path:
         raiz / "outputs" / classe / dados["problema"] / dados["algoritmo"] / dados["nome"]
         for classe in CLASSES
     ] + [raiz / "outputs/campanhas" / dados["nome"]]
+    destino = grupo / ("irace" if dados["finalidade"] == "sintonia" else "campanhas") / dados["nome"]
+    permitidas.append(destino)
     if pasta not in permitidas:
         raise ValueError(f"Campanha fora da hierarquia gerenciada: {pasta}")
-    destino = grupo / area / finalidade_pasta / dados["nome"]
     _sem_links(pasta, raiz / "outputs")
     _sem_links(destino, raiz / "outputs")
     if pasta != destino:
@@ -320,7 +327,7 @@ def encerrar_campanha(
         return Path(pasta)
     raiz = Path(raiz).resolve()
     with _travar_catalogo(raiz / "outputs"):
-        destino = _mudar_area(raiz, pasta, "completas" if resumo["completa"] else "parciais")
+        destino = _mudar_area(raiz, pasta)
     return destino
 
 
@@ -332,7 +339,7 @@ def reabrir_campanha(raiz: Path, pasta: Path) -> Path:
         raise ValueError("Campanha completa não pode ser reaberta; crie outro protocolo.")
     raiz = Path(raiz).resolve()
     with _travar_catalogo(raiz / "outputs"):
-        destino = _mudar_area(raiz, pasta, "em_andamento")
+        destino = _mudar_area(raiz, pasta)
         estado = _ler(destino / "estado.json")
         estado.update({"estado": "em_andamento", "atualizado_em": _agora()})
         _gravar(destino / "estado.json", estado)
@@ -393,30 +400,36 @@ def gerar_indice(raiz: Path = RAIZ_PROJETO) -> Path:
 def _gerar_indice(raiz: Path) -> Path:
     saidas = raiz / "outputs"
     linhas = []
-    for area in CLASSES:
-        arquivos = set(saidas.glob(f"*/*/{area}/*/*/catalogo.json"))
+    arquivos = set()
+    for area in (*CLASSES, "campanhas", "irace"):
+        arquivos.update(saidas.glob(f"*/*/{area}/*/*/catalogo.json"))
         arquivos.update(saidas.glob(f"*/*/{area}/*/catalogo.json"))
         arquivos.update((saidas / area).glob("*/*/*/catalogo.json"))
-        for arquivo in sorted(arquivos):
-            pasta = arquivo.parent
-            if not (pasta / "estado.json").is_file():
-                continue  # Cadastramento ainda está publicando seu estado inicial.
-            dados = _ler(arquivo)
-            resumo = resumo_campanha(pasta)
-            finalidade = ("piloto" if pasta.parent.name == "pilotos" else
-                          pasta.parent.name if pasta.parent.name in {
-                              pasta_finalidade(f) for f in FINALIDADES_CAMPANHA
-                          } else dados["finalidade"])
-            linhas.append({
-                "campanha_id": dados["id"], "problema": dados["problema"],
-                "algoritmo": dados["algoritmo"], "campanha": dados["nome"],
-                "finalidade": finalidade, "classe": area,
-                "previstas": resumo["previstas"], "concluidas": resumo["concluidas"],
-                "validas": resumo["validas"],
-                "melhor_fo_por_instancia_grupo": json.dumps(resumo["melhor_fo"], sort_keys=True),
-                "bytes": sum(p.stat().st_size for p in pasta.rglob("*") if p.is_file()),
-                "caminho": pasta.relative_to(raiz).as_posix(),
-            })
+    for arquivo in sorted(arquivos):
+        pasta = arquivo.parent
+        if not (pasta / "estado.json").is_file():
+            continue  # Cadastramento ainda está publicando seu estado inicial.
+        dados = _ler(arquivo)
+        resumo = resumo_campanha(pasta)
+        finalidade = ("piloto" if pasta.parent.name == "pilotos" else
+                      pasta.parent.name if pasta.parent.name in {
+                          pasta_finalidade(f) for f in FINALIDADES_CAMPANHA
+                      } else dados["finalidade"])
+        from .legado.migracao_finalidades import PILOTOS_BRKGA
+
+        if (dados["problema"] == "ufes" and dados["algoritmo"] == "brkga"
+                and dados["nome"] in PILOTOS_BRKGA):
+            finalidade = "piloto"  # Classificação histórica; catálogo congelado não muda.
+        linhas.append({
+            "campanha_id": dados["id"], "problema": dados["problema"],
+            "algoritmo": dados["algoritmo"], "campanha": dados["nome"],
+            "finalidade": finalidade, "classe": _ler(pasta / "estado.json")["estado"],
+            "previstas": resumo["previstas"], "concluidas": resumo["concluidas"],
+            "validas": resumo["validas"],
+            "melhor_fo_por_instancia_grupo": json.dumps(resumo["melhor_fo"], sort_keys=True),
+            "bytes": sum(p.stat().st_size for p in pasta.rglob("*") if p.is_file()),
+            "caminho": pasta.relative_to(raiz).as_posix(),
+        })
     campos = [
         "campanha_id", "problema", "algoritmo", "campanha", "finalidade", "classe",
         "previstas", "concluidas", "validas", "melhor_fo_por_instancia_grupo", "bytes", "caminho",

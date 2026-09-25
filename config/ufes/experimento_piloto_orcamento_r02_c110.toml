@@ -14,7 +14,7 @@
 #   Extracao ...... tmp/analise_vix_20260917/rodada_02/elites.csv
 #
 # ATUALIZADO EM 2026-09-18 para o layout novo de outputs/: dir_construtivos
-# passou de outputs/campanhas/... para outputs/ufes/iniciais/...
+# passou de outputs/campanhas/... para outputs/ufes/solucoes_construtivas/...
 #   Selecao ....... melhor media balanceada entre as 50 elites das 10 rodadas
 #                   (725,96), conforme
 #                   outputs/ufes/alns/completas/irace_final_vix_01/derivadas/
@@ -47,7 +47,7 @@
 
 [execucao]
 etapa = "alns"
-dir_construtivos = "outputs/ufes/iniciais/iniciais_producao_20260909/construtivos"
+dir_construtivos = "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos"
 seed_construcao = 42
 manifesto_iniciais_obrigatorio = true
 instancias = [

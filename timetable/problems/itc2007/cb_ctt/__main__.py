@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.preservar else area_teste(raiz_dados(), "construtivo", problema="itc",
                                              algoritmo="construtivo", finalidade="sanidade"))
     with area as pasta:
-        deposito = (raiz_dados() / "outputs/itc/iniciais/compartilhadas"
+        deposito = (raiz_dados() / "outputs/itc/solucoes_construtivas/compartilhadas"
                     if args.preservar else pasta / "deposito")
         manifesto = {
             "versao": 1, "problema": "itc2007_cbctt", "variante": "UD2",

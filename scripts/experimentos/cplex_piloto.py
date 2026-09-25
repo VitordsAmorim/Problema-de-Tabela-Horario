@@ -89,7 +89,7 @@ def main():
     if len(set(args.seeds)) != len(args.seeds) or len(set(args.instancias)) != len(args.instancias):
         ap.error('Sementes e instâncias não podem se repetir')
     base = RAIZ / 'data/instances/ufes'
-    refs = RAIZ / 'outputs/ufes/iniciais/iniciais_producao_20260909/construtivos'
+    refs = RAIZ / 'outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos'
     entradas = []
     permitidas = {'toy_UFES', 'ALG_20232', 'ALG_20241', 'VIX_20232', 'VIX_20241'}
     for nome in args.instancias:

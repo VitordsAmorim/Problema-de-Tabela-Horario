@@ -61,6 +61,8 @@ outputs/ufes/alns/completas/irace_final_vix_01/** -text -whitespace
 outputs/ufes/alns/completas/sintonia/irace_final_vix_01/** -text -whitespace
 outputs/ufes/alns/completas/sintonia/piloto_740_4inst_20260919_000406/** -text -whitespace
 outputs/ufes/iniciais/** -text -whitespace
+outputs/ufes/solucoes_construtivas/** -text -whitespace
+outputs/acervo/** -text
 *.gz binary
 *.sqlite3 binary
 

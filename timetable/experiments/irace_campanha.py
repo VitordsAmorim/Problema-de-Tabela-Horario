@@ -238,7 +238,7 @@ def executar(args: argparse.Namespace, destino: Path | None = None) -> int:
     if (destino / "em_uso.lock").exists():
         raise ValueError("Campanha em uso. Se o processo morreu, reconheça a interrupção "
                          "com --encerrar-parcial MOTIVO antes de retomar.")
-    if any((raiz_dados() / "outputs/arquivo" / f"{nome}.zip").exists()
+    if any((raiz_dados() / "outputs/acervo/ufes" / f"{nome}.zip").exists()
            for nome in (destino.name, f"ufes__alns__{destino.name}")):
         raise ValueError("Campanha fechada; não acrescentar rodadas ao acervo publicado.")
     if (not 1 <= args.rodada <= args.rodadas or args.iters < 1

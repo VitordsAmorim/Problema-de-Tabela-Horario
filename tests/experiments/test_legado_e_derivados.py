@@ -70,7 +70,9 @@ def test_irace_historico_nao_comprime_nem_apaga_intermediario(tmp_path):
 
 def test_backups_classificados_e_restauraveis(tmp_path):
     m = json.loads((RAIZ / "data/instances_historicas/ufes/manifesto.json").read_bytes())
-    pacote = RAIZ / m["pacote_auxiliar"]
+    from timetable.experiments.catalogo import caminho_output
+
+    pacote = caminho_output(m["pacote_auxiliar"])
     assert sha256_bytes(pacote.read_bytes()) == m["pacote_sha256"]
     conferir_pacote(pacote)
     restaurar(pacote, tmp_path / "restaurado")

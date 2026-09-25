@@ -74,7 +74,7 @@ def test_fecha_campanha_movida_sem_colidir_problema_algoritmo(campanha):
     pacote, resumo = fechar_campanha(antiga, raiz=raiz)
     assert pacote.name == "ufes__alns__toy_fechamento.zip"
     assert resumo is None
-    assert not (raiz / "outputs/results").exists()
+    assert not (raiz / "outputs/acervo/ufes/derivados").exists()
     assert conferir_pacote(pacote)["rodadas"] == 1
 
 
@@ -104,7 +104,7 @@ def test_piloto_fecha_sem_modificar_registros_ou_publicar(piloto):
     assert conferir_pacote(pacote)["tipo"] == "piloto"
     assert path.read_bytes() == original
     assert resumo is None
-    assert not (raiz / "outputs/results").exists()
+    assert not (raiz / "outputs/acervo/ufes/derivados").exists()
 
 
 def test_piloto_interrompido_nao_e_confundido_com_concluido(piloto):
@@ -151,7 +151,7 @@ def test_toy_fecha_confere_move_e_repetir_nao_duplica(campanha):
     antes = sha256_arquivo(pacote)
     assert fechar_campanha(pasta, mover_originais=True, raiz=raiz) == (pacote, resumo)
     assert antes == sha256_arquivo(pacote)
-    assert len(list((raiz / "outputs/arquivo").glob("*.zip"))) == 1
+    assert len(list((raiz / "outputs/acervo/ufes").glob("*.zip"))) == 1
 
 
 @pytest.mark.parametrize("caso", ["ativa", "faltante", "extra", "orcamento", "seed",
@@ -183,8 +183,8 @@ def test_recusa_campanha_invalida_sem_publicar_ou_mover(campanha, caso):
     with pytest.raises(ValueError):
         fechar_campanha(pasta, mover_originais=True, raiz=raiz)
     assert pasta.exists()
-    assert not (raiz / "outputs/arquivo/toy_fechamento.zip").exists()
-    assert not (raiz / "outputs/results/toy_fechamento/resumo.csv").exists()
+    assert not (raiz / "outputs/acervo/ufes/toy_fechamento.zip").exists()
+    assert not (raiz / "outputs/acervo/ufes/derivados/toy_fechamento/resumo.csv").exists()
 
 
 def test_campanha_alterada_apos_fechamento_nao_sobrescreve(campanha):
@@ -208,7 +208,7 @@ def test_repeticao_preserva_resumo_embutido_sem_publicacao(campanha):
         assert arquivo.read("_acervo/resumo.csv") == dados
     assert sha256_arquivo(pacote) == sha
     assert resumo is None
-    assert not (raiz / "outputs/results").exists()
+    assert not (raiz / "outputs/acervo/ufes/derivados").exists()
 
 
 def test_fecha_colecao_consolidada_reavaliando_fontes_congeladas(campanha):

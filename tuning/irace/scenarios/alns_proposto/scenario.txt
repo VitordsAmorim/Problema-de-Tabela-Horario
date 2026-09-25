@@ -36,12 +36,12 @@ targetRunner       = "tuning/irace/target-runner"
 ## O bin/run_irace.sh sempre passa --exec-dir e --log-file, entao a campanha
 ## nao e afetada. Para rodar o irace na mao (por exemplo, um --check), passe as
 ## duas flags tambem:
-##   --exec-dir outputs/campanhas/irace/alns_proposto --log-file irace.Rdata
+##   --exec-dir outputs/ufes/alns/irace/alns_proposto --log-file irace.Rdata
 ## ATENCAO ao --log-file: ele e resolvido RELATIVO AO execDir, entao passe SO O
 ## NOME do arquivo. Repetir o caminho duplica e o irace aborta com
 ## "cannot create 'logFile'".
 ## Os valores abaixo ficam como documentacao do destino canonico.
-execDir            = "outputs/campanhas/irace/alns_proposto"
+execDir            = "outputs/ufes/alns/irace/alns_proposto"
 ## logFile relativo ao execDir (ver o aviso acima): so o nome do arquivo.
 logFile            = "irace.Rdata"
 

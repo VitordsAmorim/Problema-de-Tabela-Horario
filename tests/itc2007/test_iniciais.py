@@ -53,9 +53,9 @@ def test_cli_independente_e_deposito_resolvido_apos_encerrar(repositorio, preser
     proc = subprocess.run(comando, cwd=repositorio, env=env, capture_output=True,
                           text=True, encoding="utf-8", timeout=90)
     assert proc.returncode == 0, proc.stdout + proc.stderr
-    base = repositorio / "outputs/itc/iniciais"
-    pasta = (base / "completas/construcao/itc_exemplo" if preservar
-             else repositorio / ".tmp/testes/itc/iniciais/sanidade/atual")
+    base = repositorio / "outputs/itc/solucoes_construtivas"
+    pasta = (base / "campanhas/itc_exemplo" if preservar
+             else repositorio / "outputs/itc/solucoes_construtivas/testes/atual")
     m = json.loads((pasta / "manifesto.json").read_bytes())
     ref = m["iniciais"]["comp01"]
     deposito = (repositorio if preservar else pasta) / ref["deposito"]
@@ -80,7 +80,7 @@ def test_cli_preservada_registra_limite_e_falha_sem_publicar_inicial(repositorio
         cwd=repositorio, env=env, capture_output=True, text=True, encoding="utf-8", timeout=90,
     )
     assert proc.returncode != 0 and "Construção incompleta" in proc.stderr
-    pasta = repositorio / "outputs/itc/iniciais/parciais/construcao/itc_incompleta"
+    pasta = repositorio / "outputs/itc/solucoes_construtivas/campanhas/itc_incompleta"
     manifesto = json.loads((pasta / "manifesto.json").read_bytes())
     estado = json.loads((pasta / "estado.json").read_bytes())
     assert manifesto["parametros_construcao"]["max_passos"] == 1
@@ -90,4 +90,4 @@ def test_cli_preservada_registra_limite_e_falha_sem_publicar_inicial(repositorio
     falha = json.loads((pasta / "falha_construcao.json").read_bytes())
     assert falha["tentativas"][0]["passos"] == 1
     assert falha["avaliacao"]["aulas_faltantes"] > 0
-    assert not list((repositorio / "outputs/itc/iniciais/compartilhadas").rglob("*.json"))
+    assert not list((repositorio / "outputs/itc/solucoes_construtivas/compartilhadas").rglob("*.json"))

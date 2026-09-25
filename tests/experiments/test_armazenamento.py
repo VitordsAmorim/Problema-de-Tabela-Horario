@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -58,7 +59,8 @@ def test_campanha_nunca_e_sobrescrita(tmp_path):
         with area_preservada(tmp_path, "irace_01"):
             pass
     final = resolver_campanha(tmp_path, "irace_01")
-    assert final.parent.parent.name == "parciais"
+    assert final.parent.name == "campanhas"
+    assert json.loads((final / "estado.json").read_text())["estado"] == "parcial"
     assert (final / "resultado.json").read_bytes() == b"preservado"
 
 

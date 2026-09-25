@@ -180,7 +180,8 @@ def main() -> None:
     codigo = (codigo_em_execucao(RAIZ) if args.preservar else {
         'tipo': 'checkout_descartavel', 'raiz': str(RAIZ), 'fontes_sha256': assinatura_codigo()})
     area = (area_preservada(raiz_dados(), args.preservar, problema='itc', algoritmo='alns',
-                           finalidade='piloto', tarefas=[{'id': k} for k in
+                           finalidade='sintonia', metadados={'alcance': 'piloto'},
+                           tarefas=[{'id': k} for k in
                                                         ('pilotos', 'irace', 'validacao')])
             if args.preservar else area_teste(raiz_dados(), 'piloto_irace_itc', problema='itc',
                                              algoritmo='alns', finalidade='desempenho'))

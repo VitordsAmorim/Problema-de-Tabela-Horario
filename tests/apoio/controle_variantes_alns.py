@@ -50,7 +50,7 @@ def executar_variante(nome, parametros_base):
     instancia = entrada_controle(RAIZ, referencia)
     inicial = (
         RAIZ
-        / "outputs/ufes/iniciais/iniciais_producao_20260909"
+        / "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909"
         / "construtivos/toy_UFES/melhor.json"
     )
     ctx = montar_contexto(instancia)

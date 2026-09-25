@@ -189,6 +189,9 @@ def ler_registro(path: Path | str, *, detalhar: bool = False) -> dict:
 
 def listar_registros(base: Path | str) -> list[Path]:
     """Lista apenas execuções, omitindo metadados, objetos e fontes congeladas."""
+    from timetable.experiments.catalogo import caminho_output
+
+    base = caminho_output(base)
     paths = []
     for path in sorted(Path(base).rglob("*.json")):
         if any(
@@ -216,7 +219,9 @@ def listar_registros(base: Path | str) -> list[Path]:
 
 
 def registro_existe(path: Path | str) -> bool:
-    path = Path(path).absolute()
+    from timetable.experiments.catalogo import caminho_output
+
+    path = caminho_output(path)
     if path.exists():
         return True
     from timetable.experiments.colecao import NOME, chaves

@@ -28,7 +28,7 @@ def main():
     if not comando:
         ap.error("Informe o comando depois de --.")
     grupo = {"problema": args.problema, "algoritmo": args.algoritmo,
-             "finalidade": args.finalidade}
+             "finalidade": args.finalidade, "interno": True}
     with area_teste(RAIZ, args.categoria, **grupo) as pasta, ExitStack() as temporarios:
         comando = [s.replace("{saida}", str(pasta)) for s in comando]
         if comando[0] == "python":

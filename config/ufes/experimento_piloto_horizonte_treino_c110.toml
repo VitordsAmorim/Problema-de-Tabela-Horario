@@ -59,7 +59,7 @@
 
 [execucao]
 etapa = "alns"
-dir_construtivos = "outputs/ufes/iniciais/iniciais_producao_20260909/construtivos"
+dir_construtivos = "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos"
 seed_construcao = 42
 manifesto_iniciais_obrigatorio = true
 instancias = [

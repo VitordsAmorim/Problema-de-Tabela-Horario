@@ -32,9 +32,9 @@ def main():
         raise ValueError('Use Python 3.11.9 e PYTHONHASHSEED=0')
     ref = json.loads((RAIZ / 'tests/fixtures/regressao_toy_740/referencia.json').read_bytes())
     toy = entrada_controle(RAIZ, ref)
-    inicial = RAIZ / ('outputs/ufes/iniciais/iniciais_producao_20260909'
+    inicial = RAIZ / ('outputs/ufes/solucoes_construtivas/iniciais_producao_20260909'
                      '/construtivos/toy_UFES/melhor.json')
-    manifesto = RAIZ / '.tmp/testes/itc/iniciais/sanidade/atual/manifesto.json'
+    manifesto = RAIZ / 'outputs/itc/solucoes_construtivas/testes/atual/manifesto.json'
     seeds = (7, 11, 19)
     brkga = ParametrosBRKGA(populacao=12, geracoes=5, tempo_max_s=120)
     alns_itc = ParametrosALNS(iters=60, tempo_max_s=120)

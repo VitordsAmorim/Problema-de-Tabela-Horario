@@ -301,7 +301,7 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
     outputs = raiz / "outputs"
     if not pasta.is_relative_to(outputs) or pasta == outputs:
         raise ValueError("A campanha deve ser uma subpasta de outputs dentro deste projeto.")
-    if any(pasta.is_relative_to(outputs / n) for n in ("arquivo", "results")):
+    if any(pasta.is_relative_to(outputs / n) for n in ("arquivo", "results", "acervo")):
         raise ValueError("Não fechar arquivo/results como campanha.")
     partes = pasta.relative_to(outputs).parts
     nome_acervo = pasta.name
@@ -311,7 +311,11 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
     elif len(partes) == 4 and partes[2] in CLASSES:
         validar_grupo(partes[0], "construtivo" if partes[1] == "iniciais" else partes[1])
         nome_acervo = "__".join((partes[0], partes[1], partes[3]))
-    pacote = outputs / "arquivo" / f"{nome_acervo}.zip"
+    from timetable.experiments.catalogo import pasta_problema
+
+    catalogo = ler(pasta / "catalogo.json") if (pasta / "catalogo.json").is_file() else {}
+    problema = catalogo.get("problema", partes[0] if partes[0] in {"ufes", "itc"} else "ufes")
+    pacote = outputs / "acervo" / pasta_problema(problema) / f"{nome_acervo}.zip"
     quarentena = raiz / "to_delete/campanhas" / nome_acervo
     if pacote.exists():
         meta = conferir_pacote(pacote)
@@ -349,6 +353,7 @@ def fechar_campanha(campanha, *, mover_originais=False, raiz=RAIZ,
         # Permite recuperar o resumo sem extrair coleções v2 e seus objetos comuns.
         selecionados["_acervo/resumo.csv"] = digest(resumo)
         meta = {"versao": 2 if adicional or historica is not None else 1, "origem": str(pasta),
+                "problema": pasta_problema(problema),
                 "rodadas": extras.get("rodadas", 0) if adicional or historica is not None
                 else len(rodadas),
                 "reavaliacao": "antes/depois com fontes congelados",

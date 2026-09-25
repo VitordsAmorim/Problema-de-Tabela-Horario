@@ -156,7 +156,7 @@ def preparar(
     plano["dependencias"] = freeze.splitlines()
     escrever_json(destino / "plano.json", plano, exclusivo=True)
     (destino / "plano.sha256").write_text(sha256_arquivo(destino / "plano.json"))
-    if destino.parent.parent == raiz_dados() / "outputs/ufes/alns/em_andamento":
+    if destino.parent == raiz_dados() / "outputs/ufes/alns/campanhas":
         registrar_campanha(
             destino, finalidade=getattr(args, "finalidade", "sensibilidade"),
             tarefas=[{"id": tarefa_id(t), "grupo": t["config"], **t}
@@ -328,9 +328,11 @@ def executar(destino: Path) -> int:
     if retorno is not None:
         return retorno
     gerenciada = (destino / "catalogo.json").exists()
-    if gerenciada and destino.parent.parent.parent.name == "completas":
+    estado = (json.loads((destino / "estado.json").read_bytes())["estado"]
+              if gerenciada else None)
+    if estado == "completa":
         raise ValueError("Piloto completo; use --resumir para consultar seus resultados.")
-    if gerenciada and destino.parent.parent.parent.name == "parciais":
+    if estado == "parcial":
         destino = reabrir_campanha(raiz_dados(), destino)
     lock = destino / "em_uso.lock"
     with lock.open("x") as f:
@@ -450,9 +452,9 @@ def main() -> int:
             ap.error("Campanha já existe; use --executar ou outro nome.")
     if not args.saida and not args.teste:
         ap.error("Informe --nome/--saida para preservar ou --teste para substituir.")
-    if (args.saida and args.saida.resolve().parent.parent !=
-            raiz_dados() / "outputs/ufes/alns/em_andamento"):
-        ap.error("--saida deve usar outputs/ufes/alns/em_andamento/FINALIDADE/NOME.")
+    if (args.saida and args.saida.resolve().parent !=
+            raiz_dados() / "outputs/ufes/alns/campanhas"):
+        ap.error("--saida deve usar outputs/ufes/alns/campanhas/NOME.")
     if min(args.configs, args.sementes, args.parallel) < 1 or args.configs < 2:
         ap.error("Use pelo menos duas configurações; sementes e processos positivos.")
     if len(set(args.instancias)) != len(args.instancias):

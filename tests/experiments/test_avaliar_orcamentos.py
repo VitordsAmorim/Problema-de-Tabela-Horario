@@ -58,7 +58,8 @@ def test_orcamentos_cientificos_congelam_plano_pesos_inicial_e_concluem(tmp_path
     redirecionar_outputs(monkeypatch, tmp_path)
     estudo.main([*argumentos(), "--preservar", "orcamentos_toy"])
     pasta = catalogo.resolver_campanha(tmp_path, "orcamentos_toy")
-    assert pasta.relative_to(tmp_path).as_posix().startswith("outputs/ufes/alns/completas/")
+    assert pasta.relative_to(tmp_path).as_posix().startswith("outputs/ufes/alns/campanhas/")
+    assert json.loads((pasta / "estado.json").read_bytes())["estado"] == "completa"
     resumo = catalogo.resumo_campanha(pasta)
     assert resumo["previstas"] == resumo["concluidas"] == resumo["validas"] == 2
     manifesto = json.loads((pasta / "manifesto.json").read_text(encoding="utf-8"))

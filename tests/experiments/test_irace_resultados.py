@@ -196,7 +196,7 @@ def test_ciclo_irace_completa_so_apos_todas_rodadas(tmp_path, monkeypatch):
     monkeypatch.setattr(modulo, "RAIZ", tmp_path)
     monkeypatch.setattr(modulo, "raiz_dados", lambda: tmp_path)
     monkeypatch.setattr(modulo, "raiz_dados", lambda: tmp_path)
-    destino = resolver_campanha(tmp_path, "teste")
+    destino = resolver_campanha(tmp_path, "teste", finalidade="sintonia")
     registrar_campanha(destino, finalidade="sintonia",
                        tarefas=[{"id": "rodada_01"}, {"id": "rodada_02"}])
     escrever_json(destino / "manifesto.json", {"protocolo": {"rodadas": 2}})
@@ -210,8 +210,8 @@ def test_ciclo_irace_completa_so_apos_todas_rodadas(tmp_path, monkeypatch):
         if n == 1:
             assert destino.exists()
     novo = resolver_campanha(tmp_path, "teste")
-    assert "completas" in novo.parts
-    assert not destino.exists()
+    assert novo == destino
+    assert json.loads((novo / "estado.json").read_bytes())["estado"] == "completa"
     assert not (novo / "em_uso.lock").exists()
 
 

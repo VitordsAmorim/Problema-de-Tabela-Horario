@@ -22,12 +22,12 @@ def test_migracao_sem_origens_nao_recria_inventario(tmp_path):
     ("ufes", "alns", "ufes/alns"), ("ufes", "brkga", "ufes/brkga"),
     ("ufes", "cplex", "ufes/cplex"), ("itc", "alns", "itc/alns"),
     ("itc2007_cbctt", "brkga", "itc/brkga"),
-    ("ufes", "construtivo", "ufes/iniciais"),
+    ("ufes", "construtivo", "ufes/solucoes_construtivas"),
 ])
 def test_layout_e_alias_apos_promocao(tmp_path, problema, metodo, pasta):
     campanha = iniciar_campanha(tmp_path, "controle", problema=problema, algoritmo=metodo,
                                 tarefas=[{"id": "a"}])
-    assert campanha == tmp_path / "outputs" / pasta / "em_andamento/avaliacao_final/controle"
+    assert campanha == tmp_path / "outputs" / pasta / "campanhas/controle"
     (campanha / "evidencia").write_bytes(b"original\r\n")
     registrar_tarefa(campanha, "a", valido=True)
     final = encerrar_campanha(tmp_path, campanha)
@@ -35,7 +35,7 @@ def test_layout_e_alias_apos_promocao(tmp_path, problema, metodo, pasta):
     antigo = f"outputs/completas/{problema}/{metodo}/controle/evidencia"
     assert caminho_output(antigo, raiz=tmp_path) == final / "evidencia"
     with area_teste(tmp_path, problema=problema, algoritmo=metodo) as teste:
-        assert teste == tmp_path / ".tmp/testes" / pasta / "sanidade/em_execucao"
+        assert teste == tmp_path / "outputs" / pasta / "testes/em_execucao"
     assert caminho_teste(tmp_path, problema=problema, algoritmo=metodo).is_dir()
 
 

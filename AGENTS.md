@@ -49,7 +49,7 @@ $py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Pytho
 $env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns --seed 42 `
-    --seed-construcao 42 --iters 740 --solucao-inicial .tmp/testes/ufes/iniciais/sanidade/atual/iniciais/toy_UFES/melhor.json
+    --seed-construcao 42 --iters 740 --solucao-inicial outputs/ufes/solucoes_construtivas/testes/atual/iniciais/toy_UFES/melhor.json
 .\.venv\Scripts\python.exe scripts/manutencao/validar_fluxo_acervo.py      # regressão Toy congelada
 .\.venv\Scripts\python.exe scripts/analises/gerar_planilha_parametros.py
 .\.venv\Scripts\python.exe scripts/manutencao/verificar_consistencia_docs.py
@@ -74,7 +74,7 @@ torna as iniciais incompatíveis e exige novo conjunto de iniciais e nova campan
 com decisão explícita do autor. Nunca acrescentar assinatura em `compatibilidade.py` para contornar.
 
 **Iniciais.** O ALNS exige inicial salva e compatível e nunca reconstrói implicitamente.
-Produção: `outputs/ufes/iniciais/iniciais_producao_20260909/construtivos/`, com
+Produção: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`, com
 `manifesto_iniciais_obrigatorio = true`. Nunca editar `melhor.json` nem `manifesto.json` para
 aceitar divergência. Sementes de construção, ALNS e irace são campos distintos.
 
@@ -169,9 +169,9 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
 
 ## Outputs e Git
 
-- Layout `outputs/<problema>/<metodo>/<estado>/<finalidade>/<campanha>/`, descrito em
-  [outputs/README.md](outputs/README.md). Testes usam `.tmp/testes/<problema>/<metodo>/`,
-  fora de `outputs/`, com slots substituíveis
+- Layout `outputs/<problema>/<metodo>/{testes,campanhas,irace}/`, descrito em
+  [outputs/README.md](outputs/README.md). Testes dos algoritmos usam `testes/{atual,falha}/`.
+  Ferramentas internas usam `.tmp/testes/<problema>/<metodo>/`, com slots substituíveis
   (`sanidade`, `desempenho`, `diagnostico`) pelo gerenciador `scripts/manutencao/teste_rapido.py`
   e o marcador `{saida}`; não guardar dado científico único em slot de teste.
 - Ler registros com `listar_registros`, `ler_registro` e `registro_existe`; identificadores são
@@ -179,8 +179,8 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
   `outputs/`. Evidência científica não é apagada por idade ou tamanho; campanhas retiradas vão para
   `to_delete/campanhas/` pelo `--mover-originais`.
 - No Git ficam, de `outputs/`, só o README, o inventário de 17/09, as iniciais de produção,
-  `results/indice_acervo.json` e os ZIPs `arquivo/irace_final_vix_01.zip` e
-  `arquivo/piloto_740_4inst_20260919_000406.zip`, além de `arquivo/apoio_tmp.zip`
+  `acervo/indice.json` e os ZIPs `acervo/ufes/irace_final_vix_01.zip` e
+  `acervo/ufes/piloto_740_4inst_20260919_000406.zip`, além de `acervo/ufes/apoio_tmp.zip`
   (acervo auxiliar, sem certificação científica; exceções nominais do `.gitignore`).
   Não reescrever manifestos, fontes congeladas (`fontes/`) nem inventários de campanhas antigas;
   corrigir os consumidores. `scripts/rodar_campanha.ps1` preserva bytes recebidos: não editar e não
