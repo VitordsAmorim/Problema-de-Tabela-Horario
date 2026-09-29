@@ -143,6 +143,15 @@ interrompidas. Rodada e tentativa são campos explícitos; uma retomada cria `te
 e conserva a coleção anterior e a cópia `recuperacao.Rdata` que comprova sua origem.
 O encerramento impede novas avaliações na tentativa. Não há grade de todas as avaliações;
 sintonia não é avaliação final. Leitores aceitam JSON/JSONL antigos sem convertê-los.
+
+A seleção conjunta por `tuning/irace/bin/selecionar_elites.py` usa outra campanha em
+`outputs/ufes/alns/irace/<nome>/`, com finalidade `sintonia` e alcance `validacao_no_treino`.
+`plano.json` e `plano.sha256` congelam configurações, duas revisões (executor e solver),
+hashes das entradas, referências às iniciais e sementes. Os registros completos ficam em
+`outputs/execucoes/colecao.sqlite3` dentro dessa campanha, e `resumo.json` é derivado deles.
+O segundo bloco, se solicitado, cria uma campanha nova vinculada à primeira, sem editar
+seu plano. Comandos e interpretação no [protocolo](../docs/EXPERIMENTOS.md#seleção-conjunta-das-rodadas-ufes).
+
 Identificadores do teste de elites, como `1t`, são preservados com `fase=teste`, contagem e
 campeões separados; não alteram os mínimos nem as contagens de treino.
 Consultar com `python scripts/analises/consultar_irace.py PASTA_DA_TENTATIVA`;

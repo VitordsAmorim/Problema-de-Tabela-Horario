@@ -184,6 +184,82 @@ estão em `run_irace.sh`.
 
 ## Reavaliação das elites e escolha
 
+### Seleção conjunta das rodadas UFES
+
+`tuning/irace/bin/selecionar_elites.py` reúne todas as elites finais das rodadas concluídas
+do cenário `alns_reativo_740_4inst` e a referência histórica. Deduplica valores idênticos,
+preservando todas as origens e identificadores como `r01_c336`. A finalidade é `sintonia`,
+com alcance `validacao_no_treino`, em `outputs/ufes/alns/irace/<nome>/`.
+
+O executor é congelado no commit da preparação; o solver, parâmetros fixos, pesos e entradas
+vêm do commit do racing. Atualizações do checkout não mudam esses dois commits. As iniciais
+compartilhadas são carregadas pelos hashes esperados, sem reconstrução ou cópias por campanha.
+`--conferir` valida fontes, Rdata, ambiente, sementes e iniciais com o avaliador histórico,
+sem criar campanha nem executar ALNS. A preparação exige o executor commitado e o checkout
+limpo no escopo experimental. Python e dependências devem corresponder ao manifesto do racing.
+
+Na raiz do outro computador, depois de sincronizar o código:
+
+```powershell
+git pull --ff-only
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+$env:TT_RSCRIPT = "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
+$campanha = "irace_ufes_4inst_10000_20260920_003026"
+$nome = "selecao_irace_10000_bloco01"
+$plano = "outputs/ufes/alns/irace/$nome"
+
+.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --conferir $campanha
+if ($LASTEXITCODE -ne 0) { throw "Corrigir a verificação antes de preparar." }
+.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --preparar $campanha `
+    --nome $nome --sementes 15 --semente-base 20261001 --parallel 4
+if ($LASTEXITCODE -ne 0) { throw "A preparação não foi concluída." }
+.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --executar $plano
+.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --resumir $plano
+```
+
+O nome da campanha é localizado tanto no layout atual quanto nos layouts históricos
+conhecidos; também se aceita o caminho explícito. Campanhas ignoradas pelo Git não vêm com
+`git pull`: manter a campanha original no computador de execução ou transferi-la inteira.
+As iniciais de produção estão no Git. Não é preciso copiar o cache temporário das revisões.
+Com a campanha de três rodadas acima, a prévia deve informar 16 configurações, quatro
+instâncias, 15 sementes e **960 avaliações**. Sementes irace 3001–3003 são distintas das
+sementes ALNS usadas nessa seleção. `--excluir-sementes PLANO` pode ser repetido para excluir
+também sementes de pilotos anteriores. A reserva do segundo bloco passa pela mesma checagem.
+
+Uma interrupção encerra os workers antes de liberar a campanha. Repetir `--executar` só
+executa tarefas sem registro; não repete resultados válidos. Registros incompletos ou
+infactíveis são preservados e impedem continuação automática até investigação. Após queda
+abrupta, não remover `em_uso.lock` sem conferir os processos. Falhas deixam diagnóstico
+em `falhas.log`; uma execução bem-sucedida não gera um log por avaliação.
+
+`resumo.json` contém média, desvio, mediana, extremos, componentes e tempo por configuração
+e instância, além das diferenças pareadas contra a referência. O ranking só aparece quando
+toda a matriz está válida: ranks com empates por par instância-semente, agregados com peso
+igual por instância. Não há média única de FOs brutas nem aplicação automática da vencedora.
+A frequência de primeiro lugar em 1.000 reamostragens dos blocos de sementes mede estabilidade
+descritiva no treino; não é p-valor, probabilidade de superioridade ou evidência de generalização.
+Os testes confirmatórios pareados e a inspeção dos efeitos continuam necessários na análise.
+
+Se a escolha continuar instável, o plano já reserva 20261016–20261030 para um segundo bloco
+com as mesmas candidatas. A decisão de executá-lo é explícita:
+
+```powershell
+.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --segundo-bloco $plano `
+    --nome selecao_irace_10000_bloco02
+if ($LASTEXITCODE -ne 0) { throw "Segundo bloco não preparado." }
+$plano2 = "outputs/ufes/alns/irace/selecao_irace_10000_bloco02"
+.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --executar $plano2
+.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --resumir $plano2
+```
+
+O primeiro bloco permanece imutável. O segundo tem mais 960 avaliações; seu resumo inclui
+também o campo `acumulado`, com 30 sementes e 1.920 avaliações. Para transferir a seleção,
+levar os dois diretórios se houver segundo bloco, preservando a coleção SQLite de cada um,
+os planos e hashes. A cópia do segundo bloco depende do plano e resultados do primeiro.
+
+### Reavaliação de uma rodada com checkout equivalente
+
 `tuning/irace/bin/reavaliar_elites.py` reavalia as elites finais e a referência com
 **15 sementes ALNS novas por instância de treino**, iguais para todas. Lê do Rdata as
 instâncias usadas no racing, exclui sementes já reservadas e não usa instâncias de teste.

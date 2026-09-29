@@ -18,6 +18,7 @@ ficam no [guia principal de armazenamento](../outputs/README.md).
 | Validar a regressão Toy | `manutencao/validar_fluxo_acervo.py` | [Controle Toy](../docs/EXECUCAO_WINDOWS.md#conferir-a-toy) |
 | Verificar documentação | `manutencao/verificar_consistencia_docs.py` | [Documentação](../README.md#guias) |
 | Executar sintonia | `../tuning/irace/bin/run_irace.ps1` | [Experimentos](../docs/EXPERIMENTOS.md) |
+| Selecionar conjuntamente elites de várias rodadas UFES | `../tuning/irace/bin/selecionar_elites.py` | [Seleção no treino](../docs/EXPERIMENTOS.md#seleção-conjunta-das-rodadas-ufes) |
 | Executar pilotos e sintonia ITC | `experimentos/itc_piloto_sintonia.py` | [ITC](../docs/ITC2007.md) |
 | Comparar a integração BRKGA/ALNS na Toy e comp01/02 | `experimentos/brkga_piloto.py` | [BRKGA](../docs/BRKGA_E_CPLEX.md#brkga) |
 | Medir modelos UFES e preparar piloto CPLEX/ALNS/BRKGA | `experimentos/cplex_piloto.py` | [CPLEX](../docs/BRKGA_E_CPLEX.md#cplex-ufes) |
