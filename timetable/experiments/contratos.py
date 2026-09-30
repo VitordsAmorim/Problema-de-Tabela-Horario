@@ -128,6 +128,8 @@ class EstadoRegistrado(TypedDict):
 
 
 class OrcamentoALNS(TypedDict):
+    criterio: NotRequired[str]
+    horizonte_resfriamento_iteracoes: NotRequired[int]
     orcamento_completo: bool
     motivo_parada: str
     iteracoes_solicitadas: NotRequired[int]
@@ -173,6 +175,7 @@ class IdentidadeRegistro(TypedDict):
     instancia_relativa: NotRequired[str | None]
     status: NotRequired[str]
     protocolo: NotRequired[dict[str, Any]]
+    contabilidade: NotRequired[dict[str, Any]]
 
 
 class RegistroALNS(IdentidadeRegistro):

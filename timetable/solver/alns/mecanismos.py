@@ -6,8 +6,9 @@ das chamadas ao RNG, inclusive a aceitação de empates, é parte do contrato UF
 
 import math
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
+from itertools import count
 from typing import TypeVar
 
 from timetable.solver.alns.selecao import SelecaoReativa
@@ -56,13 +57,18 @@ def resfriar(temperatura: float, minima: float, taxa: float) -> float:
 
 @dataclass(frozen=True)
 class Orcamento:
-    limite_iteracoes: int
+    limite_iteracoes: int | None
     teto_tempo_s: float | None
     limite_sem_melhoria: int | None
     inicio: float
     relogio: Callable[[], float]
 
-    def iteracoes(self) -> range:
+    def iteracoes(self) -> Iterable[int]:
+        if self.limite_iteracoes is None:
+            if (self.teto_tempo_s is None or not math.isfinite(self.teto_tempo_s)
+                    or self.teto_tempo_s <= 0):
+                raise ValueError('Busca sem limite de iterações exige tempo positivo e finito')
+            return count(1)
         return range(1, self.limite_iteracoes + 1)
 
     def motivo_parada(self, sem_melhoria: int) -> str | None:

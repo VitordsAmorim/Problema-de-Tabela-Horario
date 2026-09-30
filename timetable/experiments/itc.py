@@ -3,7 +3,8 @@
 import json
 import os
 import platform
-from dataclasses import asdict
+import time
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from timetable.problems.itc2007.cb_ctt import (
@@ -79,7 +80,9 @@ def ler_inicial_referenciada(ref: dict) -> dict:
 
 def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: int,
              parametros: ParametrosALNS, codigo: dict, destino: Path,
-             run_id: str, perfil: str = 'compacto', protocolo: dict | None = None) -> RegistroALNS:
+             run_id: str, perfil: str = 'compacto', protocolo: dict | None = None,
+             tempo_total_s: float | None = None) -> RegistroALNS:
+    inicio = time.perf_counter()
     instancia = instancia.resolve()
     inst = ler_instancia(instancia)
     inicial, ref = ler_inicial(manifesto, instancia, seed_construcao)
@@ -88,6 +91,14 @@ def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: in
     sol = Solucao(tuple(Alocacao(*a) for a in inicial['grade']))
     antes: EstadoRegistrado = {
         'solucao': grade(sol), 'avaliacao': envelope_avaliacao(avaliar(inst, sol))}
+    conta = None
+    if tempo_total_s is not None:
+        from .comparacao.orcamento import contabilidade
+        if parametros.criterio_parada != 'tempo':
+            raise ValueError('Orçamento total exige critério tempo')
+        conta = contabilidade(tempo_total_s, time.perf_counter() - inicio,
+                              inicial['construcao']['tempo_s'])
+        parametros = replace(parametros, tempo_max_s=conta['limite_busca_s'])
     resultado = buscar(inst, sol, seed=seed, parametros=parametros)
     operadores = [
         {'tipo': tipo, 'nome': nome, **valores}
@@ -118,13 +129,18 @@ def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: in
         'orcamento': {'iters_solicitadas': parametros.iters,
                       'iters_executadas': resultado.iteracoes,
                       'tempo_max_s': parametros.tempo_max_s,
-                      'orcamento_completo': resultado.motivo_parada == 'iteracoes',
+                      'criterio': parametros.criterio_parada,
+                      'orcamento_completo': resultado.motivo_parada == parametros.criterio_parada,
                       'motivo_parada': resultado.motivo_parada},
         'tempos_s': {'alns': resultado.tempo_s},
         'comparacao': {'ganho_fo': antes['avaliacao']['objetivo'] - resultado.avaliacao.objetivo},
         'alns': {'trajetoria': resultado.trajetoria, 'historico_fo': resultado.historico_fo,
                  'operadores': operadores, 'cronograma_efetivo': resultado.cronograma},
     }
+    if conta is not None:
+        registro['contabilidade'] = conta
+        registro['tempos_s']['total_contabilizado'] = (
+            time.perf_counter() - inicio + conta['construcao_creditada_s'])
     salvar_registro(destino / instancia.stem / f'{run_id}.json', registro, perfil=perfil)
     return registro
 

@@ -52,3 +52,18 @@ para consultar registros, exportar horários, localizar campanhas e migrar layou
 Diagnósticos de custo, SNR e confronto usam [slots gerenciados](../outputs/README.md#testes)
 por padrão; `--saida` permite um destino explicitamente escolhido. O renderizador de
 documentação gera HTML/PDF em `docs/gerados/`, fora dos resultados experimentais.
+
+## Planos de sintonia e comparação
+
+A CLI de módulo `python -m timetable.experiments.comparacao.cli --help` coordena os
+quatro casos ALNS/BRKGA × UFES/ITC. Inclui auditoria de entradas, geração de modelo de plano,
+conferência, preparação, execução/retomada, irace, seleção, avaliação congelada e análise.
+O [protocolo e os comandos](../docs/EXPERIMENTOS.md#campanhas-comparaveis-de-alns-e-brkga)
+explicam as decisões ainda necessárias antes de uma campanha preservada.
+
+
+Para medir o orçamento antes do irace, `experimentos/pilotos_comparacao.ps1` oferece
+`-Etapa Conferir/Executar/Resumir` e `-Problema itc/ufes/ambos`. Executa ALNS e BRKGA
+sequencialmente, só no treino, com iniciais de diagnóstico e saídas descartáveis no
+slot `desempenho`. O padrão é 60 segundos e uma semente. Ver
+[piloto de orçamento](../docs/EXPERIMENTOS.md#piloto-de-orcamento-na-maquina-de-execucao).

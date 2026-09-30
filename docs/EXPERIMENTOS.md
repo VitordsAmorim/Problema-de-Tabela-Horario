@@ -25,13 +25,17 @@ ITC ([guia](ITC2007.md)):
 
 - [x] Piloto de sintonia: 84 avaliações irace e 28 de validação; perfil `piloto_sintonizado.toml`.
 - [ ] Iniciais científicas preservadas: hoje só existe o slot de testes em `outputs/itc/solucoes_construtivas/`.
-- [ ] Executor de campanha completa: o piloto limita o racing a duas iterações e seis
-  configurações iniciais; aumentar `max_experiments` não basta.
-- [ ] Paralelismo: contador e stderr do executor atual não podem ser compartilhados entre workers.
-- [ ] Campanha, reavaliação e avaliação final em comp15 a comp21.
+- [x] Executor de campanha completa e paralela em
+  `timetable.experiments.comparacao.cli`, com rodadas, tentativas e retomada separadas.
+  O executor do piloto mantém seus limites próprios.
+- [x] Partições ITC definidas: treino comp01–07, validação comp08–14 e avaliação
+  comp15–21, com a equivalência comp03/comp15 declarada no relatório.
+- [ ] Executar sintonia, seleção na validação e avaliação final nas instâncias reservadas.
 
-Comum: o orquestrador PowerShell (verificar, preparar, piloto, executar, status, retomar,
-relatar) ainda não existe; os executores UFES já permitem rodar as rodadas uma a uma.
+Comum: a CLI Python reúne conferência, preparação, execução, status, retomada e análise
+para ALNS/BRKGA nos dois problemas. Os planos temporais dependem de orçamento e partições
+aprovados; os comandos e o protocolo estão em
+[Campanhas comparáveis](#campanhas-comparáveis-de-alns-e-brkga).
 
 ## Separação das instâncias
 
@@ -42,6 +46,10 @@ relatar) ainda não existe; os executores UFES já permitem rodar as rodadas uma
 | Teste reservado | **Não declarado** | comp15 a comp21 |
 | Verificação funcional | toy_UFES | Não se aplica |
 | Fora da campanha | ALG_20261, ALG_20262, VIX_20251, VIX_20252, VIX_20261, VIX_20262 | |
+
+A coluna ITC coincide com `protocolo.toml`. Por decisão do autor, comp15 integra a
+avaliação final mesmo sendo equivalente a comp03 sob UD2. Essa exposição ao treino fica
+declarada; a comparação inclui o conjunto completo e uma análise de sensibilidade sem comp15.
 
 As quatro instâncias UFES congeladas estão todas no treino. As candidatas restantes são
 preliminares ([dados](../data/pacotes_instancias/README.md)). Não usar o conjunto reservado
@@ -335,8 +343,8 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
 
 - (a) Congelar uma ou duas instâncias novas (VIX_20261, VIX_20262) após confirmar os perfis
   pendentes. Dá teste UFES real; custa depender de confirmação institucional.
-- (b) Retirar ALG_20241 e VIX_20241 do treino. Volta ao treino de duas instâncias, que já
-  se mostrou pouco informativo (VIX_20232 teve desvio zero em 10 sementes a 740 iterações).
+- (b) Reparticionar as quatro instâncias permite análise interna, mas não cria teste
+  independente: todas já participaram da sintonia. Não usar essa opção como avaliação final.
 - (c) Usar só o ITC como evidência externa. Não testa a configuração UFES: é outro problema,
   com sintonia própria.
 - **Recomendação: (a), declarada antes da campanha**, com o ITC como evidência complementar
@@ -377,3 +385,195 @@ mesmas iniciais e sementes pareadas, porque o resultado pode mudar título e con
 **5. Critério de escolha entre rodadas.** Não está registrado. **Recomendação:** menor posto
 médio por instância nas 15 sementes pareadas da reavaliação, com empate decidido pela menor
 mediana da diferença pareada; registrar no `protocolo.toml` antes de rodar.
+
+## Campanhas comparáveis de ALNS e BRKGA
+
+A entrada `python -m timetable.experiments.comparacao.cli` atende UFES/ITC e
+ALNS/BRKGA. Ela cria planos, executa matrizes, retoma tentativas, coordena rodadas irace,
+coleta elites e gera resumos e curvas. A seleção UFES histórica de 960 avaliações continua
+usando `selecionar_elites.py`: seus resultados e o horizonte de 740 iterações não são
+convertidos em uma campanha temporal.
+
+### Protocolo antes da execução
+
+1. **Auditar dados e definir partições.** `auditar` lê as entradas sem modificá-las.
+   O plano ITC usa comp01–07 para treino, comp08–14 para validação e comp15–21
+   para avaliação, conforme decisão do autor. A equivalência UD2 entre comp03 e comp15
+   é conferida pelo parser, ignorando nomes de salas, e registrada em
+   `equivalencias_declaradas`. O relatório principal conserva comp15 e informa a exposição
+   ao treino; apresenta também uma análise sem ela. Outros pares equivalentes são recusados.
+   Na UFES, as quatro instâncias já usadas são treino; as seis novas são preliminares.
+   Retirar uma instância já observada do treino não a transforma em teste independente.
+2. **Preparar iniciais explícitas.** ALNS carrega a inicial salva e validada. BRKGA-UFES
+   recebe a referência das fixações, que não vira indivíduo; BRKGA-ITC dispensa inicial.
+   Informar a semente de construção separadamente das sementes do algoritmo e do irace.
+3. **Medir piloto no treino.** Escolher o tempo por execução, o horizonte do resfriamento,
+   os domínios e o paralelismo antes da sintonia. Um orçamento que não paga a preparação
+   e a construção é recusado. Medir sem concorrer com outra campanha na mesma máquina.
+   Os modelos JSON deixam o orçamento em aberto, em vez de pressupor uma medição.
+4. **Sintonizar separadamente cada combinação.** `max_experiments` limita chamadas do
+   target por rodada; `seeds_irace` determina as rodadas independentes. Não é obrigatório
+   realizar dez rodadas: distinguir repetições da sintonia de sementes do solver.
+   O irace escolhe automaticamente a organização das corridas; capping e seleção posterior
+   interna estão desativados. As avaliações têm limite de tempo individual.
+5. **Selecionar fora do treino.** Todas as elites finais das rodadas são deduplicadas pelos
+   parâmetros efetivos e reunidas à referência. O comando `selecao` produz um novo plano
+   com instâncias de validação e sementes inéditas. Sem partição de validação, o comando
+   recusa a seleção externa; reavaliar no treino permanece estudo interno.
+6. **Congelar e avaliar.** `final` exige seleção completa e vencedor factível sem empate
+   no primeiro posto. Produz um plano com uma configuração por método, novas sementes
+   e instâncias reservadas. Aprovar os dados explicitamente; executar sequencialmente,
+   com mesma máquina, revisão, orçamento, instâncias e sementes nos dois métodos.
+   Não usar resultados finais para ajustar parâmetros.
+7. **Comparar.** `comparar` exige matrizes completas. Publica factibilidade, média,
+   mediana, desvio, extremos, IC bootstrap descritivo e curvas da melhor factível por
+   tempo. Iterações ALNS e gerações BRKGA permanecem grandezas distintas.
+
+### Orçamento temporal
+
+O novo modo mantém o resfriamento geométrico. O
+`horizonte_resfriamento_iteracoes` determina a taxa derivada de `razao_declinio`;
+atingir esse horizonte não encerra o modo temporal, que continua com o piso térmico.
+Isso é diferente do protocolo histórico que encerra em 740 iterações.
+
+O orçamento é `tempo_total_s`: preparação da execução + construção creditada + busca.
+No ALNS, credita-se o tempo registrado da inicial; na UFES, a soma dos construtivos
+executados para escolher a inicial, não só o vencedor. No BRKGA, a busca inclui a população
+inicial. A referência das fixações é entrada do problema, não uma construção de população.
+A avaliação final exige declarar que o tempo da construção foi medido na mesma máquina.
+Iniciais antigas sem essa procedência precisam ser preparadas novamente para comparação
+temporal final; não editar seus metadados para aceitação.
+
+A construção é creditada, não executada novamente a cada semente: os resultados do ALNS
+são condicionados à inicial escolhida. O tempo de encerramento/validação e eventual
+operação já iniciada pode exceder o limite; o tempo realizado é registrado. Não atribuir
+qualidade obtida depois do limite à curva naquele limite. Persistência e inicialização
+do interpretador não integram o orçamento algorítmico.
+
+O target devolve a FO da melhor factível; sem incumbente factível, devolve custo de seleção
+`1e12`, separado da FO publicada. Falha técnica ou interrupção aborta a avaliação e não
+recebe esse custo. O ranking interno ordena factibilidade antes de FO. Médias de FO com
+falhas são explicitamente condicionadas às execuções factíveis; a inferência entre métodos
+é recusada se a matriz tiver execuções inviáveis.
+
+### Comandos
+
+Executar na revisão que contém esta infraestrutura, com o ambiente Python/R do projeto:
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+$env:TT_RSCRIPT = "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
+
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli auditar --problema itc2007_cbctt
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli auditar --problema ufes
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli modelo --problema itc2007_cbctt --metodo brkga --saida plano.json
+# Preencher orçamento, entradas, partições, etapa e sementes em plano.json.
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli conferir plano.json
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli preparar plano.json
+```
+
+`preparar` imprime a pasta congelada. Usar essa pasta nos comandos seguintes:
+
+```powershell
+# Exemplo de pasta; usar o nome efetivamente preparado.
+$pasta = "outputs/itc/brkga/campanhas/piloto_itc2007_cbctt_brkga"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli executar $pasta
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli status $pasta
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli resumir $pasta
+
+# Separadamente, preparar um plano com etapa="sintonia".
+# Substituir pelo caminho impresso ao prepará-lo:
+$pastaSintonia = "outputs/itc/brkga/irace/NOME_DA_SINTONIA"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli irace $pastaSintonia
+# Após completar todas as rodadas, gerar o plano da seleção:
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli selecao $pastaSintonia --nome selecao_nova --sementes 4001 4002 4003 --saida selecao.json
+```
+
+Três sementes no comando são exemplo de sintaxe, não quantidade recomendada para conclusão.
+O número final depende da dispersão e do custo medidos no piloto. Para acrescentar sementes
+ou orçamento, criar outro plano; o manifesto congelado não é editável.
+
+Campanhas preservadas exigem código e entradas commitados. O desenvolvimento e os testes
+devem ser revisados antes de registrar a revisão científica; não criar commit apenas para
+contornar a proteção de campanha. Retomadas importam a revisão original e conferem entradas
+e ambiente. Cada tentativa ocupa diretório próprio; conclusão verificada é reutilizada e
+tentativa falha permanece como diagnóstico.
+
+### Inferência e referências
+
+A comparação agrega as sementes por instância antes dos testes entre métodos. Para dois
+métodos, usa Wilcoxon pareado por troca de sinais dos postos, exato até 20 diferenças
+não nulas; para amostras maiores, Monte Carlo com semente declarada. Para vários métodos,
+usa a estatística de postos de Friedman com distribuição por permutação e comparações
+pareadas com Holm. A validade do Wilcoxon pressupõe simetria das diferenças sob a hipótese
+nula. Poucas instâncias limitam a potência; muitas sementes não resolvem essa limitação.
+
+`config/itc2007/cb_ctt/referencias_publicadas.json` contém LB/UB históricos da Tabela 13 de
+[Ceschia, Di Gaspero e Schaerf](https://doi.org/10.1016/j.ejor.2022.07.011).
+Não certifica recordes atuais nem equivalência de hardware/tempo. Preserva a discrepância
+publicada entre comp03/comp15, em vez de corrigir silenciosamente a fonte.
+O comando `referencias RESUMO_JSON REGISTRO_JSON --saida GAP_JSON` calcula diferenças e
+gaps; referência zero gera diferença absoluta, sem divisão por zero.
+Fontes mais recentes devem ser acrescentadas com variante, data, tipo do valor e contexto
+experimental verificados. Um melhor valor conhecido não é prova de ótimo.
+
+`comparar PASTA_ALNS PASTA_BRKGA --saida DIRETORIO` produz JSON, CSV e gráficos SVG/PNG por
+instância. A comparação entre métodos mede tempo na mesma máquina; comparação com a
+literatura precisa também considerar o protocolo/calibrador de tempo da publicação.
+
+
+### Piloto de orçamento na máquina de execução
+
+`scripts/experimentos/pilotos_comparacao.ps1` mede os dois métodos apenas no treino.
+Usa o Python 3.11.9 da `.venv`; em um worktree, localiza a `.venv` no checkout principal.
+R e irace não são necessários nesta etapa. A conferência é somente leitura.
+Executar quando a máquina estiver livre da campanha anterior.
+
+O padrão é uma semente (101), 60 segundos de orçamento total e execução sequencial.
+São 14 buscas no ITC (sete instâncias × dois métodos) e oito na UFES (quatro × dois),
+cerca de 14 e oito minutos nominais, mais construção das iniciais, encerramento e escrita.
+O tempo total do ALNS desconta a construção medida e a preparação; o BRKGA inclui a
+população inicial. Se a construção esgotar o orçamento, o script para com diagnóstico.
+
+```powershell
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Conferir
+
+# Primeiro ITC; conferir o resumo antes da etapa seguinte.
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Executar -Problema itc
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Resumir -Problema itc
+
+# As quatro UFES de treino; as seis preliminares não são acessadas.
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Executar -Problema ufes
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Resumir -Problema ufes
+```
+
+`-TempoTotalS` altera o limite; `-Sementes @(101,211,307)` permite repetir depois da
+primeira inspeção. `-Instancias comp01`, junto com `-Problema itc`, restringe o piloto
+a uma instância de treino; validação e avaliação final são recusadas.
+
+O script prepara iniciais novas no próprio slot de diagnóstico, com construção em
+semente 42. Não altera as iniciais de produção. Os resultados ficam em
+`.tmp/testes/<itc|ufes>/alns/desempenho/atual/`, com ambos os métodos na mesma pasta:
+`resumo.json`, `medicoes.csv`, `eventos_melhoria.csv`, iniciais e registros canônicos.
+O gerenciador mantém a última conclusão e a última falha; uma nova conclusão substitui
+o slot anterior. Os caminhos impressos durante a execução usam `em_execucao` e passam
+a `atual` ao concluir.
+
+Esse fluxo é diagnóstico descartável e admite código ainda em revisão. Não produz
+campanha científica preservada nem seleciona parâmetros. Registra os hashes das fontes,
+entradas e ambiente; uma mudança durante o piloto invalida a conclusão. Campanhas
+preservadas continuam exigindo revisão commitada. Não editar código enquanto o piloto roda.
+
+A leitura inicial verifica factibilidade, custo de preparação/construção, passos completos,
+avaliações BRKGA e última melhoria. A FO nos marcos de 25%, 50% e 100% do tempo vem da
+mesma execução; não são três repetições. Uma semente não mede estabilidade. Depois dessa
+inspeção, definir um segundo piloto com novas sementes e orçamento adequado antes de
+escolher limites do irace ou fazer afirmações comparativas.
+
+
+Para executar uma cópia de diagnóstico em outro computador, transferir o código e as
+entradas do piloto para uma pasta separada e informar `-Python` com o caminho da
+`.venv/Scripts/python.exe` do projeto nessa máquina. O script define o caminho de
+importação para a pasta do piloto. Não copiar a `.venv`, não sobrepor a pasta da
+campanha em andamento e não misturar os tempos medidos em computadores diferentes.

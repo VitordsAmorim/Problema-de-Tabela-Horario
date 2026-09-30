@@ -66,6 +66,8 @@ def preparar_busca(
     parametros: ParametrosALNS,
     rng: random.Random,
     operator_metrics: OperatorMetricsCollector | None,
+    criterio_parada: str = 'iteracoes',
+    inicio_temporal: float | None = None,
 ) -> BuscaPreparada:
     aulas, avaliador = contexto.aulas, contexto.avaliador
     vincular_professores_fixos(sol, aulas)
@@ -140,10 +142,16 @@ def preparar_busca(
         copy.deepcopy,
     )
     estado = EstadoBusca(avaliacao, pontuacao, best_global, best_chave, best_sol)
-    inicio = time.perf_counter()
+    inicio = time.perf_counter() if inicio_temporal is None else inicio_temporal
     limites = parametros.orcamento
+    if criterio_parada not in {'iteracoes', 'tempo'}:
+        raise ValueError('Critério de parada ALNS UFES inválido')
+    if criterio_parada == 'tempo' and (
+            limites.tempo_max_s is None or limites.tempo_max_s <= 0
+            or limites.max_iters_sem_melhoria is not None):
+        raise ValueError('Modo tempo exige teto positivo e não admite parada por estagnação')
     orcamento = Orcamento(
-        limites.iters,
+        None if criterio_parada == 'tempo' else limites.iters,
         limites.tempo_max_s,
         limites.max_iters_sem_melhoria,
         inicio,

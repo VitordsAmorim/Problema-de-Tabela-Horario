@@ -3,7 +3,7 @@
 import os
 import platform
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 
 from timetable.solver.brkga.motor import ParametrosBRKGA, buscar
@@ -92,7 +92,8 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
               codigo: dict, destino: Path, run_id: str, referencia: Path | None = None,
               seed_referencia: int | None = None, rcl_tamanho: int = 3,
               perfil_pesos=None, perfil: str = 'compacto', protocolo: dict | None = None,
-              tempo_pre_validacao_s: float = 0.0) -> RegistroBRKGA:
+              tempo_pre_validacao_s: float = 0.0,
+              tempo_total_s: float | None = None) -> RegistroBRKGA:
     inicio = time.perf_counter()
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
@@ -103,6 +104,13 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
                              seed_referencia=seed_referencia, rcl_tamanho=rcl_tamanho,
                              perfil_pesos=perfil_pesos)
     preparo = time.perf_counter() - inicio
+    conta = None
+    if tempo_total_s is not None:
+        from .comparacao.orcamento import contabilidade
+        if parametros.criterio_parada != 'tempo':
+            raise ValueError('Orçamento total exige critério tempo')
+        conta = contabilidade(tempo_total_s, preparo + tempo_pre_validacao_s, 0.0)
+        parametros = replace(parametros, tempo_max_s=conta['limite_busca_s'])
     r = buscar(dec, seed=seed, parametros=parametros)
     if assinatura_execucao() != assinatura or sha256_bytes(instancia.read_bytes()) != instancia_sha:
         raise ValueError('Código ou entrada mudou durante a execução BRKGA')
@@ -150,6 +158,9 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
     }
     if perfil == 'diagnostico' and r.melhor is not None:
         registro['brkga']['melhor_cromossomo'] = list(r.melhor.cromossomo)
+    if conta is not None:
+        registro['contabilidade'] = conta
+        registro['tempos_s']['total_contabilizado'] = registro['tempos_s']['total_sem_persistencia']
     salvar_registro(destino / instancia.stem / f'{run_id}.json', registro, perfil=perfil)
     return registro
 

@@ -39,6 +39,7 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
            parametros: ParametrosALNS | None = None) -> Resultado:
     params = parametros or ParametrosALNS()
     params.validar()
+    inicio_temporal = time.perf_counter() if params.criterio_parada == 'tempo' else None
     av = avaliar(instancia, inicial)
     if not av.hard_ok:
         raise ValueError('ALNS-ITC exige uma inicial salva e completamente factível')
@@ -53,8 +54,10 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
         score_atual=av.objetivo, temperatura_inicial_modo='auto', temperatura_inicial=1,
         fracao_piora_inicial=params.fracao_piora_inicial, temperatura_minima=1e-12,
         taxa_resfriamento=0.99, razao_declinio=params.razao_declinio, iters=params.iters)
-    inicio = time.perf_counter()
-    orcamento = Orcamento(params.iters, params.tempo_max_s, None, inicio, time.perf_counter)
+    inicio = time.perf_counter() if inicio_temporal is None else inicio_temporal
+    orcamento = Orcamento(
+        None if params.criterio_parada == 'tempo' else params.iters,
+        params.tempo_max_s, None, inicio, time.perf_counter)
     traj = {k: [] for k in ('iteracoes', 'fo_corrente', 'n_aulas_inviaveis',
                            'pontuacao_candidata', 'aceito', 'destroy_limit', 'n_removidas',
                            'n_inseridas', 'fo_best_global', 'best_hard_ok', 'n_faltantes_best',
@@ -95,9 +98,17 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
                 validada = candidata.conferir()
                 if not validada.hard_ok:
                     raise ValueError('Tentativa de publicar incumbente inviável')
-                av_best, chave_best, melhor = capturar_incumbente(
+                if params.criterio_parada == 'tempo' and orcamento.motivo_parada(0):
+                    motivo = 'tempo'
+                    break
+                incumbente = capturar_incumbente(
                     candidata, validada, chave, lambda s: s.copiar())
-                historico.append({'iteracao': it, 'tempo_s': time.perf_counter() - inicio,
+                tempo_publicacao = time.perf_counter() - inicio
+                if params.criterio_parada == 'tempo' and tempo_publicacao >= params.tempo_max_s:
+                    motivo = 'tempo'
+                    break
+                av_best, chave_best, melhor = incumbente
+                historico.append({'iteracao': it, 'tempo_s': tempo_publicacao,
                                   'objetivo': av_best.objetivo})
             if aceito:
                 atual = candidata

@@ -1,0 +1,48 @@
+# Cada rodada tem seus próprios logs, sementes, elites e estado recuperável.
+args <- commandArgs(trailingOnly = TRUE)
+pasta <- normalizePath(args[1], winslash = "/", mustWork = TRUE)
+rodada <- normalizePath(args[2], winslash = "/", mustWork = TRUE)
+python <- normalizePath(args[3], winslash = "/", mustWork = TRUE)
+raiz <- normalizePath(args[4], winslash = "/", mustWork = TRUE)
+if (as.character(packageVersion("irace")) != "4.4.3") stop("Exige irace 4.4.3")
+setwd(rodada)
+target <- function(experiment, scenario) {
+  d <- scenario$targetRunnerData
+  cfg <- experiment$configuration
+  nomes <- setdiff(names(cfg), c(".ID.", ".PARENT."))
+  id <- paste(experiment$id.configuration, experiment$id.instance, experiment$seed, sep = "_")
+  comando <- c(file.path(d$raiz, "tuning/irace/comparacao/target.py"), d$pasta,
+               d$rodada, id, experiment$instance, experiment$seed)
+  for (nome in nomes) {
+    if (!is.na(cfg[[nome]])) comando <- c(comando, nome, format(
+      cfg[[nome]], scientific = FALSE, trim = TRUE, digits = 17))
+  }
+  saida <- system2(d$python, shQuote(comando), stdout = TRUE,
+                   stderr = file.path(d$rodada, paste0("target_", id, ".log")))
+  status <- attr(saida, "status")
+  if (!is.null(status) && status != 0) stop(paste("Target falhou; consulte", id))
+  valores <- suppressWarnings(as.numeric(saida))
+  if (length(valores) != 2 || any(!is.finite(valores))) stop("Saída inválida do target")
+  list(cost = valores[1], time = valores[2])
+}
+scenario <- list(
+  parameters = irace::readParameters(file.path(rodada, "parameters.txt")),
+  configurationsFile = file.path(rodada, "default.txt"),
+  targetRunner = target,
+  targetRunnerData = list(pasta = pasta, rodada = rodada, python = python, raiz = raiz),
+  instances = readLines(file.path(rodada, "treino.txt")),
+  maxExperiments = as.integer(args[5]), seed = as.integer(args[6]),
+  parallel = as.integer(args[7]), logFile = file.path(rodada, "irace.Rdata"),
+  execDir = rodada, testNbElites = 0L, testIterationElites = FALSE,
+  capping = FALSE, postselection = FALSE, deterministic = FALSE, debugLevel = 1L
+)
+if (file.exists(file.path(rodada, "irace.Rdata"))) {
+  scenario$recoveryFile <- file.path(rodada, "irace.Rdata")
+}
+invisible(irace::irace(scenario))
+res <- irace::read_logfile(file.path(rodada, "irace.Rdata"))
+elites <- irace::getFinalElites(res, n = 0)
+write.csv(elites, file.path(rodada, "elites.csv"), row.names = FALSE)
+write.csv(irace::get_instanceID_seed_pairs(res),
+          file.path(rodada, "sementes.csv"), row.names = FALSE)
+writeLines(as.character(packageVersion("irace")), file.path(rodada, "versao_irace.txt"))

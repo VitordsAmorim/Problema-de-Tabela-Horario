@@ -259,6 +259,8 @@ INERTES = [
 
 # Existem na assinatura de alns_search e NAO em PARAMETROS_ALNS.
 SO_ASSINATURA = [
+    ("criterio_parada", "iteracoes", "Nao",
+     "Protocolo de parada: iteracoes preserva o contrato antigo; tempo usa teto temporal."),
     ("progresso", "None", "Nao", "Callback de observabilidade. Não consome números aleatórios nem altera a seleção."),
     ("operator_metrics", "None", "Nao", "Gancho de instrumentação; não é parâmetro de busca."),
 ]

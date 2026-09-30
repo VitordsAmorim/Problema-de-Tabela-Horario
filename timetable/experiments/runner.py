@@ -46,6 +46,8 @@ class ExperimentConfig:
     inicial_sha256_esperado: str | None = None
     manifesto_iniciais_obrigatorio: bool = False
     perfil_armazenamento: PerfilArmazenamento = "compacto"
+    tempo_total_s: float | None = None
+    criterio_parada: str = "iteracoes"
 
 
 def run_instance(
@@ -121,6 +123,14 @@ def run_instance(
     destino = pasta_resultados / Path(caminho_instancia).stem / (run_id + ".json")
     if registro_existe(destino):
         raise FileExistsError(f"Registro já existe, use outro run_id: {destino}")
+    conta = None
+    if config.tempo_total_s is not None:
+        from .comparacao.orcamento import contabilidade
+        if config.criterio_parada != "tempo":
+            raise ValueError("Orçamento total exige critério tempo")
+        custo_inicial = sum(v["tempo_s"] for v in origem["resultados_construtivos"].values())
+        conta = contabilidade(config.tempo_total_s, time.perf_counter() - inicio, custo_inicial)
+        params["tempo_max_s"] = conta["limite_busca_s"]
     t_alns = time.perf_counter()
     ultimo_aviso = t_alns
 
@@ -143,7 +153,8 @@ def run_instance(
         flush=True,
     )
     resultado = SOLVERS["alns_proposto"](
-        sol, ctx, params=params, rng=random.Random(seed_utilizada), progresso=progresso
+        sol, ctx, params=params, rng=random.Random(seed_utilizada), progresso=progresso,
+        criterio_parada=config.criterio_parada
     )
     tempo_alns = time.perf_counter() - t_alns
     depois = estado_solucao(sol, ctx)
@@ -218,6 +229,15 @@ def run_instance(
             "operadores": [asdict(x) for x in bruto.estatisticas_operadores],
         },
     }
+    if config.criterio_parada == "tempo":
+        payload["orcamento"]["criterio"] = "tempo"
+        payload["orcamento"]["motivo_parada"] = "interrupcao" if bruto.interrompido else "tempo"
+        payload["orcamento"]["orcamento_completo"] = not bruto.interrompido
+        payload["orcamento"]["horizonte_resfriamento_iteracoes"] = params["iters"]
+    if conta is not None:
+        payload["contabilidade"] = conta
+        payload["tempos_s"]["total_contabilizado"] = (
+            payload["tempos_s"]["total_sem_construcao"] + conta["construcao_creditada_s"])
     salvar_registro(destino, payload, perfil=config.perfil_armazenamento)
     c = payload["comparacao"]
     print(

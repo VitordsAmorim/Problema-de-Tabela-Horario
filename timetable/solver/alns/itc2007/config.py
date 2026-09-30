@@ -10,6 +10,7 @@ from .operadores import DESTRUTIVOS, REPAROS
 
 @dataclass(frozen=True)
 class ParametrosALNS:
+    criterio_parada: str = 'iteracoes'
     iters: int = 360
     tempo_max_s: float | None = 120.0
     destroy_fracao_min: float = 0.02
@@ -27,6 +28,10 @@ class ParametrosALNS:
     repair_ops: tuple[str, ...] = REPAROS
 
     def validar(self) -> None:
+        if self.criterio_parada not in {'iteracoes', 'tempo'}:
+            raise ValueError('Critério de parada ITC inválido')
+        if self.criterio_parada == 'tempo' and self.tempo_max_s is None:
+            raise ValueError('Modo tempo exige teto positivo')
         for nome in ('iters', 'regret_k', 'selecao_reativa_b', 'verificar_cada'):
             valor = getattr(self, nome)
             if type(valor) is not int or valor < (0 if nome == 'verificar_cada' else 1):

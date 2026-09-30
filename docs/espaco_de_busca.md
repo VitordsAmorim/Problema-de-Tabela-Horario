@@ -76,7 +76,7 @@ congelados e com hash, e o conjunto de teste é excluído.
 | Orçamento | 3 |
 | Inertes ou sem sobreposição na configuração vigente | 26 |
 | **Total em `PARAMETROS_ALNS`** | **51** |
-| Só na assinatura, invisíveis ao `config.py` | 2 |
+| Só na assinatura, invisíveis ao `config.py` | 3 |
 
 **Dos 51 parâmetros do dicionário, 26 não têm efeito como valores fixos de busca
 no protocolo vigente** (inclui features desligadas, diagnósticos e None para
@@ -250,3 +250,35 @@ Formulação defensável para a dissertação: os valores publicados ancoram os
 domínios; seus limites são escolhas experimentais justificadas pela interpretação
 matemática, escala da instância e piloto no treino. Não atribuir intervalos
 inteiros a artigos que publicam apenas valores finais.
+
+## 11. Domínios para campanhas temporais comparáveis
+
+Esses domínios são propostas operacionais para piloto; não são parâmetros já sintonizados.
+O protocolo fixa tempo total e horizonte térmico antes do irace. Eles não fazem parte do
+espaço de configurações. A ficha histórica de dez parâmetros UFES permanece válida para
+a campanha de 740 iterações.
+
+| Caso | Parâmetro | Domínio |
+|---|---|---|
+| BRKGA UFES/ITC | população | inteiro 20–200 |
+| BRKGA UFES/ITC | fração elite | 0,10–0,35 |
+| BRKGA UFES/ITC | fração mutantes | 0,05–0,30 |
+| BRKGA UFES/ITC | probabilidade de herança elite | 0,55–0,90 |
+| BRKGA UFES/ITC | tamanho da RCL | inteiro 1–8 |
+| ALNS ITC | fração máxima removida | 0,04–0,20 |
+| ALNS ITC | kappa | 1–10 |
+| ALNS ITC | regret-k | inteiro 2–8 |
+| ALNS ITC | ruído | 0–0,20 |
+| ALNS ITC | B da seleção reativa | inteiro 20–120 |
+| ALNS ITC | delta da seleção reativa | 0,5–4 |
+| ALNS ITC | fração de piora inicial | log, 0,01–0,30 |
+| ALNS ITC | razão de declínio | log, 0,001–0,10 |
+| ALNS ITC | penalidade interna por faltante | log, 100–10000 |
+
+Arquivos executáveis em `tuning/irace/comparacao/`. ALNS UFES reaproveita o domínio
+de dez parâmetros do cenário vigente, com referência de razão 0,0476 e orçamento
+temporal declarado no plano. Isso não equivale ao default absoluto da CLI.
+
+O modo temporal UFES é opção de execução, não um novo parâmetro do mapeamento histórico
+`PARAMETROS_ALNS`. A validação BRKGA exige população com descendentes e pais não elite;
+os intervalos acima preservam essa condição mesmo com arredondamento.

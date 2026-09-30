@@ -205,3 +205,15 @@ preparação, construção de iniciais, população e eventual início MIP; comp
 FO por componente, distribuição, curvas de melhoria e, no CPLEX, bound e gap. No ITC, manter
 comp01 a comp07 para treino, comp08 a comp14 para validação e comp15 a comp21 só para a
 avaliação final. O protocolo estatístico está em [experimentos](EXPERIMENTOS.md#avaliação-final).
+
+## Sintonia e comparação do BRKGA
+
+A infraestrutura comum atende BRKGA-UFES e BRKGA-ITC com targets separados por problema,
+sem importar operadores ALNS. Os cinco parâmetros de sintonia são população, fração elite,
+fração de mutantes, probabilidade de herança elite e tamanho da RCL. Os intervalos iniciais
+estão na [ficha de parâmetros](espaco_de_busca.md); ainda precisam ser avaliados em piloto.
+A ausência de incumbente factível é registrada separadamente, e não desaparece das estatísticas.
+
+Planos, orçamento incluindo a população inicial, retomada e comparação seguem
+[Campanhas comparáveis](EXPERIMENTOS.md#campanhas-comparaveis-de-alns-e-brkga).
+Disponibilidade do executor não significa que a sintonia já foi realizada.

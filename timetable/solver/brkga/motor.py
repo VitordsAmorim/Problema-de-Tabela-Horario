@@ -141,15 +141,22 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
             raise ValueError('Avaliação do decodificador inconsistente')
         # Verificação completa independente inclusive para soluções parciais.
         decodificador.validar(res)
+        if parametros.criterio_parada == 'tempo' and esgotado():
+            raise DecodificacaoInterrompida
         avaliacoes += 1
         n_factiveis += int(res.factivel)
         identidades.add(res.identidade)
         ind = Individuo(cromossomo, res)
         if res.factivel and (melhor is None or res.objetivo < melhor.resultado.objetivo):
-            melhor = deepcopy(ind)
+            incumbente = deepcopy(ind)
+            tempo_publicacao = relogio() - inicio
+            if (parametros.criterio_parada == 'tempo'
+                    and tempo_publicacao >= parametros.tempo_max_s):
+                raise DecodificacaoInterrompida
+            melhor = incumbente
             historico.append({'geracao': geracao + int(etapa != 'inicial'),
                               'avaliacao': avaliacoes, 'objetivo': res.objetivo,
-                              'tempo_s': relogio() - inicio, 'etapa': etapa})
+                              'tempo_s': tempo_publicacao, 'etapa': etapa})
         return ind
 
     def ordenar(ind: Individuo) -> tuple:

@@ -1,0 +1,151 @@
+"""Adaptação dos quatro casos aos executores e avaliadores canônicos."""
+
+import argparse
+import contextlib
+import sys
+from pathlib import Path
+
+from timetable.experiments.revisoes import raiz_dados
+
+from .protocolo import caminho
+
+
+def parametros(plano: dict, configuracao: dict) -> tuple[object, int]:
+    p = dict(configuracao["parametros"])
+    rcl = p.pop("rcl_tamanho", 3)
+    if type(rcl) is not int or rcl < 1:
+        raise ValueError("RCL deve ser inteiro positivo")
+    if any(k in p for k in ("criterio_parada", "tempo_max_s", "geracoes", "iters")):
+        raise ValueError("Critério e orçamento pertencem ao protocolo, não à sintonia")
+    if plano["metodo"] == "brkga":
+        from timetable.solver.brkga.motor import ParametrosBRKGA
+
+        cfg = ParametrosBRKGA(**p, criterio_parada="tempo", tempo_max_s=plano["tempo_total_s"])
+        cfg.validar()
+        return cfg, rcl
+    if "rcl_tamanho" in configuracao["parametros"]:
+        raise ValueError("ALNS não possui RCL de decodificador")
+    horizonte = plano["horizonte_resfriamento_iteracoes"]
+    if type(horizonte) is not int or horizonte < 1:
+        raise ValueError("Declare o horizonte geométrico escolhido no piloto")
+    p.update(criterio_parada="tempo", tempo_max_s=plano["tempo_total_s"], iters=horizonte)
+    if plano["problema"] == "itc2007_cbctt":
+        from timetable.solver.alns.itc2007.config import ParametrosALNS
+
+        cfg = ParametrosALNS(**p)
+        cfg.validar()
+        return cfg, rcl
+    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+    from timetable.solver.alns.ufes.parametros import ParametrosALNS
+
+    base = dict(PARAMETROS_ALNS)
+    base.update(p)
+    base["max_iters_sem_melhoria"] = None
+    ParametrosALNS.de_mapeamento({k: v for k, v in base.items() if k != "criterio_parada"})
+    return base, rcl
+
+
+def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Path) -> dict:
+    raiz = raiz_dados()
+    entrada = plano["entradas"][tarefa["instancia"]]
+    fontes = Path(__file__).resolve().parents[3]
+    instancia = caminho(fontes, entrada["arquivo"])
+    params, rcl = parametros(plano, cfg)
+    protocolo = {
+        "etapa": plano["etapa"],
+        "plano": plano["nome"],
+        "configuracao": cfg["id"],
+        "escopo_orcamento": "total_contabilizado",
+    }
+    with contextlib.redirect_stdout(sys.stderr):
+        if plano["metodo"] == "brkga":
+            from timetable.experiments.brkga import executar as rodar
+
+            return rodar(
+                plano["problema"],
+                instancia,
+                seed=tarefa["seed"],
+                parametros=params,
+                codigo=codigo,
+                destino=destino,
+                run_id=tarefa["id"],
+                referencia=(
+                    caminho(raiz, entrada["inicial"]) if plano["problema"] == "ufes" else None
+                ),
+                seed_referencia=entrada.get("seed_construcao"),
+                rcl_tamanho=rcl,
+                protocolo=protocolo,
+                tempo_total_s=plano["tempo_total_s"],
+            )
+        if plano["problema"] == "itc2007_cbctt":
+            from timetable.experiments.itc import executar as rodar
+
+            return rodar(
+                instancia,
+                caminho(raiz, entrada["manifesto"]),
+                seed=tarefa["seed"],
+                seed_construcao=entrada["seed_construcao"],
+                parametros=params,
+                codigo=codigo,
+                destino=destino,
+                run_id=tarefa["id"],
+                protocolo=protocolo,
+                tempo_total_s=plano["tempo_total_s"],
+            )
+        from timetable.experiments.runner import ExperimentConfig, run_instance
+
+        return run_instance(
+            caminho_instancia=instancia,
+            run_id=tarefa["id"],
+            args=argparse.Namespace(),
+            raiz=raiz,
+            seed_utilizada=tarefa["seed"],
+            construtivos_a_executar=[],
+            config=ExperimentConfig(
+                parametros_alns={k: v for k, v in params.items() if k != "criterio_parada"},
+                criterio_parada="tempo",
+                solucao_inicial=str(caminho(raiz, entrada["inicial"])),
+                seed_construcao_esperada=entrada["seed_construcao"],
+                manifesto_iniciais_obrigatorio=True,
+                diretorio_resultados=str(destino),
+                tempo_total_s=plano["tempo_total_s"],
+            ),
+        )
+
+
+def observacao(registro: dict) -> dict:
+    if not registro["orcamento"]["orcamento_completo"]:
+        raise ValueError("Execução interrompida não pode entrar no ranking")
+    final = registro.get("depois")
+    factivel = final is not None and final["avaliacao"]["hard_ok"]
+    av = final["avaliacao"] if final else {}
+    faltantes = final["solucao"].get("nao_alocadas", 0) if final else None
+    violacoes = av.get("violacoes_hard", [])
+    tem_violacoes = any(violacoes.values()) if isinstance(violacoes, dict) else bool(violacoes)
+    if factivel and (faltantes or tem_violacoes):
+        raise ValueError("Registro inconsistente: factibilidade contraditória")
+    return {
+        "factivel": bool(factivel),
+        "fo": av["objetivo"] if factivel else None,
+        "faltantes": faltantes,
+        "tempo": registro["tempos_s"]["total_contabilizado"],
+        "componentes": av.get("soft_custos") if factivel else None,
+    }
+
+
+def custo_irace(registro: dict) -> float:
+    obs = observacao(registro)
+    # Ausência de incumbente factível é resultado válido, distinto de falha técnica.
+    return float(obs["fo"]) if obs["factivel"] else 1e12
+
+
+def parametros_canonicos(plano: dict, cfg: dict) -> dict:
+    from dataclasses import asdict, is_dataclass
+
+    p, rcl = parametros(plano, cfg)
+    valores = asdict(p) if is_dataclass(p) else dict(p)
+    for k in ("criterio_parada", "iters", "geracoes", "tempo_max_s"):
+        valores.pop(k, None)
+    if plano["metodo"] == "brkga":
+        valores["rcl_tamanho"] = rcl
+    return valores
