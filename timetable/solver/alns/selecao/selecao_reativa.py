@@ -1,66 +1,12 @@
-"""
-timetable.solver.alns.selecao.selecao_reativa
-========================================
+"""Seleção reativa de destrutivos e reparos, com distribuições independentes.
 
-**Seleção reativa de operadores:** mecanismo de escolha dos operadores de
-destruição e reparo do ALNS por distribuições de probabilidade que se ajustam
-ao desempenho observado.
+Após aquecimento sem reposição, a escolha usa as probabilidades atuais. A cada B
+iterações, qi = (1 / max(Mi, eps)) ** delta e Pi = qi / soma(q). Mi é a média da
+pontuação das candidatas do segmento: FO soft mais penalidade por faltantes,
+como na aceitação SA. Operador sem uso recebe a média das médias observadas.
 
-É o mecanismo da versão-base da dissertação; corresponde ao Algoritmo 2
-(``SelecaoReativa``) do pseudocódigo em
-``Artigo_Dissertacao/pseudocodigos/pseudocodigo_selecao_reativa.tex``.
-
-Inspiração: o **GRASP com α reativo** (Prais & Ribeiro, 2000; F. G. A. de
-Souza, 2024: "Reactive α GRASP", Alg. 7), onde a mesma mecânica reativa é
-aplicada ao parâmetro α de um construtivo. Aqui ela é adaptada para escolher
-*operadores* em vez de valores de α: daí o nome próprio "seleção reativa de
-operadores" em lugar de "GRASP reativo" (ver a decisão de nomenclatura em
-``timetable/solver/config.py``, bloco ``SELECAO_OPERADOR``).
-
-Ideia:
-
-- Há um conjunto A de candidatos. No artigo, A = {α1, ..., αn}; aqui,
-  **A = conjunto de operadores** (um conjunto para destruição e outro para
-  reparo).
-- Cada candidato i tem uma probabilidade Pi de ser escolhido. No início,
-  Pi = 1/n (uniforme).
-- A cada ``B`` iterações a distribuição é recalculada com base no desempenho
-  observado no segmento:
-
-      Mi = média da função objetivo (FO) das soluções produzidas quando o
-           operador i foi usado no segmento;
-      qi = (1 / Mi) ** delta;                    (Eq. 1 do pseudocodigo do projeto;
-                                                  Eq. 3.20 em Souza, 2024)
-      Pi = qi / sum_j(qj).                        (Eq. 2 do pseudocodigo do projeto;
-                                                  Eq. 3.19 em Souza, 2024)
-
-  Como o problema é de MINIMIZAÇÃO, operadores que levam a FO média mais
-  baixa recebem qi maior e, portanto, Pi maior. O expoente ``delta`` (> 0)
-  controla o quão agressiva é a preferência pelos melhores.
-
-Observações de projeto:
-
-- São mantidas DUAS distribuições independentes: uma para os operadores de
-  destruição e outra para os de reparo (escolhidos separadamente por
-  iteração, como no Algoritmo 1 do artigo SBPO 2024).
-- Operadores não usados em um segmento recebem, na atualização, a média
-  global do segmento como Mi (valor neutro), de modo que continuam
-  selecionáveis (evita zerar probabilidades e perder diversificação).
-- ``Mi`` usa a FO da solução produzida (menor = melhor), fiel ao trabalho de
-  referência. Mudar para ganhos de FO exige outra definição de qualidade,
-  especialmente para ganhos nulos ou negativos; seria outro experimento.
-- **Qual FO é registrada (decisão de 2026-08-12):** o chamador credita
-  ``f(s') = softs + penalidade por aula não alocada``, a MESMA função que o
-  Simulated Annealing usa para aceitar ou rejeitar a candidata, como manda o
-  Alg. 1 do pseudocódigo. Até esta data registrava-se apenas a FO soft, o que
-  **premiava o operador que falhava**: uma solução com aulas fora tem menos
-  violações soft e, portanto, FO soft menor, o reparo malsucedido parecia
-  melhor e ganhava probabilidade. Ver ``timetable/solver/alns.py`` (bloco
-  "Seleção reativa: Registrar") e o CHANGELOG.
-- **Warm-up:** enquanto houver operadores nunca escolhidos, a seleção força um
-  deles (sorteio sem reposição), garantindo ao menos uma observação de cada
-  operador antes de a preferência começar a concentrar. Depois, a escolha passa
-  a ser guiada 100% pelas probabilidades.
+Estatísticas acumuladas não orientam Pi. O controle uniforme reutiliza escolhas
+e métricas, mantendo Pi = 1/n. Referência: Algoritmo 2 do pseudocódigo do projeto.
 """
 
 from __future__ import annotations
@@ -85,7 +31,6 @@ class SelecaoReativa:
         if not operadores:
             raise ValueError("SelecaoReativa: lista de operadores vazia.")
         # `operadores` e o conjunto O do texto (Eqs. 1 e 2 do pseudocodigo).
-        # Renomeado de `nomes` em 2026-09-05 para alinhar codigo e notacao.
         self.operadores: List[str] = list(operadores)
         self.B = max(1, int(B))
         self.delta = float(delta)

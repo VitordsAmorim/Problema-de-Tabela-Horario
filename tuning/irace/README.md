@@ -1,34 +1,23 @@
 # Sintonia com irace
 
-Para ITC-2007, consulte o [protocolo próprio](itc2007/README.md), com treino,
-validação e avaliação final separados. Os cenários abaixo continuam exclusivos UFES.
+Cenário UFES: `alns_reativo_740_4inst`, seleção reativa e dez parâmetros.
+`parameters.txt`, `default.txt`, `scenario.txt` e `protocolo.toml` são as fontes.
+As quatro congeladas são treino; seis instâncias UFES estão reservadas para teste.
 
-O cenário UFES vigente é `alns_reativo_740_4inst`, com seleção reativa e dez parâmetros.
-Orçamentos, blocos, paralelismo e rodadas estão no
-[protocolo vigente](../../docs/EXPERIMENTOS.md#cenário-ufes-vigente).
+- [Protocolo e comandos](../../docs/EXPERIMENTOS.md).
+- [Domínios e valores fixos](../../docs/espaco_de_busca.md).
+- [Ambiente](../../docs/EXECUCAO_WINDOWS.md).
+- [Resultados compactos](../../outputs/README.md).
+- [ITC independente](itc2007/README.md).
 
-- [Parâmetros, valores fixos e fundamentação](../../docs/espaco_de_busca.md).
-- [Teste curto, pilotos, três rodadas e avaliação final](../../docs/EXPERIMENTOS.md).
-- [Instalação e segundo computador](../../docs/EXECUCAO_WINDOWS.md).
-- [Preservação, fechamento, retomada e transferência](../../outputs/README.md).
+`-Check` confere integração; `smoke_toy` usa os nove parâmetros de `alns_proposto`.
+`alns_reativo_740` atende registros preservados; `alns_reativo_1480` exige escolha
+explícita de outro horizonte. Não retomar campanhas com revisão diferente.
+`piloto_parametros.py` mede configurações; `piloto_racing.ps1` usa runner sintético.
+Avisos ficam em `TT_IRACE_EXECDIR` ou no slot de diagnóstico quando fora de campanha.
 
-As fontes operacionais são `scenarios/alns_reativo_740_4inst/parameters.txt`, `default.txt`,
-`scenario.txt` e `protocolo.toml`. `alns_proposto` (usado pelo `smoke_toy`) e
-`alns_reativo_740` (protocolo de `irace_final_vix_01`) não são o cenário vigente.
-**O protocolo UFES atual ainda não tem conjunto de teste reservado declarado.** Campanhas
-arquivadas não são retomadas com o código atual.
-
-| Fluxo | Uso |
-|---|---|
-| `alns_reativo_740_4inst -Check` | Integração com o cenário vigente, sem racing |
-| `smoke_toy` | Racing curto com ALNS real na Toy; usa os nove parâmetros de `alns_proposto` |
-| `alns_reativo_740_4inst` | Sintonia nas quatro instâncias de treino; avaliação final ainda não definida |
-| `bin/piloto_parametros.py` | Avaliações pareadas de configurações ALNS; não executa racing |
-| `bin/piloto_racing.ps1` | Runner sintético para estudar o racing; não executa ALNS |
-
-Os comandos completos ficam no [guia de experimentos](../../docs/EXPERIMENTOS.md).
-
-Os avisos do target runner ficam na pasta indicada por `TT_IRACE_EXECDIR` nas campanhas.
-Em chamadas diretas sem essa variável, usam a finalidade `diagnostico` dos
-[slots de teste UFES/ALNS](../../outputs/README.md#testes), compartilhada com os demais
-diagnósticos. A categoria identifica a execução, sem criar um slot separado.
+O espaço opcional `comparacao/alns_ufes_selecao_parameters.txt` escolhe uniforme ou
+reativa; δ e B são condicionais da reativa. Ativar com `modelo --espaco-parametros
+alns_ufes_selecao`, somente no ALNS UFES. São 11 declarações, nove ativas na uniforme.
+Não altera o cenário vigente nem substitui a ablação. No CSV de elites, `NA` representa
+somente parâmetros inativos. Qualquer redução do treino exige amostra e justificativa no plano.

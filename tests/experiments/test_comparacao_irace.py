@@ -54,7 +54,11 @@ for (expr in expressoes) {
 res <- irace::read_logfile(file.path(rodada, "irace.Rdata"))
 stopifnot(nrow(irace::getFinalElites(res, n=0)) > 0,
           nrow(read.csv(file.path(rodada, "sementes.csv"))) > 0,
-          sum(!is.na(res$experiments)) > 0, res$scenario$parallel == 2L)
+          sum(!is.na(res$experiments)) > 0, res$scenario$parallel == 2L,
+          res$scenario$firstTest == 5L, res$scenario$blockSize == 1L,
+          res$scenario$eachTest == 1L, res$scenario$mu == 5L,
+          res$scenario$confidence == .95, isTRUE(res$scenario$elitist),
+          identical(res$scenario$postselection, FALSE), res$scenario$testType == "friedman")
 """,
         encoding="utf-8",
     )
@@ -70,6 +74,10 @@ stopifnot(nrow(irace::getFinalElites(res, n=0)) > 0,
             "500",
             "1942",
             "2",
+            *(str(int(p["racing"][k])) if type(p["racing"][k]) is bool
+              else str(p["racing"][k]) for k in (
+                  "firstTest", "blockSize", "eachTest", "mu", "confidence",
+                  "elitist", "postselection", "testType")),
         ],
         capture_output=True,
         text=True,

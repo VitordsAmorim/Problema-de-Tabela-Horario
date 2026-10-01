@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Callable, Dict, Optional
 
 import openpyxl
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
@@ -148,6 +148,7 @@ def exportar_excel_horarios(
     pesos_soft: Optional[Dict[str, float]] = None,
     nome_construtivo: str = "",
     variante_janelas: str = "periodos_vagos",
+    abas_extras: Optional[Callable[[Any], None]] = None,
 ) -> str:
     """
     Gera um arquivo Excel com abas espelhando os PDFs:
@@ -300,6 +301,10 @@ def exportar_excel_horarios(
             nome_construtivo=nome_construtivo,
             variante_janelas=variante_janelas,
         )
+
+    # Abas próprias de um método (ex.: resumo do solver MILP), depois das abas comuns.
+    if abas_extras is not None:
+        abas_extras(wb)
 
     for _ws in wb.worksheets:
         _ws.sheet_view.showGridLines = False

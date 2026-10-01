@@ -26,8 +26,7 @@ def test_referencia_ufes_projetada_e_factivel_e_auditavel():
     assert avaliacao.hard_ok
     assert avaliacao.stats == {"total_aulas": 135, "alocadas": 135}
     assert len(linhas) == 135
-    # A oferta só tem Mat/Vesp: a regra institucional exclui as 13 ocorrências
-    # de manhã+tarde (13 * 1000) que integravam os 19615 da definição anterior.
+    # Manhã e vespertino não geram sobrecarga de manhã/noite.
     assert avaliacao.objetivo == 6615
     assert avaliacao.soft_penalidades == {
         "estabilidade_sala": 0,

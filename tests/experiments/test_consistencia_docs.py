@@ -1,20 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
-Teste de consistencia entre a documentacao e o codigo.
-
-Motivo: em 2026-09-05 uma auditoria encontrou 20 divergencias em 8 arquivos,
-todas do mesmo tipo. O espaco de busca mudou duas vezes em tres dias (D9 em
-02/09, entrada de `selecao_reativa_delta` em 04/09) e os documentos que
-repetiam a contagem nao acompanharam, com contradicao dentro do mesmo arquivo.
-
-Este teste roda o `scripts/manutencao/verificar_consistencia_docs.py`, que extrai a
-verdade do codigo (parameters.txt, default.txt, scenario.txt, PARAMETROS_ALNS,
-assinatura de alns_search) e a compara com os numeros declarados nos .md e nos
-comentarios dos .txt.
-
-FALHA AQUI NAO E BUG DE CODIGO: e documento desatualizado. A mensagem diz o
-arquivo, a linha, o que o codigo diz e o que o texto diz.
-"""
+"""Confere números, domínios e links dos guias contra as fontes executáveis."""
 from __future__ import annotations
 
 import sys

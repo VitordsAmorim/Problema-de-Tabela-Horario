@@ -15,8 +15,6 @@ INSTANCIAS = sorted(
     p for p in DIR_INSTANCIAS.iterdir() if p.suffix in {".ctt", ".txt"}
 )
 
-# 2026-09-08: CC recebeu recursos; validação estrutural já não exige xfail.
-
 
 pytestmark = pytest.mark.rapido
 

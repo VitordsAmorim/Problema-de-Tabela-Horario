@@ -1,16 +1,12 @@
-"""Execução isolada de revisões Git; cache temporário compartilhado, fora de outputs."""
+"""Revisões Git verificadas no checkout, sem copiar código durante a execução."""
 
 from __future__ import annotations
 
 import hashlib
-import io
 import json
 import os
-import shutil
 import subprocess
 import sys
-import tarfile
-import tempfile
 from pathlib import Path
 
 CAMINHOS = ("timetable", "scripts", "tuning/irace", "config", "data/instances",
@@ -27,69 +23,97 @@ def _git(raiz: Path, *args: str) -> bytes:
                                    stderr=subprocess.PIPE)
 
 
-def identificar(raiz: Path) -> dict:
-    """Recusa mudanças rastreadas ou arquivos novos em qualquer entrada executável."""
-    raiz = Path(raiz).resolve()
-    commit = _git(raiz, "rev-parse", "HEAD").decode().strip()
-    status = _git(raiz, "status", "--porcelain", "--untracked-files=all", "--", *CAMINHOS)
+def _conferir_checkout(raiz: Path, commit: str, escopo: tuple[str, ...],
+                       *, exigir_bytes_git: bool = False) -> str:
+    """Compara blobs filtrados e registra os bytes efetivamente importados."""
+    if Path(_git(raiz, "rev-parse", "--show-toplevel").decode().strip()).resolve() != raiz:
+        raise ValueError("Informe a raiz do checkout Git preparado")
+    status = _git(raiz, "status", "--porcelain", "--untracked-files=all", "--", *escopo)
     if status.strip():
         raise ValueError("Campanha preservada exige código e entradas commitados. "
                          "Registre as alterações no Git antes de executar. "
                          "Testes descartáveis continuam disponíveis.\n" + status.decode("utf-8"))
+    arvore = _git(raiz, "ls-tree", "-r", "-z", commit, "--", *escopo)
+    nomes, blobs, hashes = [], [], []
+    formato = _git(raiz, "rev-parse", "--show-object-format").decode().strip()
+    for entrada in arvore.split(b"\0"):
+        if not entrada:
+            continue
+        atributos, relativo = entrada.split(b"\t", 1)
+        modo, tipo, blob = atributos.split()
+        nome = relativo.decode("utf-8")
+        arquivo = raiz / nome
+        if (modo not in {b"100644", b"100755"} or tipo != b"blob"
+                or any(c in nome for c in '\n\r\0') or nome.startswith('"')
+                or not arquivo.is_file() or arquivo.is_symlink()
+                or not arquivo.resolve().is_relative_to(raiz)):
+            raise ValueError(f"Entrada não regular no checkout commitado: {nome}")
+        dados = arquivo.read_bytes()
+        if exigir_bytes_git:
+            objeto = b"blob " + str(len(dados)).encode() + b"\0" + dados
+            if hashlib.new(formato, objeto).hexdigest().encode() != blob:
+                raise ValueError("A revisão histórica exige os bytes Git originais, "
+                                 f"inclusive fins de linha: {nome}")
+        nomes.append(nome)
+        blobs.append(blob)
+        hashes.append(hashlib.sha256(dados).digest())
+    if not nomes:
+        raise ValueError("A revisão não contém arquivos no escopo declarado")
+    proc = subprocess.run(
+        ["git", "hash-object", "--stdin-paths"], cwd=raiz,
+        input=("\n".join(nomes) + "\n").encode("utf-8"),
+        capture_output=True, check=True, timeout=60,
+    )
+    if proc.stdout.splitlines() != blobs:
+        raise ValueError("Bytes do checkout divergem do commit declarado")
+    digest = hashlib.sha256()
+    for nome, sha in zip(nomes, hashes, strict=True):
+        if hashlib.sha256((raiz / nome).read_bytes()).digest() != sha:
+            raise ValueError(f"Arquivo alterado durante a verificação: {nome}")
+        digest.update(nome.encode("utf-8") + b"\0")
+        digest.update(sha)
+    return digest.hexdigest()
+
+
+def identificar(raiz: Path) -> dict:
+    """Recusa mudanças rastreadas ou arquivos novos em qualquer entrada executável."""
+    raiz = Path(raiz).resolve()
+    commit = _git(raiz, "rev-parse", "HEAD").decode().strip()
+    sha = _conferir_checkout(raiz, commit, CAMINHOS)
     return {"tipo": "revisao_git", "commit": commit, "estado_working_tree": "limpo",
-            "escopo": list(CAMINHOS), "serializacao": "git_archive_lf_v1"}
+            "escopo": list(CAMINHOS), "serializacao": "checkout_bytes_v1",
+            "checkout_sha256": sha}
 
 
 def materializar(raiz: Path, codigo: dict) -> Path:
-    """Extrai apenas arquivos regulares do commit; nunca lê fontes do checkout."""
+    """Resolve somente um checkout já preparado; não cria cópia ou cache de fontes."""
     commit = codigo["commit"]
-    if len(commit) not in (40, 64) or any(c not in "0123456789abcdef" for c in commit):
+    if (not isinstance(commit, str) or len(commit) not in (40, 64)
+            or any(c not in "0123456789abcdef" for c in commit)):
         raise ValueError("Revisão Git inválida")
-    identidade = hashlib.sha256(str(Path(raiz).resolve()).encode()).hexdigest()[:20]
-    base = Path(tempfile.gettempdir()) / "timetable-revisoes" / identidade
-    destino = base / commit
-    escopo = codigo.get("escopo", tuple(p for p in CAMINHOS if p != "data/instances_historicas"))
-    dados = _git(raiz, "archive", "--format=tar", commit, "--", *escopo)
-    with tarfile.open(fileobj=io.BytesIO(dados)) as pacote:
-        membros = [m for m in pacote.getmembers() if not m.isdir()]
-        esperados = {}
-        conteudos = {}
-        for membro in membros:
-            path = destino / membro.name
-            if not membro.isfile() or not path.resolve().is_relative_to(destino.resolve()):
-                raise ValueError("Entrada não regular no código commitado")
-            arquivo = pacote.extractfile(membro)
-            if arquivo is None:
-                raise ValueError("Conteúdo regular ausente no código commitado")
-            conteudos[membro.name] = arquivo.read()
-            esperados[membro.name] = hashlib.sha256(conteudos[membro.name]).hexdigest()
-    if destino.exists():
-        for nome, sha in esperados.items():
-            path = destino / nome
-            if (not path.is_file() or path.is_symlink()
-                    or hashlib.sha256(path.read_bytes()).hexdigest() != sha):
-                raise ValueError(f"Cache da revisão alterado: {path}")
-        extras = {p.relative_to(destino).as_posix() for p in destino.rglob("*") if p.is_file()}
-        if extras != set(esperados):
-            raise ValueError("Cache da revisão contém arquivos inesperados")
-        return destino
-    base.mkdir(parents=True, exist_ok=True)
-    temporario = Path(tempfile.mkdtemp(prefix="preparando-", dir=base))
-    try:
-        for nome, conteudo in conteudos.items():
-            path = temporario / nome
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(conteudo)
-            if nome.endswith("target-runner"):
-                path.chmod(0o755)
-        try:
-            temporario.rename(destino)
-        except FileExistsError:
-            return materializar(raiz, codigo)
-    finally:
-        if temporario.exists():
-            shutil.rmtree(temporario)
-    return destino
+    raiz = Path(raiz).resolve()
+    atual = _git(raiz, "rev-parse", "HEAD").decode().strip()
+    if atual != commit:
+        preparado = os.environ.get("TIMETABLE_CHECKOUT_REVISAO")
+        if not preparado:
+            raise ValueError("Revisão histórica exige checkout preparado antes da execução. "
+                             "Indique sua raiz em TIMETABLE_CHECKOUT_REVISAO; "
+                             "nenhuma cópia de código será criada automaticamente.")
+        raiz = Path(preparado).resolve()
+        if _git(raiz, "rev-parse", "HEAD").decode().strip() != commit:
+            raise ValueError("O checkout preparado não está no commit declarado")
+    escopo = tuple(codigo.get(
+        "escopo", tuple(p for p in CAMINHOS if p != "data/instances_historicas")))
+    if not escopo or len(set(escopo)) != len(escopo) or not set(escopo) <= set(CAMINHOS):
+        raise ValueError("Escopo da revisão Git inválido")
+    serializacao = codigo.get("serializacao", "git_archive_lf_v1")
+    if serializacao not in {"git_archive_lf_v1", "checkout_bytes_v1"}:
+        raise ValueError("Serialização da revisão Git desconhecida")
+    sha = _conferir_checkout(raiz, commit, escopo,
+                            exigir_bytes_git=serializacao == "git_archive_lf_v1")
+    if serializacao == "checkout_bytes_v1" and sha != codigo.get("checkout_sha256"):
+        raise ValueError("Bytes efetivos do checkout divergem da revisão registrada")
+    return raiz
 
 
 def codigo_em_execucao(raiz: Path) -> dict:
@@ -115,9 +139,9 @@ def relancar(raiz: Path, comando: list[str], *, preservar: bool,
             raise ValueError("Revisão executada difere da revisão da campanha")
         return None
     codigo = codigo or identificar(raiz)
-    cache = materializar(raiz, codigo)
+    checkout = materializar(raiz, codigo)
     env = dict(os.environ, TIMETABLE_REPOSITORIO=str(Path(raiz).resolve()),
-               TIMETABLE_CODIGO_JSON=json.dumps(codigo), PYTHONPATH=str(cache),
+               TIMETABLE_CODIGO_JSON=json.dumps(codigo), PYTHONPATH=str(checkout),
                PYTHONDONTWRITEBYTECODE="1")
     remapeados = []
     for argumento in comando:
@@ -129,22 +153,22 @@ def relancar(raiz: Path, comando: list[str], *, preservar: bool,
             relativo = candidato.resolve().relative_to(Path(raiz).resolve())
             if any(relativo.as_posix() == p or relativo.as_posix().startswith(p + "/")
                    for p in CAMINHOS):
-                argumento = opcao + str(cache / relativo)
+                argumento = opcao + str(checkout / relativo)
         remapeados.append(argumento)
     comando = remapeados
-    # Argumentos relativos continuam relativos ao projeto, com importação explícita do cache.
+    # Argumentos relativos continuam no projeto; imports usam o checkout verificado.
     if comando[0] != "-m":
-        comando = [str(cache / comando[0]), *comando[1:]]
+        comando = [str(checkout / comando[0]), *comando[1:]]
     else:
         modulo, *argumentos = comando[1:]
         bootstrap = ("import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); "
                      "mod=sys.argv.pop(1); runpy.run_module(mod,run_name='__main__')")
-        comando = ["-c", bootstrap, str(cache), modulo, *argumentos]
+        comando = ["-c", bootstrap, str(checkout), modulo, *argumentos]
     return subprocess.call([sys.executable, "-s", "-B", *comando], cwd=raiz, env=env)
 
 
 def conferir_entrada(raiz: Path, path: Path) -> None:
-    """Entradas preservadas precisam pertencer à árvore Git materializada."""
+    """Entradas preservadas precisam pertencer ao checkout verificado."""
     if not Path(path).resolve().is_relative_to(Path(raiz).resolve()):
         raise ValueError(f"Entrada preservada fora da revisão commitada: {path}")
 

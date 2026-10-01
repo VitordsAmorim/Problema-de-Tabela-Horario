@@ -80,11 +80,5 @@ class ResultadoALNS:
     n_inviaveis_geradas: int = 0
     n_inviaveis_aceitas: int = 0
     eventos_reheat: List[Dict[str, Any]] = field(default_factory=list)
-    # Cronograma de resfriamento EFETIVAMENTE usado na execucao (decisao D9,
-    # 2026-09-02). Quando `razao_declinio` esta ativa, `taxa_resfriamento` e
-    # `temperatura_minima` sao DERIVADOS em tempo de execucao a partir da FO
-    # inicial e do orcamento, logo os valores da config nao descrevem a rodada.
-    # Chaves: razao_declinio, temperatura_inicial, taxa_resfriamento,
-    # temperatura_minima, iters_orcamento, derivado (bool).
     cronograma_efetivo: Dict[str, Any] = field(default_factory=dict)
     interrompido: bool = False

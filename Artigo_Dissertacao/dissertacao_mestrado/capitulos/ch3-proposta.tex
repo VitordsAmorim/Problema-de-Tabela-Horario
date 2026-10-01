@@ -1,4 +1,3 @@
-% Modelo implementado após a auditoria de 07/09/2026.
 \chapter{Proposta do Trabalho}
 \label{sec-proposta}
 
@@ -109,10 +108,8 @@ Uma falha na construção não constitui prova de inviabilidade da instância.
 
 \section{ALNS com seleção reativa e incumbente admissível}
 
-O único método de melhoria em produção é o ALNS proposto com seleção reativa,
-com distribuições separadas para operadores de destruição e reparo.
-As implementações de busca local, Busca Tabu, Ruin \& Recreate e ALNS-SBPO
-são material histórico arquivado e não integram o método avaliado.
+O ALNS proposto utiliza seleção reativa, com distribuições separadas para
+operadores de destruição e reparo.
 
 A pontuação usada para explorar soluções parciais é
 \[
@@ -130,9 +127,10 @@ retorna-se o melhor estado parcial com indicação explícita dessa condição.
 
 \section{Registro e protocolo experimental}
 
-Cada rodada gera um único registro com os estados anterior e posterior ao ALNS,
-as alocações completas, os custos por componente, as ocorrências resolvidas e
-novas, as mudanças por aula, a configuração efetiva e a trajetória.
+Cada execução final conserva configuração, sementes, ambiente, hashes,
+solução certificada, componentes da FO e eventos temporizados de melhoria
+da incumbente. A inicial é compartilhada; tabelas, gráficos e planilhas
+são derivados regeneráveis. As avaliações internas do irace permanecem no Rdata.
 A redução de FO entre estados parciais não é apresentada como comparação entre
 soluções admissíveis.
 
@@ -142,8 +140,8 @@ O orçamento de referência é de 740 iterações, com teto de segurança de
 adicional com as mesmas iniciais e sementes. Registram-se o orçamento realizado
 e o cronograma efetivo; rodadas interrompidas pelo teto são identificadas.
 A configuração definitiva depende das curvas de convergência e da confirmação
-dos dados. Os resultados antigos não devem ser combinados com os do modelo
-corrigido sem explicitar a mudança de versão.
+dos dados. Métodos devem ser comparados também sob um orçamento temporal comum,
+incluindo preparação e construção; iterações e gerações não são equivalentes.
 
 \section{Validação das entradas}
 O leitor rejeita vínculos curriculares repetidos, inclusive a mesma disciplina
@@ -239,8 +237,8 @@ estatística a partir dessas estatísticas descritivas.
 
 A ordem experimental é embaralhada com semente própria e congelada no
 manifesto, independentemente das sementes da busca. A triagem usa somente
-as instâncias de treinamento. Com cinco sementes, são 1770 rodadas no
-treinamento. A definição de orçamento e qualquer mudança posterior no
+as instâncias de treinamento. O número de execuções depende da matriz
+declarada no plano. A definição de orçamento e qualquer mudança posterior no
 crédito ou na atualização reativa exigem experimentos próprios; não são
 inferidas das probabilidades finais nem da verificação funcional do código.
 
@@ -258,6 +256,4 @@ O limite de tempo é verificado entre iterações, podendo ser ultrapassado pela
 interpretar um teto de segurança como um prazo rígido.
 
 Registram-se commit, estado do checkout, hashes dos fontes e dependências.
-Os estudos executam fontes congelados, preservando campanhas em andamento.
-A integração contínua especifica Windows e Python 3.11.9, com testes e uma
-rodada sintética.
+Os estudos executam a revisão Git registrada, preservando campanhas em andamento.

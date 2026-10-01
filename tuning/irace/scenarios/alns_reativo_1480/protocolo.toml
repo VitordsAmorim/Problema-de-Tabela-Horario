@@ -1,5 +1,4 @@
-# Horizonte adotado em 2026-09-18. Fundamentacao e proveniencia:
-# docs/decisao_horizonte_20260918.md
+# Parâmetros e protocolo: docs/espaco_de_busca.md e docs/EXPERIMENTOS.md.
 versao = 1
 python = "3.11.9"
 pythonhashseed = "0"
@@ -12,7 +11,6 @@ rodadas = 3
 avaliacoes_por_rodada = 7000
 reserva_selecao = 3000
 sementes_reavaliacao_por_instancia = 15
-# Piloto separado da campanha completa; usar o mesmo horizonte para avaliar qualidade.
 avaliacoes_piloto = 1200
 
 [fixos]

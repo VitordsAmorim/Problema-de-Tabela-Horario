@@ -31,11 +31,22 @@ def test_parametro_desconhecido_nao_e_ignorado(solucao_construtivo_toy):
         )
 
 
-@pytest.mark.parametrize("modo", ["uniforme", "roleta_pesos"])
-def test_producao_aceita_apenas_selecao_reativa(modo):
+@pytest.mark.parametrize("modo", ["roleta_pesos", "desconhecido"])
+def test_producao_recusa_selecao_desconhecida(modo):
     ctx = contexto()
     with pytest.raises(ValueError, match="selecao_reativa"):
         rodar(ctx, Solucao(), selecao_operador=modo)
+
+
+def test_controle_uniforme_mantem_grade_completa_e_probabilidades(solucao_construtivo_toy):
+    ctx = montar_contexto(INSTANCIA_TOY)
+    sol = copy.deepcopy(solucao_construtivo_toy.solucao)
+    res = rodar(ctx, sol, iters=740, max_iters_sem_melhoria=741, selecao_operador="uniforme")
+    assert res.avaliacao_final.hard_ok and sol.total_alocadas() == len(ctx.aulas)
+    for tipo in ("destroy", "repair"):
+        stats = [s for s in res.estatisticas_operadores if s.tipo_operador == tipo]
+        assert sum(s.vezes_usado for s in stats) == 740
+        assert all(s.prob_selecao == 1 / len(stats) and s.ultima_atualizacao is None for s in stats)
 
 
 def test_incumbente_admissivel_sobrevive_a_candidata_parcial_barata(monkeypatch):

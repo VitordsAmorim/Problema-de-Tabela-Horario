@@ -8,15 +8,7 @@ version = "0.1.0"
 description = "Tabela-horario universitária UFES: construção independente e ALNS com seleção reativa."
 readme = "README.md"
 license = { file = "LICENSE" }
-# Estreitado de >=3.10 para >=3.11 em 09/09/2026. Dois motivos medidos, ambos
-# registrados em docs/EXECUCAO_WINDOWS.md e docs/PENDENCIAS.md:
-#  1. a trajetoria do ALNS nao e invariante entre 3.10 e 3.11. Toy, semente 42,
-#     740 iteracoes, commit f7148ea: FO final 35 em 3.11 e 25 em 3.10, com os
-#     quatro construtivos identicos nos dois. Declarar 3.10 convidava a
-#     reproducao com trajetoria diferente da que a dissertacao reporta;
-#  2. `fechar_campanha` roda a reavaliacao congelada com `-I`, que corta o user
-#     site-packages. Em 3.10 o pacote precisa de `tomli`, que nao entra nesse
-#     subprocesso, e 5 testes de tests/experiments/test_fechamento_campanha.py falham.
+# Campanhas usam Python 3.11.9; versões diferentes podem mudar a trajetória.
 requires-python = ">=3.11"
 authors = [
     { name = "Vitor Soares" }
@@ -39,10 +31,7 @@ classifiers = [
     "Topic :: Scientific/Engineering",
 ]
 
-# Dependencias minimas de runtime: somente o que e importado diretamente.
-# Versoes indicadas como compativeis (>=) e nao pinadas, para permitir
-# outros ambientes. Para reproduzir o experimento Windows/Python 3.11,
-# use requirements-lock.txt e os snapshots de fontes e parâmetros.
+# Ambiente experimental fixado em requirements-lock.txt.
 dependencies = [
     "matplotlib>=3.10",
     "numpy>=1.26",
@@ -53,15 +42,13 @@ dependencies = [
     "reportlab>=4.0",
     "markdown>=3.5",
     "xlsxwriter>=3.2.9",
-    # `tomli` saiu das dependencias em 09/09/2026: com requires-python >= 3.11 o
-    # leitor de TOML e o `tomllib` da stdlib. Os fallbacks `tomllib -> tomli` que
-    # ainda existem no codigo passaram a ser ramo morto, previsto para a limpeza
-    # P4 (repositorio congelado antes), porque tocar timetable/**/*.py muda o
-    # `fontes_digest` dos registros.
 ]
 
 [project.optional-dependencies]
-cplex = ["cplex==22.1.2.1", "docplex==2.32.264"]
+cplex = ["cplex==22.2.0.1", "docplex==2.32.264"]
+# HiGHS resolve o mesmo MILP sem licença comercial; o modelo continua em DOcplex.
+highs = ["highspy==1.15.1", "docplex==2.32.264"]
+glpk = ["swiglpk==5.0.13", "docplex==2.32.264"]
 # Ferramentas de desenvolvimento: instaladas com `uv pip install -e ".[dev]"`
 dev = [
     "pytest>=8.0",

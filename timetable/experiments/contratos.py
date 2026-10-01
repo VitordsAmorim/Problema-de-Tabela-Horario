@@ -153,7 +153,7 @@ class OrcamentoBRKGA(TypedDict):
     motivo_parada: str
 
 
-class OrcamentoCPLEX(TypedDict):
+class OrcamentoMILP(TypedDict):
     criterio: str
     tempo_max_s: float
     orcamento_completo: bool
@@ -199,16 +199,18 @@ class RegistroBRKGA(IdentidadeRegistro):
     depois: EstadoRegistrado | None
     orcamento: OrcamentoBRKGA
     brkga: dict[str, Any]
+    desempenho: NotRequired[dict[str, Any] | None]
 
 
-class RegistroCPLEX(IdentidadeRegistro):
-    tipo: Literal["execucao_cplex"]
-    seed_cplex: int
+class RegistroMILP(IdentidadeRegistro):
+    tipo: Literal["execucao_milp"]
+    solver: str
+    seed_solver: int
     entrada: dict[str, Any]
-    parametros_cplex: dict[str, Any]
+    parametros_solver: dict[str, Any]
     depois: EstadoRegistrado | None
-    orcamento: OrcamentoCPLEX
-    cplex: dict[str, Any]
+    orcamento: OrcamentoMILP
+    milp: dict[str, Any]
 
 
-RegistroExecucao = RegistroALNS | RegistroBRKGA | RegistroCPLEX
+RegistroExecucao = RegistroALNS | RegistroBRKGA | RegistroMILP

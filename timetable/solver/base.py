@@ -1,4 +1,4 @@
-"""Interface do único solver de produção: ALNS proposto com seleção reativa."""
+"""Interface e registro do ALNS UFES."""
 
 from __future__ import annotations
 

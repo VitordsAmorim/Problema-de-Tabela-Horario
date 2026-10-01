@@ -1,1 +1,1 @@
-"""CPLEX é opcional; importar o pacote não carrega o runtime IBM."""
+"""MILP UFES: importar o pacote não carrega nenhum runtime de solver."""

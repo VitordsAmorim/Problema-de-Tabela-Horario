@@ -78,7 +78,9 @@ def preparar(plano: dict, pasta: Path, *, preservado: bool = True) -> dict:
             if antigo != m:
                 raise ValueError("Plano já congelado; crie outra campanha para alterar fatores")
             return antigo
-        finalidade = {"selecao": "sintonia"}.get(plano["etapa"], plano["etapa"])
+        finalidade = {"selecao": "sintonia", "ablacao": "sensibilidade"}.get(
+            plano["etapa"], plano["etapa"]
+        )
         registrar_campanha(
             pasta,
             problema=plano["problema"],

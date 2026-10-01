@@ -1,29 +1,9 @@
-# =============================================================================
-# .gitattributes: Problema de Tabela-Horario
-#
-# Adotado em 2026-08-13. Motivo: o repositorio e editado em duas maquinas
-# Windows e lido por ferramentas Linux. Sem normalizacao, cada lado reescrevia
-# o fim de linha do outro e o `git diff` mostrava arquivos inteiros trocados
-# sem mudanca de conteudo (o LICENSE aparecia com 21 linhas por 21; o
-# snapshots_construcao.json, com 151 mil).
-#
-# `text=auto` faz o git guardar SEMPRE LF no repositorio e entregar o final de
-# linha nativo no working tree. Diffs passam a mostrar so mudanca real.
-#
-# Aplicado com:  git add --renormalize .   (commit unico, isolado)
-# =============================================================================
-
+# Texto normalizado; entradas, pesos, controles e acervo preservam bytes.
 * text=auto
-
-# ---------- Precisam de LF mesmo no Windows (executados por bash) ----------
 *.sh              text eol=lf
 tuning/irace/target-runner text eol=lf
-
-# ---------- Precisam de CRLF (interpretador de lote do Windows) ----------
 *.bat             text eol=crlf
 *.cmd             text eol=crlf
-
-# ---------- Binarios: nunca normalizar ----------
 *.png    binary
 *.jpg    binary
 *.jpeg   binary
@@ -35,16 +15,10 @@ tuning/irace/target-runner text eol=lf
 *.pptx   binary
 *.zip    binary
 *.Rdata  binary
-
-# ---------- Diff mais legivel ----------
 *.py     diff=python
 *.md     diff=markdown
 *.tex    diff=tex
-
-# Relatorios JUnit sao evidencias brutas; nao alterar o texto capturado.
 outputs/validacao_*/*.xml -whitespace
-
-# Conteúdos científicos migrados: hashes devem sobreviver a add/checkout em outra máquina.
 outputs/campanhas/historicas/** -text
 outputs/construtivos/** -text
 outputs/referencias/** -text
@@ -52,8 +26,6 @@ outputs/pilotos/** -text
 outputs/campanhas/*/construtivos/** -text
 outputs/arquivo/migracao_20260910/** -text
 outputs/results/** -text
-
-# Campanha VIX preservada integralmente: não converter bytes assinados, inclusive fontes.
 outputs/campanhas/irace_final_vix_01/** -text -whitespace
 outputs/completas/ufes/alns/irace_final_vix_01/** -text -whitespace
 outputs/iniciais/** -text -whitespace
@@ -65,29 +37,17 @@ outputs/ufes/solucoes_construtivas/** -text -whitespace
 outputs/acervo/** -text
 *.gz binary
 *.sqlite3 binary
-
-# Orquestrador original recebido da VIX: preservar os bytes do arquivo fornecido.
 scripts/rodar_campanha.ps1 -text -whitespace
-
-# Entradas institucionais e referência de regressão preservadas byte a byte.
 *.ctt binary
 data/pacotes_instancias/**/*.csv -text
 tests/fixtures/regressao_toy_740/referencia.json -text
-
-# Assinaturas da reorganizacao usam os mesmos bytes em Windows e Linux.
 timetable/problems/ufes/**/*.py text eol=lf
 timetable/solver/construtivos/ufes/*.py text eol=lf
 timetable/core/*.py text eol=lf
 timetable/problems/itc2007/**/*.py text eol=lf
 timetable/solver/construtivos/itc2007/*.py text eol=lf
-
-# Oráculo oficial ITC: conferir o SHA-256 dos bytes obtidos na fonte original.
 tests/fixtures/itc2007/validator.cc -text -whitespace
-
-# Entradas e pesos preservam os hashes usados pelas iniciais cientificas.
 data/instances/ufes/* -text -whitespace
 config/ufes/pesos_soft.toml -text -whitespace
 data/pacotes_instancias/ufes/** -text -whitespace
-
-# Versões históricas identificadas por conteúdo: preservar bytes no checkout.
 data/instances_historicas/ufes/objetos/** -text -whitespace

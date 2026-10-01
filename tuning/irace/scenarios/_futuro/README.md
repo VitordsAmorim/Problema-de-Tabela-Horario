@@ -1,7 +1,6 @@
-# Área reservada a cenários estacionados
+# Cenários estacionados
 
-Não há cenários estacionados. Os launchers apontam para esta pasta quando detectam um
-cenário estacionado; por isso ela existe mesmo vazia.
+Área vazia usada pelos launchers para identificar cenários indisponíveis.
+Não reativar cenário sem validar solver, parâmetros e protocolo.
 
-Não reativar configurações antigas sem validar solver, parâmetros e protocolo.
-Cenários disponíveis e comandos: [guia do irace](../../README.md).
+[Guia](../../README.md).

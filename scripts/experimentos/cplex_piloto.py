@@ -1,7 +1,7 @@
-"""Dimensionamento e piloto UFES/CPLEX; processos sequenciais, um núcleo por método.
+"""Dimensionamento e piloto MILP UFES; processos sequenciais, um núcleo por método.
 
 Checkout descartável. A comparação só é executada com --resolver --comparar e
-licença capaz de resolver a instância. Não escolhe parâmetros nem declara superioridade.
+solver capaz de resolver a instância. Não escolhe parâmetros nem declara superioridade.
 """
 
 import argparse
@@ -22,6 +22,7 @@ sys.path.insert(0, str(RAIZ))
 from scripts.manutencao.controle_toy import entrada_controle  # noqa: E402
 from timetable.experiments.armazenamento import area_teste  # noqa: E402
 from timetable.experiments.brkga import assinatura_execucao  # noqa: E402
+from timetable.experiments.cplex import SOLVERS as SOLVERS_MILP  # noqa: E402
 from timetable.experiments.cplex import executar  # noqa: E402
 from timetable.experiments.cplex_cli import carregar  # noqa: E402
 from timetable.experiments.persistencia import (  # noqa: E402
@@ -47,11 +48,11 @@ def worker(valores):
     protocolo = json.loads((destino.parent / 'manifesto.json').read_bytes())
     codigo = {'tipo': 'checkout_descartavel', 'raiz': str(RAIZ)}
     run_id = f'{metodo}_seed{seed}'
-    if metodo == 'cplex':
-        executar(instancia, parametros=replace(carregar(RAIZ / 'config/ufes/cplex.toml'),
+    if metodo in SOLVERS_MILP:
+        executar(instancia, parametros=replace(carregar(RAIZ / 'config/ufes/milp.toml'),
                  tempo_max_s=tempo, seed=seed, threads=1), codigo=codigo, destino=destino,
                  run_id=run_id, referencia=inicial, montar_apenas=modo == 'montar',
-                 protocolo=protocolo)
+                 protocolo=protocolo, solver=metodo)
         return
     alns, brkga = parametros(tempo)
     if metodo == 'brkga':
@@ -69,6 +70,7 @@ def worker(valores):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--solver', choices=SOLVERS_MILP, default='cplex')
     ap.add_argument('--resolver', action='store_true')
     ap.add_argument('--comparar', action='store_true')
     ap.add_argument('--tempo-max-s', type=float, default=60.)
@@ -104,7 +106,7 @@ def main():
             raise ValueError(f'Inicial incompatível: {nome}')
         entradas.append((p, inicial))
     alns, brkga = parametros(args.tempo_max_s)
-    cplex = replace(carregar(RAIZ / 'config/ufes/cplex.toml'), tempo_max_s=args.tempo_max_s)
+    cplex = replace(carregar(RAIZ / 'config/ufes/milp.toml'), tempo_max_s=args.tempo_max_s)
     cplex.validar()
     for seed in args.seeds:
         replace(cplex, seed=seed).validar()
@@ -113,15 +115,16 @@ def main():
         'resolver': args.resolver, 'comparar': args.comparar, 'seeds': args.seeds,
         'entradas': {p.stem: {'instancia': sha256_bytes(p.read_bytes()),
                              'referencia': sha256_bytes(ref.read_bytes())} for p, ref in entradas},
-        'cplex': asdict(cplex), 'alns': alns, 'brkga': asdict(brkga),
-        'threads': 1, 'ordem': 'CPLEX; ALNS/BRKGA alternados por semente',
+        'milp': asdict(cplex), 'solver': args.solver, 'papel': 'referencia',
+        'alns': alns, 'brkga': asdict(brkga),
+        'threads': 1, 'ordem': 'MILP; ALNS/BRKGA alternados por semente',
         'variante': 'sem_inicio_mip', 'orcamento':
         'Mesmo teto de busca; montagem/preparo separados. ALNS também limitado a iterações. '
         'População BRKGA inclui decodificações. Inicial ALNS salva, custo fora da busca. '
         'Não comparar somente tempos do solver como custo total.',
         'conclusao_competitiva': False}
     env = dict(os.environ, OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
-    with area_teste(RAIZ, 'cplex_piloto', problema='ufes', algoritmo='cplex',
+    with area_teste(RAIZ, 'cplex_piloto', problema='ufes', algoritmo='milp',
                      finalidade='desempenho') as pasta:
         escrever_atomico(pasta / 'manifesto.json', serializar_json(protocolo))
         destino = pasta / 'resultados'
@@ -137,8 +140,8 @@ def main():
 
         for p, ref in entradas:
             for i, seed in enumerate(args.seeds):
-                r = rodar(p, ref, 'cplex', seed)
-                print(f"{p.stem}/{seed}: {r['status']}; {r['cplex']['tamanho']}", flush=True)
+                r = rodar(p, ref, args.solver, seed)
+                print(f"{p.stem}/{seed}: {r['status']}; {r['milp']['tamanho']}", flush=True)
                 if r['status'] == 'limite_licenca':
                     break  # Nenhuma comparação nem outras sementes com licença bloqueada.
                 if args.comparar:
@@ -148,7 +151,7 @@ def main():
         for path in listar_registros(destino):
             r = ler_registro(path)
             resumo.append({k: r.get(k) for k in ('run_id', 'instancia', 'status', 'tempos_s',
-                                                'orcamento', 'cplex')}
+                                                'orcamento', 'solver', 'milp')}
                           | {'avaliacao': r['depois']['avaliacao'] if r['depois'] else None})
         escrever_atomico(pasta / 'resumo.json', serializar_json(resumo))
 

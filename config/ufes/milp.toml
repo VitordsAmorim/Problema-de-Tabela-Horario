@@ -1,6 +1,8 @@
+# Parâmetros e protocolo: docs/espaco_de_busca.md e docs/EXPERIMENTOS.md.
 problema = "ufes"
-metodo = "cplex"
+metodo = "milp"
 formulacao = "ufes_milp_v1"
+solver = "cplex"
 
 [parametros]
 tempo_max_s = 60.0

@@ -1,5 +1,7 @@
 """MILP UFES exato: auxiliares definem as seis penalidades inclusive com peso zero."""
 
+import hashlib
+import json
 import math
 from collections import defaultdict
 from copy import deepcopy
@@ -17,7 +19,7 @@ def dependencia():
     try:
         from docplex.mp.model import Model
     except ImportError as exc:
-        raise RuntimeError('CPLEX opcional ausente. Instale '
+        raise RuntimeError('DOcplex opcional ausente. Instale '
                            'config/ufes/requirements-cplex-lock.txt '
                            'no .venv; ALNS/BRKGA não precisam dessa extensão.') from exc
     return Model
@@ -65,22 +67,71 @@ class ModeloUFES:
             for i, c in enumerate(self.candidatos[aid]):
                 valor = resultado.get_value(self.variaveis[aid, i])
                 if min(abs(valor), abs(valor - 1)) > 1e-5:
-                    raise ValueError('CPLEX devolveu alocação não integral')
+                    raise ValueError('MILP devolveu alocação não integral')
                 if valor > .5:
                     escolhidos.append(c)
             if len(escolhidos) != 1:
-                raise ValueError('CPLEX não alocou cada aula exatamente uma vez')
+                raise ValueError('MILP não alocou cada aula exatamente uma vez')
             alocar(sol, self.contexto.problema, aula, *escolhidos[0])
         av = self.contexto.avaliador.avaliar(sol)
         if not av.hard_ok:
-            raise ValueError('Grade CPLEX reprovada pelo verificador completo UFES')
+            raise ValueError('Grade MILP reprovada pelo verificador completo UFES')
         for nome, expressao in self.penalidades.items():
             valor = resultado.get_value(expressao)
             if not math.isclose(valor, av.soft_penalidades[nome], abs_tol=1e-5, rel_tol=0):
-                raise ValueError(f'Linearização CPLEX diverge do avaliador: {nome}')
+                raise ValueError(f'Linearização MILP diverge do avaliador: {nome}')
         if not math.isclose(resultado.objective_value, av.objetivo, abs_tol=1e-4, rel_tol=1e-9):
-            raise ValueError('FO CPLEX diverge da FO canônica UFES')
+            raise ValueError('FO MILP diverge da FO canônica UFES')
         return sol, av
+
+
+def dados_lineares(modelo) -> dict:
+    """Representação canônica da formulação, comum aos adaptadores dos solvers."""
+    if not modelo.is_minimized() or modelo.objective_expr.is_quad_expr():
+        raise ValueError('MILP UFES exige objetivo linear de minimização')
+    variaveis = list(modelo.iter_variables())
+    coluna = {v.index: j for j, v in enumerate(variaveis)}
+    tipos = [v.vartype.cplex_typecode for v in variaveis]
+    if set(tipos) - {'B', 'I', 'C'}:
+        raise ValueError('Tipo de variável sem conversão MILP')
+    custos = [0.0] * len(variaveis)
+    for v, c in modelo.objective_expr.iter_terms():
+        custos[coluna[v.index]] += float(c)
+    restricoes = list(modelo.iter_linear_constraints())
+    if len(restricoes) != modelo.number_of_constraints:
+        raise ValueError('Modelo contém restrição não linear; conversão recusada')
+    linhas = []
+    for ct in restricoes:
+        coefs = {}
+        for v, c in ct.iter_net_linear_coefs():
+            j = coluna[v.index]
+            coefs[j] = coefs.get(j, 0.0) + float(c)
+        if ct.cplex_code not in {'L', 'G', 'E'}:
+            raise ValueError('Sentido de restrição sem conversão MILP')
+        linhas.append({'sentido': ct.cplex_code, 'rhs': float(ct.cplex_num_rhs()),
+                       'termos': [(j, c) for j, c in sorted(coefs.items()) if c != 0]})
+    dados = {'tipos': tipos, 'limites': [(float(v.lb), float(v.ub)) for v in variaveis],
+             'custos': custos, 'offset': float(modelo.objective_expr.get_constant()),
+             'linhas': linhas}
+    assinatura = hashlib.sha256(json.dumps(dados, sort_keys=True, separators=(',', ':'),
+                                          allow_nan=False).encode()).hexdigest()
+    return {**dados, 'variaveis': variaveis, 'sha256': assinatura}
+
+
+def diagnostico_formulacao(formulacao: ModeloUFES, linear: dict) -> dict:
+    """Indícios estruturais para investigar; nenhuma quebra de simetria é aplicada."""
+    grupos = defaultdict(list)
+    for aula in formulacao.contexto.aulas:
+        if aula.eh_fixa:
+            continue
+        dominio = tuple((p.dia, p.horario, r.codigo, prof)
+                        for p, r, prof in formulacao.candidatos[aula.id_aula])
+        grupos[(aula.codigo_curso, dominio)].append(aula.id_aula)
+    return {'linear_sha256': linear['sha256'],
+            'nao_nulos': sum(len(linha['termos']) for linha in linear['linhas']),
+            'aulas_dominio_vazio': [aid for aid, cs in formulacao.candidatos.items() if not cs],
+            'grupos_mesmo_curso_dominio': [ids for ids in grupos.values() if len(ids) > 1],
+            'simetria_quebrada': False}
 
 
 def construir(contexto, *, referencia: Solucao | None = None) -> ModeloUFES:

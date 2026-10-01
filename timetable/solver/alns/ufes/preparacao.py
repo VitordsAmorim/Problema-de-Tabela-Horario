@@ -88,8 +88,6 @@ def preparar_busca(
     )
     _registrar_operadores_no_collector(operator_metrics, destroy)
     _registrar_operadores_no_collector(operator_metrics, repair)
-    if str(selecao.selecao_operador).lower().strip() != "selecao_reativa":
-        raise ValueError("Produção utiliza somente selecao_reativa.")
     mapa_destroy = {op.nome_operador: op for op in destroy}
     mapa_repair = {op.nome_operador: op for op in repair}
     seletor_destroy, seletor_repair = criar_seletores(
@@ -98,6 +96,7 @@ def preparar_busca(
         B=selecao.selecao_reativa_b,
         delta=selecao.selecao_reativa_delta,
         rng=rng,
+        modo=str(selecao.selecao_operador).lower().strip(),
     )
     portfolio = PortfolioALNS(
         destroy,

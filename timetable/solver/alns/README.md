@@ -1,13 +1,9 @@
 # ALNS
 
-`ufes/` reúne o algoritmo de produção, destrutivos, reparos, movimentos e seus
-parâmetros. `selecao/` escolhe os operadores de destruição e reparo; não representa
-o ITC. `mecanismos.py` compartilha criação, aceitação SA, resfriamento, orçamento,
-ordenação e captura da melhor solução, sem importar regras UFES.
+`ufes/` e `itc2007/` têm operadores e estados próprios. `selecao/` escolhe operadores;
+`mecanismos.py` compartilha SA, resfriamento e orçamento sem regras de domínio.
+A ordem dos sorteios UFES é protegida pelo controle Toy.
+UFES aceita `selecao_reativa` e o controle `uniforme`: aquecimento comum, probabilidades
+constantes no controle. A campanha de ablação altera somente essa seleção.
 
-`itc2007/` contém o ALNS CB-CTT/UD2, com laço, estado incremental e operadores próprios.
-O laço UFES preserva a ordem de sorteios protegida pelo controle Toy de 740 iterações
-([testes](../../../tests/README.md)).
-
-Contratos e operadores: [modelo](../../../docs/MODELO_E_ALGORITMO.md).
-Modelo ITC e construção inicial: [guia CB-CTT](../../../docs/ITC2007.md).
+[Guia](../../../docs/MODELO_E_ALGORITMO.md).

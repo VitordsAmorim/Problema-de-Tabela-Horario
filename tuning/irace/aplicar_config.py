@@ -1,62 +1,5 @@
 #!/usr/bin/env python3
-"""
-tuning/irace/aplicar_config.py
-==============================
-
-Converte a melhor configuracao encontrada pelo irace em um arquivo TOML
-AUTOCONTIDO no formato de ``config/ufes/experimento.toml``, pronto para::
-
-    python -m timetable.cli --config config/ufes/experimento_tuned_alns_proposto.toml
-
-Fluxo completo apos a campanha::
-
-    Rscript tuning/irace/bin/extrair_melhor.R outputs/tuning/irace/<...>/irace.Rdata
-    python  tuning/irace/aplicar_config.py \
-            outputs/tuning/irace/<...>/melhores_configuracoes.csv \
-            --solver alns_proposto \
-            --saida config/ufes/experimento_tuned_alns_proposto.toml
-
-Por que gerar TOML em vez de editar solver/config.py
-----------------------------------------------------
-``timetable/solver/alns/ufes/config.py`` guarda os DEFAULTS de referencia do projeto
-(inclusive os do artigo SBPO). Sobrescrever aquele arquivo apagaria a linha de
-base e quebraria a rastreabilidade dos experimentos ja publicados. A camada de
-override por TOML ja existe justamente para isso: o tuning entra por ela.
-
-Por que o TOML gerado e AUTOCONTIDO (revisao de 2026-08-31)
------------------------------------------------------------
-A versao anterior escrevia SO a tabela ``[parametros.<solver>]``. Como a CLI
-resolve ``defaults do codigo < TOML < flags`` e o ``--config`` SUBSTITUI o
-arquivo padrao (nao o complementa), as secoes ausentes vinham do dict
-``DEFAULTS`` de ``timetable/experiments/config_io.py``, e nao do
-``config/ufes/experimento.toml``. Isso produzia tres defeitos silenciosos:
-
-1. ORCAMENTO DESIGUAL. O ``experimento.toml`` sobrescreve ``tempo_max_s``; o
-   TOML gerado nao. Comparar default contra sintonizado rodava os dois com
-   orcamentos diferentes, o que invalida a comparacao.
-2. ORCAMENTO DIFERENTE DO USADO NA SINTONIA. Os parametros de trajetoria sao
-   sintonizados PARA UM HORIZONTE, e aplicar num horizonte outro nao tem
-   garantia nenhuma. O ``tempo_max_s`` agora e obrigatorio e sai do
-   ``manifesto.txt`` da propria campanha quando nao informado.
-
-   ATUALIZACAO 2026-09-02 (decisao D9): ``taxa_resfriamento`` e
-   ``temperatura_minima`` NAO sao mais sintonizados e nao aparecem no CSV do
-   irace. No lugar dos dois vem ``razao_declinio`` (rho = T_final/T_0), do qual
-   ambos sao DERIVADOS em tempo de execucao pelo ``alns.py``:
-   ``T_min = rho*T_0`` e ``beta = rho^(1/I)``. O rho E invariante ao horizonte,
-   o que melhora a transferencia, MAS a derivacao pressupoe orcamento em
-   ITERACOES: o TOML gerado precisa levar ``iters`` (o que este script ja faz
-   no modo por iteracoes, ver abaixo). No modo legado por TEMPO, o ``iters`` do
-   TOML e so um limite nominal e o declinio pode ficar truncado. Ver o item de
-   coerencia de horizonte em docs/PENDENCIAS.md.
-3. AVALIACAO NO CONJUNTO DE TREINO. O ``DEFAULTS["execucao"]["instancias"]``
-   inclui as instancias de treino do irace. Reportar resultado nelas e
-   overfitting de parametro. A lista de instancias agora vem do
-   ``test.txt`` da campanha, e o script ABORTA se alguma delas aparecer
-   tambem no ``train.txt``.
-
-O script NAO escreve fora de --saida e nunca toca em codigo do pacote.
-"""
+"""Converte uma configuração irace em TOML autocontido, com procedência e sem sobrescrita."""
 
 from __future__ import annotations
 
@@ -214,7 +157,7 @@ def _bloco(nome: str, tabela: Dict[str, Any]) -> List[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[3])
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("csv", help="melhores_configuracoes.csv gerado por extrair_melhor.R")
     ap.add_argument("--solver", choices=sorted(_TABELA_TOML), default="alns_proposto")
     ap.add_argument("--linha", type=int, default=0, help="Indice da elite a usar (0 = a 1a).")
@@ -313,7 +256,7 @@ def main() -> int:
         print(f"AVISO: colunas fora de PARAMETROS_* ignoradas: {ignorados}", file=sys.stderr)
 
     # ---- Orcamento ---------------------------------------------------------
-    # Unidade adotada em 2026-09-01: ITERACOES. O manifesto de campanhas novas
+    # Orçamento em iterações; o manifesto de campanhas novas
     # traz `iters`; o de campanhas antigas traz `tempo_max_s`. As duas formas
     # sao aceitas, e o TOML gerado escreve a que a campanha usou, para que o
     # pipeline rode no mesmo orcamento em que os parametros foram sintonizados.

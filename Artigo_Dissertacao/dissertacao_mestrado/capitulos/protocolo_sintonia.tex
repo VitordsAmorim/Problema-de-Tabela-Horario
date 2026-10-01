@@ -4,11 +4,10 @@
 A configuração automática é realizada pelo irace, que emprega corridas
 iteradas para eliminar configurações de desempenho inferior e concentrar
 a amostragem nas sobreviventes \cite{lopez-ibanez:16}. O cenário
-\texttt{alns\_reativo\_740}, definido em 10/09/2026, utiliza a função objetivo
+\texttt{alns\_reativo\_740\_4inst} utiliza a função objetivo
 com períodos vagos, pesos institucionais congelados e o portfólio completo de
-16 destrutivos e 11 reparos. Esta seção especifica o protocolo preparado;
-não apresenta resultados de uma campanha concluída nem parâmetros ótimos.
-Os experimentos anteriores foram retirados do capítulo e preservados em arquivo externo.
+16 destrutivos e 11 reparos. Esta seção descreve o protocolo de sintonia; não certifica parâmetros ótimos
+nem avaliação final independente.
 
 \subsection{Domínios e parâmetros fixos}
 
@@ -126,40 +125,32 @@ combina 5 a 8,75 observações uniformes esperadas e cinco a nove atualizações
 úteis. Esses valores são critérios de projeto, não garantias de precisão
 estatística: após a adaptação, a esperança é $B\Pi_i$ e operadores raros
 podem não ser observados. A amostragem inicial obrigatória de cada operador
-não se repete a cada segmento. O cenário anterior a 200 iterações e $B=100$
-permitia apenas uma atualização que influenciava decisões futuras.
+não se repete a cada segmento.
 
-\subsection{Piloto, congelamento e avaliação posterior}
+\subsection{Execução e avaliação posterior}
 
-O piloto preparado utiliza 12 configurações: a referência e 11 sorteadas
-segundo os domínios, com semente de amostragem 20260910. Cada configuração
-é executada em ALG\_20232 e VIX\_20232 com cinco sementes de ALNS, de
-20260910 a 20260914, totalizando 120 avaliações. As sementes são pareadas
-entre configurações. A construção salva, de semente 42, é copiada sem
-reconstrução. O orçamento é 740 iterações, com parada por estagnação
-desativada e teto de segurança de 2.400 segundos, verificado entre iterações.
-Código, protocolo, pesos, entradas e iniciais são congelados e identificados
-por hash; exige-se Python 3.11.9 e \texttt{PYTHONHASHSEED=0}.
+O piloto operacional compara 12 configurações em quatro instâncias, com cinco
+sementes por configuração, totalizando 240 avaliações. As iniciais de construção
+42 permanecem fixas. O piloto serve para diagnosticar os domínios e o custo;
+execuções truncadas não representam o orçamento completo.
 
-Os registros incluem FO por componente, certificação completa, mudanças nas
-alocações, tempo, orçamento executado, trajetória, remoções solicitadas e
-efetivas, candidatas incompletas e estatísticas dos operadores. A análise do
-piloto deve investigar saturação dos limites, sucesso dos reparos, concentração
-reativa e aceitação de pioras no último quinto da busca. Execuções truncadas
-não são tratadas como observações de orçamento completo.
+O cenário vigente emprega três rodadas de até 10.000 avaliações, Friedman,
+$\mu_{\mathrm{irace}}=12$, \texttt{blockSize=4} e \texttt{firstTest=3}.
+O primeiro teste ocorre após 12 avaliações por configuração; a reordenação
+das elites impede presumir balanceamento em toda eliminação.
+ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241 integram o treino.
+Os registros locais declaram 10.000, 9.988 e 9.996 avaliações, sem avisos de orçamento.
+Código, pesos, entradas, iniciais, sementes e ambiente são identificados por
+revisão Git e hashes. Não se copia o projeto para os resultados.
 
-O cenário de racing prevê 2.400 avaliações, Friedman, $\mu_{\mathrm{irace}}=20$
-e primeiro teste após dez avaliações por configuração, preservando a distinção
-entre esse controle do irace e o ruído $\mu$ do ALNS. O orçamento não garante
-convergência nem decorre de uma regra de suficiência por parâmetro. Sua confirmação
-e eventuais ajustes nos domínios dependem do piloto. O conjunto temporal
-ALG\_20241/VIX\_20241 permanece fora dessa seleção e não é consultado
-automaticamente pelo novo cenário.
+A seleção de 960 reavaliações no treino congelou \texttt{r03\_c374}
+para 740 iterações. As seis instâncias finais estão reservadas por hash,
+com aprovação do autor e declaração de uso anterior sem influência nas escolhas.
+Esses dados de seleção não sustentam teste confirmatório de superioridade.
+Repetições com novas sementes medem variabilidade por instância; não ampliam
+o número de instâncias independentes. O plano fixa previamente as repetições
+e compara métodos com igual tempo e contabilização da preparação.
 
-Na comparação posterior, devem ser identificadas duas referências: o candidato
-do irace com $\rho=0{,}0476$ e o padrão de produção com $\beta=0{,}97$ e
-$T_{\min}=0{,}05$. Em 740 passos, a primeira referência usa
-$\beta\simeq0{,}995894$ e pisos aproximados 1,94 e 5,79 nas iniciais de treino.
-Conservar $\rho$ entre horizontes não preserva a trajetória ou o desempenho.
-Resultados definitivos devem empregar sementes novas e pareadas, com análise
-por instância; repetições não ampliam o número de instâncias independentes.
+A referência do irace usa $\rho=0{,}0476$; o padrão da CLI usa
+$\beta=0{,}97$ e $T_{\min}=0{,}05$. São configurações distintas.
+Manter $\rho$ entre horizontes não preserva a trajetória nem o desempenho.

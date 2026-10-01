@@ -114,8 +114,8 @@ def run_instance(
     antes = estado_solucao(sol, ctx)
     params = copy.deepcopy(PARAMETROS_ALNS)
     params.update(config.parametros_alns)
-    if params["selecao_operador"] != "selecao_reativa":
-        raise ValueError("A seleção de produção é exclusivamente reativa.")
+    if params["selecao_operador"] not in {"selecao_reativa", "uniforme"}:
+        raise ValueError("Seleção UFES deve ser reativa ou uniforme.")
     if not re.fullmatch(r"[\w.-]+", run_id):
         raise ValueError("run_id inválido")
     pasta_resultados = (Path(config.diretorio_resultados) if config.diretorio_resultados

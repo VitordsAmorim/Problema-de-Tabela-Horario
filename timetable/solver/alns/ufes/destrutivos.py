@@ -1439,16 +1439,7 @@ DESTROY_OPS_DISPONIVEIS = (
     "janelas_professor_destroy",
     "sobrecarga_professor_destroy",
     "optativas_turno_destroy",
-    # Família worst_<soft>_destroy: DESATIVADA (comentada) por decisão do projeto.
-    # Motivo: redundância de propósito com operadores dedicados (cada soft já tem
-    # operador próprio entre os 16). As funções seguem definidas abaixo e no
-    # despachante; para reativar, basta descomentar as linhas a seguir.
-    # "worst_estabilidade_sala_destroy",
-    # "worst_janelas_professor_destroy",
-    # "worst_estabilidade_horario_destroy",
-    # "worst_compactacao_curriculo_destroy",
-    # "worst_optativas_turno_destroy",
-    # "worst_sobrecarga_professor_destroy",
+
 )
 
 

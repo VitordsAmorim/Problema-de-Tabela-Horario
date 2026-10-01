@@ -21,13 +21,14 @@ RAIZ_SAIDAS = raiz_dados()
 def main(argv=None):
     seletor = argparse.ArgumentParser(add_help=False)
     seletor.add_argument("--problema", choices=["ufes", "itc", "itc2007_cbctt"], default="ufes")
-    seletor.add_argument("--metodo", choices=["alns", "brkga", "cplex"], default="alns")
+    # "cplex" é o nome anterior do método MILP e equivale a --metodo milp --solver cplex.
+    seletor.add_argument("--metodo", choices=["alns", "brkga", "milp", "cplex"], default="alns")
     escolha, argumentos = seletor.parse_known_args(argv)
-    if escolha.metodo == "cplex":
+    if escolha.metodo in {"milp", "cplex"}:
         if escolha.problema != "ufes":
-            seletor.error('CPLEX está implementado somente para UFES')
-        from timetable.experiments.cplex_cli import main as main_cplex
-        return main_cplex(argumentos)
+            seletor.error('MILP (CPLEX/HiGHS/GLPK) está implementado somente para UFES')
+        from timetable.experiments.cplex_cli import main as main_milp
+        return main_milp(argumentos, metodo=escolha.metodo)
     if escolha.metodo == "brkga":
         from timetable.experiments.brkga_cli import main as main_brkga
         return main_brkga(escolha.problema, argumentos)
@@ -36,7 +37,7 @@ def main(argv=None):
         return main_itc(argumentos)
     raiz = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--metodo", choices=["alns", "brkga", "cplex"], default="alns")
+    parser.add_argument("--metodo", choices=["alns", "brkga", "milp", "cplex"], default="alns")
     parser.add_argument("--problema", choices=["ufes", "itc", "itc2007_cbctt"], default="ufes",
                         help="UFES por padrão; ITC usa configuração e operadores próprios.")
     parser.add_argument("instancia", nargs="?")

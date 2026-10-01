@@ -1,7 +1,7 @@
-# Métodos de comparação: BRKGA e CPLEX
+# Métodos de comparação: BRKGA e MILP
 
-Dois métodos implementados para comparar com o ALNS. Nenhum foi sintonizado ou usado em
-avaliação científica; implementação correta não implica competitividade. A CLI seleciona
+BRKGA é o método de comparação com ALNS; MILP fornece limites e certificados.
+Disponibilidade da implementação não comprova competitividade. A CLI seleciona
 problema e método de forma independente: o padrão continua UFES com ALNS.
 Preparar ambiente e terminal pelo [guia principal de execução](EXECUCAO_WINDOWS.md).
 Pastas, consulta e exportação seguem o [guia de armazenamento](../outputs/README.md).
@@ -9,35 +9,13 @@ Pastas, consulta e exportação seguem o [guia de armazenamento](../outputs/READ
 | Método | Problemas | Seleção | Configuração |
 |---|---|---|---|
 | BRKGA clássico | UFES e ITC | `--metodo brkga` | `config/ufes/brkga.toml`, `config/itc2007/cb_ctt/brkga.toml` |
-| MILP via DOcplex | Só UFES | `--problema ufes --metodo cplex` | `config/ufes/cplex.toml` |
+| MILP via DOcplex: CPLEX, HiGHS ou GLPK | Só UFES | `--problema ufes --metodo milp --solver cplex\|highs\|glpk` | `config/ufes/milp.toml` |
 
 ## BRKGA
 
-Motor clássico de uma população, sem busca local, múltiplas populações, path relinking ou
-hibridização.
-
-| Módulo em `timetable/` | Responsabilidade |
-|---|---|
-| `solver/brkga/motor.py` | População, classificação, elitismo, cruzamento, mutantes, orçamento |
-| `solver/brkga/ufes.py` | Decodificação com domínios e avaliação canônicos UFES |
-| `solver/brkga/itc2007.py` | Decodificação com domínio e custos CB-CTT/UD2 |
-| `problems/itc2007/cb_ctt/operacoes.py` | Ocupação, domínios e deltas de inserção ITC |
-| `experiments/brkga.py`, `brkga_cli.py`, `brkga_registros.py` | Execução, procedência e registro na coleção SQLite |
-
-Reutiliza avaliador, domínios, operações de solução e persistência de cada problema; não
-reutiliza seleção reativa, SA, destrutivos ou reparos do ALNS.
-
-Diferenças de modelo que os decodificadores respeitam:
-
-| Aspecto | UFES | ITC-2007 CB-CTT/UD2 |
-|---|---|---|
-| Capacidade da sala | Hard; sala insuficiente não entra no domínio | Soft, peso 1 por aluno excedente por aula |
-| Mínimo de dias | Apenas metadado | Soft, peso 5 por dia faltante por disciplina |
-| Professor | Elegibilidade; docente da referência para fixas | Dado pela disciplina |
-| Turnos, tipo de recurso e fixações | Hard | Ausentes |
-| Compactação curricular | Componente UFES | Peso 2 por aula isolada por currículo |
-| Estabilidade de sala | Peso UFES | Peso 1 por sala adicional por disciplina |
-| Outras softs | Estabilidade de horário, janelas, sobrecarga, optativas | Ausentes |
+Motor clássico de uma população, sem busca local ou operadores ALNS.
+Decodificadores determinísticos próprios respeitam os modelos UFES/ITC;
+avaliadores, domínios e persistência são canônicos.
 
 **Cromossomo.** $2n$ chaves reais em $[0,1)$ para $n$ aulas, em ordem estável por
 identificador: o primeiro bloco dá prioridades; o segundo escolhe a posição na lista restrita
@@ -89,10 +67,16 @@ comp01/02, sementes 7/11/19), sem equivalência de tempo nem conclusão de super
 
 ## CPLEX UFES
 
-MILP próprio, sem alterar ALNS, BRKGA nem as regras UFES. **Resolver a Toy completa e as
-instâncias reais depende de runtime acadêmico ou comercial**: a distribuição Community
-instalada recusa modelos acima de 1.000 variáveis ou 1.000 restrições (erro 1016). Limite
+MILP próprio, sem alterar ALNS, BRKGA nem as regras UFES. **No CPLEX, resolver a Toy completa e as instâncias reais exige licença
+acadêmica ou comercial**: a distribuição Community
+do PyPI recusa modelos acima de 1.000 variáveis ou 1.000 restrições (erro 1016). Limite
 de licença não justifica relaxar restrições, remover aulas ou mudar a FO.
+
+O método se chama `milp`: uma única formulação (`timetable/solver/cplex/ufes/modelo.py`)
+resolvida por CPLEX, HiGHS ou GLPK, escolhido por `--solver` (padrão: chave `solver` de
+`config/ufes/milp.toml`). `--metodo cplex` continua aceito e equivale a
+`--metodo milp --solver cplex`. Os três solvers passam pelo mesmo `ModeloUFES.extrair` e
+gravam o mesmo registro; muda só quem resolve.
 
 **Instalação**, na `.venv` da raiz, depois do lock principal:
 
@@ -100,12 +84,66 @@ de licença não justifica relaxar restrições, remover aulas ou mudar a FO.
 .\.venv\Scripts\python.exe -m pip install -r config/ufes/requirements-cplex-lock.txt
 ```
 
-Versões verificadas: DOcplex 2.32.264, pacote cplex 22.1.2.1, runtime nativo 22.1.2.0. O
+Lock: DOcplex 2.32.264, cplex 22.2.0.1, highspy 1.15.1 e swiglpk 5.0.13. O
 registro de ambiente identifica essas versões e o hash do lock opcional. ALNS e BRKGA não
 dependem da extensão. Para um runtime licenciado, ver as
 [edições IBM](https://www.ibm.com/products/ilog-cplex-optimization-studio/pricing) e a
 [configuração DOcplex](https://ibmdecisionoptimization.github.io/docplex-doc/getting_started.html);
-reinstalar o lock Community depois pode desfazer essa configuração.
+reinstalar o pacote cplex depois pode desfazer essa configuração.
+
+Com o CPLEX Optimization Studio 22.2.0 acadêmico/comercial instalado, ativar seu runtime
+na mesma `.venv`, depois de instalar o lock opcional. Ajustar o caminho se necessário:
+
+```powershell
+$cplexStudio = "C:\Program Files\IBM\ILOG\CPLEX_Studio222"
+.\.venv\Scripts\docplex.exe config --upgrade $cplexStudio
+.\.venv\Scripts\python.exe -c "from timetable.solver.cplex.ufes.busca import ambiente; print(ambiente())"
+```
+
+O comando `config --upgrade` copia os runtimes licenciados para o ambiente Python.
+O número do pacote Python e o do runtime nativo são registrados separadamente; não precisam
+coincidir no quarto campo. A consulta de versões não comprova a licença: executar a Toy
+completa pelo exemplo abaixo confirma que o runtime aceita um modelo acima do limite Community.
+Manter Python 3.11.9 e concluir campanhas em execução antes de alterar as dependências.
+
+### HiGHS
+
+Solver MIP de código aberto (licença MIT), sem limite de tamanho. Com o CPLEX já ativado,
+instalar só o pacote, para não reinstalar o `cplex`:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install highspy==1.15.1
+.\.venv\Scripts\python.exe -c "from timetable.solver.cplex.ufes.highs import ambiente; print(ambiente())"
+```
+
+`timetable/solver/cplex/ufes/highs.py` converte em memória o modelo DOcplex (variáveis,
+restrições lineares e objetivo pelo índice interno, sem LP/MPS intermediário) e devolve a
+solução como `SolveSolution`, validada pelo mesmo `extrair`. Colunas inteiras são arredondadas
+só dentro de 1e-5; acima disso a solução é recusada. Diferenças registradas: não há teto de
+memória da árvore (`memoria_arvore_mb` vai para `parametros_sem_equivalente`) nem tempo
+determinístico; o gap relativo é recalculado com a definição do CPLEX,
+$|FO-LB|/(10^{-10}+|FO|)$, para as duas execuções serem comparáveis; o início MIP repassa só as
+alocações e o HiGHS completa as auxiliares. Modelo com restrição sem variáveis e lado direito
+impossível (aula de domínio vazio) é declarado inviável na conversão, porque o HiGHS trata
+modelo sem colunas como vazio.
+
+### GLPK
+
+`ufes/glpk.py` usa [swiglpk](https://github.com/opencobra/swiglpk) 5.0.13 (GLPK 5.0).
+Converte a mesma representação linear em memória e valida a incumbente pelo `extrair`.
+Instalar nesta `.venv`, sem reinstalar o runtime CPLEX licenciado:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install highspy==1.15.1 swiglpk==5.0.13
+```
+
+O backend admite uma thread e gap relativo; rejeita início MIP, threads maiores e gap
+absoluto não zero. A semente não é aplicada. Sem callback portátil no binding, não informa
+nós, primeira incumbente ou trajetória de melhorias. Em parada antecipada, registra somente
+o limite da relaxação LP resolvida antes do MIP; o gap calculado com esse limite é conservador.
+Um certificado `GLP_OPT` permite usar a FO como limite. O tempo do solver inclui LP e MIP.
+Estas diferenças aparecem em `capacidades`, `parametros_sem_equivalente` e
+`fonte_limite_inferior`; ausências não são valores zero.
 
 ### Formulação
 
@@ -136,6 +174,17 @@ A FO minimiza a soma ponderada das seis penalidades com `config/ufes/pesos_soft.
 aproximações. `ModeloUFES.extrair` verifica integralidade, valida a grade e confronta cada
 parcela e a FO com o avaliador canônico; divergência impede publicar.
 
+Registrar **“ótimo do modelo com as fixações da inicial”**, identificando instância, pesos
+e hash da referência. Iniciais diferentes com as mesmas fixações representam o mesmo
+problema. Solvers podem devolver grades distintas com a mesma FO ótima; igualdade da grade
+não é condição para validar a formulação.
+
+O registro inclui hash da matriz linear, aulas com domínio vazio e grupos não fixos do mesmo
+curso com domínio igual. Esses grupos são indícios para investigar simetria, sem aplicar
+restrições novas. Distinguir ausência de incumbente, limite inferior fraco e busca extensa
+antes de reformular. Uma quebra de simetria exige provar equivalência de domínios, fixações
+e custos, e conferir preservação da FO por enumeração e avaliação canônica.
+
 ### Execução
 
 A inicial de produção Toy corresponde à entrada preservada em
@@ -144,25 +193,73 @@ A inicial de produção Toy corresponde à entrada preservada em
 ```powershell
 $instancia = "tests/fixtures/regressao_toy_740/toy_UFES.ctt"
 $referencia = "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json"
-.\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo cplex `
+.\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo milp --solver cplex `
     $instancia --referencia-fixas $referencia --seed-referencia 42 --montar-apenas
-# Exige runtime sem a restrição da Community:
-.\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo cplex `
+# CPLEX exige runtime sem a restrição da Community; HiGHS não tem limite:
+.\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo milp --solver cplex `
     $instancia --referencia-fixas $referencia --seed-referencia 42 `
-    --tempo-max-s 60 --threads 1 --seed 7
+    --tempo-max-s 60 --threads 1 --seed 7 --excel
+.\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo milp --solver highs `
+    $instancia --referencia-fixas $referencia --seed-referencia 42 `
+    --tempo-max-s 60 --threads 1 --seed 7 --excel
+.\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo milp --solver glpk `
+    $instancia --referencia-fixas $referencia --seed-referencia 42 `
+    --papel referencia --tempo-max-s 60 --threads 1 --excel
 ```
 
 `--referencia-fixas` não é início MIP; `--inicio-mip CAMINHO` aceita explicitamente uma
-inicial ou registro ALNS/BRKGA/CPLEX validado e registra sua procedência e custo de origem.
-`config/ufes/cplex.toml` define tempo, threads, semente, gaps e teto de memória da árvore
-(não limita a memória do processo). `--diagnostico` exporta LP/MPS e log. `--preservar NOME`
-exige revisão commitada; `--montar-apenas` não combina com `--preservar`.
+inicial ou registro ALNS/BRKGA/MILP validado e registra sua procedência e custo de origem.
+`config/ufes/milp.toml` define o solver padrão, tempo, threads, semente, gaps e o teto de
+memória da árvore do CPLEX (não limita a memória do processo). `--diagnostico` exporta LP/MPS;
+CPLEX e HiGHS também exportam log. `--excel` (ou `--dir-excel PASTA`) exporta
+`MILP_<SOLVER>_<instância>.xlsx` com as abas Salas, Curriculos, Professores, Análise FO e
+Resumo MILP. `--preservar NOME` exige revisão commitada; `--montar-apenas` não combina com
+`--preservar`.
+
+### Referência e comparação de solvers
+
+`--papel referencia` busca limites e certificados: pode declarar mais tempo, threads e
+início MIP nos backends que os admitem. `--papel comparacao_solvers` identifica uma comparação
+com modelo, fixações, pesos, início MIP, máquina, threads e limites iguais. A comparação
+tripla usa uma thread e nenhum início MIP. Três sementes são piloto; no GLPK são repetições,
+pois a semente não modifica a busca. Reservar a VIXNBK235659 sem MILP ou outras cargas
+intensivas durante medições de metaheurísticas. Instalação e testes locais não confirmam
+o ambiente da outra máquina.
+
+A aba Resumo MILP traz solver e versão, status, motivo de parada, FO validada, limite inferior,
+gaps, tempo do solver, tempo até a primeira e até a melhor solução, nós, tamanho do modelo e
+parâmetros; a tabela das seis softs (peso, ocorrências, custo ponderado, % da FO e o que foi
+infringido); e a evolução da incumbente.
+
+```powershell
+# Quatro de treino, três solvers, uma repetição, 30 min por execução:
+.\.venv\Scripts\python.exe scripts/experimentos/milp_lote.py `
+    --papel comparacao_solvers --solvers cplex highs glpk --tempo-max-s 1800 --threads 1
+# Subconjunto, só HiGHS:
+.\.venv\Scripts\python.exe scripts/experimentos/milp_lote.py --papel referencia `
+    --solvers highs --instancias VIX_20232 VIX_20241 --tempo-max-s 1800 --threads 1
+```
+
+O lote tem padrão de 1.800 s, distinto dos 60 s diagnósticos de `milp.toml`; informar
+`--tempo-max-s` e conferir o valor efetivo no registro. `--dir-inicios-mip` fornece a mesma
+origem para os backends selecionados (CPLEX/HiGHS).
+Cada execução roda em subprocesso próprio e a posição inicial dos solvers rotaciona a cada
+semente. No modo de teste a saída fica em `.tmp/testes/ufes/milp/desempenho/atual/`, com
+registros canônicos e manifesto. `--excel` acrescenta `excel/` e `comparacao_solvers.xlsx`,
+com as abas Execuções, Pareamento, Resumo por instância e Protocolo. Falhas ficam em
+`falhas.json`. `--preservar NOME` grava campanha em `outputs/ufes/milp/campanhas/` e exige código
+commitado e referências citáveis. Instância sem inicial de produção usa uma referência de fixas
+construída com semente 42 em `.tmp/testes/ufes/milp/referencias_lote/`, não citável. No
+Pareamento, FOs ótimas comprovadas diferentes ou um limite acima da melhor FO geram alerta
+de divergência. Há um par para cada combinação de solvers.
 
 ### Status e registros
 
-Saídas em `outputs/ufes/cplex/`, com coleção SQLite; só incumbente completamente factível tem
-grade. Registra variáveis, restrições, nós, melhor FO, limite inferior, gaps, motivo de parada,
-versões, parâmetros, pesos e tempos de montagem, resolução e total. `pico_rss_processo_mb` é
+Saídas em `outputs/ufes/milp/` (registros `execucao_cplex` anteriores, de
+`outputs/ufes/cplex/`, continuam legíveis), com coleção SQLite; só incumbente completamente
+factível tem grade. Registra solver, variáveis, restrições, nós, melhor FO, limite inferior,
+gaps, motivo de parada, versões, parâmetros, pesos, eventos de melhoria, tempo do solver e
+tempos de montagem, resolução e total. `pico_rss_processo_mb` é
 pico do processo inteiro.
 
 | Status | Interpretação |
@@ -175,7 +272,7 @@ pico do processo inteiro.
 | `limite_licenca` | Runtime recusou o tamanho; FO, bound e gaps ausentes |
 | `modelo_montado` | Só diagnóstico de montagem |
 
-Tamanho dos modelos (19/09/2026, montagem sem otimização; todas recusadas pela Community):
+Tamanho dos modelos antes do pré-processamento do solver (todos acima do limite Community):
 
 | Entrada | Variáveis | Restrições |
 |---|---:|---:|
@@ -188,6 +285,8 @@ Tamanho dos modelos (19/09/2026, montagem sem otimização; todas recusadas pela
 ```powershell
 # Dimensionamento, sem otimizar:
 .\.venv\Scripts\python.exe scripts/experimentos/cplex_piloto.py
+# Mesmo dimensionamento, backend GLPK (sem otimizar):
+.\.venv\Scripts\python.exe scripts/experimentos/cplex_piloto.py --solver glpk
 # Com licença completa, primeiro a Toy; depois o piloto dos três métodos:
 .\.venv\Scripts\python.exe scripts/experimentos/cplex_piloto.py --resolver --instancias toy_UFES --tempo-max-s 60 --seeds 7
 .\.venv\Scripts\python.exe scripts/experimentos/cplex_piloto.py --resolver --comparar --tempo-max-s 60 --seeds 7 11 19
@@ -196,13 +295,14 @@ Tamanho dos modelos (19/09/2026, montagem sem otimização; todas recusadas pela
 O piloto roda processos sequenciais com uma thread e alterna a ordem ALNS/BRKGA; o teto comum
 incide sobre a busca, e preparação e montagem são reportadas à parte. Não afirma igualdade de
 tempo efetivo. Os testes (`tests/solver/test_cplex_ufes.py`) cobrem contas manuais, pesos
-zero, fixações e enumeração completa de instância minúscula; sem a extensão, são pulados.
+zero, fixações e enumeração completa de instância minúscula, nos três solvers; um solver
+ausente pula só os próprios casos.
 
 ## Comparação científica, quando houver
 
 Congelar código e protocolos; várias sementes, mesmo ambiente e limite de tempo; contabilizar
 preparação, construção de iniciais, população e eventual início MIP; comparar factibilidade,
-FO por componente, distribuição, curvas de melhoria e, no CPLEX, bound e gap. No ITC, manter
+FO por componente, distribuição, curvas de melhoria e, no MILP, bound e gap. No ITC, manter
 comp01 a comp07 para treino, comp08 a comp14 para validação e comp15 a comp21 só para a
 avaliação final. O protocolo estatístico está em [experimentos](EXPERIMENTOS.md#avaliação-final).
 

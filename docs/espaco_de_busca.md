@@ -83,184 +83,43 @@ no protocolo vigente** (inclui features desligadas, diagnósticos e None para
 estimar a escala de ruído). A classificação refere-se aos valores da configuração,
 não à afirmação de que todos esses nomes seriam incapazes de alterar outro método.
 
-As contas abaixo usam as iniciais científicas: VIX_20232 tem 65 aulas, 48 removíveis e FO 565;
-ALG_20232 tem 94 aulas removíveis e FO 1685. Semente de construção 42 e pesos operacionais
-do modelo `periodos_vagos`. ALG_20241 (FO 400) e VIX_20241 (FO 285), que entraram no
-treino depois, não estão nessas contas. Os cálculos justificam escolhas de projeto; propostas de
-sensibilidade abaixo não são mudanças aprovadas nem prova de que os limites sejam ótimos.
+## 7. Fundamentação e limites
 
-## 7. Fundamentação da destruição
+Destruição: `k=min(|s|, max(m, round(f*|s|)))`, com piso m=3. `worst_sample_size=12`
+limita a remoção do pior destrutivo amostrado, independentemente de pedidos maiores.
+`floor(n*U**kappa)` favorece índices iniciais: E[U^kappa]=1/(kappa+1).
 
-O pedido de destruição é
+Temperatura: T0=X*F0/ln(2), Tt=T0*rho^(t/I), com piso rho*T0. A inicial completa
+exclui faltantes de F0; a penalidade interna atua nas candidatas parciais e no sinal
+reativo. Nenhum valor finito garante factibilidade: ela vem da incumbente validada.
+Domínio de rho não garante busca fria ao final; concentração no piso exige estudo novo.
 
-\[
-k=\min\{|s|,\max(m,\operatorname{round}(f|s|))\}.
-\]
+Ruído de inserção: escala operacional 550, sem interpretação de limite superior da FO.
+Alternativas ausentes do regret recebem essa escala. Ruído de prioridade depende da
+regra e só atua no reparo que o utiliza; as dez declarações não são dez efeitos em
+cada iteração. Probabilidades reativas obedecem Pi/Pj=(Mj/Mi)^delta. B=80–140 fornece
+5–9 atualizações úteis a 740 passos, mas probabilidades pequenas deixam operadores
+sem novas observações. Warm-up ocorre no começo, não em todo segmento.
 
-Com f=0,18, as iniciais de treino pedem k=12 e k=17. Todos os valores m=1,…,10
-produzem o mesmo pedido. Quando m domina, é a fração que perde efeito localmente.
-Por isso o cenário vigente fixa m=3 e dispensa regra forbidden: duplicidade de
-comportamento não é inviabilidade.
+Os domínios são escolhas experimentais, não intervalos ótimos publicados. Kiefer,
+Hartl e Schnell (2017) ancoram valores de kappa, beta, ruído e regret, com mecanismos
+que diferem desta implementação. Røpke e Pisinger (2006) fundamentam destruição e SA
+em outro problema. O manual irace não garante suficiência por avaliações/parâmetro.
 
-Em VIX, f=0,40 pede 26 aulas, equivalentes a **54% das 48 removíveis** na inicial;
-em ALG pede 38. Portanto 40% do total já é destruição expressiva. Não aumentar o
-teto antes de medir tempo e sucesso dos reparos. Se o piloto concentrar elites no
-limite inferior, testar 0,02 antes de congelar a campanha; isso é expansão
-exploratória própria, não intervalo publicado.
-
-O pedido não garante remoção igual para todos os operadores. Em particular,
-`worst_destroy` seleciona entre uma amostra de tamanho `worst_sample_size=12` e
-remove no máximo essa quantidade. Na inicial ALG, f=0,18 pede 17, mas esse operador
-remove no máximo 12. Variações de f acima desse patamar não ampliam sua remoção.
-
-Logo **`worst_sample_size` é parâmetro de método e custo, não apenas orçamento**.
-Fica fixo em 12, declarando o limite. Uma sensibilidade separada com 12, 24 e 48 no
-treino, com os demais valores fixos, decidiria se vale outra dimensão na campanha.
-Esses valores são uma proposta de duplicação progressiva, sem precedente bibliográfico
-específico verificado. Não mudar silenciosamente a semântica do operador.
-
-Para kappa, o código sorteia índice `floor(n * U**kappa)`. Se U é uniforme,
-
-\[
-E[U^\kappa]=\frac1{\kappa+1},\qquad
-P(U^\kappa<a)=a^{1/\kappa}.
-\]
-
-Antes do arredondamento, a chance de escolher no primeiro décimo do ranking vai
-de 10% em kappa=1 para 63,1% em 5 e 79,4% em 10. O parâmetro modifica diretamente
-diversificação/intensificação e afeta mais operadores que os ruídos de reparo.
-Por isso é sintonizado, enquanto `destroy_beta`, que só afeta `related_destroy`,
-fica fixo. Manter beta=1 também tem precedente em Kiefer.
-
-## 8. Temperatura e penalidade
-
-Com F0 sendo a pontuação inicial e X a fração de piora:
-
-\[
-T_0=\frac{XF_0}{\ln 2},\quad T_t=T_0\rho^{t/I},\quad
-P_t(\Delta)=2^{-\Delta/(XF_0\rho^{t/I})}.
-\]
-
-A expressão de T_t descreve a temperatura após t resfriamentos; a iteração
-seguinte usa essa temperatura. Isso evita confundir o índice com a primeira aceitação.
-
-Para uma piora de 5% de F0, a aceitação inicial é 3,125%, 50% ou 89,09% quando
-X vale 0,01, 0,05 ou 0,30. O domínio atual já cobre políticas bastante distintas.
-A escala log evita dedicar a maior parte da amostragem inicial a frações grandes:
-em escala linear, aproximadamente 86% do intervalo está acima de 0,05.
-
-Com X=0,05, T0 é 40,76 em VIX e 121,55 em ALG. As duas iniciais são completas,
-portanto **a penalidade por não alocação não participa de T0 nessa campanha**.
-Ela participa das candidatas parciais e do sinal da seleção reativa.
-
-O intervalo de rho atravessa três ordens de magnitude e conserva uma interpretação
-ao mudar I. Isso não conserva a trajetória nem garante transferência de qualidade.
-O canto X=0,30 e rho=0,1 termina em T=24,45/72,93, aceitando uma piora de 5 pontos
-com aproximadamente 81,5%/93,4%. Portanto **rho<=0,1 não garante busca fria no fim**.
-O domínio é aceitável para explorar esse regime, mas o piloto deve medir aceitação
-na cauda; não vender o limite como garantia matemática de congelamento.
-
-A penalidade interna usa F(s)=FO(s)+lambda*u(s), com u aulas ausentes. Remover uma
-aula que evita custo suave g pode reduzir F se g>lambda. Isso pode ser exploração
-válida de estados parciais. Com lambda=100 e sobrecarga de peso 1.000, esse regime
-é plausível; com lambda=10.000, a exploração tende a ser muito mais restritiva.
-Nenhum valor finito sozinho garante factibilidade sob aceitação probabilística.
-A garantia deve continuar vindo da preservação e validação da melhor factível.
-A função `_custo` do runner usa penalização externa fixa, não lambda sintonizado.
-
-## 9. Reparo e seleção reativa
-
-No código, a escala do ruído é `p_max_noise=5*(5+5+100)=550`. Assim,
-mu=0,04 adiciona ruído uniforme entre -22 e 22; mu=0,20, entre -110 e 110.
-Dois custos podem inverter sua ordem pelo ruído somente se sua diferença não
-exceder 2*mu*550 (até 220 no teto). É uma escala plausível para componentes 5,
-50 e 100; não domina diferenças de 1.000. O nome `p_max` não deve sugerir limite
-superior provado: sua estimativa omite sobrecarga e não é tal limite no modelo atual.
-
-Regret-k usa a soma dos excessos de custo das alternativas sobre a melhor.
-No código, alternativas faltantes acrescentam `p_max_noise`; esse detalhe difere
-da descrição de Kiefer, que usa a penalidade corrente por não alocação para custos
-de alternativas faltantes. Regret-5 é uma referência de ordem, não prova de
-equivalência integral entre as implementações. Manter k=2,…,8 é defensável.
-
-O ruído de prioridade só atua em `2stage_best_noise_repair`. Na implementação,
-LD é número de currículos mais número de professores elegíveis. Nas aulas de VIX
-esse valor é sempre 2; em ALG é 2 em 89 aulas e 3 nas outras cinco. Portanto
-nu=6 já domina diferenças LD; valores altos podem ser quase equivalentes nessa
-regra. SD depende do estado e pode responder de outro modo. Incluir nu=0 fornece
-um controle necessário; não há evidência para retirar o parâmetro inteiro agora.
-
-Para a seleção reativa,
-
-\[
-\frac{P_i}{P_j}=\left(\frac{M_j}{M_i}\right)^\delta.
-\]
-
-Se a razão de médias é 1,1, delta=2 produz razão de probabilidades 1,21; delta=12
-produz 3,14. Para razão de médias 2, delta=12 produz 4.096. O mesmo expoente pode
-ser moderado ou extremo conforme as candidatas, inclusive suas aulas ausentes.
-Manter o intervalo, mas verificar concentração e observações por operador.
-Adicionar um piso de probabilidades mudaria o método e exige estudo próprio.
-
-Com P=16 destrutivos, a aproximação uniforme dá B/P observações por operador.
-O número de atualizações que ainda podem afetar escolhas é floor((I-1)/B).
-
-| B | B/16 | Atualizações úteis com I=740 |
-|---:|---:|---:|
-| 80 | 5,00 | 9 |
-| 100 | 6,25 | 7 |
-| 140 | 8,75 | 5 |
-
-Daí a escolha vigente B=80,…,140. **Cinco observações e cinco atualizações são critérios
-de projeto, não teoremas nem garantias de precisão estatística.** Depois da
-adaptação, E[N_i]=B*P_i, e um operador com Pi=0,001 fica sem observação em um
-segmento de 100 com probabilidade aproximada (0,999)^100=90,5%. O warm-up do código
-garante primeira observação de cada operador apenas no começo; não se repete por
-segmento. B e delta precisam ser avaliados conjuntamente.
-
-## 10. Literatura e limites das justificativas
-
-Referências conferidas em 10/09/2026.
-
-**Kiefer, Hartl e Schnell (2017), Annals of Operations Research 252, 255-282.**
-No PDF local, páginas 271-272, seção 4.2 e Tabela 3: piora inicial 4%,
-kappa=5, beta=1, ruído de prioridade 6, ruído de inserção 0,04; regret-5 descrito
-na página 271. Limites iniciais de destruição 30%/25% para instâncias pequenas/grandes.
-O artigo usa destruição decrescente e outros mecanismos ausentes da versão-base.
-Relata ajustes de valores vizinhos, não os ranges completos do seu `parameters.txt`.
-Referência: [DOI](https://doi.org/10.1007/s10479-016-2151-2);
-cópia consultada: `docs/referencias/ALNS_Kiefer.pdf`.
-
-**Røpke e Pisinger (2006), Transportation Science 40, 455-472.** Na versão anterior
-ao artigo disponível no repositório DTU, seção 4.3.2, Tabela 2, o limite relativo
-de destruição foi testado de 0,05 a 0,50, em passos de 0,05, com 0,40 escolhido.
-Eles sorteiam a quantidade removida entre um piso e um teto; aqui a fração determina
-um pedido fixo. É precedente próximo, não transferência direta de um ótimo.
-Também reportam fração de piora 0,05 e ruído 0,025.
-[Texto primário na DTU](https://backend.orbit.dtu.dk/ws/portalfiles/portal/3154899/An%20adaptive%20large%20neighborhood%20search%20heuristic%20for%20the%20pickup%20and%20delivery%20problem%20with%20time%20windows_TechRep_ropke_pisinger.pdf).
-
-**Manual oficial do irace**, seções 5.1, 7, 10.1 e 10.7: fundamenta domínios,
-escala log, testes separados, escolha de Friedman e dimensionamento da campanha.
-O orçamento depende do problema; o manual não certifica suficiência por uma regra
-de 200 avaliações por parâmetro. Friedman trabalha com postos, então não é correto
-afirmar que a instância de FO maior necessariamente domina o racing pela escala.
-[Manual consultado em 10/09/2026](https://mlopez-ibanez.github.io/irace/irace-package.pdf).
-
-Formulação defensável para a dissertação: os valores publicados ancoram os
-domínios; seus limites são escolhas experimentais justificadas pela interpretação
-matemática, escala da instância e piloto no treino. Não atribuir intervalos
-inteiros a artigos que publicam apenas valores finais.
+- [Kiefer et al.](https://doi.org/10.1007/s10479-016-2151-2).
+- [Røpke e Pisinger](https://doi.org/10.1287/trsc.1050.0135).
+- [Manual irace](https://mlopez-ibanez.github.io/irace/irace-package.pdf).
 
 ## 11. Domínios para campanhas temporais comparáveis
 
-Esses domínios são propostas operacionais para piloto; não são parâmetros já sintonizados.
-O protocolo fixa tempo total e horizonte térmico antes do irace. Eles não fazem parte do
-espaço de configurações. A ficha histórica de dez parâmetros UFES permanece válida para
-a campanha de 740 iterações.
+Estes intervalos são propostas para piloto, não parâmetros validados. A comparação
+principal usa ALNS e BRKGA sintonizados por tempo; a ficha de dez parâmetros UFES descreve
+o estudo complementar de 740 iterações. Orçamento e horizonte térmico são fatores do
+protocolo, fixados antes do irace.
 
 | Caso | Parâmetro | Domínio |
 |---|---|---|
-| BRKGA UFES/ITC | população | inteiro 20–200 |
+| BRKGA UFES/ITC | população | derivado do custo medido; mínimo 3 |
 | BRKGA UFES/ITC | fração elite | 0,10–0,35 |
 | BRKGA UFES/ITC | fração mutantes | 0,05–0,30 |
 | BRKGA UFES/ITC | probabilidade de herança elite | 0,55–0,90 |
@@ -269,16 +128,41 @@ a campanha de 740 iterações.
 | ALNS ITC | kappa | 1–10 |
 | ALNS ITC | regret-k | inteiro 2–8 |
 | ALNS ITC | ruído | 0–0,20 |
-| ALNS ITC | B da seleção reativa | inteiro 20–120 |
+| ALNS UFES/ITC | B da seleção reativa | derivado da vazão medida |
 | ALNS ITC | delta da seleção reativa | 0,5–4 |
 | ALNS ITC | fração de piora inicial | log, 0,01–0,30 |
 | ALNS ITC | razão de declínio | log, 0,001–0,10 |
 | ALNS ITC | penalidade interna por faltante | log, 100–10000 |
 
-Arquivos executáveis em `tuning/irace/comparacao/`. ALNS UFES reaproveita o domínio
-de dez parâmetros do cenário vigente, com referência de razão 0,0476 e orçamento
-temporal declarado no plano. Isso não equivale ao default absoluto da CLI.
+Arquivos executáveis em `tuning/irace/comparacao/`. B e população dos arquivos-base
+são substituídos pelo domínio congelado em `calibracao_temporal` do plano. Sintonia
+preservada recusa ausência de piloto e mudança de máquina, código, entradas, orçamento
+ou paralelismo. As outras oito declarações UFES mantêm o espaço histórico; ruído e
+penalidade interna continuam ativos até os estudos específicos justificarem fixá-los.
+
+O piloto compara perfis leve, referência e ampla, no treino, com limites e sementes
+declarados. Registra preparação, construção, avaliações/decodificação/validação,
+população inicial, gerações completas, memória por processo e FO por tempo. Para B,
+exige cinco observações uniformes esperadas por destrutivo e pelo menos cinco segmentos:
+`B_min=5*n_destrutivos`, `B_max=floor(min_iteracoes/5)`. Um intervalo vazio pede maior
+orçamento ou revisão explícita desse critério. São expectativas, não garantias de
+observação após adaptação. O horizonte térmico sugerido é a mediana das iterações medidas.
+
+Para a população, usa o maior custo de avaliação completa observado em todos os perfis,
+reservando 10% do tempo de busca ao overhead e tempo para população inicial mais cinco
+gerações. O teto não excede a maior população testada. Avaliações interrompidas são
+censuradas: ausência de avaliação completa impede calibração. Confirmar a referência com
+o domínio e horizonte sugeridos antes do racing; as margens não garantem cinco gerações.
 
 O modo temporal UFES é opção de execução, não um novo parâmetro do mapeamento histórico
 `PARAMETROS_ALNS`. A validação BRKGA exige população com descendentes e pais não elite;
 os intervalos acima preservam essa condição mesmo com arredondamento.
+
+### Escolha opcional da seleção UFES
+
+`alns_ufes_selecao_parameters.txt` acrescenta `selecao_operador` categórico
+`{uniforme, selecao_reativa}`. Mantém as outras declarações numéricas do cenário de 740;
+δ e B só são ativos na reativa. São 11 declarações, nove ativas na uniforme.
+Esse espaço é separado e optativo; não modifica a sintonia concluída nem demonstra
+contribuição marginal. A ablação mantém os demais parâmetros iguais entre os controles.
+Antes de sintonia temporal, os intervalos precisam de piloto no orçamento escolhido.

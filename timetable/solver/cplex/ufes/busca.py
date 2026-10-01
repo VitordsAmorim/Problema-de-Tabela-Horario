@@ -7,7 +7,16 @@ from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
 
-from .modelo import construir, dependencia
+from .modelo import construir, dados_lineares, dependencia, diagnostico_formulacao
+
+
+def capacidades(solver: str) -> dict:
+    if solver not in {'cplex', 'highs', 'glpk'}:
+        raise ValueError(f'Solver MILP desconhecido: {solver}')
+    return {'inicio_mip': solver != 'glpk', 'threads_configuraveis': solver != 'glpk',
+            'seed_aplicada': solver != 'glpk', 'gap_absoluto_configuravel': solver != 'glpk',
+            'limite_memoria_arvore': solver == 'cplex',
+            'eventos_incumbente': solver != 'glpk', 'nos_processados': solver != 'glpk'}
 
 
 @dataclass(frozen=True)
@@ -43,7 +52,8 @@ def ambiente() -> dict:
         runtime = cpx.get_version()
     return {'python': platform.python_version(), 'docplex': version('docplex'),
             'cplex_pacote': version('cplex'), 'cplex_runtime': runtime,
-            'plataforma': platform.platform(), 'licenca': 'nao_inferida_da_versao'}
+            'plataforma': platform.platform(), 'maquina': platform.node(),
+            'licenca': 'nao_inferida_da_versao'}
 
 
 def finito(valor):
@@ -111,10 +121,13 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
         tamanho = {'variaveis': m.number_of_variables, 'restricoes': m.number_of_constraints,
                    'variaveis_alocacao': len(formulacao.variaveis)}
         dados = {'ambiente': env, 'tamanho': tamanho, 'parametros': asdict(params),
+                 'capacidades': capacidades('cplex'),
+                 'diagnostico_formulacao': diagnostico_formulacao(formulacao, dados_lineares(m)),
                  'inicio_mip': inicio_mip is not None, 'solucao': None, 'avaliacao': None,
                  'limite_inferior': None, 'gap_relativo': None, 'gap_absoluto': None,
                  'nos_processados': 0, 'codigo_status': None, 'status_solver': None,
-                 'eventos_melhoria': [], 'tempo_deterministico': None}
+                 'eventos_melhoria': [], 'tempo_deterministico': None,
+                 'tempo_solver_s': None}
         if diagnostico:
             diagnostico.mkdir(parents=True, exist_ok=False)
             m.export_as_lp(str(diagnostico / 'modelo.lp'))
@@ -168,7 +181,8 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                 dados.update(status=status, motivo_parada=motivo,
                              codigo_status=detalhe.status_code, status_solver=detalhe.status,
                              nos_processados=detalhe.nb_nodes_processed,
-                             tempo_deterministico=finito(detalhe.deterministic_time))
+                             tempo_deterministico=finito(detalhe.deterministic_time),
+                             tempo_solver_s=finito(detalhe.time))
                 if status != 'inviavel_comprovado':
                     dados['limite_inferior'] = finito(detalhe.best_bound)
                 if resultado is not None:

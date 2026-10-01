@@ -99,7 +99,7 @@ def test_promocao_repete_bloqueio_transitorio_windows(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("problema,algoritmo", [
-    ("ufes", "alns"), ("ufes", "brkga"), ("ufes", "cplex"),
+    ("ufes", "alns"), ("ufes", "brkga"), ("ufes", "cplex"), ("ufes", "milp"),
     ("itc2007_cbctt", "alns"), ("itc2007_cbctt", "brkga"),
 ])
 def test_catalogo_independe_do_solver_implementado(tmp_path, problema, algoritmo):

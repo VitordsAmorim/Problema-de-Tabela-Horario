@@ -1,10 +1,9 @@
-# CPLEX
+# MILP UFES
 
-MILP UFES em `ufes/modelo.py`; resolução, licença e status em `ufes/busca.py`.
-Dependências carregadas somente ao selecionar `--metodo cplex`. A execução fica
-em `timetable/experiments/cplex*.py`, separada dos motores ALNS e BRKGA.
+`ufes/modelo.py` contém a formulação única e sua representação linear canônica.
+Backends: CPLEX em `ufes/busca.py`, HiGHS em `ufes/highs.py`, GLPK em `ufes/glpk.py`.
+Dependências opcionais carregadas ao selecionar `--metodo milp`.
+Toda incumbente passa pelo avaliador canônico.
+GLPK: uma thread, sem início MIP, semente configurável ou gap absoluto; limitações registradas.
 
-Formulação, instalação, testes e pendência da licença completa:
-[CPLEX UFES](../../../docs/BRKGA_E_CPLEX.md#cplex-ufes).
-
-Escopo e organização: [README do projeto](../../../README.md).
+[Guia](../../../docs/BRKGA_E_CPLEX.md#cplex-ufes).

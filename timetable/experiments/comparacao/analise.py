@@ -80,9 +80,39 @@ def resumir(pasta: Path) -> dict:
         "grupos": grupos,
         "ranking": ranking,
         "vencedor_sem_empate": vencedor,
-        "regra": "posto por instância/semente; inviáveis empatam no último posto",
+        "regra": "FO disponível no prazo; posto por instância/semente; inviáveis no último posto",
         "limitacao": "IC bootstrap descritivo, condicionado às sementes desta instância",
     }
+    if p["etapa"] == "selecao":
+        resumo["limitacao"] = (
+            "Dados usados para escolher a configuração: ranking e dispersão descritivos; "
+            "não constituem teste confirmatório de superioridade da vencedora. "
+            "Confirmação exige configuração congelada e dados reservados."
+        )
+        resumo["uso"] = "escolha_operacional"
+    if p["etapa"] == "ablacao":
+        pares = []
+        medias = {c: [] for c in ("reativa", "uniforme")}
+        for nome in p["instancias"]:
+            por_seed = {
+                (r["tarefa"]["seed"], r["tarefa"]["configuracao"]): r["observacao"]
+                for r in linhas if r["tarefa"]["instancia"] == nome
+            }
+            completos = all(o["factivel"] for o in por_seed.values())
+            difs = [por_seed[s, "uniforme"]["fo"] - por_seed[s, "reativa"]["fo"]
+                    for s in p["sementes"]] if completos else []
+            pares.append({"instancia": nome, "diferenca_uniforme_menos_reativa": estatisticas(difs),
+                          "todos_pares_factiveis": completos})
+            for c in medias:
+                medias[c].append(statistics.mean(por_seed[s, c]["fo"] for s in p["sementes"])
+                                 if completos else None)
+        resumo["ablacao"] = {
+            "pares": pares, "efeito": "Diferença positiva favorece a seleção reativa.",
+            "inferencia_por_instancia": comparar_blocos(medias)
+            if all(v is not None for vs in medias.values() for v in vs) and len(pares) > 1
+            else {"motivo": "Poucas instâncias ou pares inviáveis"},
+            "alcance": "Efeito de retirar adaptação mantendo os parâmetros da configuração reativa.",
+        }
     gravar(pasta / "resumo.json", resumo)
     pontos = []
     for linha in linhas:
@@ -115,8 +145,9 @@ def eventos(registro: dict) -> list[tuple[float, float, int]]:
 def curva(registros: list[dict], limite: float) -> list[dict]:
     series = [eventos(r) for r in registros]
     saida = []
-    for i in range(101):
-        t = limite * i / 100
+    tempos = {limite * i / 100 for i in range(101)}
+    tempos.update(t for evs in series for t, _, _ in evs if 0 <= t <= limite)
+    for t in sorted(tempos):
         valores = []
         for evs in series:
             disponiveis = [fo for tempo, fo, _ in evs if tempo <= t]
@@ -178,7 +209,10 @@ def grafico_svg(path: Path, series: dict[str, list[dict]], titulo: str) -> None:
 
 
 def comparar(pastas: list[Path], destino: Path) -> dict:
+    from .execucao_pareada import conferir_comparabilidade
+
     coletados = [resultados(p) for p in pastas]
+    conferir_comparabilidade([m for m, _ in coletados])
     primeiro = coletados[0][0]
     base = primeiro["plano"]
     campos = (

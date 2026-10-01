@@ -1,3 +1,4 @@
+# Parâmetros e protocolo: docs/espaco_de_busca.md e docs/EXPERIMENTOS.md.
 problema = "itc2007_cbctt"
 variante = "UD2"
 
@@ -7,7 +8,6 @@ seed_construcao = 42
 instancias = ["data/instances/itc2007/cb_ctt/comp01.ctt"]
 
 [parametros.alns]
-# Perfil inicial a conferir em pilotos; não é uma configuração vencedora do irace.
 iters = 360
 tempo_max_s = 120.0
 destroy_fracao_min = 0.02

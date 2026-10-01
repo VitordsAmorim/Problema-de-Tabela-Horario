@@ -1,3 +1,4 @@
+# Parâmetros e protocolo: docs/espaco_de_busca.md e docs/EXPERIMENTOS.md.
 problema = "itc2007_cbctt"
 variante = "UD2"
 
@@ -8,7 +9,6 @@ avaliacoes_irace = 84
 seed_irace = 1942
 media_razao_elite_base = 0.8863431846580325
 registro = "docs/ITC2007_VALIDACAO_ALNS_20260919.md"
-# A avaliação final permanece reservada. Este perfil não altera o padrão UFES.
 
 [execucao]
 etapa = "alns"

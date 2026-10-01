@@ -1,4 +1,4 @@
-"""Execução UFES/CPLEX e envelope próprio na coleção compacta comum."""
+"""Execução UFES/MILP (CPLEX, HiGHS ou GLPK) na coleção compacta."""
 
 import json
 import os
@@ -19,13 +19,16 @@ from .artefatos import (
 )
 from .brkga import assinatura_execucao, conferir_referencia
 from .brkga import detalhar as reavaliar_grade
-from .contratos import RegistroCPLEX
+from .contratos import RegistroMILP
 from .iniciais import identidade_inicial, resolver_inicial
 from .persistencia import serializar_json, sha256_bytes
 from .registros import salvar_registro
 from .revisoes import raiz_dados
 
 RAIZ = Path(__file__).resolve().parents[2]
+SOLVERS = ('cplex', 'highs', 'glpk')
+# 'execucao_cplex' é o envelope anterior à escolha de solver; lido e normalizado.
+TIPOS_MILP = frozenset({'execucao_milp', 'execucao_cplex'})
 
 
 def carregar_grade(path, instancia, ctx, seed=None):
@@ -35,7 +38,7 @@ def carregar_grade(path, instancia, ctx, seed=None):
                                      manifesto_obrigatorio=True)
     fisico = resolver_inicial(path).resolve()
     if not fisico.is_relative_to(raiz_dados().resolve()):
-        raise ValueError('Referência CPLEX deve pertencer ao repositório de dados')
+        raise ValueError('Referência MILP deve pertencer ao repositório de dados')
     ref = {**identidade_inicial(path),
            'origem': fisico.relative_to(raiz_dados().resolve()).as_posix()}
     return sol, ref
@@ -53,7 +56,7 @@ def carregar_inicio(path, instancia, ctx):
         r = json.loads(resolver_inicial(path).read_bytes())
     else:
         r = ler_registro(path)
-    if r.get('tipo') not in {'execucao_alns', 'execucao_brkga', 'execucao_cplex'}:
+    if r.get('tipo') not in {'execucao_alns', 'execucao_brkga', *TIPOS_MILP}:
         sol, ref = carregar_grade(path, instancia, ctx)
         ref['tempos_origem'] = r.get('resultados_construtivos', {})
         return sol, ref
@@ -68,9 +71,10 @@ def carregar_inicio(path, instancia, ctx):
     av = asdict(ctx.avaliador.avaliar(sol))
     if not av['hard_ok'] or any(av[k] != r['depois']['avaliacao'][k]
                               for k in ('objetivo', 'soft_custos', 'soft_penalidades')):
-        raise ValueError('Avaliação ou pesos do início MIP divergem do modelo CPLEX')
+        raise ValueError('Avaliação ou pesos do início MIP divergem do modelo MILP')
     return sol, {'tipo': 'registro', 'origem': path.relative_to(raiz_dados()).as_posix(),
                  'sha256': sha256_bytes(serializar_json(r)), 'metodo': r.get('metodo', 'alns'),
+                 'solver': r.get('solver'),
                  'tempos_origem': r.get('tempos_s', {}),
                  'construcao_origem': r.get('construcao', {}).get('resultados_construtivos'),
                  'orcamento_origem': r.get('orcamento', {})}
@@ -92,9 +96,18 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
               destino: Path, run_id: str, referencia: Path | None = None,
               seed_referencia: int | None = None, inicio_mip: Path | None = None,
               montar_apenas: bool = False, diagnostico: Path | None = None,
-              protocolo: dict | None = None, perfil: str = 'compacto') -> RegistroCPLEX:
+              protocolo: dict | None = None, perfil: str = 'compacto',
+              solver: str = 'cplex') -> RegistroMILP:
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
+    if solver not in SOLVERS:
+        raise ValueError(f'Solver MILP desconhecido: {solver}')
+    if solver == 'highs':
+        from timetable.solver.cplex.ufes.highs import buscar as buscar_solver
+    elif solver == 'glpk':
+        from timetable.solver.cplex.ufes.glpk import buscar as buscar_solver
+    else:
+        buscar_solver = buscar
     inicio = time.perf_counter()
     assinatura = assinatura_execucao()
     instancia = instancia.resolve()
@@ -103,10 +116,10 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
     sol_ref, ref = carregar_grade(referencia, instancia, ctx, seed_referencia)
     warm, warm_ref = carregar_inicio(inicio_mip, instancia, ctx)
     preparo = time.perf_counter() - inicio
-    res = buscar(ctx, referencia=sol_ref, inicio_mip=warm, parametros=parametros,
-                  montar_apenas=montar_apenas, diagnostico=diagnostico)
+    res = buscar_solver(ctx, referencia=sol_ref, inicio_mip=warm, parametros=parametros,
+                        montar_apenas=montar_apenas, diagnostico=diagnostico)
     if assinatura_execucao() != assinatura or sha256_bytes(instancia.read_bytes()) != sha:
-        raise ValueError('Fontes ou entrada mudaram durante a execução CPLEX')
+        raise ValueError('Fontes ou entrada mudaram durante a execução MILP')
     conferir_referencia(ref)
     conferir_inicio(warm_ref)
     sol = res.pop('solucao')
@@ -116,12 +129,13 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
     tempos.update(preparacao=preparo, total_sem_persistencia=time.perf_counter() - inicio)
     falhou = res['status'] in {'limite_licenca', 'modelo_montado'}
     lock_cplex = RAIZ / 'config/ufes/requirements-cplex-lock.txt'
-    r: RegistroCPLEX = {
-         'tipo': 'execucao_cplex', 'versao': 1, 'problema': 'ufes', 'metodo': 'cplex',
+    r: RegistroMILP = {
+         'tipo': 'execucao_milp', 'versao': 1, 'problema': 'ufes', 'metodo': 'milp',
+         'solver': solver,
          'instancia': str(instancia), 'instancia_sha256': sha,
          'instancia_relativa': (instancia.relative_to(RAIZ).as_posix()
                                 if instancia.is_relative_to(RAIZ) else None),
-         'run_id': run_id, 'seed_cplex': parametros.seed,
+         'run_id': run_id, 'seed_solver': parametros.seed,
          'pythonhashseed': os.environ.get('PYTHONHASHSEED'),
          'status': res['status'],
          'execucao_status': ('falhou' if falhou else 'interrompida'
@@ -129,12 +143,12 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
          'entrada': {'modelo_sha256': assinatura_modelo(), 'referencia_fixas': ref,
                      'inicio_mip': warm_ref, 'pesos_soft': ctx.pesos_soft,
                      'perfil_pesos': ctx.perfil_pesos, 'formulacao': 'ufes_milp_v1'},
-         'parametros_cplex': asdict(parametros),
+         'parametros_solver': asdict(parametros),
          'protocolo': protocolo or {'variante': 'com_inicio_mip' if warm else 'sem_inicio_mip'},
          'configuracao': {'codigo': codigo, 'fontes_sha256': assinatura,
                           'pesos_soft': ctx.pesos_soft, 'ambiente': res['ambiente'],
                           'lock_cplex_sha256': sha256_bytes(lock_cplex.read_bytes())},
-         'depois': final, 'cplex': res, 'tempos_s': tempos,
+         'depois': final, 'milp': res, 'tempos_s': tempos,
          'orcamento': {'criterio': 'tempo_ou_certificado', 'tempo_max_s': parametros.tempo_max_s,
                        'orcamento_completo': res['motivo_parada'] in {
                            'tempo', 'otimalidade', 'tolerancia_gap', 'inviabilidade'},
@@ -153,24 +167,62 @@ def detalhar(r: dict):
     reavaliar_grade(r)
 
 
+def normalizar_legado(r: dict) -> dict:
+    """Envelope 'execucao_cplex' (antes da escolha de solver) no formato MILP corrente."""
+    if r.get('tipo') != 'execucao_cplex':
+        return r
+    r = dict(r)
+    r.update(tipo='execucao_milp', metodo='milp', solver='cplex',
+             seed_solver=r.pop('seed_cplex'), parametros_solver=r.pop('parametros_cplex'),
+             milp=r.pop('cplex'))
+    return r
+
+
 def grupo(r):
     identidade = deepcopy({k: r[k] for k in (
-        'tipo', 'instancia_sha256', 'entrada', 'parametros_cplex', 'configuracao', 'protocolo')})
-    identidade['parametros_cplex'].pop('seed', None)
+        'tipo', 'solver', 'instancia_sha256', 'entrada', 'parametros_solver', 'configuracao',
+        'protocolo')})
+    identidade['parametros_solver'].pop('seed', None)
     identidade['protocolo'].get('parametros', {}).pop('seed', None)
     identidade['pythonhashseed'] = r.get('pythonhashseed')
     return sha256_bytes(serializar_json(identidade))
 
 
+def metricas_milp(r: dict) -> dict:
+    """Indicadores de comparação entre solvers, todos derivados do registro validado."""
+    m = r['milp']
+    av = r['depois']['avaliacao'] if r['depois'] else {}
+    fo = av.get('objetivo')
+    eventos = m.get('eventos_melhoria') or []
+    melhor = next((e['tempo_s'] for e in eventos
+                   if fo is not None and abs(e['fo_solver'] - fo) <= 1e-6), None)
+    return {'solver': r['solver'], 'status': r['status'],
+            'papel': r.get('protocolo', {}).get('papel', 'referencia'),
+            'motivo_parada': r['orcamento']['motivo_parada'], 'fo': fo,
+            'limite_inferior': m.get('limite_inferior'), 'gap_absoluto': m.get('gap_absoluto'),
+            'gap_relativo': m.get('gap_relativo'),
+            'otimo_comprovado': r['status'] == 'otimo_comprovado',
+            'tempo_solver_s': m.get('tempo_solver_s'),
+            'tempo_primeira_solucao_s': eventos[0]['tempo_s'] if eventos else None,
+            'fo_primeira_solucao': eventos[0]['fo_solver'] if eventos else None,
+            'tempo_melhor_solucao_s': melhor,
+            'melhorias_incumbente': len(eventos)
+            if m.get('capacidades', {}).get('eventos_incumbente', True) else None,
+            'nos_processados': m.get('nos_processados'),
+            'tempo_deterministico': m.get('tempo_deterministico'),
+            'pico_rss_processo_mb': m.get('pico_rss_processo_mb'),
+            'inicio_mip': m.get('inicio_mip'),
+            'fonte_limite_inferior': m.get('fonte_limite_inferior', 'arvore_mip'),
+            'seed_aplicada': m.get('capacidades', {}).get('seed_aplicada', True),
+            'linear_sha256': m.get('diagnostico_formulacao', {}).get('linear_sha256'),
+            **m['tamanho']}
+
+
 def linha_csv(r):
     av = r['depois']['avaliacao'] if r['depois'] else {}
-    return {'instancia': Path(r['instancia']).stem, 'run_id': r['run_id'], 'algoritmo': 'cplex',
-            'grupo_comparavel': grupo(r), 'seed_cplex': r['seed_cplex'],
-            'fo': av.get('objetivo'), 'hard_ok': av.get('hard_ok', False),
-            'status': r['status'], 'limite_inferior': r['cplex']['limite_inferior'],
-            'gap_relativo': r['cplex']['gap_relativo'], 'gap_absoluto': r['cplex']['gap_absoluto'],
-            'pico_rss_processo_mb': r['cplex']['pico_rss_processo_mb'],
-            'nos_processados': r['cplex']['nos_processados'],
-            **r['orcamento'], **r['cplex']['tamanho'],
+    return {'instancia': Path(r['instancia']).stem, 'run_id': r['run_id'], 'algoritmo': 'milp',
+            'grupo_comparavel': grupo(r), 'seed_solver': r['seed_solver'],
+            'hard_ok': av.get('hard_ok', False), **metricas_milp(r),
+            **{k: v for k, v in r['orcamento'].items() if k != 'motivo_parada'},
             **{f'tempo_{k}_s': v for k, v in r['tempos_s'].items()},
             **{f'fo_{k}': v for k, v in av.get('soft_custos', {}).items()}}

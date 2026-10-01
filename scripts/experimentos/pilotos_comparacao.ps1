@@ -8,6 +8,12 @@ param(
     [ValidateRange(1, 86400)]
     [int]$TempoTotalS = 60,
     [int[]]$Sementes = @(101),
+    [int[]]$LimitesTempoS = @(),
+    [int[]]$Parallel = @(1),
+    [switch]$Representativas,
+    [switch]$MaquinaOciosa,
+    [ValidateRange(1, 100000000)]
+    [int]$Horizonte = 740,
     [string[]]$Instancias = @(),
     [string]$Python = ""
 )
@@ -54,6 +60,15 @@ try {
             $argsPiloto += @("--tempo-total-s", "$TempoTotalS", "--sementes")
             $argsPiloto += @($Sementes | ForEach-Object { "$_" })
             if ($Instancias.Count -gt 0) { $argsPiloto += @("--instancias") + $Instancias }
+            if ($LimitesTempoS.Count -gt 0) {
+                $argsPiloto += @("--limites") + @($LimitesTempoS | ForEach-Object { "$_" })
+            }
+            $argsPiloto += @("--parallel") + @($Parallel | ForEach-Object { "$_" })
+            if ($Representativas) { $argsPiloto += "--representativas" }
+            if ($MaquinaOciosa) { $argsPiloto += "--maquina-ociosa" }
+            if ($PSBoundParameters.ContainsKey("Horizonte")) {
+                $argsPiloto += @("--horizonte", "$Horizonte")
+            }
         }
         if ($Etapa -eq "Executar") {
             Write-Host "Diagnóstico descartável. O slot desempenho/atual será substituído ao concluir."

@@ -14,12 +14,18 @@ ETAPAS = {
     "sintonia": "treino",
     "selecao": "validacao",
     "avaliacao_final": "avaliacao_final",
+    "ablacao": "avaliacao_final",
 }
 PARTICOES = ("treino", "validacao", "avaliacao_final", "descritivo")
 
 
 def identidade(valor: object) -> str:
     return sha256_bytes(serializar_json(valor))
+
+
+def assinatura_lock(arquivo: Path) -> str:
+    """Hash LF do lock textual, igual no checkout Windows e no git archive."""
+    return sha256_bytes(arquivo.read_bytes().replace(b"\r\n", b"\n"))
 
 
 def ambiente() -> dict:
@@ -30,9 +36,10 @@ def ambiente() -> dict:
         "processador": platform.processor(),
         "pythonhashseed": os.environ.get("PYTHONHASHSEED"),
         "cpu_logicas": os.cpu_count(),
-        "lock_sha256": sha256_bytes(
-            (Path(__file__).resolve().parents[3] / "requirements-lock.txt").read_bytes()
+        "lock_sha256": assinatura_lock(
+            Path(__file__).resolve().parents[3] / "requirements-lock.txt"
         ),
+        "lock_serializacao": "lf_v1",
     }
 
 
@@ -80,14 +87,29 @@ def validar_particoes(particoes: dict) -> None:
         raise ValueError("Treino vazio")
 
 
-def validar_plano(plano: dict, raiz: Path, *, preservado: bool) -> dict:
+def validar_plano(
+    plano: dict, raiz: Path, *, preservado: bool, conferir_iniciais: bool = True
+) -> dict:
     if plano.get("versao") != 1 or plano.get("problema") not in {"ufes", "itc2007_cbctt"}:
         raise ValueError("Versão ou problema do plano inválido")
     if plano.get("metodo") not in {"alns", "brkga"} or plano.get("etapa") not in ETAPAS:
         raise ValueError("Método ou etapa inválido")
     nome_seguro(plano["nome"])
     validar_particoes(plano["particoes"])
+    if plano["problema"] == "ufes":
+        from .exposicao import TREINO_UFES, protocolo_ufes
+
+        if (raiz / "config/ufes/protocolo.toml").exists():
+            vigente = protocolo_ufes(raiz)
+            if set(plano["particoes"]["treino"]) & set(vigente["avaliacao_final"]):
+                raise ValueError("Teste reservado UFES não pode participar de treino ou piloto")
+        if preservado and set(plano["particoes"]["treino"]) - set(TREINO_UFES):
+            raise ValueError("Campanhas UFES usam somente as quatro instâncias de treino")
     grupo = ETAPAS[plano["etapa"]]
+    if plano["etapa"] == "selecao" and plano.get("escopo_selecao") == "treino":
+        if plano["problema"] != "ufes":
+            raise ValueError("Seleção no treino só pertence ao protocolo UFES")
+        grupo = "treino"
     nomes = plano["instancias"]
     if not nomes or len(nomes) != len(set(nomes)):
         raise ValueError("Declare instâncias únicas para a etapa")
@@ -102,6 +124,8 @@ def validar_plano(plano: dict, raiz: Path, *, preservado: bool) -> dict:
         raise ValueError("Sementes devem ser inteiros positivos únicos")
     if set(sementes) & set(plano.get("sementes_utilizadas", [])):
         raise ValueError("Seleção/avaliação requer sementes reservadas, sem reutilização")
+    if plano["etapa"] in {"selecao", "avaliacao_final", "ablacao"} and len(sementes) < 2:
+        raise ValueError("Seleção e avaliação estocásticas exigem várias sementes")
     if (
         type(plano["parallel"]) is not int
         or plano["parallel"] < 1
@@ -110,11 +134,26 @@ def validar_plano(plano: dict, raiz: Path, *, preservado: bool) -> dict:
         or plano["tempo_total_s"] <= 0
     ):
         raise ValueError("Paralelismo ou orçamento inválido")
-    if plano["etapa"] == "avaliacao_final" and plano["parallel"] != 1:
+    if plano["etapa"] in {"avaliacao_final", "ablacao"} and plano["parallel"] != 1:
         raise ValueError("Comparação temporal final exige execução sequencial")
     if plano["etapa"] != "piloto" and not plano.get("particoes_aprovadas"):
         raise ValueError("Aprovar as partições antes de sintonia, seleção ou avaliação")
     if plano["etapa"] == "sintonia":
+        from .sintonia import arquivo_parametros
+
+        arquivo_parametros(plano)
+        validar_racing(plano)
+        if preservado:
+            from .piloto import conferir_calibracao
+
+            conferir_calibracao(plano)
+        amostra = plano.get("instancias_sintonia", nomes)
+        if amostra != nomes:
+            raise ValueError("Instâncias executadas divergem da amostra declarada do racing")
+        if set(amostra) != set(plano["particoes"]["treino"]):
+            motivo = plano.get("justificativa_amostragem", "")
+            if not isinstance(motivo, str) or len(motivo.strip()) < 20:
+                raise ValueError("Subconjunto do treino exige justificativa prévia de amostragem")
         ss = plano.get("seeds_irace", [])
         if (
             not ss
@@ -136,11 +175,21 @@ def validar_plano(plano: dict, raiz: Path, *, preservado: bool) -> dict:
         raise ValueError("Configurações repetidas: deduplique antes de preparar")
     if plano["etapa"] == "selecao" and not any(c.get("referencia") for c in cfgs):
         raise ValueError("Seleção exige configuração de referência")
-    if plano["etapa"] == "avaliacao_final":
-        if len(cfgs) != 1 or not plano.get("selecao_origem"):
+    if plano["etapa"] in {"avaliacao_final", "ablacao"}:
+        if not plano.get("selecao_origem"):
             raise ValueError("Final exige uma configuração congelada e seleção de origem")
+        if plano["etapa"] == "avaliacao_final" and len(cfgs) != 1:
+            raise ValueError("Final exige uma configuração congelada e seleção de origem")
+        if plano["etapa"] == "ablacao":
+            from .ablacao import conferir_configuracoes
+
+            conferir_configuracoes(plano)
         if not plano.get("dados_aprovados"):
             raise ValueError("Dados finais precisam de aprovação científica explícita")
+        if plano["problema"] == "ufes":
+            from .exposicao import conferir_teste_ufes
+
+            conferir_teste_ufes(plano, raiz)
     if preservado and (
         platform.python_version() != "3.11.9" or os.environ.get("PYTHONHASHSEED") != "0"
     ):
@@ -149,6 +198,9 @@ def validar_plano(plano: dict, raiz: Path, *, preservado: bool) -> dict:
     if plano["problema"] == "ufes":
         relativo = "config/ufes/pesos_soft.toml"
         fontes[relativo] = sha256_bytes((raiz / relativo).read_bytes())
+        relativo = "config/ufes/protocolo.toml"
+        if (raiz / relativo).exists():
+            fontes[relativo] = sha256_bytes((raiz / relativo).read_bytes())
     if plano["etapa"] == "sintonia":
         from .sintonia import arquivo_parametros
 
@@ -183,15 +235,22 @@ def validar_plano(plano: dict, raiz: Path, *, preservado: bool) -> dict:
     for nome in nomes:
         entry = plano["entradas"][nome]
         precisa_inicial = plano["metodo"] == "alns" or plano["problema"] == "ufes"
-        if precisa_inicial:
+        if precisa_inicial and conferir_iniciais:
             campo = "manifesto" if plano["problema"] == "itc2007_cbctt" else "inicial"
             arq = caminho(raiz, entry[campo])
             fontes[entry[campo]] = sha256_bytes(arq.read_bytes())
             if type(entry.get("seed_construcao")) is not int:
                 raise ValueError("Declare a semente de construção separadamente")
-        if plano["etapa"] == "avaliacao_final" and plano["metodo"] == "alns":
+        if conferir_iniciais and plano["etapa"] in {"avaliacao_final", "ablacao"}:
             if entry.get("maquina_construcao") != platform.node():
                 raise ValueError("Tempo total final exige construção medida nesta máquina")
+            if plano["metodo"] == "alns":
+                from .iniciais import conferir_medicao
+
+                relativo = entry.get("medicao_construcao", "")
+                arq = caminho(raiz, relativo)
+                conferir_medicao(plano, nome, raiz)
+                fontes[relativo] = sha256_bytes(arq.read_bytes())
     return fontes
 
 
@@ -211,10 +270,16 @@ def tarefas(plano: dict) -> list[dict]:
             for i, seed in enumerate(plano["seeds_irace"], 1)
         ]
     saida = []
+    bloco = 0
     for s in plano["sementes"]:
         for nome in plano["instancias"]:
             ids = [c["id"] for c in plano["configuracoes"]]
-            random.Random(f'{plano["nome"]}:{s}:{nome}').shuffle(ids)
+            if plano["etapa"] == "ablacao":
+                inicio = bloco % len(ids)
+                ids = ids[inicio:] + ids[:inicio]
+            else:
+                random.Random(f'{plano["nome"]}:{s}:{nome}').shuffle(ids)
+            bloco += 1
             for cfg in ids:
                 saida.append(
                     {
@@ -231,7 +296,7 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
     """Não aceitar alteração silenciosa da configuração entre seleção e avaliação."""
     import json
 
-    if plano["etapa"] not in {"selecao", "avaliacao_final"}:
+    if plano["etapa"] not in {"selecao", "avaliacao_final", "ablacao"}:
         return
     campo = "sintonia_origem" if plano["etapa"] == "selecao" else "selecao_origem"
     if campo not in plano:
@@ -257,6 +322,13 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
         "tempo_total_s",
         "horizonte_resfriamento_iteracoes",
         "equivalencias_declaradas",
+        "aprovacoes_ufes",
+        "escopo_selecao",
+        "espaco_parametros",
+        "instancias_sintonia",
+        "justificativa_amostragem",
+        "calibracao_temporal",
+        "racing",
     ):
         if plano.get(k) != anterior.get(k):
             raise ValueError(f"Protocolo alterado após a sintonia/seleção: {k}")
@@ -275,6 +347,10 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
         esperadas = [
             c for c in anterior["configuracoes"] if c["id"] == resumo["vencedor_sem_empate"]
         ]
+        if plano["etapa"] == "ablacao":
+            from .ablacao import controles
+
+            esperadas = controles(esperadas[0])
         usadas = anterior.get("sementes_utilizadas", []) + anterior["sementes"]
     atuais = {identidade(parametros_canonicos(plano, c)) for c in plano["configuracoes"]}
     esperados = {identidade(parametros_canonicos(plano, c)) for c in esperadas}
@@ -282,3 +358,24 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
         raise ValueError("Configurações diferem das selecionadas na etapa anterior")
     if not set(usadas) <= set(plano.get("sementes_utilizadas", [])):
         raise ValueError("Histórico de sementes não pode ser reduzido")
+
+
+def validar_racing(plano: dict) -> None:
+    r = plano.get("racing", {})
+    nomes = {"firstTest", "blockSize", "eachTest", "mu", "confidence", "elitist",
+             "postselection", "testType"}
+    if set(r) != nomes:
+        raise ValueError("Declare os oito parâmetros efetivos do racing")
+    if any(type(r[k]) is not int or r[k] < 1
+           for k in ("firstTest", "blockSize", "eachTest", "mu")):
+        raise ValueError("Calendário do racing e mu devem ser inteiros positivos")
+    if r["firstTest"] % r["eachTest"]:
+        raise ValueError("firstTest deve ser múltiplo de eachTest")
+    if (type(r["confidence"]) not in {int, float}
+            or not 0 < r["confidence"] < 1
+            or type(r["elitist"]) is not bool or type(r["postselection"]) is not bool):
+        raise ValueError("Confiança e flags do racing inválidos")
+    if r["postselection"] or r["testType"] != "friedman":
+        raise ValueError("Protocolo temporal usa Friedman e postselection desligado")
+    if r["blockSize"] > 1 and len(plano["instancias"]) % r["blockSize"]:
+        raise ValueError("blockSize exige blocos completos na lista de treino")

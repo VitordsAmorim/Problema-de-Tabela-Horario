@@ -30,6 +30,17 @@ def main() -> int:
     s = subs.add_parser("comparar")
     s.add_argument("pastas", type=Path, nargs="+")
     s.add_argument("--saida", type=Path, required=True)
+    s = subs.add_parser("ablacao")
+    s.add_argument("arquivo", type=Path)
+    s.add_argument("--nome", required=True)
+    s.add_argument("--sementes", type=int, nargs="+", required=True)
+    s.add_argument("--saida", type=Path, required=True)
+    s = subs.add_parser("executar-comparacao")
+    s.add_argument("pastas", type=Path, nargs="+")
+    s = subs.add_parser("iniciais")
+    s.add_argument("arquivo", type=Path)
+    s.add_argument("--pasta", type=Path, required=True)
+    s.add_argument("--saida", type=Path, required=True)
     s = subs.add_parser("referencias")
     s.add_argument("resumo", type=Path)
     s.add_argument("referencias", type=Path)
@@ -39,14 +50,19 @@ def main() -> int:
     s = subs.add_parser("modelo")
     s.add_argument("--problema", choices=["ufes", "itc2007_cbctt"], required=True)
     s.add_argument("--metodo", choices=["alns", "brkga"], required=True)
+    s.add_argument("--espaco-parametros", choices=["padrao", "alns_ufes_selecao"],
+                   default="padrao")
     s.add_argument("--saida", type=Path, required=True)
     args = ap.parse_args()
     raiz = raiz_dados()
-    if args.comando in {"preparar", "executar", "irace", "worker"}:
+    if args.comando in {"preparar", "iniciais", "executar", "irace", "worker", "executar-comparacao"}:
         import sys
 
         codigo = (
-            None if args.comando == "preparar" else ler(args.arquivo / "manifesto.json")["codigo"]
+            None if args.comando in {"preparar", "iniciais"} else ler(
+                (args.pastas[0] if args.comando == "executar-comparacao" else args.arquivo)
+                / "manifesto.json"
+            )["codigo"]
         )
         retorno = relancar(
             Path(__file__).resolve().parents[3],
@@ -69,6 +85,19 @@ def main() -> int:
             print("Plano válido. Nenhum algoritmo foi executado.")
     elif args.comando == "executar":
         print(json.dumps(executar_plano(args.arquivo), ensure_ascii=False, indent=2))
+    elif args.comando == "executar-comparacao":
+        from .execucao_pareada import executar_comparacao
+
+        executar_comparacao(args.pastas)
+    elif args.comando == "iniciais":
+        from .iniciais import preparar_iniciais
+
+        preparar_iniciais(ler(args.arquivo), args.pasta, args.saida)
+        print(args.saida)
+    elif args.comando == "ablacao":
+        from .ablacao import plano_ablacao
+
+        gravar(args.saida, plano_ablacao(ler(args.arquivo), args.nome, args.sementes))
     elif args.comando == "worker":
         worker(args.arquivo, args.tarefa)
     elif args.comando == "status":
@@ -136,7 +165,12 @@ def main() -> int:
 
         if args.saida.exists():
             raise FileExistsError("O modelo não sobrescreve um plano existente")
-        gravar(args.saida, modelo(args.problema, args.metodo))
+        from .sintonia import arquivo_parametros
+
+        p = modelo(args.problema, args.metodo)
+        p["espaco_parametros"] = args.espaco_parametros
+        arquivo_parametros(p)
+        gravar(args.saida, p)
         print("Rascunho criado: preencher orçamento, iniciais e aprovação das partições.")
     return 0
 

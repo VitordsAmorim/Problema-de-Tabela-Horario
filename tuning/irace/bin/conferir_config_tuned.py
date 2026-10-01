@@ -1,47 +1,5 @@
 #!/usr/bin/env python3
-"""
-tuning/irace/bin/conferir_config_tuned.py
-=========================================
-
-Confere o TOML gerado pelo `aplicar_config.py` contra o `irace.stdout.log` da
-propria campanha, valor por valor.
-
-POR QUE ISTO EXISTE
--------------------
-O caminho da configuracao vencedora ate o TOML tem tres saltos:
-
-    irace.Rdata  --extrair_melhor.R-->  melhores_configuracoes.csv
-                 --aplicar_config.py->  experimento_tuned_<solver>.toml
-
-Cada salto tem indice de elite (`--linha`), nome de coluna e formatacao de
-numero. Um indice trocado produz um TOML sintaticamente perfeito com a
-configuracao ERRADA, e nada acusa: o solver roda, os numeros saem, e o resultado
-de dezenas de horas de campanha fica atribuido a parametros que nao venceram.
-
-Este script confere contra o `irace.stdout.log`, que **nao passa por nenhum dos
-tres saltos**: e a saida direta do irace. Se o log e o TOML concordam, a cadeia
-inteira esta certa; se discordam, o script diz em qual parametro.
-
-O QUE E CONFERIDO
------------------
-1. Os valores da melhor configuracao, contra o bloco
-   "Best configurations as commandlines" do log.
-2. O `iters` do TOML contra o `iters` do `manifesto.txt` da campanha, porque os
-   parametros de trajetoria foram sintonizados PARA UM HORIZONTE (decisao D9) e
-   aplicar noutro nao tem garantia.
-3. Se alguma instancia de `[execucao].instancias` aparece no `train.txt`, que
-   seria avaliar no treino. O `aplicar_config.py` ja checa isso; aqui a checagem
-   e repetida de proposito, porque e o tipo de erro que nao deve depender de um
-   unico guarda.
-
-O log do irace no Windows sai em UTF-16 com BOM. O script detecta a codificacao
-em vez de supor UTF-8.
-
-USO
-    python tuning/irace/bin/conferir_config_tuned.py \
-        --toml config/ufes/experimento_tuned_alns_proposto.toml \
-        --log  outputs/tuning/irace/alns_proposto/20260904_201625/irace.stdout.log
-"""
+"""Confere configuração aplicada, domínios e horizonte de avaliação."""
 
 from __future__ import annotations
 
@@ -132,7 +90,7 @@ def instancias_de(caminho: Path) -> List[str]:
 
 
 def main(argv: List[str]) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[4])
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--toml", required=True, help="TOML gerado pelo aplicar_config.py")
     ap.add_argument("--log", required=True, help="irace.stdout.log da campanha")
     ap.add_argument("--solver", default="alns_proposto")

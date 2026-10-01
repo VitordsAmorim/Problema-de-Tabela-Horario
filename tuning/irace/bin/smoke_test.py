@@ -271,7 +271,7 @@ def escolher_runner(modo: str, tempo_max_s: float, iters: int) -> tuple:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[3])
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--cenario", default="smoke_toy")
     ap.add_argument("-n", "--n-configs", type=int, default=3)
     ap.add_argument("--instancia", default="data/instances/ufes/toy_UFES.ctt")

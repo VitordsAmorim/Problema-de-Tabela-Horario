@@ -1,0 +1,73 @@
+# Aprovações valem somente para os hashes abaixo.
+treino = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
+avaliacao_final = ["ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"]
+
+[aprovacao]
+confirmacao_institucional = "Autor confirma as seis entradas; revisará antes do teste se necessário."
+auditoria_outras_maquinas = "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas."
+
+[instancias.ALG_20261]
+arquivo = "data/instances/ufes/ALG_20261.txt"
+sha256 = "10a963d04e50a563a420b7dbd55f6caded0c1c6768c01131add26b86b2966a7a"
+
+[instancias.ALG_20262]
+arquivo = "data/instances/ufes/ALG_20262.txt"
+sha256 = "ffc11bffc23f2084b5eac3954eb49478acf5a9180946c6fbbe9ecb9b361f7733"
+
+[instancias.VIX_20251]
+arquivo = "data/instances/ufes/VIX_20251.txt"
+sha256 = "f2c28e23d46c0e1679ca98c0149140a089b4495a648a015e49cd94861be33b4a"
+
+[instancias.VIX_20252]
+arquivo = "data/instances/ufes/VIX_20252.txt"
+sha256 = "2f6903ed81cc7b326dbdc4d1c5987e4464bf06fb07be4f03e134fada36744893"
+
+[instancias.VIX_20261]
+arquivo = "data/instances/ufes/VIX_20261.txt"
+sha256 = "6df4b7ae3949cce58d621013a625b07686bb6f4e73eade96219938f1e0ee6fdd"
+
+[instancias.VIX_20262]
+arquivo = "data/instances/ufes/VIX_20262.txt"
+sha256 = "4843bf89c296aa1b58bfca86f48a340c3ed627c74b1c32901026be1222c9d1fa"
+
+[[exposicoes]]
+arquivo = "outputs/ufes/brkga/campanhas/brkga_20260922_ALG_20261/manifesto.json"
+sha256 = "ebca71f1667157bf1b11172380d43f926841972b69b6f628bdd3ecd247c5d094"
+instancias = ["ALG_20261"]
+justificativa = "Verificação sem influência nas escolhas, conforme declaração do autor."
+
+[[exposicoes]]
+arquivo = "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json"
+sha256 = "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7"
+instancias = ["ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"]
+justificativa = "Verificação sem influência nas escolhas, conforme declaração do autor."
+
+[[exposicoes]]
+arquivo = "outputs/ufes/brkga/campanhas/brkga_20260922_ALG_20262/manifesto.json"
+sha256 = "873154d2b89afc9d4af186be3ee8f9572d71a97bc4d8e14efb7853423513b363"
+instancias = ["ALG_20262"]
+justificativa = "Verificação sem influência nas escolhas, conforme declaração do autor."
+
+[[exposicoes]]
+arquivo = "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20251/manifesto.json"
+sha256 = "49a500a39a0ae15f8a82e871a66d5e83202831a74a894b07cfe04a16d6cfae74"
+instancias = ["VIX_20251"]
+justificativa = "Verificação sem influência nas escolhas, conforme declaração do autor."
+
+[[exposicoes]]
+arquivo = "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20252/manifesto.json"
+sha256 = "5dcc642c43771d97517ef661346eb33cd3481e864491b06e59599c2f637e3dae"
+instancias = ["VIX_20252"]
+justificativa = "Verificação sem influência nas escolhas, conforme declaração do autor."
+
+[[exposicoes]]
+arquivo = "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20261/manifesto.json"
+sha256 = "0ad85cbe0fa188eb6cbd3f96c97032dd76c20846bcfa822c36b8b8c920024470"
+instancias = ["VIX_20261"]
+justificativa = "Verificação sem influência nas escolhas, conforme declaração do autor."
+
+[[exposicoes]]
+arquivo = "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20262/manifesto.json"
+sha256 = "e4dc6411327eb07a4055132cf1ab927da82cfb5eae531efbee1ee3b696073206"
+instancias = ["VIX_20262"]
+justificativa = "Verificação sem influência nas escolhas, conforme declaração do autor."

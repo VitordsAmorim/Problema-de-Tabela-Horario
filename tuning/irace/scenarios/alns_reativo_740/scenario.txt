@@ -1,4 +1,4 @@
-# Novo cenario; alns_proposto preserva o espaco historico de nove parametros.
+# Parâmetros e protocolo: docs/espaco_de_busca.md e docs/EXPERIMENTOS.md.
 parameterFile = "tuning/irace/scenarios/alns_reativo_740/parameters.txt"
 configurationsFile = "tuning/irace/scenarios/alns_reativo_740/default.txt"
 targetRunner = "tuning/irace/target-runner"
@@ -6,7 +6,6 @@ execDir = "outputs/ufes/alns/irace/alns_reativo_740"
 logFile = "irace.Rdata"
 trainInstancesDir = ""
 trainInstancesFile = "tuning/irace/instances/train.txt"
-# Teste reservado para depois da selecao no treino. Nenhum teste automatico.
 testNbElites = 0
 testIterationElites = 0
 targetRunnerRetries = 2

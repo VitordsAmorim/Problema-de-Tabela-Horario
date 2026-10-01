@@ -1,26 +1,10 @@
-% =========================================================
-% Modelo para Dissertação de Mestrado (em Português)
-% Prof. Vítor E. Silva Souza - NEMO/UFES :: DI/UFES :: PPGI/UFES
-%
-% Baseado em abtex2-modelo-trabalho-academico.tex, v-1.9.2 laurocesar
-% Copyright 2012-2014 by abnTeX2 group at http://abntex2.googlecode.com/ 
-%
-% This work may be distributed and/or modified under the conditions of the LaTeX 
-% Project Public License, either version 1.3 of this license or (at your option) 
-% any later version. The latest version of this license is in
-% http://www.latex-project.org/lppl.txt.
-%
-% IMPORTANTE:
-% Instruções encontram-se espalhadas pelo documento. Para facilitar sua leitura,
-% tais instruções são precedidas por (*) -- utilize a função localizar do seu
-% editor para passar por todas elas.
-% =========================================================
-
-% Usa o estilo abntex2, configurando detalhes de formatação e hifenização.
+% Modelo de Vítor E. Silva Souza (NEMO/UFES), baseado no abnTeX2.
+% Copyright 2012-2014 abnTeX2 group. Distribuição/modificação sob LPPL 1.3 ou posterior:
+% https://www.latex-project.org/lppl.txt
 \documentclass[
 	12pt,				% Tamanho da fonte.
 	openright,			% Capítulos começam em página ímpar (insere página vazia caso preciso).
-	oneside,			% Para impressão em verso e anverso. Oposto a oneside.
+	oneside,			% Impressão em uma face.
 	a4paper,			% Tamanho do papel.
 	english,			% Idioma adicional para hifenização.
 	french,				% Idioma adicional para hifenização.
@@ -28,45 +12,28 @@
 	brazil				% O último idioma é o principal do documento.
 	]{abntex2}
 
-
-
-%%% Importação de pacotes. %%%
-
-% Conserta o erro "No room for a new \count"
 \usepackage{etex}
-%\reserveinserts{28}
 
-% Usa a fonte Latin Modern.
 \usepackage{lmodern}
 
-% Seleção de códigos de fonte.
 \usepackage[T1]{fontenc}
 
-% Codificação do documento em Unicode.
 \usepackage[utf8]{inputenc}
 
-% Usado pela ficha catalográfica.
 \usepackage{lastpage}
 
-% Indenta o primeiro parágrafo de cada seção.
 \usepackage{indentfirst}
 
-% Controle das cores.
 \usepackage[usenames,dvipsnames]{xcolor}
 
-% Inclusão de gráficos.
 \usepackage{graphicx}
 
-% Tabularx package: for better control of table layout.
 \usepackage{tabularx}
 
-% Inclusão de páginas em PDF diretamente no documento (para uso nos apêndices).
 \usepackage{pdfpages}
 
-% Para melhorias de justificação.
 \usepackage{microtype}
 
-% Citações padrão ABNT.
 \usepackage[brazilian,hyperpageref]{backref}
 \usepackage[alf]{abntex2cite}	
 \renewcommand{\backrefpagesname}{Citado na(s) página(s):~}		% Usado sem a opção hyperpageref de backref.
@@ -80,42 +47,28 @@
 		Citado #1 vezes nas páginas #2.
 	\fi}
 
-% \rm is deprecated and should not be used in a LaTeX2e document
-% http://tex.stackexchange.com/questions/151897/always-textrm-never-rm-a-counterexample
 \renewcommand{\rm}{\textrm}
 
-% Pacotes não incluídos no template abntex2. 
-% Podem ser comentados caso não queira utilizá-los.
-
-% Inclusão de símbolos não padrão.
 \usepackage{amssymb}
 \usepackage{eurosym}
 
-% Para utilizar \eqref para referenciar equações.
 \usepackage{amsmath}
 
-% Permite mostrar figuras muito largas em modo paisagem com \begin{sidewaysfigure} ao invés de \begin{figure}.
 \usepackage{rotating}
 
-% Permite customizar listas enumeradas/com marcadores.
 \usepackage{enumitem}
 
-% Permite inserir hiperlinks com \url{}.
 \usepackage{bigfoot}
 \usepackage{hyperref}
 
-% Permite usar o comando \hl{} para evidenciar texto com fundo amarelo. Útil para chamar atenção a itens a fazer.
 \usepackage{soulutf8}
 
-% Permite inserir espaço em branco condicional (incluído no texto final só se necessário) em macros.
 \usepackage{xspace}
 
-% Colorinlistoftodos package: to insert colored comments so authors can collaborate on the content.
 \usepackage[colorinlistoftodos, textwidth=20mm, textsize=footnotesize]{todonotes}
 \newcommand{\aluno}[1]{\todo[author=\textbf{Aluno},color=green!30,caption={},inline]{#1}}
 \newcommand{\professor}[1]{\todo[author=\textbf{Professor},color=red!30,caption={},inline]{#1}}
 
-% Permite incluir listagens de código com o comando \lstinputlisting{}.
 \usepackage{listings}
 \usepackage{caption}
 \DeclareCaptionFont{white}{\color{white}}
@@ -164,11 +117,6 @@
     {Í}{{\~{Í}}}1
 }
 
-
-
-%%% Definição de variáveis. %%%
-
-% (*) Substituir os textos abaixo com as informações apropriadas.
 \titulo{Heurísticas Construtivas e Busca Adaptativa por Grande Vizinhança
         para o Problema de Tabela-Horário Universitária}
 \autor{Vitor Dos Santos Amorim}
@@ -184,28 +132,14 @@
   Programa de Pós-Graduação em Informática}
 \tipotrabalho{Dissertação de Mestrado}
 
-% Preâmbulo (tipo do trabalho, objetivo, nome da instituição, área de concentração, etc.).
-% (*) Verificar se está correto (ex.: substituir por Engenharia de Computação se for o caso).
 \preambulo{Dissertação de Mestrado apresentada ao Programa de Pós-Graduação em Informática da Universidade Federal do Espírito Santo, como requisito parcial para obtenção do Grau de Mestre em Informática.}
 
-% Macros específicas do trabalho.
-% (*) Inclua aqui termos que são utilizados muitas vezes e que demandam formatação especial.
-% Os exemplos abaixo incluem i* (substituindo o asterisco por uma estrela) e Java com TM em superscript.
-% Use sempre \xspace para que o LaTeX inclua espaço em branco após a macro somente quando necessário.
 \newcommand{\istar}{\textit{i}$^\star$\xspace}
 \newcommand{\java}{Java\texttrademark\xspace}
 \newcommand{\latex}{\LaTeX\xspace}
 
-
-
-
-%%% Configurações finais de aparência. %%%
-
-% Altera o aspecto da cor azul.
 \definecolor{blue}{RGB}{41,5,195}
 
-% Informações do PDF. Citações autor-data são links para a entrada bibliográfica;
-% abntex2cite e hyperref criam os destinos individuais (cite.<chave>).
 \makeatletter
 \hypersetup{
 	pdftitle={\@title}, 
@@ -223,21 +157,13 @@
 }
 \makeatother
 
-% Espaçamentos entre linhas e parágrafos.
 \setlength{\parindent}{1.3cm}
 \setlength{\parskip}{0.2cm}
 
-
-
-%%% Páginas iniciais do documento: capa, folha de rosto, ficha, resumo, tabelas, etc. %%%
-
-% Compila o índice.
 \makeindex
 
-% Inicia o documento.
 \begin{document}
 
-% Brasão da instituição.
 \begin{figure}
 	\centering
 	\includegraphics[width=.20\textwidth]{figuras/brasao.jpg} 
@@ -256,26 +182,12 @@
 	\large{\textbf{\textsf{  }}}
 \end{center}
 
-% Retira espaço extra obsoleto entre as frases.
 \frenchspacing
 
-% Capa do trabalho.
 \imprimircapa
 
-% Folha de rosto (o * indica que haverá a ficha bibliográfica).
 \imprimirfolhaderosto*
 
-
-% Ficha catalográfica.
-% (*) Escolher entre as versões de ficha catalográfica abaixo (comente aquela que não quiser usar).
-
-% Versão 1: caso a biblioteca da sua universidade lhe forneça um PDF (adequar o nome do arquivo).
-% \begin{fichacatalografica}
-%     \includepdf{include-fichacatalografica.pdf}
-% \end{fichacatalografica}
-
-% Versão 2: caso você tenha que inserir sua própria ficha catalográfica.
-% (*) Neste caso, preencher palavras-chave e adicione co-orientador (se houver).
 \begin{fichacatalografica}
 	\vspace*{\fill}
 	\hrule
@@ -312,20 +224,6 @@
 \end{fichacatalografica}
 \clearpage
 
-
-% Folha de aprovação.
-% (*) Escolher entre as versões de ficha catalográfica abaixo (comente aquela que não quiser usar).
-
-% Versão 1: cópia digitalizada da folha de aprovação assinada pela banca.
-% \includepdf{include-folhadeaprovacao.pdf}
-
-% Versão 2: folha de aprovação em branco.
-% (*) Ajustar a data e os nomes dos participantes da banca.
-% Folha de aprovação do modelo arquivada. A versão oficial será inserida após a defesa.
-
-
-% Dedicatória.
-% (*) Escrever dedicatória ou remover/comentar seção.
 \begin{dedicatoria}
    \vspace*{\fill}
    \centering
@@ -349,19 +247,6 @@
    \vspace*{\fill}
 \end{dedicatoria}
 
-
-% Agradecimentos.
-% (*) Escrever agradecimentos ou remover/comentar seção.
-% Bloco de exemplo preservado em legacy/documentos_antes_20260908.
-
-
-% Epígrafe.
-% (*) Escrever epígrafe ou remover/comentar seção.
-% Bloco de exemplo preservado em legacy/documentos_antes_20260908.
-
-
-% Resumo em português.
-% (*) Escrever resumo e palavras-chave.
 \setlength{\absparsep}{18pt}
 \begin{resumo}
 Esta dissertação apresenta uma implementação de ALNS com seleção reativa para
@@ -370,18 +255,15 @@ comparação de quatro construtivos e minimiza seis penalidades, preservando uma
 incumbente factível mesmo quando explora estados parciais. A leitura valida as
 entradas, a verificação final independe dos índices da busca e o custo incremental
 de inserção é confrontado com o avaliador completo. O estudo considera quatro
-instâncias reais, sementes fixas e três orçamentos, com fontes e dependências
-identificadas. Os resultados são apresentados por instância e permanecem
-condicionados aos dados e à configuração avaliados. Não se reivindica ótimo,
+instâncias reais no treino, com sementes, revisão Git e dependências
+identificadas. A seleção por iterações está concluída; sintonia temporal,
+avaliação independente e ablação ainda são necessárias. Não se reivindica ótimo,
 validação institucional dos dados ou superioridade de cada operador isolado.
 
 \textbf{Palavras-chave}: tabela-horário universitária. ALNS. seleção reativa.
 reprodutibilidade.
 \end{resumo}
 
-
-% Resumo em inglês.
-% (*) Escrever resumo e palavras-chave.
 \begin{resumo}[Abstract]
 \begin{otherlanguage*}{english}
 This dissertation presents a reactive ALNS implementation for university course
@@ -389,29 +271,24 @@ timetabling at UFES. The method reuses a saved solution selected from four
 constructive heuristics and minimizes six soft penalties while preserving a
 feasible incumbent during exploration of partial schedules. Input validation and
 independent final checking support the experimental workflow. Incremental insertion
-costs are compared with full evaluation. Four real instances, fixed random seeds
-and three iteration budgets are studied with identifiable source snapshots and
-dependencies. Results are reported per instance and remain conditional on the
-available data and configuration. They do not establish optimality, institutional
+costs are compared with full evaluation. Tuning uses four real instances with
+recorded seeds, Git revision and dependencies. Selection by iteration budget is complete;
+time-based tuning, independent evaluation and ablation remain necessary.
+These records do not establish optimality, institutional
 data validity or the individual contribution of each operator.
 
 \textbf{Keywords}: university timetabling. ALNS. reactive selection. reproducibility.
 \end{otherlanguage*}
 \end{resumo}
 
-
-% Insere lista de ilustrações.
 \pdfbookmark[0]{\listfigurename}{lof}
 \listoffigures*
 \cleardoublepage
 
-% Insere lista de tabelas.
 \pdfbookmark[0]{\listtablename}{lot}
 \listoftables*
 \cleardoublepage
 
-% Lista de abreviaturas e siglas.
-% (*) Preencher com as siglas usadas ao longo do texto e seus significados.
 \begin{siglas}
   \item[ALNS] Adaptive Large Neighborhood Search
   \item[FO] Função objetivo
@@ -419,49 +296,25 @@ data validity or the individual contribution of each operator.
   \item[UFES] Universidade Federal do Espírito Santo
 \end{siglas}
 
-% Insere o sumário.
 \pdfbookmark[0]{\contentsname}{toc}
 \tableofcontents*
 \cleardoublepage
 
-
-
-%%% Início da parte de conteúdo do documento. %%%
-
-% Marca o início dos elementos textuais.
 \textual
 
-% Inclusão dos capítulos.
-% (*) Para facilitar a organização, os capítulos foram divididos em arquivo separados e colocados dentro da
-% pasta capitulos. Caso o aluno prefira trabalhar com um só arquivo, basta substituir os comandos \include 
-% pelos conteúdos dos arquivos que estão sendo incluídos, excluindo a pasta capitulos em seguida.
 \include{capitulos/ch1-introducao}
 \include{capitulos/ch2-literatura}
 \include{capitulos/ch3-proposta}
 \include{capitulos/ch4-avaliacao}
 \include{capitulos/ch5-conclusoes}
 
-
-
-%%% Páginas finais do documento: bibliografia e anexos. %%%
-
-% Finaliza a parte no bookmark do PDF para que se inicie o bookmark na raiz e adiciona espaço de parte no sumário.
 \phantompart
 
-% Marca o início dos elementos pós-textuais.
 \postextual
 
-% Referências bibliográficas
 \bibliography{bibliografia}
 
-
-% Apêndices.
-% Bloco de exemplo preservado em legacy/documentos_antes_20260908.
-
-
-% Índice remissivo.
 \phantompart
 \printindex
 
-% Fim do documento.
 \end{document}

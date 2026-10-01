@@ -21,11 +21,11 @@ persistir uma solução inicial; avaliar as seis penalidades da formulação;
 aplicar destruição e reparo com aceitação probabilística; e medir a melhoria
 por componente, sob sementes e orçamentos explicitamente registrados.
 
-O método de produção é exclusivamente o ALNS reativo. As implementações de Busca
-Tabu, busca local independente, ruin-and-recreate e ALNS-SBPO foram arquivadas.
-Não integram os resultados deste trabalho. A investigação do portfólio por
-ablação, a alteração da política de aulas fixas e a revisão de pesos e dados
-institucionais permanecem fora da etapa experimental aqui apresentada.
+O método proposto é o ALNS reativo. BRKGA fornece uma comparação heurística;
+uma formulação MILP, resolvida por CPLEX ou HiGHS, fornece limites e soluções
+de referência. O ITC-2007 é tratado como problema independente, com suas regras
+e partições próprias. A ablação da seleção reativa e a avaliação final
+independente ainda precisam ser realizadas.
 
 \section{Método de desenvolvimento e avaliação}
 A implementação utiliza Python e separa leitura e validação, expansão de aulas,
@@ -39,8 +39,10 @@ movimentos, conservação dos índices, preservação da incumbente e igualdade
 entre avaliação incremental e completa. A linha de base utiliza quatro
 instâncias reais e uma instância sintética de controle. O estudo de orçamento
 varia somente o número de iterações, mantendo os demais parâmetros, as iniciais
-e as sementes. As instâncias de 2023/2 constituem treino; as de 2024/1 são
-reservadas para avaliação descritiva de transferência temporal.
+e as sementes. ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241 constituem
+treino. ALG\_20261, ALG\_20262, VIX\_20251, VIX\_20252, VIX\_20261 e
+VIX\_20262 compõem o teste reservado, com aprovação do autor por hash e
+declaração de ausência de influência das verificações anteriores nas escolhas.
 
 \section{Organização}
 O Capítulo~\ref{sec-literatura} apresenta os conceitos que fundamentam o método.

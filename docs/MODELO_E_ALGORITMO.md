@@ -7,28 +7,11 @@ e os parâmetros da sintonia em [espaco_de_busca.md](espaco_de_busca.md).
 
 ## Arquitetura
 
-| Etapa | Fonte principal | Responsabilidade |
-|---|---|---|
-| Entrada | `timetable/cli.py`, `config/ufes/experimento.toml` | Selecionar problema, método, etapa, parâmetros e destino |
-| Leitura | `problems/ufes/{parsing,models,expansion,domain}/` | Validar instância, expandir aulas e domínios |
-| Contexto | `problems/ufes/contexto.py` | Montar problema, aulas, cache e avaliador canônicos |
-| Construção | `solver/construtivos/ufes/`, `experiments/construcao.py` | Comparar quatro métodos e salvar a inicial |
-| Carregamento | `experiments/artefatos.py`, `experiments/iniciais.py` | Conferir compatibilidade e manifesto da inicial |
-| Configuração ALNS | `solver/alns/ufes/parametros.py`, `solver/base.py` | Agrupar parâmetros tipados e adaptar os dicionários externos |
-| Preparação ALNS | `solver/alns/ufes/preparacao.py`, `estado.py` no mesmo diretório | Preparar portfólio, avaliação inicial, orçamento e estado da execução |
-| Busca | `solver/alns/ufes/algoritmo.py`, `solver/alns/selecao/` | Coordenar destruição, reparação, aceitação e temperatura |
-| Operadores UFES | `solver/alns/ufes/catalogo.py`, `destrutivos.py`, `reparacao.py` e `reparos/` no mesmo diretório | Catálogo e aplicação dos operadores |
-| Acompanhamento ALNS | `solver/alns/ufes/acompanhamento.py`, `resultado.py` no mesmo diretório | Registrar checkpoints, restaurar a incumbente e montar o resultado |
-| Mecanismos comuns | `solver/alns/mecanismos.py` | Seleção, aceitação SA, resfriamento, orçamento e captura da incumbente |
-| Validação | `problems/ufes/{constraints,evaluation,solution}/` | Restrições, penalidades e integridade da solução |
-| Referência institucional | `problems/ufes/referencia_institucional.py` | Avaliar e comparar a grade projetada |
-| Registro | `experiments/runner.py`, `utils/config_snapshot.py` | Coleção de resultados, orçamento e procedência |
-| Derivados | `experiments/reexportacao.py`, `visualization/resultado_excel.py` | Excel/CSV a partir do registro |
-
-Os diretórios são relativos a `timetable/`. R/irace só é necessário para a sintonia.
-Não há interface Streamlit no fluxo de produção. `core/` contém caminhos e o envelope de
-resultado, sem regras do problema. `experiments/pipeline.py` é entrada de compatibilidade.
-Os operadores ficam em cada problema; só os mecanismos de `mecanismos.py` são compartilhados.
+`problems/ufes/` define entrada, domínios, restrições, FO e solução;
+`solver/construtivos/ufes/` constrói; `solver/alns/ufes/` busca;
+`solver/alns/selecao/` escolhe operadores. `mecanismos.py` compartilha SA,
+resfriamento e orçamento, sem regras de domínio. `experiments/` valida iniciais,
+executa e registra; `visualization/` exporta sob demanda.
 
 ## Representação e admissibilidade
 
@@ -101,7 +84,7 @@ O pipeline executa quatro métodos com geradores reiniciados na semente de const
 
 MRV prioriza a aula com menos opções viáveis no estado corrente. A elite tem
 $\max(1,\lfloor\alpha n\rfloor)$ candidatos; `--elite` controla $\alpha$. Não é um limiar
-entre custos mínimo e máximo. O nome `fo_gulosa_cpp` é histórico: a implementação é Python.
+entre custos mínimo e máximo. `fo_gulosa_cpp` é implementado em Python.
 
 Quando não há candidato, a explosão tenta deslocar uma cadeia de bloqueadores e invalida os
 candidatos calculados antes. Falha heurística não prova inviabilidade da instância.
@@ -115,40 +98,8 @@ contornar falhas.
 
 ## ALNS
 
-### Interface e organização interna
-
-A chamada interna é `alns_search(sol, contexto, *, parametros, rng, progresso,
-operator_metrics)`. `ParametrosALNS` agrupa orçamento, destruição, reparo, seleção,
-temperatura, penalidade, reaquecimento e avaliação em configurações imutáveis.
-Os campos de recompensas R&P ficam em `compatibilidade`: são registrados, mas não
-governam a seleção reativa, e a produção recusa outros modos de seleção.
-
-CLI, TOMLs, irace e registros mantêm as mesmas chaves e valores planos. A conversão
-ocorre em `solver/base.py`, que rejeita chaves desconhecidas. Chamada Python direta:
-
-```python
-import random
-from timetable.solver.alns.ufes.algoritmo import alns_search
-from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
-from timetable.solver.alns.ufes.parametros import ParametrosALNS
-
-# contexto e solucao_inicial já carregados e validados pelo fluxo existente.
-parametros = ParametrosALNS.de_mapeamento({**PARAMETROS_ALNS, "iters": 740})
-resultado = alns_search(solucao_inicial, contexto, parametros=parametros,
-                        rng=random.Random(42))
-```
-
-Para variar uma configuração tipada, usar `dataclasses.replace` no grupo relevante.
-`ParametrosALNS()` tem defaults próprios, distintos dos operacionais em `PARAMETROS_ALNS`;
-por isso o exemplo fornece estes explicitamente.
-Callbacks e coleta de métricas são argumentos separados, sem integrar a configuração
-científica. Cada busca cria seu próprio estado e seus próprios contadores de operadores.
-
-O comportamento é protegido pelo controle congelado Toy de 740 iterações e por nove
-cenários adicionais ([testes](../tests/README.md)), que conferem solução, componentes,
-resultado completo, trajetória, métricas, callbacks e sorteios primitivos. O relógio
-artificial dos cenários adicionais permite comparar a parada por tempo; tempos reais
-e buscas limitadas por tempo de parede podem variar entre execuções e máquinas.
+`alns_search` recebe contexto, inicial, RNG, parâmetros tipados e callbacks.
+`solver/base.py` adapta os dicionários externos. Não reconstruir inicial ao carregar.
 
 ### Dinâmica da busca
 

@@ -53,11 +53,7 @@ _RAIZ = Path(__file__).resolve().parents[3]
 if str(_RAIZ) not in sys.path:
     sys.path.insert(0, str(_RAIZ))
 
-# ATENCAO (licao de 01/09/2026): NAO dimensione campanha medindo uma instancia
-# so. ALG_20232 (94 aulas, um turno) custa ~1,0 s por iteracao; VIX_20232 (65
-# aulas, DOIS turnos) custa ~2,7 s, tres vezes mais, porque o que pesa e o
-# tamanho do dominio de cada aula, nao o numero de aulas. Rode nas duas e use a
-# media ponderada pela composicao do train.txt.
+# Medir todas as instâncias de treino; custo depende também dos domínios.
 INSTANCIA_PADRAO = "data/instances/ufes/ALG_20232.txt"
 CONSTRUTIVO = "fo_gulosa_cpp"
 VARIANTE_JANELAS = "periodos_vagos"
@@ -93,7 +89,7 @@ def _worker(instancia: str, tempo_max_s: float, seed: int) -> int:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[3])
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--instancia", default=INSTANCIA_PADRAO)
     ap.add_argument("--tempo-max-s", type=float, default=30.0)
     ap.add_argument("--seed", type=int, default=42)

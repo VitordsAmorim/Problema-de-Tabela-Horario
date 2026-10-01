@@ -1,6 +1,4 @@
-# Perfil opcional para verificar se aumentar o orçamento traz ganho.
-# Comparar com 740 nas mesmas instâncias, iniciais e sementes.
-# Não é uma configuração sintonizada nem substitui a medição de transferência.
+# Parâmetros e protocolo: docs/espaco_de_busca.md e docs/EXPERIMENTOS.md.
 [execucao]
 dir_construtivos = "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos"
 seed_construcao = 42

@@ -1,43 +1,12 @@
-## ============================================================================
-## tuning/irace/scenarios/smoke_toy/scenario.txt
-##
-##                      *** CENARIO DE SMOKE TEST ***
-##
-## OBJETIVO: validar o ENCANAMENTO da campanha de irace: target-runner,
-## traducao dos switches, custo em stdout, condicoes do parameters.txt,
-## escrita do irace.Rdata e extracao dos resultados. Roda em minutos.
-##
-## !!! O RESULTADO NAO E UMA CONFIGURACAO UTIL !!!
-## Usa apenas toy_UFES, que e resolvida trivialmente (FO otima = 5,0 em
-## segundos). Quase todas as configuracoes empatam, o teste de Friedman nao
-## encontra diferenca e o irace devolve elites ARBITRARIAS. Ele vai rodar e
-## terminar sem erro, produzindo numeros sem significado. NAO use a saida
-## deste cenario para nada alem de "o pipeline funciona".
-##
-## Para a campanha real: scenarios/alns_proposto/.
-##
-## Executar:
-##     bash tuning/irace/bin/run_irace.sh smoke_toy 5 4
-##                                        ^cenario  ^s/rodada  ^paralelo
-## ============================================================================
-
-## ── Espaco de busca: REUSA o do cenario real ────────────────────────────────
-## De proposito. O smoke test tem de exercitar o MESMO parameters.txt que a
-## campanha vai usar: inclusive as condicoes entre parametros. Um espaco
-## proprio validaria um arquivo que ninguem roda.
+# Parâmetros e protocolo: docs/espaco_de_busca.md e docs/EXPERIMENTOS.md.
 parameterFile      = "tuning/irace/scenarios/alns_proposto/parameters.txt"
 configurationsFile = "tuning/irace/scenarios/alns_proposto/default.txt"
 
 targetRunner       = "tuning/irace/target-runner"
 
-## Mesma armadilha de caminho relativo do cenario alns_proposto: execDir e
-## logFile sao resolvidos a partir da pasta DESTE arquivo. Passe --exec-dir e
-## --log-file ao rodar o irace na mao. Ver o cabecalho de alns_proposto/scenario.txt.
 execDir            = "outputs/ufes/alns/irace/smoke_toy"
-## logFile relativo ao execDir: so o nome do arquivo.
 logFile            = "irace.Rdata"
 
-## ── Instancias: so a toy, treino == teste ───────────────────────────────────
 trainInstancesDir  = ""
 trainInstancesFile = "tuning/irace/instances/train_toy.txt"
 testInstancesDir   = ""
@@ -45,18 +14,6 @@ testInstancesFile  = "tuning/irace/instances/test_toy.txt"
 testNbElites       = 1
 testIterationElites = 0
 
-## ── Orcamento minimo ────────────────────────────────────────────────────────
-## 120 experimentos x ~5 s = ~10 min de CPU (~3 min em 4 nucleos).
-## Suficiente para o irace completar suas iteracoes e escrever o Rdata.
-## PISO DE ORCAMENTO (medido em 2026-09-03). O irace recusa `maxExperiments`
-## abaixo de um minimo que depende de `mu` e `firstTest`, e a mensagem informa o
-## valor exato: "Insufficient budget: ... require a value of 'maxExperiments' of
-## at least 'N'". Observado:
-##     mu =  5, firstTest =  5  ->  minimo 300   (este cenario)
-##     mu = 20, firstTest = 10  ->  minimo 750   (alns_proposto)
-## Este arquivo declarava 120, ABAIXO do proprio piso, e por isso nunca rodava
-## de fato pelo irace. Passou despercebido porque o smoke test do dia a dia e o
-## bin/smoke_test.py, que exercita o encanamento em Python e NAO chama o irace.
 maxExperiments     = 300
 
 testType           = "friedman"
@@ -68,6 +25,4 @@ elitist            = 1
 parallel           = 4
 seed               = 42
 
-## debugLevel = 2 imprime cada chamada do targetRunner: o que interessa num
-## smoke test: dá para ver os switches gerados e o custo devolvido.
 debugLevel         = 2

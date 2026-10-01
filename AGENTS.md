@@ -2,7 +2,7 @@
 
 Dissertação de mestrado (PPGI/UFES) e artigo SBPO sobre tabela-horário universitária:
 problema UFES com construtivos e ALNS com seleção reativa, ITC-2007 CB-CTT/UD2 como problema
-separado, e BRKGA e MILP CPLEX como métodos de comparação. Prioridade: correção do modelo,
+separado, e BRKGA e MILP (CPLEX, HiGHS ou GLPK). Prioridade: correção do modelo,
 rastreabilidade e validade experimental. O índice dos guias é a seção Guias do
 [README](README.md#guias); este arquivo traz só as regras que um agente não pode quebrar.
 
@@ -14,24 +14,9 @@ rastreabilidade e validade experimental. O índice dos guias é a seção Guias 
 
 ## Estrutura
 
-| Caminho | Conteúdo |
-|---|---|
-| `timetable/cli.py` | Entrada única: `--problema ufes/itc`, `--metodo alns/brkga/cplex`, `--etapa construir/alns` |
-| `timetable/problems/ufes/` | Modelo, parser, expansão, domínios, restrições, FO, solução e referência institucional |
-| `timetable/problems/itc2007/cb_ctt/` | Modelo, parser, avaliação oficial e CLI próprios do ITC |
-| `timetable/solver/construtivos/{ufes,itc2007}/` | Construtivos de cada problema |
-| `timetable/solver/alns/{ufes,itc2007,selecao}/`, `mecanismos.py` | ALNS por problema; seleção reativa e mecanismos comuns sem regra de domínio |
-| `timetable/solver/brkga/`, `timetable/solver/cplex/ufes/` | Motor BRKGA com decodificadores UFES/ITC; MILP UFES opcional |
-| `timetable/experiments/` | Execução, iniciais, persistência, campanhas e revisões Git |
-| `timetable/core/` | Caminhos e envelope de resultado; sem regras de problema |
-| `config/ufes/`, `config/itc2007/cb_ctt/` | Execução, pesos, protocolos e configurações |
-| `data/instances/`, `data/pacotes_instancias/ufes/` | Entradas e fontes institucionais |
-| `tuning/irace/` | Cenários UFES, target, executores e sintonia ITC em `itc2007/` |
-| `scripts/{dados,experimentos,analises,manutencao}/` | Executores por finalidade ([índice](scripts/README.md)) |
-| `tests/` | Testes em três grupos ([como rodar](tests/README.md)) |
-| `docs/` | Guias de execução, modelo, experimentos, parâmetros, ITC e métodos de comparação |
-| `Artigo_Dissertacao/` | Artigo, dissertação e pseudocódigos de referência |
-| `outputs/` | Resultados ([organização](outputs/README.md)) |
+Modelo e avaliadores em `timetable/problems/{ufes,itc2007/cb_ctt}/`; métodos em
+`timetable/solver/`; execução/persistência em `timetable/experiments/`; dados e
+configurações em `data/` e `config/`; protocolos e índices no [README](README.md#guias).
 
 ## Ambiente e comandos (PowerShell, na raiz)
 
@@ -70,8 +55,8 @@ bytes de `timetable/problems/ufes/{models,parsing,expansion,domain,constraints,e
 As iniciais de produção têm a assinatura anterior à reorganização e só carregam porque a atual
 é exatamente `MODELO_REORGANIZADO` (`timetable/problems/ufes/compatibilidade.py`). Qualquer byte
 alterado nesses arquivos, inclusive comentário ou fim de linha (são LF pelo `.gitattributes`),
-torna as iniciais incompatíveis e exige novo conjunto de iniciais e nova campanha. Só mexer neles
-com decisão explícita do autor. Nunca acrescentar assinatura em `compatibilidade.py` para contornar.
+torna as iniciais incompatíveis e exige novo conjunto de iniciais e nova campanha. Não fazer limpeza editorial nesses arquivos; mudanças requerem decisão explícita
+do autor sobre renovar iniciais e campanha. Nunca acrescentar assinatura em `compatibilidade.py` para contornar.
 
 **Iniciais.** O ALNS exige inicial salva e compatível e nunca reconstrói implicitamente.
 Produção: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`, com
@@ -130,11 +115,17 @@ Classificar factibilidade, outras violações, faltantes e FO; publicar só a me
 UFES com fixas exige `--referencia-fixas`, que não vira população. Gerações não são iterações.
 Configurações iniciais não são parâmetros sintonizados.
 
-**CPLEX** ([guia](docs/BRKGA_E_CPLEX.md#cplex-ufes)). Extensão opcional
-(`config/ufes/requirements-cplex-lock.txt`); ALNS e BRKGA não importam DOcplex. Penalidades
+**MILP** ([guia](docs/BRKGA_E_CPLEX.md#cplex-ufes)). `--metodo milp --solver cplex|highs|glpk`;
+`--metodo cplex` é o nome anterior e equivale a `--solver cplex`. Uma formulação só: nunca
+duplicar o modelo por solver. Extensão opcional (`config/ufes/requirements-cplex-lock.txt`,
+inclui highspy e swiglpk); ALNS e BRKGA não importam esses solvers. Penalidades
 exatas também com peso zero; toda incumbente passa pelo avaliador canônico. A licença Community
 recusa a Toy e as quatro instâncias reais: não relaxar hard para caber, não declarar resolução nem
 desempenho comparativo sem licença adequada. Limite de tempo ou de licença não prova inviabilidade.
+Comparar solvers só com mesmo modelo, início, máquina, threads e limite. Com GLPK,
+usar uma thread e sem início MIP. Comparar FO e certificados: ótimos podem ter grades distintas.
+O exato é referência (ótimo,
+limite inferior e gap), não concorrente do ALNS.
 
 ## Experimentos
 
@@ -142,9 +133,17 @@ Estado, protocolo, comandos e decisões em aberto: [docs/EXPERIMENTOS.md](docs/E
 parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
 
 - Cenário UFES vigente: `alns_reativo_740_4inst` (10 parâmetros, 740 iterações). Treino:
-  ALG_20232, ALG_20241, VIX_20232, VIX_20241. **Não há conjunto de teste UFES declarado**:
-  não rodar avaliação final nessas quatro. Instância usada na sintonia nunca entra na avaliação
-  final; se o pedido implicar isso, avisar o autor antes de executar.
+  ALG_20232, ALG_20241, VIX_20232, VIX_20241. Teste reservado: ALG_20261, ALG_20262,
+  VIX_20251, VIX_20252, VIX_20261, VIX_20262, conforme `config/ufes/protocolo.toml`.
+  Aprovações valem por hash; auditar uso anterior nas duas máquinas. Não avaliar finalmente
+  as quatro de treino nem usar as seis reservadas para escolher parâmetros ou orçamento.
+  `config/ufes/alns_selecionado.json` congela a escolha no treino a 740 iterações; não é
+  sintonia para comparação por tempo. Ablação mantém tudo igual, exceto `selecao_operador`.
+- Comparação principal usa ALNS sintonizado por tempo. Calibrar B, horizonte térmico
+  e população BRKGA com pilotos na VIXNBK235659, sem MILP ou outras cargas intensivas.
+  A sensibilidade de ruído, penalidade e 1480 iterações permanece no treino, com sementes
+  inéditas; não fixar parâmetros antes de analisar candidatas e trajetória. Um segundo
+  bloco de seleção exige pergunta concreta de estabilidade no mesmo protocolo.
 - Metaheurística é estocástica: várias sementes, com média, desvio, melhor e pior; teste pareado
   não paramétrico (Wilcoxon para dois métodos, Friedman com pós-teste para vários); mesmo
   orçamento, hardware e instâncias; gap contra limite inferior ou melhor valor conhecido quando
@@ -154,6 +153,7 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   `data/instances_historicas`,
   lock e `pyproject.toml`. Não criar commit para contornar, não mudar código nem dependências
   durante a campanha e não retomar campanha antiga com o código atual.
+  Executar no checkout preparado da revisão declarada; não copiar código ao iniciar.
 - Alterar um fator por vez. Pares fixos destrutivo × reparo são "estudo fatorial" ou
   "sensibilidade", não contribuição marginal no portfólio reativo. Piloto não é conclusão.
 - O custo devolvido ao irace é $FO+10^6\cdot$faltantes, ou $10^{12}$ com violação hard
@@ -164,7 +164,7 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
 `data/instances/`, `config/ufes/pesos_soft.toml` e `data/pacotes_instancias/ufes/` são entradas
 com bytes preservados (conversão de texto desligada no `.gitattributes`): não normalizar fim de
 linha. Não inferir pesos, turnos, capacidades ou vínculos. VIX_20232 e VIX_20241 estão congeladas;
-as instâncias novas são preliminares ([dados UFES](data/pacotes_instancias/README.md)).
+as seis de teste têm aprovação do autor por hash ([dados UFES](data/pacotes_instancias/README.md)).
 Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste nem durante campanha.
 
 ## Outputs e Git
@@ -176,8 +176,8 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
   e o marcador `{saida}`; não guardar dado científico único em slot de teste.
 - Ler registros com `listar_registros`, `ler_registro` e `registro_existe`; identificadores são
   lógicos e não se copia ponteiro sem a coleção. Não criar ambiente virtual nem instalar nada em
-  `outputs/`. Evidência científica não é apagada por idade ou tamanho; campanhas retiradas vão para
-  `to_delete/campanhas/` pelo `--mover-originais`.
+  `outputs/`. Não apagar evidência única. Cópias expandidas idênticas a pacotes íntegros podem
+  ser removidas após conferir hashes e consumidores. Não acumular versões de derivados.
 - No Git ficam, de `outputs/`, só o README, o inventário de 17/09, as iniciais de produção,
   `acervo/indice.json` e os ZIPs `acervo/ufes/irace_final_vix_01.zip` e
   `acervo/ufes/piloto_740_4inst_20260919_000406.zip`, além de `acervo/ufes/apoio_tmp.zip`
@@ -204,8 +204,8 @@ código; não abrir relatório datado, backlog geral nem documento paralelo. Rod
 `scripts/manutencao/verificar_consistencia_docs.py`: ele confere números dos guias, do parágrafo
 de limitações do artigo e dos comentários dos cenários, os links locais e a existência de uma
 única ficha de parâmetros em `docs/`. Os guias descrevem só o estado atual: não acrescentar
-narrativa de mudanças, datas de refatoração nem valores antigos. Histórico de decisões e
-documentos retirados ficam no Git (o antigo `CHANGELOG.md` está na revisão `464d1c3`). Não
+narrativa de mudanças, datas de refatoração nem valores antigos. Decisões importantes
+ficam em `CHANGELOG.md`; documentos descontinuados são removidos. Não
 alterar os pseudocódigos de referência em
 `Artigo_Dissertacao/pseudocodigos/`; ajustes de texto vão para o artigo.
 

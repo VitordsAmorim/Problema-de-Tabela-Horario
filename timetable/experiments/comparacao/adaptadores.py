@@ -76,6 +76,7 @@ def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Pat
                 rcl_tamanho=rcl,
                 protocolo=protocolo,
                 tempo_total_s=plano["tempo_total_s"],
+                medir_desempenho=plano.get("medir_desempenho", False),
             )
         if plano["problema"] == "itc2007_cbctt":
             from timetable.experiments.itc import executar as rodar
@@ -124,12 +125,22 @@ def observacao(registro: dict) -> dict:
     tem_violacoes = any(violacoes.values()) if isinstance(violacoes, dict) else bool(violacoes)
     if factivel and (faltantes or tem_violacoes):
         raise ValueError("Registro inconsistente: factibilidade contraditória")
+    from .analise import eventos
+
+    limite = registro["contabilidade"]["limite_s"]
+    disponiveis = [fo for tempo, fo, _ in eventos(registro) if 0 <= tempo <= limite]
+    fo_prazo = min(disponiveis) if disponiveis else None
+    if fo_prazo is not None and not factivel:
+        raise ValueError("Histórico factível contradiz a avaliação final")
     return {
-        "factivel": bool(factivel),
-        "fo": av["objetivo"] if factivel else None,
+        "factivel": fo_prazo is not None,
+        "fo": fo_prazo,
+        "fo_encerramento": av["objetivo"] if factivel else None,
         "faltantes": faltantes,
         "tempo": registro["tempos_s"]["total_contabilizado"],
-        "componentes": av.get("soft_custos") if factivel else None,
+        "componentes": av.get("soft_custos") if factivel and av["objetivo"] == fo_prazo else None,
+        "limite_s": limite,
+        "excesso_tempo_s": max(0.0, registro["tempos_s"]["total_contabilizado"] - limite),
     }
 
 

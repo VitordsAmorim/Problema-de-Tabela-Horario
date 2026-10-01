@@ -1,36 +1,10 @@
-# Pseudocódigos do projeto
+# Pseudocódigos de referência
 
-Esta pasta preserva os fontes LaTeX dos pseudocódigos e anotações da orientação.
-A descrição operacional atual está em [Modelo e algoritmo](../../docs/MODELO_E_ALGORITMO.md).
+Fontes e anotações da orientação; preservados, sem atualização automática pelo código.
+Texto operacional: [modelo](../../docs/MODELO_E_ALGORITMO.md).
+Algoritmos do artigo: `../Artigo_SBPO2026_LaTeX/tabela_horario.tex`.
 
-| Arquivo | Conteúdo |
-|---|---|
-| `pseudocodigo_selecao_reativa.tex` | Laço ALNS e seleção reativa discutidos com a orientação |
-| `pseudocodigos_alns.tex` | Pipeline e mecanismos do ALNS, incluindo material histórico |
-| `anotacoes_reunioes/` | PDFs comentados pela orientação |
-
-Os algoritmos do artigo permanecem em `../Artigo_SBPO2026_LaTeX/tabela_horario.tex`.
-Não presumir sincronização integral de um PDF antigo com o código atual. Ao revisar o texto,
-conferir os contratos de fixações, períodos vagos, pontuação transitória, pedido de destruição
-por fração e atualização por segmento. As
-[divergências pendentes](../../docs/MODELO_E_ALGORITMO.md#texto-acadêmico) entre o
-pseudocódigo do artigo e o código tratam de aceitação, factibilidade e notação.
-
-## Compilação
-
-O documento da seleção reativa usa `algorithm2e`; o documento geral usa
-`algorithm` e `algpseudocode`. As sintaxes não são intercambiáveis.
-
-Na pasta `Artigo_Dissertacao/pseudocodigos`, com LaTeX instalado:
-
-```powershell
-New-Item -ItemType Directory -Path build -Force | Out-Null
-pdflatex -output-directory=build pseudocodigo_selecao_reativa.tex
-pdflatex -output-directory=build pseudocodigo_selecao_reativa.tex
-pdflatex -output-directory=build pseudocodigos_alns.tex
-pdflatex -output-directory=build pseudocodigos_alns.tex
-```
-
-Os novos PDFs ficam em `build`; conferir antes de substituir cópias de consulta.
-Fundamentação vigente: [parâmetros](../../docs/espaco_de_busca.md) e
-[protocolo experimental](../../docs/EXPERIMENTOS.md).
+`pseudocodigo_selecao_reativa.tex` usa algorithm2e; `pseudocodigos_alns.tex` usa
+algorithm/algpseudocode. PDFs de orientação ficam em `anotacoes_reunioes/`.
+Conferir fixações, FO, factibilidade e aceitação contra a implementação ao escrever
+o artigo; fontes desta pasta não são prova de sincronização integral.

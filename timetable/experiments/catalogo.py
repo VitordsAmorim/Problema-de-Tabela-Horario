@@ -23,7 +23,8 @@ from typing import Any
 RAIZ_PROJETO = Path(os.environ.get("TIMETABLE_REPOSITORIO", Path(__file__).resolve().parents[2]))
 CLASSES = ("completas", "parciais", "em_andamento")
 ALGORITMOS = {
-    "ufes": {"alns", "brkga", "cplex", "construtivo"},
+    # "cplex" é o grupo anterior ao MILP com escolha de solver; mantido para leitura.
+    "ufes": {"alns", "brkga", "cplex", "milp", "construtivo"},
     "itc": {"alns", "brkga", "construtivo"},
     "itc2007_cbctt": {"alns", "brkga", "construtivo"},
 }
@@ -138,7 +139,7 @@ def _sem_links(path: Path, raiz: Path) -> None:
 
 
 def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
-    """Resolve somente aliases locais conhecidos; arquivos existentes têm precedência."""
+    """Resolve aliases locais; arquivos e coleções existentes têm precedência."""
     raiz = Path(raiz).resolve()
     path = Path(caminho)
     fontes = Path(__file__).resolve().parents[2]
@@ -147,6 +148,11 @@ def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
     path = path if path.is_absolute() else raiz / path
     if path.exists():
         return path
+    if path.suffix == ".json":
+        from .colecao import NOME
+
+        if (path.parent.parent / NOME).is_file():
+            return path
     try:
         relativo = path.relative_to(raiz).as_posix()
     except ValueError:

@@ -90,32 +90,6 @@ def _registrar_aviso(nome: str, texto: str, *, acumular: bool = False) -> None:
 # Constantes do protocolo de avaliacao (FIXAS durante toda a campanha irace)
 # ══════════════════════════════════════════════════════════════════════════════
 
-# ── ORCAMENTO POR AVALIACAO: ITERACOES, NAO TEMPO (decisao de 2026-09-01) ────
-# Ate 31/08 o orcamento era `tempo_max_s`. A medicao feita com
-# bin/medir_paralelismo.py na maquina do experimento (i5-1334U: 2 P-cores e
-# 8 E-cores) mostrou que o tempo NAO e uma unidade valida ali. Rodando a MESMA
-# configuracao, com a MESMA semente e o MESMO tempo_max_s, em processos
-# simultaneos:
-#     K=1  96 iteracoes                  (max/min 1,00)
-#     K=2  72 a 74                       (max/min 1,03)
-#     K=4  52 a 92                       (max/min 1,77)
-#     K=6  47 a 73                       (max/min 1,55)
-# A partir de 4 processos o escalonador espalha os workers entre P-cores e
-# E-cores, e o orcamento efetivo varia ate 77%. O racing passaria a medir sorte
-# de escalonamento junto com qualidade de parametro.
-#
-# Com orcamento em ITERACOES toda avaliacao executa o mesmo numero de iteracoes,
-# em qualquer nucleo e em qualquer maquina: a heterogeneidade passa a afetar so
-# a parede, que nao entra em nenhuma comparacao. Resolve tambem a limitacao de
-# reprodutibilidade registrada no README (item 4).
-#
-# CONTRAPARTIDA, que vai declarada: configuracoes com `fracao_destroy` e
-# `repair_k_regret` maiores fazem mais trabalho POR iteracao, entao o orcamento
-# em CPU deixa de ser igual entre configuracoes. Essa diferenca e deterministica
-# e atribuivel ao parametro, ao contrario do ruido de escalonamento. A unidade
-# mais justa seria o numero de avaliacoes da funcao objetivo, que exigiria um
-# contador em timetable/problems/ufes/evaluation/avaliador.py (nao existe hoje).
-# ─────────────────────────────────────────────────────────────────────────────
 
 # Peso externo de cada aula nao alocada no custo reportado ao irace.
 # Deve dominar a FO soft de qualquer instancia do conjunto.
@@ -330,30 +304,6 @@ def main(argv: list[str]) -> int:
     if not caminho.exists():
         raise SystemExit(f"[target_runner] instancia nao encontrada: {args.instance!r}")
 
-    # ══════════════════════════════════════════════════════════════════════
-    # GUARDA DO REGIME DA SELECAO REATIVA (2026-09-04)
-    #
-    # A selecao reativa recalcula as probabilidades a cada B iteracoes e estima
-    # M_i com as amostras do segmento. Com P = max(|D|, |R|) operadores, um
-    # segmento da B/P amostras por operador. Para o mecanismo ADAPTAR valem
-    # duas condicoes ao mesmo tempo:
-    #
-    #       amostras por operador  m = B / P     >= 5
-    #       recalculos             S = I / B     >= 5
-    #
-    # Alem disso, o `escolher()` gasta as primeiras |D| iteracoes em warm-up,
-    # sorteando da fila de operadores nunca escolhidos, sem consultar
-    # probabilidade nenhuma.
-    #
-    # POR QUE ESTE GUARDA EXISTE. Ate 2026-09-04 a campanha rodava com B = 100,
-    # I = 200 e P = 16: 2 recalculos, 6 amostras por operador de destroy, e
-    # metade da busca em regime uniforme. O mecanismo que e a contribuicao
-    # central da dissertacao estava INERTE no regime sintonizado, e nada no
-    # pipeline avisava. Este bloco faz o pipeline avisar.
-    #
-    # Como o aviso de orcamento, vai para ARQUIVO, nunca para stdout ou stderr:
-    # o irace exige que o targetRunner imprima no maximo dois numeros.
-    # ══════════════════════════════════════════════════════════════════════
     if params.get("selecao_operador") == "selecao_reativa" and args.iters:
         _B = int(params.get("selecao_reativa_b") or 0)
         _D = params.get("destroy_ops_ativos")
@@ -405,22 +355,7 @@ def main(argv: list[str]) -> int:
     # Mesma construção congelada para todas as configurações e sementes.
     res = SOLVERS[args.solver](sol, ctx, params=params, rng=rng)
 
-    # Se o TETO de tempo cortou antes de completar as iteracoes, esta avaliacao
-    # recebeu orcamento MENOR que as demais. Nao ha como desfazer, mas tem de
-    # ficar registrado: se aparecer com frequencia, o teto esta baixo demais e
-    # os resultados nao sao comparaveis.
-    #
-    # O AVISO VAI PARA ARQUIVO, NUNCA PARA stdout OU stderr. Defeito observado
-    # em 31/08/2026: a versao anterior escrevia em stderr, o irace captura as
-    # duas saidas juntas e exige no maximo dois numeros, e a campanha inteira
-    # morreu com "The output of targetRunner should not be more than two
-    # numbers!". Em caminho de SUCESSO este script nao imprime mais nada alem da
-    # linha "<custo> <tempo>". So o caminho de FALHA escreve em stderr, e ali e
-    # correto: o processo sai com codigo 1 e o irace deve tratar como falha.
-    #
-    # O arquivo vai para TT_IRACE_EXECDIR, que os wrappers capturam do cwd com que
-    # o irace os chama (o execDir da campanha) ANTES de mudarem para a raiz do
-    # projeto. Assim o aviso fica ao lado do irace.Rdata daquela corrida.
+    # Registrar truncamento em arquivo; stdout contém apenas custo e tempo.
     if args.iters is not None and int(res.iteracoes) < args.iters:
         _registrar_aviso(
             "avisos_orcamento.log",

@@ -10,20 +10,22 @@ Uma falha do construtivo não prova inviabilidade da instância.
 |---|---|---|
 | ALG_20232, ALG_20241, VIX_20232, VIX_20241 | Treino do cenário vigente | Congeladas nos bytes usados pelas campanhas; não sobrescrever |
 | toy_UFES | Controle funcional e regressão | Congelada |
-| ALG_20261 | Fora da campanha | Aguarda as confirmações abaixo |
-| ALG_20262 | Fora da campanha | Procedência não documentada aqui; mudou em 18/09 durante a preparação de um piloto (motivo no `estado.json` de `outputs/arquivo/piloto_irace_1480_4inst_20260918*.zip`) |
-| VIX_20251 | Fora da campanha | Preliminar: dez ofertas HID/DEA e EPR imputadas (`dados_derivados/diagnostico_fontes_20251.json`); perfis sintéticos `EC_1A/B`, `EC_2A/B`, `EC_4A/B`, `EC_6A/B` |
-| VIX_20252 | Fora da campanha | Preliminar, sem imputação; `ELE16013` T02 conciliada como `INF16013` T02; perfis `CC_3A/B`, `EC_3A/B`, `EC_5A/B`, `EC_7A/B` |
-| VIX_20261 | Fora da campanha | Preliminar; divergências conciliadas em `dados_derivados/diagnostico_fontes_20261.json`; perfis `EC_4A/B`, `EC_6A/B` |
-| VIX_20262 | Fora da campanha | Oferta conjunta CC/EC (69 disciplinas, 31 currículos, 10 salas e 4 laboratórios, 53 encontros fixos externos, 5 dias × 6 blocos de 2 h); perfis `CC_3`, `EC_3`, `EC_4`, `EC_7` e tipos S/L sem indicação inequívoca |
+| ALG_20261, ALG_20262 | Teste reservado | Versões aprovadas pelo autor por hash; preservar as premissas das entradas |
+| VIX_20251 | Teste reservado | Dez ofertas HID/DEA e EPR imputadas; perfis sintéticos `EC_1A/B`, `EC_2A/B`, `EC_4A/B`, `EC_6A/B` |
+| VIX_20252 | Teste reservado | Sem imputação; `ELE16013` T02 conciliada como `INF16013` T02; perfis `CC_3A/B`, `EC_3A/B`, `EC_5A/B`, `EC_7A/B` |
+| VIX_20261 | Teste reservado | Divergências conciliadas em `dados_derivados/diagnostico_fontes_20261.json`; perfis `EC_4A/B`, `EC_6A/B` |
+| VIX_20262 | Teste reservado | Oferta conjunta CC/EC: 69 disciplinas, 31 currículos, 10 salas, quatro laboratórios e 53 encontros fixos; perfis sintéticos e tipos S/L assumidos |
 
-As VIX novas têm validação estrutural aprovada, mas são preliminares até as confirmações
-institucionais e não devem ser congeladas para campanha antes disso. Para `VIX_20251`, o autor
+As seis entradas de teste têm aprovação do autor por hash em
+[protocolo UFES](../../config/ufes/protocolo.toml). O autor declarou que verificações
+anteriores nas duas máquinas não influenciaram parâmetros, operadores, métodos ou orçamento.
+Essa aprovação não transforma perfis sintéticos ou imputações em dados observados.
+Para `VIX_20251`, o autor
 confirmou o uso da planilha cuja aba ainda se chama `Todas Optativas 20242`. As salas `Sala104`,
 `Sala108`, `Sala201`, `Sala204`, `Sala207` e `Sala208` têm capacidade 55 nas quatro VIX novas,
 por orientação de professores da UFES; `VIX_20232` e `VIX_20241` não foram alteradas.
 
-## Confirmações institucionais pendentes
+## Premissas a revisar se houver alteração das entradas
 
 1. Perfis reais de alunos nos períodos com componentes distintos simultâneos (lista por
    instância na tabela acima). As fontes não dizem quais grupos cursam cada combinação.
@@ -32,8 +34,8 @@ por orientação de professores da UFES; `VIX_20232` e `VIX_20241` não foram al
    malha); alunos de `REDESCOMP` frente aos 30 lugares do `lab2` (diagnóstico aponta 40); se
    as fixações de `PROG1MAT` são imutáveis.
 
-As respostas podem exigir nova entrada e nova inicial; nunca alterar a versão usada por uma
-campanha anterior.
+Uma revisão dessas premissas exige nova entrada, aprovação por hash e inicial;
+nunca alterar a versão usada por uma campanha anterior.
 
 ## Entradas que precisam ser preservadas
 
@@ -50,33 +52,9 @@ Congelar os bytes e hashes utilizados em cada campanha.
 
 Cada subpasta `ufes/VIX_AAAAS` reúne fontes originais, dados derivados, manifesto de
 procedência, decisões de modelagem e a grade UFES projetada na malha do solver.
-Estrutura esperada:
-
-```text
-VIX_AAAAS/
-├── README.md
-├── manifesto_fontes.json
-├── referencia_ufes.csv
-├── fontes_originais/
-│   ├── grades/
-│   └── ofertas_departamentos/
-└── dados_derivados/
-```
-
-`referencia_ufes.csv` é a grade institucional projetada em aulas atômicas do modelo, usada para
-validação e comparação; não é solução do ALNS. Os manifestos preservam os caminhos da
-preparação original.
-
-SHA-256 da referência operacional existente:
-
-- `ufes/VIX_20251/referencia_ufes.csv`:
-  `d5efcdaa531e120421eedb003ffd90fb6434b89cb75d1cb1f2445ff7a6a65366`.
-- `ufes/VIX_20252/referencia_ufes.csv`:
-  `666994595591545d814b1f4895e7f86bee7d18c0a1b66ee703a740a296c86db5`.
-- `ufes/VIX_20261/referencia_ufes.csv`:
-  `4c724a99c9d133393bd95d8ee03e9d8d6e21271c7d41ad537c2185b7814845ea`.
-- `ufes/VIX_20262/referencia_ufes.csv`:
-  `80e5f4c490cb7c476ba66a9713d65f3f69c9faead57eb510e1b2d8f554972ff3`.
+Conteúdo: `manifesto_fontes.json`, `referencia_ufes.csv`, `fontes_originais/`
+e `dados_derivados/`. O CSV é referência institucional projetada, não solução ALNS;
+hashes e origens estão nos manifestos. Não duplicar suas listas neste guia.
 
 Procedência de cada semestre: [2025/1](ufes/VIX_20251/README.md),
 [2025/2](ufes/VIX_20252/README.md), [2026/1](ufes/VIX_20261/README.md) e
@@ -155,19 +133,11 @@ períodos foram particionados em dois grupos livres de conflito. Os componentes 
 
 ## Fontes do VIX_20262
 
-| Arquivo | Uso |
-|---|---|
-| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/grades/CC_Alocacao_Oferta_2026_2.xlsx` | períodos, turmas e indicações Sala/Lab de CC |
-| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/grades/EC_Alocacao_Oferta_2026_2.xlsx` | períodos, turmas e indicações Sala/Lab de EC |
-| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/grades/Optativas_2026_2.xlsx` | arquivo do link de optativas; a aba interna ainda se chama `Todas Optativas 20242` e requer conferência antes de uso específico para 2026/2 |
-| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/ofertas_departamentos/INF_Oferta_2026_2.pdf` | relatório de Informática recuperado, emitido em 21/08/2026; não substitui o derivado congelado de 23/07/2026 |
-| `data/pacotes_instancias/ufes/VIX_20262/fontes_originais/ofertas_departamentos/{HID,ELE,EPR,STA,FIS,MAT}_Oferta_2026_2.pdf` | relatórios departamentais originais recuperados dos links registrados |
-| `data/pacotes_instancias/ufes/VIX_20262/dados_derivados/oferta_di_20262.json` | professor, oferta e horário das disciplinas do Departamento de Informática |
-| `data/pacotes_instancias/ufes/VIX_20262/dados_derivados/oferta_externa_20262.json` | extração auditável dos relatórios de ELE, EPR, FIS, HID, MAT e STA |
-| `config/ufes/pesos_soft.toml` | fonte operacional dos pesos suaves |
-
-Em todos os registros, `alunos` corresponde à coluna **Ofertadas**. As colunas
-Aumentadas, Ocupadas e Disponíveis não são usadas.
+Fontes e hashes em `ufes/VIX_20262/manifesto_fontes.json`.
+O JSON de Informática representa o relatório de 23/07/2026 e é a fonte efetiva;
+o PDF recuperado é de 21/08/2026 e não o substitui. A aba de optativas continua
+`Todas Optativas 20242`, pendente de confirmação para 2026/2.
+`alunos` corresponde a **Ofertadas**, não Aumentadas, Ocupadas ou Disponíveis.
 
 ### Professores não definidos
 

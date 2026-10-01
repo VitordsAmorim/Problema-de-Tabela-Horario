@@ -1,25 +1,17 @@
 \chapter{Considerações Finais}
 \label{sec-conclusoes}
-A implementação apresenta um fluxo verificável entre entrada, construção salva,
-ALNS reativo e incumbente final. A correção de ambiguidades da entrada impede
-que vínculos repetidos e colisões de identificadores produzam falsos conflitos.
-A certificação independente e os testes de fronteira permitem distinguir uma
-solução de baixa penalidade de uma grade completa e factível.
+A implementação oferece um fluxo verificável entre entrada, construção salva,
+ALNS reativo e solução final certificada. Testes de restrições, avaliação
+incremental e trajetória distinguem melhoria da FO de factibilidade.
+BRKGA e MILP fornecem métodos de comparação; o ITC mantém um modelo independente.
 
-O cálculo incremental de inserção reduz a repetição de avaliações completas nos
-reparos, mantendo um caminho de referência para comparação. Os testes confrontam
-as seis componentes e trajetórias completas, e os perfis medem o ganho de tempo
-sem atribuí-lo a mudanças na heurística. A preservação da incumbente também
-permite salvar resultados úteis quando a execução é interrompida.
+A sintonia UFES utiliza quatro instâncias de treino. As três rodadas registradas
+totalizam 29.984 avaliações, sem avisos de orçamento. Isso não constitui
+avaliação final nem demonstra generalização ou vantagem da seleção reativa.
 
-O estudo de orçamento e as repetições por instância fornecem uma linha de base
-para mudanças futuras. Seus resultados são condicionais à versão, às iniciais
-e aos dados registrados; não certificam ótimo, generalização ampla ou uma
-configuração definitivamente calibrada. Uma configuração histórica do irace
-precisa ser avaliada no código corrigido antes de ser promovida ao uso corrente.
-
-Como continuidade, são necessárias a validação institucional de dados e pesos,
-a ampliação do conjunto de instâncias e a comparação isolada de operadores.
-Uma etapa posterior poderá estudar retomada exata de execuções, diferentes
-iniciais e políticas de fixação, mantendo um fator experimental por vez.
-Essas extensões não devem ser apresentadas como mecanismos já ativos no algoritmo.
+As seis instâncias reservadas têm aprovação por hash e auditoria de uso declarada
+pelo autor. A configuração de 740 iterações está congelada; a comparação principal
+exige sintonia própria por tempo, configurações congeladas e sementes inéditas.
+A contribuição da seleção reativa exige uma ablação que preserve os demais
+fatores. Resultados devem mostrar variabilidade por instância, factibilidade,
+componentes da FO e evolução da incumbente no tempo.

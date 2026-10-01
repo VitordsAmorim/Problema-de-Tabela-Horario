@@ -117,16 +117,85 @@ def test_iniciais_reutilizadas_e_hash_verificado(tmp_path, monkeypatch):
 
 
 
-def test_revisao_isolada_reutiliza_cache_e_recusa_checkout_sujo(repositorio):
+def test_revisao_usa_checkout_sem_cache_e_recusa_alteracao(repositorio):
     codigo = revisoes.identificar(repositorio)
-    cache = revisoes.materializar(repositorio, codigo)
-    assert cache == revisoes.materializar(repositorio, codigo)
+    assert codigo["serializacao"] == "checkout_bytes_v1"
+    assert revisoes.materializar(repositorio, codigo) == repositorio
+    assert revisoes.materializar(repositorio, codigo) == repositorio
     arquivo = repositorio / "timetable/cli.py"
-    antigo = (cache / "timetable/cli.py").read_bytes()
     arquivo.write_text("raise RuntimeError('checkout alterado')", encoding="utf-8")
     with pytest.raises(ValueError, match="commitados"):
         revisoes.identificar(repositorio)
-    assert (revisoes.materializar(repositorio, codigo) / "timetable/cli.py").read_bytes() == antigo
+    with pytest.raises(ValueError, match="commitados"):
+        revisoes.materializar(repositorio, codigo)
+
+
+def repositorio_minimo(tmp_path):
+    repo = tmp_path / "codigo"
+    (repo / "timetable").mkdir(parents=True)
+    (repo / "timetable/__init__.py").write_bytes(b"VALOR = 1\n")
+    (repo / "data/instances/ufes").mkdir(parents=True)
+    (repo / "data/instances/ufes/entrada.ctt").write_bytes(b"dados preservados\r\n")
+    (repo / ".gitattributes").write_text("*.py text eol=lf\n*.ctt -text\n", encoding="utf-8")
+    for comando in (["init", "-q"], ["add", "."],
+                    ["-c", "user.name=Teste", "-c", "user.email=teste@example.invalid",
+                     "commit", "-qm", "revisão de teste"]):
+        subprocess.run(["git", "-c", "core.autocrlf=false", *comando], cwd=repo,
+                       check=True, capture_output=True)
+    return repo
+
+
+def test_revisao_historica_exige_checkout_preparado_sem_criar_copia(tmp_path, monkeypatch):
+    repo = repositorio_minimo(tmp_path)
+    codigo = revisoes.identificar(repo)
+    (repo / "timetable/__init__.py").write_bytes(b"VALOR = 2\n")
+    for comando in (["add", "."],
+                    ["-c", "user.name=Teste", "-c", "user.email=teste@example.invalid",
+                     "commit", "-qm", "outra revisão"]):
+        subprocess.run(["git", *comando], cwd=repo, check=True, capture_output=True)
+    monkeypatch.delenv("TIMETABLE_CHECKOUT_REVISAO", raising=False)
+    with pytest.raises(ValueError, match="checkout preparado"):
+        revisoes.materializar(repo, codigo)
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["codigo"]
+    preparado = tmp_path / "preparado"
+    subprocess.run(["git", "-c", "core.autocrlf=false", "clone", "--shared", str(repo),
+                    str(preparado)], check=True, capture_output=True)
+    subprocess.run(["git", "-c", "core.autocrlf=false", "checkout", "--detach",
+                    codigo["commit"]], cwd=preparado, check=True, capture_output=True)
+    monkeypatch.setenv("TIMETABLE_CHECKOUT_REVISAO", str(preparado))
+    assert revisoes.materializar(repo, codigo) == preparado
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["codigo", "preparado"]
+    assert (preparado / "timetable/__init__.py").read_bytes() == b"VALOR = 1\n"
+    assert (repo / "timetable/__init__.py").read_bytes() == b"VALOR = 2\n"
+
+
+def test_revisao_recusa_alteracao_oculta_por_assume_unchanged(tmp_path):
+    repo = repositorio_minimo(tmp_path)
+    codigo = revisoes.identificar(repo)
+    subprocess.run(["git", "update-index", "--assume-unchanged", "timetable/__init__.py"],
+                   cwd=repo, check=True, capture_output=True)
+    (repo / "timetable/__init__.py").write_bytes(b"VALOR = 7\n")
+    assert not revisoes._git(repo, "status", "--porcelain").strip()
+    with pytest.raises(ValueError, match="Bytes do checkout"):
+        revisoes.materializar(repo, codigo)
+
+
+def test_revisao_registra_bytes_e_mantem_entradas_crlf(tmp_path):
+    repo = repositorio_minimo(tmp_path)
+    codigo = revisoes.identificar(repo)
+    legado = {**codigo, "serializacao": "git_archive_lf_v1"}
+    assert revisoes.materializar(repo, legado) == repo
+    entrada = repo / "data/instances/ufes/entrada.ctt"
+    assert entrada.read_bytes() == b"dados preservados\r\n"
+    subprocess.run(["git", "update-index", "--assume-unchanged", "timetable/__init__.py"],
+                   cwd=repo, check=True, capture_output=True)
+    (repo / "timetable/__init__.py").write_bytes(b"VALOR = 1\r\n")
+    assert not revisoes._git(repo, "status", "--porcelain").strip()
+    with pytest.raises(ValueError, match="Bytes efetivos"):
+        revisoes.materializar(repo, codigo)
+    with pytest.raises(ValueError, match="bytes Git originais"):
+        revisoes.materializar(repo, legado)
+    assert entrada.read_bytes() == b"dados preservados\r\n"
 
 
 def test_campanha_cli_real_executa_commit_sem_fontes_nem_copias(repositorio, monkeypatch):

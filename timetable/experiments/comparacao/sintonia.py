@@ -19,6 +19,13 @@ RAIZ = Path(__file__).resolve().parents[3]
 
 
 def arquivo_parametros(plano: dict) -> Path:
+    espaco = plano.get("espaco_parametros", "padrao")
+    if espaco not in {"padrao", "alns_ufes_selecao"}:
+        raise ValueError("Espaço de parâmetros desconhecido")
+    if espaco == "alns_ufes_selecao":
+        if plano["problema"] != "ufes" or plano["metodo"] != "alns":
+            raise ValueError("Espaço de seleção pertence somente ao ALNS UFES")
+        return RAIZ / "tuning/irace/comparacao/alns_ufes_selecao_parameters.txt"
     if plano["metodo"] == "brkga":
         return RAIZ / "tuning/irace/comparacao/brkga_parameters.txt"
     if plano["problema"] == "itc2007_cbctt":
@@ -29,12 +36,44 @@ def arquivo_parametros(plano: dict) -> Path:
 def dominios(plano: dict) -> dict:
     saida = {}
     for linha in arquivo_parametros(plano).read_text(encoding="utf-8").splitlines():
-        m = re.match(r'^\s*(\w+)\s+"[^"]*"\s+([ir])', linha)
+        m = re.match(r'^\s*(\w+)\s+"[^"]*"\s+([irc])', linha)
         if m:
-            saida[m[1]] = int if m[2] == "i" else float
+            saida[m[1]] = {"i": int, "r": float, "c": str}[m[2]]
     if not saida:
         raise ValueError("Domínio de parâmetros vazio")
     return saida
+
+
+def texto_parametros(plano: dict) -> str:
+    """Só B e população substituem os intervalos propostos, após medição congelada."""
+    texto = arquivo_parametros(plano).read_text(encoding="utf-8")
+    calibracao = plano.get("calibracao_temporal")
+    if calibracao:
+        nome = "populacao" if plano["metodo"] == "brkga" else "selecao_reativa_b"
+        minimo, maximo = calibracao["dominio"]
+        texto = re.sub(
+            rf'(?m)^(\s*{nome}\s+"[^"]*"\s+i\s+)\([^)]*\)',
+            rf'\g<1>({minimo}, {maximo})', texto,
+        )
+    return texto
+
+
+def valores_configuracao(plano: dict, valores: dict, *, csv_irace: bool = False) -> dict:
+    """Valida a configuração ativa; NA só representa um condicional inativo no CSV."""
+    tipos = dominios(plano)
+    vals = {k: v for k, v in valores.items() if not (
+        csv_irace and k in tipos and str(v).strip() in {"", "NA"}
+    )}
+    ativos = set(tipos)
+    if plano.get("espaco_parametros") == "alns_ufes_selecao":
+        modo = vals.get("selecao_operador")
+        if modo not in {"uniforme", "selecao_reativa"}:
+            raise ValueError("Seleção categórica deve ser uniforme ou selecao_reativa")
+        if modo == "uniforme":
+            ativos -= {"selecao_reativa_b", "selecao_reativa_delta"}
+    if set(vals) != ativos:
+        raise ValueError("Configuração incompleta ou com parâmetro inativo/desconhecido")
+    return {k: tipos[k](v) for k, v in vals.items()}
 
 
 def rodar_irace(pasta: Path, rscript: str) -> None:
@@ -65,10 +104,15 @@ def rodar_irace(pasta: Path, rscript: str) -> None:
                 continue
             # Escrever apenas na primeira preparação da rodada; recuperação preserva bytes.
             entradas = {
-                "parameters.txt": arquivo_parametros(p).read_text(encoding="utf-8"),
+                "parameters.txt": texto_parametros(p),
                 "default.txt": " ".join(nomes)
                 + "\n"
-                + " ".join(str(base[k]) for k in nomes)
+                + " ".join(
+                    "NA" if p.get("espaco_parametros") == "alns_ufes_selecao"
+                    and base["selecao_operador"] == "uniforme"
+                    and k in {"selecao_reativa_b", "selecao_reativa_delta"}
+                    else str(base[k]) for k in nomes
+                )
                 + "\n",
                 "treino.txt": "\n".join(p["instancias"]) + "\n",
             }
@@ -90,6 +134,10 @@ def rodar_irace(pasta: Path, rscript: str) -> None:
                         str(p["max_experiments"]),
                         str(seed),
                         str(p["parallel"]),
+                        *(str(int(p["racing"][k])) if type(p["racing"][k]) is bool
+                          else str(p["racing"][k]) for k in (
+                              "firstTest", "blockSize", "eachTest", "mu", "confidence",
+                              "elitist", "postselection", "testType")),
                     ],
                     stdout=log,
                     stderr=log,
@@ -131,9 +179,8 @@ def target(argumentos: list[str]) -> None:
     for chave, valor in zip(pares[::2], pares[1::2], strict=True):
         if chave not in tipos or chave in vals:
             raise ValueError("Parâmetro desconhecido/repetido no target")
-        vals[chave] = tipos[chave](valor)
-    if set(vals) != set(tipos):
-        raise ValueError("Configuração incompleta")
+        vals[chave] = valor
+    vals = valores_configuracao(p, vals)
     cfg = {"id": identificador, "parametros": {**p["configuracoes"][0]["parametros"], **vals}}
     tarefa = {"id": identificador, "instancia": nome, "seed": seed}
     pedido = {"manifesto_sha256": m["sha256"], "tarefa": tarefa, "configuracao": cfg}
@@ -199,7 +246,9 @@ def coletar_elites(pasta: Path) -> tuple[list[dict], list[int]]:
             for i, row in enumerate(csv.DictReader(f), 1):
                 valores = {
                     **p["configuracoes"][0]["parametros"],
-                    **{k: tipo(row[k]) for k, tipo in tipos.items()},
+                    **valores_configuracao(
+                        p, {k: row[k] for k in tipos}, csv_irace=True
+                    ),
                 }
                 chave = identidade(parametros_canonicos(p, {"parametros": valores}))
                 if chave not in vistos:
@@ -218,9 +267,11 @@ def plano_selecao(pasta: Path, *, nome: str, sementes: list[int]) -> dict:
         configuracoes=cfgs,
         sementes=sementes,
         sementes_utilizadas=usadas,
-        instancias=p["particoes"]["validacao"],
+        instancias=p["particoes"][
+            "treino" if p.get("escopo_selecao") == "treino" else "validacao"
+        ],
         sintonia_origem={"pasta": str(pasta), "manifesto_sha256": m["sha256"]},
     )
     if not p["instancias"]:
-        raise ValueError("Sem validação declarada; definir partição antes da seleção")
+        raise ValueError("Sem instâncias declaradas para o escopo de seleção")
     return p

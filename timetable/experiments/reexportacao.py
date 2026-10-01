@@ -55,8 +55,9 @@ def exportar(registro: Path, destino: Path, formatos: list[str],
             return registro.read_bytes()
         return json.dumps(_ler(registro), ensure_ascii=False, sort_keys=True).encode("utf-8")
     dados = bytes_registro()
-    if r.get("tipo") not in {"execucao_alns", "execucao_brkga", "execucao_cplex"}:
-        raise ValueError("Informe um registro canônico de execução ALNS/BRKGA/CPLEX.")
+    if r.get("tipo") not in {"execucao_alns", "execucao_brkga", "execucao_milp",
+                             "execucao_cplex"}:
+        raise ValueError("Informe um registro canônico de execução ALNS/BRKGA/MILP.")
     # Adaptação somente em memória para transferência entre máquinas.
     adaptado = copy.deepcopy(r)
     if instancia:
@@ -67,11 +68,12 @@ def exportar(registro: Path, destino: Path, formatos: list[str],
     if "excel" in formatos:
         exportar_resultado_excel(adaptado, destino)
     if "csv" in formatos:
-        brkga = r['tipo'] in {'execucao_brkga', 'execucao_cplex'}
+        brkga = r['tipo'] in {'execucao_brkga', 'execucao_milp', 'execucao_cplex'}
         if brkga:
             from timetable.experiments.brkga_registros import linha_csv
-            if r['tipo'] == 'execucao_cplex':
-                from timetable.experiments.cplex import linha_csv
+            if r['tipo'] in {'execucao_milp', 'execucao_cplex'}:
+                from timetable.experiments.cplex import linha_csv, normalizar_legado
+                r = normalizar_legado(r)
             linhas = [linha_csv(r)]
         else:
             linhas = r["alns"]["operadores"]

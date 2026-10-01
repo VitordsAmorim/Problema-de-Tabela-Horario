@@ -33,9 +33,15 @@ scenario <- list(
   instances = readLines(file.path(rodada, "treino.txt")),
   maxExperiments = as.integer(args[5]), seed = as.integer(args[6]),
   parallel = as.integer(args[7]), logFile = file.path(rodada, "irace.Rdata"),
+  firstTest = as.integer(args[8]), blockSize = as.integer(args[9]),
+  eachTest = as.integer(args[10]), mu = as.integer(args[11]),
+  confidence = as.numeric(args[12]), elitist = as.logical(as.integer(args[13])),
+  testType = args[15],
   execDir = rodada, testNbElites = 0L, testIterationElites = FALSE,
-  capping = FALSE, postselection = FALSE, deterministic = FALSE, debugLevel = 1L
+  capping = FALSE, postselection = as.logical(as.integer(args[14])),
+  deterministic = FALSE, debugLevel = 1L
 )
+if (length(args) != 15L || isTRUE(scenario$postselection)) stop("Racing não declarado")
 if (file.exists(file.path(rodada, "irace.Rdata"))) {
   scenario$recoveryFile <- file.path(rodada, "irace.Rdata")
 }

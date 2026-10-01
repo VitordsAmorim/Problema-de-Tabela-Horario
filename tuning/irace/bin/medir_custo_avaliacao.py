@@ -1,58 +1,5 @@
 #!/usr/bin/env python3
-"""
-tuning/irace/bin/medir_custo_avaliacao.py
-=========================================
-
-Mede a DISTRIBUICAO do custo por avaliacao do irace, para dimensionar a
-campanha, e nao um ponto.
-
-POR QUE ESTE SCRIPT EXISTE
---------------------------
-O modelo de custo do `scenario.txt` (190 a 200 s por avaliacao, parede de
-12,2 h) veio do `--check` de 01/09/2026: tres observacoes de UMA configuracao
-em UMA instancia. Ele nao se reproduz. Na configuracao `default`, a mesma nos
-dois `--check`, mediu-se 306 s (01/09, Windows), 90 s (02/09, Windows) e 72 s
-(02/09, Linux).
-
-A causa da estimativa ruim e estrutural: o custo por avaliacao depende
-fortemente da CONFIGURACAO. Medido em 02/09 em VIX_20232, com a mesma semente
-e 100 iteracoes, o custo vai de 13 s (canto frio, destruicao minima,
-repair_k_regret = 2) a 168 s (canto quente, destruicao maxima, k_regret = 8):
-FATOR DE 13. Estimar a parede de uma campanha a partir de um ponto do espaco
-nao tem como funcionar; o que se precisa e da MEDIA SOBRE O ESPACO.
-
-PROTOCOLO
----------
-1. Sorteia N configuracoes UNIFORMEMENTE dos dominios do `parameters.txt`,
-   log-uniforme onde o tipo e `r,log`, descartando as que violam a secao
-   `[forbidden]`. E exatamente a distribuicao da PRIMEIRA ITERACAO do irace.
-2. Uma avaliacao de cada em cada instancia de treino, pelo wrapper real
-   (`target-runner.bat` no Windows, `target-runner` no resto), com o mesmo
-   orcamento em iteracoes da campanha e `--parallel` processos simultaneos,
-   para incluir a contencao.
-3. Reporta media, mediana, quartis, minimo e maximo do tempo por avaliacao,
-   por instancia e no total, e dimensiona `maxExperiments` a partir da media.
-
-VIES CONHECIDO, A DECLARAR
---------------------------
-A media sobre amostra uniforme vale para a ITERACAO 1. O irace concentra nas
-elites depois; se destruicao grande vencer o racing, o custo medio sobe ao
-longo da campanha e a parede estoura. Por isso o relatorio inclui a correlacao
-de Spearman entre cada parametro e o tempo: se `fracao_destroy` e
-`repair_k_regret` tiverem correlacao alta, a estimativa e um PISO, nao uma
-previsao.
-
-USO
----
-    # Windows, reproduzindo a campanha (o launcher usa o .bat):
-    python tuning/irace/bin/medir_custo_avaliacao.py -n 12 --parallel 6
-
-    # so o encanamento, rapido:
-    python tuning/irace/bin/medir_custo_avaliacao.py -n 3 --iters 10 --parallel 3
-
-Saida: relatorio em stdout e um CSV por avaliacao em --saida (default
-outputs/tuning/custo/custo_avaliacao_<carimbo>.csv).
-"""
+"""Mede custo das avaliações ALNS para dimensionar orçamento e paralelismo."""
 
 from __future__ import annotations
 
@@ -231,7 +178,7 @@ def spearman(xs: Sequence[float], ys: Sequence[float]) -> float:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[4])
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--cenario", default="alns_proposto")
     ap.add_argument("-n", "--n-configs", type=int, default=12)
     ap.add_argument("--parallel", type=int, default=6)

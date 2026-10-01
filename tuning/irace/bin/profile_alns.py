@@ -1,22 +1,5 @@
 #!/usr/bin/env python3
-"""
-tuning/irace/bin/profile_alns.py
-================================
-
-Perfila UMA execucao do ALNS com cProfile e responde onde vai o tempo da
-iteracao. Existe porque a medicao de 2026-09-01 (bin/medir_paralelismo.py)
-mostrou 96 iteracoes em 60 s na maquina do experimento, cerca de 0,6 s por
-iteracao, duas a tres ordens de grandeza abaixo do que a literatura de CB-CTT
-pratica. Enquanto isso nao mudar, nenhuma campanha de irace de um dia sintoniza
-um ALNS que de fato busca.
-
-O construtivo roda FORA do perfil: o objeto e a iteracao do ALNS.
-
-Uso:
-    python tuning/irace/bin/profile_alns.py                    # 30 iteracoes
-    python tuning/irace/bin/profile_alns.py --iters 100 --top 40
-    python tuning/irace/bin/profile_alns.py --saida perfil.prof # p/ snakeviz
-"""
+"""Mede custos por etapa e iteração ALNS em diagnóstico, sem conclusão comparativa."""
 
 from __future__ import annotations
 
@@ -38,7 +21,7 @@ from timetable.solver.base import SOLVERS  # noqa: E402
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[3])
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--instancia", default="data/instances/ufes/ALG_20232.txt")
     ap.add_argument("--iters", type=int, default=30)
     ap.add_argument("--seed", type=int, default=42)

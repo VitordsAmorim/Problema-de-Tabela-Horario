@@ -22,9 +22,10 @@ def test_ud2_reconhece_comp03_comp15_sem_alterar_entradas():
     assert antes == [(DADOS / f"{n}.ctt").read_bytes() for n in ("comp03", "comp15")]
 
 
-def test_particoes_e_modelo_nao_aprovam_dados_automaticamente():
+def test_modelo_usa_aprovacoes_nominais_e_particoes_disjuntas():
     p = modelo("ufes", "brkga")
-    assert not p["dados_aprovados"] and not p["particoes"]["avaliacao_final"]
+    assert p["dados_aprovados"] and len(p["particoes"]["avaliacao_final"]) == 6
+    assert set(p["aprovacoes_ufes"]) == set(p["particoes"]["avaliacao_final"])
     p["particoes"]["validacao"] = [p["particoes"]["treino"][0]]
     with pytest.raises(ValueError, match="duas partições"):
         validar_particoes(p["particoes"])
@@ -83,6 +84,40 @@ def test_curva_nao_inventa_factivel_antes_da_construcao_nem_compara_geracao():
     assert c[0]["media_todas_factiveis"] is None
     assert c[50]["media_todas_factiveis"] == 10
     assert c[75]["media_todas_factiveis"] == 5
+
+
+def test_curva_preserva_instante_real_e_exclui_melhoria_apos_prazo():
+    registro = {
+        "tipo": "execucao_alns",
+        "contabilidade": {"deslocamento_curva_s": 0},
+        "alns": {
+            "historico_fo": [
+                {"tempo_s": 0, "objetivo": 20, "iteracao": 0},
+                {"tempo_s": 0.013, "objetivo": 10, "iteracao": 1},
+                {"tempo_s": 1.001, "objetivo": 5, "iteracao": 2},
+            ]
+        },
+    }
+    pontos = curva([registro], 1)
+    melhoria = next(p for p in pontos if p["tempo_s"] == 0.013)
+    assert melhoria["media_todas_factiveis"] == 10
+    assert next(p for p in pontos if p["tempo_s"] == 0.01)["media_todas_factiveis"] == 20
+    assert pontos[-1]["tempo_s"] == 1
+    assert pontos[-1]["media_todas_factiveis"] == 10
+
+
+def test_hash_lock_independe_de_crlf_e_detecta_dependencia_alterada(tmp_path):
+    from timetable.experiments.comparacao.protocolo import assinatura_lock
+
+    lf = tmp_path / 'lf.txt'
+    crlf = tmp_path / 'crlf.txt'
+    lf.write_bytes(b'pacote==1.0\noutro==2.0\n')
+    crlf.write_bytes(b'pacote==1.0\r\noutro==2.0\r\n')
+    original = crlf.read_bytes()
+    assert assinatura_lock(lf) == assinatura_lock(crlf)
+    assert crlf.read_bytes() == original
+    crlf.write_bytes(b'pacote==1.1\r\noutro==2.0\r\n')
+    assert assinatura_lock(lf) != assinatura_lock(crlf)
 
 
 def test_gap_zero_nao_divide_por_zero_e_exige_contexto():
@@ -175,6 +210,80 @@ def test_piloto_matriz_e_sementes():
     assert len(p["instancias"]) == 4 and p["parallel"] == 1
     with pytest.raises(ValueError, match="sementes"):
         plano_piloto("ufes", 60, [101, 101])
+
+
+def test_piloto_matriz_representativa_e_recomendacao_conservadora():
+    from timetable.experiments.comparacao.piloto import (
+        matriz_piloto,
+        plano_piloto,
+        recomendacoes,
+    )
+
+    p = plano_piloto("ufes", 60, [101, 211], limites=[60, 120], parallel=[1, 2],
+                      representativas=True)
+    assert len(matriz_piloto(p, 1)) == 96
+    linhas = [{"metodo": "alns", "limite_s": 60, "parallel": 1, "passos": n}
+              for n in (500, 1100)]
+    linhas += [{"metodo": "brkga", "limite_s": 60, "parallel": 1,
+                "limite_busca_s": 54, "parametros": {"populacao": 100},
+                "desempenho_brkga": {"populacao_inicial_completa": False,
+                                     "fases": {"avaliacao": {"n": 5, "max_s": 1}}}}]
+    r = recomendacoes(p, linhas)
+    alns = next(x for x in r if x["metodo"] == "alns" and x["limite_s"] == 60
+                and x["parallel"] == 1)
+    brkga = next(x for x in r if x["metodo"] == "brkga" and x["limite_s"] == 60
+                 and x["parallel"] == 1)
+    assert alns["dominio"] == [80, 100]
+    assert alns["horizonte_resfriamento_iteracoes"] == 800
+    assert brkga["dominio"] == [3, 8]
+    linhas[0]["passos"] = 200
+    assert recomendacoes(p, linhas)[0]["dominio"] is None
+
+
+def test_calibracao_congela_maquina_orcamento_codigo_e_dominios(monkeypatch):
+    import copy
+
+    from timetable.experiments.comparacao import piloto
+    from timetable.experiments.comparacao.protocolo import identidade
+    from timetable.experiments.comparacao.sintonia import texto_parametros
+
+    p = modelo("ufes", "alns")
+    p["tempo_total_s"] = 60
+    monkeypatch.setattr(piloto, "assinatura_execucao", lambda: "fonte")
+    resumo = {
+        "problema": "ufes", "completo": True, "sem_carga_externa": True,
+        "representativas": True, "sementes": [101, 211],
+        "instancias_treino": p["particoes"]["treino"], "ambiente": piloto.ambiente(),
+        "codigo": {"fontes_sha256": "fonte"}, "entradas_sha256": {},
+        "recomendacoes": [{"metodo": "alns", "limite_s": 60, "parallel": 1,
+                           "dominio": [80, 100], "horizonte_resfriamento_iteracoes": 800}],
+    }
+    resumo["sha256"] = identidade(resumo)
+    novo = piloto.calibrar(p, resumo)
+    assert novo["horizonte_resfriamento_iteracoes"] == 800
+    assert '(80, 100)' in texto_parametros(novo)
+    assert '(80, 140)' in texto_parametros(p)
+    outro = copy.deepcopy(novo)
+    outro["tempo_total_s"] = 120
+    with pytest.raises(ValueError, match="orçamento"):
+        piloto.conferir_calibracao(outro)
+    monkeypatch.setattr(piloto, "ambiente", lambda: {**resumo["ambiente"], "maquina": "VIX"})
+    with pytest.raises(ValueError, match="maquina"):
+        piloto.conferir_calibracao(novo)
+
+
+def test_racing_tem_valores_efetivos_e_calendario_valido():
+    from timetable.experiments.comparacao.protocolo import validar_racing
+
+    p = modelo("ufes", "alns")
+    validar_racing(p)
+    assert p["racing"]["postselection"] is False and p["racing"]["testType"] == "friedman"
+    p["racing"]["eachTest"] = 2
+    with pytest.raises(ValueError, match="múltiplo"):
+        validar_racing(p)
+    del p["racing"]["blockSize"]
+    with pytest.raises(ValueError, match="oito"):
+        validar_racing(p)
 
 
 def test_relatorio_inclui_comp15_e_sensibilidade(tmp_path, monkeypatch):

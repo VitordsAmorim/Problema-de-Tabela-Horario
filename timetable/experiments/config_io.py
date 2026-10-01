@@ -1,26 +1,4 @@
-"""
-timetable.experiments.config_io
-===============================
-
-Carga e validacao da configuracao externa do pipeline experimental
-(``config/ufes/experimento.toml``).
-
-Responsabilidades:
-
-  - Ler o arquivo TOML (via ``tomllib`` no Python >= 3.11 ou ``tomli`` no
-    3.10) e validar chaves desconhecidas: typo em experimento de pesquisa
-    nao pode falhar silenciosamente.
-  - Aplicar defaults do codigo para chaves ausentes. Os defaults espelham
-    EXATAMENTE os valores que historicamente ficavam hardcoded no topo de
-    ``cli.py``: rodar sem TOML e sem argumentos produz o mesmo experimento.
-  - Fazer merge raso dos overrides ``[parametros.*]`` sobre COPIAS dos
-    dicts de ``timetable/solver/config.py`` (os originais nunca sao
-    mutados).
-
-Ordem de precedencia final (aplicada pelo ``cli.py``):
-
-    defaults do codigo  <  arquivo TOML  <  argumentos de CLI
-"""
+"""Valida TOML e aplica precedência: valores-base, arquivo, CLI."""
 
 from __future__ import annotations
 
@@ -35,12 +13,10 @@ from timetable.solver.alns.ufes.config import (
 )
 
 # ──────────────────────────────────────────────────────────────────────────────
-# Defaults do codigo: espelham as antigas constantes do topo de cli.py.
 # ──────────────────────────────────────────────────────────────────────────────
 
 DEFAULTS: Dict[str, Dict[str, Any]] = {
     "execucao": {
-        # Antiga constante INSTANCIAS.
         "instancias": [
             "data/instances/ufes/ALG_20232.txt",
             "data/instances/ufes/ALG_20241.txt",
@@ -48,7 +24,6 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
             "data/instances/ufes/VIX_20241.txt",
             "data/instances/ufes/toy_UFES.ctt",
         ],
-        # Antiga VARIANTES_JANELAS (v1/v2 arquivadas em legacy/).
         "variantes_janelas": ["periodos_vagos"],
         "etapa": "alns",
         "seed_construcao": None,
@@ -56,14 +31,12 @@ DEFAULTS: Dict[str, Dict[str, Any]] = {
         "dir_construtivos": "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos",
     },
     "construtivos": {
-        # Antigas flags EXECUTAR_* dos construtivos.
         "guloso_restricao_mrv_lcv": True,
         "aleatorio": True,
         "fo_gulosa_cpp": True,
         "fo_elite": True,
     },
     "alns": {
-        # Antigas EXECUTAR_ALNS / ALNS_VARIANTE / ALNS_MODO.
         "executar": True,
         "variante": "proposto",
         "modo": "unico",
@@ -191,8 +164,8 @@ def carregar_config_experimento(caminho: Optional[Path]) -> ConfiguracaoExperime
         raise ValueError(
             "Use apenas ALNS proposto, modo unico; para gerar iniciais use etapa=construir."
         )
-    if config["parametros"]["alns"]["selecao_operador"] != "selecao_reativa":
-        raise ValueError("A seleção de produção é exclusivamente reativa.")
+    if config["parametros"]["alns"]["selecao_operador"] not in {"selecao_reativa", "uniforme"}:
+        raise ValueError("Seleção deve ser selecao_reativa ou uniforme (ablação).")
     # Limite entre o TOML dinâmico e o contrato consumido pela CLI. Mantém as
     # validações e os campos históricos; TypedDict não converte valores em runtime.
     return cast(ConfiguracaoExperimento, config)

@@ -1,8 +1,4 @@
-# Espaco de 740 no protocolo atual de quatro instancias; ver docs/EXPERIMENTOS.md.
-# B <= (740-1)/5 = 147,8: teto arredondado 140; piso 5*16 = 80.
-# Dominios herdados do espaco aprovado em 10/09/2026. Referencias e derivacoes:
-# docs/AVALIACAO_PARAMETROS_IRACE_20260910.md
-# Minimo de destruicao fixado em 3 no protocolo.toml; sem forbidden redundante.
+# Parâmetros e protocolo: docs/espaco_de_busca.md e docs/EXPERIMENTOS.md.
 fracao_destroy           "--fracao-destroy "           r      (0.05, 0.40)
 fracao_piora_inicial     "--fracao-piora-inicial "     r,log  (0.01, 0.30)
 razao_declinio           "--razao-declinio "           r,log  (0.0001, 0.1)

@@ -1,12 +1,3 @@
-% =============================================================================
-%  tabela_horario.tex
-%  Submissao para o LVIII SBPO 2026 - formato sbpo-template.sty
-%  Versão de trabalho ampliada: até 16 páginas; ajustar ao edital na submissão.
-%
-%  Revisado em 14/09/2026 para a implementação e os dados provisórios correntes.
-%  Versão anterior preservada em legacy/documentos_antes_20260908.
-%  Corrida de 13-14/09: exploratória, com seis cortes; não integra as dez válidas.
-% =============================================================================
 \documentclass[a4paper,11pt]{article}
 \usepackage{sbpo-template}
 \usepackage[brazil]{babel}
@@ -24,7 +15,6 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{xcolor}
-% Carregar após natbib: cada número citado aponta para sua entrada bibliográfica.
 \usepackage{hyperref}
 \hypersetup{
   colorlinks=true,
@@ -49,21 +39,12 @@
 \algrenewcommand\algorithmicwhile{\textbf{enquanto}}
 \algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
 \algrenewcommand\algorithmicensure{\textbf{Saída:}}
-% Permitir pseudocódigos altos junto ao texto, sem páginas de float quase vazias.
 \renewcommand{\topfraction}{0.9}
 \renewcommand{\bottomfraction}{0.8}
 \renewcommand{\textfraction}{0.08}
 \renewcommand{\floatpagefraction}{0.8}
 
-% -----------------------------------------------------------------------------
-% MARCACAO DE LACUNAS
-% Troque a definicao abaixo pela versao comentada para produzir o PDF final
-% sem os destaques. NAO apague as chamadas: elas sao a lista de pendencias.
-% -----------------------------------------------------------------------------
 \newcommand{\pendente}[1]{\textcolor{red}{\textbf{[PENDENTE: #1]}}}
-% \newcommand{\pendente}[1]{}
-% Campo editorial: substituir somente após consolidar e conferir os resultados.
-\newcommand{\resultadoapreencher}[1]{\colorbox{yellow}{\strut #1}}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -104,13 +85,6 @@
 }
 
 \vspace{8mm}
-% RESUMO/ABSTRACT: a frase final abaixo é um molde editorial, não um resultado
-% já demonstrado. X permanece destacado em amarelo nas duas versões.
-% Comparador proposto: iniciais construtivas compatíveis; confirmar na análise final.
-% Calcular reduções relativas com a mesma FO e explicitar a agregação no corpo.
-% A corrida de 13--14/09/2026 teve seis cortes por suspensão do computador;
-% suas 2.399 avaliações são exploratórias e não sustentam o percentual final.
-% Substituir X e revisar a frase (inclusive a direção do ganho) após as corridas válidas.
 \begin{resumo}
 Este trabalho apresenta uma abordagem baseada em Adaptive Large Neighborhood Search (ALNS) para o Problema de Tabela-Horário Universitária no contexto da
 Universidade Federal do Espírito Santo (UFES). O problema consiste em distribuir
@@ -120,9 +94,9 @@ A partir de uma solução inicial, o método remove e reinsere conjuntos de aula
 para explorar diferentes organizações da grade. A seleção dos operadores é
 ajustada de forma reativa conforme a qualidade das soluções produzidas, enquanto
 o critério do Simulated Annealing permite aceitar pioras para diversificar a
-busca, preservando a melhor solução factível encontrada. Em instâncias reais da
-UFES, o método obtém soluções, em média, \resultadoapreencher{X\% melhores}
-que as soluções iniciais, considerando a redução do valor da função objetivo.
+busca, preservando a melhor solução factível encontrada. A sintonia utiliza
+quatro instâncias reais; a avaliação final em instâncias independentes e a
+comparação sob orçamento temporal comum permanecem necessárias.
 \end{resumo}
 \bigskip
 \begin{palchaves}
@@ -139,9 +113,9 @@ Starting from an initial solution, the method removes and reinserts sets of
 lectures to explore different timetable arrangements. Operator selection is
 reactively adjusted according to the quality of the generated solutions, while
 the Simulated Annealing acceptance criterion allows worsening moves to diversify
-the search, preserving the best feasible solution found. On real UFES instances,
-the method obtains solutions that are, on average, \resultadoapreencher{X\% better}
-than the initial solutions in terms of objective function value reduction.
+the search, preserving the best feasible solution found. Tuning uses four real
+instances; final evaluation on independent instances and comparison under a
+common time budget remain necessary.
 \end{abstract}
 \bigskip
 \begin{keywords}
@@ -420,7 +394,7 @@ das alocações que satisfazem H1--H8. A função objetivo reportada é
 \begin{equation}
  FO(s)=\sum_{j=1}^{6} w_j\phi_j(s),\qquad w_j\geq0.
 \end{equation}
-Os pesos são definidos em \texttt{config/pesos\_soft.toml}, congelados por
+Os pesos são definidos em \texttt{config/ufes/pesos\_soft.toml}, congelados por
 campanha e registrados em cada execução. Na ordem abaixo, valem
 $(5,5,50,100,100,1000)$; não variam entre instâncias nem durante a sintonia.
 Nas expressões seguintes, $A_c(s)$ contém as aulas alocadas da disciplina $c$,
@@ -492,7 +466,10 @@ limitações, sem alteração automática dos dados.
 Para avaliar estados parciais, o critério de aceitação utiliza
 $F(s)=FO(s)+\pi\,|A\setminus A(s)|$, onde $A(s)$ contém as aulas alocadas e
 $\pi$ é a penalidade por aula ausente. Essa pontuação transitória não substitui a
-FO suave no relatório. A incumbente é comparada lexicograficamente por
+FO suave no relatório. A penalidade participa tanto da aceitação quanto da
+pontuação creditada à seleção reativa. Uma solução final completa não implica
+que todas as candidatas intermediárias tenham sido completas.
+A incumbente é comparada lexicograficamente por
 inadmissibilidade, quantidade de aulas ausentes e FO; uma candidata parcial
 não pode substituir uma incumbente factível apenas por ser mais barata.
 Formalmente, usa-se $\chi(s)=([s\notin\mathcal S],|A\setminus A(s)|,FO(s))$,
@@ -601,14 +578,6 @@ explica por que minimizar apenas a FO suave de estados parciais produziria
 uma avaliação enganosa. Sua construção é original, inspirada no uso de grades
 antes/depois em \citet{lima:24,monteiro:17}; não foi copiada uma figura dessas fontes.
 
-% Transcrição do Algoritmo 1 do PDF pseudocodigo_selecao_reativa.pdf (22/07/2026).
-% Somente apresentação adaptada ao pacote algorithmicx do artigo.
-% A lógica solicitada é preservada, inclusive a comparação escalar f(s') < f*.
-% Ressalvas editoriais: este esquema não explicita a proteção lexicográfica nem
-% a rejeição de conflitos rígidos presentes no código e descritas no texto.
-% D, R e A têm aqui significado local; f corresponde à pontuação F do artigo.
-% A menção original a Eqs. 1/2 no comentário foi substituída por "probabilidades"
-% para não apontar erroneamente para as equações de restrições deste artigo.
 \begin{algorithm}[htbp]
 \small
 \caption{ALNS com seleção reativa dos operadores}
@@ -627,8 +596,8 @@ $\gamma$ & fator de resfriamento do SA, com $0<\gamma<1$\\
 $T_{\min}$ & temperatura mínima do SA\\
 \multicolumn{2}{@{}l@{}}{\textit{critério de parada}}
 \end{tabular}
-\Ensure $s^*$ = melhor solução encontrada
-\State $s\gets s_0$; $s^*\gets s_0$; $f^*\gets f(s_0)$ \Comment{corrente, melhor global e sua FO}
+\Ensure $s^*$ = melhor solução factível encontrada
+\State $s\gets s_0$; $s^*\gets s_0$ \Comment{inicial factível, corrente e incumbente}
 \State $T\gets T_0$ \Comment{temperatura do Simulated Annealing}
 \State $P^D\gets\textsc{SelecaoReativa}(D,B,\delta)$ \Comment{distribuição dos operadores de destruição}
 \State $P^R\gets\textsc{SelecaoReativa}(R,B,\delta)$ \Comment{distribuição dos operadores de reparo}
@@ -641,17 +610,17 @@ $T_{\min}$ & temperatura mínima do SA\\
   \State $(s',A)\gets d(s',k)$ \Comment{remove $k$ aulas (as fixas nunca)}
   \State $s'\gets r(s',A\cup\mathcal U)$ \Comment{reinsere removidas ($A$) e não alocadas ($\mathcal U$)}
   \State $\mathcal U'\gets\{\text{aulas de }s'\text{ ainda não alocadas}\}$ \Comment{o que o reparo não inseriu}
-  \State Avaliar $f(s')$ \Comment{softs e penalidade por não alocação}
-  \State $P^D.\textsc{Registrar}(d,f(s'))$; $P^R.\textsc{Registrar}(r,f(s'))$ \Comment{credita a FO aos operadores}
+  \State Avaliar $FO(s')$, $F(s')$ e as violações rígidas
+  \State $P^D.\textsc{Registrar}(d,F(s'))$; $P^R.\textsc{Registrar}(r,F(s'))$ \Comment{credita a pontuação da candidata}
   \If{$i\bmod B=0$}
     \State $P^D.\textsc{Atualizar}()$; $P^R.\textsc{Atualizar}()$ \Comment{recalcula as probabilidades}
   \EndIf
   \State Sortear $u\gets U(0,1)$ \Comment{$u$ escolhido aleatoriamente entre $[0,1]$}
-  \State $\textit{aceito}\gets(f(s')<f(s))\ \textbf{ou}\ (u<\exp(-(f(s')-f(s))/T))$ \Comment{Simulated Annealing}
+  \State $\textit{aceito}\gets\textsc{Aceitar}(s',s,s^*,F,T,u)$ \Comment{proteção rígida e critério descrito no texto}
   \If{\textit{aceito}}
     \State $s\gets s'$; $\mathcal U\gets\mathcal U'$ \Comment{candidata vira corrente}
-    \If{$f(s')<f^*$}
-      \State $s^*\gets s'$; $f^*\gets f(s')$ \Comment{atualiza o melhor global}
+    \If{$s'\in\mathcal S$ e $FO(s')<FO(s^*)$}
+      \State $s^*\gets s'$ \Comment{preserva a melhor factível}
     \EndIf
   \EndIf
   \State $T\gets\max(T_{\min},\gamma\cdot T)$ \Comment{resfriamento geométrico}
@@ -735,9 +704,9 @@ $\Pi_i/\Pi_j=(M_j/M_i)^\delta$. Valores maiores de $\delta$ acentuam a
 preferência pelas menores médias; o expoente não mede a contribuição individual.
 
 Com $|\mathcal{D}|=16$, $|\mathcal{R}| = 11$ e $B = 100$,
-a primeira atualização ocorre na iteração $B = 100$. Na configuração de
-referência, a avaliação final executa 740 iterações, ou sete atualizações.
-A distribuição inicial permanece uniforme durante cerca de $14\%$ dele na configuração avaliada,
+a primeira atualização ocorre na iteração $B = 100$. Na configuração anterior ao racing,
+a referência operacional executa 740 iterações, ou sete atualizações.
+A distribuição inicial permanece uniforme durante cerca de $14\%$ dele na configuração de referência,
 com a ressalva do sorteio dos operadores ainda não amostrados. Em 200 iterações,
 a atualização da última iteração não influencia uma escolha posterior.
 Assim, orçamento e tamanho do portfólio limitam o número de oportunidades de
@@ -757,42 +726,64 @@ Execuções detalhadas da CLI e dos pilotos geram um JSON canônico com semente,
 entrada e inicial identificadas
 por hash, configuração, solução antes/depois, penalidades cruas e ponderadas,
 violações duras, aulas alteradas, trajetória e tempo do ALNS. O tempo dos
-construtivos pertence à etapa de preparação. Não há tempos de Tabu Search ou de
-busca local independente a somar. A CLI informa progresso e, ao receber Ctrl+C
+construtivos pertence à etapa de preparação. A CLI informa progresso e, ao receber Ctrl+C
 dentro da busca, restaura a incumbente e salva uma execução interrompida.
 Isso não equivale a retomar exatamente o estado do gerador e das distribuições.
 Nas avaliações internas do racing, o target-runner devolve a FO; o irace
 preserva parâmetros, pares instância--semente, custos e tempos no Rdata.
 Não se exportam grades e trajetórias completas para cada avaliação interna.
-As fontes, os pesos e as iniciais são congelados uma vez por campanha e
-compartilhados pelas suas corridas; hashes permitem conferir a procedência.
+A revisão Git identifica o código executado. Pesos, entradas e iniciais têm
+hashes e referências compartilhadas; novas campanhas não guardam cópias do projeto.
 
 \section{Avaliação computacional}
 
 \subsection{Instâncias, ambiente e protocolo}
-O treino utiliza ALG\_20232 e VIX\_20232; ALG\_20241 e VIX\_20241 ficam
-reservadas para a avaliação temporal final. A instância Toy é usada somente
+O treino utiliza ALG\_20232, VIX\_20232, ALG\_20241 e VIX\_20241.
+A instância Toy é usada somente
 para verificação funcional. As FOs das iniciais salvas são, respectivamente,
 1685, 565, 400 e 285, obtidas com semente de construção 42. Essas iniciais
 permanecem fixas: a semente da busca ALNS varia, sem reconstruir a grade.
 
-O ambiente registrado utiliza Windows (build 26200), processador Intel com
-12 processadores lógicos, Python 3.11.9, R 4.6.1 e irace 4.4.3,
-com a variável \texttt{PYTHONHASHSEED} fixada em zero. O cenário de sintonia fixa 740
-iterações por avaliação, teto de segurança de 2.400 segundos e quatro
-avaliações simultâneas. As dez corridas planejadas usam sementes irace de
-2001 a 2010 e até 2.400 avaliações por corrida. Essas sementes identificam
-as corridas do configurador; as sementes ALNS são administradas pelo irace.
-O racing é elitista, com teste de Friedman e primeira comparação estatística
-após dez avaliações por candidata ainda participante. A avaliação automática
-no conjunto reservado está desativada durante a sintonia
-(\texttt{testNbElites = 0} no cenário), de modo que nenhuma das instâncias
-reservadas foi executada nesta campanha.
+A sintonia preservada usa Python 3.11.9, R 4.6.1, irace 4.4.3 e
+\texttt{PYTHONHASHSEED=0}, com revisão Git, pesos, entradas e iniciais
+identificados por hash.
+
+O cenário \texttt{alns\_reativo\_740\_\allowbreak4inst}
+fixa 740 iterações, teto de segurança de 2.400 segundos e três rodadas
+com até 10.000 avaliações cada. As sementes do configurador são distintas
+das sementes ALNS. O racing elitista usa Friedman, com os parâmetros efetivos:
+\begin{quote}
+\small
+\texttt{blockSize=4, firstTest=3, eachTest=1, mu=12,}\\
+\texttt{confidence=0.95, elitist=1, postselection=1.}
+\end{quote}
+Não realiza testes automáticos nas instâncias finais.
+O tamanho do bloco multiplica os intervalos de eliminação; por isso,
+\texttt{firstTest=3} não significa três chamadas individuais antes do
+primeiro teste \citep{irace:manual}.
+A reordenação das avaliações das elites impede presumir balanceamento
+por instância em toda eliminação.
+
+As quatro instâncias congeladas são treino. O teste reservado reúne seis
+instâncias: Alegre em 2026/1 e 2026/2; Vitória em 2025/1, 2025/2, 2026/1 e 2026/2.
+O autor aprovou os bytes e declarou que verificações prévias não
+influenciaram decisões. No treino, 960 reavaliações factíveis, com
+16 configurações e 15 sementes por instância, selecionam
+\texttt{r03\_c374} pelo menor posto médio (7,35).
+Essa é uma escolha operacional para 740 iterações. Como a configuração foi
+escolhida nesses mesmos dados, diferenças entre as elites não constituem
+evidência confirmatória de superioridade. A avaliação confirmatória utiliza
+a configuração congelada, novas sementes e somente o teste reservado.
+Esse cuidado responde ao viés de seleção discutido por
+\citet{cawley:10}; a aplicação aqui é à escolha de parâmetros de otimização.
+Não se executa um segundo bloco de seleção sem uma pergunta específica de
+estabilidade. Mudanças de algoritmo ou orçamento exigem novo protocolo e
+sintonia própria.
 
 \subsection{Espaço de busca e calibração dos parâmetros}
 \begin{table}[htbp]
 \centering\small
-\caption{Espaço único de sintonia do cenário ALNS reativo a 740 iterações.
+\caption{Espaço de sintonia do cenário ALNS reativo a 740 iterações.
 R: real; I: inteiro. Referência é a configuração anterior ao racing.}
 \label{tab:calibracao}
 \begin{tabular}{llclll}
@@ -825,168 +816,176 @@ O intervalo de $B$ oferece cinco a nove atualizações
 que afetam escolhas posteriores e 5 a 8,75 observações uniformes esperadas por
 destrutivo; não garante precisão sob probabilidades concentradas.
 Os intervalos delimitam uma hipótese de busca; não demonstram que o ótimo
-esteja no domínio nem que 2.400 avaliações sejam suficientes para identificá-lo.
+esteja no domínio nem que o orçamento do racing seja suficiente para identificá-lo.
 
-\subsection{Ensaios preparatórios concluídos}
-O piloto avaliou a referência e 11 configurações sorteadas, com cinco sementes
-pareadas por configuração nas duas instâncias de treino: 120 execuções válidas
-de 740 iterações. Um ensaio irace posterior completou 750 avaliações e retornou
-as elites 24, 31, 34, 41 e 18. Elas e a referência foram reavaliadas em dez
-sementes novas (20261001 a 20261010) nas duas instâncias, perfazendo mais 120
-execuções completas e factíveis. Os identificadores são locais a cada corrida:
-a elite 24 deste ensaio não é uma elite da corrida de 2.399 avaliações.
+A pequena intensidade de ruído em algumas elites motiva um estudo pareado
+entre zero e valores próximos; não determina sua remoção. Para a penalidade
+$\pi$, registram-se candidatas parciais, ausência de aulas, aceitação,
+pontuação e trajetória da melhor factível. A simplificação do espaço requer
+evidência desse estudo; preservam-se os dez parâmetros do cenário concluído.
+O espaço alternativo com escolha entre seleção uniforme e reativa mantém
+$B$ e $\delta$ ativos somente na variante reativa. Escolher a melhor variante
+nesse espaço não substitui a ablação com os demais fatores constantes.
 
-A Figura~\ref{fig:reavaliacao-pareada} apresenta as diferenças médias pareadas
-$FO(\text{elite})-FO(\text{referência})$; valores negativos favorecem a elite.
-Em ALG\_20232, a elite 24 obteve média 1328,0 (DP 10,33), contra 1339,5
-(DP 9,26) da referência, diferença de $-11{,}5$ ou redução média de 0,86\%.
-Foram sete vitórias, dois empates e uma derrota nas dez sementes. Em
-VIX\_20232, ambas obtiveram FO 135 em todas as sementes. O ganho em ALG
-veio acompanhado de aumento do tempo médio de 57,10 para 79,25 segundos;
-em VIX, de 50,97 para 67,60 segundos. As demais elites não dominaram a
-referência nas duas instâncias. São comparações descritivas no treino,
-sem declaração de significância estatística ou superioridade no teste reservado.
-
-As 60 execuções dessa reavaliação em VIX\_20232 permitem decompor a FO final,
-registro que a corrida de sintonia não exporta. Em todas as 60, a parcela de
-compactação de currículo termina em 100, correspondente a uma única violação;
-a variação restante concentra-se em estabilidade de horário, que assume 30 em
-uma execução, 35 em 57 e 45 em duas, e em estabilidade de sala, que assume 5 em
-duas. As parcelas de janelas de professor, sobrecarga docente e optativas fora
-do turno terminam em zero em todas. O valor 135, observado em 55 das 60
-execuções, é portanto 100 de compactação mais 35 de estabilidade de horário.
-Não há limitante inferior calculado para essa instância, de modo que não se
-afirma otimalidade; registra-se apenas que a busca reincide no mesmo ponto sob
-configurações e sementes distintas.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\linewidth]{resultados/provisorios_20260914/reavaliacao_pareada.pdf}
-\caption{Reavaliação das elites do ensaio de 750 avaliações em sementes novas.
-Cada barra é a média de dez diferenças pareadas. As escalas verticais diferem
-entre painéis; as barras não representam intervalos de confiança.}
-\label{fig:reavaliacao-pareada}
-\end{figure}
-
-\subsection{Corrida exploratória de 2.399 avaliações}
+\subsection{Sintonia concluída e alcance dos resultados}
 \label{sec:resultados}
-Entre 13 e 14/09/2026, uma corrida de semente irace 2001 avaliou 171
-configurações em oito etapas de racing, totalizando 2.399 chamadas ao ALNS
-(Figura~\ref{fig:avaliacoes-racing}). O encerramento registrado foi insuficiência
-do saldo para realizar outro racing com o número mínimo de candidatas.
-Logo, a diferença de uma avaliação em relação ao máximo de 2.400 não é, por si,
-uma falha: o parâmetro estabelece um teto, não uma contagem obrigatória.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.92\linewidth]{resultados/provisorios_20260914/avaliacoes_racing.pdf}
-\caption{Distribuição das 2.399 avaliações novas pelas etapas de racing.
-As etapas 7 e 8 incluem quatro e dois cortes, respectivamente. Não é uma curva
-de convergência do ALNS: cada avaliação interna possui seu próprio horizonte.}
-\label{fig:avaliacoes-racing}
-\end{figure}
+Os registros locais da campanha de três rodadas declaram, respectivamente,
+10.000, 9.988 e 9.996 avaliações: 29.984 chamadas, sem avisos de orçamento.
+O teto do irace é um máximo, não uma exigência de gastar exatamente 10.000
+chamadas. Esses registros demonstram execução da sintonia no treino;
+não identificam a configuração de melhor desempenho esperado no teste.
 
-A limitação relevante é distinta: seis chamadas terminaram antes de 740
-iterações, com 572, 688, 542, 1, 551 e 520 iterações. A investigação local
-associou esses cortes à suspensão do Windows, contabilizada no tempo decorrido
-usado pelo teto de segurança. O executor registrou os avisos, mas devolveu custos
-numéricos ao irace, permitindo que o racing prosseguisse. O tempo de parede da
-corrida foi 21,38 horas, incluindo os períodos de suspensão; não é utilizado
-como estimativa limpa do custo computacional. As 2.393 chamadas sem aviso
-não tornam a corrida válida, pois os custos truncados podem afetar decisões
-de eliminação e amostragem. Remover ou substituir seis observações posteriormente
-não recompõe a história adaptativa. Esta corrida permanece como material
-exploratório e não integra o conjunto das dez corridas válidas.
+A seleção das elites deduplicadas foi concluída com sementes inéditas e
+pareadas. Ela permanece interna ao treino. Os resultados
+dependem da inicial de construção em semente 42 e não medem a variabilidade
+do processo completo de construção e busca.
 
-\subsection{Configurações de elite provisórias}
-A ordem final do racing foi 124, 88, 135, 105 e 151. A
-Tabela~\ref{tab:elites-provisorias} apresenta os dez parâmetros de cada vetor,
-extraídos do Rdata e ordenados pelo registro final de elites. Uma única corrida
-já fornece esse conjunto; as cinco configurações não são cinco corridas
-independentes. Também não se deve formar uma nova configuração escolhendo,
-separadamente, valores de colunas diferentes: as interações entre parâmetros
-fazem parte do comportamento avaliado.
+As 740 iterações são o horizonte operacional da campanha concluída: não
+demonstram saturação da busca nem igualam tempo entre métodos. O estudo de
+ampliação para 1.480 iterações prevê execuções no treino, com instâncias,
+iniciais e sementes pareadas. A extensão mantendo o resfriamento original
+é distinguida do cronograma recalculado para terminar em 1.480 iterações,
+pois o segundo modifica também a aceitação. Reportam-se a melhoria da FO,
+seus componentes, a factibilidade, o trabalho executado e o custo adicional.
+Nenhum valor-p é atribuído a esse estudo antes de conferir os dados,
+as sementes e as comparações realizadas. Suas medições ainda não estão
+disponíveis na máquina destinada às campanhas.
 
-\input{resultados/provisorios_20260914/tabelas.tex}
+\subsection{Protocolo temporal principal}
+\label{sec:temporal}
 
-As cinco elites foram avaliadas nos mesmos 28 pares instância--semente, sendo
-14 por instância (Tabela~\ref{tab:fo-elites}). As duas colunas da tabela são as
-instâncias de treino ALG\_20232 e VIX\_20232, e nenhuma outra: as instâncias
-reservadas não foram avaliadas nesta corrida. O total de 14 pares por instância
-excede as 12 linhas do arquivo de treino porque o racing elitista acrescenta uma
-instância nova por iteração, com semente inédita. Nenhuma das seis chamadas
-truncadas pertence diretamente a essas elites, mas a seleção do conjunto
-continua condicionada ao racing afetado.
+O protocolo principal de comparação com BRKGA exige uma configuração do ALNS
+sintonizada pelo mesmo orçamento temporal da comparação. A campanha de
+740 iterações permanece como estudo de desenvolvimento e resultado
+complementar, com identificação própria. Seus parâmetros não são
+transferidos como configuração validada para o regime por tempo.
+Sintonia, seleção e teste desse regime preservam a separação entre os
+dados usados para decidir e os utilizados para confirmar desempenho.
 
-Em ALG\_20232 as médias vão de 1320,36 a 1332,50, com desvios amostrais de 9,90
-a 29,53. Em VIX\_20232 o quadro é outro: das 70 avaliações das cinco elites, 68
-devolvem exatamente 135, e três elites apresentam desvio nulo. As duas médias
-que diferem de 135,00 decorrem de uma única observação discrepante cada, 130 na
-elite 88 e 145 na elite 151; nesses casos o desvio amostral mede o ponto
-isolado, não dispersão de desempenho. A menor média em VIX\_20232, portanto,
-não identifica a melhor configuração nessa instância.
+Os pilotos de tempo e as campanhas são destinados à máquina
+\texttt{VIXNBK235659}, em janelas sem MILP ou outras cargas intensivas.
+Verificações funcionais em \texttt{brisingr} não calibram domínios para
+essa máquina. No ALNS, mede-se a vazão de iterações em configurações
+representativas e em diferentes pontos da busca. O domínio de $B$ deve
+permitir amostragem dos portfólios e várias atualizações úteis no prazo.
+O intervalo $[80;140]$, fundamentado em 740 iterações, não é adotado
+automaticamente. O horizonte usado para calcular o resfriamento é
+revisado junto com $B$ e registrado no plano. Esse procedimento conserva
+segmentos em iterações; segmentos por fração do tempo exigiriam outro
+mecanismo e outro estudo.
 
-A consequência é metodológica. O racing decide por Friedman sobre os postos de
-cada par instância--semente. Com VIX\_20232 praticamente constante entre
-candidatas, os postos nessa instância são empates quase perfeitos e a
-discriminação provém, na prática, de ALG\_20232; o orçamento gasto na primeira
-contribui pouco para separar configurações. A ordem do irace decorre dos
-rankings no racing, não de uma prova de dominância em cada instância. Médias
-obtidas nos pares usados para selecionar as elites não estimam imparcialmente a
-generalização; por isso, não são comparadas como se fossem a reavaliação em
-sementes novas.
+No BRKGA, o piloto separa preparação, decodificação de indivíduos,
+formação da população inicial e gerações completas. O domínio da
+população deve deixar tempo para evolução após a inicialização.
+Populações pequenas não são excluídas apenas por seu tamanho; sua
+adequação depende do custo medido e do desempenho no treino.
+ALNS e BRKGA recebem sintonia própria, sob as mesmas condições de
+execução e custo total contabilizado.
 
-Observam-se $B$ entre 128 e 137, arrependimento de ordem 7 ou 8 e razões de
-declínio entre 0,000149 e 0,000446. Essas concentrações são hipóteses a observar
-nas próximas corridas, não justificativas suficientes para estreitar os
-intervalos. Em particular, a proximidade de alguns valores aos limites do
-domínio não estabelece sua importância isolada. A referência e os intervalos
-permanecem fixos para a campanha planejada.
+O plano temporal declara os valores efetivos de \texttt{firstTest},
+\texttt{blockSize}, \texttt{eachTest}, \texttt{mu}, \texttt{confidence},
+\texttt{elitist}, \texttt{postselection} e do teste de eliminação,
+além das sementes, paralelismo e orçamento. Nesse executor,
+\texttt{postselection=0}. Os demais valores são congelados no plano,
+sem presumir equivalência com o racing de desenvolvimento.
+Os resultados dos pilotos e a configuração temporal final permanecem
+pendentes; não se apresenta estimativa de custo como tempo observado.
 
-\subsection{Consolidação e rastreabilidade}
-As dez corridas válidas serão executadas com o mesmo código, iniciais, pesos,
-domínios e orçamento, variando a semente do irace. Seus conjuntos de elites
-serão reunidos, com remoção de vetores duplicados, e comparados à referência
-em sementes pareadas novas no treino, sob regra e orçamento de reavaliação
-definidos antes dessa comparação. Somente depois será fixada a configuração
-para avaliação nas instâncias temporais reservadas. Devem ser reportados
-factibilidade, FO por componente, dispersão entre sementes, custo computacional
-e estabilidade entre corridas, sem confundir repetições do irace com repetições
-do ALNS.
+\subsection{Referência MILP e verificação entre solvers}
 
-As tabelas e figuras desta versão são derivadas por scripts de leitura, sem
-reescrever o Rdata ou reexecutar o solver. O arquivo de dados que acompanha
-o artigo preserva os hashes das fontes, parâmetros e resultados selecionados.
-Não se apresentam curvas internas das 740 iterações nem decomposição da FO
-das elites desta corrida: esses registros não foram exportados pelo target-runner.
-Eles deverão ser obtidos na reavaliação detalhada. A decomposição apresentada
-para VIX\_20232 provém da reavaliação pareada do ensaio de 750 avaliações, cujos
-registros por execução preservam as parcelas antes e depois da busca.
-Resultados da formulação
-anterior permanecem no arquivo histórico e não foram misturados aos presentes.
+A referência MILP utiliza uma formulação comum e valida cada incumbente
+com o avaliador canônico da UFES. Reportam-se FO por componente,
+limite inferior, gap, estado de terminação e recursos efetivamente usados.
+Quando certificado, o resultado é descrito como \emph{ótimo do modelo
+com as fixações da inicial}, identificando instância, pesos e referência
+das aulas fixas. Uma inicial diferente com as mesmas fixações define o
+mesmo modelo; alterar essas fixações pode alterar seu ótimo.
+
+Obter limites e certificados pode exigir mais tempo, threads ou um
+início MIP. Esses recursos são declarados na referência e não tornam
+essa execução um competidor sob o orçamento das meta-heurísticas.
+A comparação de desempenho entre solvers exige o mesmo modelo,
+máquina, início, threads, limites e política de sementes, registrando
+as opções efetivamente suportadas. Três sementes constituem um piloto;
+a variabilidade da resolução MIP impede tratá-las como garantia de
+suficiência \citep{lodi:13}. A interferência de outra carga compromete
+o tempo observado, sem por si invalidar uma grade factível ou um
+certificado matemático.
+
+CPLEX e HiGHS podem fornecer a referência. O GLPK é incluído como
+verificação auxiliar da formulação: a concordância esperada, quando
+os solvers certificam otimalidade, é do valor objetivo e das restrições.
+As grades não precisam coincidir, pois podem existir ótimos distintos.
+A interface GLPK usa uma thread, não aplica a semente de busca nem
+aceita início MIP; essas diferenças impedem apresentar qualquer lote
+heterogêneo como comparação controlada de três solvers.
+Limites de tempo ou licença não demonstram inviabilidade. O limite do
+lote é informado explicitamente e conferido no registro, sem modificar
+o padrão diagnóstico de 60 segundos.
+
+O diagnóstico da formulação separa limite inferior fraco, dificuldade
+de obter incumbente e simetria. Qualquer fortalecimento deve preservar
+soluções e FO. A quebra de simetria requer aulas comprovadamente
+intercambiáveis, com domínios, fixações e custos equivalentes; ela não
+garante, por si, melhorar o limite inferior.
+
+\subsection{Experimentos ITC independentes}
+
+O ITC-2007 CB-CTT é tratado como problema independente, com avaliador
+e pesos oficiais. As instâncias comp01--comp07 são treino,
+comp08--comp14 são validação e comp15--comp21 são teste.
+O piloto de sintonia de 84 avaliações é exploratório, com limitações
+de preservação; não representa configuração validada ou resultado
+competitivo. Não se adota uma regra universal de avaliações por
+parâmetro para convertê-lo em evidência conclusiva.
+
+O orçamento de sintonia é definido após medir custo e convergência no
+treino, com configurações representativas e diferentes limites.
+O piloto de paralelismo mede vazão, memória e interferência antes de
+fixar o número de processos. Três rodadas de 10.000 avaliações não são
+herdadas da UFES; a estimativa de 155 horas não é uma medição.
+A comparação temporal final continua sequencial e não mistura
+resultados ITC e UFES como se representassem a mesma formulação.
+
+\subsection{Comparação e ameaças à validade}
+
+ALNS e BRKGA requerem sintonia separada e comparação sob o mesmo tempo
+total, na mesma máquina, incluindo preparação e construção creditada.
+As curvas usam eventos da melhor factível por tempo, sem antecipar
+melhorias posteriores ao prazo. FO final e tempo efetivamente realizado
+devem acompanhar qualquer resultado que exceda o limite nominal.
+
+Reportar factibilidade, FO e componentes, média, mediana, desvio, extremos
+e diferenças por instância. A inferência entre métodos agrega sementes
+por instância, com Wilcoxon para dois métodos e Friedman com pós-teste
+para vários, corrigindo comparações múltiplas. O pequeno conjunto de
+instâncias limita a potência e o alcance da generalização. No treino,
+o menor p bilateral exato de Wilcoxon com quatro diferenças não nulas
+é 0,125; essa observação não transforma os dados de seleção em teste
+confirmatório. Sementes não constituem novas instâncias.
+
+A contribuição específica da seleção reativa exige ablação contra
+seleção uniforme, com portfólio, iniciais e orçamento iguais. Essa
+ablação tem execução implementada, mas sua avaliação confirmatória
+continua pendente. Sem ela, os
+resultados do ALNS completo não isolam o efeito da seleção reativa.
+O ITC é uma formulação independente e não valida a configuração UFES.
 
 \section{Conclusão}
-\label{sec:conclusao}
-A implementação integra construção independente, ALNS reativo, avaliação
-incremental e certificação final. A comparação antes/depois distingue redução
-de penalidades e incompletude. Os testes sustentam a consistência nos casos
-examinados, sem constituir prova formal para toda entrada.
 
-Na reavaliação, a elite 24 reduziu modestamente a FO média em ALG\_20232,
-com maior tempo e empate em VIX\_20232. A corrida posterior forneceu cinco
-vetores de parâmetros, mas os seis cortes impedem contá-la entre as dez
-corridas válidas. Não se conclui suficiência do orçamento ou superioridade do método.
-
-A corrida também expôs uma limitação do conjunto de treino: VIX\_20232 termina
-em 135 em quase todas as configurações e sementes examinadas, de modo que
-contribui pouco para a discriminação estatística do racing. Antes das dez
-corridas válidas cabe decidir entre substituí-la por instância de dificuldade
-comparável à de ALG\_20232 e mantê-la, declarando que a sintonia se apoia
-sobretudo em uma instância.
-
-Os próximos passos são concluir as dez corridas, reavaliar suas elites e
-executar o teste reservado. Permanecem em aberto a validação institucional,
-a ampliação das instâncias e a investigação isolada do portfólio.
+O projeto implementa a formulação UFES, quatro construtivos e ALNS com
+seleção reativa, com validação completa e rastreabilidade dos experimentos.
+A sintonia e a seleção no treino foram concluídas, e seis instâncias
+aprovadas por hash permanecem reservadas para teste. A escolha de
+\texttt{r03\_c374} é operacional para 740 iterações; seus dados de seleção
+não demonstram superioridade confirmatória.
+Permanecem necessários os estudos pareados de ruído, penalidade e
+ampliação para 1.480 iterações, a calibração temporal na máquina de
+campanha, a sintonia temporal própria de cada método, a comparação
+independente e a ablação da seleção reativa. Limites MILP são referências
+do modelo com suas fixações. Não se conclui superioridade ou generalização
+a partir dos custos do racing, de pilotos ou de estimativas de execução.
 
 \bibliographystyle{sbpo}
 \bibliography{tabela_horario}

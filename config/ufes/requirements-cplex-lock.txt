@@ -1,4 +1,7 @@
-# Extensão opcional: instalar após requirements-lock.txt, no mesmo .venv da raiz.
-cplex==22.1.2.1
+# Extensão MILP opcional: instalar na .venv da raiz após requirements-lock.txt.
+# CPLEX acadêmico já ativado: instalar apenas highspy==1.15.1 swiglpk==5.0.13.
+cplex==22.2.0.1
 docplex==2.32.264
 six==1.17.0
+highspy==1.15.1
+swiglpk==5.0.13

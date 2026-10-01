@@ -1,102 +1,5 @@
 #!/usr/bin/env python3
-"""
-tuning/irace/bin/confrontar_configuracoes.py
-============================================
-
-Confronta a configuracao DEFAULT contra a SINTONIZADA pelo irace, sob orcamento
-identico, com teste nao parametrico pareado. E a validacao de transferencia da
-decisao D1.
-
-A PERGUNTA QUE ISTO RESPONDE
-----------------------------
-O irace escolheu uma configuracao minimizando custo no TREINO. Isso nao diz que
-ela e melhor no TESTE, e nao diz nada sobre outro orcamento. Este script mede as
-duas coisas que faltam:
-
-    1. A sintonizada vence o default no CONJUNTO DE TESTE?
-    2. Ela vence no orcamento em que vai ser APLICADA, que pode nao ser o
-       orcamento em que foi sintonizada?
-
-POR QUE RODAR EM DOIS ORCAMENTOS, E NAO SO NO DA AVALIACAO FINAL
-----------------------------------------------------------------
-Rodar apenas no orcamento da avaliacao final CONFUNDE duas causas de empate:
-"a sintonia nao encontrou nada" e "encontrou algo que nao transfere". Os dois
-efeitos aparecem como o mesmo p-valor. Rodando tambem no orcamento da SINTONIA,
-as duas hipoteses se separam:
-
-    empate nos dois         -> a sintonia nao encontrou nada
-    vence no da sintonia,   -> encontrou algo que NAO TRANSFERE, e isso e
-    empata no da avaliacao     resultado publicavel sobre o metodo
-    vence nos dois          -> transferencia confirmada
-
-O orcamento e obrigatorio e explicito (`--iters`), sem valor padrao, de
-proposito: a decisao D9 deriva `beta = rho^(1/I)` do orcamento em ITERACOES, e
-um padrao silencioso aqui produziria cronograma truncado sem aviso.
-
-PROTOCOLO, identico ao do target_runner
----------------------------------------
-Um unico `random.Random(semente)` alimenta o construtivo E o ALNS, e o
-construtivo roda ANTES. Como ele nao depende dos parametros do ALNS, as duas
-configuracoes de uma mesma semente partem da MESMA solucao inicial: e isso que
-preserva o pareamento. O script CONFERE esse pareamento em vez de supor, e
-aborta a analise da celula se as FO iniciais divergirem.
-
-Construtivo fixo em `fo_gulosa_cpp`, variante V3 de janelas, selecao reativa,
-custo = FO_best + 1e6 x nao_alocadas, e 1e12 se a solucao final violar hard.
-Sao os mesmos valores do `target_runner`, para que os numeros sejam comparaveis
-aos da campanha.
-
-ESTATISTICA
------------
-Wilcoxon dos postos sinalizados, PAREADO por (instancia, semente), calculado
-EXATAMENTE por enumeracao dos sinais quando ha 20 pares ou menos. Nao ha
-dependencia de scipy. Diferencas nulas sao descartadas antes de ranquear, como
-manda o procedimento, e o numero de descartes e reportado, porque com instancia
-saturada quase tudo empata e o teste perde o sentido em silencio.
-
-Acompanham o p-valor, porque p-valor sozinho nao mede tamanho de efeito:
-
-    Hodges-Lehmann   estimativa pontual do deslocamento pareado (mediana das
-                     medias de Walsh), que e o estimador que acompanha o
-                     signed-rank
-    r de postos      (W+ - W-) / (W+ + W-), correlacao de postos pareada
-    vitorias         contagem de celulas em que cada configuracao ganhou
-
-DECLARACAO DE PODER, a repetir no texto: com 10 pares por instancia o teste tem
-pouco poder para efeito pequeno. O menor p bilateral alcancavel com 10 pares sem
-empates e 2/1024 = 0,002; com empates, menos. Empate aqui NAO e evidencia de
-igualdade, e ausencia de evidencia de diferenca.
-
-DIVERGENCIA CONHECIDA CONTRA O SCIPY, e por que a daqui e a preferivel. Sem
-empates nos postos absolutos, esta implementacao reproduz
-`scipy.stats.wilcoxon(..., method="exact")` digito por digito, conferido em seis
-amostras aleatorias de 10 pares. COM empates de posto os dois divergem, e a
-documentacao do scipy avisa que o metodo exato nao deve ser usado nesse caso,
-porque ele constroi a distribuicao nula sobre postos inteiros. A enumeracao de
-sinais sobre os postos MEDIOS observados, que e o que se faz aqui, continua
-sendo um teste exato condicionado aos postos absolutos observados. Empate de
-posto e frequente nestas instancias, entao a diferenca importa: numa amostra de
-teste com empates, 0,3438 aqui contra 0,3223 no scipy.
-
-USO
-    # antes de gastar horas, um teste de fumaca de poucos minutos
-    python tuning/irace/bin/confrontar_configuracoes.py \
-        --sintonizado-de config/ufes/experimento_tuned_alns_proposto.toml \
-        --iters 25 --sementes 2 --parallel 4
-
-    # o confronto no orcamento da SINTONIA
-    python tuning/irace/bin/confrontar_configuracoes.py \
-        --sintonizado-de config/ufes/experimento_tuned_alns_proposto.toml \
-        --iters 200 --sementes 10 --parallel 4
-
-    # o confronto no orcamento da AVALIACAO FINAL
-    python tuning/irace/bin/confrontar_configuracoes.py \
-        --sintonizado-de config/ufes/experimento_tuned_alns_proposto.toml \
-        --iters 740 --sementes 10 --parallel 4
-
-    # so reanalisar um JSONL ja produzido
-    python tuning/irace/bin/confrontar_configuracoes.py --resumir <arquivo>.jsonl
-"""
+"""Confronta configurações no conjunto explícito com sementes e orçamento pareados."""
 
 from __future__ import annotations
 
@@ -132,20 +35,6 @@ CONSTRUTIVO = "fo_gulosa_cpp"
 VARIANTE_JANELAS = "periodos_vagos"
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# ROTULO DA MAQUINA (2026-09-07)
-#
-# Marca o nome do arquivo de saida com a maquina que produziu o dado. Existe por
-# uma razao pratica: a partir de 2026-09 os experimentos rodam em duas maquinas,
-# uma para desenvolver e outra so para queimar CPU, e SO OS NUMEROS DA PRIMEIRA
-# entram na dissertacao. Duas classes de numero e nada no arquivo dizendo qual e
-# qual e media calculada por cima das duas sem ninguem perceber.
-#
-# O PADRAO E O NOME DA MAQUINA, nao vazio, de proposito: flag que precisa ser
-# lembrada e flag que sera esquecida, e o arquivo resultante fica com a cara de
-# quem veio da maquina principal. Com o hostname como padrao nao existe estado
-# "sem rotulo". A flag serve para trocar por algo curto.
-# ══════════════════════════════════════════════════════════════════════════════
 
 
 def rotulo_maquina(explicito: Optional[str] = None) -> str:
@@ -471,7 +360,7 @@ def resumir(linhas: List[Dict[str, Any]]) -> None:
 
 
 def main(argv: List[str]) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[4])
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--worker", nargs=4, metavar=("CONFIG", "SEED", "INSTANCIA", "ITERS"),
                     help="uso interno: roda UMA rodada e imprime JSON")
     ap.add_argument("--config-file", default=None,

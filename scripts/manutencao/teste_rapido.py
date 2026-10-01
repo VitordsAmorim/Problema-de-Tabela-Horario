@@ -19,7 +19,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--categoria", required=True)
     ap.add_argument("--problema", default="ufes", choices=["ufes", "itc", "itc2007_cbctt"])
-    ap.add_argument("--algoritmo", default="alns", choices=["alns", "brkga", "cplex",
+    ap.add_argument("--algoritmo", default="alns", choices=["alns", "brkga", "cplex", "milp",
                                                           "construtivo"])
     ap.add_argument("--finalidade", choices=["sanidade", "desempenho", "diagnostico"])
     ap.add_argument("comando", nargs=argparse.REMAINDER)

@@ -1,44 +1,47 @@
 \chapter{Avaliação do Trabalho}
 \label{sec-avaliacao}
-Este capítulo apresenta o protocolo da formulação vigente. Os resultados
-anteriores foram retirados desta versão e preservados em arquivo externo;
-não constituem avaliação da função objetivo atual. As iniciais compatíveis
-foram verificadas e serão reutilizadas sem alterar seus bytes. O piloto,
-a sintonia e as comparações finais serão executados sob fontes e pesos congelados.
-\input{capitulos/sintonia_20260910}
 
-\section{Resultados da nova campanha}
-As tabelas, curvas e análises desta seção aguardam a execução e validação
-dos novos experimentos. Os testes de regressão certificam os casos examinados,
-mas não substituem a avaliação de desempenho nem a comparação científica.
+O protocolo usa fontes, pesos, iniciais e revisão Git identificados por hash.
+A seleção UFES tem 960 reavaliações factíveis, 16 configurações e 15 sementes
+nas quatro instâncias de treino. O menor posto médio seleciona
+\texttt{r03\_c374} (7,35), sem comprovar superioridade estatística.
+A comparação por tempo e a ablação ainda não têm campanha científica concluída.
+A sintonia temporal própria de ALNS e BRKGA define a comparação principal;
+o horizonte de 740 é um estudo de desenvolvimento. O piloto de treino compara
+ruído e penalidade sem fixá-los e amplia o orçamento para 1480, separando
+cronograma térmico conservado de resfriamento recalculado. Vazão, segmento reativo
+e população devem ser calibrados na VIXNBK235659, sem outras cargas intensivas.
+\input{capitulos/protocolo_sintonia}
 
-\section{Leitura dos registros}
-Para cada repetição, a inicial e a incumbente final são armazenadas com todas
-as alocações. O relatório apresenta penalidade bruta, peso e custo por componente,
-além das ocorrências resolvidas e introduzidas. A soma das reduções dos custos
-ponderados deve coincidir com a redução da FO. Uma aula pode mudar sem que a
-FO mude, e uma redução de uma componente pode coexistir com aumento de outra.
-Por isso, a contagem de aulas alteradas não é interpretada como ganho de qualidade.
+\section{Resultados e registros}
 
-O tempo do ALNS exclui a preparação da inicial. Os tempos dos quatro construtivos
-são registrados no arquivo de preparação; o tempo do construtivo escolhido é
-identificável separadamente. Busca Local e Busca Tabu não executadas devem ser
-reportadas como não aplicáveis, e não como algoritmos que completaram em zero
-segundo. Uma execução interrompida não entra no grupo de orçamento completo.
+Tabelas e curvas devem ser geradas das repetições canônicas: FO por componente,
+factibilidade, faltantes, orçamento, tempos e eventos da melhor factível.
+Guardar todas as sementes e a grade final mínima permite revalidar e refazer
+as análises. Iniciais são compartilhadas por hash; código é recuperado do Git.
+Trajetória integral, planilhas e figuras são derivados sob demanda.
+
+O tempo ALNS de busca exclui construção. Comparações temporais contabilizam
+preparação, soma dos construtivos usados na seleção da inicial e busca;
+BRKGA inclui a população inicial. Construção creditada deve ser medida
+na mesma máquina. Não antecipar melhorias posteriores ao limite nominal.
+
+CPLEX, HiGHS e GLPK resolvem a mesma formulação; o GLPK é verificação auxiliar.
+O certificado é do modelo com as fixações da inicial, pesos e instância identificados.
+Grades ótimas podem diferir com a mesma FO. Comparar tempos entre solvers exige
+mesmo modelo, início, máquina, threads e limite; a referência MILP declara seus recursos.
 
 \section{Ameaças à validade}
-As quatro instâncias representam dois campi e dois semestres. Repetir sementes
-não fornece novas amostras de instituições nem resolve a pequena diversidade do
-conjunto. A construção será mantida em semente 42: a variabilidade medida será da
-busca condicionada a essa inicial, não de todo o processo de construção.
 
-Os tempos dependem do equipamento, do profiler e da concorrência entre processos.
-Comparações de avaliação completa versus incremental devem ser sequenciais;
-experimentos paralelos devem identificar seus tempos como tempos de parede
-sob concorrência. Não se comparam tempos perfilados a tempos sem instrumentação como
-se fossem observações sob o mesmo tratamento.
+Todas as quatro congeladas UFES participaram da sintonia; repartição não
+cria teste independente. As seis instâncias reservadas têm aprovação do autor
+por hash e declaração de que verificações anteriores, nas duas máquinas,
+não influenciaram escolhas experimentais. Sementes adicionais medem robustez condicionada
+à inicial 42, sem ampliar diversidade de instituições ou semestres.
 
-As regras institucionais não foram renegociadas. A revisão dos dados e dos pesos,
-a disponibilidade de grades manuais e a análise causal dos operadores continuam
-fora deste experimento. Não foram calculados valores de significância para
-simular evidência que o protocolo não produz.
+Inferência entre métodos usa instâncias como blocos, com efeitos e dispersão
+reportados. Poucas instâncias limitam potência. A contribuição reativa exige
+ablação contra seleção uniforme; fatorial de pares fixos não a substitui.
+Dados ITC pertencem a outra formulação: comp15 equivale a comp03 e exige
+análise sem essa exposição ao treino. Não misturar tempos entre máquinas,
+execuções perfiladas e não perfiladas, nem resultados de orçamento incompleto.

@@ -46,7 +46,7 @@ def salvar_registro(
 ) -> Path:
     """Grava exclusivamente SQLite; formatos históricos são somente leitura."""
     if formato == 3:
-        if payload.get("tipo") == "execucao_cplex":
+        if payload.get("tipo") == "execucao_milp":
             from .cplex_registros import salvar
 
             return salvar(path, payload, perfil)
@@ -149,7 +149,7 @@ def ler_registro(path: Path | str, *, detalhar: bool = False) -> dict:
 
     path = caminho_output(path)
     registro = _ler_bruto(path)
-    if registro.get("tipo") == "execucao_cplex" and registro.get("versao") == 2:
+    if registro.get("tipo") in {"execucao_milp", "execucao_cplex"} and registro.get("versao") == 2:
         from .cplex_registros import ler as ler_cplex
 
         return ler_cplex(path, registro, detalhar=detalhar)
@@ -206,6 +206,7 @@ def listar_registros(base: Path | str) -> list[Path]:
             "execucao_alns",
             "execucao_brkga",
             "execucao_cplex",
+            "execucao_milp",
             "referencia_execucao",
         }:
             paths.append(path)
@@ -233,10 +234,10 @@ def registro_existe(path: Path | str) -> bool:
 def _tabela(registros: list[dict]) -> bytes:
     linhas = []
     for r in registros:
-        if r.get("tipo") == "execucao_cplex":
-            from .cplex import linha_csv
+        if r.get("tipo") in {"execucao_milp", "execucao_cplex"}:
+            from .cplex import linha_csv, normalizar_legado
 
-            linhas.append(linha_csv(r))
+            linhas.append(linha_csv(normalizar_legado(r)))
             continue
         if r.get("tipo") == "execucao_brkga":
             from timetable.experiments.brkga_registros import linha_csv

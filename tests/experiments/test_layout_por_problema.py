@@ -20,7 +20,8 @@ def test_migracao_sem_origens_nao_recria_inventario(tmp_path):
 
 @pytest.mark.parametrize("problema,metodo,pasta", [
     ("ufes", "alns", "ufes/alns"), ("ufes", "brkga", "ufes/brkga"),
-    ("ufes", "cplex", "ufes/cplex"), ("itc", "alns", "itc/alns"),
+    ("ufes", "cplex", "ufes/cplex"), ("ufes", "milp", "ufes/milp"),
+    ("itc", "alns", "itc/alns"),
     ("itc2007_cbctt", "brkga", "itc/brkga"),
     ("ufes", "construtivo", "ufes/solucoes_construtivas"),
 ])

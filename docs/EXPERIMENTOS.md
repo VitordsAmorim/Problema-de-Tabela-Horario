@@ -3,39 +3,48 @@
 Comandos para a raiz do projeto, depois de definir o protocolo; ler este guia não inicia
 campanha. Instalação: [Windows](EXECUCAO_WINDOWS.md). Parâmetros e domínios:
 [espaço de busca](espaco_de_busca.md). Onde os resultados ficam: [outputs](../outputs/README.md).
-Fontes de verdade: `config/ufes/pesos_soft.toml`, `config/ufes/experimento.toml`,
+Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
+`config/ufes/experimento.toml`,
 `tuning/irace/scenarios/alns_reativo_740_4inst/` e, no ITC, `config/itc2007/cb_ctt/protocolo.toml`.
 
-## Estado
+## Estado e revisão científica
 
-UFES:
+O protocolo é apropriado para desenvolvimento e sintonia; a evidência final ainda está
+incompleta. Os registros locais da campanha `irace_ufes_4inst_10000_20260920_003026`
+declaram três rodadas concluídas, com 10.000, 9.988 e 9.996 avaliações (29.984 no total)
+e zero avisos de orçamento. São dados de treino, não desempenho no teste. A integridade
+dos registros foi conferida junto à seleção: 960 avaliações completas e factíveis,
+16 configurações × quatro instâncias × 15 sementes inéditas (20261001–20261015).
+O menor posto médio é de `r03_c374` (7,35), seguido de `r02_c393` (7,4667).
+`config/ufes/alns_selecionado.json` congela a primeira pelo critério predefinido;
+a pequena diferença não demonstra superioridade estatística. Essa escolha vale para
+740 iterações, não para um novo orçamento temporal.
 
-- [x] Cenário vigente `alns_reativo_740_4inst`: 10 parâmetros, 740 iterações, quatro
-  instâncias de treino, 10.000 avaliações por rodada.
-- [x] Piloto de racing `piloto_740_4inst_20260919_000406`: 1.200 avaliações, 740 iterações,
-  quatro processos, 4h32 no host VIXNBK235659. Arquivado em
-  `outputs/acervo/ufes/piloto_740_4inst_20260919_000406.zip` (versionado, sem certificação).
-- [ ] Registrar a análise desse piloto (eliminações, factibilidade, orçamento por instância).
-- [ ] Declarar o conjunto de teste reservado (ver decisões em aberto).
-- [ ] Campanha: três rodadas de 10.000 avaliações, sementes irace 2001 a 2003.
-- [ ] Reavaliar as elites com 15 sementes e escolher a configuração.
-- [ ] Avaliação final no conjunto reservado.
+| Aspecto | Avaliação e ação necessária |
+|---|---|
+| Modelo e factibilidade | Avaliadores canônicos, controle RNG UFES e validador oficial ITC são pontos fortes; manter validação completa de cada grade final |
+| Rastreabilidade | Commit, hashes, ambiente, iniciais e sementes separados permitem reprodução sem copiar código em outputs |
+| UFES | Quatro instâncias de treino e seis de teste reservado; confirmação do autor e exposição anterior vinculadas aos hashes no protocolo |
+| ITC | Partições explícitas; comp15 equivale a comp03. Relatar o conjunto completo e a análise sem comp15; só esta evita essa exposição específica |
+| Sintonia | Seleção a 740 concluída; no regime temporal, repetir sintonia e seleção por método |
+| Contribuição reativa | Controle uniforme implementado; falta a campanha de ablação. Não atribuir ganhos à seleção reativa antes dela |
+| Comparação | Sintonizar ALNS e BRKGA separadamente, com custo de sintonia declarado; comparar sob tempo total comum e mesma máquina |
+| Estatística | Agregar sementes por instância para inferência entre métodos; publicar efeitos, dispersão e factibilidade, além de p-valores |
+| Artigo | O texto é rascunho com resultados exploratórios. Não apresenta avaliação final nem comprovação de superioridade |
 
-ITC ([guia](ITC2007.md)):
+Prioridades: medir orçamento no treino; sintonizar por tempo; executar comparação e ablação;
+só então consolidar o artigo. O autor confirmou as seis entradas e declarou que os pilotos
+BRKGA e construções foram verificações sem influência em parâmetros, operadores, métodos
+ou orçamento nas duas máquinas. A auditoria local identificou esses usos e não encontrou
+uso em sintonia. Uma ou duas instâncias sustentam estudo de caso, mas dão pouca potência
+para inferência entre instâncias. Sementes adicionais não aumentam essa diversidade.
 
-- [x] Piloto de sintonia: 84 avaliações irace e 28 de validação; perfil `piloto_sintonizado.toml`.
-- [ ] Iniciais científicas preservadas: hoje só existe o slot de testes em `outputs/itc/solucoes_construtivas/`.
-- [x] Executor de campanha completa e paralela em
-  `timetable.experiments.comparacao.cli`, com rodadas, tentativas e retomada separadas.
-  O executor do piloto mantém seus limites próprios.
-- [x] Partições ITC definidas: treino comp01–07, validação comp08–14 e avaliação
-  comp15–21, com a equivalência comp03/comp15 declarada no relatório.
-- [ ] Executar sintonia, seleção na validação e avaliação final nas instâncias reservadas.
-
-Comum: a CLI Python reúne conferência, preparação, execução, status, retomada e análise
-para ALNS/BRKGA nos dois problemas. Os planos temporais dependem de orçamento e partições
-aprovados; os comandos e o protocolo estão em
-[Campanhas comparáveis](#campanhas-comparáveis-de-alns-e-brkga).
+O ITC tem piloto de 84 avaliações irace e 28 de validação, sem conclusão competitiva.
+Há seleção UFES completa; não há comparação temporal final nem ablação científica concluída.
+ALNS sintonizado por tempo será a configuração da comparação principal com BRKGA.
+A campanha de 740 iterações é desenvolvimento complementar. Pilotos e campanhas
+usam a VIXNBK235659 sem MILP ou outras cargas intensivas; medições locais de brisingr
+não calibram B nem população para aquela máquina.
 
 ## Separação das instâncias
 
@@ -43,20 +52,76 @@ aprovados; os comandos e o protocolo estão em
 |---|---|---|
 | Treino e escolha de parâmetros | ALG_20232, ALG_20241, VIX_20232, VIX_20241 | comp01 a comp07 |
 | Validação | Reavaliação das elites no próprio treino | comp08 a comp14, sementes 31 e 47 |
-| Teste reservado | **Não declarado** | comp15 a comp21 |
+| Teste reservado | ALG_20261, ALG_20262, VIX_20251, VIX_20252, VIX_20261, VIX_20262 | comp15 a comp21 |
 | Verificação funcional | toy_UFES | Não se aplica |
-| Fora da campanha | ALG_20261, ALG_20262, VIX_20251, VIX_20252, VIX_20261, VIX_20262 | |
 
 A coluna ITC coincide com `protocolo.toml`. Por decisão do autor, comp15 integra a
 avaliação final mesmo sendo equivalente a comp03 sob UD2. Essa exposição ao treino fica
 declarada; a comparação inclui o conjunto completo e uma análise de sensibilidade sem comp15.
 
-As quatro instâncias UFES congeladas estão todas no treino. As candidatas restantes são
-preliminares ([dados](../data/pacotes_instancias/README.md)). Não usar o conjunto reservado
+As quatro instâncias UFES congeladas estão todas no treino. As seis reservadas têm
+aprovação do autor por hash ([dados](../data/pacotes_instancias/README.md)). Alterar bytes
+invalida a aprovação e exige revisar protocolo e iniciais antes de uma campanha nova.
+Não usar o conjunto reservado
 para escolher intervalos, portfólio, horizonte ou configuração. `train.txt` e `test.txt`
 pertencem ao cenário `alns_reativo_740` (duas instâncias); `confrontar_configuracoes.py` exige
 `--instancias-de` explícito para não usá-los por engano. Repetir sementes nas mesmas
 instâncias mede robustez à aleatoriedade, não generalização.
+
+## Diagnóstico de estagnação no treino UFES
+
+`config/ufes/diagnostico_alns.toml` fixa quatro instâncias, três sementes inéditas,
+740 iterações e controles reativa/uniforme: 24 execuções sequenciais pareadas, com
+ordem alternada. Usa `alns_selecionado.json` e as iniciais existentes, sem reconstrução.
+É diagnóstico exploratório por iterações; a ablação confirmatória exige campanha própria
+com tempo total comum. Não usar as seis instâncias reservadas nesse diagnóstico.
+
+```powershell
+$env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe -m timetable.experiments.diagnostico_alns conferir
+.\.venv\Scripts\python.exe scripts/manutencao/teste_rapido.py --categoria diagnostico_alns --finalidade diagnostico -- python -m timetable.experiments.diagnostico_alns executar --saida "{saida}"
+.\.venv\Scripts\python.exe -m timetable.experiments.diagnostico_alns resumir --saida .tmp/testes/ufes/alns/diagnostico/atual
+```
+
+O único resultado é `resumo.json`: componentes da FO, melhorias, candidatas parciais,
+aceitações, destruições sem remoção, estagnação, usos/probabilidades dos operadores,
+parâmetros, ambiente e hashes. Faltantes das candidatas são conferidos contra os
+contadores canônicos; uma incumbente completa não implica candidatas completas.
+Interrupção mantém `completo=false`. O slot é substituível e não é evidência final.
+Empates não provam defeito na vizinhança nem ausência de efeito da penalidade.
+Só calcular distância a ótimo com referência certificada para os mesmos pesos e fixações.
+
+### Ruído, penalidade e 1480 iterações
+
+A seção `estudo` desse TOML define 96 execuções no treino: oito controles × quatro
+instâncias × três sementes novas (20261101–20261103). A referência é `r03_c374` a 740;
+alterar separadamente ruído para 0, 0,001 ou 0,005 e penalidade para 1000 ou 5000.
+Não reduzir os dez parâmetros antes de examinar FO, candidatas parciais, aceitação,
+distribuições dos operadores e trajetória. Três sementes são piloto de sensibilidade.
+
+Dois controles ampliam o orçamento para 1480. O primeiro conserva a taxa e o piso
+térmico de 740, isolando a duração; o segundo recalcula a taxa para 1480, alterando
+também o resfriamento. Ambos partem da mesma inicial, sem continuação de arquivo
+interrompido. A ordem dos oito controles é rotacionada por bloco instância/semente.
+As diferenças pareadas são descritivas; não escolhem automaticamente uma configuração.
+
+Executar na VIXNBK235659, depois de revisar e commitar o código, em janela sem outras
+cargas intensivas. `--maquina-livre` registra essa condição; não detecta nem encerra
+programas alheios. O executor recusa máquina diferente e mudanças em código ou entradas.
+
+```powershell
+.\.venv\Scripts\python.exe -m timetable.experiments.diagnostico_alns conferir-estudo
+.\.venv\Scripts\python.exe -m timetable.experiments.diagnostico_alns estudar --maquina-livre --saida outputs/ufes/alns/campanhas/sensibilidade_ruido_penalidade_1480
+```
+
+Catálogo e estado controlam a matriz; `resumo.json` conserva os parâmetros comuns,
+controles, hashes, componentes, métricas das candidatas e melhorias temporizadas.
+Não copia código nem guarda grades ou trajetória integral. Uma execução incompleta
+não permite concluir a comparação; não sobrescrever a saída existente.
+
+Manter as quatro instâncias no racing. Uma amostra menor exige `instancias_sintonia`
+igual às instâncias executadas e `justificativa_amostragem` declarada antes da execução;
+o diagnóstico não retira VIX automaticamente.
 
 ## Cenário UFES vigente
 
@@ -122,7 +187,7 @@ $pastaPiloto = .\.venv\Scripts\python.exe scripts/manutencao/organizar_outputs.p
 .\.venv\Scripts\python.exe tuning/irace/bin/piloto_parametros.py --resumir $pastaPiloto
 ```
 
-O plano congela fontes, entradas, iniciais, parâmetros, sementes e dependências. Falhas são
+O plano registra commit, hashes das entradas/iniciais, parâmetros, sementes e ambiente. Falhas são
 investigadas, nunca tratadas como observação completa. `--teste` é ensaio descartável na Toy.
 
 ## Piloto de racing
@@ -171,7 +236,7 @@ foreach ($rodada in 1..3) {
 
 Os valores da preparação devem se repetir nas rodadas; mudar código, ambiente ou protocolo
 exige campanha nova. O executor exige código, tuning, pesos, entradas e lock commitados e
-roda a revisão num cache temporário fora de outputs; nenhum commit é criado automaticamente.
+usa o checkout limpo da revisão declarada; nenhum commit ou cópia de código é criado.
 Não rodar rodadas simultâneas sem dimensionar a concorrência. As três rodadas compartilham
 as quatro iniciais e diferem na semente do configurador: não são três sementes ALNS de
 avaliação final. Cada rodada guarda log, metadados, `irace.Rdata`, resumos de todas as
@@ -229,9 +294,9 @@ if ($LASTEXITCODE -ne 0) { throw "A preparação não foi concluída." }
 O nome da campanha é localizado tanto no layout atual quanto nos layouts históricos
 conhecidos; também se aceita o caminho explícito. Campanhas ignoradas pelo Git não vêm com
 `git pull`: manter a campanha original no computador de execução ou transferi-la inteira.
-As iniciais de produção estão no Git. Não é preciso copiar o cache temporário das revisões.
-Com a campanha de três rodadas acima, a prévia deve informar 16 configurações, quatro
-instâncias, 15 sementes e **960 avaliações**. Sementes irace 3001–3003 são distintas das
+As iniciais de produção estão no Git. Preparar o checkout do solver histórico antes da execução.
+A prévia calcula candidatas deduplicadas × instâncias × sementes; conferir o total
+antes da execução, sem presumir um número fixo de elites. Sementes irace 3001–3003 são distintas das
 sementes ALNS usadas nessa seleção. `--excluir-sementes PLANO` pode ser repetido para excluir
 também sementes de pilotos anteriores. A reserva do segundo bloco passa pela mesma checagem.
 
@@ -249,22 +314,15 @@ A frequência de primeiro lugar em 1.000 reamostragens dos blocos de sementes me
 descritiva no treino; não é p-valor, probabilidade de superioridade ou evidência de generalização.
 Os testes confirmatórios pareados e a inspeção dos efeitos continuam necessários na análise.
 
-Se a escolha continuar instável, o plano já reserva 20261016–20261030 para um segundo bloco
-com as mesmas candidatas. A decisão de executá-lo é explícita:
+A seleção atual está concluída; não executar outro bloco agora. A escolha de `r03_c374`
+é operacional e condicionada aos dados que a selecionaram. Esses dados não demonstram
+superioridade da vencedora; a confirmação usa configuração congelada e dados reservados
+([Cawley e Talbot](https://www.jmlr.org/papers/v11/cawley10a.html)).
 
-```powershell
-.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --segundo-bloco $plano `
-    --nome selecao_irace_10000_bloco02
-if ($LASTEXITCODE -ne 0) { throw "Segundo bloco não preparado." }
-$plano2 = "outputs/ufes/alns/irace/selecao_irace_10000_bloco02"
-.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --executar $plano2
-.\.venv\Scripts\python.exe tuning/irace/bin/selecionar_elites.py --resumir $plano2
-```
-
-O primeiro bloco permanece imutável. O segundo tem mais 960 avaliações; seu resumo inclui
-também o campo `acumulado`, com 30 sementes e 1.920 avaliações. Para transferir a seleção,
-levar os dois diretórios se houver segundo bloco, preservando a coleção SQLite de cada um,
-os planos e hashes. A cópia do segundo bloco depende do plano e resultados do primeiro.
+Um bloco adicional só responde a pergunta concreta de estabilidade, declarada em
+`--pergunta-estabilidade` antes da execução, mantendo candidatas e protocolo. Rever
+vizinhança, resfriamento ou regime temporal exige nova sintonia. Conferir também a
+exposição das sementes reservadas a pilotos antes de reutilizá-las. Não alterar planos antigos.
 
 ### Reavaliação de uma rodada com checkout equivalente
 
@@ -298,26 +356,12 @@ Construção fixa em semente 42, sementes ALNS novas e pareadas, 20 a 30 repeti�
 de partida (ajustar à variância e ao efeito relevante), mesmo orçamento, hardware e instâncias.
 
 Relatório por instância: média, desvio, melhor e pior, mediana, FO por componente,
-factibilidade, orçamento efetivo e tempo. Significância com teste pareado não paramétrico
+factibilidade, orçamento efetivo e tempo. Declarar α=0,05 e famílias de comparações
+antes do teste. Significância com teste pareado não paramétrico
 (Wilcoxon signed-rank para dois métodos; Friedman com pós-teste para vários). Gap contra
 limite inferior ou melhor valor conhecido quando existir: no ITC há valores publicados; na
-UFES depende do bound do CPLEX com licença completa ou de limitante próprio. Separar custo
+UFES depende do bound do MILP (CPLEX ou HiGHS) ou de limitante próprio. Separar custo
 de sintonia, de construção e de execução; não misturar tempos de máquinas diferentes.
-
-## Duração estimada
-
-Estimativa por proporcionalidade à vazão medida, não medição da campanha:
-$t = \text{avaliações previstas}/\text{avaliações por hora}$, com o paralelismo do lote medido.
-
-| Etapa | UFES (4 processos, host VIXNBK235659) | ITC (1 processo, brisingr) |
-|---|---:|---:|
-| Medição de base | Piloto: 1.200 avaliações em 4h32 | Racing: 84 avaliações em 26min07s |
-| Uma rodada de 10.000 | $4{,}534\times 10.000/1.200\approx 37{,}8$ h | $1.566{,}67\ \text{s}\times 10.000/84\approx 51{,}8$ h |
-| Três rodadas | ≈ 113 h | ≈ 155 h |
-| Reserva de 3.000, se usada | ≈ 11 h | ≈ 16 h |
-
-Configurações sintonizadas podem ser mais caras que as do piloto. Não rodar UFES e ITC
-simultaneamente contando duas vezes os mesmos núcleos.
 
 ## Estudos opcionais
 
@@ -339,58 +383,25 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
 
 ## Decisões em aberto
 
-**1. Conjunto de teste UFES.** Hoje não existe: as quatro instâncias congeladas são treino.
-
-- (a) Congelar uma ou duas instâncias novas (VIX_20261, VIX_20262) após confirmar os perfis
-  pendentes. Dá teste UFES real; custa depender de confirmação institucional.
-- (b) Reparticionar as quatro instâncias permite análise interna, mas não cria teste
-  independente: todas já participaram da sintonia. Não usar essa opção como avaliação final.
-- (c) Usar só o ITC como evidência externa. Não testa a configuração UFES: é outro problema,
-  com sintonia própria.
-- **Recomendação: (a), declarada antes da campanha**, com o ITC como evidência complementar
-  do método.
-
-**2. Horizonte 740 ou 1480.** Piloto `piloto_horizonte_treino_c110` (config 110 de
-`irace_final_vix_01`, 10 sementes, Wilcoxon exato bilateral; `outputs/acervo/ufes/`): em ALG_20232, 1480 venceu 740 por 7 a 0 com 3 empates,
-p = 0,0156, FO média 1324,5 → 1311,5 (0,98%), tempo por semente nas duas instâncias
-198 s → 381 s; em VIX_20232 não houve diferença (p = 1,0). ALG_20232 não saturou até 2960;
-VIX satura bem antes de 740. O autor voltou a 740 por custo.
-
-- Manter 740: campanha de ≈ 113 h; declarar como limitação que um horizonte único favorece
-  as instâncias pequenas.
-- Adotar 1480 (cenário pronto): ≈ 2× o tempo, estimativa por proporcionalidade.
-- **Recomendação: manter 740 nesta campanha** e declarar a limitação.
-
-**3. Piso de `razao_declinio`.** Nas 50 elites de `irace_final_vix_01`, 45 têm $\rho<0{,}01$,
-8 estão no piso ($\rho\le 0{,}0002$, piso 0,0001) e a mediana é 0,000708 contra o default
-0,0476. Sugere domínio truncado e, talvez, SA contribuindo pouco ($\rho\to 0$ aproxima descida
-pura). Na mesma campanha, `penalidade_nao_alocada` variou quase duas ordens de grandeza com
-desvio maior que a média: pouco identificável, porque as iniciais não têm aulas ausentes.
-
-- Alargar o piso para $10^{-6}$ antes da campanha nova: remove um limite que 16% das elites
-  tocaram; a campanha nova já não é comparável à antiga (treino mudou de duas para quatro
-  instâncias). A alternativa comentada está em `alns_reativo_1480/parameters.txt`.
-- Manter: preserva a tabela atual; a campanha herda o limite suspeito.
-- **Recomendação: alargar o piso e estreitar ou fixar `penalidade_nao_alocada`** antes de
-  iniciar, e testar a contribuição do SA num estudo próprio. Exige atualizar
-  `parameters.txt`, `default.txt` e a tabela do espaço de busca juntos.
-
-**4. Ablação da seleção reativa.** A contribuição central não está demonstrada sem um braço
-de comparação (seleção uniforme); Kiefer et al. (2017, Tabela 11) mediram essa ablação no
-CB-CTT. A produção aceita só `selecao_reativa`:
-`uniforme` é rejeitada na entrada (`solver/alns/ufes/config.py`), então a ablação exige
-implementar a variante. **Recomendação:** fazer antes da campanha, com mesmo orçamento,
-mesmas iniciais e sementes pareadas, porque o resultado pode mudar título e contribuições.
-
-**5. Critério de escolha entre rodadas.** Não está registrado. **Recomendação:** menor posto
-médio por instância nas 15 sementes pareadas da reavaliação, com empate decidido pela menor
-mediana da diferença pareada; registrar no `protocolo.toml` antes de rodar.
+- **Dados UFES:** as seis reservadas estão aprovadas por hash; alterações exigem
+  nova aprovação. Instâncias usadas para decisões não se tornam teste por repartição.
+- **740 iterações:** é o horizonte da sintonia concluída, por custo. Não iguala tempo
+  entre métodos nem demonstra saturação em todas as instâncias. Comparação temporal
+  exige piloto próprio; não converter resultados antigos em novas execuções.
+- **Domínios:** concentração de elites em limites pede sensibilidade no treino,
+  sobretudo `razao_declinio` e penalidade por faltantes. Alterações exigem campanha nova;
+  não mudar a interpretação da campanha concluída.
+- **Seleção temporal:** declarar critério e regra de empate antes de reavaliar elites
+  com sementes inéditas; confirmação de desempenho usa os dados reservados.
+- **Ablação:** UFES aceita `uniforme` como controle. Mantém aquecimento sem reposição,
+  sorteios, iniciais, portfólio e parâmetros; probabilidades ficam em 1/n. B delimita
+  métricas; delta não atua nesse controle. A campanha deve alterar somente a seleção.
 
 ## Campanhas comparáveis de ALNS e BRKGA
 
 A entrada `python -m timetable.experiments.comparacao.cli` atende UFES/ITC e
 ALNS/BRKGA. Ela cria planos, executa matrizes, retoma tentativas, coordena rodadas irace,
-coleta elites e gera resumos e curvas. A seleção UFES histórica de 960 avaliações continua
+coleta elites e gera resumos e curvas. A seleção UFES em iterações continua
 usando `selecionar_elites.py`: seus resultados e o horizonte de 740 iterações não são
 convertidos em uma campanha temporal.
 
@@ -402,7 +413,7 @@ convertidos em uma campanha temporal.
    é conferida pelo parser, ignorando nomes de salas, e registrada em
    `equivalencias_declaradas`. O relatório principal conserva comp15 e informa a exposição
    ao treino; apresenta também uma análise sem ela. Outros pares equivalentes são recusados.
-   Na UFES, as quatro instâncias já usadas são treino; as seis novas são preliminares.
+   Na UFES, quatro instâncias são treino e seis são teste reservado aprovado por hash.
    Retirar uma instância já observada do treino não a transforma em teste independente.
 2. **Preparar iniciais explícitas.** ALNS carrega a inicial salva e validada. BRKGA-UFES
    recebe a referência das fixações, que não vira indivíduo; BRKGA-ITC dispensa inicial.
@@ -414,12 +425,13 @@ convertidos em uma campanha temporal.
 4. **Sintonizar separadamente cada combinação.** `max_experiments` limita chamadas do
    target por rodada; `seeds_irace` determina as rodadas independentes. Não é obrigatório
    realizar dez rodadas: distinguir repetições da sintonia de sementes do solver.
-   O irace escolhe automaticamente a organização das corridas; capping e seleção posterior
-   interna estão desativados. As avaliações têm limite de tempo individual.
-5. **Selecionar fora do treino.** Todas as elites finais das rodadas são deduplicadas pelos
+   Declarar `firstTest`, `blockSize`, `eachTest`, `mu`, `confidence`, `elitist`,
+   `postselection` e `testType` no plano. Capping e seleção posterior interna estão
+   desativados; as avaliações têm limite de tempo individual.
+5. **Reavaliar elites com sementes inéditas.** Todas as elites finais são deduplicadas pelos
    parâmetros efetivos e reunidas à referência. O comando `selecao` produz um novo plano
-   com instâncias de validação e sementes inéditas. Sem partição de validação, o comando
-   recusa a seleção externa; reavaliar no treino permanece estudo interno.
+   com validação ITC ou treino UFES (`escopo_selecao="treino"`), preservando o teste final.
+   Reavaliar no treino permanece seleção interna, sem inferência confirmatória.
 6. **Congelar e avaliar.** `final` exige seleção completa e vencedor factível sem empate
    no primeiro posto. Produz um plano com uma configuração por método, novas sementes
    e instâncias reservadas. Aprovar os dados explicitamente; executar sequencialmente,
@@ -500,6 +512,20 @@ contornar a proteção de campanha. Retomadas importam a revisão original e con
 e ambiente. Cada tentativa ocupa diretório próprio; conclusão verificada é reutilizada e
 tentativa falha permanece como diagnóstico.
 
+### Espaço opcional uniforme/reativa UFES
+
+Para uma sintonia nova, criar um plano com o espaço separado:
+
+```powershell
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli modelo --problema ufes --metodo alns --espaco-parametros alns_ufes_selecao --saida plano_alns.json
+```
+
+O plano declara `espaco_parametros="alns_ufes_selecao"`; δ e B só aparecem na variante
+reativa. O irace usa `NA` nos campos inativos do CSV. O espaço vigente de dez parâmetros
+permanece separado. Escolher a melhor variante não mede sua contribuição marginal:
+a ablação mantém todos os demais fatores iguais. Probabilidades fixas não uniformes
+exigem hipótese e distribuição definidas no treino; não integram o controle mínimo.
+
 ### Inferência e referências
 
 A comparação agrega as sementes por instância antes dos testes entre métodos. Para dois
@@ -530,32 +556,32 @@ Usa o Python 3.11.9 da `.venv`; em um worktree, localiza a `.venv` no checkout p
 R e irace não são necessários nesta etapa. A conferência é somente leitura.
 Executar quando a máquina estiver livre da campanha anterior.
 
-O padrão é uma semente (101), 60 segundos de orçamento total e execução sequencial.
-São 14 buscas no ITC (sete instâncias × dois métodos) e oito na UFES (quatro × dois),
-cerca de 14 e oito minutos nominais, mais construção das iniciais, encerramento e escrita.
-O tempo total do ALNS desconta a construção medida e a preparação; o BRKGA inclui a
-população inicial. Se a construção esgotar o orçamento, o script para com diagnóstico.
+O padrão de uma semente e 60 s é inspeção preliminar. A calibração exige treino completo,
+várias sementes e perfis representativos. Experimentar limites e paralelismo por matriz,
+sem pressupor 10.000 avaliações nem converter estimativas em duração medida. O ALNS
+credita construção e preparação; BRKGA inclui população inicial. Se não restar busca,
+a execução para com diagnóstico.
 
 ```powershell
 .\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Conferir
 
-# Primeiro ITC; conferir o resumo antes da etapa seguinte.
-.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Executar -Problema itc
-.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Resumir -Problema itc
-
-# As quatro UFES de treino; as seis preliminares não são acessadas.
-.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Executar -Problema ufes
-.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Resumir -Problema ufes
+# Planejar limites/perfis e conferir o custo antes de executar na VIXNBK235659.
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Conferir -Problema ufes `
+    -LimitesTempoS 60,120 -Sementes 101,211 -Representativas -Parallel 1,2
+# Substituir Conferir por Executar e acrescentar -MaquinaOciosa na janela reservada.
+# Repetir para -Problema itc; a comparação final continua sequencial.
 ```
 
-`-TempoTotalS` altera o limite; `-Sementes @(101,211,307)` permite repetir depois da
-primeira inspeção. `-Instancias comp01`, junto com `-Problema itc`, restringe o piloto
-a uma instância de treino; validação e avaliação final são recusadas.
+`-Instancias` restringe a inspeção preliminar ao treino, mas um subconjunto não habilita
+calibração. `-Horizonte` testa um horizonte térmico declarado. `-MaquinaOciosa` registra
+ausência de outras cargas intensivas; não detecta nem encerra programas alheios.
 
 O script prepara iniciais novas no próprio slot de diagnóstico, com construção em
 semente 42. Não altera as iniciais de produção. Os resultados ficam em
 `.tmp/testes/<itc|ufes>/alns/desempenho/atual/`, com ambos os métodos na mesma pasta:
-`resumo.json`, `medicoes.csv`, `eventos_melhoria.csv`, iniciais e registros canônicos.
+somente `resumo.json` e metadados do gerenciador. O resumo conserva medidas agregadas,
+eventos FO por tempo, memória e recomendações. Auxiliares próprios são removidos após
+conferência de hashes e leitura dos registros canônicos.
 O gerenciador mantém a última conclusão e a última falha; uma nova conclusão substitui
 o slot anterior. Os caminhos impressos durante a execução usam `em_execucao` e passam
 a `atual` ao concluir.
@@ -565,15 +591,90 @@ campanha científica preservada nem seleciona parâmetros. Registra os hashes da
 entradas e ambiente; uma mudança durante o piloto invalida a conclusão. Campanhas
 preservadas continuam exigindo revisão commitada. Não editar código enquanto o piloto roda.
 
-A leitura inicial verifica factibilidade, custo de preparação/construção, passos completos,
-avaliações BRKGA e última melhoria. A FO nos marcos de 25%, 50% e 100% do tempo vem da
-mesma execução; não são três repetições. Uma semente não mede estabilidade. Depois dessa
-inspeção, definir um segundo piloto com novas sementes e orçamento adequado antes de
-escolher limites do irace ou fazer afirmações comparativas.
+A leitura verifica factibilidade, preparação/construção, passos completos, avaliações
+BRKGA e última melhoria. Marcos de 25%, 50% e 100% são prefixos da mesma execução.
+O piloto mede decodificação, avaliação, população inicial e gerações completas; valores
+censurados ou sem evolução suficiente não sustentam domínio de população.
+
+Depois de escolher orçamento e paralelismo, congelar medições pertinentes no plano atual:
+
+```powershell
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.piloto calibrar --plano plano_alns.json --saida .tmp/testes/ufes/alns/desempenho/atual
+# Repetir para plano_brkga.json antes de substituir o slot.
+```
+
+A calibração contém domínio, horizonte, critério, ambiente, hashes e medições-base;
+dispensa guardar cópia do piloto inteiro. Mudanças de código, entradas, máquina,
+orçamento ou paralelismo exigem nova medição. Confirmar a referência com o plano
+calibrado (`--plano` no módulo do piloto) antes do racing. Regras e margens de B e
+população estão no [espaço de busca](espaco_de_busca.md#11-domínios-para-campanhas-temporais-comparáveis).
 
 
-Para executar uma cópia de diagnóstico em outro computador, transferir o código e as
-entradas do piloto para uma pasta separada e informar `-Python` com o caminho da
-`.venv/Scripts/python.exe` do projeto nessa máquina. O script define o caminho de
-importação para a pasta do piloto. Não copiar a `.venv`, não sobrepor a pasta da
-campanha em andamento e não misturar os tempos medidos em computadores diferentes.
+Na VIXNBK235659, sincronizar o repositório antes do piloto e usar sua `.venv`.
+Não copiar código ao iniciar execuções, nem editar código enquanto elas rodam.
+Não misturar tempos de máquinas diferentes.
+
+### Limites da inferência e do tempo
+
+Com quatro diferenças não nulas, o menor p bilateral exato de Wilcoxon é 2/2⁴=0,125;
+com cinco, 0,0625. Portanto não esperar significância a 5% entre instâncias nesses
+tamanhos, mesmo com muitas sementes. Reportar diferenças por instância e magnitude
+dos ganhos. Sem justificativa de simetria, considerar teste de sinais e manter seu
+limite de potência. Sementes iguais identificam pares operacionais, mas não garantem
+correlação entre algoritmos que consomem RNG de formas diferentes.
+
+Congelar quantidade de sementes e regra de parada; adicionar blocos após observar um
+p-valor não preserva automaticamente uma análise confirmatória. Várias comparações
+pedem correção de Holm. As curvas em muitos marcos são descrição, não testes repetidos
+sem correção. O IC bootstrap implementado descreve sementes da instância observada.
+
+O orçamento temporal admite encerramento de operação já iniciada. Ranking e custo irace
+usam a melhor FO factível disponível até o prazo, com preparação e construção incluídas.
+Registram também FO ao encerrar, tempo realizado e excesso de tempo; componentes são
+omitidos no resumo quando pertencem a uma melhoria posterior ao prazo. A grade final e
+sua avaliação permanecem no registro canônico. Não antecipar melhorias nas curvas.
+
+### Execução pareada e ablação
+
+Preparar sintonia temporal própria para cada método, selecionar com sementes inéditas
+e gerar seu plano `final`. Na UFES, `escopo_selecao="treino"` reavalia elites nas quatro
+instâncias de treino; as seis reservadas permanecem excluídas. No ITC, selecionar na validação.
+Construir iniciais na máquina da comparação e declarar esse custo; valores históricos de
+outra máquina não servem para o tempo total. Congelar as quantidades de sementes antes de rodar.
+`iniciais` constrói o conjunto explicitamente e grava um comprovante de ambiente, revisão,
+hashes, sementes e custo. O plano resultante aponta para as iniciais e esse comprovante;
+preencher somente `maquina_construcao` não autoriza crédito temporal do ALNS.
+
+```powershell
+# Repetir a medição para as instâncias da etapa, preservando o conjunto compartilhado.
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli iniciais plano_alns.json --pasta outputs/ufes/solucoes_construtivas/campanhas/iniciais_temporais --saida plano_alns_iniciais.json
+# Pastas dos manifestos finais já preparados, com mesmo tempo, máquina e sementes.
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli executar-comparacao PASTA_ALNS PASTA_BRKGA
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli comparar PASTA_ALNS PASTA_BRKGA --saida comparacao
+
+# final_alns.json é o plano gerado por "final"; usar sementes novas para a ablação.
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli ablacao final_alns.json --nome ablacao_ufes --sementes 7001 7002 7003 --saida ablacao.json
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli conferir ablacao.json
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli preparar ablacao.json
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli executar PASTA_ABLACAO
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli resumir PASTA_ABLACAO
+```
+
+As três sementes exemplificam a sintaxe. `executar-comparacao` alterna a ordem dos métodos
+por bloco instância/semente, sem concorrência, e conserva a ordem para retomadas. Não
+certifica retroativamente resultados produzidos antes dessa ordem. A ablação usa uma
+única matriz com dois controles, seleção congelada de origem e orçamento comum. Seu
+resumo traz diferenças pareadas, dispersão e inferência agregada por instância; não
+sintoniza novamente o controle, pois mede o efeito de retirar adaptação da configuração reativa.
+
+A origem da ablação precisa ser reativa. Uma vencedora uniforme no espaço categórico
+não define δ e B da reativa; selecionar uma configuração reativa no treino antes desse estudo.
+
+Bases metodológicas: [Demšar](https://jmlr.org/papers/v7/demsar06a.html), para comparações
+entre conjuntos; [irace](https://mlopez-ibanez.github.io/irace/), para configuração em
+instâncias de treino. O survey de [Ceschia et al.](https://doi.org/10.1016/j.ejor.2022.07.011)
+fundamenta variantes e contexto dos benchmarks, sem certificar recordes atuais.
+
+Hashes do lock textual na CLI de comparação usam LF (`lock_serializacao=lf_v1`),
+para coincidir no checkout Windows e no `git archive`. Os bytes do lock não mudam;
+essa convenção não se aplica a instâncias, pesos, iniciais nem resultados.

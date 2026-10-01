@@ -62,6 +62,19 @@ def test_migracao_preserva_todos_bytes_e_aliases(tmp_path):
         assert caminho_output(nome, raiz=tmp_path).read_bytes() == conteudo
 
 
+def test_colecao_no_slot_atual_tem_precedencia_sobre_alias_historico(tmp_path):
+    atual = tmp_path / ".tmp/testes/ufes/alns/sanidade/atual/resultados"
+    migrada = tmp_path / "outputs/ufes/alns/testes/atual/resultados"
+    for base in (atual, migrada):
+        base.mkdir(parents=True)
+        (base / "colecao.sqlite3").write_bytes(b"colecao presente")
+    logico = atual / "toy_UFES/seed42.json"
+    assert not logico.exists()
+    assert caminho_output(logico, raiz=tmp_path) == logico
+    (atual / "colecao.sqlite3").unlink()
+    assert caminho_output(logico, raiz=tmp_path) == migrada / "toy_UFES/seed42.json"
+
+
 @pytest.mark.parametrize("alteracao", ["conteudo", "destino", "lock", "estado", "plano"])
 def test_migracao_recusa_perda_antes_de_mover(tmp_path, alteracao):
     origem = tmp_path / ".tmp/testes/ufes/alns/sanidade"
@@ -129,7 +142,7 @@ def test_piloto_completo_recusado_pelo_estado_sem_depender_da_pasta(tmp_path, mo
         piloto.executar(pasta)
 
 
-@pytest.mark.parametrize("categoria", ["alns", "brkga", "cplex"])
+@pytest.mark.parametrize("categoria", ["alns", "brkga", "cplex", "milp"])
 def test_categoria_do_metodo_seleciona_seu_proprio_slot(tmp_path, categoria):
     assert caminho_teste(tmp_path, categoria) == tmp_path / "outputs/ufes" / categoria / "testes"
 

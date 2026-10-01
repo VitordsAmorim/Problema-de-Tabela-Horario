@@ -93,6 +93,7 @@ class ResultadoBRKGA:
     motivo_parada: str
     historico: tuple[dict, ...]
     trajetoria: tuple[dict, ...]
+    desempenho: dict | None = None
 
 
 def conferir_cromossomo(cromossomo: tuple[float, ...], tamanho: int) -> None:
@@ -109,7 +110,8 @@ def cruzar(elite: tuple[float, ...], outro: tuple[float, ...], rho: float,
 
 def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRKGA,
            rng: random.Random | None = None,
-           relogio: Callable[[], float] = time.perf_counter) -> ResultadoBRKGA:
+           relogio: Callable[[], float] = time.perf_counter,
+           medir_desempenho: bool = False) -> ResultadoBRKGA:
     ne, nm = parametros.validar()
     if type(decodificador.tamanho) is not int or decodificador.tamanho < 0:
         raise ValueError('Tamanho de cromossomo inválido')
@@ -121,6 +123,17 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
     historico, trajetoria = [], []
     populacao: list[Individuo] = []
     motivo = 'geracoes'
+    medidas = {n: {'n': 0, 'total_s': 0.0, 'max_s': 0.0}
+               for n in ('avaliacao', 'decodificacao', 'validacao', 'geracao')}
+    inicio_populacao = time.perf_counter() if medir_desempenho else None
+    tempo_populacao = None
+
+    def medir(nome: str, inicio_medida: float) -> None:
+        tempo_medida = time.perf_counter() - inicio_medida
+        m = medidas[nome]
+        m['n'] += 1
+        m['total_s'] += tempo_medida
+        m['max_s'] = max(m['max_s'], tempo_medida)
 
     def esgotado() -> bool:
         return (parametros.tempo_max_s is not None
@@ -135,12 +148,19 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
             raise DecodificacaoInterrompida
         conferir_cromossomo(cromossomo, decodificador.tamanho)
         iniciadas += 1
+        inicio_avaliacao = time.perf_counter() if medir_desempenho else None
+        inicio_dec = time.perf_counter() if medir_desempenho else None
         res = decodificador.decodificar(cromossomo, interromper=esgotado)
+        if medir_desempenho:
+            medir('decodificacao', inicio_dec)
         if (not math.isfinite(res.objetivo) or res.faltantes < 0 or res.violacoes < 0
                 or (res.factivel and (res.faltantes or res.violacoes))):
             raise ValueError('Avaliação do decodificador inconsistente')
         # Verificação completa independente inclusive para soluções parciais.
+        inicio_validacao = time.perf_counter() if medir_desempenho else None
         decodificador.validar(res)
+        if medir_desempenho:
+            medir('validacao', inicio_validacao)
         if parametros.criterio_parada == 'tempo' and esgotado():
             raise DecodificacaoInterrompida
         avaliacoes += 1
@@ -157,6 +177,8 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
             historico.append({'geracao': geracao + int(etapa != 'inicial'),
                               'avaliacao': avaliacoes, 'objetivo': res.objetivo,
                               'tempo_s': tempo_publicacao, 'etapa': etapa})
+        if medir_desempenho:
+            medir('avaliacao', inicio_avaliacao)
         return ind
 
     def ordenar(ind: Individuo) -> tuple:
@@ -179,9 +201,12 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
                 inicial = deepcopy(ind.resultado)
         populacao.sort(key=ordenar)
         registrar()
+        if medir_desempenho:
+            tempo_populacao = time.perf_counter() - inicio_populacao
         while parametros.criterio_parada == 'tempo' or geracao < parametros.geracoes:
             if esgotado():
                 raise DecodificacaoInterrompida
+            inicio_geracao = time.perf_counter() if medir_desempenho else None
             elites, outros = populacao[:ne], populacao[ne:]
             proxima = list(elites)
             for _ in range(nm):
@@ -193,12 +218,19 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
             populacao = sorted(proxima, key=ordenar)
             geracao += 1
             registrar()
+            if medir_desempenho:
+                medir('geracao', inicio_geracao)
     except DecodificacaoInterrompida:
         motivo = 'tempo'
     except KeyboardInterrupt:
         motivo = 'interrompida'
     if melhor is not None:
         decodificador.validar(melhor.resultado)
+    if medir_desempenho and tempo_populacao is None:
+        tempo_populacao = time.perf_counter() - inicio_populacao
     return ResultadoBRKGA(melhor, inicial, geracao, avaliacoes, iniciadas, n_iniciais,
                            n_factiveis, len(identidades), relogio() - inicio, motivo,
-                           tuple(historico), tuple(trajetoria))
+                           tuple(historico), tuple(trajetoria),
+                           {'fases': medidas, 'populacao_inicial_s': tempo_populacao,
+                            'populacao_inicial_completa': n_iniciais == parametros.populacao}
+                           if medir_desempenho else None)

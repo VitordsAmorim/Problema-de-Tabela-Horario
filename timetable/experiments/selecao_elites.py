@@ -42,7 +42,7 @@ CRITERIO = {
     "empates": "rank médio; não declarar superioridade pelo desempate alfabético da tabela",
     "matriz": "não ranquear antes de todas as execuções válidas",
     "bootstrap": "1000 reamostragens de blocos de semente, seed 20260925; descritivo",
-    "segundo_bloco": "opcional, mesmas candidatas e novo bloco de sementes predefinidas",
+    "segundo_bloco": "somente para pergunta de estabilidade predeclarada no mesmo protocolo",
     "finalidade": "seleção no treino; não é avaliação final",
 }
 
@@ -290,19 +290,71 @@ def resumir(destino: Path) -> dict:
     return resumo
 
 
-def segundo_bloco(anterior: Path, nome: str) -> Path:
+def segundo_bloco(anterior: Path, nome: str, *, pergunta_estabilidade: str = "") -> Path:
+    if len(pergunta_estabilidade.strip()) < 20:
+        raise ValueError("Segundo bloco exige pergunta concreta de estabilidade predeclarada.")
     plano, _ = validar_plano(anterior)
     if plano["bloco"] != 1 or not resumir(anterior)["completo"]:
         raise ValueError("Segundo bloco exige primeiro bloco completo e válido.")
     novo = copy.deepcopy(plano)
-    novo.update(bloco=2, sementes_alns=plano["sementes_reserva"], sementes_reserva=[],
+    novo.update(bloco=2, pergunta_estabilidade=pergunta_estabilidade.strip(),
+                sementes_alns=plano["sementes_reserva"], sementes_reserva=[],
                 anterior={"pasta": anterior.relative_to(raiz_dados()).as_posix(),
                           "plano_sha256": sha256_arquivo(anterior / "plano.json")})
     return preparar(novo, nome, plano["parallel"])
 
 
+def congelar(destino: Path, saida: Path) -> dict:
+    """Escolhe pelo posto médio declarado; não interpreta bootstrap como superioridade."""
+    plano, fontes = validar_plano(destino)
+    if conferir_worker(plano, fontes) != plano["parametros_efetivos"]:
+        raise ValueError("Parâmetros efetivos divergem do solver histórico")
+    linhas = ler_linhas(destino, plano)
+    sementes = list(plano["sementes_alns"])
+    if "anterior" in plano:
+        anterior = caminho_output(plano["anterior"]["pasta"], raiz=raiz_dados())
+        if sha256_arquivo(anterior / "plano.json") != plano["anterior"]["plano_sha256"]:
+            raise ValueError("Plano do primeiro bloco alterado")
+        p1 = ler_plano(anterior)
+        if p1["configuracoes"] != plano["configuracoes"]:
+            raise ValueError("Configurações diferem entre blocos")
+        linhas = ler_linhas(anterior, p1) + linhas
+        sementes = p1["sementes_alns"] + sementes
+    if len(sementes) < 2:
+        raise ValueError("Escolha estocástica exige várias sementes")
+    resumo = resumir_linhas(
+        linhas, list(plano["configuracoes"]), plano["instancias"], sementes,
+    )
+    if not resumo["completo"]:
+        raise ValueError("Seleção incompleta ou com execução inválida")
+    ranking = resumo["ranking"]
+    if len(ranking) > 1 and ranking[0]["rank_medio"] == ranking[1]["rank_medio"]:
+        raise ValueError("Empate no critério principal: nenhuma escolha automática")
+    escolhido = ranking[0]["config"]
+    objeto = {
+        "versao": 1, "tipo": "configuracao_selecionada_ufes",
+        "configuracao": escolhido, "criterio": plano["criterio"]["principal"],
+        "posto_medio": ranking[0]["rank_medio"],
+        "plano": destino.relative_to(raiz_dados()).as_posix(),
+        "plano_sha256": sha256_arquivo(destino / "plano.json"),
+        "codigo_solver": plano["codigo"], "sementes_alns": sementes,
+        "instancias": plano["instancias"], "protocolo": plano["protocolo"],
+        "parametros": plano["parametros_efetivos"][escolhido],
+        "alcance": "Escolha no treino para 740 iterações; não valida o regime por tempo.",
+        "superioridade_estatistica_demonstrada": False,
+    }
+    if saida.exists():
+        if ler(saida) != objeto:
+            raise FileExistsError("Configuração congelada diferente; não sobrescrever")
+    else:
+        gravar(saida, objeto)
+    return objeto
+
+
 def executar(destino: Path) -> int:
     plano, fontes = validar_plano(destino)
+    if plano["bloco"] > 1 and len(plano.get("pergunta_estabilidade", "").strip()) < 20:
+        raise ValueError("Bloco adicional exige pergunta concreta de estabilidade no plano.")
     existentes = ler_linhas(destino, plano)
     if any(not r["valido"] for r in existentes):
         raise ValueError("Há registros incompletos/infactíveis preservados. Investigue antes "

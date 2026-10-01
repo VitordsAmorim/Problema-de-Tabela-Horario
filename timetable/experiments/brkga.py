@@ -93,7 +93,8 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
               seed_referencia: int | None = None, rcl_tamanho: int = 3,
               perfil_pesos=None, perfil: str = 'compacto', protocolo: dict | None = None,
               tempo_pre_validacao_s: float = 0.0,
-              tempo_total_s: float | None = None) -> RegistroBRKGA:
+              tempo_total_s: float | None = None,
+              medir_desempenho: bool = False) -> RegistroBRKGA:
     inicio = time.perf_counter()
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
@@ -111,7 +112,7 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
             raise ValueError('Orçamento total exige critério tempo')
         conta = contabilidade(tempo_total_s, preparo + tempo_pre_validacao_s, 0.0)
         parametros = replace(parametros, tempo_max_s=conta['limite_busca_s'])
-    r = buscar(dec, seed=seed, parametros=parametros)
+    r = buscar(dec, seed=seed, parametros=parametros, medir_desempenho=medir_desempenho)
     if assinatura_execucao() != assinatura or sha256_bytes(instancia.read_bytes()) != instancia_sha:
         raise ValueError('Código ou entrada mudou durante a execução BRKGA')
     conferir_referencia(entrada['referencia_fixas'])
@@ -146,6 +147,7 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
                       'populacao_inicial_avaliada': r.populacao_inicial_avaliada,
                       'tempo_max_s': parametros.tempo_max_s, 'orcamento_completo': completo,
                       'motivo_parada': r.motivo_parada},
+        'desempenho': r.desempenho,
         'tempos_s': {'pre_validacao_cli': tempo_pre_validacao_s,
                      'preparacao': preparo, 'brkga': r.tempo_s,
                      'total_sem_persistencia': time.perf_counter() - inicio

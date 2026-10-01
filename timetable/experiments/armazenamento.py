@@ -89,7 +89,7 @@ def caminho_teste(
     """Categorias antigas são rótulos, sem criar um novo slot por experimento."""
     nome_seguro(categoria)
     algoritmo = algoritmo or (categoria if categoria in {"construtivo", "alns",
-                                                          "brkga", "cplex"} else "alns")
+                                                          "brkga", "cplex", "milp"} else "alns")
     validar_grupo(problema, algoritmo)
     if finalidade is None:
         if categoria in FINALIDADES_TESTE:
@@ -102,7 +102,8 @@ def caminho_teste(
             finalidade = "diagnostico"
     if finalidade not in FINALIDADES_TESTE:
         raise ValueError(f"Finalidade de teste inválida: {finalidade}")
-    if not interno and categoria in {"sanidade", "alns", "brkga", "cplex", "construtivo"}:
+    if not interno and categoria in {"sanidade", "alns", "brkga", "cplex", "milp",
+                                     "construtivo"}:
         return caminho_grupo(raiz, problema, algoritmo) / "testes"
     metodo = "iniciais" if algoritmo == "construtivo" else algoritmo
     return Path(raiz).resolve() / ".tmp/testes" / pasta_problema(problema) / metodo / finalidade

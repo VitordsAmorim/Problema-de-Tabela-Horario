@@ -1,56 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""
-scripts/manutencao/verificar_consistencia_docs.py
-
-Confere que os NUMEROS declarados na documentacao batem com o codigo.
-
-POR QUE ESTE SCRIPT EXISTE
---------------------------
-Em 2026-09-05 uma auditoria encontrou 20 divergencias em 8 arquivos, todas do
-mesmo tipo: o espaco de busca mudou (D9 em 02/09, entrada de
-`selecao_reativa_delta` em 04/09) e os documentos que repetiam a contagem nao
-acompanharam. Havia contradicao dentro do MESMO arquivo, com "9 parametros" em
-um paragrafo e "as 8 declaracoes" no seguinte.
-
-Os guias principais concentram execução e armazenamento. Números necessários
-ao protocolo, à explicação do modelo e ao artigo continuam conferidos contra
-as fontes; links dos índices e READMEs ativos também precisam ter destino.
-
-O QUE E VERDADE E O QUE E DECLARACAO
-------------------------------------
-A verdade vem do codigo, sempre:
-  - `parameters.txt`            quantos parametros o irace sintoniza
-  - `default.txt`               a candidata inicial, que tem de bater coluna a coluna
-  - `scenario.txt`              `maxExperiments`
-  - `PARAMETROS_ALNS`           quantos parametros o solver aceita
-  - assinatura de `alns_search` quais existem so no codigo
-A declaracao vem dos .md e dos comentarios dos .txt, capturada por ancora
-textual. Se a ancora sumir (alguem reescreveu o paragrafo), isso TAMBEM e
-falha: o texto precisa ser reconferido, nao ignorado em silencio.
-
-O QUE ESTE SCRIPT NAO FAZ
--------------------------
-Nao confere prosa, nao confere numeros de MEDICAO (tempos, FO, desvios) e nao
-julga registro historico. Uma frase como "44,5% do dominio de beta nao
-completava o declinio em I = 100" e um registro datado, correto, e continua
-correto depois de o orcamento virar 200. Confundir registro historico com
-afirmacao no presente foi metade do problema; o script so olha as afirmacoes
-que descrevem o ESTADO ATUAL.
-
-USO
----
-    python scripts/manutencao/verificar_consistencia_docs.py          # 0 = tudo bate
-    python scripts/manutencao/verificar_consistencia_docs.py -v       # lista o que conferiu
-Roda tambem como teste: tests/experiments/test_consistencia_docs.py
-"""
+"""Confere domínios, números declarados, ficha corrente e links dos guias."""
 
 from __future__ import annotations
 
 import argparse
 import re
 import sys
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, List, Optional
 from urllib.parse import unquote
@@ -77,15 +34,7 @@ def orcamento_racing_vigente() -> int:
 
 
 def ler_iters_avaliacao_final() -> int:
-    """`iters` de [parametros.alns] no experimento.toml.
-
-    E o orcamento da AVALIACAO FINAL, em iteracoes por causa da decisao D9.
-    Provisorio por construcao: saiu do custo da configuracao DEFAULT e deve ser
-    recalibrado com o custo da configuracao SINTONIZADA depois da campanha (item
-    descrito em docs/EXPERIMENTOS.md). As checagens abaixo existem para que, no dia em
-    que ele mudar, o paragrafo de limitacoes do artigo NAO fique para tras em
-    silencio: ele cita este numero e dois derivados dele.
-    """
+    """Horizonte operacional de [parametros.alns] no perfil UFES."""
     dados = _toml.loads(P_EXPERIMENTO.read_text(encoding="utf-8"))
     try:
         return int(dados["parametros"]["alns"]["iters"])
@@ -245,25 +194,16 @@ CHECAGENS: List[Checagem] = [
     Checagem("docs/espaco_de_busca.md", r"\*\*Dos \d+ parâmetros do dicionário, (\d+) não têm efeito",
              lambda v: v.n_inertes, "fecho: inertes"),
 
-    # ---- artigo do SBPO: o paragrafo de limitacoes -------------------------
-    # POR QUE ESTAS CINCO CHECAGENS EXISTEM. O paragrafo de limitacoes do artigo
-    # declara o orcamento da avaliacao final e DOIS numeros derivados dele: o
-    # numero de atualizacoes da distribuicao e a fracao do horizonte em regime
-    # uniforme. Esse orcamento (`iters` em [parametros.alns]) e PROVISORIO por
-    # construcao: saiu do custo da configuracao DEFAULT e sera recalibrado com o
-    # custo da configuracao SINTONIZADA depois da campanha. No dia em que ele
-    # mudar, os tres numeros do artigo mudam junto, e a maneira de descobrir isso
-    # nao pode ser reler o paragrafo por acaso.
-    Checagem(P_ARTIGO, r"a avaliação final executa (\d+) iterações",
+    Checagem(P_ARTIGO, r"a referência operacional executa (\d+) iterações",
              lambda v: v.iters_final,
-             "artigo, limitacoes: orcamento da avaliacao final"),
+             "artigo, limitacoes: horizonte da referência operacional"),
     Checagem(P_ARTIGO,
-             r"a avaliação final executa \d+ iterações, ou\s+(\w+)\s+atualizações",
+             r"a referência operacional executa \d+ iterações, ou\s+(\w+)\s+atualizações",
              lambda v: v.atualizacoes_final,
              "artigo, limitacoes: atualizacoes da distribuicao = floor(iters/B)",
              converter=por_extenso),
     Checagem(P_ARTIGO,
-             r"durante cerca de\s+\$(\d+)\\%\$ dele na configuração avaliada",
+             r"durante cerca de\s+\$(\d+)\\%\$ dele na configuração de referência",
              lambda v: v.pct_uniforme_final,
              "artigo, limitacoes: fracao do horizonte em regime uniforme = B/iters"),
     Checagem(P_ARTIGO, r"a primeira atualização ocorre na iteração \$B = (\d+)\$",
@@ -292,35 +232,7 @@ CHECAGENS: List[Checagem] = [
              lambda v: round(orcamento_racing_vigente() / v.n_espaco),
              "quociente aritmético do orçamento"),
 
-    # ---- tuning/irace/scenarios/alns_proposto/scenario.txt ----------------
-    # O rotulo "VIGENTE" separa este bloco dos blocos historicos do mesmo
-    # arquivo, que trazem a mesma conta com os numeros da epoca (1200 / 8 = 150).
-    Checagem("tuning/irace/scenarios/alns_proposto/scenario.txt",
-             r"EFEITO NO ORCAMENTO, VIGENTE: \d+ / (\d+) = \d+ experimentos por parametro",
-             lambda v: v.n_espaco, "bloco vigente: divisor"),
-    Checagem("tuning/irace/scenarios/alns_proposto/scenario.txt",
-             r"EFEITO NO ORCAMENTO, VIGENTE: (\d+) / \d+ = \d+ experimentos por parametro",
-             lambda v: v.max_experiments, "bloco vigente: maxExperiments"),
-    Checagem("tuning/irace/scenarios/alns_proposto/scenario.txt",
-             r"EFEITO NO ORCAMENTO, VIGENTE: \d+ / \d+ = (\d+) experimentos por parametro",
-             lambda v: v.exp_por_parametro, "bloco vigente: quociente"),
-    Checagem("tuning/irace/scenarios/alns_proposto/scenario.txt",
-             r"CONTINUA SEM PARAMETRO CONDICIONAL: as (\d+) declaracoes",
-             lambda v: v.n_espaco, "bloco de 04/09: declaracoes"),
-    Checagem("tuning/irace/scenarios/alns_proposto/scenario.txt",
-             r"cada avaliacao envia (\d+) switches\.\n?## *\n?## RESSALVA",
-             lambda v: v.n_espaco, "bloco de 04/09: switches enviados"),
 
-    # ---- tuning/irace/scenarios/alns_proposto/parameters.txt --------------
-    Checagem("tuning/irace/scenarios/alns_proposto/parameters.txt",
-             r"## EFEITO NA CONTAGEM: espaco de \d+ -> (\d+) parametros",
-             lambda v: v.n_espaco, "secao do delta: contagem"),
-    Checagem("tuning/irace/scenarios/alns_proposto/parameters.txt",
-             r"maxExperiments = (\d+) sao \d+ experimentos por parametro",
-             lambda v: v.max_experiments, "secao do delta: maxExperiments"),
-    Checagem("tuning/irace/scenarios/alns_proposto/parameters.txt",
-             r"maxExperiments = \d+ sao (\d+) experimentos por parametro",
-             lambda v: v.exp_por_parametro, "secao do delta: quociente"),
 ]
 
 
@@ -425,7 +337,7 @@ def verificar(verbose: bool = False) -> List[Falha]:
 
     defaults = ler_default(P_DEFAULT)
     if list(defaults) != v.nomes_espaco:
-        falhas.append(Falha("tuning/irace/scenarios/alns_reativo_740/default.txt", None,
+        falhas.append(Falha("tuning/irace/scenarios/alns_reativo_740_4inst/default.txt", None,
                             "colunas do default.txt divergem do parameters.txt (o arquivo e "
                             "POSICIONAL: nomes e ordem tem de bater)",
                             v.nomes_espaco, list(defaults)))
@@ -443,7 +355,7 @@ def verificar(verbose: bool = False) -> List[Falha]:
         falhas.append(Falha("docs/", None,
                             "ha mais de uma ficha de parametros em docs/. Ficha paralela e o "
                             "defeito que este verificador existe para impedir: mantenha uma so "
-                            "e mova as antigas para docs/historico/",
+                            "e remova as derivadas anteriores",
                             "1 ficha", [f.name for f in fichas]))
     if not fichas:
         falhas.append(Falha("docs/", None,
@@ -458,15 +370,6 @@ def verificar(verbose: bool = False) -> List[Falha]:
                                     f"scripts/analises/gerar_planilha_parametros.py",
                                     "ficha mais nova que as fontes", "ficha vencida"))
                 break
-
-    # O cenário antigo é um registro preservado: suas contagens são conferidas
-    # contra seus próprios arquivos, nunca contra o cenário novo de dez parâmetros.
-    historico = RAIZ / "tuning/irace/scenarios/alns_proposto"
-    params_antigos, _ = ler_parameters(historico / "parameters.txt")
-    max_antigo = int(ler_opcao_scenario(
-        (historico / "scenario.txt").read_text(encoding="utf-8"), "maxExperiments"))
-    v_antigo = replace(v, n_espaco=len(params_antigos), max_experiments=max_antigo,
-                       exp_por_parametro=round(max_antigo / len(params_antigos)))
 
     # --- 3. as declaracoes nos documentos ----------------------------------
     for c in CHECAGENS:
@@ -484,8 +387,7 @@ def verificar(verbose: bool = False) -> List[Falha]:
             continue
         linha = texto.count("\n", 0, m.start()) + 1
         encontrado = c.converter(m.group(1))
-        base = v_antigo if c.arquivo.startswith("tuning/irace/scenarios/alns_proposto/") else v
-        esperado = c.esperado(base)
+        esperado = c.esperado(v)
         if encontrado != esperado:
             falhas.append(Falha(c.arquivo, linha, c.descricao, esperado, encontrado))
         elif verbose:

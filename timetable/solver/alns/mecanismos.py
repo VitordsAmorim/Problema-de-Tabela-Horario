@@ -12,16 +12,21 @@ from itertools import count
 from typing import TypeVar
 
 from timetable.solver.alns.selecao import SelecaoReativa
+from timetable.solver.alns.selecao.selecao_uniforme import SelecaoUniforme
 
 S = TypeVar("S")
 A = TypeVar("A")
 
 
 def criar_seletores(destrutivos: Sequence[str], reparos: Sequence[str], *,
-                    B: int, delta: float, rng: random.Random
+                    B: int, delta: float, rng: random.Random, modo: str = "selecao_reativa"
                     ) -> tuple[SelecaoReativa, SelecaoReativa]:
-    return (SelecaoReativa(list(destrutivos), B=B, delta=delta, rng=rng),
-            SelecaoReativa(list(reparos), B=B, delta=delta, rng=rng))
+    classes = {"selecao_reativa": SelecaoReativa, "uniforme": SelecaoUniforme}
+    if modo not in classes:
+        raise ValueError("Seleção deve ser selecao_reativa ou uniforme")
+    classe = classes[modo]
+    return (classe(list(destrutivos), B=B, delta=delta, rng=rng),
+            classe(list(reparos), B=B, delta=delta, rng=rng))
 
 
 def chave_incumbente(factivel: bool, faltantes: int, objetivo: float) -> tuple:
@@ -161,11 +166,7 @@ def preparar_cronograma(*, score_atual: float, temperatura_inicial_modo: str,
     else:
         t0_base = temperatura_inicial
 
-    # ------------------------------------------------------------------
-    # DERIVAÇÃO DO CRONOGRAMA A PARTIR DO ORÇAMENTO (decisão D9, 2026-09-02)
-    #   T_min = ρ · T₀        β = ρ^(1/I)
-    # Justificativa completa no comentário de `razao_declinio`, na assinatura.
-    # ------------------------------------------------------------------
+    # Cronograma por orçamento: T_min = rho * T0; beta = rho ** (1 / I).
     if razao_declinio is not None:
         if not (0.0 < float(razao_declinio) < 1.0):
             raise ValueError(

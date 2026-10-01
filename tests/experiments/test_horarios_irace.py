@@ -52,7 +52,8 @@ def registro():
     )
 
 
-def test_layout_tradicional_e_preservacao_de_abas(tmp_path, registro):
+@pytest.mark.parametrize("atualizar_no_mesmo_arquivo", [False, True])
+def test_layout_tradicional_e_preservacao_de_abas(tmp_path, registro, atualizar_no_mesmo_arquivo):
     base, destino = tmp_path / "base.xlsx", tmp_path / "destino.xlsx"
     exportar_horarios_irace([registro], base)
     wb = openpyxl.load_workbook(base)
@@ -77,15 +78,19 @@ def test_layout_tradicional_e_preservacao_de_abas(tmp_path, registro):
                                  "xl/worksheets/_rels/sheet3.xml.rels"}:
                 conteudo = conteudo.replace(b"rId1", b"IdentificadorTabelaOriginal")
             z.writestr(info, conteudo)
+    with ZipFile(base) as original:
+        preservadas = {f"xl/worksheets/sheet{i}.xml": original.read(f"xl/worksheets/sheet{i}.xml")
+                       for i in (1, 2, 3)}
+    if atualizar_no_mesmo_arquivo:
+        destino = base
     exportar_horarios_irace([registro], destino, base=base)
     reaberto = openpyxl.load_workbook(destino)
     assert "AulasTeste" in reaberto["Alocacoes"].tables
     reaberto.close()
     # O XML não alterado conserva fórmulas, células e relações existentes.
-    with ZipFile(base) as a, ZipFile(destino) as b:
-        for indice in (1, 2, 3):
-            nome = f"xl/worksheets/sheet{indice}.xml"
-            assert a.read(nome) == b.read(nome)
+    with ZipFile(destino) as atualizado:
+        for nome, conteudo in preservadas.items():
+            assert atualizado.read(nome) == conteudo
 
 
 def test_nao_atualiza_layout_com_outra_solucao(tmp_path, registro):

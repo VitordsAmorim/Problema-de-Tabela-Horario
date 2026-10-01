@@ -34,18 +34,8 @@ def main() -> int:
     evidencias = saida.parent / "evidencias"
     registros, origem = preparar_registros(campanha, args.rscript, evidencias)
     evidencias.mkdir(parents=True, exist_ok=True)
-    backup = None
-    if saida.exists():
-        backup = evidencias / "historico" / f"{saida.stem}_{sha256_arquivo(saida)[:12]}.xlsx"
-        backup.parent.mkdir(parents=True, exist_ok=True)
-        if backup.exists():
-            if sha256_arquivo(backup) != sha256_arquivo(saida):
-                raise ValueError("Backup existente tem outro conteúdo.")
-        else:
-            shutil.copyfile(saida, backup)
-    exportar_horarios_irace(registros, saida, base=backup)
+    exportar_horarios_irace(registros, saida, base=saida if saida.exists() else None)
     origem["xlsx_sha256"] = sha256_arquivo(saida)
-    origem["backup_anterior"] = str(backup) if backup else None
     origem["gerador_sha256"] = {
         nome: sha256_arquivo(RAIZ / nome) for nome in (
             "scripts/analises/gerar_horarios_irace.py", "scripts/analises/exportar_execucoes_irace.R",

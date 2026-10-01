@@ -1,50 +1,4 @@
-# =============================================================================
-# experimento_piloto_orcamento_r02_c110.toml
-#
-# PILOTO DE HORIZONTE, NAO E CONFIGURACAO DE PRODUCAO.
-#
-# Objetivo: medir se o orcamento de 740 iteracoes esta apertando, rodando a
-# MESMA configuracao em 740, 1480 e 2960 iteracoes, a partir da mesma inicial
-# congelada e com as mesmas sementes.
-#
-# ORIGEM DOS PARAMETROS
-#   Campanha ...... outputs/campanhas/irace_final_vix_01
-#   Rodada ........ 02 (seed_irace 1002), cenario alns_reativo_740
-#   Elite ......... .ID. = 110, primeira colocada da rodada
-#   Extracao ...... tmp/analise_vix_20260917/rodada_02/elites.csv
-#
-# ATUALIZADO EM 2026-09-18 para o layout novo de outputs/: dir_construtivos
-# passou de outputs/campanhas/... para outputs/ufes/solucoes_construtivas/...
-#   Selecao ....... melhor media balanceada entre as 50 elites das 10 rodadas
-#                   (725,96), conforme
-#                   outputs/ufes/alns/completas/irace_final_vix_01/derivadas/
-#                   irace_final_vix_01_20260917/03_leitura_estatistica.md
-#
-# RESSALVA A CARREGAR JUNTO COM QUALQUER NUMERO QUE SAIA DAQUI
-#   A campanha rodou com testNbElites = 0: nao houve fase de teste externo.
-#   O 725,96 vem das instancias de TREINO (ALG_20232, VIX_20232) e a elite foi
-#   escolhida nos proprios dados, duas vezes (elite dentro da rodada, rodada
-#   entre dez). E uma candidata, nao um desempenho.
-#
-# ORCAMENTO
-#   As chaves iters / max_iters_sem_melhoria / tempo_max_s abaixo sao
-#   SOBRESCRITAS pelo scripts/experimentos/avaliar_orcamentos.py a cada
-#   execucao. Ficam aqui so para o arquivo ser legivel isoladamente.
-#
-#   ATENCAO: razao_declinio esta ATIVA, entao beta = razao_declinio^(1/iters)
-#   e T_min = razao_declinio * T_0. Trocar o orcamento MUDA a trajetoria de
-#   temperatura desde a primeira iteracao. Este piloto mede horizonte e
-#   cronograma em conjunto, de proposito. Nao descrever o resultado como efeito
-#   isolado de orcamento.
-#
-# Uso:
-#   python scripts/experimentos/avaliar_orcamentos.py `
-#       --config config/ufes/experimento_piloto_orcamento_r02_c110.toml `
-#       --instancias data/instances/ufes/VIX_20241.txt data/instances/ufes/ALG_20241.txt `
-#       --orcamentos 740 1480 2960 --sementes 90001 90002 --teto-s 3600 `
-#       --preservar piloto_orc_c110_g1
-# =============================================================================
-
+# Parâmetros e protocolo: docs/espaco_de_busca.md e docs/EXPERIMENTOS.md.
 [execucao]
 etapa = "alns"
 dir_construtivos = "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos"
@@ -67,8 +21,6 @@ executar = true
 variante = "proposto"
 modo = "unico"
 
-# Os dez parametros sintonizados pelo irace, elite 110 da rodada 02.
-# Copiados sem arredondar de tmp/analise_vix_20260917/rodada_02/elites.csv.
 [parametros.alns]
 fracao_destroy          = 0.22583
 fracao_piora_inicial    = 0.021399
@@ -81,13 +33,11 @@ selecao_reativa_delta   = 2.097414
 destroy_kappa           = 6.170625
 selecao_reativa_b       = 121
 
-# Fixos do cenario alns_reativo_740 (protocolo.toml), fora do espaco de busca.
 selecao_operador          = "selecao_reativa"
 temperatura_inicial_modo  = "auto"
 resfriamento_modo         = "geometrico"
 minimo_destroy            = 3
 
-# Sobrescritos pelo avaliar_orcamentos.py; valores nominais de referencia.
 iters                   = 740
 max_iters_sem_melhoria  = 741
 tempo_max_s             = 3600

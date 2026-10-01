@@ -1,95 +1,5 @@
 #!/usr/bin/env python3
-"""
-tuning/irace/bin/medir_snr.py
-=============================
-
-Mede a RAZAO SINAL/RUIDO do ALNS, em dois horizontes, sem usar o irace.
-
-A PERGUNTA QUE ISTO RESPONDE
-----------------------------
-O piloto sintetico de 03/09 (bin/piloto_racing.ps1) localizou o penhasco do
-racing entre SNR 0,5 e 0,25, e a campanha real de 01/09 caiu no ponto de
-colapso: 12 blocos e 2 eliminacoes, que no sintetico corresponde a SNR 0,25.
-
-Em 03/09 o orcamento por avaliacao subiu de 100 para 200 iteracoes com a
-HIPOTESE de que horizonte maior faz o efeito dos parametros acumular enquanto o
-ruido nao cresce na mesma proporcao. Ninguem mediu isso. Se o SNR NAO crescer
-com o horizonte, as ~39 h da campanha respondem a pergunta errada, e o caminho
-passa a ser o profiling do solver.
-
-O QUE E MEDIDO
---------------
-Para cada instancia e cada horizonte, roda-se k configuracoes contrastantes em
-m sementes cada, e decompoe-se a FO como no modelo do runner sintetico:
-
-    y_ij = media + efeito_configuracao_i + efeito_semente_j + residuo_ij
-
-  sigma_config   desvio dos efeitos de configuracao. E o SINAL.
-  sigma_semente  desvio dos efeitos de semente. E o efeito de BLOCO, que o
-                 Friedman remove ao ranquear dentro do bloco: nao atrapalha.
-  sigma_residuo  desvio do residuo, ou seja a INTERACAO configuracao x semente.
-                 E o unico ruido que muda POSTO dentro do bloco, portanto o
-                 unico que derruba o teste.
-
-    SNR = sigma_config / sigma_residuo
-
-Essa e exatamente a razao `efeito/ruido` do piloto sintetico, entao o numero
-medido aqui e comparavel a curva de lá.
-
-DOIS MODOS DE ESCOLHER AS CONFIGURACOES
----------------------------------------
-MODO CONTRASTANTE (`--configs 0`, o padrao historico). As tres configuracoes de
-`CONFIGS` sao os dois cantos extremos mais o default, escolhidas em 02/09 por
-darem FO 11, 13 e 14 em VIX_20232. **Nao sao uma amostra do espaco**, e isso tem
-duas consequencias, as duas medidas:
-
-  1. `sigma_config` mede algo mais parecido com a AMPLITUDE do espaco que com o
-     desvio tipico, e portanto SUPERESTIMA o sinal. O SNR real sobre o espaco
-     tende a ser MENOR que o medido assim, e o nivel fica incomparavel com o da
-     campanha real.
-  2. `sigma_config` tem **2 graus de liberdade** com 3 configuracoes, e por isso
-     salta entre execucoes com as mesmas sementes: 66,29 para 48,21 a 50
-     iteracoes, 45,46 para 82,99 a 100. Dobrar sementes NAO resolve, porque
-     melhora o `sigma_residuo`, que ja tem 18 graus de liberdade. O gargalo e o
-     numero de CONFIGURACOES.
-
-  Ha ainda um terceiro defeito, de manutencao: as tres configuracoes fixas tem
-  8 chaves e o espaco de busca tem 9 desde 04/09, quando `selecao_reativa_delta`
-  entrou. Elas nao variam o delta, entao neste modo o instrumento e CEGO ao
-  parametro do mecanismo que e a contribuicao central do trabalho.
-
-MODO AMOSTRADO (`--configs N`, acrescentado em 2026-09-06). Sorteia N
-configuracoes do proprio `parameters.txt`, uniforme no dominio declarado,
-log-uniforme onde o tipo e `r,log`, descartando as que violam `[forbidden]`. E
-exatamente a distribuicao da PRIMEIRA ITERACAO do irace, e o mesmo amostrador de
-`medir_custo_avaliacao.py`, reaproveitado de `smoke_test.sortear_config`. Com 10
-a 12 configuracoes o `sigma_config` passa a ter 9 a 11 graus de liberdade e o
-NIVEL fica comparavel ao da campanha, que e o que permite ler o resultado contra
-a curva do piloto sintetico.
-
-  VIES DESTE MODO, tambem a declarar: amostra uniforme descreve a iteracao 1. O
-  irace CONCENTRA nas elites nas iteracoes seguintes, e a dispersao entre
-  configuracoes cai ao longo da corrida. O SNR medido aqui e, portanto, o do
-  inicio do racing, nao a media da corrida.
-
-As configuracoes sorteadas sao gravadas em `<saida>.configs.json` e cada linha
-do JSONL carrega os proprios parametros, para que a medicao seja auditavel e o
-`--resumir` funcione sem depender do que esta no codigo hoje.
-
-PROTOCOLO, identico ao do target_runner
----------------------------------------
-Um unico `random.Random(semente)` alimenta o construtivo E o ALNS, e o
-construtivo roda ANTES. Como ele nao depende dos parametros do ALNS, todas as
-configuracoes de uma mesma semente partem da MESMA solucao inicial, que e o que
-preserva o pareamento. Construtivo fixo em fo_gulosa_cpp, variante V3 de
-janelas, selecao_reativa.
-
-USO
-    python tuning/irace/bin/medir_snr.py --parallel 6
-    python tuning/irace/bin/medir_snr.py --horizontes 100,200,400 --sementes 5
-    python tuning/irace/bin/medir_snr.py --configs 12 --sementes 5 --parallel 6
-    python tuning/irace/bin/medir_snr.py --resumir outputs/tuning/snr/<arquivo>.jsonl
-"""
+"""Mede dispersão entre configurações e sementes no treino; resultados descritivos."""
 
 from __future__ import annotations
 
@@ -110,8 +20,7 @@ _AQUI = Path(__file__).resolve().parent
 _RAIZ = _AQUI.parents[2]
 sys.path.insert(0, str(_RAIZ))
 
-# Configuracoes contrastantes medidas em 2026-09-02 em VIX_20232 (semente
-# 1234567, 100 iteracoes): FO 11, 13 e 14 respectivamente.
+# Configurações contrastantes para diagnóstico de variabilidade.
 CONFIGS: Dict[str, Dict[str, Any]] = {
     "default": dict(minimo_destroy=3, fracao_destroy=0.18, fracao_piora_inicial=0.05,
                     razao_declinio=0.0476, penalidade_nao_alocada=1000.0,
@@ -131,38 +40,12 @@ VARIANTE_JANELAS = "periodos_vagos"
 CONSTRUTIVO = "fo_gulosa_cpp"
 
 
-# ══════════════════════════════════════════════════════════════════════════════
-# ROTULO DA MAQUINA (2026-09-07)
-#
-# Marca o nome do arquivo de saida com a maquina que produziu o dado. Existe por
-# uma razao pratica: a partir de 2026-09 os experimentos rodam em duas maquinas,
-# uma para desenvolver e outra so para queimar CPU, e SO OS NUMEROS DA PRIMEIRA
-# entram na dissertacao. Duas classes de numero e nada no arquivo dizendo qual e
-# qual e media calculada por cima das duas sem ninguem perceber.
-#
-# O PADRAO E O NOME DA MAQUINA, nao vazio, de proposito: flag que precisa ser
-# lembrada e flag que sera esquecida, e o arquivo resultante fica com a cara de
-# quem veio da maquina principal. Com o hostname como padrao nao existe estado
-# "sem rotulo". A flag serve para trocar por algo curto.
-# ══════════════════════════════════════════════════════════════════════════════
-
-
 def rotulo_maquina(explicito: Optional[str] = None) -> str:
     """Rotulo curto para o nome do arquivo: o dado da flag, ou o hostname."""
     import socket
     bruto = explicito or socket.gethostname() or "desconhecido"
     limpo = re.sub(r"[^A-Za-z0-9]+", "-", bruto).strip("-").lower()
     return limpo[:24] or "desconhecido"
-
-
-# ══════════════════════════════════════════════════════════════════════════════
-# Amostragem de configuracoes do espaco de busca (2026-09-06)
-#
-# Reaproveita o amostrador de `smoke_test.sortear_config`, o mesmo que o
-# `medir_custo_avaliacao.py` usa, e o leitor de `[forbidden]` daquele script. Nao
-# ha amostrador novo aqui de proposito: dois sorteadores do mesmo espaco e uma
-# divergencia esperando para acontecer.
-# ══════════════════════════════════════════════════════════════════════════════
 
 
 def _tipar(valor: str, tipo: str) -> Any:
@@ -290,13 +173,6 @@ def decompor(y: Dict[tuple, float], configs: Sequence[str],
     sig_c = math.sqrt(sum(v * v for v in a.values()) / (k - 1)) if k > 1 else 0.0
     sig_s = math.sqrt(sum(v * v for v in b.values()) / (n - 1)) if n > 1 else 0.0
     sig_r = math.sqrt(sum(v * v for v in r) / gl_res) if gl_res > 0 else float("nan")
-    # SNR QUANDO O DENOMINADOR E ZERO (corrigido em 2026-09-07, defeito encontrado
-    # na varredura de 06/09). Havia aqui `float("inf")` para sig_r == 0, e na
-    # VIX_20232 com I = 400 as 60 celulas deram FO 11,0: sig_c e sig_r zeraram
-    # juntos, o quociente e 0/0, e a tabela imprimiu SNR = inf. Lido rapido, "inf"
-    # sugere sinal infinito; o que houve foi o contrario, SINAL NENHUM sobre RUIDO
-    # NENHUM, ou seja instancia degenerada no horizonte. Agora devolve NaN, e quem
-    # imprime rotula como DEGENERADO.
     if sig_r == 0.0:
         snr_val = float("nan")           # 0/0 e indefinido, com ou sem sinal
     else:
@@ -374,23 +250,6 @@ def resumir(linhas: List[Dict[str, Any]]) -> None:
             print(f"{inst:12s} {h:5d} {d['sigma_config']:9.2f} {d['sigma_semente']:8.2f} "
                   f"{d['sigma_residuo']:8.2f} {snr_txt} {w:5.2f} {len(seeds):3d}")
 
-    # ══════════════════════════════════════════════════════════════════════
-    # CURVA DO SNR CONTRA O HORIZONTE, SEM VEREDICTO (2026-09-06)
-    #
-    # Aqui havia um bloco "O SNR CRESCE COM O HORIZONTE?" que decidia por
-    # `vals[-1] > vals[0]`: comparava o PRIMEIRO com o ULTIMO ponto e descartava
-    # os do meio. Na varredura de cinco horizontes ele imprimiu "CRESCE, fator
-    # 1,11" para a ALG_20232, cuja sequencia e 0,60 / 0,74 / 0,49 / 0,50 / 0,67.
-    # Nao ha tendencia ali, e o veredicto vinha em letras maiusculas.
-    #
-    # O veredicto foi REMOVIDO em vez de melhorado, de proposito. Com uma
-    # observacao por celula e poucos horizontes, nenhuma estatistica de tendencia
-    # calculada aqui teria poder para sustentar afirmacao, e um numero com
-    # intervalo largo apresentado como veredicto e pior que numero nenhum. O que
-    # fica e descricao: a curva, a amplitude e a razao entre o maior e o menor.
-    # Para AFIRMAR tendencia seria preciso intervalo por reamostragem das
-    # sementes, que este script nao produz.
-    # ══════════════════════════════════════════════════════════════════════
     print("\nCURVA DO SNR CONTRA O HORIZONTE (descricao, nao veredicto)")
     for inst in instancias:
         todos = [(h, tabela[(inst, h)]) for h in horizontes if (inst, h) in tabela]
@@ -461,7 +320,7 @@ def resumir(linhas: List[Dict[str, Any]]) -> None:
 
 
 def main(argv: List[str]) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[4])
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--worker", nargs=4, metavar=("CONFIG", "SEED", "INSTANCIA", "ITERS"),
                     help="uso interno: roda UMA avaliacao e imprime JSON")
     ap.add_argument("--configs", type=int, default=0, metavar="N",

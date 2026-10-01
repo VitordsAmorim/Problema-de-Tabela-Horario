@@ -16,11 +16,14 @@ def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
     """Revalida e exporta somente `depois`, preservando o layout já existente."""
     if resultado.get("problema", "ufes") != "ufes":
         raise ValueError("Layout Excel exclusivo UFES; use consultar_resultado.py --exportar-itc")
-    cplex = resultado.get('tipo') == 'execucao_cplex'
-    brkga = resultado.get('tipo') == 'execucao_brkga' or cplex
+    milp = resultado.get('tipo') in {'execucao_milp', 'execucao_cplex'}
+    brkga = resultado.get('tipo') == 'execucao_brkga' or milp
+    if milp:
+        from timetable.experiments.cplex import normalizar_legado
+        resultado = normalizar_legado(resultado)
     if brkga:
         from timetable.experiments.brkga import detalhar, instancia_salva
-        if cplex:
+        if milp:
             from timetable.experiments.cplex import detalhar
         detalhar(resultado)
         if resultado['depois'] is None:
@@ -28,7 +31,8 @@ def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
         instancia = instancia_salva(resultado)
     else:
         instancia = resolver_instancia_ufes(resultado["instancia"], resultado["instancia_sha256"])
-    metodo = 'CPLEX' if cplex else 'BRKGA' if brkga else 'ALNS'
+    metodo = (f"MILP_{resultado['solver'].upper()}" if milp
+              else 'BRKGA' if brkga else 'ALNS')
     destino = Path(diretorio) / f"{metodo}_{instancia.stem}.xlsx"
     if destino.exists():
         raise FileExistsError(f"Excel já existe; use outra pasta: {destino}")
@@ -54,8 +58,14 @@ def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
         raise ValueError("Sem solução final factível para Excel; consulte o JSON da execução.")
     rotulo = (f"{metodo} final" if resultado["execucao_status"] == "concluida"
               else f"{metodo} interrompido: melhor factível")
+    extras = None
+    if milp:
+        from timetable.visualization.milp_excel import escrever_aba_milp
+
+        def extras(wb):
+            escrever_aba_milp(wb.create_sheet("Resumo MILP"), resultado, aval, ctx.pesos_soft)
     return Path(exportar_excel_horarios(
         ctx.problema, ctx.aulas, sol, destino.parent, destino.name,
         res=aval, pesos_soft=ctx.pesos_soft, nome_construtivo=rotulo,
-        variante_janelas=ctx.avaliador.variante_janelas,
+        variante_janelas=ctx.avaliador.variante_janelas, abas_extras=extras,
     ))

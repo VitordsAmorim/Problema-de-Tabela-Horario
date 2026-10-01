@@ -1,87 +1,5 @@
 #!/usr/bin/env python3
-"""
-tuning/irace/bin/piloto/runner_sintetico.py
-===========================================
-
-Target-runner SINTETICO: devolve um custo calculado por formula, sem rodar o
-ALNS. Serve ao piloto de calibracao do racing (bin/piloto_mu.ps1).
-
-POR QUE UM RUNNER SINTETICO
----------------------------
-O piloto precisa responder duas perguntas, e so a segunda depende do solver:
-
-  (a) Quantas configuracoes o irace DERIVA por iteracao para cada valor de
-      `mu`, no orcamento real de 1200 experimentos? E contabilidade interna do
-      irace: nao depende do custo devolvido, so do orcamento. Com o solver
-      real, responder isso custaria horas; aqui custa segundos.
-
-  (b) O racing consegue ELIMINAR configuracoes? Isso depende da razao entre o
-      efeito dos parametros e o ruido entre execucoes. Com um runner
-      sintetico essa razao e um BOTAO, entao da para descobrir de quanto ela
-      precisa ser para o racing funcionar, e depois medir se o solver real
-      alcanca esse valor. Com o solver real as duas coisas vem misturadas e
-      nao se sabe qual das duas esta falhando.
-
-MODELO DE CUSTO
----------------
-    custo = base(instancia) * (1 + efeito * s(config) + bloco * Zb + ruido * Zi)
-
-  base(instancia)  ordem de grandeza da FO observada na instancia. Os valores
-                   default vem das medicoes de 02 e 03/09/2026: VIX_20232 na
-                   casa de 12 e ALG_20232 na casa de 1400 pos-ALNS. Sao ORDEM
-                   DE GRANDEZA, e e so isso que o piloto precisa: o Friedman
-                   opera sobre POSTOS, entao a escala nao afeta a eliminacao.
-
-  s(config)        sinal PADRONIZADO. Parte de g, a distancia normalizada a um
-                   otimo fixo, e subtrai media e divide pelo desvio de g SOBRE
-                   O ESPACO, de modo que s tenha media 0 e desvio 1. Com isso
-                   `efeito` E o desvio-padrao do sinal, e a razao
-                   `efeito/ruido` E a razao sinal/ruido, diretamente.
-
-                   POR QUE PADRONIZAR, CORRECAO DE 2026-09-03. Sem isso, g e
-                   uma media sobre 8 dimensoes e CONCENTRA: medido por Monte
-                   Carlo com 200 mil amostras (semente 7), g tem media 0,5698 e
-                   desvio de apenas 0,0937. O termo de sinal `efeito * g` com
-                   efeito = 0,20 tinha desvio 0,0187, enquanto o ruido com o
-                   menor valor da varredura, 0,05, tinha desvio 0,05. A
-                   varredura de 02/09 23:56 inteira rodou com razao sinal/ruido
-                   entre 0,37 e 0,03, ou seja SEMPRE dominada por ruido, e o
-                   Kendall W ficou em 0,08 a 0,15 nas oito corridas, sem
-                   distinguir nada. Padronizado, `efeito` e `ruido` sao
-                   comparaveis e a varredura passa a cobrir o regime util.
-
-  Zb               EFEITO DE BLOCO: normal padrao com semente = a semente que o
-                   irace passa. E o mesmo para TODAS as configuracoes daquela
-                   linha (instancia, semente): representa "esta linha e mais
-                   dificil". Controlado por TT_PILOTO_BLOCO.
-
-  Zi               RUIDO DE INTERACAO configuracao x bloco: normal padrao com
-                   semente derivada de (semente, configuracao). E o que faz uma
-                   configuracao ir bem num bloco e mal no seguinte. Controlado
-                   por TT_PILOTO_RUIDO.
-
-  efeito           magnitude do sinal dos parametros, TT_PILOTO_EFEITO.
-
-CORRECAO DE 2026-09-03, E O DEFEITO ERA GRAVE. A primeira versao tinha SO o
-efeito de bloco, com o argumento de "preservar o pareamento do Friedman". Isso
-esta errado: o Friedman opera sobre POSTOS DENTRO DO BLOCO, entao um termo comum
-a todas as configuracoes de um bloco e uma transformacao monotona que NAO altera
-posto nenhum. Resultado medido no piloto de 02/09 22:42: as corridas com ruido
-0,05 e 0,30 sairam IDENTICAS em todas as colunas, com Kendall W = 1,00 e
-Spearman = +1,00 nas 16 corridas. O botao de ruido nao estava ligado em nada.
-O que derruba o teste e a INTERACAO configuracao x bloco, que e justamente o que
-uma metaheuristica estocastica produz: a mesma configuracao com sementes
-diferentes da resultados diferentes, e as diferencas nao sao um deslocamento
-comum.
-
-CONTRATO
---------
-    runner_sintetico.py <config_id> <instance_id> <seed> <instancia> [--sw v ...]
-    stdout: "<custo> <tempo_s>"
-
-Sem imports do projeto, de proposito: o processo precisa iniciar em
-milissegundos, porque o piloto o invoca 1200 vezes por corrida.
-"""
+"""Runner sintético determinístico por configuração, instância e seed para estudar racing."""
 
 from __future__ import annotations
 
@@ -92,9 +10,7 @@ import random
 import struct
 import sys
 
-# Dominios do espaco de busca. Espelham
-# tuning/irace/scenarios/alns_proposto/parameters.txt (revisao de 2026-09-02).
-# (lo, hi, log)
+# Domínios sintéticos (lo, hi, log); não avaliam o ALNS real.
 DOMINIOS = {
     "minimo_destroy": (1.0, 10.0, False),
     "fracao_destroy": (0.05, 0.40, False),

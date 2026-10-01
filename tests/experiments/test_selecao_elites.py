@@ -2,16 +2,14 @@
 
 import copy
 import json
-import subprocess
 
 import pytest
 
-from tests.apoio.caminhos import RAIZ
 from timetable.experiments import selecao_elites as mod
 from timetable.experiments.artefatos import sha256_arquivo
 from timetable.experiments.construcao import preparar_construtivos
 from timetable.experiments.registros import ler_registro
-from timetable.experiments.revisoes import materializar
+from timetable.experiments.revisoes import identificar, materializar
 from timetable.experiments.selecao_resumo import ranks, resumir_linhas
 from timetable.problems.ufes.contexto import montar_contexto
 
@@ -54,17 +52,12 @@ def test_matriz_960_intercala_configuracoes_e_reserva_outro_bloco():
 
 
 @pytest.fixture
-def plano_real(tmp_path, monkeypatch):
+def plano_real(repositorio, monkeypatch):
     monkeypatch.setenv("PYTHONHASHSEED", "0")
-    projeto = tmp_path / "projeto"
-    subprocess.run(["git", "clone", "--shared", "--no-checkout", str(RAIZ), str(projeto)],
-                   check=True, capture_output=True)
-    codigo = {"tipo": "revisao_git", "commit": subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], cwd=RAIZ, text=True).strip(),
-        "escopo": ["timetable", "tuning/irace", "config", "data/instances",
-                   "requirements-lock.txt", "pyproject.toml"]}
+    projeto = repositorio
+    codigo = identificar(projeto)
     fontes = materializar(projeto, codigo)
-    entrada = RAIZ / "data/instances/ufes/toy_UFES.ctt"
+    entrada = projeto / "data/instances/ufes/toy_UFES.ctt"
     ini = projeto / "outputs/ufes/solucoes_construtivas/controle/construtivos/toy_UFES/melhor.json"
     preparar_construtivos(montar_contexto(entrada), entrada, ini, seed=42)
     from timetable.experiments.iniciais import registrar_manifesto
@@ -109,7 +102,12 @@ def test_worker_isolado_retomada_portabilidade_e_segundo_bloco(plano_real, monke
     copia = destino.with_name("selecao_toy_movida")
     destino.rename(copia)
     assert mod.resumir(copia)["completo"]
-    segundo = mod.segundo_bloco(copia, "selecao_toy_bloco02")
+    with pytest.raises(ValueError, match="pergunta concreta"):
+        mod.segundo_bloco(copia, "selecao_toy_bloco02")
+    segundo = mod.segundo_bloco(
+        copia, "selecao_toy_bloco02",
+        pergunta_estabilidade="A escolha por posto médio permanece estável em sementes novas?",
+    )
     p2 = mod.ler_plano(segundo)
     assert p2["sementes_alns"] == [43] and p2["sementes_reserva"] == []
     assert p2["configuracoes"] == plano["configuracoes"]

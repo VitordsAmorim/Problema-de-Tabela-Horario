@@ -1,0 +1,14 @@
+# Diagnóstico de treino; seleção temporal e avaliação final usam protocolos próprios.
+versao = 1
+configuracao = "config/ufes/alns_selecionado.json"
+instancias = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
+sementes = [20261021, 20261022, 20261023]
+modos = ["selecao_reativa", "uniforme"]
+iters = 740
+
+[estudo]
+maquina = "VIXNBK235659"
+sementes = [20261101, 20261102, 20261103]
+ruidos = [0.0, 0.001, 0.005]
+penalidades = [1000.0, 5000.0]
+iters_ampliado = 1480
