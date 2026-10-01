@@ -50,4 +50,3 @@ tests/fixtures/itc2007/validator.cc -text -whitespace
 data/instances/ufes/* -text -whitespace
 config/ufes/pesos_soft.toml -text -whitespace
 data/pacotes_instancias/ufes/** -text -whitespace
-data/instances_historicas/ufes/objetos/** -text -whitespace

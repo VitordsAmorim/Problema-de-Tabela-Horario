@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 CAMINHOS = ("timetable", "scripts", "tuning/irace", "config", "data/instances",
-            "data/instances_historicas",
             "requirements-lock.txt", "pyproject.toml")
 
 
@@ -102,9 +101,10 @@ def materializar(raiz: Path, codigo: dict) -> Path:
         raiz = Path(preparado).resolve()
         if _git(raiz, "rev-parse", "HEAD").decode().strip() != commit:
             raise ValueError("O checkout preparado não está no commit declarado")
-    escopo = tuple(codigo.get(
-        "escopo", tuple(p for p in CAMINHOS if p != "data/instances_historicas")))
-    if not escopo or len(set(escopo)) != len(escopo) or not set(escopo) <= set(CAMINHOS):
+    escopo = tuple(codigo.get("escopo", CAMINHOS))
+    # Manifestos preservados podem declarar este caminho no checkout antigo.
+    permitidos = {*CAMINHOS, "data/instances_historicas"}
+    if not escopo or len(set(escopo)) != len(escopo) or not set(escopo) <= permitidos:
         raise ValueError("Escopo da revisão Git inválido")
     serializacao = codigo.get("serializacao", "git_archive_lf_v1")
     if serializacao not in {"git_archive_lf_v1", "checkout_bytes_v1"}:

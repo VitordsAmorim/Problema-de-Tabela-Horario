@@ -2,7 +2,6 @@
 
 import json
 import runpy
-from pathlib import Path
 
 import pytest
 
@@ -11,8 +10,6 @@ from tests.apoio.registros_v2 import _salvar_v2
 from tests.apoio.registros_v2 import consolidar_registros as consolidar_fixture
 from timetable.experiments.acervo import restaurar
 from timetable.experiments.derivados import conferir_derivados
-from timetable.experiments.entradas import resolver_instancia_ufes
-from timetable.experiments.fechamento import conferir_pacote
 from timetable.experiments.irace_resultados import compactar_avaliacoes
 from timetable.experiments.persistencia import serializar_json, sha256_bytes
 from timetable.experiments.reexportacao import exportar
@@ -68,21 +65,15 @@ def test_irace_historico_nao_comprime_nem_apaga_intermediario(tmp_path):
     assert path.read_bytes() == antes
 
 
-def test_backups_classificados_e_restauraveis(tmp_path):
-    m = json.loads((RAIZ / "data/instances_historicas/ufes/manifesto.json").read_bytes())
-    from timetable.experiments.catalogo import caminho_output
-
-    pacote = caminho_output(m["pacote_auxiliar"])
-    assert sha256_bytes(pacote.read_bytes()) == m["pacote_sha256"]
-    conferir_pacote(pacote)
-    restaurar(pacote, tmp_path / "restaurado")
-    for entrada in m["entradas"]:
-        preservada = RAIZ / entrada["preservado_em"]
-        assert sha256_bytes(preservada.read_bytes()) == entrada["sha256"]
-        original = tmp_path / "restaurado" / Path(entrada["origem"]).relative_to("tmp")
-        assert original.read_bytes() == preservada.read_bytes()
-        if entrada["classificacao"] == "versao_historica_distinta":
-            assert resolver_instancia_ufes("Z:/entrada_ausente.txt", entrada["sha256"]) == preservada
+def test_acervo_auxiliar_restauravel(tmp_path):
+    indice = json.loads((RAIZ / "outputs/acervo/indice.json").read_bytes())
+    item = next(p for p in indice["pacotes"] if p["pacote"].endswith("/apoio_tmp.zip"))
+    pacote = RAIZ / item["pacote"]
+    assert sha256_bytes(pacote.read_bytes()) == item["sha256"]
+    meta = restaurar(pacote, tmp_path / "restaurado")
+    assert meta["tipo"] == "historico"
+    for nome, esperado in meta["originais"].items():
+        assert sha256_bytes((tmp_path / "restaurado" / nome).read_bytes()) == esperado
 
 
 def test_procedencia_funciona_fora_do_pacote_historico(tmp_path):

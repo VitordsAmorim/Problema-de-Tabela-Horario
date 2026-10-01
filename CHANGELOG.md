@@ -15,6 +15,11 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 01/10/2026 — Diagnóstico e controle uniforme
 
+Removida a cópia expandida `data/instances_historicas`: nenhum resultado local depende
+dos cinco objetos, cujos bytes foram conferidos no pacote íntegro `apoio_tmp.zip`.
+O leitor usa entradas locais compatíveis; escopos dos manifestos antigos continuam válidos
+somente na verificação do checkout correspondente.
+
 O artigo contempla somente ALNS UFES e ITC; BRKGA e MILP permanecem no projeto da
 dissertação. As tabelas separam resultados descritivos no treino de referências externas
 UD2. A consulta ao OptHub inclui comp05=283 e comp12=289, com soluções e hashes identificados;

@@ -145,6 +145,28 @@ def repositorio_minimo(tmp_path):
     return repo
 
 
+def test_revisao_preserva_escopo_de_manifesto_antigo(tmp_path):
+    repo = repositorio_minimo(tmp_path)
+    pasta = "data/instances_historicas"
+    entrada = repo / pasta / "entrada.txt"
+    entrada.parent.mkdir()
+    entrada.write_bytes(b"dados antigos\n")
+    for comando in (["add", "."],
+                    ["-c", "user.name=Teste", "-c", "user.email=teste@example.invalid",
+                     "commit", "-qm", "entrada de revisao antiga"]):
+        subprocess.run(["git", *comando], cwd=repo, check=True, capture_output=True)
+    codigo = revisoes.identificar(repo)
+    assert pasta not in codigo["escopo"]
+    legado = {**codigo, "escopo": [*codigo["escopo"], pasta],
+              "serializacao": "git_archive_lf_v1"}
+    assert revisoes.materializar(repo, legado) == repo
+    with pytest.raises(ValueError, match="Escopo"):
+        revisoes.materializar(repo, {**legado, "escopo": ["data/pasta_arbitraria"]})
+    entrada.write_bytes(b"dados adulterados\n")
+    with pytest.raises(ValueError, match="commitados"):
+        revisoes.materializar(repo, legado)
+
+
 def test_revisao_historica_exige_checkout_preparado_sem_criar_copia(tmp_path, monkeypatch):
     repo = repositorio_minimo(tmp_path)
     codigo = revisoes.identificar(repo)

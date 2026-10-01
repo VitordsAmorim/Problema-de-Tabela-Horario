@@ -28,9 +28,6 @@ def resolver_instancia_ufes(
     opcoes = [caminho_projeto(caminho, raiz=raiz), *candidatos]
     if relativo := PRESERVADAS.get(sha256_esperado):
         opcoes.append(raiz / relativo)
-    for extensao in (".txt", ".ctt"):
-        opcoes.append(raiz / "data/instances_historicas/ufes/objetos"
-                      / (sha256_esperado + extensao))
     # Caminhos registrados em outra máquina podem usar separadores Windows.
     nome = PureWindowsPath(str(caminho)).name
     opcoes.append(raiz / "data/instances/ufes" / nome)

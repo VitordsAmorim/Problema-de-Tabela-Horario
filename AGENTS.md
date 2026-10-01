@@ -150,7 +150,6 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   existir. Registrar semente, commit, parâmetros e ambiente de todo resultado.
 - Campanha preservada roda revisão Git commitada: `timetable/experiments/revisoes.py` recusa
   mudanças não commitadas em `timetable`, `scripts`, `tuning/irace`, `config`, `data/instances`,
-  `data/instances_historicas`,
   lock e `pyproject.toml`. Não criar commit para contornar, não mudar código nem dependências
   durante a campanha e não retomar campanha antiga com o código atual.
   Executar no checkout preparado da revisão declarada; não copiar código ao iniciar.

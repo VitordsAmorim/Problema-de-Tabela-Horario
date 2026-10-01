@@ -78,6 +78,7 @@ Conferir FO por componente, factibilidade, faltantes, orçamento realizado e par
 No irace, `--avaliacoes` lista avaliações; `--metadado execucao` consulta o estado.
 Leitura e exportação reutilizam entradas locais com o hash registrado, exigindo
 avaliador compatível. Se faltarem esses bytes, consultar o checkout histórico preparado.
+Versões adicionais permanecem nos pacotes do acervo, sem cópia expandida permanente.
 
 ## Exportar derivados
 
