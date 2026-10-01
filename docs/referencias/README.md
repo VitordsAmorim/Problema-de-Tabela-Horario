@@ -10,6 +10,7 @@ Chaves verificáveis em [tabela_horario.bib](../../Artigo_Dissertacao/Artigo_SBP
 | Ribeiro, Kampke e Mauri, SBPO 2025 | Organização do artigo e calibração; problema esportivo distinto |
 | Souza, TCC 2025 | Inspiração da seleção reativa; não executamos GRASP |
 | Ceschia, Di Gaspero e Schaerf, 2023 | Variantes e referências de benchmarks |
+| OptHub, Universidade de Udine | Catálogo UD2 e soluções externas; comp05 = 283 e comp12 = 289 |
 | Demšar, 2006 | Comparações pareadas entre conjuntos |
 
 PDFs principais nesta pasta; subpastas são consulta bibliográfica. Só citar fontes que

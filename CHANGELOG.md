@@ -15,6 +15,11 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 01/10/2026 — Diagnóstico e controle uniforme
 
+O artigo contempla somente ALNS UFES e ITC; BRKGA e MILP permanecem no projeto da
+dissertação. As tabelas separam resultados descritivos no treino de referências externas
+UD2. A consulta ao OptHub inclui comp05=283 e comp12=289, com soluções e hashes identificados;
+limites históricos e recursos heterogêneos não sustentam superioridade temporal.
+
 A comparação principal usará sintonia temporal própria de ALNS e BRKGA na VIXNBK235659.
 Sem acesso remoto, executores são preparados e testes de correção ocorrem em brisingr;
 vazão, B, população e campanhas científicas continuam pendentes naquela máquina.

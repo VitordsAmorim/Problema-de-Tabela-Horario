@@ -148,12 +148,14 @@ def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: in
 def instancia_do_registro(registro: dict) -> Path:
     original = Path(registro['instancia'])
     candidatos = [original, raiz_dados() / 'data/instances/itc2007/cb_ctt' / original.name]
+    for p in candidatos:
+        if p.is_file() and sha256_bytes(p.read_bytes()) == registro['instancia_sha256']:
+            return p
     codigo = registro['configuracao']['codigo']
     if codigo.get('tipo') == 'revisao_git':
         from .revisoes import materializar
-        candidatos.append(materializar(raiz_dados(), codigo)
-                           / 'data/instances/itc2007/cb_ctt' / original.name)
-    for p in candidatos:
+        p = (materializar(raiz_dados(), codigo)
+             / 'data/instances/itc2007/cb_ctt' / original.name)
         if p.is_file() and sha256_bytes(p.read_bytes()) == registro['instancia_sha256']:
             return p
     raise ValueError('Instância original ITC ausente ou com hash divergente')

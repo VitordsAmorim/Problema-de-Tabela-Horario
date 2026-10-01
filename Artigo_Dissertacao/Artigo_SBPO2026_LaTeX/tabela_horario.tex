@@ -738,11 +738,12 @@ hashes e referências compartilhadas; novas campanhas não guardam cópias do pr
 \section{Avaliação computacional}
 
 \subsection{Instâncias, ambiente e protocolo}
-O treino utiliza ALG\_20232, VIX\_20232, ALG\_20241 e VIX\_20241.
-A instância Toy é usada somente
-para verificação funcional. As FOs das iniciais salvas são, respectivamente,
-1685, 565, 400 e 285, obtidas com semente de construção 42. Essas iniciais
-permanecem fixas: a semente da busca ALNS varia, sem reconstruir a grade.
+O ALNS é avaliado nas formulações UFES e ITC-2007 UD2, separadamente.
+Na UFES, o treino utiliza ALG\_20232,
+ALG\_20241, VIX\_20232 e VIX\_20241, com FOs iniciais 1685, 400, 565 e 285,
+respectivamente. As iniciais salvas, obtidas com semente de construção 42,
+permanecem fixas: varia-se a semente da busca sem reconstruir a grade.
+A instância Toy é usada somente para verificação funcional.
 
 A sintonia preservada usa Python 3.11.9, R 4.6.1, irace 4.4.3 e
 \texttt{PYTHONHASHSEED=0}, com revisão Git, pesos, entradas e iniciais
@@ -780,31 +781,31 @@ Não se executa um segundo bloco de seleção sem uma pergunta específica de
 estabilidade. Mudanças de algoritmo ou orçamento exigem novo protocolo e
 sintonia própria.
 
-\subsection{Espaço de busca e calibração dos parâmetros}
+\subsection{Espaço de busca e configuração selecionada}
 \begin{table}[htbp]
 \centering\small
-\caption{Espaço de sintonia do cenário ALNS reativo a 740 iterações.
-R: real; I: inteiro. Referência é a configuração anterior ao racing.}
+\caption{Domínios de sintonia UFES e configuração selecionada
+\texttt{r03\_c374}, a 740 iterações.}
 \label{tab:calibracao}
-\begin{tabular}{llclll}
+\begin{tabular}{lllr}
 \toprule
-Símbolo & Parâmetro & Tipo & Intervalo & Escala & Referência \\
+Símbolo & Parâmetro & Intervalo & Selecionado \\
 \midrule
-$\rho_d$ & Fração de destruição & R & $[0{,}05;0{,}40]$ & Linear & $0{,}18$ \\
-$X$ & Piora inicial relativa & R & $[0{,}01;0{,}30]$ & Log & $0{,}05$ \\
-$\rho$ & Razão $T_{\min}/T_0$ & R & $[10^{-4};10^{-1}]$ & Log & $0{,}0476$ \\
-$\pi$ & Penalidade de ausência & R & $[100;10\,000]$ & Log & $1000$ \\
-$k_r$ & Ordem de arrependimento & I & $[2;8]$ & Linear & $5$ \\
-$\eta$ & Ruído de inserção & R & $[0;0{,}20]$ & Linear & $0{,}04$ \\
-$\nu$ & Ruído de prioridade & I & $[0;12]$ & Linear & $6$ \\
-$\delta$ & Expoente reativo & R & $[0{,}5;12]$ & Log & $2$ \\
-$\kappa$ & Expoente da destruição & R & $[1;10]$ & Linear & $5$ \\
-$B$ & Período reativo & I & $[80;140]$ & Linear & $100$ \\
+$\rho_d$ & Fração de destruição & $[0{,}05;0{,}40]$ & $0{,}171160$ \\
+$X$ & Piora inicial relativa & $[0{,}01;0{,}30]$ & $0{,}028856$ \\
+$\rho$ & Razão $T_{\min}/T_0$ & $[10^{-4};10^{-1}]$ & $0{,}000586$ \\
+$\pi$ & Penalidade de ausência & $[100;10\,000]$ & $8419{,}777983$ \\
+$k_r$ & Ordem de arrependimento & $[2;8]$ & $8$ \\
+$\eta$ & Ruído de inserção & $[0;0{,}20]$ & $0{,}000985$ \\
+$\nu$ & Ruído de prioridade & $[0;12]$ & $5$ \\
+$\delta$ & Expoente reativo & $[0{,}5;12]$ & $0{,}705920$ \\
+$\kappa$ & Expoente da destruição & $[1;10]$ & $9{,}645645$ \\
+$B$ & Período reativo & $[80;140]$ & $85$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 A Tabela~\ref{tab:calibracao} reúne os dez parâmetros, os domínios e o vetor
-de referência. A escala logarítmica permite explorar ordens de grandeza de
+selecionado no treino. A escala logarítmica permite explorar ordens de grandeza de
 $X$, $\rho$, $\pi$ e $\delta$. Os demais parâmetros reais usam escala linear;
 os três parâmetros inteiros assumem somente valores inteiros nos intervalos.
 O piso de destruição fica em três, reduzindo a sobreposição com $\rho_d$.
@@ -841,6 +842,30 @@ pareadas. Ela permanece interna ao treino. Os resultados
 dependem da inicial de construção em semente 42 e não medem a variabilidade
 do processo completo de construção e busca.
 
+A Tabela~\ref{tab:ufes-selecao} resume as 60 execuções da configuração
+selecionada, com as sementes ALNS 20261001--20261015. Todas concluíram
+740 iterações e produziram soluções factíveis, cujas FOs e componentes
+foram conferidos pelo avaliador completo. O desvio-padrão (DP) é amostral.
+Essas mesmas observações participaram da seleção entre as 16 elites;
+a tabela descreve o desempenho no treino e não é uma validação independente.
+
+\begin{table}[htbp]
+\centering\small
+\caption{FO da configuração \texttt{r03\_c374} no treino UFES:
+15 sementes por instância e 740 iterações.}
+\label{tab:ufes-selecao}
+\begin{tabular}{lrrrrr}
+\toprule
+Instância & Inicial & Média & DP & Melhor & Pior \\
+\midrule
+ALG\_20232 & 1685 & 1321,33 & 10,26 & 1305 & 1335 \\
+ALG\_20241 & 400 & 122,33 & 4,17 & 115 & 130 \\
+VIX\_20232 & 565 & 135,33 & 2,97 & 130 & 145 \\
+VIX\_20241 & 285 & 35,00 & 0,00 & 35 & 35 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 As 740 iterações são o horizonte operacional da campanha concluída: não
 demonstram saturação da busca nem igualam tempo entre métodos. O estudo de
 ampliação para 1.480 iterações prevê execuções no treino, com instâncias,
@@ -855,8 +880,8 @@ disponíveis na máquina destinada às campanhas.
 \subsection{Protocolo temporal principal}
 \label{sec:temporal}
 
-O protocolo principal de comparação com BRKGA exige uma configuração do ALNS
-sintonizada pelo mesmo orçamento temporal da comparação. A campanha de
+O protocolo principal de avaliação exige uma configuração do ALNS
+sintonizada pelo mesmo orçamento temporal do teste. A campanha de
 740 iterações permanece como estudo de desenvolvimento e resultado
 complementar, com identificação própria. Seus parâmetros não são
 transferidos como configuração validada para o regime por tempo.
@@ -864,7 +889,7 @@ Sintonia, seleção e teste desse regime preservam a separação entre os
 dados usados para decidir e os utilizados para confirmar desempenho.
 
 Os pilotos de tempo e as campanhas são destinados à máquina
-\texttt{VIXNBK235659}, em janelas sem MILP ou outras cargas intensivas.
+\texttt{VIXNBK235659}, em janelas sem outras cargas intensivas.
 Verificações funcionais em \texttt{brisingr} não calibram domínios para
 essa máquina. No ALNS, mede-se a vazão de iterações em configurações
 representativas e em diferentes pontos da busca. O domínio de $B$ deve
@@ -875,91 +900,120 @@ revisado junto com $B$ e registrado no plano. Esse procedimento conserva
 segmentos em iterações; segmentos por fração do tempo exigiriam outro
 mecanismo e outro estudo.
 
-No BRKGA, o piloto separa preparação, decodificação de indivíduos,
-formação da população inicial e gerações completas. O domínio da
-população deve deixar tempo para evolução após a inicialização.
-Populações pequenas não são excluídas apenas por seu tamanho; sua
-adequação depende do custo medido e do desempenho no treino.
-ALNS e BRKGA recebem sintonia própria, sob as mesmas condições de
-execução e custo total contabilizado.
-
-O plano temporal declara os valores efetivos de \texttt{firstTest},
-\texttt{blockSize}, \texttt{eachTest}, \texttt{mu}, \texttt{confidence},
-\texttt{elitist}, \texttt{postselection} e do teste de eliminação,
-além das sementes, paralelismo e orçamento. Nesse executor,
-\texttt{postselection=0}. Os demais valores são congelados no plano,
+O plano temporal declara sementes, paralelismo e orçamento, com Friedman e
+os parâmetros:
+\begin{quote}
+\small
+\texttt{firstTest=5, blockSize=1, eachTest=1, mu=5,}\\
+\texttt{confidence=0.95, elitist=1, postselection=0.}
+\end{quote}
+Esses valores são congelados no plano,
 sem presumir equivalência com o racing de desenvolvimento.
 Os resultados dos pilotos e a configuração temporal final permanecem
 pendentes; não se apresenta estimativa de custo como tempo observado.
 
-\subsection{Referência MILP e verificação entre solvers}
-
-A referência MILP utiliza uma formulação comum e valida cada incumbente
-com o avaliador canônico da UFES. Reportam-se FO por componente,
-limite inferior, gap, estado de terminação e recursos efetivamente usados.
-Quando certificado, o resultado é descrito como \emph{ótimo do modelo
-com as fixações da inicial}, identificando instância, pesos e referência
-das aulas fixas. Uma inicial diferente com as mesmas fixações define o
-mesmo modelo; alterar essas fixações pode alterar seu ótimo.
-
-Obter limites e certificados pode exigir mais tempo, threads ou um
-início MIP. Esses recursos são declarados na referência e não tornam
-essa execução um competidor sob o orçamento das meta-heurísticas.
-A comparação de desempenho entre solvers exige o mesmo modelo,
-máquina, início, threads, limites e política de sementes, registrando
-as opções efetivamente suportadas. Três sementes constituem um piloto;
-a variabilidade da resolução MIP impede tratá-las como garantia de
-suficiência \citep{lodi:13}. A interferência de outra carga compromete
-o tempo observado, sem por si invalidar uma grade factível ou um
-certificado matemático.
-
-CPLEX e HiGHS podem fornecer a referência. O GLPK é incluído como
-verificação auxiliar da formulação: a concordância esperada, quando
-os solvers certificam otimalidade, é do valor objetivo e das restrições.
-As grades não precisam coincidir, pois podem existir ótimos distintos.
-A interface GLPK usa uma thread, não aplica a semente de busca nem
-aceita início MIP; essas diferenças impedem apresentar qualquer lote
-heterogêneo como comparação controlada de três solvers.
-Limites de tempo ou licença não demonstram inviabilidade. O limite do
-lote é informado explicitamente e conferido no registro, sem modificar
-o padrão diagnóstico de 60 segundos.
-
-O diagnóstico da formulação separa limite inferior fraco, dificuldade
-de obter incumbente e simetria. Qualquer fortalecimento deve preservar
-soluções e FO. A quebra de simetria requer aulas comprovadamente
-intercambiáveis, com domínios, fixações e custos equivalentes; ela não
-garante, por si, melhorar o limite inferior.
-
 \subsection{Experimentos ITC independentes}
 
-O ITC-2007 CB-CTT é tratado como problema independente, com avaliador
-e pesos oficiais. As instâncias comp01--comp07 são treino,
-comp08--comp14 são validação e comp15--comp21 são teste.
-O piloto de sintonia de 84 avaliações é exploratório, com limitações
-de preservação; não representa configuração validada ou resultado
-competitivo. Não se adota uma regra universal de avaliações por
-parâmetro para convertê-lo em evidência conclusiva.
+No ITC-2007 CB-CTT/UD2, o professor é determinado pela disciplina,
+capacidade de sala e mínimo de dias são restrições soft, e os pesos oficiais
+são 1, 5, 2 e 1 para capacidade, mínimo de dias, compactação curricular e
+estabilidade de sala, respectivamente \citep{bonutti:12}. A penalidade interna
+por aulas ausentes não integra a FO oficial. O avaliador é independente do
+UFES; os testes de correção nas 21 entradas conferem suas parcelas com o
+validador oficial e não são usados para escolher parâmetros.
+
+As instâncias comp01--comp07 são treino, comp08--comp14 são validação e
+comp15--comp21 são teste. A auditoria identifica comp03 e comp15 como
+equivalentes em UD2 sob renomeação de salas. Mantém-se comp15 no conjunto
+final por decisão do autor, declarando essa exposição e apresentando também
+uma análise sem comp15. Portanto, o conjunto final completo não é
+inteiramente independente do treino.
+
+O piloto realizou 84 avaliações de sintonia e 28 de validação, com duas
+sementes por instância, para escolher um perfil exploratório. Seus custos
+não constituem resultados competitivos: a revisão científica não foi
+preservada e o Rdata foi reconstruído por replay dos custos. Uma nova campanha
+deve gerar os registros diretamente e preservar todas as repetições.
 
 O orçamento de sintonia é definido após medir custo e convergência no
 treino, com configurações representativas e diferentes limites.
 O piloto de paralelismo mede vazão, memória e interferência antes de
 fixar o número de processos. Três rodadas de 10.000 avaliações não são
-herdadas da UFES; a estimativa de 155 horas não é uma medição.
+herdadas da UFES.
 A comparação temporal final continua sequencial e não mistura
 resultados ITC e UFES como se representassem a mesma formulação.
 
-\subsection{Comparação e ameaças à validade}
+\subsection{Referências publicadas para ITC-2007}
 
-ALNS e BRKGA requerem sintonia separada e comparação sob o mesmo tempo
-total, na mesma máquina, incluindo preparação e construção creditada.
+A Tabela~\ref{tab:itc-referencias} reúne os limites da Tabela 13 de
+\citet{ceschia:23}, publicada online em 2022, e os valores reportados no
+repositório OptHub dos organizadores, consultado em 1 de outubro de 2026
+\citep{opthub:26}. LB é um limite inferior da FO; UB é o custo de uma solução
+factível. A igualdade LB=UB certifica o valor ótimo em 17 instâncias.
+O OptHub apresenta UBs menores para comp05 e comp12; o valor 289 de comp12
+também aparece em \citet{ceschia:26}. As soluções externas 283, 289 e 62
+de comp05, comp12 e comp15 foram conferidas no avaliador completo das
+entradas preservadas, com renomeação explícita das salas.
+Essas referências usam orçamentos e recursos heterogêneos, permitindo
+comparação de qualidade, sem demonstrar superioridade temporal. Nenhum
+desses resultados foi produzido pelo ALNS aqui implementado.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Referências ITC-2007/UD2: limites publicados
+\citep{ceschia:23} e UBs reportados no OptHub em 1 out. 2026
+\citep{opthub:26}. Valores em negrito atualizam o UB histórico.}
+\label{tab:itc-referencias}
+\begin{tabular}{lrrr}
+\toprule
+Instância & LB (2023) & UB (2023) & UB (OptHub) \\
+\midrule
+comp01 & 5 & 5 & 5 \\
+comp02 & 24 & 24 & 24 \\
+comp03 & 58 & 64 & 64 \\
+comp04 & 35 & 35 & 35 \\
+comp05 & 247 & 284 & \textbf{283} \\
+comp06 & 27 & 27 & 27 \\
+comp07 & 6 & 6 & 6 \\
+\midrule
+comp08 & 37 & 37 & 37 \\
+comp09 & 96 & 96 & 96 \\
+comp10 & 4 & 4 & 4 \\
+comp11 & 0 & 0 & 0 \\
+comp12 & 248 & 294 & \textbf{289} \\
+comp13 & 59 & 59 & 59 \\
+comp14 & 51 & 51 & 51 \\
+\midrule
+comp15 & 58 & 62 & 62 \\
+comp16 & 18 & 18 & 18 \\
+comp17 & 56 & 56 & 56 \\
+comp18 & 61 & 61 & 61 \\
+comp19 & 57 & 57 & 57 \\
+comp20 & 4 & 4 & 4 \\
+comp21 & 74 & 74 & 74 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\parbox{0.82\linewidth}{\footnotesize
+Os UBs 64 e 62 de comp03 e comp15 reproduzem as entradas das fontes.
+As instâncias são equivalentes em UD2; os números reportados por entrada
+não são apresentados como melhores valores globais dessa equivalência.}
+\end{table}
+
+\subsection{Ablação e ameaças à validade}
+
+O protocolo de ablação exige comparar as variantes reativa e uniforme do
+ALNS sob o mesmo tempo total, na mesma máquina, incluindo preparação e
+construção creditada.
 As curvas usam eventos da melhor factível por tempo, sem antecipar
 melhorias posteriores ao prazo. FO final e tempo efetivamente realizado
 devem acompanhar qualquer resultado que exceda o limite nominal.
 
 Reportar factibilidade, FO e componentes, média, mediana, desvio, extremos
-e diferenças por instância. A inferência entre métodos agrega sementes
-por instância, com Wilcoxon para dois métodos e Friedman com pós-teste
-para vários, corrigindo comparações múltiplas. O pequeno conjunto de
+e diferenças por instância. A inferência entre variantes agrega sementes
+por instância, com Wilcoxon para duas variantes e Friedman com pós-teste
+para várias, corrigindo comparações múltiplas. O pequeno conjunto de
 instâncias limita a potência e o alcance da generalização. No treino,
 o menor p bilateral exato de Wilcoxon com quatro diferenças não nulas
 é 0,125; essa observação não transforma os dados de seleção em teste
@@ -981,11 +1035,12 @@ aprovadas por hash permanecem reservadas para teste. A escolha de
 \texttt{r03\_c374} é operacional para 740 iterações; seus dados de seleção
 não demonstram superioridade confirmatória.
 Permanecem necessários os estudos pareados de ruído, penalidade e
-ampliação para 1.480 iterações, a calibração temporal na máquina de
-campanha, a sintonia temporal própria de cada método, a comparação
-independente e a ablação da seleção reativa. Limites MILP são referências
-do modelo com suas fixações. Não se conclui superioridade ou generalização
-a partir dos custos do racing, de pilotos ou de estimativas de execução.
+ampliação para 1.480 iterações, a calibração e a sintonia temporal do ALNS
+na máquina de campanha, a avaliação independente e a ablação da seleção
+reativa. O ITC-2007 é tratado com suas regras e pesos oficiais, mas seu piloto
+permanece exploratório. Não se conclui superioridade ou generalização a
+partir dos custos do racing, de pilotos ou de referências publicadas sob
+orçamentos diferentes.
 
 \bibliographystyle{sbpo}
 \bibliography{tabela_horario}

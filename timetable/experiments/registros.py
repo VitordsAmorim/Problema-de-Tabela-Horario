@@ -102,6 +102,7 @@ def _detalhar(registro: dict, base: Path, grupo: str) -> None:
         raise ValueError("Detalhes exigem fontes compatíveis com o modelo do registro")
     original = Path(registro["instancia"])
     candidatos = [original]
+    revisoes = []
     for pasta in (base, *base.parents):
         if (pasta / "manifesto.json").is_file() or (pasta / "catalogo.json").is_file():
             candidatos.extend(
@@ -112,14 +113,23 @@ def _detalhar(registro: dict, base: Path, grupo: str) -> None:
             if manifesto.is_file():
                 m = desserializar_json(manifesto.read_bytes())
                 if m.get("codigo", {}).get("tipo") == "revisao_git":
-                    from timetable.experiments.revisoes import fontes_campanha
+                    revisoes.append((pasta, m))
+    try:
+        instancia = resolver_instancia_ufes(
+            original, registro["instancia_sha256"], candidatos=candidatos,
+        )
+    except ValueError:
+        if not revisoes:
+            raise
+        from timetable.experiments.revisoes import fontes_campanha
 
-                    candidatos.append(
-                        fontes_campanha(pasta, m) / "data/instances/ufes" / original.name
-                    )
-    instancia = resolver_instancia_ufes(
-        original, registro["instancia_sha256"], candidatos=candidatos,
-    )
+        candidatos.extend(
+            fontes_campanha(pasta, m) / "data/instances/ufes" / original.name
+            for pasta, m in revisoes
+        )
+        instancia = resolver_instancia_ufes(
+            original, registro["instancia_sha256"], candidatos=candidatos,
+        )
     config = registro["configuracao"]
     perfil = config.get("extra", {}).get("perfil_pesos") or {
         "arquivo": "pesos explícitos do registro",

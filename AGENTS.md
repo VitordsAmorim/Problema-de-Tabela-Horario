@@ -1,8 +1,8 @@
 # Orientações para agentes
 
 Dissertação de mestrado (PPGI/UFES) e artigo SBPO sobre tabela-horário universitária:
-problema UFES com construtivos e ALNS com seleção reativa, ITC-2007 CB-CTT/UD2 como problema
-separado, e BRKGA e MILP (CPLEX, HiGHS ou GLPK). Prioridade: correção do modelo,
+artigo restrito ao ALNS UFES e ITC-2007 CB-CTT/UD2, com modelos separados. O projeto
+também oferece BRKGA e MILP (CPLEX, HiGHS ou GLPK). Prioridade: correção do modelo,
 rastreabilidade e validade experimental. O índice dos guias é a seção Guias do
 [README](README.md#guias); este arquivo traz só as regras que um agente não pode quebrar.
 

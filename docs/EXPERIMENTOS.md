@@ -7,6 +7,9 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 `config/ufes/experimento.toml`,
 `tuning/irace/scenarios/alns_reativo_740_4inst/` e, no ITC, `config/itc2007/cb_ctt/protocolo.toml`.
 
+O artigo contempla ALNS UFES e ITC, incluindo controle uniforme e referências externas
+de qualidade. Os fluxos BRKGA e MILP deste guia pertencem ao projeto da dissertação.
+
 ## Estado e revisão científica
 
 O protocolo é apropriado para desenvolvimento e sintonia; a evidência final ainda está

@@ -76,6 +76,8 @@ ao limite à qualidade naquele limite. Não agregar FOs brutas de instâncias di
 
 Conferir FO por componente, factibilidade, faltantes, orçamento realizado e parada.
 No irace, `--avaliacoes` lista avaliações; `--metadado execucao` consulta o estado.
+Leitura e exportação reutilizam entradas locais com o hash registrado, exigindo
+avaliador compatível. Se faltarem esses bytes, consultar o checkout histórico preparado.
 
 ## Exportar derivados
 

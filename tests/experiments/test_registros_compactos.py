@@ -6,6 +6,7 @@ import gzip
 import importlib.util
 import json
 import shutil
+import subprocess
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -38,6 +39,27 @@ def payload():
     return registro
 
 
+@pytest.fixture
+def revisao_historica(tmp_path):
+    repo = tmp_path / 'repositorio'
+    fonte = repo / 'timetable/__init__.py'
+    fonte.parent.mkdir(parents=True)
+    fonte.write_bytes(b'VERSAO = 1\n')
+    comandos = (['init', '-q'], ['add', '.'],
+                ['-c', 'user.name=Teste', '-c', 'user.email=teste@example.invalid',
+                 'commit', '-qm', 'revisao original'])
+    for comando in comandos:
+        subprocess.run(['git', *comando], cwd=repo, check=True, capture_output=True)
+    commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=repo,
+                                     text=True).strip()
+    fonte.write_bytes(b'VERSAO = 2\n')
+    for comando in (['add', '.'],
+                    ['-c', 'user.name=Teste', '-c', 'user.email=teste@example.invalid',
+                     'commit', '-qm', 'revisao posterior']):
+        subprocess.run(['git', *comando], cwd=repo, check=True, capture_output=True)
+    return repo, {'tipo': 'revisao_git', 'commit': commit}
+
+
 def _salvar(base, payload, nome="seed001", **kwargs):
     registro = copy.deepcopy(payload)
     registro["run_id"] = nome
@@ -61,6 +83,53 @@ def test_detalhamento_sem_campanha_resolve_entrada_preservada(tmp_path, payload)
     assert completo["depois"] == original["depois"]
     assert completo["comparacao"] == original["comparacao"]
     assert completo["instancia"] == payload["instancia"]
+
+
+def test_detalhamento_local_nao_exige_checkout_historico(
+    tmp_path, payload, monkeypatch, revisao_historica,
+):
+    from timetable.experiments import revisoes
+
+    repo, codigo = revisao_historica
+    (tmp_path / 'manifesto.json').write_text(json.dumps({'codigo': codigo}), encoding='utf-8')
+    monkeypatch.delenv('TIMETABLE_CHECKOUT_REVISAO', raising=False)
+    monkeypatch.setattr(revisoes, 'raiz_dados', lambda: repo)
+    _salvar(tmp_path, payload)
+    path, original = _salvar(tmp_path, payload, 'seed002')
+    completo = ler_registro(path, detalhar=True)
+    assert completo['depois'] == original['depois']
+    assert completo['comparacao'] == original['comparacao']
+
+
+@pytest.mark.parametrize('preparado', [False, True])
+def test_detalhamento_sem_bytes_locais_consulta_checkout_historico(
+    tmp_path, payload, monkeypatch, preparado, revisao_historica,
+):
+    from timetable.experiments import revisoes
+    from timetable.experiments.persistencia import sha256_bytes
+
+    historica = tmp_path / 'checkout/data/instances/ufes/historica.ctt'
+    historica.parent.mkdir(parents=True)
+    historica.write_bytes((RAIZ / 'tests/fixtures/regressao_toy_740/toy_UFES.ctt').read_bytes()
+                         + b'\n')
+    payload['instancia'] = str(tmp_path / 'ausente/historica.ctt')
+    payload['instancia_sha256'] = sha256_bytes(historica.read_bytes())
+    campanha = tmp_path / 'campanha'
+    campanha.mkdir()
+    repo, codigo = revisao_historica
+    (campanha / 'manifesto.json').write_text(json.dumps({'codigo': codigo}), encoding='utf-8')
+    monkeypatch.delenv('TIMETABLE_CHECKOUT_REVISAO', raising=False)
+    monkeypatch.setattr(revisoes, 'raiz_dados', lambda: repo)
+    _salvar(campanha, payload)
+    path, original = _salvar(campanha, payload, 'seed002')
+    if preparado:
+        monkeypatch.setattr(revisoes, 'fontes_campanha', lambda *a: tmp_path / 'checkout')
+        completo = ler_registro(path, detalhar=True)
+        assert completo['depois'] == original['depois']
+        assert completo['comparacao'] == original['comparacao']
+    else:
+        with pytest.raises(ValueError, match='checkout preparado'):
+            ler_registro(path, detalhar=True)
 
 
 def test_compacto_preserva_grade_e_resumos_sem_mutar_entrada(tmp_path, payload):
