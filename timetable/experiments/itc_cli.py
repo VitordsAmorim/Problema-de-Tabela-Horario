@@ -29,7 +29,12 @@ def main(argv: list[str]) -> None:
     ap.add_argument('--tempo-max-s', type=float)
     ap.add_argument('--preservar')
     ap.add_argument('--perfil-saida', choices=['compacto', 'diagnostico'], default='compacto')
+    ap.add_argument('--excel', action='store_true',
+                    help='Exporta a solução final ALNS para a pasta do teste ou campanha.')
+    ap.add_argument('--dir-excel', type=Path, help='Exporta o Excel ALNS para esta pasta.')
     args = ap.parse_args(argv)
+    if args.excel and args.dir_excel:
+        ap.error('Use --excel ou --dir-excel, não ambos.')
     retorno = relancar(raiz, ['-m', 'timetable.cli', '--problema', 'itc', *argv],
                        preservar=bool(args.preservar))
     if retorno is not None:
@@ -50,6 +55,8 @@ def main(argv: list[str]) -> None:
     if args.preservar and any(not p.is_relative_to(raiz) for p in entradas):
         ap.error('Entradas preservadas devem pertencer à revisão commitada')
     if etapa == 'construir':
+        if args.excel or args.dir_excel:
+            ap.error('A exportação Excel ITC nesta CLI exige --etapa alns.')
         from timetable.problems.itc2007.cb_ctt.__main__ import main as construir
         comando = ['construir', *map(str, entradas), '--seed', str(args.seed)]
         for k, v in config.get('parametros', {}).get('construcao', {}).items():
@@ -79,6 +86,7 @@ def main(argv: list[str]) -> None:
                            finalidade='avaliacao_final', tarefas=tarefas)
             if args.preservar else area_teste(raiz_dados(), 'alns', problema='itc',
                                              algoritmo='alns', finalidade='sanidade'))
+    arquivos_excel = []
     with area as pasta:
         protocolo = {'problema': 'itc2007_cbctt', 'variante': 'UD2', 'codigo': codigo,
                      'parametros_alns': asdict(params), 'pesos': dict(PESOS), 'iniciais': iniciais,
@@ -91,6 +99,11 @@ def main(argv: list[str]) -> None:
             r = executar(entrada, manifesto, seed=args.seed, seed_construcao=seed_inicial,
                          parametros=params, codigo=codigo, destino=pasta / 'resultados',
                          run_id=f'seed{args.seed}', perfil=args.perfil_saida)
+            if args.excel or args.dir_excel:
+                from timetable.visualization.resultado_excel import exportar_resultado_excel
+
+                arquivos_excel.append(exportar_resultado_excel(
+                    r, args.dir_excel or pasta / 'excel'))
             if args.preservar:
                 registrar_tarefa(pasta, entrada.stem, estado=r['execucao_status'],
                                   valido=r['orcamento']['orcamento_completo'], factivel=True,
@@ -107,3 +120,7 @@ def main(argv: list[str]) -> None:
                  raiz_dados(), 'alns', problema='itc', algoritmo='alns',
                  finalidade='sanidade') / 'atual')
     print(f'Saída: {final}')
+    for arquivo_excel in arquivos_excel:
+        destino_excel = (arquivo_excel if args.dir_excel else
+                         final / 'excel' / arquivo_excel.name)
+        print(f'Excel final: {destino_excel.resolve()}')

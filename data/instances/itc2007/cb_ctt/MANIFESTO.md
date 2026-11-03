@@ -1,4 +1,21 @@
-# Instâncias CB-CTT do ITC-2007 (comp01 a comp21)
+# Instâncias CB-CTT do ITC-2007 (comp01 a comp21 e Toy didática)
+
+## Toy didática
+
+`toy.ctt` é o exemplo `ToyExample` apresentado na
+[documentação oficial do formato de entrada](https://www.eeecs.qub.ac.uk/itc2007/curriculmcourse/course_curriculm_index_files/Inputformat.htm).
+Foi baixado em 06/10/2026 do
+[espelho com revisão fixa](https://raw.githubusercontent.com/Docheinstein/itc2007-cct/2b95572a3790154a43f50d1c057d853dc11203f8/datasets/toy.ctt),
+preservando seus 401 bytes, finais LF e quebra final. Os 76 tokens são idênticos aos
+do exemplo da página oficial; somente espaços e quebras de linha diferem.
+
+- SHA-256: `a3591aff236ad33b38bea48a747e36806c1d84c43d86fd9a4b880552c50ca89e`.
+- 4 disciplinas, 16 aulas, 4 professores, 2 salas (32 e 50 lugares), 5 dias,
+  4 períodos por dia, 2 currículos e 8 indisponibilidades.
+- Uso didático e testes de integração. Não integra treino, validação ou avaliação
+  das 21 instâncias de competição; o protocolo permanece inalterado.
+- A grade demonstrativa da página oficial é propositalmente inviável e não foi
+  adotada como inicial. A inicial é produzida e validada pelo construtivo do projeto.
 
 ## Proveniência: verificada
 

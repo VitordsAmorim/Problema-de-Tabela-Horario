@@ -52,14 +52,12 @@ def main(problema: str, argv: list[str]) -> None:
                     help='Classificação da campanha preservada; padrão piloto.')
     ap.add_argument('--perfil-saida', choices=['compacto', 'diagnostico'], default='compacto')
     ap.add_argument('--excel', action='store_true',
-                    help='Exporta a melhor solução UFES factível na campanha ou teste.')
+                    help='Exporta a melhor solução factível na campanha ou teste.')
     ap.add_argument('--dir-excel', type=Path,
-                    help='Exporta o Excel UFES para esta pasta.')
+                    help='Exporta o Excel para esta pasta.')
     args = ap.parse_args(argv)
     if args.excel and args.dir_excel:
         ap.error('Use --excel ou --dir-excel, não ambos.')
-    if problema != 'ufes' and (args.excel or args.dir_excel):
-        ap.error('Exportação Excel disponível somente para UFES.')
     retorno = relancar(raiz, ['-m', 'timetable.cli', '--problema', pasta_problema,
                               '--metodo', 'brkga', *argv], preservar=bool(args.preservar))
     if retorno is not None:

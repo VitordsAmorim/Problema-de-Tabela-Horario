@@ -52,6 +52,10 @@ Um identificador `<coleção>/<instância>/<run_id>.json` pode ser lógico, sem 
 Não copiar um ponteiro isolado. Os leitores aceitam os formatos preservados V1/V2;
 a escrita corrente é SQLite, com transações, deduplicação e hashes.
 
+Para derivar o CSV canônico de execuções já lidas, usar
+`timetable.experiments.registros.exportar_tabela(registros, destino)`.
+A exportação é atômica e não altera os registros de origem.
+
 O perfil `compacto` é padrão: configurações, pesos, ambiente, sementes, FO e componentes,
 factibilidade, faltantes, parada, orçamento, tempos, eventos e grade mínima.
 `diagnostico` acrescenta trajetória completa comprimida; usar apenas quando necessária.
@@ -90,6 +94,11 @@ Versões adicionais permanecem nos pacotes do acervo, sem cópia expandida perma
 parâmetros e hashes aos derivados. `--instancia` exige os mesmos bytes; `--fontes` permite
 usar o avaliador da revisão correspondente. Tabelas e figuras publicadas têm uma única
 versão corrente e sua procedência. Os derivados provisórios do artigo são rascunhos.
+
+O formato `excel` atende ALNS/BRKGA dos modelos UFES e ITC, além do MILP UFES.
+ALNS/BRKGA produzem Salas, Curriculos, Professores e Análise FO; MILP acrescenta
+Resumo MILP, com os certificados do solver. A exportação usa a grade final salva,
+confere sua factibilidade e aplica apenas as regras do respectivo problema.
 
 ### Exportar solução ITC
 

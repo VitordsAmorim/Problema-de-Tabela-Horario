@@ -42,7 +42,7 @@ Para o exemplo UFES, preparar primeiro a inicial pelo
 ```powershell
 # ITC não exige inicial:
 .\.venv\Scripts\python.exe -m timetable.cli --problema itc --metodo brkga `
-    data/instances/itc2007/cb_ctt/comp01.ctt --seed 7 --populacao 12 --geracoes 5
+    data/instances/itc2007/cb_ctt/comp01.ctt --seed 7 --populacao 12 --geracoes 5 --excel
 # UFES com aulas fixas exige referência compatível:
 .\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo brkga `
     data/instances/ufes/toy_UFES.ctt --seed 7 --populacao 12 --geracoes 5 `
@@ -52,8 +52,11 @@ Para o exemplo UFES, preparar primeiro a inicial pelo
 
 A referência é validada e mantida: período e professor das fixas vêm dela, sala explícita é
 obrigatória, sala não explícita pode mudar no domínio. Ela não vira indivíduo da população.
-`--excel` (só UFES) grava `BRKGA_<instancia>.xlsx` com a melhor factível; `--dir-excel`
-escolhe outra pasta. `--criterio-parada tempo --tempo-max-s 60` roda até o limite de tempo;
+`--excel` (UFES e ITC) grava `BRKGA_<instancia>.xlsx` com a melhor factível;
+`--dir-excel PASTA` escolhe outra pasta, sem sobrescrever arquivos existentes.
+Ambos usam as quatro abas Salas, Curriculos, Professores e Análise FO, com avaliação
+própria de cada modelo. No ITC, dias e períodos são índices iniciados em zero.
+`--criterio-parada tempo --tempo-max-s 60` roda até o limite de tempo;
 com critério `geracoes`, o tempo é teto de segurança e atingi-lo registra orçamento
 incompleto e retorna falha. Ctrl+C conserva a melhor factível validada.
 

@@ -1,4 +1,4 @@
-"""Excel da solução final, derivado do mesmo registro canônico do ALNS."""
+"""Excel da solução final, derivado do registro canônico de cada problema."""
 from dataclasses import asdict
 from pathlib import Path
 
@@ -14,8 +14,12 @@ from timetable.visualization.export_pipeline import exportar_excel_horarios
 
 def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
     """Revalida e exporta somente `depois`, preservando o layout já existente."""
+    if resultado.get("problema") == "itc2007_cbctt":
+        from timetable.visualization.itc_excel import exportar_resultado_itc_excel
+
+        return exportar_resultado_itc_excel(resultado, diretorio)
     if resultado.get("problema", "ufes") != "ufes":
-        raise ValueError("Layout Excel exclusivo UFES; use consultar_resultado.py --exportar-itc")
+        raise ValueError("Problema desconhecido para exportação Excel")
     milp = resultado.get('tipo') in {'execucao_milp', 'execucao_cplex'}
     brkga = resultado.get('tipo') == 'execucao_brkga' or milp
     if milp:

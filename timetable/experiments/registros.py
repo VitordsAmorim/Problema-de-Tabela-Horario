@@ -36,6 +36,7 @@ from .legado.registros import (
 from .persistencia import (
     caminho_interno,
     desserializar_json,
+    escrever_atomico,
     serializar_json,
     sha256_bytes,
 )
@@ -282,6 +283,13 @@ def _tabela(registros: list[dict]) -> bytes:
         escritor.writeheader()
         escritor.writerows(linhas)
     return buffer.getvalue().encode("utf-8-sig")
+
+
+def exportar_tabela(registros: list[dict], destino: Path | str) -> Path:
+    """Exporta o CSV canônico de execuções, sem alterar seus registros de origem."""
+    destino = Path(destino)
+    escrever_atomico(destino, _tabela(registros))
+    return destino
 
 
 def consolidar_registros(base: Path | str) -> Path:

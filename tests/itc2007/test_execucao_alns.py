@@ -3,6 +3,7 @@
 import json
 import subprocess
 
+import openpyxl
 import pytest
 
 from tests.apoio.execucao import cli
@@ -29,7 +30,7 @@ def test_cli_itc_revisao_colecao_referencia_e_exportacao(repositorio, preservar,
     sem_inicial = cli(repositorio, '--problema', 'itc', entrada, '--etapa', 'alns', ok=False)
     assert sem_inicial.returncode != 0 and 'não é implícita' in sem_inicial.stderr
     cli(repositorio, '--problema', 'itc', entrada, '--etapa', 'alns', '--seed', 7,
-        '--manifesto-iniciais', manifesto, '--seed-construcao', 42, '--iters', 12,
+        '--manifesto-iniciais', manifesto, '--seed-construcao', 42, '--iters', 12, '--excel',
         *(['--preservar', 'alns_itc'] if preservar else []))
     assert manifesto.read_bytes() == bytes_antes
     resultado = repositorio / ('outputs/itc/alns/campanhas/alns_itc'
@@ -51,6 +52,12 @@ def test_cli_itc_revisao_colecao_referencia_e_exportacao(repositorio, preservar,
     assert r['seed_alns'] == 7 and r['construcao']['seed'] == 42
     assert r['depois']['avaliacao']['hard_ok'] and r['orcamento']['orcamento_completo']
     assert 'trajetoria' not in r['alns']
+    wb = openpyxl.load_workbook(resultado / 'excel/ALNS_comp01.xlsx')
+    try:
+        assert wb.sheetnames == ['Salas', 'Curriculos', 'Professores', 'Análise FO']
+        assert wb['Análise FO']['D16'].value == r['depois']['avaliacao']['objetivo']
+    finally:
+        wb.close()
     base = resultado / 'resultados'
     with conectar(base) as db:
         bruto = ler_item_transacao(db, 'registros', chaves(base)[0])

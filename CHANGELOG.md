@@ -13,6 +13,46 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 07/10/2026 — Diagnóstico de orçamentos ITC
+
+O autor corrigiu o problema pretendido para ITC. O executor próprio combina
+comp01--comp21, sementes 101/211/307 e 360/720/1.440/2.880 iterações, mantendo o
+perfil do piloto sintonizado e as iniciais por hash. A saída separada registra
+252 repetições, médias e diferenças pareadas; exporta só uma grade vencedora
+por instância, com avaliação canônica e identificação da origem. Estatísticas e
+seleção visual compartilham utilitários neutros com UFES, sem compartilhar modelos,
+parâmetros ou operadores. O lote anterior do slot é arquivado antes da substituição.
+É diagnóstico exploratório nas 21, sem seleção nem avaliação confirmatória.
+
+## 07/10/2026 — Comparação exploratória de orçamentos UFES
+
+O executor de orçamentos admite o perfil UFES selecionado, restringe o estudo ao
+treino e preserva as mesmas iniciais por hash. A matriz solicitada combina 360,
+720, 1.440 e 2.880 iterações com sementes 101, 211 e 307, mantendo os demais parâmetros.
+O resfriamento acompanha cada horizonte e o limite de estagnação fica acima do
+orçamento, para evitar truncamento involuntário. A escolha congelada a 740 não é alterada.
+
+As tabelas usam média e desvio amostral por instância e diferenças pareadas por
+semente, incluindo tempo adicional. Matriz parcial ou infactível não produz resumo
+comparativo. O ZIP opcional guarda registros e derivados do teste exploratório,
+inclusive em caso de interrupção, sem certificá-lo como campanha científica.
+
+A exportação opcional produz um Excel por instância para a menor FO factível de
+todo o lote. Empates usam menor orçamento e menor semente, com a origem registrada
+em CSV e no nome do arquivo. Reutiliza a grade salva e a validação canônica, sem nova
+busca; a escolha visual não substitui as médias e diferenças pareadas de todas as sementes.
+
+## 06/10/2026 — Excel ITC e Toy didática
+
+ALNS e BRKGA ITC passam a exportar as quatro abas de horários e análise da FO,
+com validação canônica e os componentes UD2. A opção também atende registros salvos,
+sem nova busca. O fluxo UFES já exporta ALNS, BRKGA e MILP; neste último há a aba
+adicional de certificados do solver. Nenhum modelo ou operador foi alterado.
+
+A Toy foi obtida de uma revisão fixa do espelho e confrontada com os tokens da
+documentação oficial. Seus bytes e hash ficam registrados no manifesto de entradas.
+É material didático, sem inclusão no protocolo de treino, validação ou avaliação.
+
 ## 01/10/2026 — Diagnóstico e controle uniforme
 
 O autor confirmou a regra para a nova sintonia temporal: empate no menor posto médio

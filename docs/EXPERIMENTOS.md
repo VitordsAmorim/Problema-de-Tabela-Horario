@@ -254,6 +254,9 @@ uso em sintonia. Uma ou duas instâncias sustentam estudo de caso, mas dão pouc
 para inferência entre instâncias. Sementes adicionais não aumentam essa diversidade.
 
 O ITC tem piloto de 84 avaliações irace e 28 de validação, sem conclusão competitiva.
+O diagnóstico por iterações e sementes nas 21 instâncias, com Excel da melhor grade
+por instância, usa o [executor próprio ITC](ITC2007.md#diagnóstico-de-orçamentos-com-as-iniciais-existentes).
+Esse lote é exploratório e não escolhe parâmetros nas instâncias reservadas.
 Há seleção UFES completa; não há comparação temporal final nem ablação científica concluída.
 ALNS sintonizado por tempo será a configuração da comparação principal com BRKGA.
 A campanha de 740 iterações é desenvolvimento complementar. Pilotos e campanhas
@@ -304,6 +307,60 @@ contadores canônicos; uma incumbente completa não implica candidatas completas
 Interrupção mantém `completo=false`. O slot é substituível e não é evidência final.
 Empates não provam defeito na vizinhança nem ausência de efeito da penalidade.
 Só calcular distância a ótimo com referência certificada para os mesmos pesos e fixações.
+
+### Comparar orçamentos UFES com sementes pareadas
+
+O executor `scripts/experimentos/avaliar_orcamentos.py` aceita o JSON selecionado
+por irace com `--parametros-selecionados`. Nesse modo, admite somente instâncias
+de treino e recusa sementes usadas na seleção. Ele valida as iniciais existentes
+antes de abrir o slot; não reconstrói nem modifica o conjunto de produção.
+
+O lote abaixo realiza 48 execuções sequenciais: quatro instâncias, três sementes e
+quatro orçamentos. Mantém os parâmetros da seleção UFES, originalmente feita a 740
+iterações, e varia o horizonte solicitado. `max_iters_sem_melhoria` é ajustado para
+orçamento + 1, impedindo uma parada antecipada por estagnação. O resfriamento é
+recalculado para cada horizonte, mantendo a razão final/inicial de temperatura;
+as execuções maiores não são continuações nem prefixos idênticos das menores.
+É uma comparação exploratória por iterações, sem igualdade de tempo entre orçamentos.
+Executar depois de terminar outros lotes, sem modificar fontes durante a execução.
+
+```powershell
+$env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe scripts/experimentos/avaliar_orcamentos.py `
+    --instancias data/instances/ufes/ALG_20232.txt data/instances/ufes/ALG_20241.txt `
+        data/instances/ufes/VIX_20232.txt data/instances/ufes/VIX_20241.txt `
+    --parametros-selecionados config/ufes/alns_selecionado.json `
+    --orcamentos 360 720 1440 2880 --sementes 101 211 307 --teto-s 2400 `
+    --excel-melhores `
+    --exportar-zip outputs/acervo/ufes/derivados/orcamentos_360_720_1440_2880_s101_211_307.zip
+```
+
+Acrescentar `--conferir` valida a matriz e as iniciais sem executar buscas.
+As saídas ficam em `.tmp/testes/ufes/alns/desempenho/atual/`: `execucoes.csv` contém
+cada repetição, componentes, factibilidade, orçamento e tempos; `resumo.csv` contém
+média, desvio amostral (n−1), melhor e pior FO por instância/orçamento;
+`comparacoes_pareadas.csv` contém as diferenças entre orçamentos, pareadas pela mesma
+instância, inicial e semente. Diferença de FO é FO do orçamento maior menos FO do menor:
+negativa significa melhora; o tempo adicional é calculado na mesma direção.
+Não somar FOs brutas de instâncias com escalas diferentes para escolher orçamento.
+
+Com `--excel-melhores`, o lote completo exporta somente uma planilha por instância,
+selecionando a menor FO factível entre todos os orçamentos e sementes. Empates usam
+o menor orçamento e, depois, a menor semente. Revalida a grade salva com o avaliador
+canônico, sem executar novamente o ALNS. Em `excel/`, os nomes identificam orçamento
+e semente (`ALNS_<instancia>_i<iteracoes>_s<semente>.xlsx`); as quatro abas UFES são
+Salas, Curriculos, Professores e Análise FO. `melhores_por_instancia.csv` registra
+FO, orçamento, semente, execução, tempo ALNS, hash da inicial e caminho/hash do Excel.
+Essa escolha serve à inspeção visual; as comparações continuam usando todas as sementes.
+O tempo de exportação não entra no tempo ALNS dos registros. Os Excel e o índice das
+melhores também ficam no ZIP. Lotes parciais não exportam uma melhor de matriz incompleta.
+
+O plano registra parâmetros, hashes, ambiente, iniciais e escopo exploratório.
+Os CSVs resumidos só são publicados com a matriz completa, factível e com orçamento
+cumprido. Três sementes são uma verificação preliminar, sem conclusão estatística.
+O ZIP preserva a coleção completa e as tabelas fora do slot substituível; recusa nome
+existente antes de executar. Interrupção conserva o último lote concluído em `atual/`
+e arquiva o novo lote parcial de `falha/`, identificado como incompleto.
 
 ### Ruído, penalidade e 1480 iterações
 
