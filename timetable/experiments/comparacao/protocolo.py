@@ -15,7 +15,9 @@ ETAPAS = {
     "selecao": "validacao",
     "avaliacao_final": "avaliacao_final",
     "ablacao": "avaliacao_final",
+    "controle_referencia": "avaliacao_final",
 }
+ETAPAS_FINAIS = {"avaliacao_final", "ablacao", "controle_referencia"}
 PARTICOES = ("treino", "validacao", "avaliacao_final", "descritivo")
 
 
@@ -116,6 +118,10 @@ def validar_plano(
     if set(nomes) - set(plano["particoes"][grupo]):
         raise ValueError(f'A etapa {plano["etapa"]} só admite a partição {grupo}')
     sementes = plano["sementes"]
+    if plano.get("decisoes_experimentais") and plano["etapa"] in {"selecao", "avaliacao_final"}:
+        from .planejamento import conferir_sementes_planejadas
+
+        conferir_sementes_planejadas(plano, plano["etapa"], sementes)
     if (
         not sementes
         or any(type(s) is not int or s < 1 for s in sementes)
@@ -124,7 +130,7 @@ def validar_plano(
         raise ValueError("Sementes devem ser inteiros positivos únicos")
     if set(sementes) & set(plano.get("sementes_utilizadas", [])):
         raise ValueError("Seleção/avaliação requer sementes reservadas, sem reutilização")
-    if plano["etapa"] in {"selecao", "avaliacao_final", "ablacao"} and len(sementes) < 2:
+    if plano["etapa"] in ETAPAS_FINAIS | {"selecao"} and len(sementes) < 2:
         raise ValueError("Seleção e avaliação estocásticas exigem várias sementes")
     if (
         type(plano["parallel"]) is not int
@@ -134,7 +140,7 @@ def validar_plano(
         or plano["tempo_total_s"] <= 0
     ):
         raise ValueError("Paralelismo ou orçamento inválido")
-    if plano["etapa"] in {"avaliacao_final", "ablacao"} and plano["parallel"] != 1:
+    if plano["etapa"] in ETAPAS_FINAIS and plano["parallel"] != 1:
         raise ValueError("Comparação temporal final exige execução sequencial")
     if plano["etapa"] != "piloto" and not plano.get("particoes_aprovadas"):
         raise ValueError("Aprovar as partições antes de sintonia, seleção ou avaliação")
@@ -175,7 +181,7 @@ def validar_plano(
         raise ValueError("Configurações repetidas: deduplique antes de preparar")
     if plano["etapa"] == "selecao" and not any(c.get("referencia") for c in cfgs):
         raise ValueError("Seleção exige configuração de referência")
-    if plano["etapa"] in {"avaliacao_final", "ablacao"}:
+    if plano["etapa"] in ETAPAS_FINAIS:
         if not plano.get("selecao_origem"):
             raise ValueError("Final exige uma configuração congelada e seleção de origem")
         if plano["etapa"] == "avaliacao_final" and len(cfgs) != 1:
@@ -184,6 +190,10 @@ def validar_plano(
             from .ablacao import conferir_configuracoes
 
             conferir_configuracoes(plano)
+        if plano["etapa"] == "controle_referencia":
+            from .controle_referencia import conferir_configuracoes as conferir_controle
+
+            conferir_controle(plano)
         if not plano.get("dados_aprovados"):
             raise ValueError("Dados finais precisam de aprovação científica explícita")
         if plano["problema"] == "ufes":
@@ -241,7 +251,7 @@ def validar_plano(
             fontes[entry[campo]] = sha256_bytes(arq.read_bytes())
             if type(entry.get("seed_construcao")) is not int:
                 raise ValueError("Declare a semente de construção separadamente")
-        if conferir_iniciais and plano["etapa"] in {"avaliacao_final", "ablacao"}:
+        if conferir_iniciais and plano["etapa"] in ETAPAS_FINAIS:
             if entry.get("maquina_construcao") != platform.node():
                 raise ValueError("Tempo total final exige construção medida nesta máquina")
             if plano["metodo"] == "alns":
@@ -274,7 +284,7 @@ def tarefas(plano: dict) -> list[dict]:
     for s in plano["sementes"]:
         for nome in plano["instancias"]:
             ids = [c["id"] for c in plano["configuracoes"]]
-            if plano["etapa"] == "ablacao":
+            if plano["etapa"] in {"ablacao", "controle_referencia"}:
                 inicio = bloco % len(ids)
                 ids = ids[inicio:] + ids[:inicio]
             else:
@@ -296,7 +306,7 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
     """Não aceitar alteração silenciosa da configuração entre seleção e avaliação."""
     import json
 
-    if plano["etapa"] not in {"selecao", "avaliacao_final", "ablacao"}:
+    if plano["etapa"] not in ETAPAS_FINAIS | {"selecao"}:
         return
     campo = "sintonia_origem" if plano["etapa"] == "selecao" else "selecao_origem"
     if campo not in plano:
@@ -328,6 +338,7 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
         "instancias_sintonia",
         "justificativa_amostragem",
         "calibracao_temporal",
+        "decisoes_experimentais",
         "racing",
     ):
         if plano.get(k) != anterior.get(k):
@@ -351,6 +362,19 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
             from .ablacao import controles
 
             esperadas = controles(esperadas[0])
+        if plano["etapa"] == "controle_referencia":
+            from .controle_referencia import controles as controles_referencia
+
+            if anterior["etapa"] != "selecao":
+                raise ValueError("Controle exige seleção concluída como origem")
+            referencias = [c for c in anterior["configuracoes"] if c.get("referencia")]
+            esperadas = controles_referencia(plano, esperadas[0], referencias)
+            atuais_por_id = {c["id"]: identidade(parametros_canonicos(plano, c))
+                             for c in plano["configuracoes"]}
+            esperados_por_id = {c["id"]: identidade(parametros_canonicos(plano, c))
+                               for c in esperadas}
+            if atuais_por_id != esperados_por_id:
+                raise ValueError("Controle difere do selecionado ou da referência congelada")
         usadas = anterior.get("sementes_utilizadas", []) + anterior["sementes"]
     atuais = {identidade(parametros_canonicos(plano, c)) for c in plano["configuracoes"]}
     esperados = {identidade(parametros_canonicos(plano, c)) for c in esperadas}

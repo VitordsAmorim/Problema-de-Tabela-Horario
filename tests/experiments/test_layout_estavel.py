@@ -1,5 +1,6 @@
 """Caminhos estáveis, migração sem perda e isolamento dos testes de ferramentas."""
 
+import hashlib
 import json
 
 import pytest
@@ -73,6 +74,45 @@ def test_colecao_no_slot_atual_tem_precedencia_sobre_alias_historico(tmp_path):
     assert caminho_output(logico, raiz=tmp_path) == logico
     (atual / "colecao.sqlite3").unlink()
     assert caminho_output(logico, raiz=tmp_path) == migrada / "toy_UFES/seed42.json"
+
+
+@pytest.mark.parametrize("estado", ["em_execucao", "atual", "falha"])
+def test_inicial_virtual_local_prevalece_e_alias_migrado_continua_legivel(
+    tmp_path, monkeypatch, estado,
+):
+    from timetable.experiments import catalogo, revisoes
+    from timetable.experiments.iniciais import resolver_inicial
+
+    monkeypatch.setattr(revisoes, "raiz_dados", lambda: tmp_path)
+    monkeypatch.setattr(catalogo, "caminho_output", lambda p: caminho_output(p, raiz=tmp_path))
+    atual = tmp_path / f".tmp/testes/ufes/alns/sanidade/{estado}/construtivos"
+    migrada = tmp_path / f"outputs/ufes/alns/testes/{estado}/construtivos"
+    origens = []
+    for indice, base in enumerate((atual, migrada)):
+        origem = tmp_path / f"outputs/ufes/solucoes_construtivas/objetos/{indice}.json"
+        origem.parent.mkdir(parents=True, exist_ok=True)
+        origem.write_bytes(f'{{"origem": {indice}}}'.encode())
+        base.mkdir(parents=True)
+        (base / "manifesto.json").write_text(json.dumps({
+            "tipo": "iniciais_citaveis", "versao": 2, "iniciais": {"toy_UFES": {
+                "arquivo": "toy_UFES/melhor.json",
+                "origem": origem.relative_to(tmp_path).as_posix(),
+                "sha256": hashlib.sha256(origem.read_bytes()).hexdigest(),
+            }},
+        }), encoding="utf-8")
+        origens.append(origem)
+    virtual = atual / "toy_UFES/melhor.json"
+    assert not virtual.exists()
+    assert caminho_output(virtual, raiz=tmp_path) == virtual
+    assert resolver_inicial(virtual) == origens[0]
+    with pytest.raises(ValueError, match="Inicial não declarada"):
+        resolver_inicial(atual / "nao_declarada/melhor.json")
+    origens[0].write_bytes(b"alterada")
+    with pytest.raises(ValueError, match="Hash da inicial compartilhada divergente"):
+        resolver_inicial(virtual)
+    (atual / "manifesto.json").unlink()
+    assert caminho_output(virtual, raiz=tmp_path) == migrada / "toy_UFES/melhor.json"
+    assert resolver_inicial(virtual) == origens[1]
 
 
 @pytest.mark.parametrize("alteracao", ["conteudo", "destino", "lock", "estado", "plano"])

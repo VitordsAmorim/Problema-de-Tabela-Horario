@@ -16,6 +16,8 @@ from .campanha import conferir, gravar, ler
 from .protocolo import identidade, nome_seguro
 
 RAIZ = Path(__file__).resolve().parents[3]
+SEED_CHECK_IRACE = 1234567
+ARQUIVOS_RODADA = ("irace.Rdata", "elites.csv", "sementes.csv", "versao_irace.txt")
 
 
 def arquivo_parametros(plano: dict) -> Path:
@@ -76,28 +78,47 @@ def valores_configuracao(plano: dict, valores: dict, *, csv_irace: bool = False)
     return {k: tipos[k](v) for k, v in vals.items()}
 
 
-def rodar_irace(pasta: Path, rscript: str) -> None:
+def _conferir_rodada(pasta: Path, manifesto_sha256: str, seed: int) -> None:
+    from timetable.experiments.persistencia import sha256_bytes
+
+    meta = ler(pasta / "concluida.json")
+    if meta["manifesto_sha256"] != manifesto_sha256 or meta["seed_irace"] != seed:
+        raise ValueError("Rodada concluída pertence a outro plano")
+    if set(meta["sha256"]) != set(ARQUIVOS_RODADA):
+        raise ValueError("Comprovante da rodada incompleto")
+    for nome, sha in meta["sha256"].items():
+        if sha256_bytes((pasta / nome).read_bytes()) != sha:
+            raise ValueError("Rodada concluída alterada")
+
+
+def rodar_irace(
+    pasta: Path, rscript: str, *, numero_rodada: int | None = None, check: bool = False
+) -> None:
+    """Executa/retoma rodadas; a checagem usa somente a primeira se não houver índice."""
     m = conferir(pasta)
     p = m["plano"]
     if p["etapa"] != "sintonia":
         raise ValueError("irace só pode executar a etapa sintonia")
+    if numero_rodada is not None and (
+        type(numero_rodada) is not int or not 1 <= numero_rodada <= len(p["seeds_irace"])
+    ):
+        raise ValueError(f'Rodada deve estar entre 1 e {len(p["seeds_irace"])}')
+    rodadas = list(enumerate(p["seeds_irace"], 1))
+    if numero_rodada is not None:
+        rodadas = [rodadas[numero_rodada - 1]]
+    elif check:
+        rodadas = rodadas[:1]
     base, rcl = parametros(p, p["configuracoes"][0])
     base = asdict(base) if is_dataclass(base) else base
     base["rcl_tamanho"] = rcl
     nomes = list(dominios(p))
     with travar_diretorio(pasta / "coordenador"):
-        for n, seed in enumerate(p["seeds_irace"], 1):
-            rodada = pasta / "rodadas" / f"r{n:02d}"
+        for n, seed in rodadas:
+            area = "verificacao_irace" if check else "rodadas"
+            rodada = pasta / area / f"r{n:02d}"
             rodada.mkdir(parents=True, exist_ok=True)
-            if (rodada / "concluida.json").exists():
-                from timetable.experiments.persistencia import sha256_bytes
-
-                meta = ler(rodada / "concluida.json")
-                if meta["manifesto_sha256"] != m["sha256"] or meta["seed_irace"] != seed:
-                    raise ValueError("Rodada concluída pertence a outro plano")
-                for nome, sha in meta["sha256"].items():
-                    if sha256_bytes((rodada / nome).read_bytes()) != sha:
-                        raise ValueError("Rodada concluída alterada")
+            if not check and (rodada / "concluida.json").exists():
+                _conferir_rodada(rodada, m["sha256"], seed)
                 from timetable.experiments.catalogo import registrar_tarefa
 
                 registrar_tarefa(pasta, f"rodada{n:02d}", valido=True)
@@ -126,6 +147,7 @@ def rodar_irace(pasta: Path, rscript: str) -> None:
                 subprocess.run(
                     [
                         rscript,
+                        "--vanilla",
                         str(RAIZ / "tuning/irace/comparacao/executar.R"),
                         str(pasta),
                         str(rodada),
@@ -138,12 +160,19 @@ def rodar_irace(pasta: Path, rscript: str) -> None:
                           else str(p["racing"][k]) for k in (
                               "firstTest", "blockSize", "eachTest", "mu", "confidence",
                               "elitist", "postselection", "testType")),
+                        *(["--check"] if check else []),
                     ],
                     stdout=log,
                     stderr=log,
                     check=True,
                 )
-            arquivos = ("irace.Rdata", "elites.csv", "sementes.csv", "versao_irace.txt")
+            if check:
+                gravar(rodada / "verificada.json", {
+                    "manifesto_sha256": m["sha256"], "seed_irace": seed,
+                    "seed_target": SEED_CHECK_IRACE,
+                })
+                print(f"Verificação irace da rodada {n} concluída; racing não iniciado.", flush=True)
+                continue
             from timetable.experiments.persistencia import sha256_bytes
 
             gravar(
@@ -151,7 +180,9 @@ def rodar_irace(pasta: Path, rscript: str) -> None:
                 {
                     "manifesto_sha256": m["sha256"],
                     "seed_irace": seed,
-                    "sha256": {n: sha256_bytes((rodada / n).read_bytes()) for n in arquivos},
+                    "sha256": {
+                        n: sha256_bytes((rodada / n).read_bytes()) for n in ARQUIVOS_RODADA
+                    },
                 },
             )
             from timetable.experiments.catalogo import registrar_tarefa
@@ -166,7 +197,9 @@ def target(argumentos: list[str]) -> None:
     p = m["plano"]
     if p["etapa"] != "sintonia":
         raise ValueError("Target só aceita plano de sintonia")
-    if rodada.resolve().parent != (pasta / "rodadas").resolve():
+    if rodada.resolve().parent not in {
+        (pasta / "rodadas").resolve(), (pasta / "verificacao_irace").resolve()
+    }:
         raise ValueError("Rodada fora da campanha")
     identificador, nome, seed = nome_seguro(argumentos[2]), argumentos[3], int(argumentos[4])
     if nome not in p["instancias"] or nome not in p["particoes"]["treino"]:
@@ -223,22 +256,19 @@ def coletar_elites(pasta: Path) -> tuple[list[dict], list[int]]:
     if identidade({k: v for k, v in m.items() if k != "sha256"}) != m["sha256"]:
         raise ValueError("Manifesto de sintonia adulterado")
     p = m["plano"]
+    if p["etapa"] != "sintonia":
+        raise ValueError("Coleta de elites exige uma campanha de sintonia")
     cfgs = [
         {"id": "referencia", "parametros": p["configuracoes"][0]["parametros"], "referencia": True}
     ]
     vistos = {identidade(parametros_canonicos(p, cfgs[0]))}
-    sementes = set(p.get("sementes_utilizadas", [])) | set(p["sementes"])
+    sementes = set(p.get("sementes_utilizadas", [])) | set(p["sementes"]) | {SEED_CHECK_IRACE}
     tipos = dominios(p)
-    from timetable.experiments.persistencia import sha256_bytes
-
     for n, seed in enumerate(p["seeds_irace"], 1):
         rodada = pasta / "rodadas" / f"r{n:02d}"
-        meta = ler(rodada / "concluida.json")
-        if meta["manifesto_sha256"] != m["sha256"] or meta["seed_irace"] != seed:
-            raise ValueError("Rodada pertence a outro plano")
-        for nome, sha in meta["sha256"].items():
-            if sha256_bytes((rodada / nome).read_bytes()) != sha:
-                raise ValueError("Resultado irace alterado")
+        if not (rodada / "concluida.json").exists():
+            raise ValueError(f"Conclua a rodada {n} antes de coletar todas as elites")
+        _conferir_rodada(rodada, m["sha256"], seed)
         with (rodada / "sementes.csv").open(encoding="utf-8", newline="") as f:
             for row in csv.DictReader(f):
                 sementes.add(int(row["seed"]))
@@ -258,9 +288,12 @@ def coletar_elites(pasta: Path) -> tuple[list[dict], list[int]]:
 
 
 def plano_selecao(pasta: Path, *, nome: str, sementes: list[int]) -> dict:
+    from .planejamento import conferir_sementes_planejadas
+
     m = ler(pasta / "manifesto.json")
     cfgs, usadas = coletar_elites(pasta)
     p = json.loads(json.dumps(m["plano"]))
+    conferir_sementes_planejadas(p, "selecao", sementes)
     p.update(
         nome=nome,
         etapa="selecao",

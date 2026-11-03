@@ -139,7 +139,7 @@ def _sem_links(path: Path, raiz: Path) -> None:
 
 
 def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
-    """Resolve aliases locais; arquivos e coleções existentes têm precedência."""
+    """Resolve aliases após arquivos, coleções e manifestos de iniciais locais."""
     raiz = Path(raiz).resolve()
     path = Path(caminho)
     fontes = Path(__file__).resolve().parents[2]
@@ -152,6 +152,10 @@ def caminho_output(caminho: str | Path, *, raiz: Path = RAIZ_PROJETO) -> Path:
         from .colecao import NOME
 
         if (path.parent.parent / NOME).is_file():
+            return path
+        # melhor.json pode ser uma referência virtual; sua identidade é validada
+        # pelo consumidor do manifesto, sem substituir o conjunto por um alias.
+        if path.name == "melhor.json" and (path.parent.parent / "manifesto.json").is_file():
             return path
     try:
         relativo = path.relative_to(raiz).as_posix()

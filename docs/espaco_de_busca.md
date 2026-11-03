@@ -137,20 +137,22 @@ protocolo, fixados antes do irace.
 Arquivos executáveis em `tuning/irace/comparacao/`. B e população dos arquivos-base
 são substituídos pelo domínio congelado em `calibracao_temporal` do plano. Sintonia
 preservada recusa ausência de piloto e mudança de máquina, código, entradas, orçamento
-ou paralelismo. As outras oito declarações UFES mantêm o espaço histórico; ruído e
+ou paralelismo. As outras nove declarações UFES mantêm o espaço histórico; ruído e
 penalidade interna continuam ativos até os estudos específicos justificarem fixá-los.
 
 O piloto compara perfis leve, referência e ampla, no treino, com limites e sementes
 declarados. Registra preparação, construção, avaliações/decodificação/validação,
 população inicial, gerações completas, memória por processo e FO por tempo. Para B,
 exige cinco observações uniformes esperadas por destrutivo e pelo menos cinco segmentos:
-`B_min=5*n_destrutivos`, `B_max=floor(min_iteracoes/5)`. Um intervalo vazio pede maior
-orçamento ou revisão explícita desse critério. São expectativas, não garantias de
+`B_min=5*n_destrutivos`, `B_max=floor(min_iteracoes/5)`. Um intervalo vazio ou com
+limites iguais pede maior orçamento ou revisão explícita desse critério.
+São expectativas, não garantias de
 observação após adaptação. O horizonte térmico sugerido é a mediana das iterações medidas.
 
 Para a população, usa o maior custo de avaliação completa observado em todos os perfis,
 reservando 10% do tempo de busca ao overhead e tempo para população inicial mais cinco
-gerações. O teto não excede a maior população testada. Avaliações interrompidas são
+gerações. O teto deve superar 3 e não excede a maior população testada; o irace exige
+limites distintos também neste domínio inteiro. Avaliações interrompidas são
 censuradas: ausência de avaliação completa impede calibração. Confirmar a referência com
 o domínio e horizonte sugeridos antes do racing; as margens não garantem cinco gerações.
 

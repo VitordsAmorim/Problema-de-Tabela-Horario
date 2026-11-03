@@ -113,6 +113,13 @@ def resumir(pasta: Path) -> dict:
             else {"motivo": "Poucas instâncias ou pares inviáveis"},
             "alcance": "Efeito de retirar adaptação mantendo os parâmetros da configuração reativa.",
         }
+    if p["etapa"] == "controle_referencia":
+        from .controle_referencia import resumir_controle
+
+        resumo["controle_referencia"] = resumir_controle(p, linhas)
+        resumo["uso"] = "avaliacao_configuracao_congelada"
+        resumo["vencedor_sem_empate"] = None
+        resumo["configuracao_congelada"] = "selecionado"
     gravar(pasta / "resumo.json", resumo)
     pontos = []
     for linha in linhas:

@@ -5,6 +5,8 @@ param(
     [string]$Etapa = "Conferir",
     [ValidateSet("itc", "ufes", "ambos")]
     [string]$Problema = "ambos",
+    [ValidateSet("alns", "brkga", "ambos")]
+    [string]$Metodo = "ambos",
     [ValidateRange(1, 86400)]
     [int]$TempoTotalS = 60,
     [int[]]$Sementes = @(101),
@@ -15,6 +17,7 @@ param(
     [ValidateRange(1, 100000000)]
     [int]$Horizonte = 740,
     [string[]]$Instancias = @(),
+    [string]$Plano = "",
     [string]$Python = ""
 )
 $ErrorActionPreference = "Stop"
@@ -22,6 +25,10 @@ $raizPiloto = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 if ($Instancias.Count -gt 0 -and $Problema -eq "ambos") {
     throw "Com -Instancias, selecione apenas um -Problema."
 }
+if ($Plano -and $Problema -eq "ambos") {
+    throw "Com -Plano, selecione apenas um -Problema."
+}
+if ($Plano) { $Plano = (Resolve-Path -LiteralPath $Plano).Path }
 if (!$Python) {
     $Python = Join-Path $raizPiloto ".venv/Scripts/python.exe"
     if (!(Test-Path -LiteralPath $Python)) {
@@ -57,13 +64,17 @@ try {
             $saidaPiloto = Join-Path $raizPiloto ".tmp/testes/$itemPiloto/alns/desempenho/atual"
             $argsPiloto += @("--saida", $saidaPiloto)
         } else {
+            if ($Metodo -ne "ambos") { $argsPiloto += @("--metodos", $Metodo) }
+            if ($Plano) { $argsPiloto += @("--plano", $Plano) }
             $argsPiloto += @("--tempo-total-s", "$TempoTotalS", "--sementes")
             $argsPiloto += @($Sementes | ForEach-Object { "$_" })
             if ($Instancias.Count -gt 0) { $argsPiloto += @("--instancias") + $Instancias }
             if ($LimitesTempoS.Count -gt 0) {
                 $argsPiloto += @("--limites") + @($LimitesTempoS | ForEach-Object { "$_" })
             }
-            $argsPiloto += @("--parallel") + @($Parallel | ForEach-Object { "$_" })
+            if (!$Plano -or $PSBoundParameters.ContainsKey("Parallel")) {
+                $argsPiloto += @("--parallel") + @($Parallel | ForEach-Object { "$_" })
+            }
             if ($Representativas) { $argsPiloto += "--representativas" }
             if ($MaquinaOciosa) { $argsPiloto += "--maquina-ociosa" }
             if ($PSBoundParameters.ContainsKey("Horizonte")) {

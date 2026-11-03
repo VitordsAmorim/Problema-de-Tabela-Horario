@@ -10,6 +10,217 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 O artigo contempla ALNS UFES e ITC, incluindo controle uniforme e referências externas
 de qualidade. Os fluxos BRKGA e MILP deste guia pertencem ao projeto da dissertação.
 
+## Roteiro para novas rodadas ALNS
+
+Executar os blocos abaixo em ordem. UFES e ITC usam o mesmo executor temporal, com
+espaços e modelos separados. O planejamento não escolhe automaticamente tempo por
+execução, chamadas do irace ou tamanho da amostra: essas decisões dependem do piloto.
+Os comandos que executam algoritmos devem aguardar a conclusão da etapa anterior.
+Conferir `$LASTEXITCODE` após cada comando Python/R; se diferente de zero, parar.
+
+### 1. Preparar a revisão e conferir a integração
+
+Revisar as alterações de código, registrar a revisão científica em Git e sincronizá-la
+na VIXNBK235659 **antes do piloto**. Manter essa revisão e suas dependências durante
+todo o fluxo. Não retomar a campanha de 740 com o código atual nem reutilizar seu
+vencedor como resultado de sintonia temporal. Preservar resultados existentes.
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+$env:TT_RSCRIPT = "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
+git status --short
+git rev-parse HEAD
+.\.venv\Scripts\python.exe --version
+.\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Iters 2 -Parallel 2 -Check
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli auditar --problema ufes
+```
+
+O `-Check` usa três chamadas técnicas, sem racing. Seu log fica em
+`.tmp/testes/ufes/alns/sanidade/atual/irace.stdout.log`; falha fica no slot `falha`.
+Iniciais virtuais são resolvidas pelo manifesto local antes dos aliases de caminhos;
+as verificações de referência e hash continuam obrigatórias.
+Conferir exposição anterior nas duas máquinas; a auditoria alcança apenas o acervo local.
+
+### 2. Examinar a sensibilidade UFES
+
+```powershell
+.\.venv\Scripts\python.exe -m timetable.experiments.diagnostico_alns conferir-estudo
+.\.venv\Scripts\python.exe -m timetable.experiments.diagnostico_alns estudar --maquina-livre --saida outputs/ufes/alns/campanhas/sensibilidade_ruido_penalidade_1480
+```
+
+Usar uma saída nova se essa pasta já existir. Examinar seu `resumo.json`: oito controles,
+quatro instâncias, três sementes, 96 execuções. As diferenças de ruído, penalidade e
+duração são exploratórias. Registrar a decisão de manter o espaço ou uma hipótese
+concreta para outro bloco; não eliminar parâmetros por um empate no piloto. Se a
+decisão exigir mudar o espaço/código, revisar e commitar **antes** da calibração seguinte.
+
+### 3. Medir o orçamento na VIXNBK235659
+
+O exemplo explora 60/120 s; esses valores não estão aprovados como orçamento final.
+Somente ALNS gera 96 execuções; `-Metodo ambos` gera 192 e também mede BRKGA.
+Medir com a máquina livre. Ajustar limites no treino se não houver busca suficiente,
+domínio útil de B ou se as curvas ainda não permitirem escolher a duração.
+
+```powershell
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Conferir -Problema ufes -Metodo alns `
+    -LimitesTempoS 60,120 -Sementes 611001,611002 -Representativas -Parallel 1,2
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Executar -Problema ufes -Metodo alns `
+    -LimitesTempoS 60,120 -Sementes 611001,611002 -Representativas -Parallel 1,2 -MaquinaOciosa
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Resumir -Problema ufes -Metodo alns
+```
+
+Consultar `.tmp/testes/ufes/alns/desempenho/atual/resumo.json`: preparação, construção,
+passos, factibilidade, curvas, custo real e recomendações por tempo/paralelismo.
+Escolher também quantidade de chamadas por rodada e sementes de seleção/final antes
+de iniciar o racing e observar resultados de seleção ou teste. Três rodadas independentes
+são ponto de partida; nem
+10.000 chamadas nem uma razão de chamadas por parâmetro garantem suficiência.
+Dimensionar a amostra final a partir da dispersão no treino; 20–30 sementes por
+instância são um ponto de partida, sem promessa de significância entre instâncias.
+
+### 4. Gerar o plano calibrado e as iniciais de treino
+
+As perguntas do terminal registram decisões baseadas no piloto; não precisam ser
+respondidas antes da medição. Os exemplos reservam blocos diferentes para seleção
+e final. Conferir que essas sementes não foram usadas em outros estudos nas duas
+máquinas e acrescentá-las ao histórico quando necessário. Sementes de construção,
+irace e ALNS são campos distintos.
+
+```powershell
+$nome = "ufes_alns_temporal_01"
+$planos = "outputs/ufes/alns/irace/planos_$nome"
+New-Item -ItemType Directory -Force -Path $planos | Out-Null
+[double] $tempo = Read-Host "Tempo total escolhido no piloto, em segundos"
+[int] $parallel = Read-Host "Paralelismo escolhido e medido no piloto"
+[int] $chamadas = Read-Host "Máximo de chamadas por rodada irace"
+[int] $nSelecao = Read-Host "Sementes por instância na reavaliação das elites"
+[int] $nFinal = Read-Host "Sementes por instância no teste final (avaliar 20 a 30)"
+if ($nSelecao -lt 2 -or $nFinal -lt 2) { throw "São necessárias várias sementes" }
+$selecaoSeeds = @(641001..(641000 + $nSelecao))
+$finalSeeds = @(651001..(651000 + $nFinal))
+$decisao = Read-Host "Conclusão do treino e motivo para manter o espaço de parâmetros"
+$justificativa = Read-Host "Justificativa do tempo, chamadas e tamanho das amostras pelo piloto"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.planejamento `
+    --problema ufes --nome $nome `
+    --piloto .tmp/testes/ufes/alns/desempenho/atual/resumo.json `
+    --tempo-total-s $tempo --parallel $parallel --max-experiments $chamadas `
+    --seeds-irace 811 821 823 --sementes-selecao $selecaoSeeds --sementes-final $finalSeeds `
+    --sementes-utilizadas (20261001..20261030) (20261021..20261023) (20261101..20261103) `
+    --decisao-treino $decisao --justificativa-orcamento $justificativa --saida "$planos/sintonia.json"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli iniciais "$planos/sintonia.json" `
+    --pasta "outputs/ufes/solucoes_construtivas/campanhas/iniciais_$nome" `
+    --saida "$planos/sintonia_iniciais.json"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli conferir "$planos/sintonia_iniciais.json"
+```
+
+O gerador conserva os dez parâmetros UFES, substitui o domínio de B e o horizonte
+térmico pela calibração e incorpora suas medições/hashes; não inventa medições.
+O histórico inclui o piloto e a semente técnica 1234567 do check. A coleta de elites
+acrescenta todas as sementes efetivamente usadas pelo irace. A seleção usa o menor
+posto médio por instância/semente, com 100% de factibilidade. **Empate no primeiro
+posto interrompe a escolha**; outro bloco exige pergunta prévia de estabilidade,
+sem ampliar a amostra para procurar significância. Planos gerados não são sobrescritos.
+
+Antes do racing, repetir a referência calibrada com `-Plano` e confirmar factibilidade,
+busca e trajetória. O plano já contém a medição anterior; o slot seguinte é substituível.
+
+```powershell
+.\scripts\experimentos\pilotos_comparacao.ps1 -Etapa Executar -Problema ufes -Metodo alns `
+    -Plano "$planos/sintonia_iniciais.json" -Sementes 611001,611002 -Parallel $parallel -MaquinaOciosa
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli preparar "$planos/sintonia_iniciais.json"
+```
+
+Se a referência não sustentar o plano, voltar ao piloto e criar outro plano antes de
+iniciar rodadas. Não modificar um manifesto congelado.
+
+### 5. Conferir e executar as rodadas temporais
+
+```powershell
+$sintonia = "outputs/ufes/alns/irace/$nome"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli irace $sintonia --check
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli irace $sintonia --rodada 1
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli irace $sintonia --rodada 2
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli irace $sintonia --rodada 3
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli status $sintonia
+```
+
+O check temporal executa três targets reais com o orçamento escolhido; seus recibos
+ficam em `verificacao_irace/`, separados das rodadas. Omitir `--rodada` executa todas
+as rodadas previstas. Repetir o comando retoma a rodada interrompida na mesma revisão
+e verifica hashes das concluídas. Logs ficam em `rodadas/r01/execucao.log`, etc.
+
+### 6. Reavaliar todas as elites e congelar a escolha
+
+```powershell
+$selecaoNome = "${nome}_selecao"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli selecao $sintonia `
+    --nome $selecaoNome --sementes $selecaoSeeds --saida "$planos/selecao.json"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli preparar "$planos/selecao.json"
+$selecao = "outputs/ufes/alns/irace/$selecaoNome"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli executar $selecao
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli resumir $selecao
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli final $selecao `
+    --nome "${nome}_final" --sementes $finalSeeds --saida "$planos/final.json"
+```
+
+O executor exige todas as rodadas concluídas, reúne todas as elites finais e a referência
+e deduplica parâmetros canônicos. O custo da seleção é configurações × quatro × sementes.
+O resumo da seleção é descritivo: escolher uma configuração não demonstra superioridade.
+O plano `final.json` congela a vencedora e sua origem; o arquivo de 740 iterações
+`config/ufes/alns_selecionado.json` permanece separado.
+
+### 7. Preparar o teste reservado
+
+Criar iniciais das seis instâncias somente após congelar a escolha, medindo sua construção
+na mesma máquina. Para avaliar o ganho da sintonia, gerar o controle contra a referência
+**antes** de executar os dados finais. O controle usa as sementes finais predeclaradas,
+ordem alternada e execução sequencial; substitui a execução isolada da vencedora.
+
+```powershell
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli iniciais "$planos/final.json" `
+    --pasta "outputs/ufes/solucoes_construtivas/campanhas/iniciais_${nome}_final" `
+    --saida "$planos/final_iniciais.json"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli controle-referencia "$planos/final_iniciais.json" `
+    --nome "${nome}_controle" --saida "$planos/controle.json"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli preparar "$planos/controle.json"
+$controle = "outputs/ufes/alns/campanhas/${nome}_controle"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli executar $controle
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli resumir $controle
+```
+
+Relatar média, desvio, melhor/pior, factibilidade, diferenças por instância e inferência
+pareada sobre as médias por instância. Não ajustar parâmetros, orçamento ou número de
+sementes a partir desses resultados. Se vencedora e referência forem iguais, há uma
+única configuração e nenhuma diferença a testar. A ablação reativa/uniforme é outra
+pergunta; usar o fluxo próprio descrito adiante, com sementes reservadas para ela.
+
+### 8. Repetir o fluxo para ITC
+
+Fazer calibração própria com `-Problema itc -Metodo alns`; não reutilizar tempo, B ou
+horizonte medidos para UFES. Pular apenas o estudo de sensibilidade específico da UFES.
+O módulo `planejamento` recebe `--problema itc2007_cbctt` e o resumo de
+`.tmp/testes/itc/alns/desempenho/atual/resumo.json`. Usar novo nome, sementes e pastas
+sob `outputs/itc/`; confirmar aprovação dos dados com `--dados-aprovados` ao gerar
+o plano destinado à avaliação final. O espaço padrão ITC tem seus próprios parâmetros.
+
+Repetir iniciais, check e rodadas com o novo plano. Após gerar `selecao.json`, há uma
+etapa adicional obrigatória: medir iniciais de **comp08–comp14** antes de preparar
+a seleção; UFES reutiliza as do treino nesta etapa.
+
+```powershell
+# Neste bloco, $planos e $nome devem apontar para o estudo ITC.
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli iniciais "$planos/selecao.json" `
+    --pasta "outputs/itc/solucoes_construtivas/campanhas/iniciais_${nome}_validacao" `
+    --saida "$planos/selecao_iniciais.json"
+.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli preparar "$planos/selecao_iniciais.json"
+```
+
+Sintonia: comp01–comp07; seleção: comp08–comp14; final: comp15–comp21. O custo da
+seleção é configurações × sete × sementes. Criar as iniciais finais só depois da
+seleção. Relatar o conjunto final completo e a análise sem comp15, equivalente a comp03.
+O piloto histórico ITC de 84 avaliações não substitui essa nova sintonia temporal.
+
 ## Estado e revisão científica
 
 O protocolo é apropriado para desenvolvimento e sintonia; a evidência final ainda está
@@ -554,7 +765,9 @@ literatura precisa também considerar o protocolo/calibrador de tempo da publica
 
 ### Piloto de orçamento na máquina de execução
 
-`scripts/experimentos/pilotos_comparacao.ps1` mede os dois métodos apenas no treino.
+`scripts/experimentos/pilotos_comparacao.ps1` mede os métodos escolhidos apenas no treino.
+`-Metodo alns|brkga|ambos` seleciona a matriz; o padrão é `ambos`. `-Plano` repete a
+referência calibrada e herda seu orçamento, horizonte e paralelismo quando não informados.
 Usa o Python 3.11.9 da `.venv`; em um worktree, localiza a `.venv` no checkout principal.
 R e irace não são necessários nesta etapa. A conferência é somente leitura.
 Executar quando a máquina estiver livre da campanha anterior.

@@ -37,6 +37,7 @@ def plano_piloto(
     parallel: list[int] | None = None,
     representativas: bool = False,
     horizonte: int | None = None,
+    metodos: list[str] | None = None,
 ) -> dict:
     p = modelo(problema, "alns")
     if not math.isfinite(tempo) or tempo <= 0:
@@ -57,6 +58,9 @@ def plano_piloto(
         raise ValueError("Limites e níveis de paralelismo devem ser positivos e únicos")
     if horizonte is not None and (type(horizonte) is not int or horizonte < 1):
         raise ValueError("Horizonte deve ser inteiro positivo")
+    metodos = ["alns", "brkga"] if metodos is None else metodos
+    if not metodos or len(set(metodos)) != len(metodos) or set(metodos) - {"alns", "brkga"}:
+        raise ValueError("Selecione métodos únicos entre alns e brkga")
     p.update(
         instancias=nomes,
         sementes=sementes,
@@ -70,7 +74,7 @@ def plano_piloto(
     if horizonte is not None:
         p["horizonte_resfriamento_iteracoes"] = horizonte
     p["configuracoes_piloto"] = {}
-    for metodo in ("alns", "brkga"):
+    for metodo in metodos:
         ref = modelo(problema, metodo)["configuracoes"][0]
         configs = [ref]
         if representativas:
@@ -136,6 +140,7 @@ def conferir(p: dict) -> dict:
         "limites_tempo_s": p["limites_tempo_s"],
         "niveis_parallel": p["niveis_parallel"],
         "representativas": p["representativas"],
+        "metodos": list(p["configuracoes_piloto"]),
         "minutos_nominais_buscas": (n / len(p["limites_tempo_s"]) * sum(p["limites_tempo_s"]) / 60),
         "aviso": "Acrescentar preparação das iniciais e persistência; não é prazo garantido.",
     }
@@ -288,7 +293,9 @@ def matriz_piloto(p: dict, parallel: int) -> list[dict]:
     for limite in p["limites_tempo_s"]:
         for i_seed, seed in enumerate(p["sementes"]):
             for i_nome, nome in enumerate(p["instancias"]):
-                metodos = ("alns", "brkga") if (i_seed + i_nome) % 2 == 0 else ("brkga", "alns")
+                metodos = list(p["configuracoes_piloto"])
+                if (i_seed + i_nome) % 2:
+                    metodos.reverse()
                 for metodo in metodos:
                     for cfg in p["configuracoes_piloto"][metodo]:
                         tarefas.append(
@@ -311,7 +318,7 @@ def recomendacoes(p: dict, linhas: list[dict]) -> list[dict]:
     n_operadores = 16 if p["problema"] == "ufes" else 12
     for limite in p["limites_tempo_s"]:
         for parallel in p["niveis_parallel"]:
-            for metodo in ("alns", "brkga"):
+            for metodo in p["configuracoes_piloto"]:
                 grupo = [
                     r
                     for r in linhas
@@ -337,11 +344,11 @@ def recomendacoes(p: dict, linhas: list[dict]) -> list[dict]:
                         iteracoes_minimas=conservador,
                         criterio="5 observações uniformes esperadas/operador; >=5 segmentos",
                     )
-                    if bmax >= bmin:
+                    if bmax > bmin:
                         rec["dominio"] = [bmin, bmax]
                     else:
                         rec["motivo"] = (
-                            "Orçamento insuficiente para observação e cinco atualizações"
+                            "Orçamento insuficiente para variar B com observação e cinco atualizações"
                         )
                 else:
                     custos = []
@@ -364,10 +371,12 @@ def recomendacoes(p: dict, linhas: list[dict]) -> list[dict]:
                     rec["criterio"] = (
                         "População inicial + >=5 gerações, sem creditar elites; margem 10%"
                     )
-                    if maximo >= 3:
+                    if maximo > 3:
                         rec["dominio"] = [3, maximo]
                     else:
-                        rec["motivo"] = "Avaliações completas insuficientes para estimar evolução"
+                        rec["motivo"] = (
+                            "Avaliações completas insuficientes para variar população com evolução"
+                        )
                 saida.append(rec)
     return saida
 
@@ -607,6 +616,7 @@ def main() -> int:
     ap.add_argument("--representativas", action="store_true")
     ap.add_argument("--maquina-ociosa", action="store_true")
     ap.add_argument("--horizonte", type=int)
+    ap.add_argument("--metodos", choices=["alns", "brkga"], nargs="+")
     ap.add_argument("--plano", type=Path)
     ap.add_argument("--tarefa", type=Path)
     ap.add_argument("--saida", type=Path)
@@ -650,16 +660,21 @@ def main() -> int:
         parallel=args.parallel,
         representativas=args.representativas,
         horizonte=args.horizonte,
+        metodos=args.metodos,
     )
     if args.plano is not None:
         ref = json.loads(args.plano.read_bytes())
         if ref["problema"] != p["problema"] or len(ref["configuracoes"]) != 1:
             ap.error("Plano de referência deve pertencer ao problema e conter uma configuração")
+        if ref["metodo"] not in p["configuracoes_piloto"]:
+            ap.error("O método do plano de referência deve estar entre --metodos")
         p["configuracoes_piloto"][ref["metodo"]][0] = ref["configuracoes"][0]
         p["plano_referencia_sha256"] = identidade(ref)
         if args.limites is None:
             p["limites_tempo_s"] = [ref["tempo_total_s"]]
             p["tempo_total_s"] = ref["tempo_total_s"]
+        if args.parallel is None:
+            p["niveis_parallel"] = [ref["parallel"]]
         if ref["metodo"] == "alns" and args.horizonte is None:
             p["horizonte_resfriamento_iteracoes"] = ref["horizonte_resfriamento_iteracoes"]
     p["sem_carga_externa"] = args.maquina_ociosa

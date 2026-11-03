@@ -15,6 +15,14 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 01/10/2026 — Diagnóstico e controle uniforme
 
+O autor confirmou a regra para a nova sintonia temporal: empate no menor posto médio
+interrompe a escolha e exige planejar uma pergunta de estabilidade antes de outro bloco.
+Planos novos predeclaram sementes de seleção e final; o executor recusa ampliá-las após
+o racing. A calibração pode medir apenas ALNS, separadamente para UFES e ITC, e as
+rodadas irace têm verificação técnica e retomada individual. O controle temporal contra
+a referência usa a configuração congelada e as mesmas sementes finais, para medir
+ganho da sintonia sem reutilizar a seleção como confirmação.
+
 Removida a cópia expandida `data/instances_historicas`: nenhum resultado local depende
 dos cinco objetos, cujos bytes foram conferidos no pacote íntegro `apoio_tmp.zip`.
 O leitor usa entradas locais compatíveis; escopos dos manifestos antigos continuam válidos

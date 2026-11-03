@@ -109,7 +109,9 @@ def conferir_teste_ufes(plano: dict, raiz: Path) -> None:
             if isinstance(e.get("justificativa"), str) and e["justificativa"].strip()
         }
         for e in auditoria["instancias"][nome]:
-            if e["etapa"] in {"avaliacao_final", "ablacao", "iniciais_citaveis"}:
+            if e["etapa"] in {
+                "avaliacao_final", "ablacao", "controle_referencia", "iniciais_citaveis",
+            }:
                 continue
             if e["escolha_parametros"]:
                 raise ValueError(f"{nome}: exposição a escolha de parâmetros: {e['arquivo']}")

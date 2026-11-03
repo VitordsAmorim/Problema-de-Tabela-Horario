@@ -212,6 +212,34 @@ def test_piloto_matriz_e_sementes():
         plano_piloto("ufes", 60, [101, 101])
 
 
+@pytest.mark.parametrize("problema,quantidade", [("ufes", 48), ("itc2007_cbctt", 84)])
+@pytest.mark.parametrize("metodo", ["alns", "brkga"])
+def test_piloto_filtra_metodo_na_matriz_e_nas_recomendacoes(problema, quantidade, metodo):
+    from timetable.experiments.comparacao.piloto import (
+        matriz_piloto,
+        plano_piloto,
+        recomendacoes,
+    )
+
+    p = plano_piloto(
+        problema, 60, [101, 211], limites=[60, 120], parallel=[1, 2],
+        representativas=True, metodos=[metodo],
+    )
+    tarefas = matriz_piloto(p, 1)
+    assert len(tarefas) == quantidade
+    assert {t["metodo"] for t in tarefas} == {metodo}
+    assert {r["metodo"] for r in recomendacoes(p, [])} == {metodo}
+    assert {t["instancia"] for t in tarefas} == set(p["particoes"]["treino"])
+
+
+@pytest.mark.parametrize("metodos", [[], ["alns", "alns"], ["milp"]])
+def test_piloto_recusa_metodos_invalidos(metodos):
+    from timetable.experiments.comparacao.piloto import plano_piloto
+
+    with pytest.raises(ValueError, match="métodos únicos"):
+        plano_piloto("ufes", 60, [101], metodos=metodos)
+
+
 def test_piloto_matriz_representativa_e_recomendacao_conservadora():
     from timetable.experiments.comparacao.piloto import (
         matriz_piloto,
@@ -238,6 +266,31 @@ def test_piloto_matriz_representativa_e_recomendacao_conservadora():
     assert brkga["dominio"] == [3, 8]
     linhas[0]["passos"] = 200
     assert recomendacoes(p, linhas)[0]["dominio"] is None
+
+
+@pytest.mark.parametrize("problema,passos", [("ufes", 400), ("itc2007_cbctt", 300)])
+def test_piloto_recusa_dominio_b_com_um_unico_inteiro(problema, passos):
+    from timetable.experiments.comparacao.piloto import plano_piloto, recomendacoes
+
+    p = plano_piloto(problema, 60, [101, 211], metodos=["alns"], representativas=True)
+    linha = {"metodo": "alns", "limite_s": 60, "parallel": 1, "passos": passos}
+    assert recomendacoes(p, [linha])[0]["dominio"] is None
+    linha["passos"] += 5
+    assert recomendacoes(p, [linha])[0]["dominio"] == [passos // 5, passos // 5 + 1]
+
+
+def test_piloto_recusa_dominio_populacao_com_um_unico_inteiro():
+    from timetable.experiments.comparacao.piloto import plano_piloto, recomendacoes
+
+    p = plano_piloto("ufes", 60, [101, 211], metodos=["brkga"], representativas=True)
+    linha = {
+        "metodo": "brkga", "limite_s": 60, "parallel": 1,
+        "limite_busca_s": 20, "parametros": {"populacao": 100},
+        "desempenho_brkga": {"fases": {"avaliacao": {"n": 5, "max_s": 1}}},
+    }
+    assert recomendacoes(p, [linha])[0]["dominio"] is None
+    linha["limite_busca_s"] = 30
+    assert recomendacoes(p, [linha])[0]["dominio"] == [3, 4]
 
 
 def test_calibracao_congela_maquina_orcamento_codigo_e_dominios(monkeypatch):

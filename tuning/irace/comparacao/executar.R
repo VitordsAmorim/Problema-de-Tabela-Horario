@@ -1,5 +1,6 @@
 # Cada rodada tem seus próprios logs, sementes, elites e estado recuperável.
 args <- commandArgs(trailingOnly = TRUE)
+modo_check <- length(args) == 16L && identical(args[16], "--check")
 pasta <- normalizePath(args[1], winslash = "/", mustWork = TRUE)
 rodada <- normalizePath(args[2], winslash = "/", mustWork = TRUE)
 python <- normalizePath(args[3], winslash = "/", mustWork = TRUE)
@@ -10,7 +11,7 @@ target <- function(experiment, scenario) {
   d <- scenario$targetRunnerData
   cfg <- experiment$configuration
   nomes <- setdiff(names(cfg), c(".ID.", ".PARENT."))
-  id <- paste(experiment$id.configuration, experiment$id.instance, experiment$seed, sep = "_")
+  id <- paste(experiment$id_configuration, experiment$id_instance, experiment$seed, sep = "_")
   comando <- c(file.path(d$raiz, "tuning/irace/comparacao/target.py"), d$pasta,
                d$rodada, id, experiment$instance, experiment$seed)
   for (nome in nomes) {
@@ -25,6 +26,7 @@ target <- function(experiment, scenario) {
   if (length(valores) != 2 || any(!is.finite(valores))) stop("Saída inválida do target")
   list(cost = valores[1], time = valores[2])
 }
+if (length(args) != 15L && !modo_check) stop("Argumentos do executor inválidos")
 scenario <- list(
   parameters = irace::readParameters(file.path(rodada, "parameters.txt")),
   configurationsFile = file.path(rodada, "default.txt"),
@@ -41,7 +43,12 @@ scenario <- list(
   capping = FALSE, postselection = as.logical(as.integer(args[14])),
   deterministic = FALSE, debugLevel = 1L
 )
-if (length(args) != 15L || isTRUE(scenario$postselection)) stop("Racing não declarado")
+if (isTRUE(scenario$postselection)) stop("Racing não declarado")
+if (modo_check) {
+  set.seed(scenario$seed)
+  if (!isTRUE(irace::checkIraceScenario(scenario))) stop("Verificação irace falhou")
+  quit(status = 0L)
+}
 if (file.exists(file.path(rodada, "irace.Rdata"))) {
   scenario$recoveryFile <- file.path(rodada, "irace.Rdata")
 }

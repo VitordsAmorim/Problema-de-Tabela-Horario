@@ -230,7 +230,7 @@ for (expr in parse(file.path(args[4], "tuning/irace/comparacao/executar.R"))) {
   if (atrib && identical(expr[[2]], as.name("target"))) break
 }
 scenario <- list(targetRunnerData=list(pasta=pasta, rodada=rodada, python=python, raiz=raiz))
-e <- list(id.configuration=1, id.instance=1, seed=7, instance=INSTANCIA_R,
+e <- list(id_configuration=1, id_instance=1, seed=7, instance=INSTANCIA_R,
           configuration=list(CONFIGURACAO_R))
 a <- target(e, scenario)
 b <- target(e, scenario)
@@ -267,7 +267,9 @@ def test_piloto_prepara_iniciais_e_mede_dois_metodos(repositorio, monkeypatch, p
         "__file__",
         str(repositorio / "timetable/experiments/comparacao/adaptadores.py"),
     )
-    p = piloto.plano_piloto(problema, 2, [101])
+    # Integração dos métodos: a construção real da Toy pode consumir mais de 2 s.
+    # O orçamento precisa permitir busca; este teste não mede desempenho.
+    p = piloto.plano_piloto(problema, 10, [101])
     if problema == "ufes":
         p["instancias"] = ["toy_UFES"]
         p["entradas"] = {"toy_UFES": {"arquivo": "data/instances/ufes/toy_UFES.ctt"}}
@@ -297,7 +299,8 @@ def test_piloto_prepara_iniciais_e_mede_dois_metodos(repositorio, monkeypatch, p
     assert all(r["tempo_real_s"] > 0 and r["passos"] is not None for r in resultado["medicoes"])
 
 
-def test_script_powershell_executa_e_resume_piloto(repositorio):
+@pytest.mark.parametrize("metodo", ["ambos", "alns", "brkga"])
+def test_script_powershell_executa_e_resume_piloto(repositorio, metodo):
     import json
     import shutil
     import subprocess
@@ -321,6 +324,14 @@ def test_script_powershell_executa_e_resume_piloto(repositorio):
         "-Python",
         sys.executable,
     ]
+    if metodo != "ambos":
+        comando.extend(["-Metodo", metodo])
+    if metodo == "alns":
+        ref = modelo("itc2007_cbctt", "alns")
+        ref.update(tempo_total_s=2, horizonte_resfriamento_iteracoes=37, parallel=2)
+        plano = repositorio / "referencia calibrada.json"
+        plano.write_text(json.dumps(ref), encoding="utf-8")
+        comando.extend(["-Plano", str(plano)])
     proc = subprocess.run(
         [*comando, "-Etapa", "Executar", "-TempoTotalS", "2", "-Instancias", "comp01"],
         cwd=repositorio,
@@ -332,7 +343,15 @@ def test_script_powershell_executa_e_resume_piloto(repositorio):
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     saida = repositorio / ".tmp/testes/itc/alns/desempenho/atual"
-    assert len(json.loads((saida / "resumo.json").read_bytes())["medicoes"]) == 2
+    resumo = json.loads((saida / "resumo.json").read_bytes())
+    esperados = {"alns", "brkga"} if metodo == "ambos" else {metodo}
+    assert len(resumo["medicoes"]) == len(esperados)
+    assert set(resumo["metodos"]) == esperados
+    assert {r["metodo"] for r in resumo["medicoes"]} == esperados
+    if metodo == "alns":
+        assert resumo["niveis_parallel"] == [2]
+        assert resumo["plano"]["horizonte_resfriamento_iteracoes"] == 37
+        assert resumo["plano"]["plano_referencia_sha256"]
     proc = subprocess.run(
         [*comando, "-Etapa", "Resumir"],
         cwd=repositorio,

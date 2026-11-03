@@ -21,6 +21,9 @@ def main() -> int:
             s.add_argument("--tarefa", required=True)
         if nome == "irace":
             s.add_argument("--rscript", default=os.environ.get("TT_RSCRIPT", "Rscript"))
+            s.add_argument("--rodada", type=int, help="Índice 1..n; omitir executa todas")
+            s.add_argument("--check", action="store_true",
+                           help="Testa o target real; sem --rodada, verifica a primeira")
     for nome in ("selecao", "final"):
         s = subs.add_parser(nome)
         s.add_argument("arquivo", type=Path)
@@ -34,6 +37,10 @@ def main() -> int:
     s.add_argument("arquivo", type=Path)
     s.add_argument("--nome", required=True)
     s.add_argument("--sementes", type=int, nargs="+", required=True)
+    s.add_argument("--saida", type=Path, required=True)
+    s = subs.add_parser("controle-referencia")
+    s.add_argument("arquivo", type=Path, help="Plano final com configuração e sementes congeladas")
+    s.add_argument("--nome", required=True)
     s.add_argument("--saida", type=Path, required=True)
     s = subs.add_parser("executar-comparacao")
     s.add_argument("pastas", type=Path, nargs="+")
@@ -54,6 +61,9 @@ def main() -> int:
                    default="padrao")
     s.add_argument("--saida", type=Path, required=True)
     args = ap.parse_args()
+    gera_plano = {"modelo", "selecao", "final", "ablacao", "controle-referencia"}
+    if args.comando in gera_plano and args.saida.exists():
+        raise FileExistsError("Use outro caminho; planos gerados não são sobrescritos")
     raiz = raiz_dados()
     if args.comando in {"preparar", "iniciais", "executar", "irace", "worker", "executar-comparacao"}:
         import sys
@@ -98,6 +108,10 @@ def main() -> int:
         from .ablacao import plano_ablacao
 
         gravar(args.saida, plano_ablacao(ler(args.arquivo), args.nome, args.sementes))
+    elif args.comando == "controle-referencia":
+        from .controle_referencia import plano_controle
+
+        gravar(args.saida, plano_controle(ler(args.arquivo), args.nome))
     elif args.comando == "worker":
         worker(args.arquivo, args.tarefa)
     elif args.comando == "status":
@@ -111,13 +125,14 @@ def main() -> int:
     elif args.comando == "irace":
         from .sintonia import rodar_irace
 
-        rodar_irace(args.arquivo, args.rscript)
+        rodar_irace(args.arquivo, args.rscript, numero_rodada=args.rodada, check=args.check)
     elif args.comando == "selecao":
         from .sintonia import plano_selecao
 
         gravar(args.saida, plano_selecao(args.arquivo, nome=args.nome, sementes=args.sementes))
     elif args.comando == "final":
         from .analise import resumir
+        from .planejamento import conferir_sementes_planejadas
         from .protocolo import identidade
 
         m = ler(args.arquivo / "manifesto.json")
@@ -127,6 +142,7 @@ def main() -> int:
                 "É necessária seleção concluída, factível e sem empate no primeiro posto"
             )
         p = m["plano"]
+        conferir_sementes_planejadas(p, "avaliacao_final", args.sementes)
         p.update(
             nome=args.nome,
             etapa="avaliacao_final",

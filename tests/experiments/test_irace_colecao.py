@@ -140,12 +140,14 @@ def test_racing_real_grava_tres_arquivos_e_resumos_verificaveis(repositorio):
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("TT_", "TIMETABLE_"))}
     env.update(PYTHONHASHSEED="0", PYTHONUTF8="1")
+    # As 300 chamadas incluem a abertura de processos Python/R no Windows.
+    # Este prazo protege o teste; o orçamento do racing continua em 300 chamadas.
     proc = subprocess.run([
         sys.executable, "-m", "timetable.experiments.irace_campanha", "--teste",
         "--cenario", "smoke_toy", "--iters", "2", "--tempo", "60",
         "--max-experiments", "300", "--parallel", "4", "--seed", "2001",
         "--rscript", rscript,
-    ], cwd=repositorio, env=env, capture_output=True, text=True, encoding="utf-8", timeout=300)
+    ], cwd=repositorio, env=env, capture_output=True, text=True, encoding="utf-8", timeout=900)
     falha = repositorio / ".tmp/testes/ufes/alns/diagnostico/falha/campanha/rodada_01/irace.stdout.log"
     detalhe = falha.read_text(encoding="utf-8")[-8000:] if falha.exists() else ""
     assert proc.returncode == 0, proc.stdout[-3000:] + proc.stderr + detalhe
