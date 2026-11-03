@@ -53,6 +53,33 @@ A Toy foi obtida de uma revisão fixa do espelho e confrontada com os tokens da
 documentação oficial. Seus bytes e hash ficam registrados no manifesto de entradas.
 É material didático, sem inclusão no protocolo de treino, validação ou avaliação.
 
+## 06/10/2026 — Diagnóstico dos operadores UFES na seleção preservada
+
+As 960 execuções preservam estatísticas dos 27 operadores, sem trajetória completa.
+O diagnóstico separa 60 execuções da configuração escolhida e 60 da referência;
+agrega taxas dentro de cada instância e depois com peso igual entre instâncias.
+Greedy teve zero melhorias correntes em ambas, com 1.708 e 1.649 aplicações,
+respectivamente. Os reparos em duas etapas tiveram as maiores taxas na selecionada.
+
+O achado prioriza uma investigação de greedy, sem alterar portfólio nem iniciar
+campanha. Melhoria corrente, crédito compartilhado do par e probabilidade da última
+janela não são contribuição marginal. A ausência de trajetórias e tempos por operador
+impede recuperar pares, atribuir novos melhores globais ou medir ganho por segundo.
+
+## 06/10/2026 — Diagnóstico do retorno do orçamento irace UFES
+
+Análise retrospectiva das três rodadas preservadas e da seleção conjunta, sem novas
+buscas: 29.984 avaliações em 109,30 horas. Os mínimos individuais estabilizaram antes
+de aparecerem as melhores finalistas de cada rodada na reavaliação, impedindo usar
+essa estabilização como regra automática de parada. A terceira rodada acrescentou
+35,25 horas para diferenças médias de FO −0,333/−0,333/−0,333/+0,667 contra a melhor
+finalista da segunda, nas instâncias ALG_20232/ALG_20241/VIX_20232/VIX_20241.
+
+O diagnóstico recomenda não duplicar automaticamente o orçamento de 740 iterações;
+não declara saturação, ótimo nem superioridade. Preserva a escolha congelada e separa
+o estudo futuro por tempo. O gerador rastreia fontes e derivados por hash, confronta
+cada avaliação com o Rdata e explicita o viés retrospectivo das curvas de finalistas.
+
 ## 01/10/2026 — Diagnóstico e controle uniforme
 
 O autor confirmou a regra para a nova sintonia temporal: empate no menor posto médio

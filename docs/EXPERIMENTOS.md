@@ -362,6 +362,32 @@ O ZIP preserva a coleção completa e as tabelas fora do slot substituível; rec
 existente antes de executar. Interrupção conserva o último lote concluído em `atual/`
 e arquiva o novo lote parcial de `falha/`, identificado como incompleto.
 
+### Operadores nas execuções preservadas da seleção
+
+`scripts/analises/analisar_operadores_ufes.py` lê as 960 execuções canônicas, confere
+usos, aceites, crédito compartilhado e probabilidades, e descreve separadamente as
+60 execuções de `r03_c374` e as 60 da referência. Não executa buscas. Gera relatório
+HTML, figuras, dados e hashes em `derivadas/operadores/` da seleção:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/analises/analisar_operadores_ufes.py
+```
+
+Por instância, a taxa é a soma das melhorias dividida pela soma dos usos nas 15 sementes;
+o resumo dá peso igual às quatro instâncias. `melhorias` conta reduções aceitas da
+pontuação corrente, e não novos melhores globais. O par recebe crédito nos dois
+operadores. Probabilidade final descreve só a última janela completa (596–680 na
+selecionada), não toda a execução. O ganho positivo acumulado não é ganho líquido.
+
+Na selecionada, `greedy_repair` teve 1.708 usos, 61 aceitações e zero melhorias;
+na referência, 1.649 usos, 54 aceitações e zero melhorias. Os demais 26 operadores
+participaram de melhorias em cada instância, agregando as sementes. Isso prioriza
+investigar greedy em ablação no treino; não autoriza inferir benefício de sua remoção.
+As trajetórias e os tempos por operador não estão nos registros compactos históricos:
+não atribuir novos melhores globais a pares nem calcular eficiência por segundo a
+partir desses resumos. O perfil diagnóstico preserva as séries, mas a persistência
+de tempos separados por operador exigiria instrumentação adicional e regressão.
+
 ### Ruído, penalidade e 1480 iterações
 
 A seção `estudo` desse TOML define 96 execuções no treino: oito controles × quatro
@@ -594,6 +620,35 @@ Um bloco adicional só responde a pergunta concreta de estabilidade, declarada e
 `--pergunta-estabilidade` antes da execução, mantendo candidatas e protocolo. Rever
 vizinhança, resfriamento ou regime temporal exige nova sintonia. Conferir também a
 exposição das sementes reservadas a pilotos antes de reutilizá-las. Não alterar planos antigos.
+
+### Retorno observado do orçamento UFES
+
+`scripts/analises/analisar_orcamento_irace.py` cruza os Rdata, logs e registros canônicos
+das três rodadas de 10.000 avaliações com a reavaliação conjunta das finalistas. Não
+executa ALNS nem altera campanhas. Gera figuras, dados, relatório HTML e hashes em
+`derivadas/retorno_orcamento/` da campanha preservada:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/analises/analisar_orcamento_irace.py `
+    --rscript "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
+```
+
+As três rodadas consumiram 29.984 avaliações e 109,30 horas de parede. Os últimos novos
+mínimos individuais surgiram até os lotes de avaliações 4.512, 8.178 e 6.272; as melhores
+finalistas de cada rodada na reavaliação começaram a ser testadas depois, nos lotes
+6.009, 8.919 e 6.430. Estagnação dos mínimos não determina estagnação da sintonia.
+As horas dos lotes são aproximadas; contagens e horários de fechamento são verificáveis.
+
+A terceira rodada acrescentou 35,25 horas e reduziu o posto médio de 7,4667 para 7,35.
+Na reavaliação pareada, as médias de FO mudaram −0,333 nas três primeiras instâncias
+e +0,667 em VIX_20241. O retorno marginal observado é pequeno e não uniforme; não
+comprova saturação nem justifica ampliar automaticamente o orçamento. Postos mantêm
+o mesmo conjunto de 16 concorrentes. A curva retrospectiva das finalistas usa qualidade
+medida posteriormente e não estima o resultado de interromper o racing naquele ponto.
+Também não se equiparam mais reinícios a prolongar uma rodada, nem um prefixo de 10.000
+avaliações a uma corrida planejada com orçamento menor. O custo de reavaliação é separado.
+Qualquer estudo adicional de orçamento mantém as quatro instâncias de treino e não
+usa as reservadas para decidir orçamento; o protocolo temporal exige sintonia própria.
 
 ### Reavaliação de uma rodada com checkout equivalente
 
