@@ -13,6 +13,28 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 03/11/2026 — Máquina do lote UFES de 20 sementes
+
+O autor escolheu o BRISINGR para preparar e executar as 200 buscas do lote UFES,
+mantendo 1480 iterações e o resfriamento de 740. O plano registra a máquina local;
+as retomadas exigem o mesmo ambiente. Os tempos desse lote não serão agregados
+aos das campanhas na VIXNBK235659. A escolha não inicia a campanha nem dispensa
+a revisão científica commitada.
+
+## 02/11/2026 — Lote UFES com duração ampliada e resfriamento preservado
+
+O autor definiu 20 sementes ALNS por instância nas dez entradas reais UFES, com
+1480 iterações e o resfriamento original de 740 da configuração `r03_c374`.
+O executor próprio congela taxa e piso pelo mecanismo canônico, preserva as iniciais,
+registra eventos de melhoria com tempo e separa treino de avaliação. A decisão amplia
+a duração sem recalcular o horizonte térmico; não escolhe novos parâmetros usando
+as instâncias reservadas nem converte a escolha de 740 em sintonia temporal.
+
+O lote preserva todas as repetições, tentativas interrompidas e sua origem. A retomada
+reutiliza apenas conclusões compatíveis e reinicia pendências com a mesma semente,
+sem sobrescrever resultados. Preparação exige revisão commitada; nenhum lote real
+é iniciado pela conferência. O motor, o modelo e os controles congelados não mudam.
+
 ## 07/10/2026 — Diagnóstico de orçamentos ITC
 
 O autor corrigiu o problema pretendido para ITC. O executor próprio combina

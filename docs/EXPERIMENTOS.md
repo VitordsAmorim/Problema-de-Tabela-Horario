@@ -308,6 +308,71 @@ Interrupção mantém `completo=false`. O slot é substituível e não é evidê
 Empates não provam defeito na vizinhança nem ausência de efeito da penalidade.
 Só calcular distância a ótimo com referência certificada para os mesmos pesos e fixações.
 
+### Lote UFES com 20 sementes e resfriamento original
+
+`scripts/experimentos/executar_alns_ufes.py` usa a configuração congelada
+`config/ufes/alns_selecionado.json` nas dez instâncias reais do protocolo UFES:
+quatro de treino e seis de avaliação, sem incluir a Toy. São 20 sementes por instância,
+200 execuções sequenciais de 1480 iterações. Cada execução começa da mesma inicial
+salva de sua instância; não é retomada de uma busca anterior de 740 passos.
+
+A temperatura inicial, a taxa geométrica e o piso são calculados pelo mecanismo
+canônico para o horizonte original de 740. O executor fornece taxa e piso explícitos
+ao ALNS (`razao_declinio=None` nos parâmetros efetivos), preservando a razão original
+no plano e em `cronograma_original`. A busca continua até 1480 com esse mesmo
+resfriamento; não recalcula a taxa para 1480. Não há teto temporal, e a estagnação
+não encerra o lote. Interrupção preserva a incumbente e identifica a tentativa parcial.
+
+O conjunto de treino usa as iniciais de produção. As seis demais usam o conjunto
+salvo `outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/`;
+o nome desse conjunto não muda o método executado: todas as buscas são ALNS.
+O carregador exige manifesto, hashes, modelo, pesos, semente de construção 42 e
+factibilidade completa. `--dir-iniciais CAMINHO` permite indicar outro conjunto
+explícito que contenha todas as instâncias, sem reconstrução implícita.
+
+O padrão de sementes ALNS é 20261201–20261220, diferente das sementes da seleção.
+`--sementes` aceita exatamente 20 inteiros positivos distintos na conferência/preparação.
+Auditar uso anterior também na outra máquina antes de preparar; o executor não certifica
+ineditismo global. Transferir os objetos e manifestos de iniciais referenciados junto
+da campanha. Este lote é preparado e executado no BRISINGR, por escolha do autor,
+livre de outras cargas intensivas, com revisão experimental commitada e limpa.
+O plano registra a máquina e exige a mesma nas retomadas; não combinar seus tempos
+com medições da VIXNBK235659. Não criar commit apenas para liberar o comando.
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --conferir
+# Preparar congela o plano; ainda não inicia buscas.
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --preparar ufes_20_sementes_1480
+# Executar também retoma o mesmo lote, sem repetir tarefas concluídas.
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --executar ufes_20_sementes_1480
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --resumir ufes_20_sementes_1480
+```
+
+As saídas ficam em `outputs/ufes/alns/campanhas/<nome>/`: plano com SHA-256, catálogo,
+estado, coleção SQLite em `resultados/`, `execucoes.csv`, `eventos_fo.csv` e
+`resumo.json`/`resumo.csv`. O histórico registra inicial, melhorias e final com tempo,
+iteração, FO, factibilidade e faltantes. O tempo do histórico é de busca ALNS;
+`tempo_alns_s` mede a chamada do solver, incluindo seu preparo/encerramento interno.
+Nenhum dos dois inclui construção ou persistência. `ultima_melhoria_s=0` significa
+que não houve melhoria sobre a inicial. Desenhar degraus com o último valor conhecido,
+sem interpolação linear nem antecipação de melhorias.
+
+Cada tentativa conserva identificador e resultado próprios. Uma retomada verifica
+plano, revisão, máquina, ambiente, entradas, iniciais, parâmetros e cronograma; ignora
+as já concluídas e reinicia do começo as interrompidas, com a mesma semente. Não retoma
+o estado interno do ALNS. CSVs incluem tentativas parciais com `completa=false`;
+o resumo usa só repetições concluídas, informa sua cobertura e condiciona FO à
+factibilidade. Nunca escolher a melhor tentativa de uma mesma semente. Mudança de
+fontes/ambiente detectada após uma execução invalida a campanha para retomada.
+
+Treino e teste são identificados em cada linha, sem agregar suas FOs ou escolher
+parâmetros a partir deste lote. O catálogo classifica o conjunto como desempenho:
+as quatro de treino não viram avaliação final. A extensão para 1480 foi fixada pelo
+autor antes do lote; não constitui nova sintonia, ablação ou comparação temporal.
+Os resultados reservados não devem orientar outra escolha de parâmetros ou orçamento.
+
 ### Comparar orçamentos UFES com sementes pareadas
 
 O executor `scripts/experimentos/avaliar_orcamentos.py` aceita o JSON selecionado

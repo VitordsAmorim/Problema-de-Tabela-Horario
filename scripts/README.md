@@ -18,6 +18,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Seleção UFES no treino | `tuning/irace/bin/selecionar_elites.py` |
 | Diagnóstico pareado UFES no treino | `python -m timetable.experiments.diagnostico_alns --help` |
 | Medir orçamento | `experimentos/pilotos_comparacao.ps1` |
+| Lote ALNS UFES: 20 sementes, 1480 passos, térmico de 740 | `experimentos/executar_alns_ufes.py --conferir` |
 | Lote CPLEX/HiGHS | `experimentos/milp_lote.py` |
 | Consultar registro / irace | `analises/consultar_resultado.py`, `analises/consultar_irace.py` |
 | Exportar Excel/CSV | `analises/reexportar_resultado.py` |

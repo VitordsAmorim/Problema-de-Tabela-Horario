@@ -73,6 +73,15 @@ ao limite à qualidade naquele limite. Não agregar FOs brutas de instâncias di
 
 ## Consultar um resultado
 
+O lote UFES de 20 sementes usa `outputs/ufes/alns/campanhas/<nome>/`, com plano,
+catálogo, estado e `resultados/colecao.sqlite3`. Seus derivados `execucoes.csv`,
+`eventos_fo.csv` e `resumo.json`/`resumo.csv` são atualizados durante a execução e podem
+ser refeitos com `scripts/experimentos/executar_alns_ufes.py --resumir NOME`.
+As linhas identificam instância, partição, semente, tentativa e conclusão; tentativas
+parciais são conservadas, mas não entram nas estatísticas de repetições concluídas.
+O plano registra 1480 iterações com resfriamento original de 740 e referências às
+iniciais existentes. Comandos e alcance: [experimentos](../docs/EXPERIMENTOS.md).
+
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py outputs/ufes/alns/testes/atual/resultados/toy_UFES/ultimo.json
 .\.venv\Scripts\python.exe scripts/analises/consultar_irace.py PASTA_DA_TENTATIVA
