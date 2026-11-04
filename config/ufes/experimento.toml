@@ -25,7 +25,7 @@ variante = "proposto"
 modo = "unico"
 
 [parametros.alns]
+# No modo tempo, iters é apenas o horizonte térmico, sem limitar a busca.
 iters = 740
-max_iters_sem_melhoria = 741
-tempo_max_s = 1500
+tempo_max_s = 180
 selecao_operador = "selecao_reativa"

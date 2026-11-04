@@ -1,4 +1,4 @@
-"""Executa o lote UFES: 20 sementes por instância, 1480 passos e resfriamento de 740."""
+"""Executa o lote UFES: 20 sementes por instância, 180 segundos por execução."""
 
 import sys
 from pathlib import Path

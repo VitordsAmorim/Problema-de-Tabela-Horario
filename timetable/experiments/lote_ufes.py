@@ -1,4 +1,4 @@
-"""Lote UFES de configuração congelada: 20 sementes, 1480 passos, térmico de 740."""
+"""Lote UFES: 20 sementes, 180 segundos por execução e horizonte térmico de 740."""
 
 from __future__ import annotations
 
@@ -37,13 +37,15 @@ from timetable.utils.config_snapshot import _ambiente as snapshot_ambiente
 RAIZ = Path(__file__).resolve().parents[2]
 SEMENTES = list(range(20261201, 20261221))
 CONFIGURACAO = "config/ufes/alns_selecionado.json"
+TEMPO_BUSCA_S = 180.0
 PRODUCAO = "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos"
 COMPLEMENTARES = (
     "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos"
 )
 LIMITES = [
     "Treino e teste permanecem separados; não há nova seleção de parâmetros neste lote.",
-    "1480 iterações com o resfriamento de 740; não é sintonia nem comparação por tempo.",
+    "180 s de busca, sem limite de iterações ou estagnação, com resfriamento de 740.",
+    "A configuração foi selecionada por iterações; este lote não é sintonia temporal.",
     "Tempo do histórico é busca ALNS; exclui carga, construção e persistência.",
     "Sementes distintas da seleção; ineditismo em outras máquinas exige auditoria externa.",
 ]
@@ -63,10 +65,10 @@ def preparar_parametros(base: dict, fo: float) -> tuple[dict, dict]:
             or base.get("reheat_ativo") or base.get("destroy_limit_decrescente")):
         raise ValueError("O lote exige o perfil selecionado geométrico de 740 iterações")
     p, cronograma = parametros_controle(
-        base, {"alteracoes": {}, "iters": 1480, "horizonte_termico": 740}, fo,
+        base, {"alteracoes": {}, "iters": 740, "horizonte_termico": 740}, fo,
     )
-    # O orçamento solicitado é por iterações; nenhum teto temporal deve truncá-lo.
-    p["tempo_max_s"] = None
+    # iters preserva apenas a referência térmica; o modo tempo não o usa como limite.
+    p.update(tempo_max_s=TEMPO_BUSCA_S, max_iters_sem_melhoria=None)
     return p, cronograma
 
 
@@ -136,8 +138,9 @@ def plano_lote(raiz: Path, sementes: list[int], dir_iniciais: Path | None = None
                 "cronograma_original": termico,
             }
     return {
-        "versao": 1, "tipo": "lote_alns_ufes", "configuracao": cfg,
-        "sementes": sementes, "iteracoes": 1480, "horizonte_termico": 740,
+        "versao": 2, "tipo": "lote_alns_ufes", "configuracao": cfg,
+        "sementes": sementes, "criterio_parada": "tempo", "tempo_busca_s": TEMPO_BUSCA_S,
+        "iteracoes": None, "horizonte_termico": 740,
         "instancias": instancias, "entradas_sha256": hashes,
         "ambiente": conferir_ambiente(), "limites": LIMITES,
     }
@@ -166,7 +169,7 @@ def preparar(pasta: Path, plano: dict) -> None:
     escrever_atomico(pasta / "plano.sha256", sha256_bytes(dados).encode("ascii"))
     registrar_campanha(
         pasta, finalidade="desempenho", tarefas=tarefas(plano),
-        metadados={"tipo": plano["tipo"], "limites": LIMITES},
+        metadados={"tipo": plano["tipo"], "limites": plano.get("limites", LIMITES)},
     )
 
 
@@ -177,8 +180,17 @@ def ler_plano(pasta: Path) -> dict:
     if sha256_bytes(dados) != (pasta / "plano.sha256").read_text().strip():
         raise ValueError("Plano congelado alterado")
     plano = json.loads(dados)
-    if plano.get("tipo") != "lote_alns_ufes" or plano.get("versao") != 1:
+    if plano.get("tipo") != "lote_alns_ufes" or plano.get("versao") not in {1, 2}:
         raise ValueError("Plano de lote UFES incompatível")
+    if plano["versao"] == 2:
+        if (plano.get("criterio_parada") != "tempo"
+                or plano.get("tempo_busca_s") != TEMPO_BUSCA_S
+                or plano.get("iteracoes") is not None):
+            raise ValueError("Plano temporal exige somente 180 s por execução")
+        for ref in plano["instancias"].values():
+            if (ref["parametros"]["tempo_max_s"] != TEMPO_BUSCA_S
+                    or ref["parametros"]["max_iters_sem_melhoria"] is not None):
+                raise ValueError("Parâmetros divergem do orçamento temporal do plano")
     return plano
 
 
@@ -211,9 +223,18 @@ def observacao(registro: dict, plano: dict) -> dict:
     avaliacao = registro["depois"]["avaliacao"]
     if historico[-1]["objetivo"] != avaliacao["objetivo"]:
         raise ValueError("FO final diverge do histórico")
+    orcamento = registro["orcamento"]
+    if plano.get("criterio_parada", "iteracoes") == "tempo":
+        if (orcamento.get("criterio") != "tempo"
+                or orcamento["teto_tempo_s"] != plano["tempo_busca_s"]):
+            raise ValueError("Registro diverge do orçamento temporal do lote")
+        terminou = orcamento["motivo_parada"] == "tempo"
+    else:
+        if orcamento.get("criterio", "iteracoes") != "iteracoes":
+            raise ValueError("Registro temporal não pertence ao lote por iterações")
+        terminou = orcamento["iteracoes_executadas"] == plano["iteracoes"]
     completa = (registro["execucao_status"] == "concluida"
-                and registro["orcamento"]["orcamento_completo"]
-                and registro["orcamento"]["iteracoes_executadas"] == plano["iteracoes"])
+                and orcamento["orcamento_completo"] and terminou)
     factivel = avaliacao["hard_ok"] and registro["depois"]["solucao"]["nao_alocadas"] == 0
     ultima = next((e for e in reversed(historico) if e["tipo"] == "melhoria"), historico[0])
     return {
@@ -221,6 +242,8 @@ def observacao(registro: dict, plano: dict) -> dict:
         "run_id": registro["run_id"], "completa": completa, "factivel": factivel,
         "fo_inicial": ref["fo_inicial"], "fo_final": avaliacao["objetivo"],
         "iteracoes": registro["orcamento"]["iteracoes_executadas"],
+        "criterio_parada": plano.get("criterio_parada", "iteracoes"),
+        "motivo_parada": orcamento["motivo_parada"],
         "tempo_historico_s": historico[-1]["tempo_s"],
         "tempo_alns_s": registro["tempos_s"]["alns"],
         "ultima_melhoria_s": ultima["tempo_s"], "ultima_melhoria_iteracao": ultima["iteracao"],
@@ -345,6 +368,7 @@ def executar(pasta: Path, plano: dict, raiz: Path) -> dict:
                     caminho_instancia=raiz / ref["arquivo"], run_id=run_id,
                     args=argparse.Namespace(), raiz=RAIZ, seed_utilizada=seed,
                     construtivos_a_executar=[], config=ExperimentConfig(
+                        criterio_parada=plano.get("criterio_parada", "iteracoes"),
                         parametros_alns=ref["parametros"],
                         solucao_inicial=str(raiz / ref["inicial"]),
                         inicial_sha256_esperado=ref["inicial_sha256"],
@@ -367,15 +391,17 @@ def executar(pasta: Path, plano: dict, raiz: Path) -> dict:
                     factivel=linha["factivel"], fo=linha["fo_final"], tentativas=tentativas,
                 )
                 exportar(pasta, plano, linhas)
-                if not linha["completa"]:
-                    raise InterruptedError("Execução parcial preservada; retome com --executar")
-                prontas[chave] = linha
             except BaseException as exc:
                 tentativa.update(estado="falhou", erro=f"{type(exc).__name__}: {exc}")
                 registrar_tarefa(pasta, tarefa["id"], estado="falhou", valido=False,
                                   motivo=str(exc), tentativas=tentativas)
                 encerrar_campanha(raiz, pasta, mover=False, motivo=str(exc))
                 raise
+            if not linha["completa"]:
+                motivo = "Execução parcial preservada; retome com --executar"
+                encerrar_campanha(raiz, pasta, mover=False, motivo=motivo)
+                raise InterruptedError(motivo)
+            prontas[chave] = linha
         resumo = exportar(pasta, plano, linhas)
         encerrar_campanha(raiz, pasta, mover=False)
         return resumo
@@ -410,7 +436,7 @@ def main(argv: list[str] | None = None) -> None:
         plano = plano_lote(raiz, args.sementes if args.sementes is not None else SEMENTES,
                           args.dir_iniciais)
         print(f"{len(plano['instancias'])} instâncias × 20 sementes = {len(tarefas(plano))} "
-              "execuções; 1480 iterações; resfriamento original de 740.")
+              "execuções; 180 s por execução, sem limite de iterações; térmico de 740.")
         for n, ref in plano["instancias"].items():
             print(f"{n}: {ref['particao']}; inicial factível, FO {ref['fo_inicial']}")
         if args.conferir:

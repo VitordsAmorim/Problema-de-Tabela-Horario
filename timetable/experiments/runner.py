@@ -138,17 +138,21 @@ def run_instance(
         nonlocal ultimo_aviso
         agora = time.perf_counter()
         if info["iteracao"] == 1 or info["iteracao"] == info["total"] or agora - ultimo_aviso >= 10:
+            passos = (str(info["iteracao"]) if config.criterio_parada == "tempo"
+                      else f"{info['iteracao']}/{info['total']}")
             print(
-                f"ALNS {info['iteracao']}/{info['total']} | melhor FO={info['fo_best']:.4f} "
+                f"ALNS {passos} | melhor FO={info['fo_best']:.4f} "
                 f"| factível={info['hard_ok']} | {info['tempo_s']:.1f}s",
                 file=sys.stderr,
                 flush=True,
             )
             ultimo_aviso = agora
 
+    orcamento_descrito = (f"{params['tempo_max_s']:g} s, sem limite de iterações"
+                         if config.criterio_parada == "tempo" else f"{params['iters']} iterações")
     print(
-        f"Inicial: FO={antes['avaliacao']['objetivo']:.4f}; orçamento={params['iters']} "
-        "iterações. Ctrl+C salva a melhor solução e encerra.",
+        f"Inicial: FO={antes['avaliacao']['objetivo']:.4f}; orçamento={orcamento_descrito}. "
+        "Ctrl+C salva a melhor solução e encerra.",
         file=sys.stderr,
         flush=True,
     )

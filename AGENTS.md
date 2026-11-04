@@ -34,7 +34,7 @@ $py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Pytho
 $env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns --seed 42 `
-    --seed-construcao 42 --iters 740 --solucao-inicial outputs/ufes/solucoes_construtivas/testes/atual/iniciais/toy_UFES/melhor.json
+    --seed-construcao 42 --criterio-parada iteracoes --iters 740 --solucao-inicial outputs/ufes/solucoes_construtivas/testes/atual/iniciais/toy_UFES/melhor.json
 .\.venv\Scripts\python.exe scripts/manutencao/validar_fluxo_acervo.py      # regressão Toy congelada
 .\.venv\Scripts\python.exe scripts/analises/gerar_planilha_parametros.py
 .\.venv\Scripts\python.exe scripts/manutencao/verificar_consistencia_docs.py
@@ -42,8 +42,10 @@ $env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
 .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Iters 2 -Parallel 2 -Check
 ```
 
-Toy com sementes 42 e 740 iterações: a CLI padrão (taxa 0,97, piso 0,05) vai de FO 40 a 25;
-a regressão congelada (`razao_declinio=0.0476`) vai de 40 a 35. São configurações diferentes;
+Toy com sementes 42 e controle explícito de 740 iterações na CLI (taxa 0,97, piso 0,05):
+FO 40 a 25. A CLI padrão e os novos lotes UFES usam somente 180 s por execução;
+não param por iterações nem por ausência de melhoria.
+A regressão congelada (`razao_declinio=0.0476`) vai de 40 a 35. São configurações diferentes;
 não alterar uma para coincidir com a outra. Instalação completa, segundo computador e
 consulta de resultados: [docs/EXECUCAO_WINDOWS.md](docs/EXECUCAO_WINDOWS.md).
 

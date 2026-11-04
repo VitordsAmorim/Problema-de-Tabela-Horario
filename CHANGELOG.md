@@ -13,6 +13,20 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 03/11/2026 — Parada temporal de 180 segundos no ALNS UFES
+
+O autor definiu 180 segundos por execução como único critério automático para a CLI
+UFES e os novos lotes de 20 sementes por instância. A parada por ausência de melhoria
+fica desativada nesses fluxos; o horizonte de 740 serve somente ao resfriamento.
+O lote usa a configuração selecionada `r03_c374` sem alegar sintonia para tempo.
+O modo temporal já existente do motor é reutilizado, preservando os controles de RNG
+e os protocolos de sintonia. A CLI oferece modo explícito por iterações para controles.
+
+Planos temporais recebem versão 2 e pasta própria; planos e resultados da campanha
+de 1480 iterações permanecem na revisão original. Conclusão por tempo é válida para
+o novo protocolo, enquanto interrupção continua parcial. O script auxiliar da Toy
+com teto de 180 s e limite de 1480 foi removido a pedido do autor.
+
 ## 03/11/2026 — Máquina do lote UFES de 20 sementes
 
 O autor escolheu o BRISINGR para preparar e executar as 200 buscas do lote UFES,

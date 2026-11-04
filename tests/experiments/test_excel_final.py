@@ -26,7 +26,8 @@ def test_cli_excel_final_unico(tmp_path, monkeypatch):
     base = [str(INSTANCIA_TOY), "--seed", "42", "--dir-construtivos", str(iniciais)]
     main([*base, "--etapa", "construir"])
     excel = tmp_path / "excel"
-    main([*base, "--etapa", "alns", "--iters", "3", "--dir-excel", str(excel)])
+    main([*base, "--etapa", "alns", "--criterio-parada", "iteracoes", "--iters", "3",
+          "--dir-excel", str(excel)])
     arquivos = list(excel.glob("*.xlsx"))
     assert [p.name for p in arquivos] == ["ALNS_toy_UFES.xlsx"]
     base_resultados = tmp_path / "outputs/ufes/alns/testes/atual/resultados/toy_UFES"

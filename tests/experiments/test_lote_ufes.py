@@ -12,7 +12,7 @@ from timetable.solver.alns.mecanismos import preparar_cronograma, resfriar
 pytestmark = pytest.mark.rapido
 
 
-def test_1480_preserva_taxa_e_piso_calculados_para_740():
+def test_tempo_preserva_taxa_e_piso_calculados_para_740():
     base = json.loads((lote.RAIZ / lote.CONFIGURACAO).read_bytes())["parametros"]
     original = copy.deepcopy(base)
     for fo in (0, 285, 1685, 17260):
@@ -34,8 +34,8 @@ def test_1480_preserva_taxa_e_piso_calculados_para_740():
         for _ in range(1480):
             temperatura = resfriar(temperatura, piso, taxa)
         assert temperatura == piso
-        assert novos["iters"] == 1480 and novos["max_iters_sem_melhoria"] == 1481
-        assert novos["tempo_max_s"] is None
+        assert novos["iters"] == 740 and novos["max_iters_sem_melhoria"] is None
+        assert novos["tempo_max_s"] == 180
     assert base == original
 
 
@@ -45,6 +45,35 @@ def test_sementes_distintas_e_selecao_preservada():
     for sementes in ([1] * 20, list(range(20)), list(range(1, 20)), list(range(1, 21))):
         with pytest.raises(ValueError):
             lote.conferir_sementes(sementes, cfg)
+
+
+def test_plano_temporal_rejeita_limites_incompativeis(tmp_path):
+    plano = {
+        "versao": 2, "tipo": "lote_alns_ufes", "sementes": [101],
+        "criterio_parada": "tempo", "tempo_busca_s": 180, "iteracoes": None,
+        "limites": lote.LIMITES, "instancias": {"ALG": {
+            "particao": "treino",
+            "parametros": {"tempo_max_s": 180, "max_iters_sem_melhoria": None},
+        }},
+    }
+    destino = tmp_path / "temporal"
+    lote.preparar(destino, plano)
+    assert lote.ler_plano(destino) == plano
+    for campo, valor in (("criterio_parada", "iteracoes"), ("tempo_busca_s", 120),
+                         ("iteracoes", 1480)):
+        adulterado = {**plano, campo: valor}
+        dados = lote.serializar_json(adulterado)
+        (destino / "plano.json").write_bytes(dados)
+        (destino / "plano.sha256").write_text(lote.sha256_bytes(dados))
+        with pytest.raises(ValueError, match="somente 180 s"):
+            lote.ler_plano(destino)
+    adulterado = copy.deepcopy(plano)
+    adulterado["instancias"]["ALG"]["parametros"]["max_iters_sem_melhoria"] = 500
+    dados = lote.serializar_json(adulterado)
+    (destino / "plano.json").write_bytes(dados)
+    (destino / "plano.sha256").write_text(lote.sha256_bytes(dados))
+    with pytest.raises(ValueError, match="Parâmetros divergem"):
+        lote.ler_plano(destino)
 
 
 def test_plano_e_fontes_adulterados_sao_recusados(tmp_path):

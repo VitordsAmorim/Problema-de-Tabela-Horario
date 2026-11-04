@@ -308,20 +308,26 @@ Interrupção mantém `completo=false`. O slot é substituível e não é evidê
 Empates não provam defeito na vizinhança nem ausência de efeito da penalidade.
 Só calcular distância a ótimo com referência certificada para os mesmos pesos e fixações.
 
-### Lote UFES com 20 sementes e resfriamento original
+### Lote UFES com 20 sementes e 180 segundos por execução
 
 `scripts/experimentos/executar_alns_ufes.py` usa a configuração congelada
 `config/ufes/alns_selecionado.json` nas dez instâncias reais do protocolo UFES:
 quatro de treino e seis de avaliação, sem incluir a Toy. São 20 sementes por instância,
-200 execuções sequenciais de 1480 iterações. Cada execução começa da mesma inicial
-salva de sua instância; não é retomada de uma busca anterior de 740 passos.
+200 execuções sequenciais de 180 segundos de busca cada. O único critério de parada
+automática é tempo: não há teto de iterações nem parada por ausência de melhoria.
+Cada execução começa da mesma inicial salva de sua instância.
 
 A temperatura inicial, a taxa geométrica e o piso são calculados pelo mecanismo
 canônico para o horizonte original de 740. O executor fornece taxa e piso explícitos
 ao ALNS (`razao_declinio=None` nos parâmetros efetivos), preservando a razão original
-no plano e em `cronograma_original`. A busca continua até 1480 com esse mesmo
-resfriamento; não recalcula a taxa para 1480. Não há teto temporal, e a estagnação
-não encerra o lote. Interrupção preserva a incumbente e identifica a tentativa parcial.
+no plano e em `cronograma_original`. O horizonte de 740 é exclusivamente térmico;
+atingi-lo ou atingir Tmin não encerra a busca. O campo efetivo
+`max_iters_sem_melhoria=None` desativa a parada por estagnação.
+Interrupção preserva a incumbente e identifica a tentativa parcial.
+O protocolo temporal é versão 2 e registra `criterio_parada="tempo"`,
+`tempo_busca_s=180` e `iteracoes=null`. Usa uma campanha nova: resultados por
+iterações de planos versão 1 permanecem no protocolo e na revisão originais,
+sem conversão de contagens ou reaproveitamento como conclusões temporais.
 
 O conjunto de treino usa as iniciais de produção. As seis demais usam o conjunto
 salvo `outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/`;
@@ -344,18 +350,21 @@ $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
 .\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --conferir
 # Preparar congela o plano; ainda não inicia buscas.
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --preparar ufes_20_sementes_1480
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --preparar ufes_20_sementes_180s
 # Executar também retoma o mesmo lote, sem repetir tarefas concluídas.
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --executar ufes_20_sementes_1480
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --resumir ufes_20_sementes_1480
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --executar ufes_20_sementes_180s
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --resumir ufes_20_sementes_180s
 ```
 
 As saídas ficam em `outputs/ufes/alns/campanhas/<nome>/`: plano com SHA-256, catálogo,
 estado, coleção SQLite em `resultados/`, `execucoes.csv`, `eventos_fo.csv` e
 `resumo.json`/`resumo.csv`. O histórico registra inicial, melhorias e final com tempo,
-iteração, FO, factibilidade e faltantes. O tempo do histórico é de busca ALNS;
-`tempo_alns_s` mede a chamada do solver, incluindo seu preparo/encerramento interno.
-Nenhum dos dois inclui construção ou persistência. `ultima_melhoria_s=0` significa
+iteração, FO, factibilidade e faltantes. O orçamento temporal começa ao entrar na busca,
+incluindo seu preparo interno. O histórico usa esse relógio; `tempo_alns_s` mede a chamada
+inteira do solver, incluindo o encerramento. Nenhum dos dois inclui carga da instância,
+construção ou persistência. O prazo é cooperativo, conferido entre operações; um operador
+em andamento pode fazer o tempo total ultrapassar 180 s. Atingir o prazo é conclusão
+normal, independente do número de iterações. `ultima_melhoria_s=0` significa
 que não houve melhoria sobre a inicial. Desenhar degraus com o último valor conhecido,
 sem interpolação linear nem antecipação de melhorias.
 
@@ -369,8 +378,9 @@ fontes/ambiente detectada após uma execução invalida a campanha para retomada
 
 Treino e teste são identificados em cada linha, sem agregar suas FOs ou escolher
 parâmetros a partir deste lote. O catálogo classifica o conjunto como desempenho:
-as quatro de treino não viram avaliação final. A extensão para 1480 foi fixada pelo
-autor antes do lote; não constitui nova sintonia, ablação ou comparação temporal.
+as quatro de treino não viram avaliação final. Os 180 segundos foram definidos pelo
+autor; usar `r03_c374` nesse regime não constitui nova sintonia temporal nem demonstra
+que essa configuração é a melhor para o novo orçamento.
 Os resultados reservados não devem orientar outra escolha de parâmetros ou orçamento.
 
 ### Comparar orçamentos UFES com sementes pareadas

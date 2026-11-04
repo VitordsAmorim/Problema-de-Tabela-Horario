@@ -78,7 +78,7 @@ Para retomar revisão antiga, preparar seu checkout antes e apontar
 .\.venv\Scripts\python.exe -m timetable.cli --help
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa construir --seed 42
 .\.venv\Scripts\python.exe -m timetable.cli data/instances/ufes/toy_UFES.ctt `
-    --etapa alns --seed 42 --seed-construcao 42 --iters 740 --tempo-max-s 2400 `
+    --etapa alns --seed 42 --seed-construcao 42 --tempo-max-s 180 `
     --solucao-inicial outputs/ufes/solucoes_construtivas/testes/atual/iniciais/toy_UFES/melhor.json
 ```
 
@@ -89,13 +89,19 @@ e apontar ao `construtivos/toy_UFES/melhor.json` daquela campanha. Os nomes deve
 Sem instância, a CLI usa o TOML. `--problema itc`, `--metodo brkga|milp` selecionam
 os outros fluxos. `--metodo cplex` equivale a MILP com CPLEX.
 
-O perfil padrão usa 740 iterações e teto 1500 s; sintonia usa 2400 s.
+O perfil padrão encerra somente por tempo, após 180 s de busca por instância.
+Não há limite de iterações nem parada por falta de melhoria. `--iters` ajusta apenas
+o horizonte de resfriamento nesse modo; atingir esse horizonte ou Tmin não encerra a busca.
+O limite temporal é cooperativo, com possível ultrapassagem por operações em andamento.
+Controles explícitos podem usar `--criterio-parada iteracoes --iters 740`;
+esse modo não é o padrão da CLI. A sintonia conserva seu protocolo próprio.
 Ctrl+C preserva a incumbente como interrompida e retorna 130, não orçamento completo.
 [ITC](ITC2007.md); [BRKGA/MILP](BRKGA_E_CPLEX.md); [matrizes](EXPERIMENTOS.md).
 
 ## Conferir a Toy
 
-Python 3.11.9, PYTHONHASHSEED=0, sementes 42, 740 iterações:
+Controle explícito por iterações (`--criterio-parada iteracoes --iters 740`),
+Python 3.11.9, PYTHONHASHSEED=0 e sementes 42:
 
 | Configuração | FO inicial → final | Aulas alteradas |
 |---|---|---:|

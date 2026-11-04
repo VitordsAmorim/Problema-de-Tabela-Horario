@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -61,8 +62,11 @@ def main(argv=None):
         "--dir-excel", type=Path,
         help="Na etapa alns, salva um Excel final por instância nesta pasta.",
     )
-    parser.add_argument("--iters", type=int, help="Orçamento ALNS em iterações.")
-    parser.add_argument("--tempo-max-s", type=float, help="Teto de segurança do ALNS.")
+    parser.add_argument("--criterio-parada", choices=["tempo", "iteracoes"], default="tempo",
+                        help="Tempo por padrão; iterações somente para controles explícitos.")
+    parser.add_argument("--iters", type=int,
+                        help="Horizonte térmico; só limita a busca com --criterio-parada iteracoes.")
+    parser.add_argument("--tempo-max-s", type=float, help="Orçamento de busca ALNS em segundos.")
     parser.add_argument("--preservar", metavar="NOME",
                         help="Preserva campanha com plano e classificação automática de conclusão.")
     parser.add_argument("--perfil-saida", choices=["compacto", "diagnostico"],
@@ -113,11 +117,16 @@ def main(argv=None):
         if args.iters < 1:
             parser.error("--iters deve ser positivo.")
         params["iters"] = args.iters
-        params["max_iters_sem_melhoria"] = args.iters + 1
+    # Os fluxos da CLI não encerram por ausência de melhoria.
+    params["max_iters_sem_melhoria"] = None
     if args.tempo_max_s is not None:
-        if args.tempo_max_s <= 0:
+        if not math.isfinite(args.tempo_max_s) or args.tempo_max_s <= 0:
             parser.error("--tempo-max-s deve ser positivo.")
         params["tempo_max_s"] = args.tempo_max_s
+    if args.criterio_parada == "tempo" and (
+            params["tempo_max_s"] is None or not math.isfinite(params["tempo_max_s"])
+            or params["tempo_max_s"] <= 0):
+        parser.error("O critério tempo exige orçamento positivo e finito.")
     dir_iniciais = args.dir_construtivos or config["execucao"]["dir_construtivos"]
     dir_iniciais = Path(dir_iniciais)
     if not dir_iniciais.is_absolute():
@@ -134,6 +143,7 @@ def main(argv=None):
                 RAIZ_SAIDAS, args.preservar, algoritmo=categoria, tarefas=tarefas,
                 finalidade="construcao" if etapa == "construir" else "avaliacao_final",
                 metadados={"etapa": etapa, "parametros_alns": params,
+                           "criterio_parada": args.criterio_parada,
                            "seed_construcao": seed_inicial,
                            "perfil_armazenamento": args.perfil_saida},
             ) if args.preservar
@@ -169,6 +179,7 @@ def main(argv=None):
             cfg = ExperimentConfig(
                 perfil_pesos=carregar_perfil_pesos(), etapa=etapa,
                 variantes_janelas=config["execucao"]["variantes_janelas"],
+                criterio_parada=args.criterio_parada,
                 parametros_alns=params, dir_construtivos=str(dir_iniciais),
                 solucao_inicial=str(inicial) if inicial else None,
                 diretorio_resultados=str(destino / "resultados"),

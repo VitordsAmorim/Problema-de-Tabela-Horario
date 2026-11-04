@@ -123,7 +123,7 @@ def test_cli_reutiliza_resultado_e_preserva_registro_nomeado(tmp_path, monkeypat
     monkeypatch.setattr(revisoes, 'codigo_em_execucao',
                         lambda raiz: {'tipo': 'checkout_descartavel', 'raiz': str(raiz)})
     monkeypatch.setattr(revisoes, 'raiz_dados', lambda: tmp_path)
-    base = [str(INSTANCIA_TOY), "--seed", "42"]
+    base = [str(INSTANCIA_TOY), "--seed", "42", "--criterio-parada", "iteracoes"]
     cli.main([*base, "--etapa", "construir"])
     cli.main([*base, "--etapa", "alns", "--iters", "3"])
     destino = caminho_teste(tmp_path, "alns") / "atual/resultados/toy_UFES/ultimo.json"

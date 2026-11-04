@@ -226,7 +226,8 @@ def test_campanha_cli_real_executa_commit_sem_fontes_nem_copias(repositorio, mon
     env.pop("TIMETABLE_REPOSITORIO", None)
     proc = subprocess.run(
         [sys.executable, "-m", "timetable.cli", "data/instances/ufes/toy_UFES.ctt",
-         "--etapa", "alns", "--seed", "42", "--iters", "3", "--preservar", "toy"],
+         "--etapa", "alns", "--seed", "42", "--iters", "3", "--preservar", "toy",
+         "--criterio-parada", "iteracoes"],
         cwd=repositorio, env=env, capture_output=True, text=True, encoding="utf-8", timeout=90,
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr

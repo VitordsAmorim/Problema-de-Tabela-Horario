@@ -54,6 +54,7 @@ def test_cli_constroi_citavel_e_separa_sementes(citavel, tmp_path):
     assert manifesto['iniciais']['toy_UFES']['seed_construcao'] == 7
     assert manifesto['iniciais']['toy_UFES']['sha256'] == sha256_arquivo(citavel)
     cli.main([str(INSTANCIA_TOY), '--etapa', 'alns', '--seed', '99', '--iters', '3',
+              '--criterio-parada', 'iteracoes',
               '--seed-construcao', '7', '--solucao-inicial', str(citavel),
               '--preservar', 'alns_99'])
     base = tmp_path / 'outputs/ufes/alns/campanhas/alns_99'

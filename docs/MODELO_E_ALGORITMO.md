@@ -175,7 +175,11 @@ força recálculo.
 O avaliador incremental é confrontado com a avaliação completa nos testes. O registro final
 conserva componentes, histórico da melhor FO, mudanças e orçamento cumprido. Ctrl+C preserva
 a incumbente como interrompida (código 130), sem salvar o estado do RNG para retomada exata.
-O teto de tempo é checado entre iterações; não é prazo rígido.
+A CLI UFES e os novos lotes de 20 sementes encerram automaticamente somente por tempo,
+com padrão de 180 segundos por execução. Não param por ausência de melhoria nem por
+número de iterações. O horizonte térmico e Tmin controlam somente o resfriamento.
+O prazo é cooperativo, conferido entre operações; não é prazo rígido. Controles explícitos
+por iterações e os protocolos congelados de sintonia permanecem independentes desse padrão.
 
 ## Texto acadêmico
 
