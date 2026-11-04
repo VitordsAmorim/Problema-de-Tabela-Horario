@@ -38,8 +38,11 @@ def conferir_referencia(ref: dict | None) -> Path | None:
 
 
 def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
-              seed_referencia: int | None = None, rcl_tamanho: int = 3, perfil_pesos=None):
+              seed_referencia: int | None = None, rcl_tamanho: int = 3, perfil_pesos=None,
+              chave_compartilhada: bool = False):
     if problema == 'itc2007_cbctt':
+        if chave_compartilhada:
+            raise ValueError('A chave compartilhada pertence ao piloto UFES')
         if referencia is not None or perfil_pesos is not None:
             raise ValueError('ITC não recebe referência de fixações ou pesos UFES')
         from timetable.problems.itc2007.cb_ctt import ler_instancia
@@ -66,14 +69,17 @@ def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
                 raise ValueError('Referência UFES deve pertencer ao repositório de dados')
             ref = {**identidade_inicial(referencia),
                    'origem': fisico.relative_to(raiz_dados().resolve()).as_posix()}
-        dec = DecodificadorUFES(ctx, referencia=sol, rcl_tamanho=rcl_tamanho)
+        dec = DecodificadorUFES(ctx, referencia=sol, rcl_tamanho=rcl_tamanho,
+                                chave_compartilhada=chave_compartilhada)
         entrada = {'modelo_sha256': assinatura_modelo(), 'pesos_soft': ctx.pesos_soft,
                    'perfil_pesos': ctx.perfil_pesos, 'referencia_fixas': ref}
     else:
         raise ValueError('Problema BRKGA desconhecido')
     entrada['decodificador'] = {'versao': dec.versao, 'rcl_tamanho': rcl_tamanho,
                                 'tamanho_cromossomo': dec.tamanho,
-                                'genes': 'prioridade por aula; escolha na RCL por aula'}
+                                'genes': ('mesma chave por aula para prioridade e escolha na RCL'
+                                          if chave_compartilhada else
+                                          'prioridade por aula; escolha na RCL por aula')}
     return dec, entrada
 
 
@@ -94,7 +100,8 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
               perfil_pesos=None, perfil: str = 'compacto', protocolo: dict | None = None,
               tempo_pre_validacao_s: float = 0.0,
               tempo_total_s: float | None = None,
-              medir_desempenho: bool = False) -> RegistroBRKGA:
+              medir_desempenho: bool = False,
+              chave_compartilhada: bool = False) -> RegistroBRKGA:
     inicio = time.perf_counter()
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
@@ -103,7 +110,7 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
     instancia_sha = sha256_bytes(instancia.read_bytes())
     dec, entrada = preparar(problema, instancia, referencia=referencia,
                              seed_referencia=seed_referencia, rcl_tamanho=rcl_tamanho,
-                             perfil_pesos=perfil_pesos)
+                             perfil_pesos=perfil_pesos, chave_compartilhada=chave_compartilhada)
     preparo = time.perf_counter() - inicio
     conta = None
     if tempo_total_s is not None:

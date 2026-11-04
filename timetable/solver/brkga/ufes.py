@@ -18,14 +18,17 @@ class DecodificadorUFES:
     versao = 'ufes_prioridades_mrv_rcl_v1'
 
     def __init__(self, contexto, *, referencia: Solucao | None = None,
-                 rcl_tamanho: int = 3):
+                 rcl_tamanho: int = 3, chave_compartilhada: bool = False):
         if type(rcl_tamanho) is not int or rcl_tamanho < 1:
             raise ValueError('rcl_tamanho deve ser inteiro positivo')
         self.ctx = contexto
         self.rcl_tamanho = rcl_tamanho
         self.aulas = tuple(sorted(contexto.aulas, key=lambda a: a.id_aula))
         self.indice = {a.id_aula: i for i, a in enumerate(self.aulas)}
-        self.tamanho = 2 * len(self.aulas)
+        self.inicio_escolhas = 0 if chave_compartilhada else len(self.aulas)
+        self.tamanho = len(self.aulas) + self.inicio_escolhas
+        if chave_compartilhada:
+            self.versao = 'ufes_chave_compartilhada_mrv_rcl_v1'
         if any(a.eh_fixa for a in self.aulas) and referencia is None:
             raise ValueError('UFES com aulas fixas exige a referência inicial salva')
         if referencia is not None:
@@ -77,7 +80,8 @@ class DecodificadorUFES:
                 custo = incremental.objetivo_insercao(sol, aula, *candidato)
                 ofertas.append((custo, self._chave(candidato), candidato))
             rcl = heapq.nsmallest(self.rcl_tamanho, ofertas, key=lambda v: (v[0], v[1]))
-            candidato = rcl[int(cromossomo[n + self.indice[aid]] * len(rcl))][2]
+            escolha = cromossomo[self.inicio_escolhas + self.indice[aid]]
+            candidato = rcl[int(escolha * len(rcl))][2]
             alocar(sol, ctx.problema, aula, *candidato)
         av = ctx.avaliador.avaliar(sol)
         faltantes = n - len(sol.alocacoes)

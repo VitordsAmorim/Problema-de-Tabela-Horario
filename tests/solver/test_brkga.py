@@ -158,6 +158,19 @@ def test_decodificacao_repetida_diversa_e_sem_sorteios(problema, tmp_path, monke
     assert len(identidades) > 1
 
 
+def test_chave_compartilhada_equivale_a_dois_blocos_identicos():
+    ctx = contexto()
+    atual = DecodificadorUFES(ctx)
+    piloto = DecodificadorUFES(ctx, chave_compartilhada=True)
+    assert piloto.tamanho == len(ctx.aulas) == atual.tamanho // 2
+    rng = random.Random(7)
+    for _ in range(10):
+        genes = tuple(rng.random() for _ in range(piloto.tamanho))
+        resultado = piloto.decodificar(genes)
+        assert resultado == atual.decodificar(genes + genes)
+        piloto.validar(resultado)
+
+
 def test_itc_capacidade_e_minimo_dias_sao_soft(tmp_path):
     path = tmp_path / 'toy.ctt'
     path.write_text(TOY.replace('A t1 2 2 30', 'A t1 2 9 100'))
