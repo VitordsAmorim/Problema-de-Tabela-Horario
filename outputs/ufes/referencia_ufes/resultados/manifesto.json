@@ -1,12 +1,12 @@
 {
   "finalidade": "FO das grades institucionais UFES (Vitória) publicadas no portal",
-  "executado_em": "2026-11-09T22:48:54+00:00",
+  "executado_em": "2026-11-09T22:53:52+00:00",
   "comando": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py",
-  "commit": "202d00e9cecfb97318ee59aae3e481255b6e3f30",
+  "commit": "afb2260fa10a2425845ba6a0042beb7f60f0179f",
   "codigo_alterado_desde_o_commit": "nenhum",
   "assinatura_modelo": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
-  "python": "3.11.17",
-  "plataforma": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "python": "3.11.9",
+  "plataforma": "Windows-10-10.0.26200-SP0",
   "highspy": "1.15.1",
   "pesos": {
     "arquivo": "config/ufes/pesos_soft.toml",
@@ -22,7 +22,7 @@
   },
   "script": {
     "arquivo": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py",
-    "sha256": "a9de56da4c664f46163a3be669b52641e05de9adffe991c1c730f4fd96b4072a"
+    "sha256": "bf390528319ad54fb567a0a731f5db545c58528d85b3a264858042dbe06232c5"
   },
   "geracao": {
     "VIX_20251": {
