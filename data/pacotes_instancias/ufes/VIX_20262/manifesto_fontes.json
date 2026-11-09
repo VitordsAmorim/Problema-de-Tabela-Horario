@@ -3,18 +3,19 @@
   "instancia": "VIX_20262",
   "semestre": "2026/2",
   "status": "fontes_originais_recuperadas_e_derivados_congelados",
-  "atualizado_em": "2026-09-16",
+  "atualizado_em": "2026-11-09",
   "observacoes": [
     "Os PDFs recuperados em 15/09/2026 têm o mesmo SHA-256 das cópias baixadas em 08/09/2026.",
     "O PDF de Informática disponível no link foi emitido em 21/08/2026, mas o derivado congelado registra a versão de 23/07/2026 e continua sendo a fonte efetiva da instância.",
     "A planilha denominada Optativas - 2026_2 conserva internamente a aba Todas Optativas 20242; o arquivo foi preservado como recebido e requer conferência antes de uso específico para 2026/2.",
     "Decisão institucional aplicável às instâncias VIX novas: Sala104, Sala108, Sala201, Sala204, Sala207 e Sala208 foram corrigidas de capacidade 50 para 55, conforme orientação de professores da UFES.",
-    "A referência projetada passou na validação estrutural após a correção de capacidade; a referência não informa a sala utilizada."
+    "A referência projetada passou na validação estrutural após a correção de capacidade; a referência não informa a sala utilizada.",
+    "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG."
   ],
   "arquivo_instancia": {
     "caminho": "data/instances/VIX_20262.txt",
     "tamanho_bytes": 9132,
-    "sha256": "4843bf89c296aa1b58bfca86f48a340c3ed627c74b1c32901026be1222c9d1fa",
+    "sha256": "0295c7bbd367f8bf1b2e37219b7aa688f377800e4ad0731001933483acdc178e",
     "status_validacao": "aprovada_referencia_sem_sala"
   },
   "referencia_ufes": {

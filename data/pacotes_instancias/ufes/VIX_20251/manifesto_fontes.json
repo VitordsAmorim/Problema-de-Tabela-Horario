@@ -3,11 +3,11 @@
   "instancia": "VIX_20251",
   "semestre": "2025/1",
   "status": "instancia_preliminar_validada_com_dados_imputados_pendencia_perfis_curriculares",
-  "atualizado_em": "2026-09-16",
+  "atualizado_em": "2026-11-09",
   "arquivo_instancia": {
     "caminho": "data/instances/VIX_20251.txt",
     "tamanho_bytes": 11700,
-    "sha256": "f2c28e23d46c0e1679ca98c0149140a089b4495a648a015e49cd94861be33b4a",
+    "sha256": "533e7ba8a01f05103fda9ef6ef68e950b59e90d7f0993d6e4384feb79a282523",
     "status_validacao": "aprovada_referencia_sem_sala_com_dados_imputados_pendencia_perfis_curriculares"
   },
   "referencia_ufes": {
@@ -29,7 +29,8 @@
     "Decisão de modelagem: HID07777, DEA07777, HID15964 e HID16196 serão tratados como códigos equivalentes de Higiene e Segurança do Trabalho; a instância preservará HID07777 e imputará 45 alunos, o maior número de vagas ofertadas observado entre as fontes equivalentes.",
     "Instância e referência projetada geradas em 16/09/2026; a validação estrutural foi aprovada sem verificação da sala, que não consta na referência.",
     "Foram imputadas dez ofertas HID/DEA e EPR; cada valor e todas as evidências consultadas constam em dados_derivados/diagnostico_fontes_20251.json.",
-    "Pendência de modelagem: a composição dos perfis sintéticos EC_1A/B, EC_2A/B, EC_4A/B e EC_6A/B requer avaliação."
+    "Pendência de modelagem: a composição dos perfis sintéticos EC_1A/B, EC_2A/B, EC_4A/B e EC_6A/B requer avaliação.",
+    "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG."
   ],
   "fontes_ausentes_no_lote": [
     {

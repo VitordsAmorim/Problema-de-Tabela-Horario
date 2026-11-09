@@ -3,11 +3,11 @@
   "instancia": "VIX_20252",
   "semestre": "2025/2",
   "status": "instancia_preliminar_validada_pendencia_perfis_curriculares",
-  "atualizado_em": "2026-09-16",
+  "atualizado_em": "2026-11-09",
   "arquivo_instancia": {
     "caminho": "data/instances/VIX_20252.txt",
     "tamanho_bytes": 9855,
-    "sha256": "2f6903ed81cc7b326dbdc4d1c5987e4464bf06fb07be4f03e134fada36744893",
+    "sha256": "b1d0dafa71bd73c650de45d9295f50b5a197f52f911ae2b2a5252ab0fd5ff56d",
     "status_validacao": "aprovada_referencia_sem_sala_pendencia_perfis_curriculares"
   },
   "referencia_ufes": {
@@ -24,7 +24,8 @@
     "Decisão de modelagem: MAT15925 turma 11 usará PROF_MAT_01 porque o relatório informa PROFESSOR NÃO DEFINIDO.",
     "Decisão de modelagem: ELE16013 turma 02 na grade de EC será interpretada como INF16013 turma 02.",
     "Instância e referência projetada geradas em 16/09/2026; a validação estrutural foi aprovada sem verificação da sala, que não consta na referência.",
-    "Pendência de modelagem: a composição dos perfis sintéticos CC_3A/B, EC_3A/B, EC_5A/B e EC_7A/B requer avaliação."
+    "Pendência de modelagem: a composição dos perfis sintéticos CC_3A/B, EC_3A/B, EC_5A/B e EC_7A/B requer avaliação.",
+    "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG."
   ],
   "fontes": [
     {

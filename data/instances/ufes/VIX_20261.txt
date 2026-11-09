@@ -110,7 +110,7 @@ CT13_Sala10 40
 LABS:
 LabGrad1 45
 LabGrad3 40
-LabGrad2 30
+LabGrad2 40
 LabGrad4 45
 
 TURNOS:

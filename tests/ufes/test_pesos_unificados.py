@@ -149,7 +149,7 @@ def test_cc_ec_20262_recursos_e_dados_externos_atualizados():
     assert {c: r.capacidade for c, r in p.laboratorios.items()} == {
         "LabGrad1": 45,
         "LabGrad3": 40,
-        "LabGrad2": 30,
+        "LabGrad2": 40,
         "LabGrad4": 45,
     }
     assert p.cursos["ALGLIN_T05"].alunos == 45

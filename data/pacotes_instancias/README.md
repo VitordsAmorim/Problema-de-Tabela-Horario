@@ -24,6 +24,10 @@ Para `VIX_20251`, o autor
 confirmou o uso da planilha cuja aba ainda se chama `Todas Optativas 20242`. As salas `Sala104`,
 `Sala108`, `Sala201`, `Sala204`, `Sala207` e `Sala208` têm capacidade 55 nas quatro VIX novas,
 por orientação de professores da UFES; `VIX_20232` e `VIX_20241` não foram alteradas.
+Em 09/11/2026, por confirmação de professores da UFES, `LabGrad2` passou de 30 para 40 lugares
+nas quatro VIX novas (constante `LABS` do gerador comum e uma linha em cada TXT), com nova
+aprovação por hash no protocolo. Campanhas anteriores a essa data usaram 30 lugares; os hashes
+antigos estão no [CHANGELOG](../../CHANGELOG.md).
 
 ## Premissas a revisar se houver alteração das entradas
 
