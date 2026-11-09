@@ -1,0 +1,189 @@
+{
+  "paginas": 23,
+  "trechos_novos": [
+    {
+      "arquivo": "timetable/problems/ufes/parsing/parser_ctt.py",
+      "inicio": 269,
+      "fim": 277,
+      "linhas": [
+        "            cursos[codigo] = Curso(",
+        "                codigo=codigo,",
+        "                n_prof=n_prof,",
+        "                professores=professores,",
+        "                aulas=aulas,",
+        "                min_dias_trabalho=min_dias,",
+        "                alunos=alunos,",
+        "                tipo=tipo,",
+        "            )"
+      ]
+    },
+    {
+      "arquivo": "timetable/problems/ufes/contexto.py",
+      "inicio": 98,
+      "fim": 101,
+      "linhas": [
+        "    problema = load_ctt(Path(caminho_instancia), debug=debug)",
+        "    aulas = expandir_aulas(problema)",
+        "    doms = dominios(problema, aulas)",
+        "    cache = construir_cache_hard(problema)"
+      ]
+    },
+    {
+      "arquivo": "timetable/problems/ufes/expansion/expandir_aulas.py",
+      "inicio": 104,
+      "fim": 127,
+      "linhas": [
+        "        for i in range(1, curso.aulas + 1):",
+        "            id_aula = f\"{cod_curso}#{i}\"",
+        "",
+        "            aula = Aula(",
+        "                id_aula=id_aula,",
+        "                codigo_curso=cod_curso,",
+        "                indice=i,",
+        "                professores=curso.professores,",
+        "                tipo=curso.tipo,",
+        "                alunos=curso.alunos,",
+        "                curriculos=currs_all,",
+        "                # turno HARD",
+        "                periodo_inicio=periodo_inicio,",
+        "                periodo_fim=periodo_fim,",
+        "                turnos_curriculos=turnos_curriculos,",
+        "                # obrigatória/optativa por currículo (debug/heurística/relatórios)",
+        "                curriculos_obrigatorios=currs_obrig,",
+        "                curriculos_optativos=currs_opt,",
+        "                # fixa?",
+        "                eh_fixa=(id_aula in aulas_fixas_set),",
+        "                sala_fixa=salas_fixas.get(id_aula),",
+        "            )",
+        "",
+        "            aulas.append(aula)"
+      ]
+    },
+    {
+      "arquivo": "timetable/solver/brkga/ufes.py",
+      "inicio": 26,
+      "fim": 28,
+      "linhas": [
+        "        self.aulas = tuple(sorted(contexto.aulas, key=lambda a: a.id_aula))",
+        "        self.indice = {a.id_aula: i for i, a in enumerate(self.aulas)}",
+        "        self.tamanho = 2 * len(self.aulas)"
+      ]
+    },
+    {
+      "arquivo": "timetable/solver/brkga/ufes.py",
+      "inicio": 29,
+      "fim": 36,
+      "linhas": [
+        "        if any(a.eh_fixa for a in self.aulas) and referencia is None:",
+        "            raise ValueError('UFES com aulas fixas exige a referência inicial salva')",
+        "        if referencia is not None:",
+        "            referencia = deepcopy(referencia)",
+        "            vincular_professores_fixos(referencia, self.aulas)",
+        "            if not contexto.avaliador.avaliar(referencia).hard_ok:",
+        "                raise ValueError('Referência UFES não é completamente factível')",
+        "        self.professores_fixos = dict(referencia.professores_fixos) if referencia else {}"
+      ]
+    },
+    {
+      "arquivo": "timetable/solver/brkga/ufes.py",
+      "inicio": 37,
+      "fim": 44,
+      "linhas": [
+        "        vazia = Solucao(professores_fixos=dict(self.professores_fixos))",
+        "        self.candidatos = {}",
+        "        for a in self.aulas:",
+        "            candidatos = [(op.periodo, op.recurso, prof)",
+        "                          for op in contexto.doms[a.id_aula] for prof in sorted(a.professores)",
+        "                          if not violacoes_hard(vazia, contexto.problema, a, op.periodo,",
+        "                                                op.recurso, prof, contexto.cache)]",
+        "            self.candidatos[a.id_aula] = tuple(sorted(candidatos, key=self._chave))"
+      ]
+    },
+    {
+      "arquivo": "timetable/solver/brkga/motor.py",
+      "inicio": 142,
+      "fim": 143,
+      "linhas": [
+        "    def novo() -> tuple[float, ...]:",
+        "        return tuple(rng.random() for _ in range(decodificador.tamanho))"
+      ]
+    },
+    {
+      "arquivo": "timetable/solver/brkga/motor.py",
+      "inicio": 195,
+      "fim": 203,
+      "linhas": [
+        "    try:",
+        "        for _ in range(parametros.populacao):",
+        "            ind = avaliar(novo(), 'inicial')",
+        "            populacao.append(ind)",
+        "            n_iniciais += 1",
+        "            if inicial is None or ind.resultado.chave < inicial.chave:",
+        "                inicial = deepcopy(ind.resultado)",
+        "        populacao.sort(key=ordenar)",
+        "        registrar()"
+      ]
+    },
+    {
+      "arquivo": "timetable/solver/brkga/ufes.py",
+      "inicio": 59,
+      "fim": 72,
+      "linhas": [
+        "        while pendentes:",
+        "            if interromper():",
+        "                raise DecodificacaoInterrompida",
+        "            # As regras estáticas já passaram pelo verificador canônico; só a ocupação muda.",
+        "            for aid, aula in pendentes.items():",
+        "                if interromper():",
+        "                    raise DecodificacaoInterrompida",
+        "                opcoes[aid] = tuple(c for c in opcoes[aid]",
+        "                                    if pode_alocar(sol, ctx.problema, aula, *c))",
+        "            aid = min(pendentes, key=lambda i: (",
+        "                not pendentes[i].eh_fixa, len(opcoes[i]), cromossomo[self.indice[i]], i))",
+        "            aula = pendentes.pop(aid)",
+        "            if not opcoes[aid]:",
+        "                continue"
+      ]
+    },
+    {
+      "arquivo": "timetable/solver/brkga/ufes.py",
+      "inicio": 74,
+      "fim": 81,
+      "linhas": [
+        "            for candidato in opcoes[aid]:",
+        "                if interromper():",
+        "                    raise DecodificacaoInterrompida",
+        "                custo = incremental.objetivo_insercao(sol, aula, *candidato)",
+        "                ofertas.append((custo, self._chave(candidato), candidato))",
+        "            rcl = heapq.nsmallest(self.rcl_tamanho, ofertas, key=lambda v: (v[0], v[1]))",
+        "            candidato = rcl[int(cromossomo[n + self.indice[aid]] * len(rcl))][2]",
+        "            alocar(sol, ctx.problema, aula, *candidato)"
+      ]
+    },
+    {
+      "arquivo": "timetable/solver/brkga/ufes.py",
+      "inicio": 79,
+      "fim": 83,
+      "linhas": [
+        "            rcl = heapq.nsmallest(self.rcl_tamanho, ofertas, key=lambda v: (v[0], v[1]))",
+        "            candidato = rcl[int(cromossomo[n + self.indice[aid]] * len(rcl))][2]",
+        "            alocar(sol, ctx.problema, aula, *candidato)",
+        "        av = ctx.avaliador.avaliar(sol)",
+        "        faltantes = n - len(sol.alocacoes)"
+      ]
+    }
+  ],
+  "linhas_preservadas_conferidas": 63,
+  "entrada_sha256": {
+    "tests/fixtures/regressao_toy_740/toy_UFES.ctt": "c080b09a0cab419a9afff625fdf25314ad7866f83984dee9df1dd6ac66e0999b",
+    "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json": "29c4bc475946b588931de20cd7d308d42e04d3057a6c812fdb32f5e9048aafc4",
+    "config/ufes/pesos_soft.toml": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+    "timetable/solver/brkga/ufes.py": "cb48b08e22a1ff23dfe6334491957ef78e79d5ac25d6caf543996a73bdcf7890",
+    "timetable/solver/brkga/motor.py": "937ecaa5199be8c94581053f71454f2b1e7c937dc599f299600d6bf60ddaa87d",
+    "timetable/experiments/brkga.py": "cb99c1b3df21af363a5848b9290f0dc7e2946b424d756b054bda559822f54173",
+    "timetable/problems/ufes/parsing/parser_ctt.py": "d27ced46f002b21f050bdb2a449a4b5ed7c19e56ef37dcdd38dea684c6223d29",
+    "timetable/problems/ufes/expansion/expandir_aulas.py": "6bf1d9b03996e92dfd5a15e933f17835a7a893572e277cda90d56595607b54ca",
+    "timetable/problems/ufes/contexto.py": "331cc3404d8b8d15f2927e15954d7a20808df1dc032e438f86eb5dcbdb5e3039"
+  },
+  "pdf_sha256": "103fe5de4a2ba3516fb4ae91b405bd9b061d41aa40dc6000d196fd5697cc3b7a"
+}
