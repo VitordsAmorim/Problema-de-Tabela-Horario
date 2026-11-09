@@ -1,57 +1,83 @@
 # Execução da campanha ALNS UFES por tempo
 
-- [ ] **Campanha a executar.** Avaliar a configuração já selecionada pelo irace,
-  `r03_c374`, com **180 segundos de busca por execução** nas **10 instâncias reais
-  da UFES**, usando **20 sementes por instância**. São **200 execuções** com os
-  parâmetros fixos. O único critério automático de parada é o tempo. O valor
-  **740** serve exclusivamente para calcular o resfriamento.
+- [ ] **Campanha a executar.** `ufes_20_sementes_180s_20261109`: configuração `r03_c374`
+  selecionada pelo irace, **180 segundos de busca por execução**, **10 instâncias reais da
+  UFES** e **20 sementes por instância** (20261201 a 20261220). São **200 execuções**, cerca de
+  10 horas só de busca (200 x 180 s), mais construção e avaliação. O único critério automático
+  de parada é o tempo; o valor **740** serve exclusivamente para calcular o resfriamento.
 
+- Motivo da campanha nova: em 09/11/2026 o `LabGrad2` passou de 30 para 40 lugares nas quatro
+  VIX novas (ver [CHANGELOG](CHANGELOG.md)). Existe uma única versão das instâncias, aprovada por
+  hash em `config/ufes/protocolo.toml`; as iniciais e campanhas anteriores usaram a versão de
+  30 lugares e não entram em comparações com a versão atual.
 - Máquina: BRISINGR, `.venv` da raiz, Python 3.11.9.
-- Configuração: `r03_c374`; construção com semente 42 e inicial salva por instância.
-- Sementes ALNS: `20261201` a `20261220`.
-- O horizonte de 740 controla somente o resfriamento. Atingir Tmin não encerra a busca.
-- Nova campanha: `ufes_20_sementes_180s`, protocolo versão 2.
-- Toy-UFES não integra essas 200 execuções. O script auxiliar `tmp/executar_toy_180s.py`
-  foi removido a pedido do autor; a Toy pode ser executada pela CLI geral.
+- Iniciais: conjunto novo `iniciais_ufes_20261109`, construtivo com semente 42, para as dez
+  instâncias (quatro de treino e seis de avaliação). A Toy-UFES não integra o lote.
 
-## Antes de preparar
+## Comandos (PowerShell)
 
-Os comandos preservados exigem revisão experimental limpa e commitada contendo
-as alterações do protocolo temporal. Não iniciar enquanto houver mudanças pendentes
-nos caminhos protegidos. Não alterar código ou dependências durante a campanha.
+Executar na ordem, numa janela dedicada, sem outras cargas pesadas na máquina. Não alterar
+código, dados ou dependências durante a campanha.
 
 ```powershell
+# 0. Pasta do projeto e ambiente
 Set-Location "C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario"
 $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
 
-# Somente conferência, sem executar buscas.
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --conferir
+# 1. Revisão limpa e commitada nos caminhos experimentais (saída vazia)
+git status --short -- timetable scripts tuning/irace config data/instances requirements-lock.txt pyproject.toml
 
-# Apenas após a revisão estar commitada; cria um novo plano, sem executar buscas.
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --preparar ufes_20_sementes_180s
+# 2. Testes das instâncias e do lote
+.\.venv\Scripts\python.exe -m pytest -q tests/ufes tests/experiments/test_lote_ufes.py
+if ($LASTEXITCODE -ne 0) { throw "Testes falharam" }
 
-# Inicia ou retoma exclusivamente o novo lote temporal.
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --executar ufes_20_sementes_180s
+# 3. Iniciais novas (construtivo, semente 42), preservadas
+$instancias = "ALG_20232","ALG_20241","VIX_20232","VIX_20241","ALG_20261","ALG_20262","VIX_20251","VIX_20252","VIX_20261","VIX_20262"
+$argsInstancias = $instancias | ForEach-Object { "--instancia"; "data/instances/ufes/$_.txt" }
+.\.venv\Scripts\python.exe -m timetable.cli --etapa construir --seed 42 --preservar iniciais_ufes_20261109 @argsInstancias
+if ($LASTEXITCODE -ne 0) { throw "Construção falhou" }
+$iniciais = "outputs/ufes/solucoes_construtivas/campanhas/iniciais_ufes_20261109/construtivos"
+
+# 4. Conferência somente leitura: lista as 10 instâncias com inicial factível e FO inicial
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --conferir --dir-iniciais $iniciais
+
+# 5. Congela o plano (sem busca) e executa; o mesmo --executar retoma após interrupção
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --preparar ufes_20_sementes_180s_20261109 --dir-iniciais $iniciais
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --executar ufes_20_sementes_180s_20261109
+
+# 6. Resumo (CSV/JSON) a qualquer momento, sem executar buscas
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --resumir ufes_20_sementes_180s_20261109
 ```
 
-Uma retomada pula somente execuções completas do mesmo plano temporal. Tentativas
-interrompidas são preservadas e refeitas desde a inicial, com a mesma semente e outro
-identificador. Atingir 180 s é conclusão normal; não exige atingir 740 ou 1480 iterações.
-O prazo é cooperativo: operações em andamento podem causar uma pequena ultrapassagem.
+Uma retomada pula somente execuções completas do mesmo plano. Tentativas interrompidas são
+preservadas e refeitas desde a inicial, com a mesma semente e outro identificador. Atingir
+180 s é conclusão normal. O prazo é cooperativo: operações em andamento podem causar uma
+pequena ultrapassagem.
 
-## Resultados existentes
+## Coluna Manual (grades publicadas pela UFES)
 
-A campanha `outputs/ufes/alns/campanhas/ufes_20_sementes_1480/` permanece preservada
-com seu orçamento por iterações e sua revisão original. Não alterar seu plano, seus
-manifestos ou registros para convertê-la ao regime temporal. Seus resultados não
-contam como execuções concluídas do novo lote de 180 s. Uma eventual retomada antiga
-exige o checkout da revisão declarada no plano antigo, conforme o guia de execução.
+Independente da campanha; pode rodar antes ou depois dela.
 
-O novo lote registra plano, sementes, parâmetros, revisão, ambiente, histórico da FO,
-tempo de cada melhoria e motivo de parada. As saídas incluem `execucoes.csv`,
-`eventos_fo.csv` e `resumo.json`/`resumo.csv`. O artigo precisa ser atualizado a partir
-dos resultados reais do protocolo correspondente; não é atualizado automaticamente.
+```powershell
+.\.venv\Scripts\python.exe outputs\ufes\referencia_ufes\calcular_fo_ufes.py
+git add outputs/ufes/referencia_ufes
+git commit -m "Recalcula a FO das grades UFES no ambiente Windows"
+```
+
+## Resultados anteriores
+
+`outputs/ufes/alns/campanhas/ufes_20_sementes_1480/` (por iterações) e
+`outputs/ufes/alns/campanhas/ufes_20_sementes_180s/` (parcial) usaram a versão das VIX com
+`LabGrad2` de 30 lugares. Permanecem como registro; não alterar seus planos, manifestos ou
+registros. Neste checkout a retomada delas é recusada por entrada alterada, e seus resultados
+não contam como execuções do lote atual. A leitura exige o checkout da revisão declarada no
+plano antigo, conforme o guia de execução.
+
+O lote registra plano, sementes, parâmetros, revisão, ambiente, histórico da FO, tempo de
+cada melhoria e motivo de parada. As saídas incluem `execucoes.csv`, `eventos_fo.csv` e
+`resumo.json`/`resumo.csv`. O artigo precisa ser atualizado a partir dos resultados reais;
+não é atualizado automaticamente.
 
 Referências: [experimentos](docs/EXPERIMENTOS.md) e
 [execução no Windows](docs/EXECUCAO_WINDOWS.md).

@@ -13,6 +13,50 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 09/11/2026: Capacidade do LabGrad2 corrigida para 40 nas VIX novas
+
+Professores da UFES confirmaram que o `LabGrad2` comporta 40 alunos, não 30. A correção vale
+para as quatro instâncias de teste de Vitória (VIX_20251, VIX_20252, VIX_20261 e VIX_20262),
+porque é o mesmo laboratório e o gerador usa uma constante única (`LABS` em
+`scripts/dados/gerar_instancia_cc_20262.py`, importada pelos demais geradores VIX). Motivo
+imediato: com 30 lugares, a grade publicada de 2026/1 não cabia no modelo na quarta 15h-17h
+(quatro aulas de laboratório com 40 alunos para três laboratórios com 40 lugares ou mais), o que
+tornava a solução manual infactível por um dado de capacidade, não pela grade.
+
+Alteração: uma linha em cada TXT (`LabGrad2 30` para `LabGrad2 40`), a constante do gerador, a
+capacidade esperada em `tests/ufes/test_pesos_unificados.py`, os hashes em
+`config/ufes/protocolo.toml` (reaprovação do autor) e os manifestos dos quatro pacotes. Com a
+constante nova, `assemble()` do gerador de 2026/2 reproduz o TXT corrigido, exceto o comentário
+do caminho dos pesos (`config/pesos_soft.toml` no TXT, `config/ufes/pesos_soft.toml` no gerador),
+divergência anterior a esta alteração e sem efeito na leitura.
+
+| Instância | sha256 anterior | sha256 novo |
+|---|---|---|
+| VIX_20251 | `f2c28e23d46c0e1679ca98c0149140a089b4495a648a015e49cd94861be33b4a` | `533e7ba8a01f05103fda9ef6ef68e950b59e90d7f0993d6e4384feb79a282523` |
+| VIX_20252 | `2f6903ed81cc7b326dbdc4d1c5987e4464bf06fb07be4f03e134fada36744893` | `b1d0dafa71bd73c650de45d9295f50b5a197f52f911ae2b2a5252ab0fd5ff56d` |
+| VIX_20261 | `6df4b7ae3949cce58d621013a625b07686bb6f4e73eade96219938f1e0ee6fdd` | `3664e3ad4bff37f02a6bdc0d8d58caf59d7698a1242c32a7bfa6b50cf7773229` |
+| VIX_20262 | `4843bf89c296aa1b58bfca86f48a340c3ed627c74b1c32901026be1222c9d1fa` | `0295c7bbd367f8bf1b2e37219b7aa688f377800e4ad0731001933483acdc178e` |
+
+Consequências: as campanhas ALNS `ufes_20_sementes_1480` e `ufes_20_sementes_180s` (ambas
+parciais), as iniciais `iniciais_brkga_20260922` e as campanhas BRKGA registram os hashes
+anteriores. Ler esses resultados exige o checkout histórico; retomá-los neste checkout falha por
+entrada alterada. Construtivo, iniciais e ALNS precisam rodar na versão nova antes de comparar com
+a solução manual. Treino (VIX_20232, VIX_20241, ALG) e pesos não mudam.
+
+## 09/11/2026: FO das grades institucionais UFES publicadas no portal
+
+A coluna Manual passa a avaliar a grade efetivamente ofertada (dia, horário e professor de
+`referencia_ufes.csv`) com salas reais quando possível, em vez da sala estável inventada por
+`construir_solucao_referencia`. Salas sempre no cadastro da instância, o mesmo universo do ALNS,
+inclusive para disciplinas de outros departamentos. Escolha por MILP lexicográfico (HiGHS):
+menos aulas incompatíveis, mais aulas no local publicado nas matrizes CC/EC, menor estabilidade
+de sala, menor capacidade. Nenhum código do avaliador foi alterado.
+
+Tudo fica em `outputs/ufes/referencia_ufes/` (script, soluções TXT, sala por aula com evidência,
+FO e manifesto). FO na versão de 09/11 das instâncias: 9895, 8170, 7645 e 6640, todas factíveis;
+as parcelas de tempo coincidem com a projeção anterior e só a estabilidade de sala muda
+(+20, 0, +10, +25).
+
 ## 03/11/2026 — Parada temporal de 180 segundos no ALNS UFES
 
 O autor definiu 180 segundos por execução como único critério automático para a CLI
@@ -116,6 +160,20 @@ não declara saturação, ótimo nem superioridade. Preserva a escolha congelada
 o estudo futuro por tempo. O gerador rastreia fontes e derivados por hash, confronta
 cada avaliação com o Rdata e explicita o viés retrospectivo das curvas de finalistas.
 
+## 06/10/2026 — Modelos, métodos e seleção de parâmetros na dissertação
+
+A dissertação separa modelos UFES e ITC, métodos de solução e metodologia
+experimental. A organização foi confrontada com a dissertação de Walace de Souza
+Rocha e a tese de Edmar Hell Kampke presentes no acervo. Cada combinação de ALNS ou
+BRKGA com UFES ou ITC tem seção própria, mantendo as regras dos modelos independentes.
+
+A explicação do irace distingue melhor FO de uma execução, adaptação reativa,
+corridas e seleção posterior. A releitura dos 960 registros canônicos confirmou
+`r03_c374`, com posto médio 7,35: média por instância das médias de postos entre
+sementes. O piloto ITC usa média de razões elite/base e permanece exploratório.
+Foram incluídos fórmulas, exemplos, parâmetros e limites de interpretação, sem
+alterar algoritmos, entradas, iniciais ou evidências das campanhas.
+
 ## 01/10/2026 — Diagnóstico e controle uniforme
 
 O autor confirmou a regra para a nova sintonia temporal: empate no menor posto médio
@@ -135,6 +193,11 @@ O artigo contempla somente ALNS UFES e ITC; BRKGA e MILP permanecem no projeto d
 dissertação. As tabelas separam resultados descritivos no treino de referências externas
 UD2. A consulta ao OptHub inclui comp05=283 e comp12=289, com soluções e hashes identificados;
 limites históricos e recursos heterogêneos não sustentam superioridade temporal.
+
+Por orientação do autor, a seção 3 se chama **Modelagem do Problema** e apresenta
+ITC-2007 UD2 antes das diferenças UFES, usando a organização dos artigos SBPO do acervo.
+A redução para 15 páginas concentra-se após a revisão da literatura, preservando a
+redação inicial. Essa ordem de exposição não declara que a implementação nasceu no benchmark.
 
 A comparação principal usará sintonia temporal própria de ALNS e BRKGA na VIXNBK235659.
 Sem acesso remoto, executores são preparados e testes de correção ocorrem em brisingr;

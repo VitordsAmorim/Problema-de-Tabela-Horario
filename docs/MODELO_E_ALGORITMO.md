@@ -183,29 +183,14 @@ por iterações e os protocolos congelados de sintonia permanecem independentes 
 
 ## Texto acadêmico
 
-Descrever o que está implementado, distinguindo pontuação $F$, FO e admissibilidade. O
-capítulo de proposta está em
-[ch3-proposta.tex](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch3-proposta.tex).
-A formulação indexada ainda precisa ser consolidada no texto; o MILP do
-[CPLEX UFES](BRKGA_E_CPLEX.md#cplex-ufes) serve de base. Avaliar com construção fixa
-mede a busca condicionada àquela inicial.
+O [artigo SBPO](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex)
+apresenta o ITC-2007 UD2 em **Modelagem do Problema**, seguido das adaptações UFES.
+FO, pontuação transitória $F$ e admissibilidade são conceitos separados. O Algoritmo 1
+resume o ALNS comum, rejeita outras violações rígidas e protege a incumbente por $\chi$;
+não especifica callbacks, tolerâncias nem a sequência completa do RNG.
 
-Divergências entre o pseudocódigo do artigo (`Artigo_SBPO2026_LaTeX/tabela_horario.tex`,
-Algoritmo 2) e a implementação, ainda não corrigidas no texto:
-
-1. **Incumbente.** O pseudocódigo atualiza a melhor por $f(s')<f^*$, com $f$ incluindo a
-   penalidade de faltantes; uma parcial poderia substituir uma completa. O código usa a
-   chave lexicográfica $\chi$ (factibilidade, faltantes, FO). Usar $\chi$ no pseudocódigo.
-2. **Hard.** O código rejeita candidata com conflito hard antes da decisão do SA; o
-   pseudocódigo não mostra isso. Incluir, mantendo a pontuação registrada para os dois
-   operadores mesmo quando a candidata é rejeitada.
-3. **Notação.** $D$ (dias e destrutivos), $R$ (salas e reparos), $A$ (aulas e aulas
-   removidas), $f$ e $F$, $\gamma$ e $\beta$ estão reutilizados. Usar símbolos distintos.
-4. **Sorteio.** O código sorteia $u$ só no ramo em que a aceitação é necessária; sortear em
-   toda iteração muda a trajetória. Pôr o sorteio no ramo ou declarar que o pseudocódigo
-   não especifica o consumo do RNG.
-5. **Texto ao redor.** O parágrafo que diz que o pseudocódigo "omite apenas detalhes de
-   instrumentação" deixou de ser verdadeiro.
-
-Ajustar apenas o artigo; os arquivos de referência em `Artigo_Dissertacao/pseudocodigos/`
-não devem ser alterados.
+A sintonia UFES a 740 iterações é descritiva no treino; o piloto ITC não é avaliação
+competitiva. Construção fixa mede a busca condicionada à inicial. O
+[capítulo de métodos da dissertação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/metodos.tex)
+e os pseudocódigos em `Artigo_Dissertacao/pseudocodigos/` são materiais distintos;
+os pseudocódigos de referência permanecem preservados.

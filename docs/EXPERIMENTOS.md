@@ -7,8 +7,9 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 `config/ufes/experimento.toml`,
 `tuning/irace/scenarios/alns_reativo_740_4inst/` e, no ITC, `config/itc2007/cb_ctt/protocolo.toml`.
 
-O artigo contempla ALNS UFES e ITC, incluindo controle uniforme e referências externas
-de qualidade. Os fluxos BRKGA e MILP deste guia pertencem ao projeto da dissertação.
+O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e resultados
+separados, controle uniforme e referências externas de qualidade. Os fluxos BRKGA e MILP
+deste guia pertencem ao projeto da dissertação.
 
 ## Roteiro para novas rodadas ALNS
 
@@ -329,9 +330,11 @@ O protocolo temporal é versão 2 e registra `criterio_parada="tempo"`,
 iterações de planos versão 1 permanecem no protocolo e na revisão originais,
 sem conversão de contagens ou reaproveitamento como conclusões temporais.
 
-O conjunto de treino usa as iniciais de produção. As seis demais usam o conjunto
-salvo `outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/`;
-o nome desse conjunto não muda o método executado: todas as buscas são ALNS.
+Sem `--dir-iniciais`, o treino usa as iniciais de produção e as seis demais o conjunto
+`outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/`. Esses
+conjuntos são anteriores à revisão de 09/11/2026 das VIX (`LabGrad2` com 40 lugares), e o
+carregador recusa as quatro VIX novas. O lote atual usa o conjunto `iniciais_ufes_20261109`
+via `--dir-iniciais` ([roteiro](../RETOMADA_CAMPANHA_UFES.md)); todas as buscas são ALNS.
 O carregador exige manifesto, hashes, modelo, pesos, semente de construção 42 e
 factibilidade completa. `--dir-iniciais CAMINHO` permite indicar outro conjunto
 explícito que contenha todas as instâncias, sem reconstrução implícita.

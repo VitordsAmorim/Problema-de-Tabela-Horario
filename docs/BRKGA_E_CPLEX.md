@@ -13,6 +13,11 @@ Pastas, consulta e exportação seguem o [guia de armazenamento](../outputs/READ
 
 ## BRKGA
 
+O [notebook didático da Toy UFES](../notebooks/brkga_toy/brkga_toy_passo_a_passo.ipynb)
+permite executar codificação, decodificação e evolução por etapas, com prints e conferência
+contra o motor real. As instruções de kernel e a alternativa sem Jupyter estão no notebook;
+o exemplo prepara uma referência temporária de fixações, sem alterar iniciais preservadas.
+
 Motor clássico de uma população, sem busca local ou operadores ALNS.
 Decodificadores determinísticos próprios respeitam os modelos UFES/ITC;
 avaliadores, domínios e persistência são canônicos.
@@ -67,6 +72,32 @@ componentes e grade mínima por execução factível; `--perfil-saida diagnostic
 trajetória por geração e melhor cromossomo. Gerações e avaliações têm campos próprios, não
 são iterações ALNS. `scripts/experimentos/brkga_piloto.py` é piloto de integração (Toy e
 comp01/02, sementes 7/11/19), sem equivalência de tempo nem conclusão de superioridade.
+
+### Piloto UFES de uma ou duas chaves por aula
+
+O braço `compartilhada` usa a mesma chave para desempatar as aulas e escolher a alocação
+na RCL. O controle `duas_chaves` usa o decodificador padrão. O piloto usa exclusivamente
+as quatro instâncias de treino, sementes BRKGA de 1 a 30, referência de fixações com semente
+42 e parâmetros de população e RCL de `config/ufes/brkga.toml`. Executa os dois braços
+consecutivamente, alternando a ordem dentro de cada instância. O teto total padrão é 120 s
+por braço, incluindo preparação e população inicial. A coleta usa uma máquina sem outras
+buscas intensivas. Para a medição de tempo do projeto, usar VIXNBK235659.
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe scripts/experimentos/piloto_chaves_brkga.py --sanidade
+.\.venv\Scripts\python.exe scripts/experimentos/piloto_chaves_brkga.py --executar piloto_chaves_ufes
+```
+
+O primeiro comando de execução testa uma semente por instância com teto de 5 s. O segundo
+exige revisão commitada no escopo experimental. Repeti-lo na mesma máquina e revisão retoma
+as execuções pendentes em `outputs/ufes/brkga/campanhas/piloto_chaves_ufes/`. O arquivo
+`execucoes.csv` apresenta a melhor FO factível e o tempo até a primeira factível por semente.
+Sem sucesso até o teto, ambos ficam vazios. Em `resumo.csv`, a taxa usa todas as execuções
+concluídas, a mediana do tempo e as estatísticas da FO usam as execuções com sucesso, e
+`media_tempo_limitado_s` inclui as censuradas ao valor do teto. A coluna `fo_media_pareada`
+usa as mesmas sementes nos dois braços, restrita aos pares em que ambos obtiveram uma grade.
 
 ## CPLEX UFES
 

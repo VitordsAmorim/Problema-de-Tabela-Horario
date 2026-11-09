@@ -7,6 +7,7 @@ Chaves verificáveis em [tabela_horario.bib](../../Artigo_Dissertacao/Artigo_SBP
 |---|---|
 | Lima et al., ERI-ES 2024 | Antecedente COMP-UFES; explicitar diferenças da formulação vigente |
 | Kiefer, Hartl e Schnell, 2017 | ALNS CB-CTT; operadores, parâmetros e ablação |
+| Turkeš, Sörensen e Hvattum, 2021 | Benefício médio da adaptação no ALNS; motivação da ablação |
 | Ribeiro, Kampke e Mauri, SBPO 2025 | Organização do artigo e calibração; problema esportivo distinto |
 | Souza, TCC 2025 | Inspiração da seleção reativa; não executamos GRASP |
 | Ceschia, Di Gaspero e Schaerf, 2023 | Variantes e referências de benchmarks |
