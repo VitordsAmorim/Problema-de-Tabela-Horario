@@ -7,31 +7,35 @@ para outra disciplina. Além da ausência de conflitos, uma solução deve atend
 preferências de organização dos horários, expressas por penalidades ponderadas.
 
 Esta dissertação trata a formulação operacional representada nas instâncias da
-Universidade Federal do Espírito Santo (UFES) disponíveis no repositório do
-projeto. O estudo distingue os requisitos computacionais implementados da
-validação institucional dos dados. Capacidade, tipo de recurso, vínculos e
-turnos não são corrigidos por suposição durante um experimento.
+Universidade Federal do Espírito Santo (UFES) disponíveis no projeto e o
+benchmark ITC-2007 CB-CTT, variante UD2. São modelos distintos: capacidade é
+dura na UFES e suave no ITC; a UFES permite escolher professor por aula e o ITC
+fixa o docente por disciplina. O estudo distingue os requisitos computacionais
+implementados da validação institucional dos dados. Capacidade, tipo de recurso,
+vínculos e turnos não são corrigidos por suposição durante um experimento.
 
 \section{Objetivo e escopo}
 O objetivo geral é implementar e avaliar um método de Busca em Vizinhança Ampla
 Adaptativa (ALNS) com seleção reativa de operadores para melhorar uma grade
 inicial, preservando uma incumbente factível e a reprodutibilidade das execuções.
-São objetivos específicos: representar as aulas e suas restrições; construir e
-persistir uma solução inicial; avaliar as seis penalidades da formulação;
-aplicar destruição e reparo com aceitação probabilística; e medir a melhoria
-por componente, sob sementes e orçamentos explicitamente registrados.
+São objetivos específicos: explicitar os dois modelos e seus avaliadores;
+construir e persistir iniciais factíveis; implementar destruição e reparo com
+aceitação probabilística; desenvolver decodificadores BRKGA próprios para cada
+problema; configurar os métodos com protocolos de treino e seleção; e medir
+qualidade, factibilidade e variabilidade sob orçamentos registrados.
 
 O método proposto é o ALNS reativo. BRKGA fornece uma comparação heurística;
-uma formulação MILP, resolvida por CPLEX ou HiGHS, fornece limites e soluções
+uma formulação MILP UFES, resolvida por CPLEX, HiGHS ou GLPK, fornece limites e soluções
 de referência. O ITC-2007 é tratado como problema independente, com suas regras
 e partições próprias. A ablação da seleção reativa e a avaliação final
 independente ainda precisam ser realizadas.
 
 \section{Método de desenvolvimento e avaliação}
 A implementação utiliza Python e separa leitura e validação, expansão de aulas,
-geração de domínios, construção, busca, avaliação e persistência. Uma etapa
-independente compara quatro construtivos e salva a melhor solução; as rodadas
-do ALNS reutilizam essa grade após revalidação. Dessa forma, a variação das
+geração de domínios, construção, busca, avaliação e persistência. Na UFES, uma etapa
+independente compara quatro construtivos e salva a melhor solução; o ITC usa
+seu construtivo próprio. As rodadas do ALNS reutilizam a inicial correspondente
+após revalidação. Dessa forma, a variação das
 sementes da busca não altera a inicial dentro de uma comparação pareada.
 
 A confiabilidade é examinada por testes pequenos de restrições, rejeição de
@@ -46,6 +50,18 @@ declaração de ausência de influência das verificações anteriores nas escol
 
 \section{Organização}
 O Capítulo~\ref{sec-literatura} apresenta os conceitos que fundamentam o método.
-O Capítulo~\ref{sec-proposta} descreve a formulação e a implementação efetiva.
-O Capítulo~\ref{sec-avaliacao} apresenta protocolo, evidências e limitações.
+O Capítulo~\ref{sec-modelos} descreve separadamente os modelos UFES e ITC,
+suas restrições duras e suaves, pesos e diferenças. O
+Capítulo~\ref{sec-proposta} apresenta os mecanismos de solução e as quatro
+variantes: ALNS UFES, ALNS ITC, BRKGA UFES e BRKGA ITC.
+O Capítulo~\ref{sec-avaliacao} reúne metodologia experimental, configuração
+automática por irace, critérios de escolha e evidências disponíveis.
 O Capítulo~\ref{sec-conclusoes} discute os resultados e o desenvolvimento futuro.
+
+A separação entre definição do problema, método e experimentos acompanha a
+organização encontrada nos trabalhos de \citeonline{rocha:13} e
+\citeonline{kampke:20}. Na dissertação de Rocha, o problema é apresentado no
+Capítulo 3, o GRASP no Capítulo 4 e a escolha de parâmetros na Seção 5.3 dos
+experimentos. Na tese de Kampke, a descrição do problema, a metodologia e os
+experimentos ocupam capítulos próprios. Aqui, essa separação permite comparar
+algoritmos sem confundir diferenças de implementação com diferenças do modelo.

@@ -1,0 +1,282 @@
+\chapter{Modelos de tabela-horário}
+\label{sec-modelos}
+
+O problema define quais grades são permitidas e como se mede sua qualidade;
+o algoritmo define como procurar essas grades. Essa distinção permite aplicar
+ALNS e BRKGA à mesma formulação sem alterar o significado do resultado.
+Neste trabalho há dois problemas independentes: a formulação UFES e o
+\textit{Curriculum-Based Course Timetabling} (CB-CTT), Track~3 do ITC-2007,
+variante UD2. As restrições e os pesos de um não são transferidos ao outro.
+
+\section{Notação e interpretação da solução}
+Sejam $C$ o conjunto de disciplinas, $D$ os dias, $H$ os horários de cada dia,
+$R$ os recursos físicos, $P$ os professores e $Q$ os currículos. Um período
+é o par $(d,h)\in D\times H$. Cada disciplina $c$ exige $n_c$ aulas semanais,
+que formam o conjunto $A_c$; $A=\bigcup_c A_c$ e $N=|A|$.
+Uma aula é um encontro atômico de duração de um período. O termo
+\texttt{Curso}, empregado em partes do código, designa uma disciplina.
+
+Uma solução $s$ associa alocações às aulas. Na UFES, uma alocação é
+$(a,d,h,r,p)$; no ITC, é $(a,d,h,r)$, pois o professor já é dado pela
+disciplina. Para descrever as restrições, pode-se usar a variável indicadora
+$x_{adhrp}\in\{0,1\}$ na UFES e $x_{adhr}\in\{0,1\}$ no ITC.
+Essa notação descreve o modelo, sem exigir que as metaheurísticas armazenem
+um vetor binário: elas mantêm as alocações e índices de ocupação.
+
+Restrições \textit{hard}, ou duras, delimitam a factibilidade. Restrições
+\textit{soft}, ou suaves, geram penalidades em uma solução permitida.
+Uma FO pequena não compensa uma violação dura. Uma grade parcial pode ter
+FO baixa apenas porque ainda não alocou todas as aulas; por isso, faltantes,
+outras violações e FO são registrados separadamente.
+
+\section{Modelo UFES}
+\label{sec:modelo-ufes}
+\subsection{Dados, vínculos e decisões}
+O leitor transforma as entradas em disciplinas, professores, recursos,
+currículos, turnos, indisponibilidades e fixações. Uma disciplina com $n_c$
+encontros é expandida em identificadores $c\#1,\ldots,c\#n_c$.
+Os recursos incluem salas e laboratórios, com tipo e capacidade explícitos.
+Os professores associados a uma disciplina são alternativas elegíveis:
+escolhe-se um professor por aula. Não há docência conjunta nem uma exigência
+implícita de manter o mesmo professor em todos os encontros da disciplina.
+
+Um currículo pode conter vínculos obrigatórios ou optativos. Ambos geram
+conflitos de simultaneidade. Para uma disciplina obrigatória em algum
+currículo, os horários permitidos pertencem à \emph{união} dos turnos dos
+vínculos obrigatórios. Assim, dois vínculos obrigatórios, um matutino e um
+noturno, permitem horários de qualquer um desses turnos; não se exige sua
+interseção. A preferência de turno das optativas tem outra semântica,
+descrita na função objetivo.
+
+As indisponibilidades da entrada são de disciplina. Não se inventam
+indisponibilidades individuais de professor ou sala. O campo
+\texttt{min\_dias\_trabalho} é metadado na UFES: ele não impõe restrição
+dura nem produz penalidade suave. Os pesos efetivos são os seis valores
+explícitos de \path{config/ufes/pesos_soft.toml}; pesos presentes nos arquivos
+TXT/CTT são registros da entrada, sem substituir essa configuração.
+
+\subsection{Restrições duras}
+\label{sec:hard-ufes}
+Uma solução UFES factível satisfaz simultaneamente as seguintes condições:
+\begin{enumerate}[label=U\arabic*.,leftmargin=*]
+\item \textbf{Completude e unicidade.} Cada aula de $A$ é alocada exatamente
+uma vez. Essa condição é representada por
+\[
+\sum_{d,h,r,p}x_{adhrp}=1\qquad\text{para todo }a\in A.
+\]
+Não são admitidas aulas desconhecidas, duplicadas ou omitidas.
+\item \textbf{Domínio temporal.} Dia e horário pertencem ao horizonte.
+O período não pode estar indisponível para a disciplina.
+\item \textbf{Professor elegível.} O professor escolhido pertence à lista
+de alternativas cadastradas para a disciplina da aula.
+\item \textbf{Recurso admissível.} O recurso existe, possui o tipo exigido
+e capacidade suficiente para a quantidade de alunos. Uma sala pequena é
+proibida, mesmo que seu uso melhorasse a FO.
+\item \textbf{Exclusão de simultaneidade.} No mesmo período, duas aulas não
+podem compartilhar recurso, professor, disciplina ou currículo. O conflito
+curricular inclui os vínculos optativos. Por exemplo,
+$\sum_{a,p}x_{adhrp}\leq1$ limita a ocupação de cada recurso $r$ em $(d,h)$;
+restrições análogas limitam professor, disciplina e currículo.
+\item \textbf{Turnos obrigatórios.} Quando houver vínculo obrigatório,
+o horário pertence à união dos turnos desses vínculos.
+\item \textbf{Fixações.} A aula fixa mantém o período determinado e o
+professor da solução de referência validada. Uma sala explicitamente fixada
+também é obrigatória. Se a fixação não especificar sala, apenas o recurso
+admissível pode mudar; período e professor continuam preservados.
+\end{enumerate}
+
+A referência das fixações é parte da definição da execução. O ALNS a obtém
+da inicial salva; o BRKGA exige uma referência explícita quando existem
+fixações. Ela não constitui uma população genética. A associação entre
+fixações e aulas atômicas segue a ordem das fixações de cada disciplina.
+
+\subsection{Restrições suaves e pesos}
+\label{sec:soft-ufes}
+A FO UFES é uma soma ponderada das seis penalidades da
+Tabela~\ref{tab:pesos-ufes}. Os pesos expressam a importância relativa dentro
+deste modelo. Eles não são os parâmetros ajustados pelo irace.
+
+\begin{table}[htbp]
+\centering
+\caption{Componentes e pesos da função objetivo UFES.}
+\label{tab:pesos-ufes}
+\begin{tabularx}{\textwidth}{lXr}
+\hline
+Símbolo & Unidade de penalidade & Peso \\ \hline
+$E_s$ & Recurso distinto adicional por disciplina & 5 \\
+$E_h$ & Aula fora do horário modal da disciplina & 5 \\
+$J$ & Período vazio interno no dia do professor & 50 \\
+$K$ & Aula isolada por currículo e dia & 100 \\
+$O$ & Ocorrência de optativa fora do turno do vínculo & 100 \\
+$S$ & Evento de sobrecarga de professor & 1.000 \\ \hline
+\end{tabularx}
+\fonte{Configuração de pesos e avaliador canônico UFES do projeto.}
+\end{table}
+
+Se $R_c(s)$ é o conjunto de recursos usados por $c$, a estabilidade de sala é
+\begin{equation}
+E_s(s)=\sum_{c\in C}\max\{|R_c(s)|-1,0\}.
+\end{equation}
+Não se conta o número de mudanças consecutivas: três aulas em duas salas
+geram uma unidade, independentemente da ordem das salas.
+Para estabilidade de horário, seja $n_{ch}(s)$ a quantidade de aulas de $c$
+no índice $h$, considerando todos os dias. Em uma solução completa,
+\begin{equation}
+E_h(s)=\sum_{c\in C}\left(n_c-\max_{h\in H}n_{ch}(s)\right).
+\end{equation}
+Três encontros nos horários 1, 1 e 3 geram uma unidade. A preferência é
+pelo mesmo índice de horário ao longo da semana, sem fixar previamente qual.
+
+Para cada professor $p$ e dia $d$, sejam $h_1<\cdots<h_m$ os índices ocupados.
+A penalidade de janelas é
+\begin{equation}
+J(s)=\sum_{p\in P}\sum_{d\in D}\sum_{j=1}^{m-1}(h_{j+1}-h_j-1),
+\end{equation}
+com soma interna zero quando houver até uma aula. Aulas nos índices 1 e 4
+deixam dois períodos vagos, com custo 100. Contam-se vazios entre turnos,
+sem isenção implícita de almoço; não se contam os períodos anteriores à
+primeira aula ou posteriores à última. A unidade é período, não minuto.
+
+Se $z_{qdh}$ indica ocupação do currículo $q$ no período $(d,h)$, a compactação
+conta cada ocorrência ocupada sem vizinho imediato no mesmo dia:
+\begin{equation}
+K(s)=\sum_{q,d,h}z_{qdh}(1-z_{qd,h-1})(1-z_{qd,h+1}),
+\end{equation}
+usando zero para posições fora do dia. Uma aula ligada a mais de um currículo
+pode contribuir em cada um deles. Vínculos obrigatórios e optativos participam.
+
+A penalidade $O(s)$ conta uma ocorrência por aula e por vínculo optativo
+quando o horário está fora dos turnos desse vínculo. Aplica-se somente às
+disciplinas sem vínculo obrigatório em qualquer currículo. Portanto, não se
+penaliza como optativa fora do turno uma disciplina que é obrigatória em outro
+currículo: nesse caso, vale a regra dura dos turnos obrigatórios.
+
+Se $M_{pd}$ e $N_{pd}$ indicam que o professor tem ao menos uma aula matutina
+e noturna no dia, respectivamente, a sobrecarga é
+\begin{equation}
+S(s)=\sum_{p,d}M_{pd}N_{pd}
+ +\sum_p\sum_{d=1}^{|D|-1}N_{pd}M_{p,d+1}.
+\end{equation}
+Cada evento vale uma unidade, independentemente da quantidade de aulas do
+turno. Os dois padrões são cumulativos e a semana não é circular.
+Os nomes dos turnos identificam manhã e noite, aceitando as abreviações
+cadastradas e normalização de caixa e acentos. O vespertino não é noturno;
+os extremos do horizonte não determinam a natureza de um turno.
+
+A expressão final é
+\begin{equation}
+\label{eq:fo-ufes}
+FO_U(s)=5E_s+5E_h+50J+100K+100O+1000S.
+\end{equation}
+Por exemplo, o vetor ilustrativo de penalidades $(1,2,3,1,0,1)$ resulta
+em $5+10+150+100+0+1000=1265$. Esse cálculo serve para interpretar unidades
+e pesos; não é resultado de uma execução experimental.
+
+\section{Modelo ITC-2007 CB-CTT/UD2}
+\label{sec:modelo-itc}
+\subsection{Dados e decisões}
+O benchmark define disciplinas com professor único, número de aulas,
+quantidade de alunos e mínimo de dias de trabalho, além de salas, currículos
+e períodos indisponíveis por disciplina \cite{itc:modelo,itc:avaliacao}.
+As aulas de uma disciplina compartilham seu professor, sem escolha de docente
+durante a busca. As salas diferem por capacidade, sem classificação UFES de
+sala/laboratório. Currículos representam conjuntos de disciplinas em conflito.
+
+O leitor ITC e os objetos de solução são próprios. Uma linha de saída oficial
+contém disciplina, sala, dia e período; as ocorrências de uma disciplina
+representam suas aulas. Identificadores internos distinguem os encontros na
+construção e no cromossomo, sem acrescentar campos ao formato oficial.
+
+\subsection{Restrições duras}
+\begin{enumerate}[label=I\arabic*.,leftmargin=*]
+\item \textbf{Aulas.} Todos os encontros de cada disciplina devem ser
+alocados, em períodos distintos.
+\item \textbf{Ocupação de sala.} Uma sala recebe no máximo uma aula por período.
+\item \textbf{Conflitos.} Disciplinas com o mesmo professor ou pertencentes
+ao mesmo currículo não podem ter aulas simultâneas. Um par que compartilha
+professor e currículo constitui um conflito, sem duplicação desse par.
+\item \textbf{Disponibilidades.} Nenhuma aula ocupa um período declarado
+indisponível para a disciplina.
+\end{enumerate}
+Além desses quatro grupos oficiais, a implementação rejeita referências
+inexistentes e coordenadas fora do horizonte. São erros estruturais de solução,
+não novas preferências com pesos. Na contagem de ocupação, $k$ aulas em uma
+sala e período produzem $\max(k-1,0)$ violações. A verificação de correção
+compara as quatro parcelas duras e as quatro suaves com o validador oficial.
+
+\subsection{Restrições suaves e pesos oficiais}
+Na variante UD2, as quatro penalidades são calculadas como segue:
+\begin{enumerate}
+\item \textbf{Capacidade de sala ($RC$).} Soma, por aula, do excesso de alunos
+sobre a capacidade: $RC(s)=\sum_{a\in A}\max\{alunos_{c(a)}-cap_{r(a)},0\}$.
+Uma aula de 40 alunos em sala de 30 lugares é permitida e custa 10 unidades.
+\item \textbf{Mínimo de dias ($MWD$).} Se $m_c$ é o mínimo solicitado e
+$D_c(s)$ o conjunto de dias utilizados, então
+$MWD(s)=\sum_c\max\{m_c-|D_c(s)|,0\}$.
+Exigir três dias e usar dois produz uma unidade, com custo ponderado 5.
+\item \textbf{Compactação curricular ($CC$).} Conta aulas isoladas em cada
+currículo e dia, sem aula imediatamente anterior ou posterior. Uma aula
+isolada em dois currículos produz duas unidades. Não há adjacência entre dias.
+\item \textbf{Estabilidade de sala ($RS$).} Soma de
+$\max\{|R_c(s)|-1,0\}$ por disciplina. Usar três salas produz duas unidades.
+\end{enumerate}
+
+\begin{equation}
+\label{eq:fo-itc}
+FO_I(s)=RC(s)+5MWD(s)+2CC(s)+RS(s).
+\end{equation}
+Os pesos $1/5/2/1$ são fixos do benchmark. A penalidade interna por aulas
+faltantes, quando utilizada na busca, não integra essa FO oficial.
+O vetor ilustrativo $(RC,MWD,CC,RS)=(10,1,2,1)$ resulta em FO 20.
+Não há penalidade ITC para janelas ou sobrecarga de professor, turno de optativa
+ou estabilidade do índice de horário.
+
+\section{Diferenças e consequências para os algoritmos}
+\label{sec:comparacao-modelos}
+\begin{table}[htbp]
+\centering\small
+\caption{Diferenças entre as formulações implementadas.}
+\label{tab:comparacao-modelos}
+\begin{tabularx}{\textwidth}{p{3.1cm}XX}
+\hline
+Característica & UFES & ITC-2007 UD2 \\ \hline
+Professor & Escolhido entre elegíveis por aula & Dado pela disciplina \\
+Capacidade & Restrição dura & Suave, peso 1 por aluno excedente \\
+Tipo de recurso & Sala/laboratório, restrição dura & Sem essa distinção \\
+Mínimo de dias & Metadado sem penalidade & Suave, peso 5 por dia faltante \\
+Turnos & União obrigatória dura; optativas com regra suave & Ausentes \\
+Fixações & Período, professor e eventual sala & Ausentes no benchmark \\
+Compactação & Peso 100 & Peso 2 \\
+Estabilidade de sala & Peso 5 & Peso 1 \\
+Horário, janelas e sobrecarga & Pesos 5, 50 e 1.000 & Ausentes \\
+FO & Seis componentes configurados & Quatro componentes oficiais \\ \hline
+\end{tabularx}
+\fonte{Modelos e avaliadores canônicos do projeto.}
+\end{table}
+
+A diferença de capacidade muda o espaço de busca: o decodificador UFES
+elimina uma sala pequena do domínio, enquanto o ITC pode escolhê-la e pagar
+o excesso. A diferença de professor muda as decisões: na UFES, mudar docente
+pode liberar um horário; no ITC, isso alteraria a entrada e não é permitido.
+Assim, reutilizar o motor de uma metaheurística não significa reutilizar
+domínios, operadores de movimento ou função objetivo.
+
+Não se compara numericamente uma FO UFES com uma FO ITC. Mesmo as parcelas
+de nome semelhante têm escalas distintas. Uma FO zero significa ausência
+das penalidades do respectivo modelo em uma solução factível; não certifica
+preferências institucionais que não foram modeladas.
+
+\section{Validação e rastreabilidade do modelo}
+Os leitores validam referências, duplicações, capacidades, horizonte e demais
+campos obrigatórios. Entradas são preservadas em seus bytes; dados ambíguos não
+são corrigidos por inferência. Uma entrada válida pode ainda descrever uma
+instância inviável. Inversamente, a falha de uma heurística em completar a
+grade não demonstra inviabilidade matemática.
+
+No código, a formulação UFES reside em \path{timetable/problems/ufes/},
+e a ITC em \path{timetable/problems/itc2007/cb_ctt/}. A certificação final
+reconstrói os conflitos a partir das alocações, sem confiar apenas nos índices
+incrementais da busca. Instância, pesos, referência de fixações e inicial são
+identificados por hashes. Essa identificação é necessária para que uma
+mudança de resultado possa ser atribuída ao algoritmo ou à configuração,
+sem confundi-la com uma mudança de problema.

@@ -3,11 +3,21 @@
 A implementação oferece um fluxo verificável entre entrada, construção salva,
 ALNS reativo e solução final certificada. Testes de restrições, avaliação
 incremental e trajetória distinguem melhoria da FO de factibilidade.
-BRKGA e MILP fornecem métodos de comparação; o ITC mantém um modelo independente.
+O BRKGA fornece comparação heurística, com decodificadores determinísticos
+próprios para UFES e ITC; o MILP UFES fornece referência exata. A separação
+dos dois modelos explicita diferenças de factibilidade e de função objetivo,
+inclusive capacidade, professor, turnos e mínimo de dias.
 
 A sintonia UFES utiliza quatro instâncias de treino. As três rodadas registradas
 totalizam 29.984 avaliações, sem avisos de orçamento. Isso não constitui
 avaliação final nem demonstra generalização ou vantagem da seleção reativa.
+
+A reavaliação balanceada de 16 configurações, quatro instâncias e 15 sementes
+selecionou \texttt{r03\_c374}, com posto médio 7,35. A escolha é a média entre
+instâncias das médias de postos entre sementes, e não uma média bruta de FO.
+O perfil ITC disponível provém de piloto exploratório e foi escolhido por
+média de razões pareadas elite/base, com alcance distinto. Essa distinção
+evita atribuir a resultados de seleção a força de uma avaliação independente.
 
 As seis instâncias reservadas têm aprovação por hash e auditoria de uso declarada
 pelo autor. A configuração de 740 iterações está congelada; a comparação principal

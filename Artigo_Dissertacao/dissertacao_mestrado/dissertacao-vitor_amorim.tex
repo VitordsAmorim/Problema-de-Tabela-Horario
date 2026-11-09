@@ -153,7 +153,8 @@
 	citecolor=blue,					% Cor dos links na bibliografia.
 	filecolor=magenta,				% Cor dos links de arquivo.
 	urlcolor=blue,					% Cor das URLs.
-	bookmarksdepth=4
+	bookmarksdepth=4,
+	hypertexnames=false
 }
 \makeatother
 
@@ -249,35 +250,45 @@
 
 \setlength{\absparsep}{18pt}
 \begin{resumo}
-Esta dissertação apresenta uma implementação de ALNS com seleção reativa para
-tabela-horário universitária na UFES. O método reutiliza uma solução salva pela
-comparação de quatro construtivos e minimiza seis penalidades, preservando uma
-incumbente factível mesmo quando explora estados parciais. A leitura valida as
-entradas, a verificação final independe dos índices da busca e o custo incremental
-de inserção é confrontado com o avaliador completo. O estudo considera quatro
-instâncias reais no treino, com sementes, revisão Git e dependências
-identificadas. A seleção por iterações está concluída; sintonia temporal,
-avaliação independente e ablação ainda são necessárias. Não se reivindica ótimo,
-validação institucional dos dados ou superioridade de cada operador isolado.
+Esta dissertação apresenta ALNS com seleção reativa para tabela-horário
+universitária e utiliza BRKGA clássico como comparação heurística. São tratados
+separadamente o modelo UFES, com seis penalidades e escolha de professor por aula,
+e o ITC-2007 CB-CTT/UD2, com quatro penalidades oficiais e professor definido pela
+disciplina. As implementações preservam domínios e avaliadores próprios. O ALNS
+parte de uma inicial salva e mantém a melhor solução factível durante a exploração
+de estados parciais. O BRKGA utiliza dois genes por aula e decodificação
+determinística. A configuração automática UFES por irace foi seguida de 960
+reavaliações em quatro instâncias e 15 sementes. A configuração selecionada
+obteve o menor posto médio, 7,35, no orçamento de 740 iterações. O perfil ITC
+disponível provém de piloto exploratório com critério distinto, baseado em razões
+pareadas de FO. Sementes, hashes, código e avaliação canônica sustentam a
+rastreabilidade. Sintonia temporal, comparação independente e ablação ainda são
+necessárias; os resultados de seleção não demonstram superioridade estatística
+nem generalização para os conjuntos reservados.
 
-\textbf{Palavras-chave}: tabela-horário universitária. ALNS. seleção reativa.
-reprodutibilidade.
+\textbf{Palavras-chave}: tabela-horário universitária. ALNS. BRKGA. irace.
+seleção reativa.
 \end{resumo}
 
 \begin{resumo}[Abstract]
 \begin{otherlanguage*}{english}
-This dissertation presents a reactive ALNS implementation for university course
-timetabling at UFES. The method reuses a saved solution selected from four
-constructive heuristics and minimizes six soft penalties while preserving a
-feasible incumbent during exploration of partial schedules. Input validation and
-independent final checking support the experimental workflow. Incremental insertion
-costs are compared with full evaluation. Tuning uses four real instances with
-recorded seeds, Git revision and dependencies. Selection by iteration budget is complete;
-time-based tuning, independent evaluation and ablation remain necessary.
-These records do not establish optimality, institutional
-data validity or the individual contribution of each operator.
+This dissertation presents reactive ALNS for university course timetabling,
+using classical BRKGA as a heuristic comparison. Two independent models are
+considered: UFES, with six soft penalties and teacher assignment per lecture,
+and ITC-2007 CB-CTT/UD2, with four official penalties and a fixed teacher per course.
+Their implementations retain separate domains and evaluators. ALNS starts from
+a saved initial solution and preserves the best feasible schedule while exploring
+partial states. BRKGA uses two keys per lecture and deterministic decoding.
+UFES automatic configuration with irace was followed by 960 evaluations across
+four instances and 15 seeds. The selected configuration achieved the lowest mean
+rank, 7.35, under a budget of 740 iterations. The available ITC profile comes from
+an exploratory pilot using a different criterion based on paired objective ratios.
+Seeds, hashes, source code and canonical evaluation support traceability.
+Time-based tuning, independent comparison and ablation remain necessary;
+selection results do not establish statistical superiority or generalization
+to the reserved sets.
 
-\textbf{Keywords}: university timetabling. ALNS. reactive selection. reproducibility.
+\textbf{Keywords}: university timetabling. ALNS. BRKGA. irace. reactive selection.
 \end{otherlanguage*}
 \end{resumo}
 
@@ -291,8 +302,15 @@ data validity or the individual contribution of each operator.
 
 \begin{siglas}
   \item[ALNS] Adaptive Large Neighborhood Search
+  \item[BRKGA] Biased Random-Key Genetic Algorithm
+  \item[CB-CTT] Curriculum-Based Course Timetabling
   \item[FO] Função objetivo
+  \item[GRASP] Greedy Randomized Adaptive Search Procedure
+  \item[ITC] International Timetabling Competition
+  \item[LCV] Least Constraining Value
+  \item[MILP] Mixed-Integer Linear Programming
   \item[MRV] Minimum Remaining Values
+  \item[RCL] Restricted Candidate List
   \item[UFES] Universidade Federal do Espírito Santo
 \end{siglas}
 
@@ -304,7 +322,8 @@ data validity or the individual contribution of each operator.
 
 \include{capitulos/ch1-introducao}
 \include{capitulos/ch2-literatura}
-\include{capitulos/ch3-proposta}
+\include{capitulos/modelos}
+\include{capitulos/metodos}
 \include{capitulos/ch4-avaliacao}
 \include{capitulos/ch5-conclusoes}
 

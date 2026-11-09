@@ -1,4 +1,5 @@
-\chapter{Avaliação do Trabalho}
+\chapter[Metodologia experimental e seleção de parâmetros]
+{Metodologia experimental\\e seleção de parâmetros}
 \label{sec-avaliacao}
 
 O protocolo usa fontes, pesos, iniciais e revisão Git identificados por hash.
@@ -11,6 +12,32 @@ o horizonte de 740 é um estudo de desenvolvimento. O piloto de treino compara
 ruído e penalidade sem fixá-los e amplia o orçamento para 1480, separando
 cronograma térmico conservado de resfriamento recalculado. Vazão, segmento reativo
 e população devem ser calibrados na VIXNBK235659, sem outras cargas intensivas.
+\section{Partições, orçamento e unidade experimental}
+O treino UFES contém ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241.
+As seis reservadas são ALG\_20261, ALG\_20262, VIX\_20251, VIX\_20252,
+VIX\_20261 e VIX\_20262. A Toy é controle funcional e exemplo didático,
+sem substituir a avaliação em instâncias reais.
+
+No ITC, comp01--comp07 compõem o treino, comp08--comp14 a validação e
+comp15--comp21 o conjunto final. A validação participa da escolha de
+configuração; sua qualidade não é uma estimativa independente após essa escolha.
+Testar a correção dos avaliadores nas 21 instâncias não autoriza utilizá-las
+para selecionar parâmetros ou orçamento.
+
+Uma repetição é identificada pelo problema, instância, método, configuração,
+inicial e semente de busca. Comparações pareadas preservam a mesma inicial e
+o mesmo conjunto de sementes por instância. Resultados registram média, desvio
+amostral, mediana, melhor e pior FO, factibilidade e orçamento executado.
+O menor valor entre sementes mede a melhor execução observada, sem representar
+o comportamento típico do algoritmo.
+
+Na comparação principal, o tempo disponível é comum e inclui os custos
+de preparação definidos no protocolo. A taxa de iterações e avaliações depende
+do método, da instância e da máquina. Por isso, 740 iterações ALNS não são
+equiparadas a 740 gerações BRKGA. Python 3.11.9 e as dependências congeladas
+identificam o ambiente das campanhas; a calibração na VIXNBK235659 não pode ser
+substituída por medições de vazão em outra máquina.
+
 \input{capitulos/protocolo_sintonia}
 
 \section{Resultados e registros}
@@ -31,6 +58,29 @@ O certificado é do modelo com as fixações da inicial, pesos e instância iden
 Grades ótimas podem diferir com a mesma FO. Comparar tempos entre solvers exige
 mesmo modelo, início, máquina, threads e limite; a referência MILP declara seus recursos.
 
+\section{Ablação, sensibilidade e estudo fatorial}
+A ablação da seleção reativa compara-a com seleção uniforme, mantendo os
+demais parâmetros, iniciais, orçamento e sementes. Essa é a comparação
+necessária para estimar a contribuição do mecanismo adaptativo.
+Modificar simultaneamente ruído, penalidade e seleção não isola esse efeito.
+
+O estudo fatorial UFES implementado cruza 16 destrutivos e 11 reparos, usando
+um par fixo por célula, e inclui o portfólio completo como referência adicional.
+Uma célula com um operador de cada tipo não tem competição reativa entre
+operadores. Ela mede o desempenho e a compatibilidade daquele par, não sua
+contribuição marginal quando combinado com todos os outros.
+Para FO $y_{dr}$ de um par, a interação descritiva pode ser escrita como
+$y_{dr}-\bar y_{d\cdot}-\bar y_{\cdot r}+\bar y_{\cdot\cdot}$,
+com contrastes resumidos entre sementes em cada instância. Blocos incompletos
+são identificados e não sustentam inferência de efeito.
+
+A comparação inferencial entre dois métodos utiliza blocos por instância e
+pode empregar Wilcoxon pareado; para vários métodos, Friedman com pós-teste
+e correção apropriada às comparações. O teste deve acompanhar magnitude,
+dispersão e tamanho da amostra, sem transformar sementes em novas instâncias.
+Esses testes de avaliação final têm propósito distinto do Friedman interno
+usado pelo irace para eliminar configurações durante o treino.
+
 \section{Ameaças à validade}
 
 Todas as quatro congeladas UFES participaram da sintonia; repartição não
@@ -42,6 +92,8 @@ não influenciaram escolhas experimentais. Sementes adicionais medem robustez co
 Inferência entre métodos usa instâncias como blocos, com efeitos e dispersão
 reportados. Poucas instâncias limitam potência. A contribuição reativa exige
 ablação contra seleção uniforme; fatorial de pares fixos não a substitui.
-Dados ITC pertencem a outra formulação: comp15 equivale a comp03 e exige
-análise sem essa exposição ao treino. Não misturar tempos entre máquinas,
+Dados ITC pertencem a outra formulação: comp15 equivale a comp03 para o modelo
+UD2, após renomeação de salas. A partição declarada mantém comp15 no conjunto
+final, mas exige divulgar a sobreposição e apresentar análise de sensibilidade
+sem comp15. Não misturar tempos entre máquinas,
 execuções perfiladas e não perfiladas, nem resultados de orçamento incompleto.

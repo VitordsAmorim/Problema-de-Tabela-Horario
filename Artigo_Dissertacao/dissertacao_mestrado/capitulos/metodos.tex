@@ -1,0 +1,508 @@
+\chapter{Métodos de solução}
+\label{sec-proposta}
+
+O ALNS reativo é o método proposto; o BRKGA clássico constitui a comparação
+heurística. Cada método tem uma implementação específica para UFES e outra
+para ITC. Compartilham-se mecanismos sem regras do problema, como sorteio,
+resfriamento ou cruzamento. Domínios, movimentos e avaliação permanecem
+separados, conforme o Capítulo~\ref{sec-modelos}.
+
+\section{Visão geral e construção das iniciais}
+\label{sec:iniciais}
+O ALNS transforma uma grade já construída; o BRKGA transforma uma população
+de vetores em grades por decodificação. A Figura~\ref{fig:fluxos-metodos}
+mostra a diferença entre essas entradas.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.91\textwidth}
+\centering
+Instância $\longrightarrow$ leitor do problema $\longrightarrow$
+disciplinas, aulas e domínios\\[0.7em]
+\begin{tabular}{c|c}
+\textbf{ALNS} & \textbf{BRKGA} \\
+Construtivo e inicial salva & População de chaves aleatórias \\
+$\downarrow$ & $\downarrow$ \\
+Destruir e reparar a grade & Decodificar cada vetor em uma grade \\
+$\downarrow$ & $\downarrow$ \\
+Aceitar e adaptar operadores & Classificar, cruzar e gerar mutantes \\
+$\downarrow$ & $\downarrow$ \\
+Próxima iteração & Próxima geração
+\end{tabular}\\[0.7em]
+Avaliação canônica e preservação da melhor solução factível
+\end{minipage}}
+\caption{Entradas e ciclos dos métodos. As regras de cada problema são próprias.}
+\label{fig:fluxos-metodos}
+\fonte{Elaboração própria a partir da implementação.}
+\end{figure}
+
+Na UFES, uma etapa independente compara quatro construtivos: MRV com LCV,
+MRV com inserção aleatória, MRV com menor FO de inserção e MRV com escolha
+aleatória em uma elite de candidatos ordenados pela FO. MRV prioriza a aula
+com menos valores remanescentes; LCV prefere um valor que preserve opções
+para as outras aulas. A elite do quarto construtivo contém
+$\max(1,\lfloor\alpha n\rfloor)$ candidatos, onde $n$ é o número de opções;
+não é a população elite do BRKGA. Uma recuperação por explosão pode deslocar
+cadeias de aulas bloqueadoras e, após sucesso, recalcula as opções disponíveis.
+
+A seleção da construção prioriza factibilidade, faltantes e FO. Somente uma
+inicial completa e validada pode alimentar o ALNS. Ela é salva com semente,
+pesos, assinatura do modelo e hash da instância. Carregá-la não executa uma
+nova construção. As iniciais utilizadas na seleção UFES têm semente 42.
+
+No ITC, o construtivo próprio considera a folga de períodos disponíveis em
+relação às aulas pendentes, conflitos e custo de inserção na FO oficial.
+Empates e escolhas estocásticas usam a semente de construção. Recuperação por
+ejeções e reinícios tem limites explícitos. A grade salva é completa,
+identificada por hash e revalidada ao carregar; não se importa a construção UFES.
+
+\section{Mecanismos do ALNS reativo}
+\label{sec:alns-comum}
+\subsection{Solução corrente, candidata e melhor factível}
+O ALNS combina destruição e reparo de parte da solução
+\cite{ropke:06,pisinger:10}. Mantêm-se três papéis: a corrente $s$, a candidata
+$s'$ produzida na iteração e a melhor solução factível $s^\star$ já encontrada.
+Uma candidata aceita pode piorar a corrente, mas nunca substitui a melhor
+factível por uma grade incompleta.
+
+Para explorar estados parciais, a pontuação interna é
+\begin{equation}
+\label{eq:score-alns}
+F(s)=FO(s)+\lambda u(s),
+\end{equation}
+onde $u(s)$ é a quantidade de aulas faltantes. A FO é $FO_U$ ou $FO_I$, conforme
+o problema. A penalidade $\lambda$ orienta a busca e não redefine a FO publicada.
+Por exemplo, uma parcial com FO 20, uma aula faltante e $\lambda=1000$ recebe
+$F=1020$. Uma completa com FO 100 tem $F=100$; somente a completa pode ser a
+solução final. Se $\lambda$ fosse 10, a parcial teria pontuação 30, mas ainda
+não seria factível nem substituiria a incumbente completa.
+
+Cada iteração realiza a sequência:
+\begin{enumerate}
+\item escolher um destrutivo e um reparo nas distribuições correntes;
+\item copiar a corrente e retirar aulas elegíveis para remoção;
+\item tentar inserir as aulas pendentes com o reparo escolhido;
+\item avaliar a candidata, rejeitando outras violações duras;
+\item preservar a melhor factível e decidir a aceitação da candidata;
+\item registrar a pontuação para os dois operadores e resfriar a temperatura;
+\item ao completar um segmento, atualizar as probabilidades reativas.
+\end{enumerate}
+O limite de iterações ou tempo encerra a busca e a melhor factível passa pela
+verificação canônica. Não se interpreta o último estado corrente como resultado
+obrigatório. A ordem de sorteios faz parte da reprodutibilidade estocástica.
+
+\subsection{Aceitação e temperatura}
+Candidatas que melhoram a corrente ou a incumbente são aceitas. Nos demais
+casos consistentes, o recozimento simulado aceita uma piora
+$\Delta=F(s')-F(s)>0$ com probabilidade
+\begin{equation}
+P(\text{aceitar }s')=\exp(-\Delta/T).
+\end{equation}
+Empates são aceitos e também consomem um sorteio na implementação.
+Se $\Delta=10$ e $T=20$, a probabilidade é aproximadamente 0,6065;
+com $T=2$, cai para 0,0067. A redução da temperatura torna a busca menos
+tolerante a pioras da mesma magnitude.
+
+No modo automático, $T_0=X\max(F(s_0),10^{-9})/\ln 2$.
+Assim, uma piora de $XF(s_0)$ tem probabilidade inicial de aceitação 0,5,
+quando $F(s_0)>0$. Para horizonte $I$ e razão $\rho_T\in(0,1)$,
+$\beta=\rho_T^{1/I}$ e $T_{\min}=\rho_TT_0$;
+o resfriamento aplica $T\leftarrow\max(T_{\min},\beta T)$.
+A razão térmica $\rho_T$ não é a probabilidade de herança do BRKGA.
+
+\subsection{Adaptação das probabilidades dos operadores}
+\label{sec:reativa}
+Há um seletor para destruição e outro para reparo. Cada um começa com
+probabilidades uniformes e força uma passagem inicial por seus operadores,
+sem reposição. Essa cobertura inicial não se repete em todos os segmentos.
+Depois, a escolha ocorre por roleta.
+
+Em um segmento de $B$ iterações, o operador $j$ acumula as pontuações $F(s')$
+das candidatas das quais participou, inclusive quando a candidata não foi aceita.
+Se foi utilizado $n_j>0$ vezes, sua média é
+\begin{equation}
+M_j=\frac{1}{n_j}\sum_{t:\,j\text{ usado}}F(s'_t).
+\end{equation}
+Para operadores sem observação, utiliza-se a média aritmética das médias
+dos operadores observados naquele seletor. Com $\mathcal O$ denotando esse conjunto,
+\begin{equation}
+\widetilde M_j=
+\begin{cases}
+M_j,&n_j>0,\\
+|\mathcal O|^{-1}\sum_{k\in\mathcal O}M_k,&n_j=0.
+\end{cases}
+\quad
+q_j=\left(\frac{1}{\max(\widetilde M_j,10^{-9})}\right)^\delta,
+\quad \pi_j=\frac{q_j}{\sum_kq_k}.
+\end{equation}
+Se nenhum operador tiver observação, conserva-se a distribuição anterior.
+Contagens e somas do segmento são reiniciadas após a atualização. Estatísticas
+acumuladas da execução são apenas descritivas.
+
+Um exemplo deixa claro onde há uma \emph{média de médias}: se os operadores
+A e B têm médias 100 e 200, um operador C não utilizado recebe 150, mesmo que
+A tenha dez observações e B apenas uma. Com $\delta=1$, as probabilidades
+ficam aproximadamente 0,4615, 0,2308 e 0,3077. A imputação dá peso igual às
+médias dos operadores observados; não equivale à média das onze observações.
+Esse cálculo adapta operadores durante uma execução e não escolhe a
+configuração final do irace.
+
+O destrutivo e o reparo recebem a mesma pontuação da candidata. Portanto,
+suas probabilidades não isolam a contribuição causal de cada operador.
+Na configuração UFES selecionada, $B=85$: em 740 iterações, a última atualização
+usa o segmento 596--680 e as 60 observações restantes ficam pendentes.
+
+\section{ALNS para a UFES}
+\label{sec:alns-ufes}
+\subsection{Destruição e restrições preservadas}
+A busca carrega a inicial UFES compatível, fixa seus professores nas aulas
+fixas e mantém índices de professor, disciplina, currículo e recurso.
+Aulas fixas são excluídas da remoção. O pedido de tamanho da destruição é
+$k_d=\min\{|s|,\max(3,\operatorname{round}(f|s|))\}$.
+O número removido pode diferir desse pedido por bloqueios, fixações e remoções
+de blocos inteiros. O destrutivo de pior impacto amostrado limita sua amostra
+a 12 aulas na configuração de referência.
+
+O portfólio ativo contém 16 destrutivos, agrupados na
+Tabela~\ref{tab:destroy-ufes}. A presença de funções auxiliares no arquivo
+não significa que todas participem desse portfólio.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Destrutivos ativos do ALNS UFES e sua orientação.}
+\label{tab:destroy-ufes}
+\begin{tabularx}{\textwidth}{p{5.5cm}X}
+\hline
+Operador & Decisões que procura liberar \\ \hline
+\path{random_destroy} & Aulas escolhidas uniformemente. \\
+\path{worst_destroy} & Aulas amostradas com maior impacto marginal na FO. \\
+\path{worst_curso_destroy} & Disciplinas com maior penalidade atribuída. \\
+\path{related_destroy} & Aulas semelhantes à aula semente. \\
+\path{random_penalty_destroy} & Aulas de disciplinas penalizadas. \\
+\path{random_period_destroy} & Aulas de um período sorteado. \\
+\path{room_day_destroy} & Aulas de um recurso e dia. \\
+\path{isolation_capacity_destroy} & Isolamentos curriculares; capacidade permanece dura. \\
+\path{spread_stability_destroy} & Instabilidade de horário e recurso. \\
+\path{curriculum_destroy} & Aulas de currículo com baixa compactação. \\
+\path{teacher_destroy} & Aulas de um professor sorteado. \\
+\path{unassigned_focused_destroy} & Bloqueadores de aulas não alocadas. \\
+\path{worst_turno_destroy} & Aulas de turno com penalidades elevadas. \\
+\path{janelas_professor_destroy} & Extremos dos dias de professores com janelas. \\
+\path{sobrecarga_professor_destroy} & Aulas de professores sobrecarregados. \\
+\path{optativas_turno_destroy} & Optativas fora dos turnos preferidos. \\ \hline
+\end{tabularx}
+\fonte{Catálogo de operadores UFES da implementação.}
+\end{table}
+
+Quando um destrutivo usa um ranking, a seleção por
+$\lfloor nU^\kappa\rfloor$, com $U\sim\mathcal U[0,1)$, favorece as primeiras
+posições para $\kappa>1$. Isso conserva aleatoriedade, sem escolher sempre
+a primeira posição. Penalidade atribuída a uma aula e efeito marginal de
+removê-la são grandezas distintas, pois há componentes compartilhados.
+
+\subsection{Reparo e avaliação incremental}
+Os 11 reparos ativos estão na Tabela~\ref{tab:repair-ufes}. Uma inserção
+considera período, recurso e professor elegível, e respeita todas as regras
+duras das aulas presentes. O reparo pode terminar com faltantes, sem autorizar
+uma solução final incompleta.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Reparos ativos do ALNS UFES.}
+\label{tab:repair-ufes}
+\begin{tabularx}{\textwidth}{p{6.2cm}X}
+\hline
+Operador & Critério de reconstrução \\ \hline
+\path{greedy_repair} & Reinserção gulosa segundo as prioridades do reparo. \\
+\path{best_insertion_repair} & Melhor inserção disponível pelo custo imediato. \\
+\path{regret_repair} & Maior arrependimento de ordem $k_r$. \\
+\path{greedy_noise_repair} & Inserção gulosa com ruído. \\
+\path{regret_noise_repair} & Arrependimento com ruído. \\
+\path{2stage_best_repair} & Inserção e passagem de refinamento de salas. \\
+\path{2stage_best_noise_repair} & Duas etapas com ruído de prioridade e custo. \\
+\path{sobrecarga_professor_repair} & Prioriza o custo ponderado de sobrecarga. \\
+\path{compactacao_curriculo_repair} & Prioriza a compactação curricular. \\
+\path{janelas_professor_repair} & Prioriza a redução de períodos vagos. \\
+\path{optativas_turno_repair} & Prioriza a preferência de turno das optativas. \\ \hline
+\end{tabularx}
+\fonte{Catálogo de operadores UFES da implementação.}
+\end{table}
+
+O arrependimento mede a perda de adiar a melhor opção. Com custos ordenados
+$c_1\leq\cdots\leq c_k$, combina diferenças $c_j-c_1$ das alternativas:
+uma aula com opções 10 e 100 é mais urgente, por esse critério, que outra com
+10 e 12. Na UFES, alternativas faltantes acrescentam a escala operacional
+$p_{\max}$ ao arrependimento. Os reparos dirigidos a uma penalidade usam
+ordenação lexicográfica: primeiro custo ponderado do componente-alvo, depois
+FO total. Não mudam os pesos do modelo.
+
+O custo incremental calcula o efeito da inserção sobre os agregados afetados:
+recursos e horários da disciplina, ocupação curricular, horários do professor
+e transições de dias na sobrecarga. A conferência contra o avaliador completo
+verifica que essa aceleração preserva os custos. O refinamento em duas etapas
+visita as aulas alocadas e testa recursos no mesmo período e com o mesmo
+professor, preservando salas explícitas fixas. Não se usa busca independente
+por movimentos de troca ou realocação após cada iteração.
+
+\section{ALNS para o ITC-2007}
+\label{sec:alns-itc}
+A execução ITC carrega sua própria inicial completa e utiliza um estado
+incremental de alocações disciplina--sala--período. O professor é derivado da
+disciplina. São compartilhados com a UFES os mecanismos da
+Seção~\ref{sec:alns-comum}, mas o estado e os operadores são próprios.
+
+\subsection{Destruição}
+A quantidade solicitada é
+\begin{equation}
+k_d=\max\{1,\lceil N U_f\rceil\},\qquad
+U_f\sim\mathcal U[f_{\min},f_{\max}].
+\end{equation}
+Aqui a fração é sorteada em um intervalo; na UFES, a fração determina
+diretamente o pedido com arredondamento e piso três. Operadores de blocos
+podem remover mais aulas que o pedido.
+
+\begin{sloppypar}
+O portfólio ITC contém 12 destrutivos: \path{random_destroy},
+\path{worst_destroy}, \path{worst_curso_destroy}, \path{related_destroy},
+\path{random_penalty_destroy}, \path{random_period_destroy},
+\path{room_day_destroy}, \path{isolation_capacity_destroy},
+\path{spread_stability_destroy}, \path{curriculum_destroy},
+\path{teacher_destroy} e \path{unassigned_focused_destroy}.
+Apesar de nomes compartilhados, suas decisões usam o modelo ITC.
+Em particular, capacidade insuficiente pode orientar remoção porque é suave;
+dispersão considera mínimo de dias; e estabilidade se refere a salas.
+Não há destrutivos de sobrecarga, janelas ou turnos institucionais.
+\end{sloppypar}
+
+\subsection{Reparo, custo e certificação}
+Os cinco reparos são \path{greedy_repair}, \path{best_insertion_repair},
+\path{regret_repair}, \path{greedy_noise_repair} e \path{regret_noise_repair}.
+Inserções escolhem período e sala disponíveis, respeitando professor,
+currículo e indisponibilidade. Salas pequenas continuam candidatas, com seu
+custo de excesso de alunos. O delta soma capacidade, dias, compactação e
+estabilidade com pesos oficiais $1/5/2/1$.
+
+O ruído é escalado pela maior quantidade de alunos das disciplinas e afeta
+a decisão de inserção. A FO avaliada continua sendo a oficial, sem ruído.
+O custo interno para parciais acrescenta $\lambda u(s)$ e a aceitação usa
+esse custo. A verificação completa ocorre periodicamente, com intervalo
+de referência de 25 iterações, e antes da publicação da solução final.
+O perfil base utiliza 360 iterações e teto de 120 segundos; esses valores
+são configuração inicial, não resultado de comparação competitiva.
+
+\section{Motor clássico do BRKGA}
+\label{sec:brkga-comum}
+O \textit{Biased Random-Key Genetic Algorithm} representa cada indivíduo
+por chaves reais e usa um decodificador para convertê-las em solução
+\cite{goncalves:11}. O motor implementado tem uma população, elitismo,
+cruzamento uniforme enviesado e mutantes. Não incorpora busca local,
+operadores ALNS ou reparos estocásticos após a decodificação.
+
+\subsection{Do dado de entrada ao cromossomo}
+O leitor produz os objetos do problema e a lista estável de $N$ aulas.
+Ele não converte capacidades ou horários em números do cromossomo.
+O motor gera um vetor novo de $2N$ valores uniformes em $[0,1)$:
+\begin{equation}
+\label{eq:cromossomo}
+\boldsymbol{x}=(\underbrace{o_1,\ldots,o_N}_{\text{prioridades}},
+                \underbrace{q_1,\ldots,q_N}_{\text{escolhas na RCL}}).
+\end{equation}
+A posição de cada gene está vinculada à mesma aula durante toda a busca.
+A primeira metade influencia a ordem de atendimento; a segunda seleciona
+uma opção em uma lista restrita de candidatos (RCL). Um gene não é diretamente
+um dia, uma sala ou um professor.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.91\textwidth}
+\centering
+Entrada ilustrativa: disciplina A com duas aulas; B com uma aula\\
+$\downarrow$ expansão e indexação estável\\[0.4em]
+\begin{tabular}{c|ccc}
+Índice da aula & 1 & 2 & 3 \\ \hline
+Aula & A\#1 & A\#2 & B\#1 \\
+Prioridade $o_i$ & 0,20 & 0,70 & 0,40 \\
+Escolha $q_i$ & 0,80 & 0,10 & 0,55
+\end{tabular}\\[0.4em]
+$\boldsymbol{x}=(0{,}20,0{,}70,0{,}40\mid0{,}80,0{,}10,0{,}55)$\\
+$\downarrow$ decodificador do problema\\
+Grade e avaliação de factibilidade, faltantes e FO
+\end{minipage}}
+\caption{Exemplo ilustrativo dos dois blocos de genes.}
+\label{fig:genes}
+\fonte{Elaboração própria; números escolhidos para exposição.}
+\end{figure}
+
+Se uma aula possui $m$ opções na RCL ordenada, escolhe-se o índice
+$j=\lfloor q_i m\rfloor$, numerado de zero a $m-1$.
+Com $q_i=0{,}80$ e $m=3$, escolhe-se a terceira opção. Se a ocupação da grade
+reduzir a lista para $m=2$, a mesma chave escolhe a segunda. Logo, a
+interpretação depende do estado parcial e do domínio. O decodificador é
+determinístico: dados, parâmetros e cromossomo iguais geram a mesma solução,
+sem novos sorteios. Cromossomos diferentes podem gerar a mesma grade.
+
+\subsection{População, classificação e elite}
+Uma população de tamanho $P$ contém $P$ vetores gerados e avaliados.
+Cada avaliação retorna factibilidade $b$, número de outras violações $v$,
+faltantes $u$ e FO. A classificação lexicográfica minimiza
+\begin{equation}
+(\neg b,\;v,\;u,\;FO),
+\end{equation}
+com o próprio cromossomo como desempate determinístico na ordenação.
+Uma solução factível precede todas as não factíveis; entre duas factíveis,
+vence a de menor FO. A avaliação completa independente verifica o resultado
+do decodificador antes de ele entrar na classificação.
+
+Para frações $f_e$ e $f_m$, os tamanhos da próxima geração são
+\begin{equation}
+n_e=\max(1,\lfloor Pf_e\rfloor),\qquad
+n_m=\lfloor Pf_m\rfloor,\qquad
+n_f=P-n_e-n_m.
+\end{equation}
+Os $n_e$ melhores indivíduos formam a elite e são copiados com sua avaliação.
+Elites podem conter parciais quando faltarem factíveis na população, mas só
+uma factível pode ser publicada como solução do problema.
+
+\subsection{Seleção dos pais, cruzamento e mutantes}
+Cada um dos $n_f$ descendentes escolhe uniformemente um pai na elite e um
+pai fora da elite. Os pais podem participar de vários cruzamentos.
+Para cada posição $j$, sorteia-se $U_j\sim\mathcal U[0,1)$ e aplica-se
+\begin{equation}
+x^{filho}_j=
+\begin{cases}
+x^{elite}_j,&U_j<\rho_e,\\
+x^{outro}_j,&U_j\geq\rho_e,
+\end{cases}\qquad 0{,}5<\rho_e<1.
+\end{equation}
+O viés é a maior probabilidade de herdar o gene do pai elite. Com
+$\rho_e=0{,}7$, cada gene tem probabilidade 70\% de vir dele, sem exigir que
+exatamente 70\% do vetor tenham essa origem.
+
+Os $n_m$ mutantes são vetores inteiramente novos, gerados uniformemente.
+Não são pequenas alterações pontuais em cromossomos já existentes.
+Descendentes e mutantes são decodificados, e a população resultante é ordenada.
+O elitismo preserva boas soluções; cruzamento recombina decisões indiretas;
+mutantes introduzem novas regiões do espaço de chaves.
+
+\subsection{Gerações e parada}
+Com $P=10$, $f_e=0{,}2$ e $f_m=0{,}1$, cada geração tem duas cópias elite,
+um mutante e sete descendentes. Com quatro gerações completas, são
+$10+4(10-2)=42$ avaliações, pois as elites não são reavaliadas.
+Em geral, sem interrupção, o total é $P+G(P-n_e)$ para $G$ gerações.
+Uma geração envolve várias construções de grade; uma iteração ALNS envolve
+um par destruição--reparo. Seus contadores não são orçamentos equivalentes.
+
+Há parada por gerações ou por tempo. A população inicial também consome tempo.
+Uma decodificação interrompida não recebe aptidão nem substitui a melhor
+factível. Registram-se avaliações iniciadas e concluídas, gerações completas,
+quantidade de avaliações factíveis e grades distintas. Se nenhuma factível
+for encontrada, a execução informa essa condição e não publica uma parcial
+como solução válida. Os valores padrão $P=30$, $G=30$, $f_e=0{,}2$,
+$f_m=0{,}1$ e $\rho_e=0{,}7$ são pontos iniciais, não parâmetros sintonizados.
+
+\section{BRKGA para a UFES}
+\label{sec:brkga-ufes}
+\subsection{Domínio e ordem de atendimento}
+As aulas são ordenadas por identificador para definir os índices dos genes.
+O domínio estático reúne triplas (período, recurso, professor) aprovadas pelas
+regras duras locais. A referência de fixas fornece os professores preservados;
+sua grade não é injetada na população. Mesmo aulas fixas têm dois genes na
+representação, embora algumas chaves possam não influenciar decisões sem liberdade.
+
+Durante a decodificação, cada inserção reduz os domínios das aulas pendentes
+pelos conflitos da grade parcial. Escolhe-se a menor chave
+\begin{equation}
+(\text{não fixa},\;\text{número de triplas disponíveis},\;o_i,\;id_i).
+\end{equation}
+Assim, fixas vêm primeiro; depois, prevalece a aula mais restrita.
+O gene de prioridade desempata esses critérios. Ordenar apenas os $o_i$
+não reproduziria o algoritmo implementado.
+
+\subsection{Lista de candidatos e geração da grade}
+Para a aula escolhida, cada tripla recebe a FO resultante da inserção,
+calculada incrementalmente. Ordenam-se as opções por esse custo e, em empate,
+por dia, horário, código do recurso e professor. A RCL contém as primeiras
+$\min(L,m_{total})$ opções, onde $L$ é seu tamanho máximo. O gene $q_i$
+escolhe uma posição pela regra da Seção~\ref{sec:brkga-comum}.
+
+Considere a aula A\#1 da Figura~\ref{fig:genes}, com três opções admissíveis
+cujos custos após inserção sejam 20, 25 e 40. Para $L=3$ e $q_1=0{,}80$,
+a terceira opção é escolhida. Para $L=1$, somente a opção de custo 20 pode
+ser escolhida. A capacidade insuficiente não aparece nessa lista: na UFES
+ela invalida a opção antes da avaliação suave.
+
+Se nenhuma tripla estiver disponível, a aula fica faltante e a decodificação
+prossegue. Não há explosão, ejeção ou ALNS para recuperar esse indivíduo.
+Ao final, o avaliador UFES calcula as seis penalidades e todas as violações.
+O motor usa essa avaliação para ordenar a população e preservar a melhor factível.
+
+\section{BRKGA para o ITC-2007}
+\label{sec:brkga-itc}
+\subsection{Representação e prioridade por folga}
+Os identificadores internos são pares (código da disciplina, índice da aula),
+ordenados de forma estável. Mantêm-se os mesmos dois blocos de genes, mas
+a construção da grade usa o domínio ITC de períodos e salas.
+Dentro de cada disciplina, as aulas pendentes são ordenadas pelo gene de
+prioridade. Para decidir a próxima disciplina $c$, minimiza-se
+\begin{equation}
+(\ell_c-n_c^{pend},\;-g_c,\;o_{primeira(c)},\;codigo_c),
+\end{equation}
+onde $\ell_c$ é o número de períodos disponíveis, $n_c^{pend}$ o número de
+aulas ainda pendentes e $g_c$ o grau de conflito da disciplina.
+Prevalece a menor folga, seguida do maior grau de conflito; a prioridade
+genética desempata depois desses critérios.
+
+Por exemplo, uma disciplina com quatro períodos livres e três aulas pendentes
+tem folga um; outra com três períodos livres e uma aula pendente tem folga dois.
+A primeira é atendida antes, mesmo tendo mais períodos livres em termos absolutos.
+Isso difere do número de triplas usado na UFES.
+
+\subsection{Decodificação e FO oficial}
+Para a primeira aula pendente da disciplina selecionada, enumeram-se salas
+livres nos períodos admissíveis. Cada opção recebe o delta da FO oficial.
+A RCL seleciona as menores opções, com desempate determinístico pela alocação,
+e o gene de escolha define a posição. O professor não é uma variável desse
+processo: ele pertence à disciplina e já participa do filtro de conflitos.
+
+Uma sala de 30 lugares pode continuar na RCL para uma aula de 40 alunos,
+acrescentando 10 ao componente de capacidade. Em contrapartida, usar uma sala
+grande em outro dia pode reduzir o déficit de dias, mas criar um isolamento
+curricular. O delta permite comparar conjuntamente essas quatro parcelas.
+
+Aula sem opção permanece faltante. A grade completa ou parcial é avaliada
+pelo avaliador ITC, com faltantes e excessos separados das demais violações.
+O motor é o mesmo do BRKGA UFES; toda a interpretação das chaves e da FO é
+específica do ITC. Não há referência de fixações nem restrições institucionais
+acrescentadas ao benchmark.
+
+\section{Implementação, comparação e reprodutibilidade}
+\begin{table}[htbp]
+\centering\small
+\caption{Localização das quatro variantes e mecanismos compartilhados.}
+\label{tab:codigo-metodos}
+\begin{tabularx}{\textwidth}{lX}
+\hline
+Parte & Diretório ou arquivo \\ \hline
+ALNS UFES & \path{timetable/solver/alns/ufes/} \\
+ALNS ITC & \path{timetable/solver/alns/itc2007/} \\
+Mecanismos ALNS & \path{timetable/solver/alns/mecanismos.py} e
+\path{timetable/solver/alns/selecao/} \\
+Motor BRKGA & \path{timetable/solver/brkga/motor.py} \\
+BRKGA UFES & \path{timetable/solver/brkga/ufes.py} \\
+BRKGA ITC & \path{timetable/solver/brkga/itc2007.py} \\ \hline
+\end{tabularx}
+\fonte{Organização do código do projeto.}
+\end{table}
+
+Experimentos registram semente de construção, semente de busca, revisão Git,
+parâmetros efetivos, dependências, hashes, orçamento realizado e melhor grade
+certificada. Uma interrupção não equivale a completar o orçamento e não
+implementa retomada exata de temperatura, população ou gerador aleatório.
+Comparações por tempo precisam contabilizar preparação, construção creditada
+ao ALNS e população inicial do BRKGA.
+
+Uma formulação MILP UFES também pode fornecer soluções, limites inferiores
+e gaps por CPLEX, HiGHS ou GLPK. Essa referência exata usa o mesmo modelo entre
+solvers e passa pelo avaliador canônico. Limites de tempo ou licença não
+demonstram inviabilidade. O MILP serve de referência de qualidade e certificado;
+os experimentos heurísticos aqui descritos comparam ALNS e BRKGA.

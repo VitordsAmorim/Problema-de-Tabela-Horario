@@ -1,4 +1,4 @@
-\section{Protocolo de sintonia da formulação vigente}
+\section{Configuração automática com irace}
 \label{sec:sintonia-vigente}
 
 A configuração automática é realizada pelo irace, que emprega corridas
@@ -6,8 +6,93 @@ iteradas para eliminar configurações de desempenho inferior e concentrar
 a amostragem nas sobreviventes \cite{lopez-ibanez:16}. O cenário
 \texttt{alns\_reativo\_740\_4inst} utiliza a função objetivo
 com períodos vagos, pesos institucionais congelados e o portfólio completo de
-16 destrutivos e 11 reparos. Esta seção descreve o protocolo de sintonia; não certifica parâmetros ótimos
-nem avaliação final independente.
+16 destrutivos e 11 reparos. A configuração selecionada vale para esse modelo
+e orçamento. A descrição a seguir distingue o custo de uma execução, a corrida
+do irace e a reavaliação posterior das elites.
+
+\subsection{O que é configurado e o que constitui uma avaliação}
+Uma configuração $\theta$ é um conjunto de valores dos parâmetros do algoritmo,
+por exemplo, fração de destruição, ruído e período de adaptação. O irace não
+escolhe salas ou horários diretamente: ele executa o algoritmo-alvo com
+diferentes $\theta$ e observa os custos obtidos. Os pesos das funções objetivo
+permanecem fixos. Ajustar $\lambda$, que penaliza faltantes durante a busca,
+também não altera os seis pesos UFES ou os quatro pesos oficiais ITC.
+
+Uma avaliação corresponde a uma configuração, uma instância e uma semente de
+busca, sob orçamento declarado. Na UFES, o adaptador
+\path{tuning/irace/target_runner.py} carrega a inicial salva de construção 42,
+aplica os parâmetros recebidos, executa o ALNS e devolve custo e tempo.
+A semente do irace controla a configuração automática; a semente ALNS controla
+a trajetória de uma avaliação; a semente de construção identifica outra etapa.
+
+Para uma execução completa e válida, o custo reportado é a FO da melhor
+solução factível encontrada até o fim do orçamento. Se $\mathcal F_t$ reúne
+as grades factíveis visitadas até a iteração $t$, incluindo a inicial,
+\begin{equation}
+y_{\theta,i,s}=\min_{v\in\mathcal F_I}FO_i(v).
+\end{equation}
+Essa é uma minimização ao longo de uma execução, e não uma média da trajetória.
+Uma sequência de melhorias $100,90,90,80$ produz custo 80, não 90.
+O estado corrente pode terminar pior que 80 sem alterar a incumbente devolvida.
+
+O adaptador UFES implementa a salvaguarda externa
+\begin{equation}
+c_{\mathrm{UFES}}=
+\begin{cases}
+10^{12},&\text{se a avaliação retornada não satisfaz \texttt{hard\_ok}},\\
+FO(s^\star)+10^6u(s^\star),&\text{caso contrário}.
+\end{cases}
+\end{equation}
+O teste de \texttt{hard\_ok} precede a soma; o avaliador UFES completo também
+detecta aulas ausentes. Nas execuções factíveis utilizadas na seleção,
+$u=0$ e o custo é exatamente a FO. Os valores $10^6$ e $10^{12}$ são
+salvaguardas do adaptador, distintos do $\lambda$ sintonizado; não se deduz deles
+uma garantia lexicográfica universal para instâncias de tamanho arbitrário.
+Erros de execução são sinalizados como falhas, sem inventar um valor de FO.
+
+O adaptador ITC, \path{tuning/irace/itc2007/target.py}, usa o executor próprio
+e devolve a FO oficial da melhor factível. Ele recusa uma avaliação com orçamento
+incompleto. Não transporta a função penalizada interna para o custo oficial.
+Assim, a unidade observada pelo irace é um resultado de execução; agregações
+entre sementes são operações posteriores.
+
+\subsection{Como as corridas iteradas comparam configurações}
+O irace amostra configurações no espaço declarado e as avalia progressivamente
+em casos de treino. Durante uma corrida, configurações concorrentes recebem
+casos comparáveis, com instância e semente controladas. Testes estatísticos
+eliminam candidatas com evidência de desempenho inferior, evitando gastar
+o mesmo orçamento com todas elas. As sobreviventes orientam a distribuição
+de amostragem da próxima corrida; a iteração desse processo concentra a
+exploração em regiões promissoras \cite{lopez-ibanez:16}.
+
+No cenário UFES, o teste é Friedman. O teste utiliza postos nos blocos de
+avaliação, em lugar de reduzir toda a corrida ao menor resultado isolado.
+O mecanismo elitista conserva candidatas promissoras e suas avaliações.
+A pós-seleção interna, quando executada com orçamento disponível, ainda
+pertence ao treino do irace: não substitui uma avaliação independente.
+Configurações eliminadas podem ter menos avaliações; por isso, não se escolhe
+o vencedor final do projeto comparando ingenuamente médias de colunas
+incompletas do histórico da corrida.
+
+\begin{figure}[htbp]
+\centering
+\fbox{\begin{minipage}{0.91\textwidth}\centering
+Domínios dos parâmetros + instâncias de treino + orçamento\\
+$\downarrow$\\
+Irace: amostrar configurações e realizar corridas\\
+$\downarrow$ cada chamada do adaptador\\
+ALNS: carregar inicial, buscar e devolver melhor FO factível\\
+$\downarrow$ custos e testes orientam novas corridas\\
+Elites das rodadas + configuração de referência\\
+$\downarrow$ reavaliação balanceada com novas sementes\\
+Postos por (instância, semente) $\longrightarrow$ posto médio por instância\\
+$\downarrow$\\
+Média entre instâncias $\longrightarrow$ configuração UFES congelada
+\end{minipage}}
+\caption{Da configuração automática à seleção posterior UFES.}
+\label{fig:fluxo-irace}
+\fonte{Adaptador irace e módulos de seleção de elites do projeto.}
+\end{figure}
 
 \subsection{Domínios e parâmetros fixos}
 
@@ -134,10 +219,12 @@ sementes por configuração, totalizando 240 avaliações. As iniciais de constr
 42 permanecem fixas. O piloto serve para diagnosticar os domínios e o custo;
 execuções truncadas não representam o orçamento completo.
 
-O cenário vigente emprega três rodadas de até 10.000 avaliações, Friedman,
+O cenário vigente emprega irace 4.4.3 e três rodadas de até 10.000 avaliações, Friedman,
 $\mu_{\mathrm{irace}}=12$, \texttt{blockSize=4} e \texttt{firstTest=3}.
 O primeiro teste ocorre após 12 avaliações por configuração; a reordenação
 das elites impede presumir balanceamento em toda eliminação.
+O nível de confiança configurado é 0,95. Esse teste orienta o descarte no treino,
+sem constituir uma confirmação independente da configuração escolhida.
 ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241 integram o treino.
 Os registros locais declaram 10.000, 9.988 e 9.996 avaliações, sem avisos de orçamento.
 Código, pesos, entradas, iniciais, sementes e ambiente são identificados por
@@ -154,3 +241,276 @@ e compara métodos com igual tempo e contabilização da preparação.
 A referência do irace usa $\rho=0{,}0476$; o padrão da CLI usa
 $\beta=0{,}97$ e $T_{\min}=0{,}05$. São configurações distintas.
 Manter $\rho$ entre horizontes não preserva a trajetória nem o desempenho.
+
+\subsection{Reavaliação das elites UFES: a regra exata de escolha}
+\label{sec:selecao-ufes}
+As elites finais das três rodadas são extraídas pela função
+\texttt{getFinalElites}, com argumento \texttt{n=0}.
+Configurações de parâmetros idênticos são
+deduplicadas e acrescenta-se a referência. O conjunto efetivamente avaliado
+tem 15 configurações provenientes das rodadas e uma referência, totalizando 16.
+O identificador \texttt{r03\_c374} significa configuração 374 da rodada 3;
+não é uma FO, uma semente nem a posição 374 no ranking final.
+
+A reavaliação executa o produto cartesiano completo:
+\begin{equation}
+16\text{ configurações}\times4\text{ instâncias}\times15\text{ sementes}
+=960\text{ execuções}.
+\end{equation}
+As sementes ALNS vão de 20261001 a 20261015 e são distintas das usadas na
+geração das candidatas. Todas compartilham a inicial correspondente de
+construção 42 e realizam 740 iterações, com teto de segurança de 2400 segundos.
+O plano registra quatro processos paralelos e semente-base do irace 3001.
+A matriz preservada contém 960 resultados válidos, factíveis e com orçamento
+completo. Falhas ou ausências impedem o ranking; não são simplesmente excluídas
+da média, o que poderia favorecer configurações problemáticas.
+
+Seja $y_{c,i,s}$ a FO final da configuração $c$ na instância $i$ e semente $s$.
+A escolha ocorre em três níveis:
+\begin{enumerate}
+\item \textbf{Posto em cada par instância--semente.} Ordenam-se as 16 FOs em
+ordem crescente. A menor recebe posto 1 e a maior, 16. Empates recebem a média
+das posições ocupadas. Formalmente,
+\begin{equation}
+r_{c,i,s}=1+\#\{c':y_{c',i,s}<y_{c,i,s}\}
+ +\frac{\#\{c':y_{c',i,s}=y_{c,i,s}\}-1}{2}.
+\end{equation}
+\item \textbf{Média dos postos entre sementes na mesma instância.}
+\begin{equation}
+\bar r_{c,i}=\frac{1}{15}\sum_{s=1}^{15}r_{c,i,s}.
+\end{equation}
+\item \textbf{Média dos quatro postos médios por instância.}
+\begin{equation}
+\label{eq:criterio-selecao}
+R_c=\frac{1}{4}\sum_{i=1}^{4}\bar r_{c,i},\qquad
+c^\star=\operatorname*{arg\,min}_cR_c.
+\end{equation}
+\end{enumerate}
+
+Portanto, a regra usa uma \textbf{média de médias de postos}, com peso igual
+para cada instância. Como há 15 sementes em todas elas, também equivale à
+média simples dos 60 postos de cada configuração. Não se calcula primeiro
+a FO média para depois ranqueá-la. Também não se escolhe pela menor FO
+individual, pela média bruta de todas as FOs ou pelo número de vitórias.
+O congelamento recusa empate no menor $R_c$; a ordenação alfabética usada
+para exibir tabelas não é critério de desempate científico.
+
+Usar postos evita que a escala da FO de uma instância domine a agregação.
+Em contrapartida, perde-se informação sobre magnitude: uma diferença de
+cinco pontos pode produzir a mesma diferença de posto que uma de cinquenta.
+Por isso, médias, dispersões e componentes da FO também são publicados,
+embora não sejam a regra de escolha. O ranking depende do conjunto de
+configurações comparadas, que deve permanecer explícito.
+
+\subsection{Exemplo com registros reais e configuração escolhida}
+\label{sec:resultado-selecao}
+Na instância ALG\_20232 e semente 20261001, as FOs das 16 configurações
+formam os grupos da Tabela~\ref{tab:exemplo-postos}. A configuração
+\texttt{r03\_c374} obteve FO 1330, empatada com outras duas candidatas.
+As três ocupam as posições 9, 10 e 11 e recebem posto 10.
+Esse resultado isolado não a colocaria em primeiro lugar; a escolha considera
+todos os 60 pares, conforme a Equação~\ref{eq:criterio-selecao}.
+
+\begin{table}[htbp]
+\centering
+\caption{Cálculo dos postos em ALG\_20232, semente 20261001.}
+\label{tab:exemplo-postos}
+\begin{tabular}{rrrr}
+\hline
+FO & Configurações empatadas & Posições & Posto atribuído \\ \hline
+1305 & 1 & 1 & 1 \\
+1310 & 1 & 2 & 2 \\
+1315 & 1 & 3 & 3 \\
+1320 & 5 & 4--8 & 6 \\
+1330 & 3 & 9--11 & 10 \\
+1335 & 2 & 12--13 & 12,5 \\
+1340 & 2 & 14--15 & 14,5 \\
+1345 & 1 & 16 & 16 \\ \hline
+\end{tabular}
+\fonte{Reavaliações canônicas do plano de seleção UFES.}
+\end{table}
+
+A Tabela~\ref{tab:ranking-selecao} apresenta as cinco primeiras configurações
+e a referência. Os postos foram recalculados a partir dos registros
+canônicos, preservando os valores não arredondados para a escolha.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Postos médios na reavaliação UFES; menor é melhor.}
+\label{tab:ranking-selecao}
+\begin{tabular}{lrrrrr}
+\hline
+Configuração & ALG 20232 & ALG 20241 & VIX 20232 & VIX 20241 & $R_c$ \\
+\hline
+\texttt{r03\_c374} & 5,7333 & 6,1333 & 8,4000 & 9,1333 & 7,3500 \\
+\texttt{r02\_c393} & 6,6000 & 6,3000 & 8,9000 & 8,0667 & 7,4667 \\
+\texttt{r03\_c429} & 5,1000 & 7,6667 & 8,9333 & 8,6000 & 7,5750 \\
+\texttt{r01\_c336} & 7,8333 & 6,4000 & 8,4000 & 8,6000 & 7,8083 \\
+\texttt{r02\_c348} & 8,5000 & 8,8000 & 7,8667 & 7,0000 & 8,0417 \\
+Referência & 12,7000 & 10,6667 & 8,4000 & 9,1333 & 10,2250 \\
+\hline
+\end{tabular}
+\fonte{Plano \texttt{selecao\_irace\_10000\_bloco01}, 960 reavaliações.}
+\end{table}
+
+Para a vencedora, a conta é
+\begin{equation}
+R_{\mathrm{r03\_c374}}=
+\frac{5{,}733333\ldots+6{,}133333\ldots+8{,}4+9{,}133333\ldots}{4}
+=7{,}35.
+\end{equation}
+Esse foi o menor valor observado, razão objetiva do congelamento de
+\texttt{r03\_c374}. O arquivo \path{config/ufes/alns_selecionado.json}
+registra os parâmetros da Tabela~\ref{tab:parametros-escolhidos} e sua proveniência.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Dez parâmetros UFES selecionados para 740 iterações.}
+\label{tab:parametros-escolhidos}
+\begin{tabularx}{\textwidth}{Xlr}
+\hline
+Parâmetro no código & Símbolo & Valor \\ \hline
+\path{fracao_destroy} & $f$ & 0,171160 \\
+\path{fracao_piora_inicial} & $X$ & 0,028856 \\
+\path{razao_declinio} & $\rho$ & 0,000586 \\
+\path{penalidade_nao_alocada} & $\lambda$ & 8419,777983 \\
+\path{repair_k_regret} & $k_r$ & 8 \\
+\path{repair_noise_insercao} & $\mu$ & 0,000985 \\
+\path{repair_noise_prioridade} & $\nu$ & 5 \\
+\path{selecao_reativa_delta} & $\delta$ & 0,705920 \\
+\path{destroy_kappa} & $\kappa$ & 9,645645 \\
+\path{selecao_reativa_b} & $B$ & 85 \\ \hline
+\end{tabularx}
+\fonte{Configuração congelada UFES; demais condições permanecem as do plano.}
+\end{table}
+
+Esses valores caracterizam uma combinação selecionada. Não demonstram,
+isoladamente, que aumentar $\lambda$ ou reduzir o ruído causou a melhoria:
+vários parâmetros diferem da referência. A contribuição de cada decisão exige
+sensibilidade ou ablação controlada.
+
+\begin{table}[htbp]
+\centering\small
+\caption{FO descritiva da vencedora e da referência, com 15 sementes por instância.}
+\label{tab:fo-selecao}
+\begin{tabular}{lrrrr}
+\hline
+Instância & Média vencedora & Desvio amostral & Melhor--pior & Média referência \\
+\hline
+ALG\_20232 & 1321,33 & 10,26 & 1305--1335 & 1340,00 \\
+ALG\_20241 & 122,33 & 4,17 & 115--130 & 128,33 \\
+VIX\_20232 & 135,33 & 2,97 & 130--145 & 135,00 \\
+VIX\_20241 & 35,00 & 0,00 & 35--35 & 35,00 \\
+\hline
+\end{tabular}
+\fonte{Mesmas reavaliações da Tabela~\ref{tab:ranking-selecao}.}
+\end{table}
+
+A vencedora não precisa ter menor média de FO em todas as instâncias:
+em VIX\_20232, sua média é ligeiramente maior que a referência, e em
+VIX\_20241 elas coincidem. As médias da Tabela~\ref{tab:fo-selecao} descrevem
+magnitude e variabilidade, sem substituir a regra de postos.
+
+O resumo também reamostra 1000 vezes os blocos de sementes, com semente
+20260925, mantendo em cada bloco suas quatro instâncias. A frequência de
+primeiro lugar é aproximadamente 43,93\% para \texttt{r03\_c374} e 30,68\%
+para \texttt{r02\_c393}; empates dividem o crédito. Essa medida é um diagnóstico
+descritivo de estabilidade condicionado ao treino. Não é p-valor nem
+probabilidade de uma configuração ser a melhor em uma população de problemas,
+e não foi usada como critério de escolha.
+
+A extração e validação dos registros e o cálculo dos postos estão nos módulos
+abaixo. A revisão e o hash do plano identificam a proveniência da seleção:
+\begin{quote}\footnotesize\raggedright
+Leitura: \path{timetable/experiments/selecao_elites.py}\\
+Estatísticas: \path{timetable/experiments/selecao_resumo.py}\\
+Revisão Git: \texttt{6e73f573b6140d6b4fe597cb26a6e9601cc8bc90}\\
+SHA-256 do plano:\\
+\texttt{be8b928f7834cd3dee51f81d79659c6bea4db3ffddd958f2446e16a63e0b83e3}
+\end{quote}
+As contas aqui apresentadas são releituras desses resultados, sem executar
+nova campanha ou alterar suas fontes.
+
+\subsection{Piloto ITC: seleção por média de razões}
+\label{sec:irace-itc}
+O piloto ITC usa outro cenário: treino em comp01--comp07, validação em
+comp08--comp14, 360 iterações, teto de 120 segundos, inicial de construção 42
+e semente irace 1942. Foram 84 avaliações de sintonia. O adaptador R extrai
+uma elite com \texttt{getFinalElites}, usando \texttt{n=1}, e o procedimento de validação
+compara essa candidata com a referência nas sementes 31 e 47.
+
+São $7\times2=14$ pares de comparação e $14\times2=28$ execuções de validação.
+Para cada par, calculam-se as FOs da elite $e_{i,s}$ e da base $b_{i,s}$.
+O critério implementado em \path{scripts/experimentos/itc_piloto_sintonia.py} é
+\begin{equation}
+\label{eq:razao-itc}
+Q=\frac{1}{14}\sum_{i=8}^{14}\sum_{s\in\{31,47\}}
+\frac{e_{i,s}}{\max(1,b_{i,s})}.
+\end{equation}
+A elite é recomendada se $Q<1$; caso contrário, mantém-se a base.
+O valor registrado é $Q=0{,}8863431846580325$, que levou ao perfil opcional
+\path{config/itc2007/cb_ctt/piloto_sintonizado.toml}.
+
+Aqui há \emph{média das razões por par}, e não a razão entre a média de FO
+da elite e a média da base. Por exemplo, pares ilustrativos $(b,e)=(10,5)$
+e $(100,90)$ têm média de razões $(0{,}5+0{,}9)/2=0{,}7$, mas razão das
+médias $47{,}5/55\approx0{,}8636$. O denominador mínimo um evita divisão
+por zero; quando a base tem FO zero, a parcela não é uma razão relativa
+convencional. Como o piloto tem duas sementes por instância, sua média também
+equivale à média das sete médias de razões por instância.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Oito parâmetros ajustados no perfil exploratório ITC.}
+\label{tab:parametros-itc}
+\begin{tabularx}{\textwidth}{Xr}
+\hline
+Parâmetro & Valor \\ \hline
+\path{destroy_fracao_max} & 0,1682 \\
+\path{destroy_kappa} & 1,6054 \\
+\path{regret_k} & 8 \\
+\path{ruido} & 0,0896 \\
+\path{selecao_reativa_delta} & 3,9697 \\
+\path{fracao_piora_inicial} & 0,0688 \\
+\path{razao_declinio} & 0,0356 \\
+\path{penalidade_nao_alocada} & 377,4783 \\ \hline
+\end{tabularx}
+\fonte{Perfil opcional do piloto ITC.}
+\end{table}
+
+Permanecem fixos, entre outros, $f_{\min}=0{,}02$, $B=60$, os portfólios de
+12 destrutivos e cinco reparos e a conferência completa a cada 25 iterações.
+O valor de $Q$ corresponde a uma razão média aproximadamente 11,37\% abaixo de
+um; não comprova redução agregada de 11,37\% na soma das FOs nem superioridade
+estatística. O piloto não possui revisão científica preservada, seu Rdata
+foi reconstruído por reprodução dos custos e o espaço de diagnóstico é
+substituível. Assim, seu perfil é exploratório, sem equivalência à seleção
+preservada UFES e sem avaliação final nas instâncias reservadas.
+
+\subsection{Síntese dos critérios e alcance da escolha}
+\begin{table}[htbp]
+\centering\small
+\caption{Grandezas distintas que utilizam custos, mínimos ou médias.}
+\label{tab:criterios}
+\begin{tabularx}{\textwidth}{p{3.8cm}XX}
+\hline
+Etapa & Grandeza & Finalidade \\ \hline
+Uma execução ALNS & Mínimo da FO entre grades factíveis visitadas & Devolver a incumbente. \\
+Adaptação reativa & Média do custo penalizado por operador e segmento & Atualizar probabilidades. \\
+Operador não observado & Média das médias dos observados & Imputar custo no segmento. \\
+Corridas irace & Custos por caso e testes de eliminação & Produzir candidatas promissoras. \\
+Seleção UFES & Média entre instâncias das médias de postos entre sementes & Escolher \texttt{r03\_c374}. \\
+Validação do piloto ITC & Média de razões elite/base por par & Preferir elite se menor que um. \\
+FO média nas tabelas & Média aritmética de repetições & Descrever qualidade e dispersão. \\ \hline
+\end{tabularx}
+\fonte{Procedimentos implementados no projeto.}
+\end{table}
+
+A seleção UFES é um resultado de desenvolvimento a 740 iterações. O piloto
+ITC é uma referência exploratória a 360 iterações. Nenhum deles define
+automaticamente a configuração da comparação principal por tempo.
+O BRKGA também precisa de sintonia própria: os valores padrão de população,
+elite, mutantes, herança e RCL não são apresentados como vencedores de irace.
+O protocolo temporal prevê calibração e corridas separadas por problema e
+método, reavaliação balanceada das elites e congelamento antes da avaliação
+final. Resultados ainda não produzidos não são antecipados como conclusões.
