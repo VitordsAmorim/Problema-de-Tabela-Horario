@@ -1131,40 +1131,37 @@ de 200 execuções previstas nas dez instâncias UFES. O recorte contém 68 exec
 completas, todas factíveis. O lote usa \texttt{r03\_c374}, 20 sementes por instância
 e 1.480 iterações, com Python 3.11.9. A inicial de cada instância é fixa, com semente 42.
 
-A coluna Manual usa os locais publicados nas matrizes de oferta de Ciência da
-Computação e Engenharia de Computação de Vitória. Cruzamos disciplina, turma,
-dia e horário com os encontros da respectiva instância. Dos 575 encontros nas
-quatro instâncias, as matrizes identificam um local único para 468. Para outros
-13 encontros, adotamos os locais indicados pelo autor, registrados por turma,
-dia e horário na planilha de conferência. Em 2025/1, por exemplo, Estruturas
-de Dados usa o LabGrad3 na quarta-feira das 11h às 13h (turmas 02 e 03) e a
-sala 207 do CT9 das 15h às 17h (turmas 01 e 04). Restam 94 encontros com
-local a confirmar.
-Em cada semestre há locais publicados incompatíveis com os recursos
-da instância. Em 2026/1, por exemplo, a matriz indica a sala 202 do CT9 para
-Programação Orientada a Objetos na quarta-feira, das 15h às 17h, enquanto a
-instância exige laboratório para essa turma.
+A coluna Manual apresenta $f_M$, a FO das grades efetivamente ofertadas pela UFES
+em Vitória, calculada com os mesmos pesos e o mesmo avaliador do ALNS. Dia, horário
+e professor de cada encontro vêm da oferta oficial do semestre e não são alterados.
+Os locais vêm das matrizes de oferta e alocação de Ciência da Computação e
+Engenharia de Computação, cruzadas por disciplina, turma, dia e horário com os
+575 encontros das quatro instâncias.
 
-Com os mesmos pesos do ALNS, calculamos as cinco parcelas que dependem apenas
-dos horários, docentes e vínculos. Para estabilidade de sala, contamos apenas
-os recursos distintos por turma nos 481 encontros com local definido. A soma fornece
-um subtotal das penalidades demonstráveis na malha do modelo. Os locais em
-aberto podem acrescentar penalidades. Como há violações de restrições rígidas
-nas quatro referências, o subtotal não entra no cálculo de redução do ALNS.
+As matrizes citam salas de outros prédios, alternam sala e laboratório na mesma
+célula e omitem alguns locais. Por isso, completamos a alocação de salas dentro do
+cadastro de cada instância, o mesmo disponível ao ALNS, inclusive para as disciplinas
+de outros departamentos. Um modelo de programação inteira lexicográfico escolhe uma
+sala por encontro, sem alterar horários, e minimiza, nesta ordem: os encontros em
+recurso de tipo ou capacidade incompatível; os encontros fora do local publicado,
+aceitando qualquer lado de uma célula com sala e laboratório; e o número de recursos
+distintos por turma, como na estabilidade de sala da FO. Dos 575 encontros, 325
+permanecem no local publicado, 48 deles no lado compatível de uma célula com sala e
+laboratório; 99 mudam de sala porque o local publicado viola o tipo ou a capacidade
+exigidos pela instância; e 151 recebem sala do cadastro porque a matriz indica local
+fora dele ou não o informa. Em 2026/1, por exemplo, a matriz indica a sala 202 do CT9
+para Programação Orientada a Objetos na quarta-feira, das 15h às 17h, enquanto a
+instância exige laboratório para essa turma; o modelo a aloca no LabGrad4.
 
-Em uma análise complementar da grade manual, excluímos todas as ofertas com
-numeração decimal de turma, inclusive encontros compartilhados exclusivamente
-por essas subturmas. Permaneceram 396 dos 575 encontros. Preservamos os locais
-publicados e adotamos uma sala departamental simbólica para os dois blocos de
-Economia da Engenharia II (turma 02, 2025/2), cuja matriz informa o prédio CT1
-sem identificar a sala. Em 2025/2, os 101 encontros do recorte têm local
-definido e as seis parcelas somam 9.465. Em 26 encontros, o local está fora
-do cadastro ou viola o tipo ou a capacidade exigidos pela instância.
-Os subtotais dos demais semestres foram 11.380 (2025/1), 8.750 (2026/1) e
-7.410 (2026/2), com 58 encontros ao todo ainda sem local definido. A retirada de aulas altera a
-compactação curricular porque um horário antes adjacente a outra aula pode
-passar a ser isolado. A Tabela~\ref{tab:ufes-20-sementes} mantém o conjunto
-integral de encontros usado nas execuções do ALNS.
+As quatro grades resultam factíveis, com $f_M$ de 9.895 (2025/1), 8.170 (2025/2),
+7.645 (2026/1) e 6.640 (2026/2). A compactação curricular responde por 84,9\%,
+91,8\%, 85,0\% e 85,8\% desses valores, e as janelas dos professores por 14,1\%,
+7,3\%, 13,7\% e 12,8\%; a estabilidade de sala não passa de 25. Assim, $f_M$
+depende quase só de horários e docentes, e a alocação de salas pouco o altera.
+Parte da compactação é medida sobre perfis curriculares sintéticos, que são
+premissas das instâncias e não grupos observados de alunos; $f_M$ mede, portanto,
+a grade da UFES sob os critérios do modelo. A redução do ALNS em relação a $f_M$
+será calculada com a campanha completa.
 
 O grupo Construtivo apresenta $f_C$, a FO da única solução inicial utilizada.
 Para o ALNS, $f_{best}$ é o menor valor final entre as $n$ execuções concluídas,
@@ -1182,8 +1179,10 @@ para facilitar a comparação visual com a Tabela~\ref{tab:ufes-20-sementes}.
 % O JSON preserva sementes, identificadores, hashes, FOs e contagens deste recorte.
 % Atualizar texto, linhas, cobertura e recorte juntos ao incorporar novas execuções.
 % A Toy está fora das 200 execuções; somente sua FO inicial validada é exibida.
-% Manual: outputs/ufes/referencia_ufes/ (README, salas/, resultados/fo_ufes.csv). Registro por encontro, célula de origem,
-% dúvidas para confirmação, parcelas ponderadas e hashes das entradas.
+% Manual: outputs/ufes/referencia_ufes/resultados/fo_ufes.csv (commit 0f2aab6): sala por
+% encontro com origem e célula da matriz em salas/, penalidades e hashes no manifesto.
+% Colunas do ALNS: campanha de 1.480 iterações, versão das VIX com LabGrad2 de 30 lugares;
+% substituir pela campanha ufes_20_sementes_180s_20261109 quando concluída.
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
@@ -1195,7 +1194,7 @@ grades manuais de Vitória e resultados parciais do construtivo e do ALNS a 1.48
 \toprule
 \multirow{2}{*}{Instâncias} & Manual & Construtivo & \multicolumn{4}{c}{ALNS} \\
 \cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(l){4-7}
-  & Estado (subtotal) & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
+  & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
 \midrule
 Toy-UFES            & ---  & 40    & ---  & ---     & ---    & ---   \\
 Alegre-ES (2023/2)  & ND   & 1685  & 1300 & 1310,71 & 11,34  & 22,85 \\
@@ -1204,10 +1203,10 @@ Alegre-ES (2026/1)  & ND   & 2085  & 740  & 747,14  & 9,06   & 64,51 \\
 Alegre-ES (2026/2)  & ND   & 17260 & 1525 & 1545,00 & 15,55  & 91,16 \\
 Vitória-ES (2023/2) & ND   & 565   & 135  & 135,00  & 0,00   & 76,11 \\
 Vitória-ES (2024/1) & ND   & 285   & 35   & 35,00   & 0,00   & 87,72 \\
-Vitória-ES (2025/1) & IF (9905) & 4145  & 2715 & 2727,86 & 31,87  & 34,50 \\
-Vitória-ES (2025/2) & IF (8185) & 2430  & 1995 & 2005,00 & 7,07   & 17,90 \\
-Vitória-ES (2026/1) & IF (7640) & 2920  & 1570 & 1784,17 & 155,48 & 46,23 \\
-Vitória-ES (2026/2) & IF (6620) & 2670  & 1600 & 1642,50 & 40,71  & 40,07 \\
+Vitória-ES (2025/1) & 9895 & 4145  & 2715 & 2727,86 & 31,87  & 34,50 \\
+Vitória-ES (2025/2) & 8170 & 2430  & 1995 & 2005,00 & 7,07   & 17,90 \\
+Vitória-ES (2026/1) & 7645 & 2920  & 1570 & 1784,17 & 155,48 & 46,23 \\
+Vitória-ES (2026/2) & 6640 & 2670  & 1600 & 1642,50 & 40,71  & 40,07 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
@@ -1215,9 +1214,9 @@ Vitória-ES (2026/2) & IF (6620) & 2670  & 1600 & 1642,50 & 40,71  & 40,07 \\
 \footnotesize
 \textit{Notas:} As estatísticas usam somente execuções
 completas e factíveis. $f_C$ é a FO da inicial fixa e DP é amostral.
-Na coluna Manual, ND indica ausência de grade completa no acervo e IF indica
-incompatibilidade com a instância. Entre parênteses consta o subtotal de penalidades
-com os locais definidos. A FO de uma grade manual factível permanece indisponível.
+$f_M$ é a FO da grade ofertada pela UFES, com salas do cadastro da instância:
+a publicada quando compatível e, nos demais encontros, a escolhida pelo modelo
+de alocação descrito no texto. ND indica ausência de grade completa no acervo.
 A Toy-UFES é didática, sem grade institucional, e está fora das 200 execuções.
 \end{minipage}
 \par\bigskip
