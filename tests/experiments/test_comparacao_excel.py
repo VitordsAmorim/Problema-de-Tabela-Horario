@@ -16,6 +16,7 @@ from timetable.problems.ufes.referencia_institucional import (
     montar_relatorio,
 )
 from timetable.visualization.comparacao_excel import gerar_comparacao_excel
+from timetable.visualization.nomes_curriculos import nome_curriculo
 
 RAIZ = Path(__file__).resolve().parents[2]
 INSTANCIA = RAIZ / "data/instances/ufes/VIX_20262.txt"
@@ -88,7 +89,7 @@ def test_excel_preserva_detalhes_formulas_e_valores_sem_recalculo(tmp_path, cont
         assert len(formulas["Componentes FO"]._charts) == 1
         assert formulas["Comparação por curso"]["B6"].data_type == "s"
         assert wb["Alocações"].max_row == 5 + len(relatorio["alocacoes"])
-        assert wb["Grade UFES"]["A5"].value == relatorio["grades_ufes"][0]["curriculo"]
+        assert wb["Grade UFES"]["A5"].value == nome_curriculo(relatorio["grades_ufes"][0]["curriculo"])
         assert wb["Metodologia"]["B7"].value == sha256_arquivo(INSTANCIA)
     finally:
         wb.close()

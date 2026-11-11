@@ -10,6 +10,7 @@ from openpyxl.utils import get_column_letter
 from timetable.problems.ufes.models.aula import Aula
 from timetable.problems.ufes.models.problema import Problema
 from timetable.visualization.analise_fo_xlsx import escrever_aba_analise_fo
+from timetable.visualization.nomes_curriculos import nome_curriculo
 from timetable.visualization.grade import (
     construir_grade_curriculo,
     construir_grade_professor,
@@ -251,7 +252,7 @@ def exportar_excel_horarios(
         linha = _escrever_grade_na_aba(
             ws_cur,
             df,
-            f"Currículo {cur}",
+            nome_curriculo(cur),
             linha,
             prof_por_aula,
             alunos_por_aula,

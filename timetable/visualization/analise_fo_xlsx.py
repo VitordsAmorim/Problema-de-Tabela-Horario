@@ -14,6 +14,7 @@ from typing import Any, Dict, List
 
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+from timetable.visualization.nomes_curriculos import nome_curriculo
 
 _COR_TITULO = "FF2F5496"
 _COR_CABECALHO = "FFD6E4F0"
@@ -274,7 +275,7 @@ def _tabela_compactacao(ws, linha: int, detalhe: Dict[str, Any]) -> int:
             isoladas = dados.get("isoladas") or []
             linhas_dados.append(
                 [
-                    cur,
+                    nome_curriculo(cur),
                     str(dia),
                     ", ".join(str(p) for p in periodos),
                     ", ".join(str(p) for p in isoladas),
@@ -324,7 +325,7 @@ def _tabela_optativas(ws, linha: int, detalhe: Dict[str, Any]) -> int:
             ws,
             linha,
             [
-                str(v.get("curriculo", "-")),
+                nome_curriculo(v["curriculo"]) if v.get("curriculo") else "-",
                 str(v.get("id_aula", "-")),
                 str(v.get("dia", "-")),
                 str(v.get("horario", "-")),

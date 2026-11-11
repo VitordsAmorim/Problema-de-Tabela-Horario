@@ -15,6 +15,7 @@ import xlsxwriter
 from openpyxl import load_workbook
 
 from timetable.problems.ufes.referencia_institucional import COMPONENTES
+from timetable.visualization.nomes_curriculos import nome_curriculo
 
 AZUL = "#17365D"
 CLARO = "#D9EAF7"
@@ -352,7 +353,7 @@ def _montar_planilha(wb: xlsxwriter.Workbook, relatorio: dict[str, Any]) -> None
         aula = formato(bg_color="#F8FBFE", text_wrap=True)
         row = 4
         for grade in relatorio[f"grades_{origem}"]:
-            sheet.merge_range(row, 0, row, 5, grade["curriculo"], faixa)
+            sheet.merge_range(row, 0, row, 5, nome_curriculo(grade["curriculo"]), faixa)
             sheet.write_row(
                 row + 1, 0, ["Horário", "Segunda", "Terça", "Quarta", "Quinta", "Sexta"], cabecalho
             )

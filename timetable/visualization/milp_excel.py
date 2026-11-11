@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from timetable.visualization.nomes_curriculos import nome_curriculo
 
 _COR_TITULO = "FF2F5496"
 _COR_CABECALHO = "FFD6E4F0"
@@ -66,10 +67,10 @@ def resumir_violacoes(componente: str, detalhe: dict[str, Any]) -> str:
         for cur, info in sorted((detalhe.get("por_curriculo") or {}).items()):
             for dia, dados in sorted((info.get("por_dia") or {}).items()):
                 if dados.get("penalidade"):
-                    itens.append(f"{cur} dia {dia}: isolada(s) {dados.get('isoladas')}")
+                    itens.append(f"{nome_curriculo(cur)}, dia {dia}: isolada(s) {dados.get('isoladas')}")
     elif componente == "optativas_turno":
         for v in detalhe.get("violacoes") or []:
-            itens.append(f"{v.get('curriculo')} {v.get('id_aula')} "
+            itens.append(f"{nome_curriculo(v.get('curriculo'))}, {v.get('id_aula')} "
                          f"dia {v.get('dia')} horário {v.get('horario')}")
     elif componente == "sobrecarga_professor":
         for prof, info in sorted((detalhe.get("por_professor") or {}).items()):

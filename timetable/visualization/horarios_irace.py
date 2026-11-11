@@ -15,6 +15,7 @@ from openpyxl.utils import get_column_letter
 
 from timetable.visualization.analise_fo_xlsx import escrever_aba_analise_fo
 from timetable.visualization.export_pipeline import _PALETA_HEX, _escrever_grade_na_aba
+from timetable.visualization.nomes_curriculos import nome_curriculo
 
 
 def prefixos(registros: list[dict]) -> list[str]:
@@ -94,7 +95,7 @@ def escrever_grades(ws, registro: dict, modo: str) -> None:
                               [a for a in alocacoes if a["professor"] == nome]))
     else:
         for nome in problema["curriculos"]:
-            entidades.append((f"Currículo {nome}",
+            entidades.append((nome_curriculo(nome),
                               [a for a in alocacoes if nome in aulas[a["id_aula"]]["curriculos"]]))
     linha = 1
     for titulo, selecionadas in entidades:
