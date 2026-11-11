@@ -2,28 +2,30 @@
   "schema_version": 1,
   "instancia": "VIX_20262",
   "semestre": "2026/2",
-  "status": "fontes_originais_recuperadas_e_derivados_congelados",
-  "atualizado_em": "2026-11-09",
+  "status": "instancia_turma_regular_validada",
+  "atualizado_em": "2026-11-11",
   "observacoes": [
     "Os PDFs recuperados em 15/09/2026 têm o mesmo SHA-256 das cópias baixadas em 08/09/2026.",
     "O PDF de Informática disponível no link foi emitido em 21/08/2026, mas o derivado congelado registra a versão de 23/07/2026 e continua sendo a fonte efetiva da instância.",
     "A planilha denominada Optativas - 2026_2 conserva internamente a aba Todas Optativas 20242; o arquivo foi preservado como recebido e requer conferência antes de uso específico para 2026/2.",
     "Decisão institucional aplicável às instâncias VIX novas: Sala104, Sala108, Sala201, Sala204, Sala207 e Sala208 foram corrigidas de capacidade 50 para 55, conforme orientação de professores da UFES.",
     "A referência projetada passou na validação estrutural após a correção de capacidade; a referência não informa a sala utilizada.",
-    "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG."
+    "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG.",
+    "11/11/2026: instância regerada na versão só com a turma regular do semestre (períodos da paridade do semestre, primeira turma de cada curso CC/EC com o subgrupo 1 nos laboratórios, sem optativas), aprovada pelo autor; um perfil por período, sem perfis A/B. A versão de 09/11/2026 está preservada em data/instances_historicas/ufes/v20261109. Caminhos deste manifesto atualizados para a estrutura atual do repositório.",
+    "FIS13737 T05.1 (Física Experimental) segue o horário da grade do DI (sexta, primeiro horário), não o do relatório, por decisão do autor, para eliminar o conflito em EC_4; T05.2 deixou de compor a instância. EPR07923 T06.1 deixou de compor a instância (sem optativas)."
   ],
   "arquivo_instancia": {
-    "caminho": "data/instances/VIX_20262.txt",
-    "tamanho_bytes": 9132,
-    "sha256": "0295c7bbd367f8bf1b2e37219b7aa688f377800e4ad0731001933483acdc178e",
+    "caminho": "data/instances/ufes/VIX_20262.txt",
+    "tamanho_bytes": 4995,
+    "sha256": "067ab9226f68a5fe200e12b47583e63458366ff7697252a24a9e28e117459284",
     "status_validacao": "aprovada_referencia_sem_sala"
   },
   "referencia_ufes": {
-    "caminho": "data/pacotes_instancias/VIX_20262/referencia_ufes.csv",
-    "tamanho_bytes": 8107,
-    "sha256": "80e5f4c490cb7c476ba66a9713d65f3f69c9faead57eb510e1b2d8f554972ff3"
+    "caminho": "data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv",
+    "tamanho_bytes": 4134,
+    "sha256": "257ab6e10d043145d7f9542c5813ea2d0c00a1c0d4060ad07319f44c4e292135"
   },
-  "gerador": "scripts/gerar_instancia_cc_20262.py",
+  "gerador": "scripts/dados/gerar_instancia_cc_20262.py",
   "fontes": [
     {
       "id": "grade_cc",
@@ -154,5 +156,6 @@
       "sha256": "d611475360b189316fc5022e4127de3ad23912649067b5d78097a4ee60da76a2",
       "status": "preservado_congelado"
     }
-  ]
+  ],
+  "validador": "scripts/dados/validar_instancia_cc_20262.py"
 }

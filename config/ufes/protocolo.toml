@@ -1,6 +1,9 @@
 # Aprovações valem somente para os hashes abaixo.
 # 09/11/2026: VIX_20251, VIX_20252, VIX_20261 e VIX_20262 reaprovadas pelo autor com LabGrad2 = 40
 # lugares (antes 30), por confirmação de professores da UFES. Hashes anteriores no CHANGELOG.
+# 11/11/2026: as mesmas quatro aprovadas pelo autor na versão só com a turma regular do semestre
+# (períodos da paridade do semestre, primeira turma de cada curso, sem optativas; FisEx de
+# 2026/2 pela grade do DI). Versão anterior em data/instances_historicas/ufes/v20261109.
 treino = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
 avaliacao_final = ["ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"]
 
@@ -18,19 +21,19 @@ sha256 = "ffc11bffc23f2084b5eac3954eb49478acf5a9180946c6fbbe9ecb9b361f7733"
 
 [instancias.VIX_20251]
 arquivo = "data/instances/ufes/VIX_20251.txt"
-sha256 = "533e7ba8a01f05103fda9ef6ef68e950b59e90d7f0993d6e4384feb79a282523"
+sha256 = "6bc31815e3ab31ccedf239e74c759d7d7288fd2d1d915674af14f929b46b0ef0"
 
 [instancias.VIX_20252]
 arquivo = "data/instances/ufes/VIX_20252.txt"
-sha256 = "b1d0dafa71bd73c650de45d9295f50b5a197f52f911ae2b2a5252ab0fd5ff56d"
+sha256 = "deeda0a2cad189ded91a17eafd7d0320b55b735bd954b07a19b04627f49a7c97"
 
 [instancias.VIX_20261]
 arquivo = "data/instances/ufes/VIX_20261.txt"
-sha256 = "3664e3ad4bff37f02a6bdc0d8d58caf59d7698a1242c32a7bfa6b50cf7773229"
+sha256 = "41be4c4d7b4cd9a5b73d3eb6113ad59e3f257b72659c2cd99fd490cc0069fbd4"
 
 [instancias.VIX_20262]
 arquivo = "data/instances/ufes/VIX_20262.txt"
-sha256 = "0295c7bbd367f8bf1b2e37219b7aa688f377800e4ad0731001933483acdc178e"
+sha256 = "067ab9226f68a5fe200e12b47583e63458366ff7697252a24a9e28e117459284"
 
 [[exposicoes]]
 arquivo = "outputs/ufes/brkga/campanhas/brkga_20260922_ALG_20261/manifesto.json"

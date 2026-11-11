@@ -2,21 +2,21 @@
   "schema_version": 1,
   "instancia": "VIX_20251",
   "semestre": "2025/1",
-  "status": "instancia_preliminar_validada_com_dados_imputados_pendencia_perfis_curriculares",
-  "atualizado_em": "2026-11-09",
+  "status": "instancia_turma_regular_validada_com_dados_imputados",
+  "atualizado_em": "2026-11-11",
   "arquivo_instancia": {
-    "caminho": "data/instances/VIX_20251.txt",
-    "tamanho_bytes": 11700,
-    "sha256": "533e7ba8a01f05103fda9ef6ef68e950b59e90d7f0993d6e4384feb79a282523",
-    "status_validacao": "aprovada_referencia_sem_sala_com_dados_imputados_pendencia_perfis_curriculares"
+    "caminho": "data/instances/ufes/VIX_20251.txt",
+    "tamanho_bytes": 6319,
+    "sha256": "6bc31815e3ab31ccedf239e74c759d7d7288fd2d1d915674af14f929b46b0ef0",
+    "status_validacao": "aprovada_referencia_sem_sala_com_dados_imputados"
   },
   "referencia_ufes": {
-    "caminho": "data/pacotes_instancias/VIX_20251/referencia_ufes.csv",
-    "tamanho_bytes": 10050,
-    "sha256": "d5efcdaa531e120421eedb003ffd90fb6434b89cb75d1cb1f2445ff7a6a65366"
+    "caminho": "data/pacotes_instancias/ufes/VIX_20251/referencia_ufes.csv",
+    "tamanho_bytes": 5825,
+    "sha256": "add71598fc65a32d71d147966b9d1663c8295a9da374f73dc93af1fde0e51e4f"
   },
-  "gerador": "scripts/gerar_instancia_cc_20251.py",
-  "validador": "scripts/validar_instancia_cc_20251.py",
+  "gerador": "scripts/dados/gerar_instancia_cc_20251.py",
+  "validador": "scripts/dados/validar_instancia_cc_20251.py",
   "observacoes": [
     "Arquivos fornecidos pelo autor e organizados em 15/09/2026.",
     "Os links de origem ainda não foram registrados e não devem ser inferidos.",
@@ -30,7 +30,9 @@
     "Instância e referência projetada geradas em 16/09/2026; a validação estrutural foi aprovada sem verificação da sala, que não consta na referência.",
     "Foram imputadas dez ofertas HID/DEA e EPR; cada valor e todas as evidências consultadas constam em dados_derivados/diagnostico_fontes_20251.json.",
     "Pendência de modelagem: a composição dos perfis sintéticos EC_1A/B, EC_2A/B, EC_4A/B e EC_6A/B requer avaliação.",
-    "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG."
+    "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG.",
+    "11/11/2026: instância regerada na versão só com a turma regular do semestre (períodos da paridade do semestre, primeira turma de cada curso CC/EC com o subgrupo 1 nos laboratórios, sem optativas), aprovada pelo autor; um perfil por período, sem perfis A/B. A versão de 09/11/2026 está preservada em data/instances_historicas/ufes/v20261109. Caminhos deste manifesto atualizados para a estrutura atual do repositório.",
+    "Pendências dos perfis sintéticos A/B superadas pela versão de 11/11/2026. Das dez ofertas imputadas, três permanecem na instância: EPR07923 T03, EPR07935 T01 e EPR12990 T05.1."
   ],
   "fontes_ausentes_no_lote": [
     {

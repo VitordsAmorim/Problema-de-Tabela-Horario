@@ -80,7 +80,7 @@ def test_excel_preserva_detalhes_formulas_e_valores_sem_recalculo(tmp_path, cont
                 sum(sheet.cell(r, 7).value for r in range(6, sheet.max_row + 1))
                 == relatorio["resumo"][f"fo_{origem}"]
             )
-        assert wb["Resumo"]["B6"].value == 6615
+        assert wb["Resumo"]["B6"].value == 1535  # VIX_20262, turma regular (11/11/2026)
         assert wb["Resumo"]["B8"].value == 0
         assert wb["Resumo"]["B9"].value == 0
         assert formulas["Resumo"]["B6"].value == "='Componentes FO'!D11"

@@ -154,13 +154,13 @@ def test_cc_ec_20262_recursos_e_dados_externos_atualizados():
     }
     assert p.cursos["ALGLIN_T05"].alunos == 45
     assert p.cursos["ALGLIN_T05"].professores == ["ALANCARDEK_VIEIRA"]
-    assert p.cursos["ALEG_T061"].alunos == 40
-    assert p.cursos["ALEG_T061"].professores == ["RITA_FERONI"]
+    # Turma regular de 2026/2 (11/11/2026): o 9º período de EC fica fora do 2º semestre.
+    assert "ALEG_T061" not in p.cursos
     assert p.cursos["PIC1_T01"].tipo == "L"
     assert p.cursos["PIC1_T01"].aulas == 2
     assert "PIC1_T01_S" not in p.cursos
     assert "PIC1_T01_L" not in p.cursos
-    assert len(p.cursos) == 69
+    assert len(p.cursos) == 37
 
 
 def test_mudanca_de_pesos_invalida_inicial(tmp_path):

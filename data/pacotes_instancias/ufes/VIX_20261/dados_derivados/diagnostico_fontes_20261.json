@@ -71,9 +71,9 @@
     }
   ],
   "contagens": {
-    "cursos_modelados": 78,
-    "curriculos": 32,
-    "aulas_fixas": 74,
+    "cursos_modelados": 42,
+    "curriculos": 9,
+    "aulas_fixas": 39,
     "registros_di_extraidos": 83,
     "registros_externos_extraidos": 419
   },
@@ -110,7 +110,9 @@
     "PI1_T01: indicação Sala/Lab; todas as aulas marcadas L.",
     "REDES_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
     "SOE_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
-    "EC_4: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-    "EC_6: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito."
+    "CC_3: turma regular; fora: ED_T02_03.",
+    "EC_1: turma regular; fora: PLAB_T052 PLAB_T053 PLAB_T054.",
+    "EC_3: turma regular; fora: CELE1_T052_G2 CLOG_T052_G2 ED_T02_03.",
+    "Turma regular (períodos ímpares, primeira turma, sem optativas): 42 de 78 cursos."
   ]
 }

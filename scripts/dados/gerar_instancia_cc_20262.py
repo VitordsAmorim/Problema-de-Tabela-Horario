@@ -64,6 +64,15 @@ _names = [
 SOFT_WEIGHTS = [(n, _profile["pesos_soft"][n]) for n in _names]
 WEIGHTS = [-1] * 9 + [int(v) if v.is_integer() else v for _, v in SOFT_WEIGHTS]
 SHIFT_8_TO_12 = {("INF16159", "02"), ("INF16159", "03"), ("INF17421", "01")}
+# Versão das VIX a partir de 11/11/2026: só a turma regular do semestre (selecionar_turma_regular)
+# e Física Experimental pela grade do DI. False reproduz a versão anterior, preservada em
+# data/instances_historicas/ufes/v20261109.
+VERSAO_TURMA_REGULAR = True
+# Decisão do autor (11/11/2026): Física Experimental segue o horário da grade do DI (aba 4P de
+# EC: 05.1 sexta 7h-9h, 05.2 quarta 7h-9h). O relatório do Departamento de Física informa terça
+# e quinta 9h-11h, o que punha a turma 01 de AOC em conflito com FisEx no 4º período de EC. É a
+# única divergência entre relatório e grade nas aulas externas das VIX de 2025/1 a 2026/2.
+HORARIOS_DA_GRADE = {("FIS13737", "05.1"): {(4, 0)}, ("FIS13737", "05.2"): {(2, 0)}}
 
 
 def normalize(text):
@@ -293,6 +302,9 @@ def build_raw(links):
             item.update(type="L", group=f"{record['disciplina']}_LAB")
         item["slots"], extra = schedule_blocks(item["horarios"], key)
         notes += extra
+        if VERSAO_TURMA_REGULAR and key in HORARIOS_DA_GRADE:
+            item["slots"] = set(HORARIOS_DA_GRADE[key])
+            notes.append(f"{key[0]} T{key[1]}: horário da grade do DI, não o do relatório.")
         selected.append(item)
 
     # ELE15942 tem encontros comuns e dois grupos. A estrutura é preservada
@@ -434,6 +446,81 @@ def fallback_profiles(codes, by_code):
     return [sorted(group) for group in groups]
 
 
+def periodos_do_semestre(semester):
+    """Paridade dos períodos regulares: 1 no 1º semestre (ímpares), 0 no 2º (pares)."""
+    return int(str(semester).split("/")[1]) % 2
+
+
+def chave_alternativa(course):
+    """Turmas paralelas e subgrupos de laboratório da mesma disciplina são alternativas.
+
+    O encontro comum de uma disciplina com subgrupos (grupo terminado em _COMUM) é obrigatório
+    e fica fora das alternativas.
+    """
+    comum = str(course["group"]).endswith("_COMUM")
+    return course["subject"], "COMUM" if comum else ""
+
+
+def selecionar_turma_regular(courses):
+    """Somente a turma regular do semestre (decisão do autor, 11/11/2026).
+
+    1. Períodos da paridade do semestre: ímpares no 1º, pares no 2º (entrada anual), como nas
+       instâncias VIX_20232 e VIX_20241 do ERI-ES.
+    2. Sem optativas: abas OPT e cursos marcados como optativos ficam de fora.
+    3. Uma turma por disciplina em cada período: as alternativas são ordenadas pelo código do
+       curso e vale a primeira combinação sem conflito de horário. Na prática é a primeira turma
+       do curso (CC ou EC) no período e, nos laboratórios com subgrupos, o encontro comum mais o
+       subgrupo 1.
+    Cursos fora de todas as combinações escolhidas são descartados; os demais ficam só com os
+    currículos em que foram escolhidos. Turmas conjuntas mantêm o total de alunos da sala.
+    """
+    paridade = periodos_do_semestre(SEMESTER)
+    by_code = {c["code"]: c for c in courses}
+    bases = defaultdict(list)
+    for c in courses:
+        if c["elective"]:
+            continue
+        for b in c["curricula"]:
+            periodo = b.split("_")[1]
+            if periodo != "OPT" and int(periodo) % 2 == paridade:
+                bases[b].append(c["code"])
+    escolhidos, notes = defaultdict(set), []
+    for b in sorted(bases):
+        alternativas = defaultdict(list)
+        for code in bases[b]:
+            alternativas[chave_alternativa(by_code[code])].append(code)
+        chaves = sorted(alternativas)
+        escolha = next(
+            (
+                combo
+                for combo in product(*(sorted(alternativas[k]) for k in chaves))
+                if not any(
+                    by_code[x]["slots"] & by_code[y]["slots"]
+                    for i, x in enumerate(combo)
+                    for y in combo[i + 1 :]
+                )
+            ),
+            None,
+        )
+        if escolha is None:
+            raise ValueError(f"{b}: nenhuma combinação de turmas sem conflito na grade publicada")
+        for code in escolha:
+            escolhidos[code].add(b)
+        fora = sorted(set(bases[b]) - set(escolha))
+        if fora:
+            notes.append(f"{b}: turma regular; fora: {' '.join(fora)}.")
+    selecionados = []
+    for c in courses:
+        if c["code"] in escolhidos:
+            c["curricula"] = escolhidos[c["code"]]
+            selecionados.append(c)
+    notes.append(
+        f"Turma regular ({'períodos ímpares' if paridade else 'períodos pares'}, primeira turma, "
+        f"sem optativas): {len(selecionados)} de {len(courses)} cursos."
+    )
+    return selecionados, notes
+
+
 def assemble():
     links, abbreviations, mixed = read_matrices()
     raw, notes = build_raw(links)
@@ -456,6 +543,9 @@ def assemble():
         }
     for c in courses:
         c["professor_token"] = tokens[c["professor"]]
+    if VERSAO_TURMA_REGULAR:
+        courses, extra = selecionar_turma_regular(courses)
+        notes += extra
     courses.sort(key=lambda c: c["code"])
     by_code = {c["code"]: c for c in courses}
     curricula = defaultdict(list)
@@ -470,6 +560,9 @@ def assemble():
     for base in sorted(curricula, key=curriculum_order):
         if base.endswith("OPT"):
             profiles = elective_profiles(curricula[base], by_code)
+        elif VERSAO_TURMA_REGULAR:
+            # Um único currículo por período, já sem conflito (selecionar_turma_regular).
+            profiles = [sorted(curricula[base])]
         else:
             profiles, orphans = period_profiles(curricula[base], by_code)
             if orphans:
@@ -510,6 +603,15 @@ def assemble():
         f"Pesos: {len(WEIGHTS)}",
         "",
         f"# CC + EC, UFES, {SEMESTER}; alunos = Ofertadas.",
+        *(
+            [
+                "# Turma regular: periodos "
+                + ("impares" if periodos_do_semestre(SEMESTER) else "pares")
+                + ", primeira turma de cada curso, sem optativas."
+            ]
+            if VERSAO_TURMA_REGULAR
+            else []
+        ),
         "# Externas: horario/professor fixos. Intervalos impares ocupam blocos interceptados.",
         "# Sala/Lab na matriz: todas as aulas da turma sao do tipo L.",
         "",

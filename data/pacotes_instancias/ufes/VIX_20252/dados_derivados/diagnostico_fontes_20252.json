@@ -17,22 +17,11 @@
     }
   ],
   "imputacoes": [],
-  "pendencias_modelagem": [
-    {
-      "tipo": "perfis_curriculares_sinteticos",
-      "situacao": "requer avaliacao",
-      "avisos": [
-        "CC_3: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-        "EC_3: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-        "EC_5: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-        "EC_7: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito."
-      ]
-    }
-  ],
+  "pendencias_modelagem": [],
   "contagens": {
-    "cursos_modelados": 73,
-    "curriculos": 33,
-    "aulas_fixas": 65,
+    "cursos_modelados": 36,
+    "curriculos": 9,
+    "aulas_fixas": 30,
     "registros_di_extraidos": 94,
     "registros_externos_operacionais": 388,
     "ofertas_imputadas": 0
@@ -63,9 +52,11 @@
     "INF16161 01+02 agrupadas: 40 ofertadas.",
     "INF16165 01+02 agrupadas: 40 ofertadas.",
     "STA15932 05+11 agrupadas: 45 ofertadas.",
-    "CC_3: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-    "EC_3: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-    "EC_5: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-    "EC_7: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito."
+    "CC_4: turma regular; fora: POO_T02_03.",
+    "CC_6: turma regular; fora: COMPSOC_T02_03.",
+    "EC_10: turma regular; fora: COMPSOC_T02_03.",
+    "EC_4: turma regular; fora: FISEX_T052 POO_T02_03.",
+    "EC_6: turma regular; fora: SEMB1_T052N_G2.",
+    "Turma regular (períodos pares, primeira turma, sem optativas): 36 de 73 cursos."
   ]
 }

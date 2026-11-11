@@ -24,15 +24,15 @@ def test_referencia_ufes_projetada_e_factivel_e_auditavel():
     eventos = detalhar_penalidades(avaliacao, ctx.pesos_soft)
 
     assert avaliacao.hard_ok
-    assert avaliacao.stats == {"total_aulas": 135, "alocadas": 135}
-    assert len(linhas) == 135
+    assert avaliacao.stats == {"total_aulas": 72, "alocadas": 72}
+    assert len(linhas) == 72
     # Manhã e vespertino não geram sobrecarga de manhã/noite.
-    assert avaliacao.objetivo == 6615
+    assert avaliacao.objetivo == 1535
     assert avaliacao.soft_penalidades == {
         "estabilidade_sala": 0,
-        "janelas_professor": 17,
-        "estabilidade_horario": 13,
-        "compactacao_curriculo": 57,
+        "janelas_professor": 6,
+        "estabilidade_horario": 7,
+        "compactacao_curriculo": 12,
         "optativas_turno": 0,
         "sobrecarga_professor": 0,
     }

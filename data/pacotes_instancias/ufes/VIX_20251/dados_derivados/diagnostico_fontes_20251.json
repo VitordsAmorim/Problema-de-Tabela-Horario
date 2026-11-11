@@ -674,22 +674,11 @@
       ]
     }
   ],
-  "pendencias_modelagem": [
-    {
-      "tipo": "perfis_curriculares_sinteticos",
-      "situacao": "requer avaliacao",
-      "avisos": [
-        "EC_1: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-        "EC_2: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-        "EC_4: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-        "EC_6: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito."
-      ]
-    }
-  ],
+  "pendencias_modelagem": [],
   "contagens": {
-    "cursos_modelados": 79,
-    "curriculos": 37,
-    "aulas_fixas": 79,
+    "cursos_modelados": 45,
+    "curriculos": 9,
+    "aulas_fixas": 43,
     "registros_di_extraidos": 84,
     "registros_externos_operacionais": 312,
     "ofertas_imputadas": 10
@@ -747,9 +736,12 @@
     "CC_T01: indicação Sala/Lab; todas as aulas marcadas L.",
     "TIC_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
     "BD2_T01_02: indicação Sala/Lab; todas as aulas marcadas L.",
-    "EC_1: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-    "EC_2: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-    "EC_4: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito.",
-    "EC_6: conflitos internos entre componentes distintos; particionado em 2 perfis livres de conflito."
+    "CC_1: turma regular; fora: PROG1_T03_04.",
+    "CC_3: turma regular; fora: ED_T02_03.",
+    "EC_1: turma regular; fora: PLAB_T052 PLAB_T053 PLAB_T054 PROG1_T03_04.",
+    "EC_3: turma regular; fora: CELE1_T052_G2 CLOG_T052_G2 ED_T02_03.",
+    "EC_5: turma regular; fora: EB1_T052_G2.",
+    "EC_7: turma regular; fora: ECON2_T02.",
+    "Turma regular (períodos ímpares, primeira turma, sem optativas): 45 de 79 cursos."
   ]
 }

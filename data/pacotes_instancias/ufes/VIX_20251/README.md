@@ -14,8 +14,12 @@ A aba `Todas Optativas 20242` é aceita para 2025/1 por confirmação do autor.
 Eliete Maria de Oliveira Caldeira, currículo EC_OPT. O grupo HST preserva HID07777
 e usa códigos equivalentes como evidência da imputação de 45 alunos.
 
-Instância: 79 componentes, 37 perfis, 79 encontros fixos. Perfis A/B sintéticos de
-EC_1, EC_2, EC_4 e EC_6 são premissas da versão aprovada, não grupos observados.
+Versão de 11/11/2026: só a turma regular do semestre (períodos ímpares, primeira turma
+de cada curso CC/EC, subgrupo 1 nos laboratórios, sem optativas), um perfil por período.
+A versão anterior, com perfis A/B e optativas, está em `data/instances_historicas/ufes/v20261109`.
+Instância: 45 componentes, 9 perfis, 43 encontros fixos. Das dez ofertas imputadas,
+três permanecem: EPR07923 T03, EPR07935 T01 e EPR12990 T05.1. `ELE16011` (optativa)
+não compõe esta versão.
 
 Entradas: `data/instances/ufes/VIX_20251.txt`, `referencia_ufes.csv` e extrações/
 diagnósticos em `dados_derivados/`. Preservar bytes e hashes. A referência não

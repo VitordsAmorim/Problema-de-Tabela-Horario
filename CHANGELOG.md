@@ -13,6 +13,47 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 11/11/2026: VIX novas só com a turma regular do semestre
+
+Por decisão do autor, as quatro instâncias de teste de Vitória (VIX_20251, VIX_20252, VIX_20261
+e VIX_20262) passaram a representar só a turma regular do semestre, o mesmo recorte das VIX de
+treino do ERI-ES: períodos da paridade do semestre (ímpares em 2025/1 e 2026/1, pares em 2025/2 e
+2026/2), a primeira turma de cada curso CC/EC (subgrupo 1 nos laboratórios), sem optativas e com
+um perfil por período. Motivo: os perfis A/B eram partições sintéticas sem observação (premissa
+registrada como pendência desde 16/09/2026) e as optativas e turmas não regulares misturavam
+alunos que a instância não sabe agrupar. Turmas conjuntas mantêm o total de alunos da sala física
+(ex.: `AOC_T01_02` com 55 em 2026/1).
+
+Implementação: `selecionar_turma_regular` em `scripts/dados/gerar_instancia_cc_20262.py` (gerador
+comum), ativada por `VERSAO_TURMA_REGULAR = True`; com `False`, o gerador reproduz a versão
+anterior (conferido: diferença só na linha de comentário do caminho dos pesos). A escolha da
+turma é a primeira combinação de alternativas, em ordem de código, sem conflito no perfil. Em
+2026/2 o 4º período de EC não tinha combinação sem conflito: no relatório de Física, `FIS13737`
+T05.1 (terça 09h-11h) e T05.2 (quinta 09h-11h) chocavam com AOC turma 01 (terça e quinta 09h-11h).
+O autor escolheu o horário da grade do DI para T05.1 (sexta 07h-09h), constante `HORARIOS_DA_GRADE`; foi a única divergência relatório/grade entre as 91
+aulas externas das quatro instâncias. ALNS, construtivo, BRKGA, MILP e avaliador não interpretam
+nomes de currículo: nenhum código do solver mudou.
+
+Tamanhos (cursos/currículos/aulas fixas): VIX_20251 79/37/79 para 45/9/43; VIX_20252 73/33/65 para
+36/9/30; VIX_20261 78/32/74 para 42/9/39; VIX_20262 69/31/53 para 37/9/30. Validadores aprovam a
+grade praticada como solução viável nas quatro. Nova aprovação por hash em
+`config/ufes/protocolo.toml`:
+
+| Instância | SHA-256 anterior (09/11/2026) | SHA-256 novo |
+|---|---|---|
+| VIX_20251 | `533e7ba8a01f05103fda9ef6ef68e950b59e90d7f0993d6e4384feb79a282523` | `6bc31815e3ab31ccedf239e74c759d7d7288fd2d1d915674af14f929b46b0ef0` |
+| VIX_20252 | `b1d0dafa71bd73c650de45d9295f50b5a197f52f911ae2b2a5252ab0fd5ff56d` | `deeda0a2cad189ded91a17eafd7d0320b55b735bd954b07a19b04627f49a7c97` |
+| VIX_20261 | `3664e3ad4bff37f02a6bdc0d8d58caf59d7698a1242c32a7bfa6b50cf7773229` | `41be4c4d7b4cd9a5b73d3eb6113ad59e3f257b72659c2cd99fd490cc0069fbd4` |
+| VIX_20262 | `0295c7bbd367f8bf1b2e37219b7aa688f377800e4ad0731001933483acdc178e` | `067ab9226f68a5fe200e12b47583e63458366ff7697252a24a9e28e117459284` |
+
+A versão anterior (TXT e referências projetadas) está em `data/instances_historicas/ufes/v20261109`.
+Consequência: a campanha `ufes_20_sementes_180s_20261109` e as soluções iniciais
+`iniciais_ufes_20261109` usam a versão anterior e não se comparam às novas instâncias; uma nova
+campanha completa será executada. Testes de contagem e da referência projetada da VIX_20262
+(FO 1535, 72 aulas) foram atualizados; manifestos e READMEs dos pacotes também.
+
+---
+
 ## 10/11/2026: FO das grades UFES de 2023/2 e 2024/1 (VIX_20232 e VIX_20241)
 
 Para completar a coluna Manual nas VIX, a grade que a UFES ofertou em 2023/2 e 2024/1 foi

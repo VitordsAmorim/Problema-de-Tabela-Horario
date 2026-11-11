@@ -11,10 +11,10 @@ Uma falha do construtivo não prova inviabilidade da instância.
 | ALG_20232, ALG_20241, VIX_20232, VIX_20241 | Treino do cenário vigente | Congeladas nos bytes usados pelas campanhas; não sobrescrever |
 | toy_UFES | Controle funcional e regressão | Congelada |
 | ALG_20261, ALG_20262 | Teste reservado | Versões aprovadas pelo autor por hash; preservar as premissas das entradas |
-| VIX_20251 | Teste reservado | Dez ofertas HID/DEA e EPR imputadas; perfis sintéticos `EC_1A/B`, `EC_2A/B`, `EC_4A/B`, `EC_6A/B` |
-| VIX_20252 | Teste reservado | Sem imputação; `ELE16013` T02 conciliada como `INF16013` T02; perfis `CC_3A/B`, `EC_3A/B`, `EC_5A/B`, `EC_7A/B` |
-| VIX_20261 | Teste reservado | Divergências conciliadas em `dados_derivados/diagnostico_fontes_20261.json`; perfis `EC_4A/B`, `EC_6A/B` |
-| VIX_20262 | Teste reservado | Oferta conjunta CC/EC: 69 disciplinas, 31 currículos, 10 salas, quatro laboratórios e 53 encontros fixos; perfis sintéticos e tipos S/L assumidos |
+| VIX_20251 | Teste reservado | Turma regular, períodos ímpares: 45 componentes, 9 perfis, 43 encontros fixos; três ofertas EPR com alunos imputados |
+| VIX_20252 | Teste reservado | Turma regular, períodos pares: 36 componentes, 9 perfis, 30 encontros fixos; sem imputação |
+| VIX_20261 | Teste reservado | Turma regular, períodos ímpares: 42 componentes, 9 perfis, 39 encontros fixos; divergências em `dados_derivados/diagnostico_fontes_20261.json` |
+| VIX_20262 | Teste reservado | Turma regular, períodos pares: 37 componentes, 9 perfis, 30 encontros fixos; Física Experimental pela grade do DI; tipos S/L assumidos |
 
 `VIX_20232` e `VIX_20241` têm, desde 10/11/2026, pacote só com a grade UFES publicada (planilhas
 do DI), a referência derivada e o manifesto; o pacote não gera nem altera a instância e serve para
@@ -32,11 +32,20 @@ Em 09/11/2026, por confirmação de professores da UFES, `LabGrad2` passou de 30
 nas quatro VIX novas (constante `LABS` do gerador comum e uma linha em cada TXT), com nova
 aprovação por hash no protocolo. Campanhas anteriores a essa data usaram 30 lugares; os hashes
 antigos estão no [CHANGELOG](../../CHANGELOG.md).
+Em 11/11/2026, por decisão do autor, as quatro VIX novas passaram a representar só a turma
+regular do semestre: períodos da paridade do semestre (ímpares no 1º, pares no 2º), a primeira
+turma de cada curso CC/EC, com o subgrupo 1 nos laboratórios, sem optativas e com um perfil por
+período (sem perfis A/B). Turmas conjuntas mantêm o total de alunos da sala física. Na VIX_20262,
+`FIS13737` T05.1 segue o horário da grade do DI (sexta, 07h às 09h), não o do relatório, que
+chocava com AOC em EC_4. O seletor é `selecionar_turma_regular` no gerador comum
+(`VERSAO_TURMA_REGULAR = False` reproduz a versão anterior). A versão de 09/11/2026 está em
+`data/instances_historicas/ufes/v20261109`, com as referências projetadas correspondentes.
 
 ## Premissas a revisar se houver alteração das entradas
 
-1. Perfis reais de alunos nos períodos com componentes distintos simultâneos (lista por
-   instância na tabela acima). As fontes não dizem quais grupos cursam cada combinação.
+1. Recorte da turma regular nas VIX novas: alunos de turmas não regulares, de optativas e dos
+   períodos fora da paridade do semestre não estão representados, mas ocupam salas e docentes
+   na oferta real. A FO de uma grade dessas instâncias não é a FO da oferta completa.
 2. Tipos S/L das disciplinas sem indicação inequívoca na matriz (VIX_20262).
 3. ALG_20261: se o noturno tem mesmo dois horários por dia (três currículos ocupam toda essa
    malha); alunos de `REDESCOMP` frente aos 30 lugares do `lab2` (diagnóstico aponta 40); se
@@ -120,7 +129,7 @@ blocos por interseção.
 
 ### `EPR07923`
 
-Por decisão do autor, `EPR07923`, turma 06.1, é mantida como optativa oferecida
+Válido para a versão de 09/11/2026 (optativa, fora da versão turma regular). Por decisão do autor, `EPR07923`, turma 06.1, é mantida como optativa oferecida
 à Engenharia de Computação no 9º período:
 
 - 40 ofertadas;
@@ -134,7 +143,7 @@ código informado pelo autor.
 
 ### Perfis curriculares
 
-Turmas paralelas são expandidas em perfis de aluno. Em `CC_3`, `EC_3`, `EC_4`
+Válido para a versão de 09/11/2026; a versão turma regular tem um perfil por período. Turmas paralelas são expandidas em perfis de aluno. Em `CC_3`, `EC_3`, `EC_4`
 e `EC_7`, as próprias matrizes contêm componentes distintos simultâneos. Como
 as fontes não dizem quais grupos de alunos cursam cada combinação, esses
 períodos foram particionados em dois grupos livres de conflito. Os componentes comuns e os grupos da mesma oferta são mantidos coerentes.
