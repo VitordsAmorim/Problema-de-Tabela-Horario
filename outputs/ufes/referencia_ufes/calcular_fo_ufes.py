@@ -3,9 +3,12 @@
 Executar da raiz do repositório:
     python outputs/ufes/referencia_ufes/calcular_fo_ufes.py             # gera os TXT e avalia
     python outputs/ufes/referencia_ufes/calcular_fo_ufes.py --avaliar   # só avalia os TXT
+    python outputs/ufes/referencia_ufes/calcular_fo_ufes.py --avaliar --excel  # e gera as planilhas
 
 Etapas, por instância VIX:
 1. Horário oficial: referencia_ufes.csv do pacote (dia, bloco de 2 h, professor; sem sala).
+   VIX_20232 e VIX_20241 (instâncias do ERI-ES, sem gerador no projeto) recebem esse arquivo
+   de referencia_vix_antigas.py, a partir das mesmas grades do DI.
 2. Locais publicados: matrizes "Oferta e Alocação" de CC e EC (fontes_originais/grades).
 3. Sala de cada aula, sempre no cadastro da instância (mesmo universo do ALNS), por um
    MILP lexicográfico resolvido com HiGHS:
@@ -13,8 +16,11 @@ Etapas, por instância VIX:
      (ii)  máximo de aulas num local publicado (no par "Sala/Lab", qualquer lado conta);
      (iii) mínima estabilidade de sala (recursos distintos menos 1, por curso);
      (iv)  desempate: recurso de menor capacidade.
+   Sala fixada na própria instância (AULAS_FIXAS com sala, só em VIX_20232) é obrigatória.
    Dia, horário e professor nunca mudam.
 4. Solução em TXT (solucoes/) e FO pelo avaliador do projeto, sem alterá-lo (resultados/).
+5. Com --excel, uma planilha por instância (excel/) no mesmo layout das soluções do ALNS:
+   abas Salas, Curriculos, Professores e Análise FO, pelo exportador do projeto.
 
 Escreve somente dentro desta pasta. A extração das matrizes reaproveita a leitura usada na
 conferência manual de 04/11/2026 (tmp/manual_ufes/cruzar.py), com duas grafias a mais
@@ -54,7 +60,7 @@ from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.problems.ufes.solution.operacoes import alocar  # noqa: E402
 from timetable.problems.ufes.solution.solucao import Solucao  # noqa: E402
 
-INSTANCIAS = ("VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262")
+INSTANCIAS = ("VIX_20232", "VIX_20241", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262")
 DIAS = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta")
 TRACOS = str.maketrans({"\u2013": "-", "\u2014": "-", "\u2212": "-"})
 
@@ -114,14 +120,15 @@ def turmas(texto: str) -> set[str]:
     return set(partes) - {""}
 
 
-def projetar(dia: int, inicio: int, fim: int, termo: str, codigo: str, grupos: set[str]):
+def projetar(dia: int, inicio: int, fim: int, termo: str, codigo: str, grupos: set[str],
+             n_horarios: int = 6):
     """Blocos de 2 h interceptados pelo intervalo publicado (regra dos geradores)."""
     if inicio == 8 and fim == 12 and (
         (termo in ("20252", "20262") and codigo == "INF16159" and grupos & {"02", "03"})
         or (termo == "20262" and codigo == "INF17421" and "01" in grupos)
     ):
         inicio, fim = 9, 13
-    return {(dia, h) for h in range(6) if max(inicio, 7 + 2 * h) < min(fim, 9 + 2 * h)}
+    return {(dia, h) for h in range(n_horarios) if max(inicio, 7 + 2 * h) < min(fim, 9 + 2 * h)}
 
 
 def locais(texto: str) -> tuple[set[str], bool]:
@@ -160,7 +167,7 @@ def registrar(plano, termo, codigo, sec, texto, slots, quando, origem):
                               texto=(f"T{sec} " if sec else "") + limpo, loc=loc, duvida=duvida))
 
 
-def ler_matriz(path: Path, termo: str, plano) -> None:
+def ler_matriz(path: Path, termo: str, plano, n_horarios: int = 6) -> None:
     wb = load_workbook(path, data_only=True)
     for ws in wb:
         mescladas = {(a.min_row, a.min_col): a.max_row for a in ws.merged_cells.ranges}
@@ -181,7 +188,8 @@ def ler_matriz(path: Path, termo: str, plano) -> None:
                                 continue
                             slots = set()
                             for ini, fim in faixas:
-                                slots |= projetar(d, int(ini), int(fim), termo, cod[0], turmas(sec))
+                                slots |= projetar(d, int(ini), int(fim), termo, cod[0], turmas(sec),
+                                                  n_horarios)
                             quando = ", ".join(f"{dia} {i}-{f}h" for i, f in faixas)
                             registrar(plano, termo, cod[0], sec, linha, slots, quando, origem)
                     continue
@@ -198,7 +206,7 @@ def ler_matriz(path: Path, termo: str, plano) -> None:
                         sec = m[1] if m else ""
                         fim_trecho = achados[j + 1].start() if j + 1 < len(achados) else None
                         descr = trecho[m.end() if m else 0: fim_trecho]
-                        slots = projetar(d, ini, fim, termo, cod[0], turmas(sec))
+                        slots = projetar(d, ini, fim, termo, cod[0], turmas(sec), n_horarios)
                         registrar(plano, termo, cod[0], sec, descr, slots,
                                   f"{DIAS[d]} {ini}-{fim}h", origem)
 
@@ -222,7 +230,11 @@ def no_cadastro(local: str, salas, labs) -> str | None:
         ct, n = int(m[1]), int(m[2])
         codigo = f"Sala{n}" if ct == 9 else f"CT{ct}_Sala{n}"
         return codigo if codigo in salas else None
-    return local if local in labs else None
+    if local in labs:
+        return local
+    # VIX_20232 e VIX_20241 (ERI-ES) chamam os laboratórios do CT9 de Lab1, Lab2 e Lab3.
+    m = re.fullmatch(r"LabGrad(\d)", local)
+    return f"Lab{m[1]}" if m and f"Lab{m[1]}" in labs else None
 
 
 def ler_referencia(path: Path) -> list[dict]:
@@ -240,7 +252,7 @@ def cruzar(inst: str, ctx) -> list[dict]:
     termo = inst[-5:]
     plano: dict[str, list[dict]] = defaultdict(list)
     for grade in caminhos["grades"]:
-        ler_matriz(grade, termo, plano)
+        ler_matriz(grade, termo, plano, ctx.problema.horarios_por_dia)
     salas, labs = ctx.problema.salas, ctx.problema.laboratorios
     linhas = []
     for r in ler_referencia(caminhos["referencia"]):
@@ -305,6 +317,13 @@ def alocar_salas(linhas: list[dict], ctx) -> dict:
         if len(idx) > 1:
             for c, _, _ in recursos:
                 h.addConstr(sum(y[i, c] for i in idx) <= 1)
+    # Sala fixada na instância (RFt5): obrigatória, mesmo que a grade publique outro local.
+    fixas = {(f.codigo_curso, f.dia, f.horario): f.sala for f in prob.aulas_fixas if f.sala}
+    for i, l in enumerate(linhas):
+        sala = fixas.get((l["curso"], l["dia"], l["horario"]))
+        l["sala_fixa"] = sala
+        if sala is not None:
+            h.addConstr(y[i, sala] == 1)
     h.run()
     status = h.getModelStatus()
     if status != highspy.HighsModelStatus.kOptimal:
@@ -319,7 +338,9 @@ def alocar_salas(linhas: list[dict], ctx) -> dict:
         usados[l["curso"]].add(c)
         l["recurso"], l["capacidade_recurso"] = c, capacidade[c]
         l["viola_tipo_ou_capacidade"] = int(not compat[i, c])
-        if l["publicadas"] and c in l["publicadas"]:
+        if l["sala_fixa"] is not None and c not in l["publicadas"]:
+            l["origem_sala"] = "fixada_na_instancia"
+        elif l["publicadas"] and c in l["publicadas"]:
             if not compat[i, c]:
                 l["origem_sala"] = "publicada_incompativel"
             elif len(l["publicadas"]) > 1:
@@ -351,11 +372,11 @@ CABECALHO_TXT = """\
 # Salas: escolha e evidência por aula em {salas}
 # Formato: curso recurso dia horario professor (uma linha por aula)
 # dia: 0 segunda, 1 terça, 2 quarta, 3 quinta, 4 sexta
-# horario: 0 07h-09h, 1 09h-11h, 2 11h-13h, 3 13h-15h, 4 15h-17h, 5 17h-19h
+# horario: {blocos}
 """
 
 
-def escrever_txt(inst: str, linhas: list[dict]) -> Path:
+def escrever_txt(inst: str, linhas: list[dict], n_horarios: int = 6) -> Path:
     caminhos = entradas(inst)
     destino = PASTA / "solucoes" / f"{inst}.txt"
     corpo = CABECALHO_TXT.format(
@@ -363,6 +384,7 @@ def escrever_txt(inst: str, linhas: list[dict]) -> Path:
         instancia=rel(caminhos["instancia"]), sha_inst=sha256(caminhos["instancia"]),
         referencia=rel(caminhos["referencia"]), sha_ref=sha256(caminhos["referencia"]),
         salas=rel(PASTA / "salas" / f"{inst}.csv"),
+        blocos=", ".join(f"{h} {bloco(h)}" for h in range(n_horarios)),
     )
     ordem = sorted(linhas, key=lambda x: (x["curso"], x["dia"], x["horario"]))
     corpo += "".join(f'{l["curso"]} {l["recurso"]} {l["dia"]} {l["horario"]} {l["professor"]}\n'
@@ -463,6 +485,18 @@ def conferir_horario(inst: str, linhas: list[dict]) -> None:
         raise ValueError(f"{inst}: TXT diverge do horário oficial: {(oficial - txt) + (txt - oficial)}")
 
 
+def exportar_planilha(inst: str, ctx, sol, aval) -> Path:
+    """Mesmo layout das planilhas do ALNS: Salas, Curriculos, Professores e Análise FO."""
+    from timetable.visualization.export_pipeline import exportar_excel_horarios
+
+    rotulo = "Grade UFES publicada" + ("" if aval.hard_ok else " (com violações hard)")
+    return Path(exportar_excel_horarios(
+        ctx.problema, ctx.aulas, sol, PASTA / "excel", f"UFES_{inst}.xlsx",
+        res=aval, pesos_soft=ctx.pesos_soft, nome_construtivo=rotulo,
+        variante_janelas=ctx.avaliador.variante_janelas,
+    ))
+
+
 # -------------------------------------------------------------------------- execução
 
 
@@ -478,12 +512,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--avaliar", action="store_true",
                         help="não gera os TXT; apenas avalia os existentes em solucoes/")
+    parser.add_argument("--excel", action="store_true",
+                        help="exporta uma planilha por instância em excel/ (layout do ALNS)")
     args = parser.parse_args()
 
     manifesto_path = PASTA / "resultados" / "manifesto.json"
     anterior = json.loads(manifesto_path.read_text(encoding="utf-8")) if manifesto_path.exists() else {}
     geracao = anterior.get("geracao", {}) if args.avaliar else {}
-    linhas_fo, linhas_pen, avaliacao = [], [], {}
+    linhas_fo, linhas_pen, avaliacao, planilhas = [], [], {}, []
 
     for inst in INSTANCIAS:
         caminhos = entradas(inst)
@@ -491,7 +527,7 @@ def main() -> int:
         if not args.avaliar:
             cruzadas = cruzar(inst, ctx)
             milp = alocar_salas(cruzadas, ctx)
-            txt = escrever_txt(inst, cruzadas)
+            txt = escrever_txt(inst, cruzadas, ctx.problema.horarios_por_dia)
             salas = escrever_salas(inst, cruzadas)
             geracao[inst] = {
                 "entradas": {rel(p): sha256(p) for p in
@@ -502,7 +538,8 @@ def main() -> int:
         txt = PASTA / "solucoes" / f"{inst}.txt"
         linhas = ler_txt(txt)
         conferir_horario(inst, linhas)
-        aval = ctx.avaliador.avaliar(montar_solucao(linhas, ctx))
+        sol = montar_solucao(linhas, ctx)
+        aval = ctx.avaliador.avaliar(sol)
         with (PASTA / "salas" / f"{inst}.csv").open(encoding="utf-8") as arq:
             origens = Counter(r["origem_sala"] for r in csv.DictReader(arq))
         linha = {"instancia": inst, "semestre": semestre(inst), "fo": aval.objetivo,
@@ -510,7 +547,7 @@ def main() -> int:
         linha.update({c: aval.soft_custos[c] for c in COMPONENTES})
         linha["aulas"] = aval.stats["alocadas"]
         for origem in ("publicada", "publicada_lado_do_par", "publicada_incompativel",
-                       "reatribuida", "projetada"):
+                       "reatribuida", "projetada", "fixada_na_instancia"):
             linha[f"aulas_{origem}"] = origens.get(origem, 0)
         linha["descricao_violacoes"] = " | ".join(aval.violacoes_hard)
         linhas_fo.append(linha)
@@ -523,6 +560,10 @@ def main() -> int:
                            "soft_penalidades": aval.soft_penalidades}
         estado = "factível" if aval.hard_ok else f"{len(aval.violacoes_hard)} violação(ões) hard"
         print(f"{inst}: FO = {aval.objetivo:.0f} ({estado})")
+        if args.excel:
+            planilha = exportar_planilha(inst, ctx, sol, aval)
+            planilhas.append(rel(planilha))
+            print(f"    planilha: {rel(planilha)}")
 
     with (PASTA / "resultados" / "fo_ufes.csv").open("w", encoding="utf-8", newline="") as arq:
         w = csv.DictWriter(arq, fieldnames=list(linhas_fo[0]), lineterminator="\n")
@@ -551,6 +592,7 @@ def main() -> int:
         "script": {"arquivo": rel(Path(__file__)), "sha256": sha256(Path(__file__))},
         "geracao": geracao,
         "avaliacao": avaliacao,
+        "planilhas": planilhas or anterior.get("planilhas", []),
     }
     manifesto_path.write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n",
                               encoding="utf-8")

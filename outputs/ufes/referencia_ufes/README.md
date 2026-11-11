@@ -1,7 +1,8 @@
 # Referência UFES: FO das grades publicadas no portal
 
 Finalidade: calcular, com a função objetivo atual do projeto, o valor das grades de horário
-que a UFES ofertou em Vitória (CC e EC) em 2025/1, 2025/2, 2026/1 e 2026/2. É a coluna
+que a UFES ofertou em Vitória (CC e EC) em 2023/2, 2024/1, 2025/1, 2025/2, 2026/1 e 2026/2.
+É a coluna
 "Manual" da tabela UFES do artigo. Tudo o que serve a esse cálculo está nesta pasta; as
 entradas ficam nos pacotes de instância e são identificadas por SHA-256 no manifesto.
 
@@ -22,40 +23,133 @@ de `construir_solucao_referencia`, que inventa uma sala estável por curso, na v
 instâncias (LabGrad2 com 30 lugares). As parcelas de
 tempo são idênticas; só a estabilidade de sala muda, porque agora as salas seguem a grade.
 
+### Instâncias de treino VIX_20232 e VIX_20241 (10/11/2026)
+
+Mesma régua, nas instâncias do ERI-ES congeladas nos bytes das campanhas (sem alteração).
+Fonte: `resultados/fo_ufes.csv`.
+
+| Instância | FO | Factível | Janelas | Estab. horário | Compactação | Estab. sala |
+|---|---:|---|---:|---:|---:|---:|
+| VIX_20232 | 1170 | sim | 150 | 20 | 1000 | 0 |
+| VIX_20241 | 950 | não (1 RFt6) | 200 | 45 | 700 | 5 |
+
+- São instâncias de treino (sintonia do irace): a FO da grade UFES nelas é descritiva e não
+  sustenta conclusão de generalização.
+- Elas não têm gerador nem `referencia_ufes.csv` de origem. O horário oficial sai de
+  `referencia_vix_antigas.py`, a partir das planilhas "Horários e Locais" do DI de cada
+  semestre, com a correspondência curso da instância para código e turma registrada no script
+  e no `manifesto_fontes.json` de cada pacote (regras: turma única, turno do currículo ou
+  docente do PDF de oferta do DI). As 21 aulas fixas de VIX_20232 e as 35 de VIX_20241 batem
+  com as células publicadas.
+- VIX_20241 tem 1 violação inevitável: na segunda 11h-13h há três aulas tipo L de 40 alunos
+  (PIC2 e PLAB fixadas, ED_EC da grade) para dois laboratórios com 40 lugares (Lab1 e Lab3; o
+  Lab2 tem 20). O MILP comprova que 1 é o mínimo e mantém ED_EC na Sala 208 publicada. Na grade
+  real essa aula de ED é em sala comum e o PLab usa laboratório do CT2; a violação vem do tipo
+  L por disciplina e de aulas externas que ocupam laboratórios da instância, não da UFES.
+- Em VIX_20232, COMPSOC_CC e COMPSOC_EC têm o docente JOSE na instância; na grade, a turma 01
+  (seg/qua 15h-17h) é de outra professora. Pelo turno do currículo, COMPSOC_CC recebe essa
+  turma e as duas janelas de JOSE na quarta (100 na FO) decorrem dessa simplificação da
+  instância, que vale igualmente para o ALNS.
+
 ## Conteúdo
 
 | Caminho | O que é |
 |---|---|
-| `calcular_fo_ufes.py` | Único script: lê as matrizes, escolhe as salas, grava os TXT e avalia |
+| `calcular_fo_ufes.py` | Script principal: lê as matrizes, escolhe as salas, grava os TXT e avalia |
+| `referencia_vix_antigas.py` | Gera `referencia_ufes.csv` e `manifesto_fontes.json` dos pacotes VIX_20232 e VIX_20241 a partir das grades do DI |
 | `solucoes/VIX_*.txt` | A solução da UFES: uma linha por aula, `curso recurso dia horario professor` |
 | `salas/VIX_*.csv` | Por aula: sala escolhida, origem da escolha, locais publicados e célula da matriz |
 | `resultados/fo_ufes.csv` | FO, factibilidade, parcelas ponderadas e contagem de aulas por origem |
 | `resultados/penalidades.csv` | Cada penalidade soft, com entidade, dia, horário e motivo |
+| `excel/UFES_VIX_*.xlsx` | Planilha no layout das soluções do ALNS: Salas, Curriculos, Professores e Análise FO (gerada com `--excel`; fora do Git) |
+| `sensibilidade_compactacao.py` | Reconta a compactação curricular da grade UFES e das execuções de uma campanha do ALNS em cinco variantes (somente leitura) |
+| `resultados/sensibilidade_<campanha>*.csv` | Saídas do script acima: uma linha por solução e resumo por instância e variante |
 | `resultados/manifesto.json` | Commit, assinatura do modelo, ambiente, pesos, hashes de entradas e saídas, MILP |
 | `conferencia/conferencia_manual_ufes.xlsx` | Conferência manual de 04 e 05/11 (histórico; substituída por `salas/`; local, fora do Git como todo `.xlsx`) |
 
 Entradas usadas, sem cópia: `data/instances/ufes/VIX_*.txt`,
 `data/pacotes_instancias/ufes/VIX_*/referencia_ufes.csv` e
 `data/pacotes_instancias/ufes/VIX_*/fontes_originais/grades/{CC,EC}_Alocacao_Oferta_*.xlsx`.
+Os pacotes de VIX_20232 e VIX_20241 foram criados em 10/11/2026 só com as grades do DI, a
+referência derivada e o manifesto de procedência.
 
 ## Como reproduzir
 
 Da raiz do repositório, com o `.venv` do projeto (já tem `highspy` 1.15.1):
 
 ```powershell
+.\.venv\Scripts\python.exe outputs\ufes\referencia_ufes\referencia_vix_antigas.py
 .\.venv\Scripts\python.exe outputs\ufes\referencia_ufes\calcular_fo_ufes.py
 .\.venv\Scripts\python.exe outputs\ufes\referencia_ufes\calcular_fo_ufes.py --avaliar
+.\.venv\Scripts\python.exe outputs\ufes\referencia_ufes\calcular_fo_ufes.py --avaliar --excel
 ```
 
-O primeiro gera `salas/`, `solucoes/` e `resultados/`. O segundo só reavalia os TXT existentes.
-Duas gerações seguidas produziram TXT e CSV byte a byte idênticos.
+O primeiro só é necessário se as grades de 2023/2 ou 2024/1 mudarem. O segundo gera `salas/`,
+`solucoes/` e `resultados/`. O terceiro só reavalia os TXT existentes. O quarto também exporta `excel/UFES_<instância>.xlsx` com o mesmo exportador das planilhas
+do ALNS (`timetable/visualization/export_pipeline.py`, `exportar_excel_horarios`).
+Duas gerações seguidas produziram TXT e CSV byte a byte idênticos. Em 10/11/2026 a geração
+das seis instâncias rodou no ambiente de nuvem (Python 3.13, HiGHS 1.15.1, sem git): as quatro
+VIX novas saíram byte a byte iguais às de 09/11 e o manifesto registra esse ambiente. Rodar de
+novo no `.venv` do Windows ao fim da campanha atualiza commit e ambiente no manifesto.
+
+## Sensibilidade da compactação
+
+`sensibilidade_compactacao.py` avalia a grade UFES e cada execução concluída de uma campanha do
+ALNS com o avaliador do projeto e reconta só a compactação curricular; as outras parcelas não
+mudam, e a FO de cada variante é a oficial menos o peso da compactação vezes a diferença de
+aulas isoladas. Motivo: os perfis de turmas paralelas (expansão), de partição por conflito e os
+grupos de optativas são artefatos de modelagem e podem pesar de forma desigual sobre a UFES e o
+ALNS (doc de projeto `claude/perfis_curriculares_justica_20261110.md`).
+
+| Variante | Como conta as aulas isoladas |
+|---|---|
+| `oficial` | Soma sobre todos os perfis (FO atual, semântica do ITC-2007) |
+| `media` | Perfis de expansão com peso $1/|P_b|$ por período-base $b$ |
+| `uma_vez` | Nos perfis de expansão, cada aula isolada conta uma vez por período-base |
+| `sem_artef` | Oficial sem os perfis de partição e sem os grupos de optativas |
+| `combinada` | `media` e `sem_artef` juntas |
+
+Depois que a campanha terminar, da raiz do repositório:
+
+```powershell
+.\.venv\Scripts\python.exe outputs\ufes\referencia_ufes\sensibilidade_compactacao.py --campanha ufes_20_sementes_180s_20261109
+```
+
+- Com a campanha `em_andamento` o script não roda (retorno 2), para não disputar CPU com o
+  ALNS; `--mesmo-em-andamento` força a leitura.
+- Execuções cujo `instancia_sha256` difere do arquivo em `--dir-instancias` são ignoradas e
+  contadas; FO recalculada diferente da registrada gera aviso. Para campanhas anteriores a
+  09/11/2026 (`LabGrad2` com 30 lugares), passe `--dir-instancias` com as versões antigas.
+- Saídas: `resultados/sensibilidade_<campanha>.csv` (FO por variante, isoladas por tipo de
+  perfil, pares de disciplinas de grupos diferentes no mesmo horário) e
+  `resultados/sensibilidade_<campanha>_resumo.csv` (FO UFES; média, desvio, mínimo e máximo do
+  ALNS; razão UFES/ALNS; redução percentual; execuções do ALNS abaixo da UFES).
+
+Teste de 10/11/2026 na campanha antiga `ufes_20_sementes_1480` (7 execuções por instância,
+instâncias antigas com SHA-256 conferido, nenhuma FO divergente). Reproduz a análise manual
+anterior. Razão entre a FO da UFES e a média do ALNS, calculada pelo script:
+
+| Instância | oficial | media | uma_vez | sem_artef | combinada |
+|---|---:|---:|---:|---:|---:|
+| VIX_20251 | 3,63 | 4,10 | 3,59 | 2,75 | 2,74 |
+| VIX_20252 | 4,07 | 4,01 | 4,03 | 3,04 | 2,75 |
+| VIX_20261 | 4,29 | 4,29 | 3,71 | 3,82 | 3,63 |
+| VIX_20262 | 4,03 | 3,87 | 3,79 | 4,50 | 4,26 |
+
+O ALNS fica abaixo da UFES nas 7 execuções, em todas as variantes. A direção é robusta; a
+magnitude varia de 2,7 a 4,5 vezes, e a maior queda vem de retirar partição e optativas em
+2025/1 e 2025/2. Esses números são da campanha antiga e servem só como teste do script; a
+comparação do artigo usa a campanha nova.
 
 ## Regras
 
 1. Dia, horário e professor vêm de `referencia_ufes.csv` e nunca mudam. O script confere que
    cada TXT reproduz exatamente essa grade.
-2. Sala de cada aula, sempre no cadastro da instância (10 salas e 4 laboratórios), o mesmo
-   universo do ALNS, inclusive para disciplinas de outros departamentos. MILP lexicográfico
+2. Sala de cada aula, sempre no cadastro da instância (10 salas e 4 laboratórios nas VIX
+   novas; 8 salas e 3 laboratórios nas antigas), o mesmo universo do ALNS, inclusive para
+   disciplinas de outros departamentos. Sala fixada na própria instância (RFt5, só em
+   VIX_20232) é obrigatória. Nas instâncias antigas, `LabGrad1` e `LabGrad3` da grade
+   correspondem a `Lab1` e `Lab3`. MILP lexicográfico
    (HiGHS), em ordem de prioridade:
    1. menos aulas em recurso de tipo ou capacidade incompatível;
    2. mais aulas num local publicado (no par "Sala/Lab", qualquer lado conta);
@@ -64,9 +158,11 @@ Duas gerações seguidas produziram TXT e CSV byte a byte idênticos.
 3. Origem registrada em `salas/*.csv`:
    - `publicada`: único local publicado, no cadastro e compatível;
    - `publicada_lado_do_par`: célula "Sala/Lab", lado compatível com o tipo;
-   - `publicada_incompativel`: local publicado mantido apesar do tipo (nenhuma aula na versão atual);
+   - `publicada_incompativel`: local publicado mantido apesar do tipo (só ED_EC na segunda, VIX_20241);
    - `reatribuida`: havia local publicado no cadastro, mas incompatível ou ocupado;
-   - `projetada`: local fora do cadastro (CT1, CT2, CT12, CCE...) ou não informado.
+   - `projetada`: local fora do cadastro (CT1, CT2, CT12, CCE...) ou não informado;
+   - `fixada_na_instancia`: sala fixada pela instância diferente do local publicado (FISEX em
+     Lab3, publicado no CCE LabFisica, VIX_20232).
 4. Avaliação pelo `Avaliador` do projeto, sem nenhuma alteração de código.
 
 ## Ressalvas
@@ -83,6 +179,11 @@ Duas gerações seguidas produziram TXT e CSV byte a byte idênticos.
 - COMPSOC_T01 e COMPSOC_T04 (2026/2) aparecem na matriz na mesma sala e bloco (CT12 Sala 201,
   fora do cadastro). O relatório do DI mostra duas turmas com docentes distintos; cada uma
   recebe uma sala própria do cadastro.
+- Nas instâncias antigas as reatribuições têm as mesmas causas: tipo L em disciplinas que a
+  grade põe em sala comum, Sala202 com 35 lugares e, em VIX_20241, Sala104 com 20 lugares para
+  turmas de 40 (22 aulas em VIX_20232 e 23 em VIX_20241).
+- As planilhas do DI de 2023/2 e 2024/1 foram modificadas no Drive depois do semestre; são a
+  última versão publicada.
 - A pasta é versionada por exceção no `.gitignore`; arquivos `.xlsx` continuam fora do Git.
 
 ## Status
@@ -95,5 +196,9 @@ Duas gerações seguidas produziram TXT e CSV byte a byte idênticos.
 - [ ] Rodar construtivo, iniciais e ALNS na versão nova das instâncias antes de comparar
 - [x] Comentário de procedência em `tabela_horario.tex` aponta esta pasta
 - [x] Pasta versionada no Git (exceção no `.gitignore`)
-- [ ] Atualizar os valores da coluna Manual na tabela do artigo
+- [x] Atualizar os valores da coluna Manual na tabela do artigo (Tabela 6, $f_M$)
+- [x] Script de sensibilidade da compactação criado e testado na campanha antiga
+- [ ] Rodar a sensibilidade na campanha `ufes_20_sementes_180s_20261109` ao final
+- [x] Grades de VIX_20232 e VIX_20241 extraídas das planilhas do DI, FO calculada e planilhas Excel geradas (10/11/2026)
+- [ ] Decidir como reportar VIX_20241 (infactível por 1 RFt6) na Tabela 6
 - [ ] Rodar uma vez no `.venv` do Windows (roteiro em `RETOMADA_CAMPANHA_UFES.md`)

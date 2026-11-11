@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "instancia": "VIX_20232",
+  "semestre": "2023/2",
+  "status": "referencia_institucional_para_instancia_de_treino",
+  "atualizado_em": "2026-11-10",
+  "arquivo_instancia": {
+    "caminho": "data/instances/ufes/VIX_20232.txt",
+    "tamanho_bytes": 2512,
+    "sha256": "1d76852b9f91b8d48222a74c46bc2787042663518dac848549ca9693c20be834",
+    "origem": "ERI-ES (Lima et al., 2024); congelada nos bytes das campanhas, não alterada"
+  },
+  "referencia_ufes": {
+    "caminho": "data/pacotes_instancias/ufes/VIX_20232/referencia_ufes.csv",
+    "tamanho_bytes": 2974,
+    "sha256": "ddba80cc070c9257e3998317c8d50b9f05e2b0a7a870f3488d9340390995be52"
+  },
+  "gerador": "outputs/ufes/referencia_ufes/referencia_vix_antigas.py",
+  "fontes": [
+    {
+      "caminho": "data/pacotes_instancias/ufes/VIX_20232/fontes_originais/grades/CC_Alocacao_Oferta_2023_2.xlsx",
+      "sha256": "40cf45266cee9b0696ac40ef3d517ffe6d43717812521baa34194157b64fc089",
+      "titulo": "Oferta - 2023/2 - Ciência da Computação",
+      "google_drive_id": "1WHyeUC5aKPcvoBwGz3XR7tDlilMduQYKWXxkijytz74",
+      "url": "https://docs.google.com/spreadsheets/d/1WHyeUC5aKPcvoBwGz3XR7tDlilMduQYKWXxkijytz74",
+      "pagina": "https://informatica.ufes.br/pt-br/oferta-de-disciplinas",
+      "modificado_no_drive": "2023-08-11T13:47:07.510Z",
+      "obtido_em": "2026-11-10",
+      "via": "conector Google Drive, exportação xlsx"
+    },
+    {
+      "caminho": "data/pacotes_instancias/ufes/VIX_20232/fontes_originais/grades/EC_Alocacao_Oferta_2023_2.xlsx",
+      "sha256": "0c56a60131f0da21eaf0cdbe10a34b5e6e257b32d113b9dc092888a7c252c257",
+      "titulo": "Oferta - 2023/2 - Engenharia de Computação",
+      "google_drive_id": "1j8oW8XKjJx5LVwD_NpiEu4PJNnHrAoRTEQCF_pJzoH4",
+      "url": "https://docs.google.com/spreadsheets/d/1j8oW8XKjJx5LVwD_NpiEu4PJNnHrAoRTEQCF_pJzoH4",
+      "pagina": "https://informatica.ufes.br/pt-br/oferta-de-disciplinas",
+      "modificado_no_drive": "2024-08-18T17:44:24.503Z",
+      "obtido_em": "2026-11-10",
+      "via": "conector Google Drive, exportação xlsx"
+    }
+  ],
+  "oferta_di_pdf": {
+    "url": "https://informatica.ufes.br/sites/informatica.ufes.br/files/field/anexo/oferta_2023-2_0.pdf",
+    "uso": "docente por turma nos casos com mais de uma turma do mesmo código; arquivo não copiado para o pacote"
+  },
+  "correspondencia": {
+    "CALC2_CC": {
+      "codigo": "MAT15931",
+      "turma": "02",
+      "regra": "unica"
+    },
+    "PROG2_CC": {
+      "codigo": "INF16153",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "ELD": {
+      "codigo": "INF16152",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "LOG1_CC": {
+      "codigo": "INF15973",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "POO_CC": {
+      "codigo": "INF15933",
+      "turma": "01",
+      "regra": "turno"
+    },
+    "SO": {
+      "codigo": "INF15980",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "LFA": {
+      "codigo": "INF16155",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "GRAFOS": {
+      "codigo": "INF16028",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "TBO": {
+      "codigo": "INF15975",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "COMPSOC_CC": {
+      "codigo": "INF16159",
+      "turma": "01",
+      "regra": "turno"
+    },
+    "ES2_CC": {
+      "codigo": "INF16160",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "TC": {
+      "codigo": "INF16162",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "PAP": {
+      "codigo": "INF16161",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "MP": {
+      "codigo": "INF16165",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "ALGLIN": {
+      "codigo": "MAT15932",
+      "turma": "05",
+      "regra": "unica"
+    },
+    "FIS1": {
+      "codigo": "FIS13696",
+      "turma": "05",
+      "regra": "unica"
+    },
+    "CALC2_EC": {
+      "codigo": "MAT15931",
+      "turma": "05",
+      "regra": "unica"
+    },
+    "PROG2_EC": {
+      "codigo": "INF16153",
+      "turma": "02",
+      "regra": "unica"
+    },
+    "PIC1": {
+      "codigo": "INF16190",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "DAC": {
+      "codigo": "ELE15929",
+      "turma": "05.1",
+      "regra": "unica"
+    },
+    "CELE2": {
+      "codigo": "ELE15940",
+      "turma": "05.1-2",
+      "regra": "unica"
+    },
+    "POO_EC": {
+      "codigo": "INF15933",
+      "turma": "03",
+      "regra": "turno"
+    },
+    "FISEX": {
+      "codigo": "FIS13737",
+      "turma": "05.1-2",
+      "regra": "unica"
+    },
+    "AOC": {
+      "codigo": "INF16154",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "PROB": {
+      "codigo": "STA15932",
+      "turma": "05",
+      "regra": "unica"
+    },
+    "EMAG1": {
+      "codigo": "ELE15941",
+      "turma": "05.1",
+      "regra": "unica"
+    },
+    "AMSD": {
+      "codigo": "ELE15951",
+      "turma": "05.1",
+      "regra": "unica"
+    },
+    "ES1_EC": {
+      "codigo": "INF15978",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "COMCOM": {
+      "codigo": "INF16192",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "REDES_EC": {
+      "codigo": "INF16158",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "SEMB1": {
+      "codigo": "ELE15942",
+      "turma": "05.1-2",
+      "regra": "unica"
+    },
+    "BD1": {
+      "codigo": "INF15979",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "COMPSOC_EC": {
+      "codigo": "INF16159",
+      "turma": "02",
+      "regra": "turno"
+    }
+  },
+  "regras_contagem": {
+    "unica": 29,
+    "turno": 4,
+    "docente": 0
+  },
+  "decisoes": [
+    "POO (INF15933): as turmas 01 e 04 (ter/qui 13-15) e 02 e 03 (seg/qua 9-11) são duas aulas conjuntas de JOAO PAULO ANDRADE ALMEIDA. POO_CC (CC_4, vespertino) recebe a turma 01 e POO_EC (EC_4, matutino) a turma 03, pelo turno do currículo. A troca daria o mesmo horário ao professor e mudaria só a compactação dos dois currículos.",
+    "Computador e Sociedade (INF16159): a instância tem COMPSOC_CC (CC_6, vespertino) e COMPSOC_EC (EC_10, matutino), ambas com o docente JOSE. Na grade, JOSE GONCALVES PEREIRA FILHO dá a aula conjunta de sexta 9-13 (turmas 03 CC e 02 EC) e PATRICIA DOCKHORN COSTA a de seg/qua 15-17 (01 CC e 04 EC). Pôr as duas na sexta criaria conflito de professor na instância; vale o turno: COMPSOC_CC recebe a turma 01 e COMPSOC_EC a turma 02. O docente avaliado é o da instância.",
+    "PROG2_CC tem docente FLAVIO na instância; o PDF do DI informa THIAGO OLIVEIRA DOS SANTOS para a turma 01. Vale o docente da instância.",
+    "Disciplinas de outros departamentos com aulas práticas por subturma (CELE2, SEMB1): valem as duas aulas fixadas na instância; as sessões de laboratório de 1 h não fazem parte da instância.",
+    "FISEX: as duas aulas fixadas correspondem às turmas 05.2 (quarta 7-9) e 05.1 (sexta 9-11), ambas no CCE LabFisica; a instância fixa Lab3."
+  ],
+  "observacoes": [
+    "Instância de treino: a FO da grade UFES nela é descritiva e não entra em conclusão de generalização.",
+    "As planilhas do Drive foram modificadas depois do semestre (ver modificado_no_drive); representam a última versão publicada, não necessariamente a vigente no início das aulas.",
+    "Os bytes da exportação xlsx podem mudar a cada download; o hash registrado é o do arquivo copiado para o pacote."
+  ]
+}

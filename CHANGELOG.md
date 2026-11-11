@@ -13,6 +13,27 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 10/11/2026: FO das grades UFES de 2023/2 e 2024/1 (VIX_20232 e VIX_20241)
+
+Para completar a coluna Manual nas VIX, a grade que a UFES ofertou em 2023/2 e 2024/1 foi
+avaliada com a FO atual, nas instâncias de treino do ERI-ES, que continuam com os mesmos bytes.
+As planilhas "Horários e Locais" de CC e EC desses semestres, da página Oferta de Disciplinas do
+DI, foram guardadas em novos pacotes `data/pacotes_instancias/ufes/VIX_20232` e `VIX_20241`
+(fontes, referência derivada e manifesto de procedência). Como as instâncias simplificam a oferta
+(uma turma por disciplina), `outputs/ufes/referencia_ufes/referencia_vix_antigas.py` registra a
+correspondência curso da instância para código e turma: turma única, turno do currículo quando há
+duas turmas, ou docente do PDF de oferta do DI. Todas as aulas fixas das instâncias coincidem
+com a grade publicada.
+
+`calcular_fo_ufes.py` passou a tratar seis instâncias: malha de sete horários, sala fixada na
+instância como obrigatória (RFt5) e `LabGrad1`/`LabGrad3` da grade como `Lab1`/`Lab3`. As quatro
+VIX novas saíram byte a byte iguais. Resultado: VIX_20232 = 1170 (factível); VIX_20241 = 950 com
+1 violação RFt6 inevitável (três aulas de laboratório na segunda 11h-13h para dois laboratórios
+de 40 lugares; a grade real põe ED em sala comum e PLab no CT2). São instâncias de treino: o valor
+é descritivo. Detalhes em `outputs/ufes/referencia_ufes/README.md`.
+
+---
+
 ## 09/11/2026: Capacidade do LabGrad2 corrigida para 40 nas VIX novas
 
 Professores da UFES confirmaram que o `LabGrad2` comporta 40 alunos, não 30. A correção vale

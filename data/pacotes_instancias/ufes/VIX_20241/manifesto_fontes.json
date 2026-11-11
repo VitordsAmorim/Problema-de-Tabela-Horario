@@ -1,0 +1,256 @@
+{
+  "schema_version": 1,
+  "instancia": "VIX_20241",
+  "semestre": "2024/1",
+  "status": "referencia_institucional_para_instancia_de_treino",
+  "atualizado_em": "2026-11-10",
+  "arquivo_instancia": {
+    "caminho": "data/instances/ufes/VIX_20241.txt",
+    "tamanho_bytes": 2677,
+    "sha256": "fbb27b6a5917d75477717789eb9a42927931c427b9dca598e1bb68b1c815bd22",
+    "origem": "ERI-ES (Lima et al., 2024); congelada nos bytes das campanhas, não alterada"
+  },
+  "referencia_ufes": {
+    "caminho": "data/pacotes_instancias/ufes/VIX_20241/referencia_ufes.csv",
+    "tamanho_bytes": 3669,
+    "sha256": "f6a2e6d809189c022cb076e92eac64bc8dc5577b43d47cd230ae953593406f7d"
+  },
+  "gerador": "outputs/ufes/referencia_ufes/referencia_vix_antigas.py",
+  "fontes": [
+    {
+      "caminho": "data/pacotes_instancias/ufes/VIX_20241/fontes_originais/grades/CC_Alocacao_Oferta_2024_1.xlsx",
+      "sha256": "99040345ca3b8c48269f3c98b97b777c888f665cdbc91cddab619ea091fcf0db",
+      "titulo": "Oferta - 2024/1 - Ciência da Computação",
+      "google_drive_id": "139KMeNRc-0J5uBj4RQX4JukHI3ncPsZ6Mf_yKmABpdw",
+      "url": "https://docs.google.com/spreadsheets/d/139KMeNRc-0J5uBj4RQX4JukHI3ncPsZ6Mf_yKmABpdw",
+      "pagina": "https://informatica.ufes.br/pt-br/oferta-de-disciplinas",
+      "modificado_no_drive": "2025-04-14T11:05:25.339Z",
+      "obtido_em": "2026-11-10",
+      "via": "conector Google Drive, exportação xlsx"
+    },
+    {
+      "caminho": "data/pacotes_instancias/ufes/VIX_20241/fontes_originais/grades/EC_Alocacao_Oferta_2024_1.xlsx",
+      "sha256": "7bebda9d443c077f7b5e6749e959fe1d34394d1b765e881666b5a060735e4bce",
+      "titulo": "Oferta - 2024/1 - Engenharia de Computação",
+      "google_drive_id": "15paoqTGVXpR7SjSGqsBzpiVIsDWAblOA94uUkbl8hXU",
+      "url": "https://docs.google.com/spreadsheets/d/15paoqTGVXpR7SjSGqsBzpiVIsDWAblOA94uUkbl8hXU",
+      "pagina": "https://informatica.ufes.br/pt-br/oferta-de-disciplinas",
+      "modificado_no_drive": "2024-03-22T12:46:45.159Z",
+      "obtido_em": "2026-11-10",
+      "via": "conector Google Drive, exportação xlsx"
+    }
+  ],
+  "oferta_di_pdf": {
+    "url": "https://informatica.ufes.br/sites/informatica.ufes.br/files/field/anexo/oferta_2024-1.pdf",
+    "uso": "docente por turma nos casos com mais de uma turma do mesmo código; arquivo não copiado para o pacote"
+  },
+  "correspondencia": {
+    "PROG1_CC": {
+      "codigo": "INF15927",
+      "turma": "01",
+      "regra": "docente"
+    },
+    "CALC1_CC": {
+      "codigo": "MAT15925",
+      "turma": "02",
+      "regra": "unica"
+    },
+    "ATC": {
+      "codigo": "INF16150",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "ICC": {
+      "codigo": "INF16151",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "ED_CC": {
+      "codigo": "INF15974",
+      "turma": "01",
+      "regra": "docente"
+    },
+    "PROB": {
+      "codigo": "STA15932",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "ALGLIN": {
+      "codigo": "MAT15932",
+      "turma": "02",
+      "regra": "unica"
+    },
+    "AOC": {
+      "codigo": "INF16154",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "CALC4_CC": {
+      "codigo": "MAT15937",
+      "turma": "02",
+      "regra": "unica"
+    },
+    "ALGNUM": {
+      "codigo": "INF16156",
+      "turma": "01",
+      "regra": "turno"
+    },
+    "REDES": {
+      "codigo": "INF16158",
+      "turma": "01",
+      "regra": "docente"
+    },
+    "PI1": {
+      "codigo": "INF16157",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "LOG2": {
+      "codigo": "INF16013",
+      "turma": "01 e 02",
+      "regra": "unica"
+    },
+    "ES1": {
+      "codigo": "INF15978",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "PAA": {
+      "codigo": "INF16164",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "BD1": {
+      "codigo": "INF15979",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "IA": {
+      "codigo": "INF16016",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "CC": {
+      "codigo": "INF16163",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "CALC1_EC": {
+      "codigo": "MAT15925",
+      "turma": "05",
+      "regra": "unica"
+    },
+    "IEC": {
+      "codigo": "INF16189",
+      "turma": "05",
+      "regra": "unica"
+    },
+    "PROG1_EC": {
+      "codigo": "INF15927",
+      "turma": "02",
+      "regra": "docente"
+    },
+    "LOG1": {
+      "codigo": "INF15973",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "PLAB": {
+      "codigo": "ELE15924",
+      "turma": "05.1+05.2+05.3+05.4",
+      "regra": "unica"
+    },
+    "ED_EC": {
+      "codigo": "INF15974",
+      "turma": "03",
+      "regra": "docente"
+    },
+    "CALC3_EC": {
+      "codigo": "MAT15936",
+      "turma": "05",
+      "regra": "unica"
+    },
+    "CALC4_EC": {
+      "codigo": "MAT15937",
+      "turma": "05",
+      "regra": "unica"
+    },
+    "CELE1": {
+      "codigo": "ELE15934",
+      "turma": "05.1-2",
+      "regra": "unica"
+    },
+    "CLOG": {
+      "codigo": "ELE15935",
+      "turma": "05.1-2",
+      "regra": "unica"
+    },
+    "FIS2": {
+      "codigo": "FIS13735",
+      "turma": "05",
+      "regra": "unica"
+    },
+    "EB1": {
+      "codigo": "ELE15943",
+      "turma": "05.1-2",
+      "regra": "unica"
+    },
+    "SS": {
+      "codigo": "ELE16191",
+      "turma": "05.1",
+      "regra": "unica"
+    },
+    "SO": {
+      "codigo": "INF15980",
+      "turma": "02",
+      "regra": "docente"
+    },
+    "TBO": {
+      "codigo": "INF15975",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "EMAG2": {
+      "codigo": "ELE15944",
+      "turma": "05.1",
+      "regra": "unica"
+    },
+    "SREAL": {
+      "codigo": "ELE15956",
+      "turma": "05.1",
+      "regra": "unica"
+    },
+    "MP": {
+      "codigo": "INF16165",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "PAP": {
+      "codigo": "INF16161",
+      "turma": "01",
+      "regra": "unica"
+    },
+    "PIC2": {
+      "codigo": "INF16193",
+      "turma": "05.1",
+      "regra": "unica"
+    }
+  },
+  "regras_contagem": {
+    "unica": 31,
+    "turno": 1,
+    "docente": 6
+  },
+  "decisoes": [
+    "PROG1_CC (THIAGO) recebe a turma 01 (THIAGO OLIVEIRA DOS SANTOS); a turma 03 é de LUIS ANTONIO DE SOUZA JUNIOR. PROG1_EC (VINICIUS) recebe a 02.",
+    "ED_CC (PATRICIA) recebe a turma 01 e ED_EC (FILIPE) a 03, pelos docentes do PDF do DI.",
+    "REDES (MAGNOS) recebe a turma 01 (MAGNOS MARTINELLO); a 03 é de JOSE GONCALVES PEREIRA FILHO. SO (ROBERTA, EC_5) recebe a turma 02 (ROBERTA LIMA GOMES).",
+    "ALGNUM tem docente genérico na instância; recebe a turma 01 (qua 15-17, sex 15-17), do turno vespertino do CC_5. A turma 03 é matutina.",
+    "PLAB, CLOG, CELE1 e EB1 (ELE): valem as aulas fixadas na instância, que juntam subturmas."
+  ],
+  "observacoes": [
+    "Instância de treino: a FO da grade UFES nela é descritiva e não entra em conclusão de generalização.",
+    "As planilhas do Drive foram modificadas depois do semestre (ver modificado_no_drive); representam a última versão publicada, não necessariamente a vigente no início das aulas.",
+    "Os bytes da exportação xlsx podem mudar a cada download; o hash registrado é o do arquivo copiado para o pacote."
+  ]
+}

@@ -16,6 +16,10 @@ Uma falha do construtivo não prova inviabilidade da instância.
 | VIX_20261 | Teste reservado | Divergências conciliadas em `dados_derivados/diagnostico_fontes_20261.json`; perfis `EC_4A/B`, `EC_6A/B` |
 | VIX_20262 | Teste reservado | Oferta conjunta CC/EC: 69 disciplinas, 31 currículos, 10 salas, quatro laboratórios e 53 encontros fixos; perfis sintéticos e tipos S/L assumidos |
 
+`VIX_20232` e `VIX_20241` têm, desde 10/11/2026, pacote só com a grade UFES publicada (planilhas
+do DI), a referência derivada e o manifesto; o pacote não gera nem altera a instância e serve para
+calcular a FO da oferta institucional em `outputs/ufes/referencia_ufes/`.
+
 As seis entradas de teste têm aprovação do autor por hash em
 [protocolo UFES](../../config/ufes/protocolo.toml). O autor declarou que verificações
 anteriores nas duas máquinas não influenciaram parâmetros, operadores, métodos ou orçamento.
