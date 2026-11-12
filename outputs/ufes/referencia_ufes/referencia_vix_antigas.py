@@ -157,7 +157,7 @@ DECISOES = {
         "valem as duas aulas fixadas na instância; as sessões de laboratório de 1 h não fazem "
         "parte da instância.",
         "FISEX: as duas aulas fixadas correspondem às turmas 05.2 (quarta 7-9) e 05.1 (sexta 9-11), "
-        "ambas no CCE LabFisica; a instância fixa Lab3.",
+        "ambas no CCE LabFisica; a instância fixa LabGrad3.",
     ],
     "VIX_20241": [
         "PROG1_CC (THIAGO) recebe a turma 01 (THIAGO OLIVEIRA DOS SANTOS); a turma 03 é de "
@@ -254,8 +254,9 @@ def manifesto(inst: str, referencia: Path) -> Path:
             "caminho": fo.rel(caminhos["instancia"]),
             "tamanho_bytes": caminhos["instancia"].stat().st_size,
             "sha256": sha256(caminhos["instancia"]),
-            "origem": "ERI-ES (Lima et al., 2024); Lab2 corrigido de 20 para 40 lugares em 11/11/2026; "
-                      "versão anterior em data/instances_historicas/ufes/v20261111_lab2_20",
+            "origem": "ERI-ES (Lima et al., 2024); capacidades padronizadas e laboratórios renomeados "
+                      "(Lab1..Lab3 para LabGrad1..LabGrad3) em 11/11/2026; versões anteriores em "
+                      "data/instances_historicas/ufes/v20261111_lab2_20 e v20261111_pre_padronizacao",
         },
         "referencia_ufes": {
             "caminho": fo.rel(referencia),
@@ -292,6 +293,10 @@ def manifesto(inst: str, referencia: Path) -> Path:
             "11/11/2026: Lab2 (LabGrad2 do CT9) passou de 20 para 40 lugares na instância, pela "
             "confirmação de professores da UFES de 09/11/2026; com 20 lugares a grade de 2024/1 tinha "
             "1 violação RFt6 inevitável (três aulas L de 40 alunos na segunda 11h-13h).",
+            "11/11/2026, padronização: cadastro de Vitória informado pela professora aplicado a todas "
+            "as instâncias VIX: Sala104, Sala108, Sala201, Sala204, Sala207 e Sala208 com 55; Sala202 e "
+            "Sala206 com 40; LabGrad1 44, LabGrad2 30, LabGrad3 40; Lab1..Lab3 renomeados para "
+            "LabGrad1..LabGrad3. Substitui a correção anterior do mesmo dia (Lab2 = 40).",
         ],
     }
     destino = pacote / "manifesto_fontes.json"

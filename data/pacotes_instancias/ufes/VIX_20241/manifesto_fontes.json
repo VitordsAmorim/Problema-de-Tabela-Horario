@@ -6,9 +6,9 @@
   "atualizado_em": "2026-11-11",
   "arquivo_instancia": {
     "caminho": "data/instances/ufes/VIX_20241.txt",
-    "tamanho_bytes": 2677,
-    "sha256": "958e77c44beeba1f7f28aceedc9170c19f20baeb2bb0d9eea5dc44c09b05fab7",
-    "origem": "ERI-ES (Lima et al., 2024); Lab2 corrigido de 20 para 40 lugares em 11/11/2026; versão anterior em data/instances_historicas/ufes/v20261111_lab2_20"
+    "tamanho_bytes": 2689,
+    "sha256": "e85ad5c066d048b50549ec25a46c7e1a0f35886745174f62b32162f4b16849bf",
+    "origem": "ERI-ES (Lima et al., 2024); capacidades padronizadas e laboratórios renomeados (Lab1..Lab3 para LabGrad1..LabGrad3) em 11/11/2026; versões anteriores em data/instances_historicas/ufes/v20261111_lab2_20 e v20261111_pre_padronizacao"
   },
   "referencia_ufes": {
     "caminho": "data/pacotes_instancias/ufes/VIX_20241/referencia_ufes.csv",
@@ -252,6 +252,7 @@
     "Instância de treino: a FO da grade UFES nela é descritiva e não entra em conclusão de generalização.",
     "As planilhas do Drive foram modificadas depois do semestre (ver modificado_no_drive); representam a última versão publicada, não necessariamente a vigente no início das aulas.",
     "Os bytes da exportação xlsx podem mudar a cada download; o hash registrado é o do arquivo copiado para o pacote.",
-    "11/11/2026: Lab2 (LabGrad2 do CT9) passou de 20 para 40 lugares na instância, pela confirmação de professores da UFES de 09/11/2026; com 20 lugares a grade de 2024/1 tinha 1 violação RFt6 inevitável (três aulas L de 40 alunos na segunda 11h-13h)."
+    "11/11/2026: Lab2 (LabGrad2 do CT9) passou de 20 para 40 lugares na instância, pela confirmação de professores da UFES de 09/11/2026; com 20 lugares a grade de 2024/1 tinha 1 violação RFt6 inevitável (três aulas L de 40 alunos na segunda 11h-13h).",
+    "11/11/2026, padronização: cadastro de Vitória informado pela professora aplicado a todas as instâncias VIX: Sala104, Sala108, Sala201, Sala204, Sala207 e Sala208 com 55; Sala202 e Sala206 com 40; LabGrad1 44, LabGrad2 30, LabGrad3 40; Lab1..Lab3 renomeados para LabGrad1..LabGrad3. Substitui a correção anterior do mesmo dia (Lab2 = 40)."
   ]
 }

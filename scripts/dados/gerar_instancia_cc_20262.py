@@ -48,7 +48,7 @@ ROOMS = [
     ("CT13_Sala2", 30),
     ("CT13_Sala10", 40),
 ]
-LABS = [("LabGrad1", 45), ("LabGrad3", 40), ("LabGrad2", 40), ("LabGrad4", 45)]
+LABS = [("LabGrad1", 44), ("LabGrad3", 40), ("LabGrad2", 30), ("LabGrad4", 45)]
 
 from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos  # noqa: E402
 

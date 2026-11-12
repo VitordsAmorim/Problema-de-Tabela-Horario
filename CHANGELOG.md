@@ -13,6 +13,44 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 11/11/2026: Cadastro de salas de Vitória padronizado e S9 de Alegre corrigido
+
+A professora da UFES informou o cadastro de Vitória, aplicado por decisão do autor a todas as VIX,
+de treino e de teste: `Sala104`, `Sala108`, `Sala201`, `Sala204`, `Sala207` e `Sala208` com 55
+lugares; `Sala202` e `Sala206` com 40; `LabGrad1` 44, `LabGrad2` 30, `LabGrad3` 40. `LabGrad4` (45),
+`CT13_Sala2` (30) e `CT13_Sala10` (40) só existem nas instâncias de 2025/1 a 2026/2. Nas VIX de treino
+(ERI-ES) os laboratórios `Lab1`, `Lab2` e `Lab3` foram renomeados para `LabGrad1`, `LabGrad2` e
+`LabGrad3`, inclusive na sala fixada de FISEX em VIX_20232; nenhum dado de entrada usa mais o nome
+`Lab1..3`. Motivo: a auditoria de 11/11 encontrou a mesma sala com capacidades diferentes entre
+instâncias (ex.: `Sala104` com 40 em 2023/2, 20 em 2024/1 e 55 nas novas), e a sintonia do irace será
+refeita; treino e teste passam a ter o mesmo cadastro físico.
+
+Mudanças de valor: nas VIX de treino, todas as salas exceto `Sala206`, `LabGrad1` (40 para 44) e
+`LabGrad2` (40 para 30, revertendo a correção do mesmo dia); nas VIX novas, só `LabGrad1` (45 para 44)
+e `LabGrad2` (40 para 30, revertendo a correção de 09/11/2026, que se baseara em outra informação de
+professores). Gerador comum (`LABS` em `scripts/dados/gerar_instancia_cc_20262.py`) atualizado e
+conferido: regenera as quatro VIX novas e as referências byte a byte iguais (a menos do fim de linha).
+Em Alegre, `S9` passou de 35 para 40 em ALG_20262, como já estava em ALG_20261; em 2023/2 e 2024/1 a
+capacidade era menor (35) e foi mantida. `S4` foi confirmada como está.
+
+| Instância | SHA-256 anterior | SHA-256 novo |
+|---|---|---|
+| ALG_20262 | `ffc11bffc23f2084b5eac3954eb49478acf5a9180946c6fbbe9ecb9b361f7733` | `ddc6755588f78a4d69e95573f0134078ec9c403f9a857c345ed6baba75c672b2` |
+| VIX_20232 | `75b9c61d5f5b96af3f106350cec9e70970281d992033259f98df9149c9c414a1` | `81f920fd5db4ad74f4018ba98630a9c79c34983d4c5ae0c63ccbaff127498b62` |
+| VIX_20241 | `958e77c44beeba1f7f28aceedc9170c19f20baeb2bb0d9eea5dc44c09b05fab7` | `e85ad5c066d048b50549ec25a46c7e1a0f35886745174f62b32162f4b16849bf` |
+| VIX_20251 | `6bc31815e3ab31ccedf239e74c759d7d7288fd2d1d915674af14f929b46b0ef0` | `1075571a81c22c4484f0699de6659c0046bf674f134e97b2176542352172a34b` |
+| VIX_20252 | `deeda0a2cad189ded91a17eafd7d0320b55b735bd954b07a19b04627f49a7c97` | `a19a7efac4b567d8341d4aa0f212558b68ae97d0e312ae8e91a62a84eb408194` |
+| VIX_20261 | `41be4c4d7b4cd9a5b73d3eb6113ad59e3f257b72659c2cd99fd490cc0069fbd4` | `4a358d0d2e098e2138d65d72022af84472866cc84fc6d3b23a39c55d6410291e` |
+| VIX_20262 | `067ab9226f68a5fe200e12b47583e63458366ff7697252a24a9e28e117459284` | `53847a55b662095cacce035b2002b3166173d001dac602f5db171cba522cdd17` |
+
+Versões anteriores em `data/instances_historicas/ufes/v20261111_pre_padronizacao`; protocolo com os
+novos hashes de ALG_20262 e das quatro VIX de teste. Manifestos dos pacotes VIX atualizados. Teste numa
+cópia (nada gravado em `outputs/`): o construtivo gera inicial factível nas dez instâncias; a grade UFES
+de VIX_20241 volta a ter 1 RFt6 e a de VIX_20251 passa a ter 2 RFt6 (turmas L de 45 alunos
+disputando o `LabGrad4`). FO UFES, planilhas e artigo ainda não foram recalculados.
+
+---
+
 ## 11/11/2026: Lab2 com 40 lugares nas VIX de treino (VIX_20232 e VIX_20241)
 
 A grade UFES de 2024/1 tinha 1 violação RFt6 inevitável na VIX_20241: na segunda 11h-13h há três

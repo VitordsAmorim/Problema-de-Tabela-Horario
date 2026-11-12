@@ -51,19 +51,19 @@ PAP 1 VERUSKA 2 2 40 S
 PIC2 1 RODOLFO 2 2 40 L
 
 SALAS:
-Sala104 20
-Sala108 50
-Sala201 40
-Sala202 35
-Sala204 50
+Sala104 55
+Sala108 55
+Sala201 55
+Sala202 40
+Sala204 55
 Sala206 40
-Sala207 45
-Sala208 50
+Sala207 55
+Sala208 55
 
 LABS:
-Lab1 40
-Lab2 40
-Lab3 40
+LabGrad1 44
+LabGrad2 30
+LabGrad3 40
 
 TURNOS:
 Mat 0 2

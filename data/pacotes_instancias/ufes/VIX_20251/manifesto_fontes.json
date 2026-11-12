@@ -7,7 +7,7 @@
   "arquivo_instancia": {
     "caminho": "data/instances/ufes/VIX_20251.txt",
     "tamanho_bytes": 6319,
-    "sha256": "6bc31815e3ab31ccedf239e74c759d7d7288fd2d1d915674af14f929b46b0ef0",
+    "sha256": "1075571a81c22c4484f0699de6659c0046bf674f134e97b2176542352172a34b",
     "status_validacao": "aprovada_referencia_sem_sala_com_dados_imputados"
   },
   "referencia_ufes": {
@@ -32,7 +32,8 @@
     "Pendência de modelagem: a composição dos perfis sintéticos EC_1A/B, EC_2A/B, EC_4A/B e EC_6A/B requer avaliação.",
     "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG.",
     "11/11/2026: instância regerada na versão só com a turma regular do semestre (períodos da paridade do semestre, primeira turma de cada curso CC/EC com o subgrupo 1 nos laboratórios, sem optativas), aprovada pelo autor; um perfil por período, sem perfis A/B. A versão de 09/11/2026 está preservada em data/instances_historicas/ufes/v20261109. Caminhos deste manifesto atualizados para a estrutura atual do repositório.",
-    "Pendências dos perfis sintéticos A/B superadas pela versão de 11/11/2026. Das dez ofertas imputadas, três permanecem na instância: EPR07923 T03, EPR07935 T01 e EPR12990 T05.1."
+    "Pendências dos perfis sintéticos A/B superadas pela versão de 11/11/2026. Das dez ofertas imputadas, três permanecem na instância: EPR07923 T03, EPR07935 T01 e EPR12990 T05.1.",
+    "11/11/2026, padronização do cadastro de Vitória informado pela professora: LabGrad1 passou de 45 para 44 lugares e LabGrad2 de 40 para 30; salas inalteradas (Sala104, Sala108, Sala201, Sala204, Sala207, Sala208 com 55; Sala202, Sala206 com 40; CT13_Sala2 30; CT13_Sala10 40; LabGrad3 40; LabGrad4 45). Versão anterior em data/instances_historicas/ufes/v20261111_pre_padronizacao."
   ],
   "fontes_ausentes_no_lote": [
     {

@@ -12,7 +12,8 @@ Atualizado em 11/11/2026. Itens resolvidos saem desta lista; o registro fica no
   critério automático de parada é o tempo; o valor **740** serve só para o resfriamento.
   Motivo: em 11/11/2026 as quatro VIX de teste passaram à versão turma regular (períodos da
   paridade do semestre, primeira turma de cada curso, sem optativas, um perfil por período),
-  e VIX_20232 e VIX_20241 (treino) passaram a ter o `Lab2` com 40 lugares (antes 20).
+  e o cadastro de salas de Vitória foi padronizado em todas as VIX (treino e teste), com os
+  laboratórios renomeados para `LabGrad1..3`; `S9` = 40 em ALG_20262.
   A campanha `ufes_20_sementes_180s_20261109` e as iniciais `iniciais_ufes_20261109` usaram a
   versão anterior e não se comparam à atual. Por decisão do autor a campanha inteira é refeita,
   inclusive treino e Alegre, para que todas as instâncias tenham a mesma revisão de código e o
@@ -31,12 +32,15 @@ Atualizado em 11/11/2026. Itens resolvidos saem desta lista; o registro fica no
   anteriores das instâncias (marcadas com †) e devem ser substituídas pelos resultados da
   campanha nova (média, desvio, melhor e pior, gap para $f_M$, Wilcoxon pareado onde couber).
 - [ ] **Rodar a coluna Manual no `.venv` do Windows** (seção abaixo), para registrar commit e
-  ambiente Windows no manifesto. Valores de 11/11 na VM Linux, todos factíveis: VIX_20232 1170,
-  VIX_20241 945, VIX_20251 1550, VIX_20252 1325, VIX_20261 1295, VIX_20262 1550. Planilhas e
-  PDF de links (`outputs/ufes/referencia_ufes/links_grades_ufes.pdf`) já atualizados no Drive.
-- [ ] **Confirmar capacidades com os professores:** Sala202 e Sala206 (40 lugares) e CT13_Sala2
-  (30) causam as 18 reatribuições por capacidade na grade UFES; LabGrad3 (40) também estava
-  na lista de conferência.
+  ambiente Windows no manifesto.
+- [ ] **Recalcular a FO UFES, as planilhas, o Drive, o PDF de links e o artigo com o cadastro
+  padronizado de 11/11/2026.** Os valores publicados (VIX_20232 1170, VIX_20241 945, VIX_20251
+  1550, VIX_20252 1325, VIX_20261 1295, VIX_20262 1550, todos factíveis) são da versão anterior.
+  Teste numa cópia: VIX_20241 volta a ter 1 RFt6 (segunda 11h-13h, três aulas L de 40 alunos
+  para LabGrad1 e LabGrad3) e VIX_20251 passa a ter 2 RFt6 (PAP_T01_02 e SO_T01_02, ambas tipo L
+  com 45 alunos, na quarta e na sexta 9h-11h, disputam o LabGrad4, único com 45 lugares; as duas
+  aulas de PAP ficam em sala comum); as demais não mudam. O construtivo (semente 42) gera inicial
+  factível nas dez instâncias.
 - [ ] **Grades publicadas de Alegre.** Sem elas não há coluna Manual para ALG_20261 e
   ALG_20262; ALG_20232 e ALG_20241 só têm dados parciais.
 - [ ] **Teste com falha anterior a 11/11:** `tests/experiments/test_protocolo_irace.py::

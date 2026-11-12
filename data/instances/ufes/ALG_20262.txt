@@ -68,7 +68,7 @@ INFOAG 1 Larice 1 1 40 L
 SALAS:
 S1 70
 S4 70
-S9 35
+S9 40
 
 LABS:
 lab1 40

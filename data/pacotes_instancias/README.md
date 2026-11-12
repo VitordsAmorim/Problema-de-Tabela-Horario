@@ -9,7 +9,7 @@ Uma falha do construtivo não prova inviabilidade da instância.
 | Instância | Papel no protocolo | Estado |
 |---|---|---|
 | ALG_20232, ALG_20241 | Treino do cenário vigente | Congeladas nos bytes usados pelas campanhas; não sobrescrever |
-| VIX_20232, VIX_20241 | Treino do cenário vigente | `Lab2` com 40 lugares desde 11/11/2026 (antes 20; versão anterior em `data/instances_historicas/ufes/v20261111_lab2_20`) |
+| VIX_20232, VIX_20241 | Treino do cenário vigente | Cadastro de Vitória padronizado em 11/11/2026 e laboratórios renomeados para `LabGrad1..3` (versões anteriores em `data/instances_historicas/ufes/v20261111_lab2_20` e `v20261111_pre_padronizacao`) |
 | toy_UFES | Controle funcional e regressão | Congelada |
 | ALG_20261, ALG_20262 | Teste reservado | Versões aprovadas pelo autor por hash; preservar as premissas das entradas |
 | VIX_20251 | Teste reservado | Turma regular, períodos ímpares: 45 componentes, 9 perfis, 43 encontros fixos; três ofertas EPR com alunos imputados |
@@ -22,7 +22,8 @@ do DI), a referência derivada e o manifesto; o pacote não gera nem altera a in
 calcular a FO da oferta institucional em `outputs/ufes/referencia_ufes/`. Em 11/11/2026 o `Lab2`
 (LabGrad2 do CT9) dessas duas instâncias passou de 20 para 40 lugares, pela confirmação de
 professores de 09/11/2026; com 20 lugares a grade de 2024/1 tinha uma violação RFt6 inevitável.
-Sintonia e campanhas anteriores usaram a versão com 20 lugares.
+Sintonia e campanhas anteriores usaram a versão com 20 lugares. No mesmo dia essa correção foi
+substituída pela padronização do cadastro descrita abaixo.
 
 As seis entradas de teste têm aprovação do autor por hash em
 [protocolo UFES](../../config/ufes/protocolo.toml). O autor declarou que verificações
@@ -31,7 +32,13 @@ Essa aprovação não transforma perfis sintéticos ou imputações em dados obs
 Para `VIX_20251`, o autor
 confirmou o uso da planilha cuja aba ainda se chama `Todas Optativas 20242`. As salas `Sala104`,
 `Sala108`, `Sala201`, `Sala204`, `Sala207` e `Sala208` têm capacidade 55 nas quatro VIX novas,
-por orientação de professores da UFES; `VIX_20232` e `VIX_20241` não foram alteradas.
+por orientação de professores da UFES.
+Em 11/11/2026, com o cadastro de Vitória informado pela professora, todas as VIX (treino e teste)
+passaram a usar as mesmas capacidades: `Sala104`, `Sala108`, `Sala201`, `Sala204`, `Sala207` e `Sala208` com 55 lugares; `Sala202` e `Sala206` com 40; `LabGrad1` 44, `LabGrad2` 30, `LabGrad3` 40; só de 2025/1 a 2026/2, `LabGrad4` 45, `CT13_Sala2` 30 e `CT13_Sala10` 40. Nas VIX de treino, `Lab1`, `Lab2` e `Lab3`
+foram renomeados para `LabGrad1`, `LabGrad2` e `LabGrad3` (inclusive a sala fixada de FISEX em
+VIX_20232). Isso substitui o valor 40 do `LabGrad2` adotado em 09/11/2026 (ver abaixo) e o 45 do
+`LabGrad1`. Em Alegre, `S9` passou a 40 em ALG_20262, como em ALG_20261; em 2023/2 e 2024/1 a
+capacidade era menor (35). Versões anteriores em `data/instances_historicas/ufes/v20261111_pre_padronizacao`.
 Em 09/11/2026, por confirmação de professores da UFES, `LabGrad2` passou de 30 para 40 lugares
 nas quatro VIX novas (constante `LABS` do gerador comum e uma linha em cada TXT), com nova
 aprovação por hash no protocolo. Campanhas anteriores a essa data usaram 30 lugares; os hashes
@@ -104,8 +111,10 @@ Exemplo: `INF16190` produz somente `PIC1_T01`, com dois encontros semanais,
 com essa indicação explícita, sem inferir laboratório apenas pela natureza
 aparente de outras disciplinas.
 
-`LabGrad1` e `LabGrad4` têm capacidade 45 por decisão do autor, o que dá recurso
-admissível a `REDES_T01_02` e `SO_T01_02` (45 alunos após somar as quotas de CC e EC).
+Desde 11/11/2026, `LabGrad1` tem 44 lugares e `LabGrad4` 45 (cadastro informado pela professora).
+Só `LabGrad4` comporta as turmas tipo L de 45 alunos (por exemplo `REDES_T01_02`, `SO_T01_02` e
+`PAP_T01_02`, com as quotas de CC e EC somadas). Até então, `LabGrad1` e `LabGrad4` tinham 45 por
+decisão do autor.
 
 `FIS13737` foi marcado como laboratório porque a própria oferta é Laboratório
 de Física. Para os casos especiais:

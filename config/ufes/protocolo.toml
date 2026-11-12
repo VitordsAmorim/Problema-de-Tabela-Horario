@@ -6,6 +6,11 @@
 # 2026/2 pela grade do DI). Versão anterior em data/instances_historicas/ufes/v20261109.
 # 11/11/2026: VIX_20232 e VIX_20241 (treino, sem hash aprovado aqui) com Lab2 = 40 lugares (antes 20);
 # versão anterior, usada na sintonia, em data/instances_historicas/ufes/v20261111_lab2_20.
+# 11/11/2026: cadastro de Vitória padronizado pela professora em todas as VIX (Sala104/108/201/204/
+# 207/208 = 55, Sala202/206 = 40, LabGrad1 = 44, LabGrad2 = 30, LabGrad3 = 40; LabGrad4 = 45,
+# CT13_Sala2 = 30, CT13_Sala10 = 40 só de 2025/1 a 2026/2; Lab1..Lab3 renomeados para LabGrad1..3)
+# e S9 = 40 em ALG_20262; ALG_20262 e as quatro VIX reaprovadas pelo autor. Versão anterior em
+# data/instances_historicas/ufes/v20261111_pre_padronizacao.
 treino = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
 avaliacao_final = ["ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"]
 
@@ -19,23 +24,23 @@ sha256 = "10a963d04e50a563a420b7dbd55f6caded0c1c6768c01131add26b86b2966a7a"
 
 [instancias.ALG_20262]
 arquivo = "data/instances/ufes/ALG_20262.txt"
-sha256 = "ffc11bffc23f2084b5eac3954eb49478acf5a9180946c6fbbe9ecb9b361f7733"
+sha256 = "ddc6755588f78a4d69e95573f0134078ec9c403f9a857c345ed6baba75c672b2"
 
 [instancias.VIX_20251]
 arquivo = "data/instances/ufes/VIX_20251.txt"
-sha256 = "6bc31815e3ab31ccedf239e74c759d7d7288fd2d1d915674af14f929b46b0ef0"
+sha256 = "1075571a81c22c4484f0699de6659c0046bf674f134e97b2176542352172a34b"
 
 [instancias.VIX_20252]
 arquivo = "data/instances/ufes/VIX_20252.txt"
-sha256 = "deeda0a2cad189ded91a17eafd7d0320b55b735bd954b07a19b04627f49a7c97"
+sha256 = "a19a7efac4b567d8341d4aa0f212558b68ae97d0e312ae8e91a62a84eb408194"
 
 [instancias.VIX_20261]
 arquivo = "data/instances/ufes/VIX_20261.txt"
-sha256 = "41be4c4d7b4cd9a5b73d3eb6113ad59e3f257b72659c2cd99fd490cc0069fbd4"
+sha256 = "4a358d0d2e098e2138d65d72022af84472866cc84fc6d3b23a39c55d6410291e"
 
 [instancias.VIX_20262]
 arquivo = "data/instances/ufes/VIX_20262.txt"
-sha256 = "067ab9226f68a5fe200e12b47583e63458366ff7697252a24a9e28e117459284"
+sha256 = "53847a55b662095cacce035b2002b3166173d001dac602f5db171cba522cdd17"
 
 [[exposicoes]]
 arquivo = "outputs/ufes/brkga/campanhas/brkga_20260922_ALG_20261/manifesto.json"

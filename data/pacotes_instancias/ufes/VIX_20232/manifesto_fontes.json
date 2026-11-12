@@ -6,9 +6,9 @@
   "atualizado_em": "2026-11-11",
   "arquivo_instancia": {
     "caminho": "data/instances/ufes/VIX_20232.txt",
-    "tamanho_bytes": 2512,
-    "sha256": "75b9c61d5f5b96af3f106350cec9e70970281d992033259f98df9149c9c414a1",
-    "origem": "ERI-ES (Lima et al., 2024); Lab2 corrigido de 20 para 40 lugares em 11/11/2026; versão anterior em data/instances_historicas/ufes/v20261111_lab2_20"
+    "tamanho_bytes": 2532,
+    "sha256": "81f920fd5db4ad74f4018ba98630a9c79c34983d4c5ae0c63ccbaff127498b62",
+    "origem": "ERI-ES (Lima et al., 2024); capacidades padronizadas e laboratórios renomeados (Lab1..Lab3 para LabGrad1..LabGrad3) em 11/11/2026; versões anteriores em data/instances_historicas/ufes/v20261111_lab2_20 e v20261111_pre_padronizacao"
   },
   "referencia_ufes": {
     "caminho": "data/pacotes_instancias/ufes/VIX_20232/referencia_ufes.csv",
@@ -221,12 +221,13 @@
     "Computador e Sociedade (INF16159): a instância tem COMPSOC_CC (CC_6, vespertino) e COMPSOC_EC (EC_10, matutino), ambas com o docente JOSE. Na grade, JOSE GONCALVES PEREIRA FILHO dá a aula conjunta de sexta 9-13 (turmas 03 CC e 02 EC) e PATRICIA DOCKHORN COSTA a de seg/qua 15-17 (01 CC e 04 EC). Pôr as duas na sexta criaria conflito de professor na instância; vale o turno: COMPSOC_CC recebe a turma 01 e COMPSOC_EC a turma 02. O docente avaliado é o da instância.",
     "PROG2_CC tem docente FLAVIO na instância; o PDF do DI informa THIAGO OLIVEIRA DOS SANTOS para a turma 01. Vale o docente da instância.",
     "Disciplinas de outros departamentos com aulas práticas por subturma (CELE2, SEMB1): valem as duas aulas fixadas na instância; as sessões de laboratório de 1 h não fazem parte da instância.",
-    "FISEX: as duas aulas fixadas correspondem às turmas 05.2 (quarta 7-9) e 05.1 (sexta 9-11), ambas no CCE LabFisica; a instância fixa Lab3."
+    "FISEX: as duas aulas fixadas correspondem às turmas 05.2 (quarta 7-9) e 05.1 (sexta 9-11), ambas no CCE LabFisica; a instância fixa LabGrad3."
   ],
   "observacoes": [
     "Instância de treino: a FO da grade UFES nela é descritiva e não entra em conclusão de generalização.",
     "As planilhas do Drive foram modificadas depois do semestre (ver modificado_no_drive); representam a última versão publicada, não necessariamente a vigente no início das aulas.",
     "Os bytes da exportação xlsx podem mudar a cada download; o hash registrado é o do arquivo copiado para o pacote.",
-    "11/11/2026: Lab2 (LabGrad2 do CT9) passou de 20 para 40 lugares na instância, pela confirmação de professores da UFES de 09/11/2026; com 20 lugares a grade de 2024/1 tinha 1 violação RFt6 inevitável (três aulas L de 40 alunos na segunda 11h-13h)."
+    "11/11/2026: Lab2 (LabGrad2 do CT9) passou de 20 para 40 lugares na instância, pela confirmação de professores da UFES de 09/11/2026; com 20 lugares a grade de 2024/1 tinha 1 violação RFt6 inevitável (três aulas L de 40 alunos na segunda 11h-13h).",
+    "11/11/2026, padronização: cadastro de Vitória informado pela professora aplicado a todas as instâncias VIX: Sala104, Sala108, Sala201, Sala204, Sala207 e Sala208 com 55; Sala202 e Sala206 com 40; LabGrad1 44, LabGrad2 30, LabGrad3 40; Lab1..Lab3 renomeados para LabGrad1..LabGrad3. Substitui a correção anterior do mesmo dia (Lab2 = 40)."
   ]
 }

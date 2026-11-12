@@ -7,7 +7,7 @@
   "arquivo_instancia": {
     "caminho": "data/instances/ufes/VIX_20252.txt",
     "tamanho_bytes": 5021,
-    "sha256": "deeda0a2cad189ded91a17eafd7d0320b55b735bd954b07a19b04627f49a7c97",
+    "sha256": "a19a7efac4b567d8341d4aa0f212558b68ae97d0e312ae8e91a62a84eb408194",
     "status_validacao": "aprovada_referencia_sem_sala"
   },
   "referencia_ufes": {
@@ -27,7 +27,8 @@
     "Pendência de modelagem: a composição dos perfis sintéticos CC_3A/B, EC_3A/B, EC_5A/B e EC_7A/B requer avaliação.",
     "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG.",
     "11/11/2026: instância regerada na versão só com a turma regular do semestre (períodos da paridade do semestre, primeira turma de cada curso CC/EC com o subgrupo 1 nos laboratórios, sem optativas), aprovada pelo autor; um perfil por período, sem perfis A/B. A versão de 09/11/2026 está preservada em data/instances_historicas/ufes/v20261109. Caminhos deste manifesto atualizados para a estrutura atual do repositório.",
-    "Pendências dos perfis sintéticos A/B superadas pela versão de 11/11/2026. ELE16013/INF16013 T02 e MAT15925 T11 deixaram de compor a instância (período ímpar ou turma não regular)."
+    "Pendências dos perfis sintéticos A/B superadas pela versão de 11/11/2026. ELE16013/INF16013 T02 e MAT15925 T11 deixaram de compor a instância (período ímpar ou turma não regular).",
+    "11/11/2026, padronização do cadastro de Vitória informado pela professora: LabGrad1 passou de 45 para 44 lugares e LabGrad2 de 40 para 30; salas inalteradas (Sala104, Sala108, Sala201, Sala204, Sala207, Sala208 com 55; Sala202, Sala206 com 40; CT13_Sala2 30; CT13_Sala10 40; LabGrad3 40; LabGrad4 45). Versão anterior em data/instances_historicas/ufes/v20261111_pre_padronizacao."
   ],
   "fontes": [
     {
