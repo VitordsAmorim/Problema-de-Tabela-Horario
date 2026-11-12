@@ -297,6 +297,11 @@ def manifesto(inst: str, referencia: Path) -> Path:
             "as instâncias VIX: Sala104, Sala108, Sala201, Sala204, Sala207 e Sala208 com 55; Sala202 e "
             "Sala206 com 40; LabGrad1 44, LabGrad2 30, LabGrad3 40; Lab1..Lab3 renomeados para "
             "LabGrad1..LabGrad3. Substitui a correção anterior do mesmo dia (Lab2 = 40).",
+            "11/11/2026: LabGrad3 com 45 lugares em todas as VIX; LabGrad4 (45) incluído de 2024/1 em diante. "
+            "Docentes com o identificador PRIMEIRO_ÚLTIMO usado nas VIX de 2025/1 a 2026/2 (ex.: JADIR e JADIr "
+            "viraram JADIR_LUCAS), quando o primeiro nome e a disciplina identificam um único docente do DI; "
+            "JOAOPAULO, JOSE e VERUSKA mantidos por falta de evidência; genéricos DPT*_prof_NN viraram "
+            "PROF_<DEP>_NN.",
         ],
     }
     destino = pacote / "manifesto_fontes.json"

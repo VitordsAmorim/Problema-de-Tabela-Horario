@@ -40,8 +40,19 @@ VIX_20232). Isso substitui o valor 40 do `LabGrad2` adotado em 09/11/2026 (ver a
 `LabGrad1`; o autor confirmou `LabGrad2` com 30 lugares como valor final. Em Alegre, `S9` passou
 a 40 em ALG_20262, como em ALG_20261; em 2023/2 e 2024/1 a capacidade era menor (35). Também em Alegre,
 `lab2` tem 35 lugares e `lab3` 40 em todas as instâncias, e o `Lab7` de ALG_20241 foi renomeado para
-`lab7` (padrão `lab<n>` em minúsculas). Versões anteriores em
-`data/instances_historicas/ufes/v20261111_pre_padronizacao` e `v20261111_alegre_labs`.
+`lab7` (padrão `lab<n>` em minúsculas). Depois, no mesmo dia: `LabGrad3` com 45 lugares em todas as
+VIX e `LabGrad4` (45) também em VIX_20241 (existe de 2024/1 em diante; VIX_20232 não o tem).
+Versões anteriores em `data/instances_historicas/ufes/v20261111_pre_padronizacao`,
+`v20261111_alegre_labs` e `v20261111_professores_labs`.
+
+Identificador de docente (11/11/2026): `PRIMEIRO_ÚLTIMO` nome em maiúsculas, sem acento, igual em todos
+os semestres (função `professor_token` do gerador comum). Homônimos nesse formato usam
+`PRIMEIRO_PENÚLTIMO_ÚLTIMO` em todos os semestres (constante `HOMONIMOS`; hoje só `VINICIUS_MOTA`).
+Docente não definido na fonte: `PROF_<DEP>_<NN>`, por oferta e por instância (não identifica a mesma
+pessoa entre semestres). Nas VIX do ERI-ES, que só têm o primeiro nome, cada docente recebeu o
+identificador das VIX novas quando o nome e a disciplina apontam um único docente do DI (lista no
+CHANGELOG); `JOAOPAULO`, `JOSE` e `VERUSKA` ficaram como estão por falta de evidência. Alegre usa o
+primeiro nome, já igual entre semestres.
 Em 09/11/2026, por confirmação de professores da UFES, `LabGrad2` passou de 30 para 40 lugares
 nas quatro VIX novas (constante `LABS` do gerador comum e uma linha em cada TXT), com nova
 aprovação por hash no protocolo. Campanhas anteriores a essa data usaram 30 lugares; os hashes
@@ -114,10 +125,10 @@ Exemplo: `INF16190` produz somente `PIC1_T01`, com dois encontros semanais,
 com essa indicação explícita, sem inferir laboratório apenas pela natureza
 aparente de outras disciplinas.
 
-Desde 11/11/2026, `LabGrad1` tem 44 lugares e `LabGrad4` 45 (cadastro informado pela professora).
-Só `LabGrad4` comporta as turmas tipo L de 45 alunos (por exemplo `REDES_T01_02`, `SO_T01_02` e
-`PAP_T01_02`, com as quotas de CC e EC somadas). Até então, `LabGrad1` e `LabGrad4` tinham 45 por
-decisão do autor.
+Desde 11/11/2026, `LabGrad1` tem 44 lugares e `LabGrad3` e `LabGrad4` têm 45 (cadastro informado
+pela professora). As turmas tipo L de 45 alunos (por exemplo `REDES_T01_02`, `SO_T01_02` e
+`PAP_T01_02`, com as quotas de CC e EC somadas) cabem em `LabGrad3` e `LabGrad4`. Até então,
+`LabGrad1` e `LabGrad4` tinham 45 por decisão do autor.
 
 `FIS13737` foi marcado como laboratório porque a própria oferta é Laboratório
 de Física. Para os casos especiais:

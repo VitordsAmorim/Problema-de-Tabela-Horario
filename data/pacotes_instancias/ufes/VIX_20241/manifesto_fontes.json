@@ -6,14 +6,14 @@
   "atualizado_em": "2026-11-11",
   "arquivo_instancia": {
     "caminho": "data/instances/ufes/VIX_20241.txt",
-    "tamanho_bytes": 2689,
-    "sha256": "e85ad5c066d048b50549ec25a46c7e1a0f35886745174f62b32162f4b16849bf",
+    "tamanho_bytes": 2811,
+    "sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
     "origem": "ERI-ES (Lima et al., 2024); capacidades padronizadas e laboratórios renomeados (Lab1..Lab3 para LabGrad1..LabGrad3) em 11/11/2026; versões anteriores em data/instances_historicas/ufes/v20261111_lab2_20 e v20261111_pre_padronizacao"
   },
   "referencia_ufes": {
     "caminho": "data/pacotes_instancias/ufes/VIX_20241/referencia_ufes.csv",
-    "tamanho_bytes": 3669,
-    "sha256": "f6a2e6d809189c022cb076e92eac64bc8dc5577b43d47cd230ae953593406f7d"
+    "tamanho_bytes": 3878,
+    "sha256": "525351ad3834196c19e6e35a46b0282b566ac380292b9991dd64d6070bb71843"
   },
   "gerador": "outputs/ufes/referencia_ufes/referencia_vix_antigas.py",
   "fontes": [
@@ -253,6 +253,7 @@
     "As planilhas do Drive foram modificadas depois do semestre (ver modificado_no_drive); representam a última versão publicada, não necessariamente a vigente no início das aulas.",
     "Os bytes da exportação xlsx podem mudar a cada download; o hash registrado é o do arquivo copiado para o pacote.",
     "11/11/2026: Lab2 (LabGrad2 do CT9) passou de 20 para 40 lugares na instância, pela confirmação de professores da UFES de 09/11/2026; com 20 lugares a grade de 2024/1 tinha 1 violação RFt6 inevitável (três aulas L de 40 alunos na segunda 11h-13h).",
-    "11/11/2026, padronização: cadastro de Vitória informado pela professora aplicado a todas as instâncias VIX: Sala104, Sala108, Sala201, Sala204, Sala207 e Sala208 com 55; Sala202 e Sala206 com 40; LabGrad1 44, LabGrad2 30, LabGrad3 40; Lab1..Lab3 renomeados para LabGrad1..LabGrad3. Substitui a correção anterior do mesmo dia (Lab2 = 40)."
+    "11/11/2026, padronização: cadastro de Vitória informado pela professora aplicado a todas as instâncias VIX: Sala104, Sala108, Sala201, Sala204, Sala207 e Sala208 com 55; Sala202 e Sala206 com 40; LabGrad1 44, LabGrad2 30, LabGrad3 40; Lab1..Lab3 renomeados para LabGrad1..LabGrad3. Substitui a correção anterior do mesmo dia (Lab2 = 40).",
+    "11/11/2026: LabGrad3 com 45 lugares em todas as VIX; LabGrad4 (45) incluído de 2024/1 em diante. Docentes com o identificador PRIMEIRO_ÚLTIMO usado nas VIX de 2025/1 a 2026/2 (ex.: JADIR e JADIr viraram JADIR_LUCAS), quando o primeiro nome e a disciplina identificam um único docente do DI; JOAOPAULO, JOSE e VERUSKA mantidos por falta de evidência; genéricos DPT*_prof_NN viraram PROF_<DEP>_NN."
   ]
 }

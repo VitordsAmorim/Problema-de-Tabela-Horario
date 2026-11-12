@@ -7,7 +7,7 @@
   "arquivo_instancia": {
     "caminho": "data/instances/ufes/VIX_20261.txt",
     "tamanho_bytes": 5621,
-    "sha256": "4a358d0d2e098e2138d65d72022af84472866cc84fc6d3b23a39c55d6410291e",
+    "sha256": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2",
     "status_validacao": "aprovada_referencia_sem_sala"
   },
   "referencia_ufes": {
@@ -28,7 +28,8 @@
     "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG.",
     "11/11/2026: instância regerada na versão só com a turma regular do semestre (períodos da paridade do semestre, primeira turma de cada curso CC/EC com o subgrupo 1 nos laboratórios, sem optativas), aprovada pelo autor; um perfil por período, sem perfis A/B. A versão de 09/11/2026 está preservada em data/instances_historicas/ufes/v20261109. Caminhos deste manifesto atualizados para a estrutura atual do repositório.",
     "Pendência institucional dos perfis EC_4A/B e EC_6A/B superada pela versão de 11/11/2026 (EC_4 e EC_6 não compõem 2026/1, semestre ímpar). AOC_T01_02 mantém 55 alunos (total da sala física).",
-    "11/11/2026, padronização do cadastro de Vitória informado pela professora: LabGrad1 passou de 45 para 44 lugares e LabGrad2 de 40 para 30; salas inalteradas (Sala104, Sala108, Sala201, Sala204, Sala207, Sala208 com 55; Sala202, Sala206 com 40; CT13_Sala2 30; CT13_Sala10 40; LabGrad3 40; LabGrad4 45). Versão anterior em data/instances_historicas/ufes/v20261111_pre_padronizacao."
+    "11/11/2026, padronização do cadastro de Vitória informado pela professora: LabGrad1 passou de 45 para 44 lugares e LabGrad2 de 40 para 30; salas inalteradas (Sala104, Sala108, Sala201, Sala204, Sala207, Sala208 com 55; Sala202, Sala206 com 40; CT13_Sala2 30; CT13_Sala10 40; LabGrad3 40; LabGrad4 45). Versão anterior em data/instances_historicas/ufes/v20261111_pre_padronizacao.",
+    "11/11/2026: LabGrad3 passou de 40 para 45 lugares; docentes com identificador PRIMEIRO_ÚLTIMO em todos os semestres (homônimos VINICIUS_MOTA desambiguados como PRIMEIRO_PENÚLTIMO_ÚLTIMO). Versão anterior em data/instances_historicas/ufes/v20261111_professores_labs."
   ],
   "fontes": [
     {

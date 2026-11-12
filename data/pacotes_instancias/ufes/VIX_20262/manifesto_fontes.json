@@ -13,18 +13,19 @@
     "09/11/2026: LabGrad2 passou de 30 para 40 lugares por confirmação de professores da UFES; única linha alterada na instância; hash da versão anterior registrado no CHANGELOG.",
     "11/11/2026: instância regerada na versão só com a turma regular do semestre (períodos da paridade do semestre, primeira turma de cada curso CC/EC com o subgrupo 1 nos laboratórios, sem optativas), aprovada pelo autor; um perfil por período, sem perfis A/B. A versão de 09/11/2026 está preservada em data/instances_historicas/ufes/v20261109. Caminhos deste manifesto atualizados para a estrutura atual do repositório.",
     "FIS13737 T05.1 (Física Experimental) segue o horário da grade do DI (sexta, primeiro horário), não o do relatório, por decisão do autor, para eliminar o conflito em EC_4; T05.2 deixou de compor a instância. EPR07923 T06.1 deixou de compor a instância (sem optativas).",
-    "11/11/2026, padronização do cadastro de Vitória informado pela professora: LabGrad1 passou de 45 para 44 lugares e LabGrad2 de 40 para 30; salas inalteradas (Sala104, Sala108, Sala201, Sala204, Sala207, Sala208 com 55; Sala202, Sala206 com 40; CT13_Sala2 30; CT13_Sala10 40; LabGrad3 40; LabGrad4 45). Versão anterior em data/instances_historicas/ufes/v20261111_pre_padronizacao."
+    "11/11/2026, padronização do cadastro de Vitória informado pela professora: LabGrad1 passou de 45 para 44 lugares e LabGrad2 de 40 para 30; salas inalteradas (Sala104, Sala108, Sala201, Sala204, Sala207, Sala208 com 55; Sala202, Sala206 com 40; CT13_Sala2 30; CT13_Sala10 40; LabGrad3 40; LabGrad4 45). Versão anterior em data/instances_historicas/ufes/v20261111_pre_padronizacao.",
+    "11/11/2026: LabGrad3 passou de 40 para 45 lugares; docentes com identificador PRIMEIRO_ÚLTIMO em todos os semestres (homônimos VINICIUS_MOTA desambiguados como PRIMEIRO_PENÚLTIMO_ÚLTIMO). Versão anterior em data/instances_historicas/ufes/v20261111_professores_labs."
   ],
   "arquivo_instancia": {
     "caminho": "data/instances/ufes/VIX_20262.txt",
-    "tamanho_bytes": 4995,
-    "sha256": "53847a55b662095cacce035b2002b3166173d001dac602f5db171cba522cdd17",
+    "tamanho_bytes": 5002,
+    "sha256": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6",
     "status_validacao": "aprovada_referencia_sem_sala"
   },
   "referencia_ufes": {
     "caminho": "data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv",
-    "tamanho_bytes": 4134,
-    "sha256": "257ab6e10d043145d7f9542c5813ea2d0c00a1c0d4060ad07319f44c4e292135"
+    "tamanho_bytes": 4148,
+    "sha256": "3fcf5b265c80373e2646499bceec7890fc94eef14566e219fbbc39689f39f300"
   },
   "gerador": "scripts/dados/gerar_instancia_cc_20262.py",
   "fontes": [

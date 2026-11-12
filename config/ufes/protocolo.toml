@@ -14,6 +14,9 @@
 # 11/11/2026: Alegre com lab2 = 35 e lab3 = 40 em todas as instâncias e Lab7 renomeado para lab7
 # em ALG_20241 (treino); ALG_20261 e ALG_20262 reaprovadas pelo autor. Versão anterior em
 # data/instances_historicas/ufes/v20261111_alegre_labs.
+# 11/11/2026: LabGrad3 = 45 em todas as VIX, LabGrad4 = 45 desde 2024/1, docentes padronizados
+# (PRIMEIRO_ÚLTIMO) e cabeçalho Horarios_por_dia em ALG_20262; ALG_20262 e as quatro VIX reaprovadas
+# pelo autor. Versão anterior em data/instances_historicas/ufes/v20261111_professores_labs.
 treino = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
 avaliacao_final = ["ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"]
 
@@ -27,23 +30,23 @@ sha256 = "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab"
 
 [instancias.ALG_20262]
 arquivo = "data/instances/ufes/ALG_20262.txt"
-sha256 = "0e49b9c37371b5a4db693bf72fc82a20a93967c20f33c6cb9b9eaaf2f3c905c5"
+sha256 = "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2"
 
 [instancias.VIX_20251]
 arquivo = "data/instances/ufes/VIX_20251.txt"
-sha256 = "1075571a81c22c4484f0699de6659c0046bf674f134e97b2176542352172a34b"
+sha256 = "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be"
 
 [instancias.VIX_20252]
 arquivo = "data/instances/ufes/VIX_20252.txt"
-sha256 = "a19a7efac4b567d8341d4aa0f212558b68ae97d0e312ae8e91a62a84eb408194"
+sha256 = "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900"
 
 [instancias.VIX_20261]
 arquivo = "data/instances/ufes/VIX_20261.txt"
-sha256 = "4a358d0d2e098e2138d65d72022af84472866cc84fc6d3b23a39c55d6410291e"
+sha256 = "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2"
 
 [instancias.VIX_20262]
 arquivo = "data/instances/ufes/VIX_20262.txt"
-sha256 = "53847a55b662095cacce035b2002b3166173d001dac602f5db171cba522cdd17"
+sha256 = "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6"
 
 [[exposicoes]]
 arquivo = "outputs/ufes/brkga/campanhas/brkga_20260922_ALG_20261/manifesto.json"

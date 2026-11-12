@@ -33,14 +33,11 @@ Atualizado em 11/11/2026. Itens resolvidos saem desta lista; o registro fica no
   campanha nova (média, desvio, melhor e pior, gap para $f_M$, Wilcoxon pareado onde couber).
 - [ ] **Rodar a coluna Manual no `.venv` do Windows** (seção abaixo), para registrar commit e
   ambiente Windows no manifesto.
-- [ ] **Recalcular a FO UFES, as planilhas, o Drive, o PDF de links e o artigo com o cadastro
-  padronizado de 11/11/2026.** Os valores publicados (VIX_20232 1170, VIX_20241 945, VIX_20251
-  1550, VIX_20252 1325, VIX_20261 1295, VIX_20262 1550, todos factíveis) são da versão anterior.
-  Teste numa cópia: VIX_20241 volta a ter 1 RFt6 (segunda 11h-13h, três aulas L de 40 alunos
-  para LabGrad1 e LabGrad3) e VIX_20251 passa a ter 2 RFt6 (PAP_T01_02 e SO_T01_02, ambas tipo L
-  com 45 alunos, na quarta e na sexta 9h-11h, disputam o LabGrad4, único com 45 lugares; as duas
-  aulas de PAP ficam em sala comum); as demais não mudam. O construtivo (semente 42) gera inicial
-  factível nas dez instâncias.
+- [ ] **Recalcular a FO UFES, as planilhas, o Drive, o PDF de links e o artigo com os dados de
+  entrada padronizados em 11/11/2026** (cadastro de salas, LabGrad3 = 45, LabGrad4 desde 2024/1,
+  docentes). Teste numa cópia, todos factíveis: VIX_20232 1170, VIX_20241 945, VIX_20251 1560,
+  VIX_20252 1325, VIX_20261 1295, VIX_20262 1555 (publicados hoje: 1170, 945, 1550, 1325, 1295,
+  1550). O construtivo (semente 42) gera inicial factível nas dez instâncias.
 - [ ] **Grades publicadas de Alegre.** Sem elas não há coluna Manual para ALG_20261 e
   ALG_20262; ALG_20232 e ALG_20241 só têm dados parciais.
 - [ ] **Teste com falha anterior a 11/11:** `tests/experiments/test_protocolo_irace.py::

@@ -13,6 +13,52 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 11/11/2026: LabGrad3 com 45, LabGrad4 desde 2024/1 e docentes padronizados
+
+Por decisão do autor, para resolver as grades UFES que ficaram infactíveis com o cadastro novo:
+`LabGrad3` passou a 45 lugares em todas as VIX, e `LabGrad4` (45) passou a existir também em
+VIX_20241 (de 2024/1 em diante; VIX_20232 não o tem). Teste numa cópia: as seis grades UFES de
+Vitória ficam factíveis (VIX_20232 1170, VIX_20241 945, VIX_20251 1560, VIX_20252 1325, VIX_20261
+1295, VIX_20262 1555) e o construtivo (semente 42) gera inicial factível nas dez instâncias.
+
+Padronização cosmética, também pedida pelo autor:
+- ALG_20262: cabeçalho `Periodos_por_dia` trocado por `Horarios_por_dia`, como nas demais.
+- Docentes de Vitória com o mesmo identificador em todos os semestres: `PRIMEIRO_ÚLTIMO` nome
+  (`professor_token` do gerador comum). VIX_20251 usava nomes completos porque o gerador trocava
+  todos os nomes quando dois docentes colidiam (`VINICIUS FERNANDES SOARES MOTA` e `VINICIUS CANDIDO
+  MOTA`); agora só os homônimos da constante `HOMONIMOS` usam `PRIMEIRO_PENÚLTIMO_ÚLTIMO`, em todos os
+  semestres (VIX_20262 passou de `VINICIUS_MOTA` a `VINICIUS_SOARES_MOTA`), e uma colisão nova
+  interrompe a geração. Nas VIX do ERI-ES, o primeiro nome foi trocado pelo identificador das VIX
+  novas quando nome e disciplina apontam um único docente do DI nas ofertas de 2025/1 a 2026/2:
+  ANDRE (PROG2) `ANDRE_PACHECO`; BERILHES `BERILHES_GARCIA`; BOERES e CLAUDIA (MP) `MARIA_BOERES`;
+  FILIPE `FILIPE_MUTZ`; FLAVIO (IA) `FLAVIO_VAREJAO`; GIOVANNI `GIOVANNI_COMARELA`; JADIR e JADIr
+  `JADIR_LUCAS`; MAGNOS `MAGNOS_MARTINELLO`; MONALESSA `MONALESSA_BARCELLOS`; PATRICIA
+  `PATRICIA_COSTA`; ROBERTA `ROBERTA_GOMES`; RODOLFO `RODOLFO_VILLACA`; RODRIGO `RODRIGO_GUIMARAES`;
+  ROSANE `ROSANE_OLIVEIRA`; THIAGO (PROG1) `THIAGO_SANTOS`; VINICIUS (PROG1) `VINICIUS_SOARES_MOTA`;
+  VITOR `VITOR_SOUZA`; ZAMBOM `EDUARDO_ZAMBON` (único docente do DI com esse sobrenome, grafado com N).
+  Ficaram como estão, por falta de evidência: `JOAOPAULO` (dois docentes do DI com esse nome) e `JOSE`
+  e `VERUSKA` (nenhum docente do DI com esse nome nas ofertas de 2025/1 a 2026/2). Genéricos
+  `DPT<DEP>_prof_NN` viraram `PROF_<DEP>_NN` (DPSEST e DPTSTA como STA). Em nenhuma instância dois
+  docentes passaram a ter o mesmo identificador, então o problema de otimização é o mesmo. Alegre já
+  usava o mesmo primeiro nome entre semestres.
+
+| Instância | SHA-256 anterior | SHA-256 novo |
+|---|---|---|
+| ALG_20262 | `0e49b9c37371b5a4db693bf72fc82a20a93967c20f33c6cb9b9eaaf2f3c905c5` | `ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2` |
+| VIX_20232 | `81f920fd5db4ad74f4018ba98630a9c79c34983d4c5ae0c63ccbaff127498b62` | `7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287` |
+| VIX_20241 | `e85ad5c066d048b50549ec25a46c7e1a0f35886745174f62b32162f4b16849bf` | `46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1` |
+| VIX_20251 | `1075571a81c22c4484f0699de6659c0046bf674f134e97b2176542352172a34b` | `d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be` |
+| VIX_20252 | `a19a7efac4b567d8341d4aa0f212558b68ae97d0e312ae8e91a62a84eb408194` | `23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900` |
+| VIX_20261 | `4a358d0d2e098e2138d65d72022af84472866cc84fc6d3b23a39c55d6410291e` | `34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2` |
+| VIX_20262 | `53847a55b662095cacce035b2002b3166173d001dac602f5db171cba522cdd17` | `2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6` |
+
+As quatro VIX novas e suas referências foram regeradas pelo gerador; VIX_20232 e VIX_20241 editadas e
+suas referências regeradas por `referencia_vix_antigas.py`. Versões anteriores em
+`data/instances_historicas/ufes/v20261111_professores_labs`; protocolo, manifestos, README dos dados e
+teste de recursos atualizados. FO UFES, planilhas e artigo ainda não foram recalculados.
+
+---
+
 ## 11/11/2026: Laboratórios de Alegre padronizados e LabGrad2 confirmado com 30
 
 O autor informou o cadastro dos laboratórios de Alegre: `lab2` com 35 lugares e `lab3` com 40, em

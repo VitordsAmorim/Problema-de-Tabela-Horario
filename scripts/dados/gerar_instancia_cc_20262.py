@@ -48,7 +48,7 @@ ROOMS = [
     ("CT13_Sala2", 30),
     ("CT13_Sala10", 40),
 ]
-LABS = [("LabGrad1", 44), ("LabGrad3", 40), ("LabGrad2", 30), ("LabGrad4", 45)]
+LABS = [("LabGrad1", 44), ("LabGrad3", 45), ("LabGrad2", 30), ("LabGrad4", 45)]
 
 from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos  # noqa: E402
 
@@ -91,12 +91,23 @@ CLASS_RE = re.compile(
 )
 
 
+# Identificador de docente igual em todos os semestres: PRIMEIRO_ÚLTIMO nome. Homônimos nesse formato
+# (já observados em algum semestre) usam PRIMEIRO_PENÚLTIMO_ÚLTIMO sempre, mesmo quando só um deles
+# aparece no semestre. Padronização de 11/11/2026.
+HOMONIMOS = {"VINICIUS_MOTA"}  # VINICIUS FERNANDES SOARES MOTA (DI) e VINICIUS CANDIDO MOTA
+
+
 def professor_token(name):
     explicit = str(name).strip().upper()
     if GENERIC_PROFESSOR_RE.fullmatch(explicit):
         return explicit
     parts = [normalize(p).upper() for p in name.split() if len(normalize(p)) > 2]
-    return parts[0] if len(parts) == 1 else f"{parts[0]}_{parts[-1]}"
+    if len(parts) == 1:
+        return parts[0]
+    token = f"{parts[0]}_{parts[-1]}"
+    if token in HOMONIMOS and len(parts) > 2:
+        token = f"{parts[0]}_{parts[-2]}_{parts[-1]}"
+    return token
 
 
 def professor_nao_definido(name):
@@ -532,15 +543,12 @@ def assemble():
     notes += extra
     names = sorted({c["professor"] for c in courses})
     tokens = {n: professor_token(n) for n in names}
-    if len(set(tokens.values())) != len(tokens):
-        tokens = {
-            n: (
-                professor_token(n)
-                if GENERIC_PROFESSOR_RE.fullmatch(str(n).strip().upper())
-                else "_".join(normalize(x).upper() for x in n.split())
-            )
-            for n in names
-        }
+    repetidos = defaultdict(list)
+    for nome, token in tokens.items():
+        repetidos[token].append(nome)
+    repetidos = {k: v for k, v in repetidos.items() if len(v) > 1}
+    if repetidos:
+        raise ValueError(f"Docentes distintos com o mesmo identificador {repetidos}; incluir em HOMONIMOS.")
     for c in courses:
         c["professor_token"] = tokens[c["professor"]]
     if VERSAO_TURMA_REGULAR:

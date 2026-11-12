@@ -74,7 +74,7 @@ CT13_Sala10 40
 
 LABS:
 LabGrad1 44
-LabGrad3 40
+LabGrad3 45
 LabGrad2 30
 LabGrad4 45
 
