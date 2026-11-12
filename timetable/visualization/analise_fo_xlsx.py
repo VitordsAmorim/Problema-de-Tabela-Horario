@@ -289,7 +289,7 @@ def _tabela_compactacao(ws, linha: int, detalhe: Dict[str, Any]) -> int:
     linha = _escrever_titulo(ws, linha, n_cols, "Compactação de Currículo")
     linha = _escrever_descricao(ws, linha, n_cols, _DESC_COMPACTACAO)
     linha = _escrever_cabecalho(
-        ws, linha, ["Currículo", "Dia", "Períodos com Aula", "Aulas Isoladas", "Penalidade"]
+        ws, linha, ["Currículo", "Dia", "Períodos com Aula", "Períodos das aulas isoladas", "Penalidade"]
     )
     _escrever_linha(ws, linha, ["TOTAL", "-", "-", "-", _fmt(total_pen)], total=True)
     linha += 1
@@ -414,7 +414,7 @@ def escrever_aba_analise_fo(
     objetivo = float(getattr(res, "objetivo", 0.0))
 
     # Largura/altura padrao das colunas (no maximo 6 colunas em uso)
-    larguras = {1: 30, 2: 20, 3: 30, 4: 30, 5: 22, 6: 16}
+    larguras = {1: 38, 2: 20, 3: 30, 4: 30, 5: 22, 6: 16}
     for col, w in larguras.items():
         ws.column_dimensions[get_column_letter(col)].width = w
     ws.sheet_view.showGridLines = False
