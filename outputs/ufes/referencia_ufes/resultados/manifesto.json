@@ -1,8 +1,8 @@
 {
   "finalidade": "FO das grades institucionais UFES (Vitória) publicadas no portal",
-  "executado_em": "2026-11-12T00:35:34+00:00",
+  "executado_em": "2026-11-12T01:07:50+00:00",
   "comando": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py --avaliar --excel",
-  "commit": "de6d7f65d8d59799dd48b12df6d1e659e9928328",
+  "commit": "96e4b1af73ac98c194f00bc89556d36dcbf8be3f",
   "codigo_alterado_desde_o_commit": "nenhum",
   "assinatura_modelo": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
   "python": "3.11.17",
