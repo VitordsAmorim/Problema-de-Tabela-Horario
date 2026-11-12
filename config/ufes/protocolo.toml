@@ -4,6 +4,8 @@
 # 11/11/2026: as mesmas quatro aprovadas pelo autor na versão só com a turma regular do semestre
 # (períodos da paridade do semestre, primeira turma de cada curso, sem optativas; FisEx de
 # 2026/2 pela grade do DI). Versão anterior em data/instances_historicas/ufes/v20261109.
+# 11/11/2026: VIX_20232 e VIX_20241 (treino, sem hash aprovado aqui) com Lab2 = 40 lugares (antes 20);
+# versão anterior, usada na sintonia, em data/instances_historicas/ufes/v20261111_lab2_20.
 treino = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
 avaliacao_final = ["ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"]
 

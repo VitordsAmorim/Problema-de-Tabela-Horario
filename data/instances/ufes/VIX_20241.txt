@@ -62,7 +62,7 @@ Sala208 50
 
 LABS:
 Lab1 40
-Lab2 20
+Lab2 40
 Lab3 40
 
 TURNOS:

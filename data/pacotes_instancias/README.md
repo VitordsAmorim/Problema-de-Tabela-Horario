@@ -8,7 +8,8 @@ Uma falha do construtivo não prova inviabilidade da instância.
 
 | Instância | Papel no protocolo | Estado |
 |---|---|---|
-| ALG_20232, ALG_20241, VIX_20232, VIX_20241 | Treino do cenário vigente | Congeladas nos bytes usados pelas campanhas; não sobrescrever |
+| ALG_20232, ALG_20241 | Treino do cenário vigente | Congeladas nos bytes usados pelas campanhas; não sobrescrever |
+| VIX_20232, VIX_20241 | Treino do cenário vigente | `Lab2` com 40 lugares desde 11/11/2026 (antes 20; versão anterior em `data/instances_historicas/ufes/v20261111_lab2_20`) |
 | toy_UFES | Controle funcional e regressão | Congelada |
 | ALG_20261, ALG_20262 | Teste reservado | Versões aprovadas pelo autor por hash; preservar as premissas das entradas |
 | VIX_20251 | Teste reservado | Turma regular, períodos ímpares: 45 componentes, 9 perfis, 43 encontros fixos; três ofertas EPR com alunos imputados |
@@ -18,7 +19,10 @@ Uma falha do construtivo não prova inviabilidade da instância.
 
 `VIX_20232` e `VIX_20241` têm, desde 10/11/2026, pacote só com a grade UFES publicada (planilhas
 do DI), a referência derivada e o manifesto; o pacote não gera nem altera a instância e serve para
-calcular a FO da oferta institucional em `outputs/ufes/referencia_ufes/`.
+calcular a FO da oferta institucional em `outputs/ufes/referencia_ufes/`. Em 11/11/2026 o `Lab2`
+(LabGrad2 do CT9) dessas duas instâncias passou de 20 para 40 lugares, pela confirmação de
+professores de 09/11/2026; com 20 lugares a grade de 2024/1 tinha uma violação RFt6 inevitável.
+Sintonia e campanhas anteriores usaram a versão com 20 lugares.
 
 As seis entradas de teste têm aprovação do autor por hash em
 [protocolo UFES](../../config/ufes/protocolo.toml). O autor declarou que verificações

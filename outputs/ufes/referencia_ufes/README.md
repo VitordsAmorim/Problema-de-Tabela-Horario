@@ -45,15 +45,15 @@ instâncias de `data/instances_historicas/ufes/v20261109`, com `LabGrad2` em 40 
 curso, na versão com LabGrad2 de 30 lugares. As parcelas de tempo são idênticas; só a
 estabilidade de sala muda.
 
-### Instâncias de treino VIX_20232 e VIX_20241 (10/11/2026)
+### Instâncias de treino VIX_20232 e VIX_20241 (11/11/2026)
 
-Mesma régua, nas instâncias do ERI-ES congeladas nos bytes das campanhas (sem alteração).
-Fonte: `resultados/fo_ufes.csv`.
+Mesma régua, nas instâncias do ERI-ES com o `Lab2` corrigido para 40 lugares em 11/11/2026
+(única alteração; ver `CHANGELOG.md`). Fonte: `resultados/fo_ufes.csv`.
 
 | Instância | FO | Factível | Janelas | Estab. horário | Compactação | Estab. sala |
 |---|---:|---|---:|---:|---:|---:|
 | VIX_20232 | 1170 | sim | 150 | 20 | 1000 | 0 |
-| VIX_20241 | 950 | não (1 RFt6) | 200 | 45 | 700 | 5 |
+| VIX_20241 | 945 | sim | 200 | 45 | 700 | 0 |
 
 - São instâncias de treino (sintonia do irace): a FO da grade UFES nelas é descritiva e não
   sustenta conclusão de generalização.
@@ -63,11 +63,11 @@ Fonte: `resultados/fo_ufes.csv`.
   e no `manifesto_fontes.json` de cada pacote (regras: turma única, turno do currículo ou
   docente do PDF de oferta do DI). As 21 aulas fixas de VIX_20232 e as 35 de VIX_20241 batem
   com as células publicadas.
-- VIX_20241 tem 1 violação inevitável: na segunda 11h-13h há três aulas tipo L de 40 alunos
-  (PIC2 e PLAB fixadas, ED_EC da grade) para dois laboratórios com 40 lugares (Lab1 e Lab3; o
-  Lab2 tem 20). O MILP comprova que 1 é o mínimo e mantém ED_EC na Sala 208 publicada. Na grade
-  real essa aula de ED é em sala comum e o PLab usa laboratório do CT2; a violação vem do tipo
-  L por disciplina e de aulas externas que ocupam laboratórios da instância, não da UFES.
+- Até 11/11/2026, com o `Lab2` em 20 lugares, VIX_20241 tinha 1 violação inevitável (FO 950):
+  na segunda 11h-13h há três aulas tipo L de 40 alunos (PIC2 e PLAB fixadas, ED_EC da grade)
+  e só Lab1 e Lab3 tinham 40 lugares. Na grade real essa aula de ED é em sala comum e o PLab usa
+  laboratório do CT2. Com o `Lab2` em 40, as três cabem e a grade é factível. Saídas da versão
+  anterior em `historico/v20261111_lab2_20/`.
 - Em VIX_20232, COMPSOC_CC e COMPSOC_EC têm o docente JOSE na instância; na grade, a turma 01
   (seg/qua 15h-17h) é de outra professora. Pelo turno do currículo, COMPSOC_CC recebe essa
   turma e as duas janelas de JOSE na quarta (100 na FO) decorrem dessa simplificação da
@@ -85,6 +85,7 @@ Fonte: `resultados/fo_ufes.csv`.
 | `resultados/penalidades.csv` | Cada penalidade soft, com entidade, dia, horário e motivo |
 | `excel/UFES_VIX_*.xlsx` | Planilha no layout das soluções do ALNS: Salas, Curriculos, Professores e Análise FO, com o nome do currículo por extenso (gerada com `--excel`; fora do Git) |
 | `historico/v20261109/` | Saídas das quatro VIX novas na versão de 09/11/2026 (antes da turma regular) |
+| `historico/v20261111_lab2_20/` | Saídas de VIX_20232 e VIX_20241 com `Lab2` de 20 lugares (antes de 11/11/2026) |
 | `sensibilidade_compactacao.py` | Reconta a compactação curricular da grade UFES e das execuções de uma campanha do ALNS em cinco variantes (somente leitura) |
 | `resultados/sensibilidade_<campanha>*.csv` | Saídas do script acima: uma linha por solução e resumo por instância e variante |
 | `resultados/manifesto.json` | Commit, assinatura do modelo, ambiente, pesos, hashes de entradas e saídas, MILP |
@@ -111,9 +112,9 @@ O primeiro só é necessário se as grades de 2023/2 ou 2024/1 mudarem. O segund
 `solucoes/` e `resultados/`. O terceiro só reavalia os TXT existentes. O quarto também exporta `excel/UFES_<instância>.xlsx` com o mesmo exportador das planilhas
 do ALNS (`timetable/visualization/export_pipeline.py`, `exportar_excel_horarios`).
 Duas gerações seguidas produziram TXT e CSV byte a byte idênticos. Em 11/11/2026 a geração
-e as planilhas rodaram na VM Linux do autor (Python 3.11.17, HiGHS 1.15.1, commit `cb329f7`,
-sem código alterado): VIX_20232 e VIX_20241 saíram byte a byte iguais às de 10/11. Rodar de novo
-no `.venv` do Windows (Python 3.11.9) atualiza commit e ambiente no manifesto.
+e as planilhas rodaram na VM Linux do autor (Python 3.11.17, HiGHS 1.15.1, commit registrado no
+manifesto, sem código alterado). Rodar de novo no `.venv` do Windows (Python 3.11.9) atualiza
+commit e ambiente no manifesto.
 
 ## Sensibilidade da compactação
 
@@ -181,7 +182,7 @@ comparação do artigo usa a campanha nova.
 3. Origem registrada em `salas/*.csv`:
    - `publicada`: único local publicado, no cadastro e compatível;
    - `publicada_lado_do_par`: célula "Sala/Lab", lado compatível com o tipo;
-   - `publicada_incompativel`: local publicado mantido apesar do tipo (só ED_EC na segunda, VIX_20241);
+   - `publicada_incompativel`: local publicado mantido apesar do tipo (nenhum caso desde 11/11/2026);
    - `reatribuida`: havia local publicado no cadastro, mas incompatível ou ocupado;
    - `projetada`: local fora do cadastro (CT1, CT2, CT12, CCE...) ou não informado;
    - `fixada_na_instancia`: sala fixada pela instância diferente do local publicado (FISEX em
@@ -205,7 +206,7 @@ comparação do artigo usa a campanha nova.
   recebe uma sala própria do cadastro.
 - Nas instâncias antigas as reatribuições têm as mesmas causas: tipo L em disciplinas que a
   grade põe em sala comum, Sala202 com 35 lugares e, em VIX_20241, Sala104 com 20 lugares para
-  turmas de 40 (22 aulas em VIX_20232 e 23 em VIX_20241).
+  turmas de 40 (22 aulas em VIX_20232 e 24 em VIX_20241).
 - As planilhas do DI de 2023/2 e 2024/1 foram modificadas no Drive depois do semestre; são a
   última versão publicada.
 - A pasta é versionada por exceção no `.gitignore`; arquivos `.xlsx` continuam fora do Git.
@@ -225,5 +226,5 @@ comparação do artigo usa a campanha nova.
 - [x] Script de sensibilidade da compactação criado e testado na campanha antiga
 - [ ] (Opcional) Sensibilidade na campanha `ufes_20_sementes_180s_20261109`, que usou a versão de 09/11/2026: passar `--dir-instancias data/instances_historicas/ufes/v20261109`. Na versão turma regular as cinco variantes coincidem por construção (um perfil por período, sem partição nem optativas)
 - [x] Grades de VIX_20232 e VIX_20241 extraídas das planilhas do DI, FO calculada e planilhas Excel geradas (10/11/2026)
-- [ ] Decidir como reportar VIX_20241 (infactível por 1 RFt6) na Tabela 6
+- [x] VIX_20241 factível com `Lab2` = 40 (11/11/2026); Tabela 6 atualizada
 - [ ] Rodar uma vez no `.venv` do Windows (roteiro em `RETOMADA_CAMPANHA_UFES.md`)

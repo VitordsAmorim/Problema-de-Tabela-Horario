@@ -3,12 +3,12 @@
   "instancia": "VIX_20241",
   "semestre": "2024/1",
   "status": "referencia_institucional_para_instancia_de_treino",
-  "atualizado_em": "2026-11-10",
+  "atualizado_em": "2026-11-11",
   "arquivo_instancia": {
     "caminho": "data/instances/ufes/VIX_20241.txt",
     "tamanho_bytes": 2677,
-    "sha256": "fbb27b6a5917d75477717789eb9a42927931c427b9dca598e1bb68b1c815bd22",
-    "origem": "ERI-ES (Lima et al., 2024); congelada nos bytes das campanhas, não alterada"
+    "sha256": "958e77c44beeba1f7f28aceedc9170c19f20baeb2bb0d9eea5dc44c09b05fab7",
+    "origem": "ERI-ES (Lima et al., 2024); Lab2 corrigido de 20 para 40 lugares em 11/11/2026; versão anterior em data/instances_historicas/ufes/v20261111_lab2_20"
   },
   "referencia_ufes": {
     "caminho": "data/pacotes_instancias/ufes/VIX_20241/referencia_ufes.csv",
@@ -251,6 +251,7 @@
   "observacoes": [
     "Instância de treino: a FO da grade UFES nela é descritiva e não entra em conclusão de generalização.",
     "As planilhas do Drive foram modificadas depois do semestre (ver modificado_no_drive); representam a última versão publicada, não necessariamente a vigente no início das aulas.",
-    "Os bytes da exportação xlsx podem mudar a cada download; o hash registrado é o do arquivo copiado para o pacote."
+    "Os bytes da exportação xlsx podem mudar a cada download; o hash registrado é o do arquivo copiado para o pacote.",
+    "11/11/2026: Lab2 (LabGrad2 do CT9) passou de 20 para 40 lugares na instância, pela confirmação de professores da UFES de 09/11/2026; com 20 lugares a grade de 2024/1 tinha 1 violação RFt6 inevitável (três aulas L de 40 alunos na segunda 11h-13h)."
   ]
 }

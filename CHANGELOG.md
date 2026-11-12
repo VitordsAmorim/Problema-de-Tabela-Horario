@@ -13,6 +13,29 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 11/11/2026: Lab2 com 40 lugares nas VIX de treino (VIX_20232 e VIX_20241)
+
+A grade UFES de 2024/1 tinha 1 violação RFt6 inevitável na VIX_20241: na segunda 11h-13h há três
+aulas tipo L de 40 alunos (PIC2 no LabGrad3, Programação Básica Lab no laboratório do CT2, fora do
+cadastro, e Estrutura de Dados de EC na Sala 208) e a instância do ERI-ES só tinha dois
+laboratórios com 40 lugares (`Lab1` e `Lab3`; o `Lab2` tinha 20). Os professores da UFES já haviam
+confirmado em 09/11/2026 que o LabGrad2 do CT9 comporta 40 alunos, correção aplicada só às VIX
+novas. Por decisão do autor, a mesma correção vale agora para VIX_20232 e VIX_20241 (única linha
+alterada em cada TXT); as demais capacidades do ERI-ES não mudam. Com isso a grade de 2024/1 fica
+factível, FO 945 (antes 950 com a violação; só a estabilidade de sala muda), e a de 2023/2 segue
+1170. Teste prévio com todas as capacidades alinhadas às VIX novas deu a mesma FO.
+
+| Instância | SHA-256 anterior | SHA-256 novo |
+|---|---|---|
+| VIX_20232 | `1d76852b9f91b8d48222a74c46bc2787042663518dac848549ca9693c20be834` | `75b9c61d5f5b96af3f106350cec9e70970281d992033259f98df9149c9c414a1` |
+| VIX_20241 | `fbb27b6a5917d75477717789eb9a42927931c427b9dca598e1bb68b1c815bd22` | `958e77c44beeba1f7f28aceedc9170c19f20baeb2bb0d9eea5dc44c09b05fab7` |
+
+São instâncias de treino: a sintonia do irace e as campanhas anteriores usaram a versão com 20
+lugares, preservada em `data/instances_historicas/ufes/v20261111_lab2_20`. Os parâmetros
+selecionados continuam válidos como registro da sintonia; a campanha nova usa a versão atual.
+
+---
+
 ## 11/11/2026: VIX novas só com a turma regular do semestre
 
 Por decisão do autor, as quatro instâncias de teste de Vitória (VIX_20251, VIX_20252, VIX_20261

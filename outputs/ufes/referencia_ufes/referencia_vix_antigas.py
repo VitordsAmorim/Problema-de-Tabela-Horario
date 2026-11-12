@@ -249,12 +249,13 @@ def manifesto(inst: str, referencia: Path) -> Path:
         "instancia": inst,
         "semestre": fo.semestre(inst),
         "status": "referencia_institucional_para_instancia_de_treino",
-        "atualizado_em": "2026-11-10",
+        "atualizado_em": "2026-11-11",
         "arquivo_instancia": {
             "caminho": fo.rel(caminhos["instancia"]),
             "tamanho_bytes": caminhos["instancia"].stat().st_size,
             "sha256": sha256(caminhos["instancia"]),
-            "origem": "ERI-ES (Lima et al., 2024); congelada nos bytes das campanhas, não alterada",
+            "origem": "ERI-ES (Lima et al., 2024); Lab2 corrigido de 20 para 40 lugares em 11/11/2026; "
+                      "versão anterior em data/instances_historicas/ufes/v20261111_lab2_20",
         },
         "referencia_ufes": {
             "caminho": fo.rel(referencia),
@@ -288,6 +289,9 @@ def manifesto(inst: str, referencia: Path) -> Path:
             "representam a última versão publicada, não necessariamente a vigente no início das aulas.",
             "Os bytes da exportação xlsx podem mudar a cada download; o hash registrado é o do "
             "arquivo copiado para o pacote.",
+            "11/11/2026: Lab2 (LabGrad2 do CT9) passou de 20 para 40 lugares na instância, pela "
+            "confirmação de professores da UFES de 09/11/2026; com 20 lugares a grade de 2024/1 tinha "
+            "1 violação RFt6 inevitável (três aulas L de 40 alunos na segunda 11h-13h).",
         ],
     }
     destino = pacote / "manifesto_fontes.json"
