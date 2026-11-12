@@ -13,6 +13,27 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 11/11/2026: Laboratórios de Alegre padronizados e LabGrad2 confirmado com 30
+
+O autor informou o cadastro dos laboratórios de Alegre: `lab2` com 35 lugares e `lab3` com 40, em
+todas as instâncias (antes `lab2` 35, 35, 30 e 30 e `lab3` 35, 35, 40 e 40 em 2023/2, 2024/1, 2026/1
+e 2026/2). Em ALG_20241, `Lab7` foi renomeado para `lab7`, erro de digitação: o padrão de Alegre é
+`lab<n>` em minúsculas. `lab1` (40), `lab6` (20) e `lab7` (20) não mudam. O autor também confirmou
+`LabGrad2` (Vitória) com 30 lugares como valor final, encerrando a divergência com a informação de
+09/11/2026 (40).
+
+| Instância | SHA-256 anterior | SHA-256 novo |
+|---|---|---|
+| ALG_20232 | `91a5fd640d51d3ea1c3227dfcf88b195461e721121844e31ab1e66cf658e9e9b` | `78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b` |
+| ALG_20241 | `ba9474d58b5f0ba0947fb5d9a12c63fd99056e7ee5362f7846a89e18779c596d` | `190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877` |
+| ALG_20261 | `10a963d04e50a563a420b7dbd55f6caded0c1c6768c01131add26b86b2966a7a` | `987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab` |
+| ALG_20262 | `ddc6755588f78a4d69e95573f0134078ec9c403f9a857c345ed6baba75c672b2` | `0e49b9c37371b5a4db693bf72fc82a20a93967c20f33c6cb9b9eaaf2f3c905c5` |
+
+Versões anteriores em `data/instances_historicas/ufes/v20261111_alegre_labs`; protocolo com os novos
+hashes de ALG_20261 e ALG_20262 (teste).
+
+---
+
 ## 11/11/2026: Cadastro de salas de Vitória padronizado e S9 de Alegre corrigido
 
 A professora da UFES informou o cadastro de Vitória, aplicado por decisão do autor a todas as VIX,

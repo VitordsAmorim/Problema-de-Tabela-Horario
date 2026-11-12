@@ -72,7 +72,7 @@ S9 40
 
 LABS:
 lab1 40
-lab2 30
+lab2 35
 lab3 40
 lab6 20
 lab7 20

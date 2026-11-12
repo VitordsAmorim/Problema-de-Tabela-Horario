@@ -37,8 +37,11 @@ Em 11/11/2026, com o cadastro de Vitória informado pela professora, todas as VI
 passaram a usar as mesmas capacidades: `Sala104`, `Sala108`, `Sala201`, `Sala204`, `Sala207` e `Sala208` com 55 lugares; `Sala202` e `Sala206` com 40; `LabGrad1` 44, `LabGrad2` 30, `LabGrad3` 40; só de 2025/1 a 2026/2, `LabGrad4` 45, `CT13_Sala2` 30 e `CT13_Sala10` 40. Nas VIX de treino, `Lab1`, `Lab2` e `Lab3`
 foram renomeados para `LabGrad1`, `LabGrad2` e `LabGrad3` (inclusive a sala fixada de FISEX em
 VIX_20232). Isso substitui o valor 40 do `LabGrad2` adotado em 09/11/2026 (ver abaixo) e o 45 do
-`LabGrad1`. Em Alegre, `S9` passou a 40 em ALG_20262, como em ALG_20261; em 2023/2 e 2024/1 a
-capacidade era menor (35). Versões anteriores em `data/instances_historicas/ufes/v20261111_pre_padronizacao`.
+`LabGrad1`; o autor confirmou `LabGrad2` com 30 lugares como valor final. Em Alegre, `S9` passou
+a 40 em ALG_20262, como em ALG_20261; em 2023/2 e 2024/1 a capacidade era menor (35). Também em Alegre,
+`lab2` tem 35 lugares e `lab3` 40 em todas as instâncias, e o `Lab7` de ALG_20241 foi renomeado para
+`lab7` (padrão `lab<n>` em minúsculas). Versões anteriores em
+`data/instances_historicas/ufes/v20261111_pre_padronizacao` e `v20261111_alegre_labs`.
 Em 09/11/2026, por confirmação de professores da UFES, `LabGrad2` passou de 30 para 40 lugares
 nas quatro VIX novas (constante `LABS` do gerador comum e uma linha em cada TXT), com nova
 aprovação por hash no protocolo. Campanhas anteriores a essa data usaram 30 lugares; os hashes
@@ -59,7 +62,7 @@ chocava com AOC em EC_4. O seletor é `selecionar_turma_regular` no gerador comu
    na oferta real. A FO de uma grade dessas instâncias não é a FO da oferta completa.
 2. Tipos S/L das disciplinas sem indicação inequívoca na matriz (VIX_20262).
 3. ALG_20261: se o noturno tem mesmo dois horários por dia (três currículos ocupam toda essa
-   malha); alunos de `REDESCOMP` frente aos 30 lugares do `lab2` (diagnóstico aponta 40); se
+   malha); alunos de `REDESCOMP` frente aos 35 lugares do `lab2` (diagnóstico aponta 40); se
    as fixações de `PROG1MAT` são imutáveis.
 
 Uma revisão dessas premissas exige nova entrada, aprovação por hash e inicial;

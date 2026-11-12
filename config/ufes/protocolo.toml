@@ -11,6 +11,9 @@
 # CT13_Sala2 = 30, CT13_Sala10 = 40 só de 2025/1 a 2026/2; Lab1..Lab3 renomeados para LabGrad1..3)
 # e S9 = 40 em ALG_20262; ALG_20262 e as quatro VIX reaprovadas pelo autor. Versão anterior em
 # data/instances_historicas/ufes/v20261111_pre_padronizacao.
+# 11/11/2026: Alegre com lab2 = 35 e lab3 = 40 em todas as instâncias e Lab7 renomeado para lab7
+# em ALG_20241 (treino); ALG_20261 e ALG_20262 reaprovadas pelo autor. Versão anterior em
+# data/instances_historicas/ufes/v20261111_alegre_labs.
 treino = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
 avaliacao_final = ["ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"]
 
@@ -20,11 +23,11 @@ auditoria_outras_maquinas = "Autor confirma: verificações sem influência em p
 
 [instancias.ALG_20261]
 arquivo = "data/instances/ufes/ALG_20261.txt"
-sha256 = "10a963d04e50a563a420b7dbd55f6caded0c1c6768c01131add26b86b2966a7a"
+sha256 = "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab"
 
 [instancias.ALG_20262]
 arquivo = "data/instances/ufes/ALG_20262.txt"
-sha256 = "ddc6755588f78a4d69e95573f0134078ec9c403f9a857c345ed6baba75c672b2"
+sha256 = "0e49b9c37371b5a4db693bf72fc82a20a93967c20f33c6cb9b9eaaf2f3c905c5"
 
 [instancias.VIX_20251]
 arquivo = "data/instances/ufes/VIX_20251.txt"
