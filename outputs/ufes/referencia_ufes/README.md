@@ -6,10 +6,33 @@ que a UFES ofertou em Vitória (CC e EC) em 2023/2, 2024/1, 2025/1, 2025/2, 2026
 "Manual" da tabela UFES do artigo. Tudo o que serve a esse cálculo está nesta pasta; as
 entradas ficam nos pacotes de instância e são identificadas por SHA-256 no manifesto.
 
-## Resultado (09/11/2026)
+## Resultado (11/11/2026)
 
 Fonte: `resultados/fo_ufes.csv`. Pesos de `config/ufes/pesos_soft.toml`. Instâncias na versão
-de 09/11/2026, com `LabGrad2` em 40 lugares (ver `CHANGELOG.md`).
+turma regular de 11/11/2026: períodos da paridade do semestre, primeira turma de cada curso,
+sem optativas, um perfil por período (ver `CHANGELOG.md`).
+
+| Instância | FO | Factível | Janelas | Estab. horário | Compactação | Estab. sala | Aulas |
+|---|---:|---|---:|---:|---:|---:|---:|
+| VIX_20251 | 1550 | sim | 200 | 45 | 1300 | 5 | 87 |
+| VIX_20252 | 1325 | sim | 100 | 25 | 1200 | 0 | 70 |
+| VIX_20261 | 1295 | sim | 250 | 40 | 1000 | 5 | 83 |
+| VIX_20262 | 1550 | sim | 300 | 35 | 1200 | 15 | 72 |
+
+- Optativas no turno e sobrecarga do professor valem 0 nas quatro.
+- A referência projetada da VIX_20262 com salas estáveis (`construir_solucao_referencia`,
+  teste `test_comparacao_referencia_ufes.py`) vale 1535: mesmas parcelas de tempo, estabilidade
+  de sala 0 em vez de 15, porque aqui o MILP põe a fidelidade ao local publicado antes da
+  estabilidade.
+- Na versão de 09/11/2026 as mesmas grades valiam 9895, 8170, 7645 e 6640. A queda vem sobretudo
+  da compactação (8400 para 1300 em 2025/1): ela somava aulas isoladas em 31 a 37 perfis
+  (expansões A/B, partições e grupos de optativas) e agora soma em 9. Há também menos aulas
+  (149 para 87 em 2025/1). Os valores não são comparáveis entre versões.
+
+### Versão de 09/11/2026 (histórico)
+
+Saídas preservadas em `historico/v20261109/` (TXT, salas, resultados; planilhas locais), sobre as
+instâncias de `data/instances_historicas/ufes/v20261109`, com `LabGrad2` em 40 lugares.
 
 | Instância | FO | Factível | Janelas | Estab. horário | Compactação | Estab. sala | Projeção antiga |
 |---|---:|---|---:|---:|---:|---:|---:|
@@ -18,10 +41,9 @@ de 09/11/2026, com `LabGrad2` em 40 lugares (ver `CHANGELOG.md`).
 | VIX_20261 | 7645 | sim | 1050 | 85 | 6500 | 10 | IF |
 | VIX_20262 | 6640 | sim | 850 | 65 | 5700 | 25 | 6615 |
 
-Optativas no turno e sobrecarga do professor valem 0 nas quatro. "Projeção antiga" é o valor
-de `construir_solucao_referencia`, que inventa uma sala estável por curso, na versão anterior das
-instâncias (LabGrad2 com 30 lugares). As parcelas de
-tempo são idênticas; só a estabilidade de sala muda, porque agora as salas seguem a grade.
+"Projeção antiga" é o valor de `construir_solucao_referencia`, que inventa uma sala estável por
+curso, na versão com LabGrad2 de 30 lugares. As parcelas de tempo são idênticas; só a
+estabilidade de sala muda.
 
 ### Instâncias de treino VIX_20232 e VIX_20241 (10/11/2026)
 
@@ -61,7 +83,8 @@ Fonte: `resultados/fo_ufes.csv`.
 | `salas/VIX_*.csv` | Por aula: sala escolhida, origem da escolha, locais publicados e célula da matriz |
 | `resultados/fo_ufes.csv` | FO, factibilidade, parcelas ponderadas e contagem de aulas por origem |
 | `resultados/penalidades.csv` | Cada penalidade soft, com entidade, dia, horário e motivo |
-| `excel/UFES_VIX_*.xlsx` | Planilha no layout das soluções do ALNS: Salas, Curriculos, Professores e Análise FO (gerada com `--excel`; fora do Git) |
+| `excel/UFES_VIX_*.xlsx` | Planilha no layout das soluções do ALNS: Salas, Curriculos, Professores e Análise FO, com o nome do currículo por extenso (gerada com `--excel`; fora do Git) |
+| `historico/v20261109/` | Saídas das quatro VIX novas na versão de 09/11/2026 (antes da turma regular) |
 | `sensibilidade_compactacao.py` | Reconta a compactação curricular da grade UFES e das execuções de uma campanha do ALNS em cinco variantes (somente leitura) |
 | `resultados/sensibilidade_<campanha>*.csv` | Saídas do script acima: uma linha por solução e resumo por instância e variante |
 | `resultados/manifesto.json` | Commit, assinatura do modelo, ambiente, pesos, hashes de entradas e saídas, MILP |
@@ -87,10 +110,10 @@ Da raiz do repositório, com o `.venv` do projeto (já tem `highspy` 1.15.1):
 O primeiro só é necessário se as grades de 2023/2 ou 2024/1 mudarem. O segundo gera `salas/`,
 `solucoes/` e `resultados/`. O terceiro só reavalia os TXT existentes. O quarto também exporta `excel/UFES_<instância>.xlsx` com o mesmo exportador das planilhas
 do ALNS (`timetable/visualization/export_pipeline.py`, `exportar_excel_horarios`).
-Duas gerações seguidas produziram TXT e CSV byte a byte idênticos. Em 10/11/2026 a geração
-das seis instâncias rodou no ambiente de nuvem (Python 3.13, HiGHS 1.15.1, sem git): as quatro
-VIX novas saíram byte a byte iguais às de 09/11 e o manifesto registra esse ambiente. Rodar de
-novo no `.venv` do Windows ao fim da campanha atualiza commit e ambiente no manifesto.
+Duas gerações seguidas produziram TXT e CSV byte a byte idênticos. Em 11/11/2026 a geração
+e as planilhas rodaram na VM Linux do autor (Python 3.11.17, HiGHS 1.15.1, commit `cb329f7`,
+sem código alterado): VIX_20232 e VIX_20241 saíram byte a byte iguais às de 10/11. Rodar de novo
+no `.venv` do Windows (Python 3.11.9) atualiza commit e ambiente no manifesto.
 
 ## Sensibilidade da compactação
 
@@ -169,11 +192,12 @@ comparação do artigo usa a campanha nova.
 
 - Até 09/11/2026 o `LabGrad2` tinha 30 lugares e VIX_20261 tinha 1 violação hard (RFt6):
   na quarta 15h-17h havia 4 aulas tipo L de 40 alunos para 3 laboratórios com 40 lugares ou
-  mais. Com a capacidade confirmada pelos professores (40), as quatro grades são factíveis e
-  a FO não mudou. Na versão atual POO_T01_02 vai para LabGrad4 nesse bloco (`reatribuida`).
-- Restam 20 aulas reatribuídas por capacidade de sala comum (Sala202 e Sala206 com 40 lugares,
-  CT13_Sala2 com 30, para turmas de 32 a 50 vagas) e as reatribuídas por tipo S/L. Não são
-  violações; a capacidade dessas salas pode ser confirmada com os professores.
+  mais. Com a capacidade confirmada pelos professores (40), as quatro grades ficaram factíveis.
+- Na versão turma regular há 75 aulas reatribuídas nas quatro VIX novas (28, 16, 14 e 17).
+  São 18 por capacidade de sala comum (Sala202 e Sala206 com 40 lugares, CT13_Sala2 com 30,
+  para turmas de 40 a 50 vagas). As outras 57 são por tipo S/L: aula tipo L publicada em sala
+  comum, ou tipo S publicada em laboratório. Não são violações; a capacidade dessas salas pode
+  ser confirmada com os professores.
 - As reatribuições vêm das premissas da instância (tipo S/L por oferta, alunos = vagas
   ofertadas, cadastro restrito ao CT9 e CT13), não de erro da grade publicada.
 - COMPSOC_T01 e COMPSOC_T04 (2026/2) aparecem na matriz na mesma sala e bloco (CT12 Sala 201,
@@ -193,12 +217,13 @@ comparação do artigo usa a campanha nova.
 - [x] Soluções em TXT e FO calculada com o avaliador atual
 - [x] Conferência: parcelas de tempo iguais às da projeção antiga; hashes das entradas registrados no manifesto
 - [x] Instâncias VIX revisadas com `LabGrad2` = 40 (09/11/2026); 41 testes de instância e referência passam
-- [ ] Rodar construtivo, iniciais e ALNS na versão nova das instâncias antes de comparar
+- [x] Instâncias VIX novas na versão turma regular (11/11/2026); FO e planilhas recalculadas, saídas antigas em `historico/v20261109/`
+- [ ] Rodar construtivo, iniciais e ALNS na versão turma regular antes de comparar
 - [x] Comentário de procedência em `tabela_horario.tex` aponta esta pasta
 - [x] Pasta versionada no Git (exceção no `.gitignore`)
 - [x] Atualizar os valores da coluna Manual na tabela do artigo (Tabela 6, $f_M$)
 - [x] Script de sensibilidade da compactação criado e testado na campanha antiga
-- [ ] Rodar a sensibilidade na campanha `ufes_20_sementes_180s_20261109` ao final
+- [ ] (Opcional) Sensibilidade na campanha `ufes_20_sementes_180s_20261109`, que usou a versão de 09/11/2026: passar `--dir-instancias data/instances_historicas/ufes/v20261109`. Na versão turma regular as cinco variantes coincidem por construção (um perfil por período, sem partição nem optativas)
 - [x] Grades de VIX_20232 e VIX_20241 extraídas das planilhas do DI, FO calculada e planilhas Excel geradas (10/11/2026)
 - [ ] Decidir como reportar VIX_20241 (infactível por 1 RFt6) na Tabela 6
 - [ ] Rodar uma vez no `.venv` do Windows (roteiro em `RETOMADA_CAMPANHA_UFES.md`)
