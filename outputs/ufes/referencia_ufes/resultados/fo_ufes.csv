@@ -1,6 +1,6 @@
 instancia,semestre,fo,factivel,violacoes_hard,estabilidade_sala,janelas_professor,estabilidade_horario,compactacao_curriculo,optativas_turno,sobrecarga_professor,aulas,aulas_publicada,aulas_publicada_lado_do_par,aulas_publicada_incompativel,aulas_reatribuida,aulas_projetada,aulas_fixada_na_instancia,descricao_violacoes
 VIX_20232,2023/2,1170.0,True,0,0.0,150.0,20.0,1000.0,0.0,0.0,65,37,0,0,22,4,2,
-VIX_20241,2024/1,950.0,False,1,5.0,200.0,45.0,700.0,0.0,0.0,79,40,8,1,23,7,0,RFt6: Tipo inválido: ED_EC#1 / SALA
+VIX_20241,2024/1,945.0,True,0,0.0,200.0,45.0,700.0,0.0,0.0,79,40,8,0,24,7,0,
 VIX_20251,2025/1,1550.0,True,0,5.0,200.0,45.0,1300.0,0.0,0.0,87,40,7,0,28,12,0,
 VIX_20252,2025/2,1325.0,True,0,0.0,100.0,25.0,1200.0,0.0,0.0,70,47,0,0,16,7,0,
 VIX_20261,2026/1,1295.0,True,0,5.0,250.0,40.0,1000.0,0.0,0.0,83,59,3,0,14,7,0,

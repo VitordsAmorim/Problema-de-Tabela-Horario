@@ -1,5 +1,5 @@
 # Solução institucional UFES publicada no portal: VIX_20232 (2023/2)
-# Instância: data/instances/ufes/VIX_20232.txt (sha256 1d76852b9f91b8d48222a74c46bc2787042663518dac848549ca9693c20be834)
+# Instância: data/instances/ufes/VIX_20232.txt (sha256 75b9c61d5f5b96af3f106350cec9e70970281d992033259f98df9149c9c414a1)
 # Horário oficial: data/pacotes_instancias/ufes/VIX_20232/referencia_ufes.csv (sha256 ddba80cc070c9257e3998317c8d50b9f05e2b0a7a870f3488d9340390995be52)
 # Salas: escolha e evidência por aula em outputs/ufes/referencia_ufes/salas/VIX_20232.csv
 # Formato: curso recurso dia horario professor (uma linha por aula)
@@ -19,8 +19,8 @@ CALC2_EC Sala201 0 1 DPTFIS_prof_02
 CALC2_EC Sala201 2 1 DPTFIS_prof_02
 CELE2 Sala104 1 0 DPTELE_prof_02
 CELE2 Sala104 3 0 DPTELE_prof_02
-COMCOM Lab3 1 1 ZAMBOM
-COMCOM Lab3 3 1 ZAMBOM
+COMCOM Lab2 1 1 ZAMBOM
+COMCOM Lab2 3 1 ZAMBOM
 COMPSOC_CC Sala201 0 4 JOSE
 COMPSOC_CC Sala201 2 4 JOSE
 COMPSOC_EC Sala104 4 1 JOSE
@@ -46,8 +46,8 @@ LOG1_CC Sala204 2 4 ROSANE
 LOG1_CC Sala204 4 4 ROSANE
 MP Sala104 0 4 BOERES
 MP Sala104 2 4 BOERES
-PAP Lab3 1 4 VERUSKA
-PAP Lab3 3 4 VERUSKA
+PAP Lab1 1 4 VERUSKA
+PAP Lab1 3 4 VERUSKA
 PIC1 Lab1 1 2 RODOLFO
 PIC1 Lab1 3 2 RODOLFO
 POO_CC Sala207 1 3 JOAOPAULO
@@ -66,7 +66,7 @@ SEMB1 Sala104 0 2 DPTELE_prof_06
 SEMB1 Sala104 2 2 DPTELE_prof_06
 SO Sala207 0 3 JOSE
 SO Sala207 3 4 JOSE
-TBO Lab1 1 4 GIOVANNI
-TBO Lab1 4 4 GIOVANNI
+TBO Lab2 1 4 GIOVANNI
+TBO Lab2 4 4 GIOVANNI
 TC Sala201 2 3 BERILHES
 TC Sala201 4 3 BERILHES

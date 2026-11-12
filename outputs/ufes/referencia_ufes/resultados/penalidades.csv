@@ -16,7 +16,6 @@ VIX_20232,compactacao_curriculo,Compactação do currículo,CC_6,Segunda,15h-17h
 VIX_20232,compactacao_curriculo,Compactação do currículo,CC_6,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
 VIX_20232,compactacao_curriculo,Compactação do currículo,CC_8,Segunda,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 15h-17h
 VIX_20232,compactacao_curriculo,Compactação do currículo,CC_8,Quarta,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 15h-17h
-VIX_20241,estabilidade_sala,Estabilidade de sala,ED_EC,,,1.0,5.0,5.0,O curso utiliza mais de um recurso; penalidade = recursos distintos - 1.,"Lab1, Sala208"
 VIX_20241,estabilidade_horario,Estabilidade de horário,AOC,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 17h-19h; modal=13h-15h (1 de 2)"
 VIX_20241,estabilidade_horario,Estabilidade de horário,ATC,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
 VIX_20241,estabilidade_horario,Estabilidade de horário,CLOG,,,2.0,5.0,10.0,Há encontros fora do horário modal semanal do curso.,"horários=07h-09h, 09h-11h, 11h-13h; modal=07h-09h (1 de 3)"

@@ -1,0 +1,136 @@
+instancia,componente,componente_nome,entidade,dia,horario,penalidade,peso,custo,motivo,contexto
+VIX_20232,estabilidade_horario,Estabilidade de horário,COMPSOC_EC,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20232,estabilidade_horario,Estabilidade de horário,ELD,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20232,estabilidade_horario,Estabilidade de horário,FISEX,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=07h-09h, 09h-11h; modal=07h-09h (1 de 2)"
+VIX_20232,estabilidade_horario,Estabilidade de horário,SO,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20232,janelas_professor,Períodos vagos entre aulas do professor,JOSE,Segunda,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 13h-15h, 15h-17h"
+VIX_20232,janelas_professor,Períodos vagos entre aulas do professor,JOSE,Quarta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 15h-17h"
+VIX_20232,janelas_professor,Períodos vagos entre aulas do professor,JOSE,Quarta,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 15h-17h"
+VIX_20232,compactacao_curriculo,Compactação do currículo,EC_2,Sexta,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 07h-09h
+VIX_20232,compactacao_curriculo,Compactação do currículo,EC_4,Sexta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20232,compactacao_curriculo,Compactação do currículo,EC_8,Segunda,11h-13h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 11h-13h
+VIX_20232,compactacao_curriculo,Compactação do currículo,EC_8,Quarta,11h-13h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 11h-13h
+VIX_20232,compactacao_curriculo,Compactação do currículo,CC_2,Segunda,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20232,compactacao_curriculo,Compactação do currículo,CC_2,Quinta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20232,compactacao_curriculo,Compactação do currículo,CC_6,Segunda,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 15h-17h
+VIX_20232,compactacao_curriculo,Compactação do currículo,CC_6,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20232,compactacao_curriculo,Compactação do currículo,CC_8,Segunda,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 15h-17h
+VIX_20232,compactacao_curriculo,Compactação do currículo,CC_8,Quarta,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 15h-17h
+VIX_20241,estabilidade_sala,Estabilidade de sala,ED_EC,,,1.0,5.0,5.0,O curso utiliza mais de um recurso; penalidade = recursos distintos - 1.,"Lab1, Sala208"
+VIX_20241,estabilidade_horario,Estabilidade de horário,AOC,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 17h-19h; modal=13h-15h (1 de 2)"
+VIX_20241,estabilidade_horario,Estabilidade de horário,ATC,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20241,estabilidade_horario,Estabilidade de horário,CLOG,,,2.0,5.0,10.0,Há encontros fora do horário modal semanal do curso.,"horários=07h-09h, 09h-11h, 11h-13h; modal=07h-09h (1 de 3)"
+VIX_20241,estabilidade_horario,Estabilidade de horário,MP,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20241,estabilidade_horario,Estabilidade de horário,PIC2,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20241,estabilidade_horario,Estabilidade de horário,PLAB,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=07h-09h, 11h-13h; modal=07h-09h (1 de 2)"
+VIX_20241,estabilidade_horario,Estabilidade de horário,PROG1_CC,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20241,estabilidade_horario,Estabilidade de horário,REDES,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 17h-19h; modal=13h-15h (1 de 2)"
+VIX_20241,janelas_professor,Períodos vagos entre aulas do professor,ROSANE,Terça,09h-11h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20241,janelas_professor,Períodos vagos entre aulas do professor,ROSANE,Terça,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20241,janelas_professor,Períodos vagos entre aulas do professor,ROSANE,Sexta,09h-11h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20241,janelas_professor,Períodos vagos entre aulas do professor,ROSANE,Sexta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20241,compactacao_curriculo,Compactação do currículo,CC_3,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20241,compactacao_curriculo,Compactação do currículo,CC_5,Segunda,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20241,compactacao_curriculo,Compactação do currículo,CC_1,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20241,compactacao_curriculo,Compactação do currículo,EC_1,Quarta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20241,compactacao_curriculo,Compactação do currículo,EC_7,Quarta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20241,compactacao_curriculo,Compactação do currículo,EC_7,Quinta,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 07h-09h
+VIX_20241,compactacao_curriculo,Compactação do currículo,EC_7,Sexta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20251,estabilidade_sala,Estabilidade de sala,ATC_T01,,,1.0,5.0,5.0,O curso utiliza mais de um recurso; penalidade = recursos distintos - 1.,"Sala108, Sala204"
+VIX_20251,estabilidade_horario,Estabilidade de horário,AOC_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 17h-19h; modal=13h-15h (1 de 2)"
+VIX_20251,estabilidade_horario,Estabilidade de horário,ATC_T01,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20251,estabilidade_horario,Estabilidade de horário,ECON2_T01,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=15h-17h, 17h-19h; modal=15h-17h (1 de 2)"
+VIX_20251,estabilidade_horario,Estabilidade de horário,ECON_T051,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=15h-17h, 17h-19h; modal=15h-17h (1 de 2)"
+VIX_20251,estabilidade_horario,Estabilidade de horário,MP_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20251,estabilidade_horario,Estabilidade de horário,PIC2HW_T051,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20251,estabilidade_horario,Estabilidade de horário,PIC2SW_T051,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20251,estabilidade_horario,Estabilidade de horário,PROG1_T01,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20251,estabilidade_horario,Estabilidade de horário,REDES_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 17h-19h; modal=13h-15h (1 de 2)"
+VIX_20251,janelas_professor,Períodos vagos entre aulas do professor,ROSANE_SANTOS_CARUSO_DE_OLIVEIRA,Terça,09h-11h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20251,janelas_professor,Períodos vagos entre aulas do professor,ROSANE_SANTOS_CARUSO_DE_OLIVEIRA,Terça,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20251,janelas_professor,Períodos vagos entre aulas do professor,ROSANE_SANTOS_CARUSO_DE_OLIVEIRA,Sexta,09h-11h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20251,janelas_professor,Períodos vagos entre aulas do professor,ROSANE_SANTOS_CARUSO_DE_OLIVEIRA,Sexta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_9,Segunda,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 13h-15h, 17h-19h"
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_9,Segunda,17h-19h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 13h-15h, 17h-19h"
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_9,Terça,17h-19h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 17h-19h
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_9,Quarta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20251,compactacao_curriculo,Compactação do currículo,CC_3,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20251,compactacao_curriculo,Compactação do currículo,CC_5,Segunda,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20251,compactacao_curriculo,Compactação do currículo,CC_1,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_1,Quarta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_3,Segunda,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 09h-11h, 15h-17h"
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_3,Quarta,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 09h-11h, 15h-17h"
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_5,Segunda,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 07h-09h
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_7,Quarta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20251,compactacao_curriculo,Compactação do currículo,EC_7,Sexta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20252,estabilidade_horario,Estabilidade de horário,COMPSOC_T01_04,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20252,estabilidade_horario,Estabilidade de horário,FEA_T05,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20252,estabilidade_horario,Estabilidade de horário,HST_T05,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20252,estabilidade_horario,Estabilidade de horário,MP_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20252,estabilidade_horario,Estabilidade de horário,SO_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20252,janelas_professor,Períodos vagos entre aulas do professor,JADIR_LUCAS,Terça,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 11h-13h, 15h-17h"
+VIX_20252,janelas_professor,Períodos vagos entre aulas do professor,JADIR_LUCAS,Quinta,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 11h-13h, 15h-17h"
+VIX_20252,compactacao_curriculo,Compactação do currículo,EC_2,Sexta,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 07h-09h
+VIX_20252,compactacao_curriculo,Compactação do currículo,EC_6,Sexta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20252,compactacao_curriculo,Compactação do currículo,EC_4,Segunda,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 11h-13h"
+VIX_20252,compactacao_curriculo,Compactação do currículo,EC_4,Segunda,11h-13h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 11h-13h"
+VIX_20252,compactacao_curriculo,Compactação do currículo,EC_4,Quarta,11h-13h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 11h-13h
+VIX_20252,compactacao_curriculo,Compactação do currículo,EC_4,Sexta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20252,compactacao_curriculo,Compactação do currículo,EC_8,Terça,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20252,compactacao_curriculo,Compactação do currículo,EC_8,Quinta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20252,compactacao_curriculo,Compactação do currículo,CC_2,Segunda,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20252,compactacao_curriculo,Compactação do currículo,CC_2,Sexta,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 15h-17h
+VIX_20252,compactacao_curriculo,Compactação do currículo,CC_6,Quarta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20252,compactacao_curriculo,Compactação do currículo,CC_6,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20261,estabilidade_sala,Estabilidade de sala,PROG1_T01,,,1.0,5.0,5.0,O curso utiliza mais de um recurso; penalidade = recursos distintos - 1.,"Sala108, Sala204"
+VIX_20261,estabilidade_horario,Estabilidade de horário,AOC_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 17h-19h; modal=13h-15h (1 de 2)"
+VIX_20261,estabilidade_horario,Estabilidade de horário,ATC_T01,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20261,estabilidade_horario,Estabilidade de horário,EB1_T051,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=07h-09h, 11h-13h, 11h-13h; modal=11h-13h (2 de 3)"
+VIX_20261,estabilidade_horario,Estabilidade de horário,MP_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20261,estabilidade_horario,Estabilidade de horário,PIC2HW_T051,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20261,estabilidade_horario,Estabilidade de horário,PIC2SW_T051,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20261,estabilidade_horario,Estabilidade de horário,PROG1_T01,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20261,estabilidade_horario,Estabilidade de horário,REDES_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 17h-19h; modal=13h-15h (1 de 2)"
+VIX_20261,janelas_professor,Períodos vagos entre aulas do professor,ROSANE_OLIVEIRA,Terça,09h-11h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20261,janelas_professor,Períodos vagos entre aulas do professor,ROSANE_OLIVEIRA,Terça,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20261,janelas_professor,Períodos vagos entre aulas do professor,ROSANE_OLIVEIRA,Sexta,09h-11h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20261,janelas_professor,Períodos vagos entre aulas do professor,ROSANE_OLIVEIRA,Sexta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20261,janelas_professor,Períodos vagos entre aulas do professor,THIAGO_SANTOS,Quinta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 13h-15h"
+VIX_20261,compactacao_curriculo,Compactação do currículo,EC_9,Segunda,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20261,compactacao_curriculo,Compactação do currículo,EC_9,Quarta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20261,compactacao_curriculo,Compactação do currículo,CC_3,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20261,compactacao_curriculo,Compactação do currículo,CC_5,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20261,compactacao_curriculo,Compactação do currículo,CC_1,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20261,compactacao_curriculo,Compactação do currículo,EC_1,Quarta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20261,compactacao_curriculo,Compactação do currículo,EC_3,Segunda,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 09h-11h, 15h-17h"
+VIX_20261,compactacao_curriculo,Compactação do currículo,EC_3,Quarta,15h-17h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 09h-11h, 15h-17h"
+VIX_20261,compactacao_curriculo,Compactação do currículo,EC_5,Segunda,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 11h-13h"
+VIX_20261,compactacao_curriculo,Compactação do currículo,EC_5,Segunda,11h-13h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 11h-13h"
+VIX_20262,estabilidade_sala,Estabilidade de sala,ES2_T01_02,,,1.0,5.0,5.0,O curso utiliza mais de um recurso; penalidade = recursos distintos - 1.,"LabGrad2, LabGrad3"
+VIX_20262,estabilidade_sala,Estabilidade de sala,POO_T01_03,,,1.0,5.0,5.0,O curso utiliza mais de um recurso; penalidade = recursos distintos - 1.,"LabGrad2, LabGrad3"
+VIX_20262,estabilidade_sala,Estabilidade de sala,TBO_T01_02,,,1.0,5.0,5.0,O curso utiliza mais de um recurso; penalidade = recursos distintos - 1.,"LabGrad2, LabGrad3"
+VIX_20262,estabilidade_horario,Estabilidade de horário,COMPSOC_T01,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20262,estabilidade_horario,Estabilidade de horário,COMPSOC_T02_03,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20262,estabilidade_horario,Estabilidade de horário,ELD_T01,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20262,estabilidade_horario,Estabilidade de horário,FEA_T05,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20262,estabilidade_horario,Estabilidade de horário,HST_T05,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=09h-11h, 11h-13h; modal=09h-11h (1 de 2)"
+VIX_20262,estabilidade_horario,Estabilidade de horário,MP_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20262,estabilidade_horario,Estabilidade de horário,SO_T01_02,,,1.0,5.0,5.0,Há encontros fora do horário modal semanal do curso.,"horários=13h-15h, 15h-17h; modal=13h-15h (1 de 2)"
+VIX_20262,janelas_professor,Períodos vagos entre aulas do professor,JADIR_LUCAS,Terça,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 15h-17h"
+VIX_20262,janelas_professor,Períodos vagos entre aulas do professor,JADIR_LUCAS,Terça,13h-15h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 09h-11h, 15h-17h"
+VIX_20262,janelas_professor,Períodos vagos entre aulas do professor,VITOR_SOUZA,Terça,09h-11h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20262,janelas_professor,Períodos vagos entre aulas do professor,VITOR_SOUZA,Terça,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20262,janelas_professor,Períodos vagos entre aulas do professor,VITOR_SOUZA,Quinta,09h-11h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20262,janelas_professor,Períodos vagos entre aulas do professor,VITOR_SOUZA,Quinta,11h-13h,1.0,50.0,50.0,Período vazio entre aulas do professor no mesmo dia.,"encontros no dia: 07h-09h, 13h-15h"
+VIX_20262,compactacao_curriculo,Compactação do currículo,EC_2,Sexta,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 07h-09h
+VIX_20262,compactacao_curriculo,Compactação do currículo,EC_6,Sexta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20262,compactacao_curriculo,Compactação do currículo,EC_4,Segunda,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 11h-13h"
+VIX_20262,compactacao_curriculo,Compactação do currículo,EC_4,Segunda,11h-13h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,"encontros no dia: 07h-09h, 11h-13h"
+VIX_20262,compactacao_curriculo,Compactação do currículo,EC_4,Quarta,11h-13h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 11h-13h
+VIX_20262,compactacao_curriculo,Compactação do currículo,EC_4,Sexta,07h-09h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 07h-09h
+VIX_20262,compactacao_curriculo,Compactação do currículo,EC_8,Terça,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20262,compactacao_curriculo,Compactação do currículo,EC_8,Quinta,09h-11h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 09h-11h
+VIX_20262,compactacao_curriculo,Compactação do currículo,CC_2,Segunda,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20262,compactacao_curriculo,Compactação do currículo,CC_2,Quinta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20262,compactacao_curriculo,Compactação do currículo,CC_6,Quarta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h
+VIX_20262,compactacao_curriculo,Compactação do currículo,CC_6,Sexta,13h-15h,1.0,100.0,100.0,Aula do currículo sem encontro imediatamente anterior ou posterior.,encontros no dia: 13h-15h

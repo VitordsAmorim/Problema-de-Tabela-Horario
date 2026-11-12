@@ -32,7 +32,7 @@ EB1,ELE15943,05.1-2,DPTELE_prof_04,40,S,1,1,0,07h-09h,Sala207,45,reatribuida,0,S
 EB1,ELE15943,05.1-2,DPTELE_prof_04,40,S,1,3,0,07h-09h,Sala207,45,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!H4 (Quinta 7-9h) T05.1-2 CT9 - Sala 104
 ED_CC,INF15974,01,PATRICIA,40,L,0,0,4,15h-17h,Lab3,40,reatribuida,0,Sala207,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!B12 (Segunda 15-17h) T01 CT9 - Sala 207
 ED_CC,INF15974,01,PATRICIA,40,L,0,2,4,15h-17h,Lab3,40,publicada_lado_do_par,0,Lab3;Sala207,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:3P!F12 (Quarta 15-17h) T01 CT9 - Sala 207/ LabGrad3
-ED_EC,INF15974,03,FILIPE,40,L,0,0,2,11h-13h,Sala208,50,publicada_incompativel,1,Sala208,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!B8 (Segunda 11-13h) T03 CT9 - Sala 208
+ED_EC,INF15974,03,FILIPE,40,L,0,0,2,11h-13h,Lab1,40,reatribuida,0,Sala208,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!B8 (Segunda 11-13h) T03 CT9 - Sala 208
 ED_EC,INF15974,03,FILIPE,40,L,0,2,2,11h-13h,Lab1,40,publicada_lado_do_par,0,Lab1;Sala208,,indicacao ambigua,EC_Alocacao_Oferta_2024_1.xlsx:3P!F8 (Quarta 11-13h) T03 CT9 - Sala 208/ LabGrad1
 EMAG2,ELE15944,05.1,DPTELE_prof_06,40,S,1,1,2,11h-13h,Sala201,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!D8 (Terça 11-13h) T05.1 CT9 - Sala 104
 EMAG2,ELE15944,05.1,DPTELE_prof_06,40,S,1,3,2,11h-13h,Sala201,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!H8 (Quinta 11-13h) T05.1 CT9 - Sala 104
@@ -60,8 +60,8 @@ PI1,INF16157,01,VITOR,40,L,0,1,3,13h-15h,Lab3,40,publicada,0,Lab3,,local unico,C
 PI1,INF16157,01,VITOR,40,L,0,3,3,13h-15h,Lab3,40,publicada,0,Lab3,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:5P!H10 (Quinta 13-15h) T01 CT9 - LabGrad3
 PIC2,INF16193,05.1,RODOLFO,40,L,1,0,1,09h-11h,Lab3,40,publicada,0,Lab3,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:7P!B6 (Segunda 9-13h) T05.1 CT9 - LabGrad3 A primeira aula será na sala 204
 PIC2,INF16193,05.1,RODOLFO,40,L,1,0,2,11h-13h,Lab3,40,publicada,0,Lab3,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:7P!B6 (Segunda 9-13h) T05.1 CT9 - LabGrad3 A primeira aula será na sala 204
-PLAB,ELE15924,05.1+05.2+05.3+05.4,DPTELE_prof_01,40,L,1,0,2,11h-13h,Lab1,40,projetada,0,,CT2 LAB CIRC,turma a confirmar,EC_Alocacao_Oferta_2024_1.xlsx:1P!B8 (Segunda 11-13h) T05.1 CT2 Lab. Circ. | EC_Alocacao_Oferta_2024_1.xlsx:1P!C8 (Segunda 11-13h) T05.2 CT2 Lab. Circ.
-PLAB,ELE15924,05.1+05.2+05.3+05.4,DPTELE_prof_01,40,L,1,3,0,07h-09h,Lab1,40,projetada,0,,CT2 LAB CIRC,turma a confirmar,EC_Alocacao_Oferta_2024_1.xlsx:1P!H4 (Quinta 7-9h) T05.3 CT2 Lab. Circ. | EC_Alocacao_Oferta_2024_1.xlsx:1P!I4 (Quinta 7-9h) T05.4 CT2 Lab. Circ.
+PLAB,ELE15924,05.1+05.2+05.3+05.4,DPTELE_prof_01,40,L,1,0,2,11h-13h,Lab2,40,projetada,0,,CT2 LAB CIRC,turma a confirmar,EC_Alocacao_Oferta_2024_1.xlsx:1P!B8 (Segunda 11-13h) T05.1 CT2 Lab. Circ. | EC_Alocacao_Oferta_2024_1.xlsx:1P!C8 (Segunda 11-13h) T05.2 CT2 Lab. Circ.
+PLAB,ELE15924,05.1+05.2+05.3+05.4,DPTELE_prof_01,40,L,1,3,0,07h-09h,Lab2,40,projetada,0,,CT2 LAB CIRC,turma a confirmar,EC_Alocacao_Oferta_2024_1.xlsx:1P!H4 (Quinta 7-9h) T05.3 CT2 Lab. Circ. | EC_Alocacao_Oferta_2024_1.xlsx:1P!I4 (Quinta 7-9h) T05.4 CT2 Lab. Circ.
 PROB,STA15932,01,DPSEST_prof_01,40,S,1,0,3,13h-15h,Sala206,40,reatribuida,0,Sala104,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!B10 (Segunda 13-15h) T01Nov CT9 - Sala 104
 PROB,STA15932,01,DPSEST_prof_01,40,S,1,2,3,13h-15h,Sala206,40,reatribuida,0,Sala104,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!F10 (Quarta 13-15h) T01Nov CT9 - Sala 104
 PROG1_CC,INF15927,01,THIAGO,40,L,0,0,4,15h-17h,Lab1,40,publicada,0,Lab1,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!B12 (Segunda 15-17h) T01 CT9 - LabGrad1

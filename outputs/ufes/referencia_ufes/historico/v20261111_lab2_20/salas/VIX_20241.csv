@@ -1,0 +1,80 @@
+curso,disciplina,turma,professor,alunos,tipo,fixa,dia,horario,bloco,recurso,capacidade_recurso,origem_sala,viola_tipo_ou_capacidade,salas_publicadas_no_cadastro,locais_publicados_fora_do_cadastro,situacao_fonte,evidencia
+ALGLIN,MAT15932,02,DPTMAT_prof_02,40,S,1,1,3,13h-15h,Sala201,40,reatribuida,0,Sala104,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!D10 (Terça 13-15h) T02Nov CT9 - Sala 104 | EC_Alocacao_Oferta_2024_1.xlsx:2P!D10 (Terça 13-15h) T02Nov CT9 - Sala 104
+ALGLIN,MAT15932,02,DPTMAT_prof_02,40,S,1,3,3,13h-15h,Sala201,40,reatribuida,0,Sala104,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!H10 (Quinta 13-15h) T02Nov CT9 - Sala 104 | EC_Alocacao_Oferta_2024_1.xlsx:2P!H10 (Quinta 13-15h) T02Nov CT9 Sala 104
+ALGNUM,INF16156,01,DPTMAT_prof_04,40,S,0,2,4,15h-17h,Sala201,40,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:5P!F12 (Quarta 15-17h) T01 CT9 - Sala 202
+ALGNUM,INF16156,01,DPTMAT_prof_04,40,S,0,4,4,15h-17h,Sala201,40,reatribuida,0,Lab3;Sala202,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:5P!J12 (Sexta 15-17h) T01 CT9 - Sala 202/ LabGrad3
+AOC,INF16154,01,JADIr,45,S,0,2,5,17h-19h,Sala208,50,publicada,0,Sala208,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!F14 (Quarta 17-19h) T01 CT9 - Sala 208
+AOC,INF16154,01,JADIr,45,S,0,4,3,13h-15h,Sala208,50,publicada_lado_do_par,0,Lab3;Sala208,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:3P!J10 (Sexta 13-15h) T01 CT9 - Sala 208/ LabGrad3
+ATC,INF16150,01,ROSANE,40,S,0,1,3,13h-15h,Sala204,50,publicada,0,Sala204,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!D10 (Terça 13-15h) T01 CT9 - Sala 204
+ATC,INF16150,01,ROSANE,40,S,0,2,4,15h-17h,Sala204,50,publicada,0,Sala204,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!F12 (Quarta 15-17h) T01 CT9 - Sala 204
+BD1,INF15979,01,RODRIGO,35,S,0,1,3,13h-15h,Sala208,50,publicada_lado_do_par,0,Lab1;Sala208,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:7P!D10 (Terça 13-15h) T01 CT9 - Sala 208/ LabGrad1
+BD1,INF15979,01,RODRIGO,35,S,0,3,3,13h-15h,Sala208,50,publicada,0,Sala208,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:7P!H10 (Quinta 13-15h) T01 CT9 - Sala 208
+CALC1_CC,MAT15925,02,DPTMAT_prof_01,40,S,1,0,3,13h-15h,Sala201,40,publicada,0,Sala201,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!B10 (Segunda 13-15h) T02Nov CT9 - Sala 201
+CALC1_CC,MAT15925,02,DPTMAT_prof_01,40,S,1,2,3,13h-15h,Sala201,40,publicada,0,Sala201,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!F10 (Quarta 13-15h) T02Nov CT9 - Sala 201
+CALC1_CC,MAT15925,02,DPTMAT_prof_01,40,S,1,4,3,13h-15h,Sala201,40,publicada,0,Sala201,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!J10 (Sexta 13-15h) T02Nov CT9 - Sala 201
+CALC1_EC,MAT15925,05,DPTMAT_prof_05,40,S,1,0,1,09h-11h,Sala206,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:1P!B6 (Segunda 9-11h) T05Nov CT9 - Sala 104
+CALC1_EC,MAT15925,05,DPTMAT_prof_05,40,S,1,2,1,09h-11h,Sala206,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:1P!F6 (Quarta 9-11h) T05Nov CT9 - Sala 104
+CALC1_EC,MAT15925,05,DPTMAT_prof_05,40,S,1,4,1,09h-11h,Sala206,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:1P!J6 (Sexta 9-11h) T05Nov CT9 - Sala 104
+CALC3_EC,MAT15936,05,DPTMAT_prof_06,40,S,1,1,0,07h-09h,Sala201,40,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!D4 (Terça 7-9h) T05Nov CT9 - Sala 201
+CALC3_EC,MAT15936,05,DPTMAT_prof_06,40,S,1,3,0,07h-09h,Sala201,40,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!H4 (Quinta 7-9h) T05Nov CT9 - Sala 201
+CALC4_CC,MAT15937,02,DPTMAT_prof_03,40,S,1,1,4,15h-17h,Sala201,40,reatribuida,0,Sala104,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!D12 (Terça 15-17h) T02Nov CT9 - Sala 104
+CALC4_CC,MAT15937,02,DPTMAT_prof_03,40,S,1,3,4,15h-17h,Sala201,40,reatribuida,0,Sala104,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!H12 (Quinta 15-17h) T02Nov CT9 - Sala 104
+CALC4_EC,MAT15937,05,DPTMAT_prof_07,40,S,1,0,1,09h-11h,Sala201,40,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!B6 (Segunda 9-11h) T05Nov CT9 - Sala 201
+CALC4_EC,MAT15937,05,DPTMAT_prof_07,40,S,1,2,1,09h-11h,Sala201,40,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!F6 (Quarta 9-11h) T05Nov CT9 - Sala 201
+CC,INF16163,01,ZAMBOM,35,L,0,1,4,15h-17h,Lab1,40,publicada,0,Lab1,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:7P!D12 (Terça 15-17h) T01 CT9 - LabGrad1 | EC_Alocacao_Oferta_2024_1.xlsx:OPT!E12 (Terça 15-17h) T01 CT9 Lab1
+CC,INF16163,01,ZAMBOM,35,L,0,3,4,15h-17h,Lab1,40,publicada,0,Lab1,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:7P!H12 (Quinta 15-17h) T01 CT9 - LabGrad1 | EC_Alocacao_Oferta_2024_1.xlsx:OPT!I12 (Quinta 15-17h) T01 CT9 Lab1
+CELE1,ELE15934,05.1-2,DPTELE_prof_02,40,S,1,1,1,09h-11h,Sala201,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!D6 (Terça 9-11h) T05.1-2 CT9 - Sala 104
+CELE1,ELE15934,05.1-2,DPTELE_prof_02,40,S,1,3,1,09h-11h,Sala201,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!H6 (Quinta 9-11h) T05.1-2 CT9 - Sala 104
+CLOG,ELE15935,05.1-2,DPTELE_prof_03,40,S,1,4,0,07h-09h,Sala201,40,projetada,0,,CT2 Sala 3,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!J4 (Sexta 7-9h) T05.1-2 CT2 - Sala 03
+CLOG,ELE15935,05.1-2,DPTELE_prof_03,40,S,1,4,1,09h-11h,Sala201,40,projetada,0,,CT2 LABMICRO,turma a confirmar,EC_Alocacao_Oferta_2024_1.xlsx:3P!J6 (Sexta 9-11h) T05.1 CT2 - LabMicro
+CLOG,ELE15935,05.1-2,DPTELE_prof_03,40,S,1,4,2,11h-13h,Sala201,40,projetada,0,,CT2 LABMICRO,turma a confirmar,EC_Alocacao_Oferta_2024_1.xlsx:3P!J8 (Sexta 11-13h) T05.2 CT2 - LabMicro
+EB1,ELE15943,05.1-2,DPTELE_prof_04,40,S,1,1,0,07h-09h,Sala207,45,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!D4 (Terça 7-9h) T05.1-2 CT9 - Sala 104
+EB1,ELE15943,05.1-2,DPTELE_prof_04,40,S,1,3,0,07h-09h,Sala207,45,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!H4 (Quinta 7-9h) T05.1-2 CT9 - Sala 104
+ED_CC,INF15974,01,PATRICIA,40,L,0,0,4,15h-17h,Lab3,40,reatribuida,0,Sala207,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!B12 (Segunda 15-17h) T01 CT9 - Sala 207
+ED_CC,INF15974,01,PATRICIA,40,L,0,2,4,15h-17h,Lab3,40,publicada_lado_do_par,0,Lab3;Sala207,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:3P!F12 (Quarta 15-17h) T01 CT9 - Sala 207/ LabGrad3
+ED_EC,INF15974,03,FILIPE,40,L,0,0,2,11h-13h,Sala208,50,publicada_incompativel,1,Sala208,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!B8 (Segunda 11-13h) T03 CT9 - Sala 208
+ED_EC,INF15974,03,FILIPE,40,L,0,2,2,11h-13h,Lab1,40,publicada_lado_do_par,0,Lab1;Sala208,,indicacao ambigua,EC_Alocacao_Oferta_2024_1.xlsx:3P!F8 (Quarta 11-13h) T03 CT9 - Sala 208/ LabGrad1
+EMAG2,ELE15944,05.1,DPTELE_prof_06,40,S,1,1,2,11h-13h,Sala201,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!D8 (Terça 11-13h) T05.1 CT9 - Sala 104
+EMAG2,ELE15944,05.1,DPTELE_prof_06,40,S,1,3,2,11h-13h,Sala201,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!H8 (Quinta 11-13h) T05.1 CT9 - Sala 104
+ES1,INF15978,01,MONALESSA,35,S,0,1,4,15h-17h,Sala202,35,publicada,0,Sala202,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:5P!D12 (Terça 15-17h) T01 CT9 - Sala 202
+ES1,INF15978,01,MONALESSA,35,S,0,3,4,15h-17h,Sala202,35,publicada,0,Sala202,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:5P!H12 (Quinta 15-17h) T01 CT9 - Sala 202
+FIS2,FIS13735,05,DPTFIS_prof_01,40,S,1,0,0,07h-09h,Sala201,40,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!B4 (Segunda 7-9h) T05 CT9 - Sala 201
+FIS2,FIS13735,05,DPTFIS_prof_01,40,S,1,2,0,07h-09h,Sala201,40,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:3P!F4 (Quarta 7-9h) T05 CT9 - Sala 201
+IA,INF16016,01,FLAVIO,35,S,0,0,4,15h-17h,Sala208,50,publicada,0,Sala208,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:7P!B12 (Segunda 15-17h) T01 CT9 - Sala 208
+IA,INF16016,01,FLAVIO,35,S,0,2,4,15h-17h,Sala208,50,publicada_lado_do_par,0,Lab1;Sala208,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:7P!F12 (Quarta 15-17h) T01 CT9 - Sala 208/ LabGrad1
+ICC,INF16151,01,JOSE,40,S,0,1,4,15h-17h,Sala207,45,publicada,0,Sala207,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!D12 (Terça 15-17h) T01 CT9 - Sala 207
+ICC,INF16151,01,JOSE,40,S,0,3,4,15h-17h,Sala207,45,publicada,0,Sala207,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!H12 (Quinta 15-17h) T01 CT9 - Sala 207
+IEC,INF16189,05,ROBERTA,40,S,0,1,2,11h-13h,Sala208,50,publicada,0,Sala208,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:1P!D8 (Terça 11-13h) T05 CT9 - Sala 208
+IEC,INF16189,05,ROBERTA,40,S,0,3,2,11h-13h,Sala208,50,publicada,0,Sala208,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:1P!H8 (Quinta 11-13h) T05 CT9 - Sala 208
+LOG1,INF15973,01,ROSANE,40,S,0,1,0,07h-09h,Sala108,50,publicada,0,Sala108,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:1P!D4 (Terça 7-9h) T01 CT9 - Sala 108
+LOG1,INF15973,01,ROSANE,40,S,0,4,0,07h-09h,Sala108,50,publicada,0,Sala108,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:1P!J4 (Sexta 7-9h) T01 CT9 - Sala 108
+LOG2,INF16013,01 e 02,ROSANE,25,S,0,2,3,13h-15h,Sala204,50,publicada,0,Sala204,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:5P!F10 (Quarta 13-15h) T01 e 02 CT9 - Sala 204
+LOG2,INF16013,01 e 02,ROSANE,25,S,0,4,3,13h-15h,Sala204,50,publicada,0,Sala204,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:5P!J10 (Sexta 13-15h) T01 e 02 CT9 - Sala 204
+MP,INF16165,01,CLAUDIA,40,S,0,1,1,09h-11h,Sala206,40,projetada,0,,CT13 Sala 2,local unico,EC_Alocacao_Oferta_2024_1.xlsx:7P!D6 (Terça 9-13h) T01 CT13 - Sala 02
+MP,INF16165,01,CLAUDIA,40,S,0,1,2,11h-13h,Sala206,40,projetada,0,,CT13 Sala 2,local unico,EC_Alocacao_Oferta_2024_1.xlsx:7P!D6 (Terça 9-13h) T01 CT13 - Sala 02
+PAA,INF16164,01,BERILHES,30,S,0,0,3,13h-15h,Sala202,35,publicada,0,Sala202,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:7P!B10 (Segunda 13-15h) T01 CT9 - Sala 202
+PAA,INF16164,01,BERILHES,30,S,0,2,3,13h-15h,Sala202,35,publicada,0,Sala202,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:7P!F10 (Quarta 13-15h) T01 CT9 - Sala 202
+PAP,INF16161,01,VERUSKA,40,S,0,2,1,09h-11h,Sala204,50,publicada_lado_do_par,0,Lab3;Sala204,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:6P!F6 (Quarta 9-11h) T01 CT9 - Sala 204/ LabGrad3 | EC_Alocacao_Oferta_2024_1.xlsx:7P!F6 (Quarta 9-11h) T01 CT9 - Sala 204/ LabGrad3
+PAP,INF16161,01,VERUSKA,40,S,0,4,1,09h-11h,Sala204,50,publicada_lado_do_par,0,Lab3;Sala204,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:6P!J6 (Sexta 9-11h) T01 CT9 - Sala 204/ LabGrad3 | EC_Alocacao_Oferta_2024_1.xlsx:7P!J6 (Sexta 9-11h) T01 CT9 Sala 204/ LabGrad3
+PI1,INF16157,01,VITOR,40,L,0,1,3,13h-15h,Lab3,40,publicada,0,Lab3,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:5P!D10 (Terça 13-15h) T01 CT9 - LabGrad3
+PI1,INF16157,01,VITOR,40,L,0,3,3,13h-15h,Lab3,40,publicada,0,Lab3,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:5P!H10 (Quinta 13-15h) T01 CT9 - LabGrad3
+PIC2,INF16193,05.1,RODOLFO,40,L,1,0,1,09h-11h,Lab3,40,publicada,0,Lab3,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:7P!B6 (Segunda 9-13h) T05.1 CT9 - LabGrad3 A primeira aula será na sala 204
+PIC2,INF16193,05.1,RODOLFO,40,L,1,0,2,11h-13h,Lab3,40,publicada,0,Lab3,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:7P!B6 (Segunda 9-13h) T05.1 CT9 - LabGrad3 A primeira aula será na sala 204
+PLAB,ELE15924,05.1+05.2+05.3+05.4,DPTELE_prof_01,40,L,1,0,2,11h-13h,Lab1,40,projetada,0,,CT2 LAB CIRC,turma a confirmar,EC_Alocacao_Oferta_2024_1.xlsx:1P!B8 (Segunda 11-13h) T05.1 CT2 Lab. Circ. | EC_Alocacao_Oferta_2024_1.xlsx:1P!C8 (Segunda 11-13h) T05.2 CT2 Lab. Circ.
+PLAB,ELE15924,05.1+05.2+05.3+05.4,DPTELE_prof_01,40,L,1,3,0,07h-09h,Lab1,40,projetada,0,,CT2 LAB CIRC,turma a confirmar,EC_Alocacao_Oferta_2024_1.xlsx:1P!H4 (Quinta 7-9h) T05.3 CT2 Lab. Circ. | EC_Alocacao_Oferta_2024_1.xlsx:1P!I4 (Quinta 7-9h) T05.4 CT2 Lab. Circ.
+PROB,STA15932,01,DPSEST_prof_01,40,S,1,0,3,13h-15h,Sala206,40,reatribuida,0,Sala104,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!B10 (Segunda 13-15h) T01Nov CT9 - Sala 104
+PROB,STA15932,01,DPSEST_prof_01,40,S,1,2,3,13h-15h,Sala206,40,reatribuida,0,Sala104,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:3P!F10 (Quarta 13-15h) T01Nov CT9 - Sala 104
+PROG1_CC,INF15927,01,THIAGO,40,L,0,0,4,15h-17h,Lab1,40,publicada,0,Lab1,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!B12 (Segunda 15-17h) T01 CT9 - LabGrad1
+PROG1_CC,INF15927,01,THIAGO,40,L,0,3,3,13h-15h,Lab1,40,publicada,0,Lab1,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:1P!H10 (Quinta 13-15h) T01 CT9 - LabGrad1
+PROG1_EC,INF15927,02,VINICIUS,40,L,0,1,1,09h-11h,Lab1,40,publicada,0,Lab1,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:1P!D6 (Terça 9-11h) T02 CT9 - LabGrad1
+PROG1_EC,INF15927,02,VINICIUS,40,L,0,3,1,09h-11h,Lab1,40,publicada,0,Lab1,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:1P!H6 (Quinta 9-11h) T02 CT9 - LabGrad1
+REDES,INF16158,01,MAGNOS,35,S,0,0,3,13h-15h,Sala207,45,publicada_lado_do_par,0,Lab3;Sala207,,indicacao ambigua,CC_Alocacao_Oferta_2024_1.xlsx:5P!B10 (Segunda 13-15h) T01 CT9 - Sala 207/ LabGrad3
+REDES,INF16158,01,MAGNOS,35,S,0,2,5,17h-19h,Sala207,45,publicada,0,Sala207,,local unico,CC_Alocacao_Oferta_2024_1.xlsx:5P!F14 (Quarta 17-19h) T01 CT9 - Sala 207
+SO,INF15980,02,ROBERTA,35,L,0,2,1,09h-11h,Lab1,40,reatribuida,0,Sala207,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!F6 (Quarta 9-11h) T02 CT9 - Sala 207
+SO,INF15980,02,ROBERTA,35,L,0,4,1,09h-11h,Lab1,40,reatribuida,0,Sala207,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!J6 (Sexta 9-11h) T02 CT9 - Sala 207
+SREAL,ELE15956,05.1,DPTELE_prof_07,40,S,1,1,0,07h-09h,Sala206,40,publicada,0,Sala206,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:7P!D4 (Terça 7-9h) T05.1 CT9 - Sala 206
+SREAL,ELE15956,05.1,DPTELE_prof_07,40,S,1,3,0,07h-09h,Sala206,40,publicada,0,Sala206,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:7P!H4 (Quinta 7-9h) T05.1 CT9 - Sala 206
+SS,ELE16191,05.1,DPTELE_prof_05,40,S,1,2,0,07h-09h,Sala206,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!F4 (Quarta 7-9h) T05.1 CT9 - Sala 104
+SS,ELE16191,05.1,DPTELE_prof_05,40,S,1,4,0,07h-09h,Sala206,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!J4 (Sexta 7-9h) T05.1 CT9 - Sala 104
+TBO,INF15975,01,GIOVANNI,30,L,0,1,1,09h-11h,Lab3,40,publicada,0,Lab3,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!D6 (Terça 9-11h) T01 CT9 - LabGrad3
+TBO,INF15975,01,GIOVANNI,30,L,0,3,1,09h-11h,Lab3,40,reatribuida,0,Sala207,,local unico,EC_Alocacao_Oferta_2024_1.xlsx:5P!H6 (Quinta 9-11h) T01 CT9 - Sala 207

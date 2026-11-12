@@ -1,8 +1,8 @@
 {
   "finalidade": "FO das grades institucionais UFES (Vitória) publicadas no portal",
-  "executado_em": "2026-11-11T23:59:45+00:00",
+  "executado_em": "2026-11-12T00:35:34+00:00",
   "comando": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py --avaliar --excel",
-  "commit": "cb329f73eec1bf45597771c5c3e47b3ebf9a4701",
+  "commit": "de6d7f65d8d59799dd48b12df6d1e659e9928328",
   "codigo_alterado_desde_o_commit": "nenhum",
   "assinatura_modelo": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
   "python": "3.11.17",
@@ -27,14 +27,14 @@
   "geracao": {
     "VIX_20232": {
       "entradas": {
-        "data/instances/ufes/VIX_20232.txt": "1d76852b9f91b8d48222a74c46bc2787042663518dac848549ca9693c20be834",
+        "data/instances/ufes/VIX_20232.txt": "75b9c61d5f5b96af3f106350cec9e70970281d992033259f98df9149c9c414a1",
         "data/pacotes_instancias/ufes/VIX_20232/referencia_ufes.csv": "ddba80cc070c9257e3998317c8d50b9f05e2b0a7a870f3488d9340390995be52",
         "data/pacotes_instancias/ufes/VIX_20232/fontes_originais/grades/CC_Alocacao_Oferta_2023_2.xlsx": "40cf45266cee9b0696ac40ef3d517ffe6d43717812521baa34194157b64fc089",
         "data/pacotes_instancias/ufes/VIX_20232/fontes_originais/grades/EC_Alocacao_Oferta_2023_2.xlsx": "0c56a60131f0da21eaf0cdbe10a34b5e6e257b32d113b9dc092888a7c252c257"
       },
       "milp": {
         "status": "HighsModelStatus.kOptimal",
-        "objetivo": 7337.44055944056,
+        "objetivo": 7337.418181818181,
         "aulas": 65,
         "violacoes_tipo_ou_capacidade": 0,
         "aulas_fora_do_local_publicado": 22,
@@ -47,24 +47,24 @@
         }
       },
       "saidas": {
-        "outputs/ufes/referencia_ufes/solucoes/VIX_20232.txt": "85a18c83066ac500b0dbf24c36e3d80ff00916567d56dd93b8402d07c49e3dae",
-        "outputs/ufes/referencia_ufes/salas/VIX_20232.csv": "9b01a191aef914bd6dc56c7d01738be83d324c29d6c3cbc6f78db598f23644d8"
+        "outputs/ufes/referencia_ufes/solucoes/VIX_20232.txt": "89cf9734fa0d07c2de9bfc2bbd1a54f78feb40598017c12219d7743d5102ded2",
+        "outputs/ufes/referencia_ufes/salas/VIX_20232.csv": "1c9f28762db39115d21d61f2b51abe2b67a141bdd19a2a88e68549355e6b08a4"
       }
     },
     "VIX_20241": {
       "entradas": {
-        "data/instances/ufes/VIX_20241.txt": "fbb27b6a5917d75477717789eb9a42927931c427b9dca598e1bb68b1c815bd22",
+        "data/instances/ufes/VIX_20241.txt": "958e77c44beeba1f7f28aceedc9170c19f20baeb2bb0d9eea5dc44c09b05fab7",
         "data/pacotes_instancias/ufes/VIX_20241/referencia_ufes.csv": "f6a2e6d809189c022cb076e92eac64bc8dc5577b43d47cd230ae953593406f7d",
         "data/pacotes_instancias/ufes/VIX_20241/fontes_originais/grades/CC_Alocacao_Oferta_2024_1.xlsx": "99040345ca3b8c48269f3c98b97b777c888f665cdbc91cddab619ea091fcf0db",
         "data/pacotes_instancias/ufes/VIX_20241/fontes_originais/grades/EC_Alocacao_Oferta_2024_1.xlsx": "7bebda9d443c077f7b5e6749e959fe1d34394d1b765e881666b5a060735e4bce"
       },
       "milp": {
         "status": "HighsModelStatus.kOptimal",
-        "objetivo": 40983.51898734178,
+        "objetivo": 9694.494821634062,
         "aulas": 79,
-        "violacoes_tipo_ou_capacidade": 1,
-        "aulas_fora_do_local_publicado": 23,
-        "estabilidade_sala_penalidade": 1,
+        "violacoes_tipo_ou_capacidade": 0,
+        "aulas_fora_do_local_publicado": 24,
+        "estabilidade_sala_penalidade": 0,
         "pesos_lexicograficos": {
           "violacao": 31680.0,
           "fidelidade": 396.0,
@@ -73,8 +73,8 @@
         }
       },
       "saidas": {
-        "outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt": "972852a5b895a2b40a5b9cfce289f268146a4f874a3677e6be932e1b48f2a1b2",
-        "outputs/ufes/referencia_ufes/salas/VIX_20241.csv": "814d5a9ec774b4680e3be2ecabf7e7f344c49396263ce7c318f8f54aa20b6950"
+        "outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt": "ee5e10bf781a4f854fe0d6a6c7972b09a01dd9a8490f392e18432f002afaee37",
+        "outputs/ufes/referencia_ufes/salas/VIX_20241.csv": "9a2e56f23ac1bed1a9f8e86ec9c26c73db5dd2c103ae733921f9c535b7d12a5c"
       }
     },
     "VIX_20251": {
@@ -185,7 +185,7 @@
   "avaliacao": {
     "VIX_20232": {
       "txt": "outputs/ufes/referencia_ufes/solucoes/VIX_20232.txt",
-      "txt_sha256": "85a18c83066ac500b0dbf24c36e3d80ff00916567d56dd93b8402d07c49e3dae",
+      "txt_sha256": "89cf9734fa0d07c2de9bfc2bbd1a54f78feb40598017c12219d7743d5102ded2",
       "fo": 1170.0,
       "hard_ok": true,
       "violacoes_hard": [],
@@ -208,14 +208,12 @@
     },
     "VIX_20241": {
       "txt": "outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt",
-      "txt_sha256": "972852a5b895a2b40a5b9cfce289f268146a4f874a3677e6be932e1b48f2a1b2",
-      "fo": 950.0,
-      "hard_ok": false,
-      "violacoes_hard": [
-        "RFt6: Tipo inválido: ED_EC#1 / SALA"
-      ],
+      "txt_sha256": "ee5e10bf781a4f854fe0d6a6c7972b09a01dd9a8490f392e18432f002afaee37",
+      "fo": 945.0,
+      "hard_ok": true,
+      "violacoes_hard": [],
       "soft_custos": {
-        "estabilidade_sala": 5.0,
+        "estabilidade_sala": 0.0,
         "janelas_professor": 200.0,
         "estabilidade_horario": 45.0,
         "compactacao_curriculo": 700.0,
@@ -223,7 +221,7 @@
         "sobrecarga_professor": 0.0
       },
       "soft_penalidades": {
-        "estabilidade_sala": 1.0,
+        "estabilidade_sala": 0.0,
         "janelas_professor": 4.0,
         "estabilidade_horario": 9.0,
         "compactacao_curriculo": 7.0,

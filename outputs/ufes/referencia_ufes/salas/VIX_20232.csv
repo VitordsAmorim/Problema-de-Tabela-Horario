@@ -13,8 +13,8 @@ CALC2_EC,MAT15931,05,DPTFIS_prof_02,40,S,1,0,1,09h-11h,Sala201,40,publicada,0,Sa
 CALC2_EC,MAT15931,05,DPTFIS_prof_02,40,S,1,2,1,09h-11h,Sala201,40,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2023_2.xlsx:2P!F6 (Quarta 9-11h) T05 CT9 - Sala 201
 CELE2,ELE15940,05.1-2,DPTELE_prof_02,40,S,1,1,0,07h-09h,Sala104,40,projetada,0,,CT2 Sala 3,local unico,EC_Alocacao_Oferta_2023_2.xlsx:4P!D4 (Terça 7-9h) T05.1-2N CT2 - Sala 03
 CELE2,ELE15940,05.1-2,DPTELE_prof_02,40,S,1,3,0,07h-09h,Sala104,40,projetada,0,,CT2 Sala 3,local unico,EC_Alocacao_Oferta_2023_2.xlsx:4P!H4 (Quinta 7-9h) T05.1-2N CT2 - Sala 03
-COMCOM,INF16192,01,ZAMBOM,40,L,0,1,1,09h-11h,Lab3,40,reatribuida,0,Sala208,,local unico,EC_Alocacao_Oferta_2023_2.xlsx:6P!D6 (Terça 9-11h) T01 CT9 - Sala 208
-COMCOM,INF16192,01,ZAMBOM,40,L,0,3,1,09h-11h,Lab3,40,reatribuida,0,Sala208,,local unico,EC_Alocacao_Oferta_2023_2.xlsx:6P!H6 (Quinta 9-11h) T01 CT9 - Sala 208
+COMCOM,INF16192,01,ZAMBOM,40,L,0,1,1,09h-11h,Lab2,40,reatribuida,0,Sala208,,local unico,EC_Alocacao_Oferta_2023_2.xlsx:6P!D6 (Terça 9-11h) T01 CT9 - Sala 208
+COMCOM,INF16192,01,ZAMBOM,40,L,0,3,1,09h-11h,Lab2,40,reatribuida,0,Sala208,,local unico,EC_Alocacao_Oferta_2023_2.xlsx:6P!H6 (Quinta 9-11h) T01 CT9 - Sala 208
 COMPSOC_CC,INF16159,01,JOSE,40,S,0,0,4,15h-17h,Sala201,40,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:6P!B12 (Segunda 15-17h) T01 CT9 - Sala 202
 COMPSOC_CC,INF16159,01,JOSE,40,S,0,2,4,15h-17h,Sala201,40,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:6P!F12 (Quarta 15-17h) T01 CT9 - Sala 202
 COMPSOC_EC,INF16159,02,JOSE,40,S,0,4,1,09h-11h,Sala104,40,reatribuida,0,Sala202,,local unico,EC_Alocacao_Oferta_2023_2.xlsx:10P!J6 (Sexta 9-13h) T02 CT9 - Sala 202
@@ -40,8 +40,8 @@ LOG1_CC,INF15973,01,ROSANE,40,S,0,2,4,15h-17h,Sala204,50,publicada,0,Sala204,,lo
 LOG1_CC,INF15973,01,ROSANE,40,S,0,4,4,15h-17h,Sala204,50,publicada,0,Sala204,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:2P!J12 (Sexta 15-17h) T01 CT9 - Sala 204
 MP,INF16165,01,BOERES,40,S,0,0,4,15h-17h,Sala104,40,projetada,0,,CT13 Sala 2,local unico,CC_Alocacao_Oferta_2023_2.xlsx:8P!B12 (Segunda 15-17h) T01 CT13 - Sala 02
 MP,INF16165,01,BOERES,40,S,0,2,4,15h-17h,Sala104,40,projetada,0,,CT13 Sala 2,local unico,CC_Alocacao_Oferta_2023_2.xlsx:8P!F12 (Quarta 15-17h) T01 CT13 - Sala 02
-PAP,INF16161,01,VERUSKA,40,L,0,1,4,15h-17h,Lab3,40,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:6P!D12 (Terça 15-17h) T01 CT9 - Sala 202
-PAP,INF16161,01,VERUSKA,40,L,0,3,4,15h-17h,Lab3,40,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:6P!H12 (Quinta 15-17h) T01 CT9 - Sala 202
+PAP,INF16161,01,VERUSKA,40,L,0,1,4,15h-17h,Lab1,40,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:6P!D12 (Terça 15-17h) T01 CT9 - Sala 202
+PAP,INF16161,01,VERUSKA,40,L,0,3,4,15h-17h,Lab1,40,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:6P!H12 (Quinta 15-17h) T01 CT9 - Sala 202
 PIC1,INF16190,01,RODOLFO,40,L,0,1,2,11h-13h,Lab1,40,reatribuida,0,Sala204,,local unico,EC_Alocacao_Oferta_2023_2.xlsx:2P!D8 (Terça 11-13h) T01 CT9 - Sala 204
 PIC1,INF16190,01,RODOLFO,40,L,0,3,2,11h-13h,Lab1,40,reatribuida,0,Sala204,,local unico,EC_Alocacao_Oferta_2023_2.xlsx:2P!H8 (Quinta 11-13h) T01 CT9 - Sala 204
 POO_CC,INF15933,01,JOAOPAULO,40,S,0,1,3,13h-15h,Sala207,45,publicada,0,Sala207,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:4P!D10 (Terça 13-15h) T01 CT9 - Sala 207
@@ -60,7 +60,7 @@ SEMB1,ELE15942,05.1-2,DPTELE_prof_06,40,S,1,0,2,11h-13h,Sala104,40,publicada,0,S
 SEMB1,ELE15942,05.1-2,DPTELE_prof_06,40,S,1,2,2,11h-13h,Sala104,40,publicada,0,Sala104,,local unico,EC_Alocacao_Oferta_2023_2.xlsx:6P!F8 (Quarta 11-13h) T05.1-2N CT9 - Sala 104
 SO,INF15980,01,JOSE,40,S,0,0,3,13h-15h,Sala207,45,publicada,0,Sala207,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:4P!B10 (Segunda 13-15h) T01 CT9 - Sala 207
 SO,INF15980,01,JOSE,40,S,0,3,4,15h-17h,Sala207,45,publicada,0,Sala207,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:4P!H12 (Quinta 15-17h) T01 CT9 - Sala 207
-TBO,INF15975,01,GIOVANNI,30,L,0,1,4,15h-17h,Lab1,40,reatribuida,0,Sala207,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:4P!D12 (Terça 15-17h) T01 CT9 - Sala 207
-TBO,INF15975,01,GIOVANNI,30,L,0,4,4,15h-17h,Lab1,40,reatribuida,0,Sala207,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:4P!J12 (Sexta 15-17h) T01 CT9 - Sala 207
+TBO,INF15975,01,GIOVANNI,30,L,0,1,4,15h-17h,Lab2,40,reatribuida,0,Sala207,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:4P!D12 (Terça 15-17h) T01 CT9 - Sala 207
+TBO,INF15975,01,GIOVANNI,30,L,0,4,4,15h-17h,Lab2,40,reatribuida,0,Sala207,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:4P!J12 (Sexta 15-17h) T01 CT9 - Sala 207
 TC,INF16162,01,BERILHES,40,S,0,2,3,13h-15h,Sala201,40,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:6P!F10 (Quarta 13-15h) T01 CT9 - Sala 202
 TC,INF16162,01,BERILHES,40,S,0,4,3,13h-15h,Sala201,40,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2023_2.xlsx:6P!J10 (Sexta 13-15h) T01 CT9 - Sala 202
