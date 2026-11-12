@@ -1136,7 +1136,15 @@ em Vitória, calculada com os mesmos pesos e o mesmo avaliador do ALNS. Dia, hor
 e professor de cada encontro vêm da oferta oficial do semestre e não são alterados.
 Os locais vêm das matrizes de oferta e alocação de Ciência da Computação e
 Engenharia de Computação, cruzadas por disciplina, turma, dia e horário com os
-575 encontros das quatro instâncias.
+encontros de cada instância.
+
+Nas quatro instâncias de 2025/1 a 2026/2, a oferta é restrita à turma regular do
+semestre: os períodos da paridade do semestre, a primeira turma de cada disciplina de
+Ciência da Computação e de Engenharia de Computação e nenhuma optativa, com um
+currículo por período. É o mesmo recorte das instâncias de Vitória do ERI-ES. Em 2026/2,
+o relatório do Departamento de Física e a grade do DI divergem no horário do Laboratório
+de Física (turma 05.1); prevalece a grade do DI, única versão compatível com a turma
+regular do 4.º período de Engenharia de Computação.
 
 As matrizes citam salas de outros prédios, alternam sala e laboratório na mesma
 célula e omitem alguns locais. Por isso, completamos a alocação de salas dentro do
@@ -1145,23 +1153,34 @@ de outros departamentos. Um modelo de programação inteira lexicográfico escol
 sala por encontro, sem alterar horários, e minimiza, nesta ordem: os encontros em
 recurso de tipo ou capacidade incompatível; os encontros fora do local publicado,
 aceitando qualquer lado de uma célula com sala e laboratório; e o número de recursos
-distintos por turma, como na estabilidade de sala da FO. Dos 575 encontros, 325
-permanecem no local publicado, 48 deles no lado compatível de uma célula com sala e
-laboratório; 99 mudam de sala porque o local publicado viola o tipo ou a capacidade
-exigidos pela instância; e 151 recebem sala do cadastro porque a matriz indica local
-fora dele ou não o informa. Em 2026/1, por exemplo, a matriz indica a sala 202 do CT9
-para Programação Orientada a Objetos na quarta-feira, das 15h às 17h, enquanto a
-instância exige laboratório para essa turma; o modelo a aloca no LabGrad4.
+distintos por turma, como na estabilidade de sala da FO. Dos 312 encontros das
+quatro instâncias de 2025/1 a 2026/2, 204 permanecem no local publicado, 21 deles no lado
+compatível de uma célula com sala e laboratório; 75 mudam de sala porque o local
+publicado viola o tipo ou a capacidade exigidos pela instância; e 33 recebem sala do
+cadastro porque a matriz indica local fora dele ou não o informa. Em 2026/1, por
+exemplo, a matriz indica a sala 207 do CT9 para Estrutura de Dados na segunda-feira,
+das 15h às 17h, enquanto a instância exige laboratório para essa turma; o modelo a
+aloca no LabGrad3.
 
-As quatro grades resultam factíveis, com $f_M$ de 9.895 (2025/1), 8.170 (2025/2),
-7.645 (2026/1) e 6.640 (2026/2). A compactação curricular responde por 84,9\%,
-91,8\%, 85,0\% e 85,8\% desses valores, e as janelas dos professores por 14,1\%,
-7,3\%, 13,7\% e 12,8\%; a estabilidade de sala não passa de 25. Assim, $f_M$
+As quatro grades resultam factíveis, com $f_M$ de 1.550 (2025/1), 1.325 (2025/2),
+1.295 (2026/1) e 1.550 (2026/2). A compactação curricular responde por 83,9\%,
+90,6\%, 77,2\% e 77,4\% desses valores, e as janelas dos professores por 12,9\%,
+7,5\%, 19,3\% e 19,4\%; a estabilidade de sala não passa de 15. Assim, $f_M$
 depende quase só de horários e docentes, e a alocação de salas pouco o altera.
-Parte da compactação é medida sobre perfis curriculares sintéticos, que são
-premissas das instâncias e não grupos observados de alunos; $f_M$ mede, portanto,
-a grade da UFES sob os critérios do modelo. A redução do ALNS em relação a $f_M$
-será calculada com a campanha completa.
+O currículo por período representa a turma regular; alunos fora dela não são
+modelados, e $f_M$ mede, portanto, a grade da UFES sob os critérios do modelo.
+
+Em 2023/2 e 2024/1, instâncias de treino usadas na sintonia, a grade foi reconstruída
+das planilhas de horários e locais do DI, com a correspondência entre cursos da
+instância e turmas da oferta registrada no repositório. A grade de 2023/2 é factível,
+com $f_M=1.170$. A de 2024/1 tem uma violação de tipo de recurso inevitável na
+instância: na segunda-feira, das 11h às 13h, há três aulas de laboratório de 40
+alunos para dois laboratórios com essa capacidade. Por serem instâncias de treino,
+esses valores são apenas descritivos. As colunas do construtivo e do ALNS de 2025/1 a
+2026/2 ainda vêm da versão anterior dessas instâncias, com todos os períodos, turmas
+paralelas e optativas, e não se comparam a $f_M$; a redução do ALNS em relação a $f_M$
+será calculada com a campanha nova, na versão atual. \pendente{atualizar com a
+campanha \texttt{ufes\_20\_sementes\_180s\_20261111}}
 
 O grupo Construtivo apresenta $f_C$, a FO da única solução inicial utilizada.
 Para o ALNS, $f_{best}$ é o menor valor final entre as $n$ execuções concluídas,
@@ -1179,10 +1198,11 @@ para facilitar a comparação visual com a Tabela~\ref{tab:ufes-20-sementes}.
 % O JSON preserva sementes, identificadores, hashes, FOs e contagens deste recorte.
 % Atualizar texto, linhas, cobertura e recorte juntos ao incorporar novas execuções.
 % A Toy está fora das 200 execuções; somente sua FO inicial validada é exibida.
-% Manual: outputs/ufes/referencia_ufes/resultados/fo_ufes.csv (commit 0f2aab6): sala por
-% encontro com origem e célula da matriz em salas/, penalidades e hashes no manifesto.
-% Colunas do ALNS: campanha de 1.480 iterações, versão das VIX com LabGrad2 de 30 lugares;
-% substituir pela campanha ufes_20_sementes_180s_20261109 quando concluída.
+% Manual: outputs/ufes/referencia_ufes/resultados/fo_ufes.csv (commit 1a4d5c1, VIX de 2025/1
+% a 2026/2 na versão turma regular de 11/11/2026): sala por encontro com origem e célula da
+% matriz em salas/, penalidades e hashes no manifesto. Versão anterior em historico/v20261109.
+% Colunas do construtivo e do ALNS: campanha de 1.480 iterações, versão das VIX com LabGrad2
+% de 30 lugares e todos os períodos; substituir pela campanha ufes_20_sementes_180s_20261111.
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
@@ -1201,12 +1221,12 @@ Alegre-ES (2023/2)  & ND   & 1685  & 1300 & 1310,71 & 11,34  & 22,85 \\
 Alegre-ES (2024/1)  & ND   & 400   & 115  & 120,71  & 7,32   & 71,25 \\
 Alegre-ES (2026/1)  & ND   & 2085  & 740  & 747,14  & 9,06   & 64,51 \\
 Alegre-ES (2026/2)  & ND   & 17260 & 1525 & 1545,00 & 15,55  & 91,16 \\
-Vitória-ES (2023/2) & ND   & 565   & 135  & 135,00  & 0,00   & 76,11 \\
-Vitória-ES (2024/1) & ND   & 285   & 35   & 35,00   & 0,00   & 87,72 \\
-Vitória-ES (2025/1) & 9895 & 4145  & 2715 & 2727,86 & 31,87  & 34,50 \\
-Vitória-ES (2025/2) & 8170 & 2430  & 1995 & 2005,00 & 7,07   & 17,90 \\
-Vitória-ES (2026/1) & 7645 & 2920  & 1570 & 1784,17 & 155,48 & 46,23 \\
-Vitória-ES (2026/2) & 6640 & 2670  & 1600 & 1642,50 & 40,71  & 40,07 \\
+Vitória-ES (2023/2) & 1170 & 565   & 135  & 135,00  & 0,00   & 76,11 \\
+Vitória-ES (2024/1) & IF   & 285   & 35   & 35,00   & 0,00   & 87,72 \\
+Vitória-ES (2025/1)$^{\dagger}$ & 1550 & 4145  & 2715 & 2727,86 & 31,87  & 34,50 \\
+Vitória-ES (2025/2)$^{\dagger}$ & 1325 & 2430  & 1995 & 2005,00 & 7,07   & 17,90 \\
+Vitória-ES (2026/1)$^{\dagger}$ & 1295 & 2920  & 1570 & 1784,17 & 155,48 & 46,23 \\
+Vitória-ES (2026/2)$^{\dagger}$ & 1550 & 2670  & 1600 & 1642,50 & 40,71  & 40,07 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
@@ -1217,6 +1237,9 @@ completas e factíveis. $f_C$ é a FO da inicial fixa e DP é amostral.
 $f_M$ é a FO da grade ofertada pela UFES, com salas do cadastro da instância:
 a publicada quando compatível e, nos demais encontros, a escolhida pelo modelo
 de alocação descrito no texto. ND indica ausência de grade completa no acervo.
+IF indica grade que viola restrição forte da instância (2024/1: tipo de recurso; FO soft 950).
+$^{\dagger}$~$f_M$ na versão turma regular da instância; $f_C$ e ALNS na versão anterior,
+ainda não comparáveis a $f_M$.
 A Toy-UFES é didática, sem grade institucional, e está fora das 200 execuções.
 \end{minipage}
 \par\bigskip
