@@ -11,7 +11,8 @@ Atualizado em 11/11/2026. Itens resolvidos saem desta lista; o registro fica no
   execuções**, cerca de 10 horas só de busca (200 x 180 s), mais construção e avaliação. O único
   critério automático de parada é o tempo; o valor **740** serve só para o resfriamento.
   Motivo: em 11/11/2026 as quatro VIX de teste passaram à versão turma regular (períodos da
-  paridade do semestre, primeira turma de cada curso, sem optativas, um perfil por período).
+  paridade do semestre, primeira turma de cada curso, sem optativas, um perfil por período),
+  e VIX_20232 e VIX_20241 (treino) passaram a ter o `Lab2` com 40 lugares (antes 20).
   A campanha `ufes_20_sementes_180s_20261109` e as iniciais `iniciais_ufes_20261109` usaram a
   versão anterior e não se comparam à atual. Por decisão do autor a campanha inteira é refeita,
   inclusive treino e Alegre, para que todas as instâncias tenham a mesma revisão de código e o
@@ -25,18 +26,14 @@ Atualizado em 11/11/2026. Itens resolvidos saem desta lista; o registro fica no
   hardware. Antes de começar: carregador ligado, plano de energia de alto desempenho, sem
   suspensão e sem outras cargas (passo 1). Ao final: conferir iterações por instância (passo 8)
   e decidir se alguma execução fora do padrão deve ser refeita.
-- [ ] **Atualizar o artigo com a campanha nova.** A Tabela 6 já tem a coluna Manual da versão
-  turma regular; as colunas do construtivo e do ALNS ainda são da versão anterior das
-  instâncias e devem ser substituídas pelos resultados da campanha nova (média, desvio, melhor
-  e pior, gap para $f_M$, Wilcoxon pareado onde couber).
-- [ ] **Decidir como reportar VIX_20241 na Tabela 6.** A grade UFES tem 1 violação RFt6
-  inevitável na instância (FO 950 com a violação); hoje aparece como IF com nota.
+- [ ] **Atualizar o artigo com a campanha nova.** A Tabela 6 já tem a coluna Manual das seis
+  VIX na versão atual; as colunas do construtivo e do ALNS de Vitória ainda são das versões
+  anteriores das instâncias (marcadas com †) e devem ser substituídas pelos resultados da
+  campanha nova (média, desvio, melhor e pior, gap para $f_M$, Wilcoxon pareado onde couber).
 - [ ] **Rodar a coluna Manual no `.venv` do Windows** (seção abaixo), para registrar commit e
-  ambiente Windows no manifesto. Valores de 11/11 na VM Linux: VIX_20232 1170, VIX_20241 950
-  (1 RFt6), VIX_20251 1550, VIX_20252 1325, VIX_20261 1295, VIX_20262 1550.
-- [ ] **Atualizar as planilhas UFES no Google Drive e o PDF de links.** As cópias no Drive das
-  VIX de 2025/1 a 2026/2 são da versão de 09/11 (FO antiga, rótulo "Currículo CC_2"); as novas
-  estão em `outputs/ufes/referencia_ufes/excel/`.
+  ambiente Windows no manifesto. Valores de 11/11 na VM Linux, todos factíveis: VIX_20232 1170,
+  VIX_20241 945, VIX_20251 1550, VIX_20252 1325, VIX_20261 1295, VIX_20262 1550. Planilhas e
+  PDF de links (`outputs/ufes/referencia_ufes/links_grades_ufes.pdf`) já atualizados no Drive.
 - [ ] **Confirmar capacidades com os professores:** Sala202 e Sala206 (40 lugares) e CT13_Sala2
   (30) causam as 18 reatribuições por capacidade na grade UFES; LabGrad3 (40) também estava
   na lista de conferência.

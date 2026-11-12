@@ -1172,14 +1172,16 @@ modelados, e $f_M$ mede, portanto, a grade da UFES sob os critérios do modelo.
 
 Em 2023/2 e 2024/1, instâncias de treino usadas na sintonia, a grade foi reconstruída
 das planilhas de horários e locais do DI, com a correspondência entre cursos da
-instância e turmas da oferta registrada no repositório. A grade de 2023/2 é factível,
-com $f_M=1.170$. A de 2024/1 tem uma violação de tipo de recurso inevitável na
-instância: na segunda-feira, das 11h às 13h, há três aulas de laboratório de 40
-alunos para dois laboratórios com essa capacidade. Por serem instâncias de treino,
-esses valores são apenas descritivos. As colunas do construtivo e do ALNS de 2025/1 a
-2026/2 ainda vêm da versão anterior dessas instâncias, com todos os períodos, turmas
-paralelas e optativas, e não se comparam a $f_M$; a redução do ALNS em relação a $f_M$
-será calculada com a campanha nova, na versão atual. \pendente{atualizar com a
+instância e turmas da oferta registrada no repositório. Nessas duas instâncias, o
+laboratório LabGrad2 passou de 20 para 40 lugares, como confirmado por professores da
+UFES e já adotado nas instâncias de teste; com 20 lugares, a grade de 2024/1 violava o
+tipo de recurso, pois tem três aulas de laboratório de 40 alunos na segunda-feira, das
+11h às 13h. As duas grades são factíveis, com $f_M=1.170$ (2023/2) e $f_M=945$
+(2024/1). Por serem instâncias de treino, esses valores são apenas descritivos. As
+colunas do construtivo e do ALNS de Vitória ainda vêm das versões anteriores das
+instâncias (de 2025/1 a 2026/2, com todos os períodos, turmas paralelas e optativas;
+em 2023/2 e 2024/1, com o LabGrad2 de 20 lugares) e não se comparam a $f_M$; a redução
+do ALNS em relação a $f_M$ será calculada com a campanha nova, na versão atual. \pendente{atualizar com a
 campanha \texttt{ufes\_20\_sementes\_180s\_20261111}}
 
 O grupo Construtivo apresenta $f_C$, a FO da única solução inicial utilizada.
@@ -1198,9 +1200,10 @@ para facilitar a comparação visual com a Tabela~\ref{tab:ufes-20-sementes}.
 % O JSON preserva sementes, identificadores, hashes, FOs e contagens deste recorte.
 % Atualizar texto, linhas, cobertura e recorte juntos ao incorporar novas execuções.
 % A Toy está fora das 200 execuções; somente sua FO inicial validada é exibida.
-% Manual: outputs/ufes/referencia_ufes/resultados/fo_ufes.csv (commit 1a4d5c1, VIX de 2025/1
-% a 2026/2 na versão turma regular de 11/11/2026): sala por encontro com origem e célula da
-% matriz em salas/, penalidades e hashes no manifesto. Versão anterior em historico/v20261109.
+% Manual: outputs/ufes/referencia_ufes/resultados/fo_ufes.csv (commit 83fa4af; VIX de 2025/1
+% a 2026/2 na versão turma regular e VIX_20232/VIX_20241 com Lab2 = 40, ambas de 11/11/2026):
+% sala por encontro com origem e célula da matriz em salas/, penalidades e hashes no manifesto.
+% Versões anteriores em historico/v20261109 e historico/v20261111_lab2_20.
 % Colunas do construtivo e do ALNS: campanha de 1.480 iterações, versão das VIX com LabGrad2
 % de 30 lugares e todos os períodos; substituir pela campanha ufes_20_sementes_180s_20261111.
 \begin{table}[htbp]
@@ -1221,8 +1224,8 @@ Alegre-ES (2023/2)  & ND   & 1685  & 1300 & 1310,71 & 11,34  & 22,85 \\
 Alegre-ES (2024/1)  & ND   & 400   & 115  & 120,71  & 7,32   & 71,25 \\
 Alegre-ES (2026/1)  & ND   & 2085  & 740  & 747,14  & 9,06   & 64,51 \\
 Alegre-ES (2026/2)  & ND   & 17260 & 1525 & 1545,00 & 15,55  & 91,16 \\
-Vitória-ES (2023/2) & 1170 & 565   & 135  & 135,00  & 0,00   & 76,11 \\
-Vitória-ES (2024/1) & IF   & 285   & 35   & 35,00   & 0,00   & 87,72 \\
+Vitória-ES (2023/2)$^{\dagger}$ & 1170 & 565   & 135  & 135,00  & 0,00   & 76,11 \\
+Vitória-ES (2024/1)$^{\dagger}$ & 945  & 285   & 35   & 35,00   & 0,00   & 87,72 \\
 Vitória-ES (2025/1)$^{\dagger}$ & 1550 & 4145  & 2715 & 2727,86 & 31,87  & 34,50 \\
 Vitória-ES (2025/2)$^{\dagger}$ & 1325 & 2430  & 1995 & 2005,00 & 7,07   & 17,90 \\
 Vitória-ES (2026/1)$^{\dagger}$ & 1295 & 2920  & 1570 & 1784,17 & 155,48 & 46,23 \\
@@ -1237,9 +1240,8 @@ completas e factíveis. $f_C$ é a FO da inicial fixa e DP é amostral.
 $f_M$ é a FO da grade ofertada pela UFES, com salas do cadastro da instância:
 a publicada quando compatível e, nos demais encontros, a escolhida pelo modelo
 de alocação descrito no texto. ND indica ausência de grade completa no acervo.
-IF indica grade que viola restrição forte da instância (2024/1: tipo de recurso; FO soft 950).
-$^{\dagger}$~$f_M$ na versão turma regular da instância; $f_C$ e ALNS na versão anterior,
-ainda não comparáveis a $f_M$.
+$^{\dagger}$~$f_M$ na versão atual da instância (turma regular em 2025/1 a 2026/2; LabGrad2
+com 40 lugares em 2023/2 e 2024/1); $f_C$ e ALNS na versão anterior, ainda não comparáveis a $f_M$.
 A Toy-UFES é didática, sem grade institucional, e está fora das 200 execuções.
 \end{minipage}
 \par\bigskip
