@@ -81,6 +81,102 @@ dispersão e tamanho da amostra, sem transformar sementes em novas instâncias.
 Esses testes de avaliação final têm propósito distinto do Friedman interno
 usado pelo irace para eliminar configurações durante o treino.
 
+\subsection{Representação do BRKGA UFES: uma ou duas chaves por aula}
+\label{sec:ablacao-chaves}
+% PENDENTE: falta 1 de 240 execuções (VIX_20241, semente 30, chave única).
+% Atualizar as Tabelas tab:ablacao-chaves-fo e tab:ablacao-chaves-teste se ela
+% for concluída.
+A Equação~\eqref{eq:cromossomo} usa duas chaves por aula: $o_i$ desempata a
+ordem de atendimento e $q_i$ escolhe a posição na RCL. A alternativa mais
+simples usa uma única chave $x_i$ nos dois papéis, com cromossomo de $N$ genes.
+Nela, uma chave baixa antecipa a aula entre as empatadas e também escolhe a
+opção mais barata da RCL; uma chave alta atrasa a aula e escolhe a mais cara.
+As duas decisões ficam acopladas, embora o decodificador as trate como
+independentes. O acoplamento importa porque o gene de prioridade é usado com
+frequência. Em cinco cromossomos uniformes, mais de uma aula pendente empatava
+em fixação e número de triplas em 62\% a 70\% dos passos das quatro instâncias
+de treino, com grupos empatados de 2,4 a 5,3 aulas em média. Essa medição usou
+a mesma máquina da Tabela~\ref{tab:perfil-decod-ufes}.
+
+O piloto comparou as duas representações nas quatro instâncias de treino, com
+sementes de busca de 1 a 30, a mesma referência de fixações (semente 42),
+$P=30$, $f_e=0{,}2$, $f_m=0{,}1$, $\rho_e=0{,}7$ e $L=3$. Cada execução teve
+120~s totais, incluindo preparação e população inicial. Os dois braços de cada
+par de instância e semente rodaram em sequência, com ordem alternada, e
+compartilharam o estado da máquina. A coleta ocorreu no computador de
+desenvolvimento, e não na VIXNBK235659. Das 240 execuções planejadas, 239
+terminaram, todas com grade factível; falta a semente 30 da chave única em
+VIX\_20241.
+
+\begin{table}[htbp]
+\centering\small
+\caption{FO do BRKGA UFES com uma e duas chaves por aula, 120~s por execução.}
+\label{tab:ablacao-chaves-fo}
+\begin{tabular}{llrrrrrr}
+\hline
+Instância & Chaves & Média & Desvio & Melhor & Pior & Avaliações & Gerações \\
+\hline
+ALG\_20232 & duas & 1681,0 & 76,6 & 1485 & 1840 & 139,7 & 4,0 \\
+ & uma & 1736,7 & 106,9 & 1500 & 1940 & 137,0 & 3,9 \\
+ALG\_20241 & duas & 262,0 & 36,8 & 215 & 345 & 183,4 & 5,9 \\
+ & uma & 290,7 & 40,2 & 225 & 350 & 177,9 & 5,7 \\
+VIX\_20232 & duas & 305,8 & 19,0 & 270 & 370 & 189,6 & 6,1 \\
+ & uma & 367,8 & 46,9 & 310 & 435 & 187,4 & 6,0 \\
+VIX\_20241 & duas & 186,2 & 40,6 & 110 & 240 & 167,6 & 5,1 \\
+ & uma\textsuperscript{a} & 234,1 & 40,4 & 165 & 280 & 167,3 & 5,2 \\
+\hline
+\end{tabular}
+\fonte{Piloto \texttt{piloto\_chaves\_ufes}. Desvio amostral; avaliações e
+gerações completas são médias por execução. \textsuperscript{a}29 execuções;
+as demais linhas têm 30.}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Comparação pareada por semente entre duas chaves e uma chave por aula.}
+\label{tab:ablacao-chaves-teste}
+\begin{tabular}{lrrrrrr}
+\hline
+Instância & Pares & Diferença média & Duas & Uma & Empates & $p$ (Holm) \\
+\hline
+ALG\_20232 & 30 & $-55{,}7$ & 20 & 10 & 0 & $1{,}1\times10^{-2}$ \\
+ALG\_20241 & 30 & $-28{,}7$ & 25 & 5 & 0 & $1{,}1\times10^{-2}$ \\
+VIX\_20232 & 30 & $-62{,}0$ & 28 & 1 & 1 & $1{,}4\times10^{-6}$ \\
+VIX\_20241 & 29 & $-49{,}3$ & 24 & 5 & 0 & $1{,}7\times10^{-5}$ \\
+\hline
+\end{tabular}
+\fonte{Mesmas execuções da Tabela~\ref{tab:ablacao-chaves-fo}. Diferença: FO com
+duas chaves menos FO com uma chave; valor negativo favorece duas chaves. As
+colunas Duas e Uma contam os pares em que cada representação teve menor FO.}
+\end{table}
+
+A representação com duas chaves teve menor FO média nas quatro instâncias.
+O teste de Wilcoxon pareado por semente é exato, bilateral, com postos médios
+nos empates e sem as diferenças nulas; a correção de Holm considera as quatro
+instâncias. Os valores-$p$ corrigidos ficam entre $1{,}4\times10^{-6}$ e
+$1{,}1\times10^{-2}$. As avaliações médias diferem no máximo 3,1\% entre as
+representações, e a razão de vazão dentro de cada par tem mediana 1,000, com
+intervalo interquartil de 0,976 a 1,034 em 119 pares. A vantagem, portanto,
+não vem de mais avaliações, como antecipado na Seção~\ref{sec:custo-decod-ufes}.
+
+O resultado vale para o regime observado, de 3,9 a 6,1 gerações completas em
+média com $P=30$ em 120~s. Ele sustenta a escolha de duas chaves como
+representação padrão, mas não garante a mesma conclusão com mais gerações ou
+outra população. A vazão caiu de 38\% a 43\% entre o primeiro e o nono bloco
+de 24 execuções, igualmente nos dois braços. O pareamento protege a comparação
+relativa, mas os tempos absolutos deste piloto não entram em comparações com
+o ALNS. A decisão usou apenas as instâncias de treino.
+
+\begin{quote}\footnotesize\raggedright
+Execução: \path{scripts/experimentos/piloto_chaves_brkga.py}\\
+Registros: \path{outputs/ufes/brkga/campanhas/piloto_chaves_ufes/execucoes.csv}\\
+Revisão Git: \texttt{b49145fe3784a9c7a7222b7a3b28ae37f5678642}\\
+SHA-256 do \textit{checkout}:\\
+\texttt{4ea3ad9767ad295ea80a94dc3b5bbd9e53c46dcbdd2640534eee1a949b526c10}
+\end{quote}
+Médias, testes e razões de vazão foram recalculados desse arquivo, sem nova
+execução.
+
 \section{Ameaças à validade}
 
 Todas as quatro congeladas UFES participaram da sintonia; repartição não

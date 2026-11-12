@@ -311,6 +311,8 @@ A posição de cada gene está vinculada à mesma aula durante toda a busca.
 A primeira metade influencia a ordem de atendimento; a segunda seleciona
 uma opção em uma lista restrita de candidatos (RCL). Um gene não é diretamente
 um dia, uma sala ou um professor.
+A Seção~\ref{sec:ablacao-chaves} compara essa representação com uma
+chave única por aula, que acumula os dois papéis.
 
 \begin{figure}[htbp]
 \centering
@@ -435,6 +437,66 @@ Se nenhuma tripla estiver disponível, a aula fica faltante e a decodificação
 prossegue. Não há explosão, ejeção ou ALNS para recuperar esse indivíduo.
 Ao final, o avaliador UFES calcula as seis penalidades e todas as violações.
 O motor usa essa avaliação para ordenar a população e preservar a melhor factível.
+
+\subsection{Custo da decodificação}
+\label{sec:custo-decod-ufes}
+% PROVISÓRIO (11/11/2026): perfil diagnóstico na máquina virtual Linux do
+% computador de desenvolvimento (brisingr), revisão e120d25. Substituir pela
+% medição na VIXNBK235659, no ambiente das campanhas, e incluir VIX_20241.
+Cada decodificação tem três etapas de custo distinto. A refiltragem atualiza,
+após cada inserção, os candidatos de todas as aulas pendentes, conferindo a
+ocupação de recurso, professor, disciplina e currículos no período. A inserção
+avalia incrementalmente cada tripla disponível da aula escolhida. Por fim, o
+avaliador completo verifica a grade. Se $P_k$ é o conjunto de aulas pendentes
+no passo $k$ e $D_i^{(k)}$ é o domínio da aula $i$ no início desse passo, a
+refiltragem faz
+\begin{equation}
+\label{eq:custo-refiltragem}
+\sum_{k=1}^{N}\sum_{i\in P_k}\bigl|D_i^{(k)}\bigr|\;\le\;N^2\bar D
+\end{equation}
+verificações de ocupação por decodificação, onde $\bar D$ é o número médio de
+triplas do domínio estático. A Tabela~\ref{tab:perfil-decod-ufes} mede as três
+etapas em três das quatro instâncias de treino.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Perfil diagnóstico do decodificador BRKGA UFES, com $L=3$.}
+\label{tab:perfil-decod-ufes}
+\begin{tabular}{lrrrrrr}
+\hline
+Instância & $N$ & $\bar D$ & Tempo (s) & Refiltragem & Inserção & Verificação (ms) \\
+\hline
+VIX\_20232 & 65 & 53,3 & 0,194 & 82\% & 15\% & 0,6 \\
+ALG\_20241 & 79 & 38,4 & 0,202 & 81\% & 15\% & 0,7 \\
+ALG\_20232 & 94 & 37,6 & 0,347 & 76\% & 20\% & 1,3 \\
+\hline
+\end{tabular}
+\fonte{Medição própria na revisão \texttt{e120d25}, com a referência de fixações
+de semente 42. Tempo: média de cinco cromossomos uniformes (semente 1), sem
+instrumentação. Frações: \textit{cProfile} de uma decodificação. Máquina
+virtual Linux do computador de desenvolvimento, Python 3.11.9.}
+\end{table}
+
+A refiltragem consumiu de 76\% a 82\% do tempo, e a inserção, de 15\% a 20\%.
+Em VIX\_20232, foram cerca de 145 mil verificações de ocupação por
+decodificação. A verificação completa custou de 0,6 a 1,3~ms, menos de 1\% da
+decodificação; mantê-la em todas as avaliações não altera o orçamento de forma
+relevante. Os tempos absolutos dependem da máquina e não se comparam aos das
+campanhas; as proporções caracterizam o decodificador.
+
+Nenhuma dessas etapas depende do número de genes. O cromossomo só é lido para
+desempatar a ordem de atendimento e para escolher a posição na RCL. Gerar e
+cruzar as $2N=130$ chaves de VIX\_20232 é desprezível diante das cerca de 145
+mil verificações da Equação~\eqref{eq:custo-refiltragem}. Logo, o segundo bloco
+de genes não reduz o número de avaliações dentro do orçamento. A
+Seção~\ref{sec:ablacao-chaves} confirma isso nas execuções e compara a
+qualidade das representações com uma e duas chaves por aula.
+
+Como a ocupação da grade só cresce durante a decodificação, uma filtragem
+incremental, que revisasse apenas as triplas que usam as chaves de ocupação da
+última inserção, produziria a mesma grade com $O(N\bar D\,\bar k)$ verificações,
+em que $\bar k$ é o número médio de chaves de ocupação por tripla. Essa
+alternativa não está implementada na versão avaliada.
 
 \section{BRKGA para o ITC-2007}
 \label{sec:brkga-itc}
