@@ -1,0 +1,86 @@
+{
+  "versao": 1,
+  "tipo": "comparacao_chaves_ufes",
+  "maquina": "Brisingr",
+  "dir_referencias": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_chaves_ufes_local/construtivos",
+  "seed_referencia": 42,
+  "sementes": [
+    2026111501,
+    2026111502,
+    2026111503,
+    2026111504,
+    2026111505,
+    2026111506,
+    2026111507,
+    2026111508,
+    2026111509,
+    2026111510,
+    2026111511,
+    2026111512,
+    2026111513,
+    2026111514,
+    2026111515,
+    2026111516,
+    2026111517,
+    2026111518,
+    2026111519,
+    2026111520,
+    2026111521,
+    2026111522,
+    2026111523,
+    2026111524,
+    2026111525,
+    2026111526,
+    2026111527,
+    2026111528,
+    2026111529,
+    2026111530
+  ],
+  "seed_ordem": 2026111498,
+  "limite_total_s": 120,
+  "marcos_s": [
+    30,
+    60,
+    90,
+    120
+  ],
+  "alvos_relativos": [
+    1,
+    0.9,
+    0.75
+  ],
+  "rcl": 3,
+  "parametros": {
+    "populacao": 30,
+    "geracoes": 30,
+    "fracao_elite": 0.2,
+    "fracao_mutantes": 0.1,
+    "probabilidade_elite": 0.7,
+    "tempo_max_s": 120,
+    "criterio_parada": "tempo"
+  },
+  "estatistica": {
+    "alpha": 0.05,
+    "bootstrap_replicas": 5000,
+    "seed_bootstrap": 2026111499
+  },
+  "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+  "instancias": {
+    "ALG_20232": {
+      "arquivo": "data/instances/ufes/ALG_20232.txt",
+      "instancia_sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b"
+    },
+    "ALG_20241": {
+      "arquivo": "data/instances/ufes/ALG_20241.txt",
+      "instancia_sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877"
+    },
+    "VIX_20232": {
+      "arquivo": "data/instances/ufes/VIX_20232.txt",
+      "instancia_sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287"
+    },
+    "VIX_20241": {
+      "arquivo": "data/instances/ufes/VIX_20241.txt",
+      "instancia_sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1"
+    }
+  }
+}

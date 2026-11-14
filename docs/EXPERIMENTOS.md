@@ -803,6 +803,16 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
 
 ## Campanhas comparáveis de ALNS e BRKGA
 
+A comparação de uma ou duas chaves no BRKGA UFES tem
+[protocolo e comandos próprios](BRKGA_E_CPLEX.md#comparação-ufes-de-uma-ou-duas-chaves-por-aula),
+com os hashes atuais das quatro instâncias de treino, referências novas de semente 42,
+30 sementes de busca e orçamento de 120 s por braço. O menu PowerShell seleciona um perfil
+para a primeira coleta na Brisingr ou outro para a VIXNBK235659, com sementes e campanhas
+separadas; os tempos das máquinas não são reunidos. A conferência é somente leitura;
+construir referências, congelar a campanha e executar a matriz são etapas explícitas.
+Esse estudo da representação não usa as seis instâncias reservadas nem substitui a sintonia
+temporal ou a comparação entre ALNS e BRKGA.
+
 A entrada `python -m timetable.experiments.comparacao.cli` atende UFES/ITC e
 ALNS/BRKGA. Ela cria planos, executa matrizes, retoma tentativas, coordena rodadas irace,
 coleta elites e gera resumos e curvas. A seleção UFES em iterações continua

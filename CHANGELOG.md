@@ -13,6 +13,30 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 14/11/2026: Protocolo da comparação de chaves BRKGA no treino atual
+
+Por solicitação do autor, a comparação de uma e duas chaves foi preparada sem executar
+construtivos nem buscas. O protocolo fixa os hashes das quatro entradas atuais de treino,
+30 sementes propostas distintas do piloto histórico, 120 s por braço e os mesmos parâmetros
+BRKGA. A pergunta principal é a qualidade factível sob orçamento comum; tempo até alvos
+pré-especificados e avaliações por segundo complementam a análise, sem presumir equivalência.
+
+O autor também autorizou preparar uma primeira coleta na Brisingr. Há perfis separados
+para Brisingr e VIXNBK235659, com sementes, referências e campanhas distintas, mantendo
+o mesmo desenho. Os resultados e tempos não são agrupados entre máquinas. Um menu PowerShell
+permite selecionar conferência, referências, preparação, execução, análise ou fluxo completo;
+abrir o menu não inicia buscas.
+
+O fluxo separa conferência somente leitura, congelamento do plano, execução e análise.
+Exige referências novas e compatíveis com semente 42, revisão commitada e ambiente
+preservado; nenhum conjunto antigo é modificado. Blocos sorteados e balanceados mantêm os
+braços adjacentes, em processos distintos. Na retomada, um par incompleto é repetido por
+inteiro e as tentativas anteriores ficam preservadas. A análise usa somente pares integrais,
+registra insucessos e censura, e não produz testes inferenciais antes de completar a matriz.
+As sementes ainda exigem conferência nas duas máquinas; não houve campanha neste preparo.
+
+---
+
 ## 11/11/2026: LabGrad3 com 45, LabGrad4 desde 2024/1 e docentes padronizados
 
 Por decisão do autor, para resolver as grades UFES que ficaram infactíveis com o cadastro novo:

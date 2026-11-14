@@ -73,31 +73,199 @@ trajetória por geração e melhor cromossomo. Gerações e avaliações têm ca
 são iterações ALNS. `scripts/experimentos/brkga_piloto.py` é piloto de integração (Toy e
 comp01/02, sementes 7/11/19), sem equivalência de tempo nem conclusão de superioridade.
 
-### Piloto UFES de uma ou duas chaves por aula
+### Comparação UFES de uma ou duas chaves por aula
 
 O braço `compartilhada` usa a mesma chave para desempatar as aulas e escolher a alocação
-na RCL. O controle `duas_chaves` usa o decodificador padrão. O piloto usa exclusivamente
-as quatro instâncias de treino, sementes BRKGA de 1 a 30, referência de fixações com semente
-42 e parâmetros de população e RCL de `config/ufes/brkga.toml`. Executa os dois braços
-consecutivamente, alternando a ordem dentro de cada instância. O teto total padrão é 120 s
-por braço, incluindo preparação e população inicial. A coleta usa uma máquina sem outras
-buscas intensivas. Para a medição de tempo do projeto, usar VIXNBK235659.
+na RCL; `duas_chaves` usa uma chave para cada decisão. A comparação altera somente essa
+representação, mantendo motor, avaliador, RCL e parâmetros. A pergunta principal é qual
+representação entrega menor FO factível em 120 s nas quatro instâncias atuais de treino.
+O estudo também mede avaliações por segundo e tempo até alcançar qualidade comum. Não é
+avaliação final, sintonia de população ou comparação com ALNS.
+
+Os protocolos executáveis fixam os hashes das entradas, sem modificar o protocolo das seis
+instâncias reservadas. O perfil local permite a primeira coleta na Brisingr; o perfil VIX
+permite uma coleta separada na VIXNBK235659. Não reunir tempos ou execuções das duas máquinas
+em uma mesma amostra, nem retomar uma campanha em outra máquina.
+
+| Perfil | Configuração | Sementes BRKGA | Campanha padrão |
+|---|---|---|---|
+| Local, Brisingr | [comparacao_chaves_local.json](../config/ufes/comparacao_chaves_local.json) | 2026111501–2026111530 | `chaves_ufes_treino_brisingr` |
+| VIXNBK235659 | [comparacao_chaves.json](../config/ufes/comparacao_chaves.json) | 2026111401–2026111430 | `chaves_ufes_treino_vix` |
+
+O menu é [`scripts/experimentos/comparacao_chaves_brkga.ps1`](../scripts/experimentos/comparacao_chaves_brkga.ps1).
+Ele chama o [executor Python](../scripts/experimentos/comparacao_chaves_brkga.py), que valida
+a máquina prevista no perfil e congela código, entradas, referências, ambiente e cronograma.
+Mudanças em entradas, pesos, configuração, referências ou revisão exigem outra campanha;
+não reutilizar resultados de versões anteriores das instâncias.
+
+| Item | Definição anterior à coleta |
+|---|---|
+| Instâncias | ALG_20232, ALG_20241, VIX_20232 e VIX_20241, pelos hashes do protocolo |
+| Repetições | 30 sementes por perfil, iguais nos dois braços e distintas entre máquinas |
+| Referências de fixações | Conjunto novo, semente de construção 42, comum aos dois braços |
+| Parâmetros | População 30; elite 0,2; mutantes 0,1; herança elite 0,7; RCL 3 |
+| Orçamento | 120 s por braço, com preparação e população inicial; sem teto de gerações |
+| Marcos de qualidade | 30, 60, 90 e 120 s, prefixos da mesma execução |
+| Alvos de qualidade | FO menor ou igual a 1,00, 0,90 e 0,75 vezes a FO da referência |
+| Máquina | Brisingr ou VIXNBK235659, conforme o perfil; Python 3.11.9 da `.venv` |
+| Matriz | 4 instâncias × 30 sementes × 2 braços = 240 execuções sequenciais por máquina |
+
+As sementes são propostas para este protocolo: auditar seu uso anterior nas duas máquinas
+antes de congelar a campanha. Mesma semente não produz os mesmos indivíduos ou sorteios
+com cromossomos de tamanhos diferentes. O pareamento decorre dos blocos de instância e
+semente executados em condições próximas. Um RNG exclusivo de organização, com semente
+2026111498, embaralha os blocos; dentro de cada instância, cada braço ocupa a primeira
+posição em 15 pares. Os dois braços de um par ficam adjacentes. O cronograma é congelado,
+sem consumo do RNG da busca. Cada braço roda em um novo processo Python, para evitar
+acúmulo de estado do processo entre execuções.
+
+A coleta requer a máquina sem outras buscas intensivas, ligada à energia, com plano de
+energia fixo e suspensão desativada. Registrar mudanças de sessão e acompanhar aquecimento
+e queda de vazão. O pareamento reduz a influência da variação da máquina; não garante sua
+ausência. Concluir a matriz planejada, sem interromper a coleta por um valor-p favorável.
+O orçamento nominal é de oito horas por máquina, acrescido da construção prévia, validações
+e gravações. A coleta local é um estudo nas condições da Brisingr; não substitui a coleta
+temporal na VIXNBK235659 nem autoriza uso das seis instâncias reservadas para escolher parâmetros.
+
+**Menu e conferência sem execução.** Usar um checkout com a revisão commitada e o escopo
+experimental limpo, com Python 3.11.9 na `.venv`. O menu permite escolher uma etapa;
+abri-lo não executa buscas. `-Maquina Auto`, o padrão, detecta Brisingr ou VIXNBK235659;
+`Local` e `VIX` selecionam explicitamente o perfil. O script prepara as variáveis
+`PYTHONHASHSEED=0`, `PYTHONUTF8=1` e OMP/OPENBLAS/MKL/NUMEXPR com uma thread.
+Se o checkout de desenvolvimento contiver alterações de outros trabalhos no escopo
+experimental, usar um checkout separado da revisão da comparação. Preparar esse checkout
+e o acesso à `.venv` antes da campanha; não trocar código nem dependências enquanto ela roda.
+
+```powershell
+# Abrir o menu para a primeira coleta nesta Brisingr.
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina Local
+
+# Somente conferir, sem menu, construção ou campanha.
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina Local -Etapa Conferir
+```
+
+A conferência só lê e valida o protocolo e relata referências ausentes ou incompatíveis
+e condições pendentes. Ela não constrói soluções, não cria campanha e não chama o BRKGA.
+O menu oferece `Conferir`, `Referencias`, `Preparar`, `Executar`, `Analisar`, `Completo` e
+saída. `-Nome` permite outro nome de campanha; manter o mesmo nas etapas e retomadas.
+
+**Sequência de execução local.** Os comandos seguintes realizam as etapas escolhidas.
+`Referencias` constrói o novo conjunto, `Preparar` só congela o plano, `Executar` inicia ou
+retoma a matriz e `Analisar` lê os resultados salvos:
+
+```powershell
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina Local -Etapa Referencias
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina Local -Etapa Preparar
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina Local -Etapa Executar
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina Local -Etapa Analisar
+```
+
+`-Etapa Completo` realiza essa sequência: gera referências se ainda não existem, prepara
+o plano se ausente, executa ou retoma a matriz e analisa. Esse comando inicia buscas;
+para apenas revisar as condições, usar `Conferir`.
+
+**Sequência na VIXNBK235659.** Depois de disponibilizar o mesmo commit e preparar a `.venv`
+na máquina de campanhas, executar a partir da raiz desse checkout:
+
+```powershell
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina VIX -Etapa Conferir
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina VIX -Etapa Referencias
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina VIX -Etapa Preparar
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina VIX -Etapa Executar
+.\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina VIX -Etapa Analisar
+```
+
+Também é possível abrir o menu com `-Maquina VIX` ou selecionar `-Etapa Completo` para
+realizar todas as etapas. Não transportar o plano congelado da Brisingr para executá-lo
+na VIX; cada perfil gera sua própria campanha e preserva a identificação da máquina.
+
+Os conjuntos ficam sob `outputs/ufes/solucoes_construtivas/campanhas/`, em
+`iniciais_chaves_ufes_local/construtivos/` ou `iniciais_chaves_ufes_atual/construtivos/`.
+O script usa somente as quatro instâncias de treino e os quatro construtivos
+`guloso_restricao_mrv_lcv`, `aleatorio`, `fo_gulosa_cpp` e `fo_elite`, com semente 42.
+O destino automático da CLI inclui o manifesto citável; não acrescentar `--dir-construtivos`.
+As referências precisam ser completas, factíveis, compatíveis e ter semente 42. A construção
+é custo prévio comum aos braços, declarado separadamente dos 120 s; a referência não vira
+indivíduo da população BRKGA. Os alvos são calculados dessa referência antes da coleta,
+sem escolhê-los a partir dos resultados dos braços.
+
+As campanhas ficam em `outputs/ufes/brkga/campanhas/<nome>/`. Usar nomes novos e conservar
+os conjuntos anteriores. `Preparar` congela protocolo, referências, código, ambiente e
+cronograma, sem iniciar buscas. Não criar commit apenas para superar a proteção de revisão
+limpa; alterações de outros trabalhos devem permanecer fora da revisão da campanha.
+
+**Alternativa Python.** Os comandos do executor continuam disponíveis para automação.
+Selecionar explicitamente o arquivo local na conferência e preparação; para VIX, o arquivo
+padrão é `comparacao_chaves.json`. A preparação das variáveis é necessária nessa alternativa:
 
 ```powershell
 $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
-.\.venv\Scripts\python.exe scripts/experimentos/piloto_chaves_brkga.py --sanidade
-.\.venv\Scripts\python.exe scripts/experimentos/piloto_chaves_brkga.py --executar piloto_chaves_ufes
+$env:OMP_NUM_THREADS = "1"
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:MKL_NUM_THREADS = "1"
+$env:NUMEXPR_NUM_THREADS = "1"
+.\.venv\Scripts\python.exe scripts/experimentos/comparacao_chaves_brkga.py `
+    --config config/ufes/comparacao_chaves_local.json --conferir
+.\.venv\Scripts\python.exe scripts/experimentos/comparacao_chaves_brkga.py `
+    --config config/ufes/comparacao_chaves_local.json --preparar chaves_ufes_treino_brisingr
+
+# Execução e análise usam o plano já congelado, sem substituir sua configuração.
+.\.venv\Scripts\python.exe scripts/experimentos/comparacao_chaves_brkga.py `
+    --executar chaves_ufes_treino_brisingr
+.\.venv\Scripts\python.exe scripts/experimentos/comparacao_chaves_brkga.py `
+    --analisar chaves_ufes_treino_brisingr
 ```
 
-O primeiro comando de execução testa uma semente por instância com teto de 5 s. O segundo
-exige revisão commitada no escopo experimental. Repeti-lo na mesma máquina e revisão retoma
-as execuções pendentes em `outputs/ufes/brkga/campanhas/piloto_chaves_ufes/`. O arquivo
-`execucoes.csv` apresenta a melhor FO factível e o tempo até a primeira factível por semente.
-Sem sucesso até o teto, ambos ficam vazios. Em `resumo.csv`, a taxa usa todas as execuções
-concluídas, a mediana do tempo e as estatísticas da FO usam as execuções com sucesso, e
-`media_tempo_limitado_s` inclui as censuradas ao valor do teto. A coluna `fo_media_pareada`
-usa as mesmas sementes nos dois braços, restrita aos pares em que ambos obtiveram uma grade.
+A retomada usa os pares completos. Se um par ficou incompleto, ambos os braços são
+executados novamente em sequência; as tentativas anteriores permanecem preservadas e não
+entram como repetições adicionais. Registro ausente ou interrompido é dado pendente, não
+fracasso de factibilidade. Uma execução concluída sem grade factível conta como insucesso.
+`--analisar` grava na subpasta `analise/` os arquivos `execucoes.csv`, `marcos.csv`,
+`alvos.csv`, `alvos_resumo.csv`, `eventos.csv`, `grupos.csv`, `comparacoes.csv` e `resumo.json`.
+O resumo dos alvos informa taxa de alcance e tempos limitados ao teto. Os eventos
+conservam os pontos reais de melhoria para traçar as curvas; os marcos são consultas a
+essas mesmas trajetórias.
+
+**Métricas e análise predefinidas.** A métrica principal é a FO aos 120 s. Publicar taxa de
+factibilidade sobre todas as execuções concluídas, contagens de pares discordantes e FO
+somente para grades factíveis. Para diferenças pareadas de FO, usar as mesmas sementes em
+que ambos os braços tiveram sucesso, identificando que a conclusão é condicional a esse
+subconjunto. Não substituir FO ausente por zero nem eliminar falhas das taxas de sucesso.
+Relatar média, desvio amostral, mediana, melhor e pior, diferença entre braços e intervalo
+de confiança de 95% por bootstrap dos pares, com 5.000 réplicas e semente 2026111499.
+Testes e intervalos são produzidos somente após completar todos os pares; os intervalos
+são individuais, sem cobertura simultânea das quatro instâncias.
+
+Por instância, o teste de Wilcoxon é bilateral, com postos médios para empates, diferenças
+nulas removidas e distribuição exata; corrigir as quatro comparações com Holm. Usar o teste
+dos sinais como análise de sensibilidade aos pressupostos do Wilcoxon. Sementes não se
+transformam em novas instâncias: a inferência é condicionada a cada problema e ao regime
+do protocolo. Os marcos intermediários são descritivos, não quatro amostras independentes.
+
+Para tempo, separar preparação, busca e duração real incluindo verificações posteriores.
+O limite de 120 s governa a busca com preparação debitada; a duração real pode ultrapassá-lo
+por encerramento e validação. Os tempos são de parede. `total_contabilizado` vai da preparação
+interna ao fechamento do resultado, antes da persistência; não inclui início do processo,
+auditorias externas do executor nem gravação. Comparar avaliações por segundo e curvas FO × tempo;
+o tempo total imposto pelo protocolo não demonstra maior velocidade. Tempo até a primeira factível
+mede viabilidade, enquanto tempo até cada alvo mede obtenção de qualidade comum. Alvo não
+atingido em execução concluída é censurado aos 120 s: publicar taxa de alcance e média do
+tempo limitado ao teto, preservando os insucessos. Falta de diferença significativa não
+demonstra equivalência; esse propósito exigiria margem prática predefinida.
+O teste principal usa a FO; as famílias secundárias de vazão, tempo limitado até a primeira
+factível e factibilidade têm correção de Holm separada nas quatro instâncias. A vazão usa
+o tempo total observado; a taxa por segundo de busca também é exportada. Marcos e alvos
+permanecem descritivos. Factibilidade é comparada pelas discordâncias dos pares, com o
+teste exato de McNemar.
+
+**Executor do piloto preservado.** `scripts/experimentos/piloto_chaves_brkga.py` atende o
+piloto com sementes de 1 a 30 e suas próprias referências. Ele exige a revisão e as entradas
+declaradas naquele piloto; não retomá-lo com as entradas atuais nem misturá-lo à nova
+comparação. Nesse executor, `--sanidade` realiza buscas de 5 s; não é conferência somente leitura.
+`execucoes.csv` apresenta FO factível e tempo até a primeira factível; `resumo.csv` usa
+todas as execuções concluídas na taxa e só as bem-sucedidas nas estatísticas condicionais.
+`fo_media_pareada` usa exclusivamente pares em que ambos os braços obtiveram uma grade.
 
 ## CPLEX UFES
 
