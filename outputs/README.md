@@ -36,6 +36,17 @@ Metadados de integridade e controle não são cópias de resultados.
 é criado automaticamente. Estado `completa` significa matriz cumprida; factibilidade e
 papel científico são campos separados. Retomar usa revisão e ambiente originais.
 
+## Estudo dos construtivos
+
+O estudo de construtivos usa `ufes/solucoes_construtivas/campanhas/<nome>/` e mantém
+`manifesto_estudo.json`, a coleção SQLite em `resultados/`, `execucoes.csv` e os resumos.
+Cada registro `execucao_construtivo` v1 contém grade, avaliação, medidas, semente e hash
+do manifesto. Os leitores `listar_registros`/`ler_registro` acessam essa coleção.
+O CSV é conferido contra as medidas e hashes dos registros antes da análise ou retomada.
+Essas grades são evidência do estudo; não substituem iniciais oficiais. Comandos e critérios
+no [guia de experimentos](../docs/EXPERIMENTOS.md#estudo-dos-construtivos-ufes).
+
+
 ## Iniciais
 
 UFES: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`,

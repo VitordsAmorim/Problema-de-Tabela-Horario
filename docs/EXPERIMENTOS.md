@@ -286,6 +286,59 @@ pertencem ao cenário `alns_reativo_740` (duas instâncias); `confrontar_configu
 `--instancias-de` explícito para não usá-los por engano. Repetir sementes nas mesmas
 instâncias mede robustez à aleatoriedade, não generalização.
 
+## Estudo dos construtivos UFES
+
+Comparar os quatro construtivos com as mesmas 100 sementes (1001–1100) em cada
+instância de treino: ALG_20232, ALG_20241, VIX_20232 e VIX_20241. São 1.600 construções,
+sem ALNS e sem semente extra. O executor recusa instâncias reservadas. A seed 42 só é
+acrescentada com `--referencia`, fica fora das estatísticas da amostra e soma 16 construções.
+Um intervalo diferente pode ser declarado com `--sementes INICIO FIM`, antes da execução.
+Conferir uso anterior das sementes nas duas máquinas antes de congelar o protocolo.
+
+```powershell
+$env:PYTHONHASHSEED = "0"
+$env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe scripts/experimentos/estudo_construtivos_ufes.py --conferir
+# Depois de revisar/commitar a revisão científica e preparar a máquina:
+.\.venv\Scripts\python.exe scripts/experimentos/estudo_construtivos_ufes.py --executar construtivos_treino_100
+.\.venv\Scripts\python.exe scripts/experimentos/estudo_construtivos_ufes.py --resumir construtivos_treino_100
+```
+
+`--conferir` apenas mostra a matriz, parâmetros e hashes, sem construir nem criar campanha.
+A execução exige Python 3.11.9 e revisão limpa no escopo experimental. A coleta pode
+rodar na Brisingr ou VIXNBK235659 livre de outras cargas, com campanhas separadas por
+máquina e sem reunir seus tempos. Cada método recebe um novo `random.Random(semente)`;
+isso controla a repetição, sem exigir que métodos diferentes consumam os mesmos sorteios.
+A ordem dos quatro métodos gira por semente, com 25 passagens em cada posição na amostra
+padrão. Elite 0,5 e explosão padrão permanecem fixas. O tempo de construção exclui a
+montagem compartilhada do contexto e a persistência; a avaliação completa tem tempo separado.
+
+As saídas ficam em `outputs/ufes/solucoes_construtivas/campanhas/<nome>/`.
+`manifesto_estudo.json` congela sementes, instâncias, código, ambiente, modelo, protocolo,
+pesos com conteúdo/hash e configurações. A coleção `resultados/colecao.sqlite3` conserva
+grade, avaliação completa sem detalhes extensos e medidas de cada repetição; usar os
+leitores canônicos de registros. `execucoes.csv` liga cada linha ao registro por identificador
+relativo e hash. Retomar com o mesmo comando confere metadados e recupera linhas perdidas
+a partir da coleção, sem repetir construções já salvas. Conservar a pasta inteira.
+
+`resumo_construtivos.csv` e `resumo.md` apresentam taxa de factibilidade, faltantes,
+FO média/mediana/desvio/melhor/pior entre factíveis, tempo e vitórias por semente.
+`comparacoes_por_instancia.csv` usa pares da mesma semente: teste exato dos sinais para
+a ordem factibilidade/faltantes/FO e Wilcoxon exato da FO somente nos pares ambos factíveis.
+Holm corrige os seis pares dentro de cada instância, separadamente para cada teste.
+Wilcoxon pressupõe simetria das diferenças; a análise condicional da FO não substitui
+a taxa de factibilidade. Referências: [sinais](https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/signtest.htm)
+e [Wilcoxon](https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/signrank.htm).
+
+Postos são calculados entre os quatro métodos em cada semente, antes da média por instância.
+Friedman usa instâncias como blocos; 100 sementes não viram 100 instâncias independentes.
+Uma matriz incompleta produz resumo descritivo marcado como parcial, sem testes de escolha.
+Ausência de evidência não demonstra equivalência. O relatório não escolhe automaticamente
+um vencedor nem publica suas grades como iniciais oficiais; estas continuam na etapa de
+construção canônica, após a decisão. Cem sementes estimam variabilidade, sem garantir
+superioridade estatística ou bom desempenho posterior no ALNS.
+
+
 ## Diagnóstico de estagnação no treino UFES
 
 `config/ufes/diagnostico_alns.toml` fixa quatro instâncias, três sementes inéditas,

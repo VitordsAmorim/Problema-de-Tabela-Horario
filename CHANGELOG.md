@@ -13,6 +13,27 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 15/11/2026: Estudo dos construtivos com 100 sementes compartilhadas
+
+O autor escolheu 100 sementes iguais nos quatro construtivos e somente as quatro
+instâncias de treino. O padrão 1001–1100 gera 1.600 construções, sem seed extra de
+referência e sem ALNS. Instâncias reservadas são recusadas para essa escolha.
+`--conferir` mostra a matriz antes da execução; a campanha exige revisão limpa e Python 3.11.9.
+O autor autorizou registrar esta revisão isolada em commit próprio e executar na Brisingr,
+mantendo seus tempos separados dos coletados na VIXNBK235659.
+
+O estudo conserva grades e avaliações na coleção SQLite, confere hashes do CSV e do
+manifesto e recupera resultados já salvos ao retomar. Congela também pesos e protocolo.
+A análise passa a parear pela semente: sinais exatos para a ordem de qualidade e Wilcoxon
+da FO nos pares factíveis, com Holm por instância. Postos são calculados dentro da semente;
+Friedman mantém instâncias como blocos. Matrizes incompletas não produzem testes de escolha.
+Esse estudo não altera o algoritmo construtivo nem renova iniciais de produção.
+Validação: 20 testes direcionados aprovados, incluindo execução na Toy, equivalência
+com a construção canônica, retomada, persistência, análise pareada e proteção congelada
+do ALNS. Ruff aprovado. O verificador documental do checkout isolado acusa apenas a ficha
+de parâmetros ausente (derivado ignorado pelo Git); passou no checkout de desenvolvimento.
+
+
 ## 14/11/2026: Protocolo da comparação de chaves BRKGA no treino atual
 
 Por solicitação do autor, a comparação de uma e duas chaves foi preparada sem executar
