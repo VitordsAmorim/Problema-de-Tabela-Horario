@@ -7,11 +7,20 @@ from pathlib import Path, PureWindowsPath
 from timetable.core.caminhos import RAIZ_PROJETO, caminho_projeto
 from timetable.experiments.artefatos import sha256_arquivo
 
-# Cópia byte a byte da entrada usada na regressão e na inicial de produção Toy.
-# A referência congelada continua sendo a autoridade para o hash esperado.
+# Cópias byte a byte das entradas das iniciais de produção e da regressão Toy.
+# A referência congelada continua sendo a autoridade para o hash esperado;
+# estes caminhos não substituem as versões atuais em novas campanhas.
 PRESERVADAS = {
     "c080b09a0cab419a9afff625fdf25314ad7866f83984dee9df1dd6ac66e0999b":
         "tests/fixtures/regressao_toy_740/toy_UFES.ctt",
+    "91a5fd640d51d3ea1c3227dfcf88b195461e721121844e31ab1e66cf658e9e9b":
+        "data/instances_historicas/ufes/v20261111_alegre_labs/ALG_20232.txt",
+    "ba9474d58b5f0ba0947fb5d9a12c63fd99056e7ee5362f7846a89e18779c596d":
+        "data/instances_historicas/ufes/v20261111_alegre_labs/ALG_20241.txt",
+    "1d76852b9f91b8d48222a74c46bc2787042663518dac848549ca9693c20be834":
+        "data/instances_historicas/ufes/v20261111_lab2_20/VIX_20232.txt",
+    "fbb27b6a5917d75477717789eb9a42927931c427b9dca598e1bb68b1c815bd22":
+        "data/instances_historicas/ufes/v20261111_lab2_20/VIX_20241.txt",
 }
 
 

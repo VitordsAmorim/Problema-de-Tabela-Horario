@@ -66,6 +66,13 @@ as iniciais existentes. Caminhos personalizados: `-PythonExe`, `-RscriptExe`.
 ```
 
 `False` sem origem pode construir ausentes. Nunca usar para contornar incompatibilidade.
+
+As iniciais de produção antigas das quatro instâncias de treino pertencem às versões
+históricas das entradas. O leitor resolve seus hashes exatos nas pastas versionadas
+`data/instances_historicas/ufes/v20261111_alegre_labs/` (ALG) e
+`data/instances_historicas/ufes/v20261111_lab2_20/` (VIX). Isso permite ler os registros
+originais; não torna essas iniciais compatíveis com as entradas atuais. Novos pilotos
+exigem referências próprias para os hashes declarados em seus protocolos.
 Produção: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`.
 Campanhas ignoradas pelo Git e objetos compartilhados são transferidos à parte.
 Campanhas novas executam no checkout limpo do commit registrado, sem copiar código.
