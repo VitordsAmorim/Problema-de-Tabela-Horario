@@ -2,6 +2,7 @@
 
 import csv
 import json
+import math
 import re
 import subprocess
 import sys
@@ -22,8 +23,12 @@ ARQUIVOS_RODADA = ("irace.Rdata", "elites.csv", "sementes.csv", "versao_irace.tx
 
 def arquivo_parametros(plano: dict) -> Path:
     espaco = plano.get("espaco_parametros", "padrao")
-    if espaco not in {"padrao", "alns_ufes_selecao"}:
+    if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao"}:
         raise ValueError("Espaço de parâmetros desconhecido")
+    if espaco == "alns_ufes_11":
+        if plano["problema"] != "ufes" or plano["metodo"] != "alns":
+            raise ValueError("Espaço de 11 parâmetros pertence somente ao ALNS UFES")
+        return RAIZ / "tuning/irace/comparacao/alns_ufes_11_parameters.txt"
     if espaco == "alns_ufes_selecao":
         if plano["problema"] != "ufes" or plano["metodo"] != "alns":
             raise ValueError("Espaço de seleção pertence somente ao ALNS UFES")
@@ -75,7 +80,25 @@ def valores_configuracao(plano: dict, valores: dict, *, csv_irace: bool = False)
             ativos -= {"selecao_reativa_b", "selecao_reativa_delta"}
     if set(vals) != ativos:
         raise ValueError("Configuração incompleta ou com parâmetro inativo/desconhecido")
-    return {k: tipos[k](v) for k, v in vals.items()}
+    try:
+        convertidos = {k: tipos[k](v) for k, v in vals.items()}
+    except (TypeError, OverflowError) as exc:
+        raise ValueError("Configuração contém valor numérico inválido") from exc
+    if plano.get("espaco_parametros") == "alns_ufes_11":
+        # O target também valida os limites; não confiar somente na amostragem do R.
+        intervalos = {}
+        for linha in texto_parametros(plano).splitlines():
+            m = re.match(r'^\s*(\w+)\s+"[^"]*"\s+[ir]\s+\(([^,]+),\s*([^)]*)\)', linha)
+            if m:
+                intervalos[m[1]] = (float(m[2]), float(m[3]))
+        for nome, valor in convertidos.items():
+            if (isinstance(vals[nome], bool) or not math.isfinite(valor)
+                    or tipos[nome] is int and float(vals[nome]) != valor):
+                raise ValueError(f"Valor inválido para {nome}")
+            minimo, maximo = intervalos[nome]
+            if not minimo <= valor <= maximo:
+                raise ValueError(f"{nome} fora do domínio [{minimo}, {maximo}]")
+    return convertidos
 
 
 def _conferir_rodada(pasta: Path, manifesto_sha256: str, seed: int) -> None:
@@ -216,6 +239,12 @@ def target(argumentos: list[str]) -> None:
     vals = valores_configuracao(p, vals)
     cfg = {"id": identificador, "parametros": {**p["configuracoes"][0]["parametros"], **vals}}
     tarefa = {"id": identificador, "instancia": nome, "seed": seed}
+    if p.get("espaco_parametros") == "alns_ufes_11":
+        indice_rodada = int(rodada.name.removeprefix("r"))
+        if not 1 <= indice_rodada <= len(p["seeds_irace"]):
+            raise ValueError("Índice de rodada fora do plano")
+        tarefa.update(rodada_irace=indice_rodada,
+                      seed_irace=p["seeds_irace"][indice_rodada - 1])
     pedido = {"manifesto_sha256": m["sha256"], "tarefa": tarefa, "configuracao": cfg}
     base = rodada / "avaliacoes" / identificador
     with travar_diretorio(base):

@@ -1,0 +1,392 @@
+{
+  "tipo": "selecao_iniciais_estudo",
+  "versao": 1,
+  "construtivo": "fo_gulosa_cpp",
+  "criterio": "menor FO factível; empate pela menor seed; somente amostra de treino",
+  "estudo": {
+    "ambiente": {
+      "cpu_logicas": 12,
+      "lock_serializacao": "lf_v1",
+      "lock_sha256": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8",
+      "maquina": "Brisingr",
+      "plataforma": "Windows-10-10.0.26200-SP0",
+      "processador": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+      "python": "3.11.9",
+      "pythonhashseed": "0"
+    },
+    "codigo": {
+      "checkout_sha256": "f7a74b6e0bd814a702a3205379fa01b0360f74a8f75cd9d6cf7d2ad4b3e6c04c",
+      "commit": "4621f47d05d79b8a584b03460cfc7e1336d07b4d",
+      "escopo": [
+        "timetable",
+        "scripts",
+        "tuning/irace",
+        "config",
+        "data/instances",
+        "requirements-lock.txt",
+        "pyproject.toml"
+      ],
+      "estado_working_tree": "limpo",
+      "serializacao": "checkout_bytes_v1",
+      "tipo": "revisao_git"
+    },
+    "colunas": [
+      "instancia",
+      "particao",
+      "semente",
+      "referencia",
+      "construtivo",
+      "posicao",
+      "factivel",
+      "nao_alocadas",
+      "fo",
+      "compactacao_curriculo",
+      "estabilidade_horario",
+      "estabilidade_sala",
+      "janelas_professor",
+      "optativas_turno",
+      "sobrecarga_professor",
+      "violacoes_hard",
+      "violacao_alem_rf1",
+      "tempo_construcao_s",
+      "tempo_avaliacao_s",
+      "explosoes_tentadas",
+      "explosoes_sucesso",
+      "registro",
+      "registro_sha256"
+    ],
+    "construtivos": [
+      "guloso_restricao_mrv_lcv",
+      "aleatorio",
+      "fo_gulosa_cpp",
+      "fo_elite"
+    ],
+    "criado_em": "2026-11-15T15:07:37+00:00",
+    "elite": 0.5,
+    "explosao": {
+      "ativada": true,
+      "fator_limite": 0.5,
+      "max_profundidade": null
+    },
+    "instancias": {
+      "ALG_20232": {
+        "arquivo": "data/instances/ufes/ALG_20232.txt",
+        "particao": "treino",
+        "sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b"
+      },
+      "ALG_20241": {
+        "arquivo": "data/instances/ufes/ALG_20241.txt",
+        "particao": "treino",
+        "sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877"
+      },
+      "VIX_20232": {
+        "arquivo": "data/instances/ufes/VIX_20232.txt",
+        "particao": "treino",
+        "sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287"
+      },
+      "VIX_20241": {
+        "arquivo": "data/instances/ufes/VIX_20241.txt",
+        "particao": "treino",
+        "sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1"
+      }
+    },
+    "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+    "ordem": "rotação de CONSTRUTIVOS pelo resto da semente por 4",
+    "perfil_pesos": {
+      "arquivo": "C:\\Users\\Vitor\\.codex\\worktrees\\construtivos-treino-100\\Problema-de-Tabela-Horario\\config\\ufes\\pesos_soft.toml",
+      "conteudo": "# 2026-09-08: pesos aprovados pelo autor para todas as instâncias, inclusive Toy.\n# Fonte única operacional. PESOS/PESOS_SOFT nos TXT/CTT são registros históricos.\n[pesos_soft]\nestabilidade_sala = 5\nestabilidade_horario = 5\njanelas_professor = 50\ncompactacao_curriculo = 100\noptativas_turno = 100\nsobrecarga_professor = 1000\n",
+      "pesos_soft": {
+        "compactacao_curriculo": 100.0,
+        "estabilidade_horario": 5.0,
+        "estabilidade_sala": 5.0,
+        "janelas_professor": 50.0,
+        "optativas_turno": 100.0,
+        "sobrecarga_professor": 1000.0
+      },
+      "sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6"
+    },
+    "protocolo_sha256": "aaf0dc636af4dde6d17a28a3efb7b00b7b4bb1337e07edd96143ff60ccff7f31",
+    "semente_referencia": null,
+    "sementes": [
+      1001,
+      1002,
+      1003,
+      1004,
+      1005,
+      1006,
+      1007,
+      1008,
+      1009,
+      1010,
+      1011,
+      1012,
+      1013,
+      1014,
+      1015,
+      1016,
+      1017,
+      1018,
+      1019,
+      1020,
+      1021,
+      1022,
+      1023,
+      1024,
+      1025,
+      1026,
+      1027,
+      1028,
+      1029,
+      1030,
+      1031,
+      1032,
+      1033,
+      1034,
+      1035,
+      1036,
+      1037,
+      1038,
+      1039,
+      1040,
+      1041,
+      1042,
+      1043,
+      1044,
+      1045,
+      1046,
+      1047,
+      1048,
+      1049,
+      1050,
+      1051,
+      1052,
+      1053,
+      1054,
+      1055,
+      1056,
+      1057,
+      1058,
+      1059,
+      1060,
+      1061,
+      1062,
+      1063,
+      1064,
+      1065,
+      1066,
+      1067,
+      1068,
+      1069,
+      1070,
+      1071,
+      1072,
+      1073,
+      1074,
+      1075,
+      1076,
+      1077,
+      1078,
+      1079,
+      1080,
+      1081,
+      1082,
+      1083,
+      1084,
+      1085,
+      1086,
+      1087,
+      1088,
+      1089,
+      1090,
+      1091,
+      1092,
+      1093,
+      1094,
+      1095,
+      1096,
+      1097,
+      1098,
+      1099,
+      1100
+    ],
+    "tipo": "estudo_construtivos_ufes",
+    "variante_janelas": "periodos_vagos",
+    "versao": 2
+  },
+  "iniciais": {
+    "ALG_20232": {
+      "seed_construcao": 1035,
+      "fo": 1505.0,
+      "arquivo": "ALG_20232/melhor.json",
+      "origem": {
+        "campanha": "construtivos_treino_100_brisingr_20261115",
+        "manifesto_sha256": "d6283b416341532561954a56f27a42f7cff0800b1158cbbc8e855533ce1e0112",
+        "registro": "resultados/ALG_20232/fo_gulosa_cpp_s1035.json",
+        "registro_sha256": "c3496219f75b7c2a81688b938fe111d09078399d817785194dcccd4e7fe3dd87",
+        "codigo": {
+          "checkout_sha256": "f7a74b6e0bd814a702a3205379fa01b0360f74a8f75cd9d6cf7d2ad4b3e6c04c",
+          "commit": "4621f47d05d79b8a584b03460cfc7e1336d07b4d",
+          "escopo": [
+            "timetable",
+            "scripts",
+            "tuning/irace",
+            "config",
+            "data/instances",
+            "requirements-lock.txt",
+            "pyproject.toml"
+          ],
+          "estado_working_tree": "limpo",
+          "serializacao": "checkout_bytes_v1",
+          "tipo": "revisao_git"
+        },
+        "ambiente": {
+          "cpu_logicas": 12,
+          "lock_serializacao": "lf_v1",
+          "lock_sha256": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8",
+          "maquina": "Brisingr",
+          "plataforma": "Windows-10-10.0.26200-SP0",
+          "processador": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+          "python": "3.11.9",
+          "pythonhashseed": "0"
+        },
+        "tempo_construcao_s": 3.2765,
+        "tempo_avaliacao_s": 0.004805
+      },
+      "sementes_empatadas": [
+        1035,
+        1088
+      ]
+    },
+    "ALG_20241": {
+      "seed_construcao": 1086,
+      "fo": 195.0,
+      "arquivo": "ALG_20241/melhor.json",
+      "origem": {
+        "campanha": "construtivos_treino_100_brisingr_20261115",
+        "manifesto_sha256": "d6283b416341532561954a56f27a42f7cff0800b1158cbbc8e855533ce1e0112",
+        "registro": "resultados/ALG_20241/fo_gulosa_cpp_s1086.json",
+        "registro_sha256": "3a8762aa4daeb98465ada1b0fc957f4b2264c5827c78aebb0372375d6c829fa3",
+        "codigo": {
+          "checkout_sha256": "f7a74b6e0bd814a702a3205379fa01b0360f74a8f75cd9d6cf7d2ad4b3e6c04c",
+          "commit": "4621f47d05d79b8a584b03460cfc7e1336d07b4d",
+          "escopo": [
+            "timetable",
+            "scripts",
+            "tuning/irace",
+            "config",
+            "data/instances",
+            "requirements-lock.txt",
+            "pyproject.toml"
+          ],
+          "estado_working_tree": "limpo",
+          "serializacao": "checkout_bytes_v1",
+          "tipo": "revisao_git"
+        },
+        "ambiente": {
+          "cpu_logicas": 12,
+          "lock_serializacao": "lf_v1",
+          "lock_sha256": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8",
+          "maquina": "Brisingr",
+          "plataforma": "Windows-10-10.0.26200-SP0",
+          "processador": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+          "python": "3.11.9",
+          "pythonhashseed": "0"
+        },
+        "tempo_construcao_s": 2.412163,
+        "tempo_avaliacao_s": 0.004918
+      },
+      "sementes_empatadas": [
+        1086
+      ]
+    },
+    "VIX_20232": {
+      "seed_construcao": 1010,
+      "fo": 355.0,
+      "arquivo": "VIX_20232/melhor.json",
+      "origem": {
+        "campanha": "construtivos_treino_100_brisingr_20261115",
+        "manifesto_sha256": "d6283b416341532561954a56f27a42f7cff0800b1158cbbc8e855533ce1e0112",
+        "registro": "resultados/VIX_20232/fo_gulosa_cpp_s1010.json",
+        "registro_sha256": "c6bbbc6c0fa2209a9d0803a9189c1b8d2e17b7a97ed69f9b19b8978e5f101b52",
+        "codigo": {
+          "checkout_sha256": "f7a74b6e0bd814a702a3205379fa01b0360f74a8f75cd9d6cf7d2ad4b3e6c04c",
+          "commit": "4621f47d05d79b8a584b03460cfc7e1336d07b4d",
+          "escopo": [
+            "timetable",
+            "scripts",
+            "tuning/irace",
+            "config",
+            "data/instances",
+            "requirements-lock.txt",
+            "pyproject.toml"
+          ],
+          "estado_working_tree": "limpo",
+          "serializacao": "checkout_bytes_v1",
+          "tipo": "revisao_git"
+        },
+        "ambiente": {
+          "cpu_logicas": 12,
+          "lock_serializacao": "lf_v1",
+          "lock_sha256": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8",
+          "maquina": "Brisingr",
+          "plataforma": "Windows-10-10.0.26200-SP0",
+          "processador": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+          "python": "3.11.9",
+          "pythonhashseed": "0"
+        },
+        "tempo_construcao_s": 3.89448,
+        "tempo_avaliacao_s": 0.006971
+      },
+      "sementes_empatadas": [
+        1010,
+        1041
+      ]
+    },
+    "VIX_20241": {
+      "seed_construcao": 1035,
+      "fo": 155.0,
+      "arquivo": "VIX_20241/melhor.json",
+      "origem": {
+        "campanha": "construtivos_treino_100_brisingr_20261115",
+        "manifesto_sha256": "d6283b416341532561954a56f27a42f7cff0800b1158cbbc8e855533ce1e0112",
+        "registro": "resultados/VIX_20241/fo_gulosa_cpp_s1035.json",
+        "registro_sha256": "7b16f2f6c09c40215a4d00fb04728b3ff926e083ae3dd23bd3da534781de4f65",
+        "codigo": {
+          "checkout_sha256": "f7a74b6e0bd814a702a3205379fa01b0360f74a8f75cd9d6cf7d2ad4b3e6c04c",
+          "commit": "4621f47d05d79b8a584b03460cfc7e1336d07b4d",
+          "escopo": [
+            "timetable",
+            "scripts",
+            "tuning/irace",
+            "config",
+            "data/instances",
+            "requirements-lock.txt",
+            "pyproject.toml"
+          ],
+          "estado_working_tree": "limpo",
+          "serializacao": "checkout_bytes_v1",
+          "tipo": "revisao_git"
+        },
+        "ambiente": {
+          "cpu_logicas": 12,
+          "lock_serializacao": "lf_v1",
+          "lock_sha256": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8",
+          "maquina": "Brisingr",
+          "plataforma": "Windows-10-10.0.26200-SP0",
+          "processador": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+          "python": "3.11.9",
+          "pythonhashseed": "0"
+        },
+        "tempo_construcao_s": 2.654482,
+        "tempo_avaliacao_s": 0.00733
+      },
+      "sementes_empatadas": [
+        1035,
+        1037,
+        1044,
+        1100
+      ]
+    }
+  },
+  "manifesto_iniciais_sha256": "028b36908b56f852234967e1824b5f076ffa76f23be4aa550d2c11e75b10c982"
+}

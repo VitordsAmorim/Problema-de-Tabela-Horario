@@ -1,8 +1,8 @@
 """Configuração imutável do ALNS UFES e adaptação dos registros planos.
 
-Os defaults preservam a antiga chamada direta de alns_search. A execução de produção
-usa de_mapeamento(PARAMETROS_ALNS), cujos valores continuam definidos em config.py.
-Nomes e valores dos TOMLs, do irace e dos registros científicos são preservados.
+Novas configurações usam temperaturas inicial e mínima absolutas. Mapeamentos que
+declaram entradas térmicas antigas preservam a interpretação histórica, permitindo
+reproduzir registros e controles sem expor essas entradas na configuração ativa.
 """
 
 from __future__ import annotations
@@ -61,6 +61,16 @@ class ParametrosSelecao:
 
 @dataclass(frozen=True)
 class ParametrosTemperatura:
+    """Extremos absolutos; a taxa geométrica é derivada do horizonte do protocolo."""
+
+    temperatura_inicial: float = 50.0
+    temperatura_minima: float = 0.05
+
+
+@dataclass(frozen=True)
+class ParametrosTemperaturaLegada:
+    """Leitura explícita de configurações históricas, sem mudar seus cálculos."""
+
     temperatura_inicial: float = 5.0
     temperatura_inicial_modo: str = "fixo"
     fracao_piora_inicial: float = 0.05
@@ -68,6 +78,11 @@ class ParametrosTemperatura:
     temperatura_minima: float = 0.05
     razao_declinio: Optional[float] = None
     resfriamento_modo: str = "geometrico"
+
+
+CAMPOS_TEMPERATURA_LEGADA = frozenset(
+    campo.name for campo in fields(ParametrosTemperaturaLegada)
+) - frozenset(campo.name for campo in fields(ParametrosTemperatura))
 
 
 @dataclass(frozen=True)
@@ -119,7 +134,9 @@ class ParametrosALNS:
     destruicao: ParametrosDestruicao = field(default_factory=ParametrosDestruicao)
     reparo: ParametrosReparo = field(default_factory=ParametrosReparo)
     selecao: ParametrosSelecao = field(default_factory=ParametrosSelecao)
-    temperatura: ParametrosTemperatura = field(default_factory=ParametrosTemperatura)
+    temperatura: ParametrosTemperatura | ParametrosTemperaturaLegada = field(
+        default_factory=ParametrosTemperatura
+    )
     penalidade: ParametrosPenalidade = field(default_factory=ParametrosPenalidade)
     reaquecimento: ParametrosReaquecimento = field(default_factory=ParametrosReaquecimento)
     avaliacao: ParametrosAvaliacao = field(default_factory=ParametrosAvaliacao)
@@ -127,16 +144,30 @@ class ParametrosALNS:
 
     @classmethod
     def nomes(cls) -> frozenset[str]:
+        """Nomes da configuração ativa, sem as cinco entradas térmicas legadas."""
         tipos = get_type_hints(cls)
-        return frozenset(campo.name for grupo in fields(cls) for campo in fields(tipos[grupo.name]))
+        tipos["temperatura"] = ParametrosTemperatura
+        return frozenset(
+            campo.name for grupo in fields(cls) for campo in fields(tipos[grupo.name])
+        )
+
+    @classmethod
+    def nomes_aceitos(cls) -> frozenset[str]:
+        """Nomes ativos e entradas aceitas somente para compatibilidade histórica."""
+        return cls.nomes() | CAMPOS_TEMPERATURA_LEGADA
 
     @classmethod
     def de_mapeamento(cls, valores: Mapping[str, Any]) -> ParametrosALNS:
-        desconhecidos = set(valores) - cls.nomes()
+        desconhecidos = set(valores) - cls.nomes_aceitos()
         if desconhecidos:
             raise ValueError(f"Parâmetros desconhecidos: {sorted(desconhecidos)}")
         grupos = {}
         tipos = get_type_hints(cls)
+        tipos["temperatura"] = (
+            ParametrosTemperaturaLegada
+            if CAMPOS_TEMPERATURA_LEGADA.intersection(valores)
+            else ParametrosTemperatura
+        )
         for grupo in fields(cls):
             tipo = tipos[grupo.name]
             grupos[grupo.name] = tipo(

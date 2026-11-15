@@ -8,7 +8,7 @@ import re
 import tomllib
 from pathlib import Path
 
-from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS_LEGADOS as PARAMETROS_ALNS
 
 
 def instancias_treino(cenario: Path, raiz: Path) -> list[Path]:

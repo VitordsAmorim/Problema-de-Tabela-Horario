@@ -1,6 +1,13 @@
 # Sintonia com irace
 
-Cenário UFES: `alns_reativo_740_4inst`, seleção reativa e dez parâmetros.
+Novo espaço temporal UFES: `comparacao/alns_ufes_11_parameters.txt`, com onze
+parâmetros conjuntos, todos os reais em escala linear. A referência exploratória
+está em `comparacao/alns_ufes_11_referencia.json`; o plano-base para piloto está em
+`config/ufes/alns_irace_11.json`, na raiz do repositório. Use o fluxo
+`timetable.experiments.comparacao.cli` descrito no protocolo, após calibração de B,
+horizonte e orçamento e preparação das iniciais compatíveis.
+
+Cenário de reprodução UFES: `alns_reativo_740_4inst`, seleção reativa e dez parâmetros.
 `parameters.txt`, `default.txt`, `scenario.txt` e `protocolo.toml` são as fontes.
 As quatro congeladas são treino; seis instâncias UFES estão reservadas para teste.
 
@@ -19,5 +26,6 @@ Avisos ficam em `TT_IRACE_EXECDIR` ou no slot de diagnóstico quando fora de cam
 O espaço opcional `comparacao/alns_ufes_selecao_parameters.txt` escolhe uniforme ou
 reativa; δ e B são condicionais da reativa. Ativar com `modelo --espaco-parametros
 alns_ufes_selecao`, somente no ALNS UFES. São 11 declarações, nove ativas na uniforme.
-Não altera o cenário vigente nem substitui a ablação. No CSV de elites, `NA` representa
+Não altera a reprodução de dez parâmetros nem a sintonia conjunta `alns_ufes_11`,
+e não substitui a ablação. No CSV de elites, `NA` representa
 somente parâmetros inativos. Qualquer redução do treino exige amostra e justificativa no plano.

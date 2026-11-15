@@ -125,6 +125,19 @@ def test_target_real_cache_e_recusa_teste(
     assert len(saida) == 2 and float(saida[0]) >= 0 and float(saida[1]) > 0
     recibo = rodada / "avaliacoes/c1_i1_s9/conclusao.json"
     antes = recibo.read_bytes()
+    if problema == "ufes" and metodo == "alns":
+        import json
+
+        from timetable.experiments.registros import ler_registro
+
+        meta = json.loads(antes)
+        registro = ler_registro(recibo.parent / meta["registro"])
+        assert registro["protocolo"]["seed_irace"] == 123
+        assert registro["protocolo"]["rodada_irace"] == 1
+        assert registro["seed_alns"] == 9
+        assert "codigo" in registro["configuracao"]
+        assert "trajetoria" in registro["alns"]
+        assert "tempos_operadores" in registro["alns"]
     sintonia.target(argumentos)
     assert recibo.read_bytes() == antes
     assert capsys.readouterr().out.strip().splitlines() == saida
@@ -178,7 +191,8 @@ def test_funcao_target_r_chama_python_real(repositorio, tmp_path, monkeypatch, p
         pytest.skip("Exige Rscript com irace 4.4.3")
     monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(repositorio))
     monkeypatch.setenv("PYTHONHASHSEED", "0")
-    p = modelo(problema, metodo)
+    p = modelo(problema, metodo, espaco_parametros=(
+        "alns_ufes_selecao" if problema == "ufes" else "padrao"))
     p.update(
         nome="ponte_r_python",
         etapa="sintonia",
@@ -252,8 +266,10 @@ stopifnot(identical(a,b), is.finite(a$cost), a$time > 0)
     assert proc.returncode == 0, proc.stdout + proc.stderr + logs
 
 
-@pytest.mark.parametrize("problema", ["ufes", "itc2007_cbctt"])
-def test_piloto_prepara_iniciais_e_mede_dois_metodos(repositorio, monkeypatch, problema):
+@pytest.mark.parametrize("problema,metodos", [
+    ("ufes", ["alns", "brkga"]), ("itc2007_cbctt", ["alns", "brkga"]), ("ufes", ["alns"]),
+])
+def test_piloto_prepara_iniciais_e_mede_metodos(repositorio, monkeypatch, problema, metodos):
     import json
 
     from timetable.experiments.comparacao import piloto
@@ -269,7 +285,7 @@ def test_piloto_prepara_iniciais_e_mede_dois_metodos(repositorio, monkeypatch, p
     )
     # Integração dos métodos: a construção real da Toy pode consumir mais de 2 s.
     # O orçamento precisa permitir busca; este teste não mede desempenho.
-    p = piloto.plano_piloto(problema, 10, [101])
+    p = piloto.plano_piloto(problema, 10, [101], metodos=metodos)
     if problema == "ufes":
         p["instancias"] = ["toy_UFES"]
         p["entradas"] = {"toy_UFES": {"arquivo": "data/instances/ufes/toy_UFES.ctt"}}
@@ -285,17 +301,37 @@ def test_piloto_prepara_iniciais_e_mede_dois_metodos(repositorio, monkeypatch, p
     saida = repositorio / ".tmp/testes" / problema / "alns/desempenho/em_execucao"
     saida.mkdir(parents=True)
     resultado = piloto.executar_piloto(p, saida)
-    assert {r["metodo"] for r in resultado["medicoes"]} == {"alns", "brkga"}
+    assert {r["metodo"] for r in resultado["medicoes"]} == set(metodos)
     assert resultado["tipo"] == "diagnostico_descartavel"
-    assert len(resultado["medicoes"]) == 2
-    assert not (saida / "_auxiliares").exists()
-    assert sorted(f.name for f in saida.iterdir()) == ["resumo.json"]
+    assert len(resultado["medicoes"]) == len(metodos)
+    if problema == "ufes" and metodos == ["alns"]:
+        from timetable.experiments.comparacao.protocolo import identidade
+        from timetable.experiments.registros import ler_registro
+
+        assert (saida / "_auxiliares").is_dir()
+        # O gerenciador publica o slot por renomeação; os identificadores relativos sobrevivem.
+        publicada = saida.with_name("atual")
+        saida.rename(publicada)
+        saida = publicada
+        for medicao in resultado["medicoes"]:
+            salvo = ler_registro(saida / resultado["artefatos_base"] / medicao["registro"])
+            assert identidade(salvo) == medicao["registro_sha256"]
+            assert salvo["depois"]["avaliacao"]["objetivo"] == medicao["fo_encerramento"]
+            if medicao["metodo"] == "alns":
+                assert "trajetoria" in salvo["alns"]
+                assert salvo["orcamento"]["cronograma_efetivo"] == medicao["cronograma_efetivo"]
+        for inicial in resultado["iniciais"].values():
+            assert (saida / inicial["arquivo"]).is_file()
+    else:
+        assert not (saida / "_auxiliares").exists()
+        assert sorted(f.name for f in saida.iterdir()) == ["resumo.json"]
     assert json.loads((saida / "resumo.json").read_bytes())["medicoes"] == resultado["medicoes"]
     alns = next(r for r in resultado["medicoes"] if r["metodo"] == "alns")
-    brkga = next(r for r in resultado["medicoes"] if r["metodo"] == "brkga")
     assert alns["construcao_creditada_s"] > 0
-    assert brkga["construcao_creditada_s"] == 0
-    assert brkga["desempenho_brkga"]["fases"]["avaliacao"]["n"] > 0
+    if "brkga" in metodos:
+        brkga = next(r for r in resultado["medicoes"] if r["metodo"] == "brkga")
+        assert brkga["construcao_creditada_s"] == 0
+        assert brkga["desempenho_brkga"]["fases"]["avaliacao"]["n"] > 0
     assert all(r["tempo_real_s"] > 0 and r["passos"] is not None for r in resultado["medicoes"])
 
 

@@ -131,7 +131,7 @@ def worker(nome: str, seed: int, instancia: str, iters: int, config_file: str) -
     os.chdir(_RAIZ)
 
     from timetable.problems.ufes.contexto import montar_contexto
-    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS_LEGADOS as PARAMETROS_ALNS
     from timetable.solver.base import SOLVERS
 
     configs = json.loads(Path(config_file).read_text(encoding="utf-8"))

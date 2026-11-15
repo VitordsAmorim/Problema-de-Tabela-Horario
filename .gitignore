@@ -89,6 +89,8 @@ outputs/ufes/referencia_ufes/**/*.xlsx
 outputs/ufes/solucoes_construtivas/*
 !outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/
 !outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/**
+!outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/
+!outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/**
 !outputs/acervo/
 outputs/acervo/*
 !outputs/acervo/indice.json

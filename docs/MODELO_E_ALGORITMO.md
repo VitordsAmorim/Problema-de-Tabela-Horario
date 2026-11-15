@@ -110,8 +110,25 @@ Pode explorar candidatas parciais com pontuação $F(s)=FO(s)+\lambda\,u(s)$, em
 
 O pedido de destruição é $k=\min\{|s|,\max(m,\operatorname{round}(f|s|))\}$. A remoção
 efetiva depende do operador e das fixações. Após o reparo, uma piora $\Delta$ de pontuação
-é aceita com probabilidade $e^{-\Delta/T}$. O resfriamento é geométrico; na sintonia,
-temperatura mínima e taxa derivam de $\rho$ e do orçamento ([espaço de busca](espaco_de_busca.md)).
+é aceita com probabilidade $e^{-\Delta/T}$. As entradas térmicas da configuração UFES
+são `temperatura_inicial` ($T_0$) e `temperatura_minima` ($T_{min}$), absolutas e
+finitas, com $0<T_{min}<T_0$. Os valores-base 50 e 0,05 são referências exploratórias,
+não resultados de sintonia. O resfriamento é geométrico por iteração:
+
+$$\gamma=\left(\frac{T_{min}}{T_0}\right)^{1/H},\qquad
+T\leftarrow\max(T_{min},\gamma T).$$
+
+O horizonte inteiro positivo $H$ é `iters`, fixado pelo protocolo após o piloto e
+fora do espaço de sintonia. No regime por tempo, a busca pode ultrapassar esse
+horizonte e continuar no piso. A curva não depende da FO inicial nem do relógio.
+O [espaço de busca](espaco_de_busca.md) reúne os 11 parâmetros sintonizados juntos;
+os reais usam exploração linear.
+
+`temperatura_inicial_modo`, `fracao_piora_inicial`, `razao_declinio`,
+`taxa_resfriamento` e `resfriamento_modo` são aceitos somente pela representação
+térmica legada, para executar configurações explícitas e controles preservados.
+Não integram a configuração ativa de temperaturas absolutas; o novo cenário recusa
+essas entradas. O ITC mantém sua parametrização independente.
 
 Portfólio ativo, 16 destrutivos:
 
@@ -126,9 +143,10 @@ Portfólio ativo, 16 destrutivos:
 | `worst_turno_destroy`, `janelas_professor_destroy` | Turnos e períodos vagos |
 | `sobrecarga_professor_destroy`, `optativas_turno_destroy` | Componentes docentes e optativas |
 
-`worst_destroy` usa `worst_sample_size=12` e remove no máximo 12 aulas. O catálogo exato
-está em `solver/alns/ufes/destrutivos.py`; operadores definidos fora da lista ativa não
-entram no experimento.
+`worst_destroy` usa `worst_sample_size=12` como valor-base. A amostra é sintonizada
+entre 12 e 48, com confirmação prévia no piloto, e limita as remoções a `min(k, amostra)`.
+O catálogo exato está em `solver/alns/ufes/destrutivos.py`; operadores definidos fora
+da lista ativa não entram no experimento.
 
 E 11 reparos:
 
@@ -148,9 +166,12 @@ recebem `p_max_noise`, estimativa operacional e não limite superior provado da 
 Reaquecimento, penalidade adaptativa e destruição decrescente estão desligados.
 Swap e relocate isolados não fazem parte do laço.
 
-Custo devolvido ao irace (`tuning/irace/target_runner.py`, `_custo`): $FO_{best}+10^6\cdot u$
-se a solução final é hard-factível e $10^{12}$ caso contrário. Na prática é lexicográfico,
-e é distinto da penalidade interna $\lambda$ que o irace sintoniza.
+No executor temporal (`timetable/experiments/comparacao/adaptadores.py`, `custo_irace`),
+o irace recebe a melhor FO factível registrada dentro do orçamento total; sem incumbente
+factível no prazo, recebe $10^{12}$. Uma melhoria obtida após o prazo não entra nesse custo.
+O target histórico (`tuning/irace/target_runner.py`, `_custo`) mantém
+$FO_{best}+10^6\cdot u$ quando `avaliacao.hard_ok` é verdadeiro, ou $10^{12}$ caso contrário.
+Esses custos externos são distintos da penalidade interna $\lambda$ sintonizada pelo irace.
 
 ## Seleção reativa
 
@@ -175,6 +196,8 @@ força recálculo.
 O avaliador incremental é confrontado com a avaliação completa nos testes. O registro final
 conserva componentes, histórico da melhor FO, mudanças e orçamento cumprido. Ctrl+C preserva
 a incumbente como interrompida (código 130), sem salvar o estado do RNG para retomada exata.
+`cronograma_efetivo` identifica a parametrização absoluta e conserva $T_0$, $T_{min}$,
+$\gamma$ e o horizonte em iterações, permitindo reconstruir a curva efetivamente usada.
 A CLI UFES e os novos lotes de 20 sementes encerram automaticamente somente por tempo,
 com padrão de 180 segundos por execução. Não param por ausência de melhoria nem por
 número de iterações. O horizonte térmico e Tmin controlam somente o resfriamento.

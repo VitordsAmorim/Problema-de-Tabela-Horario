@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Gera uma ficha corrente de parâmetros a partir do cenário e do solver."""
+"""Mantém a ficha de reprodução a 740 e preserva a revisão do espaço temporal."""
 
 from __future__ import annotations
 
@@ -15,12 +15,14 @@ from typing import Dict, List, Optional, Tuple
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 
-from openpyxl import Workbook  # noqa: E402
+from openpyxl import Workbook, load_workbook  # noqa: E402
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side  # noqa: E402
 from openpyxl.utils import get_column_letter  # noqa: E402
 
 from timetable.solver.alns.ufes.algoritmo import alns_search  # noqa: E402
-from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
+from timetable.solver.alns.ufes.config import (  # noqa: E402
+    PARAMETROS_ALNS_LEGADOS as PARAMETROS_ALNS,
+)
 from timetable.solver.alns.ufes.parametros import ParametrosALNS  # noqa: E402
 
 CENARIO = RAIZ / "tuning" / "irace" / "scenarios" / "alns_reativo_740_4inst"
@@ -34,7 +36,7 @@ P_SCENARIO = CENARIO / "scenario.txt"
 
 _RE_PARAM = re.compile(
     r"^(?P<nome>[A-Za-z_][A-Za-z0-9_]*)\s+"
-    r'"(?P<switch>[^"]+)"\s+'
+    r'"(?P<switch>[^"]*)"\s+'
     r"(?P<tipo>[a-z](?:,\s*log)?)\s+"
     r"\((?P<dom>[^)]*)\)\s*"
     r"(?:\|\s*(?P<cond>.+))?$"
@@ -230,7 +232,6 @@ FIXOS_ATIVOS = [
         "repair_ops_ativos",
         "temperatura_inicial_modo",
         "resfriamento_modo",
-        "checar_regras_de_dominio",
         "worst_sample_size",
         "destroy_beta",
         "minimo_destroy",
@@ -272,6 +273,7 @@ INERTES = [
         "repair_p_max_noise",
         "debug",
         "debug_intervalo",
+        "checar_regras_de_dominio",
     ]
 ]
 
@@ -408,9 +410,9 @@ def aba_ficha(wb, params, defaults, digits, forbidden, data_str):
     ncols = 13
     r = titulo(
         ws,
-        f"Espaco de busca do irace: {len(params)} parametros do ALNS proposto",
+        f"Reprodução a 740 iterações: {len(params)} parâmetros do ALNS",
         f"Cenario {CENARIO.name}, ficha de {data_str}. Dominios e tipos: parameters.txt. "
-        f"Defaults: timetable/solver/alns/ufes/config.py (PARAMETROS_ALNS). Candidata inicial: default.txt. "
+        f"Defaults legados: config.py (PARAMETROS_ALNS_LEGADOS). Referência: default.txt. "
         f"Gerado por scripts/analises/gerar_planilha_parametros.py, que le os tres arquivos.",
         ncols,
     )
@@ -527,19 +529,19 @@ def aba_contagem(wb, cls, sintonizados):
     }
     r = titulo(
         ws,
-        f"Contagem final: {len(PARAMETROS_ALNS)} parametros em PARAMETROS_ALNS",
+        f"Reprodução: {len(PARAMETROS_ALNS)} parâmetros em PARAMETROS_ALNS_LEGADOS",
         "Conferida por trava automatica no script gerador: a classificacao precisa cobrir "
         "todas as chaves do dicionario, exatamente uma vez, ou a planilha nao e gerada.",
         ncols,
     )
     cabecalho(ws, r, ["Categoria", "Quantos", "Efeito na busca"])
     linhas = [[k, contagens.get(k, 0), efeito[k]] for k in ordem]
-    linhas.append(["TOTAL em PARAMETROS_ALNS", sum(contagens.values()), ""])
+    linhas.append(["TOTAL em PARAMETROS_ALNS_LEGADOS", sum(contagens.values()), ""])
     linhas.append(
         [
             "So na assinatura de alns_search",
             len(SO_ASSINATURA),
-            "Observabilidade: progresso e operator_metrics",
+            "Parada: criterio_parada; observabilidade: progresso e operator_metrics",
         ]
     )
     fim = corpo(ws, r + 1, linhas, [40, 12, 60])
@@ -618,8 +620,8 @@ def main() -> int:
     conferir_cobertura(cls)
 
     # A configuração tipada deve preservar todos os nomes dos registros planos.
-    if ParametrosALNS.nomes() != set(PARAMETROS_ALNS):
-        raise SystemExit("TRAVA DE COERENCIA: ParametrosALNS diverge de PARAMETROS_ALNS.")
+    if ParametrosALNS.nomes_aceitos() != set(PARAMETROS_ALNS):
+        raise SystemExit("TRAVA DE COERENCIA: campos de reprodução histórica divergentes.")
     # Instrumentação é separada dos parâmetros científicos na assinatura.
     sig = inspect.signature(alns_search)
     so_sig = [
@@ -674,6 +676,17 @@ def main() -> int:
         commit = "(nao foi possivel ler o git)"
 
     wb = Workbook()
+    if saida.exists():
+        existente = load_workbook(saida)
+        if "Revisão dos 51" in existente.sheetnames:
+            wb = existente
+            for nome in ("Ficha tecnica", "O que cada um faz", "Contagem", "Protocolo"):
+                if nome in wb.sheetnames:
+                    wb.remove(wb[nome])
+            # A ficha usa a aba ativa; a revisão do autor permanece intocada.
+            wb.active = wb.create_sheet()
+        else:
+            existente.close()
     aba_ficha(wb, params, defaults, int(digits), forbidden, data_str)
     aba_descricoes(wb, data_str)
     aba_contagem(wb, cls, nomes_espaco)
@@ -682,7 +695,7 @@ def main() -> int:
     ws.append(["Orçamento", "740 iterações; teto de segurança 2400 s"])
     ws.append(["Piloto", "12 configurações (referência + 11 sorteadas), 5 sementes, 4 instâncias"])
     ws.append(["Base", "Iniciais salvas; Python 3.11.9; PYTHONHASHSEED=0; periodos_vagos"])
-    ws.append(["Referência", "rho=0,0476; distinta do padrão de produção beta=0,97/Tmin=0,05"])
+    ws.append(["Referência", "rho=0,0476 a 740; distinta da nova parametrização T0/Tmin absolutos"])
     ws.append(["Justificativas", "docs/espaco_de_busca.md"])
     ws.append(["irace", opcoes])
     ws.append(["Código", commit])
@@ -693,12 +706,17 @@ def main() -> int:
         for cell in row:
             cell.alignment = Alignment(wrap_text=True, vertical="top")
 
+    if "Revisão dos 51" in wb.sheetnames:
+        revisao = wb["Revisão dos 51"]
+        wb.move_sheet(revisao, offset=-wb.index(revisao))
+        wb.active = revisao
+
     saida.parent.mkdir(parents=True, exist_ok=True)
     wb.save(saida)
     print(f"OK  {saida}")
     _remover_fichas_anteriores(saida)
     print(f"    espaco de busca: {len(params)} parametros -> {', '.join(nomes_espaco)}")
-    print(f"    PARAMETROS_ALNS: {len(PARAMETROS_ALNS)} chaves, todas classificadas")
+    print(f"    PARAMETROS_ALNS_LEGADOS: {len(PARAMETROS_ALNS)} chaves classificadas")
     print(f"    so na assinatura: {', '.join(sorted(so_sig))}")
     return 0
 

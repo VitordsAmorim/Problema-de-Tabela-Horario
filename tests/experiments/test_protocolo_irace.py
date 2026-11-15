@@ -127,7 +127,10 @@ def test_tres_rodadas_e_orcamento_coerentes_com_plano(monkeypatch):
     assert capturado["iters"] == 740
     producao = tomllib.loads((ROOT / "config/ufes/experimento.toml").read_text(
         encoding="utf-8"))["parametros"]["alns"]
-    assert producao["iters"] == 740 and producao["max_iters_sem_melhoria"] == 741
+    # O perfil atual é temporal; o cenário histórico acima continua a 740 passos.
+    assert producao["iters"] == 740  # Horizonte térmico, não limite da busca temporal.
+    assert producao["tempo_max_s"] == 180
+    assert producao.get("max_iters_sem_melhoria") is None
 
 
 @pytest.mark.parametrize("cenario,iters,teto_b", [

@@ -11,8 +11,9 @@ Nesta máquina não há launcher `py`; Python vem da Microsoft Store.
 ```powershell
 $py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\python.exe"
 & $py311 --version
-# Criar somente se a .venv não existir:
-& $py311 -m venv .venv
+if (-not (Test-Path -LiteralPath '.venv')) {
+    & $py311 -m venv .venv
+}
 .\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
 .\.venv\Scripts\python.exe -m pip install --no-deps -e .
 .\.venv\Scripts\python.exe -m pip check
@@ -21,6 +22,15 @@ $py311 = "$env:LOCALAPPDATA\Microsoft\WindowsApps\PythonSoftwareFoundation.Pytho
 Não substituir uma `.venv` em uso nem copiá-la entre máquinas.
 Extensão MILP opcional: [BRKGA e MILP](BRKGA_E_CPLEX.md#cplex-ufes).
 Reprodução exige versões e revisão registradas na campanha.
+
+Conferir Python 3.11.9, `pip check` e versões do lock no ambiente que executará o piloto;
+a conferência de outro checkout não certifica esse ambiente. O executável da
+Microsoft Store pode ser bloqueado dentro do sandbox do agente, produzindo
+`Unable to create process` mesmo com o ambiente válido. Nesse caso, executar a
+mesma `.venv` fora do sandbox, em PowerShell normal ou pela execução autorizada do
+agente. Não recriar o ambiente nem trocar a versão do Python para contornar essa
+restrição. Conferir `python.exe --version` e `python.exe -m pip check` usando sempre
+o caminho `.venv/Scripts/python.exe` antes dos pilotos.
 
 Na VIXNBK235659, instalar a extensão antes das campanhas:
 
@@ -66,7 +76,10 @@ as iniciais existentes. Caminhos personalizados: `-PythonExe`, `-RscriptExe`.
 ```
 
 `False` sem origem pode construir ausentes. Nunca usar para contornar incompatibilidade.
-Produção: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`.
+Conjunto histórico preservado:
+`outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`.
+Ele não corresponde às entradas reais UFES atuais. Novas campanhas precisam de
+construção explícita e medida na máquina de execução, conforme o protocolo do estudo.
 Campanhas ignoradas pelo Git e objetos compartilhados são transferidos à parte.
 Campanhas novas executam no checkout limpo do commit registrado, sem copiar código.
 Para retomar revisão antiga, preparar seu checkout antes e apontar
@@ -92,6 +105,11 @@ os outros fluxos. `--metodo cplex` equivale a MILP com CPLEX.
 O perfil padrão encerra somente por tempo, após 180 s de busca por instância.
 Não há limite de iterações nem parada por falta de melhoria. `--iters` ajusta apenas
 o horizonte de resfriamento nesse modo; atingir esse horizonte ou Tmin não encerra a busca.
+As entradas térmicas ativas são temperatura inicial e mínima absolutas, com referências
+exploratórias 50 e 0,05. A taxa geométrica é calculada a partir desses extremos e de
+`iters`, e aplicada após cada iteração. Os cinco campos térmicos legados são aceitos
+somente para compatibilidade de configurações explícitas, conforme o
+[guia do algoritmo](MODELO_E_ALGORITMO.md#dinâmica-da-busca); não entram no cenário dos 11.
 O limite temporal é cooperativo, com possível ultrapassagem por operações em andamento.
 Controles explícitos podem usar `--criterio-parada iteracoes --iters 740`;
 esse modo não é o padrão da CLI. A sintonia conserva seu protocolo próprio.

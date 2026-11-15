@@ -23,7 +23,10 @@ O caminho é estável; estado e finalidade ficam nos metadados.
 Comparação temporal acrescenta somente a ordem pareada e o comprovante de construção
 (máquina, ambiente, revisão, custo e hashes). A ablação compartilha iniciais e usa dois
 controles na mesma matriz; não guarda cópias do projeto.
-Pilotos de calibração guardam um JSON de medições agregadas. A sensibilidade UFES
+Pilotos de calibração guardam um JSON de medições agregadas. O piloto isolado ALNS UFES
+dos onze parâmetros conserva também a coleção de registros e as iniciais em `_auxiliares/`.
+Preservar a pasta inteira antes de reutilizar o slot quando fundamentar uma decisão.
+A sensibilidade UFES
 guarda catálogo, estado e um resumo com parâmetros comuns, controles, diferenças
 pareadas, componentes, candidatas parciais e melhorias; dispensa grades e trajetória integral.
 
@@ -49,7 +52,10 @@ no [guia de experimentos](../docs/EXPERIMENTOS.md#estudo-dos-construtivos-ufes).
 
 ## Iniciais
 
-UFES: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`,
+O próximo irace UFES usa `ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/`,
+versionado: quatro grades de `fo_gulosa_cpp`, menor FO factível e menor seed no empate,
+com manifesto e procedência. Caminhos, hashes e seeds estão no plano dos onze parâmetros.
+UFES histórico: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`,
 versionado, semente 42. Iniciais novas são objetos compartilhados por SHA-256, sem cópia
 por campanha. ITC usa `outputs/itc/solucoes_construtivas/compartilhadas/objetos/` e índice.
 O carregador confere entrada, modelo, pesos, semente e factibilidade; não reconstrói nem

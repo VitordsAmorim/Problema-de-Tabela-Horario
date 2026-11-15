@@ -16,13 +16,8 @@ PARAMETROS_ALNS = {
     "iters": 1500,
     "fracao_destroy": 0.18,
     "minimo_destroy": 3,
-    "temperatura_inicial_modo": "auto",
-    "temperatura_inicial": 5.0,
-    "fracao_piora_inicial": 0.05,
-    "taxa_resfriamento": 0.97,
+    "temperatura_inicial": 50.0,
     "temperatura_minima": 0.05,
-    "razao_declinio": None,
-    "resfriamento_modo": "geometrico",
     "penalidade_nao_alocada": 1000.0,
     "reaction_factor": 0.20,
     "tamanho_segmento": 100,
@@ -58,4 +53,17 @@ PARAMETROS_ALNS = {
     "repair_noise_prioridade": 6,
     "destroy_kappa": 5.0,
     "destroy_beta": 1.0,
+}
+
+# Base explícita para ler cenários e controles anteriores aos extremos absolutos.
+# Não deve ser usada para preencher o novo cenário de sintonia.
+PARAMETROS_ALNS_LEGADOS = {
+    **PARAMETROS_ALNS,
+    "temperatura_inicial_modo": "auto",
+    "temperatura_inicial": 5.0,
+    "fracao_piora_inicial": 0.05,
+    "taxa_resfriamento": 0.97,
+    "temperatura_minima": 0.05,
+    "razao_declinio": None,
+    "resfriamento_modo": "geometrico",
 }

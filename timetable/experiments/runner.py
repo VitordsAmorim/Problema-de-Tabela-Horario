@@ -23,7 +23,8 @@ from timetable.experiments.catalogo import caminho_output
 from timetable.experiments.construcao import caminho_inicial, preparar_construtivos
 from timetable.experiments.registros import registro_existe, salvar_registro
 from timetable.problems.ufes.contexto import montar_contexto
-from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+from timetable.solver.alns.ufes.config import PARAMETROS_ALNS, PARAMETROS_ALNS_LEGADOS
+from timetable.solver.alns.ufes.parametros import CAMPOS_TEMPERATURA_LEGADA
 from timetable.solver.base import SOLVERS
 from timetable.solver.construtivos.ufes.config import PARAMETROS_EXPLOSAO
 from timetable.utils.config_snapshot import criar_config_snapshot
@@ -48,6 +49,8 @@ class ExperimentConfig:
     perfil_armazenamento: PerfilArmazenamento = "compacto"
     tempo_total_s: float | None = None
     criterio_parada: str = "iteracoes"
+    codigo: dict[str, Any] | None = None
+    protocolo: dict[str, Any] | None = None
 
 
 def run_instance(
@@ -112,7 +115,10 @@ def run_instance(
         manifesto_obrigatorio=config.manifesto_iniciais_obrigatorio,
     )
     antes = estado_solucao(sol, ctx)
-    params = copy.deepcopy(PARAMETROS_ALNS)
+    base = (PARAMETROS_ALNS_LEGADOS
+            if CAMPOS_TEMPERATURA_LEGADA.intersection(config.parametros_alns)
+            else PARAMETROS_ALNS)
+    params = copy.deepcopy(base)
     params.update(config.parametros_alns)
     if params["selecao_operador"] not in {"selecao_reativa", "uniforme"}:
         raise ValueError("Seleção UFES deve ser reativa ou uniforme.")
@@ -156,9 +162,14 @@ def run_instance(
         file=sys.stderr,
         flush=True,
     )
+    metricas_operadores = None
+    if config.perfil_armazenamento == "diagnostico":
+        from timetable.utils.operator_metrics import OperatorMetricsCollector
+
+        metricas_operadores = OperatorMetricsCollector()
     resultado = SOLVERS["alns_proposto"](
         sol, ctx, params=params, rng=random.Random(seed_utilizada), progresso=progresso,
-        criterio_parada=config.criterio_parada
+        criterio_parada=config.criterio_parada, operator_metrics=metricas_operadores,
     )
     tempo_alns = time.perf_counter() - t_alns
     depois = estado_solucao(sol, ctx)
@@ -177,8 +188,11 @@ def run_instance(
         cli_constants={"etapa": "alns", "variante_janelas": "periodos_vagos"},
         solver_params=params,
         pesos_soft=ctx.pesos_soft,
-        extra={"perfil_pesos": ctx.perfil_pesos},
+        extra={"perfil_pesos": ctx.perfil_pesos,
+               "perfil_armazenamento": config.perfil_armazenamento},
     )
+    if config.codigo is not None:
+        snapshot["codigo"] = copy.deepcopy(config.codigo)
     bruto = resultado.resultado_bruto
     payload: RegistroALNS = {
         "versao": VERSAO_FORMATO,
@@ -238,6 +252,14 @@ def run_instance(
         payload["orcamento"]["motivo_parada"] = "interrupcao" if bruto.interrompido else "tempo"
         payload["orcamento"]["orcamento_completo"] = not bruto.interrompido
         payload["orcamento"]["horizonte_resfriamento_iteracoes"] = params["iters"]
+    if config.protocolo is not None:
+        payload["protocolo"] = copy.deepcopy(config.protocolo)
+    if metricas_operadores is not None:
+        campos_tempo = ("nome_operador", "variante", "tentados", "tempo_total_s", "tempo_medio_ms")
+        payload["alns"]["tempos_operadores"] = [
+            {campo: linha[campo] for campo in campos_tempo}
+            for linha in metricas_operadores.linhas_operadores_resumo()
+        ]
     if conta is not None:
         payload["contabilidade"] = conta
         payload["tempos_s"]["total_contabilizado"] = (

@@ -34,6 +34,7 @@ def preparar_iniciais(plano: dict, pasta: Path, saida: Path) -> dict:
     prova = pasta / "medicao_construcao.json"
     gravar(prova, {
         "codigo": codigo, "ambiente": ambiente(), "entradas_sha256": fontes,
+        "operacao": "reuso_iniciais_selecionadas" if plano.get("iniciais_fixas") else "construcao",
         "iniciais_sha256": fontes_iniciais, "custos_s": custos,
         "seeds_construcao": {n: entradas[n]["seed_construcao"] for n in plano["instancias"]},
     })

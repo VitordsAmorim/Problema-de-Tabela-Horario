@@ -13,6 +13,148 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 15/11/2026: Autorizar revisão científica e piloto ALNS na Brisingr
+
+O autor autoriza registrar a revisão dos onze parâmetros e executar o piloto local
+na Brisingr com as quatro iniciais selecionadas. O checkout preparado conserva os
+trabalhos independentes do desenvolvimento. A medição começa com 180 s, duas sementes
+pareadas e configurações de referência, leve e ampla, em execução sequencial.
+Orçamento, B e horizonte dependem da medição e da repetição da referência calibrada.
+Os registros completos devem ser preservados fora do slot substituível; a calibração
+vale para a Brisingr. Esta autorização não inicia o racing do próximo irace.
+
+Validação do checkout preparado: 143 testes direcionados passaram, além das 23
+declarações documentais e `pip check`. A Toy congelada reproduziu FO 40→35,
+factibilidade, componentes, 11 aulas alteradas e as 740 iterações. Nenhum byte do
+modelo protegido, das instâncias ou dos pesos foi modificado. O ambiente registra
+21 distribuições adicionais ao lock, preservadas no snapshot; as dependências do
+lock e o Python 3.11.9 permanecem iguais aos do estudo das iniciais.
+
+## 15/11/2026: Fixar as iniciais do próximo irace UFES pelo estudo construtivo
+
+O autor escolhe `fo_gulosa_cpp`, menor FO factível e menor semente no empate, a partir
+do estudo completo `construtivos_treino_100_brisingr_20261115` (revisão
+`4621f47d05d79b8a584b03460cfc7e1336d07b4d`). As iniciais são ALG_20232/1035/1505,
+ALG_20241/1086/195, VIX_20232/1010/355 e VIX_20241/1035/155 (instância/seed/FO).
+As grades são promovidas dos registros salvos após reavaliação canônica, sem nova busca.
+
+O plano dos onze parâmetros e os pilotos reutilizam esse conjunto e conservam a escolha
+ao gerar o planejamento calibrado. O tempo creditado vem da construção escolhida e sua
+avaliação, na Brisingr; outra máquina exige medição explícita. Os hashes, a revisão e
+o ambiente de origem ficam registrados. A coleção completa do estudo e as iniciais
+históricas/Toy são preservadas para auditoria e reprodução; somente quatro iniciais são
+ativas no novo plano. O racing continua dependente dos pilotos e da revisão commitada.
+
+## 15/11/2026: Implementação térmica absoluta e preparação do espaço conjunto
+
+O ALNS UFES passa a receber somente temperatura inicial e mínima na configuração
+ativa. Deriva a taxa geométrica de `(Tmin/T0)^(1/H)`, com horizonte inteiro do protocolo,
+resfriamento por iteração e piso após H. Os 46 campos ativos não incluem os cinco
+campos térmicos retirados. A representação legada explícita preserva os 51 nomes e
+os cálculos dos controles, sem alterar ITC nem as fixtures científicas.
+
+O novo espaço `alns_ufes_11` explora conjuntamente os onze domínios aprovados, todos
+os reais lineares. A referência 50/0,05 é exploratória. O plano-base de 180 s e H=740
+é preparatório, com iniciais pendentes; a calibração temporal continua obrigatória.
+O perfil de piloto `faixas` contém 21 configurações com um fator variando por vez,
+incluindo os pontos de amostra, ruído e bordas combinados. Ele não gera H/B nem
+amplia os domínios automaticamente. O perfil de vazão calibra esses fatores.
+
+As avaliações do novo cenário conservam trajetória, tempos de operadores, parâmetros
+nominais/efetivos, FO por componente, factibilidade, faltantes, orçamento, sementes
+distintas e identificação do código. O piloto ALNS isolado mantém seus registros e
+iniciais; a prova de calibração confere também espaço, temperaturas e hashes dos
+arquivos de referência/domínios. Registros e iniciais devem acompanhar o resumo ao
+preservar evidência fora do slot descartável.
+
+A `.venv` existente funciona com Python 3.11.9 fora da restrição do sandbox à Store.
+`pip check` passou e todas as versões do lock coincidem. Não foi necessário recriar
+o ambiente; o snapshot registra 21 distribuições adicionais, a conferir antes da
+campanha. R 4.6.1 e irace 4.4.3 foram confirmados.
+
+Validação: 852 testes rápidos passaram; quatro falhas preexistentes continuam
+expondo a divergência entre as instâncias reais atuais e suas iniciais de setembro.
+Os testes térmicos e controles congelados passaram, inclusive trajetória e RNG;
+o fluxo do acervo reproduziu exatamente FO 40→35, componentes e 11 aulas alteradas.
+A nova configuração, nos mesmos bytes Toy e sementes 42, também produziu FO 35,
+factível, em 740 passos, mas com 12 aulas alteradas desde a inicial e grade diferente.
+Isso verifica execução e registro, sem conclusão de desempenho. A integração R,
+target/cache, persistência e calibração foi exercitada em testes próprios.
+
+Nenhum modelo protegido, entrada, inicial ou controle congelado foi reescrito.
+Não foi iniciada campanha científica nem feito commit para contornar a exigência
+de revisão limpa. A execução científica exige nova revisão preparada, iniciais
+compatíveis e pilotos na máquina de campanhas.
+
+---
+
+## 15/11/2026: Decisão de sintonia conjunta dos 11 parâmetros ALNS UFES
+
+O autor decidiu sintonizar os 11 parâmetros juntos, sem rodadas separadas para
+controle geral e operadores. Os mecanismos interagem: os operadores alteram as
+candidatas avaliadas pelo SA e pela seleção reativa, e seu custo muda a quantidade
+de iterações disponível sob limite de tempo. Os pilotos permanecem como validação
+das faixas e do protocolo, sem constituir sintonia por blocos.
+
+As faixas exploratórias aprovadas são: `fracao_destroy` real 0,05–0,40;
+`worst_sample_size` inteiro 12–48; `destroy_kappa` real 1–10; `repair_k_regret`
+inteiro 2–8; `repair_noise_insercao` real 0–0,20; `repair_noise_prioridade` inteiro
+0–12; `selecao_reativa_b` inteiro 80–140 como referência a confirmar no piloto
+temporal; `selecao_reativa_delta` real 0,5–12; `temperatura_inicial` real 10–500;
+`temperatura_minima` real 0,001–5; e `penalidade_nao_alocada` real 100–10000.
+Todos os reais usarão exploração linear, sem escala logarítmica. Os pilotos
+combinados confirmam custo e limites; as ampliações de kappa e regret não estão
+aprovadas automaticamente.
+
+A nova configuração térmica terá somente temperatura inicial e mínima absolutas,
+com resfriamento geométrico por iteração. A taxa será derivada de
+`(Tmin/T0)^(1/H)`, com H fixado pelo protocolo. Modos térmicos, fração de piora
+inicial, razão de declínio e taxa como entrada deixam a configuração ativa.
+A escolha simplifica a configuração e substitui as duas dimensões térmicas
+relativas, mantendo duas dimensões de temperatura; seu efeito precisa ser validado.
+
+O piso de destruição fica em 3, beta em 1 e os portfólios completos. A proposta
+anterior de sensibilidade de beta foi encerrada pela decisão de mantê-lo fixo.
+A escala de ruído mantém `None`, com estimativa atual 550. Destruição decrescente,
+penalidade adaptativa e reaquecimento permanecem desligados. A remoção do código
+da destruição decrescente e de seus dois dependentes fica para depois.
+
+O guia e a ficha de revisão consolidam as decisões; o solver, os cenários
+executáveis e as campanhas permanecem sem alteração nesta consolidação. A
+implementação térmica, o novo cenário e os pilotos continuam pendentes. Nenhuma
+busca ou sintonia foi executada para registrar a decisão.
+
+---
+
+## 14/11/2026: Matriz de parâmetros ALNS UFES para revisão do autor
+
+O inventário dos 51 parâmetros passa a apresentar efeito, referência selecionada a
+740 iterações, faixa de exploração, recomendação e justificativa no guia do espaço
+de busca e na ficha corrente. A matriz distingue domínios vigentes, a proposta
+histórica de amostras 12/24/48 e hipóteses novas de sensibilidade. Nenhuma nova faixa
+ou alteração do método foi aprovada ou executada nesta revisão.
+
+A aba de revisão oferece campos vazios para decisão, faixa aprovada e observação
+do autor, preservados quando as abas técnicas são regeradas. A conferência do código
+identificou `checar_regras_de_dominio` como compatibilidade sem efeito: as verificações
+são incondicionais. A classificação documental fica em nove fixos ativos e 27
+inertes/sem sobreposição, mantendo os 51 nomes e os dez parâmetros do cenário.
+
+O parecer técnico recomenda onze dimensões na próxima sintonia temporal: manter as
+dez e acrescentar `worst_sample_size`, com faixa inteira proposta 12–48 e piloto de
+custo prévio. `destroy_beta` fica para sensibilidade e `repair_p_max_noise` permanece
+na estimativa atual nesta proposta. O Excel distingue explicitamente inclusão e
+exclusão da próxima rodada; a decisão do autor permanece em aberto.
+
+A consulta aos chats confirmou, em “Avaliar parâmetros do irace”
+(`01a08bf9-f7ce-75d0-8408-775a20eff49e`), a aprovação de 10/09 da entrada de kappa e B
+e da saída do piso da sintonia. Não foi localizado o pedido de três inclusões
+adicionais lembrado pelo autor. “Organizar planilha reunião” depende de 12 imagens
+não disponibilizadas pelo leitor de histórico; esse limite está indicado na ficha.
+
+---
+
+
 ## 15/11/2026: Estudo dos construtivos com 100 sementes compartilhadas
 
 O autor escolheu 100 sementes iguais nos quatro construtivos e somente as quatro

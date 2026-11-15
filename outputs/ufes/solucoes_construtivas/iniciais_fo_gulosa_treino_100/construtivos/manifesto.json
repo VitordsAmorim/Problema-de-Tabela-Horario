@@ -1,0 +1,38 @@
+{
+  "versao": 1,
+  "tipo": "iniciais_citaveis",
+  "iniciais": {
+    "ALG_20232": {
+      "arquivo": "ALG_20232/melhor.json",
+      "sha256": "1ed15f8680fb1d11c465f1b6676a6f7fdf740adbd48f15c535533865ce90bae5",
+      "seed_construcao": 1035,
+      "instancia_sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+      "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+      "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6"
+    },
+    "ALG_20241": {
+      "arquivo": "ALG_20241/melhor.json",
+      "sha256": "13d4b23bddd36736dd598bb8de782a94439e9e02846030c012c8bb5918770903",
+      "seed_construcao": 1086,
+      "instancia_sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+      "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+      "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6"
+    },
+    "VIX_20232": {
+      "arquivo": "VIX_20232/melhor.json",
+      "sha256": "6f164caf06534990a77b718f8cdc5ebdea6b59116c9a62ad22938c48573f6e5f",
+      "seed_construcao": 1010,
+      "instancia_sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+      "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+      "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6"
+    },
+    "VIX_20241": {
+      "arquivo": "VIX_20241/melhor.json",
+      "sha256": "a28ca5102aa79b10b427eeeb85b682df3bb29f7c3e49890b7f7765219f9ce379",
+      "seed_construcao": 1035,
+      "instancia_sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+      "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+      "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6"
+    }
+  }
+}

@@ -13,6 +13,8 @@ param(
     [int[]]$LimitesTempoS = @(),
     [int[]]$Parallel = @(1),
     [switch]$Representativas,
+    [ValidateSet("vazao", "faixas")]
+    [string]$Perfil = "vazao",
     [switch]$MaquinaOciosa,
     [ValidateRange(1, 100000000)]
     [int]$Horizonte = 740,
@@ -65,12 +67,16 @@ try {
             $argsPiloto += @("--saida", $saidaPiloto)
         } else {
             if ($Metodo -ne "ambos") { $argsPiloto += @("--metodos", $Metodo) }
+            $argsPiloto += @("--perfil", $Perfil)
             if ($Plano) { $argsPiloto += @("--plano", $Plano) }
             $argsPiloto += @("--tempo-total-s", "$TempoTotalS", "--sementes")
             $argsPiloto += @($Sementes | ForEach-Object { "$_" })
             if ($Instancias.Count -gt 0) { $argsPiloto += @("--instancias") + $Instancias }
             if ($LimitesTempoS.Count -gt 0) {
                 $argsPiloto += @("--limites") + @($LimitesTempoS | ForEach-Object { "$_" })
+            } elseif ($Plano -and $PSBoundParameters.ContainsKey("TempoTotalS")) {
+                # Uma duração explícita também prevalece sobre o plano de referência.
+                $argsPiloto += @("--limites", "$TempoTotalS")
             }
             if (!$Plano -or $PSBoundParameters.ContainsKey("Parallel")) {
                 $argsPiloto += @("--parallel") + @($Parallel | ForEach-Object { "$_" })
