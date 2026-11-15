@@ -37,9 +37,10 @@ VARIANTES = ("duas_chaves", "compartilhada")
 THREADS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS")
 
 
-def validar_config(config: dict, raiz: Path) -> None:
+def validar_config(config: dict, raiz: Path, *, tipo: str = "comparacao_chaves_ufes",
+                   n_sementes: int = 30) -> None:
     """Recusa teste reservado, mudanças de entrada e configurações ambíguas."""
-    if config.get("versao") != 1 or config.get("tipo") != "comparacao_chaves_ufes":
+    if config.get("versao") != 1 or config.get("tipo") != tipo:
         raise ValueError("Protocolo de comparação de chaves desconhecido")
     vigente = protocolo_ufes(raiz)
     nomes = set(config["instancias"])
@@ -47,10 +48,10 @@ def validar_config(config: dict, raiz: Path) -> None:
             or nomes & set(vigente["avaliacao_final"])):
         raise ValueError("Comparação exige exclusivamente as quatro instâncias de treino")
     seeds = config["sementes"]
-    if (len(seeds) != 30 or len(set(seeds)) != 30
+    if (len(seeds) != n_sementes or len(set(seeds)) != n_sementes
             or any(type(s) is not int or s <= 0 for s in seeds)
             or set(seeds) & set(range(1, 31))):
-        raise ValueError("Declare 30 sementes positivas distintas das 1 a 30 históricas")
+        raise ValueError(f"Declare {n_sementes} sementes positivas distintas das 1 a 30 históricas")
     for campo in ("seed_ordem", "seed_referencia"):
         if type(config[campo]) is not int or config[campo] < 0:
             raise ValueError(f"Semente inválida: {campo}")
@@ -92,19 +93,19 @@ def validar_config(config: dict, raiz: Path) -> None:
         raise ValueError("Pesos divergem do protocolo")
 
 
-def tarefas(config: dict) -> list[dict]:
-    """RNG de desenho separado da busca; 15 pares de cada ordem por instância."""
+def tarefas(config: dict, *, variantes: tuple[str, str] = VARIANTES) -> list[dict]:
+    """RNG de desenho separado da busca; metade dos pares em cada ordem."""
     rng = random.Random(config["seed_ordem"])
     blocos = []
     for nome in sorted(config["instancias"]):
         ordens = [False, True] * (len(config["sementes"]) // 2)
         rng.shuffle(ordens)
         for seed, inversa in zip(config["sementes"], ordens, strict=True):
-            variantes = VARIANTES[::-1] if inversa else VARIANTES
+            ordem = variantes[::-1] if inversa else variantes
             par_id = f"{nome}_s{seed}"
             blocos.append([
                 {"id": f"{par_id}_{v}", "instancia": nome, "seed": seed,
-                 "grupo": v, "par_id": par_id} for v in variantes
+                 "grupo": v, "par_id": par_id} for v in ordem
             ])
     rng.shuffle(blocos)
     return [t for bloco in blocos for t in bloco]

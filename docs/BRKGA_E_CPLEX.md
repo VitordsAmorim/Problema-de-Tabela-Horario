@@ -73,6 +73,170 @@ trajetória por geração e melhor cromossomo. Gerações e avaliações têm ca
 são iterações ALNS. `scripts/experimentos/brkga_piloto.py` é piloto de integração (Toy e
 comp01/02, sementes 7/11/19), sem equivalência de tempo nem conclusão de superioridade.
 
+### Motor híbrido com brkgaAPI C++
+
+`--motor-brkga api_cpp` seleciona a API de Toso e Resende com o decodificador UFES
+Python, duas chaves por aula, uma população e uma thread. O padrão é `python`.
+O motor híbrido é uma integração experimental; desempenho e sintonia por tempo
+exigem campanha própria. A mesma semente não reproduz a trajetória do motor Python:
+o RNG é MTRand e a API produz filhos antes de mutantes.
+
+A referência é [Toso e Resende, 2015](https://doi.org/10.1080/10556788.2014.890197).
+A [origem fixada](../timetable/solver/brkga/native/origem.json) registra o commit
+`c0c6460a37db396eaf9094869a002ece97c61583` da
+[biblioteca original](https://github.com/rfrancotoso/brkgaAPI), seus hashes e licenças.
+Os bytes recebidos ficam em `native/upstream/`. A compilação gera cópias adaptadas e
+`adaptacoes.patch` em `.tmp/brkga_api/`: substitui somente o tipo da fitness por uma
+tupla lexicográfica (incluindo cromossomo no desempate), garante pelo menos um elite,
+remove sintaxe C++ obsoleta e libera memória quando a inicialização é interrompida.
+Os operadores evolutivos e o algoritmo do RNG são os da API. Descrever cientificamente
+como **brkgaAPI adaptada**, especificando essas alterações.
+
+A ponte C usa `ctypes`, da biblioteca padrão; não exige pybind11. OpenMP permanece
+desabilitado. Decodificação, validação completa, fixações e seis componentes continuam
+nos módulos canônicos Python. Avaliação interrompida não recebe fitness. A melhor
+factível já validada é mantida mesmo se a interrupção ocorrer no meio de uma geração.
+Erros técnicos do Python são propagados e não viram resultados sem solução.
+
+Preparar Python 3.11.9 e o lock na `.venv` do checkout separado, com g++ no PATH.
+Compilar antes da busca, nunca durante a campanha:
+
+```powershell
+.\.venv\Scripts\python.exe -m timetable.solver.brkga.compilar_api
+$env:PYTHONHASHSEED = '0'; $env:PYTHONUTF8 = '1'
+.\.venv\Scripts\python.exe -m timetable.cli --problema ufes --metodo brkga `
+    tests/fixtures/regressao_toy_740/toy_UFES.ctt --motor-brkga api_cpp `
+    --referencia-fixas outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/toy_UFES/melhor.json `
+    --seed-referencia 42 --seed 7 --populacao 6 --geracoes 2 --perfil-saida diagnostico
+```
+
+Esse comando usa a Toy congelada com sua referência compatível. Entradas reais atuais
+exigem suas referências próprias. A extensão registra fontes, compilador, flags, hash
+do binário e revisão upstream em `configuracao.motor_brkga`. Binário desatualizado ou
+adulterado é recusado. Compilar em outra máquina exige novo manifesto; a DLL não é
+versionada. O suporte validado é Windows x64 com MinGW; outros ambientes exigem validação.
+O piloto de motores abaixo admite a API. A comparação de uma ou duas chaves, a comparação
+com ALNS e o irace continuam com Python. Não retomar suas campanhas com a API.
+
+### Piloto temporal Python versus API híbrida
+
+O [protocolo](../config/ufes/piloto_motores_brkga.json) compara somente o motor evolutivo,
+mantendo duas chaves, decoder, pesos, referências, população e parâmetros. É um piloto
+exploratório na **VIXNBK235659**, separado da campanha de uma ou duas chaves e da avaliação final.
+Rodar depois da campanha atual, sem outras buscas intensivas na máquina. Não combinar
+seus tempos com medições na Brisingr.
+
+| Item | Configuração do piloto |
+|---|---|
+| Treino | ALG_20232, ALG_20241, VIX_20232 e VIX_20241, com hashes congelados |
+| Motores | `python` e `api_cpp`, ambos com duas chaves e uma thread |
+| Sementes | 2026111601 a 2026111610, iguais nos dois braços |
+| Orçamento | 120 s por braço; preparação e população inicial incluídas |
+| Parâmetros comuns | População 30, elite 0,2, mutantes 0,1, herança elite 0,7, RCL 3 |
+| Referência de fixações | Construção preservada, semente 42; não vira população |
+| Matriz | 4 × 10 × 2 = 80 execuções sequenciais; 2h40 nominais mais overhead |
+| Curvas | FO em 30, 60, 90 e 120 s; alvos 1,00/0,90/0,75 da FO da referência |
+
+Com critério `tempo`, o campo `geracoes` não limita a busca. O teto é o tempo total
+de preparação mais busca; a compilação, a construção prévia das referências e o
+lançamento do processo não consomem esse teto. Verificações finais e persistência podem
+prolongar o tempo observado: a FO primária usa somente eventos dentro de 120 s.
+A vazão usa avaliações concluídas divididas pelo tempo observado antes da persistência,
+incluindo preparação e verificações finais; `execucoes.csv` também informa vazão da busca.
+
+Os blocos instância/semente são embaralhados por RNG exclusivo (semente 2026111698),
+sem consumir o RNG da busca. Cada motor vem primeiro em cinco pares por instância;
+os dois braços de um par ficam adjacentes e cada um roda em um novo processo. Mesma
+semente identifica o bloco, não sorteios idênticos entre motores. As sementes não
+coincidem com os perfis de comparação de chaves; auditar também acervos e a outra máquina.
+
+**Segundo computador.** Na VIXNBK235659, obter a `main` em um checkout separado antes
+de preparar o piloto; não atualizar o checkout de uma campanha em andamento. Por exemplo,
+em uma pasta de trabalho escolhida no segundo computador:
+
+```powershell
+git clone --branch main git@github.com:VitordsAmorim/Problema-de-Tabela-Horario.git Problema-de-Tabela-Horario-api
+Set-Location Problema-de-Tabela-Horario-api
+```
+
+Criar a `.venv` própria com Python **3.11.9**, seguindo a seção Ambiente do
+[guia de Windows](EXECUCAO_WINDOWS.md). Não copiar `.venv`, DLL, plano ou resultados da
+Brisingr. Instalar o lock e o projeto nessa `.venv`, e disponibilizar g++ x64 no PATH
+(por exemplo, MinGW-w64 UCRT64 instalado pelo MSYS2):
+
+```powershell
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe -m pip install --no-deps -e .
+.\.venv\Scripts\python.exe -m pip check
+g++ --version
+.\scripts\experimentos\piloto_motores_brkga.ps1 -Etapa Compilar
+.\scripts\experimentos\piloto_motores_brkga.ps1 -Etapa Conferir
+```
+
+Esses comandos não executam a matriz nem geram referências. A DLL deve ser compilada
+no segundo computador, pois o plano registra o compilador e os hashes locais. Conferir
+também os acervos de ambas as máquinas para as sementes propostas. Em um clone novo,
+a conferência deve apontar referências ausentes até a etapa `Referencias` ou `Completo`.
+
+**Terminal.** Usar a `.venv` Python 3.11.9 deste checkout separado e a revisão commitada,
+com escopo experimental limpo. O menu prepara as variáveis de ambiente e as restaura
+ao sair. Abrir o menu ou escolher `Conferir` não executa buscas nem compila:
+
+```powershell
+.\scripts\experimentos\piloto_motores_brkga.ps1
+.\scripts\experimentos\piloto_motores_brkga.ps1 -Etapa Conferir
+```
+
+Após revisar e commitar as alterações, com a máquina disponível, a sequência completa
+compila a API se ainda não houver manifesto, cria as referências próprias, congela o
+plano e executa a matriz. Se o binário já existir e estiver desatualizado, usar a etapa
+`Compilar` explicitamente antes de preparar o plano. Não recompilar durante a coleta.
+
+```powershell
+.\scripts\experimentos\piloto_motores_brkga.ps1 -Etapa Completo
+# Retomar uma campanha já preparada, preservando as tentativas anteriores:
+.\scripts\experimentos\piloto_motores_brkga.ps1 -Etapa Executar
+# Recriar apenas a análise dos registros existentes:
+.\scripts\experimentos\piloto_motores_brkga.ps1 -Etapa Analisar
+```
+
+Também há etapas separadas `Compilar`, `Referencias` e `Preparar`. `-Nome` muda o nome
+da campanha; manter o mesmo na retomada. O conjunto de referências fica em
+`outputs/ufes/solucoes_construtivas/campanhas/iniciais_motores_brkga_vix/construtivos/`.
+Nenhuma referência ou plano existente é sobrescrito. O plano congela código, ambiente,
+entradas, pesos, referências, configuração, ordem e manifesto de compilação da DLL.
+Uma alteração exige outra campanha. Ctrl+C conserva evidências; a retomada repete os
+dois braços do par incompleto, sem juntar resultados de tentativas diferentes nem
+escolher a melhor tentativa. Usa-se o primeiro par integral válido.
+
+**Resultados.** A pasta padrão é
+`outputs/ufes/brkga/campanhas/piloto_motores_brkga_vix/`. `resultados/` contém a
+coleção canônica; manter a coleção inteira ao transferir. `analise/` contém `resumo.json`
+e CSVs `execucoes`, `grupos`, `pares`, `comparacoes`, `marcos`, `eventos` e `alvos`.
+`grupos.csv` informa taxa de factibilidade, média, desvio, mediana, melhor e pior FO
+condicional. `pares.csv` mostra **FO API menos FO Python** (negativo favorece API),
+somente quando ambos são factíveis, e a razão de vazão API/Python. Pendentes não viram
+insucessos, e FO condicional deve ser lida junto da taxa de factibilidade.
+
+Somente com a matriz completa são apresentados Wilcoxon bilateral exato (postos médios,
+zeros removidos), Holm por família nas quatro instâncias, McNemar exato para factibilidade
+e IC95 bootstrap pareado da diferença média (5.000 réplicas, semente 2026111699, não
+simultâneo). FO é primária, vazão e factibilidade são apoio. Wilcoxon pressupõe simetria
+sob a hipótese nula. Não interromper por significância nem interpretar ausência dela
+como equivalência. Dez sementes são repetições dentro de cada instância, não novas
+instâncias; o piloto não sustenta conclusão competitiva nem seleção nas reservadas.
+
+**Material didático.** `scripts/analises/gerar_pdf_brkga_api.py` gera
+`output/pdf/brkga_python_api_guia.pdf`, com seis páginas sobre representação, decoder,
+evolução e ponte C++. O exemplo observa o decoder real da Toy congelada, com um único
+cromossomo de semente 7 e referência 42; não executa campanha. Usa ReportLab do lock
+e fontes Segoe UI do Windows. Para regenerar:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/analises/gerar_pdf_brkga_api.py
+```
+
 ### Comparação UFES de uma ou duas chaves por aula
 
 O braço `compartilhada` usa a mesma chave para desempatar as aulas e escolher a alocação

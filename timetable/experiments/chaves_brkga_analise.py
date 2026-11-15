@@ -89,7 +89,9 @@ def _completo(registro: dict) -> bool:
             and orcamento["orcamento_completo"] and orcamento["motivo_parada"] == "tempo")
 
 
-def selecionar_pares(registros: list[dict], plano: dict) -> tuple[list[dict], dict]:
+def selecionar_pares(registros: list[dict], plano: dict, *,
+                      variantes: tuple[str, str] = VARIANTES,
+                      tipo: str = "comparacao_chaves_ufes") -> tuple[list[dict], dict]:
     """Seleciona o primeiro par integral; nunca junta braços de tentativas diferentes."""
     tarefas = {t["id"]: t for t in plano["tarefas"]}
     if len(tarefas) != len(plano["tarefas"]):
@@ -98,14 +100,14 @@ def selecionar_pares(registros: list[dict], plano: dict) -> tuple[list[dict], di
     for tarefa in tarefas.values():
         por_par[tarefa["par_id"]].append(tarefa)
     for par in por_par.values():
-        if (len(par) != 2 or {t["grupo"] for t in par} != set(VARIANTES)
+        if (len(par) != 2 or {t["grupo"] for t in par} != set(variantes)
                 or len({(t["instancia"], t["seed"]) for t in par}) != 1):
             raise ValueError("Cada par deve conter as duas variantes da mesma instância e semente")
     tentativas: dict[tuple[str, int], dict[str, dict]] = defaultdict(dict)
     for registro in registros:
         p = registro["protocolo"]
         tarefa = tarefas.get(p.get("tarefa_id"))
-        if tarefa is None or p.get("tipo") != "comparacao_chaves_ufes":
+        if tarefa is None or p.get("tipo") != tipo:
             raise ValueError("Registro fora do plano da comparação de chaves")
         if (registro.get("tipo") != "execucao_brkga" or registro.get("problema") != "ufes"
                 or p.get("par_id") != tarefa["par_id"]
@@ -144,9 +146,9 @@ def selecionar_pares(registros: list[dict], plano: dict) -> tuple[list[dict], di
     selecionados, escolhidas = [], {}
     for par_id in por_par:
         for (par, tentativa), grupo in sorted(tentativas.items()):
-            if (par == par_id and set(grupo) == set(VARIANTES)
+            if (par == par_id and set(grupo) == set(variantes)
                     and all(_completo(r) for r in grupo.values())):
-                selecionados.extend(grupo[v] for v in VARIANTES)
+                selecionados.extend(grupo[v] for v in variantes)
                 escolhidas[par_id] = tentativa
                 break
     usados = {id(r) for r in selecionados}

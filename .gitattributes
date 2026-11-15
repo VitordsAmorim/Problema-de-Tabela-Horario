@@ -51,3 +51,4 @@ data/instances/ufes/* -text -whitespace
 config/ufes/pesos_soft.toml -text -whitespace
 data/pacotes_instancias/ufes/** -text -whitespace
 data/instances_historicas/** -text -whitespace
+timetable/solver/brkga/native/upstream/** -text -whitespace

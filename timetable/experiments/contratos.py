@@ -101,6 +101,7 @@ class ConfiguracaoRegistro(TypedDict, total=False):
     problema: str
     codigo: dict[str, Any]
     lock_cplex_sha256: str
+    motor_brkga: dict[str, Any]
 
 
 class SolucaoRegistrada(TypedDict):
