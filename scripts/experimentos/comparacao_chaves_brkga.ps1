@@ -171,9 +171,15 @@ function New-PlanoChaves {
 
 function Start-ComparacaoChaves {
     Assert-PlanoChaves
-    Invoke-PythonChaves @(
-        "-B", "scripts/experimentos/comparacao_chaves_brkga.py", "--executar", $Nome
-    )
+    $logChaves = Join-Path $pastaChaves "execucao_console.log"
+    Start-Transcript -LiteralPath $logChaves -Append | Out-Null
+    try {
+        Invoke-PythonChaves @(
+            "-B", "scripts/experimentos/comparacao_chaves_brkga.py", "--executar", $Nome
+        )
+    } finally {
+        Stop-Transcript | Out-Null
+    }
 }
 
 function Get-AnaliseChaves {
@@ -219,6 +225,10 @@ try {
             Start-ComparacaoChaves
             Get-AnaliseChaves
         }
+    }
+    Write-Host "Pasta dos resultados: $pastaChaves"
+    if ($Etapa -in @("Completo", "Analisar")) {
+        Write-Host "Tabelas e dados para graficos: $(Join-Path $pastaChaves 'analise')"
     }
 } finally {
     Pop-Location

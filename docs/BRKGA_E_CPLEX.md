@@ -136,6 +136,14 @@ Se o checkout de desenvolvimento contiver alterações de outros trabalhos no es
 experimental, usar um checkout separado da revisão da comparação. Preparar esse checkout
 e o acesso à `.venv` antes da campanha; não trocar código nem dependências enquanto ela roda.
 
+**Duplo clique.** Abrir
+[`iniciar_comparacao_chaves_brkga.bat`](../scripts/experimentos/iniciar_comparacao_chaves_brkga.bat)
+no Explorador executa o fluxo completo com o perfil automático da máquina. A janela permanece
+aberta ao concluir ou falhar. O arquivo localiza o PowerShell e o projeto pela própria pasta.
+A execução exige uma revisão experimental limpa. A campanha guarda o console em
+`execucao_console.log`, acrescentando as retomadas ao mesmo arquivo. Para abrir o menu pelo
+terminal, executar o mesmo BAT com `-Etapa Menu`; `-Etapa Conferir` faz a conferência.
+
 ```powershell
 # Abrir o menu para a primeira coleta nesta Brisingr.
 .\scripts\experimentos\comparacao_chaves_brkga.ps1 -Maquina Local
