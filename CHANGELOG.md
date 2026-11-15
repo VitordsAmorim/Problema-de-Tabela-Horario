@@ -13,6 +13,29 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 15/11/2026: Calibrar e confirmar o ALNS temporal na Brisingr
+
+A revisão `434dd49` executou 24 ensaios nas quatro iniciais selecionadas, com sementes
+611001/611002 e perfis referência, leve e amplo. O mínimo de 914 iterações sustenta
+B até 182 pelo critério declarado; mantém-se o intervalo aprovado 80–140. O horizonte
+fixado é a mediana de 3.667 iterações, com 180 s totais por avaliação e paralelismo 1.
+Nove ensaios melhoraram após 90 s; não se afirma optimalidade desse orçamento.
+
+O plano foi registrado em `56badfb` e confirmado em oito ensaios com sementes
+611101/611102: mediana de 3.517 iterações e média contabilizada de 180,51 s.
+As 32 soluções foram factíveis e reavaliadas sem divergências; as alocações das
+iniciais são idênticas às escolhidas. O vínculo de professores fixos acrescentado
+pelo carregador canônico foi conferido, sem editar iniciais ou registros.
+Código, entradas e dependências permaneceram constantes durante as medições.
+
+O conjunto completo fica em
+`outputs/ufes/alns/campanhas/piloto_calibracao_brisingr_20261115/`, com cópias integrais
+conferidas por hash, auditorias, curvas e estimativas de custo. As fases consumiram
+95,14 minutos reais. A calibração vale somente na Brisingr; os onze parâmetros e
+suas faixas continuam conjuntos e lineares. O orçamento por avaliação está fechado;
+quantidade de avaliações e rodadas fica pendente do teto total de tempo do autor.
+Nenhuma rodada de irace foi iniciada.
+
 ## 15/11/2026: Autorizar revisão científica e piloto ALNS na Brisingr
 
 O autor autoriza registrar a revisão dos onze parâmetros e executar o piloto local

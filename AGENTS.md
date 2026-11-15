@@ -159,6 +159,8 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   e população BRKGA com pilotos na VIXNBK235659, sem MILP ou outras cargas intensivas.
   O piloto local ALNS dos onze parâmetros também está autorizado na Brisingr, com as
   quatro iniciais selecionadas. Sua calibração não se transfere para a VIXNBK235659.
+  Plano local confirmado: `config/ufes/alns_irace_11_brisingr.json`, 180 s totais,
+  paralelismo 1, B=80–140 e H=3.667; total de avaliações/rodadas ainda não definido.
   A sensibilidade de ruído, penalidade e 1480 iterações permanece no treino, com sementes
   inéditas; não fixar parâmetros antes de analisar candidatas e trajetória. Um segundo
   bloco de seleção exige pergunta concreta de estabilidade no mesmo protocolo.

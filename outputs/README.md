@@ -52,6 +52,13 @@ no [guia de experimentos](../docs/EXPERIMENTOS.md#estudo-dos-construtivos-ufes).
 
 ## Iniciais
 
+O piloto temporal ALNS na Brisingr está preservado integralmente em
+`ufes/alns/campanhas/piloto_calibracao_brisingr_20261115/`: `vazao_180s/` contém 24
+execuções e `confirmacao_180s/` contém oito. Cada pasta inclui registros canônicos,
+iniciais, resumo, auditoria por reavaliação e hashes da cópia. A raiz reúne a estimativa
+de orçamento e o espaço efetivo de parâmetros. É evidência de calibração no treino,
+sem racing ou avaliação final; não depende da retenção do slot `.tmp/testes/`.
+
 O próximo irace UFES usa `ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/`,
 versionado: quatro grades de `fo_gulosa_cpp`, menor FO factível e menor seed no empate,
 com manifesto e procedência. Caminhos, hashes e seeds estão no plano dos onze parâmetros.

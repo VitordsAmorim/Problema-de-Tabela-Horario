@@ -43,6 +43,60 @@ na Brisingr; não inclui a seleção das 100 sementes. Na VIX, remedir esse cust
 com as mesmas grades antes de executar o piloto temporal. O carregador recusa crédito de
 tempo de outra máquina. As iniciais históricas de 20260909 ficam somente para reprodução.
 
+### Calibração local da Brisingr
+
+O plano medido e confirmado é `config/ufes/alns_irace_11_brisingr.json`: **180 s totais
+por avaliação, execução sequencial, B inteiro 80–140 e horizonte geométrico de 3.667
+iterações**. O orçamento inclui preparação e o custo creditado da construção selecionada.
+O horizonte controla a temperatura, não encerra a busca. Os onze parâmetros continuam
+juntos, com reais lineares; T0=50 e Tmin=0,05 são somente a referência exploratória.
+
+A calibração usou as quatro iniciais congeladas, sementes ALNS 611001/611002 e os perfis
+referência, leve e amplo: 24 execuções, todas factíveis. A mediana foi 3.667 iterações
+e o mínimo 914. O critério de cinco segmentos permite tecnicamente B até 182;
+a faixa foi limitada aos 80–140 aprovados, sem ampliação automática. Nove execuções
+ainda melhoraram depois dos 90 s, sustentando conservar os 180 s neste piloto.
+Isso não demonstra que 180 s seja ótimo nem que orçamentos maiores sejam inúteis.
+
+A referência com H=3.667 foi confirmada em oito execuções com sementes novas
+611101/611102. Todas foram factíveis, com 2.808–3.988 iterações, mediana 3.517
+e tempo contabilizado médio de 180,51 s. A referência isolada não substitui a
+calibração dos três perfis. As 32 grades foram reavaliadas pelo avaliador canônico:
+zero divergências de FO, componentes ou factibilidade, e alocações iniciais idênticas
+às selecionadas. O carregador canônico acrescenta as referências dos professores fixos
+sem modificar as alocações. Modelo, pesos, instâncias e código permaneceram constantes.
+
+| Instância | FO inicial | FO na confirmação (mín.–máx.; 2 sementes) |
+|---|---:|---:|
+| ALG_20232 | 1505 | 1325–1325 |
+| ALG_20241 | 195 | 120–125 |
+| VIX_20232 | 355 | 130–135 |
+| VIX_20241 | 155 | 30–30 |
+
+As duas fases consumiram 95,14 minutos reais. Os registros completos, iniciais, curvas,
+componentes, tempos, parâmetros, sementes e hashes estão preservados em
+`outputs/ufes/alns/campanhas/piloto_calibracao_brisingr_20261115/`, nas pastas
+`vazao_180s/` e `confirmacao_180s/`, cada qual com `resumo.json`, `auditoria.json`
+e `preservacao.json`. Os arquivos originais dos slots foram copiados e conferidos por hash.
+A revisão de código é `434dd49`; a confirmação executou o plano commitado em `56badfb`,
+com a mesma assinatura de fontes. A calibração é específica da Brisingr e do paralelismo 1.
+
+O orçamento **por avaliação** está fixado; o total de avaliações e de rodadas ainda
+depende do teto de tempo do autor. `max_experiments` continua nulo e `seeds_irace` vazio.
+Estimativas sequenciais, sem incluir seleção posterior ou garantir convergência:
+
+| Avaliações por rodada | Horas nominais por rodada | Horas para três rodadas |
+|---:|---:|---:|
+| 500 | 25 | 75 |
+| 1000 | 50 | 150 |
+| 2000 | 100 | 300 |
+
+O piloto não executou irace nem ampliou as faixas dos operadores. O perfil `faixas`
+continua disponível para perguntas específicas de sensibilidade, sem substituir o
+espaço conjunto aprovado. Antes do racing, definir o orçamento total, as sementes
+das rodadas e a seleção posterior, e preparar o comprovante de reuso das iniciais
+na revisão final conforme o roteiro abaixo.
+
 ### 1. Preparar a revisão e conferir a integração
 
 Revisar as alterações de código e registrar a revisão científica em Git antes do piloto.
