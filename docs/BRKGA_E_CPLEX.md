@@ -123,8 +123,15 @@ a identidade do motor e recusam outra compilação, inclusive com os mesmos par�
 
 ### Sintonia da API: 24 horas e uma semana
 
-O perfil [irace_brkga_api.json](../config/ufes/irace_brkga_api.json) usa a VIXNBK235659,
+O perfil [irace_brkga_api.json](../config/ufes/irace_brkga_api.json) permite VIXNBK235659 ou Brisingr,
 Python 3.11.9, R 4.6.1, irace 4.4.3, uma thread e avaliações sequenciais de **180 s totais**.
+O terminal usa `-Maquina Auto` por padrão; `-Maquina Brisingr` e `-Maquina VIX` escolhem
+explicitamente o destino. A execução recusa uma máquina diferente da selecionada ou um
+nome desconhecido na detecção automática. A Brisingr acrescenta `_brisingr` aos nomes das
+campanhas e 10.000 às sementes de calibração, irace e seleção do perfil base; assim, os
+acervos podem ser reunidos sem colisão de nomes ou sementes. Os domínios e orçamentos são
+os mesmos, mas cada máquina mede sua própria calibração. Não reunir as execuções das duas
+máquinas como repetições do mesmo experimento nem transportar a calibração entre elas.
 Somente ALG_20232, ALG_20241, VIX_20232 e VIX_20241 participam da calibração, racing e seleção.
 A API mantém dois genes por aula, uma população e nenhuma busca local. As referências de
 fixações são as quatro iniciais selecionadas para o ALNS em `config/ufes/alns_irace_11.json`,
@@ -149,7 +156,8 @@ perfis; `-MaquinaOciosa` declara que as demais cargas intensivas já foram encer
 Antes do racing, a calibração mede quatro configurações (população/RCL: 20/2, 30/3, 60/8,
 100/8), nas quatro instâncias, com duas sementes: 32 avaliações, 1h36 nominais. Os registros
 canônicos e manifestos ficam preservados em
-`outputs/ufes/brkga/campanhas/calibracao_irace_brkga_api_180s/`.
+`outputs/ufes/brkga/campanhas/calibracao_irace_brkga_api_180s/` na VIX e
+`outputs/ufes/brkga/campanhas/calibracao_irace_brkga_api_180s_brisingr/` na Brisingr.
 O teto da população é o menor entre 100 e a estimativa conservadora que permite população
 inicial mais cinco gerações, usando a soma dos maiores custos de decodificação e validação,
 sem creditar elites e com 10% de margem. É uma estimativa, não garantia sobre toda configuração.
@@ -165,8 +173,8 @@ confiança 0,95, Friedman e elitismo; capping e postselection desligados. O targ
 a melhor FO factível dentro do prazo, ou `1e12` sem solução factível; falha técnica interrompe
 o fluxo. Gerações e estagnação não encerram a busca temporal.
 
-**Terminal na VIX.** Usar o próprio repositório e sua `.venv`; atualizar a revisão somente
-depois de terminar a campanha ALNS. Não atualizar código/dependências nem recompilar a DLL
+**Terminal na máquina escolhida.** Usar o próprio repositório e sua `.venv`; atualizar a revisão
+somente depois de terminar qualquer campanha nesse checkout. Não atualizar código/dependências nem recompilar a DLL
 entre calibração, sintonia e seleção. Os perfis exigem código commitado e entradas compatíveis.
 Compilar explicitamente e conferir antes da primeira coleta (não iniciam buscas):
 
@@ -176,7 +184,8 @@ Compilar explicitamente e conferir antes da primeira coleta (não iniciam buscas
 ```
 
 `Conferir` verifica versões, referências, hashes, compilação e revisão; retorna falha se
-houver pendências. Referências ausentes ou divergentes exigem conferir a revisão recebida;
+houver pendências e mostra a máquina e os caminhos de calibração e resultados antes de buscar.
+Referências ausentes ou divergentes exigem conferir a revisão recebida;
 o fluxo não as reconstrói nem substitui automaticamente.
 Quando a máquina estiver livre, escolher o perfil desejado:
 
@@ -186,6 +195,14 @@ Quando a máquina estiver livre, escolher o perfil desejado:
 
 # Em outro momento: três rodadas independentes; reutiliza calibração íntegra e compatível:
 .\scripts\experimentos\irace_brkga_api.ps1 -Perfil semana -Etapa Completo -MaquinaOciosa
+```
+
+Para indicar explicitamente a Brisingr, acrescentar `-Maquina Brisingr` a cada etapa,
+inclusive `Conferir`, `Status` e `Selecionar`; por exemplo:
+
+```powershell
+.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 24h -Etapa Conferir
+.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 24h -Etapa Completo -MaquinaOciosa
 ```
 
 São campanhas separadas, não uma ampliação do manifesto de 24h. A semanal parte da referência
@@ -214,8 +231,11 @@ Trocar `24h` por `semana` seleciona a outra campanha. `Selecionar` custa 60 aval
 candidata (3 h nominais) e não executa as seis instâncias reservadas. Se a semanal for a
 sintonia definitiva, pode-se selecionar apenas suas elites. Seleção da configuração e
 conclusão estatística sobre métodos são etapas diferentes; empate não vira vencedor forçado.
-Os resultados ficam em `outputs/ufes/brkga/irace/irace_brkga_api_180s_24h/` e
-`outputs/ufes/brkga/irace/irace_brkga_api_180s_semana/`; seleção acrescenta `_selecao`.
+Na VIX, os resultados ficam em `outputs/ufes/brkga/irace/irace_brkga_api_180s_24h/` e
+`outputs/ufes/brkga/irace/irace_brkga_api_180s_semana/`. Na Brisingr, ficam em
+`outputs/ufes/brkga/irace/irace_brkga_api_180s_24h_brisingr/` e
+`outputs/ufes/brkga/irace/irace_brkga_api_180s_semana_brisingr/`.
+A seleção acrescenta `_selecao` ao nome da campanha correspondente.
 Conservar pastas completas (Rdata, recibos, coleções SQLite e logs), calibração e referências
 ao transferir os dados; não copiar apenas ponteiros de registros nem a DLL/`.venv`.
 Nenhum destes comandos preenche automaticamente a tabela do artigo ou inicia avaliação final.

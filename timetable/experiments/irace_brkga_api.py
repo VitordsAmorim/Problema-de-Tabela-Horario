@@ -7,6 +7,7 @@ import copy
 import json
 import math
 import os
+import platform
 import shutil
 import subprocess
 from pathlib import Path
@@ -26,7 +27,7 @@ ETAPAS = ("conferir", "calibrar", "preparar", "verificar", "executar", "completo
           "status", "selecionar", "resumir")
 
 
-def carregar(raiz: Path, perfil: str) -> tuple[dict, dict]:
+def carregar(raiz: Path, perfil: str, maquina: str = "VIX") -> tuple[dict, dict]:
     config = campanha.ler(raiz / CONFIG)
     if (config["versao"] != 1 or config["tempo_total_s"] != 180
             or config["parallel"] != 1 or perfil not in config["perfis"]):
@@ -38,6 +39,20 @@ def carregar(raiz: Path, perfil: str) -> tuple[dict, dict]:
     if sha256_bytes((raiz / "config/ufes/pesos_soft.toml").read_bytes()) != entradas["pesos_sha256"]:
         raise ValueError("Pesos mudaram desde o piloto dos motores")
     config["instancias"] = entradas["instancias"]
+    escolhida = platform.node() if maquina.casefold() == "auto" else maquina
+    if escolhida.casefold() in {"vix", "vixnbk235659"}:
+        config["maquina"] = "VIXNBK235659"
+    elif escolhida.casefold() == "brisingr":
+        config["maquina"] = "Brisingr"
+        config["nome_calibracao"] += "_brisingr"
+        # Sementes distintas evitam conflito ao reunir os acervos das duas máquinas.
+        config["sementes_calibracao"] = [s + 10000 for s in config["sementes_calibracao"]]
+        for p in config["perfis"].values():
+            p["nome"] += "_brisingr"
+            for campo in ("seeds_irace", "sementes_selecao"):
+                p[campo] = [s + 10000 for s in p[campo]]
+    else:
+        raise ValueError(f"Máquina desconhecida: {escolhida}; use Brisingr ou VIXNBK235659")
     return config, config["perfis"][perfil]
 
 
@@ -91,7 +106,9 @@ def conferir(raiz: Path, config: dict, perfil: dict, rscript: str) -> dict:
         except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             pendencias.append(str(exc))
     total = perfil["max_experiments"] * len(perfil["seeds_irace"])
+    piloto, pasta = pastas(raiz, config, perfil)
     return {"buscas_executadas": 0, "perfil": perfil["nome"], "motor": "api_cpp",
+            "maquina": config["maquina"], "calibracao": str(piloto), "resultados": str(pasta),
             "genes_por_aula": 2, "tempo_total_s": 180, "parallel": 1,
             "avaliacoes_solicitadas_irace": total, "horas_nominais_irace": total * 180 / 3600,
             "avaliacoes_calibracao": len(config["calibracao"]) * 4
@@ -107,6 +124,7 @@ def plano_base(raiz: Path, config: dict) -> dict:
         raise ValueError("\n".join(pendencias))
     p = modelo("ufes", "brkga")
     p.update(tempo_total_s=180, parallel=1, motor_brkga="api_cpp", genes_por_aula=2,
+             maquina_perfil=config["maquina"],
              compilacao_api=conferir_binario()[1], espaco_parametros="brkga_api_ufes",
              racing=config["racing"], sementes=config["sementes_calibracao"],
              configuracoes=[{"id": "referencia", "referencia": True,
@@ -262,12 +280,14 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=ETAPAS)
     ap.add_argument("--perfil", choices=["24h", "semana"], default="24h")
+    ap.add_argument("--maquina", type=str.casefold, choices=["auto", "brisingr", "vix"],
+                    default="auto")
     ap.add_argument("--rscript", default=os.environ.get("TT_RSCRIPT") or shutil.which("Rscript")
                     or "Rscript")
     ap.add_argument("--maquina-ociosa", action="store_true")
     args = ap.parse_args()
     raiz = raiz_dados().resolve()
-    config, perfil = carregar(raiz, args.perfil)
+    config, perfil = carregar(raiz, args.perfil, args.maquina)
     piloto, pasta = pastas(raiz, config, perfil)
     if args.etapa == "conferir":
         resultado = conferir(raiz, config, perfil, args.rscript)

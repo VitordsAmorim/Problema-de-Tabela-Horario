@@ -1,5 +1,6 @@
 param(
     [ValidateSet("24h", "semana")][string]$Perfil = "24h",
+    [ValidateSet("Auto", "Brisingr", "VIX")][string]$Maquina = "Auto",
     [ValidateSet("Conferir", "Compilar", "Calibrar", "Preparar", "Verificar", "Executar",
                  "Completo", "Status", "Selecionar", "Resumir")]
     [string]$Etapa = "Conferir",
@@ -45,7 +46,7 @@ try {
     } else {
         $argumentosBrkgaIrace = @(
             "-B", "-m", "timetable.experiments.irace_brkga_api", $Etapa.ToLowerInvariant(),
-            "--perfil", $Perfil, "--rscript", $Rscript
+            "--perfil", $Perfil, "--rscript", $Rscript, "--maquina", $Maquina
         )
         if ($MaquinaOciosa) { $argumentosBrkgaIrace += "--maquina-ociosa" }
         & $pythonBrkgaIrace @argumentosBrkgaIrace

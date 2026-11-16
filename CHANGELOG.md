@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 16/11/2026: Sintonia BRKGA independente na Brisingr
+
+Por solicitação do autor, os perfis de 24 horas e uma semana também podem ser executados
+na Brisingr. O terminal detecta a máquina ou aceita seleção explícita, preservando a
+verificação do ambiente real. Pastas e sementes próprias separam calibração, racing e
+seleção dos dados da VIX; a calibração não é reutilizada entre máquinas. Os caminhos e
+sementes da VIX permanecem iguais. A comparação final dos métodos continua exigindo
+a mesma máquina e o mesmo orçamento. Preparar esse suporte não inicia campanhas.
+
 ## 15/11/2026: Sintonia temporal UFES com brkgaAPI
 
 Por decisão do autor, a sintonia BRKGA usa a API adaptada, dois genes e 180 segundos

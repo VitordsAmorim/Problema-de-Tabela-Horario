@@ -22,6 +22,60 @@ def plano_api():
     return p
 
 
+@pytest.mark.parametrize("perfil", ["24h", "semana"])
+def test_maquinas_separam_pastas_e_sementes_sem_mudar_vix(monkeypatch, perfil):
+    original = (RAIZ / fluxo.CONFIG).read_bytes()
+    vix, pvix = fluxo.carregar(RAIZ, perfil, "VIX")
+    monkeypatch.setattr(fluxo.platform, "node", lambda: "bRiSiNgR")
+    local, plocal = fluxo.carregar(RAIZ, perfil, "Auto")
+    assert (local, plocal) == fluxo.carregar(RAIZ, perfil, "Brisingr")
+    assert local["maquina"] == "Brisingr"
+    assert vix["maquina"] == "VIXNBK235659"
+    assert vix["nome_calibracao"] == "calibracao_irace_brkga_api_180s"
+    assert pvix["nome"] == f"irace_brkga_api_180s_{perfil}"
+    for a, b in zip(fluxo.pastas(RAIZ, vix, pvix), fluxo.pastas(RAIZ, local, plocal),
+                    strict=True):
+        assert b == a.with_name(a.name + "_brisingr")
+    sementes = []
+    for config in (vix, local):
+        sementes.extend(config["sementes_calibracao"])
+        for p in config["perfis"].values():
+            sementes.extend(p["seeds_irace"] + p["sementes_selecao"])
+    assert len(sementes) == len(set(sementes))
+    for chave in ("instancias", "referencia", "racing", "calibracao", "tempo_total_s"):
+        assert local[chave] == vix[chave]
+    assert fluxo.carregar(RAIZ, perfil, "VIX") == (vix, pvix)
+    assert (RAIZ / fluxo.CONFIG).read_bytes() == original
+
+
+def test_auto_vix_e_maquina_desconhecida(monkeypatch):
+    monkeypatch.setattr(fluxo.platform, "node", lambda: "VIXNBK235659")
+    assert fluxo.carregar(RAIZ, "24h", "Auto") == fluxo.carregar(RAIZ, "24h", "VIX")
+    monkeypatch.setattr(fluxo.platform, "node", lambda: "outro")
+    with pytest.raises(ValueError, match="Máquina desconhecida"):
+        fluxo.carregar(RAIZ, "24h", "Auto")
+
+
+def test_conferencia_recusa_vix_na_brisingr_sem_busca(monkeypatch):
+    from timetable.experiments import chaves_brkga
+
+    monkeypatch.setattr(chaves_brkga, "conferir_ambiente", lambda: {"maquina": "Brisingr"})
+    for nome in chaves_brkga.THREADS:
+        monkeypatch.setenv(nome, "1")
+    monkeypatch.setattr(fluxo, "referencias", lambda *a: ({}, {}, []))
+    monkeypatch.setattr(fluxo, "identificar", lambda *a: {})
+    monkeypatch.setattr(fluxo, "conferir_binario", lambda: None)
+    monkeypatch.setattr(fluxo, "conferir_r", lambda *a: None)
+    monkeypatch.setattr(campanha, "executar_plano", lambda *a: pytest.fail("busca iniciada"))
+    for maquina in ("VIX", "Brisingr"):
+        config, perfil = fluxo.carregar(RAIZ, "24h", maquina)
+        resultado = fluxo.conferir(RAIZ, config, perfil, "Rscript")
+        assert resultado["buscas_executadas"] == 0
+        assert resultado["maquina"] == config["maquina"]
+        assert bool(resultado["pendencias"]) == (maquina == "VIX")
+        assert resultado["calibracao"].endswith(config["nome_calibracao"])
+
+
 def test_perfis_compartilham_protocolo_mas_separam_sementes():
     config, dia = fluxo.carregar(RAIZ, "24h")
     semana = config["perfis"]["semana"]
