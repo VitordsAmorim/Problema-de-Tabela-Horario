@@ -98,6 +98,9 @@ def conferir(pasta: Path) -> dict:
     m = ler(pasta / "manifesto.json")
     if identidade({k: v for k, v in m.items() if k != "sha256"}) != m["sha256"]:
         raise ValueError("Manifesto adulterado")
+    from .motor_brkga import conferir_motor
+
+    conferir_motor(m["plano"], binario=True)
     conferir_fontes(m["entradas_sha256"], raiz_dados())
     atual = ambiente()
     for campo in (

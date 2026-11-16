@@ -1,0 +1,100 @@
+{
+  "versao": 1,
+  "maquina": "VIXNBK235659",
+  "tempo_total_s": 180,
+  "parallel": 1,
+  "config_referencias": "config/ufes/alns_irace_11.json",
+  "config_entradas": "config/ufes/piloto_motores_brkga.json",
+  "nome_calibracao": "calibracao_irace_brkga_api_180s",
+  "sementes_calibracao": [
+    2026111801,
+    2026111802
+  ],
+  "referencia": {
+    "populacao": 30,
+    "fracao_elite": 0.2,
+    "fracao_mutantes": 0.1,
+    "probabilidade_elite": 0.7,
+    "rcl_tamanho": 3
+  },
+  "calibracao": [
+    {
+      "populacao": 20,
+      "rcl_tamanho": 2
+    },
+    {
+      "populacao": 30,
+      "rcl_tamanho": 3
+    },
+    {
+      "populacao": 60,
+      "rcl_tamanho": 8
+    },
+    {
+      "populacao": 100,
+      "rcl_tamanho": 8
+    }
+  ],
+  "racing": {
+    "firstTest": 1,
+    "blockSize": 4,
+    "eachTest": 1,
+    "mu": 4,
+    "confidence": 0.95,
+    "elitist": true,
+    "postselection": false,
+    "testType": "friedman"
+  },
+  "perfis": {
+    "24h": {
+      "nome": "irace_brkga_api_180s_24h",
+      "max_experiments": 400,
+      "seeds_irace": [
+        2026111811
+      ],
+      "sementes_selecao": [
+        2026111901,
+        2026111902,
+        2026111903,
+        2026111904,
+        2026111905,
+        2026111906,
+        2026111907,
+        2026111908,
+        2026111909,
+        2026111910,
+        2026111911,
+        2026111912,
+        2026111913,
+        2026111914,
+        2026111915
+      ]
+    },
+    "semana": {
+      "nome": "irace_brkga_api_180s_semana",
+      "max_experiments": 1000,
+      "seeds_irace": [
+        2026111821,
+        2026111822,
+        2026111823
+      ],
+      "sementes_selecao": [
+        2026112001,
+        2026112002,
+        2026112003,
+        2026112004,
+        2026112005,
+        2026112006,
+        2026112007,
+        2026112008,
+        2026112009,
+        2026112010,
+        2026112011,
+        2026112012,
+        2026112013,
+        2026112014,
+        2026112015
+      ]
+    }
+  }
+}

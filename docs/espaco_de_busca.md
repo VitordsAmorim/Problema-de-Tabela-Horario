@@ -283,6 +283,12 @@ protocolo, fixados antes do irace.
 | ALNS ITC | razão de declínio | log, 0,001–0,10 |
 | ALNS ITC | penalidade interna por faltante | log, 100–10000 |
 
+O perfil específico `brkga_api_ufes` mantém dois genes por aula e usa RCL inteira 2–8:
+com RCL 1, o gene de escolha não influencia a alocação. Nesse perfil, a população tem
+mínimo 20 e teto medido, no máximo 100, sob 180 segundos totais. As outras três faixas
+BRKGA da tabela permanecem iguais. O domínio e os comandos dos perfis de 24 horas e uma
+semana estão no [guia BRKGA](BRKGA_E_CPLEX.md#sintonia-da-api-24-horas-e-uma-semana).
+
 Arquivos executáveis em `tuning/irace/comparacao/`. B e população dos arquivos-base
 são substituídos pelo domínio congelado em `calibracao_temporal` do plano. Sintonia
 preservada recusa ausência de piloto e mudança de máquina, código, entradas, orçamento

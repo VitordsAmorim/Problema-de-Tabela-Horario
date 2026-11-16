@@ -1047,6 +1047,12 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
 
 ## Campanhas comparáveis de ALNS e BRKGA
 
+A sintonia UFES com brkgaAPI, dois genes e 180 s totais possui
+[perfis de 24 horas e uma semana](BRKGA_E_CPLEX.md#sintonia-da-api-24-horas-e-uma-semana).
+O terminal faz calibração preservada no treino, congela motor/compilação e usa o executor
+temporal comum. Os perfis limitam chamadas do target, não o relógio da campanha; a seleção
+de elites é separada. Não iniciar na mesma máquina enquanto a campanha ALNS estiver ativa.
+
 A comparação de uma ou duas chaves no BRKGA UFES tem
 [protocolo e comandos próprios](BRKGA_E_CPLEX.md#comparação-ufes-de-uma-ou-duas-chaves-por-aula),
 com os hashes atuais das quatro instâncias de treino, referências novas de semente 42,

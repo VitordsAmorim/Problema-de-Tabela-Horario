@@ -11,6 +11,9 @@ from .protocolo import caminho
 
 
 def parametros(plano: dict, configuracao: dict) -> tuple[object, int]:
+    from .motor_brkga import conferir_motor
+
+    conferir_motor({**plano, "configuracoes": [configuracao]})
     p = dict(configuracao["parametros"])
     rcl = p.pop("rcl_tamanho", 3)
     if type(rcl) is not int or rcl < 1:
@@ -97,6 +100,7 @@ def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Pat
                 protocolo=protocolo,
                 tempo_total_s=plano["tempo_total_s"],
                 medir_desempenho=plano.get("medir_desempenho", False),
+                motor=plano.get("motor_brkga", "python"),
             )
         if plano["problema"] == "itc2007_cbctt":
             from timetable.experiments.itc import executar as rodar

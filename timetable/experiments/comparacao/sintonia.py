@@ -23,12 +23,19 @@ ARQUIVOS_RODADA = ("irace.Rdata", "elites.csv", "sementes.csv", "versao_irace.tx
 
 def arquivo_parametros(plano: dict) -> Path:
     espaco = plano.get("espaco_parametros", "padrao")
-    if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao"}:
+    if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao", "brkga_api_ufes"}:
         raise ValueError("Espaço de parâmetros desconhecido")
     if espaco == "alns_ufes_11":
         if plano["problema"] != "ufes" or plano["metodo"] != "alns":
             raise ValueError("Espaço de 11 parâmetros pertence somente ao ALNS UFES")
         return RAIZ / "tuning/irace/comparacao/alns_ufes_11_parameters.txt"
+    if espaco == "brkga_api_ufes":
+        from .motor_brkga import conferir_motor
+
+        conferir_motor(plano)
+        if plano.get("motor_brkga") != "api_cpp":
+            raise ValueError("Espaço brkga_api_ufes exige API C++")
+        return RAIZ / "tuning/irace/comparacao/brkga_api_ufes_parameters.txt"
     if espaco == "alns_ufes_selecao":
         if plano["problema"] != "ufes" or plano["metodo"] != "alns":
             raise ValueError("Espaço de seleção pertence somente ao ALNS UFES")
@@ -84,7 +91,7 @@ def valores_configuracao(plano: dict, valores: dict, *, csv_irace: bool = False)
         convertidos = {k: tipos[k](v) for k, v in vals.items()}
     except (TypeError, OverflowError) as exc:
         raise ValueError("Configuração contém valor numérico inválido") from exc
-    if plano.get("espaco_parametros") == "alns_ufes_11":
+    if plano.get("espaco_parametros") in {"alns_ufes_11", "brkga_api_ufes"}:
         # O target também valida os limites; não confiar somente na amostragem do R.
         intervalos = {}
         for linha in texto_parametros(plano).splitlines():
@@ -107,7 +114,8 @@ def _conferir_rodada(pasta: Path, manifesto_sha256: str, seed: int) -> None:
     meta = ler(pasta / "concluida.json")
     if meta["manifesto_sha256"] != manifesto_sha256 or meta["seed_irace"] != seed:
         raise ValueError("Rodada concluída pertence a outro plano")
-    if set(meta["sha256"]) != set(ARQUIVOS_RODADA):
+    if (not set(ARQUIVOS_RODADA) <= set(meta["sha256"])
+            or set(meta["sha256"]) - {*ARQUIVOS_RODADA, "orcamento_irace.json"}):
         raise ValueError("Comprovante da rodada incompleto")
     for nome, sha in meta["sha256"].items():
         if sha256_bytes((pasta / nome).read_bytes()) != sha:
@@ -166,8 +174,12 @@ def rodar_irace(
                     raise ValueError("Entrada da rodada alterada")
                 if not arq.exists():
                     arq.write_text(conteudo, encoding="utf-8", newline="\n")
+            print(f"{'Verificando target' if check else 'Executando irace'}: rodada {n}, "
+                  f"orçamento de {p['max_experiments']} avaliações; "
+                  f"log: {rodada / 'execucao.log'}",
+                  flush=True)
             with (rodada / "execucao.log").open("ab") as log:
-                subprocess.run(
+                processo = subprocess.run(
                     [
                         rscript,
                         "--vanilla",
@@ -187,8 +199,17 @@ def rodar_irace(
                     ],
                     stdout=log,
                     stderr=log,
-                    check=True,
+                    check=False,
                 )
+            if processo.returncode:
+                diagnostico = (rodada / "execucao.log").read_text(
+                    encoding="utf-8", errors="replace")[-4000:]
+                logs_target = sorted(rodada.glob("target_*.log"),
+                                     key=lambda path: path.stat().st_mtime)
+                if logs_target:
+                    diagnostico += "\n" + logs_target[-1].read_text(
+                        encoding="utf-8", errors="replace")[-4000:]
+                raise RuntimeError(f"irace falhou; consulte {rodada}:\n{diagnostico}")
             if check:
                 gravar(rodada / "verificada.json", {
                     "manifesto_sha256": m["sha256"], "seed_irace": seed,
@@ -204,7 +225,10 @@ def rodar_irace(
                     "manifesto_sha256": m["sha256"],
                     "seed_irace": seed,
                     "sha256": {
-                        n: sha256_bytes((rodada / n).read_bytes()) for n in ARQUIVOS_RODADA
+                        n: sha256_bytes((rodada / n).read_bytes())
+                        for n in (*ARQUIVOS_RODADA, *(
+                            ["orcamento_irace.json"]
+                            if (rodada / "orcamento_irace.json").exists() else []))
                     },
                 },
             )

@@ -59,3 +59,7 @@ write.csv(elites, file.path(rodada, "elites.csv"), row.names = FALSE)
 write.csv(irace::get_instanceID_seed_pairs(res),
           file.path(rodada, "sementes.csv"), row.names = FALSE)
 writeLines(as.character(packageVersion("irace")), file.path(rodada, "versao_irace.txt"))
+# O irace pode exceder maxExperiments ao completar um bloco; registrar o realizado.
+writeLines(sprintf('{"solicitadas":%d,"realizadas":%d,"blockSize":%d}',
+                   scenario$maxExperiments, sum(!is.na(res$experiments)), scenario$blockSize),
+           file.path(rodada, "orcamento_irace.json"))

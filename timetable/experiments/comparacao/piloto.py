@@ -714,6 +714,10 @@ def conferir_calibracao(plano: dict) -> None:
             for r in medicoes
         ):
             raise ValueError("Calibração dos 11 exige medições com temperaturas absolutas")
+    if plano.get("motor_brkga") == "api_cpp":
+        for campo in ("motor_brkga", "genes_por_aula", "compilacao_api"):
+            if c.get(campo) != plano.get(campo):
+                raise ValueError(f"Calibração usa outro motor/compilação: {campo}")
     if (
         c["problema"] != plano["problema"]
         or c["metodo"] != plano["metodo"]

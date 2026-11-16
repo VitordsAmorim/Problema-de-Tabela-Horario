@@ -96,6 +96,9 @@ def validar_plano(
         raise ValueError("Versão ou problema do plano inválido")
     if plano.get("metodo") not in {"alns", "brkga"} or plano.get("etapa") not in ETAPAS:
         raise ValueError("Método ou etapa inválido")
+    from .motor_brkga import conferir_motor
+
+    conferir_motor(plano, binario=preservado)
     nome_seguro(plano["nome"])
     validar_particoes(plano["particoes"])
     if plano["problema"] == "ufes":
@@ -205,6 +208,10 @@ def validar_plano(
     ):
         raise ValueError("Campanhas exigem Python 3.11.9 e PYTHONHASHSEED=0")
     fontes = {}
+    for relativo, esperado in plano.get("fontes_auxiliares_sha256", {}).items():
+        if sha256_bytes(caminho(raiz, relativo).read_bytes()) != esperado:
+            raise ValueError(f"Fonte auxiliar alterada: {relativo}")
+        fontes[relativo] = esperado
     if plano["problema"] == "ufes":
         relativo = "config/ufes/pesos_soft.toml"
         fontes[relativo] = sha256_bytes((raiz / relativo).read_bytes())
@@ -340,6 +347,10 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
         "calibracao_temporal",
         "decisoes_experimentais",
         "racing",
+        "motor_brkga",
+        "genes_por_aula",
+        "compilacao_api",
+        "fontes_auxiliares_sha256",
     ):
         if plano.get(k) != anterior.get(k):
             raise ValueError(f"Protocolo alterado após a sintonia/seleção: {k}")

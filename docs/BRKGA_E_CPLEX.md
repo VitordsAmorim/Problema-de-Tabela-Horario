@@ -116,8 +116,109 @@ exigem suas referências próprias. A extensão registra fontes, compilador, fla
 do binário e revisão upstream em `configuracao.motor_brkga`. Binário desatualizado ou
 adulterado é recusado. Compilar em outra máquina exige novo manifesto; a DLL não é
 versionada. O suporte validado é Windows x64 com MinGW; outros ambientes exigem validação.
-O piloto de motores abaixo admite a API. A comparação de uma ou duas chaves, a comparação
-com ALNS e o irace continuam com Python. Não retomar suas campanhas com a API.
+O piloto de motores e o perfil de sintonia abaixo admitem a API. Planos temporais registram
+`motor_brkga`, `genes_por_aula` e `compilacao_api`; ausência do motor mantém Python para
+compatibilidade. Não retomar campanhas Python com a API. Seleção e avaliação conservam
+a identidade do motor e recusam outra compilação, inclusive com os mesmos parâmetros.
+
+### Sintonia da API: 24 horas e uma semana
+
+O perfil [irace_brkga_api.json](../config/ufes/irace_brkga_api.json) usa a VIXNBK235659,
+Python 3.11.9, R 4.6.1, irace 4.4.3, uma thread e avaliações sequenciais de **180 s totais**.
+Somente ALG_20232, ALG_20241, VIX_20232 e VIX_20241 participam da calibração, racing e seleção.
+A API mantém dois genes por aula, uma população e nenhuma busca local. As referências de
+fixações são as quatro iniciais selecionadas para o ALNS em `config/ufes/alns_irace_11.json`,
+com suas sementes individuais e hashes; já estão no Git e não viram população BRKGA.
+O custo de preparar essa referência não é uma construção de indivíduos BRKGA. A remedição
+do ALNS conserva essas grades, mantendo as mesmas fixações para ambos os algoritmos.
+
+| Perfil | Rodadas independentes | Orçamento por rodada | Total solicitado | Tempo nominal do racing |
+|---|---|---|---|---|
+| `24h` | 1 | 400 avaliações | 400 | 20 h |
+| `semana` | 3 | 1.000 avaliações | 3.000 | 150 h |
+
+Os nomes indicam reservas aproximadas, não limites rígidos de relógio. Uma avaliação é uma
+configuração × instância × semente; não é uma configuração distinta. Acrescentar calibração,
+checagem R, inicialização de processos e persistência. O irace pode terminar sem consumir
+todo o orçamento ou excedê-lo ao completar blocos. `orcamento_irace.json` registra chamadas
+solicitadas e realizadas em cada rodada; o recibo de conclusão protege seu hash.
+A seleção posterior é separada. Não executar os dois perfis simultaneamente;
+não concorrer com a campanha ALNS. A trava compartilhada impede concorrência entre estes
+perfis; `-MaquinaOciosa` declara que as demais cargas intensivas já foram encerradas.
+
+Antes do racing, a calibração mede quatro configurações (população/RCL: 20/2, 30/3, 60/8,
+100/8), nas quatro instâncias, com duas sementes: 32 avaliações, 1h36 nominais. Os registros
+canônicos e manifestos ficam preservados em
+`outputs/ufes/brkga/campanhas/calibracao_irace_brkga_api_180s/`.
+O teto da população é o menor entre 100 e a estimativa conservadora que permite população
+inicial mais cinco gerações, usando a soma dos maiores custos de decodificação e validação,
+sem creditar elites e com 10% de margem. É uma estimativa, não garantia sobre toda configuração.
+Se não houver intervalo acima de 20, ou alguma execução não produzir solução factível,
+o fluxo para antes do irace. A referência de população 30 é reduzida ao teto quando necessário.
+
+O domínio medido substitui a faixa de população do
+[arquivo de parâmetros](../tuning/irace/comparacao/brkga_api_ufes_parameters.txt).
+Os demais domínios são elite 0,10–0,35, mutantes 0,05–0,30, herança elite 0,55–0,90 e
+RCL inteira 2–8. RCL 1 é excluída porque desativa a escolha pelo segundo gene.
+O racing usa blocos completos das quatro instâncias, `firstTest=1`, `eachTest=1`, `mu=4`,
+confiança 0,95, Friedman e elitismo; capping e postselection desligados. O target devolve
+a melhor FO factível dentro do prazo, ou `1e12` sem solução factível; falha técnica interrompe
+o fluxo. Gerações e estagnação não encerram a busca temporal.
+
+**Terminal na VIX.** Usar o próprio repositório e sua `.venv`; atualizar a revisão somente
+depois de terminar a campanha ALNS. Não atualizar código/dependências nem recompilar a DLL
+entre calibração, sintonia e seleção. Os perfis exigem código commitado e entradas compatíveis.
+Compilar explicitamente e conferir antes da primeira coleta (não iniciam buscas):
+
+```powershell
+.\scripts\experimentos\irace_brkga_api.ps1 -Etapa Compilar
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Conferir
+```
+
+`Conferir` verifica versões, referências, hashes, compilação e revisão; retorna falha se
+houver pendências. Referências ausentes ou divergentes exigem conferir a revisão recebida;
+o fluxo não as reconstrói nem substitui automaticamente.
+Quando a máquina estiver livre, escolher o perfil desejado:
+
+```powershell
+# Calibra, congela o plano, verifica o target real e inicia somente o racing de 24h:
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Completo -MaquinaOciosa
+
+# Em outro momento: três rodadas independentes; reutiliza calibração íntegra e compatível:
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil semana -Etapa Completo -MaquinaOciosa
+```
+
+São campanhas separadas, não uma ampliação do manifesto de 24h. A semanal parte da referência
+declarada e usa outras sementes irace. Se os resultados de 24h motivarem alteração de domínio,
+será necessário outro perfil e nova calibração, preservando as campanhas existentes.
+Repetir o comando do mesmo perfil retoma avaliações concluídas pelo cache e o estado do irace,
+sem escolher a melhor tentativa, recompilar ou sobrescrever manifestos. Tentativas interrompidas
+permanecem registradas. A checagem R usa três chamadas técnicas fora do orçamento do racing.
+
+Também existem etapas separadas: `Calibrar`, `Preparar`, `Verificar` e `Executar`.
+`Preparar` somente congela o plano após a calibração; não executa o target.
+`Executar` exige verificação R concluída para o mesmo manifesto. Etapas que executam algoritmos
+exigem `-MaquinaOciosa`. O padrão, quando `-Etapa` é omitido, é somente `Conferir`.
+R pode ser indicado por `-Rscript 'C:/Program Files/R/R-4.6.1/bin/Rscript.exe'`.
+
+```powershell
+# Consulta durante a execução, em outro terminal:
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Status
+# Depois de concluir todas as rodadas, consultar elites sem iniciar novas buscas:
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Resumir
+# Etapa adicional: elites distintas + referência, quatro instâncias e 15 sementes novas:
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Selecionar -MaquinaOciosa
+```
+
+Trocar `24h` por `semana` seleciona a outra campanha. `Selecionar` custa 60 avaliações por
+candidata (3 h nominais) e não executa as seis instâncias reservadas. Se a semanal for a
+sintonia definitiva, pode-se selecionar apenas suas elites. Seleção da configuração e
+conclusão estatística sobre métodos são etapas diferentes; empate não vira vencedor forçado.
+Os resultados ficam em `outputs/ufes/brkga/irace/irace_brkga_api_180s_24h/` e
+`outputs/ufes/brkga/irace/irace_brkga_api_180s_semana/`; seleção acrescenta `_selecao`.
+Conservar pastas completas (Rdata, recibos, coleções SQLite e logs), calibração e referências
+ao transferir os dados; não copiar apenas ponteiros de registros nem a DLL/`.venv`.
+Nenhum destes comandos preenche automaticamente a tabela do artigo ou inicia avaliação final.
 
 ### Piloto temporal Python versus API híbrida
 

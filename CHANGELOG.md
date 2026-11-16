@@ -13,6 +13,18 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 15/11/2026: Sintonia temporal UFES com brkgaAPI
+
+Por decisão do autor, a sintonia BRKGA usa a API adaptada, dois genes e 180 segundos
+totais por avaliação. Os perfis de aproximadamente 24 horas (400 chamadas solicitadas)
+e uma semana (três rodadas de 1.000) compartilham calibração preservada no treino, com
+sementes e manifestos separados. O irace pode completar blocos além do orçamento;
+as chamadas realizadas são registradas e protegidas por hash. RCL começa em 2 para
+manter influência do segundo gene; população é limitada por medição na VIX. As fixações
+vêm das mesmas quatro iniciais selecionadas para o ALNS, já versionadas. Motor e compilação
+integram a identidade do protocolo, sem mudar campanhas Python existentes. Seleção de
+elites usa 15 sementes novas por instância; avaliação final permanece uma etapa posterior.
+
 ## 15/11/2026: Publicar a revisão e encaminhar a execução de 24 horas à VIX
 
 O autor informa ter mandado executar o estudo na outra máquina, a VIXNBK235659,
@@ -343,7 +355,6 @@ adicionais lembrado pelo autor. “Organizar planilha reunião” depende de 12 
 não disponibilizadas pelo leitor de histórico; esse limite está indicado na ficha.
 
 ---
-
 
 ## 15/11/2026: Leitura das iniciais históricas e revisão para publicação
 

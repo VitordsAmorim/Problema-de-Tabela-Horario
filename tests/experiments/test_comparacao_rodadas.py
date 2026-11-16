@@ -1,6 +1,7 @@
 """Seleção de rodadas, recuperação íntegra e proteção dos planos derivados."""
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -32,6 +33,7 @@ def preparar_executor(tmp_path, monkeypatch):
         if comando[-1] != "--check":
             for nome in sintonia.ARQUIVOS_RODADA:
                 (pasta / nome).write_text(nome, encoding="utf-8")
+        return subprocess.CompletedProcess(comando, 0)
 
     monkeypatch.setattr(sintonia.subprocess, "run", executar)
     return manifesto, comandos, registros

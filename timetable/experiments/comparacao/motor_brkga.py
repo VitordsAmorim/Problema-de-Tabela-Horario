@@ -1,0 +1,22 @@
+"""Identidade explícita do motor e da compilação nas campanhas temporais."""
+
+
+def conferir_motor(plano: dict, *, binario: bool = False) -> None:
+    motor = plano.get("motor_brkga", "python")
+    if motor not in {"python", "api_cpp"}:
+        raise ValueError("Motor BRKGA desconhecido")
+    if motor == "api_cpp":
+        if (plano["metodo"] != "brkga" or plano["problema"] != "ufes"
+                or plano.get("genes_por_aula") != 2):
+            raise ValueError("API C++ exige BRKGA UFES com dois genes por aula")
+        if any(type(s) is not int or not 0 < s < 2**32 for s in plano["sementes"]):
+            raise ValueError("Sementes da API devem caber em uint32")
+        if plano.get("espaco_parametros") == "brkga_api_ufes":
+            for cfg in plano["configuracoes"]:
+                if cfg["parametros"].get("rcl_tamanho", 3) < 2:
+                    raise ValueError("Este espaço exige RCL >= 2 para ativar o segundo gene")
+        if binario:
+            from timetable.solver.brkga.compilar_api import conferir_binario
+
+            if plano.get("compilacao_api") != conferir_binario()[1]:
+                raise ValueError("Compilação da API diverge do plano congelado")

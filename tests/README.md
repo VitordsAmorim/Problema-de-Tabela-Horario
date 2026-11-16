@@ -37,3 +37,9 @@ retomada de pares e análise com censura em `experiments/test_motores_brkga.py`.
 `experiments/test_motores_brkga_integracao.py` executa um par real de um segundo na Toy,
 confere o orçamento total e revalida as grades persistidas com o avaliador canônico.
 Esses testes não executam a matriz de treino nem medem superioridade de um motor.
+
+A sintonia da API tem contratos de orçamento, calibração e identidade do binário em
+`experiments/test_irace_brkga_api.py`, além de testes do terminal nos dois PowerShells.
+`experiments/test_irace_brkga_api_integracao.py` verifica o target R/irace com a API real
+na Toy e os dois calendários de racing com custo sintético; registra orçamento realizado,
+inclusive o possível excesso por blocos. Exige R/irace e g++; não inicia campanha no treino.
