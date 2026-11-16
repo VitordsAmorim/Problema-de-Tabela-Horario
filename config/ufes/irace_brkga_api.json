@@ -95,6 +95,44 @@
         2026112014,
         2026112015
       ]
+    },
+    "6h": {
+      "nome": "irace_brkga_api_180s_6h",
+      "maquinas": [
+        "Brisingr"
+      ],
+      "finalidade": "exploracao",
+      "max_experiments": 80,
+      "seeds_irace": [
+        2026112611
+      ],
+      "sementes_selecao": [
+        2026112701,
+        2026112702,
+        2026112703,
+        2026112704,
+        2026112705,
+        2026112706,
+        2026112707,
+        2026112708,
+        2026112709,
+        2026112710,
+        2026112711,
+        2026112712,
+        2026112713,
+        2026112714,
+        2026112715
+      ],
+      "nome_calibracao": "calibracao_irace_brkga_api_180s_6h",
+      "sementes_calibracao": [
+        2026112601,
+        2026112602
+      ],
+      "racing": {
+        "nbIterations": 2,
+        "minNbSurvival": 2
+      },
+      "horas_planejadas": 6
     }
   }
 }

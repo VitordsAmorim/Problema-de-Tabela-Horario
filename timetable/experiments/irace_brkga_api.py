@@ -32,6 +32,11 @@ def carregar(raiz: Path, perfil: str, maquina: str = "VIX") -> tuple[dict, dict]
     if (config["versao"] != 1 or config["tempo_total_s"] != 180
             or config["parallel"] != 1 or perfil not in config["perfis"]):
         raise ValueError("Perfil exige 180 segundos totais e execução sequencial")
+    escolhido = config["perfis"][perfil]
+    for campo in ("nome_calibracao", "sementes_calibracao"):
+        if campo in escolhido:
+            config[campo] = copy.deepcopy(escolhido[campo])
+    config["racing"].update(escolhido.get("racing", {}))
     entradas = campanha.ler(caminho(raiz, config["config_entradas"]))
     for ref in entradas["instancias"].values():
         if sha256_bytes(caminho(raiz, ref["arquivo"]).read_bytes()) != ref["instancia_sha256"]:
@@ -53,6 +58,8 @@ def carregar(raiz: Path, perfil: str, maquina: str = "VIX") -> tuple[dict, dict]
                 p[campo] = [s + 10000 for s in p[campo]]
     else:
         raise ValueError(f"Máquina desconhecida: {escolhida}; use Brisingr ou VIXNBK235659")
+    if config["maquina"] not in escolhido.get("maquinas", [config["maquina"]]):
+        raise ValueError(f"Perfil {perfil} autorizado somente em {escolhido['maquinas']}")
     return config, config["perfis"][perfil]
 
 
@@ -107,14 +114,18 @@ def conferir(raiz: Path, config: dict, perfil: dict, rscript: str) -> dict:
             pendencias.append(str(exc))
     total = perfil["max_experiments"] * len(perfil["seeds_irace"])
     piloto, pasta = pastas(raiz, config, perfil)
+    n_calibracao = len(config["calibracao"]) * len(config["instancias"]) * len(
+        config["sementes_calibracao"])
     return {"buscas_executadas": 0, "perfil": perfil["nome"], "motor": "api_cpp",
             "maquina": config["maquina"], "calibracao": str(piloto), "resultados": str(pasta),
             "genes_por_aula": 2, "tempo_total_s": 180, "parallel": 1,
             "avaliacoes_solicitadas_irace": total, "horas_nominais_irace": total * 180 / 3600,
-            "avaliacoes_calibracao": len(config["calibracao"]) * 4
-            * len(config["sementes_calibracao"]),
+            "avaliacoes_calibracao": n_calibracao, "avaliacoes_check": 3,
+            "horas_nominais_com_preparacao": (total + n_calibracao + 3) * 180 / 3600,
+            "horas_planejadas": perfil.get("horas_planejadas"),
+            "finalidade": perfil.get("finalidade", "sintonia"), "racing": config["racing"],
             "pendencias": pendencias,
-            "aviso": "24h/semana são estimativas; irace pode exceder chamadas ao completar "
+            "aviso": "Duração estimada, sem corte rígido; irace pode exceder chamadas ao completar "
             "blocos. Seleção é separada."}
 
 
@@ -279,7 +290,7 @@ def status(pasta: Path) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=ETAPAS)
-    ap.add_argument("--perfil", choices=["24h", "semana"], default="24h")
+    ap.add_argument("--perfil", choices=["6h", "24h", "semana"], default="24h")
     ap.add_argument("--maquina", type=str.casefold, choices=["auto", "brisingr", "vix"],
                     default="auto")
     ap.add_argument("--rscript", default=os.environ.get("TT_RSCRIPT") or shutil.which("Rscript")
@@ -304,7 +315,7 @@ def main() -> int:
     pendencias = conferir(raiz, config, perfil, args.rscript)["pendencias"]
     if pendencias:
         raise ValueError("\n".join(pendencias))
-    # Os dois perfis compartilham máquina e piloto, mas nunca podem rodar simultaneamente.
+    # Perfis da mesma máquina nunca podem rodar simultaneamente.
     with travar_diretorio(raiz / "outputs/ufes/brkga/irace/controle_api"):
         if args.etapa in {"calibrar", "completo"}:
             calibrar(raiz, config, piloto)

@@ -31,6 +31,7 @@ def test_check_real_api_cache_e_binario_congelado(repositorio, tmp_path, monkeyp
     p.update(etapa="sintonia", tempo_total_s=5, seeds_irace=[2026111811],
              max_experiments=400, parallel=1, motor_brkga="api_cpp", genes_por_aula=2,
              espaco_parametros="brkga_api_ufes", compilacao_api=compilar_api.conferir_binario()[1])
+    p["racing"].update(nbIterations=2, minNbSurvival=2)
     p["instancias"] = p["instancias_sintonia"] = ["toy_UFES"]
     p["particoes"] = {"treino": ["toy_UFES"], "validacao": [],
                        "avaliacao_final": [], "descritivo": []}
@@ -79,12 +80,15 @@ def test_check_real_api_cache_e_binario_congelado(repositorio, tmp_path, monkeyp
         assert medicao["n"] > 0 and 0 < medicao["max_s"] <= medicao["total_s"]
 
 
-@pytest.mark.parametrize("perfil", ["24h", "semana"])
-def test_racing_perfis_com_r_real_e_custo_sintetico(tmp_path, perfil):
+@pytest.mark.parametrize("perfil,custo", [
+    ("24h", "ordenado"), ("semana", "ordenado"), ("6h", "ordenado"),
+    ("6h", "empate"), ("6h", "aleatorio"),
+])
+def test_racing_perfis_com_r_real_e_custo_sintetico(tmp_path, perfil, custo):
     rscript = shutil.which("Rscript")
     if not rscript:
         pytest.skip("Exige Rscript e irace 4.4.3")
-    config, perfil_config = carregar(RAIZ, perfil)
+    config, perfil_config = carregar(RAIZ, perfil, "Brisingr")
     rodada = tmp_path / "rodada"
     rodada.mkdir()
     shutil.copyfile(RAIZ / "tuning/irace/comparacao/brkga_api_ufes_parameters.txt",
@@ -116,6 +120,15 @@ stopifnot(nrow(irace::getFinalElites(res, n=0)) > 0,
           res$scenario$firstTest == 1L, res$scenario$mu == 4L,
           identical(res$scenario$capping, FALSE))
 ''', encoding="utf-8")
+    if custo != "ordenado":
+        texto = driver.read_text(encoding="utf-8")
+        texto = texto.replace("sum(as.numeric(unlist(cfg[nomes])))",
+                              "1e12" if custo == "empate" else "runif(1)")
+        driver.write_text(texto, encoding="utf-8")
+    if perfil == "6h":
+        with driver.open("a", encoding="utf-8") as f:
+            f.write("\nstopifnot(res$scenario$nbIterations == 2L, "
+                    "res$scenario$minNbSurvival == 2L)\n")
     args = [rscript, "--vanilla", str(driver), str(tmp_path), str(rodada), sys.executable,
             str(RAIZ), str(perfil_config["max_experiments"]),
             str(perfil_config["seeds_irace"][0]), "1"]
@@ -123,6 +136,8 @@ stopifnot(nrow(irace::getFinalElites(res, n=0)) > 0,
               "postselection", "testType"):
         valor = config["racing"][k]
         args.append(str(int(valor)) if type(valor) is bool else str(valor))
+    if "nbIterations" in config["racing"]:
+        args.extend(str(config["racing"][k]) for k in ("nbIterations", "minNbSurvival"))
     proc = subprocess.run(args, capture_output=True, text=True, encoding="utf-8",
                           errors="replace", timeout=90)
     assert proc.returncode == 0, proc.stdout + proc.stderr

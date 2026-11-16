@@ -399,8 +399,12 @@ def validar_racing(plano: dict) -> None:
     r = plano.get("racing", {})
     nomes = {"firstTest", "blockSize", "eachTest", "mu", "confidence", "elitist",
              "postselection", "testType"}
-    if set(r) != nomes:
-        raise ValueError("Declare os oito parâmetros efetivos do racing")
+    controles = {"nbIterations", "minNbSurvival"}
+    if set(r) not in (nomes, nomes | controles):
+        raise ValueError("Declare os oito parâmetros do racing e, opcionalmente, "
+                         "nbIterations e minNbSurvival juntos")
+    if controles <= set(r) and any(type(r[k]) is not int or r[k] < 1 for k in controles):
+        raise ValueError("Iterações e sobreviventes do irace devem ser inteiros positivos")
     if any(type(r[k]) is not int or r[k] < 1
            for k in ("firstTest", "blockSize", "eachTest", "mu")):
         raise ValueError("Calendário do racing e mu devem ser inteiros positivos")

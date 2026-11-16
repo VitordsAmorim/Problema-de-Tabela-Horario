@@ -14,7 +14,7 @@ pytestmark = pytest.mark.rapido
 
 @pytest.mark.parametrize("shell_nome", ["powershell", "pwsh"])
 @pytest.mark.parametrize("etapa,perfil,maquina,falhar", [
-    ("Conferir", "24h", "Auto", False), ("Completo", "semana", "Brisingr", False),
+    ("Conferir", "6h", "Brisingr", False), ("Conferir", "24h", "Auto", False), ("Completo", "semana", "Brisingr", False),
     ("Executar", "24h", "VIX", True)])
 def test_terminal_encaminha_e_restaura(tmp_path, shell_nome, etapa, perfil, maquina, falhar):
     shell = shutil.which(shell_nome)

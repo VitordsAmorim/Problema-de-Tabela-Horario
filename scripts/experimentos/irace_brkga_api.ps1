@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("24h", "semana")][string]$Perfil = "24h",
+    [ValidateSet("6h", "24h", "semana")][string]$Perfil = "24h",
     [ValidateSet("Auto", "Brisingr", "VIX")][string]$Maquina = "Auto",
     [ValidateSet("Conferir", "Compilar", "Calibrar", "Preparar", "Verificar", "Executar",
                  "Completo", "Status", "Selecionar", "Resumir")]

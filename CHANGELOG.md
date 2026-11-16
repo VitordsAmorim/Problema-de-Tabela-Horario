@@ -13,6 +13,18 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 16/11/2026: Exploração BRKGA de aproximadamente seis horas na Brisingr
+
+O autor solicitou preparar uma sintonia exploratória local para executar pelo terminal.
+O perfil `6h` mantém API C++, cinco parâmetros lineares, dois genes, 180 s por avaliação
+e as quatro instâncias de treino. Preserva a calibração de 32 execuções, três checks e
+solicita 80 avaliações ao irace: 5h45 nominais, sem corte rígido no relógio. Para viabilizar
+esse orçamento, declara duas iterações internas e mínimo de duas elites no irace; os
+controles automáticos do cenário maior exigem pelo menos 400 avaliações. A calibração,
+as sementes e os resultados exploratórios ficam separados dos perfis maiores e da VIX.
+Reavaliar elites continua sendo uma etapa posterior, fora das seis horas. Preparar e
+validar o perfil não inicia a campanha nem congela uma configuração vencedora.
+
 ## 16/11/2026: Sintonia BRKGA independente na Brisingr
 
 Por solicitação do autor, os perfis de 24 horas e uma semana também podem ser executados

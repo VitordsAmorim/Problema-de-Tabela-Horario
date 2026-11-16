@@ -222,3 +222,42 @@ def test_execucao_exige_check_da_mesma_campanha(monkeypatch, tmp_path):
                     {"manifesto_sha256": "outro"})
     with pytest.raises(ValueError, match="Verificar"):
         fluxo.executar(tmp_path, "Rscript")
+
+
+def test_perfil_6h_orcamento_calibracao_propria_e_treino(monkeypatch):
+    config, perfil = fluxo.carregar(RAIZ, "6h", "Brisingr")
+    normal, _ = fluxo.carregar(RAIZ, "24h", "Brisingr")
+    assert perfil["max_experiments"] == 80 and len(perfil["seeds_irace"]) == 1
+    assert perfil["finalidade"] == "exploracao"
+    assert config["racing"] == {**normal["racing"], "nbIterations": 2, "minNbSurvival": 2}
+    assert config["nome_calibracao"] != normal["nome_calibracao"]
+    usadas = set(normal["sementes_calibracao"])
+    for p in normal["perfis"].values():
+        usadas.update(p["seeds_irace"] + p["sementes_selecao"])
+    assert not usadas.intersection(config["sementes_calibracao"])
+    assert config["calibracao"] == normal["calibracao"]
+    assert set(config["instancias"]) == {"ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"}
+    monkeypatch.setattr(fluxo, "referencias", lambda *a: ({}, {}, []))
+    for nome in ("ambiente_execucao", "identificar", "conferir_binario", "conferir_r"):
+        monkeypatch.setattr(fluxo, nome, lambda *a: None)
+    resultado = fluxo.conferir(RAIZ, config, perfil, "Rscript")
+    assert resultado["buscas_executadas"] == 0 and not resultado["pendencias"]
+    assert resultado["avaliacoes_calibracao"] == 32
+    assert resultado["horas_nominais_com_preparacao"] == 5.75
+    assert resultado["horas_planejadas"] == 6
+    with pytest.raises(ValueError, match="somente"):
+        fluxo.carregar(RAIZ, "6h", "VIX")
+
+
+@pytest.mark.parametrize("controles", [
+    {"nbIterations": 2}, {"nbIterations": 0, "minNbSurvival": 2},
+    {"nbIterations": 2, "minNbSurvival": True},
+])
+def test_controles_exploratorios_invalidos(controles):
+    from timetable.experiments.comparacao.protocolo import validar_racing
+
+    config, _ = fluxo.carregar(RAIZ, "24h")
+    p = plano_api()
+    p["racing"] = {**config["racing"], **controles}
+    with pytest.raises(ValueError):
+        validar_racing(p)

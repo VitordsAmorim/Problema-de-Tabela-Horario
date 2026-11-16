@@ -106,3 +106,12 @@ def test_cli_nao_sobrescreve_plano_derivado(tmp_path, monkeypatch, comando):
     with pytest.raises(FileExistsError, match="não são sobrescritos"):
         cli.main()
     assert arquivo.read_text(encoding="utf-8") == "decisões prévias"
+
+
+@pytest.mark.parametrize("check", [False, True])
+def test_executor_encaminha_controles_explicitos_ao_r(tmp_path, monkeypatch, check):
+    manifesto, comandos, _ = preparar_executor(tmp_path, monkeypatch)
+    manifesto["plano"]["racing"].update(nbIterations=2, minNbSurvival=2)
+    sintonia.rodar_irace(tmp_path, "Rscript", numero_rodada=1, check=check)
+    assert comandos[0][18:20] == ["2", "2"]
+    assert (comandos[0][-1] == "--check") == check

@@ -195,6 +195,8 @@ def rodar_irace(
                           else str(p["racing"][k]) for k in (
                               "firstTest", "blockSize", "eachTest", "mu", "confidence",
                               "elitist", "postselection", "testType")),
+                        *([str(p["racing"][k]) for k in ("nbIterations", "minNbSurvival")]
+                          if "nbIterations" in p["racing"] else []),
                         *(["--check"] if check else []),
                     ],
                     stdout=log,

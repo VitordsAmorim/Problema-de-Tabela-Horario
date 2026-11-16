@@ -1,6 +1,8 @@
 # Cada rodada tem seus próprios logs, sementes, elites e estado recuperável.
 args <- commandArgs(trailingOnly = TRUE)
-modo_check <- length(args) == 16L && identical(args[16], "--check")
+modo_check <- length(args) > 0L && identical(tail(args, 1L), "--check")
+if (modo_check) args <- head(args, -1L)
+if (!length(args) %in% c(15L, 17L)) stop("Argumentos do executor inválidos")
 pasta <- normalizePath(args[1], winslash = "/", mustWork = TRUE)
 rodada <- normalizePath(args[2], winslash = "/", mustWork = TRUE)
 python <- normalizePath(args[3], winslash = "/", mustWork = TRUE)
@@ -26,7 +28,6 @@ target <- function(experiment, scenario) {
   if (length(valores) != 2 || any(!is.finite(valores))) stop("Saída inválida do target")
   list(cost = valores[1], time = valores[2])
 }
-if (length(args) != 15L && !modo_check) stop("Argumentos do executor inválidos")
 scenario <- list(
   parameters = irace::readParameters(file.path(rodada, "parameters.txt")),
   configurationsFile = file.path(rodada, "default.txt"),
@@ -43,6 +44,14 @@ scenario <- list(
   capping = FALSE, postselection = as.logical(as.integer(args[14])),
   deterministic = FALSE, debugLevel = 1L
 )
+if (length(args) == 17L) {
+  scenario$nbIterations <- as.integer(args[16])
+  scenario$minNbSurvival <- as.integer(args[17])
+  if (anyNA(c(scenario$nbIterations, scenario$minNbSurvival)) ||
+      scenario$nbIterations < 1L || scenario$minNbSurvival < 1L) {
+    stop("Iterações e sobreviventes devem ser positivos")
+  }
+}
 if (isTRUE(scenario$postselection)) stop("Racing não declarado")
 if (modo_check) {
   set.seed(scenario$seed)
