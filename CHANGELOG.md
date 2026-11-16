@@ -13,6 +13,44 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 15/11/2026: Publicar a revisão e encaminhar a execução de 24 horas à VIX
+
+O autor informa ter mandado executar o estudo na outra máquina, a VIXNBK235659,
+após a publicação da revisão `44d799bacf4c5d60ac7c20cef935374d4d2af685` na
+`main`. O início é informado pelo autor; a fase efetivamente alcançada, o commit
+usado na VIX e os resultados ainda dependem da leitura dos registros dessa máquina.
+Este registro não declara calibração, racing ou seleção concluídos.
+
+A sequência de decisões que fundamenta essa execução está nas entradas anteriores
+deste histórico: revisar os parâmetros do ALNS UFES; adotar onze parâmetros juntos,
+com exploração linear e temperaturas inicial/mínima absolutas; comparar os quatro
+construtivos com as mesmas 100 sementes nas quatro instâncias de treino; escolher
+as melhores grades factíveis de `fo_gulosa_cpp`, com menor seed no empate; realizar
+o piloto na Brisingr; e priorizar uma primeira sintonia de aproximadamente 24 horas
+para obter dados preliminares, deixando a versão de até duas semanas para depois.
+
+Os trabalhos pendentes foram commitados e integrados às mudanças já publicadas.
+A validação local da revisão reuniu 910 testes rápidos, 93 testes direcionados do
+fluxo e da regressão, e um teste adicional que reproduziu as quatro grades
+selecionadas. Lint, consistência documental e dependências também passaram.
+Essas verificações locais não substituem a calibração de tempo na VIX.
+
+O plano executável é `config/ufes/alns_irace_11_vix_24h.json`, pelo comando
+`scripts/experimentos/irace_ufes_vix_24h.ps1 -Etapa Executar -MaquinaOciosa`.
+Ele prevê remedição local das mesmas iniciais, piloto e confirmação, check do target,
+até 360 avaliações do irace e reavaliação de todas as elites distintas e da referência
+com três sementes por instância de treino. As seis instâncias reservadas permanecem
+fora desta execução. Os tempos da Brisingr não são usados como medições da VIX.
+
+As evidências esperadas ficam em
+`outputs/ufes/alns/irace/alns_ufes_11_vix_24h/`: `fluxo.json`, preparação local,
+manifestos, logs e checkpoints da sintonia, registros e resumo da seleção.
+O próximo marco é conferir esse conjunto, incluindo revisão, ambiente, completude,
+factibilidade, FO e tempo, antes de declarar uma configuração selecionada.
+Durante a execução e eventual retomada, conservar a revisão e as dependências
+originais da campanha; atualizações documentais posteriores não exigem atualizar
+o checkout em execução.
+
 ## 15/11/2026: Autorizar a primeira sintonia de 24 horas na VIX
 
 O autor autoriza registrar os trabalhos pendentes e publicar a revisão para executar
