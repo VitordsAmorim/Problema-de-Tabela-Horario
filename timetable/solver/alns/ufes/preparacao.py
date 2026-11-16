@@ -16,6 +16,7 @@ from timetable.solver.alns.mecanismos import (
     chave_incumbente,
     criar_seletores,
     preparar_cronograma,
+    preparar_cronograma_absoluto,
 )
 from timetable.utils.operator_metrics import OperatorMetricsCollector
 
@@ -37,7 +38,7 @@ from .estado import (
     pontuacao_aceitacao,
 )
 from .features import DestroyLimitDecrescente, PenalidadeInviabAdaptativa, Reheater, estimar_p_max
-from .parametros import ParametrosALNS
+from .parametros import ParametrosALNS, ParametrosTemperaturaLegada
 
 
 def _preparar_operadores(
@@ -124,16 +125,23 @@ def preparar_busca(
         parametros.penalidade.penalidade_nao_alocada,
     )
     termico = parametros.temperatura
-    temperatura, minima, taxa, cronograma = preparar_cronograma(
-        score_atual=pontuacao,
-        temperatura_inicial_modo=termico.temperatura_inicial_modo,
-        temperatura_inicial=termico.temperatura_inicial,
-        fracao_piora_inicial=termico.fracao_piora_inicial,
-        temperatura_minima=termico.temperatura_minima,
-        taxa_resfriamento=termico.taxa_resfriamento,
-        razao_declinio=termico.razao_declinio,
-        iters=parametros.orcamento.iters,
-    )
+    if isinstance(termico, ParametrosTemperaturaLegada):
+        temperatura, minima, taxa, cronograma = preparar_cronograma(
+            score_atual=pontuacao,
+            temperatura_inicial_modo=termico.temperatura_inicial_modo,
+            temperatura_inicial=termico.temperatura_inicial,
+            fracao_piora_inicial=termico.fracao_piora_inicial,
+            temperatura_minima=termico.temperatura_minima,
+            taxa_resfriamento=termico.taxa_resfriamento,
+            razao_declinio=termico.razao_declinio,
+            iters=parametros.orcamento.iters,
+        )
+    else:
+        temperatura, minima, taxa, cronograma = preparar_cronograma_absoluto(
+            temperatura_inicial=termico.temperatura_inicial,
+            temperatura_minima=termico.temperatura_minima,
+            iters=parametros.orcamento.iters,
+        )
     best_global, best_chave, best_sol = capturar_incumbente(
         sol,
         avaliacao,

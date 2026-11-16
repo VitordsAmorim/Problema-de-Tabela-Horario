@@ -1,0 +1,29 @@
+{
+  "descricao": "Referência exploratória dos 11 parâmetros conjuntos; não é configuração sintonizada. Confirmar faixas, B e horizonte térmico no piloto temporal.",
+  "parametros": {
+    "fracao_destroy": 0.18,
+    "worst_sample_size": 12,
+    "destroy_kappa": 5.0,
+    "repair_k_regret": 5,
+    "repair_noise_insercao": 0.04,
+    "repair_noise_prioridade": 6,
+    "selecao_reativa_b": 100,
+    "selecao_reativa_delta": 2.0,
+    "temperatura_inicial": 50.0,
+    "temperatura_minima": 0.05,
+    "penalidade_nao_alocada": 1000.0
+  },
+  "fixos": {
+    "minimo_destroy": 3,
+    "destroy_ops_ativos": null,
+    "repair_ops_ativos": null,
+    "destroy_beta": 1.0,
+    "destroy_limit_decrescente": false,
+    "penalidade_adaptativa": false,
+    "reheat_ativo": false,
+    "repair_p_max_noise": null,
+    "selecao_operador": "selecao_reativa",
+    "avaliacao_incremental": true,
+    "debug": false
+  }
+}

@@ -57,8 +57,9 @@ def main() -> int:
     s = subs.add_parser("modelo")
     s.add_argument("--problema", choices=["ufes", "itc2007_cbctt"], required=True)
     s.add_argument("--metodo", choices=["alns", "brkga"], required=True)
-    s.add_argument("--espaco-parametros", choices=["padrao", "alns_ufes_selecao"],
-                   default="padrao")
+    s.add_argument("--espaco-parametros",
+                   choices=["padrao", "alns_ufes_11", "alns_ufes_selecao"],
+                   help="UFES ALNS usa alns_ufes_11 por padrão; padrao preserva o espaço histórico")
     s.add_argument("--saida", type=Path, required=True)
     args = ap.parse_args()
     gera_plano = {"modelo", "selecao", "final", "ablacao", "controle-referencia"}
@@ -183,8 +184,7 @@ def main() -> int:
             raise FileExistsError("O modelo não sobrescreve um plano existente")
         from .sintonia import arquivo_parametros
 
-        p = modelo(args.problema, args.metodo)
-        p["espaco_parametros"] = args.espaco_parametros
+        p = modelo(args.problema, args.metodo, espaco_parametros=args.espaco_parametros)
         arquivo_parametros(p)
         gravar(args.saida, p)
         print("Rascunho criado: preencher orçamento, iniciais e aprovação das partições.")

@@ -199,3 +199,38 @@ def preparar_cronograma(*, score_atual: float, temperatura_inicial_modo: str,
     }
 
     return temperatura, temperatura_minima, taxa_resfriamento, cronograma_efetivo_local
+
+
+def preparar_cronograma_absoluto(
+    *, temperatura_inicial: float, temperatura_minima: float, iters: int,
+) -> tuple[float, float, float, dict]:
+    """Deriva o resfriamento geométrico dos extremos e do horizonte em iterações.
+
+    No regime por tempo, ``iters`` continua sendo o horizonte térmico fixado no
+    protocolo. A temperatura permanece no piso caso a execução ultrapasse-o.
+    Não há dependência da pontuação inicial nem consulta ao relógio ou ao RNG.
+    """
+    if (isinstance(temperatura_inicial, bool) or isinstance(temperatura_minima, bool)
+            or not math.isfinite(temperatura_inicial)
+            or not math.isfinite(temperatura_minima)
+            or not 0 < temperatura_minima < temperatura_inicial):
+        raise ValueError("Temperaturas devem ser finitas e satisfazer 0 < Tmin < T0")
+    if isinstance(iters, bool) or not isinstance(iters, int) or iters <= 0:
+        raise ValueError("Cronograma absoluto exige horizonte inteiro positivo (iters > 0)")
+    t0, minima = float(temperatura_inicial), float(temperatura_minima)
+    razao = minima / t0
+    taxa = razao ** (1.0 / iters)
+    if not 0 < taxa < 1:
+        raise ValueError("Extremos e horizonte não produzem taxa geométrica representável")
+    cronograma = {
+        "parametrizacao": "absoluta",
+        "resfriamento_modo": "geometrico",
+        "derivado": True,
+        "razao_declinio": razao,
+        "iters_orcamento": iters,
+        "horizonte_iteracoes": iters,
+        "temperatura_inicial": t0,
+        "taxa_resfriamento": taxa,
+        "temperatura_minima": minima,
+    }
+    return t0, minima, taxa, cronograma

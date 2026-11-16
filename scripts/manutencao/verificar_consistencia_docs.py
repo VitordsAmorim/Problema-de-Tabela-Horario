@@ -16,7 +16,13 @@ RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "scripts"))
 
-from timetable.solver.alns.ufes.config import PARAMETROS_ALNS  # noqa: E402
+from timetable.solver.alns.ufes.config import (  # noqa: E402
+    PARAMETROS_ALNS as PARAMETROS_ATUAIS,
+)
+from timetable.solver.alns.ufes.config import (  # noqa: E402
+    PARAMETROS_ALNS_LEGADOS as PARAMETROS_ALNS,
+)
+from timetable.solver.alns.ufes.parametros import ParametrosALNS  # noqa: E402
 
 try:                                  # 3.11+
     import tomllib as _toml
@@ -185,7 +191,7 @@ CHECAGENS: List[Checagem] = [
              lambda v: v.n_espaco, "secao 10: sintonizados"),
     Checagem("docs/espaco_de_busca.md", r"\| Fixos e ativos \| (\d+) \|",
              lambda v: v.n_fixos_ativos, "secao 10: fixos e ativos"),
-    Checagem("docs/espaco_de_busca.md", r"\| \*\*Total em `PARAMETROS_ALNS`\*\* \| \*\*(\d+)\*\* \|",
+    Checagem("docs/espaco_de_busca.md", r"\| \*\*Total em `PARAMETROS_ALNS_LEGADOS`\*\* \| \*\*(\d+)\*\* \|",
              lambda v: v.n_dicionario, "secao 10: total"),
     Checagem("docs/espaco_de_busca.md", r"\| Só na assinatura, invisíveis ao `config\.py` \| (\d+) \|",
              lambda v: v.n_so_assinatura, "secao 10: so na assinatura"),
@@ -396,6 +402,50 @@ def verificar(verbose: bool = False) -> List[Falha]:
     return falhas
 
 
+def verificar_espaco_temporal_ufes() -> List[Falha]:
+    """Confronta as decisões da matriz com o espaço temporal e os nomes aceitos."""
+    fonte = RAIZ / "tuning/irace/comparacao/alns_ufes_11_parameters.txt"
+    parametros, _ = ler_parameters(fonte)
+    texto = (RAIZ / "docs/espaco_de_busca.md").read_text(encoding="utf-8")
+    matriz = texto.split("<!-- matriz-parametros-inicio -->")[1].split(
+        "<!-- matriz-parametros-fim -->")[0]
+    linhas = [
+        [valor.strip().replace("`", "") for valor in linha.split("|")[1:-1]]
+        for linha in matriz.splitlines() if linha.startswith("|")
+    ][2:]
+    escolhidas = {linha[1]: linha for linha in linhas if linha[3].startswith("SIM")}
+    falhas = []
+    if {linha[1] for linha in linhas} != ParametrosALNS.nomes_aceitos():
+        falhas.append(Falha("docs/espaco_de_busca.md", None, "inventário da revisão",
+                            sorted(ParametrosALNS.nomes_aceitos()),
+                            sorted(linha[1] for linha in linhas)))
+    nomes = {parametro["nome"] for parametro in parametros}
+    if nomes != set(escolhidas) or len(parametros) != 11:
+        falhas.append(Falha(str(fonte), None, "sintonia conjunta dos 11",
+                            sorted(escolhidas), sorted(nomes)))
+    if not nomes.issubset(PARAMETROS_ATUAIS):
+        falhas.append(Falha(str(fonte), None, "parâmetros atuais do solver",
+                            "nenhuma chave legada", sorted(nomes - set(PARAMETROS_ATUAIS))))
+    for parametro in parametros:
+        nome = parametro["nome"]
+        if nome not in escolhidas:
+            continue
+        faixa = escolhidas[nome][2]
+        dominio = re.search(r"(Real linear|Inteiro) ([\d.,]+)–([\d.,]+)", faixa)
+        esperado = (
+            "Inteiro" if parametro["tipo"] == "i" else "Real linear",
+            float(parametro["minimo"]), float(parametro["maximo"]),
+        )
+        encontrado = None if dominio is None else (
+            dominio[1], float(dominio[2].replace(".", "").replace(",", ".")),
+            float(dominio[3].replace(".", "").replace(",", ".")),
+        )
+        if "log" in parametro["tipo"] or encontrado != esperado:
+            falhas.append(Falha("docs/espaco_de_busca.md", None, nome,
+                                esperado, encontrado))
+    return falhas
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Confere os numeros da documentacao contra o codigo.")
     ap.add_argument("-v", "--verbose", action="store_true")
@@ -413,6 +463,7 @@ def main() -> int:
         print()
 
     falhas = verificar(verbose=args.verbose)
+    falhas.extend(verificar_espaco_temporal_ufes())
     if not falhas:
         print(f"OK  {len(CHECAGENS)} declaracoes conferidas, todas batem com o codigo.")
         return 0

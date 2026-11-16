@@ -29,3 +29,6 @@ modo = "unico"
 iters = 740
 tempo_max_s = 180
 selecao_operador = "selecao_reativa"
+# Referência exploratória absoluta; não é uma escolha sintonizada por tempo.
+temperatura_inicial = 50.0
+temperatura_minima = 0.05

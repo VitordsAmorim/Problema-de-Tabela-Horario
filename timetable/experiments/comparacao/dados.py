@@ -1,5 +1,6 @@
 """Auditoria de entradas e planos com orçamento ainda por definir."""
 
+import json
 from pathlib import Path
 
 from timetable.experiments.persistencia import sha256_bytes
@@ -8,6 +9,13 @@ from .exposicao import TREINO_UFES, protocolo_ufes, usos_locais
 from .protocolo import identidade_ud2
 
 NOVAS_UFES = ("ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262")
+
+
+def referencia_ufes_11() -> dict:
+    """Referência exploratória e escolhas fixas, comuns ao plano e à validação."""
+    arquivo = (Path(__file__).resolve().parents[3]
+               / "tuning/irace/comparacao/alns_ufes_11_referencia.json")
+    return json.loads(arquivo.read_text(encoding="utf-8"))
 
 
 def auditar(raiz: Path, problema: str) -> dict:
@@ -53,7 +61,14 @@ def auditar(raiz: Path, problema: str) -> dict:
     }
 
 
-def modelo(problema: str, metodo: str) -> dict:
+def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) -> dict:
+    novo_ufes = problema == "ufes" and metodo == "alns"
+    espaco = espaco_parametros or ("alns_ufes_11" if novo_ufes else "padrao")
+    if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao"}:
+        raise ValueError("Espaço de parâmetros desconhecido")
+    if espaco != "padrao" and not novo_ufes:
+        raise ValueError("Espaço UFES pertence somente ao ALNS UFES")
+    referencia = referencia_ufes_11() if espaco == "alns_ufes_11" else None
     if problema == "itc2007_cbctt":
         particoes = {
             "treino": [f"comp{i:02d}" for i in range(1, 8)],
@@ -110,7 +125,7 @@ def modelo(problema: str, metodo: str) -> dict:
         "entradas": entradas,
         "instancias": particoes["treino"],
         "instancias_sintonia": particoes["treino"].copy(),
-        "espaco_parametros": "padrao",
+        "espaco_parametros": espaco,
         "calibracao_temporal": None,
         "racing": {"firstTest": 5, "blockSize": 1, "eachTest": 1, "mu": 5,
                    "confidence": 0.95, "elitist": True, "postselection": False,
@@ -125,7 +140,8 @@ def modelo(problema: str, metodo: str) -> dict:
                 "id": "referencia",
                 "referencia": True,
                 "parametros": (
-                    {"razao_declinio": 0.0476} if problema == "ufes" and metodo == "alns" else {}
+                    {**referencia["parametros"], **referencia["fixos"]} if referencia else
+                    {"razao_declinio": 0.0476} if novo_ufes else {}
                 ),
             }
         ],
@@ -133,6 +149,7 @@ def modelo(problema: str, metodo: str) -> dict:
         "seeds_irace": [],
         "notas": [
             "Rascunho: orçamento e horizonte devem ser decididos pelo piloto.",
+            *([referencia["descricao"]] if referencia else []),
             *(
                 ["comp15 equivale ao treino comp03; relatar análise sem comp15."]
                 if problema == "itc2007_cbctt"

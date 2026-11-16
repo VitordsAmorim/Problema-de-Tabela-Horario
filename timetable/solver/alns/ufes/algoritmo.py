@@ -36,7 +36,7 @@ from .estado import (
     pontuacao_aceitacao,
 )
 from .operadores import _aplicar_destroy
-from .parametros import ParametrosALNS
+from .parametros import ParametrosALNS, ParametrosTemperaturaLegada
 from .preparacao import preparar_busca
 from .reparacao import _aplicar_repair
 from .resultado import ALNSOperatorStat as ALNSOperatorStat
@@ -236,7 +236,9 @@ def _atualizar_temperatura(execucao: ExecucaoALNS, passo: AvaliacaoPasso, iterac
             )
             if parametros.avaliacao.debug:
                 logger.info(f"[ALNS] REHEAT @ it={iteracao}: T={controle.temperatura:.4f}")
-    if str(parametros.temperatura.resfriamento_modo).lower().strip() == "adaptativo":
+    termico = parametros.temperatura
+    if (isinstance(termico, ParametrosTemperaturaLegada)
+            and str(termico.resfriamento_modo).lower().strip() == "adaptativo"):
         rho = cooling_rate_iteracao(
             temperatura_atual=controle.temperatura,
             temperatura_alvo=controle.temperatura_minima,
@@ -265,7 +267,8 @@ def alns_search(
 
     O contexto fornece o modelo, os domínios e a avaliação canônica. Os parâmetros
     são imutáveis e agrupados; dicionários externos são adaptados em solver/base.py.
-    Sem parâmetros explícitos, preserva os defaults da antiga chamada direta.
+    Sem parâmetros explícitos, usa extremos térmicos absolutos. Mapeamentos
+    históricos explícitos preservam seus mecanismos pela conversão de parâmetros.
     A solução inicial não é construída aqui. Ctrl+C dentro da busca devolve a
     incumbente revalidada, com o número de checkpoints realmente concluídos.
     """

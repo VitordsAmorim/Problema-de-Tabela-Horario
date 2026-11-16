@@ -11,9 +11,9 @@ CALC2_T02,MAT15931,02,MARTA_BATOREO,45,S,1,0,3,13h-15h,Sala201,55,publicada,0,Sa
 CALC2_T02,MAT15931,02,MARTA_BATOREO,45,S,1,2,3,13h-15h,Sala201,55,publicada,0,Sala201,,local unico,CC_Alocacao_Oferta_2025_2.xlsx:2P!F10 (Quarta 13-15h) T02 CT9 - Sala201
 CALC2_T05,MAT15931,05,RICARDO_LEITE,45,S,1,0,1,09h-11h,Sala201,55,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:2P!B6 (Segunda 9-11h) T05 CT9 - Sala 201
 CALC2_T05,MAT15931,05,RICARDO_LEITE,45,S,1,2,1,09h-11h,Sala201,55,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:2P!F6 (Quarta 9-11h) T05 CT9 - Sala 201
-CELE2_T051N052N_COMUM,ELE15940,05.1N+05.2N,ANDRE_FERREIRA,40,L,1,0,0,07h-09h,LabGrad2,40,projetada,0,,,local nao identificado,EC_Alocacao_Oferta_2025_2.xlsx:4P!B4 (Segunda 7-8h) T05.1N CT2 - Lab | EC_Alocacao_Oferta_2025_2.xlsx:4P!B5 (Segunda 8-9h) T05.2N CT2 - Lab
-CELE2_T051N052N_COMUM,ELE15940,05.1N+05.2N,ANDRE_FERREIRA,40,L,1,1,0,07h-09h,LabGrad2,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:4P!D4 (Terça 7-9h) T05.1-2N CT9 - Sala 104
-CELE2_T051N052N_COMUM,ELE15940,05.1N+05.2N,ANDRE_FERREIRA,40,L,1,3,0,07h-09h,LabGrad2,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:4P!H4 (Quinta 7-9h) T05.1-2N CT9 - Sala 104
+CELE2_T051N052N_COMUM,ELE15940,05.1N+05.2N,ANDRE_FERREIRA,40,L,1,0,0,07h-09h,LabGrad1,44,projetada,0,,,local nao identificado,EC_Alocacao_Oferta_2025_2.xlsx:4P!B4 (Segunda 7-8h) T05.1N CT2 - Lab | EC_Alocacao_Oferta_2025_2.xlsx:4P!B5 (Segunda 8-9h) T05.2N CT2 - Lab
+CELE2_T051N052N_COMUM,ELE15940,05.1N+05.2N,ANDRE_FERREIRA,40,L,1,1,0,07h-09h,LabGrad1,44,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:4P!D4 (Terça 7-9h) T05.1-2N CT9 - Sala 104
+CELE2_T051N052N_COMUM,ELE15940,05.1N+05.2N,ANDRE_FERREIRA,40,L,1,3,0,07h-09h,LabGrad1,44,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:4P!H4 (Quinta 7-9h) T05.1-2N CT9 - Sala 104
 COMCOM_T01,INF16192,01,BERILHES_GARCIA,35,S,0,1,2,11h-13h,Sala202,40,publicada,0,Sala202,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:6P!D8 (Terça 11-13h) T01 CT9 - Sala 202
 COMCOM_T01,INF16192,01,BERILHES_GARCIA,35,S,0,3,2,11h-13h,Sala202,40,publicada,0,Sala202,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:6P!H8 (Quinta 11-13h) T01 CT9 - Sala 202
 COMPSOC_T01_04,INF16159,01+04,CAMILA_AGUIAR,40,S,0,0,3,13h-15h,Sala202,40,projetada,0,,CT12 Sala 201,local unico,CC_Alocacao_Oferta_2025_2.xlsx:6P!B10 (Segunda 13-17h) T01 CT12 - Sala 201 | EC_Alocacao_Oferta_2025_2.xlsx:10P!B10 (Segunda 13-17h) T04 CT12 - Sala 201
@@ -31,7 +31,7 @@ FEA_T05,HID15930,05,HARERTON_DOURADO,45,S,1,0,3,13h-15h,Sala104,55,publicada,0,S
 FEA_T05,HID15930,05,HARERTON_DOURADO,45,S,1,0,4,15h-17h,Sala104,55,publicada,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:2P!B11 (Segunda 14-17h) T05 CT9 - Sala 104
 FIS1_T05,FIS13696,05,THIEBERSON_GOMES,45,S,1,2,0,07h-09h,Sala201,55,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:2P!F4 (Quarta 7-9h) T05 CT9 - Sala 201
 FIS1_T05,FIS13696,05,THIEBERSON_GOMES,45,S,1,4,0,07h-09h,Sala201,55,publicada,0,Sala201,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:2P!J4 (Sexta 7-9h) T05 CT9 - Sala 201
-FISEX_T051,FIS13737,05.1,JORGE_ALFONSO,15,L,1,4,1,09h-11h,LabGrad3,40,projetada,0,,CCE LABFISICA,local unico,EC_Alocacao_Oferta_2025_2.xlsx:4P!J6 (Sexta 9-11h) T05.1 CCE - LabFisica
+FISEX_T051,FIS13737,05.1,JORGE_ALFONSO,15,L,1,4,1,09h-11h,LabGrad2,30,projetada,0,,CCE LABFISICA,local unico,EC_Alocacao_Oferta_2025_2.xlsx:4P!J6 (Sexta 9-11h) T05.1 CCE - LabFisica
 GESTAO_T05,EPR15963,05,FRANCISCO_COTA,40,S,1,0,1,09h-11h,Sala104,55,publicada,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:8P!B6 (Segunda 9-11h) T05 CT9- Sala 104
 GESTAO_T05,EPR15963,05,FRANCISCO_COTA,40,S,1,2,1,09h-11h,Sala104,55,publicada,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:8P!F6 (Quarta 9-11h) T05 CT9- Sala 104
 GRAFOS_T01,INF16028,01,BERILHES_GARCIA,45,S,0,0,4,15h-17h,Sala108,55,reatribuida,0,Sala202,,local unico,CC_Alocacao_Oferta_2025_2.xlsx:4P!B12 (Segunda 15-17h) T01 CT9 - Sala 202
@@ -60,9 +60,9 @@ PROG2_T02,INF16153,02,ANDRE_PACHECO,40,S,0,1,1,09h-11h,CT13_Sala10,40,reatribuid
 PROG2_T02,INF16153,02,ANDRE_PACHECO,40,S,0,3,1,09h-11h,CT13_Sala10,40,reatribuida,0,LabGrad1,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:2P!H6 (Quinta 9-11h) T02 CT9 - LabGrad1
 REDES_T01,INF16158,01,MAGNOS_MARTINELLO,25,S,0,0,1,09h-11h,Sala207,55,publicada,0,Sala207,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:6P!B6 (Segunda 9-11h) T01 e 02 CT9 - Sala 207
 REDES_T01,INF16158,01,MAGNOS_MARTINELLO,25,S,0,2,1,09h-11h,Sala207,55,publicada,0,Sala207,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:6P!F6 (Quarta 9-11h) T01 e 02 CT9 - Sala 207
-SEMB1_T051N052N_COMUM,ELE15942,05.1N+05.2N,CAMILO_DIAZ,40,L,1,0,2,11h-13h,LabGrad2,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:6P!B8 (Segunda 11-13h) T05.1-2N CT9 - Sala 104
-SEMB1_T051N052N_COMUM,ELE15942,05.1N+05.2N,CAMILO_DIAZ,40,L,1,2,2,11h-13h,LabGrad2,40,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:6P!F8 (Quarta 11-13h) T05.1-2N CT9 - Sala 104
-SEMB1_T051N_G1,ELE15942,05.1N,CAMILO_DIAZ,20,L,1,4,1,09h-11h,LabGrad2,40,projetada,0,,,local nao identificado,EC_Alocacao_Oferta_2025_2.xlsx:6P!J6 (Sexta 9-11h) T05.1N CT2 - Lab
+SEMB1_T051N052N_COMUM,ELE15942,05.1N+05.2N,CAMILO_DIAZ,40,L,1,0,2,11h-13h,LabGrad1,44,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:6P!B8 (Segunda 11-13h) T05.1-2N CT9 - Sala 104
+SEMB1_T051N052N_COMUM,ELE15942,05.1N+05.2N,CAMILO_DIAZ,40,L,1,2,2,11h-13h,LabGrad1,44,reatribuida,0,Sala104,,local unico,EC_Alocacao_Oferta_2025_2.xlsx:6P!F8 (Quarta 11-13h) T05.1-2N CT9 - Sala 104
+SEMB1_T051N_G1,ELE15942,05.1N,CAMILO_DIAZ,20,L,1,4,1,09h-11h,LabGrad1,44,projetada,0,,,local nao identificado,EC_Alocacao_Oferta_2025_2.xlsx:6P!J6 (Sexta 9-11h) T05.1N CT2 - Lab
 SO_T01_02,INF15980,01+02,ROBERTA_GOMES,45,S,0,0,3,13h-15h,Sala207,55,publicada,0,Sala207,,local unico,CC_Alocacao_Oferta_2025_2.xlsx:4P!B10 (Segunda 13-15h) T01 CT9 - Sala 207 | EC_Alocacao_Oferta_2025_2.xlsx:5P!C10 (Segunda 13-15h) T02 CT9 Sala 207
 SO_T01_02,INF15980,01+02,ROBERTA_GOMES,45,S,0,3,4,15h-17h,Sala207,55,publicada,0,Sala207,,local unico,CC_Alocacao_Oferta_2025_2.xlsx:4P!H12 (Quinta 15-17h) T01 CT9 - Sala 207 | EC_Alocacao_Oferta_2025_2.xlsx:5P!H12 (Quinta 15-17h) T02 CT9 - Sala 207
 TBO_T01_02,INF15975,01+02,LUIS_JUNIOR,40,S,0,1,4,15h-17h,Sala207,55,publicada,0,Sala207,,local unico,CC_Alocacao_Oferta_2025_2.xlsx:4P!D12 (Terça 15-17h) T01 CT9 - Sala 207 | EC_Alocacao_Oferta_2025_2.xlsx:5P!D12 (Terça 15-17h) T02 CT9 - Sala 207

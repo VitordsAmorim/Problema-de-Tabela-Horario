@@ -23,7 +23,9 @@ O caminho é estável; estado e finalidade ficam nos metadados.
 Comparação temporal acrescenta somente a ordem pareada e o comprovante de construção
 (máquina, ambiente, revisão, custo e hashes). A ablação compartilha iniciais e usa dois
 controles na mesma matriz; não guarda cópias do projeto.
-Pilotos de calibração guardam um JSON de medições agregadas. A sensibilidade UFES
+Pilotos de calibração guardam um JSON de medições agregadas. O piloto isolado ALNS
+UFES no espaço `alns_ufes_11` também conserva as iniciais e os registros completos,
+com trajetória e tempos dos operadores. A sensibilidade UFES
 guarda catálogo, estado e um resumo com parâmetros comuns, controles, diferenças
 pareadas, componentes, candidatas parciais e melhorias; dispensa grades e trajetória integral.
 
@@ -36,10 +38,42 @@ Metadados de integridade e controle não são cópias de resultados.
 é criado automaticamente. Estado `completa` significa matriz cumprida; factibilidade e
 papel científico são campos separados. Retomar usa revisão e ambiente originais.
 
+## Estudo dos construtivos
+
+O estudo de construtivos usa `ufes/solucoes_construtivas/campanhas/<nome>/` e mantém
+`manifesto_estudo.json`, a coleção SQLite em `resultados/`, `execucoes.csv` e os resumos.
+Cada registro `execucao_construtivo` v1 contém grade, avaliação, medidas, semente e hash
+do manifesto. Os leitores `listar_registros`/`ler_registro` acessam essa coleção.
+O CSV é conferido contra as medidas e hashes dos registros antes da análise ou retomada.
+Essas grades são evidência do estudo. A promoção explícita pelo script
+`scripts/experimentos/selecionar_iniciais_construtivos.py` revalida as selecionadas e cria
+um conjunto citável novo, sem reconstruir grades nem alterar os registros do estudo. Comandos e critérios
+no [guia de experimentos](../docs/EXPERIMENTOS.md#estudo-dos-construtivos-ufes).
+
+## Referência Manual das grades UFES
+
+O processo de reconstrução das grades institucionais de Vitória está isolado em
+[`ufes/referencia_ufes/`](ufes/referencia_ufes/README.md). Essa pasta reúne os scripts
+específicos, escolhas de sala, soluções, parcelas da FO, planilhas e valores LaTeX usados
+no artigo e na dissertação. As entradas aprovadas e o avaliador canônico são dependências
+compartilhadas, lidas sem alteração. A reconstrução não é uma campanha de ALNS nem gera
+iniciais para os algoritmos. Histórico e conferências antigas ficam separados das saídas
+atuais. Os hashes e a validação completa sustentam a publicação da coluna Manual.
+
 ## Iniciais
 
+O próximo irace UFES usa
+`outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/`:
+quatro `melhor.json`, `manifesto.json` e `selecao.json`. São as melhores grades factíveis
+de `fo_gulosa_cpp` entre as 100 sementes do treino, com menor semente no empate.
+O manifesto congela os hashes; a seleção conserva commit, ambiente, parâmetros e referências
+aos registros de origem. A coleção completa do estudo permanece como evidência das 1.600
+execuções. Apenas as quatro escolhidas são iniciais ativas no plano dos 11 parâmetros.
+
 UFES: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`,
-versionado, semente 42. Iniciais novas são objetos compartilhados por SHA-256, sem cópia
+versionado, semente 42, para as entradas históricas. Esse conjunto não é compatível
+com as dez instâncias reais atuais; gerar novos conjuntos explicitamente no fluxo
+do estudo, sem alterar os históricos. Iniciais novas são objetos compartilhados por SHA-256, sem cópia
 por campanha. ITC usa `outputs/itc/solucoes_construtivas/compartilhadas/objetos/` e índice.
 O carregador confere entrada, modelo, pesos, semente e factibilidade; não reconstrói nem
 edita manifestos para aceitar divergências. Transferir os objetos referenciados junto dos
@@ -60,6 +94,27 @@ O perfil `compacto` é padrão: configurações, pesos, ambiente, sementes, FO e
 factibilidade, faltantes, parada, orçamento, tempos, eventos e grade mínima.
 `diagnostico` acrescenta trajetória completa comprimida; usar apenas quando necessária.
 
+O fluxo temporal `alns_ufes_11` usa diagnóstico para conservar a evidência dos pilotos
+e de cada avaliação do irace. Guarda FO e seis componentes, factibilidade, faltantes,
+grade da incumbente, eventos de melhoria, trajetória, operadores, tempos de busca,
+preparação e construção creditada. `cronograma_efetivo` identifica T0, Tmin, taxa e
+horizonte. `parametros_alns` conserva os valores executados; `protocolo` distingue
+semente ALNS, rodada e semente irace. O snapshot identifica código, ambiente, pesos,
+entrada e inicial pelos respectivos metadados e hashes.
+
+No racing temporal, cada avaliação tem coleção em
+`rodadas/rNN/avaliacoes/<id>/tentativas/<n>/` e recibo `conclusao.json`. Esse recibo
+valida o registro pelo hash antes de reutilizar o cache. Conservar a pasta completa
+da campanha, incluindo `irace.Rdata`, logs, CSV de sementes/elites e iniciais referenciadas.
+
+O piloto diagnóstico isolado escreve em `.tmp/testes/ufes/alns/desempenho/atual/`.
+Seu `resumo.json` aponta `artefatos_base`, os identificadores de `medicoes[].registro`
+e os arquivos/hashes das iniciais. Esses identificadores devem ser lidos com
+`ler_registro(atual / artefatos_base / registro)`. Antes de reutilizar o slot,
+preservar a pasta inteira que sustenta uma decisão experimental; copiar somente
+`resumo.json` ou um identificador lógico perde a coleção e as iniciais. O slot não
+é armazenamento permanente de evidência científica.
+
 ### Histórico da melhor FO factível
 
 ALNS conserva `alns.historico_fo`: pontos inicial, melhoria e final, com iteração,
@@ -79,8 +134,14 @@ catálogo, estado e `resultados/colecao.sqlite3`. Seus derivados `execucoes.csv`
 ser refeitos com `scripts/experimentos/executar_alns_ufes.py --resumir NOME`.
 As linhas identificam instância, partição, semente, tentativa e conclusão; tentativas
 parciais são conservadas, mas não entram nas estatísticas de repetições concluídas.
-O plano registra 1480 iterações com resfriamento original de 740 e referências às
-iniciais existentes. Comandos e alcance: [experimentos](../docs/EXPERIMENTOS.md).
+O protocolo legado v2 registra 180 s de busca, sem teto de iterações, e cronograma
+térmico de 740. O lote de 1480 pertence ao protocolo v1, preservado sem conversão.
+Esse executor usa `r03_c374`, não a nova sintonia temporal de onze parâmetros.
+Comandos e alcance: [experimentos](../docs/EXPERIMENTOS.md#lote-legado-ufes-com-20-sementes).
+
+Na comparação de chaves BRKGA, o BAT local encaminha ao checkout isolado da coleta.
+Consultar seu `outputs/ufes/brkga/campanhas/<nome>/`, não o do desenvolvimento.
+Preservar a pasta completa e as referências; perfis Local e VIX mantêm campanhas separadas.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py outputs/ufes/alns/testes/atual/resultados/toy_UFES/ultimo.json
@@ -94,6 +155,14 @@ avaliador compatível. Se faltarem esses bytes, consultar o checkout histórico 
 Versões adicionais permanecem nos pacotes do acervo, sem cópia expandida permanente.
 
 ## Exportar derivados
+
+Artefatos solicitados para consulta também são entregues na pasta
+[Tabela-horário — ALNS, irace e algoritmos no Drive](https://drive.google.com/drive/folders/1D5z7F_GYXdZvYi5VDixtBNzm6Vk74Mrp):
+01 parâmetros, 02 resultados, 03 documentação, 04 dados e 05 referências compartilhadas.
+Manter uma versão corrente por documento. Os PDFs ALNS/BRKGA/MILP da pasta 03 são
+derivados dos guias do repositório; atualizar o guia antes de regenerá-los.
+O envio é feito pela conexão do assistente; os executores locais não sincronizam o
+Drive automaticamente. O Drive não substitui a coleção canônica nem seus metadados.
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/reexportar_resultado.py REGISTRO --formatos excel csv
@@ -157,7 +226,8 @@ Localizar: `python scripts/manutencao/organizar_outputs.py --localizar NOME`.
 
 ## Git
 
-As exceções de `.gitignore` mantêm iniciais de produção, índice e pacotes nominais do acervo.
+As exceções de `.gitignore` mantêm iniciais históricas de produção, índice e pacotes
+nominais do acervo, procedências/selecionados de derivados e a referência Manual.
 Não versionar testes, caches ou árvores expandidas. Preservar os commits científicos
 acessíveis no repositório; um hash sem seu commit não permite reprodução.
 Decisões metodológicas ficam em [CHANGELOG](../CHANGELOG.md).

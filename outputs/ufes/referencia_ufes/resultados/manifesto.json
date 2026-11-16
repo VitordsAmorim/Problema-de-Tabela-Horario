@@ -1,12 +1,12 @@
 {
   "finalidade": "FO das grades institucionais UFES (Vitória) publicadas no portal",
-  "executado_em": "2026-11-12T01:07:50+00:00",
+  "executado_em": "2026-11-14T20:02:50+00:00",
   "comando": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py --avaliar --excel",
-  "commit": "96e4b1af73ac98c194f00bc89556d36dcbf8be3f",
-  "codigo_alterado_desde_o_commit": "nenhum",
+  "commit": "446177fb6a9d66594444b035b0d8aa67e56c2f5f",
+  "codigo_alterado_desde_o_commit": "?? timetable/experiments/estudo_construtivos.py",
   "assinatura_modelo": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
-  "python": "3.11.17",
-  "plataforma": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "python": "3.11.9",
+  "plataforma": "Windows-10-10.0.26200-SP0",
   "highspy": "1.15.1",
   "pesos": {
     "arquivo": "config/ufes/pesos_soft.toml",
@@ -22,22 +22,22 @@
   },
   "script": {
     "arquivo": "outputs/ufes/referencia_ufes/calcular_fo_ufes.py",
-    "sha256": "77b296494b48dcb032d9096cc2cbd13bb94fa415290363e1e6350a28446de077"
+    "sha256": "fab041abd72e328b5118d83e7e4067786714de26b650c2953f6f55f9204d3ca4"
   },
   "geracao": {
     "VIX_20232": {
       "entradas": {
-        "data/instances/ufes/VIX_20232.txt": "75b9c61d5f5b96af3f106350cec9e70970281d992033259f98df9149c9c414a1",
-        "data/pacotes_instancias/ufes/VIX_20232/referencia_ufes.csv": "ddba80cc070c9257e3998317c8d50b9f05e2b0a7a870f3488d9340390995be52",
+        "data/instances/ufes/VIX_20232.txt": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+        "data/pacotes_instancias/ufes/VIX_20232/referencia_ufes.csv": "c7499bc2721b3c804bc33655f4f96a210778b40e6afcc5d23ba73a7f379fd843",
         "data/pacotes_instancias/ufes/VIX_20232/fontes_originais/grades/CC_Alocacao_Oferta_2023_2.xlsx": "40cf45266cee9b0696ac40ef3d517ffe6d43717812521baa34194157b64fc089",
         "data/pacotes_instancias/ufes/VIX_20232/fontes_originais/grades/EC_Alocacao_Oferta_2023_2.xlsx": "0c56a60131f0da21eaf0cdbe10a34b5e6e257b32d113b9dc092888a7c252c257"
       },
       "milp": {
         "status": "HighsModelStatus.kOptimal",
-        "objetivo": 7337.418181818181,
+        "objetivo": 4729.434965034965,
         "aulas": 65,
         "violacoes_tipo_ou_capacidade": 0,
-        "aulas_fora_do_local_publicado": 22,
+        "aulas_fora_do_local_publicado": 14,
         "estabilidade_sala_penalidade": 0,
         "pesos_lexicograficos": {
           "violacao": 21516.0,
@@ -47,50 +47,50 @@
         }
       },
       "saidas": {
-        "outputs/ufes/referencia_ufes/solucoes/VIX_20232.txt": "89cf9734fa0d07c2de9bfc2bbd1a54f78feb40598017c12219d7743d5102ded2",
-        "outputs/ufes/referencia_ufes/salas/VIX_20232.csv": "1c9f28762db39115d21d61f2b51abe2b67a141bdd19a2a88e68549355e6b08a4"
+        "outputs/ufes/referencia_ufes/solucoes/VIX_20232.txt": "52ddc3e8812849fed998f0002d6a7dbcaf7c796bcc2bbe16f439adf2acb514c7",
+        "outputs/ufes/referencia_ufes/salas/VIX_20232.csv": "b7d301345324c2c7322df91153bf44ba67f52f93757c69991d29dd80b1b4f162"
       }
     },
     "VIX_20241": {
       "entradas": {
-        "data/instances/ufes/VIX_20241.txt": "958e77c44beeba1f7f28aceedc9170c19f20baeb2bb0d9eea5dc44c09b05fab7",
-        "data/pacotes_instancias/ufes/VIX_20241/referencia_ufes.csv": "f6a2e6d809189c022cb076e92eac64bc8dc5577b43d47cd230ae953593406f7d",
+        "data/instances/ufes/VIX_20241.txt": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+        "data/pacotes_instancias/ufes/VIX_20241/referencia_ufes.csv": "525351ad3834196c19e6e35a46b0282b566ac380292b9991dd64d6070bb71843",
         "data/pacotes_instancias/ufes/VIX_20241/fontes_originais/grades/CC_Alocacao_Oferta_2024_1.xlsx": "99040345ca3b8c48269f3c98b97b777c888f665cdbc91cddab619ea091fcf0db",
         "data/pacotes_instancias/ufes/VIX_20241/fontes_originais/grades/EC_Alocacao_Oferta_2024_1.xlsx": "7bebda9d443c077f7b5e6749e959fe1d34394d1b765e881666b5a060735e4bce"
       },
       "milp": {
         "status": "HighsModelStatus.kOptimal",
-        "objetivo": 9694.494821634062,
+        "objetivo": 2170.4820675105484,
         "aulas": 79,
         "violacoes_tipo_ou_capacidade": 0,
-        "aulas_fora_do_local_publicado": 24,
+        "aulas_fora_do_local_publicado": 5,
         "estabilidade_sala_penalidade": 0,
         "pesos_lexicograficos": {
           "violacao": 31680.0,
           "fidelidade": 396.0,
           "estabilidade": 5.0,
-          "desempate_por_posicao": 0.0011507479861910242
+          "desempate_por_posicao": 0.0010548523206751054
         }
       },
       "saidas": {
-        "outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt": "ee5e10bf781a4f854fe0d6a6c7972b09a01dd9a8490f392e18432f002afaee37",
-        "outputs/ufes/referencia_ufes/salas/VIX_20241.csv": "9a2e56f23ac1bed1a9f8e86ec9c26c73db5dd2c103ae733921f9c535b7d12a5c"
+        "outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt": "299f2969a2ccb1b5bb6aea87b6d8b0a2f9ec42dc929a5a4b9d05f54358db7995",
+        "outputs/ufes/referencia_ufes/salas/VIX_20241.csv": "558f1e69840cb8e91bf4869dd69434b113bb960370c82c991e59253d1b5168c3"
       }
     },
     "VIX_20251": {
       "entradas": {
-        "data/instances/ufes/VIX_20251.txt": "6bc31815e3ab31ccedf239e74c759d7d7288fd2d1d915674af14f929b46b0ef0",
-        "data/pacotes_instancias/ufes/VIX_20251/referencia_ufes.csv": "add71598fc65a32d71d147966b9d1663c8295a9da374f73dc93af1fde0e51e4f",
+        "data/instances/ufes/VIX_20251.txt": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
+        "data/pacotes_instancias/ufes/VIX_20251/referencia_ufes.csv": "9cb39f527a29a95b9eaec6d39deb27bfe42427578b7866d653c652513eb166d1",
         "data/pacotes_instancias/ufes/VIX_20251/fontes_originais/grades/CC_Alocacao_Oferta_2025_1.xlsx": "5aa98322220d51543df6f64b729241574249b3fe664d08a2222fb93ad52cce0b",
         "data/pacotes_instancias/ufes/VIX_20251/fontes_originais/grades/EC_Alocacao_Oferta_2025_1.xlsx": "be6ad46038d4f01046883e651e4584cfdf451b5add80ae6618f790d98bc1414e"
       },
       "milp": {
         "status": "HighsModelStatus.kOptimal",
-        "objetivo": 12438.456486042693,
+        "objetivo": 11140.46880131363,
         "aulas": 87,
         "violacoes_tipo_ou_capacidade": 0,
-        "aulas_fora_do_local_publicado": 28,
-        "estabilidade_sala_penalidade": 1,
+        "aulas_fora_do_local_publicado": 25,
+        "estabilidade_sala_penalidade": 3,
         "pesos_lexicograficos": {
           "violacao": 38368.0,
           "fidelidade": 436.0,
@@ -99,20 +99,20 @@
         }
       },
       "saidas": {
-        "outputs/ufes/referencia_ufes/solucoes/VIX_20251.txt": "5bad5a36f513a6bc816419e5ab2c4ac2363ebe10251800f44ed2442f5c63085d",
-        "outputs/ufes/referencia_ufes/salas/VIX_20251.csv": "a578ead8d93a03c0213a6b246e3070de662433de7ca09cbf9263d61197ed719d"
+        "outputs/ufes/referencia_ufes/solucoes/VIX_20251.txt": "88919cd93d6b4d47688761f0919fe4589e5d184fbed9ff7c0a95a87cb0f3dd41",
+        "outputs/ufes/referencia_ufes/salas/VIX_20251.csv": "721d542e66baa21ef0fc38f160e4529e647aa9ad9dc182c880e4c09bd989ab5a"
       }
     },
     "VIX_20252": {
       "entradas": {
-        "data/instances/ufes/VIX_20252.txt": "deeda0a2cad189ded91a17eafd7d0320b55b735bd954b07a19b04627f49a7c97",
+        "data/instances/ufes/VIX_20252.txt": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900",
         "data/pacotes_instancias/ufes/VIX_20252/referencia_ufes.csv": "cb1101a20d8dff036d61ecf58a8d33e7d0ed83d5d35062087b32a89febe8b915",
         "data/pacotes_instancias/ufes/VIX_20252/fontes_originais/grades/CC_Alocacao_Oferta_2025_2.xlsx": "160c342f0eb5776a0896288ce21180fb62ddc9842425a88441c77ba0040aeb31",
         "data/pacotes_instancias/ufes/VIX_20252/fontes_originais/grades/EC_Alocacao_Oferta_2025_2.xlsx": "1e7d804b6b5673cadf069f7b7dc83b0f4b5e1df366639897d7bf4fbd56a0cc76"
       },
       "milp": {
         "status": "HighsModelStatus.kOptimal",
-        "objetivo": 5796.510204081633,
+        "objetivo": 5796.526530612245,
         "aulas": 70,
         "violacoes_tipo_ou_capacidade": 0,
         "aulas_fora_do_local_publicado": 16,
@@ -125,23 +125,23 @@
         }
       },
       "saidas": {
-        "outputs/ufes/referencia_ufes/solucoes/VIX_20252.txt": "83d354744d3db589097d3b2c1d234f543c67e4f82642e247c245eebce07baac2",
-        "outputs/ufes/referencia_ufes/salas/VIX_20252.csv": "330298f1ccb174e2c2989770fe86477a2206e5a745879ec5ab55e102c0fac323"
+        "outputs/ufes/referencia_ufes/solucoes/VIX_20252.txt": "edc14761b1bff5c05bddff0eb5ae7b7938cb5c5ba46d252d371f5151fd251e79",
+        "outputs/ufes/referencia_ufes/salas/VIX_20252.csv": "1fe1a9b883687ebcbd20e5d10f6653a20777a716dd1a379dc1670838523f1edb"
       }
     },
     "VIX_20261": {
       "entradas": {
-        "data/instances/ufes/VIX_20261.txt": "41be4c4d7b4cd9a5b73d3eb6113ad59e3f257b72659c2cd99fd490cc0069fbd4",
+        "data/instances/ufes/VIX_20261.txt": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2",
         "data/pacotes_instancias/ufes/VIX_20261/referencia_ufes.csv": "f36441d9ccc58ab63c74868718dc463e18d334e021e473b07ce73dd284375109",
         "data/pacotes_instancias/ufes/VIX_20261/fontes_originais/grades/CC_Alocacao_Oferta_2026_1.xlsx": "abef457f6ff9e35b7f30e90126418a30d5dc5f05e69fa3524684c8f2aef8f3e6",
         "data/pacotes_instancias/ufes/VIX_20261/fontes_originais/grades/EC_Alocacao_Oferta_2026_1.xlsx": "17c2f56d3c86ab6674eaf60dba059c501fabb8951fd179a03e27cdf47ac31adc"
       },
       "milp": {
         "status": "HighsModelStatus.kOptimal",
-        "objetivo": 6039.596385542169,
+        "objetivo": 5623.610154905336,
         "aulas": 83,
         "violacoes_tipo_ou_capacidade": 0,
-        "aulas_fora_do_local_publicado": 14,
+        "aulas_fora_do_local_publicado": 13,
         "estabilidade_sala_penalidade": 1,
         "pesos_lexicograficos": {
           "violacao": 34944.0,
@@ -151,24 +151,24 @@
         }
       },
       "saidas": {
-        "outputs/ufes/referencia_ufes/solucoes/VIX_20261.txt": "0cf285883244bfa5dcdf186511b499bdc533f130c63ae9f995c3b00eeec618af",
-        "outputs/ufes/referencia_ufes/salas/VIX_20261.csv": "d538bb0b61d618e867581345947abd079d7f2d84ece680885caafadfc7832d99"
+        "outputs/ufes/referencia_ufes/solucoes/VIX_20261.txt": "3d65961317136339308f8e067c46d98e39a8b335d6c3ae7f70d050c479ac40b5",
+        "outputs/ufes/referencia_ufes/salas/VIX_20261.csv": "b42a1bb05f29169417b071070fbdd31c819bf1630ccb12fa70c4dda42aa566ff"
       }
     },
     "VIX_20262": {
       "entradas": {
-        "data/instances/ufes/VIX_20262.txt": "067ab9226f68a5fe200e12b47583e63458366ff7697252a24a9e28e117459284",
-        "data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv": "257ab6e10d043145d7f9542c5813ea2d0c00a1c0d4060ad07319f44c4e292135",
+        "data/instances/ufes/VIX_20262.txt": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6",
+        "data/pacotes_instancias/ufes/VIX_20262/referencia_ufes.csv": "3fcf5b265c80373e2646499bceec7890fc94eef14566e219fbbc39689f39f300",
         "data/pacotes_instancias/ufes/VIX_20262/fontes_originais/grades/CC_Alocacao_Oferta_2026_2.xlsx": "2584995a6a85cc980cf3760b21dbb3f12aaefe0d28eebd5917dab45f14dbf2a0",
         "data/pacotes_instancias/ufes/VIX_20262/fontes_originais/grades/EC_Alocacao_Oferta_2026_2.xlsx": "e831bf88857be6b5b1e39c8cc493f02a51702d437e29f011d6a92458d396741c"
       },
       "milp": {
         "status": "HighsModelStatus.kOptimal",
-        "objetivo": 6337.497023809524,
+        "objetivo": 5620.534722222223,
         "aulas": 72,
         "violacoes_tipo_ou_capacidade": 0,
-        "aulas_fora_do_local_publicado": 17,
-        "estabilidade_sala_penalidade": 3,
+        "aulas_fora_do_local_publicado": 15,
+        "estabilidade_sala_penalidade": 4,
         "pesos_lexicograficos": {
           "violacao": 26353.0,
           "fidelidade": 361.0,
@@ -177,15 +177,15 @@
         }
       },
       "saidas": {
-        "outputs/ufes/referencia_ufes/solucoes/VIX_20262.txt": "2e0f9adc6f2f47211cab21d21ab3ff030a3947851c46d78b40aceb6b7df23ea0",
-        "outputs/ufes/referencia_ufes/salas/VIX_20262.csv": "4cf33aea22374da1e216ed2e62b3068923cc5fc3fddf72c09689baab059985a6"
+        "outputs/ufes/referencia_ufes/solucoes/VIX_20262.txt": "8ad2df4d296b7f61d29e6aa4ba042cf1586841e4d194a6c229f92baf9ad60a79",
+        "outputs/ufes/referencia_ufes/salas/VIX_20262.csv": "9394dc7495ae60882089d1d8c28d5f47d585ac28da9a3234bc2cfae95db0d68c"
       }
     }
   },
   "avaliacao": {
     "VIX_20232": {
       "txt": "outputs/ufes/referencia_ufes/solucoes/VIX_20232.txt",
-      "txt_sha256": "89cf9734fa0d07c2de9bfc2bbd1a54f78feb40598017c12219d7743d5102ded2",
+      "txt_sha256": "52ddc3e8812849fed998f0002d6a7dbcaf7c796bcc2bbe16f439adf2acb514c7",
       "fo": 1170.0,
       "hard_ok": true,
       "violacoes_hard": [],
@@ -204,11 +204,15 @@
         "compactacao_curriculo": 10.0,
         "optativas_turno": 0.0,
         "sobrecarga_professor": 0.0
+      },
+      "aulas": {
+        "total_aulas": 65,
+        "alocadas": 65
       }
     },
     "VIX_20241": {
       "txt": "outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt",
-      "txt_sha256": "ee5e10bf781a4f854fe0d6a6c7972b09a01dd9a8490f392e18432f002afaee37",
+      "txt_sha256": "299f2969a2ccb1b5bb6aea87b6d8b0a2f9ec42dc929a5a4b9d05f54358db7995",
       "fo": 945.0,
       "hard_ok": true,
       "violacoes_hard": [],
@@ -227,16 +231,20 @@
         "compactacao_curriculo": 7.0,
         "optativas_turno": 0.0,
         "sobrecarga_professor": 0.0
+      },
+      "aulas": {
+        "total_aulas": 79,
+        "alocadas": 79
       }
     },
     "VIX_20251": {
       "txt": "outputs/ufes/referencia_ufes/solucoes/VIX_20251.txt",
-      "txt_sha256": "5bad5a36f513a6bc816419e5ab2c4ac2363ebe10251800f44ed2442f5c63085d",
-      "fo": 1550.0,
+      "txt_sha256": "88919cd93d6b4d47688761f0919fe4589e5d184fbed9ff7c0a95a87cb0f3dd41",
+      "fo": 1560.0,
       "hard_ok": true,
       "violacoes_hard": [],
       "soft_custos": {
-        "estabilidade_sala": 5.0,
+        "estabilidade_sala": 15.0,
         "janelas_professor": 200.0,
         "estabilidade_horario": 45.0,
         "compactacao_curriculo": 1300.0,
@@ -244,17 +252,21 @@
         "sobrecarga_professor": 0.0
       },
       "soft_penalidades": {
-        "estabilidade_sala": 1.0,
+        "estabilidade_sala": 3.0,
         "janelas_professor": 4.0,
         "estabilidade_horario": 9.0,
         "compactacao_curriculo": 13.0,
         "optativas_turno": 0.0,
         "sobrecarga_professor": 0.0
+      },
+      "aulas": {
+        "total_aulas": 87,
+        "alocadas": 87
       }
     },
     "VIX_20252": {
       "txt": "outputs/ufes/referencia_ufes/solucoes/VIX_20252.txt",
-      "txt_sha256": "83d354744d3db589097d3b2c1d234f543c67e4f82642e247c245eebce07baac2",
+      "txt_sha256": "edc14761b1bff5c05bddff0eb5ae7b7938cb5c5ba46d252d371f5151fd251e79",
       "fo": 1325.0,
       "hard_ok": true,
       "violacoes_hard": [],
@@ -273,11 +285,15 @@
         "compactacao_curriculo": 12.0,
         "optativas_turno": 0.0,
         "sobrecarga_professor": 0.0
+      },
+      "aulas": {
+        "total_aulas": 70,
+        "alocadas": 70
       }
     },
     "VIX_20261": {
       "txt": "outputs/ufes/referencia_ufes/solucoes/VIX_20261.txt",
-      "txt_sha256": "0cf285883244bfa5dcdf186511b499bdc533f130c63ae9f995c3b00eeec618af",
+      "txt_sha256": "3d65961317136339308f8e067c46d98e39a8b335d6c3ae7f70d050c479ac40b5",
       "fo": 1295.0,
       "hard_ok": true,
       "violacoes_hard": [],
@@ -296,16 +312,20 @@
         "compactacao_curriculo": 10.0,
         "optativas_turno": 0.0,
         "sobrecarga_professor": 0.0
+      },
+      "aulas": {
+        "total_aulas": 83,
+        "alocadas": 83
       }
     },
     "VIX_20262": {
       "txt": "outputs/ufes/referencia_ufes/solucoes/VIX_20262.txt",
-      "txt_sha256": "2e0f9adc6f2f47211cab21d21ab3ff030a3947851c46d78b40aceb6b7df23ea0",
-      "fo": 1550.0,
+      "txt_sha256": "8ad2df4d296b7f61d29e6aa4ba042cf1586841e4d194a6c229f92baf9ad60a79",
+      "fo": 1555.0,
       "hard_ok": true,
       "violacoes_hard": [],
       "soft_custos": {
-        "estabilidade_sala": 15.0,
+        "estabilidade_sala": 20.0,
         "janelas_professor": 300.0,
         "estabilidade_horario": 35.0,
         "compactacao_curriculo": 1200.0,
@@ -313,12 +333,16 @@
         "sobrecarga_professor": 0.0
       },
       "soft_penalidades": {
-        "estabilidade_sala": 3.0,
+        "estabilidade_sala": 4.0,
         "janelas_professor": 6.0,
         "estabilidade_horario": 7.0,
         "compactacao_curriculo": 12.0,
         "optativas_turno": 0.0,
         "sobrecarga_professor": 0.0
+      },
+      "aulas": {
+        "total_aulas": 72,
+        "alocadas": 72
       }
     }
   },
@@ -329,5 +353,18 @@
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20252.xlsx",
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20261.xlsx",
     "outputs/ufes/referencia_ufes/excel/UFES_VIX_20262.xlsx"
-  ]
+  ],
+  "planilhas_sha256": {
+    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20232.xlsx": "21aa545280e18e29a7b49f845b6de895786b03ed5fe28b36362367c4e015dce5",
+    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20241.xlsx": "83589e2d32563cb9f30efa2767ae48ef8a66cf763202dd79dc145cd1b7ef6bda",
+    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20251.xlsx": "a099342de301855f9fdd8a4f6026a8edc14b0117f524fd808591a443f77ffa98",
+    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20252.xlsx": "1bdaeefdc3c6a2b2832415ccec92d1a54c5e9bebef0d21a1e250307d7cabae06",
+    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20261.xlsx": "86dc6f7a2f3136d8c92c20e57e0d20da6f3e8670283ce83cc0a3ce8f5454c984",
+    "outputs/ufes/referencia_ufes/excel/UFES_VIX_20262.xlsx": "e8fe0b414993d104beddcf5b76052e675f81ceae0b91fb6abc774087608a06ee"
+  },
+  "publicacao": {
+    "outputs/ufes/referencia_ufes/resultados/valores_manual.tex": "0fd8a8a4b5d8a64c583989b3727b768790f670bee28bda923e3ac263d482c4a3",
+    "outputs/ufes/referencia_ufes/resultados/fo_ufes.csv": "d55d82a2d4f947d1eb9ed2bbd72b693e899785c942909aa2521c81b9fc47b48a",
+    "outputs/ufes/referencia_ufes/resultados/penalidades.csv": "a75d353ba618024b205155dbe5cbefe2817e0c71d2eb218d8865b7baa154708c"
+  }
 }

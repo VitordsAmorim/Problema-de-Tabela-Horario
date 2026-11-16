@@ -113,7 +113,7 @@ def worker(config: str, seed: int, instancia: str, iters: int,
     import random
 
     from timetable.problems.ufes.contexto import montar_contexto
-    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS_LEGADOS as PARAMETROS_ALNS
     from timetable.solver.base import SOLVERS
 
     # As configuracoes vem do arquivo quando o modo e amostrado. O worker roda em

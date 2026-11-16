@@ -34,7 +34,10 @@ def test_etapa_alns_nao_chama_construtivo_e_grava_um_registro(preparada, monkeyp
     resultado = run_instance(
         **base,
         config=ExperimentConfig(
-            parametros_alns={"iters": 3, "max_iters_sem_melhoria": 4, "tempo_max_s": None}
+            parametros_alns={"iters": 3, "max_iters_sem_melhoria": 4, "tempo_max_s": None},
+            perfil_armazenamento="diagnostico",
+            codigo={"tipo": "checkout_descartavel", "commit_base": "referencia_teste"},
+            protocolo={"etapa": "piloto", "seed_irace": 307, "configuracao": "referencia"},
         ),
     )
     arquivos = listar_registros(raiz / "outputs" / "execucoes")
@@ -44,6 +47,16 @@ def test_etapa_alns_nao_chama_construtivo_e_grava_um_registro(preparada, monkeyp
     assert salvo["construcao"]["construtivo"] == inicial["construtivo_escolhido"]
     assert salvo["antes"]["avaliacao"]["objetivo"] == inicial["melhor"]["avaliacao"]["objetivo"]
     assert salvo["orcamento"]["iteracoes_executadas"] == 3
+    assert salvo["configuracao"]["codigo"]["commit_base"] == "referencia_teste"
+    assert salvo["protocolo"]["seed_irace"] == 307
+    assert salvo["seed_alns"] == base["seed_utilizada"]
+    assert salvo["construcao"]["seed"] == inicial["seed_construcao"]
+    assert salvo["orcamento"]["cronograma_efetivo"]["parametrizacao"] == "absoluta"
+    assert len(salvo["alns"]["trajetoria"]["pontuacao_candidata"]) == 3
+    tempos = salvo["alns"]["tempos_operadores"]
+    assert sum(linha["tentados"] for linha in tempos) == 6
+    assert all(linha["tempo_total_s"] >= 0 for linha in tempos)
+    assert any(linha["tempo_total_s"] > 0 for linha in tempos)
     assert salvo["comparacao"]["reducao_fo"] >= 0
     ctx = montar_contexto(INSTANCIA_TOY)
     sol = restaurar_solucao(salvo["depois"]["solucao"], ctx)

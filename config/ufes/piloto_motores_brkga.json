@@ -1,0 +1,71 @@
+{
+  "versao": 1,
+  "tipo": "piloto_motores_brkga_ufes",
+  "maquina": "VIXNBK235659",
+  "dir_referencias": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_motores_brkga_vix/construtivos",
+  "seed_referencia": 42,
+  "sementes": [
+    2026111601,
+    2026111602,
+    2026111603,
+    2026111604,
+    2026111605,
+    2026111606,
+    2026111607,
+    2026111608,
+    2026111609,
+    2026111610
+  ],
+  "seed_ordem": 2026111698,
+  "limite_total_s": 120,
+  "marcos_s": [
+    30,
+    60,
+    90,
+    120
+  ],
+  "alvos_relativos": [
+    1,
+    0.9,
+    0.75
+  ],
+  "rcl": 3,
+  "parametros": {
+    "populacao": 30,
+    "geracoes": 30,
+    "fracao_elite": 0.2,
+    "fracao_mutantes": 0.1,
+    "probabilidade_elite": 0.7,
+    "tempo_max_s": 120,
+    "criterio_parada": "tempo"
+  },
+  "estatistica": {
+    "alpha": 0.05,
+    "bootstrap_replicas": 5000,
+    "seed_bootstrap": 2026111699
+  },
+  "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+  "instancias": {
+    "ALG_20232": {
+      "arquivo": "data/instances/ufes/ALG_20232.txt",
+      "instancia_sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b"
+    },
+    "ALG_20241": {
+      "arquivo": "data/instances/ufes/ALG_20241.txt",
+      "instancia_sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877"
+    },
+    "VIX_20232": {
+      "arquivo": "data/instances/ufes/VIX_20232.txt",
+      "instancia_sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287"
+    },
+    "VIX_20241": {
+      "arquivo": "data/instances/ufes/VIX_20241.txt",
+      "instancia_sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1"
+    }
+  },
+  "motores": [
+    "python",
+    "api_cpp"
+  ],
+  "genes_por_aula": 2
+}

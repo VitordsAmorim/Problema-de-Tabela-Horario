@@ -1,0 +1,16 @@
+# ALNS UFES temporal: os 11 parâmetros são explorados conjuntamente.
+# Todos os reais usam escala linear. B é referência até calibração no piloto.
+fracao_destroy          "" r (0.05, 0.40)
+worst_sample_size       "" i (12, 48)
+destroy_kappa           "" r (1, 10)
+repair_k_regret         "" i (2, 8)
+repair_noise_insercao   "" r (0, 0.20)
+repair_noise_prioridade "" i (0, 12)
+selecao_reativa_b        "" i (80, 140)
+selecao_reativa_delta    "" r (0.5, 12)
+temperatura_inicial     "" r (10, 500)
+temperatura_minima      "" r (0.001, 5)
+penalidade_nao_alocada   "" r (100, 10000)
+
+[global]
+digits = 6

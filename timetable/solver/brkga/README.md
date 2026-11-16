@@ -1,7 +1,8 @@
 # BRKGA
 
 `motor.py` implementa população, elites, cruzamento enviesado e mutantes.
-`ufes.py` e `itc2007.py` decodificam deterministicamente dois genes por aula.
+`ufes.py` e `itc2007.py` decodificam deterministicamente dois genes por aula no padrão.
+Uma chave compartilhada é braço exclusivo do estudo UFES de representação no treino.
 Sem busca local nem operadores ALNS; publicar somente a melhor factível.
 
 [Guia](../../../docs/BRKGA_E_CPLEX.md#brkga).

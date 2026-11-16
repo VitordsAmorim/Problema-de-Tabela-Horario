@@ -293,21 +293,35 @@ def test_piloto_recusa_dominio_populacao_com_um_unico_inteiro():
     assert recomendacoes(p, [linha])[0]["dominio"] == [3, 4]
 
 
-def test_calibracao_congela_maquina_orcamento_codigo_e_dominios(monkeypatch):
+def test_calibracao_congela_maquina_orcamento_codigo_e_dominios(monkeypatch, tmp_path):
     import copy
 
     from timetable.experiments.comparacao import piloto
     from timetable.experiments.comparacao.protocolo import identidade
     from timetable.experiments.comparacao.sintonia import texto_parametros
+    from timetable.experiments.persistencia import sha256_bytes
 
     p = modelo("ufes", "alns")
     p["tempo_total_s"] = 60
+    fontes = {}
+    for relativo in piloto.FONTES_ESPACO_UFES_11:
+        destino = tmp_path / relativo
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        destino.write_bytes((piloto.RAIZ / relativo).read_bytes())
+        fontes[relativo] = sha256_bytes(destino.read_bytes())
+    monkeypatch.setattr(piloto, "RAIZ", tmp_path)
     monkeypatch.setattr(piloto, "assinatura_execucao", lambda: "fonte")
     resumo = {
         "problema": "ufes", "completo": True, "sem_carga_externa": True,
         "representativas": True, "sementes": [101, 211],
         "instancias_treino": p["particoes"]["treino"], "ambiente": piloto.ambiente(),
-        "codigo": {"fontes_sha256": "fonte"}, "entradas_sha256": {},
+        "codigo": {"fontes_sha256": "fonte"}, "entradas_sha256": fontes,
+        "espaco_parametros": "alns_ufes_11",
+        "medicoes": [{"metodo": "alns", "limite_s": 60, "parallel": 1,
+                      "parametros": {"temperatura_inicial": 50, "temperatura_minima": 0.05},
+                      "cronograma_efetivo": {"parametrizacao": "absoluta",
+                                            "temperatura_inicial": 50,
+                                            "temperatura_minima": 0.05}}],
         "recomendacoes": [{"metodo": "alns", "limite_s": 60, "parallel": 1,
                            "dominio": [80, 100], "horizonte_resfriamento_iteracoes": 800}],
     }
@@ -316,6 +330,28 @@ def test_calibracao_congela_maquina_orcamento_codigo_e_dominios(monkeypatch):
     assert novo["horizonte_resfriamento_iteracoes"] == 800
     assert '(80, 100)' in texto_parametros(novo)
     assert '(80, 140)' in texto_parametros(p)
+    assert novo["calibracao_temporal"]["espaco_parametros"] == "alns_ufes_11"
+    legado = copy.deepcopy(resumo)
+    legado["espaco_parametros"] = "padrao"
+    legado["sha256"] = identidade({k: v for k, v in legado.items() if k != "sha256"})
+    with pytest.raises(ValueError, match="outro espaço"):
+        piloto.calibrar(p, legado)
+    relativo = copy.deepcopy(resumo)
+    relativo["medicoes"][0]["cronograma_efetivo"]["parametrizacao"] = "relativa"
+    relativo["sha256"] = identidade({k: v for k, v in relativo.items() if k != "sha256"})
+    with pytest.raises(ValueError, match="temperaturas absolutas"):
+        piloto.calibrar(p, relativo)
+    incompleto = copy.deepcopy(resumo)
+    del incompleto["entradas_sha256"][piloto.FONTES_ESPACO_UFES_11[0]]
+    incompleto["sha256"] = identidade({k: v for k, v in incompleto.items() if k != "sha256"})
+    with pytest.raises(ValueError, match="referência e domínio"):
+        piloto.calibrar(p, incompleto)
+    arquivo = tmp_path / piloto.FONTES_ESPACO_UFES_11[0]
+    original = arquivo.read_bytes()
+    arquivo.write_bytes(original + b"\n")
+    with pytest.raises(ValueError, match="Entradas mudaram"):
+        piloto.conferir_calibracao(novo)
+    arquivo.write_bytes(original)
     outro = copy.deepcopy(novo)
     outro["tempo_total_s"] = 120
     with pytest.raises(ValueError, match="orçamento"):

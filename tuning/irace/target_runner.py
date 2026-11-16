@@ -66,7 +66,7 @@ from timetable.experiments.armazenamento import area_teste  # noqa: E402
 from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.solver.alns.ufes.algoritmo import REPAIR_OPERATOR_STATES  # noqa: E402
 from timetable.solver.alns.ufes.config import (  # noqa: E402
-    PARAMETROS_ALNS,
+    PARAMETROS_ALNS_LEGADOS as PARAMETROS_ALNS,
 )
 from timetable.solver.alns.ufes.destrutivos import DESTROY_OPS_DISPONIVEIS  # noqa: E402
 from timetable.solver.base import SOLVERS  # noqa: E402

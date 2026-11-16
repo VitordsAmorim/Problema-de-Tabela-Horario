@@ -10,7 +10,9 @@ from timetable.core.caminhos import caminho_projeto
 from timetable.experiments.contratos import ConfiguracaoExperimento
 from timetable.solver.alns.ufes.config import (
     PARAMETROS_ALNS,
+    PARAMETROS_ALNS_LEGADOS,
 )
+from timetable.solver.alns.ufes.parametros import CAMPOS_TEMPERATURA_LEGADA
 
 # ──────────────────────────────────────────────────────────────────────────────
 # ──────────────────────────────────────────────────────────────────────────────
@@ -145,10 +147,15 @@ def carregar_config_experimento(caminho: Optional[Path]) -> ConfiguracaoExperime
         override = overrides_param.get(nome, {})
         if not isinstance(override, dict):
             raise ValueError(f"Secao [parametros.{nome}] deve ser uma tabela TOML.")
-        _validar_chaves(override, base, contexto=f"parametros.{nome}")
+        _validar_chaves(override, PARAMETROS_ALNS_LEGADOS, contexto=f"parametros.{nome}")
         # Merge raso sobre uma COPIA profunda, o dict de solver/config.py
         # permanece intacto (outros consumidores dependem dos defaults).
-        efetivo = copy.deepcopy(base)
+        base_termica = (
+            PARAMETROS_ALNS_LEGADOS
+            if CAMPOS_TEMPERATURA_LEGADA.intersection(override)
+            else base
+        )
+        efetivo = copy.deepcopy(base_termica)
         efetivo.update(override)
         parametros[nome] = efetivo
 

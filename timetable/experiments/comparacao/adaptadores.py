@@ -35,10 +35,27 @@ def parametros(plano: dict, configuracao: dict) -> tuple[object, int]:
         cfg = ParametrosALNS(**p)
         cfg.validar()
         return cfg, rcl
-    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
-    from timetable.solver.alns.ufes.parametros import ParametrosALNS
+    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS, PARAMETROS_ALNS_LEGADOS
+    from timetable.solver.alns.ufes.parametros import (
+        CAMPOS_TEMPERATURA_LEGADA,
+        ParametrosALNS,
+    )
 
-    base = dict(PARAMETROS_ALNS)
+    if plano.get("espaco_parametros") == "alns_ufes_11":
+        from .dados import referencia_ufes_11
+
+        if CAMPOS_TEMPERATURA_LEGADA.intersection(p):
+            raise ValueError("O cenário de 11 parâmetros exige temperaturas absolutas")
+        fixos = dict(referencia_ufes_11()["fixos"])
+        if plano["etapa"] == "ablacao":
+            fixos.pop("selecao_operador", None)
+        for nome, valor in fixos.items():
+            if nome in p and p[nome] != valor:
+                raise ValueError(f"Parâmetro fixo do cenário de 11 diverge: {nome}")
+        p.update(fixos)
+
+    base = dict(PARAMETROS_ALNS_LEGADOS
+                if CAMPOS_TEMPERATURA_LEGADA.intersection(p) else PARAMETROS_ALNS)
     base.update(p)
     base["max_iters_sem_melhoria"] = None
     ParametrosALNS.de_mapeamento({k: v for k, v in base.items() if k != "criterio_parada"})
@@ -57,6 +74,9 @@ def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Pat
         "configuracao": cfg["id"],
         "escopo_orcamento": "total_contabilizado",
     }
+    for campo in ("seed_irace", "rodada_irace"):
+        if campo in tarefa:
+            protocolo[campo] = tarefa[campo]
     with contextlib.redirect_stdout(sys.stderr):
         if plano["metodo"] == "brkga":
             from timetable.experiments.brkga import executar as rodar
@@ -110,6 +130,12 @@ def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Pat
                 manifesto_iniciais_obrigatorio=True,
                 diretorio_resultados=str(destino),
                 tempo_total_s=plano["tempo_total_s"],
+                perfil_armazenamento=(
+                    "diagnostico" if plano.get("espaco_parametros") == "alns_ufes_11"
+                    else "compacto"
+                ),
+                codigo=codigo,
+                protocolo=protocolo,
             ),
         )
 

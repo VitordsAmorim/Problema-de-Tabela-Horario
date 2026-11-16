@@ -1,0 +1,339 @@
+{
+  "versao": 1,
+  "nome": "alns_ufes_11_temporal",
+  "problema": "ufes",
+  "metodo": "alns",
+  "etapa": "piloto",
+  "dados_aprovados": true,
+  "particoes_aprovadas": true,
+  "escopo_selecao": "treino",
+  "aprovacoes_ufes": {
+    "ALG_20261": {
+      "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+      "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+      "sha256": "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab",
+      "exposicoes_sem_influencia": [
+        {
+          "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_ALG_20261/manifesto.json",
+          "sha256": "ebca71f1667157bf1b11172380d43f926841972b69b6f628bdd3ecd247c5d094",
+          "instancias": [
+            "ALG_20261"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        },
+        {
+          "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+          "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7",
+          "instancias": [
+            "ALG_20261",
+            "ALG_20262",
+            "VIX_20251",
+            "VIX_20252",
+            "VIX_20261",
+            "VIX_20262"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        }
+      ]
+    },
+    "ALG_20262": {
+      "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+      "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+      "sha256": "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2",
+      "exposicoes_sem_influencia": [
+        {
+          "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+          "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7",
+          "instancias": [
+            "ALG_20261",
+            "ALG_20262",
+            "VIX_20251",
+            "VIX_20252",
+            "VIX_20261",
+            "VIX_20262"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        },
+        {
+          "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_ALG_20262/manifesto.json",
+          "sha256": "873154d2b89afc9d4af186be3ee8f9572d71a97bc4d8e14efb7853423513b363",
+          "instancias": [
+            "ALG_20262"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        }
+      ]
+    },
+    "VIX_20251": {
+      "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+      "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+      "sha256": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
+      "exposicoes_sem_influencia": [
+        {
+          "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+          "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7",
+          "instancias": [
+            "ALG_20261",
+            "ALG_20262",
+            "VIX_20251",
+            "VIX_20252",
+            "VIX_20261",
+            "VIX_20262"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        },
+        {
+          "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20251/manifesto.json",
+          "sha256": "49a500a39a0ae15f8a82e871a66d5e83202831a74a894b07cfe04a16d6cfae74",
+          "instancias": [
+            "VIX_20251"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        }
+      ]
+    },
+    "VIX_20252": {
+      "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+      "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+      "sha256": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900",
+      "exposicoes_sem_influencia": [
+        {
+          "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+          "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7",
+          "instancias": [
+            "ALG_20261",
+            "ALG_20262",
+            "VIX_20251",
+            "VIX_20252",
+            "VIX_20261",
+            "VIX_20262"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        },
+        {
+          "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20252/manifesto.json",
+          "sha256": "5dcc642c43771d97517ef661346eb33cd3481e864491b06e59599c2f637e3dae",
+          "instancias": [
+            "VIX_20252"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        }
+      ]
+    },
+    "VIX_20261": {
+      "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+      "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+      "sha256": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2",
+      "exposicoes_sem_influencia": [
+        {
+          "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+          "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7",
+          "instancias": [
+            "ALG_20261",
+            "ALG_20262",
+            "VIX_20251",
+            "VIX_20252",
+            "VIX_20261",
+            "VIX_20262"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        },
+        {
+          "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20261/manifesto.json",
+          "sha256": "0ad85cbe0fa188eb6cbd3f96c97032dd76c20846bcfa822c36b8b8c920024470",
+          "instancias": [
+            "VIX_20261"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        }
+      ]
+    },
+    "VIX_20262": {
+      "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+      "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+      "sha256": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6",
+      "exposicoes_sem_influencia": [
+        {
+          "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+          "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7",
+          "instancias": [
+            "ALG_20261",
+            "ALG_20262",
+            "VIX_20251",
+            "VIX_20252",
+            "VIX_20261",
+            "VIX_20262"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        },
+        {
+          "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20262/manifesto.json",
+          "sha256": "e4dc6411327eb07a4055132cf1ab927da82cfb5eae531efbee1ee3b696073206",
+          "instancias": [
+            "VIX_20262"
+          ],
+          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
+        }
+      ]
+    }
+  },
+  "equivalencias_declaradas": [],
+  "particoes": {
+    "treino": [
+      "ALG_20232",
+      "ALG_20241",
+      "VIX_20232",
+      "VIX_20241"
+    ],
+    "validacao": [],
+    "avaliacao_final": [
+      "ALG_20261",
+      "ALG_20262",
+      "VIX_20251",
+      "VIX_20252",
+      "VIX_20261",
+      "VIX_20262"
+    ],
+    "descritivo": []
+  },
+  "entradas": {
+    "ALG_20232": {
+      "arquivo": "data/instances/ufes/ALG_20232.txt",
+      "inicial": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20232/melhor.json",
+      "seed_construcao": 1035,
+      "maquina_construcao": "Brisingr",
+      "inicial_sha256": "1ed15f8680fb1d11c465f1b6676a6f7fdf740adbd48f15c535533865ce90bae5"
+    },
+    "ALG_20241": {
+      "arquivo": "data/instances/ufes/ALG_20241.txt",
+      "inicial": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20241/melhor.json",
+      "seed_construcao": 1086,
+      "maquina_construcao": "Brisingr",
+      "inicial_sha256": "13d4b23bddd36736dd598bb8de782a94439e9e02846030c012c8bb5918770903"
+    },
+    "VIX_20232": {
+      "arquivo": "data/instances/ufes/VIX_20232.txt",
+      "inicial": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20232/melhor.json",
+      "seed_construcao": 1010,
+      "maquina_construcao": "Brisingr",
+      "inicial_sha256": "6f164caf06534990a77b718f8cdc5ebdea6b59116c9a62ad22938c48573f6e5f"
+    },
+    "VIX_20241": {
+      "arquivo": "data/instances/ufes/VIX_20241.txt",
+      "inicial": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20241/melhor.json",
+      "seed_construcao": 1035,
+      "maquina_construcao": "Brisingr",
+      "inicial_sha256": "a28ca5102aa79b10b427eeeb85b682df3bb29f7c3e49890b7f7765219f9ce379"
+    },
+    "ALG_20261": {
+      "arquivo": "data/instances/ufes/ALG_20261.txt",
+      "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+      "seed_construcao": 42,
+      "maquina_construcao": "PREENCHER"
+    },
+    "ALG_20262": {
+      "arquivo": "data/instances/ufes/ALG_20262.txt",
+      "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+      "seed_construcao": 42,
+      "maquina_construcao": "PREENCHER"
+    },
+    "VIX_20251": {
+      "arquivo": "data/instances/ufes/VIX_20251.txt",
+      "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+      "seed_construcao": 42,
+      "maquina_construcao": "PREENCHER"
+    },
+    "VIX_20252": {
+      "arquivo": "data/instances/ufes/VIX_20252.txt",
+      "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+      "seed_construcao": 42,
+      "maquina_construcao": "PREENCHER"
+    },
+    "VIX_20261": {
+      "arquivo": "data/instances/ufes/VIX_20261.txt",
+      "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+      "seed_construcao": 42,
+      "maquina_construcao": "PREENCHER"
+    },
+    "VIX_20262": {
+      "arquivo": "data/instances/ufes/VIX_20262.txt",
+      "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+      "seed_construcao": 42,
+      "maquina_construcao": "PREENCHER"
+    }
+  },
+  "instancias": [
+    "ALG_20232",
+    "ALG_20241",
+    "VIX_20232",
+    "VIX_20241"
+  ],
+  "instancias_sintonia": [
+    "ALG_20232",
+    "ALG_20241",
+    "VIX_20232",
+    "VIX_20241"
+  ],
+  "espaco_parametros": "alns_ufes_11",
+  "calibracao_temporal": null,
+  "racing": {
+    "firstTest": 5,
+    "blockSize": 1,
+    "eachTest": 1,
+    "mu": 5,
+    "confidence": 0.95,
+    "elitist": true,
+    "postselection": false,
+    "testType": "friedman"
+  },
+  "sementes": [
+    101,
+    211,
+    307
+  ],
+  "sementes_utilizadas": [],
+  "parallel": 1,
+  "tempo_total_s": 180,
+  "horizonte_resfriamento_iteracoes": 740,
+  "configuracoes": [
+    {
+      "id": "referencia",
+      "referencia": true,
+      "parametros": {
+        "fracao_destroy": 0.18,
+        "worst_sample_size": 12,
+        "destroy_kappa": 5.0,
+        "repair_k_regret": 5,
+        "repair_noise_insercao": 0.04,
+        "repair_noise_prioridade": 6,
+        "selecao_reativa_b": 100,
+        "selecao_reativa_delta": 2.0,
+        "temperatura_inicial": 50.0,
+        "temperatura_minima": 0.05,
+        "penalidade_nao_alocada": 1000.0,
+        "minimo_destroy": 3,
+        "destroy_ops_ativos": null,
+        "repair_ops_ativos": null,
+        "destroy_beta": 1.0,
+        "destroy_limit_decrescente": false,
+        "penalidade_adaptativa": false,
+        "reheat_ativo": false,
+        "repair_p_max_noise": null,
+        "selecao_operador": "selecao_reativa",
+        "avaliacao_incremental": true,
+        "debug": false
+      }
+    }
+  ],
+  "max_experiments": null,
+  "seeds_irace": [],
+  "notas": [
+    "Rascunho: orçamento e horizonte devem ser decididos pelo piloto.",
+    "Referência exploratória dos 11 parâmetros conjuntos; não é configuração sintonizada. Confirmar faixas, B e horizonte térmico no piloto temporal.",
+    "UFES: aprovações por hash; teste reservado sem escolha de parâmetros.",
+    "Orçamento de referência de 180 s. Horizonte 740 provisório para o piloto; o planejamento definitivo exige calibração medida.",
+    "Iniciais fixas: melhores grades factíveis de fo_gulosa_cpp no estudo de 100 sementes, com menor seed no empate. Tempos medidos na Brisingr; outra máquina exige remedição explícita do custo.",
+    "Os campos max_experiments e seeds_irace permanecem indefinidos até o planejamento após o piloto. Nenhuma campanha está liberada por este rascunho."
+  ],
+  "iniciais_fixas": true
+}

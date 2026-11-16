@@ -130,11 +130,10 @@ def test_racing_reduzido_exige_amostra_declarada_e_justificativa():
 
 
 def test_categorico_exige_somente_parametros_ativos_e_nao_aceita_na_ativo():
-    p = modelo("ufes", "alns")
-    p["espaco_parametros"] = "alns_ufes_selecao"
-    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS
+    p = modelo("ufes", "alns", espaco_parametros="alns_ufes_selecao")
+    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS_LEGADOS
 
-    vals = {k: PARAMETROS_ALNS[k] for k in sintonia.dominios(p)}
+    vals = {k: PARAMETROS_ALNS_LEGADOS[k] for k in sintonia.dominios(p)}
     vals.update(p["configuracoes"][0]["parametros"])
     assert sintonia.valores_configuracao(p, vals)["selecao_reativa_b"] == 100
     vals["selecao_operador"] = "uniforme"

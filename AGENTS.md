@@ -11,6 +11,8 @@ rastreabilidade e validade experimental. O índice dos guias é a seção Guias 
 - Duas máquinas usam o repositório: brisingr (desenvolvimento) e VIXNBK235659 (campanhas).
   Campanhas ignoradas pelo Git são transferidas à parte. Outro agente pode estar editando o
   mesmo checkout: conferir `git status` antes de começar e reler um arquivo antes de reescrevê-lo.
+  A comparação de chaves BRKGA também admite coleta na Brisingr, em checkout preparado,
+  com perfil e sementes próprios; não reunir seus tempos com os da VIXNBK235659.
 
 ## Estrutura
 
@@ -42,8 +44,9 @@ $env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
 .\tuning\irace\bin\run_irace.ps1 -Cenario alns_reativo_740_4inst -Iters 2 -Parallel 2 -Check
 ```
 
-Toy com sementes 42 e controle explícito de 740 iterações na CLI (taxa 0,97, piso 0,05):
-FO 40 a 25. A CLI padrão e os novos lotes UFES usam somente 180 s por execução;
+Toy com sementes 42 e configuração térmica legada explícita de 740 iterações
+(modo auto, fração 0,05, taxa 0,97, piso 0,05): FO 40 a 25. Essa não é a configuração
+absoluta padrão. A CLI padrão e os novos lotes UFES usam somente 180 s por execução;
 não param por iterações nem por ausência de melhoria.
 A regressão congelada (`razao_declinio=0.0476`) vai de 40 a 35. São configurações diferentes;
 não alterar uma para coincidir com a outra. Instalação completa, segundo computador e
@@ -61,9 +64,17 @@ torna as iniciais incompatíveis e exige novo conjunto de iniciais e nova campan
 do autor sobre renovar iniciais e campanha. Nunca acrescentar assinatura em `compatibilidade.py` para contornar.
 
 **Iniciais.** O ALNS exige inicial salva e compatível e nunca reconstrói implicitamente.
-Produção: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`, com
-`manifesto_iniciais_obrigatorio = true`. Nunca editar `melhor.json` nem `manifesto.json` para
-aceitar divergência. Sementes de construção, ALNS e irace são campos distintos.
+O próximo irace UFES usa somente as quatro iniciais de treino em
+`outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/`,
+selecionadas do estudo de 100 sementes de `fo_gulosa_cpp`, por menor FO factível e
+menor semente no empate: ALG_20232=1035, ALG_20241=1086, VIX_20232=1010, VIX_20241=1035.
+`config/ufes/alns_irace_11.json` congela caminhos, sementes e hashes. O piloto conserva
+essas grades; tempos da Brisingr exigem nova medição explícita antes do uso na VIX.
+O conjunto preservado `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`
+continua como evidência histórica, não como inicial compatível com as entradas reais atuais.
+Manter `manifesto_iniciais_obrigatorio = true`; gerar novos conjuntos em etapa explícita
+para campanhas novas. Nunca editar `melhor.json` nem `manifesto.json` para aceitar
+divergência. Sementes de construção, ALNS e irace são campos distintos.
 
 **Proteção do ALNS UFES.** `tests/solver/test_protecao_ufes.py` e
 `tests/fixtures/regressao_toy_740/` conferem solução, trajetória, FO por componente,
@@ -112,7 +123,8 @@ comp01 a comp07 treino, comp08 a comp14 validação, comp15 a comp21 avaliação
 correção nas 21 não escolhem parâmetros. O piloto de sintonia não é conclusão competitiva.
 
 **BRKGA** ([guia](docs/BRKGA_E_CPLEX.md#brkga)). Motor clássico sem busca local; decodificadores
-determinísticos, sem sorteio, dois genes por aula. Não importar motor nem operadores do ALNS.
+determinísticos, sem sorteio, dois genes por aula no método padrão. O braço de uma chave
+compartilhada pertence somente ao estudo UFES no treino. Não importar motor nem operadores do ALNS.
 Classificar factibilidade, outras violações, faltantes e FO; publicar só a melhor factível.
 UFES com fixas exige `--referencia-fixas`, que não vira população. Gerações não são iterações.
 Configurações iniciais não são parâmetros sintonizados.
@@ -134,11 +146,16 @@ limite inferior e gap), não concorrente do ALNS.
 Estado, protocolo, comandos e decisões em aberto: [docs/EXPERIMENTOS.md](docs/EXPERIMENTOS.md);
 parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
 
-- Cenário UFES vigente: `alns_reativo_740_4inst` (10 parâmetros, 740 iterações). Treino:
+- Novo espaço temporal UFES: `alns_ufes_11` (11 parâmetros conjuntos, reais lineares),
+  com T0/Tmin absolutos e taxa geométrica derivada do horizonte. O plano-base
+  `config/ufes/alns_irace_11.json` depende dos pilotos e de iniciais compatíveis.
+  Reprodução preservada: `alns_reativo_740_4inst` (10 parâmetros, 740 iterações). Treino:
   ALG_20232, ALG_20241, VIX_20232, VIX_20241. Teste reservado: ALG_20261, ALG_20262,
   VIX_20251, VIX_20252, VIX_20261, VIX_20262, conforme `config/ufes/protocolo.toml`.
   Aprovações valem por hash; auditar uso anterior nas duas máquinas. Não avaliar finalmente
   as quatro de treino nem usar as seis reservadas para escolher parâmetros ou orçamento.
+  O autor ainda precisa conferir se os lotes ALNS de novembro influenciaram decisões;
+  não estender a declaração histórica de ausência de influência a essas observações.
   `config/ufes/alns_selecionado.json` congela a escolha no treino a 740 iterações; não é
   sintonia para comparação por tempo. Ablação mantém tudo igual, exceto `selecao_operador`.
 - Comparação principal usa ALNS sintonizado por tempo. Calibrar B, horizonte térmico
@@ -157,8 +174,14 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   Executar no checkout preparado da revisão declarada; não copiar código ao iniciar.
 - Alterar um fator por vez. Pares fixos destrutivo × reparo são "estudo fatorial" ou
   "sensibilidade", não contribuição marginal no portfólio reativo. Piloto não é conclusão.
-- O custo devolvido ao irace é $FO+10^6\cdot$faltantes, ou $10^{12}$ com violação hard
-  (`tuning/irace/target_runner.py`), distinto da penalidade interna sintonizada.
+- O estudo dos construtivos usa as mesmas 100 sementes (1001–1100) nos quatro métodos e
+  quatro instâncias de treino: 1.600 construções, sem ALNS e sem seed 42 extra por padrão.
+  A consulta Excel com `r03_c374` nas dez reais e Toy é exploratória autorizada, não
+  seleção de parâmetros nem avaliação final; não substituir evidências científicas por ela.
+- O executor temporal devolve ao irace a melhor FO factível dentro do orçamento total,
+  ou $10^{12}$ sem incumbente factível no prazo (`comparacao/adaptadores.py`). O target
+  histórico mantém $FO+10^6\cdot$faltantes, ou $10^{12}$ com violação hard
+  (`tuning/irace/target_runner.py`). Ambos são distintos da penalidade interna sintonizada.
 
 ## Dados
 
@@ -170,6 +193,14 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
 
 ## Outputs e Git
 
+- Artefatos solicitados pelo autor para consulta (planilhas, PDFs e outros documentos do
+  projeto) devem ser entregues também no Google Drive, na pasta
+  [Tabela-horário — ALNS, irace e algoritmos](https://drive.google.com/drive/folders/1D5z7F_GYXdZvYi5VDixtBNzm6Vk74Mrp),
+  usando a subpasta do assunto: 01 parâmetros, 02 resultados, 03 documentação,
+  04 dados ou 05 referências compartilhadas. Atualizar a versão corrente sem acumular
+  cópias desnecessárias. O Drive é destino de consulta; não substitui registros canônicos,
+  pacotes e evidências locais exigidos pelo protocolo.
+
 - Layout `outputs/<problema>/<metodo>/{testes,campanhas,irace}/`, descrito em
   [outputs/README.md](outputs/README.md). Testes dos algoritmos usam `testes/{atual,falha}/`.
   Ferramentas internas usam `.tmp/testes/<problema>/<metodo>/`, com slots substituíveis
@@ -179,10 +210,13 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
   lógicos e não se copia ponteiro sem a coleção. Não criar ambiente virtual nem instalar nada em
   `outputs/`. Não apagar evidência única. Cópias expandidas idênticas a pacotes íntegros podem
   ser removidas após conferir hashes e consumidores. Não acumular versões de derivados.
-- No Git ficam, de `outputs/`, só o README, o inventário de 17/09, as iniciais de produção,
+- No Git ficam, de `outputs/`, o README, o inventário de 17/09, as iniciais históricas
+  e o conjunto `iniciais_fo_gulosa_treino_100`,
   `acervo/indice.json` e os ZIPs `acervo/ufes/irace_final_vix_01.zip` e
   `acervo/ufes/piloto_740_4inst_20260919_000406.zip`, além de `acervo/ufes/apoio_tmp.zip`
-  (acervo auxiliar, sem certificação científica; exceções nominais do `.gitignore`).
+  (acervo auxiliar, sem certificação científica), a referência Manual em
+  `ufes/referencia_ufes/` e as procedências/selecionados nominais de derivados do acervo,
+  conforme as exceções do `.gitignore`. Planilhas derivadas continuam fora do Git.
   Não reescrever manifestos, fontes congeladas (`fontes/`) nem inventários de campanhas antigas;
   corrigir os consumidores. `scripts/rodar_campanha.ps1` preserva bytes recebidos: não editar e não
   usar seu padrão para retomar `irace_final_vix_01`.
@@ -201,7 +235,10 @@ exige `Rscript`; skip não valida a integração. Comandos em [tests/README.md](
 Guias vigentes: `docs/` (execução, modelo, experimentos, espaço de busca, ITC, BRKGA e CPLEX),
 `outputs/README.md`, `data/pacotes_instancias/README.md` e `docs/referencias/README.md`.
 Quando o comportamento mudar, atualizar o guia do assunto e conferir comandos e caminhos contra o
-código; não abrir relatório datado, backlog geral nem documento paralelo. Rodar
+código; integrar decisões novas no guia existente, reunir duplicações e remover roteiros
+substituídos, atualizando seus links. Não abrir relatório datado, backlog geral nem documento
+paralelo; preservar manifestos, fontes e registros históricos. PDFs no Drive são derivados
+de consulta dos guias, não outra base de conhecimento para manter em paralelo. Rodar
 `scripts/manutencao/verificar_consistencia_docs.py`: ele confere números dos guias, do parágrafo
 de limitações do artigo e dos comentários dos cenários, os links locais e a existência de uma
 única ficha de parâmetros em `docs/`. Os guias descrevem só o estado atual: não acrescentar

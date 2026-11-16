@@ -14,12 +14,17 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 |---|---|
 | CLI | `python -m timetable.cli` |
 | Campanhas ALNS/BRKGA | `python -m timetable.experiments.comparacao.cli --help` |
-| Sintonia UFES | `tuning/irace/bin/run_irace.ps1` |
-| Seleção UFES no treino | `tuning/irace/bin/selecionar_elites.py` |
+| Sintonia temporal UFES, 11 parâmetros conjuntos | `python -m timetable.experiments.comparacao.cli`, plano `config/ufes/alns_irace_11.json` |
+| Reprodução da sintonia UFES a 740 iterações | `tuning/irace/bin/run_irace.ps1` |
+| Seleção histórica UFES no treino | `tuning/irace/bin/selecionar_elites.py` |
 | Diagnóstico pareado UFES no treino | `python -m timetable.experiments.diagnostico_alns --help` |
 | Medir orçamento | `experimentos/pilotos_comparacao.ps1` |
-| Lote ALNS UFES: 20 sementes, 1480 passos, térmico de 740 | `experimentos/executar_alns_ufes.py --conferir` |
-| Lote CPLEX/HiGHS | `experimentos/milp_lote.py` |
+| Estudo dos quatro construtivos, 100 sementes no treino | `experimentos/estudo_construtivos_ufes.py --conferir` |
+| Comparação BRKGA: uma ou duas chaves no treino | `experimentos/comparacao_chaves_brkga.ps1 -Etapa Conferir` |
+| Lançador da coleta BRKGA em checkout isolado | `experimentos/iniciar_comparacao_chaves_brkga.bat` |
+| Consulta visual ALNS UFES: dez reais e Toy | `experimentos/iniciar_consulta_excel_ufes.bat` |
+| Lote legado ALNS UFES: 20 sementes, 180 s de busca, térmico de 740 | `experimentos/executar_alns_ufes.py --conferir` |
+| Lote MILP: CPLEX/HiGHS/GLPK | `experimentos/milp_lote.py` |
 | Consultar registro / irace | `analises/consultar_resultado.py`, `analises/consultar_irace.py` |
 | Exportar Excel/CSV | `analises/reexportar_resultado.py` |
 | Horários irace | `analises/gerar_horarios_irace.py` |
@@ -32,6 +37,9 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Fechar / transferir | `manutencao/fechar_campanha.py`, `manutencao/acervo.py` |
 
 Protocolos e exemplos: [experimentos](../docs/EXPERIMENTOS.md).
+Os BAT iniciam buscas por duplo clique; para apenas conferir, usar as opções dos
+executores descritas nos guias. A referência Manual tem seus scripts e instruções
+concentrados em [referencia_ufes](../outputs/ufes/referencia_ufes/README.md).
 `rodar_campanha.ps1` é um executor congelado, não uma entrada para campanha nova.
 Entradas de compatibilidade encaminham aos scripts correntes; não são implementações
 duplicadas. Não executar geradores como teste nem editar código durante campanhas.

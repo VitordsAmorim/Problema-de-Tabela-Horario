@@ -22,9 +22,20 @@ from .adaptadores import executar, observacao
 from .analise import eventos
 from .campanha import gravar
 from .dados import modelo
+from .faixas_ufes import configuracoes_faixas
 from .protocolo import ambiente, identidade
 
 RAIZ = Path(__file__).resolve().parents[3]
+FONTES_ESPACO_UFES_11 = (
+    "tuning/irace/comparacao/alns_ufes_11_referencia.json",
+    "tuning/irace/comparacao/alns_ufes_11_parameters.txt",
+)
+
+
+def preservar_registros_alns(p: dict) -> bool:
+    """O diagnóstico dos 11 parâmetros retém sua coleção UFES autossuficiente."""
+    return (p.get("espaco_parametros") == "alns_ufes_11"
+            and set(p.get("configuracoes_piloto", {})) == {"alns"})
 
 
 def plano_piloto(
@@ -38,7 +49,13 @@ def plano_piloto(
     representativas: bool = False,
     horizonte: int | None = None,
     metodos: list[str] | None = None,
+    perfil: str = "vazao",
 ) -> dict:
+    if perfil not in {"vazao", "faixas"}:
+        raise ValueError("Perfil do piloto deve ser vazao ou faixas")
+    if perfil == "faixas" and (problema != "ufes" or representativas
+                              or metodos is not None and metodos != ["alns"]):
+        raise ValueError("O perfil faixas exige UFES/ALNS e não aceita --representativas")
     p = modelo(problema, "alns")
     if not math.isfinite(tempo) or tempo <= 0:
         raise ValueError("Tempo total deve ser positivo e finito")
@@ -58,7 +75,8 @@ def plano_piloto(
         raise ValueError("Limites e níveis de paralelismo devem ser positivos e únicos")
     if horizonte is not None and (type(horizonte) is not int or horizonte < 1):
         raise ValueError("Horizonte deve ser inteiro positivo")
-    metodos = ["alns", "brkga"] if metodos is None else metodos
+    if metodos is None:
+        metodos = ["alns"] if perfil == "faixas" else ["alns", "brkga"]
     if not metodos or len(set(metodos)) != len(metodos) or set(metodos) - {"alns", "brkga"}:
         raise ValueError("Selecione métodos únicos entre alns e brkga")
     p.update(
@@ -69,6 +87,7 @@ def plano_piloto(
         limites_tempo_s=limites,
         niveis_parallel=parallel,
         representativas=representativas,
+        perfil_piloto=perfil,
         medir_desempenho=True,
     )
     if horizonte is not None:
@@ -76,7 +95,7 @@ def plano_piloto(
     p["configuracoes_piloto"] = {}
     for metodo in metodos:
         ref = modelo(problema, metodo)["configuracoes"][0]
-        configs = [ref]
+        configs = configuracoes_faixas(ref) if perfil == "faixas" else [ref]
         if representativas:
             if metodo == "brkga":
                 baixo, alto = (
@@ -85,11 +104,13 @@ def plano_piloto(
                 )
             else:
                 if problema == "ufes":
-                    baixo = {"fracao_destroy": 0.05, "repair_k_regret": 2}
+                    baixo = {"fracao_destroy": 0.05, "repair_k_regret": 2,
+                             "worst_sample_size": 12}
                     alto = {
                         "fracao_destroy": 0.40,
                         "repair_k_regret": 8,
-                        "repair_noise_insercao": 0.1,
+                        "repair_noise_insercao": 0.20,
+                        "worst_sample_size": 48,
                     }
                 else:
                     baixo = {"destroy_fracao_max": 0.04, "regret_k": 2}
@@ -102,6 +123,40 @@ def plano_piloto(
     return p
 
 
+def aplicar_referencia_piloto(p: dict, ref: dict) -> None:
+    """Rebaseia as variações e conserva as iniciais explicitamente congeladas."""
+    if ref["problema"] != p["problema"] or len(ref["configuracoes"]) != 1:
+        raise ValueError("Plano de referência deve pertencer ao problema e conter uma configuração")
+    metodo = ref["metodo"]
+    if metodo not in p["configuracoes_piloto"]:
+        raise ValueError("O método do plano de referência deve estar entre --metodos")
+    nova = copy.deepcopy(ref["configuracoes"][0])
+    if p.get("perfil_piloto") == "faixas":
+        if ref.get("espaco_parametros") != "alns_ufes_11":
+            raise ValueError("O perfil faixas exige o espaço alns_ufes_11")
+        configs = configuracoes_faixas(nova)
+    else:
+        anteriores = p["configuracoes_piloto"][metodo]
+        base = anteriores[0]["parametros"]
+        configs = [nova]
+        for cfg in anteriores[1:]:
+            alterados = {k: v for k, v in cfg["parametros"].items() if base.get(k) != v}
+            configs.append({**cfg, "parametros": {**nova["parametros"], **alterados}})
+    p["configuracoes_piloto"][metodo] = configs
+    if metodo == "alns":
+        p["espaco_parametros"] = ref.get("espaco_parametros", "padrao")
+        p["configuracoes"] = [nova]
+    p["plano_referencia_sha256"] = identidade(ref)
+    if ref.get("iniciais_fixas"):
+        if p["problema"] != "ufes":
+            raise ValueError("Reuso das iniciais selecionadas aplica-se somente à UFES")
+        for nome in p["instancias"]:
+            if ref["entradas"][nome]["arquivo"] != p["entradas"][nome]["arquivo"]:
+                raise ValueError("Inicial selecionada pertence a outra entrada")
+            p["entradas"][nome] = copy.deepcopy(ref["entradas"][nome])
+        p["iniciais_fixas"] = True
+
+
 def conferir(p: dict) -> dict:
     if platform.python_version() != "3.11.9" or os.environ.get("PYTHONHASHSEED") != "0":
         raise ValueError("Exige Python 3.11.9 e PYTHONHASHSEED=0")
@@ -111,6 +166,11 @@ def conferir(p: dict) -> dict:
         raise ValueError("Código e dados do piloto devem pertencer à mesma pasta de trabalho")
     import matplotlib  # noqa: F401
 
+    if p.get("iniciais_fixas"):
+        from timetable.experiments.selecao_iniciais import carregar_selecionada
+
+        for nome in p["instancias"]:
+            carregar_selecionada(p["entradas"][nome], raiz=RAIZ)
     for nome in p["instancias"]:
         arq = RAIZ / p["entradas"][nome]["arquivo"]
         if not arq.is_file():
@@ -133,6 +193,8 @@ def conferir(p: dict) -> dict:
         "ambiente": ambiente(),
         "tipo": "diagnostico_descartavel",
         "problema": p["problema"],
+        "espaco_parametros": p.get("espaco_parametros", "padrao"),
+        "perfil_piloto": p.get("perfil_piloto", "vazao"),
         "instancias_treino": p["instancias"],
         "sementes": p["sementes"],
         "execucoes": n,
@@ -141,8 +203,14 @@ def conferir(p: dict) -> dict:
         "niveis_parallel": p["niveis_parallel"],
         "representativas": p["representativas"],
         "metodos": list(p["configuracoes_piloto"]),
+        "configuracoes_por_metodo": {
+            metodo: len(cfgs) for metodo, cfgs in p["configuracoes_piloto"].items()},
         "minutos_nominais_buscas": (n / len(p["limites_tempo_s"]) * sum(p["limites_tempo_s"]) / 60),
-        "aviso": "Acrescentar preparação das iniciais e persistência; não é prazo garantido.",
+        "aviso": (
+            "Acrescentar preparação das iniciais e persistência; não é prazo garantido. "
+            + ("Faixas: um fator por configuração, sem calibrar B/H nem alterar domínios do irace."
+               if p.get("perfil_piloto") == "faixas" else "Vazão: calibração de B e horizonte.")
+        ),
     }
 
 
@@ -160,17 +228,23 @@ def preparar_iniciais(
         base = pasta / "iniciais_ufes"
         for nome in p["instancias"]:
             arq = raiz / entradas[nome]["arquivo"]
-            print(f"Preparando inicial UFES de diagnóstico: {nome}", flush=True)
             inicial = base / nome / "melhor.json"
-            payload = preparar_construtivos(
-                montar_contexto(arq), arq, inicial, seed=42, exclusivo=True
-            )
+            if p.get("iniciais_fixas"):
+                from timetable.experiments.selecao_iniciais import copiar_para_execucao
+
+                print(f"Reusando inicial UFES selecionada: {nome}", flush=True)
+                payload = copiar_para_execucao(entradas[nome], inicial, raiz=raiz)
+            else:
+                print(f"Preparando inicial UFES de diagnóstico: {nome}", flush=True)
+                payload = preparar_construtivos(
+                    montar_contexto(arq), arq, inicial, seed=42, exclusivo=True
+                )
             if not payload["melhor"]["avaliacao"]["hard_ok"]:
                 raise ValueError(f"Construção UFES incompleta: {nome}; consultar inicial salva")
             custos[nome] = sum(r["tempo_s"] for r in payload["resultados_construtivos"].values())
             entradas[nome].update(
                 inicial=inicial.relative_to(raiz).as_posix(),
-                seed_construcao=42,
+                seed_construcao=payload["seed_construcao"],
                 maquina_construcao=platform.node(),
             )
         registrar_manifesto(base)
@@ -282,6 +356,17 @@ def medir_tarefa(p: dict, tarefa: dict, codigo: dict, pasta: Path) -> dict:
         ],
         "ultima_melhoria_s": historico[-1][0] if historico else None,
     }
+    if preservar_registros_alns(p):
+        linha.update(
+            registro=paths[0].relative_to(pasta).as_posix(),
+            registro_sha256=identidade(r),
+            faltantes=obs["faltantes"],
+            fo_encerramento=obs["fo_encerramento"],
+            violacoes_hard=r["depois"]["avaliacao"].get("violacoes_hard"),
+            seed_construcao=r.get("construcao", r.get("entrada", {})).get("seed"),
+        )
+    if p.get("espaco_parametros") == "alns_ufes_11" and metodo == "alns":
+        linha["cronograma_efetivo"] = orc.get("cronograma_efetivo")
     for fracao in (0.25, 0.5, 1.0):
         valores = [fo for t, fo, _ in historico if t <= tarefa["limite_s"] * fracao]
         linha[f"fo_em_{int(100 * fracao)}pct"] = min(valores) if valores else None
@@ -314,6 +399,8 @@ def matriz_piloto(p: dict, parallel: int) -> list[dict]:
 
 def recomendacoes(p: dict, linhas: list[dict]) -> list[dict]:
     """Heurísticas declaradas, sem interpretar prefixos como ensaios independentes."""
+    if p.get("perfil_piloto") == "faixas":
+        return []
     saida = []
     n_operadores = 16 if p["problema"] == "ufes" else 12
     for limite in p["limites_tempo_s"]:
@@ -396,6 +483,14 @@ def executar_piloto(p: dict, pasta: Path) -> dict:
         fontes["config/ufes/pesos_soft.toml"] = sha256_bytes(
             (RAIZ / "config/ufes/pesos_soft.toml").read_bytes()
         )
+    if p.get("espaco_parametros") == "alns_ufes_11":
+        fontes.update({nome: sha256_bytes((RAIZ / nome).read_bytes())
+                       for nome in FONTES_ESPACO_UFES_11})
+    if p.get("iniciais_fixas"):
+        for n in p["instancias"]:
+            inicial = Path(p["entradas"][n]["inicial"])
+            for relativo in (inicial, inicial.parent.parent / "manifesto.json"):
+                fontes[relativo.as_posix()] = sha256_bytes((RAIZ / relativo).read_bytes())
     revisao = subprocess.run(
         ["git", "-C", str(RAIZ), "rev-parse", "HEAD"], capture_output=True, text=True, check=True
     ).stdout.strip()
@@ -495,27 +590,50 @@ def executar_piloto(p: dict, pasta: Path) -> dict:
             "Piloto descartável: não é sintonia nem comparação científica final.",
             "Uma semente mede custo inicial; não estima estabilidade estatística.",
             "Marcos de tempo são prefixos da mesma execução, não repetições independentes.",
-            "Iniciais novas exclusivas do diagnóstico; produção permanece intacta.",
+            ("Grades selecionadas reutilizadas; custo creditado vem do estudo na mesma máquina."
+             if p.get("iniciais_fixas") else
+             "Iniciais novas exclusivas do diagnóstico; produção permanece intacta."),
             "Instrumentação tem overhead; confirmar população e horizonte antes da sintonia.",
             "Memória é limite conservador de picos por processo, não pico simultâneo observado.",
         ],
     }
+    preservar_registros = preservar_registros_alns(p)
+    if preservar_registros:
+        resumo["artefatos_base"] = auxiliares.relative_to(pasta).as_posix()
+        resumo["iniciais"] = {
+            nome: {
+                "arquivo": (RAIZ / entradas[nome]["inicial"]).relative_to(pasta).as_posix(),
+                "sha256": sha256_bytes((RAIZ / entradas[nome]["inicial"]).read_bytes()),
+            }
+            for nome in p["instancias"]
+        }
+        resumo["limitacoes"].append(
+            "Registros e iniciais completos ficam no slot substituível; "
+            "preservar a pasta inteira antes de reutilizar o slot."
+        )
     resumo["sha256"] = identidade(resumo)
     gravar(pasta / "resumo.json", resumo)
     # Apenas auxiliares criados nesta chamada; o resumo retém medições e hashes.
     if auxiliares.parent.resolve() != pasta or not auxiliares.resolve().is_relative_to(pasta):
         raise ValueError("Área auxiliar fora do slot")
-    shutil.rmtree(auxiliares)
+    if not preservar_registros:
+        shutil.rmtree(auxiliares)
     return resumo
 
 
 def calibrar(plano: dict, resumo: dict) -> dict:
+    if resumo.get("perfil_piloto", "vazao") != "vazao":
+        raise ValueError("Calibração de B/H exige o perfil vazao; faixas é diagnóstico separado")
     if (
         identidade({k: v for k, v in resumo.items() if k != "sha256"}) != resumo.get("sha256")
         or not resumo.get("completo")
         or not resumo.get("sem_carga_externa")
     ):
         raise ValueError("Calibração exige piloto íntegro, completo e sem carga externa")
+    espaco = resumo.get("espaco_parametros", resumo.get("plano", {}).get(
+        "espaco_parametros", "padrao"))
+    if espaco != plano.get("espaco_parametros", "padrao"):
+        raise ValueError("Piloto pertence a outro espaço de parâmetros")
     if (
         resumo["problema"] != plano["problema"]
         or not resumo["representativas"]
@@ -538,6 +656,7 @@ def calibrar(plano: dict, resumo: dict) -> dict:
     prova = {
         **rec,
         "piloto_sha256": resumo["sha256"],
+        "espaco_parametros": espaco,
         "problema": resumo["problema"],
         "ambiente": resumo["ambiente"],
         "codigo": resumo["codigo"],
@@ -556,6 +675,10 @@ def calibrar(plano: dict, resumo: dict) -> dict:
     }
     prova["sha256"] = identidade(prova)
     novo = copy.deepcopy(plano)
+    if resumo.get("plano", {}).get("iniciais_fixas"):
+        novo["iniciais_fixas"] = True
+        for n in resumo["instancias_treino"]:
+            novo["entradas"][n] = copy.deepcopy(resumo["plano"]["entradas"][n])
     novo["calibracao_temporal"] = prova
     nome = "populacao" if plano["metodo"] == "brkga" else "selecao_reativa_b"
     from .adaptadores import parametros_canonicos
@@ -573,6 +696,24 @@ def conferir_calibracao(plano: dict) -> None:
     c = plano.get("calibracao_temporal")
     if not c or identidade({k: v for k, v in c.items() if k != "sha256"}) != c.get("sha256"):
         raise ValueError("Sintonia temporal exige calibração congelada por piloto")
+    espaco = plano.get("espaco_parametros", "padrao")
+    if c.get("espaco_parametros", "padrao") != espaco:
+        raise ValueError("Calibração pertence a outro espaço de parâmetros")
+    if espaco == "alns_ufes_11":
+        from timetable.solver.alns.ufes.parametros import CAMPOS_TEMPERATURA_LEGADA
+
+        if not set(FONTES_ESPACO_UFES_11).issubset(c["entradas_sha256"]):
+            raise ValueError("Calibração não preserva referência e domínio dos 11 parâmetros")
+        medicoes = c.get("medicoes_base", [])
+        if not medicoes or any(
+            (r.get("cronograma_efetivo") or {}).get("parametrizacao") != "absoluta"
+            or CAMPOS_TEMPERATURA_LEGADA.intersection(r.get("parametros", {}))
+            or any(r.get("parametros", {}).get(k) is None
+                   or r["parametros"][k] != (r.get("cronograma_efetivo") or {}).get(k)
+                   for k in ("temperatura_inicial", "temperatura_minima"))
+            for r in medicoes
+        ):
+            raise ValueError("Calibração dos 11 exige medições com temperaturas absolutas")
     if (
         c["problema"] != plano["problema"]
         or c["metodo"] != plano["metodo"]
@@ -614,6 +755,7 @@ def main() -> int:
     ap.add_argument("--limites", type=float, nargs="+")
     ap.add_argument("--parallel", type=int, nargs="+")
     ap.add_argument("--representativas", action="store_true")
+    ap.add_argument("--perfil", choices=["vazao", "faixas"], default="vazao")
     ap.add_argument("--maquina-ociosa", action="store_true")
     ap.add_argument("--horizonte", type=int)
     ap.add_argument("--metodos", choices=["alns", "brkga"], nargs="+")
@@ -661,15 +803,11 @@ def main() -> int:
         representativas=args.representativas,
         horizonte=args.horizonte,
         metodos=args.metodos,
+        perfil=args.perfil,
     )
     if args.plano is not None:
         ref = json.loads(args.plano.read_bytes())
-        if ref["problema"] != p["problema"] or len(ref["configuracoes"]) != 1:
-            ap.error("Plano de referência deve pertencer ao problema e conter uma configuração")
-        if ref["metodo"] not in p["configuracoes_piloto"]:
-            ap.error("O método do plano de referência deve estar entre --metodos")
-        p["configuracoes_piloto"][ref["metodo"]][0] = ref["configuracoes"][0]
-        p["plano_referencia_sha256"] = identidade(ref)
+        aplicar_referencia_piloto(p, ref)
         if args.limites is None:
             p["limites_tempo_s"] = [ref["tempo_total_s"]]
             p["tempo_total_s"] = ref["tempo_total_s"]

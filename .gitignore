@@ -85,10 +85,14 @@ outputs/ufes/*
 !outputs/ufes/referencia_ufes/
 !outputs/ufes/referencia_ufes/**
 outputs/ufes/referencia_ufes/**/*.xlsx
+outputs/ufes/referencia_ufes/**/__pycache__/
+outputs/ufes/referencia_ufes/**/*.py[cod]
 !outputs/ufes/solucoes_construtivas/
 outputs/ufes/solucoes_construtivas/*
 !outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/
 !outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/**
+!outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/
+!outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/**
 !outputs/acervo/
 outputs/acervo/*
 !outputs/acervo/indice.json
@@ -104,3 +108,6 @@ outputs/acervo/ufes/derivados/*/*
 !outputs/acervo/ufes/irace_final_vix_01.zip
 !outputs/acervo/ufes/piloto_740_4inst_20260919_000406.zip
 !outputs/acervo/ufes/apoio_tmp.zip
+
+# Inspecoes locais de planilhas, regeneraveis.
+*.inspect.ndjson
