@@ -290,6 +290,32 @@ não disponibilizadas pelo leitor de histórico; esse limite está indicado na f
 ---
 
 
+## 15/11/2026: Leitura das iniciais históricas e revisão para publicação
+
+A revisão de publicação identificou quatro falhas preexistentes: as iniciais de produção
+de treino exigiam hashes antigos, mas o leitor procurava somente as entradas atuais.
+As quatro fontes exatas já estavam versionadas; o consumidor agora as localiza por hash,
+sem alterar dados, modelos ou manifestos. Os testes conferem a identidade dos bytes e a
+recusa de cópias adulteradas. Avisos de lint em imports também foram corrigidos.
+
+## 15/11/2026: Piloto pareado dos motores BRKGA no treino
+
+O piloto na VIXNBK235659 compara Python e brkgaAPI adaptada com o mesmo decoder e duas chaves,
+sem substituir a campanha de representação. Dez sementes novas por instância, 120 s
+por braço e ordem balanceada permitem investigar FO factível e vazão com custo menor
+que uma avaliação competitiva. Código, entradas e compilação ficam congelados; pares
+interrompidos são repetidos integralmente. A coleta é explícita e exige revisão limpa.
+Um guia PDF reproduz uma decodificação da Toy para explicar representação e integração.
+
+## 15/11/2026: Integração híbrida experimental com brkgaAPI
+
+Por solicitação do autor, a API C++ de Toso e Resende foi integrada em checkout e
+ambiente separados, mantendo duas chaves por aula e o decodificador UFES Python.
+A finalidade é dar procedência externa ao motor evolutivo e permitir avaliar a
+integração sem substituir a campanha Python. A API recebe adaptação explícita para
+classificação lexicográfica e interrupção segura, com fontes upstream preservadas,
+hashes, compilador e patch rastreáveis. Ganho de velocidade não é presumido.
+
 ## 14/11/2026: Protocolo da comparação de chaves BRKGA no treino atual
 
 Por solicitação do autor, a comparação de uma e duas chaves foi preparada sem executar

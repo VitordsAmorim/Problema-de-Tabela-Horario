@@ -25,3 +25,15 @@ cenários adicionais com relógio artificial. Nenhum controle é conclusão de d
 
 ITC exige `g++`; MILP exige a extensão opcional; auditorias irace exigem R/irace.
 Skip não valida integração. Executar a suíte antes de registrar revisão científica.
+
+O motor híbrido exige compilar explicitamente a API antes do grupo `integracao`:
+`python -m timetable.solver.brkga.compilar_api` (g++ no PATH).
+`solver/test_brkga_api.py` compara a sequência completa com a API original compilada,
+confere a ordem lexicográfica, cancelamento, erros Python, fixações e decodificação Toy.
+A CI compila a ponte antes desse grupo. Ausência do binário é falha, não skip.
+
+O piloto temporal dos motores tem testes rápidos de desenho balanceado, proveniência,
+retomada de pares e análise com censura em `experiments/test_motores_brkga.py`.
+`experiments/test_motores_brkga_integracao.py` executa um par real de um segundo na Toy,
+confere o orçamento total e revalida as grades persistidas com o avaliador canônico.
+Esses testes não executam a matriz de treino nem medem superioridade de um motor.

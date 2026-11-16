@@ -101,8 +101,21 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
               tempo_pre_validacao_s: float = 0.0,
               tempo_total_s: float | None = None,
               medir_desempenho: bool = False,
-              chave_compartilhada: bool = False) -> RegistroBRKGA:
+              chave_compartilhada: bool = False,
+              motor: str = 'python') -> RegistroBRKGA:
     inicio = time.perf_counter()
+    motor_nativo = None
+    busca = buscar
+    if motor == 'api_cpp':
+        if problema != 'ufes' or chave_compartilhada:
+            raise ValueError('API híbrida disponível somente para UFES com duas chaves')
+        from timetable.solver.brkga.compilar_api import conferir_binario
+        from timetable.solver.brkga.hibrido import buscar as buscar_api
+
+        busca = buscar_api
+        _, motor_nativo = conferir_binario()
+    elif motor != 'python':
+        raise ValueError('Motor BRKGA desconhecido')
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
     assinatura = assinatura_execucao()
@@ -119,7 +132,9 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
             raise ValueError('Orçamento total exige critério tempo')
         conta = contabilidade(tempo_total_s, preparo + tempo_pre_validacao_s, 0.0)
         parametros = replace(parametros, tempo_max_s=conta['limite_busca_s'])
-    r = buscar(dec, seed=seed, parametros=parametros, medir_desempenho=medir_desempenho)
+    r = busca(dec, seed=seed, parametros=parametros, medir_desempenho=medir_desempenho)
+    if motor_nativo is not None and conferir_binario()[1] != motor_nativo:
+        raise ValueError('Binário ou fontes nativas mudaram durante a execução')
     if assinatura_execucao() != assinatura or sha256_bytes(instancia.read_bytes()) != instancia_sha:
         raise ValueError('Código ou entrada mudou durante a execução BRKGA')
     conferir_referencia(entrada['referencia_fixas'])
@@ -170,6 +185,10 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
     if conta is not None:
         registro['contabilidade'] = conta
         registro['tempos_s']['total_contabilizado'] = registro['tempos_s']['total_sem_persistencia']
+    if motor_nativo is not None:
+        registro['configuracao']['motor_brkga'] = {
+            'nome': motor, 'compilacao': motor_nativo, 'rng': 'MTRand upstream',
+            'fitness': 'lexicografica: nao_factivel, violacoes, faltantes, FO, cromossomo'}
     salvar_registro(destino / instancia.stem / f'{run_id}.json', registro, perfil=perfil)
     return registro
 

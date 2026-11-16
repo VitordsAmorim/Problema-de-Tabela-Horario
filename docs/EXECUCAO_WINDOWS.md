@@ -82,6 +82,14 @@ Conjunto histórico preservado:
 `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`.
 Ele não corresponde às entradas reais UFES atuais. Novas campanhas precisam de
 construção explícita e medida na máquina de execução, conforme o protocolo do estudo.
+
+
+As iniciais de produção antigas das quatro instâncias de treino pertencem às versões
+históricas das entradas. O leitor resolve seus hashes exatos nas pastas versionadas
+`data/instances_historicas/ufes/v20261111_alegre_labs/` (ALG) e
+`data/instances_historicas/ufes/v20261111_lab2_20/` (VIX). Isso permite ler os registros
+originais; não torna essas iniciais compatíveis com as entradas atuais. Novos pilotos
+exigem referências próprias para os hashes declarados em seus protocolos.
 Campanhas ignoradas pelo Git e objetos compartilhados são transferidos à parte.
 Campanhas novas executam no checkout limpo do commit registrado, sem copiar código.
 Para retomar revisão antiga, preparar seu checkout antes e apontar

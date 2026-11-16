@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any
 
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+
 from timetable.visualization.nomes_curriculos import nome_curriculo
 
 _COR_TITULO = "FF2F5496"

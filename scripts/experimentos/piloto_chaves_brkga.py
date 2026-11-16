@@ -1,5 +1,8 @@
 """Piloto UFES pareado por instância e semente, com orçamento total igual nos dois braços."""
 
+# A execução direta precisa selecionar a raiz antes de importar o pacote.
+# ruff: noqa: E402
+
 import argparse
 import math
 import statistics

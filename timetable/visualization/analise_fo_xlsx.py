@@ -14,6 +14,7 @@ from typing import Any, Dict, List
 
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
+
 from timetable.visualization.nomes_curriculos import nome_curriculo
 
 _COR_TITULO = "FF2F5496"

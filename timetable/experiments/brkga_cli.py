@@ -41,6 +41,7 @@ def main(problema: str, argv: list[str]) -> None:
     ap.add_argument('instancia', type=Path)
     ap.add_argument('--config', type=Path, default=raiz / padrao)
     ap.add_argument('--seed', type=int, default=42, help='Semente exclusiva da população BRKGA.')
+    ap.add_argument('--motor-brkga', choices=['python', 'api_cpp'], default='python')
     ap.add_argument('--referencia-fixas', type=Path)
     ap.add_argument('--seed-referencia', type=int)
     ap.add_argument('--populacao', type=int)
@@ -56,6 +57,11 @@ def main(problema: str, argv: list[str]) -> None:
     ap.add_argument('--dir-excel', type=Path,
                     help='Exporta o Excel para esta pasta.')
     args = ap.parse_args(argv)
+    if args.motor_brkga == 'api_cpp':
+        if problema != 'ufes':
+            ap.error('API híbrida disponível somente para UFES com duas chaves')
+        from timetable.solver.brkga.compilar_api import conferir_binario
+        conferir_binario()
     if args.excel and args.dir_excel:
         ap.error('Use --excel ou --dir-excel, não ambos.')
     retorno = relancar(raiz, ['-m', 'timetable.cli', '--problema', pasta_problema,
@@ -92,6 +98,8 @@ def main(problema: str, argv: list[str]) -> None:
                  'config_sha256': sha256_bytes(args.config.read_bytes()),
                  'ambiente': {'python': platform.python_version(),
                               'pythonhashseed': os.environ.get('PYTHONHASHSEED')}}
+    if args.motor_brkga == 'api_cpp':
+        protocolo['motor_brkga'] = 'api_cpp'
     tarefas = [{'id': instancia.stem, 'instancia': instancia.stem, 'seed_brkga': args.seed}]
     area = (area_preservada(raiz_dados(), args.preservar, problema=pasta_problema,
                            algoritmo='brkga', finalidade=args.finalidade, tarefas=tarefas)
@@ -104,7 +112,7 @@ def main(problema: str, argv: list[str]) -> None:
                      destino=pasta / 'resultados', run_id=f'seed{args.seed}',
                      referencia=args.referencia_fixas, seed_referencia=args.seed_referencia,
                      rcl_tamanho=rcl, perfil=args.perfil_saida, protocolo=protocolo,
-                     tempo_pre_validacao_s=pre_validacao)
+                     tempo_pre_validacao_s=pre_validacao, motor=args.motor_brkga)
         av = r['depois']['avaliacao'] if r['depois'] else None
         if args.excel or args.dir_excel:
             if av is None:

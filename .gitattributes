@@ -54,3 +54,5 @@ data/instances_historicas/** -text -whitespace
 
 # Referencia Manual: preservar os bytes conferidos no manifesto.
 outputs/ufes/referencia_ufes/** -text -whitespace
+
+timetable/solver/brkga/native/upstream/** -text -whitespace

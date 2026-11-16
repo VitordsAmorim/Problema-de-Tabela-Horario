@@ -81,6 +81,9 @@ jobs:
           $bin = Join-Path $env:MSYS2_LOCATION 'ucrt64/bin'
           if (!(Test-Path (Join-Path $bin 'g++.exe'))) { throw 'Compilador ITC ausente' }
           $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Compilar motor BRKGA hibrido
+        if: matrix.grupo == 'integracao'
+        run: python -m timetable.solver.brkga.compilar_api
       - name: Gerar ficha de parametros
         run: python scripts/analises/gerar_planilha_parametros.py
       - name: Testar grupo ${{ matrix.grupo }}
