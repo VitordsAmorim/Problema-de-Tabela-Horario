@@ -1,0 +1,63 @@
+{
+  "tipo": "planejamento_orcamentos_irace_ufes",
+  "status": "proposta_dimensionada_sem_execucao",
+  "plano_calibrado": "config/ufes/alns_irace_11_brisingr.json",
+  "maquina": "Brisingr",
+  "parallel": 1,
+  "tempo_total_por_avaliacao_s": 180,
+  "parametros_conjuntos": 11,
+  "reais_em_escala": "linear",
+  "irace": {
+    "versao_verificada": "4.4.3",
+    "iteracoes_racing_padrao": 5,
+    "maximo_elites_por_rodada": 5,
+    "minimo_avaliacoes_por_rodada": 300,
+    "origem": "computeNbIterations, computeTerminationOfRace e computeMinimumBudget da instalacao local, com o racing do plano calibrado"
+  },
+  "versoes": [
+    {
+      "id": "primeira_24h",
+      "teto_autorizado_h": 24,
+      "finalidade": "Dados preliminares no treino; nao usar o teste reservado",
+      "max_experiments_por_rodada": 360,
+      "seeds_irace_propostas": [731101],
+      "horas_nominais_racing": 18,
+      "sementes_selecao_propostas": [741101, 741102, 741103],
+      "maximo_configuracoes_selecao_com_referencia": 6,
+      "avaliacoes_selecao_maximas": 72,
+      "horas_nominais_selecao_maximas": 3.6,
+      "avaliacoes_tecnicas_reservadas": 3,
+      "horas_nominais_check": 0.15,
+      "horas_nominais_planejadas": 21.75,
+      "margem_h": 2.25,
+      "limitacao": "Uma rodada e tres sementes de selecao fornecem resultado preliminar, sem garantia de convergencia ou estabilidade."
+    },
+    {
+      "id": "segunda_14dias",
+      "teto_autorizado_h": 336,
+      "finalidade": "Sintonia ampliada e selecao no treino em campanha propria",
+      "max_experiments_por_rodada": 1600,
+      "seeds_irace_propostas": [731201, 731202, 731203],
+      "horas_nominais_racing": 240,
+      "sementes_selecao_propostas": [741201, 741202, 741203, 741204, 741205, 741206, 741207, 741208, 741209, 741210, 741211, 741212, 741213, 741214, 741215, 741216, 741217, 741218, 741219, 741220],
+      "maximo_configuracoes_selecao_com_referencia": 16,
+      "avaliacoes_selecao_maximas": 1280,
+      "horas_nominais_selecao_maximas": 64,
+      "avaliacoes_tecnicas_reservadas": 9,
+      "horas_nominais_check": 0.45,
+      "horas_nominais_planejadas": 304.45,
+      "margem_h": 31.55,
+      "limitacao": "Tres rodadas independentes ampliam a evidencia; nao garantem convergencia nem dispensam a avaliacao final separada."
+    }
+  ],
+  "regras": [
+    "Os tetos de 24 h e 336 h foram informados pelo autor; a alocacao de chamadas e sementes e proposta antes de observar o racing.",
+    "As estimativas incluem todas as elites finais deduplicadas e a referencia, nas quatro instancias de treino; nao selecionar apenas as elites mais convenientes.",
+    "A segunda versao usa campanha e sementes proprias; nao aumentar o orcamento no manifesto congelado da primeira nem misturar os resultados como rodadas equivalentes.",
+    "O custo nominal inclui a construcao creditada; a margem cobre preparacao, persistencia, verificacao e analise. Pausas da maquina reduzem essa margem.",
+    "maxExperiments limita avaliacoes, nao e um limite rigido de relogio. Fixar e monitorar a janela de execucao antes de iniciar; interrupcao nao equivale a campanha completa.",
+    "As amostras de selecao propostas sao fixadas antes do racing. Revalidar disjuncao com o historico e com as sementes efetivamente geradas antes da selecao.",
+    "Avaliacao final nas seis reservadas e eventual estudo de faixas ficam fora destes orcamentos.",
+    "Preparar os planos executaveis e o comprovante de reuso das iniciais na revisao final antes de executar. Nenhum irace foi iniciado por este planejamento."
+  ]
+}

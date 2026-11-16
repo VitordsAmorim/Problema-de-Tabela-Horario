@@ -13,6 +13,26 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 15/11/2026: Dimensionar duas versões do próximo irace
+
+O autor define 24 horas para a primeira versão, por precisar dos dados, e até duas
+semanas para a segunda. Mantêm-se Brisingr, execução sequencial, 180 s por avaliação,
+H=3.667, B=80–140 e os onze parâmetros conjuntos e lineares.
+
+A proposta inicial é uma rodada de 360 avaliações (18 h), seguida da reavaliação de
+todas as elites e da referência em três sementes nas quatro instâncias (até 3,6 h),
+com 0,15 h para check e 2,25 h de margem. O resultado é preliminar.
+A proposta ampliada usa três rodadas de 1.600 avaliações (240 h), vinte sementes
+para selecionar entre todas as elites e a referência (até 64 h), checks de 0,45 h
+e margem de 31,55 h. O irace 4.4.3 instalado confirmou mínimo de 300 avaliações
+e até cinco elites por rodada com o cenário atual. Não se executou o ALNS nem o irace
+para dimensionar esses limites. Os valores e sementes propostas ficam em
+`config/ufes/orcamentos_irace_11_brisingr.json`.
+
+As versões terão campanhas e sementes próprias, sem modificar manifestos antigos.
+Os tetos abrangem sintonia e seleção no treino; avaliação final fica separada.
+O limite de chamadas não é prazo rígido de relógio: a janela deve ser acompanhada.
+
 ## 15/11/2026: Calibrar e confirmar o ALNS temporal na Brisingr
 
 A revisão `434dd49` executou 24 ensaios nas quatro iniciais selecionadas, com sementes

@@ -81,20 +81,38 @@ e `preservacao.json`. Os arquivos originais dos slots foram copiados e conferido
 A revisão de código é `434dd49`; a confirmação executou o plano commitado em `56badfb`,
 com a mesma assinatura de fontes. A calibração é específica da Brisingr e do paralelismo 1.
 
-O orçamento **por avaliação** está fixado; o total de avaliações e de rodadas ainda
-depende do teto de tempo do autor. `max_experiments` continua nulo e `seeds_irace` vazio.
-Estimativas sequenciais, sem incluir seleção posterior ou garantir convergência:
+O autor definiu **24 horas para a primeira versão** e **até duas semanas para a segunda**.
+O dimensionamento está em `config/ufes/orcamentos_irace_11_brisingr.json`, incluindo
+reavaliação de todas as elites finais e da referência no treino, checks e margem:
 
-| Avaliações por rodada | Horas nominais por rodada | Horas para três rodadas |
-|---:|---:|---:|
-| 500 | 25 | 75 |
-| 1000 | 50 | 150 |
-| 2000 | 100 | 300 |
+| Versão | Rodadas × avaliações | Racing | Seleção máxima | Checks | Margem no teto |
+|---|---:|---:|---:|---:|---:|
+| Primeira, 24 h | 1 × 360 | 18 h | 3,6 h | 0,15 h | 2,25 h |
+| Segunda, 14 dias | 3 × 1600 | 240 h | 64 h | 0,45 h | 31,55 h |
+
+A versão instalada do irace 4.4.3, com onze variáveis e o racing do plano, calcula
+cinco iterações de racing, até cinco elites por rodada e mínimo de 300 avaliações.
+A primeira proposta usa três sementes novas na seleção: até seis configurações
+(cinco elites e referência) × quatro instâncias × três sementes = 72 avaliações.
+Ela entrega dados preliminares, com amostra pequena e sem garantia de convergência.
+A segunda usa vinte sementes novas: até dezesseis configurações × quatro × vinte
+= 1.280 avaliações de seleção. A deduplicação pode reduzir o custo; não se descartam
+elites para obter um vencedor conveniente. As sementes propostas constam no JSON;
+conferir disjunção com o histórico antes de executar e com o racing antes da seleção.
+
+São campanhas separadas, com sementes próprias. Não ampliar o manifesto congelado
+da primeira nem reunir ambas como rodadas equivalentes. A referência calibrada comum
+continua com `max_experiments` nulo e `seeds_irace` vazio: os valores pertencem ao
+plano específico de cada versão, a preparar antes da execução. A calibração permanece
+inalterada. A avaliação final nas seis reservadas e o estudo opcional de faixas não
+entram nesses tetos. `maxExperiments` limita chamadas, não impõe um prazo rígido de relógio;
+fixar e acompanhar a janela de execução. Os totais são estimativas com margem, não
+garantias contra pausas ou custos extraordinários da máquina.
 
 O piloto não executou irace nem ampliou as faixas dos operadores. O perfil `faixas`
 continua disponível para perguntas específicas de sensibilidade, sem substituir o
-espaço conjunto aprovado. Antes do racing, definir o orçamento total, as sementes
-das rodadas e a seleção posterior, e preparar o comprovante de reuso das iniciais
+espaço conjunto aprovado. Antes do racing, materializar a versão dimensionada, conferir
+as sementes das rodadas e da seleção, e preparar o comprovante de reuso das iniciais
 na revisão final conforme o roteiro abaixo.
 
 ### 1. Preparar a revisão e conferir a integração

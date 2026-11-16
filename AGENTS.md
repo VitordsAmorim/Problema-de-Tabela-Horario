@@ -160,7 +160,8 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   O piloto local ALNS dos onze parâmetros também está autorizado na Brisingr, com as
   quatro iniciais selecionadas. Sua calibração não se transfere para a VIXNBK235659.
   Plano local confirmado: `config/ufes/alns_irace_11_brisingr.json`, 180 s totais,
-  paralelismo 1, B=80–140 e H=3.667; total de avaliações/rodadas ainda não definido.
+  paralelismo 1, B=80–140 e H=3.667. O autor limita a primeira versão a 24 h e a segunda
+  a duas semanas; propostas com margem em `config/ufes/orcamentos_irace_11_brisingr.json`.
   A sensibilidade de ruído, penalidade e 1480 iterações permanece no treino, com sementes
   inéditas; não fixar parâmetros antes de analisar candidatas e trajetória. Um segundo
   bloco de seleção exige pergunta concreta de estabilidade no mesmo protocolo.
