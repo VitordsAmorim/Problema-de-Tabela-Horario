@@ -489,7 +489,7 @@ def exportar_planilha(inst: str, ctx, sol, aval) -> Path:
     """Mesmo layout das planilhas do ALNS: Salas, Curriculos, Professores e Análise FO."""
     from timetable.visualization.export_pipeline import exportar_excel_horarios
 
-    rotulo = "Grade UFES publicada" + ("" if aval.hard_ok else " (com violações hard)")
+    rotulo = "Grade UFES reconstruída no modelo"
     return Path(exportar_excel_horarios(
         ctx.problema, ctx.aulas, sol, PASTA / "excel", f"UFES_{inst}.xlsx",
         res=aval, pesos_soft=ctx.pesos_soft, nome_construtivo=rotulo,
@@ -498,6 +498,54 @@ def exportar_planilha(inst: str, ctx, sol, aval) -> Path:
 
 
 # -------------------------------------------------------------------------- execução
+
+
+def conferir_geracao(geracao: dict) -> None:
+    """Impede reavaliar uma combinação de fontes e soluções de versões diferentes."""
+    for inst in INSTANCIAS:
+        if inst not in geracao:
+            raise ValueError(f"{inst}: geração ausente; execute sem --avaliar")
+        for grupo in ("entradas", "saidas"):
+            for nome, esperado in geracao[inst][grupo].items():
+                path = ROOT / nome
+                if not path.is_file() or sha256(path) != esperado:
+                    raise ValueError(f"{inst}: hash divergente em {nome}; refaça a geração")
+
+
+def escrever_valores_tex(linhas: list[dict]) -> Path:
+    """Publica uma fonte numérica única para artigo e dissertação, só se factível."""
+    if (len(linhas) != len(INSTANCIAS)
+            or {linha["instancia"] for linha in linhas} != set(INSTANCIAS)):
+        raise ValueError("Cobertura de instâncias incompleta para publicação")
+    if any(not linha["factivel"] or linha["violacoes_hard"] for linha in linhas):
+        raise ValueError("A publicação Manual exige todas as grades factíveis")
+    campos = {
+        "ManualFO": "fo",
+        "ManualAulas": "aulas",
+        "ManualSala": "estabilidade_sala",
+        "ManualJanelas": "janelas_professor",
+        "ManualHorario": "estabilidade_horario",
+        "ManualCompactacao": "compactacao_curriculo",
+        "ManualOptativas": "optativas_turno",
+        "ManualSobrecarga": "sobrecarga_professor",
+    }
+    texto = [
+        "% Gerado por calcular_fo_ufes.py; não editar valores manualmente.",
+        "% Fontes, versão do modelo e validação em manifesto.json.",
+    ]
+    for comando, campo in campos.items():
+        texto.append(
+            rf"\providecommand{{\{comando}}}[1]{{\csname {comando}@#1\endcsname}}"
+        )
+        for linha in linhas:
+            valor = f"{float(linha[campo]):g}"
+            texto.append(
+                rf"\expandafter\def\csname {comando}@{linha['instancia']}\endcsname"
+                + "{" + valor + "}"
+            )
+    destino = PASTA / "resultados" / "valores_manual.tex"
+    destino.write_text("\n".join(texto) + "\n", encoding="utf-8", newline="\n")
+    return destino
 
 
 def git(*args: str) -> str:
@@ -519,6 +567,8 @@ def main() -> int:
     manifesto_path = PASTA / "resultados" / "manifesto.json"
     anterior = json.loads(manifesto_path.read_text(encoding="utf-8")) if manifesto_path.exists() else {}
     geracao = anterior.get("geracao", {}) if args.avaliar else {}
+    if args.avaliar:
+        conferir_geracao(geracao)
     linhas_fo, linhas_pen, avaliacao, planilhas = [], [], {}, []
 
     for inst in INSTANCIAS:
@@ -540,6 +590,8 @@ def main() -> int:
         conferir_horario(inst, linhas)
         sol = montar_solucao(linhas, ctx)
         aval = ctx.avaliador.avaliar(sol)
+        if not aval.hard_ok or aval.stats["alocadas"] != len(ctx.aulas):
+            raise ValueError(f"{inst}: referência incompleta ou infactível: {aval.violacoes_hard}")
         with (PASTA / "salas" / f"{inst}.csv").open(encoding="utf-8") as arq:
             origens = Counter(r["origem_sala"] for r in csv.DictReader(arq))
         linha = {"instancia": inst, "semestre": semestre(inst), "fo": aval.objetivo,
@@ -557,7 +609,8 @@ def main() -> int:
         avaliacao[inst] = {"txt": rel(txt), "txt_sha256": sha256(txt), "fo": aval.objetivo,
                            "hard_ok": aval.hard_ok, "violacoes_hard": aval.violacoes_hard,
                            "soft_custos": aval.soft_custos,
-                           "soft_penalidades": aval.soft_penalidades}
+                           "soft_penalidades": aval.soft_penalidades,
+                           "aulas": aval.stats}
         estado = "factível" if aval.hard_ok else f"{len(aval.violacoes_hard)} violação(ões) hard"
         print(f"{inst}: FO = {aval.objetivo:.0f} ({estado})")
         if args.excel:
@@ -573,6 +626,8 @@ def main() -> int:
         w = csv.DictWriter(arq, fieldnames=list(linhas_pen[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(linhas_pen)
+
+    valores_tex = escrever_valores_tex(linhas_fo)
 
     import highspy
     perfil = ctx.perfil_pesos
@@ -592,7 +647,15 @@ def main() -> int:
         "script": {"arquivo": rel(Path(__file__)), "sha256": sha256(Path(__file__))},
         "geracao": geracao,
         "avaliacao": avaliacao,
-        "planilhas": planilhas or anterior.get("planilhas", []),
+        "planilhas": planilhas,
+        "planilhas_sha256": {nome: sha256(ROOT / nome) for nome in planilhas},
+        "publicacao": {
+            rel(path): sha256(path) for path in (
+                valores_tex,
+                PASTA / "resultados" / "fo_ufes.csv",
+                PASTA / "resultados" / "penalidades.csv",
+            )
+        },
     }
     manifesto_path.write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n",
                               encoding="utf-8")

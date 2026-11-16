@@ -19,8 +19,9 @@ VIX\_20261 e VIX\_20262. A Toy é controle funcional e exemplo didático,
 sem substituir a avaliação em instâncias reais. Em 11/11/2026, as quatro
 reservadas de Vitória passaram a representar só a turma regular do semestre
 (períodos da paridade do semestre, primeira turma de cada curso, sem optativas)
-e foram reaprovadas por hash; VIX\_20232 e VIX\_20241 passaram a ter o LabGrad2
-com 40 lugares, antes 20, por confirmação de professores da UFES. A sintonia, a
+e foram reaprovadas por hash. O cadastro vigente de Vitória considera LabGrad1
+com 44 lugares, LabGrad2 com 30 e LabGrad3 com 45, além de LabGrad4 com 45 lugares
+a partir de 2024/1. A sintonia, a
 seleção e o piloto de chaves deste capítulo usam as versões anteriores.
 
 No ITC, comp01--comp07 compõem o treino, comp08--comp14 a validação e
@@ -62,6 +63,73 @@ CPLEX, HiGHS e GLPK resolvem a mesma formulação; o GLPK é verificação auxil
 O certificado é do modelo com as fixações da inicial, pesos e instância identificados.
 Grades ótimas podem diferir com a mesma FO. Comparar tempos entre solvers exige
 mesmo modelo, início, máquina, threads e limite; a referência MILP declara seus recursos.
+
+\subsection{Referência Manual das grades de Vitória}
+\label{sec:manual-ufes}
+
+A referência Manual, denotada por $f_M$, é a FO da grade institucional
+reconstruída no modelo UFES. O cálculo usa os mesmos seis componentes, pesos
+e avaliador canônico dos algoritmos. A reconstrução de salas preserva curso,
+dia, horário e professor de cada encontro da referência compatibilizada com
+a instância. Os blocos de duas horas, as turmas agregadas, os tipos de recurso
+por oferta e os identificadores de docentes seguem as premissas das entradas.
+Em 2023/2, a atribuição de JOSE às duas ofertas de Computação e Sociedade é
+uma simplificação da instância, embora uma delas tenha outra docente na grade.
+
+Nas quatro instâncias de 2025/1 a 2026/2, o recorte representa a turma regular:
+períodos da paridade do semestre, primeira turma de cada curso, subgrupo 1
+nos laboratórios, sem optativas e com um currículo por período. A ocupação
+de salas por ofertas excluídas não integra esse modelo. Em 2026/2, o horário
+de Laboratório de Física segue a grade do DI, que diverge do relatório do
+Departamento de Física e é compatível com o quarto período de Engenharia.
+
+As matrizes de Ciência e Engenharia de Computação informam locais por
+disciplina, turma, dia e horário, mas algumas células apresentam alternativas
+ou salas externas ao cadastro. Um modelo inteiro escolhe um recurso por
+encontro, priorizando a compatibilidade de tipo e capacidade, a permanência
+em algum local publicado e, em seguida, a estabilidade de sala. A ocupação
+simultânea de um recurso por duas aulas é proibida. Disciplinas de outros
+departamentos também usam recursos do cadastro da instância. Dos 312 encontros
+das quatro instâncias reservadas, 210 usam um local publicado, 27 deles no
+lado escolhido de uma célula com alternativas; 69 são reatribuídos e 33
+recebem recurso do cadastro por ausência de local publicado nele.
+
+Todas as aulas são alocadas exatamente uma vez e passam pela validação
+completa das restrições duras. As escolhas automáticas não comprovam a
+ocupação histórica: $f_M$ mede a reconstrução sob as simplificações declaradas.
+A Tabela~\ref{tab:manual-ufes} apresenta os custos ponderados. As parcelas
+de optativas no turno e sobrecarga do professor são nulas nas seis grades.
+
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\caption{FO Manual das grades de Vitória reconstruídas no modelo vigente.}
+\label{tab:manual-ufes}
+\begin{tabular}{lrrrrrrl}
+\hline
+Semestre & Aulas & Janelas & \shortstack{Estab.\\horário} &
+\shortstack{Compact.\\currículo} & \shortstack{Estab.\\sala} & Manual & Factível \\
+\hline
+2023/2 & \ManualAulas{VIX_20232} & \ManualJanelas{VIX_20232} & \ManualHorario{VIX_20232} & \ManualCompactacao{VIX_20232} & \ManualSala{VIX_20232} & \ManualFO{VIX_20232} & Sim \\
+2024/1 & \ManualAulas{VIX_20241} & \ManualJanelas{VIX_20241} & \ManualHorario{VIX_20241} & \ManualCompactacao{VIX_20241} & \ManualSala{VIX_20241} & \ManualFO{VIX_20241} & Sim \\
+2025/1 & \ManualAulas{VIX_20251} & \ManualJanelas{VIX_20251} & \ManualHorario{VIX_20251} & \ManualCompactacao{VIX_20251} & \ManualSala{VIX_20251} & \ManualFO{VIX_20251} & Sim \\
+2025/2 & \ManualAulas{VIX_20252} & \ManualJanelas{VIX_20252} & \ManualHorario{VIX_20252} & \ManualCompactacao{VIX_20252} & \ManualSala{VIX_20252} & \ManualFO{VIX_20252} & Sim \\
+2026/1 & \ManualAulas{VIX_20261} & \ManualJanelas{VIX_20261} & \ManualHorario{VIX_20261} & \ManualCompactacao{VIX_20261} & \ManualSala{VIX_20261} & \ManualFO{VIX_20261} & Sim \\
+2026/2 & \ManualAulas{VIX_20262} & \ManualJanelas{VIX_20262} & \ManualHorario{VIX_20262} & \ManualCompactacao{VIX_20262} & \ManualSala{VIX_20262} & \ManualFO{VIX_20262} & Sim \\
+\hline
+\end{tabular}
+\fonte{Elaboração própria com o avaliador UFES e as matrizes institucionais.
+Valores gerados em \path{outputs/ufes/referencia_ufes/resultados/fo_ufes.csv}.}
+\end{table}
+
+O cálculo e suas evidências ficam isolados em
+\path{outputs/ufes/referencia_ufes/}. Artigo e dissertação leem os valores
+do mesmo arquivo LaTeX gerado após a validação. O manifesto identifica
+fontes, instâncias, pesos, código e saídas por hash. Essa reconstrução não
+executa ALNS nem altera seus parâmetros ou iniciais. Comparações com os
+algoritmos exigem a mesma versão de instância, pesos e avaliador. Os valores
+de 2023/2 e 2024/1 são descritivos, pois essas instâncias pertencem ao treino;
+resultados de campanhas anteriores não são comparados diretamente a $f_M$.
 
 \section{Ablação, sensibilidade e estudo fatorial}
 A ablação da seleção reativa compara-a com seleção uniforme, mantendo os

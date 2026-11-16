@@ -40,8 +40,10 @@ Na VIXNBK235659, instalar a extensão antes das campanhas:
 ```
 
 HiGHS e GLPK dispensam licença comercial; CPLEX exige licença que comporte o modelo.
-Pilotos de tempo e campanhas usam a VIXNBK235659, sem outras cargas intensivas.
-O desenvolvimento e os testes de correção usam brisingr; não há acesso remoto configurado.
+Calibração de tempo e campanhas principais usam a VIXNBK235659, sem outras cargas intensivas.
+Brisingr atende desenvolvimento, testes e o perfil local autorizado da
+[comparação de chaves BRKGA](BRKGA_E_CPLEX.md#comparação-ufes-de-uma-ou-duas-chaves-por-aula).
+Não há acesso remoto configurado; não reunir tempos de máquinas diferentes.
 
 ## Terminal e R/irace
 
@@ -118,15 +120,17 @@ Ctrl+C preserva a incumbente como interrompida e retorna 130, não orçamento co
 
 ## Conferir a Toy
 
-Controle explícito por iterações (`--criterio-parada iteracoes --iters 740`),
+Controles explícitos da parametrização térmica legada, a 740 iterações,
 Python 3.11.9, PYTHONHASHSEED=0 e sementes 42:
 
 | Configuração | FO inicial → final | Aulas alteradas |
 |---|---|---:|
-| CLI, taxa 0,97 e piso 0,05 | 40 → 25 | 12 |
+| Compatibilidade: modo auto, fração de piora 0,05, taxa 0,97 e piso 0,05 | 40 → 25 | 12 |
 | Controle, `razao_declinio=0.0476` | 40 → 35 | 11 |
 
-São configurações distintas. O controle confere grade, componentes, trajetória e RNG:
+São configurações explícitas distintas da temperatura absoluta padrão. Seus resultados
+não são referências de FO para o novo cenário. O controle congelado confere grade,
+componentes, trajetória e RNG:
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/manutencao/validar_fluxo_acervo.py

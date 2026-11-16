@@ -288,6 +288,10 @@ O plano `final.json` congela a vencedora e sua origem; o arquivo de 740 iteraç�
 
 ### 7. Preparar o teste reservado
 
+Concluir primeiro a auditoria de exposição descrita em
+[Decisões em aberto](#decisões-em-aberto). A aprovação das entradas por hash não
+substitui a declaração do autor sobre influência de resultados nas escolhas.
+
 Criar iniciais das seis instâncias somente após congelar a escolha, medindo sua construção
 na mesma máquina. Para avaliar o ganho da sintonia, gerar o controle contra a referência
 **antes** de executar os dados finais. O controle usa as sementes finais predeclaradas,
@@ -354,7 +358,7 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 |---|---|
 | Modelo e factibilidade | Avaliadores canônicos, controle RNG UFES e validador oficial ITC são pontos fortes; manter validação completa de cada grade final |
 | Rastreabilidade | Commit, hashes, ambiente, iniciais e sementes separados permitem reprodução sem copiar código em outputs |
-| UFES | Quatro instâncias de treino e seis de teste reservado; confirmação do autor e exposição anterior vinculadas aos hashes no protocolo |
+| UFES | Quatro instâncias de treino e seis reservadas aprovadas por hash; auditoria das observações posteriores ainda pendente |
 | ITC | Partições explícitas; comp15 equivale a comp03. Relatar o conjunto completo e a análise sem comp15; só esta evita essa exposição específica |
 | Sintonia | Seleção a 740 concluída; no regime temporal, repetir sintonia e seleção por método |
 | Contribuição reativa | Controle uniforme implementado; falta a campanha de ablação. Não atribuir ganhos à seleção reativa antes dela |
@@ -362,12 +366,12 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 | Estatística | Agregar sementes por instância para inferência entre métodos; publicar efeitos, dispersão e factibilidade, além de p-valores |
 | Artigo | O texto é rascunho com resultados exploratórios. Não apresenta avaliação final nem comprovação de superioridade |
 
-Prioridades: medir orçamento no treino; sintonizar por tempo; executar comparação e ablação;
-só então consolidar o artigo. O autor confirmou as seis entradas e declarou que os pilotos
-BRKGA e construções foram verificações sem influência em parâmetros, operadores, métodos
-ou orçamento nas duas máquinas. A auditoria local identificou esses usos e não encontrou
-uso em sintonia. Uma ou duas instâncias sustentam estudo de caso, mas dão pouca potência
-para inferência entre instâncias. Sementes adicionais não aumentam essa diversidade.
+Prioridades: medir orçamento no treino; sintonizar por tempo; concluir a auditoria das
+reservadas; executar comparação e ablação; só então consolidar o artigo. A declaração
+registrada no protocolo cobre as verificações históricas BRKGA e construções ali listadas.
+Ela não foi estendida pelo autor aos lotes ALNS posteriores. Uma ou duas instâncias
+sustentam estudo de caso, mas dão pouca potência para inferência entre instâncias.
+Sementes adicionais não aumentam essa diversidade.
 
 O ITC tem piloto de 84 avaliações irace e 28 de validação, sem conclusão competitiva.
 O diagnóstico por iterações e sementes nas 21 instâncias, com Excel da melhor grade
@@ -375,9 +379,10 @@ por instância, usa o [executor próprio ITC](ITC2007.md#diagnóstico-de-orçame
 Esse lote é exploratório e não escolhe parâmetros nas instâncias reservadas.
 Há seleção UFES completa; não há comparação temporal final nem ablação científica concluída.
 ALNS sintonizado por tempo será a configuração da comparação principal com BRKGA.
-A campanha de 740 iterações é desenvolvimento complementar. Pilotos e campanhas
+A campanha de 740 iterações é desenvolvimento complementar. Pilotos de calibração e campanhas
 usam a VIXNBK235659 sem MILP ou outras cargas intensivas; medições locais de brisingr
-não calibram B nem população para aquela máquina.
+não calibram B nem população para aquela máquina. A comparação de chaves BRKGA tem
+perfil local próprio autorizado, com amostra e tempos separados.
 
 ## Separação das instâncias
 
@@ -477,82 +482,84 @@ Interrupção mantém `completo=false`. O slot é substituível e não é evidê
 Empates não provam defeito na vizinhança nem ausência de efeito da penalidade.
 Só calcular distância a ótimo com referência certificada para os mesmos pesos e fixações.
 
-### Lote UFES com 20 sementes e 180 segundos por execução
+### Lote legado UFES com 20 sementes
 
-`scripts/experimentos/executar_alns_ufes.py` usa a configuração congelada
-`config/ufes/alns_selecionado.json` nas dez instâncias reais do protocolo UFES:
-quatro de treino e seis de avaliação, sem incluir a Toy. São 20 sementes por instância,
-200 execuções sequenciais de 180 segundos de busca cada. O único critério de parada
-automática é tempo: não há teto de iterações nem parada por ausência de melhoria.
-Cada execução começa da mesma inicial salva de sua instância.
+`scripts/experimentos/executar_alns_ufes.py` conserva o protocolo de `r03_c374`:
+dez instâncias reais, 20 sementes por instância (20261201–20261220 por padrão) e
+180 s de **busca**, sem teto de iterações ou parada por estagnação. O horizonte 740
+serve somente para o cronograma térmico histórico, calculado com a FO da inicial.
+O plano registra taxa e piso efetivos, `razao_declinio=None` na execução e a razão
+original em `cronograma_original`. Atingir Tmin não encerra a busca.
 
-A temperatura inicial, a taxa geométrica e o piso são calculados pelo mecanismo
-canônico para o horizonte original de 740. O executor fornece taxa e piso explícitos
-ao ALNS (`razao_declinio=None` nos parâmetros efetivos), preservando a razão original
-no plano e em `cronograma_original`. O horizonte de 740 é exclusivamente térmico;
-atingi-lo ou atingir Tmin não encerra a busca. O campo efetivo
-`max_iters_sem_melhoria=None` desativa a parada por estagnação.
-Interrupção preserva a incumbente e identifica a tentativa parcial.
-O protocolo temporal é versão 2 e registra `criterio_parada="tempo"`,
-`tempo_busca_s=180` e `iteracoes=null`. Usa uma campanha nova: resultados por
-iterações de planos versão 1 permanecem no protocolo e na revisão originais,
-sem conversão de contagens ou reaproveitamento como conclusões temporais.
-
-Sem `--dir-iniciais`, o treino usa as iniciais de produção e as seis demais o conjunto
-`outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/`. Esses
-conjuntos são anteriores à revisão de 09/11/2026 das VIX (`LabGrad2` com 40 lugares), e o
-carregador recusa as quatro VIX novas. O lote atual usa o conjunto `iniciais_ufes_20261109`
-via `--dir-iniciais` ([roteiro](../RETOMADA_CAMPANHA_UFES.md)); todas as buscas são ALNS.
-O carregador exige manifesto, hashes, modelo, pesos, semente de construção 42 e
-factibilidade completa. `--dir-iniciais CAMINHO` permite indicar outro conjunto
-explícito que contenha todas as instâncias, sem reconstrução implícita.
-
-O padrão de sementes ALNS é 20261201–20261220, diferente das sementes da seleção.
-`--sementes` aceita exatamente 20 inteiros positivos distintos na conferência/preparação.
-Auditar uso anterior também na outra máquina antes de preparar; o executor não certifica
-ineditismo global. Transferir os objetos e manifestos de iniciais referenciados junto
-da campanha. Este lote é preparado e executado no BRISINGR, por escolha do autor,
-livre de outras cargas intensivas, com revisão experimental commitada e limpa.
-O plano registra a máquina e exige a mesma nas retomadas; não combinar seus tempos
-com medições da VIXNBK235659. Não criar commit apenas para liberar o comando.
+Esse lote não é sintonia temporal nem o roteiro da próxima campanha científica.
+Os conjuntos padrão de setembro e `iniciais_ufes_20261109` não correspondem aos
+bytes das dez instâncias reais atuais. `--dir-iniciais CAMINHO` exige um conjunto
+explícito, completo, factível, com manifesto, hashes e semente de construção 42;
+não reconstrói nem aceita divergências. Auditar também o uso anterior das sementes.
 
 ```powershell
-$env:PYTHONHASHSEED = "0"
-$env:PYTHONUTF8 = "1"
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --conferir
-# Preparar congela o plano; ainda não inicia buscas.
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --preparar ufes_20_sementes_180s
-# Executar também retoma o mesmo lote, sem repetir tarefas concluídas.
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --executar ufes_20_sementes_180s
-.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --resumir ufes_20_sementes_180s
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --help
+# Leitura de uma campanha existente, usando seu nome real:
+.\.venv\Scripts\python.exe scripts/experimentos/executar_alns_ufes.py --resumir NOME_DA_CAMPANHA
 ```
 
-As saídas ficam em `outputs/ufes/alns/campanhas/<nome>/`: plano com SHA-256, catálogo,
-estado, coleção SQLite em `resultados/`, `execucoes.csv`, `eventos_fo.csv` e
-`resumo.json`/`resumo.csv`. O histórico registra inicial, melhorias e final com tempo,
-iteração, FO, factibilidade e faltantes. O orçamento temporal começa ao entrar na busca,
-incluindo seu preparo interno. O histórico usa esse relógio; `tempo_alns_s` mede a chamada
-inteira do solver, incluindo o encerramento. Nenhum dos dois inclui carga da instância,
-construção ou persistência. O prazo é cooperativo, conferido entre operações; um operador
-em andamento pode fazer o tempo total ultrapassar 180 s. Atingir o prazo é conclusão
-normal, independente do número de iterações. `ultima_melhoria_s=0` significa
-que não houve melhoria sobre a inicial. Desenhar degraus com o último valor conhecido,
-sem interpolação linear nem antecipação de melhorias.
+As saídas e os leitores estão em [outputs](../outputs/README.md#consultar-um-resultado).
+O plano exige revisão experimental limpa e a mesma máquina nas retomadas; o lote
+legado foi previsto para Brisingr, sem reunir seus tempos aos da VIXNBK235659.
+Tentativas incompletas são preservadas e refeitas desde a inicial com a mesma semente;
+nunca escolher a melhor tentativa. O prazo é cooperativo, com excesso registrado.
 
-Cada tentativa conserva identificador e resultado próprios. Uma retomada verifica
-plano, revisão, máquina, ambiente, entradas, iniciais, parâmetros e cronograma; ignora
-as já concluídas e reinicia do começo as interrompidas, com a mesma semente. Não retoma
-o estado interno do ALNS. CSVs incluem tentativas parciais com `completa=false`;
-o resumo usa só repetições concluídas, informa sua cobertura e condiciona FO à
-factibilidade. Nunca escolher a melhor tentativa de uma mesma semente. Mudança de
-fontes/ambiente detectada após uma execução invalida a campanha para retomada.
+Os lotes `ufes_20_sementes_1480`, `ufes_20_sementes_180s` e
+`ufes_20_sementes_180s_20261109` conservam seus planos e versões de entrada. Consultar
+ou reproduzir no checkout histórico; não retomá-los com código ou dados atuais.
+Não converter resultados antigos em execuções do protocolo novo nem usar observações
+das reservadas para escolher parâmetros ou orçamento.
 
-Treino e teste são identificados em cada linha, sem agregar suas FOs ou escolher
-parâmetros a partir deste lote. O catálogo classifica o conjunto como desempenho:
-as quatro de treino não viram avaliação final. Os 180 segundos foram definidos pelo
-autor; usar `r03_c374` nesse regime não constitui nova sintonia temporal nem demonstra
-que essa configuração é a melhor para o novo orçamento.
-Os resultados reservados não devem orientar outra escolha de parâmetros ou orçamento.
+### Referência Manual e comparação com ALNS
+
+A reconstrução está concluída para as seis VIX atuais: 456 aulas, sem violações hard,
+com valores e comandos em [referencia_ufes](../outputs/ufes/referencia_ufes/README.md).
+Os dois textos acadêmicos consomem `resultados/valores_manual.tex` gerado nesse processo.
+Não há confirmação individual de sala pendente: o autor autorizou escolher recursos
+admissíveis pela factibilidade, priorizando os locais publicados.
+
+Manual e ALNS usam as mesmas entradas, pesos e avaliador; a atribuição de salas não
+relaxa restrições exclusivas do Manual. Os resultados ALNS antigos têm outros hashes
+e não sustentam a comparação com esse Manual. Substituir as colunas provisórias do
+construtivo/ALNS somente após a campanha compatível. Manual é um valor fixo por
+instância, não uma nova observação a cada semente do ALNS. Alegre continua sem
+reconstrução completa por falta de grades institucionais.
+
+### Consulta visual UFES em Excel
+
+Para inspecionar uma grade de cada uma das dez instâncias reais atuais e da Toy,
+dar dois cliques em `scripts/experimentos/iniciar_consulta_excel_ufes.bat`.
+O script usa `r03_c374`, semente ALNS 42, 180 segundos de busca por instância e
+o cronograma térmico original de 740, calculado com a FO da nova inicial. A busca
+soma 33 minutos, além da construção, carga e exportação. É consulta exploratória
+autorizada pelo autor, inclusive nas seis reservadas; não serve para selecionar
+parâmetros, operadores ou orçamento, nem como avaliação final do artigo/dissertação.
+
+Antes das buscas, o executor constrói e salva explicitamente novas iniciais com os
+quatro construtivos e semente 42, registra seu manifesto e exige completude e
+factibilidade canônicas ao carregá-las. Não reutiliza iniciais históricas incompatíveis
+nem altera as de produção. Pode usar o checkout local com alterações pendentes,
+registradas por assinatura; mudanças de fontes ou entradas durante o lote interrompem
+a consulta. Não retoma nem cria campanha científica.
+
+```powershell
+$env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe scripts/experimentos/consulta_excel_ufes.py --conferir
+.\.venv\Scripts\python.exe scripts/experimentos/consulta_excel_ufes.py
+```
+
+Os onze Excel ficam em `outputs/ufes/alns/testes/atual/excel/`, um por instância.
+O exportador canônico reconstrói e revalida cada solução antes de publicar a planilha.
+`resumo.csv` registra FO inicial/final por componente, factibilidade, faltantes, aulas
+alteradas, sementes, tempo e passos executados. A pasta contém também iniciais, hashes,
+parâmetros efetivos e registros canônicos. Falhas ficam em `testes/falha/`; uma nova
+execução substitui o slot de consulta. O executor gera arquivos locais; o envio ao Drive
+é feito pela conexão do assistente na pasta 02 de resultados, após sua conclusão.
 
 ### Comparar orçamentos UFES com sementes pareadas
 
@@ -960,14 +967,23 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
 
 ## Decisões em aberto
 
-- **Dados UFES:** as seis reservadas estão aprovadas por hash; alterações exigem
-  nova aprovação. Instâncias usadas para decisões não se tornam teste por repartição.
+- **Exposição das reservadas:** o autor ainda precisa conferir se os lotes
+  `ufes_20_sementes_1480`, `ufes_20_sementes_180s` e `ufes_20_sementes_180s_20261109`
+  influenciaram parâmetros, operadores, modelo ou orçamento, incluindo o histórico da
+  outra máquina. A declaração histórica de ausência de influência não cobre esses
+  lotes. A consulta visual autorizada também deve integrar o histórico quando executada.
+  Não registrar ausência de influência sem resposta do autor nem classificar o teste
+  como independente antes da auditoria. As entradas estão aprovadas por hash;
+  alterações exigem nova aprovação.
+- **Nova sintonia temporal:** executar os pilotos no treino, confirmar B e horizonte,
+  gerar iniciais compatíveis e congelar revisão, orçamento, paralelismo e sementes.
+  O plano-base dos onze parâmetros está implementado, mas não calibrado.
 - **740 iterações:** é o horizonte da sintonia concluída, por custo. Não iguala tempo
   entre métodos nem demonstra saturação em todas as instâncias. Comparação temporal
   exige piloto próprio; não converter resultados antigos em novas execuções.
-- **Domínios:** concentração de elites em limites pede sensibilidade no treino,
-  sobretudo `razao_declinio` e penalidade por faltantes. Alterações exigem campanha nova;
-  não mudar a interpretação da campanha concluída.
+- **Domínios:** confirmar no piloto as faixas dos onze parâmetros e as bordas de kappa
+  e regret, conforme a matriz no [espaço de busca](espaco_de_busca.md#8-matriz-dos-51-parâmetros-e-decisão-para-o-próximo-irace).
+  Não ampliar faixas automaticamente; `razao_declinio` pertence somente ao legado.
 - **Seleção temporal:** declarar critério e regra de empate antes de reavaliar elites
   com sementes inéditas; confirmação de desempenho usa os dados reservados.
 - **Ablação:** UFES aceita `uniforme` como controle. Mantém aquecimento sem reposição,
@@ -985,6 +1001,10 @@ separadas; os tempos das máquinas não são reunidos. A conferência é somente
 construir referências, congelar a campanha e executar a matriz são etapas explícitas.
 Esse estudo da representação não usa as seis instâncias reservadas nem substitui a sintonia
 temporal ou a comparação entre ALNS e BRKGA.
+Mantêm-se duas chaves por aula no UFES com base no
+[resultado revisado do piloto local](BRKGA_E_CPLEX.md#resultado-revisado-e-escolha-da-representação).
+As duas variantes obtiveram 100% de factibilidade e duas chaves apresentaram menor FO
+média nas quatro instâncias, com reduções de 4,46% a 16,87% aos 120 s.
 
 A entrada `python -m timetable.experiments.comparacao.cli` atende UFES/ITC e
 ALNS/BRKGA. Ela cria planos, executa matrizes, retoma tentativas, coordena rodadas irace,

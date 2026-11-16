@@ -15,7 +15,8 @@ Pastas, consulta e exportação seguem o [guia de armazenamento](../outputs/READ
 
 O [notebook didático da Toy UFES](../notebooks/brkga_toy/brkga_toy_passo_a_passo.ipynb)
 permite executar codificação, decodificação e evolução por etapas, com prints e conferência
-contra o motor real. As instruções de kernel e a alternativa sem Jupyter estão no notebook;
+contra o motor real. As instruções de kernel e a alternativa sem Jupyter estão no
+[contexto do notebook](../notebooks/brkga_toy/CONTEXTO.md);
 o exemplo prepara uma referência temporária de fixações, sem alterar iniciais preservadas.
 
 Motor clássico de uma população, sem busca local ou operadores ALNS.
@@ -74,6 +75,11 @@ são iterações ALNS. `scripts/experimentos/brkga_piloto.py` é piloto de integ
 comp01/02, sementes 7/11/19), sem equivalência de tempo nem conclusão de superioridade.
 
 ### Comparação UFES de uma ou duas chaves por aula
+
+**Decisão vigente: manter duas chaves por aula no BRKGA UFES.** O piloto local revisado
+favorece essa representação na FO aos 120 s. A síntese está em
+[resultado e justificativa](#resultado-revisado-e-escolha-da-representação);
+o histórico da decisão fica no [CHANGELOG](../CHANGELOG.md).
 
 O braço `compartilhada` usa a mesma chave para desempatar as aulas e escolher a alocação
 na RCL; `duas_chaves` usa uma chave para cada decisão. A comparação altera somente essa
@@ -135,6 +141,21 @@ abri-lo não executa buscas. `-Maquina Auto`, o padrão, detecta Brisingr ou VIX
 Se o checkout de desenvolvimento contiver alterações de outros trabalhos no escopo
 experimental, usar um checkout separado da revisão da comparação. Preparar esse checkout
 e o acesso à `.venv` antes da campanha; não trocar código nem dependências enquanto ela roda.
+
+**Duplo clique.** Abrir
+[`iniciar_comparacao_chaves_brkga.bat`](../scripts/experimentos/iniciar_comparacao_chaves_brkga.bat)
+no Explorador executa o fluxo completo com o perfil automático da máquina. A janela permanece
+aberta ao concluir ou falhar. Neste checkout de desenvolvimento, o BAT encaminha para
+`%USERPROFILE%/.codex/worktrees/brkga-coleta/Problema-de-Tabela-Horario`, preparado na
+revisão `bbec0c93a0dd4085b0d12e91c67fe9c288fd1c45`. Os dados ficam no `outputs/` desse
+checkout isolado, não no `outputs/` do desenvolvimento. O encaminhador recusa destino
+ausente; não copia código nem troca a revisão ao iniciar. Em outra máquina, preparar
+o checkout próprio e usar o menu PowerShell com o perfil correspondente.
+A execução exige uma revisão experimental limpa. Consultar o estado atual em
+`outputs/ufes/brkga/campanhas/<nome>/estado.json` do checkout executor; não iniciar
+uma segunda coleta para verificar progresso. A campanha guarda o console em
+`execucao_console.log`, acrescentando as retomadas ao mesmo arquivo. Para abrir o menu pelo
+terminal, executar o mesmo BAT com `-Etapa Menu`; `-Etapa Conferir` faz a conferência.
 
 ```powershell
 # Abrir o menu para a primeira coleta nesta Brisingr.
@@ -227,6 +248,23 @@ O resumo dos alvos informa taxa de alcance e tempos limitados ao teto. Os evento
 conservam os pontos reais de melhoria para traçar as curvas; os marcos são consultas a
 essas mesmas trajetórias.
 
+**Repetição autorizada por suspensão.** O supervisor
+`scripts/experimentos/repetir_pares_suspensao.py` fica no checkout de desenvolvimento e usa
+o Python e os trabalhadores do checkout congelado indicado por `--checkout`. O argumento
+`--aguardar-pid` identifica o processo PowerShell da coleta e `--campanha` identifica o plano.
+Enquanto aguarda e repete, mantém uma solicitação temporária de energia ao Windows para
+impedir suspensão automática e apagamento automático da tela. Suspensão manual, fechamento
+da tampa e desligamento ainda podem interromper a coleta.
+
+O pedido específico substitui integralmente a tentativa 1 dos pares VIX_20232/2026111526 e
+ALG_20241/2026111523 pela tentativa 2, com os mesmos parâmetros e ordem do plano. A regra
+independe da qualidade obtida. `repeticao_suspensao/` guarda pedido, hashes dos quatro
+registros originais, estado e logs. A coleção conserva ambas as tentativas. A comparação
+revisada fica em `analise_repeticao_suspensao/`; usar seus CSVs e `resumo.json` para tabelas
+e gráficos desse tratamento. A pasta `analise/` continua representando a seleção original.
+O supervisor libera a solicitação de energia ao encerrar e registra falha se a coleta
+original terminar incompleta ou se já houver tentativas adicionais dos pares.
+
 **Métricas e análise predefinidas.** A métrica principal é a FO aos 120 s. Publicar taxa de
 factibilidade sobre todas as execuções concluídas, contagens de pares discordantes e FO
 somente para grades factíveis. Para diferenças pareadas de FO, usar as mesmas sementes em
@@ -266,6 +304,67 @@ comparação. Nesse executor, `--sanidade` realiza buscas de 5 s; não é confer
 `execucoes.csv` apresenta FO factível e tempo até a primeira factível; `resumo.csv` usa
 todas as execuções concluídas na taxa e só as bem-sucedidas nas estatísticas condicionais.
 `fo_media_pareada` usa exclusivamente pares em que ambos os braços obtiveram uma grade.
+
+### Resultado revisado e escolha da representação
+
+Mantêm-se duas chaves por aula, uma para prioridade e outra para escolha da alocação.
+Uma chave compartilhada é uma representação válida e reduz o cromossomo de `2n` para `n`.
+No decodificador UFES, a prioridade só desempata após fixação e número de opções
+admissíveis. Reutilizar essa chave na RCL acopla ordem e escolha. Com duas chaves,
+esses valores podem variar separadamente. Esse mecanismo é uma explicação plausível
+para o resultado, não uma causa isolada ou uma frequência de desempates medida pelo piloto.
+
+**Evidência.** Campanha `chaves_ufes_treino_brisingr`, quatro instâncias de treino,
+30 sementes pareadas por instância, 120 s por braço, população 30, RCL 3 e parâmetros
+comuns do protocolo acima. O conjunto revisado usa 240 execuções e conserva os 244
+registros na coleção, incluindo as quatro tentativas originais substituídas.
+Ambas as variantes atingem 30/30 soluções factíveis em cada instância (100%).
+FO menor é melhor. O desvio é amostral e o tempo abaixo é a mediana até a primeira factível.
+
+| Instância | Chaves | FO média ± desvio | Melhor FO | Pior FO | 1ª factível (s) |
+|---|---|---:|---:|---:|---:|
+| ALG_20232 | Uma | 1.711,3 ± 73,3 | 1.560 | 1.830 | 0,775 |
+| ALG_20232 | Duas | 1.635,0 ± 61,4 | 1.520 | 1.740 | 0,738 |
+| ALG_20241 | Uma | 278,8 ± 27,4 | 235 | 350 | 0,316 |
+| ALG_20241 | Duas | 255,7 ± 31,8 | 200 | 325 | 0,313 |
+| VIX_20232 | Uma | 372,5 ± 46,1 | 310 | 430 | 0,328 |
+| VIX_20232 | Duas | 309,7 ± 25,9 | 280 | 410 | 0,335 |
+| VIX_20241 | Uma | 260,8 ± 10,3 | 235 | 275 | 0,403 |
+| VIX_20241 | Duas | 226,7 ± 10,5 | 200 | 245 | 0,409 |
+
+| Instância | Redução da FO média com duas chaves | Vitórias / derrotas / empates | p de Wilcoxon com Holm |
+|---|---:|---:|---:|
+| ALG_20232 | 4,46% | 28 / 2 / 0 | 0,0000268 |
+| ALG_20241 | 8,31% | 22 / 8 / 0 | 0,00277 |
+| VIX_20232 | 16,87% | 28 / 1 / 1 | 0,00000142 |
+| VIX_20241 | 13,10% | 30 / 0 / 0 | 0,00000000745 |
+
+A redução é `100 × (média_uma − média_duas) / média_uma`, calculada por instância.
+O teste dos sinais também favorece duas chaves nas quatro instâncias após Holm
+(`p ≤ 0,0162`). Não há diferença estatisticamente detectável no tempo até a primeira
+factível ou nas avaliações por segundo. Isso não prova equivalência de velocidade.
+Não se agrega FO bruta entre instâncias nem se tratam sementes como novas instâncias.
+
+![Distribuição pareada da FO no piloto revisado](figuras/brkga_chaves_ufes.png)
+
+**Alcance da escolha.** O piloto sustenta manter duas chaves nesta configuração e neste
+orçamento no treino. Não demonstra superioridade universal da representação, não mede
+economia de memória e não substitui calibração temporal na VIXNBK235659 ou avaliação final.
+Não há alteração no motor BRKGA, no modelo UFES ou nos parâmetros por esta decisão.
+
+**Localização e rastreabilidade.** A evidência canônica permanece no checkout executor
+`%USERPROFILE%/.codex/worktrees/brkga-coleta/Problema-de-Tabela-Horario`, sob
+`outputs/ufes/brkga/campanhas/chaves_ufes_treino_brisingr/`.
+Usar exclusivamente `analise_repeticao_suspensao/{resumo.json,execucoes.csv,grupos.csv,comparacoes.csv}`
+para esta conclusão. `resultados/colecao.sqlite3` conserva todas as tentativas e
+`repeticao_suspensao/pedido.json` documenta a substituição integral dos dois pares,
+independente da FO. Os hashes dos quatro registros originais foram conferidos e a análise
+revisada foi reconstruída com os leitores canônicos.
+A revisão experimental é `bbec0c93a0dd4085b0d12e91c67fe9c288fd1c45`, com Python 3.11.9.
+O plano tem SHA-256 `87588bd3cf5415648042edb5b17c133a20aea7ee3ef813088fe86063e3142d1e`.
+Tabela e figura integram este guia. A explicação de duas páginas para os professores é um
+derivado local em `docs/gerados/brkga_duas_chaves_ufes.pdf`, no checkout de desenvolvimento.
+Campanha e PDFs gerados são ignorados pelo Git e devem acompanhar a transferência do acervo.
 
 ## CPLEX UFES
 
@@ -517,5 +616,5 @@ estão na [ficha de parâmetros](espaco_de_busca.md); ainda precisam ser avaliad
 A ausência de incumbente factível é registrada separadamente, e não desaparece das estatísticas.
 
 Planos, orçamento incluindo a população inicial, retomada e comparação seguem
-[Campanhas comparáveis](EXPERIMENTOS.md#campanhas-comparaveis-de-alns-e-brkga).
+[Campanhas comparáveis](EXPERIMENTOS.md#campanhas-comparáveis-de-alns-e-brkga).
 Disponibilidade do executor não significa que a sintonia já foi realizada.

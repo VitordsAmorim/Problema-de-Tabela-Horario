@@ -11,6 +11,8 @@ rastreabilidade e validade experimental. O índice dos guias é a seção Guias 
 - Duas máquinas usam o repositório: brisingr (desenvolvimento) e VIXNBK235659 (campanhas).
   Campanhas ignoradas pelo Git são transferidas à parte. Outro agente pode estar editando o
   mesmo checkout: conferir `git status` antes de começar e reler um arquivo antes de reescrevê-lo.
+  A comparação de chaves BRKGA também admite coleta na Brisingr, em checkout preparado,
+  com perfil e sementes próprios; não reunir seus tempos com os da VIXNBK235659.
 
 ## Estrutura
 
@@ -121,7 +123,8 @@ comp01 a comp07 treino, comp08 a comp14 validação, comp15 a comp21 avaliação
 correção nas 21 não escolhem parâmetros. O piloto de sintonia não é conclusão competitiva.
 
 **BRKGA** ([guia](docs/BRKGA_E_CPLEX.md#brkga)). Motor clássico sem busca local; decodificadores
-determinísticos, sem sorteio, dois genes por aula. Não importar motor nem operadores do ALNS.
+determinísticos, sem sorteio, dois genes por aula no método padrão. O braço de uma chave
+compartilhada pertence somente ao estudo UFES no treino. Não importar motor nem operadores do ALNS.
 Classificar factibilidade, outras violações, faltantes e FO; publicar só a melhor factível.
 UFES com fixas exige `--referencia-fixas`, que não vira população. Gerações não são iterações.
 Configurações iniciais não são parâmetros sintonizados.
@@ -176,6 +179,10 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   Executar no checkout preparado da revisão declarada; não copiar código ao iniciar.
 - Alterar um fator por vez. Pares fixos destrutivo × reparo são "estudo fatorial" ou
   "sensibilidade", não contribuição marginal no portfólio reativo. Piloto não é conclusão.
+- O estudo dos construtivos usa as mesmas 100 sementes (1001–1100) nos quatro métodos e
+  quatro instâncias de treino: 1.600 construções, sem ALNS e sem seed 42 extra por padrão.
+  A consulta Excel com `r03_c374` nas dez reais e Toy é exploratória autorizada, não
+  seleção de parâmetros nem avaliação final; não substituir evidências científicas por ela.
 - O executor temporal devolve ao irace a melhor FO factível dentro do orçamento total,
   ou $10^{12}$ sem incumbente factível no prazo (`comparacao/adaptadores.py`). O target
   histórico mantém $FO+10^6\cdot$faltantes, ou $10^{12}$ com violação hard
@@ -191,6 +198,14 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
 
 ## Outputs e Git
 
+- Artefatos solicitados pelo autor para consulta (planilhas, PDFs e outros documentos do
+  projeto) devem ser entregues também no Google Drive, na pasta
+  [Tabela-horário — ALNS, irace e algoritmos](https://drive.google.com/drive/folders/1D5z7F_GYXdZvYi5VDixtBNzm6Vk74Mrp),
+  usando a subpasta do assunto: 01 parâmetros, 02 resultados, 03 documentação,
+  04 dados ou 05 referências compartilhadas. Atualizar a versão corrente sem acumular
+  cópias desnecessárias. O Drive é destino de consulta; não substitui registros canônicos,
+  pacotes e evidências locais exigidos pelo protocolo.
+
 - Layout `outputs/<problema>/<metodo>/{testes,campanhas,irace}/`, descrito em
   [outputs/README.md](outputs/README.md). Testes dos algoritmos usam `testes/{atual,falha}/`.
   Ferramentas internas usam `.tmp/testes/<problema>/<metodo>/`, com slots substituíveis
@@ -200,11 +215,13 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
   lógicos e não se copia ponteiro sem a coleção. Não criar ambiente virtual nem instalar nada em
   `outputs/`. Não apagar evidência única. Cópias expandidas idênticas a pacotes íntegros podem
   ser removidas após conferir hashes e consumidores. Não acumular versões de derivados.
-- No Git ficam, de `outputs/`, só o README, o inventário de 17/09, as iniciais de produção,
-  o conjunto `iniciais_fo_gulosa_treino_100`,
+- No Git ficam, de `outputs/`, o README, o inventário de 17/09, as iniciais históricas
+  e o conjunto `iniciais_fo_gulosa_treino_100`,
   `acervo/indice.json` e os ZIPs `acervo/ufes/irace_final_vix_01.zip` e
   `acervo/ufes/piloto_740_4inst_20260919_000406.zip`, além de `acervo/ufes/apoio_tmp.zip`
-  (acervo auxiliar, sem certificação científica; exceções nominais do `.gitignore`).
+  (acervo auxiliar, sem certificação científica), a referência Manual em
+  `ufes/referencia_ufes/` e as procedências/selecionados nominais de derivados do acervo,
+  conforme as exceções do `.gitignore`. Planilhas derivadas continuam fora do Git.
   Não reescrever manifestos, fontes congeladas (`fontes/`) nem inventários de campanhas antigas;
   corrigir os consumidores. `scripts/rodar_campanha.ps1` preserva bytes recebidos: não editar e não
   usar seu padrão para retomar `irace_final_vix_01`.
@@ -223,7 +240,10 @@ exige `Rscript`; skip não valida a integração. Comandos em [tests/README.md](
 Guias vigentes: `docs/` (execução, modelo, experimentos, espaço de busca, ITC, BRKGA e CPLEX),
 `outputs/README.md`, `data/pacotes_instancias/README.md` e `docs/referencias/README.md`.
 Quando o comportamento mudar, atualizar o guia do assunto e conferir comandos e caminhos contra o
-código; não abrir relatório datado, backlog geral nem documento paralelo. Rodar
+código; integrar decisões novas no guia existente, reunir duplicações e remover roteiros
+substituídos, atualizando seus links. Não abrir relatório datado, backlog geral nem documento
+paralelo; preservar manifestos, fontes e registros históricos. PDFs no Drive são derivados
+de consulta dos guias, não outra base de conhecimento para manter em paralelo. Rodar
 `scripts/manutencao/verificar_consistencia_docs.py`: ele confere números dos guias, do parágrafo
 de limitações do artigo e dos comentários dos cenários, os links locais e a existência de uma
 única ficha de parâmetros em `docs/`. Os guias descrevem só o estado atual: não acrescentar

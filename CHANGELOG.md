@@ -88,6 +88,98 @@ o ambiente de origem ficam registrados. A coleção completa do estudo e as inic
 históricas/Toy são preservadas para auditoria e reprodução; somente quatro iniciais são
 ativas no novo plano. O racing continua dependente dos pilotos e da revisão commitada.
 
+## 15/11/2026: Manter duas chaves por aula no BRKGA UFES
+
+O autor decide manter prioridade e escolha da alocação em genes separados após o piloto
+pareado `chaves_ufes_treino_brisingr`. Uma chave compartilhada é válida e reduz o vetor,
+mas acopla duas decisões do decodificador. A escolha de duas chaves se apoia no desempenho
+medido, sem alegar que o BRKGA exige essa representação ou que a causa foi isolada.
+
+Foram quatro instâncias de treino, 30 sementes por instância e variante e 120 s por
+execução na Brisingr, com parâmetros iguais. Revisão experimental
+`bbec0c93a0dd4085b0d12e91c67fe9c288fd1c45`, Python 3.11.9 e plano SHA-256
+`87588bd3cf5415648042edb5b17c133a20aea7ee3ef813088fe86063e3142d1e`.
+Coleta encerrada às 14h18 e repetições às 14h26 (UTC−03).
+
+Os pares ALG_20241/2026111523 e VIX_20232/2026111526 foram repetidos integralmente por
+suspensão do Windows. A tentativa 2 substitui a 1 independentemente da FO, conforme pedido
+prévio. As quatro execuções originais permanecem com hashes íntegros: 244 registros
+preservados, 240 selecionados, 120 pares completos. A análise oficial desta decisão é
+`analise_repeticao_suspensao/`, dentro da campanha no checkout isolado `brkga-coleta`.
+A pasta `analise/` conserva o resumo da seleção original e não sustenta esta decisão.
+
+Ambas as variantes tiveram 100% de factibilidade. As médias de FO de uma/duas chaves
+foram 1.711,33/1.635,00 (ALG_20232), 278,83/255,67 (ALG_20241), 372,50/309,67
+(VIX_20232) e 260,83/226,67 (VIX_20241). Duas chaves reduziram a média em 4,46%,
+8,31%, 16,87% e 13,10%, com 108 vitórias, 11 derrotas e um empate nos pares.
+Wilcoxon bilateral exato com Holm nas quatro instâncias teve todos os p ajustados abaixo
+de 0,003. O teste dos sinais confirmou a direção após Holm (todos p ≤ 0,0162).
+Tempo até a primeira factível e avaliações por segundo não apresentaram diferença
+estatisticamente detectável, sem concluir equivalência.
+
+Tabela, gráfico e justificativa ficam no
+[guia do BRKGA](docs/BRKGA_E_CPLEX.md#resultado-revisado-e-escolha-da-representação).
+O PDF de até duas páginas para os professores é um derivado em
+`docs/gerados/brkga_duas_chaves_ufes.pdf`. A documentação é atualizada no desenvolvimento,
+preservando código, dependências e registros do checkout experimental.
+O piloto não mede frequência de desempates, não prova superioridade fora do treino
+e não substitui a calibração temporal ou a avaliação final. O solver permanece inalterado.
+
+## 15/11/2026: Base de conhecimento consolidada nos guias existentes
+
+A revisão das conversas de parâmetros, construtivos, chaves BRKGA, Manual e Drive
+identificou orientações incompatíveis entre os índices e os guias. O roteiro paralelo
+`RETOMADA_CAMPANHA_UFES.md` foi removido: previa repetir `r03_c374` como próxima campanha
+e mantinha recálculos já concluídos como pendências. O guia de experimentos concentra
+o fluxo temporal dos onze parâmetros, o alcance do executor legado e a comparação Manual.
+
+README e AGENTS distinguem o espaço implementado da calibração ainda pendente,
+iniciais históricas de conjuntos compatíveis e aprovação de dados de auditoria de
+exposição. A ausência de influência não foi declarada para os lotes ALNS de novembro:
+essa confirmação continua com o autor. O lançador BRKGA aponta para a coleta isolada;
+não se alteram suas fontes nem se reúnem tempos entre máquinas.
+
+Cadastro atual e reconstrução Manual deixam de repetir valores de versões substituídas.
+Detalhes históricos únicos foram transferidos para a entrada correspondente deste
+CHANGELOG, mantendo evidências e fontes. Os PDFs do Drive são derivados dos guias;
+não se cria outra base Markdown para mantê-los. Esta consolidação não muda modelo,
+algoritmos, dados, parâmetros, iniciais ou resultados experimentais.
+
+Validação: 19 testes de documentação/workflow aprovados, 23 declarações conferidas
+contra o código e 137 links locais/seções válidos em 24 documentos ativos.
+Nenhuma busca ou teste de solver foi executado durante a coleta BRKGA em andamento.
+
+## 15/11/2026: Estudo dos construtivos com 100 sementes compartilhadas
+
+O autor escolheu 100 sementes iguais nos quatro construtivos e somente as quatro
+instâncias de treino. O padrão 1001–1100 gera 1.600 construções, sem seed extra de
+referência e sem ALNS. Instâncias reservadas são recusadas para essa escolha.
+`--conferir` mostra a matriz antes da execução; a campanha exige revisão limpa e Python 3.11.9.
+O autor autorizou registrar esta revisão isolada em commit próprio e executar na Brisingr,
+mantendo seus tempos separados dos coletados na VIXNBK235659.
+
+O estudo conserva grades e avaliações na coleção SQLite, confere hashes do CSV e do
+manifesto e recupera resultados já salvos ao retomar. Congela também pesos e protocolo.
+A análise passa a parear pela semente: sinais exatos para a ordem de qualidade e Wilcoxon
+da FO nos pares factíveis, com Holm por instância. Postos são calculados dentro da semente;
+Friedman mantém instâncias como blocos. Matrizes incompletas não produzem testes de escolha.
+Esse estudo não altera o algoritmo construtivo nem renova iniciais de produção.
+Validação: 20 testes direcionados aprovados, incluindo execução na Toy, equivalência
+com a construção canônica, retomada, persistência, análise pareada e proteção congelada
+do ALNS. Ruff aprovado. O verificador documental do checkout isolado acusa apenas a ficha
+de parâmetros ausente (derivado ignorado pelo Git); passou no checkout de desenvolvimento.
+
+
+## 15/11/2026: Consulta visual UFES e organização no Drive
+
+O autor solicita uma grade Excel por instância UFES, incluindo Toy, com `r03_c374`,
+somente para inspeção visual. O executor de consulta constrói iniciais novas em etapa
+explícita, conserva o resfriamento histórico e usa 180 s de busca por instância. Marca
+as seis reservadas como consulta sem seleção ou avaliação final, registra os hashes e
+usa o avaliador/exportador canônicos. Não renova as iniciais de produção nem retoma
+campanhas históricas. Os artefatos de consulta são entregues no Drive, nas pastas por
+assunto; a evidência canônica permanece no armazenamento local do projeto.
+
 ## 15/11/2026: Implementação térmica absoluta e preparação do espaço conjunto
 
 O ALNS UFES passa a receber somente temperatura inicial e mínima na configuração
@@ -198,27 +290,6 @@ não disponibilizadas pelo leitor de histórico; esse limite está indicado na f
 ---
 
 
-## 15/11/2026: Estudo dos construtivos com 100 sementes compartilhadas
-
-O autor escolheu 100 sementes iguais nos quatro construtivos e somente as quatro
-instâncias de treino. O padrão 1001–1100 gera 1.600 construções, sem seed extra de
-referência e sem ALNS. Instâncias reservadas são recusadas para essa escolha.
-`--conferir` mostra a matriz antes da execução; a campanha exige revisão limpa e Python 3.11.9.
-O autor autorizou registrar esta revisão isolada em commit próprio e executar na Brisingr,
-mantendo seus tempos separados dos coletados na VIXNBK235659.
-
-O estudo conserva grades e avaliações na coleção SQLite, confere hashes do CSV e do
-manifesto e recupera resultados já salvos ao retomar. Congela também pesos e protocolo.
-A análise passa a parear pela semente: sinais exatos para a ordem de qualidade e Wilcoxon
-da FO nos pares factíveis, com Holm por instância. Postos são calculados dentro da semente;
-Friedman mantém instâncias como blocos. Matrizes incompletas não produzem testes de escolha.
-Esse estudo não altera o algoritmo construtivo nem renova iniciais de produção.
-Validação: 20 testes direcionados aprovados, incluindo execução na Toy, equivalência
-com a construção canônica, retomada, persistência, análise pareada e proteção congelada
-do ALNS. Ruff aprovado. O verificador documental do checkout isolado acusa apenas a ficha
-de parâmetros ausente (derivado ignorado pelo Git); passou no checkout de desenvolvimento.
-
-
 ## 14/11/2026: Protocolo da comparação de chaves BRKGA no treino atual
 
 Por solicitação do autor, a comparação de uma e duas chaves foi preparada sem executar
@@ -240,6 +311,30 @@ braços adjacentes, em processos distintos. Na retomada, um par incompleto é re
 inteiro e as tentativas anteriores ficam preservadas. A análise usa somente pares integrais,
 registra insucessos e censura, e não produz testes inferenciais antes de completar a matriz.
 As sementes ainda exigem conferência nas duas máquinas; não houve campanha neste preparo.
+
+---
+
+## 14/11/2026: Salas da referência escolhidas pela factibilidade
+
+O autor autorizou resolver as ambiguidades de sala/laboratório pela factibilidade da
+reconstrução, sem exigir confirmação do local histórico de cada encontro. O fluxo existente
+de alocação de salas foi executado no Python 3.11.9 com as entradas vigentes, preservando
+dia, horário e professor da referência. Os seis TXT passaram pela validação completa.
+Nas quatro VIX de 2025/1 a 2026/2, a FO é 1560, 1325, 1295 e 1555. Dos 312 encontros,
+210 usam um local publicado, 69 foram reatribuídos e 33 receberam um recurso do cadastro
+por ausência de local publicado nele. As escolhas e suas fontes estão em
+`outputs/ufes/referencia_ufes/salas/`; os hashes estão no manifesto da mesma pasta.
+
+Esses resultados usam a turma regular já adotada nas entradas, e não o antigo recorte de
+exclusão de todas as subturmas decimais. A escolha automática é uma simplificação declarada,
+não evidência da ocupação histórica. Nenhuma entrada, capacidade, restrição ou peso foi
+alterado nesta execução. Os CSV, TXT, Excel e PDF do artigo e da dissertação foram atualizados.
+O cálculo agora gera `resultados/valores_manual.tex`, consumido pelos dois documentos, e
+recusa publicar valores de grades incompletas ou infactíveis. A reavaliação de TXT verifica
+os hashes de suas fontes e saídas. `verificar_resultados.py`, na mesma pasta isolada, confere
+sem escrever os hashes, as alocações e as parcelas. A tabela Manual foi incluída na dissertação
+com explicitação das simplificações. O fechamento desse processo é independente da comparação
+futura com campanhas dos algoritmos na mesma versão das entradas.
 
 ---
 
@@ -476,6 +571,38 @@ Tudo fica em `outputs/ufes/referencia_ufes/` (script, soluções TXT, sala por a
 FO e manifesto). FO na versão de 09/11 das instâncias: 9895, 8170, 7645 e 6640, todas factíveis;
 as parcelas de tempo coincidem com a projeção anterior e só a estabilidade de sala muda
 (+20, 0, +10, +25).
+
+### Detalhes históricos preservados na consolidação documental
+
+Saídas preservadas em `outputs/ufes/referencia_ufes/historico/v20261109/` (TXT, salas, resultados; planilhas locais), sobre as
+instâncias de `data/instances_historicas/ufes/v20261109`, com `LabGrad2` em 40 lugares.
+
+| Instância | FO | Factível | Janelas | Estab. horário | Compactação | Estab. sala | Projeção antiga |
+|---|---:|---|---:|---:|---:|---:|---:|
+| VIX_20251 | 9895 | sim | 1400 | 75 | 8400 | 20 | 9875 |
+| VIX_20252 | 8170 | sim | 600 | 70 | 7500 | 0 | 8170 |
+| VIX_20261 | 7645 | sim | 1050 | 85 | 6500 | 10 | IF |
+| VIX_20262 | 6640 | sim | 850 | 65 | 5700 | 25 | 6615 |
+
+"Projeção antiga" é o valor de `construir_solucao_referencia`, que inventa uma sala estável por
+curso, na versão com LabGrad2 de 30 lugares. As parcelas de tempo são idênticas; só a
+estabilidade de sala muda.
+
+Teste de 10/11/2026 na campanha antiga `ufes_20_sementes_1480` (7 execuções por instância,
+instâncias antigas com SHA-256 conferido, nenhuma FO divergente). Reproduz a análise manual
+anterior. Razão entre a FO da UFES e a média do ALNS, calculada pelo script:
+
+| Instância | oficial | media | uma_vez | sem_artef | combinada |
+|---|---:|---:|---:|---:|---:|
+| VIX_20251 | 3,63 | 4,10 | 3,59 | 2,75 | 2,74 |
+| VIX_20252 | 4,07 | 4,01 | 4,03 | 3,04 | 2,75 |
+| VIX_20261 | 4,29 | 4,29 | 3,71 | 3,82 | 3,63 |
+| VIX_20262 | 4,03 | 3,87 | 3,79 | 4,50 | 4,26 |
+
+O ALNS fica abaixo da UFES nas 7 execuções, em todas as variantes. A direção é robusta; a
+magnitude varia de 2,7 a 4,5 vezes, e a maior queda vem de retirar partição e optativas em
+2025/1 e 2025/2. Esses números são da campanha antiga e servem só como teste do script; a
+comparação do artigo usa a campanha nova.
 
 ## 03/11/2026 — Parada temporal de 180 segundos no ALNS UFES
 

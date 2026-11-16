@@ -34,9 +34,20 @@ ALNS exige inicial salva e validada. Ambiente experimental: Python 3.11.9 na `.v
   [testes](tests/README.md) e [referências](docs/referencias/README.md).
 - [Decisões importantes](CHANGELOG.md).
 
-A UFES usa quatro instâncias de treino e seis de teste reservado, com aprovações por hash
-em [protocolo](config/ufes/protocolo.toml). A seleção de 740 iterações escolheu `r03_c374`
-após 960 reavaliações; comparação temporal e ablação ainda precisam de execução científica.
-Pilotos e campanhas usam a VIXNBK235659. A configuração principal do ALNS será sintonizada
-por tempo; a sensibilidade de ruído, penalidade e 1480 iterações permanece no treino.
+A UFES tem quatro instâncias de treino e seis reservadas no
+[protocolo](config/ufes/protocolo.toml). A aprovação das entradas por hash não encerra a
+auditoria do uso anterior das reservadas; essa conferência permanece pendente.
+
+O espaço temporal ALNS `alns_ufes_11` está implementado: 11 parâmetros conjuntos, reais
+lineares e temperaturas inicial/mínima absolutas. Faltam pilotos na VIXNBK235659,
+iniciais compatíveis e congelamento do orçamento antes da sintonia e da avaliação final.
+`r03_c374`, escolhida em 960 reavaliações a 740 iterações, é referência histórica;
+a [consulta em Excel](docs/EXPERIMENTOS.md#consulta-visual-ufes-em-excel) usa essa configuração
+somente para inspeção. Comparação temporal e ablação científicas continuam pendentes.
+
+O [estudo dos construtivos](docs/EXPERIMENTOS.md#estudo-dos-construtivos-ufes) usa 100 sementes
+compartilhadas no treino; a [comparação de chaves BRKGA](docs/BRKGA_E_CPLEX.md#comparação-ufes-de-uma-ou-duas-chaves-por-aula)
+tem perfis separados para Brisingr e VIXNBK235659. A
+[referência Manual](outputs/ufes/referencia_ufes/README.md) está calculada para as seis VIX
+atuais; compará-la com ALNS exige resultados com os mesmos hashes de entrada e pesos.
 Não modificar código, dados ou dependências de uma campanha em execução.
