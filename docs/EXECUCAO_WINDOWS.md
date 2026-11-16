@@ -61,6 +61,25 @@ Em campanha longa, impedir suspensão na tomada e registrar ambiente e concorrê
 
 ## Segundo computador
 
+Para a primeira sintonia UFES de 24 horas, sincronizar os commits na VIX e usar:
+
+```powershell
+git status --short
+git pull --ff-only origin main
+.\.venv\Scripts\python.exe --version
+.\.venv\Scripts\python.exe -m pip check
+.\scripts\experimentos\irace_ufes_vix_24h.ps1 -Etapa Conferir
+.\scripts\experimentos\irace_ufes_vix_24h.ps1 -Etapa Executar -MaquinaOciosa
+```
+
+Usar Python 3.11.9, R 4.6.1 e irace 4.4.3 conforme a instalação acima; não copiar a
+`.venv` da Brisingr. O launcher define as variáveis de ambiente, recusa executar em
+outra máquina e conduz a calibração local antes das 360 avaliações e da seleção das
+elites. Não exige copiar campanhas ignoradas: as quatro iniciais necessárias estão
+versionadas. Retomar pelo mesmo comando, sem atualizar a revisão durante o estudo.
+O [protocolo da VIX](EXPERIMENTOS.md#primeira-versão-de-24-horas-na-vix) descreve
+sementes, orçamento, limites e arquivos de saída.
+
 ```powershell
 git status --short
 git pull --ff-only

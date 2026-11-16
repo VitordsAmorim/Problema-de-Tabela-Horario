@@ -3,6 +3,7 @@
 import copy
 import json
 import shutil
+from pathlib import Path
 
 import pytest
 
@@ -122,3 +123,65 @@ def test_referencia_e_calibracao_conservam_as_iniciais(monkeypatch):
     assert novo["iniciais_fixas"]
     for nome in p["instancias"]:
         assert novo["entradas"][nome] == ref["entradas"][nome]
+
+
+def test_remedicao_preserva_grade_seed_e_origem_e_rejeita_mudanca(estudo_toy, monkeypatch):
+    raiz, pasta = estudo_toy
+    destino = raiz / "outputs/selecionadas"
+    selecao.exportar(pasta, destino, raiz=raiz)
+    arquivo = destino / "toy_UFES/melhor.json"
+    original = arquivo.read_bytes()
+    payload = json.loads(original)
+    plano = {"iniciais_fixas": True, "instancias": ["toy_UFES"], "entradas": {
+        "toy_UFES": {"arquivo": "data/instances/ufes/toy_UFES.ctt",
+                     "inicial": arquivo.relative_to(raiz).as_posix(),
+                     "inicial_sha256": sha256_bytes(original),
+                     "seed_construcao": payload["seed_construcao"],
+                     "maquina_construcao": "maquina_de_origem"}}}
+    novo = selecao.remedir(plano, raiz / "outputs/remedidas", raiz=raiz, codigo={"teste": True})
+    entrada = novo["entradas"]["toy_UFES"]
+    remedida, _ = selecao.carregar_selecionada(entrada, raiz=raiz)
+    assert remedida["melhor"] == payload["melhor"]
+    assert remedida["origem_estudo"] == payload["origem_estudo"]
+    assert remedida["seed_construcao"] == payload["seed_construcao"]
+    assert remedida["origem_medicao"]["inicial_origem_sha256"] == sha256_bytes(original)
+    assert arquivo.read_bytes() == original
+    with pytest.raises(FileExistsError):
+        selecao.remedir(plano, raiz / "outputs/remedidas", raiz=raiz, codigo={})
+    real = estudo._uma_execucao
+
+    def divergente(*a, **kw):
+        r = real(*a, **kw)
+        r["_estado"]["solucao"]["nao_alocadas"] = 1
+        return r
+
+    monkeypatch.setattr(estudo, "_uma_execucao", divergente)
+    with pytest.raises(ValueError, match="outra grade"):
+        selecao.remedir(plano, raiz / "outputs/recusadas", raiz=raiz, codigo={})
+    assert not (raiz / "outputs/recusadas").exists()
+    assert arquivo.read_bytes() == original
+
+
+def test_remede_as_quatro_grades_selecionadas_do_treino(tmp_path, monkeypatch):
+    plano = json.loads((RAIZ / "config/ufes/alns_irace_11.json").read_bytes())
+    raiz = tmp_path / "repo"
+    relativos = {"config/ufes/pesos_soft.toml", "config/ufes/protocolo.toml",
+                 "requirements-lock.txt"}
+    for nome in plano["instancias"]:
+        entrada = plano["entradas"][nome]
+        relativos.update([entrada["arquivo"], entrada["inicial"]])
+        relativos.add(str(Path(entrada["inicial"]).parent.parent / "manifesto.json"))
+    for relativo in relativos:
+        destino = raiz / relativo
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(RAIZ / relativo, destino)
+    monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(raiz))
+    monkeypatch.setenv("PYTHONHASHSEED", "0")
+    novo = selecao.remedir(plano, raiz / "outputs/remedidas", raiz=raiz,
+                          codigo={"tipo": "teste_descartavel"})
+    for nome in plano["instancias"]:
+        entrada = novo["entradas"][nome]
+        payload, _ = selecao.carregar_selecionada(entrada, raiz=raiz)
+        original = json.loads((RAIZ / plano["entradas"][nome]["inicial"]).read_bytes())
+        assert payload["melhor"] == original["melhor"]
+        assert entrada["seed_construcao"] == plano["entradas"][nome]["seed_construcao"]

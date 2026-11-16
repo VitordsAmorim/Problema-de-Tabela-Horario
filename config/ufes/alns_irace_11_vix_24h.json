@@ -1,0 +1,25 @@
+{
+  "tipo": "fluxo_irace_ufes_vix_24h",
+  "nome": "alns_ufes_11_vix_24h",
+  "maquina": "VIXNBK235659",
+  "plano_base": "config/ufes/alns_irace_11.json",
+  "tempo_total_s": 180,
+  "parallel": 1,
+  "horizonte_piloto_provisorio": 3667,
+  "dominio_b": [80, 140],
+  "sementes_piloto": [621001, 621002],
+  "sementes_confirmacao": [621101, 621102],
+  "max_experiments": 360,
+  "seeds_irace": [731101],
+  "sementes_selecao": [741101, 741102, 741103],
+  "teto_planejamento_h": 24,
+  "estimativa_h": {
+    "piloto_e_confirmacao": 1.6,
+    "racing": 18,
+    "selecao_maxima": 3.6,
+    "check": 0.15,
+    "margem": 0.65
+  },
+  "avaliacao_final": false,
+  "observacao": "Executar com a VIX dedicada. Medir novamente as quatro sementes de construção sem aceitar mudança de grade; calibrar e confirmar na VIX antes do racing. O orçamento de chamadas não é um prazo rígido de relógio."
+}

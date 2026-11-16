@@ -43,9 +43,63 @@ na Brisingr; não inclui a seleção das 100 sementes. Na VIX, remedir esse cust
 com as mesmas grades antes de executar o piloto temporal. O carregador recusa crédito de
 tempo de outra máquina. As iniciais históricas de 20260909 ficam somente para reprodução.
 
-### Calibração local da Brisingr
+### Primeira versão de 24 horas na VIX
 
-O plano medido e confirmado é `config/ufes/alns_irace_11_brisingr.json`: **180 s totais
+O fluxo autorizado está em `config/ufes/alns_irace_11_vix_24h.json`. Executar na
+**VIXNBK235659 dedicada**, após sincronizar a revisão commitada e conferir a `.venv`
+Python 3.11.9, R 4.6.1 e irace 4.4.3:
+
+```powershell
+git pull --ff-only origin main
+.\scripts\experimentos\irace_ufes_vix_24h.ps1 -Etapa Conferir
+.\scripts\experimentos\irace_ufes_vix_24h.ps1 -Etapa Executar -MaquinaOciosa
+```
+
+O primeiro comando de script apenas apresenta o plano. O segundo mede novamente
+as quatro sementes construtivas escolhidas, exigindo exatamente as mesmas grades,
+FO e componentes, e preserva os arquivos de origem. O tempo local vai para um novo
+conjunto, com proveniência própria. Depois executa 24 pilotos (três perfis, quatro
+instâncias, sementes 621001/621002), deriva H pela mediana local e confirma a referência
+em oito execuções (621101/621102). H=3.667 serve somente ao piloto inicial da VIX.
+Se a vazão não sustentar cinco segmentos com B=140, ou se a confirmação falhar,
+o fluxo interrompe antes do racing; não altera automaticamente as faixas aprovadas.
+
+O irace explora os onze parâmetros juntos e em escala linear: **360 avaliações**,
+seed irace **731101**, 180 s totais por avaliação, paralelo 1 e B=80–140.
+Todas as elites finais distintas e a referência são reavaliadas nas quatro instâncias
+de treino com as mesmas sementes ALNS **741101, 741102 e 741103**. A coleta recusa
+colisões dessas sementes com as usadas pelo racing. A seleção usa menor posto médio
+por instância/semente e exige 100% de factibilidade; empate não gera novas execuções.
+São dados preliminares para escolha operacional, sem avaliação das seis reservadas.
+
+| Etapa | Avaliações | Tempo nominal |
+|---|---:|---:|
+| Piloto local e confirmação | 24 + 8 | 1h36 |
+| Check técnico | 3 | 9 min |
+| Racing | até 360 | 18 h |
+| Elites e referência | até 72 | 3h36 |
+| Total previsto | até 467 | 23h21 |
+
+Restam **39 minutos de margem** para remedição das construções, processos, persistência
+e demais custos. O orçamento limita chamadas; não há encerramento forçado às 24 horas.
+Falhas, retomadas e suspensões podem exceder a previsão. Manter a máquina na tomada,
+sem suspensão automática, sem outras cargas intensivas e sem atualizar código ou
+dependências até terminar.
+
+Todos os dados ficam em `outputs/ufes/alns/irace/alns_ufes_11_vix_24h/`:
+`preparacao/` preserva iniciais, medições, pilotos completos e comprovantes;
+`sintonia/` contém manifesto, checkpoints R, avaliações, elites e logs;
+`selecao/` contém os registros por configuração/instância/semente, `resumo.json`
+com factibilidade, FO, tempo e ranking, e `eventos_melhoria.csv`.
+`fluxo.json` congela revisão, ambiente e plano. Repetir o mesmo comando retoma
+na mesma revisão: etapas preparatórias concluídas são conferidas por hash e
+reutilizadas; tentativas incompletas ficam preservadas em pastas separadas.
+Os resultados são ignorados pelo Git: transferir a pasta completa para analisá-los
+em outra máquina. Não copiar apenas ponteiros de registros.
+
+### Evidência de calibração na Brisingr
+
+O plano preservado é `config/ufes/alns_irace_11_brisingr.json`: **180 s totais
 por avaliação, execução sequencial, B inteiro 80–140 e horizonte geométrico de 3.667
 iterações**. O orçamento inclui preparação e o custo creditado da construção selecionada.
 O horizonte controla a temperatura, não encerra a busca. Os onze parâmetros continuam
@@ -80,6 +134,7 @@ componentes, tempos, parâmetros, sementes e hashes estão preservados em
 e `preservacao.json`. Os arquivos originais dos slots foram copiados e conferidos por hash.
 A revisão de código é `434dd49`; a confirmação executou o plano commitado em `56badfb`,
 com a mesma assinatura de fontes. A calibração é específica da Brisingr e do paralelismo 1.
+Ela não autoriza execução na revisão integrada atual nem substitui o piloto local da VIX.
 
 O autor definiu **24 horas para a primeira versão** e **até duas semanas para a segunda**.
 O dimensionamento está em `config/ufes/orcamentos_irace_11_brisingr.json`, incluindo

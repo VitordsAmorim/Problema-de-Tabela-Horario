@@ -13,6 +13,23 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 15/11/2026: Autorizar a primeira sintonia de 24 horas na VIX
+
+O autor autoriza registrar os trabalhos pendentes e publicar a revisão para executar
+na VIX dedicada: uma rodada com 360 avaliações, onze parâmetros juntos e lineares,
+seguida de todas as elites distintas e da referência em três sementes nas quatro
+instâncias de treino. A avaliação final reservada não faz parte desta versão.
+
+O fluxo `irace_ufes_vix_24h.ps1` exige a mesma revisão durante toda a execução. Mede
+localmente as quatro sementes de construção selecionadas, sem aceitar outra grade,
+e calibra/ confirma na VIX antes do racing. Os tempos da Brisingr não são transferidos.
+B permanece 80–140; vazão insuficiente interrompe o fluxo antes da sintonia. Piloto,
+confirmação, check, racing e seleção somam 23h21 nominais, com 39 minutos de margem
+para os demais custos. O teto por chamadas não promete término rígido em 24 horas.
+Todas as evidências e tentativas são preservadas; a retomada verifica hashes,
+revisão e ambiente. O plano e os blocos de sementes estão em
+`config/ufes/alns_irace_11_vix_24h.json`.
+
 ## 15/11/2026: Dimensionar duas versões do próximo irace
 
 O autor define 24 horas para a primeira versão, por precisar dos dados, e até duas

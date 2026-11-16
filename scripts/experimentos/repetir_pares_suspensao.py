@@ -36,12 +36,18 @@ def main() -> None:
         os.environ[nome] = '1'
 
     from timetable.experiments.chaves_brkga import (
-        conferir_execucao, executar_processo, ler_plano, pasta_campanha,
+        conferir_execucao,
+        executar_processo,
+        ler_plano,
+        pasta_campanha,
     )
     from timetable.experiments.chaves_brkga_analise import resumir_registros, selecionar_pares
     from timetable.experiments.lote_ufes import csv_atomico
     from timetable.experiments.persistencia import (
-        escrever_atomico, serializar_json, sha256_bytes, travar_diretorio,
+        escrever_atomico,
+        serializar_json,
+        sha256_bytes,
+        travar_diretorio,
     )
     from timetable.experiments.registros import ler_registro, listar_registros
 

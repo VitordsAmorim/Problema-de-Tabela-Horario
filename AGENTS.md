@@ -165,6 +165,11 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   Plano local confirmado: `config/ufes/alns_irace_11_brisingr.json`, 180 s totais,
   paralelismo 1, B=80–140 e H=3.667. O autor limita a primeira versão a 24 h e a segunda
   a duas semanas; propostas com margem em `config/ufes/orcamentos_irace_11_brisingr.json`.
+  Primeira versão autorizada na VIX: `config/ufes/alns_irace_11_vix_24h.json`,
+  360 avaliações e todas as elites/referência em três sementes por instância de treino.
+  `scripts/experimentos/irace_ufes_vix_24h.ps1` remede as sementes construtivas sem aceitar
+  outra grade, calibra e confirma localmente antes do racing. Não reutilizar calibração
+  da Brisingr na revisão integrada nem executar as seis reservadas neste fluxo.
   A sensibilidade de ruído, penalidade e 1480 iterações permanece no treino, com sementes
   inéditas; não fixar parâmetros antes de analisar candidatas e trajetória. Um segundo
   bloco de seleção exige pergunta concreta de estabilidade no mesmo protocolo.

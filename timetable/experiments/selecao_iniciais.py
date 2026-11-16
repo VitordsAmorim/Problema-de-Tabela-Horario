@@ -160,7 +160,8 @@ def carregar_selecionada(entrada: dict, *, raiz: Path) -> tuple[dict, bytes]:
                                   manifesto_obrigatorio=True)
     if not payload["melhor"]["avaliacao"]["hard_ok"]:
         raise ValueError("Inicial selecionada não factível")
-    ambiente = payload.get("origem_estudo", {}).get("ambiente", {})
+    medicao = payload.get("origem_medicao", payload.get("origem_estudo", {}))
+    ambiente = medicao.get("ambiente", {})
     if (entrada.get("maquina_construcao") != platform.node()
             or ambiente.get("maquina") != platform.node()
             or ambiente.get("python") != platform.python_version()
@@ -182,6 +183,73 @@ def copiar_para_execucao(entrada: dict, destino: Path, *, raiz: Path) -> dict:
     with destino.open("xb") as arquivo:
         arquivo.write(dados)
     return payload
+
+
+def remedir(plano: dict, destino: Path, *, raiz: Path, codigo: dict) -> dict:
+    """Mede as sementes escolhidas e publica outro conjunto, exigindo a mesma grade."""
+    from timetable.experiments.comparacao.protocolo import ambiente
+    from timetable.experiments.estudo_construtivos import ELITE, _uma_execucao
+    from timetable.solver.construtivos.ufes.config import PARAMETROS_EXPLOSAO
+
+    raiz, destino = raiz.resolve(), destino.resolve()
+    if destino.exists():
+        raise FileExistsError("Remedição exige conjunto novo, sem sobrescrever iniciais")
+    if not destino.is_relative_to(raiz / "outputs"):
+        raise ValueError("Remedição deve ficar em outputs")
+    if platform.python_version() != "3.11.9" or os.environ.get("PYTHONHASHSEED") != "0":
+        raise ValueError("Remedição exige Python 3.11.9 e PYTHONHASHSEED=0")
+    if not plano.get("iniciais_fixas") or set(plano["instancias"]) - {
+        n for n, grupo in particoes(raiz).items() if grupo == "treino"
+    }:
+        raise ValueError("Remedição aceita somente iniciais selecionadas do treino")
+    payloads, fontes = {}, {}
+    for nome in plano["instancias"]:
+        entrada = plano["entradas"][nome]
+        fonte = raiz / entrada["inicial"]
+        if not fonte.resolve().is_relative_to(raiz):
+            raise ValueError("Inicial selecionada fora do repositório")
+        ctx = montar_contexto(raiz / entrada["arquivo"])
+        _, original = carregar_inicial(
+            fonte, raiz / entrada["arquivo"], ctx, seed_esperada=entrada["seed_construcao"],
+            sha256_esperado=entrada["inicial_sha256"], manifesto_obrigatorio=True,
+        )
+        if (original["construtivo_escolhido"] != CONSTRUTIVO
+                or original["elite"] != ELITE or original["explosao"] != PARAMETROS_EXPLOSAO):
+            raise ValueError("Parâmetros de construção diferem do estudo selecionado")
+        medidas = _uma_execucao(ctx, CONSTRUTIVO, entrada["seed_construcao"])
+        atual = medidas.pop("_estado")
+        if (atual["solucao"] != original["melhor"]["solucao"]
+                or not atual["avaliacao"]["hard_ok"]
+                or atual["avaliacao"]["soft_custos"] != original["melhor"]["avaliacao"][
+                    "soft_custos"]):
+            raise ValueError(f"Remedição produziu outra grade ou avaliação: {nome}")
+        custo = medidas["tempo_construcao_s"] + medidas["tempo_avaliacao_s"]
+        if not math.isfinite(custo) or custo <= 0:
+            raise ValueError("Tempo remedido inválido")
+        novo = copy.deepcopy(original)
+        novo["criado_em"] = datetime.now(timezone.utc).isoformat()
+        novo["origem_medicao"] = {
+            "operacao": "remedicao_mesma_seed_mesma_grade", "codigo": codigo,
+            "ambiente": ambiente(), "inicial_origem": entrada["inicial"],
+            "inicial_origem_sha256": entrada["inicial_sha256"], "medidas": medidas,
+        }
+        novo["resultados_construtivos"][CONSTRUTIVO]["tempo_s"] = custo
+        payloads[nome] = novo
+        fontes[entrada["inicial"]] = entrada["inicial_sha256"]
+    if any(sha256_arquivo(raiz / n) != sha for n, sha in fontes.items()):
+        raise ValueError("Inicial de origem mudou durante a medição")
+    novo_plano = copy.deepcopy(plano)
+    for nome, payload in payloads.items():
+        arquivo = destino / nome / "melhor.json"
+        escrever_json(arquivo, payload, exclusivo=True, compacto=True)
+        novo_plano["entradas"][nome].update(
+            inicial=arquivo.relative_to(raiz).as_posix(),
+            inicial_sha256=sha256_arquivo(arquivo), maquina_construcao=platform.node(),
+        )
+    registrar_manifesto(destino)
+    for nome in plano["instancias"]:
+        carregar_selecionada(novo_plano["entradas"][nome], raiz=raiz)
+    return novo_plano
 
 
 def main() -> None:
