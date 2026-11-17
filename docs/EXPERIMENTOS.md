@@ -514,6 +514,61 @@ construção canônica, após a decisão. Cem sementes estimam variabilidade, se
 superioridade estatística ou bom desempenho posterior no ALNS.
 
 
+## Execução UFES com a configuração do irace VIX
+
+`config/ufes/alns_pos_irace.json` congela `r01_elite004`, escolhida na seleção do
+irace VIX a 180 s, com procedência em
+`outputs/acervo/ufes/derivados/alns_vix_24h/selecionados/`. O manifesto e o resumo da
+seleção são cópias integrais verificadas por hash. O horizonte térmico de 4.943 iterações
+é mantido como parâmetro da configuração, sem recalibrá-lo na Brisingr e sem usá-lo como
+critério de parada. Essa aplicação local não é uma calibração temporal para outra máquina.
+
+A coleta usa somente essa configuração: dez instâncias reais × 20 sementes ALNS inéditas
+(2026113001–2026113020), 180 s totais por execução, uma thread e execução sequencial na
+Brisingr. São 200 execuções, cerca de 10 h nominais mais preparação e persistência.
+A Toy fica nos testes. Não compara com a configuração antiga nem executa novo irace.
+As quatro instâncias de treino e as seis de avaliação permanecem identificadas; a etapa
+`execucao_congelada` produz estatísticas descritivas, sem ranking de configurações.
+A auditoria de influência das exposições antigas continua pendente: esta coleta não
+declara independência das seis reservadas nem pode ser usada para escolher parâmetros.
+
+`Preparar` remede as quatro sementes construtivas selecionadas no treino, exigindo as
+mesmas grades e componentes; para as seis restantes, constrói uma inicial por instância
+com o portfólio construtivo canônico (quatro métodos, semente 42), escolhendo a melhor
+factível dessa execução, sem escolher entre sementes. O custo dos quatro métodos é somado.
+Registra máquina,
+revisão, tempo, hashes e manifestos. Inicial incompleta interrompe antes de qualquer ALNS;
+não há reconstrução implícita no executor. O custo de construção e a preparação reduzem
+o saldo disponível dos 180 s, como no target temporal. Iniciais históricas são preservadas.
+
+No checkout preparado e commitado da Brisingr:
+
+```powershell
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Etapa Conferir
+# Quando a máquina estiver livre: prepara as iniciais e executa as 200 buscas.
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Etapa Completo -MaquinaOciosa
+# Em outro terminal:
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Etapa Status
+```
+
+As etapas `Preparar` e `Executar` também podem ser chamadas separadamente, ambas com
+`-MaquinaOciosa`. `Conferir` é o padrão e não executa construções ou ALNS. Repetir `Completo`
+retoma a mesma revisão, iniciais e tarefas concluídas; tentativas interrompidas ficam
+preservadas. Não atualizar código/dependências durante a coleta. A execução BRKGA na VIX
+usa seu checkout e não deve receber atualizações enquanto estiver em andamento.
+
+Saída: `outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr/`, com manifestos,
+iniciais, registros por execução, logs e, após conclusão, `resumo.json` e `resumo.csv`
+(média, desvio, melhor, pior e contagem de factíveis). `Resumir` exige a matriz completa.
+
+O pacote local `outputs/acervo/ufes/alns_legado_r03_c374.zip` preserva os parâmetros
+antigos, os 60 registros de `r03_c374` na seleção de 740 iterações, os 73 registros
+disponíveis do lote de 1.480 e o recorte de 68 completas usado no artigo. Inclui registros
+canônicos materializados e inventário de hashes; não depende de ponteiros externos e
+não substitui os originais. A procedência está em
+`outputs/acervo/ufes/derivados/alns_legado_r03_c374/origem.json`. O ZIP é transferido
+separadamente do Git, como os demais pacotes científicos locais.
+
 ## Diagnóstico de estagnação no treino UFES
 
 `config/ufes/diagnostico_alns.toml` fixa quatro instâncias, três sementes inéditas,

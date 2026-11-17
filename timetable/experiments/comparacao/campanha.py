@@ -79,6 +79,7 @@ def preparar(plano: dict, pasta: Path, *, preservado: bool = True) -> dict:
                 raise ValueError("Plano já congelado; crie outra campanha para alterar fatores")
             return antigo
         finalidade = {"selecao": "sintonia", "ablacao": "sensibilidade",
+                      "execucao_congelada": "diagnostico",
                       "controle_referencia": "avaliacao_final"}.get(
             plano["etapa"], plano["etapa"]
         )

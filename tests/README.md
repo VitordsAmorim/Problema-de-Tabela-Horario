@@ -1,5 +1,10 @@
 # Testes
 
+`experiments/test_alns_pos_irace.py` confere a configuração congelada e as 200 tarefas,
+separação de partições, orçamento, resumo sem seleção e retomada sem reconstrução.
+`test_alns_pos_irace_integracao.py` verifica a factibilidade das iniciais com política fixa
+nas seis instâncias restantes e o executor temporal na Toy; não executa ALNS nas reservadas.
+
 [Comandos e dependências](../docs/EXECUCAO_WINDOWS.md#testes);
 [slots e logs](../outputs/README.md#testes).
 

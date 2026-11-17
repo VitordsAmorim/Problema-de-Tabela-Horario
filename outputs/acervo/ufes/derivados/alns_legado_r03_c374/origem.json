@@ -1,0 +1,12 @@
+{
+  "tipo": "preservacao_alns_legado",
+  "arquivo": "outputs/acervo/ufes/alns_legado_r03_c374.zip",
+  "sha256": "99a905832d79e8761719969dd3066020dadcd904ee67fda367a992e8016ea75a",
+  "bytes": 3103645,
+  "configuracao": "r03_c374",
+  "registros_selecao_740": 60,
+  "registros_lote_1480": 73,
+  "execucoes_completas_no_recorte_tabelado": 68,
+  "finalidade": "Preservação solicitada pelo autor; nenhuma comparação com a configuração nova.",
+  "drive_url": "https://drive.google.com/file/d/1Zl3uVltwGeABCoKnllzbwOSw1r5JawU-/view?usp=drivesdk"
+}

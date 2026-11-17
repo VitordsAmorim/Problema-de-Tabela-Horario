@@ -13,6 +13,19 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Preservar legado e preparar coleta ALNS com a seleção VIX
+
+O autor adia a comparação antiga/nova e solicita preservar parâmetros e resultados
+históricos e preparar a execução da configuração nova em toda a base real UFES na Brisingr.
+`r01_elite004` e H=4.943 ficam congelados pela seleção VIX, com 20 sementes novas nas dez
+reais e 180 s totais por execução. A coleta não retuna parâmetros, não escolhe configurações
+nas reservadas e não declara independência histórica do teste. As iniciais do treino são
+remedidas sem mudar grades; as seis restantes usam o portfólio construtivo canônico com
+seed 42 explícita e custo conjunto. `fo_gulosa_cpp` isolado deixou ALG_20262 incompleta
+na verificação de factibilidade, por isso a preparação usa o portfólio padrão do projeto.
+O legado foi reunido em pacote autossuficiente, mantendo também o recorte tabelado e
+registros incompletos. Nenhuma campanha ALNS de 200 execuções é iniciada na preparação do código.
+
 ## 17/11/2026: Exploração BRKGA de seis horas também na VIX
 
 Após informar a conclusão do ALNS na VIX, o autor solicita executar o BRKGA API no
