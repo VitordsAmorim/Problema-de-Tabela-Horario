@@ -13,6 +13,18 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Artigo com sintonia temporal ALNS e BRKGA API
+
+Por solicitação do autor, o artigo passa a incluir o BRKGA API como método de
+comparação, com dois genes por aula e decodificador Python. A Tabela 3 registra a
+configuração 3 do racing de seis horas, ainda sem reavaliação independente; a Tabela 4
+registra os onze parâmetros temporais e a seleção ALNS `r01_elite004`. O protocolo
+completo é de 20 execuções por instância e método, mantendo os resultados observados
+como preliminares com dez sementes. O nome da máquina de avaliação é omitido na prosa,
+mas hardware, sementes, hashes e distinção entre máquinas permanecem na procedência.
+As curvas e a descrição térmica passam a representar a campanha atual; os dados
+históricos não são reutilizados como resultados atuais nem alterados no acervo.
+
 ## 17/11/2026: Tabela 6 com a campanha temporal concluída
 
 O autor encerra a comparação com instâncias antigas e mantém o legado apenas como

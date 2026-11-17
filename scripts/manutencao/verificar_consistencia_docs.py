@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from dataclasses import dataclass
@@ -32,6 +33,11 @@ except ModuleNotFoundError:           # 3.10
 P_EXPERIMENTO = RAIZ / "config" / "ufes" / "experimento.toml"
 P_ARTIGO = "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex"
 P_CENARIO_VIGENTE = RAIZ / "tuning/irace/scenarios/alns_reativo_740_4inst"
+
+
+def plano_alns_temporal() -> dict:
+    """Configuração congelada usada pela coleta temporal descrita no artigo."""
+    return json.loads((RAIZ / "config/ufes/alns_pos_irace.json").read_text(encoding="utf-8"))
 
 
 def orcamento_racing_vigente() -> int:
@@ -79,10 +85,8 @@ class Verdade:
     max_experiments: int
     exp_por_parametro: int
     nomes_espaco: List[str]
-    # Orcamento da AVALIACAO FINAL, em iteracoes, e o periodo do recalculo da
-    # selecao reativa. Os dois juntos determinam quantas vezes a distribuicao
-    # e atualizada e por quanto tempo ela fica uniforme, numeros que o artigo
-    # declara no paragrafo de limitacoes.
+    # Referência legada por iterações, ainda documentada no guia de reprodução.
+    # O artigo usa o plano temporal, lido separadamente por plano_alns_temporal.
     iters_final: int
     selecao_reativa_b: int
 
@@ -101,7 +105,7 @@ class Verdade:
 
         A primeira atualizacao acontece na iteracao B, entao a distribuicao
         inicial 1/n governa as B primeiras iteracoes de um horizonte de `iters`.
-        Arredondado, porque o artigo declara "cerca de X%".
+        Arredondado para a consulta do perfil legado.
         """
         return round(100 * self.selecao_reativa_b / self.iters_final)
 
@@ -200,24 +204,21 @@ CHECAGENS: List[Checagem] = [
     Checagem("docs/espaco_de_busca.md", r"\*\*Dos \d+ parâmetros do dicionário, (\d+) não têm efeito",
              lambda v: v.n_inertes, "fecho: inertes"),
 
-    Checagem(P_ARTIGO, r"a referência operacional executa (\d+) iterações",
-             lambda v: v.iters_final,
-             "artigo, limitacoes: horizonte da referência operacional"),
-    Checagem(P_ARTIGO,
-             r"a referência operacional executa \d+ iterações, ou\s+(\w+)\s+atualizações",
-             lambda v: v.atualizacoes_final,
-             "artigo, limitacoes: atualizacoes da distribuicao = floor(iters/B)",
-             converter=por_extenso),
-    Checagem(P_ARTIGO,
-             r"durante cerca de\s+\$(\d+)\\%\$ dele na configuração de referência",
-             lambda v: v.pct_uniforme_final,
-             "artigo, limitacoes: fracao do horizonte em regime uniforme = B/iters"),
-    Checagem(P_ARTIGO, r"a primeira atualização ocorre na iteração \$B = (\d+)\$",
-             lambda v: v.selecao_reativa_b,
-             "artigo, limitacoes: periodo B na primeira atualizacao"),
-    Checagem(P_ARTIGO, r"\$\|\\mathcal\{R\}\| = \d+\$ e \$B = (\d+)\$",
-             lambda v: v.selecao_reativa_b,
-             "artigo, limitacoes: periodo B na configuracao avaliada"),
+    Checagem(P_ARTIGO, r"primeira atualização ocorre na iteração \$B=(\d+)\$",
+             lambda v: plano_alns_temporal()["configuracao"]["parametros"]["selecao_reativa_b"],
+             "artigo: período reativo da configuração temporal"),
+    Checagem(P_ARTIGO, r"\$H=(\d+)\$",
+             lambda v: plano_alns_temporal()["horizonte_resfriamento_iteracoes"],
+             "artigo: horizonte térmico calibrado"),
+    Checagem(P_ARTIGO, r"Cada execução dispõe de (\d+) segundos totais",
+             lambda v: plano_alns_temporal()["tempo_total_s"],
+             "artigo: orçamento total por execução"),
+    Checagem(P_ARTIGO, r"protocolo de comparação prevê (\d+) execuções por instância e método",
+             lambda v: len(plano_alns_temporal()["sementes"]),
+             "artigo: repetições planejadas no protocolo completo"),
+    Checagem(P_ARTIGO, r"preliminar, com (\w+) sementes por instância",
+             lambda v: len(plano_alns_temporal()["perfil_5h"]["sementes"]),
+             "artigo: repetições do perfil preliminar", converter=por_extenso),
 
     # ---- Guia consolidado: as repetições dos documentos retirados saíram. --
     Checagem("docs/EXPERIMENTOS.md", r"com (\w+) parâmetros e \d+ iterações",

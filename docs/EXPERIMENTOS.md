@@ -582,6 +582,18 @@ e `gap_C` usa a melhor FO em relação à inicial. As quatro de treino permanece
 não se declara independência histórica das outras seis. Os lotes antigos ficam como
 registro do projeto, sem confronto de desempenho com entradas atuais.
 
+O protocolo do artigo prevê 20 execuções por instância e método; a Tabela 6 permanece
+identificada como preliminar com dez sementes, até existir a coleta completa.
+A Tabela 3 apresenta a configuração 3, primeira elite do racing BRKGA API de seis
+horas (72 avaliações; população calibrada em 20–23), sem reavaliação independente
+concluída. A Tabela 4 apresenta os onze domínios temporais do ALNS e `r01_elite004`,
+selecionada entre cinco elites e a referência em 72 reavaliações de treino.
+O [recorte dos parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json)
+preserva valores e hashes das fontes. O artigo descreve a integração C++/Python,
+temperaturas absolutas, horizonte térmico 4.943 e a curva da coleta atual.
+As sintonias de seis e 24 horas têm esforços distintos; resultados obtidos em máquinas
+diferentes não são reunidos para uma comparação entre métodos.
+
 O pacote local `outputs/acervo/ufes/alns_legado_r03_c374.zip` preserva os parâmetros
 antigos, os 60 registros de `r03_c374` na seleção de 740 iterações, os 73 registros
 disponíveis do lote de 1.480 e o recorte de 68 completas usado no artigo. Inclui registros

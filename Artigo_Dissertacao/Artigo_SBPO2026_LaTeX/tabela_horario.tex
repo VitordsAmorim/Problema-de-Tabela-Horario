@@ -86,18 +86,18 @@
 }
 
 \vspace{8mm}
-% Preencher resultados e conclusão somente com a avaliação reservada e a ablação concluídas.
+% Resultados preliminares; não atribuir conclusões a campanhas ainda pendentes.
 \begin{resumo}
-O Problema de Tabela-Horário Universitária envolve restrições rígidas e penalidades ponderadas
-de qualidade. O benefício da adaptação no \emph{Adaptive Large Neighborhood Search}
-(ALNS) requer avaliação em cada formulação. Este artigo propõe seleção reativa inspirada
-no GRASP reativo: probabilidades recalculadas por segmento pela pontuação média das
-candidatas de cada operador. Utiliza-se o critério de aceitação do
-\emph{Simulated Annealing}. O método é aplicado ao modelo curricular do ITC-2007 e à formulação
-institucional da Universidade Federal do Espírito Santo (UFES), adaptando domínios,
-operadores e avaliação. Após sintonia por irace, testes em [N\_UFES] e [N\_ITC] instâncias
-reservadas produziram [R\_UFES] e [R\_ITC], com [FACTIBILIDADE]. A ablação UFES contra
-seleção uniforme, sob tempo comum, indicou [EFEITO] ([TESTE], $p=$[P]). [CONCLUSÃO].
+Este artigo apresenta um \emph{Adaptive Large Neighborhood Search} (ALNS)
+para tabela-horário universitária, com seleção reativa baseada na qualidade
+média das candidatas e aceitação por \emph{Simulated Annealing}.
+As formulações ITC-2007 e UFES usam domínios, operadores e avaliações próprios.
+Na UFES, o irace selecionou onze parâmetros do ALNS e cinco de um BRKGA
+com brkgaAPI em C++, decodificador Python e dois genes por aula.
+A coleta preliminar produziu 100 grades factíveis em dez instâncias,
+com dez sementes e 180 segundos totais por execução.
+O protocolo completo prevê 20 execuções por instância e método.
+Comparação entre métodos, ablação e avaliação confirmatória permanecem pendentes.
 \end{resumo}
 \medskip
 \begin{palchaves}
@@ -107,17 +107,16 @@ Tabela-horário universitária. Adaptive Large Neighborhood Search. Seleção ad
 \noindent\textbf{Tópicos:} [TÓPICOS EM ORDEM DE PRIORIDADE].
 \medskip
 \begin{abstract}
-University course timetabling involves hard constraints and weighted quality penalties.
-The benefit of adaptiveness in \emph{Adaptive Large Neighborhood Search} (ALNS) requires evaluation
-for each formulation. This paper proposes reactive selection inspired by
-\emph{Reactive GRASP}: probabilities are recalculated per segment from each operator's
-mean candidate scores. Acceptance uses the \emph{Simulated Annealing} criterion.
-The method addresses ITC-2007 curriculum-based timetabling and the institutional
-formulation of the Federal University of Espírito Santo (UFES), adapting domains,
-operators, and evaluation. Following irace tuning, tests on [N\_UFES] and [N\_ITC]
-held-out instances yielded [R\_UFES] and [R\_ITC], with [FEASIBILITY]. Under a common
-time budget, the UFES ablation against uniform selection indicated [EFFECT]
-([TEST], $p=$[P]). [CONCLUSION].
+This paper presents an \emph{Adaptive Large Neighborhood Search} (ALNS)
+for university timetabling, with reactive selection based on mean candidate
+quality and \emph{Simulated Annealing} acceptance. The ITC-2007 and UFES
+formulations use their own domains, operators, and evaluation rules.
+For UFES, irace selected eleven ALNS parameters and five parameters of a
+BRKGA using the C++ brkgaAPI, a Python decoder, and two genes per lesson.
+The preliminary collection produced 100 feasible timetables for ten instances,
+with ten seeds and a total budget of 180 seconds per run.
+The full protocol plans 20 runs per instance and method.
+Method comparison, ablation, and confirmatory evaluation remain pending.
 \end{abstract}
 \medskip
 \begin{keywords}
@@ -546,26 +545,25 @@ explícita é protegida da remoção. Uma aula fixa sem sala explícita pode
 ser retirada para troca de recurso admissível, desde que o período e o
 professor de referência sejam preservados.
 
-No Algoritmo~\ref{alg:alns-ufes-detalhado}, \texttt{r03\_c374} usa
-$\rho_d=0{,}171160$ e piso fixo $k_{\min}=3$ para calcular a meta $k$.
-Os destrutivos que usam escolha por posição têm $\kappa=9{,}645645$.
-Nos reparos correspondentes, a ordem de arrependimento é $k_r=8$, o
-ruído de inserção é $\eta=0{,}000985$ e o de prioridade é $\nu=5$.
-A penalidade de ausência é $\pi=8419{,}777983$.
+No Algoritmo~\ref{alg:alns-ufes-detalhado}, a configuração temporal
+\texttt{r01\_elite004} usa $\rho_d=0{,}201338$ e piso fixo $k_{\min}=3$.
+O expoente de escolha por posição é $\kappa=8{,}781055$ e a amostra do
+operador de pior custo contém até 13 aulas. Nos reparos correspondentes,
+$k_r=3$, $\eta=0{,}039306$ e $\nu=5$; a penalidade de ausência é
+$\pi=5782{,}647534$. Os domínios de sintonia e os valores escolhidos
+constam da Tabela~\ref{tab:calibracao}.
 
 Melhorias da incumbente e da pontuação corrente são aceitas diretamente.
 Nos demais casos, o critério SA usa $\exp(-\Delta/T)$ para $\Delta>0$;
 empates têm probabilidade um e também consomem sorteio.
-O resfriamento é geométrico. No regime sintonizado, $T_0=XF_0/\ln2$, com
-$F_0=\max\{F(s_0),10^{-9}\}$, $T_{\min}=\rho T_0$ e
-$\beta=\rho^{1/I}$, sendo $I$ o horizonte declarado.
-Assim, uma piora $XF_0$ tem probabilidade inicial $0{,}5$ de aceitação.
-Para a configuração UFES \texttt{r03\_c374}, $X=0{,}028856$,
-$\rho=0{,}000586$ e $I=740$, de modo que $\beta\approx0{,}98999339$.
-O piso $T_{\min}=0{,}000586\,T_0$ depende da FO inicial da instância.
-O fator $\beta$ nesta equação designa exclusivamente o resfriamento.
-Reaquecimento, penalidade adaptativa e destruição decrescente permanecem
-inativos no protocolo estudado.
+Na UFES temporal, as temperaturas são absolutas e sintonizadas conjuntamente:
+$T_0=143{,}991013$ e $T_{\min}=0{,}479538$. O resfriamento é geométrico,
+com $\beta=(T_{\min}/T_0)^{1/H}\approx0{,}99884657$ e horizonte térmico
+$H=4943$. A atualização é $T\gets\max\{T_{\min},\beta T\}$ a cada
+iteração. O horizonte define a taxa, enquanto a parada ocorre por tempo;
+atingir $H$ não encerra a busca. O fator $\beta$ designa exclusivamente
+o resfriamento. Reaquecimento, penalidade adaptativa e destruição
+decrescente permanecem inativos.
 
 A Figura~\ref{fig:fluxo} distingue o estado corrente, que pode aceitar
 pioras, da melhor factível preservada. O crédito reativo utiliza a pontuação
@@ -658,18 +656,13 @@ contribuições causais individuais. Para médias positivas,
 $\Pi_i/\Pi_j=(M_j/M_i)^\delta$: maior $\delta$ acentua a preferência pelas
 menores médias, sem comprovar a superioridade de um operador.
 
-Na configuração UFES \texttt{r03\_c374}, os seletores dos 16 destrutivos
-e dos 11 reparos usam $B=85$ e $\delta=0{,}705920$. Em uma execução de
-740 iterações, a primeira atualização ocorre na iteração 85 e a oitava
-na iteração 680. As 60 iterações restantes usam a última distribuição
-calculada. Em uma execução por tempo, o número de atualizações depende
-de quantas iterações a busca completa.
-
-Para comparação, no perfil-base UFES, com $|\mathcal{D}|=16$,
-$|\mathcal{R}| = 11$ e $B = 100$, a primeira atualização ocorre na iteração $B = 100$.
-Nesse perfil, a referência operacional executa 740 iterações, ou sete atualizações.
-A distribuição inicial permanece uniforme durante cerca de $14\%$ dele na configuração de referência,
-com exploração inicial sem reposição.
+Na configuração UFES \texttt{r01\_elite004}, os seletores dos 16 destrutivos
+e dos 11 reparos usam $B=128$ e $\delta=2{,}194334$.
+A primeira atualização ocorre na iteração $B=128$, se alcançada dentro
+do prazo. Com $I$ iterações concluídas, há $\lfloor I/B\rfloor$
+atualizações completas. O tempo de cada segmento varia com a instância
+e os operadores; não se atribui uma fração fixa dos 180 segundos ao
+período anterior à primeira atualização.
 
 Os custos incrementais são conferidos contra a avaliação completa,
 obrigatória antes de publicar uma melhora e na solução final. No ITC, as
@@ -680,13 +673,164 @@ parâmetros, hashes de entradas e iniciais, componentes e eventos da melhor
 FO por tempo. Grades e gráficos são derivados desses registros; novas
 campanhas não copiam o código.
 
+\subsection{BRKGA de comparação: representação e decodificação}
+O método de comparação UFES utiliza a brkgaAPI de \citet{toso:15},
+responsável pela população e evolução em C++, com uma ponte C/Python
+para o decodificador institucional. Utilizam-se uma população, uma
+thread e nenhuma busca local. A API é adaptada para fitness lexicográfica,
+desempate por cromossomo, pelo menos um elite, compatibilidade sintática
+e liberação de memória em inicialização interrompida; os operadores
+evolutivos e o gerador MTRand são preservados. A revisão da biblioteca
+e os patches são registrados com o executável.
+
+Para $n$ aulas, o cromossomo é $x\in[0,1)^{2n}$, com dois blocos de
+genes indexados pela mesma ordem estável de aulas. O primeiro gene de
+cada aula determina sua prioridade; o segundo escolhe uma inserção na
+lista restrita de candidatos (RCL). A representação não codifica
+diretamente horário, sala ou professor: essas decisões são produzidas
+pelo decodificador. Assim, não se exige um codificador inverso de uma
+grade para iniciar a população; as chaves iniciais são geradas pelo motor.
+
+O decodificador Python é determinístico. Prioriza fixações e domínios
+mais restritos, usando a chave de prioridade na ordenação. Para a aula
+escolhida, enumera inserções admissíveis de período, professor e recurso,
+ordena-as pelo custo incremental e critérios estáveis de desempate,
+e retém até $L$ candidatas. Se restam $m\leq L$ candidatas, o segundo
+gene $u$ escolhe a posição $1+\lfloor um\rfloor$. Por exemplo, com
+duas candidatas, $u=0{,}20$ escolhe a primeira e $u=0{,}80$ a segunda.
+Após a inserção, os domínios e custos são atualizados. Não há sorteio
+no decodificador; sem alternativa admissível, a aula fica ausente.
+A referência de fixações fornece os horários e professores obrigatórios,
+mas não é inserida como indivíduo da população.
+
+A avaliação ordena os indivíduos por não factibilidade, outras violações
+rígidas, aulas ausentes e FO, nessa sequência. Só se publica uma solução
+completa aprovada pelo avaliador canônico. A cada geração, os elites
+são preservados, mutantes recebem novas chaves e os demais indivíduos
+são filhos de um pai elite e outro não elite. Cada gene herda o alelo
+elite com probabilidade $\rho_e>0{,}5$. Com a configuração escolhida,
+há 20 indivíduos: seis elites, dois mutantes e 12 filhos por geração.
+O limite de 180 segundos inclui preparação e decodificação; a melhor
+factível validada no prazo é preservada mesmo se a última geração
+for interrompida. Gerações BRKGA e iterações ALNS não são equiparadas.
+
 \section{Experimentos Computacionais}
 \label{sec:experimentos}
 Os experimentos distinguem verificação funcional, sintonia no treino e
 avaliação confirmatória. ITC e UFES são analisados separadamente, pois suas
 FOs representam critérios diferentes. Os registros disponíveis permitem
-relatar a seleção UFES, o piloto ITC e referências externas; a comparação final
+relatar as sintonias UFES, a coleta preliminar ALNS, o piloto ITC e referências externas; a comparação final
 por tempo ainda requer novas campanhas.
+
+\subsection{Sintonia temporal UFES e configurações selecionadas}
+\label{sec:sintonia-temporal}
+O treino utiliza ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241,
+com entradas, pesos e referências de fixações identificados por hash.
+ALNS e BRKGA são sintonizados separadamente com Python 3.11.9,
+R 4.6.1, irace 4.4.3 e paralelismo um. Cada avaliação dispõe de
+180 segundos totais e devolve a melhor FO factível disponível no prazo,
+ou $10^{12}$ quando nenhuma solução factível foi encontrada.
+O ALNS debita a preparação e o custo de construção aplicável; o BRKGA
+debita a preparação e a geração/decodificação de sua própria população.
+
+O BRKGA usa o cenário de seis horas, com cinco parâmetros e teto de
+80 avaliações de racing. Foram realizadas 72 avaliações no racing,
+além de três verificações e 32 execuções de calibração, todas factíveis.
+A calibração restringiu a população ao intervalo inteiro $[20;23]$;
+os demais domínios constam da Tabela~\ref{tab:calibracao-brkga}.
+A configuração 3 foi a primeira elite retornada pelo irace, seguida da 7.
+Ela é a escolha provisória para a próxima coleta, ainda sem reavaliação
+independente concluída. Nos oito pares instância/semente comuns com a
+configuração de referência, venceu sete e perdeu um; esse diagnóstico
+usa o próprio racing e não constitui teste confirmatório de superioridade.
+
+O ALNS usa o cenário de 24 horas e onze parâmetros conjuntos em escala
+linear, com teto de 360 avaliações de racing. O log registra 353 avaliações
+consumidas pelo racing; verificações do target são contabilizadas à parte.
+As cinco elites e a referência foram reavaliadas nas quatro instâncias
+com três sementes novas por instância: 72 execuções adicionais.
+Em cada par instância/semente, ordena-se a FO no prazo, atribuindo postos
+médios a empates e o último posto às inviáveis. A média dos postos
+selecionou \texttt{r01\_elite004}, com 2,583333, seguida de
+\texttt{r01\_elite002}, com 3,208333; a referência obteve 3,541667.
+O identificador da configuração escolhida no racing original é 19.
+Essa seleção usa apenas o treino e não comprova superioridade estatística.
+
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\caption{BRKGA UFES com brkgaAPI e dois genes por aula: domínios efetivos
+do irace de seis horas e configuração 3, primeira elite do racing.}
+\label{tab:calibracao-brkga}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Símbolo & Parâmetro & Domínio & Selecionado \\
+\midrule
+$p$ & Tamanho da população & $[20;23]\cap\mathbb{Z}$ & 20 \\
+$p_e$ & Fração de elite & $[0{,}10;0{,}35]$ & $0{,}3061$ \\
+$p_m$ & Fração de mutantes & $[0{,}05;0{,}30]$ & $0{,}1050$ \\
+$\rho_e$ & Probabilidade de herança elite & $[0{,}55;0{,}90]$ & $0{,}6875$ \\
+$L$ & Tamanho máximo da RCL & $[2;8]\cap\mathbb{Z}$ & 2 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Uma população, uma thread, dois genes por aula e ausência de busca local
+são fixos. A população usa seis elites, dois mutantes e 12 filhos.
+A escolha é restrita ao racing; a reavaliação com novas sementes está pendente.
+\end{minipage}
+\par\bigskip
+\caption{ALNS UFES temporal: onze parâmetros do irace e configuração
+\texttt{r01\_elite004}, selecionada na reavaliação do treino a 180 segundos.}
+\label{tab:calibracao}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Símbolo & Parâmetro & Domínio & Selecionado \\
+\midrule
+$\rho_d$ & Fração de destruição & $[0{,}05;0{,}40]$ & $0{,}201338$ \\
+$w$ & Amostra da remoção por pior custo & $[12;48]\cap\mathbb{Z}$ & 13 \\
+$\kappa$ & Expoente de escolha por posição & $[1;10]$ & $8{,}781055$ \\
+$k_r$ & Ordem do arrependimento & $[2;8]\cap\mathbb{Z}$ & 3 \\
+$\eta$ & Ruído de inserção & $[0;0{,}20]$ & $0{,}039306$ \\
+$\nu$ & Ruído de prioridade & $[0;12]\cap\mathbb{Z}$ & 5 \\
+$B$ & Período de atualização reativa & $[80;140]\cap\mathbb{Z}$ & 128 \\
+$\delta$ & Expoente reativo & $[0{,}5;12]$ & $2{,}194334$ \\
+$T_0$ & Temperatura inicial absoluta & $[10;500]$ & $143{,}991013$ \\
+$T_{\min}$ & Temperatura mínima absoluta & $[0{,}001;5]$ & $0{,}479538$ \\
+$\pi$ & Penalidade interna por aula ausente & $[100;10000]$ & $5782{,}647534$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Todos os reais usam escala linear. O horizonte térmico $H=4943$ foi
+calibrado no treino e permaneceu fixo; não é critério de parada.
+Piso de destruição três, seleção reativa e portfólio completo são fixos.
+Reaquecimento, destruição decrescente e penalidade adaptativa estão desativados.
+A penalidade $\pi$ guia a busca parcial; não integra a FO de uma grade factível.
+\end{minipage}
+\end{table}
+
+Os orçamentos de seis e 24 horas delimitam as respectivas sintonias,
+não o tempo de uma execução do algoritmo. Como o esforço de sintonia
+difere entre os métodos, a comparação futura deverá declarar essa
+assimetria, mesmo com 180 segundos comuns por execução.
+O cenário ALNS usa Friedman, \texttt{firstTest=5}, \texttt{blockSize=1}
+e \texttt{mu=5}; o BRKGA de seis horas usa Friedman,
+\texttt{firstTest=1}, \texttt{blockSize=4}, \texttt{mu=4}
+e duas iterações internas do irace. Ambos mantêm elitismo,
+\texttt{eachTest=1}, confiança de 0,95 e pós-seleção automática desativada.
+Essas iterações do irace não são iterações do ALNS nem gerações do BRKGA.
+
+O protocolo de comparação prevê 20 execuções por instância e método,
+com a mesma máquina, orçamento total de 180 segundos, entradas, pesos e
+fixações. São 200 execuções por método nas dez instâncias UFES.
+As quatro de treino são reportadas separadamente das outras seis;
+a independência histórica destas últimas depende da auditoria de exposição.
+O lote ALNS já concluído é preliminar, com dez sementes por instância,
+e seus números são apresentados com esse tamanho amostral na
+Tabela~\ref{tab:ufes-180s}. Não há ainda resultados dessa campanha
+de 20 execuções nem comparação final ALNS--BRKGA.
+\clearpage
 
 \subsection{ITC-2007 e referências de qualidade}
 As 21 instâncias UD2 são divididas em comp01--comp07 para treino,
@@ -795,361 +939,25 @@ Os limites 64 e 62 de comp03 e comp15 reproduzem as fontes;
 essas instâncias são equivalentes em UD2.}
 \end{table}
 
-\subsection{Registro da sintonia UFES por iterações}
-Esta seção preserva a sintonia histórica por iterações. Seus resultados não são
-comparados aos da campanha temporal com as entradas atuais, apresentada na
-Seção~\ref{sec:ufes-180s}.
-O treino UFES utiliza ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241.
-As iniciais factíveis, construídas com semente 42, permanecem fixas; suas
-FOs são 1685, 400, 565 e 285. A Toy serve apenas à verificação funcional.
-O teste reservado reúne seis instâncias: Alegre em 2026/1 e 2026/2;
-Vitória em 2025/1, 2025/2, 2026/1 e 2026/2. O autor aprovou os bytes e
-declarou que verificações anteriores não influenciaram decisões de sintonia.
-As quatro de Vitória foram reaprovadas depois, na versão só com a turma regular
-do semestre (Seção~\ref{sec:ufes-180s}). A sintonia, a seleção e as curvas
-desta seção usam VIX\_20232 e VIX\_20241 com o LabGrad2 de 20 lugares, versão
-anterior à correção descrita naquela seção.
 
-A campanha preservada usa Python 3.11.9, R 4.6.1, irace 4.4.3 e
-\texttt{PYTHONHASHSEED=0}, com revisão, pesos, entradas e iniciais
-identificados por hash. O cenário \texttt{alns\_reativo\_740\_\allowbreak4inst}
-destina até 10.000 avaliações a cada uma das três rodadas do \textit{irace}.
-Uma avaliação corresponde a uma chamada do ALNS com uma configuração
-candidata, uma instância de treino e uma semente. Cada chamada tem
-orçamento de 740 iterações e teto de segurança de 2.400 segundos.
-As sementes do \textit{irace} e do ALNS são distintas.
-O racing elitista usa Friedman, sem testes automáticos nas instâncias finais,
-com os parâmetros efetivos:
-\begin{quote}
-\small
-\texttt{blockSize=4, firstTest=3, eachTest=1, mu=12,}\\
-\texttt{confidence=0.95, elitist=1, postselection=1.}
-\end{quote}
-O bloco multiplica os intervalos de eliminação; \texttt{firstTest=3}
-não significa três chamadas individuais \citep{irace:manual}.
-A reordenação das elites impede presumir balanceamento por instância em
-toda eliminação. A Tabela~\ref{tab:calibracao} apresenta os dez parâmetros.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Domínios de sintonia UFES e configuração selecionada
-\texttt{r03\_c374}, a 740 iterações.}
-\label{tab:calibracao}
-\begin{tabular}{lllr}
-\toprule
-Símbolo & Parâmetro & Intervalo & Selecionado \\
-\midrule
-$\rho_d$ & Fração de destruição & $[0{,}05;0{,}40]$ & $0{,}171160$ \\
-$X$ & Piora inicial relativa & $[0{,}01;0{,}30]$ & $0{,}028856$ \\
-$\rho$ & Razão $T_{\min}/T_0$ & $[10^{-4};10^{-1}]$ & $0{,}000586$ \\
-$\pi$ & Penalidade de ausência & $[100;10\,000]$ & $8419{,}777983$ \\
-$k_r$ & Ordem de arrependimento & $[2;8]$ & $8$ \\
-$\eta$ & Ruído de inserção & $[0;0{,}20]$ & $0{,}000985$ \\
-$\nu$ & Ruído de prioridade & $[0;12]$ & $5$ \\
-$\delta$ & Expoente reativo & $[0{,}5;12]$ & $0{,}705920$ \\
-$\kappa$ & Expoente da destruição & $[1;10]$ & $9{,}645645$ \\
-$B$ & Período reativo & $[80;140]$ & $85$ \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-$X$, $\rho$, $\pi$ e $\delta$ usam escala logarítmica; os demais parâmetros
-reais, linear. $k_r$, $\nu$ e $B$ são inteiros. O piso de destruição é três.
-O domínio de $B$ permite cinco a nove atualizações que afetam escolhas
-posteriores, mas não garante amostragem suficiente de todos os operadores.
-Ruído próximo de zero em algumas elites motiva comparar zero com valores
-próximos; não justifica fixá-lo. A penalidade $\pi$ afeta candidatas
-parciais, aceitação e crédito reativo. Sua simplificação exige observar
-faltantes e trajetória, mesmo quando a solução final é completa.
-
-Os registros das três rodadas declaram 10.000, 9.988 e 9.996 avaliações,
-totalizando 29.984 chamadas sem avisos de orçamento. O teto irace é um
-máximo, sem obrigação de consumir exatamente 10.000 chamadas. Após as corridas,
-15 elites deduplicadas e a referência foram reavaliadas em
-$16\times4\times15=960$ execuções factíveis. Para cada par instância--semente,
-ordenaram-se as 16 FOs finais crescentemente, atribuindo posto 1 à menor e,
-nos empates, a média das posições ocupadas. Seja $r_{c,i,s}$ o posto da
-configuração $c$ na instância $i$ e semente $s$. Selecionou-se o menor
-\begin{equation}
-\label{eq:selecao-irace-ufes}
-R_c=\frac{1}{4}\sum_{i=1}^{4}\left(\frac{1}{15}\sum_{s=1}^{15}r_{c,i,s}\right).
-\end{equation}
-É a média dos postos médios por instância, com pesos iguais, equivalente
-à média dos 60 postos; não é a média das FOs. O mínimo foi
-$R_{\texttt{r03\_c374}}=7{,}35$, sem empate na escolha final.
-Essa escolha pertence ao treino e ao horizonte de 740 iterações;
-não demonstra superioridade confirmatória \citep{cawley:10}.
-
-% INICIO DO EXEMPLO DIDATICO TEMPORARIO DA SELECAO UFES.
-% Para ocultar todo este bloco, troque apenas o \iftrue abaixo por \iffalse.
-% As contas usam os registros de selecao_irace_10000_bloco01, sem nova execucao.
-\iftrue
-\clearpage
-\subsubsection*{Exemplo numérico da seleção UFES: da FO ao posto médio}
-\noindent\textit{Bloco didático temporário, com resultados reais da reavaliação
-posterior às corridas do irace.}
-
-Uma \emph{configuração} é um conjunto de parâmetros do ALNS; uma
-\emph{instância} é um problema de horários a resolver. As finalistas são
-configurações. Para acompanhar as contas, denotam-se por
-$A=\texttt{r03\_c374}$, $B=\texttt{r02\_c393}$ e
-$C=\texttt{r03\_c429}$ três finalistas. Primeiro são examinadas as instâncias
-ALG\_20232, ALG\_20241 e VIX\_20232; depois acrescenta-se VIX\_20241 para
-reproduzir o cálculo completo da escolha. Nenhum resultado abaixo foi obtido
-por uma nova execução do algoritmo.
-
-\noindent\textbf{Passo 1: transformar a FO de uma execução em um posto.}
-Na semente ALNS 20261001, os resultados das três configurações são:
-\begin{center}
-\small
-\begin{tabular}{lrrrrrr}
-\toprule
-& \multicolumn{2}{c}{$A$} & \multicolumn{2}{c}{$B$}
-& \multicolumn{2}{c}{$C$} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-Instância & FO & Posto & FO & Posto & FO & Posto \\
-\midrule
-ALG\_20232 & 1330 & 10 & 1320 & 6 & 1320 & 6 \\
-ALG\_20241 & 120 & 5 & 120 & 5 & 115 & 1 \\
-VIX\_20232 & 135 & 8,5 & 135 & 8,5 & 135 & 8,5 \\
-\bottomrule
-\end{tabular}
-\end{center}
-São exibidas apenas três configurações, mas cada posto é calculado entre
-\textbf{todas as 16 concorrentes}, na mesma instância e semente. Por isso,
-os postos não ficam limitados a 1, 2 e 3. A FO comparada é a da melhor grade
-factível devolvida por cada execução de 740 iterações.
-
-Em ALG\_20232, as 16 FOs ordenadas produzem os seguintes grupos:
-\begin{center}
-\small
-\begin{tabular}{rrrrl}
-\toprule
-FO & Quantidade & Posições ocupadas & Posto & Finalistas exibidas \\
-\midrule
-1305 & 1 & 1 & 1 & -- \\
-1310 & 1 & 2 & 2 & -- \\
-1315 & 1 & 3 & 3 & -- \\
-1320 & 5 & 4--8 & 6 & $B$ e $C$ \\
-1330 & 3 & 9--11 & 10 & $A$ \\
-1335 & 2 & 12--13 & 12,5 & -- \\
-1340 & 2 & 14--15 & 14,5 & -- \\
-1345 & 1 & 16 & 16 & -- \\
-\bottomrule
-\end{tabular}
-\end{center}
-As cinco configurações com FO 1320 recebem o posto médio das posições 4 a 8;
-as três com FO 1330 recebem o posto médio das posições 9 a 11:
-\[
-r_{B,\mathrm{ALG\_20232},20261001}
-=r_{C,\mathrm{ALG\_20232},20261001}
-=\frac{4+5+6+7+8}{5}=6,
-\]
-\[
-r_{A,\mathrm{ALG\_20232},20261001}=\frac{9+10+11}{3}=10.
-\]
-Em ALG\_20241, $C$ tem a menor FO e recebe posto 1; $A$ e $B$ estão no
-grupo de sete configurações com FO 120, nas posições 2 a 8, cujo posto é 5.
-Em VIX\_20232, as 16 configurações empataram com FO 135 nessa semente:
-\[
-r_{c,\mathrm{VIX\_20232},20261001}
-=\frac{1+2+\cdots+16}{16}=\frac{136}{16}=8{,}5
-\quad\text{para toda configuração }c.
-\]
-Assim, FO 135 não se transforma no número 135 na média final: ela se
-transforma em um posto, aqui 8,5. Empatar com todas as concorrentes também
-não atribui posto 1 a todas elas.
-
-\clearpage
-\noindent\textbf{Passo 2: calcular a média dos 15 postos de cada instância.}
-Repete-se o ranking para cada uma das 15 sementes. Para $A$, os postos
-reais são os seguintes; a primeira linha retoma o passo anterior:
-\begin{center}
-\small
-\begin{tabular}{rrrr}
-\toprule
-Semente ALNS & ALG\_20232 & ALG\_20241 & VIX\_20232 \\
-\midrule
-20261001 & 10 & 5 & 8,5 \\
-20261002 & 1 & 3,5 & 9 \\
-20261003 & 4,5 & 9 & 8 \\
-20261004 & 2 & 11 & 15,5 \\
-20261005 & 7 & 1,5 & 9 \\
-20261006 & 11 & 4 & 8,5 \\
-20261007 & 1 & 10,5 & 8,5 \\
-20261008 & 1,5 & 5 & 8,5 \\
-20261009 & 12 & 4,5 & 1 \\
-20261010 & 9,5 & 7 & 8,5 \\
-20261011 & 1,5 & 5,5 & 8 \\
-20261012 & 2,5 & 13 & 8,5 \\
-20261013 & 4,5 & 5,5 & 8,5 \\
-20261014 & 4 & 3,5 & 7,5 \\
-20261015 & 14 & 3,5 & 8,5 \\
-\midrule
-Soma dos postos & 86 & 92 & 126 \\
-Média dos postos & $86/15$ & $92/15$ & $126/15$ \\
-\bottomrule
-\end{tabular}
-\end{center}
-Por exemplo, a soma da primeira coluna de postos é
-\[
-10+1+4{,}5+2+7+11+1+1{,}5+12+9{,}5+1{,}5+2{,}5+4{,}5+4+14=86.
-\]
-Dividindo cada soma pelo número de sementes, obtêm-se as três médias:
-\[
-\begin{aligned}
-\bar r_{A,\mathrm{ALG\_20232}}&=86/15=5{,}733333\ldots,\\
-\bar r_{A,\mathrm{ALG\_20241}}&=92/15=6{,}133333\ldots,\\
-\bar r_{A,\mathrm{VIX\_20232}}&=126/15=8{,}4.
-\end{aligned}
-\]
-\noindent\textbf{Passo 3: fazer a média entre as três instâncias do exemplo.}
-Se o recorte didático terminasse nessas três instâncias, o resultado de $A$ seria
-\[
-R_A^{(3)}=\frac{1}{3}\left(\frac{86}{15}+\frac{92}{15}+\frac{126}{15}\right)
-=\frac{86+92+126}{45}=\frac{304}{45}=6{,}755555\ldots.
-\]
-O denominador 45 vem de três instâncias com 15 sementes cada. Equivalentemente,
-calcula-se a média das três médias por instância. Não se divide por 16:
-as 16 configurações determinam o posto em cada comparação, enquanto as
-45 observações deste recorte determinam sua média.
-
-\clearpage
-\noindent\textbf{Passo 4: repetir a conta para as outras finalistas.}
-O mesmo procedimento aplicado a $B$ e $C$ fornece as somas abaixo.
-Cada célula das três colunas centrais contém a \emph{soma de 15 postos}:
-\begin{center}
-\small
-\begin{tabular}{lrrrr}
-\toprule
-Configuração & ALG\_20232 & ALG\_20241 & VIX\_20232 & Soma nas três \\
-\midrule
-$A$ (\texttt{r03\_c374}) & 86 & 92 & 126 & 304 \\
-$B$ (\texttt{r02\_c393}) & 99 & 94,5 & 133,5 & 327 \\
-$C$ (\texttt{r03\_c429}) & 76,5 & 115 & 134 & 325,5 \\
-\bottomrule
-\end{tabular}
-\end{center}
-Logo, as médias do recorte de três instâncias são
-\[
-\begin{aligned}
-R_A^{(3)}&=\frac{86+92+126}{45}=6{,}755555\ldots,\\
-R_B^{(3)}&=\frac{99+94{,}5+133{,}5}{45}=7{,}266666\ldots,\\
-R_C^{(3)}&=\frac{76{,}5+115+134}{45}=7{,}233333\ldots.
-\end{aligned}
-\]
-Entre essas três finalistas, o recorte ordena $A$, $C$ e $B$, do menor para o
-maior posto médio. Essa é uma conta ilustrativa parcial; o protocolo real
-inclui a quarta instância e não refaz os postos considerando apenas $A$, $B$ e $C$.
-
-\noindent\textbf{Passo 5: acrescentar a quarta instância e reproduzir a seleção real.}
-Em VIX\_20241, as somas dos 15 postos são 137 para $A$, 121 para $B$ e 129 para $C$.
-Suas médias são, respectivamente, $137/15=9{,}133333\ldots$,
-$121/15=8{,}066666\ldots$ e $129/15=8{,}6$.
-O cálculo completo tem quatro instâncias e 60 observações por configuração:
-\[
-\begin{aligned}
-R_A&=\frac{1}{4}\left(\frac{86}{15}+\frac{92}{15}
-             +\frac{126}{15}+\frac{137}{15}\right)
-     =\frac{441}{60}=\boxed{7{,}35},\\[0.4em]
-R_B&=\frac{1}{4}\left(\frac{99}{15}+\frac{94{,}5}{15}
-             +\frac{133{,}5}{15}+\frac{121}{15}\right)
-     =\frac{448}{60}=7{,}466666\ldots,\\[0.4em]
-R_C&=\frac{1}{4}\left(\frac{76{,}5}{15}+\frac{115}{15}
-             +\frac{134}{15}+\frac{129}{15}\right)
-     =\frac{454{,}5}{60}=7{,}575.
-\end{aligned}
-\]
-Entre essas três finalistas, a ordem completa passa a ser $A$, $B$ e $C$.
-A quarta instância inverte a ordem de $B$ e $C$, mostrando por que não se
-substitui a seleção completa por um recorte conveniente. A configuração
-$A=\texttt{r03\_c374}$ também obteve o menor valor entre \emph{todas as 16}
-configurações do plano, sendo a escolhida com posto médio 7,35.
-
-As divisões acima usam as somas exatas. O arredondamento das médias serve
-apenas à apresentação e não é usado para decidir a vencedora. São três
-níveis distintos: a FO mede uma grade; o posto compara configurações em
-uma mesma instância e semente; a média dos postos agrega essas comparações.
-\clearpage
-\fi
-% FIM DO EXEMPLO DIDATICO TEMPORARIO DA SELECAO UFES.
-
-A Tabela~\ref{tab:ufes-selecao} resume as 60 execuções da configuração
-selecionada, com sementes ALNS 20261001--20261015. Todas completaram 740
-iterações, com soluções factíveis e componentes conferidos integralmente.
-DP é o desvio-padrão amostral. As mesmas observações participaram da seleção;
-a tabela é descritiva e mede a busca condicionada à inicial de construção 42.
-
-\begin{table}[htbp]
-\centering\small
-\caption{FO da configuração \texttt{r03\_c374} no treino UFES:
-15 sementes por instância e 740 iterações.}
-\label{tab:ufes-selecao}
-\begin{tabular}{lrrrrr}
-\toprule
-Instância & Inicial & Média & DP & Melhor & Pior \\
-\midrule
-ALG\_20232 & 1685 & 1321,33 & 10,26 & 1305 & 1335 \\
-ALG\_20241 & 400 & 122,33 & 4,17 & 115 & 130 \\
-VIX\_20232 & 565 & 135,33 & 2,97 & 130 & 145 \\
-VIX\_20241 & 285 & 35,00 & 0,00 & 35 & 35 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-As Figuras~\ref{fig:fo-tempo-ufes} e~\ref{fig:fo-tempo-ufes-detalhe}
-mostram a reavaliação das configurações selecionada \texttt{r03\_c374},
-referência e segunda colocada \texttt{r02\_c393}, com as mesmas 15 sementes
-por instância. Cada curva registra a melhor FO completa e factível, não a
-pontuação penalizada da candidata. A média aritmética é calculada por instante,
-em degraus, até a primeira execução do grupo terminar, mantendo 15 observações.
-As linhas individuais param no tempo registrado; nenhuma curva é prolongada.
-O eixo mede somente busca ALNS, sem preparação, construção ou persistência.
-São comparações descritivas de conjuntos de parâmetros, sem isolar o efeito
-de um parâmetro ou demonstrar superioridade no teste reservado.
-
-\clearpage
-\begin{figure}[p]
-\centering
-\includegraphics[width=0.98\linewidth]{figuras/resultados/fo_tempo_ufes/curvas_media.pdf}
-\caption{Evolução da melhor FO factível no treino UFES, por tempo de busca.
-A linha azul espessa destaca a média da \texttt{r03\_c374}; as outras
-linhas coloridas mostram as médias da referência e da \texttt{r02\_c393}.
-Linhas cinzas: 15 execuções individuais da selecionada.
-Cada média termina na primeira conclusão de seu grupo.}
-\label{fig:fo-tempo-ufes}
-\end{figure}
-
-\begin{figure}[p]
-\centering
-\includegraphics[width=0.98\linewidth]{figuras/resultados/fo_tempo_ufes/curvas_media_detalhe.pdf}
-\caption{Detalhe das mesmas curvas após 10 segundos de busca, com ampliação
-da escala vertical para visualizar ganhos tardios e diferenças entre médias.
-As escalas são próprias de cada instância. Um patamar não comprova ótimo
-nem saturação da busca; os resultados são condicionados ao treino e a 740 iterações.}
-\label{fig:fo-tempo-ufes-detalhe}
-\end{figure}
-\clearpage
-
-
-\subsection{Resultados UFES com dez sementes e orçamento temporal}
+\subsection{Resultados preliminares UFES e estrutura da avaliação}
 \label{sec:ufes-180s}
 A Tabela~\ref{tab:ufes-180s} apresenta as 100 execuções concluídas nas dez
 instâncias UFES atuais, dez sementes por instância, todas com solução factível
 disponível no prazo. O lote usa a configuração \texttt{r01\_elite004}, selecionada
-no treino por irace temporal na VIXNBK235659 e congelada antes desta coleta.
-As execuções ocorreram sequencialmente na Brisingr, com Python 3.11.9,
+no treino por irace temporal e congelada antes desta coleta.
+As execuções ocorreram sequencialmente na máquina de avaliação, com Python 3.11.9,
 \texttt{PYTHONHASHSEED=0} e sementes ALNS 2026113101--2026113110.
 Cada execução dispõe de 180 segundos totais, incluindo preparação e o custo
 de construção creditado. O horizonte térmico de 4.943 iterações permanece
 como parâmetro da configuração; não é limite de iterações nem foi recalibrado
-na Brisingr. A parada é exclusivamente temporal.
+na máquina de avaliação. A parada é exclusivamente temporal.
 
 As iniciais são salvas e mantidas fixas nas dez execuções de cada instância.
 No treino, são as selecionadas entre 100 sementes do construtivo
 \texttt{fo\_gulosa\_cpp}: sementes 1035, 1086, 1010 e 1035, respectivamente,
 para ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241. Seus custos foram
-remedidos na Brisingr sem alterar as grades. Nas outras seis instâncias,
+remedidos na máquina de avaliação sem alterar as grades. Nas outras seis instâncias,
 usa-se a melhor inicial factível do portfólio de quatro construtivos com
 semente 42, debitando o custo conjunto dos quatro métodos do orçamento.
 Esses custos correspondem à construção das iniciais utilizadas; a sintonia
@@ -1236,7 +1044,7 @@ como registro bibliográfico, sem confronto numérico com a campanha atual.
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
-\caption{Resultados nas instâncias UFES atuais: dez sementes por instância,
+\caption{Resultados preliminares nas instâncias UFES atuais: dez sementes por instância,
 100 execuções factíveis do ALNS e orçamento de 180 segundos totais por execução.}
 \label{tab:ufes-180s}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
@@ -1267,7 +1075,8 @@ a publicada quando compatível e, nos demais encontros, a escolhida pelo modelo
 de alocação descrito no texto. ND indica ausência de grade completa no acervo.
 $^{\dagger}$~Instâncias de treino usadas na sintonia. As demais seis são
 descritas sem declaração de independência histórica, cuja auditoria está pendente.
-A Toy-UFES é didática e não integra esta campanha.
+A Toy-UFES é didática e não integra esta campanha. O protocolo completo prevê
+20 execuções por instância e método; esses resultados ainda não estão disponíveis.
 \end{minipage}
 \par\bigskip
 
@@ -1311,39 +1120,39 @@ de 180 segundos; neste lote, nenhuma FO de encerramento difere da FO no prazo.
 A factibilidade, a cobertura de aulas e os componentes foram conferidos
 pelo avaliador completo nas 100 soluções salvas.
 
-A configuração provém do espaço temporal de onze parâmetros. Usa fração
-de destruição 0,201338, $B=128$, $\delta=2{,}194334$, temperaturas absolutas
-$T_0=143{,}991013$ e $T_{\min}=0{,}479538$, com horizonte de 4.943 iterações.
-Os demais valores, as sementes e os hashes constam do recorte rastreável
-da tabela e da configuração congelada no repositório. A aplicação na
-Brisingr não constitui recalibração do horizonte térmico nem permite
-reunir seus tempos aos das avaliações de sintonia na VIXNBK235659.
+A configuração é a da Tabela~\ref{tab:calibracao}, com horizonte
+térmico fixo $H=4943$. Sintonia e coleta preliminar ocorreram em
+equipamentos distintos; seus tempos não são reunidos. Os metadados
+de hardware, software e revisão de cada lote permanecem nos registros.
+A comparação entre métodos exigirá coleta na mesma máquina e protocolo;
+os resultados do racing BRKGA não serão confrontados diretamente com
+esta tabela ALNS.
 
-As 740 iterações representam o horizonte operacional da campanha de seleção
-concluída; não demonstram saturação nem igualam tempo entre aplicações.
-O estudo controlado de sensibilidade a 1.480 iterações permanece no treino,
-com sementes novas e controles pareados: extensão com o cronograma térmico
-original e recálculo do resfriamento para o novo horizonte. Esses resultados
-ainda estão pendentes. Esse estudo histórico é distinto do lote temporal
-da Tabela~\ref{tab:ufes-180s}.
-Não se abre outro bloco de seleção sem uma pergunta concreta de estabilidade.
+As curvas da Figura~\ref{fig:fo-tempo-ufes-atual} descrevem a coleta atual.
+Entre 120 e 180 segundos, a FO média caiu de 1339 para 1325 em
+ALG\_20232, de 132,5 para 125 em ALG\_20241, de 772,5 para 759,5
+em ALG\_20261 e de 1559 para 1547 em ALG\_20262.
+Em VIX\_20232, todas as sementes já haviam atingido FO 135 até 60 segundos.
+Essas observações não alteram o orçamento congelado e não demonstram
+saturação geral da busca.
 
-A configuração temporal aqui aplicada foi selecionada no treino na
-VIXNBK235659. O lote local é descritivo: quatro instâncias participaram da
-sintonia e as seis restantes têm exposições anteriores cuja influência
-sobre decisões ainda precisa ser auditada. Não se declara, portanto,
-avaliação final independente nem se escolhem parâmetros a partir deste lote.
-No ITC, o orçamento e o paralelismo também dependem dessas medições,
-sem herdar três rodadas de 10.000 avaliações da UFES.
-Verificações em brisingr não calibram a máquina de campanha.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figuras/resultados/fo_tempo_ufes_temporal.pdf}
+\caption{Evolução da melhor FO factível nas dez instâncias UFES atuais,
+com dez sementes por instância. Linhas: médias; faixas: mínimo e máximo,
+não intervalos de confiança. O eixo temporal inclui preparação e construção
+creditada; cada melhora passa a valer somente após estar disponível.}
+\label{fig:fo-tempo-ufes-atual}
+\end{figure}
 
-O racing temporal declara Friedman, \texttt{firstTest=5},
-\texttt{blockSize=1}, \texttt{eachTest=1}, \texttt{mu=5},
-\texttt{confidence=0.95}, \texttt{elitist=1} e \texttt{postselection=0}.
-Configurações e protocolos são congelados antes da avaliação reservada;
-alterar algoritmo ou orçamento exige sintonia própria.
+O lote é descritivo: quatro instâncias participaram da sintonia e as seis
+restantes têm exposições anteriores cuja influência sobre decisões ainda
+precisa ser auditada. Não se declara avaliação final independente nem
+se escolhem parâmetros a partir deste lote. O ITC exige sintonia e
+avaliação próprias, sem transferir parâmetros ou esforços de sintonia da UFES.
 
-A ablação UFES compara seleção reativa e uniforme, alterando somente o
+A ablação UFES planejada compara seleção reativa e uniforme, alterando somente o
 mecanismo adaptativo e preservando a exploração inicial, a configuração e
 os demais fatores. Usa as mesmas instâncias, sementes, máquina e tempo
 total, incluindo preparação e construção creditada, com ordem alternada.
@@ -1373,9 +1182,12 @@ da configuração congelada \texttt{r01\_elite004} nas dez instâncias atuais.
 As 100 execuções, com dez sementes por instância e 180 segundos totais,
 produziram soluções factíveis e estatísticas descritivas de qualidade.
 O piloto ITC é exploratório e as referências publicadas não são resultados
-do ALNS desenvolvido. Permanecem necessários os estudos de
-sensibilidade, a auditoria de independência da avaliação reservada e
-a ablação. A contribuição metodológica está na adaptação da seleção por
+do ALNS desenvolvido. O BRKGA de comparação está definido com dois genes
+por aula e configuração 3 da sintonia de seis horas, ainda pendente de
+reavaliação independente. O protocolo prevê 20 execuções por instância e
+método, mantendo os dados atuais identificados como preliminares.
+Permanecem necessárias a comparação em condições comuns, a auditoria
+de independência da avaliação reservada e a ablação. A contribuição metodológica está na adaptação da seleção por
 qualidade média e na preservação da melhor grade factível, sem reivindicar
 superioridade ou generalização ainda não demonstradas.
 
