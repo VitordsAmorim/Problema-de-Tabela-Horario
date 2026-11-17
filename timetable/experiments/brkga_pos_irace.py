@@ -1,4 +1,4 @@
-"""Coleta descritiva da configuração BRKGA congelada nas seis instâncias pendentes."""
+"""Coletas descritivas da configuração BRKGA congelada, com perfis explícitos."""
 
 from __future__ import annotations
 
@@ -20,17 +20,19 @@ from timetable.solver.brkga.compilar_api import conferir_binario
 
 CONFIG = "config/ufes/brkga_pos_irace.json"
 ETAPAS = ("conferir", "preparar", "executar", "completo", "status", "resumir")
+PERFIS = ("180s", "10min", "ALG_20262_40s")
 
 
 def carregar(raiz: Path, perfil: str = "180s") -> dict:
-    if perfil not in {"180s", "10min"}:
-        raise ValueError("Perfil deve ser 180s ou 10min")
+    if perfil not in PERFIS:
+        raise ValueError(f"Perfil deve pertencer a {PERFIS}")
     c = campanha.ler(raiz / CONFIG)
-    if perfil == "10min":
-        c.update(copy.deepcopy(c["perfil_10min"]))
+    if perfil != "180s":
+        c.update(copy.deepcopy(c[f"perfil_{perfil}"]))
     c["perfil_execucao"] = perfil
-    sementes = [2026123201, 2026123202] if perfil == "10min" else [2026123101, 2026123102]
-    tempo = 40 if perfil == "10min" else 180
+    sementes = {"180s": [2026123101, 2026123102], "10min": [2026123201, 2026123202],
+                "ALG_20262_40s": [2026123301, 2026123302]}[perfil]
+    tempo = 180 if perfil == "180s" else 40
     origem = campanha.ler(caminho(raiz, c["origem"]["arquivo"]))["brkga"]
     numero = c["origem"]["configuracao_irace"]
     selecionada = {"id": f"cfg{numero}", "parametros": origem["configuracoes"][str(numero)]}
@@ -38,12 +40,14 @@ def carregar(raiz: Path, perfil: str = "180s") -> dict:
             or origem["elites_irace"][0] != numero or c["configuracao"] != selecionada):
         raise ValueError("Configuração diverge da primeira elite selecionada pelo irace")
     base = modelo("ufes", "brkga")
-    if (c["instancias"] != base["particoes"]["avaliacao_final"]
-            or set(c["entradas"]) != set(c["instancias"])
+    instancias = (["ALG_20262"] if perfil == "ALG_20262_40s"
+                  else base["particoes"]["avaliacao_final"])
+    if (c["instancias"] != instancias
+            or set(c["entradas"]) != set(base["particoes"]["avaliacao_final"])
             or c["sementes"] != sementes
             or c["tempo_total_s"] != tempo or c["parallel"] != 1
             or c["maquina"] != "Brisingr"):
-        raise ValueError(f"Perfil exige seis instâncias, duas sementes, {tempo} s e Brisingr")
+        raise ValueError(f"Perfil exige {instancias}, duas sementes, {tempo} s e Brisingr")
     for n in c["instancias"]:
         e = c["entradas"][n]
         if (e["arquivo"] != base["entradas"][n]["arquivo"]
@@ -71,6 +75,10 @@ def plano_base(raiz: Path, c: dict) -> dict:
              notas=["Descrição de cfg3 congelada; não seleciona parâmetros nas seis instâncias.",
                     "Referências fornecem apenas fixações, sem indivíduos iniciais ou busca local."])
     p["entradas"].update(copy.deepcopy(c["entradas"]))
+    if c["perfil_execucao"] == "ALG_20262_40s":
+        p["coleta_complementar"] = {
+            "campanha_anterior": c["campanha_anterior"], "motivo": c["motivo"],
+        }
     p["fontes_auxiliares_sha256"] = {
         rel: sha256_arquivo(caminho(raiz, rel)) for rel in (CONFIG, c["origem"]["arquivo"])
     }
@@ -104,11 +112,12 @@ def conferir(raiz: Path, c: dict) -> dict:
         m = campanha.conferir(pasta)
         if m["plano"] != p:
             raise ValueError("Campanha existente diverge do plano; não sobrescrever")
+    quantidade = len(c["instancias"]) * len(c["sementes"])
     return {"maquina": c["maquina"], "configuracao": c["configuracao"],
-            "instancias": c["instancias"], "sementes": c["sementes"], "execucoes": 12,
+            "instancias": c["instancias"], "sementes": c["sementes"], "execucoes": quantidade,
             "perfil": c["perfil_execucao"],
             "tempo_total_por_execucao_s": c["tempo_total_s"],
-            "minutos_nominais": 12 * c["tempo_total_s"] / 60,
+            "minutos_nominais": quantidade * c["tempo_total_s"] / 60,
             "saida": str(pasta), "buscas_executadas": 0}
 
 
@@ -126,9 +135,9 @@ def preparar(raiz: Path, c: dict, pasta: Path) -> dict:
     return campanha.preparar(p, pasta)
 
 
-def status(pasta: Path) -> dict:
+def status(pasta: Path, previstas: int = 12) -> dict:
     if not (pasta / "manifesto.json").exists():
-        return {"etapa": "nao_iniciada", "previstas": 12, "concluidas": 0}
+        return {"etapa": "nao_iniciada", "previstas": previstas, "concluidas": 0}
     m = campanha.ler(pasta / "manifesto.json")
     if identidade({k: v for k, v in m.items() if k != "sha256"}) != m["sha256"]:
         raise ValueError("Manifesto alterado")
@@ -151,6 +160,8 @@ def resumir(pasta: Path) -> dict:
               "tempo_total_por_execucao_s": m["plano"]["tempo_total_s"],
               "uso": "Descrição da configuração congelada, sem seleção de parâmetros",
               "independencia_teste": "nao_declarada"}
+    if "coleta_complementar" in m["plano"]:
+        resumo["coleta_complementar"] = m["plano"]["coleta_complementar"]
     campanha.gravar(pasta / "resumo.json", resumo)
     salvar_csv(pasta / "resumo.csv", grupos)
     return resumo
@@ -159,14 +170,15 @@ def resumir(pasta: Path) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=ETAPAS, default="conferir", nargs="?")
-    ap.add_argument("--perfil", choices=["180s", "10min"], default="180s")
+    ap.add_argument("--perfil", choices=PERFIS, default="180s")
     ap.add_argument("--maquina-ociosa", action="store_true")
     args = ap.parse_args()
     raiz = raiz_dados().resolve()
     c = carregar(raiz, args.perfil)
     pasta = pastas(raiz, c)
     if args.etapa in {"status", "resumir"}:
-        resultado = status(pasta) if args.etapa == "status" else resumir(pasta)
+        previstas = len(c["instancias"]) * len(c["sementes"])
+        resultado = status(pasta, previstas) if args.etapa == "status" else resumir(pasta)
         print(json.dumps(resultado, ensure_ascii=False, indent=2))
         return
     print(json.dumps(conferir(raiz, c), ensure_ascii=False, indent=2), flush=True)

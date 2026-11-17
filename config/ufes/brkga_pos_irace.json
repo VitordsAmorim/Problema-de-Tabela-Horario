@@ -9,6 +9,14 @@
     "tempo_total_s": 40,
     "sementes": [2026123201, 2026123202]
   },
+  "perfil_ALG_20262_40s": {
+    "nome": "brkga_api_cfg3_brisingr_alg_20262_adicional_40s",
+    "tempo_total_s": 40,
+    "sementes": [2026123301, 2026123302],
+    "instancias": ["ALG_20262"],
+    "campanha_anterior": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_faltantes_2sementes_40s",
+    "motivo": "Duas execuções adicionais solicitadas após ausência de solução factível; preservar os insucessos anteriores na análise."
+  },
   "sementes": [
     2026123101,
     2026123102

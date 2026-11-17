@@ -15,6 +15,11 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 17/11/2026: Coleta BRKGA das seis instâncias pendentes
 
+Após os dois insucessos de ALG_20262 a 40 s, o autor solicita duas execuções
+adicionais somente nessa instância, sem alterar `cfg3` ou o orçamento. O perfil
+`ALG_20262_40s` usa sementes novas e coleção separada, com a motivação registrada
+no manifesto e no resumo para preservar a procedência e os insucessos anteriores.
+
 A coleta curta concluída fornece dez grades factíveis em cinco instâncias; as duas
 execuções de ALG_20262 terminam sem incumbente factível. A Tabela 7 recebe melhor FO,
 média, DP amostral e gap contra a referência construtiva, com coluna explícita de

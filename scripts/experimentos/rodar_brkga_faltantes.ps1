@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("180s", "10min")][string]$Perfil = "180s",
+    [ValidateSet("180s", "10min", "ALG_20262_40s")][string]$Perfil = "180s",
     [ValidateSet("Conferir", "Preparar", "Executar", "Completo", "Status", "Resumir")]
     [string]$Etapa = "Conferir",
     [switch]$MaquinaOciosa

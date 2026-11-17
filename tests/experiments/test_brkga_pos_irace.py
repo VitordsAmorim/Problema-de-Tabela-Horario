@@ -45,6 +45,43 @@ def test_perfil_10min_separa_pasta_e_sementes_sem_mudar_configuracao():
         fluxo.conferir_plano_congelado(p, RAIZ)
 
 
+def test_alg_20262_adicional_tem_so_duas_tarefas_e_sementes_novas(tmp_path):
+    c = fluxo.carregar(RAIZ, "ALG_20262_40s")
+    p = fluxo.plano_base(RAIZ, c)
+    protocolo.validar_plano(p, RAIZ, preservado=False, conferir_iniciais=False)
+    tarefas = protocolo.tarefas(p)
+    assert len(tarefas) == 2
+    assert {t["instancia"] for t in tarefas} == {"ALG_20262"}
+    assert {t["seed"] for t in tarefas} == {2026123301, 2026123302}
+    assert p["tempo_total_s"] == 40
+    assert len(tarefas) * p["tempo_total_s"] == 80
+    for perfil in ("180s", "10min"):
+        anterior = fluxo.carregar(RAIZ, perfil)
+        assert not set(c["sementes"]) & set(anterior["sementes"])
+        assert fluxo.pastas(RAIZ, c) != fluxo.pastas(RAIZ, anterior)
+        assert c["configuracao"] == anterior["configuracao"]
+        assert c["entradas"]["ALG_20262"] == anterior["entradas"]["ALG_20262"]
+    assert p["coleta_complementar"]["campanha_anterior"].endswith("2sementes_40s")
+    assert fluxo.status(tmp_path, len(tarefas))["previstas"] == 2
+    p["instancias"].append("ALG_20261")
+    with pytest.raises(ValueError, match="congelado"):
+        fluxo.conferir_plano_congelado(p, RAIZ)
+
+
+def test_resumo_adicional_preserva_insucessos_e_identifica_origem(tmp_path, monkeypatch):
+    p = fluxo.plano_base(RAIZ, fluxo.carregar(RAIZ, "ALG_20262_40s"))
+    linhas = [{"tarefa": t, "observacao": {"factivel": False, "fo": None}}
+              for t in protocolo.tarefas(p)]
+    monkeypatch.setattr(campanha, "resultados", lambda *a: (
+        {"plano": p, "sha256": "adicional"}, linhas))
+    r = fluxo.resumir(tmp_path)
+    assert len(r["grupos"]) == 1
+    assert r["grupos"][0]["execucoes"] == 2
+    assert r["grupos"][0]["factiveis"] == 0
+    assert r["grupos"][0]["media"] is None
+    assert r["coleta_complementar"] == p["coleta_complementar"]
+
+
 @pytest.mark.parametrize("campo,valor", [
     ("tempo_total_s", 120), ("parallel", 2), ("sementes", [1, 2]),
     ("motor_brkga", "python"), ("genes_por_aula", 1),

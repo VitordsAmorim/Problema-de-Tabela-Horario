@@ -1192,6 +1192,21 @@ o orçamento. Esses resultados não devem ser apresentados como execuções de 1
 Acrescentar `-Perfil 10min` também em `Conferir`, `Status`, `Executar` e `Resumir`
 para consultar ou retomar essa coleção. O perfil padrão continua sendo `180s`.
 
+Para executar somente ALG_20262 com duas sementes adicionais a 40 s, mantendo
+`cfg3`, API C++ e dois genes:
+
+```powershell
+.\scripts\experimentos\rodar_brkga_faltantes.ps1 -Perfil ALG_20262_40s -Etapa Completo -MaquinaOciosa
+```
+
+São duas execuções sequenciais (80 s nominais, além de conferência e consolidação),
+com sementes `2026123301` e `2026123302`, na coleção separada
+`brkga_api_cfg3_brisingr_alg_20262_adicional_40s`. Esse perfil registra no manifesto
+e no resumo que o pedido ocorreu após as duas tentativas anteriores sem solução
+factível. A análise deve preservar esses insucessos e distinguir a coleta adicional;
+não substituir retrospectivamente as sementes anteriores nem repetir até sucesso
+como se fosse uma amostra fixada de antemão. A factibilidade em 40 s não é garantida.
+
 `Conferir` valida revisão commitada, máquina, entradas, pesos, referências,
 compilação e sementes sem iniciar buscas. `Completo` prepara, executa e consolida.
 `Status` consulta o progresso; `Resumir` regenera JSON/CSV após todas as tarefas.
