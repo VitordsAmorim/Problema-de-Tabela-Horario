@@ -1177,6 +1177,21 @@ Na raiz do checkout preparado, com `.venv` Python 3.11.9 e a DLL já compilada:
 .\scripts\experimentos\rodar_brkga_faltantes.ps1 -Etapa Completo -MaquinaOciosa
 ```
 
+Para uma janela de aproximadamente dez minutos, usar o perfil `10min`:
+
+```powershell
+.\scripts\experimentos\rodar_brkga_faltantes.ps1 -Perfil 10min -Etapa Completo -MaquinaOciosa
+```
+
+Esse perfil mantém as seis instâncias, duas sementes e `cfg3`, mas limita cada
+execução a **40 s totais**: oito minutos nominais e cerca de dois minutos de margem
+para conferência, processos e consolidação; a duração de parede não é garantida.
+Usa sementes `2026123201` e `2026123202` e a coleção separada
+`brkga_api_cfg3_brisingr_faltantes_2sementes_40s`. O resumo registra explicitamente
+o orçamento. Esses resultados não devem ser apresentados como execuções de 180 s.
+Acrescentar `-Perfil 10min` também em `Conferir`, `Status`, `Executar` e `Resumir`
+para consultar ou retomar essa coleção. O perfil padrão continua sendo `180s`.
+
 `Conferir` valida revisão commitada, máquina, entradas, pesos, referências,
 compilação e sementes sem iniciar buscas. `Completo` prepara, executa e consolida.
 `Status` consulta o progresso; `Resumir` regenera JSON/CSV após todas as tarefas.

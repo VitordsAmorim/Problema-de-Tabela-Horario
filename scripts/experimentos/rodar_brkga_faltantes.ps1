@@ -1,4 +1,5 @@
 param(
+    [ValidateSet("180s", "10min")][string]$Perfil = "180s",
     [ValidateSet("Conferir", "Preparar", "Executar", "Completo", "Status", "Resumir")]
     [string]$Etapa = "Conferir",
     [switch]$MaquinaOciosa
@@ -30,7 +31,7 @@ try {
     $env:MKL_NUM_THREADS = "1"
     $env:NUMEXPR_NUM_THREADS = "1"
     $argumentosBrkgaPos = @("-B", "-m", "timetable.experiments.brkga_pos_irace",
-                           $Etapa.ToLowerInvariant())
+                           $Etapa.ToLowerInvariant(), "--perfil", $Perfil)
     if ($MaquinaOciosa) { $argumentosBrkgaPos += "--maquina-ociosa" }
     & $pythonBrkgaPos @argumentosBrkgaPos
     if ($LASTEXITCODE -ne 0) { throw "Etapa $Etapa falhou; evidências preservadas." }

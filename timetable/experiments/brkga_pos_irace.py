@@ -22,8 +22,15 @@ CONFIG = "config/ufes/brkga_pos_irace.json"
 ETAPAS = ("conferir", "preparar", "executar", "completo", "status", "resumir")
 
 
-def carregar(raiz: Path) -> dict:
+def carregar(raiz: Path, perfil: str = "180s") -> dict:
+    if perfil not in {"180s", "10min"}:
+        raise ValueError("Perfil deve ser 180s ou 10min")
     c = campanha.ler(raiz / CONFIG)
+    if perfil == "10min":
+        c.update(copy.deepcopy(c["perfil_10min"]))
+    c["perfil_execucao"] = perfil
+    sementes = [2026123201, 2026123202] if perfil == "10min" else [2026123101, 2026123102]
+    tempo = 40 if perfil == "10min" else 180
     origem = campanha.ler(caminho(raiz, c["origem"]["arquivo"]))["brkga"]
     numero = c["origem"]["configuracao_irace"]
     selecionada = {"id": f"cfg{numero}", "parametros": origem["configuracoes"][str(numero)]}
@@ -33,10 +40,10 @@ def carregar(raiz: Path) -> dict:
     base = modelo("ufes", "brkga")
     if (c["instancias"] != base["particoes"]["avaliacao_final"]
             or set(c["entradas"]) != set(c["instancias"])
-            or c["sementes"] != [2026123101, 2026123102]
-            or c["tempo_total_s"] != 180 or c["parallel"] != 1
+            or c["sementes"] != sementes
+            or c["tempo_total_s"] != tempo or c["parallel"] != 1
             or c["maquina"] != "Brisingr"):
-        raise ValueError("Perfil exige seis instâncias, duas sementes, 180 s e Brisingr")
+        raise ValueError(f"Perfil exige seis instâncias, duas sementes, {tempo} s e Brisingr")
     for n in c["instancias"]:
         e = c["entradas"][n]
         if (e["arquivo"] != base["entradas"][n]["arquivo"]
@@ -53,7 +60,8 @@ def pastas(raiz: Path, c: dict) -> Path:
 
 def plano_base(raiz: Path, c: dict) -> dict:
     p = modelo("ufes", "brkga")
-    p.update(nome=c["nome"], etapa="execucao_congelada", parallel=1, tempo_total_s=180,
+    p.update(nome=c["nome"], etapa="execucao_congelada", parallel=1,
+             tempo_total_s=c["tempo_total_s"], perfil_execucao=c["perfil_execucao"],
              instancias=c["instancias"], sementes=c["sementes"],
              configuracoes=[copy.deepcopy(c["configuracao"])],
              motor_brkga="api_cpp", genes_por_aula=2, espaco_parametros="brkga_api_ufes",
@@ -70,7 +78,7 @@ def plano_base(raiz: Path, c: dict) -> dict:
 
 
 def conferir_plano_congelado(p: dict, raiz: Path) -> None:
-    esperado = plano_base(raiz, carregar(raiz))
+    esperado = plano_base(raiz, carregar(raiz, p.get("perfil_execucao", "180s")))
     # A compilação local é conferida separadamente pelo executor canônico.
     if {k: v for k, v in p.items() if k != "compilacao_api"} != esperado:
         raise ValueError("Plano diverge do BRKGA congelado")
@@ -98,7 +106,9 @@ def conferir(raiz: Path, c: dict) -> dict:
             raise ValueError("Campanha existente diverge do plano; não sobrescrever")
     return {"maquina": c["maquina"], "configuracao": c["configuracao"],
             "instancias": c["instancias"], "sementes": c["sementes"], "execucoes": 12,
-            "tempo_total_por_execucao_s": 180, "minutos_nominais": 36,
+            "perfil": c["perfil_execucao"],
+            "tempo_total_por_execucao_s": c["tempo_total_s"],
+            "minutos_nominais": 12 * c["tempo_total_s"] / 60,
             "saida": str(pasta), "buscas_executadas": 0}
 
 
@@ -137,6 +147,8 @@ def resumir(pasta: Path) -> dict:
         grupos.append({"instancia": n, "execucoes": len(rs), "factiveis": len(validos),
                        **estatisticas(validos)})
     resumo = {"manifesto_sha256": m["sha256"], "grupos": grupos,
+              "perfil": m["plano"]["perfil_execucao"],
+              "tempo_total_por_execucao_s": m["plano"]["tempo_total_s"],
               "uso": "Descrição da configuração congelada, sem seleção de parâmetros",
               "independencia_teste": "nao_declarada"}
     campanha.gravar(pasta / "resumo.json", resumo)
@@ -147,10 +159,11 @@ def resumir(pasta: Path) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=ETAPAS, default="conferir", nargs="?")
+    ap.add_argument("--perfil", choices=["180s", "10min"], default="180s")
     ap.add_argument("--maquina-ociosa", action="store_true")
     args = ap.parse_args()
     raiz = raiz_dados().resolve()
-    c = carregar(raiz)
+    c = carregar(raiz, args.perfil)
     pasta = pastas(raiz, c)
     if args.etapa in {"status", "resumir"}:
         resultado = status(pasta) if args.etapa == "status" else resumir(pasta)

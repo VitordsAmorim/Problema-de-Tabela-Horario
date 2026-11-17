@@ -12,8 +12,9 @@ from timetable.experiments.comparacao import campanha, protocolo
 pytestmark = pytest.mark.rapido
 
 
-def test_matriz_congelada_preserva_particoes_e_primeira_elite():
-    c = fluxo.carregar(RAIZ)
+@pytest.mark.parametrize("perfil,tempo", [("180s", 180), ("10min", 40)])
+def test_matriz_congelada_preserva_particoes_e_primeira_elite(perfil, tempo):
+    c = fluxo.carregar(RAIZ, perfil)
     p = fluxo.plano_base(RAIZ, c)
     protocolo.validar_plano(p, RAIZ, preservado=False, conferir_iniciais=False)
     tarefas = protocolo.tarefas(p)
@@ -22,12 +23,26 @@ def test_matriz_congelada_preserva_particoes_e_primeira_elite():
     assert not set(p["instancias"]) & set(p["particoes"]["treino"])
     assert len(p["particoes"]["treino"]) == 4
     assert p["configuracoes"][0]["id"] == "cfg3"
-    assert p["tempo_total_s"] == 180 and p["parallel"] == 1
+    assert p["tempo_total_s"] == tempo and p["parallel"] == 1
     assert p["motor_brkga"] == "api_cpp" and p["genes_por_aula"] == 2
     for n in p["instancias"]:
         assert {t["seed"] for t in tarefas if t["instancia"] == n} == set(c["sementes"])
         assert "medicao_construcao" not in p["entradas"][n]
     assert p["independencia_teste"] == "nao_declarada"
+
+
+def test_perfil_10min_separa_pasta_e_sementes_sem_mudar_configuracao():
+    original = fluxo.carregar(RAIZ)
+    curto = fluxo.carregar(RAIZ, "10min")
+    assert fluxo.pastas(RAIZ, original) != fluxo.pastas(RAIZ, curto)
+    assert not set(original["sementes"]) & set(curto["sementes"])
+    for campo in ("configuracao", "entradas", "instancias", "origem", "parallel"):
+        assert original[campo] == curto[campo]
+    p = fluxo.plano_base(RAIZ, curto)
+    assert len(protocolo.tarefas(p)) * p["tempo_total_s"] == 480
+    p["perfil_execucao"] = "180s"
+    with pytest.raises(ValueError, match="congelado"):
+        fluxo.conferir_plano_congelado(p, RAIZ)
 
 
 @pytest.mark.parametrize("campo,valor", [
@@ -110,8 +125,9 @@ def test_conflito_ou_erro_na_auditoria_impede_preparacao(tmp_path, monkeypatch, 
     assert not (tmp_path / "manifesto.json").exists()
 
 
-def test_resumo_usa_apenas_factiveis_sem_escolher_configuracao(tmp_path, monkeypatch):
-    p = fluxo.plano_base(RAIZ, fluxo.carregar(RAIZ))
+@pytest.mark.parametrize("perfil,tempo", [("180s", 180), ("10min", 40)])
+def test_resumo_usa_apenas_factiveis_sem_escolher_configuracao(tmp_path, monkeypatch, perfil, tempo):
+    p = fluxo.plano_base(RAIZ, fluxo.carregar(RAIZ, perfil))
     linhas = [{"tarefa": t, "observacao": {"factivel": True, "fo": 100}}
               for t in protocolo.tarefas(p)]
     linhas[0]["observacao"] = {"factivel": False, "fo": 0}
@@ -119,6 +135,7 @@ def test_resumo_usa_apenas_factiveis_sem_escolher_configuracao(tmp_path, monkeyp
         {"plano": copy.deepcopy(p), "sha256": "original"}, linhas))
     r = fluxo.resumir(tmp_path)
     assert len(r["grupos"]) == 6
+    assert r["perfil"] == perfil and r["tempo_total_por_execucao_s"] == tempo
     assert r["grupos"][0]["execucoes"] == 2 and r["grupos"][0]["factiveis"] == 1
     assert r["grupos"][0]["n"] == 1
     assert "ranking" not in r and r["independencia_teste"] == "nao_declarada"

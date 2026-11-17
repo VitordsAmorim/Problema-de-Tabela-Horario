@@ -15,6 +15,11 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 17/11/2026: Coleta BRKGA das seis instâncias pendentes
 
+Para atender à janela de dez minutos solicitada pelo autor, o perfil `10min`
+mantém 12 tarefas e `cfg3`, com 40 s por tarefa (oito minutos nominais), sementes
+próprias e coleção separada. Manifesto e resumo identificam o orçamento reduzido;
+esses resultados não equivalem ao perfil de 180 s, que permanece disponível.
+
 O autor solicita duas sementes nas seis instâncias ainda sem resultados na Tabela 7.
 O perfil congela a primeira elite `cfg3` do irace API, dois genes por aula e 180 s
 totais, na Brisingr, com 12 tarefas sequenciais. As referências de fixações já

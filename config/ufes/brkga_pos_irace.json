@@ -4,6 +4,11 @@
   "maquina": "Brisingr",
   "tempo_total_s": 180,
   "parallel": 1,
+  "perfil_10min": {
+    "nome": "brkga_api_cfg3_brisingr_faltantes_2sementes_40s",
+    "tempo_total_s": 40,
+    "sementes": [2026123201, 2026123202]
+  },
   "sementes": [
     2026123101,
     2026123102
