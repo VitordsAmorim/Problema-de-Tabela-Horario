@@ -141,7 +141,7 @@ do ALNS conserva essas grades, mantendo as mesmas fixações para ambos os algor
 
 | Perfil | Rodadas independentes | Orçamento por rodada | Total solicitado | Tempo nominal do racing |
 |---|---|---|---|---|
-| `6h` (exploração na Brisingr) | 1 | 80 avaliações | 80 | 4 h |
+| `6h` (exploração) | 1 | 80 avaliações | 80 | 4 h |
 | `24h` | 1 | 400 avaliações | 400 | 20 h |
 | `semana` | 3 | 1.000 avaliações | 3.000 | 150 h |
 
@@ -154,7 +154,7 @@ A seleção posterior é separada. Não executar perfis simultaneamente na mesma
 não concorrer com a campanha ALNS na mesma máquina. A trava compartilhada impede concorrência entre estes
 perfis; `-MaquinaOciosa` declara que as demais cargas intensivas já foram encerradas.
 
-**Exploração de aproximadamente 6 horas na Brisingr.** O perfil `6h` reserva 32 avaliações
+**Exploração de aproximadamente 6 horas na Brisingr ou VIX.** O perfil `6h` reserva 32 avaliações
 para calibração (1h36), três para verificar o target (9 min) e solicita 80 ao irace (4 h):
 **5h45 nominais**, com 15 minutos de margem em relação às 6 horas. A duração não tem corte
 rígido e pode ultrapassar essa margem por conclusão de blocos, processos e persistência.
@@ -169,6 +169,8 @@ O escopo reduzido produz candidatas exploratórias, sem selecionar uma configura
 A calibração de `6h` tem sementes próprias e fica em
 `outputs/ufes/brkga/campanhas/calibracao_irace_brkga_api_180s_6h_brisingr/`;
 o racing fica em `outputs/ufes/brkga/irace/irace_brkga_api_180s_6h_brisingr/`.
+Na VIX, os caminhos são `outputs/ufes/brkga/campanhas/calibracao_irace_brkga_api_180s_6h/`
+e `outputs/ufes/brkga/irace/irace_brkga_api_180s_6h/`, com sementes próprias.
 Os perfis de 24 h e semana mantêm seus controles, sementes e diretórios próprios.
 Não reutilizar a calibração exploratória para mudar uma campanha já preparada.
 
@@ -180,6 +182,10 @@ Não reutilizar a calibração exploratória para mudar uma campanha já prepara
 # Após concluir, lista candidatas e referência sem novas buscas:
 .\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 6h -Etapa Resumir
 ```
+
+Na VIX, substituir `-Maquina Brisingr` por `-Maquina VIX`. Antes de atualizar uma revisão
+após o ALNS, preservar a pasta completa conforme o
+[roteiro de transferência](EXECUCAO_WINDOWS.md#transferir-a-campanha-alns-da-vix).
 
 Antes do racing, a calibração mede quatro configurações (população/RCL: 20/2, 30/3, 60/8,
 100/8), nas quatro instâncias, com duas sementes: 32 avaliações, 1h36 nominais. Os registros
@@ -255,7 +261,7 @@ R pode ser indicado por `-Rscript 'C:/Program Files/R/R-4.6.1/bin/Rscript.exe'`.
 .\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Selecionar -MaquinaOciosa
 ```
 
-Trocar `24h` por `semana` ou, na Brisingr, `6h`, seleciona a outra campanha. `Selecionar` custa 60 avaliações por
+Trocar `24h` por `semana` ou `6h` seleciona a outra campanha. `Selecionar` custa 60 avaliações por
 candidata (3 h nominais) e não executa as seis instâncias reservadas. Se a semanal for a
 sintonia definitiva, pode-se selecionar apenas suas elites. Seleção da configuração e
 conclusão estatística sobre métodos são etapas diferentes; empate não vira vencedor forçado.

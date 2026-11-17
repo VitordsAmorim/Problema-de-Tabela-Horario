@@ -99,7 +99,8 @@
     "6h": {
       "nome": "irace_brkga_api_180s_6h",
       "maquinas": [
-        "Brisingr"
+        "Brisingr",
+        "VIXNBK235659"
       ],
       "finalidade": "exploracao",
       "max_experiments": 80,

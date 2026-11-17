@@ -224,9 +224,10 @@ def test_execucao_exige_check_da_mesma_campanha(monkeypatch, tmp_path):
         fluxo.executar(tmp_path, "Rscript")
 
 
-def test_perfil_6h_orcamento_calibracao_propria_e_treino(monkeypatch):
-    config, perfil = fluxo.carregar(RAIZ, "6h", "Brisingr")
-    normal, _ = fluxo.carregar(RAIZ, "24h", "Brisingr")
+@pytest.mark.parametrize("maquina", ["Brisingr", "VIX"])
+def test_perfil_6h_orcamento_calibracao_propria_e_treino(monkeypatch, maquina):
+    config, perfil = fluxo.carregar(RAIZ, "6h", maquina)
+    normal, _ = fluxo.carregar(RAIZ, "24h", maquina)
     assert perfil["max_experiments"] == 80 and len(perfil["seeds_irace"]) == 1
     assert perfil["finalidade"] == "exploracao"
     assert config["racing"] == {**normal["racing"], "nbIterations": 2, "minNbSurvival": 2}
@@ -245,8 +246,12 @@ def test_perfil_6h_orcamento_calibracao_propria_e_treino(monkeypatch):
     assert resultado["avaliacoes_calibracao"] == 32
     assert resultado["horas_nominais_com_preparacao"] == 5.75
     assert resultado["horas_planejadas"] == 6
-    with pytest.raises(ValueError, match="somente"):
-        fluxo.carregar(RAIZ, "6h", "VIX")
+    outra = "VIX" if maquina == "Brisingr" else "Brisingr"
+    config_outra, perfil_outra = fluxo.carregar(RAIZ, "6h", outra)
+    assert not set(config["sementes_calibracao"]) & set(config_outra["sementes_calibracao"])
+    assert not set(perfil["seeds_irace"]) & set(perfil_outra["seeds_irace"])
+    assert set(fluxo.pastas(RAIZ, config, perfil)).isdisjoint(
+        fluxo.pastas(RAIZ, config_outra, perfil_outra))
 
 
 @pytest.mark.parametrize("controles", [

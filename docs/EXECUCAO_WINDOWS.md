@@ -145,6 +145,40 @@ esse modo não é o padrão da CLI. A sintonia conserva seu protocolo próprio.
 Ctrl+C preserva a incumbente como interrompida e retorna 130, não orçamento completo.
 [ITC](ITC2007.md); [BRKGA/MILP](BRKGA_E_CPLEX.md); [matrizes](EXPERIMENTOS.md).
 
+## Transferir a campanha ALNS da VIX
+
+Após o terminal do fluxo `irace_ufes_vix_24h.ps1` encerrar, e antes de atualizar o código,
+compactar a pasta completa. Ela inclui preparação, remedição das iniciais, coleções SQLite,
+logs, Rdata, sintonia e seleção. Não exportar apenas os resumos ou ponteiros de registros.
+Executar na raiz do repositório que recebeu a campanha:
+
+```powershell
+$pastaAlns = "outputs/ufes/alns/irace/alns_ufes_11_vix_24h"
+if (!(Test-Path -LiteralPath $pastaAlns -PathType Container)) {
+    throw "Pasta da campanha não encontrada; confira o checkout usado na execução."
+}
+$zipAlns = Join-Path (Get-Location) ("alns_vix_" + (Get-Date -Format "yyyyMMdd_HHmmss") + ".zip")
+.\.venv\Scripts\python.exe -m zipfile -c $zipAlns $pastaAlns
+if ($LASTEXITCODE -ne 0) { throw "Falha ao criar o ZIP; não atualizar ainda." }
+.\.venv\Scripts\python.exe -m zipfile -t $zipAlns
+Get-Item -LiteralPath $zipAlns | Select-Object FullName, @{Name="MB";Expression={[math]::Round($_.Length / 1MB, 2)}}
+Get-FileHash -LiteralPath $zipAlns -Algorithm SHA256
+Test-Path -LiteralPath "$pastaAlns/concluido.json"
+```
+
+O ZIP contém a pasta `alns_ufes_11_vix_24h` inteira, sem `.venv` ou binários. A checagem
+do ZIP verifica sua integridade; `concluido.json` indica que o fluxo chegou ao fim, não
+substitui a auditoria científica dos registros. Se retornar `False`, preservar o pacote
+mesmo assim e examinar o log antes de considerar a campanha concluída.
+O tamanho depende dos registros: usar e-mail se couber no limite do provedor, ou pendrive.
+Comparar o SHA-256 na máquina de destino e conservar os originais na VIX até validar a
+importação. Git não transporta esses resultados. Não executar a campanha durante a cópia.
+
+Depois de preservar o ZIP, atualizar o repositório somente com a campanha encerrada.
+Para o próximo BRKGA, usar os comandos do
+[perfil exploratório de seis horas](BRKGA_E_CPLEX.md#sintonia-da-api-24-horas-e-uma-semana)
+com `-Maquina VIX`; sua calibração será medida nessa máquina.
+
 ## Conferir a Toy
 
 Controles explícitos da parametrização térmica legada, a 740 iterações,

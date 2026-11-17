@@ -13,6 +13,14 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Exploração BRKGA de seis horas também na VIX
+
+Após informar a conclusão do ALNS na VIX, o autor solicita executar o BRKGA API no
+perfil exploratório de seis horas nessa máquina. O mesmo orçamento de 80 avaliações
+é habilitado na VIX, com calibração, sementes e resultados separados da Brisingr.
+O roteiro preserva a pasta integral do ALNS em ZIP antes de atualizar o repositório;
+transferir dados não significa validar a conclusão ou selecionar uma configuração.
+
 ## 16/11/2026: Exploração BRKGA de aproximadamente seis horas na Brisingr
 
 O autor solicitou preparar uma sintonia exploratória local para executar pelo terminal.

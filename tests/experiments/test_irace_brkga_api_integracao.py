@@ -88,7 +88,7 @@ def test_racing_perfis_com_r_real_e_custo_sintetico(tmp_path, perfil, custo):
     rscript = shutil.which("Rscript")
     if not rscript:
         pytest.skip("Exige Rscript e irace 4.4.3")
-    config, perfil_config = carregar(RAIZ, perfil, "Brisingr")
+    config, perfil_config = carregar(RAIZ, perfil, "VIX" if perfil == "6h" else "Brisingr")
     rodada = tmp_path / "rodada"
     rodada.mkdir()
     shutil.copyfile(RAIZ / "tuning/irace/comparacao/brkga_api_ufes_parameters.txt",
