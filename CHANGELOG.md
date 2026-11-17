@@ -15,6 +15,12 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 17/11/2026: Artigo com sintonia temporal ALNS e BRKGA API
 
+A Tabela 7 recebe os resultados disponíveis de `cfg3` nas quatro instâncias de treino,
+derivados dos registros canônicos e revalidados integralmente. A legenda deixa de
+descrever resultados pendentes ou uma amostra planejada; as contagens efetivas,
+sementes e hashes permanecem no recorte rastreável. As seis instâncias sem resultados
+mantêm os traços. Os valores da Tabela 6 e as notas comentadas permanecem preservados.
+
 O autor adia a campanha BRKGA para a Tabela 7 e solicita registrar suas pendências,
 com 20 sementes por instância e 180 s totais. O roteiro permanece na seção de decisões
 em aberto de `docs/EXPERIMENTOS.md`. As notas abaixo das tabelas do artigo e seus

@@ -1,0 +1,979 @@
+{
+  "tipo": "recorte_tabela_brkga_ufes",
+  "versao": 1,
+  "campanha": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes",
+  "manifesto_sha256": "46f810cf9e0fba6286effc9a0ed896fc68a8af22e75c4f54f742ca8ed81fb887",
+  "codigo": {
+    "checkout_sha256": "efbadf80362b430071f1289cb7436c3a902bee894f3f714099334dce25daf42f",
+    "commit": "54c8cf79ce8a2f1737fe699ef98f9df5b2692444",
+    "escopo": [
+      "timetable",
+      "scripts",
+      "tuning/irace",
+      "config",
+      "data/instances",
+      "requirements-lock.txt",
+      "pyproject.toml"
+    ],
+    "estado_working_tree": "limpo",
+    "serializacao": "checkout_bytes_v1",
+    "tipo": "revisao_git"
+  },
+  "ambiente": {
+    "cpu_logicas": 12,
+    "lock_serializacao": "lf_v1",
+    "lock_sha256": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8",
+    "maquina": "Brisingr",
+    "plataforma": "Windows-10-10.0.26200-SP0",
+    "processador": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "python": "3.11.9",
+    "pythonhashseed": "0"
+  },
+  "plano": {
+    "aprovacoes_ufes": {
+      "ALG_20261": {
+        "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+        "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+        "exposicoes_sem_influencia": [
+          {
+            "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_ALG_20261/manifesto.json",
+            "instancias": [
+              "ALG_20261"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "ebca71f1667157bf1b11172380d43f926841972b69b6f628bdd3ecd247c5d094"
+          },
+          {
+            "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+            "instancias": [
+              "ALG_20261",
+              "ALG_20262",
+              "VIX_20251",
+              "VIX_20252",
+              "VIX_20261",
+              "VIX_20262"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7"
+          }
+        ],
+        "sha256": "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab"
+      },
+      "ALG_20262": {
+        "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+        "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+        "exposicoes_sem_influencia": [
+          {
+            "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+            "instancias": [
+              "ALG_20261",
+              "ALG_20262",
+              "VIX_20251",
+              "VIX_20252",
+              "VIX_20261",
+              "VIX_20262"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7"
+          },
+          {
+            "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_ALG_20262/manifesto.json",
+            "instancias": [
+              "ALG_20262"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "873154d2b89afc9d4af186be3ee8f9572d71a97bc4d8e14efb7853423513b363"
+          }
+        ],
+        "sha256": "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2"
+      },
+      "VIX_20251": {
+        "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+        "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+        "exposicoes_sem_influencia": [
+          {
+            "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+            "instancias": [
+              "ALG_20261",
+              "ALG_20262",
+              "VIX_20251",
+              "VIX_20252",
+              "VIX_20261",
+              "VIX_20262"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7"
+          },
+          {
+            "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20251/manifesto.json",
+            "instancias": [
+              "VIX_20251"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "49a500a39a0ae15f8a82e871a66d5e83202831a74a894b07cfe04a16d6cfae74"
+          }
+        ],
+        "sha256": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be"
+      },
+      "VIX_20252": {
+        "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+        "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+        "exposicoes_sem_influencia": [
+          {
+            "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+            "instancias": [
+              "ALG_20261",
+              "ALG_20262",
+              "VIX_20251",
+              "VIX_20252",
+              "VIX_20261",
+              "VIX_20262"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7"
+          },
+          {
+            "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20252/manifesto.json",
+            "instancias": [
+              "VIX_20252"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "5dcc642c43771d97517ef661346eb33cd3481e864491b06e59599c2f637e3dae"
+          }
+        ],
+        "sha256": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900"
+      },
+      "VIX_20261": {
+        "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+        "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+        "exposicoes_sem_influencia": [
+          {
+            "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+            "instancias": [
+              "ALG_20261",
+              "ALG_20262",
+              "VIX_20251",
+              "VIX_20252",
+              "VIX_20261",
+              "VIX_20262"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7"
+          },
+          {
+            "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20261/manifesto.json",
+            "instancias": [
+              "VIX_20261"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "0ad85cbe0fa188eb6cbd3f96c97032dd76c20846bcfa822c36b8b8c920024470"
+          }
+        ],
+        "sha256": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2"
+      },
+      "VIX_20262": {
+        "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
+        "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
+        "exposicoes_sem_influencia": [
+          {
+            "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
+            "instancias": [
+              "ALG_20261",
+              "ALG_20262",
+              "VIX_20251",
+              "VIX_20252",
+              "VIX_20261",
+              "VIX_20262"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7"
+          },
+          {
+            "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20262/manifesto.json",
+            "instancias": [
+              "VIX_20262"
+            ],
+            "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor.",
+            "sha256": "e4dc6411327eb07a4055132cf1ab927da82cfb5eae531efbee1ee3b696073206"
+          }
+        ],
+        "sha256": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6"
+      }
+    },
+    "calibracao_temporal": null,
+    "compilacao_api": {
+      "api": {
+        "arquivos": {
+          "BRKGA.h": "1a18ff7849e04aa95cffb1f226643981f5c0fa3f0be6d915b654df8d39d673fa",
+          "COPYING.txt": "f8bcd959298fc1348ee7969fa25fe0553157e36596604098c3cee9562bdeaafe",
+          "MTRand.h": "8fb32e569dcd28f548aaafe60e9a133d2fd94980db687dc98f3d7309c945cbc8",
+          "Population.cpp": "a67af27dc399b0574b1f375a6aa79096bb54a2cf41318da4bf817eb282a49fc4",
+          "Population.h": "e798b6c05640d1cbc2d3cdfd718f055d5508ec3d4cb4b68c8f22e1943ba17318"
+        },
+        "commit": "c0c6460a37db396eaf9094869a002ece97c61583",
+        "doi": "10.1080/10556788.2014.890197",
+        "repositorio": "https://github.com/rfrancotoso/brkgaAPI"
+      },
+      "binario": "brkga_api.dll",
+      "comando": [
+        "C:\\Strawberry\\c\\bin\\g++.EXE",
+        "-std=c++17",
+        "-O2",
+        "-shared",
+        "-DRANGECHECK",
+        "-Wall",
+        "-Wextra",
+        "-static",
+        "-static-libgcc",
+        "-static-libstdc++",
+        "ponte.cpp",
+        "Population.cpp",
+        "-o",
+        "brkga_api.dll"
+      ],
+      "compilador": "g++.EXE (MinGW-W64 x86_64-ucrt-posix-seh, built by Brecht Sanders, r8) 13.2.0",
+      "fontes": {
+        "timetable/solver/brkga/compilar_api.py": "d78bee21d609d5238234cfda653e32f58a29365f8f1f053759a6a3a1e6cc0e17",
+        "timetable/solver/brkga/native/fitness.h": "cbf0d3f10d37b7d225aa749b2fdc8f1cfad4d9a389faf60428371322b4c5b220",
+        "timetable/solver/brkga/native/origem.json": "b973d626ce58332fdfaa5062362e80499f7f7d9f2ce9a011e97c4846ce710fdd",
+        "timetable/solver/brkga/native/ponte.cpp": "5b376062c9664256add01e58f89b4972233b575e5cc3a12d6e2cd0b38988e4d5",
+        "timetable/solver/brkga/native/upstream/BRKGA.h": "1a18ff7849e04aa95cffb1f226643981f5c0fa3f0be6d915b654df8d39d673fa",
+        "timetable/solver/brkga/native/upstream/COPYING.txt": "f8bcd959298fc1348ee7969fa25fe0553157e36596604098c3cee9562bdeaafe",
+        "timetable/solver/brkga/native/upstream/MTRand.h": "8fb32e569dcd28f548aaafe60e9a133d2fd94980db687dc98f3d7309c945cbc8",
+        "timetable/solver/brkga/native/upstream/Population.cpp": "a67af27dc399b0574b1f375a6aa79096bb54a2cf41318da4bf817eb282a49fc4",
+        "timetable/solver/brkga/native/upstream/Population.h": "e798b6c05640d1cbc2d3cdfd718f055d5508ec3d4cb4b68c8f22e1943ba17318"
+      },
+      "patch_sha256": "44d71834ee6dba8a4bb9563193cfe154aba67c21839840b5a35fe55cd1b320e0",
+      "populacoes": 1,
+      "sha256": "b8ec05d67bd15fac9a06a768eeccd028d67fd614d442306836b09556bd449429",
+      "threads": 1
+    },
+    "configuracoes": [
+      {
+        "id": "cfg3",
+        "parametros": {
+          "fracao_elite": 0.3061,
+          "fracao_mutantes": 0.105,
+          "populacao": 20,
+          "probabilidade_elite": 0.6875,
+          "rcl_tamanho": 2
+        }
+      }
+    ],
+    "dados_aprovados": true,
+    "entradas": {
+      "ALG_20232": {
+        "arquivo": "data/instances/ufes/ALG_20232.txt",
+        "inicial": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20232/melhor.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 1035
+      },
+      "ALG_20241": {
+        "arquivo": "data/instances/ufes/ALG_20241.txt",
+        "inicial": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20241/melhor.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 1086
+      },
+      "ALG_20261": {
+        "arquivo": "data/instances/ufes/ALG_20261.txt",
+        "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 42
+      },
+      "ALG_20262": {
+        "arquivo": "data/instances/ufes/ALG_20262.txt",
+        "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 42
+      },
+      "VIX_20232": {
+        "arquivo": "data/instances/ufes/VIX_20232.txt",
+        "inicial": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20232/melhor.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 1010
+      },
+      "VIX_20241": {
+        "arquivo": "data/instances/ufes/VIX_20241.txt",
+        "inicial": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20241/melhor.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 1035
+      },
+      "VIX_20251": {
+        "arquivo": "data/instances/ufes/VIX_20251.txt",
+        "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 42
+      },
+      "VIX_20252": {
+        "arquivo": "data/instances/ufes/VIX_20252.txt",
+        "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 42
+      },
+      "VIX_20261": {
+        "arquivo": "data/instances/ufes/VIX_20261.txt",
+        "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 42
+      },
+      "VIX_20262": {
+        "arquivo": "data/instances/ufes/VIX_20262.txt",
+        "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+        "maquina_construcao": "PREENCHER",
+        "seed_construcao": 42
+      }
+    },
+    "equivalencias_declaradas": [],
+    "escopo_selecao": "treino",
+    "espaco_parametros": "brkga_api_ufes",
+    "etapa": "piloto",
+    "finalidade": "reavaliacao_exploratoria",
+    "fontes_auxiliares_sha256": {
+      "config/ufes/alns_irace_11.json": "7fa0cac6b504238840ad83dc3930ea336249b5dffff0a5d10543953f893e8bd6",
+      "config/ufes/irace_brkga_api.json": "84a7237d1cad26f31b7f55905b0a8efed74a02bf452849c3aab690f3fa61184d",
+      "config/ufes/piloto_motores_brkga.json": "5c6ff907703ec9cedd50db9703a5135d06e47539487a66ff541da5c7b9cdda58",
+      "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/preparacao/reavaliar_brkga_cfg3.ps1": "65c66edd3f203625c65373e132df6b854610d4de28bd50ebeff714db36fb6829",
+      "outputs/ufes/brkga/irace/irace_brkga_api_180s_6h/manifesto.json": "5045dffac99cbbfb7dd1052f6d12e5e3951efab252402d41cd996b4fe075099f",
+      "outputs/ufes/brkga/irace/irace_brkga_api_180s_6h/rodadas/r01/concluida.json": "d1635daf1d94487f07824b1671061c90f04ec6947a32d212c3c9c28a0a52685d",
+      "outputs/ufes/brkga/irace/irace_brkga_api_180s_6h/rodadas/r01/elites.csv": "af41fb4407f10047299f1a3dbc24e8b8153bcdebe363e21b3fc6a4ed323303e8",
+      "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20232/melhor.json": "1ed15f8680fb1d11c465f1b6676a6f7fdf740adbd48f15c535533865ce90bae5",
+      "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20241/melhor.json": "13d4b23bddd36736dd598bb8de782a94439e9e02846030c012c8bb5918770903",
+      "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20232/melhor.json": "6f164caf06534990a77b718f8cdc5ebdea6b59116c9a62ad22938c48573f6e5f",
+      "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20241/melhor.json": "a28ca5102aa79b10b427eeeb85b682df3bb29f7c3e49890b7f7765219f9ce379",
+      "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/manifesto.json": "028b36908b56f852234967e1824b5f076ffa76f23be4aa550d2c11e75b10c982"
+    },
+    "genes_por_aula": 2,
+    "horizonte_resfriamento_iteracoes": 740,
+    "instancias": [
+      "ALG_20232",
+      "ALG_20241",
+      "VIX_20232",
+      "VIX_20241"
+    ],
+    "instancias_sintonia": [
+      "ALG_20232",
+      "ALG_20241",
+      "VIX_20232",
+      "VIX_20241"
+    ],
+    "maquina_perfil": "Brisingr",
+    "medir_desempenho": false,
+    "metodo": "brkga",
+    "motor_brkga": "api_cpp",
+    "nome": "brkga_api_cfg3_brisingr_2sementes",
+    "notas": [
+      "Duas sementes novas em cada uma das quatro instancias de treino, somente cfg3.",
+      "Parametros sugeridos pela sintonia VIX; execucoes exploratorias independentes na Brisingr.",
+      "Nao reunir tempos da Brisingr com os da VIX. Nao reutilizar a calibracao da VIX.",
+      "A configuracao 7 permanece pendente; nenhuma selecao formal ou avaliacao final neste lote."
+    ],
+    "origem_exploratoria": {
+      "commit": "54c8cf79ce8a2f1737fe699ef98f9df5b2692444",
+      "configuracao_irace": 3,
+      "manifesto_sha256": "1b053ff5170302ccf067e74064d15c13b971f14e7f5df6a57dcd14772b5a0ba4",
+      "maquina": "VIXNBK235659",
+      "pasta": "outputs/ufes/brkga/irace/irace_brkga_api_180s_6h"
+    },
+    "parallel": 1,
+    "particoes": {
+      "avaliacao_final": [
+        "ALG_20261",
+        "ALG_20262",
+        "VIX_20251",
+        "VIX_20252",
+        "VIX_20261",
+        "VIX_20262"
+      ],
+      "descritivo": [],
+      "treino": [
+        "ALG_20232",
+        "ALG_20241",
+        "VIX_20232",
+        "VIX_20241"
+      ],
+      "validacao": []
+    },
+    "particoes_aprovadas": true,
+    "problema": "ufes",
+    "racing": {
+      "blockSize": 4,
+      "confidence": 0.95,
+      "eachTest": 1,
+      "elitist": true,
+      "firstTest": 1,
+      "minNbSurvival": 2,
+      "mu": 4,
+      "nbIterations": 2,
+      "postselection": false,
+      "testType": "friedman"
+    },
+    "seeds_irace": [],
+    "sementes": [
+      2026123001,
+      2026123002
+    ],
+    "sementes_utilizadas": [
+      1234567,
+      22733397,
+      63547224,
+      138272170,
+      237713048,
+      292133994,
+      356071756,
+      400138348,
+      441436835,
+      489998513,
+      499024355,
+      526995056,
+      530405506,
+      578316419,
+      585352355,
+      660931135,
+      745429144,
+      760888720,
+      775165881,
+      902125032,
+      906673103,
+      958505290,
+      983414647,
+      985988944,
+      1119962682,
+      1134630319,
+      1151038063,
+      1189329988,
+      1208784715,
+      1262961606,
+      1269090223,
+      1491042364,
+      1712118356,
+      1733298472,
+      1776377814,
+      1806065303,
+      1830357385,
+      1884904549,
+      1967841771,
+      2026112601,
+      2026112602,
+      2036741311,
+      2146001780
+    ],
+    "tempo_total_s": 180,
+    "versao": 1
+  },
+  "entradas_sha256": {
+    "config/ufes/alns_irace_11.json": "7fa0cac6b504238840ad83dc3930ea336249b5dffff0a5d10543953f893e8bd6",
+    "config/ufes/irace_brkga_api.json": "84a7237d1cad26f31b7f55905b0a8efed74a02bf452849c3aab690f3fa61184d",
+    "config/ufes/pesos_soft.toml": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+    "config/ufes/piloto_motores_brkga.json": "5c6ff907703ec9cedd50db9703a5135d06e47539487a66ff541da5c7b9cdda58",
+    "config/ufes/protocolo.toml": "aaf0dc636af4dde6d17a28a3efb7b00b7b4bb1337e07edd96143ff60ccff7f31",
+    "data/instances/ufes/ALG_20232.txt": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+    "data/instances/ufes/ALG_20241.txt": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+    "data/instances/ufes/ALG_20261.txt": "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab",
+    "data/instances/ufes/ALG_20262.txt": "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2",
+    "data/instances/ufes/VIX_20232.txt": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+    "data/instances/ufes/VIX_20241.txt": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+    "data/instances/ufes/VIX_20251.txt": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
+    "data/instances/ufes/VIX_20252.txt": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900",
+    "data/instances/ufes/VIX_20261.txt": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2",
+    "data/instances/ufes/VIX_20262.txt": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6",
+    "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/preparacao/reavaliar_brkga_cfg3.ps1": "65c66edd3f203625c65373e132df6b854610d4de28bd50ebeff714db36fb6829",
+    "outputs/ufes/brkga/irace/irace_brkga_api_180s_6h/manifesto.json": "5045dffac99cbbfb7dd1052f6d12e5e3951efab252402d41cd996b4fe075099f",
+    "outputs/ufes/brkga/irace/irace_brkga_api_180s_6h/rodadas/r01/concluida.json": "d1635daf1d94487f07824b1671061c90f04ec6947a32d212c3c9c28a0a52685d",
+    "outputs/ufes/brkga/irace/irace_brkga_api_180s_6h/rodadas/r01/elites.csv": "af41fb4407f10047299f1a3dbc24e8b8153bcdebe363e21b3fc6a4ed323303e8",
+    "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20232/melhor.json": "1ed15f8680fb1d11c465f1b6676a6f7fdf740adbd48f15c535533865ce90bae5",
+    "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20241/melhor.json": "13d4b23bddd36736dd598bb8de782a94439e9e02846030c012c8bb5918770903",
+    "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20232/melhor.json": "6f164caf06534990a77b718f8cdc5ebdea6b59116c9a62ad22938c48573f6e5f",
+    "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20241/melhor.json": "a28ca5102aa79b10b427eeeb85b682df3bb29f7c3e49890b7f7765219f9ce379",
+    "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/manifesto.json": "028b36908b56f852234967e1824b5f076ffa76f23be4aa550d2c11e75b10c982"
+  },
+  "fontes_sha256": {
+    "manifesto.json": "2a0e37f48ddcf48efe5c06eb6ac3c79c37a82e4220205c5825526994422b6bc8",
+    "resumo.json": "364be2c5640cd03c6e1f68f93a5a8e97b78b71ba2d3f260c4b995a33f3d07426"
+  },
+  "concluidas": 8,
+  "factiveis": 8,
+  "matriz_da_coleta_completa": true,
+  "campanha_20_sementes_concluida": false,
+  "instancias_sem_resultado": [
+    "ALG_20261",
+    "ALG_20262",
+    "VIX_20251",
+    "VIX_20252",
+    "VIX_20261",
+    "VIX_20262"
+  ],
+  "criterio": "Melhor FO factível até 180 s totais; média e DP amostral; gap_C contra o construtivo da Tabela 6.",
+  "validacao": "Todas as grades reavaliadas pelo avaliador canônico; entradas, pesos e modelo conferidos.",
+  "grupos": [
+    {
+      "instancia": "ALG_20232",
+      "n": 2,
+      "factiveis": 2,
+      "melhor": 1475.0,
+      "media": 1537.5,
+      "desvio": 88.38834764831844,
+      "pior": 1600.0,
+      "fo_manual": null,
+      "fo_construtivo_referencia": 1505.0,
+      "gap_c_percentual": 1.9933554817275747,
+      "instancia_sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b"
+    },
+    {
+      "instancia": "ALG_20241",
+      "n": 2,
+      "factiveis": 2,
+      "melhor": 230.0,
+      "media": 237.5,
+      "desvio": 10.606601717798213,
+      "pior": 245.0,
+      "fo_manual": null,
+      "fo_construtivo_referencia": 195.0,
+      "gap_c_percentual": -17.94871794871795,
+      "instancia_sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877"
+    },
+    {
+      "instancia": "VIX_20232",
+      "n": 2,
+      "factiveis": 2,
+      "melhor": 270.0,
+      "media": 275.0,
+      "desvio": 7.0710678118654755,
+      "pior": 280.0,
+      "fo_manual": 1170.0,
+      "fo_construtivo_referencia": 355.0,
+      "gap_c_percentual": 23.943661971830984,
+      "instancia_sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287"
+    },
+    {
+      "instancia": "VIX_20241",
+      "n": 2,
+      "factiveis": 2,
+      "melhor": 185.0,
+      "media": 192.5,
+      "desvio": 10.606601717798213,
+      "pior": 200.0,
+      "fo_manual": 945.0,
+      "fo_construtivo_referencia": 155.0,
+      "gap_c_percentual": -19.35483870967742,
+      "instancia_sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1"
+    }
+  ],
+  "registros": [
+    {
+      "id": "ALG_20232__cfg3__s2026123001",
+      "instancia": "ALG_20232",
+      "seed_brkga": 2026123001,
+      "registro": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/tentativas/ALG_20232__cfg3__s2026123001/0001/resultados/ALG_20232/ALG_20232__cfg3__s2026123001.json",
+      "registro_sha256": "111334a29247fb3f3327ca7f4e10dda3f5148e6d721180a5027d635fd134a5ad",
+      "fo": 1600.0,
+      "componentes": {
+        "compactacao_curriculo": 0.0,
+        "estabilidade_horario": 120.0,
+        "estabilidade_sala": 80.0,
+        "janelas_professor": 300.0,
+        "optativas_turno": 100.0,
+        "sobrecarga_professor": 1000.0
+      },
+      "orcamento": {
+        "avaliacoes": 201,
+        "avaliacoes_iniciadas": 202,
+        "criterio": "tempo",
+        "geracoes_completas": 12,
+        "geracoes_solicitadas": null,
+        "motivo_parada": "tempo",
+        "orcamento_completo": true,
+        "populacao_inicial_avaliada": 20,
+        "tempo_max_s": 179.87192370009143
+      },
+      "tempos_s": {
+        "brkga": 179.8737374000484,
+        "pre_validacao_cli": 0.0,
+        "preparacao": 0.12807629990857095,
+        "total_contabilizado": 180.11026119999588,
+        "total_sem_persistencia": 180.11026119999588
+      },
+      "contabilidade": {
+        "construcao_creditada_s": 0.0,
+        "deslocamento_curva_s": 0.12807629990857095,
+        "escopo": "total_contabilizado",
+        "limite_busca_s": 179.87192370009143,
+        "limite_s": 180,
+        "origem_tempo_construcao": "inicial_salva",
+        "preparacao_s": 0.12807629990857095
+      },
+      "referencia_fixas": {
+        "arquivo": "ALG_20232/melhor.json",
+        "instancia_sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+        "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+        "origem": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20232/melhor.json",
+        "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+        "seed_construcao": 1035,
+        "sha256": "1ed15f8680fb1d11c465f1b6676a6f7fdf740adbd48f15c535533865ce90bae5"
+      }
+    },
+    {
+      "id": "ALG_20232__cfg3__s2026123002",
+      "instancia": "ALG_20232",
+      "seed_brkga": 2026123002,
+      "registro": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/tentativas/ALG_20232__cfg3__s2026123002/0001/resultados/ALG_20232/ALG_20232__cfg3__s2026123002.json",
+      "registro_sha256": "cdf0ea650e3067b325859307590d9a9cf188a175399ca5801cbf032188853dea",
+      "fo": 1475.0,
+      "componentes": {
+        "compactacao_curriculo": 0.0,
+        "estabilidade_horario": 155.0,
+        "estabilidade_sala": 70.0,
+        "janelas_professor": 250.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 1000.0
+      },
+      "orcamento": {
+        "avaliacoes": 220,
+        "avaliacoes_iniciadas": 221,
+        "criterio": "tempo",
+        "geracoes_completas": 14,
+        "geracoes_solicitadas": null,
+        "motivo_parada": "tempo",
+        "orcamento_completo": true,
+        "populacao_inicial_avaliada": 20,
+        "tempo_max_s": 179.93155560002197
+      },
+      "tempos_s": {
+        "brkga": 179.93333630007692,
+        "pre_validacao_cli": 0.0,
+        "preparacao": 0.0684443999780342,
+        "total_contabilizado": 180.08800620003603,
+        "total_sem_persistencia": 180.08800620003603
+      },
+      "contabilidade": {
+        "construcao_creditada_s": 0.0,
+        "deslocamento_curva_s": 0.0684443999780342,
+        "escopo": "total_contabilizado",
+        "limite_busca_s": 179.93155560002197,
+        "limite_s": 180,
+        "origem_tempo_construcao": "inicial_salva",
+        "preparacao_s": 0.0684443999780342
+      },
+      "referencia_fixas": {
+        "arquivo": "ALG_20232/melhor.json",
+        "instancia_sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+        "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+        "origem": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20232/melhor.json",
+        "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+        "seed_construcao": 1035,
+        "sha256": "1ed15f8680fb1d11c465f1b6676a6f7fdf740adbd48f15c535533865ce90bae5"
+      }
+    },
+    {
+      "id": "ALG_20241__cfg3__s2026123001",
+      "instancia": "ALG_20241",
+      "seed_brkga": 2026123001,
+      "registro": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/tentativas/ALG_20241__cfg3__s2026123001/0001/resultados/ALG_20241/ALG_20241__cfg3__s2026123001.json",
+      "registro_sha256": "cafe4fdbe6085fa819c7a0f76ba6df50b2d35e4388ff76b0d1ce47bdec7828b6",
+      "fo": 245.0,
+      "componentes": {
+        "compactacao_curriculo": 0.0,
+        "estabilidade_horario": 95.0,
+        "estabilidade_sala": 50.0,
+        "janelas_professor": 0.0,
+        "optativas_turno": 100.0,
+        "sobrecarga_professor": 0.0
+      },
+      "orcamento": {
+        "avaliacoes": 270,
+        "avaliacoes_iniciadas": 271,
+        "criterio": "tempo",
+        "geracoes_completas": 17,
+        "geracoes_solicitadas": null,
+        "motivo_parada": "tempo",
+        "orcamento_completo": true,
+        "populacao_inicial_avaliada": 20,
+        "tempo_max_s": 179.9450464999536
+      },
+      "tempos_s": {
+        "brkga": 179.94751279999036,
+        "pre_validacao_cli": 0.0,
+        "preparacao": 0.054953500046394765,
+        "total_contabilizado": 180.14553029998206,
+        "total_sem_persistencia": 180.14553029998206
+      },
+      "contabilidade": {
+        "construcao_creditada_s": 0.0,
+        "deslocamento_curva_s": 0.054953500046394765,
+        "escopo": "total_contabilizado",
+        "limite_busca_s": 179.9450464999536,
+        "limite_s": 180,
+        "origem_tempo_construcao": "inicial_salva",
+        "preparacao_s": 0.054953500046394765
+      },
+      "referencia_fixas": {
+        "arquivo": "ALG_20241/melhor.json",
+        "instancia_sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+        "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+        "origem": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20241/melhor.json",
+        "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+        "seed_construcao": 1086,
+        "sha256": "13d4b23bddd36736dd598bb8de782a94439e9e02846030c012c8bb5918770903"
+      }
+    },
+    {
+      "id": "ALG_20241__cfg3__s2026123002",
+      "instancia": "ALG_20241",
+      "seed_brkga": 2026123002,
+      "registro": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/tentativas/ALG_20241__cfg3__s2026123002/0001/resultados/ALG_20241/ALG_20241__cfg3__s2026123002.json",
+      "registro_sha256": "f1028c5b8fa878ba419316a863785b80270436baf42382863770d00a34658ddc",
+      "fo": 230.0,
+      "componentes": {
+        "compactacao_curriculo": 0.0,
+        "estabilidade_horario": 90.0,
+        "estabilidade_sala": 40.0,
+        "janelas_professor": 0.0,
+        "optativas_turno": 100.0,
+        "sobrecarga_professor": 0.0
+      },
+      "orcamento": {
+        "avaliacoes": 289,
+        "avaliacoes_iniciadas": 290,
+        "criterio": "tempo",
+        "geracoes_completas": 19,
+        "geracoes_solicitadas": null,
+        "motivo_parada": "tempo",
+        "orcamento_completo": true,
+        "populacao_inicial_avaliada": 20,
+        "tempo_max_s": 179.94454319996294
+      },
+      "tempos_s": {
+        "brkga": 179.94676869991235,
+        "pre_validacao_cli": 0.0,
+        "preparacao": 0.05545680003706366,
+        "total_contabilizado": 180.09983210009523,
+        "total_sem_persistencia": 180.09983210009523
+      },
+      "contabilidade": {
+        "construcao_creditada_s": 0.0,
+        "deslocamento_curva_s": 0.05545680003706366,
+        "escopo": "total_contabilizado",
+        "limite_busca_s": 179.94454319996294,
+        "limite_s": 180,
+        "origem_tempo_construcao": "inicial_salva",
+        "preparacao_s": 0.05545680003706366
+      },
+      "referencia_fixas": {
+        "arquivo": "ALG_20241/melhor.json",
+        "instancia_sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+        "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+        "origem": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/ALG_20241/melhor.json",
+        "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+        "seed_construcao": 1086,
+        "sha256": "13d4b23bddd36736dd598bb8de782a94439e9e02846030c012c8bb5918770903"
+      }
+    },
+    {
+      "id": "VIX_20232__cfg3__s2026123001",
+      "instancia": "VIX_20232",
+      "seed_brkga": 2026123001,
+      "registro": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/tentativas/VIX_20232__cfg3__s2026123001/0001/resultados/VIX_20232/VIX_20232__cfg3__s2026123001.json",
+      "registro_sha256": "8e3406db0d0e6f567b27d9d036c4f09d492e4249ec6cccdc3d82c486ed8ae1e2",
+      "fo": 270.0,
+      "componentes": {
+        "compactacao_curriculo": 200.0,
+        "estabilidade_horario": 45.0,
+        "estabilidade_sala": 25.0,
+        "janelas_professor": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "orcamento": {
+        "avaliacoes": 289,
+        "avaliacoes_iniciadas": 290,
+        "criterio": "tempo",
+        "geracoes_completas": 19,
+        "geracoes_solicitadas": null,
+        "motivo_parada": "tempo",
+        "orcamento_completo": true,
+        "populacao_inicial_avaliada": 20,
+        "tempo_max_s": 179.93977449997328
+      },
+      "tempos_s": {
+        "brkga": 179.94153840001673,
+        "pre_validacao_cli": 0.0,
+        "preparacao": 0.06022550002671778,
+        "total_contabilizado": 180.06964250002056,
+        "total_sem_persistencia": 180.06964250002056
+      },
+      "contabilidade": {
+        "construcao_creditada_s": 0.0,
+        "deslocamento_curva_s": 0.06022550002671778,
+        "escopo": "total_contabilizado",
+        "limite_busca_s": 179.93977449997328,
+        "limite_s": 180,
+        "origem_tempo_construcao": "inicial_salva",
+        "preparacao_s": 0.06022550002671778
+      },
+      "referencia_fixas": {
+        "arquivo": "VIX_20232/melhor.json",
+        "instancia_sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+        "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+        "origem": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20232/melhor.json",
+        "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+        "seed_construcao": 1010,
+        "sha256": "6f164caf06534990a77b718f8cdc5ebdea6b59116c9a62ad22938c48573f6e5f"
+      }
+    },
+    {
+      "id": "VIX_20232__cfg3__s2026123002",
+      "instancia": "VIX_20232",
+      "seed_brkga": 2026123002,
+      "registro": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/tentativas/VIX_20232__cfg3__s2026123002/0001/resultados/VIX_20232/VIX_20232__cfg3__s2026123002.json",
+      "registro_sha256": "d6a4223c23e72c90c2a748e063da71da800d35a687a228b3dc35ab91ab26cb5e",
+      "fo": 280.0,
+      "componentes": {
+        "compactacao_curriculo": 200.0,
+        "estabilidade_horario": 55.0,
+        "estabilidade_sala": 25.0,
+        "janelas_professor": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "orcamento": {
+        "avaliacoes": 269,
+        "avaliacoes_iniciadas": 270,
+        "criterio": "tempo",
+        "geracoes_completas": 17,
+        "geracoes_solicitadas": null,
+        "motivo_parada": "tempo",
+        "orcamento_completo": true,
+        "populacao_inicial_avaliada": 20,
+        "tempo_max_s": 179.93382369994652
+      },
+      "tempos_s": {
+        "brkga": 179.9365059999982,
+        "pre_validacao_cli": 0.0,
+        "preparacao": 0.06617630005348474,
+        "total_contabilizado": 180.10948570002802,
+        "total_sem_persistencia": 180.10948570002802
+      },
+      "contabilidade": {
+        "construcao_creditada_s": 0.0,
+        "deslocamento_curva_s": 0.06617630005348474,
+        "escopo": "total_contabilizado",
+        "limite_busca_s": 179.93382369994652,
+        "limite_s": 180,
+        "origem_tempo_construcao": "inicial_salva",
+        "preparacao_s": 0.06617630005348474
+      },
+      "referencia_fixas": {
+        "arquivo": "VIX_20232/melhor.json",
+        "instancia_sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+        "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+        "origem": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20232/melhor.json",
+        "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+        "seed_construcao": 1010,
+        "sha256": "6f164caf06534990a77b718f8cdc5ebdea6b59116c9a62ad22938c48573f6e5f"
+      }
+    },
+    {
+      "id": "VIX_20241__cfg3__s2026123001",
+      "instancia": "VIX_20241",
+      "seed_brkga": 2026123001,
+      "registro": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/tentativas/VIX_20241__cfg3__s2026123001/0001/resultados/VIX_20241/VIX_20241__cfg3__s2026123001.json",
+      "registro_sha256": "e9adc3a96a42152be1e0d10bb065dedf47d3b78f91cae69edd1dc5e5339a4411",
+      "fo": 200.0,
+      "componentes": {
+        "compactacao_curriculo": 100.0,
+        "estabilidade_horario": 55.0,
+        "estabilidade_sala": 45.0,
+        "janelas_professor": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "orcamento": {
+        "avaliacoes": 229,
+        "avaliacoes_iniciadas": 230,
+        "criterio": "tempo",
+        "geracoes_completas": 14,
+        "geracoes_solicitadas": null,
+        "motivo_parada": "tempo",
+        "orcamento_completo": true,
+        "populacao_inicial_avaliada": 20,
+        "tempo_max_s": 179.93756900005974
+      },
+      "tempos_s": {
+        "brkga": 179.93953790003434,
+        "pre_validacao_cli": 0.0,
+        "preparacao": 0.062430999940261245,
+        "total_contabilizado": 180.1076272999635,
+        "total_sem_persistencia": 180.1076272999635
+      },
+      "contabilidade": {
+        "construcao_creditada_s": 0.0,
+        "deslocamento_curva_s": 0.062430999940261245,
+        "escopo": "total_contabilizado",
+        "limite_busca_s": 179.93756900005974,
+        "limite_s": 180,
+        "origem_tempo_construcao": "inicial_salva",
+        "preparacao_s": 0.062430999940261245
+      },
+      "referencia_fixas": {
+        "arquivo": "VIX_20241/melhor.json",
+        "instancia_sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+        "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+        "origem": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20241/melhor.json",
+        "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+        "seed_construcao": 1035,
+        "sha256": "a28ca5102aa79b10b427eeeb85b682df3bb29f7c3e49890b7f7765219f9ce379"
+      }
+    },
+    {
+      "id": "VIX_20241__cfg3__s2026123002",
+      "instancia": "VIX_20241",
+      "seed_brkga": 2026123002,
+      "registro": "outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/tentativas/VIX_20241__cfg3__s2026123002/0001/resultados/VIX_20241/VIX_20241__cfg3__s2026123002.json",
+      "registro_sha256": "b116f94a39a6a7240b6d87004790ca616fb07c8ef6e00dd6cde420afe714b4ac",
+      "fo": 185.0,
+      "componentes": {
+        "compactacao_curriculo": 100.0,
+        "estabilidade_horario": 50.0,
+        "estabilidade_sala": 35.0,
+        "janelas_professor": 0.0,
+        "optativas_turno": 0.0,
+        "sobrecarga_professor": 0.0
+      },
+      "orcamento": {
+        "avaliacoes": 208,
+        "avaliacoes_iniciadas": 209,
+        "criterio": "tempo",
+        "geracoes_completas": 13,
+        "geracoes_solicitadas": null,
+        "motivo_parada": "tempo",
+        "orcamento_completo": true,
+        "populacao_inicial_avaliada": 20,
+        "tempo_max_s": 179.93708069995046
+      },
+      "tempos_s": {
+        "brkga": 179.9399143999908,
+        "pre_validacao_cli": 0.0,
+        "preparacao": 0.06291930004954338,
+        "total_contabilizado": 180.13485040003434,
+        "total_sem_persistencia": 180.13485040003434
+      },
+      "contabilidade": {
+        "construcao_creditada_s": 0.0,
+        "deslocamento_curva_s": 0.06291930004954338,
+        "escopo": "total_contabilizado",
+        "limite_busca_s": 179.93708069995046,
+        "limite_s": 180,
+        "origem_tempo_construcao": "inicial_salva",
+        "preparacao_s": 0.06291930004954338
+      },
+      "referencia_fixas": {
+        "arquivo": "VIX_20241/melhor.json",
+        "instancia_sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+        "modelo_sha256": "17aae9407d141d5b2e8ab6c34e9f4fedf2ebdbcf67da7d135fec17c5c98bde6e",
+        "origem": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/VIX_20241/melhor.json",
+        "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+        "seed_construcao": 1035,
+        "sha256": "a28ca5102aa79b10b427eeeb85b682df3bb29f7c3e49890b7f7765219f9ce379"
+      }
+    }
+  ]
+}

@@ -585,16 +585,25 @@ registro do projeto, sem confronto de desempenho com entradas atuais.
 
 O protocolo do artigo prevê 20 execuções por instância e método; a Tabela 6 permanece
 identificada como preliminar com dez sementes, até existir a coleta completa.
-A Tabela 7 reserva os resultados BRKGA em estrutura separada, com dez instâncias,
-referências Manual/Construtivo e estatísticas ainda pendentes. O construtivo é apenas
+A Tabela 7 apresenta os resultados BRKGA disponíveis para ALG_20232, ALG_20241,
+VIX_20232 e VIX_20241, obtidos com `cfg3`, API C++, dois genes e 180 s totais.
+As outras seis linhas permanecem sem resultados. O
+[recorte BRKGA](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_180s.json)
+preserva as contagens reais, sementes, ambiente, parâmetros, hashes e recibos dos oito
+registros da coleção `brkga_api_cfg3_brisingr_2sementes`, todos revalidados pelo avaliador
+canônico. Média, DP amostral e melhor FO coincidem com o resumo da campanha;
+`gap_C` usa a referência construtiva da Tabela 6, inclusive quando negativo.
+A legenda descreve resultados disponíveis, sem atribuí-los à campanha planejada de
+20 sementes. As fontes originais foram conferidas no checkout executor e as entradas,
+pesos e modelo coincidem com os usados no artigo. O construtivo é apenas
 referência para o BRKGA, não sua população inicial. A reprodução histórica ERI-ES é
 a Tabela 8. As tabelas 3 e 4 apresentam as faixas em notação textual simples.
 As notas explicativas abaixo das tabelas e seus marcadores estão comentados no LaTeX,
 preservados para revisão e ocultos no PDF. O texto principal mantém a distinção entre
 treino, coleta preliminar e protocolo planejado.
 A Tabela 3 apresenta a configuração 3, primeira elite do racing BRKGA API de seis
-horas (72 avaliações; população calibrada em 20–23), sem reavaliação independente
-concluída. A Tabela 4 apresenta os onze domínios temporais do ALNS e `r01_elite004`,
+horas (72 avaliações; população calibrada em 20–23), utilizada na coleta da Tabela 7.
+A Tabela 4 apresenta os onze domínios temporais do ALNS e `r01_elite004`,
 selecionada entre cinco elites e a referência em 72 reavaliações de treino.
 O [recorte dos parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json)
 preserva valores e hashes das fontes. O artigo descreve a integração C++/Python,
@@ -1144,7 +1153,9 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
 
 ### Pendência: campanha BRKGA para preencher a Tabela 7
 
-**Adiada pelo autor; não iniciar agora.** O escopo a preparar é de **20 sementes por
+**Campanha completa adiada pelo autor; não iniciar agora.** A Tabela 7 já contém os
+resultados disponíveis das quatro instâncias de treino. O escopo a preparar continua
+sendo de **20 sementes por
 instância, 180 segundos totais por execução**, nas dez instâncias UFES atuais:
 ALG_20232, ALG_20241, ALG_20261, ALG_20262, VIX_20232, VIX_20241, VIX_20251,
 VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez horas
@@ -1157,7 +1168,8 @@ probabilidade de herança elite **0,6875** e lista de candidatos de tamanho **2*
 Manter motor `api_cpp`, decodificador Python determinístico, dois genes por aula,
 uma população, uma thread e ausência de busca local. A procedência está no
 [recorte das tabelas de parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json).
-A configuração é escolhida no racing; não declarar reavaliação independente concluída.
+A configuração foi escolhida no racing e aplicada à coleta disponível da Tabela 7;
+essa coleta não substitui a matriz planejada de 200 execuções.
 
 Antes de executar, falta:
 
