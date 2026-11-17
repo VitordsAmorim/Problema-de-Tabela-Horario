@@ -584,6 +584,10 @@ registro do projeto, sem confronto de desempenho com entradas atuais.
 
 O protocolo do artigo prevê 20 execuções por instância e método; a Tabela 6 permanece
 identificada como preliminar com dez sementes, até existir a coleta completa.
+A Tabela 7 reserva os resultados BRKGA em estrutura separada, com dez instâncias,
+referências Manual/Construtivo e estatísticas ainda pendentes. O construtivo é apenas
+referência para o BRKGA, não sua população inicial. A reprodução histórica ERI-ES é
+a Tabela 8. As tabelas 3 e 4 apresentam as faixas em notação textual simples.
 A Tabela 3 apresenta a configuração 3, primeira elite do racing BRKGA API de seis
 horas (72 avaliações; população calibrada em 20–23), sem reavaliação independente
 concluída. A Tabela 4 apresenta os onze domínios temporais do ALNS e `r01_elite004`,

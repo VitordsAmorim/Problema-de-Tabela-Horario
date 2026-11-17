@@ -737,7 +737,7 @@ O BRKGA usa o cenário de seis horas, com cinco parâmetros e teto de
 80 avaliações de racing. Foram realizadas 72 avaliações no racing,
 além de três verificações e 32 execuções de calibração, todas factíveis.
 A calibração restringiu a população ao intervalo inteiro $[20;23]$;
-os demais domínios constam da Tabela~\ref{tab:calibracao-brkga}.
+as demais faixas constam da Tabela~\ref{tab:calibracao-brkga}.
 A configuração 3 foi a primeira elite retornada pelo irace, seguida da 7.
 Ela é a escolha provisória para a próxima coleta, ainda sem reavaliação
 independente concluída. Nos oito pares instância/semente comuns com a
@@ -759,22 +759,25 @@ Essa seleção usa apenas o treino e não comprova superioridade estatística.
 \begin{table}[htbp]
 \centering\small
 \renewcommand{\arraystretch}{1.12}
-\caption{BRKGA UFES com brkgaAPI e dois genes por aula: domínios efetivos
-do irace de seis horas e configuração 3, primeira elite do racing.}
+\caption{BRKGA UFES com brkgaAPI e dois genes por aula: faixas utilizadas
+no irace de seis horas e configuração 3, primeira elite do racing.}
 \label{tab:calibracao-brkga}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
 \toprule
-Símbolo & Parâmetro & Domínio & Selecionado \\
+Símbolo & Parâmetro & Faixa & Selecionado \\
 \midrule
-$p$ & Tamanho da população & $[20;23]\cap\mathbb{Z}$ & 20 \\
-$p_e$ & Fração de elite & $[0{,}10;0{,}35]$ & $0{,}3061$ \\
-$p_m$ & Fração de mutantes & $[0{,}05;0{,}30]$ & $0{,}1050$ \\
-$\rho_e$ & Probabilidade de herança elite & $[0{,}55;0{,}90]$ & $0{,}6875$ \\
-$L$ & Tamanho máximo da RCL & $[2;8]\cap\mathbb{Z}$ & 2 \\
+$p$ & Tamanho da população & 20 a 23 & 20 \\
+$p_e$ & Fração de elite & 0,10 a 0,35 & $0{,}3061$ \\
+$p_m$ & Fração de mutantes & 0,05 a 0,30 & $0{,}1050$ \\
+$\rho_e$ & Probabilidade de herança elite & 0,55 a 0,90 & $0{,}6875$ \\
+$L$ & Tamanho da lista de candidatos & 2 a 8 & 2 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
+RCL: lista restrita de candidatos, formada pelas inserções admissíveis de
+menor custo incremental; $L$ limita seu tamanho. População e tamanho da lista
+assumem valores inteiros.
 Uma população, uma thread, dois genes por aula e ausência de busca local
 são fixos. A população usa seis elites, dois mutantes e 12 filhos.
 A escolha é restrita ao racing; a reavaliação com novas sementes está pendente.
@@ -785,24 +788,25 @@ A escolha é restrita ao racing; a reavaliação com novas sementes está penden
 \label{tab:calibracao}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
 \toprule
-Símbolo & Parâmetro & Domínio & Selecionado \\
+Símbolo & Parâmetro & Faixa & Selecionado \\
 \midrule
-$\rho_d$ & Fração de destruição & $[0{,}05;0{,}40]$ & $0{,}201338$ \\
-$w$ & Amostra da remoção por pior custo & $[12;48]\cap\mathbb{Z}$ & 13 \\
-$\kappa$ & Expoente de escolha por posição & $[1;10]$ & $8{,}781055$ \\
-$k_r$ & Ordem do arrependimento & $[2;8]\cap\mathbb{Z}$ & 3 \\
-$\eta$ & Ruído de inserção & $[0;0{,}20]$ & $0{,}039306$ \\
-$\nu$ & Ruído de prioridade & $[0;12]\cap\mathbb{Z}$ & 5 \\
-$B$ & Período de atualização reativa & $[80;140]\cap\mathbb{Z}$ & 128 \\
-$\delta$ & Expoente reativo & $[0{,}5;12]$ & $2{,}194334$ \\
-$T_0$ & Temperatura inicial absoluta & $[10;500]$ & $143{,}991013$ \\
-$T_{\min}$ & Temperatura mínima absoluta & $[0{,}001;5]$ & $0{,}479538$ \\
-$\pi$ & Penalidade interna por aula ausente & $[100;10000]$ & $5782{,}647534$ \\
+$\rho_d$ & Fração de destruição & 0,05 a 0,40 & $0{,}201338$ \\
+$w$ & Amostra da remoção por pior custo & 12 a 48 & 13 \\
+$\kappa$ & Expoente de escolha por posição & 1 a 10 & $8{,}781055$ \\
+$k_r$ & Ordem do arrependimento & 2 a 8 & 3 \\
+$\eta$ & Ruído de inserção & 0 a 0,20 & $0{,}039306$ \\
+$\nu$ & Ruído de prioridade & 0 a 12 & 5 \\
+$B$ & Período de atualização reativa & 80 a 140 & 128 \\
+$\delta$ & Expoente reativo & 0,5 a 12 & $2{,}194334$ \\
+$T_0$ & Temperatura inicial absoluta & 10 a 500 & $143{,}991013$ \\
+$T_{\min}$ & Temperatura mínima absoluta & 0,001 a 5 & $0{,}479538$ \\
+$\pi$ & Penalidade interna por aula ausente & 100 a 10000 & $5782{,}647534$ \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-Todos os reais usam escala linear. O horizonte térmico $H=4943$ foi
+$w$, $k_r$, $\nu$ e $B$ assumem valores inteiros; os demais parâmetros são
+reais e usam escala linear. O horizonte térmico $H=4943$ foi
 calibrado no treino e permaneceu fixo; não é critério de parada.
 Piso de destruição três, seleção reativa e portfólio completo são fixos.
 Reaquecimento, destruição decrescente e penalidade adaptativa estão desativados.
@@ -1026,6 +1030,12 @@ totais; $f_{best}$ é o menor desses valores entre as dez sementes,
 $f_{avg}$ a média aritmética e DP o desvio-padrão amostral.
 A redução percentual em relação à inicial é
 $gap_C = 100\,(f_C-f_{best})/f_C$. 
+A Tabela~\ref{tab:brkga-180s} reserva a mesma estrutura para o BRKGA,
+com 20 execuções planejadas por instância e 180 segundos totais por execução.
+As colunas Manual e Construtivo são referências fixas, iguais às da
+Tabela~\ref{tab:ufes-180s}; o construtivo não inicializa a população BRKGA.
+As estatísticas do BRKGA e sua redução relativa a $f_C$ serão preenchidas
+após a coleta e validação, sem reutilizar resultados do racing.
 A Tabela~\ref{tab:eri-es-referencia} mantém os valores publicados no ERI-ES
 como registro bibliográfico, sem confronto numérico com a campanha atual.
 
@@ -1080,10 +1090,46 @@ A Toy-UFES é didática e não integra esta campanha. O protocolo completo prev�
 \end{minipage}
 \par\bigskip
 
+\caption{Estrutura dos resultados BRKGA nas instâncias UFES atuais:
+20 execuções planejadas por instância, com brkgaAPI, dois genes por aula
+e orçamento de 180 segundos totais por execução. Resultados pendentes.}
+\label{tab:brkga-180s}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\multirow{2}{*}{Instâncias} & Manual & Construtivo & \multicolumn{4}{c}{BRKGA} \\
+\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(l){4-7}
+  & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
+\midrule
+Alegre-ES (2023/2)$^{\dagger}$ & ND & 1505  & --- & --- & --- & --- \\
+Alegre-ES (2024/1)$^{\dagger}$ & ND & 195   & --- & --- & --- & --- \\
+Alegre-ES (2026/1)  & ND & 2085  & --- & --- & --- & --- \\
+Alegre-ES (2026/2)  & ND & 20615 & --- & --- & --- & --- \\
+Vitória-ES (2023/2)$^{\dagger}$ & \ManualFO{VIX_20232} & 355 & --- & --- & --- & --- \\
+Vitória-ES (2024/1)$^{\dagger}$ & \ManualFO{VIX_20241} & 155 & --- & --- & --- & --- \\
+Vitória-ES (2025/1) & \ManualFO{VIX_20251} & 820 & --- & --- & --- & --- \\
+Vitória-ES (2025/2) & \ManualFO{VIX_20252} & 615 & --- & --- & --- & --- \\
+Vitória-ES (2026/1) & \ManualFO{VIX_20261} & 665 & --- & --- & --- & --- \\
+Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+\textit{Notas:} --- indica resultado pendente, não zero ou inviabilidade.
+$f_M$ e $f_C$ são as referências da Tabela~\ref{tab:ufes-180s}.
+O BRKGA constrói sua própria população; $gap_C$ será a redução da melhor
+FO em relação ao construtivo de referência, não uma melhoria de sua inicial.
+$^{\dagger}$~Instâncias de treino; a independência histórica das demais seis
+permanece pendente de auditoria. ND indica ausência de grade Manual completa.
+\end{minipage}
+\end{table}
+
 % Fonte: docs/referencias/ERI-ES-2024-ARTIGO.pdf, p. 9, Tabela 1.
 % Valores conferidos com a transcrição confirmada pelo autor.
 % Preservar os resultados publicados, sem substituir pelos da campanha atual.
-% As duas legendas no mesmo float mantêm as tabelas consecutivas na mesma página.
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
 \caption{Resultados obtidos pelos algoritmos construtivo e ALNS:
 reprodução da Tabela 1 do ERI-ES.}
 \label{tab:eri-es-referencia}

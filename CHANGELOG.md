@@ -15,6 +15,12 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 17/11/2026: Artigo com sintonia temporal ALNS e BRKGA API
 
+O autor solicita restaurar o cabeçalho “Faixa”, simplificar os intervalos e explicar
+a lista restrita de candidatos nas tabelas de parâmetros. Os resultados BRKGA recebem
+estrutura própria na nova Tabela 7, abaixo da Tabela 6, com valores pendentes até a
+coleta. A referência histórica ERI-ES passa à Tabela 8. O construtivo permanece apenas
+como referência de qualidade para o BRKGA, sem representar sua população inicial.
+
 Por solicitação do autor, o artigo passa a incluir o BRKGA API como método de
 comparação, com dois genes por aula e decodificador Python. A Tabela 3 registra a
 configuração 3 do racing de seis horas, ainda sem reavaliação independente; a Tabela 4
