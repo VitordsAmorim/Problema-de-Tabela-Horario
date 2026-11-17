@@ -1204,8 +1204,14 @@ canônico e apenas as execuções factíveis entram nas estatísticas da FO.
 
 ### Pendência: campanha BRKGA para preencher a Tabela 7
 
-**Campanha completa adiada pelo autor; não iniciar agora.** A Tabela 7 já contém os
-resultados disponíveis das quatro instâncias de treino. O escopo a preparar continua
+**Campanha completa adiada pelo autor; não iniciar agora.** A Tabela 7 contém os
+resultados das quatro instâncias de treino a 180 s e os da coleta das seis restantes
+a 40 s, com o orçamento explícito por linha. A coleta curta concluiu 12 execuções:
+dez grades factíveis revalidadas integralmente e duas sem incumbente factível,
+ambas em ALG_20262, cuja linha mantém traços. O
+[recorte de 40 s](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
+preserva parâmetros, sementes, hashes, recibos e estatísticas; não há substituição
+por penalidade artificial quando falta solução factível. O escopo a preparar continua
 sendo de **20 sementes por
 instância, 180 segundos totais por execução**, nas dez instâncias UFES atuais:
 ALG_20232, ALG_20241, ALG_20261, ALG_20262, VIX_20232, VIX_20241, VIX_20251,

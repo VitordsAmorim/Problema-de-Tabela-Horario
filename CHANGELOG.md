@@ -15,6 +15,13 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 17/11/2026: Coleta BRKGA das seis instâncias pendentes
 
+A coleta curta concluída fornece dez grades factíveis em cinco instâncias; as duas
+execuções de ALG_20262 terminam sem incumbente factível. A Tabela 7 recebe melhor FO,
+média, DP amostral e gap contra a referência construtiva, com coluna explícita de
+orçamento para distinguir 40 s de 180 s. ALG_20262 conserva traços, identificados como
+ausência de solução factível no prazo. O recorte rastreável preserva os 12 recibos
+conferidos e a revalidação canônica das dez grades, sem alterar as evidências brutas.
+
 Para atender à janela de dez minutos solicitada pelo autor, o perfil `10min`
 mantém 12 tarefas e `cfg3`, com 40 s por tarefa (oito minutos nominais), sementes
 próprias e coleção separada. Manifesto e resumo identificam o orçamento reduzido;

@@ -1034,13 +1034,16 @@ $f_{avg}$ a média aritmética e DP o desvio-padrão amostral.
 A redução percentual em relação à inicial é
 $gap_C = 100\,(f_C-f_{best})/f_C$. 
 A Tabela~\ref{tab:brkga-180s} apresenta os resultados disponíveis do BRKGA,
-com a configuração 3 e 180 segundos totais por execução.
+com a configuração 3 e orçamento total por execução indicado na coluna $B$:
+180 segundos nas quatro instâncias de treino e 40 segundos nas demais seis.
 As colunas Manual e Construtivo são referências fixas, iguais às da
 Tabela~\ref{tab:ufes-180s}; o construtivo não inicializa a população BRKGA.
 As estatísticas do BRKGA e sua redução relativa a $f_C$ são calculadas
 com as melhores grades factíveis disponíveis no prazo, revalidadas pelo
-avaliador completo. DP é o desvio-padrão amostral. Os traços indicam
-ausência de resultado para a instância nesta coleta.
+avaliador completo. DP é o desvio-padrão amostral. Os traços indicam ausência
+de solução factível no prazo, como ocorreu em Alegre-ES (2026/2), sem provar
+inviabilidade da instância. Os resultados de 40 segundos não constituem
+comparação sob orçamento comum com o ALNS da Tabela~\ref{tab:ufes-180s}.
 A Tabela~\ref{tab:eri-es-referencia} mantém os valores publicados no ERI-ES
 como registro bibliográfico, sem confronto numérico com a campanha atual.
 
@@ -1100,36 +1103,39 @@ Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & 435 & 440,50 & 4,97 & 29,84 
 % \end{minipage}
 \par\bigskip
 
-% Fonte: tabelas/brkga_ufes_180s.json; contagens, sementes e hashes preservados no recorte.
+% Fontes: tabelas/brkga_ufes_180s.json e tabelas/brkga_ufes_40s.json.
+% Contagens, sementes, recibos, orçamentos e hashes preservados nos recortes.
 \caption{Resultados do BRKGA com brkgaAPI e dois genes por aula nas instâncias
-UFES, com orçamento de 180 segundos totais por execução.}
+UFES; $B$ indica o orçamento total por execução, em segundos. Traços indicam
+ausência de solução factível no prazo.}
 \label{tab:brkga-180s}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
-\multirow{2}{*}{Instâncias} & Manual & Construtivo & \multicolumn{4}{c}{BRKGA} \\
-\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(l){4-7}
-  & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
+\multirow{2}{*}{Instâncias} & \multirow{2}{*}{$B$} & Manual & Construtivo
+  & \multicolumn{4}{c}{BRKGA} \\
+\cmidrule(lr){3-3}\cmidrule(lr){4-4}\cmidrule(l){5-8}
+  & & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
 \midrule
 Alegre-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & ND & 1505  & 1475 & 1537,50 & 88,39 & 1,99 \\
+  & 180 & ND & 1505  & 1475 & 1537,50 & 88,39 & 1,99 \\
 Alegre-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & ND & 195   & 230 & 237,50 & 10,61 & -17,95 \\
-Alegre-ES (2026/1)  & ND & 2085  & --- & --- & --- & --- \\
-Alegre-ES (2026/2)  & ND & 20615 & --- & --- & --- & --- \\
+  & 180 & ND & 195   & 230 & 237,50 & 10,61 & -17,95 \\
+Alegre-ES (2026/1)  & 40 & ND & 2085  & 925 & 997,50 & 102,53 & 55,64 \\
+Alegre-ES (2026/2)  & 40 & ND & 20615 & --- & --- & --- & --- \\
 Vitória-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & \ManualFO{VIX_20232} & 355 & 270 & 275,00 & 7,07 & 23,94 \\
+  & 180 & \ManualFO{VIX_20232} & 355 & 270 & 275,00 & 7,07 & 23,94 \\
 Vitória-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & \ManualFO{VIX_20241} & 155 & 185 & 192,50 & 10,61 & -19,35 \\
-Vitória-ES (2025/1) & \ManualFO{VIX_20251} & 820 & --- & --- & --- & --- \\
-Vitória-ES (2025/2) & \ManualFO{VIX_20252} & 615 & --- & --- & --- & --- \\
-Vitória-ES (2026/1) & \ManualFO{VIX_20261} & 665 & --- & --- & --- & --- \\
-Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & --- & --- & --- & --- \\
+  & 180 & \ManualFO{VIX_20241} & 155 & 185 & 192,50 & 10,61 & -19,35 \\
+Vitória-ES (2025/1) & 40 & \ManualFO{VIX_20251} & 820 & 760 & 802,50 & 60,10 & 7,32 \\
+Vitória-ES (2025/2) & 40 & \ManualFO{VIX_20252} & 615 & 630 & 645,00 & 21,21 & -2,44 \\
+Vitória-ES (2026/1) & 40 & \ManualFO{VIX_20261} & 665 & 610 & 620,00 & 14,14 & 8,27 \\
+Vitória-ES (2026/2) & 40 & \ManualFO{VIX_20262} & 620 & 610 & 617,50 & 10,61 & 1,61 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
 % Nota preservada no fonte; ocultada no PDF por solicitação do autor.
 % \begin{minipage}{\linewidth}\footnotesize
-% \textit{Notas:} --- indica resultado pendente, não zero ou inviabilidade.
+% \textit{Notas:} --- indica ausência de solução factível no prazo, não zero ou inviabilidade.
 % $f_M$ e $f_C$ são as referências da Tabela~\ref{tab:ufes-180s}.
 % O BRKGA constrói sua própria população; $gap_C$ é a redução da melhor
 % FO em relação ao construtivo de referência, não uma melhoria de sua inicial.
