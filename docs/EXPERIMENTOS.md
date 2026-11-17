@@ -527,6 +527,18 @@ A coleta usa somente essa configuração: dez instâncias reais × 20 sementes A
 (2026113001–2026113020), 180 s totais por execução, uma thread e execução sequencial na
 Brisingr. São 200 execuções, cerca de 10 h nominais mais preparação e persistência.
 A Toy fica nos testes. Não compara com a configuração antiga nem executa novo irace.
+O perfil opcional `5h` usa dez sementes próprias (2026113101–2026113110) nas mesmas dez
+instâncias, totalizando 100 execuções e 5 h nominais, mais preparação e gravação. Não é
+um prazo rígido de cinco horas. Mantém parâmetros, orçamento individual e construção;
+salva em `alns_pos_irace_vix_180s_brisingr_5h/`, separado do perfil padrão `20sementes`.
+Para a coleta menor, acrescentar `-Perfil 5h` em todas as etapas, inclusive `Status`:
+
+```powershell
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Perfil 5h -Etapa Conferir
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Perfil 5h -Etapa Completo -MaquinaOciosa
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Perfil 5h -Etapa Status
+```
+
 As quatro instâncias de treino e as seis de avaliação permanecem identificadas; a etapa
 `execucao_congelada` produz estatísticas descritivas, sem ranking de configurações.
 A auditoria de influência das exposições antigas continua pendente: esta coleta não

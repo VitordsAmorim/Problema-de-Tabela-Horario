@@ -12,11 +12,12 @@ from timetable.experiments.comparacao import adaptadores, campanha, protocolo
 pytestmark = pytest.mark.rapido
 
 
-def test_200_execucoes_preservam_parametros_particoes_e_orcamento():
-    c = fluxo.carregar(RAIZ)
+@pytest.mark.parametrize("perfil,total", [("20sementes", 200), ("5h", 100)])
+def test_execucoes_preservam_parametros_particoes_e_orcamento(perfil, total):
+    c = fluxo.carregar(RAIZ, perfil)
     p = fluxo.plano_base(RAIZ, c)
     fluxo.conferir_plano_congelado(p, RAIZ)
-    assert len(protocolo.tarefas(p)) == 200
+    assert len(protocolo.tarefas(p)) == total
     assert len(p["particoes"]["treino"]) == 4
     assert len(p["particoes"]["avaliacao_final"]) == 6
     assert "toy_UFES" not in p["instancias"]
@@ -28,6 +29,25 @@ def test_200_execucoes_preservam_parametros_particoes_e_orcamento():
     assert parametros["temperatura_minima"] == 0.479538
     assert parametros["selecao_reativa_b"] == 128
     assert parametros["max_iters_sem_melhoria"] is None
+
+
+def test_perfil_curto_separa_sementes_e_pasta_e_informa_5h(monkeypatch, tmp_path):
+    completo = fluxo.carregar(RAIZ)
+    curto = fluxo.carregar(RAIZ, "5h")
+    assert not set(curto["sementes"]) & set(completo["sementes"])
+    assert fluxo.pastas(RAIZ, curto) != fluxo.pastas(RAIZ, completo)
+    for k in ("configuracao", "tempo_total_s", "horizonte_resfriamento_iteracoes",
+              "instancias_sha256", "construtivos_novas", "seed_construcao_novas"):
+        assert curto[k] == completo[k]
+    for nome in ("ambiente_execucao", "identificar", "carregar_inicial", "montar_contexto"):
+        monkeypatch.setattr(fluxo, nome, lambda *a, **k: None)
+    r = fluxo.conferir(RAIZ, curto)
+    assert r["horas_nominais"] == 5 and r["execucoes"] == 100
+    assert fluxo.status(tmp_path, r["execucoes"])["buscas_alns_planejadas"] == 100
+    p = fluxo.plano_base(RAIZ, curto)
+    p["perfil_execucao"] = "20sementes"
+    with pytest.raises(ValueError, match="congelado"):
+        fluxo.conferir_plano_congelado(p, RAIZ)
 
 
 @pytest.mark.parametrize("campo,valor", [

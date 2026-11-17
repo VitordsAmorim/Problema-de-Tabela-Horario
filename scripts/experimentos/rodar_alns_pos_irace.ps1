@@ -1,4 +1,5 @@
 param(
+    [ValidateSet("20sementes", "5h")][string]$Perfil = "20sementes",
     [ValidateSet("Conferir", "Preparar", "Executar", "Completo", "Status", "Resumir")]
     [string]$Etapa = "Conferir",
     [switch]$MaquinaOciosa
@@ -29,7 +30,8 @@ try {
     $env:OPENBLAS_NUM_THREADS = "1"
     $env:MKL_NUM_THREADS = "1"
     $env:NUMEXPR_NUM_THREADS = "1"
-    $argumentosAlnsPos = @("-B", "-m", "timetable.experiments.alns_pos_irace", $Etapa.ToLowerInvariant())
+    $argumentosAlnsPos = @("-B", "-m", "timetable.experiments.alns_pos_irace",
+                           $Etapa.ToLowerInvariant(), "--perfil", $Perfil)
     if ($MaquinaOciosa) { $argumentosAlnsPos += "--maquina-ociosa" }
     & $pythonAlnsPos @argumentosAlnsPos
     if ($LASTEXITCODE -ne 0) { throw "Etapa $Etapa falhou; evidências preservadas." }

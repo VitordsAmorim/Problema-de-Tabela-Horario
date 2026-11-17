@@ -13,6 +13,13 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Coleta ALNS reduzida a dez sementes
+
+Antes de iniciar a coleta, o autor solicita uma versão menor para aproximadamente cinco
+horas. O perfil `5h` usa dez sementes próprias por instância (100 execuções), com os
+mesmos parâmetros selecionados e 180 s totais por execução. Os resultados e a preparação
+ficam separados da versão de 20 sementes. Cinco horas são nominais, sem corte global.
+
 ## 17/11/2026: Preservar legado e preparar coleta ALNS com a seleção VIX
 
 O autor adia a comparação antiga/nova e solicita preservar parâmetros e resultados

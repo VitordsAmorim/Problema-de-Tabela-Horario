@@ -27,8 +27,14 @@ CONFIG = "config/ufes/alns_pos_irace.json"
 ETAPAS = ("conferir", "preparar", "executar", "completo", "status", "resumir")
 
 
-def carregar(raiz: Path) -> dict:
+def carregar(raiz: Path, perfil: str = "20sementes") -> dict:
+    if perfil not in {"20sementes", "5h"}:
+        raise ValueError("Perfil deve ser 20sementes ou 5h")
     c = campanha.ler(raiz / CONFIG)
+    if perfil == "5h":
+        c.update(copy.deepcopy(c["perfil_5h"]))
+    c["perfil_execucao"] = perfil
+    quantidade = 10 if perfil == "5h" else 20
     origem = c["origem"]
     for k in ("manifesto", "resumo"):
         if sha256_arquivo(caminho(raiz, origem[k])) != origem[k + "_arquivo_sha256"]:
@@ -49,13 +55,13 @@ def carregar(raiz: Path) -> dict:
         raise ValueError("Parâmetros diferem da configuração selecionada")
     usadas = set(m["plano"]["sementes"] + m["plano"].get("sementes_utilizadas", []))
     if (c["versao"] != 1 or c["maquina"] != "Brisingr" or c["parallel"] != 1
-            or c["tempo_total_s"] != 180 or len(c["sementes"]) != 20
-            or len(set(c["sementes"])) != 20
+            or c["tempo_total_s"] != 180 or len(c["sementes"]) != quantidade
+            or len(set(c["sementes"])) != quantidade
             or any(type(s) is not int or s <= 0 for s in c["sementes"])
             or usadas.intersection(c["sementes"])
             or c["construtivos_novas"] != list(CONSTRUTIVOS)
             or c["seed_construcao_novas"] != 42):
-        raise ValueError("Campanha exige 20 sementes novas, 180 s e execução sequencial")
+        raise ValueError(f"Campanha exige {quantidade} sementes novas, 180 s e execução sequencial")
     p = modelo("ufes", "alns")
     nomes = p["particoes"]["treino"] + p["particoes"]["avaliacao_final"]
     if set(c["instancias_sha256"]) != set(nomes) or len(nomes) != 10:
@@ -82,7 +88,8 @@ def plano_base(raiz: Path, c: dict) -> dict:
              configuracoes=[copy.deepcopy(c["configuracao"])], sementes=c["sementes"],
              horizonte_resfriamento_iteracoes=c["horizonte_resfriamento_iteracoes"],
              espaco_parametros=c["espaco_parametros"], notas=[c["uso"]],
-             configuracao_congelada=CONFIG, independencia_teste="nao_declarada")
+             configuracao_congelada=CONFIG, independencia_teste="nao_declarada",
+             perfil_execucao=c["perfil_execucao"])
     refs = campanha.ler(raiz / c["referencias_treino"])
     for n in p["particoes"]["treino"]:
         p["entradas"][n] = copy.deepcopy(refs["entradas"][n])
@@ -94,12 +101,12 @@ def plano_base(raiz: Path, c: dict) -> dict:
 
 def conferir_plano_congelado(p: dict, raiz: Path) -> None:
     """Esta etapa descritiva não autoriza alterar parâmetros ou escolher nas reservadas."""
-    c = carregar(raiz)
+    c = carregar(raiz, p.get("perfil_execucao", "20sementes"))
     esperado = plano_base(raiz, c)
     for k in ("problema", "metodo", "nome", "configuracoes", "sementes", "instancias",
               "particoes", "parallel", "tempo_total_s", "horizonte_resfriamento_iteracoes",
               "espaco_parametros", "configuracao_congelada", "independencia_teste",
-              "fontes_auxiliares_sha256"):
+              "fontes_auxiliares_sha256", "perfil_execucao"):
         if p.get(k) != esperado[k]:
             raise ValueError(f"Execução difere do protocolo congelado: {k}")
     for n in p["instancias"]:
@@ -126,8 +133,10 @@ def conferir(raiz: Path, c: dict) -> dict:
                              sha256_esperado=e["inicial_sha256"], manifesto_obrigatorio=True)
         except (ValueError, OSError) as exc:
             pendencias.append(f"Inicial de treino {n}: {exc}")
+    n = len(p["instancias"]) * len(c["sementes"])
     return {"maquina": c["maquina"], "configuracao": c["configuracao"]["id"],
-            "execucoes": 200, "tempo_total_por_execucao_s": 180, "horas_nominais": 10,
+            "perfil": c["perfil_execucao"], "execucoes": n,
+            "tempo_total_por_execucao_s": 180, "horas_nominais": n * 180 / 3600,
             "horizonte_termico": c["horizonte_resfriamento_iteracoes"],
             "saida": str(pastas(raiz, c)), "buscas_executadas": 0, "pendencias": pendencias}
 
@@ -217,10 +226,10 @@ def resumir(pasta: Path) -> dict:
     return r
 
 
-def status(pasta: Path) -> dict:
+def status(pasta: Path, previstas: int = 200) -> dict:
     if not (pasta / "manifesto.json").exists():
         return {"etapa": "preparacao" if (pasta / "preparacao/pedido.json").exists()
-                else "nao_iniciada", "buscas_alns_planejadas": 200}
+                else "nao_iniciada", "buscas_alns_planejadas": previstas}
     m = campanha.ler(pasta / "manifesto.json")
     if identidade({k: v for k, v in m.items() if k != "sha256"}) != m["sha256"]:
         raise ValueError("Manifesto alterado")
@@ -233,13 +242,15 @@ def status(pasta: Path) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=ETAPAS, default="conferir", nargs="?")
+    ap.add_argument("--perfil", choices=["20sementes", "5h"], default="20sementes")
     ap.add_argument("--maquina-ociosa", action="store_true")
     args = ap.parse_args()
     raiz = raiz_dados().resolve()
-    c = carregar(raiz)
+    c = carregar(raiz, args.perfil)
     pasta = pastas(raiz, c)
     if args.etapa in {"status", "resumir"}:
-        print(json.dumps(status(pasta) if args.etapa == "status" else resumir(pasta),
+        print(json.dumps(status(pasta, len(c["instancias_sha256"]) * len(c["sementes"]))
+                         if args.etapa == "status" else resumir(pasta),
                          ensure_ascii=False, indent=2))
         return
     verificacao = conferir(raiz, c)
