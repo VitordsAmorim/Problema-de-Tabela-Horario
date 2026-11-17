@@ -774,14 +774,15 @@ $L$ & Tamanho da lista de candidatos & 2 a 8 & 2 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-RCL: lista restrita de candidatos, formada pelas inserções admissíveis de
-menor custo incremental; $L$ limita seu tamanho. População e tamanho da lista
-assumem valores inteiros.
-Uma população, uma thread, dois genes por aula e ausência de busca local
-são fixos. A população usa seis elites, dois mutantes e 12 filhos.
-A escolha é restrita ao racing; a reavaliação com novas sementes está pendente.
-\end{minipage}
+% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
+% \begin{minipage}{\linewidth}\footnotesize
+% RCL: lista restrita de candidatos, formada pelas inserções admissíveis de
+% menor custo incremental; $L$ limita seu tamanho. População e tamanho da lista
+% assumem valores inteiros.
+% Uma população, uma thread, dois genes por aula e ausência de busca local
+% são fixos. A população usa seis elites, dois mutantes e 12 filhos.
+% A escolha é restrita ao racing; a reavaliação com novas sementes está pendente.
+% \end{minipage}
 \par\bigskip
 \caption{ALNS UFES temporal: onze parâmetros do irace e configuração
 \texttt{r01\_elite004}, selecionada na reavaliação do treino a 180 segundos.}
@@ -804,14 +805,15 @@ $\pi$ & Penalidade interna por aula ausente & 100 a 10000 & $5782{,}647534$ \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-$w$, $k_r$, $\nu$ e $B$ assumem valores inteiros; os demais parâmetros são
-reais e usam escala linear. O horizonte térmico $H=4943$ foi
-calibrado no treino e permaneceu fixo; não é critério de parada.
-Piso de destruição três, seleção reativa e portfólio completo são fixos.
-Reaquecimento, destruição decrescente e penalidade adaptativa estão desativados.
-A penalidade $\pi$ guia a busca parcial; não integra a FO de uma grade factível.
-\end{minipage}
+% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
+% \begin{minipage}{\linewidth}\footnotesize
+% $w$, $k_r$, $\nu$ e $B$ assumem valores inteiros; os demais parâmetros são
+% reais e usam escala linear. O horizonte térmico $H=4943$ foi
+% calibrado no treino e permaneceu fixo; não é critério de parada.
+% Piso de destruição três, seleção reativa e portfólio completo são fixos.
+% Reaquecimento, destruição decrescente e penalidade adaptativa estão desativados.
+% A penalidade $\pi$ guia a busca parcial; não integra a FO de uma grade factível.
+% \end{minipage}
 \end{table}
 
 Os orçamentos de seis e 24 horas delimitam as respectivas sintonias,
@@ -923,24 +925,25 @@ comp21 & 74 & 74 & 74 & -- & -- & 178 & 2880/211 \\
 \endgroup
 
 \smallskip
-\parbox{0.98\linewidth}{\footnotesize
-Limite inferior: a FO ótima não pode ser menor que esse valor. Limite superior:
-custo de uma solução factível. Se coincidem, o ótimo está comprovado.
-Base e sintonizado: piloto anterior, com 360 iterações; comp01--comp07 mostram
-uma execução base (semente 7), e comp08--comp14 mostram médias das sementes 31 e 47.
-Melhor: mínimo observado entre quatro orçamentos e três sementes por instância,
-com o perfil ITC do piloto sintonizado, construção 42, teto de 2400 s por execução
-e Python 3.11.9. O lote tem 252 execuções completas e factíveis. Empates na FO
-usam o menor orçamento e, depois, a menor semente. As 21 grades escolhidas
-coincidem com os Excel; a coluna de origem informa iterações/semente.
-O resfriamento é recalculado por orçamento, mantendo a razão de declínio;
-as execuções maiores recomeçam da mesma inicial. São mínimos exploratórios
-obtidos com orçamentos diferentes, sem comparação sob tempo igual às referências
-ou às colunas anteriores. O lote inclui instâncias reservadas com finalidade
-diagnóstica; não constitui avaliação final nem seleção de parâmetros.
-O traço indica ausência de resultado naquela coluna.
-Os limites 64 e 62 de comp03 e comp15 reproduzem as fontes;
-essas instâncias são equivalentes em UD2.}
+% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
+% \parbox{0.98\linewidth}{\footnotesize
+% Limite inferior: a FO ótima não pode ser menor que esse valor. Limite superior:
+% custo de uma solução factível. Se coincidem, o ótimo está comprovado.
+% Base e sintonizado: piloto anterior, com 360 iterações; comp01--comp07 mostram
+% uma execução base (semente 7), e comp08--comp14 mostram médias das sementes 31 e 47.
+% Melhor: mínimo observado entre quatro orçamentos e três sementes por instância,
+% com o perfil ITC do piloto sintonizado, construção 42, teto de 2400 s por execução
+% e Python 3.11.9. O lote tem 252 execuções completas e factíveis. Empates na FO
+% usam o menor orçamento e, depois, a menor semente. As 21 grades escolhidas
+% coincidem com os Excel; a coluna de origem informa iterações/semente.
+% O resfriamento é recalculado por orçamento, mantendo a razão de declínio;
+% as execuções maiores recomeçam da mesma inicial. São mínimos exploratórios
+% obtidos com orçamentos diferentes, sem comparação sob tempo igual às referências
+% ou às colunas anteriores. O lote inclui instâncias reservadas com finalidade
+% diagnóstica; não constitui avaliação final nem seleção de parâmetros.
+% O traço indica ausência de resultado naquela coluna.
+% Os limites 64 e 62 de comp03 e comp15 reproduzem as fontes;
+% essas instâncias são equivalentes em UD2.}
 \end{table}
 
 
@@ -1063,12 +1066,16 @@ como registro bibliográfico, sem confronto numérico com a campanha atual.
 \cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(l){4-7}
   & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
 \midrule
-Alegre-ES (2023/2)$^{\dagger}$ & ND & 1505  & 1310 & 1325,00 & 7,45  & 12,96 \\
-Alegre-ES (2024/1)$^{\dagger}$ & ND & 195   & 120  & 125,00  & 3,33  & 38,46 \\
+Alegre-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
+  & ND & 1505  & 1310 & 1325,00 & 7,45  & 12,96 \\
+Alegre-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
+  & ND & 195   & 120  & 125,00  & 3,33  & 38,46 \\
 Alegre-ES (2026/1)  & ND   & 2085  & 730  & 759,50  & 17,71 & 64,99 \\
 Alegre-ES (2026/2)  & ND   & 20615 & 1535 & 1547,00 & 8,23  & 92,55 \\
-Vitória-ES (2023/2)$^{\dagger}$ & \ManualFO{VIX_20232} & 355 & 135 & 135,00 & 0,00 & 61,97 \\
-Vitória-ES (2024/1)$^{\dagger}$ & \ManualFO{VIX_20241} & 155 & 25  & 31,50  & 3,37 & 83,87 \\
+Vitória-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
+  & \ManualFO{VIX_20232} & 355 & 135 & 135,00 & 0,00 & 61,97 \\
+Vitória-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
+  & \ManualFO{VIX_20241} & 155 & 25  & 31,50  & 3,37 & 83,87 \\
 Vitória-ES (2025/1) & \ManualFO{VIX_20251} & 820 & 525 & 528,50 & 2,42 & 35,98 \\
 Vitória-ES (2025/2) & \ManualFO{VIX_20252} & 615 & 435 & 439,50 & 1,58 & 29,27 \\
 Vitória-ES (2026/1) & \ManualFO{VIX_20261} & 665 & 325 & 326,50 & 2,42 & 51,13 \\
@@ -1076,18 +1083,19 @@ Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & 435 & 440,50 & 4,97 & 29,84 
 \bottomrule
 \end{tabular*}
 \par\smallskip
-\begin{minipage}{\linewidth}
-\footnotesize
-\textit{Notas:} As estatísticas usam somente execuções
-completas e factíveis. $f_C$ é a FO da inicial fixa e DP é amostral.
-$f_M$ é a FO da grade UFES reconstruída, com salas do cadastro da instância:
-a publicada quando compatível e, nos demais encontros, a escolhida pelo modelo
-de alocação descrito no texto. ND indica ausência de grade completa no acervo.
-$^{\dagger}$~Instâncias de treino usadas na sintonia. As demais seis são
-descritas sem declaração de independência histórica, cuja auditoria está pendente.
-A Toy-UFES é didática e não integra esta campanha. O protocolo completo prevê
-20 execuções por instância e método; esses resultados ainda não estão disponíveis.
-\end{minipage}
+% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
+% \begin{minipage}{\linewidth}
+% \footnotesize
+% \textit{Notas:} As estatísticas usam somente execuções
+% completas e factíveis. $f_C$ é a FO da inicial fixa e DP é amostral.
+% $f_M$ é a FO da grade UFES reconstruída, com salas do cadastro da instância:
+% a publicada quando compatível e, nos demais encontros, a escolhida pelo modelo
+% de alocação descrito no texto. ND indica ausência de grade completa no acervo.
+% $^{\dagger}$~Instâncias de treino usadas na sintonia. As demais seis são
+% descritas sem declaração de independência histórica, cuja auditoria está pendente.
+% A Toy-UFES é didática e não integra esta campanha. O protocolo completo prevê
+% 20 execuções por instância e método; esses resultados ainda não estão disponíveis.
+% \end{minipage}
 \par\bigskip
 
 \caption{Estrutura dos resultados BRKGA nas instâncias UFES atuais:
@@ -1100,12 +1108,16 @@ e orçamento de 180 segundos totais por execução. Resultados pendentes.}
 \cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(l){4-7}
   & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
 \midrule
-Alegre-ES (2023/2)$^{\dagger}$ & ND & 1505  & --- & --- & --- & --- \\
-Alegre-ES (2024/1)$^{\dagger}$ & ND & 195   & --- & --- & --- & --- \\
+Alegre-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
+  & ND & 1505  & --- & --- & --- & --- \\
+Alegre-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
+  & ND & 195   & --- & --- & --- & --- \\
 Alegre-ES (2026/1)  & ND & 2085  & --- & --- & --- & --- \\
 Alegre-ES (2026/2)  & ND & 20615 & --- & --- & --- & --- \\
-Vitória-ES (2023/2)$^{\dagger}$ & \ManualFO{VIX_20232} & 355 & --- & --- & --- & --- \\
-Vitória-ES (2024/1)$^{\dagger}$ & \ManualFO{VIX_20241} & 155 & --- & --- & --- & --- \\
+Vitória-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
+  & \ManualFO{VIX_20232} & 355 & --- & --- & --- & --- \\
+Vitória-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
+  & \ManualFO{VIX_20241} & 155 & --- & --- & --- & --- \\
 Vitória-ES (2025/1) & \ManualFO{VIX_20251} & 820 & --- & --- & --- & --- \\
 Vitória-ES (2025/2) & \ManualFO{VIX_20252} & 615 & --- & --- & --- & --- \\
 Vitória-ES (2026/1) & \ManualFO{VIX_20261} & 665 & --- & --- & --- & --- \\
@@ -1113,14 +1125,15 @@ Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & --- & --- & --- & --- \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-\textit{Notas:} --- indica resultado pendente, não zero ou inviabilidade.
-$f_M$ e $f_C$ são as referências da Tabela~\ref{tab:ufes-180s}.
-O BRKGA constrói sua própria população; $gap_C$ será a redução da melhor
-FO em relação ao construtivo de referência, não uma melhoria de sua inicial.
-$^{\dagger}$~Instâncias de treino; a independência histórica das demais seis
-permanece pendente de auditoria. ND indica ausência de grade Manual completa.
-\end{minipage}
+% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
+% \begin{minipage}{\linewidth}\footnotesize
+% \textit{Notas:} --- indica resultado pendente, não zero ou inviabilidade.
+% $f_M$ e $f_C$ são as referências da Tabela~\ref{tab:ufes-180s}.
+% O BRKGA constrói sua própria população; $gap_C$ será a redução da melhor
+% FO em relação ao construtivo de referência, não uma melhoria de sua inicial.
+% $^{\dagger}$~Instâncias de treino; a independência histórica das demais seis
+% permanece pendente de auditoria. ND indica ausência de grade Manual completa.
+% \end{minipage}
 \end{table}
 
 % Fonte: docs/referencias/ERI-ES-2024-ARTIGO.pdf, p. 9, Tabela 1.
@@ -1149,12 +1162,13 @@ Vitória-ES (2024/1) & 1680 & 1185 & 1348 & 170 & 189 & 85,65 & 89,88 \\
 \hline\hline
 \end{tabular*}
 \par\smallskip
-\begin{minipage}{\linewidth}
-\footnotesize
-\textit{Fonte:} Tabela 1 do trabalho de \citet{lima:24}.
-Valores históricos preservados como registro bibliográfico, sem comparação
-numérica com a Tabela~\ref{tab:ufes-180s}, que utiliza entradas e protocolo próprios.
-\end{minipage}
+% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
+% \begin{minipage}{\linewidth}
+% \footnotesize
+% \textit{Fonte:} Tabela 1 do trabalho de \citet{lima:24}.
+% Valores históricos preservados como registro bibliográfico, sem comparação
+% numérica com a Tabela~\ref{tab:ufes-180s}, que utiliza entradas e protocolo próprios.
+% \end{minipage}
 \end{table}
 
 \subsection{Orçamento temporal, ablação e limitações}

@@ -578,7 +578,8 @@ dez sementes por instância, configuração `r01_elite004` e 180 s totais na Bri
 O recorte [ufes_10_sementes_180s.json](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_10_sementes_180s.json)
 registra estatísticas, sementes, parâmetros, ambiente, hashes e os identificadores
 dos 100 registros canônicos. A FO é a melhor factível disponível no prazo, DP é amostral
-e `gap_C` usa a melhor FO em relação à inicial. As quatro de treino permanecem marcadas;
+e `gap_C` usa a melhor FO em relação à inicial. As quatro de treino são identificadas
+na descrição do protocolo;
 não se declara independência histórica das outras seis. Os lotes antigos ficam como
 registro do projeto, sem confronto de desempenho com entradas atuais.
 
@@ -588,6 +589,9 @@ A Tabela 7 reserva os resultados BRKGA em estrutura separada, com dez instância
 referências Manual/Construtivo e estatísticas ainda pendentes. O construtivo é apenas
 referência para o BRKGA, não sua população inicial. A reprodução histórica ERI-ES é
 a Tabela 8. As tabelas 3 e 4 apresentam as faixas em notação textual simples.
+As notas explicativas abaixo das tabelas e seus marcadores estão comentados no LaTeX,
+preservados para revisão e ocultos no PDF. O texto principal mantém a distinção entre
+treino, coleta preliminar e protocolo planejado.
 A Tabela 3 apresenta a configuração 3, primeira elite do racing BRKGA API de seis
 horas (72 avaliações; população calibrada em 20–23), sem reavaliação independente
 concluída. A Tabela 4 apresenta os onze domínios temporais do ALNS e `r01_elite004`,
@@ -1137,6 +1141,60 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
 - **Ablação:** UFES aceita `uniforme` como controle. Mantém aquecimento sem reposição,
   sorteios, iniciais, portfólio e parâmetros; probabilidades ficam em 1/n. B delimita
   métricas; delta não atua nesse controle. A campanha deve alterar somente a seleção.
+
+### Pendência: campanha BRKGA para preencher a Tabela 7
+
+**Adiada pelo autor; não iniciar agora.** O escopo a preparar é de **20 sementes por
+instância, 180 segundos totais por execução**, nas dez instâncias UFES atuais:
+ALG_20232, ALG_20241, ALG_20261, ALG_20262, VIX_20232, VIX_20241, VIX_20251,
+VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez horas
+nominais sequenciais, além de preparação, encerramento e consolidação.
+Este registro define o trabalho futuro; não é um manifesto de campanha preparado.
+
+Configuração de partida: primeira elite **3** do irace BRKGA API de seis horas,
+com população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,
+probabilidade de herança elite **0,6875** e lista de candidatos de tamanho **2**.
+Manter motor `api_cpp`, decodificador Python determinístico, dois genes por aula,
+uma população, uma thread e ausência de busca local. A procedência está no
+[recorte das tabelas de parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json).
+A configuração é escolhida no racing; não declarar reavaliação independente concluída.
+
+Antes de executar, falta:
+
+1. **Congelar a escolha e a revisão executável.** Registrar a adoção da configuração 3,
+   os parâmetros completos, a origem do irace, o commit, Python 3.11.9, lock,
+   compilação C++ e hashes da API/DLL. Qualquer reavaliação para escolher parâmetros
+   deve ocorrer somente no treino, antes desse congelamento.
+2. **Definir a máquina e auditar 20 sementes novas.** Conferir o histórico das duas
+   máquinas antes de fixar os identificadores, conservando sementes de algoritmo,
+   construção e irace em campos distintos. Para comparação direta com o ALNS,
+   coletar ambos sob mesma máquina e protocolo; não reunir tempos da VIX e Brisingr.
+3. **Conferir entradas, pesos e fixações das dez instâncias.** Usar os hashes atuais e
+   referências compatíveis, verificadas pelo avaliador canônico. A referência de
+   fixações não vira indivíduo BRKGA; a população é construída pelo próprio motor.
+   Não reutilizar tempos de preparação medidos em outro equipamento.
+4. **Preparar plano e comando de execução com etapas separadas.** Criar configuração
+   congelada, conferência somente leitura, preparação explícita, execução, status e
+   consolidação, com retomada apenas da mesma revisão e manifesto. Usar coleção nova
+   em `outputs/ufes/brkga/campanhas/`, sem sobrescrever calibração ou racing. A etapa
+   de conferência não pode iniciar execução. O critério é tempo total de 180 s,
+   incluindo preparação e decodificação, sem teto de gerações como parada alternativa.
+5. **Validar a integração antes da campanha.** Conferir orçamento e interrupção,
+   propagação de erros, registro da melhor factível no prazo e preservação de fixações,
+   usando Toy/treino. Não executar as seis reservadas para escolher parâmetros ou tempo.
+6. **Executar somente quando solicitado e conferir a matriz completa.** Esperar
+   200 registros com sementes e estado explícitos, incluindo eventuais execuções sem
+   solução factível. Revalidar cada grade completa e suas seis parcelas de FO.
+   Manter identificadas as quatro instâncias de treino e a auditoria pendente de
+   exposição das outras seis; não declarar avaliação final independente sem essa auditoria.
+7. **Consolidar e preencher a Tabela 7.** Gerar recorte rastreável com factibilidade,
+   melhor FO, média, desvio amostral, pior FO, tempos e componentes por instância.
+   Publicar FO factível disponível até 180 s, indicando o número efetivo de factíveis;
+   não converter ausências em zero nem em FO penalizada. Calcular `gap_C` contra o
+   construtivo de referência, sem tratá-lo como inicial BRKGA. Atualizar a tabela e
+   legenda somente com a amostra efetivamente coletada. Preparar ZIP leve com
+   manifestos, parâmetros, sementes, registros canônicos e resumo para transferência,
+   sem `.venv`, compiladores ou binários desnecessários.
 
 ## Campanhas comparáveis de ALNS e BRKGA
 

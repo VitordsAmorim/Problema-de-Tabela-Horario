@@ -15,6 +15,11 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 17/11/2026: Artigo com sintonia temporal ALNS e BRKGA API
 
+O autor adia a campanha BRKGA para a Tabela 7 e solicita registrar suas pendências,
+com 20 sementes por instância e 180 s totais. O roteiro permanece na seção de decisões
+em aberto de `docs/EXPERIMENTOS.md`. As notas abaixo das tabelas do artigo e seus
+marcadores são comentados no LaTeX, preservando o conteúdo sem exibi-lo no PDF.
+
 O autor solicita restaurar o cabeçalho “Faixa”, simplificar os intervalos e explicar
 a lista restrita de candidatos nas tabelas de parâmetros. Os resultados BRKGA recebem
 estrutura própria na nova Tabela 7, abaixo da Tabela 6, com valores pendentes até a
