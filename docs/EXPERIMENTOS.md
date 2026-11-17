@@ -573,6 +573,15 @@ Saída: `outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr/`, com man
 iniciais, registros por execução, logs e, após conclusão, `resumo.json` e `resumo.csv`
 (média, desvio, melhor, pior e contagem de factíveis). `Resumir` exige a matriz completa.
 
+A Tabela 6 do artigo usa a coleta completa do perfil `5h`: 100 execuções factíveis,
+dez sementes por instância, configuração `r01_elite004` e 180 s totais na Brisingr.
+O recorte [ufes_10_sementes_180s.json](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_10_sementes_180s.json)
+registra estatísticas, sementes, parâmetros, ambiente, hashes e os identificadores
+dos 100 registros canônicos. A FO é a melhor factível disponível no prazo, DP é amostral
+e `gap_C` usa a melhor FO em relação à inicial. As quatro de treino permanecem marcadas;
+não se declara independência histórica das outras seis. Os lotes antigos ficam como
+registro do projeto, sem confronto de desempenho com entradas atuais.
+
 O pacote local `outputs/acervo/ufes/alns_legado_r03_c374.zip` preserva os parâmetros
 antigos, os 60 registros de `r03_c374` na seleção de 740 iterações, os 73 registros
 disponíveis do lote de 1.480 e o recorte de 68 completas usado no artigo. Inclui registros
@@ -646,9 +655,10 @@ Não há confirmação individual de sala pendente: o autor autorizou escolher r
 admissíveis pela factibilidade, priorizando os locais publicados.
 
 Manual e ALNS usam as mesmas entradas, pesos e avaliador; a atribuição de salas não
-relaxa restrições exclusivas do Manual. Os resultados ALNS antigos têm outros hashes
-e não sustentam a comparação com esse Manual. Substituir as colunas provisórias do
-construtivo/ALNS somente após a campanha compatível. Manual é um valor fixo por
+relaxa restrições exclusivas do Manual. A coleta `alns_pos_irace_vix_180s_brisingr_5h`
+tem entradas, pesos e assinatura do modelo compatíveis com esse Manual nas seis VIX,
+conferidos no recorte da Tabela 6. Os resultados ALNS antigos têm outros hashes
+e permanecem apenas como registro histórico. Manual é um valor fixo por
 instância, não uma nova observação a cada semente do ALNS. Alegre continua sem
 reconstrução completa por falta de grades institucionais.
 

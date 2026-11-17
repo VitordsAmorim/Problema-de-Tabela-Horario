@@ -795,7 +795,10 @@ Os limites 64 e 62 de comp03 e comp15 reproduzem as fontes;
 essas instâncias são equivalentes em UD2.}
 \end{table}
 
-\subsection{Sintonia e resultados descritivos UFES}
+\subsection{Registro da sintonia UFES por iterações}
+Esta seção preserva a sintonia histórica por iterações. Seus resultados não são
+comparados aos da campanha temporal com as entradas atuais, apresentada na
+Seção~\ref{sec:ufes-180s}.
 O treino UFES utiliza ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241.
 As iniciais factíveis, construídas com semente 42, permanecem fixas; suas
 FOs são 1685, 400, 565 e 285. A Toy serve apenas à verificação funcional.
@@ -803,7 +806,7 @@ O teste reservado reúne seis instâncias: Alegre em 2026/1 e 2026/2;
 Vitória em 2025/1, 2025/2, 2026/1 e 2026/2. O autor aprovou os bytes e
 declarou que verificações anteriores não influenciaram decisões de sintonia.
 As quatro de Vitória foram reaprovadas depois, na versão só com a turma regular
-do semestre (Seção~\ref{sec:ufes-20-sementes}). A sintonia, a seleção e as curvas
+do semestre (Seção~\ref{sec:ufes-180s}). A sintonia, a seleção e as curvas
 desta seção usam VIX\_20232 e VIX\_20241 com o LabGrad2 de 20 lugares, versão
 anterior à correção descrita naquela seção.
 
@@ -1129,12 +1132,28 @@ nem saturação da busca; os resultados são condicionados ao treino e a 740 ite
 \clearpage
 
 
-\subsection{Resultados UFES com 20 sementes por instância}
-\label{sec:ufes-20-sementes}
-A Tabela~\ref{tab:ufes-20-sementes} apresenta os resultados parciais da campanha
-de 200 execuções previstas nas dez instâncias UFES. O recorte contém 68 execuções
-completas, todas factíveis. O lote usa \texttt{r03\_c374}, 20 sementes por instância
-e 1.480 iterações, com Python 3.11.9. A inicial de cada instância é fixa, com semente 42.
+\subsection{Resultados UFES com dez sementes e orçamento temporal}
+\label{sec:ufes-180s}
+A Tabela~\ref{tab:ufes-180s} apresenta as 100 execuções concluídas nas dez
+instâncias UFES atuais, dez sementes por instância, todas com solução factível
+disponível no prazo. O lote usa a configuração \texttt{r01\_elite004}, selecionada
+no treino por irace temporal na VIXNBK235659 e congelada antes desta coleta.
+As execuções ocorreram sequencialmente na Brisingr, com Python 3.11.9,
+\texttt{PYTHONHASHSEED=0} e sementes ALNS 2026113101--2026113110.
+Cada execução dispõe de 180 segundos totais, incluindo preparação e o custo
+de construção creditado. O horizonte térmico de 4.943 iterações permanece
+como parâmetro da configuração; não é limite de iterações nem foi recalibrado
+na Brisingr. A parada é exclusivamente temporal.
+
+As iniciais são salvas e mantidas fixas nas dez execuções de cada instância.
+No treino, são as selecionadas entre 100 sementes do construtivo
+\texttt{fo\_gulosa\_cpp}: sementes 1035, 1086, 1010 e 1035, respectivamente,
+para ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241. Seus custos foram
+remedidos na Brisingr sem alterar as grades. Nas outras seis instâncias,
+usa-se a melhor inicial factível do portfólio de quatro construtivos com
+semente 42, debitando o custo conjunto dos quatro métodos do orçamento.
+Esses custos correspondem à construção das iniciais utilizadas; a sintonia
+e o estudo prévio de seleção das sementes construtivas são etapas separadas.
 
 A coluna Manual apresenta $f_M$, a FO das grades da UFES em Vitória reconstruídas
 no modelo, calculada com os mesmos pesos e o mesmo avaliador do ALNS. A reconstrução
@@ -1186,59 +1205,56 @@ instância e turmas da oferta registrada no repositório. O cadastro vigente con
 LabGrad1 com 44 lugares, LabGrad2 com 30 e LabGrad3 com 45; LabGrad4, com 45 lugares,
 está disponível a partir de 2024/1. As duas grades são factíveis, com
 $f_M=\ManualFO{VIX_20232}$ (2023/2) e $f_M=\ManualFO{VIX_20241}$
-(2024/1). Por serem instâncias de treino, esses valores são apenas descritivos. As
-colunas do construtivo e do ALNS de Vitória ainda vêm das versões anteriores das
-instâncias (de 2025/1 a 2026/2, com todos os períodos, turmas paralelas e optativas;
-em 2023/2 e 2024/1, com o LabGrad2 de 20 lugares) e não se comparam a $f_M$; a redução
-do ALNS em relação a $f_M$ será calculada com a campanha nova, na versão atual. \pendente{atualizar com a
-campanha \texttt{ufes\_20\_sementes\_180s\_20261111}}
+(2024/1). Por serem instâncias de treino, esses valores são apenas descritivos.
+As colunas Manual, Construtivo e ALNS das seis instâncias de Vitória usam
+agora os mesmos arquivos de entrada, pesos e assinatura do modelo, conferidos
+pelos respectivos manifestos. O Manual é uma referência fixa por instância,
+e não uma observação independente a cada semente. Os resultados das versões
+anteriores permanecem no acervo como registro, sem comparação numérica neste lote.
 
 O grupo Construtivo apresenta $f_C$, a FO da única solução inicial utilizada.
-Para o ALNS, $f_{best}$ é o menor valor final entre as $n$ execuções concluídas,
-$f_{avg}$ a média aritmética e DP o desvio-padrão.
+Para o ALNS, cada observação é a melhor FO factível disponível até 180 segundos
+totais; $f_{best}$ é o menor desses valores entre as dez sementes,
+$f_{avg}$ a média aritmética e DP o desvio-padrão amostral.
 A redução percentual em relação à inicial é
 $gap_C = 100\,(f_C-f_{best})/f_C$. 
-A Tabela~\ref{tab:eri-es-referencia} reproduz a tabela de referência do ERI-ES
-para facilitar a comparação visual com a Tabela~\ref{tab:ufes-20-sementes}.
+A Tabela~\ref{tab:eri-es-referencia} mantém os valores publicados no ERI-ES
+como registro bibliográfico, sem confronto numérico com a campanha atual.
 
 % Fonte das iniciais e do protocolo: plano congelado da campanha
-% outputs/ufes/alns/campanhas/ufes_20_sementes_1480/plano.json.
-% Recorte rastreável: tabelas/ufes_20_sementes_1480.json (data de captura no arquivo).
-% Leitura canônica de 68 registros completos; identidade, resfriamento, orçamento,
-% componentes e histórico conferidos. Estatísticas só de completas e factíveis.
-% O JSON preserva sementes, identificadores, hashes, FOs e contagens deste recorte.
-% Atualizar texto, linhas, cobertura e recorte juntos ao incorporar novas execuções.
-% A Toy está fora das 200 execuções; somente sua FO inicial validada é exibida.
+% outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/manifesto.json.
+% Recorte rastreável: tabelas/ufes_10_sementes_180s.json, revisão de execução 43ce866.
+% 100 registros completos e factíveis; FO no prazo, DP amostral e gap da melhor FO.
+% O JSON preserva sementes, parâmetros, ambiente, hashes e identificadores canônicos.
+% O recorte de 1.480 iterações permanece preservado, sem alimentar esta tabela.
 % Manual: outputs/ufes/referencia_ufes/resultados/fo_ufes.csv, recalculado em 14/11/2026;
 % VIX de 2025/1 a 2026/2 na versão turma regular, cadastro vigente e hashes no manifesto:
 % sala por encontro com origem e célula da matriz em salas/, penalidades e hashes no manifesto.
 % Versões anteriores em historico/v20261109 e historico/v20261111_lab2_20.
-% Colunas do construtivo e do ALNS: campanha de 1.480 iterações, versão das VIX com LabGrad2
-% de 30 lugares e todos os períodos; substituir pela campanha ufes_20_sementes_180s_20261111.
+% Entradas, pesos e assinatura do modelo coincidem entre o Manual e o lote atual.
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
-\caption{Campanha de 200 execuções nas instâncias UFES:
-grades manuais de Vitória e resultados parciais do construtivo e do ALNS a 1.480 iterações.}
-\label{tab:ufes-20-sementes}
+\caption{Resultados nas instâncias UFES atuais: dez sementes por instância,
+100 execuções factíveis do ALNS e orçamento de 180 segundos totais por execução.}
+\label{tab:ufes-180s}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
 \multirow{2}{*}{Instâncias} & Manual & Construtivo & \multicolumn{4}{c}{ALNS} \\
 \cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(l){4-7}
   & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
 \midrule
-Toy-UFES            & ---  & 40    & ---  & ---     & ---    & ---   \\
-Alegre-ES (2023/2)  & ND   & 1685  & 1300 & 1310,71 & 11,34  & 22,85 \\
-Alegre-ES (2024/1)  & ND   & 400   & 115  & 120,71  & 7,32   & 71,25 \\
-Alegre-ES (2026/1)  & ND   & 2085  & 740  & 747,14  & 9,06   & 64,51 \\
-Alegre-ES (2026/2)  & ND   & 17260 & 1525 & 1545,00 & 15,55  & 91,16 \\
-Vitória-ES (2023/2)$^{\dagger}$ & \ManualFO{VIX_20232} & 565   & 135  & 135,00  & 0,00   & 76,11 \\
-Vitória-ES (2024/1)$^{\dagger}$ & \ManualFO{VIX_20241} & 285   & 35   & 35,00   & 0,00   & 87,72 \\
-Vitória-ES (2025/1)$^{\dagger}$ & \ManualFO{VIX_20251} & 4145  & 2715 & 2727,86 & 31,87  & 34,50 \\
-Vitória-ES (2025/2)$^{\dagger}$ & \ManualFO{VIX_20252} & 2430  & 1995 & 2005,00 & 7,07   & 17,90 \\
-Vitória-ES (2026/1)$^{\dagger}$ & \ManualFO{VIX_20261} & 2920  & 1570 & 1784,17 & 155,48 & 46,23 \\
-Vitória-ES (2026/2)$^{\dagger}$ & \ManualFO{VIX_20262} & 2670  & 1600 & 1642,50 & 40,71  & 40,07 \\
+Alegre-ES (2023/2)$^{\dagger}$ & ND & 1505  & 1310 & 1325,00 & 7,45  & 12,96 \\
+Alegre-ES (2024/1)$^{\dagger}$ & ND & 195   & 120  & 125,00  & 3,33  & 38,46 \\
+Alegre-ES (2026/1)  & ND   & 2085  & 730  & 759,50  & 17,71 & 64,99 \\
+Alegre-ES (2026/2)  & ND   & 20615 & 1535 & 1547,00 & 8,23  & 92,55 \\
+Vitória-ES (2023/2)$^{\dagger}$ & \ManualFO{VIX_20232} & 355 & 135 & 135,00 & 0,00 & 61,97 \\
+Vitória-ES (2024/1)$^{\dagger}$ & \ManualFO{VIX_20241} & 155 & 25  & 31,50  & 3,37 & 83,87 \\
+Vitória-ES (2025/1) & \ManualFO{VIX_20251} & 820 & 525 & 528,50 & 2,42 & 35,98 \\
+Vitória-ES (2025/2) & \ManualFO{VIX_20252} & 615 & 435 & 439,50 & 1,58 & 29,27 \\
+Vitória-ES (2026/1) & \ManualFO{VIX_20261} & 665 & 325 & 326,50 & 2,42 & 51,13 \\
+Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & 435 & 440,50 & 4,97 & 29,84 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
@@ -1249,9 +1265,9 @@ completas e factíveis. $f_C$ é a FO da inicial fixa e DP é amostral.
 $f_M$ é a FO da grade UFES reconstruída, com salas do cadastro da instância:
 a publicada quando compatível e, nos demais encontros, a escolhida pelo modelo
 de alocação descrito no texto. ND indica ausência de grade completa no acervo.
-$^{\dagger}$~$f_M$ na versão atual da instância, com cadastro de recursos padronizado
-e turma regular em 2025/1 a 2026/2; $f_C$ e ALNS na versão anterior, ainda não comparáveis a $f_M$.
-A Toy-UFES é didática, sem grade institucional, e está fora das 200 execuções.
+$^{\dagger}$~Instâncias de treino usadas na sintonia. As demais seis são
+descritas sem declaração de independência histórica, cuja auditoria está pendente.
+A Toy-UFES é didática e não integra esta campanha.
 \end{minipage}
 \par\bigskip
 
@@ -1281,35 +1297,42 @@ Vitória-ES (2024/1) & 1680 & 1185 & 1348 & 170 & 189 & 85,65 & 89,88 \\
 \begin{minipage}{\linewidth}
 \footnotesize
 \textit{Fonte:} Tabela 1 do trabalho de \citet{lima:24}.
-Valores históricos para comparação visual;
-a comparação numérica com a Tabela~\ref{tab:ufes-20-sementes} exige
-compatibilizar formulação, pesos e protocolo experimental.
+Valores históricos preservados como registro bibliográfico, sem comparação
+numérica com a Tabela~\ref{tab:ufes-180s}, que utiliza entradas e protocolo próprios.
 \end{minipage}
 \end{table}
 
 \subsection{Orçamento temporal, ablação e limitações}
-O lote temporal UFES avalia a configuração já selecionada. Seu protocolo
-prevê 20 sementes para cada uma das dez instâncias, totalizando 200
-execuções independentes do ALNS. Cada execução dispõe de 180 segundos de busca,
-com a inicial da instância e os parâmetros da configuração \texttt{r03\_c374}
-fixos. Registra-se a evolução da melhor FO factível ao longo do tempo.
-Nesse lote, $I=740$ serve apenas para calcular o resfriamento. O tempo de busca
-é o único critério automático de parada. A Tabela~\ref{tab:ufes-20-sementes}
-refere-se ao lote parcial por iterações, anterior a esse protocolo temporal.
+O lote da Tabela~\ref{tab:ufes-180s} aplica a configuração temporal congelada,
+sem nova seleção entre parâmetros ou orçamentos. O tempo contabilizado médio
+foi 180,74 segundos e o máximo 181,21 segundos, incluindo o encerramento.
+As estatísticas da tabela usam somente incumbentes disponíveis até o limite
+de 180 segundos; neste lote, nenhuma FO de encerramento difere da FO no prazo.
+A factibilidade, a cobertura de aulas e os componentes foram conferidos
+pelo avaliador completo nas 100 soluções salvas.
+
+A configuração provém do espaço temporal de onze parâmetros. Usa fração
+de destruição 0,201338, $B=128$, $\delta=2{,}194334$, temperaturas absolutas
+$T_0=143{,}991013$ e $T_{\min}=0{,}479538$, com horizonte de 4.943 iterações.
+Os demais valores, as sementes e os hashes constam do recorte rastreável
+da tabela e da configuração congelada no repositório. A aplicação na
+Brisingr não constitui recalibração do horizonte térmico nem permite
+reunir seus tempos aos das avaliações de sintonia na VIXNBK235659.
 
 As 740 iterações representam o horizonte operacional da campanha de seleção
 concluída; não demonstram saturação nem igualam tempo entre aplicações.
 O estudo controlado de sensibilidade a 1.480 iterações permanece no treino,
 com sementes novas e controles pareados: extensão com o cronograma térmico
 original e recálculo do resfriamento para o novo horizonte. Esses resultados
-ainda estão pendentes. Esse estudo é distinto do lote da
-Tabela~\ref{tab:ufes-20-sementes}, que mantém somente o resfriamento original.
+ainda estão pendentes. Esse estudo histórico é distinto do lote temporal
+da Tabela~\ref{tab:ufes-180s}.
 Não se abre outro bloco de seleção sem uma pergunta concreta de estabilidade.
 
-A avaliação principal exige sintonia do ALNS pelo orçamento temporal do
-teste, na VIXNBK235659, em janelas sem outras cargas intensivas.
-Pilotos no treino medirão vazão, custo e convergência para definir $B$ e
-o horizonte térmico; o intervalo $[80;140]$ não é transferido automaticamente.
+A configuração temporal aqui aplicada foi selecionada no treino na
+VIXNBK235659. O lote local é descritivo: quatro instâncias participaram da
+sintonia e as seis restantes têm exposições anteriores cuja influência
+sobre decisões ainda precisa ser auditada. Não se declara, portanto,
+avaliação final independente nem se escolhem parâmetros a partir deste lote.
 No ITC, o orçamento e o paralelismo também dependem dessas medições,
 sem herdar três rodadas de 10.000 avaliações da UFES.
 Verificações em brisingr não calibram a máquina de campanha.
@@ -1345,12 +1368,13 @@ avaliação, domínios e portfólios às diferenças entre as formulações.
 A UFES acrescenta professores elegíveis, turnos, fixações, tipos de ambiente
 e penalidades institucionais; o ITC mantém suas regras e pesos oficiais.
 
-A sintonia UFES e a reavaliação das elites sustentam a escolha operacional
-\texttt{r03\_c374} para 740 iterações. Os resultados abrangem o treino e
-um recorte ainda parcial do lote UFES de 20 sementes por instância.
+A sintonia temporal UFES e a seleção no treino sustentam a aplicação
+da configuração congelada \texttt{r01\_elite004} nas dez instâncias atuais.
+As 100 execuções, com dez sementes por instância e 180 segundos totais,
+produziram soluções factíveis e estatísticas descritivas de qualidade.
 O piloto ITC é exploratório e as referências publicadas não são resultados
 do ALNS desenvolvido. Permanecem necessários os estudos de
-sensibilidade, a calibração e sintonia temporal, a avaliação reservada e
+sensibilidade, a auditoria de independência da avaliação reservada e
 a ablação. A contribuição metodológica está na adaptação da seleção por
 qualidade média e na preservação da melhor grade factível, sem reivindicar
 superioridade ou generalização ainda não demonstradas.

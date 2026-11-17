@@ -13,6 +13,17 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Tabela 6 com a campanha temporal concluída
+
+O autor encerra a comparação com instâncias antigas e mantém o legado apenas como
+registro. A Tabela 6 do artigo passa a usar as 100 execuções factíveis do perfil `5h`,
+com dez sementes por instância, `r01_elite004` e 180 s totais na Brisingr. O recorte
+JSON preserva procedência e estatísticas da campanha sem substituir manifestos antigos.
+As quatro instâncias de treino ficam identificadas; a independência histórica das
+outras seis não é declarada. Entradas, pesos e assinatura do modelo das seis VIX
+coincidem com a referência Manual vigente. Não se atribui superioridade à configuração
+por comparação com versões anteriores das entradas.
+
 ## 17/11/2026: Coleta ALNS reduzida a dez sementes
 
 Antes de iniciar a coleta, o autor solicita uma versão menor para aproximadamente cinco
