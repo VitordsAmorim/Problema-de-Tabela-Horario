@@ -124,7 +124,10 @@ def validar_plano(
     if set(nomes) - permitidas:
         raise ValueError(f'A etapa {plano["etapa"]} só admite a partição {grupo}')
     if plano["etapa"] == "execucao_congelada":
-        from timetable.experiments.alns_pos_irace import conferir_plano_congelado
+        if plano["metodo"] == "brkga":
+            from timetable.experiments.brkga_pos_irace import conferir_plano_congelado
+        else:
+            from timetable.experiments.alns_pos_irace import conferir_plano_congelado
 
         conferir_plano_congelado(plano, raiz)
         if preservado and platform.node().casefold() != "brisingr":

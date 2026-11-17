@@ -1,0 +1,128 @@
+"""A coleta das seis pendentes preserva a configuração e não refaz o treino."""
+
+import copy
+import sys
+
+import pytest
+
+from tests.apoio.caminhos import RAIZ
+from timetable.experiments import brkga_pos_irace as fluxo
+from timetable.experiments.comparacao import campanha, protocolo
+
+pytestmark = pytest.mark.rapido
+
+
+def test_matriz_congelada_preserva_particoes_e_primeira_elite():
+    c = fluxo.carregar(RAIZ)
+    p = fluxo.plano_base(RAIZ, c)
+    protocolo.validar_plano(p, RAIZ, preservado=False, conferir_iniciais=False)
+    tarefas = protocolo.tarefas(p)
+    assert len(tarefas) == 12 and len({t["id"] for t in tarefas}) == 12
+    assert set(p["instancias"]) == set(p["particoes"]["avaliacao_final"])
+    assert not set(p["instancias"]) & set(p["particoes"]["treino"])
+    assert len(p["particoes"]["treino"]) == 4
+    assert p["configuracoes"][0]["id"] == "cfg3"
+    assert p["tempo_total_s"] == 180 and p["parallel"] == 1
+    assert p["motor_brkga"] == "api_cpp" and p["genes_por_aula"] == 2
+    for n in p["instancias"]:
+        assert {t["seed"] for t in tarefas if t["instancia"] == n} == set(c["sementes"])
+        assert "medicao_construcao" not in p["entradas"][n]
+    assert p["independencia_teste"] == "nao_declarada"
+
+
+@pytest.mark.parametrize("campo,valor", [
+    ("tempo_total_s", 120), ("parallel", 2), ("sementes", [1, 2]),
+    ("motor_brkga", "python"), ("genes_por_aula", 1),
+    ("instancias", ["ALG_20261"]), ("independencia_teste", "confirmada"),
+])
+def test_recusa_alteracao_do_plano(campo, valor):
+    p = fluxo.plano_base(RAIZ, fluxo.carregar(RAIZ))
+    p[campo] = valor
+    with pytest.raises(ValueError, match="congelado"):
+        fluxo.conferir_plano_congelado(p, RAIZ)
+
+
+def test_recusa_referencia_trocada():
+    p = fluxo.plano_base(RAIZ, fluxo.carregar(RAIZ))
+    p["entradas"]["ALG_20261"]["inicial_sha256"] = "outro"
+    with pytest.raises(ValueError, match="congelado"):
+        fluxo.conferir_plano_congelado(p, RAIZ)
+
+
+def test_recusa_parametros_diferentes_da_elite(monkeypatch):
+    ler = campanha.ler
+
+    def adulterado(path):
+        r = ler(path)
+        if path == RAIZ / fluxo.CONFIG:
+            r["configuracao"]["parametros"]["populacao"] = 50
+        return r
+
+    monkeypatch.setattr(campanha, "ler", adulterado)
+    with pytest.raises(ValueError, match="elite selecionada"):
+        fluxo.carregar(RAIZ)
+
+
+def test_nao_permite_uso_das_reservadas_em_piloto():
+    p = fluxo.plano_base(RAIZ, fluxo.carregar(RAIZ))
+    p["etapa"] = "piloto"
+    with pytest.raises(ValueError, match="partição treino"):
+        protocolo.validar_plano(p, RAIZ, preservado=False, conferir_iniciais=False)
+
+
+def test_conferir_nao_prepara_nem_executa(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["brkga_pos_irace", "conferir"])
+    monkeypatch.setattr(fluxo, "raiz_dados", lambda: RAIZ)
+    monkeypatch.setattr(fluxo, "conferir", lambda *a: {"buscas_executadas": 0})
+    monkeypatch.setattr(fluxo, "preparar", lambda *a: pytest.fail("Preparação indevida"))
+    monkeypatch.setattr(campanha, "executar_plano", lambda *a: pytest.fail("Busca indevida"))
+    fluxo.main()
+    assert '"buscas_executadas": 0' in capsys.readouterr().out
+
+
+def test_completo_exige_declaracao_de_maquina_ociosa(monkeypatch):
+    monkeypatch.setattr(sys, "argv", ["brkga_pos_irace", "completo"])
+    monkeypatch.setattr(fluxo, "raiz_dados", lambda: RAIZ)
+    monkeypatch.setattr(fluxo, "conferir", lambda *a: {"buscas_executadas": 0})
+    monkeypatch.setattr(fluxo, "preparar", lambda *a: pytest.fail("Preparação indevida"))
+    with pytest.raises(SystemExit) as exc:
+        fluxo.main()
+    assert exc.value.code == 2
+
+
+def test_retomada_conserva_manifesto(tmp_path, monkeypatch):
+    (tmp_path / "manifesto.json").write_text("{}")
+    p = fluxo.plano_base(RAIZ, fluxo.carregar(RAIZ))
+    monkeypatch.setattr(campanha, "conferir", lambda *a: {"plano": p})
+    monkeypatch.setattr(campanha, "preparar", lambda *a: pytest.fail("Sobrescrita indevida"))
+    assert fluxo.preparar(RAIZ, fluxo.carregar(RAIZ), tmp_path)["plano"] == p
+
+
+@pytest.mark.parametrize("auditoria", [
+    {"conflitos": [{"seed": 2026123101}], "erros": []},
+    {"conflitos": [], "erros": [{"erro": "Registro inválido"}]},
+])
+def test_conflito_ou_erro_na_auditoria_impede_preparacao(tmp_path, monkeypatch, auditoria):
+    monkeypatch.setattr(fluxo, "auditar_sementes", lambda *a, **k: auditoria)
+    monkeypatch.setattr(campanha, "preparar", lambda *a: pytest.fail("Preparação indevida"))
+    with pytest.raises(ValueError, match="Auditoria"):
+        fluxo.preparar(RAIZ, fluxo.carregar(RAIZ), tmp_path)
+    assert not (tmp_path / "manifesto.json").exists()
+
+
+def test_resumo_usa_apenas_factiveis_sem_escolher_configuracao(tmp_path, monkeypatch):
+    p = fluxo.plano_base(RAIZ, fluxo.carregar(RAIZ))
+    linhas = [{"tarefa": t, "observacao": {"factivel": True, "fo": 100}}
+              for t in protocolo.tarefas(p)]
+    linhas[0]["observacao"] = {"factivel": False, "fo": 0}
+    monkeypatch.setattr(campanha, "resultados", lambda *a: (
+        {"plano": copy.deepcopy(p), "sha256": "original"}, linhas))
+    r = fluxo.resumir(tmp_path)
+    assert len(r["grupos"]) == 6
+    assert r["grupos"][0]["execucoes"] == 2 and r["grupos"][0]["factiveis"] == 1
+    assert r["grupos"][0]["n"] == 1
+    assert "ranking" not in r and r["independencia_teste"] == "nao_declarada"
+
+
+def test_status_antes_de_iniciar(tmp_path):
+    assert fluxo.status(tmp_path) == {"etapa": "nao_iniciada", "previstas": 12, "concluidas": 0}

@@ -1,5 +1,9 @@
 # Testes
 
+`experiments/test_brkga_pos_irace.py` confere as 12 tarefas nas seis instâncias
+pendentes, parâmetros e referências congelados, auditoria de sementes, retomada e
+consolidação de FO factível. A conferência não executa buscas.
+
 `experiments/test_alns_pos_irace.py` confere a configuração congelada e as 200 tarefas,
 separação de partições, orçamento, resumo sem seleção e retomada sem reconstrução.
 `test_alns_pos_irace_integracao.py` verifica a factibilidade das iniciais com política fixa

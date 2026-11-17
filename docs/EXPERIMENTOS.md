@@ -1151,6 +1151,42 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
   sorteios, iniciais, portfólio e parâmetros; probabilidades ficam em 1/n. B delimita
   métricas; delta não atua nesse controle. A campanha deve alterar somente a seleção.
 
+### BRKGA: coleta das seis instâncias pendentes na Brisingr
+
+O [perfil congelado](../config/ufes/brkga_pos_irace.json) aplica a primeira elite
+`cfg3` do irace API às instâncias ALG_20261, ALG_20262, VIX_20251, VIX_20252,
+VIX_20261 e VIX_20262. São duas sementes distintas (`2026123101` e `2026123102`)
+por instância, 180 s totais por execução e paralelismo 1: **12 execuções e 36 minutos
+nominais**, além de preparação e consolidação. A configuração conserva população 20,
+elite 0,3061, mutantes 0,105, herança elite 0,6875 e lista de candidatos de tamanho 2,
+com API C++, decodificador Python determinístico e dois genes por aula.
+
+As referências de fixações vêm da preparação preservada da coleção
+`outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/`.
+Os caminhos, sementes construtivas e hashes estão congelados no perfil. O BRKGA
+não recebe essas grades como população e não debita tempos históricos do ALNS;
+seu executor mede a própria preparação dentro dos 180 s. Não há reconstrução
+implícita nem reavaliação para escolher parâmetros nas seis instâncias.
+As partições permanecem preservadas; a coleta é descritiva, sem declaração de
+independência histórica, e não substitui a campanha completa abaixo.
+
+Na raiz do checkout preparado, com `.venv` Python 3.11.9 e a DLL já compilada:
+
+```powershell
+.\scripts\experimentos\rodar_brkga_faltantes.ps1 -Etapa Conferir
+.\scripts\experimentos\rodar_brkga_faltantes.ps1 -Etapa Completo -MaquinaOciosa
+```
+
+`Conferir` valida revisão commitada, máquina, entradas, pesos, referências,
+compilação e sementes sem iniciar buscas. `Completo` prepara, executa e consolida.
+`Status` consulta o progresso; `Resumir` regenera JSON/CSV após todas as tarefas.
+Repetir `Completo` retoma somente pendências com a mesma revisão e manifesto.
+Os dados ficam em
+`outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_faltantes_2sementes/`,
+separados da coleta das quatro instâncias de treino. Não alterar código ou
+dependências durante a execução. Os resultados são consolidados pelo avaliador
+canônico e apenas as execuções factíveis entram nas estatísticas da FO.
+
 ### Pendência: campanha BRKGA para preencher a Tabela 7
 
 **Campanha completa adiada pelo autor; não iniciar agora.** A Tabela 7 já contém os

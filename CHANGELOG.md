@@ -13,6 +13,16 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Coleta BRKGA das seis instâncias pendentes
+
+O autor solicita duas sementes nas seis instâncias ainda sem resultados na Tabela 7.
+O perfil congela a primeira elite `cfg3` do irace API, dois genes por aula e 180 s
+totais, na Brisingr, com 12 tarefas sequenciais. As referências de fixações já
+validadas da campanha ALNS são reutilizadas sem incorporá-las à população BRKGA.
+O fluxo descritivo preserva as partições e recusa alterações de parâmetros,
+entradas ou revisão. Scripts preparados não iniciam a campanha automaticamente.
+A matriz de 20 sementes por instância continua como trabalho futuro.
+
 ## 17/11/2026: Artigo com sintonia temporal ALNS e BRKGA API
 
 A Tabela 7 recebe os resultados disponíveis de `cfg3` nas quatro instâncias de treino,

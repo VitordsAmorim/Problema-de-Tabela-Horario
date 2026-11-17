@@ -1,0 +1,91 @@
+{
+  "versao": 1,
+  "nome": "brkga_api_cfg3_brisingr_faltantes_2sementes",
+  "maquina": "Brisingr",
+  "tempo_total_s": 180,
+  "parallel": 1,
+  "sementes": [
+    2026123101,
+    2026123102
+  ],
+  "configuracao": {
+    "id": "cfg3",
+    "parametros": {
+      "fracao_elite": 0.3061,
+      "fracao_mutantes": 0.105,
+      "populacao": 20,
+      "probabilidade_elite": 0.6875,
+      "rcl_tamanho": 2
+    }
+  },
+  "origem": {
+    "arquivo": "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json",
+    "manifesto_sha256": "1b053ff5170302ccf067e74064d15c13b971f14e7f5df6a57dcd14772b5a0ba4",
+    "configuracao_irace": 3
+  },
+  "referencias_origem": {
+    "campanha": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h",
+    "manifesto_sha256": "1a7cbc8f48bcaf5bc66d792c28bcb5cbb8e7c7645de7832edf00c7cc60c9f726"
+  },
+  "instancias": [
+    "ALG_20261",
+    "ALG_20262",
+    "VIX_20251",
+    "VIX_20252",
+    "VIX_20261",
+    "VIX_20262"
+  ],
+  "entradas": {
+    "ALG_20261": {
+      "arquivo": "data/instances/ufes/ALG_20261.txt",
+      "inicial": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/preparacao/ALG_20261/001/ALG_20261/melhor.json",
+      "inicial_sha256": "e9043aeed4da39f940d197551b0b883f3930e5e40f8be6c71ff4ddc051aa01ff",
+      "seed_construcao": 42,
+      "maquina_construcao": "Brisingr"
+    },
+    "ALG_20262": {
+      "arquivo": "data/instances/ufes/ALG_20262.txt",
+      "inicial": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/preparacao/ALG_20262/001/ALG_20262/melhor.json",
+      "inicial_sha256": "0b86ec471d40045b057fe7935589ace2f5c9b0c8be235503f6e973c9adfb799d",
+      "seed_construcao": 42,
+      "maquina_construcao": "Brisingr"
+    },
+    "VIX_20251": {
+      "arquivo": "data/instances/ufes/VIX_20251.txt",
+      "inicial": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/preparacao/VIX_20251/001/VIX_20251/melhor.json",
+      "inicial_sha256": "6b8246e9c3c7ec4e083fb6da422bda4dbc409d5d0b83ed9b7a0d2a105f28c91c",
+      "seed_construcao": 42,
+      "maquina_construcao": "Brisingr"
+    },
+    "VIX_20252": {
+      "arquivo": "data/instances/ufes/VIX_20252.txt",
+      "inicial": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/preparacao/VIX_20252/001/VIX_20252/melhor.json",
+      "inicial_sha256": "1004629aea060fd6290bf4fce4417a81f8e4fcef88345f005cc8e463d638cb67",
+      "seed_construcao": 42,
+      "maquina_construcao": "Brisingr"
+    },
+    "VIX_20261": {
+      "arquivo": "data/instances/ufes/VIX_20261.txt",
+      "inicial": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/preparacao/VIX_20261/001/VIX_20261/melhor.json",
+      "inicial_sha256": "d9b50c3550ef4796f7bc5678e97e84e67c904efb920589aee5efda0b2a0ae20c",
+      "seed_construcao": 42,
+      "maquina_construcao": "Brisingr"
+    },
+    "VIX_20262": {
+      "arquivo": "data/instances/ufes/VIX_20262.txt",
+      "inicial": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/preparacao/VIX_20262/001/VIX_20262/melhor.json",
+      "inicial_sha256": "cf97d8630fdfd6aa0d53ed8329b2af4cfe5c71740dc99f6b60b81b12c521f0a7",
+      "seed_construcao": 42,
+      "maquina_construcao": "Brisingr"
+    }
+  },
+  "instancias_sha256": {
+    "ALG_20261": "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab",
+    "ALG_20262": "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2",
+    "VIX_20251": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
+    "VIX_20252": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900",
+    "VIX_20261": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2",
+    "VIX_20262": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6"
+  },
+  "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6"
+}
