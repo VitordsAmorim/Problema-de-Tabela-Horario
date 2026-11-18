@@ -123,8 +123,10 @@ comp01 a comp07 treino, comp08 a comp14 validação, comp15 a comp21 avaliação
 correção nas 21 não escolhem parâmetros. O piloto de sintonia não é conclusão competitiva.
 
 **BRKGA** ([guia](docs/BRKGA_E_CPLEX.md#brkga)). Motor clássico sem busca local; decodificadores
-determinísticos, sem sorteio, dois genes por aula no método padrão. O braço de uma chave
-compartilhada pertence somente ao estudo UFES no treino. Não importar motor nem operadores do ALNS.
+determinísticos, sem sorteio. UFES usa uma chave compartilhada por aula como padrão;
+duas chaves são opção explícita e braço de comparação no treino. ITC mantém dois genes.
+Planos e sintonias já congelados conservam a representação declarada; não reinterpretar
+os registros antigos. Não importar motor nem operadores do ALNS.
 Classificar factibilidade, outras violações, faltantes e FO; publicar só a melhor factível.
 UFES com fixas exige `--referencia-fixas`, que não vira população. Gerações não são iterações.
 Configurações iniciais não são parâmetros sintonizados.

@@ -117,7 +117,7 @@ def conteudo() -> list[tuple[str, str, list, list]]:
          "População 10, quatro gerações ou lista de candidatos de tamanho 3, quando aparecerem "
          "nesses exemplos, são escolhas didáticas: não são a configuração selecionada atual. "
          "Python e C++ não têm obrigação de produzir a mesma trajetória com a mesma semente."),
-        ("secao", "Configuração registrada para as execuções atuais"),
+        ("secao", "Configuração registrada nas coletas pós-irace"),
         ("tabela", [["BRKGA / " + brkga["configuracao"]["id"], "Valor"],
                     ["Genes por aula / motor / decodificador", "2 / C++ / Python"],
                     ["População", bp["populacao"]],

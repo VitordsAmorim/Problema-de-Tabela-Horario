@@ -160,8 +160,8 @@ def test_decodificacao_repetida_diversa_e_sem_sorteios(problema, tmp_path, monke
 
 def test_chave_compartilhada_equivale_a_dois_blocos_identicos():
     ctx = contexto()
-    atual = DecodificadorUFES(ctx)
-    piloto = DecodificadorUFES(ctx, chave_compartilhada=True)
+    atual = DecodificadorUFES(ctx, chave_compartilhada=False)
+    piloto = DecodificadorUFES(ctx)
     assert piloto.tamanho == len(ctx.aulas) == atual.tamanho // 2
     rng = random.Random(7)
     for _ in range(10):

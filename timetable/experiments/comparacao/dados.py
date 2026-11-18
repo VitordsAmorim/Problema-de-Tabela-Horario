@@ -111,6 +111,7 @@ def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) 
         "nome": f"piloto_{problema}_{metodo}",
         "problema": problema,
         "metodo": metodo,
+        **({"genes_por_aula": 1 if problema == "ufes" else 2} if metodo == "brkga" else {}),
         "etapa": "piloto",
         "dados_aprovados": problema == "ufes",
         "particoes_aprovadas": True,

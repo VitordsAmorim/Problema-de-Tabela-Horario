@@ -42,7 +42,8 @@ def exemplo() -> dict:
     entrada = RAIZ / "tests/fixtures/regressao_toy_740/toy_UFES.ctt"
     referencia = (RAIZ / "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909"
                   / "construtivos/toy_UFES/melhor.json")
-    dec, metadados = preparar("ufes", entrada, referencia=referencia, seed_referencia=42)
+    dec, metadados = preparar("ufes", entrada, referencia=referencia, seed_referencia=42,
+                             chave_compartilhada=False)
     rng = random.Random(7)
     cromossomo = tuple(rng.random() for _ in range(dec.tamanho))
     etapas, lista_atual = [], []

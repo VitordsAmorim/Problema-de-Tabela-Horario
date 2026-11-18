@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Uma chave como padrão operacional UFES
+
+Por escolha explícita do autor, novas execuções BRKGA UFES usam uma chave compartilhada
+por aula, inclusive com a API C++. Duas chaves ficam disponíveis por opção explícita;
+ITC conserva dois genes. A preferência operacional não altera os resultados anteriores
+nem equivale a uma conclusão de superioridade. Planos legados sem indicação de genes,
+perfis de irace e coletas congeladas preservam dois; novos planos registram um gene.
+O estudo pareado mantém ambos os braços explicitamente, sem modificar seu plano salvo.
+
 ## 17/11/2026: Estudo de uma chave com a API BRKGA
 
 Por solicitação dos orientadores, o executor UFES passa a aceitar a chave compartilhada

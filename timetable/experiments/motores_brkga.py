@@ -145,7 +145,7 @@ def trabalhador(pasta: Path, tarefa_id: str, tentativa: int) -> None:
         parametros=ParametrosBRKGA(**plano["parametros"]), codigo=plano["codigo"],
         destino=destino, run_id=run_id, referencia=RAIZ / ref["referencia"],
         seed_referencia=plano["seed_referencia"], rcl_tamanho=plano["rcl"],
-        tempo_total_s=plano["limite_total_s"], motor=variante,
+        tempo_total_s=plano["limite_total_s"], motor=variante, chave_compartilhada=False,
         protocolo={"tipo": plano["tipo"], "variante": variante, "tarefa_id": tarefa_id,
                    "par_id": tarefa["par_id"], "tentativa_par": tentativa,
                    "inicio_utc": datetime.now(timezone.utc).isoformat(),

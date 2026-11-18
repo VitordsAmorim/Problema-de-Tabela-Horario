@@ -143,7 +143,7 @@ def test_prazo_inclui_validacao_e_descarta_candidato_tardio():
 @pytest.mark.parametrize('fixar_sala', [None, 'r'])
 def test_ufes_duas_chaves_reproduz_grade_componentes_e_fixacoes(fixar_sala):
     ctx, ref = cenario(fixar_sala)
-    d = DecodificadorUFES(ctx, referencia=ref)
+    d = DecodificadorUFES(ctx, referencia=ref, chave_compartilhada=False)
     r = buscar(d, seed=13, parametros=params(populacao=6, geracoes=2))
     repetido = buscar(d, seed=13, parametros=params(populacao=6, geracoes=2))
     assert d.tamanho == 2 * len(ctx.aulas)
@@ -179,7 +179,7 @@ def test_procedencia_hash_e_python_isolado():
     assert manifesto['threads'] == manifesto['populacoes'] == 1
 
 
-@pytest.mark.parametrize('compartilhada', [False, True])
+@pytest.mark.parametrize('compartilhada', [False, True, None])
 def test_execucao_persistida_reavaliada_e_identifica_motor(tmp_path, compartilhada):
     from timetable.experiments.brkga import executar
     from timetable.experiments.registros import ler_registro, listar_registros
@@ -198,7 +198,7 @@ def test_execucao_persistida_reavaliada_e_identifica_motor(tmp_path, compartilha
     assert salvo['depois'] == json.loads(json.dumps(r['depois']))
     assert salvo['configuracao']['motor_brkga']['nome'] == 'api_cpp'
     assert salvo['orcamento']['avaliacoes'] == 16
-    genes_por_aula = 1 if compartilhada else 2
+    genes_por_aula = 2 if compartilhada is False else 1
     assert salvo['entrada']['decodificador']['genes_por_aula'] == genes_por_aula
     assert salvo['entrada']['decodificador']['tamanho_cromossomo'] == 16 * genes_por_aula
     assert salvo['depois']['avaliacao']['hard_ok']

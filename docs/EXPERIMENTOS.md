@@ -1304,8 +1304,10 @@ separadas; os tempos das máquinas não são reunidos. A conferência é somente
 construir referências, congelar a campanha e executar a matriz são etapas explícitas.
 Esse estudo da representação não usa as seis instâncias reservadas nem substitui a sintonia
 temporal ou a comparação entre ALNS e BRKGA.
-Mantêm-se duas chaves por aula no UFES com base no
-[resultado revisado do piloto local](BRKGA_E_CPLEX.md#resultado-revisado-e-escolha-da-representação).
+O padrão operacional UFES é uma chave por aula, por escolha do autor. Os estudos e
+planos congelados conservam suas representações explícitas. O
+[resultado revisado do piloto local](BRKGA_E_CPLEX.md#resultado-revisado-e-escolha-da-representação)
+permanece restrito às condições daquele estudo Python:
 As duas variantes obtiveram 100% de factibilidade e duas chaves apresentaram menor FO
 média nas quatro instâncias, com reduções de 4,46% a 16,87% aos 120 s.
 

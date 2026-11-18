@@ -34,6 +34,7 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
     assert len(paths) == 1 and not paths[0].exists()
     r = ler_registro(paths[0], detalhar=True)
     assert r['tipo'] == 'execucao_brkga' and r['depois']['avaliacao']['hard_ok']
+    assert r['entrada']['decodificador']['genes_por_aula'] == (1 if problema == 'ufes' else 2)
     assert r['orcamento']['geracoes_completas'] == 1
     assert r['orcamento']['avaliacoes'] == 11
     assert 'iters_executadas' not in r['orcamento'] and 'alns' not in r
@@ -67,6 +68,20 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
         db.execute('UPDATE solucoes SET digest=?', ('0' * 64,))
     with pytest.raises(ValueError, match='Hash divergente'):
         ler_registro(paths[0])
+
+
+def test_cli_ufes_aceita_dois_genes_explicitos(repositorio, monkeypatch):
+    ref = repositorio / ('outputs/ufes/solucoes_construtivas/iniciais_producao_20260909'
+                         '/construtivos/toy_UFES/melhor.json')
+    cli(repositorio, '--problema', 'ufes', '--metodo', 'brkga',
+        'data/instances/ufes/toy_UFES.ctt', '--genes-por-aula', '2', '--seed', '7',
+        '--populacao', '6', '--geracoes', '1', '--referencia-fixas', ref,
+        '--seed-referencia', '42')
+    monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
+    paths = listar_registros(repositorio / 'outputs/ufes/brkga/testes/atual')
+    registro = ler_registro(paths[0])
+    assert registro['entrada']['decodificador']['genes_por_aula'] == 2
+    assert registro['entrada']['decodificador']['tamanho_cromossomo'] == 32
 
 
 def test_config_de_outro_problema_nao_e_aceita(repositorio):

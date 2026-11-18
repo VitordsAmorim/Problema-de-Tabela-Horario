@@ -23,9 +23,11 @@ Motor clássico de uma população, sem busca local ou operadores ALNS.
 Decodificadores determinísticos próprios respeitam os modelos UFES/ITC;
 avaliadores, domínios e persistência são canônicos.
 
-**Cromossomo.** $2n$ chaves reais em $[0,1)$ para $n$ aulas, em ordem estável por
-identificador: o primeiro bloco dá prioridades; o segundo escolhe a posição na lista restrita
-de candidatos (RCL, tamanho inicial 3) da mesma aula. Empates por identificador e horário,
+**Cromossomo.** Na UFES, o padrão é $n$ chaves reais em $[0,1)$ para $n$ aulas, em ordem
+estável por identificador: a mesma chave participa do desempate da prioridade e escolhe
+a posição na lista restrita de candidatos (RCL, tamanho inicial 3). `--genes-por-aula 2`
+seleciona explicitamente $2n$ chaves, com um bloco para cada decisão. No ITC, somente
+a representação de dois genes está disponível. Empates por identificador e horário,
 sem sorteio na decodificação. O ITC escolhe a disciplina mais restrita (folga de períodos,
 grau de conflito, prioridade) e considera todas as salas livres; a RCL tem as inserções de
 menor delta UD2. A UFES prioriza fixas e menor domínio, com RCL pelo avaliador incremental.
@@ -77,9 +79,10 @@ comp01/02, sementes 7/11/19), sem equivalência de tempo nem conclusão de super
 ### Motor híbrido com brkgaAPI C++
 
 `--motor-brkga api_cpp` seleciona a API de Toso e Resende com o decodificador UFES
-Python, duas chaves por aula por padrão, uma população e uma thread. O motor padrão
-da CLI é `python`. O estudo de representação possui um executor próprio que também
-habilita uma chave compartilhada por aula com a API; os perfis de irace mantêm duas.
+Python, uma chave por aula por padrão, uma população e uma thread. O motor padrão
+da CLI é `python`. `--genes-por-aula 2` habilita a alternativa com a API ou com Python.
+Novos planos temporais UFES declaram `genes_por_aula=1`; planos antigos sem esse campo
+são interpretados como dois genes. Os perfis de irace já congelados mantêm duas chaves.
 O motor híbrido é uma integração experimental; desempenho e sintonia por tempo
 exigem campanha própria. A mesma semente não reproduz a trajetória do motor Python:
 o RNG é MTRand e a API produz filhos antes de mutantes.
@@ -404,7 +407,8 @@ O estudo `comparacao_chaves_api.ps1` compara somente a representação, usando `
 nos dois braços. Uma chave é compartilhada entre desempate da ordem das aulas e escolha
 na lista restrita de candidatos; duas chaves separam essas decisões. O decodificador,
 as regras hard, os seis componentes da FO e os operadores C++ permanecem os mesmos.
-Duas chaves continuam como padrão do método e da sintonia irace.
+Uma chave é o padrão das novas execuções UFES; este estudo executa explicitamente
+as duas representações. A sintonia irace congelada conserva duas chaves.
 
 | Condição | Valor |
 |---|---|
@@ -456,8 +460,10 @@ curvas e comparações pareadas; inferência só com a matriz completa de pares.
 
 ### Comparação UFES de uma ou duas chaves por aula
 
-**Decisão vigente: manter duas chaves por aula no BRKGA UFES.** O piloto local revisado
-favorece essa representação na FO aos 120 s. A síntese está em
+**Padrão vigente: uma chave compartilhada por aula no BRKGA UFES, por escolha do autor.**
+O piloto Python abaixo favoreceu duas chaves na FO aos 120 s, sob suas próprias condições.
+Esse resultado permanece registrado e não constitui evidência favorável ao novo padrão.
+A síntese está em
 [resultado e justificativa](#resultado-revisado-e-escolha-da-representação);
 o histórico da decisão fica no [CHANGELOG](../CHANGELOG.md).
 
@@ -687,7 +693,8 @@ todas as execuções concluídas na taxa e só as bem-sucedidas nas estatística
 
 ### Resultado revisado e escolha da representação
 
-Mantêm-se duas chaves por aula, uma para prioridade e outra para escolha da alocação.
+O piloto descrito nesta seção favoreceu duas chaves, uma para prioridade e outra para
+escolha da alocação. O padrão operacional UFES é uma chave, por escolha do autor.
 Uma chave compartilhada é uma representação válida e reduz o cromossomo de `2n` para `n`.
 No decodificador UFES, a prioridade só desempata após fixação e número de opções
 admissíveis. Reutilizar essa chave na RCL acopla ordem e escolha. Com duas chaves,
