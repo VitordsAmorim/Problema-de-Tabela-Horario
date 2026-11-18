@@ -13,6 +13,17 @@ rastreabilidade e validade experimental. O índice dos guias é a seção Guias 
   mesmo checkout: conferir `git status` antes de começar e reler um arquivo antes de reescrevê-lo.
   A comparação de chaves BRKGA também admite coleta na Brisingr, em checkout preparado,
   com perfil e sementes próprios; não reunir seus tempos com os da VIXNBK235659.
+- Caminhos confirmados: Brisingr usa
+  `C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario`; VIX usa
+  `C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario`.
+  Não enviar o caminho da Brisingr em comandos destinados à VIX; scripts devem resolver
+  a raiz a partir do próprio arquivo.
+- Na VIX, houve bloqueio por política de grupo ao BAT abrir `powershell.exe`.
+  Não presumir que um PowerShell interativo funcional autoriza esse executável filho.
+  Para a sequência de cinco dias, usar `scripts/experimentos/iniciar_irace_ufes_5dias.bat`,
+  que chama diretamente a `.venv\Scripts\python.exe`; aceita `conferir` e `status`.
+  Não recomendar `ExecutionPolicy Bypass` para bloqueio de programa nem alterar políticas
+  corporativas. Se Python, R ou compilador forem bloqueados, solicitar liberação ao administrador.
 
 ## Estrutura
 

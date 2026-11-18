@@ -56,25 +56,43 @@ $env:TT_RSCRIPT = "C:/Program Files/R/R-4.6.1/bin/Rscript.exe"
 & $env:TT_RSCRIPT --vanilla scripts/manutencao/preparar_irace.R
 ```
 
-Se necessário: `Set-ExecutionPolicy -Scope Process RemoteSigned`.
+Se um script `.ps1` for recusado pela política de execução, conferir a política permitida
+pela organização. Bloqueio de **programa** por política de grupo é outra restrição:
+`Set-ExecutionPolicy` e `-ExecutionPolicy Bypass` não liberam um executável bloqueado.
 Em campanha longa, impedir suspensão na tomada e registrar ambiente e concorrência.
 
 ## Segundo computador
+
+Na VIX, o repositório está em
+`C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario`.
+Na Brisingr, está em `C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario`.
+O BAT da sequência resolve a raiz pelo próprio arquivo, independente da pasta aberta no terminal.
 
 **Sequência ALNS → BRKGA API, cinco dias estimados por método:** preparar a VIX com
 a revisão commitada que contém
 [`iniciar_irace_ufes_5dias.bat`](../scripts/experimentos/iniciar_irace_ufes_5dias.bat),
 a `.venv` local e R/irace nas versões acima. Não copiar a `.venv` da Brisingr.
 Abrir esse BAT por duplo clique inicia a preparação e as duas sintonias automaticamente.
+Ele chama diretamente o Python da `.venv` e prepara as variáveis de ambiente, sem exigir
+ativação manual nem abrir `powershell.exe`, cuja chamada apresentou bloqueio na VIX.
+O mesmo coordenador Python mantém as verificações e proteções da campanha. O BAT não
+altera políticas do Windows; se Python, R ou `g++` forem bloqueados, é necessária liberação
+do administrador.
 O [protocolo](EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix) descreve as etapas,
 sementes, limites e as três pastas completas que devem ser coletadas ao final.
 
-Opções no terminal do VS Code, na raiz, sem iniciar buscas:
+Opções no terminal do VS Code da VIX, sem iniciar buscas:
 
 ```powershell
-.\scripts\experimentos\irace_ufes_5dias.ps1 -Etapa Conferir
-.\scripts\experimentos\irace_ufes_5dias.ps1 -Etapa Status
+& "C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario\scripts\experimentos\iniciar_irace_ufes_5dias.bat" conferir
+& "C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario\scripts\experimentos\iniciar_irace_ufes_5dias.bat" status
 ```
+
+Sem argumento, ou com `executar`, o BAT inicia/retoma a sequência. O segundo argumento
+opcional é o caminho entre aspas do `Rscript.exe`; o padrão é
+`%ProgramFiles%\R\R-4.6.1\bin\Rscript.exe`. Chamadas com argumento retornam ao terminal
+sem pausa e preservam o código de erro. O wrapper `irace_ufes_5dias.ps1` permanece
+opcional para terminais PowerShell autorizados.
 
 O BAT não atualiza Git nem instala pacotes. Confere a revisão, o lock instalado e R/irace;
 confere ou compila a API com `g++` **antes** da coleta e congela sua identidade.

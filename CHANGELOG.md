@@ -13,6 +13,16 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 18/11/2026: Iniciar a sequência VIX diretamente pelo Python local
+
+O BAT passa a chamar o coordenador Python da `.venv` sem abrir `powershell.exe`,
+etapa em que o autor encontrou bloqueio por política de grupo na VIX. A chamada
+preserva hash seed, limite de threads, verificação da revisão, proteção dos processos
+e prevenção de suspensão, sem alterar políticas corporativas ou o protocolo científico.
+Os modos `conferir` e `status` também usam o BAT. Os caminhos das duas máquinas e a
+restrição ficam registrados no `AGENTS.md` e no guia Windows para orientar novas sessões.
+A execução efetiva na VIX continua dependendo da conferência feita naquela máquina.
+
 ## 17/11/2026: Remover ZIPs locais com uma exceção ITC
 
 O autor determinou apagar todos os ZIPs do projeto, preservando somente
