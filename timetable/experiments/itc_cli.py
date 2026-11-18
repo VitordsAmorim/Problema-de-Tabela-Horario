@@ -1,4 +1,4 @@
-"""CLI ITC explícita; inicial obrigatória e coleção compacta, sem regras UFES."""
+"""CLI ITC explícita; inicial obrigatória, TXT oficial e metadados da execução."""
 
 import argparse
 import os
@@ -120,6 +120,9 @@ def main(argv: list[str]) -> None:
                  raiz_dados(), 'alns', problema='itc', algoritmo='alns',
                  finalidade='sanidade') / 'atual')
     print(f'Saída: {final}')
+    for entrada in entradas:
+        txt = final / 'resultados' / entrada.stem / f'seed{args.seed}.txt'
+        print(f'TXT oficial: {txt.resolve()}')
     for arquivo_excel in arquivos_excel:
         destino_excel = (arquivo_excel if args.dir_excel else
                          final / 'excel' / arquivo_excel.name)

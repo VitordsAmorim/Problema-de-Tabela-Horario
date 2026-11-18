@@ -14,7 +14,7 @@ O caminho é estável; estado e finalidade ficam nos metadados.
 | Conservar | Necessidade |
 |---|---|
 | Manifesto/plano, catálogo e estado | Matriz prevista, protocolo, sementes, commit, ambiente, parâmetros e hashes |
-| Coleção SQLite de resultados | Todas as repetições, FO e componentes, factibilidade, orçamento, tempos e grade final mínima |
+| Registros de resultados (TXT/JSON no ALNS-ITC; SQLite nos demais) | Todas as repetições, FO e componentes, factibilidade, orçamento, tempos e melhor grade por execução |
 | Iniciais compartilhadas e manifesto | Revalidar a origem, preservar fixações e contabilizar construção |
 | Eventos da melhor FO factível | Curvas por tempo, sem trajetória completa de cada iteração |
 | `irace.Rdata` e log por tentativa | Auditar sintonia, elites, sementes e encerramento |
@@ -90,9 +90,15 @@ resultados. Tempos de construção usados em comparação temporal devem ser da 
 ## Registros
 
 Usar `timetable.experiments.registros.{listar_registros,ler_registro,registro_existe}`.
-Um identificador `<coleção>/<instância>/<run_id>.json` pode ser lógico, sem JSON físico.
-Não copiar um ponteiro isolado. Os leitores aceitam os formatos preservados V1/V2;
-a escrita corrente é SQLite, com transações, deduplicação e hashes.
+Nas novas execuções ALNS-ITC, `<base>/<instância>/<run_id>.json` contém os metadados
+e `<run_id>.txt`, ao lado, contém a melhor grade factível no formato oficial.
+O JSON referencia o TXT por nome e SHA-256; a inicial continua compartilhada por referência.
+Não se grava SQLite nesses resultados. Transferir TXT, JSON e iniciais referenciadas juntos.
+
+Os demais métodos continuam usando SQLite, com transações, deduplicação e hashes.
+Neles, e em resultados históricos ALNS-ITC, o identificador JSON pode ser lógico,
+sem arquivo físico. Não copiar um ponteiro isolado. Os leitores aceitam todos esses
+formatos e os preservados V1/V2, sem converter nem reescrever resultados antigos.
 
 Para derivar o CSV canônico de execuções já lidas, usar
 `timetable.experiments.registros.exportar_tabela(registros, destino)`.
@@ -100,7 +106,8 @@ A exportação é atômica e não altera os registros de origem.
 
 O perfil `compacto` é padrão: configurações, pesos, ambiente, sementes, FO e componentes,
 factibilidade, faltantes, parada, orçamento, tempos, eventos e grade mínima.
-`diagnostico` acrescenta trajetória completa comprimida; usar apenas quando necessária.
+`diagnostico` acrescenta trajetória completa (no JSON do ALNS-ITC, comprimida na
+coleção SQLite dos demais); usar apenas quando necessária.
 
 O fluxo temporal `alns_ufes_11` usa diagnóstico para conservar a evidência dos pilotos
 e de cada avaliação do irace. Guarda FO e seis componentes, factibilidade, faltantes,
@@ -188,9 +195,33 @@ confere sua factibilidade e aplica apenas as regras do respectivo problema.
 
 ### Exportar solução ITC
 
+O ALNS-ITC salva o TXT oficial automaticamente, sem opção adicional:
+
+```text
+outputs/itc/alns/testes/atual/resultados/<instancia>/<run_id>.txt
+outputs/itc/alns/campanhas/<campanha>/resultados/<instancia>/<run_id>.txt
+```
+
+O JSON ao lado guarda a FO e a procedência; o TXT guarda somente a melhor grade
+factível daquela execução. Para a CLI com `--seed 7`, o nome é `seed7.txt`.
+Executores de comparação podem usar outras subpastas, sempre com TXT ao lado do JSON.
+
+Para resultados antigos em SQLite, para BRKGA ou para obter uma cópia em outro destino:
+
 ```powershell
 .\.venv\Scripts\python.exe scripts/analises/consultar_resultado.py REGISTRO --exportar-itc grade.out
 ```
+
+`grade.out` é texto simples no padrão `disciplina sala dia período`, sem cabeçalho,
+com índices iniciados em zero. Também pode se chamar `grade.txt` ou `grade.sol`.
+No comando de exportação, o arquivo precisa ser novo e sua pasta já deve existir.
+A grade é revalidada antes de escrever. A conferência externa exige executar o C++ oficial
+com a instância e a grade, seguindo o [guia ITC](../docs/ITC2007.md#validação-reproduzível).
+
+Esse formato de quatro campos é exclusivo do ITC. A grade UFES inclui também a
+identidade de cada aula, o professor escolhido e o tipo de recurso, preservados no
+registro canônico. Atualmente não há opção dedicada de exportação TXT da grade UFES;
+PDF/Excel e registros JSON/SQLite não devem ser confundidos com um TXT para o validador ITC.
 
 ### Horários das melhores execuções do irace
 

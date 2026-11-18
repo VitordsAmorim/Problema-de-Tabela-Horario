@@ -50,7 +50,7 @@ def test_legado_consulta_exporta_sem_reescrever(tmp_path):
     (tmp_path / "derivado/operadores.csv").write_bytes(b"alterado")
     with pytest.raises(ValueError, match="Derivado alterado"):
         conferir_derivados(tmp_path / "derivado")
-    with pytest.raises(ValueError, match="Somente o formato SQLite"):
+    with pytest.raises(ValueError, match="Somente o formato corrente"):
         salvar_registro(tmp_path / "novo/a.json", r, formato=2)
     assert not (tmp_path / "novo").exists()
 

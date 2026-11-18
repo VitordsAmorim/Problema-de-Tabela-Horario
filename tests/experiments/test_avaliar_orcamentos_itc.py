@@ -95,7 +95,12 @@ def test_itc_matriz_mesmas_iniciais_quatro_abas_e_zip(lote_itc, monkeypatch):
     escolhidas = selecionar_melhores(rs, ["comp01", "comp02"])
     with ZipFile(raiz / "lote.zip") as z:
         manifesto = json.loads(z.read("manifesto.json"))
-        assert "resultados/colecao.sqlite3" in manifesto["arquivos"]
+        assert "resultados/colecao.sqlite3" not in manifesto["arquivos"]
+        for path in listar_registros(atual / "resultados"):
+            for arquivo in (path, path.with_suffix(".txt")):
+                relativo = arquivo.relative_to(atual).as_posix()
+                assert relativo in manifesto["arquivos"]
+                assert z.read(f"slot/{relativo}") == arquivo.read_bytes()
         for linha in melhores:
             r = escolhidas[linha["instancia"]]
             assert linha["run_id"] == r["run_id"]
@@ -120,7 +125,8 @@ def test_itc_falha_arquiva_parcial_e_preserva_conclusao(lote_itc, monkeypatch, f
     args, raiz, _ = lote_itc
     estudo.main(args)
     base = raiz / ".tmp/testes/itc/alns/desempenho"
-    antigo = (base / "atual/resultados/colecao.sqlite3").read_bytes()
+    antigo = {p.relative_to(base / "atual").as_posix(): p.read_bytes()
+              for p in (base / "atual/resultados").rglob("*") if p.is_file()}
     run = estudo.executar
     chamadas = 0
 
@@ -139,13 +145,15 @@ def test_itc_falha_arquiva_parcial_e_preserva_conclusao(lote_itc, monkeypatch, f
     args[-1] = str(raiz / "parcial.zip")
     with pytest.raises(KeyboardInterrupt if falha == "interrupcao" else RuntimeError):
         estudo.main(args)
-    assert (base / "atual/resultados/colecao.sqlite3").read_bytes() == antigo
+    assert {p.relative_to(base / "atual").as_posix(): p.read_bytes()
+            for p in (base / "atual/resultados").rglob("*") if p.is_file()} == antigo
     with ZipFile(raiz / "parcial.zip") as z:
         assert not json.loads(z.read("slot/resumo.json"))["completo"]
         assert json.loads(z.read("slot/estado.json"))["estado"] == "falhou"
         assert not any(n.endswith(".xlsx") for n in z.namelist())
     with ZipFile(raiz / "parcial_anterior.zip") as z:
-        assert z.read("slot/resultados/colecao.sqlite3") == antigo
+        for relativo, dados in antigo.items():
+            assert z.read(f"slot/{relativo}") == dados
 
 
 def test_itc_recusa_configuracao_ufes_antes_de_buscar(lote_itc):

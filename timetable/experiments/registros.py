@@ -1,6 +1,6 @@
-"""Coleção SQLite nova e leitura compatível dos formatos históricos V1 e V2.
+"""Resultados em TXT/JSON para ALNS-ITC e SQLite para os demais métodos.
 
-``<base>/<instância>/<run_id>.json`` é um identificador lógico no formato novo.
+``<base>/<instância>/<run_id>.json`` é físico no ALNS-ITC e lógico na coleção SQLite.
 Os arquivos e ponteiros físicos V2 continuam legíveis, sem conversão automática.
 
 O leitor expande a estrutura canônica v1. Séries descartadas nunca são inventadas:
@@ -45,8 +45,13 @@ from .persistencia import (
 def salvar_registro(
     path: Path | str, payload: Mapping[str, Any], *, perfil: str = "compacto", formato: int = 3
 ) -> Path:
-    """Grava exclusivamente SQLite; formatos históricos são somente leitura."""
+    """Seleciona o armazenamento corrente; formatos históricos são somente leitura."""
     if formato == 3:
+        if (payload.get("tipo") == "execucao_alns"
+                and payload.get("problema") == "itc2007_cbctt"):
+            from .itc_registros import salvar
+
+            return salvar(path, payload, perfil)
         if payload.get("tipo") == "execucao_milp":
             from .cplex_registros import salvar
 
@@ -58,7 +63,7 @@ def salvar_registro(
         from timetable.experiments.alns_registros import salvar
 
         return salvar(path, payload, perfil)
-    raise ValueError("Somente o formato SQLite 3 pode ser gravado")
+    raise ValueError("Somente o formato corrente (3) pode ser gravado")
 
 
 def _detalhar(registro: dict, base: Path, grupo: str) -> None:
@@ -160,6 +165,10 @@ def ler_registro(path: Path | str, *, detalhar: bool = False) -> dict:
 
     path = caminho_output(path)
     registro = _ler_bruto(path)
+    if registro.get("_armazenamento", {}).get("formato") == "itc_txt_v1":
+        from .itc_registros import ler
+
+        return ler(path, registro, detalhar=detalhar)
     if registro.get("tipo") in {"execucao_milp", "execucao_cplex"} and registro.get("versao") == 2:
         from .cplex_registros import ler as ler_cplex
 
