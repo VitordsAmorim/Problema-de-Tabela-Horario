@@ -64,11 +64,15 @@ torna as iniciais incompatíveis e exige novo conjunto de iniciais e nova campan
 do autor sobre renovar iniciais e campanha. Nunca acrescentar assinatura em `compatibilidade.py` para contornar.
 
 **Iniciais.** O ALNS exige inicial salva e compatível e nunca reconstrói implicitamente.
-O próximo irace UFES usa somente as quatro iniciais de treino em
+As quatro iniciais da amostra histórica de treino estão em
 `outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/`,
 selecionadas do estudo de 100 sementes de `fo_gulosa_cpp`, por menor FO factível e
 menor semente no empate: ALG_20232=1035, ALG_20241=1086, VIX_20232=1010, VIX_20241=1035.
-`config/ufes/alns_irace_11.json` congela caminhos, sementes e hashes. O piloto conserva
+O treino corrente inclui também ALG_20251 e ALG_20252, por decisão do autor;
+as testemunhas de factibilidade não são iniciais oficiais. O próximo irace nas seis
+exige preparação explícita das novas iniciais e calibração do conjunto ampliado.
+`config/ufes/alns_irace_11.json` conserva os quatro caminhos, sementes e hashes e
+deixa as novas iniciais pendentes. O piloto preservado conserva
 essas grades; tempos da Brisingr exigem nova medição explícita antes do uso na VIX.
 O conjunto preservado `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`
 continua como evidência histórica, não como inicial compatível com as entradas reais atuais.
@@ -150,10 +154,12 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   com T0/Tmin absolutos e taxa geométrica derivada do horizonte. O plano-base
   `config/ufes/alns_irace_11.json` depende dos pilotos e de iniciais compatíveis.
   Reprodução preservada: `alns_reativo_740_4inst` (10 parâmetros, 740 iterações). Treino:
-  ALG_20232, ALG_20241, VIX_20232, VIX_20241. Teste reservado: ALG_20261, ALG_20262,
+  ALG_20232, ALG_20241, ALG_20251, ALG_20252, VIX_20232, VIX_20241.
+  As campanhas e calibrações preservadas com quatro instâncias mantêm seu alcance.
+  Teste reservado: ALG_20261, ALG_20262,
   VIX_20251, VIX_20252, VIX_20261, VIX_20262, conforme `config/ufes/protocolo.toml`.
   Aprovações valem por hash; auditar uso anterior nas duas máquinas. Não avaliar finalmente
-  as quatro de treino nem usar as seis reservadas para escolher parâmetros ou orçamento.
+  as seis de treino nem usar as seis reservadas para escolher parâmetros ou orçamento.
   O autor ainda precisa conferir se os lotes ALNS de novembro influenciaram decisões;
   não estender a declaração histórica de ausência de influência a essas observações.
   `config/ufes/alns_selecionado.json` congela a escolha no treino a 740 iterações; não é
@@ -185,8 +191,9 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
 - Alterar um fator por vez. Pares fixos destrutivo × reparo são "estudo fatorial" ou
   "sensibilidade", não contribuição marginal no portfólio reativo. Piloto não é conclusão.
 - O estudo dos construtivos usa as mesmas 100 sementes (1001–1100) nos quatro métodos e
-  quatro instâncias de treino: 1.600 construções, sem ALNS e sem seed 42 extra por padrão.
-  A consulta Excel com `r03_c374` nas dez reais e Toy é exploratória autorizada, não
+  seis instâncias de treino: 2.400 construções, sem ALNS e sem seed 42 extra por padrão.
+  O estudo preservado nas quatro originais conserva suas 1.600 construções.
+  A consulta Excel com `r03_c374` nas doze reais e Toy é exploratória autorizada, não
   seleção de parâmetros nem avaliação final; não substituir evidências científicas por ela.
 - O executor temporal devolve ao irace a melhor FO factível dentro do orçamento total,
   ou $10^{12}$ sem incumbente factível no prazo (`comparacao/adaptadores.py`). O target

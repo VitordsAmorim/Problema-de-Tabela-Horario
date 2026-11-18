@@ -6,12 +6,56 @@ problema e método de forma independente: o padrão continua UFES com ALNS.
 Preparar ambiente e terminal pelo [guia principal de execução](EXECUCAO_WINDOWS.md).
 Pastas, consulta e exportação seguem o [guia de armazenamento](../outputs/README.md).
 
+O protocolo UFES corrente tem seis instâncias de treino, incluindo ALG_20251 e ALG_20252,
+e seis reservadas. Os planos de sintonia, pilotos e estudos de chaves preservados neste
+guia mantêm a amostra original de quatro instâncias; seus resultados, populações e
+calibrações não se estendem automaticamente ao treino ampliado. Novos planos seguem
+as partições de `config/ufes/protocolo.toml` e exigem iniciais e piloto próprios.
+
 | Método | Problemas | Seleção | Configuração |
 |---|---|---|---|
 | BRKGA clássico | UFES e ITC | `--metodo brkga` | `config/ufes/brkga.toml`, `config/itc2007/cb_ctt/brkga.toml` |
 | MILP via DOcplex: CPLEX, HiGHS ou GLPK | Só UFES | `--problema ufes --metodo milp --solver cplex\|highs\|glpk` | `config/ufes/milp.toml` |
 
 ## BRKGA
+
+### Reavaliação exploratória da configuração 3 na Brisingr
+
+O lote `brkga_api_cfg3_brisingr_2sementes` repete somente a primeira elite (ID 3)
+do irace `irace_brkga_api_180s_6h` da VIX. A raiz principal da Brisingr usa a revisão
+commitada `54c8cf79ce8a2f1737fe699ef98f9df5b2692444`, com API compilada localmente.
+Parâmetros: população 20, fração elite 0,3061, mutantes 0,1050, probabilidade elite
+0,6875, RCL 2 e dois genes por aula. A etapa `piloto` identifica a repetição exploratória
+no treino; não é nova sintonia, seleção formal ou avaliação final.
+
+São duas sementes próprias (2026123001 e 2026123002), distintas das planejadas para a VIX,
+em ALG_20232, ALG_20241, VIX_20232 e VIX_20241: oito execuções sequenciais de 180 s,
+24 minutos nominais. Reservar aproximadamente 30 minutos, sem corte rígido no relógio.
+A referência são os parâmetros encontrados na VIX; sua calibração não é transportada.
+O novo plano registra a máquina, revisão, compilação e sementes locais. Não reunir os
+resultados ou tempos da Brisingr com os da VIX como repetições do mesmo experimento.
+
+No PowerShell da Brisingr, a partir da raiz principal:
+
+```powershell
+cd "C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario"
+$rodarCfg3 = '.\outputs\ufes\brkga\campanhas\brkga_api_cfg3_brisingr_2sementes\preparacao\reavaliar_brkga_cfg3.ps1'
+& $rodarCfg3 -Etapa Conferir
+& $rodarCfg3 -Etapa Executar -MaquinaOciosa
+# Após a preparação, consultar em outro terminal:
+& $rodarCfg3 -Etapa Status
+```
+
+`Conferir` não executa buscas. O lançador valida a origem das elites, os hashes das fontes,
+a revisão local commitada, a API, a máquina e as sementes; a retomada preserva concluídas.
+Os resultados ficam em `outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/`,
+com `resumo.json` gerado ao concluir as oito execuções. A sintonia VIX importada permanece
+em `outputs/ufes/brkga/irace/irace_brkga_api_180s_6h/`.
+
+**Pendências:** comparação com a configuração 7 adiada pelo autor, sem incluí-la neste lote.
+Uma comparação pareada futura com a configuração 7 e/ou referência deve manter sementes,
+instâncias, máquina e orçamento em plano próprio. Duas repetições permitem exploração,
+mas não demonstram estabilidade nem superioridade estatística da configuração 3.
 
 O [notebook didático da Toy UFES](../notebooks/brkga_toy/brkga_toy_passo_a_passo.ipynb)
 permite executar codificação, decodificação e evolução por etapas, com prints e conferência
@@ -65,6 +109,8 @@ própria de cada modelo. No ITC, dias e períodos são índices iniciados em zer
 `--criterio-parada tempo --tempo-max-s 60` roda até o limite de tempo;
 com critério `geracoes`, o tempo é teto de segurança e atingi-lo registra orçamento
 incompleto e retorna falha. Ctrl+C conserva a melhor factível validada.
+Os perfis base UFES e ITC usam 30 gerações e teto de 180 s; para uma execução
+temporal de 180 s, declarar `--criterio-parada tempo --tempo-max-s 180`.
 
 **Registros.** Testes em `outputs/<ufes|itc>/brkga/testes/atual/`. `--preservar NOME`
 exige revisão commitada; campanhas preservadas usam `finalidade=piloto` por padrão
@@ -92,6 +138,12 @@ tupla lexicográfica (incluindo cromossomo no desempate), garante pelo menos um 
 remove sintaxe C++ obsoleta e libera memória quando a inicialização é interrompida.
 Os operadores evolutivos e o algoritmo do RNG são os da API. Descrever cientificamente
 como **brkgaAPI adaptada**, especificando essas alterações.
+
+**Decisão pendente do autor.** Avaliar se a dissertação deve manter a adaptação com
+fitness lexicográfica ou usar a biblioteca original com fitness escalar. A discussão
+deve esclarecer o efeito sobre o BRKGA e sobre a justificativa metodológica aos
+professores da UFES. A avaliação das alternativas foi adiada a pedido do autor;
+não há mudança de implementação ou recomendação definida por esta pendência.
 
 A ponte C usa `ctypes`, da biblioteca padrão; não exige pybind11. OpenMP permanece
 desabilitado. Decodificação, validação completa, fixações e seis componentes continuam
@@ -287,16 +339,16 @@ seus tempos com medições na Brisingr.
 | Treino | ALG_20232, ALG_20241, VIX_20232 e VIX_20241, com hashes congelados |
 | Motores | `python` e `api_cpp`, ambos com duas chaves e uma thread |
 | Sementes | 2026111601 a 2026111610, iguais nos dois braços |
-| Orçamento | 120 s por braço; preparação e população inicial incluídas |
+| Orçamento | 180 s por braço; preparação e população inicial incluídas |
 | Parâmetros comuns | População 30, elite 0,2, mutantes 0,1, herança elite 0,7, RCL 3 |
 | Referência de fixações | Construção preservada, semente 42; não vira população |
-| Matriz | 4 × 10 × 2 = 80 execuções sequenciais; 2h40 nominais mais overhead |
-| Curvas | FO em 30, 60, 90 e 120 s; alvos 1,00/0,90/0,75 da FO da referência |
+| Matriz | 4 × 10 × 2 = 80 execuções sequenciais; 4h nominais mais overhead |
+| Curvas | FO em 45, 90, 135 e 180 s; alvos 1,00/0,90/0,75 da FO da referência |
 
 Com critério `tempo`, o campo `geracoes` não limita a busca. O teto é o tempo total
 de preparação mais busca; a compilação, a construção prévia das referências e o
 lançamento do processo não consomem esse teto. Verificações finais e persistência podem
-prolongar o tempo observado: a FO primária usa somente eventos dentro de 120 s.
+prolongar o tempo observado: a FO primária usa somente eventos dentro de 180 s.
 A vazão usa avaliações concluídas divididas pelo tempo observado antes da persistência,
 incluindo preparação e verificações finais; `execucoes.csv` também informa vazão da busca.
 
@@ -367,7 +419,7 @@ dois braços do par incompleto, sem juntar resultados de tentativas diferentes n
 escolher a melhor tentativa. Usa-se o primeiro par integral válido.
 
 **Resultados.** A pasta padrão é
-`outputs/ufes/brkga/campanhas/piloto_motores_brkga_vix/`. `resultados/` contém a
+`outputs/ufes/brkga/campanhas/piloto_motores_brkga_vix_180s/`. `resultados/` contém a
 coleção canônica; manter a coleção inteira ao transferir. `analise/` contém `resumo.json`
 e CSVs `execucoes`, `grupos`, `pares`, `comparacoes`, `marcos`, `eventos` e `alvos`.
 `grupos.csv` informa taxa de factibilidade, média, desvio, mediana, melhor e pior FO
@@ -393,19 +445,42 @@ e fontes Segoe UI do Windows. Para regenerar:
 .\.venv\Scripts\python.exe scripts/analises/gerar_pdf_brkga_api.py
 ```
 
+Para uma introdução curta, `output/pdf/brkga_api_passo_a_passo_toy.pdf` apresenta três
+páginas sobre entrada, dois genes, decoder e chamadas Python → C++ → Python.
+O exemplo usa uma execução real da API adaptada na Toy congelada, com população 10,
+duas gerações e semente 7: 26 avaliações, melhor factível com 16 aulas e FO 40.
+A referência de fixações tem semente 42. A melhor grade é guardada pelo Python durante
+os callbacks; a chamada nativa retorna um código de encerramento. O JSON de mesmo nome
+preserva o cromossomo, as alocações, a RCL observada, o histórico e a compilação usada.
+Esse novo PDF mantém o guia de seis páginas e inclui a síntese do piloto revisado de
+duas chaves, distinguindo-o da demonstração Toy e de uma comparação entre motores.
+
+A versão `output/pdf/brkga_api_passo_a_passo_toy_com_codigo.pdf` mantém as três páginas
+introdutórias e acrescenta três páginas com as chamadas Python, os argumentos concretos
+de `executar_brkga` e a consulta da grade retornada. Os links internos abrem arquivos e
+linhas no GitHub, fixados na revisão `54c8cf79ce8a2f1737fe699ef98f9df5b2692444`.
+Os blocos de preparação, busca e consulta foram executados com a API da demonstração:
+26 avaliações, FO 40 e ArcTec#3 no dia/período de índices 1/1, sala rB, professor Indaco.
+
 ### Comparação UFES de uma ou duas chaves por aula
 
 **Decisão vigente: manter duas chaves por aula no BRKGA UFES.** O piloto local revisado
-favorece essa representação na FO aos 120 s. A síntese está em
+favorece essa representação na FO aos 120 s já medidos. A síntese está em
 [resultado e justificativa](#resultado-revisado-e-escolha-da-representação);
 o histórico da decisão fica no [CHANGELOG](../CHANGELOG.md).
 
 O braço `compartilhada` usa a mesma chave para desempatar as aulas e escolher a alocação
 na RCL; `duas_chaves` usa uma chave para cada decisão. A comparação altera somente essa
 representação, mantendo motor, avaliador, RCL e parâmetros. A pergunta principal é qual
-representação entrega menor FO factível em 120 s nas quatro instâncias atuais de treino.
+representação entrega menor FO factível em 180 s nas quatro instâncias atuais de treino.
 O estudo também mede avaliações por segundo e tempo até alcançar qualidade comum. Não é
 avaliação final, sintonia de população ou comparação com ALNS.
+
+O orçamento vigente é 180 s. As medições preservadas a 120 s continuam com seu
+tempo real; não são resultados da nova coleta. Os menus usam nomes terminados em
+`_180s`, evitando retomar a campanha anterior com outro limite. Auditar novamente
+as sementes antes de preparar a coleta; conflitos com campanhas existentes exigem
+sementes inéditas declaradas no perfil, sem alterar os registros anteriores.
 
 Os protocolos executáveis fixam os hashes das entradas, sem modificar o protocolo das seis
 instâncias reservadas. O perfil local permite a primeira coleta na Brisingr; o perfil VIX
@@ -414,8 +489,8 @@ em uma mesma amostra, nem retomar uma campanha em outra máquina.
 
 | Perfil | Configuração | Sementes BRKGA | Campanha padrão |
 |---|---|---|---|
-| Local, Brisingr | [comparacao_chaves_local.json](../config/ufes/comparacao_chaves_local.json) | 2026111501–2026111530 | `chaves_ufes_treino_brisingr` |
-| VIXNBK235659 | [comparacao_chaves.json](../config/ufes/comparacao_chaves.json) | 2026111401–2026111430 | `chaves_ufes_treino_vix` |
+| Local, Brisingr | [comparacao_chaves_local.json](../config/ufes/comparacao_chaves_local.json) | 2026111501–2026111530 | `chaves_ufes_treino_brisingr_180s` |
+| VIXNBK235659 | [comparacao_chaves.json](../config/ufes/comparacao_chaves.json) | 2026111401–2026111430 | `chaves_ufes_treino_vix_180s` |
 
 O menu é [`scripts/experimentos/comparacao_chaves_brkga.ps1`](../scripts/experimentos/comparacao_chaves_brkga.ps1).
 Ele chama o [executor Python](../scripts/experimentos/comparacao_chaves_brkga.py), que valida
@@ -429,8 +504,8 @@ não reutilizar resultados de versões anteriores das instâncias.
 | Repetições | 30 sementes por perfil, iguais nos dois braços e distintas entre máquinas |
 | Referências de fixações | Conjunto novo, semente de construção 42, comum aos dois braços |
 | Parâmetros | População 30; elite 0,2; mutantes 0,1; herança elite 0,7; RCL 3 |
-| Orçamento | 120 s por braço, com preparação e população inicial; sem teto de gerações |
-| Marcos de qualidade | 30, 60, 90 e 120 s, prefixos da mesma execução |
+| Orçamento | 180 s por braço, com preparação e população inicial; sem teto de gerações |
+| Marcos de qualidade | 45, 90, 135 e 180 s, prefixos da mesma execução |
 | Alvos de qualidade | FO menor ou igual a 1,00, 0,90 e 0,75 vezes a FO da referência |
 | Máquina | Brisingr ou VIXNBK235659, conforme o perfil; Python 3.11.9 da `.venv` |
 | Matriz | 4 instâncias × 30 sementes × 2 braços = 240 execuções sequenciais por máquina |
@@ -525,7 +600,7 @@ O script usa somente as quatro instâncias de treino e os quatro construtivos
 `guloso_restricao_mrv_lcv`, `aleatorio`, `fo_gulosa_cpp` e `fo_elite`, com semente 42.
 O destino automático da CLI inclui o manifesto citável; não acrescentar `--dir-construtivos`.
 As referências precisam ser completas, factíveis, compatíveis e ter semente 42. A construção
-é custo prévio comum aos braços, declarado separadamente dos 120 s; a referência não vira
+é custo prévio comum aos braços, declarado separadamente dos 180 s; a referência não vira
 indivíduo da população BRKGA. Os alvos são calculados dessa referência antes da coleta,
 sem escolhê-los a partir dos resultados dos braços.
 
@@ -548,13 +623,13 @@ $env:NUMEXPR_NUM_THREADS = "1"
 .\.venv\Scripts\python.exe scripts/experimentos/comparacao_chaves_brkga.py `
     --config config/ufes/comparacao_chaves_local.json --conferir
 .\.venv\Scripts\python.exe scripts/experimentos/comparacao_chaves_brkga.py `
-    --config config/ufes/comparacao_chaves_local.json --preparar chaves_ufes_treino_brisingr
+    --config config/ufes/comparacao_chaves_local.json --preparar chaves_ufes_treino_brisingr_180s
 
 # Execução e análise usam o plano já congelado, sem substituir sua configuração.
 .\.venv\Scripts\python.exe scripts/experimentos/comparacao_chaves_brkga.py `
-    --executar chaves_ufes_treino_brisingr
+    --executar chaves_ufes_treino_brisingr_180s
 .\.venv\Scripts\python.exe scripts/experimentos/comparacao_chaves_brkga.py `
-    --analisar chaves_ufes_treino_brisingr
+    --analisar chaves_ufes_treino_brisingr_180s
 ```
 
 A retomada usa os pares completos. Se um par ficou incompleto, ambos os braços são
@@ -584,7 +659,7 @@ e gráficos desse tratamento. A pasta `analise/` continua representando a seleç
 O supervisor libera a solicitação de energia ao encerrar e registra falha se a coleta
 original terminar incompleta ou se já houver tentativas adicionais dos pares.
 
-**Métricas e análise predefinidas.** A métrica principal é a FO aos 120 s. Publicar taxa de
+**Métricas e análise predefinidas.** A métrica principal é a FO aos 180 s. Publicar taxa de
 factibilidade sobre todas as execuções concluídas, contagens de pares discordantes e FO
 somente para grades factíveis. Para diferenças pareadas de FO, usar as mesmas sementes em
 que ambos os braços tiveram sucesso, identificando que a conclusão é condicional a esse
@@ -601,13 +676,13 @@ transformam em novas instâncias: a inferência é condicionada a cada problema 
 do protocolo. Os marcos intermediários são descritivos, não quatro amostras independentes.
 
 Para tempo, separar preparação, busca e duração real incluindo verificações posteriores.
-O limite de 120 s governa a busca com preparação debitada; a duração real pode ultrapassá-lo
+O limite de 180 s governa a busca com preparação debitada; a duração real pode ultrapassá-lo
 por encerramento e validação. Os tempos são de parede. `total_contabilizado` vai da preparação
 interna ao fechamento do resultado, antes da persistência; não inclui início do processo,
 auditorias externas do executor nem gravação. Comparar avaliações por segundo e curvas FO × tempo;
 o tempo total imposto pelo protocolo não demonstra maior velocidade. Tempo até a primeira factível
 mede viabilidade, enquanto tempo até cada alvo mede obtenção de qualidade comum. Alvo não
-atingido em execução concluída é censurado aos 120 s: publicar taxa de alcance e média do
+atingido em execução concluída é censurado aos 180 s: publicar taxa de alcance e média do
 tempo limitado ao teto, preservando os insucessos. Falta de diferença significativa não
 demonstra equivalência; esse propósito exigiria margem prática predefinida.
 O teste principal usa a FO; as famílias secundárias de vazão, tempo limitado até a primeira

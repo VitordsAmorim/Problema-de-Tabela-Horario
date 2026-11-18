@@ -34,13 +34,18 @@ ALNS exige inicial salva e validada. Ambiente experimental: Python 3.11.9 na `.v
   [testes](tests/README.md) e [referências](docs/referencias/README.md).
 - [Decisões importantes](CHANGELOG.md).
 
-A UFES tem quatro instâncias de treino e seis reservadas no
+A UFES tem doze instâncias reais: seis de treino (incluindo ALG_20251 e ALG_20252)
+e seis reservadas no
 [protocolo](config/ufes/protocolo.toml). A aprovação das entradas por hash não encerra a
 auditoria do uso anterior das reservadas; essa conferência permanece pendente.
+As duas ALG de 2025 têm grades completas revalidadas pelo avaliador canônico;
+caracterização e evidências em [dados UFES](data/pacotes_instancias/README.md).
 
 O espaço temporal ALNS `alns_ufes_11` está implementado: 11 parâmetros conjuntos, reais
 lineares e temperaturas inicial/mínima absolutas. Faltam pilotos na VIXNBK235659,
-iniciais compatíveis e congelamento do orçamento antes da sintonia e da avaliação final.
+iniciais compatíveis para as seis de treino e congelamento do orçamento antes da sintonia
+e da avaliação final. Os pilotos e as seleções preservados com quatro instâncias não
+constituem calibração do treino ampliado.
 `r03_c374`, escolhida em 960 reavaliações a 740 iterações, é referência histórica;
 a [consulta em Excel](docs/EXPERIMENTOS.md#consulta-visual-ufes-em-excel) usa essa configuração
 somente para inspeção. Comparação temporal e ablação científicas continuam pendentes.

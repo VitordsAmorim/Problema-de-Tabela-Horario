@@ -13,6 +13,114 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Salvar a melhor grade de cada execução ALNS-ITC em TXT oficial
+
+Por decisão do autor, novas execuções ALNS-ITC guardam a melhor grade factível no
+TXT aceito pelo validador oficial, com metadados em JSON ao lado, sem SQLite.
+Isso permite validar diretamente a solução salva, preservando sementes, parâmetros,
+FO por componente, orçamento, tempos e referências verificadas por hash. Os leitores
+continuam consultando as coleções históricas sem conversão. A mudança é de persistência,
+sem alteração no algoritmo, nos operadores ou na função objetivo.
+
+A campanha após a nova sintonia fica pendente em `docs/EXPERIMENTOS.md`: N execuções
+por instância, inicialmente 20, e exportações da melhor factível de cada execução,
+com os formatos disponíveis no respectivo modelo. Não se conserva apenas a campeã
+global e não se inicia a coleta antes de selecionar e congelar os parâmetros.
+
+## 17/11/2026: Unificar os tetos experimentais vigentes em 180 segundos
+
+Após conversar com os professores, o autor determinou elevar a 180 s os
+experimentos ainda configurados com 120 s. Perfis BRKGA UFES/ITC, ALNS ITC,
+comparação de chaves, piloto de motores, defaults e scripts passam a esse teto.
+O piloto temporal comum também adota 180 s como padrão de inspeção. Os modos
+explícitos por iterações ou gerações continuam controles distintos; no temporal,
+esses contadores não encerram a busca. Não se alteraram modelo, FO ou sorteios.
+
+O ERI-ES 2024 declara na página 8, seções 3.3 e 4, 180 s por execução do ALNS
+e cinco execuções por instância, incluindo a Toy. Não são 20 repetições.
+O lote ALNS UFES mantém 20 sementes; o estudo de chaves mantém 30 e o piloto
+de motores mantém dez. Nenhuma nova campanha foi executada por esta alteração.
+Novas campanhas dos menus usam sufixo `_180s`; registros e fontes históricas
+continuam com os orçamentos reais de coleta. O perfil ITC sintonizado registra
+o teto original de 120 s em sua proveniência, sem atribuir os resultados antigos
+ao teto novo. Artigo, dissertação e guias distinguem esses regimes.
+
+Validação desta alteração: 113 testes rápidos e 135 testes de integração/regressão
+pertinentes aprovados, além da consistência documental. A Toy congelada manteve
+FO 40 → 35, factibilidade, seis componentes, 11 aulas alteradas e as 740 iterações;
+o controle do RNG também passou. Artigo, dissertação e guia didático BRKGA foram
+compilados e suas páginas alteradas inspecionadas. A suíte completa não foi executada.
+
+## 17/11/2026: Incorporar Alegre 2025/1 e 2025/2 ao treino
+
+O autor acrescentou ALG_20251 e ALG_20252 após conversar com os professores e
+determinou sua inclusão no treinamento, mantendo as seis reservadas. O protocolo
+passa a seis instâncias de treino e doze reais. Campanhas, seleções, iniciais e
+calibrações preservadas com quatro instâncias não foram ampliadas retroativamente;
+o plano-base de onze parâmetros exige iniciais e calibração para o treino ampliado.
+
+Correções autorizadas pelo autor: em ALG_20251, nome `ALG-2025-1`, `lab2` com 35
+lugares e campo explícito de zero optativas em `OC_N`; em ALG_20252, exclusão da
+fixação duplicada `TOPESPOC 1 5` (27 fixações) e remoção do vínculo de `CC_7` com
+`TOPOC2`, ausente em CURSOS. Não foi criada uma disciplina substituta. O `lab2`
+de ALG_20252 conserva os 30 lugares recebidos. As duas entradas registram os seis
+pesos do perfil obrigatório vigente, sem alterar a ponderação efetiva do modelo.
+
+Os bytes recebidos estão em `data/instances_historicas/ufes/v20261117_recebidas/`:
+ALG_20251 SHA-256 `b66a71f4c61b2bd073859a8dfb99911664d45ce17f85da73a91bddb3f419a25f`;
+ALG_20252 SHA-256 `e417d389653bc4a3e30360b63be2ee1830e2e39aad23dd7efa83e6286ae01b7d`.
+Hashes corrigidos em `config/ufes/protocolo.toml`. A leitura original falhava em
+CURRICULA e na contagem de fixações, respectivamente; não era prova de inviabilidade.
+
+`scripts/dados/verificar_factibilidade_ufes.py` encontrou testemunhas completas
+para as 91 e 99 aulas, com `fo_gulosa_cpp`, Python 3.11.9 e `PYTHONHASHSEED=0`.
+Cada grade foi reconstruída e reavaliada integralmente, sem violações hard.
+ALG_20251 deixou uma aula faltante na semente 42 e encontrou uma testemunha na
+semente 43 (FO 2025); ALG_20252 foi completa na semente 42 (FO 4240). A tentativa
+parcial é preservada, sem tratá-la como solução factível.
+As evidências estão nos pacotes das duas instâncias, em `dados_derivados/factibilidade.json`.
+Não são iniciais oficiais nem resultados comparativos de ALNS.
+
+Artigo e dissertação compartilham a caracterização das doze entradas. A tabela
+de resultados do artigo inclui as duas linhas de Alegre de 2025 com resultados
+ausentes identificados, sem alterar as estatísticas da campanha histórica.
+
+Validação: 960 testes rápidos aprovados; 35 testes pertinentes de regressão/integração
+aprovados e a integração real R/irace/API aprovada isoladamente após uma primeira
+falha por esgotamento do orçamento de teste de 5 s. A regressão Toy conservou FO
+40 → 35, os seis componentes, 11 aulas alteradas e 740 iterações completas,
+sem divergência da referência congelada. A consistência documental e a tabela
+compartilhada foram conferidas; os dois PDFs foram compilados e inspecionados.
+
+## 17/11/2026: Executar a reavaliação da configuração 3 na Brisingr
+
+O autor alterou o destino do lote de duas sementes por instância para a Brisingr e pediu
+execução a partir da raiz principal do repositório. Essa raiz foi atualizada em fast-forward
+para a revisão commitada 54c8cf7, com preservação das alterações locais de documentação.
+A API foi compilada nessa raiz. O plano usa sementes próprias 2026123001 e 2026123002,
+a configuração 3, quatro instâncias de treino e 180 s por execução: oito execuções,
+24 minutos nominais. A compilação, a máquina e os resultados locais ficam separados da
+campanha VIX; sua calibração não é reutilizada. A configuração 7 permanece pendente.
+A preparação e os testes curtos não iniciam o lote exploratório autorizado para o terminal.
+
+## 17/11/2026: Reduzir a reavaliação BRKGA para duas sementes por instância
+
+O autor confirmou manter as quatro instâncias de treino e reduzir o lote da configuração 3
+para duas sementes novas (2026113001 e 2026113002). São oito execuções com o BRKGA API,
+180 s cada, totalizando 24 minutos nominais. O pacote e o lançador foram atualizados antes
+de iniciar qualquer execução local. A comparação com a configuração 7 permanece pendente.
+O lote mantém caráter exploratório; duas repetições não sustentam conclusão de estabilidade.
+
+## 17/11/2026: Preparar vinte repetições da configuração 3 do BRKGA
+
+O autor solicitou reavaliar somente a configuração 3, primeira elite da sintonia
+exploratória de seis horas na VIX. Planejadas vinte sementes novas por instância de treino,
+80 execuções de 180 s com a API e os parâmetros preservados: quatro horas nominais.
+A comparação com a configuração 7 fica pendente por decisão do autor; a referência também
+não integra este lote individual. Um plano e um lançador de preparação utilizam o executor
+já commitado da revisão da campanha, sem alterar o algoritmo ou atualizar a VIX.
+A preparação não inicia buscas nem transforma os resultados do treino em avaliação final.
+
 ## 17/11/2026: Exploração BRKGA de seis horas também na VIX
 
 Após informar a conclusão do ALNS na VIX, o autor solicita executar o BRKGA API no

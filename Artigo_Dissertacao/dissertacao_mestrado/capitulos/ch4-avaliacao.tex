@@ -4,7 +4,7 @@
 
 O protocolo usa fontes, pesos, iniciais e revisão Git identificados por hash.
 A seleção UFES tem 960 reavaliações factíveis, 16 configurações e 15 sementes
-nas quatro instâncias de treino. O menor posto médio seleciona
+nas quatro instâncias da amostra histórica de treino. O menor posto médio seleciona
 \texttt{r03\_c374} (7,35), sem comprovar superioridade estatística.
 A comparação por tempo e a ablação ainda não têm campanha científica concluída.
 A sintonia temporal própria de ALNS e BRKGA define a comparação principal;
@@ -13,7 +13,20 @@ ruído e penalidade sem fixá-los e amplia o orçamento para 1480, separando
 cronograma térmico conservado de resfriamento recalculado. Vazão, segmento reativo
 e população devem ser calibrados na VIXNBK235659, sem outras cargas intensivas.
 \section{Partições, orçamento e unidade experimental}
-O treino UFES contém ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241.
+O treino UFES contém ALG\_20232, ALG\_20241, ALG\_20251, ALG\_20252,
+VIX\_20232 e VIX\_20241. A caracterização das doze instâncias reais atuais
+está na Tabela~\ref{tab:instancias-ufes}. As duas instâncias de Alegre de 2025 têm testemunhas
+completas e factíveis, com 91 e 99 aulas, respectivamente, revalidadas pelo
+avaliador canônico após reconstruir os índices. Essa verificação não é
+campanha comparativa nem seleção de parâmetros. A entrada de 2025/1 usa
+\texttt{lab2} com 35 lugares; em 2025/2, foi removido o vínculo com a disciplina
+inexistente \texttt{TOPOC2}, por decisão do autor.
+\input{../tabelas/instancias_ufes.tex}
+
+As campanhas de sintonia, seleção e calibração preservadas neste capítulo
+usam a amostra original de quatro instâncias, sem as duas ALG de 2025.
+O treino ampliado exige iniciais explícitas e calibração próprias; os
+resultados preservados não são estendidos às novas instâncias.
 As seis reservadas são ALG\_20261, ALG\_20262, VIX\_20251, VIX\_20252,
 VIX\_20261 e VIX\_20262. A Toy é controle funcional e exemplo didático,
 sem substituir a avaliação em instâncias reais. Em 11/11/2026, as quatro
@@ -38,11 +51,26 @@ O menor valor entre sementes mede a melhor execução observada, sem representar
 o comportamento típico do algoritmo.
 
 Na comparação principal, o tempo disponível é comum e inclui os custos
-de preparação definidos no protocolo. A taxa de iterações e avaliações depende
+de preparação definidos no protocolo, com orçamento de 180 segundos por execução.
+O lote temporal UFES prevê 20 sementes por instância; a comparação de chaves
+BRKGA mantém 30 sementes pareadas, e o piloto de motores mantém dez.
+No modo temporal, não há encerramento por iterações, gerações ou estagnação.
+O horizonte térmico apenas regula o resfriamento. Modos explícitos por iterações
+ou gerações continuam disponíveis para controles e diagnósticos, com 180 segundos
+como teto nos perfis vigentes; por isso podem terminar antes desse tempo.
+A taxa de iterações e avaliações depende
 do método, da instância e da máquina. Por isso, 740 iterações ALNS não são
 equiparadas a 740 gerações BRKGA. Python 3.11.9 e as dependências congeladas
 identificam o ambiente das campanhas; a calibração na VIXNBK235659 não pode ser
 substituída por medições de vazão em outra máquina.
+
+O antecedente ERI-ES 2024, de Lima et al., relata na página 8, seções 3.3 e 4,
+180 segundos de execução do ALNS e cinco execuções em cada uma das cinco
+instâncias, incluindo a Toy. Declara parada por tempo, sem relatar limite de
+iterações ou estagnação. As 20 sementes do lote UFES são uma decisão deste
+projeto. A referência não esclarece a inclusão da construção naquele tempo,
+e a coincidência do limite nominal não demonstra equivalência de esforço
+entre implementações e máquinas.
 
 \input{capitulos/protocolo_sintonia}
 
@@ -181,6 +209,9 @@ desenvolvimento, e não na VIXNBK235659, com VIX\_20232 e VIX\_20241 ainda com
 o LabGrad2 de 20 lugares. Das 240 execuções planejadas, 239
 terminaram, todas com grade factível; falta a semente 30 da chave única em
 VIX\_20241.
+
+Esse piloto é evidência histórica a 120~s. Novas coletas usam 180~s por execução,
+sem reclassificar as estatísticas abaixo nem retomar a campanha antiga com outro teto.
 
 \begin{table}[htbp]
 \centering\small

@@ -23,7 +23,9 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Estudo dos quatro construtivos, 100 sementes no treino | `experimentos/estudo_construtivos_ufes.py --conferir` |
 | Comparação BRKGA: uma ou duas chaves no treino | `experimentos/comparacao_chaves_brkga.ps1 -Etapa Conferir` |
 | Lançador da coleta BRKGA em checkout isolado | `experimentos/iniciar_comparacao_chaves_brkga.bat` |
-| Consulta visual ALNS UFES: dez reais e Toy | `experimentos/iniciar_consulta_excel_ufes.bat` |
+| Consulta visual ALNS UFES: doze reais e Toy | `experimentos/iniciar_consulta_excel_ufes.bat` |
+| Factibilidade UFES, sem ALNS e sem reescrever entradas | `dados/verificar_factibilidade_ufes.py --help` |
+| Caracterização UFES compartilhada pelos textos | `analises/gerar_tabela_instancias_ufes.py --conferir` |
 | Lote legado ALNS UFES: 20 sementes, 180 s de busca, térmico de 740 | `experimentos/executar_alns_ufes.py --conferir` |
 | Lote MILP: CPLEX/HiGHS/GLPK | `experimentos/milp_lote.py` |
 | Consultar registro / irace | `analises/consultar_resultado.py`, `analises/consultar_irace.py` |

@@ -233,7 +233,9 @@ Código, pesos, entradas, iniciais, sementes e ambiente são identificados por
 revisão Git e hashes. Não se copia o projeto para os resultados.
 
 A seleção de 960 reavaliações no treino congelou \texttt{r03\_c374}
-para 740 iterações. As seis instâncias finais estão reservadas por hash,
+para 740 iterações na amostra original de quatro instâncias. ALG\_20251 e
+ALG\_20252 integram o treino corrente, mas não essa seleção preservada.
+As seis instâncias finais estão reservadas por hash,
 com aprovação do autor e declaração de uso anterior sem influência nas escolhas.
 Esses dados de seleção não sustentam teste confirmatório de superioridade.
 Repetições com novas sementes medem variabilidade por instância; não ampliam
@@ -435,11 +437,13 @@ nova campanha ou alterar suas fontes.
 
 \subsection{Piloto ITC: seleção por média de razões}
 \label{sec:irace-itc}
-O piloto ITC usa outro cenário: treino em comp01--comp07, validação em
+O piloto ITC preservado usou outro cenário: treino em comp01--comp07, validação em
 comp08--comp14, 360 iterações, teto de 120 segundos, inicial de construção 42
 e semente irace 1942. Foram 84 avaliações de sintonia. O adaptador R extrai
 uma elite com \texttt{getFinalElites}, usando \texttt{n=1}, e o procedimento de validação
 compara essa candidata com a referência nas sementes 31 e 47.
+Os perfis vigentes elevam o teto a 180 segundos para novas execuções; os
+resultados deste piloto conservam o protocolo de 120 segundos efetivamente usado.
 
 São $7\times2=14$ pares de comparação e $14\times2=28$ execuções de validação.
 Para cada par, calculam-se as FOs da elite $e_{i,s}$ e da base $b_{i,s}$.

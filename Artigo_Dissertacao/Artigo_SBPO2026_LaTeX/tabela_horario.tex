@@ -796,7 +796,17 @@ essas instâncias são equivalentes em UD2.}
 \end{table}
 
 \subsection{Sintonia e resultados descritivos UFES}
-O treino UFES utiliza ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241.
+A Tabela~\ref{tab:instancias-ufes} caracteriza as doze instâncias reais atuais.
+O treino UFES utiliza ALG\_20232, ALG\_20241, ALG\_20251, ALG\_20252,
+VIX\_20232 e VIX\_20241. As duas instâncias de Alegre em 2025 têm grades
+completas revalidadas pelo avaliador canônico: 91 e 99 aulas, respectivamente,
+sem violações duras. Essa verificação não constitui comparação de desempenho.
+As campanhas de sintonia e seleção preservadas abaixo usam somente as quatro
+instâncias originais, sem as duas ALG de 2025. O treino ampliado exige novas
+iniciais e calibração antes da sintonia temporal.
+\input{../tabelas/instancias_ufes.tex}
+
+Na campanha preservada com quatro instâncias,
 As iniciais factíveis, construídas com semente 42, permanecem fixas; suas
 FOs são 1685, 400, 565 e 285. A Toy serve apenas à verificação funcional.
 O teste reservado reúne seis instâncias: Alegre em 2026/1 e 2026/2;
@@ -1219,8 +1229,8 @@ para facilitar a comparação visual com a Tabela~\ref{tab:ufes-20-sementes}.
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
-\caption{Campanha de 200 execuções nas instâncias UFES:
-grades manuais de Vitória e resultados parciais do construtivo e do ALNS a 1.480 iterações.}
+\caption{Instâncias UFES e resultados parciais da campanha histórica de 200 execuções:
+grades manuais de Vitória, construtivo e ALNS a 1.480 iterações.}
 \label{tab:ufes-20-sementes}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
@@ -1231,6 +1241,8 @@ grades manuais de Vitória e resultados parciais do construtivo e do ALNS a 1.48
 Toy-UFES            & ---  & 40    & ---  & ---     & ---    & ---   \\
 Alegre-ES (2023/2)  & ND   & 1685  & 1300 & 1310,71 & 11,34  & 22,85 \\
 Alegre-ES (2024/1)  & ND   & 400   & 115  & 120,71  & 7,32   & 71,25 \\
+Alegre-ES (2025/1)  & ND   & ---   & ---  & ---     & ---    & ---   \\
+Alegre-ES (2025/2)  & ND   & ---   & ---  & ---     & ---    & ---   \\
 Alegre-ES (2026/1)  & ND   & 2085  & 740  & 747,14  & 9,06   & 64,51 \\
 Alegre-ES (2026/2)  & ND   & 17260 & 1525 & 1545,00 & 15,55  & 91,16 \\
 Vitória-ES (2023/2)$^{\dagger}$ & \ManualFO{VIX_20232} & 565   & 135  & 135,00  & 0,00   & 76,11 \\
@@ -1252,6 +1264,8 @@ de alocação descrito no texto. ND indica ausência de grade completa no acervo
 $^{\dagger}$~$f_M$ na versão atual da instância, com cadastro de recursos padronizado
 e turma regular em 2025/1 a 2026/2; $f_C$ e ALNS na versão anterior, ainda não comparáveis a $f_M$.
 A Toy-UFES é didática, sem grade institucional, e está fora das 200 execuções.
+As duas ALG de 2025 não pertencem à campanha histórica; os traços indicam
+ausência de resultados desse protocolo, mesmo havendo testemunhas factíveis.
 \end{minipage}
 \par\bigskip
 
@@ -1288,14 +1302,72 @@ compatibilizar formulação, pesos e protocolo experimental.
 \end{table}
 
 \subsection{Orçamento temporal, ablação e limitações}
+A Tabela~\ref{tab:orcamentos-eri-ufes} registra provisoriamente os orçamentos
+e critérios de parada do antecedente ERI-ES e do lote temporal UFES deste
+trabalho. O mesmo limite nominal não torna implementações e máquinas
+diretamente comparáveis.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Registro provisório dos orçamentos e critérios de parada do ALNS:
+ERI-ES 2024 e protocolo temporal UFES deste trabalho.}
+\label{tab:orcamentos-eri-ufes}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}
+                  >{\raggedright\arraybackslash}p{0.32\textwidth}
+                  >{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
+\hline
+Aspecto & ERI-ES 2024 \citep{lima:24} & Este trabalho: lote temporal UFES \\
+\hline
+Tempo por execução
+& Máximo de 180~s de execução do ALNS.
+& 180~s de busca ALNS. \\
+Contabilidade do tempo
+& Inclusão da construção e preparação não esclarecida.
+& Exclui carga, construção e persistência. \\
+Execuções por instância
+& Cinco execuções em cada uma das cinco instâncias, incluindo a Toy.
+& 20 sementes planejadas por instância real; a amostra concluída vem dos registros. \\
+Limite de iterações
+& Não informado.
+& Não há. O horizonte $I=740$ regula o resfriamento e não encerra a busca. \\
+Parada por ausência de melhoria
+& Não relatada.
+& Desativada no modo temporal. \\
+Critério normal de encerramento
+& Tempo máximo de execução.
+& Tempo de busca; atingir a temperatura mínima não encerra a execução. \\
+Encerramento antes de 180~s
+& Não é descrito outro critério automático.
+& Não há critério automático por iterações ou estagnação. Interrupção manual
+é registrada como execução incompleta. \\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\textwidth}
+\footnotesize
+\textit{Fontes e alcance:} ERI-ES, seções 3.3 e 4, p.~8; protocolo do lote
+temporal UFES. ``Não informado'' não comprova a inexistência de um mecanismo
+na implementação original. As 20 sementes são uma decisão deste projeto.
+Os controles históricos deste trabalho usam outros orçamentos: 740 iterações
+na seleção (com teto de segurança de 2400~s) e 1480 iterações no lote parcial
+da Tabela~\ref{tab:ufes-20-sementes}. Esses registros não são execuções do
+protocolo temporal de 180~s. A comparação principal por tempo contabiliza
+também preparação e construção creditada, conforme seu protocolo próprio.
+\end{minipage}
+\end{table}
+
 O lote temporal UFES avalia a configuração já selecionada. Seu protocolo
-prevê 20 sementes para cada uma das dez instâncias, totalizando 200
+prevê 20 sementes para cada uma das doze instâncias, totalizando 240
 execuções independentes do ALNS. Cada execução dispõe de 180 segundos de busca,
 com a inicial da instância e os parâmetros da configuração \texttt{r03\_c374}
 fixos. Registra-se a evolução da melhor FO factível ao longo do tempo.
 Nesse lote, $I=740$ serve apenas para calcular o resfriamento. O tempo de busca
 é o único critério automático de parada. A Tabela~\ref{tab:ufes-20-sementes}
 refere-se ao lote parcial por iterações, anterior a esse protocolo temporal.
+As duas ALG de 2025 exigem iniciais explícitas compatíveis; a ampliação não
+altera os registros nem a cobertura das campanhas históricas de dez instâncias.
 
 As 740 iterações representam o horizonte operacional da campanha de seleção
 concluída; não demonstram saturação nem igualam tempo entre aplicações.
@@ -1310,7 +1382,8 @@ A avaliação principal exige sintonia do ALNS pelo orçamento temporal do
 teste, na VIXNBK235659, em janelas sem outras cargas intensivas.
 Pilotos no treino medirão vazão, custo e convergência para definir $B$ e
 o horizonte térmico; o intervalo $[80;140]$ não é transferido automaticamente.
-No ITC, o orçamento e o paralelismo também dependem dessas medições,
+No ITC, os novos perfis também adotam teto de 180 segundos; o paralelismo
+e o horizonte térmico dependem dessas medições,
 sem herdar três rodadas de 10.000 avaliações da UFES.
 Verificações em brisingr não calibram a máquina de campanha.
 
