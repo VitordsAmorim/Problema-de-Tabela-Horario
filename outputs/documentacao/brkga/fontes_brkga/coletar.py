@@ -7,7 +7,7 @@ import platform
 from pathlib import Path
 from dataclasses import asdict
 
-ROOT = Path(r'C:/Users/Vitor/Documents/Mestrado UFES/Problema-de-Tabela-Horario')
+ROOT = Path(__file__).resolve().parents[4]
 sys.path.insert(0, str(ROOT))
 from timetable.experiments.brkga import preparar, assinatura_execucao
 from timetable.solver.brkga.motor import buscar, ParametrosBRKGA

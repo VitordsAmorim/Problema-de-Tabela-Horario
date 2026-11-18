@@ -40,6 +40,16 @@ O fluxo descritivo preserva as partições e recusa alterações de parâmetros,
 entradas ou revisão. Scripts preparados não iniciam a campanha automaticamente.
 A matriz de 20 sementes por instância continua como trabalho futuro.
 
+## 17/11/2026: Raiz única para saídas e documentos
+
+Os materiais didáticos introduzidos em `output/pdf` passam para
+`outputs/documentacao/brkga`, preservando PDFs, exemplo verificado e manifesto.
+`outputs` já era a raiz canônica dos experimentos; a pasta singular havia sido
+criada para documentos, sem necessidade funcional de uma segunda raiz.
+Os geradores passam a resolver o checkout local e o destino unificado, sem caminho
+absoluto da Brisingr. O migrador confere SHA-256, recusa colisões divergentes e só
+remove originais após conferir a cópia. Campanhas e suas evidências não são movidas.
+
 ## 17/11/2026: Artigo com sintonia temporal ALNS e BRKGA API
 
 A Tabela 7 recebe os resultados disponíveis de `cfg3` nas quatro instâncias de treino,

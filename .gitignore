@@ -79,6 +79,16 @@ tmp/
 to_delete/
 outputs/*
 !outputs/README.md
+!outputs/documentacao/
+outputs/documentacao/*
+!outputs/documentacao/brkga/
+outputs/documentacao/brkga/*
+!outputs/documentacao/brkga/fontes_brkga/
+outputs/documentacao/brkga/fontes_brkga/*
+!outputs/documentacao/brkga/fontes_brkga/coletar.py
+!outputs/documentacao/brkga/fontes_brkga/gerar_documento.py
+!outputs/documentacao/brkga/fontes_brkga/exemplo_verificado.json
+!outputs/documentacao/brkga/fontes_brkga/manifesto_documento.json
 !outputs/migracao_layout_20260917.json
 !outputs/ufes/
 outputs/ufes/*

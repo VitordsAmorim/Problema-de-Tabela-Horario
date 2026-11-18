@@ -384,7 +384,7 @@ como equivalência. Dez sementes são repetições dentro de cada instância, n�
 instâncias; o piloto não sustenta conclusão competitiva nem seleção nas reservadas.
 
 **Material didático.** `scripts/analises/gerar_pdf_brkga_api.py` gera
-`output/pdf/brkga_python_api_guia.pdf`, com seis páginas sobre representação, decoder,
+`outputs/documentacao/brkga/brkga_python_api_guia.pdf`, com seis páginas sobre representação, decoder,
 evolução e ponte C++. O exemplo observa o decoder real da Toy congelada, com um único
 cromossomo de semente 7 e referência 42; não executa campanha. Usa ReportLab do lock
 e fontes Segoe UI do Windows. Para regenerar:

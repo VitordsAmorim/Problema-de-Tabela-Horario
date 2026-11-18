@@ -332,7 +332,7 @@ def gerar() -> Path:
         canvas.drawString(46, 25, "Guia didático | Implementação do projeto | 15/11/2026")
         canvas.drawRightString(A4[0] - 46, 25, f"{doc.page} / 6")
 
-    destino = RAIZ / "output/pdf/brkga_python_api_guia.pdf"
+    destino = RAIZ / "outputs/documentacao/brkga/brkga_python_api_guia.pdf"
     destino.parent.mkdir(parents=True, exist_ok=True)
     SimpleDocTemplate(str(destino), pagesize=A4, leftMargin=46, rightMargin=46,
                       topMargin=42, bottomMargin=52).build(

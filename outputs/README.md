@@ -5,6 +5,23 @@ versionadas são recuperados pelo commit Git; **campanhas novas não copiam o pr
 Executar no checkout limpo da revisão registrada, preparado antes da campanha.
 Excel, CSV, figuras, LP/MPS e trajetória integral são exportações sob demanda.
 
+## Documentos para consulta
+
+`outputs/` é a única raiz de saídas do projeto. Materiais didáticos e PDFs de consulta
+ficam em `outputs/documentacao/<assunto>/`, separados das campanhas e de seus registros.
+O material BRKGA fica em `documentacao/brkga/`: o guia da API é gerado por
+`scripts/analises/gerar_pdf_brkga_api.py`; `fontes_brkga/` conserva os dois geradores
+do documento detalhado, o exemplo verificado e seu manifesto. Estes dois JSONs são
+evidência preservada, não arquivos a regenerar durante uma organização de pastas.
+Os PDFs continuam derivados locais, fora do Git, com cópia de consulta no Drive.
+O gerador do documento detalhado exige o PDF anterior e as fontes da revisão
+indicada pelos hashes; mover os arquivos não atualiza a evidência histórica.
+
+Em checkouts que ainda tenham materiais locais em `output/pdf/`, após atualizar
+o código, executar `scripts/manutencao/unificar_pasta_output.ps1`. O comando junta
+os arquivos ao destino canônico sem sobrescrever conteúdos divergentes e remove
+somente os diretórios que ficaram vazios. Nenhuma campanha é movida.
+
 ## Campanhas preservadas
 
 Layout: `outputs/<ufes|itc>/<metodo>/{campanhas,irace}/<nome>/`.
