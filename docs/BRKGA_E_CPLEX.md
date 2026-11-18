@@ -383,15 +383,18 @@ sob a hipótese nula. Não interromper por significância nem interpretar ausên
 como equivalência. Dez sementes são repetições dentro de cada instância, não novas
 instâncias; o piloto não sustenta conclusão competitiva nem seleção nas reservadas.
 
-**Material didático.** `scripts/analises/gerar_pdf_brkga_api.py` gera
-`outputs/documentacao/brkga/brkga_python_api_guia.pdf`, com seis páginas sobre representação, decoder,
-evolução e ponte C++. O exemplo observa o decoder real da Toy congelada, com um único
-cromossomo de semente 7 e referência 42; não executa campanha. Usa ReportLab do lock
-e fontes Segoe UI do Windows. Para regenerar:
+**Material didático.** `outputs/documentacao/guias/01_brkga_e_api.pdf` reúne representação,
+decoder, evolução, exemplo detalhado da Toy e código da ponte C++. Integra uma coleção
+de três guias, descrita em [outputs/README.md](../outputs/README.md#documentos-para-consulta).
+Para regenerar a coleção a partir do ZIP preservado, com ReportLab, pypdf e fontes Segoe UI:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/analises/gerar_pdf_brkga_api.py
+.\.venv\Scripts\python.exe scripts/analises/consolidar_guias.py
 ```
+
+O gerador auxiliar `scripts/analises/gerar_pdf_brkga_api.py` escreve somente em
+`.tmp/documentacao/`. Seu exemplo observa o decoder real da Toy congelada, com um único
+cromossomo de semente 7 e referência 42; não executa campanha nem altera a coleção histórica.
 
 ### Comparação UFES de uma ou duas chaves por aula
 
@@ -681,8 +684,9 @@ independente da FO. Os hashes dos quatro registros originais foram conferidos e 
 revisada foi reconstruída com os leitores canônicos.
 A revisão experimental é `bbec0c93a0dd4085b0d12e91c67fe9c288fd1c45`, com Python 3.11.9.
 O plano tem SHA-256 `87588bd3cf5415648042edb5b17c133a20aea7ee3ef813088fe86063e3142d1e`.
-Tabela e figura integram este guia. A explicação de duas páginas para os professores é um
-derivado local em `docs/gerados/brkga_duas_chaves_ufes.pdf`, no checkout de desenvolvimento.
+Tabela e figura integram este guia. A explicação de duas páginas para os professores está
+no capítulo final de `outputs/documentacao/guias/01_brkga_e_api.pdf`. O PDF de origem
+fica preservado em `outputs/documentacao/acervo/guias_originais.zip`.
 Campanha e PDFs gerados são ignorados pelo Git e devem acompanhar a transferência do acervo.
 
 ## CPLEX UFES

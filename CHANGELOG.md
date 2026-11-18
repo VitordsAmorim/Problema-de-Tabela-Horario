@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Coleção única de material explicativo
+
+Os materiais didáticos de consulta são consolidados em três volumes: BRKGA/API,
+ALNS/modelo exato e experimentos/irace/resultados. A seleção conserva os exemplos
+detalhados, substitui orientações superadas e reúne os dez PDFs originais em um ZIP
+verificado. Os guias vigentes continuam como fonte textual canônica. Gráficos têm
+uma pasta de consulta com índice de origem e hashes; campanhas, figuras consumidas
+pelo artigo, dissertação e referências não são movidas nem alteradas.
+
 ## 17/11/2026: Coleta BRKGA das seis instâncias pendentes
 
 Após os dois insucessos de ALG_20262 a 40 s, o autor solicita duas execuções

@@ -1,0 +1,151 @@
+{
+  "versao": 1,
+  "finalidade": "Consulta. Fontes científicas e figuras usadas pelo artigo preservadas.",
+  "arquivos": [
+    {
+      "arquivo": "alns_ufes_180s/destaque_ultimo_minuto.png",
+      "origem_relativa": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/analise/destaque_ultimo_minuto.png",
+      "checkout_origem": "C:\\Users\\Vitor\\.codex\\worktrees\\brkga-api-hibrida\\Problema-de-Tabela-Horario",
+      "sha256": "be32949bf6e87c3a2450f30bd0fce418391b6356907e9076b3268387b3292d3d",
+      "bytes": 81709,
+      "uso": "consulta"
+    },
+    {
+      "arquivo": "alns_ufes_180s/evolucao_fo_60_180s.pdf",
+      "origem_relativa": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/analise/evolucao_fo_60_180s.pdf",
+      "checkout_origem": "C:\\Users\\Vitor\\.codex\\worktrees\\brkga-api-hibrida\\Problema-de-Tabela-Horario",
+      "sha256": "f37eceb9c4cd11e842cedcbc6738d343aa8ddf07cecae6f8b3bead2f89616f64",
+      "bytes": 32633,
+      "uso": "consulta"
+    },
+    {
+      "arquivo": "alns_ufes_180s/evolucao_fo_60_180s.png",
+      "origem_relativa": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/analise/evolucao_fo_60_180s.png",
+      "checkout_origem": "C:\\Users\\Vitor\\.codex\\worktrees\\brkga-api-hibrida\\Problema-de-Tabela-Horario",
+      "sha256": "44711af50b9d6eb877574ca5389bae5ae2399e919ecaad8c79fefa6bc51168ba",
+      "bytes": 243715,
+      "uso": "consulta"
+    },
+    {
+      "arquivo": "alns_ufes_180s/evolucao_fo_completa.pdf",
+      "origem_relativa": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/analise/evolucao_fo_completa.pdf",
+      "checkout_origem": "C:\\Users\\Vitor\\.codex\\worktrees\\brkga-api-hibrida\\Problema-de-Tabela-Horario",
+      "sha256": "da8c26d1a308e66dd393cc8374db5e85a780971d59910347dcf35e894de8aa68",
+      "bytes": 53643,
+      "uso": "consulta"
+    },
+    {
+      "arquivo": "alns_ufes_180s/evolucao_fo_completa.png",
+      "origem_relativa": "outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/analise/evolucao_fo_completa.png",
+      "checkout_origem": "C:\\Users\\Vitor\\.codex\\worktrees\\brkga-api-hibrida\\Problema-de-Tabela-Horario",
+      "sha256": "6eb84a7fc5fd64b7d68b6f0c6df0557521974f2746ab21a42a1091ff496b65c5",
+      "bytes": 267305,
+      "uso": "consulta"
+    },
+    {
+      "arquivo": "brkga_chaves/brkga_chaves_ufes.png",
+      "origem_relativa": "docs/figuras/brkga_chaves_ufes.png",
+      "checkout_origem": "C:\\Users\\Vitor\\.codex\\worktrees\\brkga-api-hibrida\\Problema-de-Tabela-Horario",
+      "sha256": "c9d7b09a8eb5ed4d9fe75cfb8a0438e184c0c6511bd139e8e38d86e24b09ca82",
+      "bytes": 462835,
+      "uso": "consulta"
+    },
+    {
+      "arquivo": "historicos/analise/parametros.png",
+      "origem_relativa": "outputs/ufes/alns/irace/irace_ufes_4inst_10000_20260920_003026/derivadas/analise/parametros.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "b5a7f9fff6cbc42cccbe09939439e8901adf867a5582249fa3fdb3cb17e5103c",
+      "bytes": 127200,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/apresentacao_professores_20260929/itc_iteracoes.png",
+      "origem_relativa": "outputs/ufes/alns/irace/irace_ufes_4inst_10000_20260920_003026/derivadas/apresentacao_professores_20260929/itc_iteracoes.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "fb9becf116f538105fe672473674571d35a060ec1fa11c84a01cccd3e1f15864",
+      "bytes": 192252,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/apresentacao_professores_20260929/itc_tempo.png",
+      "origem_relativa": "outputs/ufes/alns/irace/irace_ufes_4inst_10000_20260920_003026/derivadas/apresentacao_professores_20260929/itc_tempo.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "02ec70c580f157ea1b8ed0cea42377dd35e98ffa14c191259773029815409971",
+      "bytes": 179250,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/apresentacao_professores_20260929/ufes_iteracoes.png",
+      "origem_relativa": "outputs/ufes/alns/irace/irace_ufes_4inst_10000_20260920_003026/derivadas/apresentacao_professores_20260929/ufes_iteracoes.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "c2bd88cecc832f0fc3b1a162788ba348995cd66ccb536edf684312737b93f88b",
+      "bytes": 134515,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/apresentacao_professores_20260929/ufes_tempo.png",
+      "origem_relativa": "outputs/ufes/alns/irace/irace_ufes_4inst_10000_20260920_003026/derivadas/apresentacao_professores_20260929/ufes_tempo.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "9b233c0dc843135931d27189c1c05857a117dc042e30762c40c6d30575735ad7",
+      "bytes": 133937,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/operadores/melhorias_por_uso.png",
+      "origem_relativa": "outputs/ufes/alns/irace/selecao_irace_10000_bloco01/derivadas/operadores/melhorias_por_uso.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "a5b78f946c8a625b7fd76544d493448cd4c7a99d9c66e761e85d9f2aef72f318",
+      "bytes": 164510,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/operadores/uso_operadores.png",
+      "origem_relativa": "outputs/ufes/alns/irace/selecao_irace_10000_bloco01/derivadas/operadores/uso_operadores.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "808140896e7f716667a11a6f27475104f93e8c74b03cd21b72b247af62c6c5fd",
+      "bytes": 163604,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/retorno_orcamento/finalistas_retrospectiva.png",
+      "origem_relativa": "outputs/ufes/alns/irace/irace_ufes_4inst_10000_20260920_003026/derivadas/retorno_orcamento/finalistas_retrospectiva.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "ae25fc82ecb9bb1256faef9c18df8afe1b9902059da1d92728a4008047732743",
+      "bytes": 65335,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/retorno_orcamento/minimos_avaliacoes.png",
+      "origem_relativa": "outputs/ufes/alns/irace/irace_ufes_4inst_10000_20260920_003026/derivadas/retorno_orcamento/minimos_avaliacoes.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "44e2818b2bd3dd155d2a9d89d31c2196da61ef3bdea82a0b2ea7adae67f0e079",
+      "bytes": 101422,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/retorno_orcamento/minimos_tempo.png",
+      "origem_relativa": "outputs/ufes/alns/irace/irace_ufes_4inst_10000_20260920_003026/derivadas/retorno_orcamento/minimos_tempo.png",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "553454c9b1f5d830c51f70b364a4a1e84923631ba06d98c3c239c46c59d8823a",
+      "bytes": 102224,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/rotulos_20_sementes_preparados/evolucao_fo_60_180s.pdf",
+      "origem_relativa": "docs/gerados/alns_titulos_20_sementes_preparados/evolucao_fo_60_180s.pdf",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "d5476a7eae705e60b6797e940a76fe2e38b85842f4be84fc370e91e9e53ed0da",
+      "bytes": 142090,
+      "uso": "histórico"
+    },
+    {
+      "arquivo": "historicos/rotulos_20_sementes_preparados/evolucao_fo_completa.pdf",
+      "origem_relativa": "docs/gerados/alns_titulos_20_sementes_preparados/evolucao_fo_completa.pdf",
+      "checkout_origem": "C:\\Users\\Vitor\\Documents\\Mestrado UFES\\Problema-de-Tabela-Horario",
+      "sha256": "a7574b188ec65d95eaf6762b79d3f1a1070d4c71f122516e42a0aab84c67d50c",
+      "bytes": 270680,
+      "uso": "histórico"
+    }
+  ],
+  "fontes_nao_disponiveis_nesta_execucao": []
+}
