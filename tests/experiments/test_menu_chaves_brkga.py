@@ -123,7 +123,7 @@ def _rodar(cenario, etapa, *, maquina="Brisingr", perfil="Auto", opcao="", pront
 
 
 def _plano_existente(raiz: Path, maquina: str = "Brisingr", adulterar: bool = False) -> None:
-    pasta = raiz / "outputs/ufes/brkga/campanhas/chaves_ufes_treino_brisingr"
+    pasta = raiz / "outputs/ufes/brkga/campanhas/chaves_ufes_treino_brisingr_180s"
     pasta.mkdir(parents=True)
     config = "config/ufes/comparacao_chaves_local.json"
     digest = hashlib.sha256((raiz / config).read_bytes()).hexdigest()
@@ -169,7 +169,7 @@ def test_completo_encadeia_so_treino_e_nome_do_perfil(cenario_menu):
     assert "--preparar" in argumentos[3]
     assert "--executar" in argumentos[4]
     assert "--analisar" in argumentos[5]
-    assert all("chaves_ufes_treino_brisingr" in a for a in argumentos[3:])
+    assert all("chaves_ufes_treino_brisingr_180s" in a for a in argumentos[3:])
 
 
 def test_preparar_para_quando_preflight_tem_pendencias(cenario_menu):
@@ -209,7 +209,7 @@ def test_vix_tem_perfil_e_nome_proprios(cenario_menu):
     argumentos = [c["argumentos"] for c in chamadas]
     assert "iniciais_chaves_ufes_atual" in argumentos[1]
     assert "config/ufes/comparacao_chaves.json" in argumentos[2]
-    assert all("chaves_ufes_treino_vix" in a for a in argumentos[3:])
+    assert all("chaves_ufes_treino_vix_180s" in a for a in argumentos[3:])
 
 
 def test_plano_de_outro_perfil_nao_e_executado(cenario_menu):

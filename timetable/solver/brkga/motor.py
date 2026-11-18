@@ -45,7 +45,7 @@ class ParametrosBRKGA:
     fracao_elite: float = 0.2
     fracao_mutantes: float = 0.1
     probabilidade_elite: float = 0.7
-    tempo_max_s: float | None = 120.0
+    tempo_max_s: float | None = 180.0
     criterio_parada: str = 'geracoes'
 
     def validar(self) -> tuple[int, int]:

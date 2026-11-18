@@ -300,8 +300,8 @@ def gerar() -> Path:
         for k, v in componentes.items()], [275, 76, 76, 76])
     p("Protocolo pronto para executar", "SubGuia")
     p("<b>ALG_20232, ALG_20241, VIX_20232 e VIX_20241</b>; 10 sementes pareadas por "
-      "instância; Python e API; 120 s por braço; população 30, elite 0,2, mutantes 0,1, "
-      "ρ 0,7 e RCL 3. São 80 execuções sequenciais, 2h40 nominais mais overhead.")
+      "instância; Python e API; 180 s por braço; população 30, elite 0,2, mutantes 0,1, "
+      "ρ 0,7 e RCL 3. São 80 execuções sequenciais, 4h nominais mais overhead.")
     p("O teto inclui preparação do decoder e população inicial. Compilação e construção "
       "prévia das referências ficam fora; gravação e verificações finais são contabilizadas "
       "à parte. A curva da FO só aceita melhorias dentro do teto. Cada braço inicia "

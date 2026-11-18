@@ -47,10 +47,11 @@ def registro(plano, motor, *, tentativa=1, completo=True, fo=80):
                     "perfil_pesos": {"sha256": plano["pesos_sha256"]},
                     "decodificador": {"rcl_tamanho": 3,
                                       "versao": "ufes_prioridades_mrv_rcl_v1"}},
-        "parametros_brkga": {**plano["parametros"], "tempo_max_s": 119},
-        "contabilidade": {"limite_s": 120, "preparacao_s": 1,
-                          "deslocamento_curva_s": 1, "limite_busca_s": 119},
-        "tempos_s": {"brkga": 119, "total_contabilizado": 121},
+        "parametros_brkga": {**plano["parametros"], "tempo_max_s": plano["limite_total_s"] - 1},
+        "contabilidade": {"limite_s": plano["limite_total_s"], "preparacao_s": 1,
+                          "deslocamento_curva_s": 1, "limite_busca_s": plano["limite_total_s"] - 1},
+        "tempos_s": {"brkga": plano["limite_total_s"] - 1,
+                     "total_contabilizado": plano["limite_total_s"] + 1},
         "orcamento": {"orcamento_completo": completo, "avaliacoes": 60,
                       "geracoes_completas": 2,
                       "motivo_parada": "tempo" if completo else "interrompida"},
@@ -65,6 +66,8 @@ def registro(plano, motor, *, tentativa=1, completo=True, fo=80):
 
 def test_matriz_treino_balanceada_e_sementes_novas(config):
     estudo.validar_config(config, estudo.RAIZ)
+    assert config["limite_total_s"] == config["parametros"]["tempo_max_s"] == 180
+    assert config["marcos_s"] == [45, 90, 135, 180]
     assert config["maquina"] == "VIXNBK235659"
     assert "/iniciais_motores_brkga_vix/" in config["dir_referencias"]
     rng = random.getstate()
@@ -109,7 +112,7 @@ def test_conferir_nao_compila_nem_busca(config, monkeypatch, tmp_path):
     monkeypatch.setattr(estudo, "conferir_binario", ausente)
     resumo = estudo.conferir(config, estudo.RAIZ)
     assert resumo["buscas_executadas"] == 0 and resumo["execucoes_previstas"] == 80
-    assert resumo["orcamento_nominal_h"] == pytest.approx(8 / 3)
+    assert resumo["orcamento_nominal_h"] == 4
     assert resumo["pendencias"] == ["Referências ausentes", "DLL ausente"]
 
 
@@ -130,7 +133,7 @@ def test_analise_recusa_registro_divergente(plano, alterar):
 
 def test_analise_censura_teto_e_factibilidade(plano):
     py, api = registro(plano, "python", fo=None), registro(plano, "api_cpp", fo=20)
-    api["brkga"]["eventos_melhoria"][-1]["tempo_s"] = 120
+    api["brkga"]["eventos_melhoria"][-1]["tempo_s"] = plano["limite_total_s"]
     resumo = analise.resumir_registros([py, api], plano)
     assert resumo["completo"] and resumo["pares"][0]["fo_api"] == 150
     assert resumo["pares"][0]["delta_fo_api_menos_python"] is None
@@ -196,7 +199,7 @@ def test_trabalhador_encaminha_mesmo_orcamento_e_decoder(plano, tmp_path, monkey
     monkeypatch.setattr(estudo, "executar", executar)
     t = next(t for t in plano["tarefas"] if t["grupo"] == motor)
     estudo.trabalhador(tmp_path, t["id"], 1)
-    assert chamadas[0]["tempo_total_s"] == 120
+    assert chamadas[0]["tempo_total_s"] == plano["limite_total_s"]
     assert chamadas[0]["motor"] == motor and chamadas[0]["rcl_tamanho"] == 3
     assert chamadas[0]["parametros"].criterio_parada == "tempo"
     assert not chamadas[0].get("chave_compartilhada", False)

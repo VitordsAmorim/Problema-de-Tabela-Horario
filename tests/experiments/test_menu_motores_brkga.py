@@ -110,7 +110,7 @@ def test_completo_compila_localmente_antes_das_referencias_e_plano(cenario):
         f"data/instances/ufes/{nome}.txt"
         for nome in ("ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241")}
     assert "--preparar" in args[4] and "--executar" in args[5] and "--analisar" in args[6]
-    assert all("piloto_motores_brkga_vix" in a for a in args[4:])
+    assert all("piloto_motores_brkga_vix_180s" in a for a in args[4:])
 
 
 def test_compilacao_falha_nao_dispara_referencias_ou_matriz(cenario):
@@ -122,7 +122,7 @@ def test_compilacao_falha_nao_dispara_referencias_ou_matriz(cenario):
 
 def test_retomada_nao_recompila_nem_reconstroi(cenario):
     _, raiz, _ = cenario
-    pasta = raiz / "outputs/ufes/brkga/campanhas/piloto_motores_brkga_vix"
+    pasta = raiz / "outputs/ufes/brkga/campanhas/piloto_motores_brkga_vix_180s"
     pasta.mkdir(parents=True)
     (pasta / "plano.json").write_text("{}", encoding="utf-8")
     proc, chamadas, _ = rodar(cenario, "Completo")

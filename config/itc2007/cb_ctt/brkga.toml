@@ -11,5 +11,5 @@ geracoes = 30
 fracao_elite = 0.2
 fracao_mutantes = 0.1
 probabilidade_elite = 0.7
-tempo_max_s = 120.0
+tempo_max_s = 180.0
 criterio_parada = "geracoes"

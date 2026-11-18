@@ -753,7 +753,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=["conferir", "executar", "resumir", "worker", "calibrar"])
     ap.add_argument("--problema", choices=["ufes", "itc2007_cbctt"])
-    ap.add_argument("--tempo-total-s", type=float, default=60)
+    ap.add_argument("--tempo-total-s", type=float, default=180)
     ap.add_argument("--sementes", type=int, nargs="+", default=[101])
     ap.add_argument("--instancias", nargs="+")
     ap.add_argument("--limites", type=float, nargs="+")

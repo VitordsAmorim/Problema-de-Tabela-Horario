@@ -37,12 +37,12 @@
     2026111530
   ],
   "seed_ordem": 2026111498,
-  "limite_total_s": 120,
+  "limite_total_s": 180,
   "marcos_s": [
-    30,
-    60,
+    45,
     90,
-    120
+    135,
+    180
   ],
   "alvos_relativos": [
     1,
@@ -56,7 +56,7 @@
     "fracao_elite": 0.2,
     "fracao_mutantes": 0.1,
     "probabilidade_elite": 0.7,
-    "tempo_max_s": 120,
+    "tempo_max_s": 180,
     "criterio_parada": "tempo"
   },
   "estatistica": {

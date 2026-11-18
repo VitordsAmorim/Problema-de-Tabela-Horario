@@ -4,6 +4,8 @@ variante = "UD2"
 
 [proveniencia]
 tipo = "piloto_exploratorio"
+# A sintonia preservada usou 120 s; o teto de 180 s abaixo vale para novas execuções.
+tempo_max_s_original = 120.0
 data = "2026-09-19"
 avaliacoes_irace = 84
 seed_irace = 1942
@@ -17,7 +19,7 @@ instancias = ["data/instances/itc2007/cb_ctt/comp01.ctt"]
 
 [parametros.alns]
 iters = 360
-tempo_max_s = 120.0
+tempo_max_s = 180.0
 destroy_fracao_min = 0.02
 destroy_fracao_max = 0.1682
 destroy_kappa = 1.6054

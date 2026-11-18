@@ -113,11 +113,11 @@ def test_config_recusa_divergencias(protocolo, tmp_path, monkeypatch, alteracao,
     elif alteracao == "seed_booleana":
         protocolo["sementes"][0] = True
     elif alteracao == "orcamento_parametro":
-        protocolo["parametros"]["tempo_max_s"] = 180
+        protocolo["parametros"]["tempo_max_s"] = protocolo["limite_total_s"] + 1
     elif alteracao == "criterio_geracoes":
         protocolo["parametros"]["criterio_parada"] = "geracoes"
     elif alteracao == "marco_fora_teto":
-        protocolo["marcos_s"].append(121)
+        protocolo["marcos_s"].append(protocolo["limite_total_s"] + 1)
     elif alteracao == "alvo_invalido":
         protocolo["alvos_relativos"].append(0)
     elif alteracao == "outra_maquina":
@@ -140,6 +140,8 @@ def test_perfis_locais_e_vix_preservam_desenho_com_sementes_separadas():
     local = json.loads((raiz / "config/ufes/comparacao_chaves_local.json").read_bytes())
     estudo.validar_config(vix, raiz)
     estudo.validar_config(local, raiz)
+    assert vix["limite_total_s"] == vix["parametros"]["tempo_max_s"] == 180
+    assert vix["marcos_s"] == [45, 90, 135, 180]
     assert not set(vix["sementes"]) & set(local["sementes"])
     assert local["maquina"] == "Brisingr" and vix["maquina"] == "VIXNBK235659"
     assert local["dir_referencias"] != vix["dir_referencias"]
@@ -190,7 +192,7 @@ def test_conferir_cli_retorna_pendencias_sem_busca_ou_gravacao(
     resultado = json.loads(capsys.readouterr().out)
     assert resultado["buscas_executadas"] == 0
     assert resultado["execucoes_previstas"] == 240
-    assert resultado["orcamento_nominal_h"] == 8
+    assert resultado["orcamento_nominal_h"] == 12
     assert resultado["pronto_para_preparar_nesta_maquina"] is False
     assert resultado["pendencias"] == ["Ausentes", "Máquina incorreta", "Revisão não commitada"]
     assert {p.relative_to(tmp_path): p.read_bytes()

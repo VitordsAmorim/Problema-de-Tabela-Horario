@@ -9,7 +9,7 @@ instancias = ["data/instances/itc2007/cb_ctt/comp01.ctt"]
 
 [parametros.alns]
 iters = 360
-tempo_max_s = 120.0
+tempo_max_s = 180.0
 destroy_fracao_min = 0.02
 destroy_fracao_max = 0.08
 destroy_kappa = 5.0

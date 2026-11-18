@@ -8,6 +8,6 @@ seed_construcao = 42
 seed_irace = 1942
 seeds_validacao = [31, 47]
 iters = 360
-tempo_max_s = 120.0
+tempo_max_s = 180.0
 max_experiments = 84
 criterio_validacao = "media das razoes FO_elite / max(1, FO_base), menor que 1"

@@ -4,7 +4,7 @@ param(
     [ValidateSet("Menu", "Compilar", "Conferir", "Referencias", "Preparar", "Executar",
                  "Analisar", "Completo")]
     [string]$Etapa = "Menu",
-    [string]$Nome = "piloto_motores_brkga_vix",
+    [string]$Nome = "piloto_motores_brkga_vix_180s",
     [string]$Python = ""
 )
 
@@ -31,7 +31,7 @@ $refsMotores = Join-Path $raizMotores $perfilMotores.dir_referencias
 $campanhaRefsMotores = Split-Path $refsMotores -Parent
 
 Write-Host "Piloto: Python x API C++ | 2 genes por aula | $($perfilMotores.maquina)"
-Write-Host "4 instancias x 10 sementes x 2 motores, 120 s cada: 2 h 40 min nominais."
+Write-Host "4 instancias x 10 sementes x 2 motores, 180 s cada: 4 h nominais."
 Write-Host "Execute depois da campanha atual, sem outras buscas intensivas na maquina."
 if ($Etapa -eq "Menu") {
     Write-Host "1 Conferir | 2 Compilar API | 3 Referencias | 4 Preparar plano"

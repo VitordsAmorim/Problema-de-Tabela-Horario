@@ -36,8 +36,8 @@ def main():
                      '/construtivos/toy_UFES/melhor.json')
     manifesto = RAIZ / 'outputs/itc/solucoes_construtivas/testes/atual/manifesto.json'
     seeds = (7, 11, 19)
-    brkga = ParametrosBRKGA(populacao=12, geracoes=5, tempo_max_s=120)
-    alns_itc = ParametrosALNS(iters=60, tempo_max_s=120)
+    brkga = ParametrosBRKGA(populacao=12, geracoes=5, tempo_max_s=180)
+    alns_itc = ParametrosALNS(iters=60, tempo_max_s=180)
     assinatura = assinatura_execucao()
     codigo = {'tipo': 'checkout_descartavel', 'raiz': str(RAIZ)}
     for problema, entradas in [('ufes', [toy]), ('itc2007_cbctt', [

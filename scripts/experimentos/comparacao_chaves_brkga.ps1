@@ -29,9 +29,9 @@ $protocoloChaves = Get-Content -LiteralPath (Join-Path $raizChaves $configChaves
     ConvertFrom-Json
 if (!$Nome) {
     $Nome = if ($Maquina -eq "Local") {
-        "chaves_ufes_treino_brisingr"
+        "chaves_ufes_treino_brisingr_180s"
     } else {
-        "chaves_ufes_treino_vix"
+        "chaves_ufes_treino_vix_180s"
     }
 }
 if ($Nome -notmatch "^[A-Za-z0-9][A-Za-z0-9_.-]*$") {
@@ -47,7 +47,7 @@ $manifestoChaves = Join-Path $referenciasChaves "manifesto.json"
 Write-Host "Comparacao BRKGA: uma e duas chaves por aula"
 Write-Host "Perfil: $Maquina | maquina prevista: $($protocoloChaves.maquina)"
 Write-Host "Campanha: $Nome"
-Write-Host "240 execucoes de 120 s: 8 h nominais, mais preparacao e gravacoes."
+Write-Host "240 execucoes de 180 s: 12 h nominais, mais preparacao e gravacoes."
 Write-Host "Resultados locais e da VIX ficam separados."
 if ($Etapa -eq "Menu") {
     Write-Host "1 - Conferir (somente leitura)"

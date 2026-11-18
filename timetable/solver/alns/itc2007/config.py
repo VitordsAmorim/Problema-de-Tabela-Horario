@@ -12,7 +12,7 @@ from .operadores import DESTRUTIVOS, REPAROS
 class ParametrosALNS:
     criterio_parada: str = 'iteracoes'
     iters: int = 360
-    tempo_max_s: float | None = 120.0
+    tempo_max_s: float | None = 180.0
     destroy_fracao_min: float = 0.02
     destroy_fracao_max: float = 0.08
     destroy_kappa: float = 5.0
