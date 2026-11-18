@@ -5,6 +5,12 @@ versionadas são recuperados pelo commit Git; **campanhas novas não copiam o pr
 Executar no checkout limpo da revisão registrada, preparado antes da campanha.
 Excel, CSV, figuras, LP/MPS e trajetória integral são exportações sob demanda.
 
+O único ZIP mantido localmente por decisão do autor é
+`acervo/itc/derivados/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip`.
+O índice do acervo e os inventários antigos são registros históricos; não garantem
+a disponibilidade dos pacotes. As tabelas e descrições derivadas de pacotes removidos
+não substituem as fontes necessárias para revalidar ou reproduzir seus resultados.
+
 ## Campanhas preservadas
 
 Layout: `outputs/<ufes|itc>/<metodo>/{campanhas,irace}/<nome>/`.

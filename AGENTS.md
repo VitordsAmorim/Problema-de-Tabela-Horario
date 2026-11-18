@@ -229,14 +229,15 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
   ser removidas após conferir hashes e consumidores. Não acumular versões de derivados.
 - No Git ficam, de `outputs/`, o README, o inventário de 17/09, as iniciais históricas
   e o conjunto `iniciais_fo_gulosa_treino_100`,
-  `acervo/indice.json` e os ZIPs `acervo/ufes/irace_final_vix_01.zip` e
-  `acervo/ufes/piloto_740_4inst_20260919_000406.zip`, além de `acervo/ufes/apoio_tmp.zip`
-  (acervo auxiliar, sem certificação científica), a referência Manual em
+  `acervo/indice.json` (índice histórico, cujos pacotes podem estar ausentes), a referência Manual em
   `ufes/referencia_ufes/` e as procedências/selecionados nominais de derivados do acervo,
   conforme as exceções do `.gitignore`. Planilhas derivadas continuam fora do Git.
   Não reescrever manifestos, fontes congeladas (`fontes/`) nem inventários de campanhas antigas;
   corrigir os consumidores. `scripts/rodar_campanha.ps1` preserva bytes recebidos: não editar e não
   usar seu padrão para retomar `irace_final_vix_01`.
+  Por decisão do autor, o único ZIP mantido localmente é
+  `outputs/acervo/itc/derivados/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip`.
+  Não declarar reprodução de resultados históricos sem conferir a presença das fontes.
 
 ## Testes
 

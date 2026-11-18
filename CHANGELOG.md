@@ -13,6 +13,16 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Remover ZIPs locais com uma exceção ITC
+
+O autor determinou apagar todos os ZIPs do projeto, preservando somente
+`outputs/acervo/itc/derivados/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip`.
+A autorização abrange os pacotes de evidência e os três ZIPs versionados; nenhum
+novo pacote foi criado para substituir os removidos. O arquivo excepcional conserva
+seus bytes e hash. Os inventários históricos não foram reescritos para simular
+disponibilidade das fontes. Os guias indicam os acervos ausentes, sem prometer
+reprodução ou retomada dos resultados que dependiam deles.
+
 ## 17/11/2026: Sequência irace UFES de cinco dias por método na VIX
 
 O autor aprovou duas rodadas independentes de 900 avaliações por método, com 180 s
@@ -24,6 +34,20 @@ dias é estimativa, não prazo rígido. A revisão e o binário são congelados;
 preservam evidências e interrompem o fluxo; empate não força vencedora. O BAT permite
 retomada e impede suspensão automática enquanto executa. As futuras 20/N repetições
 de avaliação permanecem separadas. A implementação não constitui medição na VIX.
+
+## 17/11/2026: Remover temporários e extrações exploratórias autorizadas
+
+O autor autorizou remover dez pastas: três slots de logs ALNS UFES, as duas pastas
+de renderização de PDFs, as fixtures antigas de pytest, os lotes exploratórios cfg3
+de Brisingr e VIX, a cópia expandida do diagnóstico ITC e a sintonia BRKGA de seis horas.
+
+Antes da remoção, os 29 arquivos do slot ITC foram conferidos contra seu ZIP existente.
+Os 454 arquivos da importação BRKGA conferiram com o ZIP original, mantido também em
+`outputs/acervo/ufes/derivados/brkga_6h_vix.zip`. Os dois lotes cfg3 e os três arquivos
+adicionais de análise estão em `outputs/acervo/ufes/derivados/brkga_cfg3_e_analises.zip`,
+com hashes internos e conferência dos bytes. Nenhum ZIP foi apagado nesta limpeza.
+A pasta ALNS de 24 horas fora de outputs não fazia parte dos dez alvos autorizados.
+O guia BRKGA passa a apontar para os pacotes, sem comandos de retomada das pastas removidas.
 
 ## 17/11/2026: Salvar a melhor grade de cada execução ALNS-ITC em TXT oficial
 

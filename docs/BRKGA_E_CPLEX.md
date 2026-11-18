@@ -19,43 +19,15 @@ as partições de `config/ufes/protocolo.toml` e exigem iniciais e piloto própr
 
 ## BRKGA
 
-### Reavaliação exploratória da configuração 3 na Brisingr
+### Consulta dos ensaios exploratórios da configuração 3
 
-O lote `brkga_api_cfg3_brisingr_2sementes` repete somente a primeira elite (ID 3)
-do irace `irace_brkga_api_180s_6h` da VIX. A raiz principal da Brisingr usa a revisão
-commitada `54c8cf79ce8a2f1737fe699ef98f9df5b2692444`, com API compilada localmente.
-Parâmetros: população 20, fração elite 0,3061, mutantes 0,1050, probabilidade elite
-0,6875, RCL 2 e dois genes por aula. A etapa `piloto` identifica a repetição exploratória
-no treino; não é nova sintonia, seleção formal ou avaliação final.
-
-São duas sementes próprias (2026123001 e 2026123002), distintas das planejadas para a VIX,
-em ALG_20232, ALG_20241, VIX_20232 e VIX_20241: oito execuções sequenciais de 180 s,
-24 minutos nominais. Reservar aproximadamente 30 minutos, sem corte rígido no relógio.
-A referência são os parâmetros encontrados na VIX; sua calibração não é transportada.
-O novo plano registra a máquina, revisão, compilação e sementes locais. Não reunir os
-resultados ou tempos da Brisingr com os da VIX como repetições do mesmo experimento.
-
-No PowerShell da Brisingr, a partir da raiz principal:
-
-```powershell
-cd "C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario"
-$rodarCfg3 = '.\outputs\ufes\brkga\campanhas\brkga_api_cfg3_brisingr_2sementes\preparacao\reavaliar_brkga_cfg3.ps1'
-& $rodarCfg3 -Etapa Conferir
-& $rodarCfg3 -Etapa Executar -MaquinaOciosa
-# Após a preparação, consultar em outro terminal:
-& $rodarCfg3 -Etapa Status
-```
-
-`Conferir` não executa buscas. O lançador valida a origem das elites, os hashes das fontes,
-a revisão local commitada, a API, a máquina e as sementes; a retomada preserva concluídas.
-Os resultados ficam em `outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_2sementes/`,
-com `resumo.json` gerado ao concluir as oito execuções. A sintonia VIX importada permanece
-em `outputs/ufes/brkga/irace/irace_brkga_api_180s_6h/`.
-
-**Pendências:** comparação com a configuração 7 adiada pelo autor, sem incluí-la neste lote.
-Uma comparação pareada futura com a configuração 7 e/ou referência deve manter sementes,
-instâncias, máquina e orçamento em plano próprio. Duas repetições permitem exploração,
-mas não demonstram estabilidade nem superioridade estatística da configuração 3.
+Os registros dos ensaios cfg3 de Brisingr, da preparação correspondente da VIX e
+da sintonia BRKGA de seis horas importada não estão disponíveis neste checkout:
+as pastas expandidas e seus ZIPs foram removidos por decisão do autor.
+As descrições históricas não substituem os registros para revalidação ou retomada.
+A comparação com a configuração 7 permanece pendente e exige novas execuções,
+com entradas, sementes, revisão, máquina e orçamento em plano próprio.
+Os tempos de Brisingr e VIX permanecem separados.
 
 O [notebook didático da Toy UFES](../notebooks/brkga_toy/brkga_toy_passo_a_passo.ipynb)
 permite executar codificação, decodificação e evolução por etapas, com prints e conferência
