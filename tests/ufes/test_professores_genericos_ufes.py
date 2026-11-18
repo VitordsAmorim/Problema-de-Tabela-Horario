@@ -1,3 +1,4 @@
+"""Verifica identificação de professores genéricos a partir das ofertas institucionais."""
 from __future__ import annotations
 
 import sys

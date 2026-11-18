@@ -14,6 +14,7 @@ from typing import Any, Optional, Sequence, get_type_hints
 
 @dataclass(frozen=True)
 class ParametrosOrcamento:
+    """Define os limites da busca e o horizonte em iterações usado pelo cronograma térmico."""
     iters: int = 200
     max_iters_sem_melhoria: Optional[int] = None
     tempo_max_s: Optional[float] = None
@@ -21,6 +22,7 @@ class ParametrosOrcamento:
 
 @dataclass(frozen=True)
 class ParametrosDestruicao:
+    """Controla a intensidade de remoção e as opções dos operadores destrutivos."""
     fracao_destroy: float = 0.18
     minimo_destroy: int = 3
     destroy_ops_ativos: Optional[Sequence[str]] = None
@@ -33,12 +35,14 @@ class ParametrosDestruicao:
 
     def __post_init__(self) -> None:
         # Uma lista recebida do TOML não pode alterar uma configuração já criada.
+        """Congela a lista de operadores para impedir alterações externas após a configuração."""
         if self.destroy_ops_ativos is not None:
             object.__setattr__(self, "destroy_ops_ativos", tuple(self.destroy_ops_ativos))
 
 
 @dataclass(frozen=True)
 class ParametrosReparo:
+    """Configura os reparos, o arrependimento e os ruídos de inserção e prioridade."""
     repair_ops_ativos: Optional[Sequence[str]] = None
     repair_k_regret: int = 5
     repair_noise_insercao: float = 0.04
@@ -48,12 +52,14 @@ class ParametrosReparo:
 
     def __post_init__(self) -> None:
         # Uma lista recebida do TOML não pode alterar uma configuração já criada.
+        """Converte os nomes ativos em tupla para preservar a imutabilidade da configuração."""
         if self.repair_ops_ativos is not None:
             object.__setattr__(self, "repair_ops_ativos", tuple(self.repair_ops_ativos))
 
 
 @dataclass(frozen=True)
 class ParametrosSelecao:
+    """Define o seletor, o tamanho do segmento reativo e sua concentração de probabilidades."""
     selecao_operador: str = "selecao_reativa"
     selecao_reativa_b: int = 100
     selecao_reativa_delta: float = 2.0
@@ -87,6 +93,7 @@ CAMPOS_TEMPERATURA_LEGADA = frozenset(
 
 @dataclass(frozen=True)
 class ParametrosPenalidade:
+    """Configura o custo interno de aulas faltantes, separado dos pesos da FO institucional."""
     penalidade_nao_alocada: float = 1000.0
     penalidade_adaptativa: bool = False
     penalidade_alpha: float = 1.001
@@ -95,6 +102,7 @@ class ParametrosPenalidade:
 
 @dataclass(frozen=True)
 class ParametrosReaquecimento:
+    """Controla o mecanismo opcional que eleva a temperatura após estagnação."""
     reheat_ativo: bool = False
     reheat_iters: int = 5000
     reheat_psi: float = 0.04
@@ -102,6 +110,7 @@ class ParametrosReaquecimento:
 
 @dataclass(frozen=True)
 class ParametrosAvaliacao:
+    """Reúne opções de diagnóstico e uso do avaliador incremental."""
     debug: bool = False
     debug_intervalo: int = 10
     avaliacao_incremental: bool = True
@@ -158,6 +167,7 @@ class ParametrosALNS:
 
     @classmethod
     def de_mapeamento(cls, valores: Mapping[str, Any]) -> ParametrosALNS:
+        """Distribui campos planos pelos grupos e reconhece configurações térmicas legadas."""
         desconhecidos = set(valores) - cls.nomes_aceitos()
         if desconhecidos:
             raise ValueError(f"Parâmetros desconhecidos: {sorted(desconhecidos)}")
@@ -180,6 +190,7 @@ class ParametrosALNS:
         return cls(**grupos)
 
     def para_mapeamento(self) -> dict[str, Any]:
+        """Achata os grupos em campos serializáveis, convertendo os portfólios para listas."""
         valores = {nome: valor for grupo in asdict(self).values() for nome, valor in grupo.items()}
         for nome in ("destroy_ops_ativos", "repair_ops_ativos"):
             if valores[nome] is not None:

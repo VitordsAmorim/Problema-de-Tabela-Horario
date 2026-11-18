@@ -29,6 +29,7 @@ from typing import Dict, List
 
 @dataclass(frozen=True)
 class Curso:
+    """Representa uma disciplina/oferta da entrada, com docentes elegíveis e demanda de aulas."""
     codigo: str
     n_prof: int  # o 2º campo (ex.: 1, 2, ...)
     professores: List[str]  # pode ter espaços
@@ -40,18 +41,21 @@ class Curso:
 
 @dataclass(frozen=True)
 class Sala:
+    """Identifica uma sala comum e a quantidade de alunos que comporta."""
     codigo: str
     capacidade: int
 
 
 @dataclass(frozen=True)
 class Laboratorio:
+    """Identifica um recurso de laboratório e sua capacidade admissível."""
     codigo: str
     capacidade: int
 
 
 @dataclass(frozen=True)
 class Turno:
+    """Delimita um intervalo inclusivo de períodos por dia, identificado pelo nome institucional."""
     nome: str
     periodo_inicio: int
     periodo_fim: int
@@ -59,6 +63,7 @@ class Turno:
 
 @dataclass(frozen=True)
 class Curriculo:
+    """Agrupa vínculos obrigatórios e optativos e os turnos associados à turma."""
     codigo: str
     turnos: List[str]  # ex.: ["Mat"] ou ["Mat","Vesp"]
     cursos_obrigatorios: List[str]
@@ -67,11 +72,13 @@ class Curriculo:
     @property
     def codigos_cursos(self) -> List[str]:
         # compatibilidade com o resto do código
+        """Disciplinas obrigatórias e optativas, preservando a ordem declarada em cada grupo."""
         return self.cursos_obrigatorios + self.cursos_optativos
 
 
 @dataclass(frozen=True)
 class AulaFixa:
+    """Fixa disciplina, dia e horário, com recurso obrigatório quando a sala é informada."""
     codigo_curso: str
     dia: int
     horario: int  # índice do horário no dia; antes: periodo
@@ -80,6 +87,7 @@ class AulaFixa:
 
 @dataclass(frozen=True)
 class Indisponibilidade:
+    """Declara um período em que a disciplina não pode receber aula."""
     codigo_curso: str
     dia: int
     horario: int  # índice do horário no dia; antes: periodo
@@ -87,6 +95,7 @@ class Indisponibilidade:
 
 @dataclass
 class Problema:
+    """Reúne entidades, horizonte e restrições declaradas de uma instância UFES."""
     nome: str
     dias: int
     horarios_por_dia: int
@@ -102,4 +111,5 @@ class Problema:
 
     @property
     def total_periodos(self) -> int:
+        """Número de posições temporais no horizonte: dias multiplicados por horários diários."""
         return self.dias * self.horarios_por_dia

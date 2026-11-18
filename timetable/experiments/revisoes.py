@@ -14,10 +14,12 @@ CAMINHOS = ("timetable", "scripts", "tuning/irace", "config", "data/instances",
 
 
 def raiz_dados() -> Path:
+    """Resolve a raiz dos dados, que pode diferir do checkout das fontes."""
     return Path(os.environ.get("TIMETABLE_REPOSITORIO", Path(__file__).resolve().parents[2]))
 
 
 def _git(raiz: Path, *args: str) -> bytes:
+    """Consulta o Git na raiz indicada, propagando falhas e limitando a espera."""
     return subprocess.check_output(["git", *args], cwd=raiz, timeout=60,
                                    stderr=subprocess.PIPE)
 
@@ -117,6 +119,7 @@ def materializar(raiz: Path, codigo: dict) -> Path:
 
 
 def codigo_em_execucao(raiz: Path) -> dict:
+    """Confere se o processo importa a revisão declarada para a campanha."""
     valor = os.environ.get("TIMETABLE_CODIGO_JSON")
     if valor:
         codigo = json.loads(valor)
@@ -174,6 +177,7 @@ def conferir_entrada(raiz: Path, path: Path) -> None:
 
 
 def fontes_campanha(pasta: Path, manifesto: dict | None = None) -> Path:
+    """Localiza o checkout ou as fontes preservadas segundo o manifesto da campanha."""
     manifesto = manifesto or json.loads((pasta / "manifesto.json").read_bytes())
     if manifesto.get("codigo", {}).get("tipo") == "revisao_git":
         return materializar(raiz_dados(), manifesto["codigo"])

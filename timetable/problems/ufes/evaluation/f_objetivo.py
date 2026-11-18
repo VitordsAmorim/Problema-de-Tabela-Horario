@@ -25,6 +25,7 @@ def combinar_softs(
     resultados: List[SoftResult],
     pesos_soft: Dict[str, float] | None = None,
 ) -> Tuple[float, Dict[str, float], Dict[str, float], Dict[str, Any]]:
+    """Aplica os pesos explícitos e devolve total, custos, penalidades brutas e detalhes."""
     from timetable.problems.ufes.evaluation.pesos import validar_pesos
     pesos_soft = validar_pesos(pesos_soft)
 

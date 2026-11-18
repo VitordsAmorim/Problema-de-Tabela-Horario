@@ -6,6 +6,7 @@ import statistics
 
 
 def postos(valores: list[float]) -> list[float]:
+    """Atribui postos crescentes, usando a média das posições nos empates."""
     ordenados = sorted(enumerate(valores), key=lambda x: x[1])
     saida = [0.0] * len(valores)
     i = 0
@@ -21,6 +22,7 @@ def postos(valores: list[float]) -> list[float]:
 
 
 def wilcoxon(diferencas: list[float], *, seed: int = 1942, amostras: int = 20000) -> dict:
+    """Testa diferenças pareadas por troca de sinais; exclui zeros e usa Monte Carlo acima de 20."""
     ds = [d for d in diferencas if d != 0]
     if not ds:
         return {"p": 1.0, "n_sem_zeros": 0, "W_mais": 0.0, "metodo": "exato"}
@@ -46,6 +48,7 @@ def wilcoxon(diferencas: list[float], *, seed: int = 1942, amostras: int = 20000
 
 
 def holm(pvalores: list[float]) -> list[float]:
+    """Corrige valores-p de comparações múltiplas mantendo a ordem original dos testes."""
     saida = [1.0] * len(pvalores)
     anterior = 0.0
     for pos, indice in enumerate(sorted(range(len(pvalores)), key=pvalores.__getitem__)):
@@ -88,6 +91,7 @@ def comparar_blocos(matriz: dict[str, list[float]]) -> dict:
         ranks = [postos([matriz[nome][i] for nome in nomes]) for i in range(n)]
 
         def estatistica(linhas: list[list[float]]) -> float:
+            """Mede o afastamento dos totais de postos em relação à hipótese de igualdade."""
             somas = [sum(row[j] for row in linhas) for j in range(k)]
             return sum((s - n * (k + 1) / 2) ** 2 for s in somas)
 
@@ -108,6 +112,7 @@ def comparar_blocos(matriz: dict[str, list[float]]) -> dict:
 
 
 def intervalo_media(valores: list[float], *, seed: int = 1942) -> list[float]:
+    """Estima o intervalo percentil da média por 2.000 reamostragens com semente fixa."""
     if len(valores) < 2:
         return [valores[0], valores[0]]
     rng = random.Random(seed)

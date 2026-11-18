@@ -24,6 +24,7 @@ from .operadores import destruir, reparar
 
 @dataclass(frozen=True)
 class Resultado:
+    """Reúne a melhor grade ITC, sua validação e as medidas da busca concluída."""
     solucao: Solucao
     avaliacao: Avaliacao
     iteracoes: int
@@ -37,6 +38,7 @@ class Resultado:
 
 def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
            parametros: ParametrosALNS | None = None) -> Resultado:
+    """Executa ALNS a partir de uma inicial factível e preserva a melhor grade validada no prazo."""
     params = parametros or ParametrosALNS()
     params.validar()
     inicio_temporal = time.perf_counter() if params.criterio_parada == 'tempo' else None

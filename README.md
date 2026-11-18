@@ -51,3 +51,23 @@ tem perfis separados para Brisingr e VIXNBK235659. A
 [referência Manual](outputs/ufes/referencia_ufes/README.md) está calculada para as seis VIX
 atuais; compará-la com ALNS exige resultados com os mesmos hashes de entrada e pesos.
 Não modificar código, dados ou dependências de uma campanha em execução.
+
+## Comentários e documentação do código
+
+Adotamos uma versão curta, em português, do
+[estilo Google](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings).
+A docstring começa com uma ou duas frases sobre a finalidade da função.
+Acrescentar `Args:`, `Returns:` e `Raises:` somente quando unidades, formatos,
+efeitos ou erros precisarem de explicação; não repetir os tipos já anotados.
+Classes explicam o que representam; módulos explicam sua responsabilidade.
+
+Comentários internos esclarecem o motivo de uma decisão, uma regra do modelo,
+uma alteração de estado ou uma exigência de reprodutibilidade. Preferir uma
+ou duas linhas, perto do trecho relevante. Não narrar operações óbvias,
+copiar o nome da função em palavras ou manter histórico de mudanças no código.
+Em PowerShell, R, shell e C++, aplicar o mesmo princípio com comentários nativos.
+Preservar explicações técnicas existentes quando forem necessárias à correção.
+
+Código de terceiros e fontes históricas congeladas conservam seus bytes.
+Arquivos que participam da assinatura UFES seguem as restrições do
+[AGENTS.md](AGENTS.md#invariantes-do-código), inclusive para comentários.

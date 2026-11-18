@@ -31,6 +31,7 @@ def verificar(raiz: Path = RAIZ, workflow: Path = WORKFLOW) -> list[str]:
 
 
 def main() -> None:
+    """Confere caminhos e entradas referenciados pela integração contínua Windows."""
     falhas = verificar()
     if falhas:
         raise SystemExit("\n".join(falhas))

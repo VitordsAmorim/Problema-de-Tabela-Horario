@@ -24,6 +24,7 @@ from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 
 
 def main() -> None:
+    """Confere grades e avaliações Toy após persistência e compara os tamanhos dos formatos."""
     if platform.python_version() != "3.11.9" or os.environ.get("PYTHONHASHSEED") != "0":
         raise ValueError("Use Python 3.11.9 e PYTHONHASHSEED=0.")
     fixture = RAIZ / "tests/fixtures/regressao_toy_740/referencia.json"

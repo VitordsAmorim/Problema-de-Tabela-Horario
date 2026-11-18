@@ -21,6 +21,7 @@ A = TypeVar("A")
 def criar_seletores(destrutivos: Sequence[str], reparos: Sequence[str], *,
                     B: int, delta: float, rng: random.Random, modo: str = "selecao_reativa"
                     ) -> tuple[SelecaoReativa, SelecaoReativa]:
+    """Cria seletores separados para destruição e reparo, compartilhando o RNG da busca."""
     classes = {"selecao_reativa": SelecaoReativa, "uniforme": SelecaoUniforme}
     if modo not in classes:
         raise ValueError("Seleção deve ser selecao_reativa ou uniforme")
@@ -30,6 +31,7 @@ def criar_seletores(destrutivos: Sequence[str], reparos: Sequence[str], *,
 
 
 def chave_incumbente(factivel: bool, faltantes: int, objetivo: float) -> tuple:
+    """Ordena soluções por factibilidade, faltantes e FO; a menor tupla é preferível."""
     return not factivel, faltantes, objetivo
 
 
@@ -43,6 +45,11 @@ def capturar_incumbente(solucao: S, avaliacao: A, chave: tuple,
 def aceitar_candidata(*, consistente: bool, melhorou_global: bool, melhorou_corrente: bool,
                       score_candidata: float, score_atual: float, temperatura: float,
                       temperatura_minima: float, rng: random.Random) -> tuple[bool, str]:
+    """Aceita melhorias consistentes e sorteia as demais pela regra de simulated annealing.
+
+    Returns:
+        Par (aceita, motivo), sem modificar a solução corrente.
+    """
     if not consistente:
         return False, "violacao_hard"
     if melhorou_global or melhorou_corrente:
@@ -57,11 +64,13 @@ def aceitar_candidata(*, consistente: bool, melhorou_global: bool, melhorou_corr
 
 
 def resfriar(temperatura: float, minima: float, taxa: float) -> float:
+    """Multiplica a temperatura pela taxa geométrica sem ultrapassar o piso inferior."""
     return max(minima, temperatura * taxa)
 
 
 @dataclass(frozen=True)
 class Orcamento:
+    """Centraliza os limites de iterações, tempo e estagnação sem consultar regras do modelo."""
     limite_iteracoes: int | None
     teto_tempo_s: float | None
     limite_sem_melhoria: int | None
@@ -69,6 +78,7 @@ class Orcamento:
     relogio: Callable[[], float]
 
     def iteracoes(self) -> Iterable[int]:
+        """Produz os índices da busca; uma sequência sem fim exige limite temporal válido."""
         if self.limite_iteracoes is None:
             if (self.teto_tempo_s is None or not math.isfinite(self.teto_tempo_s)
                     or self.teto_tempo_s <= 0):
@@ -77,6 +87,7 @@ class Orcamento:
         return range(1, self.limite_iteracoes + 1)
 
     def motivo_parada(self, sem_melhoria: int) -> str | None:
+        """Informa estagnação ou tempo esgotado; None permite continuar a busca."""
         if self.limite_sem_melhoria is not None and sem_melhoria >= self.limite_sem_melhoria:
             return "estagnacao"
         if self.teto_tempo_s is not None and self.relogio() - self.inicio >= self.teto_tempo_s:
@@ -152,6 +163,11 @@ def preparar_cronograma(*, score_atual: float, temperatura_inicial_modo: str,
                          temperatura_inicial: float, fracao_piora_inicial: float,
                          temperatura_minima: float, taxa_resfriamento: float,
                          razao_declinio: float | None, iters: int) -> tuple:
+    """Resolve a parametrização térmica legada e registra os valores efetivamente usados.
+
+    Returns:
+        Temperatura inicial, piso, taxa e metadados do cronograma derivado.
+    """
     modo_norm = (temperatura_inicial_modo or "fixo").lower().strip()
     if modo_norm not in ("fixo", "auto"):
         raise ValueError(

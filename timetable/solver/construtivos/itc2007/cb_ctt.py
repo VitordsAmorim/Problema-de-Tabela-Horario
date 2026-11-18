@@ -13,12 +13,14 @@ from timetable.problems.itc2007.cb_ctt.operacoes import Aula, Estado
 
 @dataclass(frozen=True)
 class ParametrosConstrucao:
+    """Limita reinícios, passos, ejeções e tempo da construção CB-CTT."""
     reinicios: int = 10
     max_passos: int = 5000
     max_ejecoes: int = 3
     tempo_max_s: float | None = 60.0
 
     def validar(self) -> None:
+        """Rejeita contagens negativas, limites não inteiros e tempo não positivo ou não finito."""
         if (type(self.reinicios) is not int or self.reinicios < 0
                 or type(self.max_passos) is not int or self.max_passos < 1
                 or type(self.max_ejecoes) is not int or self.max_ejecoes < 0
@@ -29,6 +31,7 @@ class ParametrosConstrucao:
 
 @dataclass(frozen=True)
 class ResultadoConstrucao:
+    """Preserva a melhor construção, sua avaliação e o histórico das tentativas."""
     solucao: Solucao
     avaliacao: Avaliacao
     seed_construcao: int
@@ -42,6 +45,7 @@ class ResultadoConstrucao:
 
 def construir(instancia: Instancia, *, seed: int,
               parametros: ParametrosConstrucao | None = None) -> ResultadoConstrucao:
+    """Constrói uma grade por MRV e custo UD2, recorrendo a ejeções e reinícios limitados."""
     parametros = parametros or ParametrosConstrucao()
     parametros.validar()
     rng = random.Random(seed)

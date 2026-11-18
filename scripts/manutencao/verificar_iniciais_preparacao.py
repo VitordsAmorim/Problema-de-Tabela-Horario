@@ -23,6 +23,7 @@ from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 
 
 def conferir_dependencias() -> None:
+    """Exige versões instaladas iguais às fixadas no lock principal."""
     for linha in (RAIZ / 'requirements-lock.txt').read_text(encoding='utf-8').splitlines():
         linha = linha.strip()
         if not linha or linha.startswith('#'):
@@ -34,11 +35,13 @@ def conferir_dependencias() -> None:
 
 
 def caminho_absoluto(path: str | Path) -> Path:
+    """Resolve caminhos locais e aliases conhecidos da hierarquia de resultados."""
     path = Path(path)
     return caminho_output(path if path.is_absolute() else RAIZ / path)
 
 
 def validar_inicial(inicial: Path, instancia: Path) -> float:
+    """Confere uma inicial do protocolo de semente 42 e comparação dos quatro construtivos."""
     ctx = montar_contexto(instancia)
     sol, registro = carregar_inicial(inicial, instancia, ctx)
     if registro.get('seed_construcao') != 42:
@@ -53,6 +56,7 @@ def validar_inicial(inicial: Path, instancia: Path) -> float:
 
 def preparar_iniciais(config_path: Path, *, somente: bool,
                       origem: Path | None = None) -> None:
+    """Valida o conjunto antes de copiar ou construir apenas as iniciais ausentes."""
     config_path = caminho_absoluto(config_path)
     config = tomllib.loads(config_path.read_text(encoding='utf-8'))
     diretorio = caminho_absoluto(config['execucao']['dir_construtivos'])
@@ -119,6 +123,7 @@ def preparar_iniciais(config_path: Path, *, somente: bool,
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Seleciona conferência ou preparação explícita, após verificar as dependências."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('somente', choices=['True', 'False'], nargs='?', default='True')
     parser.add_argument('--config', type=Path, default=RAIZ / 'config/ufes/experimento.toml')

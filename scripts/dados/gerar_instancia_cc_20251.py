@@ -84,6 +84,7 @@ CONFIG = {
 
 
 def main() -> None:
+    """Gera a instância 2025/1 e seus derivados a partir das fontes institucionais."""
     courses, summary = configure_and_generate(CONFIG)
     print_summary(courses, summary)
 

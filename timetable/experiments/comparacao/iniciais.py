@@ -12,6 +12,7 @@ from .protocolo import ambiente, conferir_fontes, conferir_origem, validar_plano
 
 
 def preparar_iniciais(plano: dict, pasta: Path, saida: Path) -> dict:
+    """Cria um conjunto novo e um plano com comprovação de custo, ambiente e identidade."""
     raiz = raiz_dados()
     pasta = pasta.resolve()
     codigo = codigo_atual()
@@ -48,6 +49,7 @@ def preparar_iniciais(plano: dict, pasta: Path, saida: Path) -> dict:
 
 
 def conferir_medicao(plano: dict, nome: str, raiz: Path) -> None:
+    """Exige que custo e procedência da construção correspondam à inicial e à máquina atuais."""
     e = plano["entradas"][nome]
     if not e.get("medicao_construcao"):
         raise ValueError("Exigir comprovante de construção, não somente nome da máquina")

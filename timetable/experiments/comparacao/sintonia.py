@@ -22,6 +22,7 @@ ARQUIVOS_RODADA = ("irace.Rdata", "elites.csv", "sementes.csv", "versao_irace.tx
 
 
 def arquivo_parametros(plano: dict) -> Path:
+    """Escolhe o domínio irace correspondente ao método, problema e espaço declarado."""
     espaco = plano.get("espaco_parametros", "padrao")
     if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao"}:
         raise ValueError("Espaço de parâmetros desconhecido")
@@ -41,6 +42,7 @@ def arquivo_parametros(plano: dict) -> Path:
 
 
 def dominios(plano: dict) -> dict:
+    """Lê os tipos dos parâmetros para converter valores recebidos do irace."""
     saida = {}
     for linha in arquivo_parametros(plano).read_text(encoding="utf-8").splitlines():
         m = re.match(r'^\s*(\w+)\s+"[^"]*"\s+([irc])', linha)
@@ -102,6 +104,7 @@ def valores_configuracao(plano: dict, valores: dict, *, csv_irace: bool = False)
 
 
 def _conferir_rodada(pasta: Path, manifesto_sha256: str, seed: int) -> None:
+    """Valida o comprovante de conclusão, a semente irace e os hashes da rodada."""
     from timetable.experiments.persistencia import sha256_bytes
 
     meta = ler(pasta / "concluida.json")
@@ -215,6 +218,7 @@ def rodar_irace(
 
 
 def target(argumentos: list[str]) -> None:
+    """Avalia uma configuração apenas no treino e devolve custo e tempo pelo contrato irace."""
     pasta, rodada = Path(argumentos[0]), Path(argumentos[1])
     m = conferir(pasta)
     p = m["plano"]
@@ -281,6 +285,7 @@ def target(argumentos: list[str]) -> None:
 
 
 def coletar_elites(pasta: Path) -> tuple[list[dict], list[int]]:
+    """Reúne referência e elites distintas e registra todas as sementes já utilizadas."""
     m = ler(pasta / "manifesto.json")
     if identidade({k: v for k, v in m.items() if k != "sha256"}) != m["sha256"]:
         raise ValueError("Manifesto de sintonia adulterado")
@@ -317,6 +322,7 @@ def coletar_elites(pasta: Path) -> tuple[list[dict], list[int]]:
 
 
 def plano_selecao(pasta: Path, *, nome: str, sementes: list[int]) -> dict:
+    """Prepara a reavaliação de elites e referência nas sementes previamente planejadas."""
     from .planejamento import conferir_sementes_planejadas
 
     m = ler(pasta / "manifesto.json")

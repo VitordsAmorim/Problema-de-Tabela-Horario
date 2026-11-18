@@ -31,6 +31,7 @@ from timetable.solver.base import SOLVERS  # noqa: E402
 
 
 def main():
+    """Compara versões pelos mesmos estados iniciais, sementes e trajetórias completas."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--saida", type=Path, required=True)
     p.add_argument("--referencia", type=Path)

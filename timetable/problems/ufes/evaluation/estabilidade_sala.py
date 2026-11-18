@@ -17,6 +17,7 @@ from timetable.problems.ufes.evaluation.components import SoftResult
 
 
 def estabilidade_sala(sol: Solucao, aula_por_id: Dict[str, Aula]) -> SoftResult:
+    """Conta, por disciplina, os recursos distintos além do primeiro e detalha essa penalidade."""
     recursos_por_curso: Dict[str, set[str]] = {}
 
     for id_aula, al in sol.alocacoes.items():

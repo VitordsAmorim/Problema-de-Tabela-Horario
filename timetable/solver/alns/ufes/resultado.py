@@ -10,6 +10,7 @@ from timetable.problems.ufes.evaluation.avaliador import ResultadoAvaliacao
 
 @dataclass(frozen=True)
 class ALNSOperatorStat:
+    """Resume uso, ganhos e probabilidades de um operador ao término da execução."""
     tipo_operador: str
     nome_operador: str
     vezes_usado: int
@@ -64,6 +65,7 @@ class TrajetoriaALNS:
 
 @dataclass
 class ResultadoALNS:
+    """Reúne avaliações, trajetória e contadores que permitem auditar o resultado da busca."""
     avaliacao_inicial: ResultadoAvaliacao
     avaliacao_final: ResultadoAvaliacao
     avaliacao_best_global: ResultadoAvaliacao

@@ -20,6 +20,7 @@ REPAROS = ('greedy_repair', 'best_insertion_repair', 'regret_repair',
 
 def destruir(estado: Estado, nome: str, k: int, rng: random.Random,
              kappa: float = 5.0) -> list[tuple[str, int]]:
+    """Remove aulas pelo operador indicado; operadores de bloco podem ultrapassar a meta k."""
     if nome not in DESTRUTIVOS:
         raise ValueError(f'Destrutivo ITC desconhecido: {nome}')
     ids = sorted(estado.alocacoes)
@@ -101,6 +102,7 @@ def destruir(estado: Estado, nome: str, k: int, rng: random.Random,
 
 def _opcoes(estado: Estado, c: str, rng: random.Random, ruido: float,
             limite: int) -> list[tuple[float, Alocacao]]:
+    """Seleciona inserções de menor custo, com ruído opcional e desempates sorteados."""
     candidatos = []
     for d, p, salas in estado.periodos_livres(c):
         for r in salas:
@@ -115,6 +117,7 @@ def _opcoes(estado: Estado, c: str, rng: random.Random, ruido: float,
 
 def reparar(estado: Estado, nome: str, rng: random.Random, *, regret_k: int = 5,
             ruido: float = 0.1, interromper=lambda: False) -> int:
+    """Reinsere aulas pendentes pela estratégia escolhida e devolve a quantidade inserida."""
     if nome not in REPAROS:
         raise ValueError(f'Reparo ITC desconhecido: {nome}')
     escala = max(c.alunos for c in estado.instancia.disciplinas.values())

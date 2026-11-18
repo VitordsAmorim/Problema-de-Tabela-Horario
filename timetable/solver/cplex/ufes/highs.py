@@ -22,6 +22,7 @@ PARAMETROS_SEM_EQUIVALENTE = ('memoria_arvore_mb',)
 
 
 def dependencia_highs():
+    """Importa o HiGHS opcional somente para quem solicita esse backend."""
     try:
         import highspy
     except ImportError as exc:
@@ -32,6 +33,7 @@ def dependencia_highs():
 
 
 def ambiente() -> dict:
+    """Registra versões do backend e identificação do ambiente de execução."""
     dependencia()
     highspy = dependencia_highs()
     return {'python': platform.python_version(), 'docplex': version('docplex'),
@@ -52,11 +54,13 @@ def classificar(nome: str, factivel: bool, prova_exata: bool) -> tuple[str, str]
 
 
 def gap_nulo(fo: float, limite: float | None) -> bool:
+    """Confere se objetivo e limite inferior coincidem dentro da tolerância numérica."""
     return limite is not None and fo - limite <= max(1e-6, 1e-9 * abs(fo))
 
 
 @dataclass
 class ModeloHiGHS:
+    """Mantém a instância HiGHS e o mapeamento da formulação linear compartilhada."""
     highs: Any
     variaveis: list
     inteiras: list[bool]
@@ -78,6 +82,7 @@ def converter(modelo, highspy) -> ModeloHiGHS:
     teto = modelo.infinity
 
     def limite(valor: float) -> float:
+        """Traduz os sentinelas de infinito DOcplex para os limites aceitos pelo HiGHS."""
         return inf if valor >= teto else -inf if valor <= -teto else float(valor)
 
     n = len(variaveis)
@@ -167,6 +172,7 @@ def resolver(modelo, **opcoes) -> tuple[Any, str]:
 def buscar(contexto, *, referencia=None, inicio_mip=None,
            parametros: ParametrosCPLEX | None = None, montar_apenas: bool = False,
            diagnostico: Path | None = None) -> dict:
+    """Resolve o MILP UFES com HiGHS e preserva solução validada, limites e diagnóstico."""
     params = parametros or ParametrosCPLEX()
     params.validar()
     env = ambiente()
@@ -221,6 +227,9 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                     raise ValueError(f'Opção HiGHS recusada: {chave}={valor}')
 
             def melhoria(evento):
+                """Registra incumbentes do callback sem tratar um limite provisório igual à FO
+                como prova.
+                """
                 saida = evento.data_out
                 fo_evento = float(saida.objective_function_value)
                 limite_evento = finito(saida.mip_dual_bound)

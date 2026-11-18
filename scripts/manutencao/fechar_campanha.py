@@ -11,6 +11,7 @@ from timetable.experiments.fechamento import conferir_pacote, fechar_campanha  #
 
 
 def main(argv=None):
+    """Valida e encerra o estudo indicado sem executar algoritmos ou apagar evidências."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("campanha", type=Path, help="Diretório de campanha ou ZIP para conferência")
     p.add_argument("--mover-originais", action="store_true",

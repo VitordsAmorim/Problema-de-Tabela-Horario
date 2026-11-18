@@ -11,6 +11,7 @@ from timetable.problems.ufes.evaluation.sobrecarga_professor import _identificar
 
 
 def isoladas(periodos, *, isentar_unica=False):
+    """Conta aulas sem vizinhas imediatas; a isenção de aula única só vale quando solicitada."""
     if isentar_unica and sum(periodos.values()) <= 1:
         return 0
     return sum(n for h, n in periodos.items() if h - 1 not in periodos and h + 1 not in periodos)
@@ -24,12 +25,15 @@ def periodos_vagos(periodos):
 
 
 class InsercaoIncremental:
+    """Calcula a FO de inserções hipotéticas reutilizando índices da grade corrente."""
     def __init__(self, avaliador):
+        """Associa o avaliador e identifica os turnos usados no cálculo de sobrecarga."""
         self.avaliador = avaliador
         self.snapshot = None
         self.mat, self.noturno = _identificar_turnos(avaliador.problema)
 
     def _preparar(self, sol):
+        """Reconstrói penalidades e índices somente quando as alocações diferem do snapshot."""
         snapshot = tuple(sol.alocacoes.items())
         if snapshot == self.snapshot:
             return
@@ -49,6 +53,9 @@ class InsercaoIncremental:
                 self.curr[cur, d][h] += 1
 
     def _sobrecarga(self, professor, dia, periodos):
+        """Conta eventos matutino/noturno afetados pelo dia, incluindo transições com dias
+        vizinhos.
+        """
         if self.mat is None:
             return 0
         atual = set(periodos)
@@ -62,6 +69,7 @@ class InsercaoIncremental:
         )
 
     def penalidades_insercao(self, sol, aula, periodo, recurso, professor):
+        """Obtém as seis penalidades após uma inserção hipotética, sem alterar a grade."""
         if aula.id_aula in sol.alocacoes:
             raise ValueError("Remova a aula antes de calcular o delta de inserção.")
         self._preparar(sol)
@@ -98,6 +106,7 @@ class InsercaoIncremental:
         return p
 
     def objetivo_insercao(self, sol, aula, periodo, recurso, professor):
+        """Pondera as penalidades previstas na mesma ordem aritmética do avaliador completo."""
         penalidades = self.penalidades_insercao(sol, aula, periodo, recurso, professor)
         # Mesma ordem e operações de ponto flutuante de combinar_softs.
         total = 0.0

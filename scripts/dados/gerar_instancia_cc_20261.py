@@ -355,6 +355,7 @@ def write_diagnostic(summary: dict, courses: list[dict]) -> None:
 
 
 def main() -> None:
+    """Gera a instância 2026/1 preservando as fontes e usando extrações existentes."""
     extract_sources()
     base.read_matrices = read_matrices
     base.build_raw = build_raw

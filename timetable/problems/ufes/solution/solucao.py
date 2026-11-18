@@ -1,3 +1,4 @@
+"""Representa a grade UFES e seus índices de ocupação para consultas e avaliação."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field

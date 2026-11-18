@@ -19,6 +19,7 @@ def referencia_ufes_11() -> dict:
 
 
 def auditar(raiz: Path, problema: str) -> dict:
+    """Inspeciona entradas e exposição prévia, explicitando os limites da auditoria local."""
     if problema == "itc2007_cbctt":
         grupos = {}
         for arq in sorted((raiz / "data/instances/itc2007/cb_ctt").glob("comp*.ctt")):
@@ -62,6 +63,7 @@ def auditar(raiz: Path, problema: str) -> dict:
 
 
 def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) -> dict:
+    """Cria um plano-base com partições e referências, mantendo pendentes decisões não definidas."""
     novo_ufes = problema == "ufes" and metodo == "alns"
     espaco = espaco_parametros or ("alns_ufes_11" if novo_ufes else "padrao")
     if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao"}:

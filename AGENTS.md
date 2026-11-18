@@ -57,11 +57,15 @@ consulta de resultados: [docs/EXECUCAO_WINDOWS.md](docs/EXECUCAO_WINDOWS.md).
 **Assinatura do modelo.** `timetable/experiments/artefatos.py::assinatura_modelo` faz hash dos
 bytes de `timetable/problems/ufes/{models,parsing,expansion,domain,constraints,evaluation,solution}/*.py`,
 `timetable/core/*.py` e `timetable/solver/construtivos/ufes/{construtivo,candidatos,explosao,config}.py`.
-As iniciais de produção têm a assinatura anterior à reorganização e só carregam porque a atual
-é exatamente `MODELO_REORGANIZADO` (`timetable/problems/ufes/compatibilidade.py`). Qualquer byte
+As iniciais preservadas com assinatura anterior à reorganização só são aceitas quando a assinatura
+em execução é exatamente `MODELO_REORGANIZADO` (`timetable/problems/ufes/compatibilidade.py`). Qualquer byte
 alterado nesses arquivos, inclusive comentário ou fim de linha (são LF pelo `.gitattributes`),
 torna as iniciais incompatíveis e exige novo conjunto de iniciais e nova campanha. Não fazer limpeza editorial nesses arquivos; mudanças requerem decisão explícita
-do autor sobre renovar iniciais e campanha. Nunca acrescentar assinatura em `compatibilidade.py` para contornar.
+do autor sobre renovar iniciais e campanha. O autor autorizou a revisão de comentários nesses
+arquivos com renovação explícita posterior: seguir o procedimento em
+[EXPERIMENTOS](docs/EXPERIMENTOS.md#renovação-das-iniciais-após-documentar-o-modelo).
+Essa autorização não permite retomar campanhas antigas com as fontes documentadas nem editar
+manifestos. Nunca acrescentar assinatura em `compatibilidade.py` para contornar.
 
 **Iniciais.** O ALNS exige inicial salva e compatível e nunca reconstrói implicitamente.
 O próximo irace UFES usa somente as quatro iniciais de treino em
@@ -204,7 +208,9 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
 ## Outputs e Git
 
 - Artefatos solicitados pelo autor para consulta (planilhas, PDFs e outros documentos do
-  projeto) devem ser entregues também no Google Drive, na pasta
+  projeto) são entregues localmente no repositório. Usar o Google Drive somente quando
+  o autor solicitar explicitamente; não enviar arquivos automaticamente. Quando solicitado,
+  a pasta de referência é
   [Tabela-horário — ALNS, irace e algoritmos](https://drive.google.com/drive/folders/1D5z7F_GYXdZvYi5VDixtBNzm6Vk74Mrp),
   usando a subpasta do assunto: 01 parâmetros, 02 resultados, 03 documentação,
   04 dados ou 05 referências compartilhadas. Atualizar a versão corrente sem acumular

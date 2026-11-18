@@ -11,6 +11,7 @@ from .persistencia import caminho_interno, serializar_json, sha256_bytes
 
 
 def grupo(registro: dict) -> str:
+    """Identifica execuções BRKGA com os mesmos dados, parâmetros e protocolo comparável."""
     valores = {k: registro[k] for k in (
         'tipo', 'problema', 'instancia_sha256', 'entrada', 'parametros_brkga',
         'configuracao', 'protocolo')}
@@ -19,6 +20,7 @@ def grupo(registro: dict) -> str:
 
 
 def salvar(path: Path, payload: Mapping[str, Any], perfil: str) -> Path:
+    """Grava o registro BRKGA em transação, publicando apenas grades finais factíveis."""
     if perfil not in {'compacto', 'diagnostico'} or payload.get('versao') != 1:
         raise ValueError('Perfil ou versão BRKGA inválidos')
     serializar_json(payload)
@@ -38,6 +40,7 @@ def salvar(path: Path, payload: Mapping[str, Any], perfil: str) -> Path:
             raise FileExistsError(path)
 
         def objeto(valor, tabela='objetos'):
+            """Compartilha objetos pelo hash após conferir que o conteúdo existente coincide."""
             sha = sha256_bytes(serializar_json(valor))
             try:
                 existente = ler_item_transacao(db, tabela, sha)
@@ -66,6 +69,7 @@ def salvar(path: Path, payload: Mapping[str, Any], perfil: str) -> Path:
 
 
 def ler(path: Path, registro: dict, *, detalhar: bool) -> dict:
+    """Expande o registro compacto e confere a referência de fixações antes de detalhar."""
     base = path.parent.parent
     armazenamento = registro.pop('_armazenamento')
     if armazenamento['formato'] != 'brkga_colecao_v1':
@@ -88,6 +92,7 @@ def ler(path: Path, registro: dict, *, detalhar: bool) -> dict:
 
 
 def linha_csv(r: dict) -> dict:
+    """Extrai factibilidade, FO, componentes, tempo e orçamento para uma linha tabular."""
     av = r['depois']['avaliacao'] if r['depois'] is not None else {}
     linha = {'instancia': Path(r['instancia']).stem, 'run_id': r['run_id'],
               'algoritmo': 'brkga', 'problema': r['problema'], 'grupo_comparavel': grupo(r),

@@ -28,6 +28,9 @@ class SelecaoReativa:
         rng: random.Random | None = None,
         eps: float = 1e-9,
     ) -> None:
+        """Inicializa probabilidades uniformes, aquecimento e estatísticas separadas por
+        segmento.
+        """
         if not operadores:
             raise ValueError("SelecaoReativa: lista de operadores vazia.")
         # `operadores` e o conjunto O do texto (Eqs. 1 e 2 do pseudocodigo).

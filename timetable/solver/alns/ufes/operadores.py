@@ -46,6 +46,7 @@ def _hash_solucao(sol: Solucao, horarios_por_dia: int) -> int:
 def _escolher_por_roleta(
     rng: random.Random, operadores: Sequence[_OperatorState]
 ) -> _OperatorState:
+    """Sorteia proporcionalmente aos pesos não negativos; sem peso, usa escolha uniforme."""
     total = sum(max(operador.peso, 0.0) for operador in operadores)
     if total <= 0.0:
         return rng.choice(list(operadores))
@@ -89,6 +90,7 @@ def _atualizar_peso(
     reaction_factor: float,
     peso_minimo: float,
 ) -> None:
+    """Combina peso anterior e recompensa pela taxa de reação, preservando o piso."""
     operador.peso = max(
         peso_minimo,
         (1.0 - reaction_factor) * operador.peso + reaction_factor * recompensa,
@@ -102,6 +104,7 @@ def _remover_ids(
     aula_por_id: Dict[str, Aula],
     ids_remover: Sequence[str],
 ) -> List[str]:
+    """Desaloca as aulas encontradas e devolve somente os identificadores efetivamente removidos."""
     removidas: List[str] = []
 
     for id_aula in ids_remover:
@@ -122,6 +125,7 @@ def _random_destroy(
     k: int,
     rng: random.Random,
 ) -> List[str]:
+    """Remove uma amostra sem reposição de até k aulas alocadas."""
     ids_alocados = list(sol.alocacoes.keys())
     if not ids_alocados:
         return []
@@ -142,6 +146,7 @@ def _worst_destroy(
     rng: random.Random,
     sample_size: int,
 ) -> List[str]:
+    """Amostra aulas e remove as que mais reduzem a FO quando retiradas temporariamente."""
     ids_alocados = list(sol.alocacoes.keys())
     if not ids_alocados:
         return []
@@ -187,6 +192,7 @@ def _unassigned_focused_destroy(
     k: int,
     rng: random.Random,
 ) -> List[str]:
+    """Prioriza aulas que bloqueiam opções dos faltantes; sem faltantes, usa remoção aleatória."""
     ids_nao_alocados = _ids_nao_alocados(aulas, sol)
     if not ids_nao_alocados:
         return _random_destroy(sol=sol, problema=problema, aula_por_id=aula_por_id, k=k, rng=rng)

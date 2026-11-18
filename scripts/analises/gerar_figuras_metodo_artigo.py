@@ -157,6 +157,7 @@ def fluxo() -> None:
 
 
 def main() -> None:
+    """Gera ilustrações do método usando um exemplo sintético validado pelo modelo."""
     DESTINO.mkdir(parents=True, exist_ok=True)
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "pdf.fonttype": 42})
     estados = exemplo_validado()

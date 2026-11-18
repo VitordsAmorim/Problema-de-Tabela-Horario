@@ -3,15 +3,15 @@
 \label{sec-avaliacao}
 
 O protocolo usa fontes, pesos, iniciais e revisão Git identificados por hash.
-A seleção UFES tem 960 reavaliações factíveis, 16 configurações e 15 sementes
+A seleção histórica UFES tem 960 reavaliações factíveis, 16 configurações e 15 sementes
 nas quatro instâncias de treino. O menor posto médio seleciona
 \texttt{r03\_c374} (7,35), sem comprovar superioridade estatística.
 A comparação por tempo e a ablação ainda não têm campanha científica concluída.
 A sintonia temporal própria de ALNS e BRKGA define a comparação principal;
-o horizonte de 740 é um estudo de desenvolvimento. O piloto de treino compara
-ruído e penalidade sem fixá-los e amplia o orçamento para 1480, separando
-cronograma térmico conservado de resfriamento recalculado. Vazão, segmento reativo
-e população devem ser calibrados na VIXNBK235659, sem outras cargas intensivas.
+o horizonte de 740 é um estudo de desenvolvimento. A primeira versão temporal
+ALNS explora onze parâmetros conjuntos; o BRKGA prepara cinco dimensões de
+sintonia com API e duas chaves. Vazão, segmento reativo, horizonte térmico
+e população são calibrados na VIXNBK235659, sem outras cargas intensivas.
 \section{Partições, orçamento e unidade experimental}
 O treino UFES contém ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241.
 As seis reservadas são ALG\_20261, ALG\_20262, VIX\_20251, VIX\_20252,
@@ -21,8 +21,9 @@ reservadas de Vitória passaram a representar só a turma regular do semestre
 (períodos da paridade do semestre, primeira turma de cada curso, sem optativas)
 e foram reaprovadas por hash. O cadastro vigente de Vitória considera LabGrad1
 com 44 lugares, LabGrad2 com 30 e LabGrad3 com 45, além de LabGrad4 com 45 lugares
-a partir de 2024/1. A sintonia, a
-seleção e o piloto de chaves deste capítulo usam as versões anteriores.
+a partir de 2024/1. A sintonia histórica a 740 iterações, sua seleção e o
+piloto histórico de chaves apresentado adiante usam versões anteriores.
+O protocolo temporal usa as entradas atuais, congeladas por hash.
 
 No ITC, comp01--comp07 compõem o treino, comp08--comp14 a validação e
 comp15--comp21 o conjunto final. A validação participa da escolha de
@@ -31,8 +32,10 @@ Testar a correção dos avaliadores nas 21 instâncias não autoriza utilizá-la
 para selecionar parâmetros ou orçamento.
 
 Uma repetição é identificada pelo problema, instância, método, configuração,
-inicial e semente de busca. Comparações pareadas preservam a mesma inicial e
-o mesmo conjunto de sementes por instância. Resultados registram média, desvio
+inicial ou referência de fixações e semente de busca. Comparações de variantes
+ALNS preservam a mesma inicial; ALNS e BRKGA preservam as fixações e usam
+inicializações próprias, com custos declarados e sementes pareadas por instância.
+Resultados registram média, desvio
 amostral, mediana, melhor e pior FO, factibilidade e orçamento executado.
 O menor valor entre sementes mede a melhor execução observada, sem representar
 o comportamento típico do algoritmo.
@@ -44,6 +47,7 @@ equiparadas a 740 gerações BRKGA. Python 3.11.9 e as dependências congeladas
 identificam o ambiente das campanhas; a calibração na VIXNBK235659 não pode ser
 substituída por medições de vazão em outra máquina.
 
+\input{capitulos/protocolo_temporal}
 \input{capitulos/protocolo_sintonia}
 
 \section{Resultados e registros}
@@ -54,9 +58,10 @@ Guardar todas as sementes e a grade final mínima permite revalidar e refazer
 as análises. Iniciais são compartilhadas por hash; código é recuperado do Git.
 Trajetória integral, planilhas e figuras são derivados sob demanda.
 
-O tempo ALNS de busca exclui construção. Comparações temporais contabilizam
-preparação, soma dos construtivos usados na seleção da inicial e busca;
-BRKGA inclui a população inicial. Construção creditada deve ser medida
+O tempo ALNS de busca exclui construção. No protocolo atual, o tempo total soma
+preparação, construção escolhida com avaliação final e busca; a seleção offline
+das 100 sementes é registrada separadamente. BRKGA inclui a população inicial.
+Construção creditada deve ser medida
 na mesma máquina. Não antecipar melhorias posteriores ao limite nominal.
 
 CPLEX, HiGHS e GLPK resolvem a mesma formulação; o GLPK é verificação auxiliar.
@@ -255,9 +260,10 @@ execução.
 
 Todas as quatro congeladas UFES participaram da sintonia; repartição não
 cria teste independente. As seis instâncias reservadas têm aprovação do autor
-por hash e declaração de que verificações anteriores, nas duas máquinas,
-não influenciaram escolhas experimentais. Sementes adicionais medem robustez condicionada
-à inicial 42, sem ampliar diversidade de instituições ou semestres.
+por hash; a declaração histórica de ausência de influência não dispensa
+auditar a exposição nos lotes posteriores de novembro antes da avaliação final.
+Sementes adicionais medem robustez condicionada às iniciais fixas de cada
+protocolo, sem ampliar diversidade de instituições ou semestres.
 
 Inferência entre métodos usa instâncias como blocos, com efeitos e dispersão
 reportados. Poucas instâncias limitam potência. A contribuição reativa exige

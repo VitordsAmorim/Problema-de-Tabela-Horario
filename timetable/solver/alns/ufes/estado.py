@@ -27,23 +27,34 @@ class ContextoALNS(Protocol):
     """Visão do contexto do problema necessária à busca (sem dependência do runner)."""
 
     @property
-    def problema(self) -> Problema: ...
+    def problema(self) -> Problema:
+        """Instância UFES cujas regras delimitam os movimentos da busca."""
+        ...
 
     @property
-    def aulas(self) -> Sequence[Aula]: ...
+    def aulas(self) -> Sequence[Aula]:
+        """Aulas expandidas que devem ser alocadas exatamente uma vez."""
+        ...
 
     @property
-    def doms(self) -> dict[str, list[Timeslot]]: ...
+    def doms(self) -> dict[str, list[Timeslot]]:
+        """Opções estáticas de período e recurso por identificador de aula."""
+        ...
 
     @property
-    def avaliador(self) -> Avaliador: ...
+    def avaliador(self) -> Avaliador:
+        """Avaliador canônico das restrições e da função objetivo UFES."""
+        ...
 
     @property
-    def cache(self) -> HardCache: ...
+    def cache(self) -> HardCache:
+        """Índices pré-calculados para conferir as restrições duras."""
+        ...
 
 
 @dataclass
 class EstadoBusca:
+    """Separa a avaliação corrente da melhor grade preservada e conta a estagnação."""
     avaliacao: ResultadoAvaliacao
     pontuacao: float
     best_global: ResultadoAvaliacao
@@ -54,6 +65,7 @@ class EstadoBusca:
 
 @dataclass
 class PortfolioALNS:
+    """Reúne operadores ativos, seus contadores e os dois seletores independentes."""
     destroy: list[_OperatorState]
     repair: list[_OperatorState]
     mapa_destroy: dict[str, _OperatorState]
@@ -64,6 +76,7 @@ class PortfolioALNS:
 
 @dataclass
 class ControleExecucao:
+    """Guarda o orçamento, a temperatura corrente e os mecanismos opcionais da busca."""
     orcamento: Orcamento
     temperatura: float
     temperatura_minima: float
@@ -78,6 +91,7 @@ class ControleExecucao:
 
 @dataclass
 class AcompanhamentoALNS:
+    """Acumula eventos, contadores e trajetória sem orientar as decisões dos operadores."""
     avaliacao_inicial: ResultadoAvaliacao
     historico_fo: list[dict[str, Any]]
     trajetoria: TrajetoriaALNS = field(default_factory=TrajetoriaALNS)
@@ -93,6 +107,7 @@ class AcompanhamentoALNS:
 
 @dataclass
 class BuscaPreparada:
+    """Agrupa índices, estado e controles necessários para executar o laço ALNS."""
     aula_por_id: dict[str, Aula]
     conflitos_por_par: dict[tuple[str, str], int]
     total_aulas: int
@@ -104,6 +119,7 @@ class BuscaPreparada:
 
 @dataclass
 class CandidataALNS:
+    """Registra a grade proposta e os operadores, alterações e tempos que a produziram."""
     solucao: Solucao
     destroy: _OperatorState
     repair: _OperatorState
@@ -117,6 +133,7 @@ class CandidataALNS:
 
 @dataclass(frozen=True)
 class AvaliacaoPasso:
+    """Resume a pontuação, a penalidade e a decisão de aceitação de uma candidata."""
     pontuacao: float
     penalidade: float
     aceito: bool
@@ -142,6 +159,7 @@ def pontuacao_aceitacao(
     total_aulas: int,
     penalidade_nao_alocada: float,
 ) -> float:
+    """Soma FO e penalidade por faltantes; outras violações duras recebem uma salvaguarda alta."""
     nao_alocadas = max(0, total_aulas - sol.total_alocadas())
     pontuacao = float(avaliacao.objetivo + penalidade_nao_alocada * nao_alocadas)
     if any(not v.startswith("RF1: Aula não alocada:") for v in avaliacao.violacoes_hard):

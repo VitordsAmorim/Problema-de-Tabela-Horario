@@ -583,6 +583,7 @@ def _remover_fichas_anteriores(saida: Path) -> None:
 
 
 def main() -> int:
+    """Atualiza a ficha de parâmetros mantendo distintos os espaços histórico e temporal."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument(
         "--data", default=None, help="AAAAMMDD para a data interna da ficha (default: hoje)"

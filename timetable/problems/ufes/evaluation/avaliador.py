@@ -46,6 +46,7 @@ from timetable.problems.ufes.evaluation.sobrecarga_professor import sobrecarga_p
 @dataclass(frozen=True)
 class ResultadoAvaliacao:
     # HARD
+    """Separa factibilidade, FO ponderada, penalidades brutas e detalhes da grade avaliada."""
     hard_ok: bool
     violacoes_hard: List[str]
 
@@ -60,6 +61,7 @@ class ResultadoAvaliacao:
 
 
 class Avaliador:
+    """Confere a grade UFES e reúne as seis penalidades com os pesos institucionais explícitos."""
     def __init__(
         self,
         problema: Problema,
@@ -68,6 +70,7 @@ class Avaliador:
         pesos_soft: Optional[Dict[str, float]] = None,
         variante_janelas: str = "periodos_vagos",
     ) -> None:
+        """Vincula instância, aulas, índices hard e pesos validados à avaliação canônica."""
         if variante_janelas not in _VARIANTES_JANELAS:
             raise ValueError(
                 f"Variante de janelas_professor desconhecida: '{variante_janelas}'. "
@@ -87,6 +90,9 @@ class Avaliador:
     # -------------------- HARD --------------------
 
     def checar_hard(self, sol) -> Tuple[bool, List[str]]:
+        """Reconfere alocações e conflitos a partir da grade, sem confiar nos índices
+        incrementais.
+        """
         viol: List[str] = []
 
         # conflitos no mesmo (dia,horario)
@@ -210,6 +216,7 @@ class Avaliador:
                                soft_penalidades=penalidades, soft_detalhes=detalhes)
 
     def avaliar(self, sol) -> ResultadoAvaliacao:
+        """Reúne a validação hard e as seis parcelas soft sem modificar a solução."""
         hard_ok, viol = self.checar_hard(sol)
         objetivo, soft_custos, soft_penalidades, soft_detalhes = self.avaliar_soft(sol)
 

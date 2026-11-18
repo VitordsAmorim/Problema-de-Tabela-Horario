@@ -20,6 +20,7 @@ from timetable.utils.run_logger import gerar_run_id
 RAIZ_SAIDAS = raiz_dados()
 
 def main(argv=None):
+    """Encaminha o problema e o método à CLI correspondente e organiza a execução UFES."""
     seletor = argparse.ArgumentParser(add_help=False)
     seletor.add_argument("--problema", choices=["ufes", "itc", "itc2007_cbctt"], default="ufes")
     # "cplex" é o nome anterior do método MILP e equivale a --metodo milp --solver cplex.

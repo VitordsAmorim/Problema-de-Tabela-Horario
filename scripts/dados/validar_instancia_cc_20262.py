@@ -56,6 +56,7 @@ def carregar_referencia(caminho: Path) -> Dict[str, Set[Tuple[int, int]]]:
 
 
 def main() -> int:
+    """Valida a grade institucional projetada contra as restrições da instância UFES."""
     problema = load_ctt(INSTANCIA)
     referencia = carregar_referencia(REFERENCIA)
     erros: List[str] = []

@@ -42,10 +42,12 @@ DIAS = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
 
 
 def rotulo_dia(dia: int) -> str:
+    """Converte o índice em nome do dia, mantendo um rótulo para índices fora da lista."""
     return DIAS[dia] if 0 <= dia < len(DIAS) else f"Dia {dia}"
 
 
 def rotulo_horario(horario: int, *, primeira_hora: int = 7) -> str:
+    """Representa um período como intervalo de duas horas a partir da primeira hora."""
     inicio = primeira_hora + 2 * horario
     return f"{inicio:02d}h–{inicio + 2:02d}h"
 
@@ -112,6 +114,7 @@ def carregar_referencia(path: Path, ctx) -> list[dict[str, Any]]:
 
 
 def _recursos_admissiveis(ctx, curso: str) -> list[Recurso]:
+    """Filtra recursos pelo tipo e capacidade e prioriza os menores admissíveis."""
     item = ctx.problema.cursos[curso]
     cadastro = ctx.problema.salas if item.tipo == "S" else ctx.problema.laboratorios
     tipo = "SALA" if item.tipo == "S" else "LAB"
@@ -163,6 +166,7 @@ def _colorir_cursos(
     atribuicao: dict[str, Recurso] = {}
 
     def candidatos(curso: str) -> list[Recurso]:
+        """Retira recursos ocupados por disciplinas vizinhas já atribuídas."""
         ocupados = {
             atribuicao[vizinho].codigo
             for vizinho in vizinhos[curso]
@@ -171,6 +175,7 @@ def _colorir_cursos(
         return [recurso for recurso in dominios[curso] if recurso.codigo not in ocupados]
 
     def buscar() -> bool:
+        """Atribui recursos por retrocesso, priorizando a disciplina com menos opções."""
         if len(atribuicao) == len(slots):
             return True
         restantes = [curso for curso in slots if curso not in atribuicao]
@@ -260,6 +265,7 @@ def construir_solucao_referencia(path: Path, ctx) -> tuple[Solucao, list[dict[st
 
 
 def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> Path:
+    """Localiza o resultado ALNS concluído e compatível mais recente nas bases consultadas."""
     from timetable.experiments.armazenamento import caminho_teste
     from timetable.experiments.registros import ler_registro, listar_registros
 
@@ -296,6 +302,7 @@ def localizar_resultado_alns(instancia: Path, diretorio: Path | None = None) -> 
 
 
 def carregar_solucao_alns(path: Path, instancia: Path, ctx) -> tuple[Solucao, dict[str, Any]]:
+    """Restaura uma grade compatível e confere sua avaliação contra o registro salvo."""
     from timetable.experiments.registros import ler_registro
 
     payload = ler_registro(path)
@@ -316,6 +323,7 @@ def carregar_solucao_alns(path: Path, instancia: Path, ctx) -> tuple[Solucao, di
 
 
 def _fmt_periodos(periodos: Iterable[int]) -> str:
+    """Reúne os rótulos horários dos períodos para consulta textual."""
     return ", ".join(rotulo_horario(int(p)) for p in periodos)
 
 
@@ -334,6 +342,7 @@ def detalhar_penalidades(avaliacao, pesos: dict[str, float]) -> list[dict[str, A
         horario: int | None = None,
         contexto: str = "",
     ) -> None:
+        """Acrescenta uma ocorrência com penalidade bruta, peso, custo e motivo."""
         peso = float(pesos[componente])
         eventos.append(
             {
@@ -443,6 +452,7 @@ def detalhar_penalidades(avaliacao, pesos: dict[str, float]) -> list[dict[str, A
 
 
 def _linhas_alocacoes(solucao, ctx, metadados: dict[str, dict[str, Any]], origem: str):
+    """Enriquece as alocações com os metadados institucionais e identifica sua origem."""
     linhas = []
     for aula in sorted(ctx.aulas, key=lambda a: (a.codigo_curso, a.indice)):
         alocacao = solucao.alocacoes[aula.id_aula]
@@ -470,6 +480,7 @@ def _linhas_alocacoes(solucao, ctx, metadados: dict[str, dict[str, Any]], origem
 
 
 def _grades(alocacoes: list[dict[str, Any]], curriculos: Iterable[str]):
+    """Organiza as alocações por currículo em cinco dias e seis períodos."""
     saida = []
     for curriculo in sorted(curriculos):
         celulas: dict[tuple[int, int], list[str]] = defaultdict(list)
@@ -498,6 +509,7 @@ def montar_relatorio(
     resultado_alns: Path,
     ctx,
 ) -> dict[str, Any]:
+    """Reavalia referência e ALNS e reúne diferenças de grade e de componentes da FO."""
     sol_ref, linhas_ref = construir_solucao_referencia(referencia, ctx)
     sol_alns, execucao = carregar_solucao_alns(resultado_alns, instancia, ctx)
     aval_ref = ctx.avaliador.avaliar(sol_ref)
@@ -525,6 +537,7 @@ def montar_relatorio(
         )
 
     def resumo_curso(curso: str, linhas: list[dict[str, Any]]) -> dict[str, str]:
+        """Resume horários, recursos e professores associados a uma disciplina."""
         itens = [item for item in linhas if item["curso"] == curso]
         return {
             "horarios": "; ".join(

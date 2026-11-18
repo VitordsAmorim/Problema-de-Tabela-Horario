@@ -1,3 +1,4 @@
+"""Verifica migração e aliases dos resultados sem perda ou sobrescrita de evidências."""
 import pytest
 
 from timetable.experiments.armazenamento import area_teste, caminho_teste

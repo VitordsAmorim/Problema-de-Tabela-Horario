@@ -37,10 +37,12 @@ def carregar_config(path) -> tuple[ParametrosCPLEX, str]:
 
 
 def carregar(path):
+    """Obtém os parâmetros validados do arquivo de configuração MILP."""
     return carregar_config(path)[0]
 
 
 def ambiente_solver(solver: str) -> dict:
+    """Consulta a disponibilidade e identificação do solver escolhido."""
     if solver == 'highs':
         from timetable.solver.cplex.ufes.highs import ambiente
     elif solver == 'glpk':
@@ -51,6 +53,7 @@ def ambiente_solver(solver: str) -> dict:
 
 
 def main(argv, metodo='milp'):
+    """Monta ou resolve o modelo MILP e registra limites, incumbente e exportações solicitadas."""
     raiz = Path(__file__).resolve().parents[2]
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('instancia', type=Path)

@@ -22,6 +22,7 @@ PARTICOES = ("treino", "validacao", "avaliacao_final", "descritivo")
 
 
 def identidade(valor: object) -> str:
+    """Calcula a identidade de uma estrutura a partir de sua serialização canônica."""
     return sha256_bytes(serializar_json(valor))
 
 
@@ -31,6 +32,7 @@ def assinatura_lock(arquivo: Path) -> str:
 
 
 def ambiente() -> dict:
+    """Registra máquina, Python, paralelismo disponível e identidade das dependências."""
     return {
         "python": platform.python_version(),
         "maquina": platform.node(),
@@ -46,12 +48,14 @@ def ambiente() -> dict:
 
 
 def nome_seguro(valor: str) -> str:
+    """Recusa nomes vazios ou com caracteres que alterariam a hierarquia de arquivos."""
     if not isinstance(valor, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", valor):
         raise ValueError(f"Identificador inválido: {valor!r}")
     return valor
 
 
 def caminho(raiz: Path, relativo: str) -> Path:
+    """Resolve uma entrada relativa, exigindo que seu destino permaneça no repositório."""
     p = raiz / relativo
     if Path(relativo).is_absolute() or ".." in Path(relativo).parts:
         raise ValueError("Entradas devem usar caminhos relativos ao repositório")
@@ -78,6 +82,7 @@ def identidade_ud2(arquivo: Path) -> str:
 
 
 def validar_particoes(particoes: dict) -> None:
+    """Exige treino não vazio e impede uma instância de pertencer a duas partições."""
     if set(particoes) != set(PARTICOES):
         raise ValueError(f"Declare as quatro partições: {PARTICOES}")
     todos = [nome for grupo in PARTICOES for nome in particoes[grupo]]
@@ -92,6 +97,7 @@ def validar_particoes(particoes: dict) -> None:
 def validar_plano(
     plano: dict, raiz: Path, *, preservado: bool, conferir_iniciais: bool = True
 ) -> dict:
+    """Confere protocolo, parâmetros, entradas e iniciais antes de permitir a campanha."""
     if plano.get("versao") != 1 or plano.get("problema") not in {"ufes", "itc2007_cbctt"}:
         raise ValueError("Versão ou problema do plano inválido")
     if plano.get("metodo") not in {"alns", "brkga"} or plano.get("etapa") not in ETAPAS:
@@ -265,6 +271,7 @@ def validar_plano(
 
 
 def conferir_fontes(fontes: dict, raiz: Path) -> None:
+    """Recusa entradas cujos bytes tenham mudado depois da preparação."""
     for relativo, esperado in fontes.items():
         if sha256_bytes(caminho(raiz, relativo).read_bytes()) != esperado:
             raise ValueError(f"Entrada alterada desde a preparação: {relativo}")
@@ -385,6 +392,7 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
 
 
 def validar_racing(plano: dict) -> None:
+    """Confere o calendário e as opções de racing permitidas no protocolo temporal."""
     r = plano.get("racing", {})
     nomes = {"firstTest", "blockSize", "eachTest", "mu", "confidence", "elitist",
              "postselection", "testType"}

@@ -161,6 +161,7 @@ def validar_elite(pasta: Path, codigo: dict, protocolo: dict, params,
 
 
 def main() -> None:
+    """Coordena piloto e sintonia ITC respeitando partições e iniciais explícitas."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--manifesto-iniciais', required=True, type=Path)
     ap.add_argument('--preservar')

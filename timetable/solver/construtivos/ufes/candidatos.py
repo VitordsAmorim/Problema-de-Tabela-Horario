@@ -1,3 +1,4 @@
+"""Filtra e ordena candidatos admissíveis para inserir aulas na construção UFES."""
 from __future__ import annotations
 
 from typing import List, Sequence, Tuple

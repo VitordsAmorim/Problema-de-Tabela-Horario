@@ -8,6 +8,7 @@ from collections import defaultdict
 
 
 def estatisticas(valores: list[float]) -> dict:
+    """Calcula estatísticas descritivas, mantendo None para medidas sem amostra suficiente."""
     return {
         "n": len(valores), "media": st.mean(valores) if valores else None,
         "desvio": st.stdev(valores) if len(valores) > 1 else None,
@@ -17,6 +18,7 @@ def estatisticas(valores: list[float]) -> dict:
 
 
 def ranks(valores: dict[str, float]) -> dict[str, float]:
+    """Ordena configurações pelo menor valor e atribui o posto médio nos empates."""
     grupos: dict[float, list[str]] = defaultdict(list)
     for nome, valor in valores.items():
         grupos[valor].append(nome)

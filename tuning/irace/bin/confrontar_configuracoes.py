@@ -360,6 +360,7 @@ def resumir(linhas: List[Dict[str, Any]]) -> None:
 
 
 def main(argv: List[str]) -> int:
+    """Coordena o confronto de configurações com instâncias, sementes e orçamento pareados."""
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--worker", nargs=4, metavar=("CONFIG", "SEED", "INSTANCIA", "ITERS"),
                     help="uso interno: roda UMA rodada e imprime JSON")

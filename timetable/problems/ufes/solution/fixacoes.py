@@ -29,6 +29,7 @@ def vincular_professores_fixos(sol, aulas):
 
 
 def violacoes_professor_fixo(sol, id_aula, professor):
+    """Relata troca de docente em aula cuja referência já foi fixada."""
     esperado = sol.professores_fixos.get(id_aula)
     if esperado is not None and professor != esperado:
         return [f"RFt5: Professor fixo | {id_aula} deveria ser {esperado}"]

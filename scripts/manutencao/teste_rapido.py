@@ -16,6 +16,7 @@ from timetable.experiments.armazenamento import area_teste, caminho_teste  # noq
 
 
 def main():
+    """Executa o comando no slot gerenciado e preserva log, código de saída e estado."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--categoria", required=True)
     ap.add_argument("--problema", default="ufes", choices=["ufes", "itc", "itc2007_cbctt"])

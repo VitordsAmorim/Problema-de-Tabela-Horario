@@ -89,6 +89,7 @@ def _worker(instancia: str, tempo_max_s: float, seed: int) -> int:
 
 
 def main() -> int:
+    """Mede a vazão de iterações ALNS com diferentes quantidades de processos simultâneos."""
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--instancia", default=INSTANCIA_PADRAO)
     ap.add_argument("--tempo-max-s", type=float, default=30.0)

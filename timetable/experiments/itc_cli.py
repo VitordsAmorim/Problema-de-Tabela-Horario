@@ -16,6 +16,7 @@ from timetable.solver.alns.itc2007.config import carregar
 
 
 def main(argv: list[str]) -> None:
+    """Executa construção ou ALNS ITC com configuração e iniciais próprias do problema."""
     raiz = Path(__file__).resolve().parents[2]
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('instancia', nargs='?')

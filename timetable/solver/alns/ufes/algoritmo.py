@@ -47,6 +47,7 @@ logger = logging.getLogger(__name__)
 
 
 def _gerar_candidata(execucao: ExecucaoALNS, iteracao: int) -> CandidataALNS:
+    """Sorteia um destrutivo e um reparo e os aplica a uma cópia da solução corrente."""
     busca, ctx, rng = execucao.busca, execucao.contexto, execucao.rng
     portfolio, controle = busca.portfolio, busca.controle
     destruicao, reparo = execucao.parametros.destruicao, execucao.parametros.reparo
@@ -119,6 +120,7 @@ def _avaliar_e_aceitar(
     candidata: CandidataALNS,
     iteracao: int,
 ) -> AvaliacaoPasso | None:
+    """Avalia a proposta, atualiza seletores e decide a aceitação; None sinaliza prazo esgotado."""
     busca, sol = execucao.busca, execucao.solucao
     estado, controle, portfolio = busca.estado, busca.controle, busca.portfolio
     acompanhamento = busca.acompanhamento
@@ -216,6 +218,7 @@ def _avaliar_e_aceitar(
 
 
 def _atualizar_temperatura(execucao: ExecucaoALNS, passo: AvaliacaoPasso, iteracao: int) -> None:
+    """Aplica eventual reaquecimento e avança o resfriamento, respeitando o piso térmico."""
     busca, parametros = execucao.busca, execucao.parametros
     controle, estado = busca.controle, busca.estado
     if controle.reheater is not None:

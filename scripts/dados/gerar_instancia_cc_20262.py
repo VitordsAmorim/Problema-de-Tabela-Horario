@@ -702,6 +702,7 @@ def write_reference(courses, path):
 
 
 def main():
+    """Gera a instância 2026/2 e sua referência a partir dos dados institucionais."""
     text, courses, summary = assemble()
     OUTPUT.write_text(text, encoding="utf-8")
     REFERENCE.parent.mkdir(parents=True, exist_ok=True)

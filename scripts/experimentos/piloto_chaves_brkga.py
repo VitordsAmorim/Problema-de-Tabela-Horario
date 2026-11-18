@@ -136,6 +136,7 @@ def rodar(pasta: Path, plano: dict, matriz: list[dict], parametros: ParametrosBR
 
 
 def main() -> None:
+    """Coordena o piloto pareado de uma e duas chaves com orçamento total igual."""
     ap = argparse.ArgumentParser(description=__doc__)
     modo = ap.add_mutually_exclusive_group(required=True)
     modo.add_argument('--executar', metavar='NOME', help='Executa ou retoma o piloto preservado.')

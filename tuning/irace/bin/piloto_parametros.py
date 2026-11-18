@@ -389,6 +389,7 @@ def _executar(destino: Path) -> int:
 
 
 def main() -> int:
+    """Prepara, executa ou resume um piloto pareado com entradas e fontes congeladas."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--saida", type=Path)
     ap.add_argument("--nome", help="Cria campanha UFES/ALNS; classifica ao encerrar.")

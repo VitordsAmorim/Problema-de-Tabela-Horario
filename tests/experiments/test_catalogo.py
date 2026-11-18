@@ -1,3 +1,4 @@
+"""Verifica estados, retomada, integridade e organização das campanhas no catálogo."""
 import csv
 import hashlib
 import json

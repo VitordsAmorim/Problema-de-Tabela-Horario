@@ -112,6 +112,7 @@ def controles(saida: Path) -> dict:
 
 
 def main() -> int:
+    """Registra ou compara controles da migração sem modificar acervos científicos."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--saida", required=True, type=Path)
     parser.add_argument("--referencia", type=Path)

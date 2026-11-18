@@ -25,6 +25,7 @@ def _gerar_excel(payload: Path, saida: Path, previews: Path | None = None) -> No
 
 
 def main() -> int:
+    """Compara a referência institucional com o resultado salvo e exporta as diferenças."""
     parser = argparse.ArgumentParser(
         description=(
             "Reavalia a grade oficial da UFES e a última solução ALNS compatível, "

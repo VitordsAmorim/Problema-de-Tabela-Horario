@@ -100,21 +100,26 @@ class SnapshotCollector:
     """
 
     def __init__(self) -> None:
+        """Inicia uma coleção vazia dos passos observados da construção."""
         self.steps: List[StepConstrucao] = []
 
     def registrar(self, step: StepConstrucao) -> None:
+        """Acrescenta o passo na ordem em que foi observado."""
         self.steps.append(step)
 
     def salvar_json(self, caminho: Path) -> None:
+        """Exporta os passos coletados, substituindo o JSON de destino."""
         caminho.parent.mkdir(parents=True, exist_ok=True)
         data = [_step_to_dict(s) for s in self.steps]
         caminho.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
 
     def __len__(self) -> int:
+        """Informa quantos passos foram registrados."""
         return len(self.steps)
 
 
 def _step_to_dict(step: StepConstrucao) -> Dict[str, Any]:
+    """Converte o passo e seus objetos associados em uma estrutura serializável."""
     return {
         "iteracao": step.iteracao,
         "id_aula_atual": step.id_aula_atual,

@@ -1,9 +1,9 @@
-\section{Configuração automática com irace}
+\section{Fundamentos e estudo histórico de configuração com irace}
 \label{sec:sintonia-vigente}
 
 A configuração automática é realizada pelo irace, que emprega corridas
 iteradas para eliminar configurações de desempenho inferior e concentrar
-a amostragem nas sobreviventes \cite{lopez-ibanez:16}. O cenário
+a amostragem nas sobreviventes \cite{lopez-ibanez:16}. O cenário histórico
 \texttt{alns\_reativo\_740\_4inst} utiliza a função objetivo
 com períodos vagos, pesos institucionais congelados e o portfólio completo de
 16 destrutivos e 11 reparos. A configuração selecionada vale para esse modelo
@@ -19,7 +19,7 @@ permanecem fixos. Ajustar $\lambda$, que penaliza faltantes durante a busca,
 também não altera os seis pesos UFES ou os quatro pesos oficiais ITC.
 
 Uma avaliação corresponde a uma configuração, uma instância e uma semente de
-busca, sob orçamento declarado. Na UFES, o adaptador
+busca, sob orçamento declarado. No estudo histórico UFES, o adaptador
 \path{tuning/irace/target_runner.py} carrega a inicial salva de construção 42,
 aplica os parâmetros recebidos, executa o ALNS e devolve custo e tempo.
 A semente do irace controla a configuração automática; a semente ALNS controla

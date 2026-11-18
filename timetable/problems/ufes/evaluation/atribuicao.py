@@ -6,9 +6,11 @@ Não se trata de custo marginal nem de inferência causal. A soma reproduz a FO.
 
 
 def custos_por_aula(sol, aula_por_id, avaliacao, pesos):
+    """Distribui contabilmente a FO pelas aulas envolvidas em cada penalidade."""
     custos = {i: 0.0 for i in sorted(sol.alocacoes) if i in aula_por_id}
 
     def distribuir(nome, penalidade, ids):
+        """Reparte o custo ponderado igualmente entre participantes presentes na solução."""
         ids = sorted(set(ids) & custos.keys())
         if ids:
             parcela = float(pesos[nome]) * float(penalidade) / len(ids)
@@ -16,6 +18,7 @@ def custos_por_aula(sol, aula_por_id, avaliacao, pesos):
                 custos[i] += parcela
 
     def participantes(*, curso=None, curriculo=None, professor=None, posicoes=None):
+        """Filtra aulas por disciplina, currículo, professor ou posições envolvidos no evento."""
         return [
             i
             for i in custos

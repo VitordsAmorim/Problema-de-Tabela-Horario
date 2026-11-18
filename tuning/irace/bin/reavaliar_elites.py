@@ -182,6 +182,7 @@ def preparar(args: argparse.Namespace) -> Path:
 
 
 def main() -> int:
+    """Coordena a reavaliação de elites e referência com sementes inéditas no treino."""
     ap = argparse.ArgumentParser(description=__doc__)
     modo = ap.add_mutually_exclusive_group(required=True)
     modo.add_argument("--preparar", action="store_true")

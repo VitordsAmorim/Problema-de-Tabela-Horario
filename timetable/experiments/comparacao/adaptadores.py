@@ -11,6 +11,7 @@ from .protocolo import caminho
 
 
 def parametros(plano: dict, configuracao: dict) -> tuple[object, int]:
+    """Combina valores sintonizáveis com os fixos do protocolo e separa a RCL do BRKGA."""
     p = dict(configuracao["parametros"])
     rcl = p.pop("rcl_tamanho", 3)
     if type(rcl) is not int or rcl < 1:
@@ -63,6 +64,7 @@ def parametros(plano: dict, configuracao: dict) -> tuple[object, int]:
 
 
 def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Path) -> dict:
+    """Aciona o executor canônico do método com entradas, orçamento e procedência do plano."""
     raiz = raiz_dados()
     entrada = plano["entradas"][tarefa["instancia"]]
     fontes = Path(__file__).resolve().parents[3]
@@ -141,6 +143,9 @@ def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Pat
 
 
 def observacao(registro: dict) -> dict:
+    """Extrai a melhor FO factível no prazo, recusando orçamento incompleto ou dados
+    contraditórios.
+    """
     if not registro["orcamento"]["orcamento_completo"]:
         raise ValueError("Execução interrompida não pode entrar no ranking")
     final = registro.get("depois")
@@ -171,12 +176,14 @@ def observacao(registro: dict) -> dict:
 
 
 def custo_irace(registro: dict) -> float:
+    """Devolve a melhor FO factível no prazo, ou 10^12 quando não houve incumbente admissível."""
     obs = observacao(registro)
     # Ausência de incumbente factível é resultado válido, distinto de falha técnica.
     return float(obs["fo"]) if obs["factivel"] else 1e12
 
 
 def parametros_canonicos(plano: dict, cfg: dict) -> dict:
+    """Normaliza os parâmetros efetivos para comparação, separando os limites do protocolo."""
     from dataclasses import asdict, is_dataclass
 
     p, rcl = parametros(plano, cfg)

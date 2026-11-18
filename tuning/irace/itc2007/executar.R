@@ -9,6 +9,7 @@ contador <- 0L
 nomes <- c("destroy_fracao_max", "destroy_kappa", "regret_k", "ruido",
            "selecao_reativa_delta", "fracao_piora_inicial", "razao_declinio",
            "penalidade_nao_alocada")
+# Avalia uma configuracao ITC e reserva stdout exclusivamente ao custo do irace.
 target <- function(experiment, scenario) {
   contador <<- contador + 1L
   comando <- c(file.path(raiz, "tuning/irace/itc2007/target.py"),

@@ -447,6 +447,7 @@ def verificar_espaco_temporal_ufes() -> List[Falha]:
 
 
 def main() -> int:
+    """Confere números, domínios e links dos guias contra as fontes do projeto."""
     ap = argparse.ArgumentParser(description="Confere os numeros da documentacao contra o codigo.")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args()

@@ -11,6 +11,7 @@ from .modelo import construir, dados_lineares, dependencia, diagnostico_formulac
 
 
 def capacidades(solver: str) -> dict:
+    """Declara quais recursos cada backend oferece, evitando equiparar opções sem equivalente."""
     if solver not in {'cplex', 'highs', 'glpk'}:
         raise ValueError(f'Solver MILP desconhecido: {solver}')
     return {'inicio_mip': solver != 'glpk', 'threads_configuraveis': solver != 'glpk',
@@ -21,6 +22,7 @@ def capacidades(solver: str) -> dict:
 
 @dataclass(frozen=True)
 class ParametrosCPLEX:
+    """Define limites, tolerâncias e recursos do MILP compartilhados pelos adaptadores."""
     tempo_max_s: float = 60.0
     threads: int = 1
     seed: int = 7
@@ -29,6 +31,7 @@ class ParametrosCPLEX:
     memoria_arvore_mb: float = 512.0
 
     def validar(self):
+        """Rejeita parâmetros não finitos, limites inválidos e sementes fora da faixa aceita."""
         for nome in ('tempo_max_s', 'gap_relativo', 'gap_absoluto', 'memoria_arvore_mb'):
             v = getattr(self, nome)
             if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
@@ -42,6 +45,7 @@ class ParametrosCPLEX:
 
 
 def ambiente() -> dict:
+    """Identifica Python, DOcplex e runtime CPLEX sem inferir a licença pela versão."""
     dependencia()
     try:
         import cplex
@@ -57,12 +61,14 @@ def ambiente() -> dict:
 
 
 def finito(valor):
+    """Converte valores numéricos utilizáveis; ausências e sentinelas de infinito viram None."""
     if valor is not None and math.isfinite(valor) and abs(valor) < 1e19:
         return float(valor)
     return None
 
 
 def classificar(codigo: int, texto: str, factivel: bool) -> tuple[str, str]:
+    """Distingue certificados de ótimo ou inviabilidade de paradas sem prova."""
     if codigo in {1, 101} and factivel:
         return 'otimo_comprovado', 'otimalidade'
     if codigo == 102 and factivel:
@@ -84,6 +90,7 @@ def pico_memoria_mb():
     import ctypes
     from ctypes import wintypes
     class Contadores(ctypes.Structure):
+        """Espelha a estrutura de memória de processo consultada na API do Windows."""
         _fields_ = [('cb', wintypes.DWORD), ('faults', wintypes.DWORD)] + [
             (k, ctypes.c_size_t) for k in ('peak', 'rss', 'pp', 'p', 'pnp', 'np', 'pf', 'ppf')]
     c = Contadores()
@@ -98,6 +105,7 @@ def pico_memoria_mb():
 def buscar(contexto, *, referencia=None, inicio_mip=None,
            parametros: ParametrosCPLEX | None = None, montar_apenas: bool = False,
            diagnostico: Path | None = None) -> dict:
+    """Monta ou resolve o MILP UFES e registra solução validada, certificados e motivo da parada."""
     params = parametros or ParametrosCPLEX()
     params.validar()
     env = ambiente()
@@ -139,11 +147,18 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
         else:
             from docplex.mp.progress import ProgressClock, ProgressListener
             class Melhorias(ProgressListener):
+                """Captura as melhorias anunciadas pelo CPLEX durante a resolução."""
                 def __init__(self):
+                    """Escuta eventos de soluções e inicia o melhor objetivo observado em
+                    infinito.
+                    """
                     super().__init__(ProgressClock.Solutions)
                     self.melhor = math.inf
 
                 def notify_progress(self, p):
+                    """Registra apenas novas incumbentes, com tempo, limite inferior e nós
+                    processados.
+                    """
                     if p.has_incumbent and p.current_objective < self.melhor:
                         self.melhor = p.current_objective
                         dados['eventos_melhoria'].append({

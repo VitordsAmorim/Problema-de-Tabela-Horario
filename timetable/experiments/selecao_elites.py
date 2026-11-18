@@ -48,10 +48,12 @@ CRITERIO = {
 
 
 def gravar(path: Path, dados: dict) -> None:
+    """Publica os metadados da seleção com serialização canônica e escrita atômica."""
     escrever_atomico(path, serializar_json(dados))
 
 
 def conferir_dependencias(ambiente: dict) -> None:
+    """Exige o mesmo ambiente e as versões de dependências usadas no racing."""
     conferir_ambiente(ambiente)
     divergentes = []
     for requisito in ambiente["dependencias"]:
@@ -67,6 +69,7 @@ def conferir_dependencias(ambiente: dict) -> None:
 
 
 def iniciais_fisicas(plano: dict) -> dict[str, str]:
+    """Resolve os arquivos efetivos das iniciais históricas e confere seus hashes."""
     caminhos = {}
     for nome, ref in plano["iniciais"].items():
         origem = caminho_output(ref["origem"], raiz=raiz_dados())
@@ -78,6 +81,7 @@ def iniciais_fisicas(plano: dict) -> dict[str, str]:
 
 
 def ambiente_worker(plano: dict) -> dict:
+    """Configura o processo filho com a revisão declarada e a semente de hash do protocolo."""
     return {**os.environ, "PYTHONHASHSEED": plano["ambiente"]["pythonhashseed"],
             "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1",
             "TIMETABLE_REPOSITORIO": str(raiz_dados()),
@@ -85,6 +89,7 @@ def ambiente_worker(plano: dict) -> dict:
 
 
 def conferir_worker(plano: dict, fontes: Path) -> dict:
+    """Verifica o solver histórico em processo isolado antes das avaliações da seleção."""
     tarefa = {"modo": "conferir", "plano": plano, "fontes": str(fontes),
               "iniciais_fisicas": iniciais_fisicas(plano)}
     proc = subprocess.run(
@@ -190,16 +195,19 @@ def coletar(campanha: Path, rscript: str, *, semente_base: int = 20261001,
 
 def tarefas(plano: dict) -> list[dict]:
     # Intercala configurações em cada bloco pareado, evitando grupos longos por configuração.
+    """Intercala as configurações dentro de cada bloco pareado de instância e semente."""
     return [{"config": c, "instancia": i, "seed": s}
             for s in plano["sementes_alns"] for i in plano["instancias"]
             for c in plano["configuracoes"]]
 
 
 def tarefa_id(tarefa: dict) -> str:
+    """Identifica univocamente uma combinação de instância, configuração e semente."""
     return f"{Path(tarefa['instancia']).stem}:{tarefa['config']}:{tarefa['seed']}"
 
 
 def preparar(plano: dict, nome: str, parallel: int = 4) -> Path:
+    """Congela um plano novo de seleção, com revisão do executor e matriz explícita."""
     if parallel < 1:
         raise ValueError("Número de processos deve ser positivo.")
     plano = copy.deepcopy(plano)
@@ -219,6 +227,7 @@ def preparar(plano: dict, nome: str, parallel: int = 4) -> Path:
 
 
 def ler_plano(destino: Path) -> dict:
+    """Confere hash, tipo e versão do plano congelado antes de usá-lo."""
     if sha256_arquivo(destino / "plano.json") != (destino / "plano.sha256").read_text():
         raise ValueError("Plano congelado alterado.")
     plano = ler(destino / "plano.json")
@@ -228,6 +237,7 @@ def ler_plano(destino: Path) -> dict:
 
 
 def validar_plano(destino: Path) -> tuple[dict, Path]:
+    """Confere dependências, fontes históricas e iniciais antes de executar a seleção."""
     plano = ler_plano(destino)
     conferir_dependencias(plano["ambiente"])
     fontes = fontes_campanha(destino, plano)
@@ -239,11 +249,13 @@ def validar_plano(destino: Path) -> tuple[dict, Path]:
 
 
 def registro(destino: Path, tarefa: dict) -> Path:
+    """Resolve o identificador lógico do resultado previsto para uma tarefa."""
     return (destino / "outputs/execucoes" / Path(tarefa["instancia"]).stem
             / f"{tarefa['config']}_seed{tarefa['seed']}.json")
 
 
 def ler_linhas(destino: Path, plano: dict) -> list[dict]:
+    """Confere os registros contra o plano e distingue avaliações válidas das incompletas."""
     esperados = {registro(destino, t).absolute() for t in tarefas(plano)}
     if set(listar_registros(destino / "outputs/execucoes")) - esperados:
         raise ValueError("Registros não previstos no plano de seleção.")
@@ -273,6 +285,7 @@ def ler_linhas(destino: Path, plano: dict) -> list[dict]:
 
 
 def resumir(destino: Path) -> dict:
+    """Atualiza os resumos da seleção e, quando previsto, agrega o bloco anterior validado."""
     plano = ler_plano(destino)
     linhas = ler_linhas(destino, plano)
     resumo = resumir_linhas(linhas, list(plano["configuracoes"]), plano["instancias"],
@@ -291,6 +304,7 @@ def resumir(destino: Path) -> dict:
 
 
 def segundo_bloco(anterior: Path, nome: str, *, pergunta_estabilidade: str = "") -> Path:
+    """Prepara sementes de reserva somente para uma pergunta explícita de estabilidade."""
     if len(pergunta_estabilidade.strip()) < 20:
         raise ValueError("Segundo bloco exige pergunta concreta de estabilidade predeclarada.")
     plano, _ = validar_plano(anterior)
@@ -352,6 +366,9 @@ def congelar(destino: Path, saida: Path) -> dict:
 
 
 def executar(destino: Path) -> int:
+    """Executa tarefas pendentes sem descartar ou sobrescrever registros incompletos ou
+    infactíveis.
+    """
     plano, fontes = validar_plano(destino)
     if plano["bloco"] > 1 and len(plano.get("pergunta_estabilidade", "").strip()) < 20:
         raise ValueError("Bloco adicional exige pergunta concreta de estabilidade no plano.")
@@ -372,6 +389,7 @@ def executar(destino: Path) -> int:
     parar = threading.Event()
 
     def chamar(item: dict) -> tuple[dict, int, str]:
+        """Lança o worker histórico e coleta seu diagnóstico, propagando interrupções."""
         if parar.is_set():
             return item, -1, "Cancelada antes de iniciar."
         carga = {"modo": "executar", "plano": plano, "fontes": str(fontes),

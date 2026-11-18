@@ -51,6 +51,7 @@ def plano_piloto(
     metodos: list[str] | None = None,
     perfil: str = "vazao",
 ) -> dict:
+    """Monta as configurações de diagnóstico e os orçamentos usados somente no treino."""
     if perfil not in {"vazao", "faixas"}:
         raise ValueError("Perfil do piloto deve ser vazao ou faixas")
     if perfil == "faixas" and (problema != "ufes" or representativas
@@ -158,6 +159,7 @@ def aplicar_referencia_piloto(p: dict, ref: dict) -> None:
 
 
 def conferir(p: dict) -> dict:
+    """Valida ambiente, entradas e parâmetros e estima a quantidade de execuções do piloto."""
     if platform.python_version() != "3.11.9" or os.environ.get("PYTHONHASHSEED") != "0":
         raise ValueError("Exige Python 3.11.9 e PYTHONHASHSEED=0")
     if os.environ.get("TIMETABLE_CODIGO_JSON"):
@@ -217,6 +219,7 @@ def conferir(p: dict) -> dict:
 def preparar_iniciais(
     p: dict, pasta: Path, codigo: dict, *, raiz: Path | None = None
 ) -> tuple[dict, dict]:
+    """Prepara iniciais de diagnóstico ou reutiliza exatamente as iniciais congeladas no plano."""
     raiz = raiz or RAIZ
     entradas = copy.deepcopy(p["entradas"])
     custos = {}
@@ -282,6 +285,7 @@ def memoria_processo() -> int | None:
         from ctypes import wintypes
 
         class Contadores(ctypes.Structure):
+            """Representa os campos da API Windows usados para medir memória do processo."""
             _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD)] + [
                 (n, ctypes.c_size_t)
                 for n in (
@@ -315,6 +319,7 @@ def memoria_processo() -> int | None:
 
 
 def medir_tarefa(p: dict, tarefa: dict, codigo: dict, pasta: Path) -> dict:
+    """Executa uma tarefa e extrai métricas canônicas de qualidade, vazão e consumo temporal."""
     atual = copy.deepcopy(p)
     metodo, nome = tarefa["metodo"], tarefa["instancia"]
     atual.update(metodo=metodo, tempo_total_s=tarefa["limite_s"])
@@ -374,6 +379,7 @@ def medir_tarefa(p: dict, tarefa: dict, codigo: dict, pasta: Path) -> dict:
 
 
 def matriz_piloto(p: dict, parallel: int) -> list[dict]:
+    """Combina limites, sementes, instâncias e configurações, alternando a ordem dos métodos."""
     tarefas = []
     for limite in p["limites_tempo_s"]:
         for i_seed, seed in enumerate(p["sementes"]):
@@ -517,6 +523,7 @@ def executar_piloto(p: dict, pasta: Path) -> dict:
         inicio_lote = time.perf_counter()
 
         def rodar(tarefa: dict) -> dict:
+            """Executa a medição em processo separado e propaga falhas antes de ler o resultado."""
             path = auxiliares / f"{tarefa['id']}.json"
             gravar(path, tarefa)
             env = dict(os.environ, PYTHONPATH=str(RAIZ), TIMETABLE_REPOSITORIO=str(RAIZ))
@@ -622,6 +629,7 @@ def executar_piloto(p: dict, pasta: Path) -> dict:
 
 
 def calibrar(plano: dict, resumo: dict) -> dict:
+    """Deriva o domínio e o horizonte de um piloto íntegro, completo e sem carga externa."""
     if resumo.get("perfil_piloto", "vazao") != "vazao":
         raise ValueError("Calibração de B/H exige o perfil vazao; faixas é diagnóstico separado")
     if (
@@ -693,6 +701,7 @@ def calibrar(plano: dict, resumo: dict) -> dict:
 
 
 def conferir_calibracao(plano: dict) -> None:
+    """Exige que parâmetros, entradas e horizonte ainda coincidam com a calibração congelada."""
     c = plano.get("calibracao_temporal")
     if not c or identidade({k: v for k, v in c.items() if k != "sha256"}) != c.get("sha256"):
         raise ValueError("Sintonia temporal exige calibração congelada por piloto")
@@ -746,6 +755,7 @@ def conferir_calibracao(plano: dict) -> None:
 
 
 def main() -> int:
+    """Encaminha conferência, medição, resumo ou calibração do piloto solicitado."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=["conferir", "executar", "resumir", "worker", "calibrar"])
     ap.add_argument("--problema", choices=["ufes", "itc2007_cbctt"])

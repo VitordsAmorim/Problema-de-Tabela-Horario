@@ -39,6 +39,7 @@ def conferir_config(config: dict, plano: dict) -> None:
 
 
 def inventario(pasta: Path) -> dict:
+    """Identifica todos os arquivos produzidos por uma etapa pelos hashes de seus bytes."""
     return {p.relative_to(pasta).as_posix(): sha256_arquivo(p)
             for p in sorted(pasta.rglob("*")) if p.is_file()}
 
@@ -96,6 +97,7 @@ def medir_piloto(plano: dict, pasta: Path, sementes: list[int], *,
 
 
 def plano_calibrado(base: dict, resumo: dict, config: dict) -> dict:
+    """Aplica a calibração local e exige sustentação para a faixa B previamente aprovada."""
     plano = piloto.calibrar(base, resumo)
     prova = plano["calibracao_temporal"]
     dominio = config["dominio_b"]
@@ -124,6 +126,7 @@ def plano_calibrado(base: dict, resumo: dict, config: dict) -> dict:
 
 
 def conferir_confirmacao(resumo: dict, plano: dict, config: dict) -> None:
+    """Exige cobertura, factibilidade e esforço suficientes antes de liberar o racing."""
     esperados = {(n, s) for n in plano["instancias"] for s in config["sementes_confirmacao"]}
     linhas = resumo["medicoes"]
     if (len(linhas) != len(esperados)
@@ -141,6 +144,7 @@ def conferir_confirmacao(resumo: dict, plano: dict, config: dict) -> None:
 
 
 def executar(config: dict, plano: dict, *, rscript: str, maquina_ociosa: bool) -> Path:
+    """Coordena calibração, confirmação, racing e seleção na VIX com retomada verificada."""
     conferir_config(config, plano)
     if platform.node().casefold() != config["maquina"].casefold():
         raise ValueError("Execução exclusiva da VIXNBK235659; não iniciar na Brisingr")
@@ -198,6 +202,7 @@ def executar(config: dict, plano: dict, *, rscript: str, maquina_ociosa: bool) -
 
 
 def main() -> int:
+    """Confere o plano e inicia o fluxo somente quando a etapa executar é solicitada."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=["conferir", "executar"], default="conferir", nargs="?")
     ap.add_argument("--rscript", default="Rscript")

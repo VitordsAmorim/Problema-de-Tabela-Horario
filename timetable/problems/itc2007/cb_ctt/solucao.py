@@ -6,6 +6,7 @@ from .modelo import Alocacao, Instancia, Solucao
 
 
 def validar_estrutura(instancia: Instancia, solucao: Solucao) -> None:
+    """Rejeita disciplinas, salas ou posições temporais desconhecidas antes de avaliar a grade."""
     vistos = set()
     for a in solucao.alocacoes:
         if (a.disciplina not in instancia.disciplinas or a.sala not in instancia.salas
@@ -21,6 +22,7 @@ def validar_estrutura(instancia: Instancia, solucao: Solucao) -> None:
 
 
 def ler_solucao(path: str | Path, instancia: Instancia) -> Solucao:
+    """Lê as alocações no formato oficial e confere sua estrutura contra a instância."""
     alocacoes = []
     for linha in Path(path).read_text(encoding="utf-8-sig").splitlines():
         if not linha.strip():
@@ -33,6 +35,7 @@ def ler_solucao(path: str | Path, instancia: Instancia) -> Solucao:
 
 
 def escrever_solucao(path: str | Path, instancia: Instancia, solucao: Solucao) -> None:
+    """Exporta a grade para o formato textual de soluções CB-CTT."""
     validar_estrutura(instancia, solucao)
     with Path(path).open("x", encoding="utf-8", newline="\n") as arquivo:
         for a in sorted(solucao.alocacoes):

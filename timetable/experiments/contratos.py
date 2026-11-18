@@ -12,6 +12,7 @@ PerfilArmazenamento = Literal["compacto", "diagnostico"]
 
 
 class OpcoesExecucao(TypedDict):
+    """Define entradas, etapa e exigências de procedência das iniciais."""
     instancias: list[str]
     variantes_janelas: list[str]
     etapa: Literal["construir", "alns"]
@@ -21,6 +22,7 @@ class OpcoesExecucao(TypedDict):
 
 
 class OpcoesConstrutivos(TypedDict):
+    """Indica quais construtivos participam da preparação da inicial."""
     guloso_restricao_mrv_lcv: bool
     aleatorio: bool
     fo_gulosa_cpp: bool
@@ -28,12 +30,14 @@ class OpcoesConstrutivos(TypedDict):
 
 
 class OpcoesALNS(TypedDict):
+    """Seleciona a variante e o modo de execução do ALNS."""
     executar: bool
     variante: str
     modo: str
 
 
 class ConfiguracaoExperimento(TypedDict):
+    """Reúne opções efetivas e a origem dos ajustes de um experimento."""
     execucao: OpcoesExecucao
     construtivos: OpcoesConstrutivos
     alns: OpcoesALNS
@@ -43,17 +47,20 @@ class ConfiguracaoExperimento(TypedDict):
 
 
 class PerfilPesos(TypedDict):
+    """Identifica os pesos soft e, quando disponível, o hash de sua fonte."""
     arquivo: str
     pesos_soft: dict[str, float]
     sha256: NotRequired[str]
 
 
 class LockOpcional(TypedDict):
+    """Registra a identidade de dependências opcionais instaladas."""
     sha256: str | None
     dependencias_instaladas_compativeis: dict[str, str]
 
 
 class AmbienteRegistro(TypedDict, total=False):
+    """Descreve o ambiente necessário para interpretar e reproduzir uma execução."""
     python_version: str
     python_implementation: str
     platform: str
@@ -78,12 +85,14 @@ class AmbienteRegistro(TypedDict, total=False):
 
 
 class IdentidadeInstancia(TypedDict):
+    """Associa o caminho de entrada ao tamanho e ao hash de seus bytes."""
     caminho: str
     tamanho_bytes: int | None
     sha256: str | None
 
 
 class ConfiguracaoRegistro(TypedDict, total=False):
+    """Preserva sementes, parâmetros, fontes e ambiente usados na execução."""
     run_id: str
     timestamp: str
     seed: int
@@ -105,6 +114,7 @@ class ConfiguracaoRegistro(TypedDict, total=False):
 
 
 class SolucaoRegistrada(TypedDict):
+    """Representa a grade persistida, incluindo faltantes e professores fixos."""
     alocacoes: list[dict[str, Any]]
     nao_alocadas: int
     total_aulas: NotRequired[int]
@@ -114,6 +124,7 @@ class SolucaoRegistrada(TypedDict):
 
 
 class AvaliacaoRegistrada(TypedDict):
+    """Separa factibilidade, FO ponderada e penalidades brutas por componente."""
     objetivo: float
     hard_ok: bool
     soft_custos: dict[str, float]
@@ -124,11 +135,13 @@ class AvaliacaoRegistrada(TypedDict):
 
 
 class EstadoRegistrado(TypedDict):
+    """Associa uma grade à avaliação canônica correspondente."""
     solucao: SolucaoRegistrada
     avaliacao: AvaliacaoRegistrada
 
 
 class OrcamentoALNS(TypedDict):
+    """Registra limites, trabalho executado e motivo de parada do ALNS."""
     criterio: NotRequired[str]
     horizonte_resfriamento_iteracoes: NotRequired[int]
     orcamento_completo: bool
@@ -143,6 +156,7 @@ class OrcamentoALNS(TypedDict):
 
 
 class OrcamentoBRKGA(TypedDict):
+    """Distingue gerações completas, avaliações e consumo do orçamento BRKGA."""
     criterio: str
     geracoes_solicitadas: int | None
     geracoes_completas: int
@@ -155,6 +169,7 @@ class OrcamentoBRKGA(TypedDict):
 
 
 class OrcamentoMILP(TypedDict):
+    """Registra o limite temporal e a conclusão efetiva da execução MILP."""
     criterio: str
     tempo_max_s: float
     orcamento_completo: bool
@@ -162,6 +177,7 @@ class OrcamentoMILP(TypedDict):
 
 
 class IdentidadeRegistro(TypedDict):
+    """Define a procedência comum aos resultados dos diferentes métodos."""
     versao: int
     run_id: str
     instancia: str
@@ -180,6 +196,7 @@ class IdentidadeRegistro(TypedDict):
 
 
 class RegistroALNS(IdentidadeRegistro):
+    """Preserva a inicial, o resultado e a trajetória de uma execução ALNS."""
     tipo: Literal["execucao_alns"]
     seed_alns: int
     construcao: dict[str, Any]
@@ -192,6 +209,7 @@ class RegistroALNS(IdentidadeRegistro):
 
 
 class RegistroBRKGA(IdentidadeRegistro):
+    """Registra a busca BRKGA, admitindo ausência de incumbente factível."""
     tipo: Literal["execucao_brkga"]
     seed_brkga: int
     entrada: dict[str, Any]
@@ -204,6 +222,7 @@ class RegistroBRKGA(IdentidadeRegistro):
 
 
 class RegistroMILP(IdentidadeRegistro):
+    """Registra a execução exata e sua incumbente, quando encontrada."""
     tipo: Literal["execucao_milp"]
     solver: str
     seed_solver: int

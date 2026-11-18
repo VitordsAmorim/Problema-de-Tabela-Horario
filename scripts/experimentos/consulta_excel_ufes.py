@@ -35,6 +35,7 @@ PESOS = RAIZ / "config/ufes/pesos_soft.toml"
 
 
 def entradas(nomes: list[str] | None = None) -> list[tuple[Path, str]]:
+    """Resolve instâncias e partições e confere os hashes aprovados das entradas reservadas."""
     protocolo = tomllib.loads(PROTOCOLO.read_text(encoding="utf-8"))
     particoes = {n: p for p in ("treino", "avaliacao_final") for n in protocolo[p]}
     particoes["toy_UFES"] = "controle"
@@ -57,6 +58,7 @@ def entradas(nomes: list[str] | None = None) -> list[tuple[Path, str]]:
 
 
 def conferir_ambiente() -> None:
+    """Exige a .venv local e recusa variáveis herdadas de uma campanha preservada."""
     if (platform.python_version() != "3.11.9"
             or Path(sys.prefix).resolve() != (RAIZ / ".venv").resolve()
             or os.environ.get("PYTHONHASHSEED") != "0"):
@@ -66,6 +68,9 @@ def conferir_ambiente() -> None:
 
 
 def plano_consulta(nomes: list[str] | None, tempo_s: float, seed: int) -> dict:
+    """Identifica a consulta exploratória, suas fontes e parâmetros sem tratá-la como avaliação
+    final.
+    """
     if not math.isfinite(tempo_s) or tempo_s <= 0 or seed < 1:
         raise ValueError("Tempo e semente devem ser positivos e finitos")
     selecionada = json.loads(CONFIGURACAO.read_bytes())
@@ -97,6 +102,7 @@ def plano_consulta(nomes: list[str] | None, tempo_s: float, seed: int) -> dict:
 
 
 def conferir_fontes(plano: dict) -> None:
+    """Interrompe a consulta se o código ou as entradas mudarem durante o lote."""
     if assinatura_execucao() != plano["solver_sha256"] or any(
         sha256_arquivo(RAIZ / p) != h for p, h in plano["fontes_sha256"].items()
     ):
@@ -104,7 +110,9 @@ def conferir_fontes(plano: dict) -> None:
 
 
 def executar(destino: Path, plano: dict) -> None:
+    """Cria iniciais próprias da consulta e exporta resultados ALNS para inspeção visual."""
     def gravar(nome: str, dados: object) -> None:
+        """Publica metadados da consulta por escrita atômica no destino escolhido."""
         escrever_atomico(destino / nome, serializar_json(dados))
 
     gravar("consulta.json", plano)
@@ -182,6 +190,7 @@ def executar(destino: Path, plano: dict) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Confere ou executa a consulta no slot substituível, mantendo sua finalidade exploratória."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--conferir", action="store_true", help="Lista o plano, sem criar ou executar")
     ap.add_argument("--instancias", nargs="+", help="Padrão: dez reais do protocolo e toy_UFES")

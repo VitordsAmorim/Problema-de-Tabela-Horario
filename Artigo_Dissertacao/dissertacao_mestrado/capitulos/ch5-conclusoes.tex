@@ -8,7 +8,7 @@ próprios para UFES e ITC; o MILP UFES fornece referência exata. A separação
 dos dois modelos explicita diferenças de factibilidade e de função objetivo,
 inclusive capacidade, professor, turnos e mínimo de dias.
 
-A sintonia UFES utiliza quatro instâncias de treino. As três rodadas registradas
+A sintonia histórica UFES utiliza quatro instâncias de treino. As três rodadas registradas
 totalizam 29.984 avaliações, sem avisos de orçamento. Isso não constitui
 avaliação final nem demonstra generalização ou vantagem da seleção reativa.
 
@@ -19,8 +19,24 @@ O perfil ITC disponível provém de piloto exploratório e foi escolhido por
 média de razões pareadas elite/base, com alcance distinto. Essa distinção
 evita atribuir a resultados de seleção a força de uma avaliação independente.
 
-As seis instâncias reservadas têm aprovação por hash e auditoria de uso declarada
-pelo autor. A configuração de 740 iterações está congelada; a comparação principal
+O estudo de 1600 construções permitiu congelar quatro iniciais de
+\texttt{fo\_gulosa\_cpp}, com menor semente nos empates. O método apresentou
+a menor FO média entre soluções factíveis e o menor posto médio nas quatro
+instâncias, vencendo 385 dos 400 blocos de instância e semente. Essa escolha
+para preparação offline admite múltiplas tentativas: foram 386 construções
+factíveis em 400, ante 400 de MRV--LCV, e maior custo que o Aleatório.
+Os resultados justificam as iniciais escolhidas no treino, sem demonstrar
+superioridade do ALNS decorrente dessa inicialização ou generalização para
+as instâncias reservadas. A parametrização
+térmica absoluta e os onze domínios conjuntos definem o próximo ALNS temporal;
+o BRKGA prepara cinco parâmetros, com API C++ e duas chaves. A primeira
+campanha ALNS foi encaminhada à VIX, mas não possui resultados auditados nesta
+versão. Espaços definidos e infraestrutura disponível não equivalem a
+configurações vencedoras nem a campanhas concluídas.
+
+As seis instâncias reservadas têm aprovação por hash; a auditoria de exposição
+deve abranger também os lotes posteriores à declaração histórica do autor.
+A configuração de 740 iterações está congelada; a comparação principal
 exige sintonia própria por tempo, configurações congeladas e sementes inéditas.
 A contribuição da seleção reativa exige uma ablação que preserve os demais
 fatores. Resultados devem mostrar variabilidade por instância, factibilidade,

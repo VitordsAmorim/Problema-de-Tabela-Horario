@@ -69,6 +69,7 @@ def worker(valores):
 
 
 def main():
+    """Dimensiona o MILP e executa a comparação somente quando solicitada e disponível."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--solver', choices=SOLVERS_MILP, default='cplex')
     ap.add_argument('--resolver', action='store_true')

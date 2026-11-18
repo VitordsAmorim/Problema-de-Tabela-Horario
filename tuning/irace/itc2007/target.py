@@ -15,6 +15,7 @@ from timetable.solver.alns.itc2007.config import ParametrosALNS  # noqa: E402
 
 
 def main() -> None:
+    """Avalia uma configuração ITC com inicial explícita e devolve o custo ao irace."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--pasta', type=Path, required=True)
     ap.add_argument('--instancia', type=Path, required=True)

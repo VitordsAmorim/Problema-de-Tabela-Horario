@@ -34,6 +34,7 @@ from .contratos import PerfilArmazenamento, PerfilPesos, RegistroALNS
 
 @dataclass(frozen=True)
 class ExperimentConfig:
+    """Reúne entradas, sementes e limites efetivos de uma execução UFES."""
     etapa: Literal["construir", "alns"] = "alns"
     variantes_janelas: list[str] = field(default_factory=lambda: ["periodos_vagos"])
     parametros_alns: dict[str, Any] = field(default_factory=dict)
@@ -57,6 +58,7 @@ def run_instance(
     *, caminho_instancia, run_id, args, raiz, seed_utilizada,
     construtivos_a_executar, config: ExperimentConfig
 ):
+    """Executa a etapa solicitada, exigindo inicial salva para iniciar o ALNS."""
     if config.variantes_janelas != ["periodos_vagos"]:
         raise ValueError("Produção utiliza apenas a variante periodos_vagos.")
     if config.etapa not in ("construir", "alns"):
@@ -82,6 +84,7 @@ def run_instance(
             raise FileExistsError(f"Inicial preservada já existe: {inicial}")
 
         def progresso_construcao(nome, avaliacao):
+            """Exibe FO, factibilidade e duração ao concluir cada construtivo."""
             print(
                 f"{nome}: FO={avaliacao['objetivo']:.4f} "
                 f"| factível={avaliacao['hard_ok']} | {avaliacao['tempo_s']:.1f}s",
@@ -141,6 +144,7 @@ def run_instance(
     ultimo_aviso = t_alns
 
     def progresso(info):
+        """Exibe o acompanhamento das iterações sem modificar o estado da busca."""
         nonlocal ultimo_aviso
         agora = time.perf_counter()
         if info["iteracao"] == 1 or info["iteracao"] == info["total"] or agora - ultimo_aviso >= 10:

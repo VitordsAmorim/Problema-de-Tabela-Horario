@@ -18,6 +18,7 @@ from timetable.problems.ufes.solution.solucao import Solucao
 
 
 def _periodo_no_intervalo(horario: int, ini: int, fim: int) -> bool:
+    """Verifica se o período pertence ao intervalo inclusivo de um turno."""
     return ini <= horario <= fim
 
 

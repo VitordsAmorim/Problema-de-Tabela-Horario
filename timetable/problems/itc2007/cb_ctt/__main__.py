@@ -12,6 +12,9 @@ from . import avaliar, ler_instancia, ler_solucao
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Interpreta a CLI de construção ITC e organiza iniciais e registros conforme o modo
+    solicitado.
+    """
     ap = argparse.ArgumentParser(description=__doc__)
     modos = ap.add_subparsers(dest="modo", required=True)
     validar = modos.add_parser("avaliar")

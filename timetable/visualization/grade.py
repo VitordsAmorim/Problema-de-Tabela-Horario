@@ -1,3 +1,4 @@
+"""Monta grades período por dia para consulta por recurso, currículo ou professor."""
 from __future__ import annotations
 
 import pandas as pd
@@ -19,14 +20,14 @@ def construir_grade_recurso(
     # matriz [horario][dia]
     grade = [[""] * dias for _ in range(periodos)]
 
-    for aula_id, aloc in sol.alocacoes.items():  # ajuste se seu atributo tiver outro nome
+    for aula_id, aloc in sol.alocacoes.items():
         if aloc.recurso.codigo != recurso_codigo:
             continue
 
         d = aloc.periodo.dia
         p = aloc.periodo.horario
 
-        grade[p][d] = aula_id  # <= note a inversão
+        grade[p][d] = aula_id  # A linha representa o período; a coluna, o dia.
 
     df = pd.DataFrame(
         grade,
@@ -63,7 +64,7 @@ def construir_grade_curriculo(
         if aula is None:
             continue
 
-        # aula.curriculos pode ser lista/set/etc.
+        # Uma aula pode aparecer na grade de mais de um currículo.
         if curriculo_codigo not in set(aula.curriculos):
             continue
 
@@ -84,10 +85,7 @@ def construir_grade_professor(
     dias: int,
     periodos: int,
 ) -> pd.DataFrame:
-    """
-    Grade período × dia para um professor.
-    Aqui uso aloc.professor (como você já usa no prof_por_aula).
-    """
+    """Grade período × dia para o professor efetivamente atribuído à aula."""
     grade = [[""] * dias for _ in range(periodos)]
 
     for aula_id, aloc in sol.alocacoes.items():

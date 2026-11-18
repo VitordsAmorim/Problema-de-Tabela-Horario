@@ -12,6 +12,7 @@ DETALHES_COMPARACAO = {"mudancas", "ocorrencias_resolvidas", "ocorrencias_novas"
 
 
 def compactar_solucao(solucao: dict) -> dict:
+    """Troca dicionários de alocações por colunas e linhas, preservando os demais campos."""
     compacta = copy.deepcopy(solucao)
     alocacoes = compacta.pop("alocacoes")
     colunas = sorted({nome for linha in alocacoes for nome in linha})
@@ -23,6 +24,7 @@ def compactar_solucao(solucao: dict) -> dict:
 
 
 def expandir_solucao(solucao: dict) -> dict:
+    """Reconstrói alocações da grade compacta após conferir suas dimensões."""
     expandida = copy.deepcopy(solucao)
     colunas = expandida.pop("colunas")
     linhas = expandida.pop("linhas")
@@ -84,6 +86,7 @@ def metricas_trajetoria(registro: dict) -> dict:
 
 
 def eventos_melhoria(registro: dict) -> list[dict]:
+    """Extrai melhorias lexicográficas de factibilidade, faltantes e FO da trajetória."""
     traj = registro.get("alns", {}).get("trajetoria", {})
     n = len(traj.get("iteracoes", []))
     for nome in ("fo_best_global", "best_hard_ok", "n_faltantes_best"):
@@ -116,6 +119,7 @@ def eventos_melhoria(registro: dict) -> list[dict]:
 
 
 def grupo_alns(registro: dict) -> str:
+    """Identifica execuções comparáveis pela instância, inicial, parâmetros e procedência."""
     config = registro.get("configuracao", {})
     ambiente = config.get("ambiente", {})
     identidade = {
@@ -138,6 +142,7 @@ def grupo_alns(registro: dict) -> str:
 
 
 def ranking_alns(registro: dict) -> tuple:
+    """Prioriza resultados completos e factíveis antes de comparar faltantes e FO."""
     depois = registro["depois"]
     concluida = registro.get("execucao_status") == "concluida"
     elegivel = bool(

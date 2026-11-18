@@ -10,6 +10,7 @@ from .operadores import DESTRUTIVOS, REPAROS
 
 @dataclass(frozen=True)
 class ParametrosALNS:
+    """Configura orçamento, operadores e aceitação do ALNS específico para CB-CTT."""
     criterio_parada: str = 'iteracoes'
     iters: int = 360
     tempo_max_s: float | None = 120.0
@@ -28,6 +29,7 @@ class ParametrosALNS:
     repair_ops: tuple[str, ...] = REPAROS
 
     def validar(self) -> None:
+        """Rejeita limites inválidos e portfólios vazios, repetidos ou estranhos ao modelo ITC."""
         if self.criterio_parada not in {'iteracoes', 'tempo'}:
             raise ValueError('Critério de parada ITC inválido')
         if self.criterio_parada == 'tempo' and self.tempo_max_s is None:
@@ -57,6 +59,7 @@ class ParametrosALNS:
 
 
 def carregar(path: Path) -> tuple[dict, ParametrosALNS]:
+    """Lê um TOML CB-CTT/UD2 e devolve seu conteúdo junto aos parâmetros validados."""
     config = tomllib.loads(path.read_text(encoding='utf-8'))
     if config.get('problema') != 'itc2007_cbctt' or config.get('variante') != 'UD2':
         raise ValueError('Configuração não é ITC2007 CB-CTT/UD2')

@@ -69,6 +69,7 @@ def _referenciar_inicial(registro: dict) -> dict | None:
 
 
 def restaurar_inicial(registro: dict, ref: dict) -> None:
+    """Reinsere no registro a inicial compartilhada depois de verificar sua integridade."""
     from timetable.experiments.catalogo import caminho_output
     from timetable.experiments.revisoes import raiz_dados
 
@@ -94,6 +95,7 @@ def restaurar_inicial(registro: dict, ref: dict) -> None:
 
 
 def salvar(path: Path | str, payload: Mapping[str, Any], perfil: str) -> Path:
+    """Persiste o ALNS em transação, compartilhando objetos e recusando registros duplicados."""
     if perfil not in {"compacto", "diagnostico"}:
         raise ValueError("Perfil deve ser compacto ou diagnostico")
     if payload.get("tipo") != "execucao_alns" or payload.get("versao") != 1:
@@ -113,6 +115,9 @@ def salvar(path: Path | str, payload: Mapping[str, Any], perfil: str) -> Path:
             raise FileExistsError(f"Registro já existe: {path}")
 
         def objeto(valor: Any, tabela: str = "objetos") -> str:
+            """Reutiliza conteúdo pelo hash, conferindo igualdade antes de compartilhar a
+            referência.
+            """
             sha = sha256_bytes(serializar_json(valor))
             try:
                 existente = colecao.ler_item_transacao(db, tabela, sha)

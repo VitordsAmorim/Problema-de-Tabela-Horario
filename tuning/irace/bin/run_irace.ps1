@@ -211,6 +211,7 @@ function Resolve-Rscript {
 $Rscript = Resolve-Rscript
 Write-Host ">> Rscript: $Rscript"
 
+# Executa o irace, preservando todo o diagnostico antes de conferir a falha nativa.
 function Invoke-Irace([string] $argumentos) {
     # Escapa as aspas simples para dentro da string R.
     $r = "library(irace); irace_cmdline('" + $argumentos.Replace("'", "\\'") + "')"

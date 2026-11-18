@@ -16,6 +16,7 @@ from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
 
 
 def dependencia():
+    """Carrega DOcplex sob demanda para manter ALNS e BRKGA independentes do pacote MILP."""
     try:
         from docplex.mp.model import Model
     except ImportError as exc:
@@ -27,6 +28,7 @@ def dependencia():
 
 @dataclass
 class ModeloUFES:
+    """Reúne a formulação única, seu contexto e os mapeamentos entre variáveis e alocações."""
     modelo: object
     contexto: object
     candidatos: dict
@@ -35,6 +37,7 @@ class ModeloUFES:
     professores_fixos: dict
 
     def fixar_grade(self, solucao: Solucao) -> None:
+        """Restringe todas as decisões à grade fornecida, útil para conferir a formulação."""
         self.conferir_entrada(solucao)
         for aid, candidatos in self.candidatos.items():
             a = solucao.alocacoes[aid]
@@ -43,6 +46,7 @@ class ModeloUFES:
                     c == (a.periodo, a.recurso, a.professor)))
 
     def conferir_entrada(self, solucao: Solucao) -> None:
+        """Exige grade factível e fixações compatíveis antes de utilizá-la no MILP."""
         sol = deepcopy(solucao)
         vincular_professores_fixos(sol, self.contexto.aulas)
         if (sol.professores_fixos != self.professores_fixos
@@ -50,6 +54,7 @@ class ModeloUFES:
             raise ValueError('Grade de entrada incompatível com o modelo e as fixações')
 
     def inicio_mip(self, solucao: Solucao) -> None:
+        """Fornece uma incumbente inicial ao solver sem fixar as variáveis nessa solução."""
         self.conferir_entrada(solucao)
         inicio = self.modelo.new_solution()
         for aid, candidatos in self.candidatos.items():
@@ -60,6 +65,9 @@ class ModeloUFES:
         self.modelo.add_mip_start(inicio)
 
     def extrair(self, resultado) -> tuple[Solucao, object]:
+        """Converte a solução do solver em grade e confere integralidade, restrições e seis
+        parcelas.
+        """
         sol = Solucao(professores_fixos=dict(self.professores_fixos))
         for aula in self.contexto.aulas:
             aid = aula.id_aula
@@ -135,6 +143,7 @@ def diagnostico_formulacao(formulacao: ModeloUFES, linear: dict) -> dict:
 
 
 def construir(contexto, *, referencia: Solucao | None = None) -> ModeloUFES:
+    """Cria a formulação UFES comum aos solvers com penalidades exatas, inclusive sob peso zero."""
     Model = dependencia()
     aulas = sorted(contexto.aulas, key=lambda a: a.id_aula)
     if any(a.eh_fixa for a in aulas) and referencia is None:
@@ -185,6 +194,7 @@ def construir(contexto, *, referencia: Solucao | None = None) -> ModeloUFES:
                 m.add_constraint(m.sum(vs) <= 1, ctname=f'ocup_{grupo}_{numero}')
 
         def ou(valores):
+            """Lineariza o OU de indicadores binários, simplificando constantes."""
             valores = [v for v in valores if not isinstance(v, (int, float)) or v != 0]
             if not valores:
                 return 0
@@ -197,6 +207,7 @@ def construir(contexto, *, referencia: Solucao | None = None) -> ModeloUFES:
             return z
 
         def e(valores):
+            """Lineariza o E de indicadores binários, simplificando constantes."""
             if any(isinstance(v, (int, float)) and v == 0 for v in valores):
                 return 0
             valores = [v for v in valores if not isinstance(v, (int, float)) or v != 1]

@@ -52,10 +52,12 @@ LIMITES = [
 
 
 def gravar(path: Path, valor: object) -> None:
+    """Publica metadados JSON por escrita atômica."""
     escrever_atomico(path, serializar_json(valor))
 
 
 def ler(path: Path) -> dict:
+    """Carrega os metadados persistidos do lote."""
     return json.loads(path.read_bytes())
 
 
@@ -73,6 +75,7 @@ def preparar_parametros(base: dict, fo: float) -> tuple[dict, dict]:
 
 
 def conferir_sementes(sementes: list[int], selecionada: dict) -> None:
+    """Exige vinte sementes positivas distintas e inéditas em relação à seleção."""
     if (len(sementes) != 20 or len(set(sementes)) != 20
             or any(type(s) is not int or s <= 0 for s in sementes)):
         raise ValueError("Informe exatamente 20 sementes inteiras, positivas e distintas")
@@ -81,6 +84,7 @@ def conferir_sementes(sementes: list[int], selecionada: dict) -> None:
 
 
 def conferir_ambiente() -> dict:
+    """Exige Python e .venv do projeto e registra as dependências efetivas."""
     atual = ambiente()
     venvs = {(RAIZ / ".venv").resolve(), (raiz_dados() / ".venv").resolve()}
     if (atual["python"] != "3.11.9" or atual["pythonhashseed"] != "0"
@@ -100,6 +104,7 @@ def plano_lote(raiz: Path, sementes: list[int], dir_iniciais: Path | None = None
     hashes = {}
 
     def identificar(path: Path) -> str:
+        """Registra o hash da entrada e devolve seu caminho relativo ao repositório."""
         relativo = path.resolve().relative_to(raiz.resolve()).as_posix()
         hashes[relativo] = sha256_arquivo(path)
         return relativo
@@ -147,6 +152,7 @@ def plano_lote(raiz: Path, sementes: list[int], dir_iniciais: Path | None = None
 
 
 def tarefas(plano: dict) -> list[dict]:
+    """Expande a matriz de instâncias e sementes, preservando a partição de cada entrada."""
     return [
         {"id": f"{nome}:s{seed}", "instancia": nome, "seed_alns": seed,
          "particao": ref["particao"]}
@@ -155,12 +161,14 @@ def tarefas(plano: dict) -> list[dict]:
 
 
 def conferir_fontes(plano: dict, raiz: Path) -> None:
+    """Confere se os arquivos ainda correspondem aos hashes congelados no plano."""
     for relativo, esperado in plano["entradas_sha256"].items():
         if sha256_arquivo(raiz / relativo) != esperado:
             raise ValueError(f"Entrada alterada: {relativo}")
 
 
 def preparar(pasta: Path, plano: dict) -> None:
+    """Cria o lote e seu catálogo em um destino novo, sem iniciar buscas."""
     if pasta.exists():
         raise FileExistsError("Campanha existente; use --executar para retomar")
     dados = serializar_json(plano)
@@ -174,6 +182,7 @@ def preparar(pasta: Path, plano: dict) -> None:
 
 
 def ler_plano(pasta: Path) -> dict:
+    """Confere integridade, versão e orçamento do plano e recusa campanhas invalidadas."""
     if (pasta / "invalidacao.json").exists():
         raise ValueError("Campanha invalidada por alteração de fontes/ambiente durante execução")
     dados = (pasta / "plano.json").read_bytes()
@@ -195,6 +204,7 @@ def ler_plano(pasta: Path) -> dict:
 
 
 def observacao(registro: dict, plano: dict) -> dict:
+    """Valida identidade e histórico do resultado antes de extrair suas métricas."""
     nome = Path(registro["instancia"]).stem
     ref = plano["instancias"][nome]
     seed = registro["seed_alns"]
@@ -252,6 +262,7 @@ def observacao(registro: dict, plano: dict) -> dict:
 
 
 def carregar_observacoes(pasta: Path, plano: dict) -> list[dict]:
+    """Lê os registros canônicos do lote e associa suas localizações às métricas validadas."""
     linhas = []
     for path in listar_registros(pasta / "resultados"):
         linha = observacao(ler_registro(path), plano)
@@ -261,6 +272,7 @@ def carregar_observacoes(pasta: Path, plano: dict) -> list[dict]:
 
 
 def concluidas(linhas: list[dict]) -> dict[tuple[str, int], dict]:
+    """Indexa execuções completas e recusa duplicatas, sem escolher a melhor tentativa."""
     saida = {}
     for linha in linhas:
         chave = (linha["instancia"], linha["seed_alns"])
@@ -272,6 +284,7 @@ def concluidas(linhas: list[dict]) -> dict[tuple[str, int], dict]:
 
 
 def csv_atomico(path: Path, linhas: list[dict]) -> None:
+    """Publica uma tabela não vazia com BOM, evitando uma gravação parcial do CSV."""
     if not linhas:
         return
     texto = io.StringIO(newline="")
@@ -282,6 +295,7 @@ def csv_atomico(path: Path, linhas: list[dict]) -> None:
 
 
 def exportar(pasta: Path, plano: dict, linhas: list[dict]) -> dict:
+    """Resume cobertura, FO condicional à factibilidade, tempos e eventos das execuções."""
     completas = concluidas(linhas)
     grupos = []
     for nome, ref in plano["instancias"].items():
@@ -324,6 +338,7 @@ def exportar(pasta: Path, plano: dict, linhas: list[dict]) -> dict:
 
 
 def conferir_execucao(plano: dict, raiz: Path) -> None:
+    """Exige a máquina, ambiente, revisão e entradas originais antes de retomar o lote."""
     if conferir_ambiente() != plano["ambiente"]:
         raise ValueError("Retomada exige a mesma máquina e ambiente do plano")
     if codigo_em_execucao(RAIZ) != plano["codigo"]:
@@ -408,6 +423,7 @@ def executar(pasta: Path, plano: dict, raiz: Path) -> dict:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Coordena conferência, preparação, execução ou resumo sem misturar essas etapas."""
     ap = argparse.ArgumentParser(description=__doc__)
     modos = ap.add_mutually_exclusive_group(required=True)
     modos.add_argument("--conferir", action="store_true", help="Somente leitura, sem buscas")

@@ -6,6 +6,7 @@ from .adaptadores import parametros_canonicos
 
 
 def controles(configuracao: dict) -> list[dict]:
+    """Cria os braços reativo e uniforme alterando apenas a regra de seleção dos operadores."""
     if configuracao["parametros"].get("selecao_operador", "selecao_reativa") != "selecao_reativa":
         raise ValueError("Ablação exige configuração reativa congelada, com δ e B definidos")
     saida = []
@@ -18,6 +19,7 @@ def controles(configuracao: dict) -> list[dict]:
 
 
 def conferir_configuracoes(plano: dict) -> None:
+    """Exige que os dois braços difiram exclusivamente em selecao_operador."""
     if plano["problema"] != "ufes" or plano["metodo"] != "alns":
         raise ValueError("Ablação reativa/uniforme usa o ALNS UFES")
     configs = plano["configuracoes"]
@@ -32,6 +34,7 @@ def conferir_configuracoes(plano: dict) -> None:
 
 
 def plano_ablacao(final: dict, nome: str, sementes: list[int]) -> dict:
+    """Deriva a ablação da configuração final congelada e registra as sementes já usadas."""
     if final["etapa"] != "avaliacao_final" or len(final["configuracoes"]) != 1:
         raise ValueError("Ablação deriva do plano final com configuração congelada")
     p = copy.deepcopy(final)

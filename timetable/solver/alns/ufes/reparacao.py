@@ -20,6 +20,7 @@ from .catalogo import _OperatorState
 
 
 def _ids_nao_alocados(aulas: Sequence[Aula], sol: Solucao) -> List[str]:
+    """Identifica aulas ausentes da grade, incluindo faltantes anteriores à destruição."""
     return [aula.id_aula for aula in aulas if not sol.esta_alocada(aula.id_aula)]
 
 
@@ -32,6 +33,7 @@ def _listar_candidatos_viaveis(
     cache: HardCache,
     checar_regras_de_dominio: bool,
 ) -> List[Tuple[Timeslot, str]]:
+    """Filtra opções de período, recurso e professor pelas restrições duras da grade corrente."""
     candidatos_viaveis: List[Tuple[Timeslot, str]] = []
 
     for op, professor in candidatos_ordenados(problema, aula, doms.get(aula.id_aula, [])):
@@ -56,6 +58,7 @@ def _ordenar_aulas_para_reparo(
     aula_por_id: Dict[str, Aula],
     doms: Dict[str, List[Timeslot]],
 ) -> List[Aula]:
+    """Prioriza domínio menor, mais currículos e turma maior, com desempate estável pelo ID."""
     ids_unicos = sorted(set(ids_aulas))
     aulas = [aula_por_id[id_aula] for id_aula in ids_unicos if id_aula in aula_por_id]
     return sorted(
@@ -79,6 +82,7 @@ def _repair_greedy(
     cache: HardCache,
     checar_regras_de_dominio: bool,
 ) -> List[str]:
+    """Percorre as aulas priorizadas e usa a primeira inserção admissível de cada uma."""
     inseridas: List[str] = []
 
     for aula in _ordenar_aulas_para_reparo(ids_aulas_a_reinserir, aula_por_id, doms):
@@ -114,6 +118,7 @@ def _repair_best_insertion(
     cache: HardCache,
     checar_regras_de_dominio: bool,
 ) -> List[str]:
+    """Percorre as aulas priorizadas e escolhe para cada uma a inserção admissível de menor FO."""
     inseridas: List[str] = []
 
     for aula in _ordenar_aulas_para_reparo(ids_aulas_a_reinserir, aula_por_id, doms):
@@ -422,6 +427,7 @@ def _repair_2stage(
     ]
 
     def prioridade(a: Aula) -> int:
+        """Calcula a prioridade da aula pela regra sorteada e acrescenta o ruído opcional."""
         if regra == "SD":
             base = _prioridade_saturation_degree(
                 aula=a,
@@ -567,6 +573,9 @@ def _aplicar_repair(
     # onde A = aulas removidas pelo destrutivo nesta iteração e
     #      𝒰 = aulas que já estavam não alocadas na solução.
     # NÃO confundir com 𝒰 sozinho: para esse, use _ids_nao_alocados().
+    """Despacha o reparo sobre aulas removidas e já faltantes, devolvendo inseridas e total
+    atendido.
+    """
     ids_aulas_a_reinserir = sorted(set(list(ids_removidas) + _ids_nao_alocados(aulas, sol)))
     rng = rng or random.Random()
 

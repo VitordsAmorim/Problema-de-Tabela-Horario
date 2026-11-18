@@ -1,3 +1,4 @@
+"""Verifica que a exportação explícita preserva logs fora dos slots substituíveis."""
 import hashlib
 import json
 from zipfile import ZipFile

@@ -1,3 +1,4 @@
+"""Constrói grades UFES com a heurística escolhida e registra aulas não alocadas."""
 from __future__ import annotations
 
 import random
@@ -32,6 +33,7 @@ DESCRICAO_INSERCAO = (
 
 @dataclass
 class FalhaAlocacao:
+    """Identifica uma aula não inserida, quantas tentativas houve e um motivo representativo."""
     id_aula: str
     tentativas: int
     motivo_exemplo: Optional[str] = None
@@ -39,6 +41,7 @@ class FalhaAlocacao:
 
 @dataclass
 class ResultadoConstrutivo:
+    """Reúne a grade construída, falhas de alocação e contadores da recuperação por explosão."""
     solucao: Solucao
     falhas: List[FalhaAlocacao]
     # Métricas do mecanismo de reparo por cadeia de ejeção (explosão).

@@ -13,21 +13,25 @@ from timetable.solver.construtivos.itc2007.cb_ctt import ParametrosConstrucao, c
 
 
 def _bytes(valor: object) -> bytes:
+    """Serializa a estrutura com ordenação estável e sem valores não finitos."""
     return json.dumps(valor, sort_keys=True, ensure_ascii=False,
                       separators=(",", ":"), allow_nan=False).encode()
 
 
 def _sha(dados: bytes) -> str:
+    """Calcula o hash SHA-256 dos bytes usados na identidade do objeto."""
     return hashlib.sha256(dados).hexdigest()
 
 
 def identidade_modelo() -> str:
+    """Assina as fontes que definem leitura, grade e avaliação do modelo ITC."""
     pasta = Path(__file__).resolve().parents[1] / "problems/itc2007/cb_ctt"
     return _sha(b"".join(nome.encode() + (pasta / nome).read_bytes() for nome in (
         "modelo.py", "parser.py", "solucao.py", "avaliacao.py")))
 
 
 def identidade_pedido(instancia: Path, seed: int, parametros: ParametrosConstrucao) -> dict:
+    """Identifica construção por entrada, fontes, parâmetros, semente e ambiente."""
     codigo = Path(__file__).resolve().parents[1] / "solver/construtivos/itc2007/cb_ctt.py"
     return {
         "problema": "itc2007_cbctt", "variante": "UD2",
@@ -56,6 +60,7 @@ def ler_objeto(deposito: Path, referencia: dict) -> dict:
 
 
 def carregar_referencia(deposito: Path, referencia: dict, instancia: Path) -> dict:
+    """Carrega a inicial ITC e exige igualdade com a avaliação completa do modelo atual."""
     payload = ler_objeto(deposito, referencia)
     pedido = payload["identidade"]
     if (pedido["instancia_sha256"] != _sha(instancia.read_bytes())
@@ -109,7 +114,9 @@ def preparar_inicial(instancia: Path, deposito: Path, *, seed: int,
 
 
 class ConstrucaoIncompleta(RuntimeError):
+    """Sinaliza uma construção incompleta preservando seu resultado para diagnóstico."""
     def __init__(self, resultado):
+        """Guarda o resultado e informa faltantes e motivo de parada na mensagem."""
         self.resultado = resultado
         super().__init__(f"Construção incompleta: {resultado.avaliacao.aulas_faltantes} aulas "
                          f"faltantes; motivo={resultado.motivo_parada}")

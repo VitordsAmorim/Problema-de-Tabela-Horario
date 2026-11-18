@@ -18,6 +18,7 @@ from .motor import (
 
 
 class AvaliacaoC(ct.Structure):
+    """Representa o resultado que atravessa a interface binária entre Python e C++."""
     _fields_ = [("nao_factivel", ct.c_uint32), ("violacoes", ct.c_uint32),
                 ("faltantes", ct.c_uint32), ("objetivo", ct.c_double),
                 ("identidade", ct.c_uint64)]
@@ -31,6 +32,11 @@ REGISTRAR = ct.CFUNCTYPE(ct.c_int, ct.c_uint, ct.POINTER(AvaliacaoC), ct.c_uint)
 def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRKGA,
            relogio: Callable[[], float] = time.perf_counter,
            medir_desempenho: bool = False) -> ResultadoBRKGA:
+    """Executa a evolução na API C++ e mantém decodificação e validação no Python.
+
+    Exige binário previamente compilado e compatível. O prazo também cobre
+    a população inicial e impede publicar uma melhoria concluída tarde.
+    """
     ne, nm = parametros.validar()
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("A semente da API deve ser inteira em [0, 2**32)")
@@ -58,6 +64,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
     tempo_populacao = None
 
     def medir(nome: str, antes: float) -> None:
+        """Acumula tempo, contagem e maior duração de cada fase instrumentada."""
         dt = time.perf_counter() - antes
         t = tempos[nome]
         t["n"] += 1
@@ -65,10 +72,12 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         t["max_s"] = max(t["max_s"], dt)
 
     def esgotado() -> bool:
+        """Consulta o relógio da execução para interromper a decodificação no limite."""
         return (parametros.tempo_max_s is not None
                 and relogio() - inicio >= parametros.tempo_max_s)
 
     def avaliar(genes, tamanho, geracao, saida) -> int:
+        """Entrega a avaliação de um cromossomo à API; retorna 1 para interromper com segurança."""
         nonlocal melhor, inicial, avaliacoes, iniciadas, n_iniciais, n_factiveis, motivo
         try:
             if esgotado():
@@ -122,6 +131,9 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         return 1
 
     def registrar(geracao, valores, tamanho) -> int:
+        """Recebe a população nativa e registra diversidade, factibilidade e progresso por
+        geração.
+        """
         nonlocal geracoes, tempo_populacao, motivo
         try:
             geracoes = geracao

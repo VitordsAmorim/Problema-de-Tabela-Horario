@@ -1,3 +1,4 @@
+"""Exibe diagnósticos das estruturas carregadas pelo parser UFES."""
 # timetable/visualization/prints_debug.py
 from __future__ import annotations
 

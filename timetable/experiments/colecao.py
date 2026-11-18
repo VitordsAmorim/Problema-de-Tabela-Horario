@@ -80,10 +80,12 @@ def ler_item_transacao(db: sqlite3.Connection, tabela: str, chave: str) -> Any:
 
 
 def ler_item(base: Path, tabela: str, chave: str) -> Any:
+    """Abre a coleção somente para leitura e devolve um item com integridade verificada."""
     with conectar(Path(base).absolute()) as db:
         return ler_item_transacao(db, tabela, chave)
 
 
 def chaves(base: Path) -> list[str]:
+    """Lista, em ordem, os identificadores lógicos das execuções armazenadas."""
     with conectar(Path(base).absolute()) as db:
         return [r[0] for r in db.execute("SELECT chave FROM registros ORDER BY chave")]

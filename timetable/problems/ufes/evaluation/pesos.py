@@ -19,6 +19,7 @@ PENALIDADES = {
 
 
 def validar_pesos(pesos):
+    """Exige exatamente seis pesos numéricos, finitos e não negativos e os converte para float."""
     if not isinstance(pesos, dict) or set(pesos) != PENALIDADES:
         presentes = set(pesos) if isinstance(pesos, dict) else set()
         raise ValueError(

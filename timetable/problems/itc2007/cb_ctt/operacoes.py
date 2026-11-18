@@ -11,6 +11,7 @@ class Estado:
     """Índices de alocação; a aprovação final usa avaliação independente."""
 
     def __init__(self, instancia: Instancia):
+        """Prepara conflitos, domínios temporais e contadores vazios para a construção da grade."""
         self.instancia = instancia
         self.conflitos = instancia.conflitos()
         self.curriculos = {
@@ -29,6 +30,7 @@ class Estado:
         self.curriculo_periodo: Counter = Counter()
 
     def bloquear(self, c: str, r: str, d: int, p: int) -> set[Aula]:
+        """Identifica aulas que impedem a inserção por sala, professor ou currículo."""
         ocupados = self.ocupacao[d, p]
         bloqueios = {a for outro, a in ocupados.items()
                      if outro == c or outro in self.conflitos[c]}
@@ -38,6 +40,7 @@ class Estado:
         return bloqueios
 
     def periodos_livres(self, c: str) -> list[tuple[int, int, tuple[str, ...]]]:
+        """Lista períodos admissíveis e salas livres, sem filtrar a capacidade soft."""
         livres = []
         for d, p in self.dominios[c]:
             ocupados = self.ocupacao[d, p]
@@ -68,6 +71,7 @@ class Estado:
         return custo
 
     def inserir(self, aula: Aula, a: Alocacao) -> None:
+        """Valida a inserção e atualiza conjuntamente a grade e os índices de ocupação."""
         c, d, p, r = a.disciplina, a.dia, a.periodo, a.sala
         if (aula in self.alocacoes or aula[0] != c or (d, p) not in self.dominios[c]
                 or r not in self.instancia.salas or self.bloquear(c, r, d, p)):
@@ -81,6 +85,7 @@ class Estado:
             self.curriculo_periodo[cur, d, p] += 1
 
     def remover(self, aula: Aula) -> Alocacao:
+        """Desfaz a alocação e seus contadores, devolvendo o encontro retirado."""
         a = self.alocacoes.pop(aula)
         del self.ocupacao[a.dia, a.periodo][a.disciplina]
         del self.recursos[a.sala, a.dia, a.periodo]
@@ -94,5 +99,6 @@ class Estado:
         return a
 
     def solucao(self) -> Solucao:
+        """Exporta uma grade ordenada sem expor os índices mutáveis do estado."""
         return Solucao(tuple(sorted(self.alocacoes.values())))
 

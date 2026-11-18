@@ -125,6 +125,7 @@ def _mais_recente() -> Optional[Path]:
 
 
 def main(argv: List[str]) -> int:
+    """Resume os logs do piloto de racing para inspecionar configurações e consumo."""
     base: Optional[Path]
     if argv and argv[0] not in {"-h", "--help"}:
         base = Path(argv[0])

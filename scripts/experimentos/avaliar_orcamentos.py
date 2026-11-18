@@ -65,6 +65,7 @@ def parametros_selecionados(path: Path, instancias: list[Path], sementes: list[i
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Coordena o diagnóstico pareado de orçamentos usando as mesmas iniciais salvas."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--instancias", nargs="+", required=True)
     parser.add_argument("--sementes", nargs="+", type=int, default=[42, 43, 44])

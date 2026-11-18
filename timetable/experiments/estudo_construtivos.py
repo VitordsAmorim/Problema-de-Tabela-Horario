@@ -48,6 +48,7 @@ COLUNAS = ("instancia", "particao", "semente", "referencia", "construtivo", "pos
 
 
 def _agora() -> str:
+    """Produz a marca de tempo UTC usada na procedência do estudo."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
@@ -60,6 +61,7 @@ def particoes(raiz: Path) -> dict[str, str]:
 
 
 def caminho_instancia(raiz: Path, nome: str) -> Path:
+    """Localiza a entrada UFES pelo nome, procurando TXT antes de CTT."""
     for extensao in (".txt", ".ctt"):
         caminho = raiz / "data/instances/ufes" / f"{nome}{extensao}"
         if caminho.is_file():
@@ -68,12 +70,14 @@ def caminho_instancia(raiz: Path, nome: str) -> Path:
 
 
 def ordem_construtivos(semente: int) -> list[str]:
+    """Alterna a posição dos métodos por semente para distribuir efeitos de ordem no tempo."""
     deslocamento = semente % len(CONSTRUTIVOS)
     return list(CONSTRUTIVOS[deslocamento:] + CONSTRUTIVOS[:deslocamento])
 
 
 def validar_amostra(raiz: Path, instancias: list[str], sementes: list[int],
                     referencia: int | None, *, permitir_toy: bool = False) -> None:
+    """Exige instâncias de treino e sementes únicas, separando a referência opcional."""
     treino = {n for n, p in particoes(raiz).items() if p == "treino"}
     permitidas = treino | ({"toy_UFES"} if permitir_toy else set())
     if (not instancias or len(set(instancias)) != len(instancias)
@@ -92,6 +96,7 @@ def validar_amostra(raiz: Path, instancias: list[str], sementes: list[int],
 
 def _manifesto(raiz: Path, instancias: list[str], sementes: list[int], referencia: int | None,
                codigo: dict, ambiente: dict) -> dict:
+    """Descreve a matriz e congela identidades de código, entradas, pesos e ambiente."""
     parts = particoes(raiz)
     return {
         "tipo": "estudo_construtivos_ufes",
@@ -122,6 +127,7 @@ def _manifesto(raiz: Path, instancias: list[str], sementes: list[int], referenci
 
 
 def _conferir_retomada(anterior: dict, atual: dict) -> None:
+    """Recusa retomar um estudo com configuração, código ou ambiente divergentes."""
     campos = ("versao", "modelo_sha256", "instancias", "sementes", "semente_referencia",
               "construtivos", "elite", "explosao", "colunas", "perfil_pesos",
               "protocolo_sha256", "variante_janelas", "codigo")
@@ -139,6 +145,7 @@ def _conferir_retomada(anterior: dict, atual: dict) -> None:
 
 
 def _ler_concluidas(csv_path: Path) -> set[tuple[str, int, str]]:
+    """Recupera as tarefas do CSV e descarta somente sua eventual última linha incompleta."""
     if not csv_path.exists():
         return set()
     dados = csv_path.read_bytes()
@@ -152,6 +159,7 @@ def _ler_concluidas(csv_path: Path) -> set[tuple[str, int, str]]:
 
 
 def _uma_execucao(ctx, nome: str, semente: int) -> dict:
+    """Constrói com RNG próprio da semente e mede construção e avaliação separadamente."""
     from timetable.solver.construtivos.ufes.construtivo import construir_solucao
 
     inicio = time.perf_counter()
@@ -336,6 +344,7 @@ def mann_whitney(a: list, b: list) -> dict:
 
 
 def holm(pvalores: list[float]) -> list[float]:
+    """Ajusta os valores-p para comparações múltiplas pelo procedimento sequencial de Holm."""
     m = len(pvalores)
     ordem = sorted(range(m), key=lambda i: pvalores[i])
     ajustados = [0.0] * m
@@ -392,6 +401,7 @@ def wilcoxon_fo(a: dict[int, dict], b: dict[int, dict]) -> dict:
 
 
 def _friedman_estatistica(blocos: list[list[float]]) -> float:
+    """Calcula a estatística de Friedman a partir dos postos, incluindo empates."""
     n, k = len(blocos), len(blocos[0])
     somas = [sum(b[j] for b in blocos) for j in range(k)]
     numerador = (k - 1) * sum((s - n * (k + 1) / 2) ** 2 for s in somas)
@@ -433,6 +443,7 @@ def _chave(r: dict) -> tuple:
 
 
 def _ler_csv(csv_path: Path) -> list[dict]:
+    """Confere o CSV contra os registros canônicos e converte as métricas para seus tipos."""
     with csv_path.open(encoding="utf-8", newline="") as arquivo:
         linhas = list(csv.DictReader(arquivo))
     manifesto = json.loads((csv_path.parent / NOME_MANIFESTO).read_text(encoding="utf-8"))
@@ -472,6 +483,7 @@ def _ler_csv(csv_path: Path) -> list[dict]:
 
 
 def _media_dp(valores: list[float]) -> tuple:
+    """Calcula média e desvio amostral; devolve None quando a amostra não os define."""
     if not valores:
         return None, None
     media = sum(valores) / len(valores)
@@ -481,6 +493,7 @@ def _media_dp(valores: list[float]) -> tuple:
 
 
 def _mediana(valores: list[float]):
+    """Calcula a mediana, devolvendo None para uma amostra vazia."""
     if not valores:
         return None
     v = sorted(valores)
@@ -489,6 +502,7 @@ def _mediana(valores: list[float]):
 
 
 def _fmt(valor, casas=1):
+    """Formata números com vírgula decimal e representa ausências por um traço."""
     if valor is None:
         return "-"
     if isinstance(valor, float):
@@ -620,6 +634,7 @@ def resumir(pasta: Path) -> dict:
 
 
 def _escrever_csv(path: Path, linhas: list[dict]) -> None:
+    """Exporta linhas com cabeçalho estável ou um arquivo vazio quando não há dados."""
     if not linhas:
         escrever_atomico(path, b"")
         return
@@ -630,6 +645,7 @@ def _escrever_csv(path: Path, linhas: list[dict]) -> None:
 
 
 def _tabela(resumo: list[dict], construtivos: list[str], campo: str, casas=1, sufixo="") -> list[str]:
+    """Organiza uma métrica por instância e construtivo em uma tabela Markdown."""
     instancias = list(dict.fromkeys(r["instancia"] for r in resumo))
     saida = ["| Instância | Partição | " + " | ".join(construtivos) + " |",
              "|---|---|" + "---:|" * len(construtivos)]
@@ -643,6 +659,7 @@ def _tabela(resumo: list[dict], construtivos: list[str], campo: str, casas=1, su
 
 
 def _escrever_markdown(pasta, manifesto, linhas, resumo, consistencia, friedmans) -> None:
+    """Publica a síntese de factibilidade, FO, tempo e testes com as limitações da amostra."""
     construtivos = manifesto["construtivos"]
     sementes = manifesto["sementes"]
     feitas = len(linhas)
@@ -715,6 +732,7 @@ def _escrever_markdown(pasta, manifesto, linhas, resumo, consistencia, friedmans
 
 
 def _sementes(texto: list[str]) -> list[int]:
+    """Expande um intervalo fechado de sementes inteiras não negativas."""
     inicio, fim = int(texto[0]), int(texto[1])
     if inicio < 0 or fim < inicio:
         raise argparse.ArgumentTypeError("Intervalo de sementes inválido")
@@ -722,6 +740,7 @@ def _sementes(texto: list[str]) -> list[int]:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Seleciona conferência, execução ou resumo, aplicando as guardas do protocolo."""
     from timetable.experiments.catalogo import (
         encerrar_campanha,
         iniciar_campanha,

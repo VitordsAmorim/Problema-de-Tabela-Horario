@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Disciplina:
+    """Descreve demanda, professor fixo, alunos e mínimo de dias de uma disciplina ITC."""
     codigo: str
     professor: str
     aulas: int
@@ -14,12 +15,14 @@ class Disciplina:
 
 @dataclass(frozen=True)
 class Sala:
+    """Representa a capacidade da sala, cuja insuficiência é penalidade soft no ITC."""
     codigo: str
     capacidade: int
 
 
 @dataclass(frozen=True)
 class Instancia:
+    """Reúne os dados do CB-CTT sem incorporar regras de elegibilidade docente da UFES."""
     nome: str
     dias: int
     periodos_por_dia: int
@@ -30,6 +33,7 @@ class Instancia:
 
     @property
     def total_aulas(self) -> int:
+        """Quantidade de encontros exigida pela soma das demandas das disciplinas."""
         return sum(c.aulas for c in self.disciplinas.values())
 
     def conflitos(self) -> dict[str, frozenset[str]]:
@@ -47,6 +51,7 @@ class Instancia:
 
 @dataclass(frozen=True, order=True)
 class Alocacao:
+    """Associa uma aula da disciplina a sala, dia e período."""
     disciplina: str
     sala: str
     dia: int
@@ -55,4 +60,5 @@ class Alocacao:
 
 @dataclass(frozen=True)
 class Solucao:
+    """Agrupa as alocações da grade ITC em uma sequência imutável."""
     alocacoes: tuple[Alocacao, ...] = ()

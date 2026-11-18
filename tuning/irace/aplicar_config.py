@@ -159,6 +159,7 @@ def _bloco(nome: str, tabela: Dict[str, Any]) -> List[str]:
 
 
 def main() -> int:
+    """Exporta uma configuração irace como TOML novo com sua procedência."""
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("csv", help="melhores_configuracoes.csv gerado por extrair_melhor.R")
     ap.add_argument("--solver", choices=sorted(_TABELA_TOML), default="alns_proposto")

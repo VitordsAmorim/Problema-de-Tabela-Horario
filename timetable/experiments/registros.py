@@ -62,6 +62,7 @@ def salvar_registro(
 
 
 def _detalhar(registro: dict, base: Path, grupo: str) -> None:
+    """Recupera detalhes preservados ou reavalia com modelo compatível, conferindo os valores."""
     if registro.get("problema") == "itc2007_cbctt":
         from timetable.experiments.itc import detalhar
 
@@ -231,6 +232,7 @@ def listar_registros(base: Path | str) -> list[Path]:
 
 
 def registro_existe(path: Path | str) -> bool:
+    """Consulta tanto arquivos físicos quanto identificadores lógicos da coleção."""
     from timetable.experiments.catalogo import caminho_output
 
     path = caminho_output(path)
@@ -243,6 +245,7 @@ def registro_existe(path: Path | str) -> bool:
 
 
 def _tabela(registros: list[dict]) -> bytes:
+    """Converte registros dos diferentes métodos em CSV com métricas e orçamento."""
     linhas = []
     for r in registros:
         if r.get("tipo") in {"execucao_milp", "execucao_cplex"}:

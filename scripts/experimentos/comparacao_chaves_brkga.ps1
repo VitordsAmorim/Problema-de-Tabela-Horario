@@ -85,6 +85,7 @@ if (!$Python.StartsWith($prefixoVenvChaves, [StringComparison]::OrdinalIgnoreCas
     throw "Use o Python da .venv deste checkout; nao reutilize outro ambiente."
 }
 
+# Propaga o codigo de falha para impedir que etapas dependentes continuem.
 function Invoke-PythonChaves([string[]]$Argumentos) {
     $global:LASTEXITCODE = 0
     & $Python @Argumentos
@@ -93,6 +94,7 @@ function Invoke-PythonChaves([string[]]$Argumentos) {
     }
 }
 
+# Consulta pendencias e, quando exigido, impede executar um perfil ainda incompleto.
 function Invoke-ConferenciaChaves([switch]$ExigirPronto) {
     $textoChaves = @(Invoke-PythonChaves @(
         "-B", "scripts/experimentos/comparacao_chaves_brkga.py", "--conferir",
@@ -105,6 +107,7 @@ function Invoke-ConferenciaChaves([switch]$ExigirPronto) {
     }
 }
 
+# Exige ambiente e revisao commitada antes de gerar evidencia preservada.
 function Assert-RevisaoChaves {
     $codigoChaves = "from pathlib import Path; from timetable.experiments.revisoes import " +
         "identificar; from timetable.experiments.lote_ufes import conferir_ambiente; " +
@@ -112,6 +115,7 @@ function Assert-RevisaoChaves {
     Invoke-PythonChaves @("-B", "-c", $codigoChaves)
 }
 
+# Confere maquina e hash do perfil para nao misturar campanhas distintas.
 function Assert-PlanoChaves {
     if (!(Test-Path -LiteralPath $planoChaves -PathType Leaf)) {
         throw "Plano ausente. Selecione Preparar ou Completo primeiro."
@@ -134,6 +138,7 @@ function Assert-PlanoChaves {
     }
 }
 
+# Prepara fixacoes uma unica vez; uma tentativa incompleta exige conferencia explicita.
 function New-ReferenciasChaves {
     Assert-RevisaoChaves
     if (Test-Path -LiteralPath $manifestoChaves -PathType Leaf) {
@@ -158,6 +163,7 @@ function New-ReferenciasChaves {
     }
 }
 
+# Congela o plano novo somente depois de conferir seus requisitos.
 function New-PlanoChaves {
     if (Test-Path -LiteralPath $planoChaves) {
         throw "Plano ja existe. Selecione Executar para retomar ou Analisar para consultar."
@@ -169,6 +175,7 @@ function New-PlanoChaves {
     )
 }
 
+# Executa ou retoma as pendencias, acrescentando o console ao log da campanha.
 function Start-ComparacaoChaves {
     Assert-PlanoChaves
     $logChaves = Join-Path $pastaChaves "execucao_console.log"
@@ -182,6 +189,7 @@ function Start-ComparacaoChaves {
     }
 }
 
+# Analisa os registros existentes sem iniciar novas buscas BRKGA.
 function Get-AnaliseChaves {
     Assert-PlanoChaves
     Invoke-PythonChaves @(

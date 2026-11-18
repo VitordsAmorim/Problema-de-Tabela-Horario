@@ -12,6 +12,7 @@ from .protocolo import nome_seguro, validar_plano
 
 
 def sementes_validas(sementes: list[int], minimo: int = 2) -> None:
+    """Exige a quantidade mínima de sementes positivas e sem repetição."""
     if (len(sementes) < minimo or len(set(sementes)) != len(sementes)
             or any(type(s) is not int or s < 1 for s in sementes)):
         raise ValueError(f"Declare pelo menos {minimo} sementes positivas distintas")
@@ -36,6 +37,7 @@ def montar_plano(
     sementes_final: list[int], decisao_treino: str, justificativa_orcamento: str,
     sementes_utilizadas: list[int] | None = None, dados_aprovados: bool = False,
 ) -> dict:
+    """Combina piloto e decisões de orçamento, separando sementes de sintonia, seleção e final."""
     nome_seguro(nome)
     sementes_validas(seeds_irace, minimo=1)
     for ss in (sementes_selecao, sementes_final):
@@ -71,6 +73,7 @@ def montar_plano(
 
 
 def main() -> int:
+    """Gera um plano novo a partir do piloto sem sobrescrever decisões anteriores."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--problema", choices=["ufes", "itc2007_cbctt"], required=True)
     ap.add_argument("--nome", required=True)

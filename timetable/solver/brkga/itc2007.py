@@ -13,9 +13,11 @@ from .motor import Decodificacao, DecodificacaoInterrompida, conferir_cromossomo
 
 
 class DecodificadorITC:
+    """Converte dois genes por aula em uma grade CB-CTT usando exclusivamente as regras ITC."""
     versao = 'itc_prioridades_mrv_rcl_v1'
 
     def __init__(self, instancia: Instancia, *, rcl_tamanho: int = 3):
+        """Fixa a ordem das aulas, seus índices no cromossomo e o tamanho da RCL."""
         if type(rcl_tamanho) is not int or rcl_tamanho < 1:
             raise ValueError('rcl_tamanho deve ser inteiro positivo')
         self.instancia = instancia
@@ -27,6 +29,7 @@ class DecodificadorITC:
 
     def decodificar(self, cromossomo: tuple[float, ...], *,
                     interromper=lambda: False) -> Decodificacao:
+        """Escolhe aulas pela folga de períodos e insere uma opção da RCL indicada pelo gene."""
         conferir_cromossomo(cromossomo, self.tamanho)
         n = len(self.aulas)
         estado = Estado(self.instancia)
@@ -65,6 +68,7 @@ class DecodificadorITC:
                               violacoes + av.aulas_excedentes, av.hard_ok, identidade)
 
     def validar(self, resultado: Decodificacao) -> None:
+        """Compara a decodificação com a avaliação completa e rejeita inconsistências."""
         av = avaliar(self.instancia, resultado.solucao)
         if (av != resultado.avaliacao or av.objetivo != resultado.objetivo
                 or av.aulas_faltantes != resultado.faltantes or resultado.violacoes

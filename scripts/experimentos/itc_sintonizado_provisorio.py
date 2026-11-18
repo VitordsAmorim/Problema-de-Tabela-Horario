@@ -42,6 +42,7 @@ def escrever_csv(path: Path, linhas: list[dict]) -> None:
 
 
 def main() -> None:
+    """Executa o conjunto ITC selecionado mantendo explícito seu caráter provisório."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--conferir", action="store_true", help="Confere entradas sem executar buscas.")
     ap.add_argument("--preparar-iniciais", action="store_true",

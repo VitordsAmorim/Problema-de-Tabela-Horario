@@ -56,17 +56,20 @@ if ($Etapa -in @("Referencias", "Preparar", "Executar", "Completo")) {
     }
 }
 
+# Interrompe o fluxo se o comando Python falhar.
 function Invoke-PythonMotores([string[]]$Argumentos) {
     & $pythonMotores @Argumentos
     if ($LASTEXITCODE -ne 0) { throw "Python falhou ($LASTEXITCODE); fluxo interrompido." }
 }
 
+# Encaminha a etapa ao executor, usando o perfil de motores selecionado.
 function Invoke-ExecutorMotores([string]$Modo) {
     $argumentosMotores = @("-B", "scripts/experimentos/piloto_motores_brkga.py", $Modo)
     if ($Modo -ne "--conferir") { $argumentosMotores += $Nome }
     Invoke-PythonMotores ($argumentosMotores + @("--config", $configMotores))
 }
 
+# Exige perfil, ambiente e revisao Git compativeis antes de preservar resultados.
 function Assert-AmbienteMotores {
     $codigoMotores = "import json; from pathlib import Path; " +
         "from timetable.experiments.motores_brkga import ambiente_execucao, validar_config; " +
@@ -76,6 +79,7 @@ function Assert-AmbienteMotores {
     Invoke-PythonMotores @("-B", "-c", $codigoMotores)
 }
 
+# Prepara referencias de fixacoes sem substituir um conjunto ja existente.
 function New-ReferenciasMotores {
     Assert-AmbienteMotores
     if (Test-Path -LiteralPath (Join-Path $refsMotores "manifesto.json")) { return }

@@ -46,6 +46,7 @@ def _preparar_operadores(
     ativos: Sequence[str] | None,
     campo: str,
 ) -> list[_OperatorState]:
+    """Filtra nomes ativos e cria contadores novos, conservando a ordem do catálogo."""
     if ativos is not None:
         nomes = set(ativos)
         validos = {op.nome_operador for op in definicoes}
@@ -70,6 +71,7 @@ def preparar_busca(
     criterio_parada: str = 'iteracoes',
     inicio_temporal: float | None = None,
 ) -> BuscaPreparada:
+    """Valida a inicial e monta os índices, seletores, orçamento e cronograma de uma busca."""
     aulas, avaliador = contexto.aulas, contexto.avaliador
     vincular_professores_fixos(sol, aulas)
     aula_por_id = {aula.id_aula: aula for aula in aulas}

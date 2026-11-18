@@ -13,6 +13,7 @@ from timetable.experiments.registros import ler_registro, listar_registros  # no
 
 
 def main() -> None:
+    """Localiza e apresenta registros canônicos usando seus identificadores lógicos."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("registro", type=Path)
     parser.add_argument("--listar", action="store_true",

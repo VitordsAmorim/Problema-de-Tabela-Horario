@@ -1,3 +1,4 @@
+"""Transforma detalhes das penalidades soft em linhas para consulta tabular."""
 from __future__ import annotations
 
 import json
@@ -18,6 +19,7 @@ SOFT_DETALHES_COLUNAS = [
 
 
 def _serializar_valor(valor: Any) -> Any:
+    """Mantém valores escalares e converte estruturas em JSON para caberem na célula."""
     if valor is None or isinstance(valor, (str, int, float, bool)):
         return valor
     return json.dumps(valor, ensure_ascii=False, sort_keys=True, default=str)
@@ -36,6 +38,7 @@ def _criar_linha(
     penalidade: Any = None,
     observacao: str | None = None,
 ) -> Dict[str, Any]:
+    """Padroniza uma ocorrência soft com método, momento, entidades e penalidade."""
     return {
         "metodo": metodo,
         "momento": momento,
@@ -53,6 +56,7 @@ def _criar_linha(
 def _linhas_estabilidade_sala(
     metodo: str, momento: str, detalhe: Dict[str, Any]
 ) -> List[Dict[str, Any]]:
+    """Exporta salas distintas e penalidade por disciplina, incluindo o total."""
     por_curso = detalhe.get("por_curso") or {}
     penalidade_total = sum(float(info.get("penalidade", 0.0)) for info in por_curso.values())
     linhas = [
@@ -85,6 +89,7 @@ def _linhas_estabilidade_sala(
 def _linhas_estabilidade_horario(
     metodo: str, momento: str, detalhe: Dict[str, Any]
 ) -> List[Dict[str, Any]]:
+    """Exporta períodos, horário modal e penalidade por disciplina."""
     linhas = [
         _criar_linha(
             metodo=metodo,
@@ -120,6 +125,7 @@ def _linhas_estabilidade_horario(
 def _linhas_janelas_professor(
     metodo: str, momento: str, detalhe: Dict[str, Any]
 ) -> List[Dict[str, Any]]:
+    """Exporta períodos e lacunas por professor e dia, incluindo a penalidade total."""
     total = 0.0
     linhas = []
 
@@ -163,6 +169,7 @@ def _linhas_janelas_professor(
 def _linhas_compactacao_curriculo(
     metodo: str, momento: str, detalhe: Dict[str, Any]
 ) -> List[Dict[str, Any]]:
+    """Exporta períodos e aulas isoladas por currículo e dia."""
     total = 0.0
     linhas = []
 
@@ -199,6 +206,7 @@ def _linhas_compactacao_curriculo(
 def _linhas_optativas_turno(
     metodo: str, momento: str, detalhe: Dict[str, Any]
 ) -> List[Dict[str, Any]]:
+    """Exporta ocorrências de optativas fora do turno preferido e seu total."""
     violacoes = detalhe.get("violacoes") or []
     total = sum(float(item.get("penalidade", 0.0)) for item in violacoes)
     linhas = [
@@ -240,6 +248,7 @@ def serializar_soft_detalhes_resultado(
     momento: str,
     resultado: Any,
 ) -> List[Dict[str, Any]]:
+    """Reúne os componentes atendidos por este exportador para um momento da solução."""
     detalhes = getattr(resultado, "soft_detalhes", {}) or {}
 
     return [
@@ -257,6 +266,7 @@ def serializar_soft_detalhes_comparacao(
     res_antes: Any,
     res_depois: Any,
 ) -> List[Dict[str, Any]]:
+    """Reúne linhas dos estados anterior e posterior, identificadas pelo momento."""
     return [
         *serializar_soft_detalhes_resultado(
             metodo=metodo,

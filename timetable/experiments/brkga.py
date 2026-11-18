@@ -17,6 +17,7 @@ RAIZ = Path(__file__).resolve().parents[2]
 
 
 def assinatura_execucao() -> str:
+    """Identifica as fontes Python usadas pelo executor e pelo BRKGA."""
     arquivos = sorted(p for p in (RAIZ / 'timetable').rglob('*.py')
                        if '__pycache__' not in p.parts)
     return sha256_bytes(b''.join(p.relative_to(RAIZ).as_posix().encode() + p.read_bytes()
@@ -24,6 +25,7 @@ def assinatura_execucao() -> str:
 
 
 def conferir_referencia(ref: dict | None) -> Path | None:
+    """Confere contenção e hash da referência de fixações, quando declarada."""
     if ref is None:
         return None
     from .catalogo import caminho_output
@@ -40,6 +42,7 @@ def conferir_referencia(ref: dict | None) -> Path | None:
 def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
               seed_referencia: int | None = None, rcl_tamanho: int = 3, perfil_pesos=None,
               chave_compartilhada: bool = False):
+    """Monta o decodificador próprio do problema e identifica entradas, pesos e fixações."""
     if problema == 'itc2007_cbctt':
         if chave_compartilhada:
             raise ValueError('A chave compartilhada pertence ao piloto UFES')
@@ -84,6 +87,7 @@ def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
 
 
 def estado_final(problema: str, dec, resultado) -> EstadoRegistrado:
+    """Serializa somente uma incumbente factível usando a avaliação própria do problema."""
     if not resultado.factivel:
         raise ValueError('A grade final BRKGA deve ser factível')
     if problema == 'itc2007_cbctt':
@@ -103,6 +107,7 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
               medir_desempenho: bool = False,
               chave_compartilhada: bool = False,
               motor: str = 'python') -> RegistroBRKGA:
+    """Executa o motor escolhido e registra orçamento, sementes, ambiente e melhor factível."""
     inicio = time.perf_counter()
     motor_nativo = None
     busca = buscar

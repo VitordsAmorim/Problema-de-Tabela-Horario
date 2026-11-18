@@ -1,3 +1,4 @@
+"""Converte grades em linhas e JSON, preservando a identificação das aulas faltantes."""
 from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
@@ -25,6 +26,7 @@ def _obter_alocacao(sol: Any, id_aula: str) -> Any | None:
 def _serializar_linha_aula(
     aula: Any, alocacao: Any | None, origem: Optional[str]
 ) -> Dict[str, Any]:
+    """Representa uma aula e sua alocação, mantendo campos vazios quando não alocada."""
     periodo = getattr(alocacao, "periodo", None)
     recurso = getattr(alocacao, "recurso", None)
 

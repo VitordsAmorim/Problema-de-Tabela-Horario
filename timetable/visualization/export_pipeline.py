@@ -1,3 +1,4 @@
+"""Exporta grades e análises UFES para abas de uma planilha de consulta."""
 from __future__ import annotations
 
 from pathlib import Path

@@ -18,6 +18,7 @@ from .revisoes import codigo_em_execucao, raiz_dados, relancar
 
 
 def carregar(path: Path, problema: str):
+    """Valida a configuração BRKGA e separa os parâmetros do motor do tamanho da RCL."""
     config = tomllib.loads(path.read_text(encoding='utf-8'))
     if (config.get('problema') != problema or config.get('metodo') != 'brkga'
             or set(config) != {'problema', 'metodo', 'parametros', 'decodificador'}):
@@ -33,6 +34,7 @@ def carregar(path: Path, problema: str):
 
 
 def main(problema: str, argv: list[str]) -> None:
+    """Executa BRKGA com população própria, referência de fixações e saídas solicitadas."""
     problema = 'ufes' if problema == 'ufes' else 'itc2007_cbctt'
     pasta_problema = 'ufes' if problema == 'ufes' else 'itc'
     raiz = Path(__file__).resolve().parents[2]

@@ -14,10 +14,12 @@ DESTINO = RAIZ / ".tmp" / "brkga_api"
 
 
 def sha256(path: Path) -> str:
+    """Identifica os bytes do arquivo para detectar fontes ou binários alterados."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def fontes() -> dict[str, str]:
+    """Confere a API original e reúne os hashes das fontes usadas para construir a ponte."""
     origem = json.loads((NATIVO / "origem.json").read_bytes())
     for nome, esperado in origem["arquivos"].items():
         if sha256(NATIVO / "upstream" / nome) != esperado:
@@ -59,6 +61,7 @@ def adaptar(nome: str, texto: str) -> str:
 
 
 def compilar() -> dict:
+    """Gera a biblioteca nativa e seu manifesto de compilação fora das execuções de busca."""
     hashes = fontes()
     compilador = shutil.which("g++")
     if compilador is None:
@@ -91,6 +94,7 @@ def compilar() -> dict:
 
 
 def conferir_binario() -> tuple[Path, dict]:
+    """Devolve biblioteca e manifesto somente se seus hashes ainda corresponderem às fontes."""
     path = DESTINO / "compilacao.json"
     if not path.exists():
         raise RuntimeError("Execute python -m timetable.solver.brkga.compilar_api primeiro")

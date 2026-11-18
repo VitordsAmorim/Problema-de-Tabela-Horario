@@ -310,6 +310,7 @@ def preparar_campanha(args, config, instancias, sementes, iters, tempo):
 
 
 def main(argv=None):
+    """Prepara ou executa o estudo fatorial de destruição e reparo com protocolo congelado."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--modo", choices=["triagem", "definitiva", "verificacao"], default="triagem")
     p.add_argument("--config", type=Path, default=RAIZ / "config" / "ufes" / "experimento.toml")

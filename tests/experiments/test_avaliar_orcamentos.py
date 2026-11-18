@@ -1,3 +1,4 @@
+"""Verifica pareamento de orçamentos, resumo factível e preservação das evidências."""
 import copy
 import csv
 import json

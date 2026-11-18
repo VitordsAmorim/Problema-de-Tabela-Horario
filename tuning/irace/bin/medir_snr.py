@@ -320,6 +320,7 @@ def resumir(linhas: List[Dict[str, Any]]) -> None:
 
 
 def main(argv: List[str]) -> int:
+    """Mede a dispersão entre configurações e sementes sem selecionar resultados finais."""
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--worker", nargs=4, metavar=("CONFIG", "SEED", "INSTANCIA", "ITERS"),
                     help="uso interno: roda UMA avaliacao e imprime JSON")

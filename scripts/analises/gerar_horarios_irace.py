@@ -18,6 +18,7 @@ from timetable.visualization.horarios_irace import exportar_horarios_irace  # no
 
 
 def main() -> int:
+    """Exporta grades dos mínimos observados em uma campanha irace concluída."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("campanha", type=Path)
     parser.add_argument("--saida", type=Path, required=True)

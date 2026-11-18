@@ -62,6 +62,7 @@ _SECAO = re.compile(r'^\[\w+\]')
 
 
 def ler_parametros(caminho: Path) -> List[Dict[str, Any]]:
+    """Interpreta tipos, domínios e condições do arquivo de parâmetros irace."""
     params: List[Dict[str, Any]] = []
     for n_linha, linha in enumerate(caminho.read_text(encoding="utf-8").splitlines(), 1):
         s = linha.strip()
@@ -84,11 +85,13 @@ def ler_parametros(caminho: Path) -> List[Dict[str, Any]]:
 
 
 def _valores_categoricos(dominio: str) -> List[str]:
+    """Extrai as categorias textuais declaradas no domínio."""
     interno = dominio.strip().lstrip("(").rstrip(")")
     return [v.strip().strip('"') for v in interno.split(",")]
 
 
 def _faixa(dominio: str) -> tuple[float, float]:
+    """Converte os dois limites textuais de um domínio numérico."""
     interno = dominio.strip().lstrip("(").rstrip(")")
     lo, hi = interno.split(",")
     return float(lo), float(hi)
@@ -150,6 +153,7 @@ def sortear_config(params: List[Dict[str, Any]], rng: random.Random) -> Dict[str
 
 
 def validar_default(caminho: Path, params: List[Dict[str, Any]]) -> List[str]:
+    """Confere ordem, valores e condições da configuração de referência contra o domínio."""
     problemas: List[str] = []
     linhas = [
         linha for linha in caminho.read_text(encoding="utf-8").splitlines()
@@ -201,6 +205,7 @@ def validar_default(caminho: Path, params: List[Dict[str, Any]]) -> List[str]:
 
 
 def montar_argv(config: Dict[str, str], params: List[Dict[str, Any]]) -> List[str]:
+    """Traduz os valores da configuração para os switches esperados pelo target."""
     por_nome = {p["nome"]: p for p in params}
     argv: List[str] = []
     for nome, valor in config.items():
@@ -234,6 +239,7 @@ def escolher_runner(modo: str, tempo_max_s: float, iters: int) -> tuple:
     py = base / "target_runner.py"
 
     def _via_python() -> tuple:
+        """Monta a chamada direta do target usando o Python e o orçamento selecionados."""
         import os
 
         return (
@@ -271,6 +277,7 @@ def escolher_runner(modo: str, tempo_max_s: float, iters: int) -> tuple:
 
 
 def main() -> int:
+    """Valida o cenário e testa chamadas do target sem depender de uma instalação do irace."""
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--cenario", default="smoke_toy")
     ap.add_argument("-n", "--n-configs", type=int, default=3)
@@ -302,6 +309,7 @@ def main() -> int:
     txt = scenario.read_text(encoding="utf-8")
 
     def _campo(chave: str) -> Optional[Path]:
+        """Resolve um caminho declarado no cenário relativamente à raiz do repositório."""
         m = re.search(rf'^{chave}\s*=\s*"([^"]+)"', txt, re.M)
         return _RAIZ / m.group(1) if m else None
 

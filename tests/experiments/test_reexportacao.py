@@ -1,3 +1,4 @@
+"""Verifica exportações derivadas sem alterar registros ou suas referências históricas."""
 import json
 
 import pytest

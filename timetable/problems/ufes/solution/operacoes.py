@@ -1,3 +1,4 @@
+"""Aplica alocações e remoções UFES mantendo os índices da solução consistentes."""
 from __future__ import annotations
 
 from timetable.problems.ufes.models.aula import Aula

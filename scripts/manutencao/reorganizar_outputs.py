@@ -13,6 +13,7 @@ from timetable.experiments.layout import executar, planejar  # noqa: E402
 
 
 def main() -> None:
+    """Planeja ou aplica a reorganização dos resultados com verificação de integridade."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--aplicar", action="store_true")
     args = parser.parse_args()

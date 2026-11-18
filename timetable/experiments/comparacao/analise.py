@@ -9,6 +9,7 @@ from .estatistica import comparar_blocos, intervalo_media, postos
 
 
 def estatisticas(valores: list[float]) -> dict:
+    """Resume qualidade e dispersão sem tratar ausência de observações como valor zero."""
     if not valores:
         return {
             "n": 0,
@@ -31,6 +32,7 @@ def estatisticas(valores: list[float]) -> dict:
 
 
 def resumir(pasta: Path) -> dict:
+    """Analisa a matriz completa por instância e configuração e exporta métricas e eventos."""
     m, linhas = resultados(pasta)
     p = m["plano"]
     cfgs = [c["id"] for c in p["configuracoes"]]
@@ -138,6 +140,7 @@ def resumir(pasta: Path) -> dict:
 
 
 def eventos(registro: dict) -> list[tuple[float, float, int]]:
+    """Extrai melhorias factíveis com tempos deslocados para o orçamento total contabilizado."""
     deslocamento = registro["contabilidade"]["deslocamento_curva_s"]
     if registro["tipo"] == "execucao_brkga":
         evs = registro["brkga"]["eventos_melhoria"]
@@ -150,6 +153,7 @@ def eventos(registro: dict) -> list[tuple[float, float, int]]:
 
 
 def curva(registros: list[dict], limite: float) -> list[dict]:
+    """Calcula a FO ao longo do tempo, separando média condicional e cobertura factível total."""
     series = [eventos(r) for r in registros]
     saida = []
     tempos = {limite * i / 100 for i in range(101)}
@@ -175,6 +179,7 @@ def curva(registros: list[dict], limite: float) -> list[dict]:
 
 
 def salvar_csv(path: Path, linhas: list[dict]) -> None:
+    """Exporta uma tabela não vazia em UTF-8 com BOM para consulta no Excel."""
     if not linhas:
         return
     with path.open("w", encoding="utf-8-sig", newline="") as f:
@@ -184,6 +189,7 @@ def salvar_csv(path: Path, linhas: list[dict]) -> None:
 
 
 def grafico_svg(path: Path, series: dict[str, list[dict]], titulo: str) -> None:
+    """Desenha a média temporal somente onde todas as execuções têm incumbente factível."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -216,6 +222,7 @@ def grafico_svg(path: Path, series: dict[str, list[dict]], titulo: str) -> None:
 
 
 def comparar(pastas: list[Path], destino: Path) -> dict:
+    """Confere comparabilidade entre campanhas completas antes de gerar tabelas e curvas."""
     from .execucao_pareada import conferir_comparabilidade
 
     coletados = [resultados(p) for p in pastas]
@@ -321,6 +328,7 @@ def comparar(pastas: list[Path], destino: Path) -> dict:
 
 
 def confrontar_referencias(grupos: list[dict], referencias: list[dict]) -> list[dict]:
+    """Calcula gaps contra referências UD2 documentadas sem presumir tempos comparáveis."""
     saida = []
     for ref in referencias:
         campos = {

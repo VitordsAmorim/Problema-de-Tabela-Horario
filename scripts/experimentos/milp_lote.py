@@ -255,6 +255,7 @@ def escrever_comparacao(path: Path, linhas: list[dict], falhas: list[dict],
 
 
 def main() -> None:
+    """Executa solvers MILP sequencialmente e organiza os registros e exportações solicitados."""
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--solvers', nargs='+', choices=SOLVERS, default=list(SOLVERS))

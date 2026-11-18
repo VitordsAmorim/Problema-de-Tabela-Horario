@@ -14,6 +14,7 @@ FORMATOS = {'milp_colecao_v1': CAMPOS,
 
 
 def salvar(path, payload, perfil):
+    """Persiste o envelope MILP em transação, recusando duplicatas e grades finais parciais."""
     if (payload.get('versao') != 1 or payload.get('tipo') != 'execucao_milp'
             or perfil not in {'compacto', 'diagnostico'}):
         raise ValueError('Envelope/perfil MILP inválido')
@@ -32,6 +33,7 @@ def salvar(path, payload, perfil):
             raise FileExistsError(path)
 
         def objeto(valor, tabela='objetos'):
+            """Reutiliza um objeto por hash somente após conferir igualdade de conteúdo."""
             sha = sha256_bytes(serializar_json(valor))
             try:
                 existente = ler_item_transacao(db, tabela, sha)
@@ -54,6 +56,7 @@ def salvar(path, payload, perfil):
 
 
 def ler(path, r, *, detalhar=False):
+    """Expande o registro compacto, normaliza o formato legado e confere suas entradas."""
     base = path.parent.parent
     meta = r.pop('_armazenamento')
     campos = FORMATOS.get(meta['formato'])

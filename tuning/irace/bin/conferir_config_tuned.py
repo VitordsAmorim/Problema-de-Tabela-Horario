@@ -90,6 +90,7 @@ def instancias_de(caminho: Path) -> List[str]:
 
 
 def main(argv: List[str]) -> int:
+    """Confere a configuração aplicada contra os domínios e o horizonte de avaliação."""
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--toml", required=True, help="TOML gerado pelo aplicar_config.py")
     ap.add_argument("--log", required=True, help="irace.stdout.log da campanha")

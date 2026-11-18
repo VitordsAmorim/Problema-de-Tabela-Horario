@@ -105,12 +105,14 @@ from timetable.problems.ufes.models.problema import (  # noqa: F401
 
 
 def _remover_comentario(linha: str) -> str:
+    """Retira comentários iniciados por # ou // e espaços externos de uma linha da entrada."""
     linha = linha.split("#", 1)[0]
     linha = linha.split("//", 1)[0]
     return linha.strip()
 
 
 def _parse_header_kv(linha: str) -> Tuple[str, str]:
+    """Separa chave e valor do cabeçalho, exigindo o delimitador de dois-pontos."""
     if ":" not in linha:
         raise ValueError(f"Header inválido (esperado 'Chave: Valor'): {linha!r}")
     k, v = linha.split(":", 1)
@@ -118,6 +120,7 @@ def _parse_header_kv(linha: str) -> Tuple[str, str]:
 
 
 def _int_obrigatorio(header: Dict[str, str], chave: str) -> int:
+    """Lê um inteiro obrigatório e distingue campo ausente de valor malformado."""
     if chave not in header:
         raise KeyError(f"Header sem a chave obrigatória: {chave}")
     try:
@@ -127,6 +130,7 @@ def _int_obrigatorio(header: Dict[str, str], chave: str) -> int:
 
 
 def _int_header(header: Dict[str, str], chave: str, padrao: int) -> int:
+    """Usa o padrão apenas se a chave estiver ausente; um valor inválido continua sendo erro."""
     if chave not in header:
         return padrao
     try:
@@ -182,6 +186,7 @@ def load_ctt(path: str | Path, debug: bool = False) -> Problema:
     secao: Optional[str] = None
 
     def _set_secao(s: str) -> None:
+        """Atualiza a seção corrente após validar seu nome entre as seções UFES reconhecidas."""
         nonlocal secao
         secao = s.strip().rstrip(":").upper()
         if secao not in {"CURSOS", "SALAS", "LABS", "TURNOS", "CURRICULA",

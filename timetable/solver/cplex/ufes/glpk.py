@@ -16,6 +16,7 @@ PARAMETROS_SEM_EQUIVALENTE = ('seed', 'gap_absoluto', 'memoria_arvore_mb')
 
 
 def dependencia_glpk() -> Any:
+    """Importa o backend opcional somente quando solicitado e explica sua instalação se faltar."""
     try:
         import swiglpk
     except ImportError as exc:
@@ -25,6 +26,7 @@ def dependencia_glpk() -> Any:
 
 
 def ambiente() -> dict:
+    """Identifica versões e máquina usadas pelo adaptador GLPK."""
     dependencia()
     g = dependencia_glpk()
     return {'python': platform.python_version(), 'docplex': version('docplex'),
@@ -34,6 +36,7 @@ def ambiente() -> dict:
 
 
 def validar_parametros(parametros: ParametrosCPLEX, inicio_mip=None) -> None:
+    """Impõe uma thread e rejeita início MIP ou gap absoluto sem suporte neste adaptador."""
     parametros.validar()
     if parametros.threads != 1:
         raise ValueError('GLPK admite somente uma thread neste backend')
@@ -46,11 +49,13 @@ def validar_parametros(parametros: ParametrosCPLEX, inicio_mip=None) -> None:
 
 @dataclass
 class ModeloGLPK:
+    """Associa o problema nativo GLPK à representação linear da formulação original."""
     problema: Any
     linear: dict
 
 
 def converter(modelo: Any, g: Any) -> ModeloGLPK:
+    """Transfere variáveis, restrições e objetivo DOcplex para GLPK sem reformular o modelo."""
     linear = dados_lineares(modelo)
     p = g.glp_create_prob()
     try:
@@ -92,6 +97,7 @@ def converter(modelo: Any, g: Any) -> ModeloGLPK:
 
 
 def solucao_docplex(modelo: Any, conv: ModeloGLPK, g: Any) -> Any:
+    """Reconstrói a incumbente GLPK no formato DOcplex após conferir a integralidade."""
     valores = [float(g.glp_mip_col_val(conv.problema, j + 1))
                for j in range(len(conv.linear['variaveis']))]
     for j, tipo in enumerate(conv.linear['tipos']):
@@ -106,6 +112,7 @@ def solucao_docplex(modelo: Any, conv: ModeloGLPK, g: Any) -> Any:
 
 def resolver_convertido(modelo: Any, conv: ModeloGLPK, g: Any,
                         parametros: ParametrosCPLEX) -> dict:
+    """Resolve relaxação e MIP dentro do orçamento e distingue solução encontrada de certificado."""
     inicio = time.perf_counter()
     lp = g.glp_smcp()
     g.glp_init_smcp(lp)
@@ -177,6 +184,7 @@ def resolver(modelo: Any, *, tempo_max_s: float = 60.0) -> tuple[Any, str]:
 def buscar(contexto, *, referencia=None, inicio_mip=None,
            parametros: ParametrosCPLEX | None = None, montar_apenas: bool = False,
            diagnostico: Path | None = None) -> dict:
+    """Executa o modelo UFES no GLPK e submete a incumbente ao avaliador canônico."""
     params = parametros or ParametrosCPLEX()
     validar_parametros(params, inicio_mip)
     env, g = ambiente(), dependencia_glpk()

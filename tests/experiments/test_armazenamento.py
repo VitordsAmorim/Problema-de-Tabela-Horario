@@ -1,3 +1,4 @@
+"""Verifica substituição segura dos slots, preservação de falhas e proteção das campanhas."""
 import json
 from pathlib import Path
 

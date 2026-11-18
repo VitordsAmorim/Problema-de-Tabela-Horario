@@ -1,3 +1,4 @@
+"""Coleta métricas dos operadores para exportação, sem decidir movimentos da busca."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -51,6 +52,7 @@ METADATA_COLUNAS = [
 
 @dataclass(frozen=True)
 class OperatorDefinition:
+    """Identifica um operador e sua variante para os relatórios."""
     nome_operador: str
     variante: str
     descricao_curta: str
@@ -58,6 +60,7 @@ class OperatorDefinition:
 
 @dataclass
 class _OperatorAggregate:
+    """Acumula tentativas, aceitações, melhorias e tempos por operador."""
     nome_operador: str
     variante: str
     descricao_curta: str
@@ -74,6 +77,7 @@ class _OperatorAggregate:
     observacoes: List[str] = field(default_factory=list)
 
     def adicionar_observacao(self, observacao: Optional[str]) -> None:
+        """Acrescenta uma observação não vazia sem repetir textos anteriores."""
         if not observacao:
             return
         if observacao not in self.observacoes:
@@ -84,6 +88,7 @@ class _OperatorAggregate:
         objetivo_antes: Optional[float],
         objetivo_depois: Optional[float],
     ) -> None:
+        """Soma pares de FO disponíveis para calcular médias comparáveis."""
         if objetivo_antes is None or objetivo_depois is None:
             return
 
@@ -138,6 +143,7 @@ DEFAULT_OPERATOR_DEFINITIONS: Sequence[OperatorDefinition] = (
 
 
 def formatar_slot(periodo: Any) -> Optional[str]:
+    """Representa dia e horário para exportação, preservando a ausência do período."""
     if periodo is None:
         return None
     dia = getattr(periodo, "dia", None)
@@ -148,6 +154,7 @@ def formatar_slot(periodo: Any) -> Optional[str]:
 
 
 def formatar_recurso(recurso: Any) -> Optional[str]:
+    """Obtém um rótulo textual do recurso, preferindo seu código cadastrado."""
     if recurso is None:
         return None
     codigo = getattr(recurso, "codigo", None)
@@ -155,6 +162,7 @@ def formatar_recurso(recurso: Any) -> Optional[str]:
 
 
 def formatar_alocacao(alocacao: Any) -> Tuple[Optional[str], Optional[str]]:
+    """Extrai os rótulos de período e recurso, aceitando uma alocação ausente."""
     if alocacao is None:
         return None, None
     return formatar_slot(getattr(alocacao, "periodo", None)), formatar_recurso(
@@ -168,6 +176,7 @@ class OperatorMetricsCollector:
     """
 
     def __init__(self, definitions: Optional[Sequence[OperatorDefinition]] = None) -> None:
+        """Inicializa acumuladores vazios e cadastra as definições fornecidas."""
         self._definitions: Dict[Tuple[str, str], OperatorDefinition] = {}
         self._aggregates: Dict[Tuple[str, str], _OperatorAggregate] = {}
         self._movimentos_detalhe: List[Dict[str, Any]] = []
@@ -185,6 +194,7 @@ class OperatorMetricsCollector:
         variante: str,
         descricao_curta: str,
     ) -> None:
+        """Cadastra a descrição do operador sem reiniciar suas métricas acumuladas."""
         chave = (nome_operador, variante)
         self._definitions[chave] = OperatorDefinition(
             nome_operador=nome_operador,
@@ -206,6 +216,7 @@ class OperatorMetricsCollector:
         variante: str,
         descricao_curta: str,
     ) -> _OperatorAggregate:
+        """Garante o cadastro e devolve o acumulador da combinação operador e variante."""
         self.registrar_operador(nome_operador, variante, descricao_curta)
         return self._aggregates[(nome_operador, variante)]
 
@@ -221,6 +232,7 @@ class OperatorMetricsCollector:
         objetivo_depois: Optional[float] = None,
         observacoes: Optional[str] = None,
     ) -> None:
+        """Conta a tentativa e o tempo; acumula FO somente quando o movimento é viável."""
         agregado = self._obter_agregado(nome_operador, variante, descricao_curta)
         agregado.tentados += 1
         agregado.tempo_total_s += float(duracao_s)
@@ -242,6 +254,7 @@ class OperatorMetricsCollector:
         acumular_objetivos: bool = False,
         observacoes: Optional[str] = None,
     ) -> None:
+        """Conta aceitações e melhorias, com acumulação opcional dos objetivos."""
         agregado = self._obter_agregado(nome_operador, variante, descricao_curta)
         agregado.aceitos += 1
         agregado.tempo_total_s += float(duracao_s)
@@ -278,6 +291,7 @@ class OperatorMetricsCollector:
         motivo: Optional[str] = None,
         duracao_ms: Optional[float] = None,
     ) -> None:
+        """Guarda uma linha de diagnóstico com alocações, delta de FO e duração em ms."""
         self.registrar_operador(nome_operador, variante, descricao_curta)
         delta_objetivo = None
         if objetivo_antes is not None and objetivo_depois is not None:
@@ -306,6 +320,7 @@ class OperatorMetricsCollector:
         )
 
     def linhas_operadores_resumo(self) -> List[Dict[str, Any]]:
+        """Calcula médias de FO e tempo e devolve os totais organizados por operador."""
         linhas: List[Dict[str, Any]] = []
 
         for chave in sorted(self._aggregates):
@@ -351,12 +366,14 @@ class OperatorMetricsCollector:
         return linhas
 
     def linhas_movimentos_detalhe(self) -> List[Dict[str, Any]]:
+        """Projeta os movimentos nas colunas previstas para a exportação."""
         return [
             {coluna: linha.get(coluna) for coluna in MOVIMENTOS_DETALHE_COLUNAS}
             for linha in self._movimentos_detalhe
         ]
 
     def linhas_metadata_operadores(self) -> List[Dict[str, Any]]:
+        """Produz linhas com as descrições dos operadores cadastrados."""
         linhas: List[Dict[str, Any]] = []
         for chave in sorted(self._definitions):
             definition = self._definitions[chave]

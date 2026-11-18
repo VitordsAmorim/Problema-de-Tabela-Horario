@@ -10,6 +10,7 @@ from .campanha import conferir, gravar, ler, resultado_tarefa, worker
 
 
 def conferir_comparabilidade(manifestos: list[dict]) -> None:
+    """Exige os mesmos dados, sementes, orçamento, ambiente e revisão entre métodos."""
     if len(manifestos) < 2:
         raise ValueError("Comparação exige pelo menos dois métodos")
     base = manifestos[0]
@@ -41,6 +42,7 @@ def conferir_comparabilidade(manifestos: list[dict]) -> None:
 
 
 def ordem_pareada(manifestos: list[dict]) -> list[tuple[int, dict]]:
+    """Alterna a posição dos métodos em cada bloco de instância e semente."""
     conferir_comparabilidade(manifestos)
     p = manifestos[0]["plano"]
     saida = []
@@ -58,6 +60,7 @@ def ordem_pareada(manifestos: list[dict]) -> list[tuple[int, dict]]:
 
 
 def executar_comparacao(pastas: list[Path]) -> None:
+    """Executa o pareamento sequencial declarado e preserva sua ordem para retomadas."""
     if len({p.resolve() for p in pastas}) != len(pastas):
         raise ValueError("Pasta repetida")
     manifestos = [conferir(p) for p in pastas]

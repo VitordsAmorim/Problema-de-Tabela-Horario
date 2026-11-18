@@ -31,10 +31,12 @@ DATA_LOG = re.compile(r"^# (\d{4}-\d\d-\d\d \d\d:\d\d:\d\d [+-]\d\d): (.*)")
 
 
 def sha(path: Path) -> str:
+    """Calcula a identidade dos bytes de uma fonte científica ou arquivo derivado."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def ler_csv(path: Path) -> list[dict]:
+    """Carrega uma tabela CSV aceitando o BOM usado na exportação para Excel."""
     with path.open(encoding="utf-8-sig", newline="") as arquivo:
         return list(csv.DictReader(arquivo))
 
@@ -93,6 +95,7 @@ def ler_lotes(texto: str, inicio: datetime) -> tuple[list[dict], dict[int, dict]
 
 
 def extrair_rodada(pasta: Path, rscript: Path, ranking: dict) -> dict:
+    """Confere a rodada e reconstrói seu progresso observado a partir do Rdata e dos registros."""
     meta = ler_metadado(pasta / "resultado_irace.json")
     execucao = ler_metadado(pasta / "execucao.json")
     numero = int(pasta.name.removeprefix("rodada_"))
@@ -112,6 +115,7 @@ def extrair_rodada(pasta: Path, rscript: Path, ranking: dict) -> dict:
         ambiente = ler_csv(temp / "meta.csv")[0]
     registros = listar_avaliacoes(pasta)
     def chave(r: dict) -> tuple[int, int, int]:
+        """Identifica uma avaliação pelo trio configuração, instância e semente ALNS."""
         return int(r["config_id"]), int(r["instance_id"]), int(r["seed_alns"])
 
     por_chave = {chave(r): r for r in registros}
@@ -202,6 +206,7 @@ def extrair_rodada(pasta: Path, rscript: Path, ranking: dict) -> dict:
 
 
 def analisar(rscript: Path) -> dict:
+    """Relaciona o histórico das rodadas à reavaliação completa das configurações."""
     plano = ler_plano(SELECAO)
     linhas = ler_linhas(SELECAO, plano)
     resumo = resumir_linhas(linhas, list(plano["configuracoes"]), plano["instancias"],
@@ -217,6 +222,7 @@ def analisar(rscript: Path) -> dict:
 
 
 def main() -> None:
+    """Exporta a análise retrospectiva com hashes das fontes, sem simular corridas menores."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rscript", type=Path, required=True)
     args = parser.parse_args()

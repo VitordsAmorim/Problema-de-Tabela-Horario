@@ -22,6 +22,7 @@ CONSTRUTIVOS = ("guloso_restricao_mrv_lcv", "aleatorio", "fo_gulosa_cpp", "fo_el
 
 
 def caminho_inicial(raiz, instancia, diretorio=None):
+    """Resolve o destino da melhor inicial na coleção escolhida para a instância."""
     from timetable.experiments.catalogo import caminho_output
 
     return caminho_output(
@@ -43,6 +44,7 @@ def preparar_construtivos(
     progresso=None,
     exclusivo=False,
 ):
+    """Executa os construtivos e preserva a melhor grade com avaliação e procedência."""
     if not 0 < elite <= 1:
         raise ValueError("elite deve estar em (0,1]")
     if not construtivos or any(n not in CONSTRUTIVOS for n in construtivos):

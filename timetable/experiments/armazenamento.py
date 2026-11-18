@@ -23,6 +23,7 @@ from timetable.experiments.catalogo import (
 
 
 def nome_seguro(nome: str) -> str:
+    """Recusa identificadores que poderiam escapar da hierarquia de resultados."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", nome):
         raise ValueError("Use um nome com letras, números, ponto, hífen ou sublinhado.")
     return nome
@@ -31,6 +32,7 @@ def nome_seguro(nome: str) -> str:
 def executar_diagnostico(raiz: Path, categoria: str, acao: Callable[[Path], int]) -> int:
     """Adapta executores com código de saída ao ciclo atômico dos slots de teste."""
     class FalhaDiagnostico(RuntimeError):
+        """Sinaliza falha do comando para preservar o slot de diagnóstico correspondente."""
         pass
 
     codigo = 0
@@ -57,6 +59,7 @@ def _operacao_windows(operacao: Callable[[], object]) -> None:
 
 
 def _mover(origem: Path, destino: Path) -> None:
+    """Move um slot, repetindo a operação em bloqueios transitórios do Windows."""
     _operacao_windows(lambda: origem.rename(destino))
 
 
@@ -73,6 +76,7 @@ def _sem_links(pasta: Path) -> None:
 
 def _remover_gerado(base: Path, pasta: Path) -> None:
     # Exclusão autorizada somente para os slots gerenciados dos testes rápidos.
+    """Remove somente slots substituíveis validados, sem atravessar links."""
     if pasta.parent != base or pasta.name not in {"em_execucao", "anterior", "falha"}:
         raise ValueError("Recusa de limpeza fora dos slots de teste.")
     if pasta.exists():

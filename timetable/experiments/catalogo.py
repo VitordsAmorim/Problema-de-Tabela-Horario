@@ -34,10 +34,12 @@ FINALIDADES_CAMPANHA = {
     "sensibilidade", "sintonia",
 }
 def _agora() -> str:
+    """Produz uma marca de tempo UTC para os estados do catálogo."""
     return datetime.now(timezone.utc).isoformat()
 
 
 def _mover(origem: Path, destino: Path) -> None:
+    """Renomeia a pasta tolerando bloqueios transitórios de arquivos no Windows."""
     for tentativa in range(11):
         try:
             origem.rename(destino)
@@ -49,17 +51,20 @@ def _mover(origem: Path, destino: Path) -> None:
 
 
 def _nome(nome: str) -> str:
+    """Valida um identificador simples, sem separadores de caminho."""
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", nome):
         raise ValueError(f"Identificador inválido: {nome!r}")
     return nome
 
 
 def validar_grupo(problema: str, algoritmo: str) -> None:
+    """Recusa combinações de problema e algoritmo ausentes do catálogo."""
     if algoritmo not in ALGORITMOS.get(problema, set()):
         raise ValueError(f"Grupo de resultados não previsto: {problema}/{algoritmo}")
 
 
 def pasta_problema(problema: str) -> str:
+    """Converte o identificador científico do problema para o nome usado no disco."""
     if problema not in ALGORITMOS:
         raise ValueError(f"Problema não previsto: {problema}")
     return "itc" if problema == "itc2007_cbctt" else problema
@@ -73,12 +78,14 @@ def caminho_grupo(raiz: Path, problema: str, algoritmo: str) -> Path:
 
 
 def pasta_finalidade(finalidade: str) -> str:
+    """Valida a finalidade e resolve seu nome na hierarquia de resultados."""
     if finalidade not in FINALIDADES_CAMPANHA:
         raise ValueError(f"Finalidade de campanha não prevista: {finalidade}")
     return "pilotos" if finalidade == "piloto" else finalidade
 
 
 def _ler(path: Path) -> dict:
+    """Lê metadados JSON do catálogo usando UTF-8."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -111,6 +118,7 @@ def _gravar(path: Path, dados: Any) -> None:
 
 
 def _sem_links(path: Path, raiz: Path) -> None:
+    """Confere contenção na raiz e recusa links ou junctions na árvore inspecionada."""
     raiz = raiz.resolve()
     absoluto = path.absolute()
     if not absoluto.is_relative_to(raiz) or not absoluto.resolve().is_relative_to(raiz):
@@ -181,6 +189,7 @@ def resolver_campanha(
     raiz: Path, nome: str, *, problema: str = "ufes", algoritmo: str = "alns",
     finalidade: str = "avaliacao_final",
 ) -> Path:
+    """Localiza uma campanha entre layouts conhecidos e recusa nomes duplicados."""
     validar_grupo(problema, algoritmo)
     nome = _nome(nome)
     raiz = Path(raiz).resolve()
@@ -235,6 +244,7 @@ def registrar_campanha(
 
 
 def iniciar_campanha(raiz: Path, nome: str, **protocolo: Any) -> Path:
+    """Cria uma campanha nova e registra sua matriz de tarefas sem sobrescrever outra."""
     problema = protocolo.get("problema", "ufes")
     algoritmo = protocolo.get("algoritmo", "alns")
     pasta = resolver_campanha(raiz, nome, problema=problema, algoritmo=algoritmo,
@@ -251,6 +261,7 @@ def registrar_tarefa(
     factivel: bool | None = None, fo: float | None = None, motivo: str | None = None,
     **metricas: Any,
 ) -> dict:
+    """Atualiza o estado de uma tarefa prevista, distinguindo validade de factibilidade."""
     pasta = Path(pasta)
     catalogo = _ler(pasta / "catalogo.json")
     if tarefa_id not in {t["id"] for t in catalogo["tarefas"]}:
@@ -270,6 +281,7 @@ def registrar_tarefa(
 
 
 def resumo_campanha(pasta: Path) -> dict:
+    """Confronta tarefas previstas e válidas e resume a melhor FO factível por grupo."""
     catalogo = _ler(Path(pasta) / "catalogo.json")
     estado = _ler(Path(pasta) / "estado.json")
     resultados = estado.get("tarefas", {})
@@ -293,6 +305,7 @@ def resumo_campanha(pasta: Path) -> dict:
 
 
 def _mudar_area(raiz: Path, pasta: Path) -> Path:
+    """Move uma campanha da hierarquia conhecida ao destino canônico sem sobrescrita."""
     raiz = Path(raiz).resolve()
     pasta = Path(pasta).absolute()
     dados = _ler(pasta / "catalogo.json")
@@ -324,6 +337,7 @@ def _mudar_area(raiz: Path, pasta: Path) -> Path:
 def encerrar_campanha(
     raiz: Path, pasta: Path, *, motivo: str | None = None, mover: bool = True,
 ) -> Path:
+    """Registra completude ou pendências e, quando solicitado, organiza o destino."""
     resumo = resumo_campanha(pasta)
     estado = _ler(Path(pasta) / "estado.json")
     if any(t.get("estado") == "em_execucao" for t in estado.get("tarefas", {}).values()):
@@ -342,6 +356,7 @@ def encerrar_campanha(
 
 
 def reabrir_campanha(raiz: Path, pasta: Path) -> Path:
+    """Reativa somente campanhas incompletas sem tarefas ainda em execução."""
     estado_atual = _ler(Path(pasta) / "estado.json")
     if any(t.get("estado") == "em_execucao" for t in estado_atual.get("tarefas", {}).values()):
         raise ValueError("Campanha possui tarefa em execução; não pode ser movida.")
@@ -357,6 +372,7 @@ def reabrir_campanha(raiz: Path, pasta: Path) -> Path:
 
 
 def inventario(pasta: Path, *, raiz: Path | None = None) -> dict[str, dict]:
+    """Registra tamanho e hash de cada arquivo após validar a árvore de origem."""
     pasta = Path(pasta).absolute()
     _sem_links(pasta, Path(raiz).resolve() if raiz else pasta.parent.resolve())
     if not pasta.is_dir():
@@ -400,6 +416,7 @@ def _travar_catalogo(saidas: Path):
 
 
 def gerar_indice(raiz: Path = RAIZ_PROJETO) -> Path:
+    """Atualiza o índice de campanhas sob bloqueio exclusivo do catálogo."""
     raiz = Path(raiz).resolve()
     saidas = raiz / "outputs"
     saidas.mkdir(parents=True, exist_ok=True)
@@ -408,6 +425,7 @@ def gerar_indice(raiz: Path = RAIZ_PROJETO) -> Path:
 
 
 def _gerar_indice(raiz: Path) -> Path:
+    """Publica um CSV com estado, completude, melhor FO e localização das campanhas."""
     saidas = raiz / "outputs"
     linhas = []
     arquivos = set()

@@ -16,6 +16,7 @@ NOME_METRICA = "Períodos vagos entre aulas do professor"
 
 
 def periodos_vagos_professor(sol: Solucao, aula_por_id: dict[str, Aula], dias: int) -> SoftResult:
+    """Conta cada período vazio entre aulas do professor no dia, inclusive entre turnos."""
     ocupados = defaultdict(lambda: defaultdict(set))
     for al in sol.alocacoes.values():
         if al is not None and al.professor:

@@ -26,6 +26,7 @@ from .protocolo import ambiente, conferir_fontes, identidade, tarefas, validar_p
 
 
 def codigo_atual() -> dict:
+    """Identifica a revisão realmente importada, mesmo quando os dados ficam em outra raiz."""
     fontes = (
         Path(__file__).resolve().parents[3]
         if os.environ.get("TIMETABLE_CODIGO_JSON")
@@ -35,14 +36,17 @@ def codigo_atual() -> dict:
 
 
 def gravar(path: Path, valor: object) -> None:
+    """Publica JSON canônico de modo atômico para evitar arquivos parcialmente escritos."""
     escrever_atomico(path, serializar_json(valor))
 
 
 def ler(path: Path) -> dict:
+    """Carrega o JSON de controle da campanha a partir de seus bytes."""
     return json.loads(path.read_bytes())
 
 
 def preparar(plano: dict, pasta: Path, *, preservado: bool = True) -> dict:
+    """Valida o plano e congela manifesto, fontes, ambiente e matriz de tarefas."""
     raiz = raiz_dados()
     fontes = validar_plano(plano, raiz, preservado=preservado)
     for cfg in plano["configuracoes"]:
@@ -95,6 +99,7 @@ def preparar(plano: dict, pasta: Path, *, preservado: bool = True) -> dict:
 
 
 def conferir(pasta: Path) -> dict:
+    """Exige o mesmo manifesto, entradas, ambiente e revisão antes de executar ou retomar."""
     m = ler(pasta / "manifesto.json")
     if identidade({k: v for k, v in m.items() if k != "sha256"}) != m["sha256"]:
         raise ValueError("Manifesto adulterado")
@@ -116,6 +121,7 @@ def conferir(pasta: Path) -> dict:
 
 
 def resultado_tarefa(pasta: Path, tarefa: dict, manifesto_sha: str) -> dict | None:
+    """Recupera a única tentativa concluída válida, verificando sua ligação ao manifesto."""
     base = pasta / "tentativas" / tarefa["id"]
     completos = []
     for prova in sorted(base.glob("*/conclusao.json")):
@@ -142,6 +148,7 @@ def resultado_tarefa(pasta: Path, tarefa: dict, manifesto_sha: str) -> dict | No
 
 
 def worker(pasta: Path, tarefa_id: str) -> None:
+    """Executa uma tarefa pendente sob trava e publica o comprovante após conferir o registro."""
     from .adaptadores import executar
 
     m = conferir(pasta)
@@ -174,6 +181,7 @@ def worker(pasta: Path, tarefa_id: str) -> None:
 
 
 def executar_plano(pasta: Path) -> dict:
+    """Coordena somente tarefas pendentes e preserva os logs e resultados das tentativas."""
     m = conferir(pasta)
     if m["plano"]["etapa"] == "sintonia":
         raise ValueError("Sintonia usa o comando irace; executar é para matrizes de sementes")
@@ -184,6 +192,7 @@ def executar_plano(pasta: Path) -> dict:
         cancelar = Event()
 
         def iniciar(t: dict) -> tuple[dict, int]:
+            """Lança um processo na revisão declarada e propaga cancelamento e código de saída."""
             if cancelar.is_set():
                 return t, 130
             log = pasta / "logs" / (t["id"] + ".log")
@@ -274,6 +283,7 @@ def executar_plano(pasta: Path) -> dict:
 
 def resultados(pasta: Path) -> tuple[dict, list[dict]]:
     # Resumir é leitura; não exige voltar à máquina nem à revisão de execução.
+    """Exige matriz completa e íntegra para analisar resultados, sem exigir a máquina original."""
     m = ler(pasta / "manifesto.json")
     if identidade({k: v for k, v in m.items() if k != "sha256"}) != m["sha256"]:
         raise ValueError("Manifesto adulterado")

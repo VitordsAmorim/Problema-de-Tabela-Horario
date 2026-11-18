@@ -32,6 +32,7 @@ def resolver_inicial(path: Path) -> Path:
 
 
 def identidade_inicial(path: Path) -> dict:
+    """Extrai hashes e semente da inicial efetiva, inclusive quando referenciada."""
     dados = resolver_inicial(path).read_bytes()
     registro = json.loads(dados)
     return {
@@ -45,6 +46,7 @@ def identidade_inicial(path: Path) -> dict:
 
 
 def registrar_manifesto(diretorio: Path) -> dict:
+    """Congela as identidades do conjunto e recusa substituir um manifesto divergente."""
     from timetable.experiments.artefatos import escrever_json
 
     itens = {p.parent.name: identidade_inicial(p)
@@ -64,6 +66,7 @@ def registrar_manifesto(diretorio: Path) -> dict:
 def conferir_identidade(path: Path, dados: bytes, *, seed_esperada: int | None = None,
                        sha256_esperado: str | None = None,
                        manifesto_obrigatorio: bool = False) -> None:
+    """Confere semente, hash e manifesto exigidos sem corrigir arquivos divergentes."""
     registro = json.loads(dados)
     digest = hashlib.sha256(dados).hexdigest()
     if seed_esperada is not None and registro.get("seed_construcao") != seed_esperada:

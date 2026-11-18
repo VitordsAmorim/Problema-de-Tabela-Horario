@@ -41,6 +41,7 @@ def exportar(base: Path, destino: Path, *, estado: str = "atual") -> Path:
 
 
 def main() -> None:
+    """Exporta o slot solicitado para um pacote novo com conferência de integridade."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("destino", type=Path)
     p.add_argument("--problema", default="ufes")

@@ -11,6 +11,7 @@ from pathlib import Path
 
 
 def main() -> int:
+    """Executa uma tarefa de seleção importando o solver da revisão histórica indicada."""
     tarefa = json.load(sys.stdin)
     fontes = Path(tarefa["fontes"]).resolve()
     sys.path.insert(0, str(fontes))

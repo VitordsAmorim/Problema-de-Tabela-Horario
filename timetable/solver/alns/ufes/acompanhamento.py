@@ -21,6 +21,7 @@ def registrar_metricas(
     objetivo_antes: float,
     collector: OperatorMetricsCollector | None,
 ) -> None:
+    """Registra os efeitos e tempos dos operadores quando a instrumentação está habilitada."""
     if collector is None:
         return
     collector.registrar_tentativa(
@@ -53,6 +54,7 @@ def registrar_checkpoint(
     passo: AvaliacaoPasso,
     iteracao: int,
 ) -> None:
+    """Completa a trajetória da iteração antes de notificar o callback de progresso."""
     busca = execucao.busca
     estado, controle, acompanhamento = busca.estado, busca.controle, busca.acompanhamento
     nao_alocadas = busca.total_aulas - execucao.solucao.total_alocadas()
@@ -106,6 +108,7 @@ def registrar_checkpoint(
 
 
 def estatisticas_operadores(portfolio: PortfolioALNS) -> list[ALNSOperatorStat]:
+    """Combina contadores dos operadores com probabilidades e médias dos seletores."""
     stats_d = portfolio.seletor_destroy.snapshot_estatisticas()
     stats_r = portfolio.seletor_repair.snapshot_estatisticas()
     linhas = []
@@ -131,6 +134,7 @@ def estatisticas_operadores(portfolio: PortfolioALNS) -> list[ALNSOperatorStat]:
 
 
 def montar_resultado(execucao: ExecucaoALNS) -> ResultadoALNS:
+    """Restaura a melhor grade preservada, reavalia-a e reúne o resultado final da busca."""
     sol, busca = execucao.solucao, execucao.busca
     estado, controle, acompanhamento = busca.estado, busca.controle, busca.acompanhamento
     sol.alocacoes = estado.best_sol.alocacoes

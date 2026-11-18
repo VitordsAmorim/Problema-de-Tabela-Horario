@@ -14,6 +14,7 @@ PESOS = MappingProxyType({"room_capacity": 1, "minimum_working_days": 5,
 
 @dataclass(frozen=True)
 class Avaliacao:
+    """Separa violações duras, penalidades oficiais, custos e quantidade de aulas divergente."""
     violacoes_hard: dict[str, int]
     penalidades: dict[str, int]
     custos: dict[str, int]
@@ -22,14 +23,17 @@ class Avaliacao:
 
     @property
     def hard_ok(self) -> bool:
+        """Indica ausência de violações duras, incluindo aulas faltantes ou excedentes."""
         return not any(self.violacoes_hard.values())
 
     @property
     def objetivo(self) -> int:
+        """FO oficial UD2: soma das quatro penalidades com pesos 1, 5, 2 e 1."""
         return sum(self.custos.values())
 
 
 def avaliar(instancia: Instancia, solucao: Solucao) -> Avaliacao:
+    """Recalcula restrições e custos oficiais diretamente das alocações, sem índices auxiliares."""
     validar_estrutura(instancia, solucao)
     aulas = Counter(a.disciplina for a in solucao.alocacoes)
     dias = defaultdict(set)

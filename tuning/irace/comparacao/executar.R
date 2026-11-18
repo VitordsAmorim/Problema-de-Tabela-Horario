@@ -7,6 +7,7 @@ python <- normalizePath(args[3], winslash = "/", mustWork = TRUE)
 raiz <- normalizePath(args[4], winslash = "/", mustWork = TRUE)
 if (as.character(packageVersion("irace")) != "4.4.3") stop("Exige irace 4.4.3")
 setwd(rodada)
+# Traduz a configuracao para o Python e exige custo/tempo finitos no retorno.
 target <- function(experiment, scenario) {
   d <- scenario$targetRunnerData
   cfg <- experiment$configuration
@@ -44,6 +45,7 @@ scenario <- list(
   deterministic = FALSE, debugLevel = 1L
 )
 if (isTRUE(scenario$postselection)) stop("Racing não declarado")
+# O check valida a integracao e termina antes de iniciar o racing.
 if (modo_check) {
   set.seed(scenario$seed)
   if (!isTRUE(irace::checkIraceScenario(scenario))) stop("Verificação irace falhou")

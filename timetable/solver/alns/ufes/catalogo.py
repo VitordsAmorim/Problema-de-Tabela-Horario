@@ -19,6 +19,7 @@ REPAIR_VARIANTE = "repair"
 
 @dataclass
 class _OperatorState:
+    """Identifica um operador e acumula seu uso, aceitações e ganhos durante uma busca."""
     tipo_operador: str
     nome_operador: str
     descricao_curta: str
@@ -105,6 +106,7 @@ REPAIR_OPERATOR_STATES: Sequence[_OperatorState] = (
 
 
 def _clonar_operadores(definicoes: Sequence[_OperatorState]) -> List[_OperatorState]:
+    """Cria estados novos para impedir que contadores vazem entre execuções."""
     return [
         _OperatorState(
             tipo_operador=op.tipo_operador,
@@ -119,6 +121,7 @@ def _registrar_operadores_no_collector(
     operator_metrics: Optional[OperatorMetricsCollector],
     operadores: Sequence[_OperatorState],
 ) -> None:
+    """Apresenta ao coletor os nomes, tipos e descrições dos operadores ativos."""
     if operator_metrics is None:
         return
 

@@ -32,6 +32,7 @@ TIPOS_MILP = frozenset({'execucao_milp', 'execucao_cplex'})
 
 
 def carregar_grade(path, instancia, ctx, seed=None):
+    """Valida a inicial usada como referência de fixações e registra sua procedência."""
     if path is None:
         return None, None
     sol, registro = carregar_inicial(path, instancia, ctx, seed_esperada=seed,
@@ -45,6 +46,7 @@ def carregar_grade(path, instancia, ctx, seed=None):
 
 
 def carregar_inicio(path, instancia, ctx):
+    """Carrega e revalida o início MIP, distinguindo iniciais de registros dos métodos."""
     if path is None:
         return None, None
     from .catalogo import caminho_output
@@ -81,6 +83,7 @@ def carregar_inicio(path, instancia, ctx):
 
 
 def conferir_inicio(ref):
+    """Confere a integridade da referência ou do registro usado como início MIP."""
     if ref is None or ref.get('tipo') != 'registro':
         return conferir_referencia(ref)
     from .registros import ler_registro
@@ -98,6 +101,7 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
               montar_apenas: bool = False, diagnostico: Path | None = None,
               protocolo: dict | None = None, perfil: str = 'compacto',
               solver: str = 'cplex') -> RegistroMILP:
+    """Monta ou resolve o MILP no solver escolhido e persiste incumbente e certificados."""
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
     if solver not in SOLVERS:
@@ -158,11 +162,13 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
 
 
 def conferir_entradas(r: dict):
+    """Confere as referências de fixações e de início MIP associadas ao resultado."""
     conferir_referencia(r['entrada']['referencia_fixas'])
     conferir_inicio(r['entrada'].get('inicio_mip'))
 
 
 def detalhar(r: dict):
+    """Revalida entradas e reconstrói os detalhes de avaliação da grade MILP."""
     conferir_entradas(r)
     reavaliar_grade(r)
 
@@ -179,6 +185,7 @@ def normalizar_legado(r: dict) -> dict:
 
 
 def grupo(r):
+    """Agrupa execuções com o mesmo modelo e protocolo, desconsiderando a semente do solver."""
     identidade = deepcopy({k: r[k] for k in (
         'tipo', 'solver', 'instancia_sha256', 'entrada', 'parametros_solver', 'configuracao',
         'protocolo')})
@@ -219,6 +226,7 @@ def metricas_milp(r: dict) -> dict:
 
 
 def linha_csv(r):
+    """Resume factibilidade, certificados, tempo e componentes da FO de uma execução MILP."""
     av = r['depois']['avaliacao'] if r['depois'] else {}
     return {'instancia': Path(r['instancia']).stem, 'run_id': r['run_id'], 'algoritmo': 'milp',
             'grupo_comparavel': grupo(r), 'seed_solver': r['seed_solver'],

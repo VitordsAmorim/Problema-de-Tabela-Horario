@@ -23,6 +23,7 @@ from timetable.experiments.legado.migracao_nominal import (  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Coordena a migração nominal e a reconstrução do índice de resultados históricos."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--executar", action="store_true",
                         help="Move as árvores e verifica hashes; padrão somente planeja.")

@@ -13,6 +13,112 @@ O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e 
 separados, controle uniforme e referências externas de qualidade. Os fluxos BRKGA e MILP
 deste guia pertencem ao projeto da dissertação.
 
+## Estado e próximos passos
+
+**Decidimos o que o irace vai explorar; os valores escolhidos pela sintonia ainda
+dependem dos resultados.** Este roteiro orienta o acompanhamento; comandos,
+domínios e evidências continuam nas seções específicas deste guia. O histórico
+de decisões fica no [CHANGELOG](../CHANGELOG.md).
+
+### Renovação das iniciais após documentar o modelo
+
+A revisão de comentários dos arquivos protegidos está autorizada pelo autor. Como a
+assinatura usa bytes das fontes, docstrings também tornam as iniciais preservadas
+incompatíveis com este checkout. A equivalência da lógica não substitui essa guarda.
+Os resultados antigos continuam válidos como evidência da revisão em que foram obtidos.
+
+Antes de abrir uma campanha com as fontes documentadas:
+
+1. Concluir a revisão, conferir a equivalência sintática e executar os testes pertinentes.
+   Resolver também as exceções de lint vinculadas ao modelo congelado: o teste de qualidade
+   recusa mantê-las sob outra assinatura. A guarda da migração também exige a revisão histórica.
+   Para validar o fluxo novo, preparar uma inicial Toy de diagnóstico compatível e adaptar
+   explicitamente sua preparação nos testes, mantendo os valores científicos esperados,
+   grades, trajetórias e sequência do RNG. Não atualizar os controles nem aceitar a assinatura
+   antiga artificialmente para ocultar essas pendências.
+2. Revisar e registrar a nova revisão Git. Campanhas em andamento permanecem no checkout
+   original; não fazer pull nem retomar seus resultados com estas fontes.
+3. Preparar explicitamente outro conjunto de iniciais nas quatro instâncias de treino,
+   usando `fo_gulosa_cpp` e as sementes selecionadas: ALG_20232=1035, ALG_20241=1086,
+   VIX_20232=1010 e VIX_20241=1035. Não repetir o estudo de seleção nem usar as reservadas.
+4. Conferir a grade, factibilidade, faltantes, FO e cada componente contra o conjunto
+   anterior; as FOs de referência são 1505, 195, 355 e 155, respectivamente. Qualquer
+   divergência deve ser investigada antes da promoção, preservando ambas as evidências.
+5. Criar o novo manifesto pelo fluxo canônico, em destino novo, e preparar configurações
+   de campanhas novas com seus caminhos e hashes. Não sobrescrever as iniciais antigas,
+   não editar seus manifestos e não ampliar a lista de compatibilidade.
+6. Para o BRKGA API, recompilar a ponte quando suas fontes ou o compilador registrado
+   mudarem e conferir a identidade do binário. Calibrar tempos na máquina de destino;
+   manter Brisingr e VIX separadas, inclusive na reavaliação.
+
+A identidade ITC também inclui bytes do modelo e do construtivo. Para usar as fontes
+documentadas em nova campanha ITC, preparar objetos e manifesto novos com o mesmo
+protocolo de partições, sementes e parâmetros, conferindo a avaliação oficial e a grade.
+Não reconstruir uma inicial implicitamente ao ler um registro antigo nem usar as instâncias
+reservadas para recalibrar o método.
+
+Este procedimento é preparação pendente, não autorização para iniciar campanhas ou
+reescrever evidências. A documentação, por si só, não escolhe novos parâmetros ou sementes
+de busca; esses campos pertencem ao protocolo de cada campanha nova.
+
+### Onde estamos
+
+- **ALNS:** primeira campanha de aproximadamente 24 horas encaminhada à VIX,
+  com início informado pelo autor. São 11 parâmetros conjuntos e lineares,
+  até 360 avaliações de racing e reavaliação das elites e da referência em
+  três sementes nas quatro instâncias de treino. O andamento e os resultados
+  efetivos ainda precisam ser conferidos nos arquivos da VIX.
+- **BRKGA:** preparação da integração com o irace, usando API C++, decodificador
+  Python, duas chaves por aula e 180 segundos totais por avaliação. As cinco
+  dimensões são população, fração elite, fração de mutantes, probabilidade de
+  herança elite e tamanho da RCL. A faixa de população depende do piloto local.
+  A sintonia ainda não tem resultado consolidado.
+- **Textos:** artigo objetivo, restrito ao ALNS UFES/ITC; dissertação com protocolo
+  detalhado e comparação ALNS/BRKGA. Tabelas preparadas não antecipam resultados.
+  Traço significa pendência, nunca FO zero ou prova de inviabilidade.
+
+### Sequência de trabalho
+
+1. **Concluir o ALNS e conferir os resultados.** Verificar revisão efetiva,
+   ambiente, hashes das entradas e iniciais, calibração, completude das avaliações,
+   factibilidade, FO, tempo e reavaliação de todas as elites e da referência.
+   Entrega: resumo auditado, ranking e configuração selecionada, ou empate declarado.
+2. **Concluir e testar a integração BRKGA/irace.** Confirmar o uso efetivo da API,
+   duas chaves, binário compilado identificado por hash, parâmetros, sementes e
+   orçamento incluindo população inicial. Entrega: revisão validada, plano e
+   comando reproduzível, sem interferir na campanha ALNS em andamento.
+3. **Fechar o orçamento completo do BRKGA.** A proposta de 400 avaliações já consome
+   20 horas nominais. Reservar no mesmo teto o piloto, check, reavaliação das elites
+   e margem; congelar previamente número de rodadas e sementes de seleção.
+   Entrega: plano de aproximadamente 24 horas sustentado pela medição local.
+4. **Executar o BRKGA na VIX após terminar o ALNS.** Usar a máquina dedicada,
+   entradas, pesos e fixações compatíveis e 180 segundos totais por avaliação.
+   Entrega: coleção completa da sintonia, elites e reavaliações, com suas evidências.
+5. **Analisar as duas sintonias preliminares e planejar as versões ampliadas.**
+   Comparar cobertura factível, qualidade, dispersão, custo, estabilidade e posições
+   das candidatas nas faixas. Definir nova pergunta e orçamento antes de ampliar.
+   Congelar configurações antes da avaliação final e auditar a exposição das seis
+   instâncias reservadas. Entrega: plano ampliado ou decisão fundamentada de
+   congelamento; depois, comparação independente e ablação.
+
+### O que guardar e preencher
+
+Para o ALNS, preservar a pasta inteira
+`outputs/ufes/alns/irace/alns_ufes_11_vix_24h/`, incluindo `fluxo.json`, preparação,
+manifestos, checkpoints R, logs, avaliações, seleção e resumo. Para o BRKGA,
+usar o caminho declarado no plano que vier a ser congelado. Não transportar
+somente ponteiros de registros sem a coleção correspondente.
+
+As tabelas receberão configuração selecionada, chamadas efetivas, sementes,
+execuções factíveis/completas/planejadas, falhas técnicas, FO melhor/média/desvio,
+tempo e componentes da incumbente no prazo. As quatro instâncias de treino
+produzem resultados descritivos; não são teste independente. As seis reservadas
+entram apenas depois da seleção e da auditoria de exposição anterior.
+
+O próximo marco imediato é **receber e auditar os arquivos da VIX**. Durante uma
+campanha, manter a revisão e as dependências originais; atualizações dos textos
+não exigem atualizar o checkout que está executando o estudo.
+
 ## Roteiro para novas rodadas ALNS
 
 Executar os blocos abaixo em ordem. UFES e ITC usam o mesmo executor temporal, com

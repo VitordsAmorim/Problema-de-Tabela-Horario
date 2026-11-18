@@ -15,10 +15,14 @@ from .motor import Decodificacao, DecodificacaoInterrompida, conferir_cromossomo
 
 
 class DecodificadorUFES:
+    """Transforma chaves em grades UFES sem sorteios, preservando as fixações da referência."""
     versao = 'ufes_prioridades_mrv_rcl_v1'
 
     def __init__(self, contexto, *, referencia: Solucao | None = None,
                  rcl_tamanho: int = 3, chave_compartilhada: bool = False):
+        """Prepara candidatos estáticos e índices dos genes; a referência fornece apenas
+        fixações.
+        """
         if type(rcl_tamanho) is not int or rcl_tamanho < 1:
             raise ValueError('rcl_tamanho deve ser inteiro positivo')
         self.ctx = contexto
@@ -48,11 +52,15 @@ class DecodificadorUFES:
 
     @staticmethod
     def _chave(candidato) -> tuple:
+        """Ordena candidatos por período, recurso e professor para desempates reproduzíveis."""
         p, r, prof = candidato
         return p.dia, p.horario, r.codigo, prof
 
     def decodificar(self, cromossomo: tuple[float, ...], *,
                     interromper=lambda: False) -> Decodificacao:
+        """Prioriza aulas por fixação e MRV e usa o gene de escolha para selecionar uma opção da
+        RCL.
+        """
         conferir_cromossomo(cromossomo, self.tamanho)
         n, ctx = len(self.aulas), self.ctx
         sol = Solucao(professores_fixos=dict(self.professores_fixos))
@@ -92,6 +100,9 @@ class DecodificadorUFES:
         return Decodificacao(sol, av, av.objetivo, faltantes, violacoes, av.hard_ok, identidade)
 
     def validar(self, resultado: Decodificacao) -> None:
+        """Reavalia a grade e rejeita divergências de métricas, restrições ou professores
+        fixados.
+        """
         av = self.ctx.avaliador.avaliar(resultado.solucao)
         if (av != resultado.avaliacao or av.objetivo != resultado.objetivo
                 or resultado.faltantes != len(self.aulas) - len(resultado.solucao.alocacoes)

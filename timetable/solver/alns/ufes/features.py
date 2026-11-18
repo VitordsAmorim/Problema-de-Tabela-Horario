@@ -68,6 +68,9 @@ class DestroyLimitDecrescente:
     _expoente: float = field(init=False, default=0.0)
 
     def __post_init__(self) -> None:
+        """Ajusta limites mínimos e deriva o expoente usado para reduzir a remoção ao longo da
+        busca.
+        """
         n0 = max(1, int(self.n_max_inicial))
         d = max(2, int(self.delta))
         m = max(2, int(self.iters_esperadas))
@@ -121,9 +124,11 @@ class PenalidadeInviabAdaptativa:
     p_atual: float = field(init=False)
 
     def __post_init__(self) -> None:
+        """Inicializa a penalidade corrente com piso de uma unidade."""
         self.p_atual = max(1.0, self.p_inicial)
 
     def valor(self) -> float:
+        """Fornece a penalidade adaptada ou a inicial quando a adaptação está desligada."""
         return self.p_atual if self.ativo else self.p_inicial
 
     def registrar_aceite(self, *, eh_inviavel: bool) -> None:
@@ -160,6 +165,7 @@ class TempoOperadorTracker:
     tempo_medio_por_op: Dict[str, float] = field(default_factory=dict)
 
     def registrar(self, nome_op: str, duracao_s: float) -> None:
+        """Acumula duração em segundos e chamadas do operador no segmento corrente."""
         self.tempo_total_por_op[nome_op] = self.tempo_total_por_op.get(nome_op, 0.0) + duracao_s
         self.chamadas_por_op[nome_op] = self.chamadas_por_op.get(nome_op, 0) + 1
 
@@ -186,6 +192,7 @@ class TempoOperadorTracker:
         self.chamadas_por_op.clear()
 
     def tempo_referencia(self, nome_referencia: str) -> Optional[float]:
+        """Devolve a média válida da referência, ou None se ainda não há medida utilizável."""
         t = self.tempo_medio_por_op.get(nome_referencia)
         return t if (t is not None and t > 1e-9) else None
 
@@ -235,12 +242,14 @@ class Reheater:
     n_reheats_total: int = field(default=0, init=False)
 
     def registrar_iteracao(self, *, melhorou_global: bool) -> None:
+        """Zera a estagnação após melhoria global ou avança seu contador."""
         if melhorou_global:
             self.iters_sem_melhora_global = 0
         else:
             self.iters_sem_melhora_global += 1
 
     def deve_reheat(self) -> bool:
+        """Indica se o mecanismo está ativo e o limite de estagnação foi atingido."""
         return self.ativo and self.iters_sem_melhora_global >= self.reheat_iters
 
     def reheat(self, *, objetivo_incumbente: float) -> float:

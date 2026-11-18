@@ -49,6 +49,7 @@ def conferir_fontes(hashes: dict[str, str], assinatura: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Avalia orçamentos ITC com sementes explícitas e iniciais previamente salvas."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--instancias", nargs="+", type=Path,
                         default=[RAIZ / f"data/instances/itc2007/cb_ctt/comp{i:02}.ctt"

@@ -17,6 +17,7 @@ from typing import Any, Dict
 
 @dataclass(frozen=True)
 class SoftResult:
+    """Transporta a penalidade bruta e sua decomposição antes da aplicação do peso."""
     nome: str
     penalidade: float
     breakdown: Dict[str, Any]  # detalhado (por curso/currículo/professor etc.)

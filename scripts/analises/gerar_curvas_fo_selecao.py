@@ -116,6 +116,7 @@ def painel(ax, instancia: str, grupos, medias, detalhe: bool):
 
 
 def main():
+    """Deriva curvas temporais da seleção preservada sem executar ALNS."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raiz", type=Path, default=Path(__file__).resolve().parents[2])
     args = parser.parse_args()

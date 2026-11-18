@@ -20,6 +20,7 @@ VERSAO_FORMATO = 1
 
 
 def sha256_arquivo(path):
+    """Calcula o hash dos bytes, resolvendo referências de iniciais quando necessário."""
     from timetable.experiments.iniciais import resolver_inicial
     path = Path(path)
     if not path.is_file() and path.name == "melhor.json":
@@ -62,11 +63,13 @@ def assinatura_modelo_compativel(assinatura: str | None) -> bool:
 
 
 def estado_solucao(sol, ctx) -> EstadoRegistrado:
+    """Serializa a grade junto à avaliação canônica calculada neste momento."""
     aval = ctx.avaliador.avaliar(sol)
     return {"solucao": serializar_solucao(sol, aulas=ctx.aulas), "avaliacao": asdict(aval)}
 
 
 def escrever_json(path, payload, *, exclusivo=False, compacto=False):
+    """Grava JSON sem valores não finitos; exclusivo impede sobrescrever o destino."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     texto = json.dumps(payload, ensure_ascii=False, indent=None if compacto else 2,
@@ -130,6 +133,7 @@ def restaurar_solucao(payload, ctx):
 
 def carregar_inicial(path, caminho_instancia, ctx, *, seed_esperada=None, sha256_esperado=None,
                      manifesto_obrigatorio=False):
+    """Carrega e revalida uma inicial com instância, modelo, pesos e identidade compatíveis."""
     from timetable.experiments.catalogo import caminho_output
 
     path = caminho_output(path)
@@ -240,6 +244,7 @@ def ocorrencias_soft(avaliacao):
 
 
 def comparar_estados(antes, depois):
+    """Resume mudanças na grade e nas parcelas da FO entre dois estados registrados."""
     a, d = antes["avaliacao"], depois["avaliacao"]
     custos = {
         nome: {
@@ -260,6 +265,7 @@ def comparar_estados(antes, depois):
     ]
 
     def indexar(estado):
+        """Indexa ocorrências por conteúdo para identificar as removidas e acrescentadas."""
         return {
             json.dumps(x, sort_keys=True, ensure_ascii=False): x
             for x in ocorrencias_soft(estado["avaliacao"])

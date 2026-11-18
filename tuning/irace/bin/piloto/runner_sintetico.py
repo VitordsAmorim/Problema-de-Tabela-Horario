@@ -47,6 +47,7 @@ def _normalizar(nome: str, valor: float) -> float:
 
 
 def main(argv: list[str]) -> int:
+    """Devolve custo sintético reproduzível para estudar o racing sem executar ALNS."""
     if len(argv) < 4:
         print("uso: runner_sintetico.py <config_id> <instance_id> <seed> <instancia> [...]",
               file=sys.stderr)

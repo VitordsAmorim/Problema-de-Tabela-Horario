@@ -1,3 +1,4 @@
+"""Troca completa de duas aulas UFES com validação e restauração em caso de falha."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from timetable.problems.ufes.solution.solucao import Solucao
 
 @dataclass(frozen=True)
 class SwapResult:
+    """Informa se a troca ocorreu e, em caso negativo, o motivo da recusa."""
     ok: bool
     motivo: Optional[str] = None
 

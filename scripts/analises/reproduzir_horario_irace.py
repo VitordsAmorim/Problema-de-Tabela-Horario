@@ -15,6 +15,7 @@ from pathlib import Path
 
 
 def main() -> None:
+    """Reproduz a grade usando exclusivamente as fontes congeladas da campanha escolhida."""
     tarefa = json.loads(sys.stdin.read())
     campanha = Path(tarefa["campanha"])
     fontes = Path(tarefa.get("fontes", campanha / "fontes"))

@@ -21,6 +21,7 @@ from timetable.solver.base import SOLVERS  # noqa: E402
 
 
 def main() -> int:
+    """Mede custos internos do ALNS para diagnóstico, sem produzir comparação competitiva."""
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--instancia", default="data/instances/ufes/ALG_20232.txt")
     ap.add_argument("--iters", type=int, default=30)

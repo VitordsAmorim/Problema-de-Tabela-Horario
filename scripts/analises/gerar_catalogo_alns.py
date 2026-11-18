@@ -55,6 +55,7 @@ def gerar_catalogo(saida: Path) -> None:
 
 
 def main() -> None:
+    """Exporta o catálogo de operadores e pesos a partir das definições canônicas."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--saida", type=Path, required=True, help="Destino .xlsx sob demanda.")
     args = parser.parse_args()

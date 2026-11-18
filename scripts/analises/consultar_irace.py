@@ -14,6 +14,7 @@ from timetable.experiments.irace_resultados import listar_avaliacoes  # noqa: E4
 
 
 def main() -> None:
+    """Consulta metadados ou avaliações de uma tentativa, incluindo coleções SQLite."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("pasta", type=Path)
     p.add_argument("--metadado", choices=["rodada", "execucao", "resultado_irace"],

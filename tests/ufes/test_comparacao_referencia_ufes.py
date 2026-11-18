@@ -1,3 +1,4 @@
+"""Confere factibilidade e rastreabilidade da projeção da grade institucional UFES."""
 from pathlib import Path
 
 import pytest

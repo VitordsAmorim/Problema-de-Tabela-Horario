@@ -62,6 +62,7 @@ def validar_operadores(r: dict) -> None:
 
 
 def resumir_grupo(linhas: list[dict], iters: int) -> dict:
+    """Agrega usos, aceitações e ganhos observados de um operador, sem atribuir efeito causal."""
     usos = sum(o["vezes_usado"] for o in linhas)
     aceitos = sum(o["aceitos"] for o in linhas)
     melhorias = sum(o["melhorias"] for o in linhas)
@@ -81,6 +82,7 @@ def resumir_grupo(linhas: list[dict], iters: int) -> dict:
 
 
 def resumir_execucoes(execus: list[dict], instancias: list[str], iters: int) -> dict:
+    """Separa configuração e instância e calcula médias com peso igual entre instâncias."""
     grupos = defaultdict(list)
     distribuicoes = []
     for r in execus:
@@ -117,6 +119,7 @@ def resumir_execucoes(execus: list[dict], instancias: list[str], iters: int) -> 
 
 
 def analisar(destino: Path) -> dict:
+    """Valida a seleção completa e extrai o diagnóstico dos operadores da referência e escolhida."""
     plano = ler_plano(destino)
     linhas = ler_linhas(destino, plano)
     if len(linhas) != len(tarefas(plano)) or not all(r["valido"] for r in linhas):
@@ -147,6 +150,7 @@ def analisar(destino: Path) -> dict:
 
 
 def main() -> None:
+    """Gera o relatório descritivo e registra sua procedência sem executar novas buscas."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--selecao", type=Path, default=SELECAO)
     args = parser.parse_args()

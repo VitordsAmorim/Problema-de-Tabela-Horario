@@ -27,14 +27,17 @@ from .revisoes import raiz_dados
 
 
 def grade(solucao: Solucao) -> SolucaoRegistrada:
+    """Serializa as alocações da grade ITC completa para o envelope comum."""
     return {'alocacoes': [asdict(a) for a in solucao.alocacoes], 'nao_alocadas': 0}
 
 
 def solucao_da_grade(valor: dict) -> Solucao:
+    """Reconstrói os objetos de alocação ITC presentes no registro."""
     return Solucao(tuple(Alocacao(**a) for a in valor['alocacoes']))
 
 
 def envelope_avaliacao(av) -> AvaliacaoRegistrada:
+    """Adapta contagens e custos oficiais ITC sem introduzir pesos ou regras UFES."""
     return {'objetivo': av.objetivo, 'hard_ok': av.hard_ok,
             'soft_custos': av.custos, 'soft_penalidades': av.penalidades,
             'violacoes_hard': av.violacoes_hard,
@@ -44,6 +47,7 @@ def envelope_avaliacao(av) -> AvaliacaoRegistrada:
 
 
 def ler_inicial(manifesto: Path, instancia: Path, seed: int) -> tuple[dict, dict]:
+    """Resolve a inicial do manifesto e confere modelo, instância e semente de construção."""
     manifesto = caminho_output(manifesto, raiz=raiz_dados())
     m = json.loads(manifesto.read_bytes())
     if m.get('problema') != 'itc2007_cbctt':
@@ -68,6 +72,7 @@ def ler_inicial(manifesto: Path, instancia: Path, seed: int) -> tuple[dict, dict
 
 
 def ler_inicial_referenciada(ref: dict) -> dict:
+    """Resolve um objeto ITC dentro do repositório e verifica sua identidade."""
     relativo = Path(ref['origem'])
     if relativo.is_absolute() or '..' in relativo.parts:
         raise ValueError('Referência ITC fora do repositório')
@@ -82,6 +87,7 @@ def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: in
              parametros: ParametrosALNS, codigo: dict, destino: Path,
              run_id: str, perfil: str = 'compacto', protocolo: dict | None = None,
              tempo_total_s: float | None = None) -> RegistroALNS:
+    """Executa ALNS ITC com inicial explícita e persiste trajetória, orçamento e procedência."""
     inicio = time.perf_counter()
     instancia = instancia.resolve()
     inst = ler_instancia(instancia)
@@ -146,6 +152,7 @@ def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: in
 
 
 def instancia_do_registro(registro: dict) -> Path:
+    """Localiza os bytes originais da entrada, inclusive no checkout histórico declarado."""
     original = Path(registro['instancia'])
     candidatos = [original, raiz_dados() / 'data/instances/itc2007/cb_ctt' / original.name]
     for p in candidatos:
@@ -162,6 +169,7 @@ def instancia_do_registro(registro: dict) -> Path:
 
 
 def detalhar(registro: dict) -> None:
+    """Reavalia antes e depois com modelo compatível, recusando diferenças nas parcelas salvas."""
     if registro['construcao']['modelo_sha256'] != identidade_modelo():
         raise ValueError('Modelo ITC incompatível para reavaliação')
     inst = ler_instancia(instancia_do_registro(registro))
@@ -174,6 +182,7 @@ def detalhar(registro: dict) -> None:
 
 
 def exportar_oficial(registro: dict, destino: Path) -> None:
+    """Valida a solução final factível e a escreve no formato oficial CB-CTT."""
     if registro.get('tipo') == 'execucao_brkga':
         from .brkga import exportar_oficial as exportar_brkga
         return exportar_brkga(registro, destino)

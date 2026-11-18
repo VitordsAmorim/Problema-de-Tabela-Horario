@@ -6,28 +6,33 @@ from .modelo import Disciplina, Instancia, Sala
 
 
 def ler_instancia(path: str | Path) -> Instancia:
+    """Lê a entrada oficial CB-CTT e rejeita estrutura ou referências inconsistentes."""
     linhas = iter(linha.strip() for linha in Path(path).read_text(encoding="utf-8-sig").splitlines()
                   if linha.strip())
 
     def proxima() -> str:
+        """Consome uma linha útil ou informa que a entrada terminou antes do esperado."""
         try:
             return next(linhas)
         except StopIteration as exc:
             raise ValueError("Instância incompleta") from exc
 
     def cabecalho(nome: str) -> str:
+        """Exige a chave de cabeçalho esperada e devolve seu valor sem espaços externos."""
         chave, separador, valor = proxima().partition(":")
         if not separador or chave != nome or not valor.strip():
             raise ValueError(f"Cabeçalho esperado: {nome}")
         return valor.strip()
 
     def numero(texto: str, minimo: int = 0) -> int:
+        """Converte um inteiro e verifica o limite inferior exigido pelo campo."""
         valor = int(texto)
         if valor < minimo:
             raise ValueError(f"Inteiro abaixo de {minimo}: {texto}")
         return valor
 
     def secao(nome: str) -> None:
+        """Confere o marcador da próxima seção para preservar a ordem do formato."""
         if proxima() != nome + ":":
             raise ValueError(f"Seção esperada: {nome}")
 

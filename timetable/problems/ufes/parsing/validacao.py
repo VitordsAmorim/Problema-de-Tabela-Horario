@@ -16,6 +16,7 @@ PENALIDADES = {
 
 
 def validar_instancia(p: Problema) -> None:
+    """Confere integridade, horizonte e referências da entrada sem completar dados ausentes."""
     if p.dias <= 0 or p.horarios_por_dia <= 0:
         raise ValueError("Dias e Horarios_por_dia devem ser positivos.")
     if not p.cursos:

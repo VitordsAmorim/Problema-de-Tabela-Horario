@@ -9,6 +9,7 @@ from .protocolo import identidade
 
 
 def controles(plano: dict, selecionada: dict, referencias: list[dict]) -> list[dict]:
+    """Reúne escolhida e referência, deduplicando quando seus parâmetros efetivos coincidem."""
     if len(referencias) != 1:
         raise ValueError("Controle exige exatamente uma referência congelada na seleção")
     escolhida = copy.deepcopy(selecionada)
@@ -24,6 +25,7 @@ def controles(plano: dict, selecionada: dict, referencias: list[dict]) -> list[d
 
 
 def conferir_configuracoes(plano: dict) -> None:
+    """Exige os papéis previstos e as sementes finais congeladas antes do racing."""
     from .planejamento import conferir_sementes_planejadas
 
     if plano["metodo"] != "alns" or not plano.get("decisoes_experimentais"):
@@ -58,6 +60,9 @@ def plano_controle(final: dict, nome: str) -> dict:
 
 
 def resumir_controle(plano: dict, linhas: list[dict]) -> dict:
+    """Compara escolhida e referência por instância, distinguindo ganhos e falhas de
+    factibilidade.
+    """
     from .analise import estatisticas
     from .estatistica import comparar_blocos
 
@@ -90,6 +95,7 @@ def resumir_controle(plano: dict, linhas: list[dict]) -> dict:
                              if completos else None)
 
     def inferir(nomes: list[str]) -> dict:
+        """Compara blocos apenas quando há instâncias e pares factíveis suficientes."""
         filtradas = {
             c: [v for n, v in zip(plano["instancias"], valores, strict=True) if n in nomes]
             for c, valores in medias.items()

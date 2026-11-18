@@ -18,6 +18,7 @@ def filtrar(registros: list[dict], substituicoes: dict[str, int]) -> list[dict]:
 
 
 def main() -> None:
+    """Supervisiona a coleta e repete pares afetados por suspensão sem editar suas fontes."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--checkout', required=True, type=Path)
     ap.add_argument('--campanha', required=True)

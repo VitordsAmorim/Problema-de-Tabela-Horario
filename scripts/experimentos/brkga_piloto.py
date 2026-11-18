@@ -28,6 +28,7 @@ from timetable.solver.brkga.motor import ParametrosBRKGA  # noqa: E402
 
 
 def main():
+    """Executa o piloto de integração dos métodos com limites próprios de esforço."""
     if platform.python_version() != '3.11.9' or os.environ.get('PYTHONHASHSEED') != '0':
         raise ValueError('Use Python 3.11.9 e PYTHONHASHSEED=0')
     ref = json.loads((RAIZ / 'tests/fixtures/regressao_toy_740/referencia.json').read_bytes())

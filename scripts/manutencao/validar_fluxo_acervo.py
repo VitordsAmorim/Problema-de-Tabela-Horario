@@ -18,6 +18,7 @@ from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa:
 
 
 def main() -> None:
+    """Compara a execução Toy com a referência congelada de 740 iterações."""
     if platform.python_version() != "3.11.9" or os.environ.get("PYTHONHASHSEED") != "0":
         raise ValueError("Controle congelado exige Python 3.11.9 e PYTHONHASHSEED=0")
     base = json.loads((ROOT / "tests/fixtures/regressao_toy_740/referencia.json").read_bytes())

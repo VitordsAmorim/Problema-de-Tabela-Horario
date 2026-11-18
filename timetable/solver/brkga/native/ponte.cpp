@@ -14,9 +14,11 @@ using Avaliar = int (*)(const double*, unsigned, unsigned, AvaliacaoC*);
 using Registrar = int (*)(unsigned, const AvaliacaoC*, unsigned);
 struct Interrompida {};
 
+// Delega a avaliacao ao Python, mantendo a evolucao populacional na API C++.
 struct DecodificadorPonte {
     Avaliar avaliar;
     const unsigned* geracao;
+    // Callback nao zero encerra a busca, inclusive quando o prazo se esgota.
     Fitness decode(const std::vector<double>& cromossomo) const {
         Fitness f;
         f.cromossomo = cromossomo;
@@ -28,6 +30,7 @@ struct DecodificadorPonte {
 };
 
 // Nenhuma exceção cruza a fronteira C. OpenMP deliberadamente desabilitado.
+// Retornos: 0 = concluida; 1 = interrompida; 2/3 = erro conhecido/desconhecido.
 EXPORTAR int executar_brkga(unsigned n, unsigned p, double pe, double pm, double rho,
                            unsigned seed, unsigned geracoes, unsigned por_tempo,
                            Avaliar avaliar, Registrar registrar, char* erro, unsigned capacidade) {
@@ -36,6 +39,7 @@ EXPORTAR int executar_brkga(unsigned n, unsigned p, double pe, double pm, double
         DecodificadorPonte decoder{avaliar, &geracao};
         MTRand rng(seed);
         BRKGA<DecodificadorPonte, MTRand> algoritmo(n, p, pe, pm, rho, decoder, rng, 1, 1);
+        // Registra apenas populacoes completas, incluindo a populacao inicial.
         auto registrar_populacao = [&]() {
             std::vector<AvaliacaoC> valores;
             for (unsigned i = 0; i < p; ++i) {

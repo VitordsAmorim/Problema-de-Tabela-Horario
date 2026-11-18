@@ -9,6 +9,7 @@ from timetable.experiments.catalogo import gerar_indice, resolver_campanha  # no
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Consulta o estado das campanhas ou atualiza seu índice sem migrar pastas."""
     parser = argparse.ArgumentParser(description=__doc__)
     grupo = parser.add_mutually_exclusive_group(required=True)
     grupo.add_argument("--indice", action="store_true")

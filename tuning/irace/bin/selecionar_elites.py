@@ -14,6 +14,7 @@ from timetable.experiments.revisoes import raiz_dados, relancar  # noqa: E402
 
 
 def main() -> int:
+    """Prepara ou executa a seleção conjunta das rodadas usando a revisão histórica."""
     ap = argparse.ArgumentParser(description=__doc__)
     modo = ap.add_mutually_exclusive_group(required=True)
     modo.add_argument("--conferir", type=Path, metavar="CAMPANHA")

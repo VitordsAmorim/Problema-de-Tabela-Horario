@@ -187,6 +187,7 @@ def resumir(destino, resultados):
 
 
 def main():
+    """Seleciona a etapa do estudo pareado com fontes e resultados preservados."""
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--modo", choices=["perfil", "orcamentos"], required=True)
     destinos = ap.add_mutually_exclusive_group(required=True)

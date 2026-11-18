@@ -178,6 +178,7 @@ def spearman(xs: Sequence[float], ys: Sequence[float]) -> float:
 
 
 def main(argv=None) -> int:
+    """Mede avaliações ALNS no treino para apoiar a escolha de orçamento e paralelismo."""
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--cenario", default="alns_proposto")
     ap.add_argument("-n", "--n-configs", type=int, default=12)

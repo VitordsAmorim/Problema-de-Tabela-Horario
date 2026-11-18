@@ -21,6 +21,7 @@ def solver_alns_proposto(
     rng: random.Random,
     **extras,
 ) -> ResultadoSolver:
+    """Adapta os parâmetros ao ALNS UFES e empacota sua saída no contrato comum dos solvers."""
     parametros = (
         params if isinstance(params, ParametrosALNS) else ParametrosALNS.de_mapeamento(params)
     )

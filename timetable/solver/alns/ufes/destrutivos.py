@@ -408,6 +408,9 @@ def related_destroy(
     pool: Set[str] = set(candidatos) - {semente}
 
     def relatedness(a: Aula, b: Aula) -> float:
+        """Combina semelhança de tamanho das turmas e conflitos curriculares para aproximar
+        aulas.
+        """
         oi = max(1, a.alunos)
         oj = max(1, b.alunos)
         termo_alunos = beta * min(oi, oj) / max(oi, oj)

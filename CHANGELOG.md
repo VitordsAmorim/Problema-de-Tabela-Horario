@@ -13,6 +13,66 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Comentários didáticos e renovação explícita das iniciais
+
+O autor solicita comentários curtos em português, seguindo uma adaptação do estilo Google,
+e autoriza documentar também os arquivos que participam da assinatura UFES. A revisão
+preserva a lógica dos algoritmos, mas altera a identidade das fontes. As iniciais e
+campanhas preservadas não serão adaptadas por edição de manifestos ou pela inclusão de
+uma assinatura aceita artificialmente. O procedimento de renovação fica no guia experimental:
+nova revisão validada, reprodução das quatro sementes já selecionadas, conferência da grade
+e da avaliação, novo conjunto de iniciais e campanhas identificadas separadamente.
+Nenhuma campanha é iniciada por esta revisão editorial.
+
+## 17/11/2026: Fundamentar a escolha do construtivo na dissertação
+
+A dissertação passa a apresentar o desenho do estudo de 1.600 construções,
+os resultados dos quatro métodos por instância, as comparações pareadas e
+a regra de promoção das iniciais. A escolha de `fo_gulosa_cpp` é sustentada
+pela qualidade das soluções factíveis e pelos postos com falhas incluídas;
+fica explícita a menor factibilidade em ALG_20241 e o maior custo frente
+ao Aleatório. A decisão é de preparação offline no treino, não uma prova
+de vantagem após a busca ALNS ou em instâncias reservadas. Os números são
+conferidos nos registros preservados, sem nova campanha, mudança de algoritmo
+ou alteração das iniciais. O artigo permanece fora do escopo desta atualização.
+
+## 16/11/2026: Incorporar o fluxograma preliminar do ALNS à dissertação
+
+O autor aprova o desenho local para uso provisório na dissertação, deixando o
+refinamento visual para depois. O capítulo de métodos incorpora a figura e
+explicita a ordem UFES: registrar a pontuação e atualizar os seletores antes
+da aceitação, preservar a incumbente e conferir o prazo antes de publicar
+melhorias. O adaptador ITC mantém sua ordem própria. O artigo e o código dos
+algoritmos não são alterados nesta etapa; a entrega permanece local.
+
+## 15/11/2026: Atualizar os textos e preparar os quadros da comparação temporal
+
+O autor determina que a entrega seja local, no repositório, e que o Google Drive
+seja usado somente mediante pedido explícito. Essa orientação substitui a entrega
+automática prevista anteriormente no `AGENTS.md`.
+
+O artigo passa a distinguir o estudo histórico de 740 iterações da sintonia
+temporal de onze parâmetros, ainda sem resultados consolidados. A revisão
+mantém o escopo ALNS UFES/ITC e ocupa 21 páginas, abaixo das 22 do PDF anterior,
+sem reduzir fontes ou margens. A exposição didática extensa da seleção fica
+na dissertação. Os resultados históricos são preservados e identificados.
+
+A dissertação detalha a escolha das iniciais entre 100 sementes, o orçamento
+de 180 segundos totais, a calibração local, as primeiras 24 horas de ALNS,
+a preparação das cinco dimensões do BRKGA e a auditoria necessária antes da
+comparação. Seus quadros de parâmetros, execução e resultados deixam pendentes
+os valores ainda não medidos; o documento passa de 51 para 59 páginas.
+
+O roteiro de acompanhamento fica em `docs/EXPERIMENTOS.md`, seção Estado e
+próximos passos, com cópia de consulta em `Artigo_Dissertacao/roteiro_experimentos.pdf`.
+Os cinco passos terminam na análise preliminar e no congelamento antes da
+avaliação reservada. A proposta BRKGA de 400 avaliações não é tratada como
+orçamento completo: piloto, check, elites e margem ainda precisam caber no teto.
+
+A validação desta revisão documental inclui compilação dos dois textos,
+conferência visual dos PDFs e consistência dos guias. Nenhum experimento foi
+executado nesta revisão nem foram alterados algoritmos, instâncias ou pesos.
+
 ## 15/11/2026: Publicar a revisão e encaminhar a execução de 24 horas à VIX
 
 O autor informa ter mandado executar o estudo na outra máquina, a VIXNBK235659,

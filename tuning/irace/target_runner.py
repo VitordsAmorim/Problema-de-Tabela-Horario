@@ -1,49 +1,11 @@
 #!/usr/bin/env python3
-"""
-tuning/irace/target_runner.py
-=============================
+"""Target do cenário histórico ALNS UFES, com inicial salva e compatível.
 
-Avalia UMA configuracao de parametros em UMA instancia com UMA seed, e
-imprime em stdout o custo (minimizado) que o irace vai usar no racing.
-
-Este script e o unico ponto de acoplamento entre o irace e o codigo do
-solver. Ele NAO modifica nada do pacote ``timetable``: apenas reusa as
-portas publicas ja existentes:
-
-    timetable.problems.ufes.contexto.montar_contexto   (parsing -> avaliador)
-    timetable.solver.construtivos.ufes.construtivo.construir_solucao   (solucao inicial)
-    timetable.solver.base.SOLVERS                    (adaptador uniforme)
-
-Contrato do irace (targetRunner)
---------------------------------
-Invocacao::
-
-    target_runner.py <config_id> <instance_id> <seed> <instance> [--param valor ...]
-
-Saida esperada em stdout (uma linha)::
-
-    <custo> <tempo_s>
-
-Qualquer erro deve ir para stderr e retornar exit code != 0, o irace
-aborta e mostra a mensagem, o que e o comportamento desejado (falha
-silenciosa mascarada como custo alto corromperia o racing).
-
-Traducao dos parametros
------------------------
-Cada switch ``--nome-do-parametro`` e convertido para a chave
-``nome_do_parametro`` do dict ``PARAMETROS_ALNS`` / ``PARAMETROS_ALNS_SBPO``
-de ``timetable/solver/alns/ufes/config.py``. Chaves desconhecidas geram erro (mesma
-filosofia anti-typo do ``config/ufes/experimento.toml``).
-
-Funcao de custo
----------------
-    custo = FO_best + PENALIDADE_NAO_ALOCADA_EXTERNA * nao_alocadas
-
-A penalidade externa e MAIOR que a usada internamente pelo SA para
-garantir ordenacao lexicografica de fato: qualquer solucao com aula nao
-alocada perde para qualquer solucao completa. Solucao com hard violado
-recebe custo INVIAVEL (constante grande), nao deve acontecer, mas se
-acontecer o irace elimina a configuracao no racing em vez de quebrar.
+Recebe configuração, instância e semente; imprime apenas ``custo tempo_s``.
+O custo é FO + 10^6 por faltante quando hard_ok, ou 10^12 com violação hard.
+Erros técnicos vão para stderr e encerram o processo com código não zero.
+Switches são convertidos para parâmetros do solver; nomes desconhecidos são recusados.
+O target temporal usa outro contrato, em ``experiments/comparacao/adaptadores.py``.
 """
 
 from __future__ import annotations
@@ -98,8 +60,7 @@ PENALIDADE_NAO_ALOCADA_EXTERNA = 1_000_000.0
 # Custo atribuido quando a solucao final viola restricao hard.
 CUSTO_INVIAVEL = 1e12
 
-# Construtivo usado para gerar a solucao inicial de TODA rodada do tuning.
-# Mantido fixo: o objeto do tuning e o ALNS, nao o construtivo.
+# Identificador do construtivo de referencia; a inicial e carregada, nao reconstruida.
 CONSTRUTIVO_PADRAO = "fo_gulosa_cpp"
 
 # Variante da soft janelas_professor (decisao de projeto: períodos vagos entre aulas).
@@ -183,6 +144,7 @@ def _parse_overrides(extras: list[str], validos: Dict[str, Any]) -> Dict[str, An
 
 
 def _custo(avaliacao: Any, nao_alocadas: int) -> float:
+    """Calcula FO mais penalidade externa por faltantes, ou custo sentinela para violações hard."""
     if not avaliacao.hard_ok:
         return CUSTO_INVIAVEL
     return float(avaliacao.objetivo) + PENALIDADE_NAO_ALOCADA_EXTERNA * nao_alocadas
@@ -194,6 +156,7 @@ def _custo(avaliacao: Any, nao_alocadas: int) -> float:
 
 
 def main(argv: list[str]) -> int:
+    """Executa uma avaliação do cenário histórico com inicial salva e retorna custo e tempo."""
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("config_id")
     parser.add_argument("instance_id")
