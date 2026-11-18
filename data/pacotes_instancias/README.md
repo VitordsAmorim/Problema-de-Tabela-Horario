@@ -9,6 +9,8 @@ Uma falha do construtivo não prova inviabilidade da instância.
 | Instância | Papel no protocolo | Estado |
 |---|---|---|
 | ALG_20232, ALG_20241 | Treino | Cadastro atual com laboratórios padronizados; preservar bytes e distinguir das campanhas históricas |
+| ALG_20251 | Treino | 50 disciplinas, 91 aulas, 10 currículos, 21 fixações; testemunha completa e factível revalidada |
+| ALG_20252 | Treino | 53 disciplinas, 99 aulas, 10 currículos, 27 fixações; testemunha completa e factível revalidada |
 | VIX_20232, VIX_20241 | Treino | Cadastro atual de Vitória; fontes institucionais usadas na reconstrução Manual |
 | toy_UFES | Controle funcional | Entrada corrente; a Toy da regressão tem fixture congelada própria |
 | ALG_20261, ALG_20262 | Teste reservado | Versões aprovadas pelo autor por hash; preservar as premissas das entradas |
@@ -32,8 +34,9 @@ transforma imputações em dados observados nem garante independência experimen
 | `LabGrad1`, `LabGrad2`, `LabGrad3` | 44, 30 e 45, respectivamente, nas seis VIX |
 | `LabGrad4` | 45, desde VIX_20241; ausente em VIX_20232 |
 | `CT13_Sala2`, `CT13_Sala10` | 30 e 40, nas quatro VIX de 2025/2026 |
-| `S9`, Alegre | 35 em 2023/2 e 2024/1; 40 em 2026/1 e 2026/2 |
-| `lab2`, `lab3`, Alegre | 35 e 40 em todas as quatro ALG; nomes `lab<n>` em minúsculas |
+| `S9`, Alegre | 35 em 2023/2, 2024/1 e 2025/2; 40 em 2025/1, 2026/1 e 2026/2 |
+| `lab2`, Alegre | 35 nas ALG, exceto ALG_20252, que conserva os 30 lugares recebidos |
+| `lab3`, Alegre | 40 nas seis ALG; nomes `lab<n>` em minúsculas |
 
 Os pacotes de VIX_20232 e VIX_20241 contêm as grades publicadas do DI, a referência
 derivada e o manifesto para o cálculo [Manual](../../outputs/ufes/referencia_ufes/README.md);
@@ -72,6 +75,38 @@ confirmou o uso da planilha cuja aba ainda se chama `Todas Optativas 20242`.
 
 Uma revisão dessas premissas exige nova entrada, aprovação por hash e inicial;
 nunca alterar a versão usada por uma campanha anterior.
+
+### Verificação de Alegre em 2025
+
+ALG_20251 e ALG_20252 pertencem ao **treino**, por decisão do autor. O conjunto UFES
+tem seis instâncias de treino e seis reservadas; a Toy permanece controle funcional.
+O nome de ALG_20251 é `ALG-2025-1` e seu `lab2` tem 35 lugares. Em ALG_20252,
+o vínculo optativo com `TOPOC2`, ausente em CURSOS, foi removido por autorização do autor.
+As entradas registram os seis pesos de `config/ufes/pesos_soft.toml`; o perfil externo
+continua sendo a fonte obrigatória da ponderação efetiva.
+
+A factibilidade das duas entradas foi comprovada com `fo_gulosa_cpp`, Python 3.11.9,
+`PYTHONHASHSEED=0` e revalidação completa após reconstruir a grade e os índices.
+As testemunhas e as tentativas anteriores estão em
+`ufes/ALG_20251/dados_derivados/factibilidade.json` e
+`ufes/ALG_20252/dados_derivados/factibilidade.json`, com hashes de entrada, modelo e pesos.
+Isso prova a existência de grades factíveis; não é campanha comparativa, seleção de
+parâmetros nem inicial oficial do próximo irace.
+
+```powershell
+$env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
+.\.venv\Scripts\python.exe scripts/manutencao/teste_rapido.py `
+    --categoria factibilidade --algoritmo construtivo --finalidade diagnostico -- `
+    python scripts/dados/verificar_factibilidade_ufes.py `
+    data/instances/ufes/ALG_20251.txt data/instances/ufes/ALG_20252.txt `
+    --sementes 42 43 44 45 46 --saida '{saida}/factibilidade.json'
+```
+
+As versões recebidas, antes das correções autorizadas, estão preservadas byte a byte em
+`data/instances_historicas/ufes/v20261117_recebidas/`. Decisões e hashes originais constam
+do [CHANGELOG](../../CHANGELOG.md). O gerador
+`scripts/analises/gerar_tabela_instancias_ufes.py` mantém a caracterização compartilhada
+pelo artigo e pela dissertação; `--conferir` detecta divergências sem escrever arquivos.
 
 ## Entradas que precisam ser preservadas
 

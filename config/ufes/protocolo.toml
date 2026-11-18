@@ -17,8 +17,9 @@
 # 11/11/2026: LabGrad3 = 45 em todas as VIX, LabGrad4 = 45 desde 2024/1, docentes padronizados
 # (PRIMEIRO_ÚLTIMO) e cabeçalho Horarios_por_dia em ALG_20262; ALG_20262 e as quatro VIX reaprovadas
 # pelo autor. Versão anterior em data/instances_historicas/ufes/v20261111_professores_labs.
-treino = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
+treino = ["ALG_20232", "ALG_20241", "ALG_20251", "ALG_20252", "VIX_20232", "VIX_20241"]
 avaliacao_final = ["ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"]
+descritivo = []
 
 [aprovacao]
 confirmacao_institucional = "Autor confirma as seis entradas; revisará antes do teste se necessário."
@@ -27,6 +28,16 @@ auditoria_outras_maquinas = "Autor confirma: verificações sem influência em p
 [instancias.ALG_20261]
 arquivo = "data/instances/ufes/ALG_20261.txt"
 sha256 = "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab"
+
+[instancias.ALG_20251]
+arquivo = "data/instances/ufes/ALG_20251.txt"
+sha256 = "4fdba180c2ec336fd3ba2af0fcdc4aef23203161ec0e7b7fe256943768f6c798"
+estado = "treino_factivel"
+
+[instancias.ALG_20252]
+arquivo = "data/instances/ufes/ALG_20252.txt"
+sha256 = "8337b2a44aa2a6bd5b22007090dc0dd7822446bac56a3a86c2a78a8fd426fa8f"
+estado = "treino_factivel"
 
 [instancias.ALG_20262]
 arquivo = "data/instances/ufes/ALG_20262.txt"

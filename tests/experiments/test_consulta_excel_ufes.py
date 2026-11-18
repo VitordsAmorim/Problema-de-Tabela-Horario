@@ -12,7 +12,10 @@ from timetable.experiments.registros import ler_registro, listar_registros
 @pytest.mark.rapido
 def test_consulta_inclui_toy_e_reservadas_sem_selecao():
     plano = plano_consulta(None, 180.0, 42)
-    assert len(plano["instancias"]) == 11
+    assert len(plano["instancias"]) == 13
+    assert {"ALG_20251", "ALG_20252"} <= {
+        i["nome"] for i in plano["instancias"] if i["particao"] == "treino"
+    }
     assert sum(i["particao"] == "avaliacao_final" for i in plano["instancias"]) == 6
     assert plano["instancias"][-1]["nome"] == "toy_UFES"
     assert plano["configuracao"]["configuracao"] == "r03_c374"

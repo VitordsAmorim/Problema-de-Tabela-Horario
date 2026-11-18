@@ -184,7 +184,8 @@ def executar(destino: Path, plano: dict) -> None:
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--conferir", action="store_true", help="Lista o plano, sem criar ou executar")
-    ap.add_argument("--instancias", nargs="+", help="Padrão: dez reais do protocolo e toy_UFES")
+    ap.add_argument("--instancias", nargs="+",
+                    help="Padrão: treino e teste aprovados no protocolo, mais toy_UFES")
     ap.add_argument("--tempo-s", type=float, default=180.0)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args(argv)

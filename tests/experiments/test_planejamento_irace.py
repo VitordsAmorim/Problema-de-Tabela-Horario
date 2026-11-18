@@ -20,7 +20,7 @@ def argumentos(monkeypatch):
     }
 
 
-@pytest.mark.parametrize("problema,n_treino,n_selecao", [("ufes", 4, 4),
+@pytest.mark.parametrize("problema,n_treino,n_selecao", [("ufes", 6, 6),
                                                         ("itc2007_cbctt", 7, 7)])
 def test_planejar_respeita_particoes_e_congela_amostra(argumentos, problema, n_treino, n_selecao):
     p = planejamento.montar_plano(**{**argumentos, "problema": problema})

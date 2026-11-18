@@ -34,8 +34,8 @@ def test_perfil_faixas_tem_custo_explicito_e_somente_treino_ufes():
     assert set(plano["configuracoes_piloto"]) == {"alns"}
     assert not plano["representativas"]  # Não satisfaz a guarda da calibração de vazão.
     tarefas = matriz_piloto(plano, 1)
-    assert len(tarefas) == 168
-    assert sum(t["limite_s"] for t in tarefas) == 30240
+    assert len(tarefas) == 252
+    assert sum(t["limite_s"] for t in tarefas) == 45360
     assert set(t["instancia"] for t in tarefas) == set(plano["particoes"]["treino"])
 
 

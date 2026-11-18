@@ -464,6 +464,11 @@ def main() -> int:
 
     falhas = verificar(verbose=args.verbose)
     falhas.extend(verificar_espaco_temporal_ufes())
+    from scripts.analises.gerar_tabela_instancias_ufes import DESTINO, gerar_tabela
+
+    if not DESTINO.is_file() or DESTINO.read_text(encoding="utf-8") != gerar_tabela():
+        falhas.append(Falha(str(DESTINO), None, "caracterização UFES compartilhada",
+                            "tabela gerada das entradas e partições correntes", "desatualizada"))
     if not falhas:
         print(f"OK  {len(CHECAGENS)} declaracoes conferidas, todas batem com o codigo.")
         return 0

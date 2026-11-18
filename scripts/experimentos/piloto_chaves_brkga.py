@@ -18,7 +18,7 @@ from timetable.experiments.artefatos import sha256_arquivo
 from timetable.experiments.brkga import executar
 from timetable.experiments.brkga_cli import carregar
 from timetable.experiments.catalogo import encerrar_campanha, registrar_campanha, registrar_tarefa
-from timetable.experiments.comparacao.exposicao import TREINO_UFES, protocolo_ufes
+from timetable.experiments.comparacao.exposicao import TREINO_UFES_HISTORICO, protocolo_ufes
 from timetable.experiments.comparacao.protocolo import nome_seguro
 from timetable.experiments.lote_ufes import PRODUCAO, conferir_ambiente, csv_atomico
 from timetable.experiments.persistencia import travar_diretorio
@@ -140,7 +140,7 @@ def main() -> None:
     modo = ap.add_mutually_exclusive_group(required=True)
     modo.add_argument('--executar', metavar='NOME', help='Executa ou retoma o piloto preservado.')
     modo.add_argument('--sanidade', action='store_true', help='Teste curto, uma semente, 5 s.')
-    ap.add_argument('--tempo-s', type=float, default=120, help='Teto total por execução (120 s).')
+    ap.add_argument('--tempo-s', type=float, default=180, help='Teto total por execução (180 s).')
     args = ap.parse_args()
     limite = 5.0 if args.sanidade else args.tempo_s
     if not math.isfinite(limite) or limite <= 0:
@@ -149,9 +149,10 @@ def main() -> None:
     parametros = replace(config, criterio_parada='tempo', tempo_max_s=limite)
     seeds = [1] if args.sanidade else list(range(1, 31))
     protocolo = protocolo_ufes(RAIZ)
-    nomes = protocolo['treino']
-    if (sorted(nomes) != sorted(TREINO_UFES) or set(nomes) & set(protocolo['avaliacao_final'])):
-        raise ValueError('O piloto exige exclusivamente as quatro instâncias de treino UFES')
+    nomes = list(TREINO_UFES_HISTORICO)
+    if (not set(nomes) <= set(protocolo['treino'])
+            or set(nomes) & set(protocolo['avaliacao_final'])):
+        raise ValueError('O piloto exige exclusivamente as quatro instâncias históricas do treino')
     codigo = (identificar(RAIZ) if args.executar else
               {'tipo': 'checkout_descartavel', 'raiz': str(RAIZ)})
     plano = {'tipo': 'piloto_chaves_ufes', 'preservado': bool(args.executar), 'codigo': codigo,

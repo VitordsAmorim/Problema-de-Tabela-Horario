@@ -134,6 +134,14 @@ def plano_base(raiz: Path, config: dict) -> dict:
     if pendencias:
         raise ValueError("\n".join(pendencias))
     p = modelo("ufes", "brkga")
+    nomes = list(config["instancias"])
+    if (not nomes or len(set(nomes)) != len(nomes)
+            or not set(nomes) <= set(p["particoes"]["treino"])):
+        raise ValueError("Perfil BRKGA exige uma amostra explícita do treino UFES vigente")
+    # O perfil preserva sua amostra e orçamento mesmo quando o treino geral é ampliado.
+    p["particoes"]["treino"] = nomes
+    p["instancias"] = nomes
+    p["instancias_sintonia"] = nomes.copy()
     p.update(tempo_total_s=180, parallel=1, motor_brkga="api_cpp", genes_por_aula=2,
              maquina_perfil=config["maquina"],
              compilacao_api=conferir_binario()[1], espaco_parametros="brkga_api_ufes",

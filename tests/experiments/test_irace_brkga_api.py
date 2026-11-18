@@ -91,11 +91,15 @@ def test_perfis_compartilham_protocolo_mas_separam_sementes():
 
 def test_calibracao_32_execucoes_sem_instancias_reservadas(monkeypatch):
     config, _ = fluxo.carregar(RAIZ, "24h")
-    monkeypatch.setattr(fluxo, "plano_base", lambda *args: {
-        **plano_api(), "sementes": config["sementes_calibracao"]})
+    base = modelo("ufes", "brkga")
+    monkeypatch.setattr(fluxo, "referencias", lambda *args: (
+        {n: base["entradas"][n] for n in config["instancias"]}, {}, []))
+    monkeypatch.setattr(fluxo, "conferir_binario", lambda: (None, {"sha256": "teste"}))
     p = fluxo.plano_calibracao(RAIZ, config)
     assert len(tarefas(p)) == 32
     assert set(p["instancias"]) == set(p["particoes"]["treino"])
+    assert set(p["instancias"]) == set(config["instancias"])
+    assert {"ALG_20251", "ALG_20252"}.isdisjoint(p["instancias"])
     assert not set(p["instancias"]) & set(p["particoes"]["avaliacao_final"])
     assert p["medir_desempenho"]
 

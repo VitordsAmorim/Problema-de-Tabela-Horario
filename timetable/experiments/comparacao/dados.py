@@ -5,10 +5,8 @@ from pathlib import Path
 
 from timetable.experiments.persistencia import sha256_bytes
 
-from .exposicao import TREINO_UFES, protocolo_ufes, usos_locais
+from .exposicao import TREINO_UFES_HISTORICO, protocolo_ufes, usos_locais
 from .protocolo import identidade_ud2
-
-NOVAS_UFES = ("ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262")
 
 
 def referencia_ufes_11() -> dict:
@@ -31,8 +29,10 @@ def auditar(raiz: Path, problema: str) -> dict:
     from timetable.problems.ufes.contexto import montar_contexto
 
     saida = []
-    exposicao = usos_locais(raiz, list(NOVAS_UFES))
-    for nome in NOVAS_UFES:
+    vigente = protocolo_ufes(raiz)
+    nomes = vigente["treino"] + vigente["avaliacao_final"] + vigente.get("descritivo", [])
+    exposicao = usos_locais(raiz, nomes)
+    for nome in nomes:
         candidatos = list((raiz / "data/instances/ufes").glob(nome + ".*"))
         if len(candidatos) != 1:
             saida.append({"instancia": nome, "status": "entrada não localizada univocamente"})
@@ -46,11 +46,16 @@ def auditar(raiz: Path, problema: str) -> dict:
                     "usos_locais": exposicao["instancias"][nome],
                     "aulas": len(ctx.aulas),
                     "dominios_vazios": sorted(k for k, v in ctx.doms.items() if not v),
-                    "status": "Conferir aprovação por hash em config/ufes/protocolo.toml",
+                    "particao": "treino" if nome in vigente["treino"] else "avaliacao_final",
+                    "status": ("Treino: preservar bytes e verificar factibilidade"
+                               if nome in vigente["treino"] else
+                               "Conferir aprovação por hash em config/ufes/protocolo.toml"),
                 }
             )
         except (ValueError, KeyError) as exc:
-            saida.append({"instancia": nome, "erro_estrutural": str(exc)})
+            saida.append({"instancia": nome,
+                          "sha256": sha256_bytes(candidatos[0].read_bytes()),
+                          "erro_estrutural": str(exc)})
     return {
         "problema": problema,
         "entradas": saida,
@@ -86,21 +91,23 @@ def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) 
             for i in range(1, 22)
         }
     else:
-        nomes = list(TREINO_UFES)
         vigente = protocolo_ufes(Path(__file__).resolve().parents[3])
+        nomes = list(vigente["treino"])
         particoes = {"treino": nomes, "validacao": [],
-                     "avaliacao_final": vigente["avaliacao_final"], "descritivo": []}
+                     "avaliacao_final": vigente["avaliacao_final"],
+                     "descritivo": vigente.get("descritivo", [])}
         base = "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos"
         entradas = {
             n: {
                 "arquivo": f"data/instances/ufes/{n}.txt",
-                "inicial": f"{base}/{n}/melhor.json",
+                "inicial": (f"{base}/{n}/melhor.json" if n in TREINO_UFES_HISTORICO
+                            else "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json"),
                 "seed_construcao": 42,
                 "maquina_construcao": "PREENCHER",
             }
             for n in nomes
         }
-        for n in particoes["avaliacao_final"]:
+        for n in particoes["avaliacao_final"] + particoes["descritivo"]:
             entradas[n] = {
                 "arquivo": vigente["instancias"][n]["arquivo"],
                 "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",

@@ -41,7 +41,8 @@ def test_candidatas_parciais_sao_contadas_mesmo_com_incumbente_completa():
 
 def test_configuracao_padrao_preserva_teste_e_iniciais():
     p, _, hashes = diagnostico_alns.conferir(RAIZ / "config/ufes/diagnostico_alns.toml", RAIZ)
-    assert set(p["instancias"]) == set(modelo("ufes", "alns")["particoes"]["treino"])
+    assert set(p["instancias"]) == set(diagnostico_alns.TREINO_UFES_HISTORICO)
+    assert set(p["instancias"]) < set(modelo("ufes", "alns")["particoes"]["treino"])
     assert len(p["sementes"]) == 3 and len(hashes) == 12
 
 

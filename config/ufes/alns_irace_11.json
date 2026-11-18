@@ -182,6 +182,8 @@
     "treino": [
       "ALG_20232",
       "ALG_20241",
+      "ALG_20251",
+      "ALG_20252",
       "VIX_20232",
       "VIX_20241"
     ],
@@ -260,17 +262,33 @@
       "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
       "seed_construcao": 42,
       "maquina_construcao": "PREENCHER"
+    },
+    "ALG_20251": {
+      "arquivo": "data/instances/ufes/ALG_20251.txt",
+      "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+      "seed_construcao": 42,
+      "maquina_construcao": "PREENCHER"
+    },
+    "ALG_20252": {
+      "arquivo": "data/instances/ufes/ALG_20252.txt",
+      "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
+      "seed_construcao": 42,
+      "maquina_construcao": "PREENCHER"
     }
   },
   "instancias": [
     "ALG_20232",
     "ALG_20241",
+    "ALG_20251",
+    "ALG_20252",
     "VIX_20232",
     "VIX_20241"
   ],
   "instancias_sintonia": [
     "ALG_20232",
     "ALG_20241",
+    "ALG_20251",
+    "ALG_20252",
     "VIX_20232",
     "VIX_20241"
   ],
@@ -333,7 +351,8 @@
     "UFES: aprovações por hash; teste reservado sem escolha de parâmetros.",
     "Orçamento de referência de 180 s. Horizonte 740 provisório para o piloto; o planejamento definitivo exige calibração medida.",
     "Iniciais fixas: melhores grades factíveis de fo_gulosa_cpp no estudo de 100 sementes, com menor seed no empate. Tempos medidos na Brisingr; outra máquina exige remedição explícita do custo.",
-    "Os campos max_experiments e seeds_irace permanecem indefinidos até o planejamento após o piloto. Nenhuma campanha está liberada por este rascunho."
+    "Os campos max_experiments e seeds_irace permanecem indefinidos até o planejamento após o piloto. Nenhuma campanha está liberada por este rascunho.",
+    "Treino ampliado para seis instâncias. As duas ALG de 2025 exigem iniciais explícitas e medição local; calibrações e seleções preservadas com quatro instâncias não certificam o conjunto ampliado."
   ],
   "iniciais_fixas": true
 }

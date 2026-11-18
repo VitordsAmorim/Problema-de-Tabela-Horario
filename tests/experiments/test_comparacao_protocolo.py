@@ -35,6 +35,19 @@ def test_modelo_usa_aprovacoes_nominais_e_particoes_disjuntas():
     assert p["equivalencias_declaradas"] == [{"treino": "comp03", "avaliacao_final": "comp15"}]
 
 
+def test_alegre_2025_no_treino_sem_contaminar_teste_reservado():
+    p = modelo("ufes", "alns")
+    novas = {"ALG_20251", "ALG_20252"}
+    assert novas <= set(p["entradas"])
+    assert novas <= set(p["particoes"]["treino"])
+    assert not novas & set(p["aprovacoes_ufes"])
+    assert novas <= set(p["instancias_sintonia"])
+    assert len(p["instancias"]) == 6
+    assert all(p["entradas"][n]["inicial"] ==
+               "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json" for n in novas)
+    validar_particoes(p["particoes"])
+
+
 @pytest.mark.parametrize("problema", ["ufes", "itc2007_cbctt"])
 @pytest.mark.parametrize("metodo", ["alns", "brkga"])
 def test_dominios_e_adaptadores_separam_orcamento(problema, metodo):
@@ -207,12 +220,12 @@ def test_piloto_matriz_e_sementes():
     from timetable.experiments.comparacao.piloto import plano_piloto
 
     p = plano_piloto("ufes", 60, [101])
-    assert len(p["instancias"]) == 4 and p["parallel"] == 1
+    assert len(p["instancias"]) == 6 and p["parallel"] == 1
     with pytest.raises(ValueError, match="sementes"):
         plano_piloto("ufes", 60, [101, 101])
 
 
-@pytest.mark.parametrize("problema,quantidade", [("ufes", 48), ("itc2007_cbctt", 84)])
+@pytest.mark.parametrize("problema,quantidade", [("ufes", 72), ("itc2007_cbctt", 84)])
 @pytest.mark.parametrize("metodo", ["alns", "brkga"])
 def test_piloto_filtra_metodo_na_matriz_e_nas_recomendacoes(problema, quantidade, metodo):
     from timetable.experiments.comparacao.piloto import (
@@ -249,7 +262,7 @@ def test_piloto_matriz_representativa_e_recomendacao_conservadora():
 
     p = plano_piloto("ufes", 60, [101, 211], limites=[60, 120], parallel=[1, 2],
                       representativas=True)
-    assert len(matriz_piloto(p, 1)) == 96
+    assert len(matriz_piloto(p, 1)) == 144
     linhas = [{"metodo": "alns", "limite_s": 60, "parallel": 1, "passos": n}
               for n in (500, 1100)]
     linhas += [{"metodo": "brkga", "limite_s": 60, "parallel": 1,

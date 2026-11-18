@@ -19,7 +19,11 @@ from timetable.experiments.artefatos import carregar_inicial, comparar_estados, 
 from timetable.experiments.brkga import assinatura_execucao
 from timetable.experiments.catalogo import encerrar_campanha, registrar_campanha, registrar_tarefa
 from timetable.experiments.comparacao.campanha import gravar
-from timetable.experiments.comparacao.exposicao import TREINO_UFES, protocolo_ufes
+from timetable.experiments.comparacao.exposicao import (
+    TREINO_UFES,
+    TREINO_UFES_HISTORICO,
+    protocolo_ufes,
+)
 from timetable.experiments.comparacao.protocolo import ambiente, nome_seguro
 from timetable.experiments.iniciais import resolver_inicial
 from timetable.experiments.persistencia import sha256_bytes
@@ -64,8 +68,8 @@ def conferir(config: Path, raiz: Path, *, estudo: bool = False) -> tuple[dict, d
         original = tomllib.loads(config.read_text(encoding="utf-8"))
         if set(sementes) & set(original["sementes"]):
             raise ValueError("Estudo exige sementes inéditas em relação ao diagnóstico")
-        if set(nomes) != set(TREINO_UFES) or not p.get("maquina"):
-            raise ValueError("Estudo exige treino completo e máquina declarada")
+        if set(nomes) != set(TREINO_UFES_HISTORICO) or not p.get("maquina"):
+            raise ValueError("Estudo exige as quatro instâncias históricas e máquina declarada")
         p["variantes"] = variantes_estudo(p, cfg["parametros"])
         p["modos"] = [v["nome"] for v in p["variantes"]]
     hashes = {

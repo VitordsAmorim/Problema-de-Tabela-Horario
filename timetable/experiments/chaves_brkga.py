@@ -17,7 +17,7 @@ from timetable.experiments.artefatos import sha256_arquivo
 from timetable.experiments.brkga import executar
 from timetable.experiments.brkga import preparar as preparar_decodificador
 from timetable.experiments.catalogo import encerrar_campanha, registrar_campanha, registrar_tarefa
-from timetable.experiments.comparacao.exposicao import TREINO_UFES, protocolo_ufes
+from timetable.experiments.comparacao.exposicao import TREINO_UFES_HISTORICO, protocolo_ufes
 from timetable.experiments.comparacao.protocolo import caminho, nome_seguro
 from timetable.experiments.iniciais import resolver_inicial
 from timetable.experiments.lote_ufes import conferir_ambiente
@@ -44,9 +44,9 @@ def validar_config(config: dict, raiz: Path, *, tipo: str = "comparacao_chaves_u
         raise ValueError("Protocolo de comparação de chaves desconhecido")
     vigente = protocolo_ufes(raiz)
     nomes = set(config["instancias"])
-    if (nomes != set(TREINO_UFES) or nomes != set(vigente["treino"])
+    if (nomes != set(TREINO_UFES_HISTORICO) or not nomes <= set(vigente["treino"])
             or nomes & set(vigente["avaliacao_final"])):
-        raise ValueError("Comparação exige exclusivamente as quatro instâncias de treino")
+        raise ValueError("Comparação exige exclusivamente as quatro instâncias de treino históricas")
     seeds = config["sementes"]
     if (len(seeds) != n_sementes or len(set(seeds)) != n_sementes
             or any(type(s) is not int or s <= 0 for s in seeds)

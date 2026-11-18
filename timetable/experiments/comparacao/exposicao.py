@@ -8,7 +8,10 @@ from pathlib import Path
 
 from timetable.experiments.persistencia import sha256_bytes
 
-TREINO_UFES = ("ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241")
+TREINO_UFES_HISTORICO = ("ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241")
+TREINO_UFES = tuple(tomllib.loads(
+    (Path(__file__).resolve().parents[3] / "config/ufes/protocolo.toml")
+    .read_text(encoding="utf-8"))["treino"])
 METADADOS = {"manifesto.json", "plano.json"}
 EXCLUIR = {"fontes", ".venv", "objetos"}
 
