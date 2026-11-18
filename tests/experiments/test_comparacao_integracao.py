@@ -253,7 +253,12 @@ stopifnot(identical(a,b), is.finite(a$cost), a$time > 0)
         encoding="utf-8",
     )
     proc = subprocess.run(
-        [rscript, "--vanilla", str(driver), str(pasta), str(rodada), sys.executable, str(RAIZ)],
+        [rscript, "--vanilla", str(driver), str(pasta), str(rodada), sys.executable, str(RAIZ),
+         str(p["max_experiments"]), str(p["seeds_irace"][0]), str(p["parallel"]),
+         *(str(int(p["racing"][k])) if type(p["racing"][k]) is bool
+           else str(p["racing"][k]) for k in (
+               "firstTest", "blockSize", "eachTest", "mu", "confidence",
+               "elitist", "postselection", "testType"))],
         capture_output=True,
         text=True,
         encoding="utf-8",
