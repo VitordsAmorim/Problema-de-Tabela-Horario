@@ -13,6 +13,16 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Estudo de uma chave com a API BRKGA
+
+Por solicitação dos orientadores, o executor UFES passa a aceitar a chave compartilhada
+também com `api_cpp`, preservando duas chaves como padrão. O estudo separado compara
+os dois braços no treino com `cfg3` fixa, 20 sementes e 180 s totais por busca.
+A escolha de `cfg3` com duas chaves delimita a conclusão à sensibilidade sob parâmetros
+fixos. Perfis Brisingr e VIX congelam referências existentes, sementes distintas,
+compilação e revisão; a preparação não inicia campanha. Registros e análise conferem
+explicitamente a identidade do motor e da representação.
+
 ## 17/11/2026: Coleção única de material explicativo
 
 Os materiais didáticos de consulta são consolidados em três volumes: BRKGA/API,

@@ -42,6 +42,26 @@ def validar_config(config: dict, raiz: Path, *, tipo: str = "comparacao_chaves_u
     """Recusa teste reservado, mudanças de entrada e configurações ambíguas."""
     if config.get("versao") != 1 or config.get("tipo") != tipo:
         raise ValueError("Protocolo de comparação de chaves desconhecido")
+    motor = config.get("motor_brkga", "python")
+    if motor not in {"python", "api_cpp"}:
+        raise ValueError("Motor BRKGA desconhecido")
+    if motor == "api_cpp":
+        n_sementes = 20
+        if config.get("genes_por_variante") != {"duas_chaves": 2, "compartilhada": 1}:
+            raise ValueError("A API exige identidade explícita de uma e duas chaves")
+        if config["limite_total_s"] != 180:
+            raise ValueError("O estudo API exige 180 segundos totais")
+        fonte = caminho(raiz, config["configuracao_base"])
+        base = json.loads(fonte.read_bytes())["configuracao"]
+        if sha256_bytes(serializar_json(base)) != config["configuracao_base_sha256"]:
+            raise ValueError("Configuração base mudou; revisar o estudo antes de executar")
+        selecionada = base["parametros"]
+        if (config["rcl"] != selecionada["rcl_tamanho"]
+                or any(config["parametros"].get(k) != v for k, v in selecionada.items()
+                       if k != "rcl_tamanho")):
+            raise ValueError("Os dois braços devem conservar os parâmetros da configuração base")
+        if any(type(s) is not int or not 0 < s < 2**32 for s in config["sementes"]):
+            raise ValueError("Sementes da API devem caber em uint32")
     vigente = protocolo_ufes(raiz)
     nomes = set(config["instancias"])
     if (nomes != set(TREINO_UFES) or nomes != set(vigente["treino"])
@@ -85,6 +105,11 @@ def validar_config(config: dict, raiz: Path, *, tipo: str = "comparacao_chaves_u
         raise ValueError("Use o perfil de Brisingr ou VIXNBK235659")
     caminho(raiz, config["dir_referencias"])
     for nome, ref in config["instancias"].items():
+        if motor == "api_cpp" and (
+                type(ref.get("seed_referencia")) is not int or ref["seed_referencia"] <= 0
+                or not isinstance(ref.get("referencia_sha256"), str)
+                or len(ref["referencia_sha256"]) != 64):
+            raise ValueError(f"Referência API exige semente e hash explícitos: {nome}")
         if ref["arquivo"] != f"data/instances/ufes/{nome}.txt":
             raise ValueError(f"Caminho de treino divergente: {nome}")
         if sha256_arquivo(caminho(raiz, ref["arquivo"])) != ref["instancia_sha256"]:
@@ -151,16 +176,20 @@ def referencias(config: dict, raiz: Path) -> tuple[dict, dict, list[str]]:
             )
             continue
         try:
+            seed = ref.get("seed_referencia", config["seed_referencia"])
             dec, entrada = preparar_decodificador(
                 "ufes", caminho(raiz, ref["arquivo"]), referencia=logico,
-                seed_referencia=config["seed_referencia"], rcl_tamanho=config["rcl"],
+                seed_referencia=seed, rcl_tamanho=config["rcl"],
             )
+            if (ref.get("referencia_sha256") is not None
+                    and entrada["referencia_fixas"]["sha256"] != ref["referencia_sha256"]):
+                raise ValueError("Referência de fixações diverge do hash aprovado")
             # A referência já passou pela validação canônica ao preparar o decodificador.
             from timetable.experiments.artefatos import carregar_inicial
 
             sol, _ = carregar_inicial(
                 logico, caminho(raiz, ref["arquivo"]), dec.ctx,
-                seed_esperada=config["seed_referencia"], manifesto_obrigatorio=True,
+                seed_esperada=seed, manifesto_obrigatorio=True,
             )
             fo = dec.ctx.avaliador.avaliar(sol).objetivo
             fisico = resolver_inicial(logico).resolve()
@@ -184,17 +213,29 @@ def conferir(config: dict, raiz: Path) -> dict:
     auditoria = auditar_sementes(raiz, config["sementes"])
     if auditoria["conflitos"] or auditoria["erros"]:
         pendencias.append("Auditoria local de sementes tem conflitos ou registros ilegíveis")
-    for verificar in (lambda: ambiente_execucao(config), lambda: identificar(raiz)):
+    for verificar in (lambda: ambiente_execucao(config), lambda: identificar(raiz),
+                      lambda: compilacao(config)):
         try:
             verificar()
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             pendencias.append(str(exc))
     return {"tipo": config["tipo"], "buscas_executadas": 0,
+            "motor_brkga": config.get("motor_brkga", "python"),
+            "genes_por_variante": {"duas_chaves": 2, "compartilhada": 1},
             "pronto_para_preparar_nesta_maquina": not pendencias,
             "execucoes_previstas": len(tarefas(config)),
             "orcamento_nominal_h": len(tarefas(config)) * config["limite_total_s"] / 3600,
             "referencias_compativeis": list(entradas), "auditoria_sementes": auditoria,
             "pendencias": pendencias}
+
+
+def compilacao(config: dict) -> dict | None:
+    """A compilação é explícita; a conferência nunca inicia g++ ou uma busca."""
+    if config.get("motor_brkga", "python") == "api_cpp":
+        from timetable.solver.brkga.compilar_api import conferir_binario
+
+        return conferir_binario()[1]
+    return None
 
 
 def pasta_campanha(raiz: Path, nome: str) -> Path:
@@ -217,6 +258,10 @@ def preparar_campanha(config_path: Path, nome: str, raiz: Path = RAIZ) -> Path:
     plano = {**config, "nome": nome_seguro(nome), "instancias": entradas,
              "codigo": codigo, "ambiente": atual, "entradas_sha256": hashes,
              "tarefas": tarefas(config), "auditoria_sementes": auditoria}
+    if config.get("motor_brkga") == "api_cpp":
+        plano["compilacao_api"] = compilacao(config)
+        hashes[config["configuracao_base"]] = sha256_arquivo(
+            caminho(raiz, config["configuracao_base"]))
     conferir_fontes(plano, raiz)
     if identificar(raiz) != codigo:
         raise ValueError("Revisão mudou durante a preparação")
@@ -255,6 +300,8 @@ def conferir_execucao(plano: dict, raiz: Path) -> None:
     if identificar(raiz) != plano["codigo"]:
         raise ValueError("Revisão diverge do plano congelado")
     conferir_fontes(plano, raiz)
+    if plano.get("motor_brkga") == "api_cpp" and compilacao(plano) != plano["compilacao_api"]:
+        raise ValueError("Compilação da API diverge do plano congelado")
 
 
 def trabalhador(pasta: Path, tarefa_id: str, tentativa: int) -> None:
@@ -274,7 +321,8 @@ def trabalhador(pasta: Path, tarefa_id: str, tentativa: int) -> None:
         "ufes", RAIZ / ref["arquivo"], seed=seed,
         parametros=ParametrosBRKGA(**plano["parametros"]), codigo=plano["codigo"],
         destino=destino, run_id=run_id, referencia=RAIZ / ref["referencia"],
-        seed_referencia=plano["seed_referencia"], rcl_tamanho=plano["rcl"],
+        seed_referencia=ref.get("seed_referencia", plano["seed_referencia"]),
+        rcl_tamanho=plano["rcl"], motor=plano.get("motor_brkga", "python"),
         tempo_total_s=plano["limite_total_s"], chave_compartilhada=variante == "compartilhada",
         protocolo={"tipo": plano["tipo"], "variante": variante, "tarefa_id": tarefa_id,
                    "par_id": tarefa["par_id"], "tentativa_par": tentativa,

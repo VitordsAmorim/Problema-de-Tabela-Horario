@@ -77,7 +77,9 @@ comp01/02, sementes 7/11/19), sem equivalência de tempo nem conclusão de super
 ### Motor híbrido com brkgaAPI C++
 
 `--motor-brkga api_cpp` seleciona a API de Toso e Resende com o decodificador UFES
-Python, duas chaves por aula, uma população e uma thread. O padrão é `python`.
+Python, duas chaves por aula por padrão, uma população e uma thread. O motor padrão
+da CLI é `python`. O estudo de representação possui um executor próprio que também
+habilita uma chave compartilhada por aula com a API; os perfis de irace mantêm duas.
 O motor híbrido é uma integração experimental; desempenho e sintonia por tempo
 exigem campanha própria. A mesma semente não reproduz a trajetória do motor Python:
 o RNG é MTRand e a API produz filhos antes de mutantes.
@@ -133,7 +135,7 @@ acervos podem ser reunidos sem colisão de nomes ou sementes. Os domínios e or�
 os mesmos, mas cada máquina mede sua própria calibração. Não reunir as execuções das duas
 máquinas como repetições do mesmo experimento nem transportar a calibração entre elas.
 Somente ALG_20232, ALG_20241, VIX_20232 e VIX_20241 participam da calibração, racing e seleção.
-A API mantém dois genes por aula, uma população e nenhuma busca local. As referências de
+Nesta sintonia, a API mantém dois genes por aula, uma população e nenhuma busca local. As referências de
 fixações são as quatro iniciais selecionadas para o ALNS em `config/ufes/alns_irace_11.json`,
 com suas sementes individuais e hashes; já estão no Git e não viram população BRKGA.
 O custo de preparar essa referência não é uma construção de indivíduos BRKGA. A remedição
@@ -396,6 +398,62 @@ O gerador auxiliar `scripts/analises/gerar_pdf_brkga_api.py` escreve somente em
 `.tmp/documentacao/`. Seu exemplo observa o decoder real da Toy congelada, com um único
 cromossomo de semente 7 e referência 42; não executa campanha nem altera a coleção histórica.
 
+### Comparação de uma e duas chaves com a API
+
+O estudo `comparacao_chaves_api.ps1` compara somente a representação, usando `api_cpp`
+nos dois braços. Uma chave é compartilhada entre desempate da ordem das aulas e escolha
+na lista restrita de candidatos; duas chaves separam essas decisões. O decodificador,
+as regras hard, os seis componentes da FO e os operadores C++ permanecem os mesmos.
+Duas chaves continuam como padrão do método e da sintonia irace.
+
+| Condição | Valor |
+|---|---|
+| Instâncias | ALG_20232, ALG_20241, VIX_20232, VIX_20241; somente treino |
+| Repetições | 20 sementes por instância e representação; 80 pares, 160 buscas |
+| Orçamento | 180 s totais por busca, incluindo preparação; 8 h nominais mais overhead |
+| Motor e execução | API C++, uma população, uma thread, buscas sequenciais |
+| Configuração comum | `cfg3`: população 20; elite 0,3061; mutantes 0,105; herança 0,6875; lista 2 |
+| Referências | `iniciais_fo_gulosa_treino_100`, sementes 1035, 1086, 1010 e 1035 |
+| Brisingr | `comparacao_chaves_api_brisingr.json`; sementes 2026124001–2026124020 |
+| VIX | `comparacao_chaves_api_vix.json`; sementes 2026124101–2026124120 |
+
+Os perfis estão em `config/ufes/`. A configuração selecionada tem hash de seu JSON
+canônico, independente de fins de linha entre máquinas; as referências preservam
+seus hashes originais. O plano congela também os bytes locais dos arquivos utilizados.
+Nenhuma inicial é construída implicitamente ou incorporada à população.
+Em cada instância, dez pares começam por uma chave e dez por duas, em ordem sorteada
+por RNG separado. A mesma semente identifica o par, mas não implica a mesma trajetória
+entre representações de comprimentos diferentes. As sementes são auditadas localmente;
+acervos da outra máquina precisam conservar sua identidade ao serem transferidos.
+
+`cfg3` foi selecionada usando duas chaves. Assim, o estudo mede o efeito de compartilhar
+a chave **sob parâmetros fixos**; não compara as melhores configurações obtidas por
+sintonias independentes de cada representação. Não misturar estes registros com os
+resultados anteriores de Python a 120 s, nem reunir os tempos das duas máquinas.
+
+Na raiz do checkout atualizado, com `.venv` Python 3.11.9 e `g++` disponíveis:
+
+```powershell
+.\scripts\experimentos\comparacao_chaves_api.ps1 -Maquina Brisingr -Etapa Compilar
+.\scripts\experimentos\comparacao_chaves_api.ps1 -Maquina Brisingr -Etapa Conferir
+# Somente quando desejar iniciar as buscas:
+.\scripts\experimentos\comparacao_chaves_api.ps1 -Maquina Brisingr -Etapa Executar
+# Consultar os registros salvos:
+.\scripts\experimentos\comparacao_chaves_api.ps1 -Maquina Brisingr -Etapa Analisar
+```
+
+Na segunda máquina, substituir `Brisingr` por `VIX`. `Conferir` é somente leitura;
+`Compilar` produz apenas a DLL. `Preparar` congela o plano sem busca. `Executar` prepara
+o plano quando ausente e executa ou retoma os pares. A retomada exige a mesma revisão,
+compilação, máquina e arquivos; não atualizar o código durante a campanha. Pares
+interrompidos são repetidos integralmente, sem apagar as tentativas anteriores.
+
+Os resultados ficam em `outputs/ufes/brkga/campanhas/chaves_api_cfg3_180s_brisingr/`
+ou `chaves_api_cfg3_180s_vix/`, com plano, catálogo, coleção de registros e análise.
+Os registros identificam motor, compilação, versão do decoder e `genes_por_aula`;
+a análise recusa misturas. O resumo inclui factibilidade, FO, avaliações, gerações,
+curvas e comparações pareadas; inferência só com a matriz completa de pares.
+
 ### Comparação UFES de uma ou duas chaves por aula
 
 **Decisão vigente: manter duas chaves por aula no BRKGA UFES.** O piloto local revisado
@@ -403,7 +461,7 @@ favorece essa representação na FO aos 120 s. A síntese está em
 [resultado e justificativa](#resultado-revisado-e-escolha-da-representação);
 o histórico da decisão fica no [CHANGELOG](../CHANGELOG.md).
 
-O braço `compartilhada` usa a mesma chave para desempatar as aulas e escolher a alocação
+Este perfil usa o motor Python. O braço `compartilhada` usa a mesma chave para desempatar as aulas e escolher a alocação
 na RCL; `duas_chaves` usa uma chave para cada decisão. A comparação altera somente essa
 representação, mantendo motor, avaliador, RCL e parâmetros. A pergunta principal é qual
 representação entrega menor FO factível em 120 s nas quatro instâncias atuais de treino.

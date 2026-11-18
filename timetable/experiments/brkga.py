@@ -77,6 +77,7 @@ def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
         raise ValueError('Problema BRKGA desconhecido')
     entrada['decodificador'] = {'versao': dec.versao, 'rcl_tamanho': rcl_tamanho,
                                 'tamanho_cromossomo': dec.tamanho,
+                                'genes_por_aula': 1 if chave_compartilhada else 2,
                                 'genes': ('mesma chave por aula para prioridade e escolha na RCL'
                                           if chave_compartilhada else
                                           'prioridade por aula; escolha na RCL por aula')}
@@ -107,8 +108,8 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
     motor_nativo = None
     busca = buscar
     if motor == 'api_cpp':
-        if problema != 'ufes' or chave_compartilhada:
-            raise ValueError('API híbrida disponível somente para UFES com duas chaves')
+        if problema != 'ufes':
+            raise ValueError('API híbrida disponível somente para UFES')
         from timetable.solver.brkga.compilar_api import conferir_binario
         from timetable.solver.brkga.hibrido import buscar as buscar_api
 

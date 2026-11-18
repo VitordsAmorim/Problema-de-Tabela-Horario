@@ -1288,7 +1288,14 @@ O terminal faz calibração preservada no treino, congela motor/compilação e u
 temporal comum. Os perfis limitam chamadas do target, não o relógio da campanha; a seleção
 de elites é separada. Não iniciar na mesma máquina enquanto a campanha ALNS estiver ativa.
 
-A comparação de uma ou duas chaves no BRKGA UFES tem
+A comparação com API C++ possui [perfil próprio de uma e duas chaves](BRKGA_E_CPLEX.md#comparação-de-uma-e-duas-chaves-com-a-api):
+20 sementes, 180 s totais, quatro instâncias de treino e `cfg3` fixa nos dois braços.
+São 160 buscas (8 h nominais), com sementes e pastas separadas para Brisingr e VIX.
+O executor reutiliza as quatro referências selecionadas de `iniciais_fo_gulosa_treino_100`
+e não inicia buscas na etapa de conferência. A configuração foi selecionada com duas
+chaves; o estudo isola a representação sob parâmetros fixos, sem nova sintonia.
+
+A comparação de uma ou duas chaves com motor Python no BRKGA UFES tem
 [protocolo e comandos próprios](BRKGA_E_CPLEX.md#comparação-ufes-de-uma-ou-duas-chaves-por-aula),
 com os hashes atuais das quatro instâncias de treino, referências novas de semente 42,
 30 sementes de busca e orçamento de 120 s por braço. O menu PowerShell seleciona um perfil

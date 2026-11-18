@@ -139,6 +139,16 @@ def selecionar_pares(registros: list[dict], plano: dict, *,
         if ("rcl" in plano
                 and registro["entrada"]["decodificador"]["rcl_tamanho"] != plano["rcl"]):
             raise ValueError("RCL diverge do plano")
+        if plano.get("motor_brkga") == "api_cpp":
+            motor = registro["configuracao"].get("motor_brkga", {})
+            dec = registro["entrada"]["decodificador"]
+            genes = plano["genes_por_variante"][tarefa["grupo"]]
+            versao = ("ufes_chave_compartilhada_mrv_rcl_v1" if genes == 1
+                      else "ufes_prioridades_mrv_rcl_v1")
+            if (motor.get("nome") != "api_cpp"
+                    or motor.get("compilacao") != plano["compilacao_api"]
+                    or dec.get("genes_por_aula") != genes or dec["versao"] != versao):
+                raise ValueError("Motor, compilação ou representação diverge do plano API")
         grupo = tentativas[(tarefa["par_id"], tentativa)]
         if tarefa["grupo"] in grupo:
             raise ValueError("Registro duplicado para a tarefa e tentativa")
