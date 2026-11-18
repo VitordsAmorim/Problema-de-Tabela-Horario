@@ -13,6 +13,15 @@ O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e 
 separados, controle uniforme e referências externas de qualidade. Os fluxos BRKGA e MILP
 deste guia pertencem ao projeto da dissertação.
 
+## Percentuais das tabelas temporais UFES
+
+As tabelas de ALNS e BRKGA usam a redução percentual contra a grade Manual:
+`gap_M = 100 * (FO_manual - FO_best) / FO_manual`. Valores positivos indicam melhoria.
+Sem Manual disponível ou com FO manual zero, o percentual fica sem valor.
+A coluna Construtivo pertence apenas ao ALNS; o BRKGA gera sua população inicial.
+Artigo e dissertação incluem o mesmo arquivo de tabelas em
+`artigo_dissertacao/tabelas/resultados_ufes_temporais.tex`.
+
 ## Roteiro para novas rodadas ALNS
 
 Executar os blocos abaixo em ordem. UFES e ITC usam o mesmo executor temporal, com

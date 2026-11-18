@@ -41,6 +41,14 @@ verificado. Os guias vigentes continuam como fonte textual canônica. Gráficos 
 uma pasta de consulta com índice de origem e hashes; campanhas, figuras consumidas
 pelo artigo, dissertação e referências não são movidas nem alteradas.
 
+## 17/11/2026: Referência Manual nos gaps das tabelas temporais
+
+Por solicitação do autor, os percentuais do ALNS e do BRKGA passam a usar
+a FO Manual como denominador e referência, preservando o sinal de redução.
+Sem Manual disponível, o gap não é calculado. A tabela BRKGA deixa de exibir
+o construtivo, pois ele não inicializa sua população. Artigo e dissertação
+compartilham as tabelas corrigidas; registros e recortes históricos não mudam.
+
 ## 17/11/2026: Coleta BRKGA das seis instâncias pendentes
 
 Após os dois insucessos de ALG_20262 a 40 s, o autor solicita duas execuções

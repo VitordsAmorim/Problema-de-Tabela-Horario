@@ -1031,14 +1031,15 @@ O grupo Construtivo apresenta $f_C$, a FO da única solução inicial utilizada.
 Para o ALNS, cada observação é a melhor FO factível disponível até 180 segundos
 totais; $f_{best}$ é o menor desses valores entre as dez sementes,
 $f_{avg}$ a média aritmética e DP o desvio-padrão amostral.
-A redução percentual em relação à inicial é
-$gap_C = 100\,(f_C-f_{best})/f_C$. 
+A redução percentual em relação ao Manual é $gap_M=100\,(f_M-f_{best})/f_M$.
+Valores positivos indicam melhoria; sem Manual disponível ou com $f_M=0$,
+o gap não é calculado.
 A Tabela~\ref{tab:brkga-180s} apresenta os resultados disponíveis do BRKGA,
 com a configuração 3 e orçamento total por execução indicado na coluna $B$:
 180 segundos nas quatro instâncias de treino e 40 segundos nas demais seis.
-As colunas Manual e Construtivo são referências fixas, iguais às da
-Tabela~\ref{tab:ufes-180s}; o construtivo não inicializa a população BRKGA.
-As estatísticas do BRKGA e sua redução relativa a $f_C$ são calculadas
+A coluna Manual usa a mesma referência da Tabela~\ref{tab:ufes-180s}.
+O BRKGA gera sua própria população inicial, sem solução construtiva prévia.
+As estatísticas do BRKGA e sua redução relativa a $f_M$ são calculadas
 com as melhores grades factíveis disponíveis no prazo, revalidadas pelo
 avaliador completo. DP é o desvio-padrão amostral. Os traços indicam ausência
 de solução factível no prazo, como ocorreu em Alegre-ES (2026/2), sem provar
@@ -1058,91 +1059,7 @@ como registro bibliográfico, sem confronto numérico com a campanha atual.
 % sala por encontro com origem e célula da matriz em salas/, penalidades e hashes no manifesto.
 % Versões anteriores em historico/v20261109 e historico/v20261111_lab2_20.
 % Entradas, pesos e assinatura do modelo coincidem entre o Manual e o lote atual.
-\begin{table}[htbp]
-\centering\small
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.12}
-\caption{Resultados preliminares nas instâncias UFES atuais: dez sementes por instância,
-100 execuções factíveis do ALNS e orçamento de 180 segundos totais por execução.}
-\label{tab:ufes-180s}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
-\toprule
-\multirow{2}{*}{Instâncias} & Manual & Construtivo & \multicolumn{4}{c}{ALNS} \\
-\cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(l){4-7}
-  & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
-\midrule
-Alegre-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & ND & 1505  & 1310 & 1325,00 & 7,45  & 12,96 \\
-Alegre-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & ND & 195   & 120  & 125,00  & 3,33  & 38,46 \\
-Alegre-ES (2026/1)  & ND   & 2085  & 730  & 759,50  & 17,71 & 64,99 \\
-Alegre-ES (2026/2)  & ND   & 20615 & 1535 & 1547,00 & 8,23  & 92,55 \\
-Vitória-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & \ManualFO{VIX_20232} & 355 & 135 & 135,00 & 0,00 & 61,97 \\
-Vitória-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & \ManualFO{VIX_20241} & 155 & 25  & 31,50  & 3,37 & 83,87 \\
-Vitória-ES (2025/1) & \ManualFO{VIX_20251} & 820 & 525 & 528,50 & 2,42 & 35,98 \\
-Vitória-ES (2025/2) & \ManualFO{VIX_20252} & 615 & 435 & 439,50 & 1,58 & 29,27 \\
-Vitória-ES (2026/1) & \ManualFO{VIX_20261} & 665 & 325 & 326,50 & 2,42 & 51,13 \\
-Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & 435 & 440,50 & 4,97 & 29,84 \\
-\bottomrule
-\end{tabular*}
-\par\smallskip
-% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
-% \begin{minipage}{\linewidth}
-% \footnotesize
-% \textit{Notas:} As estatísticas usam somente execuções
-% completas e factíveis. $f_C$ é a FO da inicial fixa e DP é amostral.
-% $f_M$ é a FO da grade UFES reconstruída, com salas do cadastro da instância:
-% a publicada quando compatível e, nos demais encontros, a escolhida pelo modelo
-% de alocação descrito no texto. ND indica ausência de grade completa no acervo.
-% $^{\dagger}$~Instâncias de treino usadas na sintonia. As demais seis são
-% descritas sem declaração de independência histórica, cuja auditoria está pendente.
-% A Toy-UFES é didática e não integra esta campanha. O protocolo completo prevê
-% 20 execuções por instância e método; esses resultados ainda não estão disponíveis.
-% \end{minipage}
-\par\bigskip
-
-% Fontes: tabelas/brkga_ufes_180s.json e tabelas/brkga_ufes_40s.json.
-% Contagens, sementes, recibos, orçamentos e hashes preservados nos recortes.
-\caption{Resultados do BRKGA com brkgaAPI e dois genes por aula nas instâncias
-UFES; $B$ indica o orçamento total por execução, em segundos. Traços indicam
-ausência de solução factível no prazo.}
-\label{tab:brkga-180s}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
-\toprule
-\multirow{2}{*}{Instâncias} & \multirow{2}{*}{$B$} & Manual & Construtivo
-  & \multicolumn{4}{c}{BRKGA} \\
-\cmidrule(lr){3-3}\cmidrule(lr){4-4}\cmidrule(l){5-8}
-  & & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_C(\%)$ \\
-\midrule
-Alegre-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & 180 & ND & 1505  & 1475 & 1537,50 & 88,39 & 1,99 \\
-Alegre-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & 180 & ND & 195   & 230 & 237,50 & 10,61 & -17,95 \\
-Alegre-ES (2026/1)  & 40 & ND & 2085  & 925 & 997,50 & 102,53 & 55,64 \\
-Alegre-ES (2026/2)  & 40 & ND & 20615 & --- & --- & --- & --- \\
-Vitória-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & 180 & \ManualFO{VIX_20232} & 355 & 270 & 275,00 & 7,07 & 23,94 \\
-Vitória-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & 180 & \ManualFO{VIX_20241} & 155 & 185 & 192,50 & 10,61 & -19,35 \\
-Vitória-ES (2025/1) & 40 & \ManualFO{VIX_20251} & 820 & 760 & 802,50 & 60,10 & 7,32 \\
-Vitória-ES (2025/2) & 40 & \ManualFO{VIX_20252} & 615 & 630 & 645,00 & 21,21 & -2,44 \\
-Vitória-ES (2026/1) & 40 & \ManualFO{VIX_20261} & 665 & 610 & 620,00 & 14,14 & 8,27 \\
-Vitória-ES (2026/2) & 40 & \ManualFO{VIX_20262} & 620 & 610 & 617,50 & 10,61 & 1,61 \\
-\bottomrule
-\end{tabular*}
-\par\smallskip
-% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
-% \begin{minipage}{\linewidth}\footnotesize
-% \textit{Notas:} --- indica ausência de solução factível no prazo, não zero ou inviabilidade.
-% $f_M$ e $f_C$ são as referências da Tabela~\ref{tab:ufes-180s}.
-% O BRKGA constrói sua própria população; $gap_C$ é a redução da melhor
-% FO em relação ao construtivo de referência, não uma melhoria de sua inicial.
-% $^{\dagger}$~Instâncias de treino; a independência histórica das demais seis
-% permanece pendente de auditoria. ND indica ausência de grade Manual completa.
-% \end{minipage}
-\end{table}
+\input{../tabelas/resultados_ufes_temporais.tex}
 
 % Fonte: docs/referencias/ERI-ES-2024-ARTIGO.pdf, p. 9, Tabela 1.
 % Valores conferidos com a transcrição confirmada pelo autor.

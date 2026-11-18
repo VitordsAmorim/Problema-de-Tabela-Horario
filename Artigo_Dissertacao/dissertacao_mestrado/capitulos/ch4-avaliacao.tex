@@ -131,6 +131,24 @@ algoritmos exigem a mesma versão de instância, pesos e avaliador. Os valores
 de 2023/2 e 2024/1 são descritivos, pois essas instâncias pertencem ao treino;
 resultados de campanhas anteriores não são comparados diretamente a $f_M$.
 
+\section{Resultados temporais preliminares UFES}
+As Tabelas~\ref{tab:ufes-180s} e~\ref{tab:brkga-180s} apresentam os lotes
+preliminares atuais. O ALNS tem dez sementes por instância e 180 segundos
+totais por execução. O BRKGA usa brkgaAPI, dois genes por aula e configuração 3,
+com 180 segundos nas quatro instâncias de treino e 40 segundos nas demais seis.
+Esses orçamentos distintos não sustentam comparação sob tempo comum.
+As melhores grades no prazo foram revalidadas pelo avaliador completo;
+$f_{best}$ é a menor FO, $f_{avg}$ a média e DP o desvio-padrão amostral.
+O Manual é uma referência fixa por instância, com entradas, pesos e assinatura
+do modelo compatíveis com esses lotes. A redução percentual é
+$gap_M=100\,(f_M-f_{best})/f_M$; valores positivos indicam melhoria.
+Sem Manual disponível (ND) ou com $f_M=0$, o gap não é calculado.
+Traços na FO indicam ausência de solução factível no prazo, sem provar inviabilidade.
+O construtivo da tabela ALNS é sua inicial salva; o BRKGA gera sua própria
+população e não exige uma solução construtiva previamente gerada.
+As fontes e os identificadores dos registros acompanham as tabelas no arquivo
+compartilhado com o artigo; não foram realizadas novas execuções para esses cálculos.
+\input{../tabelas/resultados_ufes_temporais.tex}
 \section{Ablação, sensibilidade e estudo fatorial}
 A ablação da seleção reativa compara-a com seleção uniforme, mantendo os
 demais parâmetros, iniciais, orçamento e sementes. Essa é a comparação
