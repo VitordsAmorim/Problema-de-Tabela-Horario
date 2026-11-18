@@ -11,6 +11,12 @@ Layout: `outputs/<ufes|itc>/<metodo>/{campanhas,irace}/<nome>/`.
 Métodos: `solucoes_construtivas`, `alns`, `brkga`, `milp` (UFES).
 O caminho é estável; estado e finalidade ficam nos metadados.
 
+A sequência VIX de cinco dias por método usa três pastas: controle/preparação em
+`ufes/alns/irace/irace_ufes_sequencia_5dias/`, ALNS em
+`ufes/alns/irace/alns_ufes_11_vix_5dias/` e BRKGA em
+`ufes/brkga/irace/brkga_api_ufes_vix_5dias/`. Preservar e transferir as três completas.
+Consultar [protocolo e arquivos](../docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
+
 | Conservar | Necessidade |
 |---|---|
 | Manifesto/plano, catálogo e estado | Matriz prevista, protocolo, sementes, commit, ambiente, parâmetros e hashes |

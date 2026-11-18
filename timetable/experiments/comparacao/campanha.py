@@ -145,6 +145,9 @@ def resultado_tarefa(pasta: Path, tarefa: dict, manifesto_sha: str) -> dict | No
 
 
 def worker(pasta: Path, tarefa_id: str) -> None:
+    from timetable.experiments.execucao_dedicada import vincular_worker
+
+    vincular_worker()
     from .adaptadores import executar
 
     m = conferir(pasta)

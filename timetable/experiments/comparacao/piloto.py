@@ -750,6 +750,9 @@ def conferir_calibracao(plano: dict) -> None:
 
 
 def main() -> int:
+    from timetable.experiments.execucao_dedicada import vincular_worker
+
+    vincular_worker()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=["conferir", "executar", "resumir", "worker", "calibrar"])
     ap.add_argument("--problema", choices=["ufes", "itc2007_cbctt"])

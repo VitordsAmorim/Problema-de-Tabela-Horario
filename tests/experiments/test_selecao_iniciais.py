@@ -164,6 +164,9 @@ def test_remedicao_preserva_grade_seed_e_origem_e_rejeita_mudanca(estudo_toy, mo
 
 def test_remede_as_quatro_grades_selecionadas_do_treino(tmp_path, monkeypatch):
     plano = json.loads((RAIZ / "config/ufes/alns_irace_11.json").read_bytes())
+    # Este controle reproduz as quatro grades históricas; as duas ALG novas ainda
+    # dependem do estudo explícito e não são iniciais selecionadas no plano-base.
+    plano["instancias"] = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
     raiz = tmp_path / "repo"
     relativos = {"config/ufes/pesos_soft.toml", "config/ufes/protocolo.toml",
                  "requirements-lock.txt"}

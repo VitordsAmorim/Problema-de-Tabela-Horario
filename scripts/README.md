@@ -14,6 +14,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 |---|---|
 | CLI | `python -m timetable.cli` |
 | Campanhas ALNS/BRKGA | `python -m timetable.experiments.comparacao.cli --help` |
+| Sequência VIX: ALNS → BRKGA API, cinco dias por método | `experimentos/iniciar_irace_ufes_5dias.bat`; conferência/status em `experimentos/irace_ufes_5dias.ps1` |
 | irace BRKGA API: 24h ou semana, 180 s totais | `experimentos/irace_brkga_api.ps1 -Perfil 24h -Etapa Conferir` |
 | Sintonia temporal UFES, 11 parâmetros conjuntos | `python -m timetable.experiments.comparacao.cli`, plano `config/ufes/alns_irace_11.json` |
 | Reprodução da sintonia UFES a 740 iterações | `tuning/irace/bin/run_irace.ps1` |

@@ -61,6 +61,30 @@ Em campanha longa, impedir suspensão na tomada e registrar ambiente e concorrê
 
 ## Segundo computador
 
+**Sequência ALNS → BRKGA API, cinco dias estimados por método:** preparar a VIX com
+a revisão commitada que contém
+[`iniciar_irace_ufes_5dias.bat`](../scripts/experimentos/iniciar_irace_ufes_5dias.bat),
+a `.venv` local e R/irace nas versões acima. Não copiar a `.venv` da Brisingr.
+Abrir esse BAT por duplo clique inicia a preparação e as duas sintonias automaticamente.
+O [protocolo](EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix) descreve as etapas,
+sementes, limites e as três pastas completas que devem ser coletadas ao final.
+
+Opções no terminal do VS Code, na raiz, sem iniciar buscas:
+
+```powershell
+.\scripts\experimentos\irace_ufes_5dias.ps1 -Etapa Conferir
+.\scripts\experimentos\irace_ufes_5dias.ps1 -Etapa Status
+```
+
+O BAT não atualiza Git nem instala pacotes. Confere a revisão, o lock instalado e R/irace;
+confere ou compila a API com `g++` **antes** da coleta e congela sua identidade.
+O computador deve permanecer na tomada, com a janela aberta e sem outras campanhas.
+A suspensão automática é impedida durante a execução, sem mudar o plano de energia;
+ao encerrar, essa solicitação é liberada. Isso não bloqueia desligamento, reinicialização
+ou suspensão manual/por fechamento da tampa. Fechar a janela encerra também os processos
+filhos. Abrir novamente o mesmo BAT retoma na revisão original; nunca atualizar código
+ou dependências entre uma interrupção e a retomada.
+
 Para a primeira sintonia UFES de 24 horas, sincronizar os commits na VIX e usar:
 
 ```powershell

@@ -241,6 +241,9 @@ def rodar_irace(
 
 
 def target(argumentos: list[str]) -> None:
+    from timetable.experiments.execucao_dedicada import vincular_worker
+
+    vincular_worker()
     pasta, rodada = Path(argumentos[0]), Path(argumentos[1])
     m = conferir(pasta)
     p = m["plano"]

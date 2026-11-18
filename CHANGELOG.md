@@ -13,6 +13,18 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/11/2026: Sequência irace UFES de cinco dias por método na VIX
+
+O autor aprovou duas rodadas independentes de 900 avaliações por método, com 180 s
+totais sequenciais e cinco sementes novas por instância para selecionar todas as elites
+distintas e a referência. O treino inclui as duas ALG de 2025; as seis reservadas ficam
+fora das buscas. O coordenador prepara as iniciais, calibra na VIX, executa ALNS e só
+então BRKGA API com dois genes e as mesmas referências de fixas. Cada janela de cinco
+dias é estimativa, não prazo rígido. A revisão e o binário são congelados; falhas
+preservam evidências e interrompem o fluxo; empate não força vencedora. O BAT permite
+retomada e impede suspensão automática enquanto executa. As futuras 20/N repetições
+de avaliação permanecem separadas. A implementação não constitui medição na VIX.
+
 ## 17/11/2026: Salvar a melhor grade de cada execução ALNS-ITC em TXT oficial
 
 Por decisão do autor, novas execuções ALNS-ITC guardam a melhor grade factível no

@@ -16,6 +16,9 @@ from timetable.experiments.armazenamento import area_teste, caminho_teste  # noq
 
 
 def main():
+    from timetable.experiments.execucao_dedicada import vincular_worker
+
+    vincular_worker()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--categoria", required=True)
     ap.add_argument("--problema", default="ufes", choices=["ufes", "itc", "itc2007_cbctt"])

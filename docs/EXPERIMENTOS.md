@@ -117,6 +117,71 @@ na Brisingr; não inclui a seleção das 100 sementes. Na VIX, remedir esse cust
 com as mesmas grades antes de executar o piloto temporal. O carregador recusa crédito de
 tempo de outra máquina. As iniciais históricas de 20260909 ficam somente para reprodução.
 
+### Sequência de cinco dias por método na VIX
+
+Perfil: [`config/ufes/irace_sequencia_5dias.json`](../config/ufes/irace_sequencia_5dias.json).
+Executar somente na **VIXNBK235659 dedicada**, em revisão commitada, com Python 3.11.9,
+R 4.6.1, irace 4.4.3 e dependências do lock. O duplo clique em
+[`iniciar_irace_ufes_5dias.bat`](../scripts/experimentos/iniciar_irace_ufes_5dias.bat)
+inicia ou retoma toda a sequência: preparação comum → ALNS → BRKGA API.
+A preparação e a coleta científica ocorrem na VIX; desenvolvimento e testes podem ocorrer
+na Brisingr. Nenhum resultado de calibração da Brisingr substitui a medição na VIX.
+
+O treino contém ALG_20232, ALG_20241, ALG_20251, ALG_20252, VIX_20232 e VIX_20241.
+As seis reservadas ficam fora das buscas. A preparação conserva as quatro iniciais
+selecionadas e remede seu custo exigindo a mesma grade e FO. Nas duas ALG de 2025,
+executa o estudo vigente dos quatro construtivos com sementes 1001–1100 e seleciona
+somente `fo_gulosa_cpp`: menor FO factível, menor semente no empate. Esse estudo
+adicional precede a janela estimada de dez dias. O BRKGA usa as mesmas referências
+de aulas fixas, **dois genes por aula**, sem inserir essas grades na população.
+
+| Etapa por método | ALNS | BRKGA API |
+|---|---:|---:|
+| Calibração e confirmação | 36 + 12 avaliações | 48 avaliações |
+| Check técnico do target | 3 avaliações | 3 avaliações |
+| Duas rodadas independentes de irace | 2 × 900; 90 h nominais | 2 × 900; 90 h nominais |
+| Seleção: cinco sementes novas por instância | Até 11 candidatas; 16h30 | Até 9 candidatas; 13h30 |
+| Janela estimada, incluindo margem | 120 h | 120 h |
+
+Cada chamada recebe **180 s totais contabilizados**, com uma execução por vez.
+O máximo de candidatas é estimativa com os controles congelados: cinco sobreviventes
+por rodada ALNS e quatro no BRKGA, mais a referência, deduplicadas. Todas as elites
+finais são reavaliadas; não se descartam elites para cumprir a previsão.
+`maxExperiments` limita avaliações, não tempo de relógio; o irace pode ultrapassar
+o número solicitado ao completar blocos. Não há corte forçado às 120 horas.
+
+ALNS: onze parâmetros conjuntos, B=80–140 condicionado à vazão medida e horizonte
+térmico definido no piloto local, seguido de confirmação nas seis instâncias.
+BRKGA API: cinco parâmetros; a calibração mede o teto admissível da população.
+O racing ALNS usa `firstTest=6`, `blockSize=1`, `mu=6`, cinco iterações e cinco
+sobreviventes; o BRKGA usa `firstTest=1`, `blockSize=6`, `mu=6`, quatro iterações
+e quatro sobreviventes. Ambos usam `eachTest=1`, Friedman, confiança 0,95,
+elitismo e `postselection=false`. As sementes de cada etapa estão no perfil,
+com blocos disjuntos e verificação de colisões nos registros locais disponíveis.
+Acervos não disponíveis na máquina não são certificados por essa verificação.
+
+Uma falha técnica ou calibração insuficiente interrompe a sequência e registra o
+motivo. Reabrir o BAT na mesma revisão retoma os estudos e matrizes por registro;
+rodadas completas são verificadas, e rodadas interrompidas usam checkpoints/cache
+do irace. Pilotos ALNS completos são reutilizados por hash; um piloto ALNS incompleto
+fica preservado e ganha outra tentativa. O BRKGA só começa após a seleção ALNS
+terminar. Empate fica registrado sem vencedora e não impede a sintonia independente
+do BRKGA. As futuras 20/N execuções de avaliação **não são iniciadas** pelo BAT.
+
+Pastas preservadas:
+
+- `outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/`: `fluxo.json`, `estado.json`,
+  `execucao.log`, auditoria de sementes e preparação comum das iniciais.
+- `outputs/ufes/alns/irace/alns_ufes_11_vix_5dias/`: calibração, `sintonia/`,
+  `selecao/` e `concluido.json` com a configuração escolhida ou decisão pendente.
+- `outputs/ufes/brkga/irace/brkga_api_ufes_vix_5dias/`: o mesmo conjunto para a API.
+
+Em cada `selecao/`, `resumo.json` contém factibilidade, FO, tempo e ranking;
+`eventos_melhoria.csv` conserva os pontos para curvas. Manifestos, coleções de registros,
+Rdata, elites e logs permanecem junto aos resultados. Transferir **as três pastas inteiras**,
+sem apagar os originais; campanhas são ignoradas pelo Git. Para retomar em vez de analisar,
+preservar também o checkout, a `.venv` local e `.tmp/brkga_api/` na VIX.
+
 ### Primeira versão de 24 horas na VIX
 
 Este plano conserva a amostra original de quatro instâncias. Seus limites e comandos
