@@ -77,6 +77,9 @@ config/ufes/experimento_tuned_*.toml
 docs/gerados/
 tmp/
 to_delete/
+/alns_vix_*/
+/alns_vix_*.zip
+/output/pdf/
 outputs/*
 !outputs/README.md
 !outputs/migracao_layout_20260917.json
