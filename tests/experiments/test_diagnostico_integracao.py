@@ -36,6 +36,7 @@ def test_estudo_real_toy_preserva_matriz_e_historico_compacto(repositorio, monke
     monkeypatch.setenv("PYTHONHASHSEED", "0")
     monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(repositorio))
     monkeypatch.setattr(diagnostico_alns, "TREINO_UFES", ("toy_UFES",))
+    monkeypatch.setattr(diagnostico_alns, "TREINO_UFES_HISTORICO", ("toy_UFES",))
     monkeypatch.setattr(diagnostico_alns, "RAIZ", repositorio)
     monkeypatch.setattr(diagnostico_alns.platform, "node", lambda: "VIXNBK235659")
     monkeypatch.setattr(diagnostico_alns, "codigo_em_execucao", lambda _: {"commit": "teste"})
@@ -72,9 +73,9 @@ def test_target_uniforme_real_condicional_e_cache(repositorio, tmp_path, monkeyp
     monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(repositorio))
     monkeypatch.setattr(adaptadores, "__file__", str(
         repositorio / "timetable/experiments/comparacao/adaptadores.py"))
-    p = modelo("ufes", "alns")
+    p = modelo("ufes", "alns", espaco_parametros="alns_ufes_selecao")
     p.update(etapa="sintonia", nome="uniforme", tempo_total_s=2, max_experiments=20,
-             seeds_irace=[17], espaco_parametros="alns_ufes_selecao",
+             seeds_irace=[17],
              instancias=["toy"], instancias_sintonia=["toy"])
     p["particoes"] = {"treino": ["toy"], "validacao": [], "avaliacao_final": [], "descritivo": []}
     p["entradas"] = {"toy": {

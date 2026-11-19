@@ -2,6 +2,7 @@
 
 import json
 import runpy
+import subprocess
 
 import pytest
 
@@ -69,6 +70,18 @@ def test_acervo_auxiliar_restauravel(tmp_path):
     indice = json.loads((RAIZ / "outputs/acervo/indice.json").read_bytes())
     item = next(p for p in indice["pacotes"] if p["pacote"].endswith("/apoio_tmp.zip"))
     pacote = RAIZ / item["pacote"]
+    if not pacote.exists():
+        # A cópia de trabalho dispensa este ZIP. Validar seus bytes na área temporária.
+        origem = "148d4bf4047e22f24022f04e280add365a727c80:" + item["pacote"]
+        arquivo = subprocess.run(["git", "show", origem], cwd=RAIZ, capture_output=True)
+        if arquivo.returncode:
+            raso = subprocess.check_output(
+                ["git", "rev-parse", "--is-shallow-repository"], cwd=RAIZ)
+            if raso.strip() == b"true":
+                pytest.skip("Pacote auxiliar fora do checkout e do histórico raso")
+            pytest.fail(arquivo.stderr.decode(errors="replace"))
+        pacote = tmp_path / pacote.name
+        pacote.write_bytes(arquivo.stdout)
     assert sha256_bytes(pacote.read_bytes()) == item["sha256"]
     meta = restaurar(pacote, tmp_path / "restaurado")
     assert meta["tipo"] == "historico"

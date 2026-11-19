@@ -141,7 +141,7 @@ def test_conferir_padrao_sem_executar(capsys, monkeypatch):
     monkeypatch.setattr(estudo, "executar", lambda *a, **k: pytest.fail("Executou construção"))
     estudo.main(["--conferir"])
     plano = json.loads(capsys.readouterr().out)
-    assert plano["execucoes"] == 1600
+    assert plano["execucoes"] == 2400
     assert plano["sementes"] == list(range(1001, 1101))
     assert plano["semente_referencia"] is None
     assert plano["instancias"] == [n for n, p in estudo.particoes(RAIZ).items() if p == "treino"]

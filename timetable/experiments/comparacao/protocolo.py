@@ -110,7 +110,7 @@ def validar_plano(
             if set(plano["particoes"]["treino"]) & set(vigente["avaliacao_final"]):
                 raise ValueError("Teste reservado UFES não pode participar de treino ou piloto")
         if preservado and set(plano["particoes"]["treino"]) - set(TREINO_UFES):
-            raise ValueError("Campanhas UFES usam somente as quatro instâncias de treino")
+            raise ValueError("Campanhas UFES usam somente instâncias de treino do protocolo vigente")
     grupo = ETAPAS[plano["etapa"]]
     if plano["etapa"] == "selecao" and plano.get("escopo_selecao") == "treino":
         if plano["problema"] != "ufes":

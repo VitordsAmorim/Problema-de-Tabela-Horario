@@ -18,7 +18,7 @@ def test_controle_toy_real_matriz_completa_iniciais_medidas_e_retomada(repositor
     validar = protocolo.validar_plano
     monkeypatch.setattr(iniciais, "validar_plano", lambda p, r, **kw: validar(
         p, r, preservado=False, conferir_iniciais=kw.get("conferir_iniciais", True)))
-    p = modelo("ufes", "alns")
+    p = modelo("ufes", "alns", espaco_parametros="padrao")
     treino = copy.deepcopy(p["particoes"]["treino"])
     p.update(instancias=["toy_UFES"], tempo_total_s=2)
     p["particoes"] = {

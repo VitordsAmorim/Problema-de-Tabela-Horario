@@ -77,7 +77,7 @@ def preparar(destino: Path, cenario: str, protocolo: dict, runtime: dict,
     codigo = (codigo_em_execucao(raiz) if preservar else
               {"tipo": "checkout_descartavel", "raiz": str(raiz)})
     opcoes_iniciais = {}
-    if cenario in {"alns_reativo_740_4inst", "alns_reativo_1480"}:
+    if cenario in {"smoke_toy", "alns_reativo_740_4inst", "alns_reativo_1480"}:
         from timetable.experiments.protocolo_irace import instancias_treino
 
         opcoes_iniciais["instancias"] = instancias_treino(

@@ -20,11 +20,24 @@ from timetable.problems.ufes.contexto import montar_contexto
 pytestmark = pytest.mark.integracao
 
 
-def test_conjunto_explicito_carrega_so_as_quatro_iniciais_de_treino(tmp_path):
+@pytest.fixture(scope="module")
+def entradas_treino_preservadas():
+    from timetable.experiments.artefatos import diretorio_iniciais_padrao
+    from timetable.experiments.entradas import resolver_instancia_ufes
     from timetable.experiments.protocolo_irace import instancias_treino
 
-    entradas = instancias_treino(
-        RAIZ / "tuning/irace/scenarios/alns_reativo_1480/scenario.txt", RAIZ)
+    cenario = RAIZ / "tuning/irace/scenarios/alns_reativo_1480/scenario.txt"
+    manifesto = json.loads((diretorio_iniciais_padrao() / "manifesto.json").read_bytes())
+    return [
+        resolver_instancia_ufes(p, manifesto["iniciais"][p.stem]["instancia_sha256"], raiz=RAIZ)
+        for p in instancias_treino(cenario, RAIZ)
+    ]
+
+
+def test_conjunto_explicito_carrega_so_as_quatro_iniciais_de_treino(
+    tmp_path, entradas_treino_preservadas,
+):
+    entradas = entradas_treino_preservadas
     destino = tmp_path / "construtivos"
     manifesto = preparar_conjunto(destino, instancias=entradas)
     assert set(manifesto["iniciais"]) == {p.stem for p in entradas}
@@ -102,11 +115,9 @@ def test_falha_na_origem_nao_cria_conjunto(citavel, tmp_path):
     assert not destino.exists()
 
 
-def test_rodadas_irace_reutilizam_conjunto_sem_regravar(tmp_path):
+def test_rodadas_irace_reutilizam_conjunto_sem_regravar(tmp_path, entradas_treino_preservadas):
     destino = tmp_path / 'campanha/construtivos'
-    from timetable.experiments.protocolo_irace import instancias_treino
-    entradas = instancias_treino(
-        RAIZ / 'tuning/irace/scenarios/alns_reativo_1480/scenario.txt', RAIZ)
+    entradas = entradas_treino_preservadas
     primeiro = preparar_conjunto(destino, instancias=entradas)
     antes = {p: (p.stat().st_mtime_ns, p.read_bytes()) for p in destino.rglob('*.json')}
     assert preparar_conjunto(destino, instancias=entradas) == primeiro
