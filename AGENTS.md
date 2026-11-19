@@ -9,8 +9,13 @@ rastreabilidade e validade experimental. O índice dos guias é a seção Guias 
 
 ## Branches e worktrees
 
-- As branches permanentes são `development` e `main`. Desenvolver e validar na
-  `development`; promover a revisão validada à `main` quando o autor solicitar.
+- As branches permanentes são `development` e `main`. Desenvolver e validar na `development`.
+- Quando uma entrega estiver pronta, recomendar sua promoção à `main`. Informar o hash do
+  commit, resumir o que mudou e indicar quais verificações foram feitas e seus resultados.
+  Promover esse commit somente após aprovação explícita do autor.
+- Na Brisingr, usar o checkout principal para o desenvolvimento diário. Preservar os
+  worktrees `brkga-api-hibrida`, `brkga-coleta` e `construtivos-treino-100` com seus
+  resultados locais.
 - Antes de criar qualquer outra branch, local ou remota, ou qualquer worktree adicional
   (inclusive em HEAD destacado), explicar a necessidade e aguardar aprovação explícita
   do autor para esse caso. A regra também se aplica a ferramentas que os criam automaticamente.
