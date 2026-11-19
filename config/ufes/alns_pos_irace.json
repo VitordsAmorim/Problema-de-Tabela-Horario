@@ -1,0 +1,93 @@
+{
+  "versao": 1,
+  "nome": "alns_pos_irace_vix_180s_brisingr",
+  "maquina": "Brisingr",
+  "tempo_total_s": 180,
+  "parallel": 1,
+  "perfil_5h": {
+    "nome": "alns_pos_irace_vix_180s_brisingr_5h",
+    "sementes": [2026113101, 2026113102, 2026113103, 2026113104, 2026113105,
+                 2026113106, 2026113107, 2026113108, 2026113109, 2026113110]
+  },
+  "sementes": [
+    2026113001,
+    2026113002,
+    2026113003,
+    2026113004,
+    2026113005,
+    2026113006,
+    2026113007,
+    2026113008,
+    2026113009,
+    2026113010,
+    2026113011,
+    2026113012,
+    2026113013,
+    2026113014,
+    2026113015,
+    2026113016,
+    2026113017,
+    2026113018,
+    2026113019,
+    2026113020
+  ],
+  "configuracao": {
+    "id": "r01_elite004",
+    "parametros": {
+      "avaliacao_incremental": true,
+      "debug": false,
+      "destroy_beta": 1.0,
+      "destroy_kappa": 8.781055,
+      "destroy_limit_decrescente": false,
+      "destroy_ops_ativos": null,
+      "fracao_destroy": 0.201338,
+      "minimo_destroy": 3,
+      "penalidade_adaptativa": false,
+      "penalidade_nao_alocada": 5782.647534,
+      "reheat_ativo": false,
+      "repair_k_regret": 3,
+      "repair_noise_insercao": 0.039306,
+      "repair_noise_prioridade": 5,
+      "repair_ops_ativos": null,
+      "repair_p_max_noise": null,
+      "selecao_operador": "selecao_reativa",
+      "selecao_reativa_b": 128,
+      "selecao_reativa_delta": 2.194334,
+      "temperatura_inicial": 143.991013,
+      "temperatura_minima": 0.479538,
+      "worst_sample_size": 13
+    }
+  },
+  "horizonte_resfriamento_iteracoes": 4943,
+  "espaco_parametros": "alns_ufes_11",
+  "origem": {
+    "manifesto": "outputs/acervo/ufes/derivados/alns_vix_24h/selecionados/manifesto_selecao.json",
+    "resumo": "outputs/acervo/ufes/derivados/alns_vix_24h/selecionados/resumo_selecao.json",
+    "manifesto_arquivo_sha256": "fa4500de0dd503c8220e84592c0a86303288146d40fb104ac2389a89e4f1ca73",
+    "resumo_arquivo_sha256": "70a601d59ecff77c7062b6067c5e0b9d796330cae47b1bbaa83807eb7311da16",
+    "zip_sha256": "63a4d3f0ceed8708d2a3e35f67e51bfe3a4037c3c57855d1e579e7eb2090ae28",
+    "commit": "44d799bacf4c5d60ac7c20cef935374d4d2af685"
+  },
+  "instancias_sha256": {
+    "ALG_20232": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+    "ALG_20241": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+    "ALG_20261": "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab",
+    "ALG_20262": "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2",
+    "VIX_20232": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+    "VIX_20241": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+    "VIX_20251": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
+    "VIX_20252": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900",
+    "VIX_20261": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2",
+    "VIX_20262": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6"
+  },
+  "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+  "referencias_treino": "config/ufes/alns_irace_11.json",
+  "seed_construcao_novas": 42,
+  "uso": "Execução da configuração congelada nas dez reais; sem comparação e sem nova seleção. Histórico de exposição das seis reservadas permanece pendente de auditoria.",
+  "construtivos_novas": [
+    "guloso_restricao_mrv_lcv",
+    "aleatorio",
+    "fo_gulosa_cpp",
+    "fo_elite"
+  ]
+}

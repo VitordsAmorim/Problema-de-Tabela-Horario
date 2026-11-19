@@ -1,0 +1,94 @@
+{
+  "versao": 1,
+  "tipo": "comparacao_chaves_ufes",
+  "maquina": "VIXNBK235659",
+  "dir_referencias": "outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos",
+  "seed_referencia": 42,
+  "sementes": [
+    2026124101,
+    2026124102,
+    2026124103,
+    2026124104,
+    2026124105,
+    2026124106,
+    2026124107,
+    2026124108,
+    2026124109,
+    2026124110,
+    2026124111,
+    2026124112,
+    2026124113,
+    2026124114,
+    2026124115,
+    2026124116,
+    2026124117,
+    2026124118,
+    2026124119,
+    2026124120
+  ],
+  "seed_ordem": 2026123998,
+  "limite_total_s": 180,
+  "marcos_s": [
+    30,
+    60,
+    90,
+    120,
+    150,
+    180
+  ],
+  "alvos_relativos": [
+    1,
+    0.9,
+    0.75
+  ],
+  "rcl": 2,
+  "parametros": {
+    "populacao": 20,
+    "geracoes": 30,
+    "fracao_elite": 0.3061,
+    "fracao_mutantes": 0.105,
+    "probabilidade_elite": 0.6875,
+    "tempo_max_s": 180,
+    "criterio_parada": "tempo"
+  },
+  "estatistica": {
+    "alpha": 0.05,
+    "bootstrap_replicas": 5000,
+    "seed_bootstrap": 2026111499
+  },
+  "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+  "instancias": {
+    "ALG_20232": {
+      "arquivo": "data/instances/ufes/ALG_20232.txt",
+      "instancia_sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+      "seed_referencia": 1035,
+      "referencia_sha256": "1ed15f8680fb1d11c465f1b6676a6f7fdf740adbd48f15c535533865ce90bae5"
+    },
+    "ALG_20241": {
+      "arquivo": "data/instances/ufes/ALG_20241.txt",
+      "instancia_sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+      "seed_referencia": 1086,
+      "referencia_sha256": "13d4b23bddd36736dd598bb8de782a94439e9e02846030c012c8bb5918770903"
+    },
+    "VIX_20232": {
+      "arquivo": "data/instances/ufes/VIX_20232.txt",
+      "instancia_sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+      "seed_referencia": 1010,
+      "referencia_sha256": "6f164caf06534990a77b718f8cdc5ebdea6b59116c9a62ad22938c48573f6e5f"
+    },
+    "VIX_20241": {
+      "arquivo": "data/instances/ufes/VIX_20241.txt",
+      "instancia_sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+      "seed_referencia": 1035,
+      "referencia_sha256": "a28ca5102aa79b10b427eeeb85b682df3bb29f7c3e49890b7f7765219f9ce379"
+    }
+  },
+  "motor_brkga": "api_cpp",
+  "genes_por_variante": {
+    "duas_chaves": 2,
+    "compartilhada": 1
+  },
+  "configuracao_base": "config/ufes/brkga_pos_irace.json",
+  "configuracao_base_sha256": "956db0eea973242a65a2e5c48cdeb0ac7659557723f47e3612d5dab014ef9b52",
+  "finalidade": "Sensibilidade da representação no treino, parâmetros cfg3 selecionados com dois genes; sem nova sintonia e sem avaliação final."
+}

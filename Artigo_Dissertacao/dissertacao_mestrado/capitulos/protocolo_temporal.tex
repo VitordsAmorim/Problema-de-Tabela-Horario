@@ -1,0 +1,221 @@
+\section{Estudo dos construtivos nas quatro instâncias de treino originais}
+\label{sec:iniciais-cem-sementes}
+
+O objetivo deste estudo é escolher o método de construção das iniciais
+do ALNS e, em seguida, selecionar uma grade factível por instância da
+amostra histórica de treino. O protocolo ampliado inclui também as duas instâncias
+de Alegre de 2025, que não participaram destas 1600 construções. Essas são duas decisões distintas: a primeira compara o
+comportamento dos métodos entre sementes; a segunda conserva a melhor
+solução observada do método escolhido. Não se avalia aqui o desempenho
+do ALNS após a busca nem a generalização para as seis instâncias reservadas.
+
+\subsection{Desenho do estudo e critérios de comparação}
+
+Foram comparados os quatro construtivos da Seção~\ref{sec:iniciais}:
+MRV--LCV, Aleatório, FO gulosa e FO elite.
+Utilizaram-se as sementes de 1001 a 1100 nas quatro
+instâncias de treino, sem uma tentativa adicional com semente 42:
+$4\times4\times100=1600$ construções. Não houve execução do ALNS neste
+estudo. Cada construção parte de um novo estado e de um gerador
+pseudoaleatório inicializado com sua semente. Compartilhar sementes
+define blocos de comparação, mas não significa que métodos diferentes
+consumam os mesmos números aleatórios nas mesmas decisões.
+
+A coleta ocorreu sequencialmente na Brisingr, com os mesmos pesos e
+as mesmas entradas congeladas. O ambiente utiliza Python 3.11.9 e
+fixa \texttt{PYTHONHASHSEED=0}.
+A ordem dos quatro métodos é rotacionada pelo resto da
+semente módulo quatro; cada método ocupa cada posição 25 vezes por
+instância. Essa rotação reduz o favorecimento sistemático de uma posição
+na sequência, sem eliminar toda oscilação de carga da máquina. A elite
+de candidatos foi fixada em 50\% e a recuperação por explosão permaneceu
+ativada, sem limite explícito de profundidade, nos quatro métodos.
+
+Cada execução termina ao concluir sua tentativa de construção, em vez
+de receber os 180 segundos destinados às metaheurísticas. O tempo de
+construção inclui a recuperação por explosão e exclui a preparação da
+instância e a avaliação canônica final, cujo tempo é registrado à parte. A
+avaliação final confere todas as restrições duras e registra separadamente
+faltantes e FO. O acervo contém 1600 grades; sua auditoria registrou
+1600 reavaliações, sem divergências, com 1511 soluções factíveis. As
+89 soluções restantes apresentaram aulas não alocadas, sem outras
+violações duras. Uma FO baixa com aulas ausentes não equivale a uma
+solução válida.
+
+Para classificar os métodos dentro de cada bloco de instância e semente,
+usa-se a ordem lexicográfica: solução factível primeiro, depois menor
+número de aulas não alocadas e, por fim, menor FO. Empates recebem postos
+médios. A média desses postos nas 100 sementes resume o desempenho por
+instância sem converter faltantes em uma penalidade arbitrária de FO.
+As estatísticas de FO usam somente as soluções factíveis; os tempos
+consideram todas as 100 tentativas. Não se agrega a FO bruta das quatro
+instâncias, que têm escalas diferentes.
+
+\subsection{Resultados dos quatro construtivos}
+
+A Tabela~\ref{tab:construtivos-treino-cem} apresenta factibilidade,
+qualidade, dispersão e tempo. FO gulosa obteve a menor média, o menor
+valor observado e o menor posto médio nas quatro instâncias. Nos
+400 blocos de instância e semente, foi o primeiro colocado em 385:
+99 em ALG\_20232, 86 em ALG\_20241 e 100 em cada instância de Vitória.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Comparação dos construtivos no treino UFES: 100 sementes por célula.}
+\label{tab:construtivos-treino-cem}
+\begin{tabular}{llrrrrrr}
+\hline
+Instância & Método & $n_f$ & FO média $\pm$ DP & Melhor & Pior &
+\shortstack{Tempo\\médio (s)} & Posto \\ \hline
+ALG\_20232 & MRV--LCV & 100 & $20560{,}0\pm0{,}0$ & 20560 & 20560 & 2,36 & 3,82 \\
+ & Aleatório & 99 & $16680{,}9\pm2962{,}7$ & 9885 & 23460 & 2,05 & 3,04 \\
+ & FO gulosa & 100 & $1840{,}9\pm279{,}1$ & 1505 & 3765 & 3,31 & 1,01 \\
+ & FO elite & 93 & $4796{,}9\pm1128{,}7$ & 2565 & 7870 & 3,31 & 2,13 \\ \hline
+ALG\_20241 & MRV--LCV & 100 & $27775{,}0\pm0{,}0$ & 27775 & 27775 & 1,70 & 3,19 \\
+ & Aleatório & 96 & $12185{,}9\pm2703{,}9$ & 6215 & 19445 & 1,44 & 2,32 \\
+ & FO gulosa & 86 & $372{,}2\pm107{,}1$ & 195 & 715 & 2,50 & 1,31 \\
+ & FO elite & 37 & $1760{,}5\pm487{,}9$ & 1005 & 3395 & 2,55 & 3,18 \\ \hline
+VIX\_20232 & MRV--LCV & 100 & $2075{,}0\pm0{,}0$ & 2075 & 2075 & 1,89 & 3,00 \\
+ & Aleatório & 100 & $3022{,}9\pm435{,}3$ & 2020 & 3980 & 1,41 & 3,98 \\
+ & FO gulosa & 100 & $531{,}4\pm103{,}7$ & 355 & 770 & 2,90 & 1,00 \\
+ & FO elite & 100 & $1573{,}6\pm285{,}8$ & 900 & 2300 & 2,84 & 2,02 \\ \hline
+VIX\_20241 & MRV--LCV & 100 & $1400{,}0\pm0{,}0$ & 1400 & 1400 & 2,30 & 2,95 \\
+ & Aleatório & 100 & $2509{,}8\pm383{,}9$ & 1700 & 3420 & 1,73 & 4,00 \\
+ & FO gulosa & 100 & $185{,}0\pm35{,}1$ & 155 & 320 & 3,40 & 1,00 \\
+ & FO elite & 100 & $1020{,}1\pm236{,}1$ & 500 & 1525 & 3,43 & 2,05 \\ \hline
+\end{tabular}
+\fonte{Estudo \texttt{construtivos\_treino\_100\_brisingr\_20261115}.
+$n_f$: soluções factíveis em 100 tentativas; DP: desvio amostral.
+FO condicionada à factibilidade; tempo de construção na Brisingr,
+sem preparação nem avaliação final. Posto médio inclui todas as tentativas;
+menor é melhor.}
+\end{table}
+
+A escolha envolve uma compensação entre qualidade e confiabilidade de
+uma tentativa isolada. MRV--LCV encontrou 400 soluções factíveis em 400
+tentativas, contra 395 do Aleatório, 386 de FO gulosa e 330 de FO elite.
+Em ALG\_20241, FO gulosa deixou uma aula não alocada em 14 sementes;
+essas execuções foram penalizadas na ordenação e excluídas das médias
+de FO factível. Portanto, a escolha não decorre de maior taxa de
+factibilidade em todos os casos. MRV--LCV manteve a mesma FO nas 100
+repetições de cada instância e não acionou a recuperação por explosão
+neste lote, coerentemente com seus desempates ordinários determinísticos.
+
+O Aleatório foi o mais rápido nas quatro instâncias. FO gulosa consumiu
+em média de 2,50 a 3,40 segundos por tentativa, entre 1,62 e 2,07 vezes
+o tempo do Aleatório. Esse custo é compatível com a avaliação das
+alternativas pela FO, mas os dados não isolam causalmente cada parcela
+do tempo. Os valores são medições da Brisingr e não constituem uma
+calibração para a VIX.
+
+\subsection{Comparações pareadas e alcance da decisão}
+
+A comparação pareada principal emprega o teste bilateral exato dos
+sinais sobre a ordem lexicográfica descrita acima. Dentro de cada
+instância, a correção de Holm abrange os seis pares de construtivos.
+A Tabela~\ref{tab:construtivos-pares} destaca as comparações envolvendo
+FO gulosa; as tentativas incompletas continuam nos 100 pares, sem lhes
+atribuir uma FO factível artificial. O maior valor-$p$ ajustado entre
+essas 12 comparações foi $2{,}49\times10^{-13}$. Esses resultados
+descrevem a variabilidade entre sementes nas instâncias fixadas.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Vitórias e derrotas de FO gulosa nos pares com a mesma semente.}
+\label{tab:construtivos-pares}
+\begin{tabular}{lrrr}
+\hline
+Instância & Contra MRV--LCV & Contra Aleatório & Contra FO elite \\ \hline
+ALG\_20232 & 100 / 0 & 100 / 0 & 99 / 1 \\
+ALG\_20241 & 86 / 14 & 88 / 12 & 95 / 5 \\
+VIX\_20232 & 100 / 0 & 100 / 0 & 100 / 0 \\
+VIX\_20241 & 100 / 0 & 100 / 0 & 100 / 0 \\ \hline
+\end{tabular}
+\fonte{Registros do mesmo estudo. Cada célula informa vitórias / derrotas
+de FO gulosa pela ordem factibilidade, faltantes e FO; não houve empates
+nesses pares. Uma vitória pode ocorrer entre duas soluções incompletas
+e não comprova factibilidade.}
+\end{table}
+
+Como síntese entre instâncias, o procedimento primeiro calcula o posto
+médio de cada método nas sementes de cada instância e depois ordena
+esses quatro valores dentro de cada instância. O teste de Friedman
+usa, assim, quatro blocos, e não 400 instâncias independentes. Os postos
+médios dessa segunda ordenação foram 1,00 para FO gulosa, 2,25 para FO
+elite, 3,25 para Aleatório e 3,50 para MRV--LCV. A estatística foi 9,30,
+com $p=0{,}0115$ obtido por enumeração dos 331776 arranjos de postos.
+Esse é um teste global de diferenças; não identifica sozinho quais
+pares diferem entre instâncias. Os testes por semente da tabela anterior
+não substituem um pós-teste entre instâncias nem uma avaliação em dados
+reservados. O acervo também contém Wilcoxon da FO restrito aos pares
+em que ambos os métodos foram factíveis; ele não testa a taxa de
+factibilidade e não é necessário ao critério ordinal adotado aqui.
+
+Para a finalidade de preparar iniciais salvas, adotou-se FO gulosa:
+há soluções factíveis disponíveis em todas as instâncias, sua qualidade
+é melhor tanto nas médias condicionais quanto nos menores valores
+observados, e seu posto médio permanece o menor mesmo incluindo as
+falhas de construção. A decisão admite várias tentativas offline e
+validação antes de promover uma grade. Não implica que FO gulosa seja
+preferível quando se exige sucesso em uma única tentativa, nem que
+produzirá o melhor resultado após um mesmo orçamento de ALNS. Essa
+última afirmação exigiria comparar a busca iniciada por cada construtivo.
+
+\subsection{Seleção e preservação das quatro iniciais}
+
+Para a sintonia ALNS nas quatro instâncias, adotou-se o construtivo orientado pela FO,
+\texttt{fo\_gulosa\_cpp}. Em cada instância, selecionou-se sua menor FO
+factível entre as 100 sementes; o empate foi resolvido pela menor semente,
+sem usar o tempo como desempate. O identificador é o nome registrado no
+estudo, não uma afirmação sobre a linguagem do motor. A
+Tabela~\ref{tab:iniciais-temporais} apresenta as quatro grades promovidas
+dos registros, após reavaliação canônica.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Iniciais congeladas para a sintonia temporal ALNS no treino UFES.}
+\label{tab:iniciais-temporais}
+\begin{tabular}{lrrl}
+\hline
+Instância & Semente construtiva & FO & Factível \\ \hline
+ALG\_20232 & 1035 & 1505 & Sim \\
+ALG\_20241 & 1086 & 195 & Sim \\
+VIX\_20232 & 1010 & 355 & Sim \\
+VIX\_20241 & 1035 & 155 & Sim \\ \hline
+\end{tabular}
+\fonte{Estudo construtivo preservado; menor FO factível e menor semente no empate.}
+\end{table}
+
+Cada arquivo identifica instância, pesos, modelo, semente e origem por hash.
+O ALNS carrega a grade salva e não a reconstrói implicitamente. Ao mudar da
+Brisingr para a VIX, a semente selecionada é executada explicitamente para
+medir o custo local: somente uma grade e avaliação idênticas são aceitas.
+Os arquivos originais são preservados e a medição local recebe proveniência
+própria. Mudança de grade interrompe a preparação, em vez de substituir
+silenciosamente a referência.
+
+O custo creditado por execução é o dessa construção mais a avaliação final
+na máquina de campanha. O esforço de comparar 100 sementes é custo de
+desenvolvimento, que deve ser registrado separadamente, e não é cobrado
+novamente em cada avaliação ALNS. Como a inicial é a melhor observada em
+uma amostra, ela não representa a construção típica de uma única tentativa.
+As conclusões sobre o ALNS ficam condicionadas a essas grades: variar sua
+semente mede a busca a partir delas, não a variabilidade de inicialização.
+
+O manifesto preserva a revisão Git, o ambiente e os hashes de entradas
+e pesos. O executor, a análise e a promoção das iniciais são identificados
+abaixo. Os valores apresentados foram conferidos contra as 1600 medidas
+canônicas e seus hashes, sem executar novamente os construtivos.
+
+\begin{quote}\footnotesize\raggedright
+Executor: \path{scripts/experimentos/estudo_construtivos_ufes.py}\\
+Coleta e análise: \path{timetable/experiments/estudo_construtivos.py}\\
+Seleção: \path{scripts/experimentos/selecionar_iniciais_construtivos.py}\\
+Revisão Git: \texttt{4621f47d05d79b8a584b03460cfc7e1336d07b4d}\\
+Acervo: \path{outputs/ufes/solucoes_construtivas/campanhas/}\\
+Campanha: \path{construtivos_treino_100_brisingr_20261115/}\\
+Evidências: \path{manifesto_estudo.json}, \path{execucoes.csv},
+\path{resumo_construtivos.csv}, \path{comparacoes_por_instancia.csv},
+\path{friedman.json} e \path{auditoria_resultados.json}.
+\end{quote}

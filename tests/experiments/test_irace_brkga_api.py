@@ -104,7 +104,8 @@ def test_calibracao_32_execucoes_sem_instancias_reservadas(monkeypatch):
     assert p["medir_desempenho"]
 
 
-def test_adaptador_envia_motor_api_e_tempo_total(monkeypatch, tmp_path):
+@pytest.mark.parametrize('genes', [1, 2, None])
+def test_adaptador_envia_motor_api_e_tempo_total(monkeypatch, tmp_path, genes):
     import timetable.experiments.brkga as brkga
 
     recebidos = {}
@@ -115,11 +116,27 @@ def test_adaptador_envia_motor_api_e_tempo_total(monkeypatch, tmp_path):
 
     monkeypatch.setattr(brkga, "executar", rodar)
     p = plano_api()
+    if genes != 2:
+        p['espaco_parametros'] = 'padrao'
+        if genes is None:
+            p.pop('genes_por_aula')
+        else:
+            p['genes_por_aula'] = genes
     t = {"instancia": "ALG_20232", "seed": 123, "id": "chamada"}
     adaptadores.executar(p, t, p["configuracoes"][0], codigo={}, destino=tmp_path)
     assert recebidos["motor"] == "api_cpp"
     assert recebidos["tempo_total_s"] == 180
     assert recebidos["parametros"].criterio_parada == "tempo"
+    assert recebidos['chave_compartilhada'] == (genes == 1)
+
+
+def test_novo_plano_ufes_usa_um_gene_e_itc_mantem_dois():
+    from timetable.experiments.comparacao.dados import modelo
+
+    p = modelo('ufes', 'brkga')
+    assert p['genes_por_aula'] == 1
+    conferir_motor({**p, 'motor_brkga': 'api_cpp'})
+    assert modelo('itc2007_cbctt', 'brkga')['genes_por_aula'] == 2
 
 
 @pytest.mark.parametrize("campo,valor", [("genes_por_aula", 1), ("metodo", "alns"),

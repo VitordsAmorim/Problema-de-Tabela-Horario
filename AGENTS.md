@@ -1,10 +1,21 @@
 # Orientações para agentes
 
 Dissertação de mestrado (PPGI/UFES) e artigo SBPO sobre tabela-horário universitária:
-artigo restrito ao ALNS UFES e ITC-2007 CB-CTT/UD2, com modelos separados. O projeto
-também oferece BRKGA e MILP (CPLEX, HiGHS ou GLPK). Prioridade: correção do modelo,
+o artigo apresenta o ALNS UFES e ITC-2007 CB-CTT/UD2 com modelos separados e inclui a seção
+e a tabela exploratórias do BRKGA UFES, com os orçamentos de cada coleta. O projeto
+também oferece MILP (CPLEX, HiGHS ou GLPK). Prioridade: correção do modelo,
 rastreabilidade e validade experimental. O índice dos guias é a seção Guias do
 [README](README.md#guias); este arquivo traz só as regras que um agente não pode quebrar.
+
+## Branches e worktrees
+
+- As branches permanentes são `development` e `main`. Desenvolver e validar na
+  `development`; promover a revisão validada à `main` quando o autor solicitar.
+- Antes de criar qualquer outra branch, local ou remota, ou qualquer worktree adicional
+  (inclusive em HEAD destacado), explicar a necessidade e aguardar aprovação explícita
+  do autor para esse caso. A regra também se aplica a ferramentas que os criam automaticamente.
+- Conferir a branch e o estado do checkout antes de editar. Se houver trabalho de outro
+  agente ou uma campanha em execução, preservar o checkout e combinar como prosseguir.
 
 ## Contexto de trabalho
 
@@ -138,8 +149,10 @@ comp01 a comp07 treino, comp08 a comp14 validação, comp15 a comp21 avaliação
 correção nas 21 não escolhem parâmetros. O piloto de sintonia não é conclusão competitiva.
 
 **BRKGA** ([guia](docs/BRKGA_E_CPLEX.md#brkga)). Motor clássico sem busca local; decodificadores
-determinísticos, sem sorteio, dois genes por aula no método padrão. O braço de uma chave
-compartilhada pertence somente ao estudo UFES no treino. Não importar motor nem operadores do ALNS.
+determinísticos, sem sorteio. UFES usa uma chave compartilhada por aula como padrão;
+duas chaves são opção explícita e braço de comparação no treino. ITC mantém dois genes.
+Planos e sintonias já congelados conservam a representação declarada; não reinterpretar
+os registros antigos. Não importar motor nem operadores do ALNS.
 Classificar factibilidade, outras violações, faltantes e FO; publicar só a melhor factível.
 UFES com fixas exige `--referencia-fixas`, que não vira população. Gerações não são iterações.
 Configurações iniciais não são parâmetros sintonizados.

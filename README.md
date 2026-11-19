@@ -1,8 +1,8 @@
 # Tabela-horário universitária
 
 Artigo SBPO: ALNS com seleção reativa para UFES e ITC-2007 CB-CTT/UD2, com modelos
-independentes. O projeto da dissertação PPGI/UFES também oferece BRKGA e MILP UFES
-(CPLEX, HiGHS ou GLPK).
+independentes, e resultados exploratórios do BRKGA UFES. O projeto da dissertação
+PPGI/UFES também oferece MILP (CPLEX, HiGHS ou GLPK).
 
 Entrada: `python -m timetable.cli --problema ufes|itc --metodo alns|brkga|milp`.
 ALNS exige inicial salva e validada. Ambiente experimental: Python 3.11.9 na `.venv`,

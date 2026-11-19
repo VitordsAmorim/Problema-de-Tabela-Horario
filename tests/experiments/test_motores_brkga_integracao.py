@@ -27,7 +27,7 @@ def test_par_toy_real_orcamento_total_e_validacao_canonica(tmp_path):
         r = executar(
             "ufes", instancia, seed=7, parametros=parametros, codigo={"tipo": "teste"},
             destino=tmp_path, run_id=motor, referencia=referencia, seed_referencia=42,
-            tempo_total_s=1, motor=motor,
+            tempo_total_s=1, motor=motor, chave_compartilhada=False,
             protocolo={"tipo": TIPO, "variante": motor, "tarefa_id": tid,
                        "par_id": "toy_UFES_s7", "tentativa_par": 1, "maquina": "teste"},
         )

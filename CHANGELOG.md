@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 18/11/2026: Desenvolvimento na `development` e promoção para a `main`
+
+O autor definiu duas branches permanentes: `development`, para alterações e validação,
+e `main`, para a versão aprovada. Codex e Claude precisam de autorização explícita
+antes de criar qualquer outra branch ou worktree. A consolidação conserva no histórico
+a revisão da sequência VIX e os protocolos originais das coletas exploratórias.
+O autor confirmou uma chave por aula nas novas execuções BRKGA UFES, duas na sequência
+VIX já congelada, e a inclusão da seção e da tabela exploratórias do BRKGA no artigo.
+
 ## 18/11/2026: Iniciar a sequência VIX diretamente pelo Python local
 
 O BAT passa a chamar o coordenador Python da `.venv` sem abrir `powershell.exe`,
@@ -166,6 +175,139 @@ A comparação com a configuração 7 fica pendente por decisão do autor; a ref
 não integra este lote individual. Um plano e um lançador de preparação utilizam o executor
 já commitado da revisão da campanha, sem alterar o algoritmo ou atualizar a VIX.
 A preparação não inicia buscas nem transforma os resultados do treino em avaliação final.
+
+## 17/11/2026: Uma chave como padrão operacional UFES
+
+Por escolha explícita do autor, novas execuções BRKGA UFES usam uma chave compartilhada
+por aula, inclusive com a API C++. Duas chaves ficam disponíveis por opção explícita;
+ITC conserva dois genes. A preferência operacional não altera os resultados anteriores
+nem equivale a uma conclusão de superioridade. Planos legados sem indicação de genes,
+perfis de irace e coletas congeladas preservam dois; novos planos registram um gene.
+O estudo pareado mantém ambos os braços explicitamente, sem modificar seu plano salvo.
+
+## 17/11/2026: Estudo de uma chave com a API BRKGA
+
+Por solicitação dos orientadores, o executor UFES passa a aceitar a chave compartilhada
+também com `api_cpp`, preservando duas chaves como padrão. O estudo separado compara
+os dois braços no treino com `cfg3` fixa, 20 sementes e 180 s totais por busca.
+A escolha de `cfg3` com duas chaves delimita a conclusão à sensibilidade sob parâmetros
+fixos. Perfis Brisingr e VIX congelam referências existentes, sementes distintas,
+compilação e revisão; a preparação não inicia campanha. Registros e análise conferem
+explicitamente a identidade do motor e da representação.
+
+## 17/11/2026: Coleção única de material explicativo
+
+Os materiais didáticos de consulta são consolidados em três volumes: BRKGA/API,
+ALNS/modelo exato e experimentos/irace/resultados. A seleção conserva os exemplos
+detalhados, substitui orientações superadas e reúne os dez PDFs originais em um ZIP
+verificado. Os guias vigentes continuam como fonte textual canônica. Gráficos têm
+uma pasta de consulta com índice de origem e hashes; campanhas, figuras consumidas
+pelo artigo, dissertação e referências não são movidas nem alteradas.
+
+## 17/11/2026: Referência Manual nos gaps das tabelas temporais
+
+Por solicitação do autor, os percentuais do ALNS e do BRKGA passam a usar
+a FO Manual como denominador e referência, preservando o sinal de redução.
+Sem Manual disponível, o gap não é calculado. A tabela BRKGA deixa de exibir
+o construtivo, pois ele não inicializa sua população. Artigo e dissertação
+compartilham as tabelas corrigidas; registros e recortes históricos não mudam.
+
+## 17/11/2026: Coleta BRKGA das seis instâncias pendentes
+
+Após os dois insucessos de ALG_20262 a 40 s, o autor solicita duas execuções
+adicionais somente nessa instância, sem alterar `cfg3` ou o orçamento. O perfil
+`ALG_20262_40s` usa sementes novas e coleção separada, com a motivação registrada
+no manifesto e no resumo para preservar a procedência e os insucessos anteriores.
+
+A coleta curta concluída fornece dez grades factíveis em cinco instâncias; as duas
+execuções de ALG_20262 terminam sem incumbente factível. A Tabela 7 recebe melhor FO,
+média, DP amostral e gap contra a referência construtiva, com coluna explícita de
+orçamento para distinguir 40 s de 180 s. ALG_20262 conserva traços, identificados como
+ausência de solução factível no prazo. O recorte rastreável preserva os 12 recibos
+conferidos e a revalidação canônica das dez grades, sem alterar as evidências brutas.
+
+Para atender à janela de dez minutos solicitada pelo autor, o perfil `10min`
+mantém 12 tarefas e `cfg3`, com 40 s por tarefa (oito minutos nominais), sementes
+próprias e coleção separada. Manifesto e resumo identificam o orçamento reduzido;
+esses resultados não equivalem ao perfil de 180 s, que permanece disponível.
+
+O autor solicita duas sementes nas seis instâncias ainda sem resultados na Tabela 7.
+O perfil congela a primeira elite `cfg3` do irace API, dois genes por aula e 180 s
+totais, na Brisingr, com 12 tarefas sequenciais. As referências de fixações já
+validadas da campanha ALNS são reutilizadas sem incorporá-las à população BRKGA.
+O fluxo descritivo preserva as partições e recusa alterações de parâmetros,
+entradas ou revisão. Scripts preparados não iniciam a campanha automaticamente.
+A matriz de 20 sementes por instância continua como trabalho futuro.
+
+## 17/11/2026: Raiz única para saídas e documentos
+
+Os materiais didáticos introduzidos em `output/pdf` passam para
+`outputs/documentacao/brkga`, preservando PDFs, exemplo verificado e manifesto.
+`outputs` já era a raiz canônica dos experimentos; a pasta singular havia sido
+criada para documentos, sem necessidade funcional de uma segunda raiz.
+Os geradores passam a resolver o checkout local e o destino unificado, sem caminho
+absoluto da Brisingr. O migrador confere SHA-256, recusa colisões divergentes e só
+remove originais após conferir a cópia. Campanhas e suas evidências não são movidas.
+
+## 17/11/2026: Artigo com sintonia temporal ALNS e BRKGA API
+
+A Tabela 7 recebe os resultados disponíveis de `cfg3` nas quatro instâncias de treino,
+derivados dos registros canônicos e revalidados integralmente. A legenda deixa de
+descrever resultados pendentes ou uma amostra planejada; as contagens efetivas,
+sementes e hashes permanecem no recorte rastreável. As seis instâncias sem resultados
+mantêm os traços. Os valores da Tabela 6 e as notas comentadas permanecem preservados.
+
+O autor adia a campanha BRKGA para a Tabela 7 e solicita registrar suas pendências,
+com 20 sementes por instância e 180 s totais. O roteiro permanece na seção de decisões
+em aberto de `docs/EXPERIMENTOS.md`. As notas abaixo das tabelas do artigo e seus
+marcadores são comentados no LaTeX, preservando o conteúdo sem exibi-lo no PDF.
+
+O autor solicita restaurar o cabeçalho “Faixa”, simplificar os intervalos e explicar
+a lista restrita de candidatos nas tabelas de parâmetros. Os resultados BRKGA recebem
+estrutura própria na nova Tabela 7, abaixo da Tabela 6, com valores pendentes até a
+coleta. A referência histórica ERI-ES passa à Tabela 8. O construtivo permanece apenas
+como referência de qualidade para o BRKGA, sem representar sua população inicial.
+
+Por solicitação do autor, o artigo passa a incluir o BRKGA API como método de
+comparação, com dois genes por aula e decodificador Python. A Tabela 3 registra a
+configuração 3 do racing de seis horas, ainda sem reavaliação independente; a Tabela 4
+registra os onze parâmetros temporais e a seleção ALNS `r01_elite004`. O protocolo
+completo é de 20 execuções por instância e método, mantendo os resultados observados
+como preliminares com dez sementes. O nome da máquina de avaliação é omitido na prosa,
+mas hardware, sementes, hashes e distinção entre máquinas permanecem na procedência.
+As curvas e a descrição térmica passam a representar a campanha atual; os dados
+históricos não são reutilizados como resultados atuais nem alterados no acervo.
+
+## 17/11/2026: Tabela 6 com a campanha temporal concluída
+
+O autor encerra a comparação com instâncias antigas e mantém o legado apenas como
+registro. A Tabela 6 do artigo passa a usar as 100 execuções factíveis do perfil `5h`,
+com dez sementes por instância, `r01_elite004` e 180 s totais na Brisingr. O recorte
+JSON preserva procedência e estatísticas da campanha sem substituir manifestos antigos.
+As quatro instâncias de treino ficam identificadas; a independência histórica das
+outras seis não é declarada. Entradas, pesos e assinatura do modelo das seis VIX
+coincidem com a referência Manual vigente. Não se atribui superioridade à configuração
+por comparação com versões anteriores das entradas.
+
+## 17/11/2026: Coleta ALNS reduzida a dez sementes
+
+Antes de iniciar a coleta, o autor solicita uma versão menor para aproximadamente cinco
+horas. O perfil `5h` usa dez sementes próprias por instância (100 execuções), com os
+mesmos parâmetros selecionados e 180 s totais por execução. Os resultados e a preparação
+ficam separados da versão de 20 sementes. Cinco horas são nominais, sem corte global.
+
+## 17/11/2026: Preservar legado e preparar coleta ALNS com a seleção VIX
+
+O autor adia a comparação antiga/nova e solicita preservar parâmetros e resultados
+históricos e preparar a execução da configuração nova em toda a base real UFES na Brisingr.
+`r01_elite004` e H=4.943 ficam congelados pela seleção VIX, com 20 sementes novas nas dez
+reais e 180 s totais por execução. A coleta não retuna parâmetros, não escolhe configurações
+nas reservadas e não declara independência histórica do teste. As iniciais do treino são
+remedidas sem mudar grades; as seis restantes usam o portfólio construtivo canônico com
+seed 42 explícita e custo conjunto. `fo_gulosa_cpp` isolado deixou ALG_20262 incompleta
+na verificação de factibilidade, por isso a preparação usa o portfólio padrão do projeto.
+O legado foi reunido em pacote autossuficiente, mantendo também o recorte tabelado e
+registros incompletos. Nenhuma campanha ALNS de 200 execuções é iniciada na preparação do código.
 
 ## 17/11/2026: Exploração BRKGA de seis horas também na VIX
 

@@ -11,6 +11,53 @@ O índice do acervo e os inventários antigos são registros históricos; não g
 a disponibilidade dos pacotes. As tabelas e descrições derivadas de pacotes removidos
 não substituem as fontes necessárias para revalidar ou reproduzir seus resultados.
 
+## Documentos para consulta
+
+`outputs/` é a única raiz de saídas do projeto. A coleção explicativa tem três PDFs,
+todos em `outputs/documentacao/guias/`:
+
+| Guia | Conteúdo |
+|---|---|
+| `01_brkga_e_api.pdf` | Genes, decoder, Toy detalhada, evolução, ponte C++ e estudo de chaves |
+| `02_alns_e_modelo_exato.pdf` | Ciclo ALNS, parâmetros selecionados, formulação MILP e solvers |
+| `03_experimentos_irace_e_resultados.pdf` | Sintonia, orçamento, sementes, leitura da FO e rastreabilidade |
+
+São derivados de consulta, fora do Git, com cópia na pasta 03 documentação do Drive.
+As fontes textuais vigentes permanecem em `docs/`. Artigo, dissertação, referências e
+pseudocódigos mantêm seus próprios locais; não integram esta consolidação.
+`documentacao/acervo/guias_originais.zip` é o pacote de origem usado para preservar os dez PDFs de origem e o apoio dos
+exemplos. O gerador `scripts/analises/consolidar_guias.py` exige esse ZIP, verifica seus
+hashes, lê os parâmetros canônicos e escreve os três volumes e `manifesto.json`.
+Requer ReportLab, pypdf e fontes Segoe UI; não executa experimentos.
+As páginas históricas incorporadas mantêm sua numeração, com navegação por marcadores.
+Parâmetros didáticos não substituem os selecionados indicados na abertura dos volumes.
+
+`documentacao/brkga/fontes_brkga/` conserva os geradores históricos, o exemplo verificado
+e seu manifesto. Os dois JSONs são evidência preservada. A reprodução histórica exige
+as fontes da revisão indicada pelos hashes e o PDF-base guardado no ZIP. O gerador
+`scripts/analises/gerar_pdf_brkga_api.py` produz um intermediário em `.tmp/documentacao/`,
+sem acrescentar um quarto PDF à coleção de consulta.
+
+Em checkouts que ainda tenham materiais locais em `output/pdf/`, após atualizar
+o código, executar `scripts/manutencao/unificar_pasta_output.ps1`. O comando junta
+os arquivos ao destino canônico sem sobrescrever conteúdos divergentes e remove
+somente os diretórios que ficaram vazios. Nenhuma campanha é movida.
+
+## Gráficos para consulta
+
+`outputs/graficos/trabalho/` reúne cópias organizadas dos gráficos explicativos:
+`alns_ufes_180s/` (evolução completa, detalhe e último minuto), `brkga_chaves/`
+e `historicos/`. `indice.json` registra origem, tamanho e SHA-256 de cada arquivo.
+As figuras consumidas pelo artigo e as evidências das campanhas não são movidas.
+Os gráficos históricos não são reunidos estatisticamente com a campanha atual.
+
+`scripts/analises/organizar_graficos_consulta.py` atualiza as cópias conhecidas e o
+pacote `outputs/graficos/graficos_trabalho.zip`. Aceita `--raiz-adicional CAMINHO`
+para consultar um checkout que contenha os gráficos locais ignorados pelo Git.
+O pacote é um derivado de transferência; os gráficos correntes ficam na pasta 02 resultados do Drive.
+Para novos materiais, atualizar um dos três guias ou a subpasta de gráficos do assunto,
+em vez de criar PDFs explicativos soltos. Arquivos brutos continuam no acervo científico.
+
 ## Campanhas preservadas
 
 Layout: `outputs/<ufes|itc>/<metodo>/{campanhas,irace}/<nome>/`.

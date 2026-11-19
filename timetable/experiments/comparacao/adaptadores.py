@@ -101,6 +101,8 @@ def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Pat
                 tempo_total_s=plano["tempo_total_s"],
                 medir_desempenho=plano.get("medir_desempenho", False),
                 motor=plano.get("motor_brkga", "python"),
+                # Planos legados sem o campo usavam dois genes; não reinterpretá-los.
+                chave_compartilhada=plano.get("genes_por_aula", 2) == 1,
             )
         if plano["problema"] == "itc2007_cbctt":
             from timetable.experiments.itc import executar as rodar

@@ -42,6 +42,9 @@ def main(problema: str, argv: list[str]) -> None:
     ap.add_argument('--config', type=Path, default=raiz / padrao)
     ap.add_argument('--seed', type=int, default=42, help='Semente exclusiva da população BRKGA.')
     ap.add_argument('--motor-brkga', choices=['python', 'api_cpp'], default='python')
+    ap.add_argument('--genes-por-aula', type=int, choices=[1, 2],
+                    default=1 if problema == 'ufes' else 2,
+                    help='UFES: padrão 1 (chave compartilhada); ITC: somente 2.')
     ap.add_argument('--referencia-fixas', type=Path)
     ap.add_argument('--seed-referencia', type=int)
     ap.add_argument('--populacao', type=int)
@@ -57,9 +60,11 @@ def main(problema: str, argv: list[str]) -> None:
     ap.add_argument('--dir-excel', type=Path,
                     help='Exporta o Excel para esta pasta.')
     args = ap.parse_args(argv)
+    if problema != 'ufes' and args.genes_por_aula != 2:
+        ap.error('ITC exige dois genes por aula')
     if args.motor_brkga == 'api_cpp':
         if problema != 'ufes':
-            ap.error('API híbrida disponível somente para UFES com duas chaves')
+            ap.error('API híbrida disponível somente para UFES')
         from timetable.solver.brkga.compilar_api import conferir_binario
         conferir_binario()
     if args.excel and args.dir_excel:
@@ -87,7 +92,8 @@ def main(problema: str, argv: list[str]) -> None:
     # Verificar a referência antes de abrir/substituir um slot de saída.
     inicio_validacao = time.perf_counter()
     _, entrada = preparar(problema, instancia, referencia=args.referencia_fixas,
-                           seed_referencia=args.seed_referencia, rcl_tamanho=rcl)
+                           seed_referencia=args.seed_referencia, rcl_tamanho=rcl,
+                           chave_compartilhada=args.genes_por_aula == 1)
     pre_validacao = time.perf_counter() - inicio_validacao
     codigo = (codigo_em_execucao(raiz) if args.preservar else
               {'tipo': 'checkout_descartavel', 'raiz': str(raiz)})
@@ -112,7 +118,8 @@ def main(problema: str, argv: list[str]) -> None:
                      destino=pasta / 'resultados', run_id=f'seed{args.seed}',
                      referencia=args.referencia_fixas, seed_referencia=args.seed_referencia,
                      rcl_tamanho=rcl, perfil=args.perfil_saida, protocolo=protocolo,
-                     tempo_pre_validacao_s=pre_validacao, motor=args.motor_brkga)
+                     tempo_pre_validacao_s=pre_validacao, motor=args.motor_brkga,
+                     chave_compartilhada=args.genes_por_aula == 1)
         av = r['depois']['avaliacao'] if r['depois'] else None
         if args.excel or args.dir_excel:
             if av is None:

@@ -42,7 +42,8 @@ def exemplo() -> dict:
     entrada = RAIZ / "tests/fixtures/regressao_toy_740/toy_UFES.ctt"
     referencia = (RAIZ / "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909"
                   / "construtivos/toy_UFES/melhor.json")
-    dec, metadados = preparar("ufes", entrada, referencia=referencia, seed_referencia=42)
+    dec, metadados = preparar("ufes", entrada, referencia=referencia, seed_referencia=42,
+                             chave_compartilhada=False)
     rng = random.Random(7)
     cromossomo = tuple(rng.random() for _ in range(dec.tamanho))
     etapas, lista_atual = [], []
@@ -332,7 +333,7 @@ def gerar() -> Path:
         canvas.drawString(46, 25, "Guia didático | Implementação do projeto | 15/11/2026")
         canvas.drawRightString(A4[0] - 46, 25, f"{doc.page} / 6")
 
-    destino = RAIZ / "output/pdf/brkga_python_api_guia.pdf"
+    destino = RAIZ / ".tmp/documentacao/brkga_python_api_guia.pdf"
     destino.parent.mkdir(parents=True, exist_ok=True)
     SimpleDocTemplate(str(destino), pagesize=A4, leftMargin=46, rightMargin=46,
                       topMargin=42, bottomMargin=52).build(

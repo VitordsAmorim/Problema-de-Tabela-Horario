@@ -10,8 +10,8 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 `tuning/irace/scenarios/alns_reativo_740_4inst/` permanece para reprodução.
 
 O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e resultados
-separados, controle uniforme e referências externas de qualidade. Os fluxos BRKGA e MILP
-deste guia pertencem ao projeto da dissertação.
+separados, controle uniforme e referências externas de qualidade. Inclui também a seção
+e a tabela exploratórias do BRKGA UFES; o estudo MILP pertence à dissertação.
 
 ## Tempo, repetições e critérios de parada
 
@@ -68,20 +68,29 @@ protocolo correspondente.
 - [ ] Preparar uma explicação simples do BRKGA, incluindo quantidade de genes,
   representação e funcionamento do decoder. Utilização do BRKGA e decoder foram
   assinalados como OK na reunião.
-- [ ] Gerar resultados do BRKGA com **20 execuções de 180 segundos** e da variante
-  com apenas uma chave, respeitando o escopo de treino do estudo de chaves.
-- [ ] Atualizar as **tabelas 6 e 7** no artigo e no outro documento indicado pelo autor:
+- [ ] Gerar resultados do BRKGA com **20 execuções de 180 segundos** com uma chave por aula nas execuções
+  novas. O estudo pareado de representações continua restrito ao treino.
+- [x] Atualizar as **tabelas temporais de ALNS e BRKGA** no artigo e na dissertação:
   calcular os percentuais em relação ao manual, com instâncias, pesos e avaliador
-  compatíveis. Remover a coluna do construtivo da tabela 7 de resultados do BRKGA;
+  compatíveis. Remover a coluna do construtivo da tabela 8 de resultados do BRKGA;
   o BRKGA gera sua população inicial e não exige uma solução construtiva prévia.
-- [ ] Na dissertação, justificar a escolha dos construtivos; no artigo, explicar
-  apenas o construtivo utilizado. Resultados BRKGA permanecem no escopo da dissertação.
+- [x] Na dissertação, justificar a escolha dos construtivos; no artigo, explicar
+  apenas o construtivo utilizado. Identificar os resultados BRKGA exploratórios nos dois textos.
 
 Após concluir o bloco acima:
 
 - [ ] Estudar a formulação do ITC e ler a dissertação do Wallace.
 - [ ] Revisar a adaptação existente do ALNS ao ITC, testar a geração do arquivo de
   solução textual e conferir a FO com o validador oficial do ITC.
+
+## Percentuais das tabelas temporais UFES
+
+As tabelas de ALNS e BRKGA usam a redução percentual contra a grade Manual:
+`gap_M = 100 * (FO_manual - FO_best) / FO_manual`. Valores positivos indicam melhoria.
+Sem Manual disponível ou com FO manual zero, o percentual fica sem valor.
+A coluna Construtivo pertence apenas ao ALNS; o BRKGA gera sua população inicial.
+Artigo e dissertação incluem o mesmo arquivo de tabelas em
+`artigo_dissertacao/tabelas/resultados_ufes_temporais.tex`.
 
 ## Roteiro para novas rodadas ALNS
 
@@ -668,6 +677,112 @@ construção canônica, após a decisão. Cem sementes estimam variabilidade, se
 superioridade estatística ou bom desempenho posterior no ALNS.
 
 
+## Execução UFES com a configuração do irace VIX
+
+`config/ufes/alns_pos_irace.json` congela `r01_elite004`, escolhida na seleção do
+irace VIX a 180 s, com procedência em
+`outputs/acervo/ufes/derivados/alns_vix_24h/selecionados/`. O manifesto e o resumo da
+seleção são cópias integrais verificadas por hash. O horizonte térmico de 4.943 iterações
+é mantido como parâmetro da configuração, sem recalibrá-lo na Brisingr e sem usá-lo como
+critério de parada. Essa aplicação local não é uma calibração temporal para outra máquina.
+
+A coleta usa somente essa configuração: dez instâncias reais × 20 sementes ALNS inéditas
+(2026113001–2026113020), 180 s totais por execução, uma thread e execução sequencial na
+Brisingr. São 200 execuções, cerca de 10 h nominais mais preparação e persistência.
+A Toy fica nos testes. Não compara com a configuração antiga nem executa novo irace.
+O perfil opcional `5h` usa dez sementes próprias (2026113101–2026113110) nas mesmas dez
+instâncias, totalizando 100 execuções e 5 h nominais, mais preparação e gravação. Não é
+um prazo rígido de cinco horas. Mantém parâmetros, orçamento individual e construção;
+salva em `alns_pos_irace_vix_180s_brisingr_5h/`, separado do perfil padrão `20sementes`.
+Para a coleta menor, acrescentar `-Perfil 5h` em todas as etapas, inclusive `Status`:
+
+```powershell
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Perfil 5h -Etapa Conferir
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Perfil 5h -Etapa Completo -MaquinaOciosa
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Perfil 5h -Etapa Status
+```
+
+As quatro instâncias de treino e as seis de avaliação permanecem identificadas; a etapa
+`execucao_congelada` produz estatísticas descritivas, sem ranking de configurações.
+A auditoria de influência das exposições antigas continua pendente: esta coleta não
+declara independência das seis reservadas nem pode ser usada para escolher parâmetros.
+
+`Preparar` remede as quatro sementes construtivas selecionadas no treino, exigindo as
+mesmas grades e componentes; para as seis restantes, constrói uma inicial por instância
+com o portfólio construtivo canônico (quatro métodos, semente 42), escolhendo a melhor
+factível dessa execução, sem escolher entre sementes. O custo dos quatro métodos é somado.
+Registra máquina,
+revisão, tempo, hashes e manifestos. Inicial incompleta interrompe antes de qualquer ALNS;
+não há reconstrução implícita no executor. O custo de construção e a preparação reduzem
+o saldo disponível dos 180 s, como no target temporal. Iniciais históricas são preservadas.
+
+No checkout preparado e commitado da Brisingr:
+
+```powershell
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Etapa Conferir
+# Quando a máquina estiver livre: prepara as iniciais e executa as 200 buscas.
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Etapa Completo -MaquinaOciosa
+# Em outro terminal:
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Etapa Status
+```
+
+As etapas `Preparar` e `Executar` também podem ser chamadas separadamente, ambas com
+`-MaquinaOciosa`. `Conferir` é o padrão e não executa construções ou ALNS. Repetir `Completo`
+retoma a mesma revisão, iniciais e tarefas concluídas; tentativas interrompidas ficam
+preservadas. Não atualizar código/dependências durante a coleta. A execução BRKGA na VIX
+usa seu checkout e não deve receber atualizações enquanto estiver em andamento.
+
+Saída: `outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr/`, com manifestos,
+iniciais, registros por execução, logs e, após conclusão, `resumo.json` e `resumo.csv`
+(média, desvio, melhor, pior e contagem de factíveis). `Resumir` exige a matriz completa.
+
+A Tabela 7 do artigo usa a coleta completa do perfil `5h`: 100 execuções factíveis,
+dez sementes por instância, configuração `r01_elite004` e 180 s totais na Brisingr.
+O recorte [ufes_10_sementes_180s.json](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_10_sementes_180s.json)
+registra estatísticas, sementes, parâmetros, ambiente, hashes e os identificadores
+dos 100 registros canônicos. A FO é a melhor factível disponível no prazo, DP é amostral
+e o recorte registra `gap_C` em relação à inicial. A tabela publicada usa `gap_M` em relação ao Manual. As quatro de treino são identificadas
+na descrição do protocolo;
+não se declara independência histórica das outras seis. Os lotes antigos ficam como
+registro do projeto, sem confronto de desempenho com entradas atuais.
+
+O protocolo do artigo prevê 20 execuções por instância e método; a Tabela 7 permanece
+identificada como preliminar com dez sementes, até existir a coleta completa.
+A Tabela 8 apresenta os resultados BRKGA disponíveis para ALG_20232, ALG_20241,
+VIX_20232 e VIX_20241, obtidos com `cfg3`, API C++, dois genes e 180 s totais.
+Nas seis outras instâncias, a coleta exploratória teve 40 s por execução; em
+ALG_20262, as duas tentativas terminaram sem incumbente factível. O
+[recorte BRKGA](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_180s.json)
+preserva as contagens reais, sementes, ambiente, parâmetros, hashes e recibos dos oito
+registros da coleção `brkga_api_cfg3_brisingr_2sementes`, todos revalidados pelo avaliador
+canônico. Média, DP amostral e melhor FO coincidem com o resumo da campanha.
+As duas tabelas publicam `gap_M` onde a grade Manual está disponível.
+A legenda descreve resultados disponíveis, sem atribuí-los à campanha planejada de
+20 sementes. As fontes originais foram conferidas no checkout executor e as entradas,
+pesos e modelo coincidem com os usados no artigo. O construtivo é apenas
+referência para o BRKGA, não sua população inicial. A reprodução histórica ERI-ES é
+a Tabela 9. As tabelas 3 e 4 apresentam as faixas em notação textual simples.
+As notas explicativas abaixo das tabelas e seus marcadores estão comentados no LaTeX,
+preservados para revisão e ocultos no PDF. O texto principal mantém a distinção entre
+treino, coleta preliminar e protocolo planejado.
+A Tabela 3 apresenta a configuração 3, primeira elite do racing BRKGA API de seis
+horas (72 avaliações; população calibrada em 20–23), utilizada na coleta da Tabela 8.
+A Tabela 4 apresenta os onze domínios temporais do ALNS e `r01_elite004`,
+selecionada entre cinco elites e a referência em 72 reavaliações de treino.
+O [recorte dos parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json)
+preserva valores e hashes das fontes. O artigo descreve a integração C++/Python,
+temperaturas absolutas, horizonte térmico 4.943 e a curva da coleta atual.
+As sintonias de seis e 24 horas têm esforços distintos; resultados obtidos em máquinas
+diferentes não são reunidos para uma comparação entre métodos.
+
+O inventário do pacote histórico `alns_legado_r03_c374.zip` registra os parâmetros
+antigos, os 60 registros de `r03_c374` na seleção de 740 iterações, os 73 registros
+disponíveis do lote de 1.480 e o recorte de 68 completas usado no artigo. Inclui registros
+canônicos materializados e inventário de hashes; não depende de ponteiros externos e
+não substitui os originais. A procedência está em
+`outputs/acervo/ufes/derivados/alns_legado_r03_c374/origem.json`. A disponibilidade do
+pacote deve ser conferida no checkout que o conserva antes de tentar reproduzir o recorte.
+
 ## Diagnóstico de estagnação no treino UFES
 
 `config/ufes/diagnostico_alns.toml` fixa quatro instâncias, três sementes inéditas,
@@ -735,9 +850,10 @@ Não há confirmação individual de sala pendente: o autor autorizou escolher r
 admissíveis pela factibilidade, priorizando os locais publicados.
 
 Manual e ALNS usam as mesmas entradas, pesos e avaliador; a atribuição de salas não
-relaxa restrições exclusivas do Manual. Os resultados ALNS antigos têm outros hashes
-e não sustentam a comparação com esse Manual. Substituir as colunas provisórias do
-construtivo/ALNS somente após a campanha compatível. Manual é um valor fixo por
+relaxa restrições exclusivas do Manual. A coleta `alns_pos_irace_vix_180s_brisingr_5h`
+tem entradas, pesos e assinatura do modelo compatíveis com esse Manual nas seis VIX,
+conferidos no recorte da Tabela 7. Os resultados ALNS antigos têm outros hashes
+e permanecem apenas como registro histórico. Manual é um valor fixo por
 instância, não uma nova observação a cada semente do ALNS. Alegre continua sem
 reconstrução completa por falta de grades institucionais.
 
@@ -1211,6 +1327,134 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
   sorteios, iniciais, portfólio e parâmetros; probabilidades ficam em 1/n. B delimita
   métricas; delta não atua nesse controle. A campanha deve alterar somente a seleção.
 
+### BRKGA: coleta das seis instâncias pendentes na Brisingr
+
+O [perfil congelado](../config/ufes/brkga_pos_irace.json) aplica a primeira elite
+`cfg3` do irace API às instâncias ALG_20261, ALG_20262, VIX_20251, VIX_20252,
+VIX_20261 e VIX_20262. São duas sementes distintas (`2026123101` e `2026123102`)
+por instância, 180 s totais por execução e paralelismo 1: **12 execuções e 36 minutos
+nominais**, além de preparação e consolidação. A configuração conserva população 20,
+elite 0,3061, mutantes 0,105, herança elite 0,6875 e lista de candidatos de tamanho 2,
+com API C++, decodificador Python determinístico e dois genes por aula.
+
+As referências de fixações vêm da preparação preservada da coleção
+`outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/`.
+Os caminhos, sementes construtivas e hashes estão congelados no perfil. O BRKGA
+não recebe essas grades como população e não debita tempos históricos do ALNS;
+seu executor mede a própria preparação dentro dos 180 s. Não há reconstrução
+implícita nem reavaliação para escolher parâmetros nas seis instâncias.
+As partições permanecem preservadas; a coleta é descritiva, sem declaração de
+independência histórica, e não substitui a campanha completa abaixo.
+
+Na raiz do checkout preparado, com `.venv` Python 3.11.9 e a DLL já compilada:
+
+```powershell
+.\scripts\experimentos\rodar_brkga_faltantes.ps1 -Etapa Conferir
+.\scripts\experimentos\rodar_brkga_faltantes.ps1 -Etapa Completo -MaquinaOciosa
+```
+
+Para uma janela de aproximadamente dez minutos, usar o perfil `10min`:
+
+```powershell
+.\scripts\experimentos\rodar_brkga_faltantes.ps1 -Perfil 10min -Etapa Completo -MaquinaOciosa
+```
+
+Esse perfil mantém as seis instâncias, duas sementes e `cfg3`, mas limita cada
+execução a **40 s totais**: oito minutos nominais e cerca de dois minutos de margem
+para conferência, processos e consolidação; a duração de parede não é garantida.
+Usa sementes `2026123201` e `2026123202` e a coleção separada
+`brkga_api_cfg3_brisingr_faltantes_2sementes_40s`. O resumo registra explicitamente
+o orçamento. Esses resultados não devem ser apresentados como execuções de 180 s.
+Acrescentar `-Perfil 10min` também em `Conferir`, `Status`, `Executar` e `Resumir`
+para consultar ou retomar essa coleção. O perfil padrão continua sendo `180s`.
+
+Para executar somente ALG_20262 com duas sementes adicionais a 40 s, mantendo
+`cfg3`, API C++ e dois genes:
+
+```powershell
+.\scripts\experimentos\rodar_brkga_faltantes.ps1 -Perfil ALG_20262_40s -Etapa Completo -MaquinaOciosa
+```
+
+São duas execuções sequenciais (80 s nominais, além de conferência e consolidação),
+com sementes `2026123301` e `2026123302`, na coleção separada
+`brkga_api_cfg3_brisingr_alg_20262_adicional_40s`. Esse perfil registra no manifesto
+e no resumo que o pedido ocorreu após as duas tentativas anteriores sem solução
+factível. A análise deve preservar esses insucessos e distinguir a coleta adicional;
+não substituir retrospectivamente as sementes anteriores nem repetir até sucesso
+como se fosse uma amostra fixada de antemão. A factibilidade em 40 s não é garantida.
+
+`Conferir` valida revisão commitada, máquina, entradas, pesos, referências,
+compilação e sementes sem iniciar buscas. `Completo` prepara, executa e consolida.
+`Status` consulta o progresso; `Resumir` regenera JSON/CSV após todas as tarefas.
+Repetir `Completo` retoma somente pendências com a mesma revisão e manifesto.
+Os dados ficam em
+`outputs/ufes/brkga/campanhas/brkga_api_cfg3_brisingr_faltantes_2sementes/`,
+separados da coleta das quatro instâncias de treino. Não alterar código ou
+dependências durante a execução. Os resultados são consolidados pelo avaliador
+canônico e apenas as execuções factíveis entram nas estatísticas da FO.
+
+### Pendência: campanha BRKGA para preencher a Tabela 8
+
+**Campanha completa adiada pelo autor; não iniciar agora.** A Tabela 8 contém os
+resultados das quatro instâncias de treino a 180 s e os da coleta das seis restantes
+a 40 s, com o orçamento explícito por linha. A coleta curta concluiu 12 execuções:
+dez grades factíveis revalidadas integralmente e duas sem incumbente factível,
+ambas em ALG_20262, cuja linha mantém traços. O
+[recorte de 40 s](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
+preserva parâmetros, sementes, hashes, recibos e estatísticas; não há substituição
+por penalidade artificial quando falta solução factível. O planejamento histórico previa
+**20 sementes por instância, 180 segundos totais por execução**, nas dez instâncias do protocolo preservado:
+ALG_20232, ALG_20241, ALG_20261, ALG_20262, VIX_20232, VIX_20241, VIX_20251,
+VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez horas
+nominais sequenciais, além de preparação, encerramento e consolidação.
+Para uma nova campanha, definir a matriz a partir da partição vigente de seis instâncias de treino
+e seis reservadas e registrar a configuração obtida com uma chave por aula.
+
+Configuração utilizada na coleta exploratória: primeira elite **3** do irace BRKGA API de seis horas,
+com população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,
+probabilidade de herança elite **0,6875** e lista de candidatos de tamanho **2**.
+A coleta usou motor `api_cpp`, decodificador Python determinístico, dois genes por aula,
+uma população e uma thread, sem busca local. A procedência está no
+[recorte das tabelas de parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json).
+A configuração foi escolhida no racing e aplicada à coleta disponível da Tabela 8;
+essa coleta não substitui a matriz planejada de 200 execuções.
+
+Antes de executar, falta:
+
+1. **Congelar a escolha e a revisão executável.** Registrar a escolha obtida no treino para
+   uma chave por aula, os parâmetros completos, a origem do irace, o commit, Python 3.11.9, lock,
+   compilação C++ e hashes da API/DLL. Qualquer reavaliação para escolher parâmetros
+   deve ocorrer somente no treino, antes desse congelamento.
+2. **Definir a máquina e auditar 20 sementes novas.** Conferir o histórico das duas
+   máquinas antes de fixar os identificadores, conservando sementes de algoritmo,
+   construção e irace em campos distintos. Para comparação direta com o ALNS,
+   coletar ambos sob mesma máquina e protocolo; não reunir tempos da VIX e Brisingr.
+3. **Conferir entradas, pesos e fixações das instâncias da matriz aprovada.** Usar os hashes atuais e
+   referências compatíveis, verificadas pelo avaliador canônico. A referência de
+   fixações não vira indivíduo BRKGA; a população é construída pelo próprio motor.
+   Não reutilizar tempos de preparação medidos em outro equipamento.
+4. **Preparar plano e comando de execução com etapas separadas.** Criar configuração
+   congelada, conferência somente leitura, preparação explícita, execução, status e
+   consolidação, com retomada apenas da mesma revisão e manifesto. Usar coleção nova
+   em `outputs/ufes/brkga/campanhas/`, sem sobrescrever calibração ou racing. A etapa
+   de conferência não pode iniciar execução. O critério é tempo total de 180 s,
+   incluindo preparação e decodificação, sem teto de gerações como parada alternativa.
+5. **Validar a integração antes da campanha.** Conferir orçamento e interrupção,
+   propagação de erros, registro da melhor factível no prazo e preservação de fixações,
+   usando Toy/treino. Não executar as seis reservadas para escolher parâmetros ou tempo.
+6. **Executar somente quando solicitado e conferir a matriz completa.** Conferir todos
+   os registros previstos na matriz com sementes e estado explícitos, incluindo eventuais execuções sem
+   solução factível. Revalidar cada grade completa e suas seis parcelas de FO.
+   Identificar as seis instâncias de treino e verificar a exposição anterior
+   das seis reservadas; não declarar avaliação final independente sem essa auditoria.
+7. **Consolidar e preencher a Tabela 8.** Gerar recorte rastreável com factibilidade,
+   melhor FO, média, desvio amostral, pior FO, tempos e componentes por instância.
+   Publicar FO factível disponível até 180 s, indicando o número efetivo de factíveis;
+   não converter ausências em zero nem em FO penalizada. Calcular `gap_M` contra a grade Manual quando houver referência compatível. Atualizar a tabela e
+   legenda somente com a amostra efetivamente coletada. Preparar ZIP leve com
+   manifestos, parâmetros, sementes, registros canônicos e resumo para transferência,
+   sem `.venv`, compiladores ou binários desnecessários.
+
 ## Campanhas comparáveis de ALNS e BRKGA
 
 A sintonia UFES com brkgaAPI, dois genes e 180 s totais possui
@@ -1219,7 +1463,14 @@ O terminal faz calibração preservada no treino, congela motor/compilação e u
 temporal comum. Os perfis limitam chamadas do target, não o relógio da campanha; a seleção
 de elites é separada. Não iniciar na mesma máquina enquanto a campanha ALNS estiver ativa.
 
-A comparação de uma ou duas chaves no BRKGA UFES tem
+A comparação com API C++ possui [perfil próprio de uma e duas chaves](BRKGA_E_CPLEX.md#comparação-de-uma-e-duas-chaves-com-a-api):
+20 sementes, 180 s totais, quatro instâncias de treino e `cfg3` fixa nos dois braços.
+São 160 buscas (8 h nominais), com sementes e pastas separadas para Brisingr e VIX.
+O executor reutiliza as quatro referências selecionadas de `iniciais_fo_gulosa_treino_100`
+e não inicia buscas na etapa de conferência. A configuração foi selecionada com duas
+chaves; o estudo isola a representação sob parâmetros fixos, sem nova sintonia.
+
+A comparação de uma ou duas chaves com motor Python no BRKGA UFES tem
 [protocolo e comandos próprios](BRKGA_E_CPLEX.md#comparação-ufes-de-uma-ou-duas-chaves-por-aula),
 com os hashes atuais das quatro instâncias de treino, referências novas de semente 42,
 30 sementes de busca e orçamento de 180 s por braço. O menu PowerShell seleciona um perfil
@@ -1228,8 +1479,10 @@ separadas; os tempos das máquinas não são reunidos. A conferência é somente
 construir referências, congelar a campanha e executar a matriz são etapas explícitas.
 Esse estudo da representação não usa as seis instâncias reservadas nem substitui a sintonia
 temporal ou a comparação entre ALNS e BRKGA.
-Mantêm-se duas chaves por aula no UFES com base no
-[resultado revisado do piloto local](BRKGA_E_CPLEX.md#resultado-revisado-e-escolha-da-representação).
+O padrão operacional UFES é uma chave por aula, por escolha do autor. Os estudos e
+planos congelados conservam suas representações explícitas. O
+[resultado revisado do piloto local](BRKGA_E_CPLEX.md#resultado-revisado-e-escolha-da-representação)
+permanece restrito às condições daquele estudo Python:
 As duas variantes obtiveram 100% de factibilidade e duas chaves apresentaram menor FO
 média nas quatro instâncias, com reduções de 4,46% a 16,87% aos 120 s.
 

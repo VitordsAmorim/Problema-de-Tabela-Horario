@@ -18,7 +18,7 @@ class DecodificadorUFES:
     versao = 'ufes_prioridades_mrv_rcl_v1'
 
     def __init__(self, contexto, *, referencia: Solucao | None = None,
-                 rcl_tamanho: int = 3, chave_compartilhada: bool = False):
+                 rcl_tamanho: int = 3, chave_compartilhada: bool = True):
         if type(rcl_tamanho) is not int or rcl_tamanho < 1:
             raise ValueError('rcl_tamanho deve ser inteiro positivo')
         self.ctx = contexto

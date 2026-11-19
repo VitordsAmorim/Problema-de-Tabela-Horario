@@ -1,8 +1,8 @@
 # BRKGA
 
 `motor.py` implementa população, elites, cruzamento enviesado e mutantes.
-`ufes.py` e `itc2007.py` decodificam deterministicamente dois genes por aula no padrão.
-Uma chave compartilhada é braço exclusivo do estudo UFES de representação no treino.
+Os dois decodificadores são determinísticos. A UFES usa uma chave compartilhada por aula
+nas novas execuções e admite duas por escolha explícita. O ITC usa dois genes por aula.
 
 `hibrido.py` conecta a API C++ de Toso e Resende ao decodificador UFES Python.
 Compilação explícita: `python -m timetable.solver.brkga.compilar_api`.

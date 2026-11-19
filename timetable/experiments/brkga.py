@@ -39,7 +39,9 @@ def conferir_referencia(ref: dict | None) -> Path | None:
 
 def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
               seed_referencia: int | None = None, rcl_tamanho: int = 3, perfil_pesos=None,
-              chave_compartilhada: bool = False):
+              chave_compartilhada: bool | None = None):
+    if chave_compartilhada is None:
+        chave_compartilhada = problema == 'ufes'
     if problema == 'itc2007_cbctt':
         if chave_compartilhada:
             raise ValueError('A chave compartilhada pertence ao piloto UFES')
@@ -77,6 +79,7 @@ def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
         raise ValueError('Problema BRKGA desconhecido')
     entrada['decodificador'] = {'versao': dec.versao, 'rcl_tamanho': rcl_tamanho,
                                 'tamanho_cromossomo': dec.tamanho,
+                                'genes_por_aula': 1 if chave_compartilhada else 2,
                                 'genes': ('mesma chave por aula para prioridade e escolha na RCL'
                                           if chave_compartilhada else
                                           'prioridade por aula; escolha na RCL por aula')}
@@ -101,14 +104,14 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
               tempo_pre_validacao_s: float = 0.0,
               tempo_total_s: float | None = None,
               medir_desempenho: bool = False,
-              chave_compartilhada: bool = False,
+              chave_compartilhada: bool | None = None,
               motor: str = 'python') -> RegistroBRKGA:
     inicio = time.perf_counter()
     motor_nativo = None
     busca = buscar
     if motor == 'api_cpp':
-        if problema != 'ufes' or chave_compartilhada:
-            raise ValueError('API híbrida disponível somente para UFES com duas chaves')
+        if problema != 'ufes':
+            raise ValueError('API híbrida disponível somente para UFES')
         from timetable.solver.brkga.compilar_api import conferir_binario
         from timetable.solver.brkga.hibrido import buscar as buscar_api
 

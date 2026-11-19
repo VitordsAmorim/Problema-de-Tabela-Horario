@@ -45,10 +45,34 @@ $\max(1,\lfloor\alpha n\rfloor)$ candidatos, onde $n$ é o número de opções;
 não é a população elite do BRKGA. Uma recuperação por explosão pode deslocar
 cadeias de aulas bloqueadoras e, após sucesso, recalcula as opções disponíveis.
 
+No construtivo orientado pela FO, cada candidato admissível especifica
+período, recurso e professor. O algoritmo insere temporariamente a aula,
+avalia as seis parcelas soft da grade parcial e desfaz a inserção. Escolhe
+então um candidato de menor FO; como a grade anterior é comum a todas as
+alternativas, isso equivale a minimizar o acréscimo de custo. Empates
+numéricos, com tolerância de $10^{-9}$, são resolvidos por sorteio entre
+os melhores candidatos. Assim, a escolha é gulosa, mas não inteiramente
+determinística. Essa implementação corresponde a
+\texttt{fo\_gulosa\_cpp}; o sufixo é um identificador histórico e não
+indica que o estudo tenha utilizado um motor C++.
+
+O construtivo aleatório sorteia entre todos os candidatos admissíveis;
+o construtivo de elite sorteia entre os melhores
+$\max(1,\lfloor\alpha n\rfloor)$, com $\alpha=0{,}5$ no estudo.
+MRV--LCV usa desempates determinísticos na escolha ordinária; contudo,
+a recuperação por explosão pode recorrer a sorteios. Por isso, a semente
+é registrada para os quatro métodos, mesmo quando uma execução não
+consome aleatoriedade. A implementação está em
+\path{timetable/solver/construtivos/ufes/construtivo.py}.
+
 A seleção da construção prioriza factibilidade, faltantes e FO. Somente uma
 inicial completa e validada pode alimentar o ALNS. Ela é salva com semente,
 pesos, assinatura do modelo e hash da instância. Carregá-la não executa uma
-nova construção. As iniciais utilizadas na seleção UFES têm semente 42.
+nova construção. A seleção histórica a 740 iterações usa semente construtiva 42.
+Para a sintonia temporal, o estudo de 100 sementes fixa uma grade de
+\texttt{fo\_gulosa\_cpp} por instância de treino, com menor semente no empate;
+a comparação que fundamenta essa escolha, suas limitações e as quatro
+sementes e FOs constam na Seção~\ref{sec:iniciais-cem-sementes}.
 
 No ITC, o construtivo próprio considera a folga de períodos disponíveis em
 relação às aulas pendentes, conflitos e custo de inserção na FO oficial.
@@ -77,16 +101,20 @@ $F=1020$. Uma completa com FO 100 tem $F=100$; somente a completa pode ser a
 solução final. Se $\lambda$ fosse 10, a parcial teria pontuação 30, mas ainda
 não seria factível nem substituiria a incumbente completa.
 
-Cada iteração realiza a sequência:
+Na implementação UFES, cada iteração realiza a sequência:
 \begin{enumerate}
 \item escolher um destrutivo e um reparo nas distribuições correntes;
 \item copiar a corrente e retirar aulas elegíveis para remoção;
 \item tentar inserir as aulas pendentes com o reparo escolhido;
-\item avaliar a candidata, rejeitando outras violações duras;
-\item preservar a melhor factível e decidir a aceitação da candidata;
-\item registrar a pontuação para os dois operadores e resfriar a temperatura;
-\item ao completar um segmento, atualizar as probabilidades reativas.
+\item avaliar a candidata e calcular sua pontuação;
+\item registrar a pontuação para os dois operadores e, ao completar um segmento,
+atualizar as probabilidades reativas;
+\item decidir a aceitação, rejeitando outras violações duras, e atualizar a
+corrente e a melhor factível quando cabível;
+\item resfriar a temperatura e registrar o checkpoint da iteração.
 \end{enumerate}
+No adaptador ITC, o registro nos seletores e sua atualização ocorrem após a
+decisão de aceitação; os fluxos preservam suas próprias ordens de execução.
 O limite de iterações ou tempo encerra a busca e a melhor factível passa pela
 verificação canônica. Não se interpreta o último estado corrente como resultado
 obrigatório. A ordem de sorteios faz parte da reprodutibilidade estocástica.
@@ -103,12 +131,20 @@ Se $\Delta=10$ e $T=20$, a probabilidade é aproximadamente 0,6065;
 com $T=2$, cai para 0,0067. A redução da temperatura torna a busca menos
 tolerante a pioras da mesma magnitude.
 
-No modo automático, $T_0=X\max(F(s_0),10^{-9})/\ln 2$.
+No protocolo histórico e no perfil ITC aqui descrito,
+$T_0=X\max(F(s_0),10^{-9})/\ln 2$.
 Assim, uma piora de $XF(s_0)$ tem probabilidade inicial de aceitação 0,5,
 quando $F(s_0)>0$. Para horizonte $I$ e razão $\rho_T\in(0,1)$,
 $\beta=\rho_T^{1/I}$ e $T_{\min}=\rho_TT_0$;
 o resfriamento aplica $T\leftarrow\max(T_{\min},\beta T)$.
 A razão térmica $\rho_T$ não é a probabilidade de herança do BRKGA.
+
+Na sintonia temporal UFES, escolhem-se diretamente temperaturas absolutas
+$T_0$ e $T_{\min}$, e deriva-se $\beta=(T_{\min}/T_0)^{1/H}$.
+O horizonte $H$ vem do piloto na máquina de execução; após alcançá-lo,
+a temperatura fica no piso enquanto houver orçamento de tempo.
+Não há escolha de modo térmico nem razão relativa adicional no espaço
+de onze parâmetros. Essa mudança não reinterpreta trajetórias históricas.
 
 \subsection{Adaptação das probabilidades dos operadores}
 \label{sec:reativa}
@@ -154,6 +190,23 @@ usa o segmento 596--680 e as 60 observações restantes ficam pendentes.
 
 \section{ALNS para a UFES}
 \label{sec:alns-ufes}
+
+A Figura~\ref{fig:fluxograma-alns-ufes} apresenta o ciclo implementado no
+protocolo temporal. A atualização dos seletores precede a decisão de aceitação,
+e a restauração da incumbente distingue a solução devolvida da última corrente.
+As checagens internas de prazo impedem publicar melhorias concluídas fora do
+orçamento. O horizonte térmico regula o resfriamento, sem impor um limite de
+iterações nesse regime. O desenho é uma versão preliminar para refinamento visual.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth]{../diagramas/alns_ufes_revisao.png}
+\caption{Fluxograma do ALNS UFES no regime temporal, com seleção reativa,
+aceitação e preservação da incumbente.}
+\label{fig:fluxograma-alns-ufes}
+\fonte{Elaboração própria a partir da implementação; versão preliminar.}
+\end{figure}
+
 \subsection{Destruição e restrições preservadas}
 A busca carrega a inicial UFES compatível, fixa seus professores nas aulas
 fixas e mantém índices de professor, disciplina, currículo e recurso.
@@ -298,10 +351,18 @@ por chaves reais e usa um decodificador para convertê-las em solução
 cruzamento uniforme enviesado e mutantes. Não incorpora busca local,
 operadores ALNS ou reparos estocásticos após a decodificação.
 
+Na sintonia temporal UFES preservada, utilizou-se a integração híbrida com a
+API C++ no motor evolutivo e decodificador Python. O motor Python permanece
+como implementação de referência e origem dos estudos históricos.
+A seleção explícita do motor, sua compilação e sua identidade por hash
+integram o protocolo: não se retoma uma campanha de um motor com o outro,
+nem se pressupõe a mesma sequência de sorteios ou trajetória para igual semente.
+
 \subsection{Do dado de entrada ao cromossomo}
 O leitor produz os objetos do problema e a lista estável de $N$ aulas.
 Ele não converte capacidades ou horários em números do cromossomo.
-O motor gera um vetor novo de $2N$ valores uniformes em $[0,1)$:
+No ITC e no protocolo UFES preservado de duas chaves, o motor gera um vetor
+de $2N$ valores uniformes em $[0,1)$:
 \begin{equation}
 \label{eq:cromossomo}
 \boldsymbol{x}=(\underbrace{o_1,\ldots,o_N}_{\text{prioridades}},
@@ -311,8 +372,9 @@ A posição de cada gene está vinculada à mesma aula durante toda a busca.
 A primeira metade influencia a ordem de atendimento; a segunda seleciona
 uma opção em uma lista restrita de candidatos (RCL). Um gene não é diretamente
 um dia, uma sala ou um professor.
-A Seção~\ref{sec:ablacao-chaves} compara essa representação com uma
-chave única por aula, que acumula os dois papéis.
+Nos novos experimentos UFES, o vetor tem $N$ valores: usa-se a mesma chave
+para os dois papéis, isto é, $q_i=o_i$. A Seção~\ref{sec:ablacao-chaves}
+descreve a comparação das duas representações no treino.
 
 \begin{figure}[htbp]
 \centering
@@ -408,8 +470,8 @@ $f_m=0{,}1$ e $\rho_e=0{,}7$ são pontos iniciais, não parâmetros sintonizados
 As aulas são ordenadas por identificador para definir os índices dos genes.
 O domínio estático reúne triplas (período, recurso, professor) aprovadas pelas
 regras duras locais. A referência de fixas fornece os professores preservados;
-sua grade não é injetada na população. Mesmo aulas fixas têm dois genes na
-representação, embora algumas chaves possam não influenciar decisões sem liberdade.
+sua grade não é injetada na população. A representação atribui o mesmo número de genes às aulas fixas e às demais.
+Uma chave pode não influenciar a decisão quando a fixação determina a única opção.
 
 Durante a decodificação, cada inserção reduz os domínios das aulas pendentes
 pelos conflitos da grade parcial. Escolhe-se a menor chave

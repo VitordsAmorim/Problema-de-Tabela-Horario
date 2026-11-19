@@ -1,9 +1,9 @@
-\section{Configuração automática com irace}
+\section{Fundamentos e estudo histórico de configuração com irace}
 \label{sec:sintonia-vigente}
 
 A configuração automática é realizada pelo irace, que emprega corridas
 iteradas para eliminar configurações de desempenho inferior e concentrar
-a amostragem nas sobreviventes \cite{lopez-ibanez:16}. O cenário
+a amostragem nas sobreviventes \cite{lopez-ibanez:16}. O cenário histórico
 \texttt{alns\_reativo\_740\_4inst} utiliza a função objetivo
 com períodos vagos, pesos institucionais congelados e o portfólio completo de
 16 destrutivos e 11 reparos. A configuração selecionada vale para esse modelo
@@ -19,7 +19,7 @@ permanecem fixos. Ajustar $\lambda$, que penaliza faltantes durante a busca,
 também não altera os seis pesos UFES ou os quatro pesos oficiais ITC.
 
 Uma avaliação corresponde a uma configuração, uma instância e uma semente de
-busca, sob orçamento declarado. Na UFES, o adaptador
+busca, sob orçamento declarado. No estudo histórico UFES, o adaptador
 \path{tuning/irace/target_runner.py} carrega a inicial salva de construção 42,
 aplica os parâmetros recebidos, executa o ALNS e devolve custo e tempo.
 A semente do irace controla a configuração automática; a semente ALNS controla
@@ -236,7 +236,8 @@ A seleção de 960 reavaliações no treino congelou \texttt{r03\_c374}
 para 740 iterações na amostra original de quatro instâncias. ALG\_20251 e
 ALG\_20252 integram o treino corrente, mas não essa seleção preservada.
 As seis instâncias finais estão reservadas por hash,
-com aprovação do autor e declaração de uso anterior sem influência nas escolhas.
+com aprovação do autor. A declaração histórica de uso anterior cobre o período
+original; a influência dos lotes posteriores na seleção continua em auditoria.
 Esses dados de seleção não sustentam teste confirmatório de superioridade.
 Repetições com novas sementes medem variabilidade por instância; não ampliam
 o número de instâncias independentes. O plano fixa previamente as repetições

@@ -1,0 +1,109 @@
+{
+  "acervo_sha256": "19d4824a7605ac4c4bf79abd78094a43b3d53cd5abc698b8feea59fcd05121f7",
+  "fontes": {
+    "docs/EXPERIMENTOS.md": "1dffaf6c0aadce85bd83c2774faf8493fbf12e9791b36c4b04affce882f2c80b",
+    "docs/EXECUCAO_WINDOWS.md": "1e8d5ba36e973fa6bcb00383af89ca14614b3b7c833d8927b8001d65db334b37",
+    "docs/MODELO_E_ALGORITMO.md": "0ece3bbf82a6f00ab8fb846215826838ed127a1f9a46e197d8bbee08a7ec8330",
+    "docs/BRKGA_E_CPLEX.md": "ccd252ee94fbe4cabbda9d1170457d1a7e8b05c5adff24f175aefb0b66aa4cfe",
+    "outputs/README.md": "87f4f40ba67d51513a46051bcdf051041eb281b109fe1487fd3bf3d1fc07926d",
+    "config/ufes/alns_pos_irace.json": "39f69e64aa9c02ac90bbc5d69ba516e83452b663bb40edaf1c45953203cec8c8",
+    "config/ufes/brkga_pos_irace.json": "a16d27886ee15bea6f6bb77791270a45efab6e02a925750da13a3829db6fab76",
+    "scripts/analises/consolidar_guias.py": "5309eee52bcc84d63fdfae0dc16c65f2efc2cfa163bc10d6ec84cd518deab064"
+  },
+  "guias": [
+    {
+      "arquivo": "01_brkga_e_api.pdf",
+      "paginas": 32,
+      "sha256": "60291903635dc9e5d494eb92277dcebba87d1b82cf708ed07a2236f0e4ef70ac",
+      "selecao": [
+        {
+          "fonte": "brkga_ufes_por_extenso.pdf",
+          "paginas": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "sha256": "103fe5de4a2ba3516fb4ae91b405bd9b061d41aa40dc6000d196fd5697cc3b7a"
+        },
+        {
+          "fonte": "brkga_api_passo_a_passo_toy_com_codigo.pdf",
+          "paginas": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "sha256": "cd85b552b43ff202ca92a13ac2400e5d5dff1ec156c5adb9e5e580f41d7758da"
+        },
+        {
+          "fonte": "brkga_python_api_guia.pdf",
+          "paginas": [
+            5
+          ],
+          "sha256": "6a117734c4914072d92319c7761d31d7c6ad57d41333443b1586dae1d520495f"
+        },
+        {
+          "fonte": "brkga_duas_chaves_ufes.pdf",
+          "paginas": [
+            1,
+            2
+          ],
+          "sha256": "665e7ce0eecbd110a3685cdc544330f07fb1f7db77a9c9f67f1ad967275272e4"
+        }
+      ]
+    },
+    {
+      "arquivo": "02_alns_e_modelo_exato.pdf",
+      "paginas": 9,
+      "sha256": "d0e2ce41ae0eab8552307eb99f76460bb7cd985aae43e9727560d8e0c1eca7a8",
+      "selecao": [
+        {
+          "fonte": "ALNS_documentacao_atual.pdf",
+          "paginas": [
+            1,
+            2
+          ],
+          "sha256": "1f3bcf40bbf467c373daf3d2173ae01ed71f77f881da4e77bcc212dccaeef225"
+        },
+        {
+          "fonte": "MILP_documentacao_atual.pdf",
+          "paginas": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "sha256": "bd428cfd61a012772d4a52d8f65ffdceebed42f2e72f658157b179e477e39f1d"
+        }
+      ]
+    },
+    {
+      "arquivo": "03_experimentos_irace_e_resultados.pdf",
+      "paginas": 6,
+      "sha256": "1e171b3c6a9984780573553e07916e153c966427fc6d6be611a137d136ea5c3a",
+      "selecao": []
+    }
+  ]
+}

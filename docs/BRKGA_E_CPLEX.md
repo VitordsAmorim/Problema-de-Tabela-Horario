@@ -39,9 +39,11 @@ Motor clássico de uma população, sem busca local ou operadores ALNS.
 Decodificadores determinísticos próprios respeitam os modelos UFES/ITC;
 avaliadores, domínios e persistência são canônicos.
 
-**Cromossomo.** $2n$ chaves reais em $[0,1)$ para $n$ aulas, em ordem estável por
-identificador: o primeiro bloco dá prioridades; o segundo escolhe a posição na lista restrita
-de candidatos (RCL, tamanho inicial 3) da mesma aula. Empates por identificador e horário,
+**Cromossomo.** Na UFES, o padrão é $n$ chaves reais em $[0,1)$ para $n$ aulas, em ordem
+estável por identificador: a mesma chave participa do desempate da prioridade e escolhe
+a posição na lista restrita de candidatos (RCL, tamanho inicial 3). `--genes-por-aula 2`
+seleciona explicitamente $2n$ chaves, com um bloco para cada decisão. No ITC, somente
+a representação de dois genes está disponível. Empates por identificador e horário,
 sem sorteio na decodificação. O ITC escolhe a disciplina mais restrita (folga de períodos,
 grau de conflito, prioridade) e considera todas as salas livres; a RCL tem as inserções de
 menor delta UD2. A UFES prioriza fixas e menor domínio, com RCL pelo avaliador incremental.
@@ -95,7 +97,10 @@ comp01/02, sementes 7/11/19), sem equivalência de tempo nem conclusão de super
 ### Motor híbrido com brkgaAPI C++
 
 `--motor-brkga api_cpp` seleciona a API de Toso e Resende com o decodificador UFES
-Python, duas chaves por aula, uma população e uma thread. O padrão é `python`.
+Python, uma chave por aula por padrão, uma população e uma thread. O motor padrão
+da CLI é `python`. `--genes-por-aula 2` habilita a alternativa com a API ou com Python.
+Novos planos temporais UFES declaram `genes_por_aula=1`; planos antigos sem esse campo
+são interpretados como dois genes. Os perfis de irace já congelados mantêm duas chaves.
 O motor híbrido é uma integração experimental; desempenho e sintonia por tempo
 exigem campanha própria. A mesma semente não reproduz a trajetória do motor Python:
 o RNG é MTRand e a API produz filhos antes de mutantes.
@@ -157,7 +162,7 @@ acervos podem ser reunidos sem colisão de nomes ou sementes. Os domínios e or�
 os mesmos, mas cada máquina mede sua própria calibração. Não reunir as execuções das duas
 máquinas como repetições do mesmo experimento nem transportar a calibração entre elas.
 Somente ALG_20232, ALG_20241, VIX_20232 e VIX_20241 participam da calibração, racing e seleção.
-A API mantém dois genes por aula, uma população e nenhuma busca local. As referências de
+Nesta sintonia, a API mantém dois genes por aula, uma população e nenhuma busca local. As referências de
 fixações são as quatro iniciais selecionadas para o ALNS em `config/ufes/alns_irace_11.json`,
 com suas sementes individuais e hashes; já estão no Git e não viram população BRKGA.
 O custo de preparar essa referência não é uma construção de indivíduos BRKGA. A remedição
@@ -407,44 +412,89 @@ sob a hipótese nula. Não interromper por significância nem interpretar ausên
 como equivalência. Dez sementes são repetições dentro de cada instância, não novas
 instâncias; o piloto não sustenta conclusão competitiva nem seleção nas reservadas.
 
-**Material didático.** `scripts/analises/gerar_pdf_brkga_api.py` gera
-`output/pdf/brkga_python_api_guia.pdf`, com seis páginas sobre representação, decoder,
-evolução e ponte C++. O exemplo observa o decoder real da Toy congelada, com um único
-cromossomo de semente 7 e referência 42; não executa campanha. Usa ReportLab do lock
-e fontes Segoe UI do Windows. Para regenerar:
+**Material didático.** `outputs/documentacao/guias/01_brkga_e_api.pdf` reúne representação,
+decoder, evolução, exemplo detalhado da Toy e código da ponte C++. Integra uma coleção
+de três guias, descrita em [outputs/README.md](../outputs/README.md#documentos-para-consulta).
+Para regenerar a coleção a partir do ZIP preservado, com ReportLab, pypdf e fontes Segoe UI:
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/analises/gerar_pdf_brkga_api.py
+.\.venv\Scripts\python.exe scripts/analises/consolidar_guias.py
 ```
 
-Para uma introdução curta, `output/pdf/brkga_api_passo_a_passo_toy.pdf` apresenta três
-páginas sobre entrada, dois genes, decoder e chamadas Python → C++ → Python.
-O exemplo usa uma execução real da API adaptada na Toy congelada, com população 10,
-duas gerações e semente 7: 26 avaliações, melhor factível com 16 aulas e FO 40.
-A referência de fixações tem semente 42. A melhor grade é guardada pelo Python durante
-os callbacks; a chamada nativa retorna um código de encerramento. O JSON de mesmo nome
-preserva o cromossomo, as alocações, a RCL observada, o histórico e a compilação usada.
-Esse novo PDF mantém o guia de seis páginas e inclui a síntese do piloto revisado de
-duas chaves, distinguindo-o da demonstração Toy e de uma comparação entre motores.
+O gerador auxiliar `scripts/analises/gerar_pdf_brkga_api.py` escreve somente em
+`.tmp/documentacao/`. Seu exemplo observa o decoder real da Toy congelada, com um único
+cromossomo de semente 7 e referência 42; não executa campanha nem altera a coleção histórica.
 
-A versão `output/pdf/brkga_api_passo_a_passo_toy_com_codigo.pdf` mantém as três páginas
-introdutórias e acrescenta três páginas com as chamadas Python, os argumentos concretos
-de `executar_brkga` e a consulta da grade retornada. Os links internos abrem arquivos e
-linhas no GitHub, fixados na revisão `54c8cf79ce8a2f1737fe699ef98f9df5b2692444`.
-Os blocos de preparação, busca e consulta foram executados com a API da demonstração:
-26 avaliações, FO 40 e ArcTec#3 no dia/período de índices 1/1, sala rB, professor Indaco.
+### Comparação de uma e duas chaves com a API
+
+O estudo `comparacao_chaves_api.ps1` compara somente a representação, usando `api_cpp`
+nos dois braços. Uma chave é compartilhada entre desempate da ordem das aulas e escolha
+na lista restrita de candidatos; duas chaves separam essas decisões. O decodificador,
+as regras hard, os seis componentes da FO e os operadores C++ permanecem os mesmos.
+Uma chave é o padrão das novas execuções UFES; este estudo executa explicitamente
+as duas representações. A sintonia irace congelada conserva duas chaves.
+
+| Condição | Valor |
+|---|---|
+| Instâncias | ALG_20232, ALG_20241, VIX_20232, VIX_20241; somente treino |
+| Repetições | 20 sementes por instância e representação; 80 pares, 160 buscas |
+| Orçamento | 180 s totais por busca, incluindo preparação; 8 h nominais mais overhead |
+| Motor e execução | API C++, uma população, uma thread, buscas sequenciais |
+| Configuração comum | `cfg3`: população 20; elite 0,3061; mutantes 0,105; herança 0,6875; lista 2 |
+| Referências | `iniciais_fo_gulosa_treino_100`, sementes 1035, 1086, 1010 e 1035 |
+| Brisingr | `comparacao_chaves_api_brisingr.json`; sementes 2026124001–2026124020 |
+| VIX | `comparacao_chaves_api_vix.json`; sementes 2026124101–2026124120 |
+
+Os perfis estão em `config/ufes/`. A configuração selecionada tem hash de seu JSON
+canônico, independente de fins de linha entre máquinas; as referências preservam
+seus hashes originais. O plano congela também os bytes locais dos arquivos utilizados.
+Nenhuma inicial é construída implicitamente ou incorporada à população.
+Em cada instância, dez pares começam por uma chave e dez por duas, em ordem sorteada
+por RNG separado. A mesma semente identifica o par, mas não implica a mesma trajetória
+entre representações de comprimentos diferentes. As sementes são auditadas localmente;
+acervos da outra máquina precisam conservar sua identidade ao serem transferidos.
+
+`cfg3` foi selecionada usando duas chaves. Assim, o estudo mede o efeito de compartilhar
+a chave **sob parâmetros fixos**; não compara as melhores configurações obtidas por
+sintonias independentes de cada representação. Não misturar estes registros com os
+resultados anteriores de Python a 120 s, nem reunir os tempos das duas máquinas.
+
+Na raiz do checkout atualizado, com `.venv` Python 3.11.9 e `g++` disponíveis:
+
+```powershell
+.\scripts\experimentos\comparacao_chaves_api.ps1 -Maquina Brisingr -Etapa Compilar
+.\scripts\experimentos\comparacao_chaves_api.ps1 -Maquina Brisingr -Etapa Conferir
+# Somente quando desejar iniciar as buscas:
+.\scripts\experimentos\comparacao_chaves_api.ps1 -Maquina Brisingr -Etapa Executar
+# Consultar os registros salvos:
+.\scripts\experimentos\comparacao_chaves_api.ps1 -Maquina Brisingr -Etapa Analisar
+```
+
+Na segunda máquina, substituir `Brisingr` por `VIX`. `Conferir` é somente leitura;
+`Compilar` produz apenas a DLL. `Preparar` congela o plano sem busca. `Executar` prepara
+o plano quando ausente e executa ou retoma os pares. A retomada exige a mesma revisão,
+compilação, máquina e arquivos; não atualizar o código durante a campanha. Pares
+interrompidos são repetidos integralmente, sem apagar as tentativas anteriores.
+
+Os resultados ficam em `outputs/ufes/brkga/campanhas/chaves_api_cfg3_180s_brisingr/`
+ou `chaves_api_cfg3_180s_vix/`, com plano, catálogo, coleção de registros e análise.
+Os registros identificam motor, compilação, versão do decoder e `genes_por_aula`;
+a análise recusa misturas. O resumo inclui factibilidade, FO, avaliações, gerações,
+curvas e comparações pareadas; inferência só com a matriz completa de pares.
 
 ### Comparação UFES de uma ou duas chaves por aula
 
-**Decisão vigente: manter duas chaves por aula no BRKGA UFES.** O piloto local revisado
-favorece essa representação na FO aos 120 s já medidos. A síntese está em
+**Padrão vigente: uma chave compartilhada por aula no BRKGA UFES, por escolha do autor.**
+O piloto Python abaixo favoreceu duas chaves na FO aos 120 s, sob suas próprias condições.
+Esse resultado permanece registrado e não constitui evidência favorável ao novo padrão.
+A síntese está em
 [resultado e justificativa](#resultado-revisado-e-escolha-da-representação);
 o histórico da decisão fica no [CHANGELOG](../CHANGELOG.md).
 
-O braço `compartilhada` usa a mesma chave para desempatar as aulas e escolher a alocação
+Este perfil usa o motor Python. O braço `compartilhada` usa a mesma chave para desempatar as aulas e escolher a alocação
 na RCL; `duas_chaves` usa uma chave para cada decisão. A comparação altera somente essa
 representação, mantendo motor, avaliador, RCL e parâmetros. A pergunta principal é qual
-representação entrega menor FO factível em 180 s nas quatro instâncias atuais de treino.
+representação entrega menor FO factível em 180 s nas quatro instâncias do perfil histórico de treino.
 O estudo também mede avaliações por segundo e tempo até alcançar qualidade comum. Não é
 avaliação final, sintonia de população ou comparação com ALNS.
 
@@ -673,7 +723,8 @@ todas as execuções concluídas na taxa e só as bem-sucedidas nas estatística
 
 ### Resultado revisado e escolha da representação
 
-Mantêm-se duas chaves por aula, uma para prioridade e outra para escolha da alocação.
+O piloto descrito nesta seção favoreceu duas chaves, uma para prioridade e outra para
+escolha da alocação. O padrão operacional UFES é uma chave, por escolha do autor.
 Uma chave compartilhada é uma representação válida e reduz o cromossomo de `2n` para `n`.
 No decodificador UFES, a prioridade só desempata após fixação e número de opções
 admissíveis. Reutilizar essa chave na RCL acopla ordem e escolha. Com duas chaves,
@@ -728,8 +779,9 @@ independente da FO. Os hashes dos quatro registros originais foram conferidos e 
 revisada foi reconstruída com os leitores canônicos.
 A revisão experimental é `bbec0c93a0dd4085b0d12e91c67fe9c288fd1c45`, com Python 3.11.9.
 O plano tem SHA-256 `87588bd3cf5415648042edb5b17c133a20aea7ee3ef813088fe86063e3142d1e`.
-Tabela e figura integram este guia. A explicação de duas páginas para os professores é um
-derivado local em `docs/gerados/brkga_duas_chaves_ufes.pdf`, no checkout de desenvolvimento.
+Tabela e figura integram este guia. A explicação de duas páginas para os professores está
+no capítulo final de `outputs/documentacao/guias/01_brkga_e_api.pdf`. O PDF de origem
+fica preservado em `outputs/documentacao/acervo/guias_originais.zip`.
 Campanha e PDFs gerados são ignorados pelo Git e devem acompanhar a transferência do acervo.
 
 ## CPLEX UFES

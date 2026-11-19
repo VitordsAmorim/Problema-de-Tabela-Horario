@@ -143,7 +143,7 @@ def test_prazo_inclui_validacao_e_descarta_candidato_tardio():
 @pytest.mark.parametrize('fixar_sala', [None, 'r'])
 def test_ufes_duas_chaves_reproduz_grade_componentes_e_fixacoes(fixar_sala):
     ctx, ref = cenario(fixar_sala)
-    d = DecodificadorUFES(ctx, referencia=ref)
+    d = DecodificadorUFES(ctx, referencia=ref, chave_compartilhada=False)
     r = buscar(d, seed=13, parametros=params(populacao=6, geracoes=2))
     repetido = buscar(d, seed=13, parametros=params(populacao=6, geracoes=2))
     assert d.tamanho == 2 * len(ctx.aulas)
@@ -179,7 +179,8 @@ def test_procedencia_hash_e_python_isolado():
     assert manifesto['threads'] == manifesto['populacoes'] == 1
 
 
-def test_execucao_persistida_reavaliada_e_identifica_motor(tmp_path):
+@pytest.mark.parametrize('compartilhada', [False, True, None])
+def test_execucao_persistida_reavaliada_e_identifica_motor(tmp_path, compartilhada):
     from timetable.experiments.brkga import executar
     from timetable.experiments.registros import ler_registro, listar_registros
 
@@ -189,15 +190,58 @@ def test_execucao_persistida_reavaliada_e_identifica_motor(tmp_path):
     r = executar('ufes', instancia, seed=7, parametros=params(populacao=6, geracoes=2),
                  codigo={'tipo': 'checkout_descartavel', 'raiz': str(RAIZ)},
                  destino=tmp_path / 'resultados', run_id='api', referencia=referencia,
-                 seed_referencia=42, motor='api_cpp', perfil='diagnostico')
+                 seed_referencia=42, motor='api_cpp', perfil='diagnostico',
+                 chave_compartilhada=compartilhada)
     registros = listar_registros(tmp_path / 'resultados')
     salvo = ler_registro(next(iter(registros)))
     # JSON converte chaves inteiras dos detalhes por dia/período em strings.
     assert salvo['depois'] == json.loads(json.dumps(r['depois']))
     assert salvo['configuracao']['motor_brkga']['nome'] == 'api_cpp'
     assert salvo['orcamento']['avaliacoes'] == 16
-    assert salvo['entrada']['decodificador']['tamanho_cromossomo'] % 2 == 0
+    genes_por_aula = 2 if compartilhada is False else 1
+    assert salvo['entrada']['decodificador']['genes_por_aula'] == genes_por_aula
+    assert salvo['entrada']['decodificador']['tamanho_cromossomo'] == 16 * genes_por_aula
     assert salvo['depois']['avaliacao']['hard_ok']
+    dec, _ = preparar('ufes', instancia, referencia=referencia, seed_referencia=42,
+                     chave_compartilhada=compartilhada)
+    refeito = dec.decodificar(tuple(salvo['brkga']['melhor_cromossomo']))
+    dec.validar(refeito)
+    assert refeito.factivel and refeito.faltantes == 0 and refeito.violacoes == 0
+    assert refeito.objetivo == salvo['depois']['avaliacao']['objetivo']
+
+
+@pytest.mark.parametrize('compartilhada', [False, True])
+def test_toy_cfg3_temporal_persiste_factibilidade_e_respeita_teto(tmp_path, compartilhada):
+    from timetable.experiments.brkga import executar
+    from timetable.experiments.registros import ler_registro, listar_registros
+
+    cfg = json.loads((RAIZ / 'config/ufes/brkga_pos_irace.json').read_bytes())
+    valores = dict(cfg['configuracao']['parametros'])
+    rcl = valores.pop('rcl_tamanho')
+    limite = 1.5
+    parametros = ParametrosBRKGA(**valores, criterio_parada='tempo', tempo_max_s=limite)
+    instancia = RAIZ / 'tests/fixtures/regressao_toy_740/toy_UFES.ctt'
+    referencia = (RAIZ / 'outputs/ufes/solucoes_construtivas/iniciais_producao_20260909'
+                  / 'construtivos/toy_UFES/melhor.json')
+    executar('ufes', instancia, seed=7, parametros=parametros,
+             codigo={'tipo': 'checkout_descartavel', 'raiz': str(RAIZ)},
+             destino=tmp_path / 'resultados', run_id='cfg3', referencia=referencia,
+             seed_referencia=42, motor='api_cpp', chave_compartilhada=compartilhada,
+             rcl_tamanho=rcl, tempo_total_s=limite, perfil='diagnostico')
+    salvo = ler_registro(next(iter(listar_registros(tmp_path / 'resultados'))))
+    assert salvo['orcamento']['orcamento_completo']
+    assert salvo['orcamento']['motivo_parada'] == 'tempo'
+    assert salvo['depois']['avaliacao']['hard_ok']
+    assert salvo['contabilidade']['limite_s'] == limite
+    deslocamento = salvo['contabilidade']['deslocamento_curva_s']
+    assert all(e['tempo_s'] + deslocamento <= limite
+               for e in salvo['brkga']['eventos_melhoria'])
+    dec, _ = preparar('ufes', instancia, referencia=referencia, seed_referencia=42,
+                     chave_compartilhada=compartilhada, rcl_tamanho=rcl)
+    refeito = dec.decodificar(tuple(salvo['brkga']['melhor_cromossomo']))
+    dec.validar(refeito)
+    assert refeito.factivel and refeito.faltantes == 0 and refeito.violacoes == 0
+    assert refeito.objetivo == salvo['depois']['avaliacao']['objetivo']
 
 
 @pytest.mark.parametrize('seed', [-1, 2**32, 1.5])

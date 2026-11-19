@@ -24,8 +24,8 @@ from pypdf.generic import ContentStream, NameObject
 import pdfplumber
 
 HERE = Path(__file__).resolve().parent
-ROOT = Path(r'C:/Users/Vitor/Documents/Mestrado UFES/Problema-de-Tabela-Horario')
-BASE = ROOT / 'output/pdf/brkga_ufes_por_extenso.pdf'
+ROOT = HERE.parents[3]
+BASE = HERE.parent / 'brkga_ufes_por_extenso.pdf'
 DATA = json.loads((HERE/'exemplo_verificado.json').read_text(encoding='utf-8'))
 ap = argparse.ArgumentParser()
 ap.add_argument('--output', type=Path, default=BASE)

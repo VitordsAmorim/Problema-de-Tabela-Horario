@@ -10,6 +10,7 @@ from pathlib import Path
 from timetable.experiments.persistencia import serializar_json, sha256_bytes
 
 ETAPAS = {
+    "execucao_congelada": "descritivo",
     "piloto": "treino",
     "sintonia": "treino",
     "selecao": "validacao",
@@ -118,8 +119,19 @@ def validar_plano(
     nomes = plano["instancias"]
     if not nomes or len(nomes) != len(set(nomes)):
         raise ValueError("Declare instâncias únicas para a etapa")
-    if set(nomes) - set(plano["particoes"][grupo]):
+    permitidas = (set().union(*map(set, plano["particoes"].values()))
+                  if plano["etapa"] == "execucao_congelada" else set(plano["particoes"][grupo]))
+    if set(nomes) - permitidas:
         raise ValueError(f'A etapa {plano["etapa"]} só admite a partição {grupo}')
+    if plano["etapa"] == "execucao_congelada":
+        if plano["metodo"] == "brkga":
+            from timetable.experiments.brkga_pos_irace import conferir_plano_congelado
+        else:
+            from timetable.experiments.alns_pos_irace import conferir_plano_congelado
+
+        conferir_plano_congelado(plano, raiz)
+        if preservado and platform.node().casefold() != "brisingr":
+            raise ValueError("Execução congelada UFES preparada somente para a Brisingr")
     sementes = plano["sementes"]
     if plano.get("decisoes_experimentais") and plano["etapa"] in {"selecao", "avaliacao_final"}:
         from .planejamento import conferir_sementes_planejadas
@@ -258,7 +270,7 @@ def validar_plano(
             fontes[entry[campo]] = sha256_bytes(arq.read_bytes())
             if type(entry.get("seed_construcao")) is not int:
                 raise ValueError("Declare a semente de construção separadamente")
-        if conferir_iniciais and plano["etapa"] in ETAPAS_FINAIS:
+        if conferir_iniciais and plano["etapa"] in ETAPAS_FINAIS | {"execucao_congelada"}:
             if entry.get("maquina_construcao") != platform.node():
                 raise ValueError("Tempo total final exige construção medida nesta máquina")
             if plano["metodo"] == "alns":
