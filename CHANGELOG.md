@@ -13,6 +13,16 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 23/11/2026 — Relacionar a literatura às comparações da dissertação
+
+A revisão explicita o critério de inserção usado pelos construtivos, a origem
+do crédito por custo médio no ALNS e as decisões controladas pelas chaves do
+BRKGA. A Tabela 4 de Kiefer, Hartl e Schnell recebe atenção porque as
+probabilidades fixas foram estimadas em execuções adaptativas e o limite de
+reaquecimento também mudou. O contraste proposto na UFES usa sorteio uniforme,
+o que dá à ablação uma interpretação própria. A discussão usa as coletas já
+apresentadas na dissertação.
+
 ## 19/11/2026: Consolidar os textos e aprofundar a fundamentação da pesquisa
 
 O autor solicitou atualizar artigo e dissertação a partir da revisão transversal,

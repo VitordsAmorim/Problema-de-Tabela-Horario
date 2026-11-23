@@ -154,6 +154,11 @@ probabilidades uniformes e força uma passagem inicial por seus operadores,
 sem reposição. Essa cobertura inicial não se repete em todos os segmentos.
 Depois, a escolha ocorre por roleta.
 
+A regra de atualização adapta as equações~3.19 e~3.20 de \citeonline{souza:25}.
+Naquele GRASP para árvores geradoras, cada valor de $\alpha$ recebe um peso
+proporcional ao inverso, elevado a $\delta$, do custo médio das soluções
+obtidas após a busca local. Aqui, a unidade observada é a candidata
+produzida por um par de operadores.
 Em um segmento de $B$ iterações, o operador $j$ acumula as pontuações $F(s')$
 das candidatas das quais participou, inclusive quando a candidata não foi aceita.
 Se foi utilizado $n_j>0$ vezes, sua média é

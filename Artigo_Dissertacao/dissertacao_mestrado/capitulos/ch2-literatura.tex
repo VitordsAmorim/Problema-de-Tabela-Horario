@@ -51,20 +51,48 @@ substituir a avaliação aplicada na UFES.
 \section{Construção e antecedentes do problema UFES}
 \label{sec:literatura-ufes}
 
-Uma heurística construtiva determina a região a partir da qual uma busca
-começa e pode consumir parte relevante do orçamento disponível. A qualidade
-da inicial e a probabilidade de concluir uma grade são critérios distintos.
-Uma construção que prioriza a FO pode aceitar decisões atraentes no início
-e deixar poucas alternativas para aulas posteriores. Critérios de domínio
-restrito, por sua vez, procuram preservar a possibilidade de completar a
-grade, sem assegurar uma boa distribuição das penalidades suaves.
+Construir uma grade exige escolher qual aula atender em seguida e onde
+inseri-la. No CB-CTT, \citeonline{luhao:10} priorizam disciplinas com poucas
+opções em relação às aulas ainda pendentes. Para escolher a posição,
+ponderam quantas aulas futuras perderiam aquele período e quanto a inserção
+acrescentaria às penalidades suaves. Uma inserção barata pode, assim,
+consumir o único período de outra aula. Os quatro construtivos da UFES
+priorizam a aula com menos opções viáveis (MRV). Diferem na segunda
+decisão: o LCV aproximado procura preservar alternativas futuras, enquanto
+a FO gulosa minimiza o custo da inserção corrente. O sorteio uniforme e
+o sorteio entre as melhores inserções por FO oferecem dois graus de
+aleatoriedade para a mesma decisão.
 
-No contexto local, \citeonline{rocha:13} estuda GRASP com construção,
-busca local e \textit{path relinking} para tabela-horário universitária.
-Essa referência relaciona a qualidade de uma solução inicial à exploração
-posterior e situa a pesquisa em uma linha de investigação já existente na
-UFES. A presente implementação não executa GRASP: os construtivos geram
-iniciais persistidas, e o ALNS realiza a etapa de melhoria.
+A medida de desempenho depende da finalidade da construção. Ao gerar
+populações iniciais para o ITC-2007, \citeonline{wahid:19} obtiveram mais
+grades com a ordenação por maior grau de conflito seguida de grau de
+saturação. Já \citeonline{cosar:23} compararam ordenações gulosas e,
+na melhor construção por instância, obtiveram grades sem violações duras
+em 18 das 21 instâncias. A primeira medida conta quantas grades se obtêm,
+enquanto a segunda conta em quantas instâncias se consegue ao menos uma.
+\citeonline{muklason:26} alcançaram factibilidade em todas as instâncias
+avaliadas de cursos do ITC-2019 e de exames de Toronto, empregando busca
+local iterada durante a construção. Por isso, além do denominador, importa
+explicitar qual esforço de recuperação integra cada tentativa. Na
+Seção~\ref{sec:iniciais-cem-sementes}, a recuperação por deslocamento de
+aulas integra o tempo dos construtivos UFES. A taxa de conclusão considera
+todas as sementes e a FO média considera apenas as grades factíveis.
+
+Na linha de pesquisa da UFES, o Algoritmo~5 de \citeonline{rocha:13} escolhe
+uma aula com poucos horários e sorteia a posição entre as inserções com
+custo até $c_{\min}+\alpha(c_{\max}-c_{\min})$, em que os extremos são o
+menor e o maior custo entre as opções disponíveis. A distribuição dos
+custos determina quantas posições atendem ao limiar. No construtivo FO
+elite desta dissertação,
+$\alpha$ determina a fração de posições admitidas após ordenação por custo.
+Em dois semestres do campus de Alegre, \citeonline{kampkemuller:22}
+encontraram a menor penalidade média final com $\alpha=0$ em um semestre e
+$\alpha=0{,}75$ no outro (Tabela~6 dos autores). Como a construção era
+seguida de \textit{simulated annealing}, as médias incluem a melhoria
+posterior. Há outra divisão de trabalho em \citeonline{kampke:19}, que
+obtêm uma grade parcial por fluxo máximo, completam-na por construção
+GRASP e aplicam busca local. Em ambos os casos, interpretar a qualidade
+da inicial exige observar a grade antes do refinamento.
 
 O antecedente mais próximo é \citeonline{lima:24}, que aplica ALNS aos cursos
 de Computação da UFES. O trabalho utiliza dois destrutivos e dois reparos,
@@ -75,14 +103,11 @@ pertencem, contudo, à formulação, aos dados e à implementação daquele estu
 seu uso como antecedente não autoriza uma comparação direta de desempenho
 com entradas ou avaliações modificadas.
 
-A extensão investigada aqui envolve seleção reativa baseada no custo das
-candidatas, um portfólio próprio de operadores, sintonia automática e
-validação explícita das grades. A comparação de quatro construtivos constitui
-um estudo separado da busca. Selecionar offline a melhor grade entre várias
-tentativas melhora a condição inicial oferecida ao ALNS, mas condiciona suas
-conclusões a essa grade. Por isso, os experimentos distinguem o custo de
-desenvolver e selecionar iniciais do custo creditado à construção escolhida
-em cada execução temporal.
+No projeto UFES, a avaliação dos quatro construtivos termina antes de o
+ALNS receber uma inicial persistida. A seleção prévia da melhor grade
+factível entre várias tentativas condiciona a busca à inicial selecionada.
+Os experimentos distinguem, portanto, o custo de produzir o conjunto de
+iniciais do tempo creditado à construção escolhida em cada execução.
 
 \section{Busca local, grande vizinhança e reparo}
 \label{sec:literatura-vizinhancas}
@@ -134,13 +159,16 @@ aos métodos desse benchmark.
 \section{Adaptação reativa e atribuição de qualidade}
 \label{sec:literatura-reativa}
 
-\citeonline{prais:00} apresentam GRASP reativo, no qual informações de
-qualidade orientam probabilidades de escolha. A ideia utilizada nesta
-dissertação é adaptar a seleção com base nas médias observadas, aplicando-a
-separadamente aos conjuntos de destruição e reparo. Isso difere de copiar
-um GRASP completo ou de equiparar um parâmetro de construção a um operador
-de busca. O mecanismo concreto depende do que se observa, da frequência de
-atualização e do tratamento das alternativas ainda não utilizadas.
+No artigo \textit{Reactive GRASP}, \citeonline{prais:00} ajustam a probabilidade de selecionar
+cada valor de $\alpha$ a partir da qualidade das soluções obtidas com esse
+valor. Em \textit{Variação de parâmetros em procedimentos GRASP},
+\citeonline{prais:variacao00} comparam
+quatro políticas: um valor fixo, sorteio equiprovável, sorteio com
+distribuição fixa concentrada perto da escolha gulosa e ajuste reativo.
+As duas formas de sorteio com probabilidades fixas permitem diversificar a
+construção sem aprender durante a execução. Na UFES, a adaptação atua sobre
+outro objeto. Cada segmento atualiza duas distribuições, uma para escolher
+o destrutivo e outra para escolher o reparo.
 
 No ALNS de \citeonline{ropke:06}, a atualização utiliza pontuações
 associadas a acontecimentos da busca. Nesta implementação, o sinal é a média
@@ -150,22 +178,50 @@ acumuladas servem à análise. Recompensa por evento e média de custo não
 são medidas equivalentes, de modo que seus parâmetros e interpretações
 não devem ser intercambiados.
 
-\citeonline{turkes:21} examinam, por meta-análise, o benefício da camada
-adaptativa em implementações ALNS. A análise encontra benefício agregado
-pequeno e heterogeneidade que impede presumir a mesma vantagem em toda
-aplicação. Para este estudo, a implicação é testar a seleção reativa contra
-um controle uniforme, conservando o restante da configuração. Probabilidades
-diferentes entre operadores mostram que o mecanismo reagiu às observações;
-não demonstram, isoladamente, que a reação melhorou a solução.
+Na Tabela~4, \citeonline{kiefer:17} comparam duas políticas de seleção
+em 21 instâncias do CB-CTT. No ALNS, atualizam os pesos pela pontuação por uso do operador no
+segmento. Para os reparos, ponderam ainda pelo tempo médio de execução em
+relação a um reparo de referência. Depois de executar esse ALNS, calcularam
+as frequências médias de seleção observadas nas instâncias e as forneceram
+como probabilidades fixas a uma LNS. Em dez execuções por instância, sob
+limite de 480~s, a média das penalidades médias foi de $73{,}73$ para a
+LNS com probabilidades predefinidas e $75{,}32$ para o ALNS. A instância
+\texttt{comp20} ilustra por que a média e a melhor execução merecem
+leituras distintas. Nela, o ALNS teve menor penalidade média
+($26{,}2$ ante $27{,}2$), mas a LNS obteve a melhor grade entre as dez
+tentativas (penalidade $19$ ante $21$).
 
-Há também uma limitação de interpretação: destrutivo e reparo participam da
-mesma candidata e recebem informação sobre seu resultado conjunto. O custo
-pode depender da combinação escolhida e do estágio da trajetória. Assim,
-uma média baixa atribuída a um operador não estima seu efeito causal isolado.
-A ablação da seleção responde ao benefício do mecanismo completo; um estudo
-de pares fixos responde a outra pergunta, sobre combinações específicas.
-Essa distinção orienta a discussão dos resultados e evita chamar o estudo
-fatorial de contribuição marginal ao portfólio reativo.
+A LNS já começa com informação das execuções
+anteriores e dispensa o custo de atualização durante a busca. Os autores
+também alteraram o limiar de reaquecimento de 60\,000 para 80\,000 iterações
+sem melhoria. Assim, a diferença observada caracteriza as duas configurações
+do estudo. Dela não se pode estimar o efeito isolado de substituir a
+adaptação por um sorteio uniforme.
+
+Em horários baseados em matrículas, \citeonline{soria:14} compararam,
+em uma busca local iterada, a seleção dinâmica de movimentos com
+probabilidades estáticas ajustadas previamente por ParamILS. O método
+dinâmico obteve resultados melhores no protocolo dos autores. Já a
+Tabela~7 do \textit{preprint} de \citeonline{liuwei:26} compara diretamente
+a seleção adaptativa de destrutivos ao sorteio equiprovável, mantendo o
+mesmo reparo. Em dez execuções sobre uma instância universitária, a média
+de conflitos residuais caiu de $29{,}40$ para $18{,}50$, com maior dispersão.
+O desfecho ainda é outro em \citeonline{zhu:26}, que empregam
+\textit{Q-learning} para escolher entre dez operadores e avaliam as
+soluções por indicadores multiobjetivo em 20 instâncias multicâmpus.
+Essas diferenças de controle e de desfecho ajudam a interpretar a
+heterogeneidade e o pequeno benefício agregado da adaptação observados
+na meta-análise de \citeonline{turkes:21}.
+
+Na UFES, cada destrutivo e o reparo que o acompanha recebem o mesmo custo
+da candidata. A queda do custo durante a trajetória e a composição dos pares
+influem na média de cada operador. Portanto, sua probabilidade ao final de
+um segmento descreve a reação do mecanismo às candidatas daquele período.
+A comparação do ALNS completo com a inicial mede o efeito conjunto da
+busca. Para estimar o ganho da seleção reativa no protocolo UFES, o controle
+previsto sorteia uniformemente do mesmo portfólio com a mesma inicial,
+aceitação e orçamento. O estudo de pares fixos examina uma questão distinta,
+o desempenho das combinações específicas de destruição e reparo.
 
 \section{BRKGA: motor, representação e decodificação}
 \label{sec:literatura-brkga}
@@ -178,22 +234,31 @@ separando sua implementação geral da interpretação das chaves. A interface
 facilita reutilizar o motor; não fornece automaticamente um decodificador
 apropriado para uma nova formulação.
 
-Nesta dissertação, o BRKGA clássico constitui uma comparação heurística
-com estratégia de exploração distinta do ALNS. Seus decodificadores são
-determinísticos e próprios para UFES e ITC, sem busca local incorporada.
-Uma chave compartilhada por aula e duas chaves para prioridade e inserção
-são representações alternativas UFES. As coletas e os planos preservados
-mantêm a representação declarada; o ITC usa dois genes. Nenhuma dessas
-quantidades é uma exigência universal da família BRKGA.
+A revisão de \citeonline{londe:25} identifica o escalonamento como a
+aplicação mais frequente entre os trabalhos examinados e a busca local como
+a forma mais comum de hibridização. Nos horários universitários, isso afeta
+a interpretação do que se atribui ao decodificador. No CB-CTT,
+\citeonline{sena:22} combinam uma construção por grau de saturação com
+chaves aleatórias, um cruzamento que mapeia aulas entre grades e
+\textit{simulated annealing} com movimentos de mudança e troca. A FO
+publicada após a busca inclui o efeito desses três componentes. Com dados
+reais de cursos superiores, \citeonline{dias:24} comparam AG, RKGA e BRKGA
+sob diferentes parametrizações e operadores de cruzamento. O BRKGA obteve
+melhor qualidade que o RKGA em $76{,}67\%$ dos casos comparados. Esse
+percentual se refere às configurações testadas na instituição.
 
-A representação determina que decisões podem variar independentemente.
-Compartilhar uma chave pode acoplar a ordem das aulas à escolha de uma
-inserção; duas chaves permitem separar esses papéis. Esse argumento sugere
-uma hipótese para comparação, mas não prova vantagem de qualidade ou vazão.
-O estudo controlado da representação deve manter motor, parâmetros,
-instâncias e orçamento, enquanto a comparação BRKGA--ALNS deve contabilizar
-também a população inicial e a preparação. Gerações, avaliações de
-cromossomos e iterações ALNS representam trabalhos diferentes.
+O estudo da Seção~\ref{sec:ablacao-chaves} fixa o motor BRKGA clássico,
+sem busca local, e muda quais decisões da construção cada chave controla.
+Na UFES, depois de consideradas as fixações e o número de opções da aula,
+uma chave desempata a ordem de atendimento e também pode determinar a
+posição na lista de inserções. A segunda chave permite que essa posição
+varie independentemente do desempate. Assim, a comparação por sementes
+investiga o efeito da representação sob um motor e um orçamento comuns.
+A eventual mudança da trajetória de construção é uma explicação possível
+para diferenças de FO. Comparar o BRKGA ao ALNS requer ainda contabilizar
+as decodificações da população inicial e dos novos indivíduos de cada geração.
+O protocolo ITC utiliza dois genes por aula. Cada lote UFES conserva a
+representação declarada em seu protocolo.
 
 \section{Modelos exatos e interpretação dos certificados}
 \label{sec:literatura-exatos}
@@ -229,8 +294,12 @@ do modelo, além da validade matemática de seu certificado.
 \label{sec:literatura-validade}
 
 \citeonline{lopez-ibanez:16} apresentam irace, que utiliza corridas iteradas
-para selecionar configurações sobre casos de treino. Essa seleção otimiza
-o comportamento observado dentro do espaço e do orçamento declarados.
+para selecionar configurações sobre casos de treino. No CB-CTT,
+\citeonline{feutrier:25} permitem ao irace escolher componentes de uma
+busca híbrida. As melhores configurações no seu experimento dispensaram
+o \textit{simulated annealing} e parte das vizinhanças do algoritmo de
+partida. Essa escolha ocorre no treino. A seleção reativa UFES, por sua
+vez, redistribui o uso dos operadores disponíveis durante uma execução.
 Mudar o horizonte de busca ou trocar parada por iterações por parada temporal
 pode modificar quais configurações são adequadas. Por isso, a seleção
 histórica UFES de dez parâmetros a 740 iterações e a seleção temporal
@@ -267,10 +336,8 @@ essas condições, sem antecipar a ablação ou a avaliação final.
 \section{Síntese crítica e posição da pesquisa}
 \label{sec:literatura-sintese}
 
-A Tabela~\ref{tab:literatura-sintese} reúne as relações centrais entre
-as referências e as decisões deste trabalho. A coluna de implicações
-expressa a leitura adotada nesta dissertação, não resultados adicionais
-atribuídos aos autores.
+A Tabela~\ref{tab:literatura-sintese} relaciona as contribuições da
+literatura às escolhas metodológicas desta dissertação.
 
 \begin{table}[htbp]
 \centering\small
@@ -283,18 +350,18 @@ Referência & Contribuição considerada & Implicação neste estudo \\
 \citeonline{bonutti:12}; \citeonline{ceschia:23} &
 Formulações, benchmarks e validação. &
 Manter modelos, dados e avaliadores identificados. \\
-\citeonline{lima:24} &
-ALNS aplicado ao caso UFES. &
-Explicitar diferenças de modelo e não comparar custos incompatíveis. \\
-\citeonline{kiefer:17}; \citeonline{ceschia:26} &
-Operadores e desenho da busca para CB-CTT. &
-Relacionar qualidade ao reparo, à vizinhança e ao orçamento. \\
-\citeonline{prais:00}; \citeonline{turkes:21} &
-Adaptação por qualidade e análise do benefício adaptativo. &
-Definir o sinal reativo e confrontá-lo com seleção uniforme. \\
-\citeonline{goncalves:11}; \citeonline{toso:15} &
-Estrutura BRKGA e separação entre motor e decodificador. &
-Estudar representação e comparar métodos com tempo comum. \\
+\citeonline{luhao:10} e \citeonline{wahid:19} &
+Ordenação das aulas, custo de inserção e conclusão de grades. &
+Medir a factibilidade por tentativa e a FO das grades completas. \\
+\citeonline{lima:24} e \citeonline{ceschia:26} &
+Destruição e reparo na UFES e escolhas de vizinhança no CB-CTT. &
+Relacionar qualidade ao movimento, ao modelo e ao orçamento. \\
+\citeonline{kiefer:17} e \citeonline{soria:14} &
+Seleção dinâmica comparada a probabilidades fixadas após treino. &
+Identificar a informação disponível à política de controle. \\
+\citeonline{sena:22} e \citeonline{londe:25} &
+Chaves aleatórias e hibridização com busca local. &
+Comparar representações sob o mesmo motor e decodificação determinística. \\
 \citeonline{lopez-ibanez:16}; \citeonline{demsar:06} &
 Configuração automática e comparação em múltiplos problemas. &
 Separar seleção de confirmação e usar instâncias como blocos. \\
@@ -303,25 +370,20 @@ Separar seleção de confirmação e usar instâncias como blocos. \\
 \fonte{Elaboração própria a partir das referências citadas.}
 \end{table}
 
-A contribuição pretendida é uma adaptação verificável do ALNS reativo ao
-modelo UFES, acompanhada de análise experimental de suas decisões. O ITC
-oferece um problema independente para examinar correção e comportamento;
-o BRKGA fornece uma comparação heurística, e o MILP uma referência de
-qualidade e certificação. A simples reunião dessas ferramentas não responde
-às perguntas da pesquisa. O fechamento experimental deve estabelecer:
+A avaliação do ALNS reativo no modelo UFES reúne três perguntas.
+O ITC oferece um problema independente para examinar a implementação,
+o BRKGA fornece uma comparação heurística e o MILP permite obter
+certificados de qualidade quando há limites disponíveis.
 \begin{samepage}
 \begin{enumerate}
-\item em quais instâncias e componentes da FO a busca melhora as iniciais
-e as referências disponíveis sob orçamento temporal declarado;
-\item qual é o efeito de substituir a seleção reativa por uniforme,
-mantendo as demais decisões da configuração;
-\item como qualidade, factibilidade e variabilidade se comparam ao BRKGA
-nas condições comuns definidas pelo protocolo.
+\item Em quais instâncias e componentes da FO a busca melhora as iniciais
+e as referências disponíveis sob o orçamento declarado?
+\item Qual é o efeito de substituir a seleção reativa por uniforme,
+mantendo as demais decisões da configuração?
+\item Como qualidade, factibilidade e variabilidade se comparam às do BRKGA
+nas condições comuns definidas pelo protocolo?
 \end{enumerate}
 \end{samepage}
-Os resultados disponíveis respondem parcialmente a essas questões e são
-discutidos no Capítulo~\ref{sec-avaliacao}. Atribuir um ganho ao mecanismo
-reativo ou generalizar para o conjunto reservado depende das verificações
-experimentais correspondentes. Essa delimitação permite uma contribuição
-aplicada e metodológica precisa, inclusive se a ablação encontrar benefício
-restrito a algumas instâncias ou não detectar vantagem da adaptação.
+O Capítulo~\ref{sec-avaliacao} apresenta as comparações já concluídas.
+A atribuição de ganho à seleção reativa depende da ablação. A extensão
+das conclusões às instâncias reservadas depende da avaliação nesse conjunto.

@@ -69,7 +69,7 @@ equiparadas a 740 gerações BRKGA. Python 3.11.9 e as dependências congeladas
 identificam o ambiente das campanhas; a calibração na VIXNBK235659 não pode ser
 substituída por medições de vazão em outra máquina.
 
-O antecedente ERI-ES 2024, de Lima et al., relata na página 8, seções 3.3 e 4,
+O antecedente ERI-ES 2024, de \citeonline{lima:24}, relata na página 8, seções 3.3 e 4,
 180 segundos de execução do ALNS e cinco execuções em cada uma das cinco
 instâncias, incluindo a Toy. Declara parada por tempo, sem relatar limite de
 iterações ou estagnação. As 20 sementes do lote UFES são uma decisão deste
@@ -224,10 +224,14 @@ turmas agregadas e exclusão de ofertas delimitam a comparação. Menor custo
 ponderado não comprova, por si só, preferência de professores e estudantes
 em todas as dimensões, nem viabilidade de implantar a grade fora desse recorte.
 \section{Ablação, sensibilidade e estudo fatorial}
-A ablação da seleção reativa compara-a com seleção uniforme, mantendo os
-demais parâmetros, iniciais, orçamento e sementes. Essa é a comparação
-necessária para estimar a contribuição do mecanismo adaptativo.
-Modificar simultaneamente ruído, penalidade e seleção não isola esse efeito.
+A ablação prevista para a UFES compara a seleção reativa com o sorteio
+uniforme dos mesmos operadores, mantendo os demais parâmetros, iniciais,
+orçamento e sementes. Na Tabela~4 de \citeonline{kiefer:17}, as probabilidades
+fixas já incorporavam a experiência de execuções adaptativas anteriores.
+No controle uniforme da UFES, cada operador de uma família teria a mesma
+probabilidade de escolha durante a busca. Como o lote temporal mediu apenas
+a política reativa, permanece em aberto quanto da melhoria sobre as iniciais
+também seria obtido por sorteio uniforme.
 
 O estudo fatorial UFES implementado cruza 16 destrutivos e 11 reparos, usando
 um par fixo por célula, e inclui o portfólio completo como referência adicional.
@@ -404,6 +408,17 @@ isso não demonstra equivalência de velocidade. A inferência por sementes é
 condicionada a cada instância e não transforma quatro problemas em 120
 instâncias independentes. O estudo não substitui calibração na VIX, comparação
 com ALNS ou avaliação final com dados e orçamento correntes.
+
+Como ambos os braços produziram grades completas e factíveis, as diferenças
+da Tabela~\ref{tab:chaves-completo-teste} medem a qualidade das alocações
+pelas penalidades suaves. Com duas chaves, uma aula pode ter prioridade no
+desempate e ainda ocupar qualquer posição da sua lista restrita. Essa liberdade
+oferece uma hipótese para a redução da FO. O diagnóstico de empates em
+cromossomos aleatórios não acompanha quais combinações de ordem e posição
+foram preservadas ao longo das gerações. Em \citeonline{sena:22}, o recozimento
+simulado também pode melhorar a grade. Aqui, o motor clássico e os parâmetros
+comuns aos braços permitem atribuir a diferença observada à representação
+sob as condições deste estudo.
 
 O padrão operacional UFES vigente é uma chave compartilhada, por escolha do
 autor; o resultado deste estudo favorece duas chaves e não sustenta vantagem

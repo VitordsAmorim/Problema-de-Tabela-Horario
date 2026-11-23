@@ -103,6 +103,17 @@ factibilidade em todos os casos. MRV--LCV manteve a mesma FO nas 100
 repetições de cada instância e não acionou a recuperação por explosão
 neste lote, coerentemente com seus desempates ordinários determinísticos.
 
+Os quatro métodos dão prioridade à aula com menos opções viáveis. Para
+interpretar a diferença entre MRV--LCV e FO gulosa, importa a escolha da
+posição dessa aula. Na construção de \citeonline{luhao:10}, o custo de
+inserção pondera tanto o aumento das penalidades suaves quanto a perda de
+períodos disponíveis para aulas pendentes. Na UFES, MRV--LCV privilegia a
+preservação dessas opções e FO gulosa minimiza o incremento imediato da FO.
+Em ALG\_20241, a média da FO das grades completas favorece a segunda regra,
+enquanto a contagem de tentativas factíveis favorece a primeira. A distinção
+também importa ao comparar com \citeonline{wahid:19}, que avaliam a ordenação
+das aulas pela quantidade de grades iniciais que conseguem produzir.
+
 O Aleatório foi o mais rápido nas quatro instâncias. FO gulosa consumiu
 em média de 2,50 a 3,40 segundos por tentativa, entre 1,62 e 2,07 vezes
 o tempo do Aleatório. Esse custo é compatível com a avaliação das
