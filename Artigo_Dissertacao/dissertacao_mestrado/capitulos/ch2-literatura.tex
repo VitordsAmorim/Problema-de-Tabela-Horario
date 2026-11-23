@@ -225,6 +225,16 @@ sem melhoria. Assim, a diferença observada caracteriza as duas configurações
 do estudo. Dela não se pode estimar o efeito isolado de substituir a
 adaptação por um sorteio uniforme.
 
+Na Tabela~9 de \citeonline{fan:26}, um dos controles sorteia uniformemente
+entre doze pares de destruição e reparo em um problema de roteamento com
+caminhões e drones. Na comparação entre políticas de seleção, os autores
+confrontam esse sorteio com uma roleta adaptativa e com uma política que
+aprende o valor de cada par segundo o estado da busca. Na UFES, o destrutivo
+e o reparo recebem o mesmo custo pela candidata que produziram. A média de
+cada operador reúne resultados obtidos com parceiros diferentes. Dois reparos podem
+ter médias semelhantes mesmo que cada um funcione melhor com um destrutivo
+diferente.
+
 Em horários baseados em matrículas, \citeonline{soria:14} compararam,
 em uma busca local iterada, a seleção dinâmica de movimentos com
 probabilidades estáticas ajustadas previamente por ParamILS. O método
@@ -240,10 +250,9 @@ Essas diferenças de controle e de desfecho ajudam a interpretar a
 heterogeneidade e o pequeno benefício agregado da adaptação observados
 na meta-análise de \citeonline{turkes:21}.
 
-Na UFES, cada destrutivo e o reparo que o acompanha recebem o mesmo custo
-da candidata. A queda do custo durante a trajetória e a composição dos pares
-influem na média de cada operador. Portanto, sua probabilidade ao final de
-um segmento descreve a reação do mecanismo às candidatas daquele período.
+Como o custo das candidatas também varia ao longo da trajetória, a
+probabilidade de um operador ao fim de um segmento depende tanto de seus
+parceiros quanto das grades em que o par atuou.
 A comparação do ALNS completo com a inicial mede o efeito conjunto da
 busca. Para estimar o ganho da seleção reativa no protocolo UFES, o controle
 previsto sorteia uniformemente do mesmo portfólio com a mesma inicial,

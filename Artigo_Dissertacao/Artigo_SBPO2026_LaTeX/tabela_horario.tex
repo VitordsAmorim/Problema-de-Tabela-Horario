@@ -459,8 +459,9 @@ sem as duas ALG de 2025.
 \subsection{ITC-2007: evidência exploratória e referências}
 Comp01--comp07 são treino; comp08--comp14, validação;
 comp15--comp21, avaliação final prevista. Correção nas 21 não escolhe parâmetros.
-Comp03/comp15 equivalem sob renomeação de salas: mantém-se comp15 por
-decisão do autor, com análise adicional sem ela e independência limitada.
+Comp03 e comp15 equivalem sob renomeação de salas, duplicidade também
+identificada por \citet{decoster:22}. A partição mantém comp15 e prevê
+análise adicional sem ela devido à sobreposição com o treino.
 O piloto teve 84 avaliações de sintonia e 28 de validação, duas sementes;
 sua revisão científica não foi preservada e o Rdata foi reconstruído por
 replay dos custos, exigindo nova coleta para conclusões competitivas.
@@ -599,7 +600,10 @@ Entradas, pesos e assinatura coincidem nas colunas atuais.
 $f_C$ é uma inicial por instância; ALNS reporta a melhor factível até 180 s.
 $f_{best}$, $f_{avg}$ e DP são mínimo, média e desvio-padrão amostral;
 $gap_M=100(f_M-f_{best})/f_M$, omitido sem Manual ou com $f_M=0$.
-Manual não é uma observação independente por semente.
+O Manual é uma referência única por instância. Na Cidade do Cabo,
+\citet{rakotonirainy:23} compararam as grades geradas à de 2022 e consultaram os
+coordenadores do curso. Na UFES, $gap_M$ mede o ganho nas penalidades
+modeladas. A aceitação da grade pelos coordenadores ainda requer avaliação.
 O BRKGA (Tabela~\ref{tab:brkga-180s}) tem duas sementes, configuração 3,
 180 s nas quatro de treino e 40 s nas seis restantes.
 ALG\_20262 não produziu factível, sem provar inviabilidade.
@@ -691,7 +695,6 @@ A inferência agrega sementes por instância: Wilcoxon pareado para dois
 métodos ou Friedman e pós-teste com correção múltipla para vários.
 Com quatro diferenças não nulas, o menor p bilateral exato de Wilcoxon
 é 0,125; mais sementes não aumentam o número de instâncias.
-A equivalência comp03/comp15 limita adicionalmente o ITC.
 
 \section{Conclusão}
 O ALNS especificado conserva modelos separados e melhor grade factível.

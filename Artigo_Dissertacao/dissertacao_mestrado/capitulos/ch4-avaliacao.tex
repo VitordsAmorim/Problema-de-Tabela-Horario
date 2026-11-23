@@ -220,9 +220,13 @@ diferença das tabelas exclusivamente ao algoritmo.
 
 A qualidade operacional precisa ser interpretada junto às parcelas da FO e
 às simplificações das entradas. Salas escolhidas na reconstrução do Manual,
-turmas agregadas e exclusão de ofertas delimitam a comparação. Menor custo
-ponderado não comprova, por si só, preferência de professores e estudantes
-em todas as dimensões, nem viabilidade de implantar a grade fora desse recorte.
+turmas agregadas e exclusão de ofertas delimitam a comparação. Na Universidade
+da Cidade do Cabo, \citeonline{rakotonirainy:23} compararam as soluções com
+a grade manual de 2022 e submeteram os horários à avaliação dos responsáveis
+pelo curso. Na UFES, a redução da FO quantifica a melhoria agregada segundo
+os pesos atribuídos aos seis critérios. A preferência dos responsáveis por uma das grades
+e as dificuldades que identificariam em sua implantação permanecem em aberto.
+
 \section{Ablação, sensibilidade e estudo fatorial}
 A ablação prevista para a UFES compara a seleção reativa com o sorteio
 uniforme dos mesmos operadores, mantendo os demais parâmetros, iniciais,
@@ -467,11 +471,18 @@ estudantes conseguiriam cursar todas as disciplinas pretendidas.
 Inferência entre métodos usa instâncias como blocos, com efeitos e dispersão
 reportados. Poucas instâncias limitam potência. A contribuição reativa exige
 ablação contra seleção uniforme; fatorial de pares fixos não a substitui.
-Dados ITC pertencem a outra formulação: comp15 equivale a comp03 para o modelo
-UD2, após renomeação de salas. A partição declarada mantém comp15 no conjunto
-final, mas exige divulgar a sobreposição e apresentar análise de sensibilidade
-sem comp15. Não misturar tempos entre máquinas,
-execuções perfiladas e não perfiladas, nem resultados de orçamento incompleto.
+
+\citeonline{decoster:22} mostram que, no CB-CTT, o desempenho relativo dos
+algoritmos varia com as características das instâncias. Os autores também
+registram a equivalência de \texttt{comp03} e \texttt{comp15}. A verificação
+do projeto confirma que as duas representam o mesmo problema UD2 após
+renomeação das salas.
+Assim, embora \texttt{comp15} permaneça no conjunto final, ela repete um
+problema do treino. O protocolo prevê apresentar a avaliação também sem essa
+instância.
+
+Os tempos de máquinas diferentes, as execuções com e sem perfilamento e os
+resultados de orçamento incompleto são apresentados separadamente.
 O piloto ITC de 84 avaliações e 28 execuções de validação não constitui
 avaliação competitiva final. Na UFES, os resultados temporais disponíveis têm
 dez sementes ALNS e duas BRKGA, com tempo e esforço de sintonia diferentes.
