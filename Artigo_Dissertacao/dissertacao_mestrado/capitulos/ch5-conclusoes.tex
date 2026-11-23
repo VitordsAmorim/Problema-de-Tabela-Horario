@@ -1,14 +1,15 @@
 \chapter{Considerações Finais}
 \label{sec-conclusoes}
 A implementação oferece um fluxo verificável entre entrada, construção salva,
-ALNS reativo e solução final certificada. Testes de restrições, avaliação
+ALNS reativo e solução final validada. Testes de restrições, avaliação
 incremental e trajetória distinguem melhoria da FO de factibilidade.
-O BRKGA fornece comparação heurística, com decodificadores determinísticos
-próprios para UFES e ITC; o MILP UFES fornece referência exata. A separação
+O BRKGA oferece decodificadores determinísticos próprios para UFES e ITC;
+o MILP UFES permite buscar referências exatas, com alcance definido pelos
+certificados de cada execução. A separação
 dos dois modelos explicita diferenças de factibilidade e de função objetivo,
 inclusive capacidade, professor, turnos e mínimo de dias.
 
-A sintonia UFES preservada utilizou quatro instâncias de treino. O protocolo
+A seleção histórica UFES a 740 iterações utilizou quatro instâncias de treino. O protocolo
 corrente inclui também ALG\_20251 e ALG\_20252, ambas com factibilidade comprovada,
 totalizando seis instâncias de treino e seis reservadas. As três rodadas registradas
 totalizam 29.984 avaliações, sem avisos de orçamento. Isso não constitui
@@ -21,6 +22,29 @@ O perfil ITC disponível provém de piloto exploratório e foi escolhido por
 média de razões pareadas elite/base, com alcance distinto. Essa distinção
 evita atribuir a resultados de seleção a força de uma avaliação independente.
 
+A sintonia temporal ALNS já realizada utilizou 353 avaliações de racing e
+72 reavaliações das cinco elites e da referência nas quatro instâncias originais.
+Selecionou \texttt{r01\_elite004}, com temperaturas absolutas e horizonte
+térmico de 4943 iterações. Sua aplicação descritiva na Brisingr produziu 100
+execuções factíveis, dez por instância, com 180 segundos totais. As melhores
+FOs foram menores que as das iniciais e, nas seis VIX, que as da referência
+Manual reconstruída sob o mesmo modelo. Esse resultado sustenta a capacidade
+de melhorar as grades no recorte estudado, sem demonstrar ótimo ou independência
+histórica do conjunto reservado. A FO constante em VIX\_20232 e a dispersão
+reduzida em parte do lote descrevem estabilidade condicionada às iniciais;
+não comprovam saturação da busca.
+
+O BRKGA temporal usa \texttt{cfg3}, brkgaAPI e dois genes por aula. A primeira
+elite do racing de 72 avaliações foi aplicada em coletas com duas sementes
+por instância: 180 s nas quatro originais e 40 s nas outras seis. Os insucessos
+em ALG\_20262 permanecem registrados. O tempo, o número de sementes e o esforço
+de sintonia distintos impedem concluir superioridade entre os métodos a partir
+dessas tabelas. O estudo separado de representação, com 120 pares completos
+e 244 registros preservados, favoreceu duas chaves na FO a 120 s sob os mesmos
+parâmetros, com reduções médias entre 4,46\% e 16,87\%. Não se detectou diferença
+de vazão, sem demonstrar equivalência. Essa evidência é restrita ao treino e
+ao regime estudado; os planos congelados conservam sua representação declarada.
+
 No estudo histórico dos construtivos, a FO gulosa obteve o menor posto médio
 nas quatro instâncias e venceu 385 dos 400 blocos de instância e semente.
 Produziu 386 grades factíveis em 400 tentativas, ante 400 do MRV--LCV.
@@ -29,8 +53,20 @@ iniciais; a influência dessa escolha no resultado posterior do ALNS exige
 comparar a busca a partir de iniciais dos diferentes métodos.
 
 As seis instâncias reservadas têm aprovação por hash. A auditoria de exposição
-dos lotes posteriores à declaração histórica permanece pendente. A configuração de 740 iterações está congelada; a comparação principal
-exige sintonia própria por tempo, configurações congeladas e sementes inéditas.
-A contribuição da seleção reativa exige uma ablação que preserve os demais
-fatores. Resultados devem mostrar variabilidade por instância, factibilidade,
-componentes da FO e evolução da incumbente no tempo.
+dos lotes posteriores à declaração histórica permanece pendente. As seleções
+preservadas, históricas e temporais, não se estendem automaticamente ao treino
+ampliado de seis instâncias. A comparação final exige completar uma matriz
+com configurações congeladas, regra de seleção declarada, sementes inéditas,
+mesmo orçamento total e mesma máquina. A contribuição da seleção reativa
+exige uma ablação que preserve os demais fatores. O ITC necessita de campanha
+própria para conclusões competitivas; a validação técnica e o piloto atual
+não a substituem, e a equivalência comp03/comp15 deve acompanhar a análise.
+
+O fechamento da pesquisa depende de concluir essas comparações e relacionar
+os ganhos às parcelas da FO e à utilidade das grades. A referência Manual
+torna a melhoria interpretável no caso UFES, mas é uma reconstrução com salas
+e simplificações declaradas. Apreciação institucional das grades e identificação
+das preferências não representadas delimitam sua aplicação prática. Os
+resultados disponíveis estabelecem uma base verificável de modelagem,
+implementação e melhoria de soluções; as conclusões causais e de generalização
+continuam vinculadas às etapas experimentais ainda pendentes.

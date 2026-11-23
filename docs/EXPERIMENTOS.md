@@ -72,7 +72,7 @@ protocolo correspondente.
   novas. O estudo pareado de representações continua restrito ao treino.
 - [x] Atualizar as **tabelas temporais de ALNS e BRKGA** no artigo e na dissertação:
   calcular os percentuais em relação ao manual, com instâncias, pesos e avaliador
-  compatíveis. Remover a coluna do construtivo da tabela 8 de resultados do BRKGA;
+  compatíveis. Remover a coluna do construtivo da tabela de resultados do BRKGA;
   o BRKGA gera sua população inicial e não exige uma solução construtiva prévia.
 - [x] Na dissertação, justificar a escolha dos construtivos; no artigo, explicar
   apenas o construtivo utilizado. Identificar os resultados BRKGA exploratórios nos dois textos.
@@ -736,7 +736,7 @@ Saída: `outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr/`, com man
 iniciais, registros por execução, logs e, após conclusão, `resumo.json` e `resumo.csv`
 (média, desvio, melhor, pior e contagem de factíveis). `Resumir` exige a matriz completa.
 
-A Tabela 7 do artigo usa a coleta completa do perfil `5h`: 100 execuções factíveis,
+A tabela de resultados temporais ALNS do artigo usa a coleta completa do perfil `5h`: 100 execuções factíveis,
 dez sementes por instância, configuração `r01_elite004` e 180 s totais na Brisingr.
 O recorte [ufes_10_sementes_180s.json](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_10_sementes_180s.json)
 registra estatísticas, sementes, parâmetros, ambiente, hashes e os identificadores
@@ -746,9 +746,9 @@ na descrição do protocolo;
 não se declara independência histórica das outras seis. Os lotes antigos ficam como
 registro do projeto, sem confronto de desempenho com entradas atuais.
 
-O protocolo do artigo prevê 20 execuções por instância e método; a Tabela 7 permanece
+O protocolo do artigo prevê 20 execuções por instância e método; a tabela ALNS permanece
 identificada como preliminar com dez sementes, até existir a coleta completa.
-A Tabela 8 apresenta os resultados BRKGA disponíveis para ALG_20232, ALG_20241,
+A tabela BRKGA apresenta os resultados BRKGA disponíveis para ALG_20232, ALG_20241,
 VIX_20232 e VIX_20241, obtidos com `cfg3`, API C++, dois genes e 180 s totais.
 Nas seis outras instâncias, a coleta exploratória teve 40 s por execução; em
 ALG_20262, as duas tentativas terminaram sem incumbente factível. O
@@ -761,13 +761,13 @@ A legenda descreve resultados disponíveis, sem atribuí-los à campanha planeja
 20 sementes. As fontes originais foram conferidas no checkout executor e as entradas,
 pesos e modelo coincidem com os usados no artigo. O construtivo é apenas
 referência para o BRKGA, não sua população inicial. A reprodução histórica ERI-ES é
-a Tabela 9. As tabelas 3 e 4 apresentam as faixas em notação textual simples.
+uma tabela própria. As tabelas de parâmetros apresentam as faixas em notação textual simples.
 As notas explicativas abaixo das tabelas e seus marcadores estão comentados no LaTeX,
 preservados para revisão e ocultos no PDF. O texto principal mantém a distinção entre
 treino, coleta preliminar e protocolo planejado.
-A Tabela 3 apresenta a configuração 3, primeira elite do racing BRKGA API de seis
-horas (72 avaliações; população calibrada em 20–23), utilizada na coleta da Tabela 8.
-A Tabela 4 apresenta os onze domínios temporais do ALNS e `r01_elite004`,
+A tabela de parâmetros BRKGA apresenta a configuração 3, primeira elite do racing BRKGA API de seis
+horas (72 avaliações; população calibrada em 20–23), utilizada na coleta BRKGA descrita.
+A tabela de parâmetros ALNS apresenta os onze domínios temporais do ALNS e `r01_elite004`,
 selecionada entre cinco elites e a referência em 72 reavaliações de treino.
 O [recorte dos parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json)
 preserva valores e hashes das fontes. O artigo descreve a integração C++/Python,
@@ -852,7 +852,7 @@ admissíveis pela factibilidade, priorizando os locais publicados.
 Manual e ALNS usam as mesmas entradas, pesos e avaliador; a atribuição de salas não
 relaxa restrições exclusivas do Manual. A coleta `alns_pos_irace_vix_180s_brisingr_5h`
 tem entradas, pesos e assinatura do modelo compatíveis com esse Manual nas seis VIX,
-conferidos no recorte da Tabela 7. Os resultados ALNS antigos têm outros hashes
+conferidos no recorte da tabela de resultados temporais ALNS. Os resultados ALNS antigos têm outros hashes
 e permanecem apenas como registro histórico. Manual é um valor fixo por
 instância, não uma nova observação a cada semente do ALNS. Alegre continua sem
 reconstrução completa por falta de grades institucionais.
@@ -1393,9 +1393,9 @@ separados da coleta das quatro instâncias de treino. Não alterar código ou
 dependências durante a execução. Os resultados são consolidados pelo avaliador
 canônico e apenas as execuções factíveis entram nas estatísticas da FO.
 
-### Pendência: campanha BRKGA para preencher a Tabela 8
+### Pendência: campanha BRKGA para preencher a tabela BRKGA
 
-**Campanha completa adiada pelo autor; não iniciar agora.** A Tabela 8 contém os
+**Campanha completa adiada pelo autor; não iniciar agora.** A tabela BRKGA contém os
 resultados das quatro instâncias de treino a 180 s e os da coleta das seis restantes
 a 40 s, com o orçamento explícito por linha. A coleta curta concluiu 12 execuções:
 dez grades factíveis revalidadas integralmente e duas sem incumbente factível,
@@ -1416,7 +1416,7 @@ probabilidade de herança elite **0,6875** e lista de candidatos de tamanho **2*
 A coleta usou motor `api_cpp`, decodificador Python determinístico, dois genes por aula,
 uma população e uma thread, sem busca local. A procedência está no
 [recorte das tabelas de parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json).
-A configuração foi escolhida no racing e aplicada à coleta disponível da Tabela 8;
+A configuração foi escolhida no racing e aplicada à coleta BRKGA disponível;
 essa coleta não substitui a matriz planejada de 200 execuções.
 
 Antes de executar, falta:
@@ -1447,7 +1447,7 @@ Antes de executar, falta:
    solução factível. Revalidar cada grade completa e suas seis parcelas de FO.
    Identificar as seis instâncias de treino e verificar a exposição anterior
    das seis reservadas; não declarar avaliação final independente sem essa auditoria.
-7. **Consolidar e preencher a Tabela 8.** Gerar recorte rastreável com factibilidade,
+7. **Consolidar e preencher a tabela BRKGA.** Gerar recorte rastreável com factibilidade,
    melhor FO, média, desvio amostral, pior FO, tempos e componentes por instância.
    Publicar FO factível disponível até 180 s, indicando o número efetivo de factíveis;
    não converter ausências em zero nem em FO penalizada. Calcular `gap_M` contra a grade Manual quando houver referência compatível. Atualizar a tabela e

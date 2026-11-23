@@ -94,8 +94,9 @@ média das candidatas e aceitação por \emph{Simulated Annealing}.
 As formulações ITC-2007 e UFES usam domínios, operadores e avaliações próprios.
 Na UFES, o irace selecionou onze parâmetros do ALNS e cinco de um BRKGA
 com brkgaAPI em C++, decodificador Python e dois genes por aula.
-A coleta preliminar produziu 100 grades factíveis em dez instâncias,
-com dez sementes e 180 segundos totais por execução.
+O ALNS produziu 100 grades factíveis em dez instâncias,
+com dez sementes por instância e 180 segundos totais por execução.
+O BRKGA tem duas sementes por instância e orçamentos de 180 ou 40 segundos.
 O protocolo completo prevê 20 execuções por instância e método.
 Comparação entre métodos, ablação e avaliação confirmatória permanecem pendentes.
 \end{resumo}
@@ -104,7 +105,7 @@ Comparação entre métodos, ablação e avaliação confirmatória permanecem p
 Tabela-horário universitária. Adaptive Large Neighborhood Search. Seleção adaptativa de operadores.
 \end{palchaves}
 \smallskip
-\noindent\textbf{Tópicos:} [TÓPICOS EM ORDEM DE PRIORIDADE].
+\noindent\textbf{Tópicos:} MH -- Meta-heurísticas; OA -- Outras Aplicações em PO.
 \medskip
 \begin{abstract}
 This paper presents an \emph{Adaptive Large Neighborhood Search} (ALNS)
@@ -113,8 +114,9 @@ quality and \emph{Simulated Annealing} acceptance. The ITC-2007 and UFES
 formulations use their own domains, operators, and evaluation rules.
 For UFES, irace selected eleven ALNS parameters and five parameters of a
 BRKGA using the C++ brkgaAPI, a Python decoder, and two genes per lesson.
-The preliminary collection produced 100 feasible timetables for ten instances,
-with ten seeds and a total budget of 180 seconds per run.
+ALNS produced 100 feasible timetables across ten instances,
+with ten seeds per instance and a total budget of 180 seconds per run.
+BRKGA results use two seeds and budgets of either 180 or 40 seconds.
 The full protocol plans 20 runs per instance and method.
 Method comparison, ablation, and confirmatory evaluation remain pending.
 \end{abstract}
@@ -123,638 +125,262 @@ Method comparison, ablation, and confirmatory evaluation remain pending.
 University timetabling. Adaptive Large Neighborhood Search. Adaptive operator selection.
 \end{keywords}
 \smallskip
-\noindent\textbf{Paper topics:} [TOPICS IN ORDER OF PRIORITY].
+\noindent\textbf{Paper topics:} MH -- Metaheuristics; OA -- Other Applications in OR.
 
 \newpage
 \section{Introdução}
 \label{sec:introducao}
-A organização dos horários de aula é uma atividade recorrente da gestão
-universitária que afeta estudantes, professores e responsáveis pela
-infraestrutura de ensino. Para os estudantes, a compatibilidade entre horários
-condiciona quais disciplinas podem ser cursadas conjuntamente; para os
-professores, a distribuição das aulas define parte da organização de sua jornada de trabalho;
-para a instituição, determina a ocupação de salas e laboratórios compartilhados.
-Conforme \citet{schaerf:99}, a elaboração manual pode demandar vários dias de
-trabalho e ainda produzir conflitos que impeçam o estudante de frequentar as
-disciplinas desejadas. Assim, construir uma grade adequada envolve conciliar
-necessidades acadêmicas e disponibilidade de recursos, com consequências que
-se estendem por todo o período letivo.
+O Problema de Tabela-Horário Universitária concilia viabilidade e qualidade:
+conflitos impedem o uso da grade; encontros isolados, períodos vagos e
+mudanças de sala afetam sua conveniência \citep{schaerf:99,bettinelli:15}.
+Na UFES, os cursos de Computação de Alegre e Vitória exigem professores
+elegíveis, vínculos curriculares, turnos, ambientes e fixações \citep{lima:24}.
 
-No Brasil, a dimensão do ensino superior reforça a relevância dessa tarefa.
-O Censo da Educação Superior de 2024 registra mais de cinco milhões de
-matrículas em cursos de graduação presenciais, das quais 54,2\% estão no turno
-noturno \citep{inep:26}. A coexistência de ofertas diurnas e noturnas evidencia
-a importância de considerar os turnos na organização das aulas e no uso dos
-espaços disponíveis. Nesse contexto, métodos de apoio à elaboração de horários
-têm aplicação potencial em instituições de ensino superior públicas ou privadas,
-desde que suas regras acadêmicas sejam representadas.
+Investigamos um ALNS com seleção pela qualidade média das candidatas,
+inclusive rejeitadas, em distribuições separadas de destrutivos e reparos.
+A hipótese é obter melhor qualidade que a seleção uniforme no mesmo orçamento.
+A contribuição proposta adapta esse mecanismo à UFES, protegendo a melhor
+factível e a rastreabilidade. O ITC-2007 CB-CTT/UD2 examina a transferência
+da estrutura de busca, com regras e sintonia próprias; o BRKGA fornece
+comparação do método completo. A evidência apresentada é preliminar:
+a hipótese reativa ainda requer ablação confirmatória.
 
-O Problema de Tabela-Horário Universitária (PTHU) consiste em distribuir aulas
-em períodos e recursos disponíveis, atendendo às condições estabelecidas pela
-instituição. Essas condições usualmente se dividem em restrições
-\textit{hard}, indispensáveis à viabilidade da grade, e \textit{soft}, que
-expressam características desejáveis e cuja violação gera penalidades
-\citep{bettinelli:15}. Evitar a ocupação simultânea de um professor ou de uma
-sala é necessário, mas não basta para obter uma grade conveniente. Períodos
-vagos entre aulas, encontros isolados e mudanças frequentes de sala são
-exemplos de aspectos que também podem ser considerados na avaliação de sua
-qualidade. A otimização permite comparar alternativas a partir de critérios
-explícitos e apoiar a escolha de uma organização mais adequada.
-
-A dificuldade decorre da interdependência dessas decisões: alterar o horário
-de uma aula pode exigir a reorganização de outras que compartilham professores,
-estudantes ou recursos. Além disso, as exigências variam entre instituições,
-o que demanda métodos capazes de incorporar particularidades locais.
-\citet{lewis:08} destaca essa diversidade e o uso de meta-heurísticas para
-tratar diferentes formulações do problema. Questões semelhantes de alocação
-temporal aparecem na programação de exames e de aulas escolares
-\citep{schaerf:99}; a adaptação dos métodos a esses contextos requer, contudo,
-a definição de suas próprias restrições e critérios de qualidade e aceitação.
-
-Na Universidade Federal do Espírito Santo (UFES), os cursos da área de
-Computação constituem uma aplicação concreta desse desafio.
-\citet{lima:24} apresentam uma formulação institucional e uma abordagem baseada
-em Adaptive Large Neighborhood Search (ALNS). Neste trabalho, consideram-se
-instâncias de Alegre e Vitória, nas quais a elaboração da grade envolve
-professores elegíveis, salas e laboratórios, vínculos curriculares, turnos e
-aulas previamente fixadas. A melhoria da solução busca reduzir penalidades
-associadas à organização das aulas, preservando as condições necessárias à
-sua utilização.
-
-O objetivo deste trabalho é desenvolver e avaliar uma abordagem de ALNS com
-seleção reativa de operadores para essa formulação. A partir de uma solução
-inicial, o método remove e reinsere conjuntos de aulas, ajusta as probabilidades
-de seleção dos operadores conforme a qualidade das soluções produzidas e
-emprega o critério do Simulated Annealing para aceitar determinadas pioras.
-A proposta preserva a melhor solução factível encontrada e busca apoiar a
-construção de grades adequadas às necessidades institucionais.
-A mesma estrutura de busca é testada no ITC-2007 CB-CTT/UD2,
-com adaptações nos operadores e na avaliação.
-
-\section{Revisão da literatura}
+\section{Revisão da literatura e posicionamento}
 \label{sec:literatura}
-As revisões de \citet{schaerf:99} e \citet{lewis:08} mostram que os problemas
-educacionais de tabela-horário abrangem formulações distintas, cujo tratamento
-exige diferenciar viabilidade e qualidade. \citet{babaei:15} reúnem abordagens
-exatas, meta-heurísticas e cooperativas, enquanto \citet{bettinelli:15}
-sistematizam modelos, limitantes e algoritmos para a formulação baseada em
-currículos. Esses estudos fundamentam a comparação entre formulações e métodos.
+As revisões de \citet{lewis:08,babaei:15,bettinelli:15} distinguem
+formulações, meta-heurísticas e métodos exatos. \citet{ceschia:23}
+sistematizam benchmarks, limites e condições experimentais: um custo
+publicado é referência de qualidade, mas sua comparação temporal exige
+conhecer os recursos e o orçamento empregados. Na UFES,
+\citet{rocha:13} estudou GRASP com busca local e \textit{path relinking},
+enquanto o COMP-UFES de \citet{lima:24}
+é o antecedente institucional direto; a formulação atual explicita
+contagens de janelas, sobrecarga, pesos e fixações. Essas escolhas delimitam
+a comparação: capacidade é rígida e mínimo de dias não é penalizado na UFES.
 
-Os trabalhos brasileiros ilustram essa diversidade. Na UFSM,
-\citet{sales:15} propõem um modelo matemático para alocar aulas a salas com
-horários previamente definidos. No IME/UERJ, \citet{costa:17} tratam
-conjuntamente horários e salas, utilizando Simulated Annealing e Late Acceptance
-Hill Climbing. As decisões consideradas delimitam problemas distintos
-de organização dos recursos acadêmicos.
+O ALNS combina destruição, reparo e seleção adaptativa
+\citep{ropke:06,pisinger:10}. \citet{kiefer:17} desenvolveram operadores
+específicos para CB-CTT e obtiveram resultados competitivos no benchmark.
+Esse antecedente estabelece que aplicar ALNS ao ITC, por si só, não é uma
+novidade. A contribuição aqui proposta se concentra na regra de crédito
+pela média das candidatas e nas adaptações institucionais, cuja eficácia
+precisa ser isolada dos demais componentes.
 
-Na pesquisa desenvolvida na UFES, \citet{rocha:13} investigou Greedy Randomized
-Adaptive Search Procedure (GRASP), e \citet{segatto:15} incorporaram Kempe Chain
-à combinação de GRASP, Simulated Annealing e Path Relinking.
-\citet{monteiro:17} empregaram Iterated Local Search com Simulated Annealing e
-perturbações por Kempe Chain. Esses trabalhos combinam intensificação e
-diversificação por diferentes vizinhanças e mecanismos de aceitação.
+Métodos mais simples também exigem controles fortes.
+\citet{bellio:16} combinaram SA com uma análise estatística da relação entre
+parâmetros e características das instâncias. \citet{ceschia:26} revisitaram
+vizinhanças do CB-CTT com o movimento LectureKick e vieses de seleção,
+investigando componentes e parâmetros antes da comparação sob o limite
+calibrado do ITC. Esses estudos mostram por que a quantidade de operadores
+ou a existência de adaptação não estabelece vantagem: importa medir o ganho
+sob condições comuns e distinguir desenho algorítmico de implementação.
 
-O antecedente institucional direto é o COMP-UFES de \citet{lima:24}, que
-reúne oito restrições fortes, seis fracas e construção seguida de ALNS.
-A formulação atual explicita contagens de períodos vagos, sobrecarga, pesos e
-fixações. Além disso, capacidade de sala é uma condição rígida e mínimo de
-dias não é penalizado, diferentemente do modelo clássico do ITC-2007
-\citep{bettinelli:15}. Essas particularidades impedem a comparação direta de
-valores de função objetivo obtidos sob regras diferentes.
+A meta-análise de \citet{turkes:21} encontrou benefício médio pequeno da
+adaptação em ALNS e recomenda avaliar sua contribuição em cada aplicação.
+Aqui, a seleção deriva do Reactive GRASP de \citet{prais:00}, com inspiração
+adicional em \citet{souza:25}, substituindo alternativas de um parâmetro
+construtivo por operadores. Destrutivo e reparo compartilham a pontuação da
+mesma candidata; isso não identifica sua contribuição causal individual.
+A sintonia com irace \citep{lopez-ibanez:16} escolhe parâmetros no treino,
+mas não substitui a avaliação com configuração congelada. A ablação
+reativa--uniforme e a comparação com BRKGA respondem a perguntas distintas:
+efeito da adaptação e desempenho do método completo, respectivamente.
 
-O ALNS combina operadores de destruição e reparo, ajustando sua seleção durante
-a busca \citep{ropke:06,pisinger:10}. \citet{kiefer:17} aplicaram essa estrutura
-ao problema baseado em currículos, com operadores específicos. Essa formulação
-do ITC-2007 é a referência para apresentar o método e distinguir as adaptações
-necessárias à UFES. Sua análise da
-contribuição dos componentes mostra que o efeito da adaptação depende também
-do portfólio utilizado. A meta-análise de \citet{turkes:21} encontrou um pequeno
-benefício médio da adaptação e recomenda avaliar sua contribuição em cada aplicação.
-Neste trabalho, a seleção por qualidade média deriva
-do Reactive GRASP de \citet{prais:00}, com inspiração adicional em
-\citet{souza:25}: a escolha passa a ocorrer entre operadores, em duas
-distribuições, em vez de valores do parâmetro construtivo. A aceitação segue
-o critério do Simulated Annealing \citep{kirkpatrick:83}.
-
-A configuração automática complementa essas escolhas. O irace
-\citep{lopez-ibanez:16} seleciona vetores de parâmetros por corridas iteradas;
-\citet{ribeiro:25} apresentam uma aplicação à sintonia de um método híbrido
-para jogos de voleibol. Aqui, as configurações de elite orientam a avaliação
-posterior com sementes novas e instâncias reservadas. A
-Tabela~\ref{tab:origem-metodo} sintetiza as referências e adaptações adotadas.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Referências metodológicas e adaptações na implementação.}
-\label{tab:origem-metodo}
-\begin{tabular}{p{0.21\linewidth}p{0.28\linewidth}p{0.42\linewidth}}
-\toprule
-Elemento & Referência & Delimitação neste trabalho \\
-\midrule
-Modelo institucional & Lima et al.\ \cite{lima:24} & Contagens, pesos e fixações
-explicitados na formulação atual. \\
-Destruição e reparo & Ropke e Pisinger \cite{ropke:06}; Kiefer et al.\ \cite{kiefer:17}
-& Portfólios próprios: 12 destrutivos e 5 reparos no ITC; 16 e 11 na UFES. \\
-Seleção reativa & Prais e Ribeiro \cite{prais:00}; Souza \cite{souza:25}
-& Duas distribuições sobre operadores, com crédito pela pontuação da candidata. \\
-Aceitação & Kirkpatrick et al.\ \cite{kirkpatrick:83}
-& SA com proteção lexicográfica da melhor solução e rejeição de conflitos rígidos. \\
-Configuração automática & López-Ibáñez et al.\ \cite{lopez-ibanez:16}
-& Dez parâmetros UFES e reavaliação das elites; sintonia própria por problema. \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\section{Modelagem do Problema}
+\section{Modelagem do problema}
 \label{sec:modelagem}
-O estudo considera duas formulações de tabela-horário universitária: o
-Curriculum-Based Course Timetabling do ITC-2007, Track 3/UD2, e a formulação
-institucional UFES. A estrutura de busca é comum, mas cada aplicação conserva
-suas restrições e sua função objetivo. Apresenta-se primeiro o benchmark e,
-em seguida, as modificações necessárias ao contexto da UFES.
+\subsection{ITC-2007 CB-CTT/UD2}
+Sejam $C$ as disciplinas, $D$ os dias, $H$ os horários diários, $R$ as salas
+e $K$ os currículos. A disciplina $c$ informa professor $p(c)$,
+alunos $n_c$, aulas semanais $\ell_c$, mínimo de dias $m_c$ e
+indisponibilidades $U_c\subseteq D\times H$; a sala $r$ tem capacidade
+$\operatorname{cap}(r)$. A expansão das aulas define $A$, e $c(a)$ identifica
+a disciplina de $a$. Uma grade completa é
+$s:A\to D\times H\times R$, $s(a)=(d_a,h_a,r_a)$.
+Cada aula é alocada exatamente uma vez; aulas de mesma disciplina,
+professor ou currículo não se sobrepõem; cada sala recebe no máximo uma aula
+por período; e $(d_a,h_a)\notin U_{c(a)}$, dentro do horizonte.
+Capacidade insuficiente e distribuição em poucos dias são suaves
+\citep{bonutti:12}.
 
-\subsection{ITC-2007: dados, solução e restrições}
-Sejam $C$ o conjunto de disciplinas, $D$ os dias, $H$ os períodos diários,
-$R$ as salas e $K$ os currículos. Cada disciplina $c\in C$ informa o professor
-$p(c)$, o número de alunos $n_c$, a quantidade de aulas semanais $\ell_c$,
-o mínimo de dias $m_c$ e os horários indisponíveis $U_c\subseteq D\times H$.
-Cada sala $r\in R$ tem capacidade $\operatorname{cap}(r)$. Um currículo
-reúne disciplinas que compartilham estudantes \citep{bonutti:12}.
-
-A expansão das $\ell_c$ aulas de cada disciplina define o conjunto $A$;
-$c(a)$ identifica a disciplina de uma aula $a$. A solução associa a cada
-uma delas um dia, um período e uma sala:
+Se $D_c(s)$ e $R_c(s)$ são os dias e salas usados por $c$ e $o_{k,d,h}$
+indica ocupação curricular, a FO oficial é
 \begin{equation}
- s:A\longrightarrow D\times H\times R,\qquad s(a)=(d_a,h_a,r_a).
-\end{equation}
-O professor é determinado por $c(a)$, sem decisão adicional de alocação.
-Escrevem-se $t_a=(d_a,h_a)$ e $K(a)$ para o horário e os currículos da aula.
-Uma solução factível satisfaz quatro grupos de restrições:
-\begin{enumerate}
-\item \textbf{Aulas:} alocar as $\ell_c$ aulas de cada disciplina, sem perdas,
-excedentes ou repetição do mesmo encontro.
-\item \textbf{Conflitos:} aulas que compartilham professor ou currículo não
-podem ocorrer no mesmo horário; aulas da mesma disciplina também não se sobrepõem.
-\item \textbf{Ocupação:} uma sala recebe no máximo uma aula em cada horário.
-\item \textbf{Disponibilidade:} $t_a\notin U_{c(a)}$, dentro dos dias e períodos
-existentes na instância.
-\end{enumerate}
-Capacidade insuficiente e distribuição em poucos dias são penalizadas,
-sem tornar a solução infactível. A variante UD2 não contém as regras UFES
-de turnos, professores alternativos, fixações e tipos de laboratório.
-
-\subsection{Função objetivo do ITC-2007}
-Para grades factíveis, minimiza-se a função oficial
-\begin{equation}
- FO_{\mathrm{ITC}}(s)=RC(s)+5\,MWD(s)+2\,CC(s)+RS(s).
 \label{eq:fo-itc}
+FO_{\mathrm{ITC}}=RC+5MWD+2CC+RS,
 \end{equation}
-$RC$ soma, por aula, o excesso de alunos sobre a capacidade da sala;
-$MWD$ soma os dias faltantes em relação ao mínimo de cada disciplina;
-$CC$ conta aulas isoladas por currículo e dia; e $RS$ conta salas distintas
-além da primeira utilizada por disciplina. Definindo $D_c(s)$ e $R_c(s)$
-como os dias e salas utilizados por $c$, e $o_{k,d,h}$ como a indicação de
-ocupação curricular, essas parcelas são
-\begin{equation}
+\[
 \begin{aligned}
- RC(s)&=\sum_{a\in A}\max\{n_{c(a)}-\operatorname{cap}(r_a),0\},\\
- MWD(s)&=\sum_{c\in C}\max\{m_c-|D_c(s)|,0\},\\
- CC(s)&=\sum_{k\in K}\sum_{d\in D}\sum_{h\in H}
- o_{k,d,h}(1-o_{k,d,h-1})(1-o_{k,d,h+1}),\\
- RS(s)&=\sum_{c\in C}\max\{|R_c(s)|-1,0\}.
+RC&=\sum_{a\in A}\max\{n_{c(a)}-\operatorname{cap}(r_a),0\},&
+MWD&=\sum_{c\in C}\max\{m_c-|D_c(s)|,0\},\\
+CC&=\sum_{k,d,h}o_{k,d,h}(1-o_{k,d,h-1})(1-o_{k,d,h+1}),&
+RS&=\sum_{c\in C}\max\{|R_c(s)|-1,0\}.
+\end{aligned}
+\]
+Vizinhos externos ao dia têm ocupação zero. Uma aula pode ser isolada em
+mais de um currículo. Os pesos $1/5/2/1$ são fixos; UD2 não contém
+professores alternativos, turnos, fixações ou tipos de laboratório.
+
+\subsection{Modelo institucional UFES}
+A alocação é $s(a)=(d_a,h_a,r_a,p_a)$, com $p_a\in P_a$ elegível
+por aula; não se exige o mesmo docente em todos os encontros da disciplina.
+A aula só usa recurso de tipo compatível e capacidade suficiente.
+Os vínculos obrigatórios $K^O(a)$ e optativos $K^E(a)$ impedem conflitos;
+$K(a)=K^O(a)\cup K^E(a)$. Permanecem obrigatórias a cobertura,
+a exclusão de simultaneidade de disciplina, professor escolhido,
+recurso e currículo, a disponibilidade e o horizonte.
+A aula fixa preserva período e professor da referência; recurso
+explicitamente fixado também é obrigatório. Sem sala explícita,
+somente o recurso admissível pode mudar.
+
+Se $\mathcal T_k$ é o conjunto de turnos declarados no currículo $k$ e
+$H_k$ sua união de horários, uma aula com vínculos obrigatórios e turnos
+declarados nesses vínculos exige
+$h_a\in\bigcup_{k\in K^O(a)}H_k$; usa-se união, não interseção.
+Sem turnos declarados não há restrição de turno. Não se acrescentam
+indisponibilidades individuais ausentes dos dados.
+Mínimo de dias é metadado, sem penalidade UFES.
+
+A FO institucional usa pesos congelados por campanha:
+\begin{equation}
+\label{sec:objetivo}
+\begin{aligned}
+FO_{\mathrm{UFES}}(s)&=\sum_{j=1}^{6}w_j\phi_j(s),\\
+(w_1,\ldots,w_6)&=(5,5,50,100,100,1000).
 \end{aligned}
 \end{equation}
-Aulas isoladas não têm outra aula do mesmo currículo imediatamente antes
-ou depois no dia. Os vizinhos externos ao horizonte diário têm ocupação
-zero; não há adjacência entre dias. Uma aula pode contribuir para mais de
-um currículo. Os pesos $1/5/2/1$ são fixos e não são sintonizados.
-
-\subsection{Adaptações para a UFES}
-Na UFES, a solução informa também o professor escolhido:
-\begin{equation}
- s(a)=(d_a,h_a,r_a,p_a),\qquad p_a\in P_a.
-\end{equation}
-$P_a$ reúne os professores elegíveis. A escolha ocorre por aula;
-não se exige um único docente para todos os
-encontros da disciplina. $R$ inclui salas e laboratórios com tipos e
-capacidades próprios. Os vínculos curriculares podem ser obrigatórios,
-$K^O(a)$, ou optativos, $K^E(a)$. Sua união define $K(a)$.
-Ambos impedem conflitos simultâneos \citep{lima:24}.
-
-A alocação completa, a ocupação exclusiva de recursos e a disponibilidade
-das disciplinas continuam obrigatórias. Os conflitos usam os professores
-\emph{escolhidos}, além das disciplinas e de todos os vínculos curriculares.
-A formulação acrescenta as seguintes condições:
+Seja $A(s)$ o conjunto de aulas alocadas. As contagens são:
 \begin{enumerate}
-\item \textbf{Elegibilidade:} escolher somente professor pertencente a $P_a$.
-\item \textbf{Ambiente:} respeitar o tipo requerido e
-$\operatorname{cap}(r_a)\geq n_a$; capacidade é rígida, diferentemente do ITC.
-\item \textbf{Fixações:} manter horário e professor da solução inicial para
-as aulas fixas. A sala explicitamente fixada também é preservada; sem essa
-fixação, admite-se somente a troca por recurso admissível.
-\item \textbf{Turnos obrigatórios:} se $K^O(a)\ne\varnothing$, exigir
-$h_a\in\bigcup_{k\in K^O(a)}H_k$, onde $H_k$ reúne os períodos dos turnos
-permitidos pelo currículo. A regra utiliza a união, não a interseção.
-\end{enumerate}
-Não se introduzem indisponibilidades individuais de professor ou sala que
-não constem do modelo. O campo mínimo de dias é apenas metadado na UFES.
-A Tabela~\ref{tab:modelos} resume as diferenças que orientam a adaptação.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Diferenças entre as formulações ITC-2007 UD2 e UFES.}
-\label{tab:modelos}
-\begin{tabular}{p{0.22\linewidth}p{0.31\linewidth}p{0.38\linewidth}}
-\toprule
-Aspecto & ITC-2007 & UFES \\
-\midrule
-Professor & Dado pela disciplina & Escolhido por aula entre elegíveis \\
-Capacidade & Excesso penalizado & Atendimento obrigatório \\
-Mínimo de dias & Dias faltantes penalizados & Metadado, sem penalidade \\
-Turnos e fixações & Não representados em UD2 & Restrições institucionais explícitas \\
-Ambientes & Salas com capacidade & Salas e laboratórios compatíveis \\
-Objetivo & Quatro parcelas, pesos oficiais & Seis parcelas, pesos institucionais \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Função objetivo da UFES}
-A função institucional soma seis penalidades, com pesos congelados por
-campanha, na ordem $(5,5,50,100,100,1000)$:
-\begin{equation}
- FO_{\mathrm{UFES}}(s)=\sum_{j=1}^{6}w_j\phi_j(s).
-\label{sec:objetivo}
-\end{equation}
-As contagens adotadas são:
-\begin{enumerate}
-\item \textbf{Estabilidade de sala:} $\phi_1=\sum_c\max\{|R_c(s)|-1,0\}$,
-como no ITC, com peso institucional.
+\item \textbf{Estabilidade de sala:}
+$\phi_1=\sum_c\max\{|R_c(s)|-1,0\}$.
 \item \textbf{Estabilidade de horário:}
-$\phi_2=\sum_c(|A_c(s)|-\max_h N_{c,h}(s))$, onde $N_{c,h}$ conta aulas de
-$c$ no período diário $h$, somando os dias. Penalizam-se encontros fora do
-período modal, sem exigir dias iguais.
-\item \textbf{Períodos vagos do professor:}
-$\phi_3=\sum_{p,d}\sum_{i=1}^{n-1}(h_{i+1}-h_i-1)$, para horários ocupados
-$h_1<\cdots<h_n$ no dia. Para $n\leq1$, o custo é zero. Contam-se todos os
-períodos vazios internos, inclusive entre turnos; a unidade é período.
-\item \textbf{Compactação curricular:} $\phi_4$ utiliza a contagem de
-isolamento de $CC$, considerando os vínculos obrigatórios e optativos.
+$\phi_2=\sum_c(|A_c(s)|-\max_h N_{c,h}(s))$,
+com $A_c(s)$ reunindo aulas alocadas de $c$ e $N_{c,h}$ contando
+essas aulas no horário $h$ ao longo dos dias.
+Penalizam-se encontros fora do horário modal.
+\item \textbf{Janelas do professor:}
+$\phi_3=\sum_{p,d}\sum_{i=1}^{n-1}(h_{i+1}-h_i-1)$ para horários
+ocupados $h_1<\cdots<h_n$ de $p$ em $d$; a soma é zero para $n\leq1$.
+Conta-se cada período vazio interno, inclusive entre turnos.
+\item \textbf{Compactação curricular:} $\phi_4$ usa a contagem de $CC$
+com todos os vínculos obrigatórios e optativos.
 \item \textbf{Optativas no turno:}
-$\phi_5=\sum_{a:K^O(a)=\varnothing}\sum_{k\in K^E(a)}[h_a\notin H_k]$.
-Cada par aula--currículo optativo fora do turno gera uma unidade; currículo
-sem turnos declarados não acrescenta custo.
+$\displaystyle\phi_5=\sum_{a\in A(s):K^O(a)=\varnothing}
+\sum_{\substack{k\in K^E(a)\\\mathcal T_k\ne\varnothing}}
+[h_a\notin H_k]$.
+Cada par aula--currículo optativo fora dos turnos declarados custa uma
+unidade; sem turnos declarados não há custo.
 \item \textbf{Sobrecarga do professor:}
 $\phi_6=\sum_p(\sum_{d=1}^{|D|}m_{p,d}n_{p,d}
-+\sum_{d=1}^{|D|-1}n_{p,d}m_{p,d+1})$, com $m$ e $n$ indicando presença no
-matutino e no noturno. Conta-se manhã/noite no mesmo dia e noite/manhã no dia
-seguinte; os eventos são cumulativos e a semana não é circular. Os turnos
-são identificados pelos nomes; vespertino não substitui noturno.
++\sum_{d=1}^{|D|-1}n_{p,d}m_{p,d+1})$.
+$m,n$ indicam presença matutina e noturna: manhã/noite no mesmo dia e
+noite/manhã no seguinte são eventos cumulativos, sem semana circular.
+Turnos são identificados por nomes; vespertino não é noturno.
 \end{enumerate}
-A indicação $[E]$ vale um quando $E$ é verdadeira. As preferências são
-ponderadas, sem hierarquia lexicográfica entre componentes. Como os modelos
-e os pesos diferem, suas FOs não são diretamente comparáveis.
+$[E]$ indica a verdade de $E$. Os componentes não têm prioridade
+lexicográfica. As FOs dos dois modelos não são comparáveis.
+Uma solução final deve ser completa e aprovada pela validação integral;
+FO suave baixa em uma grade parcial não comprova qualidade ou factibilidade.
 
-Em ambas as aplicações, a solução final deve ser completa e aprovada pela
-validação de todas as restrições rígidas. A busca pode visitar estados
-parciais, mas estes não constituem soluções finais e não substituem a
-melhor grade factível apenas por apresentarem menor custo suave.
-
-\section{Método Proposto}
+\section{Método proposto}
 \label{sec:metodo}
-O ALNS combina remoção e reinserção de conjuntos de aulas, aceitação por
-Simulated Annealing e seleção reativa dos operadores
-\citep{ropke:06,pisinger:10,kiefer:17}. ITC e UFES compartilham esses
-mecanismos; a representação, os domínios, a avaliação e os portfólios são
-próprios de cada formulação. A adaptação não consiste em importar as
-restrições UFES para o benchmark nem em transferir parâmetros entre eles.
+\subsection{Busca e seleção reativa}
+O ALNS recebe uma inicial salva, factível e reavaliada, gerada
+independentemente da semente de busca. A cada iteração, destrói e repara
+a grade, tentando recuperar também aulas ausentes.
+Aceitação e crédito usam $F(s)=FO(s)+\pi u(s)$, com
+$u(s)=|A|-|A(s)|$ faltantes; contagens por aula usam $A(s)$ nas parciais.
+$\pi$ não integra a FO publicada. Outras violações rígidas são rejeitadas
+e recebem pontuação de pelo menos $10^{12}$.
+A chave crescente $\chi(s)=([s\text{ não factível}],u(s),FO(s))$
+protege a incumbente: uma inicial factível só é substituída por outra
+completa melhor. Melhorias da incumbente ou da pontuação corrente são
+aceitas; demais casos seguem SA \citep{kirkpatrick:83}, com probabilidade
+$\exp(-\max\{F(s')-F(s),0\}/T)$. Empates consomem sorteio e são aceitos.
 
-\subsection{Solução inicial e estrutura da busca}
-No ITC, o construtivo prioriza disciplinas com menor folga de horários e
-maior grau de conflito, escolhendo inserções pela variação da FO oficial.
-Empates usam a semente de construção; bloqueios são tratados por ejeções
-limitadas e reinícios. Na UFES, quatro construtivos são executados com
-geradores reiniciados na mesma semente: guloso por restrição, aleatório,
-guloso orientado pela FO e seleção em elite. A escolha prioriza
-factibilidade, menos aulas ausentes e menor FO. Deslocamentos em cadeia
-podem liberar posições, preservando as fixações \citep{lima:24}.
+Em cada iteração, selecionam-se $d\in\mathcal D$ e $r\in\mathcal R$
+e constrói-se $s'=R_r(D_d(s))$ sobre uma cópia da corrente, preservando
+fixações. A candidata alimenta os dois seletores e, se aceita, substitui
+a corrente; $\chi$ decide a atualização da melhor factível.
+O crédito precede a aceitação na UFES e a sucede no ITC.
+Cada iteração aplica $T\leftarrow\max(T_{\min},\beta T)$.
+No encerramento, a incumbente é novamente validada.
 
-O ALNS recebe uma inicial salva e factível, reavaliada antes da busca.
-Sua geração é uma etapa independente; variar a semente ALNS não reconstrói
-a grade. Para uma solução corrente $s$, uma candidata $s'$ resulta de
-copiar $s$, selecionar um destrutivo e um reparo, remover aulas e tentar
-reinserir tanto as removidas quanto as que permaneceram ausentes.
+O ITC possui 12 destrutivos e 5 reparos; a UFES, 16 e 11.
+Remoções exploram aleatoriedade, custo e blocos de entidades;
+reparos usam inserções gulosas, arrependimento e ruído, com refinamento
+de salas na UFES. Não há busca local independente no laço.
+Para custos ordenados, $\operatorname{regret}_{k_r}(a)=
+\sum_{j=2}^{k_r}(c_{a,j}-c_{a,1})$; alternativas faltantes acrescentam
+$p_{\max}=550$ na UFES. Essa escala não limita a FO.
+Na UFES, $k=\min\{|A(s)|,\max(3,\operatorname{round}(\rho_d|A(s)|))\}$,
+com $A(s)$ reunindo aulas alocadas; no ITC,
+$k=\max\{1,\lceil|A|\xi\rceil\}$, $\xi\sim U(\rho_{\min},\rho_{\max})$.
+Blocos podem exceder a meta; fixações e domínios podem limitá-la.
+O resfriamento temporal UFES usa
+$\beta=(T_{\min}/T_0)^{1/H}\approx0{,}99884657$, $H=4943$,
+com temperaturas da Tabela~\ref{tab:calibracao}; atingir o piso não encerra a busca.
 
-A aceitação usa $F(s)=FO(s)+\pi u(s)$, com $u(s)$ igual à quantidade de
-aulas ausentes e $\pi>0$. Essa penalidade transitória não integra a FO
-oficial do ITC nem a FO institucional reportada. Uma candidata com outra
-violação rígida é rejeitada. A incumbente é protegida pela chave
-$\chi(s)=([s\text{ não factível}],u(s),FO(s))$, em ordem crescente;
-partindo de uma inicial factível, somente uma grade completa melhor pode
-substituí-la. A pontuação $F$ também alimenta a seleção reativa. Por exemplo,
-entre uma grade completa de FO 100 e uma parcial de FO 75 com uma aula
-ausente, a primeira é a melhor solução publicável. A segunda pode participar
-da busca e recebe pontuação $75+\pi$. Entre duas grades completas e
-factíveis, a melhor é simplesmente a de menor FO.
-
-O Algoritmo~\ref{alg:alns} sintetiza a estrutura comum. O orçamento e as
-interrupções são verificados durante a execução, com registro do trabalho
-concluído e do motivo de parada. O esquema omite callbacks e tolerâncias
-e não especifica a ordem completa de consumo do gerador aleatório. O
-Algoritmo~\ref{alg:alns-ufes-detalhado} detalha o laço da implementação UFES.
-\begin{algorithm}[htbp]
-\small
-\caption{ALNS com seleção reativa e preservação da melhor factível}
-\label{alg:alns}
-\begin{algorithmic}[1]
-\Require Inicial factível $s_0$, portfólios $\mathcal D$ e $\mathcal R$,
-$B$, $\delta$, $\pi$, $T_0$, $T_{\min}$, $\beta$ e orçamento
-\Ensure Melhor solução factível $s^*$
-\State $s\gets s_0$; $s^*\gets s_0$; $T\gets T_0$; $i\gets0$
-\State Inicializar seletores de $\mathcal D$ e $\mathcal R$
-\While{há orçamento disponível}
-  \State $i\gets i+1$; selecionar $d\in\mathcal D$ e $r\in\mathcal R$
-  \State $s'\gets$ cópia de $s$; calcular a meta de remoção $k$
-  \State Aplicar $d(s',k)$ e $r$ às aulas ausentes; avaliar $s'$
-  \State Registrar $F(s')$ para os dois operadores
-  \State $\textit{aceito}\gets\Falso$
-  \If{$s'$ respeita as restrições rígidas, salvo aulas ausentes}
-    \If{$\chi(s')<\chi(s^*)$}
-      \State Revalidar integralmente $s'$; $s^*\gets$ cópia de $s'$;
-      $\textit{aceito}\gets\Verdadeiro$
-    \ElsIf{$F(s')<F(s)$}
-      \State $\textit{aceito}\gets\Verdadeiro$
-    \Else
-      \State Sortear $v\sim U(0,1)$
-      \State $\textit{aceito}\gets[v<\exp(-\max\{F(s')-F(s),0\}/T)]$
-    \EndIf
-  \EndIf
-  \If{\textit{aceito}} \State $s\gets s'$ \EndIf
-  \If{$i\bmod B=0$} \State Recalcular as duas distribuições \EndIf
-  \State $T\gets\max(T_{\min},\beta T)$
-\EndWhile
-\State Revalidar e \Retorne $s^*$
-\end{algorithmic}
-\end{algorithm}
-
-\begin{algorithm}[htbp]
-\small
-\caption{ALNS com seleção reativa dos operadores}
-\label{alg:alns-ufes-detalhado}
-\begin{algorithmic}[1]
-\Require Inicial factível $s_0$, portfólios $\mathcal D,\mathcal R$, parâmetros
-da Tabela~\ref{tab:calibracao}, $T_0$, $T_{\min}$, $\beta$ e orçamento
-\Ensure Melhor solução factível $s^*$
-\State $s\gets s_0$, $s^*\gets$ cópia de $s_0$, $\mathcal U\gets\varnothing$,
-       $T\gets T_0$, $i\gets0$
-\State Inicializar $P^{D}$ e $P^{R}$ com $\mathcal D,\mathcal R$, respectivamente, e $(B,\delta)$
-\While{há orçamento disponível}
-  \State $i\gets i+1$; escolher $d$ com $P^{D}$ e $r$ com $P^{R}$
-  \State $s'\gets$ cópia de $s$; $n\gets$ número de aulas alocadas em $s$
-  \State $k\gets\min\{n,\max\{k_{\min},\operatorname{round}(\rho_d n)\}\}$
-  \State $(s',A)\gets d(s',k)$, preservando as atribuições fixadas
-  \State $s'\gets r(s',A\cup\mathcal U)$; $\mathcal U'\gets$ aulas ainda ausentes em $s'$
-  \State Avaliar $s'$ e registrar sua pontuação nos seletores de $d$ e de $r$
-  \If{$i\bmod B=0$} \State Recalcular $P^{D}$ e $P^{R}$ \EndIf
-  \State $\textit{aceito}\gets\Falso$
-  \If{$s'$ respeita as restrições rígidas, salvo aulas ausentes}
-    \If{$\chi(s')<\chi(s^*)$ ou $F(s')<F(s)$}
-      \State $\textit{aceito}\gets\Verdadeiro$
-    \Else
-      \State Sortear $v\sim U(0,1)$; $\Delta\gets\max\{F(s')-F(s),0\}$
-      \State $\textit{aceito}\gets[v<\exp(-\Delta/T)]$
-    \EndIf
-  \EndIf
-  \If{\textit{aceito}}
-    \State $s\gets s'$, $\mathcal U\gets\mathcal U'$
-    \If{$\chi(s')<\chi(s^*)$} \State $s^*\gets$ cópia de $s'$ \EndIf
-  \EndIf
-  \State $T\gets\max\{T_{\min},\beta T\}$
-\EndWhile
-\State Revalidar e \Retorne $s^*$
-\end{algorithmic}
-\end{algorithm}
-
-Na UFES, os dois seletores recebem a pontuação da candidata e atualizam
-suas distribuições antes da decisão de aceitação. No ITC, o registro e o
-recálculo ocorrem após essa decisão. Em ambos os casos, a escolha da iteração
-seguinte já usa as novas probabilidades. O crédito na UFES usa $F(s')$
-para candidatas consistentes. Outra violação rígida além de aulas ausentes
-recebe pontuação de pelo menos $10^{12}$ e impede a aceitação.
-Na UFES, uma aula fixa com sala
-explícita é protegida da remoção. Uma aula fixa sem sala explícita pode
-ser retirada para troca de recurso admissível, desde que o período e o
-professor de referência sejam preservados.
-
-No Algoritmo~\ref{alg:alns-ufes-detalhado}, a configuração temporal
-\texttt{r01\_elite004} usa $\rho_d=0{,}201338$ e piso fixo $k_{\min}=3$.
-O expoente de escolha por posição é $\kappa=8{,}781055$ e a amostra do
-operador de pior custo contém até 13 aulas. Nos reparos correspondentes,
-$k_r=3$, $\eta=0{,}039306$ e $\nu=5$; a penalidade de ausência é
-$\pi=5782{,}647534$. Os domínios de sintonia e os valores escolhidos
-constam da Tabela~\ref{tab:calibracao}.
-
-Melhorias da incumbente e da pontuação corrente são aceitas diretamente.
-Nos demais casos, o critério SA usa $\exp(-\Delta/T)$ para $\Delta>0$;
-empates têm probabilidade um e também consomem sorteio.
-Na UFES temporal, as temperaturas são absolutas e sintonizadas conjuntamente:
-$T_0=143{,}991013$ e $T_{\min}=0{,}479538$. O resfriamento é geométrico,
-com $\beta=(T_{\min}/T_0)^{1/H}\approx0{,}99884657$ e horizonte térmico
-$H=4943$. A atualização é $T\gets\max\{T_{\min},\beta T\}$ a cada
-iteração. O horizonte define a taxa, enquanto a parada ocorre por tempo;
-atingir $H$ não encerra a busca. O fator $\beta$ designa exclusivamente
-o resfriamento. Reaquecimento, penalidade adaptativa e destruição
-decrescente permanecem inativos.
-
-A Figura~\ref{fig:fluxo} distingue o estado corrente, que pode aceitar
-pioras, da melhor factível preservada. O crédito reativo utiliza a pontuação
-da candidata inclusive após rejeição; a atualização das probabilidades
-não depende apenas da decisão de aceitação.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.96\linewidth]{figuras/metodo/fluxo_alns.pdf}
-\caption{Fluxo conceitual do ALNS: aceitação e seleção reativa têm funções
-distintas e utilizam a mesma candidata.}
-\label{fig:fluxo}
-\end{figure}
-
-\subsection{Operadores e adaptações}
-No ITC, o portfólio contém 12 destrutivos e 5 reparos. As remoções exploram
-aleatoriedade, custo marginal, disciplina, relacionamento, período,
-sala/dia, currículo e professor, além de focos em capacidade, isolamento,
-distribuição em dias, estabilidade de sala e bloqueios de aulas ausentes.
-Os reparos usam inserção gulosa, melhor inserção, arrependimento e variantes
-com ruído. A avaliação considera as quatro parcelas UD2; uma sala pequena
-continua candidata, pagando o excesso de capacidade.
-
-Na UFES, o portfólio possui 16 destrutivos e 11 reparos. Acrescentam-se
-remoções e reinserções orientadas a turnos, períodos vagos, sobrecarga e
-optativas. Reparos em duas etapas refinam salas após a reinserção,
-preservando professor, período e recurso explicitamente fixado.
-As escolhas passam a envolver professores elegíveis e tipos de recurso;
-capacidade insuficiente é excluída do domínio. Não há uma busca local
-independente por \textit{swap} ou \textit{relocate} no laço.
-
-A meta de destruição também é específica. No ITC, usa-se
-$k=\max\{1,\lceil|A|\xi\rceil\}$, com
-$\xi\sim U(\rho_{\min},\rho_{\max})$. Na UFES, usa-se
-$k=\min\{|A(s)|,\max(k_{\min},\operatorname{round}(\rho_d|A(s)|))\}$,
-sem sortear a fração em cada iteração. Operadores de bloco podem exceder
-a meta, enquanto fixações e domínios podem limitar o movimento.
-
-No arrependimento, as inserções admissíveis de uma aula $a$ têm custos
-$c_{a,1}\leq\cdots\leq c_{a,m_a}$, dados pela variação ponderada da FO.
-Com pelo menos $k_r$ alternativas,
+Os seletores exploram inicialmente os operadores sem reposição.
+Depois, a cada $B$ iterações, usam a média $M_o$ de $F$ das candidatas do segmento:
 \begin{equation}
- \operatorname{regret}_{k_r}(a)=\sum_{j=2}^{k_r}(c_{a,j}-c_{a,1}).
+q_o=(1/\max\{M_o,\varepsilon\})^\delta,\qquad
+\Pi_o=q_o/\sum_{j\in\mathcal O}q_j,\quad\varepsilon>0.
 \end{equation}
-Insere-se a aula de maior arrependimento na melhor alternativa e
-recalculam-se as possibilidades. No ITC, a prioridade considera primeiro
-a escassez de alternativas, depois o arrependimento e o menor custo. Na
-UFES, cada alternativa faltante acrescenta $p_{\max}=550$ à soma. Sem
-inserção admissível, o reparo pode terminar parcial. O ruído de inserção
-é escalado por $p_{\max}$ na UFES e pelo maior número de alunos no ITC;
-essas escalas não são limites superiores demonstrados da FO.
+Operadores sem observação recebem a média não ponderada das médias
+observadas; sem observações, conserva-se a distribuição.
+Após atualizar, zeram-se somas e contagens, sem repetir a exploração
+inicial ou forçar atualização do segmento final incompleto.
+Na configuração congelada, a primeira atualização ocorre na iteração $B=128$,
+se alcançada no prazo. Para $M_i,M_j\geq\varepsilon$,
+$\Pi_i/\Pi_j=(M_j/M_i)^\delta$; o estado corrente e o operador parceiro
+influenciam o crédito, que não mede contribuição marginal.
+Na UFES, registro e atualização precedem a aceitação; no ITC, ocorrem depois.
 
-A Figura~\ref{fig:movimento} ilustra o movimento em um exemplo UFES
-com quatro disciplinas de uma aula, um professor, um currículo obrigatório
-e uma sala. A aula A permanece fixa. Com os pesos institucionais, os dois
-períodos vagos e a aula curricular isolada somam $FO=200$. A remoção de
-B, C e D reduz a FO suave a 100, mas deixa três aulas ausentes:
-com $\pi=1000$ neste exemplo didático, a pontuação é $F=3100$. A reinserção prescrita torna a grade
-completa com $FO=0$, mostrando por que a FO parcial não basta para avaliar
-qualidade. No ITC, o mesmo tipo de movimento usa suas próprias parcelas,
-sem penalidade por períodos vagos do professor.
+Custos incrementais são conferidos contra o avaliador completo,
+obrigatório antes de publicar melhora e na grade final.
+O ITC confere oito parcelas com o validador oficial; a regressão UFES
+protege componentes, factibilidade, grade, trajetória e sorteios.
+Registros preservam sementes, revisão, ambiente, parâmetros, hashes e
+melhorias por tempo.
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.94\linewidth]{figuras/metodo/movimento_alns.pdf}
-\caption{Exemplo didático UFES de destruição e reparo, conferido no avaliador
-completo. As reinserções são prescritas; a figura não é uma trajetória
-experimental nem uma escolha garantida pelo reparo.}
-\label{fig:movimento}
-\end{figure}
+\subsection{BRKGA de comparação}
+A coleta usa brkgaAPI \citep{toso:15} em C++, decodificador Python,
+uma população, uma thread e nenhuma busca local.
+Para $n=|A|$, $x\in[0,1)^{2n}$ contém prioridade e escolha de inserção
+por aula. O decodificador determinístico prioriza fixações e domínios
+restritos; ordena inserções por custo incremental e desempates estáveis.
+Entre $m\leq L$ candidatas, $u$ escolhe $1+\lfloor um\rfloor$;
+sem alternativa, a aula fica ausente. A referência de fixações não vira população.
+A fitness ordena não factibilidade, outras violações, faltantes e FO.
+A configuração 3 tem 20 indivíduos: seis elites, dois mutantes e 12 filhos,
+com herança elite $\rho_e=0{,}6875$.
+Publica-se só a melhor factível validada no prazo, incluindo preparação e
+decodificação. Gerações não são iterações ALNS.
+As coletas preservam dois genes; o padrão UFES atual usa uma chave compartilhada.
 
-\subsection{Seleção reativa e avaliação}
-Cada família mantém sua própria distribuição. Inicialmente, operadores
-ainda não utilizados são sorteados sem reposição; depois, a escolha segue
-as probabilidades vigentes. A cada $B$ iterações, calcula-se a média $M_o$
-de $F$ das candidatas do segmento em que o operador $o$ foi utilizado:
-\begin{equation}
- q_o=\left(\frac{1}{\max\{M_o,\varepsilon\}}\right)^\delta,
- \qquad \Pi_o=\frac{q_o}{\sum_{j\in\mathcal O}q_j},\qquad\varepsilon>0.
-\end{equation}
-Operadores sem observação recebem a média aritmética das médias observadas,
-sem ponderação pelas contagens. Sem observações, conserva-se a distribuição.
-Após a atualização, zeram-se as somas e contagens do segmento; a exploração
-inicial não recomeça. O segmento final incompleto não força novo recálculo.
-
-Essa adaptação da seleção por qualidade média de
-\citet{prais:00,souza:25} atua sobre operadores, e não sobre um parâmetro
-construtivo. Destrutivo e reparo recebem a mesma pontuação da candidata,
-inclusive quando rejeitada; o crédito compartilhado não estima suas
-contribuições causais individuais. Para médias positivas,
-$\Pi_i/\Pi_j=(M_j/M_i)^\delta$: maior $\delta$ acentua a preferência pelas
-menores médias, sem comprovar a superioridade de um operador.
-
-Na configuração UFES \texttt{r01\_elite004}, os seletores dos 16 destrutivos
-e dos 11 reparos usam $B=128$ e $\delta=2{,}194334$.
-A primeira atualização ocorre na iteração $B=128$, se alcançada dentro
-do prazo. Com $I$ iterações concluídas, há $\lfloor I/B\rfloor$
-atualizações completas. O tempo de cada segmento varia com a instância
-e os operadores; não se atribui uma fração fixa dos 180 segundos ao
-período anterior à primeira atualização.
-
-Os custos incrementais são conferidos contra a avaliação completa,
-obrigatória antes de publicar uma melhora e na solução final. No ITC, as
-oito parcelas de violação e penalidade são comparadas com o validador
-oficial. Na UFES, a regressão congelada confere componentes, factibilidade,
-solução, trajetória e sorteios. A rastreabilidade conserva semente, revisão,
-parâmetros, hashes de entradas e iniciais, componentes e eventos da melhor
-FO por tempo. Grades e gráficos são derivados desses registros; novas
-campanhas não copiam o código.
-
-\subsection{BRKGA de comparação: representação e decodificação}
-O método de comparação UFES utiliza a brkgaAPI de \citet{toso:15},
-responsável pela população e evolução em C++, com uma ponte C/Python
-para o decodificador institucional. Utilizam-se uma população, uma
-thread e nenhuma busca local. A API é adaptada para fitness lexicográfica,
-desempate por cromossomo, pelo menos um elite, compatibilidade sintática
-e liberação de memória em inicialização interrompida; os operadores
-evolutivos e o gerador MTRand são preservados. A revisão da biblioteca
-e os patches são registrados com o executável.
-
-Para $n$ aulas, o cromossomo é $x\in[0,1)^{2n}$, com dois blocos de
-genes indexados pela mesma ordem estável de aulas. O primeiro gene de
-cada aula determina sua prioridade; o segundo escolhe uma inserção na
-lista restrita de candidatos (RCL). A representação não codifica
-diretamente horário, sala ou professor: essas decisões são produzidas
-pelo decodificador. Assim, não se exige um codificador inverso de uma
-grade para iniciar a população; as chaves iniciais são geradas pelo motor.
-
-O decodificador Python é determinístico. Prioriza fixações e domínios
-mais restritos, usando a chave de prioridade na ordenação. Para a aula
-escolhida, enumera inserções admissíveis de período, professor e recurso,
-ordena-as pelo custo incremental e critérios estáveis de desempate,
-e retém até $L$ candidatas. Se restam $m\leq L$ candidatas, o segundo
-gene $u$ escolhe a posição $1+\lfloor um\rfloor$. Por exemplo, com
-duas candidatas, $u=0{,}20$ escolhe a primeira e $u=0{,}80$ a segunda.
-Após a inserção, os domínios e custos são atualizados. Não há sorteio
-no decodificador; sem alternativa admissível, a aula fica ausente.
-A referência de fixações fornece os horários e professores obrigatórios,
-mas não é inserida como indivíduo da população.
-
-A avaliação ordena os indivíduos por não factibilidade, outras violações
-rígidas, aulas ausentes e FO, nessa sequência. Só se publica uma solução
-completa aprovada pelo avaliador canônico. A cada geração, os elites
-são preservados, mutantes recebem novas chaves e os demais indivíduos
-são filhos de um pai elite e outro não elite. Cada gene herda o alelo
-elite com probabilidade $\rho_e>0{,}5$. Com a configuração escolhida,
-há 20 indivíduos: seis elites, dois mutantes e 12 filhos por geração.
-O limite de 180 segundos inclui preparação e decodificação; a melhor
-factível validada no prazo é preservada mesmo se a última geração
-for interrompida. Gerações BRKGA e iterações ALNS não são equiparadas.
-
-\section{Experimentos Computacionais}
+\section{Experimentos computacionais}
 \label{sec:experimentos}
-Os experimentos distinguem verificação funcional, sintonia no treino e
-avaliação confirmatória. ITC e UFES são analisados separadamente, pois suas
-FOs representam critérios diferentes. Os registros disponíveis permitem
-relatar as sintonias UFES, a coleta preliminar ALNS, o piloto ITC e referências externas; a comparação final
-por tempo ainda requer novas campanhas.
-
-\subsection{Sintonia temporal UFES e configurações selecionadas}
+\subsection{Sintonia temporal e protocolo UFES}
 \label{sec:sintonia-temporal}
-A sintonia usou as quatro instâncias originais de Alegre e Vitória dos semestres
-2023/2 e 2024/1. Entradas, pesos e referências de fixações foram identificados por hash.
-ALNS e BRKGA são sintonizados separadamente com Python 3.11.9,
-R 4.6.1, irace 4.4.3 e paralelismo um. Cada avaliação dispõe de
-180 segundos totais e devolve a melhor FO factível disponível no prazo,
-ou $10^{12}$ quando nenhuma solução factível foi encontrada.
-O ALNS debita a preparação e o custo de construção aplicável; o BRKGA
-debita a preparação e a geração/decodificação de sua própria população.
+As sintonias preservadas usam ALG\_20232, ALG\_20241, VIX\_20232 e
+VIX\_20241, Python 3.11.9, R 4.6.1, irace 4.4.3 e paralelismo um.
+Entradas, pesos e fixações são identificados por hash.
+Cada target recebe 180 s totais e retorna a melhor FO factível no prazo,
+ou $10^{12}$ sem incumbente. O ALNS inclui preparação e construção
+creditada; o BRKGA inclui preparação e sua própria população.
 
-O BRKGA usa o cenário de seis horas, com cinco parâmetros e teto de
-80 avaliações de racing. Foram realizadas 72 avaliações no racing,
-além de três verificações e 32 execuções de calibração, todas factíveis.
-A calibração restringiu a população ao intervalo inteiro $[20;23]$;
-as demais faixas constam da Tabela~\ref{tab:calibracao-brkga}.
-A configuração 3 foi a primeira elite retornada pelo irace, seguida da 7.
-Ela foi utilizada na coleta cujos resultados são apresentados na
-Tabela~\ref{tab:brkga-180s}. Nos oito pares instância/semente comuns com a
-configuração de referência, venceu sete e perdeu um; esse diagnóstico
-usa o próprio racing e não constitui teste confirmatório de superioridade.
-
-O ALNS usa o cenário de 24 horas e onze parâmetros conjuntos em escala
-linear, com teto de 360 avaliações de racing. O log registra 353 avaliações
-consumidas pelo racing; verificações do target são contabilizadas à parte.
-As cinco elites e a referência foram reavaliadas nas quatro instâncias
-com três sementes novas por instância: 72 execuções adicionais.
-Em cada par instância/semente, ordena-se a FO no prazo, atribuindo postos
-médios a empates e o último posto às inviáveis. A média dos postos
-selecionou \texttt{r01\_elite004}, com 2,583333, seguida de
-\texttt{r01\_elite002}, com 3,208333; a referência obteve 3,541667.
-O identificador da configuração escolhida no racing original é 19.
-Essa seleção usa apenas o treino e não comprova superioridade estatística.
+O BRKGA de seis horas admite 80 avaliações de racing e realizou 72,
+além de três checks e 32 execuções de calibração, todas factíveis.
+A população foi limitada a $[20;23]$. As primeiras elites foram 3 e 7;
+a configuração 3 venceu sete dos oito pares instância/semente comuns
+com a referência no próprio racing, diagnóstico sem caráter confirmatório.
+O ALNS de 24 horas admite 360 avaliações e consumiu 353 no racing,
+com checks separados. Cinco elites e referência foram reavaliadas em
+quatro instâncias e três sementes novas: 72 execuções.
+A média de postos selecionou \texttt{r01\_elite004} (2,583333),
+seguida de \texttt{r01\_elite002} (3,208333); referência: 3,541667.
+A escolhida é a configuração 19 do racing. Empates recebem postos médios;
+inviáveis, o último posto. A seleção no treino não prova superioridade.
 
 \begin{table}[htbp]
 \centering\small
@@ -816,62 +442,46 @@ $\pi$ & Penalidade interna por aula ausente & 100 a 10000 & $5782{,}647534$ \\
 % \end{minipage}
 \end{table}
 
-Os orçamentos de seis e 24 horas delimitam as respectivas sintonias,
-não o tempo de uma execução do algoritmo. Como o esforço de sintonia
-difere entre os métodos, a comparação futura deverá declarar essa
-assimetria, mesmo com 180 segundos comuns por execução.
-O cenário ALNS usa Friedman, \texttt{firstTest=5}, \texttt{blockSize=1}
-e \texttt{mu=5}; o BRKGA de seis horas usa Friedman,
-\texttt{firstTest=1}, \texttt{blockSize=4}, \texttt{mu=4}
-e duas iterações internas do irace. Ambos mantêm elitismo,
-\texttt{eachTest=1}, confiança de 0,95 e pós-seleção automática desativada.
-Essas iterações do irace não são iterações do ALNS nem gerações do BRKGA.
+Ambos usam Friedman, elitismo, confiança 0,95 e pós-seleção desativada.
+Os esforços de seis e 24 horas são desiguais, sem estabelecer comparação comum.
 
+O treino atual acrescenta ALG\_20251 e ALG\_20252, cujas grades completas
+(91 e 99 aulas) foram revalidadas, sem medir desempenho.
+Novas iniciais e calibração nas seis precedem a sintonia corrente na VIX,
+com rodadas independentes e sementes inéditas; não há resultados aqui.
 O protocolo de comparação prevê 20 execuções por instância e método,
-com a mesma máquina, orçamento total de 180 segundos, entradas, pesos e
-fixações. A coleta preliminar abrangeu dez instâncias: quatro de treino à época e seis
-reservadas. Hoje o treino inclui também Alegre 2025/1 e 2025/2; essas duas instâncias
-não integraram a coleta relatada, e as seis reservadas seguem separadas;
-a independência histórica destas últimas depende da auditoria de exposição.
-O lote ALNS já concluído é preliminar, com dez sementes por instância,
-e seus números são apresentados com esse tamanho amostral na
-Tabela~\ref{tab:ufes-180s}. Não há ainda resultados dessa campanha
-de 20 execuções nem comparação final ALNS--BRKGA.
-\clearpage
+mesma máquina, 180 s totais, entradas, pesos e fixações;
+ainda não há resultados dessa avaliação final.
+A coleta ALNS é preliminar, com dez sementes por instância:
+quatro de treino à época e seis reservadas com auditoria pendente,
+sem as duas ALG de 2025.
 
-\subsection{ITC-2007 e referências de qualidade}
-As 21 instâncias UD2 são divididas em comp01--comp07 para treino,
-comp08--comp14 para validação e comp15--comp21 para avaliação final.
-Testes de correção nas 21 conferem as oito parcelas com o validador oficial;
-eles não escolhem parâmetros. A auditoria identifica comp03 e comp15 como
-problemas equivalentes sob renomeação de salas. Por decisão do autor,
-comp15 permanece no conjunto final, com análise adicional sem ela;
-as sete instâncias, juntas, não são inteiramente independentes do treino.
+\subsection{ITC-2007: evidência exploratória e referências}
+Comp01--comp07 são treino; comp08--comp14, validação;
+comp15--comp21, avaliação final prevista. Correção nas 21 não escolhe parâmetros.
+Comp03/comp15 equivalem sob renomeação de salas: mantém-se comp15 por
+decisão do autor, com análise adicional sem ela e independência limitada.
+O piloto teve 84 avaliações de sintonia e 28 de validação, duas sementes;
+sua revisão científica não foi preservada e o Rdata foi reconstruído por
+replay dos custos, exigindo nova coleta para conclusões competitivas.
 
-O piloto realizou 84 avaliações de sintonia e 28 de validação, com duas
-sementes por instância. O perfil resultante é exploratório: sua revisão
-científica não foi preservada e o Rdata foi reconstruído por replay dos
-custos. Esses dados não sustentam uma conclusão competitiva nem são
-apresentados como desempenho final do ALNS-ITC. Uma campanha científica
-precisa gerar os registros diretamente, preservar as repetições e usar
-sementes inéditas nas instâncias reservadas.
+A Tabela~\ref{tab:itc-referencias} conserva limites de \citet{ceschia:23}
+e do OptHub (1/10/2026) \citep{opthub:26}: 17 entradas têm limites coincidentes.
+Soluções externas 283 (comp05), 289 (comp12) e 62 (comp15) foram revalidadas
+com renomeação de salas; 289 também consta em \citet{ceschia:26}.
+Não são resultados deste ALNS, e seus orçamentos são heterogêneos.
 
-A Tabela~\ref{tab:itc-referencias} reúne os limites da Tabela 13 de
-\citet{ceschia:23}, publicada online em 2022, e os limites superiores reportados no OptHub,
-consultado em 1 de outubro de 2026 \citep{opthub:26}. A coincidência dos limites inferior e superior comprova o ótimo em 17 entradas.
-O catálogo atualiza comp05 para 283 e comp12 para 289; este último valor
-também aparece em \citet{ceschia:26}. As soluções externas 283, 289 e 62
-para comp05, comp12 e comp15 foram conferidas no avaliador completo após
-renomeação explícita das salas. Recursos e orçamentos são heterogêneos:
-esses valores referenciam qualidade, sem provar superioridade temporal,
-e não foram produzidos pelo ALNS deste trabalho. As colunas do ALNS acrescentam
-resultados exploratórios, com o número de sementes e a configuração identificados
-na nota. As colunas ``base'' e ``sintonizado'' conservam os valores do piloto
-anterior. A coluna ``melhor'' apresenta a menor FO factível observada nas
-12 execuções de cada instância: quatro orçamentos, de 360, 720, 1440 e 2880
-iterações, combinados com as sementes ALNS 101, 211 e 307. A última coluna
-identifica o orçamento e a semente da grade correspondente, também exportada
-para Excel. Esses mínimos individuais não são médias nem resultados definitivos.
+\emph{Base}: uma execução (semente 7) no treino; médias das sementes 31 e 47
+na validação. \emph{Sintonizado}: essas duas sementes na validação, 360 iterações.
+\emph{Melhor}: mínimo entre 12 execuções por instância, cruzando
+360/720/1440/2880 iterações e sementes ALNS 101/211/307,
+construção 42 e teto 2400 s em Python 3.11.9.
+As 252 execuções são completas e factíveis, com grades conferidas com os Excel.
+Empates priorizam menor orçamento e semente; cada execução recomeça da
+inicial, recalculando o resfriamento e mantendo a razão de declínio.
+São mínimos exploratórios, sem igualdade temporal ou avaliação independente
+das reservadas, incluídas para diagnóstico; não se declara seleção a partir delas.
+Traços indicam ausência; limites 64/62 de comp03/comp15 reproduzem as fontes.
 
 \begin{table}[htbp]
 \centering\small
@@ -947,134 +557,59 @@ comp21 & 74 & 74 & 74 & -- & -- & 178 & 2880/211 \\
 % essas instâncias são equivalentes em UD2.}
 \end{table}
 
-\subsection{Sintonia e resultados descritivos UFES}
-A Tabela~\ref{tab:instancias-ufes} caracteriza as doze instâncias reais atuais.
-O treino UFES utiliza ALG\_20232, ALG\_20241, ALG\_20251, ALG\_20252,
-VIX\_20232 e VIX\_20241. As duas instâncias de Alegre em 2025 têm grades
-completas revalidadas pelo avaliador canônico: 91 e 99 aulas, respectivamente,
-sem violações duras. Essa verificação não constitui comparação de desempenho.
-As campanhas de sintonia e seleção preservadas abaixo usam somente as quatro
-instâncias originais, sem as duas ALG de 2025. O treino ampliado exige novas
-iniciais e calibração antes da sintonia temporal.
+A Tabela~\ref{tab:instancias-ufes} caracteriza as doze entradas UFES atuais.
 \input{../tabelas/instancias_ufes.tex}
 
-\subsection{Resultados preliminares UFES e estrutura da avaliação}
+\subsection{Resultados preliminares UFES}
 \label{sec:ufes-180s}
-A Tabela~\ref{tab:ufes-180s} apresenta as 100 execuções concluídas nas dez
-instâncias UFES da coleta preservada, dez sementes por instância, todas com solução factível
-disponível no prazo. O lote usa a configuração \texttt{r01\_elite004}, selecionada
-no treino por irace temporal e congelada antes desta coleta.
-As execuções ocorreram sequencialmente na máquina de avaliação, com Python 3.11.9,
-\texttt{PYTHONHASHSEED=0} e sementes ALNS 2026113101--2026113110.
-Cada execução dispõe de 180 segundos totais, incluindo preparação e o custo
-de construção creditado. O horizonte térmico de 4.943 iterações permanece
-como parâmetro da configuração; não é limite de iterações nem foi recalibrado
-na máquina de avaliação. A parada é exclusivamente temporal.
+A coleta da Tabela~\ref{tab:ufes-180s} foi sequencial na Brisingr:
+Python 3.11.9, \texttt{PYTHONHASHSEED=0}, configuração
+\texttt{r01\_elite004} e sementes ALNS 2026113101--2026113110.
+Cada execução dispõe de 180 segundos totais, incluindo preparação e construção
+creditada; $H=4943$ não foi recalibrado nessa máquina.
+As iniciais são fixas: nas quatro de treino, selecionadas entre 100 sementes
+\texttt{fo\_gulosa\_cpp} (1035, 1086, 1010 e 1035), com custos remedidos
+sem trocar grades; nas seis restantes, a melhor entre quatro construtivos
+com semente 42, debitando o custo conjunto. Seleção e sintonia são custos prévios.
 
-As iniciais são salvas e mantidas fixas nas dez execuções de cada instância.
-No treino, são as selecionadas entre 100 sementes do construtivo
-\texttt{fo\_gulosa\_cpp}: sementes 1035, 1086, 1010 e 1035, respectivamente,
-para ALG\_20232, ALG\_20241, VIX\_20232 e VIX\_20241. Seus custos foram
-remedidos na máquina de avaliação sem alterar as grades. Nas outras seis instâncias,
-usa-se a melhor inicial factível do portfólio de quatro construtivos com
-semente 42, debitando o custo conjunto dos quatro métodos do orçamento.
-Esses custos correspondem à construção das iniciais utilizadas; a sintonia
-e o estudo prévio de seleção das sementes construtivas são etapas separadas.
+O Manual $f_M$ reconstrói grades de Vitória nos mesmos modelo, entradas,
+pesos e avaliador, conservando horários e docentes compatibilizados com
+blocos de duas horas. Em 2025/1--2026/2, o recorte usa turma regular,
+períodos da paridade, primeira turma de cada disciplina dos dois cursos,
+sem optativas e um currículo por período. Na divergência do Laboratório
+de Física 05.1 (2026/2), prevalece a grade compatível do DI.
+A alocação inteira lexicográfica de salas preserva horários e minimiza
+incompatibilidades, desvios do local publicado e recursos distintos por turma.
+Dos 312 encontros, 210 mantêm local publicado (27 no lado compatível
+de células sala/laboratório), 69 mudam de recurso admissível e 33
+recebem recurso porque o local falta ou está fora do cadastro.
+Estrutura de Dados (2026/1, segunda, 15h--17h) exige laboratório:
+LabGrad3 substitui sala 207 do CT9.
 
-A coluna Manual apresenta $f_M$, a FO das grades da UFES em Vitória reconstruídas
-no modelo, calculada com os mesmos pesos e o mesmo avaliador do ALNS. A reconstrução
-de salas preserva dia, horário e professor da referência compatibilizada com a instância,
-incluindo os blocos de duas horas e os identificadores de docentes adotados no modelo.
-Os locais vêm das matrizes de oferta e alocação de Ciência da Computação e
-Engenharia de Computação, cruzadas por disciplina, turma, dia e horário com os
-encontros de cada instância.
+As FOs factíveis são \ManualFO{VIX_20251}, \ManualFO{VIX_20252},
+\ManualFO{VIX_20261} e \ManualFO{VIX_20262}: compactação responde por
+83,3\%, 90,6\%, 77,2\% e 77,2\%; janelas, por 12,8\%, 7,5\%,
+19,3\% e 19,3\%; estabilidade de sala não supera 20.
+A reconstrução não confirma ocupação histórica nem representa alunos
+fora da turma regular. As referências de treino 2023/2 e 2024/1,
+\ManualFO{VIX_20232} e \ManualFO{VIX_20241}, são descritivas.
+LabGrad1/2/3 têm 44/30/45 lugares; LabGrad4, 45 desde 2024/1.
+Entradas, pesos e assinatura coincidem nas colunas atuais.
 
-Nas quatro instâncias de 2025/1 a 2026/2, a oferta é restrita à turma regular do
-semestre: os períodos da paridade do semestre, a primeira turma de cada disciplina de
-Ciência da Computação e de Engenharia de Computação e nenhuma optativa, com um
-currículo por período. É o mesmo recorte das instâncias de Vitória do ERI-ES. Em 2026/2,
-o relatório do Departamento de Física e a grade do DI divergem no horário do Laboratório
-de Física (turma 05.1); prevalece a grade do DI, única versão compatível com a turma
-regular do 4.º período de Engenharia de Computação.
-
-As matrizes citam salas de outros prédios, alternam sala e laboratório na mesma
-célula e omitem alguns locais. Por isso, completamos a alocação de salas dentro do
-cadastro de cada instância, o mesmo disponível ao ALNS, inclusive para as disciplinas
-de outros departamentos. Um modelo de programação inteira lexicográfico escolhe uma
-sala por encontro, sem alterar horários, e minimiza, nesta ordem: os encontros em
-recurso de tipo ou capacidade incompatível; os encontros fora do local publicado,
-aceitando qualquer lado de uma célula com sala e laboratório; e o número de recursos
-distintos por turma, como na estabilidade de sala da FO. Dos 312 encontros das
-quatro instâncias de 2025/1 a 2026/2, 210 permanecem no local publicado, 27 deles no lado
-compatível de uma célula com sala e laboratório; 69 mudam para outro recurso admissível
-do cadastro, respeitando tipo, capacidade e ocupação; e 33 recebem sala do
-cadastro porque a matriz indica local fora dele ou não o informa. Em 2026/1, por
-exemplo, a matriz indica a sala 207 do CT9 para Estrutura de Dados na segunda-feira,
-das 15h às 17h, enquanto a instância exige laboratório para essa turma; o modelo a
-aloca no LabGrad3.
-
-As quatro grades resultam factíveis, com $f_M$ de \ManualFO{VIX_20251} (2025/1),
-\ManualFO{VIX_20252} (2025/2), \ManualFO{VIX_20261} (2026/1) e
-\ManualFO{VIX_20262} (2026/2). A compactação curricular responde por 83,3\%,
-90,6\%, 77,2\% e 77,2\% desses valores, e as janelas dos professores por 12,8\%,
-7,5\%, 19,3\% e 19,3\%; a estabilidade de sala não passa de 20. Assim, $f_M$
-depende quase só de horários e docentes, e a alocação de salas pouco o altera.
-O currículo por período representa a turma regular; alunos fora dela não são
-modelados, e $f_M$ mede, portanto, a grade da UFES sob os critérios do modelo.
-As escolhas automáticas de sala são simplificações declaradas e não confirmam a
-ocupação histórica. A validação completa verifica cobertura de aulas e todas as
-restrições duras antes da publicação de $f_M$.
-
-Em 2023/2 e 2024/1, instâncias de treino usadas na sintonia, a grade foi reconstruída
-das planilhas de horários e locais do DI, com a correspondência entre cursos da
-instância e turmas da oferta registrada no repositório. O cadastro vigente considera
-LabGrad1 com 44 lugares, LabGrad2 com 30 e LabGrad3 com 45; LabGrad4, com 45 lugares,
-está disponível a partir de 2024/1. As duas grades são factíveis, com
-$f_M=\ManualFO{VIX_20232}$ (2023/2) e $f_M=\ManualFO{VIX_20241}$
-(2024/1). Por serem instâncias de treino, esses valores são apenas descritivos.
-As colunas Manual, Construtivo e ALNS das seis instâncias de Vitória usam
-agora os mesmos arquivos de entrada, pesos e assinatura do modelo, conferidos
-pelos respectivos manifestos. O Manual é uma referência fixa por instância,
-e não uma observação independente a cada semente. Os resultados das versões
-anteriores permanecem no acervo como registro, sem comparação numérica neste lote.
-
-O grupo Construtivo apresenta $f_C$, a FO da única solução inicial utilizada.
-Para o ALNS, cada observação é a melhor FO factível disponível até 180 segundos
-totais; $f_{best}$ é o menor desses valores entre as dez sementes,
-$f_{avg}$ a média aritmética e DP o desvio-padrão amostral.
-A redução percentual em relação ao Manual é $gap_M=100\,(f_M-f_{best})/f_M$.
-Valores positivos indicam melhoria; sem Manual disponível ou com $f_M=0$,
-o gap não é calculado.
-A Tabela~\ref{tab:brkga-180s} apresenta os resultados disponíveis do BRKGA,
-com a configuração 3 e orçamento total por execução indicado na coluna $B$:
-180 segundos nas quatro instâncias de treino e 40 segundos nas demais seis.
-A coluna Manual usa a mesma referência da Tabela~\ref{tab:ufes-180s}.
-O BRKGA gera sua própria população inicial, sem solução construtiva prévia.
-As estatísticas do BRKGA e sua redução relativa a $f_M$ são calculadas
-com as melhores grades factíveis disponíveis no prazo, revalidadas pelo
-avaliador completo. DP é o desvio-padrão amostral. Os traços indicam ausência
-de solução factível no prazo, como ocorreu em Alegre-ES (2026/2), sem provar
-inviabilidade da instância. Os resultados de 40 segundos não constituem
-comparação sob orçamento comum com o ALNS da Tabela~\ref{tab:ufes-180s}.
-A Tabela~\ref{tab:eri-es-referencia} mantém os valores publicados no ERI-ES
-como registro bibliográfico, sem confronto numérico com a campanha atual.
-
-% Fonte das iniciais e do protocolo: plano congelado da campanha
-% outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr_5h/manifesto.json.
-% Recorte rastreável: tabelas/ufes_10_sementes_180s.json, revisão de execução 43ce866.
-% 100 registros completos e factíveis; FO no prazo, DP amostral e gap da melhor FO.
-% O JSON preserva sementes, parâmetros, ambiente, hashes e identificadores canônicos.
-% O recorte de 1.480 iterações permanece preservado, sem alimentar esta tabela.
-% Manual: outputs/ufes/referencia_ufes/resultados/fo_ufes.csv, recalculado em 14/11/2026;
-% VIX de 2025/1 a 2026/2 na versão turma regular, cadastro vigente e hashes no manifesto:
-% sala por encontro com origem e célula da matriz em salas/, penalidades e hashes no manifesto.
-% Versões anteriores em historico/v20261109 e historico/v20261111_lab2_20.
-% Entradas, pesos e assinatura do modelo coincidem entre o Manual e o lote atual.
+$f_C$ é uma inicial por instância; ALNS reporta a melhor factível até 180 s.
+$f_{best}$, $f_{avg}$ e DP são mínimo, média e desvio-padrão amostral;
+$gap_M=100(f_M-f_{best})/f_M$, omitido sem Manual ou com $f_M=0$.
+Manual não é uma observação independente por semente.
+O BRKGA (Tabela~\ref{tab:brkga-180s}) tem duas sementes, configuração 3,
+180 s nas quatro de treino e 40 s nas seis restantes.
+ALG\_20262 não produziu factível, sem provar inviabilidade.
+Os 40 s não permitem confronto sob orçamento comum com ALNS.
+% Procedência: tabelas/ufes_10_sementes_180s.json, revisão 43ce866;
+% tabelas/brkga_ufes_180s.json e tabelas/brkga_ufes_40s.json.
 \input{../tabelas/resultados_ufes_temporais.tex}
 
-% Fonte: docs/referencias/ERI-ES-2024-ARTIGO.pdf, p. 9, Tabela 1.
-% Valores conferidos com a transcrição confirmada pelo autor.
-% Preservar os resultados publicados, sem substituir pelos da campanha atual.
+A Tabela~\ref{tab:eri-es-referencia} é registro bibliográfico do ERI-ES,
+sem comparação numérica com entradas, modelo e protocolo atuais.
 \begin{table}[htbp]
 \centering\small
 \setlength{\tabcolsep}{4pt}
@@ -1107,147 +642,63 @@ Vitória-ES (2024/1) & 1680 & 1185 & 1348 & 170 & 189 & 85,65 & 89,88 \\
 % \end{minipage}
 \end{table}
 
-\subsection{Orçamento temporal, ablação e limitações}
-A Tabela~\ref{tab:orcamentos-eri-ufes} registra provisoriamente os orçamentos
-e critérios de parada do antecedente ERI-ES e do lote temporal UFES deste
-trabalho. O mesmo limite nominal não torna implementações e máquinas
-diretamente comparáveis.
+\subsection{Orçamento, ablação e validade das conclusões}
+\citet{lima:24} relatam cinco execuções de 180 s em cada uma de cinco
+instâncias, incluindo a Toy (seções 3.3 e 4, p.~8). Não esclarecem a inclusão
+de construção e preparação nem relatam parada por iterações ou estagnação;
+a ausência dessa informação não prova ausência no código. Aqui, os 180 s
+incluem preparação e construção creditada; a parada temporal não usa limite
+de iterações, estagnação ou chegada ao piso térmico. Interrupção manual
+caracteriza execução incompleta. As 20 sementes planejadas são decisão deste
+projeto. O limite nominal comum não equaliza máquinas nem contabilidade.
+Os controles históricos de 740 e 1480 iterações conservam protocolos e
+manifestos próprios, sem serem reinterpretados como avaliações temporais.
 
-\begin{table}[htbp]
-\centering\small
-\caption{Registro provisório dos orçamentos e critérios de parada do ALNS:
-ERI-ES 2024 e protocolo temporal UFES deste trabalho.}
-\label{tab:orcamentos-eri-ufes}
-\setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}
-                  >{\raggedright\arraybackslash}p{0.32\textwidth}
-                  >{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
-\hline
-Aspecto & ERI-ES 2024 \citep{lima:24} & Este trabalho: lote temporal UFES \\
-\hline
-Tempo por execução
-& Máximo de 180~s de execução do ALNS.
-& 180~s totais por execução. \\
-Contabilidade do tempo
-& Inclusão da construção e preparação não esclarecida.
-& Inclui a preparação e o custo de construção creditado à instância. \\
-Execuções por instância
-& Cinco execuções em cada uma das cinco instâncias, incluindo a Toy.
-& 20 sementes planejadas por instância real; a amostra concluída vem dos registros. \\
-Limite de iterações
-& Não informado.
-& Não há. O horizonte térmico da configuração regula o resfriamento. \\
-Parada por ausência de melhoria
-& Não relatada.
-& Desativada no modo temporal. \\
-Critério normal de encerramento
-& Tempo máximo de execução.
-& Orçamento total; atingir a temperatura mínima não encerra a execução. \\
-Encerramento antes de 180~s
-& Não é descrito outro critério automático.
-& Não há critério automático por iterações ou estagnação. Interrupção manual
-é registrada como execução incompleta. \\
-\hline
-\end{tabular}
-\par\smallskip
-\begin{minipage}{\textwidth}
-\footnotesize
-\textit{Fontes e alcance:} ERI-ES, seções 3.3 e 4, p.~8; protocolo do lote
-temporal UFES. ``Não informado'' não comprova a inexistência de um mecanismo
-na implementação original. As 20 sementes são uma decisão deste projeto.
-Os controles históricos deste trabalho usam outros orçamentos: 740 iterações
-na seleção preservada e 1.480 iterações na reavaliação histórica. As grades e os
-recortes dessas execuções têm seus próprios manifestos.
-\end{minipage}
-\end{table}
+O tempo contabilizado médio foi 180,74 s; máximo, 181,21 s, com encerramento.
+As estatísticas usam só incumbentes até 180 s; nenhuma FO de encerramento
+difere da FO no prazo. As 100 grades foram revalidadas.
+Sintonia e coleta ocorreram em máquinas distintas, sem reunir tempos.
+A avaliação principal exige calibração e sintonia na VIXNBK235659 dedicada;
+medições Brisingr, inclusive $B\in[80;140]$, não se transferem automaticamente.
+ITC exige perfis próprios de 180 s.
 
-O lote da Tabela~\ref{tab:ufes-180s} aplica a configuração temporal congelada,
-sem nova seleção entre parâmetros ou orçamentos. O tempo contabilizado médio
-foi 180,74 segundos e o máximo 181,21 segundos, incluindo o encerramento.
-As estatísticas da tabela usam somente incumbentes disponíveis até o limite
-de 180 segundos; neste lote, nenhuma FO de encerramento difere da FO no prazo.
-A factibilidade, a cobertura de aulas e os componentes foram conferidos
-pelo avaliador completo nas 100 soluções salvas.
-
-A configuração é a da Tabela~\ref{tab:calibracao}, com horizonte
-térmico fixo $H=4943$. Sintonia e coleta preliminar ocorreram em
-equipamentos distintos; seus tempos não são reunidos. Os metadados
-de hardware, software e revisão de cada lote permanecem nos registros.
-A comparação entre métodos exigirá coleta na mesma máquina e protocolo;
-os resultados do racing BRKGA não serão confrontados diretamente com
-esta tabela ALNS.
-
-A avaliação principal exige sintonia do ALNS pelo orçamento temporal do
-teste, na VIXNBK235659, em janelas sem outras cargas intensivas.
-Pilotos no treino medirão vazão, custo e convergência para definir $B$ e
-o horizonte térmico; o intervalo $[80;140]$ não é transferido automaticamente.
-No ITC, os novos perfis também adotam teto de 180 segundos; o paralelismo
-e o horizonte térmico dependem dessas medições,
-sem herdar três rodadas de 10.000 avaliações da UFES.
-Verificações em brisingr não calibram a máquina de campanha.
-
-As curvas da Figura~\ref{fig:fo-tempo-ufes-atual} descrevem a coleta preliminar.
-Entre 120 e 180 segundos, a FO média caiu de 1339 para 1325 em
-ALG\_20232, de 132,5 para 125 em ALG\_20241, de 772,5 para 759,5
-em ALG\_20261 e de 1559 para 1547 em ALG\_20262.
-Em VIX\_20232, todas as sementes já haviam atingido FO 135 até 60 segundos.
-Essas observações não alteram o orçamento congelado e não demonstram
-saturação geral da busca.
-
+Entre 120 e 180 s (Figura~\ref{fig:fo-tempo-ufes-atual}), as médias caíram
+de 1339 para 1325 (ALG\_20232), de 132,5 para 125 (ALG\_20241),
+de 772,5 para 759,5 (ALG\_20261) e de 1559 para 1547 (ALG\_20262).
+VIX\_20232 atingiu FO 135 em todas as sementes até 60 s.
+Isso não prova saturação geral nem altera o orçamento.
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=\linewidth]{figuras/resultados/fo_tempo_ufes_temporal.pdf}
-\caption{Evolução da melhor FO factível nas dez instâncias UFES da coleta preliminar,
-com dez sementes por instância. Linhas: médias; faixas: mínimo e máximo,
-não intervalos de confiança. O eixo temporal inclui preparação e construção
-creditada; cada melhora passa a valer somente após estar disponível.}
+\includegraphics[width=0.90\linewidth]{figuras/resultados/fo_tempo_ufes_temporal.pdf}
+\caption{Melhor FO factível por tempo nas dez instâncias, dez sementes.
+Linhas: médias; faixas: mínimo/máximo, sem intervalo de confiança.
+O tempo inclui preparação e construção creditada; melhorias valem
+somente após sua disponibilização.}
 \label{fig:fo-tempo-ufes-atual}
 \end{figure}
 
-O lote é descritivo: quatro instâncias participaram da sintonia e as seis
-restantes têm exposições anteriores cuja influência sobre decisões ainda
-precisa ser auditada. Não se declara avaliação final independente nem
-se escolhem parâmetros a partir deste lote. O ITC exige sintonia e
-avaliação próprias, sem transferir parâmetros ou esforços de sintonia da UFES.
+A auditoria nas duas máquinas ainda deve verificar a influência das
+exposições às seis reservadas. As quatro instâncias sintonizadas,
+a inicial fixa e os esforços desiguais de sintonia limitam a inferência;
+não se declara avaliação final independente.
 
-A ablação UFES planejada compara seleção reativa e uniforme, alterando somente o
-mecanismo adaptativo e preservando a exploração inicial, a configuração e
-os demais fatores. Usa as mesmas instâncias, sementes, máquina e tempo
-total, incluindo preparação e construção creditada, com ordem alternada.
-As curvas representam a melhor factível disponível em cada instante,
-sem antecipar melhorias posteriores ao limite. Tempo efetivo e motivo de
-parada acompanham a FO final; ultrapassar o prazo nominal é declarado.
-
-A análise reporta factibilidade, componentes, média, mediana, desvio,
-melhor e pior valor por instância. Para inferência, agrega sementes por
-instância e utiliza Wilcoxon pareado entre duas variantes, ou Friedman
-com pós-teste para várias, corrigindo comparações múltiplas.
+A ablação altera só seleção reativa para uniforme, mantendo exploração
+inicial, parâmetros, portfólio, iniciais, instâncias, sementes, máquina,
+tempo total e ordem alternada. A comparação com BRKGA exige desenho próprio
+sob orçamento comum. Serão reportados factibilidade, componentes, média,
+mediana, desvio, melhor/pior, tempo e motivo de parada.
+A inferência agrega sementes por instância: Wilcoxon pareado para dois
+métodos ou Friedman e pós-teste com correção múltipla para vários.
 Com quatro diferenças não nulas, o menor p bilateral exato de Wilcoxon
-é 0,125; repetições por semente não ampliam o número de instâncias.
-A seleção no treino, a inicial fixa, a equivalência comp03/comp15 e a
-heterogeneidade das referências limitam as conclusões. A vantagem da
-seleção reativa ainda depende da ablação confirmatória.
+é 0,125; mais sementes não aumentam o número de instâncias.
+A equivalência comp03/comp15 limita adicionalmente o ITC.
 
 \section{Conclusão}
-O trabalho apresenta um ALNS com seleção reativa para ITC-2007 CB-CTT/UD2
-e UFES. O método conserva remoção, reinserção e aceitação por SA, adaptando
-avaliação, domínios e portfólios às diferenças entre as formulações.
-A UFES acrescenta professores elegíveis, turnos, fixações, tipos de ambiente
-e penalidades institucionais; o ITC mantém suas regras e pesos oficiais.
-
-A sintonia temporal UFES e a seleção no treino sustentam a aplicação
-da configuração congelada \texttt{r01\_elite004} nas dez instâncias do lote preservado.
-As 100 execuções, com dez sementes por instância e 180 segundos totais,
-produziram soluções factíveis e estatísticas descritivas de qualidade.
-O piloto ITC é exploratório e as referências publicadas não são resultados
-do ALNS desenvolvido. O BRKGA da Tabela~\ref{tab:brkga-180s} usou dois genes por aula e a configuração 3
-da sintonia de seis horas. Os novos experimentos UFES adotam uma chave compartilhada por aula. O protocolo prevê 20 execuções por instância e
-método, mantendo os dados atuais identificados como preliminares.
-Permanecem necessárias a comparação em condições comuns, a auditoria
-de independência da avaliação reservada e a ablação. A contribuição metodológica está na adaptação da seleção por
-qualidade média e na preservação da melhor grade factível, sem reivindicar
-superioridade ou generalização ainda não demonstradas.
+O ALNS especificado conserva modelos separados e melhor grade factível.
+As 100 execuções UFES, as duas sementes BRKGA e o piloto ITC são
+evidências descritivas. A contribuição da seleção reativa requer ablação;
+a comparação completa exige orçamento comum e auditoria da independência.
+Essas etapas, com configuração congelada, devem fechar a avaliação.
 
 \bibliographystyle{sbpo}
 \bibliography{tabela_horario}

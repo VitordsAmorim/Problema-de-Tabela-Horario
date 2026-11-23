@@ -4,7 +4,8 @@
 O objetivo deste estudo é escolher o método de construção das iniciais
 do ALNS e, em seguida, selecionar uma grade factível por instância da
 amostra histórica de treino. O protocolo ampliado inclui também as duas instâncias
-de Alegre de 2025, que não participaram destas 1600 construções. Essas são duas decisões distintas: a primeira compara o
+de Alegre de 2025, que não participaram destas 1600 construções. Essas são duas
+decisões distintas: a primeira compara o
 comportamento dos métodos entre sementes; a segunda conserva a melhor
 solução observada do método escolhido. Não se avalia aqui o desempenho
 do ALNS após a busca nem a generalização para as seis instâncias reservadas.
@@ -164,7 +165,8 @@ produzirá o melhor resultado após um mesmo orçamento de ALNS. Essa
 
 \subsection{Seleção e preservação das quatro iniciais}
 
-Para a sintonia ALNS nas quatro instâncias, adotou-se o construtivo orientado pela FO,
+Para a sintonia temporal ALNS nas quatro instâncias originais,
+adotou-se o construtivo orientado pela FO,
 \texttt{fo\_gulosa\_cpp}. Em cada instância, selecionou-se sua menor FO
 factível entre as 100 sementes; o empate foi resolvido pela menor semente,
 sem usar o tempo como desempate. O identificador é o nome registrado no
@@ -196,12 +198,20 @@ própria. Mudança de grade interrompe a preparação, em vez de substituir
 silenciosamente a referência.
 
 O custo creditado por execução é o dessa construção mais a avaliação final
-na máquina de campanha. O esforço de comparar 100 sementes é custo de
+na máquina de campanha, medido novamente sem aceitar outra grade. O esforço
+de comparar 100 sementes é custo de
 desenvolvimento, que deve ser registrado separadamente, e não é cobrado
 novamente em cada avaliação ALNS. Como a inicial é a melhor observada em
 uma amostra, ela não representa a construção típica de uma única tentativa.
 As conclusões sobre o ALNS ficam condicionadas a essas grades: variar sua
 semente mede a busca a partir delas, não a variabilidade de inicialização.
+Esse procedimento difere da seleção histórica de 740 iterações, que usa
+iniciais de construção 42. Também difere da preparação das seis outras
+instâncias do lote temporal preliminar: nelas, os quatro construtivos foram
+executados com semente 42 e seu custo conjunto foi creditado, conforme
+a Seção~\ref{sec:resultados-temporais-ufes}. A ampliação do treino com as duas
+ALG de 2025 exige preparação explícita própria; as quatro iniciais desta
+tabela não constituem um conjunto completo para o treino corrente.
 
 O manifesto preserva a revisão Git, o ambiente e os hashes de entradas
 e pesos. O executor, a análise e a promoção das iniciais são identificados

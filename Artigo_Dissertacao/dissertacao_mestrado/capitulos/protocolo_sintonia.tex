@@ -219,7 +219,7 @@ sementes por configuração, totalizando 240 avaliações. As iniciais de constr
 42 permanecem fixas. O piloto serve para diagnosticar os domínios e o custo;
 execuções truncadas não representam o orçamento completo.
 
-O cenário vigente emprega irace 4.4.3 e três rodadas de até 10.000 avaliações, Friedman,
+O cenário histórico empregou irace 4.4.3 e três rodadas de até 10.000 avaliações, Friedman,
 $\mu_{\mathrm{irace}}=12$, \texttt{blockSize=4} e \texttt{firstTest=3}.
 O primeiro teste ocorre após 12 avaliações por configuração; a reordenação
 das elites impede presumir balanceamento em toda eliminação.
@@ -243,8 +243,9 @@ Repetições com novas sementes medem variabilidade por instância; não ampliam
 o número de instâncias independentes. O plano fixa previamente as repetições
 e compara métodos com igual tempo e contabilização da preparação.
 
-A referência do irace usa $\rho=0{,}0476$; o padrão da CLI usa
-$\beta=0{,}97$ e $T_{\min}=0{,}05$. São configurações distintas.
+A referência histórica do irace usa $\rho=0{,}0476$; o controle legado da CLI
+usa $\beta=0{,}97$ e $T_{\min}=0{,}05$. São configurações distintas do
+protocolo temporal com temperaturas absolutas.
 Manter $\rho$ entre horizontes não preserva a trajetória nem o desempenho.
 
 \subsection{Reavaliação das elites UFES: a regra exata de escolha}
@@ -494,6 +495,68 @@ foi reconstruído por reprodução dos custos e o espaço de diagnóstico é
 substituível. Assim, seu perfil é exploratório, sem equivalência à seleção
 preservada UFES e sem avaliação final nas instâncias reservadas.
 
+\section{Configurações temporais UFES efetivamente utilizadas}
+\label{sec:sintonia-temporal-realizada}
+
+A sintonia temporal ALNS preservada na VIXNBK235659 usou o espaço conjunto
+\texttt{alns\_ufes\_11}, com onze parâmetros e temperaturas absolutas.
+Foram realizadas 353 avaliações de racing, sob teto de 360 chamadas. As cinco
+elites finais e a referência foram reavaliadas nas quatro instâncias de treino
+originais, com três sementes por instância: $6\times4\times3=72$ execuções.
+O critério de postos por instância e semente selecionou
+\texttt{r01\_elite004}, com posto médio 2,5833. Essa escolha no treino é
+descritiva e não é um teste confirmatório de superioridade. O treino ampliado
+de seis instâncias não foi avaliado nessa seleção.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Parâmetros da configuração temporal ALNS UFES aplicada nos lotes preliminares.}
+\label{tab:parametros-temporais-alns}
+\begin{tabularx}{\textwidth}{Xr}
+\hline
+Parâmetro & Valor \\ \hline
+\path{fracao_destroy} & 0,201338 \\
+\path{worst_sample_size} & 13 \\
+\path{destroy_kappa} & 8,781055 \\
+\path{repair_k_regret} & 3 \\
+\path{repair_noise_insercao} & 0,039306 \\
+\path{repair_noise_prioridade} & 5 \\
+\path{selecao_reativa_b} & 128 \\
+\path{selecao_reativa_delta} & 2,194334 \\
+\path{temperatura_inicial} & 143,991013 \\
+\path{temperatura_minima} & 0,479538 \\
+\path{penalidade_nao_alocada} & 5782,647534 \\ \hline
+\end{tabularx}
+\fonte{Configuração \texttt{r01\_elite004}, congelada em
+\path{config/ufes/alns_pos_irace.json}.}
+\end{table}
+
+O horizonte térmico preservado é $H=4943$ iterações, com taxa geométrica
+$\beta=(T_{\min}/T_0)^{1/H}$. Esse horizonte regula a temperatura; o critério
+de parada é 180 segundos totais. A aplicação posterior na Brisingr conserva
+essa configuração, sem transformar a medição da VIX em calibração da outra
+máquina. O lote descritivo está na Seção~\ref{sec:resultados-temporais-ufes}.
+As iniciais das quatro instâncias originais são as da
+Tabela~\ref{tab:iniciais-temporais}, distintas das iniciais 42 do estudo a 740.
+
+O BRKGA da coleta preliminar usa a integração brkgaAPI, dois genes por aula
+e \texttt{cfg3}: população 20, fração elite 0,3061, fração mutante 0,105,
+probabilidade de herança elite 0,6875 e RCL de tamanho 2. Essa configuração
+é a primeira elite de uma corrida de 72 avaliações, sob teto solicitado de
+80, no perfil de seis horas. A população foi limitada à faixa calibrada
+20--23. Diferentemente do ALNS, essa escolha não teve reavaliação independente
+das elites: os resultados do racing não comprovam sua superioridade.
+
+Os esforços de configuração dos dois métodos são distintos. O perfil ALNS
+de 24 horas e o BRKGA de seis horas não representam um experimento que isola
+o efeito do método; os nomes dos perfis tampouco substituem o custo realizado.
+A comparação final exige configurações e regra de seleção congeladas,
+orçamento de execução comum, mesma máquina e divulgação do esforço de sintonia.
+Os valores e hashes das fontes temporais ficam em
+\path{Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json};
+o manifesto e o resumo da seleção ALNS são preservados em
+\path{outputs/acervo/ufes/derivados/alns_vix_24h/selecionados/}.
+
 \subsection{Síntese dos critérios e alcance da escolha}
 \begin{table}[htbp]
 \centering\small
@@ -506,7 +569,10 @@ Uma execução ALNS & Mínimo da FO entre grades factíveis visitadas & Devolver
 Adaptação reativa & Média do custo penalizado por operador e segmento & Atualizar probabilidades. \\
 Operador não observado & Média das médias dos observados & Imputar custo no segmento. \\
 Corridas irace & Custos por caso e testes de eliminação & Produzir candidatas promissoras. \\
-Seleção UFES & Média entre instâncias das médias de postos entre sementes & Escolher \texttt{r03\_c374}. \\
+Seleção histórica UFES & Média entre instâncias das médias de postos entre sementes &
+Escolher \texttt{r03\_c374} a 740 iterações. \\
+Seleção temporal UFES & Postos da FO factível disponível no prazo, balanceados por instância
+e semente & Escolher \texttt{r01\_elite004} para 180 s. \\
 Validação do piloto ITC & Média de razões elite/base por par & Preferir elite se menor que um. \\
 FO média nas tabelas & Média aritmética de repetições & Descrever qualidade e dispersão. \\ \hline
 \end{tabularx}
@@ -516,8 +582,8 @@ FO média nas tabelas & Média aritmética de repetições & Descrever qualidade
 A seleção UFES é um resultado de desenvolvimento a 740 iterações. O piloto
 ITC é uma referência exploratória a 360 iterações. Nenhum deles define
 automaticamente a configuração da comparação principal por tempo.
-O BRKGA também precisa de sintonia própria: os valores padrão de população,
-elite, mutantes, herança e RCL não são apresentados como vencedores de irace.
-O protocolo temporal prevê calibração e corridas separadas por problema e
-método, reavaliação balanceada das elites e congelamento antes da avaliação
-final. Resultados ainda não produzidos não são antecipados como conclusões.
+Os lotes temporais UFES usam as configurações efetivamente descritas nesta
+seção. Parâmetros padrão de outros perfis não são apresentados como vencedores
+de irace. O protocolo final prevê calibração e corridas separadas por problema
+e método, reavaliação balanceada das elites e congelamento antes da avaliação.
+A comparação temporal independente e a ablação permanecem pendentes.

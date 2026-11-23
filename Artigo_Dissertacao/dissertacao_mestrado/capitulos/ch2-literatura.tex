@@ -1,72 +1,327 @@
 \chapter{Revisão da Literatura}
 \label{sec-literatura}
-\section{Tabela-horário e busca em vizinhança ampla}
-O problema de tabela-horário universitária combina a alocação de aulas em
-períodos com a atribuição de recursos e a compatibilidade entre participantes.
-As formulações baseadas em currículos organizam conflitos entre disciplinas por
-vínculos curriculares. Neste trabalho, as regras institucionais são descritas
-explicitamente; não se assume equivalência integral com os problemas de uma
-competição de referência.
 
-Entre os trabalhos locais, \citeonline{rocha:13} estudou GRASP para
-tabela-horário de universidades, incluindo construção, busca local e
-\textit{path relinking}. \citeonline{kampke:20} investigou estratégias de
-obtenção de limitantes inferiores. Esses trabalhos ajudam a distinguir o papel
-de uma heurística, que produz soluções, do papel de um limite inferior, que
-permite avaliar a distância a um ótimo ainda desconhecido. A definição precisa
-do benchmark deve anteceder comparações de qualidade entre esses resultados.
+Este capítulo organiza a literatura em torno das decisões que sustentam a
+pesquisa: definição do problema, construção de uma grade, exploração de
+vizinhanças, adaptação dos operadores e avaliação experimental. A revisão é
+narrativa e orientada a essas questões; não constitui uma revisão sistemática
+com busca exaustiva de toda a produção da área. São articuladas as referências
+de formulação e de métodos, os antecedentes da UFES e as implicações de seus
+desenhos experimentais para este estudo.
 
-O ALNS utiliza diferentes procedimentos de destruição e reparo
-\cite{ropke:06,pisinger:10}. A destruição libera parte das decisões correntes;
-o reparo busca uma nova combinação para as aulas afetadas. A aceitação de uma
-candidata e a atualização do mecanismo de seleção são decisões distintas.
-\citeonline{kiefer:17} estudam ALNS para tabela-horário baseada em currículos.
-Sua aplicação fundamenta o uso dessa estrutura no domínio, sem implicar que a
-implementação local reproduza todos os operadores ou parâmetros daquela proposta.
+\section{Formulações, dados e comparabilidade}
+\label{sec:literatura-formulacoes}
 
-\section{Adaptação reativa}
-\citeonline{prais:00} apresentam o GRASP reativo. A qualidade média observada
-serve para ajustar probabilidades de escolha. A implementação desta dissertação
-transporta esse princípio para dois conjuntos de operadores: destruição e
-reparo. O histórico por segmento é reiniciado após a atualização, enquanto
-estatísticas acumuladas são mantidas exclusivamente para análise.
+\citeonline{schaerf:99} situa a tabela-horário educacional entre problemas
+relacionados, mas com participantes, eventos e restrições diferentes. No
+ensino universitário, compatibilizar aulas envolve decisões sobre períodos,
+recursos e conflitos entre participantes. A semelhança dessa descrição não
+torna intercambiáveis duas formulações: alterar uma restrição dura muda o
+conjunto de grades admissíveis, enquanto alterar uma penalidade pode modificar
+a ordem de preferência entre grades.
 
-O sinal reativo não é a mesma grandeza que uma recompensa discreta por evento.
-A execução corrente não combina simultaneamente seleção reativa e atualização
-de pesos por recompensas de aceitação. Essa distinção é necessária para
-interpretar o papel dos parâmetros presentes no código, inclusive os que
-permanecem inativos por dependerem de mecanismos desligados.
+\citeonline{bonutti:12} propõem formulações e infraestrutura de comparação
+para o problema baseado em currículos, incluindo entradas, validadores e
+soluções de referência. \citeonline{bettinelli:15} revisam modelos,
+limitantes e métodos exatos e heurísticos para CB-CTT. Em conjunto, esses
+trabalhos mostram a utilidade de um benchmark precisamente definido:
+resultados acumulados podem servir de referência quando dados, restrições
+e objetivo permanecem identificáveis. O benchmark oferece uma base comum
+de comparação, sem assegurar que todas as regras de uma instituição estejam
+representadas nele.
 
-\section{Algoritmos genéticos de chaves aleatórias}
-O BRKGA utiliza vetores de números reais para representar indiretamente
-soluções de otimização combinatória. O decodificador interpreta as chaves
-segundo o problema e determina a qualidade de cada indivíduo.
-\citeonline{goncalves:11} apresentam a estrutura enviesada: um pai pertence
-à elite e seus genes têm maior probabilidade de transmissão no cruzamento.
-A conservação de elites e a geração de mutantes completam a evolução.
+A revisão de \citeonline{ceschia:23} compara formulações educacionais,
+conjuntos de dados e resultados, considerando limites, tempos e condições
+de execução. Seu enfoque em validação e reprodutibilidade ajuda a separar
+três perguntas nesta dissertação: uma grade respeita o modelo? O método
+produz boa qualidade nesse modelo? O modelo representa adequadamente as
+necessidades institucionais? A primeira depende do avaliador; as outras
+exigem, respectivamente, comparação experimental e validação das premissas
+com os responsáveis acadêmicos.
 
-Essa separação entre motor e decodificador é apropriada ao presente estudo:
-o mesmo mecanismo genético pode operar sobre dois problemas, enquanto cada
-decodificador conserva suas regras. Os dois genes por aula, os critérios de
-prioridade e a lista restrita de inserções são escolhas desta implementação,
-descritas no Capítulo~\ref{sec-proposta}; não são uma codificação universal
-exigida pelo BRKGA.
+Essa distinção fundamenta a separação entre UFES e ITC-2007 CB-CTT/UD2 no
+Capítulo~\ref{sec-modelos}. Na UFES, capacidade é dura, o professor é escolhido
+por aula e há turnos, tipos de recurso e fixações. No ITC, capacidade é suave,
+o professor é dado pela disciplina e as quatro penalidades têm pesos oficiais.
+Assim, transferir um algoritmo significa adaptar sua operação ao domínio;
+não significa transferir a FO nem comparar numericamente os custos dos dois
+problemas. A validação ITC fornece uma referência externa de correção, sem
+substituir a avaliação aplicada na UFES.
 
-\section{Configuração automática e validade experimental}
-O irace implementa corridas iteradas para configuração automática
-\cite{lopez-ibanez:16}. Configurações são comparadas sobre instâncias de treino,
-e as avaliações orientam a seleção de candidatas. A classificação obtida não
-é uma garantia de generalização para novas instâncias ou outro orçamento.
+\section{Construção e antecedentes do problema UFES}
+\label{sec:literatura-ufes}
 
-A interface UFES a 740 iterações declara dez parâmetros sintonizáveis, separando-os dos
-parâmetros fixos, derivados e do orçamento externo. A razão final de temperatura
-permite derivar uma taxa geométrica para um horizonte escolhido. Essa
-parametrização conserva a razão de temperaturas, mas não conserva o número de
-atualizações reativas nem o comportamento do processo estocástico.
+Uma heurística construtiva determina a região a partir da qual uma busca
+começa e pode consumir parte relevante do orçamento disponível. A qualidade
+da inicial e a probabilidade de concluir uma grade são critérios distintos.
+Uma construção que prioriza a FO pode aceitar decisões atraentes no início
+e deixar poucas alternativas para aulas posteriores. Critérios de domínio
+restrito, por sua vez, procuram preservar a possibilidade de completar a
+grade, sem assegurar uma boa distribuição das penalidades suaves.
 
-A comparação experimental exige identificar dados, solução inicial, pesos,
-versão do código, dependências, sementes e orçamento efetivamente consumido.
-Repetições em sementes distintas medem variabilidade do método na mesma
-instância; não aumentam o número de instâncias independentes. Por isso, os
-resultados desta dissertação são apresentados por instância, sem teste agregado
-que trate sementes como novos problemas institucionais.
+No contexto local, \citeonline{rocha:13} estuda GRASP com construção,
+busca local e \textit{path relinking} para tabela-horário universitária.
+Essa referência relaciona a qualidade de uma solução inicial à exploração
+posterior e situa a pesquisa em uma linha de investigação já existente na
+UFES. A presente implementação não executa GRASP: os construtivos geram
+iniciais persistidas, e o ALNS realiza a etapa de melhoria.
+
+O antecedente mais próximo é \citeonline{lima:24}, que aplica ALNS aos cursos
+de Computação da UFES. O trabalho utiliza dois destrutivos e dois reparos,
+com remoção de 15\% das aulas, e relata cinco execuções de 180 segundos por
+instância em quatro casos reais e uma Toy. Ele estabelece a pertinência da
+estrutura de destruição e reparo para essa aplicação. Os números publicados
+pertencem, contudo, à formulação, aos dados e à implementação daquele estudo;
+seu uso como antecedente não autoriza uma comparação direta de desempenho
+com entradas ou avaliações modificadas.
+
+A extensão investigada aqui envolve seleção reativa baseada no custo das
+candidatas, um portfólio próprio de operadores, sintonia automática e
+validação explícita das grades. A comparação de quatro construtivos constitui
+um estudo separado da busca. Selecionar offline a melhor grade entre várias
+tentativas melhora a condição inicial oferecida ao ALNS, mas condiciona suas
+conclusões a essa grade. Por isso, os experimentos distinguem o custo de
+desenvolver e selecionar iniciais do custo creditado à construção escolhida
+em cada execução temporal.
+
+\section{Busca local, grande vizinhança e reparo}
+\label{sec:literatura-vizinhancas}
+
+Uma vizinhança define as transformações disponíveis a partir de uma grade.
+Movimentos simples, como deslocar ou trocar aulas, permitem avaliar muitas
+alternativas; remover e reinserir um conjunto de aulas permite alterar
+decisões interdependentes em uma única candidata. A amplitude do movimento
+não garante, por si, melhor exploração: a capacidade e o custo do reparo
+determinam quais combinações podem ser efetivamente reconstruídas.
+
+\citeonline{muller:09} apresenta um método híbrido para ITC-2007,
+combinando procedimentos de busca. Esse antecedente evidencia que uma
+referência forte em tabela-horário pode resultar da organização de mecanismos
+complementares. A expressão ALNS, portanto, identifica uma estrutura de
+busca, e não uma garantia de vantagem sobre métodos de outra família.
+
+\citeonline{ropke:06} introduzem um ALNS com múltiplas heurísticas de
+remoção e inserção em um problema de coleta e entrega. A revisão de
+\citeonline{pisinger:10} situa a destruição e o reparo na busca por grandes
+vizinhanças. A seleção dos operadores, o critério de aceitação e o estado
+mantido pela busca cumprem funções diferentes: escolher uma transformação,
+decidir se sua candidata será corrente e proteger a melhor solução conhecida.
+Essa separação permite estudar a adaptação sem alterar simultaneamente
+a aceitação ou a definição de qualidade.
+
+\citeonline{kiefer:17} aplicam ALNS ao CB-CTT, com operadores específicos,
+redução gradual do limite de destruição e análise dos componentes do método.
+Os reparos incluem procedimentos em uma etapa, com inserções gulosas e
+regret, e em duas etapas, separando a alocação temporal da escolha das salas.
+O modelo inteiro resolvido por CPLEX é apresentado separadamente na
+Seção 2.3 daquele trabalho, sem constituir um operador de reparo.
+Compartilhar a estrutura ALNS não implica reproduzir o mesmo esforço por
+iteração. Esta dissertação emprega reparos próprios e também trata o
+MILP UFES como referência separada.
+Comparar números de iterações entre essas implementações não equaliza
+orçamento computacional nem capacidade do reparo.
+
+\citeonline{ceschia:26} reexaminam busca local para CB-CTT e desenvolvem
+Simulated Annealing com a vizinhança LectureKick, vieses de amostragem e
+calibração em dados artificiais. A avaliação inclui o limite temporal da
+competição e orçamentos ampliados. O trabalho reforça a importância de
+avaliar escolhas de movimento e condições de execução, em vez de atribuir
+o resultado apenas ao nome da metaheurística. Aqui, a comparação temporal
+e a ablação são necessárias para identificar o alcance dos mecanismos
+propostos; resultados exploratórios não estabelecem competitividade frente
+aos métodos desse benchmark.
+
+\section{Adaptação reativa e atribuição de qualidade}
+\label{sec:literatura-reativa}
+
+\citeonline{prais:00} apresentam GRASP reativo, no qual informações de
+qualidade orientam probabilidades de escolha. A ideia utilizada nesta
+dissertação é adaptar a seleção com base nas médias observadas, aplicando-a
+separadamente aos conjuntos de destruição e reparo. Isso difere de copiar
+um GRASP completo ou de equiparar um parâmetro de construção a um operador
+de busca. O mecanismo concreto depende do que se observa, da frequência de
+atualização e do tratamento das alternativas ainda não utilizadas.
+
+No ALNS de \citeonline{ropke:06}, a atualização utiliza pontuações
+associadas a acontecimentos da busca. Nesta implementação, o sinal é a média
+do custo penalizado das candidatas no segmento, inclusive das rejeitadas.
+O histórico do segmento é reiniciado após a atualização; estatísticas
+acumuladas servem à análise. Recompensa por evento e média de custo não
+são medidas equivalentes, de modo que seus parâmetros e interpretações
+não devem ser intercambiados.
+
+\citeonline{turkes:21} examinam, por meta-análise, o benefício da camada
+adaptativa em implementações ALNS. A análise encontra benefício agregado
+pequeno e heterogeneidade que impede presumir a mesma vantagem em toda
+aplicação. Para este estudo, a implicação é testar a seleção reativa contra
+um controle uniforme, conservando o restante da configuração. Probabilidades
+diferentes entre operadores mostram que o mecanismo reagiu às observações;
+não demonstram, isoladamente, que a reação melhorou a solução.
+
+Há também uma limitação de interpretação: destrutivo e reparo participam da
+mesma candidata e recebem informação sobre seu resultado conjunto. O custo
+pode depender da combinação escolhida e do estágio da trajetória. Assim,
+uma média baixa atribuída a um operador não estima seu efeito causal isolado.
+A ablação da seleção responde ao benefício do mecanismo completo; um estudo
+de pares fixos responde a outra pergunta, sobre combinações específicas.
+Essa distinção orienta a discussão dos resultados e evita chamar o estudo
+fatorial de contribuição marginal ao portfólio reativo.
+
+\section{BRKGA: motor, representação e decodificação}
+\label{sec:literatura-brkga}
+
+\citeonline{goncalves:11} descrevem o BRKGA como uma estrutura genética de
+chaves aleatórias com cruzamento enviesado em favor do pai elite. A relação
+entre cromossomo e solução é estabelecida por um decodificador específico.
+\citeonline{toso:15} apresentam uma API em C++ para essa estrutura,
+separando sua implementação geral da interpretação das chaves. A interface
+facilita reutilizar o motor; não fornece automaticamente um decodificador
+apropriado para uma nova formulação.
+
+Nesta dissertação, o BRKGA clássico constitui uma comparação heurística
+com estratégia de exploração distinta do ALNS. Seus decodificadores são
+determinísticos e próprios para UFES e ITC, sem busca local incorporada.
+Uma chave compartilhada por aula e duas chaves para prioridade e inserção
+são representações alternativas UFES. As coletas e os planos preservados
+mantêm a representação declarada; o ITC usa dois genes. Nenhuma dessas
+quantidades é uma exigência universal da família BRKGA.
+
+A representação determina que decisões podem variar independentemente.
+Compartilhar uma chave pode acoplar a ordem das aulas à escolha de uma
+inserção; duas chaves permitem separar esses papéis. Esse argumento sugere
+uma hipótese para comparação, mas não prova vantagem de qualidade ou vazão.
+O estudo controlado da representação deve manter motor, parâmetros,
+instâncias e orçamento, enquanto a comparação BRKGA--ALNS deve contabilizar
+também a população inicial e a preparação. Gerações, avaliações de
+cromossomos e iterações ALNS representam trabalhos diferentes.
+
+\section{Modelos exatos e interpretação dos certificados}
+\label{sec:literatura-exatos}
+
+\citeonline{lach:12} apresentam uma abordagem de programação inteira para
+CB-CTT, explorando decomposição e produzindo limites inferiores e soluções.
+\citeonline{bettinelli:15} situam formulações exatas e limitantes no conjunto
+de abordagens do problema. Esses trabalhos mostram que a qualidade de uma
+solução heurística pode ser examinada com auxílio de uma referência
+matemática, mesmo quando o ótimo da instância permanece desconhecido.
+Na linha local, \citeonline{kampke:20} investiga estratégias para obter
+limitantes inferiores para tabela-horário universitária.
+
+Um limite inferior delimita o custo ótimo por baixo; uma solução factível
+fornece um limite superior. Para usar ambos no mesmo gap, devem representar
+a mesma instância, restrições, pesos e fixações. Em particular, um limite
+ITC não limita automaticamente o ótimo UFES, e a FO de uma grade Manual
+reconstruída não é um limite inferior. Ela é uma solução de referência
+no modelo, cuja interpretação depende das simplificações da reconstrução.
+
+O MILP UFES desta dissertação usa uma formulação comum aos solvers CPLEX,
+HiGHS e GLPK. Sua função é apoiar a verificação e produzir certificados
+quando disponíveis. A formulação precisa representar exatamente as
+penalidades, inclusive quando um peso é zero: uma variável auxiliar correta
+apenas porque o objetivo a minimiza não basta para conferir as parcelas
+individualmente. O Capítulo~\ref{sec-modelos} explicita essas relações.
+Resultados de limite de tempo ou de licença são interpretados pelo
+certificado efetivamente produzido, sem concluir inviabilidade pela ausência
+de uma solução. A viabilidade institucional continua dependendo da adequação
+do modelo, além da validade matemática de seu certificado.
+
+\section{Configuração automática e validade das comparações}
+\label{sec:literatura-validade}
+
+\citeonline{lopez-ibanez:16} apresentam irace, que utiliza corridas iteradas
+para selecionar configurações sobre casos de treino. Essa seleção otimiza
+o comportamento observado dentro do espaço e do orçamento declarados.
+Mudar o horizonte de busca ou trocar parada por iterações por parada temporal
+pode modificar quais configurações são adequadas. Por isso, a seleção
+histórica UFES de dez parâmetros a 740 iterações e a seleção temporal
+de onze parâmetros têm identidades e alcances distintos.
+
+\citeonline{cawley:10} analisam o sobreajuste ao critério de seleção e o
+viés na avaliação posterior, em aprendizagem de máquina. A aplicação desse
+princípio à configuração de metaheurísticas é metodológica: escolher e
+avaliar nas mesmas observações favorece uma estimativa otimista. Neste
+projeto, treino, seleção de elites e avaliação final são etapas separadas.
+Uma nova semente reduz dependência das realizações usadas na escolha, mas
+não torna inédita uma instância que já orientou parâmetros, operadores
+ou orçamento. Aprovação de dados por hash e independência experimental
+também são propriedades diferentes.
+
+\citeonline{demsar:06} examina comparações de algoritmos em múltiplos
+conjuntos de dados e discute Wilcoxon, Friedman e procedimentos posteriores.
+Sua adoção aqui exige definir a unidade de inferência: sementes repetem um
+método na mesma instância, enquanto instâncias formam os blocos para
+comparações entre problemas. Testes por semente podem caracterizar uma
+instância fixa; não transformam dezenas de repetições em dezenas de
+instituições independentes. Poucos blocos limitam a resolução dos testes,
+e ausência de significância não comprova equivalência.
+
+Além dos testes, interessam a magnitude das diferenças, a dispersão e a
+factibilidade. Médias condicionadas às execuções factíveis precisam ser
+acompanhadas da contagem de sucessos, pois excluir falhas pode favorecer
+artificialmente um método pouco confiável. Para a inferência principal,
+orçamento, hardware, preparação e regra de escolha devem ser comuns ou
+explicitamente delimitados. O esforço offline de sintonia é declarado
+separadamente. As tabelas exploratórias existentes são interpretadas sob
+essas condições, sem antecipar a ablação ou a avaliação final.
+
+\section{Síntese crítica e posição da pesquisa}
+\label{sec:literatura-sintese}
+
+A Tabela~\ref{tab:literatura-sintese} reúne as relações centrais entre
+as referências e as decisões deste trabalho. A coluna de implicações
+expressa a leitura adotada nesta dissertação, não resultados adicionais
+atribuídos aos autores.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Síntese da literatura e implicações para o desenho da pesquisa.}
+\label{tab:literatura-sintese}
+\begin{tabularx}{\textwidth}{p{0.24\textwidth}XX}
+\toprule
+Referência & Contribuição considerada & Implicação neste estudo \\
+\midrule
+\citeonline{bonutti:12}; \citeonline{ceschia:23} &
+Formulações, benchmarks e validação. &
+Manter modelos, dados e avaliadores identificados. \\
+\citeonline{lima:24} &
+ALNS aplicado ao caso UFES. &
+Explicitar diferenças de modelo e não comparar custos incompatíveis. \\
+\citeonline{kiefer:17}; \citeonline{ceschia:26} &
+Operadores e desenho da busca para CB-CTT. &
+Relacionar qualidade ao reparo, à vizinhança e ao orçamento. \\
+\citeonline{prais:00}; \citeonline{turkes:21} &
+Adaptação por qualidade e análise do benefício adaptativo. &
+Definir o sinal reativo e confrontá-lo com seleção uniforme. \\
+\citeonline{goncalves:11}; \citeonline{toso:15} &
+Estrutura BRKGA e separação entre motor e decodificador. &
+Estudar representação e comparar métodos com tempo comum. \\
+\citeonline{lopez-ibanez:16}; \citeonline{demsar:06} &
+Configuração automática e comparação em múltiplos problemas. &
+Separar seleção de confirmação e usar instâncias como blocos. \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaboração própria a partir das referências citadas.}
+\end{table}
+
+A contribuição pretendida é uma adaptação verificável do ALNS reativo ao
+modelo UFES, acompanhada de análise experimental de suas decisões. O ITC
+oferece um problema independente para examinar correção e comportamento;
+o BRKGA fornece uma comparação heurística, e o MILP uma referência de
+qualidade e certificação. A simples reunião dessas ferramentas não responde
+às perguntas da pesquisa. O fechamento experimental deve estabelecer:
+\begin{samepage}
+\begin{enumerate}
+\item em quais instâncias e componentes da FO a busca melhora as iniciais
+e as referências disponíveis sob orçamento temporal declarado;
+\item qual é o efeito de substituir a seleção reativa por uniforme,
+mantendo as demais decisões da configuração;
+\item como qualidade, factibilidade e variabilidade se comparam ao BRKGA
+nas condições comuns definidas pelo protocolo.
+\end{enumerate}
+\end{samepage}
+Os resultados disponíveis respondem parcialmente a essas questões e são
+discutidos no Capítulo~\ref{sec-avaliacao}. Atribuir um ganho ao mecanismo
+reativo ou generalizar para o conjunto reservado depende das verificações
+experimentais correspondentes. Essa delimitação permite uma contribuição
+aplicada e metodológica precisa, inclusive se a ablação encontrar benefício
+restrito a algumas instâncias ou não detectar vantagem da adaptação.

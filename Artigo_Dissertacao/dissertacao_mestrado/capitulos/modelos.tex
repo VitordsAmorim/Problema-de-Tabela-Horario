@@ -11,7 +11,10 @@ variante UD2. As restrições e os pesos de um não são transferidos ao outro.
 \section{Notação e interpretação da solução}
 Sejam $C$ o conjunto de disciplinas, $D$ os dias, $H$ os horários de cada dia,
 $R$ os recursos físicos, $P$ os professores e $Q$ os currículos. Um período
-é o par $(d,h)\in D\times H$. Cada disciplina $c$ exige $n_c$ aulas semanais,
+é o par $(d,h)\in D\times H$. Adotam-se os índices
+$D=\{0,\ldots,n_D-1\}$ e $H=\{0,\ldots,n_H-1\}$, com $n_D,n_H\geq1$;
+a adjacência de horários é definida por esses índices, dentro de cada dia.
+Cada disciplina $c$ exige $n_c>0$ aulas semanais,
 que formam o conjunto $A_c$; $A=\bigcup_c A_c$ e $N=|A|$.
 Uma aula é um encontro atômico de duração de um período. O termo
 \texttt{Curso}, empregado em partes do código, designa uma disciplina.
@@ -120,10 +123,17 @@ E_s(s)=\sum_{c\in C}\max\{|R_c(s)|-1,0\}.
 Não se conta o número de mudanças consecutivas: três aulas em duas salas
 geram uma unidade, independentemente da ordem das salas.
 Para estabilidade de horário, seja $n_{ch}(s)$ a quantidade de aulas de $c$
-no índice $h$, considerando todos os dias. Em uma solução completa,
+no índice $h$, considerando todos os dias, e seja
+$n_c(s)=\sum_{h\in H}n_{ch}(s)$ o número de suas aulas efetivamente alocadas.
+Então,
 \begin{equation}
-E_h(s)=\sum_{c\in C}\left(n_c-\max_{h\in H}n_{ch}(s)\right).
+\label{eq:ufes-estabilidade-horario}
+E_h(s)=\sum_{c\in C}\left(n_c(s)-\max_{h\in H}n_{ch}(s)\right).
 \end{equation}
+Em uma solução completa, $n_c(s)=n_c$. Uma disciplina sem aulas alocadas
+tem todas as contagens nulas e contribui com zero. Essa extensão é a usada
+na avaliação de estados parciais durante a busca; as aulas ausentes são
+tratadas separadamente pela penalidade interna, sem integrá-la à FO.
 Três encontros nos horários 1, 1 e 3 geram uma unidade. A preferência é
 pelo mesmo índice de horário ao longo da semana, sem fixar previamente qual.
 
@@ -155,10 +165,11 @@ Se $M_{pd}$ e $N_{pd}$ indicam que o professor tem ao menos uma aula matutina
 e noturna no dia, respectivamente, a sobrecarga é
 \begin{equation}
 S(s)=\sum_{p,d}M_{pd}N_{pd}
- +\sum_p\sum_{d=1}^{|D|-1}N_{pd}M_{p,d+1}.
+ +\sum_p\sum_{d=0}^{n_D-2}N_{pd}M_{p,d+1}.
 \end{equation}
 Cada evento vale uma unidade, independentemente da quantidade de aulas do
-turno. Os dois padrões são cumulativos e a semana não é circular.
+turno. Os dois padrões são cumulativos e a semana não é circular; a segunda
+soma é vazia quando $n_D=1$.
 Os nomes dos turnos identificam manhã e noite, aceitando as abreviações
 cadastradas e normalização de caixa e acentos. O vespertino não é noturno;
 os extremos do horizonte não determinam a natureza de um turno.
@@ -171,6 +182,359 @@ FO_U(s)=5E_s+5E_h+50J+100K+100O+1000S.
 Por exemplo, o vetor ilustrativo de penalidades $(1,2,3,1,0,1)$ resulta
 em $5+10+150+100+0+1000=1265$. Esse cálculo serve para interpretar unidades
 e pesos; não é resultado de uma execução experimental.
+
+Em um estado parcial sem outras violações duras, seja $A(s)\subseteq A$ o
+conjunto de aulas alocadas. As seis parcelas são calculadas apenas sobre
+essas alocações, com a extensão da Equação~\eqref{eq:ufes-estabilidade-horario},
+e $u(s)=N-|A(s)|$ registra as faltantes. A pontuação interna
+$F(s)=FO_U(s)+\lambda u(s)$, com $\lambda$ definido no perfil de busca,
+orienta a busca e a aceitação;
+ela não torna o estado uma solução factível nem substitui a FO reportada.
+Essa distinção permite que uma grade vazia tenha FO suave zero, embora
+viole a completude de todas as aulas.
+
+\subsection{Formulação linear inteira mista UFES}
+\label{sec:milp-ufes}
+A formulação a seguir explicita o MILP implementado em
+\path{timetable/solver/cplex/ufes/modelo.py}. Ela representa o mesmo
+conjunto de grades completas e as mesmas seis penalidades do avaliador UFES.
+CPLEX, HiGHS e GLPK recebem uma única formulação; a escolha do solver não
+altera as restrições. As expressões lógicas são linearizadas nas duas
+direções, de modo que as penalidades permaneçam exatas mesmo quando seu
+peso é zero. Os estados parciais admitidos na busca ALNS não são soluções
+desse MILP: não há variável para deixar uma aula faltante.
+
+\subsubsection{Parâmetros, referência e domínios admissíveis}
+Seja $c(a)$ a disciplina da aula $a$. Denotem-se por $P_c$ os professores
+elegíveis, $b_c$ a quantidade de alunos e $\tau_c$ o tipo de recurso exigido
+pela disciplina. Cada recurso $r\in R$ tem capacidade $b_r$ e tipo $\tau_r$.
+Seja $U_c\subseteq D\times H$ o conjunto de indisponibilidades da disciplina.
+Os conjuntos $Q_c^{\mathrm{obr}}$ e $Q_c^{\mathrm{opt}}$ contêm seus vínculos
+obrigatórios e optativos; $Q_c=Q_c^{\mathrm{obr}}\cup Q_c^{\mathrm{opt}}$
+participa dos conflitos curriculares.
+
+Para cada currículo $q$, seja $H_q\subseteq H$ a união dos intervalos dos
+turnos declarados em sua entrada. A união dos horários dos vínculos
+obrigatórios define
+\begin{equation}
+\label{eq:milp-turnos}
+H_c^{\mathrm{adm}}=
+\begin{cases}
+\displaystyle\bigcup_{q\in Q_c^{\mathrm{obr}}}H_q,
+ &\text{se essa união não é vazia},\\
+H,&\text{caso contrário}.
+\end{cases}
+\end{equation}
+Assim, a ausência de turnos declarados não cria uma proibição adicional.
+Vínculos optativos não reduzem $H_c^{\mathrm{adm}}$. Horários nos intervalos
+entre turnos só são admitidos se pertencerem a algum turno da união;
+o menor e o maior horário não definem um intervalo contínuo admissível.
+
+Seja $A^{\mathrm{fix}}\subseteq A$ o conjunto de aulas fixas e
+$A^{\mathrm{sala}}\subseteq A^{\mathrm{fix}}$ o subconjunto com recurso
+explicitamente fixado. Para $a\in A^{\mathrm{fix}}$, a entrada fornece
+$(\bar d_a,\bar h_a)$ e uma referência completa, validada, fornece o
+professor $\bar p_a$. Para $a\in A^{\mathrm{sala}}$, a entrada fornece
+também $\bar r_a$. A referência não impõe as demais alocações ao MILP.
+Ela é exigida quando há fixações e é distinta de um início MIP: apenas
+fornecer a referência não injeta sua grade como incumbente no solver.
+Professores diferentes nas fixas podem definir problemas diferentes;
+referências com as mesmas fixações definem o mesmo problema.
+
+O conjunto $\Omega_a$ de candidatos da aula $a$ contém as quádruplas
+$k=(d_k,h_k,r_k,p_k)$ que satisfazem simultaneamente
+\begin{equation}
+\label{eq:milp-dominio}
+\begin{aligned}
+ &(d_k,h_k)\in D\times H,\quad (d_k,h_k)\notin U_{c(a)},\quad
+ h_k\in H_{c(a)}^{\mathrm{adm}},\\
+ &p_k\in P_{c(a)},\quad r_k\in R,\quad
+ \tau_{r_k}=\tau_{c(a)},\quad b_{r_k}\geq b_{c(a)},\\
+ &(d_k,h_k,p_k)=(\bar d_a,\bar h_a,\bar p_a)
+ \quad\text{se }a\in A^{\mathrm{fix}},\\
+ &r_k=\bar r_a\quad\text{se }a\in A^{\mathrm{sala}}.
+\end{aligned}
+\end{equation}
+Na implementação, esse conjunto resulta dos domínios canônicos e da
+aplicação de \texttt{violacoes\_hard} a uma solução vazia que conserva
+a referência dos professores fixos. Não se introduzem indisponibilidades
+de professor ou recurso, mínimo de dias ou professor único por disciplina.
+Os recursos e professores são identificados pelo cadastro original, sem
+alterar capacidade, tipo ou elegibilidade para ampliar o domínio.
+
+\subsubsection{Atribuição e exclusões de simultaneidade}
+Define-se $\mathcal I=\{(a,k):a\in A,\ k\in\Omega_a\}$.
+A variável $x_{ak}\in\{0,1\}$ indica a escolha do candidato $k$ para $a$;
+ela corresponde a $x_{a,d_k,h_k,r_k,p_k}$ da notação geral. Não se criam
+variáveis para candidatos fora de $\Omega_a$, o que equivale a fixá-las em
+zero. Cada aula recebe exatamente uma alocação:
+\begin{equation}
+\label{eq:milp-atribuicao}
+\sum_{k\in\Omega_a}x_{ak}=1\qquad(a\in A).
+\end{equation}
+Se algum $\Omega_a$ for vazio, a igualdade é impossível e o modelo é
+inviável. Uma falha de domínio não é compensada por penalidade suave.
+
+Para escrever as exclusões, definem-se as expressões de ocupação
+\begin{equation}
+\label{eq:milp-ocupacoes}
+\begin{aligned}
+ y^R_{rdh}&=\sum_{\substack{(a,k)\in\mathcal I:\\
+                       r_k=r,\ d_k=d,\ h_k=h}}x_{ak},&
+ v_{pdh}&=\sum_{\substack{(a,k)\in\mathcal I:\\
+                       p_k=p,\ d_k=d,\ h_k=h}}x_{ak},\\
+ y^C_{cdh}&=\sum_{\substack{(a,k)\in\mathcal I:\\
+                       c(a)=c,\ d_k=d,\ h_k=h}}x_{ak},&
+ z_{qdh}&=\sum_{\substack{(a,k)\in\mathcal I:\\
+                       q\in Q_{c(a)},\ d_k=d,\ h_k=h}}x_{ak}.
+\end{aligned}
+\end{equation}
+As restrições são
+\begin{equation}
+\label{eq:milp-exclusoes}
+\begin{aligned}
+ y^R_{rdh}&\leq1 &&(r\in R,\ d\in D,\ h\in H),\\
+ v_{pdh}&\leq1 &&(p\in P,\ d\in D,\ h\in H),\\
+ y^C_{cdh}&\leq1 &&(c\in C,\ d\in D,\ h\in H),\\
+ z_{qdh}&\leq1 &&(q\in Q,\ d\in D,\ h\in H).
+\end{aligned}
+\end{equation}
+Essas expressões são somas de variáveis binárias e, sob as exclusões,
+assumem apenas zero ou um. O código as utiliza diretamente, sem criar
+uma nova variável de ocupação para cada índice. Uma aula participa uma
+vez de cada vínculo curricular, inclusive optativo; pertencer a dois
+currículos impõe duas exclusões distintas. As restrições por disciplina
+continuam necessárias quando suas aulas podem escolher docentes diferentes.
+
+\subsubsection{Linearizações lógicas e domínios auxiliares}
+Para expressões binárias $t_1,\ldots,t_m$, a igualdade
+$u=\operatorname{OR}(t_1,\ldots,t_m)$ é representada por
+\begin{equation}
+\label{eq:milp-ou}
+u\in\{0,1\},\qquad u\geq t_i\ (i=1,\ldots,m),\qquad
+u\leq\sum_{i=1}^m t_i.
+\end{equation}
+A igualdade $u=\operatorname{AND}(t_1,\ldots,t_m)$ é representada por
+\begin{equation}
+\label{eq:milp-e}
+u\in\{0,1\},\qquad u\leq t_i\ (i=1,\ldots,m),\qquad
+u\geq\sum_{i=1}^m t_i-m+1.
+\end{equation}
+As duas famílias definem a equivalência lógica, sem depender do objetivo.
+Adotam-se $\operatorname{OR}(\varnothing)=0$,
+$\operatorname{AND}(\varnothing)=1$ e soma vazia igual a zero.
+Complementos como $1-z_{qdh}$ também são expressões binárias.
+
+Nas equações seguintes, toda igualdade com OR ou AND significa sua
+substituição pelas restrições~\eqref{eq:milp-ou} ou~\eqref{eq:milp-e}.
+As variáveis de presença, isolamento, janela e evento são binárias;
+a frequência modal será inteira. Os valores de cada penalidade são
+expressões lineares dessas variáveis, não folgas que possam assumir
+arbitrariamente um valor maior que o evento medido.
+A implementação elimina constantes e evita auxiliares quando uma operação
+tem um único argumento. Essa simplificação é equivalente à apresentação
+completa abaixo e não muda as grades ou os valores das penalidades.
+
+\subsubsection{Estabilidade de sala e de horário}
+A presença da disciplina $c$ no recurso $r$ é
+\begin{equation}
+\label{eq:milp-estabilidade-sala}
+u_{cr}=\operatorname{OR}\{x_{ak}:(a,k)\in\mathcal I,
+                         \ c(a)=c,\ r_k=r\},\qquad
+E_s=\sum_{c\in C}\sum_{r\in R}u_{cr}-|C|.
+\end{equation}
+Como $n_c>0$ e todas as aulas são alocadas, cada disciplina usa ao menos um
+recurso; portanto, a subtração de $|C|$ coincide com
+$\sum_c\max\{|R_c|-1,0\}$. Para uma disciplina com um único recurso usado,
+a contribuição é zero. Essa forma linear é própria das soluções completas
+do MILP e não deve ser usada para avaliar uma grade parcial.
+
+Defina-se $H_c^\Omega=\{h_k:(a,k)\in\mathcal I,\ c(a)=c\}$ e
+\begin{equation}
+\label{eq:milp-contagem-horario}
+n_{ch}=\sum_{\substack{(a,k)\in\mathcal I:\\c(a)=c,\ h_k=h}}x_{ak}
+\qquad(c\in C,\ h\in H_c^\Omega).
+\end{equation}
+A frequência modal $\mu_c\in\{0,\ldots,n_c\}$ e os seletores
+$s_{ch}\in\{0,1\}$ satisfazem
+\begin{equation}
+\label{eq:milp-maximo-horario}
+\begin{aligned}
+ \sum_{h\in H_c^\Omega}s_{ch}&=1 &&(c\in C),\\
+ \mu_c&\geq n_{ch} &&(c\in C,\ h\in H_c^\Omega),\\
+ \mu_c&\leq n_{ch}+n_c(1-s_{ch})
+             &&(c\in C,\ h\in H_c^\Omega).
+\end{aligned}
+\end{equation}
+Uma das contagens é selecionada; a segunda linha exige que $\mu_c$ seja
+ao menos todas elas e a terceira a iguala à selecionada. Logo,
+$\mu_c=\max_h n_{ch}$, inclusive quando houver empate, e
+\begin{equation}
+\label{eq:milp-estabilidade-horario}
+E_h=\sum_{c\in C}(n_c-\mu_c).
+\end{equation}
+O coeficiente $n_c$ é um limite válido para a diferença entre contagens,
+não uma constante arbitrária. Horários sem candidatos têm contagem zero
+e são omitidos. Se $H_c^\Omega$ for vazio, a atribuição já torna o modelo
+inviável; nesse caso, o código não cria o máximo dessa disciplina.
+
+\subsubsection{Períodos vagos e compactação curricular}
+Sejam $\ell_{pdh}$ e $r_{pdh}$ os indicadores de existência de aula do
+professor estritamente antes e estritamente depois de $h$ no mesmo dia.
+Eles são definidos pelos prefixos e sufixos
+\begin{equation}
+\label{eq:milp-prefixos-sufixos}
+\begin{aligned}
+ \ell_{pd0}&=0,\qquad r_{pd,n_H-1}=0,\\
+ \ell_{pdh}&=\operatorname{OR}(\ell_{pd,h-1},v_{pd,h-1})
+                    &&(h=1,\ldots,n_H-1),\\
+ r_{pdh}&=\operatorname{OR}(r_{pd,h+1},v_{pd,h+1})
+                    &&(h=0,\ldots,n_H-2),
+\end{aligned}
+\end{equation}
+para todo $p\in P$ e $d\in D$. Assim,
+\begin{equation}
+\label{eq:milp-janelas}
+\begin{aligned}
+g_{pdh}&=\operatorname{AND}(\ell_{pdh},1-v_{pdh},r_{pdh}),\\
+J&=\sum_{p\in P}\sum_{d\in D}\sum_{h\in H}g_{pdh}.
+\end{aligned}
+\end{equation}
+O período só é contado se estiver vazio e houver aula dos dois lados.
+Não são necessárias variáveis de primeiro ou último horário: os prefixos
+e sufixos já excluem os períodos externos. Se os horários ocupados forem
+$h_1<\cdots<h_m$, a soma diária é
+$h_m-h_1+1-m=\sum_{j=1}^{m-1}(h_{j+1}-h_j-1)$ para $m\geq1$,
+e zero para $m=0$. A definição também produz zero para uma aula única e
+para um horizonte de um horário. Não há reinício dos prefixos entre turnos,
+isenção de almoço ou medição em minutos.
+
+Para compactação, adotam-se $z_{qd,-1}=z_{qd,n_H}=0$ para todo currículo
+e dia. O indicador de isolamento e sua soma são
+\begin{equation}
+\label{eq:milp-compactacao}
+\begin{aligned}
+i_{qdh}&=\operatorname{AND}(z_{qdh},1-z_{qd,h-1},1-z_{qd,h+1}),\\
+K&=\sum_{q\in Q}\sum_{d\in D}\sum_{h\in H}i_{qdh}.
+\end{aligned}
+\end{equation}
+A vizinhança não atravessa o fim do dia. Uma aula vinculada a dois
+currículos pode produzir duas unidades; uma ocorrência sem aula vizinha
+no primeiro ou no último horário continua isolada. Como $z_{qdh}$ é
+binário pelas exclusões, não há ambiguidade por ocupações simultâneas.
+
+\subsubsection{Optativas fora do turno e sobrecarga docente}
+O custo de turno da aula pode ser calculado antes da otimização. Para
+$a\in A$ e $h\in H$, defina-se o coeficiente inteiro não negativo
+\begin{equation}
+\label{eq:milp-optativas-coeficiente}
+\omega_{ah}=
+\begin{cases}
+0,&Q_{c(a)}^{\mathrm{obr}}\neq\varnothing,\\
+\displaystyle\sum_{\substack{q\in Q_{c(a)}^{\mathrm{opt}}:\\H_q\neq\varnothing}}
+ \mathbf{1}\{h\notin H_q\},&Q_{c(a)}^{\mathrm{obr}}=\varnothing.
+\end{cases}
+\end{equation}
+Aqui, $\mathbf{1}\{\cdot\}$ vale um quando a condição é verdadeira e zero
+caso contrário. Um vínculo optativo sem turno declarado não gera preferência
+adicional. A presença de qualquer vínculo obrigatório isenta a disciplina
+dessa penalidade, mesmo que também seja optativa em outro currículo. Logo,
+\begin{equation}
+\label{eq:milp-optativas}
+O=\sum_{(a,k)\in\mathcal I}\omega_{a,h_k}x_{ak}.
+\end{equation}
+O coeficiente independe do dia, recurso e professor. O código o obtém pelo
+avaliador \texttt{optativas\_no\_turno} aplicado a uma alocação isolada,
+preservando a contagem por vínculo sem duplicar a regra no MILP.
+
+Sejam $H^{\mathrm M}$ e $H^{\mathrm N}$ os conjuntos de horários dos
+turnos reconhecidos, respectivamente, como matutinos e noturnos pelos
+nomes da entrada. Com ambos os conjuntos presentes, definem-se
+\begin{equation}
+\label{eq:milp-presenca-turnos}
+M_{pd}=\operatorname{OR}\{v_{pdh}:h\in H^{\mathrm M}\},\qquad
+N_{pd}=\operatorname{OR}\{v_{pdh}:h\in H^{\mathrm N}\}.
+\end{equation}
+Os dois tipos de evento são
+\begin{equation}
+\label{eq:milp-eventos-sobrecarga}
+\begin{aligned}
+ b_{pd}&=\operatorname{AND}(M_{pd},N_{pd})
+                       &&(p\in P,\ d\in D),\\
+ e_{pd}&=\operatorname{AND}(N_{pd},M_{p,d+1})
+                       &&(p\in P,\ d=0,\ldots,n_D-2),\\
+ S&=\sum_{p\in P}\sum_{d\in D}b_{pd}
+       +\sum_{p\in P}\sum_{d=0}^{n_D-2}e_{pd}.
+\end{aligned}
+\end{equation}
+A quantidade de aulas no turno não multiplica um evento; ambos os tipos
+podem contribuir. Se não houver manhã ou não houver noite reconhecida,
+$S=0$, como no avaliador. O vespertino não substitui nenhum desses
+conjuntos e não há conexão entre o último e o primeiro dia da semana.
+
+\subsubsection{Objetivo, equivalência e certificados}
+Denotem-se por $w_s,w_h,w_J,w_K,w_O,w_S$ os seis pesos efetivos do perfil
+obrigatório, cujos valores vigentes estão na Tabela~\ref{tab:pesos-ufes}.
+O objetivo é
+\begin{equation}
+\label{eq:milp-objetivo}
+\min\quad w_sE_s+w_hE_h+w_JJ+w_KK+w_OO+w_SS,
+\end{equation}
+sujeito às restrições~\eqref{eq:milp-atribuicao} e~\eqref{eq:milp-exclusoes},
+aos domínios binários de $x$ e às definições lineares dos auxiliares.
+Os pesos não são escolhidos pelo solver nem preenchidos a partir das
+entradas TXT/CTT. Cada penalidade é exatamente determinada por $x$, inclusive
+se seu peso for zero: OR e AND têm as duas direções, o máximo é selecionado
+explicitamente e a penalidade optativa tem coeficientes fixos.
+
+Para verificar a equivalência, considere uma grade UFES completa e factível
+com as fixações da referência. Suas alocações pertencem aos respectivos
+$\Omega_a$ e definem uma escolha binária por aula. As exclusões são
+satisfeitas e os auxiliares podem receber seus valores lógicos e modais,
+reproduzindo as seis penalidades. Reciprocamente, uma solução integral do
+MILP escolhe uma alocação admissível por aula e as quatro exclusões impedem
+os conflitos. As identidades acima reproduzem a FO canônica dessa grade.
+Essa equivalência não depende de um solver específico nem introduz
+restrições de quebra de simetria.
+
+Na extração numérica, \texttt{ModeloUFES.extrair} confere integralidade e
+unicidade, reconstrói a grade e aplica o avaliador completo. Confronta ainda
+cada penalidade bruta e o objetivo do solver com os valores canônicos;
+divergência impede publicar a solução. A validação de uma incumbente atesta
+factibilidade e custo, mas não sua otimalidade. Esta exige o certificado do
+solver e o limite inferior, interpretados segundo as tolerâncias registradas.
+Deve-se identificar o resultado como ótimo do modelo com as fixações da
+referência, quando houver prova, conservando hashes da entrada, pesos e
+referência. Um limite de tempo ou licença, ou a ausência de incumbente,
+não demonstra inviabilidade. Grades ótimas distintas podem ter a mesma FO.
+
+A Tabela~\ref{tab:milp-rastreabilidade} associa a formulação à implementação.
+O caminho-base do avaliador é \path{timetable/problems/ufes/evaluation/};
+os auxiliares lógicos e todas as restrições MILP estão em
+\path{timetable/solver/cplex/ufes/modelo.py}. A representação linear
+extraída por \texttt{dados\_lineares} é compartilhada pelos três solvers.
+\begin{table}[htbp]
+\centering\small
+\caption{Rastreabilidade da formulação MILP UFES.}
+\label{tab:milp-rastreabilidade}
+\begin{tabularx}{\textwidth}{p{3.0cm}X}
+\hline
+Parte matemática & Implementação correspondente \\ \hline
+Domínio e fixações & \texttt{construir}, \texttt{violacoes\_hard} e
+\texttt{vincular\_professores\_fixos} \\
+Atribuição e exclusões & \texttt{construir}: variáveis \texttt{x},
+igualdades por aula e somas \texttt{ocup} \\
+$E_s$ e $E_h$ & \texttt{estabilidade\_sala.py} e
+\texttt{estabilidade\_horario.py} \\
+$J$ e $K$ & \texttt{periodos\_vagos\_professor.py} e
+\texttt{compactacao\_curriculo.py} \\
+$O$ e $S$ & \texttt{optativas\_turno.py} e
+\texttt{sobrecarga\_professor.py} \\
+Certificação da incumbente & \texttt{ModeloUFES.extrair} e
+\texttt{Avaliador.avaliar} \\ \hline
+\end{tabularx}
+\fonte{Formulação e avaliadores canônicos do projeto.}
+\end{table}
 
 \section{Modelo ITC-2007 CB-CTT/UD2}
 \label{sec:modelo-itc}

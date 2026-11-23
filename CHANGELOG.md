@@ -13,6 +13,22 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 19/11/2026: Consolidar os textos e aprofundar a fundamentação da pesquisa
+
+O autor solicitou atualizar artigo e dissertação a partir da revisão transversal,
+sem alterar resultados ou executar novas campanhas. A revisão bibliográfica passa
+a comparar formulações, operadores, adaptação, decodificação e validade experimental,
+relacionando as fontes às perguntas do estudo. A dissertação explicita o MILP UFES
+com domínios, fixações, exclusões e linearizações exatas das seis penalidades,
+incluindo a extensão da FO para os estados parciais usados na busca.
+
+Os textos distinguem a seleção histórica de 740 iterações da seleção temporal já
+realizada, incorporam o estudo revisado de chaves BRKGA e declaram os tamanhos de
+amostra e orçamentos das coletas. A auditoria de exposição, a comparação sob condições
+comuns e a ablação permanecem pendentes; a atualização editorial não as converte
+em evidência confirmatória. Fontes, entradas, pesos, campanhas e código dos métodos
+são preservados. Os PDFs de consulta são derivados dos textos LaTeX atualizados.
+
 ## 18/11/2026: Desenvolvimento na `development` e promoção para a `main`
 
 O autor definiu duas branches permanentes: `development`, para alterações e validação,
