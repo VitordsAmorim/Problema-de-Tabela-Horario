@@ -48,6 +48,17 @@ não significa transferir a FO nem comparar numericamente os custos dos dois
 problemas. A validação ITC fornece uma referência externa de correção, sem
 substituir a avaliação aplicada na UFES.
 
+\citeonline{steiner:25} mostram como o significado de um conflito muda
+quando se conhece a trajetória de cada estudante. No programa de formação
+docente analisado, cada estudante combina duas áreas e pode cursar disciplinas
+fora do semestre previsto. Os autores usam o histórico de aprovações e a
+demanda estimada para organizar turmas paralelas. Quando conhecem os pedidos
+individuais, alocam os estudantes a turmas compatíveis. Na UFES, duas aulas
+que compartilham um currículo têm de ocorrer em períodos distintos, inclusive
+quando o vínculo é optativo. Apenas os vínculos obrigatórios delimitam os
+turnos admissíveis. Assim, a lista de vínculos já determina quais aulas
+precisam de horários distintos antes que se conheçam as matrículas.
+
 \section{Construção e antecedentes do problema UFES}
 \label{sec:literatura-ufes}
 
@@ -103,11 +114,16 @@ pertencem, contudo, à formulação, aos dados e à implementação daquele estu
 seu uso como antecedente não autoriza uma comparação direta de desempenho
 com entradas ou avaliações modificadas.
 
-No projeto UFES, a avaliação dos quatro construtivos termina antes de o
-ALNS receber uma inicial persistida. A seleção prévia da melhor grade
-factível entre várias tentativas condiciona a busca à inicial selecionada.
-Os experimentos distinguem, portanto, o custo de produzir o conjunto de
-iniciais do tempo creditado à construção escolhida em cada execução.
+Uma questão adicional é saber qual método de melhoria convém à grade obtida.
+No CB-CTT, \citeonline{rosarivera:21} combinam classificação e regressão
+para escolher entre quatro meta-heurísticas. Características da própria
+grade inicial ajudam a prever quanto cada método consegue melhorá-la.
+Na UFES, a comparação dos quatro construtivos termina antes do refinamento.
+Para cada instância, seleciona-se a grade de menor FO entre as tentativas
+factíveis do construtivo escolhido.
+Como o ALNS recebe a grade já selecionada, o estudo não estabelece
+qual construtivo produziria a menor FO após a busca. Também se distingue o
+custo de gerar o conjunto de iniciais do tempo da construção escolhida.
 
 \section{Busca local, grande vizinhança e reparo}
 \label{sec:literatura-vizinhancas}
@@ -178,6 +194,17 @@ acumuladas servem à análise. Recompensa por evento e média de custo não
 são medidas equivalentes, de modo que seus parâmetros e interpretações
 não devem ser intercambiados.
 
+O momento de atribuir crédito também muda o que se aprende sobre um operador.
+Em cinco problemas de roteamento, \citeonline{johnn:24} estudam a escolha
+alternada de destrutivos e reparos por aprendizado por reforço. Durante o
+treinamento, as ações intermediárias recebem recompensa zero. Depois do
+último reparo, a recompensa é a diferença entre o custo inicial e o
+terminal do episódio. Um movimento que piora temporariamente a solução pode,
+assim, integrar uma sequência recompensada. Na UFES, cada candidata entra
+com seu custo penalizado nas médias do destrutivo e do reparo que a
+produziram. Se um par abre caminho para que outro encontre uma grade de
+menor custo, apenas o segundo recebe crédito por esse custo menor.
+
 Na Tabela~4, \citeonline{kiefer:17} comparam duas políticas de seleção
 em 21 instâncias do CB-CTT. No ALNS, atualizam os pesos pela pontuação por uso do operador no
 segmento. Para os reparos, ponderam ainda pelo tempo médio de execução em
@@ -247,15 +274,21 @@ sob diferentes parametrizações e operadores de cruzamento. O BRKGA obteve
 melhor qualidade que o RKGA em $76{,}67\%$ dos casos comparados. Esse
 percentual se refere às configurações testadas na instituição.
 
-O estudo da Seção~\ref{sec:ablacao-chaves} fixa o motor BRKGA clássico,
-sem busca local, e muda quais decisões da construção cada chave controla.
-Na UFES, depois de consideradas as fixações e o número de opções da aula,
-uma chave desempata a ordem de atendimento e também pode determinar a
-posição na lista de inserções. A segunda chave permite que essa posição
-varie independentemente do desempate. Assim, a comparação por sementes
-investiga o efeito da representação sob um motor e um orçamento comuns.
-A eventual mudança da trajetória de construção é uma explicação possível
-para diferenças de FO. Comparar o BRKGA ao ALNS requer ainda contabilizar
+Ao estudar a recombinação de soluções por caminhos implícitos
+(\textit{implicit path-relinking}), \citeonline{andrade:21} examinam tanto
+chaves interpretadas por sua ordem relativa quanto chaves interpretadas
+pelo intervalo a que pertence seu valor. Na UFES, as duas leituras ocorrem na mesma
+construção. Depois de consideradas as fixações e o número de opções da aula,
+a ordem relativa desempata qual aula atender. Para a aula escolhida, a
+faixa da chave determina a posição na lista de inserções. Variações que
+preservam todos esses desempates e posições produzem a mesma grade.
+
+O estudo da Seção~\ref{sec:ablacao-chaves} mantém o BRKGA clássico, sem
+busca local. Com uma chave por aula, alterar a posição na lista pode também
+alterar a prioridade da aula. Com duas, a escolha da posição pode variar
+independentemente do desempate. A comparação por sementes examina esse
+efeito da representação sob um motor e um orçamento comuns.
+Comparar o BRKGA ao ALNS requer ainda contabilizar
 as decodificações da população inicial e dos novos indivíduos de cada geração.
 O protocolo ITC utiliza dois genes por aula. Cada lote UFES conserva a
 representação declarada em seu protocolo.
@@ -271,6 +304,16 @@ solução heurística pode ser examinada com auxílio de uma referência
 matemática, mesmo quando o ótimo da instância permanece desconhecido.
 Na linha local, \citeonline{kampke:20} investiga estratégias para obter
 limitantes inferiores para tabela-horário universitária.
+
+\citeonline{xiang:24} comparam uma formulação inteira mista com uma
+heurística para horários de uma universidade chinesa. Seu modelo contempla
+a distribuição das aulas ao longo da semana. Na heurística, um algoritmo
+genético agrupa disciplinas por coloração de grafos e uma busca tabu atribui
+períodos aos grupos formados. A unidade de decisão importa para transportar
+esse procedimento à UFES. Mesmo que as aulas de um grupo admitam um período
+em comum, ainda é preciso atribuir a cada uma professor e recurso elegíveis
+sem disputa entre elas. Na formulação do Capítulo~\ref{sec-modelos}, cada
+alocação especifica conjuntamente período, recurso e professor.
 
 Um limite inferior delimita o custo ótimo por baixo; uma solução factível
 fornece um limite superior. Para usar ambos no mesmo gap, devem representar

@@ -411,9 +411,13 @@ com ALNS ou avaliação final com dados e orçamento correntes.
 
 Como ambos os braços produziram grades completas e factíveis, as diferenças
 da Tabela~\ref{tab:chaves-completo-teste} medem a qualidade das alocações
-pelas penalidades suaves. Com duas chaves, uma aula pode ter prioridade no
-desempate e ainda ocupar qualquer posição da sua lista restrita. Essa liberdade
-oferece uma hipótese para a redução da FO. O diagnóstico de empates em
+pelas penalidades suaves. Ao construir trajetórias entre cromossomos,
+\citeonline{andrade:21} distinguem alterar o valor de uma chave e alterar
+a ordem que as chaves induzem. No decodificador UFES, dois valores podem
+produzir o mesmo desempate ou selecionar a mesma posição na lista restrita.
+Com duas chaves, uma aula pode ter prioridade no desempate e ainda ocupar
+qualquer posição da lista. Essa liberdade oferece uma hipótese para a
+redução da FO. O diagnóstico de empates em
 cromossomos aleatórios não acompanha quais combinações de ordem e posição
 foram preservadas ao longo das gerações. Em \citeonline{sena:22}, o recozimento
 simulado também pode melhorar a grade. Aqui, o motor clássico e os parâmetros
@@ -450,6 +454,15 @@ Sementes adicionais medem robustez condicionada à inicial: construção 42 na
 seleção histórica de 740 iterações e as grades escolhidas no estudo de 100
 sementes nas quatro iniciais temporais. Isso não amplia a diversidade de
 instituições ou semestres, nem mede variabilidade entre iniciais.
+
+Também há um limite para interpretar a factibilidade de uma grade do
+ponto de vista dos estudantes. Na UFES, o avaliador impede sobreposições
+entre aulas que compartilham um currículo, inclusive por vínculo optativo.
+\citeonline{steiner:25} usam a demanda individual por disciplinas para
+distribuir estudantes entre turmas paralelas depois de construir a grade.
+Sem essa informação nas instâncias UFES, a comparação com o Manual mede
+a qualidade nos seis componentes da FO. Ela não permite estimar quantos
+estudantes conseguiriam cursar todas as disciplinas pretendidas.
 
 Inferência entre métodos usa instâncias como blocos, com efeitos e dispersão
 reportados. Poucas instâncias limitam potência. A contribuição reativa exige

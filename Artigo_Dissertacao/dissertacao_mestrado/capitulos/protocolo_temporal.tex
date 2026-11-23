@@ -168,11 +168,14 @@ Para a finalidade de preparar iniciais salvas, adotou-se FO gulosa:
 há soluções factíveis disponíveis em todas as instâncias, sua qualidade
 é melhor tanto nas médias condicionais quanto nos menores valores
 observados, e seu posto médio permanece o menor mesmo incluindo as
-falhas de construção. A decisão admite várias tentativas offline e
-validação antes de promover uma grade. Não implica que FO gulosa seja
-preferível quando se exige sucesso em uma única tentativa, nem que
-produzirá o melhor resultado após um mesmo orçamento de ALNS. Essa
-última afirmação exigiria comparar a busca iniciada por cada construtivo.
+falhas de construção. A decisão admite várias tentativas e validação antes
+de promover uma grade. Se houver apenas uma tentativa, a regularidade de
+MRV--LCV ganha importância. Em CB-CTT, \citeonline{rosarivera:21} usam
+características da grade inicial para prever qual algoritmo de melhoria
+terá melhor desempenho a partir dela. Nas 1.600 construções da UFES,
+observa-se a grade ao fim da construção. Para saber se a vantagem inicial
+de FO gulosa persiste após a busca, seria preciso aplicar o ALNS às
+grades dos quatro métodos sob o mesmo orçamento.
 
 \subsection{Seleção e preservação das quatro iniciais}
 
