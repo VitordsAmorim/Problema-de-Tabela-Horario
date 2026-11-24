@@ -13,6 +13,12 @@ O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e 
 separados, controle uniforme e referências externas de qualidade. Inclui também a seção
 e a tabela exploratórias do BRKGA UFES; o estudo MILP pertence à dissertação.
 
+Prioridade imediata: irace BRKGA de uma chave nas seis instâncias de treino da VIX.
+As duas rodadas ALNS e sua seleção já estão concluídas. A avaliação posterior usa
+20 sementes por instância, 180 s totais, uma thread e sequência na VIX.
+Comparação de genes fica para etapa posterior; ablação é opcional de baixa prioridade.
+Decisões e limites estão no [registro central](PENDENCIAS.md#prioridades-e-decisões-para-as-próximas-campanhas).
+
 ## Tempo, repetições e critérios de parada
 
 Os perfis experimentais vigentes usam teto de **180 s por execução**. Os lotes
@@ -112,6 +118,14 @@ por execução, com duas rodadas independentes de até 900 avaliações. A sele�
 as elites distintas e a referência em cinco sementes novas por instância de treino.
 O [guia Windows](EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix) reúne
 os comandos do BAT para conferir, executar e consultar o andamento.
+
+Esse é o fluxo vigente recomendado. Os perfis `6h`, `24h` e `semana` do terminal
+`irace_brkga_api.ps1` preservam a amostra histórica de quatro instâncias e não devem
+ser executados junto com a sequência atual como se fossem etapas complementares.
+Um gene usa a mesma chave para prioridade e escolha do candidato; dois genes separam
+essas decisões. O próximo trabalho comparativo deverá explicitar se conserva os
+parâmetros ou se sintoniza cada representação separadamente; ele não é condição
+para sintonizar a referência de um gene agora.
 
 ### Sequência de cinco dias por método na VIX
 

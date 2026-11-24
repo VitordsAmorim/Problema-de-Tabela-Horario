@@ -13,6 +13,24 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 23/11/2026 — Prioridades VIX e seleção explícita dos genes no terminal irace
+
+O autor confirma a VIX para os próximos experimentos, com 20 sementes por instância,
+180 s totais, uma thread e execução sequencial. As duas rodadas ALNS e a seleção
+`r02_elite004` estão concluídas; nova sintonia ALNS não é requisito imediato.
+A auditoria das reservadas recebe baixa prioridade operacional, sem dispensar a
+condição para declarar independência. A ablação reativa–uniforme passa a opcional de
+baixa prioridade e a comparação entre genes fica para trabalho futuro.
+
+O terminal dos perfis históricos de quatro instâncias passa a usar um gene por padrão
+e aceita dois explicitamente. Uma chave tem configuração complementar, nomes com
+`_1gene` e sementes deslocadas em 100.000; duas conservam nomes e sementes legados.
+O espaço de uma chave já disponível é reutilizado, mantendo os cinco parâmetros e
+RCL 2–8. Manifestos e calibrações não são reinterpretados entre representações.
+O fluxo recomendado na VIX continua sendo o BAT próprio de uma chave nas seis
+instâncias atuais, com duas rodadas de até 900 avaliações; os perfis históricos não
+são etapas adicionais desse fluxo. Nenhuma campanha é iniciada por esta preparação.
+
 ## 23/11/2026 — Nova sintonia BRKGA de uma chave na VIX
 
 O autor escolheu iniciar outra sintonia para a representação corrente da UFES.

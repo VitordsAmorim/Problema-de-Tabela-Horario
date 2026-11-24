@@ -7,6 +7,28 @@ Este registro não autoriza executar novas campanhas, alterar campanhas congelad
 publicar artefatos no Google Drive. O recorte ALNS autorizado está no projeto;
 os registros intermediários do racing e o BRKGA permanecem na pasta recebida da VIX.
 
+## Prioridades e decisões para as próximas campanhas
+
+O padrão e a referência BRKGA UFES são **uma chave por aula com API C++**. Duas chaves
+continuam disponíveis como opção explícita para trabalho comparativo posterior.
+A máquina definida é a **VIXNBK235659**, com **20 sementes por instância, 180 s totais,
+uma thread e execução sequencial** na avaliação dos algoritmos. As duas rodadas ALNS
+e sua seleção estão concluídas; outra sintonia ALNS não é requisito neste momento.
+As repetições do irace são distintas das 20 sementes da avaliação posterior.
+
+| Prioridade | Trabalho | Estado e dependência |
+|---|---|---|
+| Imediata | Sintonizar o BRKGA de uma chave na VIX | Fluxo de seis instâncias preparado; falta executar a calibração própria, duas rodadas e seleção. Os cinco parâmetros serão escolhidos no treino |
+| Alta | Congelar e preparar a avaliação comum | Máquina, amostra e orçamento definidos; faltam configuração BRKGA selecionada, revisão, sementes, entradas, fixações e planos finais |
+| Alta | Consolidar análises e textos | ALNS tem seleção concluída `r02_elite004`; avaliação final e comparação entre métodos ainda exigem novas coletas |
+| Posterior | Comparar uma e duas chaves | Definir se a pergunta é o efeito da representação com parâmetros fixos ou o desempenho de versões sintonizadas separadamente; não bloqueia o irace atual |
+| Baixa, opcional | Ablação ALNS reativa–uniforme | Controle implementado; execução e análise adiadas. Seria útil para atribuir contribuição à seleção reativa |
+| Baixa operacional | Auditar a influência das observações nas reservadas | Adiada pelo autor; continua necessária antes de declarar independência do teste |
+
+Essa organização não inicia campanhas nem encerra as pendências de evidência. A
+auditoria e a ablação não são pré-requisitos para iniciar o racing no treino, mas
+limitam, respectivamente, as alegações de independência e de contribuição reativa.
+
 ## Situação da sequência VIX e próximos passos
 
 - [x] ~~Preparar as seis iniciais e calibrar o ALNS na VIX.~~ A preparação reproduziu
@@ -32,8 +54,9 @@ os registros intermediários do racing e o BRKGA permanecem na pasta recebida da
   evidência parcial na revisão `07ecb53d9910929c3eb10b2aef0c0967af34f06b`,
   com 487 avaliações em cache na primeira rodada.
 - [ ] Preparar a avaliação final com as configurações e a revisão executável congeladas.
-  Isso depende da auditoria de exposição das reservadas e da definição de sementes,
-  máquina e orçamento da matriz comum.
+  Máquina e orçamento definidos: VIX, 20 sementes por instância, 180 s totais,
+  uma thread e sequência. Falta definir as sementes e congelar a matriz; a declaração
+  de independência depende da auditoria de exposição das reservadas.
 
 Origem dos arquivos recebidos, com racing intermediário e BRKGA mantidos fora do checkout:
 `C:\Users\Vitor\Documents\Mestrado UFES\resultados_vix_5dias_20261123_172012\outputs\ufes\`.
@@ -223,7 +246,7 @@ coleta de sintonia não encerra automaticamente a escrita da avaliação final.
   autor sobre as exposições nas duas máquinas, incluindo os lotes de novembro, conforme
   [decisões em aberto](#decisões-em-aberto). Concluir quando a alegação de independência
   estiver delimitada pela auditoria; novas sementes não eliminam influência anterior.
-- [ ] **D2 — Preencher e interpretar a ablação reativa–uniforme (Q1).** Inserir tabela,
+- [ ] **D2 — Opcional, baixa prioridade: ablação reativa–uniforme (Q1).** Inserir tabela,
   diferenças por instância, dispersão e inferência admitida pelo protocolo. Concluir com
   direção, magnitude e consistência do efeito na configuração congelada, sem alegar
   comparação de variantes ressintonizadas ou equivalência por ausência de significância.
@@ -262,8 +285,8 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
 ## Decisões em aberto
 
 - **Campanha após a nova sintonia:** depois de concluir o irace e congelar os
-  parâmetros selecionados, preparar N execuções por instância, inicialmente N = 20,
-  com sementes distintas e orçamento comum. Preservar a melhor solução factível de
+  parâmetros selecionados, preparar N = 20 execuções por instância na VIX,
+  com sementes distintas, 180 s totais, uma thread e sequência. Preservar a melhor solução factível de
   **cada execução**, identificada por instância, configuração e semente: são 20
   melhores por instância quando N = 20. Exportar somente essas grades nos formatos
   disponíveis de cada modelo (Excel, TXT oficial no ITC e demais exportações existentes),
@@ -271,7 +294,7 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
   Conservar metadados e estatísticas de todas as execuções, inclusive interrupções e
   falhas, e usar uma campanha preservada, fora dos slots de teste. Preparação e coleta
   permanecem pendentes; a gravação automática TXT/JSON do ALNS-ITC já está disponível.
-- **Exposição das reservadas:** o autor ainda precisa conferir se os lotes
+- **Exposição das reservadas, baixa prioridade operacional:** o autor ainda precisa conferir se os lotes
   `ufes_20_sementes_1480`, `ufes_20_sementes_180s` e `ufes_20_sementes_180s_20261109`
   influenciaram parâmetros, operadores, modelo ou orçamento, incluindo o histórico da
   outra máquina. A declaração histórica de ausência de influência não cobre esses
@@ -291,7 +314,8 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
 - **Seleção temporal:** preservar o critério e a regra de empate da seleção ALNS concluída;
   qualquer nova seleção deve ser declarada antes de reavaliar elites
   com sementes inéditas; confirmação de desempenho usa os dados reservados.
-- **Ablação:** UFES aceita `uniforme` como controle. Mantém aquecimento sem reposição,
+- **Ablação opcional, baixa prioridade:** execução adiada pelo autor. UFES aceita
+  `uniforme` como controle. Mantém aquecimento sem reposição,
   sorteios, iniciais, portfólio e parâmetros; probabilidades ficam em 1/n. B delimita
   métricas; delta não atua nesse controle. A campanha deve alterar somente a seleção.
 - **BRKGA na dissertação.** O autor adiou a decisão entre justificar o critério
@@ -318,8 +342,11 @@ por penalidade artificial quando falta solução factível. O planejamento hist�
 ALG_20232, ALG_20241, ALG_20261, ALG_20262, VIX_20232, VIX_20241, VIX_20251,
 VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez horas
 nominais sequenciais, além de preparação, encerramento e consolidação.
-Para uma nova campanha, definir a matriz a partir da partição vigente de seis instâncias de treino
-e seis reservadas e registrar a configuração obtida com uma chave por aula.
+Para a nova campanha na VIX, a matriz vigente tem seis instâncias de treino e seis
+reservadas. Vinte sementes em cada uma das doze instâncias correspondem a **240
+execuções e 12 h nominais por método**, além de preparação e persistência. Registrar
+a configuração obtida com uma chave por aula e distinguir treino de avaliação
+reservada. O plano completo ainda precisa ser preparado e congelado.
 
 Configuração utilizada na coleta exploratória: primeira elite **3** do irace BRKGA API de seis horas,
 com população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,
@@ -336,7 +363,7 @@ Antes de executar, falta:
    uma chave por aula, os parâmetros completos, a origem do irace, o commit, Python 3.11.9, lock,
    compilação C++ e hashes da API/DLL. Qualquer reavaliação para escolher parâmetros
    deve ocorrer somente no treino, antes desse congelamento.
-2. **Definir a máquina e auditar 20 sementes novas.** Conferir o histórico das duas
+2. **Usar a VIX e auditar 20 sementes novas.** Conferir o histórico das duas
    máquinas antes de fixar os identificadores, conservando sementes de algoritmo,
    construção e irace em campos distintos. Para comparação direta com o ALNS,
    coletar ambos sob mesma máquina e protocolo; não reunir tempos da VIX e Brisingr.

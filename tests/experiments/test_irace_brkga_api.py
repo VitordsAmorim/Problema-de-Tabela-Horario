@@ -15,20 +15,21 @@ from timetable.experiments.comparacao.sintonia import texto_parametros, valores_
 pytestmark = pytest.mark.rapido
 
 
-def plano_api():
+def plano_api(genes=2):
     p = modelo("ufes", "brkga")
-    p.update(motor_brkga="api_cpp", genes_por_aula=2, tempo_total_s=180,
-             espaco_parametros="brkga_api_ufes", compilacao_api={"sha256": "binario"})
+    espaco = "brkga_api_ufes_uma_chave" if genes == 1 else "brkga_api_ufes"
+    p.update(motor_brkga="api_cpp", genes_por_aula=genes, tempo_total_s=180,
+             espaco_parametros=espaco, compilacao_api={"sha256": "binario"})
     return p
 
 
 @pytest.mark.parametrize("perfil", ["24h", "semana"])
 def test_maquinas_separam_pastas_e_sementes_sem_mudar_vix(monkeypatch, perfil):
     original = (RAIZ / fluxo.CONFIG).read_bytes()
-    vix, pvix = fluxo.carregar(RAIZ, perfil, "VIX")
+    vix, pvix = fluxo.carregar(RAIZ, perfil, "VIX", genes_por_aula=2)
     monkeypatch.setattr(fluxo.platform, "node", lambda: "bRiSiNgR")
-    local, plocal = fluxo.carregar(RAIZ, perfil, "Auto")
-    assert (local, plocal) == fluxo.carregar(RAIZ, perfil, "Brisingr")
+    local, plocal = fluxo.carregar(RAIZ, perfil, "Auto", genes_por_aula=2)
+    assert (local, plocal) == fluxo.carregar(RAIZ, perfil, "Brisingr", genes_por_aula=2)
     assert local["maquina"] == "Brisingr"
     assert vix["maquina"] == "VIXNBK235659"
     assert vix["nome_calibracao"] == "calibracao_irace_brkga_api_180s"
@@ -44,8 +45,48 @@ def test_maquinas_separam_pastas_e_sementes_sem_mudar_vix(monkeypatch, perfil):
     assert len(sementes) == len(set(sementes))
     for chave in ("instancias", "referencia", "racing", "calibracao", "tempo_total_s"):
         assert local[chave] == vix[chave]
-    assert fluxo.carregar(RAIZ, perfil, "VIX") == (vix, pvix)
+    assert fluxo.carregar(RAIZ, perfil, "VIX", genes_por_aula=2) == (vix, pvix)
     assert (RAIZ / fluxo.CONFIG).read_bytes() == original
+
+
+@pytest.mark.parametrize("perfil", ["6h", "24h", "semana"])
+@pytest.mark.parametrize("maquina", ["VIX", "Brisingr"])
+def test_um_gene_padrao_isola_sementes_e_pastas_do_legado(perfil, maquina):
+    original = (RAIZ / fluxo.CONFIG).read_bytes()
+    novo, perfil_novo = fluxo.carregar(RAIZ, perfil, maquina)
+    antigo, perfil_antigo = fluxo.carregar(RAIZ, perfil, maquina, genes_por_aula=2)
+    assert novo["genes_por_aula"] == 1
+    assert antigo["genes_por_aula"] == 2
+    assert (novo, perfil_novo) == fluxo.carregar(RAIZ, perfil, maquina, genes_por_aula=1)
+    assert set(fluxo.pastas(RAIZ, novo, perfil_novo)).isdisjoint(
+        fluxo.pastas(RAIZ, antigo, perfil_antigo))
+    sufixo = "_1gene_brisingr" if maquina == "Brisingr" else "_1gene"
+    assert novo["nome_calibracao"].endswith(sufixo)
+    assert perfil_novo["nome"].endswith(sufixo)
+    assert novo["sementes_calibracao"] == [s + 100000 for s in antigo["sementes_calibracao"]]
+    for campo in ("seeds_irace", "sementes_selecao"):
+        assert perfil_novo[campo] == [s + 100000 for s in perfil_antigo[campo]]
+    for campo in ("instancias", "referencia", "racing", "calibracao", "tempo_total_s"):
+        assert novo[campo] == antigo[campo]
+    assert (RAIZ / fluxo.CONFIG).read_bytes() == original
+
+
+@pytest.mark.parametrize("genes", [0, 3, True, 1.0, "1"])
+def test_representacao_invalida_nao_carrega_perfil(genes):
+    with pytest.raises(ValueError, match="gene"):
+        fluxo.carregar(RAIZ, "24h", genes_por_aula=genes)
+
+
+@pytest.mark.parametrize("genes", [1, 2])
+def test_plano_base_preserva_representacao_ate_o_target(monkeypatch, genes):
+    config, _ = fluxo.carregar(RAIZ, "24h", genes_por_aula=genes)
+    monkeypatch.setattr(fluxo, "referencias", lambda *a: ({}, {}, []))
+    monkeypatch.setattr(fluxo, "conferir_binario", lambda: (None, {"sha256": "binario"}))
+    plano = fluxo.plano_base(RAIZ, config)
+    assert plano["genes_por_aula"] == genes
+    assert plano["espaco_parametros"] == plano_api(genes)["espaco_parametros"]
+    conferir_motor(plano)
+    assert valores_configuracao(plano, config["referencia"]) == config["referencia"]
 
 
 def test_auto_vix_e_maquina_desconhecida(monkeypatch):
@@ -71,6 +112,7 @@ def test_conferencia_recusa_vix_na_brisingr_sem_busca(monkeypatch):
         config, perfil = fluxo.carregar(RAIZ, "24h", maquina)
         resultado = fluxo.conferir(RAIZ, config, perfil, "Rscript")
         assert resultado["buscas_executadas"] == 0
+        assert resultado["genes_por_aula"] == 1
         assert resultado["maquina"] == config["maquina"]
         assert bool(resultado["pendencias"]) == (maquina == "VIX")
         assert resultado["calibracao"].endswith(config["nome_calibracao"])
@@ -149,8 +191,9 @@ def test_motor_recusa_combinacoes_incompativeis(campo, valor):
         conferir_motor(p)
 
 
-def test_rcl_um_recusada_inclusive_no_target():
-    p = plano_api()
+@pytest.mark.parametrize("genes", [1, 2])
+def test_rcl_um_recusada_inclusive_no_target(genes):
+    p = plano_api(genes)
     with pytest.raises(ValueError, match="RCL"):
         adaptadores.parametros(p, {"parametros": {"rcl_tamanho": 1}})
     p["calibracao_temporal"] = {"dominio": [20, 42]}
@@ -158,11 +201,12 @@ def test_rcl_um_recusada_inclusive_no_target():
     assert '(20, 42)' in texto and '(2, 8)' in texto
 
 
+@pytest.mark.parametrize("genes", [1, 2])
 @pytest.mark.parametrize("campo,valor", [("populacao", 43), ("rcl_tamanho", 1),
                                          ("fracao_elite", .9), ("populacao", 20.5)])
-def test_target_respeita_faixa_calibrada(campo, valor):
+def test_target_respeita_faixa_calibrada(campo, valor, genes):
     config, _ = fluxo.carregar(RAIZ, "24h")
-    p = plano_api()
+    p = plano_api(genes)
     p["calibracao_temporal"] = {"dominio": [20, 42]}
     valores = {**config["referencia"], campo: valor}
     with pytest.raises(ValueError):
@@ -201,24 +245,37 @@ def test_dominio_reduz_populacao_e_para_se_nao_houver_margem():
         fluxo.dominio_populacao([ruim])
 
 
-def test_comprovante_conserva_orcamento_motor_e_fontes(monkeypatch, tmp_path):
-    p = plano_api()
+@pytest.mark.parametrize("genes", [1, 2])
+def test_comprovante_conserva_orcamento_motor_e_fontes(monkeypatch, tmp_path, genes):
+    p = plano_api(genes)
     m = {"plano": p, "ambiente": {"maquina": "teste"}, "codigo": {"commit": "abc"},
          "entradas_sha256": {"entrada.txt": "hash"}, "sha256": "manifesto"}
     monkeypatch.setattr(campanha, "conferir", lambda *args: m)
     monkeypatch.setattr(campanha, "resultados", lambda *args: (m, [linha(.5)]))
     prova = fluxo.obter_calibracao(tmp_path)
     assert prova["dominio"] == [20, 53]
-    assert prova["limite_s"] == 180 and prova["genes_por_aula"] == 2
+    assert prova["limite_s"] == 180 and prova["genes_por_aula"] == genes
     assert prova["compilacao_api"] == p["compilacao_api"]
-    assert prova["espaco_parametros"] == "brkga_api_ufes"
+    assert prova["espaco_parametros"] == p["espaco_parametros"]
     assert prova["entradas_sha256"] == m["entradas_sha256"]
     assert prova["sha256"] == identidade({k: v for k, v in prova.items() if k != "sha256"})
 
 
-def test_preparar_nao_executa_busca_e_retomada_nao_regrava(monkeypatch, tmp_path):
-    config, perfil = fluxo.carregar(RAIZ, "24h")
-    monkeypatch.setattr(fluxo, "plano_base", lambda *args: plano_api())
+@pytest.mark.parametrize("genes", [1, 2])
+def test_calibracao_nao_pode_ser_reutilizada_entre_representacoes(genes):
+    p = plano_api(genes)
+    prova = {"espaco_parametros": p["espaco_parametros"], "motor_brkga": "api_cpp",
+             "genes_por_aula": 3 - genes, "compilacao_api": p["compilacao_api"]}
+    prova["sha256"] = identidade(prova)
+    p["calibracao_temporal"] = prova
+    with pytest.raises(ValueError, match="genes_por_aula"):
+        fluxo.conferir_calibracao(p)
+
+
+@pytest.mark.parametrize("genes", [1, 2])
+def test_preparar_nao_executa_busca_e_retomada_nao_regrava(monkeypatch, tmp_path, genes):
+    config, perfil = fluxo.carregar(RAIZ, "24h", genes_por_aula=genes)
+    monkeypatch.setattr(fluxo, "plano_base", lambda *args: plano_api(genes))
     monkeypatch.setattr(fluxo, "obter_calibracao", lambda *args: {"dominio": [20, 25]})
     monkeypatch.setattr(fluxo, "conferir_calibracao", lambda *args: None)
     planos = []
@@ -229,9 +286,27 @@ def test_preparar_nao_executa_busca_e_retomada_nao_regrava(monkeypatch, tmp_path
     assert planos[0]["configuracoes"][0]["parametros"]["populacao"] == 25
     assert config["referencia"]["populacao"] == 30
     (tmp_path / "manifesto.json").write_text("{}")
-    monkeypatch.setattr(campanha, "conferir", lambda *args: {"preservado": True})
-    assert fluxo.preparar(RAIZ, config, perfil, tmp_path, tmp_path) == {"preservado": True}
+    manifesto = {"preservado": True, "plano": planos[0]}
+    monkeypatch.setattr(campanha, "conferir", lambda *args: manifesto)
+    assert fluxo.preparar(RAIZ, config, perfil, tmp_path, tmp_path) == manifesto
     assert len(planos) == 1
+
+
+@pytest.mark.parametrize("genes", [1, 2])
+@pytest.mark.parametrize("etapa", ["calibrar", "preparar"])
+def test_retomada_recusa_representacao_divergente_sem_busca(
+    monkeypatch, tmp_path, genes, etapa,
+):
+    config, perfil = fluxo.carregar(RAIZ, "24h", genes_por_aula=genes)
+    (tmp_path / "manifesto.json").write_text("{}")
+    monkeypatch.setattr(campanha, "conferir", lambda *a: {"plano": plano_api(3 - genes)})
+    monkeypatch.setattr(campanha, "executar_plano", lambda *a: pytest.fail("busca iniciada"))
+    monkeypatch.setattr(campanha, "preparar", lambda *a: pytest.fail("manifesto sobrescrito"))
+    with pytest.raises(ValueError, match="Representação"):
+        if etapa == "calibrar":
+            fluxo.calibrar(RAIZ, config, tmp_path)
+        else:
+            fluxo.preparar(RAIZ, config, perfil, tmp_path, tmp_path)
 
 
 def test_execucao_exige_check_da_mesma_campanha(monkeypatch, tmp_path):

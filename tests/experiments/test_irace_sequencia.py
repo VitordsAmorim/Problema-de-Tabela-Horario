@@ -184,6 +184,43 @@ def test_referencias_vix_divergentes_impedem_calibracao(planos, tmp_path):
         fluxo.preparar_referencias_brkga(c, base, tmp_path)
 
 
+def test_importacao_referencias_encaminha_um_gene_ao_decoder(planos, tmp_path, monkeypatch):
+    config = json.loads((RAIZ / fluxo.CONFIG_UMA_CHAVE).read_bytes())
+    _, base = planos
+    arquivo = tmp_path / config["config_referencias"]
+    arquivo.parent.mkdir(parents=True)
+    arquivo.write_bytes(b"{}")
+    config["referencias_sha256"] = fluxo.sha256_arquivo(arquivo)
+    original_config = copy.deepcopy(config)
+    original_base = copy.deepcopy(base)
+    entradas = {
+        nome: {**base["entradas"][nome], "maquina_construcao": "VIXNBK235659",
+               "inicial_sha256": f"hash_inicial_{nome}"}
+        for nome in config["instancias"]
+    }
+    chamadas = []
+
+    def importar(config_decoder, raiz):
+        chamadas.append(config_decoder)
+        assert raiz == tmp_path
+        assert config_decoder["genes_por_aula"] == 1
+        assert config_decoder["brkga"]["genes_por_aula"] == 1
+        return entradas, {"colecao/manifesto.json": "hash_colecao"}, []
+
+    monkeypatch.setattr(fluxo.irace_brkga_api, "referencias", importar)
+    pronto = fluxo.preparar_referencias_brkga(config, base, tmp_path)
+    assert len(chamadas) == 1
+    assert config == original_config and "genes_por_aula" not in config
+    assert base == original_base
+    for nome in config["instancias"]:
+        assert pronto["entradas"][nome]["maquina_construcao"] == "VIXNBK235659"
+        assert pronto["entradas"][nome]["inicial_sha256"] == entradas[nome]["inicial_sha256"]
+    assert pronto["fontes_auxiliares_sha256"] == {
+        "colecao/manifesto.json": "hash_colecao",
+        config["config_referencias"]: config["referencias_sha256"],
+    }
+
+
 def test_falha_alns_preserva_erro_e_nao_inicia_brkga(coordenador, monkeypatch):
     c, p, passos, raiz = coordenador
 

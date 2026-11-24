@@ -1,0 +1,9 @@
+{
+  "versao": 1,
+  "config_base": "config/ufes/irace_brkga_api.json",
+  "genes_por_aula": 1,
+  "espaco_parametros": "brkga_api_ufes_uma_chave",
+  "sufixo": "_1gene",
+  "deslocamento_sementes": 100000,
+  "uso": "Nova sintonia de uma chave compartilhada no treino, com calibração própria por máquina. Não reutilizar a calibração nem a seleção de dois genes."
+}

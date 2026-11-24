@@ -155,7 +155,41 @@ O piloto de motores e o perfil de sintonia abaixo admitem a API. Planos temporai
 compatibilidade. Não retomar campanhas Python com a API. Seleção e avaliação conservam
 a identidade do motor e recusam outra compilação, inclusive com os mesmos parâmetros.
 
+### Sintonia vigente: uma chave na VIX
+
+O fluxo recomendado para a próxima campanha é
+[`irace_brkga_uma_chave_vix.json`](../config/ufes/irace_brkga_uma_chave_vix.json):
+seis instâncias de treino, calibração própria na VIX, duas rodadas de até 900 avaliações
+a 180 s totais e seleção das elites e referência em cinco sementes novas por instância.
+O [guia Windows](EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix) reúne os
+comandos de `iniciar_irace_brkga_uma_chave.bat`, que usa diretamente o Python e evita
+o bloqueio conhecido do executável filho PowerShell na VIX. Não iniciar também os
+perfis históricos abaixo como se fossem etapas adicionais dessa sequência.
+
+Uma chave determina tanto a prioridade da aula quanto a escolha na lista de candidatos;
+duas chaves separam essas decisões. A implementação mantém o mesmo motor C++ e o mesmo
+decodificador canônico, com representação explícita nos planos. O padrão e referência
+são uma chave; dois genes permanecem disponíveis para comparação futura.
+
+Recomendação para os parâmetros: sintonizar conjuntamente população, fração de elite,
+fração de mutantes, probabilidade de herança e tamanho da lista de candidatos no
+[espaço de uma chave](../tuning/irace/comparacao/brkga_api_ufes_uma_chave_parameters.txt).
+As faixas são população 20–100, elite 0,10–0,35, mutantes 0,05–0,30, herança 0,55–0,90
+e lista inteira 2–8; a calibração própria limita a população antes do racing. Lista
+de tamanho 1 desativaria a escolha do candidato pela chave. Esses limites não são
+parâmetros selecionados, e `cfg3`, obtida com dois genes, não substitui essa sintonia.
+
 ### Sintonia da API: 6 horas, 24 horas e uma semana
+
+Estes perfis conservam a amostra histórica de **quatro instâncias**, enquanto o fluxo
+vigente acima usa seis. O terminal tem padrão `-GenesPorAula 1`; a opção explícita
+`-GenesPorAula 2` preserva a representação, nomes e sementes legados. Os exemplos desta
+seção indicam dois genes para consultar os perfis históricos sem mudar sua identidade.
+Para uma nova sintonia de uma chave nessa amostra histórica, o
+[overlay próprio](../config/ufes/irace_brkga_api_1gene.json) acrescenta `_1gene` ao nome,
+antes de `_brisingr` quando aplicável, e 100.000 às sementes de calibração, irace e
+seleção. Usa o espaço `brkga_api_ufes_uma_chave`, sem importar calibração de dois genes.
+Essa alternativa não substitui automaticamente a campanha vigente de seis instâncias.
 
 O perfil [irace_brkga_api.json](../config/ufes/irace_brkga_api.json) permite VIXNBK235659 ou Brisingr,
 Python 3.11.9, R 4.6.1, irace 4.4.3, uma thread e avaliações sequenciais de **180 s totais**.
@@ -167,7 +201,7 @@ acervos podem ser reunidos sem colisão de nomes ou sementes. Os domínios e or�
 os mesmos, mas cada máquina mede sua própria calibração. Não reunir as execuções das duas
 máquinas como repetições do mesmo experimento nem transportar a calibração entre elas.
 Somente ALG_20232, ALG_20241, VIX_20232 e VIX_20241 participam da calibração, racing e seleção.
-Nesta sintonia, a API mantém dois genes por aula, uma população e nenhuma busca local. As referências de
+Com `-GenesPorAula 2`, a API mantém dois genes por aula, uma população e nenhuma busca local. As referências de
 fixações são as quatro iniciais selecionadas para o ALNS em `config/ufes/alns_irace_11.json`,
 com suas sementes individuais e hashes; já estão no Git e não viram população BRKGA.
 O custo de preparar essa referência não é uma construção de indivíduos BRKGA. A remedição
@@ -209,12 +243,12 @@ Os perfis de 24 h e semana mantêm seus controles, sementes e diretórios própr
 Não reutilizar a calibração exploratória para mudar uma campanha já preparada.
 
 ```powershell
-.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 6h -Etapa Conferir
-.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 6h -Etapa Completo -MaquinaOciosa
+.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 6h -Etapa Conferir -GenesPorAula 2
+.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 6h -Etapa Completo -MaquinaOciosa -GenesPorAula 2
 # Em outro terminal, após a preparação do racing:
-.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 6h -Etapa Status
+.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 6h -Etapa Status -GenesPorAula 2
 # Após concluir, lista candidatas e referência sem novas buscas:
-.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 6h -Etapa Resumir
+.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 6h -Etapa Resumir -GenesPorAula 2
 ```
 
 Na VIX, substituir `-Maquina Brisingr` por `-Maquina VIX`. Antes de atualizar uma revisão
@@ -235,7 +269,8 @@ o fluxo para antes do irace. A referência de população 30 é reduzida ao teto
 O domínio medido substitui a faixa de população do
 [arquivo de parâmetros](../tuning/irace/comparacao/brkga_api_ufes_parameters.txt).
 Os demais domínios são elite 0,10–0,35, mutantes 0,05–0,30, herança elite 0,55–0,90 e
-RCL inteira 2–8. RCL 1 é excluída porque desativa a escolha pelo segundo gene.
+RCL inteira 2–8. RCL 1 é excluída porque desativa a escolha pela chave do candidato,
+compartilhada ou separada conforme a representação.
 O racing usa blocos completos das quatro instâncias, `firstTest=1`, `eachTest=1`, `mu=4`,
 confiança 0,95, Friedman e elitismo; capping e postselection desligados. O target devolve
 a melhor FO factível dentro do prazo, ou `1e12` sem solução factível; falha técnica interrompe
@@ -247,8 +282,8 @@ entre calibração, sintonia e seleção. Os perfis exigem código commitado e e
 Compilar explicitamente e conferir antes da primeira coleta (não iniciam buscas):
 
 ```powershell
-.\scripts\experimentos\irace_brkga_api.ps1 -Etapa Compilar
-.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Conferir
+.\scripts\experimentos\irace_brkga_api.ps1 -Etapa Compilar -GenesPorAula 2
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Conferir -GenesPorAula 2
 ```
 
 `Conferir` verifica versões, referências, hashes, compilação e revisão; retorna falha se
@@ -259,18 +294,18 @@ Quando a máquina estiver livre, escolher o perfil desejado:
 
 ```powershell
 # Calibra, congela o plano, verifica o target real e inicia somente o racing de 24h:
-.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Completo -MaquinaOciosa
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Completo -MaquinaOciosa -GenesPorAula 2
 
 # Em outro momento: três rodadas independentes; reutiliza calibração íntegra e compatível:
-.\scripts\experimentos\irace_brkga_api.ps1 -Perfil semana -Etapa Completo -MaquinaOciosa
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil semana -Etapa Completo -MaquinaOciosa -GenesPorAula 2
 ```
 
 Para indicar explicitamente a Brisingr, acrescentar `-Maquina Brisingr` a cada etapa,
 inclusive `Conferir`, `Status` e `Selecionar`; por exemplo:
 
 ```powershell
-.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 24h -Etapa Conferir
-.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 24h -Etapa Completo -MaquinaOciosa
+.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 24h -Etapa Conferir -GenesPorAula 2
+.\scripts\experimentos\irace_brkga_api.ps1 -Maquina Brisingr -Perfil 24h -Etapa Completo -MaquinaOciosa -GenesPorAula 2
 ```
 
 São campanhas separadas, não uma ampliação do manifesto de 24h. A semanal parte da referência
@@ -288,11 +323,11 @@ R pode ser indicado por `-Rscript 'C:/Program Files/R/R-4.6.1/bin/Rscript.exe'`.
 
 ```powershell
 # Consulta durante a execução, em outro terminal:
-.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Status
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Status -GenesPorAula 2
 # Depois de concluir todas as rodadas, consultar elites sem iniciar novas buscas:
-.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Resumir
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Resumir -GenesPorAula 2
 # Etapa adicional: elites distintas + referência, quatro instâncias e 15 sementes novas:
-.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Selecionar -MaquinaOciosa
+.\scripts\experimentos\irace_brkga_api.ps1 -Perfil 24h -Etapa Selecionar -MaquinaOciosa -GenesPorAula 2
 ```
 
 Trocar `24h` por `semana` ou `6h` seleciona a outra campanha. `Selecionar` custa 60 avaliações por
@@ -307,6 +342,12 @@ A seleção acrescenta `_selecao` ao nome da campanha correspondente.
 Conservar pastas completas (Rdata, recibos, coleções SQLite e logs), calibração e referências
 ao transferir os dados; não copiar apenas ponteiros de registros nem a DLL/`.venv`.
 Nenhum destes comandos preenche automaticamente a tabela do artigo ou inicia avaliação final.
+
+Manter `-GenesPorAula` igual em todas as etapas, inclusive `Status` e `Resumir`.
+Sem essa opção o terminal aponta para um gene. Na CLI Python, o equivalente é
+`--genes-por-aula 1|2`, com padrão 1. Nomes e sementes preservados não autorizam
+retomar manifestos antigos com revisão nova; usar a revisão original ou preparar
+outra campanha, preservando a evidência parcial existente.
 
 ### Piloto temporal Python versus API híbrida
 

@@ -38,7 +38,8 @@ ALNS exige inicial salva e validada. Ambiente experimental: Python 3.11.9 na `.v
 A UFES tem doze instâncias reais: seis de treino (incluindo ALG_20251 e ALG_20252)
 e seis reservadas no
 [protocolo](config/ufes/protocolo.toml). A aprovação das entradas por hash não encerra a
-auditoria do uso anterior das reservadas; essa conferência permanece pendente.
+auditoria do uso anterior das reservadas; essa conferência permanece pendente,
+com baixa prioridade operacional e sem declaração de independência enquanto não concluída.
 As duas ALG de 2025 têm grades completas revalidadas pelo avaliador canônico;
 caracterização e evidências em [dados UFES](data/pacotes_instancias/README.md).
 
@@ -52,6 +53,11 @@ na primeira rodada. A nova sintonia usa uma chave por aula e calibração própr
 `r03_c374`, escolhida em 960 reavaliações a 740 iterações, é referência histórica;
 a [consulta em Excel](docs/EXPERIMENTOS.md#consulta-visual-ufes-em-excel) usa essa configuração
 somente para inspeção. Comparação temporal e ablação científicas continuam pendentes.
+As próximas campanhas usam a VIX, 20 sementes por instância, 180 s totais, uma thread
+e execução sequencial. A ablação é opcional de baixa prioridade e a comparação entre
+genes fica para trabalho posterior. As duas rodadas ALNS já estão concluídas; não
+há exigência de um terceiro irace agora. Prioridades e entregas permanecem no
+[registro de pendências](docs/PENDENCIAS.md#prioridades-e-decisões-para-as-próximas-campanhas).
 
 O [estudo dos construtivos](docs/EXPERIMENTOS.md#estudo-dos-construtivos-ufes) usa 100 sementes
 compartilhadas no treino; a [comparação de chaves BRKGA](docs/BRKGA_E_CPLEX.md#comparação-ufes-de-uma-ou-duas-chaves-por-aula)

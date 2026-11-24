@@ -54,6 +54,8 @@ def test_check_real_api_cache_e_binario_congelado(repositorio, tmp_path, monkeyp
         assert motor["nome"] == "api_cpp" and motor["compilacao"] == p["compilacao_api"]
         assert r["entrada"]["decodificador"]["genes_por_aula"] == genes
         assert r["depois"]["avaliacao"]["hard_ok"]
+        assert r["status"] == "admissivel"
+        assert r["orcamento"]["criterio"] == "tempo"
         assert r["contabilidade"]["limite_s"] == 5
     sintonia.rodar_irace(pasta, rscript, check=True)
     assert recibos == {f: f.read_bytes() for f in recibos}
@@ -75,6 +77,8 @@ def test_check_real_api_cache_e_binario_congelado(repositorio, tmp_path, monkeyp
     campanha.worker(destino, m["tarefas"][0]["id"])
     _, linhas = campanha.resultados(destino)
     registro = linhas[0]["registro"]
+    assert registro["entrada"]["decodificador"]["genes_por_aula"] == genes
+    assert linhas[0]["observacao"]["factivel"]
     assert registro["orcamento"]["geracoes_completas"] > 0
     assert registro["desempenho"]["populacao_inicial_completa"]
     for fase in ("decodificacao", "validacao"):
@@ -93,8 +97,9 @@ def test_racing_perfis_com_r_real_e_custo_sintetico(tmp_path, perfil, custo):
     config, perfil_config = carregar(RAIZ, perfil, "VIX" if perfil == "6h" else "Brisingr")
     rodada = tmp_path / "rodada"
     rodada.mkdir()
-    shutil.copyfile(RAIZ / "tuning/irace/comparacao/brkga_api_ufes_parameters.txt",
-                    rodada / "parameters.txt")
+    p = modelo("ufes", "brkga")
+    p.update(motor_brkga="api_cpp", espaco_parametros="brkga_api_ufes_uma_chave")
+    shutil.copyfile(sintonia.arquivo_parametros(p), rodada / "parameters.txt")
     nomes = list(config["referencia"])
     (rodada / "default.txt").write_text(" ".join(nomes) + "\n" + " ".join(
         str(config["referencia"][n]) for n in nomes) + "\n", encoding="utf-8")

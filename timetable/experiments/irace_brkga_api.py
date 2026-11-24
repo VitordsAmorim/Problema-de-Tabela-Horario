@@ -23,15 +23,40 @@ from timetable.experiments.revisoes import identificar, raiz_dados
 from timetable.solver.brkga.compilar_api import conferir_binario
 
 CONFIG = "config/ufes/irace_brkga_api.json"
+CONFIG_UM_GENE = "config/ufes/irace_brkga_api_1gene.json"
 ETAPAS = ("conferir", "calibrar", "preparar", "verificar", "executar", "completo",
           "status", "selecionar", "resumir")
 
 
-def carregar(raiz: Path, perfil: str, maquina: str = "VIX") -> tuple[dict, dict]:
+def carregar(raiz: Path, perfil: str, maquina: str = "VIX",
+             genes_por_aula: int = 1) -> tuple[dict, dict]:
+    if type(genes_por_aula) is not int or genes_por_aula not in {1, 2}:
+        raise ValueError("BRKGA exige um ou dois genes por aula")
     config = campanha.ler(raiz / CONFIG)
     if (config["versao"] != 1 or config["tempo_total_s"] != 180
             or config["parallel"] != 1 or perfil not in config["perfis"]):
         raise ValueError("Perfil exige 180 segundos totais e execução sequencial")
+    config["genes_por_aula"] = genes_por_aula
+    config["espaco_parametros"] = "brkga_api_ufes"
+    if genes_por_aula == 1:
+        representacao = campanha.ler(raiz / CONFIG_UM_GENE)
+        if (representacao["versao"] != 1 or representacao["genes_por_aula"] != 1
+                or representacao["config_base"] != CONFIG
+                or representacao["espaco_parametros"] != "brkga_api_ufes_uma_chave"):
+            raise ValueError("Configuração de uma chave incompatível")
+        config["espaco_parametros"] = representacao["espaco_parametros"]
+        sufixo = representacao["sufixo"]
+        deslocamento = representacao["deslocamento_sementes"]
+        config["nome_calibracao"] += sufixo
+        config["sementes_calibracao"] = [
+            s + deslocamento for s in config["sementes_calibracao"]]
+        for p in config["perfis"].values():
+            p["nome"] += sufixo
+            if "nome_calibracao" in p:
+                p["nome_calibracao"] += sufixo
+            for campo in ("seeds_irace", "sementes_selecao", "sementes_calibracao"):
+                if campo in p:
+                    p[campo] = [s + deslocamento for s in p[campo]]
     escolhido = config["perfis"][perfil]
     for campo in ("nome_calibracao", "sementes_calibracao"):
         if campo in escolhido:
@@ -86,7 +111,8 @@ def referencias(config: dict, raiz: Path) -> tuple[dict, dict, list[str]]:
             if sha256_bytes(fisico.read_bytes()) != ref["inicial_sha256"]:
                 raise ValueError("Inicial selecionada alterada")
             preparar_decoder("ufes", caminho(raiz, ref["arquivo"]), referencia=logico,
-                             seed_referencia=ref["seed_construcao"])
+                             seed_referencia=ref["seed_construcao"],
+                             chave_compartilhada=config["genes_por_aula"] == 1)
             for path in (fisico, logico.parent.parent / "manifesto.json"):
                 hashes[path.resolve().relative_to(raiz.resolve()).as_posix()] = sha256_bytes(
                     path.read_bytes())
@@ -118,7 +144,9 @@ def conferir(raiz: Path, config: dict, perfil: dict, rscript: str) -> dict:
         config["sementes_calibracao"])
     return {"buscas_executadas": 0, "perfil": perfil["nome"], "motor": "api_cpp",
             "maquina": config["maquina"], "calibracao": str(piloto), "resultados": str(pasta),
-            "genes_por_aula": 2, "tempo_total_s": 180, "parallel": 1,
+            "genes_por_aula": config["genes_por_aula"],
+            "espaco_parametros": config["espaco_parametros"],
+            "tempo_total_s": 180, "parallel": 1,
             "avaliacoes_solicitadas_irace": total, "horas_nominais_irace": total * 180 / 3600,
             "avaliacoes_calibracao": n_calibracao, "avaliacoes_check": 3,
             "horas_nominais_com_preparacao": (total + n_calibracao + 3) * 180 / 3600,
@@ -142,19 +170,24 @@ def plano_base(raiz: Path, config: dict) -> dict:
     p["particoes"]["treino"] = nomes
     p["instancias"] = nomes
     p["instancias_sintonia"] = nomes.copy()
-    p.update(tempo_total_s=180, parallel=1, motor_brkga="api_cpp", genes_por_aula=2,
+    genes = config["genes_por_aula"]
+    p.update(tempo_total_s=180, parallel=1, motor_brkga="api_cpp", genes_por_aula=genes,
              maquina_perfil=config["maquina"],
-             compilacao_api=conferir_binario()[1], espaco_parametros="brkga_api_ufes",
+             compilacao_api=conferir_binario()[1],
+             espaco_parametros=config["espaco_parametros"],
              racing=config["racing"], sementes=config["sementes_calibracao"],
              configuracoes=[{"id": "referencia", "referencia": True,
                              "parametros": config["referencia"]}],
-             notas=["API C++ e decoder Python; dois genes; 180 s totais; sem busca local."])
+             notas=[f"API C++ e decoder Python; {genes} gene(s); 180 s totais; "
+                    "sem busca local."])
     for nome, ref in refs.items():
         p["entradas"][nome].update(inicial=ref["inicial"],
                                   seed_construcao=ref["seed_construcao"])
     # Congelar também a coleção que resolve referências lógicas e os perfis de entrada.
     for relativo in (CONFIG, config["config_entradas"], config["config_referencias"]):
         hashes[relativo] = sha256_bytes((raiz / relativo).read_bytes())
+    if genes == 1:
+        hashes[CONFIG_UM_GENE] = sha256_bytes((raiz / CONFIG_UM_GENE).read_bytes())
     p["fontes_auxiliares_sha256"] = hashes
     return p
 
@@ -216,7 +249,7 @@ def obter_calibracao(pasta: Path) -> dict:
 
 def calibrar(raiz: Path, config: dict, pasta: Path) -> None:
     if (pasta / "manifesto.json").exists():
-        campanha.conferir(pasta)
+        conferir_representacao(campanha.conferir(pasta), config)
     else:
         auditoria = auditar_sementes(raiz, config["sementes_calibracao"])
         if auditoria["conflitos"] or auditoria["erros"]:
@@ -234,7 +267,9 @@ def calibrar(raiz: Path, config: dict, pasta: Path) -> None:
 
 def preparar(raiz: Path, config: dict, perfil: dict, piloto: Path, pasta: Path) -> dict:
     if (pasta / "manifesto.json").exists():
-        return campanha.conferir(pasta)
+        manifesto = campanha.conferir(pasta)
+        conferir_representacao(manifesto, config)
+        return manifesto
     p = plano_base(raiz, config)
     prova = obter_calibracao(piloto)
     p.update(nome=perfil["nome"], etapa="sintonia", calibracao_temporal=prova,
@@ -244,6 +279,14 @@ def preparar(raiz: Path, config: dict, perfil: dict, piloto: Path, pasta: Path) 
     p["configuracoes"][0]["parametros"]["populacao"] = min(30, prova["dominio"][1])
     conferir_calibracao(p)
     return campanha.preparar(p, pasta)
+
+
+def conferir_representacao(manifesto: dict, config: dict) -> None:
+    """Nunca retomar uma coleção de outra representação pelo mesmo destino."""
+    plano = manifesto["plano"]
+    if (plano.get("genes_por_aula") != config["genes_por_aula"]
+            or plano.get("espaco_parametros") != config["espaco_parametros"]):
+        raise ValueError("Representação do manifesto diverge da configuração solicitada")
 
 
 def executar(pasta: Path, rscript: str) -> None:
@@ -299,6 +342,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=ETAPAS)
     ap.add_argument("--perfil", choices=["6h", "24h", "semana"], default="24h")
+    ap.add_argument("--genes-por-aula", type=int, choices=[1, 2], default=1,
+                    help="Uma chave por padrão; duas preservam os perfis explícitos legados")
     ap.add_argument("--maquina", type=str.casefold, choices=["auto", "brisingr", "vix"],
                     default="auto")
     ap.add_argument("--rscript", default=os.environ.get("TT_RSCRIPT") or shutil.which("Rscript")
@@ -306,7 +351,7 @@ def main() -> int:
     ap.add_argument("--maquina-ociosa", action="store_true")
     args = ap.parse_args()
     raiz = raiz_dados().resolve()
-    config, perfil = carregar(raiz, args.perfil, args.maquina)
+    config, perfil = carregar(raiz, args.perfil, args.maquina, args.genes_por_aula)
     piloto, pasta = pastas(raiz, config, perfil)
     if args.etapa == "conferir":
         resultado = conferir(raiz, config, perfil, args.rscript)

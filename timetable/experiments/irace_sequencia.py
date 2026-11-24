@@ -196,7 +196,8 @@ def preparar_referencias_brkga(config: dict, plano: dict, raiz: Path) -> dict:
     arquivo = raiz / config["config_referencias"]
     if not arquivo.is_file() or sha256_arquivo(arquivo) != config["referencias_sha256"]:
         raise ValueError(f"Plano das seis referências VIX ausente ou divergente: {arquivo}")
-    entradas, hashes, pendencias = irace_brkga_api.referencias(config, raiz)
+    config_decoder = {**config, "genes_por_aula": config["brkga"]["genes_por_aula"]}
+    entradas, hashes, pendencias = irace_brkga_api.referencias(config_decoder, raiz)
     if pendencias:
         raise ValueError("\n".join(pendencias))
     novo = copy.deepcopy(plano)
