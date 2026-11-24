@@ -41,20 +41,23 @@ salvos e a montagem do relatório ficam em
   [testes](tests/README.md) e [referências](docs/referencias/README.md).
 - [Decisões importantes](CHANGELOG.md).
 
-A UFES tem doze instâncias reais: seis de treino (incluindo ALG_20251 e ALG_20252)
-e seis reservadas no
-[protocolo](config/ufes/protocolo.toml). A aprovação das entradas por hash não encerra a
-auditoria do uso anterior das reservadas; essa conferência permanece pendente,
-com baixa prioridade operacional e sem declaração de independência enquanto não concluída.
+A UFES tem doze instâncias reais: seis de treino e seis de teste, com três de Alegre
+e três de Vitória em cada grupo, conforme o [protocolo](config/ufes/protocolo.toml).
+ALG_20251 e VIX_20251 integram o treino; ALG_20252 integra o teste das próximas campanhas.
+A participação anterior de ALG_20252 na sintonia ALNS permanece registrada: a divisão
+atual não torna seu teste independente dessa seleção. A auditoria das demais exposições
+permanece pendente, com baixa prioridade operacional.
 As duas ALG de 2025 têm grades completas revalidadas pelo avaliador canônico;
 caracterização e evidências em [dados UFES](data/pacotes_instancias/README.md).
 
 O espaço temporal ALNS `alns_ufes_11` explora 11 parâmetros conjuntamente, com reais
 em escala linear e temperaturas inicial e mínima absolutas. Na VIXNBK235659, a sequência
-de cinco dias por método preparou as iniciais e calibrou o treino de seis instâncias.
+de cinco dias por método preparou as iniciais e calibrou seu conjunto de seis instâncias,
+que incluía ALG_20252. Esse conjunto permanece identificado nos registros preservados.
 Após duas rodadas do irace, o ALNS selecionou `r02_elite004` em 330 reavaliações
 factíveis a 180 s. O BRKGA de duas chaves concluiu a calibração e foi interrompido
-na primeira rodada. A nova sintonia usa uma chave por aula e calibração própria.
+na primeira rodada. A nova sintonia usa uma chave por aula, treino com três instâncias
+de cada campus e calibração própria, em pastas com sufixo `_treino_3x3`.
 [Execução na VIX](docs/EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix).
 `r03_c374`, escolhida em 960 reavaliações a 740 iterações, é referência histórica;
 a [consulta em Excel](docs/EXPERIMENTOS.md#consulta-visual-ufes-em-excel) usa essa configuração

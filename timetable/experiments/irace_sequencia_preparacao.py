@@ -42,8 +42,10 @@ def preparar_iniciais(config: dict, plano: dict, pasta: Path, raiz: Path, codigo
     base = copy.deepcopy(plano)
     for n in config["instancias"]:
         base["entradas"][n] = novas[n] if n in novas else medido["entradas"][n]
-    base.update(etapa="piloto", sementes=config["alns"]["sementes_piloto"],
-                horizonte_resfriamento_iteracoes=config["alns"]["horizonte_piloto_provisorio"])
+    perfil = config.get("alns", config["brkga"])
+    base.update(etapa="piloto", sementes=perfil["sementes_piloto"])
+    if "alns" in config:
+        base["horizonte_resfriamento_iteracoes"] = perfil["horizonte_piloto_provisorio"]
     return etapa_preservada(pasta, "iniciais", lambda d: iniciais.preparar_iniciais(
         base, d / "conjunto", d / "plano.json"))
 

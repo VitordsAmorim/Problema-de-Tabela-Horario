@@ -13,8 +13,10 @@ O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e 
 separados, controle uniforme e referências externas de qualidade. Inclui também a seção
 e a tabela exploratórias do BRKGA UFES; o estudo MILP pertence à dissertação.
 
-Prioridade imediata: irace BRKGA de uma chave nas seis instâncias de treino da VIX.
-As duas rodadas ALNS e sua seleção já estão concluídas. A avaliação posterior usa
+Prioridade imediata: irace BRKGA de uma chave nas seis instâncias de treino da VIX,
+com três de cada campus. As duas rodadas ALNS e sua seleção estão concluídas no
+conjunto de origem, que incluía ALG_20252; não são uma sintonia refeita nesta divisão.
+A avaliação posterior usa
 20 sementes por instância, 180 s totais, uma thread e sequência na VIX.
 Comparação de genes fica para etapa posterior; ablação é opcional de baixa prioridade.
 Decisões e limites estão no [registro central](PENDENCIAS.md#prioridades-e-decisões-para-as-próximas-campanhas).
@@ -98,10 +100,12 @@ empates usam a menor semente. O plano registra caminho, hash e semente por inst�
 | VIX_20232 | 1010 | 355 |
 | VIX_20241 | 1035 | 155 |
 
-O plano-base deixa em aberto as iniciais de ALG_20251 e ALG_20252. Na sequência de
-cinco dias, a VIX preparou ambas por seleção de `fo_gulosa_cpp`, com sementes 1052 e
-1071, respectivamente. O registro `preparacao/selecao_novas.json` identifica as duas
-grades utilizadas, separadamente das testemunhas do diagnóstico de factibilidade.
+O plano-base deixa em aberto as iniciais adicionais do treino corrente, ALG_20251
+e VIX_20251, para preparação explícita compatível com a campanha. O acervo da sequência
+VIX de cinco dias contém iniciais de ALG_20251 e ALG_20252 selecionadas por `fo_gulosa_cpp`,
+com sementes 1052 e 1071, respectivamente. Seu `preparacao/selecao_novas.json` conserva
+as duas grades e o conjunto de origem, sem transformar as testemunhas de factibilidade
+em iniciais oficiais nem acrescentar VIX_20251 a uma preparação já concluída.
 
 `manifesto.json` identifica as iniciais e `selecao.json` preserva a origem e o critério.
 O custo creditado é o tempo da construção escolhida mais sua avaliação final, medidos
@@ -111,8 +115,14 @@ tempo medido na máquina da campanha. As iniciais históricas de 20260909 ficam 
 
 ### Sintonia do BRKGA de uma chave na VIX
 
-O [perfil BRKGA](../config/ufes/irace_brkga_uma_chave_vix.json) usa as seis grades
-preservadas da preparação VIX como referências das aulas fixas. A chave de cada aula
+O [perfil BRKGA](../config/ufes/irace_brkga_uma_chave_vix.json) usa o treino corrente:
+ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241 e VIX_20251. A preparação
+explícita preserva as quatro grades históricas aplicáveis e seleciona referências das
+aulas fixas para ALG_20251 e VIX_20251: quatro construtivos × 100 sementes em cada
+instância, 800 construções, com seleção por menor FO factível de `fo_gulosa_cpp` e
+menor semente no empate. Não depende do plano ignorado da preparação VIX anterior.
+Essas grades não integram a população. As pastas com sufixo `_treino_3x3` separam a
+nova coleta das calibrações, caches e seleções anteriores. A chave de cada aula
 determina sua prioridade e a escolha do candidato no decodificador. A calibração mede
 na VIX o domínio de população adequado a essa representação. O orçamento é de 180 s
 por execução, com duas rodadas independentes de até 900 avaliações. A seleção compara
@@ -131,17 +141,20 @@ para sintonizar a referência de um gene agora.
 ### Sequência de cinco dias por método na VIX
 
 Perfil: [`config/ufes/irace_sequencia_5dias.json`](../config/ufes/irace_sequencia_5dias.json).
-Executar somente na **VIXNBK235659 dedicada**, em revisão commitada, com Python 3.11.9,
+Esta alternativa prepara e sintoniza os dois métodos no treino corrente. Não é uma
+etapa obrigatória: as duas rodadas ALNS preservadas continuam concluídas, e a prioridade
+é o BAT exclusivo do BRKGA acima. Executar somente na **VIXNBK235659 dedicada**, em revisão commitada, com Python 3.11.9,
 R 4.6.1, irace 4.4.3 e dependências do lock. O duplo clique em
 [`iniciar_irace_ufes_5dias.bat`](../scripts/experimentos/iniciar_irace_ufes_5dias.bat)
 é o ponto de entrada da preparação comum, do ALNS e do BRKGA API.
 A preparação e a coleta científica ocorrem na VIX; desenvolvimento e testes podem ocorrer
 na Brisingr. Nenhum resultado de calibração da Brisingr substitui a medição na VIX.
 
-O treino contém ALG_20232, ALG_20241, ALG_20251, ALG_20252, VIX_20232 e VIX_20241.
-As seis reservadas ficam fora das buscas. A preparação conserva as quatro iniciais
-selecionadas e remede seu custo exigindo a mesma grade e FO. Nas duas ALG de 2025,
-executa o estudo vigente dos quatro construtivos com sementes 1001–1100 e seleciona
+O treino contém ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241 e VIX_20251.
+As seis de teste ficam fora das buscas. O perfil usa nomes com `_treino_3x3` e sementes
+próprias; não reutiliza as pastas nem a calibração da sequência preservada. A preparação
+conserva as quatro iniciais selecionadas e remede seu custo exigindo a mesma grade e FO.
+Em ALG_20251 e VIX_20251, executa os quatro construtivos com sementes 1001–1100 e seleciona
 somente `fo_gulosa_cpp`: menor FO factível, menor semente no empate. Esse estudo
 adicional precede a janela estimada de dez dias. O BRKGA usa as mesmas referências
 de aulas fixas, **dois genes por aula**, sem inserir essas grades na população.
@@ -172,7 +185,8 @@ com blocos disjuntos e verificação de colisões nos registros locais disponív
 Acervos não disponíveis na máquina não são certificados por essa verificação.
 
 Na cópia recebida da VIX, o ALNS terminou as duas rodadas e selecionou
-`r02_elite004` nas seis instâncias de treino. As 330 reavaliações foram factíveis.
+`r02_elite004` nas seis instâncias do seu treino original, incluindo ALG_20252.
+As 330 reavaliações foram factíveis. A seleção permanece concluída nesse alcance.
 O BRKGA concluiu as 48 execuções de calibração. A primeira rodada de racing foi
 interrompida. O irace recusou a retomada porque a revisão daquela campanha usava
 o mesmo arquivo para leitura e escrita. O autor encerrou essa coleta como parcial
@@ -187,13 +201,13 @@ Um piloto ALNS incompleto fica preservado e ganha outra tentativa. O BRKGA só c
 terminar. Empate fica registrado sem vencedora e não impede a sintonia independente
 do BRKGA. As futuras 20/N execuções de avaliação **não são iniciadas** pelo BAT.
 
-Pastas preservadas:
+Pastas da nova sequência (as pastas sem sufixo pertencem ao acervo preservado):
 
-- `outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/`: `fluxo.json`, `estado.json`,
+- `outputs/ufes/alns/irace/irace_ufes_sequencia_5dias_treino_3x3/`: `fluxo.json`, `estado.json`,
   `execucao.log`, auditoria de sementes e preparação comum das iniciais.
-- `outputs/ufes/alns/irace/alns_ufes_11_vix_5dias/`: calibração, `sintonia/`,
+- `outputs/ufes/alns/irace/alns_ufes_11_vix_5dias_treino_3x3/`: calibração, `sintonia/`,
   `selecao/` e `concluido.json` com a configuração escolhida ou decisão pendente.
-- `outputs/ufes/brkga/irace/brkga_api_ufes_vix_5dias/`: o mesmo conjunto para a API.
+- `outputs/ufes/brkga/irace/brkga_api_ufes_vix_5dias_treino_3x3/`: o mesmo conjunto para a API.
 
 Em cada `selecao/`, `resumo.json` contém factibilidade, FO, tempo e ranking;
 `eventos_melhoria.csv` conserva os pontos para curvas. Manifestos, coleções de registros,
@@ -574,7 +588,7 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 |---|---|
 | Modelo e factibilidade | Avaliadores canônicos, controle RNG UFES e validador oficial ITC são pontos fortes; manter validação completa de cada grade final |
 | Rastreabilidade | Commit, hashes, ambiente, iniciais e sementes separados permitem reprodução sem copiar código em outputs |
-| UFES | Seis instâncias de treino e seis reservadas aprovadas por hash. A auditoria da influência dos lotes ALNS nas reservadas continua pendente. |
+| UFES | Seis instâncias de treino e seis de teste, três de cada campus em cada grupo. ALG_20252 já participou da sintonia ALNS; a auditoria das demais exposições continua pendente. |
 | ITC | Partições explícitas; comp15 equivale a comp03. Relatar o conjunto completo e a análise sem comp15; só esta evita essa exposição específica |
 | Sintonia UFES | ALNS selecionado a 740 iterações em quatro instâncias e a 180 s em seis na sequência VIX. O BRKGA de duas chaves ficou parcial. A nova sintonia de uma chave exige calibração própria na VIX. |
 | Contribuição reativa | Controle uniforme implementado; falta a campanha de ablação. Não atribuir ganhos à seleção reativa antes dela |
@@ -601,26 +615,31 @@ perfil local próprio autorizado, com amostra e tempos separados.
 
 ## Separação das instâncias
 
-O conjunto corrente tem seis instâncias de treino e seis reservadas. A seleção ALNS
-a 740 iterações e os perfis temporais Brisingr e VIX de quatro instâncias abrangem
-ALG_20232, ALG_20241, VIX_20232 e VIX_20241. A sequência VIX de cinco dias
-incluiu também ALG_20251 e ALG_20252, com iniciais explícitas e calibração local
-para as seis de treino. Cada seleção conserva o alcance e o orçamento de seu plano.
+O conjunto corrente tem seis instâncias de treino e seis de teste: três de Alegre
+e três de Vitória em cada grupo. A tabela abaixo vale para as próximas campanhas.
+Cada seleção preservada conserva o conjunto, os hashes e o orçamento do seu plano;
+não atualizar manifestos nem reclassificar retroativamente as avaliações.
+
+O ALNS `r02_elite004` foi selecionado com ALG_20252 no treino. Sua avaliação nessa
+instância não é independente da sintonia, mesmo com novas sementes. VIX_20251 integra
+o treino corrente; a nova divisão, por si só, não elimina exposições anteriores.
+As duas rodadas ALNS permanecem concluídas no seu alcance original; a troca não
+exige automaticamente uma terceira rodada.
 
 | Papel | UFES | ITC |
 |---|---|---|
-| Treino e escolha de parâmetros | ALG_20232, ALG_20241, ALG_20251, ALG_20252, VIX_20232, VIX_20241 | comp01 a comp07 |
+| Treino e escolha de parâmetros | ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241, VIX_20251 | comp01 a comp07 |
 | Validação | Reavaliação das elites no próprio treino | comp08 a comp14, sementes 31 e 47 |
-| Teste reservado | ALG_20261, ALG_20262, VIX_20251, VIX_20252, VIX_20261, VIX_20262 | comp15 a comp21 |
+| Teste | ALG_20252, ALG_20261, ALG_20262, VIX_20252, VIX_20261, VIX_20262 | comp15 a comp21 |
 | Verificação funcional | toy_UFES | Não se aplica |
 
 A coluna ITC coincide com `protocolo.toml`. Por decisão do autor, comp15 integra a
 avaliação final mesmo sendo equivalente a comp03 sob UD2. Essa exposição ao treino fica
 declarada; a comparação inclui o conjunto completo e uma análise de sensibilidade sem comp15.
 
-As quatro instâncias da seleção a 740 iterações e as duas ALG de 2025 estão no treino.
-As seis reservadas têm
-aprovação do autor por hash ([dados](../data/pacotes_instancias/README.md)). Alterar bytes
+As quatro instâncias da seleção a 740 iterações, ALG_20251 e VIX_20251 estão no treino.
+Os hashes e a exposição conhecida de ALG_20252 estão identificados no protocolo e
+no [guia de dados](../data/pacotes_instancias/README.md). Alterar bytes
 invalida a aprovação e exige revisar protocolo e iniciais antes de uma campanha nova.
 Não usar o conjunto reservado
 para escolher intervalos, portfólio, horizonte ou configuração. `train.txt` e `test.txt`
@@ -633,9 +652,11 @@ instâncias mede robustez à aleatoriedade, não generalização.
 Comparar os quatro construtivos com as mesmas 100 sementes (1001–1100) em cada
 instância de treino. O padrão corrente abrange seis instâncias, totalizando 2.400 construções;
 o estudo preservado na Brisingr com ALG_20232, ALG_20241, VIX_20232 e VIX_20241 tem
-1.600 construções. Para as duas ALG de 2025, a preparação da sequência VIX registrou
-800 construções em `preparacao/estudo_novas/execucoes.csv`. As duas coletas usam as
-mesmas sementes e mantêm os tempos separados por máquina. O executor recusa instâncias
+1.600 construções. A preparação preservada da sequência VIX registrou 800 construções
+nas duas ALG de 2025 em `preparacao/estudo_novas/execucoes.csv`; esse acervo conserva
+seu conjunto de origem. Uma coleta corrente usa nome próprio com `_treino_3x3`.
+Não reunir tempos de máquinas diferentes nem apresentar esse acervo como coleta de VIX_20251.
+O executor recusa instâncias
 reservadas. A seed 42 só é acrescentada com `--referencia`, fica fora das estatísticas da amostra e soma quatro
 construções por instância (24 no treino corrente).
 Um intervalo diferente pode ser declarado com `--sementes INICIO FIM`, antes da execução.
@@ -646,8 +667,8 @@ $env:PYTHONHASHSEED = "0"
 $env:PYTHONUTF8 = "1"
 .\.venv\Scripts\python.exe scripts/experimentos/estudo_construtivos_ufes.py --conferir
 # Depois de revisar/commitar a revisão científica e preparar a máquina:
-.\.venv\Scripts\python.exe scripts/experimentos/estudo_construtivos_ufes.py --executar construtivos_treino_100
-.\.venv\Scripts\python.exe scripts/experimentos/estudo_construtivos_ufes.py --resumir construtivos_treino_100
+.\.venv\Scripts\python.exe scripts/experimentos/estudo_construtivos_ufes.py --executar construtivos_treino_100_treino_3x3
+.\.venv\Scripts\python.exe scripts/experimentos/estudo_construtivos_ufes.py --resumir construtivos_treino_100_treino_3x3
 ```
 
 `--conferir` apenas mostra a matriz, parâmetros e hashes, sem construir nem criar campanha.

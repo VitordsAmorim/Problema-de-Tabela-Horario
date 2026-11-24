@@ -746,7 +746,7 @@ def main(argv: list[str] | None = None) -> None:
     ref.add_argument("--sem-referencia", action="store_true",
                      help="Compatibilidade: ausência de referência já é o padrão")
     ap.add_argument("--instancias", nargs="+", metavar="NOME",
-                    help="Somente treino; padrão: as quatro de config/ufes/protocolo.toml")
+                    help="Somente treino; padrão: o conjunto de treino de config/ufes/protocolo.toml")
     args = ap.parse_args(argv)
 
     raiz = raiz_dados()

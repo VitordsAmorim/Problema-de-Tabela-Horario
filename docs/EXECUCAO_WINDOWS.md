@@ -95,8 +95,14 @@ git rev-parse HEAD
 ```
 
 Confira o hash informado na entrega. Depois que `conferir` passar, reserve a máquina,
-mantenha-a na tomada e execute o BAT. O fluxo usa a preparação das seis referências da
-VIX, calibra a população com uma chave e realiza a sintonia e a seleção.
+mantenha-a na tomada e execute o BAT. O fluxo usa o treino corrente com três
+instâncias de cada campus, prepara explicitamente as referências compatíveis das
+seis entradas, calibra a população com uma chave e realiza a sintonia e a seleção.
+O preparo inclui 800 construções em ALG_20251 e VIX_20251 (quatro métodos e 100 sementes
+por instância), além da conferência das quatro grades preservadas. A estimativa de
+cinco dias da sintonia é acrescida desse preparo; não é prazo rígido.
+ALG_20252 fica fora desta sintonia e VIX_20251 participa dela. A nova coleta não
+reutiliza o cache nem a calibração de campanhas com outra divisão.
 
 ```powershell
 .\scripts\experimentos\iniciar_irace_brkga_uma_chave.bat executar
@@ -105,11 +111,15 @@ VIX, calibra a população com uma chave e realiza a sintonia e a seleção.
 Em outro terminal, na mesma raiz, consulte o andamento com
 `.\scripts\experimentos\iniciar_irace_brkga_uma_chave.bat status`. Em caso de interrupção,
 retome com `executar` na mesma revisão e ambiente. Os arquivos da nova campanha ficam em
-`outputs/ufes/brkga/irace/brkga_api_uma_chave_vix/`.
+`outputs/ufes/brkga/irace/brkga_api_uma_chave_vix_treino_3x3/`.
 
-### Sequência histórica de dois métodos
+### Sequência opcional de dois métodos
 
-**Sequência ALNS → BRKGA API, cinco dias estimados por método:** preparar a VIX com
+**Sequência ALNS → BRKGA API, cinco dias estimados por método:** esta alternativa
+usa o treino corrente com três instâncias de cada campus e pastas `_treino_3x3`.
+Não é etapa obrigatória depois das duas rodadas ALNS concluídas; para o próximo BRKGA,
+usar o fluxo de uma chave acima. A coleta preservada que inclui ALG_20252 no treino
+exige sua revisão original para retomada. Para uma nova sequência, preparar a VIX com
 a revisão commitada que contém
 [`iniciar_irace_ufes_5dias.bat`](../scripts/experimentos/iniciar_irace_ufes_5dias.bat),
 a `.venv` local e R/irace nas versões acima. Não copiar a `.venv` da Brisingr.

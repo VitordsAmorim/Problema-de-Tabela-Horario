@@ -35,16 +35,25 @@ def test_modelo_usa_aprovacoes_nominais_e_particoes_disjuntas():
     assert p["equivalencias_declaradas"] == [{"treino": "comp03", "avaliacao_final": "comp15"}]
 
 
-def test_alegre_2025_no_treino_sem_contaminar_teste_reservado():
-    p = modelo("ufes", "alns")
-    novas = {"ALG_20251", "ALG_20252"}
-    assert novas <= set(p["entradas"])
-    assert novas <= set(p["particoes"]["treino"])
-    assert not novas & set(p["aprovacoes_ufes"])
-    assert novas <= set(p["instancias_sintonia"])
-    assert len(p["instancias"]) == 6
+@pytest.mark.parametrize("metodo", ["alns", "brkga"])
+def test_divisao_ufes_tem_tres_instancias_de_cada_campus_por_bloco(metodo):
+    p = modelo("ufes", metodo)
+    treino = {"ALG_20232", "ALG_20241", "ALG_20251", "VIX_20232", "VIX_20241", "VIX_20251"}
+    teste = {"ALG_20252", "ALG_20261", "ALG_20262", "VIX_20252", "VIX_20261", "VIX_20262"}
+    assert set(p["particoes"]["treino"]) == treino
+    assert set(p["particoes"]["avaliacao_final"]) == teste
+    assert treino.isdisjoint(teste) and len(treino | teste) == 12
+    for grupo in (treino, teste):
+        assert sum(n.startswith("ALG_") for n in grupo) == 3
+        assert sum(n.startswith("VIX_") for n in grupo) == 3
+    assert set(p["instancias"]) == set(p["instancias_sintonia"]) == treino
+    assert set(p["aprovacoes_ufes"]) == teste
+    assert p["aprovacoes_ufes"]["ALG_20252"]["independencia_historica"] is False
+    assert "não é teste historicamente independente" in (
+        p["aprovacoes_ufes"]["ALG_20252"]["auditoria_outras_maquinas"])
     assert all(p["entradas"][n]["inicial"] ==
-               "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json" for n in novas)
+               "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json"
+               for n in ("ALG_20251", "VIX_20251"))
     validar_particoes(p["particoes"])
 
 

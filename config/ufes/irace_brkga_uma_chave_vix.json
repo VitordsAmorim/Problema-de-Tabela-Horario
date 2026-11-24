@@ -1,36 +1,83 @@
 {
   "versao": 1,
-  "nome": "controle_brkga_uma_chave_vix",
+  "nome": "controle_brkga_uma_chave_vix_treino_3x3",
   "maquina": "VIXNBK235659",
   "plano_base": "config/ufes/alns_irace_11.json",
-  "config_referencias": "outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/preparacao/iniciais/001/plano.json",
-  "referencias_sha256": "af99873e9b6079f23e920455772878e2ce18780986118017f51bf5bbf98b8e28",
   "tempo_total_s": 180,
   "parallel": 1,
   "horas_planejadas_por_metodo": 120,
   "avaliacao_final": false,
-  "instancias": ["ALG_20232", "ALG_20241", "ALG_20251", "ALG_20252", "VIX_20232", "VIX_20241"],
+  "instancias": [
+    "ALG_20232",
+    "ALG_20241",
+    "ALG_20251",
+    "VIX_20232",
+    "VIX_20241",
+    "VIX_20251"
+  ],
   "brkga": {
-    "nome": "brkga_api_uma_chave_vix",
+    "nome": "brkga_api_uma_chave_vix_treino_3x3",
     "genes_por_aula": 1,
     "max_experiments": 900,
-    "sementes_piloto": [1531001, 1531002],
-    "seeds_irace": [1531201, 1531202],
-    "sementes_selecao": [1531301, 1531302, 1531303, 1531304, 1531305],
+    "sementes_piloto": [
+      1731001,
+      1731002
+    ],
+    "seeds_irace": [
+      1731201,
+      1731202
+    ],
+    "sementes_selecao": [
+      1731301,
+      1731302,
+      1731303,
+      1731304,
+      1731305
+    ],
     "referencia": {
-      "populacao": 30, "fracao_elite": 0.2, "fracao_mutantes": 0.1,
-      "probabilidade_elite": 0.7, "rcl_tamanho": 3
+      "populacao": 30,
+      "fracao_elite": 0.2,
+      "fracao_mutantes": 0.1,
+      "probabilidade_elite": 0.7,
+      "rcl_tamanho": 3
     },
     "calibracao": [
-      {"populacao": 20, "rcl_tamanho": 2},
-      {"populacao": 30, "rcl_tamanho": 3},
-      {"populacao": 60, "rcl_tamanho": 8},
-      {"populacao": 100, "rcl_tamanho": 8}
+      {
+        "populacao": 20,
+        "rcl_tamanho": 2
+      },
+      {
+        "populacao": 30,
+        "rcl_tamanho": 3
+      },
+      {
+        "populacao": 60,
+        "rcl_tamanho": 8
+      },
+      {
+        "populacao": 100,
+        "rcl_tamanho": 8
+      }
     ],
     "racing": {
-      "firstTest": 1, "blockSize": 6, "eachTest": 1, "mu": 6,
-      "confidence": 0.95, "elitist": true, "postselection": false,
-      "testType": "friedman", "nbIterations": 4, "minNbSurvival": 4
+      "firstTest": 1,
+      "blockSize": 6,
+      "eachTest": 1,
+      "mu": 6,
+      "confidence": 0.95,
+      "elitist": true,
+      "postselection": false,
+      "testType": "friedman",
+      "nbIterations": 4,
+      "minNbSurvival": 4
     }
-  }
+  },
+  "novas_iniciais": [
+    "ALG_20251",
+    "VIX_20251"
+  ],
+  "sementes_construcao": [
+    1001,
+    1100
+  ]
 }

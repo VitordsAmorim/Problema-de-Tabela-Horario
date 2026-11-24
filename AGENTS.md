@@ -103,11 +103,14 @@ As quatro iniciais da amostra histórica de treino estão em
 `outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/`,
 selecionadas do estudo de 100 sementes de `fo_gulosa_cpp`, por menor FO factível e
 menor semente no empate: ALG_20232=1035, ALG_20241=1086, VIX_20232=1010, VIX_20241=1035.
-O treino corrente inclui também ALG_20251 e ALG_20252, por decisão do autor.
+O treino corrente inclui também ALG_20251 e VIX_20251, por decisão do autor.
 O plano-base `config/ufes/alns_irace_11.json` conserva os quatro caminhos, sementes e hashes.
-Na sequência VIX de cinco dias, a preparação selecionou as iniciais adicionais de
-`fo_gulosa_cpp` com sementes 1052 e 1071, respectivamente, remediu os custos das
-quatro grades originais e calibrou o conjunto de seis na VIXNBK235659. Consultar
+A preparação das referências do treino corrente seleciona explicitamente iniciais de
+ALG_20251 e VIX_20251 por `fo_gulosa_cpp` no estudo de 100 sementes e quatro métodos.
+Não substituir essas iniciais por testemunhas nem importar calibração de outro conjunto.
+Na sequência VIX preservada de cinco dias, a preparação selecionou as iniciais adicionais
+de ALG_20251 e ALG_20252 por `fo_gulosa_cpp`, com sementes 1052 e 1071, respectivamente,
+remediu os custos das quatro grades originais e calibrou aquele conjunto na VIXNBK235659. Consultar
 os registros de preparação no [protocolo](docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
 As testemunhas de factibilidade não são iniciais oficiais. Para crédito temporal,
 exigir sempre medição na máquina da campanha.
@@ -194,10 +197,12 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   com T0/Tmin absolutos e taxa geométrica derivada do horizonte. O plano-base
   `config/ufes/alns_irace_11.json` depende dos pilotos e de iniciais compatíveis.
   Reprodução preservada: `alns_reativo_740_4inst` (10 parâmetros, 740 iterações). Treino:
-  ALG_20232, ALG_20241, ALG_20251, ALG_20252, VIX_20232, VIX_20241.
-  As campanhas e calibrações preservadas com quatro instâncias mantêm seu alcance.
-  Teste reservado: ALG_20261, ALG_20262,
-  VIX_20251, VIX_20252, VIX_20261, VIX_20262, conforme `config/ufes/protocolo.toml`.
+  ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241, VIX_20251.
+  Teste: ALG_20252, ALG_20261, ALG_20262, VIX_20252, VIX_20261, VIX_20262,
+  conforme `config/ufes/protocolo.toml`: três instâncias de cada campus em cada grupo.
+  Campanhas e calibrações preservadas mantêm suas partições e seu alcance. ALG_20252
+  participou da sintonia e seleção ALNS; não declarar independência desse teste.
+  Novas campanhas usam nomes e pastas próprios, sem retomar o acervo com outra divisão.
   Aprovações valem por hash; auditar uso anterior nas duas máquinas. Não avaliar finalmente
   as seis de treino nem usar as seis reservadas para escolher parâmetros ou orçamento.
   O autor ainda precisa conferir se os lotes ALNS de novembro influenciaram decisões;

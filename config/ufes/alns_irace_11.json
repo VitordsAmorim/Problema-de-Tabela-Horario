@@ -1,6 +1,6 @@
 {
   "versao": 1,
-  "nome": "alns_ufes_11_temporal",
+  "nome": "alns_ufes_11_temporal_treino_3x3",
   "problema": "ufes",
   "metodo": "alns",
   "etapa": "piloto",
@@ -8,6 +8,13 @@
   "particoes_aprovadas": true,
   "escopo_selecao": "treino",
   "aprovacoes_ufes": {
+    "ALG_20252": {
+      "confirmacao_institucional": "Autor autoriza esta entrada no bloco de teste prospectivo.",
+      "auditoria_outras_maquinas": "Uso anterior comprovado nas duas sintonias e na seleção do ALNS; não é teste historicamente independente.",
+      "independencia_historica": false,
+      "sha256": "8337b2a44aa2a6bd5b22007090dc0dd7822446bac56a3a86c2a78a8fd426fa8f",
+      "exposicoes_sem_influencia": []
+    },
     "ALG_20261": {
       "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
       "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
@@ -59,34 +66,6 @@
           "sha256": "873154d2b89afc9d4af186be3ee8f9572d71a97bc4d8e14efb7853423513b363",
           "instancias": [
             "ALG_20262"
-          ],
-          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
-        }
-      ]
-    },
-    "VIX_20251": {
-      "confirmacao_institucional": "Autor confirma as seis entradas; revisará antes do teste se necessário.",
-      "auditoria_outras_maquinas": "Autor confirma: verificações sem influência em parâmetros, operadores, métodos ou orçamento nas duas máquinas.",
-      "sha256": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
-      "exposicoes_sem_influencia": [
-        {
-          "arquivo": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/manifesto.json",
-          "sha256": "39c3560f901f40b9fa0b5298d2fc2470663b039661f8df0dcc39c505a65fd0b7",
-          "instancias": [
-            "ALG_20261",
-            "ALG_20262",
-            "VIX_20251",
-            "VIX_20252",
-            "VIX_20261",
-            "VIX_20262"
-          ],
-          "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
-        },
-        {
-          "arquivo": "outputs/ufes/brkga/campanhas/brkga_20260922_VIX_20251/manifesto.json",
-          "sha256": "49a500a39a0ae15f8a82e871a66d5e83202831a74a894b07cfe04a16d6cfae74",
-          "instancias": [
-            "VIX_20251"
           ],
           "justificativa": "Verificação sem influência nas escolhas, conforme declaração do autor."
         }
@@ -183,15 +162,15 @@
       "ALG_20232",
       "ALG_20241",
       "ALG_20251",
-      "ALG_20252",
       "VIX_20232",
-      "VIX_20241"
+      "VIX_20241",
+      "VIX_20251"
     ],
     "validacao": [],
     "avaliacao_final": [
+      "ALG_20252",
       "ALG_20261",
       "ALG_20262",
-      "VIX_20251",
       "VIX_20252",
       "VIX_20261",
       "VIX_20262"
@@ -280,17 +259,17 @@
     "ALG_20232",
     "ALG_20241",
     "ALG_20251",
-    "ALG_20252",
     "VIX_20232",
-    "VIX_20241"
+    "VIX_20241",
+    "VIX_20251"
   ],
   "instancias_sintonia": [
     "ALG_20232",
     "ALG_20241",
     "ALG_20251",
-    "ALG_20252",
     "VIX_20232",
-    "VIX_20241"
+    "VIX_20241",
+    "VIX_20251"
   ],
   "espaco_parametros": "alns_ufes_11",
   "calibracao_temporal": null,
@@ -352,7 +331,8 @@
     "Orçamento de referência de 180 s. Horizonte 740 provisório para o piloto; o planejamento definitivo exige calibração medida.",
     "Iniciais fixas: melhores grades factíveis de fo_gulosa_cpp no estudo de 100 sementes, com menor seed no empate. Tempos medidos na Brisingr; outra máquina exige remedição explícita do custo.",
     "Os campos max_experiments e seeds_irace permanecem indefinidos até o planejamento após o piloto. Nenhuma campanha está liberada por este rascunho.",
-    "Treino ampliado para seis instâncias. As duas ALG de 2025 exigem iniciais explícitas e medição local; calibrações e seleções preservadas com quatro instâncias não certificam o conjunto ampliado."
+    "Treino com três instâncias por campus. ALG_20251 e VIX_20251 exigem preparação explícita de iniciais e medição local; calibrações anteriores não certificam este conjunto.",
+    "ALG_20252 integra o teste prospectivo, mas já participou da sintonia ALNS; não declarar independência histórica nem reutilizar seleções antigas como sintonia 3x3."
   ],
   "iniciais_fixas": true
 }

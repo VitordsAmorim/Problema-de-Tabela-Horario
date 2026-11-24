@@ -144,8 +144,16 @@ def test_campanha_de_uma_chave_calibra_e_sintoniza_somente_brkga(coordenador, mo
     legado = fluxo.pastas(raiz, anterior)
     novos = fluxo.pastas(raiz, c)
     assert set(legado.values()).isdisjoint(novos.values())
-    monkeypatch.setattr(fluxo, "preparar_referencias_brkga", lambda *a: copy.deepcopy(base))
-    monkeypatch.setattr(prep, "preparar_iniciais", lambda *a: pytest.fail("Preparação do ALNS"))
+    original_base = copy.deepcopy(base)
+
+    def preparar(config, plano, pasta, raiz_dados, codigo):
+        assert config["novas_iniciais"] == ["ALG_20251", "VIX_20251"]
+        assert config["instancias"] == plano["instancias"]
+        assert pasta == novos["controle"] / "preparacao" and raiz_dados == raiz
+        passos.append("referencias_treino")
+        return copy.deepcopy(plano)
+
+    monkeypatch.setattr(prep, "preparar_iniciais", preparar)
     planos = []
     monkeypatch.setattr(fluxo.campanha, "preparar", lambda plano, pasta: planos.append(plano))
 
@@ -156,14 +164,15 @@ def test_campanha_de_uma_chave_calibra_e_sintoniza_somente_brkga(coordenador, mo
 
     monkeypatch.setattr(fluxo, "concluir_metodo", concluir)
     destino = fluxo.executar(c, base, "Rscript")
-    assert passos == ["calibracao_brkga"]
+    assert passos == ["referencias_treino", "calibracao_brkga"]
+    assert base == original_base
     assert fluxo.campanha.ler(destino / "concluido.json") == {"brkga": {"avaliacao_final": False}}
     piloto, sintonia = planos
     assert piloto["genes_por_aula"] == sintonia["genes_por_aula"] == 1
     assert set(piloto["instancias"]) == fluxo.TREINO
     assert len(piloto["configuracoes"]) * len(piloto["sementes"]) * len(fluxo.TREINO) == 48
     assert sintonia["calibracao_temporal"]["dominio"] == [20, 80]
-    assert sintonia["seeds_irace"] == [1531201, 1531202] and sintonia["max_experiments"] == 900
+    assert sintonia["seeds_irace"] == [1731201, 1731202] and sintonia["max_experiments"] == 900
     assert len(sintonia["decisoes_experimentais"]["sementes_selecao"]) == 5
     assert sintonia["espaco_parametros"] == "brkga_api_ufes_uma_chave"
     referencia = sintonia["configuracoes"][0]["parametros"]
@@ -174,51 +183,127 @@ def test_campanha_de_uma_chave_calibra_e_sintoniza_somente_brkga(coordenador, mo
         fluxo.sintonia.arquivo_parametros(dict(sintonia, genes_por_aula=2))
 
 
-def test_referencias_vix_divergentes_impedem_calibracao(planos, tmp_path):
-    c = json.loads((RAIZ / fluxo.CONFIG_UMA_CHAVE).read_bytes())
+@pytest.mark.parametrize("config_path", [fluxo.CONFIG, fluxo.CONFIG_UMA_CHAVE])
+def test_novos_perfis_separam_treino_pastas_e_sementes_historicas(config_path, planos):
+    config = json.loads((RAIZ / config_path).read_bytes())
     _, base = planos
-    arquivo = tmp_path / c["config_referencias"]
-    arquivo.parent.mkdir(parents=True)
-    arquivo.write_bytes(b"{}")
-    with pytest.raises(ValueError, match="ausente ou divergente"):
-        fluxo.preparar_referencias_brkga(c, base, tmp_path)
+    fluxo.conferir_config(config, base)
+    assert config["novas_iniciais"] == ["ALG_20251", "VIX_20251"]
+    assert "VIX_20251" in config["instancias"] and "ALG_20252" not in config["instancias"]
+    assert all(p.name.endswith("_treino_3x3") for p in fluxo.pastas(RAIZ, config).values())
+    antigas = set()
+    for inicio in (1510000, 1520000, 1530000):
+        antigas.update(inicio + s for s in (1001, 1002, 1101, 1102, 1201, 1202,
+                                             1301, 1302, 1303, 1304, 1305))
+    for metodo in fluxo.metodos(config):
+        perfil = config[metodo]
+        atuais = {s for campo in ("sementes_piloto", "sementes_confirmacao",
+                                   "seeds_irace", "sementes_selecao")
+                  for s in perfil.get(campo, [])}
+        assert atuais.isdisjoint(antigas)
+    antigo = copy.deepcopy(base)
+    antigo["instancias"] = ["ALG_20252" if n == "VIX_20251" else n
+                            for n in antigo["instancias"]]
+    with pytest.raises(ValueError, match="seis instâncias de treino"):
+        fluxo.conferir_config(config, antigo)
 
 
-def test_importacao_referencias_encaminha_um_gene_ao_decoder(planos, tmp_path, monkeypatch):
-    config = json.loads((RAIZ / fluxo.CONFIG_UMA_CHAVE).read_bytes())
+@pytest.mark.parametrize("config_path", [fluxo.CONFIG, fluxo.CONFIG_UMA_CHAVE])
+def test_conferir_preparacao_so_le_quatro_iniciais(config_path, planos, monkeypatch, tmp_path):
+    from timetable.experiments import artefatos
+    from timetable.problems.ufes import contexto
+
+    config = json.loads((RAIZ / config_path).read_bytes())
     _, base = planos
-    arquivo = tmp_path / config["config_referencias"]
-    arquivo.parent.mkdir(parents=True)
-    arquivo.write_bytes(b"{}")
-    config["referencias_sha256"] = fluxo.sha256_arquivo(arquivo)
-    original_config = copy.deepcopy(config)
-    original_base = copy.deepcopy(base)
-    entradas = {
-        nome: {**base["entradas"][nome], "maquina_construcao": "VIXNBK235659",
-               "inicial_sha256": f"hash_inicial_{nome}"}
-        for nome in config["instancias"]
-    }
+    original = copy.deepcopy(base)
     chamadas = []
+    contexto_falso = object()
+    monkeypatch.setattr(contexto, "montar_contexto", lambda p: contexto_falso)
 
-    def importar(config_decoder, raiz):
-        chamadas.append(config_decoder)
-        assert raiz == tmp_path
-        assert config_decoder["genes_por_aula"] == 1
-        assert config_decoder["brkga"]["genes_por_aula"] == 1
-        return entradas, {"colecao/manifesto.json": "hash_colecao"}, []
+    def carregar(caminho, instancia, ctx, **kwargs):
+        nome = instancia.stem
+        entrada = base["entradas"][nome]
+        assert caminho == tmp_path / entrada["inicial"] and ctx is contexto_falso
+        assert kwargs == {"seed_esperada": entrada["seed_construcao"],
+                          "sha256_esperado": entrada["inicial_sha256"],
+                          "manifesto_obrigatorio": True}
+        chamadas.append(nome)
 
-    monkeypatch.setattr(fluxo.irace_brkga_api, "referencias", importar)
-    pronto = fluxo.preparar_referencias_brkga(config, base, tmp_path)
-    assert len(chamadas) == 1
-    assert config == original_config and "genes_por_aula" not in config
-    assert base == original_base
-    for nome in config["instancias"]:
-        assert pronto["entradas"][nome]["maquina_construcao"] == "VIXNBK235659"
-        assert pronto["entradas"][nome]["inicial_sha256"] == entradas[nome]["inicial_sha256"]
-    assert pronto["fontes_auxiliares_sha256"] == {
-        "colecao/manifesto.json": "hash_colecao",
-        config["config_referencias"]: config["referencias_sha256"],
+    monkeypatch.setattr(artefatos, "carregar_inicial", carregar)
+    monkeypatch.setattr(prep.estudo_construtivos, "executar",
+                        lambda *a, **k: pytest.fail("Conferência não constrói soluções"))
+    monkeypatch.setattr(fluxo.campanha, "executar_plano",
+                        lambda *a: pytest.fail("Conferência não executa buscas"))
+    esperado = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
+    assert fluxo.conferir_preparacao(config, base, tmp_path) == {
+        "referencias_conferidas": esperado,
+        "preparacao_pendente": ["ALG_20251", "VIX_20251"], "buscas_executadas": 0,
     }
+    assert chamadas == esperado and base == original
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_conferir_preparacao_recusa_inicial_divergente(planos, monkeypatch, tmp_path):
+    from timetable.experiments import artefatos
+    from timetable.problems.ufes import contexto
+
+    config, base = planos
+    monkeypatch.setattr(contexto, "montar_contexto", lambda p: object())
+
+    def falhar(*args, **kwargs):
+        raise ValueError("Hash da inicial divergente")
+
+    monkeypatch.setattr(artefatos, "carregar_inicial", falhar)
+    with pytest.raises(ValueError, match="Hash da inicial divergente"):
+        fluxo.conferir_preparacao(config, base, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("config_path", [fluxo.CONFIG, fluxo.CONFIG_UMA_CHAVE])
+def test_preparo_novo_treino_preserva_quatro_e_seleciona_duas(config_path, planos,
+                                                           monkeypatch, tmp_path):
+    config = json.loads((RAIZ / config_path).read_bytes())
+    _, base = planos
+    original = copy.deepcopy(base)
+    etapas = []
+    existentes = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
+
+    def etapa(pasta, nome, tarefa):
+        etapas.append(nome)
+        return tarefa(pasta / nome)
+
+    def remedir(plano, destino, **kwargs):
+        assert plano["instancias"] == existentes
+        return copy.deepcopy(plano)
+
+    def estudar(destino, raiz, nomes, sementes, referencia, codigo, ambiente):
+        assert nomes == ["ALG_20251", "VIX_20251"]
+        assert sementes == list(range(1001, 1101)) and referencia is None
+        etapas.append("estudo_duas_novas")
+
+    def exportar(estudo, conjunto, **kwargs):
+        for nome in config["novas_iniciais"]:
+            caminho = conjunto / nome / "melhor.json"
+            caminho.parent.mkdir(parents=True)
+            caminho.write_text(json.dumps({"seed_construcao": 1050}), encoding="utf-8")
+
+    monkeypatch.setattr(prep, "etapa_preservada", etapa)
+    monkeypatch.setattr(prep.selecao_iniciais, "remedir", remedir)
+    monkeypatch.setattr(prep.estudo_construtivos, "executar", estudar)
+    monkeypatch.setattr(prep.selecao_iniciais, "exportar", exportar)
+    monkeypatch.setattr(prep.iniciais, "preparar_iniciais",
+                        lambda plano, pasta, saida: copy.deepcopy(plano))
+    pronto = prep.preparar_iniciais(config, base, tmp_path / "preparo", tmp_path, {})
+    assert etapas == ["remedicao", "estudo_duas_novas", "selecao_novas", "iniciais"]
+    assert pronto["instancias"] == config["instancias"]
+    for nome in existentes:
+        assert pronto["entradas"][nome] == original["entradas"][nome]
+    for nome in config["novas_iniciais"]:
+        entrada = pronto["entradas"][nome]
+        assert entrada["seed_construcao"] == 1050
+        assert entrada["inicial_sha256"] == fluxo.sha256_arquivo(tmp_path / entrada["inicial"])
+    assert pronto["entradas"]["ALG_20252"] == original["entradas"]["ALG_20252"]
+    assert base == original
 
 
 def test_falha_alns_preserva_erro_e_nao_inicia_brkga(coordenador, monkeypatch):

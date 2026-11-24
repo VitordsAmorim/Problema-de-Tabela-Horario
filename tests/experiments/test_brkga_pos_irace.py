@@ -1,6 +1,7 @@
 """A coleta das seis pendentes preserva a configuração e não refaz o treino."""
 
 import copy
+import json
 import sys
 
 import pytest
@@ -29,6 +30,28 @@ def test_matriz_congelada_preserva_particoes_e_primeira_elite(perfil, tempo):
         assert {t["seed"] for t in tarefas if t["instancia"] == n} == set(c["sementes"])
         assert "medicao_construcao" not in p["entradas"][n]
     assert p["independencia_teste"] == "nao_declarada"
+
+
+def test_perfil_40s_preserva_plano_cientifico_e_fontes_historicas():
+    from timetable.experiments.comparacao.dados import modelo
+
+    fonte = RAIZ / fluxo.PLANO_HISTORICO
+    config = RAIZ / fluxo.CONFIG
+    bytes_antes = fonte.read_bytes(), config.read_bytes()
+    antigo = json.loads(bytes_antes[0])["plano"]
+    atual = fluxo.plano_base(RAIZ, fluxo.carregar(RAIZ, "10min"))
+    diferentes = {"compilacao_api", "fontes_auxiliares_sha256"}
+    assert {k: v for k, v in atual.items() if k not in diferentes} == {
+        k: v for k, v in antigo.items() if k not in diferentes}
+    assert "VIX_20251" in atual["particoes"]["avaliacao_final"]
+    assert "ALG_20252" not in atual["entradas"]
+    assert "VIX_20251" in modelo("ufes", "brkga")["particoes"]["treino"]
+    fontes = atual["fontes_auxiliares_sha256"]
+    assert fontes[fluxo.PLANO_HISTORICO] == fluxo.sha256_arquivo(fonte)
+    assert fontes[fluxo.CONFIG] == fluxo.sha256_arquivo(config)
+    origem = atual["origem_irace"]["arquivo"]
+    assert fontes[origem] == antigo["fontes_auxiliares_sha256"][origem]
+    assert bytes_antes == (fonte.read_bytes(), config.read_bytes())
 
 
 def test_perfil_10min_separa_pasta_e_sementes_sem_mudar_configuracao():

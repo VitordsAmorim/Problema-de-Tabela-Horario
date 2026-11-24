@@ -36,7 +36,7 @@
       "seed_construcao": 1052
     },
     "ALG_20252": {
-      "particao": "treino",
+      "particao": "avaliacao_final",
       "arquivo": "data/instances/ufes/ALG_20252.txt",
       "instancia_sha256": "8337b2a44aa2a6bd5b22007090dc0dd7822446bac56a3a86c2a78a8fd426fa8f",
       "referencia_fixas": "outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/preparacao/iniciais/001/conjunto/iniciais_ufes/ALG_20252/melhor.json",
@@ -76,7 +76,7 @@
       "seed_construcao": 42
     },
     "VIX_20251": {
-      "particao": "avaliacao_final",
+      "particao": "treino",
       "arquivo": "data/instances/ufes/VIX_20251.txt",
       "instancia_sha256": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
       "referencia_fixas": "outputs/ufes/solucoes_construtivas/campanhas/referencias_fixas_milp_ufes_20261124/construtivos/VIX_20251/melhor.json",

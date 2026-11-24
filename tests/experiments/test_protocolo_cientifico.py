@@ -51,6 +51,28 @@ def test_teste_ufes_recusa_bytes_novos_e_reutilizacao_do_treino(teste_ufes):
         conferir_teste_ufes(p, raiz)
 
 
+def test_exposicao_comprovada_impede_independencia_sem_acervo_local(tmp_path):
+    from tests.apoio.caminhos import RAIZ
+    from timetable.experiments.comparacao.exposicao import protocolo_ufes
+
+    relativo = "config/ufes/protocolo.toml"
+    protocolo = tmp_path / relativo
+    protocolo.parent.mkdir(parents=True)
+    protocolo.write_bytes((RAIZ / relativo).read_bytes())
+    nome = "ALG_20252"
+    vigente = protocolo_ufes(tmp_path)
+    entrada = tmp_path / vigente["instancias"][nome]["arquivo"]
+    entrada.parent.mkdir(parents=True)
+    entrada.write_bytes((RAIZ / vigente["instancias"][nome]["arquivo"]).read_bytes())
+    plano = {"particoes": {"avaliacao_final": [nome]},
+             "entradas": {nome: vigente["instancias"][nome]},
+             "aprovacoes_ufes": {nome: vigente["aprovacoes_ufes"][nome]}}
+    assert not (tmp_path / "outputs").exists()
+    assert usos_locais(tmp_path, [nome])["instancias"][nome] == []
+    with pytest.raises(ValueError, match="uso anterior em sintonia.*não é independente"):
+        conferir_teste_ufes(plano, tmp_path)
+
+
 def test_piloto_conhecido_exige_declaracao_e_tuning_impede_teste(teste_ufes):
     p, raiz, entrada = teste_ufes
     path = raiz / "outputs/ufes/brkga/campanhas/piloto/manifesto.json"

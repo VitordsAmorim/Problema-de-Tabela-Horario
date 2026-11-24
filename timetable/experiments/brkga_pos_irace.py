@@ -11,7 +11,6 @@ from timetable.experiments.artefatos import carregar_inicial, sha256_arquivo
 from timetable.experiments.chaves_brkga import ambiente_execucao, auditar_sementes
 from timetable.experiments.comparacao import campanha
 from timetable.experiments.comparacao.analise import estatisticas, salvar_csv
-from timetable.experiments.comparacao.dados import modelo
 from timetable.experiments.comparacao.exposicao import TREINO_UFES_HISTORICO
 from timetable.experiments.comparacao.protocolo import caminho, identidade, validar_plano
 from timetable.experiments.persistencia import travar_diretorio
@@ -20,8 +19,22 @@ from timetable.problems.ufes.contexto import montar_contexto
 from timetable.solver.brkga.compilar_api import conferir_binario
 
 CONFIG = "config/ufes/brkga_pos_irace.json"
+PLANO_HISTORICO = "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json"
 ETAPAS = ("conferir", "preparar", "executar", "completo", "status", "resumir")
 PERFIS = ("180s", "10min", "ALG_20262_40s")
+
+
+def plano_historico(raiz: Path) -> dict:
+    """Lê o escopo preservado da coleta, sem aplicar as partições atuais."""
+    fonte = campanha.ler(raiz / PLANO_HISTORICO)
+    plano = fonte["plano"]
+    if (fonte["tipo"] != "recorte_tabela_brkga_ufes" or fonte["versao"] != 1
+            or plano["configuracao_congelada"] != CONFIG
+            or plano["particoes"]["treino"] != list(TREINO_UFES_HISTORICO)
+            or plano["etapa"] != "execucao_congelada"
+            or plano["independencia_teste"] != "nao_declarada"):
+        raise ValueError("Fonte diverge do escopo histórico BRKGA congelado")
+    return copy.deepcopy(plano)
 
 
 def carregar(raiz: Path, perfil: str = "180s") -> dict:
@@ -40,10 +53,11 @@ def carregar(raiz: Path, perfil: str = "180s") -> dict:
     if (origem["manifesto_sha256"] != c["origem"]["manifesto_sha256"]
             or origem["elites_irace"][0] != numero or c["configuracao"] != selecionada):
         raise ValueError("Configuração diverge da primeira elite selecionada pelo irace")
-    base = modelo("ufes", "brkga")
+    base = plano_historico(raiz)
     instancias = (["ALG_20262"] if perfil == "ALG_20262_40s"
                   else base["particoes"]["avaliacao_final"])
-    if (c["instancias"] != instancias
+    if (c["origem"] != base["origem_irace"]
+            or c["instancias"] != instancias
             or set(c["entradas"]) != set(base["particoes"]["avaliacao_final"])
             or c["sementes"] != sementes
             or c["tempo_total_s"] != tempo or c["parallel"] != 1
@@ -64,7 +78,8 @@ def pastas(raiz: Path, c: dict) -> Path:
 
 
 def plano_base(raiz: Path, c: dict) -> dict:
-    p = modelo("ufes", "brkga")
+    p = plano_historico(raiz)
+    p.pop("compilacao_api", None)
     treino = list(TREINO_UFES_HISTORICO)
     p["particoes"]["treino"] = treino
     p["instancias_sintonia"] = treino.copy()
@@ -85,7 +100,8 @@ def plano_base(raiz: Path, c: dict) -> dict:
             "campanha_anterior": c["campanha_anterior"], "motivo": c["motivo"],
         }
     p["fontes_auxiliares_sha256"] = {
-        rel: sha256_arquivo(caminho(raiz, rel)) for rel in (CONFIG, c["origem"]["arquivo"])
+        rel: sha256_arquivo(caminho(raiz, rel))
+        for rel in (CONFIG, c["origem"]["arquivo"], PLANO_HISTORICO)
     }
     return p
 

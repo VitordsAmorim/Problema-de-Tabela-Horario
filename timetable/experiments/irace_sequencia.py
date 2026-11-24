@@ -16,6 +16,7 @@ from timetable.experiments import irace_brkga_api
 from timetable.experiments import irace_sequencia_preparacao as preparacao
 from timetable.experiments.artefatos import sha256_arquivo
 from timetable.experiments.comparacao import analise, campanha, sintonia
+from timetable.experiments.comparacao.exposicao import TREINO_UFES, TREINO_UFES_HISTORICO
 from timetable.experiments.comparacao.protocolo import ambiente, nome_seguro, validar_racing
 from timetable.experiments.execucao_dedicada import impedir_suspensao, proteger_processos
 from timetable.experiments.irace_vix import (
@@ -30,12 +31,12 @@ from timetable.solver.brkga.compilar_api import compilar, conferir_binario
 
 CONFIG = "config/ufes/irace_sequencia_5dias.json"
 CONFIG_UMA_CHAVE = "config/ufes/irace_brkga_uma_chave_vix.json"
-TREINO = {"ALG_20232", "ALG_20241", "ALG_20251", "ALG_20252", "VIX_20232", "VIX_20241"}
+TREINO = set(TREINO_UFES)
 THREADS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS")
 
 
 def metodos(config: dict) -> tuple[str, ...]:
-    return ("brkga",) if "config_referencias" in config else ("alns", "brkga")
+    return ("alns", "brkga") if "alns" in config else ("brkga",)
 
 
 def conferir_config(config: dict, plano: dict) -> None:
@@ -50,15 +51,16 @@ def conferir_config(config: dict, plano: dict) -> None:
             or set(plano["instancias"]) != TREINO
             or set(plano["particoes"]["treino"]) != TREINO
             or TREINO.intersection(plano["particoes"]["avaliacao_final"])
-            or len(config["instancias"]) != len(TREINO)):
+            or len(config["instancias"]) != len(TREINO)
+            or len(config["novas_iniciais"]) != 2
+            or set(config["novas_iniciais"]) != TREINO - set(TREINO_UFES_HISTORICO)
+            or config["sementes_construcao"] != [1001, 1100]):
         raise ValueError("Perfil diverge da sequência autorizada para seis instâncias de treino")
     if apenas_brkga:
         if ("alns" in config or config["brkga"].get("genes_por_aula") != 1
                 or config["brkga"]["nome"] == config["nome"]):
             raise ValueError("O perfil de uma chave exige somente BRKGA e pastas distintas")
-    elif (config["novas_iniciais"] != ["ALG_20251", "ALG_20252"]
-          or config["sementes_construcao"] != [1001, 1100]
-          or config["brkga"].get("genes_por_aula", 2) != 2
+    elif (config["brkga"].get("genes_por_aula", 2) != 2
           or len(config["alns"]["sementes_confirmacao"]) != 2
           or config["alns"]["dominio_b"] != [80, 140]):
         raise ValueError("Perfil diverge da sequência de cinco dias por método")
@@ -191,25 +193,22 @@ def concluir_metodo(plano: dict, pasta: Path, perfil: dict, rscript: str) -> dic
     return resultado
 
 
-def preparar_referencias_brkga(config: dict, plano: dict, raiz: Path) -> dict:
-    """Importa somente as seis referências de fixações do preparo concluído na VIX."""
-    arquivo = raiz / config["config_referencias"]
-    if not arquivo.is_file() or sha256_arquivo(arquivo) != config["referencias_sha256"]:
-        raise ValueError(f"Plano das seis referências VIX ausente ou divergente: {arquivo}")
-    config_decoder = {**config, "genes_por_aula": config["brkga"]["genes_por_aula"]}
-    entradas, hashes, pendencias = irace_brkga_api.referencias(config_decoder, raiz)
-    if pendencias:
-        raise ValueError("\n".join(pendencias))
-    novo = copy.deepcopy(plano)
-    for nome, entrada in entradas.items():
-        if novo["entradas"][nome]["arquivo"] != entrada["arquivo"]:
-            raise ValueError(f"Referência usa outra instância: {nome}")
-        campos = ("arquivo", "inicial", "inicial_sha256", "seed_construcao", "maquina_construcao")
-        novo["entradas"][nome] = {k: entrada[k] for k in campos}
-    novo["fontes_auxiliares_sha256"] = {
-        **hashes, config["config_referencias"]: config["referencias_sha256"],
-    }
-    return novo
+def conferir_preparacao(config: dict, plano: dict, raiz: Path) -> dict:
+    """Valida as quatro referências disponíveis sem construir nem executar buscas."""
+    from timetable.experiments.artefatos import carregar_inicial
+    from timetable.problems.ufes.contexto import montar_contexto
+
+    existentes = [n for n in config["instancias"] if n not in config["novas_iniciais"]]
+    for nome in existentes:
+        entrada = plano["entradas"][nome]
+        arquivo = raiz / entrada["arquivo"]
+        carregar_inicial(
+            raiz / entrada["inicial"], arquivo, montar_contexto(arquivo),
+            seed_esperada=entrada["seed_construcao"],
+            sha256_esperado=entrada["inicial_sha256"], manifesto_obrigatorio=True,
+        )
+    return {"referencias_conferidas": existentes,
+            "preparacao_pendente": config["novas_iniciais"], "buscas_executadas": 0}
 
 
 def executar(config: dict, plano: dict, rscript: str) -> Path:
@@ -240,11 +239,8 @@ def executar(config: dict, plano: dict, rscript: str) -> Path:
         try:
             with impedir_suspensao():
                 registrar_estado(pasta, etapa, "executando")
-                if metodos(config) == ("brkga",):
-                    base = preparar_referencias_brkga(config, plano, raiz)
-                else:
-                    base = preparacao.preparar_iniciais(
-                        config, plano, pasta / "preparacao", raiz, codigo)
+                base = preparacao.preparar_iniciais(
+                    config, plano, pasta / "preparacao", raiz, codigo)
                 base["fontes_auxiliares_sha256"] = {
                     **base.get("fontes_auxiliares_sha256", {}), **fontes,
                     binario.relative_to(raiz).as_posix(): sha256_arquivo(binario),
@@ -315,13 +311,14 @@ def main() -> int:
     duracao = ("BRKGA com uma chave, aproximadamente 5 dias."
                if metodos(config) == ("brkga",) else "Preparação comum + aproximadamente 10 dias.")
     print(f"Destino: VIXNBK235659 dedicada. {duracao}\n"
+          "Treino 3x3: preparação explícita das referências ALG_20251 e VIX_20251.\n"
           "Cada método: 2 × 900 avaliações de 180 s, uma execução por vez.\n"
           "Sem corte às 120 h e sem executar a avaliação final de 20/N sementes.", flush=True)
     if args.etapa == "conferir":
         conferir_ambiente(raiz, config, args.rscript)
         campanha.codigo_atual()
-        if metodos(config) == ("brkga",):
-            preparar_referencias_brkga(config, plano, raiz)
+        print(json.dumps(conferir_preparacao(config, plano, raiz),
+                         ensure_ascii=False, indent=2))
         print("Ambiente e revisão OK; nenhum algoritmo executado. "
               "A API será conferida/compilada na preparação.")
     else:

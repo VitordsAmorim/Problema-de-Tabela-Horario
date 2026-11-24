@@ -13,6 +13,20 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 24/11/2026 — Equilibrar os campi no treino e no teste futuros
+
+Por decisão do autor, ALG_20252 passa ao teste e VIX_20251 ao treino. As doze entradas
+permanecem com os mesmos bytes e hashes; cada grupo tem seis instâncias, três de cada
+campus. Protocolos e planos futuros identificam a divisão, com pastas próprias para
+não retomar caches ou calibrações antigos como se tivessem usado o novo conjunto.
+
+As duas rodadas e a seleção ALNS continuam concluídas no conjunto original, incluindo
+ALG_20252. A mudança de papel não elimina essa exposição nem torna independente a
+avaliação dessa instância com a configuração selecionada. Outra rodada ALNS não é
+requisito automático; as demais exposições permanecem na auditoria metodológica.
+O BRKGA de uma chave recebe referências compatíveis com o treino corrente em uma
+etapa explícita. Nenhuma campanha é iniciada pela atualização do protocolo.
+
 ## 24/11/2026 — Uma hora por solver para a referência MILP UFES
 
 A campanha de referência dispõe de 3.600 s por solver e instância para buscar a prova

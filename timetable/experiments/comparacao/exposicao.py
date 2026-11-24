@@ -19,7 +19,8 @@ EXCLUIR = {"fontes", ".venv", "objetos"}
 def protocolo_ufes(raiz: Path) -> dict:
     p = tomllib.loads((raiz / "config/ufes/protocolo.toml").read_text(encoding="utf-8"))
     p["aprovacoes_ufes"] = {
-        n: {**p["aprovacao"], "sha256": p["instancias"][n]["sha256"],
+        n: {**p["aprovacao"], **p["instancias"][n].get("aprovacao", {}),
+            "sha256": p["instancias"][n]["sha256"],
             "exposicoes_sem_influencia": [e for e in p["exposicoes"] if n in e["instancias"]]}
         for n in p["avaliacao_final"]
     }
@@ -102,6 +103,9 @@ def conferir_teste_ufes(plano: dict, raiz: Path) -> None:
         if nome in TREINO_UFES or sha in treino_hashes:
             raise ValueError("Instância UFES usada no treino não pode ser teste independente")
         a = plano.get("aprovacoes_ufes", {}).get(nome, {})
+        if a.get("independencia_historica") is False:
+            raise ValueError(
+                f"{nome}: uso anterior em sintonia; teste prospectivo não é independente")
         if a.get("sha256") != sha or not all(
             isinstance(a.get(k), str) and a[k].strip() and not a[k].startswith("PREENCHER")
             for k in ("confirmacao_institucional", "auditoria_outras_maquinas")

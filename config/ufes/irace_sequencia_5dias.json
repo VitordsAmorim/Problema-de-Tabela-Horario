@@ -1,50 +1,122 @@
 {
   "versao": 1,
-  "nome": "irace_ufes_sequencia_5dias",
+  "nome": "irace_ufes_sequencia_5dias_treino_3x3",
   "maquina": "VIXNBK235659",
   "plano_base": "config/ufes/alns_irace_11.json",
   "tempo_total_s": 180,
   "parallel": 1,
   "horas_planejadas_por_metodo": 120,
   "avaliacao_final": false,
-  "instancias": ["ALG_20232", "ALG_20241", "ALG_20251", "ALG_20252", "VIX_20232", "VIX_20241"],
-  "novas_iniciais": ["ALG_20251", "ALG_20252"],
-  "sementes_construcao": [1001, 1100],
+  "instancias": [
+    "ALG_20232",
+    "ALG_20241",
+    "ALG_20251",
+    "VIX_20232",
+    "VIX_20241",
+    "VIX_20251"
+  ],
+  "novas_iniciais": [
+    "ALG_20251",
+    "VIX_20251"
+  ],
+  "sementes_construcao": [
+    1001,
+    1100
+  ],
   "alns": {
-    "nome": "alns_ufes_11_vix_5dias",
+    "nome": "alns_ufes_11_vix_5dias_treino_3x3",
     "max_experiments": 900,
     "horizonte_piloto_provisorio": 3667,
-    "dominio_b": [80, 140],
-    "sementes_piloto": [1511001, 1511002],
-    "sementes_confirmacao": [1511101, 1511102],
-    "seeds_irace": [1511201, 1511202],
-    "sementes_selecao": [1511301, 1511302, 1511303, 1511304, 1511305],
+    "dominio_b": [
+      80,
+      140
+    ],
+    "sementes_piloto": [
+      1711001,
+      1711002
+    ],
+    "sementes_confirmacao": [
+      1711101,
+      1711102
+    ],
+    "seeds_irace": [
+      1711201,
+      1711202
+    ],
+    "sementes_selecao": [
+      1711301,
+      1711302,
+      1711303,
+      1711304,
+      1711305
+    ],
     "racing": {
-      "firstTest": 6, "blockSize": 1, "eachTest": 1, "mu": 6,
-      "confidence": 0.95, "elitist": true, "postselection": false,
-      "testType": "friedman", "nbIterations": 5, "minNbSurvival": 5
+      "firstTest": 6,
+      "blockSize": 1,
+      "eachTest": 1,
+      "mu": 6,
+      "confidence": 0.95,
+      "elitist": true,
+      "postselection": false,
+      "testType": "friedman",
+      "nbIterations": 5,
+      "minNbSurvival": 5
     }
   },
   "brkga": {
-    "nome": "brkga_api_ufes_vix_5dias",
+    "nome": "brkga_api_ufes_vix_5dias_treino_3x3",
     "max_experiments": 900,
-    "sementes_piloto": [1521001, 1521002],
-    "seeds_irace": [1521201, 1521202],
-    "sementes_selecao": [1521301, 1521302, 1521303, 1521304, 1521305],
+    "sementes_piloto": [
+      1721001,
+      1721002
+    ],
+    "seeds_irace": [
+      1721201,
+      1721202
+    ],
+    "sementes_selecao": [
+      1721301,
+      1721302,
+      1721303,
+      1721304,
+      1721305
+    ],
     "referencia": {
-      "populacao": 30, "fracao_elite": 0.2, "fracao_mutantes": 0.1,
-      "probabilidade_elite": 0.7, "rcl_tamanho": 3
+      "populacao": 30,
+      "fracao_elite": 0.2,
+      "fracao_mutantes": 0.1,
+      "probabilidade_elite": 0.7,
+      "rcl_tamanho": 3
     },
     "calibracao": [
-      {"populacao": 20, "rcl_tamanho": 2},
-      {"populacao": 30, "rcl_tamanho": 3},
-      {"populacao": 60, "rcl_tamanho": 8},
-      {"populacao": 100, "rcl_tamanho": 8}
+      {
+        "populacao": 20,
+        "rcl_tamanho": 2
+      },
+      {
+        "populacao": 30,
+        "rcl_tamanho": 3
+      },
+      {
+        "populacao": 60,
+        "rcl_tamanho": 8
+      },
+      {
+        "populacao": 100,
+        "rcl_tamanho": 8
+      }
     ],
     "racing": {
-      "firstTest": 1, "blockSize": 6, "eachTest": 1, "mu": 6,
-      "confidence": 0.95, "elitist": true, "postselection": false,
-      "testType": "friedman", "nbIterations": 4, "minNbSurvival": 4
+      "firstTest": 1,
+      "blockSize": 6,
+      "eachTest": 1,
+      "mu": 6,
+      "confidence": 0.95,
+      "elitist": true,
+      "postselection": false,
+      "testType": "friedman",
+      "nbIterations": 4,
+      "minNbSurvival": 4
     }
   }
 }

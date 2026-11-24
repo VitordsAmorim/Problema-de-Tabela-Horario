@@ -10,18 +10,20 @@ Uma falha do construtivo não prova inviabilidade da instância.
 |---|---|---|
 | ALG_20232, ALG_20241 | Treino | Cadastro atual com laboratórios padronizados; preservar bytes e distinguir das campanhas históricas |
 | ALG_20251 | Treino | 50 disciplinas, 91 aulas, 10 currículos, 21 fixações; testemunha completa e factível revalidada |
-| ALG_20252 | Treino | 53 disciplinas, 99 aulas, 10 currículos, 27 fixações; testemunha completa e factível revalidada |
+| ALG_20252 | Teste; exposição prévia ao treino ALNS | 53 disciplinas, 99 aulas, 10 currículos, 27 fixações; testemunha completa e factível revalidada |
 | VIX_20232, VIX_20241 | Treino | Cadastro atual de Vitória; fontes institucionais usadas na reconstrução Manual |
 | toy_UFES | Controle funcional | Entrada corrente; a Toy da regressão tem fixture congelada própria |
 | ALG_20261, ALG_20262 | Teste reservado | Versões aprovadas pelo autor por hash; preservar as premissas das entradas |
-| VIX_20251 | Teste reservado | Turma regular, períodos ímpares: 45 componentes, 9 perfis, 43 encontros fixos; três ofertas EPR com alunos imputados |
+| VIX_20251 | Treino | Turma regular, períodos ímpares: 45 componentes, 9 perfis, 43 encontros fixos; três ofertas EPR com alunos imputados |
 | VIX_20252 | Teste reservado | Turma regular, períodos pares: 36 componentes, 9 perfis, 30 encontros fixos; sem imputação |
 | VIX_20261 | Teste reservado | Turma regular, períodos ímpares: 42 componentes, 9 perfis, 39 encontros fixos; divergências em `dados_derivados/diagnostico_fontes_20261.json` |
 | VIX_20262 | Teste reservado | Turma regular, períodos pares: 37 componentes, 9 perfis, 30 encontros fixos; Física Experimental pela grade do DI; tipos S/L assumidos |
 
-Os hashes aprovados das seis entradas de teste estão no
-[protocolo UFES](../../config/ufes/protocolo.toml). A auditoria de influência dos lotes
-de novembro depende da conferência do autor nas duas máquinas. O alcance da declaração
+Treino e teste têm seis instâncias cada, com três de cada campus em cada grupo.
+Os hashes das entradas estão no [protocolo UFES](../../config/ufes/protocolo.toml).
+ALG_20252 integra o teste corrente, mas participou da sintonia e seleção ALNS preservadas;
+essa exposição conhecida impede classificá-la como teste independente dessa configuração.
+A auditoria das demais exposições de novembro depende da conferência do autor nas duas máquinas. O alcance da declaração
 histórica está registrado nas [decisões em aberto](../../docs/PENDENCIAS.md#decisões-em-aberto).
 
 ### Cadastro vigente
@@ -77,8 +79,9 @@ nunca alterar a versão usada por uma campanha anterior.
 
 ### Verificação de Alegre em 2025
 
-ALG_20251 e ALG_20252 pertencem ao **treino**, por decisão do autor. O conjunto UFES
-tem seis instâncias de treino e seis reservadas; a Toy permanece controle funcional.
+ALG_20251 pertence ao **treino** e ALG_20252 ao **teste** das próximas campanhas.
+O conjunto UFES tem seis instâncias em cada grupo; a Toy permanece controle funcional.
+As evidências de factibilidade das duas entradas permanecem válidas para seus hashes.
 O nome de ALG_20251 é `ALG-2025-1` e seu `lab2` tem 35 lugares. Em ALG_20252,
 o vínculo optativo com `TOPOC2`, ausente em CURSOS, foi removido por autorização do autor.
 As entradas registram os seis pesos de `config/ufes/pesos_soft.toml`; o perfil externo
@@ -90,7 +93,7 @@ As testemunhas e as tentativas anteriores estão em
 `ufes/ALG_20251/dados_derivados/factibilidade.json` e
 `ufes/ALG_20252/dados_derivados/factibilidade.json`, com hashes de entrada, modelo e pesos.
 Essas testemunhas documentam a existência de grades factíveis. A preparação das iniciais
-da sintonia ALNS nas seis instâncias de treino está documentada separadamente na
+da sintonia ALNS no seu conjunto original de seis instâncias está documentada na
 [sequência VIX](../../docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
 
 ```powershell

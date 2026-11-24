@@ -13,17 +13,21 @@ O padrão e a referência BRKGA UFES são **uma chave por aula com API C++**. Du
 continuam disponíveis como opção explícita para trabalho comparativo posterior.
 A máquina definida é a **VIXNBK235659**, com **20 sementes por instância, 180 s totais,
 uma thread e execução sequencial** na avaliação dos algoritmos. As duas rodadas ALNS
-e sua seleção estão concluídas; outra sintonia ALNS não é requisito neste momento.
-As repetições do irace são distintas das 20 sementes da avaliação posterior.
+e sua seleção estão concluídas no conjunto original; outra sintonia ALNS não é
+requisito neste momento. As próximas campanhas usam três instâncias de cada campus
+em cada grupo: treino com ALG_20251 e VIX_20251, teste com ALG_20252. A participação
+anterior de ALG_20252 na sintonia ALNS permanece registrada e impede tratar essa
+avaliação como independente da seleção. As repetições do irace são distintas das
+20 sementes da avaliação posterior.
 
 | Prioridade | Trabalho | Estado e dependência |
 |---|---|---|
-| Imediata | Sintonizar o BRKGA de uma chave na VIX | Fluxo de seis instâncias preparado; falta executar a calibração própria, duas rodadas e seleção. Os cinco parâmetros serão escolhidos no treino |
+| Imediata | Sintonizar o BRKGA de uma chave na VIX | Fluxo com três instâncias de cada campus no treino; falta preparar as referências aplicáveis, calibrar, executar duas rodadas e selecionar. Os cinco parâmetros serão escolhidos no treino |
 | Alta | Congelar e preparar a avaliação comum | Máquina, amostra e orçamento definidos; faltam configuração BRKGA selecionada, revisão, sementes, entradas, fixações e planos finais |
 | Alta | Consolidar análises e textos | ALNS tem seleção concluída `r02_elite004`; avaliação final e comparação entre métodos ainda exigem novas coletas |
 | Posterior | Comparar uma e duas chaves | Definir se a pergunta é o efeito da representação com parâmetros fixos ou o desempenho de versões sintonizadas separadamente; não bloqueia o irace atual |
 | Baixa, opcional | Ablação ALNS reativa–uniforme | Controle implementado; execução e análise adiadas. Seria útil para atribuir contribuição à seleção reativa |
-| Baixa operacional | Auditar a influência das observações nas reservadas | Adiada pelo autor; continua necessária antes de declarar independência do teste |
+| Baixa operacional | Auditar a influência das observações nas instâncias de teste | ALG_20252 já participou da sintonia ALNS; conferir as demais exposições antes de qualquer alegação de independência |
 
 Essa organização não inicia campanhas nem encerra as pendências de evidência. A
 auditoria e a ablação não são pré-requisitos para iniciar o racing no treino, mas
@@ -31,6 +35,10 @@ limitam, respectivamente, as alegações de independência e de contribuição r
 
 ## Situação da sequência VIX e próximos passos
 
+- [x] ~~Definir treino e teste com três instâncias de cada campus.~~ A divisão corrente
+  está em `config/ufes/protocolo.toml`: ALG_20252 fica no teste e VIX_20251 no treino.
+  Campanhas antigas conservam sua partição; os itens concluídos abaixo se referem
+  ao conjunto de origem, que incluía ALG_20252 no treino.
 - [x] ~~Preparar as seis iniciais e calibrar o ALNS na VIX.~~ A preparação reproduziu
   as quatro grades históricas e registrou 800 construções nas duas instâncias novas
   de Alegre (quatro métodos × 100 sementes × duas instâncias). As iniciais selecionadas
@@ -141,7 +149,7 @@ Checklist de preparação; as execuções dependem da identificação das entrad
 protocolo correspondente.
 
 - [x] ~~Disponibilizar as instâncias aos professores.~~ As entradas estão no repositório do projeto no GitHub.
-- [x] ~~Integrar ALG_20251 e ALG_20252 ao treino.~~ A factibilidade foi verificada com
+- [x] ~~Verificar a factibilidade de ALG_20251 e ALG_20252.~~ Ambas têm
   grades completas revalidadas; dados, premissas e comando em
   [dados UFES](../data/pacotes_instancias/README.md#verificação-de-alegre-em-2025).
 - [x] ~~Executar o ALNS nas duas entradas de Alegre de 2025.~~ A seleção temporal VIX
@@ -204,11 +212,12 @@ resultados ainda sem evidência permanecem pendentes no texto.
   [capítulo de avaliação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch4-avaliacao.tex)
   desde a revisão `0875b67`.
 - [ ] Atualizar na dissertação o relato da sintonia temporal ALNS com a seleção VIX
-  nas seis instâncias de treino. Identificar a origem dos dados e preservar o alcance
-  das tabelas anteriores, obtidas com quatro instâncias ou outros orçamentos.
+  no conjunto de origem de seis instâncias, incluindo ALG_20252. Identificar a origem
+  dos dados e distinguir esse conjunto da divisão corrente de três por campus;
+  preservar o alcance das tabelas anteriores e seus orçamentos.
 - [ ] Na próxima edição dos PDFs de consulta, corrigir a página 1 do guia 01 (uma
   chave por aula é o padrão UFES; duas foram usadas no estudo histórico) e a página 2
-  do guia 03 (o treino atual tem seis instâncias). O gerador dos volumes depende do
+  do guia 03 (treino e teste têm três instâncias de cada campus). O gerador dos volumes depende do
   pacote de origem indicado no [guia de saídas](../outputs/README.md#documentos-para-consulta).
 
 - [ ] **1. Diagnosticar estrutura, objetivos e contribuições** (prompts 01 e 03).
@@ -294,7 +303,9 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
   Conservar metadados e estatísticas de todas as execuções, inclusive interrupções e
   falhas, e usar uma campanha preservada, fora dos slots de teste. Preparação e coleta
   permanecem pendentes; a gravação automática TXT/JSON do ALNS-ITC já está disponível.
-- **Exposição das reservadas, baixa prioridade operacional:** o autor ainda precisa conferir se os lotes
+- **Exposição das instâncias de teste, baixa prioridade operacional:** ALG_20252 já
+  participou do racing e da seleção ALNS preservados; novas sementes não eliminam
+  essa influência conhecida. O autor ainda precisa conferir se os lotes
   `ufes_20_sementes_1480`, `ufes_20_sementes_180s` e `ufes_20_sementes_180s_20261109`
   influenciaram parâmetros, operadores, modelo ou orçamento, incluindo o histórico da
   outra máquina. A declaração histórica de ausência de influência não cobre esses
@@ -303,8 +314,9 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
   como independente antes da auditoria. As entradas estão aprovadas por hash;
   alterações exigem nova aprovação.
 - **Sintonia temporal:** o ALNS UFES concluiu calibração, duas rodadas de irace e
-  seleção nas seis instâncias de treino na sequência VIX. Analisar estabilidade e
-  preservar esse alcance. Executar a nova sintonia do BRKGA de uma chave na VIX.
+  seleção no conjunto original de seis instâncias na sequência VIX, incluindo ALG_20252.
+  Analisar estabilidade e preservar esse alcance. Executar a nova sintonia do BRKGA
+  de uma chave no treino corrente com três instâncias de cada campus na VIX.
 - **740 iterações:** é o horizonte da sintonia concluída, por custo. Não iguala tempo
   entre métodos nem demonstra saturação em todas as instâncias. Comparação temporal
   exige piloto próprio; não converter resultados antigos em novas execuções.

@@ -17,9 +17,10 @@
 # 11/11/2026: LabGrad3 = 45 em todas as VIX, LabGrad4 = 45 desde 2024/1, docentes padronizados
 # (PRIMEIRO_ÚLTIMO) e cabeçalho Horarios_por_dia em ALG_20262; ALG_20262 e as quatro VIX reaprovadas
 # pelo autor. Versão anterior em data/instances_historicas/ufes/v20261111_professores_labs.
-treino = ["ALG_20232", "ALG_20241", "ALG_20251", "ALG_20252", "VIX_20232", "VIX_20241"]
-avaliacao_final = ["ALG_20261", "ALG_20262", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"]
+treino = ["ALG_20232", "ALG_20241", "ALG_20251", "VIX_20232", "VIX_20241", "VIX_20251"]
+avaliacao_final = ["ALG_20252", "ALG_20261", "ALG_20262", "VIX_20252", "VIX_20261", "VIX_20262"]
 descritivo = []
+divisao = "treino_3x3"
 
 [aprovacao]
 confirmacao_institucional = "Autor confirma as seis entradas; revisará antes do teste se necessário."
@@ -37,7 +38,12 @@ estado = "treino_factivel"
 [instancias.ALG_20252]
 arquivo = "data/instances/ufes/ALG_20252.txt"
 sha256 = "8337b2a44aa2a6bd5b22007090dc0dd7822446bac56a3a86c2a78a8fd426fa8f"
-estado = "treino_factivel"
+estado = "teste_com_exposicao_previa"
+
+[instancias.ALG_20252.aprovacao]
+confirmacao_institucional = "Autor autoriza esta entrada no bloco de teste prospectivo."
+auditoria_outras_maquinas = "Uso anterior comprovado nas duas sintonias e na seleção do ALNS; não é teste historicamente independente."
+independencia_historica = false
 
 [instancias.ALG_20262]
 arquivo = "data/instances/ufes/ALG_20262.txt"
@@ -46,6 +52,7 @@ sha256 = "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2"
 [instancias.VIX_20251]
 arquivo = "data/instances/ufes/VIX_20251.txt"
 sha256 = "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be"
+estado = "treino"
 
 [instancias.VIX_20252]
 arquivo = "data/instances/ufes/VIX_20252.txt"
