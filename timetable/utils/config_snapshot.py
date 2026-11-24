@@ -1,36 +1,8 @@
-"""Metadados incorporados ao JSON canônico de cada execução.
+"""Metadados do registro canônico de execução.
 
-Registra configuração, sementes, ambiente, dependências e hashes dos fontes.
-Um commit com checkout modificado não identifica sozinho o código executado;
-os estudos complementam os hashes com uma cópia congelada dos arquivos.
-
-Revisão de 09/09/2026, motivada por uma auditoria dos 28 registros de
-``outputs/execucoes/``. Dois defeitos de registro foram corrigidos aqui.
-
-1. ``dirty`` degradava para ``null`` em silêncio. O timeout dos comandos git era
-   de 5 s e o ``git status --porcelain`` deste repositório leva 11,0 s (medido),
-   porque ``outputs/`` tem centenas de milhares de arquivos. Resultado: ``null``,
-   indistinguível de "limpo" para quem lê o registro. Agora existe
-   ``estado_working_tree`` com três valores, ``limpo``, ``sujo`` e
-   ``indeterminado``, mais ``estado_motivo``, e o timeout tem padrão de 60 s,
-   sobrescrevível por ``TIMETABLE_GIT_TIMEOUT_S``. ``dirty`` continua gravado,
-   derivado, para que os registros antigos sigam legíveis.
-   Contexto: nos 28 registros auditados, ``dirty`` é ``true`` em 26, ``null`` em
-   2 e ``false`` em nenhum. E o commit não identifica o código: em ``d95e8f0``
-   existem três ``fontes_digest`` distintos. O digest é a identidade; o commit é
-   metadado secundário.
-
-2. ``dependencias`` não descrevia o ambiente declarado. O campo vem de
-   ``importlib.metadata.distributions()`` sem filtro, então tudo que estiver
-   instalado na ``.venv`` entra: em 08/09 eram 74 distribuições contra 36 do
-   ``requirements-lock.txt``, 27 delas da árvore do ``streamlit``, resíduo de uma
-   interface web aposentada. Um apêndice de dependências tirado desse campo não
-   descreveria o lock. E rodar fora da ``.venv`` gravava duas entradas, sem
-   aviso: nos 28 registros o campo tem 0 entradas em 15, 2 em 2 e 74 em 11, para
-   o mesmo experimento. Agora o bloco ``ambiente`` também grava o interpretador,
-   os prefixos, o sha256 do lock, a lista de distribuições fora do lock e se o
-   pacote ``timetable`` está instalado, e avisa em stderr quando algo dessa
-   verificação não fecha.
+Os hashes identificam as fontes usadas. O estado do checkout distingue limpo,
+sujo e indeterminado. O registro do ambiente inclui o interpretador, os pacotes
+instalados e a comparação com o lock principal e as extensões opcionais.
 """
 
 from __future__ import annotations
@@ -70,7 +42,7 @@ def _normalizar_nome(nome: str) -> str:
 
 
 def _timeout_git() -> float:
-    """Timeout dos comandos git, em segundos. Padrao 60, ver docstring do modulo."""
+    """Lê o limite de tempo dos comandos Git de TIMETABLE_GIT_TIMEOUT_S, em segundos."""
     bruto = os.environ.get(VAR_TIMEOUT_GIT)
     if not bruto:
         return TIMEOUT_GIT_PADRAO_S

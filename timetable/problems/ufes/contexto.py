@@ -1,69 +1,30 @@
-"""
-timetable.problems.ufes.contexto
-==============================
-
-Montagem canonica do pipeline de dados do problema.
-
-Historicamente a sequencia ``load_ctt -> expandir_aulas -> dominios ->
-construir_cache_hard -> Avaliador`` era remontada a mao em varios pontos
-(runner, scripts de analise), cada um com sua propria copia
-dos pesos. Este módulo exige um perfil explícito e centraliza a montagem em uma única
-funcao, ``montar_contexto``, que devolve um :class:`ContextoPipeline`
-imutavel na estrutura (os objetos internos continuam mutaveis, como o
-``Avaliador``).
-
-Uso tipico::
-
-    from timetable.problems.ufes.contexto import montar_contexto
-
-    ctx = montar_contexto(Path("data/instances/toy_UFES.ctt"))
-    resc = construir_solucao("guloso_restricao_mrv_lcv", ctx.problema,
-                             ctx.aulas, ctx.doms, cache=ctx.cache,
-                             avaliador=ctx.avaliador, rng=rng)
-"""
+"""Montagem do contexto UFES compartilhado pela construção, busca e avaliação."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional
 
-from timetable.problems.ufes.constraints.hard_preprocess import construir_cache_hard
-from timetable.problems.ufes.domain.dominio import dominios
+from timetable.problems.ufes.constraints.hard_preprocess import HardCache, construir_cache_hard
+from timetable.problems.ufes.domain.dominio import Timeslot, dominios
 from timetable.problems.ufes.evaluation.avaliador import Avaliador
 from timetable.problems.ufes.evaluation.pesos import carregar_perfil_pesos, validar_pesos
 from timetable.problems.ufes.expansion.expandir_aulas import expandir_aulas
+from timetable.problems.ufes.models.aula import Aula
+from timetable.problems.ufes.models.problema import Problema
 from timetable.problems.ufes.parsing.parser_ctt import load_ctt
 
 
 @dataclass
 class ContextoPipeline:
-    """
-    Bundle com todos os objetos da montagem do pipeline para UMA instancia.
+    """Dados de uma instância, com os domínios e os índices usados pelo avaliador."""
 
-    Attributes
-    ----------
-    problema : Problema
-        Instancia parseada (``load_ctt``).
-    aulas : list[Aula]
-        Aulas expandidas (uma por encontro semanal).
-    doms : dict[str, list[Timeslot]]
-        Dominio estatico de cada aula.
-    cache : HardCache
-        Estruturas pre-processadas das restricoes hard.
-    avaliador : Avaliador
-        Avaliador da FO configurado com ``pesos_soft`` e a variante de
-        janelas escolhida.
-    pesos_soft : dict[str, float]
-        Pesos efetivos do perfil obrigatório congelado para esta execução.
-    """
-
-    problema: Any
-    aulas: List[Any]
-    doms: Dict[str, Any]
-    cache: Any
+    problema: Problema
+    aulas: list[Aula]
+    doms: dict[str, list[Timeslot]]
+    cache: HardCache
     avaliador: Avaliador
-    pesos_soft: Dict[str, float]
+    pesos_soft: dict[str, float]
     perfil_pesos: dict = field(default_factory=dict)
 
 
@@ -71,29 +32,14 @@ def montar_contexto(
     caminho_instancia: Path | str,
     *,
     variante_janelas: str = "periodos_vagos",
-    pesos_soft: Optional[Dict[str, float]] = None,
+    pesos_soft: dict[str, float] | None = None,
     debug: bool = False,
-    perfil_pesos: Optional[dict] = None,
+    perfil_pesos: dict | None = None,
 ) -> ContextoPipeline:
-    """
-    Monta o pipeline canonico para uma instancia.
+    """Prepara a instância com o mesmo perfil de pesos no problema e no avaliador.
 
-    Parameters
-    ----------
-    caminho_instancia : Path | str
-        Caminho do arquivo ``.ctt``/``.txt`` da instancia.
-    variante_janelas : str
-        Variante da soft ``janelas_professor`` (producao usa apenas "periodos_vagos").
-    pesos_soft : dict[str, float], optional
-        Pesos das soft constraints. ``None`` (default) = usa os pesos
-        do perfil obrigatório config/pesos_soft.toml. A instância é só registro.
-    debug : bool
-        Repassa o modo verboso ao parser (``load_ctt``).
-
-    Returns
-    -------
-    ContextoPipeline
-        Bundle pronto para construtivos e solvers.
+    Usa o perfil fornecido ou carrega config/ufes/pesos_soft.toml. Pesos passados
+    em memória substituem o perfil completo e têm sua origem registrada no contexto.
     """
     problema = load_ctt(Path(caminho_instancia), debug=debug)
     aulas = expandir_aulas(problema)

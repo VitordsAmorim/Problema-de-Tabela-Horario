@@ -13,6 +13,19 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 24/11/2026 — Separar a execução dos experimentos e a consulta à referência UFES
+
+A CLI UFES delega a execução ao pacote de experimentos. A referência institucional
+mantém a projeção e a validação da grade no domínio. A descoberta dos registros
+e a preparação do relatório têm um subpacote próprio, para que mudanças no acervo
+não exijam alterar a representação da grade.
+
+O contexto UFES explicita os tipos usados por construtivos e avaliadores. Nos registros,
+os hashes identificam as fontes executadas e o estado do checkout distingue uma árvore
+limpa, suja ou indeterminada. Essa distinção preserva a decisão da auditoria de 28
+registros em setembro, quando falhas na consulta ao Git e dependências fora do lock
+dificultavam identificar o ambiente das execuções.
+
 ## 23/11/2026 — Validar os três solvers exatos na Toy completa
 
 O teste funcional na Brisingr usa a Toy corrente, a mesma referência de fixações de
