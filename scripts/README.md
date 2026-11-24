@@ -30,6 +30,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Caracterização UFES compartilhada pelos textos | `analises/gerar_tabela_instancias_ufes.py --conferir` |
 | Lote legado ALNS UFES: 20 sementes, 180 s de busca, térmico de 740 | `experimentos/executar_alns_ufes.py --conferir` |
 | Lote MILP: CPLEX/HiGHS/GLPK | `experimentos/milp_lote.py` |
+| Executar os três solvers exatos na Toy, 180 s por solver | `experimentos/executar_exatos_ufes.bat`; `--conferir` apenas valida ambiente e referência |
 | Consultar registro / irace | `analises/consultar_resultado.py`, `analises/consultar_irace.py` |
 | Exportar Excel/CSV | `analises/reexportar_resultado.py` |
 | Horários irace | `analises/gerar_horarios_irace.py` |

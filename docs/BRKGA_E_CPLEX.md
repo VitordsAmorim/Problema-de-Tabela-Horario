@@ -952,6 +952,34 @@ e custos, e conferir preservação da FO por enumeração e avaliação canônic
 
 ### Execução
 
+Para executar os três solvers sequencialmente na Toy atual, abrir
+[`executar_exatos_ufes.bat`](../scripts/experimentos/executar_exatos_ufes.bat).
+O BAT chama diretamente o Python da `.venv`, resolve a raiz pelo próprio arquivo e
+fixa uma thread, semente 7, ausência de início MIP e gaps configurados em zero.
+O teto padrão é 180 s **por solver**; um certificado pode encerrar a resolução antes.
+
+```powershell
+.\scripts\experimentos\executar_exatos_ufes.bat --conferir
+.\scripts\experimentos\executar_exatos_ufes.bat --tempo-max-s 180
+# Outra instância exige uma referência de fixações compatível explícita:
+.\scripts\experimentos\executar_exatos_ufes.bat --instancia CAMINHO_DA_INSTANCIA `
+    --referencia-fixas CAMINHO_DA_REFERENCIA --tempo-max-s 180
+```
+
+Esse lançador usa `data/instances/ufes/toy_UFES.ctt` e a referência citável de semente 42
+em `outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/`.
+Não reconstrói referências nem modifica os solvers. `--conferir` só lê e valida ambiente
+e referência; não otimiza nem cria saídas. Para outra semente dos solvers, usar `--seed`;
+no GLPK a semente é registrada, mas não afeta a busca.
+
+O controlador [`comparar_exatos_ufes.py`](../scripts/experimentos/comparar_exatos_ufes.py)
+revalida os resultados pelos leitores canônicos e confere que os três receberam a mesma
+matriz linear. A saída conjunta fica em `outputs/ufes/milp/testes/atual/`: coleção em
+`resultados/`, logs separados, `manifesto.json` e `resumo.json`. O resumo informa FO,
+limite inferior, gaps, tamanho do modelo, tempo do solver e tempo total sem persistência.
+Uma nova execução concluída substitui esse slot; falhas ficam em `testes/falha/`.
+Esse teste funcional não é uma comparação estatística de desempenho.
+
 A inicial de produção Toy corresponde à entrada preservada em
 `tests/fixtures/regressao_toy_740/`; a Toy de `data/instances/ufes/` tem outros bytes.
 

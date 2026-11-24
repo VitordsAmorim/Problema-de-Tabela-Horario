@@ -13,6 +13,24 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 23/11/2026 — Validar os três solvers exatos na Toy completa
+
+O teste funcional na Brisingr usa a Toy corrente, a mesma referência de fixações de
+semente 42, uma thread, sem início MIP e teto de 180 s de solver por execução.
+CPLEX e HiGHS provam FO 25, com gap zero, em 2,485 s e 19,551 s de solver.
+GLPK obtém FO 30 e para por tempo em 180,024 s; seu gap de 116,071% usa o limite
+conservador da relaxação LP, não o melhor limite da árvore MIP.
+
+Os três recebem a mesma matriz, com 1.200 variáveis e 3.088 restrições, e suas grades
+são factíveis na validação canônica. O runtime CPLEX aceita e resolve esse modelo
+completo, acima do limite Community; isso confirma a capacidade para esta Toy,
+sem inferir a modalidade da licença nem a resolução das instâncias reais.
+
+O BAT `scripts/experimentos/executar_exatos_ufes.bat` chama o controlador Python na
+`.venv` da raiz e registra ambiente, referência, matriz, FO, tempos, limites e gaps
+no slot substituível de testes MILP. A formulação, os algoritmos e suas configurações
+permanecem intactos. Este teste não constitui comparação estatística de desempenho.
+
 ## 23/11/2026 — Prioridades VIX e seleção explícita dos genes no terminal irace
 
 O autor confirma a VIX para os próximos experimentos, com 20 sementes por instância,
