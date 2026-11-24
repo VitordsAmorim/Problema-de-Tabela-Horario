@@ -14,6 +14,7 @@ from tests.apoio.caminhos import RAIZ
 pytestmark = [pytest.mark.integracao, pytest.mark.skipif(os.name != "nt", reason="Windows")]
 
 BAT = Path("scripts/experimentos/iniciar_irace_ufes_5dias.bat")
+BAT_UMA_CHAVE = BAT.with_name("iniciar_irace_brkga_uma_chave.bat")
 THREADS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS")
 VARIAVEIS = (*THREADS, "PYTHONHASHSEED", "PYTHONUTF8", "PYTHONPATH",
              "PYTHONDONTWRITEBYTECODE", "TIMETABLE_REPOSITORIO", "TIMETABLE_CODIGO_JSON",
@@ -25,6 +26,7 @@ def lancador(tmp_path_factory):
     raiz = tmp_path_factory.mktemp("repositorio VIX com espacos")
     (raiz / BAT).parent.mkdir(parents=True)
     shutil.copy2(RAIZ / BAT, raiz / BAT)
+    shutil.copy2(RAIZ / BAT_UMA_CHAVE, raiz / BAT_UMA_CHAVE)
     venv.EnvBuilder(with_pip=False).create(raiz / ".venv")
     pacote = raiz / "timetable/experiments"
     pacote.mkdir(parents=True)
@@ -42,10 +44,12 @@ def lancador(tmp_path_factory):
     return raiz
 
 
-def chamar_bat(raiz: Path, cwd: Path, args: tuple[str, ...], **env) -> subprocess.CompletedProcess:
+def chamar_bat(
+    raiz: Path, cwd: Path, args: tuple[str, ...], *, bat: Path = BAT, **env
+) -> subprocess.CompletedProcess:
     ambiente = {**os.environ, **dict.fromkeys(VARIAVEIS, "herdado_invalido"), **env}
     return subprocess.run(
-        [os.environ["COMSPEC"], "/d", "/c", "call", str(raiz / BAT), *args],
+        [os.environ["COMSPEC"], "/d", "/c", "call", str(raiz / bat), *args],
         cwd=cwd, env=ambiente, stdin=subprocess.DEVNULL, capture_output=True,
         text=True, encoding="utf-8", errors="replace", timeout=30,
     )
@@ -78,6 +82,15 @@ def test_bat_preserva_codigo_de_falha_do_coordenador(lancador, tmp_path):
     assert p.returncode == 7
     assert "Sequencia interrompida" in p.stdout
     assert "Sequencia concluida" not in p.stdout
+
+
+@pytest.mark.parametrize("etapa", ["conferir", "executar", "status"])
+def test_bat_uma_chave_seleciona_o_perfil(lancador, tmp_path, etapa):
+    p = chamar_bat(lancador, tmp_path, (etapa,), bat=BAT_UMA_CHAVE)
+    assert p.returncode == 0, p.stdout + p.stderr
+    args = json.loads(next(s for s in p.stdout.splitlines() if s.startswith("{")))["args"]
+    assert args[0] == etapa
+    assert args[-2:] == ["--config", "config/ufes/irace_brkga_uma_chave_vix.json"]
 
 
 def test_bat_sem_venv_recusa_com_orientacao(tmp_path):

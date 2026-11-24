@@ -23,19 +23,20 @@ ARQUIVOS_RODADA = ("irace.Rdata", "elites.csv", "sementes.csv", "versao_irace.tx
 
 def arquivo_parametros(plano: dict) -> Path:
     espaco = plano.get("espaco_parametros", "padrao")
-    if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao", "brkga_api_ufes"}:
+    if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao", "brkga_api_ufes",
+                      "brkga_api_ufes_uma_chave"}:
         raise ValueError("Espaço de parâmetros desconhecido")
     if espaco == "alns_ufes_11":
         if plano["problema"] != "ufes" or plano["metodo"] != "alns":
             raise ValueError("Espaço de 11 parâmetros pertence somente ao ALNS UFES")
         return RAIZ / "tuning/irace/comparacao/alns_ufes_11_parameters.txt"
-    if espaco == "brkga_api_ufes":
+    if espaco in {"brkga_api_ufes", "brkga_api_ufes_uma_chave"}:
         from .motor_brkga import conferir_motor
 
         conferir_motor(plano)
         if plano.get("motor_brkga") != "api_cpp":
             raise ValueError("Espaço brkga_api_ufes exige API C++")
-        return RAIZ / "tuning/irace/comparacao/brkga_api_ufes_parameters.txt"
+        return RAIZ / f"tuning/irace/comparacao/{espaco}_parameters.txt"
     if espaco == "alns_ufes_selecao":
         if plano["problema"] != "ufes" or plano["metodo"] != "alns":
             raise ValueError("Espaço de seleção pertence somente ao ALNS UFES")
@@ -91,7 +92,8 @@ def valores_configuracao(plano: dict, valores: dict, *, csv_irace: bool = False)
         convertidos = {k: tipos[k](v) for k, v in vals.items()}
     except (TypeError, OverflowError) as exc:
         raise ValueError("Configuração contém valor numérico inválido") from exc
-    if plano.get("espaco_parametros") in {"alns_ufes_11", "brkga_api_ufes"}:
+    if plano.get("espaco_parametros") in {"alns_ufes_11", "brkga_api_ufes",
+                                          "brkga_api_ufes_uma_chave"}:
         # O target também valida os limites; não confiar somente na amostragem do R.
         intervalos = {}
         for linha in texto_parametros(plano).splitlines():

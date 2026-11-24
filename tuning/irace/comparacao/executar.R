@@ -58,10 +58,36 @@ if (modo_check) {
   if (!isTRUE(irace::checkIraceScenario(scenario))) stop("Verificação irace falhou")
   quit(status = 0L)
 }
-if (file.exists(file.path(rodada, "irace.Rdata"))) {
-  scenario$recoveryFile <- file.path(rodada, "irace.Rdata")
+executar_racing <- TRUE
+if (file.exists(scenario$logFile)) {
+  # A entrada da recuperação precisa sobreviver às gravações do log da rodada.
+  hash <- unname(tools::md5sum(scenario$logFile))
+  recuperacao <- file.path(rodada, paste0("recuperacao_", hash, ".Rdata"))
+  if (!file.exists(recuperacao) && !file.copy(scenario$logFile, recuperacao)) {
+    stop("Não foi possível preservar o checkpoint irace")
+  }
+  if (!identical(unname(tools::md5sum(recuperacao)), hash)) {
+    stop("Cópia de recuperação irace divergente do checkpoint")
+  }
+  anterior <- irace::read_logfile(recuperacao)
+  if (!identical(anterior$scenario$seed, scenario$seed) ||
+      !identical(anterior$scenario$targetRunnerData, scenario$targetRunnerData)) {
+    stop("Checkpoint irace de outra rodada")
+  }
+  executar_racing <- identical(anterior$state$completed, "Incomplete")
+  if (executar_racing) {
+    # O primeiro checkpoint pode preceder os resultados. Nesse caso o target
+    # reutiliza os recibos validados ao repetir a sequência da mesma semente.
+    registros <- nrow(anterior$state$experiment_log) +
+      sum(vapply(anterior$state$race_experiment_log, nrow, integer(1)))
+    if (registros > 0L) {
+      scenario$recoveryFile <- recuperacao
+    } else {
+      message("Checkpoint inicial sem avaliações; repetindo a sequência com cache")
+    }
+  }
 }
-invisible(irace::irace(scenario))
+if (executar_racing) invisible(irace::irace(scenario))
 res <- irace::read_logfile(file.path(rodada, "irace.Rdata"))
 elites <- irace::getFinalElites(res, n = 0)
 write.csv(elites, file.path(rodada, "elites.csv"), row.names = FALSE)

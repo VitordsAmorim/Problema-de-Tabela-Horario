@@ -102,6 +102,17 @@ na Brisingr; não inclui a seleção das 100 sementes. Na sequência de cinco di
 remediu o custo das quatro grades preservadas antes do piloto temporal. O carregador exige
 tempo medido na máquina da campanha. As iniciais históricas de 20260909 ficam para reprodução.
 
+### Sintonia do BRKGA de uma chave na VIX
+
+O [perfil BRKGA](../config/ufes/irace_brkga_uma_chave_vix.json) usa as seis grades
+preservadas da preparação VIX como referências das aulas fixas. A chave de cada aula
+determina sua prioridade e a escolha do candidato no decodificador. A calibração mede
+na VIX o domínio de população adequado a essa representação. O orçamento é de 180 s
+por execução, com duas rodadas independentes de até 900 avaliações. A seleção compara
+as elites distintas e a referência em cinco sementes novas por instância de treino.
+O [guia Windows](EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix) reúne
+os comandos do BAT para conferir, executar e consultar o andamento.
+
 ### Sequência de cinco dias por método na VIX
 
 Perfil: [`config/ufes/irace_sequencia_5dias.json`](../config/ufes/irace_sequencia_5dias.json).
@@ -148,15 +159,15 @@ Acervos não disponíveis na máquina não são certificados por essa verificaç
 Na cópia recebida da VIX, o ALNS terminou as duas rodadas e selecionou
 `r02_elite004` nas seis instâncias de treino. As 330 reavaliações foram factíveis.
 O BRKGA concluiu as 48 execuções de calibração. A primeira rodada de racing foi
-interrompida e a recuperação usa o mesmo arquivo para leitura e escrita, combinação
-recusada pelo irace. A segunda rodada e a seleção BRKGA aguardam uma recuperação
-validada que preserve os originais. Os registros de cada etapa estão identificados
+interrompida. O irace recusou a retomada porque a revisão daquela campanha usava
+o mesmo arquivo para leitura e escrita. O autor encerrou essa coleta como parcial
+e escolheu uma nova sintonia de uma chave. Os registros de cada etapa estão identificados
 no [registro central de pendências](PENDENCIAS.md).
 
 Uma falha técnica ou calibração insuficiente interrompe a sequência e registra o
 motivo. O executor verifica rodadas completas e consulta os registros dos estudos e
-matrizes ao retomar. Para a rodada BRKGA interrompida, preservar o checkpoint e o
-cache até validar a recuperação. Pilotos ALNS completos são reutilizados por hash.
+matrizes ao retomar. O checkpoint e o cache da rodada BRKGA interrompida integram
+o acervo da campanha de duas chaves. Pilotos ALNS completos são reutilizados por hash.
 Um piloto ALNS incompleto fica preservado e ganha outra tentativa. O BRKGA só começa após a seleção ALNS
 terminar. Empate fica registrado sem vencedora e não impede a sintonia independente
 do BRKGA. As futuras 20/N execuções de avaliação **não são iniciadas** pelo BAT.
@@ -550,7 +561,7 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 | Rastreabilidade | Commit, hashes, ambiente, iniciais e sementes separados permitem reprodução sem copiar código em outputs |
 | UFES | Seis instâncias de treino e seis reservadas aprovadas por hash. A auditoria da influência dos lotes ALNS nas reservadas continua pendente. |
 | ITC | Partições explícitas; comp15 equivale a comp03. Relatar o conjunto completo e a análise sem comp15; só esta evita essa exposição específica |
-| Sintonia UFES | ALNS selecionado a 740 iterações em quatro instâncias e a 180 s em seis na sequência VIX. O BRKGA desse perfil concluiu a calibração e aguarda recuperação do racing e seleção. |
+| Sintonia UFES | ALNS selecionado a 740 iterações em quatro instâncias e a 180 s em seis na sequência VIX. O BRKGA de duas chaves ficou parcial. A nova sintonia de uma chave exige calibração própria na VIX. |
 | Contribuição reativa | Controle uniforme implementado; falta a campanha de ablação. Não atribuir ganhos à seleção reativa antes dela |
 | Comparação | Concluir a seleção BRKGA do perfil declarado, registrar os custos de sintonia dos dois métodos e comparar sob tempo total comum e mesma máquina. |
 | Estatística | Agregar sementes por instância para inferência entre métodos; publicar efeitos, dispersão e factibilidade, além de p-valores |

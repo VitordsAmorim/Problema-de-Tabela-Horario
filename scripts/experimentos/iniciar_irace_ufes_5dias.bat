@@ -1,6 +1,12 @@
 @echo off
 setlocal DisableDelayedExpansion
 title UFES - ALNS e BRKGA API - VIX - 5 dias por metodo
+set "opcaoPerfil="
+if /i "%~1"=="--brkga-uma-chave" (
+    title UFES - BRKGA API com uma chave - VIX
+    set "opcaoPerfil=--config config/ufes/irace_brkga_uma_chave_vix.json"
+    shift /1
+)
 set "resultadoSequencia=1"
 set "etapaSequencia="
 if "%~1"=="" set "etapaSequencia=executar"
@@ -44,7 +50,7 @@ if "%etapaSequencia%"=="executar" (
     echo.
 )
 "%pythonSequencia%" -B -m timetable.experiments.irace_sequencia %etapaSequencia% ^
-    --rscript "%rscriptSequencia%"
+    --rscript "%rscriptSequencia%" %opcaoPerfil%
 set "resultadoSequencia=%ERRORLEVEL%"
 if "%resultadoSequencia%"=="0" if "%etapaSequencia%"=="executar" echo Sequencia concluida.
 

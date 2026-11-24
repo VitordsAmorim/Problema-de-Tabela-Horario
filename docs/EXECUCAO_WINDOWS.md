@@ -68,6 +68,47 @@ Na VIX, o repositório está em
 Na Brisingr, está em `C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario`.
 O BAT da sequência resolve a raiz pelo próprio arquivo, independente da pasta aberta no terminal.
 
+### Nova sintonia BRKGA com uma chave na VIX
+
+Depois da promoção à `main`, use o PowerShell da VIX. Primeiro confira se a campanha
+anterior já encerrou e se o checkout está limpo. As pastas locais em `outputs/`
+guardam as grades de referência e as evidências da VIX. Preserve-as durante a atualização.
+
+```powershell
+Set-Location "C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario"
+git status --short --branch
+```
+
+Com os arquivos de trabalho limpos, sincronize com a revisão publicada. Se o Git
+indicar divergência, pare e guarde a saída para conferência.
+
+```powershell
+git fetch origin
+if ($LASTEXITCODE -ne 0) { throw "Falha ao consultar origin." }
+git switch main
+if ($LASTEXITCODE -ne 0) { throw "Falha ao selecionar main." }
+git merge --ff-only origin/main
+if ($LASTEXITCODE -ne 0) { throw "A main local exige conferência." }
+if ((git rev-parse HEAD) -ne (git rev-parse origin/main)) { throw "A revisão local diverge da publicada." }
+git rev-parse HEAD
+.\scripts\experimentos\iniciar_irace_brkga_uma_chave.bat conferir
+```
+
+Confira o hash informado na entrega. Depois que `conferir` passar, reserve a máquina,
+mantenha-a na tomada e execute o BAT. O fluxo usa a preparação das seis referências da
+VIX, calibra a população com uma chave e realiza a sintonia e a seleção.
+
+```powershell
+.\scripts\experimentos\iniciar_irace_brkga_uma_chave.bat executar
+```
+
+Em outro terminal, na mesma raiz, consulte o andamento com
+`.\scripts\experimentos\iniciar_irace_brkga_uma_chave.bat status`. Em caso de interrupção,
+retome com `executar` na mesma revisão e ambiente. Os arquivos da nova campanha ficam em
+`outputs/ufes/brkga/irace/brkga_api_uma_chave_vix/`.
+
+### Sequência histórica de dois métodos
+
 **Sequência ALNS → BRKGA API, cinco dias estimados por método:** preparar a VIX com
 a revisão commitada que contém
 [`iniciar_irace_ufes_5dias.bat`](../scripts/experimentos/iniciar_irace_ufes_5dias.bat),

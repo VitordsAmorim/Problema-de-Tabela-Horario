@@ -17,7 +17,8 @@ from timetable.solver.brkga import compilar_api
 pytestmark = pytest.mark.integracao
 
 
-def test_check_real_api_cache_e_binario_congelado(repositorio, tmp_path, monkeypatch):
+@pytest.mark.parametrize("genes,espaco", [(2, "brkga_api_ufes"), (1, "brkga_api_ufes_uma_chave")])
+def test_check_real_api_cache_e_binario_congelado(repositorio, tmp_path, monkeypatch, genes, espaco):
     rscript = shutil.which("Rscript")
     if not rscript:
         pytest.skip("Exige Rscript e irace 4.4.3")
@@ -29,8 +30,8 @@ def test_check_real_api_cache_e_binario_congelado(repositorio, tmp_path, monkeyp
     monkeypatch.setattr(compilar_api, "DESTINO", repositorio / ".tmp/brkga_api")
     p = modelo("ufes", "brkga")
     p.update(etapa="sintonia", tempo_total_s=5, seeds_irace=[2026111811],
-             max_experiments=400, parallel=1, motor_brkga="api_cpp", genes_por_aula=2,
-             espaco_parametros="brkga_api_ufes", compilacao_api=compilar_api.conferir_binario()[1])
+             max_experiments=400, parallel=1, motor_brkga="api_cpp", genes_por_aula=genes,
+             espaco_parametros=espaco, compilacao_api=compilar_api.conferir_binario()[1])
     p["racing"].update(nbIterations=2, minNbSurvival=2)
     p["instancias"] = p["instancias_sintonia"] = ["toy_UFES"]
     p["particoes"] = {"treino": ["toy_UFES"], "validacao": [],
@@ -51,6 +52,7 @@ def test_check_real_api_cache_e_binario_congelado(repositorio, tmp_path, monkeyp
     for r in registros:
         motor = r["configuracao"]["motor_brkga"]
         assert motor["nome"] == "api_cpp" and motor["compilacao"] == p["compilacao_api"]
+        assert r["entrada"]["decodificador"]["genes_por_aula"] == genes
         assert r["depois"]["avaliacao"]["hard_ok"]
         assert r["contabilidade"]["limite_s"] == 5
     sintonia.rodar_irace(pasta, rscript, check=True)

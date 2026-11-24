@@ -13,6 +13,14 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 23/11/2026 — Nova sintonia BRKGA de uma chave na VIX
+
+O autor escolheu iniciar outra sintonia para a representação corrente da UFES.
+A sequência de duas chaves permanece como evidência parcial. A nova campanha usa
+as seis referências de aulas fixas do treino, com calibração, sementes, cache e saída
+próprios. O BAT exclusivo usa o Python local da VIX. O orçamento de duas rodadas
+de até 900 avaliações, com 180 s por execução, conserva a escala do protocolo anterior.
+
 ## 23/11/2026 — Organizar o recorte local de análise ALNS VIX
 
 Por autorização do autor, preparação, seleção e arquivos finais das duas rodadas ALNS

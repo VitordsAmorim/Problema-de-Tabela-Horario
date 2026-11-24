@@ -1,0 +1,6 @@
+# BRKGA UFES, uma chave por aula. População limitada pela calibração na VIX.
+populacao             "" i (20, 100)
+fracao_elite          "" r (0.10, 0.35)
+fracao_mutantes       "" r (0.05, 0.30)
+probabilidade_elite   "" r (0.55, 0.90)
+rcl_tamanho           "" i (2, 8)

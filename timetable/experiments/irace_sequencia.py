@@ -29,12 +29,18 @@ from timetable.experiments.revisoes import raiz_dados
 from timetable.solver.brkga.compilar_api import compilar, conferir_binario
 
 CONFIG = "config/ufes/irace_sequencia_5dias.json"
+CONFIG_UMA_CHAVE = "config/ufes/irace_brkga_uma_chave_vix.json"
 TREINO = {"ALG_20232", "ALG_20241", "ALG_20251", "ALG_20252", "VIX_20232", "VIX_20241"}
 THREADS = ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS")
 
 
+def metodos(config: dict) -> tuple[str, ...]:
+    return ("brkga",) if "config_referencias" in config else ("alns", "brkga")
+
+
 def conferir_config(config: dict, plano: dict) -> None:
     nome_seguro(config["nome"])
+    apenas_brkga = metodos(config) == ("brkga",)
     if (config["versao"] != 1 or config["maquina"] != "VIXNBK235659"
             or config["tempo_total_s"] != 180 or config["parallel"] != 1
             or plano["tempo_total_s"] != 180 or plano["parallel"] != 1
@@ -44,11 +50,20 @@ def conferir_config(config: dict, plano: dict) -> None:
             or set(plano["instancias"]) != TREINO
             or set(plano["particoes"]["treino"]) != TREINO
             or TREINO.intersection(plano["particoes"]["avaliacao_final"])
-            or config["novas_iniciais"] != ["ALG_20251", "ALG_20252"]
-            or config["sementes_construcao"] != [1001, 1100]):
+            or len(config["instancias"]) != len(TREINO)):
         raise ValueError("Perfil diverge da sequência autorizada para seis instâncias de treino")
+    if apenas_brkga:
+        if ("alns" in config or config["brkga"].get("genes_por_aula") != 1
+                or config["brkga"]["nome"] == config["nome"]):
+            raise ValueError("O perfil de uma chave exige somente BRKGA e pastas distintas")
+    elif (config["novas_iniciais"] != ["ALG_20251", "ALG_20252"]
+          or config["sementes_construcao"] != [1001, 1100]
+          or config["brkga"].get("genes_por_aula", 2) != 2
+          or len(config["alns"]["sementes_confirmacao"]) != 2
+          or config["alns"]["dominio_b"] != [80, 140]):
+        raise ValueError("Perfil diverge da sequência de cinco dias por método")
     sementes = []
-    for metodo in ("alns", "brkga"):
+    for metodo in metodos(config):
         p = config[metodo]
         nome_seguro(p["nome"])
         if (p["max_experiments"] != 900 or len(p["seeds_irace"]) != 2
@@ -59,9 +74,7 @@ def conferir_config(config: dict, plano: dict) -> None:
                       "sementes_selecao"):
             sementes.extend(p.get(campo, []))
     if (any(type(s) is not int or not 1100 < s < 2147483647 for s in sementes)
-            or len(sementes) != len(set(sementes)) or 1234567 in sementes
-            or len(config["alns"]["sementes_confirmacao"]) != 2
-            or config["alns"]["dominio_b"] != [80, 140]):
+            or len(sementes) != len(set(sementes)) or 1234567 in sementes):
         raise ValueError("Sementes de etapas distintas devem ser inéditas e disjuntas")
 
 
@@ -93,10 +106,11 @@ def conferir_ambiente(raiz: Path, config: dict, rscript: str) -> dict:
 
 
 def pastas(raiz: Path, config: dict) -> dict[str, Path]:
+    ativos = metodos(config)
     return {
-        "controle": raiz / "outputs/ufes/alns/irace" / config["nome"],
+        "controle": raiz / f"outputs/ufes/{ativos[0]}/irace" / config["nome"],
         **{m: raiz / f"outputs/ufes/{m}/irace" / config[m]["nome"]
-           for m in ("alns", "brkga")},
+           for m in ativos},
     }
 
 
@@ -118,7 +132,7 @@ def conferir_carregamento_api(binario: Path) -> None:
 def auditar_sementes(raiz: Path, config: dict, locais: dict) -> dict:
     """Confere somente identidade/semente dos registros disponíveis, sem escolher por FO."""
     contagens = {}
-    for metodo in ("alns", "brkga"):
+    for metodo in metodos(config):
         p = config[metodo]
         reservadas = {s for k in ("sementes_piloto", "sementes_confirmacao", "seeds_irace",
                                   "sementes_selecao") for s in p.get(k, [])}
@@ -177,6 +191,26 @@ def concluir_metodo(plano: dict, pasta: Path, perfil: dict, rscript: str) -> dic
     return resultado
 
 
+def preparar_referencias_brkga(config: dict, plano: dict, raiz: Path) -> dict:
+    """Importa somente as seis referências de fixações do preparo concluído na VIX."""
+    arquivo = raiz / config["config_referencias"]
+    if not arquivo.is_file() or sha256_arquivo(arquivo) != config["referencias_sha256"]:
+        raise ValueError(f"Plano das seis referências VIX ausente ou divergente: {arquivo}")
+    entradas, hashes, pendencias = irace_brkga_api.referencias(config, raiz)
+    if pendencias:
+        raise ValueError("\n".join(pendencias))
+    novo = copy.deepcopy(plano)
+    for nome, entrada in entradas.items():
+        if novo["entradas"][nome]["arquivo"] != entrada["arquivo"]:
+            raise ValueError(f"Referência usa outra instância: {nome}")
+        campos = ("arquivo", "inicial", "inicial_sha256", "seed_construcao", "maquina_construcao")
+        novo["entradas"][nome] = {k: entrada[k] for k in campos}
+    novo["fontes_auxiliares_sha256"] = {
+        **hashes, config["config_referencias"]: config["referencias_sha256"],
+    }
+    return novo
+
+
 def executar(config: dict, plano: dict, rscript: str) -> Path:
     raiz = raiz_dados().resolve()
     conferir_config(config, plano)
@@ -196,7 +230,8 @@ def executar(config: dict, plano: dict, rscript: str) -> Path:
             campanha.gravar(pasta / "auditoria_sementes.json", auditoria)
         binario, compilacao = conferir_binario()
         conferir_carregamento_api(binario)
-        fontes = {CONFIG: sha256_arquivo(raiz / CONFIG),
+        perfil_json = CONFIG_UMA_CHAVE if metodos(config) == ("brkga",) else CONFIG
+        fontes = {perfil_json: sha256_arquivo(raiz / perfil_json),
                   config["plano_base"]: sha256_arquivo(raiz / config["plano_base"])}
         congelar(manifesto, {"config": config, "plano_base": plano, "codigo": codigo,
                              "ambiente": atual, "fontes": fontes, "api": compilacao})
@@ -204,14 +239,17 @@ def executar(config: dict, plano: dict, rscript: str) -> Path:
         try:
             with impedir_suspensao():
                 registrar_estado(pasta, etapa, "executando")
-                base = preparacao.preparar_iniciais(
-                    config, plano, pasta / "preparacao", raiz, codigo)
+                if metodos(config) == ("brkga",):
+                    base = preparar_referencias_brkga(config, plano, raiz)
+                else:
+                    base = preparacao.preparar_iniciais(
+                        config, plano, pasta / "preparacao", raiz, codigo)
                 base["fontes_auxiliares_sha256"] = {
                     **base.get("fontes_auxiliares_sha256", {}), **fontes,
                     binario.relative_to(raiz).as_posix(): sha256_arquivo(binario),
                 }
                 resultados = {}
-                for metodo in ("alns", "brkga"):
+                for metodo in metodos(config):
                     perfil = config[metodo]
                     etapa = metodo + "_calibracao"
                     registrar_estado(pasta, etapa, "executando")
@@ -255,11 +293,12 @@ def executar(config: dict, plano: dict, rscript: str) -> Path:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=["conferir", "executar", "status"])
+    ap.add_argument("--config", choices=[CONFIG, CONFIG_UMA_CHAVE], default=CONFIG)
     ap.add_argument("--rscript", default=shutil.which("Rscript") or
                     "C:/Program Files/R/R-4.6.1/bin/Rscript.exe")
     args = ap.parse_args()
     raiz = raiz_dados().resolve()
-    config = campanha.ler(raiz / CONFIG)
+    config = campanha.ler(raiz / args.config)
     plano = campanha.ler(raiz / config["plano_base"])
     conferir_config(config, plano)
     locais = pastas(raiz, config)
@@ -267,17 +306,21 @@ def main() -> int:
         estado = locais["controle"] / "estado.json"
         print(json.dumps(campanha.ler(estado) if estado.exists() else {"status": "não iniciada"},
                          ensure_ascii=False, indent=2))
-        for metodo in ("alns", "brkga"):
+        for metodo in metodos(config):
             corrida = locais[metodo] / "sintonia"
             if (corrida / "manifesto.json").exists():
                 print(json.dumps(irace_brkga_api.status(corrida), ensure_ascii=False, indent=2))
         return 0
-    print("Destino: VIXNBK235659 dedicada. Preparação comum + aproximadamente 10 dias.\n"
+    duracao = ("BRKGA com uma chave, aproximadamente 5 dias."
+               if metodos(config) == ("brkga",) else "Preparação comum + aproximadamente 10 dias.")
+    print(f"Destino: VIXNBK235659 dedicada. {duracao}\n"
           "Cada método: 2 × 900 avaliações de 180 s, uma execução por vez.\n"
           "Sem corte às 120 h e sem executar a avaliação final de 20/N sementes.", flush=True)
     if args.etapa == "conferir":
         conferir_ambiente(raiz, config, args.rscript)
         campanha.codigo_atual()
+        if metodos(config) == ("brkga",):
+            preparar_referencias_brkga(config, plano, raiz)
         print("Ambiente e revisão OK; nenhum algoritmo executado. "
               "A API será conferida/compilada na preparação.")
     else:

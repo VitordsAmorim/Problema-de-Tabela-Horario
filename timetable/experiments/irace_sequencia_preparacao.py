@@ -87,15 +87,19 @@ def calibrar_alns(base: dict, resumo: dict, perfil: dict) -> dict:
 def plano_brkga(base: dict, perfil: dict, compilacao: dict) -> dict:
     """As iniciais são referências de fixas; nunca indivíduos da população."""
     novo = copy.deepcopy(base)
+    genes = perfil.get("genes_por_aula", 2)
+    espaco = "brkga_api_ufes_uma_chave" if genes == 1 else "brkga_api_ufes"
     for campo in ("calibracao_temporal", "horizonte_resfriamento_iteracoes", "iniciais_fixas"):
         novo.pop(campo, None)
     novo.update(metodo="brkga", etapa="piloto", nome=perfil["nome"] + "_calibracao",
-                motor_brkga="api_cpp", genes_por_aula=2, compilacao_api=compilacao,
-                espaco_parametros="brkga_api_ufes", maquina_perfil="VIXNBK235659",
+                motor_brkga="api_cpp", genes_por_aula=genes, compilacao_api=compilacao,
+                espaco_parametros=espaco, maquina_perfil="VIXNBK235659",
                 sementes=perfil["sementes_piloto"], sementes_utilizadas=[],
                 medir_desempenho=True, racing=perfil["racing"],
                 configuracoes=[{"id": f"p{c['populacao']}_rcl{c['rcl_tamanho']}",
                                 "parametros": {**perfil["referencia"], **c}}
                                for c in perfil["calibracao"]],
-                notas=["API C++; dois genes por aula; sem busca local ou população inicial."])
+                notas=[("API C++; uma chave compartilhada por aula; referências somente de fixas."
+                        if genes == 1 else
+                        "API C++; dois genes por aula; sem busca local ou população inicial.")])
     return novo

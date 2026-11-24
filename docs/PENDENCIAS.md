@@ -25,17 +25,12 @@ os registros intermediários do racing e o BRKGA permanecem na pasta recebida da
   das elites ALNS. A configuração já foi selecionada; não falta uma rodada prevista.
 - [x] ~~Calibrar o perfil BRKGA de duas chaves da sequência VIX.~~ A calibração
   registrou 48 execuções. O plano para uma chave por aula exige uma escolha própria no treino.
-- [ ] Validar uma recuperação isolada da primeira rodada BRKGA, preservando a revisão
-  `07ecb53d9910929c3eb10b2aef0c0967af34f06b`, checkpoint, cache e manifestos originais.
-  O executor atribui o mesmo caminho a `logFile` e `recoveryFile`, combinação recusada
-  pelo irace. A proposta local em `.tmp/recuperacao_brkga/recuperacao_checkpoint.patch`
-  separa esses arquivos por cópia na mesma pasta; é um rascunho não aplicado e não
-  validado em integração. Não instalar diretamente na revisão congelada nem contornar
-  sua verificação de identidade. A estratégia de implantação ainda precisa ser definida.
-- [ ] Após validar a recuperação, retomar a primeira rodada BRKGA, executar a segunda
-  e selecionar todas as elites distintas e a referência conforme o perfil congelado.
-  O estado recebido registra 487 avaliações em cache na primeira rodada, não necessariamente
-  487 avaliações efetivas do racing. A segunda rodada aguarda a primeira.
+- [ ] Executar a nova sintonia BRKGA de uma chave na VIX. Calibrar no treino,
+  concluir as duas rodadas e selecionar as elites e a referência em cinco sementes.
+  O [guia de execução](EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix)
+  identifica o BAT e a pasta de saída. A campanha anterior de duas chaves fica como
+  evidência parcial na revisão `07ecb53d9910929c3eb10b2aef0c0967af34f06b`,
+  com 487 avaliações em cache na primeira rodada.
 - [ ] Preparar a avaliação final com as configurações e a revisão executável congeladas.
   Isso depende da auditoria de exposição das reservadas e da definição de sementes,
   máquina e orçamento da matriz comum.
@@ -286,7 +281,7 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
   alterações exigem nova aprovação.
 - **Sintonia temporal:** o ALNS UFES concluiu calibração, duas rodadas de irace e
   seleção nas seis instâncias de treino na sequência VIX. Analisar estabilidade e
-  preservar esse alcance; o BRKGA aguarda recuperação e conclusão do fluxo.
+  preservar esse alcance. Executar a nova sintonia do BRKGA de uma chave na VIX.
 - **740 iterações:** é o horizonte da sintonia concluída, por custo. Não iguala tempo
   entre métodos nem demonstra saturação em todas as instâncias. Comparação temporal
   exige piloto próprio; não converter resultados antigos em novas execuções.

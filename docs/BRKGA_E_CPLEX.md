@@ -10,9 +10,12 @@ O protocolo UFES corrente tem seis instâncias de treino, incluindo ALG_20251 e 
 e seis reservadas. Os estudos históricos de chaves e a sintonia de seis horas
 usaram as quatro instâncias de treino originais. Na sequência de cinco dias da VIX,
 o perfil de duas chaves concluiu 48 execuções de calibração no treino ampliado.
-A primeira rodada de sintonia aguarda recuperação. O [registro da sequência](PENDENCIAS.md#situação-da-sequência-vix-e-próximos-passos)
-identifica os artefatos e as etapas que faltam. Para um novo perfil, usar a
-partição de `config/ufes/protocolo.toml` e calibrar a representação especificada.
+A primeira rodada de sintonia de duas chaves foi interrompida. A nova campanha usa uma
+chave compartilhada por aula e as seis instâncias de treino da UFES. Na VIX, calibra a
+população nessa representação e usa as mesmas grades como referências das aulas fixas.
+O perfil prevê 180 s por avaliação, duas rodadas independentes de até 900 avaliações
+e seleção das elites e referência com cinco sementes novas por instância.
+[Comandos para sincronizar e iniciar na VIX](EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix).
 
 | Método | Problemas | Seleção | Configuração |
 |---|---|---|---|

@@ -136,6 +136,54 @@ def test_sequencia_so_avanca_apos_alns_e_retoma_pilotos(coordenador):
         fluxo.executar(c, p, "Rscript")
 
 
+def test_campanha_de_uma_chave_calibra_e_sintoniza_somente_brkga(coordenador, monkeypatch):
+    anterior, base, passos, raiz = coordenador
+    perfil_json = (RAIZ / fluxo.CONFIG_UMA_CHAVE).read_bytes()
+    (raiz / fluxo.CONFIG_UMA_CHAVE).write_bytes(perfil_json)
+    c = json.loads(perfil_json)
+    legado = fluxo.pastas(raiz, anterior)
+    novos = fluxo.pastas(raiz, c)
+    assert set(legado.values()).isdisjoint(novos.values())
+    monkeypatch.setattr(fluxo, "preparar_referencias_brkga", lambda *a: copy.deepcopy(base))
+    monkeypatch.setattr(prep, "preparar_iniciais", lambda *a: pytest.fail("Preparação do ALNS"))
+    planos = []
+    monkeypatch.setattr(fluxo.campanha, "preparar", lambda plano, pasta: planos.append(plano))
+
+    def concluir(plano, pasta, perfil, rscript):
+        planos.append(plano)
+        assert pasta == novos["brkga"]
+        return {"avaliacao_final": False}
+
+    monkeypatch.setattr(fluxo, "concluir_metodo", concluir)
+    destino = fluxo.executar(c, base, "Rscript")
+    assert passos == ["calibracao_brkga"]
+    assert fluxo.campanha.ler(destino / "concluido.json") == {"brkga": {"avaliacao_final": False}}
+    piloto, sintonia = planos
+    assert piloto["genes_por_aula"] == sintonia["genes_por_aula"] == 1
+    assert set(piloto["instancias"]) == fluxo.TREINO
+    assert len(piloto["configuracoes"]) * len(piloto["sementes"]) * len(fluxo.TREINO) == 48
+    assert sintonia["calibracao_temporal"]["dominio"] == [20, 80]
+    assert sintonia["seeds_irace"] == [1531201, 1531202] and sintonia["max_experiments"] == 900
+    assert len(sintonia["decisoes_experimentais"]["sementes_selecao"]) == 5
+    assert sintonia["espaco_parametros"] == "brkga_api_ufes_uma_chave"
+    referencia = sintonia["configuracoes"][0]["parametros"]
+    assert fluxo.sintonia.valores_configuracao(sintonia, referencia) == referencia
+    with pytest.raises(ValueError, match="fora do domínio"):
+        fluxo.sintonia.valores_configuracao(sintonia, dict(referencia, populacao=81))
+    with pytest.raises(ValueError, match="uma chave"):
+        fluxo.sintonia.arquivo_parametros(dict(sintonia, genes_por_aula=2))
+
+
+def test_referencias_vix_divergentes_impedem_calibracao(planos, tmp_path):
+    c = json.loads((RAIZ / fluxo.CONFIG_UMA_CHAVE).read_bytes())
+    _, base = planos
+    arquivo = tmp_path / c["config_referencias"]
+    arquivo.parent.mkdir(parents=True)
+    arquivo.write_bytes(b"{}")
+    with pytest.raises(ValueError, match="ausente ou divergente"):
+        fluxo.preparar_referencias_brkga(c, base, tmp_path)
+
+
 def test_falha_alns_preserva_erro_e_nao_inicia_brkga(coordenador, monkeypatch):
     c, p, passos, raiz = coordenador
 

@@ -46,8 +46,9 @@ O espaço temporal ALNS `alns_ufes_11` explora 11 parâmetros conjuntamente, com
 em escala linear e temperaturas inicial e mínima absolutas. Na VIXNBK235659, a sequência
 de cinco dias por método preparou as iniciais e calibrou o treino de seis instâncias.
 Após duas rodadas do irace, o ALNS selecionou `r02_elite004` em 330 reavaliações
-factíveis a 180 s. O BRKGA concluiu a calibração e aguarda recuperação da primeira
-rodada de sintonia. [Protocolo da sequência VIX](docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
+factíveis a 180 s. O BRKGA de duas chaves concluiu a calibração e foi interrompido
+na primeira rodada. A nova sintonia usa uma chave por aula e calibração própria.
+[Execução na VIX](docs/EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix).
 `r03_c374`, escolhida em 960 reavaliações a 740 iterações, é referência histórica;
 a [consulta em Excel](docs/EXPERIMENTOS.md#consulta-visual-ufes-em-excel) usa essa configuração
 somente para inspeção. Comparação temporal e ablação científicas continuam pendentes.
