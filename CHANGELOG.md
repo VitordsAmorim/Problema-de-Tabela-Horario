@@ -13,6 +13,45 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 23/11/2026 — Organizar o recorte local de análise ALNS VIX
+
+Por autorização do autor, preparação, seleção e arquivos finais das duas rodadas ALNS
+foram movidos da entrega VIX para `outputs/ufes/alns/irace/alns_ufes_11_vix_5dias/`.
+São aproximadamente 56,21 MiB incluindo cópias das iniciais e dos metadados comuns,
+cuja origem foi preservada para o BRKGA. Todas as cópias tiveram SHA256 conferido
+antes da remoção dos arquivos selecionados da origem; recibos das rodadas conferem.
+O índice de transferência e a indicação de recorte não retomável permanecem junto
+aos resultados, todos ignorados pelo Git. Registros intermediários do racing e BRKGA
+não foram movidos. Manifestos científicos mantêm seus bytes e caminhos originais.
+
+## 23/11/2026 — Centralizar pendências e registrar o alcance da sintonia VIX
+
+Por solicitação explícita do autor, `docs/PENDENCIAS.md` reúne as pendências de reunião,
+escrita, decisões experimentais e coleta BRKGA antes dispersas no guia de experimentos.
+Os pontos anteriores mantêm links para o registro central. A comparação do protocolo
+irace com trabalhos publicados preserva fontes, diferenças de orçamento, distinção
+entre repetições do configurador e do algoritmo, e limites de estabilidade e generalização.
+
+Os arquivos recebidos da VIX confirmam duas rodadas ALNS concluídas, com 889 e 835
+avaliações, e 330 execuções de seleção registradas como factíveis. O BRKGA ainda exige
+recuperação da primeira rodada, segunda rodada e seleção; o checkpoint e a revisão
+original devem ser preservados. A proposta de recuperação não foi aplicada nem validada
+em integração. Registrar essas tarefas não autoriza novas coletas nem mover os resultados.
+
+## 23/11/2026 — Entrega local e revisão da escrita por etapas
+
+O autor determina que artefatos sejam entregues localmente. Qualquer escrita no Google
+Drive depende de permissão explícita prévia para a operação e o destino; pedir um arquivo
+não autoriza sua publicação. A regra substitui o envio automático para evitar novas
+gravações sem consentimento. As instruções dos agentes, o guia de saídas e o guia local
+de prompts refletem essa preferência.
+
+A revisão da dissertação fica registrada como pendência de escrita e melhoria no guia
+de experimentos: diagnóstico geral, literatura, modelos e métodos, protocolo e resultados,
+linguagem e conferência final. Cada rodada cobre uma seção ou cerca de 5 a 10 páginas,
+com diagnóstico antes da aplicação das correções aceitas. Registrar o roteiro não conclui
+a revisão científica nem autoriza novas campanhas ou publicação no Drive.
+
 ## 23/11/2026 — Preparar o artigo para incorporar a avaliação experimental
 
 O autor solicitou adiantar a redação enquanto os experimentos executam na outra máquina.

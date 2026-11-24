@@ -19,11 +19,10 @@ Uma falha do construtivo não prova inviabilidade da instância.
 | VIX_20261 | Teste reservado | Turma regular, períodos ímpares: 42 componentes, 9 perfis, 39 encontros fixos; divergências em `dados_derivados/diagnostico_fontes_20261.json` |
 | VIX_20262 | Teste reservado | Turma regular, períodos pares: 37 componentes, 9 perfis, 30 encontros fixos; Física Experimental pela grade do DI; tipos S/L assumidos |
 
-As seis entradas de teste têm aprovação do autor por hash em
-[protocolo UFES](../../config/ufes/protocolo.toml). A auditoria de influência das
-observações posteriores permanece pendente, conforme
-[experimentos](../../docs/EXPERIMENTOS.md#decisões-em-aberto). Aprovar hashes não
-transforma imputações em dados observados nem garante independência experimental.
+Os hashes aprovados das seis entradas de teste estão no
+[protocolo UFES](../../config/ufes/protocolo.toml). A auditoria de influência dos lotes
+de novembro depende da conferência do autor nas duas máquinas. O alcance da declaração
+histórica está registrado nas [decisões em aberto](../../docs/PENDENCIAS.md#decisões-em-aberto).
 
 ### Cadastro vigente
 
@@ -90,8 +89,9 @@ A factibilidade das duas entradas foi comprovada com `fo_gulosa_cpp`, Python 3.1
 As testemunhas e as tentativas anteriores estão em
 `ufes/ALG_20251/dados_derivados/factibilidade.json` e
 `ufes/ALG_20252/dados_derivados/factibilidade.json`, com hashes de entrada, modelo e pesos.
-Isso prova a existência de grades factíveis; não é campanha comparativa, seleção de
-parâmetros nem inicial oficial do próximo irace.
+Essas testemunhas documentam a existência de grades factíveis. A preparação das iniciais
+da sintonia ALNS nas seis instâncias de treino está documentada separadamente na
+[sequência VIX](../../docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
 
 ```powershell
 $env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
@@ -190,8 +190,10 @@ nos pacotes/fontes preservados e no CHANGELOG; não reaplicá-las ao cadastro at
 
 Fontes e hashes em `ufes/VIX_20262/manifesto_fontes.json`.
 O JSON de Informática representa o relatório de 23/07/2026 e é a fonte efetiva;
-o PDF recuperado é de 21/08/2026 e não o substitui. A aba de optativas continua
-`Todas Optativas 20242`, pendente de confirmação para 2026/2.
+o PDF recuperado é de 21/08/2026 e não o substitui. A planilha de optativas conserva a aba
+`Todas Optativas 20242`. A turma regular aprovada para 2026/2 exclui as optativas.
+Uma eventual ampliação do recorte para incluí-las exige confirmar a vigência da aba para
+esse semestre.
 `alunos` corresponde a **Ofertadas**, não Aumentadas, Ocupadas ou Disponíveis.
 
 ### Professores não definidos
@@ -240,7 +242,11 @@ preserva e recusa sobrescrita. Gera JSON e Excel (nove abas, gráfico e fórmula
 calculados, conferidos contra o JSON antes de salvar); `--diagnosticos` acrescenta prévias PNG
 tabulares e `inspecao.json`. Para mudar pesos, gerar nova comparação em vez de editar o Excel.
 
-O CSV institucional não contém as salas reais: a atribuição de recursos criada para a
-referência favorece sua estabilidade de sala. Usar a expressão **referência projetada** e
-confirmar salas, malha de duas horas, perfis e vínculos antes de conclusões. Uma tabela
-científica exige busca real com parâmetros, sementes e orçamento conservados junto da referência.
+Este comando avalia a **referência projetada** a partir do CSV e atribui os recursos
+favorecendo a estabilidade de sala. A **referência Manual** do artigo e da dissertação
+prioriza os locais publicados e já está concluída para os seis semestres de Vitória.
+Em VIX_20262, por exemplo, a FO da referência projetada é 1.535 e a do Manual é 1.555.
+As comparações com o Manual usam as mesmas entradas e pesos e conservam as premissas de
+salas, malha de duas horas, perfis e vínculos. Para Alegre, o `gap_M` fica indisponível
+enquanto faltarem grades institucionais completas comparáveis.
+[Resultados e premissas do Manual](../../outputs/ufes/referencia_ufes/README.md).

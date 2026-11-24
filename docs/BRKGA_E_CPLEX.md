@@ -7,10 +7,12 @@ Preparar ambiente e terminal pelo [guia principal de execução](EXECUCAO_WINDOW
 Pastas, consulta e exportação seguem o [guia de armazenamento](../outputs/README.md).
 
 O protocolo UFES corrente tem seis instâncias de treino, incluindo ALG_20251 e ALG_20252,
-e seis reservadas. Os planos de sintonia, pilotos e estudos de chaves preservados neste
-guia mantêm a amostra original de quatro instâncias; seus resultados, populações e
-calibrações não se estendem automaticamente ao treino ampliado. Novos planos seguem
-as partições de `config/ufes/protocolo.toml` e exigem iniciais e piloto próprios.
+e seis reservadas. Os estudos históricos de chaves e a sintonia de seis horas
+usaram as quatro instâncias de treino originais. Na sequência de cinco dias da VIX,
+o perfil de duas chaves concluiu 48 execuções de calibração no treino ampliado.
+A primeira rodada de sintonia aguarda recuperação. O [registro da sequência](PENDENCIAS.md#situação-da-sequência-vix-e-próximos-passos)
+identifica os artefatos e as etapas que faltam. Para um novo perfil, usar a
+partição de `config/ufes/protocolo.toml` e calibrar a representação especificada.
 
 | Método | Problemas | Seleção | Configuração |
 |---|---|---|---|

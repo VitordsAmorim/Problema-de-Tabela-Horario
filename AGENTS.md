@@ -95,12 +95,14 @@ As quatro iniciais da amostra histórica de treino estão em
 `outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/`,
 selecionadas do estudo de 100 sementes de `fo_gulosa_cpp`, por menor FO factível e
 menor semente no empate: ALG_20232=1035, ALG_20241=1086, VIX_20232=1010, VIX_20241=1035.
-O treino corrente inclui também ALG_20251 e ALG_20252, por decisão do autor;
-as testemunhas de factibilidade não são iniciais oficiais. O próximo irace nas seis
-exige preparação explícita das novas iniciais e calibração do conjunto ampliado.
-`config/ufes/alns_irace_11.json` conserva os quatro caminhos, sementes e hashes e
-deixa as novas iniciais pendentes. O piloto preservado conserva
-essas grades; tempos da Brisingr exigem nova medição explícita antes do uso na VIX.
+O treino corrente inclui também ALG_20251 e ALG_20252, por decisão do autor.
+O plano-base `config/ufes/alns_irace_11.json` conserva os quatro caminhos, sementes e hashes.
+Na sequência VIX de cinco dias, a preparação selecionou as iniciais adicionais de
+`fo_gulosa_cpp` com sementes 1052 e 1071, respectivamente, remediu os custos das
+quatro grades originais e calibrou o conjunto de seis na VIXNBK235659. Consultar
+os registros de preparação no [protocolo](docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
+As testemunhas de factibilidade não são iniciais oficiais. Para crédito temporal,
+exigir sempre medição na máquina da campanha.
 O conjunto preservado `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`
 continua como evidência histórica, não como inicial compatível com as entradas reais atuais.
 Manter `manifesto_iniciais_obrigatorio = true`; gerar novos conjuntos em etapa explícita
@@ -239,13 +241,18 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
 
 ## Outputs e Git
 
-- Artefatos solicitados pelo autor para consulta (planilhas, PDFs e outros documentos do
-  projeto) devem ser entregues também no Google Drive, na pasta
-  [Tabela-horário — ALNS, irace e algoritmos](https://drive.google.com/drive/folders/1D5z7F_GYXdZvYi5VDixtBNzm6Vk74Mrp),
-  usando a subpasta do assunto: 01 parâmetros, 02 resultados, 03 documentação,
-  04 dados ou 05 referências compartilhadas. Atualizar a versão corrente sem acumular
-  cópias desnecessárias. O Drive é destino de consulta; não substitui registros canônicos,
-  pacotes e evidências locais exigidos pelo protocolo.
+- Entregar artefatos solicitados pelo autor localmente. Não criar, enviar, converter,
+  substituir, atualizar, mover ou excluir arquivos e pastas no Google Drive sem permissão
+  explícita prévia do autor para a operação e o destino. Um pedido de arquivo, planilha,
+  PDF, documento ou revisão não autoriza uma cópia no Drive. Quando faltar essa permissão,
+  preparar e conferir o resultado localmente, explicar o que seria gravado e solicitar
+  autorização antes de executar qualquer escrita no Drive; aguardar a resposta afirmativa.
+  A existência de uma conexão ou de cópias anteriores não autoriza novos envios.
+  Quando autorizado, usar a subpasta do assunto na pasta
+  [Tabela-horário — ALNS, irace e algoritmos](https://drive.google.com/drive/folders/1D5z7F_GYXdZvYi5VDixtBNzm6Vk74Mrp):
+  01 parâmetros, 02 resultados, 03 documentação, 04 dados ou 05 referências compartilhadas.
+  O Drive é destino de consulta; não substitui registros canônicos, pacotes e evidências
+  locais exigidos pelo protocolo.
 
 - Layout `outputs/<problema>/<metodo>/{testes,campanhas,irace}/`, descrito em
   [outputs/README.md](outputs/README.md). Testes dos algoritmos usam `testes/{atual,falha}/`.

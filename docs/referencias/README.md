@@ -21,6 +21,9 @@ não declara uma busca bibliográfica sistemática exaustiva.
 | López-Ibáñez et al., 2016; Cawley e Talbot, 2010 | Configuração automática, separação entre seleção e avaliação e viés de seleção |
 | OptHub, Universidade de Udine | Catálogo UD2 e soluções externas; comp05 = 283 e comp12 = 289 |
 | Demšar, 2006 | Comparações pareadas entre conjuntos |
+| De Coster et al., 2022 | Diversidade das instâncias do CB-CTT e equivalência de comp03 e comp15. [Artigo](https://doi.org/10.1007/s10951-021-00701-x) |
+| Thompson et al., 2023 | Comparação com a grade manual e avaliação pelos responsáveis pelo curso na Universidade da Cidade do Cabo. [Artigo](https://doi.org/10.5784/39-2-769) |
+| Fan et al., 2026 | Na dissertação, a Tabela 9 fundamenta a discussão sobre atribuir crédito ao par de destruição e reparo. [Artigo](https://doi.org/10.3390/systems14101289) |
 
 PDFs principais nesta pasta; subpastas são consulta bibliográfica. Só citar fontes que
 sustentem afirmações concretas. Valores finais publicados não justificam atribuir ranges

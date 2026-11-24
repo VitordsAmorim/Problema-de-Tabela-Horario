@@ -3,13 +3,15 @@
 Novo espaço temporal UFES: `comparacao/alns_ufes_11_parameters.txt`, com onze
 parâmetros conjuntos, todos os reais em escala linear. A referência exploratória
 está em `comparacao/alns_ufes_11_referencia.json`; o plano-base para piloto está em
-`config/ufes/alns_irace_11.json`, na raiz do repositório. Use o fluxo
-`timetable.experiments.comparacao.cli` descrito no protocolo, após calibração de B,
-horizonte e orçamento e preparação das iniciais compatíveis.
+`config/ufes/alns_irace_11.json`, na raiz do repositório. O executor temporal
+`timetable.experiments.comparacao.cli` usa iniciais compatíveis e planos com B,
+horizonte e orçamento calibrados na máquina da campanha.
+A sequência VIX de cinco dias concluiu essas etapas e a seleção ALNS a 180 s nas seis
+instâncias de treino. [Protocolo e estado por método](../../docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
 
 Cenário de reprodução UFES: `alns_reativo_740_4inst`, seleção reativa e dez parâmetros.
 `parameters.txt`, `default.txt`, `scenario.txt` e `protocolo.toml` são as fontes.
-As quatro congeladas são treino; seis instâncias UFES estão reservadas para teste.
+Esse cenário histórico usa quatro das seis instâncias de treino. Outras seis são reservadas para teste.
 
 - [Protocolo e comandos](../../docs/EXPERIMENTOS.md).
 - [Domínios e valores fixos](../../docs/espaco_de_busca.md).

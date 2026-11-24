@@ -52,36 +52,11 @@ iterações mantêm o orçamento efetivamente executado, sem serem rotulados com
 
 ## Pendências para a próxima reunião
 
-Checklist de preparação; as execuções dependem da identificação das entradas e do
-protocolo correspondente.
+Tarefas reunidas no [registro central de pendências](PENDENCIAS.md).
 
-- [x] Disponibilizar as instâncias pelo repositório do projeto no GitHub, cujo link
-  está acessível aos professores; não é necessária cópia no Drive.
-- [x] Integrar ALG_20251 e ALG_20252 ao treino e verificar sua factibilidade com
-  grades completas revalidadas; dados, premissas e comando em
-  [dados UFES](../data/pacotes_instancias/README.md#verificação-de-alegre-em-2025).
-- [ ] Executar o algoritmo nessas entradas, identificando o método e a configuração,
-  e calcular o gap em relação à solução manual sob o mesmo avaliador e os mesmos pesos.
-- [ ] Para cada instância do lote de 20 execuções, selecionar a melhor solução
-  factível (`best`), gerar o Excel e conferir ao menos uma grade de Vitória e uma
-  de Alegre. Confirmar se “UFES e Alegre”, nas anotações, corresponde a esses campi.
-- [ ] Preparar uma explicação simples do BRKGA, incluindo quantidade de genes,
-  representação e funcionamento do decoder. Utilização do BRKGA e decoder foram
-  assinalados como OK na reunião.
-- [ ] Gerar resultados do BRKGA com **20 execuções de 180 segundos** com uma chave por aula nas execuções
-  novas. O estudo pareado de representações continua restrito ao treino.
-- [x] Atualizar as **tabelas temporais de ALNS e BRKGA** no artigo e na dissertação:
-  calcular os percentuais em relação ao manual, com instâncias, pesos e avaliador
-  compatíveis. Remover a coluna do construtivo da tabela de resultados do BRKGA;
-  o BRKGA gera sua população inicial e não exige uma solução construtiva prévia.
-- [x] Na dissertação, justificar a escolha dos construtivos; no artigo, explicar
-  apenas o construtivo utilizado. Identificar os resultados BRKGA exploratórios nos dois textos.
+### Pendências de escrita e melhoria do trabalho
 
-Após concluir o bloco acima:
-
-- [ ] Estudar a formulação do ITC e ler a dissertação do Wallace.
-- [ ] Revisar a adaptação existente do ALNS ao ITC, testar a geração do arquivo de
-  solução textual e conferir a FO com o validador oficial do ITC.
+Roteiro reunido no [registro central de pendências](PENDENCIAS.md#pendências-de-escrita-e-melhoria-do-trabalho).
 
 ## Percentuais das tabelas temporais UFES
 
@@ -103,7 +78,7 @@ Conferir `$LASTEXITCODE` após cada comando Python/R; se diferente de zero, para
 UFES usa `espaco_parametros="alns_ufes_11"`: os 11 parâmetros são explorados juntos,
 com todos os reais lineares. `config/ufes/alns_irace_11.json` é o plano-base para
 pilotos, com referência exploratória T0=50 e Tmin=0,05, 180 s e horizonte provisório
-740. Não é uma campanha calibrada: B, horizonte e orçamento de racing dependem do piloto.
+740. Cada campanha congela B, horizonte e orçamento de racing a partir de seu próprio piloto.
 As quatro iniciais da amostra histórica já estão congeladas em
 `outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/`.
 São as melhores soluções factíveis de `fo_gulosa_cpp` no estudo de 100 sementes;
@@ -116,15 +91,16 @@ empates usam a menor semente. O plano registra caminho, hash e semente por inst�
 | VIX_20232 | 1010 | 355 |
 | VIX_20241 | 1035 | 155 |
 
-ALG_20251 e ALG_20252 também pertencem ao treino corrente. Suas iniciais para irace
-ainda devem ser preparadas explicitamente; as grades do diagnóstico de factibilidade
-não substituem essa etapa. Recalibrar o treino de seis antes de materializar nova sintonia.
+O plano-base deixa em aberto as iniciais de ALG_20251 e ALG_20252. Na sequência de
+cinco dias, a VIX preparou ambas por seleção de `fo_gulosa_cpp`, com sementes 1052 e
+1071, respectivamente. O registro `preparacao/selecao_novas.json` identifica as duas
+grades utilizadas, separadamente das testemunhas do diagnóstico de factibilidade.
 
 `manifesto.json` identifica as iniciais e `selecao.json` preserva a origem e o critério.
 O custo creditado é o tempo da construção escolhida mais sua avaliação final, medidos
-na Brisingr; não inclui a seleção das 100 sementes. Na VIX, remedir esse custo explicitamente
-com as mesmas grades antes de executar o piloto temporal. O carregador recusa crédito de
-tempo de outra máquina. As iniciais históricas de 20260909 ficam somente para reprodução.
+na Brisingr; não inclui a seleção das 100 sementes. Na sequência de cinco dias, a VIX
+remediu o custo das quatro grades preservadas antes do piloto temporal. O carregador exige
+tempo medido na máquina da campanha. As iniciais históricas de 20260909 ficam para reprodução.
 
 ### Sequência de cinco dias por método na VIX
 
@@ -132,7 +108,7 @@ Perfil: [`config/ufes/irace_sequencia_5dias.json`](../config/ufes/irace_sequenci
 Executar somente na **VIXNBK235659 dedicada**, em revisão commitada, com Python 3.11.9,
 R 4.6.1, irace 4.4.3 e dependências do lock. O duplo clique em
 [`iniciar_irace_ufes_5dias.bat`](../scripts/experimentos/iniciar_irace_ufes_5dias.bat)
-inicia ou retoma toda a sequência: preparação comum → ALNS → BRKGA API.
+é o ponto de entrada da preparação comum, do ALNS e do BRKGA API.
 A preparação e a coleta científica ocorrem na VIX; desenvolvimento e testes podem ocorrer
 na Brisingr. Nenhum resultado de calibração da Brisingr substitui a medição na VIX.
 
@@ -169,11 +145,19 @@ elitismo e `postselection=false`. As sementes de cada etapa estão no perfil,
 com blocos disjuntos e verificação de colisões nos registros locais disponíveis.
 Acervos não disponíveis na máquina não são certificados por essa verificação.
 
+Na cópia recebida da VIX, o ALNS terminou as duas rodadas e selecionou
+`r02_elite004` nas seis instâncias de treino. As 330 reavaliações foram factíveis.
+O BRKGA concluiu as 48 execuções de calibração. A primeira rodada de racing foi
+interrompida e a recuperação usa o mesmo arquivo para leitura e escrita, combinação
+recusada pelo irace. A segunda rodada e a seleção BRKGA aguardam uma recuperação
+validada que preserve os originais. Os registros de cada etapa estão identificados
+no [registro central de pendências](PENDENCIAS.md).
+
 Uma falha técnica ou calibração insuficiente interrompe a sequência e registra o
-motivo. Reabrir o BAT na mesma revisão retoma os estudos e matrizes por registro;
-rodadas completas são verificadas, e rodadas interrompidas usam checkpoints/cache
-do irace. Pilotos ALNS completos são reutilizados por hash; um piloto ALNS incompleto
-fica preservado e ganha outra tentativa. O BRKGA só começa após a seleção ALNS
+motivo. O executor verifica rodadas completas e consulta os registros dos estudos e
+matrizes ao retomar. Para a rodada BRKGA interrompida, preservar o checkpoint e o
+cache até validar a recuperação. Pilotos ALNS completos são reutilizados por hash.
+Um piloto ALNS incompleto fica preservado e ganha outra tentativa. O BRKGA só começa após a seleção ALNS
 terminar. Empate fica registrado sem vencedora e não impede a sintonia independente
 do BRKGA. As futuras 20/N execuções de avaliação **não são iniciadas** pelo BAT.
 
@@ -193,8 +177,8 @@ preservar também o checkout, a `.venv` local e `.tmp/brkga_api/` na VIX.
 
 ### Primeira versão de 24 horas na VIX
 
-Este plano conserva a amostra original de quatro instâncias. Seus limites e comandos
-não materializam a sintonia do treino corrente de seis; o plano ampliado exige novo piloto.
+Este plano conserva a amostra original de quatro instâncias. A sequência de cinco dias
+usou piloto e calibração próprios para o treino ampliado de seis.
 
 O fluxo autorizado está em `config/ufes/alns_irace_11_vix_24h.json`. Executar na
 **VIXNBK235659 dedicada**, após sincronizar a revisão commitada e conferir a `.venv`
@@ -564,16 +548,16 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 |---|---|
 | Modelo e factibilidade | Avaliadores canônicos, controle RNG UFES e validador oficial ITC são pontos fortes; manter validação completa de cada grade final |
 | Rastreabilidade | Commit, hashes, ambiente, iniciais e sementes separados permitem reprodução sem copiar código em outputs |
-| UFES | Seis instâncias de treino e seis reservadas aprovadas por hash; seleção preservada usa quatro; auditoria das observações posteriores ainda pendente |
+| UFES | Seis instâncias de treino e seis reservadas aprovadas por hash. A auditoria da influência dos lotes ALNS nas reservadas continua pendente. |
 | ITC | Partições explícitas; comp15 equivale a comp03. Relatar o conjunto completo e a análise sem comp15; só esta evita essa exposição específica |
-| Sintonia | Seleção a 740 concluída; no regime temporal, repetir sintonia e seleção por método |
+| Sintonia UFES | ALNS selecionado a 740 iterações em quatro instâncias e a 180 s em seis na sequência VIX. O BRKGA desse perfil concluiu a calibração e aguarda recuperação do racing e seleção. |
 | Contribuição reativa | Controle uniforme implementado; falta a campanha de ablação. Não atribuir ganhos à seleção reativa antes dela |
-| Comparação | Sintonizar ALNS e BRKGA separadamente, com custo de sintonia declarado; comparar sob tempo total comum e mesma máquina |
+| Comparação | Concluir a seleção BRKGA do perfil declarado, registrar os custos de sintonia dos dois métodos e comparar sob tempo total comum e mesma máquina. |
 | Estatística | Agregar sementes por instância para inferência entre métodos; publicar efeitos, dispersão e factibilidade, além de p-valores |
 | Artigo | O texto é rascunho com resultados exploratórios. Não apresenta avaliação final nem comprovação de superioridade |
 
-Prioridades: medir orçamento no treino; sintonizar por tempo; concluir a auditoria das
-reservadas; executar comparação e ablação; só então consolidar o artigo. A declaração
+Para a comparação UFES, resta concluir a seleção temporal do BRKGA, auditar as
+reservadas e executar a comparação e a ablação sob protocolo congelado. A declaração
 registrada no protocolo cobre as verificações históricas BRKGA e construções ali listadas.
 Ela não foi estendida pelo autor aos lotes ALNS posteriores. Uma ou duas instâncias
 sustentam estudo de caso, mas dão pouca potência para inferência entre instâncias.
@@ -583,8 +567,7 @@ O ITC tem piloto de 84 avaliações irace e 28 de validação, sem conclusão co
 O diagnóstico por iterações e sementes nas 21 instâncias, com Excel da melhor grade
 por instância, usa o [executor próprio ITC](ITC2007.md#diagnóstico-de-orçamentos-com-as-iniciais-existentes).
 Esse lote é exploratório e não escolhe parâmetros nas instâncias reservadas.
-Há seleção UFES completa; não há comparação temporal final nem ablação científica concluída.
-ALNS sintonizado por tempo será a configuração da comparação principal com BRKGA.
+Na UFES, a comparação principal com o BRKGA usará o ALNS sintonizado por tempo.
 A campanha de 740 iterações é desenvolvimento complementar. Pilotos de calibração e campanhas
 usam a VIXNBK235659 sem MILP ou outras cargas intensivas; medições locais de brisingr
 não calibram B nem população para aquela máquina. A comparação de chaves BRKGA tem
@@ -592,14 +575,11 @@ perfil local próprio autorizado, com amostra e tempos separados.
 
 ## Separação das instâncias
 
-O conjunto corrente tem seis instâncias de treino e seis reservadas. As seleções,
-os estudos e as calibrações já preservados usam a amostra original de quatro:
-ALG_20232, ALG_20241, VIX_20232 e VIX_20241. Seus resultados e manifestos não são
-estendidos às duas ALG de 2025. O plano-base `config/ufes/alns_irace_11.json` contempla
-as seis de treino, mas exige iniciais explícitas para ALG_20251/ALG_20252 e nova
-calibração local antes de congelar orçamento, horizonte e número de avaliações.
-Os planos calibrados Brisingr e VIX de quatro instâncias conservam seu alcance;
-não os executar como sintonia do conjunto ampliado nem reutilizar seus tempos para ele.
+O conjunto corrente tem seis instâncias de treino e seis reservadas. A seleção ALNS
+a 740 iterações e os perfis temporais Brisingr e VIX de quatro instâncias abrangem
+ALG_20232, ALG_20241, VIX_20232 e VIX_20241. A sequência VIX de cinco dias
+incluiu também ALG_20251 e ALG_20252, com iniciais explícitas e calibração local
+para as seis de treino. Cada seleção conserva o alcance e o orçamento de seu plano.
 
 | Papel | UFES | ITC |
 |---|---|---|
@@ -612,7 +592,7 @@ A coluna ITC coincide com `protocolo.toml`. Por decisão do autor, comp15 integr
 avaliação final mesmo sendo equivalente a comp03 sob UD2. Essa exposição ao treino fica
 declarada; a comparação inclui o conjunto completo e uma análise de sensibilidade sem comp15.
 
-As quatro instâncias da seleção preservada e as duas ALG de 2025 estão no treino.
+As quatro instâncias da seleção a 740 iterações e as duas ALG de 2025 estão no treino.
 As seis reservadas têm
 aprovação do autor por hash ([dados](../data/pacotes_instancias/README.md)). Alterar bytes
 invalida a aprovação e exige revisar protocolo e iniciais antes de uma campanha nova.
@@ -626,9 +606,11 @@ instâncias mede robustez à aleatoriedade, não generalização.
 
 Comparar os quatro construtivos com as mesmas 100 sementes (1001–1100) em cada
 instância de treino. O padrão corrente abrange seis instâncias, totalizando 2.400 construções;
-o estudo preservado com ALG_20232, ALG_20241, VIX_20232 e VIX_20241 tem 1.600 construções,
-sem ALNS e sem semente extra. O executor recusa instâncias reservadas. A seed 42 só é
-acrescentada com `--referencia`, fica fora das estatísticas da amostra e soma quatro
+o estudo preservado na Brisingr com ALG_20232, ALG_20241, VIX_20232 e VIX_20241 tem
+1.600 construções. Para as duas ALG de 2025, a preparação da sequência VIX registrou
+800 construções em `preparacao/estudo_novas/execucoes.csv`. As duas coletas usam as
+mesmas sementes e mantêm os tempos separados por máquina. O executor recusa instâncias
+reservadas. A seed 42 só é acrescentada com `--referencia`, fica fora das estatísticas da amostra e soma quatro
 construções por instância (24 no treino corrente).
 Um intervalo diferente pode ser declarado com `--sementes INICIO FIM`, antes da execução.
 Conferir uso anterior das sementes nas duas máquinas antes de congelar o protocolo.
@@ -903,8 +885,8 @@ O exportador canônico reconstrói e revalida cada solução antes de publicar a
 `resumo.csv` registra FO inicial/final por componente, factibilidade, faltantes, aulas
 alteradas, sementes, tempo e passos executados. A pasta contém também iniciais, hashes,
 parâmetros efetivos e registros canônicos. Falhas ficam em `testes/falha/`; uma nova
-execução substitui o slot de consulta. O executor gera arquivos locais; o envio ao Drive
-é feito pela conexão do assistente na pasta 02 de resultados, após sua conclusão.
+execução substitui o slot de consulta. A entrega é local. Uma cópia no Drive depende
+de autorização explícita do autor para os arquivos e o destino.
 
 ### Comparar orçamentos UFES com sementes pareadas
 
@@ -1312,40 +1294,9 @@ $saida = "outputs/ufes/alns/campanhas/fatorial_treino_novo"
 
 ## Decisões em aberto
 
-- **Campanha após a nova sintonia:** depois de concluir o irace e congelar os
-  parâmetros selecionados, preparar N execuções por instância, inicialmente N = 20,
-  com sementes distintas e orçamento comum. Preservar a melhor solução factível de
-  **cada execução**, identificada por instância, configuração e semente: são 20
-  melhores por instância quando N = 20. Exportar somente essas grades nos formatos
-  disponíveis de cada modelo (Excel, TXT oficial no ITC e demais exportações existentes),
-  sem exportar grades intermediárias nem substituir o conjunto pela campeã global.
-  Conservar metadados e estatísticas de todas as execuções, inclusive interrupções e
-  falhas, e usar uma campanha preservada, fora dos slots de teste. Preparação e coleta
-  permanecem pendentes; a gravação automática TXT/JSON do ALNS-ITC já está disponível.
-- **Exposição das reservadas:** o autor ainda precisa conferir se os lotes
-  `ufes_20_sementes_1480`, `ufes_20_sementes_180s` e `ufes_20_sementes_180s_20261109`
-  influenciaram parâmetros, operadores, modelo ou orçamento, incluindo o histórico da
-  outra máquina. A declaração histórica de ausência de influência não cobre esses
-  lotes. A consulta visual autorizada também deve integrar o histórico quando executada.
-  Não registrar ausência de influência sem resposta do autor nem classificar o teste
-  como independente antes da auditoria. As entradas estão aprovadas por hash;
-  alterações exigem nova aprovação.
-- **Nova sintonia temporal:** executar os pilotos no treino, confirmar B e horizonte,
-  gerar iniciais compatíveis e congelar revisão, orçamento, paralelismo e sementes.
-  O plano-base dos onze parâmetros está implementado, mas não calibrado.
-- **740 iterações:** é o horizonte da sintonia concluída, por custo. Não iguala tempo
-  entre métodos nem demonstra saturação em todas as instâncias. Comparação temporal
-  exige piloto próprio; não converter resultados antigos em novas execuções.
-- **Domínios:** confirmar no piloto as faixas dos onze parâmetros e as bordas de kappa
-  e regret, conforme a matriz no [espaço de busca](espaco_de_busca.md#8-matriz-dos-51-parâmetros-e-decisão-para-o-próximo-irace).
-  Não ampliar faixas automaticamente; `razao_declinio` pertence somente ao legado.
-- **Seleção temporal:** declarar critério e regra de empate antes de reavaliar elites
-  com sementes inéditas; confirmação de desempenho usa os dados reservados.
-- **Ablação:** UFES aceita `uniforme` como controle. Mantém aquecimento sem reposição,
-  sorteios, iniciais, portfólio e parâmetros; probabilidades ficam em 1/n. B delimita
-  métricas; delta não atua nesse controle. A campanha deve alterar somente a seleção.
+Tarefas reunidas no [registro central de pendências](PENDENCIAS.md).
 
-### BRKGA: coleta das seis instâncias pendentes na Brisingr
+### BRKGA: coleta exploratória nas seis instâncias reservadas na Brisingr
 
 O [perfil congelado](../config/ufes/brkga_pos_irace.json) aplica a primeira elite
 `cfg3` do irace API às instâncias ALG_20261, ALG_20262, VIX_20251, VIX_20252,
@@ -1381,8 +1332,10 @@ Esse perfil mantém as seis instâncias, duas sementes e `cfg3`, mas limita cada
 execução a **40 s totais**: oito minutos nominais e cerca de dois minutos de margem
 para conferência, processos e consolidação; a duração de parede não é garantida.
 Usa sementes `2026123201` e `2026123202` e a coleção separada
-`brkga_api_cfg3_brisingr_faltantes_2sementes_40s`. O resumo registra explicitamente
-o orçamento. Esses resultados não devem ser apresentados como execuções de 180 s.
+`brkga_api_cfg3_brisingr_faltantes_2sementes_40s`. Esse perfil concluiu 12 execuções.
+Dez produziram solução factível, e as duas tentativas em ALG_20262 ficaram sem
+incumbente factível. A [tabela exploratória](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
+identifica essas linhas com seu orçamento de 40 s.
 Acrescentar `-Perfil 10min` também em `Conferir`, `Status`, `Executar` e `Resumir`
 para consultar ou retomar essa coleção. O perfil padrão continua sendo `180s`.
 
@@ -1413,65 +1366,7 @@ canônico e apenas as execuções factíveis entram nas estatísticas da FO.
 
 ### Pendência: campanha BRKGA para preencher a tabela BRKGA
 
-**Campanha completa adiada pelo autor; não iniciar agora.** A tabela BRKGA contém os
-resultados das quatro instâncias de treino a 180 s e os da coleta das seis restantes
-a 40 s, com o orçamento explícito por linha. A coleta curta concluiu 12 execuções:
-dez grades factíveis revalidadas integralmente e duas sem incumbente factível,
-ambas em ALG_20262, cuja linha mantém traços. O
-[recorte de 40 s](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
-preserva parâmetros, sementes, hashes, recibos e estatísticas; não há substituição
-por penalidade artificial quando falta solução factível. O planejamento histórico previa
-**20 sementes por instância, 180 segundos totais por execução**, nas dez instâncias do protocolo preservado:
-ALG_20232, ALG_20241, ALG_20261, ALG_20262, VIX_20232, VIX_20241, VIX_20251,
-VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez horas
-nominais sequenciais, além de preparação, encerramento e consolidação.
-Para uma nova campanha, definir a matriz a partir da partição vigente de seis instâncias de treino
-e seis reservadas e registrar a configuração obtida com uma chave por aula.
-
-Configuração utilizada na coleta exploratória: primeira elite **3** do irace BRKGA API de seis horas,
-com população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,
-probabilidade de herança elite **0,6875** e lista de candidatos de tamanho **2**.
-A coleta usou motor `api_cpp`, decodificador Python determinístico, dois genes por aula,
-uma população e uma thread, sem busca local. A procedência está no
-[recorte das tabelas de parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json).
-A configuração foi escolhida no racing e aplicada à coleta BRKGA disponível;
-essa coleta não substitui a matriz planejada de 200 execuções.
-
-Antes de executar, falta:
-
-1. **Congelar a escolha e a revisão executável.** Registrar a escolha obtida no treino para
-   uma chave por aula, os parâmetros completos, a origem do irace, o commit, Python 3.11.9, lock,
-   compilação C++ e hashes da API/DLL. Qualquer reavaliação para escolher parâmetros
-   deve ocorrer somente no treino, antes desse congelamento.
-2. **Definir a máquina e auditar 20 sementes novas.** Conferir o histórico das duas
-   máquinas antes de fixar os identificadores, conservando sementes de algoritmo,
-   construção e irace em campos distintos. Para comparação direta com o ALNS,
-   coletar ambos sob mesma máquina e protocolo; não reunir tempos da VIX e Brisingr.
-3. **Conferir entradas, pesos e fixações das instâncias da matriz aprovada.** Usar os hashes atuais e
-   referências compatíveis, verificadas pelo avaliador canônico. A referência de
-   fixações não vira indivíduo BRKGA; a população é construída pelo próprio motor.
-   Não reutilizar tempos de preparação medidos em outro equipamento.
-4. **Preparar plano e comando de execução com etapas separadas.** Criar configuração
-   congelada, conferência somente leitura, preparação explícita, execução, status e
-   consolidação, com retomada apenas da mesma revisão e manifesto. Usar coleção nova
-   em `outputs/ufes/brkga/campanhas/`, sem sobrescrever calibração ou racing. A etapa
-   de conferência não pode iniciar execução. O critério é tempo total de 180 s,
-   incluindo preparação e decodificação, sem teto de gerações como parada alternativa.
-5. **Validar a integração antes da campanha.** Conferir orçamento e interrupção,
-   propagação de erros, registro da melhor factível no prazo e preservação de fixações,
-   usando Toy/treino. Não executar as seis reservadas para escolher parâmetros ou tempo.
-6. **Executar somente quando solicitado e conferir a matriz completa.** Conferir todos
-   os registros previstos na matriz com sementes e estado explícitos, incluindo eventuais execuções sem
-   solução factível. Revalidar cada grade completa e suas seis parcelas de FO.
-   Identificar as seis instâncias de treino e verificar a exposição anterior
-   das seis reservadas; não declarar avaliação final independente sem essa auditoria.
-7. **Consolidar e preencher a tabela BRKGA.** Gerar recorte rastreável com factibilidade,
-   melhor FO, média, desvio amostral, pior FO, tempos e componentes por instância.
-   Publicar FO factível disponível até 180 s, indicando o número efetivo de factíveis;
-   não converter ausências em zero nem em FO penalizada. Calcular `gap_M` contra a grade Manual quando houver referência compatível. Atualizar a tabela e
-   legenda somente com a amostra efetivamente coletada. Preparar ZIP leve com
-   manifestos, parâmetros, sementes, registros canônicos e resumo para transferência,
-   sem `.venv`, compiladores ou binários desnecessários.
+Tarefas reunidas no [registro central de pendências](PENDENCIAS.md).
 
 ## Campanhas comparáveis de ALNS e BRKGA
 
@@ -1750,9 +1645,10 @@ sua avaliação permanecem no registro canônico. Não antecipar melhorias nas c
 
 ### Execução pareada e ablação
 
-Preparar sintonia temporal própria para cada método, selecionar com sementes inéditas
-e gerar seu plano `final`. Na UFES, `escopo_selecao="treino"` reavalia elites nas quatro
-instâncias de treino; as seis reservadas permanecem excluídas. No ITC, selecionar na validação.
+Cada método requer sintonia temporal própria e seleção com sementes inéditas antes de
+gerar seu plano `final`. Na UFES, `escopo_selecao="treino"` reavalia elites nas
+instâncias de treino do plano (seis na sequência VIX de cinco dias). As seis reservadas
+permanecem excluídas da seleção. No ITC, selecionar na validação.
 Construir iniciais na máquina da comparação e declarar esse custo; valores históricos de
 outra máquina não servem para o tempo total. Congelar as quantidades de sementes antes de rodar.
 `iniciais` constrói o conjunto explicitamente e grava um comprovante de ambiente, revisão,

@@ -1,7 +1,9 @@
 # Espaço de busca e parâmetros fixos do ALNS proposto
 
 > Sintonia temporal UFES: `alns_ufes_11`, com 11 parâmetros conjuntos em escala linear.
-> O plano-base está em `config/ufes/alns_irace_11.json`; depende da calibração no treino.
+> O plano-base está em `config/ufes/alns_irace_11.json`. A sequência VIX de cinco dias
+> calibrou o espaço nas seis instâncias de treino e selecionou `r02_elite004` a 180 s.
+> [Protocolo e registros da sequência VIX](EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
 > Reprodução a 740 iterações: `alns_reativo_740_4inst`.
 > Dos 51 parâmetros
 > que o solver aceita na configuração `PARAMETROS_ALNS_LEGADOS`, **10 são sintonizados**
@@ -127,9 +129,9 @@ A sintonia temporal UFES usa **11 parâmetros explorados conjuntamente**, sem
 rodadas separadas para controle geral e operadores. O autor aprovou as faixas
 exploratórias abaixo, com confirmação pelos pilotos indicados. Os pilotos validam
 custo, vazão, limites e comportamento; não constituem etapas de sintonia por blocos.
-O espaço `alns_ufes_11` e a nova parametrização térmica estão implementados. O plano
-é preparatório: orçamento definitivo, horizonte e domínio temporal de B dependem
-do piloto. O cenário de reprodução a 740 iterações continua com dez parâmetros.
+O espaço `alns_ufes_11` usa a parametrização térmica absoluta. Cada plano calibrado
+congela o orçamento, o horizonte e o domínio temporal de B a partir do seu piloto.
+O cenário de reprodução a 740 iterações continua com dez parâmetros.
 
 A coluna de referência descreve `r03_c374`, selecionada a 740 iterações, incluindo
 valores registrados que são ignorados ou derivados. Ela não declara que essa
@@ -237,7 +239,7 @@ históricas apontadas pelo diagnóstico. Preservar as campanhas e iniciais antig
 Na [ficha corrente](parametros_espaco_busca_alns_proposto_atual.xlsx), a aba
 **Revisão dos 51** apresenta esta matriz e três colunas editáveis:
 **Decisão do autor**, **Faixa aprovada** e **Observação do autor**. Esses campos
-registram as decisões desta revisão e os pilotos pendentes; preenchê-los não altera
+registram as decisões sobre as faixas e os pilotos associados. Preenchê-los não altera
 o solver ou os cenários. O gerador preserva essa aba nas regenerações. As demais
 abas continuam descrevendo o cenário de reprodução a 740 iterações. A matriz e as
 faixas são conferidas contra `tuning/irace/comparacao/alns_ufes_11_parameters.txt`;
@@ -286,8 +288,8 @@ protocolo, fixados antes do irace.
 O perfil específico `brkga_api_ufes` mantém dois genes por aula e usa RCL inteira 2–8:
 com RCL 1, o gene de escolha não influencia a alocação. Nesse perfil, a população tem
 mínimo 20 e teto medido, no máximo 100, sob 180 segundos totais. As outras três faixas
-BRKGA da tabela permanecem iguais. O domínio e os comandos dos perfis de 24 horas e uma
-semana estão no [guia BRKGA](BRKGA_E_CPLEX.md#sintonia-da-api-24-horas-e-uma-semana).
+BRKGA da tabela permanecem iguais. O domínio e os comandos dos perfis de 6 horas,
+24 horas e uma semana estão no [guia BRKGA](BRKGA_E_CPLEX.md#sintonia-da-api-6-horas-24-horas-e-uma-semana).
 
 Arquivos executáveis em `tuning/irace/comparacao/`. B e população dos arquivos-base
 são substituídos pelo domínio congelado em `calibracao_temporal` do plano. Sintonia

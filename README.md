@@ -25,7 +25,8 @@ ALNS exige inicial salva e validada. Ambiente experimental: Python 3.11.9 na `.v
 
 - [Execução e testes](docs/EXECUCAO_WINDOWS.md).
 - [Modelo UFES e ALNS](docs/MODELO_E_ALGORITMO.md).
-- [Protocolo, revisão científica e pendências](docs/EXPERIMENTOS.md).
+- [Protocolo e revisão científica](docs/EXPERIMENTOS.md).
+- [Registro central de pendências](docs/PENDENCIAS.md).
 - [Parâmetros e domínios](docs/espaco_de_busca.md).
 - [ITC-2007](docs/ITC2007.md).
 - [BRKGA e MILP](docs/BRKGA_E_CPLEX.md).
@@ -41,11 +42,12 @@ auditoria do uso anterior das reservadas; essa conferência permanece pendente.
 As duas ALG de 2025 têm grades completas revalidadas pelo avaliador canônico;
 caracterização e evidências em [dados UFES](data/pacotes_instancias/README.md).
 
-O espaço temporal ALNS `alns_ufes_11` está implementado: 11 parâmetros conjuntos, reais
-lineares e temperaturas inicial/mínima absolutas. Faltam pilotos na VIXNBK235659,
-iniciais compatíveis para as seis de treino e congelamento do orçamento antes da sintonia
-e da avaliação final. Os pilotos e as seleções preservados com quatro instâncias não
-constituem calibração do treino ampliado.
+O espaço temporal ALNS `alns_ufes_11` explora 11 parâmetros conjuntamente, com reais
+em escala linear e temperaturas inicial e mínima absolutas. Na VIXNBK235659, a sequência
+de cinco dias por método preparou as iniciais e calibrou o treino de seis instâncias.
+Após duas rodadas do irace, o ALNS selecionou `r02_elite004` em 330 reavaliações
+factíveis a 180 s. O BRKGA concluiu a calibração e aguarda recuperação da primeira
+rodada de sintonia. [Protocolo da sequência VIX](docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
 `r03_c374`, escolhida em 960 reavaliações a 740 iterações, é referência histórica;
 a [consulta em Excel](docs/EXPERIMENTOS.md#consulta-visual-ufes-em-excel) usa essa configuração
 somente para inspeção. Comparação temporal e ablação científicas continuam pendentes.

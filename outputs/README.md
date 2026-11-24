@@ -22,11 +22,20 @@ todos em `outputs/documentacao/guias/`:
 | `02_alns_e_modelo_exato.pdf` | Ciclo ALNS, parâmetros selecionados, formulação MILP e solvers |
 | `03_experimentos_irace_e_resultados.pdf` | Sintonia, orçamento, sementes, leitura da FO e rastreabilidade |
 
-São derivados de consulta, fora do Git, com cópia na pasta 03 documentação do Drive.
+Ao consultar os volumes locais, considerar duas correções. No guia 01, página 1,
+as duas chaves pertencem à coleta histórica do BRKGA; o padrão UFES usa uma chave por aula.
+No guia 03, página 2, as quatro instâncias pertencem ao treino histórico; o protocolo
+vigente usa seis. Para esses tópicos, consultar o [guia do BRKGA](../docs/BRKGA_E_CPLEX.md)
+e o [protocolo experimental](../docs/EXPERIMENTOS.md).
+
+São derivados de consulta, fora do Git, com entrega local. Criar ou atualizar cópias
+na pasta 03 documentação do Drive exige permissão explícita prévia do autor para a
+operação e o destino, conforme o [AGENTS](../AGENTS.md#outputs-e-git).
 As fontes textuais vigentes permanecem em `docs/`. Artigo, dissertação, referências e
 pseudocódigos mantêm seus próprios locais; não integram esta consolidação.
-`documentacao/acervo/guias_originais.zip` é o pacote de origem usado para preservar os dez PDFs de origem e o apoio dos
-exemplos. O gerador `scripts/analises/consolidar_guias.py` exige esse ZIP, verifica seus
+`documentacao/acervo/guias_originais.zip` reunia dez PDFs e o material de apoio dos
+exemplos. Esse pacote está ausente neste checkout. O gerador
+`scripts/analises/consolidar_guias.py` exige esse ZIP, verifica seus
 hashes, lê os parâmetros canônicos e escreve os três volumes e `manifesto.json`.
 Requer ReportLab, pypdf e fontes Segoe UI; não executa experimentos.
 As páginas históricas incorporadas mantêm sua numeração, com navegação por marcadores.
@@ -129,17 +138,19 @@ iniciais, resumo, auditoria por reavaliação e hashes da cópia. A raiz reúne 
 de orçamento e o espaço efetivo de parâmetros. É evidência de calibração no treino,
 sem racing ou avaliação final; não depende da retenção do slot `.tmp/testes/`.
 
-O próximo irace UFES usa
+A coleção versionada das quatro instâncias históricas de treino está em
 `outputs/ufes/solucoes_construtivas/iniciais_fo_gulosa_treino_100/construtivos/`:
 quatro `melhor.json`, `manifesto.json` e `selecao.json`. São as melhores grades factíveis
 de `fo_gulosa_cpp` entre as 100 sementes do treino, com menor semente no empate.
 O manifesto congela os hashes; a seleção conserva commit, ambiente, parâmetros e referências
 aos registros de origem. A coleção completa do estudo permanece como evidência das 1.600
-execuções. Apenas as quatro escolhidas são iniciais ativas no plano dos 11 parâmetros.
+execuções. O plano-base conserva essas quatro iniciais. Na sequência VIX de cinco dias,
+o ALNS também usou as iniciais de ALG_20251 e ALG_20252 preparadas na VIX. Os caminhos
+dos recibos, sementes e resultados estão no [registro da sequência](../docs/PENDENCIAS.md#situação-da-sequência-vix-e-próximos-passos).
 
 UFES: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`,
 versionado, semente 42, para as entradas históricas. Esse conjunto não é compatível
-com as dez instâncias reais atuais; gerar novos conjuntos explicitamente no fluxo
+com o conjunto atual de instâncias reais; gerar novos conjuntos explicitamente no fluxo
 do estudo, sem alterar os históricos. Iniciais novas são objetos compartilhados por SHA-256, sem cópia
 por campanha. ITC usa `outputs/itc/solucoes_construtivas/compartilhadas/objetos/` e índice.
 O carregador confere entrada, modelo, pesos, semente e factibilidade; não reconstrói nem
@@ -230,9 +241,10 @@ Versões adicionais permanecem nos pacotes do acervo, sem cópia expandida perma
 
 ## Exportar derivados
 
-Artefatos solicitados para consulta também são entregues na pasta
-[Tabela-horário — ALNS, irace e algoritmos no Drive](https://drive.google.com/drive/folders/1D5z7F_GYXdZvYi5VDixtBNzm6Vk74Mrp):
-01 parâmetros, 02 resultados, 03 documentação, 04 dados e 05 referências compartilhadas.
+Os derivados para consulta são entregues localmente. Quando o autor autorizar a
+operação e o destino no Drive, usar a subpasta do assunto na
+[pasta do projeto](https://drive.google.com/drive/folders/1D5z7F_GYXdZvYi5VDixtBNzm6Vk74Mrp).
+As subpastas são 01 parâmetros, 02 resultados, 03 documentação, 04 dados e 05 referências compartilhadas.
 Manter uma versão corrente por documento. Os PDFs ALNS/BRKGA/MILP da pasta 03 são
 derivados dos guias do repositório; atualizar o guia antes de regenerá-los.
 O envio é feito pela conexão do assistente; os executores locais não sincronizam o
