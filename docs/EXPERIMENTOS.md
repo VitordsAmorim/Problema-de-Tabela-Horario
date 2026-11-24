@@ -760,8 +760,10 @@ As duas tabelas publicam `gap_M` onde a grade Manual está disponível.
 A legenda descreve resultados disponíveis, sem atribuí-los à campanha planejada de
 20 sementes. As fontes originais foram conferidas no checkout executor e as entradas,
 pesos e modelo coincidem com os usados no artigo. O construtivo é apenas
-referência para o BRKGA, não sua população inicial. A reprodução histórica ERI-ES é
-uma tabela própria. As tabelas de parâmetros apresentam as faixas em notação textual simples.
+referência para o BRKGA, não sua população inicial. O ERI-ES é contextualizado em prosa
+como antecedente institucional, sem reproduzir uma tabela histórica não comparável às
+entradas e ao protocolo atuais. As tabelas de parâmetros apresentam as faixas em notação
+textual simples.
 As notas explicativas abaixo das tabelas e seus marcadores estão comentados no LaTeX,
 preservados para revisão e ocultos no PDF. O texto principal mantém a distinção entre
 treino, coleta preliminar e protocolo planejado.
@@ -774,6 +776,22 @@ preserva valores e hashes das fontes. O artigo descreve a integração C++/Pytho
 temperaturas absolutas, horizonte térmico 4.943 e a curva da coleta atual.
 As sintonias de seis e 24 horas têm esforços distintos; resultados obtidos em máquinas
 diferentes não são reunidos para uma comparação entre métodos.
+
+O artigo separa a evidência exploratória disponível da análise confirmatória, cujos campos
+pendentes identificam a procedência da nova coleta, a ablação, a comparação dos métodos e
+os componentes e diagnósticos efetivamente disponíveis. A ablação mede a retirada da
+adaptação da configuração reativa congelada; a comparação com BRKGA avalia os métodos
+completos após sintonia própria. Essas perguntas não são intercambiáveis. A dispersão do
+ALNS é condicionada à inicial fixa, e os ganhos contra a referência institucional
+reconstruída medem penalidades do modelo, sem comprovar aceitação dos coordenadores.
+
+Antes de preencher esses campos, conferir revisão, máquina, entradas, pesos, iniciais,
+representação BRKGA, sementes, orçamento e integridade da matriz. Resultados de irace e
+reavaliação no treino permanecem seleção interna. A conclusão da avaliação final depende
+da etapa executada e da auditoria de exposição; novas sementes não eliminam eventual
+influência anterior das instâncias reservadas. O resumo e a conclusão só recebem direção,
+magnitude e alcance dos contrastes depois de sua análise, sem pressupor vantagem reativa
+ou superioridade de um método. As tabelas exploratórias conservam seus números e limites.
 
 O inventário do pacote histórico `alns_legado_r03_c374.zip` registra os parâmetros
 antigos, os 60 registros de `r03_c374` na seleção de 740 iterações, os 73 registros

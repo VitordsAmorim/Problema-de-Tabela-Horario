@@ -3,7 +3,10 @@
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
 \caption{Resultados preliminares nas dez instâncias UFES da coleta: dez sementes por instância,
-100 execuções factíveis do ALNS e orçamento de 180 segundos totais por execução.}
+100 execuções factíveis do ALNS e orçamento de 180 segundos totais por execução.
+Manual é a referência institucional reconstruída; $gap_M$ usa a melhor FO.
+ND indica referência indisponível. A coleta inclui quatro instâncias de treino
+à época e seis reservadas, sem declaração de independência histórica.}
 \label{tab:ufes-180s}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
@@ -47,7 +50,9 @@ Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & 435 & 440,50 & 4,97 & 72,03 
 % Contagens, sementes, recibos, orçamentos e hashes preservados nos recortes.
 \caption{Resultados do BRKGA com brkgaAPI e dois genes por aula: duas sementes
 por instância. $B$ indica o orçamento total em segundos. Em ALG\_20262, as duas execuções
-terminaram sem solução factível. O $gap_M$ exige referência Manual e solução factível.}
+terminaram sem solução factível. O $gap_M$ usa a melhor FO e a referência
+institucional reconstruída (Manual); ND indica referência indisponível.
+São resultados exploratórios, com duas sementes e orçamento parcialmente distinto do ALNS.}
 \label{tab:brkga-180s}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule

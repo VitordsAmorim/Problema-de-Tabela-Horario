@@ -90,15 +90,17 @@
 \begin{resumo}
 Este artigo apresenta um \emph{Adaptive Large Neighborhood Search} (ALNS)
 para tabela-horário universitária, com seleção reativa baseada na qualidade
-média das candidatas e aceitação por \emph{Simulated Annealing}.
-As formulações ITC-2007 e UFES usam domínios, operadores e avaliações próprios.
-Na UFES, o irace selecionou onze parâmetros do ALNS e cinco de um BRKGA
-com brkgaAPI em C++, decodificador Python e dois genes por aula.
-O ALNS produziu 100 grades factíveis em dez instâncias,
-com dez sementes por instância e 180 segundos totais por execução.
-O BRKGA tem duas sementes por instância e orçamentos de 180 ou 40 segundos.
-O protocolo completo prevê 20 execuções por instância e método.
-Comparação entre métodos, ablação e avaliação confirmatória permanecem pendentes.
+média das candidatas, inclusive rejeitadas, e aceitação por
+\emph{Simulated Annealing}. Os modelos UFES e ITC-2007 CB-CTT/UD2 usam
+regras próprias. A avaliação distingue a ablação reativa--uniforme da
+comparação do método completo com BRKGA. Na coleta preliminar UFES,
+dez sementes por instância e 180 segundos totais por execução reduziram
+a FO média entre 11,96\% e 92,50\% frente às iniciais fixas, com 100
+execuções factíveis em dez instâncias. O ganho específico da seleção
+reativa e a comparação confirmatória permanecem pendentes; as coletas
+BRKGA e ITC são exploratórias.
+% DADOS-RESUMO: substituir o fechamento somente após concluir os contrastes
+% da Seção de análise confirmatória, identificando magnitude e alcance.
 \end{resumo}
 \medskip
 \begin{palchaves}
@@ -110,15 +112,15 @@ Tabela-horário universitária. Adaptive Large Neighborhood Search. Seleção ad
 \begin{abstract}
 This paper presents an \emph{Adaptive Large Neighborhood Search} (ALNS)
 for university timetabling, with reactive selection based on mean candidate
-quality and \emph{Simulated Annealing} acceptance. The ITC-2007 and UFES
-formulations use their own domains, operators, and evaluation rules.
-For UFES, irace selected eleven ALNS parameters and five parameters of a
-BRKGA using the C++ brkgaAPI, a Python decoder, and two genes per lesson.
-ALNS produced 100 feasible timetables across ten instances,
-with ten seeds per instance and a total budget of 180 seconds per run.
-BRKGA results use two seeds and budgets of either 180 or 40 seconds.
-The full protocol plans 20 runs per instance and method.
-Method comparison, ablation, and confirmatory evaluation remain pending.
+quality, including rejected candidates, and \emph{Simulated Annealing} acceptance.
+The UFES and ITC-2007 CB-CTT/UD2 models use their own rules.
+The evaluation distinguishes reactive--uniform ablation from whole-method
+comparison against a BRKGA. In the preliminary UFES collection, ten seeds per
+instance and a total budget of 180 seconds per run yielded mean objective
+reductions ranging from 11.96\% to 92.50\% relative to fixed initial timetables,
+with 100 feasible runs across ten instances. The specific benefit of reactive
+selection and confirmatory comparison remain pending; the BRKGA and ITC
+collections are exploratory.
 \end{abstract}
 \medskip
 \begin{keywords}
@@ -139,11 +141,24 @@ elegíveis, vínculos curriculares, turnos, ambientes e fixações \citep{lima:2
 Investigamos um ALNS com seleção pela qualidade média das candidatas,
 inclusive rejeitadas, em distribuições separadas de destrutivos e reparos.
 A hipótese é obter melhor qualidade que a seleção uniforme no mesmo orçamento.
-A contribuição proposta adapta esse mecanismo à UFES, protegendo a melhor
-factível e a rastreabilidade. O ITC-2007 CB-CTT/UD2 examina a transferência
-da estrutura de busca, com regras e sintonia próprias; o BRKGA fornece
-comparação do método completo. A evidência apresentada é preliminar:
-a hipótese reativa ainda requer ablação confirmatória.
+A média considera também alternativas que não substituem a corrente:
+pretende-se favorecer operadores associados a candidatas de menor custo
+penalizado, sem limitar o crédito a eventos de melhoria ou aceitação.
+O efeito dessa escolha precisa ser medido, pois o custo observado também
+depende do estado da busca e do operador parceiro.
+
+O trabalho articula três contribuições: a especificação dessa regra de
+crédito no ALNS institucional, com proteção da melhor factível; a adaptação
+de destruição e reparo às restrições e às seis penalidades UFES; e um desenho
+experimental que separa o efeito do seletor do desempenho do método completo.
+As perguntas são: \textbf{Q1}, qual o efeito de substituir a seleção reativa
+por uniforme na configuração congelada? \textbf{Q2}, como ALNS e BRKGA se
+comparam sob o mesmo orçamento? \textbf{Q3}, quais componentes e trajetórias
+explicam as diferenças observadas? O ITC-2007 CB-CTT/UD2 delimita a
+transferência da estrutura de busca, com regras e sintonia próprias.
+A evidência disponível é preliminar; os espaços da
+Seção~\ref{sec:analise-confirmatoria} reservam a resposta às três perguntas
+para os resultados das campanhas correspondentes.
 
 \section{Revisão da literatura e posicionamento}
 \label{sec:literatura}
@@ -157,6 +172,10 @@ enquanto o COMP-UFES de \citet{lima:24}
 é o antecedente institucional direto; a formulação atual explicita
 contagens de janelas, sobrecarga, pesos e fixações. Essas escolhas delimitam
 a comparação: capacidade é rígida e mínimo de dias não é penalizado na UFES.
+O antecedente usa dois destrutivos, dois reparos e remoção de 15\% das aulas,
+relatando cinco execuções de 180 s em quatro casos reais e uma Toy.
+Seus resultados pertencem às entradas e à formulação daquele estudo e são
+usados como contexto bibliográfico, sem confronto numérico com a coleta atual.
 
 O ALNS combina destruição, reparo e seleção adaptativa
 \citep{ropke:06,pisinger:10}. \citet{kiefer:17} desenvolveram operadores
@@ -165,6 +184,34 @@ Esse antecedente estabelece que aplicar ALNS ao ITC, por si só, não é uma
 novidade. A contribuição aqui proposta se concentra na regra de crédito
 pela média das candidatas e nas adaptações institucionais, cuja eficácia
 precisa ser isolada dos demais componentes.
+
+No esquema de \citet{ropke:06}, eventos como encontrar uma nova melhor
+solução ou aceitar uma candidata recebem recompensas, acumuladas por
+segmento e usadas para atualizar os pesos dos operadores. Aqui, registra-se
+o custo penalizado de toda candidata avaliada no prazo; a distribuição
+seguinte deriva diretamente da média desses custos no segmento.
+A Tabela~\ref{tab:posicionamento-credito} explicita a diferença.
+\citet{pei:25} distinguem a informação usada pelo seletor e as estratégias
+que a transformam em escolhas, organização útil para situar este mecanismo.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Posicionamento da regra de crédito. A comparação com o crédito
+convencional é conceitual; o controle experimental previsto é uniforme.}
+\label{tab:posicionamento-credito}
+\begin{tabular}{@{}p{0.18\linewidth}p{0.36\linewidth}p{0.39\linewidth}@{}}
+\toprule
+Aspecto & ALNS de \citet{ropke:06} & Regra investigada \\
+\midrule
+Informação & Recompensa por eventos de melhoria e aceitação &
+Média de $F$ das candidatas, inclusive rejeitadas \\
+Atualização & Combina o peso anterior e a recompensa média do segmento &
+Normaliza o inverso da média do segmento elevado a $\delta$ \\
+Interpretação & Favorece eventos recompensados &
+Favorece menor custo médio observado, compartilhado pelo par destrutivo--reparo \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Métodos mais simples também exigem controles fortes.
 \citet{bellio:16} combinaram SA com uma análise estatística da relação entre
@@ -185,6 +232,9 @@ A sintonia com irace \citep{lopez-ibanez:16} escolhe parâmetros no treino,
 mas não substitui a avaliação com configuração congelada. A ablação
 reativa--uniforme e a comparação com BRKGA respondem a perguntas distintas:
 efeito da adaptação e desempenho do método completo, respectivamente.
+O primeiro contraste mede a retirada do seletor desta configuração;
+comparar regras adaptativas alternativas ou variantes ressintonizadas
+separadamente exige outro desenho experimental.
 
 \section{Modelagem do problema}
 \label{sec:modelagem}
@@ -303,19 +353,88 @@ fixações. A candidata alimenta os dois seletores e, se aceita, substitui
 a corrente; $\chi$ decide a atualização da melhor factível.
 O crédito precede a aceitação na UFES e a sucede no ITC.
 Cada iteração aplica $T\leftarrow\max(T_{\min},\beta T)$.
-No encerramento, a incumbente é novamente validada.
+O Algoritmo~\ref{alg:alns-ufes} resume o fluxo UFES.
+No encerramento, a incumbente é novamente validada. No regime temporal,
+uma melhoria só é publicada depois de avaliadas e copiadas suas alocações
+dentro do prazo; o tempo posterior de encerramento não melhora a FO reportada.
+
+\begin{algorithm}[htbp]
+\caption{Estrutura do ALNS UFES com orçamento temporal}
+\label{alg:alns-ufes}
+\begin{algorithmic}[1]
+\Require Inicial factível $s_0$, parâmetros e saldo após preparação e construção
+\State Validar $s_0$; $s\gets s_0$; $s^*\gets\operatorname{copia}(s_0)$; $T\gets T_0$
+\State Inicializar os seletores de destrutivos e reparos; $t\gets0$
+\While{houver saldo de tempo}
+  \State $t\gets t+1$; selecionar destrutivo $d$ e reparo $r$
+  \State $s'\gets R_r(D_d(\operatorname{copia}(s)))$, incluindo aulas já ausentes no reparo
+  \If{o prazo expirou} \State \textbf{interrompa} \EndIf
+  \State Avaliar integralmente $s'$ e calcular $F(s')$ e $\chi(s')$
+  \If{o prazo expirou} \State \textbf{interrompa} \EndIf
+  \State Registrar $F(s')$ nos dois seletores; atualizar se $t\bmod B=0$
+  \If{$s'$ satisfaz as demais restrições rígidas e é aceita pela regra descrita}
+    \State $s\gets s'$
+    \If{$\chi(s')<\chi(s^*)$}
+      \State Capturar cópia validada; publicar como $s^*$ somente se ainda no prazo
+    \EndIf
+  \EndIf
+  \State $T\gets\max\{T_{\min},\beta T\}$
+\EndWhile
+\State Validar integralmente $s^*$; \Retorne $s^*$
+\end{algorithmic}
+\end{algorithm}
 
 O ITC possui 12 destrutivos e 5 reparos; a UFES, 16 e 11.
-Remoções exploram aleatoriedade, custo e blocos de entidades;
-reparos usam inserções gulosas, arrependimento e ruído, com refinamento
-de salas na UFES. Não há busca local independente no laço.
+Na UFES, as famílias da Tabela~\ref{tab:portfolio-ufes} combinam mudanças
+de escala e de componente. Por exemplo, a remoção por janelas prioriza
+professores penalizados e aulas extremas de dias com períodos vagos;
+o reparo por janelas prioriza esse componente e desempata pela FO.
+Não há busca local independente no laço.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Portfólio UFES: famílias dos 16 destrutivos (D) e 11 reparos (R).
+As fixações permanecem preservadas em todos os movimentos.}
+\label{tab:portfolio-ufes}
+\begin{tabular}{@{}lp{0.34\linewidth}rp{0.49\linewidth}@{}}
+\toprule
+ & Família & N & Operação \\
+\midrule
+D & Aleatória & 3 & Aulas, blocos de período ou recurso/dia \\
+D & Custo e relação entre aulas & 6 & Pior custo, disciplinas penalizadas,
+proximidade, isolamento e estabilidade \\
+D & Entidades e bloqueios & 3 & Currículos, professores ou aulas que bloqueiam ausentes \\
+D & Componentes institucionais & 4 & Turnos, janelas, sobrecarga e optativas fora do turno \\
+\midrule
+R & Inserção ordenada & 3 & Primeiro candidato, menor custo ou custo com ruído \\
+R & Arrependimento & 2 & Maior regret, com ou sem ruído de custo \\
+R & Duas etapas & 2 & Reinserção e refinamento de salas, com ou sem ruído \\
+R & Componentes institucionais & 4 & Menor custo de sobrecarga, compactação,
+janelas ou optativas; desempate pela FO \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A inserção ordenada UFES prioriza domínio crescente, currículos e alunos
+decrescentes. A variante de duas etapas sorteia uma regra de prioridade
+e pode refinar salas de todas as aulas alocadas, mantendo período e professor.
 Para custos ordenados, $\operatorname{regret}_{k_r}(a)=
 \sum_{j=2}^{k_r}(c_{a,j}-c_{a,1})$; alternativas faltantes acrescentam
-$p_{\max}=550$ na UFES. Essa escala não limita a FO.
+$p_{\max}=550$ na UFES. O ruído de inserção é uniforme em
+$[-\eta p_{\max},\eta p_{\max}]$; $\nu$ controla o ruído inteiro de prioridade
+na variante de duas etapas com ruído. Essa escala não limita a FO.
+Nos destrutivos parametrizados por $\kappa$, seleciona-se o índice
+$\lfloor NU^\kappa\rfloor$, contado a partir de zero, $U\sim U[0,1)$;
+valores maiores favorecem o início da lista de $N$ candidatas.
 Na UFES, $k=\min\{|A(s)|,\max(3,\operatorname{round}(\rho_d|A(s)|))\}$,
 com $A(s)$ reunindo aulas alocadas; no ITC,
 $k=\max\{1,\lceil|A|\xi\rceil\}$, $\xi\sim U(\rho_{\min},\rho_{\max})$.
 Blocos podem exceder a meta; fixações e domínios podem limitá-la.
+Os nomes de família não tornam os operadores idênticos nos dois modelos:
+no ITC, o guloso embaralha aulas e escolhe sua melhor inserção, a melhor
+inserção examina globalmente as pendentes e o regret prioriza a falta de
+alternativas. Isolamento/capacidade e dispersão de dias/salas seguem a FO ITC;
+na UFES, capacidade é rígida e a dispersão penalizada é a de horário e sala.
 O resfriamento temporal UFES usa
 $\beta=(T_{\min}/T_0)^{1/H}\approx0{,}99884657$, $H=4943$,
 com temperaturas da Tabela~\ref{tab:calibracao}; atingir o piso não encerra a busca.
@@ -334,7 +453,11 @@ Na configuração congelada, a primeira atualização ocorre na iteração $B=12
 se alcançada no prazo. Para $M_i,M_j\geq\varepsilon$,
 $\Pi_i/\Pi_j=(M_j/M_i)^\delta$; o estado corrente e o operador parceiro
 influenciam o crédito, que não mede contribuição marginal.
-Na UFES, registro e atualização precedem a aceitação; no ITC, ocorrem depois.
+Como o crédito usa custos absolutos, somar uma constante comum às médias
+altera o contraste entre probabilidades. Melhoras no estado corrente também
+podem favorecer operadores usados mais tarde no segmento. Essas propriedades
+motivam examinar as atualizações efetivas e a distribuição de uso, sem tratar
+a frequência de seleção como efeito causal de um operador.
 
 Custos incrementais são conferidos contra o avaliador completo,
 obrigatório antes de publicar melhora e na grade final.
@@ -360,6 +483,9 @@ As coletas preservam dois genes; o padrão UFES atual usa uma chave compartilhad
 
 \section{Experimentos computacionais}
 \label{sec:experimentos}
+A Tabela~\ref{tab:instancias-ufes} caracteriza as doze entradas UFES atuais.
+\input{../tabelas/instancias_ufes.tex}
+
 \subsection{Sintonia temporal e protocolo UFES}
 \label{sec:sintonia-temporal}
 As sintonias preservadas usam ALG\_20232, ALG\_20241, VIX\_20232 e
@@ -455,6 +581,131 @@ ainda não há resultados dessa avaliação final.
 A coleta ALNS é preliminar, com dez sementes por instância:
 quatro de treino à época e seis reservadas com auditoria pendente,
 sem as duas ALG de 2025.
+As tabelas disponíveis conservam esse alcance. Resultados adicionais de
+irace pertencem à seleção no treino; sua incorporação não substitui a
+ablação nem a avaliação com configuração congelada.
+
+\subsection{Resultados preliminares UFES}
+\label{sec:ufes-180s}
+A coleta da Tabela~\ref{tab:ufes-180s} foi sequencial na Brisingr:
+Python 3.11.9, \texttt{PYTHONHASHSEED=0}, configuração
+\texttt{r01\_elite004} e sementes ALNS 2026113101--2026113110.
+Cada execução dispõe de 180 segundos totais, incluindo preparação e construção
+creditada; $H=4943$ não foi recalibrado nessa máquina.
+As iniciais são fixas: nas quatro de treino, selecionadas entre 100 sementes
+\texttt{fo\_gulosa\_cpp} (1035, 1086, 1010 e 1035), com custos remedidos
+sem trocar grades; nas seis restantes, a melhor entre quatro construtivos
+com semente 42, debitando o custo conjunto. Seleção e sintonia são custos prévios.
+
+A referência institucional reconstruída, abreviada Manual ($f_M$),
+avalia grades de Vitória nos mesmos modelo, entradas,
+pesos e avaliador, conservando horários e docentes compatibilizados com
+blocos de duas horas. Em 2025/1--2026/2, o recorte usa turma regular,
+períodos da paridade, primeira turma de cada disciplina dos dois cursos,
+sem optativas e um currículo por período. Na divergência do Laboratório
+de Física 05.1 (2026/2), prevalece a grade compatível do DI.
+A alocação inteira lexicográfica de salas preserva horários e minimiza
+incompatibilidades, desvios do local publicado e recursos distintos por turma.
+Dos 312 encontros, 210 mantêm local publicado (27 no lado compatível
+de células sala/laboratório), 69 mudam de recurso admissível e 33
+recebem recurso porque o local falta ou está fora do cadastro.
+Estrutura de Dados (2026/1, segunda, 15h--17h) exige laboratório:
+LabGrad3 substitui sala 207 do CT9.
+
+As FOs factíveis são \ManualFO{VIX_20251}, \ManualFO{VIX_20252},
+\ManualFO{VIX_20261} e \ManualFO{VIX_20262}: compactação responde por
+83,3\%, 90,6\%, 77,2\% e 77,2\%; janelas, por 12,8\%, 7,5\%,
+19,3\% e 19,3\%; estabilidade de sala não supera 20.
+A reconstrução não confirma ocupação histórica nem representa alunos
+fora da turma regular. As referências de treino 2023/2 e 2024/1,
+\ManualFO{VIX_20232} e \ManualFO{VIX_20241}, são descritivas.
+LabGrad1/2/3 têm 44/30/45 lugares; LabGrad4, 45 desde 2024/1.
+Entradas, pesos e assinatura coincidem nas colunas atuais.
+
+$f_C$ é uma inicial por instância; ALNS reporta a melhor factível até 180 s.
+$f_{best}$, $f_{avg}$ e DP são mínimo, média e desvio-padrão amostral;
+$gap_M=100(f_M-f_{best})/f_M$, omitido sem Manual ou com $f_M=0$.
+Para qualificar o desempenho típico, definem-se, para referências positivas,
+$g_{\bar C}=100(f_C-f_{avg})/f_C$ e
+$g_{\bar M}=100(f_M-f_{avg})/f_M$. Na coleta preliminar,
+$g_{\bar C}$ varia de 11,96\% a 92,50\%. Os percentuais são calculados
+por instância; não se agregam FOs brutas de instâncias diferentes.
+Como a inicial é fixa entre sementes, a dispersão mede a variabilidade
+da busca condicionada àquela grade. As 100 execuções factíveis verificam
+a preservação da factibilidade, sem medir a capacidade de encontrá-la a partir do zero.
+O Manual é uma referência única por instância. Na Cidade do Cabo,
+\citet{rakotonirainy:23} compararam as grades geradas à de 2022 e consultaram os
+coordenadores do curso. Na UFES, $gap_M$ mede o ganho nas penalidades
+modeladas. A aceitação da grade pelos coordenadores ainda requer avaliação.
+O BRKGA (Tabela~\ref{tab:brkga-180s}) tem duas sementes, configuração 3,
+180 s nas quatro de treino e 40 s nas seis restantes.
+ALG\_20262 não produziu factível, sem provar inviabilidade.
+Os 40 s não permitem confronto sob orçamento comum com ALNS.
+Os $gap_M$ das tabelas também usam extremos com quantidades diferentes de
+tentativas: melhor de dez no ALNS e de duas no BRKGA. Seu uso é descritivo;
+esses extremos não sustentam uma comparação entre métodos.
+% Procedência: tabelas/ufes_10_sementes_180s.json, revisão 43ce866;
+% tabelas/brkga_ufes_180s.json e tabelas/brkga_ufes_40s.json.
+\input{../tabelas/resultados_ufes_temporais.tex}
+
+\subsection{Orçamento, ablação e validade das conclusões}
+\citet{lima:24} relatam cinco execuções de 180 s em cada uma de cinco
+instâncias, incluindo a Toy (seções 3.3 e 4, p.~8). Não esclarecem a inclusão
+de construção e preparação nem relatam parada por iterações ou estagnação;
+a ausência dessa informação não prova ausência no código. Aqui, os 180 s
+incluem preparação e construção creditada; a parada temporal não usa limite
+de iterações, estagnação ou chegada ao piso térmico. Interrupção manual
+caracteriza execução incompleta. As 20 sementes planejadas são decisão deste
+projeto. O limite nominal comum não equaliza máquinas nem contabilidade.
+O custo da construção é medido na máquina da comparação e creditado em
+cada execução; a grade não é reconstruída a cada semente de busca.
+Inicialização do interpretador e persistência ficam fora do orçamento
+algorítmico, com a contabilidade identificada no registro.
+Os controles históricos de 740 e 1480 iterações conservam protocolos e
+manifestos próprios, sem serem reinterpretados como avaliações temporais.
+
+O tempo contabilizado médio foi 180,74 s; máximo, 181,21 s, com encerramento.
+As estatísticas usam só incumbentes até 180 s; nenhuma FO de encerramento
+difere da FO no prazo. As 100 grades foram revalidadas.
+Sintonia e coleta ocorreram em máquinas distintas, sem reunir tempos.
+A avaliação principal exige calibração e sintonia na VIXNBK235659 dedicada;
+medições Brisingr, inclusive $B\in[80;140]$, não se transferem automaticamente.
+ITC exige perfis próprios de 180 s.
+
+Entre 120 e 180 s (Figura~\ref{fig:fo-tempo-ufes-atual}), as médias caíram
+de 1339 para 1325 (ALG\_20232), de 132,5 para 125 (ALG\_20241),
+de 772,5 para 759,5 (ALG\_20261) e de 1559 para 1547 (ALG\_20262).
+VIX\_20232 atingiu FO 135 em todas as sementes até 60 s.
+Isso não prova saturação geral nem altera o orçamento.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{figuras/resultados/fo_tempo_ufes_temporal.pdf}
+\caption{Melhor FO factível por tempo nas dez instâncias, dez sementes.
+Linhas: médias; faixas: mínimo/máximo, sem intervalo de confiança.
+O tempo inclui preparação e construção creditada; melhorias valem
+somente após sua disponibilização.}
+\label{fig:fo-tempo-ufes-atual}
+\end{figure}
+
+A auditoria nas duas máquinas ainda deve verificar a influência das
+exposições às seis reservadas. As quatro instâncias sintonizadas,
+a inicial fixa e os esforços desiguais de sintonia limitam a inferência;
+não se declara avaliação final independente.
+
+A ablação altera só seleção reativa para uniforme, mantendo exploração
+inicial, parâmetros, portfólio, iniciais, instâncias, sementes, máquina,
+tempo total e ordem alternada. A uniforme não é ressintonizada: o contraste
+mede a retirada da adaptação na configuração escolhida para a reativa.
+A comparação com BRKGA exige desenho próprio sob orçamento comum e
+sintonia própria de cada método, com os custos prévios declarados à parte.
+Serão reportados factibilidade, componentes, média, mediana, desvio-padrão
+amostral, melhor/pior, tempo e motivo de parada.
+A inferência agrega sementes por instância: Wilcoxon pareado para dois
+métodos, observadas suas hipóteses sobre as diferenças, ou Friedman e
+pós-teste com correção de Holm para vários. Direção e magnitude das
+diferenças acompanham os testes; não rejeitar a hipótese nula não prova equivalência.
+Com quatro diferenças não nulas, o menor p bilateral exato de Wilcoxon
+é 0,125; mais sementes não aumentam o número de instâncias.
 
 \subsection{ITC-2007: evidência exploratória e referências}
 Comp01--comp07 são treino; comp08--comp14, validação;
@@ -558,152 +809,99 @@ comp21 & 74 & 74 & 74 & -- & -- & 178 & 2880/211 \\
 % essas instâncias são equivalentes em UD2.}
 \end{table}
 
-A Tabela~\ref{tab:instancias-ufes} caracteriza as doze entradas UFES atuais.
-\input{../tabelas/instancias_ufes.tex}
+\subsection{Análise confirmatória: contrastes e interpretação}
+\label{sec:analise-confirmatoria}
+Esta seção organiza a incorporação dos resultados ainda indisponíveis.
+Cada bloco exige uma campanha identificada por revisão, máquina, entradas,
+pesos, iniciais, representação BRKGA, configuração e sementes.
+A distinção entre sintonia, seleção no treino, ablação e teste reservado
+determina o alcance de cada resultado. A auditoria de exposição deve informar
+se houve influência sobre parâmetros, operadores, métodos ou orçamento;
+novas sementes não eliminam eventual influência anterior das instâncias.
 
-\subsection{Resultados preliminares UFES}
-\label{sec:ufes-180s}
-A coleta da Tabela~\ref{tab:ufes-180s} foi sequencial na Brisingr:
-Python 3.11.9, \texttt{PYTHONHASHSEED=0}, configuração
-\texttt{r01\_elite004} e sementes ALNS 2026113101--2026113110.
-Cada execução dispõe de 180 segundos totais, incluindo preparação e construção
-creditada; $H=4943$ não foi recalibrado nessa máquina.
-As iniciais são fixas: nas quatro de treino, selecionadas entre 100 sementes
-\texttt{fo\_gulosa\_cpp} (1035, 1086, 1010 e 1035), com custos remedidos
-sem trocar grades; nas seis restantes, a melhor entre quatro construtivos
-com semente 42, debitando o custo conjunto. Seleção e sintonia são custos prévios.
+\begin{quote}\small
+\pendente{D1 -- Procedência: registrar a matriz efetivamente concluída,
+as contagens de execuções completas e factíveis, as configurações congeladas,
+o hardware e a conclusão da auditoria de exposição.}
+\end{quote}
 
-O Manual $f_M$ reconstrói grades de Vitória nos mesmos modelo, entradas,
-pesos e avaliador, conservando horários e docentes compatibilizados com
-blocos de duas horas. Em 2025/1--2026/2, o recorte usa turma regular,
-períodos da paridade, primeira turma de cada disciplina dos dois cursos,
-sem optativas e um currículo por período. Na divergência do Laboratório
-de Física 05.1 (2026/2), prevalece a grade compatível do DI.
-A alocação inteira lexicográfica de salas preserva horários e minimiza
-incompatibilidades, desvios do local publicado e recursos distintos por turma.
-Dos 312 encontros, 210 mantêm local publicado (27 no lado compatível
-de células sala/laboratório), 69 mudam de recurso admissível e 33
-recebem recurso porque o local falta ou está fora do cadastro.
-Estrutura de Dados (2026/1, segunda, 15h--17h) exige laboratório:
-LabGrad3 substitui sala 207 do CT9.
+\paragraph{Q1: efeito da seleção reativa.}
+Para cada instância $i$, a diferença
+$\Delta_i=\bar f_{i,\mathrm{uniforme}}-\bar f_{i,\mathrm{reativa}}$
+é positiva quando a reativa tem menor FO média e negativa no sentido oposto.
+A apresentação combina essa diferença, a mediana, a dispersão e os extremos
+de cada variante; o contraste pareado usa as mesmas instâncias e sementes.
+O resultado deve distinguir magnitude prática e evidência estatística e
+informar heterogeneidade entre instâncias. Sua interpretação é condicional
+ao portfólio, à inicial e aos parâmetros congelados; ela não estabelece
+vantagem sobre outras regras adaptativas.
 
-As FOs factíveis são \ManualFO{VIX_20251}, \ManualFO{VIX_20252},
-\ManualFO{VIX_20261} e \ManualFO{VIX_20262}: compactação responde por
-83,3\%, 90,6\%, 77,2\% e 77,2\%; janelas, por 12,8\%, 7,5\%,
-19,3\% e 19,3\%; estabilidade de sala não supera 20.
-A reconstrução não confirma ocupação histórica nem representa alunos
-fora da turma regular. As referências de treino 2023/2 e 2024/1,
-\ManualFO{VIX_20232} e \ManualFO{VIX_20241}, são descritivas.
-LabGrad1/2/3 têm 44/30/45 lugares; LabGrad4, 45 desde 2024/1.
-Entradas, pesos e assinatura coincidem nas colunas atuais.
+\begin{quote}\small
+\pendente{D2 -- Ablação: inserir a tabela reativa/uniforme por instância,
+as diferenças observadas e a inferência admitida pelo protocolo; responder
+Q1 sem pressupor ganho ou equivalência.}
+\end{quote}
 
-$f_C$ é uma inicial por instância; ALNS reporta a melhor factível até 180 s.
-$f_{best}$, $f_{avg}$ e DP são mínimo, média e desvio-padrão amostral;
-$gap_M=100(f_M-f_{best})/f_M$, omitido sem Manual ou com $f_M=0$.
-O Manual é uma referência única por instância. Na Cidade do Cabo,
-\citet{rakotonirainy:23} compararam as grades geradas à de 2022 e consultaram os
-coordenadores do curso. Na UFES, $gap_M$ mede o ganho nas penalidades
-modeladas. A aceitação da grade pelos coordenadores ainda requer avaliação.
-O BRKGA (Tabela~\ref{tab:brkga-180s}) tem duas sementes, configuração 3,
-180 s nas quatro de treino e 40 s nas seis restantes.
-ALG\_20262 não produziu factível, sem provar inviabilidade.
-Os 40 s não permitem confronto sob orçamento comum com ALNS.
-% Procedência: tabelas/ufes_10_sementes_180s.json, revisão 43ce866;
-% tabelas/brkga_ufes_180s.json e tabelas/brkga_ufes_40s.json.
-\input{../tabelas/resultados_ufes_temporais.tex}
+\paragraph{Q2: desempenho dos métodos completos.}
+A comparação ALNS--BRKGA usa a melhor FO factível disponível até o mesmo
+prazo, com a mesma quantidade de execuções por instância. O BRKGA constrói
+sua população; a referência das fixações não é sua população inicial.
+Os esforços de sintonia e seleção de iniciais são apresentados separadamente.
+A contagem de factíveis antecede a leitura das FOs: sem incumbente factível,
+não se atribui FO zero nem se publica o custo artificial usado pelo irace.
+Médias calculadas apenas entre factíveis são identificadas como condicionais.
+O protocolo recusa inferência entre métodos se a matriz contiver execuções
+inviáveis; falha técnica e interrupção são registradas separadamente.
 
-A Tabela~\ref{tab:eri-es-referencia} é registro bibliográfico do ERI-ES,
-sem comparação numérica com entradas, modelo e protocolo atuais.
-\begin{table}[htbp]
-\centering\small
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.12}
-\caption{Resultados obtidos pelos algoritmos construtivo e ALNS:
-reprodução da Tabela 1 do ERI-ES.}
-\label{tab:eri-es-referencia}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
-\hline\hline
-\multirow{2}{*}{Instâncias} & \multirow{2}{*}{$f_{Manual}$}
-  & \multicolumn{2}{c}{Construtivo} & \multicolumn{4}{c}{ALNS} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-8}
-  & & $f_{best}$ & $f_{avg}$ & $f_{best}$ & $f_{avg}$
-  & $gap_C(\%)$ & $gap_M(\%)$ \\
-\hline
-Toy-UFES           & ---  & 9    & 17,6 & 0   & 0   & ---   & ---   \\
-Alegre-ES (2023/2)  & 1175 & 1355 & 1479 & 265 & 318 & 80,44 & 77,45 \\
-Alegre-ES (2024/1)  & 1515 & 1385 & 1826 & 160 & 173 & 88,45 & 89,44 \\
-Vitória-ES (2023/2) & 2310 & 1290 & 1414 & 110 & 115 & 91,47 & 95,24 \\
-Vitória-ES (2024/1) & 1680 & 1185 & 1348 & 170 & 189 & 85,65 & 89,88 \\
-\hline\hline
-\end{tabular*}
-\par\smallskip
-% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
-% \begin{minipage}{\linewidth}
-% \footnotesize
-% \textit{Fonte:} Tabela 1 do trabalho de \citet{lima:24}.
-% Valores históricos preservados como registro bibliográfico, sem comparação
-% numérica com a Tabela~\ref{tab:ufes-180s}, que utiliza entradas e protocolo próprios.
-% \end{minipage}
-\end{table}
+\begin{quote}\small
+\pendente{D3 -- Comparação: inserir resultados sob condições comuns,
+factibilidade, estatísticas por instância e diferenças entre métodos.
+Aplicar inferência apenas se a matriz atender ao protocolo.}
+\end{quote}
 
-\subsection{Orçamento, ablação e validade das conclusões}
-\citet{lima:24} relatam cinco execuções de 180 s em cada uma de cinco
-instâncias, incluindo a Toy (seções 3.3 e 4, p.~8). Não esclarecem a inclusão
-de construção e preparação nem relatam parada por iterações ou estagnação;
-a ausência dessa informação não prova ausência no código. Aqui, os 180 s
-incluem preparação e construção creditada; a parada temporal não usa limite
-de iterações, estagnação ou chegada ao piso térmico. Interrupção manual
-caracteriza execução incompleta. As 20 sementes planejadas são decisão deste
-projeto. O limite nominal comum não equaliza máquinas nem contabilidade.
-Os controles históricos de 740 e 1480 iterações conservam protocolos e
-manifestos próprios, sem serem reinterpretados como avaliações temporais.
+\paragraph{Q3: componentes e evolução da busca.}
+As diferenças entre componentes ponderados explicam quais penalidades
+respondem pela mudança da FO; quando disponíveis, as contagens sem peso
+mostram a alteração correspondente na grade. Curvas da melhor factível
+por tempo situam a melhoria e a última atualização da incumbente, sempre
+respeitando sua disponibilização no prazo. Uso de operadores, atualizações
+efetivas e probabilidades são analisados apenas quando registrados:
+uma distribuição final não reconstrói a trajetória do seletor.
+Esses diagnósticos descrevem associações e não isolam a contribuição
+individual de cada operador. A referência institucional reconstruída
+contextualiza a qualidade no modelo; a utilidade acadêmica das grades
+requer avaliação dos coordenadores.
 
-O tempo contabilizado médio foi 180,74 s; máximo, 181,21 s, com encerramento.
-As estatísticas usam só incumbentes até 180 s; nenhuma FO de encerramento
-difere da FO no prazo. As 100 grades foram revalidadas.
-Sintonia e coleta ocorreram em máquinas distintas, sem reunir tempos.
-A avaliação principal exige calibração e sintonia na VIXNBK235659 dedicada;
-medições Brisingr, inclusive $B\in[80;140]$, não se transferem automaticamente.
-ITC exige perfis próprios de 180 s.
-
-Entre 120 e 180 s (Figura~\ref{fig:fo-tempo-ufes-atual}), as médias caíram
-de 1339 para 1325 (ALG\_20232), de 132,5 para 125 (ALG\_20241),
-de 772,5 para 759,5 (ALG\_20261) e de 1559 para 1547 (ALG\_20262).
-VIX\_20232 atingiu FO 135 em todas as sementes até 60 s.
-Isso não prova saturação geral nem altera o orçamento.
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.90\linewidth]{figuras/resultados/fo_tempo_ufes_temporal.pdf}
-\caption{Melhor FO factível por tempo nas dez instâncias, dez sementes.
-Linhas: médias; faixas: mínimo/máximo, sem intervalo de confiança.
-O tempo inclui preparação e construção creditada; melhorias valem
-somente após sua disponibilização.}
-\label{fig:fo-tempo-ufes-atual}
-\end{figure}
-
-A auditoria nas duas máquinas ainda deve verificar a influência das
-exposições às seis reservadas. As quatro instâncias sintonizadas,
-a inicial fixa e os esforços desiguais de sintonia limitam a inferência;
-não se declara avaliação final independente.
-
-A ablação altera só seleção reativa para uniforme, mantendo exploração
-inicial, parâmetros, portfólio, iniciais, instâncias, sementes, máquina,
-tempo total e ordem alternada. A comparação com BRKGA exige desenho próprio
-sob orçamento comum. Serão reportados factibilidade, componentes, média,
-mediana, desvio, melhor/pior, tempo e motivo de parada.
-A inferência agrega sementes por instância: Wilcoxon pareado para dois
-métodos ou Friedman e pós-teste com correção múltipla para vários.
-Com quatro diferenças não nulas, o menor p bilateral exato de Wilcoxon
-é 0,125; mais sementes não aumentam o número de instâncias.
+\begin{quote}\small
+\pendente{D4 -- Explicação: inserir componentes e curvas disponíveis,
+identificar as fontes e relacionar os padrões às respostas de Q1 e Q2.
+Delimitar a estabilidade condicionada à inicial e a generalização entre instâncias.}
+\end{quote}
 
 \section{Conclusão}
-O ALNS especificado conserva modelos separados e melhor grade factível.
-As 100 execuções UFES, as duas sementes BRKGA e o piloto ITC são
-evidências descritivas. A contribuição da seleção reativa requer ablação;
-a comparação completa exige orçamento comum e auditoria da independência.
-Essas etapas, com configuração congelada, devem fechar a avaliação.
+A estrutura apresentada separa crédito aos operadores, aceitação da
+candidata e proteção da melhor grade factível. Sua aplicação institucional
+explicita domínios, fixações e seis penalidades, mantendo o ITC como modelo
+independente. Essa especificação permite investigar o efeito do seletor
+sem modificar os demais componentes da busca.
 
+Na evidência preliminar UFES, a FO média melhora entre 11,96\% e 92,50\%
+em relação às iniciais fixas, com dez sementes por instância. A factibilidade
+preservada e a redução das penalidades caracterizam esse fluxo condicionado
+às iniciais; não demonstram, isoladamente, vantagem da seleção reativa.
+As coletas BRKGA e ITC delimitam comparações ainda exploratórias.
+
+\begin{quote}\small
+\pendente{D5 -- Síntese final: após incorporar D1--D4, responder Q1 e Q2
+com direção, magnitude e consistência dos efeitos, relacioná-las a Q3 e
+atualizar resumo e abstract. Delimitar o alcance da auditoria e os resultados
+que permanecerem exploratórios, inclusive se não houver vantagem reativa.}
+\end{quote}
+
+\begingroup
+\small
 \bibliographystyle{sbpo}
 \bibliography{tabela_horario}
+\endgroup
 
 \end{document}

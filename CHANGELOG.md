@@ -13,6 +13,23 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 23/11/2026 — Preparar o artigo para incorporar a avaliação experimental
+
+O autor solicitou adiantar a redação enquanto os experimentos executam na outra máquina.
+O artigo distingue as coletas exploratórias preservadas dos campos confirmatórios ainda
+pendentes, para incorporar os dados sem antecipar direção, magnitude ou significância dos
+efeitos. O contraste entre crédito convencional e média das candidatas, a referência de
+Pei et al. (2025), o catálogo e o pseudocódigo próprios tornam a contribuição mais explícita;
+os pseudocódigos de referência do repositório são preservados.
+
+A análise separa a ablação da configuração reativa congelada, a comparação entre métodos
+com sintonia própria e a interpretação por componentes e trajetórias. A conclusão é neutra
+até que os contrastes sejam analisados. As tabelas exploratórias UFES, ITC e BRKGA conservam
+seus números e orçamentos; o ERI-ES fica como contexto bibliográfico em prosa para concentrar
+a apresentação na pergunta do artigo. A procedência, a etapa das novas coletas e a auditoria
+das reservadas continuam necessárias: resultados de sintonia não viram avaliação final por
+estarem concluídos. A preparação editorial não altera código, dados ou campanhas.
+
 ## 23/11/2026 — Relacionar a literatura às comparações da dissertação
 
 A revisão explicita o critério de inserção usado pelos construtivos, a origem
