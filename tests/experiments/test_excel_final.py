@@ -21,7 +21,7 @@ def test_cli_excel_final_unico(tmp_path, monkeypatch):
         kwargs["raiz"] = tmp_path
         return original(**kwargs)
 
-    monkeypatch.setattr("timetable.cli.run_instance", local)
+    monkeypatch.setattr(runner, "run_instance", local)
     iniciais = tmp_path / "iniciais"
     base = [str(INSTANCIA_TOY), "--seed", "42", "--dir-construtivos", str(iniciais)]
     main([*base, "--etapa", "construir"])
