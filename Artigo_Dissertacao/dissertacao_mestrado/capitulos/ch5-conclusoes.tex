@@ -3,11 +3,12 @@
 A implementação oferece um fluxo verificável entre entrada, construção salva,
 ALNS reativo e solução final validada. Testes de restrições, avaliação
 incremental e trajetória distinguem melhoria da FO de factibilidade.
-O BRKGA oferece decodificadores determinísticos próprios para UFES e ITC;
-o MILP UFES permite buscar referências exatas, com alcance definido pelos
-certificados de cada execução. A separação
-dos dois modelos explicita diferenças de factibilidade e de função objetivo,
-inclusive capacidade, professor, turnos e mínimo de dias.
+O BRKGA usa decodificadores determinísticos próprios para UFES e ITC. No
+ITC, a suíte confronta com o validador oficial as grades de uma busca curta
+do ALNS e as obtidas ao decodificar um cromossomo por instância no BRKGA.
+Na UFES, restrições como capacidade de sala e elegibilidade docente exigem
+verificação no modelo local. O MILP permite obter referências exatas quando
+o solver fornece um certificado para a instância e suas fixações.
 
 A seleção histórica UFES a 740 iterações utilizou quatro instâncias de treino. O protocolo
 corrente inclui também ALG\_20251 e ALG\_20252, ambas com factibilidade comprovada,
@@ -58,9 +59,13 @@ preservadas, históricas e temporais, não se estendem automaticamente ao treino
 ampliado de seis instâncias. A comparação final exige completar uma matriz
 com configurações congeladas, regra de seleção declarada, sementes inéditas,
 mesmo orçamento total e mesma máquina. A contribuição da seleção reativa
-exige uma ablação que preserve os demais fatores. O ITC necessita de campanha
-própria para conclusões competitivas; a validação técnica e o piloto atual
-não a substituem, e a equivalência comp03/comp15 deve acompanhar a análise.
+exige uma ablação que preserve os demais fatores. No ITC, o diagnóstico
+exploratório do ALNS atingiu o ótimo publicado em \texttt{comp11} e ficou
+acima dele em \texttt{comp01}. Para os dois métodos, permanece aberta a
+avaliação final frente às referências publicadas, com orçamento declarado
+e análise da equivalência entre \texttt{comp03} e \texttt{comp15}. Um bom
+desempenho nesse confronto reforçaria a confiança nos mecanismos de busca
+compartilhados com a versão UFES.
 
 O fechamento da pesquisa depende de concluir essas comparações e relacionar
 os ganhos às parcelas da FO e à utilidade das grades. A referência Manual

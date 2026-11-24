@@ -77,6 +77,51 @@ projeto. A referência não esclarece a inclusão da construção naquele tempo,
 e a coincidência do limite nominal não demonstra equivalência de esforço
 entre implementações e máquinas.
 
+\subsection{Da verificação no ITC à avaliação na UFES}
+\label{sec:evidencia-itc-ufes}
+
+\textbf{1. Correção no ITC.} Para cada uma das 21 instâncias,
+o teste do ALNS parte de uma grade construída, executa 12 iterações e exige
+uma solução final factível com custo igual ou inferior ao da inicial.
+O teste do BRKGA decodifica um cromossomo por instância. Nos dois casos, a
+grade é exportada e o validador oficial recalcula as quatro contagens de
+violações duras e as quatro parcelas de custo~\cite{itc:avaliacao}.
+A concordância das oito parcelas verifica a avaliação da grade. A factibilidade
+exige zero violações duras e uma saída aceita sem avisos. No BRKGA, o teste
+abrange a decodificação do cromossomo antes da evolução populacional.
+
+\textbf{2. Qualidade no ITC.} Quão perto as grades factíveis de cada método
+chegam dos custos publicados para a mesma instância UD2? A Tabela~13 de
+\citeonline{ceschia:23} apresenta limites inferiores e custos de soluções
+conhecidas. O confronto requer a FO oficial, a frequência de sucesso e o
+orçamento por execução. No piloto do ALNS (Seção~\ref{sec:irace-itc}), após
+84 avaliações de sintonia, a configuração escolhida foi comparada à de base
+em 28 execuções de validação.
+
+O diagnóstico de orçamento do ALNS
+reuniu 252 execuções factíveis nas 21 instâncias. Para cada uma, foram usadas
+três sementes em cada limite de 360, 720, 1.440 e 2.880 iterações, com teto
+de 2.400 segundos por execução. Em \texttt{comp01}, o menor custo entre
+as doze execuções foi 17, a 1.440 iterações, ante o ótimo publicado de 5.
+Em \texttt{comp11}, o menor custo foi zero, a 720 iterações, e atingiu o
+ótimo publicado. Os mínimos abrangem orçamentos distintos, e as instâncias
+reservadas participaram do diagnóstico. A
+avaliação final do ALNS segundo o protocolo de teste e o confronto das grades
+finais do BRKGA com as referências publicadas continuam pendentes.
+% Origem dos resultados locais já documentados: Artigo_SBPO2026_LaTeX/tabela_horario.tex,
+% tab:itc-referencias, coluna FO ALNS melhor. Os dois mínimos citados usam a semente 211.
+
+\textbf{3. Validade na UFES.} Um bom desempenho no ITC reforçaria a confiança
+no ciclo de destruição e reparo do ALNS e no motor evolutivo do BRKGA.
+Na UFES, cada método precisa ainda respeitar a escolha de professor elegível,
+a capacidade obrigatória das salas e as fixações. O avaliador UFES confere
+essas regras e calcula as seis parcelas da FO. Nas dez instâncias de Alegre
+e Vitória, a melhor grade do ALNS teve custo inferior ao da respectiva
+inicial. Nos seis semestres de Vitória, seu custo também ficou abaixo do
+custo da grade Manual reconstruída. O BRKGA gerou grades factíveis em nove
+das dez instâncias (Tabela~\ref{tab:brkga-180s}). Atribuir o ganho à seleção
+reativa exige a ablação. Comparar as duas heurísticas exige orçamento comum.
+
 \input{capitulos/protocolo_temporal}
 
 \input{capitulos/protocolo_sintonia}
