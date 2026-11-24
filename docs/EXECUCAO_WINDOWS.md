@@ -298,18 +298,34 @@ na mesma pasta são removidas. Não há arquivamento automático de fichas.
 O verificador confere números, domínios e links. Cada teste tem um grupo exclusivo;
 [organização](../tests/README.md). ITC exige `g++`; MILP exige extensão; auditoria irace
 exige R/irace. Skip não valida integração. A CI roda os três grupos em Python 3.11.9.
+A integração instala R 4.6.1, Rtools45 e irace 4.4.3 a partir do fonte preservado no
+[CRAN Archive](https://cran.r-project.org/src/contrib/Archive/irace/).
+As versões são conferidas antes dos testes; falha na instalação interrompe o job.
+O teste da CLI Toy usa `--criterio-parada iteracoes --iters 740`; o controle científico
+congelado continua nos testes de regressão, com sua própria configuração térmica.
 
 ## Qualidade do código
 
 ```powershell
 .\.venv\Scripts\python.exe -m ruff check timetable scripts tests tuning/irace
+.\.venv\Scripts\python.exe -m ruff format --check --force-exclude `
+    timetable/cli.py timetable/problems/ufes/contexto.py `
+    timetable/experiments/execucao_ufes.py timetable/experiments/referencia_ufes `
+    timetable/experiments/contratos.py tests/test_qualidade.py
 .\.venv\Scripts\python.exe -m mypy --follow-imports=skip `
     timetable/experiments/contratos.py timetable/experiments/persistencia.py `
     timetable/experiments/colecao.py timetable/experiments/runner.py `
     timetable/experiments/config_io.py timetable/experiments/brkga.py `
     timetable/experiments/cplex.py timetable/experiments/itc.py timetable/utils/config_snapshot.py
+.\.venv\Scripts\python.exe -m mypy --follow-imports=silent --disallow-untyped-defs `
+    --disallow-any-unimported timetable/problems/ufes/contexto.py
 ```
 
-Tipagem cobre esse escopo, não o projeto inteiro. Exceções de lint dos 18 arquivos
-protegidos são enumeradas em `pyproject.toml`. Não aplicar correções automáticas neles:
-qualquer byte muda a assinatura do modelo e invalida as iniciais de produção.
+Tipagem e formatação cobrem esses escopos, não o projeto inteiro. O contexto UFES
+resolve as anotações dos módulos importados; o diagnóstico desses módulos é silenciado,
+sem tratá-los como `Any` por ignorar os imports. A formatação usa o Ruff já fixado no lock;
+o escopo cresce conforme os módulos são mantidos. Black e isort não são etapas da CI.
+Exceções de lint dos 18 arquivos protegidos e exclusões do formatador são enumeradas em
+`pyproject.toml`. Não aplicar correções automáticas nos arquivos da assinatura: qualquer
+byte muda o hash do modelo e invalida as iniciais de produção. As exclusões específicas
+do formatador preservam as checagens de lint.

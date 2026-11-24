@@ -179,7 +179,7 @@ exclude = [
 # pycodestyle (E, W), import order (I) e bugs comuns (B).
 select = ["E", "W", "F", "I", "B"]
 ignore = [
-    "E501",  # linha longa (cuidamos com black)
+    "E501",  # formato conferido incrementalmente pelo Ruff no escopo da CI
     "B008",  # function call em default arg (comum em dataclasses)
 ]
 
@@ -204,3 +204,22 @@ ignore = [
 "timetable/problems/ufes/solution/operacoes.py" = ["I001"]
 "timetable/problems/ufes/solution/solucao.py" = ["I001"]
 "timetable/solver/construtivos/ufes/construtivo.py" = ["I001"]
+
+# Exclusões do formatador não retiram esses arquivos da checagem de lint.
+# Usar --force-exclude também ao fornecer caminhos explícitos.
+[tool.ruff.format]
+exclude = [
+    "timetable/core/*.py",
+    "timetable/problems/ufes/models/*.py",
+    "timetable/problems/ufes/parsing/*.py",
+    "timetable/problems/ufes/expansion/*.py",
+    "timetable/problems/ufes/domain/*.py",
+    "timetable/problems/ufes/constraints/*.py",
+    "timetable/problems/ufes/evaluation/*.py",
+    "timetable/problems/ufes/solution/*.py",
+    "timetable/solver/construtivos/ufes/construtivo.py",
+    "timetable/solver/construtivos/ufes/candidatos.py",
+    "timetable/solver/construtivos/ufes/explosao.py",
+    "timetable/solver/construtivos/ufes/config.py",
+    "timetable/solver/brkga/native/upstream/**",
+]
