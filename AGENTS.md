@@ -47,6 +47,14 @@ Modelo e avaliadores em `timetable/problems/{ufes,itc2007/cb_ctt}/`; métodos em
 `timetable/solver/`; execução/persistência em `timetable/experiments/`; dados e
 configurações em `data/` e `config/`; protocolos e índices no [README](README.md#guias).
 
+Em todo pedido, criar arquivos já no diretório correspondente à sua finalidade.
+Consultar o índice de [scripts](scripts/README.md) antes de adicionar um lançador BAT
+ou script Python. Usar `scripts/experimentos/` para comandos de execução,
+`scripts/analises/` para consultas e tabelas e os pacotes de `timetable/` para lógica
+reutilizável. Guardar resultados conforme o [layout de saídas](outputs/README.md).
+Antes de criar outra pasta ou um arquivo na raiz, verificar onde o projeto já mantém
+material da mesma natureza. Esta orientação vale para todos os chats deste repositório.
+
 ## Ambiente e comandos (PowerShell, na raiz)
 
 Python **3.11.9** na `.venv` da raiz, com `requirements-lock.txt`; R 4.6.1 e irace 4.4.3 só
@@ -241,7 +249,9 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
 
 ## Outputs e Git
 
-- Entregar artefatos solicitados pelo autor localmente. Não criar, enviar, converter,
+- Em todos os chats deste projeto, entregar os artefatos solicitados localmente.
+  Uma autorização para uma operação específica no Drive se encerra com essa operação.
+  Não criar, enviar, converter,
   substituir, atualizar, mover ou excluir arquivos e pastas no Google Drive sem permissão
   explícita prévia do autor para a operação e o destino. Um pedido de arquivo, planilha,
   PDF, documento ou revisão não autoriza uma cópia no Drive. Quando faltar essa permissão,

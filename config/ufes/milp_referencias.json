@@ -1,0 +1,111 @@
+{
+  "versao": 1,
+  "tipo": "referencias_fixas_milp_ufes",
+  "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+  "instancias": {
+    "toy_UFES": {
+      "particao": "toy",
+      "arquivo": "data/instances/ufes/toy_UFES.ctt",
+      "instancia_sha256": "81598e584e499dccec4aa959a0249a4b718d3985393bb13278cff2ae448daeec",
+      "referencia_fixas": "outputs/ufes/solucoes_construtivas/campanhas/iniciais_brkga_20260922/construtivos/toy_UFES/melhor.json",
+      "referencia_sha256": "d51a413667964da83b7d82d8432531d7229f228cc56f4549710d0d531670e90c",
+      "seed_construcao": 42
+    },
+    "ALG_20232": {
+      "particao": "treino",
+      "arquivo": "data/instances/ufes/ALG_20232.txt",
+      "instancia_sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+      "referencia_fixas": "outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/preparacao/iniciais/001/conjunto/iniciais_ufes/ALG_20232/melhor.json",
+      "referencia_sha256": "7c0d1edddf869e318d4c076641ab219b3c09f4a11ef6a63025abc1230e39808a",
+      "seed_construcao": 1035
+    },
+    "ALG_20241": {
+      "particao": "treino",
+      "arquivo": "data/instances/ufes/ALG_20241.txt",
+      "instancia_sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+      "referencia_fixas": "outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/preparacao/iniciais/001/conjunto/iniciais_ufes/ALG_20241/melhor.json",
+      "referencia_sha256": "4d2e211a9f6921862cbb32dee616825ad3d7324736d2fc920b10d1a7f51d4e5f",
+      "seed_construcao": 1086
+    },
+    "ALG_20251": {
+      "particao": "treino",
+      "arquivo": "data/instances/ufes/ALG_20251.txt",
+      "instancia_sha256": "4fdba180c2ec336fd3ba2af0fcdc4aef23203161ec0e7b7fe256943768f6c798",
+      "referencia_fixas": "outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/preparacao/iniciais/001/conjunto/iniciais_ufes/ALG_20251/melhor.json",
+      "referencia_sha256": "d5a6243b2f3f3de5ff8c80c92f616013b86f075917dc621fe87f58d99fc52f49",
+      "seed_construcao": 1052
+    },
+    "ALG_20252": {
+      "particao": "treino",
+      "arquivo": "data/instances/ufes/ALG_20252.txt",
+      "instancia_sha256": "8337b2a44aa2a6bd5b22007090dc0dd7822446bac56a3a86c2a78a8fd426fa8f",
+      "referencia_fixas": "outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/preparacao/iniciais/001/conjunto/iniciais_ufes/ALG_20252/melhor.json",
+      "referencia_sha256": "4eb5b848ae065cbef3beff8d0d7d7a55d528efc8eb4d09387dac204a96e4dd8f",
+      "seed_construcao": 1071
+    },
+    "VIX_20232": {
+      "particao": "treino",
+      "arquivo": "data/instances/ufes/VIX_20232.txt",
+      "instancia_sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+      "referencia_fixas": "outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/preparacao/iniciais/001/conjunto/iniciais_ufes/VIX_20232/melhor.json",
+      "referencia_sha256": "ff157f6d926654c8fd23c08c7531a9a350e9ad4185c819af2f197e1cc74ff138",
+      "seed_construcao": 1010
+    },
+    "VIX_20241": {
+      "particao": "treino",
+      "arquivo": "data/instances/ufes/VIX_20241.txt",
+      "instancia_sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+      "referencia_fixas": "outputs/ufes/alns/irace/irace_ufes_sequencia_5dias/preparacao/iniciais/001/conjunto/iniciais_ufes/VIX_20241/melhor.json",
+      "referencia_sha256": "7e47ea99b445ddecfcdf60e6bc809d4ca0138e36811b617bf96f8faae4097223",
+      "seed_construcao": 1035
+    },
+    "ALG_20261": {
+      "particao": "avaliacao_final",
+      "arquivo": "data/instances/ufes/ALG_20261.txt",
+      "instancia_sha256": "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab",
+      "referencia_fixas": "outputs/ufes/solucoes_construtivas/campanhas/referencias_fixas_milp_ufes_20261124/construtivos/ALG_20261/melhor.json",
+      "referencia_sha256": "0c71595bd3a06419e2e50a406299e2fc908db94ebc93014dbeab47da8b77e937",
+      "seed_construcao": 42
+    },
+    "ALG_20262": {
+      "particao": "avaliacao_final",
+      "arquivo": "data/instances/ufes/ALG_20262.txt",
+      "instancia_sha256": "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2",
+      "referencia_fixas": "outputs/ufes/solucoes_construtivas/campanhas/referencias_fixas_milp_ufes_20261124/construtivos/ALG_20262/melhor.json",
+      "referencia_sha256": "57f84e830335295b7d5b656d1cb4d53ad9f6de65e5f8a6653b36a961d638e835",
+      "seed_construcao": 42
+    },
+    "VIX_20251": {
+      "particao": "avaliacao_final",
+      "arquivo": "data/instances/ufes/VIX_20251.txt",
+      "instancia_sha256": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
+      "referencia_fixas": "outputs/ufes/solucoes_construtivas/campanhas/referencias_fixas_milp_ufes_20261124/construtivos/VIX_20251/melhor.json",
+      "referencia_sha256": "20793b43caab85ceabae7d25f97152ea0b7b68460e6625b2dac2a07ecc8204dc",
+      "seed_construcao": 42
+    },
+    "VIX_20252": {
+      "particao": "avaliacao_final",
+      "arquivo": "data/instances/ufes/VIX_20252.txt",
+      "instancia_sha256": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900",
+      "referencia_fixas": "outputs/ufes/solucoes_construtivas/campanhas/referencias_fixas_milp_ufes_20261124/construtivos/VIX_20252/melhor.json",
+      "referencia_sha256": "b6eb0e899b8688697f3a1611e565400f3bcb5d75be3d5ee00fd1821f6438aad9",
+      "seed_construcao": 42
+    },
+    "VIX_20261": {
+      "particao": "avaliacao_final",
+      "arquivo": "data/instances/ufes/VIX_20261.txt",
+      "instancia_sha256": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2",
+      "referencia_fixas": "outputs/ufes/solucoes_construtivas/campanhas/referencias_fixas_milp_ufes_20261124/construtivos/VIX_20261/melhor.json",
+      "referencia_sha256": "2382923b99900dc247f6e8eb3a79e77e213d99120cf7594a1887a0f2c30c50fd",
+      "seed_construcao": 42
+    },
+    "VIX_20262": {
+      "particao": "avaliacao_final",
+      "arquivo": "data/instances/ufes/VIX_20262.txt",
+      "instancia_sha256": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6",
+      "referencia_fixas": "outputs/ufes/solucoes_construtivas/campanhas/referencias_fixas_milp_ufes_20261124/construtivos/VIX_20262/melhor.json",
+      "referencia_sha256": "3e8181eb373b5f7c8769eed0ffa86cad1eb827bf6a5151846628c85a2990b6ef",
+      "seed_construcao": 42
+    }
+  }
+}

@@ -73,6 +73,13 @@ Layout: `outputs/<ufes|itc>/<metodo>/{campanhas,irace}/<nome>/`.
 Métodos: `solucoes_construtivas`, `alns`, `brkga`, `milp` (UFES).
 O caminho é estável; estado e finalidade ficam nos metadados.
 
+Para as referências exatas UFES, a campanha MILP guarda os registros canônicos em
+`resultados/` e as tabelas `analise/execucoes.csv` e `analise/referencias.csv`.
+A primeira tem uma linha por combinação prevista de solver, instância e semente.
+A segunda reúne os certificados e limites por instância. Preservar também as referências das aulas
+fixas identificadas no manifesto. Consultar o
+[protocolo das referências exatas](../docs/BRKGA_E_CPLEX.md#referências-exatas-nas-instâncias-ufes).
+
 A sequência VIX de cinco dias por método usa três pastas: controle/preparação em
 `ufes/alns/irace/irace_ufes_sequencia_5dias/`, ALNS em
 `ufes/alns/irace/alns_ufes_11_vix_5dias/` e BRKGA em

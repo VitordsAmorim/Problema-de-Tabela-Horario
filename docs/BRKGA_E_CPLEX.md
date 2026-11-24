@@ -1009,6 +1009,51 @@ CPLEX e HiGHS também exportam log. `--excel` (ou `--dir-excel PASTA`) exporta
 Resumo MILP. `--preservar NOME` exige revisão commitada; `--montar-apenas` não combina com
 `--preservar`.
 
+### Referências exatas nas instâncias UFES
+
+O [lançador da campanha](../scripts/experimentos/executar_referencias_exatas_ufes.bat)
+abrange a Toy, as seis instâncias de treino e as seis reservadas de Alegre e Vitória.
+Cada solver resolve uma vez cada instância, com o mesmo modelo, pesos e fixações,
+uma thread e sem início MIP. O padrão de 180 s por solver resulta em 39 resoluções
+e até 1 h 57 min de orçamento de busca somado. A montagem, a validação e a gravação
+acrescentam tempo de parede. Uma prova de ótimo ou de inviabilidade pode antecipar a parada.
+
+```bat
+.\scripts\experimentos\executar_referencias_exatas_ufes.bat conferir
+.\scripts\experimentos\executar_referencias_exatas_ufes.bat executar
+```
+
+O comando `executar` inicia ou retoma a mesma campanha. O manifesto identifica a
+revisão Git, os parâmetros e o ambiente. As execuções concluídas são reaproveitadas.
+A campanha padrão se chama `referencia_milp_ufes_180s`. Uma execução com outro
+orçamento aceita `--tempo-max-s` e recebe outro nome por padrão.
+
+O [mapa de fixações](../config/ufes/milp_referencias.json) identifica as 13 entradas,
+os pesos e os arquivos de referência por SHA-256. A Toy usa a referência de semente 42
+do teste dos solvers. As seis de treino usam as grades da preparação VIX de cinco dias.
+Para as seis reservadas, os quatro construtivos do projeto geraram grades de referência
+com a semente 42. A pasta `referencias_fixas_milp_ufes_20261124` em
+`outputs/ufes/solucoes_construtivas/campanhas/` guarda a procedência desse preparo.
+Ao executar em outra máquina, transferir os conjuntos usados com seus manifestos e
+arquivos `melhor.json` para os caminhos relativos listados no mapa.
+
+As tabelas ficam em `outputs/ufes/milp/campanhas/<nome>/analise/`.
+Em `execucoes.csv`, consultar FO factível, status, motivo da parada, tempo de solver,
+tempo total, limite inferior e gap por execução. Em `referencias.csv`, procurar o ótimo
+certificado da instância e o solver que o provou. Quando o prazo termina sem prova,
+o maior limite inferior e a menor FO factível disponíveis delimitam o valor ótimo.
+Campos sem medição ficam vazios. O GLPK usa o limite da relaxação linear inicial
+quando para por tempo.
+
+Para comparar a qualidade do ALNS reativo e do BRKGA, conferir instância, pesos e
+fixações e reavaliar a grade. Para um ótimo comprovado positivo $z^*$, calcular o
+desvio percentual como $100(FO-z^*)/z^*$. Se $z^*=0$, usar a diferença absoluta.
+Manter o gap do próprio solver em coluna separada. Para comparar tempos, indicar a
+máquina, o número de threads e o que cada cronômetro inclui. Os 180 s do MILP são de
+solver. O ALNS e o BRKGA temporais têm orçamento total. Apresentar os resultados de
+treino e reservados separadamente e usar as referências das reservadas após congelar
+as decisões de parâmetros e orçamento.
+
 ### Referência e comparação de solvers
 
 `--papel referencia` busca limites e certificados: pode declarar mais tempo, threads e

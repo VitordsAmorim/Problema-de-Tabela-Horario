@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 24/11/2026 — Referência MILP para as tabelas UFES
+
+O protocolo da Toy e das doze instâncias reais separa valores ótimos comprovados,
+soluções factíveis e limites inferiores para permitir a comparação futura com ALNS
+reativo e BRKGA sob as mesmas fixações e pesos. O lançador destina os registros a
+uma campanha preservada e distingue tempo de solver e tempo total. O orçamento
+padrão é de 180 s por solver e instância. O resultado das reservadas serve como
+referência após o congelamento das decisões experimentais.
+
 ## 24/11/2026 — Separar a execução dos experimentos e a consulta à referência UFES
 
 A CLI UFES delega a execução ao pacote de experimentos. A referência institucional

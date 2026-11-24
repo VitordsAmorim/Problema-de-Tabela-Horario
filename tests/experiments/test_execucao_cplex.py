@@ -9,32 +9,8 @@ import pytest
 pytest.importorskip('docplex', reason='Extensão MILP opcional (DOcplex) não instalada')
 
 from tests.apoio.execucao import cli
-from tests.apoio.milp import exigir
+from tests.apoio.milp import MICRO, exigir
 from timetable.experiments.registros import ler_registro, listar_registros
-
-MICRO = '''Nome: Micro_CPLEX
-Disciplinas: 1
-Salas: 1
-Labs: 0
-Dias: 1
-Horarios_por_dia: 2
-Turnos: 0
-Curriculos: 0
-Aulas_Fixas: 0
-Indisponibilidades: 0
-Pesos: 0
-CURSOS:
-A 1 P 1 99 10 S
-SALAS:
-R 20
-LABS:
-TURNOS:
-CURRICULA:
-AULAS_FIXAS:
-INDISPONIBILIDADES:
-FIM.
-'''
-
 
 pytestmark = pytest.mark.integracao
 
