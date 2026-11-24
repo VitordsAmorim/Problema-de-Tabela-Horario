@@ -202,7 +202,8 @@ def rodar(raiz: Path, pasta: Path, plano: dict,
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("acao", nargs="?", choices=("conferir", "executar"), default="executar")
-    parser.add_argument("--tempo-max-s", type=float, default=180.0)
+    parser.add_argument("--tempo-max-s", type=float, default=3600.0,
+                        help="Segundos de solver por instância (padrão: %(default)g).")
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument("--nome", help="Nome da campanha local.")
     parser.add_argument("--instancias", nargs="+", help="Subconjunto explícito do protocolo.")

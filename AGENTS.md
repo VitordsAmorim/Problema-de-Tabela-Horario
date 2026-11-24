@@ -81,8 +81,8 @@ $env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
 
 Toy com sementes 42 e configuração térmica legada explícita de 740 iterações
 (modo auto, fração 0,05, taxa 0,97, piso 0,05): FO 40 a 25. Essa não é a configuração
-absoluta padrão. A CLI padrão e os novos lotes UFES usam somente 180 s por execução;
-não param por iterações nem por ausência de melhoria.
+absoluta padrão. A CLI padrão do ALNS e os lotes temporais de metaheurísticas UFES usam
+180 s por execução e não param por iterações nem por ausência de melhoria.
 A regressão congelada (`razao_declinio=0.0476`) vai de 40 a 35. São configurações diferentes;
 não alterar uma para coincidir com a outra. Instalação completa, segundo computador e
 consulta de resultados: [docs/EXECUCAO_WINDOWS.md](docs/EXECUCAO_WINDOWS.md).
@@ -181,8 +181,9 @@ recusa a Toy e as quatro instâncias reais: não relaxar hard para caber, não d
 desempenho comparativo sem licença adequada. Limite de tempo ou de licença não prova inviabilidade.
 Comparar solvers só com mesmo modelo, início, máquina, threads e limite. Com GLPK,
 usar uma thread e sem início MIP. Comparar FO e certificados: ótimos podem ter grades distintas.
-O exato é referência (ótimo,
-limite inferior e gap), não concorrente do ALNS.
+Na campanha de referência UFES, CPLEX, HiGHS e GLPK têm até 3.600 s por solver e instância
+e encerram antes por prova de ótimo ou de inviabilidade. A referência fornece ótimo, limite
+inferior e gap para avaliar a qualidade do ALNS reativo e do BRKGA.
 
 ## Experimentos
 

@@ -13,6 +13,14 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 24/11/2026 — Uma hora por solver para a referência MILP UFES
+
+A campanha de referência dispõe de 3.600 s por solver e instância para buscar a prova
+de otimalidade. Cada solver encerra a resolução ao obter um certificado ou atingir
+o prazo. O ALNS reativo e o BRKGA conservam os 180 s da comparação temporal UFES.
+Essa diferença permite avaliar a qualidade das grades heurísticas contra o ótimo
+comprovado ou os limites disponíveis.
+
 ## 24/11/2026 — Referência MILP para as tabelas UFES
 
 O protocolo da Toy e das doze instâncias reais separa valores ótimos comprovados,

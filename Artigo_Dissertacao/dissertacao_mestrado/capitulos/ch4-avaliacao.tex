@@ -55,7 +55,7 @@ amostral, mediana, melhor e pior FO, factibilidade e orçamento executado.
 O menor valor entre sementes mede a melhor execução observada, sem representar
 o comportamento típico do algoritmo.
 
-Na comparação principal, o tempo disponível é comum e inclui os custos
+Na comparação entre o ALNS reativo e o BRKGA, o tempo disponível é comum e inclui os custos
 de preparação definidos no protocolo, com orçamento de 180 segundos por execução.
 O lote temporal UFES prevê 20 sementes por instância; a comparação de chaves
 BRKGA mantém 30 sementes pareadas, e o piloto de motores mantém dez.
@@ -145,10 +145,16 @@ São procedimentos de preparação distintos, registrados nos manifestos; não s
 aplica uma única semente construtiva a todos os lotes. Não antecipar melhorias
 posteriores ao limite nominal.
 
-CPLEX, HiGHS e GLPK resolvem a mesma formulação; o GLPK é verificação auxiliar.
-O certificado é do modelo com as fixações da inicial, pesos e instância identificados.
-Grades ótimas podem diferir com a mesma FO. Comparar tempos entre solvers exige
-mesmo modelo, início, máquina, threads e limite; a referência MILP declara seus recursos.
+Para estabelecer a referência de qualidade na UFES, o protocolo prevê até uma hora
+(3.600 segundos) de resolução por solver e por instância. CPLEX, HiGHS e GLPK
+recebem a mesma formulação, os mesmos pesos e fixações, na mesma máquina, com uma
+thread e sem solução inicial de busca. Cada solver pode encerrar antes do prazo ao
+comprovar otimalidade ou inviabilidade. A montagem e a validação são contabilizadas
+separadamente do tempo de resolução. O GLPK serve também como verificação auxiliar.
+Os solvers podem comprovar a mesma FO ótima com grades distintas.
+Um ótimo comprovado serve de referência para
+as soluções obtidas pelas meta-heurísticas em 180 segundos. Quando o prazo termina
+sem prova, registram-se a melhor FO factível e o limite inferior, quando disponíveis.
 
 \subsection{Referência Manual das grades de Vitória}
 \label{sec:manual-ufes}

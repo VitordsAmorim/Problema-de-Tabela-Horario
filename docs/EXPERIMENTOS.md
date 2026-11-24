@@ -21,7 +21,7 @@ Decisões e limites estão no [registro central](PENDENCIAS.md#prioridades-e-dec
 
 ## Tempo, repetições e critérios de parada
 
-Os perfis experimentais vigentes usam teto de **180 s por execução**. Os lotes
+Os perfis temporais de ALNS e BRKGA usam teto de **180 s por execução**. Os lotes
 temporais ALNS e as comparações temporais BRKGA encerram pelo tempo, sem limite
 adicional de iterações, gerações ou ausência de melhoria. O horizonte térmico do
 ALNS regula o resfriamento; no modo temporal, não encerra a busca.
@@ -32,6 +32,7 @@ ALNS regula o resfriamento; no modo temporal, não encerra a busca.
 | Lote temporal ALNS UFES | 20 sementes | 180 s de busca |
 | Comparação de uma e duas chaves BRKGA | 30 sementes pareadas | 180 s totais por braço |
 | Piloto dos motores BRKGA | 10 sementes pareadas | 180 s totais por motor |
+| [Referência MILP UFES](BRKGA_E_CPLEX.md#referências-exatas-nas-instâncias-ufes) | 1 por solver | Até 3.600 s de solver, com parada antecipada por prova de ótimo ou de inviabilidade |
 
 O [artigo ERI-ES](referencias/ERI-ES-2024-ARTIGO.pdf) declara tempo máximo como
 critério de parada; não relata teto de iterações nem parada por estagnação.

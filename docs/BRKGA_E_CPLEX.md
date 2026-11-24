@@ -1014,9 +1014,10 @@ Resumo MILP. `--preservar NOME` exige revisão commitada; `--montar-apenas` não
 O [lançador da campanha](../scripts/experimentos/executar_referencias_exatas_ufes.bat)
 abrange a Toy, as seis instâncias de treino e as seis reservadas de Alegre e Vitória.
 Cada solver resolve uma vez cada instância, com o mesmo modelo, pesos e fixações,
-uma thread e sem início MIP. O padrão de 180 s por solver resulta em 39 resoluções
-e até 1 h 57 min de orçamento de busca somado. A montagem, a validação e a gravação
-acrescentam tempo de parede. Uma prova de ótimo ou de inviabilidade pode antecipar a parada.
+uma thread e sem início MIP. O limite padrão é de **3.600 s (1 h) por solver e instância**.
+Cada solver encerra a sua execução assim que comprova o ótimo ou a inviabilidade.
+As 39 resoluções sequenciais somam até 39 h de orçamento de solver. A montagem,
+a validação e a gravação acrescentam tempo de parede.
 
 ```bat
 .\scripts\experimentos\executar_referencias_exatas_ufes.bat conferir
@@ -1025,7 +1026,7 @@ acrescentam tempo de parede. Uma prova de ótimo ou de inviabilidade pode anteci
 
 O comando `executar` inicia ou retoma a mesma campanha. O manifesto identifica a
 revisão Git, os parâmetros e o ambiente. As execuções concluídas são reaproveitadas.
-A campanha padrão se chama `referencia_milp_ufes_180s`. Uma execução com outro
+A campanha padrão se chama `referencia_milp_ufes_3600s`. Uma execução com outro
 orçamento aceita `--tempo-max-s` e recebe outro nome por padrão.
 
 O [mapa de fixações](../config/ufes/milp_referencias.json) identifica as 13 entradas,
@@ -1049,8 +1050,9 @@ Para comparar a qualidade do ALNS reativo e do BRKGA, conferir instância, pesos
 fixações e reavaliar a grade. Para um ótimo comprovado positivo $z^*$, calcular o
 desvio percentual como $100(FO-z^*)/z^*$. Se $z^*=0$, usar a diferença absoluta.
 Manter o gap do próprio solver em coluna separada. Para comparar tempos, indicar a
-máquina, o número de threads e o que cada cronômetro inclui. Os 180 s do MILP são de
-solver. O ALNS e o BRKGA temporais têm orçamento total. Apresentar os resultados de
+máquina, o número de threads e o que cada cronômetro inclui. A campanha MILP dispõe de
+até 3.600 s de solver para obter certificados. Na comparação temporal UFES, o ALNS
+reativo e o BRKGA dispõem de 180 s totais por execução. Apresentar os resultados de
 treino e reservados separadamente e usar as referências das reservadas após congelar
 as decisões de parâmetros e orçamento.
 
