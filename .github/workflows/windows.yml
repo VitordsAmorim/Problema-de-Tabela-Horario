@@ -24,6 +24,12 @@ jobs:
           python -m pip install --no-deps -e .
       - name: Conferir lint dos diretórios ativos
         run: python -m ruff check timetable scripts tests tuning/irace
+      - name: Conferir formatacao no escopo adotado
+        run: >-
+          python -m ruff format --check --force-exclude
+          timetable/cli.py timetable/problems/ufes/contexto.py
+          timetable/experiments/execucao_ufes.py timetable/experiments/referencia_ufes
+          timetable/experiments/contratos.py tests/test_qualidade.py
       - name: Conferir contratos e produtores dos registros
         run: >-
           python -m mypy --follow-imports=skip
@@ -32,6 +38,10 @@ jobs:
           timetable/experiments/config_io.py
           timetable/experiments/brkga.py timetable/experiments/cplex.py
           timetable/experiments/itc.py timetable/utils/config_snapshot.py
+      - name: Conferir tipos do contexto UFES com imports resolvidos
+        run: >-
+          python -m mypy --follow-imports=silent --disallow-untyped-defs
+          --disallow-any-unimported timetable/problems/ufes/contexto.py
   testes:
     runs-on: windows-latest
     strategy:
@@ -60,6 +70,26 @@ jobs:
           python -m pip install --no-deps -e .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
+      - name: Instalar R e toolchain para irace
+        if: matrix.grupo == 'integracao'
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.6.1"
+          rtools-version: "45"
+          use-public-rspm: false
+      - name: Instalar e conferir irace preservado
+        if: matrix.grupo == 'integracao'
+        shell: Rscript {0}
+        run: |
+          stopifnot(as.character(getRversion()) == "4.6.1")
+          options(repos = c(CRAN = "https://cloud.r-project.org"))
+          install.packages("remotes", type = "binary")
+          remotes::install_version(
+            "irace", version = "4.4.3", dependencies = NA,
+            upgrade = "never", type = "source"
+          )
+          stopifnot(as.character(packageVersion("irace")) == "4.4.3")
+          library(irace)
       - name: Instalar extensao CPLEX nos testes de integracao
         if: matrix.grupo == 'integracao'
         run: |
@@ -99,11 +129,11 @@ jobs:
           if (!(Test-Path 'outputs/ufes/solucoes_construtivas/testes/atual/iniciais/toy_UFES/melhor.json')) {
             throw 'Construcao Toy nao produziu a inicial esperada'
           }
-      - name: Executar ALNS Toy com inicial salva
+      - name: Conferir CLI ALNS Toy em 740 iteracoes com inicial salva
         if: matrix.grupo == 'regressao'
         run: >-
           python -m timetable.cli data/instances/ufes/toy_UFES.ctt --etapa alns
-          --seed 42 --seed-construcao 42 --iters 740 --tempo-max-s 2400
+          --seed 42 --seed-construcao 42 --criterio-parada iteracoes --iters 740
           --solucao-inicial outputs/ufes/solucoes_construtivas/testes/atual/iniciais/toy_UFES/melhor.json
       - uses: actions/upload-artifact@v4
         if: always()

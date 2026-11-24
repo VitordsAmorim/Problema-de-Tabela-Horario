@@ -1,5 +1,8 @@
 """As exceções de lint não podem ocultar mudanças nos arquivos científicos congelados."""
 
+import fnmatch
+import re
+import shlex
 import tomllib
 
 import pytest
@@ -47,4 +50,48 @@ def test_versoes_e_checagens_de_qualidade_alinhadas():
     assert config["tool"]["mypy"]["python_version"] == "3.11"
     workflow = (RAIZ / ".github/workflows/windows.yml").read_text(encoding="utf-8")
     assert "python -m ruff check timetable scripts tests tuning/irace" in workflow
+    assert "python -m ruff format --check --force-exclude" in workflow
     assert "python -m mypy" in workflow
+    assert "--follow-imports=silent --disallow-untyped-defs" in workflow
+    assert "--disallow-any-unimported timetable/problems/ufes/contexto.py" in workflow
+
+
+def test_formatador_exclui_arquivos_assinados_sem_retirar_lint():
+    config = tomllib.loads((RAIZ / "pyproject.toml").read_text(encoding="utf-8"))
+    ruff = config["tool"]["ruff"]
+    pastas = [
+        RAIZ / "timetable/problems/ufes" / nome
+        for nome in (
+            "models",
+            "parsing",
+            "expansion",
+            "domain",
+            "constraints",
+            "evaluation",
+            "solution",
+        )
+    ]
+    pastas.append(RAIZ / "timetable/core")
+    arquivos = {arquivo for pasta in pastas for arquivo in pasta.glob("*.py")}
+    arquivos.update(
+        RAIZ / "timetable/solver/construtivos/ufes" / f"{nome}.py"
+        for nome in ("construtivo", "candidatos", "explosao", "config")
+    )
+    for arquivo in arquivos:
+        caminho = arquivo.relative_to(RAIZ).as_posix()
+        assert any(fnmatch.fnmatchcase(caminho, p) for p in ruff["format"]["exclude"]), caminho
+        assert not any(fnmatch.fnmatchcase(caminho, p) for p in ruff["exclude"]), caminho
+    contexto = "timetable/problems/ufes/contexto.py"
+    assert not any(fnmatch.fnmatchcase(contexto, p) for p in ruff["format"]["exclude"])
+
+
+def test_cli_toy_da_ci_para_por_iteracoes():
+    workflow = (RAIZ / ".github/workflows/windows.yml").read_text(encoding="utf-8")
+    comandos = re.findall(
+        r"(?m)^          python -m timetable\.cli[^\n]*(?:\n          --[^\n]+)*", workflow
+    )
+    comando = next(c for c in comandos if "--etapa alns" in c)
+    argumentos = shlex.split(comando)
+    assert argumentos[argumentos.index("--criterio-parada") + 1] == "iteracoes"
+    assert argumentos[argumentos.index("--iters") + 1] == "740"
+    assert "--tempo-max-s" not in argumentos

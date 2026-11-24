@@ -471,7 +471,8 @@ def test_piloto_parallel_subprocessos_mantem_resumo_unico(repositorio, monkeypat
     monkeypatch.setenv("PYTHONHASHSEED", "0")
     monkeypatch.delenv("TIMETABLE_CODIGO_JSON", raising=False)
     monkeypatch.setattr(piloto, "RAIZ", repositorio)
-    p = piloto.plano_piloto("itc2007_cbctt", 2, [101], ["comp01"], parallel=[1, 2])
+    # O tempo total inclui o preparo em cada subprocesso, inclusive o hash das fontes.
+    p = piloto.plano_piloto("itc2007_cbctt", 10, [101], ["comp01"], parallel=[1, 2])
     (repositorio / p["entradas"]["comp01"]["arquivo"]).write_text(TOY, encoding="utf-8")
     saida = repositorio / ".tmp/testes/itc/alns/desempenho/em_execucao"
     saida.mkdir(parents=True)

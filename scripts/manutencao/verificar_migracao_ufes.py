@@ -24,11 +24,11 @@ from timetable.experiments.artefatos import (  # noqa: E402
 )
 from timetable.experiments.construcao import preparar_construtivos  # noqa: E402
 from timetable.experiments.entradas import resolver_instancia_ufes  # noqa: E402
+from timetable.experiments.referencia_ufes import montar_relatorio  # noqa: E402
 from timetable.experiments.runner import ExperimentConfig, run_instance  # noqa: E402
 from timetable.problems.ufes.contexto import montar_contexto  # noqa: E402
 from timetable.problems.ufes.referencia_institucional import (  # noqa: E402
     construir_solucao_referencia,
-    montar_relatorio,
 )
 from timetable.visualization.comparacao_excel import gerar_comparacao_excel  # noqa: E402
 

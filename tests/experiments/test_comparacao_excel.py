@@ -10,11 +10,9 @@ from PIL import Image
 
 from scripts.analises.avaliar_referencia_ufes import main
 from timetable.experiments.artefatos import assinatura_modelo, estado_solucao, sha256_arquivo
+from timetable.experiments.referencia_ufes import montar_relatorio
 from timetable.problems.ufes.contexto import montar_contexto
-from timetable.problems.ufes.referencia_institucional import (
-    construir_solucao_referencia,
-    montar_relatorio,
-)
+from timetable.problems.ufes.referencia_institucional import construir_solucao_referencia
 from timetable.visualization.comparacao_excel import gerar_comparacao_excel
 from timetable.visualization.nomes_curriculos import nome_curriculo
 

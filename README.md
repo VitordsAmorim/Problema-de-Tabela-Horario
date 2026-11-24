@@ -21,6 +21,12 @@ ALNS exige inicial salva e validada. Ambiente experimental: Python 3.11.9 na `.v
 | `Artigo_Dissertacao/` | Textos acadêmicos e pseudocódigos |
 | `outputs/` | Iniciais e resultados científicos |
 
+Na UFES, a CLI interpreta os argumentos e delega a execução a
+[`experiments/execucao_ufes.py`](timetable/experiments/execucao_ufes.py).
+A projeção da grade de referência pertence ao domínio UFES. A consulta aos resultados
+salvos e a montagem do relatório ficam em
+[`experiments/referencia_ufes/`](timetable/experiments/referencia_ufes/).
+
 ## Guias
 
 - [Execução e testes](docs/EXECUCAO_WINDOWS.md).
