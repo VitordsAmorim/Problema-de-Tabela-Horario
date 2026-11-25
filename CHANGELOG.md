@@ -13,6 +13,16 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 25/11/2026 — Prazo único e registro da tentativa final do ALNS UFES
+
+Para identificar a grade factível disponível antes do limite, o executor e a busca
+passam a usar o mesmo prazo monotônico. No orçamento total, a preparação e a construção
+creditada consomem parte desse limite. A melhoria conta quando termina a cópia da grade
+avaliada, ainda que o encerramento e a gravação ocorram depois. A trajetória conta as
+iterações concluídas. Quando o tempo se esgota durante uma tentativa, um registro próprio
+informa a etapa e se os operadores receberam crédito. Isso permite explicar o uso dos
+operadores inclusive quando a tentativa final termina tarde.
+
 ## 24/11/2026 — Equilibrar os campi no treino e no teste futuros
 
 Por decisão do autor, ALG_20252 passa ao teste e VIX_20251 ao treino. As doze entradas

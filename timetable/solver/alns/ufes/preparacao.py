@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import math
 import random
 import time
 from collections.abc import Sequence
@@ -68,8 +69,26 @@ def preparar_busca(
     rng: random.Random,
     operator_metrics: OperatorMetricsCollector | None,
     criterio_parada: str = 'iteracoes',
-    inicio_temporal: float | None = None,
+    orcamento_temporal: Orcamento | None = None,
 ) -> BuscaPreparada:
+    limites = parametros.orcamento
+    if criterio_parada not in {'iteracoes', 'tempo'}:
+        raise ValueError('Critério de parada ALNS UFES inválido')
+    if criterio_parada == 'tempo':
+        if (
+            limites.tempo_max_s is None or not math.isfinite(limites.tempo_max_s)
+            or limites.tempo_max_s <= 0 or limites.max_iters_sem_melhoria is not None
+        ):
+            raise ValueError("Modo tempo exige teto positivo e finito e não admite estagnação")
+        if orcamento_temporal is None:
+            orcamento_temporal = Orcamento(
+                None, limites.tempo_max_s, None, time.perf_counter(), time.perf_counter,
+            )
+        elif (orcamento_temporal.limite_iteracoes is not None
+              or orcamento_temporal.limite_sem_melhoria is not None):
+            raise ValueError('Orçamento temporal do executor não admite parada por iterações')
+    elif orcamento_temporal is not None:
+        raise ValueError('O prazo do executor exige o critério tempo')
     aulas, avaliador = contexto.aulas, contexto.avaliador
     vincular_professores_fixos(sol, aulas)
     aula_por_id = {aula.id_aula: aula for aula in aulas}
@@ -148,35 +167,23 @@ def preparar_busca(
         chave_incumbente(avaliacao.hard_ok, total_aulas - sol.total_alocadas(), avaliacao.objetivo),
         copy.deepcopy,
     )
+    captura_inicial = orcamento_temporal.relogio() if orcamento_temporal is not None else None
     estado = EstadoBusca(avaliacao, pontuacao, best_global, best_chave, best_sol)
-    inicio = time.perf_counter() if inicio_temporal is None else inicio_temporal
-    limites = parametros.orcamento
-    if criterio_parada not in {'iteracoes', 'tempo'}:
-        raise ValueError('Critério de parada ALNS UFES inválido')
-    if criterio_parada == 'tempo' and (
-            limites.tempo_max_s is None or limites.tempo_max_s <= 0
-            or limites.max_iters_sem_melhoria is not None):
-        raise ValueError('Modo tempo exige teto positivo e não admite parada por estagnação')
-    orcamento = Orcamento(
-        None if criterio_parada == 'tempo' else limites.iters,
-        limites.tempo_max_s,
-        limites.max_iters_sem_melhoria,
-        inicio,
-        time.perf_counter,
+    orcamento = orcamento_temporal or Orcamento(
+        limites.iters, limites.tempo_max_s, limites.max_iters_sem_melhoria,
+        time.perf_counter(), time.perf_counter,
     )
-    acompanhamento = AcompanhamentoALNS(
-        avaliacao,
-        [
-            {
-                "tipo": "inicial",
-                "iteracao": 0,
-                "tempo_s": 0.0,
-                "objetivo": float(avaliacao.objetivo),
-                "hard_ok": bool(avaliacao.hard_ok),
-                "nao_alocadas": best_chave[1],
-            }
-        ],
-    )
+    acompanhamento = AcompanhamentoALNS(avaliacao, [{
+        "tipo": "inicial",
+        "iteracao": 0,
+        "tempo_s": captura_inicial - orcamento.inicio if captura_inicial is not None else 0.0,
+        "objetivo": float(avaliacao.objetivo),
+        "hard_ok": bool(avaliacao.hard_ok),
+        "nao_alocadas": best_chave[1],
+    }])
+    if captura_inicial is not None:
+        evento_inicial = acompanhamento.historico_fo[0]
+        evento_inicial["disponivel_no_prazo"] = not orcamento.expirou(captura_inicial)
 
     destroy_limit = None
     if destruicao.destroy_limit_decrescente:

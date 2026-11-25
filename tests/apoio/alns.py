@@ -20,7 +20,9 @@ def params(**overrides):
 
 def rodar(ctx, sol, **overrides):
     extras = {
-        nome: overrides.pop(nome) for nome in ("progresso", "operator_metrics") if nome in overrides
+        nome: overrides.pop(nome)
+        for nome in ("progresso", "operator_metrics", "criterio_parada")
+        if nome in overrides
     }
     return alns_search(
         sol=sol,

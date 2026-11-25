@@ -3,9 +3,22 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional, TypedDict
 
 from timetable.problems.ufes.evaluation.avaliador import ResultadoAvaliacao
+
+EtapaTentativa = Literal["geracao", "avaliacao", "copia_incumbente"]
+
+
+class TentativaInterrompida(TypedDict):
+    """Etapa após a qual o relógio acusou expiração; tempo relativo ao início do orçamento."""
+
+    iteracao: int
+    operador_destroy: str
+    operador_repair: str
+    etapa: EtapaTentativa
+    tempo_s: float
+    credito_registrado: bool
 
 
 @dataclass(frozen=True)
@@ -82,3 +95,14 @@ class ResultadoALNS:
     eventos_reheat: List[Dict[str, Any]] = field(default_factory=list)
     cronograma_efetivo: Dict[str, Any] = field(default_factory=dict)
     interrompido: bool = False
+
+    @property
+    def tentativa_interrompida(self) -> TentativaInterrompida | None:
+        return None
+
+
+@dataclass
+class ResultadoALNSTemporal(ResultadoALNS):
+    """Telemetria do prazo. O resultado histórico por iterações conserva seu formato."""
+
+    tentativa_interrompida: TentativaInterrompida | None = None

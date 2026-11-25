@@ -53,6 +53,18 @@ def test_orcamento_preserva_ordem_de_paradas_e_numero_de_iteracoes():
     assert Orcamento(3, None, None, 0, relogio).motivo_parada(0) is None
 
 
+@pytest.mark.parametrize("prazo", [float("nan"), float("inf"), float("-inf")])
+def test_prazo_monotonico_nao_finito_e_recusado(prazo):
+    with pytest.raises(ValueError, match="prazo monotônico"):
+        Orcamento(None, 10, None, 5, lambda: 5, prazo_monotonico=prazo)
+
+
+@pytest.mark.parametrize("teto", [None, 0, -1, float("nan"), float("inf")])
+def test_prazo_monotonico_preserva_exigencia_de_teto(teto):
+    with pytest.raises(ValueError, match="positivo e finito"):
+        Orcamento(None, teto, None, 5, lambda: 5, prazo_monotonico=15)
+
+
 def test_cronograma_derivado_e_fo_zero():
     t, piso, taxa, meta = preparar_cronograma(
         score_atual=0, temperatura_inicial_modo="auto", temperatura_inicial=5,

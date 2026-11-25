@@ -20,7 +20,7 @@ from timetable.utils.operator_metrics import OperatorMetricsCollector
 from .catalogo import _OperatorState
 from .features import DestroyLimitDecrescente, PenalidadeInviabAdaptativa, Reheater
 from .parametros import ParametrosALNS
-from .resultado import TrajetoriaALNS
+from .resultado import TentativaInterrompida, TrajetoriaALNS
 
 
 class ContextoALNS(Protocol):
@@ -89,6 +89,7 @@ class AcompanhamentoALNS:
     n_inviaveis_geradas: int = 0
     n_inviaveis_aceitas: int = 0
     interrompido: bool = False
+    tentativa_interrompida: TentativaInterrompida | None = None
 
 
 @dataclass

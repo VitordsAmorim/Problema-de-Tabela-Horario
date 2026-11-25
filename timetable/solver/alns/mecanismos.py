@@ -67,19 +67,34 @@ class Orcamento:
     limite_sem_melhoria: int | None
     inicio: float
     relogio: Callable[[], float]
+    prazo_monotonico: float | None = None
+
+    def __post_init__(self) -> None:
+        if self.prazo_monotonico is not None:
+            if not math.isfinite(self.prazo_monotonico) or not math.isfinite(self.inicio):
+                raise ValueError("O início e o prazo monotônico do executor devem ser finitos")
+            self._validar_teto_temporal()
+
+    def _validar_teto_temporal(self) -> None:
+        teto = self.teto_tempo_s
+        if teto is None or not math.isfinite(teto) or teto <= 0:
+            raise ValueError("O orçamento temporal exige tempo positivo e finito")
+
+    def expirou(self, instante: float) -> bool:
+        if self.prazo_monotonico is not None:
+            return instante >= self.prazo_monotonico
+        return self.teto_tempo_s is not None and instante - self.inicio >= self.teto_tempo_s
 
     def iteracoes(self) -> Iterable[int]:
         if self.limite_iteracoes is None:
-            if (self.teto_tempo_s is None or not math.isfinite(self.teto_tempo_s)
-                    or self.teto_tempo_s <= 0):
-                raise ValueError('Busca sem limite de iterações exige tempo positivo e finito')
+            self._validar_teto_temporal()
             return count(1)
         return range(1, self.limite_iteracoes + 1)
 
     def motivo_parada(self, sem_melhoria: int) -> str | None:
         if self.limite_sem_melhoria is not None and sem_melhoria >= self.limite_sem_melhoria:
             return "estagnacao"
-        if self.teto_tempo_s is not None and self.relogio() - self.inicio >= self.teto_tempo_s:
+        if self.teto_tempo_s is not None and self.expirou(self.relogio()):
             return "tempo"
         return None
 

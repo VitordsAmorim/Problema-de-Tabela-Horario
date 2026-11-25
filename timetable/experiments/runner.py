@@ -23,6 +23,7 @@ from timetable.experiments.catalogo import caminho_output
 from timetable.experiments.construcao import caminho_inicial, preparar_construtivos
 from timetable.experiments.registros import registro_existe, salvar_registro
 from timetable.problems.ufes.contexto import montar_contexto
+from timetable.solver.alns.mecanismos import Orcamento
 from timetable.solver.alns.ufes.config import PARAMETROS_ALNS, PARAMETROS_ALNS_LEGADOS
 from timetable.solver.alns.ufes.parametros import CAMPOS_TEMPERATURA_LEGADA
 from timetable.solver.base import SOLVERS
@@ -130,14 +131,26 @@ def run_instance(
     if registro_existe(destino):
         raise FileExistsError(f"Registro já existe, use outro run_id: {destino}")
     conta = None
+    prazo_monotonico = None
+    t_alns = time.perf_counter()
     if config.tempo_total_s is not None:
         from .comparacao.orcamento import contabilidade
         if config.criterio_parada != "tempo":
             raise ValueError("Orçamento total exige critério tempo")
         custo_inicial = sum(v["tempo_s"] for v in origem["resultados_construtivos"].values())
-        conta = contabilidade(config.tempo_total_s, time.perf_counter() - inicio, custo_inicial)
+        conta = contabilidade(config.tempo_total_s, t_alns - inicio, custo_inicial)
         params["tempo_max_s"] = conta["limite_busca_s"]
-    t_alns = time.perf_counter()
+        prazo_monotonico = inicio + (config.tempo_total_s - custo_inicial)
+    orcamento_temporal = None
+    if config.criterio_parada == "tempo":
+        teto = params["tempo_max_s"]
+        if teto is None:
+            raise ValueError("Modo tempo exige teto de busca positivo")
+        orcamento_temporal = Orcamento(
+            limite_iteracoes=None, teto_tempo_s=teto, limite_sem_melhoria=None,
+            inicio=t_alns, relogio=time.perf_counter,
+            prazo_monotonico=t_alns + teto if prazo_monotonico is None else prazo_monotonico,
+        )
     ultimo_aviso = t_alns
 
     def progresso(info):
@@ -170,6 +183,7 @@ def run_instance(
     resultado = SOLVERS["alns_proposto"](
         sol, ctx, params=params, rng=random.Random(seed_utilizada), progresso=progresso,
         criterio_parada=config.criterio_parada, operator_metrics=metricas_operadores,
+        orcamento_temporal=orcamento_temporal,
     )
     tempo_alns = time.perf_counter() - t_alns
     depois = estado_solucao(sol, ctx)
@@ -247,7 +261,14 @@ def run_instance(
             "operadores": [asdict(x) for x in bruto.estatisticas_operadores],
         },
     }
-    if config.criterio_parada == "tempo":
+    if orcamento_temporal is not None:
+        # A grade em "antes" já estava avaliada e copiada no marco inicial da busca.
+        inicial_registrada = {
+            **bruto.historico_fo[0], "tempo_s": 0.0,
+            "disponivel_no_prazo": not orcamento_temporal.expirou(t_alns),
+        }
+        payload["alns"]["historico_fo"] = [inicial_registrada, *bruto.historico_fo[1:]]
+        payload["alns"]["tentativa_interrompida"] = bruto.tentativa_interrompida
         payload["orcamento"]["criterio"] = "tempo"
         payload["orcamento"]["motivo_parada"] = "interrupcao" if bruto.interrompido else "tempo"
         payload["orcamento"]["orcamento_completo"] = not bruto.interrompido

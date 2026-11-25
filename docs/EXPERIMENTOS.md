@@ -407,7 +407,8 @@ No piloto isolado do novo ALNS, a pasta também conserva iniciais e registros co
 preservar essa pasta inteira antes de reutilizar o slot quando ela fundamentar uma decisão.
 O resumo identifica os arquivos e hashes. Na comparação temporal, os 180 s incluem
 preparação e construção creditada; `limite_busca_s` registra o saldo destinado ao ALNS.
-FO dentro do prazo e FO no encerramento são distintas quando há ultrapassagem cooperativa.
+O resumo conserva a FO disponível no prazo e o tempo de encerramento. Uma operação
+iniciada antes do limite pode terminar depois dele.
 Escolher também quantidade de chamadas por rodada e sementes de seleção/final antes
 de iniciar o racing e observar resultados de seleção ou teste. Três rodadas independentes
 são ponto de partida; nem
@@ -1503,6 +1504,13 @@ inicial. A referência das fixações é entrada do problema, não uma construç
 A avaliação final exige declarar que o tempo da construção foi medido na mesma máquina.
 Iniciais antigas sem essa procedência precisam ser preparadas novamente para comparação
 temporal final; não editar seus metadados para aceitação.
+
+No ALNS UFES com orçamento total, o executor e a busca usam o mesmo prazo monotônico,
+calculado a partir do início da execução e do custo creditado dos construtivos. A curva
+inclui cada melhoria factível cuja avaliação e cópia terminaram antes desse prazo.
+O número de iterações conta os registros completos da trajetória. Se o prazo interrompe
+uma tentativa já iniciada, o registro identifica sua etapa e o crédito aos operadores.
+[Leitura do registro do ALNS](MODELO_E_ALGORITMO.md#registro-e-interrupção)
 
 A construção é creditada, não executada novamente a cada semente: os resultados do ALNS
 são condicionados à inicial escolhida. O tempo de encerramento/validação e eventual

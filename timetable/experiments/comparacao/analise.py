@@ -145,7 +145,9 @@ def eventos(registro: dict) -> list[tuple[float, float, int]]:
     return [
         (e["tempo_s"] + deslocamento, e["objetivo"], e["iteracao"])
         for e in registro["alns"]["historico_fo"]
-        if e.get("hard_ok", True) and not e.get("nao_alocadas", 0)
+        if (e.get("disponivel_no_prazo", True)
+            and e.get("hard_ok", True)
+            and not e.get("nao_alocadas", 0))
     ]
 
 

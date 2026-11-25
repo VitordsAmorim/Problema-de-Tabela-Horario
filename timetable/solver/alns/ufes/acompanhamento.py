@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import logging
-import time
 
 from timetable.problems.ufes.evaluation.avaliador import ResultadoAvaliacao
 from timetable.utils.operator_metrics import OperatorMetricsCollector
 
 from .catalogo import DESTROY_VARIANTE, REPAIR_VARIANTE
 from .estado import AvaliacaoPasso, CandidataALNS, ExecucaoALNS, PortfolioALNS
-from .resultado import ALNSOperatorStat, ResultadoALNS
+from .resultado import ALNSOperatorStat, ResultadoALNS, ResultadoALNSTemporal
 
 logger = logging.getLogger("timetable.solver.alns.ufes.algoritmo")
 
@@ -100,7 +99,7 @@ def registrar_checkpoint(
                 "total": parametros.orcamento.iters,
                 "fo_best": estado.best_global.objetivo,
                 "hard_ok": estado.best_global.hard_ok,
-                "tempo_s": time.perf_counter() - controle.orcamento.inicio,
+                "tempo_s": controle.orcamento.relogio() - controle.orcamento.inicio,
             }
         )
 
@@ -148,13 +147,18 @@ def montar_resultado(execucao: ExecucaoALNS) -> ResultadoALNS:
             "iteracao": max(
                 acompanhamento.iteracoes_executadas, acompanhamento.historico_fo[-1]["iteracao"]
             ),
-            "tempo_s": time.perf_counter() - controle.orcamento.inicio,
+            "tempo_s": controle.orcamento.relogio() - controle.orcamento.inicio,
             "objetivo": float(avaliacao.objetivo),
             "hard_ok": bool(avaliacao.hard_ok),
             "nao_alocadas": busca.total_aulas - sol.total_alocadas(),
         }
     )
-    return ResultadoALNS(
+    temporal = controle.orcamento.limite_iteracoes is None
+    if temporal:
+        # O encerramento revalida a grade restaurada; sua FO já tem evento de disponibilidade.
+        acompanhamento.historico_fo[-1]["disponivel_no_prazo"] = False
+    tipo_resultado = ResultadoALNSTemporal if temporal else ResultadoALNS
+    resultado = tipo_resultado(
         avaliacao_inicial=acompanhamento.avaliacao_inicial,
         avaliacao_final=avaliacao,
         avaliacao_best_global=estado.best_global,
@@ -172,3 +176,6 @@ def montar_resultado(execucao: ExecucaoALNS) -> ResultadoALNS:
         cronograma_efetivo=controle.cronograma_efetivo,
         interrompido=acompanhamento.interrompido,
     )
+    if isinstance(resultado, ResultadoALNSTemporal):
+        resultado.tentativa_interrompida = acompanhamento.tentativa_interrompida
+    return resultado

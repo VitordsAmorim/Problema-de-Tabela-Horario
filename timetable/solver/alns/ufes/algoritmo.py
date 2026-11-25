@@ -15,6 +15,7 @@ from typing import Any
 
 from timetable.problems.ufes.solution.solucao import Solucao
 from timetable.solver.alns.mecanismos import (
+    Orcamento,
     aceitar_candidata,
     capturar_incumbente,
     chave_incumbente,
@@ -40,10 +41,35 @@ from .parametros import ParametrosALNS, ParametrosTemperaturaLegada
 from .preparacao import preparar_busca
 from .reparacao import _aplicar_repair
 from .resultado import ALNSOperatorStat as ALNSOperatorStat
+from .resultado import EtapaTentativa
 from .resultado import ResultadoALNS as ResultadoALNS
 from .resultado import TrajetoriaALNS as TrajetoriaALNS
 
 logger = logging.getLogger(__name__)
+
+
+def _interromper_se_expirou(
+    execucao: ExecucaoALNS,
+    candidata: CandidataALNS,
+    iteracao: int,
+    etapa: EtapaTentativa,
+    instante: float | None = None,
+) -> bool:
+    orcamento = execucao.busca.controle.orcamento
+    if orcamento.limite_iteracoes is not None:
+        return False
+    agora = orcamento.relogio() if instante is None else instante
+    if not orcamento.expirou(agora):
+        return False
+    execucao.busca.acompanhamento.tentativa_interrompida = {
+        "iteracao": iteracao,
+        "operador_destroy": candidata.destroy.nome_operador,
+        "operador_repair": candidata.repair.nome_operador,
+        "etapa": etapa,
+        "tempo_s": agora - orcamento.inicio,
+        "credito_registrado": etapa == "copia_incumbente",
+    }
+    return True
 
 
 def _gerar_candidata(execucao: ExecucaoALNS, iteracao: int) -> CandidataALNS:
@@ -131,8 +157,7 @@ def _avaliar_e_aceitar(
     # A corrente e a candidata são comparadas sob o mesmo lambda, antes de adaptá-lo.
     estado.pontuacao = pontuacao_aceitacao(estado.avaliacao, sol, busca.total_aulas, penalidade)
     avaliacao = execucao.contexto.avaliador.avaliar(candidata.solucao)
-    if (controle.orcamento.limite_iteracoes is None
-            and controle.orcamento.motivo_parada(0)):
+    if _interromper_se_expirou(execucao, candidata, iteracao, "avaliacao"):
         return None
     pontuacao = pontuacao_aceitacao(avaliacao, candidata.solucao, busca.total_aulas, penalidade)
 
@@ -190,9 +215,12 @@ def _avaliar_e_aceitar(
             incumbente = capturar_incumbente(candidata.solucao, avaliacao, chave, copy.deepcopy)
             tempo_publicacao = None
             if controle.orcamento.limite_iteracoes is None:
-                tempo_publicacao = time.perf_counter() - controle.orcamento.inicio
-                if tempo_publicacao >= controle.orcamento.teto_tempo_s:
+                instante = controle.orcamento.relogio()
+                if _interromper_se_expirou(
+                    execucao, candidata, iteracao, "copia_incumbente", instante
+                ):
                     return None
+                tempo_publicacao = instante - controle.orcamento.inicio
             estado.best_global, estado.best_chave, estado.best_sol = incumbente
             if estado.best_global.hard_ok and estado.best_chave[1] == 0:
                 acompanhamento.historico_fo.append(
@@ -200,7 +228,7 @@ def _avaliar_e_aceitar(
                         "tipo": "melhoria",
                         "iteracao": iteracao,
                         "tempo_s": (tempo_publicacao if tempo_publicacao is not None
-                                    else time.perf_counter() - controle.orcamento.inicio),
+                                    else controle.orcamento.relogio() - controle.orcamento.inicio),
                         "objetivo": float(estado.best_global.objetivo),
                         "hard_ok": True,
                         "nao_alocadas": 0,
@@ -244,7 +272,7 @@ def _atualizar_temperatura(execucao: ExecucaoALNS, passo: AvaliacaoPasso, iterac
             temperatura_alvo=controle.temperatura_minima,
             iteracao=iteracao,
             iters_total_esperadas=parametros.orcamento.iters,
-            tempo_consumido_s=time.perf_counter() - controle.orcamento.inicio,
+            tempo_consumido_s=controle.orcamento.relogio() - controle.orcamento.inicio,
             tempo_max_s=parametros.orcamento.tempo_max_s,
             taxa_resfriamento_fallback=controle.taxa_resfriamento,
         )
@@ -262,6 +290,7 @@ def alns_search(
     progresso: Callable[[dict[str, Any]], None] | None = None,
     operator_metrics: OperatorMetricsCollector | None = None,
     criterio_parada: str = 'iteracoes',
+    orcamento_temporal: Orcamento | None = None,
 ) -> ResultadoALNS:
     """Melhora a solução fornecida e restaura a melhor incumbente ao terminar.
 
@@ -271,12 +300,13 @@ def alns_search(
     históricos explícitos preservam seus mecanismos pela conversão de parâmetros.
     A solução inicial não é construída aqui. Ctrl+C dentro da busca devolve a
     incumbente revalidada, com o número de checkpoints realmente concluídos.
+    O orçamento temporal do executor fornece o prazo absoluto e a origem dos
+    tempos do histórico. Chamadas diretas iniciam seu próprio orçamento de busca.
     """
     parametros = parametros or ParametrosALNS()
     rng = rng or random.Random()
-    inicio_temporal = time.perf_counter() if criterio_parada == 'tempo' else None
     busca = preparar_busca(
-        sol, contexto, parametros, rng, operator_metrics, criterio_parada, inicio_temporal)
+        sol, contexto, parametros, rng, operator_metrics, criterio_parada, orcamento_temporal)
     execucao = ExecucaoALNS(sol, contexto, parametros, rng, busca, progresso, operator_metrics)
     try:
         for iteracao in busca.controle.orcamento.iteracoes():
@@ -286,8 +316,7 @@ def alns_search(
                     logger.info(f"[ALNS] parada: {parada}.")
                 break
             candidata = _gerar_candidata(execucao, iteracao)
-            if (criterio_parada == 'tempo'
-                    and busca.controle.orcamento.motivo_parada(0)):
+            if _interromper_se_expirou(execucao, candidata, iteracao, "geracao"):
                 break
             passo = _avaliar_e_aceitar(execucao, candidata, iteracao)
             if passo is None:

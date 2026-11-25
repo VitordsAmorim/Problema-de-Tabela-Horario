@@ -110,11 +110,13 @@ Três grades têm papéis diferentes. A **corrente** é o ponto de partida da te
 A **candidata** é uma cópia da corrente depois da remoção e do reparo. A **incumbente** guarda
 a melhor grade completa e factível conhecida quando a inicial é factível. A corrente pode
 piorar e até ter aulas ausentes enquanto a incumbente continua disponível.
+Nos experimentos do artigo, partir de uma inicial completa e validada garante que já
+existe uma grade que pode ser entregue mesmo se a busca terminar sem nenhuma melhoria.
 
 1. Carregar a inicial salva, conferir sua identidade, reavaliá-la e guardar uma cópia. A semente da busca controla seus sorteios. A construção tem semente e registro próprios.
 2. Sortear o destrutivo e o reparo. Na cópia da corrente, retirar as aulas escolhidas e tentar reinserir tanto as retiradas agora quanto as que já estavam ausentes.
 3. Avaliar a candidata inteira. A FO soma as seis penalidades ponderadas da grade. Para comparar estados parciais, a busca usa **F = FO + π × u**, em que *u* conta as aulas ausentes. Cada um dos dois operadores recebe a mesma pontuação F, inclusive se a candidata acabar rejeitada.
-4. Decidir se a candidata passa a ser a corrente. Uma violação rígida além de aulas ausentes impede o aceite e leva a uma pontuação de pelo menos 10¹². Uma melhora da incumbente ou da pontuação corrente é aceita diretamente. Os demais casos passam pelo sorteio de recozimento simulado.
+4. Decidir se a candidata passa a ser a corrente. Uma violação rígida além de aulas ausentes impede o aceite e leva a uma pontuação de pelo menos 10¹². A melhora da incumbente é aceita diretamente, assim como uma redução de F superior a 10⁻⁹ em relação à corrente. Os demais casos passam pelo sorteio de recozimento simulado.
 5. Guardar uma nova incumbente quando melhora a chave ordenada por factibilidade, número de faltantes e FO. Partindo de uma inicial factível, isso exige uma grade completa de FO estritamente menor. Resfriar, registrar a iteração e continuar enquanto houver orçamento. Ao final, restaurar a incumbente e submetê-la à validação completa.
 
 As seis parcelas da FO na UFES são estabilidade de sala (peso 5), estabilidade do índice de
@@ -256,6 +258,10 @@ de aceite é **exp(−Δ/T)**. Para Δ = 10, ela é 36,79% a T = 10 e 0,00454% a
 Essas temperaturas ilustram a regra. Um empate entre candidatas elegíveis que não melhora a
 incumbente é aceito com probabilidade 1 e consome um sorteio. O aceite de uma piora dá
 à próxima iteração outro ponto de partida, mantendo guardada a melhor grade factível.
+Por exemplo, se uma candidata elegível reduz F em apenas 0,0000000005 e a incumbente
+continua melhor, a candidata ainda é aceita com probabilidade 1. A tolerância de 10⁻⁹
+faz essa diferença passar pelo sorteio, o que importa para reproduzir a trajetória com
+a mesma semente.
 
 No perfil absoluto, **γ = (Tmin/T₀)^(1/H)** e, ao concluir uma iteração,
 **T ← max(Tmin, γ × T)**. O artigo chama essa taxa de β. As entradas térmicas são
@@ -298,8 +304,26 @@ indicam qual perfil reproduzir. Os parâmetros térmicos legados, como `razao_de
 A execução registra a melhor FO factível, seus componentes e quando houve melhora.
 `prob_selecao` e `ultima_atualizacao` permitem conferir o último recálculo de cada operador.
 `pontuacao_media_execucao` cobre a execução inteira. `n_usos_pendentes` conta os usos da
-janela ainda aberta. Por exemplo, se o perfil do artigo termina após 300 iterações completas,
+janela ainda aberta. Por exemplo, se o perfil do artigo para entre as iterações 300 e 301,
 a probabilidade final vem das iterações 129 a 256. As últimas 44 escolhas ficam pendentes.
+
+**O que conta como iteração.** `orcamento.iteracoes_executadas` conta as iterações que
+chegaram ao registro normal da trajetória. Quando o prazo interrompe uma tentativa já
+iniciada, `alns.tentativa_interrompida` identifica a iteração, o destrutivo, o reparo,
+a etapa em que a busca detectou a expiração, o tempo observado e se os dois seletores
+receberam crédito. Isso explica, por exemplo, como um par de operadores pode receber
+crédito por uma candidata avaliada cuja cópia como nova incumbente terminou tarde.
+Se a busca encontra o prazo esgotado entre iterações, a última iteração concluída já
+está na trajetória. Ao ler um registro antigo sem esse campo, a ocorrência de uma
+tentativa interrompida permanece desconhecida.
+
+**Quando uma melhoria entra na curva de FO.** O executor e a busca compartilham um prazo
+monotônico. No regime de orçamento total, o prazo corresponde ao início da execução mais
+o limite contratado, descontado o custo creditado da construção. Assim, o tempo de
+preparação já corre contra o orçamento. A melhoria passa a valer quando a grade completa
+e factível já foi avaliada e sua cópia terminou **antes** do prazo. Num orçamento total de
+180 s, uma cópia concluída aos 179,99 s conta mesmo que a gravação ocorra depois. Aos
+180,00 s ou 180,01 s prevalece a incumbente anterior. [Executor UFES](../timetable/experiments/runner.py) · [Publicação no ALNS](../timetable/solver/alns/ufes/algoritmo.py)
 
 `cronograma_efetivo` informa temperaturas, taxa e horizonte. No perfil temporal da CLI e
 nos lotes temporais, a parada automática é por tempo, inclusive quando a FO passa muitas
@@ -316,10 +340,10 @@ quando `hard_ok` é verdadeiro e 10¹² diante de violação rígida. O π da ta
 
 ### O código segue o Algoritmo 1 do artigo
 
-**Sim quanto à lógica de busca da UFES, com ressalvas no prazo e nas condições de entrada.**
 O Algoritmo 1, “Estrutura do ALNS UFES com orçamento temporal”, e a equação de seleção
-reativa descrevem o portfólio completo com inicial factível. O quadro acompanha o texto
-efetivo do manuscrito e os símbolos da implementação na revisão `b045f9a28645`.
+reativa descrevem o portfólio completo com inicial factível. **A lógica de busca confere.**
+O quadro registra a comparação com a implementação da revisão `b045f9a28645`. Para o
+prazo e a contagem das execuções atuais, ver [Registro e interrupção](#registro-e-interrupção).
 [Artigo, seção Busca e seleção reativa](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex#L336)
 
 | Trecho conferido | Resultado da comparação |
@@ -331,15 +355,13 @@ efetivo do manuscrito e os símbolos da implementação na revisão `b045f9a2864
 | Prazo antes do crédito | No pseudocódigo, a avaliação, F e a chave aparecem antes da segunda checagem de tempo. No código, a checagem vem logo após a avaliação integral. Depois vêm F e o crédito, e só então a chave. No limite do prazo, pode mudar se a última tentativa conta no seletor. |
 | Publicação e saída | Ambos exigem copiar a melhoria dentro do prazo interno e reavaliam a grade devolvida. Se a cópia termina tarde, o código preserva a incumbente anterior e sai antes do resfriamento e do registro da iteração. O pseudocódigo ainda mostra o resfriamento após condicionar a publicação. |
 
-**Precisão do orçamento de ponta a ponta.** O executor desconta do total a preparação e a
-construção creditada. Entre essa medição e o início do relógio interno da busca há instruções
-de preparação da chamada. Os instantes de melhoria somam o tempo interno ao desconto inicial.
-Esse intervalo entre relógios entra no tempo global, mas fica fora da datação das melhorias.
-Assim, uma melhoria no limite exato pode caber no tempo registrado e ultrapassar o limite
-global por esse intervalo. O artigo relata que, nas 100 observações da coleta de 180 s, a FO
-de encerramento coincidiu com a FO no prazo registrado. Essa observação não mede o intervalo
-entre os relógios nem estabelece alteração das FOs da coleta.
-[Preparação do saldo](../timetable/experiments/runner.py#L133) · [Início do relógio do ALNS](../timetable/solver/alns/ufes/algoritmo.py#L277) · [Tempo dos eventos](../timetable/experiments/comparacao/analise.py#L140)
+**Como interpretar as 100 observações do artigo.** A tabela temporal usa a coleta da
+revisão `43ce866a075d`. O artigo relata coincidência entre a FO de encerramento e a FO
+disponível no prazo registrado nas 100 execuções. A auditoria da revisão `b045f9a28645`
+identificou um intervalo entre a medição da preparação e o início do relógio interno da
+busca. Os dados publicados permitem citar as FOs e os tempos registrados à época. Para
+medir o efeito de um prazo compartilhado, seria necessária uma execução que o utilizasse.
+[Recorte temporal do artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_10_sementes_180s.json)
 
 **Onde conferir no código.** Para entrada e fixações, ver `preparar_busca` e
 `vincular_professores_fixos`. Para o crédito, a checagem de prazo e a publicação, seguir
