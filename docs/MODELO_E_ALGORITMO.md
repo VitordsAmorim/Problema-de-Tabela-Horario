@@ -98,119 +98,256 @@ contornar falhas.
 
 ## ALNS
 
-`alns_search` recebe contexto, inicial, RNG, parâmetros tipados e callbacks.
-`solver/base.py` adapta os dicionários externos. Não reconstruir inicial ao carregar.
+O ALNS UFES tenta melhorar uma tabela-horário retirando e recolocando parte das aulas.
+O portfólio completo tem **16 destrutivos e 11 reparos**. Cada iteração combina um de cada
+grupo. São 176 pares possíveis, com uma distribuição de probabilidades para os 16 e outra
+para os 11. O problema ITC-2007 possui modelo e portfólio próprios, com 12 destrutivos e
+5 reparos. O Algoritmo 1 do artigo descreve especificamente o fluxo temporal da UFES.
 
 ### Dinâmica da busca
 
-Produção usa seleção reativa. A busca parte da construção salva, escolhe um destrutivo
-e um reparo a cada iteração e preserva separadamente a melhor solução completa factível.
-Pode explorar candidatas parciais com pontuação $F(s)=FO(s)+\lambda\,u(s)$, em que $u$
-é o número de aulas ausentes. Essa penalidade não integra a FO reportada.
+Três grades têm papéis diferentes. A **corrente** é o ponto de partida da tentativa seguinte.
+A **candidata** é uma cópia da corrente depois da remoção e do reparo. A **incumbente** guarda
+a melhor grade completa e factível conhecida quando a inicial é factível. A corrente pode
+piorar e até ter aulas ausentes enquanto a incumbente continua disponível.
 
-O pedido de destruição é $k=\min\{|s|,\max(m,\operatorname{round}(f|s|))\}$. A remoção
-efetiva depende do operador e das fixações. Após o reparo, uma piora $\Delta$ de pontuação
-é aceita com probabilidade $e^{-\Delta/T}$. As entradas térmicas da configuração UFES
-são `temperatura_inicial` ($T_0$) e `temperatura_minima` ($T_{min}$), absolutas e
-finitas, com $0<T_{min}<T_0$. Os valores-base 50 e 0,05 são referências exploratórias,
-não resultados de sintonia. O resfriamento é geométrico por iteração:
+1. Carregar a inicial salva, conferir sua identidade, reavaliá-la e guardar uma cópia. A semente da busca controla seus sorteios. A construção tem semente e registro próprios.
+2. Sortear o destrutivo e o reparo. Na cópia da corrente, retirar as aulas escolhidas e tentar reinserir tanto as retiradas agora quanto as que já estavam ausentes.
+3. Avaliar a candidata inteira. A FO soma as seis penalidades ponderadas da grade. Para comparar estados parciais, a busca usa **F = FO + π × u**, em que *u* conta as aulas ausentes. Cada um dos dois operadores recebe a mesma pontuação F, inclusive se a candidata acabar rejeitada.
+4. Decidir se a candidata passa a ser a corrente. Uma violação rígida além de aulas ausentes impede o aceite e leva a uma pontuação de pelo menos 10¹². Uma melhora da incumbente ou da pontuação corrente é aceita diretamente. Os demais casos passam pelo sorteio de recozimento simulado.
+5. Guardar uma nova incumbente quando melhora a chave ordenada por factibilidade, número de faltantes e FO. Partindo de uma inicial factível, isso exige uma grade completa de FO estritamente menor. Resfriar, registrar a iteração e continuar enquanto houver orçamento. Ao final, restaurar a incumbente e submetê-la à validação completa.
 
-$$\gamma=\left(\frac{T_{min}}{T_0}\right)^{1/H},\qquad
-T\leftarrow\max(T_{min},\gamma T).$$
+As seis parcelas da FO na UFES são estabilidade de sala (peso 5), estabilidade do índice de
+horário (5), períodos vagos do professor (50), aulas isoladas no currículo (100), optativas
+fora do turno aplicável (100) e sobrecarga do professor (1.000). Os custos de inserção podem
+ser calculados por diferenças incrementais. A candidata reparada e a grade devolvida passam
+pelo avaliador completo. [Pesos](../config/ufes/pesos_soft.toml) · [Laço da busca](../timetable/solver/alns/ufes/algoritmo.py)
 
-O horizonte inteiro positivo $H$ é `iters`, fixado pelo protocolo após o piloto e
-fora do espaço de sintonia. No regime por tempo, a busca pode ultrapassar esse
-horizonte e continuar no piso. A curva não depende da FO inicial nem do relógio.
-O [espaço de busca](espaco_de_busca.md) reúne os 11 parâmetros sintonizados juntos;
-os reais usam exploração linear.
+### Uma iteração em seis períodos
 
-`temperatura_inicial_modo`, `fracao_piora_inicial`, `razao_declinio`,
-`taxa_resfriamento` e `resfriamento_modo` são aceitos somente pela representação
-térmica legada, para executar configurações explícitas e controles preservados.
-Não integram a configuração ativa de temperaturas absolutas; o novo cenário recusa
-essas entradas. O ITC mantém sua parametrização independente.
+Quatro aulas A, B, C e D usam o mesmo professor, currículo e sala. Na grade inicial abaixo,
+os períodos 2 e 3 são janelas do professor e A é a única aula isolada do currículo. Logo,
+FO = 2 × 50 + 1 × 100 = 200. O exemplo ilustrativo do artigo usa π = 1.000.
 
-Portfólio ativo, 16 destrutivos:
+| Estado | 1 | 2 | 3 | 4 | 5 | 6 | FO | Ausentes | F |
+|---|---|---|---|---|---|---|---:|---:|---:|
+| Corrente | A | · | · | B | C | D | 200 | 0 | 200 |
+| Após a remoção | A | · | · | · | · | · | 100 | 3 | 3.100 |
+| Candidata após o reparo | A | B | C | D | · | · | 0 | 0 | 0 |
 
-| Destrutivos | Orientação |
+Ao retirar B, C e D, desaparecem as duas janelas. O custo da grade cai para 100, mas faltam
+três aulas. Esse estado intermediário ainda está nas mãos do reparo. Ao recolocá-las em
+2, 3 e 4, desaparece também o isolamento de A. **O crédito do par é 0**, a pontuação da
+candidata reparada. Se a incumbente era a grade inicial e a cópia termina no prazo, a
+grade de FO 0 passa a ser corrente e incumbente. [Grade e custos conferidos pelo avaliador](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/figuras/metodo/exemplo_validado.json)
+
+### O que os 16 destrutivos retiram
+
+Se há *n* aulas alocadas, a meta é **k = min(n, max(m, round(f × n)))**, com piso *m* = 3
+e fração *f*. No perfil do artigo, uma grade com 100 aulas pede 20 remoções. O destrutivo
+por pior custo examina até 13 nessa configuração. Já um bloco de 22 aulas elegíveis de um
+professor pode sair inteiro. Uma fixa com sala explícita fica protegida. Uma fixa sem sala
+explícita pode sair temporariamente se o professor da inicial estiver vinculado. Ao voltar,
+preserva horário e professor e só pode trocar para uma sala admissível.
+
+| Operador | Como escolhe as aulas |
 |---|---|
-| `random_destroy`, `random_period_destroy`, `room_day_destroy` | Aleatoriedade, período ou recurso/dia |
-| `worst_destroy`, `worst_curso_destroy`, `random_penalty_destroy` | Custos e disciplinas penalizadas |
-| `related_destroy` | Proximidade entre aulas |
-| `isolation_capacity_destroy`, `spread_stability_destroy` | Isolamento/capacidade e dispersão/estabilidade |
-| `curriculum_destroy`, `teacher_destroy` | Currículo ou professor |
-| `unassigned_focused_destroy` | Bloqueios associados a aulas ausentes |
-| `worst_turno_destroy`, `janelas_professor_destroy` | Turnos e períodos vagos |
-| `sobrecarga_professor_destroy`, `optativas_turno_destroy` | Componentes docentes e optativas |
+| `random_destroy` | Sorteia aulas elegíveis sem reposição. Toda aula elegível tem a mesma chance inicial. |
+| `random_period_destroy` | Sorteia pares dia–período e esvazia cada período escolhido de suas aulas elegíveis. |
+| `room_day_destroy` | Sorteia pares sala–dia e retira em bloco as aulas elegíveis daquela sala no dia. |
+| `worst_destroy` | Amostra até *w* aulas. Retira cada uma em simulação, mede a variação da FO e a restaura. Seleciona até *k* aulas com as menores variações. |
+| `worst_curso_destroy` | Soma por disciplina os custos atribuídos às suas aulas. Favorece as disciplinas mais caras e retira em bloco suas aulas elegíveis. |
+| `random_penalty_destroy` | Sorteia primeiro aulas de disciplinas com custo atribuído positivo. Se faltarem aulas para a meta, completa o sorteio entre as demais. |
+| `related_destroy` | Parte de uma aula aleatória. A cada escolha, toma uma das já selecionadas como referência e favorece turmas de tamanho próximo, com currículos ou professores elegíveis em comum. |
+| `isolation_capacity_destroy` | Favorece aulas isoladas em mais currículos, sem aula vizinha no período anterior ou seguinte do dia. Sem isoladas, sorteia entre as elegíveis. Na UFES, capacidade de sala é rígida. |
+| `spread_stability_destroy` | Favorece disciplinas com maior soma ponderada das instabilidades de horário e de sala. Retira suas aulas elegíveis em bloco. |
+| `curriculum_destroy` | Dá prioridade a currículos com mais aulas isoladas e retira em bloco suas aulas elegíveis. |
+| `teacher_destroy` | Sorteia professores e retira, por professor, todas as aulas elegíveis. |
+| `unassigned_focused_destroy` | Conta quantas vezes uma aula ocupa recurso, disciplina, professor ou currículo nas opções de aulas faltantes. Retira os bloqueadores mais frequentes. Sem faltantes ou bloqueadores, sorteia aulas. |
+| `worst_turno_destroy` | Agrega por turno os custos atribuídos às aulas removíveis, favorece os turnos mais caros e sorteia até *k* aulas em um turno escolhido. |
+| `janelas_professor_destroy` | Prioriza professores com janelas. Nos dias com lacuna, tenta retirar a primeira e a última aula. Sem professor penalizado, sorteia entre as elegíveis. |
+| `sobrecarga_professor_destroy` | Favorece professores com sobrecarga e embaralha suas aulas elegíveis. A aula retirada pode estar fora dos horários que geraram a penalidade. |
+| `optativas_turno_destroy` | Sorteia optativas que o avaliador marcou fora do turno. Completa a meta com aulas aleatórias se necessário. |
 
-`worst_destroy` usa `worst_sample_size=12` como valor-base. A amostra é sintonizada
-entre 12 e 48, com confirmação prévia no piloto, e limita as remoções a `min(k, amostra)`.
-O catálogo exato está em `solver/alns/ufes/destrutivos.py`; operadores definidos fora
-da lista ativa não entram no experimento.
+Nas remoções com lista ordenada e escolha por posição, κ controla o viés. Para *N* itens
+e um sorteio uniforme *U* entre 0 e 1 (sem incluir 1), eleva-se *U* a κ, multiplica-se
+por *N* e toma-se a parte inteira. O primeiro item tem índice zero.
+Um κ maior favorece o começo da lista. Esse sorteio ocorre *dentro* do destrutivo, depois
+da escolha do operador. A lista ativa é `DESTROY_OPS_DISPONIVEIS`. As seis funções de
+remoção por componente com prefixo `worst_` fora dessa lista não participam do sorteio.
+[Implementação das remoções](../timetable/solver/alns/ufes/destrutivos.py)
 
-E 11 reparos:
+### O que os 11 reparos recolocam
 
-| Reparos | Regra principal |
+Os reparos tentam alocar a união das aulas recém-retiradas com as já ausentes, sem duplicatas.
+Uma posição inclui dia, período, recurso e professor. Cada alternativa passa pelas verificações
+rígidas. Se uma aula continua sem posição viável, pode permanecer ausente na candidata.
+Nos reparos de ordem fixa, começa-se pelo menor domínio de período e recurso, depois por mais
+currículos, mais alunos e, em caso de empate, pelo identificador.
+
+| Operador | Como escolhe a aula e a posição |
 |---|---|
-| `greedy_repair` | Ordem por domínio, currículos e alunos; primeiro candidato admissível |
-| `best_insertion_repair` | Na mesma ordem de aulas, melhor custo de inserção por aula |
-| `greedy_noise_repair` | Versão gulosa com ruído no custo de inserção |
-| `regret_repair`, `regret_noise_repair` | Priorizar o arrependimento de adiar a melhor opção |
-| `2stage_best_repair`, `2stage_best_noise_repair` | Reinserção e refinamento das salas |
-| `sobrecarga_professor_repair`, `compactacao_curriculo_repair` | Custo priorizado para o componente indicado |
-| `janelas_professor_repair`, `optativas_turno_repair` | Custo priorizado para o componente indicado |
+| `greedy_repair` | Segue a ordem fixa das aulas e usa a primeira posição viável na ordem do domínio e dos professores. |
+| `best_insertion_repair` | Segue a mesma ordem e testa as posições viáveis da aula da vez. Escolhe a de menor FO resultante. |
+| `greedy_noise_repair` | Na mesma ordem, minimiza a variação da FO acrescida de ruído uniforme sorteado para cada alternativa. |
+| `regret_repair` | Compara as aulas ainda pendentes. Insere primeiro a que mais perderia se deixasse escapar sua melhor posição. Recalcula as alternativas após cada inserção. |
+| `regret_noise_repair` | Calcula o mesmo arrependimento com custos perturbados por ruído. O ruído pode mudar tanto a aula prioritária quanto a posição escolhida. |
+| `2stage_best_repair` | Sorteia a prioridade entre menos períodos com recurso livre, mais vínculos de currículo e professores elegíveis, ou ordem aleatória. Insere pela melhor posição e depois tenta melhorar as salas de todas as aulas alocadas. |
+| `2stage_best_noise_repair` | Acrescenta ruído inteiro à prioridade e ruído ao custo da inserção na primeira etapa. O refinamento posterior de sala exige melhora da FO real, no mesmo horário e com o mesmo professor. |
+| `sobrecarga_professor_repair` | Minimiza primeiro a sobrecarga docente gerada por manhã e noite no mesmo dia ou por noite seguida de manhã no dia seguinte. |
+| `compactacao_curriculo_repair` | Minimiza primeiro o custo de aulas isoladas no dia dos currículos. |
+| `janelas_professor_repair` | Minimiza primeiro os períodos vagos entre a primeira e a última aula do professor no dia. |
+| `optativas_turno_repair` | Minimiza primeiro o custo dos vínculos optativos fora do turno aplicável. |
 
-O refinamento em duas etapas pode percorrer todas as aulas alocadas para melhorar salas.
-Regret-k soma excessos de custo das alternativas sobre a melhor; alternativas faltantes
-recebem `p_max_noise`, estimativa operacional e não limite superior provado da FO.
-Reaquecimento, penalidade adaptativa e destruição decrescente estão desligados.
-Swap e relocate isolados não fazem parte do laço.
+Os quatro últimos reparos seguem a ordem fixa de aulas e usam a FO total para desempatar
+posições. O refinamento de salas dos dois reparos em duas etapas pode atingir até uma aula
+que ficou na grade durante a destruição. As trocas de sala pertencem ao reparo. O laço
+principal termina a geração da candidata sem iniciar uma busca local independente.
 
-No executor temporal (`timetable/experiments/comparacao/adaptadores.py`, `custo_irace`),
-o irace recebe a melhor FO factível registrada dentro do orçamento total; sem incumbente
-factível no prazo, recebe $10^{12}$. Uma melhoria obtida após o prazo não entra nesse custo.
-O target histórico (`tuning/irace/target_runner.py`, `_custo`) mantém
-$FO_{best}+10^6\cdot u$ quando `avaliacao.hard_ok` é verdadeiro, ou $10^{12}$ caso contrário.
-Esses custos externos são distintos da penalidade interna $\lambda$ sintonizada pelo irace.
+**Exemplo de arrependimento.** Para três alternativas de custo 5, 8 e 20 e ordem de
+arrependimento 3, o valor é (8 − 5) + (20 − 5) = 18. Uma segunda aula com custos 6, 7 e 8
+teria arrependimento 3. A primeira entra antes. Se há pelo menos uma posição viável e falta
+uma alternativa entre as três, o algoritmo soma 550 por alternativa faltante com os pesos
+vigentes. O ruído de inserção varia entre −η × 550 e +η × 550. Essa escala é usada na
+escolha de posições. A avaliação final da candidata usa os custos reais.
+[Catálogo](../timetable/solver/alns/ufes/catalogo.py) · [Reinserção](../timetable/solver/alns/ufes/reparacao.py) · [Reparos por componente](../timetable/solver/alns/ufes/reparos/soft.py)
 
 ## Seleção reativa
 
-Cada família (destrutivos, reparos) mantém sua distribuição. O aquecimento sorteia sem
-reposição até todos os operadores terem sido escolhidos uma vez; não se repete a cada
-segmento. A cada $B$ iterações:
+**Como começa o sorteio.** Cada grupo mantém sua lista de operadores ainda por experimentar.
+Sorteia-se sem reposição entre os pendentes do respectivo grupo. Com o portfólio completo,
+os 11 reparos aparecem nas primeiras 11 escolhas e os 16 destrutivos nas primeiras 16.
+Na 12ª iteração o reparo já pode repetir. Terminado o aquecimento de cada grupo, a seleção
+sorteia pela distribuição acumulada. Até o primeiro recálculo do artigo, as probabilidades
+armazenadas são 1/16 = 6,25% por destrutivo e 1/11 ≈ 9,09% por reparo.
 
-$$M_i=\text{média de }F\text{ das candidatas do segmento em que }i\text{ foi usado},\qquad
-q_i=\left(\frac{1}{\max(M_i,\varepsilon)}\right)^{\delta},\qquad P_i=\frac{q_i}{\sum_j q_j}.$$
+**Como o grupo aprende.** Ao término de cada segmento de *B* iterações, para cada operador
+*i* do grupo:
 
-Operador sem observação recebe a média das médias dos observados; sem nenhuma observação,
-a distribuição é mantida. Destruição e reparo recebem a mesma pontuação da candidata: o
-crédito é compartilhado e não estima efeito separado de cada um.
+1. Calcular a média *Mᵢ* das pontuações **F das candidatas reparadas** nas iterações em que o operador participou, aceitas e rejeitadas. Quanto menor essa média, melhor.
+2. Se o operador ficou sem uso no segmento, atribuir a ele a média simples das médias dos operadores usados. Se ninguém foi observado, manter as probabilidades anteriores.
+3. Calcular o peso **qᵢ = (1 / max(Mᵢ, ε))^δ**, com ε = 10⁻⁹. Esse piso permite usar até uma média zero. Dividir o peso de cada operador pela soma dos pesos do próprio grupo para obter **Pᵢ = qᵢ / Σq**. Assim as probabilidades somam 1 em cada grupo.
+4. Zerar somas e contagens do segmento. O aquecimento ocorre uma única vez. A distribuição recém-calculada vale para as próximas escolhas. Uma janela incompleta ao encerrar fica registrada sem provocar outro recálculo.
 
-`pontuacao_media_execucao` resume a execução; `ultima_atualizacao` registra janela,
-contagens, média observada, média utilizada, imputação e $q$ que produziram `prob_selecao`.
-Não reconstruir a probabilidade final pela média acumulada. O segmento parcial final não
-força recálculo.
+**Conta de uma janela.** Imagine três operadores de um mesmo grupo, depois do aquecimento,
+com *B* = 4 e δ = 2. A produziu 10 três vezes, B produziu 30 uma vez e C ficou sem uso.
+A média atribuída a C é (10 + 30)/2 = 20. Calcular a média das quatro candidatas daria 15
+e super-representaria A. A tabela mostra o sorteio seguinte.
+
+| Operador | Usos | Média utilizada | Peso q | Probabilidade |
+|---|---:|---:|---:|---:|
+| A | 3 | 10 | 1/100 | 36/49 ≈ 73,47% |
+| B | 1 | 30 | 1/900 | 4/49 ≈ 8,16% |
+| C | 0 | 20 (imputada) | 1/400 | 9/49 ≈ 18,37% |
+
+Triplicar o custo médio de A para chegar ao de B torna A nove vezes mais provável que B
+quando δ = 2. Aumentar δ acentua a preferência por custos menores. Diminuir *B* faz o
+seletor reagir mais cedo, a partir de menos observações. A unidade observada é o par
+aplicado àquela corrente. Um reparo pode ter tido sorte com o destrutivo parceiro ou atuar
+quando a busca já alcançou grades melhores. Sua probabilidade indica o que o método
+sorteará com mais frequência. Para medir o efeito da adaptação, o controle uniforme mantém
+o aquecimento e usa chances iguais dentro de cada grupo. [Seleção reativa](../timetable/solver/alns/selecao/selecao_reativa.py) · [Controle uniforme](../timetable/solver/alns/selecao/selecao_uniforme.py) · [Testes das contas](../tests/solver/test_selecao_reativa.py)
+
+### Aceitação e temperatura
+
+A probabilidade *Pᵢ* decide **qual operador usar**. Outra probabilidade decide **se a
+candidata vira corrente**. Para uma piora de Δ = F(candidata) − F(corrente) > 0, a chance
+de aceite é **exp(−Δ/T)**. Para Δ = 10, ela é 36,79% a T = 10 e 0,00454% a T = 1.
+Essas temperaturas ilustram a regra. Um empate entre candidatas elegíveis que não melhora a
+incumbente é aceito com probabilidade 1 e consome um sorteio. O aceite de uma piora dá
+à próxima iteração outro ponto de partida, mantendo guardada a melhor grade factível.
+
+No perfil absoluto, **γ = (Tmin/T₀)^(1/H)** e, ao concluir uma iteração,
+**T ← max(Tmin, γ × T)**. O artigo chama essa taxa de β. As entradas térmicas são
+`temperatura_inicial` e `temperatura_minima`, finitas e com 0 < Tmin < T₀.
+*H* é o horizonte em iterações que leva ao piso de temperatura. No modo temporal,
+havendo tempo, a busca continua no piso. Reaquecimento, penalidade adaptativa por
+faltantes e redução progressiva da meta de destruição estão desligados nos perfis abaixo.
+[Aceitação e resfriamento](../timetable/solver/alns/mecanismos.py)
+
+### Qual configuração está em uso
+
+| Controle | CLI UFES sem sobrescrita | Coleta temporal do artigo |
+|---|---|---|
+| Orçamento | 180 s de busca | 180 s totais, incluindo preparação e construção creditada |
+| Fração de destruição e amostra de pior custo | 0,18 e 12 | 0,201338 e 13 |
+| Viés κ na lista ordenada | 5 | 8,781055 |
+| Ordem do arrependimento | 5 | 3 |
+| Ruído de custo e ruído inteiro de prioridade | 0,04 e 6 | 0,039306 e 5 |
+| Janela B e expoente δ | 100 e 2 | 128 e 2,194334 |
+| Temperatura inicial e mínima | 50 e 0,05 | 143,991013 e 0,479538 |
+| Horizonte térmico H | 740 | 4.943 |
+| Penalidade π por aula ausente | 1.000 | 5.782,647534 |
+
+No artigo, a tabela dos onze parâmetros identifica **r01_elite004**, selecionada na sintonia
+de 24 h. Nessa execução, as candidatas 1 a 128 alimentam a primeira atualização, se a busca
+chegar a ela. A 129ª é a primeira escolha que usa essas novas probabilidades. O resfriamento
+tem γ ≈ 0,99884657. A CLI combina os valores-base com o perfil do experimento.
+[CLI](../timetable/cli.py) · [Perfil da CLI](../config/ufes/experimento.toml) · [Valores-base](../timetable/solver/alns/ufes/config.py) · [Configuração do artigo](../config/ufes/alns_pos_irace.json)
+
+A sequência de cinco dias na VIX selecionou **r02_elite004** em outro treino, a 180 s
+totais, com B = 93, δ = 11,282131 e H = 4.757. A referência **r03_c374** foi selecionada
+a 740 iterações, com parametrização térmica relativa. A consulta visual em Excel reutiliza
+essa configuração com orçamento de 180 s de busca. O identificador e o orçamento do registro
+indicam qual perfil reproduzir. Os parâmetros térmicos legados, como `razao_declinio` e
+`fracao_piora_inicial`, existem para os controles que os declaram explicitamente.
+[Protocolos de execução](EXPERIMENTOS.md) · [Referência a 740 iterações](../config/ufes/alns_selecionado.json) · [Espaço de busca](espaco_de_busca.md)
 
 ## Registro e interrupção
 
-O avaliador incremental é confrontado com a avaliação completa nos testes. O registro final
-conserva componentes, histórico da melhor FO, mudanças e orçamento cumprido. Ctrl+C preserva
-a incumbente como interrompida (código 130), sem salvar o estado do RNG para retomada exata.
-`cronograma_efetivo` identifica a parametrização absoluta e conserva $T_0$, $T_{min}$,
-$\gamma$ e o horizonte em iterações, permitindo reconstruir a curva efetivamente usada.
-A CLI UFES e os novos lotes de 20 sementes encerram automaticamente somente por tempo,
-com padrão de 180 segundos por execução. Não param por ausência de melhoria nem por
-número de iterações. O horizonte térmico e Tmin controlam somente o resfriamento.
-O prazo é cooperativo, conferido entre operações; não é prazo rígido. Controles explícitos
-por iterações e os protocolos congelados de sintonia permanecem independentes desse padrão.
+A execução registra a melhor FO factível, seus componentes e quando houve melhora.
+`prob_selecao` e `ultima_atualizacao` permitem conferir o último recálculo de cada operador.
+`pontuacao_media_execucao` cobre a execução inteira. `n_usos_pendentes` conta os usos da
+janela ainda aberta. Por exemplo, se o perfil do artigo termina após 300 iterações completas,
+a probabilidade final vem das iterações 129 a 256. As últimas 44 escolhas ficam pendentes.
+
+`cronograma_efetivo` informa temperaturas, taxa e horizonte. No perfil temporal da CLI e
+nos lotes temporais, a parada automática é por tempo, inclusive quando a FO passa muitas
+iterações sem melhorar. Uma interrupção por Ctrl+C preserva a incumbente reavaliada e o
+estado de interrupção (código 130). A sequência do gerador aleatório não é salva para
+retomada exata. [Registro das iterações e encerramento](../timetable/solver/alns/ufes/acompanhamento.py)
+
+O executor temporal do irace usa a menor FO factível registrada no prazo ou 10¹² na ausência
+de incumbente factível nesse prazo. O alvo histórico usa a regra externa FO + 10⁶ × faltantes
+quando `hard_ok` é verdadeiro e 10¹² diante de violação rígida. O π da tabela acima pertence
+à comparação interna entre estados da busca. [Executor temporal](../timetable/experiments/comparacao/adaptadores.py) · [Alvo histórico](../tuning/irace/target_runner.py)
 
 ## Texto acadêmico
 
-O [artigo SBPO](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex)
-apresenta o ITC-2007 UD2 em **Modelagem do Problema**, seguido das adaptações UFES.
-FO, pontuação transitória $F$ e admissibilidade são conceitos separados. O Algoritmo 1
-resume o ALNS comum, rejeita outras violações rígidas e protege a incumbente por $\chi$;
-não especifica callbacks, tolerâncias nem a sequência completa do RNG.
+### O código segue o Algoritmo 1 do artigo
+
+**Sim quanto à lógica de busca da UFES, com ressalvas no prazo e nas condições de entrada.**
+O Algoritmo 1, “Estrutura do ALNS UFES com orçamento temporal”, e a equação de seleção
+reativa descrevem o portfólio completo com inicial factível. O quadro acompanha o texto
+efetivo do manuscrito e os símbolos da implementação na revisão `b045f9a28645`.
+[Artigo, seção Busca e seleção reativa](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex#L336)
+
+| Trecho conferido | Resultado da comparação |
+|---|---|
+| Inicial e cópia protegida | O fluxo experimental reavalia a inicial, vincula os professores fixos e guarda uma cópia. O núcleo também admite uma inicial parcial cujas únicas violações sejam aulas ausentes. A garantia de devolver uma grade factível vale ao partir da inicial factível exigida pelo artigo. |
+| Escolha de operadores e geração | Coincidem os 16 destrutivos, 11 reparos, os dois sorteios, a cópia da corrente e o reparo das aulas já ausentes. Uma fixa sem sala explícita pode sair temporariamente com referência docente vinculada. Sua reinserção continua sujeita ao horário e professor fixados. |
+| Crédito e atualização | Coincidem a pontuação penalizada das candidatas, o crédito a ambos antes do aceite na UFES, o recálculo nos múltiplos de B, o tratamento de operadores sem uso e a normalização por grupo. O artigo indica separadamente que o ITC registra o crédito depois da decisão de aceite. |
+| Aceitação e proteção da melhor grade | Coincidem a rejeição de outras violações rígidas, o recozimento e a ordem da chave da incumbente. Para melhora da corrente, o código exige redução de F superior a 10⁻⁹. Uma redução positiva menor ou igual a essa tolerância, sem melhora da chave, é aceita pelo ramo probabilístico e consome um sorteio. |
+| Prazo antes do crédito | No pseudocódigo, a avaliação, F e a chave aparecem antes da segunda checagem de tempo. No código, a checagem vem logo após a avaliação integral. Depois vêm F e o crédito, e só então a chave. No limite do prazo, pode mudar se a última tentativa conta no seletor. |
+| Publicação e saída | Ambos exigem copiar a melhoria dentro do prazo interno e reavaliam a grade devolvida. Se a cópia termina tarde, o código preserva a incumbente anterior e sai antes do resfriamento e do registro da iteração. O pseudocódigo ainda mostra o resfriamento após condicionar a publicação. |
+
+**Precisão do orçamento de ponta a ponta.** O executor desconta do total a preparação e a
+construção creditada. Entre essa medição e o início do relógio interno da busca há instruções
+de preparação da chamada. Os instantes de melhoria somam o tempo interno ao desconto inicial.
+Esse intervalo entre relógios entra no tempo global, mas fica fora da datação das melhorias.
+Assim, uma melhoria no limite exato pode caber no tempo registrado e ultrapassar o limite
+global por esse intervalo. O artigo relata que, nas 100 observações da coleta de 180 s, a FO
+de encerramento coincidiu com a FO no prazo registrado. Essa observação não mede o intervalo
+entre os relógios nem estabelece alteração das FOs da coleta.
+[Preparação do saldo](../timetable/experiments/runner.py#L133) · [Início do relógio do ALNS](../timetable/solver/alns/ufes/algoritmo.py#L277) · [Tempo dos eventos](../timetable/experiments/comparacao/analise.py#L140)
+
+**Onde conferir no código.** Para entrada e fixações, ver `preparar_busca` e
+`vincular_professores_fixos`. Para o crédito, a checagem de prazo e a publicação, seguir
+`_avaliar_e_aceitar`. Para as probabilidades, ver `SelecaoReativa.atualizar`.
+`montar_resultado` restaura e revalida a melhor grade. A regressão Toy a 740 iterações
+confere grade, componentes, trajetória e sequência de sorteios em um controle por iterações.
+Os testes da CLI temporal e da seleção cobrem o prazo e as janelas separadamente.
+[Preparação](../timetable/solver/alns/ufes/preparacao.py#L116) · [Fixações](../timetable/problems/ufes/solution/fixacoes.py) · [Crédito e publicação](../timetable/solver/alns/ufes/algoritmo.py#L132) · [Regressão Toy](../tests/solver/test_protecao_ufes.py) · [Testes temporais](../tests/experiments/test_cli_tempo_ufes.py)
 
 A sintonia UFES a 740 iterações é descritiva no treino; o piloto ITC não é avaliação
 competitiva. Construção fixa mede a busca condicionada à inicial. O

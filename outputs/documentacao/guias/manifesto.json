@@ -84,8 +84,8 @@
     },
     {
       "arquivo": "02_alns_e_modelo_exato.pdf",
-      "paginas": 9,
-      "sha256": "d0e2ce41ae0eab8552307eb99f76460bb7cd985aae43e9727560d8e0c1eca7a8",
+      "paginas": 17,
+      "sha256": "09055efbecf6f61ddd7dcd0d074d1969aa22f17183e63f436e64f0cfdbdc149a",
       "selecao": [
         {
           "fonte": "ALNS_documentacao_atual.pdf",
@@ -106,7 +106,22 @@
           ],
           "sha256": "bd428cfd61a012772d4a52d8f65ffdceebed42f2e72f658157b179e477e39f1d"
         }
-      ]
+      ],
+      "anexo_volume_anterior": {
+        "paginas": 9,
+        "sha256": "d0e2ce41ae0eab8552307eb99f76460bb7cd985aae43e9727560d8e0c1eca7a8"
+      },
+      "abertura": {
+        "paginas": 8,
+        "sha256": "cba5d5d052ccbcabae4fa95dbe73686aa2c54466d4337179ea58c913f58506d5",
+        "fontes": {
+          "docs/MODELO_E_ALGORITMO.md": "62c048f3af5a3e20a2b8f0f155a91c1315b6888378366ce45a7c0bac723c943f",
+          "config/ufes/alns_pos_irace.json": "39f69e64aa9c02ac90bbc5d69ba516e83452b663bb40edaf1c45953203cec8c8",
+          "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/figuras/metodo/exemplo_validado.json": "4a983fcd8e588f218cc0a71c0b7976f032dd06a32096dabb593d3ce767385908"
+        },
+        "revisao_codigo_auditada": "b045f9a28645c1f1f9a57d6abf5ed7388d64841e",
+        "algoritmo_1_tex_sha256_lf": "1aa1b08a01ee102f4cc654136ead4a5fcb154a8a920f1169eb38f860c16fe525"
+      }
     },
     {
       "arquivo": "03_experimentos_irace_e_resultados.pdf",
