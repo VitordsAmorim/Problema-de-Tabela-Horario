@@ -1,4 +1,4 @@
-"""Gera ilustrações próprias; o exemplo sintético é conferido pelo avaliador real.
+"""Valida o exemplo sintético e exporta as figuras para os caminhos históricos do artigo.
 
 Executar na raiz com .venv/Scripts/python.exe scripts/analises/gerar_figuras_metodo_artigo.py.
 Não lê nem modifica campanhas. As inserções são prescritas para fins didáticos,
@@ -9,13 +9,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
+import subprocess
+import sys
 from pathlib import Path
-
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, Rectangle
 
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
@@ -35,7 +32,7 @@ from timetable.problems.ufes.solution.solucao import Solucao
 
 RAIZ = Path(__file__).resolve().parents[2]
 DESTINO = RAIZ / "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/figuras/metodo"
-AZUL, VERDE, CINZA = "#24577b", "#277561", "#edf1f4"
+DIAGRAMAS = RAIZ / "Artigo_Dissertacao/diagramas"
 
 
 def exemplo_validado() -> list[dict]:
@@ -87,92 +84,27 @@ def exemplo_validado() -> list[dict]:
     return estados
 
 
-def salvar(fig: plt.Figure, nome: str) -> None:
-    fig.savefig(DESTINO / nome, bbox_inches="tight", pad_inches=0.06,
-                metadata={"Creator": "gerar_figuras_metodo_artigo.py",
-                          "CreationDate": None, "ModDate": None})
-    plt.close(fig)
-
-
-def movimento(estados: list[dict]) -> None:
-    fig, ax = plt.subplots(figsize=(10, 4.0))
-    ax.set(xlim=(-0.55, 9.7), ylim=(-2.25, 6.85))
-    ax.axis("off")
-    for j, estado in enumerate(estados):
-        x = 0.65 + j * 3.25
-        ax.text(x + 0.65, 6.55, estado["estado"], ha="center", weight="bold", fontsize=12)
-        for horario in range(1, 7):
-            y = 6 - horario
-            letra = next((a for a, h in estado["grade"].items() if h == horario), "")
-            cor = AZUL if letra == "A" else (VERDE if letra else CINZA)
-            ax.add_patch(Rectangle((x, y), 1.3, 0.88, fc=cor, ec="white"))
-            ax.text(x + 0.65, y + 0.44, "A (fixa)" if letra == "A" else letra or "—",
-                    ha="center", va="center", color="white" if letra else "#52606a", fontsize=11)
-            if j == 0:
-                ax.text(x - 0.18, y + 0.44, f"h{horario}", ha="right", va="center", fontsize=10)
-        ax.text(x + 0.65, -0.46, f"FO = {estado['fo']:g}", ha="center", weight="bold")
-        ax.text(x + 0.65, -1.05, f"Aulas ausentes: {estado['ausentes']}", ha="center", fontsize=10)
-        ax.text(x + 0.65, -1.64, "Factível" if estado["hard_ok"] else "Parcial: F = 3.100",
-                ha="center", fontsize=10, color=AZUL if estado["hard_ok"] else "#9d401d")
-        if j < 2:
-            ax.annotate("", xy=(x + 3.12, 3.3), xytext=(x + 1.5, 3.3),
-                        arrowprops={"arrowstyle": "->", "color": AZUL, "lw": 1.6})
-            ax.text(x + 2.3, 4.02, "Remover\nB, C, D" if j == 0 else "Reinserir\nB, C, D",
-                    ha="center", fontsize=10)
-    salvar(fig, "movimento_alns.pdf")
-
-
-def fluxo() -> None:
-    fig, ax = plt.subplots(figsize=(10, 3.5))
-    ax.set(xlim=(-0.2, 10), ylim=(-0.25, 3.6))
-    ax.axis("off")
-
-    def caixa(x: float, y: float, texto: str, largura: float = 2.05) -> None:
-        ax.add_patch(FancyBboxPatch((x, y), largura, 0.75,
-                                   boxstyle="round,pad=0.09", fc=CINZA, ec=AZUL))
-        ax.text(x + largura / 2, y + 0.375, texto, ha="center", va="center", fontsize=10)
-
-    def seta(a: tuple, b: tuple) -> None:
-        ax.annotate("", xy=b, xytext=a, arrowprops={"arrowstyle": "->", "lw": 1.4,
-                                                   "color": AZUL})
-
-    caixa(0, 2.3, "Estado corrente s\nMelhor preservada s*")
-    caixa(2.6, 2.3, "Sortear destrutivo\ne reparo")
-    caixa(5.2, 2.3, "Copiar s → s'\nDestruir e reparar")
-    caixa(7.8, 2.3, "Avaliar candidata\nFO, ausências, rígidas", 2)
-    for x in (2.1, 4.7, 7.3):
-        seta((x, 2.68), (x + 0.39, 2.68))
-    caixa(7.8, 0.25, "Aceitar ou rejeitar\nPreservar melhor s*", 2)
-    caixa(4.8, 0.25, "Creditar F(s') aos dois\nAtualizar a cada B", 2.35)
-    caixa(1.1, 0.25, "Duas distribuições\ndestruição / reparo", 2.5)
-    seta((8.8, 2.18), (8.8, 1.12))
-    seta((8.0, 2.18), (6.1, 1.12))
-    seta((4.69, 0.62), (3.71, 0.62))
-    seta((2.9, 1.12), (3.5, 2.18))
-    ax.text(6.15, 1.58, "inclusive se rejeitada", ha="center", fontsize=9)
-    ax.plot([8.8, 8.8, 0.5, 0.5], [0.13, -0.13, -0.13, 2.12], color=AZUL, lw=1.1)
-    seta((0.5, 2.05), (0.5, 2.18))
-    ax.text(0.48, 1.5, "próxima\niteração", ha="center", fontsize=9)
-    salvar(fig, "fluxo_alns.pdf")
-
-
 def main() -> None:
     DESTINO.mkdir(parents=True, exist_ok=True)
-    plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 11, "pdf.fonttype": 42})
     estados = exemplo_validado()
+    arquivo_pesos = RAIZ / "config/ufes/pesos_soft.toml"
     registro = {
         "natureza": "Exemplo sintético prescrito, não é um resultado experimental",
         "professores": ["P"], "curriculos": ["K"], "recurso": "R",
         "alunos_por_aula": 20, "capacidade": 30, "pi": 1000,
-        "pesos_sha256": hashlib.sha256((RAIZ / "config/ufes/pesos_soft.toml").read_bytes()).hexdigest(),
+        "pesos_sha256": hashlib.sha256(arquivo_pesos.read_bytes()).hexdigest(),
         "estados": estados,
     }
     (DESTINO / "exemplo_validado.json").write_text(
         json.dumps(registro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    movimento(estados)
-    fluxo()
-    print("Exemplo validado: FO 200 -> 100 (parcial, F=3100) -> 0; duas figuras geradas.")
+    subprocess.run(
+        [sys.executable, str(DIAGRAMAS / "gerar.py"), "movimento_alns", "alns_ufes"],
+        check=True,
+    )
+    shutil.copyfile(DIAGRAMAS / "movimento_alns.pdf", DESTINO / "movimento_alns.pdf")
+    shutil.copyfile(DIAGRAMAS / "alns_ufes.pdf", DESTINO / "fluxo_alns.pdf")
+    print("Exemplo validado e duas figuras exportadas para a pasta de método do artigo.")
 
 
 if __name__ == "__main__":

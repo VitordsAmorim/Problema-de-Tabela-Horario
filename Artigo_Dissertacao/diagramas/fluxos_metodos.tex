@@ -1,0 +1,45 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{
+    etapa/.style={bloco, text width=5.70cm, minimum height=1.15cm,
+      align=center, font=\sffamily\small},
+    entrada/.style={etapa, dado, minimum height=1.50cm},
+    rotulo/.style={font=\sffamily\footnotesize, text=tinta,
+      fill=white, inner sep=1.5pt}
+  }
+  \node[dado, align=center, font=\sffamily\small, text width=7.20cm] (instancia) at (0,0)
+    {\textbf{Instância UFES ou ITC-2007}\\Aulas, domínios e regras do respectivo modelo};
+
+  \node[entrada] (alns) at (-3.55,-1.95)
+    {\textbf{ALNS reativo}\\Carregar a grade inicial construída\\e salva antes da busca.};
+  \node[entrada] (brkga) at (3.55,-1.95)
+    {\textbf{BRKGA}\\Gerar chaves aleatórias. Decodificar\\e classificar a população inicial.};
+  \draw[fio] (instancia.south) -- (0,-0.85);
+  \draw[seta] (0,-0.85) -| (alns.north);
+  \draw[seta] (0,-0.85) -| (brkga.north);
+
+  \node[etapa] (mover) at (-3.55,-3.85)
+    {Escolher o par de operadores.\\Destruir e reparar a grade.};
+  \node[etapa] (cruzar) at (3.55,-3.85)
+    {Copiar a elite. Gerar descendentes\\por cruzamento elite--não elite.};
+  \node[etapa] (avaliar) at (-3.55,-5.65)
+    {Avaliar a candidata para a aceitação\\e a adaptação por segmento.};
+  \node[etapa] (classificar) at (3.55,-5.65)
+    {Gerar mutantes. Decodificar os novos\\vetores e ordenar a população.};
+  \draw[seta] (alns) -- (mover);
+  \draw[seta] (brkga) -- (cruzar);
+  \draw[seta] (mover) -- (avaliar);
+  \draw[seta] (cruzar) -- (classificar);
+
+  \draw[seta] (avaliar.west) -- (-7.22,-5.65) -- (-7.22,-3.85) -- (mover.west);
+  \node[rotulo, rotate=90, above] at (-7.22,-4.75) {Nova iteração};
+  \draw[seta] (classificar.east) -- (7.22,-5.65) -- (7.22,-3.85) -- (cruzar.east);
+  \node[rotulo, rotate=90, below] at (7.22,-4.75) {Nova geração};
+
+  \node[resultado, align=center, font=\sffamily\small, text width=8.45cm] (saida) at (0,-7.85)
+    {\textbf{Melhor grade factível encontrada}\\
+     Se houver incumbente, validá-la pelo avaliador canônico.};
+  \draw[fio] (avaliar.south) |- (0,-6.80);
+  \draw[fio] (classificar.south) |- (0,-6.80);
+  \draw[seta] (0,-6.80) -- (saida.north);
+  \node[rotulo, anchor=south] at (0,-6.80) {Ao atingir o critério de parada};
+\end{tikzpicture}

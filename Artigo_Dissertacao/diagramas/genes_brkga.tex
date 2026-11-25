@@ -1,0 +1,55 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{
+    celula/.style={draw=fio,rounded corners=1.5pt,minimum width=1.30cm,
+      minimum height=.57cm,inner sep=1pt,align=center},
+    gene usado/.style={celula,draw=azul,fill=claro,line width=.9pt},
+    opcao/.style={bloco,minimum width=2.03cm,minimum height=.90cm,inner sep=2pt},
+    escolhida/.style={opcao,draw=verde,fill=palido,line width=1.15pt}
+  }
+
+  \foreach \deslocamento/\titulo/\uso in {
+    0/Duas chaves por aula/ITC e lotes UFES com dois blocos,
+    7.7/Uma chave por aula/Padrão operacional UFES}{
+    \begin{scope}[xshift=\deslocamento cm]
+      \node[anchor=west,font=\sffamily\bfseries,color=azul] at (0,0) {\titulo};
+      \node[anchor=west] at (0,-.53) {\uso};
+      \draw[fio] (0,-.85) -- (6.98,-.85);
+      \node[anchor=west] at (0,-1.22) {Aula};
+      \foreach \x/\aula in {3.28/A\#1,4.80/A\#2,6.32/B\#1}
+        \node[font=\sffamily\bfseries\small] at (\x,-1.22) {\aula};
+    \end{scope}
+  }
+
+  \node[anchor=west] at (0,-1.89) {Prioridade $o_i$};
+  \node[anchor=west] at (0,-2.66) {Escolha $q_i$};
+  \foreach \x/\valor in {3.28/{0{,}20},4.80/{0{,}70},6.32/{0{,}40}}
+    \node[celula] at (\x,-1.89) {$\valor$};
+  \node[gene usado] (dupla) at (3.28,-2.66) {$0{,}80$};
+  \node[celula] at (4.80,-2.66) {$0{,}10$};
+  \node[celula] at (6.32,-2.66) {$0{,}55$};
+
+  \begin{scope}[xshift=7.7cm]
+    \node[anchor=west] at (0,-1.89) {Chave $o_i=q_i$};
+    \node[gene usado] (unica) at (3.28,-1.89) {$0{,}20$};
+    \node[celula] at (4.80,-1.89) {$0{,}70$};
+    \node[celula] at (6.32,-1.89) {$0{,}40$};
+  \end{scope}
+
+  \node[dado,minimum width=5.45cm,minimum height=.73cm] (indiceDuplo)
+    at (3.28,-3.83) {A\#1\quad $j=\lfloor 0{,}80\times 3\rfloor=2$};
+  \node[dado,minimum width=5.45cm,minimum height=.73cm] (indiceUnico)
+    at (10.98,-3.83) {A\#1\quad $j=\lfloor 0{,}20\times 3\rfloor=0$};
+  \draw[seta] (dupla) -- (indiceDuplo);
+  \draw[seta] (unica) -- (indiceUnico);
+
+  \foreach \x/\ordem/\custo in {
+    1.07/1/20,3.49/2/25,11.19/2/25,13.61/3/40}{
+    \node[opcao] at (\x,-5.42) {\ordem\textsuperscript{a} opção\\FO $\custo$};
+  }
+  \node[escolhida] (terceira) at (5.91,-5.42) {\textbf{3\textsuperscript{a} opção}\\FO $40$};
+  \node[escolhida] (primeira) at (8.77,-5.42) {\textbf{1\textsuperscript{a} opção}\\FO $20$};
+  \draw[seta] (indiceDuplo.south) -- ++(0,-.34) -| (terceira.north);
+  \draw[seta] (indiceUnico.south) -- ++(0,-.34) -| (primeira.north);
+  \node[anchor=north,align=center] at (7.34,-6.02)
+    {A mesma lista de três opções admissíveis, ordenada pela FO após a inserção de A\#1.};
+\end{tikzpicture}

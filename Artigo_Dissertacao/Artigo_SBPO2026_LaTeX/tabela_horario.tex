@@ -349,8 +349,9 @@ $\exp(-\max\{F(s')-F(s),0\}/T)$. Empates consomem sorteio e são aceitos.
 
 Em cada iteração, selecionam-se $d\in\mathcal D$ e $r\in\mathcal R$
 e constrói-se $s'=R_r(D_d(s))$ sobre uma cópia da corrente, preservando
-fixações. A candidata alimenta os dois seletores e, se aceita, substitui
-a corrente; $\chi$ decide a atualização da melhor factível.
+fixações. Na Figura~\ref{fig:movimento-alns}, retirar três aulas reduz
+a FO de 200 para 100, mas eleva $F$ a 3100. A candidata alimenta os dois seletores
+e, se aceita, substitui a corrente; $\chi$ decide a atualização da melhor factível.
 O crédito precede a aceitação na UFES e a sucede no ITC.
 Cada iteração aplica $T\leftarrow\max(T_{\min},\beta T)$.
 O Algoritmo~\ref{alg:alns-ufes} resume o fluxo UFES.
@@ -383,6 +384,13 @@ dentro do prazo; o tempo posterior de encerramento não melhora a FO reportada.
 \State Validar integralmente $s^*$; \Retorne $s^*$
 \end{algorithmic}
 \end{algorithm}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.87\linewidth]{../diagramas/movimento_alns.pdf}
+\caption{Destruição e reparo em três grades sintéticas verificadas pelo avaliador UFES.}
+\label{fig:movimento-alns}
+\end{figure}
 
 O ITC possui 12 destrutivos e 5 reparos; a UFES, 16 e 11.
 Na UFES, as famílias da Tabela~\ref{tab:portfolio-ufes} combinam mudanças

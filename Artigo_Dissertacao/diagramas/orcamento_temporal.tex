@@ -1,0 +1,24 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{
+    faixa/.style={outer sep=0pt,inner sep=0pt,minimum height=1.00cm,
+      align=center,draw=fio,line width=.55pt},
+    metodo/.style={anchor=east,font=\sffamily\small\bfseries,inner sep=0pt}
+  }
+  \node[anchor=west,inner sep=0pt] at (0,0.55) {Início};
+  \node[anchor=east,inner sep=0pt,font=\sffamily\small\bfseries] at (11.8,0.55)
+    {Limite total por execução};
+  \draw[seta] (0,0.24) -- (11.8,0.24);
+  \node[metodo] at (-.22,-.65) {ALNS};
+  \node[metodo] at (-.22,-1.93) {BRKGA};
+  \node[faixa,fill=claro,minimum width=2.20cm] at (1.10,-.65) {Preparação};
+  \node[faixa,fill=areia,minimum width=3.65cm] at (4.025,-.65)
+    {Construção e avaliação\\creditadas à inicial};
+  \node[faixa,fill=palido,minimum width=5.95cm] at (8.825,-.65)
+    {Busca sobre a grade inicial};
+  \node[faixa,fill=claro,minimum width=2.20cm] at (1.10,-1.93) {Preparação};
+  \node[faixa,fill=areia,minimum width=4.55cm] at (4.475,-1.93)
+    {Geração e avaliação\\da população inicial};
+  \node[faixa,fill=palido,minimum width=5.05cm] at (9.275,-1.93)
+    {Evolução da população};
+  \draw[tinta,densely dashed,line width=.8pt] (11.80,.18) -- (11.80,-2.66);
+\end{tikzpicture}

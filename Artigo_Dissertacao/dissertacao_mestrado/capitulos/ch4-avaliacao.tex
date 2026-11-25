@@ -135,7 +135,8 @@ as análises. Iniciais são compartilhadas por hash; código é recuperado do Gi
 Trajetória integral, planilhas e figuras são derivados sob demanda.
 
 O tempo ALNS de busca exclui construção. Comparações temporais contabilizam
-preparação, construção creditada e busca; BRKGA inclui a população inicial.
+preparação, construção creditada e busca; BRKGA inclui a população inicial
+(Figura~\ref{fig:orcamento-temporal}).
 Nas quatro iniciais selecionadas no estudo de 100 sementes, credita-se a
 construção escolhida e sua avaliação, medidas na máquina de execução. A busca
 offline entre 100 sementes é custo de desenvolvimento, divulgado separadamente.
@@ -144,6 +145,14 @@ os quatro construtivos com semente 42 e o custo de todos eles foi somado.
 São procedimentos de preparação distintos, registrados nos manifestos; não se
 aplica uma única semente construtiva a todos os lotes. Não antecipar melhorias
 posteriores ao limite nominal.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.90\linewidth]{../diagramas/orcamento_temporal.pdf}
+\caption{Etapas contabilizadas no orçamento temporal das meta-heurísticas UFES.}
+\label{fig:orcamento-temporal}
+\fonte{Elaboração própria. As larguras são esquemáticas.}
+\end{figure}
 
 Para estabelecer a referência de qualidade na UFES, o protocolo prevê até uma hora
 (3.600 segundos) de resolução por solver e por instância. CPLEX, HiGHS e GLPK

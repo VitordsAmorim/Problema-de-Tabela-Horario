@@ -74,22 +74,13 @@ Configurações eliminadas podem ter menos avaliações; por isso, não se escol
 o vencedor final do projeto comparando ingenuamente médias de colunas
 incompletas do histórico da corrida.
 
+A Figura~\ref{fig:fluxo-irace} acompanha uma configuração desde as corridas do
+irace até a comparação balanceada que definiu a escolha a 740 iterações.
+
 \begin{figure}[htbp]
 \centering
-\fbox{\begin{minipage}{0.91\textwidth}\centering
-Domínios dos parâmetros + instâncias de treino + orçamento\\
-$\downarrow$\\
-Irace: amostrar configurações e realizar corridas\\
-$\downarrow$ cada chamada do adaptador\\
-ALNS: carregar inicial, buscar e devolver melhor FO factível\\
-$\downarrow$ custos e testes orientam novas corridas\\
-Elites das rodadas + configuração de referência\\
-$\downarrow$ reavaliação balanceada com novas sementes\\
-Postos por (instância, semente) $\longrightarrow$ posto médio por instância\\
-$\downarrow$\\
-Média entre instâncias $\longrightarrow$ configuração UFES congelada
-\end{minipage}}
-\caption{Da configuração automática à seleção posterior UFES.}
+\includegraphics[width=0.96\linewidth]{../diagramas/irace_ufes.pdf}
+\caption{Corridas do irace e reavaliação das elites no treino histórico UFES a 740 iterações.}
 \label{fig:fluxo-irace}
 \fonte{Adaptador irace e módulos de seleção de elites do projeto.}
 \end{figure}

@@ -15,23 +15,8 @@ mostra a diferença entre essas entradas.
 
 \begin{figure}[htbp]
 \centering
-\fbox{\begin{minipage}{0.91\textwidth}
-\centering
-Instância $\longrightarrow$ leitor do problema $\longrightarrow$
-disciplinas, aulas e domínios\\[0.7em]
-\begin{tabular}{c|c}
-\textbf{ALNS} & \textbf{BRKGA} \\
-Construtivo e inicial salva & População de chaves aleatórias \\
-$\downarrow$ & $\downarrow$ \\
-Destruir e reparar a grade & Decodificar cada vetor em uma grade \\
-$\downarrow$ & $\downarrow$ \\
-Aceitar e adaptar operadores & Classificar, cruzar e gerar mutantes \\
-$\downarrow$ & $\downarrow$ \\
-Próxima iteração & Próxima geração
-\end{tabular}\\[0.7em]
-Avaliação canônica e preservação da melhor solução factível
-\end{minipage}}
-\caption{Entradas e ciclos dos métodos. As regras de cada problema são próprias.}
+\includegraphics[width=0.94\linewidth]{../diagramas/fluxos_metodos.pdf}
+\caption{Da instância à grade factível no ALNS reativo e no BRKGA.}
 \label{fig:fluxos-metodos}
 \fonte{Elaboração própria a partir da implementação.}
 \end{figure}
@@ -101,6 +86,19 @@ Por exemplo, uma parcial com FO 20, uma aula faltante e $\lambda=1000$ recebe
 $F=1020$. Uma completa com FO 100 tem $F=100$; somente a completa pode ser a
 solução final. Se $\lambda$ fosse 10, a parcial teria pontuação 30, mas ainda
 não seria factível nem substituiria a incumbente completa.
+
+A Figura~\ref{fig:movimento-alns} ilustra essa distinção em uma grade com
+quatro aulas de um mesmo professor. A remoção de B, C e D elimina duas janelas,
+mas deixa três aulas pendentes. A reinserção em horários consecutivos recupera
+a factibilidade e elimina o isolamento curricular da aula A.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{../diagramas/movimento_alns.pdf}
+\caption{Remoção e reinserção prescritas em uma grade sintética da UFES.}
+\label{fig:movimento-alns}
+\fonte{Elaboração própria. As três grades foram avaliadas pelo avaliador UFES.}
+\end{figure}
 
 Na implementação UFES, cada iteração realiza a sequência:
 \begin{enumerate}
@@ -202,15 +200,16 @@ protocolo temporal. A atualização dos seletores precede a decisão de aceitaç
 e a restauração da incumbente distingue a solução devolvida da última corrente.
 As checagens internas de prazo impedem publicar melhorias concluídas fora do
 orçamento. O horizonte térmico regula o resfriamento, sem impor um limite de
-iterações nesse regime. O desenho é uma versão preliminar para refinamento visual.
+iterações nesse regime. As setas tracejadas indicam as verificações de prazo
+após o reparo, a avaliação e a cópia de uma nova incumbente.
 
-\begin{figure}[p]
+\begin{figure}[htbp]
 \centering
-\includegraphics[width=\textwidth]{../diagramas/alns_ufes_revisao.png}
+\includegraphics[width=0.94\linewidth]{../diagramas/alns_ufes.pdf}
 \caption{Fluxograma do ALNS UFES no regime temporal, com seleção reativa,
 aceitação e preservação da incumbente.}
 \label{fig:fluxograma-alns-ufes}
-\fonte{Elaboração própria a partir da implementação; versão preliminar.}
+\fonte{Elaboração própria a partir da implementação do ALNS UFES.}
 \end{figure}
 
 \subsection{Destruição e restrições preservadas}
@@ -386,23 +385,10 @@ representações no treino e distingue evidência experimental de escolha operac
 
 \begin{figure}[htbp]
 \centering
-\fbox{\begin{minipage}{0.91\textwidth}
-\centering
-Entrada ilustrativa: disciplina A com duas aulas; B com uma aula\\
-$\downarrow$ expansão e indexação estável\\[0.4em]
-\begin{tabular}{c|ccc}
-Índice da aula & 1 & 2 & 3 \\ \hline
-Aula & A\#1 & A\#2 & B\#1 \\
-Prioridade $o_i$ & 0,20 & 0,70 & 0,40 \\
-Escolha $q_i$ & 0,80 & 0,10 & 0,55
-\end{tabular}\\[0.4em]
-$\boldsymbol{x}=(0{,}20,0{,}70,0{,}40\mid0{,}80,0{,}10,0{,}55)$\\
-$\downarrow$ decodificador do problema\\
-Grade e avaliação de factibilidade, faltantes e FO
-\end{minipage}}
-\caption{Exemplo ilustrativo dos dois blocos de genes.}
+\includegraphics[width=0.96\linewidth]{../diagramas/genes_brkga.pdf}
+\caption{Escolha de uma alocação para a aula A\#1 com duas chaves ou uma chave compartilhada.}
 \label{fig:genes}
-\fonte{Elaboração própria; números escolhidos para exposição.}
+\fonte{Elaboração própria, com valores ilustrativos.}
 \end{figure}
 
 Se uma aula possui $m$ opções na RCL ordenada, escolhe-se o índice

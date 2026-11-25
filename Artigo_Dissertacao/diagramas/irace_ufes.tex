@@ -1,0 +1,43 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{
+    corrida/.style={bloco,text width=4.94cm,minimum height=1.08cm,inner sep=3pt},
+    selecao/.style={bloco,text width=5.68cm,minimum height=1.08cm,inner sep=3pt},
+    rotulo/.style={font=\sffamily\small,text=tinta,fill=white,inner sep=2.5pt}
+  }
+  \node[anchor=west,font=\sffamily\bfseries,text=azul] at (.86,0)
+    {Corridas do irace};
+  \node[anchor=west,font=\sffamily\bfseries,text=verde] at (8.58,0)
+    {Reavaliação das configurações};
+  \draw[fio] (.88,-.36) -- (6.42,-.36);
+  \draw[fio] (8.60,-.36) -- (14.60,-.36);
+
+  \node[corrida,draw=azul,fill=claro] (cenario) at (3.76,-1.22)
+    {\textbf{Definir o cenário de treino}\\10 parâmetros em 4 instâncias};
+  \node[corrida] (amostrar) at (3.76,-2.99)
+    {\textbf{Amostrar configurações}\\nos domínios declarados};
+  \node[corrida] (executar) at (3.76,-4.76)
+    {\textbf{Executar o ALNS por caso}\\Inicial salva e 740 iterações};
+  \node[corrida,draw=ocre,fill=areia] (friedman) at (3.76,-6.53)
+    {\textbf{Aplicar o teste de Friedman}\\Eliminar candidatas quando houver\\evidência de desempenho inferior};
+  \draw[seta] (cenario) -- (amostrar);
+  \draw[seta] (amostrar) -- (executar);
+  \draw[seta] (executar) -- node[midway,left,rotulo]{custo do caso} (friedman);
+  \draw[seta] (friedman.north east) -| (6.74,-4.76) -- (executar.east);
+  \node[rotulo,rotate=90,above,inner sep=1pt] at (6.74,-5.41) {Novo caso};
+  \draw[seta] (friedman.west) -- (.25,-6.53) -- (.25,-2.99) -- (amostrar.west);
+  \node[rotulo,rotate=90,above,inner sep=1pt] at (.25,-4.76) {Sobreviventes da corrida};
+
+  \node[selecao,draw=azul,fill=claro] (elites) at (11.60,-1.22)
+    {\textbf{Reunir as candidatas}\\15 elites distintas e 1 referência};
+  \node[selecao] (reavaliar) at (11.60,-2.99)
+    {\textbf{Executar a matriz completa}\\16 configurações $\times$ 4 instâncias\\$\times$ 15 novas sementes $=960$ execuções};
+  \node[selecao] (postos) at (11.60,-4.76)
+    {\textbf{Atribuir postos às 16 FOs}\\Por par (instância, semente).\\Empates recebem o posto médio.};
+  \node[selecao,draw=verde,fill=palido] (congelar) at (11.60,-6.53)
+    {\textbf{Selecionar pelo menor posto médio}\\Média entre sementes de cada instância,\\depois entre as quatro instâncias.\\\texttt{r03\_c374} venceu a 740 iterações.};
+  \draw[seta] (friedman.east) -- (7.42,-6.53) -- (7.42,-1.22) -- (elites.west);
+  \node[rotulo,rotate=90,below,inner sep=1pt] at (7.42,-3.88) {Elites finais das três rodadas};
+  \draw[seta] (elites) -- (reavaliar);
+  \draw[seta] (reavaliar) -- (postos);
+  \draw[seta] (postos) -- (congelar);
+\end{tikzpicture}

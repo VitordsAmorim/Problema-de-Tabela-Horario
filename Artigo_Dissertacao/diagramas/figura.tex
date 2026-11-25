@@ -1,0 +1,30 @@
+% O nome do job identifica o fragmento TikZ compilado por gerar.py.
+\documentclass[10pt,border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,shapes.geometric}
+\definecolor{tinta}{HTML}{203445}
+\definecolor{azul}{HTML}{205572}
+\definecolor{claro}{HTML}{E9F2F6}
+\definecolor{verde}{HTML}{256257}
+\definecolor{palido}{HTML}{E9F3EF}
+\definecolor{ocre}{HTML}{835221}
+\definecolor{areia}{HTML}{FBF2E4}
+\definecolor{fio}{HTML}{657783}
+\tikzset{
+  every picture/.style={font=\sffamily\small,text=tinta},
+  bloco/.style={draw=fio,fill=white,rounded corners=2pt,line width=.65pt,
+    align=center,inner xsep=7pt,inner ysep=5pt},
+  dado/.style={bloco,draw=azul,fill=claro},
+  resultado/.style={bloco,draw=verde,fill=palido},
+  decisao/.style={bloco,draw=ocre,fill=areia},
+  seta/.style={draw=tinta,line width=.8pt,-{Stealth[length=2.1mm,width=1.55mm]}}
+}
+% Evita diferenças binárias devidas apenas ao horário ou à pasta de compilação.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=-1
+\begin{document}
+\input{\jobname.tex}
+\end{document}

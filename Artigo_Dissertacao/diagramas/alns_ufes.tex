@@ -1,0 +1,60 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \tikzset{
+    passo/.style={bloco,text width=6.3cm,minimum height=1.08cm},
+    ramo/.style={bloco,text width=4.8cm,minimum height=1.08cm},
+    rotulo/.style={font=\sffamily\footnotesize,fill=white,inner sep=2pt},
+    prazo/.style={draw=ocre,densely dashed,line width=.8pt}
+  }
+  \node[passo,dado] (inicio) at (0,0)
+    {\textbf{Carregar e validar a inicial}\\
+     Inicializar a corrente $s$, a melhor factível $s^\star$,\\
+     a temperatura e os dois seletores.};
+  \node[decisao,minimum width=5.1cm] (tempo) at (0,-1.65)
+    {\textbf{Há tempo para outra iteração?}};
+  \node[ramo,resultado] (saida) at (7.0,-1.65)
+    {\textbf{Restaurar $s^\star$}\\Reavaliar e devolver a melhor\\grade factível guardada.};
+  \draw[seta] (inicio) -- (tempo);
+  \draw[seta] (tempo) -- node[rotulo,above] {Não} (saida);
+
+  \node[passo] (gerar) at (0,-3.37)
+    {\textbf{Construir a candidata $s'$}\\
+     Sortear um destrutivo e um reparo.\\
+     Aplicá-los a uma cópia da corrente.};
+  \node[passo] (avaliar) at (0,-5.23)
+    {\textbf{Avaliar $s'$ integralmente}\\
+     Contar faltantes e verificar as restrições.\\
+     Calcular a FO e a pontuação interna $F(s')$.};
+  \draw[seta] (tempo) -- node[rotulo,right] {Sim} (gerar);
+  \draw[seta] (gerar) -- (avaliar);
+  % As verificações internas encerram a busca com a incumbente anterior.
+  \draw[prazo] (avaliar.east) -- (7.0,-5.23) -- (7.0,-3.37);
+  \draw[prazo] (gerar.east) -- (7.0,-3.37);
+  \draw[prazo,-{Stealth[length=2.1mm]}] (7.0,-3.37) -- (saida.south);
+  \node[rotulo,text=ocre] at (7.0,-4.30) {Prazo esgotado};
+  \node[passo,dado] (credito) at (0,-7.11)
+    {\textbf{Creditar $F(s')$ aos dois operadores}\\
+     Ao completar $B$ iterações do segmento,\\
+     atualizar as probabilidades dos seletores.};
+  \draw[seta] (avaliar) -- (credito);
+
+  \node[passo,decisao] (aceitar) at (0,-9.00)
+    {\textbf{Aceitar a candidata?}\\
+     Rejeitar violações duras além dos faltantes.\\
+     Aceitar por melhoria ou recozimento.};
+  \node[ramo] (troca) at (7.0,-9.00)
+    {\textbf{Substituir a corrente por $s'$}\\
+     Se $s'$ for factível e melhor,\\
+     copiá-la e atualizar $s^\star$ no prazo.};
+  \draw[seta] (credito) -- (aceitar);
+  \draw[seta] (aceitar) -- node[rotulo,above] {Sim} (troca);
+  \draw[prazo,-{Stealth[length=2.1mm]}]
+    (troca.east) -- (10.15,-9.00) |- (saida.east);
+  \node[rotulo,text=ocre,rotate=90] at (10.15,-5.30) {Prazo esgotado ao copiar};
+
+  \node[passo] (resfriar) at (0,-11.12)
+    {\textbf{Resfriar e registrar a iteração}\\
+     $T\gets\max(T_{\min},\beta T)$};
+  \draw[seta] (aceitar) -- node[rotulo,right] {Não} (resfriar);
+  \draw[seta] (troca.south) |- (resfriar.east);
+  \draw[seta] (resfriar.west) -- (-4.24,-11.12) |- (tempo.west);
+\end{tikzpicture}
