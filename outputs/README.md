@@ -18,15 +18,14 @@ todos em `outputs/documentacao/guias/`:
 
 | Guia | Conteúdo |
 |---|---|
-| `01_brkga_e_api.pdf` | Genes, decoder, Toy detalhada, evolução, ponte C++ e estudo de chaves |
+| `01_brkga_e_api.pdf` | Caderno da UFES com uma chave, decoder da Toy, chamada da API C++ e capítulos históricos |
 | `02_alns_e_modelo_exato.pdf` | Ciclo ALNS, parâmetros selecionados, formulação MILP e solvers |
 | `03_experimentos_irace_e_resultados.pdf` | Sintonia, orçamento, sementes, leitura da FO e rastreabilidade |
 
-Ao consultar os volumes locais, considerar duas correções. No guia 01, página 1,
-as duas chaves pertencem à coleta histórica do BRKGA; o padrão UFES usa uma chave por aula.
-No guia 03, página 2, as quatro instâncias pertencem ao treino histórico; o protocolo
-vigente usa seis. Para esses tópicos, consultar o [guia do BRKGA](../docs/BRKGA_E_CPLEX.md)
-e o [protocolo experimental](../docs/EXPERIMENTOS.md).
+O caderno de abertura do guia 01 acompanha o padrão UFES de uma chave compartilhada
+por aula. Os quatro capítulos anexos documentam os exemplos e as coletas de origem.
+No guia 03, página 2, as quatro instâncias pertencem ao treino histórico. O protocolo
+vigente usa seis. Consultar o [protocolo experimental](../docs/EXPERIMENTOS.md).
 
 São derivados de consulta, fora do Git, com entrega local. Criar ou atualizar cópias
 na pasta 03 documentação do Drive exige permissão explícita prévia do autor para a
@@ -34,12 +33,12 @@ operação e o destino, conforme o [AGENTS](../AGENTS.md#outputs-e-git).
 As fontes textuais vigentes permanecem em `docs/`. Artigo, dissertação, referências e
 pseudocódigos mantêm seus próprios locais; não integram esta consolidação.
 `documentacao/acervo/guias_originais.zip` reunia dez PDFs e o material de apoio dos
-exemplos. Esse pacote está ausente neste checkout. O gerador
-`scripts/analises/consolidar_guias.py` exige esse ZIP, verifica seus
-hashes, lê os parâmetros canônicos e escreve os três volumes e `manifesto.json`.
-Requer ReportLab, pypdf e fontes Segoe UI; não executa experimentos.
-As páginas históricas incorporadas mantêm sua numeração, com navegação por marcadores.
-Parâmetros didáticos não substituem os selecionados indicados na abertura dos volumes.
+exemplos. Esse pacote está ausente neste checkout. A geração completa exige o ZIP.
+Para atualizar o caderno usando o volume 01 local e seu `manifesto.json`, executar
+o comando do [guia do BRKGA](../docs/BRKGA_E_CPLEX.md#material-de-estudo).
+O gerador confere o SHA-256 do volume e a seleção de páginas dos anexos. O manifesto
+registra a abertura atual no item do volume 01 e conserva a procedência dos capítulos
+históricos. Os marcadores do PDF levam ao caderno e a cada capítulo.
 
 `documentacao/brkga/fontes_brkga/` conserva os geradores históricos, o exemplo verificado
 e seu manifesto. Os dois JSONs são evidência preservada. A reprodução histórica exige

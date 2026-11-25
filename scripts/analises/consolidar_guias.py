@@ -1,16 +1,14 @@
-"""Gera os três guias de consulta, sem executar algoritmos ou alterar fontes.
-
-Requer reportlab e pypdf. Os PDFs históricos são lidos do ZIP preservado;
-os parâmetros vigentes vêm dos JSONs canônicos. Uso na raiz do repositório:
-    python scripts/analises/consolidar_guias.py
-"""
+"""Gera a coleção a partir do ZIP ou atualiza o caderno BRKGA com os anexos locais."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
 import json
+import sys
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from xml.sax.saxutils import escape
 from zipfile import ZipFile
 
@@ -31,9 +29,22 @@ from reportlab.platypus import (
 )
 
 RAIZ = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(RAIZ))
+from scripts.analises.caderno_brkga_ufes import abertura  # noqa: E402
+
 DESTINO = RAIZ / "outputs/documentacao/guias"
 ACERVO = RAIZ / "outputs/documentacao/acervo/guias_originais.zip"
 AZUL = colors.HexColor("#17435A")
+VOLUME_BRKGA = "01_brkga_e_api.pdf"
+# O PDF fica fora do Git: outro checkout pode receber o manifesto novo com o volume original.
+VOLUME_BRKGA_ORIGINAL = "60291903635dc9e5d494eb92277dcebba87d1b82cf708ed07a2236f0e4ef70ac"
+ANEXOS_BRKGA = [
+    ("brkga_ufes_por_extenso.pdf", list(range(2, 24)), "Toy: percurso Python completo"),
+    ("brkga_api_passo_a_passo_toy_com_codigo.pdf", list(range(1, 7)),
+     "Toy: API C++ e código comentado"),
+    ("brkga_python_api_guia.pdf", [5], "Ponte Python/C++ e integração"),
+    ("brkga_duas_chaves_ufes.pdf", [1, 2], "Estudo de treino: uma ou duas chaves"),
+]
 
 
 def sha256(dados: bytes) -> str:
@@ -105,36 +116,7 @@ def paginas_editoriais(paginas: list[list[tuple]], titulo: str) -> bytes:
 
 def conteudo() -> list[tuple[str, str, list, list]]:
     alns = json.loads((RAIZ / "config/ufes/alns_pos_irace.json").read_text("utf-8"))
-    brkga = json.loads((RAIZ / "config/ufes/brkga_pos_irace.json").read_text("utf-8"))
-    bp = brkga["configuracao"]["parametros"]
     ap = alns["configuracao"]["parametros"]
-    brkga_paginas = [[
-        ("pequeno", "GUIA 01 / REPRESENTAÇÃO, DECODIFICAÇÃO E EVOLUÇÃO"),
-        ("titulo", "BRKGA e API C++"),
-        ("texto", "Um percurso completo: da entrada UFES às chaves aleatórias, à grade "
-         "decodificada e à evolução da população. O exemplo detalhado usa a Toy; a parte "
-         "final mostra a chamada real da API e a ponte com o decodificador Python."),
-        ("secao", "Como ler esta edição"),
-        ("texto", "Use os marcadores laterais do PDF para navegar. Foram mantidas as páginas "
-         "com explicações, código e exemplos mais completos. As páginas incorporadas conservam "
-         "a numeração e a identificação das fontes; os marcadores indicam sua posição neste guia."),
-        ("texto", "O percurso Python e a demonstração C++ são exemplos históricos distintos. "
-         "População 10, quatro gerações ou lista de candidatos de tamanho 3, quando aparecerem "
-         "nesses exemplos, são escolhas didáticas: não são a configuração selecionada atual. "
-         "Python e C++ não têm obrigação de produzir a mesma trajetória com a mesma semente."),
-        ("secao", "Configuração registrada nas coletas pós-irace"),
-        ("tabela", [["BRKGA / " + brkga["configuracao"]["id"], "Valor"],
-                    ["Genes por aula / motor / decodificador", "2 / C++ / Python"],
-                    ["População", bp["populacao"]],
-                    ["Fração de elite", bp["fracao_elite"]],
-                    ["Fração de mutantes", bp["fracao_mutantes"]],
-                    ["Probabilidade de herdar do elite", bp["probabilidade_elite"]],
-                    ["Tamanho da lista restrita de candidatos", bp["rcl_tamanho"]]]),
-        ("pequeno", "Fonte dos parâmetros: config/ufes/brkga_pos_irace.json. "
-         "Conceitos e comandos vigentes: docs/BRKGA_E_CPLEX.md. "
-         "O estudo de uma ou duas chaves ao final é evidência de treino; "
-         "não representa comparação final entre métodos."),
-    ]]
     alns_paginas = [[
         ("pequeno", "GUIA 02 / BUSCA ADAPTATIVA E FORMULAÇÃO MATEMÁTICA"),
         ("titulo", "ALNS e modelo exato"),
@@ -320,13 +302,7 @@ def conteudo() -> list[tuple[str, str, list, list]]:
         ],
     ]
     return [
-        ("01_brkga_e_api.pdf", "BRKGA e API C++", brkga_paginas, [
-            ("brkga_ufes_por_extenso.pdf", list(range(2, 24)), "Toy: percurso Python completo"),
-            ("brkga_api_passo_a_passo_toy_com_codigo.pdf", list(range(1, 7)),
-             "Toy: API C++ e código comentado"),
-            ("brkga_python_api_guia.pdf", [5], "Ponte Python/C++ e integração"),
-            ("brkga_duas_chaves_ufes.pdf", [1, 2], "Estudo de treino: uma ou duas chaves"),
-        ]),
+        (VOLUME_BRKGA, "BRKGA e API C++", [], ANEXOS_BRKGA),
         ("02_alns_e_modelo_exato.pdf", "ALNS e modelo exato", alns_paginas, [
             ("ALNS_documentacao_atual.pdf", [1, 2], "ALNS: modelo e ciclo de busca"),
             ("MILP_documentacao_atual.pdf", list(range(1, 6)), "MILP: formulação e solvers"),
@@ -334,6 +310,89 @@ def conteudo() -> list[tuple[str, str, list, list]]:
         ("03_experimentos_irace_e_resultados.pdf", "Experimentos, irace e resultados",
          exp_paginas, []),
     ]
+
+
+def acrescentar_caderno(escritor: PdfWriter) -> dict:
+    dados = abertura()
+    leitor = PdfReader(io.BytesIO(dados))
+    escritor.append(leitor, outline_item="Caderno de estudo da implementação UFES")
+    exercicio = Path("notebooks/brkga_toy/estudar_api_ufes.py")
+    codigo = (RAIZ / exercicio).read_bytes()
+    escritor.add_attachment(exercicio.name, codigo)
+    fontes = {
+        fonte: sha256((RAIZ / fonte).read_bytes()) for fonte in (
+            "scripts/analises/caderno_brkga_ufes.py", "scripts/analises/consolidar_guias.py",
+        )
+    }
+    fontes[exercicio.as_posix()] = sha256(codigo)
+    return {
+        "paginas": len(leitor.pages),
+        "sha256": sha256(dados),
+        "fontes": fontes,
+    }
+
+
+def substituir_arquivo(caminho: Path, dados: bytes) -> None:
+    """Só substitui o destino depois de escrever o temporário no mesmo volume."""
+    with NamedTemporaryFile(dir=caminho.parent, delete=False) as arquivo:
+        temporario = Path(arquivo.name)
+    try:
+        temporario.write_bytes(dados)
+        temporario.replace(caminho)
+    finally:
+        temporario.unlink(missing_ok=True)
+
+
+def atualizar_volume_brkga() -> None:
+    caminho = DESTINO / VOLUME_BRKGA
+    ficha = DESTINO / "manifesto.json"
+    ficha_original = ficha.read_bytes()
+    manifesto = json.loads(ficha_original)
+    registro, = (g for g in manifesto["guias"] if g["arquivo"] == VOLUME_BRKGA)
+    anterior = caminho.read_bytes()
+    hash_local = sha256(anterior)
+    if hash_local not in (registro["sha256"], VOLUME_BRKGA_ORIGINAL):
+        raise ValueError("O volume BRKGA local diverge do SHA-256 do manifesto")
+    leitor = PdfReader(io.BytesIO(anterior))
+    selecao = [(s["fonte"], s["paginas"]) for s in registro["selecao"]]
+    if selecao != [(fonte, numeros) for fonte, numeros, _ in ANEXOS_BRKGA]:
+        raise ValueError("O manifesto diverge da seleção de capítulos históricos")
+    total_anexos = sum(len(numeros) for _, numeros in selecao)
+    atual = hash_local == registro["sha256"]
+    inicio = registro.get("abertura", {}).get("paginas", 1) if atual else 1
+    if ((atual and len(leitor.pages) != registro["paginas"])
+            or inicio + total_anexos != len(leitor.pages)):
+        raise ValueError("A contagem de páginas diverge do manifesto do volume BRKGA")
+
+    escritor = PdfWriter()
+    nova_abertura = acrescentar_caderno(escritor)
+    if atual and nova_abertura == registro.get("abertura"):
+        print(f"{VOLUME_BRKGA}: abertura e fontes já conferidas")
+        return
+    # Copiar as páginas históricas juntas mantém os destinos de links entre capítulos.
+    escritor.append(leitor, pages=(inicio, len(leitor.pages)), import_outline=False)
+    pagina = nova_abertura["paginas"]
+    for _, numeros, marcador in ANEXOS_BRKGA:
+        escritor.add_outline_item(marcador, pagina)
+        pagina += len(numeros)
+    escritor.add_metadata({"/Title": "BRKGA e API C++", "/Author": "Projeto Tabela-horário UFES"})
+    saida = io.BytesIO()
+    escritor.write(saida)
+    novo = saida.getvalue()
+    if len(PdfReader(io.BytesIO(novo)).pages) != pagina:
+        raise ValueError("A montagem do volume BRKGA diverge da seleção de páginas")
+    registro.update(abertura=nova_abertura, paginas=pagina, sha256=sha256(novo))
+    nova_ficha = (json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if ficha.read_bytes() != ficha_original or caminho.read_bytes() != anterior:
+        raise RuntimeError("O volume ou o manifesto mudou durante a geração")
+    substituir_arquivo(caminho, novo)
+    try:
+        substituir_arquivo(ficha, nova_ficha)
+    except BaseException:
+        substituir_arquivo(caminho, anterior)
+        raise
+    print(f"{VOLUME_BRKGA}: {nova_abertura['paginas']} páginas de estudo "
+          f"e {total_anexos} de anexos")
 
 
 def gerar() -> None:
@@ -348,8 +407,12 @@ def gerar() -> None:
                 raise ValueError(f"Hash divergente: {item['name']}")
         for nome, titulo, paginas, anexos in conteudo():
             escritor = PdfWriter()
-            escritor.append(PdfReader(io.BytesIO(paginas_editoriais(paginas, titulo))),
-                             outline_item="Orientação de leitura e parâmetros")
+            registro = {"arquivo": nome}
+            if nome == VOLUME_BRKGA:
+                registro["abertura"] = acrescentar_caderno(escritor)
+            else:
+                escritor.append(PdfReader(io.BytesIO(paginas_editoriais(paginas, titulo))),
+                                 outline_item="Orientação de leitura e parâmetros")
             selecao = []
             for fonte, numeros, marcador in anexos:
                 dados = arquivo.read(fontes[fonte]["arquivo_zip"])
@@ -363,8 +426,9 @@ def gerar() -> None:
             with destino.open("wb") as saida:
                 escritor.write(saida)
             paginas_final = len(PdfReader(destino).pages)
-            manifesto["guias"].append({"arquivo": nome, "paginas": paginas_final,
-                                       "sha256": sha256(destino.read_bytes()), "selecao": selecao})
+            registro.update(paginas=paginas_final, sha256=sha256(destino.read_bytes()),
+                            selecao=selecao)
+            manifesto["guias"].append(registro)
             print(f"{nome}: {paginas_final} páginas")
     for caminho in (
         "docs/EXPERIMENTOS.md", "docs/EXECUCAO_WINDOWS.md", "docs/MODELO_E_ALGORITMO.md",
@@ -378,4 +442,10 @@ def gerar() -> None:
 
 
 if __name__ == "__main__":
-    gerar()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--somente-brkga", action="store_true",
+                        help="Usar o volume 01 local e seu manifesto para preservar os anexos.")
+    if parser.parse_args().somente_brkga:
+        atualizar_volume_brkga()
+    else:
+        gerar()

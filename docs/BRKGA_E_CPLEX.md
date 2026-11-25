@@ -463,18 +463,35 @@ sob a hipótese nula. Não interromper por significância nem interpretar ausên
 como equivalência. Dez sementes são repetições dentro de cada instância, não novas
 instâncias; o piloto não sustenta conclusão competitiva nem seleção nas reservadas.
 
-**Material didático.** `outputs/documentacao/guias/01_brkga_e_api.pdf` reúne representação,
-decoder, evolução, exemplo detalhado da Toy e código da ponte C++. Integra uma coleção
-de três guias, descrita em [outputs/README.md](../outputs/README.md#documentos-para-consulta).
-Para regenerar a coleção a partir do ZIP preservado, com ReportLab, pypdf e fontes Segoe UI:
+### Material de estudo
+
+Abra `outputs/documentacao/guias/01_brkga_e_api.pdf` e comece pelo caderno de abertura.
+Ele acompanha a Toy da leitura da referência de fixações até a avaliação da grade e a reprodução
+da população. O exemplo mostra como uma chave por aula participa de duas decisões e como o
+motor C++ chama o decoder Python. Os marcadores dão acesso a cada parte e aos quatro
+capítulos históricos que vêm em seguida.
+
+O [exercício executável](../notebooks/brkga_toy/estudar_api_ufes.py) também está no painel de
+anexos do PDF com o nome `estudar_api_ufes.py`. Ele lê a Toy congelada e sua referência de
+fixações já salva. Para reproduzir os cálculos, usar o script na pasta `notebooks/brkga_toy/`
+e seguir os comandos de compilação e execução do caderno.
+Para explorar a variante com duas chaves no motor Python, o
+[notebook complementar](../notebooks/brkga_toy/brkga_toy_passo_a_passo.ipynb) detalha as
+alocações nas seções 4 a 6, a evolução nas seções 8 a 13 e os custos na seção 14.
+
+Para atualizar apenas o caderno no volume local, usar Python com ReportLab, pypdf e as fontes
+Segoe UI, Consolas e Georgia do Windows. Executar na raiz do projeto com o volume 01 e o
+manifesto da coleção presentes.
 
 ```powershell
-.\.venv\Scripts\python.exe scripts/analises/consolidar_guias.py
+.\.venv\Scripts\python.exe scripts/analises/consolidar_guias.py --somente-brkga
 ```
 
-O gerador auxiliar `scripts/analises/gerar_pdf_brkga_api.py` escreve somente em
-`.tmp/documentacao/`. Seu exemplo observa o decoder real da Toy congelada, com um único
-cromossomo de semente 7 e referência 42; não executa campanha nem altera a coleção histórica.
+O comando confere o volume de origem, conserva as 31 páginas dos capítulos históricos e
+atualiza o manifesto. O [layout dos volumes](../outputs/README.md#documentos-para-consulta)
+descreve as fontes necessárias para regenerar a coleção completa. O gerador histórico
+`scripts/analises/gerar_pdf_brkga_api.py` produz um intermediário de duas chaves em
+`.tmp/documentacao/`.
 
 ### Comparação de uma e duas chaves com a API
 
@@ -831,8 +848,8 @@ revisada foi reconstruída com os leitores canônicos.
 A revisão experimental é `bbec0c93a0dd4085b0d12e91c67fe9c288fd1c45`, com Python 3.11.9.
 O plano tem SHA-256 `87588bd3cf5415648042edb5b17c133a20aea7ee3ef813088fe86063e3142d1e`.
 Tabela e figura integram este guia. A explicação de duas páginas para os professores está
-no capítulo final de `outputs/documentacao/guias/01_brkga_e_api.pdf`. O PDF de origem
-fica preservado em `outputs/documentacao/acervo/guias_originais.zip`.
+no capítulo final de `outputs/documentacao/guias/01_brkga_e_api.pdf`. A seleção de
+páginas e o SHA-256 do PDF de origem constam em `outputs/documentacao/guias/manifesto.json`.
 Campanha e PDFs gerados são ignorados pelo Git e devem acompanhar a transferência do acervo.
 
 ## CPLEX UFES

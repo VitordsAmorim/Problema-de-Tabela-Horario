@@ -13,8 +13,8 @@
   "guias": [
     {
       "arquivo": "01_brkga_e_api.pdf",
-      "paginas": 32,
-      "sha256": "60291903635dc9e5d494eb92277dcebba87d1b82cf708ed07a2236f0e4ef70ac",
+      "paginas": 44,
+      "sha256": "b4dddd33845a99099d9dcc897011503950b13dfb5820cc903e2261519c3f3cae",
       "selecao": [
         {
           "fonte": "brkga_ufes_por_extenso.pdf",
@@ -71,7 +71,16 @@
           ],
           "sha256": "665e7ce0eecbd110a3685cdc544330f07fb1f7db77a9c9f67f1ad967275272e4"
         }
-      ]
+      ],
+      "abertura": {
+        "paginas": 13,
+        "sha256": "75b054b8f04e4dc39b7e3d348ffe3f2a9c77d041092180efb13f74aef5bbdbb6",
+        "fontes": {
+          "scripts/analises/caderno_brkga_ufes.py": "dbe1d37ad42607631c066310b502b4a932a5d5caede628d83752afd13f751cab",
+          "scripts/analises/consolidar_guias.py": "edac58de014e3de6f9c46fbbdb9a4099ece5d155fc736e9aeb41cf89ff4df637",
+          "notebooks/brkga_toy/estudar_api_ufes.py": "0044199f2415141a3a9dfb162646cf7fca2bd165090ab2f8ce8913a3ec8b9502"
+        }
+      }
     },
     {
       "arquivo": "02_alns_e_modelo_exato.pdf",

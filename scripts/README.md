@@ -37,6 +37,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Horários irace | `analises/gerar_horarios_irace.py` |
 | Regressão Toy | `manutencao/validar_fluxo_acervo.py` |
 | Conferir documentação | `manutencao/verificar_consistencia_docs.py` |
+| Atualizar o caderno BRKGA UFES no volume 01 local | `analises/consolidar_guias.py --somente-brkga` |
 | Ficha de parâmetros | `analises/gerar_planilha_parametros.py` |
 | Catálogo opcional de operadores e pesos | `analises/gerar_catalogo_alns.py --saida ARQUIVO.xlsx` |
 | Testes gerenciados | `manutencao/teste_rapido.py` |
