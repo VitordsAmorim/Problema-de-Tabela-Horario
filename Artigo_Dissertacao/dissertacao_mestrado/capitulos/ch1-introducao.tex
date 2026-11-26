@@ -25,8 +25,9 @@ problema; configurar os métodos com protocolos de treino e seleção; e medir
 qualidade, factibilidade e variabilidade sob orçamentos registrados.
 
 O ALNS reativo é o método proposto e o BRKGA oferece uma comparação heurística.
-Na UFES, CPLEX, HiGHS e GLPK podem resolver a mesma formulação MILP para obter
-limites e soluções de referência, conforme o certificado de cada execução.
+Na UFES, CPLEX, HiGHS e GLPK resolveram a mesma formulação MILP. Os certificados
+obtidos estabelecem a FO ótima das doze instâncias reais e da Toy sob as
+fixações de referência (Seção~\ref{sec:referencias-exatas-ufes}).
 
 Três perguntas orientam a avaliação da Seção~\ref{sec:evidencia-itc-ufes}.
 Primeiro, as violações e os custos calculados para as grades do ITC coincidem
@@ -49,13 +50,12 @@ sementes da busca não altera a inicial dentro de uma comparação pareada.
 A confiabilidade é examinada por testes pequenos de restrições, rejeição de
 movimentos, conservação dos índices, preservação da incumbente e igualdade
 entre avaliação incremental e completa. A amostra histórica usa quatro
-instâncias reais e a Toy como controle funcional. O treino corrente contém
-ALG\_20232, ALG\_20241, ALG\_20251, ALG\_20252, VIX\_20232 e VIX\_20241;
-as seleções preservadas abrangem apenas as quatro originais. ALG\_20261,
-ALG\_20262, VIX\_20251, VIX\_20252, VIX\_20261 e VIX\_20262 compõem o conjunto
-reservado aprovado por hash. A declaração histórica de ausência de influência
-não cobre automaticamente os lotes ALNS posteriores; sua auditoria continua
-pendente. O capítulo experimental distingue os controles por iterações da
+instâncias reais e a Toy como controle funcional. O treino corrente abrange
+os semestres 2023/2, 2024/1 e 2025/1 de Alegre e Vitória. As instâncias
+dos dois campi de 2025/2, 2026/1 e 2026/2 compõem o conjunto reservado
+aprovado por hash. ALG\_20252 participou de uma
+sintonia e seleção anterior do ALNS. A auditoria sobre a influência de outros
+lotes ALNS permanece pendente. O capítulo experimental distingue os controles por iterações da
 sintonia temporal e das coletas preliminares já realizadas, sem reinterpretar
 os resultados históricos como avaliações do protocolo corrente ampliado.
 

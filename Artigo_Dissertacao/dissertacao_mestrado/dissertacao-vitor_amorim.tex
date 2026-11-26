@@ -267,6 +267,9 @@ Na sintonia temporal UFES, 353 avaliações de racing e 72 reavaliações de tre
 selecionaram a configuração aplicada em 100 execuções factíveis, com dez sementes
 em cada uma de dez instâncias e 180 segundos totais por execução. Em cada instância,
 a melhor FO do ALNS foi inferior à da inicial e, nas seis de Vitória, à da referência Manual reconstruída.
+Uma formulação inteira mista forneceu ótimos de referência para as doze instâncias
+reais e a Toy. O CPLEX certificou os 13 ótimos, o HiGHS certificou onze e o GLPK
+obteve soluções factíveis nas 13 sem comprovar otimalidade.
 O BRKGA tem coletas exploratórias de duas sementes, com orçamentos distintos;
 esses lotes não sustentam superioridade entre métodos. Um estudo separado de
 120 pares favoreceu duas chaves sob suas condições. No ITC, os testes de
@@ -297,7 +300,10 @@ Time-based UFES tuning used 353 racing evaluations and 72 training reevaluations
 to select the configuration applied in 100 feasible runs: ten seeds on each of
 ten instances, with a total budget of 180 seconds per run. The best ALNS objective
 value was lower than the initial value on each instance and lower than the reconstructed
-manual timetable's value on all six Vitória instances. Exploratory BRKGA batches use two seeds and different time
+manual timetable's value on all six Vitória instances. A mixed-integer formulation
+provided reference optima for the twelve real instances and the Toy instance.
+CPLEX proved optimality on all thirteen, HiGHS on eleven, and GLPK found feasible
+schedules on all thirteen without proving optimality. Exploratory BRKGA batches use two seeds and different time
 budgets, precluding claims of superiority between methods. A separate study
 of 120 pairs favored two keys under its conditions. For ITC, correctness tests
 use the official validator. Exploratory ALNS results are compared with published

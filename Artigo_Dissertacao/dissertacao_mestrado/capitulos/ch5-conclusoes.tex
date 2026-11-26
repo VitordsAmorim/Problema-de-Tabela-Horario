@@ -7,11 +7,14 @@ O BRKGA usa decodificadores determinísticos próprios para UFES e ITC. No
 ITC, a suíte confronta com o validador oficial as grades de uma busca curta
 do ALNS e as obtidas ao decodificar um cromossomo por instância no BRKGA.
 Na UFES, restrições como capacidade de sala e elegibilidade docente exigem
-verificação no modelo local. O MILP permite obter referências exatas quando
-o solver fornece um certificado para a instância e suas fixações.
+verificação no modelo local. Com a mesma formulação MILP, o CPLEX comprovou
+o ótimo nas doze instâncias reais e na Toy, e o HiGHS em onze das 13.
+O GLPK produziu grades factíveis em todas e igualou o ótimo da Toy sem
+certificá-lo. Esses valores permitem medir a distância ao ótimo de grades
+que atendam às mesmas fixações e sejam avaliadas com os mesmos dados e pesos.
 
 A seleção histórica UFES a 740 iterações utilizou quatro instâncias de treino. O protocolo
-corrente inclui também ALG\_20251 e ALG\_20252, ambas com factibilidade comprovada,
+corrente inclui também ALG\_20251 e VIX\_20251, ambas com factibilidade comprovada,
 totalizando seis instâncias de treino e seis reservadas. As três rodadas registradas
 totalizam 29.984 avaliações, sem avisos de orçamento. Isso não constitui
 avaliação final nem demonstra generalização ou vantagem da seleção reativa.

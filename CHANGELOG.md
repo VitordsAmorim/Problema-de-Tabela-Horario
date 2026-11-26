@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 26/11/2026 — Ótimos de referência para a UFES
+
+O artigo usa o CPLEX como referência porque ele certificou o ótimo da Toy e das doze
+instâncias reais. A dissertação apresenta as 39 resoluções da mesma formulação e
+separa o valor da melhor grade factível da prova obtida por cada solver. Essa distinção
+é observável na Toy, em que o GLPK encontrou a FO ótima de 25 e encerrou por tempo.
+As tabelas usam a campanha `referencia_milp_ufes_3600s` da Brisingr (revisão
+`b045f9a`). Os certificados valem para as fixações e os pesos registrados nessa campanha.
+
 ## 25/11/2026 — Prazo único e registro da tentativa final do ALNS UFES
 
 Para identificar a grade factível disponível antes do limite, o executor e a busca

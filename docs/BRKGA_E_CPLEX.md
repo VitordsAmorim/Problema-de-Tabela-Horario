@@ -1070,12 +1070,17 @@ o maior limite inferior e a menor FO factível disponíveis delimitam o valor ó
 Campos sem medição ficam vazios. O GLPK usa o limite da relaxação linear inicial
 quando para por tempo.
 
+A campanha `referencia_milp_ufes_3600s` da Brisingr, na revisão `b045f9a`, tem
+39 execuções concluídas com grade factível. O CPLEX provou 13 ótimos e o HiGHS
+provou 11. O GLPK encerrou por tempo nas 13 instâncias e atingiu a FO ótima na Toy.
+Em ALG_20261, o HiGHS registrou 14.936,54 s com limite configurado de 3.600 s.
+
 Para comparar a qualidade do ALNS reativo e do BRKGA, conferir instância, pesos e
 fixações e reavaliar a grade. Para um ótimo comprovado positivo $z^*$, calcular o
 desvio percentual como $100(FO-z^*)/z^*$. Se $z^*=0$, usar a diferença absoluta.
 Manter o gap do próprio solver em coluna separada. Para comparar tempos, indicar a
-máquina, o número de threads e o que cada cronômetro inclui. A campanha MILP dispõe de
-até 3.600 s de solver para obter certificados. Na comparação temporal UFES, o ALNS
+máquina, o número de threads e o que cada cronômetro inclui. O limite configurado na
+campanha MILP é de 3.600 s de solver. Na comparação temporal UFES, o ALNS
 reativo e o BRKGA dispõem de 180 s totais por execução. Apresentar os resultados de
 treino e reservados separadamente e usar as referências das reservadas após congelar
 as decisões de parâmetros e orçamento.

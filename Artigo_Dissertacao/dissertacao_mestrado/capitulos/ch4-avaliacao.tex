@@ -14,8 +14,8 @@ A comparação final sob tempo comum e a ablação ainda não têm campanha
 científica concluída. As calibrações são específicas da máquina, das entradas
 e do paralelismo; seus valores não são transferidos ao treino ampliado.
 \section{Partições, orçamento e unidade experimental}
-O treino UFES contém ALG\_20232, ALG\_20241, ALG\_20251, ALG\_20252,
-VIX\_20232 e VIX\_20241. A caracterização das doze instâncias reais atuais
+O treino UFES contém ALG\_20232, ALG\_20241, ALG\_20251, VIX\_20232,
+VIX\_20241 e VIX\_20251. A caracterização das doze instâncias reais atuais
 está na Tabela~\ref{tab:instancias-ufes}. As duas instâncias de Alegre de 2025 têm testemunhas
 completas e factíveis, com 91 e 99 aulas, respectivamente, revalidadas pelo
 avaliador canônico após reconstruir os índices. Essa verificação não é
@@ -24,14 +24,14 @@ campanha comparativa nem seleção de parâmetros. A entrada de 2025/1 usa
 inexistente \texttt{TOPOC2}, por decisão do autor.
 \input{../tabelas/instancias_ufes.tex}
 
-As campanhas de sintonia, seleção e calibração preservadas neste capítulo
-usam a amostra original de quatro instâncias, sem as duas ALG de 2025.
+As seleções de \texttt{r03\_c374} e \texttt{r01\_elite004} descritas neste capítulo
+usaram a amostra original de quatro instâncias.
 O treino ampliado exige iniciais explícitas e calibração próprias; os
 resultados preservados não são estendidos às novas instâncias.
-As seis reservadas são ALG\_20261, ALG\_20262, VIX\_20251, VIX\_20252,
-VIX\_20261 e VIX\_20262. A Toy é controle funcional e exemplo didático,
-sem substituir a avaliação em instâncias reais. Em 11/11/2026, as quatro
-reservadas de Vitória passaram a representar só a turma regular do semestre
+As seis reservadas são ALG\_20252, ALG\_20261, ALG\_20262, VIX\_20252,
+VIX\_20261 e VIX\_20262. A Toy é controle funcional e exemplo didático.
+Em 11/11/2026, as quatro instâncias de Vitória de 2025 e 2026
+passaram a representar só a turma regular do semestre
 (períodos da paridade do semestre, primeira turma de cada curso, sem optativas)
 e foram reaprovadas por hash. O cadastro vigente de Vitória considera LabGrad1
 com 44 lugares, LabGrad2 com 30 e LabGrad3 com 45, além de LabGrad4 com 45 lugares
@@ -154,16 +154,43 @@ posteriores ao limite nominal.
 \fonte{Elaboração própria. As larguras são esquemáticas.}
 \end{figure}
 
-Para estabelecer a referência de qualidade na UFES, o protocolo prevê até uma hora
-(3.600 segundos) de resolução por solver e por instância. CPLEX, HiGHS e GLPK
-recebem a mesma formulação, os mesmos pesos e fixações, na mesma máquina, com uma
-thread e sem solução inicial de busca. Cada solver pode encerrar antes do prazo ao
-comprovar otimalidade ou inviabilidade. A montagem e a validação são contabilizadas
-separadamente do tempo de resolução. O GLPK serve também como verificação auxiliar.
-Os solvers podem comprovar a mesma FO ótima com grades distintas.
-Um ótimo comprovado serve de referência para
-as soluções obtidas pelas meta-heurísticas em 180 segundos. Quando o prazo termina
-sem prova, registram-se a melhor FO factível e o limite inferior, quando disponíveis.
+\subsection{Referências exatas para as instâncias UFES}
+\label{sec:referencias-exatas-ufes}
+
+A Tabela~\ref{tab:resultados-milp-ufes} apresenta o menor custo possível para
+cada instância e as soluções encontradas pelos três solvers. CPLEX~22.2.0.0,
+HiGHS~1.15.1 e GLPK~5.0 resolveram o MILP da Seção~\ref{sec:milp-ufes} na
+Brisingr. Para cada instância, os três receberam os mesmos pesos e fixações,
+com uma thread, sem início MIP e com limite configurado de 3.600~s. Cada par
+de solver e instância contribuiu com uma execução concluída. CPLEX e HiGHS usaram a semente~7.
+O GLPK não expõe esse parâmetro. O avaliador UFES confirmou a factibilidade e a
+FO das 39 grades finais. O tempo de resolução exclui a montagem e a validação.
+
+\input{../tabelas/resultados_milp_ufes.tex}
+
+O CPLEX comprovou o ótimo na Toy e nas doze instâncias reais. O HiGHS produziu
+o mesmo certificado em onze instâncias. Nas duas restantes, ALG\_20261 e
+ALG\_20262, encerrou por tempo com FOs de 745 e 1530 e limites inferiores de
+715 e 1485, respectivamente. Em ALG\_20261, o registro situa a melhor
+incumbente em 1.041,99~s, mas mede 14.936,54~s até o encerramento do solver.
+O tempo observado foi mantido na tabela e essa execução fica fora de comparações
+de desempenho que exijam o cumprimento do limite temporal.
+
+O GLPK encerrou por tempo nas 13 instâncias. Na Toy encontrou a FO ótima de
+25, embora a execução tenha terminado sem certificado. Esse caso ilustra a
+diferença entre a distância da solução ao ótimo conhecido e o gap da própria
+execução. O gap $g$ compara a FO da incumbente ao limite inferior da execução,
+em porcentagem da FO. Para o GLPK, esse limite vem da relaxação linear inicial.
+Na Toy ele foi aproximadamente $-4{,}82$, o que explica o gap de 119,29\%
+mesmo com a solução ótima em mãos.
+
+Os certificados valem para as instâncias, os pesos e as fixações do manifesto
+da campanha \path{referencia_milp_ufes_3600s}, executada na revisão Git
+\texttt{b045f9a}. A tabela utiliza o arquivo \path{analise/execucoes.csv} da
+campanha. A comparação de uma grade heurística com essas referências
+exige verificar a compatibilidade das fixações e reavaliar a grade com os
+mesmos dados e pesos. As meta-heurísticas dispõem de 180~s totais no protocolo
+temporal, enquanto o MILP fornece uma referência de qualidade por instância.
 
 \subsection{Referência Manual das grades de Vitória}
 \label{sec:manual-ufes}
@@ -191,7 +218,7 @@ encontro, priorizando a compatibilidade de tipo e capacidade, a permanência
 em algum local publicado e, em seguida, a estabilidade de sala. A ocupação
 simultânea de um recurso por duas aulas é proibida. Disciplinas de outros
 departamentos também usam recursos do cadastro da instância. Dos 312 encontros
-das quatro instâncias reservadas, 210 usam um local publicado, 27 deles no
+das quatro instâncias de Vitória de 2025 e 2026, 210 usam um local publicado, 27 deles no
 lado escolhido de uma célula com alternativas; 69 são reatribuídos e 33
 recebem recurso do cadastro por ausência de local publicado nele.
 
@@ -229,13 +256,13 @@ do mesmo arquivo LaTeX gerado após a validação. O manifesto identifica
 fontes, instâncias, pesos, código e saídas por hash. Essa reconstrução não
 executa ALNS nem altera seus parâmetros ou iniciais. Comparações com os
 algoritmos exigem a mesma versão de instância, pesos e avaliador. Os valores
-de 2023/2 e 2024/1 são descritivos, pois essas instâncias pertencem ao treino;
+de 2023/2, 2024/1 e 2025/1 são descritivos, pois essas instâncias pertencem ao treino;
 resultados de campanhas anteriores não são comparados diretamente a $f_M$.
 
 \section{Resultados temporais preliminares UFES}
 \label{sec:resultados-temporais-ufes}
 As Tabelas~\ref{tab:ufes-180s} e~\ref{tab:brkga-180s} apresentam os lotes
-preliminares de dez instâncias, anteriores à inclusão de Alegre 2025/1 e 2025/2 no treino.
+preliminares de dez instâncias, coletados quando o treino continha quatro instâncias.
 O ALNS usa \texttt{r01\_elite004}, dez sementes por instância e 180 segundos
 totais por execução na Brisingr, com 100 execuções completas e factíveis.
 O BRKGA usa brkgaAPI, dois genes por aula, configuração 3 e duas sementes por instância,
@@ -263,10 +290,13 @@ compartilhado com o artigo; não foram realizadas novas execuções para esses c
 A coleta ALNS apresenta factibilidade em todas as execuções observadas e
 melhora a FO das dez iniciais. Onde existe referência Manual compatível,
 as melhores FOs também são menores que as da reconstrução institucional.
-Isso evidencia capacidade de melhoria sob as restrições e os pesos do modelo,
-sem demonstrar ótimo, superioridade entre métodos ou efeito isolado da seleção
-reativa. O Manual é uma grade fixa, não uma observação independente repetida
-a cada semente; seus percentuais não constituem um teste pareado de métodos.
+Reavaliamos as 100 grades factíveis sob os mesmos pesos e fixações dos
+certificados da Tabela~\ref{tab:resultados-milp-ufes}. Em oito das dez instâncias,
+a melhor das dez sementes ficou a menos de 5\% do ótimo. O desvio
+$100(f_{best}-z^*)/z^*$ variou de 1,55\% em ALG\_20232 (1310 ante o ótimo de 1290)
+a 25,00\% em VIX\_20241 (25 ante 20). Nesta última instância, uma diferença de
+cinco pontos de FO produziu o maior desvio percentual. O Manual é uma única grade
+por instância. O efeito da seleção reativa requer uma comparação pareada entre variantes.
 
 A dispersão pequena em algumas instâncias e a FO constante em VIX\_20232
 indicam estabilidade sob essa inicial e esse orçamento. Não comprovam saturação
@@ -507,10 +537,11 @@ já existente; não resultam de novas execuções ou de mistura com o piloto ini
 
 \section{Ameaças à validade}
 
-As quatro instâncias originais UFES participaram da sintonia; repartição não
-cria teste independente. O treino corrente tem seis instâncias, mas as seleções
-preservadas não incluem as duas ALG de 2025. As seis reservadas têm aprovação
-do autor por hash. A declaração histórica de ausência de influência abrange
+As quatro instâncias originais UFES participaram das seleções de
+\texttt{r03\_c374} e \texttt{r01\_elite004}. As seis reservadas têm aprovação
+do autor por hash. ALG\_20252 integrou o treino em outra campanha de sintonia
+e seleção do ALNS, o que impede tratá-la como teste historicamente independente.
+A declaração histórica de ausência de influência abrange
 as verificações nela listadas, sem resolver a exposição dos lotes ALNS
 posteriores nas duas máquinas. Essa auditoria continua pendente; os lotes
 temporais são descritivos, sem declarar independência histórica do teste.

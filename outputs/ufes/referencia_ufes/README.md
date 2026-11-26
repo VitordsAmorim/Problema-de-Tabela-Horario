@@ -116,8 +116,9 @@ latexmk -pdf dissertacao-vitor_amorim.tex
 ```
 
 O primeiro comando é executado em `artigo_dissertacao/Artigo_SBPO2026_LaTeX` e o segundo,
-em `artigo_dissertacao/dissertacao_mestrado`. A Tabela 6 do artigo e a tabela Manual da
-dissertação usam as mesmas macros numéricas. A explicação das simplificações permanece
+em `artigo_dissertacao/dissertacao_mestrado`. As tabelas de resultados preliminares
+do artigo e a tabela Manual da dissertação usam as mesmas macros para a FO institucional.
+A explicação das simplificações permanece
 nos respectivos textos. Os PDF são produzidos em `build/` de cada documento.
 
 ## Sensibilidade da compactação

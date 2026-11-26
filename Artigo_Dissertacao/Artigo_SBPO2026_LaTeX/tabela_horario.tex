@@ -88,17 +88,16 @@
 \vspace{8mm}
 % Resultados preliminares; não atribuir conclusões a campanhas ainda pendentes.
 \begin{resumo}
-Este artigo apresenta um \emph{Adaptive Large Neighborhood Search} (ALNS)
-para tabela-horário universitária, com seleção reativa baseada na qualidade
-média das candidatas, inclusive rejeitadas, e aceitação por
-\emph{Simulated Annealing}. Os modelos UFES e ITC-2007 CB-CTT/UD2 usam
-regras próprias. A avaliação distingue a ablação reativa--uniforme da
-comparação do método completo com BRKGA. Na coleta preliminar UFES,
-dez sementes por instância e 180 segundos totais por execução reduziram
-a FO média entre 11,96\% e 92,50\% frente às iniciais fixas, com 100
-execuções factíveis em dez instâncias. O ganho específico da seleção
-reativa e a comparação confirmatória permanecem pendentes; as coletas
-BRKGA e ITC são exploratórias.
+O \emph{Adaptive Large Neighborhood Search} (ALNS) proposto para tabela-horário
+universitária seleciona operadores pela qualidade média das candidatas, inclusive
+as rejeitadas, e usa aceitação por \emph{Simulated Annealing}. UFES e ITC-2007
+CB-CTT/UD2 têm modelos próprios. Em dez instâncias UFES, o ALNS produziu 100
+grades factíveis com dez sementes por instância e 180 segundos totais por execução.
+A função objetivo média caiu entre 11,96\% e 92,50\% frente às iniciais fixas.
+O CPLEX certificou o ótimo das doze instâncias reais e da Toy. Em oito das dez
+instâncias da coleta, a melhor grade do ALNS ficou a menos de 5\% do ótimo.
+O efeito da seleção reativa requer ablação frente à seleção uniforme.
+A comparação com BRKGA e os resultados ITC são exploratórios.
 % DADOS-RESUMO: substituir o fechamento somente após concluir os contrastes
 % da Seção de análise confirmatória, identificando magnitude e alcance.
 \end{resumo}
@@ -110,17 +109,16 @@ Tabela-horário universitária. Adaptive Large Neighborhood Search. Seleção ad
 \noindent\textbf{Tópicos:} MH -- Meta-heurísticas; OA -- Outras Aplicações em PO.
 \medskip
 \begin{abstract}
-This paper presents an \emph{Adaptive Large Neighborhood Search} (ALNS)
-for university timetabling, with reactive selection based on mean candidate
-quality, including rejected candidates, and \emph{Simulated Annealing} acceptance.
-The UFES and ITC-2007 CB-CTT/UD2 models use their own rules.
-The evaluation distinguishes reactive--uniform ablation from whole-method
-comparison against a BRKGA. In the preliminary UFES collection, ten seeds per
-instance and a total budget of 180 seconds per run yielded mean objective
-reductions ranging from 11.96\% to 92.50\% relative to fixed initial timetables,
-with 100 feasible runs across ten instances. The specific benefit of reactive
-selection and confirmatory comparison remain pending; the BRKGA and ITC
-collections are exploratory.
+The proposed \emph{Adaptive Large Neighborhood Search} (ALNS) for university
+timetabling selects operators by mean candidate quality, including rejected
+candidates, and uses \emph{Simulated Annealing} acceptance. UFES and ITC-2007
+CB-CTT/UD2 use separate models. On ten UFES instances, ten seeds per instance
+and 180 seconds per run yielded 100 feasible timetables. Mean objective values
+fell by 11.96\% to 92.50\% relative to the fixed initial timetables.
+CPLEX proved optimality for all twelve real instances and the toy instance.
+The best ALNS timetable was within 5\% of the optimum on eight of the ten
+instances studied. Isolating the effect of reactive selection requires an
+ablation against uniform selection. The BRKGA comparison and ITC results are exploratory.
 \end{abstract}
 \medskip
 \begin{keywords}
@@ -156,9 +154,9 @@ por uniforme na configuração congelada? \textbf{Q2}, como ALNS e BRKGA se
 comparam sob o mesmo orçamento? \textbf{Q3}, quais componentes e trajetórias
 explicam as diferenças observadas? O ITC-2007 CB-CTT/UD2 delimita a
 transferência da estrutura de busca, com regras e sintonia próprias.
-A evidência disponível é preliminar; os espaços da
-Seção~\ref{sec:analise-confirmatoria} reservam a resposta às três perguntas
-para os resultados das campanhas correspondentes.
+A evidência sobre as meta-heurísticas é preliminar. A
+Seção~\ref{sec:analise-confirmatoria} descreve as campanhas necessárias
+para responder às três perguntas.
 
 \section{Revisão da literatura e posicionamento}
 \label{sec:literatura}
@@ -579,19 +577,55 @@ $\pi$ & Penalidade interna por aula ausente & 100 a 10000 & $5782{,}647534$ \\
 Ambos usam Friedman, elitismo, confiança 0,95 e pós-seleção desativada.
 Os esforços de seis e 24 horas são desiguais, sem estabelecer comparação comum.
 
-O treino atual acrescenta ALG\_20251 e ALG\_20252, cujas grades completas
-(91 e 99 aulas) foram revalidadas, sem medir desempenho.
-Novas iniciais e calibração nas seis precedem a sintonia corrente na VIX,
-com rodadas independentes e sementes inéditas; não há resultados aqui.
+O treino atual acrescenta ALG\_20251 e VIX\_20251 às quatro instâncias da
+sintonia descrita acima. ALG\_20252, hoje reservada, participou da sintonia
+e da seleção do ALNS em uma campanha anterior. A sintonia para o treino
+atual exige iniciais e calibração nas seis instâncias.
 O protocolo de comparação prevê 20 execuções por instância e método,
 mesma máquina, 180 s totais, entradas, pesos e fixações;
 ainda não há resultados dessa avaliação final.
 A coleta ALNS é preliminar, com dez sementes por instância:
 quatro de treino à época e seis reservadas com auditoria pendente,
 sem as duas ALG de 2025.
-As tabelas disponíveis conservam esse alcance. Resultados adicionais de
+As tabelas das meta-heurísticas conservam esse alcance. Resultados adicionais de
 irace pertencem à seleção no treino; sua incorporação não substitui a
 ablação nem a avaliação com configuração congelada.
+
+\subsection{Ótimos de referência para as instâncias UFES}
+O CPLEX 22.2.0.0 resolveu a formulação linear inteira mista na Brisingr,
+com uma execução por instância, uma \emph{thread}, semente 7, tolerâncias
+de gap absoluto e relativo iguais a zero e limite de 3.600~s de otimização.
+A grade de referência definiu as fixações de cada instância, sem fornecer
+solução inicial ao solver. O avaliador UFES validou as grades ótimas.
+A Tabela~\ref{tab:ufes-cplex} informa o mínimo da FO da Equação~\eqref{sec:objetivo}
+para cada conjunto de entradas, pesos e fixações. O tempo mede a otimização
+até a prova, excluindo a montagem do modelo e a validação da grade.
+
+% Campanha referencia_milp_ufes_3600s, revisão b045f9a28645c1f1f9a57d6abf5ed7388d64841e.
+% Fonte: outputs/ufes/milp/campanhas/referencia_milp_ufes_3600s/analise/execucoes.csv
+% SHA-256 do CSV: a1d73f171fe3843a962805dcf6839737b831cac6fdffa9309b9f25da35466c04.
+\begin{table}[htbp]
+\centering\small
+\caption{Ótimo certificado ($z^*$) e tempo de otimização do CPLEX ($t$)
+por instância UFES. Os grupos seguem a partição atual.}
+\label{tab:ufes-cplex}
+\begin{tabular}{@{}lrr@{\hspace{3em}}lrr@{}}
+\toprule
+\multicolumn{3}{c}{Treino} & \multicolumn{3}{c}{Teste reservado} \\
+\cmidrule(r){1-3}\cmidrule(l){4-6}
+Instância & $z^*$ & $t$ (s) & Instância & $z^*$ & $t$ (s) \\
+\midrule
+ALG\_20232 & 1290 & 130,59 & ALG\_20252 & 1495 & 385,31 \\
+ALG\_20241 &  115 &  63,86 & ALG\_20261 &  715 & 1.302,86 \\
+ALG\_20251 &  715 & 625,92 & ALG\_20262 & 1495 & 1.605,06 \\
+VIX\_20232 &  125 &  19,06 & VIX\_20252 &  425 & 24,50 \\
+VIX\_20241 &   20 &   1,26 & VIX\_20261 &  310 & 2,53 \\
+VIX\_20251 &  515 &   2,86 & VIX\_20262 &  425 & 10,33 \\
+\midrule
+\multicolumn{6}{c}{Controle didático (Toy-UFES)\qquad $z^*=25$\qquad $t=1{,}75$~s} \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \subsection{Resultados preliminares UFES}
 \label{sec:ufes-180s}
@@ -633,6 +667,10 @@ Entradas, pesos e assinatura coincidem nas colunas atuais.
 $f_C$ é uma inicial por instância; ALNS reporta a melhor factível até 180 s.
 $f_{best}$, $f_{avg}$ e DP são mínimo, média e desvio-padrão amostral;
 $gap_M=100(f_M-f_{best})/f_M$, omitido sem Manual ou com $f_M=0$.
+Reavaliamos as 100 grades do ALNS com os pesos e as fixações da campanha CPLEX.
+O desvio $100(f_{best}-z^*)/z^*$ variou de 1,55\% em ALG\_20232
+(1310 ante 1290) a 25,00\% em VIX\_20241 (25 ante 20). Neste último caso,
+cinco pontos de FO explicam o maior desvio relativo.
 Para qualificar o desempenho típico, definem-se, para referências positivas,
 $g_{\bar C}=100(f_C-f_{avg})/f_C$ e
 $g_{\bar M}=100(f_M-f_{avg})/f_M$. Na coleta preliminar,
@@ -897,6 +935,8 @@ Na evidência preliminar UFES, a FO média melhora entre 11,96\% e 92,50\%
 em relação às iniciais fixas, com dez sementes por instância. A factibilidade
 preservada e a redução das penalidades caracterizam esse fluxo condicionado
 às iniciais; não demonstram, isoladamente, vantagem da seleção reativa.
+Em oito das dez instâncias da coleta, a melhor grade das dez sementes ficou
+a menos de 5\% do ótimo certificado pelo CPLEX.
 As coletas BRKGA e ITC delimitam comparações ainda exploratórias.
 
 \begin{quote}\small
