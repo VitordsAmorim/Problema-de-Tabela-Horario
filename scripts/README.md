@@ -31,6 +31,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Lote legado ALNS UFES: 20 sementes, 180 s de busca, térmico de 740 | `experimentos/executar_alns_ufes.py --conferir` |
 | Lote MILP: CPLEX/HiGHS/GLPK | `experimentos/milp_lote.py` |
 | Referência exata UFES na Toy e nas doze reais, até 1 h por solver e instância | [executar_referencias_exatas_ufes.bat](experimentos/executar_referencias_exatas_ufes.bat) com `conferir` ou `executar` |
+| Tempo até o ótimo, 14 pares HiGHS/GLPK na Brisingr, 3 h por par | O mesmo BAT com `conferir --complementar` ou `executar --complementar` |
 | Executar os três solvers exatos na Toy, 180 s por solver | `experimentos/executar_exatos_ufes.bat`; `--conferir` apenas valida ambiente e referência |
 | Consultar registro / irace | `analises/consultar_resultado.py`, `analises/consultar_irace.py` |
 | Exportar Excel/CSV | `analises/reexportar_resultado.py` |

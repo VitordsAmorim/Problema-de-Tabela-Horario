@@ -925,9 +925,12 @@ Instalar nesta `.venv`, sem reinstalar o runtime CPLEX licenciado:
 ```
 
 O backend admite uma thread e gap relativo; rejeita início MIP, threads maiores e gap
-absoluto não zero. A semente não é aplicada. Sem callback portátil no binding, não informa
-nós, primeira incumbente ou trajetória de melhorias. Em parada antecipada, registra somente
-o limite da relaxação LP resolvida antes do MIP; o gap calculado com esse limite é conservador.
+absoluto não zero. A semente não é aplicada. O backend cronometra os anúncios de nova
+incumbente do GLPK, incluindo as soluções das heurísticas, desde o início da relaxação
+linear. O tempo até a melhor solução corresponde ao primeiro anúncio com a FO da grade
+validada. O campo fica vazio quando falta esse anúncio. Os registros da campanha de uma
+hora guardam apenas o resultado final do GLPK. A contagem de nós permanece indisponível.
+Em parada antecipada, o limite da relaxação LP inicial fornece um gap conservador.
 Um certificado `GLP_OPT` permite usar a FO como limite. O tempo do solver inclui LP e MIP.
 Estas diferenças aparecem em `capacidades`, `parametros_sem_equivalente` e
 `fonte_limite_inferior`; ausências não são valores zero.
@@ -1084,6 +1087,43 @@ campanha MILP é de 3.600 s de solver. Na comparação temporal UFES, o ALNS
 reativo e o BRKGA dispõem de 180 s totais por execução. Apresentar os resultados de
 treino e reservados separadamente e usar as referências das reservadas após congelar
 as decisões de parâmetros e orçamento.
+
+### Campanha complementar de tempo até o ótimo
+
+Na Brisingr, o [plano complementar](../config/ufes/milp_tempo_ate_otimo.json) identifica os
+14 pares que terminaram acima da FO certificada pelo CPLEX na campanha de uma hora. O HiGHS
+repete ALG_20261 e ALG_20262 (alvos 715 e 1.495). O GLPK repete as 12 instâncias reais.
+Na Toy, o GLPK já atingiu a FO ótima 25. A Toy serve para testar o cronômetro.
+
+```bat
+.\scripts\experimentos\executar_referencias_exatas_ufes.bat conferir --complementar
+.\scripts\experimentos\executar_referencias_exatas_ufes.bat executar --complementar
+```
+
+`conferir` reavalia os registros de origem e compara as matrizes, versões dos solvers,
+fixações e pesos. Cada resolução começa do zero, sem início MIP, com uma thread e a
+semente registrada 7. O ótimo conhecido serve para análise. A busca continua até a
+prova ou até 10.800 s de resolução. O orçamento sequencial é de até 42 horas de solver,
+além da montagem, validação e gravação. A saída fica em
+`outputs/ufes/milp/campanhas/tempo_ate_otimo_milp_ufes_10800s/`. Repetir o comando
+`executar --complementar` na revisão congelada retoma os pares pendentes.
+
+O supervisor mantém o Windows ativo e mede a chamada ao solver em um processo separado.
+O registro guarda o tempo de parede, o tempo de CPU do processo e os horários UTC de
+início e fim. Se a chamada continuar ativa cinco segundos após o teto, o supervisor
+interrompe o processo e registra a falha em `supervisao/`. A margem permite o retorno
+da chamada nativa. O corte dos resultados permanece em 10.800 s.
+
+Em `analise/execucoes.csv`, `tempo_ate_alvo_s` marca a primeira melhoria que atingiu a
+FO ótima dentro do prazo. `tempo_ate_prova_s` marca o término com certificado próprio
+dentro do prazo. Para as execuções que esgotaram as três horas antes de atingir o ótimo,
+consultar `censurado_ao_limite`, `melhor_fo_no_prazo`, `tempo_melhor_fo_no_prazo_s` e
+`desvio_absoluto_alvo`. Uma falha de execução ou um instante desconhecido têm classificação
+própria em `situacao_alvo`. A coluna `fo` e a tabela `referencias.csv` descrevem o resultado
+final devolvido pelo solver, inclusive quando o retorno ultrapassa o teto. Se a grade
+melhorou após o prazo, a FO anterior vem do evento cronometrado. O campo
+`fo_no_prazo_confere_com_grade_final` indica quando a FO no prazo coincide com a da
+grade final reavaliada.
 
 ### Referência e comparação de solvers
 

@@ -1,0 +1,11 @@
+{
+  "campanha_origem": "outputs/ufes/milp/campanhas/referencia_milp_ufes_3600s",
+  "manifesto_sha256": "254e3594a92206871ed49f0089ce1ea7c10011e76c0054b5b8ebaef181450e96",
+  "pares": {
+    "highs": ["ALG_20261", "ALG_20262"],
+    "glpk": [
+      "ALG_20232", "ALG_20241", "ALG_20251", "ALG_20252", "ALG_20261", "ALG_20262",
+      "VIX_20232", "VIX_20241", "VIX_20251", "VIX_20252", "VIX_20261", "VIX_20262"
+    ]
+  }
+}

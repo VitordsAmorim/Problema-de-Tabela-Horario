@@ -21,6 +21,7 @@ from .brkga import assinatura_execucao, conferir_referencia
 from .brkga import detalhar as reavaliar_grade
 from .contratos import RegistroMILP
 from .iniciais import identidade_inicial, resolver_inicial
+from .milp_supervisao import RelogioResolucao
 from .persistencia import serializar_json, sha256_bytes
 from .registros import salvar_registro
 from .revisoes import raiz_dados
@@ -97,7 +98,7 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
               seed_referencia: int | None = None, inicio_mip: Path | None = None,
               montar_apenas: bool = False, diagnostico: Path | None = None,
               protocolo: dict | None = None, perfil: str = 'compacto',
-              solver: str = 'cplex') -> RegistroMILP:
+              solver: str = 'cplex', relogio: RelogioResolucao | None = None) -> RegistroMILP:
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
     if solver not in SOLVERS:
@@ -116,8 +117,11 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
     sol_ref, ref = carregar_grade(referencia, instancia, ctx, seed_referencia)
     warm, warm_ref = carregar_inicio(inicio_mip, instancia, ctx)
     preparo = time.perf_counter() - inicio
+    medicao = {'medir_resolucao': relogio.medir} if relogio is not None else {}
     res = buscar_solver(ctx, referencia=sol_ref, inicio_mip=warm, parametros=parametros,
-                        montar_apenas=montar_apenas, diagnostico=diagnostico)
+                        montar_apenas=montar_apenas, diagnostico=diagnostico, **medicao)
+    if relogio is not None:
+        res.update(relogio.medicoes)
     if assinatura_execucao() != assinatura or sha256_bytes(instancia.read_bytes()) != sha:
         raise ValueError('Fontes ou entrada mudaram durante a execução MILP')
     conferir_referencia(ref)

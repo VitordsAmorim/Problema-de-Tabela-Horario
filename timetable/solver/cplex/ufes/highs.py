@@ -8,6 +8,8 @@ que confere integralidade, grade, cada penalidade e a FO contra o avaliador can�
 
 import platform
 import time
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -166,7 +168,8 @@ def resolver(modelo, **opcoes) -> tuple[Any, str]:
 
 def buscar(contexto, *, referencia=None, inicio_mip=None,
            parametros: ParametrosCPLEX | None = None, montar_apenas: bool = False,
-           diagnostico: Path | None = None) -> dict:
+           diagnostico: Path | None = None,
+           medir_resolucao: Callable[[], AbstractContextManager] = nullcontext) -> dict:
     params = parametros or ParametrosCPLEX()
     params.validar()
     env = ambiente()
@@ -228,15 +231,20 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                 # limite; um limite igual à FO só vale como prova no estado final.
                 if limite_evento is not None and limite_evento >= fo_evento - 1e-9:
                     limite_evento = None
-                dados['eventos_melhoria'].append({
+                registro_evento = {
                     'tempo_s': float(saida.running_time), 'fo_solver': fo_evento,
-                    'limite_inferior': limite_evento, 'nos': int(saida.mip_node_count)})
+                    'limite_inferior': limite_evento, 'nos': int(saida.mip_node_count)}
+                if medir_resolucao is not nullcontext:
+                    registro_evento['tempo_interno_highs_s'] = registro_evento['tempo_s']
+                    registro_evento['tempo_s'] = time.perf_counter() - t_solver
+                dados['eventos_melhoria'].append(registro_evento)
 
             h.cbMipImprovingSolution.subscribe(melhoria)
             h.HandleKeyboardInterrupt = True
-            t_solver = time.perf_counter()
-            h.solve()
-            dados['tempo_solver_s'] = time.perf_counter() - t_solver
+            with medir_resolucao():
+                t_solver = time.perf_counter()
+                h.solve()
+                dados['tempo_solver_s'] = time.perf_counter() - t_solver
             estado = h.getModelStatus()
             info = h.getInfo()
             factivel = (int(info.primal_solution_status)

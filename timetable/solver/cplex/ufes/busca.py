@@ -16,7 +16,7 @@ def capacidades(solver: str) -> dict:
     return {'inicio_mip': solver != 'glpk', 'threads_configuraveis': solver != 'glpk',
             'seed_aplicada': solver != 'glpk', 'gap_absoluto_configuravel': solver != 'glpk',
             'limite_memoria_arvore': solver == 'cplex',
-            'eventos_incumbente': solver != 'glpk', 'nos_processados': solver != 'glpk'}
+            'eventos_incumbente': True, 'nos_processados': solver != 'glpk'}
 
 
 @dataclass(frozen=True)

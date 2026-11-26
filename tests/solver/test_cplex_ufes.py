@@ -1,5 +1,6 @@
 """Equivalência MILP nos três solvers: contas manuais, avaliação canônica e enumeração."""
 
+from contextlib import contextmanager
 from copy import deepcopy
 from itertools import product
 
@@ -295,7 +296,7 @@ def test_uniao_de_turnos_disjuntos_capacidade_tipo_e_elegibilidade(solver):
         f.modelo.end()
 
 
-def test_busca_registra_prova_tempo_e_evolucao_nos_dois_solvers(solver):
+def test_busca_registra_prova_tempo_e_evolucao(solver):
     r = buscar_com(solver, contexto(dias=1, horarios=2),
                    parametros=ParametrosCPLEX(tempo_max_s=30))
     assert r['status'] == 'otimo_comprovado' and r['avaliacao'].hard_ok
@@ -309,7 +310,11 @@ def test_busca_registra_prova_tempo_e_evolucao_nos_dois_solvers(solver):
         assert r['tempos_s']['conversao_highs'] >= 0
     if solver == 'glpk':
         assert not r['capacidades']['seed_aplicada']
-        assert r['nos_processados'] is None and r['eventos_melhoria'] == []
+        assert r['capacidades']['eventos_incumbente'] and r['nos_processados'] is None
+        primeiro, ultimo = r['eventos_melhoria'][0], r['eventos_melhoria'][-1]
+        assert r['tempo_relaxacao_lp_s'] <= primeiro['tempo_s'] <= ultimo['tempo_s']
+        assert ultimo['tempo_s'] <= r['tempo_solver_s']
+        assert ultimo['fo_solver'] == pytest.approx(r['avaliacao'].objetivo)
         assert r['fonte_limite_inferior'] == 'certificado_mip'
         assert r['tempos_s']['conversao_glpk'] >= 0
     assert len(r['diagnostico_formulacao']['linear_sha256']) == 64
@@ -320,6 +325,78 @@ def test_busca_registra_prova_tempo_e_evolucao_nos_dois_solvers(solver):
 def test_glpk_rejeita_recursos_sem_equivalente(valores, mensagem):
     with pytest.raises(ValueError, match=mensagem):
         glpk.validar_parametros(ParametrosCPLEX(**valores))
+
+
+def test_glpk_supervisiona_lp_e_mip_e_libera_antes_de_copiar_a_grade(monkeypatch):
+    exigir('glpk')
+    g = glpk.dependencia_glpk()
+    etapas = []
+
+    @contextmanager
+    def medir():
+        etapas.append('inicio')
+        try:
+            yield
+        finally:
+            etapas.append('fim')
+
+    def acompanhar(modulo, nome):
+        funcao = getattr(modulo, nome)
+
+        def executar(*args):
+            etapas.append(nome)
+            return funcao(*args)
+
+        monkeypatch.setattr(modulo, nome, executar)
+
+    acompanhar(g, 'glp_simplex')
+    acompanhar(g, 'glp_intopt')
+    acompanhar(glpk, 'solucao_docplex')
+    r = glpk.buscar(contexto(dias=1, horarios=2), medir_resolucao=medir)
+    assert r['avaliacao'].hard_ok
+    assert etapas == ['inicio', 'glp_simplex', 'glp_intopt', 'fim', 'solucao_docplex']
+
+
+@pytest.mark.parametrize('heuristica', [False, True])
+def test_glpk_cronometra_anuncios_nativos_de_incumbente(heuristica, monkeypatch):
+    exigir('glpk')
+    from docplex.mp.model import Model
+    g = glpk.dependencia_glpk()
+    with Model() as modelo:
+        xs = modelo.binary_var_list(3)
+        if heuristica:
+            modelo.add_constraint(modelo.sum(xs) >= .5)
+            modelo.minimize(modelo.sum(j * x for j, x in enumerate(xs, start=1)))
+        else:
+            modelo.add_constraint(modelo.sum(xs) <= 2.5)
+            modelo.minimize(-modelo.sum(xs))
+        avisos = []
+        hook = g.glp_term_hook
+
+        def observar(mensagem):
+            avisos.append(mensagem)
+            callback(mensagem)
+
+        def instalar(funcao):
+            nonlocal callback
+            callback = funcao
+            hook(observar if funcao else None)
+
+        callback = None
+        monkeypatch.setattr(g, 'glp_term_hook', instalar)
+        conv = glpk.converter(modelo, g)
+        try:
+            r = glpk.resolver_convertido(modelo, conv, g, ParametrosCPLEX())
+        finally:
+            g.glp_delete_prob(conv.problema)
+        assert callback is None
+        assert any(('Solution found by heuristic:' if heuristica else '>>>>>') in mensagem
+                   for mensagem in avisos)
+        assert r['status'] == 'otimo_comprovado'
+        assert len(r['eventos_melhoria']) == 1
+        evento = r['eventos_melhoria'][0]
+        assert evento['fo_solver'] == r['solucao_docplex'].objective_value
+        assert r['tempo_relaxacao_lp_s'] <= evento['tempo_s']
 
 
 def test_glpk_limite_de_tempo_sem_incumbente_nao_inventa_certificado(monkeypatch):
@@ -336,6 +413,7 @@ def test_glpk_limite_de_tempo_sem_incumbente_nao_inventa_certificado(monkeypatch
         r = glpk.resolver_convertido(modelo, conv, g, ParametrosCPLEX())
         assert r['status'] == 'sem_solucao_encontrada' and r['motivo_parada'] == 'tempo'
         assert r['solucao_docplex'] is None
+        assert r['eventos_melhoria'] == []
         assert r['limite_inferior'] == .5
         assert r['fonte_limite_inferior'] == 'relaxacao_lp'
     finally:
@@ -355,6 +433,7 @@ def test_glpk_interrupcao_preserva_grade_sem_prova(monkeypatch):
     r = glpk.buscar(contexto(dias=1, horarios=2))
     assert r['status'] == 'factivel_sem_prova' and r['motivo_parada'] == 'interrupcao'
     assert r['avaliacao'].hard_ok and r['limite_inferior'] is None
+    assert r['eventos_melhoria'][-1]['fo_solver'] == pytest.approx(r['avaliacao'].objetivo)
 
 
 def test_mesma_matriz_e_limite_nos_tres_solvers():

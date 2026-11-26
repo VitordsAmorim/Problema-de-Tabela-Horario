@@ -13,6 +13,14 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 26/11/2026 — Tempo até o ótimo nas resoluções complementares
+
+O estudo complementar mede a primeira chegada à FO certificada pelo CPLEX e o tempo
+até a prova própria do solver. Repete os 14 pares que ainda tinham FO acima da referência,
+com limite de três horas por par na Brisingr. Os anúncios de incumbente do GLPK permitem
+medir a descoberta. Um relógio externo supervisiona a resolução devido ao excesso de
+tempo observado no HiGHS em ALG_20261. A campanha de uma hora é a fonte dos alvos.
+
 ## 26/11/2026 — Ótimos de referência para a UFES
 
 O artigo usa o CPLEX como referência porque ele certificou o ótimo da Toy e das doze

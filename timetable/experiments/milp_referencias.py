@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 from collections import defaultdict
 from pathlib import Path
 
@@ -16,7 +17,8 @@ IDENTIDADES = ("instancia_sha256", "modelo_sha256", "pesos_sha256", "referencia_
                "linear_sha256")
 
 
-def _linha(tarefa: dict, registro: dict) -> dict:
+def linha_validada(tarefa: dict, registro: dict) -> dict:
+    """Confere identidade da tarefa e factibilidade da incumbente do registro canônico."""
     entrada = registro["entrada"]
     config = registro["configuracao"]
     ambiente = config["ambiente"]
@@ -80,6 +82,78 @@ def _referencia(linhas: list[dict]) -> dict:
     }
 
 
+def _medir_alvo(tarefa: dict, linha: dict, registro: dict | None) -> dict:
+    """Compara os eventos cronometrados com o ótimo certificado da mesma matriz."""
+    alvo = tarefa["fo_alvo"]
+    dados = {
+        "fo_alvo": alvo, "situacao_alvo": linha["status"],
+        "atingiu_alvo_no_prazo": None, "tempo_ate_alvo_s": None,
+        "tempo_ate_prova_s": None, "censurado_ao_limite": None,
+        "melhor_fo_no_prazo": None, "tempo_melhor_fo_no_prazo_s": None,
+        "fo_no_prazo_confere_com_grade_final": None,
+        "desvio_absoluto_alvo": None, "excedente_tempo_solver_s": None,
+        "tempo_parede_supervisionado_s": None,
+    }
+    if registro is None:
+        return dados
+    if any(linha[k] != tarefa[k] for k in ("modelo_sha256", "linear_sha256")):
+        raise ValueError("Modelo ou matriz diverge da referência do alvo CPLEX.")
+
+    milp = registro["milp"]
+    tempo = linha["tempo_solver_s"]
+    limite = linha["tempo_max_solver_s"]
+    dados["tempo_parede_supervisionado_s"] = milp.get("tempo_parede_supervisionado_s")
+    if tempo is not None:
+        dados["excedente_tempo_solver_s"] = max(0.0, tempo - limite)
+    if linha["erro"] or linha["execucao_status"] != "concluida" or not linha["orcamento_completo"]:
+        dados["situacao_alvo"] = "execucao_incompleta"
+        return dados
+
+    fo = linha["fo"]
+    provou = linha["otimo_comprovado"]
+    lb = linha["limite_inferior"]
+    tol = 1e-6
+    if (linha["status"] == "inviavel_comprovado" or lb is not None and lb > alvo + 1e-4
+            or fo is not None and fo < alvo - tol or provou and abs(fo - alvo) > tol):
+        raise ValueError("Resultado incompatível com o ótimo certificado pelo CPLEX.")
+    eventos = []
+    for evento in milp.get("eventos_melhoria") or []:
+        t, valor = evento["tempo_s"], evento["fo_solver"]
+        if (not math.isfinite(t) or t < 0 or not math.isfinite(valor) or fo is None
+                or valor < fo - tol):
+            raise ValueError("Evento de incumbente incompatível com a grade final ou o relógio.")
+        eventos.append((t, valor))
+    no_prazo = [(t, valor) for t, valor in eventos if t <= limite]
+    fim_no_prazo = tempo is not None and tempo <= limite
+    melhor = min((valor for _, valor in no_prazo), default=None)
+    if fo is not None and (fim_no_prazo or melhor is not None and abs(melhor - fo) <= tol):
+        melhor = fo
+    if melhor is not None:
+        dados["melhor_fo_no_prazo"] = melhor
+        dados["fo_no_prazo_confere_com_grade_final"] = fo is not None and abs(melhor - fo) <= tol
+        dados["desvio_absoluto_alvo"] = max(0.0, melhor - alvo)
+        dados["tempo_melhor_fo_no_prazo_s"] = min(
+            (t for t, valor in no_prazo if abs(valor - melhor) <= tol), default=None,
+        )
+    if provou and fim_no_prazo:
+        dados["tempo_ate_prova_s"] = tempo
+    if melhor is not None and abs(melhor - alvo) <= tol:
+        instante = dados["tempo_melhor_fo_no_prazo_s"]
+        dados.update(situacao_alvo="atingido" if instante is not None else "atingido_sem_instante",
+                     atingiu_alvo_no_prazo=True, tempo_ate_alvo_s=instante,
+                     censurado_ao_limite=False)
+    elif fo is not None and abs(fo - alvo) <= tol and not any(
+        abs(valor - alvo) <= tol for _, valor in eventos
+    ):
+        dados["situacao_alvo"] = "instante_desconhecido"
+    elif tempo is not None and tempo >= limite:
+        dados.update(situacao_alvo="nao_atingido_no_prazo", atingiu_alvo_no_prazo=False,
+                     censurado_ao_limite=True)
+    else:
+        dados["situacao_alvo"] = "observacao_incompleta"
+    return dados
+
+
 def _csv(destino: Path, linhas: list[dict]) -> None:
     campos = dict.fromkeys(chave for linha in linhas for chave in linha)
     texto = io.StringIO(newline="")
@@ -114,11 +188,13 @@ def exportar_referencias(
                  "seed_solver": seed, "run_id": run_id, "erro": erro,
                  "fo": None, "tempo_solver_s": None, "tempo_total_sem_persistencia_s": None,
                  "limite_inferior": None, "gap_relativo_pct": None, "otimo_comprovado": None}
+        registro = None
         if path in existentes:
             registro = ler_registro(path, detalhar=True)
             if registro["run_id"] != run_id:
                 raise ValueError(f"run_id divergente em {path}.")
-            linha.update(registro=path.relative_to(pasta).as_posix(), **_linha(tarefa, registro))
+            linha.update(registro=path.relative_to(pasta).as_posix(),
+                         **linha_validada(tarefa, registro))
             protocolo = registro["protocolo"]
             if "entradas" in plano or "plano_sha256" in protocolo:
                 entrada = plano["entradas"][nome]
@@ -132,6 +208,11 @@ def exportar_referencias(
                     raise ValueError(f"A execução {path} diverge do plano e da revisão.")
         else:
             linha.update(registro=None, status="falhou" if erro else "pendente")
+        if "fo_alvo" in tarefa:
+            linha.update(_medir_alvo(tarefa, linha, registro))
+            if erro and "tempo_parede_supervisionado_s" in anterior:
+                linha["situacao_alvo"] = "interrompido_pelo_supervisor"
+                linha["tempo_parede_supervisionado_s"] = anterior["tempo_parede_supervisionado_s"]
         linhas.append(linha)
         grupos[nome].append(linha)
     referencias = [_referencia(grupo) for grupo in grupos.values()]

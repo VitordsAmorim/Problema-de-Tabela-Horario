@@ -2,7 +2,10 @@
 
 import math
 import platform
+import re
 import time
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -13,6 +16,10 @@ from .modelo import construir, dados_lineares, dependencia, diagnostico_formulac
 
 TOLERANCIA_INTEIRO = 1e-5
 PARAMETROS_SEM_EQUIVALENTE = ('seed', 'gap_absoluto', 'memoria_arvore_mb')
+_AVISO_INCUMBENTE = re.compile(
+    r'^\s*(?:\+\s*\d+:\s*>>>>>|Solution found by heuristic:)\s*'
+    r'([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][-+]?\d+)?)\b'
+)
 
 
 def dependencia_glpk() -> Any:
@@ -104,37 +111,69 @@ def solucao_docplex(modelo: Any, conv: ModeloGLPK, g: Any) -> Any:
                                objective_value=float(g.glp_mip_obj_val(conv.problema)))
 
 
-def resolver_convertido(modelo: Any, conv: ModeloGLPK, g: Any,
-                        parametros: ParametrosCPLEX) -> dict:
-    inicio = time.perf_counter()
+def _otimizar_inteiro(problema: Any, g: Any, gap_relativo: float, restante: float,
+                      inicio: float, eventos: list[dict]) -> int:
+    mip = g.glp_iocp()
+    g.glp_init_iocp(mip)
+    mip.msg_lev, mip.presolve = g.GLP_MSG_ALL, g.GLP_OFF
+    mip.tm_lim = min(2147483647, max(1, math.ceil(1000 * restante)))
+    mip.mip_gap, mip.tol_int = float(gap_relativo), 1e-6
+
+    def registrar_aviso(mensagem: str) -> None:
+        # O GLPK 5.0 emite cada anúncio na própria descoberta, inclusive pelas heurísticas.
+        # O progresso periódico ("mip =") pode repetir a FO muito depois desse instante.
+        aviso = _AVISO_INCUMBENTE.match(mensagem)
+        if aviso:
+            eventos.append({'tempo_s': time.perf_counter() - inicio,
+                            'fo_solver': float(aviso[1]), 'limite_inferior': None, 'nos': None})
+
+    # O binding usa um ponteiro emprestado para a função Python. Manter a referência
+    # durante intopt e desfazer o hook antes de sair, inclusive depois de uma exceção.
+    g.glp_term_hook(registrar_aviso)
+    try:
+        return g.glp_intopt(problema, mip)
+    finally:
+        g.glp_term_hook(None)
+
+
+def resolver_convertido(
+    modelo: Any, conv: ModeloGLPK, g: Any, parametros: ParametrosCPLEX,
+    eventos: list[dict] | None = None,
+    medir_resolucao: Callable[[], AbstractContextManager] = nullcontext,
+) -> dict:
+    if eventos is None:
+        eventos = []
     lp = g.glp_smcp()
     g.glp_init_smcp(lp)
     lp.msg_lev, lp.presolve = g.GLP_MSG_OFF, g.GLP_ON
     lp.tm_lim = min(2147483647, max(1, math.ceil(1000 * parametros.tempo_max_s)))
-    codigo_lp = g.glp_simplex(conv.problema, lp)
-    lp_status = g.glp_get_status(conv.problema)
-    limite_lp = finito(g.glp_get_obj_val(conv.problema)) if lp_status == g.GLP_OPT else None
-    tempo_lp = time.perf_counter() - inicio
-    dados = {'solucao_docplex': None, 'codigo_lp': codigo_lp, 'status_lp': lp_status,
+    codigo = None
+    with medir_resolucao():
+        inicio = time.perf_counter()
+        codigo_lp = g.glp_simplex(conv.problema, lp)
+        tempo_lp = time.perf_counter() - inicio
+        lp_status = g.glp_get_status(conv.problema)
+        limite_lp = finito(g.glp_get_obj_val(conv.problema)) if lp_status == g.GLP_OPT else None
+        restante = parametros.tempo_max_s - (time.perf_counter() - inicio)
+        if codigo_lp == 0 and lp_status == g.GLP_OPT and restante > 0:
+            codigo = _otimizar_inteiro(conv.problema, g, parametros.gap_relativo,
+                                       restante, inicio, eventos)
+        tempo_solver = time.perf_counter() - inicio if codigo is not None else tempo_lp
+    dados = {'solucao_docplex': None, 'eventos_melhoria': eventos,
+             'codigo_lp': codigo_lp, 'status_lp': lp_status,
              'limite_inferior': limite_lp, 'fonte_limite_inferior': 'relaxacao_lp',
-             'tempo_relaxacao_lp_s': tempo_lp, 'codigo_status': None,
-             'status_solver': 'GLP_UNDEF', 'status': 'sem_solucao_encontrada',
+             'tempo_relaxacao_lp_s': tempo_lp, 'tempo_solver_s': tempo_solver,
+             'codigo_status': None, 'status_solver': 'GLP_UNDEF',
+             'status': 'sem_solucao_encontrada',
              'motivo_parada': 'tempo' if codigo_lp == g.GLP_ETMLIM else 'outro'}
     if codigo_lp == g.GLP_ENOPFS or lp_status == g.GLP_NOFEAS:
         dados.update(status='inviavel_comprovado', motivo_parada='inviabilidade',
                      limite_inferior=None, status_solver='LP_INVIAVEL')
         return dados
-    restante = parametros.tempo_max_s - tempo_lp
-    if codigo_lp != 0 or lp_status != g.GLP_OPT or restante <= 0:
+    if codigo is None:
         if restante <= 0:
             dados['motivo_parada'] = 'tempo'
         return dados
-    mip = g.glp_iocp()
-    g.glp_init_iocp(mip)
-    mip.msg_lev, mip.presolve = g.GLP_MSG_OFF, g.GLP_OFF
-    mip.tm_lim = min(2147483647, max(1, math.ceil(1000 * restante)))
-    mip.mip_gap, mip.tol_int = float(parametros.gap_relativo), 1e-6
-    codigo = g.glp_intopt(conv.problema, mip)
     estado = g.glp_mip_status(conv.problema)
     nomes = {g.GLP_OPT: 'GLP_OPT', g.GLP_FEAS: 'GLP_FEAS',
              g.GLP_NOFEAS: 'GLP_NOFEAS', g.GLP_UNDEF: 'GLP_UNDEF'}
@@ -176,7 +215,8 @@ def resolver(modelo: Any, *, tempo_max_s: float = 60.0) -> tuple[Any, str]:
 
 def buscar(contexto, *, referencia=None, inicio_mip=None,
            parametros: ParametrosCPLEX | None = None, montar_apenas: bool = False,
-           diagnostico: Path | None = None) -> dict:
+           diagnostico: Path | None = None,
+           medir_resolucao: Callable[[], AbstractContextManager] = nullcontext) -> dict:
     params = parametros or ParametrosCPLEX()
     validar_parametros(params, inicio_mip)
     env, g = ambiente(), dependencia_glpk()
@@ -210,15 +250,17 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
             dados.update(status='modelo_montado', motivo_parada='montagem')
         else:
             try:
-                r = resolver_convertido(m, conv, g, params)
+                r = resolver_convertido(m, conv, g, params, dados['eventos_melhoria'],
+                                        medir_resolucao)
             except KeyboardInterrupt:
+                tempo_interrupcao = time.perf_counter() - t_solve
                 estado = g.glp_mip_status(conv.problema)
                 resultado = solucao_docplex(m, conv, g) \
                     if estado in {g.GLP_FEAS, g.GLP_OPT} else None
                 r = {'solucao_docplex': resultado, 'motivo_parada': 'interrupcao',
                      'status': 'factivel_sem_prova' if resultado else 'sem_solucao_encontrada',
-                     'limite_inferior': None, 'status_solver': 'interrupcao_python'}
-            dados['tempo_solver_s'] = time.perf_counter() - t_solve
+                     'limite_inferior': None, 'status_solver': 'interrupcao_python',
+                     'tempo_solver_s': tempo_interrupcao}
             resultado = r.pop('solucao_docplex')
             dados.update(r)
             if resultado is not None:
