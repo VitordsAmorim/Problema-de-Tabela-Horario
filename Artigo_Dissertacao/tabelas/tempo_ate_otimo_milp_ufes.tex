@@ -1,0 +1,43 @@
+% Campanha tempo_ate_otimo_milp_ufes_10800s, revisão 873fb76b6b13956178d721fb0f04cda01b029594.
+% Fonte: outputs/ufes/milp/campanhas/tempo_ate_otimo_milp_ufes_10800s/analise/execucoes.csv
+% SHA-256 do CSV: fb31727cba810539ed43c3bd7135f208e62d766e62084a8cdd221f7ce135d2f3
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{Função objetivo e tempos do HiGHS e do GLPK na campanha complementar
+do MILP UFES, com limite de 10.800~s por execução.}
+\label{tab:tempo-ate-otimo-milp-ufes}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & & & \multicolumn{4}{c}{Tempos de resolução (s)} \\
+\cmidrule(l){5-8}
+Solver & Instância & $z^*$ & FO
+  & $t_{\mathrm{FO}}$ & $t_{\mathrm{alvo}}$ & $t_{\mathrm{prova}}$ & $t_{\mathrm{fim}}$ \\
+\midrule
+HiGHS & ALG\_20261 & 715 & 715 & 2.465,10 & 2.465,10 & 2.465,12 & 2.465,12 \\
+HiGHS & ALG\_20262 & 1495 & 1495 & 2.120,55 & 2.120,55 & 2.134,38 & 2.134,38 \\
+\midrule
+GLPK & ALG\_20232 & 1290 & 1390 & 1.246,65 & --- & --- & 10.799,96 \\
+GLPK & ALG\_20241 & 115 & 265 & 5.279,72 & --- & --- & 10.800,18 \\
+GLPK & ALG\_20251 & 715 & 825 & 4.014,13 & --- & --- & 10.799,87 \\
+GLPK & ALG\_20252 & 1495 & 1580 & 10.096,44 & --- & --- & 10.799,91 \\
+GLPK & ALG\_20261 & 715 & 880 & 1.016,16 & --- & --- & 10.800,33 \\
+GLPK & ALG\_20262 & 1495 & 1630 & 10.283,64 & --- & --- & 10.799,98 \\
+GLPK & VIX\_20232 & 125 & 125 & 9.068,26 & 9.068,26 & --- & 10.800,12 \\
+GLPK & VIX\_20241 & 20 & 20 & 10.462,49 & 10.462,49 & --- & 10.800,08 \\
+GLPK & VIX\_20251 & 515 & 520 & 3.271,59 & --- & --- & 10.800,10 \\
+GLPK & VIX\_20252 & 425 & 425 & 6.093,86 & 6.093,86 & --- & 10.800,08 \\
+GLPK & VIX\_20261 & 310 & 315 & 753,21 & --- & --- & 10.799,89 \\
+GLPK & VIX\_20262 & 425 & 425 & 5.858,10 & 5.858,10 & --- & 10.800,01 \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+$z^*$ é o ótimo certificado pelo CPLEX e FO é o menor valor factível encontrado no prazo.
+$t_{\mathrm{FO}}$ e $t_{\mathrm{alvo}}$ medem a primeira chegada à FO e a $z^*$,
+respectivamente. $t_{\mathrm{prova}}$ mede o tempo até o certificado do solver da linha
+e $t_{\mathrm{fim}}$ mede a duração da chamada ao solver, que pode retornar
+uma fração de segundo após o limite.
+O travessão indica evento não observado até o limite.
+\end{minipage}
+\end{table}

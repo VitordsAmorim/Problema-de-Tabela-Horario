@@ -13,6 +13,16 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 29/11/2026 — Resultados do tempo até o ótimo na UFES
+
+O artigo e a dissertação registram os tempos da campanha complementar
+`tempo_ate_otimo_milp_ufes_10800s`, Brisingr, revisão `873fb76`, em uma tabela comum.
+As resoluções partiram do zero, por isso seus tempos são apresentados em uma tabela
+própria em relação à campanha de uma hora. O HiGHS certificou ALG_20261 e ALG_20262.
+O GLPK igualou a FO ótima em quatro das doze instâncias reais e parou por tempo nas
+doze. Registrar o instante da primeira chegada ao alvo distingue esses quatro casos
+dos certificados próprios e torna visível o progresso das execuções acima do alvo.
+
 ## 26/11/2026 — Tempo até o ótimo nas resoluções complementares
 
 O estudo complementar mede a primeira chegada à FO certificada pelo CPLEX e o tempo

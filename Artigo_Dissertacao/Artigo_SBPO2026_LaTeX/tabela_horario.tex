@@ -627,6 +627,17 @@ VIX\_20251 &  515 &   2,86 & VIX\_20262 &  425 & 10,33 \\
 \end{tabular}
 \end{table}
 
+Em uma campanha complementar na Brisingr, HiGHS~1.15.1 e GLPK~5.0
+repetiram do zero os 14 pares de solver e instância que ficaram acima de
+$z^*$ na campanha de uma hora. As execuções usaram os mesmos pesos e
+fixações, uma \emph{thread}, nenhum início MIP e limite de 10.800~s.
+A Tabela~\ref{tab:tempo-ate-otimo-milp-ufes} separa o tempo até encontrar
+a FO ótima do tempo até prová-la. O HiGHS certificou os dois ótimos em
+menos de 3.600~s nas novas execuções. O GLPK atingiu $z^*$ em quatro
+instâncias de Vitória e encerrou por tempo nas doze.
+
+\input{../tabelas/tempo_ate_otimo_milp_ufes.tex}
+
 \subsection{Resultados preliminares UFES}
 \label{sec:ufes-180s}
 A coleta da Tabela~\ref{tab:ufes-180s} foi sequencial na Brisingr:

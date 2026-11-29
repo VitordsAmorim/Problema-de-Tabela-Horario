@@ -1125,6 +1125,14 @@ melhorou após o prazo, a FO anterior vem do evento cronometrado. O campo
 `fo_no_prazo_confere_com_grade_final` indica quando a FO no prazo coincide com a da
 grade final reavaliada.
 
+A campanha complementar da Brisingr, na revisão `873fb76`, concluiu as 14 resoluções
+com grades factíveis. O HiGHS atingiu e provou o ótimo em ALG_20261 e ALG_20262.
+O GLPK atingiu a FO ótima em VIX_20232, VIX_20241, VIX_20252 e VIX_20262 e encerrou por
+tempo nas doze execuções. Das oito execuções acima do alvo, três foram observadas até
+10.800 s e cinco retornaram de 0,02 a 0,13 s antes desse corte. A
+[tabela do artigo e da dissertação](../Artigo_Dissertacao/tabelas/tempo_ate_otimo_milp_ufes.tex)
+registra o tempo até a melhor FO, até o alvo, até a prova e até o retorno do solver.
+
 ### Referência e comparação de solvers
 
 `--papel referencia` busca limites e certificados: pode declarar mais tempo, threads e

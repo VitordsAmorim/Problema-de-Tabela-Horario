@@ -187,7 +187,28 @@ mesmo com a solução ótima em mãos.
 Os certificados valem para as instâncias, os pesos e as fixações do manifesto
 da campanha \path{referencia_milp_ufes_3600s}, executada na revisão Git
 \texttt{b045f9a}. A tabela utiliza o arquivo \path{analise/execucoes.csv} da
-campanha. A comparação de uma grade heurística com essas referências
+campanha.
+
+\subsubsection{Campanha complementar de até três horas}
+
+A campanha \path{tempo_ate_otimo_milp_ufes_10800s}, na revisão Git
+\texttt{873fb76}, repetiu os 14 pares de solver e instância que
+ficaram acima da FO ótima certificada pelo CPLEX. Na Brisingr, cada
+resolução partiu do zero, com o mesmo modelo, pesos e fixações, uma
+thread e sem início MIP. A semente do HiGHS foi 7. A medição da
+Tabela~\ref{tab:tempo-ate-otimo-milp-ufes} usa os eventos de melhoria
+ocorridos até 10.800~s e registra à parte o tempo observado de retorno do solver.
+
+\input{../tabelas/tempo_ate_otimo_milp_ufes.tex}
+
+O HiGHS obteve os dois certificados que faltavam, ambos em menos de 3.600~s
+nas novas execuções. O GLPK igualou a FO ótima de VIX\_20232, VIX\_20241,
+VIX\_20252 e VIX\_20262. As doze execuções do GLPK encerraram por tempo,
+sem certificado próprio. Oito devolveram uma FO acima do alvo. Dessas, três
+foram observadas até o corte de 10.800~s e as outras cinco retornaram
+entre 0,02~s e 0,13~s antes do corte.
+
+A comparação de uma grade heurística com as referências exatas
 exige verificar a compatibilidade das fixações e reavaliar a grade com os
 mesmos dados e pesos. As meta-heurísticas dispõem de 180~s totais no protocolo
 temporal, enquanto o MILP fornece uma referência de qualidade por instância.

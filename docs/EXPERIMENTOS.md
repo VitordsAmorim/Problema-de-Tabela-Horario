@@ -11,7 +11,9 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 
 O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e resultados
 separados, controle uniforme e referências externas de qualidade. Inclui também a seção
-e a tabela exploratórias do BRKGA UFES; o estudo MILP pertence à dissertação.
+e a tabela exploratórias do BRKGA UFES. O artigo apresenta os ótimos de referência e
+os tempos da campanha MILP complementar. A dissertação detalha também as 39 execuções
+da campanha de referência.
 
 Prioridade imediata: irace BRKGA de uma chave nas seis instâncias de treino da VIX,
 com três de cada campus. As duas rodadas ALNS e sua seleção estão concluídas no
@@ -35,6 +37,7 @@ ALNS regula o resfriamento; no modo temporal, não encerra a busca.
 | Comparação de uma e duas chaves BRKGA | 30 sementes pareadas | 180 s totais por braço |
 | Piloto dos motores BRKGA | 10 sementes pareadas | 180 s totais por motor |
 | [Referência MILP UFES](BRKGA_E_CPLEX.md#referências-exatas-nas-instâncias-ufes) | 1 por solver | Até 3.600 s de solver, com parada antecipada por prova de ótimo ou de inviabilidade |
+| [Tempo até o ótimo MILP UFES](BRKGA_E_CPLEX.md#campanha-complementar-de-tempo-até-o-ótimo) | 1 por par selecionado | Até 10.800 s de solver, com medição da chegada ao ótimo e da prova |
 
 O [artigo ERI-ES](referencias/ERI-ES-2024-ARTIGO.pdf) declara tempo máximo como
 critério de parada; não relata teto de iterações nem parada por estagnação.
