@@ -1,5 +1,5 @@
 param(
-    [ValidateSet("20sementes", "5h")][string]$Perfil = "20sementes",
+    [ValidateSet("20sementes", "5h", "r02-brisingr")][string]$Perfil = "20sementes",
     [ValidateSet("Conferir", "Preparar", "Executar", "Completo", "Status", "Resumir")]
     [string]$Etapa = "Conferir",
     [switch]$MaquinaOciosa

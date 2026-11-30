@@ -1,0 +1,74 @@
+{
+  "versao": 1,
+  "nome": "alns_r02_elite004_brisingr_20sementes",
+  "maquina": "Brisingr",
+  "tempo_total_s": 180,
+  "parallel": 1,
+  "sementes": [
+    184613001, 184613002, 184613003, 184613004, 184613005,
+    184613006, 184613007, 184613008, 184613009, 184613010,
+    184613011, 184613012, 184613013, 184613014, 184613015,
+    184613016, 184613017, 184613018, 184613019, 184613020
+  ],
+  "configuracao": {
+    "id": "r02_elite004",
+    "parametros": {
+      "avaliacao_incremental": true,
+      "debug": false,
+      "destroy_beta": 1.0,
+      "destroy_kappa": 4.081251,
+      "destroy_limit_decrescente": false,
+      "destroy_ops_ativos": null,
+      "fracao_destroy": 0.163563,
+      "minimo_destroy": 3,
+      "penalidade_adaptativa": false,
+      "penalidade_nao_alocada": 1584.037399,
+      "reheat_ativo": false,
+      "repair_k_regret": 3,
+      "repair_noise_insercao": 0.004885,
+      "repair_noise_prioridade": 8,
+      "repair_ops_ativos": null,
+      "repair_p_max_noise": null,
+      "selecao_operador": "selecao_reativa",
+      "selecao_reativa_b": 93,
+      "selecao_reativa_delta": 11.282131,
+      "temperatura_inicial": 30.362505,
+      "temperatura_minima": 1.895995,
+      "worst_sample_size": 37
+    }
+  },
+  "horizonte_resfriamento_iteracoes": 4757,
+  "espaco_parametros": "alns_ufes_11",
+  "origem": {
+    "manifesto": "outputs/ufes/alns/irace/alns_ufes_11_vix_5dias/selecao/manifesto.json",
+    "manifesto_arquivo_sha256": "dd4c66a284251e740b1912d9a655516b5b0fdefe5548053a3c28e2803ecc02c3",
+    "resumo": "outputs/ufes/alns/irace/alns_ufes_11_vix_5dias/selecao/resumo.json",
+    "resumo_arquivo_sha256": "4847182f889d197655ce13ac9532a342544141953e9711e49c4c70eb5d5e5cce",
+    "concluido": "outputs/ufes/alns/irace/alns_ufes_11_vix_5dias/concluido.json",
+    "concluido_arquivo_sha256": "911280034c7ef5e3986a1affc3fa59b7563e1263d275cb0e9bdea79fe9716124",
+    "commit": "07ecb53d9910929c3eb10b2aef0c0967af34f06b"
+  },
+  "instancias_sha256": {
+    "ALG_20232": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+    "ALG_20241": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+    "ALG_20251": "4fdba180c2ec336fd3ba2af0fcdc4aef23203161ec0e7b7fe256943768f6c798",
+    "ALG_20252": "8337b2a44aa2a6bd5b22007090dc0dd7822446bac56a3a86c2a78a8fd426fa8f",
+    "ALG_20261": "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab",
+    "ALG_20262": "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2",
+    "VIX_20232": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+    "VIX_20241": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+    "VIX_20251": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
+    "VIX_20252": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900",
+    "VIX_20261": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2",
+    "VIX_20262": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6"
+  },
+  "pesos_sha256": "239a6a0082b4ba65b7b6233841b28c4eeb9ae3db9f3ad269434e2c810d8490b6",
+  "seed_construcao_novas": 42,
+  "construtivos_novas": [
+    "guloso_restricao_mrv_lcv",
+    "aleatorio",
+    "fo_gulosa_cpp",
+    "fo_elite"
+  ],
+  "uso": "Coleta provisória descritiva na Brisingr. Segundo o autor, os lotes anteriores serviram para conferir dados e cálculos. As decisões desta coleta seguem o novo protocolo. ALG_20252 participou da seleção do ALNS."
+}

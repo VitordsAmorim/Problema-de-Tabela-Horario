@@ -187,6 +187,15 @@ def copiar_para_execucao(entrada: dict, destino: Path, *, raiz: Path) -> dict:
 
 def remedir(plano: dict, destino: Path, *, raiz: Path, codigo: dict) -> dict:
     """Mede as sementes escolhidas e publica outro conjunto, exigindo a mesma grade."""
+    if not plano.get("iniciais_fixas") or set(plano["instancias"]) - {
+        n for n, grupo in particoes(raiz).items() if grupo == "treino"
+    }:
+        raise ValueError("Remedição aceita somente iniciais selecionadas do treino")
+    return _remedir_grades(plano, destino, raiz=raiz, codigo=codigo)
+
+
+def _remedir_grades(plano: dict, destino: Path, *, raiz: Path, codigo: dict) -> dict:
+    """Reproduz grades identificadas pelo chamador e mede seus custos no host atual."""
     from timetable.experiments.comparacao.protocolo import ambiente
     from timetable.experiments.estudo_construtivos import ELITE, _uma_execucao
     from timetable.solver.construtivos.ufes.config import PARAMETROS_EXPLOSAO
@@ -198,10 +207,6 @@ def remedir(plano: dict, destino: Path, *, raiz: Path, codigo: dict) -> dict:
         raise ValueError("Remedição deve ficar em outputs")
     if platform.python_version() != "3.11.9" or os.environ.get("PYTHONHASHSEED") != "0":
         raise ValueError("Remedição exige Python 3.11.9 e PYTHONHASHSEED=0")
-    if not plano.get("iniciais_fixas") or set(plano["instancias"]) - {
-        n for n, grupo in particoes(raiz).items() if grupo == "treino"
-    }:
-        raise ValueError("Remedição aceita somente iniciais selecionadas do treino")
     payloads, fontes = {}, {}
     for nome in plano["instancias"]:
         entrada = plano["entradas"][nome]

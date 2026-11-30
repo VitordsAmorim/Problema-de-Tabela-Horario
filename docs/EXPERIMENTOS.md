@@ -603,7 +603,9 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 Para a comparação UFES, resta concluir a seleção temporal do BRKGA, auditar as
 reservadas e executar a comparação e a ablação sob protocolo congelado. A declaração
 registrada no protocolo cobre as verificações históricas BRKGA e construções ali listadas.
-Ela não foi estendida pelo autor aos lotes ALNS posteriores. Uma ou duas instâncias
+O autor esclareceu que usou os lotes ALNS antigos para conferir dados e cálculos e que
+as novas decisões seguem os protocolos atuais. ALG_20252 participou da seleção de
+`r02_elite004`. Uma ou duas instâncias
 sustentam estudo de caso, mas dão pouca potência para inferência entre instâncias.
 Sementes adicionais não aumentam essa diversidade.
 
@@ -711,6 +713,57 @@ superioridade estatística ou bom desempenho posterior no ALNS.
 
 
 ## Execução UFES com a configuração do irace VIX
+
+### Coleta provisória na Brisingr com `r02_elite004`
+
+O [perfil da Brisingr](../config/ufes/alns_r02_brisingr.json) aplica a vencedora da
+seleção de cinco dias às 12 instâncias reais. Cada instância recebe a mesma lista de
+20 sementes ALNS e conserva uma inicial ao longo das 20 repetições. São 240 buscas
+sequenciais, uma thread e 12 horas nominais de orçamento, além da preparação e gravação.
+Os 180 s incluem a preparação de cada execução, o custo creditado da construção
+na Brisingr e a busca. O horizonte de 4.757 iterações regula o resfriamento.
+
+Abrir o PowerShell na raiz do repositório para conferir o perfil e o ambiente.
+
+```powershell
+$rodarAlns = ".\scripts\experimentos\rodar_alns_pos_irace.ps1"
+& $rodarAlns -Perfil r02-brisingr -Etapa Conferir
+```
+
+Com a Brisingr livre, executar a preparação das 12 iniciais e aguardar sua conclusão.
+
+```powershell
+& $rodarAlns -Perfil r02-brisingr -Etapa Preparar -MaquinaOciosa
+```
+
+A preparação reproduz e remede localmente as seis grades do treino original da
+seleção, incluindo ALG_20252. Para VIX_20251, hoje no treino, o estudo dos quatro
+construtivos usa as sementes 1001–1100 e seleciona a menor FO factível de
+`fo_gulosa_cpp`, com desempate pela menor semente. Nas outras cinco instâncias
+reservadas, a semente de construção é 42 e a inicial é a melhor grade factível
+do portfólio construtivo. A preparação registra origem, semente e custo por instância.
+
+Iniciar as buscas somente após a preparação. O mesmo comando retoma tarefas
+pendentes na mesma revisão. Manter a máquina ligada, sem suspensão e sem outra
+carga intensiva durante a coleta.
+
+```powershell
+& $rodarAlns -Perfil r02-brisingr -Etapa Executar -MaquinaOciosa
+```
+
+Em outra janela do PowerShell na raiz, a etapa `Status` mostra a contagem de tarefas.
+
+```powershell
+.\scripts\experimentos\rodar_alns_pos_irace.ps1 -Perfil r02-brisingr -Etapa Status
+```
+
+A pasta `outputs/ufes/alns/campanhas/alns_r02_elite004_brisingr_20sementes/`
+guarda manifesto, registros e, ao concluir, `resumo.csv` e `resumo.json`. A coleta
+é descritiva. O relatório identifica o treino corrente e a exposição de ALG_20252
+à seleção do ALNS. A futura comparação com o BRKGA exige nova medição de construção
+e execução na VIX, com pasta e registros próprios.
+
+### Coleta de dez instâncias com `r01_elite004`
 
 `config/ufes/alns_pos_irace.json` congela `r01_elite004`, escolhida na seleção do
 irace VIX a 180 s, com procedência em

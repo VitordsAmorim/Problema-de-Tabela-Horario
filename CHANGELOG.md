@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 30/11/2026 — Coleta provisória do ALNS na Brisingr
+
+O autor manteve 20 sementes por instância para aplicar `r02_elite004` nas doze
+entradas reais. A coleta local conserva o horizonte térmico de 4.757 e mede a
+construção na Brisingr para contabilizá-la nos 180 s totais. A comparação com
+o BRKGA usará uma repetição própria na VIX. O autor esclareceu que os experimentos
+anteriores serviram à conferência dos dados e cálculos. ALG_20252 integra hoje o
+teste e participou da seleção dessa configuração.
+
 ## 29/11/2026 — Resultados do tempo até o ótimo na UFES
 
 O artigo e a dissertação registram os tempos da campanha complementar

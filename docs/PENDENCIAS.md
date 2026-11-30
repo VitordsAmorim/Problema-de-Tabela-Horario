@@ -303,16 +303,12 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
   Conservar metadados e estatísticas de todas as execuções, inclusive interrupções e
   falhas, e usar uma campanha preservada, fora dos slots de teste. Preparação e coleta
   permanecem pendentes; a gravação automática TXT/JSON do ALNS-ITC já está disponível.
-- **Exposição das instâncias de teste, baixa prioridade operacional:** ALG_20252 já
-  participou do racing e da seleção ALNS preservados; novas sementes não eliminam
-  essa influência conhecida. O autor ainda precisa conferir se os lotes
-  `ufes_20_sementes_1480`, `ufes_20_sementes_180s` e `ufes_20_sementes_180s_20261109`
-  influenciaram parâmetros, operadores, modelo ou orçamento, incluindo o histórico da
-  outra máquina. A declaração histórica de ausência de influência não cobre esses
-  lotes. A consulta visual autorizada também deve integrar o histórico quando executada.
-  Não registrar ausência de influência sem resposta do autor nem classificar o teste
-  como independente antes da auditoria. As entradas estão aprovadas por hash;
-  alterações exigem nova aprovação.
+- **Exposição das instâncias de teste.** ALG_20252 participou do racing e da seleção
+  do ALNS e deve aparecer identificada nas tabelas. Segundo o autor, os lotes ALNS
+  anteriores serviram à conferência dos dados e dos cálculos. As decisões da nova
+  coleta seguem os protocolos atuais. Para a auditoria da comparação na VIX, relacionar
+  as exposições nas duas máquinas aos respectivos hashes, incluindo a consulta visual
+  quando executada. As entradas estão aprovadas por hash.
 - **Sintonia temporal:** o ALNS UFES concluiu calibração, duas rodadas de irace e
   seleção no conjunto original de seis instâncias na sequência VIX, incluindo ALG_20252.
   Analisar estabilidade e preservar esse alcance. Executar a nova sintonia do BRKGA

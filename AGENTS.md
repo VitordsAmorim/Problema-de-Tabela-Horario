@@ -205,8 +205,8 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   Novas campanhas usam nomes e pastas próprios, sem retomar o acervo com outra divisão.
   Aprovações valem por hash; auditar uso anterior nas duas máquinas. Não avaliar finalmente
   as seis de treino nem usar as seis reservadas para escolher parâmetros ou orçamento.
-  O autor ainda precisa conferir se os lotes ALNS de novembro influenciaram decisões;
-  não estender a declaração histórica de ausência de influência a essas observações.
+  Segundo o autor, os lotes ALNS antigos serviram à conferência de dados e cálculos;
+  as decisões da nova coleta seguem os protocolos atuais. Identificar ALG_20252 como exposta.
   `config/ufes/alns_selecionado.json` congela a escolha no treino a 740 iterações; não é
   sintonia para comparação por tempo. Ablação mantém tudo igual, exceto `selecao_operador`.
 - Comparação principal usa ALNS sintonizado por tempo. Calibrar B, horizonte térmico
