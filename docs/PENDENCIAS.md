@@ -341,10 +341,19 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
 resultados das quatro instâncias de treino a 180 s e os da coleta das seis restantes
 a 40 s, com o orçamento explícito por linha. A coleta curta concluiu 12 execuções:
 dez grades factíveis revalidadas integralmente e duas sem incumbente factível,
-ambas em ALG_20262, cuja linha mantém traços. O
+ambas em ALG_20262. O
 [recorte de 40 s](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
-preserva parâmetros, sementes, hashes, recibos e estatísticas; não há substituição
-por penalidade artificial quando falta solução factível. O planejamento histórico previa
+preserva parâmetros, sementes, hashes, recibos e estatísticas.
+
+- [ ] Resolver a apresentação definitiva de ALG_20262 nas Tabelas 9 e 11. Os lotes
+  do artigo tiveram 0/2 e 0/5 execuções factíveis, respectivamente. O valor provisório
+  de referência (FO 1810) vem do BRKGA de duas chaves em Python, semente 7, com
+  300 s de busca. O registro lógico `resultados/ALG_20262/seed7.json` da campanha
+  `brkga_20260922_ALG_20262` situa essa FO aos 293,69 s. Na entrada atual, a grade
+  mantém as 99 aulas alocadas, as 27 fixações e a FO 1810. A média e o desvio
+  das coletas de 40 e 180 s permanecem indefinidos para essa instância.
+
+O planejamento histórico previa
 **20 sementes por instância, 180 segundos totais por execução**, nas dez instâncias do protocolo preservado:
 ALG_20232, ALG_20241, ALG_20261, ALG_20262, VIX_20232, VIX_20241, VIX_20251,
 VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez horas

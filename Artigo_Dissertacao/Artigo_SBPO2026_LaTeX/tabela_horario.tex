@@ -522,29 +522,25 @@ realizou 198 avaliações, com teto de 210. A seleção comparou quatro elites
 e a referência nas seis instâncias, com cinco novas sementes por instância.
 A configuração \texttt{r02\_elite002} obteve o menor posto médio (2,17)
 nos 30 pares instância--semente. A Tabela~\ref{tab:calibracao-brkga}
-apresenta os parâmetros das duas versões do BRKGA.
+apresenta os parâmetros selecionados para a versão de uma chave.
 
-% Fontes da tabela BRKGA: tabelas/parametros_irace_temporal.json (duas chaves)
-% e tabelas/brkga_irace_uma_chave_600s.json (uma chave).
+% Fonte: tabelas/brkga_irace_uma_chave_600s.json.
 \begin{table}[htbp]
 \centering\small
 \renewcommand{\arraystretch}{1.12}
-\caption{Faixas de sintonia e valores dos parâmetros do BRKGA UFES.
-A configuração 3 foi a primeira elite do racing de seis horas.
-A configuração de uma chave, \texttt{r02\_elite002}, foi selecionada a 600~s
+\caption{Faixas de sintonia e parâmetros do BRKGA UFES de uma chave por aula.
+A configuração \texttt{r02\_elite002} foi selecionada a 600~s
 e aplicada a 180~s na Tabela~\ref{tab:brkga-r02-5}.}
 \label{tab:calibracao-brkga}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
 \toprule
- & & \multicolumn{2}{c}{Duas chaves (180~s)} & \multicolumn{2}{c}{Uma chave (600~s)} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-Símbolo & Parâmetro & Faixa & Config.~3 & Faixa & \texttt{r02\_elite002} \\
+Símbolo & Parâmetro & Faixa & \texttt{r02\_elite002} \\
 \midrule
-$p$ & Tamanho da população & 20 a 23 & 20 & 20 a 92 & 46 \\
-$p_e$ & Fração de elite & 0,10 a 0,35 & $0{,}3061$ & 0,10 a 0,35 & $0{,}3012$ \\
-$p_m$ & Fração de mutantes & 0,05 a 0,30 & $0{,}1050$ & 0,05 a 0,30 & $0{,}1140$ \\
-$\rho_e$ & Prob. de herança do elite & 0,55 a 0,90 & $0{,}6875$ & 0,55 a 0,90 & $0{,}8156$ \\
-$L$ & Tamanho da lista de candidatos & 2 a 8 & 2 & 2 a 8 & 2 \\
+$p$ & Tamanho da população & 20 a 92 & 46 \\
+$p_e$ & Fração de elite & 0,10 a 0,35 & $0{,}3012$ \\
+$p_m$ & Fração de mutantes & 0,05 a 0,30 & $0{,}1140$ \\
+$\rho_e$ & Prob. de herança do elite & 0,55 a 0,90 & $0{,}8156$ \\
+$L$ & Tamanho da lista de candidatos & 2 a 8 & 2 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
@@ -553,8 +549,6 @@ $L$ & Tamanho da lista de candidatos & 2 a 8 & 2 & 2 a 8 & 2 \\
 % RCL: lista restrita de candidatos, formada pelas inserções admissíveis de
 % menor custo incremental; $L$ limita seu tamanho. População e tamanho da lista
 % assumem valores inteiros.
-% A configuração 3 usa seis elites, dois mutantes e 12 filhos. Sua escolha é
-% restrita ao racing de duas chaves.
 % \end{minipage}
 \par\bigskip
 \caption{ALNS UFES temporal: onze parâmetros do irace e configuração
@@ -621,22 +615,27 @@ até a prova, excluindo a montagem do modelo e a validação da grade.
 \begin{table}[htbp]
 \centering\small
 \caption{Ótimo certificado ($z^*$) e tempo de otimização do CPLEX ($t$)
-por instância UFES. Os grupos seguem a partição atual.}
+por instância UFES.}
 \label{tab:ufes-cplex}
-\begin{tabular}{@{}lrr@{\hspace{3em}}lrr@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
-\multicolumn{3}{c}{Treino} & \multicolumn{3}{c}{Teste reservado} \\
-\cmidrule(r){1-3}\cmidrule(l){4-6}
-Instância & $z^*$ & $t$ (s) & Instância & $z^*$ & $t$ (s) \\
+Instância & $z^*$ & $t$ (s) \\
 \midrule
-ALG\_20232 & 1290 & 130,59 & ALG\_20252 & 1495 & 385,31 \\
-ALG\_20241 &  115 &  63,86 & ALG\_20261 &  715 & 1.302,86 \\
-ALG\_20251 &  715 & 625,92 & ALG\_20262 & 1495 & 1.605,06 \\
-VIX\_20232 &  125 &  19,06 & VIX\_20252 &  425 & 24,50 \\
-VIX\_20241 &   20 &   1,26 & VIX\_20261 &  310 & 2,53 \\
-VIX\_20251 &  515 &   2,86 & VIX\_20262 &  425 & 10,33 \\
-\midrule
-\multicolumn{6}{c}{Controle didático (Toy-UFES)\qquad $z^*=25$\qquad $t=1{,}75$~s} \\
+ALG\_20232 & 1290 &   130,59 \\
+ALG\_20241 &  115 &    63,86 \\
+ALG\_20251 &  715 &   625,92 \\
+ALG\_20252 & 1495 &   385,31 \\
+ALG\_20261 &  715 & 1.302,86 \\
+ALG\_20262 & 1495 & 1.605,06 \\
+\addlinespace
+VIX\_20232 &  125 &    19,06 \\
+VIX\_20241 &   20 &     1,26 \\
+VIX\_20251 &  515 &     2,86 \\
+VIX\_20252 &  425 &    24,50 \\
+VIX\_20261 &  310 &     2,53 \\
+VIX\_20262 &  425 &    10,33 \\
+\addlinespace
+Toy-UFES (controle didático) & 25 & 1,75 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -711,13 +710,16 @@ modeladas. A aceitação da grade pelos coordenadores ainda requer avaliação.
 A coleta exploratória do BRKGA (Tabela~\ref{tab:brkga-180s}) usou a
 configuração 3 de duas chaves, com duas sementes por instância,
 180 s nas quatro de treino da época e 40 s nas seis restantes.
-ALG\_20262 não produziu factível, sem provar inviabilidade.
 Os 40 s não permitem confronto sob orçamento comum com ALNS.
 Os $gap_M$ das tabelas também usam extremos com quantidades diferentes de
 tentativas: melhor de dez no ALNS e de duas no BRKGA. Seu uso é descritivo;
 esses extremos não sustentam uma comparação entre métodos.
 % Procedência: tabelas/ufes_10_sementes_180s.json, revisão 43ce866;
 % tabelas/brkga_ufes_180s.json e tabelas/brkga_ufes_40s.json.
+% Referência de ALG_20262: brkga_20260922_ALG_20262, semente 7.
+\newcommand{\FOHistoricaBRKGAAlegre}{FO histórica 1810 (duas chaves, 300~s)}
+\newcommand{\ResultadoBRKGAAlegreCurto}{%
+  \multicolumn{4}{c}{0/2 factíveis\quad\FOHistoricaBRKGAAlegre}}
 \input{../tabelas/resultados_ufes_temporais.tex}
 
 \subsubsection{ALNS nas doze instâncias com 20 sementes}
@@ -776,7 +778,7 @@ de 46 indivíduos. A grade de referência define as aulas fixas.
 \centering\small
 \caption{BRKGA de uma chave na VIXNBK235659, com cinco sementes e 180~s por
 execução. A FO de cada semente é a da melhor grade factível encontrada até o prazo.
-DP é o desvio-padrão amostral. O travessão indica ausência de grade factível.}
+DP é o desvio-padrão amostral.}
 \label{tab:brkga-r02-5}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
 \toprule
@@ -791,7 +793,7 @@ Treino & ALG\_20232 & 5/5 & 1540 & 1571 & 1620 & 30,29 \\
 \midrule
 Teste  & ALG\_20252 & 5/5 & 1745 & 1809 & 1880 & 61,79 \\
        & ALG\_20261 & 5/5 &  885 &  930 &  970 & 36,91 \\
-       & ALG\_20262 & 0/5 & --- & --- & --- & --- \\
+       & ALG\_20262 & 0/5 & \multicolumn{4}{c}{\FOHistoricaBRKGAAlegre} \\
        & VIX\_20252 & 5/5 &  550 &  582 &  615 & 26,12 \\
        & VIX\_20261 & 5/5 &  540 &  585 &  625 & 33,35 \\
        & VIX\_20262 & 5/5 &  595 &  604 &  610 & 6,52 \\
@@ -800,8 +802,7 @@ Teste  & ALG\_20252 & 5/5 & 1745 & 1809 & 1880 & 61,79 \\
 \end{table}
 
 Onze instâncias produziram grades factíveis nas cinco sementes, totalizando
-55 das 60 execuções (Tabela~\ref{tab:brkga-r02-5}). As cinco buscas em
-ALG\_20262 esgotaram o prazo sem encontrar uma grade factível. Em ALG\_20251,
+55 das 60 execuções (Tabela~\ref{tab:brkga-r02-5}). Em ALG\_20251,
 a FO variou de 1135 a 2895, a maior dispersão entre as instâncias com grades factíveis.
 A leitura conjunta com o ALNS da Tabela~\ref{tab:ufes-r02-20} é descritiva,
 pois as duas coletas usaram máquinas e quantidades de sementes diferentes.

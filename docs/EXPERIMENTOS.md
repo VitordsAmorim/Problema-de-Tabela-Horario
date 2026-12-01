@@ -870,8 +870,8 @@ textual simples.
 As notas explicativas abaixo das tabelas e seus marcadores estão comentados no LaTeX,
 preservados para revisão e ocultos no PDF. O texto principal mantém a distinção entre
 treino, coleta preliminar e protocolo planejado.
-A tabela de parâmetros BRKGA apresenta a configuração 3, de dois genes, usada na
-coleta exploratória, e `r02_elite002`, de uma chave, selecionada no treino a 600 s.
+A tabela de parâmetros BRKGA apresenta `r02_elite002`, de uma chave, selecionada
+no treino a 600 s.
 A tabela de parâmetros ALNS apresenta os onze domínios temporais do ALNS e `r01_elite004`,
 selecionada entre cinco elites e a referência em 72 reavaliações de treino.
 O [recorte dos parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json)
