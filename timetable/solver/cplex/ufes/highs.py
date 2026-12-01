@@ -71,8 +71,8 @@ class ModeloHiGHS:
     offset: float
     nao_nulos: int
     # Conto exigências impossíveis, como alocar uma aula que ficou sem opção de horário.
-    linhas_vazias_inviaveis: int = 0
-    linear: dict | None = None
+    linhas_vazias_inviaveis: int
+    linear: dict
 
 
 def converter(modelo, highspy) -> ModeloHiGHS:
@@ -90,7 +90,11 @@ def converter(modelo, highspy) -> ModeloHiGHS:
 
     n = len(variaveis)
     custos, offset, lineares = linear['custos'], linear['offset'], linear['linhas']
-    inicios, indices, valores, baixo, alto = [], [], [], [], []
+    inicios: list[int] = []
+    indices: list[int] = []
+    valores: list[float] = []
+    baixo: list[float] = []
+    alto: list[float] = []
     vazias_inviaveis = 0
     # Para cada restrição guardo só os coeficientes diferentes de zero. Por exemplo,
     # na escolha de sala de uma aula só aparecem as opções admitidas para aquela aula.
@@ -235,10 +239,12 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                          status_solver='restrição sem variáveis inviável na conversão',
                          tempo_solver_s=0.0)
         else:
-            opcoes = {'time_limit': float(params.tempo_max_s), 'threads': params.threads,
-                      'random_seed': params.seed, 'mip_rel_gap': float(params.gap_relativo),
-                      'mip_abs_gap': float(params.gap_absoluto),
-                      'output_flag': diagnostico is not None, 'log_to_console': False}
+            opcoes: dict[str, bool | int | float | str] = {
+                'time_limit': float(params.tempo_max_s), 'threads': params.threads,
+                'random_seed': params.seed, 'mip_rel_gap': float(params.gap_relativo),
+                'mip_abs_gap': float(params.gap_absoluto),
+                'output_flag': diagnostico is not None, 'log_to_console': False,
+            }
             if diagnostico:
                 opcoes['log_file'] = str(diagnostico / 'highs.log')
             for chave, valor in opcoes.items():

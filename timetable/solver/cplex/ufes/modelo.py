@@ -5,12 +5,15 @@ obrigatórias e conto as seis penalidades da função objetivo. Em extrair, volt
 das escolhas do solver para a grade e confiro essas contas com o avaliador UFES.
 """
 
+from __future__ import annotations
+
 import hashlib
 import json
 import math
 from collections import defaultdict
 from copy import deepcopy
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from timetable.problems.ufes.constraints.hard_checks import violacoes_hard
 from timetable.problems.ufes.evaluation.optativas_turno import optativas_no_turno
@@ -19,8 +22,20 @@ from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
 from timetable.problems.ufes.solution.operacoes import alocar
 from timetable.problems.ufes.solution.solucao import Alocacao, Solucao
 
+if TYPE_CHECKING:
+    # Descrevo os tipos usados pelo MILP sem exigir DOcplex ao importar o projeto.
+    from docplex.mp.dvar import Var
+    from docplex.mp.model import Model
+    from docplex.mp.operand import LinearOperand
+    from docplex.mp.solution import SolveSolution
 
-def dependencia():
+    from timetable.problems.ufes.contexto import ContextoPipeline
+    from timetable.problems.ufes.domain.recursos import Recurso
+    from timetable.problems.ufes.domain.slots import Periodo
+    from timetable.problems.ufes.evaluation.avaliador import ResultadoAvaliacao
+
+
+def dependencia() -> type[Model]:
     """Carrego a biblioteca de modelagem quando preciso montar ou ler o MILP."""
     try:
         from docplex.mp.model import Model
@@ -35,12 +50,12 @@ def dependencia():
 class ModeloUFES:
     """Guardo a ligação entre cada variável do solver e a aula que ela representa."""
 
-    modelo: object
-    contexto: object
-    candidatos: dict
-    variaveis: dict
-    penalidades: dict
-    professores_fixos: dict
+    modelo: Model
+    contexto: ContextoPipeline
+    candidatos: dict[str, list[tuple[Periodo, Recurso, str]]]
+    variaveis: dict[tuple[str, int], Var]
+    penalidades: dict[str, LinearOperand]
+    professores_fixos: dict[str, str]
 
     def fixar_grade(self, solucao: Solucao) -> None:
         """Para conferir uma grade específica, obrigo o solver a repetir suas alocações."""
@@ -70,7 +85,7 @@ class ModeloUFES:
                     c == (a.periodo, a.recurso, a.professor)))
         self.modelo.add_mip_start(inicio)
 
-    def extrair(self, resultado) -> tuple[Solucao, object]:
+    def extrair(self, resultado: SolveSolution) -> tuple[Solucao, ResultadoAvaliacao]:
         """Reconstruo a grade e confiro a factibilidade, cada penalidade bruta e a FO."""
         sol = Solucao(professores_fixos=dict(self.professores_fixos))
         for aula in self.contexto.aulas:
@@ -101,7 +116,7 @@ class ModeloUFES:
         return sol, av
 
 
-def dados_lineares(modelo) -> dict:
+def dados_lineares(modelo: Model) -> dict:
     """Traduzo o modelo em colunas, linhas e custos que posso entregar aos solvers."""
     if not modelo.is_minimized() or modelo.objective_expr.is_quad_expr():
         raise ValueError('MILP UFES exige objetivo linear de minimização')
@@ -121,7 +136,7 @@ def dados_lineares(modelo) -> dict:
     # lado direito. Assim posso transmitir até linhas cuja soma de variáveis é vazia.
     linhas = []
     for ct in restricoes:
-        coefs = {}
+        coefs: dict[int, float] = {}
         for v, c in ct.iter_net_linear_coefs():
             j = coluna[v.index]
             coefs[j] = coefs.get(j, 0.0) + float(c)
@@ -155,7 +170,7 @@ def diagnostico_formulacao(formulacao: ModeloUFES, linear: dict) -> dict:
             'simetria_quebrada': False}
 
 
-def construir(contexto, *, referencia: Solucao | None = None) -> ModeloUFES:
+def construir(contexto: ContextoPipeline, *, referencia: Solucao | None = None) -> ModeloUFES:
     """Monto o MILP com as aulas da instância e os pesos do perfil UFES carregado no contexto."""
     Model = dependencia()
     aulas = sorted(contexto.aulas, key=lambda a: a.id_aula)
@@ -190,7 +205,9 @@ def construir(contexto, *, referencia: Solucao | None = None) -> ModeloUFES:
         # escolho a opção i (período, sala ou laboratório, professor), e 0 às demais.
         x = m.binary_var_dict(((a.id_aula, i) for a in aulas
                                for i in range(len(candidatos[a.id_aula]))), name='x')
-        ocup = {k: defaultdict(list) for k in ('prof', 'sala', 'curso', 'curr')}
+        ocup: dict[str, defaultdict[tuple[str, int, int], list[Var]]] = {
+            k: defaultdict(list) for k in ('prof', 'sala', 'curso', 'curr')
+        }
         salas, horarios, por_curso = defaultdict(list), defaultdict(list), defaultdict(list)
         optativas = []
         coef_opt = {}
@@ -292,7 +309,8 @@ def construir(contexto, *, referencia: Solucao | None = None) -> ModeloUFES:
         penalidades['compactacao_curriculo'] = m.sum(isoladas)
         prof_ocup = {k: m.sum(v) for k, v in ocup['prof'].items()}
         professores = sorted({p for p, _, _ in prof_ocup})
-        vagos, sobrecargas = [], []
+        vagos: list[int | LinearOperand] = []
+        sobrecargas: list[int | LinearOperand] = []
         mat, noite = _identificar_turnos(contexto.problema)
         for prof in professores:
             manhas, noites = [], []

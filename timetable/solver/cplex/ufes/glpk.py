@@ -264,6 +264,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
         conversao = time.perf_counter() - t_conversao
         # Registro a assinatura da matriz e seu tamanho para conferir a equivalência
         # com os outros solvers. Guardo também quais opções o GLPK consegue aplicar.
+        eventos: list[dict] = []
         dados = {'ambiente': env, 'parametros': asdict(params),
                  'parametros_sem_equivalente': list(PARAMETROS_SEM_EQUIVALENTE),
                  'capacidades': capacidades('glpk'),
@@ -274,7 +275,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                  'inicio_mip': False, 'solucao': None, 'avaliacao': None,
                  'limite_inferior': None, 'gap_relativo': None, 'gap_absoluto': None,
                  'nos_processados': None, 'codigo_status': None, 'status_solver': None,
-                 'eventos_melhoria': [], 'tempo_deterministico': None,
+                 'eventos_melhoria': eventos, 'tempo_deterministico': None,
                  'tempo_solver_s': None}
         if diagnostico:
             # Para inspeção, salvo a formulação original e a cópia que entreguei ao GLPK.
@@ -288,8 +289,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
             dados.update(status='modelo_montado', motivo_parada='montagem')
         else:
             try:
-                r = resolver_convertido(m, conv, g, params, dados['eventos_melhoria'],
-                                        medir_resolucao)
+                r = resolver_convertido(m, conv, g, params, eventos, medir_resolucao)
             except KeyboardInterrupt:
                 # Em caso de interrupção, tento recuperar a grade que o GLPK já encontrou.
                 tempo_interrupcao = time.perf_counter() - t_solve
@@ -305,15 +305,16 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
             if resultado is not None:
                 # Reconstruo a grade. Em extrair(), verifico as regras hard e confiro
                 # cada contagem soft e a FO com o avaliador independente do solver.
-                dados['solucao'], dados['avaliacao'] = formulacao.extrair(resultado)
-                fo, limite = dados['avaliacao'].objetivo, dados['limite_inferior']
+                solucao, avaliacao = formulacao.extrair(resultado)
+                dados.update(solucao=solucao, avaliacao=avaliacao)
+                fo, limite = avaliacao.objetivo, r.get('limite_inferior')
                 if limite is not None:
                     if limite > fo + 1e-4:
                         raise ValueError('Limite inferior GLPK excede incumbente validada')
                     # Meço a distância entre a melhor grade e o limite inferior disponível,
                     # usando a mesma definição de gap relativo dos outros solvers.
-                    dados['gap_absoluto'] = max(0., fo - limite)
-                    dados['gap_relativo'] = dados['gap_absoluto'] / (1e-10 + abs(fo))
+                    gap = max(0., fo - limite)
+                    dados.update(gap_absoluto=gap, gap_relativo=gap / (1e-10 + abs(fo)))
         dados['tempos_s'] = {'montagem': montagem, 'conversao_glpk': conversao,
                             'resolucao_e_validacao': time.perf_counter() - t_solve,
                             'total': time.perf_counter() - inicio}

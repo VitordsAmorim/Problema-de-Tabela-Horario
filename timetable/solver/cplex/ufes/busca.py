@@ -64,7 +64,7 @@ def ambiente() -> dict:
             'licenca': 'nao_inferida_da_versao'}
 
 
-def finito(valor):
+def finito(valor: float | None) -> float | None:
     """Guardo só medidas utilizáveis, pois o solver também devolve sentinelas de infinito."""
     if valor is not None and math.isfinite(valor) and abs(valor) < 1e19:
         return float(valor)
@@ -138,13 +138,14 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
             formulacao.inicio_mip(inicio_mip)
         tamanho = {'variaveis': m.number_of_variables, 'restricoes': m.number_of_constraints,
                    'variaveis_alocacao': len(formulacao.variaveis)}
+        eventos: list[dict[str, float | None]] = []
         dados = {'ambiente': env, 'tamanho': tamanho, 'parametros': asdict(params),
                  'capacidades': capacidades('cplex'),
                  'diagnostico_formulacao': diagnostico_formulacao(formulacao, dados_lineares(m)),
                  'inicio_mip': inicio_mip is not None, 'solucao': None, 'avaliacao': None,
                  'limite_inferior': None, 'gap_relativo': None, 'gap_absoluto': None,
                  'nos_processados': 0, 'codigo_status': None, 'status_solver': None,
-                 'eventos_melhoria': [], 'tempo_deterministico': None,
+                 'eventos_melhoria': eventos, 'tempo_deterministico': None,
                  'tempo_solver_s': None}
         if diagnostico:
             # Exporto a formulação que entregarei ao CPLEX para poder inspecionar suas equações.
@@ -169,7 +170,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                     # Guardo a FO anunciada e o limite conhecido naquele instante.
                     if p.has_incumbent and p.current_objective < self.melhor:
                         self.melhor = p.current_objective
-                        dados['eventos_melhoria'].append({
+                        eventos.append({
                             'tempo_s': p.time, 'fo_solver': p.current_objective,
                             'limite_inferior': finito(p.best_bound),
                             'nos': p.current_nb_nodes})
@@ -183,7 +184,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
             except DOcplexLimitsExceeded as exc:
                 # Registro que a licença recusou o tamanho desta formulação.
                 dados.update(status='limite_licenca', motivo_parada='licenca', erro=str(exc))
-                dados['ambiente']['licenca'] = 'limite_community_detectado'
+                env['licenca'] = 'limite_community_detectado'
             except KeyboardInterrupt:
                 # Se interromper a busca, consulto diretamente a última grade que o
                 # CPLEX tem em memória. O resumo do DOcplex pode ainda estar incompleto.
@@ -208,18 +209,18 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                              nos_processados=detalhe.nb_nodes_processed,
                              tempo_deterministico=finito(detalhe.deterministic_time),
                              tempo_solver_s=finito(detalhe.time))
-                if status != 'inviavel_comprovado':
-                    dados['limite_inferior'] = finito(detalhe.best_bound)
+                bound = finito(detalhe.best_bound) if status != 'inviavel_comprovado' else None
+                dados['limite_inferior'] = bound
                 if resultado is not None:
                     # Refaço a grade a partir das variáveis escolhidas. Em extrair()
                     # confiro as regras hard, as seis contagens e a FO pelo avaliador UFES.
-                    dados['solucao'], dados['avaliacao'] = formulacao.extrair(resultado)
+                    solucao, avaliacao = formulacao.extrair(resultado)
+                    dados['solucao'], dados['avaliacao'] = solucao, avaliacao
                     dados['gap_relativo'] = finito(detalhe.mip_relative_gap)
-                    bound = dados['limite_inferior']
                     if bound is not None:
                         # Como minimizo a FO, o limite inferior deve ficar abaixo da
                         # melhor grade ou coincidir com ela, dentro da tolerância numérica.
-                        fo = dados['avaliacao'].objetivo
+                        fo = avaliacao.objetivo
                         if bound > fo + 1e-4:
                             raise ValueError('Limite inferior CPLEX excede incumbente validada')
                         dados['gap_absoluto'] = max(0., fo - bound)
