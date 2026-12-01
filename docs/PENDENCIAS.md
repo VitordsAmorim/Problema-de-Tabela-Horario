@@ -4,8 +4,8 @@ Registro central das tarefas e decisões do projeto. Os itens riscados têm evid
 conclusão no alcance indicado. Os itens em aberto identificam o resultado ou a decisão que falta.
 Protocolos e comandos permanecem no [guia de experimentos](EXPERIMENTOS.md).
 Este registro não autoriza executar novas campanhas, alterar campanhas congeladas ou
-publicar artefatos no Google Drive. O recorte ALNS autorizado está no projeto;
-os registros intermediários do racing e o BRKGA permanecem na pasta recebida da VIX.
+publicar artefatos no Google Drive. O projeto contém o recorte ALNS e a ficha da
+configuração BRKGA de uma chave. Os dados dessa sintonia permanecem na pasta recebida da VIX.
 
 ## Prioridades e decisões para as próximas campanhas
 
@@ -22,10 +22,9 @@ avaliação como independente da seleção. As repetições do irace são distin
 
 | Prioridade | Trabalho | Estado e dependência |
 |---|---|---|
-| Imediata | Sintonizar o BRKGA de uma chave na VIX | Fluxo com três instâncias de cada campus no treino; falta preparar as referências aplicáveis, calibrar, executar duas rodadas e selecionar. Os cinco parâmetros serão escolhidos no treino |
-| Alta | Congelar e preparar a avaliação comum | Máquina, amostra e orçamento definidos; faltam configuração BRKGA selecionada, revisão, sementes, entradas, fixações e planos finais |
+| Alta | Congelar e preparar a avaliação comum | Máquina, amostra e orçamento definidos. A configuração de uma chave selecionada a 600 s é `r02_elite002`. Faltam revisão, sementes, entradas, fixações e planos finais |
 | Alta | Consolidar análises e textos | ALNS tem seleção concluída `r02_elite004`; avaliação final e comparação entre métodos ainda exigem novas coletas |
-| Posterior | Comparar uma e duas chaves | Definir se a pergunta é o efeito da representação com parâmetros fixos ou o desempenho de versões sintonizadas separadamente; não bloqueia o irace atual |
+| Posterior | Comparar uma e duas chaves | Definir se a pergunta é o efeito da representação com parâmetros fixos ou o desempenho de versões sintonizadas separadamente |
 | Baixa, opcional | Ablação ALNS reativa–uniforme | Controle implementado; execução e análise adiadas. Seria útil para atribuir contribuição à seleção reativa |
 | Baixa operacional | Auditar a influência das observações nas instâncias de teste | ALG_20252 já participou da sintonia ALNS; conferir as demais exposições antes de qualquer alegação de independência |
 
@@ -37,8 +36,8 @@ limitam, respectivamente, as alegações de independência e de contribuição r
 
 - [x] ~~Definir treino e teste com três instâncias de cada campus.~~ A divisão corrente
   está em `config/ufes/protocolo.toml`: ALG_20252 fica no teste e VIX_20251 no treino.
-  Campanhas antigas conservam sua partição; os itens concluídos abaixo se referem
-  ao conjunto de origem, que incluía ALG_20252 no treino.
+  As etapas da sequência antiga de cinco dias usaram o conjunto de origem, que
+  incluía ALG_20252 no treino.
 - [x] ~~Preparar as seis iniciais e calibrar o ALNS na VIX.~~ A preparação reproduziu
   as quatro grades históricas e registrou 800 construções nas duas instâncias novas
   de Alegre (quatro métodos × 100 sementes × duas instâncias). As iniciais selecionadas
@@ -54,19 +53,18 @@ limitam, respectivamente, as alegações de independência e de contribuição r
 - [ ] Completar a análise dos registros individuais, trajetórias e estabilidade
   das elites ALNS. A configuração já foi selecionada; não falta uma rodada prevista.
 - [x] ~~Calibrar o perfil BRKGA de duas chaves da sequência VIX.~~ A calibração
-  registrou 48 execuções. O plano para uma chave por aula exige uma escolha própria no treino.
-- [ ] Executar a nova sintonia BRKGA de uma chave na VIX. Calibrar no treino,
-  concluir as duas rodadas e selecionar as elites e a referência em cinco sementes.
-  O [guia de execução](EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix)
-  identifica o BAT e a pasta de saída. A campanha anterior de duas chaves fica como
+  registrou 48 execuções. A campanha de duas chaves fica como
   evidência parcial na revisão `07ecb53d9910929c3eb10b2aef0c0967af34f06b`,
   com 487 avaliações em cache na primeira rodada.
+- [x] ~~Sintonizar o BRKGA de uma chave na VIX.~~ A campanha a 600 s por avaliação
+  selecionou `r02_elite002` no treino corrente. A [ficha do artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json)
+  identifica a escolha após as duas rodadas e a reavaliação com cinco sementes novas.
 - [ ] Preparar a avaliação final com as configurações e a revisão executável congeladas.
   Máquina e orçamento definidos: VIX, 20 sementes por instância, 180 s totais,
   uma thread e sequência. Falta definir as sementes e congelar a matriz; a declaração
   de independência depende da auditoria de exposição das reservadas.
 
-Origem dos arquivos recebidos, com racing intermediário e BRKGA mantidos fora do checkout:
+Origem dos arquivos da sequência anterior de cinco dias, com racing intermediário e BRKGA mantidos fora do checkout:
 `C:\Users\Vitor\Documents\Mestrado UFES\resultados_vix_5dias_20261123_172012\outputs\ufes\`.
 O recorte ALNS foi movido para `outputs/ufes/alns/irace/alns_ufes_11_vix_5dias/`
 no projeto: preparação, seleção completa, `concluido.json` e arquivos finais das duas
@@ -293,8 +291,8 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
 
 ## Decisões em aberto
 
-- **Campanha após a nova sintonia:** depois de concluir o irace e congelar os
-  parâmetros selecionados, preparar N = 20 execuções por instância na VIX,
+- **Campanha após a sintonia.** Congelar os parâmetros selecionados no plano de
+  avaliação e preparar N = 20 execuções por instância na VIX,
   com sementes distintas, 180 s totais, uma thread e sequência. Preservar a melhor solução factível de
   **cada execução**, identificada por instância, configuração e semente: são 20
   melhores por instância quando N = 20. Exportar somente essas grades nos formatos
@@ -311,8 +309,8 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
   quando executada. As entradas estão aprovadas por hash.
 - **Sintonia temporal:** o ALNS UFES concluiu calibração, duas rodadas de irace e
   seleção no conjunto original de seis instâncias na sequência VIX, incluindo ALG_20252.
-  Analisar estabilidade e preservar esse alcance. Executar a nova sintonia do BRKGA
-  de uma chave no treino corrente com três instâncias de cada campus na VIX.
+  Analisar estabilidade e preservar esse alcance. O BRKGA de uma chave concluiu a
+  seleção a 600 s no treino corrente, com três instâncias de cada campus.
 - **740 iterações:** é o horizonte da sintonia concluída, por custo. Não iguala tempo
   entre métodos nem demonstra saturação em todas as instâncias. Comparação temporal
   exige piloto próprio; não converter resultados antigos em novas execuções.
@@ -352,9 +350,9 @@ VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez h
 nominais sequenciais, além de preparação, encerramento e consolidação.
 Para a nova campanha na VIX, a matriz vigente tem seis instâncias de treino e seis
 reservadas. Vinte sementes em cada uma das doze instâncias correspondem a **240
-execuções e 12 h nominais por método**, além de preparação e persistência. Registrar
-a configuração obtida com uma chave por aula e distinguir treino de avaliação
-reservada. O plano completo ainda precisa ser preparado e congelado.
+execuções e 12 h nominais por método**, além de preparação e persistência. O plano
+completo ainda precisa ser preparado e congelado, com a configuração aplicada e
+a distinção entre treino e avaliação reservada.
 
 Configuração utilizada na coleta exploratória: primeira elite **3** do irace BRKGA API de seis horas,
 com população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,

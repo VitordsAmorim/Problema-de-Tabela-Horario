@@ -15,9 +15,9 @@ e a tabela exploratórias do BRKGA UFES. O artigo apresenta os ótimos de refer�
 os tempos da campanha MILP complementar. A dissertação detalha também as 39 execuções
 da campanha de referência.
 
-Prioridade imediata: irace BRKGA de uma chave nas seis instâncias de treino da VIX,
-com três de cada campus. As duas rodadas ALNS e sua seleção estão concluídas no
-conjunto de origem, que incluía ALG_20252; não são uma sintonia refeita nesta divisão.
+A sintonia BRKGA de uma chave a 600 s na VIX selecionou `r02_elite002` nas seis
+instâncias de treino, três de cada campus. As duas rodadas ALNS e sua seleção
+usaram o conjunto de origem, que incluía ALG_20252.
 A avaliação posterior usa
 20 sementes por instância, 180 s totais, uma thread e sequência na VIX.
 Comparação de genes fica para etapa posterior; ablação é opcional de baixa prioridade.
@@ -25,7 +25,7 @@ Decisões e limites estão no [registro central](PENDENCIAS.md#prioridades-e-dec
 
 ## Tempo, repetições e critérios de parada
 
-Os perfis temporais de ALNS e BRKGA usam teto de **180 s por execução**. Os lotes
+O protocolo de avaliação temporal de ALNS e BRKGA usa teto de **180 s por execução**. Os lotes
 temporais ALNS e as comparações temporais BRKGA encerram pelo tempo, sem limite
 adicional de iterações, gerações ou ausência de melhoria. O horizonte térmico do
 ALNS regula o resfriamento; no modo temporal, não encerra a busca.
@@ -118,7 +118,12 @@ tempo medido na máquina da campanha. As iniciais históricas de 20260909 ficam 
 
 ### Sintonia do BRKGA de uma chave na VIX
 
-O [perfil BRKGA](../config/ufes/irace_brkga_uma_chave_vix.json) usa o treino corrente:
+A campanha a 600 s por avaliação selecionou `r02_elite002` após duas rodadas de
+irace. Quatro elites e a referência foram reavaliadas com cinco sementes novas nas
+seis instâncias de treino. A [ficha da configuração](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json)
+identifica os cinco valores escolhidos e as fontes da seleção na VIXNBK235659.
+
+O [perfil de 180 s](../config/ufes/irace_brkga_uma_chave_vix.json) também usa o treino corrente:
 ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241 e VIX_20251. A preparação
 explícita preserva as quatro grades históricas aplicáveis e seleciona referências das
 aulas fixas para ALG_20251 e VIX_20251: quatro construtivos × 100 sementes em cada
@@ -133,20 +138,18 @@ as elites distintas e a referência em cinco sementes novas por instância de tr
 O [guia Windows](EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix) reúne
 os comandos do BAT para conferir, executar e consultar o andamento.
 
-Esse é o fluxo vigente recomendado. Os perfis `6h`, `24h` e `semana` do terminal
+Os perfis `6h`, `24h` e `semana` do terminal
 `irace_brkga_api.ps1` preservam a amostra histórica de quatro instâncias e não devem
 ser executados junto com a sequência atual como se fossem etapas complementares.
 Um gene usa a mesma chave para prioridade e escolha do candidato; dois genes separam
 essas decisões. O próximo trabalho comparativo deverá explicitar se conserva os
-parâmetros ou se sintoniza cada representação separadamente; ele não é condição
-para sintonizar a referência de um gene agora.
+parâmetros ou se sintoniza cada representação separadamente.
 
 ### Sequência de cinco dias por método na VIX
 
 Perfil: [`config/ufes/irace_sequencia_5dias.json`](../config/ufes/irace_sequencia_5dias.json).
-Esta alternativa prepara e sintoniza os dois métodos no treino corrente. Não é uma
-etapa obrigatória: as duas rodadas ALNS preservadas continuam concluídas, e a prioridade
-é o BAT exclusivo do BRKGA acima. Executar somente na **VIXNBK235659 dedicada**, em revisão commitada, com Python 3.11.9,
+Esta alternativa prepara e sintoniza os dois métodos no treino corrente.
+Executar somente na **VIXNBK235659 dedicada**, em revisão commitada, com Python 3.11.9,
 R 4.6.1, irace 4.4.3 e dependências do lock. O duplo clique em
 [`iniciar_irace_ufes_5dias.bat`](../scripts/experimentos/iniciar_irace_ufes_5dias.bat)
 é o ponto de entrada da preparação comum, do ALNS e do BRKGA API.
@@ -594,14 +597,14 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 | Rastreabilidade | Commit, hashes, ambiente, iniciais e sementes separados permitem reprodução sem copiar código em outputs |
 | UFES | Seis instâncias de treino e seis de teste, três de cada campus em cada grupo. ALG_20252 já participou da sintonia ALNS; a auditoria das demais exposições continua pendente. |
 | ITC | Partições explícitas; comp15 equivale a comp03. Relatar o conjunto completo e a análise sem comp15; só esta evita essa exposição específica |
-| Sintonia UFES | ALNS selecionado a 740 iterações em quatro instâncias e a 180 s em seis na sequência VIX. O BRKGA de duas chaves ficou parcial. A nova sintonia de uma chave exige calibração própria na VIX. |
+| Sintonia UFES | ALNS selecionado a 740 iterações em quatro instâncias e a 180 s em seis na sequência VIX. A sequência BRKGA de duas chaves ficou parcial. A sintonia de uma chave a 600 s na VIX selecionou `r02_elite002` no treino corrente. |
 | Contribuição reativa | Controle uniforme implementado; falta a campanha de ablação. Não atribuir ganhos à seleção reativa antes dela |
-| Comparação | Concluir a seleção BRKGA do perfil declarado, registrar os custos de sintonia dos dois métodos e comparar sob tempo total comum e mesma máquina. |
+| Comparação | Registrar os custos de sintonia dos dois métodos e comparar sob tempo total comum e mesma máquina. |
 | Estatística | Agregar sementes por instância para inferência entre métodos; publicar efeitos, dispersão e factibilidade, além de p-valores |
 | Artigo | O texto é rascunho com resultados exploratórios. Não apresenta avaliação final nem comprovação de superioridade |
 
-Para a comparação UFES, resta concluir a seleção temporal do BRKGA, auditar as
-reservadas e executar a comparação e a ablação sob protocolo congelado. A declaração
+Para a comparação UFES, resta auditar as reservadas e executar a comparação e a
+ablação sob protocolo congelado. A declaração
 registrada no protocolo cobre as verificações históricas BRKGA e construções ali listadas.
 O autor esclareceu que usou os lotes ALNS antigos para conferir dados e cálculos e que
 as novas decisões seguem os protocolos atuais. ALG_20252 participou da seleção de
@@ -861,8 +864,8 @@ textual simples.
 As notas explicativas abaixo das tabelas e seus marcadores estão comentados no LaTeX,
 preservados para revisão e ocultos no PDF. O texto principal mantém a distinção entre
 treino, coleta preliminar e protocolo planejado.
-A tabela de parâmetros BRKGA apresenta a configuração 3, primeira elite do racing BRKGA API de seis
-horas (72 avaliações; população calibrada em 20–23), utilizada na coleta BRKGA descrita.
+A tabela de parâmetros BRKGA apresenta a configuração 3, de dois genes, usada na
+coleta exploratória, e `r02_elite002`, de uma chave, selecionada no treino a 600 s.
 A tabela de parâmetros ALNS apresenta os onze domínios temporais do ALNS e `r01_elite004`,
 selecionada entre cinco elites e a referência em 72 reavaliações de treino.
 O [recorte dos parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json)

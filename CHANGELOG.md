@@ -13,6 +13,13 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 01/12/2026 — Configuração BRKGA de uma chave no artigo
+
+A sintonia a 600 s por avaliação na VIXNBK235659 selecionou `r02_elite002` nas
+seis instâncias de treino. O artigo registra a configuração e a procedência para
+distinguir sua seleção da coleta exploratória de desempenho com dois genes e
+configuração 3. Os registros completos da campanha ficam na pasta recebida da VIX.
+
 ## 01/12/2026 — Resultados das 20 sementes do ALNS na Brisingr
 
 O artigo apresenta as FOs da configuração `r02_elite004` nas 12 instâncias.

@@ -1,0 +1,43 @@
+{
+  "campanha": "brkga_api_uma_chave_vix_5dias_600s_treino_3x3",
+  "commit": "79f74df221145fe5584933672396118221c6356b",
+  "maquina": "VIXNBK235659",
+  "motor_brkga": "api_cpp",
+  "genes_por_aula": 1,
+  "tempo_total_s": 600,
+  "dominios_irace": {
+    "populacao": [20, 92],
+    "fracao_elite": [0.10, 0.35],
+    "fracao_mutantes": [0.05, 0.30],
+    "probabilidade_elite": [0.55, 0.90],
+    "rcl_tamanho": [2, 8]
+  },
+  "configuracao": {
+    "id": "r02_elite002",
+    "parametros": {
+      "populacao": 46,
+      "fracao_elite": 0.3012,
+      "fracao_mutantes": 0.114,
+      "probabilidade_elite": 0.8156,
+      "rcl_tamanho": 2
+    }
+  },
+  "selecao": {
+    "instancias_treino": ["ALG_20232", "ALG_20241", "ALG_20251", "VIX_20232", "VIX_20241", "VIX_20251"],
+    "sementes": [1732301, 1732302, 1732303, 1732304, 1732305],
+    "elites": 4,
+    "referencias": 1,
+    "posto_medio": 2.1666666666666665,
+    "avaliacao_final": false
+  },
+  "diretorio_no_pacote": "outputs/ufes/brkga/irace/brkga_api_uma_chave_vix_5dias_600s_treino_3x3",
+  "fontes_sha256": {
+    "sintonia/rodadas/r01/orcamento_irace.json": "d1e1da90ce205518b5fa71650e677386e86e3720e56c1cb54b3e344a71e14718",
+    "sintonia/rodadas/r02/orcamento_irace.json": "d1e1da90ce205518b5fa71650e677386e86e3720e56c1cb54b3e344a71e14718",
+    "sintonia/rodadas/r02/parameters.txt": "3ab047644666c26036e52a1470433aa74d9733c36926b33cf36bf828ddb0c3b5",
+    "sintonia/rodadas/r02/elites.csv": "5b9b034e80112ca04cfd11bd8a001bae5520f9f81a17952afac8f37a872198bf",
+    "selecao/manifesto.json": "92b86f99ccd3f978b84bf29dd51572932b132dd88110c483049a0c84d7237694",
+    "selecao/resumo.json": "100f9970d7ae21d02534321f2cc6e034aa9e8326a25454ad4944922b2d0f8290",
+    "concluido.json": "dbaddcac94653b5d3693111d8fe07ba28266eac484981d73b1014ba61d4b4b1a"
+  }
+}

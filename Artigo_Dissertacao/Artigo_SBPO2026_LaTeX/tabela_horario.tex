@@ -472,19 +472,20 @@ Registros preservam sementes, revisão, ambiente, parâmetros, hashes e
 melhorias por tempo.
 
 \subsection{BRKGA de comparação}
-A coleta usa brkgaAPI \citep{toso:15} em C++, decodificador Python,
+O BRKGA usa brkgaAPI \citep{toso:15} em C++, decodificador Python,
 uma população, uma thread e nenhuma busca local.
-Para $n=|A|$, $x\in[0,1)^{2n}$ contém prioridade e escolha de inserção
-por aula. O decodificador determinístico prioriza fixações e domínios
-restritos; ordena inserções por custo incremental e desempates estáveis.
-Entre $m\leq L$ candidatas, $u$ escolhe $1+\lfloor um\rfloor$;
-sem alternativa, a aula fica ausente. A referência de fixações não vira população.
+Para $n=|A|$ aulas, a versão de uma chave usa $x\in[0,1)^n$.
+O decodificador prioriza aulas fixas e domínios restritos. A chave $u$
+da aula desempata a prioridade e escolhe a inserção de posição
+$1+\lfloor um\rfloor$ entre $m\leq L$ candidatas ordenadas por custo
+incremental, com desempates estáveis. A versão de duas chaves usa
+$x\in[0,1)^{2n}$, com uma chave para cada decisão.
+Sem inserção admissível, a aula fica ausente. A referência define as fixações.
 A fitness ordena não factibilidade, outras violações, faltantes e FO.
-A configuração 3 tem 20 indivíduos: seis elites, dois mutantes e 12 filhos,
+A configuração 3, de duas chaves, tem seis elites, dois mutantes e 12 filhos,
 com herança elite $\rho_e=0{,}6875$.
 Publica-se só a melhor factível validada no prazo, incluindo preparação e
 decodificação. Gerações não são iterações ALNS.
-As coletas preservam dois genes; o padrão UFES atual usa uma chave compartilhada.
 
 \section{Experimentos computacionais}
 \label{sec:experimentos}
@@ -497,7 +498,7 @@ As quatro instâncias das sintonias de seis e 24 horas são ALG\_20232,
 ALG\_20241, VIX\_20232 e VIX\_20241. As avaliações são sequenciais,
 com Python 3.11.9, R 4.6.1 e irace 4.4.3.
 Entradas, pesos e fixações são identificados por hash.
-Cada target recebe 180 s totais e retorna a melhor FO factível no prazo,
+Nessas duas sintonias, cada execução recebe 180~s totais e retorna a melhor FO factível no prazo,
 ou $10^{12}$ sem incumbente. O ALNS inclui preparação e construção
 creditada; o BRKGA inclui preparação e sua própria população.
 
@@ -514,21 +515,35 @@ seguida de \texttt{r01\_elite002} (3,208333); referência: 3,541667.
 A escolhida é a configuração 19 do racing. Empates recebem postos médios;
 inviáveis, o último posto. A seleção no treino não prova superioridade.
 
+No BRKGA de uma chave, o treino incluiu também ALG\_20251 e VIX\_20251,
+totalizando três instâncias por campus. A campanha de cinco dias na
+VIXNBK235659 usou 600~s por execução. Cada uma das duas rodadas do irace
+realizou 198 avaliações, com teto de 210. A seleção comparou quatro elites
+e a referência nas seis instâncias, com cinco novas sementes por instância.
+A configuração \texttt{r02\_elite002} obteve o menor posto médio (2,17)
+nos 30 pares instância--semente. A Tabela~\ref{tab:calibracao-brkga}
+apresenta os parâmetros das duas versões do BRKGA.
+
+% Fontes da tabela BRKGA: tabelas/parametros_irace_temporal.json (duas chaves)
+% e tabelas/brkga_irace_uma_chave_600s.json (uma chave).
 \begin{table}[htbp]
 \centering\small
 \renewcommand{\arraystretch}{1.12}
-\caption{BRKGA UFES com brkgaAPI e dois genes por aula: faixas utilizadas
-no irace de seis horas e configuração 3, primeira elite do racing.}
+\caption{Faixas de sintonia e valores dos parâmetros do BRKGA UFES.
+A configuração 3 foi a primeira elite do racing de seis horas.
+A seleção no treino da campanha de cinco dias escolheu \texttt{r02\_elite002}.}
 \label{tab:calibracao-brkga}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
 \toprule
-Símbolo & Parâmetro & Faixa & Selecionado \\
+ & & \multicolumn{2}{c}{Duas chaves (180~s)} & \multicolumn{2}{c}{Uma chave (600~s)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Símbolo & Parâmetro & Faixa & Config.~3 & Faixa & \texttt{r02\_elite002} \\
 \midrule
-$p$ & Tamanho da população & 20 a 23 & 20 \\
-$p_e$ & Fração de elite & 0,10 a 0,35 & $0{,}3061$ \\
-$p_m$ & Fração de mutantes & 0,05 a 0,30 & $0{,}1050$ \\
-$\rho_e$ & Probabilidade de herança elite & 0,55 a 0,90 & $0{,}6875$ \\
-$L$ & Tamanho da lista de candidatos & 2 a 8 & 2 \\
+$p$ & Tamanho da população & 20 a 23 & 20 & 20 a 92 & 46 \\
+$p_e$ & Fração de elite & 0,10 a 0,35 & $0{,}3061$ & 0,10 a 0,35 & $0{,}3012$ \\
+$p_m$ & Fração de mutantes & 0,05 a 0,30 & $0{,}1050$ & 0,05 a 0,30 & $0{,}1140$ \\
+$\rho_e$ & Prob. de herança do elite & 0,55 a 0,90 & $0{,}6875$ & 0,55 a 0,90 & $0{,}8156$ \\
+$L$ & Tamanho da lista de candidatos & 2 a 8 & 2 & 2 a 8 & 2 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
@@ -537,9 +552,8 @@ $L$ & Tamanho da lista de candidatos & 2 a 8 & 2 \\
 % RCL: lista restrita de candidatos, formada pelas inserções admissíveis de
 % menor custo incremental; $L$ limita seu tamanho. População e tamanho da lista
 % assumem valores inteiros.
-% Uma população, uma thread, dois genes por aula e ausência de busca local
-% são fixos. A população usa seis elites, dois mutantes e 12 filhos.
-% A escolha é restrita ao racing; a reavaliação com novas sementes está pendente.
+% A configuração 3 usa seis elites, dois mutantes e 12 filhos. Sua escolha é
+% restrita ao racing de duas chaves.
 % \end{minipage}
 \par\bigskip
 \caption{ALNS UFES temporal: onze parâmetros do irace e configuração
@@ -574,13 +588,12 @@ $\pi$ & Penalidade interna por aula ausente & 100 a 10000 & $5782{,}647534$ \\
 % \end{minipage}
 \end{table}
 
-Ambos usam Friedman, elitismo, confiança 0,95 e pós-seleção desativada.
-Os esforços de seis e 24 horas são desiguais, sem estabelecer comparação comum.
+As sintonias de seis e 24 horas usam Friedman, elitismo, confiança 0,95
+e pós-seleção desativada. Os três orçamentos de sintonia são distintos.
 
-O treino atual acrescenta ALG\_20251 e VIX\_20251 às quatro instâncias da
-sintonia descrita acima. ALG\_20252, hoje reservada, participou da sintonia
-e da seleção do ALNS em uma campanha anterior. A sintonia para o treino
-atual exige iniciais e calibração nas seis instâncias.
+ALG\_20252, hoje reservada, participou da sintonia e da seleção do ALNS em
+uma campanha anterior. Para o ALNS, a sintonia no treino atual exige
+iniciais e calibração nas seis instâncias.
 O protocolo de comparação prevê 20 execuções por instância e método,
 mesma máquina, 180 s totais, entradas, pesos e fixações;
 ainda não há resultados dessa avaliação final.
@@ -694,8 +707,9 @@ O Manual é uma referência única por instância. Na Cidade do Cabo,
 \citet{rakotonirainy:23} compararam as grades geradas à de 2022 e consultaram os
 coordenadores do curso. Na UFES, $gap_M$ mede o ganho nas penalidades
 modeladas. A aceitação da grade pelos coordenadores ainda requer avaliação.
-O BRKGA (Tabela~\ref{tab:brkga-180s}) tem duas sementes, configuração 3,
-180 s nas quatro de treino e 40 s nas seis restantes.
+A coleta exploratória do BRKGA (Tabela~\ref{tab:brkga-180s}) usou a
+configuração 3 de duas chaves, com duas sementes por instância,
+180 s nas quatro de treino da época e 40 s nas seis restantes.
 ALG\_20262 não produziu factível, sem provar inviabilidade.
 Os 40 s não permitem confronto sob orçamento comum com ALNS.
 Os $gap_M$ das tabelas também usam extremos com quantidades diferentes de
