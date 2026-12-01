@@ -763,6 +763,14 @@ guarda manifesto, registros e, ao concluir, `resumo.csv` e `resumo.json`. A cole
 à seleção do ALNS. A futura comparação com o BRKGA exige nova medição de construção
 e execução na VIX, com pasta e registros próprios.
 
+O [recorte das 20 sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_r02_20_sementes_180s.json)
+fundamenta a tabela das 12 instâncias no artigo. As 240 buscas produziram grades
+factíveis. As estatísticas de FO usam a incumbente observada até o prazo de cada
+execução. Em VIX_20262, semente 184613006, a hibernação elevou o tempo contabilizado
+a 25.715,09 s. O artigo exibe 181,65 s como estimativa provisória para essa execução,
+pela média dos tempos contabilizados das outras 19 sementes da instância. A FO
+observada de 445 integra o cálculo das 20 sementes.
+
 ### Coleta de dez instâncias com `r01_elite004`
 
 `config/ufes/alns_pos_irace.json` congela `r01_elite004`, escolhida na seleção do
@@ -822,7 +830,7 @@ Saída: `outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr/`, com man
 iniciais, registros por execução, logs e, após conclusão, `resumo.json` e `resumo.csv`
 (média, desvio, melhor, pior e contagem de factíveis). `Resumir` exige a matriz completa.
 
-A tabela de resultados temporais ALNS do artigo usa a coleta completa do perfil `5h`: 100 execuções factíveis,
+A tabela de `r01_elite004` no artigo usa a coleta completa do perfil `5h`: 100 execuções factíveis,
 dez sementes por instância, configuração `r01_elite004` e 180 s totais na Brisingr.
 O recorte [ufes_10_sementes_180s.json](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_10_sementes_180s.json)
 registra estatísticas, sementes, parâmetros, ambiente, hashes e os identificadores
@@ -832,8 +840,8 @@ na descrição do protocolo;
 não se declara independência histórica das outras seis. Os lotes antigos ficam como
 registro do projeto, sem confronto de desempenho com entradas atuais.
 
-O protocolo do artigo prevê 20 execuções por instância e método; a tabela ALNS permanece
-identificada como preliminar com dez sementes, até existir a coleta completa.
+O protocolo do artigo prevê 20 execuções por instância e método. A tabela preliminar
+de dez sementes e a curva temporal descrevem a coleta de `r01_elite004`.
 A tabela BRKGA apresenta os resultados BRKGA disponíveis para ALG_20232, ALG_20241,
 VIX_20232 e VIX_20241, obtidos com `cfg3`, API C++, dois genes e 180 s totais.
 Nas seis outras instâncias, a coleta exploratória teve 40 s por execução; em
@@ -859,7 +867,7 @@ A tabela de parâmetros ALNS apresenta os onze domínios temporais do ALNS e `r0
 selecionada entre cinco elites e a referência em 72 reavaliações de treino.
 O [recorte dos parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json)
 preserva valores e hashes das fontes. O artigo descreve a integração C++/Python,
-temperaturas absolutas, horizonte térmico 4.943 e a curva da coleta atual.
+temperaturas absolutas, horizonte térmico 4.943 e a curva de `r01_elite004`.
 As sintonias de seis e 24 horas têm esforços distintos; resultados obtidos em máquinas
 diferentes não são reunidos para uma comparação entre métodos.
 

@@ -1,0 +1,2481 @@
+{
+  "tipo": "recorte_tabela_ufes",
+  "versao": 3,
+  "campanha": "outputs/ufes/alns/campanhas/alns_r02_elite004_brisingr_20sementes",
+  "manifesto_sha256": "f1213237d36eb9655ea679aa82d1cce135eb077f455798588dd1e901227b6ce6",
+  "manifesto_arquivo_sha256": "3b0fd17eccaafe2574fa91157968d7fcd53ea75775be0e2fe1085426dfdd2b9e",
+  "resumo_arquivo_sha256": "2278dd4ac451196b7b6f27a3ac7b8c35a5c8a0be7dd393ab540e685ccf945bfc",
+  "codigo": {
+    "checkout_sha256": "6e0f6d3f1e70217e0ccc91455caa63c7c85625db567eac934478b0ad47292013",
+    "commit": "b2154a54e7e30420cd66b658957c59e79e91ad9c",
+    "escopo": [
+      "timetable",
+      "scripts",
+      "tuning/irace",
+      "config",
+      "data/instances",
+      "requirements-lock.txt",
+      "pyproject.toml"
+    ],
+    "estado_working_tree": "limpo",
+    "serializacao": "checkout_bytes_v1",
+    "tipo": "revisao_git"
+  },
+  "ambiente": {
+    "cpu_logicas": 12,
+    "lock_serializacao": "lf_v1",
+    "lock_sha256": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8",
+    "maquina": "Brisingr",
+    "plataforma": "Windows-10-10.0.26300-SP0",
+    "processador": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "python": "3.11.9",
+    "pythonhashseed": "0"
+  },
+  "configuracao": {
+    "id": "r02_elite004",
+    "parametros": {
+      "avaliacao_incremental": true,
+      "debug": false,
+      "destroy_beta": 1.0,
+      "destroy_kappa": 4.081251,
+      "destroy_limit_decrescente": false,
+      "destroy_ops_ativos": null,
+      "fracao_destroy": 0.163563,
+      "minimo_destroy": 3,
+      "penalidade_adaptativa": false,
+      "penalidade_nao_alocada": 1584.037399,
+      "reheat_ativo": false,
+      "repair_k_regret": 3,
+      "repair_noise_insercao": 0.004885,
+      "repair_noise_prioridade": 8,
+      "repair_ops_ativos": null,
+      "repair_p_max_noise": null,
+      "selecao_operador": "selecao_reativa",
+      "selecao_reativa_b": 93,
+      "selecao_reativa_delta": 11.282131,
+      "temperatura_inicial": 30.362505,
+      "temperatura_minima": 1.895995,
+      "worst_sample_size": 37
+    }
+  },
+  "tempo_total_s": 180,
+  "horizonte_termico": 4757,
+  "sementes": [
+    184613001,
+    184613002,
+    184613003,
+    184613004,
+    184613005,
+    184613006,
+    184613007,
+    184613008,
+    184613009,
+    184613010,
+    184613011,
+    184613012,
+    184613013,
+    184613014,
+    184613015,
+    184613016,
+    184613017,
+    184613018,
+    184613019,
+    184613020
+  ],
+  "previstas": 240,
+  "concluidas": 240,
+  "factiveis": 240,
+  "campanha_completa": true,
+  "independencia_teste": "nao_declarada",
+  "criterio": "FO inicial da grade construtiva, melhor FO factível no prazo de 180 s de cada execução e desvio-padrão amostral entre sementes. Os tempos observados incluem o encerramento. Os caminhos de registro são lógicos e relativos à pasta da campanha.",
+  "imputacao_temporal": {
+    "id": "VIX_20262__r02_elite004__s184613006",
+    "instancia": "VIX_20262",
+    "seed_alns": 184613006,
+    "tempo_observado_s": 25715.093960699858,
+    "tempo_imputado_provisorio_s": 181.6479352209472,
+    "fo_observada_no_prazo": 445.0,
+    "n_doadoras": 19,
+    "criterio": "Média aritmética de observacao.tempo das outras 19 sementes de VIX_20262. A substituição é exclusiva da apresentação dos tempos."
+  },
+  "grupos": [
+    {
+      "instancia": "ALG_20232",
+      "particao": "treino",
+      "usada_na_sintonia_alns": true,
+      "instancia_sha256": "78d7c0e4a7057abe072a2e46213db5670d6cf1c07bca7380c4cd025d0ccf4c7b",
+      "inicial_sha256": "9fc80e6aa9cc61bffba93dc9c588bfbbde40e292256aeb186aee7a9d5013f0ba",
+      "seed_construcao": 1035,
+      "fo_inicial": 1505.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 1325.0,
+      "mediana": 1322.5,
+      "desvio": 10.38723913473187,
+      "melhor": 1310.0,
+      "pior": 1350.0,
+      "tempo_observado_medio_s": 182.44937765499722,
+      "tempo_apresentado_medio_s": 182.44937765499722
+    },
+    {
+      "instancia": "ALG_20241",
+      "particao": "treino",
+      "usada_na_sintonia_alns": true,
+      "instancia_sha256": "190c74af316636bda3415b713a41e49bb230ffa6cf24bea872943851406b9877",
+      "inicial_sha256": "342ad751388d8cd855a21f3dc4246ef4f6a99258f29fad8e841e0a64824dad2c",
+      "seed_construcao": 1086,
+      "fo_inicial": 195.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 124.25,
+      "mediana": 125.0,
+      "desvio": 5.4471141562830265,
+      "melhor": 115.0,
+      "pior": 130.0,
+      "tempo_observado_medio_s": 181.59391794998345,
+      "tempo_apresentado_medio_s": 181.59391794998345
+    },
+    {
+      "instancia": "ALG_20251",
+      "particao": "treino",
+      "usada_na_sintonia_alns": true,
+      "instancia_sha256": "4fdba180c2ec336fd3ba2af0fcdc4aef23203161ec0e7b7fe256943768f6c798",
+      "inicial_sha256": "b58550cddf4d8c343d4e35333758bc215351355bae98ec193a382eef2351719d",
+      "seed_construcao": 1052,
+      "fo_inicial": 925.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 756.0,
+      "mediana": 757.5,
+      "desvio": 11.765247665543592,
+      "melhor": 735.0,
+      "pior": 770.0,
+      "tempo_observado_medio_s": 182.4500894849943,
+      "tempo_apresentado_medio_s": 182.4500894849943
+    },
+    {
+      "instancia": "VIX_20232",
+      "particao": "treino",
+      "usada_na_sintonia_alns": true,
+      "instancia_sha256": "7c06bc087ef73d70b2c32dd9e5630809961aa3e89a0ddce42d187f6a89121287",
+      "inicial_sha256": "987b4e7515061059f9fc41c0047bedcbf72efe61d497772d53b59d4c19ea364c",
+      "seed_construcao": 1010,
+      "fo_inicial": 355.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 135.0,
+      "mediana": 135.0,
+      "desvio": 0.0,
+      "melhor": 135.0,
+      "pior": 135.0,
+      "tempo_observado_medio_s": 182.51935062999894,
+      "tempo_apresentado_medio_s": 182.51935062999894
+    },
+    {
+      "instancia": "VIX_20241",
+      "particao": "treino",
+      "usada_na_sintonia_alns": true,
+      "instancia_sha256": "46c51e135aa50db399527bd8e7e3b3f1981df905acdc416df7e66f82032393a1",
+      "inicial_sha256": "93132b85260a9ff226187554fc3ae071400d219398da942feb2d446abdf65eca",
+      "seed_construcao": 1035,
+      "fo_inicial": 155.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 33.75,
+      "mediana": 35.0,
+      "desvio": 2.2213082915965963,
+      "melhor": 30.0,
+      "pior": 35.0,
+      "tempo_observado_medio_s": 181.86010667999477,
+      "tempo_apresentado_medio_s": 181.86010667999477
+    },
+    {
+      "instancia": "VIX_20251",
+      "particao": "treino",
+      "usada_na_sintonia_alns": false,
+      "instancia_sha256": "d2e9a57cad0dd6bda50fa48b80cc21eeb481f993cbb346abbc465eccb7c274be",
+      "inicial_sha256": "aa69a7b8a2db94ebb5e09f7308a0260bfe80f8837034957e404725edb9e85d1f",
+      "seed_construcao": 1082,
+      "fo_inicial": 660.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 529.0,
+      "mediana": 530.0,
+      "desvio": 2.0519567041703084,
+      "melhor": 525.0,
+      "pior": 530.0,
+      "tempo_observado_medio_s": 181.70449277998966,
+      "tempo_apresentado_medio_s": 181.70449277998966
+    },
+    {
+      "instancia": "ALG_20252",
+      "particao": "avaliacao_final",
+      "usada_na_sintonia_alns": true,
+      "instancia_sha256": "8337b2a44aa2a6bd5b22007090dc0dd7822446bac56a3a86c2a78a8fd426fa8f",
+      "inicial_sha256": "d033a7ac04cbf0e270878cb160b6fcff8ac4f6bb833de0e615d0c3f2511ba9f9",
+      "seed_construcao": 1071,
+      "fo_inicial": 1835.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 1551.25,
+      "mediana": 1550.0,
+      "desvio": 22.934403024828512,
+      "melhor": 1530.0,
+      "pior": 1640.0,
+      "tempo_observado_medio_s": 181.8044797099978,
+      "tempo_apresentado_medio_s": 181.8044797099978
+    },
+    {
+      "instancia": "ALG_20261",
+      "particao": "avaliacao_final",
+      "usada_na_sintonia_alns": false,
+      "instancia_sha256": "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab",
+      "inicial_sha256": "5616e77fb79c61010f63b686bfcc3b224e29333c4968847d4023c6122f8e53a8",
+      "seed_construcao": 42,
+      "fo_inicial": 2085.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 931.25,
+      "mediana": 765.0,
+      "desvio": 400.1311462639797,
+      "melhor": 745.0,
+      "pior": 1860.0,
+      "tempo_observado_medio_s": 181.68542500500334,
+      "tempo_apresentado_medio_s": 181.68542500500334
+    },
+    {
+      "instancia": "ALG_20262",
+      "particao": "avaliacao_final",
+      "usada_na_sintonia_alns": false,
+      "instancia_sha256": "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2",
+      "inicial_sha256": "7ab3c639624165e6c4c61522c2f20956abfd517accb162b35c097eb96d711478",
+      "seed_construcao": 42,
+      "fo_inicial": 20615.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 1551.5,
+      "mediana": 1550.0,
+      "desvio": 10.525657874176346,
+      "melhor": 1535.0,
+      "pior": 1570.0,
+      "tempo_observado_medio_s": 181.77753342495998,
+      "tempo_apresentado_medio_s": 181.77753342495998
+    },
+    {
+      "instancia": "VIX_20252",
+      "particao": "avaliacao_final",
+      "usada_na_sintonia_alns": false,
+      "instancia_sha256": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900",
+      "inicial_sha256": "2651b1783dfd8749fc205d3f69ecb3791d8354d0d8c97a13e98302a09c967fa4",
+      "seed_construcao": 42,
+      "fo_inicial": 615.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 439.75,
+      "mediana": 440.0,
+      "desvio": 1.118033988749895,
+      "melhor": 435.0,
+      "pior": 440.0,
+      "tempo_observado_medio_s": 181.76279538485687,
+      "tempo_apresentado_medio_s": 181.76279538485687
+    },
+    {
+      "instancia": "VIX_20261",
+      "particao": "avaliacao_final",
+      "usada_na_sintonia_alns": false,
+      "instancia_sha256": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2",
+      "inicial_sha256": "3a5ffb0f855610c36f0b3d01e7c75db0259f829193825aebe53b3e55897925aa",
+      "seed_construcao": 42,
+      "fo_inicial": 665.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 328.0,
+      "mediana": 330.0,
+      "desvio": 2.513123449750173,
+      "melhor": 325.0,
+      "pior": 330.0,
+      "tempo_observado_medio_s": 181.80253117987886,
+      "tempo_apresentado_medio_s": 181.80253117987886
+    },
+    {
+      "instancia": "VIX_20262",
+      "particao": "avaliacao_final",
+      "usada_na_sintonia_alns": false,
+      "instancia_sha256": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6",
+      "inicial_sha256": "1705ac8768791c37d54420d4c9944826ee9e59280f6592a1a2f2229f590554a4",
+      "seed_construcao": 42,
+      "fo_inicial": 620.0,
+      "n": 20,
+      "factiveis": 20,
+      "media": 447.75,
+      "mediana": 445.0,
+      "desvio": 22.033168776092772,
+      "melhor": 435.0,
+      "pior": 540.0,
+      "tempo_observado_medio_s": 1458.3202364948927,
+      "tempo_apresentado_medio_s": 181.6479352209472
+    }
+  ],
+  "registros": [
+    {
+      "id": "ALG_20232__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613001/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613001.json",
+      "registro_sha256": "99ce8450323aacb2f951e4971668f3970e0e2ee1f72cd6f667bb86a031a7a071",
+      "conclusao_sha256": "52027edd7ea113d7ede176c32cb3dabbdec6df1468d0859931a4ebf573bb2c5f",
+      "fo": 1320.0,
+      "tempo_observado_s": 181.28396619999344
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613002/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613002.json",
+      "registro_sha256": "ec482c05cbbecec70934428ed8cd3fb9a17f00cd966a9fd231d0c481e09de409",
+      "conclusao_sha256": "f4a837bcb20f0af344cd16c64ccb51abb016877f5033296a28588b23cf820331",
+      "fo": 1315.0,
+      "tempo_observado_s": 181.90739390001195
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613003/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613003.json",
+      "registro_sha256": "6aa45e1c4d9b07bb907863daa2616f403ccae79f6a27a391f8e148cba778058e",
+      "conclusao_sha256": "0cf9e690896c44ffcdd5346f3c872a7a93972e43499c58e140d1b265eac53ead",
+      "fo": 1325.0,
+      "tempo_observado_s": 181.80533910010504
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613004/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613004.json",
+      "registro_sha256": "b1bc4e99fec46263402f6fbda9839e0ca7405436e1c5779a707a18452a5cf4d2",
+      "conclusao_sha256": "2dab1d8ab12a78cbb062d9b9a7c0c11e7216d0da3c40709d59c9dcb4b35ad4c3",
+      "fo": 1320.0,
+      "tempo_observado_s": 197.56884039999946
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613005/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613005.json",
+      "registro_sha256": "530bd933cde0f81414d37ad4bd0d62b3f602b2875471f5e7a45aa576af7da4c5",
+      "conclusao_sha256": "0f556a00a6717628a323356d508b87b64f21e9f9fef90bd79593f14332274a5b",
+      "fo": 1335.0,
+      "tempo_observado_s": 181.58166000005818
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613006/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613006.json",
+      "registro_sha256": "a6f4cffb3ef9a451587e94f0200787e39a0d92300f954f730244c9a350897c9a",
+      "conclusao_sha256": "6d95d305340669053e5656431d739f66266f65e4622f52e81e50d253ffeac87a",
+      "fo": 1330.0,
+      "tempo_observado_s": 181.52013899994577
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613007/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613007.json",
+      "registro_sha256": "144d1ae816322f8ca1e27d51f523506c7ab72db2db3a0703210b90ecbae2e268",
+      "conclusao_sha256": "b3f64a16f5f171455cedbc7c5b92274e3c017ee7a4fc235f99da46701c08c14e",
+      "fo": 1325.0,
+      "tempo_observado_s": 181.89167179997108
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613008/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613008.json",
+      "registro_sha256": "46e10625c0715cf2c492d8a5c9567d4bb15d59d225ccaa06c13abc48fbc2944a",
+      "conclusao_sha256": "eece193f0701e7bc1dafd4fcd1f393241858ed921464bc38112ea4398f4ab871",
+      "fo": 1345.0,
+      "tempo_observado_s": 182.1672509999809
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613009/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613009.json",
+      "registro_sha256": "8ff8b7900bc21a1312dde356abe5c2ab7af3d6e5ce971fc101fccce43333fa44",
+      "conclusao_sha256": "7f201bc12cc19876b45b6463526e7712955ea2658b55170e09817924892d8d5d",
+      "fo": 1320.0,
+      "tempo_observado_s": 181.63372189997258
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613010/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613010.json",
+      "registro_sha256": "7e7f7cefccce07f3cc413994c94b952746216ed1f448ab852e028d7a90bda240",
+      "conclusao_sha256": "0ef78c51a8a0940d9db59d596af38b60d3e48f5f14bb89af148edae8e08260a6",
+      "fo": 1340.0,
+      "tempo_observado_s": 181.56101600002526
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613011/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613011.json",
+      "registro_sha256": "a4b68754d86e56b8e697ddb417fcb51d8d16ddc1a96b205d3f438182e02c7e93",
+      "conclusao_sha256": "fb0e629dc0e097da050419229429f054a714c1aa18fc5308091ec45b94f14817",
+      "fo": 1320.0,
+      "tempo_observado_s": 181.6550162999521
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613012/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613012.json",
+      "registro_sha256": "32f96ee1fc660a9de183cfe53e3bc40de8472f5bce85b479c199bd19cc0f0042",
+      "conclusao_sha256": "7b7de35ddb5c015e1a2ac793dd3cae66c3be8a17b9ad41f7daac1968069a7436",
+      "fo": 1325.0,
+      "tempo_observado_s": 181.7102579999811
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613013/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613013.json",
+      "registro_sha256": "af5121d8681228d9a0e5030f18c1b7a696dc419ea72b8121d299032d1d95b057",
+      "conclusao_sha256": "c34ebc025ad1fc08e9971b8e48db202d91082a5aede5219cd151a0d859bb17fd",
+      "fo": 1350.0,
+      "tempo_observado_s": 182.00827899997617
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613014/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613014.json",
+      "registro_sha256": "a6a6e4166362867c0463df8eb669913d8240fd70481452044b2d686a53d5ba8d",
+      "conclusao_sha256": "97b00d553d82d38db4d0df0ccfef251d821dead424331e3311eed75df8e920b2",
+      "fo": 1325.0,
+      "tempo_observado_s": 181.58724950001138
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613015/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613015.json",
+      "registro_sha256": "695b2d5c23103f414712bb89311fecd45e2ecf3e8526fb1dfcf19cba7a6f997a",
+      "conclusao_sha256": "b72d4af9bd9b579fe80c9ab56cd47c5c7a15eba297749c2321b7f47103f48c7d",
+      "fo": 1320.0,
+      "tempo_observado_s": 181.5308189000099
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613016/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613016.json",
+      "registro_sha256": "a134d4b25519223d47eae73f5d96d1b220c6bb06c6f4bf1852c74beb2ba9b025",
+      "conclusao_sha256": "79a3702f3a7cbae4bf84ea38c93bba4b9e89e125d6f4ca3bba6b6fb1746c287b",
+      "fo": 1315.0,
+      "tempo_observado_s": 181.50063039994362
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613017/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613017.json",
+      "registro_sha256": "0b14a5440b03e962fc65f4174a06d96a8f9cbae4a5a548da9879be1ebe30362d",
+      "conclusao_sha256": "95521be956d6b6c622ce10bf1d8f330955671ebfc80dae937d9d1f9649ae760b",
+      "fo": 1315.0,
+      "tempo_observado_s": 181.3351068999947
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613018/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613018.json",
+      "registro_sha256": "bf1d852a529c07dda1c4b31f9d30006736de97c8a19dadba7dd3b7a40c25737a",
+      "conclusao_sha256": "973200edb8da6b370ce73f777425bf9d49bc13012b65d7a618153b4e49bdfa0f",
+      "fo": 1320.0,
+      "tempo_observado_s": 182.040158699998
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613019/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613019.json",
+      "registro_sha256": "b277a3deaf0011b85a52ca762ffc80ac7d1716e7b4dbb70129e3fd15dfe43c3a",
+      "conclusao_sha256": "94e6cdd46fe554e89690b32e1f702f5d759d6efccae4b27367eb100a840dc294",
+      "fo": 1310.0,
+      "tempo_observado_s": 181.191282799966
+    },
+    {
+      "id": "ALG_20232__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/ALG_20232__r02_elite004__s184613020/0001/resultados/ALG_20232/ALG_20232__r02_elite004__s184613020.json",
+      "registro_sha256": "9125e95f6fd5f43d638376d4bb2ab2de0ac28a17a91aa0cc1260378f66aba60c",
+      "conclusao_sha256": "4ba77243ef205453403a35059195e01a8ac782c32d0e6ff702a73e230d1a6e05",
+      "fo": 1325.0,
+      "tempo_observado_s": 181.50775330004777
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613001/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613001.json",
+      "registro_sha256": "2aa4c2f98e0bef2f4ec94c228b28fb7dd5728a5a52d1f8bc0b32c93cf244f9b1",
+      "conclusao_sha256": "aea3cc9929e257e9a3e8180eca7e19788ca27d010114ab0f2111313e97767243",
+      "fo": 130.0,
+      "tempo_observado_s": 181.0892741000248
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613002/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613002.json",
+      "registro_sha256": "48907041b3759523c1efa927c765e7243e411ae2359a4cbf493d40590d2f4eba",
+      "conclusao_sha256": "e13e284b0ce308b7b03099575a1af8617eeee5e2f1a27058904631ce711f3142",
+      "fo": 125.0,
+      "tempo_observado_s": 181.28094849991294
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613003/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613003.json",
+      "registro_sha256": "4369a45e3d94138c2f4c2974144ff581bd5d512e383826d580528b894803c8c8",
+      "conclusao_sha256": "8a9c15aefc5b64ef2962a3f0a2fa485019729fd5aa6e593130a1a177867cf620",
+      "fo": 130.0,
+      "tempo_observado_s": 182.1389061000632
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613004/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613004.json",
+      "registro_sha256": "945e4066a51c0722e4bd90124b5e00b020b7aadb4ab1d88ec4084fff7eee1cf5",
+      "conclusao_sha256": "7d7b255edde6f09ec4a79912a80ce7f72ebc53807e8f54237db319d03ea966d4",
+      "fo": 120.0,
+      "tempo_observado_s": 181.37155889998803
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613005/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613005.json",
+      "registro_sha256": "57884be7f8f35cb2567b9c12be04bfecbe46fd9a20068fc49c39080fc149b91e",
+      "conclusao_sha256": "1fb3069b1d5230ce04f801c03e76491c748150d1e4166dee5c5387eeb83674d1",
+      "fo": 125.0,
+      "tempo_observado_s": 181.47773149993418
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613006/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613006.json",
+      "registro_sha256": "8930037ec2d85fb58ed83ef236836f5edab6435606d7018d3a47f5578a4e9fc3",
+      "conclusao_sha256": "de8bf6f123edb02972f9557977a245d4911b2fdd685399bdb4ce9c9ba59da89b",
+      "fo": 125.0,
+      "tempo_observado_s": 181.4537177999705
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613007/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613007.json",
+      "registro_sha256": "75b2a3989455222bab846bbc2b2e66975ffd3605c079c0fd011ed72533794afa",
+      "conclusao_sha256": "a71d62eb1f944204cd26a370d994763644e46d148f08253050cd2cbda6ff7db8",
+      "fo": 115.0,
+      "tempo_observado_s": 181.82434670009798
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613008/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613008.json",
+      "registro_sha256": "9c6b9a00aeb04358f6822f55e6edf8f0a94cf655e31f263cbaff9c06d0c4d7f8",
+      "conclusao_sha256": "ed5646e057dd42c2f73d9e8bfebf7bed911d911c641bf767030a9a33e36d8d27",
+      "fo": 120.0,
+      "tempo_observado_s": 181.8241196999993
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613009/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613009.json",
+      "registro_sha256": "d839cc212af215ff07fda4a42b7a1d5c6eb4cec1f5dde182c0e174d6440473b4",
+      "conclusao_sha256": "6b0079f4b9f1ba9fa15caaf6a097f1ae6eeb88bbb8e6bbb7656fad5dd89c4dae",
+      "fo": 130.0,
+      "tempo_observado_s": 181.57423839997182
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613010/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613010.json",
+      "registro_sha256": "26ddbee139405af8157fdf06cd1de1f471bd16a8b85e85037adec6823f6792e9",
+      "conclusao_sha256": "d63a2f453fc3d7edf3fc3d3440226a60c18b1673e21bcb58814b358b7dd668bb",
+      "fo": 125.0,
+      "tempo_observado_s": 181.94860839994772
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613011/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613011.json",
+      "registro_sha256": "0eb58fc1d196a77bf67af3e304e7a49d4ccc3c24e94a9f736e237acd5b324b39",
+      "conclusao_sha256": "d27e80983143a0d55589e36dcbadd5c3b03094b252bb0c1c415e031b9c28cc2c",
+      "fo": 130.0,
+      "tempo_observado_s": 181.89477919996398
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613012/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613012.json",
+      "registro_sha256": "24049c69b8711a3ed7aeca2462e6cb0ebeeec7e1f2a443253aa284b597d49cbd",
+      "conclusao_sha256": "fe88699bbff23e54cc75425d8464f009b95d4c56ea3000efe58ccfe88ed35bff",
+      "fo": 120.0,
+      "tempo_observado_s": 181.7401202999722
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613013/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613013.json",
+      "registro_sha256": "4c8de46275278577337f3f87d8083f274a27770032012677646f14c04e1da90f",
+      "conclusao_sha256": "69434295b8fedcee64e48149a7f9426ab6b826203773f611630871687b0a7f56",
+      "fo": 115.0,
+      "tempo_observado_s": 181.46449639997127
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613014/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613014.json",
+      "registro_sha256": "5cb0b6c0db6fdfcd37f6c9b17721a99e6857c896048ad04938155573943908bd",
+      "conclusao_sha256": "2c506d4d309e3b16b9c22fbd9df1c292cc23b0d70a56c098b27d0ef0a393d55b",
+      "fo": 130.0,
+      "tempo_observado_s": 181.37945999996418
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613015/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613015.json",
+      "registro_sha256": "7707a54333973077bc99972eab917e388c909a62d5e71b8537aad72033cfdb6a",
+      "conclusao_sha256": "f5cf2f5ba0df7a1641a8d4b4f173d965745712d3e08dee4e71c208e07e27b0bb",
+      "fo": 125.0,
+      "tempo_observado_s": 181.47217540000247
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613016/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613016.json",
+      "registro_sha256": "92e829ac86216a21b2fa1d229ccec31eebb4a5113d13b40b65cbc9a280b55fa4",
+      "conclusao_sha256": "c1d06d79bc367a7523640b50a95b4ad574d6ab08724c88395803b72177e7ff0f",
+      "fo": 120.0,
+      "tempo_observado_s": 181.5770913999263
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613017/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613017.json",
+      "registro_sha256": "d481594bd249276db189e25abf06e7d9164707f635e42601e98a773d0c1bca20",
+      "conclusao_sha256": "c029cc22b7edbbe60955d258ca169144a50de9ede2d165ffe5982785fe69a694",
+      "fo": 130.0,
+      "tempo_observado_s": 181.7664830000108
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613018/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613018.json",
+      "registro_sha256": "f3bc0df9936fdb4ca5959c60d3589144da38e562ce9a0b2a41e491fdcba8a0e1",
+      "conclusao_sha256": "0b1968e539f8819cc55ab64ceb702ff1e6bb14fe4c144ee500fac210a11c0813",
+      "fo": 130.0,
+      "tempo_observado_s": 181.72267459996192
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613019/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613019.json",
+      "registro_sha256": "d707d064afa7652d2f194620e89008bce56660077843f6da0ba25e2edfda93c4",
+      "conclusao_sha256": "470245cc77ca36bfaf54151fefce44c60480e3a07d7b7ca06ca428f8a3a6ecd9",
+      "fo": 125.0,
+      "tempo_observado_s": 181.32652859994823
+    },
+    {
+      "id": "ALG_20241__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/ALG_20241__r02_elite004__s184613020/0001/resultados/ALG_20241/ALG_20241__r02_elite004__s184613020.json",
+      "registro_sha256": "097493bf727645e0814ee2f4ed26054425d2bec374e56c4adcc207c02c1a537a",
+      "conclusao_sha256": "14779438a4a9ff8dc34e55b38743ac5051fecc5b2bb204cde50a7005326f9401",
+      "fo": 115.0,
+      "tempo_observado_s": 181.55110000003742
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613001/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613001.json",
+      "registro_sha256": "190789d6d2e0ca5943f336efc95ac1634eb3b288e43e67f7bf948f8d37ecf27c",
+      "conclusao_sha256": "548a02b088dcf60a30a4b2381862ba957db211fcfa92ae96ce58428c95f168fd",
+      "fo": 765.0,
+      "tempo_observado_s": 181.36477539990423
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613002/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613002.json",
+      "registro_sha256": "80828d15444f70ab88e1e91f2808102e9f51b025a353a383cd90cdf3d7c197d7",
+      "conclusao_sha256": "956cfa3c685cbd7442089c5162664692ef9f07dd740a8fa573712193042d2485",
+      "fo": 735.0,
+      "tempo_observado_s": 182.74810019996343
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613003/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613003.json",
+      "registro_sha256": "8756a2017ca8570d9c744546b4f338f20bb38bd4c9cfb71eb172b8254ff0e5c0",
+      "conclusao_sha256": "63707ef2b0fe5752ebf255efc27a6fcaccfd0c396ae2351a5bd787934065d429",
+      "fo": 765.0,
+      "tempo_observado_s": 181.5736992999385
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613004/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613004.json",
+      "registro_sha256": "ef6ee1c5422bc3ca6743f6ad968c0a885c3962e7105c223f9f6ef6b79ab44759",
+      "conclusao_sha256": "4cd269398d6479d9c453b75d934cc485f4d6015930fb2d02107f417b91ce8435",
+      "fo": 750.0,
+      "tempo_observado_s": 181.17294219997106
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613005/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613005.json",
+      "registro_sha256": "70e6d4d839a8948f82c74aa7e7f6cda21330b5f6dd6a17489c9d08fe4df339af",
+      "conclusao_sha256": "0861c4381e4910fcdc68cdc58b226607e22e2ceb8d245c85fdcee470148d67f6",
+      "fo": 745.0,
+      "tempo_observado_s": 181.486033800052
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613006/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613006.json",
+      "registro_sha256": "56d7b452d553c507a16a3dbbc0ab7f37af9e0f66800b839ba3312b101493fb36",
+      "conclusao_sha256": "776491134c2a5d7b7c7341b67336ef0c3d5167fedd8aa712836907b8673d4d6b",
+      "fo": 770.0,
+      "tempo_observado_s": 181.61811109992536
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613007/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613007.json",
+      "registro_sha256": "cecd510213b744ceda34242909ae8f769d235023a2c7477acab1532cbd4692d5",
+      "conclusao_sha256": "46c93bb909d8bc95782d016ddda522a486f13a31d574043f044dffa897453268",
+      "fo": 755.0,
+      "tempo_observado_s": 196.92315719997836
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613008/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613008.json",
+      "registro_sha256": "5294c54ff8befbae1554a7bf7bc3d2c6621ec8e4b4cb13aa875a6638d5df210e",
+      "conclusao_sha256": "3796fb10ed824bd7de21a5cd042a6e1bf95e6fbfb4edcf75b4b14083717197dd",
+      "fo": 755.0,
+      "tempo_observado_s": 182.2343482000227
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613009/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613009.json",
+      "registro_sha256": "1c64b557f30ba7696df379cc4b5009c6faed9ade68c6e57546154845dde15332",
+      "conclusao_sha256": "c375a5e1aba4c40dfbd800e1534efceb463fde3cda45125f9ca06a78ce659af8",
+      "fo": 770.0,
+      "tempo_observado_s": 181.72366520005139
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613010/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613010.json",
+      "registro_sha256": "a19bbe659757de1f404d077f95d01380cd41b179dcb6529bb0be771f1756efd2",
+      "conclusao_sha256": "311c5c9a212be84a8381b92edcf66bc1fbf1c276ac7b92051bfff3432ec7a9a6",
+      "fo": 770.0,
+      "tempo_observado_s": 181.04193240007712
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613011/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613011.json",
+      "registro_sha256": "c57548309efed8ff4bea26aee28820105d0ce5278881634a645adea32f802028",
+      "conclusao_sha256": "f446a6c7bc1cdcb18afb511e13407bf1482ec4b7d0762cd2b887d7f454c30c75",
+      "fo": 765.0,
+      "tempo_observado_s": 182.2374674000251
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613012/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613012.json",
+      "registro_sha256": "6ca079ca0f0f30003a63147e1bce5877ac119a43bfc52ff85e01abb2bd4481a8",
+      "conclusao_sha256": "946389dbe085cf8264668923f887a34d4a76f929442dadca18e0fa10599d35c3",
+      "fo": 760.0,
+      "tempo_observado_s": 182.00773080007033
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613013/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613013.json",
+      "registro_sha256": "850949b82dcb66b384355a37f55571bc9f8b5fde2b81bb74bf4f0ffcb0cbde4e",
+      "conclusao_sha256": "4fb28ba25867dd2510dd77eacf15c1066b65d95de7016287b7040cb2bb223759",
+      "fo": 765.0,
+      "tempo_observado_s": 181.43204939993424
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613014/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613014.json",
+      "registro_sha256": "12b9c7d7caf70fff33924b219a3695d7a0f48e0f2b50b6b625afe14d4630e3b9",
+      "conclusao_sha256": "b6552b3e22b2b921feeb457c5dbc25f07cff1cfb441cda6d62db193ce9a3350f",
+      "fo": 755.0,
+      "tempo_observado_s": 181.47151049994258
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613015/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613015.json",
+      "registro_sha256": "f3416571d516485ed968d687b84859eba9876b6548b80af9cd5ce57ac7cb2264",
+      "conclusao_sha256": "ac1f48d02ee5236cb2b357897990601e70a5fd89863d18a99382c964d4d03547",
+      "fo": 765.0,
+      "tempo_observado_s": 181.69057170010032
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613016/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613016.json",
+      "registro_sha256": "d7ea6c71084a2c9655d62e13adffa2c584feaeac0124a8fc4a25b18419edf4fe",
+      "conclusao_sha256": "6699b4539f94c7e0ced2a635d0451f929aad08d3ddb105fcc42fb96b90ec80e6",
+      "fo": 760.0,
+      "tempo_observado_s": 181.56265179998567
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613017/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613017.json",
+      "registro_sha256": "60564676ebef1458b805e785a937b09a4d78a28409492d624aa5477b53a3ab7c",
+      "conclusao_sha256": "335770733bc2b40b5faccb39e7857b3e995181ba809d552cfe7e9358e26d6240",
+      "fo": 755.0,
+      "tempo_observado_s": 181.76507139996951
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613018/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613018.json",
+      "registro_sha256": "8fcdc80171ebb6a60b6dfc896c76669e3ccec0d3f5ecbba451ec0163ce1e7a67",
+      "conclusao_sha256": "b460eed94a7b84b43d59edf4362b251fa8ea31e8801ffb17d87c8ca87f8738a0",
+      "fo": 745.0,
+      "tempo_observado_s": 181.56571899994137
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613019/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613019.json",
+      "registro_sha256": "a8cfb1c1f661422bb03c126b53e843c92112deb04fa303abca649820694eb646",
+      "conclusao_sha256": "fe17e3afc250211e50176f8c42f35d554e644c3acba6248e86500934a95a8071",
+      "fo": 735.0,
+      "tempo_observado_s": 181.3816075000153
+    },
+    {
+      "id": "ALG_20251__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/ALG_20251__r02_elite004__s184613020/0001/resultados/ALG_20251/ALG_20251__r02_elite004__s184613020.json",
+      "registro_sha256": "53f74d058b37274a5253336719cd72bf03fd37a7e54b184ce340d74f43b18256",
+      "conclusao_sha256": "e7e5bf5b1bd0304920aaaa70f759d845fb33a042c2a3b73881ec1bcf67c5c116",
+      "fo": 735.0,
+      "tempo_observado_s": 182.00064520001737
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613001/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613001.json",
+      "registro_sha256": "617dde835b3a4841235ee1e5e49534c7c80eebe2abd2fff5e614714f7554c11d",
+      "conclusao_sha256": "4a5e4a9f5cda981b40ce237dce862e98190c102082c866371dad37db1ff95749",
+      "fo": 135.0,
+      "tempo_observado_s": 181.30965890002028
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613002/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613002.json",
+      "registro_sha256": "a1aeec6589f0afd9e15aed856fca7967365510743cbdfe2f8a7ca173a83171d9",
+      "conclusao_sha256": "1336b92b8120f8fd4c0d6ad97edf477a4cde814475164c739fd537f7f7107d9a",
+      "fo": 135.0,
+      "tempo_observado_s": 181.75090270000567
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613003/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613003.json",
+      "registro_sha256": "bcec6e38fcb35ce2f786cd20000bae35a467e95d95e2e5f1101cab939ccbf3a6",
+      "conclusao_sha256": "39ccca2f0db324b2fe8f3032164a0aa13327b895d08029ef50b49852446bca24",
+      "fo": 135.0,
+      "tempo_observado_s": 181.5163957000483
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613004/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613004.json",
+      "registro_sha256": "e3a7bff16a1064bfb343ff0fad3dcaac02089d630c1ca3463745cdcb5bb84f06",
+      "conclusao_sha256": "ed95e97b6b8710b7e2b79eaac3d862dd125621d336735cd52596ba82050e16b5",
+      "fo": 135.0,
+      "tempo_observado_s": 181.347196700052
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613005/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613005.json",
+      "registro_sha256": "5c0c615f067ab350d628a4d46372ffffc451bb9373622969882c6e1b3d20e117",
+      "conclusao_sha256": "7a06acbfb8277a7eab9a683d425710aa48b2bd18fe6dc65152b02d074ec91961",
+      "fo": 135.0,
+      "tempo_observado_s": 181.92574770003614
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613006/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613006.json",
+      "registro_sha256": "2b2e63568b92776042273d9e6aa2490964029eb3b10b237d00680059fd1d815b",
+      "conclusao_sha256": "f06e3dd4f485aeab63385f16df2e718c02ec80812677d8d7b6f87bb4f3a3d571",
+      "fo": 135.0,
+      "tempo_observado_s": 181.46353780000993
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613007/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613007.json",
+      "registro_sha256": "ec92f52c47bf29b915069eb0ee93b32333561912a0088af7e3570c41d1041ae2",
+      "conclusao_sha256": "148e58278f8458494a576c5b290f00ef05868e7494a46679c0d4316eb926da45",
+      "fo": 135.0,
+      "tempo_observado_s": 182.00916200003178
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613008/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613008.json",
+      "registro_sha256": "1cfbdd5d34d85fad1d9680169d5b131a8ff88f6f11dcf4d5256320540a254ad2",
+      "conclusao_sha256": "461c727c340ed60cb0704e10ce09cf880c0b36568453df7058b34da60b5d61b7",
+      "fo": 135.0,
+      "tempo_observado_s": 181.64395609998667
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613009/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613009.json",
+      "registro_sha256": "44c8d5f11a378033c469eef865f30d4c9d9856cfcd4eeebc20b4409e2c3f29f9",
+      "conclusao_sha256": "8297814d00309cdc122055aa121cb319390efddbfc33f5a29c34f13cff5c1fee",
+      "fo": 135.0,
+      "tempo_observado_s": 181.61261489999072
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613010/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613010.json",
+      "registro_sha256": "507d289fea711f11c2aafcd5b2a0426e5545e62714ff2539ecf4cf5fd500dda1",
+      "conclusao_sha256": "fef504e6100578ca9c7b865174b7a4eb1ae6daa4e35f6a3db3d8522b0793eb89",
+      "fo": 135.0,
+      "tempo_observado_s": 181.68832640000676
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613011/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613011.json",
+      "registro_sha256": "501a562f67223ff600f79c1ada7189c0f09492430e3d0d00475fc65db450b9ad",
+      "conclusao_sha256": "208d2774ab223054e24a1b127607257c0f42cb1347fadb4ee2310d26b5db3201",
+      "fo": 135.0,
+      "tempo_observado_s": 198.67832349997536
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613012/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613012.json",
+      "registro_sha256": "907929380c1aa733ba7b26e06f128ecaa7623731a1da3e975c1406d8254a1334",
+      "conclusao_sha256": "e10bc87b5ef7f173199ad1dd9a04887997e4fd9702b212c3e557d48b08df287b",
+      "fo": 135.0,
+      "tempo_observado_s": 181.65420270001107
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613013/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613013.json",
+      "registro_sha256": "543032751b3b0f17755c92d74bd512f92da5bf4edf1d5dcf5967303f5f620715",
+      "conclusao_sha256": "f099451f84353d6e51ab53e2ec8df6f07028824b5db59c7cd57ec1975fd38954",
+      "fo": 135.0,
+      "tempo_observado_s": 181.81599439994955
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613014/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613014.json",
+      "registro_sha256": "38b90b5e239d0752557520823701c64582b7050a4bccecafab506c7af69249fe",
+      "conclusao_sha256": "b5fa30b67718ecd997a2246c212c38b7d51bca5e3fff947b4db365bf3eb4ef36",
+      "fo": 135.0,
+      "tempo_observado_s": 181.64225239993596
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613015/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613015.json",
+      "registro_sha256": "dee3dd726ea7a1338909df8c957c5ee5341aab007974f8ce69044979f5988f32",
+      "conclusao_sha256": "8202b06b5bb3feaa6d0794a6f8df023a6511df838523ffd86f7952e26ef5049b",
+      "fo": 135.0,
+      "tempo_observado_s": 182.04483380005752
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613016/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613016.json",
+      "registro_sha256": "99ec7b437d079ba51bc696829423da4fb6070406e44659ce338b59e4c6b28edc",
+      "conclusao_sha256": "31a779b8d47d87ccc9d14eccd701c932d5a6870043ce700d2c283a1d5cf4dc22",
+      "fo": 135.0,
+      "tempo_observado_s": 181.5200348999357
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613017/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613017.json",
+      "registro_sha256": "e5a53e83ca37d4391a8e96fd64e92ae8a2626704bd80498d2973622b35c03bbd",
+      "conclusao_sha256": "191d90977708a82e57239caa12e61b3572e14c8c4f859ff9d2558872d311077c",
+      "fo": 135.0,
+      "tempo_observado_s": 181.63081819994898
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613018/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613018.json",
+      "registro_sha256": "2be62c855264e0d6c4309cd07c3500844620ff2a208390dcb301f26e3e8a7efd",
+      "conclusao_sha256": "8e3ebac3c592800cb775fe6183d96fc4443e9697b95c96d25274482769108801",
+      "fo": 135.0,
+      "tempo_observado_s": 181.81983079994154
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613019/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613019.json",
+      "registro_sha256": "60a76ca9e31ebedffa823c5d8a0f6e66f490a1e41eae7e1bada330c97f7cc392",
+      "conclusao_sha256": "4a71ec2d3165e0af286fc6b1349824f0790c27ee19488ad0e94c2e933cf68e0f",
+      "fo": 135.0,
+      "tempo_observado_s": 181.46016470005327
+    },
+    {
+      "id": "VIX_20232__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/VIX_20232__r02_elite004__s184613020/0001/resultados/VIX_20232/VIX_20232__r02_elite004__s184613020.json",
+      "registro_sha256": "859aeaabc2864100d516f79abf1a93f24fd79afdcdcad97e689eced8b6a7b641",
+      "conclusao_sha256": "1822a098f8956be4bf9ffcd262ad1d8a1e60cbd976e853aa24c19c7365dee108",
+      "fo": 135.0,
+      "tempo_observado_s": 181.85305829998163
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613001/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613001.json",
+      "registro_sha256": "85ecd56c0e8b41ecafd05a5f6acceae37246331b55f8e70f6464404b1050f506",
+      "conclusao_sha256": "e0fb122c87bf44b96b2b0f668eb6d4eddd8a1cfd7ab13213daca095f42a573d3",
+      "fo": 35.0,
+      "tempo_observado_s": 181.27723669995873
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613002/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613002.json",
+      "registro_sha256": "dae74c7755fbc6447b5b9f9e8b1b0071d2cc8a846c65d9c198c52c4516f1094c",
+      "conclusao_sha256": "4e80151bbf65750b53e490091e98ecd4b22dc65de2ff130cf8aee565ca835d7b",
+      "fo": 35.0,
+      "tempo_observado_s": 182.41194839998468
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613003/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613003.json",
+      "registro_sha256": "effae4322dba25517553189cad247c19ced49fd75a297af6996ce1bc9da499aa",
+      "conclusao_sha256": "8fdebe8920c5ba6669cca274a60aede789523513d2ec874e711f11b8dc695bbd",
+      "fo": 35.0,
+      "tempo_observado_s": 181.58177309997234
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613004/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613004.json",
+      "registro_sha256": "8216bcd1b08bd4847d30878c652268c78d9a4f66d38ed13d1c09fc99607df4ea",
+      "conclusao_sha256": "3c641923aa69221a32b17acf6187abe935c82ad889b3ab5ad2a9565c378b1ba7",
+      "fo": 35.0,
+      "tempo_observado_s": 181.45749509999848
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613005/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613005.json",
+      "registro_sha256": "e43dd6631a6e3953f3c20abbc3ca2128c1420d388d4985b71f70365ad5d2f32b",
+      "conclusao_sha256": "3ceba8fdd0c5808ad8448b28d4428ef6ddb693ba9f8aba2725e8760fa4d3ecba",
+      "fo": 35.0,
+      "tempo_observado_s": 181.75570400002732
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613006/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613006.json",
+      "registro_sha256": "1f8e1d6db5c7c77a7b522a7b5aafa71520a9a8aafcdf987c5828e0c2493c493d",
+      "conclusao_sha256": "adf3504feb905bf9df5952897571795c5498e6f5a7c53eff9d26c3e30abc119c",
+      "fo": 35.0,
+      "tempo_observado_s": 181.66444540002237
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613007/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613007.json",
+      "registro_sha256": "69999aad12698a46c39f89bf345bc8cf799c4eacf10088a1bd6fe52ebdd1fdfb",
+      "conclusao_sha256": "f3e85aad426570a1ada1d68eace4ce378567479eba50d639451658f55f6d599c",
+      "fo": 35.0,
+      "tempo_observado_s": 181.8113690000199
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613008/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613008.json",
+      "registro_sha256": "82029e1d6644aa4e87cbe75565304ba61965a1dfba94fb4a4bb57d9688d70983",
+      "conclusao_sha256": "f09c273fd4eb161a9558ef2487ffc777e7e2d0112b936671d25d2bba5e2d9202",
+      "fo": 35.0,
+      "tempo_observado_s": 181.94214149996958
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613009/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613009.json",
+      "registro_sha256": "a8d2d116f890664c0891c1f7ec443db085d2995874ebe7f0085abc13e43697c8",
+      "conclusao_sha256": "aaa3f77ec9f567304568add20d711bb402841be6a2c3b92caa9822272d4c132f",
+      "fo": 35.0,
+      "tempo_observado_s": 183.09538800003327
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613010/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613010.json",
+      "registro_sha256": "2e08766b4deec251dc8f6bfecfc7586315b79b78c3cf621982b6f3cf4cd2d440",
+      "conclusao_sha256": "148f1ef6f56f76f099760783bf40914081e0d10ff55a53c5cda442d63837ee84",
+      "fo": 35.0,
+      "tempo_observado_s": 181.6214317999719
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613011/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613011.json",
+      "registro_sha256": "fe649fd0944c9c68992c5d7abc1109f9dd1ff2261466c0bed31d71330ef3baa1",
+      "conclusao_sha256": "48a895ca05e1bf1f4c04fd4246944a299b4091afbc40f4ac790991e24bd0c3c2",
+      "fo": 30.0,
+      "tempo_observado_s": 181.577602799999
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613012/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613012.json",
+      "registro_sha256": "8943babc37e0dd980e03c0beab718902ab5e284b85b8e5a27e67d9f8b41f0964",
+      "conclusao_sha256": "e55076d474d208ed4159b0b8a0c9c5db8046fed3e83d3c5b6308a0d0d3bd52dc",
+      "fo": 35.0,
+      "tempo_observado_s": 182.59664849996886
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613013/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613013.json",
+      "registro_sha256": "2087c9a29f2408818024d4bc55a7a38782a31e11ddfcd731711e4b67a943dd9d",
+      "conclusao_sha256": "9b439f435cbfd8e1f22e0c1086e43545b1cab1b6c9dcf13897ad0438986fab5b",
+      "fo": 35.0,
+      "tempo_observado_s": 181.6272803000346
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613014/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613014.json",
+      "registro_sha256": "783ec12dc55b40f1f164035494219038fe91bdd13a4315fb5dbe704fb17717d3",
+      "conclusao_sha256": "f5f34e365d51f270ea4b62f8f65132472e175a5285b48b84ada0d62e236c9bba",
+      "fo": 35.0,
+      "tempo_observado_s": 182.04299520004395
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613015/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613015.json",
+      "registro_sha256": "9b7526de16dc0a4f73da8c18fcbbfb431445d953f38f151f106a1fed09138904",
+      "conclusao_sha256": "ce437ff9c5b4ce5bf4f21d3b03447dc82928b4b64b63480d8baa8a236de92448",
+      "fo": 35.0,
+      "tempo_observado_s": 181.61700390001613
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613016/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613016.json",
+      "registro_sha256": "5cbed8285b6275edeb79b25176d6ffcee0982303ab8968ee08c217b251477427",
+      "conclusao_sha256": "da07d04fdefae8c4b46c4f6456ce9444075aa2bddea9aa05119f3669b74d0569",
+      "fo": 30.0,
+      "tempo_observado_s": 182.5318600000054
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613017/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613017.json",
+      "registro_sha256": "5167674d4716dffc0da0be8deb806039b1029cb9e79dcdebf83c8b68150463c6",
+      "conclusao_sha256": "deaef415d3d1ebec238c42802410edbc1fbcb944e9bf438cb0f9efd9576febc0",
+      "fo": 30.0,
+      "tempo_observado_s": 181.72960470001533
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613018/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613018.json",
+      "registro_sha256": "638a8d901d6433737e0f16d8f5d5f30211e307da8fdd8745f603e83011871beb",
+      "conclusao_sha256": "10fc0c2cf23eb5ae9c92f9f52576bf59520164df93552a1840c9d8fdba3b375f",
+      "fo": 35.0,
+      "tempo_observado_s": 181.74532220002118
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613019/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613019.json",
+      "registro_sha256": "ba48ef40ab02310b56791019914831a3dbb0cb11ab84fffcc43c9d9c152c203d",
+      "conclusao_sha256": "ebdcc73071a4834a67cb1d62333eea6ec4bb515e118c73334ef47e839974cdf6",
+      "fo": 30.0,
+      "tempo_observado_s": 181.2842189999236
+    },
+    {
+      "id": "VIX_20241__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/VIX_20241__r02_elite004__s184613020/0001/resultados/VIX_20241/VIX_20241__r02_elite004__s184613020.json",
+      "registro_sha256": "3e832fcd6ce89240de216bd41721e197a0ba7dc4971f8c7a658f556c40f0f949",
+      "conclusao_sha256": "258c03a1f4d23895c28cafb8d653603d080abe60c1ed4f20c903f38bf6b02233",
+      "fo": 30.0,
+      "tempo_observado_s": 181.830663999909
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613001/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613001.json",
+      "registro_sha256": "c8638038e33de2a1b422afe85a2019f9b9ce4b2142e7c6eaf710cd9c4e8218de",
+      "conclusao_sha256": "2d7e94dbaf61ca7b54fefa615d013490926ef7d6eff7e8fb7eaf85c5fa5d373d",
+      "fo": 530.0,
+      "tempo_observado_s": 181.30987020002183
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613002/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613002.json",
+      "registro_sha256": "937a0ffac33680496b41aebba245106348b39aa111a8ec2e3c52d0b54e4491fc",
+      "conclusao_sha256": "c0cd919b49e766ceea4cd771593df599a18ee83f8db954bc9329d65a88eac5e6",
+      "fo": 530.0,
+      "tempo_observado_s": 181.74907490008016
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613003/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613003.json",
+      "registro_sha256": "8a8a6f2ddbf617a60e3f7e19bbe9fc47dd78171c1926b45b8a2fbf96bf9d3e96",
+      "conclusao_sha256": "a6bc4a9030c3d27a41ef27d8c70672f3d9faf5c3325ea206db9beef3b5d0c983",
+      "fo": 530.0,
+      "tempo_observado_s": 181.79025629991636
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613004/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613004.json",
+      "registro_sha256": "e4e35b6b9cc64d366df88f50e40b64be6f1184a03a5dc1a112b9546eac17ae3d",
+      "conclusao_sha256": "3b82413b7c9276b9f1d3b2cb01d43316c133c0414a1e94d0cdc4928c47eb5d39",
+      "fo": 525.0,
+      "tempo_observado_s": 181.31646010002558
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613005/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613005.json",
+      "registro_sha256": "9f03d55b2e93beff52e26828fbef72c066e7e818377b9b095db629f8590d7293",
+      "conclusao_sha256": "7fd45cec4db83634c351daf22d37c1db8b9ef867f7494cb49f55442c89d06603",
+      "fo": 530.0,
+      "tempo_observado_s": 181.7079946999668
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613006/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613006.json",
+      "registro_sha256": "6c298af3c3895fd626f0777ba63ba9ac2c724b06dc01554f6eb91b594ee96b44",
+      "conclusao_sha256": "e2752c1f5c8c3df25ea2644b634d6378ee6195dd9008ef9a2d53f2348464926c",
+      "fo": 530.0,
+      "tempo_observado_s": 181.3496484
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613007/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613007.json",
+      "registro_sha256": "6dc9c571d1e1c945371288a89dddc4494e473671cda482f55fc1aa23563796f6",
+      "conclusao_sha256": "009a8536628e133a3759a4f311e36dff58268e882bac36857212c21965a96198",
+      "fo": 530.0,
+      "tempo_observado_s": 181.65582190002286
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613008/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613008.json",
+      "registro_sha256": "0da4777e1b13dbe449ea293362f1260a5c44bc499c56a2c991312fc7a2d2e8dc",
+      "conclusao_sha256": "fc9e67ec9831b78e5fc9056c7414b88d01e7312967afdf9f1ea137ec270e5378",
+      "fo": 525.0,
+      "tempo_observado_s": 182.0782695999599
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613009/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613009.json",
+      "registro_sha256": "1ae3842b0c2803c0cc1f22b850dd2476e811fa9b63504dba7eccf0f31b2509de",
+      "conclusao_sha256": "412f4d861fa50059c3569c2a5f03c76136fb49fbf15b9b401445a19a921f0ff1",
+      "fo": 530.0,
+      "tempo_observado_s": 182.24593520003808
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613010/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613010.json",
+      "registro_sha256": "e5494a82243f4d5553bf5f2a6148289caac5d24616ef024ad4104f3359f3cee2",
+      "conclusao_sha256": "78cf2d1073caff0362888c83864460e4f12881fba56f88c233e8353109f90fb2",
+      "fo": 530.0,
+      "tempo_observado_s": 181.4513836999188
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613011/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613011.json",
+      "registro_sha256": "4407200042385837b8e6ba057c23bc92160ae2a193ea46c4b3a4e201c6da4d68",
+      "conclusao_sha256": "c6e543d678a47ae0663a747ac9ed540bf3b2c4447c3c20b069f3eecd5ff928e3",
+      "fo": 525.0,
+      "tempo_observado_s": 181.73235580001463
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613012/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613012.json",
+      "registro_sha256": "bef281431d87cbab04af3bc6be29e05024ff8cade4b17ac6f578030e3a8a53ad",
+      "conclusao_sha256": "057096f68e0ce80ede629ceb06239146c9353ce09f1bdb2a6644a5648a79e869",
+      "fo": 530.0,
+      "tempo_observado_s": 182.42386749994446
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613013/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613013.json",
+      "registro_sha256": "b9d5dfd3678ae8d5a6004bd72aeb074f11576a9a360ce7b3ab8eb6ad115a5198",
+      "conclusao_sha256": "f206f58a3263f607408caa144ad687738d828ab2aeba11d1401d7645c8b7713d",
+      "fo": 525.0,
+      "tempo_observado_s": 181.3258386000755
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613014/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613014.json",
+      "registro_sha256": "25f753b31191940936305cf6b40bddc4810139f5d903debadb4bd18068be9799",
+      "conclusao_sha256": "157034276db6e3b0251ee7dd99549d8a3dcb872a1f15cd342fe8802c07f7e6ba",
+      "fo": 530.0,
+      "tempo_observado_s": 181.6214173999845
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613015/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613015.json",
+      "registro_sha256": "ef1487fae22c770c2dae2e4d788a7d48884722edd5d5e7d1e6a3ad0b6f19bbe7",
+      "conclusao_sha256": "a1b14cccbd289a3666013785ca43f0279e5efed971eeb367d97056c84c69976a",
+      "fo": 530.0,
+      "tempo_observado_s": 181.7424875999798
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613016/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613016.json",
+      "registro_sha256": "d849f9dac0cbe57b5fc98fcb137c4d53c046a9826088bfadf3fa91f5a0a29492",
+      "conclusao_sha256": "12cd191152659697f3628e705f9007b46b28c90c6734095e8cc0191610dce7c3",
+      "fo": 530.0,
+      "tempo_observado_s": 181.61711050001875
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613017/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613017.json",
+      "registro_sha256": "0ac4fb965558e82786033040e198d96b3e9dd6970c018a037630c7dbbbfe5121",
+      "conclusao_sha256": "148bd22d8e49da343576ed5c093eec992e9fa68a060cb27596ee5bbd2fc33ad4",
+      "fo": 530.0,
+      "tempo_observado_s": 181.89572359996353
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613018/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613018.json",
+      "registro_sha256": "8d8f9c1da7834b4e142f334796e98107c2e82989c626fde219be088b08342cf1",
+      "conclusao_sha256": "821380f510ba79b44e9409ead8253a3dcf52b74dba26859b9908c13963e7cb32",
+      "fo": 530.0,
+      "tempo_observado_s": 181.56583789994446
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613019/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613019.json",
+      "registro_sha256": "d402f9830263a1447c032c3f3e43213be602fd64fd60a91db495f7645e1cc4b2",
+      "conclusao_sha256": "e73c130913050be063139f97085a0f3fc42949f97f3ebc031ef0ecda2b3439c1",
+      "fo": 530.0,
+      "tempo_observado_s": 181.7570975999345
+    },
+    {
+      "id": "VIX_20251__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/VIX_20251__r02_elite004__s184613020/0001/resultados/VIX_20251/VIX_20251__r02_elite004__s184613020.json",
+      "registro_sha256": "332f1152944477bb68f0abead0e17a6a3dd9ee07f8454e1db744bd3622ea0d0c",
+      "conclusao_sha256": "1e51e889d59683650ad8f59b768a711a7966c2e90409d09820dd01b037a3d7ac",
+      "fo": 530.0,
+      "tempo_observado_s": 181.75340409998287
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613001/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613001.json",
+      "registro_sha256": "6b28bc84e785dd4ed947ee01c55b6009ad7f1ed1c4328622bd3b48f975e502bf",
+      "conclusao_sha256": "3f7a989e9014690937eff116b0ee3a510631784ce0c9a986117e78cc2c085bef",
+      "fo": 1530.0,
+      "tempo_observado_s": 181.37748400007516
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613002/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613002.json",
+      "registro_sha256": "85c3afdd5c3214734399a618f1c631f209fba0a321278451449713fbf22d268f",
+      "conclusao_sha256": "a0d8d1575fb42845d74d9eb465e23d3872778ddb4445ba56f481a4144ce237a2",
+      "fo": 1545.0,
+      "tempo_observado_s": 181.82775939991373
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613003/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613003.json",
+      "registro_sha256": "9ede1a9fb80014825bb866ec3c362de332dee8d638848eee4f5e4c5340ef72ed",
+      "conclusao_sha256": "2cf2038063a3c8e21c26c00e54b8cf305e4a5826e36a078cad803b4627a75470",
+      "fo": 1555.0,
+      "tempo_observado_s": 183.2515007000384
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613004/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613004.json",
+      "registro_sha256": "43f693f263c2bcb5341541587456a330666b471733373d081d9132b1803bb9b3",
+      "conclusao_sha256": "f6d9f976805d7dd4c3fd4b8a0b45e701be25c6a5fc5a40cad370361fe667c7a4",
+      "fo": 1555.0,
+      "tempo_observado_s": 181.51057100006986
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613005/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613005.json",
+      "registro_sha256": "7310c30b878cabfcaa9c82fcc0d3d8e3539fd07341888b7afde1e2b866799651",
+      "conclusao_sha256": "18cd8596e16a694c75387afb1826fd9a77337758277a7f9639ad97a53cc60109",
+      "fo": 1550.0,
+      "tempo_observado_s": 181.34974540003716
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613006/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613006.json",
+      "registro_sha256": "2eeafb3ead9d923053ac7a63ab000a8a42809255552c8039fd2f101a2a032727",
+      "conclusao_sha256": "1e73260e512337718ded94a205e5af6eabfa295c3646605ae90b9d35fe995785",
+      "fo": 1550.0,
+      "tempo_observado_s": 181.5409754000339
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613007/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613007.json",
+      "registro_sha256": "04a2d9a2a236264d4360ce0c4daa54a94569a13cb6273fba44b5ce255e151dbc",
+      "conclusao_sha256": "88c12a250979835d7777b04a9ba88e03c0e26355101a1e998de2b48f80f32e2a",
+      "fo": 1545.0,
+      "tempo_observado_s": 182.65750919994574
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613008/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613008.json",
+      "registro_sha256": "f4ff71aa97b66a5c1cdf1dd3d1912645aaa855c563ea6502185dd5292c7ba426",
+      "conclusao_sha256": "d7a7648437259c3a432141e2df328b31d1a6e079467b5256f08e001716aee97a",
+      "fo": 1555.0,
+      "tempo_observado_s": 182.4444362999839
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613009/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613009.json",
+      "registro_sha256": "3b2f7c46c7238cfc46e6ed9cce84d7a2cc19130254bd0a5777ff67dc5f0a8813",
+      "conclusao_sha256": "80892e23703be45b17f5e2d363d5318ec7352216a64808760ef247e74951965a",
+      "fo": 1640.0,
+      "tempo_observado_s": 181.18380629995048
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613010/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613010.json",
+      "registro_sha256": "95173f78d0742d040eb091716aef2cee4a43dbb9dc8baab49cdfc9c6a9108a56",
+      "conclusao_sha256": "3c291667aecf0e96723ebc7b748971cc152e14a2e0a9f93057867a507a5789c3",
+      "fo": 1530.0,
+      "tempo_observado_s": 181.9724917999902
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613011/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613011.json",
+      "registro_sha256": "46ef919f4a99d4d8942c400792a001e39fd5eb1fbea6b069ccf1f220aa735d0d",
+      "conclusao_sha256": "cff9865c5403c7e6f11f391123836870f902f04cd4a6173a2619b900029ee972",
+      "fo": 1535.0,
+      "tempo_observado_s": 181.15413019994415
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613012/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613012.json",
+      "registro_sha256": "6a65869d244e0c3ae47900c2858fec4f1f4b59474e542f07ac5e4c0d0950a075",
+      "conclusao_sha256": "9265eeeca9c99edfddb2fc97cb270a893a6b40e80a1745f58eac57f2cd70f10d",
+      "fo": 1550.0,
+      "tempo_observado_s": 182.35151850003425
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613013/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613013.json",
+      "registro_sha256": "cac4c7c7108b5b066dd02bbf1fadb7c9be9f8a987e3dc7c38923990097981dd0",
+      "conclusao_sha256": "0743f16cb9a06901d5eefd44d9d350a6e8409b00ca9378495b4b551825ffc227",
+      "fo": 1555.0,
+      "tempo_observado_s": 181.56195569995
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613014/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613014.json",
+      "registro_sha256": "d28e770f332d9df2c0b700a504fa6030c38c50777863320f76b6ef83cc21838f",
+      "conclusao_sha256": "7d43241c16fd84b853f5eae463db39eb96836b93b6531ce5b5b0b4b838bf7a35",
+      "fo": 1560.0,
+      "tempo_observado_s": 181.43367860002584
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613015/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613015.json",
+      "registro_sha256": "d7c51c19bab705c0d3cbc46a4c03eb3afde721c328d87aed5500bcb5e3786c3e",
+      "conclusao_sha256": "1ad25ff6fb51bf4c36522800d515c17072e2af4fad587117fa012998220baae4",
+      "fo": 1540.0,
+      "tempo_observado_s": 181.7593079999988
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613016/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613016.json",
+      "registro_sha256": "b3f0503508fb297aae4075eb38c5f9ff0f6e4400defc9352dd18ba6754a20f40",
+      "conclusao_sha256": "580333f840544a8e22c74c02531a56d28e038c35ab32cfb77dad7c4abc6d575b",
+      "fo": 1555.0,
+      "tempo_observado_s": 181.7137752999752
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613017/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613017.json",
+      "registro_sha256": "8c2074de85774129bf2f3c2d45ec21da8b06c620d8f712f1435f23586d51dad4",
+      "conclusao_sha256": "4d96b5c348670572a28ffdaceef7ea2a2b0f2952f52a8f0b59e173e37a8f3faa",
+      "fo": 1550.0,
+      "tempo_observado_s": 181.7763268000181
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613018/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613018.json",
+      "registro_sha256": "8d018e70618678ba805b4cd128170a4fb32d01b33de3a838d0f2f5e39ccc5ff7",
+      "conclusao_sha256": "f157c03301d04d417df7e4117997f15cc4c4d5cb14b5945a113519888a649750",
+      "fo": 1540.0,
+      "tempo_observado_s": 181.44002189989808
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613019/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613019.json",
+      "registro_sha256": "b0f76525d85b0c217f43ac108032e7875405e0f04f949ce1b06159fb95c6abd3",
+      "conclusao_sha256": "39fccdfe7dad85fd175ce5663ab1051250a0d6624083b99bed30a7cb072d2d34",
+      "fo": 1555.0,
+      "tempo_observado_s": 181.91773120001565
+    },
+    {
+      "id": "ALG_20252__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/ALG_20252__r02_elite004__s184613020/0001/resultados/ALG_20252/ALG_20252__r02_elite004__s184613020.json",
+      "registro_sha256": "cdaf619e3dd8883bb87c337d1a5cc1391240cbcd878201a339ca91c461d4a064",
+      "conclusao_sha256": "1cf18b6782ff6fc9ac2651594dfc72a2d4375da573cc05f4bba3264c327a0f32",
+      "fo": 1530.0,
+      "tempo_observado_s": 181.86486850005716
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613001/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613001.json",
+      "registro_sha256": "34bb4227f5648ef5ef6521073ffc93582920491cedd1131f09d8be52e3e8e1a8",
+      "conclusao_sha256": "3e1a9ce42184cb8d42547020e9b9fca480467b1f810d66ffea1e4b2049da6d9d",
+      "fo": 760.0,
+      "tempo_observado_s": 181.32458879996557
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613002/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613002.json",
+      "registro_sha256": "14b80140622bbdc26869f892240afdb45735a051cb3a49307ddfc0c2affabfdc",
+      "conclusao_sha256": "730ccfb8c6cf968132f7ae201f86f877ead957a6a5a122dade250bb69b507447",
+      "fo": 1855.0,
+      "tempo_observado_s": 181.40956990001723
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613003/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613003.json",
+      "registro_sha256": "d37d9c54c6d79fdc21eb1f54c7401933018e32155bf670f88d8b7195e6c73f60",
+      "conclusao_sha256": "61d315cc612a7e92ee988b6943aee16d6a1934db53539583d445a97c538d4db9",
+      "fo": 760.0,
+      "tempo_observado_s": 182.00704699999187
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613004/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613004.json",
+      "registro_sha256": "7f3ae65a14b293a0b1669a5afc87f730e5a2eedffaa0d214c015076caab49337",
+      "conclusao_sha256": "784774d3d67ce0f8c2132eab9aa08e0b0e5b21e7a758106da274c732c1838a10",
+      "fo": 755.0,
+      "tempo_observado_s": 181.90350290003698
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613005/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613005.json",
+      "registro_sha256": "58ce39b2a604f42bc98ee1087fc8a4c6db24c1dac92829b852e5b4b4641152b3",
+      "conclusao_sha256": "0c9facae33189a954ce42096dcd31ba08dae8c08f3de16950a7ba50f151cfe0c",
+      "fo": 765.0,
+      "tempo_observado_s": 181.6609740999993
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613006/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613006.json",
+      "registro_sha256": "b3583001d9e603f574d8ac7078c764787aca7f79d6a71d31bf72f7a829bd618e",
+      "conclusao_sha256": "997ff969a62c2772e9de21e4a7c791d6ed316b5fdc966ac5c8e7cc4b1abb90f3",
+      "fo": 770.0,
+      "tempo_observado_s": 181.42433830001391
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613007/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613007.json",
+      "registro_sha256": "986272e007c08a1382494e1a6b11d4aa40b9e51457d61ae66019c323bda68a0f",
+      "conclusao_sha256": "e0510ea4e30a0793a1fb2963a8105c774ac2a31c651c21dc5a00255a070b6db2",
+      "fo": 745.0,
+      "tempo_observado_s": 181.62312390003353
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613008/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613008.json",
+      "registro_sha256": "155e00927beb3b264cc1a0fea23782af85c0006d2ad3685213fcb32ffb1e9a6e",
+      "conclusao_sha256": "6290b070258f00466cf7c6b486c8a509f1c6c9467df9083641b879b1c3370ee6",
+      "fo": 765.0,
+      "tempo_observado_s": 181.41227949992754
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613009/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613009.json",
+      "registro_sha256": "e5ca444534f1d480f1e35c603d96e49fec8092687173606ebc7b7bb5a52500d3",
+      "conclusao_sha256": "ad492f776d637214a78d1cbac7acc20afa7da7458236b48a23c6ef3208576cba",
+      "fo": 1860.0,
+      "tempo_observado_s": 182.00969949993305
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613010/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613010.json",
+      "registro_sha256": "c5633caa839a7573a155e5a04c0a7d74fe228b1464a2cb7f7c176151e695e262",
+      "conclusao_sha256": "7444c15dd0fb49842ad992966a4c4c1b0ae7aacf05072d84cccbc9638f7720da",
+      "fo": 760.0,
+      "tempo_observado_s": 181.51480979996268
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613011/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613011.json",
+      "registro_sha256": "e2ba3e3374d8bba548cc6e67eb0a43f6916d82971ea0732a4e9de401ed085e99",
+      "conclusao_sha256": "620c0e341ddf696ed1e560cc03f31a3d74debe39308d40ca0495aec8d3b4134a",
+      "fo": 755.0,
+      "tempo_observado_s": 181.51526400004514
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613012/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613012.json",
+      "registro_sha256": "264dc3cf27fcf90e4f2b6b220dba8f8d4f59a0b54efe096470d43ee5c460f080",
+      "conclusao_sha256": "832ab661ef42dbc5840409f05ae446128154de1104bf8716a386e11ace922801",
+      "fo": 765.0,
+      "tempo_observado_s": 182.50280240003485
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613013/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613013.json",
+      "registro_sha256": "82d08910332853a90b5c9ba44bef52bea169ac9eeef710626ac27ae07e1645e6",
+      "conclusao_sha256": "d219d4a6c5b6ac987f7e4284ec1d609e65f3371c5038e79ff5ce5d591dd8f9f3",
+      "fo": 775.0,
+      "tempo_observado_s": 181.63963089999743
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613014/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613014.json",
+      "registro_sha256": "8d49a7a7aa23c3637614eb9b1d2ca4b491ae93ec14772012ef8dc1b20eb864af",
+      "conclusao_sha256": "83d927261f547a3f63270d10998b8ea187f3f4f86234099594d476289a417b0c",
+      "fo": 825.0,
+      "tempo_observado_s": 181.7518251000438
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613015/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613015.json",
+      "registro_sha256": "42010085ba122689a3ef33ea7270a33eb059cb88ba1fe8156cc28ed8c4045b7c",
+      "conclusao_sha256": "e73e6d67823d1d4334d866f216abfd24d5a625d3671cf062f466aa5648f97a31",
+      "fo": 755.0,
+      "tempo_observado_s": 181.84211109997705
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613016/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613016.json",
+      "registro_sha256": "38605f93167d1705c7302199259ce87837be82e6ee06967f8d96f1b4cc2b26ff",
+      "conclusao_sha256": "7536441068d0ecc49342f7f2fae046545783b02314aabb8bda21702cda871f6b",
+      "fo": 755.0,
+      "tempo_observado_s": 181.71903480007313
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613017/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613017.json",
+      "registro_sha256": "74684ab551b308b6c83f2dc75c3de8b7972ae344be04255ee83534b77f66ef1d",
+      "conclusao_sha256": "eb176a8c19ef63135ac039c5fd0217834c54595f147333a15d59288b0440d64a",
+      "fo": 825.0,
+      "tempo_observado_s": 181.5484545000363
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613018/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613018.json",
+      "registro_sha256": "a86d25bb257fe511a2c3e01c045781e781e167bdd74fb2bcd91828e373c2923a",
+      "conclusao_sha256": "d15231eacdfcef27a37c3869813fc08b29391dabc5396872f7742b45cff3b8ba",
+      "fo": 770.0,
+      "tempo_observado_s": 181.32287419994827
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613019/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613019.json",
+      "registro_sha256": "a666ff74df956cb506e85d786dd826f3c33102e45771ec1a36db01a9defc3650",
+      "conclusao_sha256": "ccf5d59c07cc2293a02d49d338b6fd07ec4caf3e7bc0691ddde793f4df04318e",
+      "fo": 745.0,
+      "tempo_observado_s": 181.9328058999963
+    },
+    {
+      "id": "ALG_20261__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/ALG_20261__r02_elite004__s184613020/0001/resultados/ALG_20261/ALG_20261__r02_elite004__s184613020.json",
+      "registro_sha256": "cdcd11ce24dffa3cf558241d921f0e86a322ea2cce00e2a538b9637787a2fcdf",
+      "conclusao_sha256": "19cf3c68160b00eef3dadfc3ad82d71804ee64d07841789d4767cbbdef20b7b8",
+      "fo": 1860.0,
+      "tempo_observado_s": 181.64376350003295
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613001/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613001.json",
+      "registro_sha256": "694d288f2dd6d611abd90464b41fe8d23e1066fe2215058e21b0227f02f0cd7c",
+      "conclusao_sha256": "64464534e0f53e0aedbe13231b07e5040af0117a9b25a6cbf3619645dcf43ab1",
+      "fo": 1540.0,
+      "tempo_observado_s": 181.5233732999768
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613002/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613002.json",
+      "registro_sha256": "3e1d43fcb328601bad923771c1a7d2ae2adf358f77d203d831161c9d68739c31",
+      "conclusao_sha256": "2083bb3a00e247428c28e4c2b2abeffc344f0764a854d6f183fb49b7f5ca00d3",
+      "fo": 1555.0,
+      "tempo_observado_s": 182.03704109997489
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613003/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613003.json",
+      "registro_sha256": "52b62e11b2260a29e83d638bb358d3c56e9dca84f7f65f41b6037b91106edb82",
+      "conclusao_sha256": "d8c9b9006e8f6b5e973fd92e7feba1ccc2bbc562efd7c824500ac7ce1087d76b",
+      "fo": 1565.0,
+      "tempo_observado_s": 181.25319169997238
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613004/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613004.json",
+      "registro_sha256": "7ef0ba20c3212fb0336e74fc3c0e576d3c7bfddf3a08142b8544c76f6feb86a7",
+      "conclusao_sha256": "b6b603dda7c87d9bd86e15ca6395cb68d06cbb71e6543c6a5a2bd722ce1ec3a1",
+      "fo": 1570.0,
+      "tempo_observado_s": 181.7308588998858
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613005/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613005.json",
+      "registro_sha256": "f6b9a53762863c75191f353cf9b80f25e87a255d8191d20e33a07fe530c94d44",
+      "conclusao_sha256": "ec9b7ff2770397681c9c5d2446b1a44cf50645ed96ff1e5991539b4110cc48e7",
+      "fo": 1545.0,
+      "tempo_observado_s": 181.62012570002116
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613006/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613006.json",
+      "registro_sha256": "c5a7b840f21751de2fa30d697345e3e1cf8f81d536602205e25825ed57b6fecd",
+      "conclusao_sha256": "1f5a5520f79cf0b0699055d52df49f07d5f8c13810c3a73082d9ebe2dfb794ac",
+      "fo": 1540.0,
+      "tempo_observado_s": 181.73986019997392
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613007/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613007.json",
+      "registro_sha256": "b37e0f8aed947ca37e1a1e1c9c87ead57bb8a6f65d87821bc17729b1698f08e2",
+      "conclusao_sha256": "9d286f0b173e7c14f1d67f48dc797458eaeb630838c7bbb2dbcbe772e1e6d323",
+      "fo": 1550.0,
+      "tempo_observado_s": 181.64241359988227
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613008/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613008.json",
+      "registro_sha256": "b74beb9e879046a4f5a38a86a20e65c44e94f905bac6398d44b83b22eef46b46",
+      "conclusao_sha256": "5dd0fd6042d3490daefc3355b8260f8923dd5fe8ed8f6db832f4544f815b1a6e",
+      "fo": 1545.0,
+      "tempo_observado_s": 182.83356840000488
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613009/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613009.json",
+      "registro_sha256": "7fabc9f05026a7f14a616102f566195f287812dc6f9cdad82391b4d6b857ad04",
+      "conclusao_sha256": "65718089b238b3b12a2f40f604ceef9caba9f9e351d7b7c4909962f974d88fc3",
+      "fo": 1550.0,
+      "tempo_observado_s": 181.70867710001767
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613010/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613010.json",
+      "registro_sha256": "ae2322467cb61db14fc33991ee03304434ef0394b04c896367adb2b7861c6a6f",
+      "conclusao_sha256": "f99893f89ca5c2cfe1b5aa4dc37009165af0240efadc2b8b8972f9e3f21624c7",
+      "fo": 1535.0,
+      "tempo_observado_s": 181.84203739999793
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613011/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613011.json",
+      "registro_sha256": "1ff449109cf3c9a9d579e4eebd4799b443c4ba530df4644ea5ac29868f0c301e",
+      "conclusao_sha256": "9b933fe1120a2df5783444bbeaa9d54d4918533654c27ccf9c51838186f571c9",
+      "fo": 1555.0,
+      "tempo_observado_s": 181.42869339999743
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613012/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613012.json",
+      "registro_sha256": "ee9e08b6fb72b33e39d4f6f61a65a3beae60c95bb3c7a95be050cd26fda0b45d",
+      "conclusao_sha256": "158616f3855edfbeed00d5d4a998af6d1f79dc24377763ebf7c0850190b10921",
+      "fo": 1540.0,
+      "tempo_observado_s": 181.9610109999776
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613013/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613013.json",
+      "registro_sha256": "0922d67295292e5dd768f830908b4171f09f89e87604f8fc8b7796c1d50cf25b",
+      "conclusao_sha256": "236547d7d0e40fad22cf22aceb3607cf742901e32069e9af0bffd10564cb4917",
+      "fo": 1550.0,
+      "tempo_observado_s": 181.51806949998718
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613014/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613014.json",
+      "registro_sha256": "9e8af4b62cc87c70442e74dfaf98eeefda7c5170ac63cffcc581f61e3afee49c",
+      "conclusao_sha256": "416d18af011702ac08b9316d676f3ba7b884f5202c1393cd3f2214c8d62e1ccf",
+      "fo": 1565.0,
+      "tempo_observado_s": 182.13257569994312
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613015/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613015.json",
+      "registro_sha256": "5bda13a3246dac014efb87a243bb398f5d57202bef78cacb1fcf5377a3616242",
+      "conclusao_sha256": "cc0197ba186d3085f07878054d784672051f483fc59d4f84bc8f97eac49de3c4",
+      "fo": 1565.0,
+      "tempo_observado_s": 181.66545869992115
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613016/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613016.json",
+      "registro_sha256": "786331982afca6674f0da844e7f2d2332654b6bd9f953e0d408806bae3bcdfb4",
+      "conclusao_sha256": "58abe9b83db35116347b9ab52fe3fee348cb3a45bac8eea49c57300968b5dc08",
+      "fo": 1540.0,
+      "tempo_observado_s": 181.63106149993837
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613017/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613017.json",
+      "registro_sha256": "3744078a0bb4eb113e0d85034e91723cfa89f8b2d5e755afd7bb5298b7a8e061",
+      "conclusao_sha256": "99b40cd6a71adade9ce3949f27bc9920d020933885d5096c00025e54fce0ec74",
+      "fo": 1565.0,
+      "tempo_observado_s": 182.07336969999596
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613018/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613018.json",
+      "registro_sha256": "4fb20bcbc27d2f0979c4b64f64aa6b2959794cbb920c164b02324e75018fe223",
+      "conclusao_sha256": "58a7d79b87c7f05dd4a17a6a6559f5e1056e97df20d12b9648efe66aa676e66b",
+      "fo": 1560.0,
+      "tempo_observado_s": 181.62167469994165
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613019/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613019.json",
+      "registro_sha256": "c40b66f14cb27751abb21213476899887187242c03f027eeb934cb5c7b3f7685",
+      "conclusao_sha256": "83593900e0ecbfc630628b6a5a7ccbeeb81d6f3e4cfa33b0b177bb01349ecea9",
+      "fo": 1550.0,
+      "tempo_observado_s": 182.15501669992227
+    },
+    {
+      "id": "ALG_20262__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/ALG_20262__r02_elite004__s184613020/0001/resultados/ALG_20262/ALG_20262__r02_elite004__s184613020.json",
+      "registro_sha256": "5c4a4024fb7fba8400350eaf47da8e6d23b5071a9278e1f8516b570ca8283180",
+      "conclusao_sha256": "cb88eae99577391ee4040b8dd1da79f963f20445818efc8bc87cd482fce88c06",
+      "fo": 1545.0,
+      "tempo_observado_s": 181.43259019986726
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613001/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613001.json",
+      "registro_sha256": "1a560bcb058e26e7d8a1f585ebbaeade2aa972215377ac6715bc39e66f9e8460",
+      "conclusao_sha256": "544bb40e1af583891f281085aa52c69ef982ee2ffc5f2bbfb256e987e5ab07fe",
+      "fo": 440.0,
+      "tempo_observado_s": 181.86229939979967
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613002/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613002.json",
+      "registro_sha256": "054a03b9aaf2f4d4fb9921efefadbd72ac6eddf4057c37712e77648f1acc5cf7",
+      "conclusao_sha256": "9c5b2412990db6a14ccf422beb8684b2ca194a6f04d18141ddf8b2a533a7be6b",
+      "fo": 440.0,
+      "tempo_observado_s": 182.00652999989688
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613003/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613003.json",
+      "registro_sha256": "438d87b57f04f70f83d6c75e1bb56debcb54dec18471588778c395ac310b152d",
+      "conclusao_sha256": "542f3540e67922393cb0e31ac9ad1c0c0ef4a074a8d9db6a1c1d8eb8ee1647d2",
+      "fo": 440.0,
+      "tempo_observado_s": 181.72960529988632
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613004/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613004.json",
+      "registro_sha256": "f050bbc0e33dd9e0afd5c7f50689b52f250950cb3bd083022e54cdbee97aff3f",
+      "conclusao_sha256": "8bfc2d213dd6ba33ab74168f789aace13623f9167268f00e59a39b07c99c7221",
+      "fo": 440.0,
+      "tempo_observado_s": 181.48738839977887
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613005/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613005.json",
+      "registro_sha256": "239d5b5c669785c903482c73c576f3333b034e6d8151ac5cc9a718d0aff859f9",
+      "conclusao_sha256": "e137865a9c5b922bb990b86c6e5ad3e55b3d125c55fecad6d6279c058740db37",
+      "fo": 440.0,
+      "tempo_observado_s": 181.4937296998687
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613006/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613006.json",
+      "registro_sha256": "e48d5ca0a68ecb1b0f1d935c960b99f3876140fae64d86d69726d88da5136709",
+      "conclusao_sha256": "b68ce1f7c9bd29b601e9a950c7c2adb18a7174c2325a1e451cf61e705b8bcbc1",
+      "fo": 440.0,
+      "tempo_observado_s": 181.3683449998498
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613007/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613007.json",
+      "registro_sha256": "0f575d2e78dac708d20c7207269a77798efa58c01925bd7cc02a85126926f8df",
+      "conclusao_sha256": "ca19936ba39697295ecaf49da6632843cb5db40999df91280b4ae0ff9fe7be26",
+      "fo": 440.0,
+      "tempo_observado_s": 182.88906579988543
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613008/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613008.json",
+      "registro_sha256": "47648c1b3e18260b4966a486482e14dad4caa06ef5c39fc413c50eccab646e7c",
+      "conclusao_sha256": "28923163008ca7996e44a4318fbb37be4a49b966769431feb583584c3a6f8da6",
+      "fo": 440.0,
+      "tempo_observado_s": 181.96241329982877
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613009/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613009.json",
+      "registro_sha256": "e4f28c96f1eb8c6d0a833e51331fe0f0c3716696afe1d1c7feb8f7186f914973",
+      "conclusao_sha256": "3dcb312425a95c13a4f0edd1822684d7047bc2bc06ef67f5de5ae876793b6c21",
+      "fo": 440.0,
+      "tempo_observado_s": 181.94332839990966
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613010/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613010.json",
+      "registro_sha256": "f76859440181d1142bba786b444db9488e289c7b14df1a1940db477bc286c7f8",
+      "conclusao_sha256": "ac875fbcf0a0ae513f4decf996b142b19ca2a51c199bddf334985fcffd5c1083",
+      "fo": 440.0,
+      "tempo_observado_s": 182.04768619989045
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613011/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613011.json",
+      "registro_sha256": "140e872b9909b17437d5a67d5a9d9b7c8e8dbb6ffa980864c9f7ac2655df7b7b",
+      "conclusao_sha256": "e3e36e5f46da068456955b8d4bb62a7e353fabe13dd6263a5b0a3fbfe59b4b49",
+      "fo": 440.0,
+      "tempo_observado_s": 181.4217952998588
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613012/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613012.json",
+      "registro_sha256": "47b672e9ee581f686b5c0c09badce7f46fb14d12d4a8c31c0ca53fa1a04e2138",
+      "conclusao_sha256": "c03c1e7e32bfa0e3850ecc4b024b77d81ccd51b32828d728580b52fd5c3f40f9",
+      "fo": 440.0,
+      "tempo_observado_s": 181.83486559987068
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613013/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613013.json",
+      "registro_sha256": "f3228a4379f604ffc987284a77bb81aaea4fe7c94a289e8f1039544d0bc6397c",
+      "conclusao_sha256": "c0588da87975f159ce6cda9eefdca48f722bbbd1006b69ce7aea6989673651d9",
+      "fo": 440.0,
+      "tempo_observado_s": 181.4712119998876
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613014/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613014.json",
+      "registro_sha256": "2a95f2a694023186464c92815b0189281f44261af50af0f0096b0907b1229413",
+      "conclusao_sha256": "8199f6662ddc8d3bc54894013a26903019af002e0d2a875f3ba4773d7779a3e2",
+      "fo": 440.0,
+      "tempo_observado_s": 181.77606809989084
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613015/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613015.json",
+      "registro_sha256": "14edbf86a368c196b39a7712a27538415d20b86b13c137e96220e3a23b32ee17",
+      "conclusao_sha256": "3761bb616c61e6ff71a60ca9d1db707df64abc7672a8ec21f011358e5845a23a",
+      "fo": 440.0,
+      "tempo_observado_s": 181.63148229988292
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613016/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613016.json",
+      "registro_sha256": "65d62fb1052f9d406f9517e2a7e60dbe48e4b692ed7ed0a42e8f77eef8b2edf4",
+      "conclusao_sha256": "17f0ab95a7a3f328a5017182d62e339accae5e63fe49d00abca2bc50a82eda99",
+      "fo": 440.0,
+      "tempo_observado_s": 181.7740932998713
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613017/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613017.json",
+      "registro_sha256": "121e4c80a4821da6aace3d4708585792749326c025cfe76908a92e2ae34d0f60",
+      "conclusao_sha256": "38b792385524c2e5e094357863472f3fc6962f042869cd0580a222cfefa90ead",
+      "fo": 435.0,
+      "tempo_observado_s": 181.55017999978736
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613018/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613018.json",
+      "registro_sha256": "8b4a58b39b09686c00283e9677eadc47b65245d5ff1ae7af0ce3cbaba0f9f163",
+      "conclusao_sha256": "7d4c17b813b08b3b3fb2868f7a358a603f75de42137858a4cd2eaa3008f9089e",
+      "fo": 440.0,
+      "tempo_observado_s": 181.33663019980304
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613019/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613019.json",
+      "registro_sha256": "5bed76acbabf66bb562ec376266ecf138c1dad8ef5ff230a9339d34a4c3a1776",
+      "conclusao_sha256": "b98f46a7001898e82801fe807a8096df959459454db81db7a5b91ba4dbc291b9",
+      "fo": 440.0,
+      "tempo_observado_s": 181.8243073998019
+    },
+    {
+      "id": "VIX_20252__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/VIX_20252__r02_elite004__s184613020/0001/resultados/VIX_20252/VIX_20252__r02_elite004__s184613020.json",
+      "registro_sha256": "a41e34e0cb656dcfb48d094776f8a2cee99d4ea972e89251ea1a2f466a88c94e",
+      "conclusao_sha256": "16f8818b287958af27814626a29a07b88476e16a9ade662cbb18f1d650fdd11a",
+      "fo": 440.0,
+      "tempo_observado_s": 181.84488199988846
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613001/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613001.json",
+      "registro_sha256": "f0caf082ce147b019fff1e42614aa9cb3a43de8f12f1fce279588a8a9dd99bf8",
+      "conclusao_sha256": "231ef0ff086ef6e874d5baf2696c7e3c508a8f981bf9de2939ca39573c94bc0a",
+      "fo": 325.0,
+      "tempo_observado_s": 184.52074359986
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613002/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613002.json",
+      "registro_sha256": "befa30f1a8f9d64bb352d8d800d47c4879587a5793e01ac3e69296d99d597213",
+      "conclusao_sha256": "2d164c68895d1ceef17ab8c9789f14e51972381d8647ad0e029e6b1fd1532395",
+      "fo": 330.0,
+      "tempo_observado_s": 183.29880329978187
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613003/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613003.json",
+      "registro_sha256": "a9727bab5615382a828f5f5156900d255bcf2a7963a399c7ff747358c19984af",
+      "conclusao_sha256": "3bdb83c96dfc86f082ba85d511991e5057cf626b53dd4798bd636243b144485d",
+      "fo": 325.0,
+      "tempo_observado_s": 181.60527019994333
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613004/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613004.json",
+      "registro_sha256": "d58220b2af82da37111179c038e984b10a4d8baaf7a1fb65b7b62973d275ddf1",
+      "conclusao_sha256": "f1991c7f818771d0cd16ec04be2667c7696045ad8913b2e695f1d49b74d41427",
+      "fo": 325.0,
+      "tempo_observado_s": 181.87616209988482
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613005/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613005.json",
+      "registro_sha256": "b379d30356602922c6f3baf6b5d2b12573e88107e4b056026adfa77dc3dbce06",
+      "conclusao_sha256": "8ad4f788702af46c2235da14def13d9a806fab3ca023916a761bc6468fb594ee",
+      "fo": 330.0,
+      "tempo_observado_s": 181.10944089991972
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613006/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613006.json",
+      "registro_sha256": "efaf08c406b2cefec371993f9ea443b0d3e62d22022d41d28cfcab004b49da7a",
+      "conclusao_sha256": "f95a3d03a25d9b4bb987db265c3a3683b0376bfe5ec5c349da1575639b4d1f71",
+      "fo": 330.0,
+      "tempo_observado_s": 181.76204249984585
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613007/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613007.json",
+      "registro_sha256": "a0501332a1ee444a2821451656cc3b23773685952b88bc522271108762e2f0d5",
+      "conclusao_sha256": "88ff8d420c56f27ec60c977bfd65c6a87d7d5f8430127865cc10c0cd5e19cb1d",
+      "fo": 325.0,
+      "tempo_observado_s": 182.7145075998269
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613008/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613008.json",
+      "registro_sha256": "d696f534645c6ac13d24a1b608e976d708e1432067cf651d0c7b3874fa7eb522",
+      "conclusao_sha256": "bcb85f36a00ff0ef32a75211dfe36cdcfe97b0d520a313f376fbe0d0a897937b",
+      "fo": 330.0,
+      "tempo_observado_s": 181.78815009980462
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613009/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613009.json",
+      "registro_sha256": "69ab97d073b7d941982630850ebe6505b0cd5500d45291adf55f937a3f795792",
+      "conclusao_sha256": "5f4cebb99572b7f4d5acbb6478e8845201da027006af4f7fedc79c30cbb2dffc",
+      "fo": 325.0,
+      "tempo_observado_s": 181.1989296999527
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613010/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613010.json",
+      "registro_sha256": "ba74d1a7cda728ed6c5131a8e2d69e884bab25b1c40433e39dd6cbd4a446a4a6",
+      "conclusao_sha256": "0fc1ab14b2e393e7bed4d652230aa6ad16e5a75a31d299647f37085453a18e7a",
+      "fo": 330.0,
+      "tempo_observado_s": 181.37910549994558
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613011/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613011.json",
+      "registro_sha256": "f74a43610beac8792d5906150b192c76ac65aee5fdf7cc93dac38bb5fcf18c27",
+      "conclusao_sha256": "f5fcf8213f1c6ea651506a6d1c6a5d536d55b478068c2a4e4e54531e15b5b1f4",
+      "fo": 330.0,
+      "tempo_observado_s": 181.37320089992136
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613012/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613012.json",
+      "registro_sha256": "e14663a26e0da8af4fde4452ae2aaf03e29c46898ca695d42e14010a15a0848d",
+      "conclusao_sha256": "a54ea96e4adff933b03b076e5a61558eec7c667bb22cb052863a8742e742d922",
+      "fo": 330.0,
+      "tempo_observado_s": 181.2621908999281
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613013/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613013.json",
+      "registro_sha256": "c3398f7e6ba825d3f1b47ceba747f6ac882162ad8a4507741b47d771c1ff0926",
+      "conclusao_sha256": "d7cd91f8489fc024f66f3e9ed01a226df0edc8f15ffdde0fe2edf78789abb0e8",
+      "fo": 330.0,
+      "tempo_observado_s": 181.56156709988136
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613014/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613014.json",
+      "registro_sha256": "4951be9605cadad7f5d1de19d915cec3500f3b7fa9dab7bf9b9fff19d2efde0d",
+      "conclusao_sha256": "3c870609d06cbb36a15f7add7804310e27612df14c887c09b4284c0aad47030c",
+      "fo": 330.0,
+      "tempo_observado_s": 181.57779809983913
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613015/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613015.json",
+      "registro_sha256": "f519aa381a70abfda5c2051b3c4b28afa3db42bc78baa0730edf23107ad06e2d",
+      "conclusao_sha256": "1d0e6cc4b03be633de4f3161338eea12feea7148c3e79cbaedafde054fb38917",
+      "fo": 330.0,
+      "tempo_observado_s": 181.33713969995733
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613016/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613016.json",
+      "registro_sha256": "b443b3fc5717a44f00696ab45e2769721c06b50baff01907dcd7544eb7d7ab36",
+      "conclusao_sha256": "f4acdc6d9eee90a0a2f5441be44af4b99804a7efdc0db7732d6fd8f3ad6d1ce6",
+      "fo": 330.0,
+      "tempo_observado_s": 181.44184439990204
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613017/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613017.json",
+      "registro_sha256": "223c12b86684912754daf4b19371e862dbe2693d882dee11c580af9aa17708f9",
+      "conclusao_sha256": "2ddf7a5bdb69a72beafd53e0800f8e202927879230fd77f61ea9f3ab50a11d03",
+      "fo": 330.0,
+      "tempo_observado_s": 181.61082179984078
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613018/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613018.json",
+      "registro_sha256": "184b0397b11aaa315333c84428c2ac88d99cf4255432388e0e3bbf597dd4e3f7",
+      "conclusao_sha256": "ca8116868085617abfff6bd8b4f485f47c82b4bb91f70f3b8b1170dbd74f202d",
+      "fo": 325.0,
+      "tempo_observado_s": 181.59131389984395
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613019/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613019.json",
+      "registro_sha256": "35a0386c307e2195ea46276b515f7ee56f652a23de939a67b3ed5e2710f88958",
+      "conclusao_sha256": "b8e9198e8e401b7305d2638c6cf76cd84a679c48b80cec31d8aebd4c4b5e0563",
+      "fo": 325.0,
+      "tempo_observado_s": 181.67572979978286
+    },
+    {
+      "id": "VIX_20261__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/VIX_20261__r02_elite004__s184613020/0001/resultados/VIX_20261/VIX_20261__r02_elite004__s184613020.json",
+      "registro_sha256": "3f86d383314d67811bbc148d8fb34d290445b11790f4c2c74003cc65c5e5d36d",
+      "conclusao_sha256": "534747bf9b6953f1ce6c1d345cc955bf4cf0345dc2f165e91b7fb927744249e4",
+      "fo": 325.0,
+      "tempo_observado_s": 181.3658614999149
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613001",
+      "seed_alns": 184613001,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613001/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613001.json",
+      "registro_sha256": "8cee8222037fd78cc36ccc65eceb992f9cd4a0728ef3e7fa39a655632dd7cedf",
+      "conclusao_sha256": "7eea178b02da09ab10b3299705c9cb1cc4c1b413832af8d3c97c848d98dde01d",
+      "fo": 445.0,
+      "tempo_observado_s": 182.82023909990676
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613002",
+      "seed_alns": 184613002,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613002/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613002.json",
+      "registro_sha256": "da906233dbf05e2def47b5bc65ea39aa4d5cc259915a76bf1259482835f2e1cc",
+      "conclusao_sha256": "48680077319a1d69d45dc0406fdaf5d1b08ee967f5c2344363a8e43b59014abf",
+      "fo": 445.0,
+      "tempo_observado_s": 181.17696149996482
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613003",
+      "seed_alns": 184613003,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613003/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613003.json",
+      "registro_sha256": "20eb954d74babe1ebd90f9d5bafdc01e7e9f203681b8625d89a28a17727f06ca",
+      "conclusao_sha256": "9240d55bd9fcebcde65d358f595003b44812d0adb08ae5bbf886349a28a99513",
+      "fo": 440.0,
+      "tempo_observado_s": 181.42320199985988
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613004",
+      "seed_alns": 184613004,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613004/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613004.json",
+      "registro_sha256": "9efda29daa151adc4478c6c480e504ab66b7f9bb062d45a14997b9540c0f4647",
+      "conclusao_sha256": "90cb3ef755e4a530ea4ec843c7825643ccfb2abcaf956118285dd149a807f4c4",
+      "fo": 435.0,
+      "tempo_observado_s": 181.65810749994125
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613005",
+      "seed_alns": 184613005,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613005/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613005.json",
+      "registro_sha256": "3e21f8c5c868f25e9dba215af20a794a22cccfbeec084a730bc656cb4adefd81",
+      "conclusao_sha256": "a86c075d98106e36ea899c0b57c111377a112d4f5a5d7db0275e82c93816608d",
+      "fo": 445.0,
+      "tempo_observado_s": 181.61644469981547
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613006",
+      "seed_alns": 184613006,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613006/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613006.json",
+      "registro_sha256": "fc48f1a0c64196a69bb8f3f22273b0035d215281bff19daaff2ba64a29a3cd46",
+      "conclusao_sha256": "723d1fbe5ca554989199d6bb089f1422917462cc9f94d1776d0398bad6b633e1",
+      "fo": 445.0,
+      "tempo_observado_s": 25715.093960699858
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613007",
+      "seed_alns": 184613007,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613007/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613007.json",
+      "registro_sha256": "78a3914da90c961f9907bac11cc293024c0895ef65a25fd2a716705c1d54758b",
+      "conclusao_sha256": "303da492ffa6c2a2aa544e5ba8c10e8375af4973894aec6d3c69feb60a9e482f",
+      "fo": 440.0,
+      "tempo_observado_s": 181.6607447998831
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613008",
+      "seed_alns": 184613008,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613008/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613008.json",
+      "registro_sha256": "00c78fba708927a28159f68a017ee3f2319a9b0b1d34b7a42cd9dc996a7942f4",
+      "conclusao_sha256": "bf41ff2f036529bd4ae746be9851f19fb076239a0e099eb00656581ca8239519",
+      "fo": 445.0,
+      "tempo_observado_s": 181.75379170000087
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613009",
+      "seed_alns": 184613009,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613009/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613009.json",
+      "registro_sha256": "4679a64bb82150b4d34e4c1be8bdd0360f2b498d07052ef5fcd6c99be471b421",
+      "conclusao_sha256": "9f77e3acba50bb84b69a11d7cb2f33f0b10859cc6a25f42f3af9b41346fb8999",
+      "fo": 445.0,
+      "tempo_observado_s": 181.49199399992358
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613010",
+      "seed_alns": 184613010,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613010/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613010.json",
+      "registro_sha256": "094f4f776a52894f63e66ee4110f7b540cea506cc6711dd44aaecf11bb944fd7",
+      "conclusao_sha256": "95467b01b621267e0bc0baa559645ec42b1704133f5e6171b479ec6ae90ed976",
+      "fo": 445.0,
+      "tempo_observado_s": 181.44474029983394
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613011",
+      "seed_alns": 184613011,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613011/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613011.json",
+      "registro_sha256": "390feeb627a13f1c6b1a40830924feb09ae5d256c552c178f2be5509cb5dfd4c",
+      "conclusao_sha256": "df44db9afcacb22c816f01e5eb969a454abd112efc47c3a6b1ac45a4babef86f",
+      "fo": 445.0,
+      "tempo_observado_s": 181.93959439988248
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613012",
+      "seed_alns": 184613012,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613012/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613012.json",
+      "registro_sha256": "99fad95ed41acb2fd198249ec7c56cd21c06377eff028109f126a5f7a769e6d0",
+      "conclusao_sha256": "d3e48dab21160e927ace99f721b2360ae5fc344bb68371673b9006b1b0cd383f",
+      "fo": 445.0,
+      "tempo_observado_s": 181.7473016999429
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613013",
+      "seed_alns": 184613013,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613013/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613013.json",
+      "registro_sha256": "6abafebaa049f59e87d85b68f068bd999f54d4a9fc9fb90be2dce7785e654aa6",
+      "conclusao_sha256": "f8d700e994e960185fcee10d89d313923e9f934bca1427825193006b88153233",
+      "fo": 540.0,
+      "tempo_observado_s": 181.54197869997006
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613014",
+      "seed_alns": 184613014,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613014/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613014.json",
+      "registro_sha256": "c64df5df26495a696ac7e0389a46a9e0709dcce9a5dd1b41c5550711f686084e",
+      "conclusao_sha256": "4f8a75423d75d6c7fd9f0136b7cfcb7ccc98c391e5c6feb5c572a700ef57cedd",
+      "fo": 445.0,
+      "tempo_observado_s": 181.6639224998653
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613015",
+      "seed_alns": 184613015,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613015/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613015.json",
+      "registro_sha256": "0d8c22753aafa37fbe30b6866bbf6c3a3f88e59a31f7eaf03a2a3dc1f1427c99",
+      "conclusao_sha256": "a361e066866e96ab5e7a8da7790e211456ed37ca6cc60a03887b1af2f926c0a9",
+      "fo": 435.0,
+      "tempo_observado_s": 181.54173839988653
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613016",
+      "seed_alns": 184613016,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613016/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613016.json",
+      "registro_sha256": "057ee077920b4ad92d8754cc452eb97dd6e7e00fe8cd03079a17260a6ad21353",
+      "conclusao_sha256": "406cbb48156f01e8199195e7c0522a32d0c24d3eed4c58dadd6954726a7947b2",
+      "fo": 445.0,
+      "tempo_observado_s": 181.6393615999259
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613017",
+      "seed_alns": 184613017,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613017/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613017.json",
+      "registro_sha256": "19dbb6370db45922cea0d6d67e9723d0914be380ad6425bd4199f4ea9464c44b",
+      "conclusao_sha256": "1075b3b26444f7c838c3e36e36ea932a4313968f654969c5ea5c0f222f329e29",
+      "fo": 435.0,
+      "tempo_observado_s": 181.0818611998111
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613018",
+      "seed_alns": 184613018,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613018/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613018.json",
+      "registro_sha256": "0058d60ffd316038ee88a98efe1764aab7ae8b166092bf864f02254b7ec5d1cc",
+      "conclusao_sha256": "a5d85c0cbd61152510950470bb76903effbd77cc03069e86c85ac417aa4c7337",
+      "fo": 445.0,
+      "tempo_observado_s": 181.41723919985816
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613019",
+      "seed_alns": 184613019,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613019/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613019.json",
+      "registro_sha256": "017aa73fae32e543fe2e7fcfe4f9346b2577344c797b25c41d62f313d7cbde95",
+      "conclusao_sha256": "9508c311bfddaf4fc546cdf20a49afcb3e4b5934b592fdbd8e646cac524ceb01",
+      "fo": 445.0,
+      "tempo_observado_s": 181.89161989989225
+    },
+    {
+      "id": "VIX_20262__r02_elite004__s184613020",
+      "seed_alns": 184613020,
+      "registro": "tentativas/VIX_20262__r02_elite004__s184613020/0001/resultados/VIX_20262/VIX_20262__r02_elite004__s184613020.json",
+      "registro_sha256": "6654be027da510a583dab7bc55639b0064441165c468bb257ecc12b04d85d2d6",
+      "conclusao_sha256": "ba0797778f224c95974cb41aabeb5a553af1c45b408894bdc6b823389ec95be2",
+      "fo": 445.0,
+      "tempo_observado_s": 181.79992599983234
+    }
+  ]
+}

@@ -13,6 +13,14 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 01/12/2026 — Resultados das 20 sementes do ALNS na Brisingr
+
+O artigo apresenta as FOs da configuração `r02_elite004` nas 12 instâncias.
+Na semente 184613006 de VIX_20262, o tempo contabilizado incluiu a hibernação.
+Por decisão do autor, o artigo apresenta também a média das outras 19 sementes
+como estimativa provisória de tempo. O recorte identifica os dois valores e
+preserva a FO observada para a análise das 20 sementes.
+
 ## 30/11/2026 — Coleta provisória do ALNS na Brisingr
 
 O autor manteve 20 sementes por instância para aplicar `r02_elite004` nas doze
