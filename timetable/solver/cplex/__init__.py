@@ -1,1 +1,1 @@
-"""MILP UFES: importar o pacote não carrega nenhum runtime de solver."""
+"""Reúno os solvers do MILP UFES e carrego sua biblioteca quando escolho o método."""

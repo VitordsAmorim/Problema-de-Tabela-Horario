@@ -1,4 +1,4 @@
-"""Execução UFES/MILP (CPLEX, HiGHS ou GLPK) na coleção compacta."""
+"""Preparo a instância UFES e guardo a grade e o certificado do solver escolhido."""
 
 import json
 import os
@@ -33,6 +33,7 @@ TIPOS_MILP = frozenset({'execucao_milp', 'execucao_cplex'})
 
 
 def carregar_grade(path, instancia, ctx, seed=None):
+    """Leio a grade de referência e identifico o arquivo que fornece as fixações."""
     if path is None:
         return None, None
     sol, registro = carregar_inicial(path, instancia, ctx, seed_esperada=seed,
@@ -46,6 +47,7 @@ def carregar_grade(path, instancia, ctx, seed=None):
 
 
 def carregar_inicio(path, instancia, ctx):
+    """Recupero a grade oferecida como ponto de partida quando a execução pede início MIP."""
     if path is None:
         return None, None
     from .catalogo import caminho_output
@@ -69,6 +71,8 @@ def carregar_inicio(path, instancia, ctx):
     if not assinatura_modelo_compativel(modelo):
         raise ValueError('Modelo incompatível no início MIP')
     sol = restaurar_solucao(r['depois']['solucao'], ctx)
+    # Avalio a grade de origem com a instância e os pesos desta execução. Duas
+    # grades podem ter a mesma FO total e distribuir os custos de maneiras diferentes.
     av = asdict(ctx.avaliador.avaliar(sol))
     if not av['hard_ok'] or any(av[k] != r['depois']['avaliacao'][k]
                               for k in ('objetivo', 'soft_custos', 'soft_penalidades')):
@@ -82,6 +86,7 @@ def carregar_inicio(path, instancia, ctx):
 
 
 def conferir_inicio(ref):
+    """Confiro se consigo identificar o mesmo registro que forneceu o início MIP."""
     if ref is None or ref.get('tipo') != 'registro':
         return conferir_referencia(ref)
     from .registros import ler_registro
@@ -99,10 +104,13 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
               montar_apenas: bool = False, diagnostico: Path | None = None,
               protocolo: dict | None = None, perfil: str = 'compacto',
               solver: str = 'cplex', relogio: RelogioResolucao | None = None) -> RegistroMILP:
+    """Executo um solver e reúno a evidência necessária para conferir seu resultado."""
     from .armazenamento import nome_seguro
     nome_seguro(run_id)
     if solver not in SOLVERS:
         raise ValueError(f'Solver MILP desconhecido: {solver}')
+    # Escolho a biblioteca que vai resolver o problema. As três partem da mesma
+    # função construir(), onde defini as restrições e as seis parcelas da FO.
     if solver == 'highs':
         from timetable.solver.cplex.ufes.highs import buscar as buscar_solver
     elif solver == 'glpk':
@@ -114,6 +122,8 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
     instancia = instancia.resolve()
     sha = sha256_bytes(instancia.read_bytes())
     ctx = montar_contexto(instancia)
+    # Preparo separadamente a grade usada para respeitar as fixações e a que o
+    # solver pode receber como sugestão inicial. Cada uma tem uma origem registrada.
     sol_ref, ref = carregar_grade(referencia, instancia, ctx, seed_referencia)
     warm, warm_ref = carregar_inicio(inicio_mip, instancia, ctx)
     preparo = time.perf_counter() - inicio
@@ -128,6 +138,8 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
     conferir_inicio(warm_ref)
     sol = res.pop('solucao')
     res.pop('avaliacao')
+    # Para o registro da campanha, recalculo os custos a partir da grade entregue.
+    # Os limites e os tempos continuam vindo da execução do solver.
     final = estado_solucao(sol, ctx) if sol is not None else None
     tempos = res.pop('tempos_s')
     tempos.update(preparacao=preparo, total_sem_persistencia=time.perf_counter() - inicio)
@@ -162,17 +174,19 @@ def executar(instancia: Path, *, parametros: ParametrosCPLEX, codigo: dict,
 
 
 def conferir_entradas(r: dict):
+    """Confiro a origem das fixações e do eventual ponto de partida antes de reler a grade."""
     conferir_referencia(r['entrada']['referencia_fixas'])
     conferir_inicio(r['entrada'].get('inicio_mip'))
 
 
 def detalhar(r: dict):
+    """Reconstruo os detalhes das penalidades a partir das alocações guardadas."""
     conferir_entradas(r)
     reavaliar_grade(r)
 
 
 def normalizar_legado(r: dict) -> dict:
-    """Envelope 'execucao_cplex' (antes da escolha de solver) no formato MILP corrente."""
+    """Leio os registros antigos de CPLEX usando os nomes atuais dos campos MILP."""
     if r.get('tipo') != 'execucao_cplex':
         return r
     r = dict(r)
@@ -183,6 +197,7 @@ def normalizar_legado(r: dict) -> dict:
 
 
 def grupo(r):
+    """Identifico execuções com o mesmo protocolo para poder reunir suas repetições."""
     identidade = deepcopy({k: r[k] for k in (
         'tipo', 'solver', 'instancia_sha256', 'entrada', 'parametros_solver', 'configuracao',
         'protocolo')})
@@ -193,11 +208,13 @@ def grupo(r):
 
 
 def metricas_milp(r: dict) -> dict:
-    """Indicadores de comparação entre solvers, todos derivados do registro validado."""
+    """Extraio a FO da grade validada e o certificado que o solver conseguiu fornecer."""
     m = r['milp']
     av = r['depois']['avaliacao'] if r['depois'] else {}
     fo = av.get('objetivo')
     eventos = m.get('eventos_melhoria') or []
+    # Procuro a primeira vez que a busca anunciou o valor que a grade final atingiu.
+    # A busca pode continuar depois disso até reunir a prova de ótimo.
     melhor = next((e['tempo_s'] for e in eventos
                    if fo is not None and abs(e['fo_solver'] - fo) <= 1e-6), None)
     return {'solver': r['solver'], 'status': r['status'],
@@ -223,6 +240,7 @@ def metricas_milp(r: dict) -> dict:
 
 
 def linha_csv(r):
+    """Levo para a tabela a FO, o certificado e o custo já ponderado de cada parcela."""
     av = r['depois']['avaliacao'] if r['depois'] else {}
     return {'instancia': Path(r['instancia']).stem, 'run_id': r['run_id'], 'algoritmo': 'milp',
             'grupo_comparavel': grupo(r), 'seed_solver': r['seed_solver'],

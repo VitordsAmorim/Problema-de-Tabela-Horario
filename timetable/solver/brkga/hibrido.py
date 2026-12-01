@@ -77,6 +77,8 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
             conferir_cromossomo(cromossomo, n)
             iniciadas += 1
             antes = time.perf_counter()
+            # Recebo os genes do C++ e monto a grade com o decodificador Python do problema.
+            # É aqui que obtenho as parcelas da FO, como no motor inteiramente em Python.
             res = decodificador.decodificar(cromossomo, interromper=esgotado)
             if medir_desempenho:
                 medir("decodificacao", antes)
@@ -110,6 +112,8 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
                 if inicial is None or res.chave < inicial.chave:
                     inicial = deepcopy(res)
             por_geracao[geracao] = posicao + 1
+            # Devolvo os campos separados. No C++ (native/fitness.h), comparo primeiro
+            # a factibilidade, depois as violações, as aulas faltantes e, só então, a FO.
             saida[0] = AvaliacaoC(not res.factivel, res.violacoes, res.faltantes,
                                   res.objetivo, identidade)
             return 0

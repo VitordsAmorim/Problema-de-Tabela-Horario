@@ -84,6 +84,8 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
                 break
             if params.verificar_cada and it % params.verificar_cada == 0:
                 candidata.conferir()
+            # Para aceitar um movimento, somo à FO dos quatro critérios do ITC um custo
+            # por aula pendente. Ao registrar a FO, guardo só os custos oficiais da grade.
             score = candidata.objetivo + params.penalidade_nao_alocada * candidata.faltantes
             score_atual = atual.objetivo + params.penalidade_nao_alocada * atual.faltantes
             chave = chave_incumbente(not candidata.faltantes, candidata.faltantes,
@@ -94,7 +96,8 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
                 score_candidata=score, score_atual=score_atual, temperatura=t,
                 temperatura_minima=piso, rng=rng)
             if melhora:
-                # A avaliação completa, e não os índices, autoriza publicar a incumbente.
+                # Antes de guardar a melhoria, reavalio as quatro parcelas e confirmo
+                # que todas as aulas foram alocadas respeitando as regras obrigatórias.
                 validada = candidata.conferir()
                 if not validada.hard_ok:
                     raise ValueError('Tentativa de publicar incumbente inviável')

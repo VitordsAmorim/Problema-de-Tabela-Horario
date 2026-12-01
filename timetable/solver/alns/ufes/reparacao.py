@@ -188,10 +188,13 @@ def _custo_insercao_alns(
     """Delta de inserção; o modo incremental não modifica a solução."""
     incremental = getattr(avaliador, "insercao_incremental", None)
     if incremental is not None:
+        # Calculo a FO que a grade teria após esta inserção, atualizando apenas as
+        # contagens afetadas. Subtraio a FO de partida para saber quanto muda a soma.
         return (
             incremental.objetivo_insercao(sol, aula, op.periodo, op.recurso, professor)
             - objetivo_base
         )
+    # Sem o cálculo incremental, experimento a alocação e desfaço-a após medir a FO.
     alocar(sol, problema, aula, op.periodo, op.recurso, professor)
     try:
         novo = avaliador.avaliar_soft(sol)[0]

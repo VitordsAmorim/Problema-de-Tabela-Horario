@@ -154,14 +154,19 @@ def _avaliar_e_aceitar(
         if controle.penalidade is not None
         else execucao.parametros.penalidade.penalidade_nao_alocada
     )
-    # A corrente e a candidata são comparadas sob o mesmo lambda, antes de adaptá-lo.
+    # Comparo as duas grades com o mesmo custo por aula faltante nesta iteração.
     estado.pontuacao = pontuacao_aceitacao(estado.avaliacao, sol, busca.total_aulas, penalidade)
+    # Reavalio a grade que o reparo montou. Em Avaliador.avaliar_soft conto, para a
+    # disciplina, salas extras e aulas fora do horário mais frequente. Para o professor,
+    # conto períodos vagos entre aulas e eventos de sobrecarga. Para os currículos,
+    # conto aulas isoladas e, para disciplinas apenas optativas, cada vínculo fora do turno.
+    # Multiplico cada contagem pelo peso do perfil UFES e uso a soma como FO da grade.
     avaliacao = execucao.contexto.avaliador.avaliar(candidata.solucao)
     if _interromper_se_expirou(execucao, candidata, iteracao, "avaliacao"):
         return None
     pontuacao = pontuacao_aceitacao(avaliacao, candidata.solucao, busca.total_aulas, penalidade)
 
-    # A seleção recebe a pontuação completa da candidata, incluindo aulas ausentes.
+    # Informo aos operadores a pontuação da busca, que inclui o custo por aula faltante.
     portfolio.seletor_destroy.registrar(candidata.destroy.nome_operador, pontuacao)
     portfolio.seletor_repair.registrar(candidata.repair.nome_operador, pontuacao)
     if iteracao % execucao.parametros.selecao.selecao_reativa_b == 0:
@@ -170,6 +175,8 @@ def _avaliar_e_aceitar(
     registrar_metricas(candidata, avaliacao, objetivo_antes, execucao.operator_metrics)
 
     melhorou_corrente = pontuacao < estado.pontuacao - 1e-9
+    # Durante a busca posso deixar aulas pendentes. Rejeito, por exemplo, uma candidata
+    # que usa a mesma sala duas vezes no mesmo período, mesmo que a FO tenha diminuído.
     consistente = not any(
         not v.startswith("RF1: Aula não alocada:") for v in avaliacao.violacoes_hard
     )
@@ -211,7 +218,7 @@ def _avaliar_e_aceitar(
             candidata.destroy.ganho_fo += ganho_fo
             candidata.repair.ganho_fo += ganho_fo
         if melhorou_global:
-            # Não publicar a avaliação/chave até concluir a cópia: Ctrl+C pode interrompê-la.
+            # Só registro a melhoria depois de copiar a grade inteira e conferir o prazo.
             incumbente = capturar_incumbente(candidata.solucao, avaliacao, chave, copy.deepcopy)
             tempo_publicacao = None
             if controle.orcamento.limite_iteracoes is None:

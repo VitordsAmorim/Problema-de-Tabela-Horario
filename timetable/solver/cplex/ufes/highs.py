@@ -1,9 +1,9 @@
-"""Resolução HiGHS do mesmo MILP DOcplex, convertido em memória e validado por ``extrair``.
+"""Resolvo a tabela-horário UFES com o HiGHS.
 
-A formulação é a de ``modelo.construir``; só o solver muda. Variáveis, restrições lineares e
-objetivo são lidos do modelo DOcplex pelo índice interno, sem arquivo LP/MPS intermediário.
-A solução volta como ``SolveSolution`` e passa pelo mesmo ``ModeloUFES.extrair`` do CPLEX,
-que confere integralidade, grade, cada penalidade e a FO contra o avaliador canônico.
+Em ``modelo.construir`` defino as opções admissíveis de cada aula, as restrições da grade
+e a soma ponderada das seis penalidades. Aqui traduzo essa formulação para a biblioteca
+``highspy``. Ao receber os valores das variáveis, reconstruo a grade com ``ModeloUFES.extrair``
+e confiro a factibilidade, cada penalidade e a FO com o avaliador UFES.
 """
 
 import platform
@@ -18,12 +18,13 @@ from typing import Any
 from .busca import ParametrosCPLEX, capacidades, finito, pico_memoria_mb
 from .modelo import construir, dados_lineares, dependencia, diagnostico_formulacao
 
-# Arredondamento das colunas inteiras: acima disso a solução é recusada, não corrigida.
+# Aceito pequenos desvios numéricos ao ler variáveis declaradas inteiras.
 TOLERANCIA_INTEIRO = 1e-5
 PARAMETROS_SEM_EQUIVALENTE = ('memoria_arvore_mb',)
 
 
 def dependencia_highs():
+    """Carrego a interface Python do HiGHS quando preciso deste solver."""
     try:
         import highspy
     except ImportError as exc:
@@ -34,6 +35,7 @@ def dependencia_highs():
 
 
 def ambiente() -> dict:
+    """Registro a máquina e as versões usadas para que eu possa identificar esta execução."""
     dependencia()
     highspy = dependencia_highs()
     return {'python': platform.python_version(), 'docplex': version('docplex'),
@@ -42,7 +44,7 @@ def ambiente() -> dict:
 
 
 def classificar(nome: str, factivel: bool, prova_exata: bool) -> tuple[str, str]:
-    """Mesmos estados do CPLEX; ótimo só com gap final nulo, senão por tolerância."""
+    """Traduzo o estado final e uso o gap para distinguir prova de parada por tolerância."""
     if nome == 'kOptimal' and factivel:
         return (('otimo_comprovado', 'otimalidade') if prova_exata
                 else ('otimo_por_tolerancia', 'tolerancia_gap'))
@@ -54,24 +56,27 @@ def classificar(nome: str, factivel: bool, prova_exata: bool) -> tuple[str, str]
 
 
 def gap_nulo(fo: float, limite: float | None) -> bool:
+    """Verifico se a distância da FO ao limite inferior cabe na tolerância numérica."""
     return limite is not None and fo - limite <= max(1e-6, 1e-9 * abs(fo))
 
 
 @dataclass
 class ModeloHiGHS:
+    """Guardo o modelo HiGHS e a correspondência entre suas colunas e as variáveis UFES."""
+
     highs: Any
     variaveis: list
     inteiras: list[bool]
     custos: list[float]
     offset: float
     nao_nulos: int
-    # Restrição sem variáveis e com lado direito impossível (ex.: aula de domínio vazio).
+    # Conto exigências impossíveis, como alocar uma aula que ficou sem opção de horário.
     linhas_vazias_inviaveis: int = 0
     linear: dict | None = None
 
 
 def converter(modelo, highspy) -> ModeloHiGHS:
-    """Cópia exata do modelo DOcplex; recusa qualquer construção que não seja MILP linear."""
+    """Copio as variáveis, a FO e as restrições do modelo linear comum para o HiGHS."""
     import numpy as np
 
     linear = dados_lineares(modelo)
@@ -80,12 +85,16 @@ def converter(modelo, highspy) -> ModeloHiGHS:
     teto = modelo.infinity
 
     def limite(valor: float) -> float:
+        """Expresso no HiGHS os limites que o DOcplex representa como infinitos."""
         return inf if valor >= teto else -inf if valor <= -teto else float(valor)
 
     n = len(variaveis)
     custos, offset, lineares = linear['custos'], linear['offset'], linear['linhas']
     inicios, indices, valores, baixo, alto = [], [], [], [], []
     vazias_inviaveis = 0
+    # Para cada restrição guardo só os coeficientes diferentes de zero. Por exemplo,
+    # na escolha de sala de uma aula só aparecem as opções admitidas para aquela aula.
+    # Uso dois limites iguais para uma igualdade e deixo um lado livre para ≤ ou ≥.
     for ct in lineares:
         rhs, sentido = ct['rhs'], ct['sentido']
         inicios.append(len(indices))
@@ -101,6 +110,8 @@ def converter(modelo, highspy) -> ModeloHiGHS:
     h.addVars(n, np.array([limite(v.lb) for v in variaveis], dtype=np.float64),
               np.array([limite(v.ub) for v in variaveis], dtype=np.float64))
     todas = np.arange(n, dtype=np.int32)
+    # Copio o custo de cada coluna e o termo constante da FO. Os pesos das seis softs
+    # já entraram na montagem; aplicar os pesos aqui de novo mudaria o problema.
     h.changeColsCost(n, todas, np.array(custos, dtype=np.float64))
     h.changeObjectiveOffset(offset)
     if lineares:
@@ -108,6 +119,8 @@ def converter(modelo, highspy) -> ModeloHiGHS:
                   np.array(alto, dtype=np.float64), len(indices),
                   np.array(inicios, dtype=np.int32), np.array(indices, dtype=np.int32),
                   np.array(valores, dtype=np.float64))
+    # Mantenho inteiras as escolhas discretas e as contagens auxiliares declaradas inteiras.
+    # Uma escolha binária tem também os limites 0 e 1 que copiei acima.
     inteiras = [t in {'B', 'I'} for t in tipos]
     cols = np.array([j for j, i in enumerate(inteiras) if i], dtype=np.int32)
     if len(cols):
@@ -120,7 +133,7 @@ def converter(modelo, highspy) -> ModeloHiGHS:
 
 
 def _inicio_mip(modelo, conv: ModeloHiGHS) -> int:
-    """Repassa o MIP start DOcplex (só alocações); o HiGHS completa as auxiliares."""
+    """Entrego ao HiGHS a grade inicial, se fornecida, e deixo que complete as auxiliares."""
     import numpy as np
 
     coluna = {v.index: j for j, v in enumerate(conv.variaveis)}
@@ -135,7 +148,7 @@ def _inicio_mip(modelo, conv: ModeloHiGHS) -> int:
 
 
 def solucao_docplex(modelo, conv: ModeloHiGHS, brutos):
-    """Valores HiGHS como ``SolveSolution``; colunas inteiras arredondadas sob tolerância."""
+    """Reconstruo a solução no formato que o verificador da formulação sabe ler."""
     valores = [float(x) for x in brutos]
     for j, inteira in enumerate(conv.inteiras):
         if inteira:
@@ -143,13 +156,15 @@ def solucao_docplex(modelo, conv: ModeloHiGHS, brutos):
             if abs(valores[j] - arredondado) > TOLERANCIA_INTEIRO:
                 raise ValueError('HiGHS devolveu coluna inteira fora da tolerância')
             valores[j] = float(arredondado)
+    # Refaço a FO linear com os valores aceitos e o termo constante. Em buscar(), ainda
+    # confiro essa soma a partir das aulas da grade, usando o avaliador independente.
     fo = conv.offset + sum(c * x for c, x in zip(conv.custos, valores, strict=True))
     return modelo.new_solution(var_value_dict=dict(zip(conv.variaveis, valores, strict=True)),
                                objective_value=fo)
 
 
 def resolver(modelo, **opcoes) -> tuple[Any, str]:
-    """Resolve um modelo DOcplex qualquer; devolve (``SolveSolution`` ou None, estado)."""
+    """Resolvo um modelo linear já montado e devolvo o estado e a solução disponível."""
     highspy = dependencia_highs()
     conv = converter(modelo, highspy)
     if conv.linhas_vazias_inviaveis:
@@ -159,6 +174,7 @@ def resolver(modelo, **opcoes) -> tuple[Any, str]:
                          **opcoes}.items():
         conv.highs.setOptionValue(chave, valor)
     conv.highs.run()
+    # Consulto separadamente se o HiGHS conseguiu produzir uma solução para o modelo.
     estado = conv.highs.getModelStatus().name
     if (int(conv.highs.getInfo().primal_solution_status)
             != int(highspy.kSolutionStatusFeasible)):
@@ -170,11 +186,14 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
            parametros: ParametrosCPLEX | None = None, montar_apenas: bool = False,
            diagnostico: Path | None = None,
            medir_resolucao: Callable[[], AbstractContextManager] = nullcontext) -> dict:
+    """Preparo o MILP UFES, acompanho a busca do HiGHS e valido a melhor grade obtida."""
     params = parametros or ParametrosCPLEX()
     params.validar()
     env = ambiente()
     highspy = dependencia_highs()
     inicio = time.perf_counter()
+    # Uso a referência para respeitar as aulas fixas. Se recebi uma sugestão de grade
+    # para iniciar a busca, entrego essa sugestão à parte, como início MIP.
     formulacao = construir(contexto, referencia=referencia)
     m = formulacao.modelo
     try:
@@ -184,6 +203,8 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
         conv = converter(m, highspy)
         conversao = time.perf_counter() - t_conversao
         h = conv.highs
+        # Registro as dimensões e a assinatura da matriz para comparar esta formulação
+        # com a que chegou aos outros solvers na mesma instância.
         tamanho = {'variaveis': m.number_of_variables, 'restricoes': m.number_of_constraints,
                    'variaveis_alocacao': len(formulacao.variaveis)}
         dados: dict[str, Any] = {
@@ -199,6 +220,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
         if inicio_mip is not None:
             dados['inicios_mip_repassados'] = _inicio_mip(m, conv)
         if diagnostico:
+            # Salvo os dois formatos para inspeção. A conversão usada na busca já está em memória.
             diagnostico.mkdir(parents=True, exist_ok=False)
             m.export_as_lp(str(diagnostico / 'modelo.lp'))
             h.writeModel(str(diagnostico / 'modelo_highs.mps'))
@@ -207,8 +229,8 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
         if montar_apenas:
             dados.update(status='modelo_montado', motivo_parada='montagem')
         elif conv.linhas_vazias_inviaveis:
-            # O HiGHS trata modelo sem colunas como vazio e não confere as linhas; a
-            # inviabilidade aqui é estrutural (0 = 1), comprovada sem resolver.
+            # Mesmo que o HiGHS trate o modelo sem colunas como vazio, consigo provar a
+            # inviabilidade ao encontrar uma linha impossível, como 0 = 1.
             dados.update(status='inviavel_comprovado', motivo_parada='inviabilidade',
                          status_solver='restrição sem variáveis inviável na conversão',
                          tempo_solver_s=0.0)
@@ -224,11 +246,12 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                     raise ValueError(f'Opção HiGHS recusada: {chave}={valor}')
 
             def melhoria(evento):
+                """Anoto o instante e a FO de cada melhoria anunciada durante a busca."""
                 saida = evento.data_out
                 fo_evento = float(saida.objective_function_value)
                 limite_evento = finito(saida.mip_dual_bound)
-                # Antes da primeira relaxação o callback repete a própria incumbente como
-                # limite; um limite igual à FO só vale como prova no estado final.
+                # Antes da primeira relaxação posso receber a FO da própria grade como
+                # limite. Reservo a verificação de otimalidade para o estado final.
                 if limite_evento is not None and limite_evento >= fo_evento - 1e-9:
                     limite_evento = None
                 registro_evento = {
@@ -242,6 +265,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
             h.cbMipImprovingSolution.subscribe(melhoria)
             h.HandleKeyboardInterrupt = True
             with medir_resolucao():
+                # Cronometro a chamada que busca a grade e tenta provar o ótimo.
                 t_solver = time.perf_counter()
                 h.solve()
                 dados['tempo_solver_s'] = time.perf_counter() - t_solver
@@ -260,15 +284,16 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
             if status != 'inviavel_comprovado':
                 dados['limite_inferior'] = limite
             if factivel:
+                # Confiro as escolhas de aula e as seis softs antes de publicar a FO e o gap.
                 dados['solucao'], dados['avaliacao'] = formulacao.extrair(
                     solucao_docplex(m, conv, h.getSolution().col_value))
                 fo = dados['avaliacao'].objetivo
                 if limite is not None:
                     if limite > fo + 1e-4:
                         raise ValueError('Limite inferior HiGHS excede incumbente validada')
-                    # Ruído de ponto flutuante no limite (19.99999999999999 para FO 20) não é gap.
+                    # Desconto a imprecisão numérica, como limite 19,99999999999999 para FO 20.
                     dados['gap_absoluto'] = 0. if gap_nulo(fo, limite) else max(0., fo - limite)
-                    # Mesma definição do CPLEX: |bound - incumbente| / (1e-10 + |incumbente|).
+                    # Uso a mesma escala do CPLEX e protejo a divisão quando a FO vale zero.
                     dados['gap_relativo'] = dados['gap_absoluto'] / (1e-10 + abs(fo))
         dados['tempos_s'] = {'montagem': montagem, 'conversao_highs': conversao,
                              'resolucao_e_validacao': time.perf_counter() - t_solve,

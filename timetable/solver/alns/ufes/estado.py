@@ -143,8 +143,12 @@ def pontuacao_aceitacao(
     total_aulas: int,
     penalidade_nao_alocada: float,
 ) -> float:
+    # Uso esta conta para decidir se aceito um passo da busca. Se faltarem duas aulas,
+    # acrescento duas vezes a penalidade atual; numa grade factível, sobra a própria FO.
     nao_alocadas = max(0, total_aulas - sol.total_alocadas())
     pontuacao = float(avaliacao.objetivo + penalidade_nao_alocada * nao_alocadas)
     if any(not v.startswith("RF1: Aula não alocada:") for v in avaliacao.violacoes_hard):
+        # Atribuo um valor alto para registrar uma violação de outra regra obrigatória.
+        # Em _avaliar_e_aceitar também verifico a consistência antes de aceitar a grade.
         return max(1e12, abs(pontuacao) + 1e12)
     return pontuacao

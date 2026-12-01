@@ -1,1 +1,1 @@
-"""Formulação inteira UFES com certificação pelo avaliador canônico."""
+"""Defino uma formulação inteira da UFES e confiro as grades com o avaliador do problema."""

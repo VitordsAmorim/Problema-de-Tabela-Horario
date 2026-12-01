@@ -25,7 +25,8 @@ class Decodificacao:
 
     @property
     def chave(self) -> tuple:
-        # A FO oficial permanece separada da classificação de indivíduos incompletos.
+        # Na população, priorizo a factibilidade. Depois comparo as outras violações,
+        # as aulas faltantes e finalmente a FO ponderada que veio do decodificador.
         return not self.factivel, self.violacoes, self.faltantes, self.objetivo
 
 
@@ -156,7 +157,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         if (not math.isfinite(res.objetivo) or res.faltantes < 0 or res.violacoes < 0
                 or (res.factivel and (res.faltantes or res.violacoes))):
             raise ValueError('Avaliação do decodificador inconsistente')
-        # Verificação completa independente inclusive para soluções parciais.
+        # Peço ao decodificador que reconte os custos na grade, mesmo que faltem aulas.
         inicio_validacao = time.perf_counter() if medir_desempenho else None
         decodificador.validar(res)
         if medir_desempenho:

@@ -1,4 +1,10 @@
-"""GLPK/swiglpk sobre o mesmo MILP DOcplex, sem arquivos intermediários."""
+"""Resolvo a tabela-horário UFES com o GLPK por meio da biblioteca Python ``swiglpk``.
+
+Em ``modelo.construir`` defino as escolhas admissíveis, as restrições da grade e a FO.
+Aqui copio suas linhas e colunas para o GLPK. Primeiro calculo a relaxação linear,
+que fornece um limite inferior. Depois peço uma solução inteira e, na execução UFES,
+reavalio a grade encontrada com ``ModeloUFES.extrair``.
+"""
 
 import math
 import platform
@@ -23,6 +29,7 @@ _AVISO_INCUMBENTE = re.compile(
 
 
 def dependencia_glpk() -> Any:
+    """Carrego a interface Python do GLPK quando preciso deste solver."""
     try:
         import swiglpk
     except ImportError as exc:
@@ -32,6 +39,7 @@ def dependencia_glpk() -> Any:
 
 
 def ambiente() -> dict:
+    """Registro a máquina, o pacote Python e a versão da biblioteca GLPK em uso."""
     dependencia()
     g = dependencia_glpk()
     return {'python': platform.python_version(), 'docplex': version('docplex'),
@@ -41,6 +49,7 @@ def ambiente() -> dict:
 
 
 def validar_parametros(parametros: ParametrosCPLEX, inicio_mip=None) -> None:
+    """Confiro os parâmetros comuns e se consigo aplicá-los nesta integração com o GLPK."""
     parametros.validar()
     if parametros.threads != 1:
         raise ValueError('GLPK admite somente uma thread neste backend')
@@ -53,20 +62,27 @@ def validar_parametros(parametros: ParametrosCPLEX, inicio_mip=None) -> None:
 
 @dataclass
 class ModeloGLPK:
+    """Guardo o problema nativo e a ordem das variáveis para recuperar a grade depois."""
+
     problema: Any
     linear: dict
 
 
 def converter(modelo: Any, g: Any) -> ModeloGLPK:
+    """Copio a formulação comum em memória, preservando a FO e o sentido de cada restrição."""
     linear = dados_lineares(modelo)
     p = g.glp_create_prob()
     try:
         g.glp_set_prob_name(p, 'UFES_MILP_v1')
+        # Peço a minimização da FO. O GLPK reserva a posição 0 para o termo constante.
+        # Em cada coluna copio o custo que já inclui o peso da respectiva penalidade.
         g.glp_set_obj_dir(p, g.GLP_MIN)
         g.glp_set_obj_coef(p, 0, linear['offset'])
         n, m = len(linear['variaveis']), len(linear['linhas'])
         if n:
             g.glp_add_cols(p, n)
+        # Numero a partir de 1 como exige o GLPK. Para cada escolha de aula e cada
+        # variável auxiliar preservo o tipo (binária, inteira ou contínua) e os limites.
         for j, ((baixo, alto), tipo, custo) in enumerate(zip(
                 linear['limites'], linear['tipos'], linear['custos'], strict=True), start=1):
             g.glp_set_col_kind(p, j, {'B': g.GLP_BV, 'I': g.GLP_IV, 'C': g.GLP_CV}[tipo])
@@ -78,6 +94,9 @@ def converter(modelo: Any, g: Any) -> ModeloGLPK:
             g.glp_set_obj_coef(p, j, custo)
         if m:
             g.glp_add_rows(p, m)
+        # Copio tanto as regras obrigatórias (como uma alocação por aula) quanto as
+        # equações que contam as seis softs. Para cada linha conservo ≤, ≥ ou =.
+        # Nas três listas anoto a linha, a coluna e o valor de cada coeficiente não nulo.
         nao_nulos = sum(len(linha['termos']) for linha in linear['linhas'])
         ia, ja, ar = g.intArray(nao_nulos + 1), g.intArray(nao_nulos + 1), \
             g.doubleArray(nao_nulos + 1)
@@ -99,9 +118,11 @@ def converter(modelo: Any, g: Any) -> ModeloGLPK:
 
 
 def solucao_docplex(modelo: Any, conv: ModeloGLPK, g: Any) -> Any:
+    """Associo a solução inteira do GLPK às variáveis da formulação e recupero a FO."""
     valores = [float(g.glp_mip_col_val(conv.problema, j + 1))
                for j in range(len(conv.linear['variaveis']))]
     for j, tipo in enumerate(conv.linear['tipos']):
+        # Só arredondo uma variável inteira quando a diferença cabe na tolerância numérica.
         if tipo in {'B', 'I'}:
             if abs(valores[j] - round(valores[j])) > TOLERANCIA_INTEIRO:
                 raise ValueError('GLPK devolveu coluna inteira fora da tolerância')
@@ -113,22 +134,25 @@ def solucao_docplex(modelo: Any, conv: ModeloGLPK, g: Any) -> Any:
 
 def _otimizar_inteiro(problema: Any, g: Any, gap_relativo: float, restante: float,
                       inicio: float, eventos: list[dict]) -> int:
+    """Peço ao GLPK uma solução inteira no tempo que restou depois da relaxação linear."""
     mip = g.glp_iocp()
     g.glp_init_iocp(mip)
     mip.msg_lev, mip.presolve = g.GLP_MSG_ALL, g.GLP_OFF
+    # Converto os segundos restantes para milissegundos inteiros, no intervalo aceito pelo GLPK.
     mip.tm_lim = min(2147483647, max(1, math.ceil(1000 * restante)))
     mip.mip_gap, mip.tol_int = float(gap_relativo), 1e-6
 
     def registrar_aviso(mensagem: str) -> None:
-        # O GLPK 5.0 emite cada anúncio na própria descoberta, inclusive pelas heurísticas.
-        # O progresso periódico ("mip =") pode repetir a FO muito depois desse instante.
+        """Marco o instante em que o GLPK anuncia a descoberta de uma grade melhor."""
+        # Uso os anúncios de descoberta, inclusive pelas heurísticas. No progresso
+        # periódico ("mip =") eu poderia encontrar a mesma FO muito depois desse instante.
         aviso = _AVISO_INCUMBENTE.match(mensagem)
         if aviso:
             eventos.append({'tempo_s': time.perf_counter() - inicio,
                             'fo_solver': float(aviso[1]), 'limite_inferior': None, 'nos': None})
 
-    # O binding usa um ponteiro emprestado para a função Python. Manter a referência
-    # durante intopt e desfazer o hook antes de sair, inclusive depois de uma exceção.
+    # Mantenho a função Python acessível enquanto o GLPK chama o registrador. Ao sair,
+    # retiro o registrador, inclusive se a otimização terminar por exceção.
     g.glp_term_hook(registrar_aviso)
     try:
         return g.glp_intopt(problema, mip)
@@ -141,6 +165,7 @@ def resolver_convertido(
     eventos: list[dict] | None = None,
     medir_resolucao: Callable[[], AbstractContextManager] = nullcontext,
 ) -> dict:
+    """Resolvo as duas etapas sob o mesmo limite de tempo e identifico o certificado obtido."""
     if eventos is None:
         eventos = []
     lp = g.glp_smcp()
@@ -150,6 +175,8 @@ def resolver_convertido(
     codigo = None
     with medir_resolucao():
         inicio = time.perf_counter()
+        # Permito valores fracionários no simplex. Se atinjo o ótimo desta relaxação,
+        # seu valor é um limite inferior para a FO de qualquer grade inteira viável.
         codigo_lp = g.glp_simplex(conv.problema, lp)
         tempo_lp = time.perf_counter() - inicio
         lp_status = g.glp_get_status(conv.problema)
@@ -167,10 +194,13 @@ def resolver_convertido(
              'status': 'sem_solucao_encontrada',
              'motivo_parada': 'tempo' if codigo_lp == g.GLP_ETMLIM else 'outro'}
     if codigo_lp == g.GLP_ENOPFS or lp_status == g.GLP_NOFEAS:
+        # Se nem a relaxação admite solução, concluo que o modelo inteiro também é inviável.
         dados.update(status='inviavel_comprovado', motivo_parada='inviabilidade',
                      limite_inferior=None, status_solver='LP_INVIAVEL')
         return dados
     if codigo is None:
+        # A busca inteira pode nem ter começado, por exemplo se o simplex consumiu o prazo.
+        # Nesse caso registro o motivo de parada e o limite que o simplex conseguiu provar.
         if restante <= 0:
             dados['motivo_parada'] = 'tempo'
         return dados
@@ -179,6 +209,8 @@ def resolver_convertido(
              g.GLP_NOFEAS: 'GLP_NOFEAS', g.GLP_UNDEF: 'GLP_UNDEF'}
     dados.update(codigo_status=codigo, status_solver=nomes.get(estado, str(estado)))
     if estado in {g.GLP_OPT, g.GLP_FEAS}:
+        # Com prova do ótimo inteiro posso usar a própria FO como limite inferior.
+        # Nas demais paradas conservo o limite da relaxação, se ele estiver disponível.
         dados['solucao_docplex'] = solucao_docplex(modelo, conv, g)
         if estado == g.GLP_OPT and codigo == 0:
             dados.update(status='otimo_comprovado', motivo_parada='otimalidade',
@@ -198,7 +230,7 @@ def resolver_convertido(
 
 
 def resolver(modelo: Any, *, tempo_max_s: float = 60.0) -> tuple[Any, str]:
-    """Modelo DOcplex preparado: solução ou None e estado integral, para equivalência."""
+    """Resolvo um modelo já preparado e devolvo a solução disponível e o estado do GLPK."""
     if modelo.number_of_mip_starts:
         raise ValueError('GLPK não oferece início MIP neste backend')
     g = dependencia_glpk()
@@ -217,16 +249,21 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
            parametros: ParametrosCPLEX | None = None, montar_apenas: bool = False,
            diagnostico: Path | None = None,
            medir_resolucao: Callable[[], AbstractContextManager] = nullcontext) -> dict:
+    """Monto o MILP UFES, executo o GLPK e confiro a FO a partir da grade recuperada."""
     params = parametros or ParametrosCPLEX()
     validar_parametros(params, inicio_mip)
     env, g = ambiente(), dependencia_glpk()
     inicio = time.perf_counter()
+    # Uso a referência para fixar o que já foi definido para certas aulas, inclusive o
+    # professor. A partir das opções restantes o GLPK busca a grade completa.
     formulacao = construir(contexto, referencia=referencia)
     m, conv = formulacao.modelo, None
     try:
         t_conversao = time.perf_counter()
         conv = converter(m, g)
         conversao = time.perf_counter() - t_conversao
+        # Registro a assinatura da matriz e seu tamanho para conferir a equivalência
+        # com os outros solvers. Guardo também quais opções o GLPK consegue aplicar.
         dados = {'ambiente': env, 'parametros': asdict(params),
                  'parametros_sem_equivalente': list(PARAMETROS_SEM_EQUIVALENTE),
                  'capacidades': capacidades('glpk'),
@@ -240,6 +277,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                  'eventos_melhoria': [], 'tempo_deterministico': None,
                  'tempo_solver_s': None}
         if diagnostico:
+            # Para inspeção, salvo a formulação original e a cópia que entreguei ao GLPK.
             diagnostico.mkdir(parents=True, exist_ok=False)
             m.export_as_lp(str(diagnostico / 'modelo.lp'))
             g.glp_write_mps(conv.problema, g.GLP_MPS_FILE, None,
@@ -253,6 +291,7 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
                 r = resolver_convertido(m, conv, g, params, dados['eventos_melhoria'],
                                         medir_resolucao)
             except KeyboardInterrupt:
+                # Em caso de interrupção, tento recuperar a grade que o GLPK já encontrou.
                 tempo_interrupcao = time.perf_counter() - t_solve
                 estado = g.glp_mip_status(conv.problema)
                 resultado = solucao_docplex(m, conv, g) \
@@ -264,11 +303,15 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
             resultado = r.pop('solucao_docplex')
             dados.update(r)
             if resultado is not None:
+                # Reconstruo a grade. Em extrair(), verifico as regras hard e confiro
+                # cada contagem soft e a FO com o avaliador independente do solver.
                 dados['solucao'], dados['avaliacao'] = formulacao.extrair(resultado)
                 fo, limite = dados['avaliacao'].objetivo, dados['limite_inferior']
                 if limite is not None:
                     if limite > fo + 1e-4:
                         raise ValueError('Limite inferior GLPK excede incumbente validada')
+                    # Meço a distância entre a melhor grade e o limite inferior disponível,
+                    # usando a mesma definição de gap relativo dos outros solvers.
                     dados['gap_absoluto'] = max(0., fo - limite)
                     dados['gap_relativo'] = dados['gap_absoluto'] / (1e-10 + abs(fo))
         dados['tempos_s'] = {'montagem': montagem, 'conversao_glpk': conversao,

@@ -1,4 +1,4 @@
-"""Transporte MILP em SQLite; sem JSON por execução nem grades parciais."""
+"""Guardo os resultados do MILP na coleção SQLite e reconstruo a grade para consulta."""
 
 import copy
 from pathlib import Path
@@ -14,6 +14,7 @@ FORMATOS = {'milp_colecao_v1': CAMPOS,
 
 
 def salvar(path, payload, perfil):
+    """Gravo a execução e, quando há uma grade completa e factível, suas alocações."""
     if (payload.get('versao') != 1 or payload.get('tipo') != 'execucao_milp'
             or perfil not in {'compacto', 'diagnostico'}):
         raise ValueError('Envelope/perfil MILP inválido')
@@ -32,6 +33,7 @@ def salvar(path, payload, perfil):
             raise FileExistsError(path)
 
         def objeto(valor, tabela='objetos'):
+            """Uso o hash do conteúdo para compartilhar dados entre execuções da coleção."""
             sha = sha256_bytes(serializar_json(valor))
             try:
                 existente = ler_item_transacao(db, tabela, sha)
@@ -45,6 +47,8 @@ def salvar(path, payload, perfil):
         refs = {k: objeto(r.pop(k)) for k in CAMPOS}
         meta = {'formato': 'milp_colecao_v1', 'compartilhados': refs, 'perfil': perfil}
         if r['depois']:
+            # No perfil compacto guardo as contagens e os custos. Quando preciso
+            # explicar uma infração, posso reconstruir os detalhes a partir da grade.
             meta['solucao'] = objeto(compactar_solucao(r['depois'].pop('solucao')), 'solucoes')
             if perfil == 'compacto':
                 r['depois']['avaliacao'].pop('soft_detalhes', None)
@@ -54,6 +58,7 @@ def salvar(path, payload, perfil):
 
 
 def ler(path, r, *, detalhar=False):
+    """Reúno as partes do registro e, se solicitado, recalculo as parcelas da grade salva."""
     base = path.parent.parent
     meta = r.pop('_armazenamento')
     campos = FORMATOS.get(meta['formato'])

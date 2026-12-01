@@ -23,6 +23,7 @@ class DecodificadorITC:
         self.aulas = tuple(sorted((c.codigo, i) for c in instancia.disciplinas.values()
                                   for i in range(c.aulas)))
         self.indice = {a: i for i, a in enumerate(self.aulas)}
+        # Uso a primeira chave para ordenar aulas e a segunda para escolher onde alocar.
         self.tamanho = 2 * len(self.aulas)
 
     def decodificar(self, cromossomo: tuple[float, ...], *,
@@ -48,6 +49,8 @@ class DecodificadorITC:
             if not pendentes[c]:
                 del pendentes[c]
             candidatos = []
+            # Para cada período livre, comparo as salas pelo quanto a inserção muda
+            # a FO do ITC. Posso usar uma sala pequena pagando pelos alunos excedentes.
             for d, p, salas in opcoes[c]:
                 if interromper():
                     raise DecodificacaoInterrompida
@@ -58,6 +61,9 @@ class DecodificadorITC:
                 pos = int(cromossomo[n + self.indice[aula]] * len(rcl))
                 estado.inserir(aula, rcl[pos][1])
         sol = estado.solucao()
+        # Reconto as quatro parcelas UD2 na grade: alunos excedentes, dias faltantes,
+        # aulas isoladas por currículo e salas extras por disciplina (pesos 1, 5, 2, 1).
+        # Informo as aulas que faltam e as demais violações separadamente ao motor.
         av = avaliar(self.instancia, sol)
         violacoes = sum(v for k, v in av.violacoes_hard.items() if k != 'lectures')
         identidade = hashlib.sha256(json.dumps(asdict(sol), sort_keys=True).encode()).hexdigest()

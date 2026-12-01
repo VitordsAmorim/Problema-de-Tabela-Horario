@@ -74,6 +74,8 @@ def _repair_por_soft(
         incremental = getattr(avaliador, "insercao_incremental", None)
         for op, professor in candidatos:
             if incremental is not None:
+                # Para esta posição, obtenho as seis contagens da grade após a inserção.
+                # Aplico os pesos para comparar tanto a parcela escolhida como a FO.
                 penalidades = incremental.penalidades_insercao(
                     sol, aula, op.periodo, op.recurso, professor
                 )
@@ -88,8 +90,8 @@ def _repair_por_soft(
                     total, custos, _, _ = avaliador.avaliar_soft(sol)
                 finally:
                     desalocar(sol, problema, aula)
-            # Chave: (custo da soft-alvo, FO total), minimiza a soft e, no
-            # empate, a FO. Menor é melhor.
+            # Primeiro favoreço a posição de menor custo no critério deste reparo.
+            # Se duas posições empatam nesse critério, escolho a de menor FO total.
             chave = (float(custos.get(nome_soft, 0.0)), float(total))
             if melhor_chave is None or chave < melhor_chave:
                 melhor_chave = chave

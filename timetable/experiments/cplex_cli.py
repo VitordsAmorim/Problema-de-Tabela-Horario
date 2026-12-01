@@ -23,7 +23,7 @@ CHAVES = {'problema', 'metodo', 'formulacao', 'parametros'}
 
 
 def carregar_config(path) -> tuple[ParametrosCPLEX, str]:
-    """Aceita o TOML MILP (com ``solver``) e o TOML CPLEX anterior, que implica CPLEX."""
+    """Leio as opções de busca e identifico o solver escolhido para a formulação UFES."""
     c = tomllib.loads(Path(path).read_text(encoding='utf-8'))
     solver = c.get('solver', 'cplex')
     if (c.get('problema') != 'ufes' or c.get('metodo') not in {'milp', 'cplex'}
@@ -37,10 +37,12 @@ def carregar_config(path) -> tuple[ParametrosCPLEX, str]:
 
 
 def carregar(path):
+    """Recupero somente os parâmetros quando o chamador já conhece o solver."""
     return carregar_config(path)[0]
 
 
 def ambiente_solver(solver: str) -> dict:
+    """Consulto a biblioteca selecionada para registrar em qual ambiente fiz a busca."""
     if solver == 'highs':
         from timetable.solver.cplex.ufes.highs import ambiente
     elif solver == 'glpk':
@@ -51,6 +53,7 @@ def ambiente_solver(solver: str) -> dict:
 
 
 def main(argv, metodo='milp'):
+    """Transformo a chamada da linha de comando em uma execução identificada da instância."""
     raiz = Path(__file__).resolve().parents[2]
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('instancia', type=Path)
@@ -99,6 +102,7 @@ def main(argv, metodo='milp'):
                              for p in (instancia, args.config)):
         ap.error('Instância/configuração preservadas devem pertencer à revisão commitada')
     parametros_config, solver_config = carregar_config(args.config)
+    # Parto do protocolo em disco e substituo apenas as opções que recebi no comando.
     solver = 'cplex' if metodo == 'cplex' else (args.solver or solver_config)
     parametros = replace(parametros_config, **{k: v for k, v in {
         'tempo_max_s': args.tempo_max_s, 'threads': args.threads, 'seed': args.seed,
@@ -109,6 +113,7 @@ def main(argv, metodo='milp'):
         from timetable.solver.cplex.ufes.glpk import validar_parametros
         validar_parametros(parametros, args.inicio_mip)
     env = ambiente_solver(solver)
+    # Guardo versão, parâmetros e hashes para poder comparar grades da mesma instância.
     codigo = (codigo_em_execucao(raiz) if args.preservar else
               {'tipo': 'checkout_descartavel', 'raiz': str(raiz)})
     protocolo = {'metodo': 'milp', 'solver': solver, 'problema': 'ufes', 'papel': args.papel,
@@ -134,6 +139,8 @@ def main(argv, metodo='milp'):
                             finalidade=finalidade))
     arquivo_excel = None
     with area as pasta:
+        # Primeiro identifico a execução no manifesto. O registro de executar() contém
+        # a grade, os custos reavaliados e o certificado que deu origem ao resultado.
         escrever_atomico(pasta / 'manifesto.json', serializar_json(protocolo))
         r = executar(instancia, parametros=parametros, codigo=codigo,
                      destino=pasta / 'resultados', run_id=f'{solver}_seed{parametros.seed}',
