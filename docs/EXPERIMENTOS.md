@@ -123,6 +123,12 @@ irace. Quatro elites e a referência foram reavaliadas com cinco sementes novas 
 seis instâncias de treino. A [ficha da configuração](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json)
 identifica os cinco valores escolhidos e as fontes da seleção na VIXNBK235659.
 
+Com essa configuração, a coleta descritiva na VIX executou as sementes 2026120101 a
+2026120105 em cada uma das 12 instâncias, com 180 s por execução. Onze instâncias
+produziram grades factíveis nas cinco sementes. Em ALG_20262, as cinco buscas
+esgotaram o prazo sem incumbente factível. O [recorte das 60 execuções](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
+documenta a tabela do artigo. A avaliação comparativa prevista usa 20 sementes por método na VIX.
+
 O [perfil de 180 s](../config/ufes/irace_brkga_uma_chave_vix.json) também usa o treino corrente:
 ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241 e VIX_20251. A preparação
 explícita preserva as quatro grades históricas aplicáveis e seleciona referências das

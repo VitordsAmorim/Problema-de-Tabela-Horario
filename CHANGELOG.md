@@ -13,6 +13,13 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 01/12/2026 — Resultados do BRKGA de uma chave em 180 s na VIX
+
+O artigo apresenta as cinco sementes de `r02_elite002` nas doze instâncias.
+Houve 55 grades factíveis em 60 execuções. As cinco sementes de ALG_20262
+esgotaram o prazo sem incumbente factível, por isso a tabela informa a contagem
+e deixa a FO sem valor. A comparação com o ALNS de 20 sementes na Brisingr é descritiva.
+
 ## 01/12/2026 — Configuração BRKGA de uma chave no artigo
 
 A sintonia a 600 s por avaliação na VIXNBK235659 selecionou `r02_elite002` nas

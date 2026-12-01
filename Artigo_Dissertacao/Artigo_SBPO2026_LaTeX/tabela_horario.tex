@@ -531,7 +531,8 @@ apresenta os parâmetros das duas versões do BRKGA.
 \renewcommand{\arraystretch}{1.12}
 \caption{Faixas de sintonia e valores dos parâmetros do BRKGA UFES.
 A configuração 3 foi a primeira elite do racing de seis horas.
-A seleção no treino da campanha de cinco dias escolheu \texttt{r02\_elite002}.}
+A configuração de uma chave, \texttt{r02\_elite002}, foi selecionada a 600~s
+e aplicada a 180~s na Tabela~\ref{tab:brkga-r02-5}.}
 \label{tab:calibracao-brkga}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
 \toprule
@@ -763,6 +764,47 @@ A FO observada de 445 integra as estatísticas das 20 sementes. A estimativa
 de tempo não recupera o período de busca perdido.
 \end{minipage}
 \end{table}
+
+\subsubsection{BRKGA de uma chave nas doze instâncias com cinco sementes}
+Na VIXNBK235659, o BRKGA executou a configuração \texttt{r02\_elite002}
+com as sementes 2026120101--2026120105 em cada instância, uma execução por vez
+e uma thread. Os 180~s por execução incluem a preparação e a geração da população
+de 46 indivíduos. A grade de referência define as aulas fixas.
+
+% Procedência: tabelas/brkga_r02_5_sementes_180s.json, revisão da coleta 302e96e.
+\begin{table}[htbp]
+\centering\small
+\caption{BRKGA de uma chave na VIXNBK235659, com cinco sementes e 180~s por
+execução. A FO de cada semente é a da melhor grade factível encontrada até o prazo.
+DP é o desvio-padrão amostral. O travessão indica ausência de grade factível.}
+\label{tab:brkga-r02-5}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+Partição & Instância & Factíveis & Melhor & Média & Pior & DP \\
+\midrule
+Treino & ALG\_20232 & 5/5 & 1540 & 1571 & 1620 & 30,29 \\
+       & ALG\_20241 & 5/5 &  215 &  231 &  255 & 16,36 \\
+       & ALG\_20251 & 5/5 & 1135 & 2064 & 2895 & 668,17 \\
+       & VIX\_20232 & 5/5 &  280 &  290 &  300 & 7,91 \\
+       & VIX\_20241 & 5/5 &  195 &  205 &  225 & 12,25 \\
+       & VIX\_20251 & 5/5 &  725 &  748 &  755 & 13,04 \\
+\midrule
+Teste  & ALG\_20252 & 5/5 & 1745 & 1809 & 1880 & 61,79 \\
+       & ALG\_20261 & 5/5 &  885 &  930 &  970 & 36,91 \\
+       & ALG\_20262 & 0/5 & --- & --- & --- & --- \\
+       & VIX\_20252 & 5/5 &  550 &  582 &  615 & 26,12 \\
+       & VIX\_20261 & 5/5 &  540 &  585 &  625 & 33,35 \\
+       & VIX\_20262 & 5/5 &  595 &  604 &  610 & 6,52 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Onze instâncias produziram grades factíveis nas cinco sementes, totalizando
+55 das 60 execuções (Tabela~\ref{tab:brkga-r02-5}). As cinco buscas em
+ALG\_20262 esgotaram o prazo sem encontrar uma grade factível. Em ALG\_20251,
+a FO variou de 1135 a 2895, a maior dispersão entre as instâncias com grades factíveis.
+A leitura conjunta com o ALNS da Tabela~\ref{tab:ufes-r02-20} é descritiva,
+pois as duas coletas usaram máquinas e quantidades de sementes diferentes.
 
 \subsection{Orçamento, ablação e validade das conclusões}
 \citet{lima:24} relatam cinco execuções de 180 s em cada uma de cinco

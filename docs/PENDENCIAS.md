@@ -171,8 +171,9 @@ protocolo correspondente.
 - [x] ~~Comparar uma e duas chaves no estudo Python a 120 s.~~ Foram 30 pares de
   sementes em cada uma das quatro instâncias históricas de treino. O estudo e os
   perfis posteriores da API estão identificados no guia dos métodos.
-- [ ] Gerar resultados do BRKGA com **20 execuções de 180 segundos** com uma chave por aula nas execuções
-  novas. O estudo pareado de representações continua restrito ao treino.
+- [ ] Gerar resultados do BRKGA com **20 execuções de 180 segundos** com uma chave por aula
+  para a avaliação comum na VIX. A [coleta descritiva de cinco sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
+  está apresentada no artigo. O estudo pareado de representações continua restrito ao treino.
 - [x] ~~Atualizar as tabelas temporais exploratórias de ALNS e BRKGA nos dois textos.~~
   Os percentuais usam a Manual onde há referência compatível. A tabela do BRKGA
   apresenta os resultados da população gerada pelo próprio algoritmo.
