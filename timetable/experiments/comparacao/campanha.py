@@ -193,6 +193,10 @@ def executar_plano(pasta: Path) -> dict:
         def iniciar(t: dict) -> tuple[dict, int]:
             if cancelar.is_set():
                 return t, 130
+            if m["plano"].get("perfil_direto"):
+                from .prazo import conferir_prazo
+
+                conferir_prazo(m["plano"]["perfil_direto"]["janela"])
             log = pasta / "logs" / (t["id"] + ".log")
             log.parent.mkdir(exist_ok=True)
             from timetable.experiments.revisoes import materializar

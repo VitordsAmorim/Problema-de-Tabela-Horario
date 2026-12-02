@@ -5,7 +5,7 @@ versionadas são recuperados pelo commit Git; **campanhas novas não copiam o pr
 Executar no checkout limpo da revisão registrada, preparado antes da campanha.
 Excel, CSV, figuras, LP/MPS e trajetória integral são exportações sob demanda.
 
-O único ZIP mantido localmente por decisão do autor é
+O ZIP preservado do acervo histórico é
 `acervo/itc/derivados/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip`.
 O índice do acervo e os inventários antigos são registros históricos; não garantem
 a disponibilidade dos pacotes. As tabelas e descrições derivadas de pacotes removidos
@@ -71,6 +71,32 @@ em vez de criar PDFs explicativos soltos. Arquivos brutos continuam no acervo ci
 Layout: `outputs/<ufes|itc>/<metodo>/{campanhas,irace}/<nome>/`.
 Métodos: `solucoes_construtivas`, `alns`, `brkga`, `milp` (UFES).
 O caminho é estável; estado e finalidade ficam nos metadados.
+
+As referências atuais de sintonia UFES são o ALNS de cinco dias, concluído em
+22/11/2026 com `r02_elite004`, e o BRKGA de uma chave, concluído em 01/12/2026
+com `r02_elite002`. Nesta máquina, seis conjuntos anteriores de sintonia, seleção
+e calibração ficam em `acervo/ufes/legacy/{alns,brkga}/`. O inventário local
+`acervo/ufes/legacy/indice.json` registra os caminhos de origem e destino e o
+SHA-256 de cada árvore. As junções nos caminhos históricos preservam os leitores.
+
+A nova campanha do professor grava controle, ambiente, comprovantes das seis grades
+e respectivos tempos de construção em `ufes/alns/irace/professor_14dias_controle/`.
+Cada método tem uma pasta `ufes/<metodo>/irace/professor_14dias_<metodo>/`, com
+rodadas e seleção. O BAT gera `ufes/alns/irace/professor_14dias_entrega.zip` e
+verifica os hashes antes de apresentar o arquivo para envio.
+
+| Consultar no ZIP do professor | O que contém |
+|---|---|
+| `entrega.json` | Estado completo ou parcial, commit, quantidade de avaliações por método e etapa e inventário SHA-256 |
+| `resultados_e_tempos.csv` | Uma linha por avaliação concluída, com método, etapa, rodada quando aplicável, configuração, instância, semente, factibilidade, FO no prazo, limite e tempo contabilizado |
+| Pastas de controle, entradas e código | Máquina, sistema, CPU, dependências, instruções de compilação e DLL, código executado, instâncias, grades, pesos e sementes de construção |
+| `sintonia/` e `selecao/` de cada método | Espaço de parâmetros, sementes do irace e do algoritmo, orçamento solicitado e realizado das rodadas encerradas, checkpoints R, elites, tentativas, logs, registros canônicos, ranking e decisão quando concluída |
+
+Para reconferir um ZIP recebido, passe seu caminho à ferramenta na raiz do checkout:
+
+```powershell
+.\.venv\Scripts\python.exe -m timetable.experiments.entrega_irace_ufes "C:\PTH\professor_14dias_entrega.zip"
+```
 
 Para as referências exatas UFES, a campanha MILP guarda os registros canônicos em
 `resultados/` e as tabelas `analise/execucoes.csv` e `analise/referencias.csv`.

@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 01/12/2026 — Sintonia direta no treino em uma janela compartilhada na UFES
+
+O novo protocolo destina os 14 dias a ampliar a exploração do ALNS e do BRKGA de
+uma chave a 180 s por avaliação. As configurações selecionadas nas duas campanhas
+VIX em foco entram na seleção como referências. A execução parte das seis grades
+identificadas por hash, remede seu custo local e reúne código, binário e evidências dos
+dois métodos em um ZIP. O [protocolo](docs/EXPERIMENTOS.md#sintonia-de-14-dias-no-computador-da-ufes)
+registra as faixas predefinidas, as sementes e a margem para entrega.
+
 ## 01/12/2026 — Última sintonia de cada método UFES nos dois textos
 
 O artigo e a dissertação usam a mesma seleção temporal por método UFES. Para o ALNS,

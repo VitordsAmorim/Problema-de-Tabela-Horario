@@ -1,0 +1,148 @@
+{
+  "nome": "irace_professor_14dias",
+  "versao": 1,
+  "tempo_total_s": 180,
+  "max_experiments": 1350,
+  "parallel": 1,
+  "instancias": [
+    "ALG_20232",
+    "ALG_20241",
+    "ALG_20251",
+    "VIX_20232",
+    "VIX_20241",
+    "VIX_20251"
+  ],
+  "referencias": {
+    "ALG_20232": {
+      "inicial": "data/pacotes_instancias/ufes/referencias_irace_treino_3x3/ALG_20232/melhor.json",
+      "inicial_sha256": "49d20ef52742a9217054ff38580a42386dfdc6d6c8cb3ae6745a388a6885d58a",
+      "seed_construcao": 1035
+    },
+    "ALG_20241": {
+      "inicial": "data/pacotes_instancias/ufes/referencias_irace_treino_3x3/ALG_20241/melhor.json",
+      "inicial_sha256": "79a8d509c68d42c48c0f1ea57795827d53d86e53b18094b0bf336e42ecc64aa8",
+      "seed_construcao": 1086
+    },
+    "ALG_20251": {
+      "inicial": "data/pacotes_instancias/ufes/referencias_irace_treino_3x3/ALG_20251/melhor.json",
+      "inicial_sha256": "03545b08591b965afdc97aaa5654bb5fa9393d41f183a37a7adf743e43f80806",
+      "seed_construcao": 1052
+    },
+    "VIX_20232": {
+      "inicial": "data/pacotes_instancias/ufes/referencias_irace_treino_3x3/VIX_20232/melhor.json",
+      "inicial_sha256": "82e0c27736bea322c09391e2c11806fc010e38ab3359be9bc9739e124f821b60",
+      "seed_construcao": 1010
+    },
+    "VIX_20241": {
+      "inicial": "data/pacotes_instancias/ufes/referencias_irace_treino_3x3/VIX_20241/melhor.json",
+      "inicial_sha256": "ba6a52e7134b532649e05c45b09918fc1d2ef682ca6646a501d174a8f93edac5",
+      "seed_construcao": 1035
+    },
+    "VIX_20251": {
+      "inicial": "data/pacotes_instancias/ufes/referencias_irace_treino_3x3/VIX_20251/melhor.json",
+      "inicial_sha256": "8cd3bd8e5570e95572a83f1bfb8ce730bb064258283169e66e5c55e8e80124ad",
+      "seed_construcao": 1082
+    }
+  },
+  "alns": {
+    "seeds_irace": [
+      184701101,
+      184701102
+    ],
+    "sementes_selecao": [
+      184701201,
+      184701202,
+      184701203,
+      184701204,
+      184701205
+    ],
+    "origem_referencia": {
+      "campanha": "alns_ufes_11_vix_5dias",
+      "configuracao": "r02_elite004",
+      "concluido_sha256": "911280034c7ef5e3986a1affc3fa59b7563e1263d275cb0e9bdea79fe9716124"
+    },
+    "referencia": {
+      "avaliacao_incremental": true,
+      "debug": false,
+      "destroy_beta": 1.0,
+      "destroy_kappa": 4.081251,
+      "destroy_limit_decrescente": false,
+      "destroy_ops_ativos": null,
+      "fracao_destroy": 0.163563,
+      "minimo_destroy": 3,
+      "penalidade_adaptativa": false,
+      "penalidade_nao_alocada": 1584.037399,
+      "reheat_ativo": false,
+      "repair_k_regret": 3,
+      "repair_noise_insercao": 0.004885,
+      "repair_noise_prioridade": 8,
+      "repair_ops_ativos": null,
+      "repair_p_max_noise": null,
+      "selecao_operador": "selecao_reativa",
+      "selecao_reativa_b": 93,
+      "selecao_reativa_delta": 11.282131,
+      "temperatura_inicial": 30.362505,
+      "temperatura_minima": 1.895995,
+      "worst_sample_size": 37
+    },
+    "horizonte_resfriamento_iteracoes": 4757,
+    "dominio": [
+      80,
+      140
+    ],
+    "racing": {
+      "firstTest": 6,
+      "blockSize": 1,
+      "eachTest": 1,
+      "mu": 6,
+      "confidence": 0.95,
+      "elitist": true,
+      "postselection": false,
+      "testType": "friedman",
+      "nbIterations": 5,
+      "minNbSurvival": 5
+    }
+  },
+  "brkga": {
+    "seeds_irace": [
+      184702101,
+      184702102
+    ],
+    "sementes_selecao": [
+      184702201,
+      184702202,
+      184702203,
+      184702204,
+      184702205
+    ],
+    "origem_referencia": {
+      "campanha": "brkga_api_uma_chave_vix_5dias_600s_treino_3x3",
+      "configuracao": "r02_elite002",
+      "concluido_sha256": "dbaddcac94653b5d3693111d8fe07ba28266eac484981d73b1014ba61d4b4b1a"
+    },
+    "referencia": {
+      "fracao_elite": 0.3012,
+      "fracao_mutantes": 0.114,
+      "populacao": 46,
+      "probabilidade_elite": 0.8156,
+      "rcl_tamanho": 2
+    },
+    "genes_por_aula": 1,
+    "dominio": [
+      20,
+      92
+    ],
+    "racing": {
+      "firstTest": 1,
+      "blockSize": 6,
+      "eachTest": 1,
+      "mu": 6,
+      "confidence": 0.95,
+      "elitist": true,
+      "postselection": false,
+      "testType": "friedman",
+      "nbIterations": 4,
+      "minNbSurvival": 4
+    }
+  }
+}

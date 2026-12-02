@@ -138,7 +138,7 @@ def validar_plano(
 
         conferir_sementes_planejadas(plano, plano["etapa"], sementes)
     if (
-        not sementes
+        (not sementes and not (plano.get("perfil_direto") and plano["etapa"] == "sintonia"))
         or any(type(s) is not int or s < 1 for s in sementes)
         or len(sementes) != len(set(sementes))
     ):
@@ -159,12 +159,16 @@ def validar_plano(
         raise ValueError("Comparação temporal final exige execução sequencial")
     if plano["etapa"] != "piloto" and not plano.get("particoes_aprovadas"):
         raise ValueError("Aprovar as partições antes de sintonia, seleção ou avaliação")
+    if plano.get("perfil_direto") is not None:
+        from timetable.experiments.irace_professor import conferir_plano_direto
+
+        conferir_plano_direto(plano, raiz)
     if plano["etapa"] == "sintonia":
         from .sintonia import arquivo_parametros
 
         arquivo_parametros(plano)
         validar_racing(plano)
-        if preservado:
+        if preservado and plano.get("perfil_direto") is None:
             from .piloto import conferir_calibracao
 
             conferir_calibracao(plano)
@@ -270,7 +274,10 @@ def validar_plano(
             fontes[entry[campo]] = sha256_bytes(arq.read_bytes())
             if type(entry.get("seed_construcao")) is not int:
                 raise ValueError("Declare a semente de construção separadamente")
-        if conferir_iniciais and plano["etapa"] in ETAPAS_FINAIS | {"execucao_congelada"}:
+        exige_medicao = plano["etapa"] in ETAPAS_FINAIS | {"execucao_congelada"} or (
+            plano.get("perfil_direto") is not None
+        )
+        if conferir_iniciais and exige_medicao:
             if entry.get("maquina_construcao") != platform.node():
                 raise ValueError("Tempo total final exige construção medida nesta máquina")
             if plano["metodo"] == "alns":
@@ -357,6 +364,7 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
         "instancias_sintonia",
         "justificativa_amostragem",
         "calibracao_temporal",
+        "perfil_direto",
         "decisoes_experimentais",
         "racing",
         "motor_brkga",

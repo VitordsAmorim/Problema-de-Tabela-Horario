@@ -60,9 +60,9 @@ def dominios(plano: dict) -> dict:
 
 
 def texto_parametros(plano: dict) -> str:
-    """Só B e população substituem os intervalos propostos, após medição congelada."""
+    """Aplica o domínio do protocolo temporal registrado para B ou população."""
     texto = arquivo_parametros(plano).read_text(encoding="utf-8")
-    calibracao = plano.get("calibracao_temporal")
+    calibracao = plano.get("calibracao_temporal") or plano.get("perfil_direto")
     if calibracao:
         nome = "populacao" if plano["metodo"] == "brkga" else "selecao_reativa_b"
         minimo, maximo = calibracao["dominio"]
@@ -213,6 +213,10 @@ def rodar_irace(
                 if logs_target:
                     diagnostico += "\n" + logs_target[-1].read_text(
                         encoding="utf-8", errors="replace")[-4000:]
+                if p.get("perfil_direto") and "PrazoAtingido" in diagnostico:
+                    from .prazo import conferir_prazo
+
+                    conferir_prazo(p["perfil_direto"]["janela"])
                 raise RuntimeError(f"irace falhou; consulte {rodada}:\n{diagnostico}")
             if check:
                 gravar(rodada / "verificada.json", {
@@ -270,7 +274,7 @@ def target(argumentos: list[str]) -> None:
     vals = valores_configuracao(p, vals)
     cfg = {"id": identificador, "parametros": {**p["configuracoes"][0]["parametros"], **vals}}
     tarefa = {"id": identificador, "instancia": nome, "seed": seed}
-    if p.get("espaco_parametros") == "alns_ufes_11":
+    if p.get("espaco_parametros") == "alns_ufes_11" or p.get("perfil_direto"):
         indice_rodada = int(rodada.name.removeprefix("r"))
         if not 1 <= indice_rodada <= len(p["seeds_irace"]):
             raise ValueError("Índice de rodada fora do plano")
@@ -290,6 +294,10 @@ def target(argumentos: list[str]) -> None:
             if identidade(r) != anterior["registro_sha256"]:
                 raise ValueError("Cache irace alterado")
         else:
+            if p.get("perfil_direto"):
+                from .prazo import conferir_prazo
+
+                conferir_prazo(p["perfil_direto"]["janela"])
             # Falha anterior conserva seu diagnóstico; novo attempt evita sobrescrita.
             tentativas = base / "tentativas"
             tentativas.mkdir(exist_ok=True)

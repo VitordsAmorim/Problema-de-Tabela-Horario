@@ -156,6 +156,46 @@ Um gene usa a mesma chave para prioridade e escolha do candidato; dois genes sep
 essas decisões. O próximo trabalho comparativo deverá explicitar se conserva os
 parâmetros ou se sintoniza cada representação separadamente.
 
+### Sintonia de 14 dias no computador da UFES
+
+O ALNS e o BRKGA da API C++ com uma chave por aula compartilham uma janela
+de 336 h. Cada avaliação usa 180 s totais, com execução sequencial nas seis instâncias
+de treino vigentes. As duas rodadas independentes de cada método permitem observar
+se as configurações competitivas reaparecem com outra semente do irace.
+
+| Método | Parâmetros sintonizados | Avaliações solicitadas por rodada | Iterações internas | Mínimo de sobreviventes | Referência reavaliada |
+|---|---:|---:|---:|---:|---|
+| ALNS reativo | 11 | 1.350 | 5 | 5 | `r02_elite004` da VIX, selecionada a 180 s |
+| BRKGA de uma chave | 5 | 1.350 | 4 | 4 | `r02_elite002` da VIX, selecionada a 600 s |
+
+Cada avaliação corresponde a uma configuração aplicada a uma instância com uma
+semente. Com esse orçamento, o irace 4.4.3 começa a primeira iteração de cada rodada
+com 38 configurações no ALNS e 28 no BRKGA, incluindo uma referência por método.
+As demais iterações dependem das eliminações e do orçamento restante. Podem ocorrer
+avaliações adicionais ao fechar blocos. O BRKGA explora população de 20 a 92, frações
+de elite e mutantes, probabilidade de herdar da elite e tamanho da lista de candidatos
+do decodificador.
+O ALNS usa bloco reativo de 80 a 140 iterações e horizonte térmico de 4.757 iterações.
+Essas faixas e o horizonte foram fixados antes da coleta. O computador do professor
+mede somente o custo local de reproduzir as seis grades selecionadas antes de entrar
+diretamente na sintonia.
+
+A seleção de cada método reúne as elites distintas das duas rodadas e sua referência.
+Cada candidata recebe as mesmas cinco sementes novas nas seis instâncias, totalizando
+30 avaliações por candidata. Com 11 candidatas no ALNS e 9 no BRKGA, a projeção é de
+270 h de sintonia e 30 h de seleção. Na VIX, o tempo de relógio da sintonia mais
+seleção foi de 106,4 h em 2.054 avaliações do ALNS e 92,6 h em 546 do BRKGA.
+Isso corresponde a 6,5 s e 10,4 s adicionais por avaliação sobre os respectivos
+orçamentos de 180 s e 600 s. Se esses acréscimos se repetirem por chamada na UFES,
+a projeção passa a aproximadamente 314 h (13 dias e 2 h), antes de empacotar.
+A quantidade de elites, a máquina e as interrupções podem alterar o total.
+O prazo acompanha a hora original de início, inclusive após interrupção. A admissão
+de novas buscas termina 6 h antes do fim da janela. Uma entrega parcial identifica
+as rodadas e os resultados disponíveis. A escolha de parâmetros usa dados de treino.
+A avaliação final das configurações é uma etapa separada.
+[Perfil e sementes](../config/ufes/irace_professor_14dias.json) ·
+[Instalação, execução e entrega](../README.md#experimento-de-14-dias-na-ufes).
+
 ### Sequência de cinco dias por método na VIX
 
 Perfil: [`config/ufes/irace_sequencia_5dias.json`](../config/ufes/irace_sequencia_5dias.json).

@@ -28,6 +28,13 @@ histórica está registrado nas [decisões em aberto](../../docs/PENDENCIAS.md#d
 
 ### Cadastro vigente
 
+O conjunto [referencias_irace_treino_3x3](ufes/referencias_irace_treino_3x3/manifesto.json)
+preserva as seis grades escolhidas por `fo_gulosa_cpp`, usadas na preparação VIX
+do BRKGA de uma chave a 600 s. A campanha de 14 dias confere os hashes e a
+factibilidade dessas grades e remede sua construção com a mesma semente no computador
+da UFES. O ALNS parte da grade e o BRKGA lê suas aulas fixas. As sementes e os hashes
+de cada arquivo estão no [perfil do professor](../../config/ufes/irace_professor_14dias.json).
+
 | Recursos | Capacidade e alcance |
 |---|---|
 | `Sala104`, `Sala108`, `Sala201`, `Sala204`, `Sala207`, `Sala208` | 55, nas seis VIX |
