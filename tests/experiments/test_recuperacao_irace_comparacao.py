@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 import sys
+import venv
 from pathlib import Path
 
 import pytest
@@ -19,11 +20,18 @@ def test_retomar_rodada_irace_com_resultados_parciais(
     rscript = shutil.which("Rscript")
     if not rscript:
         pytest.skip("Exige Rscript com irace 4.4.3")
+    python = sys.executable
+    prefixo = sys.prefix
+    if sys.platform == "linux":
+        ambiente = tmp_path / "venv com espaco"
+        venv.EnvBuilder(symlinks=True).create(ambiente)
+        python = str(ambiente / "bin/python")
+        prefixo = str(ambiente)
     target = tmp_path / "tuning/irace/comparacao/target.py"
     target.parent.mkdir(parents=True)
     target.write_text(
-        """import sys
-from pathlib import Path
+        "import sys\nfrom pathlib import Path\n"
+        f"assert Path(sys.prefix).resolve() == Path({prefixo!r}).resolve(), sys.prefix\n" + """
 rodada = Path(sys.argv[2])
 recibo = rodada / 'cache' / sys.argv[3]
 if not recibo.exists():
@@ -56,7 +64,7 @@ print(0.01)
     def executar(rodada: Path) -> subprocess.CompletedProcess:
         return subprocess.run(
             [rscript, "--vanilla", str(driver), str(tmp_path), str(rodada),
-             sys.executable, str(tmp_path), "100", "1001", "1", "2", "1", "1", "2",
+             python, str(tmp_path), "100", "1001", "1", "2", "1", "1", "2",
              "0.95", "1", "0", "friedman", "2", "2"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
         )

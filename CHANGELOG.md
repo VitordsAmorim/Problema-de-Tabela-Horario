@@ -28,6 +28,8 @@ VIX em foco entram na seleção como referências. A execução parte das seis g
 identificadas por hash, remede seu custo local e reúne código, binário e evidências dos
 dois métodos em um ZIP. O [protocolo](docs/EXPERIMENTOS.md#sintonia-de-14-dias-no-computador-da-ufes)
 registra as faixas predefinidas, as sementes e a margem para entrega.
+Um pacote Git completo leva a revisão ao computador do professor. Os preparadores
+para Windows e Ubuntu conferem o ambiente antes de iniciar as medições.
 
 ## 01/12/2026 — Última sintonia de cada método UFES nos dois textos
 

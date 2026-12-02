@@ -195,7 +195,7 @@ de novas buscas termina 6 h antes do fim da janela. Uma entrega parcial identifi
 as rodadas e os resultados disponíveis. A escolha de parâmetros usa dados de treino.
 A avaliação final das configurações é uma etapa separada.
 [Perfil e sementes](../config/ufes/irace_professor_14dias.json) ·
-[Instalação, execução e entrega](../README.md#experimento-de-14-dias-na-ufes).
+[Instalação, execução e entrega no Windows ou Ubuntu](IRACE_PROFESSOR.md).
 
 ### Sequência de cinco dias por método na VIX
 

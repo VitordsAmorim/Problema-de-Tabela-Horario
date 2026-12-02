@@ -3,10 +3,12 @@
 import argparse
 import copy
 import json
+import os
 import platform
 import shutil
 import subprocess
 import sys
+from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -223,7 +225,8 @@ def executar(raiz: Path, rscript: str, perfil: dict, base: dict,
         return montar_entrega(raiz, controle, metodos, destino)
     etapa = "remedicao"
     try:
-        with impedir_suspensao():
+        # No Ubuntu, systemd-inhibit já cobre toda a vida do processo, inclusive o ZIP.
+        with (nullcontext() if sys.platform == "linux" else impedir_suspensao()):
             conferir_prazo(periodo)
             irace_sequencia.registrar_estado(controle, etapa, "executando")
             area = controle / "preparacao"
@@ -287,6 +290,11 @@ def main() -> int:
         with travar_diretorio(trava):
             print(montar_entrega(raiz, controle, metodos, destino))
         return 0
+    if sys.platform == "linux" and not (
+        os.environ.get("TIMETABLE_PROFESSOR_SYSTEMD") == "1" and os.environ.get("INVOCATION_ID")
+    ):
+        raise ValueError("No Ubuntu, use bash scripts/experimentos/irace_professor_ufes.sh "
+                         + args.etapa)
     perfil, base = carregar_perfil(raiz)
     fontes = conferir_referencias(base, raiz)
     ambiente = ambiente_local(raiz, args.rscript)
@@ -296,7 +304,8 @@ def main() -> int:
               "Python, dependências, R, irace e g++ disponíveis.")
         return 0
     with travar_diretorio(trava):
-        proteger_processos()
+        if sys.platform != "linux":
+            proteger_processos()
         print(executar(raiz, args.rscript, perfil, base, ambiente, codigo, fontes))
     return 0
 
@@ -306,4 +315,4 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as erro:
         print(f"Erro: {erro}", file=sys.stderr)
-        raise SystemExit(1)
+        raise SystemExit(1) from None
