@@ -257,7 +257,7 @@ def executar(raiz: Path, rscript: str, perfil: dict, base: dict,
     return montar_entrega(raiz, controle, metodos, destino)
 
 
-def interromper_grupo_docker(sinal: int, quadro: FrameType | None) -> None:
+def interromper_grupo_tini(sinal: int, quadro: FrameType | None) -> None:
     # O Tini isolou este grupo. Alvos iniciados por R podem ignorar o SIGINT do terminal.
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
     os.killpg(os.getpid(), signal.SIGTERM)
@@ -315,12 +315,12 @@ def main() -> int:
             print(montar_entrega(raiz, controle, metodos, destino))
         return 0
     if sys.platform == "linux":
-        if os.environ.get("TIMETABLE_PROFESSOR_DOCKER") == "1" and os.getpgrp() == os.getpid():
-            signal.signal(signal.SIGTERM, interromper_grupo_docker)
-            signal.signal(signal.SIGINT, interromper_grupo_docker)
+        if os.environ.get("TIMETABLE_PROFESSOR_TINI") == "1" and os.getpgrp() == os.getpid():
+            signal.signal(signal.SIGTERM, interromper_grupo_tini)
+            signal.signal(signal.SIGINT, interromper_grupo_tini)
         elif not (os.environ.get("TIMETABLE_PROFESSOR_SYSTEMD") == "1"
                   and os.environ.get("INVOCATION_ID")):
-            raise ValueError("No Ubuntu, use bash scripts/experimentos/irace_professor_ufes.sh "
+            raise ValueError("No Ubuntu, use python3 scripts/experimentos/rodar_irace.py "
                              + args.etapa)
     perfil, base = carregar_perfil(raiz)
     fontes = conferir_referencias(base, raiz)

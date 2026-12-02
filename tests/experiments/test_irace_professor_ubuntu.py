@@ -13,6 +13,7 @@ from tests.apoio.caminhos import RAIZ
 
 pytestmark = pytest.mark.integracao
 LANCADOR = Path("scripts/experimentos/irace_professor_ufes.sh")
+ENTRADA_PYTHON = LANCADOR.with_name("rodar_irace.py")
 
 
 def escrever_comando(path: Path, corpo: str) -> None:
@@ -38,11 +39,12 @@ def repositorio(tmp_path):
     raiz = tmp_path / "pasta do professor"
     (raiz / LANCADOR).parent.mkdir(parents=True)
     shutil.copyfile(RAIZ / LANCADOR, raiz / LANCADOR)
+    shutil.copyfile(RAIZ / ENTRADA_PYTHON, raiz / ENTRADA_PYTHON)
     (raiz / ".venv/R-library").mkdir(parents=True)
     return raiz
 
 
-@pytest.mark.parametrize("modo", ["--systemd", "--docker", "auto"])
+@pytest.mark.parametrize("modo", ["--systemd", "--docker", "--terminal", "auto"])
 @pytest.mark.parametrize("etapa", ["conferir", "executar", "status", "empacotar"])
 def test_lancador_ubuntu_preserva_ambiente_e_propaga_retorno(bash, repositorio, etapa, modo):
     raiz = repositorio
@@ -53,8 +55,8 @@ def test_lancador_ubuntu_preserva_ambiente_e_propaga_retorno(bash, repositorio, 
 [[ "$PYTHONHASHSEED" == 0 && "$OMP_NUM_THREADS" == 1 && "$MKL_NUM_THREADS" == 1 ]]
 [[ "$OPENBLAS_NUM_THREADS" == 1 && "$NUMEXPR_NUM_THREADS" == 1 && "$PYTHONUTF8" == 1 ]]
 [[ "$R_LIBS_USER" == "$PWD/.venv/R-library" && -z ${TIMETABLE_CODIGO_JSON:-} ]]
-if [[ ${SUPERVISOR_TESTE:-} == docker ]]; then
-    [[ "$TIMETABLE_PROFESSOR_DOCKER" == 1 && -z ${TIMETABLE_PROFESSOR_SYSTEMD:-} ]]
+if [[ ${SUPERVISOR_TESTE:-} == tini ]]; then
+    [[ "$TIMETABLE_PROFESSOR_TINI" == 1 && -z ${TIMETABLE_PROFESSOR_SYSTEMD:-} ]]
 elif [[ ${SUPERVISOR_TESTE:-} == systemd ]]; then
     [[ "$INVOCATION_ID" == teste && "$TIMETABLE_PROFESSOR_SYSTEMD" == 1 ]]
 fi
@@ -75,8 +77,8 @@ exec "$@"
     escrever_comando(raiz / "bin/tini", """
 [[ "$1 $2 $3" == "-s -g --" ]]
 shift 3
-export SUPERVISOR_TESTE=docker
-echo docker
+export SUPERVISOR_TESTE=tini
+echo tini
 exec "$@"
 """)
     argumentos = [] if modo == "auto" else [modo]
@@ -88,10 +90,10 @@ exec "$@"
                                         TIMETABLE_CODIGO_JSON="revisao_anterior"),
     )
     assert proc.returncode == 17, proc.stderr
-    supervisor = modo.removeprefix("--")
+    supervisor = "systemd" if modo == "--systemd" else "tini"
     if modo == "auto":
         container = Path("/.dockerenv").is_file() or Path("/run/.containerenv").is_file()
-        supervisor = "docker" if container else "systemd"
+        supervisor = "tini" if container else "systemd"
     esperado = [supervisor, etapa] if etapa in {"executar", "conferir"} else [etapa]
     assert proc.stdout.splitlines() == esperado
 
@@ -100,7 +102,7 @@ exec "$@"
     sys.platform != "linux" or not shutil.which("tini"), reason="Exige Linux e tini"
 )
 @pytest.mark.parametrize("sinal", [signal.SIGTERM, signal.SIGINT])
-def test_tini_encerra_worker_que_ignora_ctrl_c(bash, repositorio, sinal):
+def test_tini_encerra_worker_que_ignora_ctrl_c(repositorio, sinal):
     (repositorio / "grupo.py").write_text("""
 import os
 import signal
@@ -119,16 +121,16 @@ if sys.argv[1] == "worker":
     signal.pause()
 else:
     sys.path.insert(0, os.environ["FONTES_TESTE"])
-    from timetable.experiments.irace_professor import interromper_grupo_docker
+    from timetable.experiments.irace_professor import interromper_grupo_tini
     assert os.getpgrp() == os.getpid()
-    signal.signal(signal.SIGINT, interromper_grupo_docker)
-    signal.signal(signal.SIGTERM, interromper_grupo_docker)
+    signal.signal(signal.SIGINT, interromper_grupo_tini)
+    signal.signal(signal.SIGTERM, interromper_grupo_tini)
     Popen([sys.executable, __file__, "worker"])
     signal.pause()
 """, encoding="utf-8")
     escrever_comando(repositorio / ".venv/bin/python", 'exec "$PYTHON_TESTE" grupo.py coordenador')
     with subprocess.Popen(
-        [bash, LANCADOR.as_posix(), "executar", "--docker"], cwd=repositorio,
+        [sys.executable, ENTRADA_PYTHON.as_posix()], cwd=repositorio,
         env=dict(os.environ, PYTHON_TESTE=sys.executable, FONTES_TESTE=str(RAIZ)),
         start_new_session=True, stdout=subprocess.PIPE, text=True,
     ) as processo:

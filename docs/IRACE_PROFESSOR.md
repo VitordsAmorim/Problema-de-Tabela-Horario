@@ -1,54 +1,49 @@
-# Rodar o irace da UFES no Docker com Ubuntu
+# Rodar o irace da UFES no Ubuntu
 
-Abra um terminal Bash **dentro do container** Ubuntu 22.04, 24.04 ou 26.04 (x86-64).
-Use uma pasta em volume persistente para guardar o repositório e os resultados.
+O experimento sintoniza o ALNS e o BRKGA de uma chave nas seis instâncias de treino.
+Abra o terminal do Ubuntu 22.04, 24.04 ou 26.04 (x86-64) em uma pasta onde possa
+guardar o projeto e os resultados.
 
 ## 1. Clonar ou atualizar o repositório
 
-**Se já clonou e o erro do systemd ocorreu antes da campanha**, cole este bloco
-dentro da pasta `PTH` e siga para a etapa 2.
+Se já tem a pasta `PTH` e a campanha ainda não começou, entre nela e atualize a versão.
 
 ```bash
-git fetch origin tag irace-ufes-14dias-docker && git switch --detach irace-ufes-14dias-docker
+git fetch origin tag irace-ufes-14dias-python && git switch --detach irace-ufes-14dias-python
 ```
 
-**Na primeira instalação**, cole este bloco na pasta persistente onde deseja criar `PTH`.
+Na primeira instalação, use este comando para criar a pasta `PTH` e entrar nela.
 
 ```bash
-if ! command -v git >/dev/null || [ ! -s /etc/ssl/certs/ca-certificates.crt ]; then
-    admin=()
-    if [ "$(id -u)" != 0 ]; then admin=(sudo); fi
-    "${admin[@]}" apt-get update && "${admin[@]}" apt-get install -y git ca-certificates
-fi
-git clone --branch irace-ufes-14dias-docker https://github.com/VitordsAmorim/Problema-de-Tabela-Horario.git PTH && cd PTH
+git clone --branch irace-ufes-14dias-python https://github.com/VitordsAmorim/Problema-de-Tabela-Horario.git PTH && cd PTH
 ```
+
+Se faltar o Git, rode `sudo apt-get update && sudo apt-get install -y git ca-certificates`
+e repita a clonagem. Como `root`, omita o `sudo`.
 
 ## 2. Instalar as dependências
 
 ```bash
-bash scripts/manutencao/preparar_irace_professor.sh --docker
+bash scripts/manutencao/preparar_irace_professor.sh
 ```
 
-Execute como usuário com acesso a `sudo` ou como `root` no container.
-O script prepara a `.venv` com Python 3.11.9 e instala R 4.6.1, irace 4.4.3, o compilador
-C++ e o supervisor leve Tini. Prossiga quando aparecer **“Seis grades conferidas”**.
+O preparo usa `sudo` ou `root` para instalar os pacotes do Ubuntu, cria a `.venv` com
+Python 3.11.9 e instala R 4.6.1, irace 4.4.3 e o compilador C++.
+Prossiga quando aparecer **“Seis grades conferidas”**.
 
 ## 3. Rodar o experimento com Python
 
 ```bash
-.venv/bin/python -m timetable.experiments.irace_professor executar --docker
+python3 scripts/experimentos/rodar_irace.py
 ```
 
-Esse comando já usa o Python da `.venv`. Ele chama o irace no R e sintoniza primeiro o
-ALNS e depois o BRKGA de uma chave nas seis instâncias de treino.
-A execução fica em primeiro plano. Mantenha a sessão, o container e o servidor ativos
-durante a coleta, que pode levar até 14 dias.
-
-Para consultar o progresso em outro terminal do mesmo container, entre na pasta `PTH` e rode
-`.venv/bin/python -m timetable.experiments.irace_professor status`. Se a execução for interrompida,
-repita o comando da etapa 3 na mesma máquina, no mesmo container e na mesma pasta.
-O prazo conta do início original.
+O comando usa a `.venv` automaticamente e roda os dois métodos em sequência.
+Deixe a sessão aberta e a máquina ligada e acordada durante a coleta, que pode levar até 14 dias.
 
 Ao terminar, envie **`PTH/outputs/ufes/alns/irace/professor_14dias_entrega.zip`**.
-O arquivo reúne os resultados e os tempos dos dois métodos. Para enviar uma coleta interrompida,
-após a parada rode `.venv/bin/python -m timetable.experiments.irace_professor empacotar`.
+O ZIP reúne os resultados e os tempos dos dois métodos.
+
+Para acompanhar de outro terminal, entre na pasta `PTH` e rode
+`python3 scripts/experimentos/rodar_irace.py status`. Se a coleta parar, repita o
+comando da etapa 3 na mesma pasta e no mesmo ambiente para retomar dentro do prazo original.
+Para entregar resultados parciais após a parada, use `python3 scripts/experimentos/rodar_irace.py empacotar`.
