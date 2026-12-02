@@ -267,9 +267,24 @@ def interromper_grupo_docker(sinal: int, quadro: FrameType | None) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("etapa", choices=["conferir", "executar", "status", "empacotar", "compactar"])
-    ap.add_argument("--rscript", default=shutil.which("Rscript") or
-                    "C:/Program Files/R/R-4.6.1/bin/Rscript.exe")
+    ap.add_argument("--rscript", help="Executável Rscript")
+    ap.add_argument("--docker", action="store_true",
+                    help="Iniciar em primeiro plano no container Ubuntu com Tini")
     args = ap.parse_args()
+    if args.docker:
+        if sys.platform != "linux":
+            ap.error("Use --docker no terminal do container Ubuntu.")
+        # O lançador volta ao módulo sem --docker, com a .venv e o ambiente do experimento.
+        scripts = Path(__file__).resolve().parents[2] / "scripts/experimentos"
+        lancador = scripts / "irace_professor_ufes.sh"
+        etapa = "empacotar" if args.etapa == "compactar" else args.etapa
+        ambiente = os.environ.copy()
+        if args.rscript:
+            ambiente["TT_RSCRIPT"] = args.rscript
+        os.execve("/bin/bash", ["bash", str(lancador), etapa, "--docker"], ambiente)
+    args.rscript = args.rscript or shutil.which("Rscript") or (
+        "C:/Program Files/R/R-4.6.1/bin/Rscript.exe" if os.name == "nt" else "Rscript"
+    )
     raiz = raiz_dados().resolve()
     controle, metodos, destino = pastas(raiz)
     trava = controle.parent / "controle_professor_14dias"

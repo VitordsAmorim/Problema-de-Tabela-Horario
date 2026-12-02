@@ -33,21 +33,22 @@ Execute como usuário com acesso a `sudo` ou como `root` no container.
 O script prepara a `.venv` com Python 3.11.9 e instala R 4.6.1, irace 4.4.3, o compilador
 C++ e o supervisor leve Tini. Prossiga quando aparecer **“Seis grades conferidas”**.
 
-## 3. Rodar o experimento
+## 3. Rodar o experimento com Python
 
 ```bash
-bash scripts/experimentos/irace_professor_ufes.sh executar --docker
+.venv/bin/python -m timetable.experiments.irace_professor executar --docker
 ```
 
-Um comando sintoniza o ALNS e depois o BRKGA de uma chave nas seis instâncias de treino.
+Esse comando já usa o Python da `.venv`. Ele chama o irace no R e sintoniza primeiro o
+ALNS e depois o BRKGA de uma chave nas seis instâncias de treino.
 A execução fica em primeiro plano. Mantenha a sessão, o container e o servidor ativos
 durante a coleta, que pode levar até 14 dias.
 
 Para consultar o progresso em outro terminal do mesmo container, entre na pasta `PTH` e rode
-`bash scripts/experimentos/irace_professor_ufes.sh status`. Se a execução for interrompida,
+`.venv/bin/python -m timetable.experiments.irace_professor status`. Se a execução for interrompida,
 repita o comando da etapa 3 na mesma máquina, no mesmo container e na mesma pasta.
 O prazo conta do início original.
 
 Ao terminar, envie **`PTH/outputs/ufes/alns/irace/professor_14dias_entrega.zip`**.
 O arquivo reúne os resultados e os tempos dos dois métodos. Para enviar uma coleta interrompida,
-após a parada rode `bash scripts/experimentos/irace_professor_ufes.sh empacotar`.
+após a parada rode `.venv/bin/python -m timetable.experiments.irace_professor empacotar`.
