@@ -5,7 +5,10 @@ if (modo_check) args <- head(args, -1L)
 if (!length(args) %in% c(15L, 17L)) stop("Argumentos do executor inválidos")
 pasta <- normalizePath(args[1], winslash = "/", mustWork = TRUE)
 rodada <- normalizePath(args[2], winslash = "/", mustWork = TRUE)
-python <- normalizePath(args[3], winslash = "/", mustWork = TRUE)
+# No Ubuntu, o executável de uma venv é um link. O target precisa iniciar pela venv.
+if (!file.exists(args[3])) stop("Python do target ausente: ", args[3])
+python <- file.path(normalizePath(dirname(args[3]), winslash = "/", mustWork = TRUE),
+                    basename(args[3]))
 raiz <- normalizePath(args[4], winslash = "/", mustWork = TRUE)
 if (as.character(packageVersion("irace")) != "4.4.3") stop("Exige irace 4.4.3")
 setwd(rodada)

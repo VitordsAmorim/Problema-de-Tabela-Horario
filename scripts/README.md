@@ -13,7 +13,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Tarefa | Comando/fonte |
 |---|---|
 | CLI | `python -m timetable.cli` |
-| Sintonia de 14 dias no computador da UFES, ALNS e BRKGA de uma chave | [irace_professor_ufes.bat](experimentos/irace_professor_ufes.bat) com `conferir`, `executar`, `status` ou `empacotar`. [Instalação e entrega](../README.md#experimento-de-14-dias-na-ufes) |
+| Sintonia de 14 dias na UFES | [Preparar Windows](manutencao/preparar_irace_professor.bat) ou [preparar Ubuntu](manutencao/preparar_irace_professor.sh). Rodar o [BAT](experimentos/irace_professor_ufes.bat) ou o [script Bash](experimentos/irace_professor_ufes.sh) com `conferir`, `executar`, `status` ou `empacotar`. [Comandos do professor](../docs/IRACE_PROFESSOR.md) |
 | Campanhas ALNS/BRKGA | `python -m timetable.experiments.comparacao.cli --help` |
 | Sequência VIX: ALNS → BRKGA API, cinco dias por método | `experimentos/iniciar_irace_ufes_5dias.bat`; aceita `conferir`, `status` ou `executar` (padrão), chamando diretamente o Python local |
 | ALNS histórico selecionado no irace VIX, dez instâncias na Brisingr | `experimentos/rodar_alns_pos_irace.ps1 -Etapa Conferir` |

@@ -82,7 +82,7 @@ SHA-256 de cada árvore. As junções nos caminhos históricos preservam os leit
 A nova campanha do professor grava controle, ambiente, comprovantes das seis grades
 e respectivos tempos de construção em `ufes/alns/irace/professor_14dias_controle/`.
 Cada método tem uma pasta `ufes/<metodo>/irace/professor_14dias_<metodo>/`, com
-rodadas e seleção. O BAT gera `ufes/alns/irace/professor_14dias_entrega.zip` e
+rodadas e seleção. O lançador gera `ufes/alns/irace/professor_14dias_entrega.zip` e
 verifica os hashes antes de apresentar o arquivo para envio.
 
 | Consultar no ZIP do professor | O que contém |
