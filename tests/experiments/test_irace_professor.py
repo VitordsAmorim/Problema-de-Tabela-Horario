@@ -21,6 +21,29 @@ from timetable.experiments.comparacao.protocolo import conferir_origem, identida
 pytestmark = pytest.mark.rapido
 
 
+@pytest.mark.parametrize("rscript", [None, "/opt/R do professor/bin/Rscript"])
+def test_python_docker_encaminha_etapa_e_r_ao_lancador(monkeypatch, rscript):
+    argumentos = ["irace_professor", "executar", "--docker"]
+    if rscript:
+        argumentos.extend(["--rscript", rscript])
+    monkeypatch.setattr(professor.sys, "argv", argumentos)
+    monkeypatch.setattr(professor.sys, "platform", "linux")
+    monkeypatch.setattr(professor, "raiz_dados", lambda: RAIZ)
+    monkeypatch.setenv("TT_RSCRIPT", "/opt/R-instalado/Rscript")
+
+    def substituir(executavel, comando, ambiente):
+        assert Path(executavel).name == "bash"
+        assert Path(comando[1]) == RAIZ / "scripts/experimentos/irace_professor_ufes.sh"
+        assert list(comando[2:]) == ["executar", "--docker"]
+        assert ambiente["TT_RSCRIPT"] == (rscript or "/opt/R-instalado/Rscript")
+        raise SystemExit(17)
+
+    monkeypatch.setattr(professor.os, "execve", substituir)
+    with pytest.raises(SystemExit) as encerramento:
+        professor.main()
+    assert encerramento.value.code == 17
+
+
 @pytest.mark.parametrize("grupo_proprio", [False, True])
 def test_conferencia_docker_exige_grupo_isolado(monkeypatch, tmp_path, grupo_proprio):
     monkeypatch.setattr(professor.sys, "platform", "linux")
