@@ -1136,10 +1136,11 @@ tempo nas doze execuções. Das oito execuções acima do alvo, três foram obse
 [tabela da dissertação](../Artigo_Dissertacao/tabelas/tempo_ate_otimo_milp_ufes.tex)
 registra o tempo até a melhor FO, até o alvo, até a prova e até o retorno do solver.
 A [Tabela 7 do artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/milp_ufes_consolidado.tex)
-reúne as 39 execuções da referência e as 14 da complementar. Para cada instância e solver,
-apresenta a menor FO factível obtida e o primeiro instante de chegada documentado em uma
-das execuções que atingiram esse valor. O instante ficou sem registro no CPLEX para
-VIX_20241 e VIX_20251 e no GLPK para a Toy.
+reúne as 39 execuções da referência e as 14 da complementar. Cada par solver e instância
+tem a melhor FO factível obtida e, quando houve certificado próprio, o tempo de otimização
+até a prova. O CPLEX certificou as 13 instâncias na referência. O HiGHS certificou 11
+na referência e as duas restantes na complementar. O GLPK encerrou todas as execuções
+por tempo, inclusive as que igualaram o ótimo da referência.
 
 ### Referência e comparação de solvers
 

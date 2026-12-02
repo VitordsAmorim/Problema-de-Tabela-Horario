@@ -624,12 +624,11 @@ repetiram do zero os 14 pares de solver e instância que ficaram acima de
 $z^*$ na campanha de uma hora. As execuções usaram os mesmos pesos e
 fixações, uma \emph{thread}, nenhum início MIP e limite de 10.800~s.
 A Tabela~\ref{tab:tempo-ate-otimo-milp-ufes} reúne as 39 execuções da campanha
-de referência e as 14 da complementar. Para cada solver e instância, apresenta
-a menor FO factível obtida nas duas campanhas e o primeiro instante registrado em
-que uma execução atingiu esse valor, contado a partir do início da respectiva
-resolução. O HiGHS certificou os dois ótimos que faltavam. O GLPK atingiu o ótimo
-de referência em quatro das doze instâncias reais e encerrou as doze execuções
-complementares por tempo.
+de referência e as 14 da complementar. Para cada solver e instância, apresenta a
+melhor FO factível obtida e o tempo até a prova de ótimo pelo próprio solver.
+O HiGHS certificou onze ótimos na campanha de referência, incluindo a Toy, e os
+dois restantes na complementar. O GLPK igualou $z^*$ em quatro das doze instâncias
+reais e na Toy. Suas execuções encerraram por limite de tempo, sem prova de ótimo.
 
 \input{tabelas/milp_ufes_consolidado.tex}
 

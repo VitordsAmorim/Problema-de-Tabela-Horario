@@ -10,11 +10,12 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 `tuning/irace/scenarios/alns_reativo_740_4inst/` permanece para reprodução.
 
 O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e resultados
-separados, controle uniforme e referências externas de qualidade. A Tabela 7 reúne, por instância,
-a melhor FO de CPLEX, HiGHS e GLPK nas duas campanhas MILP e o tempo documentado
-até cada valor. As Tabelas 8 e 9 apresentam as coletas das últimas configurações
-selecionadas na VIX. O ALNS usa 20 sementes por instância e o BRKGA de uma chave usa
-cinco. A dissertação apresenta essas mesmas coletas e detalha as duas campanhas MILP.
+separados, controle uniforme e referências externas de qualidade. A Tabela 7 informa, por
+instância e solver, a melhor FO das duas campanhas MILP e o tempo até a prova de ótimo.
+O CPLEX e o HiGHS certificaram as 13 instâncias. O GLPK encerrou por tempo nas 13.
+As Tabelas 8 e 9 apresentam as coletas das últimas configurações selecionadas na VIX.
+O ALNS usa 20 sementes por instância e o BRKGA de uma chave usa cinco. A dissertação
+apresenta essas mesmas coletas e detalha as duas campanhas MILP.
 
 A sintonia BRKGA de uma chave a 600 s na VIX selecionou `r02_elite002` nas seis
 instâncias de treino, três de cada campus. As duas rodadas ALNS e sua seleção

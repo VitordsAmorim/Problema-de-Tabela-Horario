@@ -13,6 +13,13 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 01/12/2026 — Tempo até a prova de ótimo dos três solvers na Tabela 7
+
+A Tabela 7 usa o tempo até a certificação pelo próprio solver. O CPLEX fornece a referência
+exata da Tabela 6. O HiGHS também certificou os 13 ótimos, dois deles na campanha
+complementar. O GLPK encerrou por tempo nas 13 instâncias. Suas melhores FOs permanecem
+na tabela e o travessão identifica a ausência de prova no prazo.
+
 ## 01/12/2026 — Sintonia direta no treino em uma janela compartilhada na UFES
 
 O novo protocolo destina os 14 dias a ampliar a exploração do ALNS e do BRKGA de
