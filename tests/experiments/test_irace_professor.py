@@ -3,6 +3,7 @@
 import copy
 import csv
 import platform
+import signal
 import subprocess
 from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
@@ -18,6 +19,42 @@ from timetable.experiments.comparacao.prazo import PrazoAtingido, conferir_prazo
 from timetable.experiments.comparacao.protocolo import conferir_origem, identidade, validar_plano
 
 pytestmark = pytest.mark.rapido
+
+
+@pytest.mark.parametrize("grupo_proprio", [False, True])
+def test_conferencia_docker_exige_grupo_isolado(monkeypatch, tmp_path, grupo_proprio):
+    monkeypatch.setattr(professor.sys, "platform", "linux")
+    monkeypatch.setattr(professor.sys, "argv", ["irace_professor", "conferir"])
+    monkeypatch.setenv("TIMETABLE_PROFESSOR_DOCKER", "1")
+    monkeypatch.delenv("TIMETABLE_PROFESSOR_SYSTEMD", raising=False)
+    grupo = professor.os.getpid() if grupo_proprio else -1
+    monkeypatch.setattr(professor.os, "getpgrp", lambda: grupo, raising=False)
+    manipuladores = {}
+    monkeypatch.setattr(signal, "signal", manipuladores.__setitem__)
+    monkeypatch.setattr(professor, "raiz_dados", lambda: tmp_path)
+    monkeypatch.setattr(professor, "carregar_perfil", lambda _: ({}, {}))
+    monkeypatch.setattr(professor, "conferir_referencias", lambda *_: {})
+    monkeypatch.setattr(professor, "ambiente_local", lambda *_: {})
+    monkeypatch.setattr(campanha, "codigo_atual", lambda: {"commit": "teste"})
+    if not grupo_proprio:
+        with pytest.raises(ValueError, match="irace_professor_ufes.sh"):
+            professor.main()
+        assert not manipuladores
+        return
+    assert professor.main() == 0
+    assert manipuladores == {s: professor.interromper_grupo_docker
+                             for s in (signal.SIGINT, signal.SIGTERM)}
+
+
+@pytest.mark.parametrize("sinal", [signal.SIGINT, signal.SIGTERM])
+def test_interrupcao_do_coordenador_docker_envia_term_ao_grupo(monkeypatch, sinal):
+    eventos = []
+    monkeypatch.setattr(signal, "signal", lambda *args: eventos.append(args))
+    monkeypatch.setattr(professor.os, "killpg", lambda *args: eventos.append(args), raising=False)
+    with pytest.raises(SystemExit) as encerramento:
+        professor.interromper_grupo_docker(sinal, None)
+    assert eventos == [(signal.SIGTERM, signal.SIG_IGN), (professor.os.getpid(), signal.SIGTERM)]
+    assert encerramento.value.code == 128 + sinal
 
 
 @pytest.mark.parametrize("metodo,n,controle", [("alns", 11, 5), ("brkga", 5, 4)])
