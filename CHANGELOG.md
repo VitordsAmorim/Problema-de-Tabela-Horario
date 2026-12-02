@@ -15,6 +15,11 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ## 02/12/2026 — Métodos correntes do ITC e seleção reativa do ALNS
 
+O diagnóstico descritivo nas 21 instâncias registra o primeiro instante em que a
+melhor grade factível ficou disponível, sob orçamento total comum aos dois métodos.
+A FO da grade só entra na tabela após conferência com o validador oficial.
+As colunas de ótimo e melhor valor conhecido distinguem prova de referência factível.
+
 Por orientação do autor, o BRKGA ITC usa uma chave por aula e prioriza a aula com menos
 posições admissíveis. A API C++ evolui a população e o Python decodifica e avalia em UD2.
 A variante inativa usa uma segunda chave para a inserção e compartilha a regra de

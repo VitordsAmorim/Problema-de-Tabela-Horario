@@ -72,6 +72,10 @@ Layout: `outputs/<ufes|itc>/<metodo>/{campanhas,irace}/<nome>/`.
 Métodos: `solucoes_construtivas`, `alns`, `brkga`, `milp` (UFES).
 O caminho é estável; estado e finalidade ficam nos metadados.
 
+No [diagnóstico das 21 instâncias ITC](../docs/ITC2007.md#diagnóstico-das-21-instâncias-com-alns-e-brkga),
+`itc/alns/campanhas/<nome>/execucoes.csv` reúne os dois métodos. Cada linha aponta para
+a grade e o log do validador na pasta da respectiva campanha, quando disponíveis.
+
 As referências atuais de sintonia UFES são o ALNS de cinco dias, concluído em
 22/11/2026 com `r02_elite004`, e o BRKGA de uma chave, concluído em 01/12/2026
 com `r02_elite002`. Nesta máquina, seis conjuntos anteriores de sintonia, seleção
