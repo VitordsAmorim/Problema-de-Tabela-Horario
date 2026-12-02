@@ -1,5 +1,6 @@
 """Teste integrado da CLI na Toy ITC com motor nativo e validador oficial."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -26,8 +27,9 @@ def test_metodos_itc_na_toy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ofi
     saida = tmp_path / "outputs/itc"
     main([*cli, "--etapa", "construir", "--seed", "42"])
     manifesto = saida / "solucoes_construtivas/testes/atual/manifesto.json"
+    tempo_alns_s = int(os.environ.get("ITC_TOY_TEMPO_ALNS_S", "2"))
     main([*cli, "--etapa", "alns", "--seed", "7", "--seed-construcao", "42",
-          "--manifesto-iniciais", str(manifesto), "--tempo-max-s", "2",
+          "--manifesto-iniciais", str(manifesto), "--tempo-max-s", str(tempo_alns_s),
           "--horizonte-resfriamento-iteracoes", "2"])
     main([*cli, "--metodo", "brkga", "--seed", "7", "--populacao", "12", "--geracoes", "5",
           "--criterio-parada", "geracoes"])
@@ -39,6 +41,10 @@ def test_metodos_itc_na_toy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ofi
         assert orcamento["orcamento_completo"]
         if metodo == "alns":
             assert orcamento["motivo_parada"] == "tempo"
+            assert orcamento["tempo_max_s"] == tempo_alns_s
+            tempo_medido = registro["tempos_s"]["alns"]
+            assert tempo_medido >= tempo_alns_s
+            print(f"ALNS | tempo de busca {tempo_medido:.3f} s | limite {tempo_alns_s} s")
             assert orcamento["iters_executadas"] > 2
             termico = registro["alns"]["cronograma_efetivo"]
             assert termico["parametrizacao"] == "absoluta"
