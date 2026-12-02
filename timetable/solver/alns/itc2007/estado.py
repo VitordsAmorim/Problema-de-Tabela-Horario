@@ -19,7 +19,7 @@ class Estado(EstadoConstrucao):
         # À medida que insiro as aulas, desconto os dias que a disciplina passa a cumprir.
         self.custos['minimum_working_days'] = sum(
             c.min_dias * PESOS['minimum_working_days'] for c in instancia.disciplinas.values())
-        ids = Counter()
+        ids: Counter[str] = Counter()
         for a in sorted(solucao.alocacoes):
             self.inserir((a.disciplina, ids[a.disciplina]), a)
             ids[a.disciplina] += 1

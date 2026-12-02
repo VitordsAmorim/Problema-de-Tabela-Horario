@@ -2,7 +2,9 @@
 
 import csv
 import statistics
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any, TypeGuard
 
 from .campanha import gravar, resultados
 from .estatistica import comparar_blocos, intervalo_media, postos
@@ -30,12 +32,17 @@ def estatisticas(valores: list[float]) -> dict:
     }
 
 
+def _medias_completas(medias: dict[str, list[float | None]]) -> TypeGuard[dict[str, list[float]]]:
+    """Só comparo as médias pareadas quando tenho uma FO para cada método em cada bloco."""
+    return all(fo is not None for serie in medias.values() for fo in serie)
+
+
 def resumir(pasta: Path) -> dict:
     m, linhas = resultados(pasta)
     p = m["plano"]
     cfgs = [c["id"] for c in p["configuracoes"]]
     grupos = []
-    ranks = {c: [] for c in cfgs}
+    ranks: dict[str, list[float]] = {c: [] for c in cfgs}
     for nome in p["instancias"]:
         for seed in p["sementes"]:
             bloco = {
@@ -92,7 +99,7 @@ def resumir(pasta: Path) -> dict:
         resumo["uso"] = "escolha_operacional"
     if p["etapa"] == "ablacao":
         pares = []
-        medias = {c: [] for c in ("reativa", "uniforme")}
+        medias: dict[str, list[float | None]] = {c: [] for c in ("reativa", "uniforme")}
         for nome in p["instancias"]:
             por_seed = {
                 (r["tarefa"]["seed"], r["tarefa"]["configuracao"]): r["observacao"]
@@ -109,7 +116,7 @@ def resumir(pasta: Path) -> dict:
         resumo["ablacao"] = {
             "pares": pares, "efeito": "Diferença positiva favorece a seleção reativa.",
             "inferencia_por_instancia": comparar_blocos(medias)
-            if all(v is not None for vs in medias.values() for v in vs) and len(pares) > 1
+            if _medias_completas(medias) and len(pares) > 1
             else {"motivo": "Poucas instâncias ou pares inviáveis"},
             "alcance": "Efeito de retirar adaptação mantendo os parâmetros da configuração reativa.",
         }
@@ -137,7 +144,7 @@ def resumir(pasta: Path) -> dict:
     return resumo
 
 
-def eventos(registro: dict) -> list[tuple[float, float, int]]:
+def eventos(registro: Mapping[str, Any]) -> list[tuple[float, float, int]]:
     deslocamento = registro["contabilidade"]["deslocamento_curva_s"]
     if registro["tipo"] == "execucao_brkga":
         evs = registro["brkga"]["eventos_melhoria"]
@@ -235,9 +242,9 @@ def comparar(pastas: list[Path], destino: Path) -> dict:
     )
     if len(coletados) < 2 or base["parallel"] != 1:
         raise ValueError("Comparação temporal exige dois planos sequenciais completos")
-    matrizes = {}
+    matrizes: dict[str, list[float | None]] = {}
     resumos = []
-    curvas = {}
+    curvas: dict[str, dict[str, list[dict]]] = {}
     for pasta, (m, linhas) in zip(pastas, coletados, strict=True):
         p = m["plano"]
         if any(p[k] != base[k] for k in campos) or p.get(
@@ -266,10 +273,9 @@ def comparar(pastas: list[Path], destino: Path) -> dict:
             )
             curvas.setdefault(nome, {})[nome_metodo] = curva(regs, p["tempo_total_s"])
         matrizes[nome_metodo] = medias
-    pode_inferir = all(v is not None for serie in matrizes.values() for v in serie)
     inferencia = (
         comparar_blocos(matrizes)
-        if pode_inferir and len(base["instancias"]) > 1
+        if _medias_completas(matrizes) and len(base["instancias"]) > 1
         else {"motivo": "Inferência recusada: poucas instâncias ou execução inviável"}
     )
     equivalentes = {e["avaliacao_final"] for e in base.get("equivalencias_declaradas", [])}
@@ -286,8 +292,7 @@ def comparar(pastas: list[Path], destino: Path) -> dict:
             "instancias": independentes,
             "inferencia": (
                 comparar_blocos(filtrada)
-                if len(independentes) > 1
-                and all(v is not None for serie in filtrada.values() for v in serie)
+                if len(independentes) > 1 and _medias_completas(filtrada)
                 else {"motivo": "Poucas instâncias ou execução inviável"}
             ),
         }

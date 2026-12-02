@@ -32,6 +32,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
            relogio: Callable[[], float] = time.perf_counter,
            medir_desempenho: bool = False) -> ResultadoBRKGA:
     ne, nm = parametros.validar()
+    limite_publicacao = parametros.tempo_max_s if parametros.criterio_parada == "tempo" else None
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("A semente da API deve ser inteira em [0, 2**32)")
     n = decodificador.tamanho
@@ -102,7 +103,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
             if res.factivel and (melhor is None or res.objetivo < melhor.resultado.objetivo):
                 incumbente = deepcopy(Individuo(cromossomo, res))
                 tempo = relogio() - inicio
-                if (parametros.criterio_parada == "tempo" and tempo >= parametros.tempo_max_s):
+                if limite_publicacao is not None and tempo >= limite_publicacao:
                     raise DecodificacaoInterrompida
                 melhor = incumbente
                 historico.append({"geracao": geracao, "avaliacao": avaliacoes,

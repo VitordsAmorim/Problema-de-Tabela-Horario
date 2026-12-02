@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
+
+if TYPE_CHECKING:
+    from timetable.experiments.contratos import SolucaoRegistrada
 
 
 def _obter_alocacao(sol: Any, id_aula: str) -> Any | None:
@@ -86,7 +89,7 @@ def serializar_solucao(
     *,
     aulas: Optional[List[Any]] = None,
     incluir_nao_alocadas: bool = True,
-) -> Dict[str, Any]:
+) -> SolucaoRegistrada:
     """
     Converte uma solução em um dicionário serializável em JSON.
     """
@@ -120,7 +123,7 @@ def serializar_solucao(
     else:
         total_alocadas = len(alocacoes)
 
-    payload = {
+    payload: SolucaoRegistrada = {
         "professores_fixos": dict(sorted(getattr(sol, "professores_fixos", {}).items())),
         "total_aulas": int(total_aulas),
         "alocadas": int(total_alocadas),

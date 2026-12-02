@@ -98,6 +98,7 @@ def salvar(path: Path | str, payload: Mapping[str, Any], perfil: str) -> Path:
         raise ValueError("Perfil deve ser compacto ou diagnostico")
     if payload.get("tipo") != "execucao_alns" or payload.get("versao") != 1:
         raise ValueError("O gravador exige um envelope canônico ALNS v1")
+    payload = dict(payload)
     serializar_json(payload)
     path = Path(path).absolute()
     base = path.parent.parent

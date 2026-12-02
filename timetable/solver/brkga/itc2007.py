@@ -48,7 +48,7 @@ class DecodificadorITC:
             aula = pendentes[c].pop(0)
             if not pendentes[c]:
                 del pendentes[c]
-            candidatos = []
+            candidatos: list[tuple[int, Alocacao]] = []
             # Para cada período livre, comparo as salas pelo quanto a inserção muda
             # a FO do ITC. Posso usar uma sala pequena pagando pelos alunos excedentes.
             for d, p, salas in opcoes[c]:

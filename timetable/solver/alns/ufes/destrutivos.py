@@ -75,7 +75,7 @@ Constraint Programming—CP98*, LNCS 1520, 417-431.
 from __future__ import annotations
 
 import random
-from typing import Dict, List, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple, TypedDict, TypeGuard
 
 from timetable.problems.ufes.domain.dominio import Timeslot
 from timetable.problems.ufes.evaluation.avaliador import Avaliador
@@ -89,7 +89,7 @@ from timetable.problems.ufes.solution.solucao import Solucao
 # =====================================================================
 
 
-def _eh_removivel(aula: Optional[Aula], sol: Solucao) -> bool:
+def _eh_removivel(aula: Optional[Aula], sol: Solucao) -> TypeGuard[Aula]:
     """Libera fixas sem sala somente com referência docente preservada."""
     if aula is None:
         return False
@@ -276,7 +276,7 @@ def _penalidades_soft_por_curso(sol: Solucao, avaliador: Avaliador) -> Dict[str,
 
     aval = avaliador.avaliar_componentes(sol)
     custos = custos_por_aula(sol, avaliador.aula_por_id, aval, avaliador.pesos_soft)
-    por_curso = {}
+    por_curso: dict[str, float] = {}
     for id_aula, valor in custos.items():
         curso = avaliador.aula_por_id[id_aula].codigo_curso
         por_curso[curso] = por_curso.get(curso, 0.0) + valor
@@ -340,6 +340,12 @@ def worst_curso_destroy(
 # =====================================================================
 
 
+def _par_de_cursos(a: Aula, b: Aula) -> tuple[str, str]:
+    """Uso a mesma chave para reencontrar o par em qualquer ordem."""
+    primeiro, segundo = sorted((a.codigo_curso, b.codigo_curso))
+    return primeiro, segundo
+
+
 def _precomputar_conflitos_entre_cursos(
     aulas: Sequence[Aula],
 ) -> Dict[Tuple[str, str], int]:
@@ -353,7 +359,7 @@ def _precomputar_conflitos_entre_cursos(
     for i in range(len(lista)):
         for j in range(i + 1, len(lista)):
             a, b = lista[i], lista[j]
-            chave = tuple(sorted([a.codigo_curso, b.codigo_curso]))
+            chave = _par_de_cursos(a, b)
             n_curr = len(set(a.curriculos) & set(b.curriculos))
             n_prof = len(set(a.professores) & set(b.professores))
             out[chave] = n_curr + n_prof
@@ -411,7 +417,7 @@ def related_destroy(
         oi = max(1, a.alunos)
         oj = max(1, b.alunos)
         termo_alunos = beta * min(oi, oj) / max(oi, oj)
-        chave = tuple(sorted([a.codigo_curso, b.codigo_curso]))
+        chave = _par_de_cursos(a, b)
         kij = conflitos_por_par.get(chave, 0)
         gi = max(1, len(a.curriculos))
         return termo_alunos + kij / (gi + 1)
@@ -1023,11 +1029,10 @@ def janelas_professor_destroy(
     detalhes = aval.soft_detalhes or {}
     pen_prof: Dict[str, float] = {}
     info = detalhes.get("janelas_professor")
-    if isinstance(info, dict):
-        bloco = info.get("por_professor") or {}
-        for prof, dados in bloco.items():
-            if dados.get("penalidade", 0) > 0:
-                pen_prof[prof] = _coletar_escalar(dados)
+    por_professor = (info.get("por_professor") or {}) if isinstance(info, dict) else {}
+    for prof, dados in por_professor.items():
+        if dados.get("penalidade", 0) > 0:
+            pen_prof[prof] = _coletar_escalar(dados)
     if not pen_prof:
         return random_destroy(
             sol=sol,
@@ -1052,7 +1057,7 @@ def janelas_professor_destroy(
         # Para cada dia, identifica candidatas "extremas"
         candidatos: List[str] = []
         for dia, lista in aulas_prof.items():
-            if len(lista) < 2 or info["por_professor"][prof]["dias"][dia]["penalidade"] <= 0:
+            if len(lista) < 2 or por_professor[prof]["dias"][dia]["penalidade"] <= 0:
                 continue
             lista.sort()
             # primeira e última do dia: contribuem mais para o "span" → janelas
@@ -1471,6 +1476,14 @@ DESCRICOES_DESTROY: Dict[str, str] = {
 }
 
 
+class _ArgumentosDestroy(TypedDict):
+    sol: Solucao
+    problema: Problema
+    aula_por_id: dict[str, Aula]
+    k: int
+    rng: random.Random
+
+
 def aplicar_destroy(
     nome: str,
     *,
@@ -1492,7 +1505,7 @@ def aplicar_destroy(
     Despachante público dos operadores de destruição (16 ativos). Recebe o nome e roteia para
     a função correspondente, repassando hiperparâmetros pertinentes.
     """
-    kwargs_comuns = dict(
+    kwargs_comuns: _ArgumentosDestroy = dict(
         sol=sol,
         problema=problema,
         aula_por_id=aula_por_id,

@@ -5,8 +5,9 @@ import platform
 import time
 from dataclasses import asdict, replace
 from pathlib import Path
+from typing import Any
 
-from timetable.solver.brkga.motor import ParametrosBRKGA, buscar
+from timetable.solver.brkga.motor import Decodificador, ParametrosBRKGA, buscar
 
 from .contratos import EstadoRegistrado, RegistroBRKGA
 from .persistencia import serializar_json, sha256_bytes
@@ -40,6 +41,8 @@ def conferir_referencia(ref: dict | None) -> Path | None:
 def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
               seed_referencia: int | None = None, rcl_tamanho: int = 3, perfil_pesos=None,
               chave_compartilhada: bool | None = None):
+    dec: Decodificador
+    entrada: dict[str, Any]
     if chave_compartilhada is None:
         chave_compartilhada = problema == 'ufes'
     if problema == 'itc2007_cbctt':
@@ -108,7 +111,6 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
               motor: str = 'python') -> RegistroBRKGA:
     inicio = time.perf_counter()
     motor_nativo = None
-    busca = buscar
     if motor == 'api_cpp':
         if problema != 'ufes':
             raise ValueError('API híbrida disponível somente para UFES')
@@ -117,7 +119,9 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
 
         busca = buscar_api
         _, motor_nativo = conferir_binario()
-    elif motor != 'python':
+    elif motor == 'python':
+        busca = buscar
+    else:
         raise ValueError('Motor BRKGA desconhecido')
     from .armazenamento import nome_seguro
     nome_seguro(run_id)

@@ -114,6 +114,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
            relogio: Callable[[], float] = time.perf_counter,
            medir_desempenho: bool = False) -> ResultadoBRKGA:
     ne, nm = parametros.validar()
+    limite_publicacao = parametros.tempo_max_s if parametros.criterio_parada == 'tempo' else None
     if type(decodificador.tamanho) is not int or decodificador.tamanho < 0:
         raise ValueError('Tamanho de cromossomo inválido')
     rng = rng if rng is not None else random.Random(seed)
@@ -152,7 +153,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         inicio_avaliacao = time.perf_counter() if medir_desempenho else None
         inicio_dec = time.perf_counter() if medir_desempenho else None
         res = decodificador.decodificar(cromossomo, interromper=esgotado)
-        if medir_desempenho:
+        if inicio_dec is not None:
             medir('decodificacao', inicio_dec)
         if (not math.isfinite(res.objetivo) or res.faltantes < 0 or res.violacoes < 0
                 or (res.factivel and (res.faltantes or res.violacoes))):
@@ -160,7 +161,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         # Peço ao decodificador que reconte os custos na grade, mesmo que faltem aulas.
         inicio_validacao = time.perf_counter() if medir_desempenho else None
         decodificador.validar(res)
-        if medir_desempenho:
+        if inicio_validacao is not None:
             medir('validacao', inicio_validacao)
         if parametros.criterio_parada == 'tempo' and esgotado():
             raise DecodificacaoInterrompida
@@ -171,14 +172,13 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         if res.factivel and (melhor is None or res.objetivo < melhor.resultado.objetivo):
             incumbente = deepcopy(ind)
             tempo_publicacao = relogio() - inicio
-            if (parametros.criterio_parada == 'tempo'
-                    and tempo_publicacao >= parametros.tempo_max_s):
+            if limite_publicacao is not None and tempo_publicacao >= limite_publicacao:
                 raise DecodificacaoInterrompida
             melhor = incumbente
             historico.append({'geracao': geracao + int(etapa != 'inicial'),
                               'avaliacao': avaliacoes, 'objetivo': res.objetivo,
                               'tempo_s': tempo_publicacao, 'etapa': etapa})
-        if medir_desempenho:
+        if inicio_avaliacao is not None:
             medir('avaliacao', inicio_avaliacao)
         return ind
 
@@ -202,7 +202,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
                 inicial = deepcopy(ind.resultado)
         populacao.sort(key=ordenar)
         registrar()
-        if medir_desempenho:
+        if inicio_populacao is not None:
             tempo_populacao = time.perf_counter() - inicio_populacao
         while parametros.criterio_parada == 'tempo' or geracao < parametros.geracoes:
             if esgotado():
@@ -219,7 +219,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
             populacao = sorted(proxima, key=ordenar)
             geracao += 1
             registrar()
-            if medir_desempenho:
+            if inicio_geracao is not None:
                 medir('geracao', inicio_geracao)
     except DecodificacaoInterrompida:
         motivo = 'tempo'
@@ -227,7 +227,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         motivo = 'interrompida'
     if melhor is not None:
         decodificador.validar(melhor.resultado)
-    if medir_desempenho and tempo_populacao is None:
+    if inicio_populacao is not None and tempo_populacao is None:
         tempo_populacao = time.perf_counter() - inicio_populacao
     return ResultadoBRKGA(melhor, inicial, geracao, avaliacoes, iniciadas, n_iniciais,
                            n_factiveis, len(identidades), relogio() - inicio, motivo,

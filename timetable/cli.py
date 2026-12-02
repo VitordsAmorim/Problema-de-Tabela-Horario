@@ -147,16 +147,17 @@ def _executar_ufes(argv: list[str], raiz: Path) -> None:
     nomes = (
         [n.strip() for n in args.construtivos.split(",")]
         if args.construtivos
-        else [n for n in CONSTRUTIVOS if config["construtivos"][n]]
+        else [n for n in CONSTRUTIVOS if config["construtivos"].get(n)]
     )
     if not nomes or set(nomes) - set(CONSTRUTIVOS):
         parser.error("Lista de construtivos vazia ou desconhecida.")
     entradas = _instancias(args, config["execucao"]["instancias"], parser)
     params = config["parametros"]["alns"]
     _ajustar_orcamento(args, params, parser)
-    dir_iniciais = caminho_output(
-        raiz / (args.dir_construtivos or config["execucao"]["dir_construtivos"])
-    )
+    diretorio = args.dir_construtivos or config["execucao"]["dir_construtivos"]
+    if diretorio is None:
+        parser.error("Informe dir_construtivos na configuração ou use --dir-construtivos.")
+    dir_iniciais = caminho_output(raiz / diretorio)
     if args.solucao_inicial:
         args.solucao_inicial = caminho_output(args.solucao_inicial)
     cfg = ExperimentConfig(

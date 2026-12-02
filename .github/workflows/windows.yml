@@ -42,6 +42,10 @@ jobs:
         run: >-
           python -m mypy --follow-imports=silent --disallow-untyped-defs
           --disallow-any-unimported timetable/problems/ufes/contexto.py
+      - name: Conferir tipos dos métodos UFES e ITC
+        run: >-
+          python -m mypy --follow-imports=silent timetable/solver/base.py
+          timetable/solver/alns timetable/solver/brkga timetable/solver/cplex
   testes:
     runs-on: windows-latest
     strategy:

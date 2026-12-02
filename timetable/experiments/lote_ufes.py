@@ -421,7 +421,9 @@ def main(argv: list[str] | None = None) -> None:
         ap.error("Retomada e resumo usam as sementes e iniciais congeladas no plano")
     raiz = raiz_dados()
     nome = args.preparar or args.executar or args.resumir
-    pasta = raiz / "outputs/ufes/alns/campanhas" / nome_seguro(nome) if nome else None
+    pasta = raiz / "outputs/ufes/alns/campanhas"
+    if not args.conferir:
+        pasta /= nome_seguro(nome)
     if args.executar:
         plano = ler_plano(pasta)
     if args.preparar or args.executar:

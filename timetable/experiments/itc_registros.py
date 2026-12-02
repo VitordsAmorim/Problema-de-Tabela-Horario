@@ -39,7 +39,8 @@ def salvar(path: Path | str, payload: Mapping[str, Any], perfil: str) -> Path:
     chave = path.relative_to(base).as_posix()
     caminho_interno(base, chave)
     txt = caminho_interno(base, path.with_suffix(".txt").relative_to(base).as_posix())
-    registro = copy.deepcopy(dict(payload))
+    payload = dict(payload)
+    registro = copy.deepcopy(payload)
     detalhar(registro)
     if not registro["depois"]["avaliacao"]["hard_ok"]:
         raise ValueError("Somente a melhor grade factível pode ser salva em TXT oficial")

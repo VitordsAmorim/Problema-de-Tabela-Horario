@@ -79,7 +79,7 @@ def _resolver_micro(instancia: Path, solver: str, emissor: Connection) -> None:
              relogio=supervisao.RelogioResolucao(emissor, limite_s=3.0))
 
 
-@pytest.mark.parametrize("solver", ["highs", "glpk"])
+@pytest.mark.parametrize("solver", ["cplex", "highs", "glpk"])
 def test_solver_real_grava_relogio_e_grade_no_registro(tmp_path, solver):
     exigir(solver)
     instancia = tmp_path / "Micro.txt"

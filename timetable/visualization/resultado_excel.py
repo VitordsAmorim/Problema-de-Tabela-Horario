@@ -1,6 +1,8 @@
 """Excel da solução final, derivado do registro canônico de cada problema."""
+from collections.abc import Mapping
 from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
 from timetable.experiments.artefatos import (
     assinatura_modelo_compativel,
@@ -12,8 +14,9 @@ from timetable.problems.ufes.contexto import montar_contexto
 from timetable.visualization.export_pipeline import exportar_excel_horarios
 
 
-def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
+def exportar_resultado_excel(resultado: Mapping[str, Any], diretorio: Path) -> Path:
     """Revalida e exporta somente `depois`, preservando o layout já existente."""
+    resultado = dict(resultado)
     if resultado.get("problema") == "itc2007_cbctt":
         from timetable.visualization.itc_excel import exportar_resultado_itc_excel
 
@@ -26,10 +29,13 @@ def exportar_resultado_excel(resultado: dict, diretorio: Path) -> Path:
         from timetable.experiments.cplex import normalizar_legado
         resultado = normalizar_legado(resultado)
     if brkga:
-        from timetable.experiments.brkga import detalhar, instancia_salva
+        from timetable.experiments.brkga import instancia_salva
         if milp:
-            from timetable.experiments.cplex import detalhar
-        detalhar(resultado)
+            from timetable.experiments.cplex import detalhar as detalhar_milp
+            detalhar_milp(resultado)
+        else:
+            from timetable.experiments.brkga import detalhar as detalhar_brkga
+            detalhar_brkga(resultado)
         if resultado['depois'] is None:
             raise ValueError('Sem solução final factível para Excel')
         instancia = instancia_salva(resultado)

@@ -3,14 +3,22 @@
 import argparse
 import contextlib
 import sys
+from collections.abc import Mapping
+from dataclasses import asdict
 from pathlib import Path
+from typing import Any
 
+from timetable.experiments.contratos import RegistroALNS, RegistroBRKGA
 from timetable.experiments.revisoes import raiz_dados
+from timetable.solver.alns.itc2007.config import ParametrosALNS as ParametrosALNSITC
+from timetable.solver.brkga.motor import ParametrosBRKGA
 
 from .protocolo import caminho
 
 
-def parametros(plano: dict, configuracao: dict) -> tuple[object, int]:
+def parametros(
+    plano: dict, configuracao: dict
+) -> tuple[ParametrosBRKGA | ParametrosALNSITC | dict[str, Any], int]:
     from .motor_brkga import conferir_motor
 
     conferir_motor({**plano, "configuracoes": [configuracao]})
@@ -21,11 +29,9 @@ def parametros(plano: dict, configuracao: dict) -> tuple[object, int]:
     if any(k in p for k in ("criterio_parada", "tempo_max_s", "geracoes", "iters")):
         raise ValueError("Critério e orçamento pertencem ao protocolo, não à sintonia")
     if plano["metodo"] == "brkga":
-        from timetable.solver.brkga.motor import ParametrosBRKGA
-
-        cfg = ParametrosBRKGA(**p, criterio_parada="tempo", tempo_max_s=plano["tempo_total_s"])
-        cfg.validar()
-        return cfg, rcl
+        brkga = ParametrosBRKGA(**p, criterio_parada="tempo", tempo_max_s=plano["tempo_total_s"])
+        brkga.validar()
+        return brkga, rcl
     if "rcl_tamanho" in configuracao["parametros"]:
         raise ValueError("ALNS não possui RCL de decodificador")
     horizonte = plano["horizonte_resfriamento_iteracoes"]
@@ -33,11 +39,9 @@ def parametros(plano: dict, configuracao: dict) -> tuple[object, int]:
         raise ValueError("Declare o horizonte geométrico escolhido no piloto")
     p.update(criterio_parada="tempo", tempo_max_s=plano["tempo_total_s"], iters=horizonte)
     if plano["problema"] == "itc2007_cbctt":
-        from timetable.solver.alns.itc2007.config import ParametrosALNS
-
-        cfg = ParametrosALNS(**p)
-        cfg.validar()
-        return cfg, rcl
+        itc = ParametrosALNSITC(**p)
+        itc.validar()
+        return itc, rcl
     from timetable.solver.alns.ufes.config import PARAMETROS_ALNS, PARAMETROS_ALNS_LEGADOS
     from timetable.solver.alns.ufes.parametros import (
         CAMPOS_TEMPERATURA_LEGADA,
@@ -65,7 +69,9 @@ def parametros(plano: dict, configuracao: dict) -> tuple[object, int]:
     return base, rcl
 
 
-def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Path) -> dict:
+def executar(
+    plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Path
+) -> RegistroALNS | RegistroBRKGA:
     raiz = raiz_dados()
     entrada = plano["entradas"][tarefa["instancia"]]
     fontes = Path(__file__).resolve().parents[3]
@@ -81,10 +87,10 @@ def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Pat
         if campo in tarefa:
             protocolo[campo] = tarefa[campo]
     with contextlib.redirect_stdout(sys.stderr):
-        if plano["metodo"] == "brkga":
-            from timetable.experiments.brkga import executar as rodar
+        if isinstance(params, ParametrosBRKGA):
+            from timetable.experiments.brkga import executar as rodar_brkga
 
-            return rodar(
+            return rodar_brkga(
                 plano["problema"],
                 instancia,
                 seed=tarefa["seed"],
@@ -104,10 +110,10 @@ def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Pat
                 # Planos legados sem o campo usavam dois genes; não reinterpretá-los.
                 chave_compartilhada=plano.get("genes_por_aula", 2) == 1,
             )
-        if plano["problema"] == "itc2007_cbctt":
-            from timetable.experiments.itc import executar as rodar
+        if isinstance(params, ParametrosALNSITC):
+            from timetable.experiments.itc import executar as rodar_alns_itc
 
-            return rodar(
+            return rodar_alns_itc(
                 instancia,
                 caminho(raiz, entrada["manifesto"]),
                 seed=tarefa["seed"],
@@ -146,7 +152,7 @@ def executar(plano: dict, tarefa: dict, cfg: dict, *, codigo: dict, destino: Pat
         )
 
 
-def observacao(registro: dict) -> dict:
+def observacao(registro: Mapping[str, Any]) -> dict:
     if not registro["orcamento"]["orcamento_completo"]:
         raise ValueError("Execução interrompida não pode entrar no ranking")
     final = registro.get("depois")
@@ -176,17 +182,15 @@ def observacao(registro: dict) -> dict:
     }
 
 
-def custo_irace(registro: dict) -> float:
+def custo_irace(registro: Mapping[str, Any]) -> float:
     obs = observacao(registro)
     # Ausência de incumbente factível é resultado válido, distinto de falha técnica.
     return float(obs["fo"]) if obs["factivel"] else 1e12
 
 
 def parametros_canonicos(plano: dict, cfg: dict) -> dict:
-    from dataclasses import asdict, is_dataclass
-
     p, rcl = parametros(plano, cfg)
-    valores = asdict(p) if is_dataclass(p) else dict(p)
+    valores = dict(p) if isinstance(p, dict) else asdict(p)
     for k in ("criterio_parada", "iters", "geracoes", "tempo_max_s"):
         valores.pop(k, None)
     if plano["metodo"] == "brkga":

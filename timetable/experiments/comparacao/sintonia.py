@@ -295,8 +295,7 @@ def target(argumentos: list[str]) -> None:
             tentativas.mkdir(exist_ok=True)
             i = len(list(tentativas.iterdir())) + 1
             destino = tentativas / f"{i:04d}"
-            r = executar(p, tarefa, cfg, codigo=m["codigo"], destino=destino)
-            custo_irace(r)
+            custo_irace(executar(p, tarefa, cfg, codigo=m["codigo"], destino=destino))
             paths = listar_registros(destino)
             r = ler_registro(paths[0])
             gravar(

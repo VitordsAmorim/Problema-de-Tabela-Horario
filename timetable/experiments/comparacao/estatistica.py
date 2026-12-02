@@ -3,9 +3,13 @@
 import itertools
 import random
 import statistics
+from collections.abc import Sequence
+from typing import TypeVar
+
+ChavePosto = TypeVar("ChavePosto", float, tuple[bool, float])
 
 
-def postos(valores: list[float]) -> list[float]:
+def postos(valores: Sequence[ChavePosto]) -> list[float]:
     ordenados = sorted(enumerate(valores), key=lambda x: x[1])
     saida = [0.0] * len(valores)
     i = 0

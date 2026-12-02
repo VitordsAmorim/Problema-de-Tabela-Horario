@@ -62,10 +62,12 @@ def supervisionar(funcao: Callable, argumentos: tuple, limite_s: float) -> int:
                     break
                 if fase == "inicio":
                     inicio = instante
-                else:
+                elif fase == "fim" and inicio is not None:
                     if instante - inicio > limite_s + MARGEM_RETORNO_S:
                         raise PrazoExcedido(limite_s, instante - inicio)
                     inicio = None
+                else:
+                    raise ValueError(f"Evento de supervisão fora de sequência: {fase!r}")
             elif not processo.is_alive():
                 break
             elif inicio is not None:
@@ -73,7 +75,10 @@ def supervisionar(funcao: Callable, argumentos: tuple, limite_s: float) -> int:
                 if decorrido > limite_s + MARGEM_RETORNO_S:
                     raise PrazoExcedido(limite_s, decorrido)
         processo.join()
-        return processo.exitcode
+        codigo = processo.exitcode
+        if codigo is None:
+            raise RuntimeError("Processo de resolução terminou sem código de saída")
+        return codigo
     finally:
         if processo.pid is not None and processo.is_alive():
             processo.terminate()

@@ -7,6 +7,8 @@ Aqui escolho quanto tempo dou à busca e guardo o que o solver conseguiu provar.
 import math
 import platform
 import time
+from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
@@ -110,7 +112,8 @@ def pico_memoria_mb():
 
 def buscar(contexto, *, referencia=None, inicio_mip=None,
            parametros: ParametrosCPLEX | None = None, montar_apenas: bool = False,
-           diagnostico: Path | None = None) -> dict:
+           diagnostico: Path | None = None,
+           medir_resolucao: Callable[[], AbstractContextManager] = nullcontext) -> dict:
     """Monto o MILP, peço sua resolução e reconstruo a grade para conferir o resultado."""
     params = parametros or ParametrosCPLEX()
     params.validar()
@@ -180,7 +183,8 @@ def buscar(contexto, *, referencia=None, inicio_mip=None,
             try:
                 # Entrego a formulação ao CPLEX. Ao retornar, ele pode ter uma grade,
                 # um certificado ou apenas a informação de que atingiu algum limite.
-                resultado = m.solve(log_output=log or False)
+                with medir_resolucao():
+                    resultado = m.solve(log_output=log or False)
             except DOcplexLimitsExceeded as exc:
                 # Registro que a licença recusou o tamanho desta formulação.
                 dados.update(status='limite_licenca', motivo_parada='licenca', erro=str(exc))

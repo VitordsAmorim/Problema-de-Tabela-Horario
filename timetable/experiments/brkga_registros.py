@@ -21,6 +21,7 @@ def grupo(registro: dict) -> str:
 def salvar(path: Path, payload: Mapping[str, Any], perfil: str) -> Path:
     if perfil not in {'compacto', 'diagnostico'} or payload.get('versao') != 1:
         raise ValueError('Perfil ou versão BRKGA inválidos')
+    payload = dict(payload)
     serializar_json(payload)
     path = Path(path).absolute()
     base = path.parent.parent

@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict
+from copy import deepcopy
 from pathlib import Path
 
+from timetable.problems.ufes.contexto import ContextoPipeline
 from timetable.problems.ufes.domain.recursos import Recurso
 from timetable.problems.ufes.domain.slots import Periodo
 from timetable.problems.ufes.solution.fixacoes import vincular_professores_fixos
@@ -14,7 +15,7 @@ from timetable.problems.ufes.solution.operacoes import alocar
 from timetable.problems.ufes.solution.solucao import Solucao
 from timetable.utils.solution_serializer import serializar_solucao
 
-from .contratos import EstadoRegistrado
+from .contratos import AvaliacaoRegistrada, EstadoRegistrado
 
 VERSAO_FORMATO = 1
 
@@ -61,9 +62,18 @@ def assinatura_modelo_compativel(assinatura: str | None) -> bool:
     return assinatura == atual or (atual == MODELO_REORGANIZADO and assinatura == MODELO_ANTES)
 
 
-def estado_solucao(sol, ctx) -> EstadoRegistrado:
+def estado_solucao(sol: Solucao, ctx: ContextoPipeline) -> EstadoRegistrado:
     aval = ctx.avaliador.avaliar(sol)
-    return {"solucao": serializar_solucao(sol, aulas=ctx.aulas), "avaliacao": asdict(aval)}
+    avaliacao: AvaliacaoRegistrada = {
+        "hard_ok": aval.hard_ok,
+        "violacoes_hard": aval.violacoes_hard,
+        "objetivo": aval.objetivo,
+        "soft_custos": aval.soft_custos,
+        "soft_penalidades": aval.soft_penalidades,
+        "soft_detalhes": aval.soft_detalhes,
+        "stats": aval.stats,
+    }
+    return {"solucao": serializar_solucao(sol, aulas=ctx.aulas), "avaliacao": deepcopy(avaliacao)}
 
 
 def escrever_json(path, payload, *, exclusivo=False, compacto=False):

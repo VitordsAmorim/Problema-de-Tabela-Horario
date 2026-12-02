@@ -64,7 +64,7 @@ def compilar() -> dict:
     if compilador is None:
         raise RuntimeError("Instale g++ e inclua-o no PATH antes da compilação explícita")
     DESTINO.mkdir(parents=True, exist_ok=True)
-    alteracoes = []
+    alteracoes: list[str] = []
     for path in (NATIVO / "upstream").iterdir():
         original = path.read_text(encoding="utf-8")
         novo = adaptar(path.name, original)

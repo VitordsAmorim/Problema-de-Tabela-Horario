@@ -329,6 +329,8 @@ congelado continua nos testes de regressão, com sua própria configuração té
     timetable/experiments/cplex.py timetable/experiments/itc.py timetable/utils/config_snapshot.py
 .\.venv\Scripts\python.exe -m mypy --follow-imports=silent --disallow-untyped-defs `
     --disallow-any-unimported timetable/problems/ufes/contexto.py
+.\.venv\Scripts\python.exe -m mypy --follow-imports=silent timetable/solver/base.py `
+    timetable/solver/alns timetable/solver/brkga timetable/solver/cplex
 ```
 
 Tipagem e formatação cobrem esses escopos, não o projeto inteiro. O contexto UFES

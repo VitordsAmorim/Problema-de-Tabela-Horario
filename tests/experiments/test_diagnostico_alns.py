@@ -34,6 +34,10 @@ def test_candidatas_parciais_sao_contadas_mesmo_com_incumbente_completa():
     assert m["pioras_pontuacao"] == 1 and m["pioras_aceitas"] == 0
     assert m["iteracoes_sem_melhorar_best"] == 3
     assert m["distribuicoes"]["destroy"]["entropia_normalizada_final"] == pytest.approx(1)
+    r.estatisticas_operadores[1].prob_selecao = None
+    assert diagnostico_alns.metricas_trajetoria(r)["distribuicoes"]["destroy"] == {
+        "entropia_normalizada_final": None, "probabilidade_maxima_final": None,
+    }
     r.n_inviaveis_geradas = 0
     with pytest.raises(ValueError, match="canônicos"):
         diagnostico_alns.metricas_trajetoria(r)

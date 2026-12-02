@@ -148,7 +148,7 @@ class OrcamentoBRKGA(TypedDict):
     geracoes_completas: int
     avaliacoes: int
     avaliacoes_iniciadas: int
-    populacao_inicial_avaliada: bool
+    populacao_inicial_avaliada: int
     tempo_max_s: float | None
     orcamento_completo: bool
     motivo_parada: str

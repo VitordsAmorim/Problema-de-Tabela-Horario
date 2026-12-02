@@ -157,9 +157,15 @@ def metricas_trajetoria(res: ResultadoALNS) -> dict:
         faltantes_antes, fo_antes = t.n_aulas_inviaveis[j], t.fo_corrente[j]
     if (parciais != res.n_inviaveis_geradas or aceitas_parciais != res.n_inviaveis_aceitas):
         raise ValueError("Reconstrução contradiz os contadores canônicos de candidatas")
-    probabilidades = {}
+    probabilidades: dict[str, dict[str, float | None]] = {}
     for tipo in {s.tipo_operador for s in res.estatisticas_operadores}:
-        ps = [s.prob_selecao for s in res.estatisticas_operadores if s.tipo_operador == tipo]
+        grupo = [s for s in res.estatisticas_operadores if s.tipo_operador == tipo]
+        ps = [s.prob_selecao for s in grupo if s.prob_selecao is not None]
+        if len(ps) != len(grupo):
+            # Só calculo as duas métricas se conheço a distribuição do grupo inteiro.
+            probabilidades[tipo] = dict(entropia_normalizada_final=None,
+                                        probabilidade_maxima_final=None)
+            continue
         entropia = -sum(p * math.log(p) for p in ps if p)
         probabilidades[tipo] = {
             "entropia_normalizada_final": entropia / math.log(len(ps)) if len(ps) > 1 else 0,
@@ -187,11 +193,11 @@ def resumir(linhas: list[dict], p: dict) -> dict:
     grupos, pares = [], []
     for nome in p["instancias"]:
         for modo in p["modos"]:
-            rs = [r for r in linhas if r["instancia"] == nome and r["modo"] == modo]
+            execucoes = [r for r in linhas if r["instancia"] == nome and r["modo"] == modo]
             grupos.append({"instancia": nome, "modo": modo,
-                           "fo": estatisticas([r["fo_final"] for r in rs]),
+                           "fo": estatisticas([r["fo_final"] for r in execucoes]),
                            "candidatas_parciais": sum(r["diagnostico"]["candidatas_parciais"]
-                                                      for r in rs)})
+                                                      for r in execucoes)})
         rs = {(r["seed"], r["modo"]): r for r in linhas if r["instancia"] == nome}
         if "variantes" in p:
             for modo in p["modos"][1:]:

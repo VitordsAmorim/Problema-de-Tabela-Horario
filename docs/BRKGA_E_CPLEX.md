@@ -1109,6 +1109,8 @@ além da montagem, validação e gravação. A saída fica em
 `executar --complementar` na revisão congelada retoma os pares pendentes.
 
 O supervisor mantém o Windows ativo e mede a chamada ao solver em um processo separado.
+O executor aceita esse relógio nos três solvers. No CPLEX, ele mede a chamada a
+`Model.solve()`; no HiGHS, a chamada a `solve()`. No GLPK, inclui o simplex e a busca inteira.
 O registro guarda o tempo de parede, o tempo de CPU do processo e os horários UTC de
 início e fim. Se a chamada continuar ativa cinco segundos após o teto, o supervisor
 interrompe o processo e registra a falha em `supervisao/`. A margem permite o retorno

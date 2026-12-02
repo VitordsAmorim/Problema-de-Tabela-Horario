@@ -57,9 +57,9 @@ def salvar_registro(
 
             return salvar(path, payload, perfil)
         if payload.get("tipo") == "execucao_brkga":
-            from .brkga_registros import salvar
+            from .brkga_registros import salvar as salvar_brkga
 
-            return salvar(Path(path), payload, perfil)
+            return salvar_brkga(Path(path), payload, perfil)
         from timetable.experiments.alns_registros import salvar
 
         return salvar(path, payload, perfil)

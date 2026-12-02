@@ -71,8 +71,9 @@ def run_instance(
         file=sys.stderr,
         flush=True,
     )
+    perfil = dict(config.perfil_pesos) if config.perfil_pesos is not None else None
     ctx = montar_contexto(caminho_instancia, variante_janelas="periodos_vagos",
-                           perfil_pesos=config.perfil_pesos)
+                           perfil_pesos=perfil)
     inicial = (
         caminho_output(config.solucao_inicial)
         if config.solucao_inicial
@@ -141,9 +142,14 @@ def run_instance(
         conta = contabilidade(config.tempo_total_s, t_alns - inicio, custo_inicial)
         params["tempo_max_s"] = conta["limite_busca_s"]
         prazo_monotonico = inicio + (config.tempo_total_s - custo_inicial)
+    iteracoes = params["iters"]
+    teto = params["tempo_max_s"]
+    if isinstance(iteracoes, bool) or not isinstance(iteracoes, int):
+        raise ValueError("O horizonte de iterações do ALNS deve ser inteiro")
+    if isinstance(teto, bool) or (teto is not None and not isinstance(teto, (float, int))):
+        raise ValueError("O teto de tempo do ALNS deve ser numérico ou None")
     orcamento_temporal = None
     if config.criterio_parada == "tempo":
-        teto = params["tempo_max_s"]
         if teto is None:
             raise ValueError("Modo tempo exige teto de busca positivo")
         orcamento_temporal = Orcamento(
@@ -167,8 +173,8 @@ def run_instance(
             )
             ultimo_aviso = agora
 
-    orcamento_descrito = (f"{params['tempo_max_s']:g} s, sem limite de iterações"
-                         if config.criterio_parada == "tempo" else f"{params['iters']} iterações")
+    orcamento_descrito = (f"{teto:g} s, sem limite de iterações"
+                         if orcamento_temporal is not None else f"{iteracoes} iterações")
     print(
         f"Inicial: FO={antes['avaliacao']['objetivo']:.4f}; orçamento={orcamento_descrito}. "
         "Ctrl+C salva a melhor solução e encerra.",
@@ -232,19 +238,19 @@ def run_instance(
         "configuracao": snapshot,
         "parametros_alns": params,
         "orcamento": {
-            "iteracoes_solicitadas": params["iters"],
+            "iteracoes_solicitadas": iteracoes,
             "iteracoes_executadas": resultado.iteracoes,
-            "teto_tempo_s": params["tempo_max_s"],
-            "orcamento_completo": resultado.iteracoes == params["iters"],
+            "teto_tempo_s": teto,
+            "orcamento_completo": resultado.iteracoes == iteracoes,
             "motivo_parada": (
                 "interrupcao"
                 if bruto.interrompido
                 else (
                     "iteracoes"
-                    if resultado.iteracoes == params["iters"]
+                    if resultado.iteracoes == iteracoes
                     else (
                         "tempo"
-                        if params["tempo_max_s"] is not None and tempo_alns >= params["tempo_max_s"]
+                        if teto is not None and tempo_alns >= teto
                         else "estagnacao"
                     )
                 )
@@ -272,7 +278,7 @@ def run_instance(
         payload["orcamento"]["criterio"] = "tempo"
         payload["orcamento"]["motivo_parada"] = "interrupcao" if bruto.interrompido else "tempo"
         payload["orcamento"]["orcamento_completo"] = not bruto.interrompido
-        payload["orcamento"]["horizonte_resfriamento_iteracoes"] = params["iters"]
+        payload["orcamento"]["horizonte_resfriamento_iteracoes"] = iteracoes
     if config.protocolo is not None:
         payload["protocolo"] = copy.deepcopy(config.protocolo)
     if metricas_operadores is not None:

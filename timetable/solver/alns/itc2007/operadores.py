@@ -3,8 +3,10 @@
 import heapq
 import random
 from collections import defaultdict
+from collections.abc import Sequence
 
 from timetable.problems.itc2007.cb_ctt import Alocacao
+from timetable.problems.itc2007.cb_ctt.operacoes import Aula
 
 from .estado import Estado
 
@@ -17,6 +19,8 @@ DESTRUTIVOS = (
 REPAROS = ('greedy_repair', 'best_insertion_repair', 'regret_repair',
            'greedy_noise_repair', 'regret_noise_repair')
 
+ChaveGrupo = str | tuple[str, int] | tuple[int, int]
+
 
 def destruir(estado: Estado, nome: str, k: int, rng: random.Random,
              kappa: float = 5.0) -> list[tuple[str, int]]:
@@ -25,28 +29,30 @@ def destruir(estado: Estado, nome: str, k: int, rng: random.Random,
     ids = sorted(estado.alocacoes)
     if not ids or k <= 0:
         return []
-    grupos = defaultdict(list)
-    scores = {}
+    grupos: defaultdict[ChaveGrupo, list[Aula]] = defaultdict(list)
+    scores: dict[ChaveGrupo, float] = {}
     blocos = False
     if nome in {'random_period_destroy', 'room_day_destroy', 'teacher_destroy',
                 'worst_curso_destroy', 'spread_stability_destroy', 'curriculum_destroy'}:
         blocos = True
         for i in ids:
             a = estado.alocacoes[i]
-            chaves = {
+            chaves_por_operador: dict[str, Sequence[ChaveGrupo]] = {
                 'random_period_destroy': [(a.dia, a.periodo)],
                 'room_day_destroy': [(a.sala, a.dia)],
                 'teacher_destroy': [estado.instancia.disciplinas[a.disciplina].professor],
                 'worst_curso_destroy': [a.disciplina],
                 'spread_stability_destroy': [a.disciplina],
                 'curriculum_destroy': estado.curriculos[a.disciplina],
-            }[nome]
-            for chave in chaves:
+            }
+            for chave in chaves_por_operador[nome]:
                 grupos[chave].append(i)
         for chave, aulas in grupos.items():
             if nome == 'spread_stability_destroy':
+                assert isinstance(chave, str)  # Agrupei por código de disciplina.
                 scores[chave] = estado.dispersao_salas(chave)
             elif nome == 'curriculum_destroy':
+                assert isinstance(chave, str)  # Agrupei por código de currículo.
                 scores[chave] = sum(2 * estado.isolamento(estado.alocacoes[i], chave)
                                      for i in aulas)
             else:
@@ -67,7 +73,7 @@ def destruir(estado: Estado, nome: str, k: int, rng: random.Random,
                 scores[i] = (2 * estado.isolamento(a) + max(0,
                     estado.instancia.disciplinas[a.disciplina].alunos
                     - estado.instancia.salas[a.sala].capacidade))
-            elif nome == 'related_destroy':
+            elif ancora is not None:  # Só sorteio uma âncora para related_destroy.
                 scores[i] = (4 * (a.disciplina == ancora.disciplina)
                              + 2 * (a.disciplina in estado.conflitos[ancora.disciplina])
                              + (a.dia == ancora.dia) + (a.periodo == ancora.periodo)
@@ -82,7 +88,7 @@ def destruir(estado: Estado, nome: str, k: int, rng: random.Random,
                         'room_day_destroy', 'teacher_destroy'} or not any(scores.values())
     if aleatorio:
         rng.shuffle(fila)
-    removidas = []
+    removidas: list[Aula] = []
     while fila and len(removidas) < k:
         if aleatorio:
             indice = 0
@@ -104,7 +110,7 @@ def _opcoes(estado: Estado, c: str, rng: random.Random, ruido: float,
     candidatos = []
     for d, p, salas in estado.periodos_livres(c):
         for r in salas:
-            custo = estado.delta(c, r, d, p)
+            custo: float = estado.delta(c, r, d, p)
             if ruido:
                 custo += rng.uniform(-ruido, ruido)
             candidatos.append((custo, Alocacao(c, r, d, p)))
@@ -142,6 +148,7 @@ def reparar(estado: Estado, nome: str, rng: random.Random, *, regret_k: int = 5,
             if not opcoes:
                 continue
             custo, a = opcoes[0]
+            prioridade: tuple[float, ...]
             if nome.startswith('regret'):
                 prioridade = (len(opcoes) < regret_k, regret_k - len(opcoes),
                                sum(v - custo for v, _ in opcoes[1:]), -custo)

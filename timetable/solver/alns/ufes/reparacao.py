@@ -490,8 +490,8 @@ def _repair_2stage(
 
     # Estagio 2, refinamento de sala dentro do mesmo horario
     for id_a in list(sol.alocacoes.keys()):
-        aula = aula_por_id.get(id_a)
-        if aula is None:
+        aula_alocada = aula_por_id.get(id_a)
+        if aula_alocada is None:
             continue
         al = sol.alocacoes[id_a]
         candidatos_outra_sala = [
@@ -512,12 +512,12 @@ def _repair_2stage(
         # propria aula ainda alocada, o professor/curriculo dela ocupam o
         # (dia, horario) e toda alternativa seria descartada por
         # autoconflito (bug historico que anulava o estagio 2).
-        desalocar(sol, problema, aula)
+        desalocar(sol, problema, aula_alocada)
         for op in candidatos_outra_sala:
             erros = violacoes_hard(
                 sol=sol,
                 problema=problema,
-                aula=aula,
+                aula=aula_alocada,
                 periodo=op.periodo,
                 recurso=op.recurso,
                 professor=al.professor,
@@ -529,7 +529,7 @@ def _repair_2stage(
             f_alt = _custo_insercao_alns(
                 sol=sol,
                 problema=problema,
-                aula=aula,
+                aula=aula_alocada,
                 op=op,
                 professor=al.professor,
                 avaliador=avaliador,
@@ -541,7 +541,7 @@ def _repair_2stage(
 
         # Aplica a melhor troca encontrada; sem melhora, restaura a original.
         destino = melhor_alt if melhor_alt is not None else al
-        alocar(sol, problema, aula, destino.periodo, destino.recurso, al.professor)
+        alocar(sol, problema, aula_alocada, destino.periodo, destino.recurso, al.professor)
 
     return inseridas
 

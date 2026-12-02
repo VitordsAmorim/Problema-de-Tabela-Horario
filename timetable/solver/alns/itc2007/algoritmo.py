@@ -58,10 +58,11 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
     orcamento = Orcamento(
         None if params.criterio_parada == 'tempo' else params.iters,
         params.tempo_max_s, None, inicio, time.perf_counter)
-    traj = {k: [] for k in ('iteracoes', 'fo_corrente', 'n_aulas_inviaveis',
-                           'pontuacao_candidata', 'aceito', 'destroy_limit', 'n_removidas',
-                           'n_inseridas', 'fo_best_global', 'best_hard_ok', 'n_faltantes_best',
-                           'destroy', 'repair', 'temperatura')}
+    traj: dict[str, list[int | float | bool | str]] = {
+        k: [] for k in ('iteracoes', 'fo_corrente', 'n_aulas_inviaveis', 'pontuacao_candidata',
+                        'aceito', 'destroy_limit', 'n_removidas', 'n_inseridas', 'fo_best_global',
+                        'best_hard_ok', 'n_faltantes_best', 'destroy', 'repair', 'temperatura')
+    }
     historico = [{'iteracao': 0, 'tempo_s': 0.0, 'objetivo': av.objetivo}]
     motivo = 'iteracoes'
     executadas = 0
@@ -106,12 +107,12 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
                     break
                 incumbente = capturar_incumbente(
                     candidata, validada, chave, lambda s: s.copiar())
-                tempo_publicacao = time.perf_counter() - inicio
-                if params.criterio_parada == 'tempo' and tempo_publicacao >= params.tempo_max_s:
+                instante_publicacao = time.perf_counter()
+                if params.criterio_parada == 'tempo' and orcamento.expirou(instante_publicacao):
                     motivo = 'tempo'
                     break
                 av_best, chave_best, melhor = incumbente
-                historico.append({'iteracao': it, 'tempo_s': tempo_publicacao,
+                historico.append({'iteracao': it, 'tempo_s': instante_publicacao - inicio,
                                   'objetivo': av_best.objetivo})
             if aceito:
                 atual = candidata
