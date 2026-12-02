@@ -1,64 +1,38 @@
-# Como rodar o experimento da UFES
+# Como rodar o experimento da UFES no Ubuntu
 
-O experimento sintoniza o ALNS e o BRKGA de uma chave no mesmo computador.
-Salve o arquivo **`irace_ufes.bundle`** recebido do pesquisador em uma pasta nova.
-Abra um terminal nessa pasta e siga apenas a seção do seu sistema.
-A preparação usa internet e pode pedir autorização para instalar programas. Ela
-cria a `.venv` com Python 3.11.9 e instala as dependências do projeto, R 4.6.1,
-irace 4.4.3 e o compilador C++.
+O experimento sintoniza o ALNS e o BRKGA de uma chave nas seis instâncias de treino.
+Em um computador com Ubuntu Desktop 22.04, 24.04 ou 26.04 (x86-64), abra o
+Terminal e cole os três blocos abaixo, em ordem, na mesma janela.
 
-## Windows
+## 1. Clonar o repositório
 
-Use o **PowerShell** no Windows x64. Se o Git ainda não estiver instalado, cole o
-comando abaixo. Ao terminar, reabra o PowerShell na mesma pasta.
-
-```powershell
-winget install --id Git.Git --exact --source winget
-```
-
-**1. Prepare o computador uma vez.** Cole as linhas abaixo. A primeira cria a pasta
-`PTH`. A segunda instala as dependências e confere as seis grades de treino.
-
-```powershell
-git clone --branch development .\irace_ufes.bundle PTH
-.\PTH\scripts\manutencao\preparar_irace_professor.bat
-```
-
-**2. Inicie a coleta** quando a conferência terminar com sucesso.
-
-```powershell
-.\PTH\scripts\experimentos\irace_professor_ufes.bat executar
-```
-
-## Ubuntu
-
-Use o **Terminal** em uma sessão local do Ubuntu Desktop x86-64 (22.04, 24.04 ou 26.04).
-
-**1. Prepare o computador uma vez.** Cole as linhas abaixo. Elas instalam o Git,
-criam a pasta `PTH`, instalam as dependências e conferem as seis grades de treino.
+O comando instala o Git se necessário, baixa do GitHub a versão do experimento
+e entra na pasta `PTH`.
 
 ```bash
-sudo apt-get update && sudo apt-get install -y git
-git clone --branch development ./irace_ufes.bundle PTH
-bash PTH/scripts/manutencao/preparar_irace_professor.sh
+command -v git >/dev/null || (sudo apt-get update && sudo apt-get install -y git)
+git clone --branch irace-ufes-14dias-ubuntu https://github.com/VitordsAmorim/Problema-de-Tabela-Horario.git PTH && cd PTH
 ```
 
-**2. Inicie a coleta** quando a conferência terminar com sucesso.
+## 2. Instalar as dependências
 
 ```bash
-bash PTH/scripts/experimentos/irace_professor_ufes.sh executar
+bash scripts/manutencao/preparar_irace_professor.sh
 ```
 
-## O que enviar
+O script cria a `.venv` com Python 3.11.9, instala R 4.6.1, irace 4.4.3 e o compilador C++.
+Se o Ubuntu pedir a senha de instalação, digite-a no terminal.
+Prossiga quando aparecer **“Seis grades conferidas”**.
 
-Deixe o computador ligado à tomada e o terminal aberto durante a coleta. A janela
-é de até 14 dias para os dois métodos juntos. Ao terminar, envie ao pesquisador
-o ZIP que o programa salvou neste caminho.
+## 3. Rodar o experimento
 
-```text
-PTH/outputs/ufes/alns/irace/professor_14dias_entrega.zip
+```bash
+bash scripts/experimentos/irace_professor_ufes.sh executar
 ```
 
-Para acompanhar, abra outro terminal na mesma pasta e troque `executar` por
-`status`. Se o computador reiniciar, repita o comando do passo 2 para retomar.
-Para enviar um resultado parcial após uma interrupção, use `empacotar`.
+Esse comando roda os dois métodos. Deixe o computador ligado e o terminal aberto.
+A coleta pode levar até 14 dias. Se precisar retomar, abra o terminal na pasta `PTH`
+e repita o comando desta etapa.
+
+Ao terminar, envie ao pesquisador o arquivo **`professor_14dias_entrega.zip`**.
+Ele fica em `PTH/outputs/ufes/alns/irace/` e contém os resultados e os tempos dos dois métodos.
