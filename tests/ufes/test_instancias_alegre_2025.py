@@ -1,4 +1,4 @@
-"""Evidências de existência de grades factíveis nas duas novas instâncias de treino."""
+"""Partições atuais e grades factíveis preservadas das duas instâncias de Alegre de 2025."""
 
 import json
 
@@ -13,14 +13,16 @@ from timetable.problems.ufes.contexto import montar_contexto
 pytestmark = pytest.mark.rapido
 
 
-@pytest.mark.parametrize("nome,aulas", [("ALG_20251", 91), ("ALG_20252", 99)])
-def test_testemunhas_preservadas_conferem_entrada_modelo_e_factibilidade(nome, aulas):
+@pytest.mark.parametrize("nome,aulas,particao", [
+    ("ALG_20251", 91, "treino"), ("ALG_20252", 99, "avaliacao_final"),
+])
+def test_testemunhas_preservadas_conferem_entrada_modelo_e_factibilidade(nome, aulas, particao):
     arquivo = RAIZ / f"data/instances/ufes/{nome}.txt"
     evidencia = RAIZ / f"data/pacotes_instancias/ufes/{nome}/dados_derivados/factibilidade.json"
     dados = json.loads(evidencia.read_bytes())
     registro, = dados["entradas"]
     protocolo = protocolo_ufes(RAIZ)
-    assert nome in protocolo["treino"] and nome not in protocolo["avaliacao_final"]
+    assert [p for p in ("treino", "avaliacao_final") if nome in protocolo[p]] == [particao]
     assert registro["sha256"] == sha256_arquivo(arquivo) == protocolo["instancias"][nome]["sha256"]
     assert dados["modelo_sha256"] == assinatura_modelo()
     assert dados["avaliacao_final"] is False and dados["usar_para_selecao"] is False
