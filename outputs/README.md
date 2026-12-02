@@ -5,8 +5,8 @@ versionadas são recuperados pelo commit Git; **campanhas novas não copiam o pr
 Executar no checkout limpo da revisão registrada, preparado antes da campanha.
 Excel, CSV, figuras, LP/MPS e trajetória integral são exportações sob demanda.
 
-O ZIP preservado do acervo histórico é
-`acervo/itc/derivados/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip`.
+O ZIP histórico do piloto de sintonia ITC fica em
+`acervo/itc/legacy/alns/irace/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip`.
 O índice do acervo e os inventários antigos são registros históricos; não garantem
 a disponibilidade dos pacotes. As tabelas e descrições derivadas de pacotes removidos
 não substituem as fontes necessárias para revalidar ou reproduzir seus resultados.
@@ -78,6 +78,15 @@ com `r02_elite002`. Nesta máquina, seis conjuntos anteriores de sintonia, sele�
 e calibração ficam em `acervo/ufes/legacy/{alns,brkga}/`. O inventário local
 `acervo/ufes/legacy/indice.json` registra os caminhos de origem e destino e o
 SHA-256 de cada árvore. As junções nos caminhos históricos preservam os leitores.
+
+Na Brisingr, `acervo/itc/legacy/` guarda as coletas anteriores do ITC.
+O `indice.json` local registra origem, destino, tamanho e SHA-256 de cada arquivo.
+O acervo reúne o piloto de sintonia, o lote ALNS de 21 instâncias e suas iniciais,
+as medições do construtivo, o ensaio ALNS/BRKGA em comp01/comp02 e o exemplo BRKGA na Toy.
+O leitor das coleções históricas localiza as iniciais arquivadas pelo hash registrado.
+O índice identifica também as fontes ausentes do piloto e do diagnóstico de 252 execuções.
+Os diretórios operacionais em `outputs/itc/` e os slots de teste continuam disponíveis
+para novas execuções.
 
 A nova campanha do professor grava controle, ambiente, comprovantes das seis grades
 e respectivos tempos de construção em `ufes/alns/irace/professor_14dias_controle/`.

@@ -71,8 +71,12 @@ def ler_inicial_referenciada(ref: dict) -> dict:
     relativo = Path(ref['origem'])
     if relativo.is_absolute() or '..' in relativo.parts:
         raise ValueError('Referência ITC fora do repositório')
-    objeto = caminho_output(raiz_dados() / relativo, raiz=raiz_dados()).resolve()
-    if (not objeto.is_relative_to(raiz_dados().resolve())
+    raiz = raiz_dados().resolve()
+    objeto = caminho_output(raiz / relativo, raiz=raiz).resolve()
+    objetos_teste = Path('solucoes_construtivas/testes/atual/deposito/objetos')
+    if objeto.parent == raiz / 'outputs/itc' / objetos_teste and not objeto.exists():
+        objeto = (raiz / 'outputs/acervo/itc/legacy' / objetos_teste / objeto.name).resolve()
+    if (not objeto.is_relative_to(raiz)
             or objeto.name != f"{ref['sha256']}.json" or objeto.parent.name != 'objetos'):
         raise ValueError('Referência de objeto ITC incompatível')
     return ler_objeto(objeto.parent.parent, ref)

@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 01/12/2026 — Coletas ITC como histórico
+
+Por decisão do autor, as coletas anteriores do ITC ficam exclusivamente para consulta
+histórica antes da revisão dos métodos. O acervo local da Brisingr conserva os bytes
+disponíveis, o inventário por SHA-256 e as lacunas de origem. A leitura dos registros
+ALNS resolve pelo hash as iniciais que saíram do slot de teste.
+O [guia ITC](docs/ITC2007.md#diferenças-entre-os-métodos-da-ufes-e-do-itc) descreve
+as diferenças implementadas no ALNS e no BRKGA dos dois problemas.
+
 ## 01/12/2026 — Tempo até a prova de ótimo dos três solvers na Tabela 7
 
 A Tabela 7 usa o tempo até a certificação pelo próprio solver. O CPLEX fornece a referência

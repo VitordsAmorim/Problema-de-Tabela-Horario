@@ -4,11 +4,13 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
 from tests.apoio.itc import DADOS
 from timetable.experiments import itc_iniciais as mod
+from timetable.experiments.itc import ler_inicial_referenciada
 from timetable.solver.construtivos.itc2007.cb_ctt import ParametrosConstrucao
 
 pytestmark = pytest.mark.integracao
@@ -39,6 +41,36 @@ def test_construcao_incompleta_nao_e_publicada(tmp_path):
                              codigo={"tipo": "teste"})
     assert not (tmp_path / "indice.json").exists()
     assert not list(tmp_path.rglob("*.json"))
+
+
+def test_registro_itc_reencontra_inicial_do_slot_por_hash(tmp_path, monkeypatch):
+    monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(tmp_path))
+    caminho = Path("solucoes_construtivas/testes/atual/deposito")
+    deposito = tmp_path / "outputs/itc" / caminho
+    ref, inicial = mod.preparar_inicial(DADOS / "toy.ctt", deposito, seed=42,
+                                        parametros=ParametrosConstrucao(), codigo={"tipo": "teste"})
+    arquivo = Path("objetos") / f"{ref['sha256']}.json"
+    origem = (deposito / arquivo).relative_to(tmp_path)
+    ref["origem"] = origem.as_posix()
+    assert ler_inicial_referenciada(ref) == inicial
+
+    arquivado = tmp_path / "outputs/acervo/itc/legacy" / caminho
+    arquivado.parent.mkdir(parents=True)
+    deposito.rename(arquivado)
+    (deposito / "objetos").mkdir(parents=True)
+    assert ler_inicial_referenciada(ref) == inicial
+    alias = Path(".tmp/testes/itc/iniciais/sanidade/atual/deposito") / arquivo
+    assert ler_inicial_referenciada({**ref, "origem": alias.as_posix()}) == inicial
+    with pytest.raises(FileNotFoundError):
+        ler_inicial_referenciada({**ref, "origem": f"outra_pasta/{arquivo.as_posix()}"})
+    with pytest.raises(ValueError, match="fora do repositório"):
+        ler_inicial_referenciada({**ref, "origem": f"../{origem.as_posix()}"})
+    with pytest.raises(ValueError, match="Identificador"):
+        ler_inicial_referenciada({**ref, "id": "0" * 64})
+
+    (deposito / arquivo).write_bytes(b"objeto adulterado")
+    with pytest.raises(ValueError, match="Hash da inicial"):
+        ler_inicial_referenciada(ref)
 
 
 @pytest.mark.parametrize("preservar", [False, True])

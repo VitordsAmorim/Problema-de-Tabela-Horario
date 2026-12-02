@@ -288,7 +288,9 @@ Geradores de `scripts/dados/` reescrevem instâncias: não usá-los como teste n
   corrigir os consumidores. `scripts/rodar_campanha.ps1` preserva bytes recebidos: não editar e não
   usar seu padrão para retomar `irace_final_vix_01`.
   Por decisão do autor, o único ZIP mantido localmente é
-  `outputs/acervo/itc/derivados/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip`.
+  `outputs/acervo/itc/legacy/alns/irace/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip`.
+  As coletas anteriores do ITC têm finalidade exclusivamente histórica em
+  `outputs/acervo/itc/legacy/`. Novas campanhas usam plano, nome e pasta próprios.
   Não declarar reprodução de resultados históricos sem conferir a presença das fontes.
 
 ## Testes
