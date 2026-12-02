@@ -6,11 +6,13 @@ import json
 import os
 import platform
 import shutil
+import signal
 import subprocess
 import sys
 from contextlib import nullcontext
 from datetime import datetime, timezone
 from pathlib import Path
+from types import FrameType
 
 from timetable.experiments import irace_brkga_api, irace_sequencia, selecao_iniciais
 from timetable.experiments.artefatos import carregar_inicial, sha256_arquivo
@@ -225,7 +227,7 @@ def executar(raiz: Path, rscript: str, perfil: dict, base: dict,
         return montar_entrega(raiz, controle, metodos, destino)
     etapa = "remedicao"
     try:
-        # No Ubuntu, systemd-inhibit já cobre toda a vida do processo, inclusive o ZIP.
+        # No Linux, a suspensão é administrada pelo host.
         with (nullcontext() if sys.platform == "linux" else impedir_suspensao()):
             conferir_prazo(periodo)
             irace_sequencia.registrar_estado(controle, etapa, "executando")
@@ -253,6 +255,13 @@ def executar(raiz: Path, rscript: str, perfil: dict, base: dict,
                                          erro=f"{type(exc).__name__}: {exc}")
         raise
     return montar_entrega(raiz, controle, metodos, destino)
+
+
+def interromper_grupo_docker(sinal: int, quadro: FrameType | None) -> None:
+    # O Tini isolou este grupo. Alvos iniciados por R podem ignorar o SIGINT do terminal.
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    os.killpg(os.getpid(), signal.SIGTERM)
+    raise SystemExit(128 + sinal)
 
 
 def main() -> int:
@@ -290,11 +299,14 @@ def main() -> int:
         with travar_diretorio(trava):
             print(montar_entrega(raiz, controle, metodos, destino))
         return 0
-    if sys.platform == "linux" and not (
-        os.environ.get("TIMETABLE_PROFESSOR_SYSTEMD") == "1" and os.environ.get("INVOCATION_ID")
-    ):
-        raise ValueError("No Ubuntu, use bash scripts/experimentos/irace_professor_ufes.sh "
-                         + args.etapa)
+    if sys.platform == "linux":
+        if os.environ.get("TIMETABLE_PROFESSOR_DOCKER") == "1" and os.getpgrp() == os.getpid():
+            signal.signal(signal.SIGTERM, interromper_grupo_docker)
+            signal.signal(signal.SIGINT, interromper_grupo_docker)
+        elif not (os.environ.get("TIMETABLE_PROFESSOR_SYSTEMD") == "1"
+                  and os.environ.get("INVOCATION_ID")):
+            raise ValueError("No Ubuntu, use bash scripts/experimentos/irace_professor_ufes.sh "
+                             + args.etapa)
     perfil, base = carregar_perfil(raiz)
     fontes = conferir_referencias(base, raiz)
     ambiente = ambiente_local(raiz, args.rscript)

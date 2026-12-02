@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if (( $# > 1 )) || [[ $# == 1 && $1 != --docker ]]; then
+    echo "Uso: bash preparar_irace_professor.sh [--docker]" >&2
+    exit 2
+fi
 cd -- "$(dirname -- "$0")/../.."
 . /etc/os-release
 if [[ "$ID" != ubuntu || "$(dpkg --print-architecture)" != amd64 ]]; then
@@ -12,14 +16,23 @@ if [[ -e .venv && ! -x "$python_venv" ]]; then
     echo "A .venv existente não tem um Python Ubuntu. Use outro checkout." >&2
     exit 1
 fi
-sudo apt-get update
-sudo apt-get install -y ca-certificates curl build-essential gfortran python3-venv
+apt=(env DEBIAN_FRONTEND=noninteractive apt-get)
+if (( EUID != 0 )); then
+    if ! command -v sudo >/dev/null; then
+        echo "O preparo precisa de root ou sudo para instalar os pacotes do Ubuntu." >&2
+        exit 1
+    fi
+    apt=(sudo "${apt[@]}")
+fi
+"${apt[@]}" update
+"${apt[@]}" install -y ca-certificates curl build-essential gfortran python3-venv tini
 temporario=$(mktemp -d)
 trap 'rm -rf -- "$temporario"' EXIT
 if [[ ! -x "$python_venv" ]]; then
     python3 -m venv "$temporario/uv"
     "$temporario/uv/bin/python" -m pip install uv
-    "$temporario/uv/bin/uv" venv --python cpython@3.11.9 --seed .venv
+    UV_PYTHON_INSTALL_DIR="$PWD/.cache/irace-professor/python" \
+        "$temporario/uv/bin/uv" venv --managed-python --python cpython@3.11.9 --seed .venv
 fi
 "$python_venv" - <<'PYTHON'
 import platform
@@ -40,7 +53,7 @@ if [[ ! -x "$rscript" && -z "${TT_RSCRIPT:-}" ]]; then
         pacote=r-4.6.1_1_amd64.deb
         curl --fail --location --retry 2 --output "$temporario/$pacote" \
             "https://cdn.posit.co/r/ubuntu-${VERSION_ID/./}/pkgs/$pacote"
-        sudo apt-get install -y "$temporario/$pacote"
+        "${apt[@]}" install -y "$temporario/$pacote"
     fi
 fi
 export TT_RSCRIPT="$rscript"
@@ -49,4 +62,4 @@ export R_LIBS_USER="$PWD/.venv/R-library"
 "$python_venv" -m pip install -r requirements-lock.txt
 "$python_venv" -m pip install --no-deps -e .
 "$python_venv" -m pip check
-bash scripts/experimentos/irace_professor_ufes.sh conferir
+bash scripts/experimentos/irace_professor_ufes.sh conferir "$@"

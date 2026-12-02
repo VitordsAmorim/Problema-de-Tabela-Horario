@@ -24,6 +24,10 @@ registra as faixas predefinidas, as sementes e a margem para entrega.
 A revisão para o professor está identificada pela tag `irace-ufes-14dias-ubuntu`.
 O guia orienta a clonagem via HTTPS e o preparo do ambiente no Ubuntu antes das medições.
 
+Em 02/12/2026, o professor informou que a execução ocorre em um container Docker.
+A revisão `irace-ufes-14dias-docker` usa Tini para encaminhar sinais ao grupo de
+processos da campanha. O Ubuntu Desktop continua com a unidade de usuário do systemd.
+
 ## 01/12/2026 — Última sintonia de cada método UFES nos dois textos
 
 O artigo e a dissertação usam a mesma seleção temporal por método UFES. Para o ALNS,
