@@ -1,0 +1,108 @@
+{
+  "origem": {
+    "campanha": "alns_r02_elite004_brisingr_20sementes",
+    "commit": "b2154a54e7e30420cd66b658957c59e79e91ad9c",
+    "manifesto_sha256": "f1213237d36eb9655ea679aa82d1cce135eb077f455798588dd1e901227b6ce6"
+  },
+  "instancias": {
+    "ALG_20232": {
+      "seed_construcao": 1035,
+      "construtivos": [
+        "fo_gulosa_cpp"
+      ],
+      "alocacoes_sha256": "3328805f2cef55c930243102d0ab10611c4b3efca31eabf9b54e75f1b37beda3"
+    },
+    "ALG_20241": {
+      "seed_construcao": 1086,
+      "construtivos": [
+        "fo_gulosa_cpp"
+      ],
+      "alocacoes_sha256": "59d325f5f269e2de40e990344fcdf3874f9f6f43d8b57cc03eacb1954ae9ffdb"
+    },
+    "ALG_20251": {
+      "seed_construcao": 1052,
+      "construtivos": [
+        "fo_gulosa_cpp"
+      ],
+      "alocacoes_sha256": "1f8441039ccb943d7fd146b6e28a4d623eb2001ddc35a2cc85250f174e40f9e0"
+    },
+    "ALG_20252": {
+      "seed_construcao": 1071,
+      "construtivos": [
+        "fo_gulosa_cpp"
+      ],
+      "alocacoes_sha256": "615f846c0425f0de8358e81cc6d432694686f065a1e7169e64192962833641d2"
+    },
+    "ALG_20261": {
+      "seed_construcao": 42,
+      "construtivos": [
+        "guloso_restricao_mrv_lcv",
+        "aleatorio",
+        "fo_gulosa_cpp",
+        "fo_elite"
+      ],
+      "alocacoes_sha256": "b8917934907ad99195bb307d6b32c9b1a6e39ac49ec27fb8b1e05b23362f7290"
+    },
+    "ALG_20262": {
+      "seed_construcao": 42,
+      "construtivos": [
+        "guloso_restricao_mrv_lcv",
+        "aleatorio",
+        "fo_gulosa_cpp",
+        "fo_elite"
+      ],
+      "alocacoes_sha256": "28cfdb54f64e335d2cb9b97a0f16a98d98aaed647e0603152c41b71a42d20426"
+    },
+    "VIX_20232": {
+      "seed_construcao": 1010,
+      "construtivos": [
+        "fo_gulosa_cpp"
+      ],
+      "alocacoes_sha256": "a3884886409344c3d6cd79c70be89a900938460a2619823ee7c8f6093c76ec8f"
+    },
+    "VIX_20241": {
+      "seed_construcao": 1035,
+      "construtivos": [
+        "fo_gulosa_cpp"
+      ],
+      "alocacoes_sha256": "474ed41f74d1f0c651b0b9768f1e4c3fb39fa4baf092f0f2954a995045a83b90"
+    },
+    "VIX_20251": {
+      "seed_construcao": 1082,
+      "construtivos": [
+        "fo_gulosa_cpp"
+      ],
+      "alocacoes_sha256": "3d94e113a474339a8408d997c2fbff2406d88130522b002d29d0c98378bba0a0"
+    },
+    "VIX_20252": {
+      "seed_construcao": 42,
+      "construtivos": [
+        "guloso_restricao_mrv_lcv",
+        "aleatorio",
+        "fo_gulosa_cpp",
+        "fo_elite"
+      ],
+      "alocacoes_sha256": "1633fdbd74bb9437fe17354e425bdca4c4f129c1e93194412fb84f70cec37fe9"
+    },
+    "VIX_20261": {
+      "seed_construcao": 42,
+      "construtivos": [
+        "guloso_restricao_mrv_lcv",
+        "aleatorio",
+        "fo_gulosa_cpp",
+        "fo_elite"
+      ],
+      "alocacoes_sha256": "3b409d64b15ae061978b0e18e6a77bab2b88d4e509bca563af8a8442d0f05051"
+    },
+    "VIX_20262": {
+      "seed_construcao": 42,
+      "construtivos": [
+        "guloso_restricao_mrv_lcv",
+        "aleatorio",
+        "fo_gulosa_cpp",
+        "fo_elite"
+      ],
+      "alocacoes_sha256": "85328aff599d15ace625644b0cc776b9b7cec1ff631eb1dd50c0c8c76e6b8009"
+    }
+  }
+}

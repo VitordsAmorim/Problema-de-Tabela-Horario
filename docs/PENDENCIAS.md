@@ -22,7 +22,7 @@ avaliação como independente da seleção. As repetições do irace são distin
 
 | Prioridade | Trabalho | Estado e dependência |
 |---|---|---|
-| Alta | Congelar e preparar a avaliação comum | Máquina, amostra e orçamento definidos. A configuração de uma chave selecionada a 600 s é `r02_elite002`. Faltam revisão, sementes, entradas, fixações e planos finais |
+| Alta | Executar a avaliação comum na VIX | Perfil de 480 execuções disponível. Falta preparar o manifesto da revisão publicada na VIX, realizar a coleta e conferir os resultados |
 | Alta | Consolidar análises e textos | ALNS tem seleção concluída `r02_elite004`; avaliação final e comparação entre métodos ainda exigem novas coletas |
 | Posterior | Comparar uma e duas chaves | Definir se a pergunta é o efeito da representação com parâmetros fixos ou o desempenho de versões sintonizadas separadamente |
 | Baixa, opcional | Ablação ALNS reativa–uniforme | Controle implementado; execução e análise adiadas. Seria útil para atribuir contribuição à seleção reativa |
@@ -59,10 +59,9 @@ limitam, respectivamente, as alegações de independência e de contribuição r
 - [x] ~~Sintonizar o BRKGA de uma chave na VIX.~~ A campanha a 600 s por avaliação
   selecionou `r02_elite002` no treino corrente. A [ficha do artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json)
   identifica a escolha após as duas rodadas e a reavaliação com cinco sementes novas.
-- [ ] Preparar a avaliação final com as configurações e a revisão executável congeladas.
-  Máquina e orçamento definidos: VIX, 20 sementes por instância, 180 s totais,
-  uma thread e sequência. Falta definir as sementes e congelar a matriz; a declaração
-  de independência depende da auditoria de exposição das reservadas.
+- [ ] Rodar a avaliação comum na VIX com o [perfil das 20 sementes](../config/ufes/comparacao_vix_24h.json).
+  A preparação identifica o commit executável, a compilação e as medições locais das
+  iniciais. A interpretação das reservadas depende da exposição prévia de cada instância.
 
 Origem dos arquivos da sequência anterior de cinco dias, com racing intermediário e BRKGA mantidos fora do checkout:
 `C:\Users\Vitor\Documents\Mestrado UFES\resultados_vix_5dias_20261123_172012\outputs\ufes\`.
@@ -291,9 +290,8 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
 
 ## Decisões em aberto
 
-- **Campanha após a sintonia.** Congelar os parâmetros selecionados no plano de
-  avaliação e preparar N = 20 execuções por instância na VIX,
-  com sementes distintas, 180 s totais, uma thread e sequência. Preservar a melhor solução factível de
+- **Campanha após a sintonia.** Executar o perfil pareado de 20 sementes na VIX
+  com 180 s totais, uma thread e sequência. Preservar a melhor solução factível de
   **cada execução**, identificada por instância, configuração e semente: são 20
   melhores por instância quando N = 20. Exportar somente essas grades nos formatos
   disponíveis de cada modelo (Excel, TXT oficial no ITC e demais exportações existentes),
@@ -336,7 +334,7 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
 
 ### Avaliação comparativa do BRKGA com 20 sementes
 
-**O autor adiou a campanha completa.** A Tabela 9 e a Figura 3 do artigo apresentam
+O autor definiu a campanha comparativa de 24 h na VIX. A Tabela 9 e a Figura 3 do artigo apresentam
 o BRKGA de uma chave, configuração `r02_elite002`, nas 12 instâncias UFES,
 com execução na VIXNBK235659.
 O [recorte de cinco sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
@@ -362,9 +360,8 @@ VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez h
 nominais sequenciais, além de preparação, encerramento e consolidação.
 Para a nova campanha na VIX, a matriz vigente tem seis instâncias de treino e seis
 reservadas. Vinte sementes em cada uma das doze instâncias correspondem a **240
-execuções e 12 h nominais por método**, além de preparação e persistência. O plano
-completo ainda precisa ser preparado e congelado, com a configuração aplicada e
-a distinção entre treino e avaliação reservada.
+execuções e 12 h nominais por método**, além de preparação e persistência. O perfil
+identifica as configurações e distingue treino e avaliação reservada.
 
 Na coleta histórica de duas chaves, a primeira elite **3** do irace BRKGA API de seis horas usou
 população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,
@@ -374,38 +371,9 @@ uma população e uma thread, sem busca local. A procedência está no
 [recorte das tabelas de parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json).
 A configuração foi escolhida no racing e aplicada à coleta de duas sementes.
 
-Antes de executar, falta:
-
-1. **Congelar a escolha e a revisão executável.** Registrar a escolha obtida no treino para
-   uma chave por aula, os parâmetros completos, a origem do irace, o commit, Python 3.11.9, lock,
-   compilação C++ e hashes da API/DLL. Qualquer reavaliação para escolher parâmetros
-   deve ocorrer somente no treino, antes desse congelamento.
-2. **Usar a VIX e auditar 20 sementes novas.** Conferir o histórico das duas
-   máquinas antes de fixar os identificadores, conservando sementes de algoritmo,
-   construção e irace em campos distintos. Para comparação direta com o ALNS,
-   coletar ambos sob mesma máquina e protocolo; não reunir tempos da VIX e Brisingr.
-3. **Conferir entradas, pesos e fixações das instâncias da matriz aprovada.** Usar os hashes atuais e
-   referências compatíveis, verificadas pelo avaliador canônico. A referência de
-   fixações não vira indivíduo BRKGA; a população é construída pelo próprio motor.
-   Não reutilizar tempos de preparação medidos em outro equipamento.
-4. **Preparar plano e comando de execução com etapas separadas.** Criar configuração
-   congelada, conferência somente leitura, preparação explícita, execução, status e
-   consolidação, com retomada apenas da mesma revisão e manifesto. Usar coleção nova
-   em `outputs/ufes/brkga/campanhas/`, sem sobrescrever calibração ou racing. A etapa
-   de conferência não pode iniciar execução. O critério é tempo total de 180 s,
-   incluindo preparação e decodificação, sem teto de gerações como parada alternativa.
-5. **Validar a integração antes da campanha.** Conferir orçamento e interrupção,
-   propagação de erros, registro da melhor factível no prazo e preservação de fixações,
-   usando Toy/treino. Não executar as seis reservadas para escolher parâmetros ou tempo.
-6. **Executar somente quando solicitado e conferir a matriz completa.** Conferir todos
-   os registros previstos na matriz com sementes e estado explícitos, incluindo eventuais execuções sem
-   solução factível. Revalidar cada grade completa e suas seis parcelas de FO.
-   Identificar as seis instâncias de treino e verificar a exposição anterior
-   das seis reservadas; não declarar avaliação final independente sem essa auditoria.
-7. **Consolidar a avaliação de 20 sementes.** Gerar recorte rastreável com factibilidade,
-   melhor FO, média, desvio amostral, pior FO, tempos e componentes por instância.
-   Publicar FO factível disponível até 180 s, indicando o número efetivo de factíveis;
-   não converter ausências em zero nem em FO penalizada. Calcular `gap_M` contra a grade Manual quando houver referência compatível. Atualizar a tabela e
-   legenda somente com a amostra efetivamente coletada. Preparar ZIP leve com
-   manifestos, parâmetros, sementes, registros canônicos e resumo para transferência,
-   sem `.venv`, compiladores ou binários desnecessários.
+O [procedimento de execução e retomada](EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes)
+inclui a conferência da revisão, das sementes e das doze referências, a coleta e a
+consolidação. Faltam as medições na VIX e a análise da matriz realizada. As tabelas
+e figuras do artigo e da dissertação permanecem vinculadas às coletas que documentam
+até que os novos resultados sejam conferidos. Registrar nesse momento a factibilidade,
+os custos por componente e o alcance da comparação nas reservadas.

@@ -22,6 +22,14 @@ ALNS resolve pelo hash as iniciais que saíram do slot de teste.
 O [guia ITC](docs/ITC2007.md#diferenças-entre-os-métodos-da-ufes-e-do-itc) descreve
 as diferenças implementadas no ALNS e no BRKGA dos dois problemas.
 
+## 01/12/2026 — Comparação pareada do ALNS e do BRKGA na VIX
+
+O autor destinou 24 horas nominais à avaliação das configurações já selecionadas na VIX.
+As 20 sementes comuns, a alternância de ordem e a medição local das iniciais permitem
+comparar os métodos sob o mesmo orçamento nas 12 instâncias. A sintonia de 14 dias
+do professor fica como plano alternativo independente.
+[Protocolo e comandos](docs/EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes).
+
 ## 01/12/2026 — Tempo até a prova de ótimo dos três solvers na Tabela 7
 
 A Tabela 7 usa o tempo até a certificação pelo próprio solver. O CPLEX fornece a referência

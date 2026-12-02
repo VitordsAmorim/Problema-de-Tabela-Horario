@@ -1,0 +1,40 @@
+{
+  "versao": 1,
+  "nome": "comparacao_alns_brkga_vix_24h",
+  "maquina": "VIXNBK235659",
+  "tempo_total_s": 180,
+  "parallel": 1,
+  "sementes": [
+    314027001, 314027002, 314027003, 314027004, 314027005,
+    314027006, 314027007, 314027008, 314027009, 314027010,
+    314027011, 314027012, 314027013, 314027014, 314027015,
+    314027016, 314027017, 314027018, 314027019, 314027020
+  ],
+  "lock_sha256_lf": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8",
+  "auditoria_previa": {
+    "sementes_sha256": "ff0036921041c2f7d4c1f2201d3f871b56126c64a21243fbb1df6484458c4e47",
+    "escopo": "Acervos presentes na Brisingr e três pacotes da VIX. A preparação confere também os registros locais da VIX.",
+    "colisoes": 0,
+    "fontes": {
+      "checkout_brisingr": {"arquivos": 1680, "registros": 4684},
+      "brkga_api_uma_chave_r02_vix_180s_5sementes": {"arquivos": 63, "registros": 60},
+      "brkga_api_uma_chave_vix_5dias_600s_treino_3x3": {"arquivos": 604, "registros": 1397},
+      "resultados_vix_5dias_20261123_172012": {"arquivos": 2271, "registros": 3065}
+    }
+  },
+  "origens": {
+    "alns": {
+      "arquivo": "config/ufes/alns_r02_brisingr.json",
+      "sha256_lf": "cdc4c9f284f9d28108e4a501c53b6fafa3a0adcc17bc112d405c0e14fae2f1c3",
+      "id": "r02_elite004",
+      "orcamento_sintonia_s": 180
+    },
+    "brkga": {
+      "arquivo": "Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json",
+      "sha256_lf": "1df86af60b32af575d3d6cc8f7fdebe8b9426f024fbc8a0f31a962df338b7445",
+      "id": "r02_elite002",
+      "orcamento_sintonia_s": 600,
+      "api_commit": "c0c6460a37db396eaf9094869a002ece97c61583"
+    }
+  }
+}

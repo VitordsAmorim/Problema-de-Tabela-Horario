@@ -1527,7 +1527,60 @@ canônico e apenas as execuções factíveis entram nas estatísticas da FO.
 
 ### Avaliação comparativa do BRKGA com 20 sementes
 
-Tarefas reunidas no [registro central de pendências](PENDENCIAS.md).
+Na **VIXNBK235659**, o [perfil comparativo](../config/ufes/comparacao_vix_24h.json)
+aplica o ALNS `r02_elite004` e o BRKGA `r02_elite002` (API C++, uma chave por aula).
+O ALNS foi selecionado a 180 s e o BRKGA a 600 s. A comparação mede as duas configurações
+congeladas a 180 s. As 20 sementes de busca comuns (314027001 a 314027020)
+nas 12 instâncias geram 240 pares e 480 execuções
+sequenciais. Cada método dispõe de **180 s totais por execução**. Isso soma 24 h nominais
+de orçamento. Reserve tempo adicional de relógio para preparação, verificações e persistência.
+Em cada instância, o ALNS começa dez pares e o BRKGA começa os outros dez.
+
+Na VIX, use a revisão commitada da campanha, com Git, a `.venv` Python 3.11.9,
+`requirements-lock.txt` instalado e g++ disponível. As entradas, receitas e as duas
+configurações selecionadas acompanham o repositório. Mantenha a máquina ligada à tomada
+e dedicada à coleta. O [BAT](../scripts/experimentos/comparacao_ufes_vix_24h.bat) chama
+o Python do repositório diretamente. A partir da raiz, no Prompt ou no PowerShell:
+
+```bat
+.\scripts\experimentos\comparacao_ufes_vix_24h.bat conferir
+.\scripts\experimentos\comparacao_ufes_vix_24h.bat executar
+```
+
+`conferir` é somente leitura. Na VIX confere o ambiente e, antes de preparar, procura
+colisões de sementes nos históricos locais. `executar` prepara a campanha no primeiro uso
+e, em uma retomada, confere a identidade dos registros já concluídos. Para medir as iniciais
+e congelar o manifesto em momento separado, use `preparar`. As [receitas das 12 grades](../config/ufes/referencias_vix_24h.json)
+identificam sementes e construtivos escolhidos previamente. A VIX reproduz cada grade,
+confere o hash das alocações e mede o custo dos construtivos usados. O ALNS debita esse
+custo local a cada busca. O BRKGA recebe a mesma referência das aulas fixas e gera a
+população inicial dentro dos seus 180 s. A compilação da campanha usa `.tmp/brkga_api_vix_24h/`.
+
+Em outra janela, consulte o progresso:
+
+```bat
+.\scripts\experimentos\comparacao_ufes_vix_24h.bat status
+```
+
+Uma interrupção se retoma repetindo `executar` na mesma revisão e ambiente. Guarde as
+duas pastas `outputs/ufes/{alns,brkga}/campanhas/comparacao_alns_brkga_vix_24h/`.
+A pasta ALNS reúne o manifesto conjunto, a preparação, a ordem dos pares e os
+derivados `execucoes.csv`, `resumo.csv` e `resumo.json`. Cada braço conserva suas
+tentativas e registros canônicos. A consolidação automática reavalia cada grade publicada
+e calcula estatísticas a partir da FO factível disponível até 180 s. A taxa de
+factibilidade considera as 20 tentativas por instância. Sem grade no prazo, a FO fica
+vazia. O resumo compara as médias por instância nas seis reservadas e repete a análise
+nas cinco que restam ao excluir ALG_20252, já exposta à seleção do ALNS. Aplica Wilcoxon
+quando os dois métodos têm FO factível em todas as execuções do grupo. Para repetir a
+consolidação ou gerar um ZIP local das duas pastas:
+
+```bat
+.\scripts\experimentos\comparacao_ufes_vix_24h.bat consolidar
+.\scripts\experimentos\comparacao_ufes_vix_24h.bat empacotar
+```
+
+O arquivo de transferência é `outputs/ufes/alns/campanhas/comparacao_alns_brkga_vix_24h.zip`.
+A sintonia de 14 dias do professor tem revisão publicada, comandos e destinos próprios.
 
 ## Campanhas comparáveis de ALNS e BRKGA
 
