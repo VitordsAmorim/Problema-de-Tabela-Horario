@@ -31,6 +31,41 @@ O preparo usa `sudo` ou `root` para instalar os pacotes do Ubuntu, cria a `.venv
 Python 3.11.9 e instala R 4.6.1, irace 4.4.3 e o compilador C++.
 Prossiga quando aparecer **“Seis grades conferidas”**.
 
+<details>
+<summary>Alternativa: instalar manualmente com pip e R</summary>
+
+Use esta opção se o servidor já oferece **CPython 3.11.9** (`python3.11`, com `venv` e
+`pip`) e **R 4.6.1** (`Rscript`). A compilação e a execução também usam `make`, `g++`,
+`gfortran` e `tini`. Se essas ferramentas estiverem disponíveis, basta ter permissão de
+escrita na pasta `PTH`. Para um Ubuntu recém-instalado, use o preparo automático acima.
+
+Na pasta `PTH`, cole o bloco abaixo. Ele instala os pacotes Python nas versões do projeto,
+prepara o irace 4.4.3 e confere o ambiente e as seis grades de treino.
+
+```bash
+(
+  set -e
+  if [ ! -e .venv ]; then python3.11 -m venv .venv; fi
+  .venv/bin/python -I -c 'import sys
+if sys.implementation.name != "cpython" or sys.version_info[:3] != (3, 11, 9):
+    sys.exit("A .venv precisa usar CPython 3.11.9.")'
+  .venv/bin/python -m pip install -r requirements-lock.txt
+  .venv/bin/python -m pip install --no-deps -e .
+  .venv/bin/python -m pip check
+
+  if [ -z "${TT_RSCRIPT:-}" ] && [ -x /opt/R/4.6.1/bin/Rscript ]; then
+    export TT_RSCRIPT=/opt/R/4.6.1/bin/Rscript
+  fi
+  export R_LIBS_USER="$PWD/.venv/R-library"
+  "${TT_RSCRIPT:-Rscript}" --vanilla scripts/manutencao/instalar_irace_professor.R
+  python3 scripts/experimentos/rodar_irace.py conferir
+)
+```
+
+Quando aparecer **“Seis grades conferidas”**, siga para a etapa 3.
+
+</details>
+
 ## 3. Rodar o experimento com Python
 
 ```bash
