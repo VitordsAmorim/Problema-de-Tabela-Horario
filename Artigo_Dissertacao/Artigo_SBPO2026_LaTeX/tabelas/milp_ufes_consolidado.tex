@@ -1,0 +1,45 @@
+% Fontes em outputs/ufes/milp/campanhas/<campanha>/analise/execucoes.csv.
+% referencia_milp_ufes_3600s: a1d73f171fe3843a962805dcf6839737b831cac6fdffa9309b9f25da35466c04
+% tempo_ate_otimo_milp_ufes_10800s: fb31727cba810539ed43c3bd7135f208e62d766e62084a8cdd221f7ce135d2f3
+% Referência: fo e tempo_melhor_solucao_s. Complementar: melhor_fo_no_prazo e
+% tempo_melhor_fo_no_prazo_s. Empate na FO: menor instante documentado entre as execuções.
+\begin{table}[htbp]
+\centering\small
+\caption{Melhor FO factível encontrada por solver nas duas campanhas MILP UFES
+e tempo de busca até a primeira obtenção registrada desse valor, em segundos.}
+\label{tab:tempo-ate-otimo-milp-ufes}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr rr rr@{}}
+\toprule
+ & \multicolumn{2}{c}{CPLEX} & \multicolumn{2}{c}{HiGHS} & \multicolumn{2}{c}{GLPK} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Instância & FO obtida ($z^*$) & \shortstack[r]{Tempo até\\a FO (s)}
+          & FO obtida & \shortstack[r]{Tempo até\\a FO (s)}
+          & FO obtida & \shortstack[r]{Tempo até\\a FO (s)} \\
+\midrule
+ALG\_20232 & 1290 &   130,59 & 1290 & 1.691,69 & 1390 &  1.246,65 \\
+ALG\_20241 &  115 &    63,86 &  115 &   877,31 &  265 &  5.279,72 \\
+ALG\_20251 &  715 &   410,45 &  715 & 2.646,81 &  825 &  4.014,13 \\
+ALG\_20252 & 1495 &   385,31 & 1495 & 2.511,24 & 1580 & 10.096,44 \\
+ALG\_20261 &  715 & 1.294,56 &  715 & 2.465,10 &  880 &  1.016,16 \\
+ALG\_20262 & 1495 & 1.605,06 & 1495 & 2.120,55 & 1630 & 10.283,64 \\
+\addlinespace
+VIX\_20232 &  125 &    19,05 &  125 &   420,73 &  125 &  9.068,26 \\
+VIX\_20241 &   20 &       ND &   20 &   148,54 &   20 & 10.462,49 \\
+VIX\_20251 &  515 &       ND &  515 &   268,93 &  520 &  3.271,59 \\
+VIX\_20252 &  425 &    24,47 &  425 &   266,95 &  425 &  6.093,86 \\
+VIX\_20261 &  310 &     2,53 &  310 &   174,37 &  315 &    753,21 \\
+VIX\_20262 &  425 &     4,59 &  425 &   101,46 &  425 &  5.858,10 \\
+\addlinespace
+Toy-UFES   &   25 &     0,30 &   25 &    14,44 &   25 &        ND \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+$z^*$ é o ótimo certificado pelo CPLEX. A campanha de referência teve limite de 3.600~s.
+Os tempos do HiGHS em ALG\_20261 e ALG\_20262 e do GLPK nas doze instâncias reais
+vêm das execuções complementares, iniciadas do zero com limite de 10.800~s.
+Quando as duas execuções atingiram a mesma FO, apresenta-se o menor tempo registrado
+desde o início da respectiva busca. ND indica que a FO está documentada, mas o
+instante de chegada é desconhecido.
+\end{minipage}
+\end{table}

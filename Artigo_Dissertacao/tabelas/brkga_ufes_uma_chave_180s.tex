@@ -1,0 +1,35 @@
+% Fonte: Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json (revisão 302e96e).
+% Referência institucional: outputs/ufes/referencia_ufes/resultados/valores_manual.tex.
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{BRKGA de uma chave na VIXNBK235659. Cinco sementes por instância e 180~s
+por execução. As estatísticas usam a melhor FO factível de cada execução.}
+\label{tab:brkga-r02-5}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Partição & Instância & Manual & Factíveis & Melhor & Média & Pior & DP & Desvio (\%) \\
+\midrule
+Treino & ALG\_20232 & ND & 5/5 & 1540 & 1571 & 1620 & 30,29 & --- \\
+       & ALG\_20241 & ND & 5/5 &  215 &  231 &  255 & 16,36 & --- \\
+       & ALG\_20251 & ND & 5/5 & 1135 & 2064 & 2895 & 668,17 & --- \\
+       & VIX\_20232 & \ManualFO{VIX_20232} & 5/5 & 280 & 290 & 300 & 7,91 & $-76{,}07$ \\
+       & VIX\_20241 & \ManualFO{VIX_20241} & 5/5 & 195 & 205 & 225 & 12,25 & $-79{,}37$ \\
+       & VIX\_20251 & \ManualFO{VIX_20251} & 5/5 & 725 & 748 & 755 & 13,04 & $-53{,}53$ \\
+\midrule
+Teste  & ALG\_20252 & ND & 5/5 & 1745 & 1809 & 1880 & 61,79 & --- \\
+       & ALG\_20261 & ND & 5/5 &  885 &  930 &  970 & 36,91 & --- \\
+       & ALG\_20262 & ND & 0/5 & & & & & \\
+       & VIX\_20252 & \ManualFO{VIX_20252} & 5/5 & 550 & 582 & 615 & 26,12 & $-58{,}49$ \\
+       & VIX\_20261 & \ManualFO{VIX_20261} & 5/5 & 540 & 585 & 625 & 33,35 & $-58{,}30$ \\
+       & VIX\_20262 & \ManualFO{VIX_20262} & 5/5 & 595 & 604 & 610 & 6,52 & $-61{,}74$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+DP é o desvio-padrão amostral. O desvio percentual da melhor FO em relação ao Manual é
+$100(f_{best}-f_M)/f_M$. Um valor negativo indica melhora. ND indica ausência de grade
+Manual. Em ALG\_20262, nenhuma das cinco sementes encontrou grade factível no prazo,
+por isso as células de resultados estão em branco.
+\end{minipage}
+\end{table}

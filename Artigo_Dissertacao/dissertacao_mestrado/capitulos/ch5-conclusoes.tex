@@ -39,10 +39,13 @@ histórica do conjunto reservado. A FO constante em VIX\_20232 e a dispersão
 reduzida em parte do lote descrevem estabilidade condicionada às iniciais;
 não comprovam saturação da busca.
 
-O BRKGA temporal usa \texttt{cfg3}, brkgaAPI e dois genes por aula. A primeira
+A coleta do BRKGA com dois genes por aula usa \texttt{cfg3} e brkgaAPI. A primeira
 elite do racing de 72 avaliações foi aplicada em coletas com duas sementes
 por instância: 180 s nas quatro originais e 40 s nas outras seis. Os insucessos
-em ALG\_20262 permanecem registrados. O tempo, o número de sementes e o esforço
+em ALG\_20262 permanecem registrados. Com uma chave por aula e a configuração
+\texttt{r02\_elite002}, o BRKGA encontrou grades factíveis em 55 de 60 execuções
+a 180~s nas doze instâncias. As cinco execuções sem grade factível também
+ocorreram em ALG\_20262. O tempo, o número de sementes e o esforço
 de sintonia distintos impedem concluir superioridade entre os métodos a partir
 dessas tabelas. O estudo separado de representação, com 120 pares completos
 e 244 registros preservados, favoreceu duas chaves na FO a 120 s sob os mesmos

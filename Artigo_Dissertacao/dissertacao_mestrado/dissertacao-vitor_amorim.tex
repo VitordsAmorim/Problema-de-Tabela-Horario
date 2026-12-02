@@ -260,8 +260,7 @@ separadamente o modelo UFES, com seis penalidades e escolha de professor por aul
 e o ITC-2007 CB-CTT/UD2, com quatro penalidades oficiais e professor definido pela
 disciplina. As implementações preservam domínios e avaliadores próprios. O ALNS
 parte de uma inicial salva e mantém a melhor solução factível durante a exploração
-de estados parciais. O BRKGA usa decodificação determinística e, nos lotes
-temporais com a configuração selecionada, dois genes por aula. O estudo inclui
+de estados parciais. O BRKGA usa decodificação determinística. O estudo inclui
 1600 construções e uma seleção histórica de 960 reavaliações a 740 iterações.
 Na sintonia temporal UFES, 353 avaliações de racing e 72 reavaliações de treino
 selecionaram a configuração aplicada em 100 execuções factíveis, com dez sementes
@@ -271,8 +270,10 @@ Uma formulação inteira mista forneceu ótimos de referência para as doze inst
 reais e a Toy. O CPLEX e o HiGHS certificaram os 13 ótimos, com dois
 certificados do HiGHS na campanha complementar. O GLPK atingiu a FO ótima
 na Toy e em quatro instâncias de Vitória, com parada por tempo.
-O BRKGA tem coletas exploratórias de duas sementes, com orçamentos distintos;
-esses lotes não sustentam superioridade entre métodos. Um estudo separado de
+O BRKGA com duas chaves por aula obteve grades factíveis em 18 de 20 execuções,
+com duas sementes por instância e limites de 40 ou 180 segundos. Com uma chave,
+obteve grades factíveis em 55 de 60 execuções a 180 segundos, com cinco sementes
+em cada uma das doze instâncias. Um estudo separado de
 120 pares favoreceu duas chaves sob suas condições. No ITC, os testes de
 correção recorrem ao validador oficial. Os resultados exploratórios do ALNS
 permitem comparação com valores publicados. A avaliação final dos dois
@@ -294,8 +295,7 @@ considered: UFES, with six soft penalties and teacher assignment per lecture,
 and ITC-2007 CB-CTT/UD2, with four official penalties and a fixed teacher per course.
 Their implementations retain separate domains and evaluators. ALNS starts from
 a saved initial solution and preserves the best feasible schedule while exploring
-partial states. BRKGA uses deterministic decoding. The time-budgeted UFES runs
-with the selected configuration used two keys per lecture. The study includes 1600 constructions and
+partial states. BRKGA uses deterministic decoding. The study includes 1600 constructions and
 a historical selection with 960 evaluations under a 740-iteration budget.
 Time-based UFES tuning used 353 racing evaluations and 72 training reevaluations
 to select the configuration applied in 100 feasible runs: ten seeds on each of
@@ -306,8 +306,10 @@ provided reference optima for the twelve real instances and the Toy instance.
 CPLEX and HiGHS proved optimality on all thirteen, with two HiGHS proofs
 from the follow-up runs. GLPK reached the optimal objective value on the
 Toy and on four Vitória instances, stopping at its time limit.
-Exploratory BRKGA batches use two seeds and different time
-budgets, precluding claims of superiority between methods. A separate study
+With two keys per lecture, BRKGA found feasible schedules in 18 of 20 runs,
+using two seeds per instance and time limits of 40 or 180 seconds. With one key,
+it found feasible schedules in 55 of 60 runs, using five seeds on each of twelve
+instances and 180 seconds per run. A separate study
 of 120 pairs favored two keys under its conditions. For ITC, correctness tests
 use the official validator. Exploratory ALNS results are compared with published
 values. The final benchmark evaluation of both methods remains open.

@@ -346,8 +346,7 @@ $\exp(-\max\{F(s')-F(s),0\}/T)$. Empates consomem sorteio e são aceitos.
 
 Em cada iteração, selecionam-se $d\in\mathcal D$ e $r\in\mathcal R$
 e constrói-se $s'=R_r(D_d(s))$ sobre uma cópia da corrente, preservando
-fixações. Na Figura~\ref{fig:movimento-alns}, retirar três aulas reduz
-a FO de 200 para 100, mas eleva $F$ a 3100. A candidata alimenta os dois seletores
+fixações, como ilustra a Figura~\ref{fig:movimento-alns}. A candidata alimenta os dois seletores
 e, se aceita, substitui a corrente; $\chi$ decide a atualização da melhor factível.
 O crédito precede a aceitação na UFES e a sucede no ITC.
 Cada iteração aplica $T\leftarrow\max(T_{\min},\beta T)$.
@@ -385,7 +384,9 @@ dentro do prazo; o tempo posterior de encerramento não melhora a FO reportada.
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.87\linewidth]{../diagramas/movimento_alns.pdf}
-\caption{Destruição e reparo em três grades sintéticas verificadas pelo avaliador UFES.}
+\caption{Destruição e reparo em três grades sintéticas verificadas pelo avaliador UFES.
+Ao retirar três aulas, a FO cai de 200 para 100. A penalidade pelas três aulas faltantes
+eleva o custo de busca $F$ para 3100.}
 \label{fig:movimento-alns}
 \end{figure}
 
@@ -478,12 +479,9 @@ Para $n=|A|$ aulas, a versão de uma chave usa $x\in[0,1)^n$.
 O decodificador prioriza aulas fixas e domínios restritos. A chave $u$
 da aula desempata a prioridade e escolhe a inserção de posição
 $1+\lfloor um\rfloor$ entre $m\leq L$ candidatas ordenadas por custo
-incremental, com desempates estáveis. A versão de duas chaves usa
-$x\in[0,1)^{2n}$, com uma chave para cada decisão.
+incremental, com desempates estáveis.
 Sem inserção admissível, a aula fica ausente. A referência define as fixações.
 A fitness ordena não factibilidade, outras violações, faltantes e FO.
-A configuração 3, de duas chaves, tem seis elites, dois mutantes e 12 filhos,
-com herança elite $\rho_e=0{,}6875$.
 Publica-se só a melhor factível validada no prazo, incluindo preparação e
 decodificação. Gerações não são iterações ALNS.
 
@@ -494,19 +492,12 @@ A Tabela~\ref{tab:instancias-ufes} caracteriza as doze entradas UFES atuais.
 
 \subsection{Sintonia temporal e protocolo UFES}
 \label{sec:sintonia-temporal}
-As quatro instâncias das sintonias de seis e 24 horas são ALG\_20232,
+As quatro instâncias da sintonia de 24 horas do ALNS são ALG\_20232,
 ALG\_20241, VIX\_20232 e VIX\_20241. As avaliações são sequenciais,
 com Python 3.11.9, R 4.6.1 e irace 4.4.3.
 Entradas, pesos e fixações são identificados por hash.
-Nessas duas sintonias, cada execução recebe 180~s totais e retorna a melhor FO factível no prazo,
-ou $10^{12}$ sem incumbente. O ALNS inclui preparação e construção
-creditada; o BRKGA inclui preparação e sua própria população.
-
-O BRKGA de seis horas admite 80 avaliações de racing e realizou 72,
-além de três checks e 32 execuções de calibração, todas factíveis.
-A população foi limitada a $[20;23]$. As primeiras elites foram 3 e 7;
-a configuração 3 venceu sete dos oito pares instância/semente comuns
-com a referência no próprio racing, diagnóstico sem caráter confirmatório.
+Cada avaliação do ALNS dispõe de 180~s, incluindo preparação e construção creditada.
+O irace recebe a melhor FO factível no prazo ou $10^{12}$ sem incumbente.
 O ALNS de 24 horas admite 360 avaliações e consumiu 353 no racing,
 com checks separados. Cinco elites e referência foram reavaliadas em
 quatro instâncias e três sementes novas: 72 execuções.
@@ -583,18 +574,20 @@ $\pi$ & Penalidade interna por aula ausente & 100 a 10000 & $5782{,}647534$ \\
 % \end{minipage}
 \end{table}
 
-As sintonias de seis e 24 horas usam Friedman, elitismo, confiança 0,95
-e pós-seleção desativada. Os três orçamentos de sintonia são distintos.
+A sintonia de 24 horas do ALNS usa Friedman, elitismo, confiança 0,95
+e pós-seleção desativada.
 
-ALG\_20252, hoje reservada, participou da sintonia e da seleção do ALNS em
-uma campanha anterior. Para o ALNS, a sintonia no treino atual exige
-iniciais e calibração nas seis instâncias.
+Na sintonia de cinco dias do ALNS, o treino incluiu as quatro instâncias da
+sintonia de 24 horas e as duas de Alegre de 2025. ALG\_20252 participou também
+da seleção e hoje integra o teste com exposição prévia.
+O treino vigente reúne 2023/2, 2024/1 e 2025/1 de cada campus.
 O protocolo de comparação prevê 20 execuções por instância e método,
 mesma máquina, 180 s totais, entradas, pesos e fixações;
 ainda não há resultados dessa avaliação final.
-A primeira coleta ALNS é preliminar, com dez sementes por instância:
-quatro de treino à época e seis reservadas com auditoria pendente,
-sem as duas ALG de 2025.
+A primeira coleta do ALNS é preliminar, com dez sementes por instância. Ela aplicou
+a configuração de 24 horas às quatro instâncias usadas naquela sintonia e a outras
+seis. Os dois semestres de Alegre de 2025 aparecem na coleta
+de 20 sementes da Tabela~\ref{tab:ufes-r02-20}.
 Uma segunda coleta descritiva na Brisingr aplica a configuração
 \texttt{r02\_elite004}, selecionada pelo irace de cinco dias na VIX,
 às doze instâncias com 20 sementes por instância (Tabela~\ref{tab:ufes-r02-20}).
@@ -644,12 +637,15 @@ Em uma campanha complementar na Brisingr, HiGHS~1.15.1 e GLPK~5.0
 repetiram do zero os 14 pares de solver e instância que ficaram acima de
 $z^*$ na campanha de uma hora. As execuções usaram os mesmos pesos e
 fixações, uma \emph{thread}, nenhum início MIP e limite de 10.800~s.
-A Tabela~\ref{tab:tempo-ate-otimo-milp-ufes} separa o tempo até encontrar
-a FO ótima do tempo até prová-la. O HiGHS certificou os dois ótimos em
-menos de 3.600~s nas novas execuções. O GLPK atingiu $z^*$ em quatro
-instâncias de Vitória e encerrou por tempo nas doze.
+A Tabela~\ref{tab:tempo-ate-otimo-milp-ufes} reúne as 39 execuções da campanha
+de referência e as 14 da complementar. Para cada solver e instância, apresenta
+a menor FO factível obtida nas duas campanhas e o primeiro instante registrado em
+que uma execução atingiu esse valor, contado a partir do início da respectiva
+resolução. O HiGHS certificou os dois ótimos que faltavam. O GLPK atingiu o ótimo
+de referência em quatro das doze instâncias reais e encerrou as doze execuções
+complementares por tempo.
 
-\input{../tabelas/tempo_ate_otimo_milp_ufes.tex}
+\input{tabelas/milp_ufes_consolidado.tex}
 
 \subsection{Resultados preliminares UFES}
 \label{sec:ufes-180s}
@@ -688,16 +684,22 @@ fora da turma regular. As referências de treino 2023/2 e 2024/1,
 LabGrad1/2/3 têm 44/30/45 lugares; LabGrad4, 45 desde 2024/1.
 Entradas, pesos e assinatura coincidem nas colunas atuais.
 
-$f_C$ é uma inicial por instância; ALNS reporta a melhor factível até 180 s.
-$f_{best}$, $f_{avg}$ e DP são mínimo, média e desvio-padrão amostral;
-$gap_M=100(f_M-f_{best})/f_M$, omitido sem Manual ou com $f_M=0$.
+$f_C$ é a FO da grade inicial de cada instância. O ALNS reporta a melhor FO factível
+até 180~s em cada execução. $f_{best}$, $f_{avg}$ e DP são o mínimo, a média e o
+desvio-padrão amostral dessas FOs. Nas Tabelas~\ref{tab:ufes-180s} e~\ref{tab:brkga-r02-5},
+o desvio percentual em relação ao Manual é $gap_M=100(f_{best}-f_M)/f_M$.
+Um valor negativo indica melhora, pois a melhor grade encontrada tem FO menor que a
+grade Manual. Zero indica a mesma FO e um valor positivo indica piora.
+O cálculo exige uma grade Manual disponível com $f_M>0$.
 Reavaliamos as 100 grades do ALNS com os pesos e as fixações da campanha CPLEX.
 O desvio $100(f_{best}-z^*)/z^*$ variou de 1,55\% em ALG\_20232
 (1310 ante 1290) a 25,00\% em VIX\_20241 (25 ante 20). Neste último caso,
 cinco pontos de FO explicam o maior desvio relativo.
-Para qualificar o desempenho típico, definem-se, para referências positivas,
+Para a FO média, as reduções percentuais em relação à inicial e ao Manual são,
+respectivamente,
 $g_{\bar C}=100(f_C-f_{avg})/f_C$ e
-$g_{\bar M}=100(f_M-f_{avg})/f_M$. Na coleta preliminar,
+$g_{\bar M}=100(f_M-f_{avg})/f_M$, ambas com referência positiva.
+Nessas duas medidas de redução, valores positivos indicam melhora. Na coleta preliminar,
 $g_{\bar C}$ varia de 11,96\% a 92,50\%. Os percentuais são calculados
 por instância; não se agregam FOs brutas de instâncias diferentes.
 Como a inicial é fixa entre sementes, a dispersão mede a variabilidade
@@ -705,22 +707,25 @@ da busca condicionada àquela grade. As 100 execuções factíveis verificam
 a preservação da factibilidade, sem medir a capacidade de encontrá-la a partir do zero.
 O Manual é uma referência única por instância. Na Cidade do Cabo,
 \citet{rakotonirainy:23} compararam as grades geradas à de 2022 e consultaram os
-coordenadores do curso. Na UFES, $gap_M$ mede o ganho nas penalidades
-modeladas. A aceitação da grade pelos coordenadores ainda requer avaliação.
-A coleta exploratória do BRKGA (Tabela~\ref{tab:brkga-180s}) usou a
-configuração 3 de duas chaves, com duas sementes por instância,
-180 s nas quatro de treino da época e 40 s nas seis restantes.
-Os 40 s não permitem confronto sob orçamento comum com ALNS.
-Os $gap_M$ das tabelas também usam extremos com quantidades diferentes de
-tentativas: melhor de dez no ALNS e de duas no BRKGA. Seu uso é descritivo;
-esses extremos não sustentam uma comparação entre métodos.
-% Procedência: tabelas/ufes_10_sementes_180s.json, revisão 43ce866;
-% tabelas/brkga_ufes_180s.json e tabelas/brkga_ufes_40s.json.
-% Referência de ALG_20262: brkga_20260922_ALG_20262, semente 7.
-\newcommand{\FOHistoricaBRKGAAlegre}{FO histórica 1810 (duas chaves, 300~s)}
-\newcommand{\ResultadoBRKGAAlegreCurto}{%
-  \multicolumn{4}{c}{0/2 factíveis\quad\FOHistoricaBRKGAAlegre}}
+coordenadores do curso. Na UFES, $gap_M$ compara as penalidades modeladas das duas grades.
+A aceitação da grade pelos coordenadores ainda requer avaliação.
+% Procedência: tabelas/ufes_10_sementes_180s.json, revisão 43ce866.
+\newcommand{\SinalMelhoraManual}{\ensuremath{-}}
 \input{../tabelas/resultados_ufes_temporais.tex}
+
+\subsubsection{BRKGA de uma chave nas doze instâncias com cinco sementes}
+Na VIXNBK235659, o BRKGA executou a configuração \texttt{r02\_elite002}
+com as sementes 2026120101--2026120105, uma execução por vez e uma thread.
+Os 180~s incluem a preparação e a geração da população de 46 indivíduos.
+A referência das aulas fixas determina quais alocações preservar.
+
+\input{../tabelas/brkga_ufes_uma_chave_180s.tex}
+
+Onze instâncias produziram grades factíveis nas cinco sementes, totalizando
+55 das 60 execuções (Tabela~\ref{tab:brkga-r02-5}). Em ALG\_20251, a FO variou
+de 1135 a 2895. A comparação com o ALNS é descritiva. Os métodos foram executados
+em máquinas diferentes, e os desvios em relação ao Manual comparam a melhor de
+cinco sementes do BRKGA com a melhor de dez do ALNS.
 
 \subsubsection{ALNS nas doze instâncias com 20 sementes}
 A Tabela~\ref{tab:ufes-r02-20} apresenta a melhor FO factível disponível
@@ -748,64 +753,33 @@ Treino & ALG\_20232 & 1505 & 1310 & 1325,00 & 1350 & 10,39 \\
        & VIX\_20241 &  155 &   30 &   33,75 &   35 &  2,22 \\
        & VIX\_20251 &  660 &  525 &  529,00 &  530 &  2,05 \\
 \midrule
-Teste  & ALG\_20252\textsuperscript{a} & 1835 & 1530 & 1551,25 & 1640 & 22,93 \\
+Teste  & ALG\_20252 & 1835 & 1530 & 1551,25 & 1640 & 22,93 \\
        & ALG\_20261 & 2085 &  745 &  931,25 & 1860 & 400,13 \\
        & ALG\_20262 & 20615 & 1535 & 1551,50 & 1570 & 10,53 \\
        & VIX\_20252 &  615 &  435 &  439,75 &  440 &  1,12 \\
        & VIX\_20261 &  665 &  325 &  328,00 &  330 &  2,51 \\
-       & VIX\_20262\textsuperscript{b} & 620 & 435 & 447,75 & 540 & 22,03 \\
+       & VIX\_20262 & 620 & 435 & 447,75 & 540 & 22,03 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-\textsuperscript{a}\,ALG\_20252 participou da sintonia e da seleção desta configuração.\\
-\textsuperscript{b}\,Na semente 184613006, o relógio registrou 25.715,09~s, incluindo
-a hibernação. Para a apresentação do tempo total dessa execução, adotou-se
-provisoriamente 181,65~s, média das outras 19 sementes de VIX\_20262.
-A FO observada de 445 integra as estatísticas das 20 sementes. A estimativa
-de tempo não recupera o período de busca perdido.
+FO inicial é o valor da função objetivo da grade factível gerada pelo método
+construtivo, antes da busca do ALNS. Para cada instância, as 20 sementes de busca
+partiram dessa mesma grade.
 \end{minipage}
 \end{table}
 
-\subsubsection{BRKGA de uma chave nas doze instâncias com cinco sementes}
-Na VIXNBK235659, o BRKGA executou a configuração \texttt{r02\_elite002}
-com as sementes 2026120101--2026120105 em cada instância, uma execução por vez
-e uma thread. Os 180~s por execução incluem a preparação e a geração da população
-de 46 indivíduos. A grade de referência define as aulas fixas.
-
-% Procedência: tabelas/brkga_r02_5_sementes_180s.json, revisão da coleta 302e96e.
-\begin{table}[htbp]
-\centering\small
-\caption{BRKGA de uma chave na VIXNBK235659, com cinco sementes e 180~s por
-execução. A FO de cada semente é a da melhor grade factível encontrada até o prazo.
-DP é o desvio-padrão amostral.}
-\label{tab:brkga-r02-5}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
-\toprule
-Partição & Instância & Factíveis & Melhor & Média & Pior & DP \\
-\midrule
-Treino & ALG\_20232 & 5/5 & 1540 & 1571 & 1620 & 30,29 \\
-       & ALG\_20241 & 5/5 &  215 &  231 &  255 & 16,36 \\
-       & ALG\_20251 & 5/5 & 1135 & 2064 & 2895 & 668,17 \\
-       & VIX\_20232 & 5/5 &  280 &  290 &  300 & 7,91 \\
-       & VIX\_20241 & 5/5 &  195 &  205 &  225 & 12,25 \\
-       & VIX\_20251 & 5/5 &  725 &  748 &  755 & 13,04 \\
-\midrule
-Teste  & ALG\_20252 & 5/5 & 1745 & 1809 & 1880 & 61,79 \\
-       & ALG\_20261 & 5/5 &  885 &  930 &  970 & 36,91 \\
-       & ALG\_20262 & 0/5 & \multicolumn{4}{c}{\FOHistoricaBRKGAAlegre} \\
-       & VIX\_20252 & 5/5 &  550 &  582 &  615 & 26,12 \\
-       & VIX\_20261 & 5/5 &  540 &  585 &  625 & 33,35 \\
-       & VIX\_20262 & 5/5 &  595 &  604 &  610 & 6,52 \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-Onze instâncias produziram grades factíveis nas cinco sementes, totalizando
-55 das 60 execuções (Tabela~\ref{tab:brkga-r02-5}). Em ALG\_20251,
-a FO variou de 1135 a 2895, a maior dispersão entre as instâncias com grades factíveis.
-A leitura conjunta com o ALNS da Tabela~\ref{tab:ufes-r02-20} é descritiva,
-pois as duas coletas usaram máquinas e quantidades de sementes diferentes.
+Nas dez instâncias comuns às Tabelas~\ref{tab:ufes-180s} e~\ref{tab:ufes-r02-20},
+as melhores FOs das duas coletas de ALNS coincidem em sete. A coleta de dez sementes
+obteve menor FO em ALG\_20261 (730 ante 745) e VIX\_20241 (25 ante 30).
+A de 20 sementes atingiu 115 em ALG\_20241, ante 120 na coleta anterior.
+A coleta de dez sementes teve média menor em sete das dez instâncias comuns.
+Em ALG\_20261, as dez execuções terminaram com FO entre 730 e 785, com média 759,50.
+Na coleta de 20 sementes, três execuções terminaram com FO de 1855 ou 1860,
+e a média chegou a 931,25.
+As configurações, os horizontes térmicos e as sementes de busca diferem.
+Em VIX\_20251, a FO da inicial também mudou, de 820 para 660.
+Essas diferenças impedem atribuir o resultado a um fator isolado.
 
 \subsection{Orçamento, ablação e validade das conclusões}
 \citet{lima:24} relatam cinco execuções de 180 s em cada uma de cinco
@@ -832,19 +806,43 @@ A avaliação principal exige calibração e sintonia na VIXNBK235659 dedicada;
 medições Brisingr, inclusive $B\in[80;140]$, não se transferem automaticamente.
 ITC exige perfis próprios de 180 s.
 
-Entre 120 e 180 s (Figura~\ref{fig:fo-tempo-ufes-atual}), as médias caíram
-de 1339 para 1325 (ALG\_20232), de 132,5 para 125 (ALG\_20241),
-de 772,5 para 759,5 (ALG\_20261) e de 1559 para 1547 (ALG\_20262).
-VIX\_20232 atingiu FO 135 em todas as sementes até 60 s.
-Isso não prova saturação geral nem altera o orçamento.
-\begin{figure}[htbp]
+As Figuras~\ref{fig:fo-tempo-ufes-atual} e~\ref{fig:fo-tempo-brkga}
+acompanham a melhor FO factível disponível a cada instante nas coletas das
+Tabelas~\ref{tab:ufes-r02-20} e~\ref{tab:brkga-r02-5}. Cada painel representa
+uma instância. A escala vertical acompanha os valores daquela instância.
+Em cada execução, a FO permanece constante até o registro de uma melhoria.
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.90\linewidth]{figuras/resultados/fo_tempo_ufes_temporal.pdf}
-\caption{Melhor FO factível por tempo nas dez instâncias, dez sementes.
-Linhas: médias; faixas: mínimo/máximo, sem intervalo de confiança.
-O tempo inclui preparação e construção creditada; melhorias valem
-somente após sua disponibilização.}
+\includegraphics[width=\linewidth,height=0.77\textheight,keepaspectratio]{figuras/resultados/fo_tempo_alns_r02_20_sementes.pdf}
+\caption{ALNS, configuração \texttt{r02\_elite004}. Evolução da melhor FO factível nas
+12 instâncias, com 20 sementes por instância e 180~s na Brisingr. O tempo inclui a
+preparação e o custo creditado da construção. A linha mostra a média das 20 sementes
+e a faixa cobre do mínimo ao máximo a partir da disponibilidade das 20 grades.}
 \label{fig:fo-tempo-ufes-atual}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Cada execução parte da grade construtiva da Tabela~\ref{tab:ufes-r02-20}.
+Entre 120 e 180~s, a média caiu em onze instâncias. Em Alegre 2025/2, passou de
+1567,00 para 1551,25. Em VIX\_20262, a curva usa a última FO registrada dentro
+do prazo, inclusive para a semente 184613006, que sofreu hibernação.
+\end{minipage}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.77\textheight,keepaspectratio]{figuras/resultados/fo_tempo_brkga_r02_5_sementes.pdf}
+\caption{BRKGA de uma chave, configuração \texttt{r02\_elite002}. Evolução da melhor
+FO factível nas 12 instâncias, com cinco sementes por instância e 180~s na
+VIXNBK235659. A linha mostra a média das cinco sementes e a faixa cobre do mínimo
+ao máximo a partir do instante em que as cinco obtiveram uma grade factível.}
+\label{fig:fo-tempo-brkga}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Em onze instâncias, as cinco sementes já dispunham de grade factível nos primeiros
+dois segundos. A média melhorou no último minuto em todas as onze, inclusive
+em Alegre 2025/1 (2369 para 2064) e 2025/2 (1899 para 1809). Em Alegre 2026/2,
+nenhuma das cinco sementes encontrou grade factível no prazo.
+\end{minipage}
 \end{figure}
 
 A auditoria nas duas máquinas ainda deve verificar a influência das

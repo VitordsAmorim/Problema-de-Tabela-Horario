@@ -2,6 +2,13 @@
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.12}
+\ifdefined\SinalMelhoraManual
+\newcommand{\PercentualMelhora}[1]{\SinalMelhoraManual#1}
+\newcommand{\MarcaTreino}{\textsuperscript{\ensuremath{\dagger}}}
+\else
+\newcommand{\PercentualMelhora}[1]{#1}
+\newcommand{\MarcaTreino}{}
+\fi
 \caption{Resultados preliminares nas dez instâncias UFES da coleta: dez sementes por instância,
 100 execuções factíveis do ALNS e orçamento de 180 segundos totais por execução.
 Manual é a referência institucional reconstruída; $gap_M$ usa a melhor FO.
@@ -14,78 +21,61 @@ ND indica referência indisponível. A coleta inclui quatro instâncias de trein
 \cmidrule(lr){2-2}\cmidrule(lr){3-3}\cmidrule(l){4-7}
   & $f_M$ & $f_C$ & $f_{best}$ & $f_{avg}$ & DP & $gap_M(\%)$ \\
 \midrule
-Alegre-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
+Alegre-ES (2023/2)\MarcaTreino
   & ND & 1505  & 1310 & 1325,00 & 7,45  & --- \\
-Alegre-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
+Alegre-ES (2024/1)\MarcaTreino
   & ND & 195   & 120  & 125,00  & 3,33  & --- \\
 Alegre-ES (2026/1)  & ND   & 2085  & 730  & 759,50  & 17,71 & --- \\
 Alegre-ES (2026/2)  & ND   & 20615 & 1535 & 1547,00 & 8,23  & --- \\
-Vitória-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & \ManualFO{VIX_20232} & 355 & 135 & 135,00 & 0,00 & 88,46 \\
-Vitória-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & \ManualFO{VIX_20241} & 155 & 25  & 31,50  & 3,37 & 97,35 \\
-Vitória-ES (2025/1) & \ManualFO{VIX_20251} & 820 & 525 & 528,50 & 2,42 & 66,35 \\
-Vitória-ES (2025/2) & \ManualFO{VIX_20252} & 615 & 435 & 439,50 & 1,58 & 67,17 \\
-Vitória-ES (2026/1) & \ManualFO{VIX_20261} & 665 & 325 & 326,50 & 2,42 & 74,90 \\
-Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & 435 & 440,50 & 4,97 & 72,03 \\
+Vitória-ES (2023/2)\MarcaTreino
+  & \ManualFO{VIX_20232} & 355 & 135 & 135,00 & 0,00 & \PercentualMelhora{88,46} \\
+Vitória-ES (2024/1)\MarcaTreino
+  & \ManualFO{VIX_20241} & 155 & 25  & 31,50  & 3,37 & \PercentualMelhora{97,35} \\
+Vitória-ES (2025/1) & \ManualFO{VIX_20251} & 820 & 525 & 528,50 & 2,42 & \PercentualMelhora{66,35} \\
+Vitória-ES (2025/2) & \ManualFO{VIX_20252} & 615 & 435 & 439,50 & 1,58 & \PercentualMelhora{67,17} \\
+Vitória-ES (2026/1) & \ManualFO{VIX_20261} & 665 & 325 & 326,50 & 2,42 & \PercentualMelhora{74,90} \\
+Vitória-ES (2026/2) & \ManualFO{VIX_20262} & 620 & 435 & 440,50 & 4,97 & \PercentualMelhora{72,03} \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
-% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
-% \begin{minipage}{\linewidth}
-% \footnotesize
-% \textit{Notas:} As estatísticas usam somente execuções
-% completas e factíveis. $f_C$ é a FO da inicial fixa e DP é amostral.
-% $f_M$ é a FO da grade UFES reconstruída, com salas do cadastro da instância:
-% a publicada quando compatível e, nos demais encontros, a escolhida pelo modelo
-% de alocação descrito no texto. ND indica ausência de grade completa no acervo.
-% $^{\dagger}$~Instâncias de treino usadas na sintonia. As demais seis são
-% descritas sem declaração de independência histórica, cuja auditoria está pendente.
-% A Toy-UFES é didática e não integra esta campanha. O protocolo completo prevê
-% 20 execuções por instância e método; esses resultados ainda não estão disponíveis.
-% \end{minipage}
+\ifdefined\SinalMelhoraManual
+\begin{minipage}{\linewidth}\footnotesize
+\MarcaTreino~Treino da sintonia de 24~h que selecionou \texttt{r01\_elite004}:
+2023/2 e 2024/1 de ambos os campi. As seis linhas sem marca foram avaliadas após essa seleção.
+A sintonia do ALNS de cinco dias incluiu também Alegre 2025/1 e 2025/2, cujos resultados com
+\texttt{r02\_elite004} estão na Tabela~\ref{tab:ufes-r02-20}.
+No protocolo atual, o treino reúne as quatro instâncias marcadas e 2025/1 de ambos os campi.
+$f_C$ é a FO da inicial fixa e DP é o desvio-padrão amostral.
+Um $gap_M$ negativo indica que a melhor grade do ALNS tem FO menor que a da grade Manual.
+\end{minipage}
+\fi
+% A dissertação apresenta também o lote histórico com duas chaves.
+\ifdefined\SinalMelhoraManual\else
 \par\bigskip
-
 % Fontes: tabelas/brkga_ufes_180s.json e tabelas/brkga_ufes_40s.json.
-% Contagens, sementes, recibos, orçamentos e hashes preservados nos recortes.
-\providecommand{\ResultadoBRKGAAlegreCurto}{--- & --- & --- & ---}
 \caption{Resultados do BRKGA com brkgaAPI e dois genes por aula: duas sementes
-por instância. $B$ indica o orçamento total em segundos.
-\ifdefined\FOHistoricaBRKGAAlegre\else Em ALG\_20262, as duas execuções
-terminaram sem solução factível. \fi O $gap_M$ usa a melhor FO e a referência
+por instância. $B$ indica o orçamento total em segundos. Em ALG\_20262, as duas execuções
+terminaram sem solução factível. O $gap_M$ usa a melhor FO e a referência
 institucional reconstruída (Manual); ND indica referência indisponível.
 São resultados exploratórios, com duas sementes e orçamento parcialmente distinto do ALNS.}
 \label{tab:brkga-180s}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
 \toprule
-\multirow{2}{*}{Instâncias} & \multirow{2}{*}{$B$} & Manual
-  & \multicolumn{4}{c}{BRKGA} \\
+\multirow{2}{*}{Instâncias} & \multirow{2}{*}{$B$} & Manual & \multicolumn{4}{c}{BRKGA} \\
 \cmidrule(lr){3-3}\cmidrule(l){4-7}
   & & $f_M$ & $f_{best}$ & $f_{avg}$ & DP & $gap_M(\%)$ \\
 \midrule
-Alegre-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & 180 & ND & 1475 & 1537,50 & 88,39 & --- \\
-Alegre-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & 180 & ND & 230 & 237,50 & 10,61 & --- \\
-Alegre-ES (2026/1)  & 40 & ND & 925 & 997,50 & 102,53 & --- \\
-Alegre-ES (2026/2)  & 40 & ND & \ResultadoBRKGAAlegreCurto \\
-Vitória-ES (2023/2)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & 180 & \ManualFO{VIX_20232} & 270 & 275,00 & 7,07 & 76,92 \\
-Vitória-ES (2024/1)% $^{\dagger}$ (marca vinculada à nota comentada)
-  & 180 & \ManualFO{VIX_20241} & 185 & 192,50 & 10,61 & 80,42 \\
+Alegre-ES (2023/2) & 180 & ND & 1475 & 1537,50 & 88,39 & --- \\
+Alegre-ES (2024/1) & 180 & ND & 230 & 237,50 & 10,61 & --- \\
+Alegre-ES (2026/1) & 40 & ND & 925 & 997,50 & 102,53 & --- \\
+Alegre-ES (2026/2) & 40 & ND & --- & --- & --- & --- \\
+Vitória-ES (2023/2) & 180 & \ManualFO{VIX_20232} & 270 & 275,00 & 7,07 & 76,92 \\
+Vitória-ES (2024/1) & 180 & \ManualFO{VIX_20241} & 185 & 192,50 & 10,61 & 80,42 \\
 Vitória-ES (2025/1) & 40 & \ManualFO{VIX_20251} & 760 & 802,50 & 60,10 & 51,28 \\
 Vitória-ES (2025/2) & 40 & \ManualFO{VIX_20252} & 630 & 645,00 & 21,21 & 52,45 \\
 Vitória-ES (2026/1) & 40 & \ManualFO{VIX_20261} & 610 & 620,00 & 14,14 & 52,90 \\
 Vitória-ES (2026/2) & 40 & \ManualFO{VIX_20262} & 610 & 617,50 & 10,61 & 60,77 \\
 \bottomrule
 \end{tabular*}
-\par\smallskip
-% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
-% \begin{minipage}{\linewidth}\footnotesize
-% \textit{Notas:} --- indica ausência de solução factível no prazo, não zero ou inviabilidade.
-% $f_M$ é a referência Manual da Tabela~\ref{tab:ufes-180s}.
-% O BRKGA constrói sua própria população; o gap usa somente a referência Manual.
-% $^{\dagger}$~Instâncias de treino; a independência histórica das demais seis
-% permanece pendente de auditoria. ND indica ausência de grade Manual completa.
-% \end{minipage}
+\fi
 \end{table}

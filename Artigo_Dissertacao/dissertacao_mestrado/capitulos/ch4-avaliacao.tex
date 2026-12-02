@@ -118,8 +118,9 @@ a capacidade obrigatória das salas e as fixações. O avaliador UFES confere
 essas regras e calcula as seis parcelas da FO. Nas dez instâncias de Alegre
 e Vitória, a melhor grade do ALNS teve custo inferior ao da respectiva
 inicial. Nos seis semestres de Vitória, seu custo também ficou abaixo do
-custo da grade Manual reconstruída. O BRKGA gerou grades factíveis em nove
-das dez instâncias (Tabela~\ref{tab:brkga-180s}). Atribuir o ganho à seleção
+custo da grade Manual reconstruída. Com duas chaves, o BRKGA gerou grades factíveis em
+nove das dez instâncias (Tabela~\ref{tab:brkga-180s}). Com uma chave, encontrou grades
+factíveis em onze das doze instâncias (Tabela~\ref{tab:brkga-r02-5}). Atribuir o ganho à seleção
 reativa exige a ablação. Comparar as duas heurísticas exige orçamento comum.
 
 \input{capitulos/protocolo_temporal}
@@ -303,9 +304,25 @@ Sem Manual disponível (ND) ou com $f_M=0$, o gap não é calculado.
 Traços na FO indicam ausência de solução factível no prazo, sem provar inviabilidade.
 O construtivo da tabela ALNS é sua inicial salva; o BRKGA gera sua própria
 população e não exige uma solução construtiva previamente gerada.
-As fontes e os identificadores dos registros acompanham as tabelas no arquivo
-compartilhado com o artigo; não foram realizadas novas execuções para esses cálculos.
 \input{../tabelas/resultados_ufes_temporais.tex}
+
+\subsection{BRKGA de uma chave nas doze instâncias}
+Na VIXNBK235659, a configuração de uma chave por aula \texttt{r02\_elite002}
+foi selecionada no treino com 600~s por execução. A Tabela~\ref{tab:brkga-r02-5}
+apresenta uma coleta posterior com 180~s totais por execução, incluindo preparação
+e geração da população inicial. Foram usadas cinco sementes de busca
+(2026120101 a 2026120105) em cada instância, uma execução por vez e uma thread.
+O avaliador UFES confirmou as 55 grades obtidas no prazo.
+Em ALG\_20262, as cinco tentativas esgotaram o tempo sem produzir grade factível.
+
+Nesta tabela, o desvio percentual da melhor FO em relação à grade Manual é
+$100\,(f_{best}-f_M)/f_M$. Um valor negativo indica melhora.
+Na tabela histórica de duas chaves, a redução percentual usa a ordem inversa
+na subtração e uma melhora aparece com sinal positivo.
+Na coleta de uma chave, as melhores FOs ficaram abaixo do Manual nos seis
+semestres de Vitória. Em Alegre, a referência Manual está indisponível.
+% Fonte: Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json.
+\input{../tabelas/brkga_ufes_uma_chave_180s.tex}
 
 \subsection{Discussão do alcance dos resultados disponíveis}
 A coleta ALNS apresenta factibilidade em todas as execuções observadas e
@@ -327,7 +344,9 @@ mas os insucessos em ALG\_20262 limitam a descrição da FO nessa instância.
 Duas tentativas adicionais a 40 s, conservadas em coleção separada, também
 terminaram sem incumbente; elas não substituem os insucessos originais nem
 provam inviabilidade. A amostra curta e o tempo desigual impedem atribuir a
-diferença das tabelas exclusivamente ao algoritmo.
+diferença das tabelas exclusivamente ao algoritmo. As duas coletas do BRKGA também
+diferem em máquina, parâmetros e sementes. A comparação pareada que mantém esses
+fatores fixos é apresentada na Seção~\ref{sec:ablacao-chaves}.
 
 A qualidade operacional precisa ser interpretada junto às parcelas da FO e
 às simplificações das entradas. Salas escolhidas na reconstrução do Manual,
@@ -596,8 +615,9 @@ instância.
 Os tempos de máquinas diferentes, as execuções com e sem perfilamento e os
 resultados de orçamento incompleto são apresentados separadamente.
 O piloto ITC de 84 avaliações e 28 execuções de validação não constitui
-avaliação competitiva final. Na UFES, os resultados temporais disponíveis têm
-dez sementes ALNS e duas BRKGA, com tempo e esforço de sintonia diferentes.
+avaliação competitiva final. Na UFES, a coleta ALNS aqui descrita usa dez sementes.
+As coletas BRKGA usam duas sementes com duas chaves e cinco com uma chave.
+Os orçamentos de execução e os esforços de sintonia diferem entre as coletas.
 Os percentuais em relação ao Manual não removem essas diferenças. A conclusão
 comparativa exige uma matriz completa e protocolo comum; a conclusão causal
 sobre adaptação exige a ablação, ambas ainda pendentes.

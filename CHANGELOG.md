@@ -13,6 +13,21 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 01/12/2026 — Resultados consolidados do MILP e trajetórias das metaheurísticas no artigo
+
+A comparação MILP por instância usa a melhor FO observada nas campanhas de uma e três
+horas e o primeiro instante documentado de chegada a essa FO em uma das execuções.
+Assim, o tempo até a prova do CPLEX continua identificado à parte. Três das 39 FOs
+têm instante de chegada desconhecido.
+
+As Tabelas 8 e 9 do artigo expressam o desvio percentual em relação ao Manual com
+sinal negativo para melhora. A nota da Tabela 8 identifica o treino específico da
+configuração de 24 horas. O artigo concentra o BRKGA na representação de uma chave
+por aula. A dissertação apresenta a coleta de duas chaves e a de uma chave, com os
+orçamentos e sementes correspondentes. As figuras das duas coletas mais recentes usam os eventos
+de cada execução até 180 s, com 20 sementes do ALNS e cinco do BRKGA por instância.
+As cinco buscas BRKGA sem grade factível em Alegre 2026/2 permanecem identificadas.
+
 ## 01/12/2026 — Resultados do BRKGA de uma chave em 180 s na VIX
 
 O artigo apresenta as cinco sementes de `r02_elite002` nas doze instâncias.

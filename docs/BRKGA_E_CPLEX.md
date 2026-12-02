@@ -1130,8 +1130,13 @@ com grades factíveis. O HiGHS atingiu e provou o ótimo em ALG_20261 e ALG_2026
 O GLPK atingiu a FO ótima em VIX_20232, VIX_20241, VIX_20252 e VIX_20262 e encerrou por
 tempo nas doze execuções. Das oito execuções acima do alvo, três foram observadas até
 10.800 s e cinco retornaram de 0,02 a 0,13 s antes desse corte. A
-[tabela do artigo e da dissertação](../Artigo_Dissertacao/tabelas/tempo_ate_otimo_milp_ufes.tex)
+[tabela da dissertação](../Artigo_Dissertacao/tabelas/tempo_ate_otimo_milp_ufes.tex)
 registra o tempo até a melhor FO, até o alvo, até a prova e até o retorno do solver.
+A [Tabela 7 do artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/milp_ufes_consolidado.tex)
+reúne as 39 execuções da referência e as 14 da complementar. Para cada instância e solver,
+apresenta a menor FO factível obtida e o primeiro instante de chegada documentado em uma
+das execuções que atingiram esse valor. O instante ficou sem registro no CPLEX para
+VIX_20241 e VIX_20251 e no GLPK para a Toy.
 
 ### Referência e comparação de solvers
 

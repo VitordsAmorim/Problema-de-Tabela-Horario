@@ -173,7 +173,8 @@ protocolo correspondente.
   perfis posteriores da API estão identificados no guia dos métodos.
 - [ ] Gerar resultados do BRKGA com **20 execuções de 180 segundos** com uma chave por aula
   para a avaliação comum na VIX. A [coleta descritiva de cinco sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
-  está apresentada no artigo. O estudo pareado de representações continua restrito ao treino.
+  está na Tabela 9 do artigo e na tabela de uma chave da dissertação. O estudo
+  pareado de representações continua restrito ao treino.
 - [x] ~~Atualizar as tabelas temporais exploratórias de ALNS e BRKGA nos dois textos.~~
   Os percentuais usam a Manual onde há referência compatível. A tabela do BRKGA
   apresenta os resultados da população gerada pelo próprio algoritmo.
@@ -335,23 +336,26 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
   das fontes. Uma revisão com documentação institucional nova exigiria uma versão própria
   da entrada. A delimitação dos dois semestres está no [guia de dados](../data/pacotes_instancias/README.md).
 
-### Pendência: campanha BRKGA para preencher a tabela BRKGA
+### Avaliação comparativa do BRKGA com 20 sementes
 
-**Campanha completa adiada pelo autor; não iniciar agora.** A tabela BRKGA contém os
-resultados das quatro instâncias de treino a 180 s e os da coleta das seis restantes
-a 40 s, com o orçamento explícito por linha. A coleta curta concluiu 12 execuções:
-dez grades factíveis revalidadas integralmente e duas sem incumbente factível,
-ambas em ALG_20262. O
+**O autor adiou a campanha completa.** A Tabela 9 e a Figura 3 do artigo apresentam
+o BRKGA de uma chave, configuração `r02_elite002`, nas 12 instâncias UFES,
+com execução na VIXNBK235659.
+O [recorte de cinco sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
+registra 55 de 60 execuções factíveis em 180 s. Em ALG_20262, as cinco buscas
+esgotaram o prazo sem incumbente. As células de FO, DP e desvio percentual ficam em
+branco. A dissertação também apresenta essa tabela com o desvio assinado contra o Manual.
+
+A tabela histórica do BRKGA de duas chaves na dissertação usa duas sementes por instância.
+Nas quatro de treino da época, o orçamento foi de 180 s. Nas seis restantes, o
 [recorte de 40 s](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
-preserva parâmetros, sementes, hashes, recibos e estatísticas.
+registra dez execuções factíveis em 12. As duas tentativas sem incumbente foram em ALG_20262.
 
-- [ ] Resolver a apresentação definitiva de ALG_20262 nas Tabelas 9 e 11. Os lotes
-  do artigo tiveram 0/2 e 0/5 execuções factíveis, respectivamente. O valor provisório
-  de referência (FO 1810) vem do BRKGA de duas chaves em Python, semente 7, com
-  300 s de busca. O registro lógico `resultados/ALG_20262/seed7.json` da campanha
-  `brkga_20260922_ALG_20262` situa essa FO aos 293,69 s. Na entrada atual, a grade
-  mantém as 99 aulas alocadas, as 27 fixações e a FO 1810. A média e o desvio
-  das coletas de 40 e 180 s permanecem indefinidos para essa instância.
+A FO histórica 1810 vem de outra coleta do BRKGA de duas chaves em
+Python, semente 7, com 300 s de busca. O registro lógico
+`resultados/ALG_20262/seed7.json` da campanha
+`brkga_20260922_ALG_20262` situa essa FO aos 293,69 s. Na entrada atual, a grade
+mantém as 99 aulas alocadas, as 27 fixações e a FO 1810.
 
 O planejamento histórico previa
 **20 sementes por instância, 180 segundos totais por execução**, nas dez instâncias do protocolo preservado:
@@ -364,14 +368,13 @@ execuções e 12 h nominais por método**, além de preparação e persistência
 completo ainda precisa ser preparado e congelado, com a configuração aplicada e
 a distinção entre treino e avaliação reservada.
 
-Configuração utilizada na coleta exploratória: primeira elite **3** do irace BRKGA API de seis horas,
-com população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,
+Na coleta histórica de duas chaves, a primeira elite **3** do irace BRKGA API de seis horas usou
+população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,
 probabilidade de herança elite **0,6875** e lista de candidatos de tamanho **2**.
 A coleta usou motor `api_cpp`, decodificador Python determinístico, dois genes por aula,
 uma população e uma thread, sem busca local. A procedência está no
 [recorte das tabelas de parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json).
-A configuração foi escolhida no racing e aplicada à coleta BRKGA disponível;
-essa coleta não substitui a matriz planejada de 200 execuções.
+A configuração foi escolhida no racing e aplicada à coleta de duas sementes.
 
 Antes de executar, falta:
 
@@ -401,7 +404,7 @@ Antes de executar, falta:
    solução factível. Revalidar cada grade completa e suas seis parcelas de FO.
    Identificar as seis instâncias de treino e verificar a exposição anterior
    das seis reservadas; não declarar avaliação final independente sem essa auditoria.
-7. **Consolidar e preencher a tabela BRKGA.** Gerar recorte rastreável com factibilidade,
+7. **Consolidar a avaliação de 20 sementes.** Gerar recorte rastreável com factibilidade,
    melhor FO, média, desvio amostral, pior FO, tempos e componentes por instância.
    Publicar FO factível disponível até 180 s, indicando o número efetivo de factíveis;
    não converter ausências em zero nem em FO penalizada. Calcular `gap_M` contra a grade Manual quando houver referência compatível. Atualizar a tabela e

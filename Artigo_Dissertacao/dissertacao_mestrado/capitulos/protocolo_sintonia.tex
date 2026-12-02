@@ -538,6 +538,14 @@ probabilidade de herança elite 0,6875 e RCL de tamanho 2. Essa configuração
 20--23. Diferentemente do ALNS, essa escolha não teve reavaliação independente
 das elites: os resultados do racing não comprovam sua superioridade.
 
+A configuração de uma chave foi sintonizada em outra campanha na VIXNBK235659.
+O irace usou 600~s por avaliação. Após duas rodadas, quatro elites e a referência
+foram reavaliadas com cinco sementes nas seis instâncias de treino, três por campus.
+A configuração selecionada, \texttt{r02\_elite002}, usa população de 46 indivíduos,
+fração de elite 0,3012, fração de mutantes 0,1140, probabilidade de herança do
+elite 0,8156 e lista restrita de dois candidatos. A coleta descritiva da
+Tabela~\ref{tab:brkga-r02-5} aplicou esses valores a 180~s por execução.
+
 Os esforços de configuração dos dois métodos são distintos. O perfil ALNS
 de 24 horas e o BRKGA de seis horas não representam um experimento que isola
 o efeito do método; os nomes dos perfis tampouco substituem o custo realizado.
