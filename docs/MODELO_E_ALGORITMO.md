@@ -247,8 +247,7 @@ quando δ = 2. Aumentar δ acentua a preferência por custos menores. Diminuir *
 seletor reagir mais cedo, a partir de menos observações. A unidade observada é o par
 aplicado àquela corrente. Um reparo pode ter tido sorte com o destrutivo parceiro ou atuar
 quando a busca já alcançou grades melhores. Sua probabilidade indica o que o método
-sorteará com mais frequência. Para medir o efeito da adaptação, o controle uniforme mantém
-o aquecimento e usa chances iguais dentro de cada grupo. [Seleção reativa](../timetable/solver/alns/selecao/selecao_reativa.py) · [Controle uniforme](../timetable/solver/alns/selecao/selecao_uniforme.py) · [Testes das contas](../tests/solver/test_selecao_reativa.py)
+sorteará com mais frequência. A execução utiliza seleção reativa. [Seleção reativa](../timetable/solver/alns/selecao/selecao_reativa.py) · [Testes das contas](../tests/solver/test_selecao_reativa.py)
 
 ### Aceitação e temperatura
 

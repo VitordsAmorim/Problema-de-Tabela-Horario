@@ -68,11 +68,16 @@ def auditar(raiz: Path, problema: str) -> dict:
 
 def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) -> dict:
     novo_ufes = problema == "ufes" and metodo == "alns"
+    alns_itc = problema == "itc2007_cbctt" and metodo == "alns"
     espaco = espaco_parametros or ("alns_ufes_11" if novo_ufes else "padrao")
-    if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao"}:
+    if alns_itc and espaco_parametros is None:
+        espaco = "alns_itc_absoluto"
+    if espaco not in {"padrao", "alns_ufes_11", "alns_itc_absoluto"}:
         raise ValueError("Espaço de parâmetros desconhecido")
-    if espaco != "padrao" and not novo_ufes:
+    if espaco.startswith("alns_ufes_") and not novo_ufes:
         raise ValueError("Espaço UFES pertence somente ao ALNS UFES")
+    if alns_itc != (espaco == "alns_itc_absoluto"):
+        raise ValueError("ALNS-ITC exige o espaço absoluto; use a revisão para planos históricos")
     referencia = referencia_ufes_11() if espaco == "alns_ufes_11" else None
     if problema == "itc2007_cbctt":
         particoes = {
@@ -84,9 +89,8 @@ def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) 
         entradas = {
             f"comp{i:02d}": {
                 "arquivo": f"data/instances/itc2007/cb_ctt/comp{i:02d}.ctt",
-                "manifesto": "PREENCHER_MANIFESTO_ITC.json",
-                "seed_construcao": 42,
-                "maquina_construcao": "PREENCHER",
+                **({"manifesto": "PREENCHER_MANIFESTO_ITC.json", "seed_construcao": 42,
+                    "maquina_construcao": "PREENCHER"} if metodo == "alns" else {}),
             }
             for i in range(1, 22)
         }
@@ -113,12 +117,20 @@ def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) 
                 "inicial": "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json",
                 "seed_construcao": 42, "maquina_construcao": "PREENCHER",
             }
+    identidade_brkga = {}
+    if metodo == "brkga":
+        identidade_brkga["genes_por_aula"] = 1
+        if problema == "itc2007_cbctt":
+            from timetable.solver.brkga.itc2007 import DecodificadorITC
+
+            identidade_brkga.update(motor_brkga="api_cpp",
+                                    decodificador_brkga=DecodificadorITC.versao)
     return {
         "versao": 1,
         "nome": f"piloto_{problema}_{metodo}",
         "problema": problema,
         "metodo": metodo,
-        **({"genes_por_aula": 1 if problema == "ufes" else 2} if metodo == "brkga" else {}),
+        **identidade_brkga,
         "etapa": "piloto",
         "dados_aprovados": problema == "ufes",
         "particoes_aprovadas": True,
@@ -141,15 +153,16 @@ def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) 
         "sementes": [101, 211, 307],
         "sementes_utilizadas": [],
         "parallel": 1,
-        "tempo_total_s": None,
-        "horizonte_resfriamento_iteracoes": 740 if problema == "ufes" else 360,
+        "tempo_total_s": 180.0 if alns_itc else None,
+        "horizonte_resfriamento_iteracoes": 740,
         "configuracoes": [
             {
                 "id": "referencia",
                 "referencia": True,
                 "parametros": (
                     {**referencia["parametros"], **referencia["fixos"]} if referencia else
-                    {"razao_declinio": 0.0476} if novo_ufes else {}
+                    {"razao_declinio": 0.0476} if novo_ufes else
+                    {"temperatura_inicial": 50.0, "temperatura_minima": 0.05} if alns_itc else {}
                 ),
             }
         ],

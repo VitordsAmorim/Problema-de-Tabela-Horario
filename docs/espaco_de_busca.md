@@ -167,9 +167,9 @@ são pontos de piloto, não categorias do espaço principal. Os tipos seguem a
 | Reparo | `repair_p_max_noise` | Manter None, estimativa atual 550 | NÃO — manter escala atual | None estima 550; escala a amplitude do ruído e preenche alternativas ausentes do regret, inclusive sem ruído. | None (estimativa 550) | Acopla amplitude do ruído e alternativas ausentes do regret. Manter a escala atual evita acrescentar uma dimensão sem pergunta experimental específica; não é limite provado da FO. | Manutenção na decisão de sintonia conjunta |
 | Reparo | `repair_noise_prioridade` | Inteiro 0–12 | SIM — manter | Soma ruído inteiro uniforme entre -nu e +nu à prioridade das aulas no 2stage_best_noise_repair; depende da regra de prioridade sorteada. | 5 | Inclui ausência da perturbação adicional e valores ao redor da referência. Zero não elimina a escolha aleatória da regra de prioridade. | Faixa mantida na decisão de sintonia conjunta |
 | Reparo | `checar_regras_de_dominio` | Fixo true | NÃO — manter fixo | Argumento mantido por compatibilidade; as regras de domínio são verificadas mesmo com false. | true (sem efeito como chave) | Excluir da sintonia: não altera o mecanismo e não permite relaxar regras hard. A validação canônica permanece obrigatória. | Implementação atual em hard_checks.py |
-| Seleção | `selecao_operador` | Fixo selecao_reativa; controle separado {uniforme, selecao_reativa} | NÃO — manter fixo | Escolhe adaptação reativa ou probabilidades uniformes; ambas preservam aquecimento inicial sem reposição. | selecao_reativa | Usar uniforme em ablação com parâmetros iguais. O cenário opcional de 11 declarações escolhe variante e responde outra pergunta; não é necessário à sintonia principal. | Controle implementado e cenário opcional |
-| Seleção | `selecao_reativa_b` | Inteiro 80–140 como referência; confirmar no piloto temporal | SIM — manter | Iterações por segmento de atualização; na uniforme delimita métricas sem adaptar probabilidades. | 85 | O domínio definitivo depende da vazão no orçamento e na máquina escolhidos. O piloto verifica observações por operador e segmentos completos; 80–140 não se transfere automaticamente ao tempo. | Referência 80–140 aprovada, sujeita ao piloto |
-| Seleção | `selecao_reativa_delta` | Real linear 0,5–12 | SIM — manter | Concentra probabilidades conforme médias de pontuação: Pi/Pj=(Mj/Mi)^delta; sem efeito na uniforme. | 0,705920 | Controla adaptação suave ou forte. Avaliar junto de B e da penalidade, observando concentração e operadores sem novas amostras. | Faixa aprovada com exploração linear |
+| Seleção | `selecao_operador` | Fixo `selecao_reativa` | NÃO — manter fixo | Seleciona operadores segundo a média das pontuações do segmento. | selecao_reativa | Comum a todas as configurações. | Decisão do autor |
+| Seleção | `selecao_reativa_b` | Inteiro 80–140 como referência; confirmar no piloto temporal | SIM — manter | Iterações por segmento de atualização. | 85 | O domínio definitivo depende da vazão no orçamento e na máquina escolhidos. O piloto verifica observações por operador e segmentos completos; 80–140 não se transfere automaticamente ao tempo. | Referência 80–140 aprovada, sujeita ao piloto |
+| Seleção | `selecao_reativa_delta` | Real linear 0,5–12 | SIM — manter | Concentra probabilidades conforme médias de pontuação: Pi/Pj=(Mj/Mi)^delta. | 0,705920 | Controla adaptação suave ou forte. Avaliar junto de B e da penalidade, observando concentração e operadores sem novas amostras. | Faixa aprovada com exploração linear |
 | Temperatura | `temperatura_inicial_modo` | Somente compatibilidade legada | NÃO — fora da configuração ativa | Seleciona inicialização automática ou absoluta somente em configurações legadas explícitas. | auto | A configuração nova tem um único mecanismo absoluto. O novo espaço rejeita esta chave; registros históricos continuam legíveis. | Simplificação implementada |
 | Temperatura | `temperatura_inicial` | Real linear 10–500; confirmar no piloto | SIM — incluir | Fornece diretamente T0 para a aceitação SA, sem depender da FO da inicial. | 5 (ignorado na referência legada) | Controla a aceitação inicial em unidades da pontuação interna. Efeitos devem ser confirmados no piloto e em conjunto com penalidade e operadores. | Faixa aprovada; mecanismo absoluto implementado |
 | Temperatura | `fracao_piora_inicial` | Somente compatibilidade legada | NÃO — substituído por temperatura_inicial | No caminho legado, calcula T0=X × max(pontuação inicial, 1e-9)/ln(2). | 0,028856 | A configuração nova usa T0 absoluto. O espaço de 11 rejeita X; a leitura legada preserva a reprodução dos controles. | Substituição implementada |
@@ -274,15 +274,14 @@ protocolo, fixados antes do irace.
 | BRKGA UFES/ITC | fração elite | 0,10–0,35 |
 | BRKGA UFES/ITC | fração mutantes | 0,05–0,30 |
 | BRKGA UFES/ITC | probabilidade de herança elite | 0,55–0,90 |
-| BRKGA UFES/ITC | tamanho da RCL | inteiro 1–8 |
+| BRKGA | tamanho da RCL | ITC de uma chave e espaços da API UFES: 2–8. Espaço genérico UFES: 1–8. |
 | ALNS ITC | fração máxima removida | 0,04–0,20 |
 | ALNS ITC | kappa | 1–10 |
 | ALNS ITC | regret-k | inteiro 2–8 |
 | ALNS ITC | ruído | 0–0,20 |
 | ALNS UFES/ITC | B da seleção reativa | derivado da vazão medida |
 | ALNS ITC | delta da seleção reativa | 0,5–4 |
-| ALNS ITC | fração de piora inicial | log, 0,01–0,30 |
-| ALNS ITC | razão de declínio | log, 0,001–0,10 |
+| ALNS ITC | temperatura inicial, temperatura mínima | absolutas: T0 de 10 a 500 e Tmin de 0,001 a 5 |
 | ALNS ITC | penalidade interna por faltante | log, 100–10000 |
 
 O perfil específico `brkga_api_ufes` mantém dois genes por aula e usa RCL inteira 2–8:
@@ -295,8 +294,7 @@ Arquivos executáveis em `tuning/irace/comparacao/`. B e população dos arquivo
 são substituídos pelo domínio congelado em `calibracao_temporal` do plano. Sintonia
 preservada recusa ausência de piloto e mudança de máquina, código, entradas, orçamento
 ou paralelismo. `alns_ufes_11_parameters.txt` já contém as onze dimensões, temperaturas
-absolutas e reais lineares da seção 8; o plano-base usa esse espaço. Arquivos da
-representação legada e da escolha opcional uniforme/reativa permanecem separados.
+absolutas e reais lineares da seção 8; o plano-base usa esse espaço. O espaço histórico UFES de 740 iterações mantém sua parametrização.
 Ruído e penalidade interna integram a sintonia conjunta.
 
 O piloto compara perfis leve, referência e ampla, no treino, com limites e sementes
@@ -318,12 +316,3 @@ o domínio e horizonte sugeridos antes do racing; as margens não garantem cinco
 O modo temporal UFES é opção de execução, não um novo parâmetro do mapeamento histórico
 `PARAMETROS_ALNS_LEGADOS`. A validação BRKGA exige população com descendentes e pais não elite;
 os intervalos acima preservam essa condição mesmo com arredondamento.
-
-### Escolha opcional da seleção UFES
-
-`alns_ufes_selecao_parameters.txt` acrescenta `selecao_operador` categórico
-`{uniforme, selecao_reativa}`. Mantém as outras declarações numéricas do cenário de 740;
-δ e B só são ativos na reativa. São 11 declarações, nove ativas na uniforme.
-Esse espaço é separado e optativo; não modifica a sintonia concluída nem demonstra
-contribuição marginal. A ablação mantém os demais parâmetros iguais entre os controles.
-Antes de sintonia temporal, os intervalos precisam de piloto no orçamento escolhido.

@@ -25,7 +25,11 @@ def main(argv: list[str]) -> None:
     ap.add_argument('--seed', type=int, default=42)
     ap.add_argument('--seed-construcao', type=int)
     ap.add_argument('--manifesto-iniciais', type=Path)
-    ap.add_argument('--iters', type=int)
+    ap.add_argument('--criterio-parada', choices=['tempo'])
+    ap.add_argument('--horizonte-resfriamento-iteracoes', type=int,
+                    help='Número de iterações para atingir a temperatura mínima.')
+    ap.add_argument('--temperatura-inicial', type=float, help='Temperatura inicial absoluta.')
+    ap.add_argument('--temperatura-minima', type=float, help='Temperatura mínima absoluta.')
     ap.add_argument('--tempo-max-s', type=float)
     ap.add_argument('--preservar')
     ap.add_argument('--perfil-saida', choices=['compacto', 'diagnostico'], default='compacto')
@@ -45,7 +49,10 @@ def main(argv: list[str]) -> None:
         ap.error('Use Python 3.11.9 e PYTHONHASHSEED=0')
     if args.preservar and not args.config.resolve().is_relative_to(raiz):
         ap.error('Configuração preservada deve pertencer à revisão commitada')
-    config, params = carregar(args.config)
+    try:
+        config, params = carregar(args.config)
+    except ValueError as exc:
+        ap.error(str(exc))
     etapa = args.etapa or config['execucao']['etapa']
     paths = args.instancias_cli or ([args.instancia] if args.instancia
                                    else config['execucao']['instancias'])
@@ -57,6 +64,9 @@ def main(argv: list[str]) -> None:
     if etapa == 'construir':
         if args.excel or args.dir_excel:
             ap.error('A exportação Excel ITC nesta CLI exige --etapa alns.')
+        if any(v is not None for v in (args.criterio_parada, args.horizonte_resfriamento_iteracoes,
+                                      args.temperatura_inicial, args.temperatura_minima)):
+            ap.error('Os parâmetros da busca ALNS exigem --etapa alns.')
         from timetable.problems.itc2007.cb_ctt.__main__ import main as construir
         comando = ['construir', *map(str, entradas), '--seed', str(args.seed)]
         for k, v in config.get('parametros', {}).get('construcao', {}).items():
@@ -75,8 +85,14 @@ def main(argv: list[str]) -> None:
     seed_inicial = (args.seed_construcao if args.seed_construcao is not None
                     else config['execucao']['seed_construcao'])
     params = replace(params, **{k: v for k, v in {
-        'iters': args.iters, 'tempo_max_s': args.tempo_max_s}.items() if v is not None})
-    params.validar()
+        'horizonte_resfriamento_iteracoes': args.horizonte_resfriamento_iteracoes,
+        'temperatura_inicial': args.temperatura_inicial,
+        'temperatura_minima': args.temperatura_minima,
+        'tempo_max_s': args.tempo_max_s}.items() if v is not None})
+    try:
+        params.validar()
+    except ValueError as exc:
+        ap.error(str(exc))
     iniciais = {p.stem: ler_inicial(manifesto, p, seed_inicial)[1] for p in entradas}
     codigo = (codigo_em_execucao(raiz) if args.preservar
               else {'tipo': 'checkout_descartavel', 'raiz': str(raiz)})

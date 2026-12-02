@@ -1,19 +1,19 @@
-"""Decodificação determinística CB-CTT: prioridades, MRV e escolha em RCL por custo UD2."""
+"""BRKGA UD2: uma chave por aula desempata a prioridade MRV e escolhe na RCL."""
 
 import hashlib
 import heapq
 import json
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import asdict
 
 from timetable.problems.itc2007.cb_ctt import Alocacao, Instancia, avaliar
-from timetable.problems.itc2007.cb_ctt.operacoes import Estado
+from timetable.problems.itc2007.cb_ctt.operacoes import Aula, Estado
 
 from .motor import Decodificacao, DecodificacaoInterrompida, conferir_cromossomo
 
 
 class DecodificadorITC:
-    versao = 'itc_prioridades_mrv_rcl_v1'
+    versao = 'itc_chave_compartilhada_mrv_rcl_v2'
 
     def __init__(self, instancia: Instancia, *, rcl_tamanho: int = 3):
         if type(rcl_tamanho) is not int or rcl_tamanho < 1:
@@ -23,43 +23,47 @@ class DecodificadorITC:
         self.aulas = tuple(sorted((c.codigo, i) for c in instancia.disciplinas.values()
                                   for i in range(c.aulas)))
         self.indice = {a: i for i, a in enumerate(self.aulas)}
-        # Uso a primeira chave para ordenar aulas e a segunda para escolher onde alocar.
-        self.tamanho = 2 * len(self.aulas)
+        self.tamanho = len(self.aulas)
+        self._inicio_chaves_rcl = 0
 
     def decodificar(self, cromossomo: tuple[float, ...], *,
                     interromper=lambda: False) -> Decodificacao:
         conferir_cromossomo(cromossomo, self.tamanho)
-        n = len(self.aulas)
         estado = Estado(self.instancia)
-        pendentes = defaultdict(list)
+        pendentes: defaultdict[str, deque[Aula]] = defaultdict(deque)
         for aula in sorted(self.aulas, key=lambda a: (cromossomo[self.indice[a]], a)):
             pendentes[aula[0]].append(aula)
+        # Todas as aulas de uma disciplina têm o mesmo domínio UD2. Manter uma
+        # cópia por disciplina permite contar posições, incluindo todas as salas.
+        salas = tuple(sorted(self.instancia.salas))
+        opcoes = {c: {(d, p, sala) for d, p in estado.dominios[c] for sala in salas}
+                  for c in pendentes}
         while pendentes:
             if interromper():
                 raise DecodificacaoInterrompida
-            opcoes = {}
-            for c in sorted(pendentes):
-                if interromper():
-                    raise DecodificacaoInterrompida
-                opcoes[c] = estado.periodos_livres(c)
+            # A primeira aula de cada fila já é a menor por (chave, identificador).
             c = min(pendentes, key=lambda c: (
-                len(opcoes[c]) - len(pendentes[c]), -len(estado.conflitos[c]),
-                cromossomo[self.indice[pendentes[c][0]]], c))
-            aula = pendentes[c].pop(0)
+                len(opcoes[c]), cromossomo[self.indice[pendentes[c][0]]], pendentes[c][0]))
+            aula = pendentes[c].popleft()
             if not pendentes[c]:
                 del pendentes[c]
-            candidatos: list[tuple[int, Alocacao]] = []
-            # Para cada período livre, comparo as salas pelo quanto a inserção muda
-            # a FO do ITC. Posso usar uma sala pequena pagando pelos alunos excedentes.
-            for d, p, salas in opcoes[c]:
+            candidatos = []
+            for d, p, sala in opcoes[c]:
                 if interromper():
                     raise DecodificacaoInterrompida
-                candidatos.extend((estado.delta(c, r, d, p), Alocacao(c, r, d, p))
-                                   for r in salas)
-            if candidatos:
-                rcl = heapq.nsmallest(self.rcl_tamanho, candidatos)
-                pos = int(cromossomo[n + self.indice[aula]] * len(rcl))
-                estado.inserir(aula, rcl[pos][1])
+                candidatos.append((estado.delta(c, sala, d, p), d, p, sala))
+            if not candidatos:
+                continue
+            rcl = heapq.nsmallest(self.rcl_tamanho, candidatos)
+            chave = cromossomo[self._inicio_chaves_rcl + self.indice[aula]]
+            _, d, p, sala = rcl[int(chave * len(rcl))]
+            estado.inserir(aula, Alocacao(c, sala, d, p))
+            periodo = {(d, p, r) for r in salas}
+            for outra in pendentes:
+                if outra == c or outra in estado.conflitos[c]:
+                    opcoes[outra].difference_update(periodo)
+                else:
+                    opcoes[outra].discard((d, p, sala))
         sol = estado.solucao()
         # Reconto as quatro parcelas UD2 na grade: alunos excedentes, dias faltantes,
         # aulas isoladas por currículo e salas extras por disciplina (pesos 1, 5, 2, 1).

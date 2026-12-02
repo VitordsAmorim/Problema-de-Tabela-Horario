@@ -44,10 +44,10 @@ def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
     dec: Decodificador
     entrada: dict[str, Any]
     if chave_compartilhada is None:
-        chave_compartilhada = problema == 'ufes'
+        chave_compartilhada = True
     if problema == 'itc2007_cbctt':
-        if chave_compartilhada:
-            raise ValueError('A chave compartilhada pertence ao piloto UFES')
+        if not chave_compartilhada:
+            raise ValueError('O BRKGA ITC vigente exige uma chave por aula')
         if referencia is not None or perfil_pesos is not None:
             raise ValueError('ITC não recebe referência de fixações ou pesos UFES')
         from timetable.problems.itc2007.cb_ctt import ler_instancia
@@ -108,17 +108,20 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
               tempo_total_s: float | None = None,
               medir_desempenho: bool = False,
               chave_compartilhada: bool | None = None,
-              motor: str = 'python') -> RegistroBRKGA:
+               motor: str | None = None) -> RegistroBRKGA:
     inicio = time.perf_counter()
+    if motor is None:
+        motor = 'api_cpp' if problema == 'itc2007_cbctt' else 'python'
     motor_nativo = None
     if motor == 'api_cpp':
-        if problema != 'ufes':
-            raise ValueError('API híbrida disponível somente para UFES')
         from timetable.solver.brkga.compilar_api import conferir_binario
         from timetable.solver.brkga.hibrido import buscar as buscar_api
 
         busca = buscar_api
         _, motor_nativo = conferir_binario()
+        if (protocolo and "compilacao_api" in protocolo
+                and protocolo["compilacao_api"] != motor_nativo):
+            raise ValueError('Compilação da API difere da declarada no protocolo')
     elif motor == 'python':
         busca = buscar
     else:
@@ -131,15 +134,20 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
     dec, entrada = preparar(problema, instancia, referencia=referencia,
                              seed_referencia=seed_referencia, rcl_tamanho=rcl_tamanho,
                              perfil_pesos=perfil_pesos, chave_compartilhada=chave_compartilhada)
-    preparo = time.perf_counter() - inicio
+    inicio_busca = time.perf_counter()
+    preparo = inicio_busca - inicio
     conta = None
+    janela = None
     if tempo_total_s is not None:
         from .comparacao.orcamento import contabilidade
         if parametros.criterio_parada != 'tempo':
             raise ValueError('Orçamento total exige critério tempo')
         conta = contabilidade(tempo_total_s, preparo + tempo_pre_validacao_s, 0.0)
         parametros = replace(parametros, tempo_max_s=conta['limite_busca_s'])
-    r = busca(dec, seed=seed, parametros=parametros, medir_desempenho=medir_desempenho)
+        if problema == 'itc2007_cbctt':
+            janela = inicio_busca, inicio + (tempo_total_s - tempo_pre_validacao_s)
+    r = busca(dec, seed=seed, parametros=parametros, medir_desempenho=medir_desempenho,
+              janela=janela, relogio=time.perf_counter)
     if motor_nativo is not None and conferir_binario()[1] != motor_nativo:
         raise ValueError('Binário ou fontes nativas mudaram durante a execução')
     if assinatura_execucao() != assinatura or sha256_bytes(instancia.read_bytes()) != instancia_sha:
@@ -196,6 +204,8 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
         registro['configuracao']['motor_brkga'] = {
             'nome': motor, 'compilacao': motor_nativo, 'rng': 'MTRand upstream',
             'fitness': 'lexicografica: nao_factivel, violacoes, faltantes, FO, cromossomo'}
+    elif problema == 'itc2007_cbctt':
+        registro['configuracao']['motor_brkga'] = {'nome': motor}
     salvar_registro(destino / instancia.stem / f'{run_id}.json', registro, perfil=perfil)
     return registro
 

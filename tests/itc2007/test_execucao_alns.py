@@ -29,7 +29,8 @@ def test_cli_itc_revisao_txt_referencia_e_exportacao(
     sem_inicial = cli(repositorio, '--problema', 'itc', entrada, '--etapa', 'alns', ok=False)
     assert sem_inicial.returncode != 0 and 'não é implícita' in sem_inicial.stderr
     proc = cli(repositorio, '--problema', 'itc', entrada, '--etapa', 'alns', '--seed', 7,
-        '--manifesto-iniciais', manifesto, '--seed-construcao', 42, '--iters', 12, '--excel',
+        '--manifesto-iniciais', manifesto, '--seed-construcao', 42, '--tempo-max-s', 0.1,
+        '--horizonte-resfriamento-iteracoes', 5, '--excel',
         *(['--preservar', 'alns_itc'] if preservar else []))
     assert manifesto.read_bytes() == bytes_antes
     resultado = repositorio / ('outputs/itc/alns/campanhas/alns_itc'

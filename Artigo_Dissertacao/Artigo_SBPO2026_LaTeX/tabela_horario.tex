@@ -193,8 +193,8 @@ que a transformam em escolhas, organização útil para situar este mecanismo.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Posicionamento da regra de crédito. A comparação com o crédito
-convencional é conceitual; o controle experimental previsto é uniforme.}
+\caption{Comparação conceitual entre a regra de crédito utilizada e a de
+\citet{ropke:06}.}
 \label{tab:posicionamento-credito}
 \begin{tabular}{@{}p{0.18\linewidth}p{0.36\linewidth}p{0.39\linewidth}@{}}
 \toprule
@@ -768,10 +768,9 @@ o que limita a interpretação dessa linha na partição de teste atual.
 A inicial fixa, o orçamento de sintonia de cada método e as diferenças
 entre as máquinas delimitam o alcance das duas coletas.
 
-A ablação altera só seleção reativa para uniforme, mantendo exploração
-inicial, parâmetros, portfólio, iniciais, instâncias, sementes, máquina,
-tempo total e ordem alternada. A uniforme não é ressintonizada: o contraste
-mede a retirada da adaptação na configuração escolhida para a reativa.
+O ALNS utilizado executa exclusivamente a seleção reativa. Isolar o efeito da
+adaptação exigiria um experimento futuro com os mesmos operadores, parâmetros,
+iniciais, instâncias, sementes, máquina e tempo total.
 A comparação com BRKGA exige desenho próprio sob orçamento comum e
 sintonia própria de cada método, com os custos prévios declarados à parte.
 Serão reportados factibilidade, componentes, média, mediana, desvio-padrão
@@ -912,11 +911,8 @@ informar heterogeneidade entre instâncias. Sua interpretação é condicional
 ao portfólio, à inicial e aos parâmetros congelados; ela não estabelece
 vantagem sobre outras regras adaptativas.
 
-\begin{quote}\small
-\pendente{D2 -- Ablação: inserir a tabela reativa/uniforme por instância,
-as diferenças observadas e a inferência admitida pelo protocolo; responder
-Q1 sem pressupor ganho ou equivalência.}
-\end{quote}
+O protocolo vigente utiliza exclusivamente a seleção reativa. A contribuição
+isolada da adaptação permanece uma questão em aberto.
 
 \paragraph{Q2: desempenho dos métodos completos.}
 A comparação ALNS--BRKGA usa a melhor FO factível disponível até o mesmo

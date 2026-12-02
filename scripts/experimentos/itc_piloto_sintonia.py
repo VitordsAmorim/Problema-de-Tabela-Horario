@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 import os
 import platform
 import shutil
@@ -30,6 +31,8 @@ from timetable.solver.alns.itc2007.config import carregar  # noqa: E402
 
 
 def validar_protocolo(protocolo: dict) -> None:
+    if 'iters' in protocolo or protocolo.get('criterio_parada') != 'tempo':
+        raise ValueError('Protocolo histórico ITC: use a revisão da coleta')
     grupos = [protocolo[k] for k in ('treino', 'validacao', 'avaliacao_final')]
     todos = [n for g in grupos for n in g]
     if (any(len(g) != 7 for g in grupos) or len(set(todos)) != 21
@@ -47,6 +50,29 @@ def assinatura_codigo() -> str:
                             for p in sorted(arquivos)))
 
 
+def conferir_credito_local(manifesto: Path, nome: str, inicial: dict, seed: int) -> None:
+    """Confere a origem do tempo que o piloto standalone descontará da busca."""
+    if inicial['construcao'].get('maquina') == platform.node():
+        return
+    # O preparador temporal grava o comprovante ao lado da pasta iniciais_itc/.
+    from timetable.experiments.comparacao.iniciais import conferir_medicao
+
+    comprovante = manifesto.parent.parent / 'medicao_construcao.json'
+    if not comprovante.is_file():
+        raise ValueError(f'{nome}: crédito temporal exige construção medida nesta máquina')
+    raiz = raiz_dados().resolve()
+    relativo = manifesto.resolve().relative_to(raiz).as_posix()
+    prova = json.loads(comprovante.read_bytes())
+    if (prova['iniciais_sha256'].get(relativo) != sha256_bytes(manifesto.read_bytes())
+            or prova['custos_s'].get(nome) != inicial['construcao']['tempo_s']):
+        raise ValueError(f'{nome}: manifesto ou tempo difere do comprovante de construção')
+    plano = {'problema': 'itc2007_cbctt', 'entradas': {nome: {
+        'medicao_construcao': comprovante.resolve().relative_to(raiz).as_posix(),
+        'seed_construcao': seed,
+    }}}
+    conferir_medicao(plano, nome, raiz)
+
+
 def executar_estudo(pasta: Path, manifesto: Path, rscript: str, codigo: dict,
                     protocolo: dict, params, *, preservado: bool) -> dict:
     assinatura = assinatura_codigo()
@@ -55,6 +81,7 @@ def executar_estudo(pasta: Path, manifesto: Path, rscript: str, codigo: dict,
     for nome in protocolo['treino'] + protocolo['validacao']:
         entrada = RAIZ / f'data/instances/itc2007/cb_ctt/{nome}.ctt'
         payload, ref = ler_inicial(manifesto, entrada, protocolo['seed_construcao'])
+        conferir_credito_local(manifesto, nome, payload, protocolo['seed_construcao'])
         if preservado and payload['codigo'].get('tipo') != 'revisao_git':
             raise ValueError('Estudo preservado exige iniciais de revisão commitada')
         ref_iniciais[nome] = {**ref, 'deposito': Path(ref['origem']).parent.parent.as_posix(),
@@ -79,20 +106,23 @@ def executar_estudo(pasta: Path, manifesto: Path, rscript: str, codigo: dict,
             RAIZ / f'data/instances/itc2007/cb_ctt/{nome}.ctt', pasta / 'iniciais.json',
             seed=seed, seed_construcao=protocolo['seed_construcao'], parametros=cfg,
             codigo=codigo, destino=pasta / 'resultados', run_id=run_id,
-            protocolo={'etapa': etapa, 'protocolo_sha256': protocolo_sha})
+            protocolo={'etapa': etapa, 'protocolo_sha256': protocolo_sha},
+            tempo_total_s=cfg.tempo_max_s)
         if not registro['orcamento']['orcamento_completo']:
             raise RuntimeError(f'Orçamento truncado em {nome}/{run_id}')
         return registro
 
     pilotos = []
     for nome in protocolo['treino']:
-        for horizonte in (60, params.iters):
-            r = rodada(nome, 7, replace(params, iters=horizonte), f'piloto_{horizonte}', 'piloto')
-            pilotos.append({'instancia': nome, 'iters': horizonte,
+        for limite_s in (params.tempo_max_s / 2, params.tempo_max_s):
+            r = rodada(nome, 7, replace(params, tempo_max_s=limite_s),
+                       f'piloto_{limite_s:g}s', 'piloto')
+            pilotos.append({'instancia': nome, 'limite_total_s': limite_s,
+                            'iters_executadas': r['orcamento']['iters_executadas'],
                             'fo_inicial': r['antes']['avaliacao']['objetivo'],
                             'fo': r['depois']['avaliacao']['objetivo'],
                             'tempo_s': r['tempos_s']['alns']})
-            print(f"Piloto {nome}/{horizonte}: FO={pilotos[-1]['fo']}, "
+            print(f"Piloto {nome}/{limite_s:g}s: FO={pilotos[-1]['fo']}, "
                   f"{pilotos[-1]['tempo_s']:.3f}s", flush=True)
     escrever_atomico(pasta / 'pilotos.json', serializar_json(pilotos))
     if preservado:
@@ -121,7 +151,8 @@ def validar_elite(pasta: Path, codigo: dict, protocolo: dict, params,
             RAIZ / f'data/instances/itc2007/cb_ctt/{nome}.ctt', pasta / 'iniciais.json',
             seed=seed, seed_construcao=protocolo['seed_construcao'], parametros=cfg,
             codigo=codigo, destino=pasta / 'resultados', run_id=run_id,
-            protocolo={'etapa': etapa, 'protocolo_sha256': protocolo_sha})
+            protocolo={'etapa': etapa, 'protocolo_sha256': protocolo_sha},
+            tempo_total_s=cfg.tempo_max_s)
         if not registro['orcamento']['orcamento_completo']:
             raise RuntimeError(f'Orçamento truncado em {nome}/{run_id}')
         return registro
@@ -176,7 +207,9 @@ def main() -> None:
     protocolo = tomllib.loads((RAIZ / 'config/itc2007/cb_ctt/protocolo.toml').read_text('utf-8'))
     validar_protocolo(protocolo)
     _, params = carregar(RAIZ / 'config/itc2007/cb_ctt/experimento.toml')
-    params = replace(params, iters=protocolo['iters'], tempo_max_s=protocolo['tempo_max_s'])
+    params = replace(params, horizonte_resfriamento_iteracoes=protocolo[
+        'horizonte_resfriamento_iteracoes'], tempo_max_s=protocolo['tempo_max_s'])
+    params.validar()
     codigo = (codigo_em_execucao(RAIZ) if args.preservar else {
         'tipo': 'checkout_descartavel', 'raiz': str(RAIZ), 'fontes_sha256': assinatura_codigo()})
     area = (area_preservada(raiz_dados(), args.preservar, problema='itc', algoritmo='alns',

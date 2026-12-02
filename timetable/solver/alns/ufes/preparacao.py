@@ -116,7 +116,6 @@ def preparar_busca(
         B=selecao.selecao_reativa_b,
         delta=selecao.selecao_reativa_delta,
         rng=rng,
-        modo=str(selecao.selecao_operador).lower().strip(),
     )
     portfolio = PortfolioALNS(
         destroy,

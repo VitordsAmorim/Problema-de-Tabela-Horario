@@ -140,6 +140,54 @@ def test_prazo_inclui_validacao_e_descarta_candidato_tardio():
     assert r.motivo_parada == 'tempo'
 
 
+@pytest.mark.parametrize('motor', ['python', 'api_cpp'])
+@pytest.mark.parametrize('atraso,publicacao', [(4.0, 8.0), (8.0, None)])
+def test_itc_conta_atraso_antes_do_motor_no_prazo_e_na_curva(
+        tmp_path, monkeypatch, motor, atraso, publicacao):
+    from types import SimpleNamespace
+
+    from tests.apoio.itc import TOY
+    from timetable.experiments import brkga
+    from timetable.experiments.comparacao.adaptadores import custo_irace
+    from timetable.experiments.comparacao.analise import eventos
+    from timetable.solver.brkga import hibrido
+
+    agora = 100.0
+    monkeypatch.setattr(brkga, 'time', SimpleNamespace(perf_counter=lambda: agora))
+    modulo = hibrido if motor == 'api_cpp' else brkga
+    busca = modulo.buscar
+
+    def adiar(dec, **kwargs):
+        nonlocal agora
+        agora += atraso
+        decodificar = dec.decodificar
+
+        def avaliar_com_custo(*args, **opcoes):
+            nonlocal agora
+            resultado = decodificar(*args, **opcoes)
+            agora += 2
+            return resultado
+
+        dec.decodificar = avaliar_com_custo
+        return busca(dec, **kwargs)
+
+    monkeypatch.setattr(modulo, 'buscar', adiar)
+    entrada = tmp_path / 'toy.ctt'
+    entrada.write_text(TOY, encoding='utf-8')
+    registro = brkga.executar(
+        'itc2007_cbctt', entrada, seed=7,
+        parametros=params(criterio_parada='tempo', tempo_max_s=10),
+        codigo={'tipo': 'checkout_descartavel'}, destino=tmp_path / 'resultados', run_id='atraso',
+        motor=motor, tempo_total_s=10, tempo_pre_validacao_s=2)
+    melhorias = eventos(registro)
+    if publicacao is None:
+        assert not melhorias and registro['orcamento']['avaliacoes_iniciadas'] == 0
+        assert custo_irace(registro) == 1e12
+    else:
+        assert len(melhorias) == 1 and melhorias[0][0] == publicacao
+        assert custo_irace(registro) == melhorias[0][1]
+
+
 @pytest.mark.parametrize('fixar_sala', [None, 'r'])
 def test_ufes_duas_chaves_reproduz_grade_componentes_e_fixacoes(fixar_sala):
     ctx, ref = cenario(fixar_sala)

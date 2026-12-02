@@ -13,7 +13,6 @@ from timetable.solver.alns.mecanismos import (
     capturar_incumbente,
     chave_incumbente,
     criar_seletores,
-    preparar_cronograma,
     resfriar,
 )
 
@@ -36,10 +35,16 @@ class Resultado:
 
 
 def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
-           parametros: ParametrosALNS | None = None) -> Resultado:
+           parametros: ParametrosALNS | None = None,
+           orcamento_temporal: Orcamento | None = None) -> Resultado:
     params = parametros or ParametrosALNS()
     params.validar()
-    inicio_temporal = time.perf_counter() if params.criterio_parada == 'tempo' else None
+    orcamento = orcamento_temporal or Orcamento(
+        None, params.tempo_max_s, None, time.perf_counter(), time.perf_counter)
+    if (orcamento.limite_iteracoes is not None or orcamento.limite_sem_melhoria is not None
+            or orcamento.teto_tempo_s != params.tempo_max_s):
+        raise ValueError('Orçamento ITC incompatível com o limite de tempo da busca')
+    inicio = orcamento.inicio
     av = avaliar(instancia, inicial)
     if not av.hard_ok:
         raise ValueError('ALNS-ITC exige uma inicial salva e completamente factível')
@@ -50,21 +55,14 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
     sd, sr = criar_seletores(params.destroy_ops, params.repair_ops,
                              B=params.selecao_reativa_b, delta=params.selecao_reativa_delta,
                              rng=rng)
-    t, piso, taxa, cronograma = preparar_cronograma(
-        score_atual=av.objetivo, temperatura_inicial_modo='auto', temperatura_inicial=1,
-        fracao_piora_inicial=params.fracao_piora_inicial, temperatura_minima=1e-12,
-        taxa_resfriamento=0.99, razao_declinio=params.razao_declinio, iters=params.iters)
-    inicio = time.perf_counter() if inicio_temporal is None else inicio_temporal
-    orcamento = Orcamento(
-        None if params.criterio_parada == 'tempo' else params.iters,
-        params.tempo_max_s, None, inicio, time.perf_counter)
+    t, piso, taxa, cronograma = params.cronograma()
     traj: dict[str, list[int | float | bool | str]] = {
         k: [] for k in ('iteracoes', 'fo_corrente', 'n_aulas_inviaveis', 'pontuacao_candidata',
                         'aceito', 'destroy_limit', 'n_removidas', 'n_inseridas', 'fo_best_global',
                         'best_hard_ok', 'n_faltantes_best', 'destroy', 'repair', 'temperatura')
     }
     historico = [{'iteracao': 0, 'tempo_s': 0.0, 'objetivo': av.objetivo}]
-    motivo = 'iteracoes'
+    motivo = 'tempo'
     executadas = 0
     try:
         for it in orcamento.iteracoes():
@@ -85,6 +83,8 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
                 break
             if params.verificar_cada and it % params.verificar_cada == 0:
                 candidata.conferir()
+                if orcamento.motivo_parada(0):
+                    break
             # Para aceitar um movimento, somo à FO dos quatro critérios do ITC um custo
             # por aula pendente. Ao registrar a FO, guardo só os custos oficiais da grade.
             score = candidata.objetivo + params.penalidade_nao_alocada * candidata.faltantes
@@ -102,13 +102,13 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
                 validada = candidata.conferir()
                 if not validada.hard_ok:
                     raise ValueError('Tentativa de publicar incumbente inviável')
-                if params.criterio_parada == 'tempo' and orcamento.motivo_parada(0):
+                if orcamento.motivo_parada(0):
                     motivo = 'tempo'
                     break
                 incumbente = capturar_incumbente(
                     candidata, validada, chave, lambda s: s.copiar())
-                instante_publicacao = time.perf_counter()
-                if params.criterio_parada == 'tempo' and orcamento.expirou(instante_publicacao):
+                instante_publicacao = orcamento.relogio()
+                if orcamento.expirou(instante_publicacao):
                     motivo = 'tempo'
                     break
                 av_best, chave_best, melhor = incumbente
@@ -121,9 +121,9 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
             if it % params.selecao_reativa_b == 0:
                 sd.atualizar()
                 sr.atualizar()
-            valores = (it, atual.objetivo, atual.faltantes, score, aceito, k, len(removidas),
-                       inseridas, av_best.objetivo, av_best.hard_ok, melhor.faltantes,
-                       destroy, repair, t)
+            valores: tuple[int | float | bool | str, ...] = (
+                it, atual.objetivo, atual.faltantes, score, aceito, k, len(removidas),
+                inseridas, av_best.objetivo, av_best.hard_ok, melhor.faltantes, destroy, repair, t)
             for nome, valor in zip(traj, valores, strict=False):
                 traj[nome].append(valor)
             executadas = it
@@ -134,7 +134,7 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
     validada = avaliar(instancia, final)
     if not validada.hard_ok or validada != av_best or validada.objetivo > av.objetivo:
         raise ValueError('Melhor solução ITC não passou na validação independente final')
-    return Resultado(final, validada, executadas, time.perf_counter() - inicio, motivo,
+    return Resultado(final, validada, executadas, orcamento.relogio() - inicio, motivo,
                      traj, historico,
                      {'destroy': sd.snapshot_estatisticas(), 'repair': sr.snapshot_estatisticas()},
                      cronograma)

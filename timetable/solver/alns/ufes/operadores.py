@@ -43,45 +43,6 @@ def _hash_solucao(sol: Solucao, horarios_por_dia: int) -> int:
     return hash(tuple(chaves))
 
 
-def _escolher_por_roleta(
-    rng: random.Random, operadores: Sequence[_OperatorState]
-) -> _OperatorState:
-    total = sum(max(operador.peso, 0.0) for operador in operadores)
-    if total <= 0.0:
-        return rng.choice(list(operadores))
-
-    alvo = rng.random() * total
-    acumulado = 0.0
-    for operador in operadores:
-        acumulado += max(operador.peso, 0.0)
-        if acumulado >= alvo:
-            return operador
-    return operadores[-1]
-
-
-def _selecionar_operador(
-    rng: random.Random,
-    operadores: Sequence[_OperatorState],
-    modo: str = "roleta_pesos",
-) -> _OperatorState:
-    """
-    Escolhe um operador nos modos de COMPARAÇÃO (hoje adiados, ver
-    docs/comparacao_modos_selecao.md). O modo padrão do projeto,
-    "selecao_reativa", NÃO passa por aqui: é resolvido em `alns_search` pelas
-    instâncias de `SelecaoReativa`.
-
-      - "roleta_pesos": roleta proporcional ao peso adaptativo (Ropke & Pisinger, 2006).
-      - "uniforme"  : todos os operadores com a MESMA probabilidade (rng.choice).
-
-    Em ambos os modos os pesos continuam sendo atualizados; muda apenas o
-    critério de ESCOLHA, permitindo comparar os dois esquemas com a mesma
-    mecânica de destroy/repair.
-    """
-    if str(modo).lower().strip() == "uniforme":
-        return rng.choice(list(operadores))
-    return _escolher_por_roleta(rng, operadores)
-
-
 def _atualizar_peso(
     operador: _OperatorState,
     *,

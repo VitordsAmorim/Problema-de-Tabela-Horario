@@ -5,8 +5,7 @@ iterações, qi = (1 / max(Mi, eps)) ** delta e Pi = qi / soma(q). Mi é a médi
 pontuação das candidatas do segmento: FO soft mais penalidade por faltantes,
 como na aceitação SA. Operador sem uso recebe a média das médias observadas.
 
-Estatísticas acumuladas não orientam Pi. O controle uniforme reutiliza escolhas
-e métricas, mantendo Pi = 1/n. Referência: Algoritmo 2 do pseudocódigo do projeto.
+O cálculo de Pi usa apenas o segmento atual, conforme o Algoritmo 2 do projeto.
 """
 
 from __future__ import annotations

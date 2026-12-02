@@ -92,7 +92,8 @@ def preparar_inicial(instancia: Path, deposito: Path, *, seed: int,
             "codigo": codigo, "avaliacao": asdict(resultado.avaliacao),
             "grade": [[a.disciplina, a.sala, a.dia, a.periodo]
                       for a in resultado.solucao.alocacoes],
-            "construcao": {"tempo_s": resultado.tempo_s, "tentativas": resultado.tentativas,
+            "construcao": {"tempo_s": resultado.tempo_s, "maquina": platform.node(),
+                            "tentativas": resultado.tentativas,
                             "motivo_parada": resultado.motivo_parada},
         }
         dados = _bytes(payload)

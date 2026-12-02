@@ -3,6 +3,8 @@ problema = "itc2007_cbctt"
 metodo = "brkga"
 
 [decodificador]
+versao = "itc_chave_compartilhada_mrv_rcl_v2"
+genes_por_aula = 1
 rcl_tamanho = 3
 
 [parametros]

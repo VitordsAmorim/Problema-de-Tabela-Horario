@@ -17,6 +17,7 @@ from timetable.problems.itc2007.cb_ctt import (
 from timetable.problems.itc2007.cb_ctt.avaliacao import PESOS
 from timetable.solver.alns.itc2007.algoritmo import buscar
 from timetable.solver.alns.itc2007.config import ParametrosALNS
+from timetable.solver.alns.mecanismos import Orcamento
 
 from .catalogo import caminho_output
 from .contratos import AvaliacaoRegistrada, EstadoRegistrado, RegistroALNS, SolucaoRegistrada
@@ -87,6 +88,7 @@ def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: in
              run_id: str, perfil: str = 'compacto', protocolo: dict | None = None,
              tempo_total_s: float | None = None) -> RegistroALNS:
     inicio = time.perf_counter()
+    parametros.validar()
     instancia = instancia.resolve()
     inst = ler_instancia(instancia)
     inicial, ref = ler_inicial(manifesto, instancia, seed_construcao)
@@ -96,14 +98,17 @@ def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: in
     antes: EstadoRegistrado = {
         'solucao': grade(sol), 'avaliacao': envelope_avaliacao(avaliar(inst, sol))}
     conta = None
+    inicio_busca = time.perf_counter()
+    prazo = inicio_busca + parametros.tempo_max_s
     if tempo_total_s is not None:
         from .comparacao.orcamento import contabilidade
-        if parametros.criterio_parada != 'tempo':
-            raise ValueError('Orçamento total exige critério tempo')
-        conta = contabilidade(tempo_total_s, time.perf_counter() - inicio,
-                              inicial['construcao']['tempo_s'])
+        credito = inicial['construcao']['tempo_s']
+        conta = contabilidade(tempo_total_s, inicio_busca - inicio, credito)
         parametros = replace(parametros, tempo_max_s=conta['limite_busca_s'])
-    resultado = buscar(inst, sol, seed=seed, parametros=parametros)
+        prazo = inicio + (tempo_total_s - credito)
+    orcamento = Orcamento(None, parametros.tempo_max_s, None, inicio_busca, time.perf_counter,
+                          prazo_monotonico=prazo)
+    resultado = buscar(inst, sol, seed=seed, parametros=parametros, orcamento_temporal=orcamento)
     operadores = [
         {'tipo': tipo, 'nome': nome, **valores}
         for tipo, grupo in resultado.operadores.items() for nome, valores in grupo.items()
@@ -130,7 +135,8 @@ def executar(instancia: Path, manifesto: Path, *, seed: int, seed_construcao: in
                          'plataforma': platform.platform(),
                          'lock_sha256': sha256_bytes(lock.read_bytes())},
         },
-        'orcamento': {'iters_solicitadas': parametros.iters,
+        'orcamento': {'horizonte_resfriamento_iteracoes':
+                      parametros.horizonte_resfriamento_iteracoes,
                       'iters_executadas': resultado.iteracoes,
                       'tempo_max_s': parametros.tempo_max_s,
                       'criterio': parametros.criterio_parada,

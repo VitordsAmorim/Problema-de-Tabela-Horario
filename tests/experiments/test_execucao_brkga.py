@@ -5,7 +5,7 @@ import sqlite3
 import openpyxl
 import pytest
 
-from tests.apoio.execucao import cli
+from tests.apoio.execucao import cli, preparar_api_brkga
 from timetable.experiments.itc import exportar_oficial
 from timetable.experiments.registros import _tabela, ler_registro, listar_registros
 
@@ -21,6 +21,8 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
     ref = repositorio / ('outputs/ufes/solucoes_construtivas/iniciais_producao_20260909'
                          '/construtivos/toy_UFES/melhor.json')
     original = ref.read_bytes()
+    if problema == 'itc':
+        preparar_api_brkga(repositorio)
     cli(repositorio, '--problema', problema, '--metodo', 'brkga', instancia,
         '--seed', 7, '--populacao', 6, '--geracoes', 1,
         *(['--referencia-fixas', ref, '--seed-referencia', 42] if problema == 'ufes' else []),
@@ -34,7 +36,11 @@ def test_cli_colecao_sem_inicial_alns_e_sem_json_individual(
     assert len(paths) == 1 and not paths[0].exists()
     r = ler_registro(paths[0], detalhar=True)
     assert r['tipo'] == 'execucao_brkga' and r['depois']['avaliacao']['hard_ok']
-    assert r['entrada']['decodificador']['genes_por_aula'] == (1 if problema == 'ufes' else 2)
+    assert r['entrada']['decodificador']['genes_por_aula'] == 1
+    if problema == 'itc':
+        motor = r['configuracao']['motor_brkga']
+        assert motor['nome'] == 'api_cpp'
+        assert motor['compilacao'] == r['protocolo']['compilacao_api']
     assert r['orcamento']['geracoes_completas'] == 1
     assert r['orcamento']['avaliacoes'] == 11
     assert 'iters_executadas' not in r['orcamento'] and 'alns' not in r
@@ -91,7 +97,23 @@ def test_config_de_outro_problema_nao_e_aceita(repositorio):
     assert p.returncode != 0 and 'incompatível' in p.stderr
 
 
+def test_perfil_itc_sem_identidade_do_decodificador_exige_revisao_historica(tmp_path):
+    from tests.apoio.caminhos import RAIZ
+    from timetable.experiments.brkga_cli import carregar
+
+    atual = RAIZ / 'config/itc2007/cb_ctt/brkga.toml'
+    params, rcl = carregar(atual, 'itc2007_cbctt')
+    assert params.criterio_parada == 'geracoes' and rcl == 3
+    antigo = tmp_path / 'legado.toml'
+    linhas = atual.read_text(encoding='utf-8').splitlines()
+    sem_versao = [linha for linha in linhas if not linha.startswith(('versao', 'genes_por_aula'))]
+    antigo.write_text('\n'.join(sem_versao), encoding='utf-8')
+    with pytest.raises(ValueError, match='históricos'):
+        carregar(antigo, 'itc2007_cbctt')
+
+
 def test_excel_brkga_em_pasta_escolhida_nos_dois_problemas(repositorio, tmp_path):
+    preparar_api_brkga(repositorio)
     ref = repositorio / ('outputs/ufes/solucoes_construtivas/iniciais_producao_20260909'
                          '/construtivos/toy_UFES/melhor.json')
     excel = tmp_path / 'excel'

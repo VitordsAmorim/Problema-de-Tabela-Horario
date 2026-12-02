@@ -13,6 +13,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Tarefa | Comando/fonte |
 |---|---|
 | CLI | `python -m timetable.cli` |
+| Teste integrado dos métodos ITC na Toy com validador oficial | [testar_metodos_itc.bat](manutencao/testar_metodos_itc.bat) |
 | Sintonia de 14 dias na UFES | [Preparar Windows](manutencao/preparar_irace_professor.bat) ou [preparar Ubuntu](manutencao/preparar_irace_professor.sh). Rodar o [BAT](experimentos/irace_professor_ufes.bat) ou o [script Bash](experimentos/irace_professor_ufes.sh) com `conferir`, `executar`, `status` ou `empacotar`. [Comandos do professor](../docs/IRACE_PROFESSOR.md) |
 | Campanhas ALNS/BRKGA | `python -m timetable.experiments.comparacao.cli --help` |
 | Comparação UFES de 24 h na VIX, ALNS e BRKGA pareados | [comparacao_ufes_vix_24h.bat](experimentos/comparacao_ufes_vix_24h.bat) com `conferir`, `preparar`, `executar`, `status`, `consolidar` ou `empacotar`. [Protocolo e resultados](../docs/EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes) |

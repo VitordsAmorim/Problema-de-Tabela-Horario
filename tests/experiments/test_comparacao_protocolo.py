@@ -315,6 +315,38 @@ def test_piloto_recusa_dominio_populacao_com_um_unico_inteiro():
     assert recomendacoes(p, [linha])[0]["dominio"] == [3, 4]
 
 
+def test_calibracao_brkga_itc_exige_medicoes_do_motor_e_decoder_do_plano(monkeypatch):
+    from timetable.experiments.comparacao import piloto
+    from timetable.experiments.comparacao.protocolo import identidade
+    from timetable.solver.brkga import compilar_api
+
+    p = modelo("itc2007_cbctt", "brkga")
+    p["tempo_total_s"] = 60
+    binario = {"sha256": "binario_do_teste"}
+    monkeypatch.setattr(compilar_api, "conferir_binario", lambda: (None, binario))
+    monkeypatch.setattr(piloto, "assinatura_execucao", lambda: "fonte")
+    perfil = {k: p[k] for k in ("motor_brkga", "genes_por_aula", "decodificador_brkga",
+                                "espaco_parametros")}
+    perfil["compilacao_api"] = binario
+    grupo = {"metodo": "brkga", "limite_s": 60, "parallel": 1}
+    resumo = {
+        "problema": p["problema"], "completo": True, "sem_carga_externa": True,
+        "representativas": True, "sementes": [101, 211], "plano": {"perfil_brkga": perfil},
+        "instancias_treino": p["particoes"]["treino"], "ambiente": piloto.ambiente(),
+        "codigo": {"fontes_sha256": "fonte"}, "entradas_sha256": {},
+        "medicoes": [{**grupo, **perfil}], "recomendacoes": [{**grupo, "dominio": [5, 29]}],
+    }
+    resumo["sha256"] = identidade(resumo)
+    novo = piloto.calibrar(p, resumo)
+    assert novo["compilacao_api"] == binario
+    assert novo["configuracoes"][0]["parametros"]["populacao"] == 29
+    assert novo["calibracao_temporal"]["decodificador_brkga"] == p["decodificador_brkga"]
+    resumo["medicoes"][0]["genes_por_aula"] = 2
+    resumo["sha256"] = identidade({k: v for k, v in resumo.items() if k != "sha256"})
+    with pytest.raises(ValueError, match="Medições"):
+        piloto.calibrar(p, resumo)
+
+
 def test_calibracao_congela_maquina_orcamento_codigo_e_dominios(monkeypatch, tmp_path):
     import copy
 

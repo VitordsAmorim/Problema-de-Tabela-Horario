@@ -3,11 +3,13 @@
 import copy
 import csv
 import json
+import sys
+from dataclasses import asdict
 from pathlib import Path
 
 import pytest
 
-from tests.apoio.itc import TOY, conferir_oficial
+from tests.apoio.itc import TOY, conferir_oficial, simular_segundo_por_iteracao
 from timetable.experiments import alns_registros, itc_registros
 from timetable.experiments.itc import (
     envelope_avaliacao,
@@ -49,7 +51,8 @@ def execucao(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple:
             **ref, "deposito": "iniciais", "base_deposito": "repositorio",
         }},
     }))
-    parametros = ParametrosALNS(iters=12, tempo_max_s=None)
+    simular_segundo_por_iteracao(monkeypatch)
+    parametros = ParametrosALNS(tempo_max_s=12)
     registro = executar(
         entrada, manifesto, seed=7, seed_construcao=42, parametros=parametros,
         codigo=codigo, destino=tmp_path / "resultados", run_id="seed7", perfil="diagnostico",
@@ -73,6 +76,35 @@ def test_txt_preserva_busca_componentes_grade_e_orcamento(execucao: tuple, ofici
     assert lido["seed_alns"] == 7 and lido["construcao"]["seed"] == 42
     assert lido["alns"]["historico_fo"] == registro["alns"]["historico_fo"]
     conferir_oficial(oficial, entrada, path.with_suffix(".txt"), controle.avaliacao)
+
+
+def test_target_temporal_pontua_fo_factivel_no_prazo(execucao, tmp_path, monkeypatch, capsys):
+    from timetable.experiments.comparacao.adaptadores import custo_irace
+    from tuning.irace.itc2007 import target
+
+    entrada, manifesto, params, _, _ = execucao
+    pasta = tmp_path / "piloto"
+    pasta.mkdir()
+    (pasta / "iniciais.json").write_bytes(manifesto.read_bytes())
+    (pasta / "manifesto.json").write_bytes(serializar_json({
+        "protocolo": {"treino": [entrada.stem], "seed_construcao": 42, "criterio_parada": "tempo"},
+        "protocolo_sha256": "controle", "codigo": {"tipo": "checkout_descartavel"},
+        "parametros_base": asdict(params),
+    }))
+    args = ["target", "--instancia", str(entrada), "--pasta", str(pasta),
+            "--seed", "211", "--run-id", "teste"]
+    for nome in ("destroy_fracao_max", "destroy_kappa", "regret_k", "ruido",
+                 "selecao_reativa_delta", "temperatura_inicial", "temperatura_minima",
+                 "penalidade_nao_alocada"):
+        args.extend(["--" + nome.replace("_", "-"), str(getattr(params, nome))])
+    monkeypatch.setattr(sys, "argv", args)
+    target.main()
+    custo = float(capsys.readouterr().out.strip())
+    r = ler_registro(pasta / "resultados" / entrada.stem / "teste.json")
+    assert r["orcamento"]["motivo_parada"] == "tempo"
+    assert r["contabilidade"]["limite_s"] == params.tempo_max_s
+    assert r["alns"]["cronograma_efetivo"]["parametrizacao"] == "absoluta"
+    assert r["depois"]["avaliacao"]["hard_ok"] and custo_irace(r) == custo
 
 
 @pytest.mark.parametrize("perfil", ["compacto", "diagnostico"])

@@ -130,8 +130,7 @@ Consultar [protocolo e arquivos](../docs/EXPERIMENTOS.md#sequência-de-cinco-dia
 | Metadados de conclusão/tentativa | Verificar integridade e retomar sem duplicar observações |
 
 Comparação temporal acrescenta somente a ordem pareada e o comprovante de construção
-(máquina, ambiente, revisão, custo e hashes). A ablação compartilha iniciais e usa dois
-controles na mesma matriz; não guarda cópias do projeto.
+(máquina, ambiente, revisão, custo e hashes).
 Pilotos de calibração guardam um JSON de medições agregadas. O piloto isolado ALNS UFES
 dos onze parâmetros conserva também a coleção de registros e as iniciais em `_auxiliares/`.
 Preservar a pasta inteira antes de reutilizar o slot quando fundamentar uma decisão.
@@ -351,10 +350,9 @@ alocações e abas de evidência, sem criar versões antigas. Não executar novo
 Algoritmos: `outputs/<problema>/<metodo>/testes/{atual,falha}/`.
 Ferramentas/pytest: `.tmp/testes/<problema>/<metodo>/<sanidade|desempenho|diagnostico>/`.
 
-O diagnóstico pareado UFES guarda `resumo.json`, log e metadados do slot:
+O diagnóstico do ALNS reativo UFES guarda `resumo.json`, log e metadados do slot:
 FO por componente, melhorias, factibilidade, sementes e estatísticas dos operadores.
-Não grava grades, trajetórias integrais nem cópias do projeto. É exploratório e substituível;
-a ablação confirmatória permanece em campanha preservada.
+Não grava grades, trajetórias integrais nem cópias do projeto. O slot pode ser reutilizado para outro diagnóstico.
 Slots marcados por `politica.json` guardam uma conclusão e uma falha; a execução usa
 `em_execucao`. Não guardar observação científica única em slot substituível.
 O gerenciador `scripts/manutencao/teste_rapido.py` aceita `{saida}` para logs/XML.

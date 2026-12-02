@@ -25,9 +25,5 @@ explícita de outro horizonte. Não retomar campanhas com revisão diferente.
 `piloto_parametros.py` mede configurações; `piloto_racing.ps1` usa runner sintético.
 Avisos ficam em `TT_IRACE_EXECDIR` ou no slot de diagnóstico quando fora de campanha.
 
-O espaço opcional `comparacao/alns_ufes_selecao_parameters.txt` escolhe uniforme ou
-reativa; δ e B são condicionais da reativa. Ativar com `modelo --espaco-parametros
-alns_ufes_selecao`, somente no ALNS UFES. São 11 declarações, nove ativas na uniforme.
-Não altera a reprodução de dez parâmetros nem a sintonia conjunta `alns_ufes_11`,
-e não substitui a ablação. No CSV de elites, `NA` representa
-somente parâmetros inativos. Qualquer redução do treino exige amostra e justificativa no plano.
+A sintonia conjunta do ALNS UFES usa o espaço de onze parâmetros `alns_ufes_11`.
+Qualquer redução do treino exige amostra e justificativa no plano.

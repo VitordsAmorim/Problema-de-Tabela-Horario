@@ -2,6 +2,7 @@
 
 import pytest
 
+from tests.apoio.execucao import preparar_api_brkga
 from tests.apoio.itc import TOY
 from timetable.experiments.comparacao import adaptadores, campanha, sintonia
 from timetable.experiments.comparacao.dados import modelo
@@ -149,6 +150,7 @@ def test_target_real_cache_e_recusa_teste(
 def test_matriz_em_revisao_commitada_e_retomada_sem_duplicar(repositorio, monkeypatch, tmp_path):
     from timetable.experiments.comparacao.analise import resumir
 
+    preparar_api_brkga(repositorio)
     monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(repositorio))
     monkeypatch.setenv("PYTHONHASHSEED", "0")
     p = modelo("itc2007_cbctt", "brkga")
@@ -184,15 +186,14 @@ def test_funcao_target_r_chama_python_real(repositorio, tmp_path, monkeypatch, p
     import subprocess
     import sys
 
-    from tests.apoio.caminhos import RAIZ
-
     rscript = shutil.which("Rscript")
     if not rscript:
         pytest.skip("Exige Rscript com irace 4.4.3")
+    if metodo == "brkga":
+        preparar_api_brkga(repositorio)
     monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(repositorio))
     monkeypatch.setenv("PYTHONHASHSEED", "0")
-    p = modelo(problema, metodo, espaco_parametros=(
-        "alns_ufes_selecao" if problema == "ufes" else "padrao"))
+    p = modelo(problema, metodo, espaco_parametros="padrao")
     p.update(
         nome="ponte_r_python",
         etapa="sintonia",
@@ -211,8 +212,6 @@ def test_funcao_target_r_chama_python_real(repositorio, tmp_path, monkeypatch, p
     p["instancias"] = [instancia]
     p["instancias_sintonia"] = [instancia]
     if problema == "ufes":
-        p["espaco_parametros"] = "alns_ufes_selecao"
-        p["configuracoes"][0]["parametros"]["selecao_operador"] = "uniforme"
         p["entradas"] = {instancia: {
             "arquivo": "data/instances/ufes/toy_UFES.ctt",
             "inicial": "outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/"
@@ -226,9 +225,7 @@ def test_funcao_target_r_chama_python_real(repositorio, tmp_path, monkeypatch, p
         base = asdict(base)
     base["rcl_tamanho"] = rcl
     configuracao_r = ", ".join(
-        f"{k}=NA" if problema == "ufes" and k in {
-            "selecao_reativa_b", "selecao_reativa_delta"}
-        else f"{k}={json.dumps(base[k])}" for k in sintonia.dominios(p)
+        f"{k}={json.dumps(base[k])}" for k in sintonia.dominios(p)
     )
     pasta = tmp_path / "pasta com espacos" / "ponte_r_python"
     campanha.preparar(p, pasta, preservado=False)
@@ -253,8 +250,8 @@ stopifnot(identical(a,b), is.finite(a$cost), a$time > 0)
         encoding="utf-8",
     )
     proc = subprocess.run(
-        [rscript, "--vanilla", str(driver), str(pasta), str(rodada), sys.executable, str(RAIZ),
-         str(p["max_experiments"]), str(p["seeds_irace"][0]), str(p["parallel"]),
+        [rscript, "--vanilla", str(driver), str(pasta), str(rodada), sys.executable,
+         str(repositorio), str(p["max_experiments"]), str(p["seeds_irace"][0]), str(p["parallel"]),
          *(str(int(p["racing"][k])) if type(p["racing"][k]) is bool
            else str(p["racing"][k]) for k in (
                "firstTest", "blockSize", "eachTest", "mu", "confidence",
@@ -277,12 +274,16 @@ stopifnot(identical(a,b), is.finite(a$cost), a$time > 0)
 def test_piloto_prepara_iniciais_e_mede_metodos(repositorio, monkeypatch, problema, metodos):
     import json
 
+    from timetable.experiments import brkga as execucao_brkga
     from timetable.experiments.comparacao import piloto
 
+    if problema == "itc2007_cbctt":
+        preparar_api_brkga(repositorio)
     monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(repositorio))
     monkeypatch.setenv("PYTHONHASHSEED", "0")
     monkeypatch.delenv("TIMETABLE_CODIGO_JSON", raising=False)
     monkeypatch.setattr(piloto, "RAIZ", repositorio)
+    monkeypatch.setattr(execucao_brkga, "RAIZ", repositorio)
     monkeypatch.setattr(
         adaptadores,
         "__file__",
@@ -337,6 +338,10 @@ def test_piloto_prepara_iniciais_e_mede_metodos(repositorio, monkeypatch, proble
         brkga = next(r for r in resultado["medicoes"] if r["metodo"] == "brkga")
         assert brkga["construcao_creditada_s"] == 0
         assert brkga["desempenho_brkga"]["fases"]["avaliacao"]["n"] > 0
+        if problema == "itc2007_cbctt":
+            assert brkga["genes_por_aula"] == 1
+            assert brkga["motor_brkga"] == "api_cpp"
+            assert brkga["compilacao_api"] == resultado["plano"]["perfil_brkga"]["compilacao_api"]
     assert all(r["tempo_real_s"] > 0 and r["passos"] is not None for r in resultado["medicoes"])
 
 
@@ -350,6 +355,8 @@ def test_script_powershell_executa_e_resume_piloto(repositorio, metodo):
     shell = shutil.which("pwsh") or shutil.which("powershell")
     if not shell:
         pytest.skip("Exige PowerShell")
+    if metodo != "alns":
+        preparar_api_brkga(repositorio)
     entrada = repositorio / "data/instances/itc2007/cb_ctt/comp01.ctt"
     entrada.write_text(TOY, encoding="utf-8")
     script = repositorio / "scripts/experimentos/pilotos_comparacao.ps1"
@@ -465,12 +472,15 @@ stopifnot(s$firstTest == 5L, s$blockSize == 1L, s$eachTest == 1L, s$mu == 5L,
 
 
 def test_piloto_parallel_subprocessos_mantem_resumo_unico(repositorio, monkeypatch):
+    from timetable.experiments import brkga as execucao_brkga
     from timetable.experiments.comparacao import piloto
 
+    preparar_api_brkga(repositorio)
     monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(repositorio))
     monkeypatch.setenv("PYTHONHASHSEED", "0")
     monkeypatch.delenv("TIMETABLE_CODIGO_JSON", raising=False)
     monkeypatch.setattr(piloto, "RAIZ", repositorio)
+    monkeypatch.setattr(execucao_brkga, "RAIZ", repositorio)
     # O tempo total inclui o preparo em cada subprocesso, inclusive o hash das fontes.
     p = piloto.plano_piloto("itc2007_cbctt", 10, [101], ["comp01"], parallel=[1, 2])
     (repositorio / p["entradas"]["comp01"]["arquivo"]).write_text(TOY, encoding="utf-8")

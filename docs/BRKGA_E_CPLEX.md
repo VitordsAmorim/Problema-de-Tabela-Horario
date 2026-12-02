@@ -50,11 +50,7 @@ avaliadores, domínios e persistência são canônicos.
 **Cromossomo.** Na UFES, o padrão é $n$ chaves reais em $[0,1)$ para $n$ aulas, em ordem
 estável por identificador: a mesma chave participa do desempate da prioridade e escolhe
 a posição na lista restrita de candidatos (RCL, tamanho inicial 3). `--genes-por-aula 2`
-seleciona explicitamente $2n$ chaves, com um bloco para cada decisão. No ITC, somente
-a representação de dois genes está disponível. Empates por identificador e horário,
-sem sorteio na decodificação. O ITC escolhe a disciplina mais restrita (folga de períodos,
-grau de conflito, prioridade) e considera todas as salas livres; a RCL tem as inserções de
-menor delta UD2. A UFES prioriza fixas e menor domínio, com RCL pelo avaliador incremental.
+seleciona explicitamente $2n$ chaves, com um bloco para cada decisão. No ITC, cada aula usa uma chave compartilhada e o motor padrão é a API C++ com decodificação em Python. A próxima aula é a que tem menos pares período/sala admissíveis. A chave e o identificador resolvem empates. As inserções são ordenadas pelo delta UD2. A UFES prioriza fixas e menor domínio, com RCL pelo avaliador incremental.
 Não há ejeções, reinícios ou reparos ocultos: aula que não cabe fica faltante.
 
 **Classificação e motor.** Ordem lexicográfica (não factível, outras violações hard,
@@ -72,7 +68,9 @@ Para o exemplo UFES, preparar primeiro a inicial pelo
 [exemplo de construção Toy](EXECUCAO_WINDOWS.md#executar-a-cli).
 
 ```powershell
-# ITC não exige inicial:
+# Compilar a API antes da busca ITC. A compilação é uma etapa de preparação.
+.\.venv\Scripts\python.exe -m timetable.solver.brkga.compilar_api
+# A execução ITC parte de uma grade vazia.
 .\.venv\Scripts\python.exe -m timetable.cli --problema itc --metodo brkga `
     data/instances/itc2007/cb_ctt/comp01.ctt --seed 7 --populacao 12 --geracoes 5 --excel
 # UFES com aulas fixas exige referência compatível:

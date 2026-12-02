@@ -171,8 +171,8 @@ def carregar_config_experimento(caminho: Optional[Path]) -> ConfiguracaoExperime
         raise ValueError(
             "Use apenas ALNS proposto, modo unico; para gerar iniciais use etapa=construir."
         )
-    if config["parametros"]["alns"]["selecao_operador"] not in {"selecao_reativa", "uniforme"}:
-        raise ValueError("Seleção deve ser selecao_reativa ou uniforme (ablação).")
+    if config["parametros"]["alns"]["selecao_operador"] != "selecao_reativa":
+        raise ValueError("O ALNS UFES exige selecao_reativa.")
     # Limite entre o TOML dinâmico e o contrato consumido pela CLI. Mantém as
     # validações e os campos históricos; TypedDict não converte valores em runtime.
     return cast(ConfiguracaoExperimento, config)

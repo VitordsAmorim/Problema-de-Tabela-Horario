@@ -10,7 +10,7 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 `tuning/irace/scenarios/alns_reativo_740_4inst/` permanece para reprodução.
 
 O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e resultados
-separados, controle uniforme e referências externas de qualidade. A Tabela 7 informa, por
+separados e referências externas de qualidade. A Tabela 7 informa, por
 instância e solver, a melhor FO das duas campanhas MILP e o tempo até a prova de ótimo.
 O CPLEX e o HiGHS certificaram as 13 instâncias. O GLPK encerrou por tempo nas 13.
 As Tabelas 8 e 9 apresentam as coletas das últimas configurações selecionadas na VIX.
@@ -22,7 +22,7 @@ instâncias de treino, três de cada campus. As duas rodadas ALNS e sua seleçã
 usaram o conjunto de origem, que incluía ALG_20252.
 A avaliação posterior usa
 20 sementes por instância, 180 s totais, uma thread e sequência na VIX.
-Comparação de genes fica para etapa posterior; ablação é opcional de baixa prioridade.
+A comparação de genes na UFES fica para etapa posterior.
 Decisões e limites estão no [registro central](PENDENCIAS.md#prioridades-e-decisões-para-as-próximas-campanhas).
 
 ## Tempo, repetições e critérios de parada
@@ -47,12 +47,7 @@ As cinco instâncias usadas naquele trabalho não são cinco sementes: foram cin
 execuções em cada instância, incluindo a Toy. As 20 repetições do lote UFES são
 uma decisão deste projeto, não uma reprodução da quantidade do ERI-ES.
 
-Há modos explícitos de controle por **iterações** (ALNS) ou **gerações** (BRKGA),
-nos quais o primeiro limite atingido encerra a execução; 180 s é então um teto,
-não a duração garantida. O perfil ALNS ITC base usa 360 iterações e o perfil BRKGA
-base usa 30 gerações. Na CLI ALNS UFES, o padrão é temporal; a CLI ALNS ITC
-usa o critério do perfil carregado. Para o BRKGA temporal, usar
-`--criterio-parada tempo --tempo-max-s 180`. O ALNS UFES permite limite de
+O ALNS ITC encerra exclusivamente por tempo, com 180 s por padrão. No ALNS UFES, o modo temporal é o padrão e há um controle histórico por iterações. O BRKGA admite um número prescrito de gerações ou um orçamento por tempo. Para o BRKGA temporal, usar `--criterio-parada tempo --tempo-max-s 180`. O ALNS UFES permite limite de
 iterações sem melhoria somente no controle por iterações. Interrupção manual
 preserva a melhor factível e registra execução incompleta; não substitui o orçamento.
 
@@ -601,8 +596,7 @@ $controle = "outputs/ufes/alns/campanhas/${nome}_controle"
 Relatar média, desvio, melhor/pior, factibilidade, diferenças por instância e inferência
 pareada sobre as médias por instância. Não ajustar parâmetros, orçamento ou número de
 sementes a partir desses resultados. Se vencedora e referência forem iguais, há uma
-única configuração e nenhuma diferença a testar. A ablação reativa/uniforme é outra
-pergunta; usar o fluxo próprio descrito adiante, com sementes reservadas para ela.
+única configuração e nenhuma diferença a testar.
 
 ### 8. Repetir o fluxo para ITC
 
@@ -650,13 +644,12 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 | UFES | Seis instâncias de treino e seis de teste, três de cada campus em cada grupo. ALG_20252 já participou da sintonia ALNS; a auditoria das demais exposições continua pendente. |
 | ITC | Partições explícitas; comp15 equivale a comp03. Relatar o conjunto completo e a análise sem comp15; só esta evita essa exposição específica |
 | Sintonia UFES | ALNS selecionado a 740 iterações em quatro instâncias e a 180 s em seis na sequência VIX. A sequência BRKGA de duas chaves ficou parcial. A sintonia de uma chave a 600 s na VIX selecionou `r02_elite002` no treino corrente. |
-| Contribuição reativa | Controle uniforme implementado; falta a campanha de ablação. Não atribuir ganhos à seleção reativa antes dela |
+| Contribuição reativa | Os resultados medem o método completo. A contribuição isolada do seletor permanece sem medição. |
 | Comparação | Registrar os custos de sintonia dos dois métodos e comparar sob tempo total comum e mesma máquina. |
 | Estatística | Agregar sementes por instância para inferência entre métodos; publicar efeitos, dispersão e factibilidade, além de p-valores |
 | Artigo | O texto é rascunho com resultados exploratórios. Não apresenta avaliação final nem comprovação de superioridade |
 
-Para a comparação UFES, resta auditar as reservadas e executar a comparação e a
-ablação sob protocolo congelado. A declaração
+Para a comparação UFES, resta auditar as reservadas e executar a comparação sob protocolo congelado. A declaração
 registrada no protocolo cobre as verificações históricas BRKGA e construções ali listadas.
 O autor esclareceu que usou os lotes ALNS antigos para conferir dados e cálculos e que
 as novas decisões seguem os protocolos atuais. ALG_20252 participou da seleção de
@@ -665,8 +658,7 @@ sustentam estudo de caso, mas dão pouca potência para inferência entre instâ
 Sementes adicionais não aumentam essa diversidade.
 
 O ITC tem piloto de 84 avaliações irace e 28 de validação, sem conclusão competitiva.
-O diagnóstico por iterações e sementes nas 21 instâncias, com Excel da melhor grade
-por instância, usa o [executor próprio ITC](ITC2007.md#diagnóstico-de-orçamentos-com-as-iniciais-existentes).
+O diagnóstico histórico nas 21 instâncias variou iterações e sementes. O [executor atual do ITC](ITC2007.md#diagnóstico-de-orçamentos-com-as-iniciais-existentes) usa orçamentos em segundos.
 Esse lote é exploratório e não escolhe parâmetros nas instâncias reservadas.
 Na UFES, a comparação principal com o BRKGA usará o ALNS sintonizado por tempo.
 A campanha de 740 iterações é desenvolvimento complementar. Pilotos de calibração e campanhas
@@ -914,10 +906,7 @@ As diferenças de máquina, de esforço de sintonia e de número de sementes lim
 comparação entre os métodos.
 
 O artigo separa a evidência exploratória disponível da análise confirmatória, cujos campos
-pendentes identificam a procedência da nova coleta, a ablação, a comparação dos métodos e
-os componentes e diagnósticos efetivamente disponíveis. A ablação mede a retirada da
-adaptação da configuração reativa congelada; a comparação com BRKGA avalia os métodos
-completos após sintonia própria. Essas perguntas não são intercambiáveis. A dispersão do
+pendentes identificam a procedência da nova coleta, a comparação dos métodos completos após sintonia própria e os diagnósticos disponíveis. A dispersão do
 ALNS é condicionada à inicial fixa, e os ganhos contra a referência institucional
 reconstruída medem penalidades do modelo, sem comprovar aceitação dos coordenadores.
 
@@ -940,10 +929,7 @@ pacote deve ser conferida no checkout que o conserva antes de tentar reproduzir 
 ## Diagnóstico de estagnação no treino UFES
 
 `config/ufes/diagnostico_alns.toml` fixa quatro instâncias, três sementes inéditas,
-740 iterações e controles reativa/uniforme: 24 execuções sequenciais pareadas, com
-ordem alternada. Usa `alns_selecionado.json` e as iniciais existentes, sem reconstrução.
-É diagnóstico exploratório por iterações; a ablação confirmatória exige campanha própria
-com tempo total comum. Não usar as seis instâncias reservadas nesse diagnóstico.
+740 iterações e seleção reativa, para 12 execuções. Usa `alns_selecionado.json` e as iniciais existentes. O diagnóstico acompanha a evolução da busca no treino. Não usar as seis instâncias reservadas nesse diagnóstico.
 
 ```powershell
 $env:PYTHONHASHSEED = "0"; $env:PYTHONUTF8 = "1"
@@ -1657,11 +1643,7 @@ convertidos em uma campanha temporal.
 
 ### Orçamento temporal
 
-O modo temporal mantém o resfriamento geométrico. Na UFES `alns_ufes_11`, a taxa
-é `(Tmin/T0)^(1/H)`, com `H=horizonte_resfriamento_iteracoes`. O caminho legado
-UFES e o modelo ITC mantêm sua parametrização relativa por `razao_declinio`;
-atingir esse horizonte não encerra o modo temporal, que continua com o piso térmico.
-Isso é diferente do protocolo histórico que encerra em 740 iterações.
+O ALNS ITC e o espaço UFES `alns_ufes_11` usam resfriamento geométrico com taxa `(Tmin/T0)^(1/H)` e `H=horizonte_resfriamento_iteracoes`. Depois de H iterações a busca continua no piso até o prazo. O fluxo de reprodução UFES conserva o cronograma da sua revisão.
 
 O orçamento é `tempo_total_s`: preparação da execução + construção creditada + busca.
 No ALNS, credita-se o tempo registrado da inicial; na UFES, a soma dos construtivos
@@ -1734,20 +1716,6 @@ contornar a proteção de campanha. Retomadas importam a revisão original e con
 e ambiente. Cada tentativa ocupa diretório próprio; conclusão verificada é reutilizada e
 tentativa falha permanece como diagnóstico.
 
-### Espaço opcional uniforme/reativa UFES
-
-Para uma sintonia nova, criar um plano com o espaço separado:
-
-```powershell
-.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli modelo --problema ufes --metodo alns --espaco-parametros alns_ufes_selecao --saida plano_alns.json
-```
-
-O plano declara `espaco_parametros="alns_ufes_selecao"`; δ e B só aparecem na variante
-reativa. O irace usa `NA` nos campos inativos do CSV. Esse espaço é separado tanto
-da reprodução de dez parâmetros quanto da sintonia conjunta `alns_ufes_11`.
-Escolher a melhor variante não mede sua contribuição marginal:
-a ablação mantém todos os demais fatores iguais. Probabilidades fixas não uniformes
-exigem hipótese e distribuição definidas no treino; não integram o controle mínimo.
 
 ### Inferência e referências
 
@@ -1864,7 +1832,7 @@ Registram também FO ao encerrar, tempo realizado e excesso de tempo; componente
 omitidos no resumo quando pertencem a uma melhoria posterior ao prazo. A grade final e
 sua avaliação permanecem no registro canônico. Não antecipar melhorias nas curvas.
 
-### Execução pareada e ablação
+### Execução pareada
 
 Cada método requer sintonia temporal própria e seleção com sementes inéditas antes de
 gerar seu plano `final`. Na UFES, `escopo_selecao="treino"` reavalia elites nas
@@ -1883,23 +1851,9 @@ preencher somente `maquina_construcao` não autoriza crédito temporal do ALNS.
 .\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli executar-comparacao PASTA_ALNS PASTA_BRKGA
 .\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli comparar PASTA_ALNS PASTA_BRKGA --saida comparacao
 
-# final_alns.json é o plano gerado por "final"; usar sementes novas para a ablação.
-.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli ablacao final_alns.json --nome ablacao_ufes --sementes 7001 7002 7003 --saida ablacao.json
-.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli conferir ablacao.json
-.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli preparar ablacao.json
-.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli executar PASTA_ABLACAO
-.\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli resumir PASTA_ABLACAO
 ```
 
-As três sementes exemplificam a sintaxe. `executar-comparacao` alterna a ordem dos métodos
-por bloco instância/semente, sem concorrência, e conserva a ordem para retomadas. Não
-certifica retroativamente resultados produzidos antes dessa ordem. A ablação usa uma
-única matriz com dois controles, seleção congelada de origem e orçamento comum. Seu
-resumo traz diferenças pareadas, dispersão e inferência agregada por instância; não
-sintoniza novamente o controle, pois mede o efeito de retirar adaptação da configuração reativa.
-
-A origem da ablação precisa ser reativa. Uma vencedora uniforme no espaço categórico
-não define δ e B da reativa; selecionar uma configuração reativa no treino antes desse estudo.
+`executar-comparacao` alterna a ordem dos métodos por bloco instância/semente, executa um método por vez e conserva a ordem para retomadas. A ordem efetivamente registrada determina o alcance da comparação.
 
 Bases metodológicas: [Demšar](https://jmlr.org/papers/v7/demsar06a.html), para comparações
 entre conjuntos; [irace](https://mlopez-ibanez.github.io/irace/), para configuração em

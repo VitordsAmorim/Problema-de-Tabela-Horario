@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 
-from tests.apoio.itc import DADOS, TOY, conferir_oficial
+from tests.apoio.itc import DADOS, TOY, conferir_oficial, simular_segundo_por_iteracao
 from timetable.problems.itc2007.cb_ctt import (
     Alocacao,
     Solucao,
@@ -18,6 +18,7 @@ from timetable.solver.alns.itc2007 import algoritmo
 from timetable.solver.alns.itc2007.config import ParametrosALNS
 from timetable.solver.alns.itc2007.estado import Estado
 from timetable.solver.alns.itc2007.operadores import DESTRUTIVOS, REPAROS, destruir, reparar
+from timetable.solver.alns.mecanismos import Orcamento
 from timetable.solver.construtivos.itc2007.cb_ctt import construir
 
 pytestmark = pytest.mark.integracao
@@ -50,9 +51,10 @@ def test_incremental_apos_insercoes_remocoes_copias_e_reparos(toy):
 
 @pytest.mark.parametrize('destroy', DESTRUTIVOS)
 @pytest.mark.parametrize('repair', REPAROS)
-def test_cada_par_de_operadores_preserva_modelo_e_inicial(toy, destroy, repair):
+def test_cada_par_de_operadores_preserva_modelo_e_inicial(toy, destroy, repair, monkeypatch):
     inst, sol = toy
-    params = ParametrosALNS(iters=4, tempo_max_s=None, verificar_cada=1,
+    simular_segundo_por_iteracao(monkeypatch)
+    params = ParametrosALNS(tempo_max_s=4, verificar_cada=1,
                             destroy_ops=(destroy,), repair_ops=(repair,))
     resultado = algoritmo.buscar(inst, sol, seed=7, parametros=params)
     assert resultado.avaliacao.hard_ok
@@ -79,12 +81,16 @@ def test_capacidade_e_minimo_de_dias_guiam_destrutivos_itc():
     assert removidas == [('A', 0), ('A', 1)]  # Remoção em bloco, mesmo acima de k.
 
 
-def test_busca_reprodutivel_e_pontuacao_interna_separada(toy):
+def test_busca_reprodutivel_e_pontuacao_interna_separada(toy, monkeypatch):
     inst, sol = toy
-    params = ParametrosALNS(iters=70, tempo_max_s=None, verificar_cada=1)
+    simular_segundo_por_iteracao(monkeypatch)
+    params = ParametrosALNS(tempo_max_s=361, horizonte_resfriamento_iteracoes=3, verificar_cada=1)
     a = algoritmo.buscar(inst, sol, seed=42, parametros=params)
     b = algoritmo.buscar(inst, sol, seed=42, parametros=params)
     assert a.solucao == b.solucao and a.trajetoria == b.trajetoria
+    assert a.iteracoes == 361 and a.motivo_parada == 'tempo'
+    assert a.trajetoria['temperatura'][0] == params.temperatura_inicial
+    assert a.trajetoria['temperatura'][4:] == [params.temperatura_minima] * 357
     assert a.operadores == b.operadores
     assert a.avaliacao.objetivo == sum(a.avaliacao.custos.values())
     assert all(v['n_usos_execucao'] > 0 for v in a.operadores['destroy'].values())
@@ -92,7 +98,7 @@ def test_busca_reprodutivel_e_pontuacao_interna_separada(toy):
 
 def test_tempo_interrupcao_e_reparo_incompleto_preservam_a_melhor(toy, monkeypatch):
     inst, sol = toy
-    params = ParametrosALNS(iters=10, tempo_max_s=1e-12)
+    params = ParametrosALNS(tempo_max_s=1e-12)
     res = algoritmo.buscar(inst, sol, seed=42, parametros=params)
     assert res.motivo_parada == 'tempo' and res.iteracoes == 0
     assert set(res.solucao.alocacoes) == set(sol.alocacoes)
@@ -101,7 +107,8 @@ def test_tempo_interrupcao_e_reparo_incompleto_preservam_a_melhor(toy, monkeypat
         raise KeyboardInterrupt
 
     monkeypatch.setattr(algoritmo, 'reparar', interromper)
-    params = replace(params, tempo_max_s=None)
+    simular_segundo_por_iteracao(monkeypatch)
+    params = replace(params, tempo_max_s=10)
     res = algoritmo.buscar(inst, sol, seed=42, parametros=params)
     assert res.motivo_parada == 'interrompida' and res.avaliacao.hard_ok
     monkeypatch.setattr(algoritmo, 'reparar', lambda *a, **kw: 0)
@@ -118,6 +125,35 @@ def test_inicial_parcial_e_parametros_ufes_sao_recusados(toy):
         ParametrosALNS(destroy_ops=('janelas_professor_destroy',)).validar()
 
 
+@pytest.mark.parametrize(('fim_copia', 'fo'), [(6.99, 0), (7.0, 20), (7.01, 20)])
+def test_incumbente_so_publicada_antes_do_prazo_absoluto(monkeypatch, fim_copia, fo):
+    inst = Instancia('prazo', 1, 1, {'A': Disciplina('A', 't', 1, 1, 30)},
+                     {'p': Sala('p', 10), 'g': Sala('g', 30)}, {}, frozenset())
+    sol = Solucao((Alocacao('A', 'p', 0, 0),))
+    agora = [5.0]
+    orcamento = Orcamento(None, 10.0, None, 5.0, lambda: agora[0], prazo_monotonico=7.0)
+    params = ParametrosALNS(tempo_max_s=10, destroy_ops=('random_destroy',),
+                            repair_ops=('greedy_repair',))
+    capturar = algoritmo.capturar_incumbente
+
+    def copiar(estado, avaliacao, chave, copia):
+        resultado = capturar(estado, avaliacao, chave, copia)
+        if avaliacao.objetivo == 0:
+            agora[0] = fim_copia
+        return resultado
+
+    def resfriar(t, piso, taxa):
+        agora[0] = 8.0
+        return max(piso, t * taxa)
+
+    monkeypatch.setattr(algoritmo, 'capturar_incumbente', copiar)
+    monkeypatch.setattr(algoritmo, 'resfriar', resfriar)
+    res = algoritmo.buscar(inst, sol, seed=42, parametros=params, orcamento_temporal=orcamento)
+    assert res.motivo_parada == 'tempo' and res.avaliacao.objetivo == fo
+    assert res.iteracoes == (1 if fim_copia < 7.0 else 0)
+    assert all(p['tempo_s'] < 2.0 for p in res.historico_fo)
+
+
 def test_divergencia_incremental_nao_e_aceita(toy, monkeypatch):
     inst, sol = toy
 
@@ -128,17 +164,17 @@ def test_divergencia_incremental_nao_e_aceita(toy, monkeypatch):
     monkeypatch.setattr(algoritmo, 'reparar', corromper)
     with pytest.raises(ValueError, match='diverge'):
         algoritmo.buscar(inst, sol, seed=1,
-                         parametros=ParametrosALNS(iters=1, verificar_cada=1))
+                         parametros=ParametrosALNS(tempo_max_s=5, verificar_cada=1))
 
 
 @pytest.mark.parametrize('numero', range(1, 22))
-def test_alns_curto_nas_21_instancias_concorda_com_oficial(numero, oficial, tmp_path):
+def test_alns_curto_nas_21_instancias_concorda_com_oficial(numero, oficial, tmp_path, monkeypatch):
+    simular_segundo_por_iteracao(monkeypatch)
     path = DADOS / f'comp{numero:02}.ctt'
     inst = ler_instancia(path)
     sol = construir(inst, seed=42).solucao
     res = algoritmo.buscar(inst, sol, seed=11,
-                            parametros=ParametrosALNS(iters=12, tempo_max_s=None,
-                                                       verificar_cada=1))
+                            parametros=ParametrosALNS(tempo_max_s=12, verificar_cada=1))
     assert res.avaliacao.hard_ok and res.avaliacao.objetivo <= avaliar(inst, sol).objetivo
     saida = tmp_path / 'final.out'
     escrever_solucao(saida, inst, res.solucao)

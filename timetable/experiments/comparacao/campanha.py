@@ -22,7 +22,14 @@ from timetable.experiments.registros import ler_registro, listar_registros
 from timetable.experiments.revisoes import codigo_em_execucao, raiz_dados
 
 from .adaptadores import observacao, parametros
-from .protocolo import ambiente, conferir_fontes, identidade, tarefas, validar_plano
+from .protocolo import (
+    ambiente,
+    conferir_fontes,
+    conferir_protocolo_ativo,
+    identidade,
+    tarefas,
+    validar_plano,
+)
 
 
 def codigo_atual() -> dict:
@@ -44,6 +51,12 @@ def ler(path: Path) -> dict:
 
 def preparar(plano: dict, pasta: Path, *, preservado: bool = True) -> dict:
     raiz = raiz_dados()
+    if (plano["problema"] == "itc2007_cbctt" and plano["metodo"] == "brkga"
+            and plano.get("motor_brkga") == "api_cpp" and "compilacao_api" not in plano
+            and (plano["etapa"] == "piloto" or not preservado)):
+        from timetable.solver.brkga.compilar_api import conferir_binario
+
+        plano = {**plano, "compilacao_api": conferir_binario()[1]}
     fontes = validar_plano(plano, raiz, preservado=preservado)
     for cfg in plano["configuracoes"]:
         parametros(plano, cfg)
@@ -78,7 +91,7 @@ def preparar(plano: dict, pasta: Path, *, preservado: bool = True) -> dict:
             if antigo != m:
                 raise ValueError("Plano já congelado; crie outra campanha para alterar fatores")
             return antigo
-        finalidade = {"selecao": "sintonia", "ablacao": "sensibilidade",
+        finalidade = {"selecao": "sintonia",
                       "execucao_congelada": "diagnostico",
                       "controle_referencia": "avaliacao_final"}.get(
             plano["etapa"], plano["etapa"]
@@ -99,6 +112,7 @@ def conferir(pasta: Path) -> dict:
     m = ler(pasta / "manifesto.json")
     if identidade({k: v for k, v in m.items() if k != "sha256"}) != m["sha256"]:
         raise ValueError("Manifesto adulterado")
+    conferir_protocolo_ativo(m["plano"])
     from .motor_brkga import conferir_motor
 
     conferir_motor(m["plano"], binario=True)

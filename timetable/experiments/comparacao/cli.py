@@ -33,11 +33,6 @@ def main() -> int:
     s = subs.add_parser("comparar")
     s.add_argument("pastas", type=Path, nargs="+")
     s.add_argument("--saida", type=Path, required=True)
-    s = subs.add_parser("ablacao")
-    s.add_argument("arquivo", type=Path)
-    s.add_argument("--nome", required=True)
-    s.add_argument("--sementes", type=int, nargs="+", required=True)
-    s.add_argument("--saida", type=Path, required=True)
     s = subs.add_parser("controle-referencia")
     s.add_argument("arquivo", type=Path, help="Plano final com configuração e sementes congeladas")
     s.add_argument("--nome", required=True)
@@ -58,11 +53,11 @@ def main() -> int:
     s.add_argument("--problema", choices=["ufes", "itc2007_cbctt"], required=True)
     s.add_argument("--metodo", choices=["alns", "brkga"], required=True)
     s.add_argument("--espaco-parametros",
-                   choices=["padrao", "alns_ufes_11", "alns_ufes_selecao"],
+                   choices=["padrao", "alns_ufes_11", "alns_itc_absoluto"],
                    help="UFES ALNS usa alns_ufes_11 por padrão; padrao preserva o espaço histórico")
     s.add_argument("--saida", type=Path, required=True)
     args = ap.parse_args()
-    gera_plano = {"modelo", "selecao", "final", "ablacao", "controle-referencia"}
+    gera_plano = {"modelo", "selecao", "final", "controle-referencia"}
     if args.comando in gera_plano and args.saida.exists():
         raise FileExistsError("Use outro caminho; planos gerados não são sobrescritos")
     raiz = raiz_dados()
@@ -85,7 +80,6 @@ def main() -> int:
             return retorno
     if args.comando in {"conferir", "preparar"}:
         p = ler(args.arquivo)
-        validar_plano(p, raiz, preservado=args.comando == "preparar")
         if args.comando == "preparar":
             problema = "itc" if p["problema"] == "itc2007_cbctt" else "ufes"
             area = "irace" if p["etapa"] in {"sintonia", "selecao"} else "campanhas"
@@ -93,6 +87,7 @@ def main() -> int:
             preparar(p, pasta)
             print(pasta)
         else:
+            validar_plano(p, raiz, preservado=False)
             print("Plano válido. Nenhum algoritmo foi executado.")
     elif args.comando == "executar":
         print(json.dumps(executar_plano(args.arquivo), ensure_ascii=False, indent=2))
@@ -105,10 +100,6 @@ def main() -> int:
 
         preparar_iniciais(ler(args.arquivo), args.pasta, args.saida)
         print(args.saida)
-    elif args.comando == "ablacao":
-        from .ablacao import plano_ablacao
-
-        gravar(args.saida, plano_ablacao(ler(args.arquivo), args.nome, args.sementes))
     elif args.comando == "controle-referencia":
         from .controle_referencia import plano_controle
 

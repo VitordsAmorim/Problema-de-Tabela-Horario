@@ -33,7 +33,7 @@ def lote_itc(tmp_path, monkeypatch):
     monkeypatch.setenv("PYTHONHASHSEED", "0")
     monkeypatch.delenv("TIMETABLE_REPOSITORIO", raising=False)
     monkeypatch.delenv("TIMETABLE_CODIGO_JSON", raising=False)
-    for relativo in ("config/itc2007/cb_ctt/piloto_sintonizado.toml",
+    for relativo in ("config/itc2007/cb_ctt/experimento.toml",
                      "config/itc2007/cb_ctt/protocolo.toml", "requirements-lock.txt"):
         alvo = tmp_path / relativo
         alvo.parent.mkdir(parents=True, exist_ok=True)
@@ -53,7 +53,7 @@ def lote_itc(tmp_path, monkeypatch):
     originais = {p: p.read_bytes() for p in (manifesto, *entradas,
                  *list((tmp_path / "deposito/objetos").glob("*.json")))}
     args = ["--instancias", *map(str, entradas), "--manifesto-iniciais", str(manifesto),
-            "--orcamentos", "2", "3", "--sementes", "101", "211", "--teto-s", "30",
+            "--limites-tempo-s", "0.03", "0.06", "--sementes", "101", "211",
             "--excel-melhores", "--exportar-zip", str(tmp_path / "lote.zip")]
     return args, tmp_path, originais
 
@@ -69,14 +69,15 @@ def test_itc_matriz_mesmas_iniciais_quatro_abas_e_zip(lote_itc, monkeypatch):
     atual = raiz / ".tmp/testes/itc/alns/desempenho/atual"
     rs = [ler_registro(p) for p in listar_registros(atual / "resultados")]
     assert len(rs) == 8
-    params = estudo.carregar(raiz / "config/itc2007/cb_ctt/piloto_sintonizado.toml")[1]
+    params = estudo.carregar(raiz / "config/itc2007/cb_ctt/experimento.toml")[1]
     for r in rs:
-        n = r["orcamento"]["iters_solicitadas"]
-        assert "iteracoes_solicitadas" not in r["orcamento"]
-        esperado = json.loads(serializar_json(asdict(replace(params, iters=n, tempo_max_s=30))))
+        n = r["orcamento"]["tempo_max_s"]
+        assert "iters_solicitadas" not in r["orcamento"]
+        esperado = json.loads(serializar_json(asdict(replace(params, tempo_max_s=n))))
         assert r["parametros_alns"] == esperado
         assert r["problema"] == "itc2007_cbctt" and r["construcao"]["seed"] == 42
-        assert r["orcamento"]["iters_executadas"] == n
+        assert r["orcamento"]["motivo_parada"] == "tempo"
+        assert r["orcamento"]["horizonte_resfriamento_iteracoes"] == 740
         assert r["depois"]["avaliacao"]["hard_ok"]
         assert r["configuracao"]["pesos_soft"] == {
             "room_capacity": 1, "minimum_working_days": 5,
@@ -137,7 +138,7 @@ def test_itc_falha_arquiva_parcial_e_preserva_conclusao(lote_itc, monkeypatch, f
             raise KeyboardInterrupt
         r = run(*a, **kw)
         if falha == "fonte_alterada":
-            p = raiz / "config/itc2007/cb_ctt/piloto_sintonizado.toml"
+            p = raiz / "config/itc2007/cb_ctt/experimento.toml"
             p.write_bytes(p.read_bytes() + b"\n# fonte alterada\n")
         return r
 

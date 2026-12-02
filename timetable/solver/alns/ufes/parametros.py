@@ -58,6 +58,10 @@ class ParametrosSelecao:
     selecao_reativa_b: int = 100
     selecao_reativa_delta: float = 2.0
 
+    def __post_init__(self) -> None:
+        if str(self.selecao_operador).lower().strip() != "selecao_reativa":
+            raise ValueError("O ALNS UFES exige selecao_reativa.")
+
 
 @dataclass(frozen=True)
 class ParametrosTemperatura:

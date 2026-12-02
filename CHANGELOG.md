@@ -13,6 +13,19 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 02/12/2026 — Métodos correntes do ITC e seleção reativa do ALNS
+
+Por orientação do autor, o BRKGA ITC usa uma chave por aula e prioriza a aula com menos
+posições admissíveis. A API C++ evolui a população e o Python decodifica e avalia em UD2.
+A variante inativa usa uma segunda chave para a inserção e compartilha a regra de
+prioridade vigente. O decodificador por folga usado nas coletas antigas continua
+disponível na revisão Git de cada coleta.
+
+O ALNS ITC usa 180 s por padrão e resfriamento com temperaturas absolutas. O horizonte
+térmico define a chegada ao piso. UFES e ITC usam apenas seleção reativa. Os históricos
+conservam os parâmetros e o orçamento originais. A avaliação dos operadores exclusivos
+da UFES fica no [guia ITC](docs/ITC2007.md#operadores-ufes-que-ficaram-fora-do-itc).
+
 ## 01/12/2026 — Coletas ITC como histórico
 
 Por decisão do autor, as coletas anteriores do ITC ficam exclusivamente para consulta

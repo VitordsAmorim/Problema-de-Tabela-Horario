@@ -97,7 +97,7 @@ def test_selecao_exige_todas_rodadas_e_recibo_integro(tmp_path, monkeypatch):
         sintonia.coletar_elites(tmp_path)
 
 
-@pytest.mark.parametrize("comando", ["selecao", "final", "ablacao"])
+@pytest.mark.parametrize("comando", ["selecao", "final"])
 def test_cli_nao_sobrescreve_plano_derivado(tmp_path, monkeypatch, comando):
     arquivo = tmp_path / "preservar.json"
     arquivo.write_text("decisões prévias", encoding="utf-8")

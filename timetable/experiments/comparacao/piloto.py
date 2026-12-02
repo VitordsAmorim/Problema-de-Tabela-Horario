@@ -94,12 +94,16 @@ def plano_piloto(
         p["horizonte_resfriamento_iteracoes"] = horizonte
     p["configuracoes_piloto"] = {}
     for metodo in metodos:
-        ref = modelo(problema, metodo)["configuracoes"][0]
+        modelo_metodo = modelo(problema, metodo)
+        if problema == "itc2007_cbctt" and metodo == "brkga":
+            p["perfil_brkga"] = {k: modelo_metodo[k] for k in (
+                "motor_brkga", "genes_por_aula", "decodificador_brkga", "espaco_parametros")}
+        ref = modelo_metodo["configuracoes"][0]
         configs = configuracoes_faixas(ref) if perfil == "faixas" else [ref]
         if representativas:
             if metodo == "brkga":
                 baixo, alto = (
-                    {"populacao": 3, "rcl_tamanho": 1},
+                    {"populacao": 3, "rcl_tamanho": 2 if problema == "itc2007_cbctt" else 1},
                     {"populacao": 100, "rcl_tamanho": 8},
                 )
             else:
@@ -146,6 +150,13 @@ def aplicar_referencia_piloto(p: dict, ref: dict) -> None:
     if metodo == "alns":
         p["espaco_parametros"] = ref.get("espaco_parametros", "padrao")
         p["configuracoes"] = [nova]
+    elif p["problema"] == "itc2007_cbctt":
+        from .motor_brkga import conferir_motor
+
+        conferir_motor(ref)
+        p["perfil_brkga"] = {k: ref[k] for k in (
+            "motor_brkga", "genes_por_aula", "decodificador_brkga", "espaco_parametros",
+            "compilacao_api") if k in ref}
     p["plano_referencia_sha256"] = identidade(ref)
     if ref.get("iniciais_fixas"):
         if p["problema"] != "ufes":
@@ -178,8 +189,9 @@ def conferir(p: dict) -> dict:
     from .adaptadores import parametros
 
     for metodo, cfgs in p["configuracoes_piloto"].items():
+        perfil = p.get("perfil_brkga", {}) if metodo == "brkga" else {}
         for cfg in cfgs:
-            parametros({**p, "metodo": metodo}, cfg)
+            parametros({**p, **perfil, "metodo": metodo}, cfg)
     n = (
         len(p["instancias"])
         * len(p["sementes"])
@@ -317,6 +329,8 @@ def memoria_processo() -> int | None:
 def medir_tarefa(p: dict, tarefa: dict, codigo: dict, pasta: Path) -> dict:
     atual = copy.deepcopy(p)
     metodo, nome = tarefa["metodo"], tarefa["instancia"]
+    if metodo == "brkga":
+        atual.update(p.get("perfil_brkga", {}))
     atual.update(metodo=metodo, tempo_total_s=tarefa["limite_s"])
     cfg = tarefa["cfg"]
     destino = pasta / tarefa["id"] / "resultado"
@@ -365,6 +379,16 @@ def medir_tarefa(p: dict, tarefa: dict, codigo: dict, pasta: Path) -> dict:
             violacoes_hard=r["depois"]["avaliacao"].get("violacoes_hard"),
             seed_construcao=r.get("construcao", r.get("entrada", {})).get("seed"),
         )
+    if metodo == "brkga" and p["problema"] == "itc2007_cbctt":
+        decoder = r["entrada"]["decodificador"]
+        motor = r["configuracao"].get("motor_brkga", {})
+        linha.update(
+            motor_brkga=motor.get("nome", "python"), genes_por_aula=decoder["genes_por_aula"],
+            decodificador_brkga=decoder["versao"], compilacao_api=motor.get("compilacao"),
+        )
+        for k, v in p["perfil_brkga"].items():
+            if k != "espaco_parametros" and linha.get(k) != v:
+                raise ValueError(f"Execução do piloto BRKGA diverge do plano: {k}")
     if p.get("espaco_parametros") == "alns_ufes_11" and metodo == "alns":
         linha["cronograma_efetivo"] = orc.get("cronograma_efetivo")
     for fracao in (0.25, 0.5, 1.0):
@@ -473,6 +497,14 @@ def executar_piloto(p: dict, pasta: Path) -> dict:
     pasta = pasta.resolve()
     if not pasta.is_relative_to((RAIZ / ".tmp/testes").resolve()):
         raise ValueError("Execute pelo gerenciador teste_rapido, em .tmp/testes")
+    if p.get("perfil_brkga", {}).get("motor_brkga") == "api_cpp":
+        from timetable.solver.brkga.compilar_api import conferir_binario
+
+        p = copy.deepcopy(p)
+        compilacao = conferir_binario()[1]
+        if p["perfil_brkga"].get("compilacao_api", compilacao) != compilacao:
+            raise ValueError("Compilação da API diverge do plano do piloto")
+        p["perfil_brkga"]["compilacao_api"] = compilacao
     info = conferir(p)
     assinatura = assinatura_execucao()
     fontes = {
@@ -500,7 +532,10 @@ def executar_piloto(p: dict, pasta: Path) -> dict:
         raise FileExistsError("Área auxiliar já existe; use um slot novo do gerenciador")
     auxiliares.mkdir()
     inicio = time.perf_counter()
-    entradas, custos = preparar_iniciais(p, auxiliares, codigo)
+    if p["problema"] == "itc2007_cbctt" and set(p["configuracoes_piloto"]) == {"brkga"}:
+        entradas, custos = p["entradas"], {}
+    else:
+        entradas, custos = preparar_iniciais(p, auxiliares, codigo)
     for nome, custo in custos.items():
         if custo >= min(p["limites_tempo_s"]):
             raise ValueError(
@@ -632,6 +667,23 @@ def calibrar(plano: dict, resumo: dict) -> dict:
         raise ValueError("Calibração exige piloto íntegro, completo e sem carga externa")
     espaco = resumo.get("espaco_parametros", resumo.get("plano", {}).get(
         "espaco_parametros", "padrao"))
+    perfil_brkga = {}
+    if plano["problema"] == "itc2007_cbctt" and plano["metodo"] == "brkga":
+        from .motor_brkga import conferir_motor
+
+        conferir_motor(plano)
+        perfil_brkga = resumo.get("plano", {}).get("perfil_brkga", {})
+        for campo in ("genes_por_aula", "motor_brkga", "decodificador_brkga"):
+            if perfil_brkga.get(campo) != plano[campo]:
+                raise ValueError(f"Calibração do piloto usa outro BRKGA: {campo}")
+        if plano["motor_brkga"] == "api_cpp":
+            from timetable.solver.brkga.compilar_api import conferir_binario
+
+            compilacao = conferir_binario()[1]
+            if (perfil_brkga.get("compilacao_api") != compilacao
+                    or plano.get("compilacao_api", compilacao) != compilacao):
+                raise ValueError("Compilação do piloto diverge do plano ou do binário atual")
+        espaco = perfil_brkga["espaco_parametros"]
     if espaco != plano.get("espaco_parametros", "padrao"):
         raise ValueError("Piloto pertence a outro espaço de parâmetros")
     if (
@@ -673,8 +725,10 @@ def calibrar(plano: dict, resumo: dict) -> dict:
             and r["parallel"] == plano["parallel"]
         ],
     }
+    prova.update(perfil_brkga)
     prova["sha256"] = identidade(prova)
     novo = copy.deepcopy(plano)
+    novo.update(perfil_brkga)
     if resumo.get("plano", {}).get("iniciais_fixas"):
         novo["iniciais_fixas"] = True
         for n in resumo["instancias_treino"]:
@@ -718,6 +772,11 @@ def conferir_calibracao(plano: dict) -> None:
         for campo in ("motor_brkga", "genes_por_aula", "compilacao_api"):
             if c.get(campo) != plano.get(campo):
                 raise ValueError(f"Calibração usa outro motor/compilação: {campo}")
+    if plano["metodo"] == "brkga" and plano["problema"] == "itc2007_cbctt":
+        campos = ("genes_por_aula", "motor_brkga", "decodificador_brkga", "compilacao_api")
+        if (not c["medicoes_base"] or any(c.get(k) != plano.get(k) for k in campos)
+                or any(any(r.get(k) != c.get(k) for k in campos) for r in c["medicoes_base"])):
+            raise ValueError("Medições da calibração ITC usam outro motor ou decodificador")
     if (
         c["problema"] != plano["problema"]
         or c["metodo"] != plano["metodo"]

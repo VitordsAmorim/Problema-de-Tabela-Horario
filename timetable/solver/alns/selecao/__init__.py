@@ -1,6 +1,5 @@
-"""Seleção reativa e controle uniforme para ablação, com aquecimento comum."""
+"""Seleção reativa dos operadores ALNS."""
 
 from .selecao_reativa import SelecaoReativa
-from .selecao_uniforme import SelecaoUniforme
 
-__all__ = ["SelecaoReativa", "SelecaoUniforme"]
+__all__ = ["SelecaoReativa"]

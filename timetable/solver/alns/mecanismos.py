@@ -12,21 +12,16 @@ from itertools import count
 from typing import TypeVar
 
 from timetable.solver.alns.selecao import SelecaoReativa
-from timetable.solver.alns.selecao.selecao_uniforme import SelecaoUniforme
 
 S = TypeVar("S")
 A = TypeVar("A")
 
 
 def criar_seletores(destrutivos: Sequence[str], reparos: Sequence[str], *,
-                    B: int, delta: float, rng: random.Random, modo: str = "selecao_reativa"
+                    B: int, delta: float, rng: random.Random
                     ) -> tuple[SelecaoReativa, SelecaoReativa]:
-    classes = {"selecao_reativa": SelecaoReativa, "uniforme": SelecaoUniforme}
-    if modo not in classes:
-        raise ValueError("Seleção deve ser selecao_reativa ou uniforme")
-    classe = classes[modo]
-    return (classe(list(destrutivos), B=B, delta=delta, rng=rng),
-            classe(list(reparos), B=B, delta=delta, rng=rng))
+    return (SelecaoReativa(list(destrutivos), B=B, delta=delta, rng=rng),
+            SelecaoReativa(list(reparos), B=B, delta=delta, rng=rng))
 
 
 def chave_incumbente(factivel: bool, faltantes: int, objetivo: float) -> tuple:

@@ -3,7 +3,7 @@ versao = 1
 configuracao = "config/ufes/alns_selecionado.json"
 instancias = ["ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241"]
 sementes = [20261021, 20261022, 20261023]
-modos = ["selecao_reativa", "uniforme"]
+modos = ["selecao_reativa"]
 iters = 740
 
 [estudo]

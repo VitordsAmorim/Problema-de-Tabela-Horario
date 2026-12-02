@@ -1,4 +1,4 @@
-"""Proteções contra exposição ao treino, ablação confundida e vantagem após o prazo."""
+"""Proteções contra exposição ao treino e vantagem após o prazo."""
 
 import copy
 import json
@@ -6,7 +6,6 @@ import zipfile
 
 import pytest
 
-from timetable.experiments.comparacao.ablacao import conferir_configuracoes, plano_ablacao
 from timetable.experiments.comparacao.adaptadores import custo_irace, observacao
 from timetable.experiments.comparacao.dados import modelo
 from timetable.experiments.comparacao.execucao_pareada import ordem_pareada
@@ -106,30 +105,21 @@ def test_auditoria_inclui_zip_mas_nao_snapshot_nem_instancia_reservada(tmp_path)
     assert ".zip!" in audit["instancias"]["nova"][0]["arquivo"]
 
 
-def test_ablacao_muda_so_selecao_e_reserva_sementes():
-    from timetable.experiments.comparacao.protocolo import tarefas
+@pytest.mark.parametrize("campo, valor", [
+    ("etapa", "ablacao"), ("espaco_parametros", "alns_ufes_selecao"),
+])
+def test_protocolo_de_selecao_removido_disponivel_somente_para_leitura(tmp_path, campo, valor):
+    from timetable.experiments.comparacao.campanha import conferir
+    from timetable.experiments.comparacao.protocolo import identidade, validar_plano
 
     p = modelo("ufes", "alns")
-    p.update(etapa="avaliacao_final", tempo_total_s=10)
-    controle = plano_ablacao(p, "ablacao", [701, 702])
-    conferir_configuracoes(controle)
-    controle["instancias"] = ["ALG_20261", "ALG_20262"]
-    controle["sementes"] = [701]
-    assert [t["configuracao"] for t in tarefas(controle)] == [
-        "reativa", "uniforme", "uniforme", "reativa"]
-    assert set(p["sementes"]) <= set(controle["sementes_utilizadas"])
-    controle["configuracoes"][1]["parametros"]["fracao_destroy"] = 0.9
-    with pytest.raises(ValueError, match="somente selecao_operador"):
-        conferir_configuracoes(controle)
-    assert len(p["configuracoes"]) == 1
-
-
-def test_ablacao_recusa_vencedora_uniforme_com_condicionais_inativos():
-    p = modelo("ufes", "alns")
-    p.update(etapa="avaliacao_final", tempo_total_s=10, espaco_parametros="alns_ufes_selecao")
-    p["configuracoes"][0]["parametros"]["selecao_operador"] = "uniforme"
-    with pytest.raises(ValueError, match="reativa congelada"):
-        plano_ablacao(p, "ablacao", [701, 702])
+    p[campo] = valor
+    with pytest.raises(ValueError, match="somente para consulta"):
+        validar_plano(p, tmp_path, preservado=False)
+    manifesto = {"plano": p}
+    salvar(tmp_path / "manifesto.json", {**manifesto, "sha256": identidade(manifesto)})
+    with pytest.raises(ValueError, match="somente para consulta"):
+        conferir(tmp_path)
 
 
 def test_teste_reservado_nao_pode_entrar_no_piloto():
@@ -144,12 +134,12 @@ def test_teste_reservado_nao_pode_entrar_no_piloto():
         validar_plano(p, RAIZ, preservado=False)
 
 
-def test_ablacao_resume_pares_sem_excluir_falha_do_efeito(tmp_path, monkeypatch):
+def test_ablacao_historica_resume_pares_sem_excluir_falha_do_efeito(tmp_path, monkeypatch):
     from timetable.experiments.comparacao import analise
 
     p = modelo("ufes", "alns")
-    p.update(etapa="avaliacao_final", tempo_total_s=10, instancias=["ALG_20261", "ALG_20262"])
-    p = plano_ablacao(p, "ablacao", [701, 702])
+    p.update(etapa="ablacao", tempo_total_s=10, instancias=["ALG_20261", "ALG_20262"],
+             sementes=[701, 702], configuracoes=[{"id": "reativa"}, {"id": "uniforme"}])
     m = {"plano": p, "sha256": "teste", "entradas_sha256": {
         p["entradas"][n]["arquivo"]: n for n in p["instancias"]}}
     linhas = [{"tarefa": {"instancia": n, "seed": s, "configuracao": c},

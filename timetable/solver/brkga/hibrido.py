@@ -14,6 +14,7 @@ from .motor import (
     ParametrosBRKGA,
     ResultadoBRKGA,
     conferir_cromossomo,
+    janela_da_busca,
 )
 
 
@@ -30,16 +31,16 @@ REGISTRAR = ct.CFUNCTYPE(ct.c_int, ct.c_uint, ct.POINTER(AvaliacaoC), ct.c_uint)
 
 def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRKGA,
            relogio: Callable[[], float] = time.perf_counter,
-           medir_desempenho: bool = False) -> ResultadoBRKGA:
+           medir_desempenho: bool = False,
+           janela: tuple[float, float] | None = None) -> ResultadoBRKGA:
     ne, nm = parametros.validar()
-    limite_publicacao = parametros.tempo_max_s if parametros.criterio_parada == "tempo" else None
     if type(seed) is not int or not 0 <= seed < 2**32:
         raise ValueError("A semente da API deve ser inteira em [0, 2**32)")
     n = decodificador.tamanho
     if (type(n) is not int or not 0 < n < 2**32
             or parametros.populacao >= 2**31 or parametros.geracoes >= 2**32):
         raise ValueError("Dimensões fora dos limites da API")
-    inicio = relogio()
+    inicio, prazo = janela_da_busca(parametros, relogio, janela)
     binario, _ = conferir_binario()
     lib = ct.CDLL(str(binario))
     executar = lib.executar_brkga
@@ -55,7 +56,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
     falhas: list[BaseException] = []
     por_geracao: dict[int, int] = {}
     tempos = {k: {"n": 0, "total_s": 0.0, "max_s": 0.0}
-              for k in ("decodificacao", "validacao")}
+              for k in ("avaliacao", "decodificacao", "validacao")}
     tempo_populacao = None
 
     def medir(nome: str, antes: float) -> None:
@@ -66,14 +67,14 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         t["max_s"] = max(t["max_s"], dt)
 
     def esgotado() -> bool:
-        return (parametros.tempo_max_s is not None
-                and relogio() - inicio >= parametros.tempo_max_s)
+        return prazo is not None and relogio() >= prazo
 
     def avaliar(genes, tamanho, geracao, saida) -> int:
         nonlocal melhor, inicial, avaliacoes, iniciadas, n_iniciais, n_factiveis, motivo
         try:
             if esgotado():
                 raise DecodificacaoInterrompida
+            inicio_avaliacao = time.perf_counter() if medir_desempenho else None
             cromossomo = tuple(genes[:tamanho])
             conferir_cromossomo(cromossomo, n)
             iniciadas += 1
@@ -102,12 +103,14 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
                      "cruzamento" if posicao < parametros.populacao - ne - nm else "mutante")
             if res.factivel and (melhor is None or res.objetivo < melhor.resultado.objetivo):
                 incumbente = deepcopy(Individuo(cromossomo, res))
-                tempo = relogio() - inicio
-                if limite_publicacao is not None and tempo >= limite_publicacao:
+                instante = relogio()
+                if (parametros.criterio_parada == "tempo" and prazo is not None
+                        and instante >= prazo):
                     raise DecodificacaoInterrompida
                 melhor = incumbente
                 historico.append({"geracao": geracao, "avaliacao": avaliacoes,
-                                  "objetivo": res.objetivo, "tempo_s": tempo, "etapa": etapa})
+                                  "objetivo": res.objetivo, "tempo_s": instante - inicio,
+                                  "etapa": etapa})
             if geracao == 0:
                 n_iniciais += 1
                 if inicial is None or res.chave < inicial.chave:
@@ -117,6 +120,8 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
             # a factibilidade, depois as violações, as aulas faltantes e, só então, a FO.
             saida[0] = AvaliacaoC(not res.factivel, res.violacoes, res.faltantes,
                                   res.objetivo, identidade)
+            if inicio_avaliacao is not None:
+                medir("avaliacao", inicio_avaliacao)
             return 0
         except DecodificacaoInterrompida:
             motivo = "tempo"

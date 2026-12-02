@@ -7,7 +7,7 @@ setwd(pasta)
 if (as.character(packageVersion("irace")) != "4.4.3") stop("Exige irace 4.4.3")
 contador <- 0L
 nomes <- c("destroy_fracao_max", "destroy_kappa", "regret_k", "ruido",
-           "selecao_reativa_delta", "fracao_piora_inicial", "razao_declinio",
+           "selecao_reativa_delta", "temperatura_inicial", "temperatura_minima",
            "penalidade_nao_alocada")
 target <- function(experiment, scenario) {
   contador <<- contador + 1L

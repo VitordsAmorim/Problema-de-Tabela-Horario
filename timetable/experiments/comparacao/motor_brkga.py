@@ -9,11 +9,18 @@ def conferir_motor(plano: dict, *, binario: bool = False) -> None:
     if plano.get("metodo") == "brkga":
         if type(genes) is not int or genes not in {1, 2}:
             raise ValueError("BRKGA exige um ou dois genes por aula")
-        if plano["problema"] != "ufes" and genes != 2:
-            raise ValueError("ITC exige dois genes por aula")
+        if plano["problema"] == "itc2007_cbctt":
+            from timetable.solver.brkga.itc2007 import DecodificadorITC
+
+            if (genes != 1 or "motor_brkga" not in plano
+                    or plano.get("decodificador_brkga") != DecodificadorITC.versao):
+                raise ValueError("Plano BRKGA ITC incompatível: declare o decoder de uma chave "
+                                 "e o motor. Planos anteriores exigem a revisão histórica.")
+            if plano.get("espaco_parametros") in {"brkga_api_ufes", "brkga_api_ufes_uma_chave"}:
+                raise ValueError("O espaço BRKGA UFES não pertence ao ITC")
     if motor == "api_cpp":
-        if plano["metodo"] != "brkga" or plano["problema"] != "ufes":
-            raise ValueError("API C++ exige BRKGA UFES")
+        if plano["metodo"] != "brkga" or plano["problema"] not in {"ufes", "itc2007_cbctt"}:
+            raise ValueError("API C++ exige BRKGA UFES ou ITC")
         if any(type(s) is not int or not 0 < s < 2**32 for s in plano["sementes"]):
             raise ValueError("Sementes da API devem caber em uint32")
         espaco = plano.get("espaco_parametros")

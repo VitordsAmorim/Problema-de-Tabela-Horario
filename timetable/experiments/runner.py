@@ -122,8 +122,8 @@ def run_instance(
             else PARAMETROS_ALNS)
     params = copy.deepcopy(base)
     params.update(config.parametros_alns)
-    if params["selecao_operador"] not in {"selecao_reativa", "uniforme"}:
-        raise ValueError("Seleção UFES deve ser reativa ou uniforme.")
+    if params["selecao_operador"] != "selecao_reativa":
+        raise ValueError("O ALNS UFES exige selecao_reativa.")
     if not re.fullmatch(r"[\w.-]+", run_id):
         raise ValueError("run_id inválido")
     pasta_resultados = (Path(config.diretorio_resultados) if config.diretorio_resultados

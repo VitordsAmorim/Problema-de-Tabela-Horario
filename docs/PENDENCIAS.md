@@ -25,12 +25,9 @@ avaliação como independente da seleção. As repetições do irace são distin
 | Alta | Executar a avaliação comum na VIX | Perfil de 480 execuções disponível. Falta preparar o manifesto da revisão publicada na VIX, realizar a coleta e conferir os resultados |
 | Alta | Consolidar análises e textos | ALNS tem seleção concluída `r02_elite004`; avaliação final e comparação entre métodos ainda exigem novas coletas |
 | Posterior | Comparar uma e duas chaves | Definir se a pergunta é o efeito da representação com parâmetros fixos ou o desempenho de versões sintonizadas separadamente |
-| Baixa, opcional | Ablação ALNS reativa–uniforme | Controle implementado; execução e análise adiadas. Seria útil para atribuir contribuição à seleção reativa |
 | Baixa operacional | Auditar a influência das observações nas instâncias de teste | ALG_20252 já participou da sintonia ALNS; conferir as demais exposições antes de qualquer alegação de independência |
 
-Essa organização não inicia campanhas nem encerra as pendências de evidência. A
-auditoria e a ablação não são pré-requisitos para iniciar o racing no treino, mas
-limitam, respectivamente, as alegações de independência e de contribuição reativa.
+Essa organização não inicia campanhas nem encerra as pendências de evidência. A auditoria das exposições delimita a independência das instâncias de teste. A avaliação do método completo deixa em aberto o efeito isolado da seleção reativa.
 
 ## Situação da sequência VIX e próximos passos
 
@@ -252,10 +249,6 @@ coleta de sintonia não encerra automaticamente a escrita da avaliação final.
   autor sobre as exposições nas duas máquinas, incluindo os lotes de novembro, conforme
   [decisões em aberto](#decisões-em-aberto). Concluir quando a alegação de independência
   estiver delimitada pela auditoria; novas sementes não eliminam influência anterior.
-- [ ] **D2 — Opcional, baixa prioridade: ablação reativa–uniforme (Q1).** Inserir tabela,
-  diferenças por instância, dispersão e inferência admitida pelo protocolo. Concluir com
-  direção, magnitude e consistência do efeito na configuração congelada, sem alegar
-  comparação de variantes ressintonizadas ou equivalência por ausência de significância.
 - [ ] **D3 — Preencher a comparação ALNS–BRKGA (Q2).** Conferir condições comuns e
   apresentar factibilidade, estatísticas e diferenças por instância, com esforços de
   sintonia separados. Concluir somente com a matriz comparável e a inferência permitida;
@@ -280,9 +273,7 @@ coleta de sintonia não encerra automaticamente a escrita da avaliação final.
   com as tabelas definitivas, compilar e conferir o PDF e a documentação.
   Retirar cada marcador D1–D5 somente após cumprir seu critério de fechamento.
 
-Para discussão futura, comparar o crédito convencional, ressintonizar a variante uniforme
-ou variar as iniciais são extensões com desenho próprio; não são requisitos automáticos
-da ablação planejada nem campanhas autorizadas por esta lista. A aceitação institucional
+Para discussão futura, comparar o crédito convencional ou variar as iniciais exigiria desenho próprio. A aceitação institucional
 pelos coordenadores também permanece distinta da redução de penalidades do modelo.
 
 Manter as entregas locais. Qualquer escrita no Google Drive exige a permissão explícita
@@ -318,10 +309,6 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
 - **Seleção temporal:** preservar o critério e a regra de empate da seleção ALNS concluída;
   qualquer nova seleção deve ser declarada antes de reavaliar elites
   com sementes inéditas; confirmação de desempenho usa os dados reservados.
-- **Ablação opcional, baixa prioridade:** execução adiada pelo autor. UFES aceita
-  `uniforme` como controle. Mantém aquecimento sem reposição,
-  sorteios, iniciais, portfólio e parâmetros; probabilidades ficam em 1/n. B delimita
-  métricas; delta não atua nesse controle. A campanha deve alterar somente a seleção.
 - **BRKGA na dissertação.** O autor adiou a decisão entre justificar o critério
   lexicográfico da API adaptada e usar a biblioteca original com fitness escalar.
   A comparação exploratória da configuração 3 com a 7 também segue adiada e

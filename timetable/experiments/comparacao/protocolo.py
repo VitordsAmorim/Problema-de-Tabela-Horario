@@ -15,10 +15,9 @@ ETAPAS = {
     "sintonia": "treino",
     "selecao": "validacao",
     "avaliacao_final": "avaliacao_final",
-    "ablacao": "avaliacao_final",
     "controle_referencia": "avaliacao_final",
 }
-ETAPAS_FINAIS = {"avaliacao_final", "ablacao", "controle_referencia"}
+ETAPAS_FINAIS = {"avaliacao_final", "controle_referencia"}
 PARTICOES = ("treino", "validacao", "avaliacao_final", "descritivo")
 
 
@@ -90,11 +89,19 @@ def validar_particoes(particoes: dict) -> None:
         raise ValueError("Treino vazio")
 
 
+def conferir_protocolo_ativo(plano: dict) -> None:
+    if plano.get("etapa") == "ablacao":
+        raise ValueError("Plano de ablação desativado, somente para consulta")
+    if plano.get("espaco_parametros") == "alns_ufes_selecao":
+        raise ValueError("Espaço histórico de seleção disponível somente para consulta")
+
+
 def validar_plano(
     plano: dict, raiz: Path, *, preservado: bool, conferir_iniciais: bool = True
 ) -> dict:
     if plano.get("versao") != 1 or plano.get("problema") not in {"ufes", "itc2007_cbctt"}:
         raise ValueError("Versão ou problema do plano inválido")
+    conferir_protocolo_ativo(plano)
     if plano.get("metodo") not in {"alns", "brkga"} or plano.get("etapa") not in ETAPAS:
         raise ValueError("Método ou etapa inválido")
     from .motor_brkga import conferir_motor
@@ -205,10 +212,6 @@ def validar_plano(
             raise ValueError("Final exige uma configuração congelada e seleção de origem")
         if plano["etapa"] == "avaliacao_final" and len(cfgs) != 1:
             raise ValueError("Final exige uma configuração congelada e seleção de origem")
-        if plano["etapa"] == "ablacao":
-            from .ablacao import conferir_configuracoes
-
-            conferir_configuracoes(plano)
         if plano["etapa"] == "controle_referencia":
             from .controle_referencia import conferir_configuracoes as conferir_controle
 
@@ -277,7 +280,7 @@ def validar_plano(
         exige_medicao = plano["etapa"] in ETAPAS_FINAIS | {"execucao_congelada"} or (
             plano.get("perfil_direto") is not None
         )
-        if conferir_iniciais and exige_medicao:
+        if precisa_inicial and conferir_iniciais and exige_medicao:
             if entry.get("maquina_construcao") != platform.node():
                 raise ValueError("Tempo total final exige construção medida nesta máquina")
             if plano["metodo"] == "alns":
@@ -310,7 +313,7 @@ def tarefas(plano: dict) -> list[dict]:
     for s in plano["sementes"]:
         for nome in plano["instancias"]:
             ids = [c["id"] for c in plano["configuracoes"]]
-            if plano["etapa"] in {"ablacao", "controle_referencia"}:
+            if plano["etapa"] == "controle_referencia":
                 inicio = bloco % len(ids)
                 ids = ids[inicio:] + ids[:inicio]
             else:
@@ -368,6 +371,7 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
         "decisoes_experimentais",
         "racing",
         "motor_brkga",
+        "decodificador_brkga",
         "genes_por_aula",
         "compilacao_api",
         "fontes_auxiliares_sha256",
@@ -389,10 +393,6 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
         esperadas = [
             c for c in anterior["configuracoes"] if c["id"] == resumo["vencedor_sem_empate"]
         ]
-        if plano["etapa"] == "ablacao":
-            from .ablacao import controles
-
-            esperadas = controles(esperadas[0])
         if plano["etapa"] == "controle_referencia":
             from .controle_referencia import controles as controles_referencia
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import statistics
+from collections.abc import Sequence
 from itertools import combinations
 from pathlib import Path
 
@@ -12,22 +13,30 @@ from timetable.experiments.persistencia import escrever_atomico, serializar_json
 from timetable.experiments.registros import exportar_tabela, ler_registro, listar_registros
 
 
-def iteracoes_solicitadas(registro: dict) -> int:
-    """Os dois envelopes usam nomes distintos; não altera o registro salvo."""
+def orcamento_solicitado(registro: dict) -> tuple[str, float | int]:
+    """Identifica a unidade de cada coleta conforme seu registro canônico."""
+    orcamento = registro["orcamento"]
+    if (registro.get("problema") == "itc2007_cbctt" and orcamento.get("criterio") == "tempo"
+            and "iters_solicitadas" not in orcamento):
+        return "tempo_s", orcamento["tempo_max_s"]
     chave = ("iters_solicitadas" if registro.get("problema") == "itc2007_cbctt"
              else "iteracoes_solicitadas")
-    return registro["orcamento"][chave]
+    return "iteracoes", orcamento[chave]
 
 
 def resumir_registros(
-    registros: list[dict], instancias: list[str], sementes: list[int], orcamentos: list[int],
+    registros: list[dict], instancias: list[str], sementes: list[int],
+    orcamentos: Sequence[int | float],
 ) -> dict:
     """Média por instância; diferenças pareadas por semente. Matriz parcial não é ranqueada."""
     esperadas = {(i, s, n) for i in instancias for s in sementes for n in orcamentos}
     observadas = {}
+    unidades = {orcamento_solicitado(r)[0] for r in registros}
+    if len(unidades) > 1:
+        raise ValueError("A matriz exige a mesma unidade de orçamento")
+    unidade = next(iter(unidades), "iteracoes")
     for r in registros:
-        chave = (Path(r["instancia"]).stem, r["seed_alns"],
-                 iteracoes_solicitadas(r))
+        chave = (Path(r["instancia"]).stem, r["seed_alns"], orcamento_solicitado(r)[1])
         if chave in observadas or chave not in esperadas:
             raise ValueError("Registro duplicado ou fora da matriz prevista")
         observadas[chave] = r
@@ -53,7 +62,7 @@ def resumir_registros(
             fos = [r["depois"]["avaliacao"]["objetivo"] for r in rs]
             tempos = [r["tempos_s"]["alns"] for r in rs]
             resumo["por_instancia"].append({
-                "instancia": nome, "iteracoes": n, "n_sementes": len(sementes),
+                "instancia": nome, unidade: n, "n_sementes": len(sementes),
                 "fo_inicial": fo_inicial, "fo_media": statistics.mean(fos),
                 "fo_desvio_amostral": statistics.stdev(fos) if len(fos) > 1 else None,
                 "fo_melhor": min(fos), "fo_pior": max(fos),
@@ -68,7 +77,7 @@ def resumir_registros(
                                   - a["depois"]["avaliacao"]["objetivo"])
                 tempos.append(b["tempos_s"]["alns"] - a["tempos_s"]["alns"])
             resumo["comparacoes_pareadas"].append({
-                "instancia": nome, "iteracoes_menor": menor, "iteracoes_maior": maior,
+                "instancia": nome, f"{unidade}_menor": menor, f"{unidade}_maior": maior,
                 "n_pares": len(sementes), "diferenca_fo_media": statistics.mean(diferencas),
                 "diferenca_fo_desvio_amostral": (
                     statistics.stdev(diferencas) if len(diferencas) > 1 else None),
@@ -81,7 +90,7 @@ def resumir_registros(
 
 
 def escrever_tabelas(destino: Path, instancias: list[str], sementes: list[int],
-                     orcamentos: list[int]) -> dict:
+                     orcamentos: Sequence[int | float]) -> dict:
     registros = [ler_registro(p) for p in listar_registros(destino / "resultados")]
     exportar_tabela(registros, destino / "execucoes.csv")
     resumo = resumir_registros(registros, instancias, sementes, orcamentos)
@@ -113,7 +122,7 @@ def selecionar_melhores(registros: list[dict], instancias: list[str]) -> dict[st
             raise ValueError(f"Sem resultado completo e factível para Excel: {nome}")
         melhores[nome] = min(candidatas, key=lambda r: (
             r["depois"]["avaliacao"]["objetivo"],
-            iteracoes_solicitadas(r), r["seed_alns"],
+            orcamento_solicitado(r)[1], r["seed_alns"],
         ))
     return melhores
 
@@ -126,22 +135,23 @@ def exportar_melhores_excel(destino: Path, instancias: list[str]) -> None:
     melhores = selecionar_melhores(registros, instancias)
     linhas = []
     for nome, r in melhores.items():
-        iters = iteracoes_solicitadas(r)
+        unidade, n = orcamento_solicitado(r)
         seed = r["seed_alns"]
         excel = exportar_resultado_excel(r, destino / "excel")
-        rotulado = excel.with_name(f"ALNS_{nome}_i{iters}_s{seed}.xlsx")
+        prefixo = "tempo" if unidade == "tempo_s" else "i"
+        rotulado = excel.with_name(f"ALNS_{nome}_{prefixo}{n}_s{seed}.xlsx")
         if rotulado.exists():
             raise FileExistsError(rotulado)
         excel.rename(rotulado)
         linhas.append({
-            "instancia": nome, "iteracoes": iters, "seed_alns": seed,
+            "instancia": nome, unidade: n, "seed_alns": seed,
             "run_id": r["run_id"], "fo": r["depois"]["avaliacao"]["objetivo"],
             "tempo_alns_s": r["tempos_s"]["alns"],
             "inicial_sha256": r["construcao"]["arquivo_sha256"],
             "excel": rotulado.relative_to(destino).as_posix(),
             "excel_sha256": sha256_bytes(rotulado.read_bytes()),
         })
-        print(f"Excel {nome}: FO {linhas[-1]['fo']}; {iters} iterações; semente {seed}",
+        print(f"Excel {nome}: FO {linhas[-1]['fo']}; {unidade}={n}; semente {seed}",
               flush=True)
     buffer = io.StringIO(newline="")
     writer = csv.DictWriter(buffer, fieldnames=list(linhas[0]))

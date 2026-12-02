@@ -172,13 +172,20 @@ def test_adaptador_envia_motor_api_e_tempo_total(monkeypatch, tmp_path, genes):
     assert recebidos['chave_compartilhada'] == (genes == 1)
 
 
-def test_novo_plano_ufes_usa_um_gene_e_itc_mantem_dois():
+def test_modelos_uma_chave_e_rejeicao_do_plano_itc_legado():
     from timetable.experiments.comparacao.dados import modelo
 
     p = modelo('ufes', 'brkga')
     assert p['genes_por_aula'] == 1
     conferir_motor({**p, 'motor_brkga': 'api_cpp'})
-    assert modelo('itc2007_cbctt', 'brkga')['genes_por_aula'] == 2
+    itc = modelo('itc2007_cbctt', 'brkga')
+    assert itc['genes_por_aula'] == 1 and itc['motor_brkga'] == 'api_cpp'
+    conferir_motor(itc)
+    for campo in ('genes_por_aula', 'motor_brkga', 'decodificador_brkga'):
+        with pytest.raises(ValueError, match='histórica'):
+            conferir_motor({k: v for k, v in itc.items() if k != campo})
+    with pytest.raises(ValueError, match='histórica'):
+        conferir_motor(dict(itc, genes_por_aula=2))
 
 
 @pytest.mark.parametrize("campo,valor", [("genes_por_aula", 1), ("metodo", "alns"),

@@ -23,7 +23,11 @@ ARQUIVOS_RODADA = ("irace.Rdata", "elites.csv", "sementes.csv", "versao_irace.tx
 
 def arquivo_parametros(plano: dict) -> Path:
     espaco = plano.get("espaco_parametros", "padrao")
-    if espaco not in {"padrao", "alns_ufes_11", "alns_ufes_selecao", "brkga_api_ufes",
+    if plano["problema"] == "itc2007_cbctt" and plano["metodo"] == "alns":
+        if espaco != "alns_itc_absoluto":
+            raise ValueError("Plano histórico ALNS-ITC: use a revisão da coleta")
+        return RAIZ / "tuning/irace/comparacao/alns_itc_parameters.txt"
+    if espaco not in {"padrao", "alns_ufes_11", "brkga_api_ufes",
                       "brkga_api_ufes_uma_chave"}:
         raise ValueError("Espaço de parâmetros desconhecido")
     if espaco == "alns_ufes_11":
@@ -37,14 +41,13 @@ def arquivo_parametros(plano: dict) -> Path:
         if plano.get("motor_brkga") != "api_cpp":
             raise ValueError("Espaço brkga_api_ufes exige API C++")
         return RAIZ / f"tuning/irace/comparacao/{espaco}_parameters.txt"
-    if espaco == "alns_ufes_selecao":
-        if plano["problema"] != "ufes" or plano["metodo"] != "alns":
-            raise ValueError("Espaço de seleção pertence somente ao ALNS UFES")
-        return RAIZ / "tuning/irace/comparacao/alns_ufes_selecao_parameters.txt"
     if plano["metodo"] == "brkga":
+        if plano["problema"] == "itc2007_cbctt":
+            from .motor_brkga import conferir_motor
+
+            conferir_motor(plano)
+            return RAIZ / "tuning/irace/comparacao/brkga_itc_parameters.txt"
         return RAIZ / "tuning/irace/comparacao/brkga_parameters.txt"
-    if plano["problema"] == "itc2007_cbctt":
-        return RAIZ / "tuning/irace/comparacao/alns_itc_parameters.txt"
     return RAIZ / "tuning/irace/scenarios/alns_reativo_740_4inst/parameters.txt"
 
 
@@ -74,30 +77,25 @@ def texto_parametros(plano: dict) -> str:
 
 
 def valores_configuracao(plano: dict, valores: dict, *, csv_irace: bool = False) -> dict:
-    """Valida a configuração ativa; NA só representa um condicional inativo no CSV."""
+    """Confere os valores dos parâmetros exigidos pelo espaço da campanha."""
     tipos = dominios(plano)
     vals = {k: v for k, v in valores.items() if not (
         csv_irace and k in tipos and str(v).strip() in {"", "NA"}
     )}
-    ativos = set(tipos)
-    if plano.get("espaco_parametros") == "alns_ufes_selecao":
-        modo = vals.get("selecao_operador")
-        if modo not in {"uniforme", "selecao_reativa"}:
-            raise ValueError("Seleção categórica deve ser uniforme ou selecao_reativa")
-        if modo == "uniforme":
-            ativos -= {"selecao_reativa_b", "selecao_reativa_delta"}
-    if set(vals) != ativos:
+    if set(vals) != set(tipos):
         raise ValueError("Configuração incompleta ou com parâmetro inativo/desconhecido")
     try:
         convertidos = {k: tipos[k](v) for k, v in vals.items()}
     except (TypeError, OverflowError) as exc:
         raise ValueError("Configuração contém valor numérico inválido") from exc
-    if plano.get("espaco_parametros") in {"alns_ufes_11", "brkga_api_ufes",
-                                          "brkga_api_ufes_uma_chave"}:
+    if ((plano.get("problema") == "itc2007_cbctt" and plano["metodo"] == "brkga")
+            or plano.get("espaco_parametros") in {"alns_ufes_11", "alns_itc_absoluto",
+                                                  "brkga_api_ufes", "brkga_api_ufes_uma_chave"}):
         # O target também valida os limites; não confiar somente na amostragem do R.
         intervalos = {}
         for linha in texto_parametros(plano).splitlines():
-            m = re.match(r'^\s*(\w+)\s+"[^"]*"\s+[ir]\s+\(([^,]+),\s*([^)]*)\)', linha)
+            m = re.match(r'^\s*(\w+)\s+"[^"]*"\s+[ir](?:,log)?\s+\(([^,]+),\s*([^)]*)\)',
+                         linha)
             if m:
                 intervalos[m[1]] = (float(m[2]), float(m[3]))
         for nome, valor in convertidos.items():
@@ -161,12 +159,7 @@ def rodar_irace(
                 "parameters.txt": texto_parametros(p),
                 "default.txt": " ".join(nomes)
                 + "\n"
-                + " ".join(
-                    "NA" if p.get("espaco_parametros") == "alns_ufes_selecao"
-                    and base["selecao_operador"] == "uniforme"
-                    and k in {"selecao_reativa_b", "selecao_reativa_delta"}
-                    else str(base[k]) for k in nomes
-                )
+                + " ".join(str(base[k]) for k in nomes)
                 + "\n",
                 "treino.txt": "\n".join(p["instancias"]) + "\n",
             }

@@ -168,7 +168,8 @@ correção nas 21 não escolhem parâmetros. O piloto de sintonia não é conclu
 
 **BRKGA** ([guia](docs/BRKGA_E_CPLEX.md#brkga)). Motor clássico sem busca local; decodificadores
 determinísticos, sem sorteio. UFES usa uma chave compartilhada por aula como padrão;
-duas chaves são opção explícita e braço de comparação no treino. ITC mantém dois genes.
+duas chaves são opção explícita de comparação na UFES. O ITC executa apenas uma chave por aula,
+com API C++ e decodificação em Python. O código ITC de duas chaves fica inativo.
 Planos e sintonias já congelados conservam a representação declarada; não reinterpretar
 os registros antigos. Não importar motor nem operadores do ALNS.
 Classificar factibilidade, outras violações, faltantes e FO; publicar só a melhor factível.
@@ -208,7 +209,7 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   Segundo o autor, os lotes ALNS antigos serviram à conferência de dados e cálculos;
   as decisões da nova coleta seguem os protocolos atuais. Identificar ALG_20252 como exposta.
   `config/ufes/alns_selecionado.json` congela a escolha no treino a 740 iterações; não é
-  sintonia para comparação por tempo. Ablação mantém tudo igual, exceto `selecao_operador`.
+  sintonia para comparação por tempo. O ALNS UFES e o ITC usam exclusivamente seleção reativa. O ALNS ITC encerra por tempo (180 s por padrão) e usa temperaturas absolutas.
 - Comparação principal usa ALNS sintonizado por tempo. Calibrar B, horizonte térmico
   e população BRKGA com pilotos na VIXNBK235659, sem MILP ou outras cargas intensivas.
   O piloto local ALNS dos onze parâmetros também está autorizado na Brisingr, com as

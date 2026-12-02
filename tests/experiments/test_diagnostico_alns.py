@@ -1,6 +1,5 @@
 """Diagnóstico distingue candidatas parciais, treino reservado e fatores da seleção."""
 
-import copy
 import json
 from types import SimpleNamespace
 
@@ -47,6 +46,7 @@ def test_configuracao_padrao_preserva_teste_e_iniciais():
     p, _, hashes = diagnostico_alns.conferir(RAIZ / "config/ufes/diagnostico_alns.toml", RAIZ)
     assert set(p["instancias"]) == set(diagnostico_alns.TREINO_UFES_HISTORICO)
     assert set(p["instancias"]) < set(modelo("ufes", "alns")["particoes"]["treino"])
+    assert p["modos"] == ["selecao_reativa"]
     assert len(p["sementes"]) == 3 and len(hashes) == 12
 
 
@@ -98,12 +98,12 @@ def test_estudo_recusa_plano_externo_e_destinos_fora_da_campanha(tmp_path):
 def test_diagnostico_recusa_teste_reservado_antes_de_ler_configuracao(tmp_path):
     path = tmp_path / "diagnostico.toml"
     path.write_text('versao=1\niters=740\ninstancias=["ALG_20261"]\n'
-                    'sementes=[1,2]\nmodos=["uniforme","selecao_reativa"]\n', encoding="utf-8")
+                    'sementes=[1,2]\nmodos=["selecao_reativa"]\n', encoding="utf-8")
     with pytest.raises(ValueError, match="treino UFES"):
         diagnostico_alns.conferir(path, tmp_path)
 
 
-def test_resumo_nao_completa_matriz_com_pares_ausentes():
+def test_resumo_historico_nao_completa_matriz_com_pares_ausentes():
     p = {"instancias": ["i"], "sementes": [11, 13], "modos": ["selecao_reativa", "uniforme"]}
     linhas = [{"instancia": "i", "seed": 11, "modo": "selecao_reativa", "fo_final": 10,
                "diagnostico": {"candidatas_parciais": 5}}]
@@ -134,23 +134,6 @@ def test_racing_reduzido_exige_amostra_declarada_e_justificativa():
     validar_plano(p, RAIZ, preservado=False)
 
 
-def test_categorico_exige_somente_parametros_ativos_e_nao_aceita_na_ativo():
-    p = modelo("ufes", "alns", espaco_parametros="alns_ufes_selecao")
-    from timetable.solver.alns.ufes.config import PARAMETROS_ALNS_LEGADOS
-
-    vals = {k: PARAMETROS_ALNS_LEGADOS[k] for k in sintonia.dominios(p)}
-    vals.update(p["configuracoes"][0]["parametros"])
-    assert sintonia.valores_configuracao(p, vals)["selecao_reativa_b"] == 100
-    vals["selecao_operador"] = "uniforme"
-    with pytest.raises(ValueError, match="inativo"):
-        sintonia.valores_configuracao(p, vals)
-    vals.update(selecao_reativa_b="NA", selecao_reativa_delta="")
-    convertido = sintonia.valores_configuracao(p, vals, csv_irace=True)
-    assert set(convertido) == set(vals) - {"selecao_reativa_b", "selecao_reativa_delta"}
-    vals["selecao_operador"] = "selecao_reativa"
-    with pytest.raises(ValueError, match="incompleta"):
-        sintonia.valores_configuracao(p, vals, csv_irace=True)
-    outro = copy.deepcopy(p)
-    outro["metodo"] = "brkga"
-    with pytest.raises(ValueError, match="somente ao ALNS UFES"):
-        sintonia.arquivo_parametros(outro)
+def test_espaco_de_escolha_de_selecao_recusado():
+    with pytest.raises(ValueError, match="desconhecido"):
+        modelo("ufes", "alns", espaco_parametros="alns_ufes_selecao")

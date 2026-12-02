@@ -320,7 +320,7 @@ def representar(g: Caderno) -> None:
             "favorece uma posição inicial da lista.")
     g.texto("<b>Duas chaves.</b> O vetor tem 32 posições nesta Toy. x[i] serve à prioridade "
             "e x[16+i] serve à escolha. Para ArcTec#3, são x[2] e x[18]. Na CLI, use "
-            "<b>--genes-por-aula 2</b>. O ITC usa dois genes e um decodificador próprio. "
+            "<b>--genes-por-aula 2</b> na UFES. O ITC usa uma chave e um decodificador próprio. "
             "As páginas seguintes acompanham o padrão UFES.")
     g.texto("Aqui, “codificar” significa escolher essa representação. O projeto gera "
             "as chaves diretamente. Valores diferentes no mesmo intervalo escolhem a mesma "

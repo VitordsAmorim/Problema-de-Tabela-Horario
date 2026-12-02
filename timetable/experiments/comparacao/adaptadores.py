@@ -37,11 +37,17 @@ def parametros(
     horizonte = plano["horizonte_resfriamento_iteracoes"]
     if type(horizonte) is not int or horizonte < 1:
         raise ValueError("Declare o horizonte geométrico escolhido no piloto")
-    p.update(criterio_parada="tempo", tempo_max_s=plano["tempo_total_s"], iters=horizonte)
+    p.update(criterio_parada="tempo", tempo_max_s=plano["tempo_total_s"])
     if plano["problema"] == "itc2007_cbctt":
-        itc = ParametrosALNSITC(**p)
+        if plano.get("espaco_parametros") != "alns_itc_absoluto" or (
+                {"fracao_piora_inicial", "razao_declinio"}.intersection(p)):
+            raise ValueError("Plano histórico ALNS-ITC: use a revisão da coleta")
+        if "horizonte_resfriamento_iteracoes" in p:
+            raise ValueError("O horizonte térmico pertence ao protocolo, não à sintonia")
+        itc = ParametrosALNSITC(**p, horizonte_resfriamento_iteracoes=horizonte)
         itc.validar()
         return itc, rcl
+    p["iters"] = horizonte
     from timetable.solver.alns.ufes.config import PARAMETROS_ALNS, PARAMETROS_ALNS_LEGADOS
     from timetable.solver.alns.ufes.parametros import (
         CAMPOS_TEMPERATURA_LEGADA,
@@ -53,9 +59,7 @@ def parametros(
 
         if CAMPOS_TEMPERATURA_LEGADA.intersection(p):
             raise ValueError("O cenário de 11 parâmetros exige temperaturas absolutas")
-        fixos = dict(referencia_ufes_11()["fixos"])
-        if plano["etapa"] == "ablacao":
-            fixos.pop("selecao_operador", None)
+        fixos = referencia_ufes_11()["fixos"]
         for nome, valor in fixos.items():
             if nome in p and p[nome] != valor:
                 raise ValueError(f"Parâmetro fixo do cenário de 11 diverge: {nome}")
@@ -90,6 +94,10 @@ def executar(
         if isinstance(params, ParametrosBRKGA):
             from timetable.experiments.brkga import executar as rodar_brkga
 
+            if plano["problema"] == "itc2007_cbctt":
+                protocolo.update({k: plano[k] for k in (
+                    "motor_brkga", "genes_por_aula", "decodificador_brkga", "compilacao_api"
+                ) if k in plano})
             return rodar_brkga(
                 plano["problema"],
                 instancia,
@@ -191,7 +199,8 @@ def custo_irace(registro: Mapping[str, Any]) -> float:
 def parametros_canonicos(plano: dict, cfg: dict) -> dict:
     p, rcl = parametros(plano, cfg)
     valores = dict(p) if isinstance(p, dict) else asdict(p)
-    for k in ("criterio_parada", "iters", "geracoes", "tempo_max_s"):
+    for k in ("criterio_parada", "iters", "horizonte_resfriamento_iteracoes", "geracoes",
+              "tempo_max_s"):
         valores.pop(k, None)
     if plano["metodo"] == "brkga":
         valores["rcl_tamanho"] = rcl

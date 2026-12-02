@@ -109,16 +109,29 @@ def cruzar(elite: tuple[float, ...], outro: tuple[float, ...], rho: float,
     return tuple(a if rng.random() < rho else b for a, b in zip(elite, outro, strict=False))
 
 
+def janela_da_busca(parametros: ParametrosBRKGA, relogio: Callable[[], float],
+                    janela: tuple[float, float] | None) -> tuple[float, float | None]:
+    """O executor temporal fixa a origem da curva e o prazo no mesmo relógio."""
+    if janela is not None:
+        inicio, prazo = janela
+        if (parametros.criterio_parada != 'tempo' or not math.isfinite(inicio)
+                or not math.isfinite(prazo) or prazo < inicio):
+            raise ValueError('Janela monotônica BRKGA inválida')
+        return inicio, prazo
+    inicio = relogio()
+    return inicio, None if parametros.tempo_max_s is None else inicio + parametros.tempo_max_s
+
+
 def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRKGA,
            rng: random.Random | None = None,
            relogio: Callable[[], float] = time.perf_counter,
-           medir_desempenho: bool = False) -> ResultadoBRKGA:
+           medir_desempenho: bool = False,
+           janela: tuple[float, float] | None = None) -> ResultadoBRKGA:
     ne, nm = parametros.validar()
-    limite_publicacao = parametros.tempo_max_s if parametros.criterio_parada == 'tempo' else None
     if type(decodificador.tamanho) is not int or decodificador.tamanho < 0:
         raise ValueError('Tamanho de cromossomo inválido')
     rng = rng if rng is not None else random.Random(seed)
-    inicio = relogio()
+    inicio, prazo = janela_da_busca(parametros, relogio, janela)
     melhor = inicial = None
     geracao = avaliacoes = iniciadas = n_iniciais = n_factiveis = 0
     identidades: set[str] = set()
@@ -138,8 +151,7 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         m['max_s'] = max(m['max_s'], tempo_medida)
 
     def esgotado() -> bool:
-        return (parametros.tempo_max_s is not None
-                and relogio() - inicio >= parametros.tempo_max_s)
+        return prazo is not None and relogio() >= prazo
 
     def novo() -> tuple[float, ...]:
         return tuple(rng.random() for _ in range(decodificador.tamanho))
@@ -171,13 +183,13 @@ def buscar(decodificador: Decodificador, *, seed: int, parametros: ParametrosBRK
         ind = Individuo(cromossomo, res)
         if res.factivel and (melhor is None or res.objetivo < melhor.resultado.objetivo):
             incumbente = deepcopy(ind)
-            tempo_publicacao = relogio() - inicio
-            if limite_publicacao is not None and tempo_publicacao >= limite_publicacao:
+            instante = relogio()
+            if parametros.criterio_parada == 'tempo' and prazo is not None and instante >= prazo:
                 raise DecodificacaoInterrompida
             melhor = incumbente
             historico.append({'geracao': geracao + int(etapa != 'inicial'),
                               'avaliacao': avaliacoes, 'objetivo': res.objetivo,
-                              'tempo_s': tempo_publicacao, 'etapa': etapa})
+                              'tempo_s': instante - inicio, 'etapa': etapa})
         if inicio_avaliacao is not None:
             medir('avaliacao', inicio_avaliacao)
         return ind

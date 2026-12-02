@@ -1,4 +1,4 @@
-"""Cria o plano ALNS a partir do piloto e das decisões anteriores ao racing."""
+"""Cria o plano temporal a partir do piloto e das decisões anteriores ao racing."""
 
 import argparse
 from pathlib import Path
@@ -35,6 +35,7 @@ def montar_plano(
     max_experiments: int, seeds_irace: list[int], sementes_selecao: list[int],
     sementes_final: list[int], decisao_treino: str, justificativa_orcamento: str,
     sementes_utilizadas: list[int] | None = None, dados_aprovados: bool = False,
+    metodo: str = "alns",
 ) -> dict:
     nome_seguro(nome)
     sementes_validas(seeds_irace, minimo=1)
@@ -49,7 +50,7 @@ def montar_plano(
     if (set(sementes_selecao) & (usadas | set(sementes_final))
             or set(sementes_final) & usadas):
         raise ValueError("Seleção e final exigem blocos inéditos e disjuntos do piloto/check")
-    plano = modelo(problema, "alns")
+    plano = modelo(problema, metodo)
     plano.update(
         nome=nome, etapa="sintonia", tempo_total_s=tempo_total_s, parallel=parallel,
         max_experiments=max_experiments, seeds_irace=seeds_irace,
@@ -73,6 +74,7 @@ def montar_plano(
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--problema", choices=["ufes", "itc2007_cbctt"], required=True)
+    ap.add_argument("--metodo", choices=["alns", "brkga"], default="alns")
     ap.add_argument("--nome", required=True)
     ap.add_argument("--piloto", type=Path, required=True, help="resumo.json do piloto medido")
     ap.add_argument("--tempo-total-s", type=float, required=True)
@@ -101,7 +103,8 @@ def main() -> int:
     print(f"Seleção: {n} execuções por configuração deduplicada, incluindo a referência.")
     n = len(plano["particoes"]["avaliacao_final"]) * len(args.sementes_final)
     print(f"Final: {n} execuções da configuração congelada.")
-    print("Próximo passo: criar iniciais explícitas com comparacao.cli iniciais.")
+    if args.metodo == "alns" or args.problema == "ufes":
+        print("Próximo passo: criar iniciais explícitas com comparacao.cli iniciais.")
     return 0
 
 

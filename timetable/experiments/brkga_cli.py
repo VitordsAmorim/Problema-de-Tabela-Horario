@@ -24,9 +24,18 @@ def carregar(path: Path, problema: str):
         raise ValueError('Configuração BRKGA incompatível com o problema/método')
     params = ParametrosBRKGA(**config['parametros'])
     params.validar()
-    if set(config['decodificador']) != {'rcl_tamanho'}:
+    decoder = config['decodificador']
+    if problema == 'itc2007_cbctt':
+        from timetable.solver.brkga.itc2007 import DecodificadorITC
+
+        if (set(decoder) != {'versao', 'genes_por_aula', 'rcl_tamanho'}
+                or decoder['versao'] != DecodificadorITC.versao
+                or type(decoder['genes_por_aula']) is not int or decoder['genes_por_aula'] != 1):
+            raise ValueError('Perfil BRKGA ITC exige o decodificador vigente de uma chave. '
+                             'Perfis históricos exigem a revisão de origem.')
+    elif set(decoder) != {'rcl_tamanho'}:
         raise ValueError('Configuração de decodificador desconhecida')
-    rcl = config['decodificador']['rcl_tamanho']
+    rcl = decoder['rcl_tamanho']
     if type(rcl) is not int or rcl < 1:
         raise ValueError('RCL deve ter tamanho inteiro positivo')
     return params, rcl
@@ -41,10 +50,10 @@ def main(problema: str, argv: list[str]) -> None:
     ap.add_argument('instancia', type=Path)
     ap.add_argument('--config', type=Path, default=raiz / padrao)
     ap.add_argument('--seed', type=int, default=42, help='Semente exclusiva da população BRKGA.')
-    ap.add_argument('--motor-brkga', choices=['python', 'api_cpp'], default='python')
-    ap.add_argument('--genes-por-aula', type=int, choices=[1, 2],
-                    default=1 if problema == 'ufes' else 2,
-                    help='UFES: padrão 1 (chave compartilhada); ITC: somente 2.')
+    ap.add_argument('--motor-brkga', choices=['python', 'api_cpp'],
+                    default='python' if problema == 'ufes' else 'api_cpp')
+    ap.add_argument('--genes-por-aula', type=int, choices=[1, 2] if problema == 'ufes' else [1],
+                    default=1, help='Uma chave compartilhada por aula; UFES também admite duas.')
     ap.add_argument('--referencia-fixas', type=Path)
     ap.add_argument('--seed-referencia', type=int)
     ap.add_argument('--populacao', type=int)
@@ -60,13 +69,6 @@ def main(problema: str, argv: list[str]) -> None:
     ap.add_argument('--dir-excel', type=Path,
                     help='Exporta o Excel para esta pasta.')
     args = ap.parse_args(argv)
-    if problema != 'ufes' and args.genes_por_aula != 2:
-        ap.error('ITC exige dois genes por aula')
-    if args.motor_brkga == 'api_cpp':
-        if problema != 'ufes':
-            ap.error('API híbrida disponível somente para UFES')
-        from timetable.solver.brkga.compilar_api import conferir_binario
-        conferir_binario()
     if args.excel and args.dir_excel:
         ap.error('Use --excel ou --dir-excel, não ambos.')
     retorno = relancar(raiz, ['-m', 'timetable.cli', '--problema', pasta_problema,
@@ -89,6 +91,9 @@ def main(problema: str, argv: list[str]) -> None:
         'tempo_max_s': args.tempo_max_s, 'criterio_parada': args.criterio_parada
     }.items() if v is not None})
     params.validar()
+    if args.motor_brkga == 'api_cpp':
+        from timetable.solver.brkga.compilar_api import conferir_binario
+        compilacao = conferir_binario()[1]
     # Verificar a referência antes de abrir/substituir um slot de saída.
     inicio_validacao = time.perf_counter()
     _, entrada = preparar(problema, instancia, referencia=args.referencia_fixas,
@@ -106,6 +111,8 @@ def main(problema: str, argv: list[str]) -> None:
                               'pythonhashseed': os.environ.get('PYTHONHASHSEED')}}
     if args.motor_brkga == 'api_cpp':
         protocolo['motor_brkga'] = 'api_cpp'
+        if problema == 'itc2007_cbctt':
+            protocolo['compilacao_api'] = compilacao
     tarefas = [{'id': instancia.stem, 'instancia': instancia.stem, 'seed_brkga': args.seed}]
     area = (area_preservada(raiz_dados(), args.preservar, problema=pasta_problema,
                            algoritmo='brkga', finalidade=args.finalidade, tarefas=tarefas)

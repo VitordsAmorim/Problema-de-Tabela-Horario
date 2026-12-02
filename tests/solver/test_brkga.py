@@ -181,6 +181,35 @@ def test_itc_capacidade_e_minimo_dias_sao_soft(tmp_path):
     assert len(r.avaliacao.custos) == 4
 
 
+def test_itc_chave_unica_escolhe_menor_dominio_e_posicao_na_rcl(tmp_path, monkeypatch):
+    from timetable.problems.itc2007.cb_ctt.operacoes import Estado
+
+    entrada = tmp_path / 'teste.ctt'
+    entrada.write_text(TOY)
+    dec = DecodificadorITC(ler_instancia(entrada))
+    genes = (.8, .1, .3, .9)
+    assert dec.tamanho == dec.instancia.total_aulas == len(genes)
+    inserir = Estado.inserir
+    pendentes = set(dec.aulas)
+
+    def conferir(estado, aula, alocacao):
+        def opcoes(a):
+            return [(d, p, r) for d, p, salas in estado.periodos_livres(a[0]) for r in salas]
+
+        assert aula == min(pendentes, key=lambda a: (len(opcoes(a)), genes[dec.indice[a]], a))
+        pendentes.remove(aula)
+        lista = sorted((estado.delta(aula[0], r, d, p), d, p, r) for d, p, r in opcoes(aula))
+        rcl = lista[:dec.rcl_tamanho]
+        _, d, p, r = rcl[int(genes[dec.indice[aula]] * len(rcl))]
+        assert (d, p, r) == (alocacao.dia, alocacao.periodo, alocacao.sala)
+        inserir(estado, aula, alocacao)
+
+    monkeypatch.setattr(Estado, 'inserir', conferir)
+    assert dec.decodificar(genes).factivel and not pendentes
+    with pytest.raises(ValueError):
+        dec.decodificar(genes + genes)
+
+
 def test_ufes_capacidade_hard_e_minimo_dias_so_metadado():
     for alunos, factivel in [(20, True), (100, False)]:
         ctx = contexto({'A': Curso('A', 1, ['PA'], 1, 99, alunos, 'S')})

@@ -162,8 +162,8 @@ def renderizar(dados: dict, destino: Path) -> list[Path]:
     partes.extend([
         "<p>Entropia normalizada H = −Σ P log(P)/log(K): 1 representa distribuição uniforme; "
         "valores menores, maior concentração. A selecionada terminou com distribuições "
-        "relativamente dispersas. Isso não prova defeito da adaptação nem superioridade sobre "
-        "o controle uniforme; os parâmetros das duas configurações são diferentes.</p>",
+        "relativamente dispersas. Os parâmetros diferem entre a configuração selecionada "
+        "e a referência.</p>",
         "<h2>6. O que falta para medir contribuição e custo</h2>",
         "<p>O perfil compacto preservou os contadores, mas descartou a sequência de pares "
         "e as remoções/inserções por iteração. Não é possível recuperar desses 960 registros "
@@ -176,8 +176,7 @@ def renderizar(dados: dict, destino: Path) -> list[Path]:
         "congelada antes de uma campanha.</p>",
         "<p><b>Próximo experimento mais informativo:</b> manter a configuração escolhida, "
         "iniciais, pesos, quatro instâncias de treino e orçamento comuns; comparar portfólio "
-        "completo com portfólio sem greedy em sementes novas e pareadas. Para investigar "
-        "benefício da adaptação, realizar separadamente reativa versus uniforme. "
+        "completo com portfólio sem greedy em sementes novas e pareadas. "
         "Comparar FO final, factibilidade, dispersão e tempo. Não mudar simultaneamente "
         "operadores, orçamento e parâmetros; selecionar um portfólio novo exigiria depois "
         "sintonia compatível. Pares fixos destrutivo × reparo constituem um estudo fatorial, "

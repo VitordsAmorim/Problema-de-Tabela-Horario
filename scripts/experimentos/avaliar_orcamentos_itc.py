@@ -1,4 +1,4 @@
-"""Diagnóstico ITC por iterações e sementes, usando somente iniciais já salvas."""
+"""Diagnóstico ITC por tempo de busca e sementes, usando somente iniciais já salvas."""
 
 from __future__ import annotations
 
@@ -49,18 +49,18 @@ def conferir_fontes(hashes: dict[str, str], assinatura: str) -> None:
 
 
 def main(argv: list[str] | None = None) -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False,
+                                     epilog="Lotes por iterações exigem a revisão da coleta.")
     parser.add_argument("--instancias", nargs="+", type=Path,
                         default=[RAIZ / f"data/instances/itc2007/cb_ctt/comp{i:02}.ctt"
-                                 for i in range(1, 22)])
+                                 for i in range(1, 8)])
     parser.add_argument("--config", type=Path,
-                        default=RAIZ / "config/itc2007/cb_ctt/piloto_sintonizado.toml")
+                        default=RAIZ / "config/itc2007/cb_ctt/experimento.toml")
     parser.add_argument("--manifesto-iniciais", type=Path, default=RAIZ /
                         "outputs/itc/solucoes_construtivas/testes/atual/manifesto.json")
     parser.add_argument("--seed-construcao", type=int, default=42)
-    parser.add_argument("--orcamentos", nargs="+", type=int, default=[360, 720, 1440, 2880])
+    parser.add_argument("--limites-tempo-s", nargs="+", type=float, default=[180.0])
     parser.add_argument("--sementes", nargs="+", type=int, default=[101, 211, 307])
-    parser.add_argument("--teto-s", type=float, default=2400)
     parser.add_argument("--excel-melhores", action="store_true")
     parser.add_argument("--exportar-zip", type=Path)
     parser.add_argument("--conferir", action="store_true", help="Valida sem executar buscas.")
@@ -69,11 +69,10 @@ def main(argv: list[str] | None = None) -> None:
         parser.error("Use a .venv Python 3.11.9 e PYTHONHASHSEED=0")
     if os.environ.get("TIMETABLE_REPOSITORIO") or os.environ.get("TIMETABLE_CODIGO_JSON"):
         parser.error("Execute o diagnóstico no checkout local, sem variáveis de campanha")
-    if (any(n < 1 for n in args.orcamentos) or any(s < 1 for s in args.sementes)
-            or len(set(args.orcamentos)) != len(args.orcamentos)
-            or len(set(args.sementes)) != len(args.sementes)
-            or not math.isfinite(args.teto_s) or args.teto_s <= 0):
-        parser.error("Use sementes e orçamentos positivos, sem repetições, e teto positivo")
+    limites = args.limites_tempo_s
+    if (any(not math.isfinite(s) or s <= 0 for s in limites) or any(s < 1 for s in args.sementes)
+            or len(set(limites)) != len(limites) or len(set(args.sementes)) != len(args.sementes)):
+        parser.error("Use sementes e limites temporais positivos e únicos")
     instancias = [(p if p.is_absolute() else RAIZ / p).resolve() for p in args.instancias]
     if len({p.stem for p in instancias}) != len(instancias):
         parser.error("As instâncias devem ter nomes únicos")
@@ -84,8 +83,6 @@ def main(argv: list[str] | None = None) -> None:
         if args.exportar_zip.exists() and not args.conferir:
             parser.error("ZIP já existe; escolha outro nome para preservar o lote anterior")
     _, params = carregar(args.config)
-    if params.criterio_parada != "iteracoes":
-        parser.error("O diagnóstico exige critério de parada por iterações")
     protocolo_path = RAIZ / "config/itc2007/cb_ctt/protocolo.toml"
     protocolo = tomllib.loads(protocolo_path.read_text(encoding="utf-8"))
     hashes = {str(p): sha256_bytes(p.read_bytes()) for p in (
@@ -107,8 +104,8 @@ def main(argv: list[str] | None = None) -> None:
         iniciais[path.stem] = {**ref, "fo": av.objetivo,
                                "seed_construcao": args.seed_construcao}
     nomes = [p.stem for p in instancias]
-    previstas = len(nomes) * len(args.sementes) * len(args.orcamentos)
-    print(f"ITC: {previstas} execuções sequenciais; orçamentos {args.orcamentos}; "
+    previstas = len(nomes) * len(args.sementes) * len(limites)
+    print(f"ITC: {previstas} execuções sequenciais; orçamentos em segundos {limites}; "
           f"sementes {args.sementes}; mesmas iniciais salvas.", flush=True)
     if args.conferir:
         for nome, ref in iniciais.items():
@@ -137,7 +134,7 @@ def main(argv: list[str] | None = None) -> None:
                 "variante": "UD2", "exploratorio": True, "avaliacao_final": False,
                 "selecao_parametros": False, "execucao_id": execucao_id,
                 "instancias": nomes, "sementes": args.sementes,
-                "orcamentos": args.orcamentos, "teto_s": args.teto_s,
+                "limites_tempo_s": limites, "escopo_orcamento": "busca",
                 "parametros_base": asdict(params), "pesos_soft": dict(PESOS),
                 "iniciais": iniciais, "hashes": hashes, "codigo": codigo,
                 "commit_referencia": subprocess.check_output(
@@ -146,7 +143,7 @@ def main(argv: list[str] | None = None) -> None:
                 "pythonhashseed": os.environ.get("PYTHONHASHSEED"),
                 "protocolo_grupos": {k: protocolo[k] for k in
                                      ("treino", "validacao", "avaliacao_final")},
-                "cronograma": "Recalculado por orçamento, mantendo razao_declinio",
+                "cronograma": "Temperaturas absolutas e horizonte fixos entre os orçamentos",
                 "desvio": "Amostral, n-1; não definido para uma única semente",
                 "pareamento": "Mesma instância, inicial e semente; FO_maior - FO_menor",
                 "excel_melhores": args.excel_melhores,
@@ -154,17 +151,17 @@ def main(argv: list[str] | None = None) -> None:
             }))
             for path in instancias:
                 for seed in args.sementes:
-                    for iters in args.orcamentos:
+                    for limite in limites:
                         conferir_fontes(hashes, assinatura)
-                        print(f"{path.stem}: semente {seed}; {iters} iterações", flush=True)
+                        print(f"{path.stem}: semente {seed}; {limite} s", flush=True)
                         r = executar(
                             path, args.manifesto_iniciais, seed=seed,
                             seed_construcao=args.seed_construcao,
-                            parametros=replace(params, iters=iters, tempo_max_s=args.teto_s),
+                            parametros=replace(params, tempo_max_s=limite),
                             codigo=codigo, destino=destino / "resultados",
-                            run_id=f"s{seed}_i{iters}",
+                            run_id=f"s{seed}_tempo{limite}",
                         )
-                        resumo = escrever_tabelas(destino, nomes, args.sementes, args.orcamentos)
+                        resumo = escrever_tabelas(destino, nomes, args.sementes, limites)
                         if r["construcao"]["arquivo_sha256"] != iniciais[path.stem]["sha256"]:
                             raise RuntimeError("Inicial ITC mudou durante o lote")
                         print(f"FO {r['antes']['avaliacao']['objetivo']} -> "

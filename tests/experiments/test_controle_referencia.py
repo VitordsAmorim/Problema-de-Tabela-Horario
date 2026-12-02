@@ -27,7 +27,7 @@ def final(tmp_path, monkeypatch):
         sementes=[701, 702], sementes_utilizadas=[101, 211],
         decisoes_experimentais={"sementes_selecao": [701, 702], "sementes_final": [901, 902]},
     )
-    selecao["configuracoes"].append({"id": "elite", "parametros": {"fracao_piora_inicial": 0.25}})
+    selecao["configuracoes"].append({"id": "elite", "parametros": {"temperatura_inicial": 25.0}})
     resumo = {"vencedor_sem_empate": "elite"}
     monkeypatch.setattr(analise, "resumir", lambda _: resumo)
     manifesto = {"plano": selecao, "codigo": {"tipo": "teste"}}
@@ -82,7 +82,7 @@ def test_controle_recusa_mudar_amostra_ou_orcamento(final, mudanca):
 def test_controle_recusa_origem_modificada(final, mudanca):
     p = plano_controle(final, "controle")
     if mudanca == "referencia":
-        p["configuracoes"][1]["parametros"]["fracao_piora_inicial"] = 0.3
+        p["configuracoes"][1]["parametros"]["temperatura_inicial"] = 30.0
     elif mudanca == "rotulos":
         a, b = p["configuracoes"]
         a["id"], b["id"] = b["id"], a["id"]

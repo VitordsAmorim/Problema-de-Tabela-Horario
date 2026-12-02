@@ -1,4 +1,4 @@
-"""Diagnóstico pareado no treino UFES; uma saída compacta, sem alterar a busca."""
+"""Diagnóstico do ALNS reativo e sensibilidade no treino UFES."""
 
 from __future__ import annotations
 
@@ -54,8 +54,8 @@ def conferir(config: Path, raiz: Path, *, estudo: bool = False) -> tuple[dict, d
     if (len(sementes) < 2 or len(sementes) != len(set(sementes))
             or any(type(s) is not int or s < 1 for s in sementes)):
         raise ValueError("Diagnóstico exige várias sementes positivas distintas")
-    if set(modos) != {"selecao_reativa", "uniforme"} or len(modos) != 2:
-        raise ValueError("Diagnóstico pareia seleção reativa e uniforme")
+    if modos != ["selecao_reativa"]:
+        raise ValueError("Diagnóstico exige selecao_reativa")
     fonte = Path(p["configuracao"])
     if fonte.is_absolute() or ".." in fonte.parts:
         raise ValueError("Configuração deve pertencer ao projeto")
@@ -205,7 +205,7 @@ def resumir(linhas: list[dict], p: dict) -> dict:
                         for s in p["sementes"] if (s, modo) in rs and (s, "referencia") in rs]
                 pares.append({"instancia": nome, "variante": modo,
                               "variante_menos_referencia": estatisticas(difs)})
-        else:
+        elif "uniforme" in p["modos"]:  # Resumos de diagnósticos históricos.
             difs = [rs[s, "uniforme"]["fo_final"] - rs[s, "selecao_reativa"]["fo_final"]
                     for s in p["sementes"] if all((s, m) in rs for m in p["modos"])]
             pares.append({"instancia": nome, "uniforme_menos_reativa": estatisticas(difs)})
@@ -235,7 +235,7 @@ def executar(config: Path, saida: Path, *, raiz: Path = RAIZ, estudo: bool = Fal
         "codigo": {"commit_base": commit, "assinatura_checkout": assinatura},
         "config_sha256": sha256_bytes(config.read_bytes()), "entradas_sha256": hashes,
         "configuracao_origem": cfg["configuracao"], "execucoes": [],
-        "limites": ["Exploratório; não é avaliação final nem ablação confirmatória.",
+        "limites": ["Diagnóstico exploratório no treino.",
                     "Não prova a causa da estagnação; não certifica ótimo sem referência MILP.",
                     "Tempo de busca descritivo, sem igualdade de tempo entre controles."],
     }
@@ -335,7 +335,7 @@ def main() -> None:
     p, _, _ = conferir(args.config, raiz_dados(), estudo=estudo)
     if args.etapa.startswith("conferir"):
         print(f"Treino: {p['instancias']}; {len(p['sementes'])} sementes; "
-              f"{len(p['instancias']) * len(p['sementes']) * len(p['modos'])} execuções pareadas.")
+              f"{len(p['instancias']) * len(p['sementes']) * len(p['modos'])} execuções.")
         return
     if platform.python_version() != "3.11.9" or os.environ.get("PYTHONHASHSEED") != "0":
         ap.error("Use a .venv Python 3.11.9 e PYTHONHASHSEED=0")

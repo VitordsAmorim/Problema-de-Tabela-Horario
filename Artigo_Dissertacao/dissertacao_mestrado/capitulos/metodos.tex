@@ -343,8 +343,10 @@ a decisão de inserção. A FO avaliada continua sendo a oficial, sem ruído.
 O custo interno para parciais acrescenta $\lambda u(s)$ e a aceitação usa
 esse custo. A verificação completa ocorre periodicamente, com intervalo
 de referência de 25 iterações, e antes da publicação da solução final.
-O perfil base utiliza 360 iterações e teto de 180 segundos; esses valores
-são configuração inicial, não resultado de comparação competitiva.
+O perfil corrente encerra por tempo, com 180 segundos por execução.
+O cronograma geométrico parte de temperaturas absolutas ($T_0=50$, $T_{\min}=0{,}05$
+no perfil-base). O horizonte inicial de 740 iterações determina a chegada ao piso
+térmico. A busca continua nesse piso até o prazo. Esses valores são de partida.
 
 \section{Motor clássico do BRKGA}
 \label{sec:brkga-comum}
@@ -364,20 +366,16 @@ nem se pressupõe a mesma sequência de sorteios ou trajetória para igual semen
 \subsection{Do dado de entrada ao cromossomo}
 O leitor produz os objetos do problema e a lista estável de $N$ aulas.
 Ele não converte capacidades ou horários em números do cromossomo.
-No ITC, o motor gera um vetor
-de $2N$ valores uniformes em $[0,1)$:
+Nas representações correntes da UFES e do ITC, o motor gera $N$ chaves em $[0,1)$:
 \begin{equation}
 \label{eq:cromossomo}
-\boldsymbol{x}=(\underbrace{o_1,\ldots,o_N}_{\text{prioridades}},
-                \underbrace{q_1,\ldots,q_N}_{\text{escolhas na RCL}}).
+\boldsymbol{x}=(x_1,\ldots,x_N).
 \end{equation}
-A posição de cada gene está vinculada à mesma aula durante toda a busca.
-A primeira metade influencia a ordem de atendimento; a segunda seleciona
-uma opção em uma lista restrita de candidatos (RCL). Um gene não é diretamente
-um dia, uma sala ou um professor.
-No BRKGA UFES avaliado, o vetor tem $N$ valores. A mesma chave desempenha
-os dois papéis, isto é, $q_i=o_i$. A Figura~\ref{fig:genes} ilustra a
-diferença entre os dois esquemas de codificação.
+A chave $x_i$ participa do desempate da prioridade da aula $i$ e escolhe a
+posição na lista restrita de candidatos (RCL). Na codificação histórica de
+duas chaves, cada aula possuía uma chave de prioridade $o_i$ e outra de
+escolha $q_i$. Para a representação corrente, $q_i=o_i=x_i$.
+A Figura~\ref{fig:genes} ilustra os dois esquemas.
 
 \begin{figure}[htbp]
 \centering
@@ -516,30 +514,20 @@ alternativa não está implementada na versão avaliada.
 
 \section{BRKGA para o ITC-2007}
 \label{sec:brkga-itc}
-\subsection{Representação e prioridade por folga}
-Os identificadores internos são pares (código da disciplina, índice da aula),
-ordenados de forma estável. Mantêm-se os mesmos dois blocos de genes, mas
-a construção da grade usa o domínio ITC de períodos e salas.
-Dentro de cada disciplina, as aulas pendentes são ordenadas pelo gene de
-prioridade. Para decidir a próxima disciplina $c$, minimiza-se
-\begin{equation}
-(\ell_c-n_c^{pend},\;-g_c,\;o_{primeira(c)},\;codigo_c),
-\end{equation}
-onde $\ell_c$ é o número de períodos disponíveis, $n_c^{pend}$ o número de
-aulas ainda pendentes e $g_c$ o grau de conflito da disciplina.
-Prevalece a menor folga, seguida do maior grau de conflito; a prioridade
-genética desempata depois desses critérios.
-
-Por exemplo, uma disciplina com quatro períodos livres e três aulas pendentes
-tem folga um; outra com três períodos livres e uma aula pendente tem folga dois.
-A primeira é atendida antes, mesmo tendo mais períodos livres em termos absolutos.
-Isso difere do número de triplas usado na UFES.
+\subsection{Representação e prioridade por posições admissíveis}
+Os identificadores das aulas são pares (código da disciplina, índice da aula).
+Para cada aula pendente $i$, conta-se o número $d_i$ de pares período--sala
+livres que respeitam as indisponibilidades e os conflitos de professor e
+currículo. A próxima aula minimiza $(d_i,x_i,\mathrm{id}_i)$.
+Assim, duas salas admissíveis em um mesmo período contam como duas posições.
+O motor evolutivo da API C++ envia o cromossomo ao decodificador Python,
+que monta a grade e devolve a avaliação UD2.
 
 \subsection{Decodificação e FO oficial}
-Para a primeira aula pendente da disciplina selecionada, enumeram-se salas
+Para a aula selecionada, enumeram-se salas
 livres nos períodos admissíveis. Cada opção recebe o delta da FO oficial.
 A RCL seleciona as menores opções, com desempate determinístico pela alocação,
-e o gene de escolha define a posição. O professor não é uma variável desse
+e a chave compartilhada da aula define a posição. O professor não é uma variável desse
 processo: ele pertence à disciplina e já participa do filtro de conflitos.
 
 Uma sala de 30 lugares pode continuar na RCL para uma aula de 40 alunos,
