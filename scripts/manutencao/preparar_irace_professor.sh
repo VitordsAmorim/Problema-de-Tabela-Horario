@@ -62,4 +62,8 @@ export R_LIBS_USER="$PWD/.venv/R-library"
 "$python_venv" -m pip install -r requirements-lock.txt
 "$python_venv" -m pip install --no-deps -e .
 "$python_venv" -m pip check
-bash scripts/experimentos/irace_professor_ufes.sh conferir "$@"
+if [[ ${1:-} == --docker ]]; then
+    bash scripts/experimentos/irace_professor_ufes.sh conferir --docker
+else
+    python3 scripts/experimentos/rodar_irace.py conferir
+fi

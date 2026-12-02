@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Docker usa Tini em primeiro plano; no desktop Ubuntu, a unidade do usuário.
+# O modo terminal usa Tini para supervisionar o grupo da campanha em primeiro plano.
 set -euo pipefail
 
 etapa=${1:-conferir}
 modo=${2:-auto}
 if (( $# > 2 )) || [[ ! "$etapa" =~ ^(conferir|executar|status|empacotar)$ ||
-                      ! "$modo" =~ ^(auto|--docker|--systemd)$ ]]; then
-    echo "Uso: bash irace_professor_ufes.sh [conferir|executar|status|empacotar] [--docker|--systemd]" >&2
+                      ! "$modo" =~ ^(auto|--terminal|--docker|--systemd)$ ]]; then
+    echo "Uso: bash irace_professor_ufes.sh [conferir|executar|status|empacotar] [--terminal|--docker|--systemd]" >&2
     exit 2
 fi
 
@@ -23,7 +23,7 @@ if [[ -z ${TT_RSCRIPT:-} && -x /opt/R/4.6.1/bin/Rscript ]]; then
     rscript=/opt/R/4.6.1/bin/Rscript
 fi
 ambiente=(env -u TIMETABLE_JOB_SEQUENCIA -u TIMETABLE_CODIGO_JSON -u TIMETABLE_CHECKOUT_REVISAO
-          -u TIMETABLE_PROFESSOR_DOCKER -u TIMETABLE_PROFESSOR_SYSTEMD
+          -u TIMETABLE_PROFESSOR_TINI -u TIMETABLE_PROFESSOR_SYSTEMD
           "PATH=$PATH" "PYTHONPATH=$raiz" "TIMETABLE_REPOSITORIO=$raiz"
           PYTHONHASHSEED=0 PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1
           OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1)
@@ -37,12 +37,13 @@ if [[ "$etapa" == status || "$etapa" == empacotar ]]; then
     exec "${ambiente[@]}" "${comando[@]}"
 fi
 
-if [[ "$modo" == --docker || ( "$modo" == auto && ( -e /.dockerenv || -e /run/.containerenv ) ) ]]; then
+if [[ "$modo" == --terminal || "$modo" == --docker ||
+      ( "$modo" == auto && ( -e /.dockerenv || -e /run/.containerenv ) ) ]]; then
     if ! command -v tini >/dev/null; then
-        echo "Instale tini com bash scripts/manutencao/preparar_irace_professor.sh --docker." >&2
+        echo "Instale tini com bash scripts/manutencao/preparar_irace_professor.sh." >&2
         exit 1
     fi
-    exec tini -s -g -- "${ambiente[@]}" TIMETABLE_PROFESSOR_DOCKER=1 "${comando[@]}"
+    exec tini -s -g -- "${ambiente[@]}" TIMETABLE_PROFESSOR_TINI=1 "${comando[@]}"
 fi
 
 unidade=()

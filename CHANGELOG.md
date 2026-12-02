@@ -65,6 +65,10 @@ Em 02/12/2026, o professor informou que a execução ocorre em um container Dock
 A revisão `irace-ufes-14dias-docker` usa Tini para encaminhar sinais ao grupo de
 processos da campanha. O Ubuntu Desktop continua com a unidade de usuário do systemd.
 
+O professor pode iniciar a mesma campanha no terminal do Ubuntu com
+`python3 scripts/experimentos/rodar_irace.py`. O lançador seleciona a `.venv` do projeto
+e usa o Tini do Ubuntu para encaminhar as interrupções ao grupo de processos.
+
 ## 01/12/2026 — Última sintonia de cada método UFES nos dois textos
 
 O artigo e a dissertação usam a mesma seleção temporal por método UFES. Para o ALNS,

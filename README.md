@@ -10,7 +10,7 @@ ALNS exige inicial salva e validada. Ambiente experimental: Python 3.11.9 na `.v
 
 ## Experimento de 14 dias na UFES
 
-[Guia do professor para Docker com Ubuntu](docs/IRACE_PROFESSOR.md)
+[Guia do professor para rodar com Python no Ubuntu](docs/IRACE_PROFESSOR.md)
 
 Um comando prepara o ambiente e outro inicia a sintonia do ALNS e do BRKGA de uma
 chave. Ao final, o professor envia um único ZIP com os resultados e tempos.

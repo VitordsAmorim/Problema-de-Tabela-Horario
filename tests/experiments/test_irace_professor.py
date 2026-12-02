@@ -2,7 +2,9 @@
 
 import copy
 import csv
+import os
 import platform
+import runpy
 import signal
 import subprocess
 from contextlib import nullcontext
@@ -19,6 +21,28 @@ from timetable.experiments.comparacao.prazo import PrazoAtingido, conferir_prazo
 from timetable.experiments.comparacao.protocolo import conferir_origem, identidade, validar_plano
 
 pytestmark = pytest.mark.rapido
+
+
+@pytest.mark.parametrize("argumentos,etapa", [
+    ([], "executar"), (["conferir"], "conferir"), (["status"], "status"),
+    (["empacotar"], "empacotar"),
+])
+def test_comando_python_escolhe_etapa_no_terminal(monkeypatch, tmp_path, argumentos, etapa):
+    script = RAIZ / "scripts/experimentos/rodar_irace.py"
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(professor.sys, "platform", "linux")
+    monkeypatch.setattr(professor.sys, "argv", [str(script), *argumentos])
+
+    def substituir(executavel, comando):
+        assert executavel == "/bin/bash"
+        assert Path(comando[1]) == script.with_name("irace_professor_ufes.sh")
+        assert list(comando[2:]) == [etapa, "--terminal"]
+        raise SystemExit(17)
+
+    monkeypatch.setattr(os, "execv", substituir)
+    with pytest.raises(SystemExit) as fim:
+        runpy.run_path(str(script), run_name="__main__")
+    assert fim.value.code == 17
 
 
 @pytest.mark.parametrize("rscript", [None, "/opt/R do professor/bin/Rscript"])
@@ -45,10 +69,10 @@ def test_python_docker_encaminha_etapa_e_r_ao_lancador(monkeypatch, rscript):
 
 
 @pytest.mark.parametrize("grupo_proprio", [False, True])
-def test_conferencia_docker_exige_grupo_isolado(monkeypatch, tmp_path, grupo_proprio):
+def test_conferencia_tini_exige_grupo_isolado(monkeypatch, tmp_path, grupo_proprio):
     monkeypatch.setattr(professor.sys, "platform", "linux")
     monkeypatch.setattr(professor.sys, "argv", ["irace_professor", "conferir"])
-    monkeypatch.setenv("TIMETABLE_PROFESSOR_DOCKER", "1")
+    monkeypatch.setenv("TIMETABLE_PROFESSOR_TINI", "1")
     monkeypatch.delenv("TIMETABLE_PROFESSOR_SYSTEMD", raising=False)
     grupo = professor.os.getpid() if grupo_proprio else -1
     monkeypatch.setattr(professor.os, "getpgrp", lambda: grupo, raising=False)
@@ -60,22 +84,22 @@ def test_conferencia_docker_exige_grupo_isolado(monkeypatch, tmp_path, grupo_pro
     monkeypatch.setattr(professor, "ambiente_local", lambda *_: {})
     monkeypatch.setattr(campanha, "codigo_atual", lambda: {"commit": "teste"})
     if not grupo_proprio:
-        with pytest.raises(ValueError, match="irace_professor_ufes.sh"):
+        with pytest.raises(ValueError, match="rodar_irace.py"):
             professor.main()
         assert not manipuladores
         return
     assert professor.main() == 0
-    assert manipuladores == {s: professor.interromper_grupo_docker
+    assert manipuladores == {s: professor.interromper_grupo_tini
                              for s in (signal.SIGINT, signal.SIGTERM)}
 
 
 @pytest.mark.parametrize("sinal", [signal.SIGINT, signal.SIGTERM])
-def test_interrupcao_do_coordenador_docker_envia_term_ao_grupo(monkeypatch, sinal):
+def test_interrupcao_do_coordenador_envia_term_ao_grupo(monkeypatch, sinal):
     eventos = []
     monkeypatch.setattr(signal, "signal", lambda *args: eventos.append(args))
     monkeypatch.setattr(professor.os, "killpg", lambda *args: eventos.append(args), raising=False)
     with pytest.raises(SystemExit) as encerramento:
-        professor.interromper_grupo_docker(sinal, None)
+        professor.interromper_grupo_tini(sinal, None)
     assert eventos == [(signal.SIGTERM, signal.SIG_IGN), (professor.os.getpid(), signal.SIGTERM)]
     assert encerramento.value.code == 128 + sinal
 
