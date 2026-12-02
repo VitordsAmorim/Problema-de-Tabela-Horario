@@ -37,7 +37,12 @@ P_CENARIO_VIGENTE = RAIZ / "tuning/irace/scenarios/alns_reativo_740_4inst"
 
 def plano_alns_temporal() -> dict:
     """Configuração congelada usada pela coleta temporal descrita no artigo."""
-    return json.loads((RAIZ / "config/ufes/alns_pos_irace.json").read_text(encoding="utf-8"))
+    return json.loads((RAIZ / "config/ufes/alns_r02_brisingr.json").read_bytes())
+
+
+def recorte_artigo(nome: str) -> dict:
+    pasta = (RAIZ / P_ARTIGO).parent / "tabelas"
+    return json.loads((pasta / nome).read_bytes())
 
 
 def orcamento_racing_vigente() -> int:
@@ -216,9 +221,23 @@ CHECAGENS: List[Checagem] = [
     Checagem(P_ARTIGO, r"protocolo de comparação prevê (\d+) execuções por instância e método",
              lambda v: len(plano_alns_temporal()["sementes"]),
              "artigo: repetições planejadas no protocolo completo"),
-    Checagem(P_ARTIGO, r"preliminar, com (\w+) sementes por instância",
-             lambda v: len(plano_alns_temporal()["perfil_5h"]["sementes"]),
-             "artigo: repetições do perfil preliminar", converter=por_extenso),
+    Checagem(P_ARTIGO, r"(\d+) execuções factíveis do ALNS",
+             lambda v: recorte_artigo("ufes_r02_20_sementes_180s.json")["factiveis"],
+             "artigo: execuções factíveis do ALNS selecionado na VIX"),
+    Checagem(P_ARTIGO, r"(\d+) das \d+ execuções do BRKGA",
+             lambda v: recorte_artigo("brkga_r02_5_sementes_180s.json")["factiveis"],
+             "artigo: execuções factíveis do BRKGA de uma chave"),
+    Checagem(P_ARTIGO, r"\d+ das (\d+) execuções do BRKGA",
+             lambda v: recorte_artigo("brkga_r02_5_sementes_180s.json")["concluidas"],
+             "artigo: execuções concluídas do BRKGA de uma chave"),
+    Checagem("Artigo_Dissertacao/tabelas/alns_ufes_20_sementes_180s.tex",
+             r"As (\d+) sementes de\s+cada instância",
+             lambda v: len(plano_alns_temporal()["sementes"]),
+             "tabela do ALNS: sementes por instância"),
+    Checagem("Artigo_Dissertacao/tabelas/brkga_ufes_uma_chave_180s.tex",
+             r"(\w+) sementes por instância",
+             lambda v: len(recorte_artigo("brkga_r02_5_sementes_180s.json")["sementes"]),
+             "tabela do BRKGA de uma chave: sementes por instância", converter=por_extenso),
 
     # ---- Guia consolidado: as repetições dos documentos retirados saíram. --
     Checagem("docs/EXPERIMENTOS.md", r"com (\w+) parâmetros e \d+ iterações",

@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 01/12/2026 — Última sintonia de cada método UFES nos dois textos
+
+O artigo e a dissertação usam a mesma seleção temporal por método UFES. Para o ALNS,
+a avaliação de `r02_elite004` abrange 20 sementes por instância na Brisingr, a 180 s.
+Para o BRKGA de uma chave, `r02_elite002` foi selecionada a 600 s e avaliada a 180 s
+com cinco sementes na VIX. As duas tabelas de resultados identificam a partição,
+o orçamento e o desvio percentual da melhor FO em relação à grade Manual.
+Os lotes anteriores continuam identificados no acervo e nos protocolos de reprodução.
+
 ## 01/12/2026 — Resultados consolidados do MILP e trajetórias das metaheurísticas no artigo
 
 A comparação MILP por instância usa a melhor FO observada nas campanhas de uma e três

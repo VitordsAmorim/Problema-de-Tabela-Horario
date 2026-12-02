@@ -12,9 +12,9 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e resultados
 separados, controle uniforme e referências externas de qualidade. A Tabela 7 reúne, por instância,
 a melhor FO de CPLEX, HiGHS e GLPK nas duas campanhas MILP e o tempo documentado
-até cada valor. As Tabelas 8 e 10 apresentam o ALNS com dez e 20 sementes, respectivamente.
-A Tabela 9 apresenta o BRKGA de uma chave com cinco sementes. A dissertação detalha as
-campanhas MILP de referência e complementar e preserva a coleta histórica do BRKGA de duas chaves.
+até cada valor. As Tabelas 8 e 9 apresentam as coletas das últimas configurações
+selecionadas na VIX. O ALNS usa 20 sementes por instância e o BRKGA de uma chave usa
+cinco. A dissertação apresenta essas mesmas coletas e detalha as duas campanhas MILP.
 
 A sintonia BRKGA de uma chave a 600 s na VIX selecionou `r02_elite002` nas seis
 instâncias de treino, três de cada campus. As duas rodadas ALNS e sua seleção
@@ -76,13 +76,11 @@ Roteiro reunido no [registro central de pendências](PENDENCIAS.md#pendências-d
 Nas Tabelas 8 (ALNS) e 9 (BRKGA) do artigo, o desvio percentual da melhor FO em relação
 à grade Manual é `gap_M = 100 * (FO_best - FO_manual) / FO_manual`. Como a FO é
 minimizada, um valor negativo indica melhora, zero indica a mesma FO e um valor
-positivo indica piora. A [tabela do BRKGA de uma chave](../Artigo_Dissertacao/tabelas/brkga_ufes_uma_chave_180s.tex)
-usa a mesma fórmula nos dois textos. Nas [tabelas históricas do ALNS de dez sementes
-e do BRKGA de duas chaves](../Artigo_Dissertacao/tabelas/resultados_ufes_temporais.tex),
-a dissertação expressa a redução como `100 * (FO_manual - FO_best) / FO_manual`,
-com melhora positiva.
+positivo indica piora. O artigo e a dissertação compartilham as tabelas
+[do ALNS de 20 sementes](../Artigo_Dissertacao/tabelas/alns_ufes_20_sementes_180s.tex)
+e [do BRKGA de uma chave](../Artigo_Dissertacao/tabelas/brkga_ufes_uma_chave_180s.tex).
 O percentual exige uma FO factível do método e uma referência Manual positiva.
-A coluna Construtivo pertence apenas ao ALNS. O BRKGA gera sua população inicial.
+A FO inicial da tabela do ALNS é a da grade construtiva. O BRKGA gera sua população inicial.
 
 ## Roteiro para novas rodadas ALNS
 
@@ -780,7 +778,7 @@ guarda manifesto, registros e, ao concluir, `resumo.csv` e `resumo.json`. A cole
 e execução na VIX, com pasta e registros próprios.
 
 O [recorte das 20 sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_r02_20_sementes_180s.json)
-fundamenta a Tabela 10 e a Figura 2 do artigo. As 240 buscas produziram grades
+fundamenta a Tabela 8 e a Figura 2 do artigo. As 240 buscas produziram grades
 factíveis. As estatísticas de FO usam a incumbente observada até o prazo de cada
 execução. Em VIX_20262, semente 184613006, a hibernação elevou o tempo contabilizado
 a 25.715,09 s. O recorte registra 181,65 s como estimativa provisória para essa execução,
@@ -846,30 +844,31 @@ Saída: `outputs/ufes/alns/campanhas/alns_pos_irace_vix_180s_brisingr/`, com man
 iniciais, registros por execução, logs e, após conclusão, `resumo.json` e `resumo.csv`
 (média, desvio, melhor, pior e contagem de factíveis). `Resumir` exige a matriz completa.
 
-A tabela de `r01_elite004` no artigo usa a coleta completa do perfil `5h`: 100 execuções factíveis,
+A coleta histórica completa do perfil `5h` reúne 100 execuções factíveis,
 dez sementes por instância, configuração `r01_elite004` e 180 s totais na Brisingr.
 O recorte [ufes_10_sementes_180s.json](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_10_sementes_180s.json)
 registra estatísticas, sementes, parâmetros, ambiente, hashes e os identificadores
 dos 100 registros canônicos. A FO é a melhor factível disponível no prazo, DP é amostral
-e o recorte registra `gap_C` em relação à inicial. A tabela publicada usa `gap_M`
-em relação ao Manual. As quatro instâncias marcadas na Tabela 8 são as da sintonia
-de 24 h. Alegre 2025/1 e 2025/2 entram na sintonia de cinco dias do ALNS e na coleta
-da Tabela 10. No protocolo atual, o treino inclui o primeiro semestre de 2025 dos dois
-campi.
+e o recorte registra `gap_C` em relação à inicial. Esse perfil preserva as quatro
+instâncias da sintonia de 24 h e as seis adicionais da coleta.
+
+### Resultados temporais apresentados nos dois textos
 
 O protocolo da comparação principal prevê 20 execuções por instância e método na VIX.
 As curvas do artigo usam os registros de melhoria até 180 s nas 12 instâncias. A Figura 2
-usa as 20 sementes do ALNS da Tabela 10 na Brisingr. A Figura 3 usa as cinco sementes
+usa as 20 sementes do ALNS da Tabela 8 na Brisingr. A Figura 3 usa as cinco sementes
 do BRKGA da Tabela 9 na VIX. Cada painel identifica quantas execuções encontraram grade
 factível. A média e a faixa mínimo–máximo usam as mesmas sementes desde a primeira FO
 disponível para todas elas até o limite. A nota de cada tabela identifica a amostra.
 A tabela de parâmetros BRKGA apresenta `r02_elite002`, de uma chave, selecionada
 no treino a 600 s.
-A tabela de parâmetros ALNS apresenta os onze domínios temporais do ALNS e `r01_elite004`,
-selecionada entre cinco elites e a referência em 72 reavaliações de treino.
-O [recorte dos parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json)
-preserva valores e hashes das fontes. O artigo descreve a integração C++/Python
-e as temperaturas absolutas de `r01_elite004`, com horizonte térmico de 4.943.
+A tabela de parâmetros ALNS apresenta os onze domínios e os valores de
+`r02_elite004`. O [perfil da coleta](../config/ufes/alns_r02_brisingr.json)
+identifica a seleção na VIX por hash, o período reativo de 93 iterações,
+as temperaturas absolutas e o horizonte térmico de 4.757 iterações.
+O treino dessa seleção abrangeu as quatro instâncias de 2023/2 e 2024/1 dos
+dois campi e os dois semestres de Alegre de 2025. No protocolo atual, o treino
+inclui 2025/1 dos dois campi e o teste contém ALG_20252, com exposição prévia.
 As diferenças de máquina, de esforço de sintonia e de número de sementes limitam a
 comparação entre os métodos.
 
@@ -891,7 +890,7 @@ ou superioridade de um método. As tabelas exploratórias conservam seus número
 
 O inventário do pacote histórico `alns_legado_r03_c374.zip` registra os parâmetros
 antigos, os 60 registros de `r03_c374` na seleção de 740 iterações, os 73 registros
-disponíveis do lote de 1.480 e o recorte de 68 completas usado no artigo. Inclui registros
+disponíveis do lote de 1.480 e o recorte histórico de 68 execuções completas. Inclui registros
 canônicos materializados e inventário de hashes; não depende de ponteiros externos e
 não substitui os originais. A procedência está em
 `outputs/acervo/ufes/derivados/alns_legado_r03_c374/origem.json`. A disponibilidade do
@@ -1412,7 +1411,7 @@ Tarefas reunidas no [registro central de pendências](PENDENCIAS.md).
 
 ### BRKGA: coleta exploratória nas seis instâncias reservadas na Brisingr
 
-Na dissertação, a tabela histórica do BRKGA de duas chaves reúne o
+O acervo histórico do BRKGA de duas chaves reúne o
 [recorte de 180 s](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_180s.json)
 nas quatro instâncias de treino da época e o
 [recorte de 40 s](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)

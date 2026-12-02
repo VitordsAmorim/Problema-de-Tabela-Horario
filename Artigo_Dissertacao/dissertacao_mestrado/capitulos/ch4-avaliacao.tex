@@ -2,17 +2,13 @@
 {Metodologia experimental\\e seleção de parâmetros}
 \label{sec-avaliacao}
 
-O protocolo usa fontes, pesos, iniciais e revisão Git identificados por hash.
-Este capítulo distingue o desenvolvimento histórico a 740 iterações, o estudo
-dos construtivos, a sintonia temporal UFES já realizada e os resultados
-preliminares. A seleção histórica reuniu 960 reavaliações factíveis e escolheu
-\texttt{r03\_c374}; a temporal reuniu 72 reavaliações após 353 avaliações de
-racing e escolheu \texttt{r01\_elite004}. Nenhuma dessas escolhas no treino
-comprova superioridade estatística. O lote temporal ALNS tem 100 execuções
-factíveis; o BRKGA dispõe de coletas menores e com orçamentos diferentes.
-A comparação final sob tempo comum e a ablação ainda não têm campanha
-científica concluída. As calibrações são específicas da máquina, das entradas
-e do paralelismo; seus valores não são transferidos ao treino ampliado.
+As campanhas identificam por hash as entradas, os pesos, as iniciais e a revisão
+do código. O capítulo apresenta as configurações da última sintonia temporal
+de cada método e sua aplicação às doze instâncias UFES. A
+avaliação do ALNS compreende 240 execuções na Brisingr e a do BRKGA com
+uma chave por aula, 60 execuções na VIXNBK235659. Cada execução dispõe de
+180~s. As máquinas, as sementes e o tempo de sintonia diferem entre os métodos.
+
 \section{Partições, orçamento e unidade experimental}
 O treino UFES contém ALG\_20232, ALG\_20241, ALG\_20251, VIX\_20232,
 VIX\_20241 e VIX\_20251. A caracterização das doze instâncias reais atuais
@@ -24,20 +20,17 @@ campanha comparativa nem seleção de parâmetros. A entrada de 2025/1 usa
 inexistente \texttt{TOPOC2}, por decisão do autor.
 \input{../tabelas/instancias_ufes.tex}
 
-As seleções de \texttt{r03\_c374} e \texttt{r01\_elite004} descritas neste capítulo
-usaram a amostra original de quatro instâncias.
-O treino ampliado exige iniciais explícitas e calibração próprias; os
-resultados preservados não são estendidos às novas instâncias.
-As seis reservadas são ALG\_20252, ALG\_20261, ALG\_20262, VIX\_20252,
-VIX\_20261 e VIX\_20262. A Toy é controle funcional e exemplo didático.
+A sintonia do BRKGA empregou as seis instâncias do treino corrente. Na
+sintonia do ALNS, ALG\_20252 ocupou o lugar de VIX\_20251. Por isso,
+ALG\_20252 deve ser identificada como exposta na leitura dos resultados de teste.
+
+O conjunto de teste abrange os semestres 2025/2, 2026/1 e 2026/2 de cada campus. A Toy é controle funcional e exemplo didático.
 Em 11/11/2026, as quatro instâncias de Vitória de 2025 e 2026
 passaram a representar só a turma regular do semestre
 (períodos da paridade do semestre, primeira turma de cada curso, sem optativas)
 e foram reaprovadas por hash. O cadastro vigente de Vitória considera LabGrad1
 com 44 lugares, LabGrad2 com 30 e LabGrad3 com 45, além de LabGrad4 com 45 lugares
-a partir de 2024/1. A sintonia histórica de 740 iterações e o primeiro piloto
-de chaves usam versões anteriores; seus resultados não são comparados
-diretamente aos das entradas atuais. Cada estudo conserva os hashes de origem.
+a partir de 2024/1. Cada campanha identifica por hash as entradas utilizadas.
 
 No ITC, comp01--comp07 compõem o treino, comp08--comp14 a validação e
 comp15--comp21 o conjunto final. A validação participa da escolha de
@@ -55,19 +48,11 @@ amostral, mediana, melhor e pior FO, factibilidade e orçamento executado.
 O menor valor entre sementes mede a melhor execução observada, sem representar
 o comportamento típico do algoritmo.
 
-Na comparação entre o ALNS reativo e o BRKGA, o tempo disponível é comum e inclui os custos
-de preparação definidos no protocolo, com orçamento de 180 segundos por execução.
-O lote temporal UFES prevê 20 sementes por instância; a comparação de chaves
-BRKGA mantém 30 sementes pareadas, e o piloto de motores mantém dez.
-No modo temporal, não há encerramento por iterações, gerações ou estagnação.
-O horizonte térmico apenas regula o resfriamento. Modos explícitos por iterações
-ou gerações continuam disponíveis para controles e diagnósticos, com 180 segundos
-como teto nos perfis vigentes; por isso podem terminar antes desse tempo.
-A taxa de iterações e avaliações depende
-do método, da instância e da máquina. Por isso, 740 iterações ALNS não são
-equiparadas a 740 gerações BRKGA. Python 3.11.9 e as dependências congeladas
-identificam o ambiente das campanhas; a calibração na VIXNBK235659 não pode ser
-substituída por medições de vazão em outra máquina.
+Cada repetição da coleta temporal tem orçamento total de 180~s. O ALNS usa
+20 sementes por instância e inclui a preparação e o crédito da construção no
+tempo total. O BRKGA usa cinco sementes por instância e gera a população
+inicial dentro do prazo. O horizonte térmico regula o resfriamento do ALNS.
+As máquinas e os blocos de sementes das duas coletas são distintos.
 
 O antecedente ERI-ES 2024, de \citeonline{lima:24}, relata na página 8, seções 3.3 e 4,
 180 segundos de execução do ALNS e cinco execuções em cada uma das cinco
@@ -115,13 +100,11 @@ finais do BRKGA com as referências publicadas continuam pendentes.
 no ciclo de destruição e reparo do ALNS e no motor evolutivo do BRKGA.
 Na UFES, cada método precisa ainda respeitar a escolha de professor elegível,
 a capacidade obrigatória das salas e as fixações. O avaliador UFES confere
-essas regras e calcula as seis parcelas da FO. Nas dez instâncias de Alegre
-e Vitória, a melhor grade do ALNS teve custo inferior ao da respectiva
-inicial. Nos seis semestres de Vitória, seu custo também ficou abaixo do
-custo da grade Manual reconstruída. Com duas chaves, o BRKGA gerou grades factíveis em
-nove das dez instâncias (Tabela~\ref{tab:brkga-180s}). Com uma chave, encontrou grades
-factíveis em onze das doze instâncias (Tabela~\ref{tab:brkga-r02-5}). Atribuir o ganho à seleção
-reativa exige a ablação. Comparar as duas heurísticas exige orçamento comum.
+essas regras e calcula as seis parcelas da FO. Com a configuração selecionada
+para cada método, o ALNS entregou 240 grades factíveis e o BRKGA, 55 em 60
+tentativas. Nos seis semestres de Vitória, a melhor FO de cada método ficou
+abaixo do custo da grade Manual reconstruída (Tabelas~\ref{tab:ufes-r02-20}
+e~\ref{tab:brkga-r02-5}).
 
 \input{capitulos/protocolo_temporal}
 
@@ -138,14 +121,9 @@ Trajetória integral, planilhas e figuras são derivados sob demanda.
 O tempo ALNS de busca exclui construção. Comparações temporais contabilizam
 preparação, construção creditada e busca; BRKGA inclui a população inicial
 (Figura~\ref{fig:orcamento-temporal}).
-Nas quatro iniciais selecionadas no estudo de 100 sementes, credita-se a
-construção escolhida e sua avaliação, medidas na máquina de execução. A busca
-offline entre 100 sementes é custo de desenvolvimento, divulgado separadamente.
-Nas seis outras instâncias da coleta preliminar, a inicial foi escolhida entre
-os quatro construtivos com semente 42 e o custo de todos eles foi somado.
-São procedimentos de preparação distintos, registrados nos manifestos; não se
-aplica uma única semente construtiva a todos os lotes. Não antecipar melhorias
-posteriores ao limite nominal.
+A Seção~\ref{sec:iniciais-cem-sementes} descreve como se escolheu e se
+creditou cada inicial. A trajetória usa os eventos registrados dentro do
+limite nominal de cada execução.
 
 \begin{figure}[htbp]
 \centering
@@ -281,72 +259,44 @@ algoritmos exigem a mesma versão de instância, pesos e avaliador. Os valores
 de 2023/2, 2024/1 e 2025/1 são descritivos, pois essas instâncias pertencem ao treino;
 resultados de campanhas anteriores não são comparados diretamente a $f_M$.
 
-\section{Resultados temporais preliminares UFES}
+\section{Resultados temporais nas doze instâncias UFES}
 \label{sec:resultados-temporais-ufes}
-As Tabelas~\ref{tab:ufes-180s} e~\ref{tab:brkga-180s} apresentam os lotes
-preliminares de dez instâncias, coletados quando o treino continha quatro instâncias.
-O ALNS usa \texttt{r01\_elite004}, dez sementes por instância e 180 segundos
-totais por execução na Brisingr, com 100 execuções completas e factíveis.
-O BRKGA usa brkgaAPI, dois genes por aula, configuração 3 e duas sementes por instância,
-com 180 segundos nas quatro instâncias de treino da época e 40 segundos nas demais seis.
-São oito execuções factíveis a 180 s e, na coleta de 40 s, dez factíveis em
-12 execuções; as duas sem incumbente são de ALG\_20262. Esses orçamentos e
-tamanhos de amostra distintos não sustentam comparação sob tempo comum.
-O protocolo completo prevê 20 sementes por instância e método, ainda sem
-matriz concluída. O esforço de sintonia também difere, como descrito na
-Seção~\ref{sec:sintonia-temporal-realizada}.
-As melhores grades no prazo foram revalidadas pelo avaliador completo;
-$f_{best}$ é a menor FO, $f_{avg}$ a média e DP o desvio-padrão amostral.
-O Manual é uma referência fixa por instância, com entradas, pesos e assinatura
-do modelo compatíveis com esses lotes. A redução percentual é
-$gap_M=100\,(f_M-f_{best})/f_M$; valores positivos indicam melhoria.
-Sem Manual disponível (ND) ou com $f_M=0$, o gap não é calculado.
-Traços na FO indicam ausência de solução factível no prazo, sem provar inviabilidade.
-O construtivo da tabela ALNS é sua inicial salva; o BRKGA gera sua própria
-população e não exige uma solução construtiva previamente gerada.
-\input{../tabelas/resultados_ufes_temporais.tex}
 
-\subsection{BRKGA de uma chave nas doze instâncias}
-Na VIXNBK235659, a configuração de uma chave por aula \texttt{r02\_elite002}
-foi selecionada no treino com 600~s por execução. A Tabela~\ref{tab:brkga-r02-5}
-apresenta uma coleta posterior com 180~s totais por execução, incluindo preparação
-e geração da população inicial. Foram usadas cinco sementes de busca
-(2026120101 a 2026120105) em cada instância, uma execução por vez e uma thread.
-O avaliador UFES confirmou as 55 grades obtidas no prazo.
-Em ALG\_20262, as cinco tentativas esgotaram o tempo sem produzir grade factível.
+Cada linha das Tabelas~\ref{tab:ufes-r02-20} e~\ref{tab:brkga-r02-5} resume a
+melhor FO factível encontrada até 180~s em cada repetição. A coluna Melhor
+apresenta o menor desses custos. Para a referência institucional $f_M$, o
+desvio percentual é $100(f_{best}-f_M)/f_M$. Como o problema é de minimização,
+um valor negativo indica melhora. O cálculo exige referência Manual positiva,
+disponível apenas nos seis semestres de Vitória.
 
-Nesta tabela, o desvio percentual da melhor FO em relação à grade Manual é
-$100\,(f_{best}-f_M)/f_M$. Um valor negativo indica melhora.
-Na tabela histórica de duas chaves, a redução percentual usa a ordem inversa
-na subtração e uma melhora aparece com sinal positivo.
-Na coleta de uma chave, as melhores FOs ficaram abaixo do Manual nos seis
-semestres de Vitória. Em Alegre, a referência Manual está indisponível.
-% Fonte: Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json.
+\subsection{ALNS reativo}
+Na Brisingr, cada instância recebeu 20 execuções de \texttt{r02\_elite004},
+com as sementes 184613001 a 184613020. Todas produziram grade factível no
+prazo. A redução da FO média em relação à inicial variou de 11,96\% a 92,47\%.
+Em dez das doze instâncias, a melhor FO observada ficou a menos de 5\% do
+ótimo certificado pela formulação inteira, com os mesmos dados, pesos e
+fixações. Em ALG\_20241, o ALNS igualou o ótimo de 115. A média nessa
+instância foi 124,25. A Figura~\ref{fig:fo-tempo-alns-ufes} acompanha as
+trajetórias das vinte sementes.
+
+\input{../tabelas/alns_ufes_20_sementes_180s.tex}
+
+\subsection{BRKGA com uma chave por aula}
+Na VIXNBK235659, as cinco sementes 2026120101 a 2026120105 foram aplicadas
+a cada instância com \texttt{r02\_elite002}. O avaliador UFES confirmou as
+55 grades factíveis. Em ALG\_20262 as cinco tentativas esgotaram o orçamento
+sem produzir uma grade factível. A frequência observada de sucesso foi 0/5
+nessa instância e 5/5 em cada uma das outras onze. A Figura~\ref{fig:fo-tempo-brkga-ufes}
+apresenta as trajetórias.
+
 \input{../tabelas/brkga_ufes_uma_chave_180s.tex}
 
-\subsection{Discussão do alcance dos resultados disponíveis}
-A coleta ALNS apresenta factibilidade em todas as execuções observadas e
-melhora a FO das dez iniciais. Onde existe referência Manual compatível,
-as melhores FOs também são menores que as da reconstrução institucional.
-Reavaliamos as 100 grades factíveis sob os mesmos pesos e fixações dos
-certificados da Tabela~\ref{tab:resultados-milp-ufes}. Em oito das dez instâncias,
-a melhor das dez sementes ficou a menos de 5\% do ótimo. O desvio
-$100(f_{best}-z^*)/z^*$ variou de 1,55\% em ALG\_20232 (1310 ante o ótimo de 1290)
-a 25,00\% em VIX\_20241 (25 ante 20). Nesta última instância, uma diferença de
-cinco pontos de FO produziu o maior desvio percentual. O Manual é uma única grade
-por instância. O efeito da seleção reativa requer uma comparação pareada entre variantes.
-
-A dispersão pequena em algumas instâncias e a FO constante em VIX\_20232
-indicam estabilidade sob essa inicial e esse orçamento. Não comprovam saturação
-do problema nem eliminam a possibilidade de outras regiões de busca.
-O BRKGA encontra grades factíveis em nove das dez instâncias com duas sementes,
-mas os insucessos em ALG\_20262 limitam a descrição da FO nessa instância.
-Duas tentativas adicionais a 40 s, conservadas em coleção separada, também
-terminaram sem incumbente; elas não substituem os insucessos originais nem
-provam inviabilidade. A amostra curta e o tempo desigual impedem atribuir a
-diferença das tabelas exclusivamente ao algoritmo. As duas coletas do BRKGA também
-diferem em máquina, parâmetros e sementes. A comparação pareada que mantém esses
-fatores fixos é apresentada na Seção~\ref{sec:ablacao-chaves}.
+\subsection{Alcance das comparações}
+Os desvios em relação ao Manual comparam cada método com a mesma referência
+institucional de Vitória. A comparação entre os dois métodos depende também
+da máquina e do número de sementes. Em particular, o mínimo de vinte
+tentativas e o de cinco tentativas correspondem a oportunidades diferentes de
+obter uma FO baixa.
 
 A qualidade operacional precisa ser interpretada junto às parcelas da FO e
 às simplificações das entradas. Salas escolhidas na reconstrução do Manual,
@@ -356,6 +306,40 @@ a grade manual de 2022 e submeteram os horários à avaliação dos responsávei
 pelo curso. Na UFES, a redução da FO quantifica a melhoria agregada segundo
 os pesos atribuídos aos seis critérios. A preferência dos responsáveis por uma das grades
 e as dificuldades que identificariam em sua implantação permanecem em aberto.
+
+\clearpage
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=.67\textheight,keepaspectratio]{../Artigo_SBPO2026_LaTeX/figuras/resultados/fo_tempo_alns_r02_20_sementes.pdf}
+\caption{Evolução da melhor FO factível no prazo de 180~s do ALNS UFES nas doze instâncias.}
+\label{fig:fo-tempo-alns-ufes}
+\fonte{Trajetórias das 20 sementes por instância, configuração \texttt{r02\_elite004}.}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+A linha resume a média da melhor FO
+factível e a faixa cobre os extremos a partir do instante em que todas as
+sementes já dispunham de uma grade. Em onze instâncias a média ainda diminuiu entre 120 e 180~s.
+Em ALG\_20252, por exemplo, passou de 1567,00 a 1551,25. Em VIX\_20262,
+o computador hibernou durante a execução da semente 184613006. A última FO
+factível registrada por essa semente dentro do orçamento foi 445.
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=.67\textheight,keepaspectratio]{../Artigo_SBPO2026_LaTeX/figuras/resultados/fo_tempo_brkga_r02_5_sementes.pdf}
+\caption{Evolução da melhor FO factível no prazo de 180~s do BRKGA UFES com uma chave por aula.}
+\label{fig:fo-tempo-brkga-ufes}
+\fonte{Trajetórias das cinco sementes por instância, configuração \texttt{r02\_elite002}.}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+A linha representa a média e a faixa cobre os extremos entre
+as cinco trajetórias a partir do instante em que todas tinham incumbente.
+Nas onze instâncias com grade factível, a FO média continuou a diminuir
+entre 120 e 180~s. O painel de ALG\_20262 fica sem curva.
+\end{minipage}
+\end{figure}
+\clearpage
 
 \section{Ablação, sensibilidade e estudo fatorial}
 A ablação prevista para a UFES compara a seleção reativa com o sorteio
@@ -384,211 +368,16 @@ dispersão e tamanho da amostra, sem transformar sementes em novas instâncias.
 Esses testes de avaliação final têm propósito distinto do Friedman interno
 usado pelo irace para eliminar configurações durante o treino.
 
-\subsection{Representação do BRKGA UFES: uma ou duas chaves por aula}
-\label{sec:ablacao-chaves}
-A Equação~\eqref{eq:cromossomo} usa duas chaves por aula: $o_i$ desempata a
-ordem de atendimento e $q_i$ escolhe a posição na RCL. A alternativa mais
-simples usa uma única chave $x_i$ nos dois papéis, com cromossomo de $N$ genes.
-Nela, uma chave baixa antecipa a aula entre as empatadas e também escolhe a
-opção mais barata da RCL; uma chave alta atrasa a aula e escolhe a mais cara.
-As duas decisões ficam acopladas. Esse mecanismo é uma explicação plausível
-para diferenças de qualidade, mas sua causa não foi isolada. Em um diagnóstico
-separado de cinco cromossomos uniformes, mais de uma aula pendente empatava
-em fixação e número de triplas em 62\% a 70\% dos passos das quatro instâncias
-de treino, com grupos empatados de 2,4 a 5,3 aulas em média. Essa medição usou
-a mesma máquina da Tabela~\ref{tab:perfil-decod-ufes}.
 
-\subsubsection{Piloto preliminar preservado}
-O primeiro piloto comparou as duas representações nas quatro instâncias de treino, com
-sementes de busca de 1 a 30, a mesma referência de fixações (semente 42),
-$P=30$, $f_e=0{,}2$, $f_m=0{,}1$, $\rho_e=0{,}7$ e $L=3$. Cada execução teve
-120~s totais, incluindo preparação e população inicial. Os dois braços de cada
-par de instância e semente rodaram em sequência, com ordem alternada, e
-compartilharam o estado da máquina. A coleta ocorreu no computador de
-desenvolvimento, e não na VIXNBK235659, com VIX\_20232 e VIX\_20241 ainda com
-o LabGrad2 de 20 lugares. Das 240 execuções planejadas, 239
-terminaram, todas com grade factível; falta a semente 30 da chave única em
-VIX\_20241.
-
-Esse piloto é evidência histórica a 120~s. Novas coletas usam 180~s por execução,
-sem reclassificar as estatísticas abaixo nem retomar a campanha antiga com outro teto.
-
-\begin{table}[htbp]
-\centering\small
-\caption{FO do BRKGA UFES com uma e duas chaves por aula, 120~s por execução.}
-\label{tab:ablacao-chaves-fo}
-\begin{tabular}{llrrrrrr}
-\hline
-Instância & Chaves & Média & Desvio & Melhor & Pior & Avaliações & Gerações \\
-\hline
-ALG\_20232 & duas & 1681,0 & 76,6 & 1485 & 1840 & 139,7 & 4,0 \\
- & uma & 1736,7 & 106,9 & 1500 & 1940 & 137,0 & 3,9 \\
-ALG\_20241 & duas & 262,0 & 36,8 & 215 & 345 & 183,4 & 5,9 \\
- & uma & 290,7 & 40,2 & 225 & 350 & 177,9 & 5,7 \\
-VIX\_20232 & duas & 305,8 & 19,0 & 270 & 370 & 189,6 & 6,1 \\
- & uma & 367,8 & 46,9 & 310 & 435 & 187,4 & 6,0 \\
-VIX\_20241 & duas & 186,2 & 40,6 & 110 & 240 & 167,6 & 5,1 \\
- & uma\textsuperscript{a} & 234,1 & 40,4 & 165 & 280 & 167,3 & 5,2 \\
-\hline
-\end{tabular}
-\fonte{Piloto \texttt{piloto\_chaves\_ufes}. Desvio amostral; avaliações e
-gerações completas são médias por execução. \textsuperscript{a}29 execuções;
-as demais linhas têm 30.}
-\end{table}
-
-\begin{table}[htbp]
-\centering\small
-\caption{Comparação pareada por semente entre duas chaves e uma chave por aula.}
-\label{tab:ablacao-chaves-teste}
-\begin{tabular}{lrrrrrr}
-\hline
-Instância & Pares & Diferença média & Duas & Uma & Empates & $p$ (Holm) \\
-\hline
-ALG\_20232 & 30 & $-55{,}7$ & 20 & 10 & 0 & $1{,}1\times10^{-2}$ \\
-ALG\_20241 & 30 & $-28{,}7$ & 25 & 5 & 0 & $1{,}1\times10^{-2}$ \\
-VIX\_20232 & 30 & $-62{,}0$ & 28 & 1 & 1 & $1{,}4\times10^{-6}$ \\
-VIX\_20241 & 29 & $-49{,}3$ & 24 & 5 & 0 & $1{,}7\times10^{-5}$ \\
-\hline
-\end{tabular}
-\fonte{Mesmas execuções da Tabela~\ref{tab:ablacao-chaves-fo}. Diferença: FO com
-duas chaves menos FO com uma chave; valor negativo favorece duas chaves. As
-colunas Duas e Uma contam os pares em que cada representação teve menor FO.}
-\end{table}
-
-A representação com duas chaves teve menor FO média nas quatro instâncias.
-O teste de Wilcoxon pareado por semente é exato, bilateral, com postos médios
-nos empates e sem as diferenças nulas; a correção de Holm considera as quatro
-instâncias. Os valores-$p$ corrigidos ficam entre $1{,}4\times10^{-6}$ e
-$1{,}1\times10^{-2}$. As avaliações médias diferem no máximo 3,1\% entre as
-representações, e a razão de vazão dentro de cada par tem mediana 1,000, com
-intervalo interquartil de 0,976 a 1,034 em 119 pares. Esses valores descrevem
-o regime observado e não isolam uma causa para a vantagem de qualidade, nem
-comprovam equivalência de vazão.
-
-O resultado vale para o regime observado, de 3,9 a 6,1 gerações completas em
-média com $P=30$ em 120~s. As duas chaves tiveram vantagem nesse piloto.
-A vazão caiu de
-38\% a 43\% entre o primeiro e o nono bloco
-de 24 execuções, igualmente nos dois braços. O pareamento protege a comparação
-relativa, mas os tempos absolutos deste piloto não entram em comparações com
-o ALNS. O estudo usou apenas as instâncias de treino e permanece como evidência
-preliminar, separada do conjunto completo apresentado a seguir.
-
-\begin{quote}\footnotesize\raggedright
-Execução: \path{scripts/experimentos/piloto_chaves_brkga.py}\\
-Registros: \path{outputs/ufes/brkga/campanhas/piloto_chaves_ufes/execucoes.csv}\\
-Revisão Git: \texttt{b49145fe3784a9c7a7222b7a3b28ae37f5678642}\\
-SHA-256 do \textit{checkout}:\\
-\texttt{4ea3ad9767ad295ea80a94dc3b5bbd9e53c46dcbdd2640534eee1a949b526c10}
-\end{quote}
-Médias, testes e razões de vazão foram recalculados desse arquivo, sem nova
-execução.
-
-\subsubsection{Estudo pareado completo e análise revisada}
-Um estudo posterior, \texttt{chaves\_ufes\_treino\_brisingr}, comparou as
-representações no motor Python, com 30 sementes pareadas em cada uma das
-quatro instâncias, 120 s por braço, população 30 e RCL 3. Conservou parâmetros
-comuns, ordem alternada e execução sequencial dos braços. Dois pares foram
-repetidos integralmente por suspensão do Windows, por regra independente da
-FO: a tentativa 2 substitui a 1 em ambos os braços. A coleção conserva
-244 registros, dos quais 240 integram os 120 pares completos da análise
-revisada. Todas as execuções selecionadas foram factíveis.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Estudo completo de chaves BRKGA: 30 execuções por célula, a 120 s.}
-\label{tab:chaves-completo-fo}
-\begin{tabular}{llrrrr}
-\hline
-Instância & Chaves & Média & Desvio & Melhor & Pior \\
-\hline
-ALG\_20232 & uma & 1711,3 & 73,3 & 1560 & 1830 \\
- & duas & 1635,0 & 61,4 & 1520 & 1740 \\
-ALG\_20241 & uma & 278,8 & 27,4 & 235 & 350 \\
- & duas & 255,7 & 31,8 & 200 & 325 \\
-VIX\_20232 & uma & 372,5 & 46,1 & 310 & 430 \\
- & duas & 309,7 & 25,9 & 280 & 410 \\
-VIX\_20241 & uma & 260,8 & 10,3 & 235 & 275 \\
- & duas & 226,7 & 10,5 & 200 & 245 \\
-\hline
-\end{tabular}
-\fonte{Análise \texttt{analise\_repeticao\_suspensao} do estudo completo;
-desvio amostral.}
-\end{table}
-
-\begin{table}[htbp]
-\centering\small
-\caption{Comparação das chaves no estudo completo, por instância.}
-\label{tab:chaves-completo-teste}
-\begin{tabular}{lrrrrr}
-\hline
-Instância & Redução média (\%) & Duas & Uma & Empates & $p$ (Holm) \\
-\hline
-ALG\_20232 & 4,46 & 28 & 2 & 0 & 0,0000268 \\
-ALG\_20241 & 8,31 & 22 & 8 & 0 & 0,00277 \\
-VIX\_20232 & 16,87 & 28 & 1 & 1 & 0,00000142 \\
-VIX\_20241 & 13,10 & 30 & 0 & 0 & 0,00000000745 \\
-\hline
-\end{tabular}
-\fonte{Mesma análise revisada. Redução: $100(\bar f_{uma}-\bar f_{duas})/\bar f_{uma}$.
-As colunas Duas e Uma contam os pares com menor FO de cada representação.}
-\end{table}
-
-O teste de Wilcoxon bilateral exato, com correção de Holm nas quatro
-instâncias, favorece duas chaves nas condições observadas. O teste dos sinais
-mantém a direção após Holm, com $p\leq0{,}0162$. Não foi detectada diferença
-estatística no tempo até a primeira factível nem nas avaliações por segundo;
-isso não demonstra equivalência de velocidade. A inferência por sementes é
-condicionada a cada instância e não transforma quatro problemas em 120
-instâncias independentes. O estudo não substitui calibração na VIX, comparação
-com ALNS ou avaliação final com dados e orçamento correntes.
-
-Como ambos os braços produziram grades completas e factíveis, as diferenças
-da Tabela~\ref{tab:chaves-completo-teste} medem a qualidade das alocações
-pelas penalidades suaves. Ao construir trajetórias entre cromossomos,
-\citeonline{andrade:21} distinguem alterar o valor de uma chave e alterar
-a ordem que as chaves induzem. No decodificador UFES, dois valores podem
-produzir o mesmo desempate ou selecionar a mesma posição na lista restrita.
-Com duas chaves, uma aula pode ter prioridade no desempate e ainda ocupar
-qualquer posição da lista. Essa liberdade oferece uma hipótese para a
-redução da FO. O diagnóstico de empates em
-cromossomos aleatórios não acompanha quais combinações de ordem e posição
-foram preservadas ao longo das gerações. Em \citeonline{sena:22}, o recozimento
-simulado também pode melhorar a grade. Aqui, o motor clássico e os parâmetros
-comuns aos braços permitem atribuir a diferença observada à representação
-sob as condições deste estudo.
-
-O padrão operacional UFES vigente é uma chave compartilhada, por escolha do
-autor; o resultado deste estudo favorece duas chaves e não sustenta vantagem
-de qualidade do padrão. Os planos congelados e os lotes temporais apresentados
-nesta dissertação conservam seus dois genes declarados. Não se reinterpretam
-registros antigos ao alterar um padrão de execução.
-
-\begin{quote}\footnotesize\raggedright
-Campanha: \path{chaves_ufes_treino_brisingr/}\\
-Análise utilizada: \path{analise_repeticao_suspensao/}\\
-Revisão experimental: \texttt{bbec0c93a0dd4085b0d12e91c67fe9c288fd1c45}\\
-SHA-256 do plano:\\
-\texttt{87588bd3cf5415648042edb5b17c133a20aea7ee3ef813088fe86063e3142d1e}
-\end{quote}
-A coleção canônica está no checkout preservado \texttt{brkga-coleta}, sob
-\path{outputs/ufes/brkga/campanhas/}. As tabelas transcrevem a análise revisada
-já existente; não resultam de novas execuções ou de mistura com o piloto inicial.
 
 \section{Ameaças à validade}
 
-As quatro instâncias originais UFES participaram das seleções de
-\texttt{r03\_c374} e \texttt{r01\_elite004}. As seis reservadas têm aprovação
-do autor por hash. ALG\_20252 integrou o treino em outra campanha de sintonia
-e seleção do ALNS, o que impede tratá-la como teste historicamente independente.
-A declaração histórica de ausência de influência abrange
-as verificações nela listadas, sem resolver a exposição dos lotes ALNS
-posteriores nas duas máquinas. Essa auditoria continua pendente; os lotes
-temporais são descritivos, sem declarar independência histórica do teste.
-Sementes adicionais medem robustez condicionada à inicial: construção 42 na
-seleção histórica de 740 iterações e as grades escolhidas no estudo de 100
-sementes nas quatro iniciais temporais. Isso não amplia a diversidade de
-instituições ou semestres, nem mede variabilidade entre iniciais.
+A sintonia ALNS incluiu ALG\_20252, hoje no teste, e excluiu VIX\_20251,
+hoje no treino. A sintonia BRKGA seguiu a partição corrente. A exposição
+prévia de ALG\_20252 limita a interpretação de sua FO como medida de
+generalização. A auditoria de exposição dos demais lotes permanece pendente.
+Variar a semente de busca do ALNS mantém a inicial da instância fixa. As
+estatísticas medem a dispersão sob essa escolha da grade inicial.
 
 Também há um limite para interpretar a factibilidade de uma grade do
 ponto de vista dos estudantes. Na UFES, o avaliador impede sobreposições
@@ -615,9 +404,7 @@ instância.
 Os tempos de máquinas diferentes, as execuções com e sem perfilamento e os
 resultados de orçamento incompleto são apresentados separadamente.
 O piloto ITC de 84 avaliações e 28 execuções de validação não constitui
-avaliação competitiva final. Na UFES, a coleta ALNS aqui descrita usa dez sementes.
-As coletas BRKGA usam duas sementes com duas chaves e cinco com uma chave.
-Os orçamentos de execução e os esforços de sintonia diferem entre as coletas.
-Os percentuais em relação ao Manual não removem essas diferenças. A conclusão
-comparativa exige uma matriz completa e protocolo comum; a conclusão causal
-sobre adaptação exige a ablação, ambas ainda pendentes.
+avaliação competitiva final. Na UFES, as diferenças de máquina, número de
+sementes e orçamento de sintonia limitam a comparação entre ALNS e BRKGA.
+O desempenho relativo requer uma avaliação com esses fatores controlados.
+Isolar o efeito da seleção reativa exige ainda a ablação.

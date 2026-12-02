@@ -12,11 +12,12 @@ corrente, mas participou da sintonia ALNS preservada. Os estudos históricos de 
 e a sintonia de seis horas
 usaram as quatro instâncias de treino originais. Na sequência de cinco dias da VIX,
 o perfil de duas chaves concluiu 48 execuções de calibração no treino ampliado.
-A primeira rodada de sintonia de duas chaves foi interrompida. A nova campanha usa uma
-chave compartilhada por aula e as seis instâncias de treino da UFES. Na VIX, calibra a
-população nessa representação e prepara referências compatíveis das aulas fixas.
-O perfil prevê 180 s por avaliação, duas rodadas independentes de até 900 avaliações
-e seleção das elites e referência com cinco sementes novas por instância.
+A primeira rodada de sintonia de duas chaves foi interrompida. A última sintonia na VIX
+usou uma chave por aula nas seis instâncias de treino e 600 s por avaliação. As duas
+rodadas e a seleção produziram `r02_elite002`, avaliada depois em cinco sementes por
+instância a 180 s. O [protocolo experimental](EXPERIMENTOS.md#sintonia-do-brkga-de-uma-chave-na-vix)
+identifica os registros das duas etapas. O perfil alternativo de 180 s para sintonia
+prevê duas rodadas de até 900 avaliações e seleção com cinco sementes novas por instância.
 [Comandos para sincronizar e iniciar na VIX](EXECUCAO_WINDOWS.md#nova-sintonia-brkga-com-uma-chave-na-vix).
 
 | Método | Problemas | Seleção | Configuração |

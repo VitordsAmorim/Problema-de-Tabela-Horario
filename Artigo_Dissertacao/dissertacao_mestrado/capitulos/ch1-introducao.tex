@@ -37,7 +37,7 @@ instâncias? Terceiro, que grades factíveis os métodos produzem para Alegre
 e Vitória sob as regras da UFES, e quanto o ALNS melhora suas iniciais?
 Em Vitória, a grade institucional reconstruída oferece ainda uma referência
 prática. A avaliação final dos dois métodos no ITC, a comparação sob orçamento
-comum na UFES e a ablação da seleção reativa permanecem em aberto.
+comum na mesma máquina na UFES e a ablação da seleção reativa permanecem em aberto.
 
 \section{Método de desenvolvimento e avaliação}
 A implementação utiliza Python e separa leitura e validação, expansão de aulas,
@@ -49,15 +49,13 @@ sementes da busca não altera a inicial dentro de uma comparação pareada.
 
 A confiabilidade é examinada por testes pequenos de restrições, rejeição de
 movimentos, conservação dos índices, preservação da incumbente e igualdade
-entre avaliação incremental e completa. A amostra histórica usa quatro
-instâncias reais e a Toy como controle funcional. O treino corrente abrange
-os semestres 2023/2, 2024/1 e 2025/1 de Alegre e Vitória. As instâncias
-dos dois campi de 2025/2, 2026/1 e 2026/2 compõem o conjunto reservado
-aprovado por hash. ALG\_20252 participou de uma
-sintonia e seleção anterior do ALNS. A auditoria sobre a influência de outros
-lotes ALNS permanece pendente. O capítulo experimental distingue os controles por iterações da
-sintonia temporal e das coletas preliminares já realizadas, sem reinterpretar
-os resultados históricos como avaliações do protocolo corrente ampliado.
+entre avaliação incremental e completa. A Toy serve de controle funcional.
+O treino corrente abrange os semestres 2023/2, 2024/1 e 2025/1 de Alegre e
+Vitória. Os semestres 2025/2, 2026/1 e 2026/2 dos dois campi compõem o
+conjunto reservado aprovado por hash. A sintonia temporal do ALNS incluiu
+Alegre 2025/2 e excluiu Vitória 2025/1. A do BRKGA de uma chave usou o
+treino corrente. O capítulo experimental identifica essa exposição e avalia
+as configurações selecionadas em todas as doze instâncias.
 
 \section{Organização}
 O Capítulo~\ref{sec-literatura} apresenta os conceitos que fundamentam o método.

@@ -14,59 +14,30 @@ Toy e de quatro instâncias de Vitória e encerrou essas buscas por tempo.
 Esses valores permitem medir a distância ao ótimo de grades
 que atendam às mesmas fixações e sejam avaliadas com os mesmos dados e pesos.
 
-A seleção histórica UFES a 740 iterações utilizou quatro instâncias de treino. O protocolo
-corrente inclui também ALG\_20251 e VIX\_20251, ambas com factibilidade comprovada,
-totalizando seis instâncias de treino e seis reservadas. As três rodadas registradas
-totalizam 29.984 avaliações, sem avisos de orçamento. Isso não constitui
-avaliação final nem demonstra generalização ou vantagem da seleção reativa.
+Com a configuração \texttt{r02\_elite004}, selecionada na sintonia temporal
+de cinco dias, o ALNS produziu grades factíveis nas 240 execuções de 180~s
+na Brisingr. A redução média por instância em relação à FO da grade
+construtiva variou de 11,96\% a 92,47\%. A melhor FO ficou a menos de 5\%
+do ótimo em dez das doze instâncias e igualou o ótimo de 115 em ALG\_20241.
+Nos seis semestres de Vitória, as melhores grades também superaram a
+referência Manual reconstruída sob o modelo institucional.
 
-A reavaliação balanceada de 16 configurações, quatro instâncias e 15 sementes
-selecionou \texttt{r03\_c374}, com posto médio 7,35. A escolha é a média entre
-instâncias das médias de postos entre sementes, e não uma média bruta de FO.
-O perfil ITC disponível provém de piloto exploratório e foi escolhido por
-média de razões pareadas elite/base, com alcance distinto. Essa distinção
-evita atribuir a resultados de seleção a força de uma avaliação independente.
+O BRKGA com uma chave por aula foi sintonizado com 600~s por execução e
+avaliado com 180~s na VIXNBK235659. A configuração \texttt{r02\_elite002}
+produziu 55 grades factíveis em 60 execuções e também melhorou a FO da
+grade Manual nos seis semestres em que essa referência estava disponível.
+Em ALG\_20262, as cinco tentativas terminaram sem solução factível no
+prazo. O ALNS produziu vinte grades factíveis nesse caso a partir da
+inicial construtiva, cujo custo foi contabilizado no orçamento.
 
-A sintonia temporal ALNS já realizada utilizou 353 avaliações de racing e
-72 reavaliações das cinco elites e da referência nas quatro instâncias originais.
-Selecionou \texttt{r01\_elite004}, com temperaturas absolutas e horizonte
-térmico de 4943 iterações. Sua aplicação descritiva na Brisingr produziu 100
-execuções factíveis, dez por instância, com 180 segundos totais. As melhores
-FOs foram menores que as das iniciais e, nas seis VIX, que as da referência
-Manual reconstruída sob o mesmo modelo. Esse resultado sustenta a capacidade
-de melhorar as grades no recorte estudado, sem demonstrar ótimo ou independência
-histórica do conjunto reservado. A FO constante em VIX\_20232 e a dispersão
-reduzida em parte do lote descrevem estabilidade condicionada às iniciais;
-não comprovam saturação da busca.
+As seis instâncias reservadas têm aprovação por hash. ALG\_20252 participou
+da sintonia e da seleção ALNS. O alcance das conclusões sobre generalização
+depende de auditar a exposição das demais instâncias. Comparar diretamente
+os métodos exige coletá-los na mesma máquina, com amostras e orçamentos
+comparáveis. O efeito da seleção reativa exige uma ablação com todos os
+demais fatores controlados.
 
-A coleta do BRKGA com dois genes por aula usa \texttt{cfg3} e brkgaAPI. A primeira
-elite do racing de 72 avaliações foi aplicada em coletas com duas sementes
-por instância: 180 s nas quatro originais e 40 s nas outras seis. Os insucessos
-em ALG\_20262 permanecem registrados. Com uma chave por aula e a configuração
-\texttt{r02\_elite002}, o BRKGA encontrou grades factíveis em 55 de 60 execuções
-a 180~s nas doze instâncias. As cinco execuções sem grade factível também
-ocorreram em ALG\_20262. O tempo, o número de sementes e o esforço
-de sintonia distintos impedem concluir superioridade entre os métodos a partir
-dessas tabelas. O estudo separado de representação, com 120 pares completos
-e 244 registros preservados, favoreceu duas chaves na FO a 120 s sob os mesmos
-parâmetros, com reduções médias entre 4,46\% e 16,87\%. Não se detectou diferença
-de vazão, sem demonstrar equivalência. Essa evidência é restrita ao treino e
-ao regime estudado; os planos congelados conservam sua representação declarada.
-
-No estudo histórico dos construtivos, a FO gulosa obteve o menor posto médio
-nas quatro instâncias e venceu 385 dos 400 blocos de instância e semente.
-Produziu 386 grades factíveis em 400 tentativas, ante 400 do MRV--LCV.
-O critério de melhor FO factível e menor semente no empate fixou as quatro
-iniciais; a influência dessa escolha no resultado posterior do ALNS exige
-comparar a busca a partir de iniciais dos diferentes métodos.
-
-As seis instâncias reservadas têm aprovação por hash. A auditoria de exposição
-dos lotes posteriores à declaração histórica permanece pendente. As seleções
-preservadas, históricas e temporais, não se estendem automaticamente ao treino
-ampliado de seis instâncias. A comparação final exige completar uma matriz
-com configurações congeladas, regra de seleção declarada, sementes inéditas,
-mesmo orçamento total e mesma máquina. A contribuição da seleção reativa
-exige uma ablação que preserve os demais fatores. No ITC, o diagnóstico
+No ITC, o diagnóstico
 exploratório do ALNS atingiu o ótimo publicado em \texttt{comp11} e ficou
 acima dele em \texttt{comp01}. Para os dois métodos, permanece aberta a
 avaliação final frente às referências publicadas, com orçamento declarado

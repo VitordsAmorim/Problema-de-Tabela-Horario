@@ -1,0 +1,39 @@
+% Fonte: Artigo_SBPO2026_LaTeX/tabelas/ufes_r02_20_sementes_180s.json (revisão b2154a5).
+% Referência institucional: outputs/ufes/referencia_ufes/resultados/valores_manual.tex.
+\begin{table}[htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption{ALNS com a configuração \texttt{r02\_elite004} na Brisingr. As 20 sementes de
+cada instância produziram grades factíveis dentro do orçamento de 180~s por execução.
+As estatísticas usam a melhor FO factível de cada execução.}
+\label{tab:ufes-r02-20}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+Partição & Instância & Manual & FO inicial & Melhor & Média & Pior & DP & Desvio (\%) \\
+\midrule
+Treino & ALG\_20232\textsuperscript{\ensuremath{\dagger}} & ND & 1505 & 1310 & 1325,00 & 1350 & 10,39 & --- \\
+       & ALG\_20241\textsuperscript{\ensuremath{\dagger}} & ND & 195 & 115 & 124,25 & 130 & 5,45 & --- \\
+       & ALG\_20251\textsuperscript{\ensuremath{\dagger}} & ND & 925 & 735 & 756,00 & 770 & 11,77 & --- \\
+       & VIX\_20232\textsuperscript{\ensuremath{\dagger}} & \ManualFO{VIX_20232} & 355 & 135 & 135,00 & 135 & 0,00 & $-88{,}46$ \\
+       & VIX\_20241\textsuperscript{\ensuremath{\dagger}} & \ManualFO{VIX_20241} & 155 & 30 & 33,75 & 35 & 2,22 & $-96{,}83$ \\
+       & VIX\_20251 & \ManualFO{VIX_20251} & 660 & 525 & 529,00 & 530 & 2,05 & $-66{,}35$ \\
+\midrule
+Teste  & ALG\_20252\textsuperscript{\ensuremath{\dagger}} & ND & 1835 & 1530 & 1551,25 & 1640 & 22,93 & --- \\
+       & ALG\_20261 & ND & 2085 & 745 & 931,25 & 1860 & 400,13 & --- \\
+       & ALG\_20262 & ND & 20615 & 1535 & 1551,50 & 1570 & 10,53 & --- \\
+       & VIX\_20252 & \ManualFO{VIX_20252} & 615 & 435 & 439,75 & 440 & 1,12 & $-67{,}17$ \\
+       & VIX\_20261 & \ManualFO{VIX_20261} & 665 & 325 & 328,00 & 330 & 2,51 & $-74{,}90$ \\
+       & VIX\_20262 & \ManualFO{VIX_20262} & 620 & 435 & 447,75 & 540 & 22,03 & $-72{,}03$ \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+\textsuperscript{\ensuremath{\dagger}}~Instâncias usadas na sintonia e na seleção
+desta configuração. As linhas seguem a partição atual. ALG\_20252 participou da
+sintonia e hoje integra o teste. VIX\_20251 integra o treino atual e ficou fora daquela sintonia.
+A FO inicial é o valor da grade gerada pelo construtivo antes do ALNS. As 20 sementes
+de cada instância partiram dessa mesma grade. DP é o desvio-padrão amostral.
+O desvio em relação ao Manual é $100(f_{best}-f_M)/f_M$. Um valor negativo indica
+melhora. ND indica ausência de grade Manual.
+\end{minipage}
+\end{table}

@@ -53,12 +53,9 @@ consome aleatoriedade. A implementação está em
 A seleção da construção prioriza factibilidade, faltantes e FO. Somente uma
 inicial completa e validada pode alimentar o ALNS. Ela é salva com semente,
 pesos, assinatura do modelo e hash da instância. Carregá-la não executa uma
-nova construção. A seleção histórica a 740 iterações usa semente construtiva 42.
-Para a sintonia temporal preservada nas quatro instâncias originais, o estudo
-de 100 sementes fixa a menor FO factível de \texttt{fo\_gulosa\_cpp} por
-instância, com menor semente no empate;
-a comparação que fundamenta essa escolha, suas limitações e as quatro
-sementes e FOs constam na Seção~\ref{sec:iniciais-cem-sementes}.
+nova construção. Na coleta UFES, as grades provêm da construção por FO
+gulosa em 100 sementes ou da escolha entre os construtivos do portfólio
+com semente 42, conforme a instância (Seção~\ref{sec:iniciais-cem-sementes}).
 
 No ITC, o construtivo próprio considera a folga de períodos disponíveis em
 relação às aulas pendentes, conflitos e custo de inserção na FO oficial.
@@ -130,7 +127,7 @@ Se $\Delta=10$ e $T=20$, a probabilidade é aproximadamente 0,6065;
 com $T=2$, cai para 0,0067. A redução da temperatura torna a busca menos
 tolerante a pioras da mesma magnitude.
 
-No protocolo histórico e no perfil ITC aqui descrito,
+No perfil ITC aqui descrito,
 $T_0=X\max(F(s_0),10^{-9})/\ln 2$.
 Assim, uma piora de $XF(s_0)$ tem probabilidade inicial de aceitação 0,5,
 quando $F(s_0)>0$. Para horizonte $I$ e razão $\rho_T\in(0,1)$,
@@ -143,7 +140,7 @@ $T_0$ e $T_{\min}$, e deriva-se $\beta=(T_{\min}/T_0)^{1/H}$.
 O horizonte $H$ vem do piloto na máquina de execução; após alcançá-lo,
 a temperatura fica no piso enquanto houver orçamento de tempo.
 Não há escolha de modo térmico nem razão relativa adicional no espaço
-de onze parâmetros. Essa mudança não reinterpreta trajetórias históricas.
+de onze parâmetros. O custo publicado é o da melhor grade factível no prazo.
 
 \subsection{Adaptação das probabilidades dos operadores}
 \label{sec:reativa}
@@ -189,8 +186,9 @@ configuração final do irace.
 
 O destrutivo e o reparo recebem a mesma pontuação da candidata. Portanto,
 suas probabilidades não isolam a contribuição causal de cada operador.
-Na configuração UFES selecionada, $B=85$: em 740 iterações, a última atualização
-usa o segmento 596--680 e as 60 observações restantes ficam pendentes.
+A configuração UFES selecionada atualiza a distribuição ao completar
+cada segmento de 93 iterações. Se o tempo se esgota no meio de um segmento,
+a busca entrega a incumbente factível existente naquele instante.
 
 \section{ALNS para a UFES}
 \label{sec:alns-ufes}
@@ -366,7 +364,7 @@ nem se pressupõe a mesma sequência de sorteios ou trajetória para igual semen
 \subsection{Do dado de entrada ao cromossomo}
 O leitor produz os objetos do problema e a lista estável de $N$ aulas.
 Ele não converte capacidades ou horários em números do cromossomo.
-No ITC e no protocolo UFES preservado de duas chaves, o motor gera um vetor
+No ITC, o motor gera um vetor
 de $2N$ valores uniformes em $[0,1)$:
 \begin{equation}
 \label{eq:cromossomo}
@@ -377,11 +375,9 @@ A posição de cada gene está vinculada à mesma aula durante toda a busca.
 A primeira metade influencia a ordem de atendimento; a segunda seleciona
 uma opção em uma lista restrita de candidatos (RCL). Um gene não é diretamente
 um dia, uma sala ou um professor.
-No padrão operacional UFES de uma chave, o vetor tem $N$ valores: usa-se a
-mesma chave para os dois papéis, isto é, $q_i=o_i$. Os planos já congelados
-conservam sua representação, incluindo os dois genes dos lotes temporais aqui
-apresentados. A Seção~\ref{sec:ablacao-chaves} descreve a comparação das
-representações no treino e distingue evidência experimental de escolha operacional.
+No BRKGA UFES avaliado, o vetor tem $N$ valores. A mesma chave desempenha
+os dois papéis, isto é, $q_i=o_i$. A Figura~\ref{fig:genes} ilustra a
+diferença entre os dois esquemas de codificação.
 
 \begin{figure}[htbp]
 \centering
@@ -496,9 +492,8 @@ O motor usa essa avaliação para ordenar a população e preservar a melhor fac
 
 \subsection{Custo da decodificação}
 \label{sec:custo-decod-ufes}
-% PROVISÓRIO (11/11/2026): perfil diagnóstico na máquina virtual Linux do
-% computador de desenvolvimento (brisingr), revisão e120d25. Substituir pela
-% medição na VIXNBK235659, no ambiente das campanhas, e incluir VIX_20241.
+
+
 Cada decodificação tem três etapas de custo distinto. A refiltragem atualiza,
 após cada inserção, os candidatos de todas as aulas pendentes, conferindo a
 ocupação de recurso, professor, disciplina e currículos no período. A inserção
@@ -511,47 +506,7 @@ refiltragem faz
 \sum_{k=1}^{N}\sum_{i\in P_k}\bigl|D_i^{(k)}\bigr|\;\le\;N^2\bar D
 \end{equation}
 verificações de ocupação por decodificação, onde $\bar D$ é o número médio de
-triplas do domínio estático. A Tabela~\ref{tab:perfil-decod-ufes} mede as três
-etapas em três das quatro instâncias de treino, com VIX\_20232 na versão em que
-o LabGrad2 tinha 20 lugares. Mudanças posteriores no cadastro de salas alteram
-os domínios; os valores desse perfil não são estendidos às entradas atuais.
-
-\begin{table}[htbp]
-\centering\small
-\caption{Perfil diagnóstico do decodificador BRKGA UFES, com $L=3$.}
-\label{tab:perfil-decod-ufes}
-\begin{tabular}{lrrrrrr}
-\hline
-Instância & $N$ & $\bar D$ & Tempo (s) & Refiltragem & Inserção & Verificação (ms) \\
-\hline
-VIX\_20232 & 65 & 53,3 & 0,194 & 82\% & 15\% & 0,6 \\
-ALG\_20241 & 79 & 38,4 & 0,202 & 81\% & 15\% & 0,7 \\
-ALG\_20232 & 94 & 37,6 & 0,347 & 76\% & 20\% & 1,3 \\
-\hline
-\end{tabular}
-\fonte{Medição própria na revisão \texttt{e120d25}, com a referência de fixações
-de semente 42. Tempo: média de cinco cromossomos uniformes (semente 1), sem
-instrumentação. Frações: \textit{cProfile} de uma decodificação. Máquina
-virtual Linux do computador de desenvolvimento, Python 3.11.9.}
-\end{table}
-
-A refiltragem consumiu de 76\% a 82\% do tempo, e a inserção, de 15\% a 20\%.
-Em VIX\_20232, foram cerca de 145 mil verificações de ocupação por
-decodificação. A verificação completa custou de 0,6 a 1,3~ms, menos de 1\% da
-decodificação; mantê-la em todas as avaliações não altera o orçamento de forma
-relevante. Os tempos absolutos dependem da máquina e não se comparam aos das
-campanhas; as proporções caracterizam esse perfil diagnóstico do decodificador.
-
-O número de genes não altera as regras de factibilidade e de avaliação de
-cada candidata. As chaves são lidas para desempatar a ordem de atendimento
-e para escolher a posição na RCL. O contraste entre as $2N=130$ chaves de
-VIX\_20232 e as cerca de 145 mil verificações da
-Equação~\eqref{eq:custo-refiltragem} sugere baixo custo direto do segundo
-bloco nesse perfil, sem medir isoladamente esse custo nem garantir igualdade de
-vazão: a ordem escolhida também pode alterar o trabalho da decodificação.
-No estudo pareado da Seção~\ref{sec:ablacao-chaves}, não se detectou diferença
-estatística de avaliações por segundo entre as representações; esse resultado
-é condicionado ao regime medido e não demonstra equivalência de velocidade.
+triplas do domínio estático.
 
 Como a ocupação da grade só cresce durante a decodificação, uma filtragem
 incremental, que revisasse apenas as triplas que usam as chaves de ocupação da

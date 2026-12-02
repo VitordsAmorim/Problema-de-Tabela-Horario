@@ -276,23 +276,22 @@ faltantes e redução progressiva da meta de destruição estão desligados nos 
 | Controle | CLI UFES sem sobrescrita | Coleta temporal do artigo |
 |---|---|---|
 | Orçamento | 180 s de busca | 180 s totais, incluindo preparação e construção creditada |
-| Fração de destruição e amostra de pior custo | 0,18 e 12 | 0,201338 e 13 |
-| Viés κ na lista ordenada | 5 | 8,781055 |
+| Fração de destruição e amostra de pior custo | 0,18 e 12 | 0,163563 e 37 |
+| Viés κ na lista ordenada | 5 | 4,081251 |
 | Ordem do arrependimento | 5 | 3 |
-| Ruído de custo e ruído inteiro de prioridade | 0,04 e 6 | 0,039306 e 5 |
-| Janela B e expoente δ | 100 e 2 | 128 e 2,194334 |
-| Temperatura inicial e mínima | 50 e 0,05 | 143,991013 e 0,479538 |
-| Horizonte térmico H | 740 | 4.943 |
-| Penalidade π por aula ausente | 1.000 | 5.782,647534 |
+| Ruído de custo e ruído inteiro de prioridade | 0,04 e 6 | 0,004885 e 8 |
+| Janela B e expoente δ | 100 e 2 | 93 e 11,282131 |
+| Temperatura inicial e mínima | 50 e 0,05 | 30,362505 e 1,895995 |
+| Horizonte térmico H | 740 | 4.757 |
+| Penalidade π por aula ausente | 1.000 | 1.584,037399 |
 
-No artigo, a tabela dos onze parâmetros identifica **r01_elite004**, selecionada na sintonia
-de 24 h. Nessa execução, as candidatas 1 a 128 alimentam a primeira atualização, se a busca
-chegar a ela. A 129ª é a primeira escolha que usa essas novas probabilidades. O resfriamento
-tem γ ≈ 0,99884657. A CLI combina os valores-base com o perfil do experimento.
-[CLI](../timetable/cli.py) · [Perfil da CLI](../config/ufes/experimento.toml) · [Valores-base](../timetable/solver/alns/ufes/config.py) · [Configuração do artigo](../config/ufes/alns_pos_irace.json)
+O artigo e a dissertação usam **r02_elite004**, selecionada na sequência de cinco dias
+na VIX. As candidatas 1 a 93 alimentam a primeira atualização se a execução atingir
+essa iteração. A 94ª escolha usa as probabilidades atualizadas. O resfriamento tem
+γ ≈ 0,99941714. A CLI combina os valores-base com o perfil do experimento.
+[CLI](../timetable/cli.py) · [Perfil da CLI](../config/ufes/experimento.toml) · [Valores-base](../timetable/solver/alns/ufes/config.py) · [Configuração da coleta de 20 sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_r02_20_sementes_180s.json)
 
-A sequência de cinco dias na VIX selecionou **r02_elite004** em outro treino, a 180 s
-totais, com B = 93, δ = 11,282131 e H = 4.757. A referência **r03_c374** foi selecionada
+A referência **r03_c374** foi selecionada
 a 740 iterações, com parametrização térmica relativa. A consulta visual em Excel reutiliza
 essa configuração com orçamento de 180 s de busca. O identificador e o orçamento do registro
 indicam qual perfil reproduzir. Os parâmetros térmicos legados, como `razao_declinio` e
@@ -355,13 +354,13 @@ prazo e a contagem das execuções atuais, ver [Registro e interrupção](#regis
 | Prazo antes do crédito | No pseudocódigo, a avaliação, F e a chave aparecem antes da segunda checagem de tempo. No código, a checagem vem logo após a avaliação integral. Depois vêm F e o crédito, e só então a chave. No limite do prazo, pode mudar se a última tentativa conta no seletor. |
 | Publicação e saída | Ambos exigem copiar a melhoria dentro do prazo interno e reavaliam a grade devolvida. Se a cópia termina tarde, o código preserva a incumbente anterior e sai antes do resfriamento e do registro da iteração. O pseudocódigo ainda mostra o resfriamento após condicionar a publicação. |
 
-**Como interpretar as 100 observações do artigo.** A tabela temporal usa a coleta da
-revisão `43ce866a075d`. O artigo relata coincidência entre a FO de encerramento e a FO
-disponível no prazo registrado nas 100 execuções. A auditoria da revisão `b045f9a28645`
+**Como interpretar o registro de prazo.** No lote histórico de 100 execuções da revisão
+`43ce866a075d`, a FO de encerramento coincidiu com a FO disponível no prazo registrado.
+A auditoria da revisão `b045f9a28645`
 identificou um intervalo entre a medição da preparação e o início do relógio interno da
 busca. Os dados publicados permitem citar as FOs e os tempos registrados à época. Para
 medir o efeito de um prazo compartilhado, seria necessária uma execução que o utilizasse.
-[Recorte temporal do artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_10_sementes_180s.json)
+[Recorte histórico de dez sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_10_sementes_180s.json)
 
 **Onde conferir no código.** Para entrada e fixações, ver `preparar_busca` e
 `vincular_professores_fixos`. Para o crédito, a checagem de prazo e a publicação, seguir

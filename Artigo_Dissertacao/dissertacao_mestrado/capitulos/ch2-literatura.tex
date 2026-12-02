@@ -292,15 +292,10 @@ a ordem relativa desempata qual aula atender. Para a aula escolhida, a
 faixa da chave determina a posição na lista de inserções. Variações que
 preservam todos esses desempates e posições produzem a mesma grade.
 
-O estudo da Seção~\ref{sec:ablacao-chaves} mantém o BRKGA clássico, sem
-busca local. Com uma chave por aula, alterar a posição na lista pode também
-alterar a prioridade da aula. Com duas, a escolha da posição pode variar
-independentemente do desempate. A comparação por sementes examina esse
-efeito da representação sob um motor e um orçamento comuns.
-Comparar o BRKGA ao ALNS requer ainda contabilizar
-as decodificações da população inicial e dos novos indivíduos de cada geração.
-O protocolo ITC utiliza dois genes por aula. Cada lote UFES conserva a
-representação declarada em seu protocolo.
+Na representação adotada para a UFES, uma chave por aula governa tanto o
+desempate na prioridade como a posição na lista de alocações. A alteração
+de uma chave pode afetar as duas decisões. O motor evolutivo é o BRKGA
+clássico, sem busca local.
 
 \section{Modelos exatos e interpretação dos certificados}
 \label{sec:literatura-exatos}
@@ -352,10 +347,9 @@ busca híbrida. As melhores configurações no seu experimento dispensaram
 o \textit{simulated annealing} e parte das vizinhanças do algoritmo de
 partida. Essa escolha ocorre no treino. A seleção reativa UFES, por sua
 vez, redistribui o uso dos operadores disponíveis durante uma execução.
-Mudar o horizonte de busca ou trocar parada por iterações por parada temporal
-pode modificar quais configurações são adequadas. Por isso, a seleção
-histórica UFES de dez parâmetros a 740 iterações e a seleção temporal
-de onze parâmetros têm identidades e alcances distintos.
+O orçamento temporal integra o protocolo de sintonia. Uma configuração
+selecionada sob um limite pode se comportar de maneira diferente sob outro
+limite, pois o número de decisões de busca realizadas também muda.
 
 \citeonline{cawley:10} analisam o sobreajuste ao critério de seleção e o
 viés na avaliação posterior, em aprendizagem de máquina. A aplicação desse

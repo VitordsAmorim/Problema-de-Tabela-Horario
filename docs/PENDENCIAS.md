@@ -159,11 +159,10 @@ protocolo correspondente.
   calculá-lo se houver uma grade institucional completa para o mesmo semestre,
   avaliada com as mesmas entradas e pesos. As testemunhas de factibilidade servem à
   conferência dos dados de Alegre.
-- [ ] Identificar o lote de 20 execuções a apresentar, exportar a melhor grade de cada
-  instância em Excel e conferir ao menos uma de Vitória e uma de Alegre. O lote
-  histórico `ufes_20_sementes_180s_20261109` tem 20 execuções factíveis por instância
-  e os mínimos em `resumo.csv` para dez entradas daquela revisão. Falta evidência dos
-  Excel correspondentes e de sua inspeção nos dois campi. Para a análise experimental,
+- [ ] Exportar a melhor grade de cada instância do lote de 20 sementes do ALNS
+  `alns_r02_elite004_brisingr_20sementes` em Excel e conferir ao menos uma de Vitória
+  e uma de Alegre. O artigo e a dissertação apresentam os resultados desse lote.
+  Falta evidência da inspeção dos Excel nos dois campi. Para a análise experimental,
   preservar a melhor factível de **cada execução**, com a respectiva semente.
 - [x] ~~Explicar os genes e a decodificação do BRKGA.~~ O [guia dos métodos](BRKGA_E_CPLEX.md)
   descreve as representações. O [notebook da Toy](../notebooks/brkga_toy/brkga_toy_passo_a_passo.ipynb)
@@ -211,10 +210,9 @@ resultados ainda sem evidência permanecem pendentes no texto.
   sobre correção no ITC, qualidade no ITC e validade na UFES está no
   [capítulo de avaliação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch4-avaliacao.tex)
   desde a revisão `0875b67`.
-- [ ] Atualizar na dissertação o relato da sintonia temporal ALNS com a seleção VIX
-  no conjunto de origem de seis instâncias, incluindo ALG_20252. Identificar a origem
-  dos dados e distinguir esse conjunto da divisão corrente de três por campus;
-  preservar o alcance das tabelas anteriores e seus orçamentos.
+- [x] ~~Atualizar na dissertação o relato da seleção temporal ALNS na VIX.~~
+  Os dois textos identificam as seis instâncias de origem da configuração
+  `r02_elite004`, incluindo ALG_20252, e a divisão corrente de três por campus.
 - [ ] Na próxima edição dos PDFs de consulta, corrigir a página 1 do guia 01 (uma
   chave por aula é o padrão UFES; duas foram usadas no estudo histórico) e a página 2
   do guia 03 (treino e teste têm três instâncias de cada campus). O gerador dos volumes depende do
@@ -346,7 +344,7 @@ registra 55 de 60 execuções factíveis em 180 s. Em ALG_20262, as cinco buscas
 esgotaram o prazo sem incumbente. As células de FO, DP e desvio percentual ficam em
 branco. A dissertação também apresenta essa tabela com o desvio assinado contra o Manual.
 
-A tabela histórica do BRKGA de duas chaves na dissertação usa duas sementes por instância.
+A coleta histórica do BRKGA de duas chaves usa duas sementes por instância.
 Nas quatro de treino da época, o orçamento foi de 180 s. Nas seis restantes, o
 [recorte de 40 s](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
 registra dez execuções factíveis em 12. As duas tentativas sem incumbente foram em ALG_20262.
