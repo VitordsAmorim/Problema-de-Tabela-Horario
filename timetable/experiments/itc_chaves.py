@@ -175,8 +175,9 @@ def executar(raiz: Path, instancia: str, *, semente: int = 7, tempo_s: float = 1
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
+    n_sementes = len(itc_lote.SEMENTES_CHAVES)
     ap.add_argument("instancia", choices=(*INSTANCIAS, "todas"),
-                    help="Use 'todas' para as 21 instâncias com 20 sementes pareadas")
+                    help=f"Use 'todas' para as 21 instâncias com {n_sementes} sementes pareadas")
     ap.add_argument("--semente", type=int, help="Semente do par em instância única (padrão: 7)")
     ap.add_argument("--tempo-s", type=float, default=180, help="Segundos totais por versão")
     ap.add_argument("--teste", action="store_true", help="Usar o slot de teste substituível")
@@ -185,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
     lote = args.instancia == "todas"
     if lote and (args.teste or args.semente is not None or args.tempo_s != 180):
-        ap.error("'todas' usa 20 sementes pareadas e 180 s por versão em campanha preservada")
+        ap.error(f"'todas' usa {n_sementes} sementes pareadas e 180 s por versão")
     if args.conferir and not lote:
         ap.error("--conferir requer 'todas'")
     raiz = raiz_dados()
@@ -193,12 +194,13 @@ def main(argv: list[str] | None = None) -> int:
         if args.conferir:
             plano = itc_lote.conferir_chaves(raiz)
             total = plano["total_tarefas"]
+            horas, minutos = divmod(int(total * plano["tempo_s"] / 60), 60)
             print(f"{total} execuções de {plano['tempo_s']:g} s "
-                  f"({total * plano['tempo_s'] / 3600:g} h de busca sequencial).")
+                  f"({horas} h {minutos} min de orçamento sequencial).")
             return 0
         if lote:
             pasta = itc_lote.executar_chaves(raiz)
-            previstas = len(INSTANCIAS_OFICIAIS) * len(itc_lote.SEMENTES_CHAVES) * len(BRACOS)
+            previstas = len(INSTANCIAS_OFICIAIS) * n_sementes * len(BRACOS)
         else:
             seed = 7 if args.semente is None else args.semente
             pasta = executar(raiz, args.instancia, semente=seed, tempo_s=args.tempo_s,

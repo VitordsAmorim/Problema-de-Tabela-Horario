@@ -19,9 +19,10 @@ Para medir o efeito de usar chaves independentes no desempate das aulas e na esc
 da inserção, o BRKGA ITC admite duas chaves por opção explícita. Uma chave por aula
 continua sendo o padrão. O comparador usa o mesmo motor C++, o mesmo decodificador
 de prioridades e custos em Python, a mesma semente e o mesmo orçamento por versão.
-Para observar a variação entre sementes nas 21 instâncias, o lote pareia as 20 sementes
-de 1001 a 1020 nas duas representações e alterna a ordem das buscas. São 840 execuções
-previstas de 180 s, com consolidação parcial e retomada pelo comando `todas`.
+Para observar a variação entre sementes nas 21 instâncias, o lote pareia as seis sementes
+de 1001 a 1006 nas duas representações e alterna a ordem das buscas. Os 126 pares
+correspondem a 252 execuções de 180 s, com orçamento total de 12 h 36 min. O comando
+`todas` inicia ou retoma a campanha `chaves_21_6sementes_180s` com consolidação parcial.
 No diagnóstico de 42 execuções apresentado no artigo e na dissertação, as 21 execuções
 do BRKGA usaram uma chave. [Comando e resultados do comparador](docs/ITC2007.md#comparação-de-uma-e-duas-chaves-no-brkga-itc).
 

@@ -121,7 +121,7 @@ def test_conferir_planeja_as_21_instancias_sem_busca(raiz_diagnostico: Path) -> 
         itc_lote.conferir(raiz_diagnostico)
 
 
-def test_lote_chaves_planeja_840_buscas_pareadas_e_alterna_a_ordem(
+def test_lote_chaves_planeja_252_buscas_pareadas_e_alterna_a_ordem(
     raiz_diagnostico: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def sem_busca(*args, **kwargs):
@@ -129,9 +129,10 @@ def test_lote_chaves_planeja_840_buscas_pareadas_e_alterna_a_ordem(
 
     monkeypatch.setattr(hibrido, "buscar", sem_busca)
     plano = itc_lote.conferir_chaves(raiz_diagnostico)
-    sementes = tuple(range(1001, 1021))
+    sementes = tuple(range(1001, 1007))
+    assert itc_lote.NOME_CHAVES == "chaves_21_6sementes_180s"
     assert tuple(plano["sementes"]) == sementes and plano["tempo_s"] == 180
-    assert plano["tarefas_por_semente"] == 42 and plano["total_tarefas"] == 840
+    assert plano["tarefas_por_semente"] == 42 and plano["total_tarefas"] == 252
     assert tuple(plano["genes_por_aula"]) == (1, 2)
     assert plano["motor_brkga"] == "api_cpp" and plano["rcl_tamanho"] == 3
     assert plano["parametros_brkga"]["populacao"] == 30
@@ -140,7 +141,7 @@ def test_lote_chaves_planeja_840_buscas_pareadas_e_alterna_a_ordem(
     assert [particoes[n] for n in nomes] == (
         ["treino"] * 7 + ["validacao"] * 7 + ["avaliacao_final"] * 7)
     tarefas = itc_lote._tarefas(particoes, sementes, 180, chaves=True)
-    assert len(tarefas) == 840
+    assert len(tarefas) == plano["total_tarefas"]
     ordens = {}
     for i in range(0, len(tarefas), 2):
         a, b = tarefas[i:i + 2]
@@ -152,6 +153,7 @@ def test_lote_chaves_planeja_840_buscas_pareadas_e_alterna_a_ordem(
         assert (a["ordem_no_par"], b["ordem_no_par"]) == (1, 2)
         assert {a["genes_por_aula"], b["genes_por_aula"]} == {1, 2}
         ordens[chave] = a["genes_por_aula"]
+    assert len(ordens) == 126
     assert set(ordens) == {(n, s) for n in nomes for s in sementes}
     for n in nomes:
         assert all(ordens[n, a] != ordens[n, b] for a, b in pairwise(sementes))

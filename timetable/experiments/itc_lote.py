@@ -36,8 +36,8 @@ CONFIG = Path("config/itc2007/cb_ctt")
 DADOS = Path("data/instances/itc2007/cb_ctt")
 METODOS = ("alns", "brkga")
 NOME_PADRAO = "diagnostico_21_180s"
-SEMENTES_CHAVES = tuple(range(1001, 1021))
-NOME_CHAVES = "chaves_21_20sementes_180s"
+SEMENTES_CHAVES = tuple(range(1001, 1007))
+NOME_CHAVES = "chaves_21_6sementes_180s"
 CONCLUIDAS = {"aprovada", "sem_solucao"}
 COM_RESULTADO = CONCLUIDAS | {"falha_validacao"}
 
