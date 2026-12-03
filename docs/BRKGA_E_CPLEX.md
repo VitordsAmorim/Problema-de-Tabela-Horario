@@ -47,10 +47,14 @@ Motor clássico de uma população, sem busca local ou operadores ALNS.
 Decodificadores determinísticos próprios respeitam os modelos UFES/ITC;
 avaliadores, domínios e persistência são canônicos.
 
-**Cromossomo.** Na UFES, o padrão é $n$ chaves reais em $[0,1)$ para $n$ aulas, em ordem
+**Cromossomo.** Na UFES e no ITC, o padrão é $n$ chaves reais em $[0,1)$ para $n$ aulas, em ordem
 estável por identificador: a mesma chave participa do desempate da prioridade e escolhe
 a posição na lista restrita de candidatos (RCL, tamanho inicial 3). `--genes-por-aula 2`
-seleciona explicitamente $2n$ chaves, com um bloco para cada decisão. No ITC, cada aula usa uma chave compartilhada e o motor padrão é a API C++ com decodificação em Python. A próxima aula é a que tem menos pares período/sala admissíveis. A chave e o identificador resolvem empates. As inserções são ordenadas pelo delta UD2. A UFES prioriza fixas e menor domínio, com RCL pelo avaliador incremental.
+seleciona explicitamente $2n$ chaves, com o primeiro bloco para desempatar a prioridade e
+o segundo para escolher a posição na RCL. No ITC, a próxima aula é a que tem menos pares
+período/sala admissíveis. A chave e o identificador resolvem empates. A variação da FO UD2
+ordena as inserções nas duas representações. Na UFES, o decodificador prioriza fixas e
+menor domínio, com RCL pelo avaliador incremental.
 Não há ejeções, reinícios ou reparos ocultos: aula que não cabe fica faltante.
 
 **Classificação e motor.** Ordem lexicográfica (não factível, outras violações hard,
@@ -80,7 +84,14 @@ Para o exemplo UFES, preparar primeiro a inicial pelo
     --seed-referencia 42 --excel
 ```
 
-A referência é validada e mantida: período e professor das fixas vêm dela, sala explícita é
+Para comparar as representações com a API C++ e o decodificador Python no ITC, use
+`.\scripts\experimentos\comparar_chaves_itc.bat comp01`. O lançador compara uma e duas
+chaves na mesma instância e grava a FO e o tempo até a melhor solução de cada versão.
+O padrão é 180 s por versão, semente 7. Na CLI direta, `--genes-por-aula 2` usa o
+motor híbrido `api_cpp`. O motor de evolução `python` também está disponível para uma chave.
+[Protocolo e saída da comparação ITC](ITC2007.md#comparação-de-uma-e-duas-chaves-no-brkga-itc).
+
+A referência UFES é validada e mantida: período e professor das fixas vêm dela, sala explícita é
 obrigatória, sala não explícita pode mudar no domínio. Ela não vira indivíduo da população.
 `--excel` (UFES e ITC) grava `BRKGA_<instancia>.xlsx` com a melhor factível;
 `--dir-excel PASTA` escolhe outra pasta, sem sobrescrever arquivos existentes.
@@ -102,9 +113,9 @@ comp01/02, sementes 7/11/19), sem equivalência de tempo nem conclusão de super
 
 ### Motor híbrido com brkgaAPI C++
 
-`--motor-brkga api_cpp` seleciona a API de Toso e Resende com o decodificador UFES
-Python, uma chave por aula por padrão, uma população e uma thread. O motor padrão
-da CLI é `python`. `--genes-por-aula 2` habilita a alternativa com a API ou com Python.
+`--motor-brkga api_cpp` seleciona a API de Toso e Resende com decodificação em
+Python, uma população e uma thread. Esse é o motor padrão do ITC. Na UFES,
+o motor padrão da CLI é `python` e `--genes-por-aula 2` funciona com ambos os motores.
 Novos planos temporais UFES declaram `genes_por_aula=1`; planos antigos sem esse campo
 são interpretados como dois genes. Os perfis de irace já congelados mantêm duas chaves.
 O motor híbrido é uma integração experimental; desempenho e sintonia por tempo
@@ -1240,4 +1251,8 @@ A ausência de incumbente factível é registrada separadamente, e não desapare
 
 Planos, orçamento incluindo a população inicial, retomada e comparação seguem
 [Campanhas comparáveis](EXPERIMENTOS.md#campanhas-comparáveis-de-alns-e-brkga).
+No ITC, um plano declara `genes_por_aula`, `motor_brkga` e `decodificador_brkga`.
+O perfil de uma chave usa `itc_chave_compartilhada_mrv_rcl_v2`. Uma comparação
+com duas chaves usa `itc_duas_chaves_mrv_posicoes_rcl_v2` e `api_cpp`. A reprodução
+de planos históricos usa a revisão que implementa a representação declarada.
 Disponibilidade do executor não significa que a sintonia já foi realizada.

@@ -1,7 +1,8 @@
 # Tabela-horário universitária
 
-Artigo SBPO: ALNS com seleção reativa para UFES e ITC-2007 CB-CTT/UD2, com modelos
-independentes, e resultados exploratórios do BRKGA UFES. O projeto da dissertação
+O artigo SBPO apresenta o ALNS reativo e o BRKGA para a UFES e o ITC-2007 CB-CTT/UD2,
+com modelos independentes. O diagnóstico ITC inclui 21 execuções do ALNS e 21 do BRKGA
+de uma chave por aula, com semente 7 e 180 s por execução. O projeto da dissertação
 PPGI/UFES também oferece MILP (CPLEX, HiGHS ou GLPK).
 
 Entrada: `python -m timetable.cli --problema ufes|itc --metodo alns|brkga|milp`.

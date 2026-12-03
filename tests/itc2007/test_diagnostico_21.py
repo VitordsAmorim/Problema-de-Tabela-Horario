@@ -10,7 +10,7 @@ import pytest
 
 from tests.apoio.caminhos import RAIZ
 from tests.apoio.itc import conferir_oficial
-from timetable.experiments import brkga, itc_lote, itc_lote_validacao
+from timetable.experiments import brkga, itc_chaves, itc_lote, itc_lote_validacao
 from timetable.experiments.catalogo import inventario
 from timetable.experiments.itc import solucao_da_grade
 from timetable.experiments.registros import ler_registro, listar_registros
@@ -38,6 +38,62 @@ def linhas_csv(controle: Path) -> dict[tuple[str, int], dict]:
     por_par = {(linha["metodo"], int(linha["semente"])): linha for linha in linhas}
     assert len(por_par) == len(linhas)
     return por_par
+
+
+def test_comparar_chaves_certifica_duas_grades_com_o_mesmo_orcamento(
+    raiz_diagnostico: Path, oficial: Path,
+) -> None:
+    raiz = raiz_diagnostico
+    instancia = raiz / "data/instances/itc2007/cb_ctt/toy.ctt"
+    problema = ler_instancia(instancia)
+    pasta = itc_chaves.executar(raiz, "toy", semente=7, tempo_s=2)
+    with (pasta / "comparacao.csv").open(encoding="utf-8-sig", newline="") as arquivo:
+        linhas = list(csv.DictReader(arquivo, delimiter=";"))
+    assert sorted(int(linha["genes_por_aula"]) for linha in linhas) == [1, 2]
+
+    motores = set()
+    for linha in linhas:
+        genes = int(linha["genes_por_aula"])
+        registro = ler_registro(pasta / linha["registro"], detalhar=True)
+        dec = registro["entrada"]["decodificador"]
+        assert (dec["genes_por_aula"], dec["tamanho_cromossomo"]) == (
+            genes, genes * problema.total_aulas,
+        )
+        assert registro["seed_brkga"] == 7 and registro["contabilidade"]["limite_s"] == 2
+        assert registro["orcamento"]["motivo_parada"] == "tempo"
+        motor = registro["configuracao"]["motor_brkga"]
+        assert motor["nome"] == "api_cpp"
+        motores.add(motor["compilacao"]["sha256"])
+        assert linha["status_validacao"] == "certificada"
+        assert 0 <= float(linha["tempo_primeira_melhor_s"]) <= 2
+        av = avaliar(problema, solucao_da_grade(registro["depois"]["solucao"]))
+        assert av.hard_ok and av.objetivo == int(linha["fo"]) == int(linha["validador_fo"])
+        assert (pasta / linha["log_validador"]).is_file()
+        conferir_oficial(oficial, instancia, pasta / linha["grade"], av)
+    assert len(motores) == 1
+
+
+def test_pareado_retorna_falha_se_uma_grade_for_reprovada(
+    raiz_diagnostico: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    executar_original = itc_chaves.executar_metodo
+
+    def omitir_uma_aula(*args, genes_por_aula: int):
+        registro, grade = executar_original(*args, genes_por_aula=genes_por_aula)
+        if genes_por_aula == 2:
+            assert grade is not None
+            grade.write_bytes(b"".join(grade.read_bytes().splitlines(keepends=True)[1:]))
+        return registro, grade
+
+    monkeypatch.setattr(itc_chaves, "executar_metodo", omitir_uma_aula)
+    assert itc_chaves.main(["toy", "--tempo-s", "2", "--teste"]) == 1
+    csv_falha = raiz_diagnostico / ".tmp/testes/itc/brkga/diagnostico/falha/comparacao.csv"
+    with csv_falha.open(encoding="utf-8-sig", newline="") as arquivo:
+        por_genes = {linha["genes_por_aula"]: linha for linha in csv.DictReader(
+            arquivo, delimiter=";")}
+    assert por_genes["1"]["status_validacao"] == "certificada"
+    assert por_genes["2"]["status_validacao"] == "invalida"
+    assert por_genes["2"]["fo"] == "" and int(por_genes["2"]["validador_violacoes"]) > 0
 
 
 def test_conferir_planeja_as_21_instancias_sem_busca(raiz_diagnostico: Path) -> None:

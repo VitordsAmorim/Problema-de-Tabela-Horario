@@ -167,9 +167,11 @@ comp01 a comp07 treino, comp08 a comp14 validação, comp15 a comp21 avaliação
 correção nas 21 não escolhem parâmetros. O piloto de sintonia não é conclusão competitiva.
 
 **BRKGA** ([guia](docs/BRKGA_E_CPLEX.md#brkga)). Motor clássico sem busca local; decodificadores
-determinísticos, sem sorteio. UFES usa uma chave compartilhada por aula como padrão;
-duas chaves são opção explícita de comparação na UFES. O ITC executa apenas uma chave por aula,
-com API C++ e decodificação em Python. O código ITC de duas chaves fica inativo.
+determinísticos, sem sorteio. UFES e ITC usam uma chave compartilhada por aula por padrão.
+Duas chaves são uma opção explícita de comparação. No ITC, a comparação usa a API C++
+com decodificação e avaliação em Python nas duas versões. Com duas chaves, a primeira
+desempata a prioridade da aula e a segunda escolhe a inserção na lista restrita.
+No diagnóstico preservado de 42 execuções, as 21 do BRKGA usaram uma chave.
 Planos e sintonias já congelados conservam a representação declarada; não reinterpretar
 os registros antigos. Não importar motor nem operadores do ALNS.
 Classificar factibilidade, outras violações, faltantes e FO; publicar só a melhor factível.

@@ -1,4 +1,4 @@
-"""BRKGA UD2: uma chave por aula desempata a prioridade MRV e escolhe na RCL."""
+"""Decodificação BRKGA UD2 por MRV e RCL, com uma ou duas chaves por aula."""
 
 import hashlib
 import heapq
@@ -14,6 +14,7 @@ from .motor import Decodificacao, DecodificacaoInterrompida, conferir_cromossomo
 
 class DecodificadorITC:
     versao = 'itc_chave_compartilhada_mrv_rcl_v2'
+    genes_por_aula = 1
 
     def __init__(self, instancia: Instancia, *, rcl_tamanho: int = 3):
         if type(rcl_tamanho) is not int or rcl_tamanho < 1:
@@ -23,8 +24,8 @@ class DecodificadorITC:
         self.aulas = tuple(sorted((c.codigo, i) for c in instancia.disciplinas.values()
                                   for i in range(c.aulas)))
         self.indice = {a: i for i, a in enumerate(self.aulas)}
-        self.tamanho = len(self.aulas)
-        self._inicio_chaves_rcl = 0
+        self.tamanho = self.genes_por_aula * len(self.aulas)
+        self._inicio_chaves_rcl = self.tamanho - len(self.aulas)
 
     def decodificar(self, cromossomo: tuple[float, ...], *,
                     interromper=lambda: False) -> Decodificacao:
@@ -80,3 +81,16 @@ class DecodificadorITC:
                 or av.aulas_faltantes != resultado.faltantes or resultado.violacoes
                 or av.hard_ok != resultado.factivel):
             raise ValueError('Decodificação ITC diverge da avaliação completa')
+
+
+class DecodificadorITCDuasChaves(DecodificadorITC):
+    """O primeiro bloco desempata o MRV; o segundo escolhe a posição na RCL."""
+
+    versao = 'itc_duas_chaves_mrv_posicoes_rcl_v2'
+    genes_por_aula = 2
+
+
+def decodificador_itc(genes_por_aula: int) -> type[DecodificadorITC]:
+    if type(genes_por_aula) is not int or genes_por_aula not in (1, 2):
+        raise ValueError('O BRKGA ITC exige um ou dois genes por aula')
+    return DecodificadorITC if genes_por_aula == 1 else DecodificadorITCDuasChaves

@@ -97,6 +97,36 @@ def test_config_de_outro_problema_nao_e_aceita(repositorio):
     assert p.returncode != 0 and 'incompatível' in p.stderr
 
 
+@pytest.mark.parametrize('origem', ['argumento', 'perfil'])
+def test_cli_itc_duas_chaves_explicitas_usam_api_e_metadados_efetivos(
+        repositorio, tmp_path, origem, monkeypatch):
+    preparar_api_brkga(repositorio)
+    base = repositorio / 'config/itc2007/cb_ctt/brkga.toml'
+    versao = 'itc_duas_chaves_mrv_posicoes_rcl_v2'
+    args = ['--genes-por-aula', '2']
+    if origem == 'perfil':
+        perfil = tmp_path / 'duas.toml'
+        texto = base.read_text(encoding='utf-8')
+        texto = texto.replace('genes_por_aula = 1', 'genes_por_aula = 2')
+        perfil.write_text(texto.replace('itc_chave_compartilhada_mrv_rcl_v2', versao),
+                          encoding='utf-8')
+        args = ['--config', perfil]
+    chamada = ('--problema', 'itc', '--metodo', 'brkga', 'data/instances/itc2007/cb_ctt/toy.ctt',
+               '--seed', 7, '--populacao', 6, '--geracoes', 1, *args)
+    cli(repositorio, *chamada)
+    monkeypatch.setenv('TIMETABLE_REPOSITORIO', str(repositorio))
+    path, = listar_registros(repositorio / 'outputs/itc/brkga/testes/atual')
+    registro = ler_registro(path, detalhar=True)
+    decoder = registro['entrada']['decodificador']
+    assert decoder['genes_por_aula'] == registro['protocolo']['genes_por_aula'] == 2
+    assert decoder['tamanho_cromossomo'] == 32
+    assert decoder['versao'] == registro['protocolo']['decodificador_brkga'] == versao
+    assert registro['configuracao']['motor_brkga']['nome'] == 'api_cpp'
+    assert registro['depois']['avaliacao']['hard_ok']
+    p = cli(repositorio, *chamada, '--motor-brkga', 'python', ok=False)
+    assert p.returncode != 0 and 'API C++' in p.stderr
+
+
 def test_perfil_itc_sem_identidade_do_decodificador_exige_revisao_historica(tmp_path):
     from tests.apoio.caminhos import RAIZ
     from timetable.experiments.brkga_cli import carregar
@@ -108,6 +138,12 @@ def test_perfil_itc_sem_identidade_do_decodificador_exige_revisao_historica(tmp_
     linhas = atual.read_text(encoding='utf-8').splitlines()
     sem_versao = [linha for linha in linhas if not linha.startswith(('versao', 'genes_por_aula'))]
     antigo.write_text('\n'.join(sem_versao), encoding='utf-8')
+    with pytest.raises(ValueError, match='históricos'):
+        carregar(antigo, 'itc2007_cbctt')
+    historico = atual.read_text(encoding='utf-8').replace('genes_por_aula = 1',
+                                                         'genes_por_aula = 2')
+    antigo.write_text(historico.replace('itc_chave_compartilhada_mrv_rcl_v2',
+                                        'itc_prioridades_mrv_rcl_v1'), encoding='utf-8')
     with pytest.raises(ValueError, match='históricos'):
         carregar(antigo, 'itc2007_cbctt')
 

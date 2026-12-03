@@ -10,7 +10,7 @@ from tests.apoio.itc import DADOS, TOY, conferir_oficial
 from tests.apoio.ufes import cenario, contexto
 from timetable.problems.itc2007.cb_ctt import escrever_solucao, ler_instancia
 from timetable.problems.ufes.models.problema import Curso
-from timetable.solver.brkga.itc2007 import DecodificadorITC
+from timetable.solver.brkga.itc2007 import DecodificadorITC, decodificador_itc
 from timetable.solver.brkga.motor import (
     Decodificacao,
     DecodificacaoInterrompida,
@@ -181,14 +181,17 @@ def test_itc_capacidade_e_minimo_dias_sao_soft(tmp_path):
     assert len(r.avaliacao.custos) == 4
 
 
-def test_itc_chave_unica_escolhe_menor_dominio_e_posicao_na_rcl(tmp_path, monkeypatch):
+@pytest.mark.parametrize('genes_por_aula', [1, 2])
+def test_itc_escolhe_menor_dominio_e_posicao_na_rcl(tmp_path, monkeypatch, genes_por_aula):
     from timetable.problems.itc2007.cb_ctt.operacoes import Estado
 
     entrada = tmp_path / 'teste.ctt'
     entrada.write_text(TOY)
-    dec = DecodificadorITC(ler_instancia(entrada))
+    dec = decodificador_itc(genes_por_aula)(ler_instancia(entrada))
     genes = (.8, .1, .3, .9)
-    assert dec.tamanho == dec.instancia.total_aulas == len(genes)
+    escolhas = (.05, .95, .88, .1) if genes_por_aula == 2 else genes
+    cromossomo = genes + escolhas if genes_por_aula == 2 else genes
+    assert dec.tamanho == dec.instancia.total_aulas * genes_por_aula == len(cromossomo)
     inserir = Estado.inserir
     pendentes = set(dec.aulas)
 
@@ -200,14 +203,25 @@ def test_itc_chave_unica_escolhe_menor_dominio_e_posicao_na_rcl(tmp_path, monkey
         pendentes.remove(aula)
         lista = sorted((estado.delta(aula[0], r, d, p), d, p, r) for d, p, r in opcoes(aula))
         rcl = lista[:dec.rcl_tamanho]
-        _, d, p, r = rcl[int(genes[dec.indice[aula]] * len(rcl))]
+        _, d, p, r = rcl[int(escolhas[dec.indice[aula]] * len(rcl))]
         assert (d, p, r) == (alocacao.dia, alocacao.periodo, alocacao.sala)
         inserir(estado, aula, alocacao)
 
     monkeypatch.setattr(Estado, 'inserir', conferir)
-    assert dec.decodificar(genes).factivel and not pendentes
+    assert dec.decodificar(cromossomo).factivel and not pendentes
     with pytest.raises(ValueError):
-        dec.decodificar(genes + genes)
+        dec.decodificar(cromossomo[:-1])
+
+
+def test_itc_duplicar_prioridades_reproduz_a_grade_de_uma_chave(tmp_path):
+    entrada = tmp_path / 'teste.ctt'
+    entrada.write_text(TOY)
+    inst = ler_instancia(entrada)
+    simples, duplo = DecodificadorITC(inst), decodificador_itc(2)(inst)
+    rng = random.Random(7)
+    for _ in range(10):
+        genes = tuple(rng.random() for _ in range(simples.tamanho))
+        assert duplo.decodificar(genes + genes) == simples.decodificar(genes)
 
 
 def test_ufes_capacidade_hard_e_minimo_dias_so_metadado():
@@ -242,9 +256,11 @@ def test_fixas_preservam_referencia_e_docente_e_permite_sala_admissivel(explicit
 
 
 @pytest.mark.parametrize('numero', range(1, 22))
-def test_itc_decodificador_confere_oito_parcelas_oficiais(numero, oficial, tmp_path):
+@pytest.mark.parametrize('genes_por_aula', [1, 2])
+def test_itc_decodificador_confere_oito_parcelas_oficiais(
+        numero, genes_por_aula, oficial, tmp_path):
     path = DADOS / f'comp{numero:02}.ctt'
-    dec = DecodificadorITC(ler_instancia(path))
+    dec = decodificador_itc(genes_por_aula)(ler_instancia(path))
     rng = random.Random(7)
     r = dec.decodificar(tuple(rng.random() for _ in range(dec.tamanho)))
     dec.validar(r)

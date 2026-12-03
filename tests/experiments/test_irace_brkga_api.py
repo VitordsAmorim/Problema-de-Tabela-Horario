@@ -186,6 +186,14 @@ def test_modelos_uma_chave_e_rejeicao_do_plano_itc_legado():
             conferir_motor({k: v for k, v in itc.items() if k != campo})
     with pytest.raises(ValueError, match='histórica'):
         conferir_motor(dict(itc, genes_por_aula=2))
+    duplo = dict(itc, genes_por_aula=2, decodificador_brkga='itc_duas_chaves_mrv_posicoes_rcl_v2')
+    conferir_motor(duplo)
+    with pytest.raises(ValueError, match='histórica'):
+        conferir_motor({k: v for k, v in duplo.items() if k != 'genes_por_aula'})
+    with pytest.raises(ValueError, match='histórica'):
+        conferir_motor(dict(duplo, decodificador_brkga='itc_prioridades_mrv_rcl_v1'))
+    with pytest.raises(ValueError, match='API C'):
+        conferir_motor(dict(duplo, motor_brkga='python'))
 
 
 @pytest.mark.parametrize("campo,valor", [("genes_por_aula", 1), ("metodo", "alns"),

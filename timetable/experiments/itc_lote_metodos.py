@@ -109,7 +109,7 @@ def _grade_no_prazo(registro: dict, instancia: Path, txt: Path) -> Path | None:
 
 def executar_metodo(
     metodo: str, instancia: Path, manifesto: Path | None, seed: int, seed_construcao: int,
-    tempo_s: float, codigo: dict, destino: Path,
+    tempo_s: float, codigo: dict, destino: Path, *, genes_por_aula: int | None = None,
 ) -> tuple[dict, Path | None]:
     """Executa ou recupera uma tarefa canônica. Sem incumbente no prazo, devolve TXT nulo."""
     if metodo not in {"alns", "brkga"} or not math.isfinite(tempo_s) or tempo_s <= 0:
@@ -123,6 +123,13 @@ def executar_metodo(
         "etapa": "diagnostico", "escopo_orcamento": "total_contabilizado", "tempo_total_s": tempo_s,
         "configuracao_base_sha256": sha256_bytes(config.read_bytes()), "maquina": platform.node(),
     }
+    if genes_por_aula is not None:
+        if metodo != "brkga":
+            raise ValueError("A representação por chaves pertence ao BRKGA")
+        from timetable.solver.brkga.itc2007 import decodificador_itc
+
+        protocolo.update(genes_por_aula=genes_por_aula,
+                         decodificador_brkga=decodificador_itc(genes_por_aula).versao)
     manifesto_alns = None
     if metodo == "alns":
         if manifesto is None:
@@ -150,7 +157,7 @@ def executar_metodo(
                     parametros=replace(base, populacao=30, criterio_parada="tempo",
                                        tempo_max_s=tempo_s),
                     codigo=codigo, destino=resultados, run_id=run_id, protocolo=protocolo,
-                    chave_compartilhada=True, motor="api_cpp",
+                    chave_compartilhada=genes_por_aula != 2, motor="api_cpp",
                 )
         registro = ler_registro(path, detalhar=True)
         if (registro["tipo"] != f"execucao_{metodo}" or registro["problema"] != PROBLEMA
@@ -160,4 +167,10 @@ def executar_metodo(
                 or registro["instancia_sha256"] != sha256_bytes(instancia.read_bytes())
                 or registro["contabilidade"]["limite_s"] != tempo_s):
             raise ValueError("Resultado canônico incompatível com a tarefa solicitada")
+        if genes_por_aula is not None:
+            decoder = registro["entrada"]["decodificador"]
+            if (decoder["genes_por_aula"] != genes_por_aula
+                    or decoder["versao"] != protocolo["decodificador_brkga"]
+                    or registro["configuracao"]["motor_brkga"]["nome"] != "api_cpp"):
+                raise ValueError("Representação ou motor do registro BRKGA diverge do pedido")
         return registro, _grade_no_prazo(registro, instancia, path.with_suffix(".txt"))

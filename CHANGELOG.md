@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 03/12/2026 — Comparação explícita de chaves no BRKGA ITC
+
+Para medir o efeito de usar chaves independentes no desempate das aulas e na escolha
+da inserção, o BRKGA ITC admite duas chaves por opção explícita. Uma chave por aula
+continua sendo o padrão. O comparador usa o mesmo motor C++, o mesmo decodificador
+de prioridades e custos em Python, a mesma semente e o mesmo orçamento por versão.
+No diagnóstico de 42 execuções apresentado no artigo e na dissertação, as 21 execuções
+do BRKGA usaram uma chave. [Comando e resultados do comparador](docs/ITC2007.md#comparação-de-uma-e-duas-chaves-no-brkga-itc).
+
 ## 02/12/2026 — Métodos correntes do ITC e seleção reativa do ALNS
 
 O diagnóstico descritivo nas 21 instâncias registra o primeiro instante em que a

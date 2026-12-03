@@ -1,7 +1,6 @@
 """Teste integrado da CLI na Toy ITC com motor nativo e validador oficial."""
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
@@ -12,6 +11,7 @@ from timetable.experiments.itc import exportar_oficial, solucao_da_grade
 from timetable.experiments.registros import ler_registro
 from timetable.problems.itc2007.cb_ctt import avaliar, ler_instancia
 from timetable.solver.brkga import compilar_api
+from timetable.solver.brkga.itc2007 import DecodificadorITC
 
 pytestmark = pytest.mark.integracao
 
@@ -33,7 +33,6 @@ def test_metodos_itc_na_toy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ofi
           "--horizonte-resfriamento-iteracoes", "2"])
     main([*cli, "--metodo", "brkga", "--seed", "7", "--populacao", "12", "--geracoes", "5",
           "--criterio-parada", "geracoes"])
-    assert "timetable.solver.brkga.itc2007_duas_chaves_legado" not in sys.modules
     for metodo in ("alns", "brkga"):
         caminho = saida / metodo / "testes/atual/resultados/toy/seed7.json"
         registro = ler_registro(caminho, detalhar=True)
@@ -57,6 +56,7 @@ def test_metodos_itc_na_toy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ofi
             assert motor["compilacao"]["sha256"] == compilacao["sha256"]
             decoder = registro["entrada"]["decodificador"]
             assert decoder["genes_por_aula"] == 1
+            assert decoder["versao"] == DecodificadorITC.versao
             assert decoder["tamanho_cromossomo"] == problema.total_aulas
             assert orcamento["geracoes_completas"] == 5
             txt = tmp_path / "brkga_toy.txt"

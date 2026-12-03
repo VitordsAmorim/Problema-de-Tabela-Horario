@@ -15,6 +15,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | CLI | `python -m timetable.cli` |
 | Teste integrado dos métodos ITC na Toy com validador oficial | [testar_metodos_itc.bat](manutencao/testar_metodos_itc.bat) |
 | Diagnóstico das 21 instâncias ITC, 180 s para ALNS e BRKGA, validação e CSV | [diagnostico_itc_21.bat](experimentos/diagnostico_itc_21.bat) com `conferir` ou `executar` |
+| Comparação BRKGA ITC de uma e duas chaves na mesma instância, 180 s por versão | `.\scripts\experimentos\comparar_chaves_itc.bat comp01`. [Parâmetros e resultados](../docs/ITC2007.md#comparação-de-uma-e-duas-chaves-no-brkga-itc) |
 | Sintonia de 14 dias na UFES | No Ubuntu, [preparar as dependências](manutencao/preparar_irace_professor.sh) e executar [rodar_irace.py](experimentos/rodar_irace.py) com `python3`. No Windows, [preparar o ambiente](manutencao/preparar_irace_professor.bat) e usar o [BAT](experimentos/irace_professor_ufes.bat). [Comandos do professor](../docs/IRACE_PROFESSOR.md) |
 | Campanhas ALNS/BRKGA | `python -m timetable.experiments.comparacao.cli --help` |
 | Comparação UFES de 24 h na VIX, ALNS e BRKGA pareados | [comparacao_ufes_vix_24h.bat](experimentos/comparacao_ufes_vix_24h.bat) com `conferir`, `preparar`, `executar`, `status`, `consolidar` ou `empacotar`. [Protocolo e resultados](../docs/EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes) |
@@ -28,7 +29,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Diagnóstico pareado UFES no treino | `python -m timetable.experiments.diagnostico_alns --help` |
 | Medir orçamento | `experimentos/pilotos_comparacao.ps1` |
 | Estudo dos quatro construtivos, 100 sementes no treino | `experimentos/estudo_construtivos_ufes.py --conferir` |
-| Comparação BRKGA: uma ou duas chaves no treino | `experimentos/comparacao_chaves_brkga.ps1 -Etapa Conferir` |
+| Comparação BRKGA UFES de uma ou duas chaves no treino | `experimentos/comparacao_chaves_brkga.ps1 -Etapa Conferir` |
 | Lançador da coleta BRKGA em checkout isolado | `experimentos/iniciar_comparacao_chaves_brkga.bat` |
 | Consulta visual ALNS UFES: doze reais e Toy | `experimentos/iniciar_consulta_excel_ufes.bat` |
 | Factibilidade UFES, sem ALNS e sem reescrever entradas | `dados/verificar_factibilidade_ufes.py --help` |

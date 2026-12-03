@@ -46,16 +46,17 @@ def preparar(problema: str, instancia: Path, *, referencia: Path | None = None,
     if chave_compartilhada is None:
         chave_compartilhada = True
     if problema == 'itc2007_cbctt':
-        if not chave_compartilhada:
-            raise ValueError('O BRKGA ITC vigente exige uma chave por aula')
+        if type(chave_compartilhada) is not bool:
+            raise ValueError('chave_compartilhada deve ser booleana')
         if referencia is not None or perfil_pesos is not None:
             raise ValueError('ITC não recebe referência de fixações ou pesos UFES')
         from timetable.problems.itc2007.cb_ctt import ler_instancia
         from timetable.problems.itc2007.cb_ctt.avaliacao import PESOS
-        from timetable.solver.brkga.itc2007 import DecodificadorITC
+        from timetable.solver.brkga.itc2007 import decodificador_itc
 
         from .itc_iniciais import identidade_modelo
-        dec = DecodificadorITC(ler_instancia(instancia), rcl_tamanho=rcl_tamanho)
+        classe = decodificador_itc(1 if chave_compartilhada else 2)
+        dec = classe(ler_instancia(instancia), rcl_tamanho=rcl_tamanho)
         entrada = {'modelo_sha256': identidade_modelo(), 'pesos_soft': dict(PESOS),
                    'referencia_fixas': None}
     elif problema == 'ufes':
@@ -112,6 +113,8 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
     inicio = time.perf_counter()
     if motor is None:
         motor = 'api_cpp' if problema == 'itc2007_cbctt' else 'python'
+    if problema == 'itc2007_cbctt' and chave_compartilhada is False and motor != 'api_cpp':
+        raise ValueError('O BRKGA ITC com duas chaves exige a API C++')
     motor_nativo = None
     if motor == 'api_cpp':
         from timetable.solver.brkga.compilar_api import conferir_binario
@@ -134,6 +137,13 @@ def executar(problema: str, instancia: Path, *, seed: int, parametros: Parametro
     dec, entrada = preparar(problema, instancia, referencia=referencia,
                              seed_referencia=seed_referencia, rcl_tamanho=rcl_tamanho,
                              perfil_pesos=perfil_pesos, chave_compartilhada=chave_compartilhada)
+    if problema == 'itc2007_cbctt' and protocolo:
+        identidade = {'decodificador_brkga': dec.versao,
+                      'genes_por_aula': entrada['decodificador']['genes_por_aula'],
+                      'motor_brkga': motor}
+        if any(campo in protocolo and protocolo[campo] != valor
+               for campo, valor in identidade.items()):
+            raise ValueError('Motor ou representação ITC diverge do protocolo')
     inicio_busca = time.perf_counter()
     preparo = inicio_busca - inicio
     conta = None
