@@ -1,0 +1,42 @@
+% Campanha comparacao_alns_brkga_vix_24h, revisão b0db1d2; valores anteriores na tabela brkga-r02-5.
+% Fonte: outputs/ufes/alns/campanhas/comparacao_alns_brkga_vix_24h/execucoes.csv
+% SHA-256: eb41260e993e2af4d495209b7d1625105c37992f05c0bded9fbf005f81c6238d
+% Tempos: eventos das incumbentes factíveis nos registros canônicos relacionados no CSV.
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption[BRKGA nas coletas anterior e de 24~h]{BRKGA nas instâncias UFES.
+Melhor FO e FO média da coleta anterior e da campanha pareada de 24~h na VIXNBK235659,
+com 180~s por execução em ambas as coletas.}
+\label{tab:ufes-vix-24h-brkga}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Coleta anterior (5 sementes)} &
+\multicolumn{4}{c}{Campanha de 24~h (20 sementes)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-8}
+Partição & Instância & Melhor FO & FO média & Melhor FO & FO média & Factíveis & $t$ (s) \\
+\midrule
+Treino & ALG\_20232 & 1540 & 1571,00 & 1540 & 1579,00 & 20/20 & 162,34 \\ % semente 314027005
+      & ALG\_20241 & 215 & 231,00 & 210 & 236,50 & 20/20 & 176,34 \\ % semente 314027018
+      & ALG\_20251 & 1135 & 2064,00 & 895 & 1717,00 & 20/20 & 156,73 \\ % semente 314027019
+      & VIX\_20232 & 280 & 290,00 & 270 & 290,25 & 20/20 & 111,90 \\ % semente 314027004
+      & VIX\_20241 & 195 & 205,00 & 185 & 198,75 & 20/20 & 172,87 \\ % semente 314027006
+      & VIX\_20251 & 725 & 748,00 & 725 & 755,25 & 20/20 & 124,52 \\ % semente 314027016
+\midrule
+Teste & ALG\_20252 & 1745 & 1809,00 & 1720 & 1789,50 & 20/20 & 175,42 \\ % semente 314027006
+      & ALG\_20261 & 885 & 930,00 & 875 & 938,75 & 20/20 & 58,44 \\ % semente 314027013
+      & ALG\_20262 & --- & --- & --- & --- & 0/20 & --- \\
+      & VIX\_20252 & 550 & 582,00 & 525 & 561,25 & 20/20 & 162,46 \\ % semente 314027007
+      & VIX\_20261 & 540 & 585,00 & 600 & 614,75 & 20/20 & 161,18 \\ % semente 314027019
+      & VIX\_20262 & 595 & 604,00 & 585 & 600,50 & 20/20 & 166,99 \\ % semente 314027010
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+As duas coletas ocorreram na VIXNBK235659 (Tabela~\ref{tab:brkga-r02-5}).
+O tempo $t$ inclui a preparação e a formação da população.
+Entre as sementes que alcançaram a melhor FO da campanha de 24~h,
+$t$ é o menor tempo decorrido desde o início da execução até a primeira ocorrência desse valor.
+Em ALG\_20262, nenhuma semente produziu grade factível em qualquer das duas coletas.
+\end{minipage}
+\end{table}

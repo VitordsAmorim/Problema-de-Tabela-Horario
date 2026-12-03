@@ -50,11 +50,13 @@ amostral, mediana, melhor e pior FO, factibilidade e orçamento executado.
 O menor valor entre sementes mede a melhor execução observada, sem representar
 o comportamento típico do algoritmo.
 
-Cada repetição da coleta temporal UFES tem orçamento total de 180~s. O ALNS usa
-20 sementes por instância e inclui a preparação e o crédito da construção no
-tempo total. O BRKGA usa cinco sementes por instância e gera a população
-inicial dentro do prazo. O horizonte térmico regula o resfriamento do ALNS.
-As máquinas e os blocos de sementes das duas coletas são distintos.
+Cada execução temporal na UFES dispõe de 180~s. O ALNS contabiliza a preparação
+e o custo de construção da inicial medido na máquina da coleta. O BRKGA gera
+a população inicial dentro do prazo. As coletas anteriores usaram 20 sementes
+por instância para o ALNS na Brisingr e cinco para o BRKGA na VIXNBK235659.
+Na campanha de 24~h, ambos rodaram sequencialmente na VIXNBK235659 com as
+mesmas 20 sementes de busca (314027001 a 314027020). Em cada instância,
+cada método iniciou dez dos vinte pares.
 
 O antecedente ERI-ES 2024, de \citeonline{lima:24}, relata na página 8, seções 3.3 e 4,
 180 segundos de execução do ALNS e cinco execuções em cada uma das cinco
@@ -123,11 +125,11 @@ configuração escolhida à de base em 28 execuções de validação.
 
 \textbf{3. Validade na UFES.} Na UFES, cada método precisa respeitar a escolha de professor elegível,
 a capacidade obrigatória das salas e as fixações. O avaliador UFES confere
-essas regras e calcula as seis parcelas da FO. Com a configuração selecionada
-para cada método, o ALNS entregou 240 grades factíveis e o BRKGA, 55 em 60
-tentativas. Nos seis semestres de Vitória, a melhor FO de cada método ficou
-abaixo do custo da grade Manual reconstruída (Tabelas~\ref{tab:ufes-r02-20}
-e~\ref{tab:brkga-r02-5}).
+essas regras e calcula as seis parcelas da FO. Na campanha pareada de 24~h,
+o ALNS entregou grades factíveis nas 240 execuções e o BRKGA em 220 das 240.
+Nos seis semestres de Vitória, a melhor FO de cada método ficou abaixo do custo
+da grade Manual reconstruída, tanto nas coletas anteriores quanto na pareada
+(Seção~\ref{sec:resultados-temporais-ufes}).
 
 \input{capitulos/protocolo_temporal}
 
@@ -303,6 +305,13 @@ instância foi 124,25. A Figura~\ref{fig:fo-tempo-alns-ufes} acompanha as
 trajetórias das vinte sementes.
 
 \input{../tabelas/alns_ufes_20_sementes_180s.tex}
+\input{../tabelas/alns_ufes_comparacao_24h.tex}
+
+Na campanha de 24~h, a melhor FO do ALNS caiu em sete instâncias e permaneceu
+igual nas outras cinco em relação à coleta da Brisingr
+(Tabela~\ref{tab:ufes-vix-24h-alns}). A FO média diminuiu em onze instâncias.
+A exceção foi VIX\_20251, com média de 529,00 na Brisingr e 529,50 na VIX,
+embora a melhor FO tenha sido 525 nas duas coletas.
 
 \subsection{BRKGA com uma chave por aula}
 Na VIXNBK235659, as cinco sementes 2026120101 a 2026120105 foram aplicadas
@@ -312,14 +321,25 @@ sem produzir uma grade factível. A frequência observada de sucesso foi 0/5
 nessa instância e 5/5 em cada uma das outras onze. A Figura~\ref{fig:fo-tempo-brkga-ufes}
 apresenta as trajetórias.
 
-\input{../tabelas/brkga_ufes_uma_chave_180s.tex}
+Entre as onze instâncias em que o BRKGA obteve grades factíveis nas duas
+coletas, a melhor FO diminuiu em oito, empatou em duas e subiu de 540 para
+600 em VIX\_20261 (Tabela~\ref{tab:ufes-vix-24h-brkga}). A FO média diminuiu
+em cinco dessas onze. Em ALG\_20262, nenhuma das cinco sementes anteriores
+nem das vinte da campanha de 24~h produziu grade factível no prazo.
 
 \subsection{Alcance das comparações}
-Os desvios em relação ao Manual comparam cada método com a mesma referência
-institucional de Vitória. A comparação entre os dois métodos depende também
-da máquina e do número de sementes. Em particular, o mínimo de vinte
-tentativas e o de cinco tentativas correspondem a oportunidades diferentes de
-obter uma FO baixa.
+O confronto entre as duas campanhas é descritivo. Para o ALNS, mudaram
+a máquina e as sementes. Para o BRKGA, a máquina foi a mesma, mas as
+vinte sementes da campanha pareada deram mais oportunidades de atingir
+uma FO baixa do que as cinco da coleta anterior.
+
+Na campanha pareada, o ALNS teve FO menor em 219 dos 220 pares com grades
+factíveis nos dois métodos. Nas seis instâncias reservadas, foram 99 de 100
+pares comparáveis, além de vinte em ALG\_20262 com grade factível apenas
+no ALNS. Excluída ALG\_20252, já usada na seleção do ALNS, foram 79 de 80.
+A ausência de FO do BRKGA em ALG\_20262 impediu o teste de Wilcoxon sobre
+as médias pareadas por instância, tanto nas seis reservadas quanto nas cinco
+restantes ao excluir ALG\_20252.
 
 A qualidade operacional precisa ser interpretada junto às parcelas da FO e
 às simplificações das entradas. Salas escolhidas na reconstrução do Manual,
@@ -329,6 +349,10 @@ a grade manual de 2022 e submeteram os horários à avaliação dos responsávei
 pelo curso. Na UFES, a redução da FO quantifica a melhoria agregada segundo
 os pesos atribuídos aos seis critérios. A preferência dos responsáveis por uma das grades
 e as dificuldades que identificariam em sua implantação permanecem em aberto.
+
+\clearpage
+\input{../tabelas/brkga_ufes_uma_chave_180s.tex}
+\input{../tabelas/brkga_ufes_comparacao_24h.tex}
 
 \clearpage
 \begin{figure}[htbp]
@@ -429,7 +453,7 @@ resultados de orçamento incompleto são apresentados separadamente.
 O diagnóstico temporal do ITC manteve as configurações de base nas três
 partições e utilizou uma única semente de busca. Assim, os 21 pares
 descrevem essa realização e incluem duas entradas equivalentes.
-Na UFES, as diferenças de máquina, número de
-sementes e orçamento de sintonia limitam a comparação entre ALNS e BRKGA.
-O desempenho relativo requer uma avaliação com esses fatores controlados.
+Na UFES, a campanha pareada igualou máquina, sementes e orçamento de avaliação
+dos métodos. O alcance do resultado depende das configurações selecionadas,
+com 180~s por execução na sintonia do ALNS e 600~s na do BRKGA.
 Isolar o efeito da seleção reativa exige ainda a ablação.

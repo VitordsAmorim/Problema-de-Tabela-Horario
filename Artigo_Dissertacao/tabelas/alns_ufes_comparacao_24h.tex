@@ -1,0 +1,42 @@
+% Campanha comparacao_alns_brkga_vix_24h, revisão b0db1d2; valores anteriores na tabela ufes-r02-20.
+% Fonte: outputs/ufes/alns/campanhas/comparacao_alns_brkga_vix_24h/execucoes.csv
+% SHA-256: eb41260e993e2af4d495209b7d1625105c37992f05c0bded9fbf005f81c6238d
+% Tempos: eventos das incumbentes factíveis nos registros canônicos relacionados no CSV.
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\caption[ALNS nas coletas anterior e de 24~h]{ALNS nas instâncias UFES.
+Melhor FO e FO média da coleta anterior e da campanha pareada de 24~h na VIXNBK235659,
+com 180~s por execução em ambas as coletas.}
+\label{tab:ufes-vix-24h-alns}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Coleta anterior (20 sementes)} &
+\multicolumn{4}{c}{Campanha de 24~h (20 sementes)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-8}
+Partição & Instância & Melhor FO & FO média & Melhor FO & FO média & Factíveis & $t$ (s) \\
+\midrule
+Treino & ALG\_20232 & 1310 & 1325,00 & 1300 & 1308,75 & 20/20 & 100,18 \\ % semente 314027020
+      & ALG\_20241 & 115 & 124,25 & 115 & 119,25 & 20/20 & 48,74 \\ % semente 314027012
+      & ALG\_20251 & 735 & 756,00 & 720 & 731,00 & 20/20 & 120,66 \\ % semente 314027020
+      & VIX\_20232 & 135 & 135,00 & 130 & 134,50 & 20/20 & 103,11 \\ % semente 314027011
+      & VIX\_20241 & 30 & 33,75 & 30 & 33,50 & 20/20 & 41,08 \\ % semente 314027017
+      & VIX\_20251 & 525 & 529,00 & 525 & 529,50 & 20/20 & 82,52 \\ % semente 314027009
+\midrule
+Teste & ALG\_20252 & 1530 & 1551,25 & 1510 & 1523,75 & 20/20 & 138,50 \\ % semente 314027012
+      & ALG\_20261 & 745 & 931,25 & 725 & 796,25 & 20/20 & 173,19 \\ % semente 314027014
+      & ALG\_20262 & 1535 & 1551,50 & 1515 & 1527,75 & 20/20 & 162,00 \\ % semente 314027006
+      & VIX\_20252 & 435 & 439,75 & 430 & 438,00 & 20/20 & 130,49 \\ % semente 314027016
+      & VIX\_20261 & 325 & 328,00 & 325 & 326,75 & 20/20 & 12,64 \\ % semente 314027013
+      & VIX\_20262 & 435 & 447,75 & 435 & 440,75 & 20/20 & 17,78 \\ % semente 314027010
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+A coleta anterior ocorreu na Brisingr (Tabela~\ref{tab:ufes-r02-20}).
+O tempo $t$ inclui a preparação e o custo da construção da grade inicial medido na VIX.
+Entre as sementes que alcançaram a melhor FO da campanha de 24~h,
+$t$ é o menor tempo decorrido desde o início da execução até a primeira ocorrência desse valor.
+ALG\_20252 participou da seleção da configuração do ALNS.
+\end{minipage}
+\end{table}

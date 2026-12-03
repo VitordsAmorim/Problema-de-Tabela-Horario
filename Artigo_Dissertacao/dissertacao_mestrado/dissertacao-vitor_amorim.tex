@@ -260,9 +260,9 @@ separadamente o modelo UFES, com seis penalidades e escolha de professor por aul
 e o ITC-2007 CB-CTT/UD2, com quatro penalidades oficiais e professor definido pela
 disciplina. As implementações preservam domínios e avaliadores próprios. O ALNS
 parte de uma inicial salva e mantém a melhor solução factível durante a exploração
-de estados parciais. Com os parâmetros da sintonia temporal de cinco dias,
-o ALNS produziu grades factíveis nas 240 execuções de 180 segundos, com
-20 sementes em cada uma das doze instâncias UFES. A melhor FO ficou abaixo
+de estados parciais. Na campanha pareada de 24 horas, os métodos rodaram na
+mesma máquina, com 20 sementes comuns em cada uma das doze instâncias UFES e
+180 segundos por execução. O ALNS produziu 240 grades factíveis. A melhor FO ficou abaixo
 da inicial em todas as instâncias e abaixo da referência Manual reconstruída
 nos seis semestres de Vitória. Em Alegre 2024/1 atingiu o ótimo de 115.
 Uma formulação inteira mista forneceu ótimos de referência para as doze instâncias
@@ -270,17 +270,17 @@ reais e a Toy. O CPLEX e o HiGHS certificaram os 13 ótimos, com dois
 certificados do HiGHS na campanha complementar. O GLPK atingiu a FO ótima
 na Toy e em quatro instâncias de Vitória, com parada por tempo.
 O BRKGA com uma chave por aula, sintonizado a 600 segundos e avaliado a
-180 segundos, encontrou grades factíveis em 55 de 60 execuções. As cinco
-tentativas sem solução factível ocorreram em Alegre 2026/2. No ITC, o
+180 segundos, encontrou grades factíveis em 220 de 240 execuções. As vinte
+tentativas sem solução factível ocorreram em Alegre 2026/2. Nos 220 pares
+com duas grades factíveis, o ALNS obteve FO menor em 219. No ITC, o
 validador oficial confirmou as 42 grades de um diagnóstico com uma semente
 de busca e 180 segundos por execução na mesma máquina. O ALNS obteve custo
 menor que o BRKGA nas 21 instâncias e atingiu os ótimos de 5 em
 \texttt{comp01} e zero em \texttt{comp11}. A avaliação final com múltiplas
 sementes permanece aberta.
 Sementes, hashes, código e avaliação
-canônica sustentam a rastreabilidade. A auditoria de exposição das reservadas,
-a comparação UFES na mesma máquina com amostras pareadas e a ablação da seleção reativa permanecem
-pendentes; os resultados disponíveis não demonstram generalização independente.
+canônica sustentam a rastreabilidade. A auditoria de exposição das reservadas
+e a ablação da seleção reativa permanecem pendentes.
 
 \textbf{Palavras-chave}: tabela-horário universitária. ALNS. BRKGA. irace.
 seleção reativa.
@@ -294,9 +294,9 @@ considered: UFES, with six soft penalties and teacher assignment per lecture,
 and ITC-2007 CB-CTT/UD2, with four official penalties and a fixed teacher per course.
 Their implementations retain separate domains and evaluators. ALNS starts from
 a saved initial solution and preserves the best feasible schedule while exploring
-partial states. With the parameters selected in a five-day time-based tuning
-campaign, ALNS returned feasible schedules in all 240 runs, with 20 seeds on
-each of the twelve UFES instances and a total budget of 180 seconds per run.
+partial states. In the 24-hour paired experiment, both methods ran on the
+same machine with 20 common seeds per UFES instance and a budget of 180 seconds
+per run. ALNS returned feasible schedules in all 240 runs across the twelve instances.
 The best objective value improved on the initial schedule for each instance
 and on the reconstructed manual schedule for all six Vitória semesters.
 For Alegre 2024/1 it reached the optimum of 115.
@@ -306,16 +306,16 @@ CPLEX and HiGHS proved optimality on all thirteen, with two HiGHS proofs
 from the follow-up runs. GLPK reached the optimal objective value on the
 Toy and on four Vitória instances, stopping at its time limit.
 The single-key BRKGA, tuned at 600 seconds and evaluated at 180 seconds,
-found feasible schedules in 55 of 60 runs. All five unsuccessful runs
-occurred on Alegre 2026/2. On the ITC benchmark, the official validator
-confirmed all 42 schedules from a single-seed experiment with 180 seconds
+found feasible schedules in 220 of 240 runs. All twenty unsuccessful runs
+occurred on Alegre 2026/2. ALNS attained a lower objective value in 219 of
+the 220 pairs where both methods found feasible schedules. On the ITC benchmark,
+the official validator confirmed all 42 schedules from a single-seed experiment with 180 seconds
 per run on the same machine. ALNS reached a lower cost than BRKGA on all
 21 instances and matched the optima of 5 on \texttt{comp01} and zero on
 \texttt{comp11}. A final evaluation with multiple seeds remains open.
 Seeds, hashes, source code and canonical
 evaluation support traceability. The audit of prior exposure to reserved
-instances, a paired UFES comparison on the same machine and reactive-selection ablation
-remain pending; available results do not demonstrate independent generalization.
+instances and the reactive-selection ablation remain pending.
 
 \textbf{Keywords}: university timetabling. ALNS. BRKGA. irace. reactive selection.
 \end{otherlanguage*}
