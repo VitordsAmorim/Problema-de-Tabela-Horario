@@ -3,6 +3,7 @@
 import csv
 import json
 import subprocess
+from itertools import pairwise
 from pathlib import Path
 from shutil import copyfile
 
@@ -118,6 +119,215 @@ def test_conferir_planeja_as_21_instancias_sem_busca(raiz_diagnostico: Path) -> 
     copyfile(entradas / "comp03.ctt", entradas / "comp15.ctt")
     with pytest.raises(ValueError):
         itc_lote.conferir(raiz_diagnostico)
+
+
+def test_lote_chaves_planeja_840_buscas_pareadas_e_alterna_a_ordem(
+    raiz_diagnostico: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def sem_busca(*args, **kwargs):
+        pytest.fail("A conferência do plano deve dispensar o motor")
+
+    monkeypatch.setattr(hibrido, "buscar", sem_busca)
+    plano = itc_lote.conferir_chaves(raiz_diagnostico)
+    sementes = tuple(range(1001, 1021))
+    assert tuple(plano["sementes"]) == sementes and plano["tempo_s"] == 180
+    assert plano["tarefas_por_semente"] == 42 and plano["total_tarefas"] == 840
+    assert tuple(plano["genes_por_aula"]) == (1, 2)
+    assert plano["motor_brkga"] == "api_cpp" and plano["rcl_tamanho"] == 3
+    assert plano["parametros_brkga"]["populacao"] == 30
+    particoes = plano["instancias"]
+    nomes = [f"comp{n:02}" for n in range(1, 22)]
+    assert [particoes[n] for n in nomes] == (
+        ["treino"] * 7 + ["validacao"] * 7 + ["avaliacao_final"] * 7)
+    tarefas = itc_lote._tarefas(particoes, sementes, 180, chaves=True)
+    assert len(tarefas) == 840
+    ordens = {}
+    for i in range(0, len(tarefas), 2):
+        a, b = tarefas[i:i + 2]
+        chave = (a["instancia"], a["semente"])
+        assert chave == (b["instancia"], b["semente"]) and chave not in ordens
+        assert a["particao"] == b["particao"] == particoes[a["instancia"]]
+        assert a["metodo"] == b["metodo"] == "brkga"
+        assert a["limite_s"] == b["limite_s"] == 180
+        assert (a["ordem_no_par"], b["ordem_no_par"]) == (1, 2)
+        assert {a["genes_por_aula"], b["genes_por_aula"]} == {1, 2}
+        ordens[chave] = a["genes_por_aula"]
+    assert set(ordens) == {(n, s) for n in nomes for s in sementes}
+    for n in nomes:
+        assert all(ordens[n, a] != ordens[n, b] for a, b in pairwise(sementes))
+    for s in sementes:
+        assert all(ordens[a, s] != ordens[b, s] for a, b in pairwise(nomes))
+    assert not (raiz_diagnostico / "outputs/itc").exists()
+
+
+def test_lote_chaves_toy_certifica_quatro_grades_e_retoma_so_o_erro(
+    raiz_diagnostico: Path, monkeypatch: pytest.MonkeyPatch, oficial: Path,
+) -> None:
+    raiz = raiz_diagnostico
+    sementes = (1001, 1002)
+    tempo_s = 2.0
+    nome = "lote_chaves_toy"
+    instancia = raiz / "data/instances/itc2007/cb_ctt/toy.ctt"
+    problema = ler_instancia(instancia)
+    monkeypatch.setattr(itc_lote, "_instancias", lambda _: {"toy": "treino"})
+    buscar = hibrido.buscar
+    chamadas = []
+    falha = (1001, 2)
+
+    def motor(decodificador, *, seed, **kwargs):
+        tarefa = (seed, decodificador.genes_por_aula)
+        chamadas.append(tarefa)
+        if tarefa == falha and chamadas.count(falha) == 1:
+            raise RuntimeError("Falha transitória no BRKGA de duas chaves")
+        return buscar(decodificador, seed=seed, **kwargs)
+
+    monkeypatch.setattr(hibrido, "buscar", motor)
+
+    def executar() -> Path:
+        return itc_lote.executar_chaves(raiz, nome=nome, sementes=sementes, tempo_s=tempo_s)
+
+    def ler_linhas(controle: Path) -> dict[tuple[int, int], dict]:
+        with (controle / "comparacao.csv").open(encoding="utf-8-sig", newline="") as arquivo:
+            linhas = list(csv.DictReader(arquivo, delimiter=";"))
+        por_par = {(int(r["semente"]), int(r["genes_por_aula"])): r for r in linhas}
+        assert len(por_par) == len(linhas) == 4
+        return por_par
+
+    controle = executar()
+    assert controle == raiz / "outputs/itc/brkga/campanhas" / nome
+    primeira = ler_linhas(controle)
+    assert set(primeira) == {(s, g) for s in sementes for g in (1, 2)}
+    assert chamadas == list(primeira)
+    assert [g for _, g in chamadas] in ([1, 2, 2, 1], [2, 1, 1, 2])
+    assert primeira[falha]["estado"] == "erro"
+    assert "Falha transitória" in primeira[falha]["erro"] and not primeira[falha]["fo"]
+    recibos = {}
+    for (s, g), linha in primeira.items():
+        if (s, g) != falha:
+            assert linha["estado"] == "aprovada"
+            recibo = controle / "tarefas/toy" / f"seed{s}" / f"g{g}" / "recibo.json"
+            recibos[recibo] = recibo.read_bytes()
+
+    assert executar() == controle
+    assert chamadas[4:] == [falha]
+    assert all(p.read_bytes() == dados for p, dados in recibos.items())
+    segunda = ler_linhas(controle)
+    versoes = {1: "itc_chave_compartilhada_mrv_rcl_v2", 2: "itc_duas_chaves_mrv_posicoes_rcl_v2"}
+    compilacoes = set()
+    for (s, g), linha in segunda.items():
+        assert (linha["instancia"], linha["metodo"], linha["estado"]) == (
+            "toy", "brkga", "aprovada")
+        assert linha["status_validacao"] == "certificada" and not linha["erro"]
+        assert 0 <= float(linha["tempo_primeira_melhor_s"]) <= tempo_s
+        assert float(linha["limite_s"]) == tempo_s
+        pasta = controle / "tarefas/toy" / f"seed{s}" / f"g{g}"
+        caminho = raiz / linha["registro"]
+        assert caminho.is_relative_to(pasta) and listar_registros(pasta) == [caminho]
+        registro = ler_registro(caminho, detalhar=True)
+        decoder = registro["entrada"]["decodificador"]
+        assert (decoder["genes_por_aula"], decoder["tamanho_cromossomo"]) == (
+            g, g * problema.total_aulas)
+        assert decoder["versao"] == linha["decodificador_brkga"] == versoes[g]
+        assert decoder["rcl_tamanho"] == 3 and registro["parametros_brkga"]["populacao"] == 30
+        motor_nativo = registro["configuracao"]["motor_brkga"]
+        assert motor_nativo["nome"] == "api_cpp"
+        compilacoes.add(motor_nativo["compilacao"]["sha256"])
+        assert registro["seed_brkga"] == s and registro["contabilidade"]["limite_s"] == tempo_s
+        orcamento = registro["orcamento"]
+        assert orcamento["orcamento_completo"] and orcamento["motivo_parada"] == "tempo"
+        grade = raiz / linha["grade"]
+        assert grade == caminho.with_suffix(".txt") and (raiz / linha["log_validador"]).is_file()
+        av = avaliar(problema, solucao_da_grade(registro["depois"]["solucao"]))
+        assert av.hard_ok and av.objetivo == int(linha["fo"]) == int(linha["validador_fo"])
+        conferir_oficial(oficial, instancia, grade, av)
+        preparo = registro["contabilidade"]["deslocamento_curva_s"]
+        eventos = registro["brkga"]["eventos_melhoria"]
+        primeira_fo = min(preparo + e["tempo_s"] for e in eventos if e["objetivo"] == av.objetivo)
+        assert float(linha["tempo_primeira_melhor_s"]) == pytest.approx(primeira_fo)
+    assert len(compilacoes) == 1
+
+    assert executar() == controle and ler_linhas(controle) == segunda
+    assert chamadas[4:] == [falha]
+    with pytest.raises(ValueError):
+        itc_lote.executar_chaves(raiz, nome=nome, sementes=sementes, tempo_s=tempo_s + 1)
+    par = controle / "tarefas/toy/seed1001"
+    um, dois, reserva = par / "g1", par / "g2", par / "reserva"
+    um.rename(reserva)
+    dois.rename(um)
+    try:
+        with pytest.raises(ValueError, match="Recibo"):
+            executar()
+        assert ler_linhas(controle) == segunda
+    finally:
+        um.rename(dois)
+        reserva.rename(um)
+    log = raiz / segunda[falha]["log_validador"]
+    log.write_bytes(log.read_bytes() + b"alterado")
+    with pytest.raises(ValueError, match="evidências"):
+        executar()
+    assert chamadas[4:] == [falha]
+
+
+def test_lote_chaves_retoma_exportacao_interrompida_sem_alterar_busca_selada(
+    raiz_diagnostico: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from timetable.experiments import itc
+
+    raiz = raiz_diagnostico
+    nome = "toy_queda_exportacao"
+    monkeypatch.setattr(itc_lote, "_instancias", lambda _: {"toy": "treino"})
+    exportar = itc.exportar_oficial
+
+    def falhar_exportacao(registro: dict, destino: Path) -> None:
+        if registro["entrada"]["decodificador"]["genes_por_aula"] == 2:
+            raise OSError("Falha de exportação após a busca")
+        exportar(registro, destino)
+
+    def executar() -> Path:
+        return itc_lote.executar_chaves(raiz, nome=nome, sementes=(1001,), tempo_s=2.0)
+
+    with monkeypatch.context() as primeira:
+        primeira.setattr(itc, "exportar_oficial", falhar_exportacao)
+        controle = executar()
+    tarefa = controle / "tarefas/toy/seed1001/g2"
+    t1, t2, t3 = (tarefa / f"t{i}" for i in (1, 2, 3))
+    anterior = (tarefa / "t1.json").read_bytes()
+    dados = json.loads(anterior)["dados"]
+    assert dados["tentativa_busca"] == "t1"
+    assert dados["linha"]["estado"] == "erro" and "Falha de exportação" in dados["linha"]["erro"]
+    registro_path, = listar_registros(t1)
+    assert not registro_path.with_suffix(".txt").exists()
+    registro = ler_registro(registro_path, detalhar=True)
+    assert registro["orcamento"]["orcamento_completo"]
+    selado = inventario(t1)
+
+    def nao_reexecutar(*args, **kwargs):
+        pytest.fail("Busca já selada em t1")
+
+    monkeypatch.setattr(hibrido, "buscar", nao_reexecutar)
+    publicar = itc_lote.escrever_atomico
+
+    def cair_antes_do_recibo(path: Path, dados: bytes) -> None:
+        if path == tarefa / "t2.json":
+            raise KeyboardInterrupt
+        publicar(path, dados)
+
+    with monkeypatch.context() as segunda:
+        segunda.setattr(itc_lote, "escrever_atomico", cair_antes_do_recibo)
+        with pytest.raises(KeyboardInterrupt):
+            executar()
+    grade_t2 = (t2 / "grade.txt").read_bytes()
+    assert not (tarefa / "t2.json").exists() and (tarefa / "recibo.json").read_bytes() == anterior
+    assert inventario(t1) == selado
+    assert executar() == controle
+    recibo = json.loads((tarefa / "recibo.json").read_bytes())["dados"]
+    assert (recibo["tentativa"], recibo["tentativa_busca"]) == ("t3", "t1")
+    linha = recibo["linha"]
+    assert linha["estado"] == "aprovada"
+    assert linha["fo"] == registro["depois"]["avaliacao"]["objetivo"]
+    assert raiz / linha["registro"] == registro_path and raiz / linha["grade"] == t3 / "grade.txt"
+    assert (t3 / "grade.txt").read_bytes() == grade_t2 == (t2 / "grade.txt").read_bytes()
+    assert inventario(t1) == selado and (tarefa / "t1.json").read_bytes() == anterior
 
 
 def test_toy_real_retoma_par_com_erro_e_confere_evidencias(

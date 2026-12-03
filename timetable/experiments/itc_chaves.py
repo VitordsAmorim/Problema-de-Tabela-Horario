@@ -1,4 +1,4 @@
-"""Comparação pareada do BRKGA ITC com uma ou duas chaves na mesma instância UD2."""
+"""Comparação pareada do BRKGA de uma e duas chaves nas instâncias do ITC-2007/UD2."""
 
 import argparse
 import csv
@@ -15,18 +15,20 @@ from uuid import uuid4
 from timetable.solver.brkga import compilar_api
 from timetable.solver.brkga.itc2007 import decodificador_itc
 
+from . import itc_lote
 from .armazenamento import area_preservada, area_teste, caminho_teste
 from .brkga import assinatura_execucao
 from .brkga_cli import carregar
 from .catalogo import registrar_tarefa
 from .comparacao.protocolo import ambiente
-from .itc_lote import _instancias
-from .itc_lote_metodos import CONFIG, PROBLEMA, executar_metodo
+from .itc_iniciais import identidade_modelo
+from .itc_lote_metodos import CONFIG, PROBLEMA, conferir_perfil_brkga, executar_metodo
 from .itc_lote_validacao import avaliar_execucao, compilar_validador, ler_referencias
 from .persistencia import escrever_atomico, serializar_json, sha256_bytes, travar_diretorio
 from .revisoes import codigo_em_execucao, raiz_dados
 
-INSTANCIAS = ("toy", *(f"comp{i:02d}" for i in range(1, 22)))
+INSTANCIAS_OFICIAIS = tuple(f"comp{i:02d}" for i in range(1, 22))
+INSTANCIAS = ("toy", *INSTANCIAS_OFICIAIS)
 BRACOS = {1: "1_chave", 2: "2_chaves"}
 
 
@@ -59,14 +61,7 @@ def _avaliar(raiz: Path, pasta: Path, linha: dict, plano: dict, entrada: Path, v
         linha["grade"] = grade.relative_to(pasta).as_posix()
     if registro["execucao_status"] == "interrompida":
         raise KeyboardInterrupt
-    saldo_s = registro["contabilidade"]["limite_busca_s"]
-    esperados = dict(plano["parametros_brkga"], tempo_max_s=saldo_s)
-    if (registro["configuracao"]["motor_brkga"]["compilacao"] != plano["compilacao_api"]
-            or registro["instancia_sha256"] != plano["instancia_sha256"]
-            or registro["protocolo"]["configuracao_base_sha256"] != plano["configuracao_sha256"]
-            or registro["entrada"]["decodificador"]["rcl_tamanho"] != plano["rcl_tamanho"]
-            or registro["parametros_brkga"] != esperados):
-        raise ValueError("A execução diverge da entrada, configuração ou API do par")
+    conferir_perfil_brkga(registro, plano, plano["instancia_sha256"], genes)
     try:
         resultado = avaliar_execucao(registro, entrada, grade, validador, referencias, log)
     finally:
@@ -99,7 +94,7 @@ def executar(raiz: Path, instancia: str, *, semente: int = 7, tempo_s: float = 1
     entrada = raiz / "data/instances/itc2007/cb_ctt" / (instancia + ".ctt")
     sha_instancia = sha256_bytes(entrada.read_bytes())
     if instancia != "toy":
-        _instancias(raiz)  # Confere os bytes das entradas de competição no manifesto oficial.
+        itc_lote._instancias(raiz)  # Confere os bytes no manifesto oficial.
     config = CONFIG / "brkga.toml"
     base, rcl = carregar(config, PROBLEMA)
     refs = raiz / "config/itc2007/cb_ctt/referencias_publicadas.json"
@@ -114,6 +109,7 @@ def executar(raiz: Path, instancia: str, *, semente: int = 7, tempo_s: float = 1
         "instancia_sha256": sha_instancia, "semente": semente,
         "tempo_s_por_versao": tempo_s, "ambiente": ambiente_local, "codigo": codigo,
         "motor_brkga": "api_cpp", "compilacao_api": compilacao, "rcl_tamanho": rcl,
+        "modelo_sha256": identidade_modelo(),
         "parametros_brkga": asdict(replace(base, populacao=30, criterio_parada="tempo",
                                            tempo_max_s=tempo_s)),
         "configuracao_sha256": sha256_bytes(config.read_bytes()),
@@ -179,14 +175,35 @@ def executar(raiz: Path, instancia: str, *, semente: int = 7, tempo_s: float = 1
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("instancia", choices=INSTANCIAS)
-    ap.add_argument("--semente", type=int, default=7)
+    ap.add_argument("instancia", choices=(*INSTANCIAS, "todas"),
+                    help="Use 'todas' para as 21 instâncias com 20 sementes pareadas")
+    ap.add_argument("--semente", type=int, help="Semente do par em instância única (padrão: 7)")
     ap.add_argument("--tempo-s", type=float, default=180, help="Segundos totais por versão")
     ap.add_argument("--teste", action="store_true", help="Usar o slot de teste substituível")
+    ap.add_argument("--conferir", action="store_true",
+                    help="Conferir o plano de 'todas' sem iniciar a campanha")
     args = ap.parse_args(argv)
+    lote = args.instancia == "todas"
+    if lote and (args.teste or args.semente is not None or args.tempo_s != 180):
+        ap.error("'todas' usa 20 sementes pareadas e 180 s por versão em campanha preservada")
+    if args.conferir and not lote:
+        ap.error("--conferir requer 'todas'")
+    raiz = raiz_dados()
     try:
-        pasta = executar(raiz_dados(), args.instancia, semente=args.semente, tempo_s=args.tempo_s,
-                         teste=args.teste)
+        if args.conferir:
+            plano = itc_lote.conferir_chaves(raiz)
+            total = plano["total_tarefas"]
+            print(f"{total} execuções de {plano['tempo_s']:g} s "
+                  f"({total * plano['tempo_s'] / 3600:g} h de busca sequencial).")
+            return 0
+        if lote:
+            pasta = itc_lote.executar_chaves(raiz)
+            previstas = len(INSTANCIAS_OFICIAIS) * len(itc_lote.SEMENTES_CHAVES) * len(BRACOS)
+        else:
+            seed = 7 if args.semente is None else args.semente
+            pasta = executar(raiz, args.instancia, semente=seed, tempo_s=args.tempo_s,
+                             teste=args.teste)
+            previstas = len(BRACOS)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
@@ -194,7 +211,14 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Resumo: {csv_path}")
     with csv_path.open(encoding="utf-8-sig", newline="") as arquivo:
         linhas = list(csv.DictReader(arquivo, delimiter=";"))
-    return 0 if len(linhas) == 2 and all(linha["estado"] == "aprovada" for linha in linhas) else 1
+    aprovadas = sum(linha["estado"] == "aprovada" for linha in linhas)
+    print(f"{aprovadas}/{previstas} execuções com grade aprovada pelo validador oficial.")
+    if lote:
+        sem_solucao = sum(linha["estado"] == "sem_solucao" for linha in linhas)
+        print(f"Sem grade factível = {sem_solucao} | "
+              f"Pendentes ou com falha = {previstas - aprovadas - sem_solucao}")
+        return 0 if len(linhas) == previstas == aprovadas + sem_solucao else 1
+    return 0 if len(linhas) == previstas == aprovadas else 1
 
 
 if __name__ == "__main__":

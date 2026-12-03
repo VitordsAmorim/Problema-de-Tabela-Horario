@@ -15,6 +15,7 @@ from timetable.solver.construtivos.itc2007.cb_ctt import ParametrosConstrucao
 from . import brkga, itc
 from .brkga_cli import carregar as carregar_brkga
 from .comparacao.adaptadores import observacao
+from .comparacao.orcamento import contabilidade
 from .itc_iniciais import carregar_referencia, identidade_pedido, ler_objeto, preparar_inicial
 from .persistencia import escrever_atomico, serializar_json, sha256_bytes, travar_diretorio
 from .registros import ler_registro, registro_existe
@@ -107,9 +108,32 @@ def _grade_no_prazo(registro: dict, instancia: Path, txt: Path) -> Path | None:
     return txt
 
 
+def conferir_perfil_brkga(registro: dict, plano: dict, instancia_sha256: str,
+                         genes_por_aula: int) -> None:
+    """Confere o perfil efetivo e o saldo de busca antes de certificar um braço do par."""
+    limite = plano["tempo_s"] if "tempo_s" in plano else plano["tempo_s_por_versao"]
+    tempos = registro["tempos_s"]
+    conta = contabilidade(limite, tempos["preparacao"] + tempos["pre_validacao_cli"], 0.0)
+    esperados = dict(plano["parametros_brkga"], tempo_max_s=conta["limite_busca_s"])
+    entrada = registro["entrada"]
+    dec = entrada["decodificador"]
+    motor = registro["configuracao"]["motor_brkga"]
+    if (registro["contabilidade"] != conta
+            or registro["orcamento"]["tempo_max_s"] != conta["limite_busca_s"]
+            or motor["nome"] != "api_cpp" or motor["compilacao"] != plano["compilacao_api"]
+            or registro["instancia_sha256"] != instancia_sha256
+            or registro["protocolo"]["configuracao_base_sha256"] != plano["configuracao_sha256"]
+            or ("modelo_sha256" in plano and entrada["modelo_sha256"] != plano["modelo_sha256"])
+            or dec["rcl_tamanho"] != plano["rcl_tamanho"] or dec["genes_por_aula"] != genes_por_aula
+            or dec["versao"] != plano["versoes"][str(genes_por_aula)]
+            or registro["parametros_brkga"] != esperados):
+        raise ValueError("A execução diverge da entrada, configuração ou API do par")
+
+
 def executar_metodo(
     metodo: str, instancia: Path, manifesto: Path | None, seed: int, seed_construcao: int,
     tempo_s: float, codigo: dict, destino: Path, *, genes_por_aula: int | None = None,
+    destino_txt: Path | None = None,
 ) -> tuple[dict, Path | None]:
     """Executa ou recupera uma tarefa canônica. Sem incumbente no prazo, devolve TXT nulo."""
     if metodo not in {"alns", "brkga"} or not math.isfinite(tempo_s) or tempo_s <= 0:
@@ -173,4 +197,7 @@ def executar_metodo(
                     or decoder["versao"] != protocolo["decodificador_brkga"]
                     or registro["configuracao"]["motor_brkga"]["nome"] != "api_cpp"):
                 raise ValueError("Representação ou motor do registro BRKGA diverge do pedido")
-        return registro, _grade_no_prazo(registro, instancia, path.with_suffix(".txt"))
+        txt = path.with_suffix(".txt")
+        if destino_txt is not None and not txt.exists():
+            txt = destino_txt
+        return registro, _grade_no_prazo(registro, instancia, txt)
