@@ -1,8 +1,8 @@
 # Orientações para agentes
 
 Dissertação de mestrado (PPGI/UFES) e artigo SBPO sobre tabela-horário universitária:
-o artigo apresenta o ALNS UFES e ITC-2007 CB-CTT/UD2 com modelos separados e inclui a seção
-e a tabela exploratórias do BRKGA UFES, com os orçamentos de cada coleta. O projeto
+o artigo apresenta resultados do ALNS e do BRKGA para a UFES e o ITC-2007 CB-CTT/UD2,
+com modelos separados e com os orçamentos de cada coleta. O projeto
 também oferece MILP (CPLEX, HiGHS ou GLPK). Prioridade: correção do modelo,
 rastreabilidade e validade experimental. O índice dos guias é a seção Guias do
 [README](README.md#guias); este arquivo traz só as regras que um agente não pode quebrar.
@@ -304,6 +304,19 @@ Localmente, testes ITC exigem `g++`, os de CPLEX são pulados sem a extensão e 
 exige `Rscript`; skip não valida a integração. Comandos em [tests/README.md](tests/README.md).
 
 ## Documentação
+
+Para alterar o artigo ou a dissertação, editar sempre os fontes LaTeX correspondentes.
+Quando ambos publicarem a mesma tabela, atualizar os dados em `Artigo_Dissertacao/tabelas/`
+e conferir a inclusão nos dois textos. Depois de cada alteração, recompilar cada documento
+afetado e entregar seu PDF atualizado. Executar os comandos no diretório de cada documento:
+
+- Artigo, em `Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/`:
+  `latexmk -pdf -jobname=tabela_horario_atualizado tabela_horario.tex`.
+- Dissertação, em `Artigo_Dissertacao/dissertacao_mestrado/`:
+  `latexmk -pdf dissertacao-vitor_amorim.tex`.
+
+Conferir as referências cruzadas e verificar no PDF em `build/` se a alteração aparece
+por inteiro e com dados e legendas legíveis. Esta orientação vale para todos os assistentes.
 
 Guias vigentes: `docs/` (execução, modelo, experimentos, espaço de busca, ITC, BRKGA e CPLEX),
 `outputs/README.md`, `data/pacotes_instancias/README.md` e `docs/referencias/README.md`.

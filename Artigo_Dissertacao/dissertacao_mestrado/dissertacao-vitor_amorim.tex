@@ -271,14 +271,15 @@ certificados do HiGHS na campanha complementar. O GLPK atingiu a FO ótima
 na Toy e em quatro instâncias de Vitória, com parada por tempo.
 O BRKGA com uma chave por aula, sintonizado a 600 segundos e avaliado a
 180 segundos, encontrou grades factíveis em 55 de 60 execuções. As cinco
-tentativas sem solução factível ocorreram em Alegre 2026/2. No ITC, os testes
-de correção recorrem ao validador oficial.
-Os resultados exploratórios do ALNS
-permitem comparação com valores publicados. A avaliação final dos dois
-métodos no ITC permanece aberta.
+tentativas sem solução factível ocorreram em Alegre 2026/2. No ITC, o
+validador oficial confirmou as 42 grades de um diagnóstico com uma semente
+de busca e 180 segundos por execução na mesma máquina. O ALNS obteve custo
+menor que o BRKGA nas 21 instâncias e atingiu os ótimos de 5 em
+\texttt{comp01} e zero em \texttt{comp11}. A avaliação final com múltiplas
+sementes permanece aberta.
 Sementes, hashes, código e avaliação
 canônica sustentam a rastreabilidade. A auditoria de exposição das reservadas,
-a comparação na mesma máquina com amostras pareadas e a ablação da seleção reativa permanecem
+a comparação UFES na mesma máquina com amostras pareadas e a ablação da seleção reativa permanecem
 pendentes; os resultados disponíveis não demonstram generalização independente.
 
 \textbf{Palavras-chave}: tabela-horário universitária. ALNS. BRKGA. irace.
@@ -306,12 +307,14 @@ from the follow-up runs. GLPK reached the optimal objective value on the
 Toy and on four Vitória instances, stopping at its time limit.
 The single-key BRKGA, tuned at 600 seconds and evaluated at 180 seconds,
 found feasible schedules in 55 of 60 runs. All five unsuccessful runs
-occurred on Alegre 2026/2. For ITC, correctness tests use the official validator.
-Exploratory ALNS results are compared with published
-values. The final benchmark evaluation of both methods remains open.
+occurred on Alegre 2026/2. On the ITC benchmark, the official validator
+confirmed all 42 schedules from a single-seed experiment with 180 seconds
+per run on the same machine. ALNS reached a lower cost than BRKGA on all
+21 instances and matched the optima of 5 on \texttt{comp01} and zero on
+\texttt{comp11}. A final evaluation with multiple seeds remains open.
 Seeds, hashes, source code and canonical
 evaluation support traceability. The audit of prior exposure to reserved
-instances, comparison on the same machine with paired samples and reactive-selection ablation
+instances, a paired UFES comparison on the same machine and reactive-selection ablation
 remain pending; available results do not demonstrate independent generalization.
 
 \textbf{Keywords}: university timetabling. ALNS. BRKGA. irace. reactive selection.

@@ -162,15 +162,33 @@ MILP UFES como referência separada.
 Comparar números de iterações entre essas implementações não equaliza
 orçamento computacional nem capacidade do reparo.
 
-\citeonline{ceschia:26} reexaminam busca local para CB-CTT e desenvolvem
-Simulated Annealing com a vizinhança LectureKick, vieses de amostragem e
-calibração em dados artificiais. A avaliação inclui o limite temporal da
+\citeonline{ceschia:26} reexaminam a busca local para o CB-CTT e propõem a
+vizinhança \textit{LectureKick}. No \textit{LectureMove} de
+\citeonline{muller:09}, quando uma aula é movida para uma posição ocupada,
+a aula deslocada assume o período e a sala liberados pela primeira. O
+\textit{LectureKick} amplia as opções de realocação ao permitir que a aula
+deslocada ocupe também uma terceira combinação disponível de período e sala
+que preserve a factibilidade da grade. Os autores empregam essa vizinhança
+em um \textit{Simulated Annealing} com vieses de amostragem e calibração em
+dados artificiais. A avaliação inclui o limite temporal da
 competição e orçamentos ampliados. O trabalho reforça a importância de
 avaliar escolhas de movimento e condições de execução, em vez de atribuir
 o resultado apenas ao nome da metaheurística. Aqui, a comparação temporal
 e a ablação são necessárias para identificar o alcance dos mecanismos
 propostos; resultados exploratórios não estabelecem competitividade frente
 aos métodos desse benchmark.
+
+No ALNS desta dissertação, cada movimento resulta da aplicação sucessiva de
+um operador de destruição e de um operador de reparo. Tomando como referência
+os operadores que \citeonline{kiefer:17} desenvolveram para o CB-CTT,
+propomos operadores que incorporam as penalidades da UFES à escolha das
+aulas a remover e das posições em que reinseri-las. Por exemplo, o operador
+de destruição voltado às janelas docentes favorece professores com mais
+períodos vagos entre aulas. Nos dias em que há janelas, considera para
+remoção a primeira e a última aula do professor. O reparo voltado à mesma
+penalidade escolhe, para cada aula, a inserção viável que deixa a grade com
+o menor custo de janelas, usando o custo total da grade como critério de
+desempate. A Seção~\ref{sec:alns-ufes} descreve esses operadores.
 
 \section{Adaptação reativa e atribuição de qualidade}
 \label{sec:literatura-reativa}

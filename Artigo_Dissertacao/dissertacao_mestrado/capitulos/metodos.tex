@@ -127,7 +127,8 @@ Se $\Delta=10$ e $T=20$, a probabilidade é aproximadamente 0,6065;
 com $T=2$, cai para 0,0067. A redução da temperatura torna a busca menos
 tolerante a pioras da mesma magnitude.
 
-No perfil ITC aqui descrito,
+No piloto histórico do ALNS para o ITC (Seção~\ref{sec:irace-itc}), a temperatura
+inicial dependia do custo da grade construída, segundo a expressão
 $T_0=X\max(F(s_0),10^{-9})/\ln 2$.
 Assim, uma piora de $XF(s_0)$ tem probabilidade inicial de aceitação 0,5,
 quando $F(s_0)>0$. Para horizonte $I$ e razão $\rho_T\in(0,1)$,
@@ -135,10 +136,11 @@ $\beta=\rho_T^{1/I}$ e $T_{\min}=\rho_TT_0$;
 o resfriamento aplica $T\leftarrow\max(T_{\min},\beta T)$.
 A razão térmica $\rho_T$ não é a probabilidade de herança do BRKGA.
 
-Na sintonia temporal UFES, escolhem-se diretamente temperaturas absolutas
+No diagnóstico temporal ITC e na sintonia temporal UFES, definem-se temperaturas absolutas
 $T_0$ e $T_{\min}$, e deriva-se $\beta=(T_{\min}/T_0)^{1/H}$.
-O horizonte $H$ vem do piloto na máquina de execução; após alcançá-lo,
-a temperatura fica no piso enquanto houver orçamento de tempo.
+No diagnóstico ITC, os valores de base foram $T_0=50$, $T_{\min}=0{,}05$ e
+$H=740$ iterações. Na sintonia UFES, o piloto na máquina de execução fornece
+$H$. Após esse horizonte, a temperatura permanece no piso até o fim do orçamento.
 Não há escolha de modo térmico nem razão relativa adicional no espaço
 de onze parâmetros. O custo publicado é o da melhor grade factível no prazo.
 

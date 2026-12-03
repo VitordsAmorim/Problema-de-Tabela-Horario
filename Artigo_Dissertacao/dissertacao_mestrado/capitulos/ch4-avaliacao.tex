@@ -8,6 +8,8 @@ de cada método e sua aplicação às doze instâncias UFES. A
 avaliação do ALNS compreende 240 execuções na Brisingr e a do BRKGA com
 uma chave por aula, 60 execuções na VIXNBK235659. Cada execução dispõe de
 180~s. As máquinas, as sementes e o tempo de sintonia diferem entre os métodos.
+No ITC, os dois métodos foram executados na Brisingr com o mesmo orçamento
+e uma semente de busca, produzindo 42 grades para comparação com as referências UD2.
 
 \section{Partições, orçamento e unidade experimental}
 O treino UFES contém ALG\_20232, ALG\_20241, ALG\_20251, VIX\_20232,
@@ -48,7 +50,7 @@ amostral, mediana, melhor e pior FO, factibilidade e orçamento executado.
 O menor valor entre sementes mede a melhor execução observada, sem representar
 o comportamento típico do algoritmo.
 
-Cada repetição da coleta temporal tem orçamento total de 180~s. O ALNS usa
+Cada repetição da coleta temporal UFES tem orçamento total de 180~s. O ALNS usa
 20 sementes por instância e inclui a preparação e o crédito da construção no
 tempo total. O BRKGA usa cinco sementes por instância e gera a população
 inicial dentro do prazo. O horizonte térmico regula o resfriamento do ALNS.
@@ -66,7 +68,8 @@ entre implementações e máquinas.
 \label{sec:evidencia-itc-ufes}
 
 \textbf{1. Correção no ITC.} Para cada uma das 21 instâncias,
-o teste do ALNS parte de uma grade construída, executa 12 iterações e exige
+o teste do ALNS parte de uma grade construída, simula um segundo por iteração
+sob um limite de 12 segundos e exige
 uma solução final factível com custo igual ou inferior ao da inicial.
 O teste do BRKGA decodifica um cromossomo por instância. Nos dois casos, a
 grade é exportada e o validador oficial recalcula as quatro contagens de
@@ -75,30 +78,50 @@ A concordância das oito parcelas verifica a avaliação da grade. A factibilida
 exige zero violações duras e uma saída aceita sem avisos. No BRKGA, o teste
 abrange a decodificação do cromossomo antes da evolução populacional.
 
-\textbf{2. Qualidade no ITC.} Quão perto as grades factíveis de cada método
-chegam dos custos publicados para a mesma instância UD2? A Tabela~13 de
-\citeonline{ceschia:23} apresenta limites inferiores e custos de soluções
-conhecidas. O confronto requer a FO oficial, a frequência de sucesso e o
-orçamento por execução. No piloto do ALNS (Seção~\ref{sec:irace-itc}), após
-84 avaliações de sintonia, a configuração escolhida foi comparada à de base
-em 28 execuções de validação.
+\textbf{2. Qualidade no ITC.} A Tabela~\ref{tab:itc-diagnostico-180s} compara
+as configurações de base nas 21 instâncias, com uma execução por método e instância
+na Brisingr, semente de busca 7 e orçamento total de 180~s. No ALNS, o relógio
+inclui a preparação e o tempo da construção local da inicial com a semente 42.
+O BRKGA forma a própria população de 30 indivíduos dentro do prazo, com uma chave
+por aula. Em cada uma das 42 grades, o validador oficial confirmou as quatro
+contagens de violações duras iguais a zero e as quatro parcelas de custo.
 
-O diagnóstico de orçamento do ALNS
-reuniu 252 execuções factíveis nas 21 instâncias. Para cada uma, foram usadas
-três sementes em cada limite de 360, 720, 1.440 e 2.880 iterações, com teto
-de 2.400 segundos por execução. Em \texttt{comp01}, o menor custo entre
-as doze execuções foi 17, a 1.440 iterações, ante o ótimo publicado de 5.
-Em \texttt{comp11}, o menor custo foi zero, a 720 iterações, e atingiu o
-ótimo publicado. Os mínimos abrangem orçamentos distintos, e as instâncias
-reservadas participaram do diagnóstico. A
-avaliação final do ALNS segundo o protocolo de teste e o confronto das grades
-finais do BRKGA com as referências publicadas continuam pendentes.
-% Origem dos resultados locais já documentados: Artigo_SBPO2026_LaTeX/tabela_horario.tex,
-% tab:itc-referencias, coluna FO ALNS melhor. Os dois mínimos citados usam a semente 211.
+\begin{table}[htbp]
+\centering\small
+\caption{Melhor função objetivo factível e tempo até sua primeira ocorrência nas
+21 instâncias do ITC-2007, com 180~s por execução.}
+\label{tab:itc-diagnostico-180s}
+\input{../tabelas/itc_diagnostico_21.tex}
+\fonte{Execuções na Brisingr. Referências da Tabela~13 de
+\citeonline{ceschia:23} e do
+\href{https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2}{catálogo OptHub
+da Universidade de Udine}, consultado em outubro de 2026.}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Na coluna de referência, o negrito indica os 17 ótimos comprovados. Os demais
+valores são os melhores custos factíveis documentados para cada entrada.
+O catálogo conserva 64 para \texttt{comp03} e 62 para \texttt{comp15}, que
+representam o mesmo problema após renomeação das salas. Para \texttt{comp05} e
+\texttt{comp12}, as grades disponíveis no OptHub dão os custos 283 e 289.
+\end{minipage}
+\end{table}
 
-\textbf{3. Validade na UFES.} Um bom desempenho no ITC reforçaria a confiança
-no ciclo de destruição e reparo do ALNS e no motor evolutivo do BRKGA.
-Na UFES, cada método precisa ainda respeitar a escolha de professor elegível,
+Para a semente 7, o ALNS obteve FO menor nos 21 pares. Em \texttt{comp01},
+atingiu o limite inferior de 5 aos 71,02~s. Em \texttt{comp11}, atingiu FO
+zero aos 7,65~s. O BRKGA terminou essas instâncias com FO 300 e 98,
+respectivamente. A mediana do tempo até a melhor FO, entre as 21 instâncias,
+foi 152,40~s no ALNS e 162,33~s no BRKGA. Cada par descreve apenas a semente
+observada. A variabilidade entre sementes e a avaliação final dos métodos
+nas instâncias reservadas permanecem em aberto.
+
+Em um diagnóstico histórico, o ALNS produziu 252 grades factíveis nas 21
+instâncias, com três sementes para cada limite de 360, 720, 1.440 e 2.880
+iterações e teto de 2.400~s por execução. Os mínimos nessa coleta foram 17
+em \texttt{comp01} e zero em \texttt{comp11}. O piloto histórico da
+Seção~\ref{sec:irace-itc} empregou 84 avaliações de sintonia e comparou a
+configuração escolhida à de base em 28 execuções de validação.
+
+\textbf{3. Validade na UFES.} Na UFES, cada método precisa respeitar a escolha de professor elegível,
 a capacidade obrigatória das salas e as fixações. O avaliador UFES confere
 essas regras e calcula as seis parcelas da FO. Com a configuração selecionada
 para cada método, o ALNS entregou 240 grades factíveis e o BRKGA, 55 em 60
@@ -403,8 +426,10 @@ instância.
 
 Os tempos de máquinas diferentes, as execuções com e sem perfilamento e os
 resultados de orçamento incompleto são apresentados separadamente.
-O piloto ITC de 84 avaliações e 28 execuções de validação não constitui
-avaliação competitiva final. Na UFES, as diferenças de máquina, número de
+O diagnóstico temporal do ITC manteve as configurações de base nas três
+partições e utilizou uma única semente de busca. Assim, os 21 pares
+descrevem essa realização e incluem duas entradas equivalentes.
+Na UFES, as diferenças de máquina, número de
 sementes e orçamento de sintonia limitam a comparação entre ALNS e BRKGA.
 O desempenho relativo requer uma avaliação com esses fatores controlados.
 Isolar o efeito da seleção reativa exige ainda a ablação.

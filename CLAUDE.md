@@ -2,6 +2,9 @@
 
 @AGENTS.md
 
+Nas alterações do artigo e da dissertação, siga o fluxo de edição em LaTeX, compilação
+e conferência dos PDFs descrito em [Documentação](AGENTS.md#documentação).
+
 Na Brisingr, desenvolva na `development` no checkout principal e preserve os três
 worktrees de campanhas indicados no guia acima.
 Quando uma entrega estiver pronta, recomende a promoção à `main`. Informe o hash do commit,

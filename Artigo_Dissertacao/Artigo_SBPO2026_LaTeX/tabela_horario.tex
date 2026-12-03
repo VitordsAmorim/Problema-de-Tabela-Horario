@@ -96,7 +96,8 @@ por instância e orçamento de 180~s. A FO média caiu de 11,96\% a 92,47\%
 em relação à grade construtiva inicial, conforme a instância. O CPLEX
 certificou os ótimos das doze instâncias reais. A melhor FO do ALNS ficou
 a menos de 5\% do ótimo em dez delas. O BRKGA de uma chave obteve grades
-factíveis em 55 de 60 execuções. A comparação entre métodos é descritiva.
+factíveis em 55 de 60 execuções. No diagnóstico ITC de uma semente e 180~s,
+o ALNS obteve FO menor que o BRKGA nas 21 entradas e atingiu dois ótimos.
 O efeito da seleção reativa requer ablação frente à seleção uniforme.
 % DADOS-RESUMO: substituir o fechamento somente após concluir os contrastes
 % da Seção de análise confirmatória, identificando magnitude e alcance.
@@ -116,8 +117,10 @@ ALNS produced feasible timetables in all 240 runs with 20 seeds per instance
 and 180~s per run. Mean objective values fell by 11.96\% to 92.47\% relative
 to the initial constructive timetable, depending on the instance. The best ALNS
 objective was within 5\% of the CPLEX-certified optimum on ten instances.
-The single-key BRKGA found feasible timetables in 55 of 60 runs. The comparison
-is descriptive. Isolating the effect of reactive selection requires a uniform-selection control.
+The single-key BRKGA found feasible timetables in 55 of 60 runs. In the single-seed,
+180~s ITC comparison, ALNS obtained lower costs than BRKGA on all 21 entries and
+reached two proven optima. Isolating the effect of reactive selection requires a
+uniform-selection control.
 \end{abstract}
 \medskip
 \begin{keywords}
@@ -151,8 +154,8 @@ experimental que separa o efeito do seletor do desempenho do método completo.
 As perguntas são: \textbf{Q1}, qual o efeito de substituir a seleção reativa
 por uniforme na configuração congelada? \textbf{Q2}, como ALNS e BRKGA se
 comparam sob o mesmo orçamento? \textbf{Q3}, quais componentes e trajetórias
-explicam as diferenças observadas? O ITC-2007 CB-CTT/UD2 delimita a
-transferência da estrutura de busca, com regras e sintonia próprias.
+explicam as diferenças observadas? No ITC-2007 CB-CTT/UD2, com regras
+próprias, avaliamos os dois métodos em um diagnóstico com uma semente.
 A evidência sobre as meta-heurísticas é preliminar. A
 Seção~\ref{sec:analise-confirmatoria} descreve as campanhas necessárias
 para responder às três perguntas.
@@ -476,11 +479,12 @@ melhorias por tempo.
 O BRKGA usa brkgaAPI \citep{toso:15} em C++, decodificador Python,
 uma população, uma thread e nenhuma busca local.
 Para $n=|A|$ aulas, a versão de uma chave usa $x\in[0,1)^n$.
-O decodificador prioriza aulas fixas e domínios restritos. A chave $u$
+Na UFES, as aulas fixas têm prioridade. Em ambos os modelos, a cada
+inserção o decodificador prioriza a aula com menos posições admissíveis. A chave $u$
 da aula desempata a prioridade e escolhe a inserção de posição
 $1+\lfloor um\rfloor$ entre $m\leq L$ candidatas ordenadas por custo
 incremental, com desempates estáveis.
-Sem inserção admissível, a aula fica ausente. A referência define as fixações.
+Sem inserção admissível, a aula fica ausente. Na UFES, a referência define as fixações.
 A fitness ordena não factibilidade, outras violações, faltantes e FO.
 Publica-se só a melhor factível validada no prazo, incluindo preparação e
 decodificação. Gerações não são iterações ALNS.
@@ -782,107 +786,45 @@ diferenças acompanham os testes; não rejeitar a hipótese nula não prova equi
 Com quatro diferenças não nulas, o menor p bilateral exato de Wilcoxon
 é 0,125; mais sementes não aumentam o número de instâncias.
 
-\subsection{ITC-2007: evidência exploratória e referências}
-Comp01--comp07 são treino; comp08--comp14, validação;
-comp15--comp21, avaliação final prevista. Correção nas 21 não escolhe parâmetros.
-Comp03 e comp15 equivalem sob renomeação de salas, duplicidade também
-identificada por \citet{decoster:22}. A partição mantém comp15 e prevê
-análise adicional sem ela devido à sobreposição com o treino.
-O piloto teve 84 avaliações de sintonia e 28 de validação, duas sementes;
-sua revisão científica não foi preservada e o Rdata foi reconstruído por
-replay dos custos, exigindo nova coleta para conclusões competitivas.
-
-A Tabela~\ref{tab:itc-referencias} conserva limites de \citet{ceschia:23}
-e do OptHub (1/10/2026) \citep{opthub:26}: 17 entradas têm limites coincidentes.
-Soluções externas 283 (comp05), 289 (comp12) e 62 (comp15) foram revalidadas
-com renomeação de salas; 289 também consta em \citet{ceschia:26}.
-Não são resultados deste ALNS, e seus orçamentos são heterogêneos.
-
-\emph{Base}: uma execução (semente 7) no treino; médias das sementes 31 e 47
-na validação. \emph{Sintonizado}: essas duas sementes na validação, 360 iterações.
-\emph{Melhor}: mínimo entre 12 execuções por instância, cruzando
-360/720/1440/2880 iterações e sementes ALNS 101/211/307,
-construção 42 e teto 2400 s em Python 3.11.9.
-As 252 execuções são completas e factíveis, com grades conferidas com os Excel.
-Empates priorizam menor orçamento e semente; cada execução recomeça da
-inicial, recalculando o resfriamento e mantendo a razão de declínio.
-São mínimos exploratórios, sem igualdade temporal ou avaliação independente
-das reservadas, incluídas para diagnóstico; não se declara seleção a partir delas.
-Traços indicam ausência; limites 64/62 de comp03/comp15 reproduzem as fontes.
+\subsection{Diagnóstico dos dois métodos no ITC-2007}
+Na Brisingr, cada método dispôs de 180~s por instância, com semente de busca 7.
+O tempo do ALNS inclui a preparação e a construção creditada da inicial factível
+(semente 42). O BRKGA de uma chave inclui no prazo a preparação e a avaliação
+de sua população de 30 indivíduos. Foram usados os parâmetros de referência
+dos dois métodos. O validador oficial confirmou a factibilidade e a FO das 42
+grades, com concordância nas quatro parcelas rígidas e nas quatro de custo.
 
 \begin{table}[htbp]
 \centering\small
-\caption{Referências de qualidade e resultados exploratórios do ALNS no
-ITC-2007/UD2. Os limites de 2023 vêm de \citet{ceschia:23}; os do OptHub
-foram consultados em 1 out. 2026 \citep{opthub:26}.
-Em negrito, custos externos menores que os publicados em 2023.
-Nas duas últimas colunas, a melhor execução exploratória e sua origem.}
-\label{tab:itc-referencias}
-\begingroup
-\setlength{\tabcolsep}{2pt}
-\begin{tabular}{lrrrrrrr}
-\toprule
-Instância & \shortstack[r]{Limite inferior\\(2023)} &
-\shortstack[r]{Limite superior\\(2023)} &
-\shortstack[r]{Limite superior\\(OptHub)} &
-\shortstack[r]{FO ALNS\\base} &
-\shortstack[r]{FO ALNS\\sintonizado} &
-\shortstack[r]{FO ALNS\\melhor} &
-\shortstack[r]{Iterações /\\semente} \\
-\midrule
-% Fonte: .tmp/testes/itc/alns/desempenho/atual/melhores_por_instancia.csv.
-% ZIP: outputs/acervo/itc/derivados/orcamentos_360_720_1440_2880_s101_211_307.zip.
-% SHA256 CSV: 05340698337ee771d4eabd3566892e63bce9ae97bb0d208b49227880fe819398.
-% Perfil piloto_sintonizado.toml; construção 42; teto 2400 s; Python 3.11.9.
-% Mínimos entre 12 execuções por instância; 252 registros completos e factíveis.
-comp01 & 5 & 5 & 5 & 33 & -- & 17 & 1440/211 \\
-comp02 & 24 & 24 & 24 & 221 & -- & 122 & 2880/101 \\
-comp03 & 58 & 64 & 64 & 204 & -- & 134 & 2880/211 \\
-comp04 & 35 & 35 & 35 & 141 & -- & 77 & 2880/307 \\
-comp05 & 247 & 284 & \textbf{283} & 886 & -- & 411 & 1440/211 \\
-comp06 & 27 & 27 & 27 & 288 & -- & 152 & 2880/211 \\
-comp07 & 6 & 6 & 6 & 272 & -- & 152 & 1440/211 \\
-\midrule
-comp08 & 37 & 37 & 37 & 136,0 & 129,5 & 82 & 1440/211 \\
-comp09 & 96 & 96 & 96 & 208,0 & 203,5 & 139 & 1440/211 \\
-comp10 & 4 & 4 & 4 & 185,0 & 170,5 & 86 & 2880/211 \\
-comp11 & 0 & 0 & 0 & 5,0 & 2,5 & 0 & 720/211 \\
-comp12 & 248 & 294 & \textbf{289} & 653,5 & 659,0 & 464 & 2880/307 \\
-comp13 & 59 & 59 & 59 & 168,5 & 170,5 & 100 & 2880/307 \\
-comp14 & 51 & 51 & 51 & 173,5 & 149,0 & 95 & 1440/211 \\
-\midrule
-comp15 & 58 & 62 & 62 & -- & -- & 134 & 2880/211 \\
-comp16 & 18 & 18 & 18 & -- & -- & 125 & 2880/101 \\
-comp17 & 56 & 56 & 56 & -- & -- & 167 & 2880/211 \\
-comp18 & 61 & 61 & 61 & -- & -- & 86 & 2880/307 \\
-comp19 & 57 & 57 & 57 & -- & -- & 114 & 1440/307 \\
-comp20 & 4 & 4 & 4 & -- & -- & 188 & 2880/211 \\
-comp21 & 74 & 74 & 74 & -- & -- & 178 & 2880/211 \\
-\bottomrule
-\end{tabular}
-\endgroup
-
-\smallskip
-% Nota preservada no fonte; ocultada no PDF por solicitação do autor.
-% \parbox{0.98\linewidth}{\footnotesize
-% Limite inferior: a FO ótima não pode ser menor que esse valor. Limite superior:
-% custo de uma solução factível. Se coincidem, o ótimo está comprovado.
-% Base e sintonizado: piloto anterior, com 360 iterações; comp01--comp07 mostram
-% uma execução base (semente 7), e comp08--comp14 mostram médias das sementes 31 e 47.
-% Melhor: mínimo observado entre quatro orçamentos e três sementes por instância,
-% com o perfil ITC do piloto sintonizado, construção 42, teto de 2400 s por execução
-% e Python 3.11.9. O lote tem 252 execuções completas e factíveis. Empates na FO
-% usam o menor orçamento e, depois, a menor semente. As 21 grades escolhidas
-% coincidem com os Excel; a coluna de origem informa iterações/semente.
-% O resfriamento é recalculado por orçamento, mantendo a razão de declínio;
-% as execuções maiores recomeçam da mesma inicial. São mínimos exploratórios
-% obtidos com orçamentos diferentes, sem comparação sob tempo igual às referências
-% ou às colunas anteriores. O lote inclui instâncias reservadas com finalidade
-% diagnóstica; não constitui avaliação final nem seleção de parâmetros.
-% O traço indica ausência de resultado naquela coluna.
-% Os limites 64 e 62 de comp03 e comp15 reproduzem as fontes;
-% essas instâncias são equivalentes em UD2.}
+\caption{Melhor FO conhecida e resultados do diagnóstico ITC-2007/UD2,
+com semente 7 e 180~s por execução. O negrito na coluna de referência indica
+ótimo comprovado. Em cada método, $t$ é o tempo total decorrido até a primeira
+ocorrência da melhor FO daquela execução.}
+\label{tab:itc-diagnostico}
+\input{../tabelas/itc_diagnostico_21.tex}
 \end{table}
+
+O ALNS obteve FO menor nos 21 pares. Atingiu o ótimo de comp01
+(FO 5) aos 71,02~s e o de comp11 (FO 0) aos 7,65~s
+(Tabela~\ref{tab:itc-diagnostico}). O BRKGA ficou acima da referência nas 21
+entradas. A comparação descreve uma execução por método e instância.
+A FO de referência coincide com o limite inferior em 17 entradas
+\citep{ceschia:23,opthub:26}. Nos quatro casos em aberto, os limites inferiores
+são 58 em comp03 e comp15, 247 em comp05 e 248 em comp12. As melhores grades
+externas de comp05 e comp12 têm FO 283 e 289, respectivamente
+\citep{opthub:26,ceschia:26}.
+
+Comp01--comp07 compõem o treino, comp08--comp14 a validação e comp15--comp21
+a partição de avaliação final. As sete entradas desta última partição também
+foram expostas ao diagnóstico.
+Comp03 e comp15 equivalem sob renomeação de salas \citep{decoster:22} e
+apresentam as mesmas FOs em ambas as entradas, 120 no ALNS e 327 no BRKGA.
+Os limites superiores 64 e 62
+seguem a identificação de cada entrada na fonte \citep{ceschia:23}.
+O piloto histórico do ALNS usou 84 avaliações de sintonia e 28 de validação.
+Uma coleta anterior de 252 execuções variou o orçamento de 360 a 2.880
+iterações e as sementes de busca. A tabela apresenta apenas o diagnóstico
+temporal.
 
 \subsection{Análise confirmatória: contrastes e interpretação}
 \label{sec:analise-confirmatoria}
@@ -957,13 +899,14 @@ explicita domínios, fixações e seis penalidades, mantendo o ITC como modelo
 independente. Essa especificação permite investigar o efeito do seletor
 sem modificar os demais componentes da busca.
 
-O ALNS preservou a factibilidade da grade inicial nas 240 buscas de 180~s.
+Na UFES, o ALNS preservou a factibilidade da grade inicial nas 240 buscas de 180~s.
 Por instância, a FO média das 20 sementes ficou entre 11,96\% e 92,47\% abaixo
 da FO da grade inicial. Em dez das doze instâncias, a melhor FO ficou a menos de 5\%
 do ótimo certificado pelo CPLEX. O BRKGA de uma chave produziu grades factíveis
-em onze instâncias com suas cinco sementes. A ablação com seleção uniforme e
-a comparação sob condições comuns permanecem necessárias para atribuir efeitos
-à seleção reativa e comparar os dois métodos.
+em onze instâncias com suas cinco sementes. No ITC-2007, os dois métodos
+produziram grades factíveis nas 21 entradas. Os dois ótimos atingidos pelo
+ALNS com a semente 7 motivam medir como a qualidade varia entre sementes.
+Atribuir um efeito à seleção reativa exige ablação com seleção uniforme.
 
 \begin{quote}\small
 \pendente{D5 -- Síntese final: após incorporar D1--D4, responder Q1 e Q2
