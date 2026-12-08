@@ -835,9 +835,32 @@ apresentam as mesmas FOs em ambas as entradas, 120 no ALNS e 327 no BRKGA.
 Os limites superiores 64 e 62
 seguem a identificação de cada entrada na fonte \citep{ceschia:23}.
 O piloto histórico do ALNS usou 84 avaliações de sintonia e 28 de validação.
-Uma coleta anterior de 252 execuções variou o orçamento de 360 a 2.880
-iterações e as sementes de busca. A tabela apresenta apenas o diagnóstico
-temporal.
+Outra coleta histórica do ALNS variou o orçamento de 360 a 2.880 iterações
+e as sementes de busca em 252 execuções.
+
+\paragraph{Uma ou duas chaves por aula no BRKGA.}
+Na coleta de 3 de dezembro de 2026, na Brisingr, as duas representações usaram
+populações de 30 indivíduos e o mesmo motor em C++, com decodificação e
+avaliação em Python. Com uma chave, o mesmo valor desempata a prioridade
+da aula e escolhe uma inserção na lista restrita. Com duas chaves, a
+primeira desempata a prioridade e a segunda escolhe a inserção.
+O validador oficial confirmou a factibilidade e a FO das 252 grades.
+Nos 126 pares de instância e semente da Tabela~\ref{tab:itc-brkga-chaves},
+duas chaves produziram menor FO em 99, uma chave em 26 e houve um empate.
+Nas seis sementes, a FO média foi menor com duas chaves em 19 instâncias e
+com uma chave em \texttt{comp06} e \texttt{comp08}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{FO do BRKGA com uma ou duas chaves por aula no ITC-2007/UD2.
+Cada representação usou as sementes de 1001 a 1006 e 180~s por execução.
+Por instância, apresentam-se a média, o desvio padrão amostral (DP), a melhor
+e a pior FO. As últimas colunas contam as sementes com menor FO para cada
+representação e os empates.}
+\label{tab:itc-brkga-chaves}
+\input{../tabelas/itc_brkga_chaves_21.tex}
+\end{table}
+\FloatBarrier
 
 \subsection{Análise confirmatória: contrastes e interpretação}
 \label{sec:analise-confirmatoria}

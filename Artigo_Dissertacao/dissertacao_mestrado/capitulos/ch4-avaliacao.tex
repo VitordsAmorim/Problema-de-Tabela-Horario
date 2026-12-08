@@ -112,9 +112,34 @@ Para a semente 7, o ALNS obteve FO menor nos 21 pares. Em \texttt{comp01},
 atingiu o limite inferior de 5 aos 71,02~s. Em \texttt{comp11}, atingiu FO
 zero aos 7,65~s. O BRKGA terminou essas instâncias com FO 300 e 98,
 respectivamente. A mediana do tempo até a melhor FO, entre as 21 instâncias,
-foi 152,40~s no ALNS e 162,33~s no BRKGA. Cada par descreve apenas a semente
-observada. A variabilidade entre sementes e a avaliação final dos métodos
-nas instâncias reservadas permanecem em aberto.
+foi 152,40~s no ALNS e 162,33~s no BRKGA. Essa comparação entre os métodos
+abrange uma única semente por instância. A avaliação final dos dois métodos
+nas instâncias reservadas permanece em aberto.
+
+Em 3 de dezembro de 2026, executamos o BRKGA com uma e com duas chaves por aula
+nas 21 instâncias. As duas representações usaram as mesmas seis sementes
+(1001 a 1006), com 180~s por execução e alternância da ordem das buscas.
+O validador oficial certificou as 252 grades. Dos 126 pares de instância e
+semente, a representação com duas chaves obteve FO menor em 99, a de uma
+chave em 26 e houve um empate. A FO média foi menor com duas chaves em
+19 instâncias. Uma chave obteve média menor em \texttt{comp06} e
+\texttt{comp08}, com quatro e cinco vitórias nas seis sementes, respectivamente
+(Tabela~\ref{tab:itc-brkga-chaves-21}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{FO do BRKGA com uma e duas chaves por aula nas 21 instâncias do
+ITC-2007, com seis sementes pareadas e 180~s por execução.}
+\label{tab:itc-brkga-chaves-21}
+\input{../tabelas/itc_brkga_chaves_21.tex}
+\fonte{Execuções do BRKGA na Brisingr com as sementes 1001 a 1006.}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Para cada representação, a média, o desvio padrão amostral (DP), a melhor e a
+pior FO resumem as seis sementes. As três colunas de pares contam, em cada
+instância, as sementes em que cada representação obteve FO menor e os empates.
+\end{minipage}
+\end{table}
 
 Em um diagnóstico histórico, o ALNS produziu 252 grades factíveis nas 21
 instâncias, com três sementes para cada limite de 360, 720, 1.440 e 2.880
@@ -450,7 +475,7 @@ instância.
 
 Os tempos de máquinas diferentes, as execuções com e sem perfilamento e os
 resultados de orçamento incompleto são apresentados separadamente.
-O diagnóstico temporal do ITC manteve as configurações de base nas três
+O diagnóstico temporal entre ALNS e BRKGA no ITC manteve as configurações de base nas três
 partições e utilizou uma única semente de busca. Assim, os 21 pares
 descrevem essa realização e incluem duas entradas equivalentes.
 Na UFES, a campanha pareada igualou máquina, sementes e orçamento de avaliação
