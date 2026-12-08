@@ -8,6 +8,7 @@
 
   // Onde o LaTeX Workshop procura o PDF gerado
   "latex-workshop.latex.outDir": "%DIR%/build",
+  "latex-workshop.latex.jobname": "tabela_horario_atualizado",
 
   // Ferramenta de compilacao: latexmk (le o .latexmkrc automaticamente)
   "latex-workshop.latex.tools": [
@@ -24,7 +25,7 @@
   // Receita unica: so latexmk (ele ja cuida de bibtex e re-runs)
   "latex-workshop.latex.recipes": [
     {
-      "name": "latexmk (build/)",
+      "name": "latexmk (latexmkrc)",
       "tools": ["latexmk"]
     }
   ],

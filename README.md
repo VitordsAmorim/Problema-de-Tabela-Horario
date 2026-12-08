@@ -5,6 +5,8 @@ com modelos independentes. O diagnóstico ITC inclui 21 execuções do ALNS e 21
 de uma chave por aula, com semente 7 e 180 s por execução. O projeto da dissertação
 PPGI/UFES também oferece MILP (CPLEX, HiGHS ou GLPK).
 
+[Artigo SBPO em PDF](Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/build/tabela_horario_atualizado.pdf) · [Fonte LaTeX](Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex)
+
 Entrada: `python -m timetable.cli --problema ufes|itc --metodo alns|brkga|milp`.
 ALNS exige inicial salva e validada. Ambiente experimental: Python 3.11.9 na `.venv`,
 `requirements-lock.txt` e `PYTHONHASHSEED=0`; sintonia: R 4.6.1 e irace 4.4.3.

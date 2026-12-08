@@ -1,3 +1,4 @@
+% !LW recipe = latexmk (latexmkrc)
 \documentclass[a4paper,11pt]{article}
 \usepackage{sbpo-template}
 \usepackage[brazil]{babel}
@@ -746,10 +747,14 @@ de sobrecarga docente. Essa foi a única vitória do BRKGA nos pares factíveis.
 \subsubsection{Evolução da qualidade dentro dos 180 segundos}
 As Figuras~\ref{fig:fo-tempo-ufes-atual} e~\ref{fig:fo-tempo-brkga} mostram
 o instante em que cada nova incumbente factível ficou disponível no orçamento
-total. Cada painel usa a escala de FO da própria instância. Entre 135 e 180~s,
-o ALNS ainda melhorou em 134 das 240 buscas de Alegre e em 15 das 240 de
-Vitória. O BRKGA melhorou nesse intervalo em 157 das 200 buscas factíveis de
-Alegre e em 214 das 240 de Vitória.
+total. Cada painel usa a escala de FO da própria instância. Para cada execução,
+identificamos o primeiro instante em que o método atingiu sua melhor FO até
+180~s. Entre as 240 buscas do ALNS em cada campus, a mediana desse tempo foi
+14,96~s em Vitória e 140,57~s em Alegre. Nenhuma das 240 grades do ALNS em
+Vitória atingiu o ótimo certificado. Para o BRKGA, as medianas foram
+163,72~s nas 240 buscas factíveis de Vitória e 161,55~s nas 200 de Alegre.
+Entre 135 e 180~s, o ALNS ainda melhorou em 134 buscas de Alegre e em 15 de
+Vitória. O BRKGA melhorou nesse intervalo em 157 buscas de Alegre e 214 de Vitória.
 
 \begin{figure}[!htbp]
 \centering
@@ -972,14 +977,21 @@ sem modificar os demais componentes da busca.
 Na campanha de 48~h da UFES, o ALNS foi factível nas 480 buscas e obteve a
 menor FO em 439 dos 440 pares com duas soluções factíveis. O BRKGA atingiu
 factibilidade em todas as buscas de Vitória e em 200 das 240 de Alegre.
-A falha nas quarenta buscas de Alegre 2026/2 tem uma explicação específica:
-a lista de duas salas do decodificador exclui a sala necessária a dois
-encontros fixos. Em pontos acima do ótimo, o ALNS obteve melhores resultados
-em Vitória. Entre os semestres reservados, o excesso percentual médio foi
-próximo de 4\% em ambos os campi. No ITC-2007, os dois métodos produziram
-grades factíveis nas 21 entradas. Os dois ótimos atingidos pelo ALNS com a
-semente 7 motivam medir como a qualidade varia entre sementes. Atribuir um
-efeito à seleção reativa exige ablação com seleção uniforme.
+Em Alegre 2026/2, a lista de duas salas do decodificador excluiu a sala
+necessária a dois encontros fixos nas quarenta buscas. Em pontos acima do
+ótimo, o ALNS obteve melhores resultados em Vitória. Entre os semestres
+reservados, o excesso percentual médio foi próximo de 4\% em ambos os campi.
+O CPLEX provou o ótimo em todos os semestres, com mediana de 6,59~s em
+Vitória e de 505,62~s em Alegre. Em Vitória havia menos horários a decidir,
+mais opções de sala por aula teórica e duas penalidades que valiam zero em
+qualquer grade. Esses fatores são compatíveis com o menor número de nós
+processados, mas variaram em conjunto.
+
+No ITC-2007, os dois métodos produziram grades factíveis nas 21 entradas.
+O ALNS atingiu dois ótimos com a semente 7. Na comparação do BRKGA com seis
+sementes pareadas, duas chaves por aula produziram menor FO média em 19 das
+21 instâncias. Atribuir um efeito à seleção reativa do ALNS exige ablação
+com seleção uniforme.
 
 \begingroup
 \small
