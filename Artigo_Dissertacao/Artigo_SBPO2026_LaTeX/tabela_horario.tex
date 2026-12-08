@@ -6,6 +6,7 @@
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage{array}
 \usepackage{booktabs}
+\usepackage{placeins}
 \usepackage{multirow}
 \usepackage{url}
 \usepackage[square,numbers]{natbib}
@@ -88,19 +89,15 @@
 \vspace{8mm}
 % Resultados preliminares; não atribuir conclusões a campanhas ainda pendentes.
 \begin{resumo}
-O \emph{Adaptive Large Neighborhood Search} (ALNS) seleciona operadores pela
-qualidade média das candidatas, inclusive as rejeitadas, com aceitação por
-\emph{Simulated Annealing}. UFES e ITC-2007 CB-CTT/UD2 têm modelos próprios.
-Na campanha UFES de 24~h, os dois métodos usaram as mesmas 20 sementes em cada
-uma das doze instâncias, com 180~s por execução na mesma máquina. O ALNS obteve
-grades factíveis em 240 de 240 execuções e o BRKGA de uma chave, em 220 de 240.
-Nos 220 pares com duas grades factíveis, o ALNS obteve menor função objetivo
-(FO) em 219. Sua melhor FO ficou a menos de 5\% do ótimo certificado pelo CPLEX
-em onze instâncias. No diagnóstico ITC de uma semente e 180~s,
-o ALNS obteve FO menor que o BRKGA nas 21 entradas e atingiu dois ótimos.
-O efeito da seleção reativa requer ablação frente à seleção uniforme.
-% DADOS-RESUMO: substituir o fechamento somente após concluir os contrastes
-% da Seção de análise confirmatória, identificando magnitude e alcance.
+O \emph{Adaptive Large Neighborhood Search} (ALNS) seleciona operadores pelo
+custo médio das candidatas, inclusive as rejeitadas. Na UFES, ALNS e BRKGA
+usaram 40 sementes pareadas nas doze instâncias e 180~s por execução.
+O ALNS gerou 480 grades factíveis e o BRKGA, 440. O ALNS obteve menor custo em
+439 dos 440 pares factíveis e ficou a menos de 5\% do ótimo em onze instâncias
+ao considerar sua melhor grade. Em Alegre 2026/2, a lista restrita do BRKGA
+exclui uma sala necessária à factibilidade. No modelo ITC-2007 CB-CTT/UD2,
+com uma semente e 180~s, o ALNS venceu nas 21 instâncias e atingiu dois ótimos.
+Isolar o efeito da seleção reativa requer ablação com seleção uniforme.
 \end{resumo}
 \medskip
 \begin{palchaves}
@@ -110,17 +107,15 @@ Tabela-horário universitária. Adaptive Large Neighborhood Search. Seleção ad
 \noindent\textbf{Tópicos:} MH -- Meta-heurísticas; OA -- Outras Aplicações em PO.
 \medskip
 \begin{abstract}
-\emph{Adaptive Large Neighborhood Search} (ALNS) selects operators by mean candidate
-quality, including rejected candidates, and uses \emph{Simulated Annealing} acceptance.
-UFES and ITC-2007 CB-CTT/UD2 use separate models. In the 24-hour UFES experiment,
-both methods used the same 20 seeds on each of twelve instances, with 180~s per
-run on the same machine. ALNS found feasible timetables in all 240 runs and
-the single-key BRKGA in 220. ALNS achieved a lower objective value in 219 of
-the 220 pairs with two feasible timetables. Its best objective was within 5\%
-of the CPLEX-certified optimum on eleven instances. In the single-seed,
-180~s ITC comparison, ALNS obtained lower costs than BRKGA on all 21 entries and
-reached two proven optima. Isolating the effect of reactive selection requires a
-uniform-selection control.
+\emph{Adaptive Large Neighborhood Search} (ALNS) selects operators by mean
+candidate cost, including rejected candidates. On the twelve UFES instances,
+ALNS and BRKGA used 40 paired seeds and 180~s per run. ALNS found 480 feasible
+timetables and BRKGA found 440. ALNS achieved lower cost in 439 of the 440
+feasible pairs. Its best cost was within 5\% of the certified optimum on
+eleven instances. On the Alegre 2026/2 instance, the BRKGA candidate list
+excludes a room required for feasibility. On ITC-2007 CB-CTT/UD2, with one
+seed and 180~s, ALNS obtained lower cost on all 21 instances and reached two
+optima. Isolating the effect of reactive selection requires a uniform control.
 \end{abstract}
 \medskip
 \begin{keywords}
@@ -520,7 +515,7 @@ apresenta os parâmetros selecionados para a versão de uma chave.
 \renewcommand{\arraystretch}{1.12}
 \caption{Faixas de sintonia e parâmetros do BRKGA UFES de uma chave por aula.
 A configuração \texttt{r02\_elite002} foi selecionada a 600~s
-e aplicada a 180~s na Tabela~\ref{tab:brkga-r02-5}.}
+e aplicada a 180~s na Tabela~\ref{tab:ufes-48h-brkga}.}
 \label{tab:calibracao-brkga}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
 \toprule
@@ -576,12 +571,11 @@ $\pi$ & Penalidade interna por aula ausente & 100 a 10000 & $1584{,}037399$ \\
 O irace usou elitismo e o teste de Friedman com confiança de 0,95 no ALNS.
 ALG\_20252 participou das duas rodadas e da seleção da configuração do ALNS.
 Na partição atual, essa instância integra o teste com exposição prévia.
-O protocolo de comparação prevê 20 execuções por instância e método,
-na mesma máquina, com 180~s totais, entradas, pesos e fixações comuns.
-Na campanha de 24~h, os dois métodos seguiram esse protocolo na VIXNBK235659,
-com as sementes de busca 314027001 a 314027020. Cada método iniciou dez dos
-vinte pares em cada instância. As coletas anteriores do ALNS na Brisingr e
-do BRKGA na VIXNBK235659 servem de referência para a evolução da FO observada.
+O protocolo de comparação prevê 40 execuções por instância e método.
+Na VIXNBK235659, as sementes de busca 314027021 a 314027060 foram pareadas
+nas doze instâncias. Cada método iniciou vinte dos quarenta pares em cada instância.
+As 960 execuções sequenciais somam 48~h nominais. Da primeira busca à consolidação
+decorreram 48~h 30~min e 4~s, de 4 a 6 de dezembro de 2026.
 
 \subsection{Ótimos de referência para as instâncias UFES}
 O CPLEX 22.2.0.0 resolveu a formulação linear inteira mista na Brisingr,
@@ -637,16 +631,18 @@ reais e na Toy. Suas execuções encerraram por limite de tempo, sem prova de ó
 
 \input{tabelas/milp_ufes_consolidado.tex}
 
-\subsection{Resultados preliminares UFES}
+\subsection{Comparação pareada nas instâncias UFES}
 \label{sec:ufes-180s}
-O ALNS aplicou \texttt{r02\_elite004} às doze instâncias na Brisingr, com
-Python 3.11.9, uma execução por vez e uma thread. Cada execução dispõe de 180 segundos totais,
-incluindo a preparação e o custo da construção medido na Brisingr.
-As 20 sementes de busca (184613001--184613020) partem da mesma grade em cada instância.
-Para as seis usadas na seleção, a preparação reproduziu e cronometrou as iniciais.
-Para VIX\_20251, selecionou a melhor de 100 grades do construtivo \texttt{fo\_gulosa\_cpp}.
-Nas outras cinco, escolheu a melhor grade factível entre quatro construtivos
-com semente 42.
+% Campanha comparacao_alns_brkga_vix_48h, VIXNBK235659. Commit-base b0db1d2c.
+% SHA-256 dos arquivos executados: fa28a44df304068003db3b7f1cb0c1858f0dfe3401231729f9983c87922745a1.
+O ALNS reativo (\texttt{r02\_elite004}) e o BRKGA de uma chave
+(\texttt{r02\_elite002}) executaram com Python 3.11.9 na mesma máquina,
+um método por vez. Cada execução dispõe de 180 segundos totais. O ALNS
+parte da mesma grade factível nas 40 sementes de uma instância e debita do
+prazo a preparação e o custo de construção medido na VIX. O BRKGA usa a
+referência para preservar as fixações e gera sua população de 46 indivíduos
+dentro do prazo. A inicialização do interpretador e a gravação dos resultados
+ficam fora do orçamento dos dois métodos.
 
 A referência institucional reconstruída, abreviada Manual ($f_M$),
 avalia grades de Vitória nos mesmos modelo, entradas,
@@ -673,131 +669,136 @@ fora da turma regular. As referências de treino 2023/2 e 2024/1,
 LabGrad1/2/3 têm 44/30/45 lugares; LabGrad4, 45 desde 2024/1.
 Entradas, pesos e assinatura coincidem nas colunas atuais.
 
-Nas Tabelas~\ref{tab:ufes-r02-20} e~\ref{tab:brkga-r02-5}, a melhor FO é
-o menor valor factível disponível até 180~s entre as sementes. O desvio
-percentual em relação ao Manual é $100(f_{best}-f_M)/f_M$ para $f_M>0$.
-Um valor negativo indica melhora, zero indica a mesma FO e um valor positivo
-indica piora. O Manual é uma referência única por instância. Na Cidade do Cabo,
-\citet{rakotonirainy:23} compararam as grades geradas à de 2022 e consultaram os
-coordenadores do curso. Na UFES, a aceitação das grades pelos coordenadores
-ainda requer avaliação.
+As Tabelas~\ref{tab:ufes-48h-alns} e~\ref{tab:ufes-48h-brkga} descrevem
+a melhor FO factível disponível até 180~s em cada execução. O desvio da melhor
+grade em relação ao Manual é $100(f_{\min}-f_M)/f_M$. A comparação com a
+grade institucional mede qualidade no modelo. A aceitação pelos coordenadores
+depende de avaliação acadêmica, como a realizada por \citet{rakotonirainy:23}
+na Cidade do Cabo.
 
-\subsubsection{ALNS nas duas coletas de vinte sementes}
-Na coleta anterior, na Brisingr, as 240 execuções factíveis do ALNS mantiveram uma grade completa no prazo.
-Em VIX\_20232, todas as sementes terminaram com FO 135. Em ALG\_20261,
-as FOs variaram de 745 a 1860, com média 931,25 e desvio-padrão amostral 400,13.
-As reduções percentuais da FO média em relação à grade construtiva de cada
-instância variaram de 11,96\% em ALG\_20232 a 92,47\% em ALG\_20262.
-O melhor resultado alcançou o ótimo certificado em ALG\_20241 (FO 115).
-O maior desvio relativo ao ótimo foi 50\% em VIX\_20241, onde a melhor
-FO foi 30 e o ótimo foi 20.
+\input{../tabelas/resultados_ufes_vix_48h.tex}
 
-\input{../tabelas/alns_ufes_20_sementes_180s.tex}
+As 480 execuções factíveis do ALNS melhoraram suas respectivas iniciais.
+Por instância, a redução da FO média variou de 13,18\% em ALG\_20232 a 92,59\%
+em ALG\_20262. O ALNS igualou o ótimo certificado em uma semente de
+ALG\_20232 (FO 1290) e em 17 de ALG\_20241 (FO 115).
+Houve grade factível em 440 das 480 execuções do BRKGA. Em ALG\_20251,
+a média foi 1854,75, com desvio-padrão 448,46 e mínimo 920. Mesmo o mínimo
+superou a pior FO do ALNS nessa instância (750). Em ALG\_20261, na semente
+314027039, o BRKGA obteve 915 e o ALNS, 1815, dos quais 1000 pontos decorreram
+de sobrecarga docente. Essa foi a única vitória do BRKGA nos pares factíveis.
 
-\input{../tabelas/alns_ufes_comparacao_24h.tex}
+\subsubsection{Evolução da qualidade dentro dos 180 segundos}
+As Figuras~\ref{fig:fo-tempo-ufes-atual} e~\ref{fig:fo-tempo-brkga} mostram
+o instante em que cada nova incumbente factível ficou disponível no orçamento
+total. Cada painel usa a escala de FO da própria instância. Entre 135 e 180~s,
+o ALNS ainda melhorou em 134 das 240 buscas de Alegre e em 15 das 240 de
+Vitória. O BRKGA melhorou nesse intervalo em 157 das 200 buscas factíveis de
+Alegre e em 214 das 240 de Vitória.
 
-A Tabela~\ref{tab:ufes-vix-24h-alns} compara as duas coletas do ALNS.
-Na VIX, a melhor FO caiu em sete instâncias e se manteve em cinco.
-Em ALG\_20261, o mínimo passou de 745 para 725 e a média, de 931,25 para 796,25.
-A comparação entre coletas é descritiva, pois mudaram as sementes e a máquina.
-
-\subsubsection{BRKGA de uma chave nas coletas de cinco e vinte sementes}
-Na VIXNBK235659, o BRKGA executou a configuração \texttt{r02\_elite002}
-com as sementes 2026120101--2026120105, uma execução por vez e uma thread.
-Os 180~s incluem a preparação e a geração da população de 46 indivíduos.
-A referência das aulas fixas determina quais alocações preservar.
-
-\input{../tabelas/brkga_ufes_uma_chave_180s.tex}
-
-\input{../tabelas/brkga_ufes_comparacao_24h.tex}
-
-Na coleta anterior, houve solução factível em 55 das 60 execuções do BRKGA. Onze instâncias
-produziram grades factíveis nas cinco sementes. Em ALG\_20251, a FO
-variou de 1135 a 2895. Em ALG\_20262, nenhuma semente produziu grade factível
-no prazo. Com vinte novas sementes na mesma máquina
-(Tabela~\ref{tab:ufes-vix-24h-brkga}), a melhor FO caiu em oito instâncias,
-empatou em duas e subiu de 540 para 600 em VIX\_20261. Em ALG\_20262, as vinte
-execuções também terminaram sem grade factível. O aumento de cinco para vinte
-sementes dá mais oportunidades de obter um mínimo baixo. A média caiu em
-cinco das onze instâncias com FO e subiu nas outras seis.
-
-
-\subsection{Orçamento, ablação e validade das conclusões}
-\citet{lima:24} relatam cinco execuções de 180 s em cada uma de cinco
-instâncias, incluindo a Toy (seções 3.3 e 4, p.~8). Não esclarecem a inclusão
-de construção e preparação nem relatam parada por iterações ou estagnação;
-a ausência dessa informação não prova ausência no código. Aqui, os 180 s
-incluem preparação e construção creditada; a parada temporal não usa limite
-de iterações, estagnação ou chegada ao piso térmico. Interrupção manual
-caracteriza execução incompleta. As 20 sementes planejadas são decisão deste
-projeto. O limite nominal comum não equaliza máquinas nem contabilidade.
-O custo da construção é medido na máquina da comparação e creditado em
-cada execução; a grade não é reconstruída a cada semente de busca.
-Inicialização do interpretador e persistência ficam fora do orçamento
-algorítmico, com a contabilidade identificada no registro.
-Na coleta do ALNS, a semente 184613006 em VIX\_20262 sofreu hibernação.
-O registro conserva o tempo de parede e a FO 445 atingida dentro do orçamento.
-A Tabela~\ref{tab:ufes-r02-20} e a Figura~\ref{fig:fo-tempo-ufes-atual}
-usam as incumbentes disponíveis até 180~s no relógio contabilizado.
-A campanha de 24~h utiliza exclusivamente os tempos da VIXNBK235659.
-
-
-As Figuras~\ref{fig:fo-tempo-ufes-atual} e~\ref{fig:fo-tempo-brkga}
-acompanham a melhor FO factível disponível a cada instante nas coletas das
-Tabelas~\ref{tab:ufes-r02-20} e~\ref{tab:brkga-r02-5}. Cada painel representa
-uma instância. A escala vertical acompanha os valores daquela instância.
-Em cada execução, a FO permanece constante até o registro de uma melhoria.
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth,height=0.77\textheight,keepaspectratio]{figuras/resultados/fo_tempo_alns_r02_20_sementes.pdf}
-\caption{ALNS, configuração \texttt{r02\_elite004}. Evolução da melhor FO factível nas
-12 instâncias, com 20 sementes por instância e 180~s na Brisingr. O tempo inclui a
-preparação e o custo creditado da construção. A linha mostra a média das 20 sementes
-e a faixa cobre do mínimo ao máximo a partir da disponibilidade das 20 grades.}
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{figuras/resultados/fo_tempo_alns_vix_48h_40_sementes.pdf}
+\caption{Melhor FO factível do ALNS ao longo das 40 sementes por instância na
+campanha de 48~h. Desde o instante em que as 40 grades estão disponíveis,
+a linha representa a média e a faixa vai do mínimo ao máximo. O tempo inclui
+a preparação e o custo creditado da construção.}
 \label{fig:fo-tempo-ufes-atual}
-\par\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-Cada execução parte da grade construtiva da Tabela~\ref{tab:ufes-r02-20}.
-Entre 120 e 180~s, a média caiu em onze instâncias. Em Alegre 2025/2, passou de
-1567,00 para 1551,25. Em VIX\_20262, a curva usa a última FO registrada dentro
-do prazo, inclusive para a semente 184613006, que sofreu hibernação.
-\end{minipage}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=\linewidth,height=0.77\textheight,keepaspectratio]{figuras/resultados/fo_tempo_brkga_r02_5_sementes.pdf}
-\caption{BRKGA de uma chave, configuração \texttt{r02\_elite002}. Evolução da melhor
-FO factível nas 12 instâncias, com cinco sementes por instância e 180~s na
-VIXNBK235659. A linha mostra a média das cinco sementes e a faixa cobre do mínimo
-ao máximo a partir do instante em que as cinco obtiveram uma grade factível.}
+\includegraphics[width=\linewidth,height=0.69\textheight,keepaspectratio]{figuras/resultados/fo_tempo_brkga_vix_48h_40_sementes.pdf}
+\caption{Melhor FO factível do BRKGA na campanha de 48~h. Em onze instâncias,
+as 40 sementes encontraram grade factível até 3,54~s. A partir da disponibilidade
+das 40 grades, a linha representa a média e a faixa vai do mínimo ao máximo.
+O painel de ALG\_20262 registra a ausência de grade factível até 180~s.}
 \label{fig:fo-tempo-brkga}
-\par\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-Em onze instâncias, as cinco sementes já dispunham de grade factível nos primeiros
-dois segundos. A média melhorou no último minuto em todas as onze, inclusive
-em Alegre 2025/1 (2369 para 2064) e 2025/2 (1899 para 1809). Em Alegre 2026/2,
-nenhuma das cinco sementes encontrou grade factível no prazo.
-\end{minipage}
 \end{figure}
 
-A seleção do ALNS incluiu ALG\_20252 entre as seis instâncias de treino,
-o que limita a interpretação dessa linha na partição de teste atual.
-A inicial fixa, o orçamento de sintonia de cada método e as diferenças
-entre as máquinas delimitam o alcance das duas coletas.
+\subsubsection{Factibilidade e distância ao ótimo por campus}
+\label{sec:campi-ufes}
+Para cada instância $i$, comparamos a média das FOs factíveis $\bar f_i$ ao
+ótimo certificado $z_i^*$. A Tabela~\ref{tab:campi-48h} distingue o excesso
+em pontos $\bar f_i-z_i^*$ do excesso percentual $100(\bar f_i-z_i^*)/z_i^*$.
+Cada instância com FO recebe o mesmo peso na média do campus. A coluna de
+factibilidade inclui todas as execuções, inclusive as sem FO.
 
-O ALNS utilizado executa exclusivamente a seleção reativa. Isolar o efeito da
-adaptação exigiria um experimento futuro com os mesmos operadores, parâmetros,
-iniciais, instâncias, sementes, máquina e tempo total.
-Na campanha pareada, as configurações congeladas foram avaliadas a 180~s,
-após seleção a 180~s para o ALNS e a 600~s para o BRKGA.
-A inferência agrega sementes por instância: Wilcoxon pareado para dois
-métodos, observadas suas hipóteses sobre as diferenças, ou Friedman e
-pós-teste com correção de Holm para vários. Direção e magnitude das
-diferenças acompanham os testes; não rejeitar a hipótese nula não prova equivalência.
-Com quatro diferenças não nulas, o menor p bilateral exato de Wilcoxon
-é 0,125; mais sementes não aumentam o número de instâncias.
+\begin{table}[!htbp]
+\centering\small
+\caption{Factibilidade e excesso da FO média sobre o ótimo nos dois campi a 180~s.}
+\label{tab:campi-48h}
+\begin{tabular}{llrrrr}
+\toprule
+Método & Campus & Grades factíveis & Instâncias com FO & Excesso (pontos) & Excesso (\%) \\
+\midrule
+ALNS  & Alegre   & 240/240 & 6/6 & 25,73 & 3,03 \\
+      & Vitória  & 240/240 & 6/6 & 13,56 & 14,75 \\
+\addlinespace
+BRKGA & Alegre   & 200/240 & 5/6 & 412,95 & 67,37 \\
+      & Vitória  & 240/240 & 6/6 & 197,92 & 205,22 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
+Em Vitória, o ALNS ficou mais próximo do ótimo em pontos. A comparação percentual
+se inverte sobretudo pelo baixo ótimo de VIX\_20241: a média 33,25 excede o
+ótimo 20 em apenas 13,25 pontos, ou 66,25\%. Nas três instâncias reservadas de
+cada campus, o excesso percentual médio do ALNS foi semelhante, 3,93\% em
+Vitória e 3,98\% em Alegre. Para o BRKGA, a vantagem de Vitória em factibilidade
+concentra-se em uma única entrada de Alegre, ALG\_20262.
+
+\paragraph{Disponibilidade de salas.}
+Contamos, para cada aula sem fixação de horário, as combinações admissíveis
+de período e recurso antes de inserir as demais aulas. A mediana foi de
+40 combinações em cada uma das seis instâncias de Alegre e variou de 90 a
+135 nas seis de Vitória. A maior folga em Vitória veio dos recursos: as
+medianas por instância foram de seis a nove recursos admissíveis por aula,
+ante dois a três em Alegre. Para os períodos, a ordem se inverteu: a mediana
+foi 15 em Vitória e variou de 18 a 20 em Alegre. A Tabela~\ref{tab:instancias-ufes}
+mostra que os campi também diferem em número de aulas e fixações.
+
+\paragraph{Por que o BRKGA falhou em Alegre 2026/2.}
+Vinte aulas noturnas com mais de 40 alunos só cabem nas salas S1 ou S4,
+ambas com 70 lugares. Juntas, as duas salas oferecem exatamente vinte
+posições noturnas (dois períodos por dia, durante cinco dias).
+Os dois encontros de ALGONUM, com 32 alunos, têm horários noturnos fixos e
+também cabem em S9, de 40 lugares. Para completar a grade, ambos precisam de S9.
+
+O decodificador insere todas as fixas antes das aulas livres. Nenhuma outra fixa
+ocupa esses dois horários. Para o primeiro encontro de ALGONUM, as três salas
+empatam em custo e a ordem dos códigos coloca S1 e S4 antes de S9. A lista
+restrita tem tamanho dois. Para o segundo encontro, repetir a sala evita
+cinco pontos de instabilidade, e a outra sala grande precede S9 no empate
+restante. Assim, os dois encontros consomem duas das vinte posições
+necessárias. Como o decodificador não realoca aulas já inseridas, qualquer
+cromossomo dessa configuração deixa pelo menos duas aulas sem lugar.
+O BRKGA realizou 20.450 avaliações nas 40 sementes dessa instância.
+A inicial factível do ALNS usa S9 nos dois encontros, e o CPLEX certificou
+uma grade de FO 1495. Em ALG\_20252, também com 99 aulas e 27 fixas, a
+demanda das turmas grandes é de 18 das vinte posições e o BRKGA obteve
+40 grades factíveis.
+
+\paragraph{Penalidades inevitáveis.}
+Em ALG\_20232, ALG\_20252 e ALG\_20262, as disciplinas INGLES e PORTINST
+têm um único docente elegível, o mesmo para ambas. Seus horários fixos caem
+na manhã e na noite do mesmo dia. Toda grade factível incorre, portanto,
+em pelo menos 1000 pontos de sobrecarga docente nessas instâncias, inclusive
+as grades ótimas. Quatro das seis entradas de Vitória têm apenas os turnos
+matutino e vespertino, o que exclui essa penalidade. Essas características
+explicam parte da diferença de escala da FO. A comparação entre seis semestres
+por campus não isola um efeito geral do campus sobre a qualidade da busca.
+
+\subsubsection{Alcance da comparação}
+O orçamento de 180~s segue a duração por busca empregada por \citet{lima:24}.
+Aqui, os dois métodos executaram sob o mesmo limite e na mesma máquina.
+Os resultados descrevem as configurações selecionadas a 180~s para o ALNS
+e a 600~s para o BRKGA. As seis instâncias de treino sustentam uma análise
+descritiva. Entre as reservadas, ALG\_20252 já havia participado da seleção
+do ALNS. A contribuição específica da seleção reativa continua a exigir uma
+ablação com controle uniforme, preservando portfólio, inicial e orçamento.
+
+\FloatBarrier
 \subsection{Diagnóstico dos dois métodos no ITC-2007}
 Na Brisingr, cada método dispôs de 180~s por instância, com semente de busca 7.
 O tempo do ALNS inclui a preparação e a construção creditada da inicial factível
@@ -840,17 +841,10 @@ temporal.
 
 \subsection{Análise confirmatória: contrastes e interpretação}
 \label{sec:analise-confirmatoria}
-Esta seção relaciona a comparação realizada às perguntas de pesquisa.
-Cada bloco exige uma campanha identificada por revisão, máquina, entradas,
-pesos, iniciais, representação BRKGA, configuração e sementes.
-A distinção entre sintonia, seleção no treino, ablação e teste reservado
-determina o alcance de cada resultado. A auditoria de exposição deve informar
-se houve influência sobre parâmetros, operadores, métodos ou orçamento;
-novas sementes não eliminam eventual influência anterior das instâncias.
-
-\begin{quote}\small
-\pendente{D1 -- Procedência: concluir a auditoria de exposição das instâncias reservadas.}
-\end{quote}
+A partição reservada inclui ALG\_20252, que participou da sintonia do ALNS.
+Por isso, apresentamos a comparação por instância e identificamos a exposição
+ao interpretar o conjunto de teste.
+% D1: concluir a auditoria de exposição histórica das instâncias reservadas.
 
 \paragraph{Q1: efeito da seleção reativa.}
 Para cada instância $i$, a diferença
@@ -867,42 +861,28 @@ O protocolo vigente utiliza exclusivamente a seleção reativa. A contribuição
 isolada da adaptação permanece uma questão em aberto.
 
 \paragraph{Q2: desempenho dos métodos completos.}
-A comparação ALNS--BRKGA usa a melhor FO factível disponível até o mesmo
-prazo, com a mesma quantidade de execuções por instância. O BRKGA constrói
-sua população; a referência das fixações não é sua população inicial.
-Os esforços de sintonia e seleção de iniciais são apresentados separadamente.
-A contagem de factíveis antecede a leitura das FOs: sem incumbente factível,
-não se atribui FO zero nem se publica o custo artificial usado pelo irace.
-Médias calculadas apenas entre factíveis são identificadas como condicionais.
-O protocolo recusa inferência entre métodos se a matriz contiver execuções
-inviáveis; falha técnica e interrupção são registradas separadamente.
+Cada par compara a melhor FO factível obtida pelos dois métodos em 180~s.
+Uma execução encerrada sem grade factível entra no denominador da taxa de
+factibilidade e fica sem valor de FO. As médias do BRKGA são condicionais
+à existência de grade no prazo.
 
-Na campanha de 24~h, as 240 execuções de cada método terminaram por tempo.
-O ALNS obteve FO menor em 219 dos 220 pares com duas grades factíveis.
-A exceção ocorreu em ALG\_20261, com FO 875 para o BRKGA e 1835 para o ALNS.
-Nos outros vinte pares, todos de ALG\_20262, somente o ALNS encontrou grade
-factível. A ausência de FO do BRKGA nessa instância impede o teste de Wilcoxon
-previsto para as seis reservadas e também para as cinco que restam ao excluir
-ALG\_20252, exposta à seleção do ALNS.
+Na campanha de 48~h, as 480 execuções de cada método terminaram por tempo.
+O ALNS obteve menor FO nos 240 pares de treino. Nas seis reservadas, venceu
+199 dos 200 pares com duas grades factíveis. Nos outros quarenta pares, todos
+de ALG\_20262, apenas o ALNS produziu uma grade completa.
+A ausência de FO do BRKGA nessa instância impede o teste de Wilcoxon previsto
+para as seis reservadas e também para as cinco que restam ao excluir ALG\_20252.
+As contagens de vitórias descrevem sementes pareadas dentro das instâncias.
 
 \paragraph{Q3: componentes e evolução da busca.}
-As diferenças entre componentes ponderados explicam quais penalidades
-respondem pela mudança da FO; quando disponíveis, as contagens sem peso
-mostram a alteração correspondente na grade. Curvas da melhor factível
-por tempo situam a melhoria e a última atualização da incumbente, sempre
-respeitando sua disponibilização no prazo. Uso de operadores, atualizações
-efetivas e probabilidades são analisados apenas quando registrados:
-uma distribuição final não reconstrói a trajetória do seletor.
-Esses diagnósticos descrevem associações e não isolam a contribuição
-individual de cada operador. A referência institucional reconstruída
-contextualiza a qualidade no modelo; a utilidade acadêmica das grades
-requer avaliação dos coordenadores.
-
-\begin{quote}\small
-\pendente{D4 -- Explicação: inserir componentes e curvas disponíveis,
-identificar as fontes e relacionar os padrões às respostas de Q1 e Q2.
-Delimitar a estabilidade condicionada à inicial e a generalização entre instâncias.}
-\end{quote}
+O custo de sobrecarga explica 1000 pontos na única semente em que o ALNS
+perdeu o par em ALG\_20261. Em Vitória, 13,54 dos 13,56 pontos de excesso
+médio do ALNS sobre as grades ótimas do CPLEX corresponderam à estabilidade
+de horário. A decomposição se refere às grades ótimas registradas, pois outras
+grades com a mesma FO podem distribuir o custo de outro modo. As curvas
+mostram que o ALNS estabilizou mais cedo nas instâncias de Vitória, enquanto
+o BRKGA ainda melhorava no último quarto do orçamento na maioria das suas
+execuções factíveis em ambos os campi.
 
 \section{Conclusão}
 A estrutura apresentada separa crédito aos operadores, aceitação da
@@ -911,21 +891,17 @@ explicita domínios, fixações e seis penalidades, mantendo o ITC como modelo
 independente. Essa especificação permite investigar o efeito do seletor
 sem modificar os demais componentes da busca.
 
-Na campanha pareada da UFES, o ALNS melhorou a FO da inicial nas 240 buscas.
-Nas seis instâncias reservadas, sua melhor FO ficou entre 1,00\% e 4,84\% acima
-do ótimo certificado. O BRKGA encontrou grades factíveis nas vinte sementes
-de cinco dessas instâncias. Em ALG\_20262, somente o ALNS encontrou uma grade
-factível, com melhor FO de 1515 para um ótimo de 1495. No ITC-2007, os dois métodos
-produziram grades factíveis nas 21 entradas. Os dois ótimos atingidos pelo
-ALNS com a semente 7 motivam medir como a qualidade varia entre sementes.
-Atribuir um efeito à seleção reativa exige ablação com seleção uniforme.
-
-\begin{quote}\small
-\pendente{D5 -- Síntese final: após incorporar D1--D4, responder Q1 e Q2
-com direção, magnitude e consistência dos efeitos, relacioná-las a Q3 e
-atualizar resumo e abstract. Delimitar o alcance da auditoria e os resultados
-que permanecerem exploratórios, inclusive se não houver vantagem reativa.}
-\end{quote}
+Na campanha de 48~h da UFES, o ALNS foi factível nas 480 buscas e obteve a
+menor FO em 439 dos 440 pares com duas soluções factíveis. O BRKGA atingiu
+factibilidade em todas as buscas de Vitória e em 200 das 240 de Alegre.
+A falha nas quarenta buscas de Alegre 2026/2 tem uma explicação específica:
+a lista de duas salas do decodificador exclui a sala necessária a dois
+encontros fixos. Em pontos acima do ótimo, o ALNS obteve melhores resultados
+em Vitória. Entre os semestres reservados, o excesso percentual médio foi
+próximo de 4\% em ambos os campi. No ITC-2007, os dois métodos produziram
+grades factíveis nas 21 entradas. Os dois ótimos atingidos pelo ALNS com a
+semente 7 motivam medir como a qualidade varia entre sementes. Atribuir um
+efeito à seleção reativa exige ablação com seleção uniforme.
 
 \begingroup
 \small

@@ -1,0 +1,82 @@
+% Campanha comparacao_alns_brkga_vix_48h, 40 sementes pareadas por instância.
+% Fontes em outputs/ufes/alns/campanhas/comparacao_alns_brkga_vix_48h/
+% execucoes.csv SHA-256 8e2ca6f2b25f7229576f76defde00f072ad7319569bedf55b1d565a949324023
+% resumo.csv SHA-256 3d5e3f2c6fbb4d1bd3c1ec8a5309abeb8fea7c0a22005fe29a1513989262f6dd
+% manifesto_comparacao.json SHA-256 74dfb6f94716d36c05acc5e218040c6be03e5c41ed06dc50041feeee63ae3a95
+% Tempos obtidos dos eventos canônicos referenciados em execucoes.csv, até 180 s.
+% Valores manuais em outputs/ufes/referencia_ufes/resultados/valores_manual.tex.
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\caption{ALNS reativo (\texttt{r02\_elite004}) na campanha de 48~h da UFES.
+As 40 sementes de cada instância produziram grades factíveis em até 180~s por execução.}
+\label{tab:ufes-48h-alns}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+Partição & Instância & Manual & Inicial & Melhor & Média & DP & Pior & $t$ (s) & $\Delta_M$ (\%) \\
+\midrule
+Treino & ALG\_20232 & ND & 1505 & 1290 & 1306,63 & 8,50 & 1320 & 176,63 & --- \\ % semente 314027042
+       & ALG\_20241 & ND & 195 & 115 & 118,13 & 2,93 & 125 & 29,79 & --- \\ % semente 314027058
+       & ALG\_20251 & ND & 925 & 720 & 731,00 & 7,53 & 750 & 155,73 & --- \\ % semente 314027030
+       & VIX\_20232 & \ManualFO{VIX_20232} & 355 & 130 & 134,63 & 1,33 & 135 & 131,88 & $-88{,}89$ \\ % semente 314027044
+       & VIX\_20241 & \ManualFO{VIX_20241} & 155 & 30 & 33,25 & 2,42 & 35 & 3,65 & $-96{,}83$ \\ % semente 314027047
+       & VIX\_20251 & \ManualFO{VIX_20251} & 660 & 525 & 529,25 & 1,81 & 530 & 8,58 & $-66{,}35$ \\ % semente 314027023
+\midrule
+Teste & ALG\_20252 & ND & 1835 & 1515 & 1526,25 & 7,91 & 1540 & 74,60 & --- \\ % semente 314027035
+       & ALG\_20261 & ND & 2085 & 720 & 770,00 & 169,97 & 1815 & 163,07 & --- \\ % semente 314027045
+       & ALG\_20262 & ND & 20615 & 1510 & 1527,38 & 8,62 & 1545 & 133,37 & --- \\ % semente 314027047
+       & VIX\_20252 & \ManualFO{VIX_20252} & 615 & 430 & 438,88 & 2,88 & 440 & 35,80 & $-67{,}55$ \\ % semente 314027023
+       & VIX\_20261 & \ManualFO{VIX_20261} & 665 & 320 & 325,88 & 2,23 & 330 & 164,83 & $-75{,}29$ \\ % semente 314027058
+       & VIX\_20262 & \ManualFO{VIX_20262} & 620 & 435 & 439,50 & 5,04 & 445 & 14,65 & $-72{,}03$ \\ % semente 314027052
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Inicial é a FO da grade construtiva comum às 40 sementes de cada instância.
+O tempo $t$ inclui a preparação e o custo de construção medido na VIX.
+Entre as sementes que alcançaram a melhor FO da instância,
+$t$ é o menor tempo até a primeira ocorrência desse valor.
+DP é o desvio-padrão amostral. $\Delta_M=100(f_{\mathrm{melhor}}-f_M)/f_M$,
+em que $f_M$ é a FO da grade manual. ND indica ausência de referência manual.
+ALG\_20252 participou da seleção da configuração do ALNS.
+\end{minipage}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\caption{BRKGA de uma chave por aula (\texttt{r02\_elite002}) na campanha de
+48~h da UFES. A coluna $n$ indica quantas das 40 sementes produziram grade factível
+em até 180~s por execução.}
+\label{tab:ufes-48h-brkga}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+Partição & Instância & Manual & $n$ & Melhor & Média & DP & Pior & $t$ (s) & $\Delta_M$ (\%) \\
+\midrule
+Treino & ALG\_20232 & ND & 40/40 & 1475 & 1575,00 & 29,59 & 1620 & 171,82 & --- \\ % semente 314027039
+       & ALG\_20241 & ND & 40/40 & 205 & 235,00 & 17,80 & 285 & 148,93 & --- \\ % semente 314027038
+       & ALG\_20251 & ND & 40/40 & 920 & 1854,75 & 448,46 & 2950 & 164,72 & --- \\ % semente 314027050
+       & VIX\_20232 & \ManualFO{VIX_20232} & 40/40 & 265 & 286,75 & 9,84 & 305 & 155,15 & $-77{,}35$ \\ % semente 314027031
+       & VIX\_20241 & \ManualFO{VIX_20241} & 40/40 & 185 & 197,38 & 7,07 & 210 & 152,92 & $-80{,}42$ \\ % semente 314027051
+       & VIX\_20251 & \ManualFO{VIX_20251} & 40/40 & 720 & 758,00 & 19,11 & 795 & 137,85 & $-53{,}85$ \\ % semente 314027049
+\midrule
+Teste & ALG\_20252 & ND & 40/40 & 1685 & 1792,75 & 50,51 & 1905 & 169,04 & --- \\ % semente 314027048
+       & ALG\_20261 & ND & 40/40 & 875 & 937,25 & 32,14 & 1000 & 149,91 & --- \\ % semente 314027056
+       & ALG\_20262 & ND & 0/40 & --- & --- & --- & --- & --- & --- \\
+       & VIX\_20252 & \ManualFO{VIX_20252} & 40/40 & 510 & 566,25 & 33,51 & 620 & 172,98 & $-61{,}51$ \\ % semente 314027046
+       & VIX\_20261 & \ManualFO{VIX_20261} & 40/40 & 535 & 600,88 & 21,57 & 630 & 112,84 & $-58{,}69$ \\ % semente 314027050
+       & VIX\_20262 & \ManualFO{VIX_20262} & 40/40 & 580 & 598,25 & 9,64 & 615 & 165,42 & $-62{,}70$ \\ % semente 314027048
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+A FO é resumida entre execuções com grade factível no prazo.
+O tempo $t$ inclui a preparação e a formação da população.
+Entre as sementes que alcançaram a melhor FO da instância,
+$t$ é o menor tempo até a primeira ocorrência desse valor.
+DP é o desvio-padrão amostral. $\Delta_M=100(f_{\mathrm{melhor}}-f_M)/f_M$,
+em que $f_M$ é a FO da grade manual. ND indica ausência de referência manual.
+Em ALG\_20262, as 40 execuções encerraram pelo limite de tempo sem grade factível.
+\end{minipage}
+\end{table}
