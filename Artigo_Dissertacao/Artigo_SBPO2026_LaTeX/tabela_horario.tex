@@ -584,40 +584,95 @@ de gap absoluto e relativo iguais a zero e limite de 3.600~s de otimização.
 A grade de referência definiu as fixações de cada instância, sem fornecer
 solução inicial ao solver. O avaliador UFES validou as grades ótimas.
 A Tabela~\ref{tab:ufes-cplex} informa o mínimo da FO da Equação~\eqref{sec:objetivo}
-para cada conjunto de entradas, pesos e fixações. O tempo mede a otimização
-até a prova, excluindo a montagem do modelo e a validação da grade.
+e dois instantes medidos desde o início da otimização. O primeiro é aquele em que
+o CPLEX encontrou uma grade de custo $z^*$, identificado retrospectivamente no
+histórico de melhorias. O segundo é aquele em que provou que nenhuma grade
+factível tinha custo menor. Os tempos excluem a montagem do modelo e a validação.
 
 % Campanha referencia_milp_ufes_3600s, revisão b045f9a28645c1f1f9a57d6abf5ed7388d64841e.
 % Fonte: outputs/ufes/milp/campanhas/referencia_milp_ufes_3600s/analise/execucoes.csv
 % SHA-256 do CSV: a1d73f171fe3843a962805dcf6839737b831cac6fdffa9309b9f25da35466c04.
 \begin{table}[htbp]
 \centering\small
-\caption{Ótimo certificado ($z^*$) e tempo de otimização do CPLEX ($t$)
-por instância UFES.}
+\caption{Custo ótimo, tempos para encontrar e provar o ótimo e nós processados
+pelo CPLEX nas instâncias UFES.}
 \label{tab:ufes-cplex}
-\begin{tabular}{@{}lrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-Instância & $z^*$ & $t$ (s) \\
+Instância & $z^*$ & Primeira grade ótima (s) & Prova (s) & Nós processados \\
 \midrule
-ALG\_20232 & 1290 &   130,59 \\
-ALG\_20241 &  115 &    63,86 \\
-ALG\_20251 &  715 &   625,92 \\
-ALG\_20252 & 1495 &   385,31 \\
-ALG\_20261 &  715 & 1.302,86 \\
-ALG\_20262 & 1495 & 1.605,06 \\
+ALG\_20232 & 1290 &   130,59 &   130,59 &  1.424 \\
+ALG\_20241 &  115 &    63,86 &    63,86 &    671 \\
+ALG\_20251 &  715 &   410,45 &   625,92 & 10.006 \\
+ALG\_20252 & 1495 &   385,31 &   385,31 &  4.075 \\
+ALG\_20261 &  715 & 1.294,56 & 1.302,86 & 10.640 \\
+ALG\_20262 & 1495 & 1.605,06 & 1.605,06 &  5.906 \\
 \addlinespace
-VIX\_20232 &  125 &    19,06 \\
-VIX\_20241 &   20 &     1,26 \\
-VIX\_20251 &  515 &     2,86 \\
-VIX\_20252 &  425 &    24,50 \\
-VIX\_20261 &  310 &     2,53 \\
-VIX\_20262 &  425 &    10,33 \\
+VIX\_20232 &  125 &    19,05 &    19,06 &    485 \\
+VIX\_20241 &   20 &      --- &     1,26 &      0 \\
+VIX\_20251 &  515 &      --- &     2,86 &      0 \\
+VIX\_20252 &  425 &    24,47 &    24,50 &    618 \\
+VIX\_20261 &  310 &     2,53 &     2,53 &     70 \\
+VIX\_20262 &  425 &     4,59 &    10,33 &  1.064 \\
 \addlinespace
-Toy-UFES (controle didático) & 25 & 1,75 \\
+Toy-UFES (controle) & 25 & 0,30 & 1,75 & 1.861 \\
 \bottomrule
 \end{tabular}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+O travessão indica que o histórico de melhorias não registrou o instante da
+primeira grade ótima. Nesses casos, a grade já estava disponível no momento da prova.
+\end{minipage}
 \end{table}
 
+\subsubsection{Esforço de busca do CPLEX em Vitória e Alegre}
+\label{sec:busca-cplex-campi}
+% Fonte das medidas estruturais e do diagnóstico na raiz:
+% outputs/ufes/milp/campanhas/diagnostico_tempo_ate_otimo_por_campus/diagnostico.json
+% SHA-256: 5fa9aaebf89dbe1b2c200d7fb492ab342e93bac33fd9213a504fb15e1d80e601.
+Nos seis semestres da Tabela~\ref{tab:ufes-cplex}, o CPLEX encontrou a primeira
+grade ótima mais cedo em Vitória. Todas as seis grades ótimas de Vitória já
+estavam disponíveis aos 24,47~s, enquanto a primeira de Alegre surgiu aos
+63,86~s. A mediana por campus foi de, no máximo, 3,73~s em Vitória, usando o
+tempo da prova como limite superior nos dois registros incompletos, e de
+397,88~s em Alegre. Para provar a otimalidade, as medianas foram de 6,59~s e
+505,62~s, respectivamente.
+
+Cada \emph{nó} da árvore de busca representa um subproblema. Por exemplo, o
+CPLEX pode separar as grades em que uma aula ocupa certa sala e horário
+daquelas em que ela ocupa outra posição. Em cada ramo, o solver calcula um
+limite inferior para o custo. Se esse limite já alcança o custo da melhor
+grade conhecida, pode descartar de uma só vez todas as alternativas daquele
+ramo. A mediana foi de 277,5 nós processados em Vitória e 4.990,5 em Alegre.
+O valor fracionário resulta da média das duas contagens centrais entre as seis
+instâncias de cada campus. Em um diagnóstico separado, interrompemos o CPLEX
+antes da primeira ramificação nas mesmas doze matrizes. O limite inferior já
+coincidia com $z^*$ em três instâncias de Vitória e em nenhuma de Alegre.
+Para concluir a prova, o solver precisa também de uma grade que atinja esse custo.
+
+As instâncias de Vitória deixavam de 40 a 44 aulas com horário a decidir,
+ante 66 a 72 em Alegre. Vitória também oferecia mais opções de sala por aula teórica.
+Em 2025/2, por exemplo, Alegre precisava distribuir 53 aulas teóricas entre
+70 combinações admissíveis de dia, horário e sala. Vitória dispunha de 300
+combinações para 63 aulas teóricas. Nos seis semestres, a razão entre aulas
+teóricas e combinações distintas variou de 43,3\% a 75,7\% em Alegre e de
+15,8\% a 24,6\% em Vitória. A contagem inclui aulas fixas, exclui laboratórios
+e considera as opções de cada aula antes de resolver os conflitos entre elas.
+Nas seis instâncias de Vitória, os currículos não incluíam optativas e nenhuma
+aula admitia alocação noturna. Assim, as parcelas de optativas fora do turno
+e de sobrecarga docente valiam zero em qualquer grade. A maior folga nas salas,
+o menor número de horários a decidir e essas duas penalidades inativas são
+compatíveis com a árvore de busca menor. Como os fatores variaram juntos, as
+execuções não permitem atribuir a cada um uma fração do tempo economizado.
+
+Em ALG\_20262, aos 214,39~s, o limite inferior já era 1495, mas a melhor
+grade encontrada até então custava 1535.
+O solver encontrou uma grade de custo 1495 aos 1.605,06~s. Em ALG\_20251,
+a grade ótima, de custo 715, apareceu aos 410,45~s, quando o limite inferior
+ainda era 615. Nesse caso, o CPLEX gastou mais 215,47~s para provar que
+nenhuma grade teria custo menor.
+
+\subsubsection{Resultados do HiGHS e do GLPK}
 Em uma campanha complementar na Brisingr, HiGHS~1.15.1 e GLPK~5.0
 repetiram do zero os 14 pares de solver e instância que ficaram acima de
 $z^*$ na campanha de uma hora. As execuções usaram os mesmos pesos e
