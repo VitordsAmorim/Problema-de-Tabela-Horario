@@ -156,39 +156,21 @@ Os reparos incluem procedimentos em uma etapa, com inserções gulosas e
 regret, e em duas etapas, separando a alocação temporal da escolha das salas.
 O modelo inteiro resolvido por CPLEX é apresentado separadamente na
 Seção 2.3 daquele trabalho, sem constituir um operador de reparo.
-Compartilhar a estrutura ALNS não implica reproduzir o mesmo esforço por
-iteração. Esta dissertação emprega reparos próprios e também trata o
-MILP UFES como referência separada.
-Comparar números de iterações entre essas implementações não equaliza
-orçamento computacional nem capacidade do reparo.
 
-\citeonline{ceschia:26} reexaminam a busca local para o CB-CTT e propõem a
-vizinhança \textit{LectureKick}. No \textit{LectureMove} de
-\citeonline{muller:09}, quando uma aula é movida para uma posição ocupada,
-a aula deslocada assume o período e a sala liberados pela primeira. O
-\textit{LectureKick} amplia as opções de realocação ao permitir que a aula
-deslocada ocupe também uma terceira combinação disponível de período e sala
-que preserve a factibilidade da grade. Os autores empregam essa vizinhança
-em um \textit{Simulated Annealing} com vieses de amostragem e calibração em
-dados artificiais. A avaliação inclui o limite temporal da
-competição e orçamentos ampliados. O trabalho reforça a importância de
-avaliar escolhas de movimento e condições de execução, em vez de atribuir
-o resultado apenas ao nome da metaheurística. Aqui, a comparação temporal
-e a ablação são necessárias para identificar o alcance dos mecanismos
-propostos; resultados exploratórios não estabelecem competitividade frente
-aos métodos desse benchmark.
-
-No ALNS desta dissertação, cada movimento resulta da aplicação sucessiva de
-um operador de destruição e de um operador de reparo. Tomando como referência
-os operadores que \citeonline{kiefer:17} desenvolveram para o CB-CTT,
-propomos operadores que incorporam as penalidades da UFES à escolha das
-aulas a remover e das posições em que reinseri-las. Por exemplo, o operador
+Adotamos como referência o ciclo de escolha, remoção e reinserção de
+\citeonline{kiefer:17}. Sua transferência para a UFES exige decidir como
+inserir uma aula quando o professor pode ser escolhido e a capacidade da
+sala é obrigatória. Também nos permite dirigir a busca a custos que a
+função objetivo UD2 não contempla. Por exemplo, o operador
 de destruição voltado às janelas docentes favorece professores com mais
 períodos vagos entre aulas. Nos dias em que há janelas, considera para
 remoção a primeira e a última aula do professor. O reparo voltado à mesma
 penalidade escolhe, para cada aula, a inserção viável que deixa a grade com
 o menor custo de janelas, usando o custo total da grade como critério de
-desempate. A Seção~\ref{sec:alns-ufes} descreve esses operadores.
+desempate. Cada operador pode atuar com outros parceiros no portfólio.
+A Tabela~\ref{tab:comparacao-kiefer-ufes} confronta os dois laços de busca,
+e a Seção~\ref{sec:alns-ufes} detalha como os reparos preservam a
+factibilidade das aulas alocadas.
 
 \section{Adaptação reativa e atribuição de qualidade}
 \label{sec:literatura-reativa}
@@ -272,9 +254,16 @@ Como o custo das candidatas também varia ao longo da trajetória, a
 probabilidade de um operador ao fim de um segmento depende tanto de seus
 parceiros quanto das grades em que o par atuou.
 A comparação do ALNS completo com a inicial mede o efeito conjunto da
-busca. Para estimar o ganho atribuível à seleção reativa seria necessário avaliar
-outro seletor com o mesmo portfólio, a mesma inicial, aceitação e orçamento. O estudo de pares fixos examina uma questão distinta,
-o desempenho das combinações específicas de destruição e reparo.
+busca. Para estimar o ganho atribuível à seleção reativa, o controle proposto
+sorteia uniformemente em cada família e conserva portfólio, inicial, sementes,
+aceitação e orçamento. Um confronto direto com o seletor de \citeonline{kiefer:17}
+exigiria também uma variante com as recompensas por evento e a ponderação dos
+reparos pelo tempo. Para medir a contribuição do destrutivo de janelas, cabe
+comparar o portfólio completo com uma variante que retira somente esse
+destrutivo, mantendo a seleção reativa e o reparo de janelas. A frequência de grades
+factíveis, a FO total e o número de períodos vagos permitem verificar se um
+ganho no componente-alvo também melhora a grade como um todo. O estudo de
+pares fixos examina o desempenho de combinações específicas de destruição e reparo.
 
 \section{BRKGA: motor, representação e decodificação}
 \label{sec:literatura-brkga}
@@ -416,9 +405,10 @@ Manter modelos, dados e avaliadores identificados. \\
 \citeonline{luhao:10} e \citeonline{wahid:19} &
 Ordenação das aulas, custo de inserção e conclusão de grades. &
 Medir a factibilidade por tentativa e a FO das grades completas. \\
-\citeonline{lima:24} e \citeonline{ceschia:26} &
-Destruição e reparo na UFES e escolhas de vizinhança no CB-CTT. &
-Relacionar qualidade ao movimento, ao modelo e ao orçamento. \\
+\citeonline{lima:24} e \citeonline{kiefer:17} &
+ALNS para os cursos da UFES e operadores de remoção e inserção no CB-CTT. &
+Identificar quais reinserções exigem adaptação e quais penalidades institucionais
+orientam movimentos específicos. \\
 \citeonline{kiefer:17} e \citeonline{soria:14} &
 Seleção dinâmica comparada a probabilidades fixadas após treino. &
 Identificar a informação disponível à política de controle. \\

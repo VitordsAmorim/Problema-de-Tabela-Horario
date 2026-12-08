@@ -6,6 +6,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage{placeins}
 \usepackage{multirow}
@@ -134,19 +135,23 @@ mudanças de sala afetam sua conveniência \citep{schaerf:99,bettinelli:15}.
 Na UFES, os cursos de Computação de Alegre e Vitória exigem professores
 elegíveis, vínculos curriculares, turnos, ambientes e fixações \citep{lima:24}.
 
-Investigamos um ALNS com seleção pela qualidade média das candidatas,
-inclusive rejeitadas, em distribuições separadas de destrutivos e reparos.
-A hipótese é obter melhor qualidade que a seleção uniforme no mesmo orçamento.
-A média considera também alternativas que não substituem a corrente:
-pretende-se favorecer operadores associados a candidatas de menor custo
-penalizado, sem limitar o crédito a eventos de melhoria ou aceitação.
-O efeito dessa escolha precisa ser medido, pois o custo observado também
-depende do estado da busca e do operador parceiro.
+\citet{kiefer:17} já empregaram destruição e reparo adaptativos para
+distribuir aulas entre períodos e salas no ITC-2007. Na UFES, a reinserção
+também pode escolher entre professores elegíveis, deve preservar as
+fixações e altera custos como os períodos vagos entre aulas de um professor.
+Tomamos o ALNS de Kiefer como referência para investigar duas escolhas.
+A primeira é que informação usar para escolher o próximo operador.
+Aplicamos o princípio do GRASP reativo à escolha de destrutivos e reparos,
+favorecendo os que produziram candidatas de menor custo médio, inclusive
+quando a busca as rejeitou. A segunda é como direcionar os movimentos da
+UFES às parcelas que tornam uma grade inconveniente a professores e turmas.
+Por exemplo, remover uma aula da extremidade de um dia com períodos vagos
+permite reconsiderar seu horário, sala e professor nos limites do domínio.
 
-O trabalho articula três contribuições: a especificação dessa regra de
-crédito no ALNS institucional, com proteção da melhor factível; a adaptação
-de destruição e reparo às restrições e às seis penalidades UFES; e um desenho
-experimental que separa o efeito do seletor do desempenho do método completo.
+A hipótese sobre o seletor é que usar o custo das candidatas melhore a
+qualidade em relação à seleção uniforme sob o mesmo orçamento. A extensão
+institucional consiste nos critérios de remoção e reinserção e na avaliação
+das grades segundo as seis penalidades da UFES.
 As perguntas são: \textbf{Q1}, qual o efeito de substituir a seleção reativa
 por uniforme na configuração congelada? \textbf{Q2}, como ALNS e BRKGA se
 comparam sob o mesmo orçamento? \textbf{Q3}, quais componentes e trajetórias
@@ -172,50 +177,29 @@ relatando cinco execuções de 180 s em quatro casos reais e uma Toy.
 Seus resultados pertencem às entradas e à formulação daquele estudo e são
 usados como contexto bibliográfico, sem confronto numérico com a coleta atual.
 
-O ALNS combina destruição, reparo e seleção adaptativa
-\citep{ropke:06,pisinger:10}. \citet{kiefer:17} desenvolveram operadores
-específicos para CB-CTT e obtiveram resultados competitivos no benchmark.
-Esse antecedente estabelece que aplicar ALNS ao ITC, por si só, não é uma
-novidade. A contribuição aqui proposta se concentra na regra de crédito
-pela média das candidatas e nas adaptações institucionais, cuja eficácia
-precisa ser isolada dos demais componentes.
+No ALNS, uma iteração combina um destrutivo e um reparo
+\citep{ropke:06,pisinger:10}. Para o CB-CTT, \citet{kiefer:17} adaptam
+os pesos dos dois grupos segundo eventos da busca. A descoberta de uma
+nova melhor solução recebe crédito. Outras recompensas distinguem soluções
+melhores que a corrente ou piores e aceitas, desde que ainda não tenham
+sido aceitas. A atualização combina o peso anterior e a recompensa por uso
+no segmento. Para cada reparo, entra ainda a razão entre o tempo médio de
+um reparo de referência e o tempo médio do reparo avaliado.
 
-No esquema de \citet{ropke:06}, eventos como encontrar uma nova melhor
-solução ou aceitar uma candidata recebem recompensas, acumuladas por
-segmento e usadas para atualizar os pesos dos operadores. Aqui, registra-se
-o custo penalizado de toda candidata avaliada no prazo; a distribuição
-seguinte deriva diretamente da média desses custos no segmento.
-A Tabela~\ref{tab:posicionamento-credito} explicita a diferença.
-\citet{pei:25} distinguem a informação usada pelo seletor e as estratégias
-que a transformam em escolhas, organização útil para situar este mecanismo.
+A distinção entre o sinal observado e a regra que o transforma em escolhas
+\citep{pei:25} explica uma consequência prática. Duas candidatas rejeitadas
+de custos diferentes não recebem recompensa por esses eventos em
+\citet{kiefer:17}. Na seleção aqui estudada, cada custo entra na média do
+destrutivo e na média do reparo que produziram a candidata. Se dois
+reparos têm o mesmo número de usos e os demais custos coincidem, aquele
+que produziu a rejeitada de menor custo tem menor média no segmento. O
+seletor favorece médias mais baixas, sem ponderação pelo tempo do reparo.
 
-\begin{table}[htbp]
-\centering\small
-\caption{Comparação conceitual entre a regra de crédito utilizada e a de
-\citet{ropke:06}.}
-\label{tab:posicionamento-credito}
-\begin{tabular}{@{}p{0.18\linewidth}p{0.36\linewidth}p{0.39\linewidth}@{}}
-\toprule
-Aspecto & ALNS de \citet{ropke:06} & Regra investigada \\
-\midrule
-Informação & Recompensa por eventos de melhoria e aceitação &
-Média de $F$ das candidatas, inclusive rejeitadas \\
-Atualização & Combina o peso anterior e a recompensa média do segmento &
-Normaliza o inverso da média do segmento elevado a $\delta$ \\
-Interpretação & Favorece eventos recompensados &
-Favorece menor custo médio observado, compartilhado pelo par destrutivo--reparo \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Métodos mais simples também exigem controles fortes.
-\citet{bellio:16} combinaram SA com uma análise estatística da relação entre
-parâmetros e características das instâncias. \citet{ceschia:26} revisitaram
-vizinhanças do CB-CTT com o movimento LectureKick e vieses de seleção,
-investigando componentes e parâmetros antes da comparação sob o limite
-calibrado do ITC. Esses estudos mostram por que a quantidade de operadores
-ou a existência de adaptação não estabelece vantagem: importa medir o ganho
-sob condições comuns e distinguir desenho algorítmico de implementação.
+Na Tabela~4 de \citet{kiefer:17}, a LNS com probabilidades fixadas a
+partir de buscas adaptativas anteriores alcançou penalidade média menor
+que o ALNS no conjunto de instâncias. Os autores também alteraram o
+limiar de reaquecimento entre as configurações. Esse resultado motiva
+identificar a informação prévia e o orçamento de cada controle.
 
 A meta-análise de \citet{turkes:21} encontrou benefício médio pequeno da
 adaptação em ALNS e recomenda avaliar sua contribuição em cada aplicação.
@@ -223,6 +207,8 @@ Aqui, a seleção deriva do Reactive GRASP de \citet{prais:00}, com inspiração
 adicional em \citet{souza:25}, substituindo alternativas de um parâmetro
 construtivo por operadores. Destrutivo e reparo compartilham a pontuação da
 mesma candidata; isso não identifica sua contribuição causal individual.
+No CB-CTT, \citet{bellio:16} analisaram como a escolha dos parâmetros
+de SA depende das características das instâncias.
 A sintonia com irace \citep{lopez-ibanez:16} escolhe parâmetros no treino,
 mas não substitui a avaliação com configuração congelada. A ablação
 reativa--uniforme e a comparação com BRKGA respondem a perguntas distintas:
@@ -348,7 +334,7 @@ fixações, como ilustra a Figura~\ref{fig:movimento-alns}. A candidata alimenta
 e, se aceita, substitui a corrente; $\chi$ decide a atualização da melhor factível.
 O crédito precede a aceitação na UFES e a sucede no ITC.
 Cada iteração aplica $T\leftarrow\max(T_{\min},\beta T)$.
-O Algoritmo~\ref{alg:alns-ufes} resume o fluxo UFES.
+O Algoritmo~\ref{alg:alns-ufes} detalha o fluxo UFES.
 No encerramento, a incumbente é novamente validada. No regime temporal,
 uma melhoria só é publicada depois de avaliadas e copiadas suas alocações
 dentro do prazo; o tempo posterior de encerramento não melhora a FO reportada.
@@ -379,6 +365,21 @@ dentro do prazo; o tempo posterior de encerramento não melhora a FO reportada.
 \end{algorithmic}
 \end{algorithm}
 
+A Tabela~\ref{tab:comparacao-alns-kiefer} alinha as decisões da busca
+institucional às do Algoritmo~1 de \citet{kiefer:17}. A coluna UFES
+descreve a implementação temporal. Na aplicação separada ao ITC, cada
+professor é dado pela disciplina e a avaliação segue os quatro componentes
+oficiais do UD2.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Pseudocódigos do ALNS de \citet{kiefer:17} para o CB-CTT e do
+ALNS reativo para a UFES. A primeira coluna sintetiza o Algoritmo~1 e
+os procedimentos descritos na Seção~3 daquele artigo.}
+\label{tab:comparacao-alns-kiefer}
+\input{../tabelas/comparacao_alns_kiefer.tex}
+\end{table}
+
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.87\linewidth]{../diagramas/movimento_alns.pdf}
@@ -389,11 +390,26 @@ eleva o custo de busca $F$ para 3100.}
 \end{figure}
 
 O ITC possui 12 destrutivos e 5 reparos; a UFES, 16 e 11.
-Na UFES, as famílias da Tabela~\ref{tab:portfolio-ufes} combinam mudanças
-de escala e de componente. Por exemplo, a remoção por janelas prioriza
-professores penalizados e aulas extremas de dias com períodos vagos;
-o reparo por janelas prioriza esse componente e desempata pela FO.
-Não há busca local independente no laço.
+A Tabela~\ref{tab:portfolio-ufes} inclui uma família que também aparece
+em \citet{kiefer:17}, a dos reparos em duas etapas. No CB-CTT, esses
+autores atribuem períodos às aulas e depois escolhem as salas. Na UFES,
+a primeira etapa insere cada aula em uma combinação admissível de
+período, recurso e professor. Assim, já considera a elegibilidade do
+professor, o tipo e a capacidade do ambiente. A segunda etapa pode rever
+as salas de todas as aulas alocadas, preservando período, professor e
+eventuais salas fixadas. Uma sala escolhida na primeira etapa pode,
+portanto, ser substituída quando as outras alocações já são conhecidas.
+
+Os operadores de janelas exemplificam uma escolha específica da UFES.
+Na remoção por professor de \citet{kiefer:17}, sorteiam-se docentes e
+retiram-se suas aulas para liberar períodos bloqueados por conflitos.
+Aqui, o destrutivo por janelas favorece docentes com mais períodos vagos
+e considera para remoção as aulas das extremidades dos dias afetados.
+O reparo por janelas escolhe, para cada aula, a inserção admissível de
+menor custo de janelas, com desempate pela FO total. Os dois operadores
+são selecionados independentemente. O destrutivo pode, por exemplo, ser
+seguido de um reparo guloso. Uma redução nas janelas pode vir acompanhada
+de aumento em outra parcela da FO.
 
 \begin{table}[htbp]
 \centering\small
@@ -420,8 +436,7 @@ janelas ou optativas; desempate pela FO \\
 \end{table}
 
 A inserção ordenada UFES prioriza domínio crescente, currículos e alunos
-decrescentes. A variante de duas etapas sorteia uma regra de prioridade
-e pode refinar salas de todas as aulas alocadas, mantendo período e professor.
+decrescentes. A variante de duas etapas sorteia a regra de prioridade das aulas.
 Para custos ordenados, $\operatorname{regret}_{k_r}(a)=
 \sum_{j=2}^{k_r}(c_{a,j}-c_{a,1})$; alternativas faltantes acrescentam
 $p_{\max}=550$ na UFES. O ruído de inserção é uniforme em
@@ -514,9 +529,8 @@ apresenta os parâmetros selecionados para a versão de uma chave.
 \begin{table}[htbp]
 \centering\small
 \renewcommand{\arraystretch}{1.12}
-\caption{Faixas de sintonia e parâmetros do BRKGA UFES de uma chave por aula.
-A configuração \texttt{r02\_elite002} foi selecionada a 600~s
-e aplicada a 180~s na Tabela~\ref{tab:ufes-48h-brkga}.}
+\caption{Domínios dos cinco parâmetros do BRKGA UFES de uma chave por aula e valores de
+\texttt{r02\_elite002}, avaliada a 180 segundos por execução.}
 \label{tab:calibracao-brkga}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
 \toprule
@@ -572,11 +586,13 @@ $\pi$ & Penalidade interna por aula ausente & 100 a 10000 & $1584{,}037399$ \\
 O irace usou elitismo e o teste de Friedman com confiança de 0,95 no ALNS.
 ALG\_20252 participou das duas rodadas e da seleção da configuração do ALNS.
 Na partição atual, essa instância integra o teste com exposição prévia.
-O protocolo de comparação prevê 40 execuções por instância e método.
+A campanha de 48~h na UFES realizou 40 execuções por instância e método.
 Na VIXNBK235659, as sementes de busca 314027021 a 314027060 foram pareadas
 nas doze instâncias. Cada método iniciou vinte dos quarenta pares em cada instância.
 As 960 execuções sequenciais somam 48~h nominais. Da primeira busca à consolidação
 decorreram 48~h 30~min e 4~s, de 4 a 6 de dezembro de 2026.
+As próximas avaliações oficiais na UFES e no ITC usarão 10 sementes inéditas
+por instância, pareadas entre ALNS e BRKGA.
 
 \subsection{Ótimos de referência para as instâncias UFES}
 O CPLEX 22.2.0.0 resolveu a formulação linear inteira mista na Brisingr,
@@ -610,8 +626,8 @@ ALG\_20261 &  715 & 1.294,56 & 1.302,86 & 10.640 \\
 ALG\_20262 & 1495 & 1.605,06 & 1.605,06 &  5.906 \\
 \addlinespace
 VIX\_20232 &  125 &    19,05 &    19,06 &    485 \\
-VIX\_20241 &   20 &      --- &     1,26 &      0 \\
-VIX\_20251 &  515 &      --- &     2,86 &      0 \\
+VIX\_20241 &   20 & 1,26$^{*}$ &     1,26 &      0 \\
+VIX\_20251 &  515 & 2,86$^{*}$ &     2,86 &      0 \\
 VIX\_20252 &  425 &    24,47 &    24,50 &    618 \\
 VIX\_20261 &  310 &     2,53 &     2,53 &     70 \\
 VIX\_20262 &  425 &     4,59 &    10,33 &  1.064 \\
@@ -621,8 +637,9 @@ Toy-UFES (controle) & 25 & 0,30 & 1,75 & 1.861 \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-O travessão indica que o histórico de melhorias não registrou o instante da
-primeira grade ótima. Nesses casos, a grade já estava disponível no momento da prova.
+$^{*}$Nessas duas instâncias, o histórico de melhorias não registrou o instante da
+primeira grade ótima. O valor apresentado é o tempo da prova, um limite superior:
+a grade ótima já estava disponível nesse momento.
 \end{minipage}
 \end{table}
 
@@ -673,17 +690,14 @@ a grade ótima, de custo 715, apareceu aos 410,45~s, quando o limite inferior
 ainda era 615. Nesse caso, o CPLEX gastou mais 215,47~s para provar que
 nenhuma grade teria custo menor.
 
-\subsubsection{Resultados do HiGHS e do GLPK}
-Em uma campanha complementar na Brisingr, HiGHS~1.15.1 e GLPK~5.0
-repetiram do zero os 14 pares de solver e instância que ficaram acima de
-$z^*$ na campanha de uma hora. As execuções usaram os mesmos pesos e
-fixações, uma \emph{thread}, nenhum início MIP e limite de 10.800~s.
-A Tabela~\ref{tab:tempo-ate-otimo-milp-ufes} reúne as 39 execuções da campanha
-de referência e as 14 da complementar. Para cada solver e instância, apresenta a
-melhor FO factível obtida e o tempo até a prova de ótimo pelo próprio solver.
-O HiGHS certificou onze ótimos na campanha de referência, incluindo a Toy, e os
-dois restantes na complementar. O GLPK igualou $z^*$ em quatro das doze instâncias
-reais e na Toy. Suas execuções encerraram por limite de tempo, sem prova de ótimo.
+\subsubsection{Resultados do HiGHS}
+O HiGHS~1.15.1 resolveu a mesma formulação, com os mesmos pesos e fixações, uma
+\emph{thread} e nenhum início MIP. Na campanha de uma hora, certificou onze ótimos,
+incluindo a Toy. Em uma campanha complementar na Brisingr, repetiu do zero ALG\_20261
+e ALG\_20262, com limite de 10.800~s, e certificou os dois ótimos restantes.
+A Tabela~\ref{tab:tempo-ate-otimo-milp-ufes} reúne as 26 execuções do CPLEX e do HiGHS
+na campanha de referência e as 2 da complementar. Para cada solver e instância, apresenta
+a melhor FO factível obtida e o tempo até a prova de ótimo pelo próprio solver.
 
 \input{tabelas/milp_ufes_consolidado.tex}
 
@@ -776,78 +790,110 @@ O painel de ALG\_20262 registra a ausência de grade factível até 180~s.}
 \label{fig:fo-tempo-brkga}
 \end{figure}
 
-\subsubsection{Factibilidade e distância ao ótimo por campus}
-\label{sec:campi-ufes}
-Para cada instância $i$, comparamos a média das FOs factíveis $\bar f_i$ ao
-ótimo certificado $z_i^*$. A Tabela~\ref{tab:campi-48h} distingue o excesso
-em pontos $\bar f_i-z_i^*$ do excesso percentual $100(\bar f_i-z_i^*)/z_i^*$.
-Cada instância com FO recebe o mesmo peso na média do campus. A coluna de
-factibilidade inclui todas as execuções, inclusive as sem FO.
-
 \begin{table}[!htbp]
 \centering\small
-\caption{Factibilidade e excesso da FO média sobre o ótimo nos dois campi a 180~s.}
+\caption{Excesso da FO média sobre o ótimo certificado, por instância, com 180~s por execução.}
 \label{tab:campi-48h}
-\begin{tabular}{llrrrr}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-Método & Campus & Grades factíveis & Instâncias com FO & Excesso (pontos) & Excesso (\%) \\
+ & & \multicolumn{2}{c}{Excesso do ALNS} & \multicolumn{2}{c}{Excesso do BRKGA} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Instância & Ótimo $z^*$ & pontos & \% & pontos & \% \\
 \midrule
-ALNS  & Alegre   & 240/240 & 6/6 & 25,73 & 3,03 \\
-      & Vitória  & 240/240 & 6/6 & 13,56 & 14,75 \\
+ALG\_20232 & 1290 & 16,63 &  1,29 &   285,00 &  22,09 \\
+ALG\_20241 &  115 &  3,13 &  2,72 &   120,00 & 104,35 \\
+ALG\_20251 &  715 & 16,00 &  2,24 & 1.139,75 & 159,41 \\
+ALG\_20252 & 1495 & 31,25 &  2,09 &   297,75 &  19,92 \\
+ALG\_20261 &  715 & 55,00 &  7,69 &   222,25 &  31,08 \\
+ALG\_20262 & 1495 & 32,38 &  2,17 & \multicolumn{2}{c}{sem grade factível} \\
 \addlinespace
-BRKGA & Alegre   & 200/240 & 5/6 & 412,95 & 67,37 \\
-      & Vitória  & 240/240 & 6/6 & 197,92 & 205,22 \\
+\textbf{Média de Alegre} & & \textbf{25,73} & \textbf{3,03} & \textbf{412,95} & \textbf{67,37} \\
+\midrule
+VIX\_20232 &  125 &  9,63 &  7,70 &   161,75 & 129,40 \\
+VIX\_20241 &   20 & 13,25 & 66,25 &   177,38 & 886,88 \\
+VIX\_20251 &  515 & 14,25 &  2,77 &   243,00 &  47,18 \\
+VIX\_20252 &  425 & 13,88 &  3,26 &   141,25 &  33,24 \\
+VIX\_20261 &  310 & 15,88 &  5,12 &   290,88 &  93,83 \\
+VIX\_20262 &  425 & 14,50 &  3,41 &   173,25 &  40,76 \\
+\addlinespace
+\textbf{Média de Vitória} & & \textbf{13,56} & \textbf{14,75} & \textbf{197,92} & \textbf{205,22} \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Excesso em pontos: $\bar f_i-z_i^*$; em porcentagem: $100(\bar f_i-z_i^*)/z_i^*$, em que
+$\bar f_i$ é a FO média das execuções com grade factível. A média do BRKGA em Alegre usa as
+cinco instâncias em que ele encontrou grade. O ALNS encontrou grade factível nas 480 execuções;
+o BRKGA, em 440, e as 40 sem grade são todas de ALG\_20262.
+\end{minipage}
 \end{table}
 
-Em Vitória, o ALNS ficou mais próximo do ótimo em pontos. A comparação percentual
-se inverte sobretudo pelo baixo ótimo de VIX\_20241: a média 33,25 excede o
-ótimo 20 em apenas 13,25 pontos, ou 66,25\%. Nas três instâncias reservadas de
-cada campus, o excesso percentual médio do ALNS foi semelhante, 3,93\% em
-Vitória e 3,98\% em Alegre. Para o BRKGA, a vantagem de Vitória em factibilidade
-concentra-se em uma única entrada de Alegre, ALG\_20262.
+\subsubsection{Distância ao ótimo em cada campus}
+\label{sec:campi-ufes}
+Em média, o ALNS ficou 3,03\% acima do ótimo em Alegre e 14,75\% acima em Vitória.
+O BRKGA ficou 67,37\% e 205,22\% acima, respectivamente. A média de Vitória, porém,
+é puxada por uma única instância com ótimo muito pequeno, VIX\_20241. Por isso, a
+Tabela~\ref{tab:campi-48h} mostra a distância de cada instância, e não só a média do campus.
 
-\paragraph{Disponibilidade de salas.}
-Contamos, para cada aula sem fixação de horário, as combinações admissíveis
-de período e recurso antes de inserir as demais aulas. A mediana foi de
-40 combinações em cada uma das seis instâncias de Alegre e variou de 90 a
-135 nas seis de Vitória. A maior folga em Vitória veio dos recursos: as
-medianas por instância foram de seis a nove recursos admissíveis por aula,
-ante dois a três em Alegre. Para os períodos, a ordem se inverteu: a mediana
-foi 15 em Vitória e variou de 18 a 20 em Alegre. A Tabela~\ref{tab:instancias-ufes}
-mostra que os campi também diferem em número de aulas e fixações.
+\paragraph{Como ler a Tabela~\ref{tab:campi-48h}.}
+Para cada instância $i$, tomamos a FO média das execuções com grade factível, $\bar f_i$,
+apresentada nas Tabelas~\ref{tab:ufes-48h-alns} e~\ref{tab:ufes-48h-brkga}, e a comparamos
+com o ótimo certificado $z_i^*$ da Tabela~\ref{tab:ufes-cplex}. Chamamos de \emph{excesso}
+essa distância. Em pontos, o excesso é $\bar f_i-z_i^*$, na mesma unidade da FO. Em
+porcentagem, é $100(\bar f_i-z_i^*)/z_i^*$, isto é, o excesso relativo ao tamanho do ótimo.
+A linha em negrito ao fim de cada campus é a média simples das instâncias, cada uma com o
+mesmo peso.
+
+\paragraph{Por que pontos e porcentagem contam histórias diferentes em Vitória.}
+Em VIX\_20241, o ótimo é 20 e a média do ALNS foi 33,25. São 13,25 pontos acima,
+valor parecido com o das outras instâncias de Vitória, mas 66,25\% em termos relativos,
+porque o ótimo é pequeno. Sozinha, essa instância eleva a média percentual do ALNS em
+Vitória para 14,75\%; sem ela, a média seria 4,45\%. Em pontos, o ALNS ficou mais perto
+do ótimo em Vitória (13,56) do que em Alegre (25,73). Nas três instâncias reservadas de
+cada campus, o excesso médio do ALNS foi parecido: 3,93\% em Vitória e 3,98\% em Alegre.
+
+\paragraph{Por que as aulas de Vitória têm mais opções.}
+Antes de inserir qualquer outra aula, contamos quantas combinações de período e recurso
+cada aula sem horário fixo admite. A mediana é de 40 combinações em todas as seis
+instâncias de Alegre e vai de 90 a 135 nas seis de Vitória. A diferença vem das salas:
+uma aula típica de Vitória cabe em seis a nove recursos, contra dois ou três em Alegre.
+Em períodos, Alegre tem um pouco mais de opções (mediana de 18 a 20, contra 15 em Vitória).
+A Tabela~\ref{tab:instancias-ufes} mostra que os campi também diferem em número de aulas
+e de fixações.
 
 \paragraph{Por que o BRKGA falhou em Alegre 2026/2.}
-Vinte aulas noturnas com mais de 40 alunos só cabem nas salas S1 ou S4,
-ambas com 70 lugares. Juntas, as duas salas oferecem exatamente vinte
-posições noturnas (dois períodos por dia, durante cinco dias).
-Os dois encontros de ALGONUM, com 32 alunos, têm horários noturnos fixos e
-também cabem em S9, de 40 lugares. Para completar a grade, ambos precisam de S9.
+Nesta instância, nenhum cromossomo do BRKGA gera uma grade completa. O motivo é a
+disputa pelas duas salas grandes à noite:
+\begin{enumerate}
+\item Vinte aulas noturnas têm mais de 40 alunos e só cabem nas salas S1 ou S4, de 70
+  lugares. Juntas, as duas salas oferecem exatamente vinte posições noturnas (dois
+  períodos por noite, durante cinco dias).
+\item Os dois encontros de ALGONUM, com 32 alunos, têm horário noturno fixo. Eles cabem
+  em S1, em S4 ou em S9, de 40 lugares. Para sobrar lugar às vinte turmas grandes,
+  ambos precisam ficar em S9.
+\item O decodificador insere as aulas fixas primeiro, e nenhuma outra fixa ocupa esses
+  dois horários. No primeiro encontro de ALGONUM, as três salas empatam em custo e a ordem
+  dos códigos põe S1 e S4 à frente de S9. Como a lista de candidatos tem tamanho $L=2$,
+  S9 fica de fora. No segundo encontro, repetir a sala evita cinco pontos de instabilidade,
+  e a outra sala grande ainda vem antes de S9 no desempate.
+\item ALGONUM ocupa, assim, duas das vinte posições das salas grandes. Como o decodificador
+  não move aulas já inseridas, pelo menos duas turmas grandes ficam sem sala, qualquer
+  que seja o cromossomo.
+\end{enumerate}
+O BRKGA realizou 20.450 avaliações nas 40 sementes dessa instância, sem encontrar grade.
+A inicial do ALNS põe os dois encontros de ALGONUM em S9, e o CPLEX certificou uma grade
+de FO 1495. Em ALG\_20252, com o mesmo número de aulas (99) e de fixas (27), as turmas
+grandes precisam de 18 das vinte posições, e o BRKGA encontrou grade nas 40 sementes.
 
-O decodificador insere todas as fixas antes das aulas livres. Nenhuma outra fixa
-ocupa esses dois horários. Para o primeiro encontro de ALGONUM, as três salas
-empatam em custo e a ordem dos códigos coloca S1 e S4 antes de S9. A lista
-restrita tem tamanho dois. Para o segundo encontro, repetir a sala evita
-cinco pontos de instabilidade, e a outra sala grande precede S9 no empate
-restante. Assim, os dois encontros consomem duas das vinte posições
-necessárias. Como o decodificador não realoca aulas já inseridas, qualquer
-cromossomo dessa configuração deixa pelo menos duas aulas sem lugar.
-O BRKGA realizou 20.450 avaliações nas 40 sementes dessa instância.
-A inicial factível do ALNS usa S9 nos dois encontros, e o CPLEX certificou
-uma grade de FO 1495. Em ALG\_20252, também com 99 aulas e 27 fixas, a
-demanda das turmas grandes é de 18 das vinte posições e o BRKGA obteve
-40 grades factíveis.
-
-\paragraph{Penalidades inevitáveis.}
-Em ALG\_20232, ALG\_20252 e ALG\_20262, as disciplinas INGLES e PORTINST
-têm um único docente elegível, o mesmo para ambas. Seus horários fixos caem
-na manhã e na noite do mesmo dia. Toda grade factível incorre, portanto,
-em pelo menos 1000 pontos de sobrecarga docente nessas instâncias, inclusive
-as grades ótimas. Quatro das seis entradas de Vitória têm apenas os turnos
-matutino e vespertino, o que exclui essa penalidade. Essas características
-explicam parte da diferença de escala da FO. A comparação entre seis semestres
-por campus não isola um efeito geral do campus sobre a qualidade da busca.
+\paragraph{Penalidades que nenhuma grade evita.}
+Parte da diferença de escala da FO entre os campi vem de penalidades inevitáveis.
+Em ALG\_20232, ALG\_20252 e ALG\_20262, as disciplinas INGLES e PORTINST têm um único docente
+elegível, o mesmo para as duas, e seus horários fixos caem na manhã e na noite do mesmo dia.
+Toda grade factível dessas instâncias paga, portanto, pelo menos 1000 pontos de sobrecarga
+docente, inclusive a grade ótima. Quatro das seis instâncias de Vitória têm apenas os turnos
+matutino e vespertino, o que exclui essa penalidade. Como os semestres de cada campus
+diferem em vários fatores ao mesmo tempo, a comparação não isola um efeito do campus sobre
+a qualidade da busca.
 
 \subsubsection{Alcance da comparação}
 O orçamento de 180~s segue a duração por busca empregada por \citet{lima:24}.
@@ -867,12 +913,55 @@ de sua população de 30 indivíduos. Foram usados os parâmetros de referência
 dos dois métodos. O validador oficial confirmou a factibilidade e a FO das 42
 grades, com concordância nas quatro parcelas rígidas e nas quatro de custo.
 
+% Fonte: config/itc2007/cb_ctt/experimento.toml e brkga.toml na revisão c09b98e,
+% com SHA-256 iguais aos registrados em outputs/itc/alns/campanhas/diagnostico_21_180s/plano.json.
+% ALNS conferido em parametros_alns dos 21 registros do diagnóstico; BRKGA conferido em
+% parametros_brkga de outputs/itc/brkga/campanhas/chaves_21_6sementes_180s/plano.json.
+% Omitido: verificar_cada = 25 (conferência periódica da avaliação incremental).
+\begin{table}[htbp]
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\caption{Parâmetros do ALNS e do BRKGA no ITC-2007/UD2, definidos sem sintonia
+e usados a 180 segundos por execução. O BRKGA usou uma chave por aula na
+Tabela~\ref{tab:itc-diagnostico} e uma ou duas na Tabela~\ref{tab:itc-brkga-chaves}.}
+\label{tab:itc-parametros}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Símbolo & Parâmetro & Valor \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{ALNS}} \\
+$\rho_{\min}$ & Fração mínima de destruição & $0{,}02$ \\
+$\rho_{\max}$ & Fração máxima de destruição & $0{,}08$ \\
+$\kappa$ & Expoente de escolha por posição & 5 \\
+$k_r$ & Ordem do arrependimento & 5 \\
+$\eta$ & Amplitude absoluta do ruído de inserção & $0{,}1$ \\
+$B$ & Período de atualização reativa & 60 \\
+$\delta$ & Expoente reativo & 2 \\
+$T_0$ & Temperatura inicial absoluta & 50 \\
+$T_{\min}$ & Temperatura mínima absoluta & $0{,}05$ \\
+$H$ & Horizonte de resfriamento (iterações) & 740 \\
+$\pi$ & Penalidade interna por aula ausente & 1000 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{BRKGA}} \\
+$p$ & Tamanho da população & 30 \\
+$p_e$ & Fração de elite & $0{,}20$ \\
+$p_m$ & Fração de mutantes & $0{,}10$ \\
+$\rho_e$ & Prob. de herança do elite & $0{,}70$ \\
+$L$ & Tamanho da lista de candidatos & 3 \\
+ & Chaves por aula & 1 ou 2 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
 \begin{table}[htbp]
 \centering\small
 \caption{Melhor FO conhecida e resultados do diagnóstico ITC-2007/UD2,
 com semente 7 e 180~s por execução. O negrito na coluna de referência indica
 ótimo comprovado. Em cada método, $t$ é o tempo total decorrido até a primeira
-ocorrência da melhor FO daquela execução.}
+ocorrência da melhor FO daquela execução, e o gap é $100(f-f^{\mathrm{ref}})/f^{\mathrm{ref}}$,
+com $f^{\mathrm{ref}}$ a melhor FO conhecida. Sem negrito, o gap é medido contra a melhor
+grade conhecida, não contra um ótimo. Em comp11, $f^{\mathrm{ref}}=0$ e o gap do BRKGA
+não é definido (n.d.).}
 \label{tab:itc-diagnostico}
 \input{../tabelas/itc_diagnostico_21.tex}
 \end{table}
@@ -941,7 +1030,12 @@ ao portfólio, à inicial e aos parâmetros congelados; ela não estabelece
 vantagem sobre outras regras adaptativas.
 
 O protocolo vigente utiliza exclusivamente a seleção reativa. A contribuição
-isolada da adaptação permanece uma questão em aberto.
+isolada da adaptação permanece uma questão em aberto. Uma comparação direta
+entre regras de crédito exigiria implementar a regra por eventos e o ajuste
+temporal dos reparos de \citet{kiefer:17} no mesmo modelo, mantendo portfólio,
+inicial, sementes e orçamento. Para medir o efeito de um movimento
+institucional, o controle correspondente retiraria apenas esse operador
+do portfólio e compararia a factibilidade, a FO e a parcela visada.
 
 \paragraph{Q2: desempenho dos métodos completos.}
 Cada par compara a melhor FO factível obtida pelos dois métodos em 180~s.
@@ -968,11 +1062,14 @@ o BRKGA ainda melhorava no último quarto do orçamento na maioria das suas
 execuções factíveis em ambos os campi.
 
 \section{Conclusão}
-A estrutura apresentada separa crédito aos operadores, aceitação da
-candidata e proteção da melhor grade factível. Sua aplicação institucional
-explicita domínios, fixações e seis penalidades, mantendo o ITC como modelo
-independente. Essa especificação permite investigar o efeito do seletor
-sem modificar os demais componentes da busca.
+A partir da estrutura de destruição e reparo aplicada ao CB-CTT por
+\citet{kiefer:17}, investigamos a seleção pela média dos custos das
+candidatas e adaptamos os movimentos às decisões da UFES. O reparo em duas
+etapas concilia a escolha inicial de professor e ambiente com o refinamento
+posterior das salas. Os operadores de janelas usam a distribuição das aulas
+do docente para orientar a remoção ou a reinserção. Os experimentos com
+BRKGA e as referências exatas medem a qualidade das grades produzidas
+pelo método completo.
 
 Na campanha de 48~h da UFES, o ALNS foi factível nas 480 buscas e obteve a
 menor FO em 439 dos 440 pares com duas soluções factíveis. O BRKGA atingiu

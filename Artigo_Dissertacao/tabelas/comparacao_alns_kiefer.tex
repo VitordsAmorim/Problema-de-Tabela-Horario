@@ -1,0 +1,49 @@
+\begingroup
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{0.96\linewidth}{@{}>{\raggedright\arraybackslash}X|
+                                     >{\raggedright\arraybackslash}X@{}}
+\hline
+\textbf{Kiefer et al. (2017) --- CB-CTT} &
+\textbf{ALNS deste trabalho --- UFES} \\
+\hline
+$s \gets s_0$, $s^\star \gets s_0$. Inicializar pesos iguais para todos os operadores. &
+Validar a inicial factível $s_0$. Fazer $s \gets s_0$, $s^\star \gets s_0$.
+Inicializar dois seletores uniformes. \\
+\textbf{Enquanto} houver tempo \textbf{faça} &
+\textbf{Enquanto} houver saldo de tempo \textbf{faça} \\
+Sortear o destrutivo $d$ e o reparo $r$ por roletas separadas. &
+Escolher $d$ e $r$ separadamente. Em cada grupo, sortear sem reposição
+na primeira passagem e por roleta nas seguintes escolhas. \\
+Sortear o alvo de remoção $k$ entre 1 e o limite corrente.
+Fazer $s' \gets r(d(s,k))$. &
+Calcular $k$ como fração das aulas alocadas, limitada ao total e sujeita a um mínimo.
+Destruir uma cópia de $s$ com $d$, preservando fixações. \\
+Avaliar $s'$ com penalidade por aulas pendentes.
+\textbf{Se} o recozimento aceitar $s'$, fazer $s \gets s'$. &
+Aplicar $r$ às aulas removidas e às já pendentes para obter $s'$.
+Calcular o custo penalizado $F(s')$ dentro do prazo. \\
+\textbf{Se} $s'$ superar a melhor grade, fazer $s^\star \gets s'$. &
+Registrar $F(s')$ para $d$ e $r$, inclusive se $s'$ vier a ser rejeitada. \\
+Creditar $d$ e $r$ segundo os eventos de melhoria e aceitação.
+Registrar o tempo de execução. &
+\textbf{A cada} $B$ iterações, recalcular cada roleta.
+Menor custo médio das candidatas no segmento dá maior probabilidade. \\
+\textbf{A cada} 100 iterações, combinar peso anterior e recompensa por uso.
+Nos reparos, ponderar também pelo tempo médio. &
+\textbf{Se} as aulas alocadas respeitarem as restrições rígidas,
+aceitar melhora da incumbente ou do custo corrente.
+Nos demais casos elegíveis, aplicar o recozimento. \\
+Reduzir temperatura e limite de remoção. Na estagnação, reaquecer
+e restaurar o limite. &
+\textbf{Se} aceita, fazer $s \gets s'$. Se superar a melhor grade, guardar
+$s^\star \gets s'$ dentro do prazo. Reduzir a temperatura até o piso. \\
+\textbf{Fim enquanto} &
+\textbf{Fim enquanto} \\
+\textbf{Retornar} $s^\star$, priorizando menos aulas pendentes
+e depois menor penalidade. &
+Validar integralmente e \textbf{retornar} $s^\star$, a melhor grade factível
+preservada no prazo. \\
+\hline
+\end{tabularx}
+\endgroup

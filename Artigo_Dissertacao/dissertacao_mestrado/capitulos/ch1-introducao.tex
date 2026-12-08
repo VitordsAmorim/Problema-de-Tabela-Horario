@@ -18,6 +18,12 @@ vínculos e turnos não são corrigidos por suposição durante um experimento.
 O objetivo geral é implementar e avaliar um método de Busca em Vizinhança Ampla
 Adaptativa (ALNS) com seleção reativa de operadores para melhorar uma grade
 inicial, preservando uma incumbente factível e a reprodutibilidade das execuções.
+O ponto de partida algorítmico é o ALNS de \citeonline{kiefer:17} para o CB-CTT.
+Investigamos duas escolhas na UFES. A primeira é selecionar os operadores pelo
+custo médio das candidatas que produziram, inclusive as rejeitadas. A segunda é
+orientar a remoção e a reinserção de aulas por necessidades da instituição,
+como reduzir os períodos vagos de um professor entre duas aulas no mesmo dia.
+
 São objetivos específicos: explicitar os dois modelos e seus avaliadores;
 construir e persistir iniciais factíveis; implementar destruição e reparo com
 aceitação probabilística; desenvolver decodificadores BRKGA próprios para cada

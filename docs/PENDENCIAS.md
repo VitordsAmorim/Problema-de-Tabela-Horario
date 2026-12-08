@@ -11,23 +11,54 @@ configuração BRKGA de uma chave. Os dados dessa sintonia permanecem na pasta r
 
 O padrão e a referência BRKGA UFES são **uma chave por aula com API C++**. Duas chaves
 continuam disponíveis como opção explícita para trabalho comparativo posterior.
-A máquina definida é a **VIXNBK235659**, com **20 sementes por instância, 180 s totais,
-uma thread e execução sequencial** na avaliação dos algoritmos. As duas rodadas ALNS
+A máquina definida é a **VIXNBK235659**, com **180 s totais, uma thread e execução
+sequencial** nas avaliações UFES. Novas avaliações oficiais pareadas de ALNS e BRKGA,
+na UFES e no ITC, usam **10 execuções por instância e método**, com as mesmas dez
+sementes inéditas nos dois métodos de cada comparação. As duas rodadas ALNS
 e sua seleção estão concluídas no conjunto original; outra sintonia ALNS não é
 requisito neste momento. As próximas campanhas usam três instâncias de cada campus
 em cada grupo: treino com ALG_20251 e VIX_20251, teste com ALG_20252. A participação
 anterior de ALG_20252 na sintonia ALNS permanece registrada e impede tratar essa
 avaliação como independente da seleção. As repetições do irace são distintas das
-20 sementes da avaliação posterior.
+sementes de busca da avaliação posterior.
 
 | Prioridade | Trabalho | Estado e dependência |
 |---|---|---|
-| Alta | Executar a avaliação comum na VIX | Perfil de 480 execuções disponível. Falta preparar o manifesto da revisão publicada na VIX, realizar a coleta e conferir os resultados |
+| Alta | Preparar nova avaliação UFES na VIX | Gerar plano com 10 sementes por instância e método quando a coleta for autorizada. A campanha de 48 h e o perfil de 24 h mantêm suas amostras originais |
+| Alta | Preparar a avaliação ITC na VIX | [Benchmark da máquina, microcampanhas e sintonia ITC](#planejamento-do-itc-2007-na-vix) |
 | Alta | Consolidar análises e textos | ALNS tem seleção concluída `r02_elite004`; avaliação final e comparação entre métodos ainda exigem novas coletas |
 | Posterior | Comparar uma e duas chaves | Definir se a pergunta é o efeito da representação com parâmetros fixos ou o desempenho de versões sintonizadas separadamente |
 | Baixa operacional | Auditar a influência das observações nas instâncias de teste | ALG_20252 já participou da sintonia ALNS; conferir as demais exposições antes de qualquer alegação de independência |
 
 Essa organização não inicia campanhas nem encerra as pendências de evidência. A auditoria das exposições delimita a independência das instâncias de teste. A avaliação do método completo deixa em aberto o efeito isolado da seleção reativa.
+
+## Planejamento do ITC-2007 na VIX
+
+- [ ] **Obter o tempo do benchmark oficial na VIXNBK235659.** O chat “Localize benchmark
+  no trabalho do Wallace” identificou o programa usado por Walace de Souza Rocha. Falta a
+  medição na VIX. Registrar aqui o valor em segundos, a data, a janela de uso da máquina e
+  a localização da saída com a procedência da ferramenta. Atualizar este item quando outro
+  chat concluir a medição ou mudar a disponibilidade da VIX. O tempo retornado será o
+  limite dos dois métodos para a comparação sob o protocolo da competição.
+- [ ] **Medir ganho por tempo no treino.** A [primeira microcampanha](ITC2007.md#primeira-microcampanha-itc)
+  compara 180, 360 e **480 s, orientação do professor Edmar**. A segunda confirma o efeito
+  de configurar as buscas para cada prazo e inclui o valor medido pelo benchmark se ele
+  for diferente. A escolha do prazo precisa identificar a condição que será publicada.
+- [ ] **Calibrar e sintonizar ALNS e BRKGA no ITC.** Calibrar na máquina da coleta e no
+  orçamento definido, usando as sete instâncias de treino. Revisar os nove parâmetros
+  do ALNS e os cinco do BRKGA. O plano propõe duas rodadas independentes de irace por
+  método, com teto de avaliações a definir após os pilotos. Reavaliar as elites e a
+  referência na validação com sementes inéditas e congelar as duas configurações para
+  a avaliação oficial.
+- [ ] **Planejar a avaliação oficial ITC.** Usar as dez sementes pareadas por instância e
+  método em `comp15`–`comp21`, totalizando 140 buscas. Preservar as grades factíveis de
+  cada execução e conferir com o validador oficial. Registrar exposições e incluir a
+  análise sem `comp15`, equivalente a `comp03`.
+- [ ] **Revisar as tabelas do artigo.** Substituir o diagnóstico de uma semente como
+  evidência principal do ITC após a nova coleta, identificar o estudo de chaves como
+  exploratório e atualizar a tabela de parâmetros com as configurações efetivamente usadas.
+  Conferir a procedência de todas as tabelas, curvas e referências UFES, atualizar os
+  fontes compartilhados quando couber e recompilar e conferir os PDFs afetados.
 
 ## Situação da sequência VIX e próximos passos
 
@@ -56,9 +87,9 @@ Essa organização não inicia campanhas nem encerra as pendências de evidênci
 - [x] ~~Sintonizar o BRKGA de uma chave na VIX.~~ A campanha a 600 s por avaliação
   selecionou `r02_elite002` no treino corrente. A [ficha do artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json)
   identifica a escolha após as duas rodadas e a reavaliação com cinco sementes novas.
-- [ ] Rodar a avaliação comum na VIX com o [perfil das 20 sementes](../config/ufes/comparacao_vix_24h.json).
-  A preparação identifica o commit executável, a compilação e as medições locais das
-  iniciais. A interpretação das reservadas depende da exposição prévia de cada instância.
+- [ ] Preparar o próximo plano de avaliação comum na VIX com dez sementes por instância e
+  método. A preparação identifica o commit executável, a compilação e as medições locais
+  das iniciais. A interpretação das reservadas depende da exposição prévia de cada instância.
 
 Origem dos arquivos da sequência anterior de cinco dias, com racing intermediário e BRKGA mantidos fora do checkout:
 `C:\Users\Vitor\Documents\Mestrado UFES\resultados_vix_5dias_20261123_172012\outputs\ufes\`.
@@ -166,10 +197,11 @@ protocolo correspondente.
 - [x] ~~Comparar uma e duas chaves no estudo Python a 120 s.~~ Foram 30 pares de
   sementes em cada uma das quatro instâncias históricas de treino. O estudo e os
   perfis posteriores da API estão identificados no guia dos métodos.
-- [ ] Gerar resultados do BRKGA com **20 execuções de 180 segundos** com uma chave por aula
-  para a avaliação comum na VIX. A [coleta descritiva de cinco sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
-  está na Tabela 9 do artigo e na tabela de uma chave da dissertação. O estudo
-  pareado de representações continua restrito ao treino.
+- [ ] Conferir a procedência das tabelas de BRKGA UFES nos dois textos. A
+  [coleta descritiva de cinco sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
+  e a campanha de 40 sementes têm alcances próprios. A próxima avaliação comum na VIX
+  usa dez sementes por instância e método. O estudo pareado de representações UFES
+  continua restrito ao treino.
 - [x] ~~Atualizar as tabelas temporais exploratórias de ALNS e BRKGA nos dois textos.~~
   Os percentuais usam a Manual onde há referência compatível. A tabela do BRKGA
   apresenta os resultados da população gerada pelo próprio algoritmo.
@@ -263,9 +295,17 @@ coleta de sintonia não encerra automaticamente a escrita da avaliação final.
   pendente pelas respostas sustentadas a Q1–Q3. Concluir quando direção, magnitude,
   configurações, números e limitações concordarem nos três trechos e nas duas línguas,
   inclusive se não houver vantagem reativa. Manter identificada a evidência exploratória.
-- [x] ~~Delimitar o papel do ITC no artigo.~~ O texto identifica o uso exploratório,
-  os orçamentos heterogêneos e a equivalência de comp03 e comp15 sob renomeação das salas.
-  A comparação de desempenho por método permanece uma questão da dissertação.
+- [x] ~~Delimitar o diagnóstico ITC apresentado no artigo.~~ O texto identifica a única
+  semente por método e instância e a equivalência de comp03 e comp15 sob renomeação
+  das salas. O [planejamento do ITC](#planejamento-do-itc-2007-na-vix) define o trabalho
+  para publicar a nova avaliação dos métodos no artigo e na dissertação.
+- [ ] **Resolver o descompasso de orçamento do BRKGA entre sintonia e avaliação.**
+  A legenda da Tabela 4 do artigo (`tab:calibracao-brkga`) registra que a configuração
+  `r02_elite002` foi selecionada a 600 s e aplicada a 180 s na Tabela 9
+  (`tab:ufes-48h-brkga`). O ALNS foi sintonizado e avaliado a 180 s. Opções: reselecionar
+  os finalistas do BRKGA a 180 s no treino, ou manter e declarar a limitação no texto.
+  Concluir quando a configuração aplicada tiver orçamento de seleção igual ao da avaliação
+  ou quando a limitação estiver declarada nas seções de sintonia e de resultados.
 - [ ] **Fechar a revisão editorial após incorporar os dados.** Conferir referências e
   fontes primárias das afirmações centrais, legendas, referências cruzadas e coerência
   com a dissertação. O PDF do artigo em `ac50813` tem 15 páginas. Condensar o trabalho
@@ -281,10 +321,10 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
 
 ## Decisões em aberto
 
-- **Campanha após a sintonia.** Executar o perfil pareado de 20 sementes na VIX
-  com 180 s totais, uma thread e sequência. Preservar a melhor solução factível de
-  **cada execução**, identificada por instância, configuração e semente: são 20
-  melhores por instância quando N = 20. Exportar somente essas grades nos formatos
+- **Coletas oficiais após a sintonia.** Preparar perfis pareados de dez sementes, com
+  uma thread e execução sequencial. Usar o prazo do protocolo de cada problema.
+  Preservar a melhor solução factível de **cada execução**, identificada por instância,
+  configuração e semente. Exportar somente essas grades nos formatos
   disponíveis de cada modelo (Excel, TXT oficial no ITC e demais exportações existentes),
   sem exportar grades intermediárias nem substituir o conjunto pela campeã global.
   Conservar metadados e estatísticas de todas as execuções, inclusive interrupções e
@@ -345,10 +385,11 @@ O planejamento histórico previa
 ALG_20232, ALG_20241, ALG_20261, ALG_20262, VIX_20232, VIX_20241, VIX_20251,
 VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez horas
 nominais sequenciais, além de preparação, encerramento e consolidação.
-Para a nova campanha na VIX, a matriz vigente tem seis instâncias de treino e seis
-reservadas. Vinte sementes em cada uma das doze instâncias correspondem a **240
-execuções e 12 h nominais por método**, além de preparação e persistência. O perfil
-identifica as configurações e distingue treino e avaliação reservada.
+O perfil de 24 h cobre seis instâncias de treino e seis reservadas.
+Vinte sementes em cada uma das doze instâncias correspondem a **240 execuções e
+12 h nominais por método**, além de preparação e persistência. O perfil identifica
+as configurações e distingue treino e avaliação reservada. Para novas avaliações
+oficiais, vale a [regra de dez sementes](#prioridades-e-decisões-para-as-próximas-campanhas).
 
 Na coleta histórica de duas chaves, a primeira elite **3** do irace BRKGA API de seis horas usou
 população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,
@@ -360,7 +401,6 @@ A configuração foi escolhida no racing e aplicada à coleta de duas sementes.
 
 O [procedimento de execução e retomada](EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes)
 inclui a conferência da revisão, das sementes e das doze referências, a coleta e a
-consolidação. Faltam as medições na VIX e a análise da matriz realizada. As tabelas
-e figuras do artigo e da dissertação permanecem vinculadas às coletas que documentam
-até que os novos resultados sejam conferidos. Registrar nesse momento a factibilidade,
-os custos por componente e o alcance da comparação nas reservadas.
+consolidação do perfil de 24 h. As tabelas e figuras do artigo e da dissertação
+identificam as coletas que documentam. Ao incorporar dados novos, registrar a
+factibilidade, os custos por componente e o alcance da comparação nas reservadas.

@@ -3,34 +3,34 @@
 % tempo_ate_otimo_milp_ufes_10800s: fb31727cba810539ed43c3bd7135f208e62d766e62084a8cdd221f7ce135d2f3
 % Referência: fo; tempo_solver_s quando otimo_comprovado e motivo_parada = otimalidade.
 % Complementar: melhor_fo_no_prazo e tempo_ate_prova_s. Tempos relativos à própria execução.
+% GLPK omitido no artigo (08/12/2026); seus resultados seguem na dissertação.
 \begin{table}[htbp]
 \centering\small
 \caption{Melhor FO factível obtida e tempo até a prova de ótimo pelo próprio solver
 nas campanhas MILP da UFES.}
 \label{tab:tempo-ate-otimo-milp-ufes}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr rr rr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr rr@{}}
 \toprule
- & \multicolumn{2}{c}{CPLEX} & \multicolumn{2}{c}{HiGHS} & \multicolumn{2}{c}{GLPK} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+ & \multicolumn{2}{c}{CPLEX} & \multicolumn{2}{c}{HiGHS} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
 Instância & FO ótima ($z^*$) & \shortstack[r]{Tempo até\\a prova (s)}
-          & FO obtida & \shortstack[r]{Tempo até\\a prova (s)}
           & FO obtida & \shortstack[r]{Tempo até\\a prova (s)} \\
 \midrule
-ALG\_20232 & 1290 &   130,59 & 1290 & 1.698,29 & 1390 & --- \\
-ALG\_20241 &  115 &    63,86 &  115 &   883,45 &  265 & --- \\
-ALG\_20251 &  715 &   625,92 &  715 & 2.724,17 &  825 & --- \\
-ALG\_20252 & 1495 &   385,31 & 1495 & 2.511,54 & 1580 & --- \\
-ALG\_20261 &  715 & 1.302,86 &  715 & 2.465,12 &  880 & --- \\
-ALG\_20262 & 1495 & 1.605,06 & 1495 & 2.134,38 & 1630 & --- \\
+ALG\_20232 & 1290 &   130,59 & 1290 & 1.698,29 \\
+ALG\_20241 &  115 &    63,86 &  115 &   883,45 \\
+ALG\_20251 &  715 &   625,92 &  715 & 2.724,17 \\
+ALG\_20252 & 1495 &   385,31 & 1495 & 2.511,54 \\
+ALG\_20261 &  715 & 1.302,86 &  715 & 2.465,12 \\
+ALG\_20262 & 1495 & 1.605,06 & 1495 & 2.134,38 \\
 \addlinespace
-VIX\_20232 &  125 &    19,06 &  125 &   421,19 &  125 & --- \\
-VIX\_20241 &   20 &     1,26 &   20 &   152,44 &   20 & --- \\
-VIX\_20251 &  515 &     2,86 &  515 &   269,01 &  520 & --- \\
-VIX\_20252 &  425 &    24,50 &  425 &   267,01 &  425 & --- \\
-VIX\_20261 &  310 &     2,53 &  310 &   174,42 &  315 & --- \\
-VIX\_20262 &  425 &    10,33 &  425 &   101,47 &  425 & --- \\
+VIX\_20232 &  125 &    19,06 &  125 &   421,19 \\
+VIX\_20241 &   20 &     1,26 &   20 &   152,44 \\
+VIX\_20251 &  515 &     2,86 &  515 &   269,01 \\
+VIX\_20252 &  425 &    24,50 &  425 &   267,01 \\
+VIX\_20261 &  310 &     2,53 &  310 &   174,42 \\
+VIX\_20262 &  425 &    10,33 &  425 &   101,47 \\
 \addlinespace
-Toy-UFES   &   25 &     1,75 &   25 &    14,47 &   25 & --- \\
+Toy-UFES   &   25 &     1,75 &   25 &    14,47 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
@@ -38,7 +38,6 @@ Toy-UFES   &   25 &     1,75 &   25 &    14,47 &   25 & --- \\
 O tempo conta do início da otimização até o certificado de ótimo emitido pelo solver.
 O CPLEX fornece a referência $z^*$ da Tabela~\ref{tab:ufes-cplex}. A campanha de
 referência teve limite de 3.600~s. Para ALG\_20261 e ALG\_20262, os tempos do HiGHS
-vêm da campanha complementar, iniciada do zero com limite de 10.800~s. O travessão
-indica que o solver encerrou sem certificar o ótimo no prazo.
+vêm da campanha complementar, iniciada do zero com limite de 10.800~s.
 \end{minipage}
 \end{table}

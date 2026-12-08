@@ -123,6 +123,11 @@ def _unico(padrao: str, texto: str, nome: str) -> re.Match[str]:
 def _conferir_oficial(
     linha: dict, validador: Path, instancia: Path, grade: Path, mensagens: list[str]
 ) -> None:
+    """Roda o validador oficial na grade e copia para ``linha`` as 8 parcelas e o total.
+
+    Reprova a grade se o validador encerrar com erro ou emitir avisos. A comparação com o
+    avaliador Python é feita depois, em ``avaliar_execucao``.
+    """
     processo = subprocess.run(
         [str(validador.resolve()), str(instancia.resolve()), str(grade.resolve())],
         capture_output=True,
@@ -305,7 +310,9 @@ def avaliar_execucao(
             modelo = ler_instancia(instancia)
             linha["grade_sha256"] = sha256_bytes(grade.read_bytes())
             linha["validador_sha256"] = sha256_bytes(validador.read_bytes())
+            # 1. Validador oficial: lê o .ctt e o TXT e informa as 8 parcelas e o total.
             _conferir_oficial(linha, validador, instancia, grade, mensagens)
+            # 2. Avaliador Python: lê o mesmo TXT e recalcula as 8 parcelas do zero.
             solucao = ler_solucao(grade, modelo)
             av = avaliar(modelo, solucao)
             linha.update(
@@ -314,6 +321,7 @@ def avaliar_execucao(
                 excedentes=av.aulas_excedentes,
                 hard_ok=av.hard_ok,
             )
+            # 3. Cada parcela e o total precisam ser iguais nos dois avaliadores.
             for grupo, componentes in (("hard", av.violacoes_hard), ("soft", av.custos)):
                 for chave, valor in componentes.items():
                     linha[f"{grupo}_{chave}"] = valor
@@ -323,6 +331,7 @@ def avaliar_execucao(
                 av.violacoes_hard.values()
             ):
                 raise ValueError("Total divergente no validador oficial")
+            # 4. O TXT precisa conter a mesma grade guardada no registro da execução.
             final = registro["depois"]
             gravada = solucao_da_grade(final["solucao"])
             if (
@@ -342,6 +351,7 @@ def avaliar_execucao(
             ):
                 if final["avaliacao"][k] != dict(esperada)[k]:
                     raise ValueError(f"Reavaliação da grade difere do registro: {k}")
+            # 5. Instância, grade e validador não podem ter mudado durante a conferência.
             if (
                 sha256_bytes(grade.read_bytes()) != linha["grade_sha256"]
                 or sha256_bytes(instancia.read_bytes()) != sha

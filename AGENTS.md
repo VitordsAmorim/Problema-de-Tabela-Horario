@@ -29,6 +29,10 @@ rastreabilidade e validade experimental. O índice dos guias é a seção Guias 
   mesmo checkout: conferir `git status` antes de começar e reler um arquivo antes de reescrevê-lo.
   A comparação de chaves BRKGA também admite coleta na Brisingr, em checkout preparado,
   com perfil e sementes próprios; não reunir seus tempos com os da VIXNBK235659.
+- Antes de planejar ou iniciar trabalho experimental na VIX, consultar o
+  [registro central de pendências](docs/PENDENCIAS.md), inclusive o estado do benchmark
+  ITC e a ocupação da máquina. Registrar ali decisões de outros chats que alterem o
+  protocolo, a disponibilidade da VIX ou o próximo passo de uma coleta.
 - Caminhos confirmados: Brisingr usa
   `C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario`; VIX usa
   `C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario`.
@@ -231,6 +235,8 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   não paramétrico (Wilcoxon para dois métodos, Friedman com pós-teste para vários); mesmo
   orçamento, hardware e instâncias; gap contra limite inferior ou melhor valor conhecido quando
   existir. Registrar semente, commit, parâmetros e ambiente de todo resultado.
+- Para novas avaliações oficiais pareadas de ALNS e BRKGA na UFES e no ITC, usar
+  10 execuções por instância e método, com as mesmas dez sementes inéditas nos dois métodos.
 - Campanha preservada roda revisão Git commitada: `timetable/experiments/revisoes.py` recusa
   mudanças não commitadas em `timetable`, `scripts`, `tuning/irace`, `config`, `data/instances`,
   lock e `pyproject.toml`. Não criar commit para contornar, não mudar código nem dependências

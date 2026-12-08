@@ -37,6 +37,11 @@ class Resultado:
 def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
            parametros: ParametrosALNS | None = None,
            orcamento_temporal: Orcamento | None = None) -> Resultado:
+    """Executa o ALNS do ITC a partir de uma grade inicial factível até esgotar o tempo.
+
+    Devolve a melhor grade factível encontrada, já reavaliada pelo avaliador completo
+    (``avaliar``), com a trajetória da busca e as estatísticas dos operadores.
+    """
     params = parametros or ParametrosALNS()
     params.validar()
     orcamento = orcamento_temporal or Orcamento(
@@ -45,6 +50,7 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
             or orcamento.teto_tempo_s != params.tempo_max_s):
         raise ValueError('Orçamento ITC incompatível com o limite de tempo da busca')
     inicio = orcamento.inicio
+    # Confiro a inicial com o avaliador completo: o ALNS do ITC só parte de grade factível.
     av = avaliar(instancia, inicial)
     if not av.hard_ok:
         raise ValueError('ALNS-ITC exige uma inicial salva e completamente factível')
@@ -69,6 +75,8 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
             if orcamento.motivo_parada(0):
                 motivo = 'tempo'
                 break
+            # Cada iteração trabalha sobre uma cópia da grade corrente: sorteio um destrutivo
+            # e um reparo, removo k aulas e tento reinseri-las.
             candidata = atual.copiar()
             destroy, repair = sd.escolher(), sr.escolher()
             k = max(1, math.ceil(instancia.total_aulas * rng.uniform(
@@ -116,6 +124,7 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
                                   'objetivo': av_best.objetivo})
             if aceito:
                 atual = candidata
+            # Seleção reativa: os dois operadores recebem o custo da candidata, aceita ou não.
             sd.registrar(destroy, score)
             sr.registrar(repair, score)
             if it % params.selecao_reativa_b == 0:
@@ -130,6 +139,8 @@ def buscar(instancia: Instancia, inicial: Solucao, *, seed: int,
             t = resfriar(t, piso, taxa)
     except KeyboardInterrupt:
         motivo = 'interrompida'
+    # Conferência final independente: reavalio do zero a melhor grade, que precisa ser
+    # factível e coincidir com a avaliação guardada durante a busca.
     final = melhor.solucao()
     validada = avaliar(instancia, final)
     if not validada.hard_ok or validada != av_best or validada.objetivo > av.objetivo:

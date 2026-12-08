@@ -97,23 +97,32 @@ a factibilidade e elimina o isolamento curricular da aula A.
 \fonte{Elaboração própria. As três grades foram avaliadas pelo avaliador UFES.}
 \end{figure}
 
-Na implementação UFES, cada iteração realiza a sequência:
-\begin{enumerate}
-\item escolher um destrutivo e um reparo nas distribuições correntes;
-\item copiar a corrente e retirar aulas elegíveis para remoção;
-\item tentar inserir as aulas pendentes com o reparo escolhido;
-\item avaliar a candidata e calcular sua pontuação;
-\item registrar a pontuação para os dois operadores e, ao completar um segmento,
-atualizar as probabilidades reativas;
-\item decidir a aceitação, rejeitando outras violações duras, e atualizar a
-corrente e a melhor factível quando cabível;
-\item resfriar a temperatura e registrar o checkpoint da iteração.
-\end{enumerate}
-No adaptador ITC, o registro nos seletores e sua atualização ocorrem após a
-decisão de aceitação; os fluxos preservam suas próprias ordens de execução.
-O limite de iterações ou tempo encerra a busca e a melhor factível passa pela
-verificação canônica. Não se interpreta o último estado corrente como resultado
-obrigatório. A ordem de sorteios faz parte da reprodutibilidade estocástica.
+\subsection{Do ALNS de Kiefer, Hartl e Schnell ao ALNS da UFES}
+A Tabela~\ref{tab:comparacao-kiefer-ufes} alinha as decisões tomadas desde a
+inicialização até a devolução da grade. Os dois laços escolhem um destrutivo
+e um reparo a cada iteração e usam recozimento simulado para aceitar algumas
+pioras. A diferença no seletor aparece quando a candidata já foi avaliada.
+Em \citeonline{kiefer:17}, uma nova melhor solução é um dos eventos que dão
+pontos aos operadores. Na UFES, cada operador escolhido recebe o custo
+penalizado da candidata produzida pelo par. Mesmo uma candidata rejeitada
+contribui com esse custo para a média do segmento. A
+Seção~\ref{sec:reativa} apresenta o cálculo das probabilidades.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Pseudocódigos comparados do ALNS de Kiefer, Hartl e Schnell para
+o CB-CTT e do ALNS reativo para a UFES.}
+\label{tab:comparacao-kiefer-ufes}
+\input{../tabelas/comparacao_alns_kiefer.tex}
+\fonte{Elaboração própria a partir do Algoritmo~1 e da Seção~3 de
+\citeonline{kiefer:17} e da implementação UFES.}
+\end{table}
+
+A coluna da UFES representa a execução temporal do modelo institucional.
+O adaptador ITC desta dissertação aplica a regra reativa à avaliação
+UD2 e registra o custo da candidata após a decisão de aceitação.
+Ao encerrar a busca, ambos os adaptadores devolvem a melhor grade
+factível validada dentro das condições de seu protocolo.
 
 \subsection{Aceitação e temperatura}
 Candidatas que melhoram a corrente ou a incumbente são aceitas. Nos demais
@@ -294,13 +303,20 @@ $p_{\max}$ ao arrependimento. Os reparos dirigidos a uma penalidade usam
 ordenação lexicográfica: primeiro custo ponderado do componente-alvo, depois
 FO total. Não mudam os pesos do modelo.
 
-O custo incremental calcula o efeito da inserção sobre os agregados afetados:
-recursos e horários da disciplina, ocupação curricular, horários do professor
-e transições de dias na sobrecarga. A conferência contra o avaliador completo
-verifica que essa aceleração preserva os custos. O refinamento em duas etapas
-visita as aulas alocadas e testa recursos no mesmo período e com o mesmo
-professor, preservando salas explícitas fixas. Não se usa busca independente
-por movimentos de troca ou realocação após cada iteração.
+O Algoritmo~4 de \citeonline{kiefer:17} permite entender a adaptação do
+reparo em duas etapas. Para o CB-CTT, os autores escolhem primeiro os
+períodos e atribuem as salas na segunda etapa. Na UFES, uma sala pequena
+demais inviabiliza a alocação, e diferentes professores podem ser elegíveis
+para a mesma aula. A primeira etapa já escolhe período, recurso admissível
+e professor elegível. A segunda percorre as aulas alocadas e testa recursos
+livres no mesmo período, mantendo o professor e as salas explicitamente
+fixadas. Uma troca de recurso só é aplicada se reduzir a FO total.
+
+O custo incremental calcula o efeito da inserção sobre recursos e horários
+da disciplina, ocupação curricular, horários do professor e transições de
+dias na sobrecarga. A conferência contra o avaliador completo verifica que
+essa aceleração preserva os custos. O refinamento de salas termina o
+reparo e a candidata segue para avaliação e aceitação no laço principal.
 
 \section{ALNS para o ITC-2007}
 \label{sec:alns-itc}

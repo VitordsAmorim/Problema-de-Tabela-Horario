@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 08/12/2026 — Dez sementes oficiais e orçamento do ITC na VIX
+
+O autor fixou dez execuções pareadas por instância e método nas novas avaliações oficiais
+de ALNS e BRKGA, com a amostra do ITC alinhada à de Walace de Souza Rocha. Para a
+comparação sob o protocolo da competição, o tempo vem do benchmark oficial medido na VIX.
+Os marcos de 180, 360 e 480 s servem para quantificar o ganho de qualidade no treino.
+O professor Edmar indicou 480 s como candidato. A medição e as coletas estão pendentes.
+[Desenho da microcampanha](docs/ITC2007.md#primeira-microcampanha-itc).
+
 ## 03/12/2026 — Comparação explícita de chaves no BRKGA ITC
 
 Para medir o efeito de usar chaves independentes no desempate das aulas e na escolha

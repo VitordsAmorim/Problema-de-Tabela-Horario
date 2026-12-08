@@ -32,10 +32,21 @@ END.
 
 
 def conferir_oficial(exe, entrada, saida, resultado):
+    """Confere uma grade no validador oficial do ITC-2007, parcela por parcela.
+
+    ``exe`` é o validador compilado, ``entrada`` a instância .ctt, ``saida`` a grade em
+    TXT e ``resultado`` a avaliação feita pelo avaliador Python para a mesma grade.
+    """
+    # Roda o validador oficial como na competição: recebe a instância e a grade.
     proc = subprocess.run([str(exe), str(entrada), str(saida)], check=True,
                           capture_output=True, text=True, timeout=20)
+    # Qualquer aviso do validador (por exemplo, linha repetida) reprova a grade.
     assert not proc.stderr and "warnings!" not in proc.stdout, proc.stdout + proc.stderr
+    # O validador imprime 8 linhas "... (hard) : n" e "... (soft) : n", nesta ordem:
+    # Lectures, Conflicts, Availability, RoomOccupation, RoomCapacity, MinWorkingDays,
+    # CurriculumCompactness e RoomStability. Os custos soft já incluem os pesos 1, 5, 2, 1.
     valores = [int(n) for n in re.findall(r"(?:hard|soft)\)\s*:\s*(\d+)", proc.stdout)]
+    # O avaliador Python devolve as mesmas parcelas, na mesma ordem e com os mesmos pesos.
     assert valores == [*resultado.violacoes_hard.values(), *resultado.custos.values()]
 
 

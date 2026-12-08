@@ -25,12 +25,15 @@ def test_metodos_itc_na_toy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ofi
     problema = ler_instancia(instancia)
     cli = ["--problema", "itc", str(instancia)]
     saida = tmp_path / "outputs/itc"
+    # 1. Gera e salva a grade inicial da Toy com o construtivo (semente 42).
     main([*cli, "--etapa", "construir", "--seed", "42"])
     manifesto = saida / "solucoes_construtivas/testes/atual/manifesto.json"
     tempo_alns_s = int(os.environ.get("ITC_TOY_TEMPO_ALNS_S", "2"))
+    # 2. Roda o ALNS a partir dessa inicial (semente 7), com limite de tempo.
     main([*cli, "--etapa", "alns", "--seed", "7", "--seed-construcao", "42",
           "--manifesto-iniciais", str(manifesto), "--tempo-max-s", str(tempo_alns_s),
           "--horizonte-resfriamento-iteracoes", "2"])
+    # 3. Roda o BRKGA com população própria por 5 gerações.
     main([*cli, "--metodo", "brkga", "--seed", "7", "--populacao", "12", "--geracoes", "5",
           "--criterio-parada", "geracoes"])
     for metodo in ("alns", "brkga"):
@@ -61,6 +64,7 @@ def test_metodos_itc_na_toy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ofi
             assert orcamento["geracoes_completas"] == 5
             txt = tmp_path / "brkga_toy.txt"
             exportar_oficial(registro, txt)
+        # 4. Reavalia a melhor grade em Python e confere as 8 parcelas no validador oficial.
         grade = solucao_da_grade(registro["depois"]["solucao"])
         resultado = avaliar(problema, grade)
         assert resultado.hard_ok

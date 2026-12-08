@@ -71,9 +71,9 @@ a 180 s. Para o BRKGA de uma chave, a sintonia a 600 s no treino atual seleciono
 `r02_elite002` em 150 reavaliações factíveis. Estas são as duas referências do
 experimento de 14 dias. As campanhas anteriores permanecem no
 [acervo local](outputs/README.md#campanhas-preservadas).
-A [campanha comparativa de 24 h na VIX](docs/EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes)
-executa os dois métodos com 20 sementes por instância, 180 s totais por método e uma
-thread. O BAT da campanha confere o ambiente, prepara as referências e retoma a coleta.
+O [perfil comparativo de 24 h na VIX](docs/EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes)
+descreve a matriz de 20 sementes por instância, 180 s totais por execução e uma thread.
+As próximas avaliações oficiais de ALNS e BRKGA usam dez sementes por instância e método.
 Prioridades e entregas permanecem no
 [registro de pendências](docs/PENDENCIAS.md#prioridades-e-decisões-para-as-próximas-campanhas).
 

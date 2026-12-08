@@ -26,15 +26,20 @@ def gerar_tabela() -> str:
         r"\label{tab:instancias-ufes}", r"\begin{tabular}{lrrrrrrl}", r"\hline",
         r"Instância & D & A & C & S & L & F & Partição \\", r"\hline",
     ]
-    for grupo, rotulo in (("treino", "Treino"), ("avaliacao_final", "Reservada")):
-        for nome in protocolo[grupo]:
-            p = load_ctt(RAIZ / f"data/instances/ufes/{nome}.txt")
-            valores = [len(p.cursos), len(expandir_aulas(p)), len(p.curriculos),
-                       len(p.salas), len(p.laboratorios), len(p.aulas_fixas)]
-            linhas.append(" & ".join([nome.replace("_", r"\_"),
-                                      *map(str, valores), rotulo]) + r" \\")
-        linhas.append(r"\hline")
-    linhas.extend([r"\end{tabular}", r"\end{table}", ""])
+    # Ordem alfabética por instância, sem separar treino e reservadas.
+    entradas = sorted(
+        ((nome, rotulo)
+         for grupo, rotulo in (("treino", "Treino"), ("avaliacao_final", "Reservada"))
+         for nome in protocolo[grupo]),
+        key=lambda entrada: entrada[0],
+    )
+    for nome, rotulo in entradas:
+        p = load_ctt(RAIZ / f"data/instances/ufes/{nome}.txt")
+        valores = [len(p.cursos), len(expandir_aulas(p)), len(p.curriculos),
+                   len(p.salas), len(p.laboratorios), len(p.aulas_fixas)]
+        linhas.append(" & ".join([nome.replace("_", r"\_"),
+                                  *map(str, valores), rotulo]) + r" \\")
+    linhas.extend([r"\hline", r"\end{tabular}", r"\end{table}", ""])
     return "\n".join(linhas)
 
 

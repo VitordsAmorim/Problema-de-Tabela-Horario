@@ -10,30 +10,34 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 `tuning/irace/scenarios/alns_reativo_740_4inst/` permanece para reprodução.
 
 O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e resultados
-separados e referências externas de qualidade. A Tabela 7 informa, por
-instância e solver, a melhor FO das duas campanhas MILP e o tempo até a prova de ótimo.
+separados e referências externas de qualidade. A tabela de resultados MILP informa, por
+instância e solver, a melhor FO das duas campanhas e o tempo até a prova de ótimo.
 O CPLEX e o HiGHS certificaram as 13 instâncias. O GLPK encerrou por tempo nas 13.
-As Tabelas 8 e 9 apresentam as coletas das últimas configurações selecionadas na VIX.
-O ALNS usa 20 sementes por instância e o BRKGA de uma chave usa cinco. A dissertação
-apresenta essas mesmas coletas e detalha as duas campanhas MILP.
+As tabelas de ALNS e BRKGA do artigo apresentam a campanha de 48 h na VIXNBK235659,
+com 40 sementes pareadas em cada uma das 12 instâncias UFES e 180 s por execução.
+A dissertação apresenta as coletas descritivas de 20 sementes do ALNS na Brisingr e
+cinco do BRKGA na VIX, além da comparação de 24 h com 20 sementes pareadas na VIX.
 
 A sintonia BRKGA de uma chave a 600 s na VIX selecionou `r02_elite002` nas seis
 instâncias de treino, três de cada campus. As duas rodadas ALNS e sua seleção
 usaram o conjunto de origem, que incluía ALG_20252.
-A avaliação posterior usa
-20 sementes por instância, 180 s totais, uma thread e sequência na VIX.
+A próxima avaliação oficial UFES usa dez sementes por instância e método, 180 s
+totais por execução, uma thread e sequência na VIX.
 A comparação de genes na UFES fica para etapa posterior.
 Decisões e limites estão no [registro central](PENDENCIAS.md#prioridades-e-decisões-para-as-próximas-campanhas).
 
 ## Tempo, repetições e critérios de parada
 
-O protocolo de avaliação temporal de ALNS e BRKGA usa teto de **180 s por execução**. Os lotes
-temporais ALNS e as comparações temporais BRKGA encerram pelo tempo, sem limite
+O protocolo UFES de avaliação temporal de ALNS e BRKGA usa teto de **180 s por execução**.
+No ITC, o prazo oficial depende do [benchmark medido na VIX](ITC2007.md#primeira-microcampanha-itc).
+Os lotes temporais ALNS e as comparações temporais BRKGA encerram pelo tempo, sem limite
 adicional de iterações, gerações ou ausência de melhoria. O horizonte térmico do
 ALNS regula o resfriamento; no modo temporal, não encerra a busca.
 
 | Protocolo | Repetições por instância e método/variante | Tempo |
 |---|---:|---|
+| Nova avaliação oficial ALNS–BRKGA UFES | 10 sementes pareadas | 180 s totais por execução |
+| Nova avaliação oficial ALNS–BRKGA ITC | 10 sementes pareadas | Tempo do benchmark na máquina da coleta |
 | ERI-ES 2024, seções 3.3 e 4, p. 8 | 5 | 180 s de execução do ALNS |
 | Lote temporal ALNS UFES | 20 sementes | 180 s de busca |
 | Comparação de uma e duas chaves BRKGA | 30 sementes pareadas | 180 s totais por braço |
@@ -69,12 +73,12 @@ Roteiro reunido no [registro central de pendências](PENDENCIAS.md#pendências-d
 
 ## Percentuais das tabelas temporais UFES
 
-Nas Tabelas 8 (ALNS) e 9 (BRKGA) do artigo, o desvio percentual da melhor FO em relação
+Nas [tabelas da campanha de 48 h](../Artigo_Dissertacao/tabelas/resultados_ufes_vix_48h.tex) do artigo, o desvio percentual da melhor FO em relação
 à grade Manual é `gap_M = 100 * (FO_best - FO_manual) / FO_manual`. Como a FO é
 minimizada, um valor negativo indica melhora, zero indica a mesma FO e um valor
-positivo indica piora. O artigo e a dissertação compartilham as tabelas
+positivo indica piora. A dissertação aplica a mesma medida às coletas descritivas
 [do ALNS de 20 sementes](../Artigo_Dissertacao/tabelas/alns_ufes_20_sementes_180s.tex)
-e [do BRKGA de uma chave](../Artigo_Dissertacao/tabelas/brkga_ufes_uma_chave_180s.tex).
+e [do BRKGA de cinco sementes](../Artigo_Dissertacao/tabelas/brkga_ufes_uma_chave_180s.tex).
 O percentual exige uma FO factível do método e uma referência Manual positiva.
 A FO inicial da tabela do ALNS é a da grade construtiva. O BRKGA gera sua população inicial.
 
@@ -126,9 +130,7 @@ Com essa configuração, a coleta descritiva na VIX executou as sementes 2026120
 2026120105 em cada uma das 12 instâncias, com 180 s por execução. Onze instâncias
 produziram grades factíveis nas cinco sementes. Em ALG_20262, as cinco buscas
 esgotaram o prazo sem incumbente factível. O [recorte das 60 execuções](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
-documenta a Tabela 9 do artigo e a tabela de uma chave na dissertação. A Figura 3 do artigo
-mostra a evolução da melhor FO nas mesmas cinco sementes. A avaliação comparativa prevista
-usa 20 sementes por método na VIX.
+documenta a tabela descritiva do BRKGA de uma chave na dissertação.
 
 O [perfil de 180 s](../config/ufes/irace_brkga_uma_chave_vix.json) também usa o treino corrente:
 ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241 e VIX_20251. A preparação
@@ -807,11 +809,11 @@ Em outra janela do PowerShell na raiz, a etapa `Status` mostra a contagem de tar
 A pasta `outputs/ufes/alns/campanhas/alns_r02_elite004_brisingr_20sementes/`
 guarda manifesto, registros e, ao concluir, `resumo.csv` e `resumo.json`. A coleta
 é descritiva. O relatório identifica o treino corrente e a exposição de ALG_20252
-à seleção do ALNS. A futura comparação com o BRKGA exige nova medição de construção
-e execução na VIX, com pasta e registros próprios.
+à seleção do ALNS. As comparações pareadas na VIX usam as medições de construção
+da própria máquina e registros separados da coleta na Brisingr.
 
 O [recorte das 20 sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_r02_20_sementes_180s.json)
-fundamenta a Tabela 8 e a Figura 2 do artigo. As 240 buscas produziram grades
+fundamenta a tabela descritiva do ALNS na dissertação. As 240 buscas produziram grades
 factíveis. As estatísticas de FO usam a incumbente observada até o prazo de cada
 execução. Em VIX_20262, semente 184613006, a hibernação elevou o tempo contabilizado
 a 25.715,09 s. O recorte registra 181,65 s como estimativa provisória para essa execução,
@@ -887,12 +889,14 @@ instâncias da sintonia de 24 h e as seis adicionais da coleta.
 
 ### Resultados temporais apresentados nos dois textos
 
-O protocolo da comparação principal prevê 20 execuções por instância e método na VIX.
-As curvas do artigo usam os registros de melhoria até 180 s nas 12 instâncias. A Figura 2
-usa as 20 sementes do ALNS da Tabela 8 na Brisingr. A Figura 3 usa as cinco sementes
-do BRKGA da Tabela 9 na VIX. Cada painel identifica quantas execuções encontraram grade
-factível. A média e a faixa mínimo–máximo usam as mesmas sementes desde a primeira FO
-disponível para todas elas até o limite. A nota de cada tabela identifica a amostra.
+As curvas do artigo usam as 40 sementes pareadas da campanha de 48 h na VIX
+(314027021 a 314027060). Em cada instância, a média e a faixa mínimo–máximo
+começam quando há uma FO factível nas 40 sementes do método e seguem até 180 s.
+Em ALG_20262, o painel do BRKGA identifica que nenhuma busca encontrou grade
+factível no prazo. O verificador de consistência consulta uma cópia fiel do
+`resumo.json` de `outputs/ufes/alns/campanhas/comparacao_alns_brkga_vix_48h/`,
+que inclui o hash do manifesto da campanha. [Resumo da campanha usado pelo verificador](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/resumo_ufes_vix_48h.json)
+
 A tabela de parâmetros BRKGA apresenta `r02_elite002`, de uma chave, selecionada
 no treino a 600 s.
 A tabela de parâmetros ALNS apresenta os onze domínios e os valores de
@@ -902,15 +906,17 @@ as temperaturas absolutas e o horizonte térmico de 4.757 iterações.
 O treino dessa seleção abrangeu as quatro instâncias de 2023/2 e 2024/1 dos
 dois campi e os dois semestres de Alegre de 2025. No protocolo atual, o treino
 inclui 2025/1 dos dois campi e o teste contém ALG_20252, com exposição prévia.
-As diferenças de máquina, de esforço de sintonia e de número de sementes limitam a
-comparação entre os métodos.
+As coletas descritivas da dissertação usam máquinas e números de sementes diferentes.
+Na campanha de 48 h do artigo, os dois métodos compartilham máquina, instâncias,
+sementes e tempo por execução. Os parâmetros do ALNS e do BRKGA foram selecionados
+a 180 s e 600 s, respectivamente.
 
-O artigo separa a evidência exploratória disponível da análise confirmatória, cujos campos
-pendentes identificam a procedência da nova coleta, a comparação dos métodos completos após sintonia própria e os diagnósticos disponíveis. A dispersão do
+O artigo compara os métodos completos na campanha de 48 h. A contribuição isolada
+da seleção reativa depende de uma ablação. A dispersão do
 ALNS é condicionada à inicial fixa, e os ganhos contra a referência institucional
 reconstruída medem penalidades do modelo, sem comprovar aceitação dos coordenadores.
 
-Antes de preencher esses campos, conferir revisão, máquina, entradas, pesos, iniciais,
+Antes de publicar uma nova coleta, conferir revisão, máquina, entradas, pesos, iniciais,
 representação BRKGA, sementes, orçamento e integridade da matriz. Resultados de irace e
 reavaliação no treino permanecem seleção interna. A conclusão da avaliação final depende
 da etapa executada e da auditoria de exposição; novas sementes não eliminam eventual
@@ -1513,6 +1519,9 @@ canônico e apenas as execuções factíveis entram nas estatísticas da FO.
 
 ### Avaliação comparativa do BRKGA com 20 sementes
 
+Esta seção documenta o perfil de 24 h. As novas avaliações oficiais usam a quantidade
+definida em [tempo e repetições](#tempo-repetições-e-critérios-de-parada).
+
 Na **VIXNBK235659**, o [perfil comparativo](../config/ufes/comparacao_vix_24h.json)
 aplica o ALNS `r02_elite004` e o BRKGA `r02_elite002` (API C++, uma chave por aula).
 O ALNS foi selecionado a 180 s e o BRKGA a 600 s. A comparação mede as duas configurações
@@ -1621,6 +1630,7 @@ convertidos em uma campanha temporal.
 3. **Medir piloto no treino.** Escolher o tempo por execução, o horizonte do resfriamento,
    os domínios e o paralelismo antes da sintonia. Um orçamento que não paga a preparação
    e a construção é recusado. Medir sem concorrer com outra campanha na mesma máquina.
+   No ITC, seguir o [plano de benchmark e de microcampanhas](ITC2007.md#primeira-microcampanha-itc).
    Os modelos JSON deixam o orçamento em aberto, em vez de pressupor uma medição.
 4. **Sintonizar separadamente cada combinação.** `max_experiments` limita chamadas do
    target por rodada; `seeds_irace` determina as rodadas independentes. Não é obrigatório
@@ -1634,7 +1644,8 @@ convertidos em uma campanha temporal.
    Reavaliar no treino permanece seleção interna, sem inferência confirmatória.
 6. **Congelar e avaliar.** `final` exige seleção completa e vencedor factível sem empate
    no primeiro posto. Produz um plano com uma configuração por método, novas sementes
-   e instâncias reservadas. Aprovar os dados explicitamente; executar sequencialmente,
+   e instâncias reservadas. Para novas avaliações oficiais, fixar dez sementes pareadas
+   por instância e método. Aprovar os dados explicitamente e executar sequencialmente,
    com mesma máquina, revisão, orçamento, instâncias e sementes nos dois métodos.
    Não usar resultados finais para ajustar parâmetros.
 7. **Comparar.** `comparar` exige matrizes completas. Publica factibilidade, média,

@@ -45,6 +45,18 @@ def recorte_artigo(nome: str) -> dict:
     return json.loads((pasta / nome).read_bytes())
 
 
+def sementes_proxima_avaliacao(problema: str) -> int:
+    """Lê o orçamento de sementes da próxima avaliação oficial no guia do protocolo."""
+    guia = (RAIZ / "docs/EXPERIMENTOS.md").read_text(encoding="utf-8")
+    linha = re.search(
+        rf"^\| Nova avaliação oficial ALNS–BRKGA {problema} \| (\d+) sementes pareadas \|",
+        guia, re.M,
+    )
+    if linha is None:
+        raise SystemExit(f"VERIFICADOR: orçamento da próxima avaliação {problema} ausente no guia.")
+    return int(linha[1])
+
+
 def orcamento_racing_vigente() -> int:
     return int(ler_opcao_scenario(
         (P_CENARIO_VIGENTE / "scenario.txt").read_text(encoding="utf-8"), "maxExperiments"))
@@ -94,6 +106,8 @@ class Verdade:
     # O artigo usa o plano temporal, lido separadamente por plano_alns_temporal.
     iters_final: int
     selecao_reativa_b: int
+    repeticoes_48h: int
+    totais_48h: dict[str, dict[str, int]]
 
     @property
     def atualizacoes_final(self) -> int:
@@ -124,6 +138,10 @@ def coletar_verdade() -> Verdade:
         contagem[v] = contagem.get(v, 0) + 1
     max_exp = int(ler_opcao_scenario(
         P_SCENARIO.read_text(encoding="utf-8", errors="replace"), "maxExperiments"))
+    resumo_48h = recorte_artigo("resumo_ufes_vix_48h.json")
+    repeticoes = {grupo["execucoes"] for grupo in resumo_48h["grupos"]}
+    if len(repeticoes) != 1:
+        raise SystemExit("VERIFICADOR: o resumo de 48 h não tem uma contagem comum por grupo.")
     return Verdade(
         n_espaco=len(nomes),
         n_dicionario=len(PARAMETROS_ALNS),
@@ -135,6 +153,8 @@ def coletar_verdade() -> Verdade:
         max_experiments=max_exp,
         iters_final=ler_iters_avaliacao_final(),
         selecao_reativa_b=int(PARAMETROS_ALNS["selecao_reativa_b"]),
+        repeticoes_48h=repeticoes.pop(),
+        totais_48h=resumo_48h["por_metodo"],
         exp_por_parametro=round(max_exp / len(nomes)),
         nomes_espaco=nomes,
     )
@@ -218,18 +238,22 @@ CHECAGENS: List[Checagem] = [
     Checagem(P_ARTIGO, r"Cada execução dispõe de (\d+) segundos totais",
              lambda v: plano_alns_temporal()["tempo_total_s"],
              "artigo: orçamento total por execução"),
-    Checagem(P_ARTIGO, r"protocolo de comparação prevê (\d+) execuções por instância e método",
-             lambda v: len(plano_alns_temporal()["sementes"]),
-             "artigo: repetições planejadas no protocolo completo"),
-    Checagem(P_ARTIGO, r"(\d+) execuções factíveis do ALNS",
-             lambda v: recorte_artigo("ufes_r02_20_sementes_180s.json")["factiveis"],
-             "artigo: execuções factíveis do ALNS selecionado na VIX"),
-    Checagem(P_ARTIGO, r"(\d+) das \d+ execuções do BRKGA",
-             lambda v: recorte_artigo("brkga_r02_5_sementes_180s.json")["factiveis"],
-             "artigo: execuções factíveis do BRKGA de uma chave"),
-    Checagem(P_ARTIGO, r"\d+ das (\d+) execuções do BRKGA",
-             lambda v: recorte_artigo("brkga_r02_5_sementes_180s.json")["concluidas"],
-             "artigo: execuções concluídas do BRKGA de uma chave"),
+    Checagem(P_ARTIGO,
+             r"A campanha de 48~h na UFES realizou (\d+) execuções por instância e método",
+             lambda v: v.repeticoes_48h, "campanha de 48 h: repetições por instância e método"),
+    Checagem(P_ARTIGO, r"As (\d+) execuções sequenciais somam 48~h nominais",
+             lambda v: sum(m["concluidas"] for m in v.totais_48h.values()),
+             "campanha de 48 h: execuções concluídas dos dois métodos"),
+    Checagem(P_ARTIGO, r"As (\d+) execuções factíveis do ALNS melhoraram suas respectivas iniciais",
+             lambda v: v.totais_48h["alns"]["factiveis"], "campanha de 48 h: ALNS factíveis"),
+    Checagem(P_ARTIGO, r"Houve grade factível em (\d+) das \d+ execuções do BRKGA",
+             lambda v: v.totais_48h["brkga"]["factiveis"], "campanha de 48 h: BRKGA factíveis"),
+    Checagem(P_ARTIGO, r"Houve grade factível em \d+ das (\d+) execuções do BRKGA",
+             lambda v: v.totais_48h["brkga"]["concluidas"], "campanha de 48 h: BRKGA concluídas"),
+    Checagem(P_ARTIGO, r"As próximas avaliações oficiais na UFES e no ITC usarão (\d+) sementes",
+             lambda v: sementes_proxima_avaliacao("UFES"), "próxima avaliação UFES: sementes"),
+    Checagem(P_ARTIGO, r"As próximas avaliações oficiais na UFES e no ITC usarão (\d+) sementes",
+             lambda v: sementes_proxima_avaliacao("ITC"), "próxima avaliação ITC: sementes"),
     Checagem("Artigo_Dissertacao/tabelas/alns_ufes_20_sementes_180s.tex",
              r"As (\d+) sementes de\s+cada instância",
              lambda v: len(plano_alns_temporal()["sementes"]),

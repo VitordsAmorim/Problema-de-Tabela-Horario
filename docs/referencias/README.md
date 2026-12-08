@@ -9,13 +9,13 @@ não declara uma busca bibliográfica sistemática exaustiva.
 | Trabalho | Uso |
 |---|---|
 | Lima et al., ERI-ES 2024 | Antecedente COMP-UFES; 180 s e cinco execuções por instância (p. 8); explicitar diferenças da formulação vigente |
-| Kiefer, Hartl e Schnell, 2017 | ALNS CB-CTT; reparos heurísticos em uma ou duas etapas, parâmetros e ablação; MILP separado na Seção 2.3 |
+| Kiefer, Hartl e Schnell, 2017 | O Algoritmo 1 e a Seção 3.1 fundamentam a comparação dos seletores. A Seção 3.3.1 descreve o reparo em duas etapas e a Tabela 10 avalia a retirada de um operador por vez. |
 | Turkeš, Sörensen e Hvattum, 2021 | Benefício médio da adaptação no ALNS; motivação da ablação |
 | Pei et al., 2025 | Seleção adaptativa de operadores e estratégias de crédito |
 | Ribeiro, Kampke e Mauri, SBPO 2025 | Organização do artigo e calibração; problema esportivo distinto |
 | Souza, TCC 2025 | Inspiração da seleção reativa; não executamos GRASP |
 | Ceschia, Di Gaspero e Schaerf, 2023 | Variantes e referências de benchmarks |
-| Ceschia et al., 2026 | LectureKick, vieses de amostragem e avaliação de busca local sob orçamentos distintos |
+| Ceschia et al., 2026 | Referência para as melhores grades externas de comp05 e comp12 na discussão do diagnóstico ITC. |
 | Bonutti et al., 2012; Bettinelli et al., 2015 | Formulações CB-CTT, infraestrutura de validação, métodos e limites |
 | Gonçalves e Resende, 2011; Toso e Resende, 2015 | BRKGA clássico e separação entre motor e decodificador |
 | López-Ibáñez et al., 2016; Cawley e Talbot, 2010 | Configuração automática, separação entre seleção e avaliação e viés de seleção |

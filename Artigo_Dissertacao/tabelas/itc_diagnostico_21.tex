@@ -3,35 +3,37 @@
 % SHA-256 do CSV: c01323a6b945ceabe071d64c2b20f176fb6cdfb31b4acaa7be9060d24085ea59
 % Revisão da campanha: c09b98e7db779af2823f04fd198cc4c2c1dd0667.
 % Colunas: instância, melhor_conhecido (negrito quando há ótimo comprovado),
-% fo e tempo_primeira_melhor_s do ALNS, fo e tempo_primeira_melhor_s do BRKGA.
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+% fo, tempo_primeira_melhor_s e gap do ALNS; fo, tempo_primeira_melhor_s e gap do BRKGA.
+% Gap (%) = 100 (fo - melhor_conhecido) / melhor_conhecido, uma casa decimal;
+% referência 0 (comp11): 0,0 se fo = 0 e n.d. se fo > 0. Calculado em 08/12/2026.
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \toprule
-& & \multicolumn{2}{c}{ALNS} & \multicolumn{2}{c}{BRKGA} \\
-\cmidrule(lr){3-4}\cmidrule(l){5-6}
-Instância & Melhor FO conhecida & FO & $t$ (s) & FO & $t$ (s) \\
+& & \multicolumn{3}{c}{ALNS} & \multicolumn{3}{c}{BRKGA} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Instância & \begin{tabular}[b]{@{}c@{}}Melhor FO\\conhecida\end{tabular} & FO & $t$ (s) & Gap (\%) & FO & $t$ (s) & Gap (\%) \\
 \midrule
-comp01 & \textbf{5}  &   5 &  71,02 &  300 & 142,47 \\
-comp02 & \textbf{24} & 121 & 147,52 &  355 & 124,71 \\
-comp03 & 64          & 120 & 147,74 &  327 & 174,61 \\
-comp04 & \textbf{35} &  60 &  83,37 &  255 & 107,05 \\
-comp05 & 283         & 398 & 179,86 & 1426 & 176,96 \\
-comp06 & \textbf{27} & 106 & 176,62 &  391 & 139,17 \\
-comp07 & \textbf{6}  &  80 & 168,70 &  447 & 137,73 \\
+comp01 & \textbf{5}  &    5 &  71,02 &     0,0 &   300 & 142,47 &  5.900,0 \\
+comp02 & \textbf{24} &  121 & 147,52 &   404,2 &   355 & 124,71 &  1.379,2 \\
+comp03 & 64          &  120 & 147,74 &    87,5 &   327 & 174,61 &    410,9 \\
+comp04 & \textbf{35} &   60 &  83,37 &    71,4 &   255 & 107,05 &    628,6 \\
+comp05 & 283         &  398 & 179,86 &    40,6 &  1426 & 176,96 &    403,9 \\
+comp06 & \textbf{27} &  106 & 176,62 &   292,6 &   391 & 139,17 &  1.348,1 \\
+comp07 & \textbf{6}  &   80 & 168,70 & 1.233,3 &   447 & 137,73 &  7.350,0 \\
 \midrule
-comp08 & \textbf{37} &  53 & 147,77 &  269 & 103,24 \\
-comp09 & \textbf{96} & 134 & 170,85 &  373 &  73,13 \\
-comp10 & \textbf{4}  &  71 & 170,64 &  339 & 166,80 \\
-comp11 & \textbf{0}  &   0 &   7,65 &   98 & 165,62 \\
-comp12 & 289         & 386 & 156,57 &  975 & 127,26 \\
-comp13 & \textbf{59} &  78 &  96,71 &  323 & 166,55 \\
-comp14 & \textbf{51} &  87 & 148,29 &  314 & 148,92 \\
+comp08 & \textbf{37} &   53 & 147,77 &    43,2 &   269 & 103,24 &    627,0 \\
+comp09 & \textbf{96} &  134 & 170,85 &    39,6 &   373 &  73,13 &    288,5 \\
+comp10 & \textbf{4}  &   71 & 170,64 & 1.675,0 &   339 & 166,80 &  8.375,0 \\
+comp11 & \textbf{0}  &    0 &   7,65 &     0,0 &    98 & 165,62 &     n.d. \\
+comp12 & 289         &  386 & 156,57 &    33,6 &   975 & 127,26 &    237,4 \\
+comp13 & \textbf{59} &   78 &  96,71 &    32,2 &   323 & 166,55 &    447,5 \\
+comp14 & \textbf{51} &   87 & 148,29 &    70,6 &   314 & 148,92 &    515,7 \\
 \midrule
-comp15 & 62          & 120 & 152,40 &  327 & 176,25 \\
-comp16 & \textbf{18} &  92 & 158,72 &  353 &  97,86 \\
-comp17 & \textbf{56} & 110 & 174,73 &  405 & 165,19 \\
-comp18 & \textbf{61} & 104 &  44,68 &  212 & 170,57 \\
-comp19 & \textbf{57} & 102 & 173,06 &  335 & 162,33 \\
-comp20 & \textbf{4}  & 110 & 166,45 &  515 & 177,77 \\
-comp21 & \textbf{74} & 162 & 135,81 &  411 & 174,71 \\
+comp15 & 62          &  120 & 152,40 &    93,5 &   327 & 176,25 &    427,4 \\
+comp16 & \textbf{18} &   92 & 158,72 &   411,1 &   353 &  97,86 &  1.861,1 \\
+comp17 & \textbf{56} &  110 & 174,73 &    96,4 &   405 & 165,19 &    623,2 \\
+comp18 & \textbf{61} &  104 &  44,68 &    70,5 &   212 & 170,57 &    247,5 \\
+comp19 & \textbf{57} &  102 & 173,06 &    78,9 &   335 & 162,33 &    487,7 \\
+comp20 & \textbf{4}  &  110 & 166,45 & 2.650,0 &   515 & 177,77 & 12.775,0 \\
+comp21 & \textbf{74} &  162 & 135,81 &   118,9 &   411 & 174,71 &    455,4 \\
 \bottomrule
 \end{tabular*}

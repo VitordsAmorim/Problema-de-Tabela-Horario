@@ -1,0 +1,107 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage[margin=21mm,top=21mm,bottom=23mm,footskip=12mm]{geometry}
+\usepackage{lmodern}
+\usepackage{array,tabularx,amsmath}
+\usepackage{xcolor,fancyhdr,hyperref}
+\definecolor{petroleo}{HTML}{195563}
+\definecolor{grafite}{HTML}{26353B}
+\hypersetup{colorlinks=true,urlcolor=petroleo,
+  pdftitle={O ALNS de Kiefer e o ALNS reativo da UFES},
+  pdfsubject={Comparação dos pseudocódigos, da seleção de operadores e do reparo}}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.35pt}
+\fancyfoot[L]{\small\sffamily PPGI / UFES \enspace\textperiodcentered\enspace Tabela-horário universitária}
+\fancyfoot[R]{\small\sffamily\thepage\, /\, 2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\linespread{1.06}
+\newcommand{\titulo}[1]{{\sffamily\bfseries\color{petroleo}\fontsize{23}{26}\selectfont #1\par}}
+\newcommand{\bloco}[1]{\par\vspace{5pt}{\large\sffamily\bfseries\color{petroleo}#1\par}\nopagebreak}
+\begin{document}
+\color{grafite}
+\titulo{O ALNS de Kiefer e o ALNS reativo da UFES}
+\vspace{3pt}
+Em ambos os métodos, uma iteração remove e reinsere aulas. As colunas mostram,
+na ordem de execução, como cada método escolhe essas operações, avalia a candidata
+e preserva a melhor grade. A coluna da UFES descreve a versão com orçamento temporal.
+
+\vspace{4pt}
+\begin{center}
+\input{../../tabelas/comparacao_alns_kiefer.tex}
+\end{center}
+
+\small
+\textbf{Notação.} $s_0$ é a grade inicial, $s$ é a grade corrente, $s'$ é a candidata
+e $s^\star$ é a melhor grade guardada. O custo $F$ usado pela busca na UFES incorpora
+as aulas faltantes. A função objetivo (FO) da grade factível publicada soma as seis
+penalidades institucionais.
+
+\textbf{Exemplo de leitura.} Suponha que dois reparos produzam candidatas piores que a
+corrente, com custos 280 e 320, e que ambas sejam rejeitadas. Em Kiefer, nenhuma delas
+aciona uma recompensa por aceitação ou
+melhoria. Na UFES, 280 entra na média do primeiro reparo e 320 na do segundo.
+Se as demais observações forem iguais, o primeiro terá maior probabilidade no segmento seguinte.
+
+\textbf{Fonte.} Síntese em notação comum do Algoritmo~1 e da Seção~3.1 de
+Kiefer, Hartl e Schnell (2017, pp.~262--264) e do laço temporal do ALNS UFES.
+\normalsize
+\newpage
+\titulo{O que muda na escolha dos movimentos}
+\vspace{4pt}
+
+\bloco{Que informação volta ao seletor?}
+Kiefer et al. atribuem pontos quando a busca encontra uma nova melhor grade
+ou aceita uma candidata inédita que melhora ou piora a corrente. Ao atualizar
+os pesos, consideram também quanto tempo cada reparo levou em relação ao reparo
+de referência. Na UFES, cada tentativa avaliada dentro do prazo informa
+o custo da candidata aos dois operadores que a produziram. Mesmo que a busca
+rejeite a candidata, seu custo entra na média do segmento.
+
+O GRASP reativo ajusta as probabilidades de escolher valores de um parâmetro
+construtivo. A adaptação usada aqui aplica essa ideia aos operadores
+de destruição e reparo. Em cada grupo, a regra favorece os operadores
+com menor custo médio no segmento. O expoente $\delta$ controla quanto
+uma diferença entre as médias altera as probabilidades.
+Como os dois operadores recebem o mesmo custo, a frequência de escolha
+de um deles também depende dos parceiros com que foi sorteado.
+
+\bloco{Como muda o reparo em duas etapas?}
+No CB-CTT de Kiefer et al., o primeiro estágio distribui as aulas pelos períodos
+e o segundo atribui as salas. Uma sala pequena gera penalidade. Na UFES, a sala precisa
+comportar a turma e ter o tipo exigido. Por isso, a primeira etapa escolhe em conjunto
+período, sala admissível e professor elegível. A segunda tenta melhorar a FO trocando
+a sala, com horário e professor já fixados para esse refinamento.
+
+\bloco{Por que dirigir a remoção às janelas docentes?}
+Kiefer et al. já removem aulas de um professor sorteado. A remoção por janelas da
+UFES prioriza professores com períodos vagos entre aulas e considera retirar a primeira
+e a última aula dos dias afetados. Um reparo específico tenta reinserir cada aula onde
+o custo de janelas for menor e usa a FO total para desempatar. A busca pode escolher
+esse destrutivo e esse reparo com outros parceiros. Por exemplo, se um professor
+leciona no primeiro, terceiro e quarto períodos, transferir a primeira aula
+para o segundo período elimina a janela, caso a realocação seja admissível.
+
+\bloco{Que comparação permite avaliar essas escolhas?}
+Para medir o efeito do destrutivo de janelas, comparar o portfólio completo com o mesmo
+portfólio sem esse destrutivo, mantendo o reparo disponível. Parear instâncias, iniciais
+e sementes no mesmo equipamento e orçamento. Observar factibilidade, períodos vagos e FO
+total permite identificar também um eventual custo em outras penalidades.
+Para avaliar o seletor, manter o portfólio e variar somente a regra de escolha.
+O sorteio uniforme permite medir o efeito de adaptar as probabilidades. O confronto
+direto entre os seletores exige reproduzir a regra por eventos de Kiefer, incluindo
+a ponderação pelo tempo dos reparos. A comparação disponível com o BRKGA mede o
+desempenho dos métodos completos. O efeito isolado de cada escolha ainda está em aberto.
+
+\vfill
+\small
+\textbf{Leituras.} Kiefer, Hartl e Schnell, \emph{Adaptive large neighborhood search
+for the curriculum-based course timetabling problem}, 2017, Algoritmos~1 e~4 e Tabela~10.
+\href{https://doi.org/10.1007/s10479-016-2151-2}{doi:10.1007/s10479-016-2151-2}.
+Para a seleção reativa, Prais e Ribeiro (2000), \emph{Reactive GRASP}, e
+Souza (2025), equações~3.19 e~3.20.
+\end{document}
