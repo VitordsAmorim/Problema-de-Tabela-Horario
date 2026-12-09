@@ -6,7 +6,7 @@ import pytest
 
 from tests.apoio.caminhos import RAIZ
 from timetable.experiments import alns_pos_irace as fluxo
-from timetable.experiments.comparacao import adaptadores, campanha
+from timetable.experiments.comparacao import adaptadores, campanha, protocolo
 from timetable.experiments.registros import ler_registro, listar_registros
 
 pytestmark = pytest.mark.integracao
@@ -15,6 +15,7 @@ pytestmark = pytest.mark.integracao
 def test_preparacao_completa_retomada_e_alns_toy(repositorio, monkeypatch):
     monkeypatch.setenv("TIMETABLE_REPOSITORIO", str(repositorio))
     monkeypatch.setenv("PYTHONHASHSEED", "0")
+    monkeypatch.setattr(protocolo.platform, "node", lambda: "Brisingr")
     c = fluxo.carregar(RAIZ)
     for relativo in (
         "outputs/acervo/ufes/derivados/alns_vix_24h/selecionados",
