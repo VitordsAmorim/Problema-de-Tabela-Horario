@@ -1,6 +1,7 @@
 """Partições atuais e grades factíveis preservadas das duas instâncias de Alegre de 2025."""
 
 import json
+from pathlib import PureWindowsPath
 
 import pytest
 
@@ -27,7 +28,12 @@ def test_testemunhas_preservadas_conferem_entrada_modelo_e_factibilidade(nome, a
     assert dados["modelo_sha256"] == assinatura_modelo()
     assert dados["avaliacao_final"] is False and dados["usar_para_selecao"] is False
     ctx = montar_contexto(arquivo)
-    assert registro["perfil_pesos"] == ctx.perfil_pesos
+    perfil_preservado = registro["perfil_pesos"]
+    caminho_preservado = PureWindowsPath(perfil_preservado["arquivo"])
+    caminho_relativo = ("config", "ufes", "pesos_soft.toml")
+    assert caminho_preservado.is_absolute() and caminho_preservado.parts[-3:] == caminho_relativo
+    # O prefixo absoluto identifica a máquina que produziu a testemunha.
+    assert {**perfil_preservado, "arquivo": str(RAIZ.joinpath(*caminho_relativo))} == ctx.perfil_pesos
     sol = restaurar_solucao(registro["testemunha"]["solucao"], ctx)
     assert sol.total_alocadas() == len(ctx.aulas) == aulas
     assert ctx.avaliador.checar_hard(sol) == (True, [])
