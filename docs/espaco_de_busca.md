@@ -87,7 +87,11 @@ congelados e com hash, e o conjunto de teste é excluído.
 | Orçamento | 3 |
 | Inertes ou sem sobreposição na configuração de reprodução | 27 |
 | **Total em `PARAMETROS_ALNS_LEGADOS`** | **51** |
-| Só na assinatura, invisíveis ao `config.py` | 3 |
+| Só na assinatura, invisíveis ao `config.py` | 4 |
+
+`criterio_parada` seleciona o modo de parada. No modo temporal, `orcamento_temporal`
+recebe do executor o prazo absoluto e a origem dos tempos da busca. `progresso` e
+`operator_metrics` são argumentos de observabilidade.
 
 **Dos 51 parâmetros do dicionário, 27 não têm efeito como valores fixos de busca
 no protocolo de reprodução** (inclui features desligadas, diagnósticos e None para

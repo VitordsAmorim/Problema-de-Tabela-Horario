@@ -74,12 +74,14 @@ def verificar_api(*, preparar: bool, congelada: bool) -> dict | None:
         binario, compilacao = compilar_api.conferir_binario()
         conferir_carregamento_api(binario)
         return compilacao
-    except (OSError, RuntimeError, ValueError, KeyError, AttributeError):
+    except (OSError, RuntimeError, ValueError, KeyError, AttributeError) as erro:
         if congelada:
-            raise ValueError("Restaure a DLL original da comparação VIX e sua compilacao.json.")
+            raise ValueError(
+                "Restaure a DLL original da comparação VIX e sua compilacao.json."
+            ) from erro
         compilador = shutil.which("g++")
         if not compilador:
-            raise ValueError("Inclua g++ no PATH da VIX para compilar a API do BRKGA.")
+            raise ValueError("Inclua g++ no PATH da VIX para compilar a API do BRKGA.") from erro
         compilar_api.fontes()
         subprocess.run([compilador, "--version"], check=True, capture_output=True, timeout=15)
         if not preparar:

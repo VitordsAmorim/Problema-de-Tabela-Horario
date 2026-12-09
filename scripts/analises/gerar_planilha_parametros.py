@@ -286,6 +286,12 @@ SO_ASSINATURA = [
         "Protocolo de parada: iteracoes preserva o contrato antigo; tempo usa teto temporal.",
     ),
     (
+        "orcamento_temporal",
+        "None",
+        "Nao",
+        "Prazo absoluto e origem dos tempos fornecidos pelo executor no modo tempo.",
+    ),
+    (
         "progresso",
         "None",
         "Nao",
@@ -541,7 +547,8 @@ def aba_contagem(wb, cls, sintonizados):
         [
             "So na assinatura de alns_search",
             len(SO_ASSINATURA),
-            "Parada: criterio_parada; observabilidade: progresso e operator_metrics",
+            "Parada: criterio_parada e orcamento_temporal. "
+            "Observabilidade: progresso e operator_metrics.",
         ]
     )
     fim = corpo(ws, r + 1, linhas, [40, 12, 60])
@@ -622,7 +629,7 @@ def main() -> int:
     # A configuração tipada deve preservar todos os nomes dos registros planos.
     if ParametrosALNS.nomes_aceitos() != set(PARAMETROS_ALNS):
         raise SystemExit("TRAVA DE COERENCIA: campos de reprodução histórica divergentes.")
-    # Instrumentação é separada dos parâmetros científicos na assinatura.
+    # Parada e instrumentação ficam separadas dos parâmetros científicos na assinatura.
     sig = inspect.signature(alns_search)
     so_sig = [
         n

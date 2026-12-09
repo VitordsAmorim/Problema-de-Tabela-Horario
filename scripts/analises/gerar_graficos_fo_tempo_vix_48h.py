@@ -29,6 +29,7 @@ import hashlib
 import os
 import re
 from collections import defaultdict
+from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
@@ -96,7 +97,7 @@ def extrair(raiz_dados: Path, saida: Path, instancias: list[str]) -> None:
             esperado = float(e["fo_ate_180s"]) if e["fo_ate_180s"] else None
             if (serie[-1][1] if serie else None) != esperado:
                 raise ValueError(f"FO em 180 s divergente de execucoes.csv: {e['registro']}")
-            if any(b[0] < a[0] or b[1] > a[1] for a, b in zip(serie, serie[1:])):
+            if any(b[0] < a[0] or b[1] > a[1] for a, b in pairwise(serie)):
                 raise ValueError(f"Relógio fora de ordem ou FO incumbente crescente: {e['registro']}")
             contagem[metodo] += 1
             if serie:
@@ -111,7 +112,7 @@ def extrair(raiz_dados: Path, saida: Path, instancias: list[str]) -> None:
         todas: list[tuple] = []
         for i in INSTANCIAS:
             with (parciais / f"trajetorias_{i}.csv").open(encoding="utf-8", newline="") as f:
-                todas += [tuple(l[c] for c in CAMPOS) for l in csv.DictReader(f)]
+                todas += [tuple(linha[campo] for campo in CAMPOS) for linha in csv.DictReader(f)]
         destino = saida / "dados" / "trajetorias_fo_tempo.csv"
         gravar_csv(destino, todas)
         print(destino, len(todas), "linhas", flush=True)
@@ -127,10 +128,10 @@ Trajetorias = dict[tuple[str, str], dict[int, np.ndarray]]
 def ler_trajetorias(caminho: Path) -> Trajetorias:
     bruto: dict[tuple[str, str], dict[int, list]] = defaultdict(lambda: defaultdict(list))
     with caminho.open(encoding="utf-8", newline="") as f:
-        for l in csv.DictReader(f):
-            serie = bruto[(l["metodo"], l["instancia"])][int(l["semente"])]
-            if l["tempo_s"]:
-                serie.append((float(l["tempo_s"]), float(l["fo"])))
+        for linha in csv.DictReader(f):
+            serie = bruto[(linha["metodo"], linha["instancia"])][int(linha["semente"])]
+            if linha["tempo_s"]:
+                serie.append((float(linha["tempo_s"]), float(linha["fo"])))
     dados = {chave: {s: np.asarray(v, dtype=float).reshape(-1, 2) for s, v in sorted(d.items())}
              for chave, d in bruto.items()}
     for inst in INSTANCIAS:
@@ -447,10 +448,10 @@ def fig_comparacao(dados: Trajetorias, inst: str, z: float):
 
     # (b) fração das execuções que já atingiram cada alvo
     alvos = (("grade factível", None), ("gap ≤ 10%", 10.0), ("gap ≤ 5%", 5.0), ("ótimo z*", 0.0))
-    for ax, metodo in zip(ax2, METODOS):
+    for ax, metodo in zip(ax2, METODOS, strict=True):
         series = list(dados[(metodo, inst)].values())
         m = matriz(series, x)
-        for (nome, limiar), cor in zip(alvos, PALETA[metodo]["alvos"]):
+        for (nome, limiar), cor in zip(alvos, PALETA[metodo]["alvos"], strict=True):
             atingiu = np.isfinite(m) if limiar is None else m <= z * (1 + limiar / 100) + 1e-9
             ax.step(x, 100 * atingiu.mean(axis=0), where="post", color=cor, lw=1.8, label=nome)
         eixo_tempo_log(ax, inicio)
@@ -554,7 +555,7 @@ def fig_mapa_calor(dados: Trajetorias, z: dict[str, float]):
     cmap.set_bad("#d9d9d9")
     fig, eixos = plt.subplots(1, 2, figsize=(12, 5.4), sharey=True)
     fig.subplots_adjust(left=0.08, bottom=0.2, top=0.9, right=0.86, wspace=0.08)
-    for ax, metodo in zip(eixos, METODOS):
+    for ax, metodo in zip(eixos, METODOS, strict=True):
         malha = ax.pcolormesh(bordas, np.arange(len(INSTANCIAS) + 1), np.ma.masked_invalid(valores[metodo]),
                               cmap=cmap, norm=norma, shading="flat")
         eixo_tempo_log(ax, inicio)

@@ -7,8 +7,8 @@ import pytest
 
 from tests.apoio.caminhos import INSTANCIA_TOY, RAIZ
 from timetable.experiments import referencias_vix_24h as refs
-from timetable.experiments.comparacao import campanha, protocolo
 from timetable.experiments.artefatos import sha256_arquivo
+from timetable.experiments.comparacao import campanha, protocolo
 from timetable.experiments.construcao import CONSTRUTIVOS
 
 

@@ -8,7 +8,8 @@ from zipfile import ZipFile
 import pytest
 
 from tests.apoio.caminhos import RAIZ
-from timetable.experiments import brkga, comparacao_vix_24h as vix
+from timetable.experiments import brkga
+from timetable.experiments import comparacao_vix_24h as vix
 from timetable.experiments.artefatos import sha256_arquivo
 
 pytestmark = pytest.mark.integracao
