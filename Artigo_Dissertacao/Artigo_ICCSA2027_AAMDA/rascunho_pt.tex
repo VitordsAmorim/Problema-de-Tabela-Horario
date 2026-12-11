@@ -1,0 +1,247 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{newtxtext}
+\usepackage[varvw]{newtxmath}
+\usepackage{graphicx}
+
+\addto\captionsbrazil{%
+  \renewcommand{\abstractname}{Resumo.}%
+  \renewcommand{\keywordname}{\textbf{Palavras-chave:}}%
+}
+
+\begin{document}
+
+\title{Comparação de Meta-heurísticas para Tabelas-Horário Universitárias na UFES e no ITC-2007}
+\titlerunning{Meta-heurísticas para Tabelas-Horário Universitárias}
+\subtitle{Rascunho de trabalho em português}
+\author{Autoria a confirmar}
+\authorrunning{Rascunho de trabalho}
+\institute{Universidade Federal do Espírito Santo}
+\maketitle
+
+\begin{abstract}
+Uma tabela-horário universitária precisa distribuir aulas em períodos e salas compatíveis,
+com condições de uso adequadas para estudantes e docentes. Este trabalho investiga como duas
+meta-heurísticas, a busca adaptativa em vizinhança ampla (ALNS) com seleção reativa de
+operadores e o algoritmo genético de chaves aleatórias enviesadas (BRKGA), respondem a essa
+tarefa em dois modelos. Na Universidade Federal do Espírito Santo (UFES), a alocação
+também escolhe docentes elegíveis e respeita turnos e fixações. No ITC-2007, variante UD2,
+o docente é dado pela disciplina e a qualidade segue as quatro penalidades oficiais.
+O protocolo prevê comparações pareadas por semente na mesma máquina. Na UFES, um piloto
+mede a evolução da melhor grade factível com configurações já selecionadas. No ITC, o
+limite de 78 segundos vem de duas medições do benchmark da competição e orienta tanto
+a sintonia quanto a avaliação. A análise separa a frequência de soluções factíveis da
+qualidade das grades encontradas e inclui um contraste entre duas representações do
+BRKGA no ITC. Este rascunho apresenta o desenho experimental e identifica as evidências
+históricas que motivam a nova coleta.
+\keywords{Tabela-horário \and ALNS \and BRKGA \and Otimização}
+\end{abstract}
+
+\section{Introdução}
+\label{sec:introducao}
+
+É possível construir uma grade universitária sem conflitos e ainda obter horários que
+imponham longos intervalos ao professor ou encontros isolados a um currículo. A tarefa
+combina, portanto, a construção de uma grade utilizável com a redução de penalidades.
+As condições de uso e os custos dependem da instituição ou do benchmark adotado
+\cite{ceschia:23}. Na UFES, os cursos de Computação em Alegre e Vitória fornecem dois
+contextos institucionais no mesmo problema. O ITC-2007 CB-CTT/UD2 fornece um cenário
+com regras e critérios públicos para comparação com a literatura.
+
+O estudo pergunta quanta factibilidade e qualidade o ALNS reativo e o BRKGA de uma
+chave entregam sob o mesmo limite de tempo em cada problema. Para a UFES, também
+investiga em que medida prolongar a busca melhora a grade com as configurações
+herdadas. No ITC, um contraste adicional compara os BRKGAs de uma e duas chaves
+depois de sintonizar cada representação com o mesmo esforço disponível. A análise
+usa as trajetórias para localizar quando uma grade factível se torna disponível e
+quanto a função objetivo (FO) melhora até o prazo.
+
+\section{Trabalhos Relacionados}
+
+O ALNS combina operadores de remoção e reinserção em uma busca que ajusta sua seleção
+durante a execução \cite{ropke:06}. Kiefer et al. aplicaram o método ao
+\emph{curriculum-based course timetabling} \cite{kiefer:17}, enquanto Lima et al.
+estudaram um ALNS para cursos de Computação da UFES \cite{lima:24}. Esses trabalhos
+fundamentam, respectivamente, a comparação com um modelo de benchmark e o estudo de
+movimentos adequados ao domínio institucional.
+
+O BRKGA usa vetores de chaves reais e um decodificador para gerar soluções do problema
+\cite{goncalves:11}. As regras de elegibilidade e os custos entram pelo decodificador.
+Para interpretar comparações com resultados publicados, é preciso identificar a
+formulação, as instâncias, o orçamento e a medida de qualidade divulgada
+\cite{ceschia:23}. O desenho deste estudo registra essas condições para cada coleta.
+
+\section{Modelos de Tabela-Horário}
+\label{sec:modelos}
+
+\subsection{Modelo Institucional da UFES}
+
+A decisão associa a cada aula um período, uma sala ou laboratório e um professor
+elegível. Uma grade factível aloca todas as aulas exatamente uma vez. Ela respeita
+conflitos de professor, currículo, disciplina e recurso, além de disponibilidade,
+capacidade, tipo de ambiente, turnos e fixações. Quando há aula fixa, horário e docente
+são preservados, assim como o ambiente se ele estiver explicitamente fixado.
+
+A qualidade de uma grade completa é medida por
+\begin{equation}
+  f_{\mathrm{UFES}}(s) = \sum_{k=1}^{6} w_k p_k(s),
+  \label{eq:ufes}
+\end{equation}
+em que $p_k$ é uma contagem de penalidades e $w_k$ é seu peso. Os pesos são 5 para
+estabilidade de sala, 5 para estabilidade do índice de horário, 50 para janelas de
+professor, 100 para compactação curricular, 100 para turno de optativas e 1000 para
+sobrecarga docente. Cada período vago entre aulas do professor no mesmo dia conta
+como uma unidade, inclusive entre turnos. A sobrecarga registra manhã e noite no
+mesmo dia ou noite seguida de manhã no dia seguinte. O mínimo de dias de aula é
+metadado institucional.
+
+\subsection{ITC-2007 CB-CTT, Variante UD2}
+
+O CB-CTT atribui as aulas de cada disciplina a períodos e salas \cite{kiefer:17}.
+O professor pertence à disciplina. A grade completa deve evitar conflitos de sala,
+professor e currículo e respeitar as indisponibilidades. O custo oficial é
+\begin{equation}
+  f_{\mathrm{UD2}}(s) = C(s) + 5D(s) + 2I(s) + R(s),
+  \label{eq:ud2}
+\end{equation}
+em que $C$ conta estudantes excedentes à capacidade, $D$ conta dias abaixo do mínimo,
+$I$ conta aulas isoladas no currículo e $R$ mede instabilidade de sala. Capacidade
+e mínimo de dias entram na Equação~\ref{eq:ud2} como penalidades. As escalas das
+Equações~\ref{eq:ufes} e~\ref{eq:ud2} são avaliadas separadamente.
+
+\section{Métodos de Solução}
+
+\subsection{ALNS com Seleção Reativa}
+
+A busca parte de uma grade inicial completa e validada. A cada iteração, um operador
+de destruição retira aulas e outro tenta reinseri-las. Os operadores usam as regras
+do respectivo modelo. Na UFES, por exemplo, a busca pode remover aulas de um professor
+com períodos vagos para reconsiderar seus horários. Em ambos os problemas, a busca
+pode visitar estados parciais e usa uma penalidade interna por aulas ausentes.
+
+Os operadores de destruição e de reparo têm distribuições de escolha próprias.
+O seletor reativo usa o custo médio das candidatas geradas para atualizar essas
+distribuições. A busca aceita candidatas conforme o critério de recozimento simulado
+e protege a melhor grade factível encontrada no prazo. A avaliação da grade publicada
+considera somente a FO do modelo correspondente.
+
+\subsection{BRKGA com Uma ou Duas Chaves por Aula}
+
+O BRKGA evolui uma população de vetores de chaves. O decodificador determinístico
+prioriza aulas com menos posições admissíveis e usa uma lista restrita de inserções
+ordenadas por custo incremental. Na versão de uma chave, a mesma chave desempata a
+prioridade da aula e escolhe sua inserção. Na versão de duas chaves, avaliada no ITC,
+uma chave desempata a prioridade e a outra escolhe a inserção. No modelo UFES, o
+decodificador preserva as aulas fixas da referência. A publicação exige uma grade
+completa e validada. A contagem de buscas sem incumbente factível é registrada à parte.
+
+\section{Protocolo Experimental}
+\label{sec:protocolo}
+
+% Procedência: docs/campanha_iccsa/README.md e entregas 02, 03 e 04.
+A Tabela~\ref{tab:plano} resume a avaliação planejada na VIXNBK235659, com uma thread
+e uma busca por vez. O relógio total inclui a preparação, o custo de construção
+creditado ao ALNS e a formação da população do BRKGA, conforme o método. As
+configurações e as sementes são registradas por busca. Os métodos pareados usam
+as mesmas dez sementes inéditas dentro de cada instância.
+
+\begin{table}
+\caption{Matriz prevista para a avaliação oficial.}
+\label{tab:plano}
+\centering
+\small
+\begin{tabular}{@{}llrrr@{}}
+\hline
+Problema & Métodos & Instâncias & Buscas & Prazo \\
+\hline
+UFES & ALNS e BRKGA de uma chave & 6 & 120 & 480\,s$^{*}$ \\
+ITC-2007 & ALNS e BRKGA de uma chave & 7 & 140 & 78\,s \\
+ITC-2007 & BRKGA de duas chaves & 7 & 70 & 78\,s \\
+\hline
+\end{tabular}\par
+\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize $^{*}$ Prazo proposto para a avaliação UFES, sujeito à confirmação
+após o piloto nas instâncias de treino.
+\end{minipage}
+\end{table}
+
+\subsection{UFES}
+
+O piloto usa os semestres 2023/2, 2024/1 e 2025/1 de Alegre e Vitória, com três
+sementes comuns por instância. As configurações herdadas são
+\texttt{r02\_elite004} para o ALNS, selecionada a 180\,s, e
+\texttt{r02\_elite002} para o BRKGA, selecionada a 600\,s. Cada trajetória é
+consultada aos 180, 360 e 480\,s, mantendo os parâmetros de cada método.
+A avaliação prevista usa os três semestres seguintes de cada campus. Entre eles,
+\texttt{ALG\_20252} participou anteriormente da sintonia e da seleção do ALNS.
+Essa exposição será identificada na interpretação do teste.
+
+\subsection{ITC-2007}
+
+O benchmark da competição retornou 78\,s em duas execuções na VIXNBK235659. Esse prazo
+vale para cada chamada de sintonia, reavaliação e busca final. O conjunto de treino,
+de \texttt{comp01} a \texttt{comp14}, é usado no piloto e em três cenários do
+\emph{irace} \cite{lopez-ibanez:16}, um por método e representação. Os finalistas
+são reavaliados nas mesmas instâncias de treino com novas sementes comuns às
+configurações do cenário.
+
+A matriz final usa \texttt{comp15} a \texttt{comp21} e reaproveita as buscas do BRKGA
+de uma chave nos dois contrastes. Essa partição é exclusiva da avaliação na campanha
+atual. As sete instâncias já apareceram no diagnóstico histórico. A análise de sensibilidade
+retira \texttt{comp15}, equivalente a \texttt{comp03} por renomeação de salas
+\cite{decoster:22}.
+
+\subsection{Medidas e Referências de Qualidade}
+
+Cada tabela informa quantas buscas encontraram grade factível no prazo. Para as
+grades factíveis, a análise resume a FO por instância e método, com média, mediana,
+desvio padrão amostral, melhor, pior e número de observações. As curvas mostram a
+evolução da melhor FO factível e a cobertura em cada prazo. A grade é conferida pelo
+avaliador do modelo. No ITC, as quatro parcelas rígidas e as quatro parcelas de
+custo também são comparadas às do validador oficial.
+
+Os testes pareados usam instâncias como blocos. Quando a matriz for integralmente
+factível, o plano prevê Wilcoxon para dois métodos e Friedman para as três versões
+do ITC, com correção de Holm nos contrastes pareados da família. Na UFES, a grade
+Manual de Vitória representa uma referência institucional reconstruída. Os resultados
+MILP fornecem ótimos ou limites inferiores certificados quando aplicáveis à mesma
+instância, modelo e pesos. No ITC, as melhores FOs conhecidas são identificadas
+separadamente dos ótimos comprovados. Diferenças para uma referência zero são
+expressas em pontos da FO.
+
+\section{Resultados e Discussão}
+\label{sec:resultados}
+
+\subsection{Evidência Histórica}
+
+% UFES: resumo_ufes_vix_48h.json da versão SBPO, campos por_metodo e grupos.
+% ITC: Artigo_Dissertacao/tabelas/itc_diagnostico_21.tex.
+Na campanha UFES de 48 horas, a VIXNBK235659 executou 40 sementes pareadas em cada
+uma das 12 instâncias, com limite de 180\,s por busca. O ALNS encontrou 480 grades
+factíveis em 480 buscas. O BRKGA encontrou 440 em 480, com as 40 buscas sem grade
+factível concentradas em \texttt{ALG\_20262}. O diagnóstico histórico do ITC foi
+executado na Brisingr, a 180\,s e com uma semente por método e instância. Nesse
+diagnóstico, o ALNS obteve a menor FO nos 21 pares.
+
+Esses lotes motivam medir o efeito do prazo na UFES e repetir a comparação do ITC
+com sintonia temporal e sementes pareadas.
+
+\subsection{Resultados da Nova Campanha}
+
+\textit{Pendente de coleta e validação.} Inserir as curvas do piloto UFES, as
+configurações selecionadas no ITC e os resultados oficiais por instância. Discutir
+factibilidade, evolução e parcelas da FO, prazos de sintonia das elites herdadas e
+exposição anterior das instâncias. O efeito isolado do seletor reativo exige ablação.
+
+\section{Conclusão}
+
+A conclusão sobre os métodos e as representações depende da coleta da
+Seção~\ref{sec:protocolo}. Relatar o ganho com prazo maior na UFES e os contrastes
+no ITC-2007 com as magnitudes e a cobertura observadas em cada problema.
+
+\bibliographystyle{splncs04}
+\bibliography{referencias}
+
+\end{document}

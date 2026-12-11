@@ -68,7 +68,20 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
 
 ## Arquivos locais
 
+| Arquivo | Uso |
+|---|---|
+| [Rascunho em português](rascunho_pt.tex) | Texto de trabalho para desenvolver com o autor. A seção de resultados identifica a evidência histórica e reserva espaço para a nova campanha. |
+| [Modelo em inglês](modelo_en.tex) | Estrutura LNCS com campos para o autor escrever. Substituir as marcações `\draftfield` e os campos de autoria, título e palavras-chave. |
+| [Bibliografia de trabalho](referencias.bib) | Fontes citadas no rascunho, disponíveis para uso no manuscrito em inglês após conferência pelo autor. |
+
+Para a versão em inglês, o autor escreve o texto a partir das fontes e dos resultados validados.
+Registrar o uso de assistência na preparação conforme a política editorial aplicável.
+A compilação, a partir desta pasta, gera `build/rascunho_pt.pdf` e `build/modelo_en.pdf`.
+
+```powershell
+latexmk -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex modelo_en.tex
+```
+
 `template_lncs/` guarda a extração integral do ZIP da Springer. O arquivo
 [`samplepaper.pdf`](template_lncs/samplepaper.pdf) mostra o resultado do exemplo e
-[`llncsdoc.pdf`](template_lncs/llncsdoc.pdf) documenta a classe LaTeX. O exemplo é da
-editora. O fonte do manuscrito do ICCSA será criado nesta pasta em etapa posterior.
+[`llncsdoc.pdf`](template_lncs/llncsdoc.pdf) documenta a classe LaTeX.
