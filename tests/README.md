@@ -4,7 +4,7 @@ O [teste do BRKGA pós-irace](experiments/test_brkga_pos_irace.py) confere as 12
 tarefas da configuração exploratória `cfg3` nas seis instâncias fora do treino
 original. Cobre os perfis de 40 e 180 segundos, os parâmetros e referências
 congelados, a auditoria de sementes, a retomada e a consolidação de FO factível.
-O [recorte de 40 segundos](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
+O [recorte de 40 segundos preservado na pasta SBPO](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
 documenta as 12 execuções desse perfil.
 
 `experiments/test_alns_pos_irace.py` confere a configuração congelada e as 200 tarefas,

@@ -30,8 +30,8 @@ vigente usa seis. Consultar o [protocolo experimental](../docs/EXPERIMENTOS.md).
 São derivados de consulta, fora do Git, com entrega local. Criar ou atualizar cópias
 na pasta 03 documentação do Drive exige permissão explícita prévia do autor para a
 operação e o destino, conforme o [AGENTS](../AGENTS.md#outputs-e-git).
-As fontes textuais vigentes permanecem em `docs/`. Artigo, dissertação, referências e
-pseudocódigos mantêm seus próprios locais; não integram esta consolidação.
+As fontes dos guias permanecem em `docs/`. A documentação de submissão fica na
+[pasta do artigo ICCSA](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md).
 `documentacao/acervo/guias_originais.zip` reunia dez PDFs e o material de apoio dos
 exemplos. Esse pacote está ausente neste checkout. A geração completa exige o ZIP.
 Para atualizar o caderno usando o volume 01 local e seu `manifesto.json`, executar
@@ -56,7 +56,7 @@ somente os diretórios que ficaram vazios. Nenhuma campanha é movida.
 `outputs/graficos/trabalho/` reúne cópias organizadas dos gráficos explicativos:
 `alns_ufes_180s/` (evolução completa, detalhe e último minuto), `brkga_chaves/`
 e `historicos/`. `indice.json` registra origem, tamanho e SHA-256 de cada arquivo.
-As figuras consumidas pelo artigo e as evidências das campanhas não são movidas.
+As figuras consumidas pela versão SBPO e as evidências das campanhas ficam em seus caminhos originais.
 Os gráficos históricos não são reunidos estatisticamente com a campanha atual.
 
 `scripts/analises/organizar_graficos_consulta.py` atualiza as cópias conhecidas e o
@@ -168,7 +168,7 @@ no [guia de experimentos](../docs/EXPERIMENTOS.md#estudo-dos-construtivos-ufes).
 O processo de reconstrução das grades institucionais de Vitória está isolado em
 [`ufes/referencia_ufes/`](ufes/referencia_ufes/README.md). Essa pasta reúne os scripts
 específicos, escolhas de sala, soluções, parcelas da FO, planilhas e valores LaTeX usados
-no artigo e na dissertação. As entradas aprovadas e o avaliador canônico são dependências
+na versão SBPO preservada e na dissertação. As entradas aprovadas e o avaliador canônico são dependências
 compartilhadas, lidas sem alteração. A reconstrução não é uma campanha de ALNS nem gera
 iniciais para os algoritmos. Histórico e conferências antigas ficam separados das saídas
 atuais. Os hashes e a validação completa sustentam a publicação da coluna Manual.
@@ -301,7 +301,7 @@ Drive automaticamente. O Drive não substitui a coleção canônica nem seus met
 `--saida PASTA_NOVA` preserva uma exportação; `origem.json` liga registro, campanha,
 parâmetros e hashes aos derivados. `--instancia` exige os mesmos bytes; `--fontes` permite
 usar o avaliador da revisão correspondente. Tabelas e figuras publicadas têm uma única
-versão corrente e sua procedência. Os derivados provisórios do artigo são rascunhos.
+versão corrente e sua procedência. Os derivados provisórios da versão SBPO fazem parte do acervo.
 
 O formato `excel` atende ALNS/BRKGA dos modelos UFES e ITC, além do MILP UFES.
 ALNS/BRKGA produzem Salas, Curriculos, Professores e Análise FO; MILP acrescenta

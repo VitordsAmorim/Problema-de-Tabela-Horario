@@ -13,6 +13,13 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 10/12/2026 — Submissão do artigo ao ICCSA 2027
+
+O autor definiu o AAMDA 2027 como destino do artigo de tabela-horário. A submissão
+usa o template LNCS da Springer e o prazo do workshop é 23 de março de 2027.
+A versão SBPO 2026 passa a integrar o acervo. As instruções editoriais e o template
+estão na [pasta do artigo ICCSA](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md).
+
 ## 08/12/2026 — Dez sementes oficiais e orçamento do ITC na VIX
 
 O autor fixou dez execuções pareadas por instância e método nas novas avaliações oficiais
