@@ -25,9 +25,12 @@ os chats pelo [registro central de pendências](../PENDENCIAS.md).
 | [4 · Avaliação oficial](04-avaliacao.md) | Executar os dois métodos na UFES e as três configurações no ITC com as dez sementes. Validar grades e consolidar as comparações previstas. | Resultados por instância e semente, magnitudes dos efeitos e referências. |
 | [5 · Tabelas e manuscrito](05-artigo.md) | Substituir no ICCSA as tabelas provisórias pelos resultados validados e atualizar as tabelas compartilhadas com a dissertação. | Tabelas rastreáveis e PDFs conferidos. |
 
-**Operação na VIX após sincronizar a revisão.** A primeira chamada, `scripts\experimentos\pilotos_iccsa_vix.bat executar`, reúne a
+**Operação na VIX.** A coleta aguarda o fechamento dos itens de preparação no
+[registro de pendências](../PENDENCIAS.md). Após a liberação, a primeira chamada,
+`scripts\experimentos\pilotos_iccsa_vix.bat executar`, reúne a
 conferência do ambiente, o piloto UFES e as medições do treino ITC. Ao terminar, apresenta
-as curvas UFES e o custo previsto do irace. Nesse ponto o autor pode confirmar o prazo
+as curvas UFES e as medições de vazão do ITC para dimensionar o custo do irace.
+Nesse ponto o autor pode confirmar o prazo
 UFES e o esforço de sintonia que cabe na janela da máquina, antes de conhecer resultados
 de teste. A segunda chamada percorre ALNS, BRKGA de uma chave e BRKGA de duas chaves em
 sequência, seleciona as configurações e executa as avaliações oficiais autorizadas. Empate

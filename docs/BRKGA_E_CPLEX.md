@@ -132,11 +132,9 @@ remove sintaxe C++ obsoleta e libera memória quando a inicialização é interr
 Os operadores evolutivos e o algoritmo do RNG são os da API. Descrever cientificamente
 como **brkgaAPI adaptada**, especificando essas alterações.
 
-**Decisão pendente do autor.** Avaliar se a dissertação deve manter a adaptação com
-fitness lexicográfica ou usar a biblioteca original com fitness escalar. A discussão
-deve esclarecer o efeito sobre o BRKGA e sobre a justificativa metodológica aos
-professores da UFES. A avaliação das alternativas foi adiada a pedido do autor;
-não há mudança de implementação ou recomendação definida por esta pendência.
+A campanha ICCSA conserva a API adaptada com fitness lexicográfica. A alternativa
+da biblioteca original com fitness escalar foi adiada pelo autor. Sua relação com
+a dissertação está no [registro de pendências](PENDENCIAS.md#pedidos-antigos-que-saem-da-fila-da-campanha).
 
 A ponte C usa `ctypes`, da biblioteca padrão; não exige pybind11. OpenMP permanece
 desabilitado. Decodificação, validação completa, fixações e seis componentes continuam

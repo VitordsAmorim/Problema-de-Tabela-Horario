@@ -1,376 +1,172 @@
 # Pendências do projeto
 
-Registro central das tarefas e decisões do projeto. Os itens riscados têm evidência de
-conclusão no alcance indicado. Os itens em aberto identificam o resultado ou a decisão que falta.
-Protocolos e comandos permanecem no [guia de experimentos](EXPERIMENTOS.md).
-Este registro não autoriza executar novas campanhas, alterar campanhas congeladas ou
-publicar artefatos no Google Drive. O projeto contém o recorte ALNS e a ficha da
-configuração BRKGA de uma chave. Os dados dessa sintonia permanecem na pasta recebida da VIX.
+**As buscas ficam suspensas enquanto fechamos os itens de preparação 1 a 6.**
+O próximo experimento previsto é um piloto na VIXNBK235659, o segundo computador usado
+pelo projeto. Três itens afetam diretamente esse piloto. É preciso registrar quando o ALNS
+atinge sua temperatura mínima, conferir o ambiente e a disponibilidade da máquina e concluir a
+verificação das sementes. A auditoria do ITC encontrou um arquivo histórico ausente na Brisingr.
+Os itens 4 a 6 tratam da avaliação final e podem ser
+resolvidos antes do piloto. A implementação e os testes dos itens 1, 4 e 5 podem
+avançar na Brisingr. Os itens 2, 3 e a parte restante da auditoria do item 6 precisam
+de informações da VIX. As entregas dos itens 7 a 10 vêm depois.
+Na Brisingr, computador de desenvolvimento, a conferência de 11/12/2026 reconheceu
+36 buscas UFES e 252 ITC e encontrou zero recibos publicados de ambas. A situação
+da VIX ainda é desconhecida. Nenhuma busca foi iniciada nesta revisão.
+
+Este é o arquivo único para acompanhar o que falta. Cada caixa indica a etapa em
+que precisa ser fechada e a evidência necessária. Os cinco [guias da campanha](campanha_iccsa/README.md)
+descrevem como executar cada etapa. Os resultados de treino e de teste terão seus próprios
+recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o recibo que a sustenta.
 
 ## Prioridades e decisões para as próximas campanhas
 
-O artigo segue para o **ICCSA 2027, workshop AAMDA 2027**, com prazo em **23 de março de
-2027**. O [template LNCS e as regras da submissão](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md)
-orientam as pendências de escrita. Os materiais do SBPO 2026 são de consulta histórica.
+### Antes do primeiro piloto
 
-A nova campanha na **VIXNBK235659** tem um [plano por entregas](campanha_iccsa/README.md).
-Na UFES, as configurações selecionadas do ALNS reativo e do BRKGA de uma chave serão
-avaliadas com 480 s totais por método, por orientação do professor Edmar. O piloto
-mede a melhor FO factível aos 180, 360 e 480 s nas seis instâncias de treino.
-O protocolo oficial prevê dez sementes inéditas por instância e por método ou variante.
+- [ ] **1. Medir quando o ALNS chega à sua temperatura mínima na UFES.** Esse instante diz
+  quanto dos oito minutos a busca passou no regime final de aceitação. Hoje há temperaturas
+  por iteração e horários das melhorias de custo. Uma melhoria pode ocorrer bem depois de
+  se atingir o piso. **Fecha com** uma execução de teste que registre esse instante no relógio
+  total, ou indique que a busca terminou antes de atingi-lo, preservando a trajetória e os
+  sorteios do algoritmo. O horizonte herdado é de 4.757 iterações. A certificação atual cobre a
+  grade final e suas seis parcelas. Nos marcos de 180, 360 e 480 s, o protocolo compara
+  cobertura e melhor custo disponível. Qualquer estudo de parcelas intermediárias precisaria
+  prever sua captura antes da coleta. [Objetivo do piloto](campanha_iccsa/02-piloto-ufes.md) ·
+  [Trajetória do ALNS](../timetable/solver/alns/ufes/acompanhamento.py) ·
+  [Medição por busca](../timetable/experiments/comparacao/piloto.py) ·
+  [Resumo por marco](../timetable/experiments/resumo_pilotos_iccsa.py).
+- [ ] **2. Confirmar que a VIX está pronta e tem uma janela dedicada.** Verificar primeiro
+  se há outra campanha ou um lote já iniciado e preservar sua revisão. Em uma janela livre,
+  conferir o checkout da revisão preparada, a instalação Python 3.11.9, as dependências,
+  o compilador e a execução com uma thread. **Fecha com** identificação da máquina, revisão
+  Git, saída da conferência e janela reservada. Os dois pilotos somam **10 h 15 min 36 s**
+  nominais, mais construção, compilação, validação e gravação. Na raiz do repositório da
+  VIX, `scripts\experimentos\pilotos_iccsa_vix.bat conferir` faz a conferência sem
+  disparar buscas. A disponibilidade precisa ser confirmada na máquina. [Preparação na VIX](campanha_iccsa/01-preparacao.md).
+- [ ] **3. Concluir a auditoria das cinco sementes nos dois computadores.** Sementes
+  são números que identificam as repetições aleatórias. Para este piloto estão propostas
+  `76381011`, `76381012` e `76381013` na UFES, e `862601` e `862602` no ITC.
+  Na Brisingr a rotina verificou 3.524 arquivos e 6.485 registros UFES, com zero colisões.
+  No ITC, a busca textual anterior não encontrou as duas sementes. A leitura completa
+  parou no registro histórico `piloto_comp01_comp02/resultados/comp01/alns_seed11.json`.
+  Ele referencia uma grade inicial de hash `cce5ebe40566…` ausente no caminho gravado.
+  O manifesto desse lote lista 7, 11 e 19. O erro impede atestar o restante da varredura.
+  **Fecha com** a auditoria ITC concluída e a conferência das duas listas no acervo próprio
+  da VIX. Para o registro incompleto, recuperar o objeto pelo hash ou validar a leitura das
+  sementes pelos metadados preservados, com teste que detecte colisões também nesse formato.
+  Se houver colisão, substituir a semente e conferir de novo. O modo `conferir` do BAT
+  verifica a matriz. A auditoria pode ser chamada separadamente e o lançador exige o recibo
+  antes da primeira busca.
+  [Inventário da Brisingr](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr) ·
+  [Auditoria de sementes](../timetable/experiments/perfil_vix_24h.py).
 
-## Planejamento do ITC-2007 na VIX
+### Preparar a avaliação final antes de ocupar a máquina
 
-- [x] **Definir o orçamento.** O autor executou o benchmark oficial duas vezes na VIX
-  e obteve **78 s nas duas medições**. A saída da ferramenta está transcrita no
-  [registro do benchmark](ITC2007.md#orçamento-do-itc-na-vix). Aplicar 78 s por
-  chamada do irace, por reavaliação e por busca final das três variantes.
-- [x] **Conferir o acervo na Brisingr.** Verificados as iniciais de treino, as duas
-  elites UFES, a referência Manual, os certificados MILP e as fontes históricas
-  disponíveis. O [inventário](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr)
-  identifica os pacotes ausentes.
-- [ ] **Sincronizar e conferir a VIX.** A revisão da entrega 1 inclui o BAT de pilotos.
-  A ocupação e o estado do checkout precisam ser conferidos na própria VIX.
-- [x] **Distinguir as séries do BRKGA.** O executor e a análise identificam cada
-  representação na comparação pareada. A [entrega 1](campanha_iccsa/01-preparacao.md)
-  reúne a conferência do acervo e as instruções para sincronizar a VIX e lançar os pilotos.
-- [ ] **Calibrar e sintonizar em sequência.** Preparar um lançamento que encadeie
-  ALNS reativo, BRKGA de uma chave e BRKGA de duas chaves, com esforço comparável.
-  Usar `comp01`–`comp14` para treino e reavaliação das elites com novas sementes.
-  O teste tem sete instâncias. [Divisão do ICCSA](../config/itc2007/cb_ctt/protocolo_iccsa.toml).
-- [ ] **Avaliar e publicar.** Nas sete reservadas, executar dez sementes por variante,
-  validar as grades e gerar as tabelas. O contraste principal usa ALNS e BRKGA de uma
-  chave. O secundário compara as duas representações do BRKGA após sintonia própria.
-  A matriz de 210 buscas gera ambos os contrastes.
-
-## Situação da sequência VIX e próximos passos
-
-- [x] ~~Definir treino e teste com três instâncias de cada campus.~~ A divisão corrente
-  está em `config/ufes/protocolo.toml`: ALG_20252 fica no teste e VIX_20251 no treino.
-- [x] ~~Preparar as seis iniciais e calibrar o ALNS na VIX.~~ A preparação reproduziu
-  as quatro grades históricas e registrou 800 construções nas duas instâncias novas
-  de Alegre (quatro métodos × 100 sementes × duas instâncias). As iniciais selecionadas
-  para as duas entradas adicionais constam do recibo da campanha. A preparação
-  está em `irace_ufes_sequencia_5dias/preparacao/`, nos arquivos `selecao_novas.json`
-  e `estudo_novas/execucoes.csv`, sob `alns/irace/` da entrega VIX.
-- [x] ~~Concluir as duas rodadas independentes de irace do ALNS UFES.~~ Foram 889 e 835
-  avaliações realizadas, respectivamente, sob limite de 900 por rodada. Os arquivos
-  certificados das duas rodadas conferem com os hashes dos recibos.
-- [x] ~~Selecionar a configuração temporal do ALNS no treino.~~ Foram 11 candidatas, seis instâncias e cinco
-  sementes novas por instância, totalizando 330 execuções. O resumo registra todas
-  como factíveis e seleciona `r02_elite004`, sem empate pelo critério declarado.
-- [ ] Completar a análise dos registros individuais, trajetórias e estabilidade
-  das elites ALNS. A configuração já foi selecionada; não falta uma rodada prevista.
-- [x] ~~Calibrar o perfil BRKGA de duas chaves da sequência VIX.~~ A calibração
-  registrou 48 execuções. A campanha de duas chaves fica como
-  evidência parcial na revisão `07ecb53d9910929c3eb10b2aef0c0967af34f06b`,
-  com 487 avaliações em cache na primeira rodada.
-- [x] ~~Sintonizar o BRKGA de uma chave na VIX.~~ A campanha a 600 s por avaliação
-  selecionou `r02_elite002` no treino corrente. A [ficha preservada na pasta SBPO](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json)
-  identifica a escolha após as duas rodadas e a reavaliação com cinco sementes novas.
-- [ ] Preparar o próximo plano de avaliação comum na VIX com dez sementes por instância e
-  método. A preparação identifica o commit executável, a compilação e as medições locais
-  das iniciais. A interpretação das reservadas depende da exposição prévia de cada instância.
-
-Origem dos arquivos da sequência anterior de cinco dias, com racing intermediário e BRKGA mantidos fora do checkout:
-`C:\Users\Vitor\Documents\Mestrado UFES\resultados_vix_5dias_20261123_172012\outputs\ufes\`.
-O recorte ALNS foi movido para `outputs/ufes/alns/irace/alns_ufes_11_vix_5dias/`
-no projeto: preparação, seleção completa, `concluido.json` e arquivos finais das duas
-rodadas. `indice_recorte.json` registra os hashes e ações por arquivo; `LEIA_RECORTE.md`
-delimita o uso somente para análise. O recorte tem aproximadamente 56,21 MiB e não
-permite retomar a campanha. As iniciais e os metadados comuns foram copiados para o
-caminho irmão `irace_ufes_sequencia_5dias/`, preservando sua origem compartilhada.
-No BRKGA: log e `irace.Rdata` da primeira rodada de
-`brkga/irace/brkga_api_ufes_vix_5dias/sintonia/rodadas/r01/`.
-O protocolo de execução está na
-[sequência VIX](EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
-
-## Comparação do protocolo irace com a literatura
-
-O protocolo do projeto segue a lógica de configuração automática usada na literatura,
-com orçamento de sintonia modesto e duas repetições do próprio configurador. Não há
-uma regra universal exigindo duas, cinco ou dez rodadas. É preciso distinguir repetir
-o irace, para investigar a estabilidade da sintonia, de repetir o ALNS configurado,
-para avaliar seu desempenho.
-
-### Exemplos consultados
-
-| Trabalho | Protocolo relatado | Relação com o projeto |
-|---|---|---|
-| Nebro et al. (2019), NSGA-II | Sintonia nos nove problemas WFG; comparação posterior com 25 execuções independentes dos algoritmos em WFG e DTLZ. | As 25 execuções são dos algoritmos, não 25 rodadas de irace. Também separamos sintonia e avaliação; nossa avaliação reservada continua pendente. |
-| Feola et al. (2023), robótica coletiva | Seis rodadas independentes de irace por nível de discretização, com 100 mil avaliações por rodada; o orçamento elevado foi motivado pelo ruído nos testes preliminares. | Investiga mais diretamente a estabilidade da sintonia que nossas duas rodadas; o custo e a aplicação são diferentes. |
-| The two-region multi-depot pickup and delivery problem (2019), ALNS | Dezesseis instâncias de sintonia com características variadas; três configurações finais sem evidência estatística de diferença, das quais uma foi usada nos experimentos seguintes. | Destaca a representatividade do treino e a possibilidade de várias configurações competitivas. Não estabelece uma quantidade obrigatória de rodadas. |
-
-Fontes primárias:
-[Nebro et al. (2019)](https://lopez-ibanez.eu/doc/NebLopBarGar2019gecco.pdf),
-[Feola et al. (2023)](https://pure.unamur.be/ws/portalfiles/portal/83858487/GECCO2023.pdf),
-[estudo de ALNS (2019)](https://pmc.ncbi.nlm.nih.gov/articles/PMC6560518/).
-
-### Semelhanças e diferenças
-
-O projeto define parâmetros, faixas e orçamento antes da execução, explora os onze
-parâmetros conjuntamente e considera suas interações. As elites e a referência são
-comparadas com sementes novas; há instâncias reservadas para avaliar posteriormente
-a configuração congelada. Esse desenho é coerente com encontrar configurações adequadas
-a um conjunto de instâncias dentro de um orçamento computacional.
-
-O [guia oficial do irace](https://mlopez-ibanez.github.io/irace/irace-package.pdf)
-relaciona o orçamento à dificuldade do cenário, ao espaço de parâmetros e à
-heterogeneidade das instâncias. Cita valores típicos de mil a cem mil avaliações,
-admitindo valores menores e maiores; mil não é um mínimo obrigatório. Essa referência
-contextualiza o orçamento de até 900 avaliações por rodada, sem invalidá-lo nem
-estabelecer equivalência entre custos de aplicações diferentes.
-
-| Aspecto | Situação e limite da interpretação |
-|---|---|
-| Repetições do irace | Duas permitem observação inicial da variação; são evidência limitada para uma afirmação ampla de estabilidade da sintonia. |
-| Orçamento | Foram realizadas 1.724 avaliações nas duas rodadas; isso não prova saturação do espaço de onze parâmetros. |
-| Seleção | As 330 execuções comparam as candidatas encontradas, mas não compensam configurações que a busca não explorou. |
-| Generalização | Cinco sementes novas nas mesmas seis instâncias de treino avaliam variação aleatória; não demonstram generalização para instâncias diferentes. |
-
-As implicações para esta campanha são uma avaliação metodológica do projeto, não
-resultados demonstrados pelos artigos citados. O ranking de seleção é descritivo e
-foi usado para escolher a configuração; não constitui teste confirmatório de sua
-superioridade. O resultado permite afirmar que há uma configuração selecionada por
-protocolo explícito e reproduzível, sem afirmar valores ótimos, orçamento saturado
-ou estabilidade entre muitas sintonias.
-
-### Pendências metodológicas antes de decidir ampliar a sintonia
-
-- [x] ~~Comparar as elites das duas rodadas e a referência nas mesmas condições.~~
-  A seleção nas seis instâncias produziu o ranking em `selecao/resumo.json`.
-- [ ] Examinar a diferença entre a vencedora, as demais elites e a referência,
-  incluindo dispersão por instância e relação entre variação dos parâmetros e da FO. Parâmetros numericamente próximos
-  não demonstram estabilidade por si sós; valores diferentes podem ter desempenho similar.
-- [ ] Examinar evolução ao longo do orçamento e concentração nas bordas dos domínios,
-  sem concluir saturação apenas porque a execução terminou.
-
-Uma eventual ampliação da sintonia depende de uma pergunta de estabilidade definida
-antes da coleta e investigada no treino. A avaliação final nas reservadas segue
-o protocolo das [decisões em aberto](#decisões-em-aberto).
-
-## Pendências para a próxima reunião
-
-Checklist de preparação; as execuções dependem da identificação das entradas e do
-protocolo correspondente.
-
-- [x] ~~Disponibilizar as instâncias aos professores.~~ As entradas estão no repositório do projeto no GitHub.
-- [x] ~~Verificar a factibilidade de ALG_20251 e ALG_20252.~~ Ambas têm
-  grades completas revalidadas; dados, premissas e comando em
-  [dados UFES](../data/pacotes_instancias/README.md#verificação-de-alegre-em-2025).
-- [x] ~~Executar o ALNS nas duas entradas de Alegre de 2025.~~ A seleção temporal VIX
-  inclui 55 execuções factíveis em cada semestre (11 configurações × cinco sementes).
-- [x] ~~Reconstruir e avaliar a referência Manual de Vitória.~~ As seis grades somam
-  456 aulas alocadas exatamente uma vez e passaram pela verificação de factibilidade.
-  As pontuações e a origem das grades constam da [referência Manual](../outputs/ufes/referencia_ufes/README.md).
-- **Comparação com a Manual em Alegre.** O `gap_M` permanece indisponível. Só cabe
-  calculá-lo se houver uma grade institucional completa para o mesmo semestre,
-  avaliada com as mesmas entradas e pesos. As testemunhas de factibilidade servem à
-  conferência dos dados de Alegre.
-- [ ] Exportar a melhor grade de cada instância do lote de 20 sementes do ALNS
-  `alns_r02_elite004_brisingr_20sementes` em Excel e conferir ao menos uma de Vitória
-  e uma de Alegre. O artigo e a dissertação apresentam os resultados desse lote.
-  Falta evidência da inspeção dos Excel nos dois campi. Para a análise experimental,
-  preservar a melhor factível de **cada execução**, com a respectiva semente.
-- [x] ~~Explicar os genes e a decodificação do BRKGA.~~ O [guia dos métodos](BRKGA_E_CPLEX.md)
-  descreve as representações. O [notebook da Toy](../notebooks/brkga_toy/brkga_toy_passo_a_passo.ipynb)
-  permite acompanhar a transformação das chaves em uma grade.
-- [x] ~~Comparar uma e duas chaves no estudo Python a 120 s.~~ Foram 30 pares de
-  sementes em cada uma das quatro instâncias históricas de treino. O estudo e os
-  perfis posteriores da API estão identificados no guia dos métodos.
-- [ ] Conferir a procedência das tabelas de BRKGA UFES nos dois textos. A
-  [coleta descritiva de cinco sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
-  e a campanha de 40 sementes têm alcances próprios. A próxima avaliação comum na VIX
-  usa dez sementes por instância e método. O estudo pareado de representações UFES
-  continua restrito ao treino.
-- [x] ~~Atualizar as tabelas temporais exploratórias de ALNS e BRKGA nos dois textos.~~
-  Os percentuais usam a Manual onde há referência compatível. A tabela do BRKGA
-  apresenta os resultados da população gerada pelo próprio algoritmo.
-- [x] ~~Justificar a escolha dos construtivos na dissertação e descrever no artigo o construtivo utilizado.~~
-  Os dois textos identificam os resultados exploratórios do BRKGA.
-
-**ITC-2007 na dissertação**
-
-- [x] ~~Confrontar a formulação ITC com a dissertação de Walace de Souza Rocha.~~
-  O [guia ITC](ITC2007.md#correspondência-com-a-dissertação-de-walace-de-souza-rocha)
-  relaciona restrições, função objetivo e mecanismos de busca dos dois trabalhos.
-- [x] ~~Conferir soluções exportadas com o validador oficial.~~ Os testes registrados
-  cobrem as oito parcelas da busca curta ALNS nas 21 instâncias, o decodificador
-  BRKGA nas mesmas 21 e a exportação TXT. O [guia dos testes](../tests/itc2007/README.md)
-  identifica os casos e seu alcance.
-- [ ] Comparar a qualidade das soluções **finais de cada algoritmo** com valores
-  publicados para as mesmas instâncias e com orçamento declarado. Na dissertação,
-  manter separadas a correção de cada grade no ITC, a qualidade do ALNS e do BRKGA
-  no benchmark e a validade institucional demonstrada com os dados da UFES.
-
-### Pendências de escrita e melhoria do trabalho
-
-Executar a revisão em ordem, começando pelo prompt 01 do guia local em
-`outputs/documentacao/prompts/guia_prompts_revisao_academica.txt`. Trabalhar uma seção
-ou aproximadamente 5 a 10 páginas por rodada, conforme a densidade. Em cada rodada,
-apresentar primeiro o diagnóstico com trechos localizados; aplicar depois apenas as
-correções aceitas pelo autor. A revisão pode avançar enquanto os experimentos executam;
-resultados ainda sem evidência permanecem pendentes no texto.
-
-- [x] ~~Concluir a ampliação bibliográfica acordada.~~ A revisão `319b080` encerrou
-  essa etapa com 45 referências citadas na dissertação e atualizou o artigo. Na etapa
-  2 abaixo, o trabalho restante é verificar o apoio de cada fonte à afirmação que a cita.
-- [x] ~~Organizar o argumento de validação da dissertação em três etapas.~~ A seção
-  sobre correção no ITC, qualidade no ITC e validade na UFES está no
-  [capítulo de avaliação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch4-avaliacao.tex)
-  desde a revisão `0875b67`.
-- [x] ~~Atualizar na dissertação o relato da seleção temporal ALNS na VIX.~~
-  Os dois textos identificam as seis instâncias de origem da configuração
-  `r02_elite004` e a divisão corrente de três por campus.
-- [ ] Na próxima edição dos PDFs de consulta, corrigir a página 1 do guia 01 (uma
-  chave por aula é o padrão UFES; duas foram usadas no estudo histórico) e a página 2
-  do guia 03 (treino e teste têm três instâncias de cada campus). O gerador dos volumes depende do
-  pacote de origem indicado no [guia de saídas](../outputs/README.md#documentos-para-consulta).
-
-- [ ] **1. Diagnosticar estrutura, objetivos e contribuições** (prompts 01 e 03).
-  Relacionar cada contribuição à evidência correspondente e localizar lacunas,
-  repetições e contradições. Concluir quando houver uma ordem de correção definida.
-- [ ] **2. Revisar literatura e referências por tema** (prompts 04 a 08).
-  Conferir as fontes das afirmações centrais e explicitar as pendências de acesso ou
-  evidência. Usar os plugins científicos disponíveis conforme a pergunta da revisão.
-- [ ] **3. Revisar modelos e métodos separadamente** (prompts 09 e 10).
-  Confrontar texto, guias e implementação, preservando a separação entre UFES e ITC.
-  Concluir quando as divergências estiverem corrigidas ou encaminhadas ao autor.
-- [ ] **4. Conferir protocolo, tabelas, discussão e conclusões** (prompts 11 a 14).
-  Rastrear os números e delimitar amostra, orçamento, máquina, factibilidade e alcance
-  de cada estudo, sem extrapolar resultados exploratórios para avaliação final.
-- [ ] **5. Revisar linguagem, resumo e abstract** (prompts 15 e 16).
-  Estabilizar antes o conteúdo técnico e conferir terminologia, números e força das
-  conclusões nas versões em português e inglês.
-- [ ] **6. Conferir PDF e coerência com o futuro manuscrito do ICCSA** (prompts 17 e 20).
-  Verificar apresentação, referências cruzadas e compatibilidade das afirmações comuns
-  entre os textos. Registrar o que foi conferido e o que ainda depende de evidência.
-
-#### Preparação do manuscrito para o ICCSA 2027
-
-O [rascunho em português](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/build/rascunho_pt.pdf)
-apresenta os resultados históricos da UFES e do ITC, com os respectivos orçamentos,
-sementes e referências. As pendências abaixo se aplicam aos novos dados, à análise
-confirmatória e à revisão pelos autores antes da redação em inglês.
-
-- [ ] **D1 — Incorporar a procedência dos resultados recebidos.** Identificar etapa,
-  revisão, máquina/hardware, entradas, pesos, iniciais, representação BRKGA, configuração,
-  sementes, orçamento e contagens completas/factíveis. Concluir quando cada tabela nova
-  tiver fonte rastreável e estiver classificada como sintonia, seleção, ablação ou teste.
-- [ ] **D1 — Redigir o alcance da auditoria das reservadas.** Incorporar a conclusão do
-  autor sobre as exposições nas duas máquinas, incluindo os lotes de novembro, conforme
-  [decisões em aberto](#decisões-em-aberto). Concluir quando a alegação de independência
-  estiver delimitada pela auditoria; novas sementes não eliminam influência anterior.
-- [ ] **D3 — Preencher a comparação ALNS–BRKGA (Q2).** Conferir condições comuns e
-  apresentar factibilidade, estatísticas e diferenças por instância, com esforços de
-  sintonia separados. Concluir somente com a matriz comparável e a inferência permitida;
-  distinguir ausência de factível, interrupção e falha técnica, sem publicar FO artificial.
-- [ ] **D4 — Explicar os resultados por componentes e trajetórias (Q3).** Relacionar
-  componentes ponderados e contagens disponíveis às mudanças das grades. Inserir curvas
-  da melhor factível no prazo e diagnósticos do seletor apenas quando registrados.
-  Concluir com fontes e estatísticas identificadas, declarando dados ausentes, estabilidade
-  condicionada à inicial e alcance da referência institucional reconstruída. Frequência
-  de uso não comprova contribuição causal; distribuição final não reconstrói a trajetória.
-- [ ] **D5 — Alinhar a conclusão e o resumo.** Responder a Q1–Q3 no artigo do ICCSA
-  e manter coerência com o resumo, o abstract e a conclusão da dissertação. Conferir
-  direção, magnitude, configurações, números e limitações. Identificar a evidência exploratória.
-- [x] ~~Delimitar o diagnóstico ITC apresentado no artigo.~~ O texto identifica a única
-  semente por método e instância e a equivalência de comp03 e comp15 sob renomeação
-  das salas. O [planejamento do ITC](#planejamento-do-itc-2007-na-vix) define o trabalho
-  para publicar a nova avaliação dos métodos no artigo e na dissertação.
-- [ ] **Explicitar os prazos das configurações UFES herdadas.** Na nova avaliação,
-  identificar o ALNS selecionado a 180 s e o BRKGA de uma chave selecionado a 600 s.
-  Comparar as duas configurações a 480 s e relatar os três marcos do piloto no treino.
-- [ ] **Fechar a revisão editorial após incorporar os dados.** Conferir referências e
-  fontes primárias das afirmações centrais, legendas, referências cruzadas e coerência
-  com a dissertação. Definir a categoria, conferir o limite de páginas do ICCSA,
-  compilar e conferir o PDF LNCS com as tabelas definitivas.
-  Retirar cada marcador D1–D5 somente após cumprir seu critério de fechamento.
-
-Para discussão futura, comparar o crédito convencional ou variar as iniciais exigiria desenho próprio. A aceitação institucional
-pelos coordenadores também permanece distinta da redução de penalidades do modelo.
-
-Manter as entregas locais. Qualquer escrita no Google Drive exige a permissão explícita
-prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
+- [ ] **4. Compatibilizar o executor com o teste prospectivo de Alegre 2025/2.**
+  O autor aprovou `ALG_20252` entre as seis reservadas e registrou que ela participou da
+  sintonia e seleção anteriores do ALNS. O executor de avaliação final recusa a entrada
+  marcada como historicamente exposta. **Fecha com** um caminho testado que aceite o caso
+  prospectivo aprovado por hash, registre a exposição no resultado e conserve a recusa
+  quando se exigir independência ou houver uso não declarado. Os pilotos usam só o treino.
+  [Aprovação](../config/ufes/protocolo.toml) · [Validação do plano](../timetable/experiments/comparacao/protocolo.py) ·
+  [Regra de exposição](../timetable/experiments/comparacao/exposicao.py) ·
+  [Teste que reproduz a recusa](../tests/experiments/test_protocolo_cientifico.py).
+- [ ] **5. Preparar e testar a segunda chamada da campanha.** O primeiro BAT termina com
+  os relatórios dos pilotos. O código já entende o treino ITC de 14 instâncias, as duas
+  representações do BRKGA, o limite de 78 s, a seleção no treino e a retomada por recibos.
+  Falta reunir sintonia, reavaliação das finalistas e avaliação autorizada em uma fila.
+  **Fecha com** ensaio curto do fluxo e da retomada, com três séries distintas, ordens
+  contrabalançadas, registros por tentativa e parada se a seleção empatar ou falhar.
+  Conferir R e irace na VIX antes da sintonia. Os planos efetivos dependem do item 7.
+  [Sintonia ITC](campanha_iccsa/03-sintonia-itc.md) · [Avaliação pareada](campanha_iccsa/04-avaliacao.md).
 
 ## Decisões em aberto
 
-- **Coletas oficiais após a sintonia.** Preparar perfis pareados de dez sementes, com
-  uma thread e execução sequencial. Usar o prazo do protocolo de cada problema.
-  Preservar a melhor solução factível de **cada execução**, identificada por instância,
-  configuração e semente. Exportar somente essas grades nos formatos
-  disponíveis de cada modelo (Excel, TXT oficial no ITC e demais exportações existentes),
-  sem exportar grades intermediárias nem substituir o conjunto pela campeã global.
-  Conservar metadados e estatísticas de todas as execuções, inclusive interrupções e
-  falhas, e usar uma campanha preservada, fora dos slots de teste. Preparação e coleta
-  permanecem pendentes; a gravação automática TXT/JSON do ALNS-ITC já está disponível.
-- **Alcance dos resultados.** Conferir os usos documentados das entradas nas duas máquinas
-  e identificar as partições e os hashes nos manifestos das novas campanhas.
-- **Sintonia temporal:** o ALNS UFES concluiu calibração, duas rodadas de irace e
-  seleção no conjunto de seis instâncias identificado no manifesto da sequência VIX.
-  Analisar estabilidade e preservar esse alcance. O BRKGA de uma chave concluiu a
-  seleção a 600 s no treino corrente, com três instâncias de cada campus.
-- **740 iterações:** é o horizonte da sintonia concluída, por custo. Não iguala tempo
-  entre métodos nem demonstra saturação em todas as instâncias. Comparação temporal
-  exige piloto próprio; não converter resultados antigos em novas execuções.
-- **Domínios:** analisar as evidências do piloto e do racing sobre as faixas dos onze parâmetros e as bordas de kappa
-  e regret, conforme a matriz no [espaço de busca](espaco_de_busca.md#8-matriz-dos-51-parâmetros-e-decisão-para-o-próximo-irace).
-  Não ampliar faixas automaticamente; `razao_declinio` pertence somente ao legado.
-- **Seleção temporal:** preservar o critério e a regra de empate da seleção ALNS concluída;
-  qualquer nova seleção deve ser declarada antes de reavaliar elites
-  com sementes inéditas; confirmação de desempenho usa os dados reservados.
-- **BRKGA na dissertação.** O autor adiou a decisão entre justificar o critério
-  lexicográfico da API adaptada e usar a biblioteca original com fitness escalar.
-  A comparação exploratória da configuração 3 com a 7 também segue adiada e
-  depende de um plano próprio. Os dois assuntos estão no [guia do BRKGA](BRKGA_E_CPLEX.md).
-- **Dados de Vitória.** O recorte vigente de VIX_20262 usa a oferta regular.
-  Se o autor optar por incluir optativas, falta confirmar a lista aplicável a 2026/2.
-  Em VIX_20251, três ofertas EPR da turma regular têm vagas imputadas. Esse é um limite
-  das fontes. Uma revisão com documentação institucional nova exigiria uma versão própria
-  da entrada. A delimitação dos dois semestres está no [guia de dados](../data/pacotes_instancias/README.md).
+- [ ] **6. Concluir o histórico de uso das reservadas antes da avaliação oficial.**
+  As seis entradas UFES conferem com os hashes aprovados. A declaração do autor cobre
+  as verificações anteriores de dados e cálculos. Para `ALG_20252`, além das duas rodadas e
+  da seleção do ALNS, os manifestos históricos do BRKGA **de duas chaves** citam essa
+  entrada no treino de calibração e sintonia parcial. O BRKGA **de uma chave** a 600 s foi
+  selecionado com a divisão atual. A consulta local a metadados encontrou 27 ocorrências
+  para `ALG_20252` e 24 para cada uma das outras cinco reservadas. Uma mesma coleta
+  pode aparecer em mais de um registro. No ITC, as 21 entradas já apareceram em coletas
+  históricas e `comp15` é equivalente a `comp03` por renomeação de salas. **Fecha com**
+  conferência dos usos dos lotes de novembro e do material exclusivo da VIX que ainda
+  não esteja coberto, registrando por instância se houve inspeção, calibração ou escolha
+  de parâmetros e o alcance da declaração. Na publicação, manter o resultado ITC completo
+  e a análise de sensibilidade sem `comp15`. [Protocolo UFES](../config/ufes/protocolo.toml) ·
+  [Registro experimental](EXPERIMENTOS.md#estado-e-revisão-científica) · [Modelo e referências ITC](ITC2007.md).
+- [ ] **7. Depois dos pilotos de treino, decidir prazo e orçamento.** Na UFES, avaliar
+  a mesma trajetória aos 180, 360 e 480 s, contar novas grades factíveis e medir a redução
+  de custo nas sementes comparáveis. A proposta é manter **480 s para ambos**. A resposta
+  do treino dirá se vale outro estudo de horizonte. No ITC, os **78 s** já foram medidos
+  pelo benchmark na VIX. Faltam as faixas baseadas na vazão de cada método, o tempo de
+  máquina disponível e o teto comum de chamadas por rodada. Duas rodadas por cenário e
+  cinco sementes novas para reavaliar as finalistas são a proposta. **Fecha com** relatório
+  dos dois pilotos e decisão do autor congelada antes de consultar o teste. O exemplo de
+  200 chamadas por rodada é apenas uma estimativa de 26 horas de sintonia.
+  [Critérios UFES](campanha_iccsa/02-piloto-ufes.md#leitura-do-ganho-e-decisão) ·
+  [Custos e seleção ITC](campanha_iccsa/03-sintonia-itc.md).
+- [ ] **8. Congelar os planos e executar a avaliação depois da seleção.** Registrar as
+  três configurações selecionadas no ITC, o custo de construção medido na VIX, as iniciais
+  e referências de fixações, os hashes, a revisão, a ordem e as dez sementes inéditas comuns
+  aos métodos em cada problema. **Fecha com** a matriz de 120 buscas UFES e 210 ITC
+  conferida, recibos de todas as tentativas, melhor grade factível de cada execução com
+  suas exportações aplicáveis e registros separados
+  de ausência de grade, falha e interrupção. As mesmas 70 buscas do BRKGA de uma chave no ITC
+  servem aos dois contrastes. Em `ALG_20262`, o BRKGA ficou sem grade em 40/40 tentativas
+  históricas a 180 s por uma restrição na construção. Essa observação justifica relatar a
+  cobertura mesmo quando não houver FO. Ela não autoriza ajustar o método nessa reservada.
+  [Matriz e critérios de análise](campanha_iccsa/04-avaliacao.md) ·
+  [Diagnóstico da construção](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/resultados_ufes_pt.tex).
 
-### Avaliação comparativa do BRKGA com 20 sementes
+### Pendências de escrita e melhoria do trabalho
 
-O autor definiu a campanha comparativa de 24 h na VIX. A Tabela 9 e a Figura 3 do artigo apresentam
-o BRKGA de uma chave, configuração `r02_elite002`, nas 12 instâncias UFES,
-com execução na VIXNBK235659.
-O [recorte de cinco sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_r02_5_sementes_180s.json)
-registra 55 de 60 execuções factíveis em 180 s. Em ALG_20262, as cinco buscas
-esgotaram o prazo sem incumbente. As células de FO, DP e desvio percentual ficam em
-branco. A dissertação também apresenta essa tabela com o desvio assinado contra o Manual.
+- [ ] **9. Reconciliar as tabelas do artigo e da dissertação com a coleta oficial.**
+  Comparar qualidade com a referência Manual, os certificados MILP e as referências UD2
+  aplicáveis. Mostrar cobertura, dispersão, diferenças por instância e evolução da FO.
+  Fazer inferência conforme a cobertura e as unidades de comparação previstas. **Fecha com**
+  cada célula ligada a execuções ou certificados, resumo e conclusão coerentes com os
+  resultados e PDFs dos dois textos conferidos. As etapas antigas D1–D5 ficam cobertas
+  pelos itens 6, 8 e 9. [Entrega dos textos](campanha_iccsa/05-artigo.md).
+- [ ] **10. Fechar a revisão autoral e a submissão.** Conferir contribuições, fontes,
+  descrição dos métodos, limitações e linguagem em português. Depois, o autor prepara o inglês.
+  Confirmar categoria no ESS, autoria, ordem, afiliações, correspondente, ORCIDs e declarações
+  de assistência de IA e conflitos. **Fecha com** texto revisado pelos autores e PDF LNCS
+  definitivo dentro do limite da categoria. Na dissertação, a ficha catalográfica fica para
+  o depósito. [Rascunho em português](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/build/rascunho_pt.pdf) ·
+  [Orientações editoriais e modelo](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md).
 
-A coleta histórica do BRKGA de duas chaves usa duas sementes por instância.
-Nas quatro de treino da época, o orçamento foi de 180 s. Nas seis restantes, o
-[recorte de 40 s](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_ufes_40s.json)
-registra dez execuções factíveis em 12. As duas tentativas sem incumbente foram em ALG_20262.
+## Situação da sequência VIX e próximos passos
 
-A FO histórica 1810 vem de outra coleta do BRKGA de duas chaves em
-Python, semente 7, com 300 s de busca. O registro lógico
-`resultados/ALG_20262/seed7.json` da campanha
-`brkga_20260922_ALG_20262` situa essa FO aos 293,69 s. Na entrada atual, a grade
-mantém as 99 aulas alocadas, as 27 fixações e a FO 1810.
+### O que já tem evidência de conclusão
 
-O planejamento histórico previa
-**20 sementes por instância, 180 segundos totais por execução**, nas dez instâncias do protocolo preservado:
-ALG_20232, ALG_20241, ALG_20261, ALG_20262, VIX_20232, VIX_20241, VIX_20251,
-VIX_20252, VIX_20261 e VIX_20262. São **200 execuções**, equivalentes a dez horas
-nominais sequenciais, além de preparação, encerramento e consolidação.
-O perfil de 24 h cobre seis instâncias de treino e seis reservadas.
-Vinte sementes em cada uma das doze instâncias correspondem a **240 execuções e
-12 h nominais por método**, além de preparação e persistência. O perfil identifica
-as configurações e distingue treino e avaliação reservada. Para novas avaliações
-oficiais, vale a [regra de dez sementes](#prioridades-e-decisões-para-as-próximas-campanhas).
+As reuniões anteriores também já produziram a publicação das entradas no repositório, o
+exemplo passo a passo das chaves, a comparação UFES de representações em Python a 120 s
+e o confronto do modelo ITC com a dissertação de Walace de Souza Rocha. A ampliação
+bibliográfica e a organização do capítulo de avaliação estão entregues. A revisão de
+cada afirmação e sua fonte fica no item 10. [Exemplo da Toy](../notebooks/brkga_toy/brkga_toy_passo_a_passo.ipynb) ·
+[Correspondência dos modelos](ITC2007.md#correspondência-com-a-dissertação-de-walace-de-souza-rocha).
 
-Na coleta histórica de duas chaves, a primeira elite **3** do irace BRKGA API de seis horas usou
-população **20**, fração de elite **0,3061**, fração de mutantes **0,1050**,
-probabilidade de herança elite **0,6875** e lista de candidatos de tamanho **2**.
-A coleta usou motor `api_cpp`, decodificador Python determinístico, dois genes por aula,
-uma população e uma thread, sem busca local. A procedência está no
-[recorte das tabelas de parâmetros](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/parametros_irace_temporal.json).
-A configuração foi escolhida no racing e aplicada à coleta de duas sementes.
+| Assunto | Evidência conferida e consequência |
+| --- | --- |
+| Instâncias e referências UFES | Divisão de seis para treino e seis para teste, três por campus. As duas Alegre de 2025 têm testemunhas factíveis. Há seis iniciais oficiais de treino, seis grades manuais de Vitória (456 aulas) e ótimos MILP certificados nas 12 instâncias reais. [Cadastro e hashes](../data/pacotes_instancias/README.md) · [Inventário](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr). |
+| Escolha das configurações UFES | O ALNS completou duas rodadas com 889 e 835 avaliações e seleção com 330 buscas factíveis, escolhendo `r02_elite004` a 180 s. O BRKGA de uma chave concluiu a seleção de `r02_elite002` a 600 s. O piloto mantém essas elites. [Seleção ALNS](../config/ufes/alns_r02_brisingr.json) · [Seleção BRKGA](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json). |
+| Benchmark e validação ITC | Duas medições deram 78 s na VIX. A divisão do ICCSA é `comp01–14` para treino e `comp15–21` para teste. O catálogo já registra limites e soluções para as 21 instâncias, com 17 ótimos comprovados. Isso resolve a caixa antiga ainda visível no manifesto de origem. O validador oficial confere quatro parcelas rígidas e quatro de custo. [Partição](../config/itc2007/cb_ctt/protocolo_iccsa.toml) · [Catálogo](../config/itc2007/cb_ctt/referencias_publicadas.json) · [Testes do validador](../tests/itc2007/README.md). |
+| Lançador do piloto | O BAT, a matriz de 288 buscas, os três braços ITC, as identidades das representações e a retomada por recibos já estão implementados. Nesta revisão, 14 testes rápidos passaram na Brisingr e dois testes adicionais confirmaram a proteção das reservadas. [BAT](../scripts/experimentos/pilotos_iccsa_vix.bat) · [Testes de pareamento](../tests/experiments/test_bracos_comparacao.py). |
+| Artigo e procedência histórica | O rascunho ICCSA em português tem 17 páginas LNCS e modelo separado em inglês. As tabelas identificam os 40 pares de sementes por instância da campanha UFES de 48 h, o diagnóstico ITC de uma semente e o estudo das chaves. A dissertação também descreve lotes diferentes, como o de 24 h e o recorte de cinco sementes. A procedência histórica e os prazos das elites estão identificados. [Artigo ICCSA](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md) · [Capítulo de avaliação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch4-avaliacao.tex). |
 
-O [procedimento de execução e retomada](EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes)
-inclui a conferência da revisão, das sementes e das doze referências, a coleta e a
-consolidação do perfil de 24 h. As tabelas e figuras do artigo e da dissertação
-identificam as coletas que documentam. Ao incorporar dados novos, registrar a
-factibilidade, os custos por componente e o alcance da comparação nas reservadas.
+### Pedidos antigos que saem da fila da campanha
+
+| Pedido de origem | Destino e condição para retomar |
+| --- | --- |
+| Aumentar a sintonia UFES, rever bordas de parâmetros ou retomar 740/1.480 iterações | O piloto combinado usa elites fixas. Estabilidade das elites, evolução do racing e bordas de kappa e regret só motivam outro estudo se houver uma pergunta no treino. A seleção concluída permanece válida para sua configuração e seu orçamento. [Espaço de busca](espaco_de_busca.md). |
+| Completar o BRKGA UFES de duas chaves, comparar configurações 3 e 7 ou trocar a API | A sintonia antiga ficou parcial com 487 avaliações. O ICCSA usa uma chave na UFES e compara duas representações no ITC. A alternativa de fitness escalar e o efeito isolado do seletor do ALNS exigiriam outro desenho se passarem a ser contribuição da dissertação. [Métodos](BRKGA_E_CPLEX.md) · [Objetivos da dissertação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch1-introducao.tex). |
+| Refazer campanhas de 20 sementes ou exportar Excel do lote antigo | A avaliação oficial adotou dez sementes por método e instância. A inspeção em Excel de um caso de Alegre e outro de Vitória no lote ALNS antigo continua sem comprovação. As planilhas da campanha de 48 h pertencem a outro lote. Retomar a exportação histórica se houver demanda de apresentação. [Coletas e orçamentos](EXPERIMENTOS.md). |
+| Produzir Manual para Alegre, alterar entradas ou inferir aceitação institucional | O cálculo da comparação manual em Alegre depende de uma grade institucional completa do mesmo semestre. As imputações EPR em Vitória 2025/1, o recorte e os tipos de sala de Vitória 2026/2 e as premissas de Alegre 2026/1 permanecem documentados. Fonte institucional nova pode justificar outra versão por hash. A aceitação da grade por pessoas exigiria avaliação própria. [Premissas dos dados](../data/pacotes_instancias/README.md#premissas-a-revisar-se-houver-alteração-das-entradas). |
+| Recuperar o acervo antigo, limpar a VIX ou aguardar os 14 dias do professor | Há lacunas identificadas no acervo histórico do ITC. Recuperar se uma análise exigir essas fontes. O estudo de 14 dias no computador do professor tem protocolo e destino próprios, com entrega ainda sem comprovação neste checkout. A limpeza da VIX é uma operação separada. [Acervo conferido](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr) · [Estudo do professor](IRACE_PROFESSOR.md). |
+| Atualizar PDFs de consulta ou continuar escrevendo para o SBPO | O guia 01 já descreve uma chave como padrão. Na próxima reedição do guia 03, corrigir a p. 2 para seis instâncias de treino e seis reservadas. O pacote de origem dos guias está ausente aqui. O SBPO fica como acervo. [Documentos para consulta](../outputs/README.md#documentos-para-consulta). |
+
+A revisão partiu do registro e dos arquivos de reunião, dos guias de dados, métodos e experimentos,
+do código e seus testes, do acervo local e dos textos acadêmicos da revisão `662c80dc`.
+A [versão anterior do registro](https://github.com/VitordsAmorim/Problema-de-Tabela-Horario/blob/662c80dc/docs/PENDENCIAS.md)
+preserva as justificativas bibliográficas sobre irace, caminhos de coletas antigas e os checklists originais.
