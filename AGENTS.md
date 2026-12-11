@@ -328,8 +328,11 @@ Quando ambos publicarem a mesma tabela, atualizar os dados em `Artigo_Dissertaca
 e conferir a inclusão nos dois textos. Depois de cada alteração, recompilar cada documento
 afetado e entregar seu PDF atualizado. Executar os comandos no diretório de cada documento:
 
-- Artigo ICCSA, em `Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/`, após criar o fonte
-  do manuscrito: `latexmk -pdf -outdir=build nome_do_manuscrito.tex` (usar o nome do fonte).
+- Artigo ICCSA, em `Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/`, desenvolver primeiro
+  o [rascunho em português](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/rascunho_pt.tex).
+  Identificar a coleta de cada resultado e marcar o que aguarda a campanha ICCSA.
+  Compilar com `latexmk -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex`.
+  O autor escreverá a versão em inglês na etapa final.
 - Dissertação, em `Artigo_Dissertacao/dissertacao_mestrado/`:
   `latexmk -pdf dissertacao-vitor_amorim.tex`.
 

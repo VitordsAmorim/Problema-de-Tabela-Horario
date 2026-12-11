@@ -248,10 +248,10 @@ resultados ainda sem evidência permanecem pendentes no texto.
 
 #### Preparação do manuscrito para o ICCSA 2027
 
-A [pasta do ICCSA](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md) contém o
-template LNCS. A criação do manuscrito será feita em etapa posterior. As pendências
-abaixo registram as perguntas da análise confirmatória e da conclusão. Retomar conforme
-a evidência necessária estiver disponível.
+O [rascunho em português](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/build/rascunho_pt.pdf)
+apresenta os resultados históricos da UFES e do ITC, com os respectivos orçamentos,
+sementes e referências. As pendências abaixo se aplicam aos novos dados, à análise
+confirmatória e à revisão pelos autores antes da redação em inglês.
 
 - [ ] **D1 — Incorporar a procedência dos resultados recebidos.** Identificar etapa,
   revisão, máquina/hardware, entradas, pesos, iniciais, representação BRKGA, configuração,

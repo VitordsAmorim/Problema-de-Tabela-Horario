@@ -70,16 +70,17 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
 
 | Arquivo | Uso |
 |---|---|
-| [Rascunho em português](rascunho_pt.tex) | Texto de trabalho para desenvolver com o autor. A seção de resultados identifica a evidência histórica e reserva espaço para a nova campanha. |
+| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | Manuscrito LNCS com as coletas históricas identificadas e uma seção sobre os resultados que aguardam a campanha ICCSA. |
+| [Métodos](metodos_pt.tex) · [Resultados UFES](resultados_ufes_pt.tex) · [Resultados ITC](resultados_itc_pt.tex) | Seções incluídas pelo fonte principal. As tabelas e os comentários de procedência identificam os dados usados. |
 | [Modelo em inglês](modelo_en.tex) | Estrutura LNCS com campos para o autor escrever. Substituir as marcações `\draftfield` e os campos de autoria, título e palavras-chave. |
 | [Bibliografia de trabalho](referencias.bib) | Fontes citadas no rascunho, disponíveis para uso no manuscrito em inglês após conferência pelo autor. |
 
 Para a versão em inglês, o autor escreve o texto a partir das fontes e dos resultados validados.
 Registrar o uso de assistência na preparação conforme a política editorial aplicável.
-A compilação, a partir desta pasta, gera `build/rascunho_pt.pdf` e `build/modelo_en.pdf`.
+A compilação da versão de trabalho, a partir desta pasta, gera `build/rascunho_pt.pdf`.
 
 ```powershell
-latexmk -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex modelo_en.tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex
 ```
 
 `template_lncs/` guarda a extração integral do ZIP da Springer. O arquivo

@@ -7,7 +7,8 @@ PPGI/UFES também oferece MILP (CPLEX, HiGHS ou GLPK).
 
 O artigo será submetido ao **ICCSA 2027, workshop AAMDA 2027**, com prazo em
 **23 de março de 2027**. A [pasta do artigo ICCSA](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md)
-reúne o template LaTeX oficial LNCS e o resumo das instruções. A versão SBPO 2026 fica
+reúne o [rascunho em português (PDF)](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/build/rascunho_pt.pdf),
+o template LNCS e as instruções. A versão SBPO 2026 fica
 no acervo. [PDF preservado](Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/build/tabela_horario_atualizado.pdf) · [Fonte preservado](Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex)
 
 Entrada: `python -m timetable.cli --problema ufes|itc --metodo alns|brkga|milp`.

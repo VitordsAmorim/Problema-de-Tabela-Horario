@@ -35,6 +35,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Consulta visual ALNS UFES: doze reais e Toy | `experimentos/iniciar_consulta_excel_ufes.bat` |
 | Factibilidade UFES, sem ALNS e sem reescrever entradas | `dados/verificar_factibilidade_ufes.py --help` |
 | Caracterização UFES compartilhada pelos textos | `analises/gerar_tabela_instancias_ufes.py --conferir` |
+| Dispersão da FO na campanha histórica UFES de 48 h (artigo ICCSA) | `python scripts/analises/gerar_dispersao_ufes_iccsa.py` gera o PDF vetorial a partir dos CSVs locais das execuções e dos ótimos certificados. |
 | Curvas de FO por tempo nas 12 instâncias UFES (Figuras 2 e 3 da versão SBPO) | `python scripts/analises/gerar_curvas_temporais_artigo.py alns` ou `python scripts/analises/gerar_curvas_temporais_artigo.py brkga --raiz-dados ../brkga_api_uma_chave_r02_vix_180s_5sementes`. O gerador mantém o caminho de saída da versão SBPO. A raiz indicada contém a pasta `outputs/` do pacote transferido. |
 | Lote legado ALNS UFES: 20 sementes, 180 s de busca, térmico de 740 | `experimentos/executar_alns_ufes.py --conferir` |
 | Lote MILP: CPLEX/HiGHS/GLPK | `experimentos/milp_lote.py` |
