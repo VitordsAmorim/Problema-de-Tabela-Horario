@@ -30,9 +30,9 @@ rastreabilidade e validade experimental. O índice dos guias é a seção Guias 
   A comparação de chaves BRKGA também admite coleta na Brisingr, em checkout preparado,
   com perfil e sementes próprios; não reunir seus tempos com os da VIXNBK235659.
 - Antes de planejar ou iniciar trabalho experimental na VIX, consultar o
-  [registro central de pendências](docs/PENDENCIAS.md), inclusive o estado do benchmark
-  ITC e a ocupação da máquina. Registrar ali decisões de outros chats que alterem o
-  protocolo, a disponibilidade da VIX ou o próximo passo de uma coleta.
+  [registro central de pendências](docs/PENDENCIAS.md) e o [plano ICCSA](docs/campanha_iccsa/README.md).
+  Conferir a ocupação da máquina e registrar nas pendências decisões de outros chats que
+  alterem o protocolo, a disponibilidade da VIX ou o próximo passo de uma coleta.
 - Caminhos confirmados: Brisingr usa
   `C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario`; VIX usa
   `C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario`.
@@ -112,10 +112,8 @@ O plano-base `config/ufes/alns_irace_11.json` conserva os quatro caminhos, semen
 A preparação das referências do treino corrente seleciona explicitamente iniciais de
 ALG_20251 e VIX_20251 por `fo_gulosa_cpp` no estudo de 100 sementes e quatro métodos.
 Não substituir essas iniciais por testemunhas nem importar calibração de outro conjunto.
-Na sequência VIX preservada de cinco dias, a preparação selecionou as iniciais adicionais
-de ALG_20251 e ALG_20252 por `fo_gulosa_cpp`, com sementes 1052 e 1071, respectivamente,
-remediu os custos das quatro grades originais e calibrou aquele conjunto na VIXNBK235659. Consultar
-os registros de preparação no [protocolo](docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
+Para a sequência VIX preservada de cinco dias, consultar as iniciais, sementes e remedições
+de custos registradas na [preparação da campanha](docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
 As testemunhas de factibilidade não são iniciais oficiais. Para crédito temporal,
 exigir sempre medição na máquina da campanha.
 O conjunto preservado `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`
@@ -166,8 +164,10 @@ são soft; pesos oficiais fixos 1/5/2/1 (capacidade, mínimo de dias, compactaç
 sala); professor dado pela disciplina. Não importar regras nem FO da UFES. Conferir as oito parcelas
 com o validador oficial em `tests/fixtures/itc2007/` (exige `g++`); preservar os bytes das 21
 entradas. Iniciais ITC são objetos com hash, nunca incompletas nem reconstruídas ao carregar.
-A penalidade interna por faltantes não entra na FO oficial. Respeitar `config/itc2007/cb_ctt/protocolo.toml`:
-comp01 a comp07 treino, comp08 a comp14 validação, comp15 a comp21 avaliação final. Testes de
+A penalidade interna por faltantes não entra na FO oficial. Para o ICCSA, respeitar
+`config/itc2007/cb_ctt/protocolo_iccsa.toml`: comp01 a comp14 para piloto, sintonia
+e seleção no treino, comp15 a comp21 para teste. O piloto histórico mantém seu próprio
+`protocolo.toml` e as partições de origem. Testes de
 correção nas 21 não escolhem parâmetros. O piloto de sintonia não é conclusão competitiva.
 
 **BRKGA** ([guia](docs/BRKGA_E_CPLEX.md#brkga)). Motor clássico sem busca local; decodificadores
@@ -207,13 +207,13 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241, VIX_20251.
   Teste: ALG_20252, ALG_20261, ALG_20262, VIX_20252, VIX_20261, VIX_20262,
   conforme `config/ufes/protocolo.toml`: três instâncias de cada campus em cada grupo.
-  Campanhas e calibrações preservadas mantêm suas partições e seu alcance. ALG_20252
-  participou da sintonia e seleção ALNS; não declarar independência desse teste.
+  Os manifestos preservam as partições e o alcance de cada campanha e calibração.
+  Delimitar a interpretação dos resultados conforme a procedência efetiva de cada configuração.
   Novas campanhas usam nomes e pastas próprios, sem retomar o acervo com outra divisão.
   Aprovações valem por hash; auditar uso anterior nas duas máquinas. Não avaliar finalmente
   as seis de treino nem usar as seis reservadas para escolher parâmetros ou orçamento.
   Segundo o autor, os lotes ALNS antigos serviram à conferência de dados e cálculos;
-  as decisões da nova coleta seguem os protocolos atuais. Identificar ALG_20252 como exposta.
+  as decisões da nova coleta seguem os protocolos atuais.
   `config/ufes/alns_selecionado.json` congela a escolha no treino a 740 iterações; não é
   sintonia para comparação por tempo. O ALNS UFES e o ITC usam exclusivamente seleção reativa. O ALNS ITC encerra por tempo (180 s por padrão) e usa temperaturas absolutas.
 - Comparação principal usa ALNS sintonizado por tempo. Calibrar B, horizonte térmico
@@ -237,6 +237,8 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   existir. Registrar semente, commit, parâmetros e ambiente de todo resultado.
 - Para novas avaliações oficiais pareadas de ALNS e BRKGA na UFES e no ITC, usar
   10 execuções por instância e método, com as mesmas dez sementes inéditas nos dois métodos.
+  Na campanha ICCSA, usar 480 s totais por execução no piloto UFES e 78 s por execução
+  na sintonia, seleção no treino e avaliação ITC na VIXNBK235659.
 - Campanha preservada roda revisão Git commitada: `timetable/experiments/revisoes.py` recusa
   mudanças não commitadas em `timetable`, `scripts`, `tuning/irace`, `config`, `data/instances`,
   lock e `pyproject.toml`. Não criar commit para contornar, não mudar código nem dependências
@@ -326,8 +328,11 @@ Quando ambos publicarem a mesma tabela, atualizar os dados em `Artigo_Dissertaca
 e conferir a inclusão nos dois textos. Depois de cada alteração, recompilar cada documento
 afetado e entregar seu PDF atualizado. Executar os comandos no diretório de cada documento:
 
-- Artigo ICCSA, em `Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/`, após criar o fonte
-  do manuscrito: `latexmk -pdf -outdir=build nome_do_manuscrito.tex` (usar o nome do fonte).
+- Artigo ICCSA, em `Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/`, desenvolver primeiro
+  o [rascunho em português](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/rascunho_pt.tex).
+  Identificar a coleta de cada resultado e marcar o que aguarda a campanha ICCSA.
+  Compilar com `latexmk -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex`.
+  O autor escreverá a versão em inglês na etapa final.
 - Dissertação, em `Artigo_Dissertacao/dissertacao_mestrado/`:
   `latexmk -pdf dissertacao-vitor_amorim.tex`.
 

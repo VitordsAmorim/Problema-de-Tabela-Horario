@@ -19,7 +19,7 @@ PERFIL_ALNS = "config/ufes/alns_r02_brisingr.json"
 PESOS = "config/ufes/pesos_soft.toml"
 
 
-def _pedido(raiz: Path, destino: Path) -> tuple[dict, dict]:
+def _pedido(raiz: Path, destino: Path, instancias: list[str] | None) -> tuple[dict, dict]:
     if not destino.resolve().is_relative_to(raiz.resolve() / "outputs"):
         raise ValueError("A medição das referências deve ficar em outputs da campanha")
     ambiente = protocolo.ambiente()
@@ -31,6 +31,12 @@ def _pedido(raiz: Path, destino: Path) -> tuple[dict, dict]:
     hashes = perfil["instancias_sha256"]
     if receitas.keys() != hashes.keys():
         raise ValueError("As receitas devem abranger a matriz de instâncias do ALNS")
+    if instancias is not None:
+        if (not instancias or len(set(instancias)) != len(instancias)
+                or set(instancias) - receitas.keys()):
+            raise ValueError("Subconjunto de receitas UFES inválido")
+        receitas = {nome: receitas[nome] for nome in instancias}
+        hashes = {nome: hashes[nome] for nome in instancias}
     fontes = {f"data/instances/ufes/{n}.txt": sha for n, sha in hashes.items()}
     fontes[PESOS] = perfil["pesos_sha256"]
     fontes[RECEITAS] = sha256_arquivo(raiz / RECEITAS)
@@ -106,23 +112,23 @@ def _consolidar(raiz: Path, destino: Path, receitas: dict, pedido: dict) -> tupl
     return entradas, prova
 
 
-def entradas_preparadas(raiz: Path, destino: Path) -> dict:
+def entradas_preparadas(raiz: Path, destino: Path, *, instancias: list[str] | None = None) -> dict:
     """Reconfere a medição, cada grade e os manifestos sem executar construções."""
     raiz, destino = raiz.resolve(), destino.resolve()
-    receitas, pedido = _pedido(raiz, destino)
+    receitas, pedido = _pedido(raiz, destino, instancias)
     entradas, prova = _consolidar(raiz, destino, receitas, pedido)
     if campanha.ler(destino / "medicao_construcao.json") != prova:
         raise ValueError("Comprovante da medição local diverge das grades e custos")
     return entradas
 
 
-def preparar_referencias(raiz: Path, destino: Path) -> dict:
+def preparar_referencias(raiz: Path, destino: Path, *, instancias: list[str] | None = None) -> dict:
     """Mede as receitas já escolhidas; uma interrupção se retoma por instância."""
     raiz, destino = raiz.resolve(), destino.resolve()
-    receitas, pedido = _pedido(raiz, destino)
+    receitas, pedido = _pedido(raiz, destino, instancias)
     with travar_diretorio(destino / "controle"):
         if (destino / "medicao_construcao.json").exists():
-            return entradas_preparadas(raiz, destino)
+            return entradas_preparadas(raiz, destino, instancias=instancias)
         registro = destino / "pedido.json"
         if registro.exists():
             if campanha.ler(registro) != pedido:

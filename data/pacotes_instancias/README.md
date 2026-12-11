@@ -10,7 +10,7 @@ Uma falha do construtivo não prova inviabilidade da instância.
 |---|---|---|
 | ALG_20232, ALG_20241 | Treino | Cadastro atual com laboratórios padronizados; preservar bytes e distinguir das campanhas históricas |
 | ALG_20251 | Treino | 50 disciplinas, 91 aulas, 10 currículos, 21 fixações; testemunha completa e factível revalidada |
-| ALG_20252 | Teste; exposição prévia ao treino ALNS | 53 disciplinas, 99 aulas, 10 currículos, 27 fixações; testemunha completa e factível revalidada |
+| ALG_20252 | Teste | 53 disciplinas, 99 aulas, 10 currículos, 27 fixações; testemunha completa e factível revalidada |
 | VIX_20232, VIX_20241 | Treino | Cadastro atual de Vitória; fontes institucionais usadas na reconstrução Manual |
 | toy_UFES | Controle funcional | Entrada corrente; a Toy da regressão tem fixture congelada própria |
 | ALG_20261, ALG_20262 | Teste reservado | Versões aprovadas pelo autor por hash; preservar as premissas das entradas |
@@ -21,10 +21,8 @@ Uma falha do construtivo não prova inviabilidade da instância.
 
 Treino e teste têm seis instâncias cada, com três de cada campus em cada grupo.
 Os hashes das entradas estão no [protocolo UFES](../../config/ufes/protocolo.toml).
-ALG_20252 integra o teste corrente, mas participou da sintonia e seleção ALNS preservadas;
-essa exposição conhecida impede classificá-la como teste independente dessa configuração.
-A auditoria das demais exposições de novembro depende da conferência do autor nas duas máquinas. O alcance da declaração
-histórica está registrado nas [decisões em aberto](../../docs/PENDENCIAS.md#decisões-em-aberto).
+Para interpretar coletas anteriores, consultar os manifestos e os hashes da revisão
+de cada campanha. O registro de auditoria está nas [decisões em aberto](../../docs/PENDENCIAS.md#decisões-em-aberto).
 
 ### Cadastro vigente
 

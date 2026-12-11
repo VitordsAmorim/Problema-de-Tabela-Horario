@@ -1,0 +1,87 @@
+\subsection{Comparação histórica nas 21 instâncias do ITC-2007}
+\label{sec:itc-historico}
+
+Na Brisingr, cada método recebeu 180~s por instância e a mesma semente de busca
+(7). O ALNS reativo partiu de uma grade factível construída com a semente 42.
+Seu orçamento incluiu a preparação e o tempo de construção medido na própria
+máquina. O BRKGA usou uma chave por aula e 30 indivíduos. A preparação e a
+avaliação da primeira população também consumiram parte do prazo. Os métodos
+rodaram em sequência, com alternância da ordem de execução e parâmetros de
+referência definidos sem sintonia. O validador oficial confirmou a
+factibilidade e as quatro parcelas de custo das 42 grades.
+
+\begin{table}[!htb]
+\caption{Diagnóstico histórico na Brisingr, com 180~s por execução e semente 7.
+O tempo $t$ vai do início do orçamento até a primeira ocorrência da melhor
+FO. O negrito identifica os ótimos comprovados no catálogo de referência.
+Para uma referência $r>0$, o desvio percentual (gap) vale $100(f-r)/r$.
+Em comp11, $r=0$ e o percentual é indefinido (n.d.).}
+\label{tab:itc-historico-diagnostico}
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\input{../tabelas/itc_diagnostico_21.tex}
+\end{table}
+
+O ALNS encontrou uma grade de menor custo em cada um dos 21 pares
+(Tabela~\ref{tab:itc-historico-diagnostico}). Em comp01, igualou o limite
+inferior de cinco pontos aos 71,02~s. Em comp11, eliminou as quatro penalidades
+aos 7,65~s. O BRKGA terminou essa instância 98 pontos acima do ótimo e teve
+custo acima da referência nas 21 entradas. As referências combinam os limites
+publicados por Ceschia et al. com as grades de comp05 e comp12 catalogadas no
+OptHub \cite{ceschia:23,opthub:26}. Em 17 entradas a referência coincide
+com um limite inferior. Nas outras quatro, o desvio mede a distância até uma
+grade conhecida.
+
+Em comp05, a FO foi 398 para o ALNS e 1.426 para o BRKGA. A decomposição
+permite localizar a diferença. O BRKGA acumulou 610 pontos por excesso de
+capacidade das salas e 636 por aulas isoladas nos currículos. O ALNS
+acumulou, respectivamente, zero e 210. Já na penalidade por dias de aula
+abaixo do mínimo, o BRKGA alcançou o menor custo (140 contra 185). Os
+três pontos restantes do ALNS e os 40 do BRKGA vieram da instabilidade de
+sala, contada pelas salas distintas além da primeira em cada disciplina.
+Assim, mesmo nessa instância, a ordenação das duas grades depende da parcela
+examinada. Uma execução por método e instância permite descrever os custos
+observados, mas deixa em aberto sua variabilidade entre sementes.
+
+\subsection{Efeito da representação por chaves no ITC-2007}
+\label{sec:itc-historico-chaves}
+
+Em uma segunda coleta na Brisingr, cada par de instância e semente recebeu
+duas execuções de 180~s. Ambas usaram o mesmo motor BRKGA em C++, decodificação
+e avaliação em Python, população de 30 indivíduos e lista restrita de até três
+inserções. Variou apenas a representação. Com uma chave, o valor usado para
+desempatar a prioridade de uma aula também escolhe sua inserção na lista. Com
+duas, cada decisão recebe uma chave própria. As seis sementes de 1001 a
+1006 geraram 126 pares nas 21 instâncias. A ordem das representações foi
+alternada e o validador oficial certificou as 252 grades.
+
+\begin{table}[!htb]
+\caption{BRKGA na Brisingr com uma ou duas chaves por aula, 180~s por
+execução e seis sementes por instância. DP é o desvio padrão amostral da FO.
+As três últimas colunas contam os pares em que cada representação obteve
+menor custo ou as duas empataram.}
+\label{tab:itc-historico-chaves}
+\centering
+\fontsize{8}{9.5}\selectfont
+\input{../tabelas/itc_brkga_chaves_21.tex}
+\end{table}
+
+Duas chaves produziram menor FO em 99 pares, uma chave em 26 e houve um
+empate (Tabela~\ref{tab:itc-historico-chaves}). A média favoreceu duas
+chaves em 19 instâncias. Em comp05, essa representação reduziu a média
+em 509 pontos (de 1.379,83 para 870,83) e obteve custo menor nas seis
+sementes, embora a dispersão entre execuções tenha aumentado. Em comp06 e
+comp08, a média favoreceu uma chave. Em comp07 e comp10, cada representação
+venceu em três das seis sementes. As contagens identificam, assim, diferenças
+entre instâncias que uma única média sobre o conjunto ocultaria.
+
+As duas coletas históricas percorreram inclusive as sete entradas hoje
+reservadas à avaliação. Comp03 e comp15 são equivalentes sob renomeação das
+salas \cite{decoster:22}. No diagnóstico com a semente 7, as duas produziram
+FO 120 no ALNS e 327 no BRKGA. Seus desvios percentuais diferem porque a
+fonte registra referências próprias, 64 e 62 \cite{ceschia:23}. A análise
+de sensibilidade prevista retira comp15 para avaliar o efeito dessa
+equivalência entre treino e teste. \emph{Pendente de nova coleta.} A magnitude
+das diferenças após sintonia própria de cada método depende da avaliação a
+78~s na VIXNBK235659, sob dez sementes pareadas por instância.

@@ -188,9 +188,9 @@ quatro `melhor.json`, `manifesto.json` e `selecao.json`. São as melhores grades
 de `fo_gulosa_cpp` entre as 100 sementes do treino, com menor semente no empate.
 O manifesto congela os hashes; a seleção conserva commit, ambiente, parâmetros e referências
 aos registros de origem. A coleção completa do estudo permanece como evidência das 1.600
-execuções. O plano-base conserva essas quatro iniciais. Na sequência VIX de cinco dias,
-o ALNS também usou as iniciais de ALG_20251 e ALG_20252 preparadas na VIX. Os caminhos
-dos recibos, sementes e resultados estão no [registro da sequência](../docs/PENDENCIAS.md#situação-da-sequência-vix-e-próximos-passos).
+execuções. O plano-base conserva essas quatro iniciais. Para localizar as iniciais,
+recibos, sementes e resultados da campanha VIX de cinco dias, consultar o
+[registro da sequência](../docs/PENDENCIAS.md#situação-da-sequência-vix-e-próximos-passos).
 
 UFES: `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`,
 versionado, semente 42, para as entradas históricas. Esse conjunto não é compatível

@@ -1,0 +1,7 @@
+# Campanha ICCSA na VIXNBK235659. O piloto e a seleção usam o treino.
+treino = [
+    "comp01", "comp02", "comp03", "comp04", "comp05", "comp06", "comp07",
+    "comp08", "comp09", "comp10", "comp11", "comp12", "comp13", "comp14",
+]
+avaliacao_final = ["comp15", "comp16", "comp17", "comp18", "comp19", "comp20", "comp21"]
+tempo_total_s = 78

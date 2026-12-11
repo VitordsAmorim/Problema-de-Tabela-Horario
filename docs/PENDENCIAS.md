@@ -13,67 +13,44 @@ O artigo segue para o **ICCSA 2027, workshop AAMDA 2027**, com prazo em **23 de 
 2027**. O [template LNCS e as regras da submissão](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md)
 orientam as pendências de escrita. Os materiais do SBPO 2026 são de consulta histórica.
 
-O padrão e a referência BRKGA UFES são **uma chave por aula com API C++**. Duas chaves
-continuam disponíveis como opção explícita para trabalho comparativo posterior.
-A máquina definida é a **VIXNBK235659**, com **180 s totais, uma thread e execução
-sequencial** nas avaliações UFES. Novas avaliações oficiais pareadas de ALNS e BRKGA,
-na UFES e no ITC, usam **10 execuções por instância e método**, com as mesmas dez
-sementes inéditas nos dois métodos de cada comparação. As duas rodadas ALNS
-e sua seleção estão concluídas no conjunto original; outra sintonia ALNS não é
-requisito neste momento. As próximas campanhas usam três instâncias de cada campus
-em cada grupo: treino com ALG_20251 e VIX_20251, teste com ALG_20252. A participação
-anterior de ALG_20252 na sintonia ALNS permanece registrada e impede tratar essa
-avaliação como independente da seleção. As repetições do irace são distintas das
-sementes de busca da avaliação posterior.
-
-| Prioridade | Trabalho | Estado e dependência |
-|---|---|---|
-| Alta | Preparar nova avaliação UFES na VIX | Gerar plano com 10 sementes por instância e método quando a coleta for autorizada. A campanha de 48 h e o perfil de 24 h mantêm suas amostras originais |
-| Alta | Preparar a avaliação ITC na VIX | [Benchmark da máquina, microcampanhas e sintonia ITC](#planejamento-do-itc-2007-na-vix) |
-| Alta | Consolidar análises e textos | ALNS tem seleção concluída `r02_elite004`; avaliação final e comparação entre métodos ainda exigem novas coletas |
-| Posterior | Comparar uma e duas chaves | Definir se a pergunta é o efeito da representação com parâmetros fixos ou o desempenho de versões sintonizadas separadamente |
-| Baixa operacional | Auditar a influência das observações nas instâncias de teste | ALG_20252 já participou da sintonia ALNS; conferir as demais exposições antes de qualquer alegação de independência |
-
-Essa organização não inicia campanhas nem encerra as pendências de evidência. A auditoria das exposições delimita a independência das instâncias de teste. A avaliação do método completo deixa em aberto o efeito isolado da seleção reativa.
+A nova campanha na **VIXNBK235659** tem um [plano por entregas](campanha_iccsa/README.md).
+Na UFES, as configurações selecionadas do ALNS reativo e do BRKGA de uma chave serão
+avaliadas com 480 s totais por método, por orientação do professor Edmar. O piloto
+mede a melhor FO factível aos 180, 360 e 480 s nas seis instâncias de treino.
+O protocolo oficial prevê dez sementes inéditas por instância e por método ou variante.
 
 ## Planejamento do ITC-2007 na VIX
 
-- [ ] **Obter o tempo do benchmark oficial na VIXNBK235659.** O chat “Localize benchmark
-  no trabalho do Wallace” identificou o programa usado por Walace de Souza Rocha. Falta a
-  medição na VIX. Registrar aqui o valor em segundos, a data, a janela de uso da máquina e
-  a localização da saída com a procedência da ferramenta. Atualizar este item quando outro
-  chat concluir a medição ou mudar a disponibilidade da VIX. O tempo retornado será o
-  limite dos dois métodos para a comparação sob o protocolo da competição.
-- [ ] **Medir ganho por tempo no treino.** A [primeira microcampanha](ITC2007.md#primeira-microcampanha-itc)
-  compara 180, 360 e **480 s, orientação do professor Edmar**. A segunda confirma o efeito
-  de configurar as buscas para cada prazo e inclui o valor medido pelo benchmark se ele
-  for diferente. A escolha do prazo precisa identificar a condição que será publicada.
-- [ ] **Calibrar e sintonizar ALNS e BRKGA no ITC.** Calibrar na máquina da coleta e no
-  orçamento definido, usando as sete instâncias de treino. Revisar os nove parâmetros
-  do ALNS e os cinco do BRKGA. O plano propõe duas rodadas independentes de irace por
-  método, com teto de avaliações a definir após os pilotos. Reavaliar as elites e a
-  referência na validação com sementes inéditas e congelar as duas configurações para
-  a avaliação oficial.
-- [ ] **Planejar a avaliação oficial ITC.** Usar as dez sementes pareadas por instância e
-  método em `comp15`–`comp21`, totalizando 140 buscas. Preservar as grades factíveis de
-  cada execução e conferir com o validador oficial. Registrar exposições e incluir a
-  análise sem `comp15`, equivalente a `comp03`.
-- [ ] **Revisar as tabelas do artigo.** Substituir o diagnóstico de uma semente como
-  evidência principal do ITC após a nova coleta, identificar o estudo de chaves como
-  exploratório e atualizar a tabela de parâmetros com as configurações efetivamente usadas.
-  Conferir a procedência de todas as tabelas, curvas e referências UFES, atualizar os
-  fontes compartilhados quando couber e recompilar e conferir os PDFs afetados.
+- [x] **Definir o orçamento.** O autor executou o benchmark oficial duas vezes na VIX
+  e obteve **78 s nas duas medições**. A saída da ferramenta está transcrita no
+  [registro do benchmark](ITC2007.md#orçamento-do-itc-na-vix). Aplicar 78 s por
+  chamada do irace, por reavaliação e por busca final das três variantes.
+- [x] **Conferir o acervo na Brisingr.** Verificados as iniciais de treino, as duas
+  elites UFES, a referência Manual, os certificados MILP e as fontes históricas
+  disponíveis. O [inventário](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr)
+  identifica os pacotes ausentes.
+- [ ] **Sincronizar e conferir a VIX.** A revisão da entrega 1 inclui o BAT de pilotos.
+  A ocupação e o estado do checkout precisam ser conferidos na própria VIX.
+- [x] **Distinguir as séries do BRKGA.** O executor e a análise identificam cada
+  representação na comparação pareada. A [entrega 1](campanha_iccsa/01-preparacao.md)
+  reúne a conferência do acervo e as instruções para sincronizar a VIX e lançar os pilotos.
+- [ ] **Calibrar e sintonizar em sequência.** Preparar um lançamento que encadeie
+  ALNS reativo, BRKGA de uma chave e BRKGA de duas chaves, com esforço comparável.
+  Usar `comp01`–`comp14` para treino e reavaliação das elites com novas sementes.
+  O teste tem sete instâncias. [Divisão do ICCSA](../config/itc2007/cb_ctt/protocolo_iccsa.toml).
+- [ ] **Avaliar e publicar.** Nas sete reservadas, executar dez sementes por variante,
+  validar as grades e gerar as tabelas. O contraste principal usa ALNS e BRKGA de uma
+  chave. O secundário compara as duas representações do BRKGA após sintonia própria.
+  A matriz de 210 buscas gera ambos os contrastes.
 
 ## Situação da sequência VIX e próximos passos
 
 - [x] ~~Definir treino e teste com três instâncias de cada campus.~~ A divisão corrente
   está em `config/ufes/protocolo.toml`: ALG_20252 fica no teste e VIX_20251 no treino.
-  As etapas da sequência antiga de cinco dias usaram o conjunto de origem, que
-  incluía ALG_20252 no treino.
 - [x] ~~Preparar as seis iniciais e calibrar o ALNS na VIX.~~ A preparação reproduziu
   as quatro grades históricas e registrou 800 construções nas duas instâncias novas
   de Alegre (quatro métodos × 100 sementes × duas instâncias). As iniciais selecionadas
-  para ALG_20251 e ALG_20252 têm sementes 1052 e 1071, respectivamente. A preparação
+  para as duas entradas adicionais constam do recibo da campanha. A preparação
   está em `irace_ufes_sequencia_5dias/preparacao/`, nos arquivos `selecao_novas.json`
   e `estudo_novas/execucoes.csv`, sob `alns/irace/` da entrega VIX.
 - [x] ~~Concluir as duas rodadas independentes de irace do ALNS UFES.~~ Foram 889 e 835
@@ -244,7 +221,7 @@ resultados ainda sem evidência permanecem pendentes no texto.
   desde a revisão `0875b67`.
 - [x] ~~Atualizar na dissertação o relato da seleção temporal ALNS na VIX.~~
   Os dois textos identificam as seis instâncias de origem da configuração
-  `r02_elite004`, incluindo ALG_20252, e a divisão corrente de três por campus.
+  `r02_elite004` e a divisão corrente de três por campus.
 - [ ] Na próxima edição dos PDFs de consulta, corrigir a página 1 do guia 01 (uma
   chave por aula é o padrão UFES; duas foram usadas no estudo histórico) e a página 2
   do guia 03 (treino e teste têm três instâncias de cada campus). O gerador dos volumes depende do
@@ -271,10 +248,10 @@ resultados ainda sem evidência permanecem pendentes no texto.
 
 #### Preparação do manuscrito para o ICCSA 2027
 
-A [pasta do ICCSA](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md) contém o
-template LNCS. A criação do manuscrito será feita em etapa posterior. As pendências
-abaixo registram as perguntas da análise confirmatória e da conclusão. Retomar conforme
-a evidência necessária estiver disponível.
+O [rascunho em português](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/build/rascunho_pt.pdf)
+apresenta os resultados históricos da UFES e do ITC, com os respectivos orçamentos,
+sementes e referências. As pendências abaixo se aplicam aos novos dados, à análise
+confirmatória e à revisão pelos autores antes da redação em inglês.
 
 - [ ] **D1 — Incorporar a procedência dos resultados recebidos.** Identificar etapa,
   revisão, máquina/hardware, entradas, pesos, iniciais, representação BRKGA, configuração,
@@ -301,13 +278,9 @@ a evidência necessária estiver disponível.
   semente por método e instância e a equivalência de comp03 e comp15 sob renomeação
   das salas. O [planejamento do ITC](#planejamento-do-itc-2007-na-vix) define o trabalho
   para publicar a nova avaliação dos métodos no artigo e na dissertação.
-- [ ] **Resolver o descompasso de orçamento do BRKGA entre sintonia e avaliação.**
-  A legenda da Tabela 4 da versão SBPO (`tab:calibracao-brkga`) registra que a configuração
-  `r02_elite002` foi selecionada a 600 s e aplicada a 180 s na Tabela 9
-  (`tab:ufes-48h-brkga`). O ALNS foi sintonizado e avaliado a 180 s. Opções: reselecionar
-  os finalistas do BRKGA a 180 s no treino, ou manter e declarar a limitação no texto.
-  Concluir quando a configuração aplicada tiver orçamento de seleção igual ao da avaliação
-  ou quando a limitação estiver declarada nas seções de sintonia e de resultados.
+- [ ] **Explicitar os prazos das configurações UFES herdadas.** Na nova avaliação,
+  identificar o ALNS selecionado a 180 s e o BRKGA de uma chave selecionado a 600 s.
+  Comparar as duas configurações a 480 s e relatar os três marcos do piloto no treino.
 - [ ] **Fechar a revisão editorial após incorporar os dados.** Conferir referências e
   fontes primárias das afirmações centrais, legendas, referências cruzadas e coerência
   com a dissertação. Definir a categoria, conferir o limite de páginas do ICCSA,
@@ -331,14 +304,10 @@ prévia do autor, conforme as regras de [artefatos](../AGENTS.md#outputs-e-git).
   Conservar metadados e estatísticas de todas as execuções, inclusive interrupções e
   falhas, e usar uma campanha preservada, fora dos slots de teste. Preparação e coleta
   permanecem pendentes; a gravação automática TXT/JSON do ALNS-ITC já está disponível.
-- **Exposição das instâncias de teste.** ALG_20252 participou do racing e da seleção
-  do ALNS e deve aparecer identificada nas tabelas. Segundo o autor, os lotes ALNS
-  anteriores serviram à conferência dos dados e dos cálculos. As decisões da nova
-  coleta seguem os protocolos atuais. Para a auditoria da comparação na VIX, relacionar
-  as exposições nas duas máquinas aos respectivos hashes, incluindo a consulta visual
-  quando executada. As entradas estão aprovadas por hash.
+- **Alcance dos resultados.** Conferir os usos documentados das entradas nas duas máquinas
+  e identificar as partições e os hashes nos manifestos das novas campanhas.
 - **Sintonia temporal:** o ALNS UFES concluiu calibração, duas rodadas de irace e
-  seleção no conjunto original de seis instâncias na sequência VIX, incluindo ALG_20252.
+  seleção no conjunto de seis instâncias identificado no manifesto da sequência VIX.
   Analisar estabilidade e preservar esse alcance. O BRKGA de uma chave concluiu a
   seleção a 600 s no treino corrente, com três instâncias de cada campus.
 - **740 iterações:** é o horizonte da sintonia concluída, por custo. Não iguala tempo

@@ -1,0 +1,153 @@
+% Fontes da comparação: outputs/ufes/alns/campanhas/comparacao_alns_brkga_vix_48h/
+% execucoes.csv (SHA-256 8e2ca6f2b25f7229576f76defde00f072ad7319569bedf55b1d565a949324023)
+% e resumo.csv (3d5e3f2c6fbb4d1bd3c1ec8a5309abeb8fea7c0a22005fe29a1513989262f6dd).
+% Comparação pareada por (instancia, semente) no campo fo_ate_180s, excluídos os
+% pares sem duas incumbentes somente da comparação de custo, nunca da cobertura.
+% Consolidados: Artigo_Dissertacao/tabelas/resultados_ufes_vix_48h.tex
+% e Artigo_Dissertacao/tabelas/tempo_ate_otimo_milp_ufes.tex.
+% Certificados: outputs/ufes/milp/campanhas/referencia_milp_ufes_3600s/
+% e tempo_ate_otimo_milp_ufes_10800s/. Manual: manifesto e resultados em
+% outputs/ufes/referencia_ufes/. Inventário e conferência em docs/campanha_iccsa/01-preparacao.md.
+\subsection{Qualidade e cobertura nas doze instâncias da UFES}
+\label{sec:resultados-historicos-ufes}
+
+A campanha anterior de 48 horas permite examinar duas questões distintas.
+Em quantas execuções cada método entregou uma grade completa dentro de 180~s?
+Quando os dois entregaram uma grade, quanto diferiram os custos? Em cada uma das
+doze instâncias reais, os dois métodos usaram as mesmas 40 sementes de busca
+(314027021 a 314027060) na VIXNBK235659. A medida de cada execução foi o
+menor valor da função objetivo (FO) entre as grades factíveis disponíveis até o
+corte temporal. O tempo total incluiu a preparação, com o custo medido da
+construção da inicial no ALNS e a formação da população no BRKGA. As 40 buscas
+do ALNS em cada instância partiram da mesma grade construtiva. A dispersão do
+método mede, portanto, a variação da busca a partir daquela inicial.
+
+\begin{table}[!htb]
+\centering
+\caption{Campanha histórica da UFES a 180~s. As colunas de cada método
+mostram a menor FO e a média das melhores FO individuais entre as execuções
+factíveis. A última coluna informa quantas das 40 execuções do BRKGA produziram
+grade factível. O ALNS atingiu 40 em todas as linhas.}
+\label{tab:ufes-historico-custo}
+\small
+\setlength{\tabcolsep}{3pt}
+\input{../../outputs/ufes/referencia_ufes/resultados/valores_manual.tex}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\hline
+ & & & \multicolumn{2}{c}{ALNS} & \multicolumn{3}{c}{BRKGA, uma chave} \\
+Instância & $z^*$ & Manual & Melhor & Média & Melhor & Média & Factíveis \\
+\hline
+ALG\_20232 & 1290 & --- & 1290 & 1306,63 & 1475 & 1575,00 & 40 \\
+ALG\_20241 & 115  & --- & 115  & 118,13  & 205  & 235,00  & 40 \\
+ALG\_20251 & 715  & --- & 720  & 731,00  & 920  & 1854,75 & 40 \\
+ALG\_20252 & 1495 & --- & 1515 & 1526,25 & 1685 & 1792,75 & 40 \\
+ALG\_20261 & 715  & --- & 720  & 770,00  & 875  & 937,25  & 40 \\
+ALG\_20262 & 1495 & --- & 1510 & 1527,38 & ---  & ---     & 0 \\
+\hline
+VIX\_20232 & 125 & \ManualFO{VIX_20232} & 130 & 134,63 & 265 & 286,75 & 40 \\
+VIX\_20241 & 20  & \ManualFO{VIX_20241} & 30  & 33,25  & 185 & 197,38 & 40 \\
+VIX\_20251 & 515 & \ManualFO{VIX_20251} & 525 & 529,25 & 720 & 758,00 & 40 \\
+VIX\_20252 & 425 & \ManualFO{VIX_20252} & 430 & 438,88 & 510 & 566,25 & 40 \\
+VIX\_20261 & 310 & \ManualFO{VIX_20261} & 320 & 325,88 & 535 & 600,88 & 40 \\
+VIX\_20262 & 425 & \ManualFO{VIX_20262} & 435 & 439,50 & 580 & 598,25 & 40 \\
+\hline
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+$z^*$ é a FO ótima certificada. Manual é a FO da grade institucional
+reconstruída. O traço indica referência manual indisponível em Alegre ou
+ausência de grade factível do BRKGA em ALG\_20262.
+\end{minipage}
+\end{table}
+
+Na Tabela~\ref{tab:ufes-historico-custo}, 480 das 480 execuções do ALNS e
+440 das 480 do BRKGA produziram grades factíveis (100\% e 91,67\%).
+As 40 falhas concentram-se em ALG\_20262. Entre os 440 pares com duas grades,
+o ALNS obteve menor custo em 439 e o BRKGA em um. A exceção ocorreu em
+ALG\_20261, na semente 314027039. O BRKGA obteve FO 915 e o ALNS chegou a
+1815, com 1000 pontos de sobrecarga docente. A mesma instância apresentou
+desvio-padrão amostral de 169,97 no ALNS, apesar da melhor FO de 720.
+Em ALG\_20251, a variação maior ocorreu no BRKGA. A FO variou de 920 a 2950,
+com desvio-padrão de 448,46, enquanto no ALNS variou de 720 a 750, com
+desvio-padrão de 7,53.
+
+A Figura~\ref{fig:ufes-dispersao-48h} situa a metade central das execuções em
+relação ao ótimo de cada instância. Em ALG\_20261, o excesso mediano do ALNS
+foi de 25 pontos e os quartis ficaram entre 20 e 35. A média de 55 pontos
+acima do ótimo reflete também execuções distantes desse intervalo. Em quatro
+semestres de Vitória, os dois quartis do ALNS coincidiram, em 10 pontos em
+2023/2 e 15 pontos em 2025/1, 2025/2 e 2026/1. Já em VIX\_20252, o excesso
+do BRKGA variou de 115 a 175 pontos entre o primeiro e o terceiro quartis.
+
+% Gerador: scripts/analises/gerar_dispersao_ufes_iccsa.py. A leitura verifica
+% os SHA-256 de execucoes.csv da campanha de 48 h e da referência MILP de 3600 s.
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figuras/dispersao_ufes_48h.pdf}
+\Description{Medianas e intervalos interquartis de custo acima do ótimo em
+doze instâncias da UFES. Nas onze instâncias com grades de ambos os métodos,
+os intervalos do ALNS ficam inteiramente à esquerda dos do BRKGA. A mediana
+mais distante do ótimo é a do BRKGA em Alegre 2025/1, com 1212,5 pontos.
+Em Alegre 2026/2, o BRKGA não obteve grade factível.}
+\caption{Dispersão do excesso de FO sobre o ótimo certificado aos 180~s.
+Cada símbolo marca a mediana e cada segmento vai do primeiro ao terceiro
+quartil das 40 sementes, com interpolação linear. O eixo usa escala de raiz
+quadrada e indica valores na unidade original da FO. A anotação 0/40 registra
+a ausência de grade factível.}
+\label{fig:ufes-dispersao-48h}
+\end{figure}
+
+\subsubsection{O que a falha em Alegre revela sobre a construção.}
+Em ALG\_20262, vinte aulas noturnas com mais de quarenta alunos disputam vinte
+posições nas duas salas que têm capacidade suficiente, S1 e S4. Os dois
+encontros fixos de ALGONUM têm 32 alunos e também cabem em S9. Para completar
+a grade, ambos precisam ocupar S9. No decodificador daquela campanha, as aulas
+fixas eram inseridas primeiro. No primeiro encontro, o desempate colocava S1 e
+S4 nas duas posições da lista restrita de salas candidatas, excluindo S9.
+Como o decodificador preservava as inserções anteriores, mesmo uma única
+ocupação de sala grande por ALGONUM já impedia acomodar as vinte aulas que
+dependiam dela. A inicial do ALNS usava S9 nos dois encontros. Em ALG\_20252,
+as turmas grandes exigiam apenas dezoito das vinte posições, e o BRKGA
+completou as quarenta execuções. A diferença identifica uma limitação da
+combinação entre a ordem de inserção e a lista de tamanho dois naquela
+configuração.
+
+\subsubsection{Distância ao ótimo e à grade institucional.}
+O CPLEX certificou os valores $z^*$ das doze instâncias na campanha de
+referência com limite de 3600~s. O HiGHS também os certificou, com execução
+complementar iniciada do zero para ALG\_20261 e ALG\_20262. Esses valores
+permitem expressar diferenças em unidades da própria penalidade. O ALNS
+atingiu o ótimo em uma das quarenta sementes de ALG\_20232 e em dezessete das
+quarenta de ALG\_20241. Em Vitória, sua melhor grade ficou de 5 a 10 pontos
+acima do ótimo em cada semestre. A interpretação em porcentagem depende da
+escala. Em VIX\_20241, uma diferença de 13,25 pontos entre a média do ALNS
+e o ótimo de 20 equivale a 66,25\%. Em VIX\_20252, uma diferença de 13,875
+pontos em relação ao ótimo de 425 equivale a 3,26\%.
+
+As seis grades institucionais de Vitória totalizam 456 aulas e passaram pela
+validação de factibilidade com os mesmos pesos do modelo. Sua reconstrução
+exigiu atribuir um recurso admissível quando o registro da sala era ambíguo.
+Tomando a grade reconstruída de cada semestre como referência, a melhor FO do
+ALNS reduziu o custo entre 66,35\% e 96,83\%. No BRKGA, as reduções variaram de
+53,85\% a 80,42\%. Os intervalos expressam a variação entre semestres e
+quantificam as preferências representadas na FO. A aceitação de uma grade
+por docentes e coordenações exigiria observação própria.
+
+\subsubsection{Quanto a busca ainda melhorava perto do corte?}
+% Contagem das incumbentes em fo_ate_45s, fo_ate_135s e fo_ate_180s no CSV individual.
+No primeiro marco registrado, aos 45~s, já havia grade factível nas 480 buscas
+do ALNS e nas 440 buscas do BRKGA que chegaram ao fim com uma grade. Entre 135
+e 180~s, 149 das 480 buscas do ALNS e 371 das 440 buscas factíveis do BRKGA
+ainda reduziram a FO. Essas contagens comparam a mesma execução em dois instantes
+e dão informação adicional à tabela de custos finais. O BRKGA melhorou com maior
+frequência nesse último intervalo, embora o ALNS tenha terminado com menor FO
+na maioria dos pares. Os registros terminam aos 180~s. A magnitude do ganho
+nos minutos seguintes depende do novo piloto.
+
+Dois aspectos da procedência limitam a extrapolação dos resultados. O perfil
+do ALNS (\texttt{r02\_elite004}) foi selecionado a 180~s, e o do BRKGA
+(\texttt{r02\_elite002}) a 600~s. Além disso, ALG\_20252 participou da
+seleção histórica do ALNS, embora integre hoje a partição reservada.
+A cobertura e as diferenças de custo quantificam o desempenho daqueles
+perfis na campanha anterior. Verificar como essas diferenças evoluem com o
+tempo disponível e com sementes inéditas é uma questão da nova coleta.

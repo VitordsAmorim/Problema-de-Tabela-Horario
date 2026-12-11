@@ -7,7 +7,8 @@ PPGI/UFES também oferece MILP (CPLEX, HiGHS ou GLPK).
 
 O artigo será submetido ao **ICCSA 2027, workshop AAMDA 2027**, com prazo em
 **23 de março de 2027**. A [pasta do artigo ICCSA](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md)
-reúne o template LaTeX oficial LNCS e o resumo das instruções. A versão SBPO 2026 fica
+reúne o [rascunho em português (PDF)](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/build/rascunho_pt.pdf),
+o template LNCS e as instruções. A versão SBPO 2026 fica
 no acervo. [PDF preservado](Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/build/tabela_horario_atualizado.pdf) · [Fonte preservado](Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex)
 
 Entrada: `python -m timetable.cli --problema ufes|itc --metodo alns|brkga|milp`.
@@ -47,6 +48,7 @@ salvos e a montagem do relatório ficam em
 - [Execução e testes](docs/EXECUCAO_WINDOWS.md).
 - [Modelo UFES e ALNS](docs/MODELO_E_ALGORITMO.md).
 - [Protocolo e revisão científica](docs/EXPERIMENTOS.md).
+- [Plano por entrega para o ICCSA 2027 na VIX](docs/campanha_iccsa/README.md).
 - [Registro central de pendências](docs/PENDENCIAS.md).
 - [Parâmetros e domínios](docs/espaco_de_busca.md).
 - [ITC-2007](docs/ITC2007.md).
@@ -58,17 +60,13 @@ salvos e a montagem do relatório ficam em
 
 A UFES tem doze instâncias reais: seis de treino e seis de teste, com três de Alegre
 e três de Vitória em cada grupo, conforme o [protocolo](config/ufes/protocolo.toml).
-ALG_20251 e VIX_20251 integram o treino; ALG_20252 integra o teste das próximas campanhas.
-A participação anterior de ALG_20252 na sintonia ALNS permanece registrada: a divisão
-atual não torna seu teste independente dessa seleção. A auditoria das demais exposições
-permanece pendente, com baixa prioridade operacional.
+As partições e o alcance das coletas anteriores constam dos respectivos manifestos.
 As duas ALG de 2025 têm grades completas revalidadas pelo avaliador canônico;
 caracterização e evidências em [dados UFES](data/pacotes_instancias/README.md).
 
 O espaço temporal ALNS `alns_ufes_11` explora 11 parâmetros conjuntamente, com reais
 em escala linear e temperaturas inicial e mínima absolutas. Na VIXNBK235659, a sequência
-de cinco dias por método preparou as iniciais e calibrou seu conjunto de seis instâncias,
-que incluía ALG_20252. Esse conjunto permanece identificado nos registros preservados.
+de cinco dias por método preparou as iniciais e calibrou seu conjunto de seis instâncias.
 Após duas rodadas, o ALNS selecionou `r02_elite004` em 330 reavaliações factíveis
 a 180 s. Para o BRKGA de uma chave, a sintonia a 600 s no treino atual selecionou
 `r02_elite002` em 150 reavaliações factíveis. Estas são as duas referências do
@@ -77,6 +75,8 @@ experimento de 14 dias. As campanhas anteriores permanecem no
 O [perfil comparativo de 24 h na VIX](docs/EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes)
 descreve a matriz de 20 sementes por instância, 180 s totais por execução e uma thread.
 As próximas avaliações oficiais de ALNS e BRKGA usam dez sementes por instância e método.
+O piloto UFES usa 480 s, com marcos a 180, 360 e 480 s. No ITC, o limite comum de
+78 s por execução corresponde a duas medições do benchmark na VIX.
 Prioridades e entregas permanecem no
 [registro de pendências](docs/PENDENCIAS.md#prioridades-e-decisões-para-as-próximas-campanhas).
 

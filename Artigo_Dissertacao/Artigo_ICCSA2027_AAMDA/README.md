@@ -59,8 +59,8 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
   meta-heurísticas de otimização. [Temas do AAMDA](https://ess.iccsa.org/workshops/)
 - Manter UFES e ITC-2007 CB-CTT/UD2 separados e identificar a finalidade de cada
   coleta. Para cada comparação, informar orçamento, máquina, instâncias, sementes,
-  factibilidade e origem dos dados. Delimitar a exposição prévia de ALG_20252 e o
-  alcance dos diagnósticos e pilotos. [Protocolo do projeto](../../docs/EXPERIMENTOS.md)
+  factibilidade, procedência da configuração e alcance dos diagnósticos e pilotos.
+  [Plano das coletas ICCSA](../../docs/campanha_iccsa/README.md)
 - Nas curvas de melhor FO factível ao longo do tempo, diferenciar os métodos com
   traços ou marcadores que sobrevivam à impressão em cinza. No texto alternativo,
   explicar o que a comparação mostra. Nas tabelas, manter legíveis a unidade, o
@@ -68,7 +68,21 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
 
 ## Arquivos locais
 
+| Arquivo | Uso |
+|---|---|
+| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | Manuscrito LNCS com as coletas históricas identificadas e uma seção sobre os resultados que aguardam a campanha ICCSA. |
+| [Métodos](metodos_pt.tex) · [Resultados UFES](resultados_ufes_pt.tex) · [Resultados ITC](resultados_itc_pt.tex) | Seções incluídas pelo fonte principal. As tabelas e os comentários de procedência identificam os dados usados. |
+| [Modelo em inglês](modelo_en.tex) | Estrutura LNCS com campos para o autor escrever. Substituir as marcações `\draftfield` e os campos de autoria, título e palavras-chave. |
+| [Bibliografia de trabalho](referencias.bib) | Fontes citadas no rascunho, disponíveis para uso no manuscrito em inglês após conferência pelo autor. |
+
+Para a versão em inglês, o autor escreve o texto a partir das fontes e dos resultados validados.
+Registrar o uso de assistência na preparação conforme a política editorial aplicável.
+A compilação da versão de trabalho, a partir desta pasta, gera `build/rascunho_pt.pdf`.
+
+```powershell
+latexmk -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex
+```
+
 `template_lncs/` guarda a extração integral do ZIP da Springer. O arquivo
 [`samplepaper.pdf`](template_lncs/samplepaper.pdf) mostra o resultado do exemplo e
-[`llncsdoc.pdf`](template_lncs/llncsdoc.pdf) documenta a classe LaTeX. O exemplo é da
-editora. O fonte do manuscrito do ICCSA será criado nesta pasta em etapa posterior.
+[`llncsdoc.pdf`](template_lncs/llncsdoc.pdf) documenta a classe LaTeX.

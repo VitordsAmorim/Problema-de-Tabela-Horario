@@ -220,7 +220,7 @@ def test_ordem_dos_metodos_alterna_em_blocos_sem_mudar_sementes():
                    "tarefas": [{"id": f"{n}_{s}", "instancia": n, "seed": s}
                                for s in p["sementes"] for n in p["instancias"]]})
     ordem = ordem_pareada(ms)
-    assert [i for i, _ in ordem] == [0, 1, 1, 0, 0, 1, 1, 0]
+    assert [i for i, _ in ordem] == [0, 1, 1, 0, 1, 0, 0, 1]
     assert all(ordem[i][1] == ordem[i + 1][1] for i in range(0, 8, 2))
     outro = copy.deepcopy(ms)
     outro[1]["plano"]["tempo_total_s"] = 11

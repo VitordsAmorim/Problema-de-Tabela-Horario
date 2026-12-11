@@ -8,6 +8,7 @@ from typing import Any, TypeGuard
 
 from .campanha import gravar, resultados
 from .estatistica import comparar_blocos, intervalo_media, postos
+from .execucao_pareada import conferir_comparabilidade, identificar_braco
 
 
 def estatisticas(valores: list[float]) -> dict:
@@ -225,54 +226,27 @@ def grafico_svg(path: Path, series: dict[str, list[dict]], titulo: str) -> None:
 
 
 def comparar(pastas: list[Path], destino: Path) -> dict:
-    from .execucao_pareada import conferir_comparabilidade
-
     coletados = [resultados(p) for p in pastas]
     conferir_comparabilidade([m for m, _ in coletados])
-    primeiro = coletados[0][0]
-    base = primeiro["plano"]
-    campos = (
-        "problema",
-        "etapa",
-        "particoes",
-        "instancias",
-        "sementes",
-        "tempo_total_s",
-        "parallel",
-    )
-    if len(coletados) < 2 or base["parallel"] != 1:
-        raise ValueError("Comparação temporal exige dois planos sequenciais completos")
+    base = coletados[0][0]["plano"]
     matrizes: dict[str, list[float | None]] = {}
+    metodos = {}
     resumos = []
     curvas: dict[str, dict[str, list[dict]]] = {}
     for pasta, (m, linhas) in zip(pastas, coletados, strict=True):
         p = m["plano"]
-        if any(p[k] != base[k] for k in campos) or p.get(
-            "equivalencias_declaradas", []
-        ) != base.get("equivalencias_declaradas", []):
-            raise ValueError("Protocolos, instâncias, sementes ou orçamentos diferentes")
-        if m["ambiente"] != primeiro["ambiente"] or m["codigo"] != primeiro["codigo"]:
-            raise ValueError("Comparação exige mesma máquina, ambiente e revisão")
-        if len(p["configuracoes"]) != 1:
-            raise ValueError("Congele uma configuração por método antes da comparação")
-        nome_metodo = p["metodo"]
-        if nome_metodo in matrizes:
-            raise ValueError("Método repetido")
+        braco = identificar_braco(p)
+        metodos[braco] = p["metodo"]
         medias = []
-        r = resumir(pasta)
-        resumos.append({"metodo": nome_metodo, **r})
+        resumos.append({"metodo": p["metodo"], "braco": braco, **resumir(pasta)})
         for nome in p["instancias"]:
-            relativo = p["entradas"][nome]["arquivo"]
-            outro = base["entradas"][nome]["arquivo"]
-            if m["entradas_sha256"][relativo] != primeiro["entradas_sha256"][outro]:
-                raise ValueError("Bytes das instâncias diferem")
             regs = [x["registro"] for x in linhas if x["tarefa"]["instancia"] == nome]
             obs = [x["observacao"] for x in linhas if x["tarefa"]["instancia"] == nome]
             medias.append(
                 statistics.mean(o["fo"] for o in obs) if all(o["factivel"] for o in obs) else None
             )
-            curvas.setdefault(nome, {})[nome_metodo] = curva(regs, p["tempo_total_s"])
-        matrizes[nome_metodo] = medias
+            curvas.setdefault(nome, {})[braco] = curva(regs, p["tempo_total_s"])
+        matrizes[braco] = medias
     inferencia = (
         comparar_blocos(matrizes)
         if _medias_completas(matrizes) and len(base["instancias"]) > 1
@@ -321,7 +295,10 @@ def comparar(pastas: list[Path], destino: Path) -> dict:
     }
     gravar(destino / "comparacao.json", saida)
     for nome, series in curvas.items():
-        rows = [{"metodo": metodo, **p} for metodo, pontos in series.items() for p in pontos]
+        rows = [
+            {"metodo": metodos[braco], "braco": braco, **p}
+            for braco, pontos in series.items() for p in pontos
+        ]
         salvar_csv(destino / f"{nome}_tempo.csv", rows)
         grafico_svg(destino / f"{nome}_tempo.svg", series, nome)
     return saida

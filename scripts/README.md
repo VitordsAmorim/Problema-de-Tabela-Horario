@@ -18,6 +18,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Comparação BRKGA ITC de uma e duas chaves, 21 instâncias e seis sementes pareadas | `.\scripts\experimentos\comparar_chaves_itc.bat todas` inicia ou retoma 252 execuções, com 180 s por versão. Para um par isolado, use `comp01` no lugar de `todas`. [Parâmetros e CSV](../docs/ITC2007.md#comparação-de-uma-e-duas-chaves-no-brkga-itc) |
 | Sintonia de 14 dias na UFES | No Ubuntu, [preparar as dependências](manutencao/preparar_irace_professor.sh) e executar [rodar_irace.py](experimentos/rodar_irace.py) com `python3`. No Windows, [preparar o ambiente](manutencao/preparar_irace_professor.bat) e usar o [BAT](experimentos/irace_professor_ufes.bat). [Comandos do professor](../docs/IRACE_PROFESSOR.md) |
 | Campanhas ALNS/BRKGA | `python -m timetable.experiments.comparacao.cli --help` |
+| Pilotos ICCSA na VIX, UFES a 480 s e ITC a 78 s | [pilotos_iccsa_vix.bat](experimentos/pilotos_iccsa_vix.bat) com `conferir`, `executar` ou `status`. [Ordem de sincronização e execução](../docs/campanha_iccsa/01-preparacao.md) |
 | Comparação UFES de 24 h na VIX, ALNS e BRKGA pareados | [comparacao_ufes_vix_24h.bat](experimentos/comparacao_ufes_vix_24h.bat) com `conferir`, `preparar`, `executar`, `status`, `consolidar` ou `empacotar`. [Protocolo e resultados](../docs/EXPERIMENTOS.md#avaliação-comparativa-do-brkga-com-20-sementes) |
 | Sequência VIX: ALNS → BRKGA API, cinco dias por método | `experimentos/iniciar_irace_ufes_5dias.bat`; aceita `conferir`, `status` ou `executar` (padrão), chamando diretamente o Python local |
 | ALNS histórico selecionado no irace VIX, dez instâncias na Brisingr | `experimentos/rodar_alns_pos_irace.ps1 -Etapa Conferir` |
@@ -34,6 +35,7 @@ Executar na raiz com a `.venv` de Python 3.11.9.
 | Consulta visual ALNS UFES: doze reais e Toy | `experimentos/iniciar_consulta_excel_ufes.bat` |
 | Factibilidade UFES, sem ALNS e sem reescrever entradas | `dados/verificar_factibilidade_ufes.py --help` |
 | Caracterização UFES compartilhada pelos textos | `analises/gerar_tabela_instancias_ufes.py --conferir` |
+| Dispersão da FO na campanha histórica UFES de 48 h (artigo ICCSA) | `python scripts/analises/gerar_dispersao_ufes_iccsa.py` gera o PDF vetorial a partir dos CSVs locais das execuções e dos ótimos certificados. |
 | Curvas de FO por tempo nas 12 instâncias UFES (Figuras 2 e 3 da versão SBPO) | `python scripts/analises/gerar_curvas_temporais_artigo.py alns` ou `python scripts/analises/gerar_curvas_temporais_artigo.py brkga --raiz-dados ../brkga_api_uma_chave_r02_vix_180s_5sementes`. O gerador mantém o caminho de saída da versão SBPO. A raiz indicada contém a pasta `outputs/` do pacote transferido. |
 | Lote legado ALNS UFES: 20 sementes, 180 s de busca, térmico de 740 | `experimentos/executar_alns_ufes.py --conferir` |
 | Lote MILP: CPLEX/HiGHS/GLPK | `experimentos/milp_lote.py` |

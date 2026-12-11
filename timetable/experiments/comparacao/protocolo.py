@@ -4,6 +4,7 @@ import math
 import os
 import platform
 import re
+import tomllib
 from dataclasses import asdict
 from pathlib import Path
 
@@ -19,6 +20,14 @@ ETAPAS = {
 }
 ETAPAS_FINAIS = {"avaliacao_final", "controle_referencia"}
 PARTICOES = ("treino", "validacao", "avaliacao_final", "descritivo")
+PROTOCOLO_ITC_ICCSA = "config/itc2007/cb_ctt/protocolo_iccsa.toml"
+
+
+def protocolo_itc_iccsa(raiz: Path) -> tuple[dict, int]:
+    dados = tomllib.loads((raiz / PROTOCOLO_ITC_ICCSA).read_text(encoding="utf-8"))
+    grupos = {"treino": dados["treino"], "validacao": [],
+              "avaliacao_final": dados["avaliacao_final"], "descritivo": []}
+    return grupos, dados["tempo_total_s"]
 
 
 def identidade(valor: object) -> str:
@@ -109,6 +118,11 @@ def validar_plano(
     conferir_motor(plano, binario=preservado)
     nome_seguro(plano["nome"])
     validar_particoes(plano["particoes"])
+    if plano.get("protocolo_iccsa"):
+        grupos, tempo = protocolo_itc_iccsa(raiz)
+        if (plano["problema"] != "itc2007_cbctt" or plano["particoes"] != grupos
+                or plano.get("escopo_selecao") != "treino" or plano["tempo_total_s"] != tempo):
+            raise ValueError("Plano diverge das partições, seleção ou prazo do ITC ICCSA")
     if plano["problema"] == "ufes":
         from .exposicao import TREINO_UFES, protocolo_ufes
 
@@ -120,8 +134,8 @@ def validar_plano(
             raise ValueError("Campanhas UFES usam somente instâncias de treino do protocolo vigente")
     grupo = ETAPAS[plano["etapa"]]
     if plano["etapa"] == "selecao" and plano.get("escopo_selecao") == "treino":
-        if plano["problema"] != "ufes":
-            raise ValueError("Seleção no treino só pertence ao protocolo UFES")
+        if plano["problema"] != "ufes" and not plano.get("protocolo_iccsa"):
+            raise ValueError("Seleção no treino exige protocolo UFES ou ITC ICCSA")
         grupo = "treino"
     nomes = plano["instancias"]
     if not nomes or len(nomes) != len(set(nomes)):
@@ -227,6 +241,8 @@ def validar_plano(
     ):
         raise ValueError("Campanhas exigem Python 3.11.9 e PYTHONHASHSEED=0")
     fontes = {}
+    if plano.get("protocolo_iccsa"):
+        fontes[PROTOCOLO_ITC_ICCSA] = sha256_bytes((raiz / PROTOCOLO_ITC_ICCSA).read_bytes())
     for relativo, esperado in plano.get("fontes_auxiliares_sha256", {}).items():
         if sha256_bytes(caminho(raiz, relativo).read_bytes()) != esperado:
             raise ValueError(f"Fonte auxiliar alterada: {relativo}")
@@ -363,6 +379,7 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
         "equivalencias_declaradas",
         "aprovacoes_ufes",
         "escopo_selecao",
+        "protocolo_iccsa",
         "espaco_parametros",
         "instancias_sintonia",
         "justificativa_amostragem",

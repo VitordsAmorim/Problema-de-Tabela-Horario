@@ -91,9 +91,7 @@ contagens de violações duras iguais a zero e as quatro parcelas de custo.
 \begin{table}[htbp]
 \centering\small
 \caption{Melhor função objetivo factível, tempo até sua primeira ocorrência e gap
-para a melhor FO conhecida nas 21 instâncias do ITC-2007, com 180~s por execução.
-O gap é $100(f-f^{\mathrm{ref}})/f^{\mathrm{ref}}$; em comp11, $f^{\mathrm{ref}}=0$ e o gap
-do BRKGA não é definido (n.d.).}
+para a melhor FO conhecida nas 21 instâncias do ITC-2007, com 180~s por execução.}
 \label{tab:itc-diagnostico-180s}
 \input{../tabelas/itc_diagnostico_21.tex}
 \fonte{Execuções na Brisingr. Referências da Tabela~13 de
@@ -102,6 +100,9 @@ do BRKGA não é definido (n.d.).}
 da Universidade de Udine}, consultado em outubro de 2026.}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
+O gap é $100(f-f^{\mathrm{ref}})/f^{\mathrm{ref}}$. Em \texttt{comp11},
+$f^{\mathrm{ref}}=0$ e o gap percentual é indefinido (n.d.) para ambos.
+Os excessos absolutos são 0 ponto no ALNS e 98 pontos no BRKGA.
 Na coluna de referência, o negrito indica os 17 ótimos comprovados. Os demais
 valores são os melhores custos factíveis documentados para cada entrada.
 O catálogo conserva 64 para \texttt{comp03} e 62 para \texttt{comp15}, que

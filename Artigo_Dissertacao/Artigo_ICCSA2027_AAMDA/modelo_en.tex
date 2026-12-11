@@ -1,0 +1,92 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage[varvw]{newtxmath}
+\usepackage{graphicx}
+
+% Replace each \draftfield with your own text and remove this command when done.
+\newcommand{\draftfield}[1]{\par\noindent\textit{[#1]}\par}
+
+\begin{document}
+
+\title{[Article title]}
+\titlerunning{[Short title]}
+\author{[Author names]}
+\authorrunning{[Author surnames]}
+\institute{[Affiliations and corresponding author's email]}
+% Follow samplepaper.tex for \inst, \orcidID and multiple affiliations.
+\maketitle
+
+\begin{abstract}
+\draftfield{Abstract, 150--250 words.}
+% Include the problem, research question, methods, validated findings and their scope.
+\keywords{[First keyword] \and [Second keyword] \and [Third keyword]}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+\draftfield{Problem, research questions and contribution.}
+% Explain what the experimental analysis can tell the workshop audience.
+
+\section{Related Work}
+\label{sec:related}
+\draftfield{Prior work on timetabling, ALNS and BRKGA.}
+% Cite the sources you discuss with \cite{...}. Candidate entries are in referencias.bib.
+
+\section{Timetabling Models}
+\label{sec:models}
+\subsection{Institutional Timetabling at UFES}
+\draftfield{Decisions, hard constraints and objective terms.}
+
+\subsection{ITC-2007 Curriculum-Based Course Timetabling, UD2}
+\draftfield{Decisions, official hard constraints and four cost components.}
+
+\section{Solution Methods}
+\label{sec:methods}
+\subsection{ALNS with Reactive Operator Selection}
+\draftfield{Initial solution, operators, selection and acceptance.}
+
+\subsection{BRKGA with One or Two Keys per Lecture}
+\draftfield{Decoder, key representations and feasibility checks.}
+
+\section{Experimental Protocol}
+\label{sec:protocol}
+\subsection{UFES}
+\draftfield{Time-budget pilot, inherited configurations and evaluation instances.}
+
+\subsection{ITC-2007}
+\draftfield{Benchmark measurement, training, finalist selection and test split.}
+
+\subsection{Measures and Quality References}
+\draftfield{Feasibility, conditional cost summaries, paired analyses and references.}
+% Record machine, total time accounting, software revision and search seeds.
+
+\section{Results and Discussion}
+\label{sec:results}
+\subsection{UFES}
+\draftfield{Validated UFES results and time profiles.}
+
+\subsection{ITC-2007}
+\draftfield{Validated ITC results for the main and secondary contrasts.}
+
+\subsection{Limitations}
+\draftfield{Prior instance exposure, tuning budgets and scope of the comparisons.}
+% Use editable tables and prepare alternative text for figures.
+
+\section{Conclusion}
+\label{sec:conclusion}
+\draftfield{Answers to the research questions supported by the results.}
+
+\begin{credits}
+% Add acknowledgments if applicable. Confirm the funding information.
+\subsubsection{\discintname}
+\draftfield{Author disclosure of competing interests.}
+\end{credits}
+
+% Remove the placeholder heading and enable BibTeX once you add citations.
+\section*{References}
+\draftfield{References cited in this manuscript.}
+% \bibliographystyle{splncs04}
+% \bibliography{referencias}
+
+\end{document}

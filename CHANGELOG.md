@@ -13,6 +13,24 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 10/12/2026 — Duas partições e pilotos ICCSA em uma chamada na VIX
+
+A campanha ICCSA reúne `comp01`–`comp14` no treino e reserva `comp15`–`comp21`
+para o teste. As elites são reavaliadas no treino com novas sementes. A UFES mantém
+seis instâncias por partição. O comando de pilotos encadeia 36 buscas na UFES e 252
+no ITC e distingue cada representação do BRKGA. O inventário identifica as fontes
+necessárias na Brisingr e as lacunas do acervo histórico.
+[Preparação e comandos](docs/campanha_iccsa/01-preparacao.md).
+
+## 10/12/2026 — Orçamentos UFES e ITC para o ICCSA 2027
+
+O autor informou dois resultados de 78 s no benchmark ITC da VIXNBK235659. Esse limite
+vale para cada execução dos três métodos ou versões na sintonia, na validação e na
+avaliação ITC. As três sintonias são próprias para o ALNS reativo e para o BRKGA com
+uma e duas chaves. A recomendação de 480 s do professor Edmar aplica-se à UFES, em
+especial à exploração do BRKGA. O piloto usa o mesmo prazo para o ALNS e o BRKGA e
+quantifica o ganho entre 180, 360 e 480 s. [Plano da campanha](docs/campanha_iccsa/README.md).
+
 ## 10/12/2026 — Submissão do artigo ao ICCSA 2027
 
 O autor definiu o AAMDA 2027 como destino do artigo de tabela-horário. A submissão
@@ -25,9 +43,8 @@ estão na [pasta do artigo ICCSA](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/READ
 O autor fixou dez execuções pareadas por instância e método nas novas avaliações oficiais
 de ALNS e BRKGA, com a amostra do ITC alinhada à de Walace de Souza Rocha. Para a
 comparação sob o protocolo da competição, o tempo vem do benchmark oficial medido na VIX.
-Os marcos de 180, 360 e 480 s servem para quantificar o ganho de qualidade no treino.
-O professor Edmar indicou 480 s como candidato. A medição e as coletas estão pendentes.
-[Desenho da microcampanha](docs/ITC2007.md#primeira-microcampanha-itc).
+A definição do limite numérico dependia da medição na máquina da coleta.
+[Orçamento do ITC na VIX](docs/ITC2007.md#orçamento-do-itc-na-vix).
 
 ## 03/12/2026 — Comparação explícita de chaves no BRKGA ITC
 
@@ -155,8 +172,8 @@ O autor manteve 20 sementes por instância para aplicar `r02_elite004` nas doze
 entradas reais. A coleta local conserva o horizonte térmico de 4.757 e mede a
 construção na Brisingr para contabilizá-la nos 180 s totais. A comparação com
 o BRKGA usará uma repetição própria na VIX. O autor esclareceu que os experimentos
-anteriores serviram à conferência dos dados e cálculos. ALG_20252 integra hoje o
-teste e participou da seleção dessa configuração.
+anteriores serviram à conferência dos dados e cálculos. A seleção e a avaliação
+mantêm as instâncias documentadas nos seus respectivos manifestos.
 
 ## 29/11/2026 — Resultados do tempo até o ótimo na UFES
 
@@ -202,10 +219,8 @@ permanecem com os mesmos bytes e hashes; cada grupo tem seis instâncias, três 
 campus. Protocolos e planos futuros identificam a divisão, com pastas próprias para
 não retomar caches ou calibrações antigos como se tivessem usado o novo conjunto.
 
-As duas rodadas e a seleção ALNS continuam concluídas no conjunto original, incluindo
-ALG_20252. A mudança de papel não elimina essa exposição nem torna independente a
-avaliação dessa instância com a configuração selecionada. Outra rodada ALNS não é
-requisito automático; as demais exposições permanecem na auditoria metodológica.
+As duas rodadas e a seleção ALNS foram concluídas no conjunto dos manifestos originais.
+A auditoria metodológica considera o histórico de cada configuração nas duas máquinas.
 O BRKGA de uma chave recebe referências compatíveis com o treino corrente em uma
 etapa explícita. Nenhuma campanha é iniciada pela atualização do protocolo.
 
@@ -458,13 +473,12 @@ FO 40 → 35, factibilidade, seis componentes, 11 aulas alteradas e as 740 itera
 o controle do RNG também passou. Artigo, dissertação e guia didático BRKGA foram
 compilados e suas páginas alteradas inspecionadas. A suíte completa não foi executada.
 
-## 17/11/2026: Incorporar Alegre 2025/1 e 2025/2 ao treino
+## 17/11/2026 — Cadastro das duas instâncias de Alegre de 2025
 
-O autor acrescentou ALG_20251 e ALG_20252 após conversar com os professores e
-determinou sua inclusão no treinamento, mantendo as seis reservadas. O protocolo
-passa a seis instâncias de treino e doze reais. Campanhas, seleções, iniciais e
-calibrações preservadas com quatro instâncias não foram ampliadas retroativamente;
-o plano-base de onze parâmetros exige iniciais e calibração para o treino ampliado.
+O autor acrescentou as duas entradas de Alegre após conversar com os professores,
+totalizando doze instâncias reais. Os manifestos identificam as partições usadas em
+cada campanha, seleção e calibração. O plano-base de onze parâmetros exige iniciais
+e calibração para o treino ampliado.
 
 Correções autorizadas pelo autor: em ALG_20251, nome `ALG-2025-1`, `lab2` com 35
 lugares e campo explícito de zero optativas em `OC_N`; em ALG_20252, exclusão da

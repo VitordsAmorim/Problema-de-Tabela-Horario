@@ -530,7 +530,8 @@ apresenta os parâmetros selecionados para a versão de uma chave.
 \centering\small
 \renewcommand{\arraystretch}{1.12}
 \caption{Domínios dos cinco parâmetros do BRKGA UFES de uma chave por aula e valores de
-\texttt{r02\_elite002}, avaliada a 180 segundos por execução.}
+\texttt{r02\_elite002}, selecionada com 600~s por execução e avaliada com 180~s por
+execução na Tabela~\ref{tab:ufes-48h-brkga}.}
 \label{tab:calibracao-brkga}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
 \toprule
@@ -601,10 +602,10 @@ de gap absoluto e relativo iguais a zero e limite de 3.600~s de otimização.
 A grade de referência definiu as fixações de cada instância, sem fornecer
 solução inicial ao solver. O avaliador UFES validou as grades ótimas.
 A Tabela~\ref{tab:ufes-cplex} informa o mínimo da FO da Equação~\eqref{sec:objetivo}
-e dois instantes medidos desde o início da otimização. O primeiro é aquele em que
-o CPLEX encontrou uma grade de custo $z^*$, identificado retrospectivamente no
-histórico de melhorias. O segundo é aquele em que provou que nenhuma grade
-factível tinha custo menor. Os tempos excluem a montagem do modelo e a validação.
+e dois tempos contados desde o início da otimização. O primeiro, quando registrado,
+indica a primeira grade de custo $z^*$ no histórico de melhorias. O segundo indica
+quando o CPLEX provou que nenhuma grade factível tinha custo menor. Os tempos excluem
+a montagem do modelo e a validação.
 
 % Campanha referencia_milp_ufes_3600s, revisão b045f9a28645c1f1f9a57d6abf5ed7388d64841e.
 % Fonte: outputs/ufes/milp/campanhas/referencia_milp_ufes_3600s/analise/execucoes.csv
@@ -626,8 +627,8 @@ ALG\_20261 &  715 & 1.294,56 & 1.302,86 & 10.640 \\
 ALG\_20262 & 1495 & 1.605,06 & 1.605,06 &  5.906 \\
 \addlinespace
 VIX\_20232 &  125 &    19,05 &    19,06 &    485 \\
-VIX\_20241 &   20 & 1,26$^{*}$ &     1,26 &      0 \\
-VIX\_20251 &  515 & 2,86$^{*}$ &     2,86 &      0 \\
+VIX\_20241 &   20 &       --- &     1,26 &      0 \\
+VIX\_20251 &  515 &       --- &     2,86 &      0 \\
 VIX\_20252 &  425 &    24,47 &    24,50 &    618 \\
 VIX\_20261 &  310 &     2,53 &     2,53 &     70 \\
 VIX\_20262 &  425 &     4,59 &    10,33 &  1.064 \\
@@ -637,9 +638,9 @@ Toy-UFES (controle) & 25 & 0,30 & 1,75 & 1.861 \\
 \end{tabular}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-$^{*}$Nessas duas instâncias, o histórico de melhorias não registrou o instante da
-primeira grade ótima. O valor apresentado é o tempo da prova, um limite superior:
-a grade ótima já estava disponível nesse momento.
+O travessão indica que o histórico de melhorias não registrou o instante da
+primeira grade ótima. Nesses casos, o tempo da prova é um limite superior
+para esse instante.
 \end{minipage}
 \end{table}
 
@@ -934,7 +935,7 @@ $\rho_{\min}$ & Fração mínima de destruição & $0{,}02$ \\
 $\rho_{\max}$ & Fração máxima de destruição & $0{,}08$ \\
 $\kappa$ & Expoente de escolha por posição & 5 \\
 $k_r$ & Ordem do arrependimento & 5 \\
-$\eta$ & Amplitude absoluta do ruído de inserção & $0{,}1$ \\
+$\eta$ & Fator do ruído de inserção & $0{,}1$ \\
 $B$ & Período de atualização reativa & 60 \\
 $\delta$ & Expoente reativo & 2 \\
 $T_0$ & Temperatura inicial absoluta & 50 \\
@@ -951,6 +952,12 @@ $L$ & Tamanho da lista de candidatos & 3 \\
  & Chaves por aula & 1 ou 2 \\
 \bottomrule
 \end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Nos reparos com ruído do ALNS, a perturbação é uniforme em
+$[-\eta n_{\max},\eta n_{\max}]$, em que $n_{\max}$ é o maior número de
+alunos de uma disciplina na instância.
+\end{minipage}
 \end{table}
 
 \begin{table}[htbp]
@@ -959,9 +966,9 @@ $L$ & Tamanho da lista de candidatos & 3 \\
 com semente 7 e 180~s por execução. O negrito na coluna de referência indica
 ótimo comprovado. Em cada método, $t$ é o tempo total decorrido até a primeira
 ocorrência da melhor FO daquela execução, e o gap é $100(f-f^{\mathrm{ref}})/f^{\mathrm{ref}}$,
-com $f^{\mathrm{ref}}$ a melhor FO conhecida. Sem negrito, o gap é medido contra a melhor
-grade conhecida, não contra um ótimo. Em comp11, $f^{\mathrm{ref}}=0$ e o gap do BRKGA
-não é definido (n.d.).}
+com $f^{\mathrm{ref}}$ a melhor FO conhecida. Em comp11, $f^{\mathrm{ref}}=0$
+e o gap percentual é indefinido (n.d.) para ambos. Os excessos absolutos
+são 0 ponto no ALNS e 98 pontos no BRKGA.}
 \label{tab:itc-diagnostico}
 \input{../tabelas/itc_diagnostico_21.tex}
 \end{table}

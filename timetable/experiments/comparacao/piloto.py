@@ -50,13 +50,14 @@ def plano_piloto(
     horizonte: int | None = None,
     metodos: list[str] | None = None,
     perfil: str = "vazao",
+    iccsa: bool = False,
 ) -> dict:
     if perfil not in {"vazao", "faixas"}:
         raise ValueError("Perfil do piloto deve ser vazao ou faixas")
     if perfil == "faixas" and (problema != "ufes" or representativas
                               or metodos is not None and metodos != ["alns"]):
         raise ValueError("O perfil faixas exige UFES/ALNS e não aceita --representativas")
-    p = modelo(problema, "alns")
+    p = modelo(problema, "alns", iccsa=iccsa)
     if not math.isfinite(tempo) or tempo <= 0:
         raise ValueError("Tempo total deve ser positivo e finito")
     if not sementes or len(set(sementes)) != len(sementes) or any(s < 1 for s in sementes):
@@ -94,7 +95,7 @@ def plano_piloto(
         p["horizonte_resfriamento_iteracoes"] = horizonte
     p["configuracoes_piloto"] = {}
     for metodo in metodos:
-        modelo_metodo = modelo(problema, metodo)
+        modelo_metodo = modelo(problema, metodo, iccsa=iccsa)
         if problema == "itc2007_cbctt" and metodo == "brkga":
             p["perfil_brkga"] = {k: modelo_metodo[k] for k in (
                 "motor_brkga", "genes_por_aula", "decodificador_brkga", "espaco_parametros")}

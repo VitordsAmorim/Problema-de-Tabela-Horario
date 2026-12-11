@@ -1,0 +1,109 @@
+\section{Métodos de solução}
+\label{sec:metodos}
+
+\subsection{ALNS com seleção reativa}
+
+Na busca adaptativa em vizinhança ampla (ALNS)~\cite{ropke:06}, uma iteração
+modifica várias alocações que podem depender umas das outras. O algoritmo parte de uma
+grade completa, construída com semente própria, salva e reavaliada. Um operador de
+destruição retira aulas de uma cópia da grade corrente. Um operador de reparo tenta
+reinserir tanto essas aulas quanto as que já estavam ausentes. A grade resultante é
+a candidata da iteração. A busca conserva, em separado, a melhor grade completa
+e factível encontrada, denominada incumbente.
+
+Os operadores exploram características de cada modelo. Na UFES, o portfólio contém
+16 destrutivos e 11 reparos. Um destrutivo pode, por exemplo, retirar aulas de um
+professor com períodos vagos no dia para que o reparo reconsidere a sequência dessas
+aulas. Há reparos que priorizam a redução de uma parcela do custo, como as janelas do
+professor, e usam o custo total para desempatar posições. No ITC, os 12 destrutivos e
+cinco reparos operam sobre as regras UD2. Um destrutivo pode selecionar aulas
+isoladas no currículo ou alocadas em salas pequenas. Ao reinseri-las, o reparo
+considera também salas com menos lugares que alunos, computando o excesso segundo a
+penalidade oficial. A destruição da UFES toma como alvo uma fração fixa das aulas
+alocadas. O ITC sorteia uma fração do total de aulas a cada iteração, e a remoção
+de um bloco pode superar o alvo.
+
+Para avaliar a candidata $s$, a busca emprega a pontuação
+\begin{equation}
+  F(s) = \mathrm{FO}(s) + \pi u(s),
+  \label{eq:metodo-pontuacao}
+\end{equation}
+em que $\mathrm{FO}$ agrega as penalidades do modelo, $u(s)$ conta as aulas ausentes
+e $\pi$ determina o custo interno de deixar uma aula pendente. Essa distinção é
+importante quando a própria retirada de aulas elimina parte do custo. Considere,
+na UFES, quatro aulas de um professor e de um currículo, em uma sala, com custo
+apenas por janelas e isolamento. Nos períodos
+1, 4, 5 e 6 do mesmo dia, elas geram duas janelas e uma aula isolada, com custo
+$2\times 50 + 100 = 200$. Ao retirar as três últimas aulas, o custo cai a 100,
+mas três aulas ficam pendentes. Se o reparo as inserir nos períodos 2, 3 e 4, a
+grade completa passa a ter custo zero. É essa pontuação final que entra no
+histórico dos dois operadores.
+
+Cada família de operadores mantém seu próprio sorteio. Inicialmente, os operadores
+de cada família são experimentados sem reposição. Ao fim de um segmento de $B$
+iterações, calcula-se a média $M_i$ de $F$ sobre as candidatas reparadas em que o
+operador $i$ participou, inclusive as rejeitadas. Um operador que ficou sem uso
+recebe a média simples das médias dos operadores observados na família. A
+probabilidade de escolha no segmento seguinte é
+\begin{equation}
+  P_i =
+  \frac{\max(M_i,\varepsilon)^{-\delta}}
+       {\sum_{j \in G}\max(M_j,\varepsilon)^{-\delta}},
+  \qquad \varepsilon=10^{-9},
+  \label{eq:metodo-reativo}
+\end{equation}
+em que $G$ é a família e $\delta$ regula a preferência por menores médias. Como
+os dois operadores recebem a pontuação da mesma candidata, essas médias refletem
+as combinações efetivamente sorteadas. Atribuir um efeito isolado a um operador
+exigiria outra comparação.
+
+O recozimento simulado decide se a candidata passa a ser a grade corrente. Uma
+piora elegível de magnitude $\Delta=F(s)-F(s_{\mathrm{corrente}})>0$ é aceita
+com probabilidade $\exp(-\Delta/T)$. A temperatura decresce geometricamente de
+$T_0$ até $T_{\min}$ em um horizonte de $H$ iterações e permanece nesse piso
+enquanto houver tempo. Assim, a busca pode sair de uma grade completa e voltar
+a ela por uma sequência distinta de inserções. Uma atualização da incumbente
+exige uma grade completa com FO menor e validada dentro do prazo.
+
+\subsection{BRKGA e decodificação das chaves}
+
+No algoritmo genético de chaves aleatórias enviesadas (BRKGA)~\cite{goncalves:11},
+um indivíduo representa decisões de construção por um vetor de chaves reais em
+$[0,1)$. A cada geração, os melhores indivíduos da população passam diretamente
+à geração seguinte. Novos indivíduos provêm de mutantes com chaves aleatórias
+uniformes e de cruzamentos entre um indivíduo da elite e outro de fora dela. Em
+cada posição de um filho, a chave do genitor de elite é herdada com probabilidade
+$\rho>0{,}5$. A avaliação de um indivíduo depende da grade produzida por um
+decodificador determinístico. A variante empregada segue o motor clássico, sem
+uma etapa de busca local.
+
+O decodificador constrói cada grade a partir das aulas pendentes. Na UFES, as
+aulas fixas têm prioridade e a referência fornece o professor a preservar.
+Mantêm-se também o horário fixado e a sala quando especificada. Dentro de cada
+grupo, escolhe-se a aula com o menor número de combinações admissíveis de
+período, recurso e professor. No ITC, a dificuldade é medida pelo número de pares
+período--sala ainda admissíveis. Em ambos os casos, a chave de prioridade e,
+em seguida, o identificador da aula resolvem os empates. Depois de cada
+inserção, as opções que passaram a conflitar com a grade são excluídas.
+
+Para a aula escolhida, o decodificador ordena as inserções admissíveis por custo
+e conserva até $L$ opções de menor custo. Na UFES, o cálculo considera as seis
+parcelas ponderadas da grade após a inserção. No ITC, usa a variação nas quatro
+parcelas UD2. Se a lista contém $m>0$ opções, a chave de escolha $q$ seleciona a
+posição $1+\lfloor mq\rfloor$. Com uma chave por aula, o valor usado ao desempatar
+a prioridade também escolhe a posição. Com duas chaves, um segundo bloco de genes
+controla a inserção. Por exemplo, para três opções, uma chave compartilhada
+$0{,}20$ escolhe a primeira. Preservar essa prioridade e usar $0{,}80$ como
+segunda chave escolhe a terceira. O estudo das representações no ITC mantém a
+mesma regra de construção e usa em ambos os casos o motor de evolução em C++
+com decodificação e avaliação em Python.
+
+Quando a lista está vazia, a aula fica pendente e a decodificação prossegue. A
+classificação dos indivíduos minimiza, em ordem lexicográfica, o indicador de
+infactibilidade, o número de outras violações rígidas, as aulas faltantes e a FO.
+Entre grades completas e factíveis, basta comparar a FO. O avaliador completo
+confere cada decodificação terminada, e a melhor factível passa por nova verificação
+antes da publicação. Uma execução que termina sem tal grade conta no cálculo da
+taxa de factibilidade. A comparação entre métodos considera a qualidade entregue
+no mesmo tempo total, que inclui formar a população do BRKGA e, para o ALNS, o
+custo da construção inicial medido na máquina da campanha.
