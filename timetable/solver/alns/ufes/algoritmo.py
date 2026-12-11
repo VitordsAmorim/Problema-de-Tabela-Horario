@@ -256,8 +256,8 @@ def _atualizar_temperatura(execucao: ExecucaoALNS, passo: AvaliacaoPasso, iterac
     if controle.reheater is not None:
         controle.reheater.registrar_iteracao(melhorou_global=passo.melhorou_global)
         if controle.reheater.deve_reheat():
-            controle.temperatura = controle.reheater.reheat(
-                objetivo_incumbente=estado.avaliacao.objetivo
+            controle.atualizar_temperatura(
+                controle.reheater.reheat(objetivo_incumbente=estado.avaliacao.objetivo), iteracao,
             )
             controle.destroy_limit_offset = iteracao
             busca.acompanhamento.eventos_reheat.append(
@@ -285,7 +285,9 @@ def _atualizar_temperatura(execucao: ExecucaoALNS, passo: AvaliacaoPasso, iterac
         )
     else:
         rho = controle.taxa_resfriamento
-    controle.temperatura = resfriar(controle.temperatura, controle.temperatura_minima, rho)
+    controle.atualizar_temperatura(
+        resfriar(controle.temperatura, controle.temperatura_minima, rho), iteracao,
+    )
 
 
 def alns_search(

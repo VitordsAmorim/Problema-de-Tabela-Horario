@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 11/12/2026 — Preparação da avaliação prospectiva e dos pilotos ICCSA
+
+Alegre 2025/2 integra as seis instâncias da avaliação prospectiva UFES por aprovação
+do autor e hash da entrada. O prazo da comparação será decidido no treino. A procedência
+das elites acompanha cada plano. O ALNS UFES registra o primeiro instante no piso
+térmico para que o piloto possa mostrar quanto do prazo decorreu após o resfriamento.
+A VIX tem disponibilidade confirmada em janelas de até 60 h. O início da campanha aguarda
+a conferência local e a liberação do autor. [Preparação da campanha](docs/campanha_iccsa/README.md).
+
 ## 10/12/2026 — Duas partições e pilotos ICCSA em uma chamada na VIX
 
 A campanha ICCSA reúne `comp01`–`comp14` no treino e reserva `comp15`–`comp21`

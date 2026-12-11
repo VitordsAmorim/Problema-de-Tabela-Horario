@@ -25,6 +25,7 @@ def conferir_comparabilidade(manifestos: list[dict]) -> None:
     base = manifestos[0]
     bracos = set()
     planos_brkga = []
+    decisoes_ufes = set()
     for m in manifestos:
         p = m["plano"]
         if p["parallel"] != 1 or len(p["configuracoes"]) != 1:
@@ -37,6 +38,16 @@ def conferir_comparabilidade(manifestos: list[dict]) -> None:
         equivalencias = base["plano"].get("equivalencias_declaradas", [])
         if p.get("equivalencias_declaradas", []) != equivalencias:
             raise ValueError("Comparações exigem as mesmas equivalências declaradas")
+        if p.get("avaliacao_ufes", "independente") != base["plano"].get(
+            "avaliacao_ufes", "independente"
+        ):
+            raise ValueError("Comparações exigem a mesma modalidade de avaliação UFES")
+        origem = p.get("selecao_origem", {})
+        if origem.get("tipo") == "elites_iccsa_ufes":
+            decisao = origem["decisao"]
+            decisoes_ufes.add((decisao, m["entradas_sha256"][decisao]))
+        else:
+            decisoes_ufes.add(None)
         if m["ambiente"] != base["ambiente"] or m["codigo"] != base["codigo"]:
             raise ValueError("Comparação exige mesma máquina, ambiente e revisão")
         for nome in p["instancias"]:
@@ -55,6 +66,8 @@ def conferir_comparabilidade(manifestos: list[dict]) -> None:
         bracos.add(braco)
         if p["metodo"] == "brkga":
             planos_brkga.append(p)
+    if len(decisoes_ufes) > 1:
+        raise ValueError("As duas elites UFES exigem a mesma decisão pós-piloto")
     if len(planos_brkga) > 1:
         if "brkga" in bracos:
             raise ValueError("Comparar representações exige genes_por_aula nos dois planos")

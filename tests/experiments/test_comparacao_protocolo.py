@@ -49,8 +49,7 @@ def test_divisao_ufes_tem_tres_instancias_de_cada_campus_por_bloco(metodo):
     assert set(p["instancias"]) == set(p["instancias_sintonia"]) == treino
     assert set(p["aprovacoes_ufes"]) == teste
     assert p["aprovacoes_ufes"]["ALG_20252"]["independencia_historica"] is False
-    assert "não é teste historicamente independente" in (
-        p["aprovacoes_ufes"]["ALG_20252"]["auditoria_outras_maquinas"])
+    assert p["aprovacoes_ufes"]["ALG_20252"]["avaliacao_prospectiva"] is True
     assert all(p["entradas"][n]["inicial"] ==
                "PREENCHER_INICIAL_MEDIDA_NESTA_MAQUINA.json"
                for n in ("ALG_20251", "VIX_20251"))

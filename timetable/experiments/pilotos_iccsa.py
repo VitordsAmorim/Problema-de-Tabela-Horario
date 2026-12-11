@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import platform
 import shutil
@@ -11,12 +12,12 @@ import sys
 from functools import partial
 from pathlib import Path
 
-from timetable.problems.ufes.contexto import montar_contexto
 from timetable.solver.brkga import compilar_api
 from timetable.solver.brkga.itc2007 import decodificador_itc
 
-from .artefatos import carregar_inicial, sha256_arquivo
+from .artefatos import sha256_arquivo
 from .brkga import assinatura_execucao
+from .certificacao_iccsa import REFERENCIAS_ITC, certificar_registro, preparar_validador
 from .comparacao import piloto
 from .comparacao.adaptadores import parametros
 from .comparacao.campanha import gravar, ler
@@ -30,15 +31,11 @@ from .comparacao.protocolo import (
 from .comparacao.protocolo import ambiente as ambiente_atual
 from .comparacao_vix_24h import ambiente_vix, verificar_api
 from .execucao_dedicada import VARIAVEL_JOB, impedir_suspensao, proteger_processos, vincular_worker
-from .execucao_vix_24h import _reavaliar
 from .irace_sequencia import congelar
 from .irace_vix import etapa_preservada
-from .itc import exportar_oficial
 from .itc_lote_metodos import preparar_iniciais as construir_itc
 from .itc_lote_validacao import (
     SHA256_FONTE_VALIDADOR,
-    avaliar_execucao,
-    compilar_validador,
     ler_referencias,
 )
 from .perfil_vix_24h import auditar_sementes, carregar_perfil
@@ -50,7 +47,6 @@ from .revisoes import identificar
 RAIZ = Path(__file__).resolve().parents[2]
 NOME = "pilotos_iccsa_vix"
 ITC = "itc2007_cbctt"
-REFERENCIAS_ITC = "config/itc2007/cb_ctt/referencias_publicadas.json"
 VALIDADOR = "tests/fixtures/itc2007/validator.cc"
 
 
@@ -151,40 +147,8 @@ def _certificar(raiz: Path, plano: dict, tarefa: dict, pasta: Path, validador: P
     registros = listar_registros(pasta / tarefa["id"] / "resultado")
     if len(registros) != 1:
         raise ValueError("A tarefa deve produzir um registro canônico")
-    r = ler_registro(registros[0])
-    if r["execucao_status"] != "concluida" or not r["orcamento"]["orcamento_completo"]:
-        raise ValueError("Execução interrompida ou incompleta não pode receber certificado")
-    nome, metodo = tarefa["instancia"], tarefa["metodo"]
-    entrada = plano["entradas"][nome]
-    instancia = raiz / entrada["arquivo"]
-    if (r["run_id"] != tarefa["id"] or r[f"seed_{metodo}"] != tarefa["seed"]
-            or r["contabilidade"]["limite_s"] != tarefa["limite_s"]
-            or r["instancia_sha256"] != sha256_arquivo(instancia)):
-        raise ValueError("Identidade, semente, instância ou prazo divergentes da tarefa")
-    registro_sha = identidade(r)
-    if plano["problema"] == ITC:
-        grade = None
-        if r["depois"] is not None:
-            grade = pasta / "grade.txt"
-            exportar_oficial(r, grade)
-        refs = ler_referencias(raiz / REFERENCIAS_ITC, {nome: instancia})
-        prova = avaliar_execucao(r, instancia, grade, validador, refs, pasta / "validador.log")
-        if prova["status_validacao"] not in {"certificada", "sem_solucao"}:
-            raise ValueError(prova["erro_validacao"])
-    else:
-        ctx = montar_contexto(instancia)
-        inicial, _ = carregar_inicial(
-            raiz / entrada["inicial"], instancia, ctx, seed_esperada=entrada["seed_construcao"],
-            sha256_esperado=entrada["inicial_sha256"], manifesto_obrigatorio=True,
-        )
-        ref_sha = (r["construcao"]["arquivo_sha256"] if metodo == "alns"
-                   else r["entrada"]["referencia_fixas"]["sha256"])
-        if ref_sha != entrada["inicial_sha256"]:
-            raise ValueError("A busca UFES usou uma grade diferente da inicial congelada")
-        _reavaliar(r, ctx, inicial.professores_fixos)
-        prova = {"status_validacao": "certificada" if r["depois"] else "sem_solucao"}
-    return {**prova, "registro": registros[0].relative_to(raiz).as_posix(),
-            "registro_sha256": registro_sha}
+    path = registros[0]
+    return certificar_registro(raiz, plano, tarefa, pasta, validador, path, ler_registro(path))
 
 
 def _medir(raiz: Path, pedido: dict, pasta: Path) -> dict:
@@ -232,9 +196,14 @@ def _executar_worker(tentativa: Path) -> None:
     gravar(tentativa / "medicao.json", _medir(RAIZ, pedido, tentativa))
 
 
-def preparar_validador(raiz: Path, tentativa: Path) -> dict:
-    arquivo = compilar_validador(raiz, tentativa)
-    return {"arquivo": arquivo.relative_to(raiz).as_posix()}
+def auditar_sementes_pilotos(raiz: Path, planos: dict) -> dict:
+    """Confere os dois grupos de sementes nos acervos locais, sem iniciar os pilotos."""
+    return {
+        problema: auditar_sementes(
+            raiz, grupo["alns"], problema="itc" if problema == ITC else "ufes",
+        )
+        for problema, grupo in planos.items()
+    }
 
 
 def executar(raiz: Path, planos: dict, tarefas: list[dict], codigo: dict, ambiente: dict) -> None:
@@ -255,12 +224,7 @@ def executar(raiz: Path, planos: dict, tarefas: list[dict], codigo: dict, ambien
         })
         auditoria = controle / "auditoria_sementes.json"
         if not auditoria.exists():
-            gravar(auditoria, {
-                problema: auditar_sementes(
-                    raiz, grupo["alns"], problema="itc" if problema == ITC else "ufes",
-                )
-                for problema, grupo in planos.items()
-            })
+            gravar(auditoria, auditar_sementes_pilotos(raiz, planos))
         provas = ler(auditoria)
         for problema, grupo in planos.items():
             if (provas[problema]["sementes_sha256"] != identidade(grupo["alns"]["sementes"])
@@ -321,7 +285,7 @@ def executar(raiz: Path, planos: dict, tarefas: list[dict], codigo: dict, ambien
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("etapa", choices=("conferir", "executar", "status", "worker"))
+    ap.add_argument("etapa", choices=("conferir", "auditar-sementes", "executar", "status", "worker"))
     ap.add_argument("tentativa", type=Path, nargs="?")
     args = ap.parse_args(argv)
     if args.etapa == "worker":
@@ -330,6 +294,9 @@ def main(argv: list[str] | None = None) -> int:
         _executar_worker(args.tentativa)
         return 0
     planos = planos_pilotos(RAIZ)
+    if args.etapa == "auditar-sementes":
+        print(json.dumps(auditar_sementes_pilotos(RAIZ, planos), indent=2, ensure_ascii=False))
+        return 0
     tarefas = fila(planos)
     for problema in planos:
         grupo = [t for t in tarefas if t["problema"] == problema]

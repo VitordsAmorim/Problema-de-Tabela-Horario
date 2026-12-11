@@ -37,12 +37,34 @@ Esse é o orçamento total de cada chamada do irace, da seleção e da avaliaç�
    Registrar chamadas solicitadas e realizadas por cenário. Orçar também verificações,
    pilotos, seleção e gravação. Com cinco sementes de seleção, cada configuração distinta
    reavaliada nas 14 instâncias de treino acrescenta 70 execuções, ou 1 h 31 min nominais.
+   Se os dois pilotos, a sintonia e as duas avaliações oficiais precisarem caber em uma
+   única janela de 60 h, executar as 200 chamadas de cada rodada excede o orçamento
+   nominal no cenário de 480 s para a UFES. Os pilotos somam 10 h 15 min 36 s, o racing soma 26 h e as avaliações
+   somam 20 h 33 min. Mesmo reavaliando apenas uma configuração por braço, a seleção
+   acrescenta 4 h 33 min, totalizando **61 h 21 min 36 s** antes dos custos adicionais.
 
 ## Uma chamada de terminal para a fila de sintonia
 
-O lançador desta entrega precisa ser preparado e testado na revisão que será publicada.
-Na VIX, o ponto de entrada previsto é um único BAT chamando diretamente o Python da
-venv do projeto. Depois de congelados os planos, o lançador deve percorrer a fila nesta ordem.
+Após a decisão do autor, o [lançador da VIX](../../scripts/experimentos/fila_iccsa_vix.bat)
+recebe uma pasta em `outputs` com dois arquivos JSON. Guarde as decisões junto aos dados
+da campanha para preservar a revisão que mediu os pilotos.
+
+- `itc.json` contém `nome` da nova fila, `max_experiments` por rodada, `seeds_irace`
+  (uma lista de sementes de rodada para cada chave `alns`, `brkga_uma_chave` e
+  `brkga_duas_chaves`), `sementes_selecao` comuns, `sementes_final` com dez valores,
+  `decisao_treino` e `justificativa_orcamento`. Os três braços usam o mesmo número
+  de rodadas e o mesmo teto. Os resumos do piloto fornecem o domínio de cada braço.
+- `ufes.json` contém a decisão sobre o prazo, o horizonte térmico e as dez sementes
+  da avaliação, com a justificativa e os hashes do piloto. Consulte a
+  [preparação dos planos UFES](04-avaliacao.md).
+
+Na raiz do projeto, `scripts\experimentos\fila_iccsa_vix.bat conferir "pasta das decisões"`
+confere as listas de sementes e as rodadas. Antes de preparar a fila, o modo
+`auditar-sementes` permite conferir essas novas sementes no acervo de cada computador.
+O modo `executar` inicia ou retoma a fila
+após conferir ambiente, pilotos e auditoria local. Cada seleção precisa produzir uma
+vencedora elegível antes que o executor prepare as referências e abra as matrizes oficiais.
+As três sintonias usam a seguinte ordem.
 
 | Ordem | Cenário | O que a seleção produzirá |
 |---|---|---|

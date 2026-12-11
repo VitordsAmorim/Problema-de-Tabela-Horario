@@ -36,7 +36,10 @@ de teste. A segunda chamada percorre ALNS, BRKGA de uma chave e BRKGA de duas ch
 sequência, seleciona as configurações e executa as avaliações oficiais autorizadas. Empate
 sem vencedor pela regra registrada, ausência de configuração elegível ou falha irrecuperável
 devolvem a decisão ao autor. Recibos por etapa permitem retomar o trabalho concluído.
-A segunda chamada pertence à entrega de sintonia, ainda em planejamento.
+A [segunda chamada](../../scripts/experimentos/fila_iccsa_vix.bat) recebe a pasta das
+decisões tomadas após os pilotos. A VIX poderá trabalhar por 12, 24, 48 ou até 60 horas
+ininterruptas. O autor determinará o teto de sintonia ao conhecer a vazão e dimensionar a
+reavaliação das elites. A disponibilidade está confirmada e o início continua suspenso.
 O comando de pilotos encerra após o relatório de treino.
 As instruções de sincronização e conferência estão na [entrega 1](01-preparacao.md).
 

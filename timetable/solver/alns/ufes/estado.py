@@ -20,7 +20,7 @@ from timetable.utils.operator_metrics import OperatorMetricsCollector
 from .catalogo import _OperatorState
 from .features import DestroyLimitDecrescente, PenalidadeInviabAdaptativa, Reheater
 from .parametros import ParametrosALNS
-from .resultado import TentativaInterrompida, TrajetoriaALNS
+from .resultado import AlcancePiso, TentativaInterrompida, TrajetoriaALNS
 
 
 class ContextoALNS(Protocol):
@@ -62,6 +62,13 @@ class PortfolioALNS:
     seletor_repair: SelecaoReativa
 
 
+def medir_piso(orcamento: Orcamento, iteracao: int) -> AlcancePiso:
+    """Data o primeiro alcance na mesma origem monotônica dos eventos de FO."""
+    instante = orcamento.relogio()
+    return {"iteracao": iteracao, "tempo_s": instante - orcamento.inicio,
+            "no_prazo": not orcamento.expirou(instante)}
+
+
 @dataclass
 class ControleExecucao:
     orcamento: Orcamento
@@ -74,6 +81,13 @@ class ControleExecucao:
     reheater: Reheater | None
     repair_p_max_noise: float
     destroy_limit_offset: int = 0
+    primeiro_piso: AlcancePiso | None = None
+
+    def atualizar_temperatura(self, temperatura: float, iteracao: int) -> None:
+        self.temperatura = temperatura
+        if (self.primeiro_piso is None and temperatura == self.temperatura_minima
+                and self.orcamento.limite_iteracoes is None):
+            self.primeiro_piso = medir_piso(self.orcamento, iteracao)
 
 
 @dataclass

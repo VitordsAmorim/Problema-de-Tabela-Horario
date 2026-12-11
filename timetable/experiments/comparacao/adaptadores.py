@@ -87,6 +87,12 @@ def executar(
         "configuracao": cfg["id"],
         "escopo_orcamento": "total_contabilizado",
     }
+    if plano.get("avaliacao_ufes") == "prospectiva":
+        aprovacao = plano["aprovacoes_ufes"][tarefa["instancia"]]
+        protocolo.update(avaliacao_ufes="prospectiva",
+                         instancia_aprovada_sha256=aprovacao["sha256"])
+        if "independencia_historica" in aprovacao:
+            protocolo["independencia_historica"] = aprovacao["independencia_historica"]
     for campo in ("seed_irace", "rodada_irace"):
         if campo in tarefa:
             protocolo[campo] = tarefa[campo]

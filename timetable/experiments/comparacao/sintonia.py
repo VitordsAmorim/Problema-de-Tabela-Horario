@@ -368,3 +368,23 @@ def plano_selecao(pasta: Path, *, nome: str, sementes: list[int]) -> dict:
     if not p["instancias"]:
         raise ValueError("Sem instâncias declaradas para o escopo de seleção")
     return p
+
+
+def plano_final(pasta: Path, *, nome: str, sementes: list[int]) -> dict:
+    from .analise import resumir
+    from .planejamento import conferir_sementes_planejadas
+
+    m = ler(pasta / "manifesto.json")
+    r = resumir(pasta)
+    p = m["plano"]
+    if p["etapa"] != "selecao" or r["vencedor_sem_empate"] is None:
+        raise ValueError("É necessária seleção concluída, factível e sem empate no primeiro posto")
+    conferir_sementes_planejadas(p, "avaliacao_final", sementes)
+    return {
+        **p, "nome": nome, "etapa": "avaliacao_final", "parallel": 1,
+        "configuracoes": [c for c in p["configuracoes"] if c["id"] == r["vencedor_sem_empate"]],
+        "sementes_utilizadas": sorted(set(p.get("sementes_utilizadas", []) + p["sementes"])),
+        "sementes": sementes, "instancias": p["particoes"]["avaliacao_final"],
+        "selecao_origem": {"pasta": str(pasta), "manifesto_sha256": m["sha256"],
+                           "resumo_sha256": identidade(r)},
+    }

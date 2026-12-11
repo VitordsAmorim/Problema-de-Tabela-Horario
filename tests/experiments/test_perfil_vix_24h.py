@@ -7,6 +7,7 @@ import pytest
 
 from tests.apoio.caminhos import RAIZ
 from timetable.experiments import perfil_vix_24h as fluxo
+from timetable.experiments.colecao import conectar, gravar_item
 from timetable.experiments.comparacao.protocolo import tarefas, validar_particoes
 
 pytestmark = pytest.mark.rapido
@@ -78,3 +79,59 @@ def test_auditoria_detecta_acervo_e_reserva_e_permite_retomada(tmp_path):
     proprio.parent.mkdir(parents=True)
     registro.rename(proprio)
     assert fluxo.auditar_sementes(tmp_path, p)["registros"] == 0
+
+
+def test_auditoria_itc_consulta_envelope_sem_restaurar_inicial_e_verifica_digest(tmp_path):
+    raiz = tmp_path / "outputs/acervo/itc/legacy/brkga/comparacao/resultados"
+    chave = "comp01/alns_seed11.json"
+    envelope = {
+        "tipo": "execucao_alns", "versao": 2, "run_id": "alns_seed11", "seed_alns": 11,
+        "_armazenamento": {"formato": "colecao_v3", "inicial": "a" * 64},
+    }
+    with conectar(raiz, escrita=True) as db:
+        gravar_item(db, "registros", chave, envelope)
+    p = {"nome": "pilotos_iccsa_vix", "sementes": [862601, 862602]}
+    assert fluxo.auditar_sementes(tmp_path, p, problema="itc")["registros"] == 1
+    with pytest.raises(ValueError, match="11"):
+        fluxo.auditar_sementes(tmp_path, {**p, "sementes": [11]}, problema="itc")
+    with conectar(raiz, escrita=True) as db:
+        db.execute("UPDATE registros SET digest='divergente'")
+    with pytest.raises(ValueError, match="Hash divergente"):
+        fluxo.auditar_sementes(tmp_path, p, problema="itc")
+
+
+def test_recibo_nao_mascara_colisao_nem_semente_ausente_no_registro(tmp_path):
+    base = tmp_path / "outputs/ufes/alns/campanhas/antiga"
+    registro = base / "resultados/inst/a.json"
+    registro.parent.mkdir(parents=True)
+    (base / "conclusao.json").write_text(
+        '{"tarefa":{"id":"a","instancia":"inst","seed":7}}', encoding="utf-8",
+    )
+    p = {"nome": "nova", "sementes": [11]}
+    registro.write_text('{"tipo":"execucao_alns","versao":1,"seed_alns":11}', encoding="utf-8")
+    with pytest.raises(ValueError, match="11"):
+        fluxo.auditar_sementes(tmp_path, p)
+    registro.write_text('{"tipo":"execucao_alns","versao":1}', encoding="utf-8")
+    with pytest.raises(ValueError, match="semente de busca"):
+        fluxo.auditar_sementes(tmp_path, p)
+    registro.write_text("{", encoding="utf-8")
+    with pytest.raises(ValueError, match="JSON ilegível"):
+        fluxo.auditar_sementes(tmp_path, p)
+
+
+def test_sorteios_irace_incluem_rodadas_sem_conclusao_e_arquivos_homonimos(tmp_path):
+    p = {"nome": "fila_nova", "sementes": [862601]}
+    fonte = tmp_path / "outputs/itc/alns/campanhas/fila_nova/rodadas/r01/sementes.csv"
+    fonte.parent.mkdir(parents=True)
+    fonte.write_text('"instanceID","seed"\n1,862601\n', encoding="utf-8")
+    assert fluxo.auditar_sementes(tmp_path, p, problema="itc")["csv_irace"] == 0
+    with pytest.raises(ValueError, match="862601"):
+        fluxo.auditar_sementes(tmp_path, p, problema="itc", excluir_propria=False)
+    fonte.write_text("seed\n21\n34\n", encoding="utf-8")
+    prova = fluxo.auditar_sementes(tmp_path, p, problema="itc", excluir_propria=False)
+    assert (prova["arquivos"], prova["csv_irace"], prova["linhas_csv_irace"]) == (0, 1, 2)
+    for invalido in ("seed\n", "indice\n1\n", "instanceID,seed\n1,inválida\n",
+                     "seed\n1,2\n", "instanceID,seed\n,11\n"):
+        fonte.write_text(invalido, encoding="utf-8")
+        with pytest.raises(ValueError, match="sementes.csv"):
+            fluxo.auditar_sementes(tmp_path, p, problema="itc", excluir_propria=False)

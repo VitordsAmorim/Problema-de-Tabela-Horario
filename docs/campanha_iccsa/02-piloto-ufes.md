@@ -23,9 +23,16 @@ alternar a ordem entre sementes e contrabalançar qual método começa entre as 
 Uma retomada deve aproveitar os pares já certificados e manter a ordem prevista.
 
 No ALNS, usar o mesmo objeto de inicial factível em cada uma das três sementes da
-instância. Debitar a preparação e o custo da construção medido na VIX. Manter os parâmetros
-da elite, inclusive o horizonte térmico original de **4.757 iterações**, para que nesta
-passagem só mude o tempo disponível. Registrar quando a temperatura chega ao piso.
+instância. Debitar a preparação e o custo da construção medido na VIX. A elite parte
+de **30,362505**, tem temperatura mínima de **1,895995** e horizonte de **4.757 iterações**.
+Manter esses parâmetros para que nesta
+passagem só mude o tempo disponível. O ALNS registra a primeira vez que a temperatura
+efetiva iguala o piso. A iteração zero identifica uma busca já iniciada no piso.
+Para cada semente, `marcos_ufes.csv` informa a iteração e o instante no relógio total,
+incluindo preparação e construção creditada. A coluna `situacao_piso` distingue o
+alcance dentro e fora do prazo, o piso nunca atingido e os registros antigos sem
+essa medição. O instante exato da expiração já conta como fora do prazo da busca.
+
 No BRKGA, usar a referência de aulas fixas correspondente à mesma instância, a API C++ e
 uma chave por aula. A preparação e a formação da população inicial consomem parte do
 orçamento. Em ambos, a busca continua até o prazo e conserva os eventos da melhor grade factível.

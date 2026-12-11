@@ -59,7 +59,7 @@ def test_matriz_comum_de_treino_e_representacoes(tmp_path):
     assert len({p["decodificador_brkga"] for p in brkga}) == 2
 
 
-@pytest.mark.parametrize("etapa", ["conferir", "status"])
+@pytest.mark.parametrize("etapa", ["conferir", "status", "auditar-sementes"])
 def test_consulta_do_piloto_na_brisingr_nao_cria_campanha(etapa, tmp_path, monkeypatch):
     planos = pilotos.planos_pilotos(RAIZ)
     entradas = planos[pilotos.ITC]["alns"]["entradas"].values()

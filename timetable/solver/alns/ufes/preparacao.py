@@ -36,6 +36,7 @@ from .estado import (
     ControleExecucao,
     EstadoBusca,
     PortfolioALNS,
+    medir_piso,
     pontuacao_aceitacao,
 )
 from .features import DestroyLimitDecrescente, PenalidadeInviabAdaptativa, Reheater, estimar_p_max
@@ -160,6 +161,9 @@ def preparar_busca(
             temperatura_minima=termico.temperatura_minima,
             iters=parametros.orcamento.iters,
         )
+    piso_inicial = None
+    if orcamento_temporal is not None and temperatura == minima:
+        piso_inicial = medir_piso(orcamento_temporal, iteracao=0)
     best_global, best_chave, best_sol = capturar_incumbente(
         sol,
         avaliacao,
@@ -235,6 +239,7 @@ def preparar_busca(
         penalidade,
         reheater,
         p_max_noise,
+        primeiro_piso=piso_inicial,
     )
     return BuscaPreparada(
         aula_por_id, conflitos, total_aulas, portfolio, estado, controle, acompanhamento

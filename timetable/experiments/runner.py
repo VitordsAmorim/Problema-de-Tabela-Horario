@@ -275,6 +275,7 @@ def run_instance(
         }
         payload["alns"]["historico_fo"] = [inicial_registrada, *bruto.historico_fo[1:]]
         payload["alns"]["tentativa_interrompida"] = bruto.tentativa_interrompida
+        payload["alns"]["primeiro_piso"] = bruto.primeiro_piso
         payload["orcamento"]["criterio"] = "tempo"
         payload["orcamento"]["motivo_parada"] = "interrupcao" if bruto.interrompido else "tempo"
         payload["orcamento"]["orcamento_completo"] = not bruto.interrompido

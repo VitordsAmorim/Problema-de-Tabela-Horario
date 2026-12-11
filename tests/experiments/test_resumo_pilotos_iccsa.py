@@ -30,6 +30,26 @@ def test_marcos_inclusivos_com_ausencia_fo_zero_e_evento_fora_do_prazo():
         resumir([busca(1, []), busca(1, [])])
 
 
+def test_marco_do_piso_distingue_ausencia_de_medicao_e_prazo():
+    base = {"problema": "ufes", "instancia": "Toy", "braco": "alns", "configuracao": "elite",
+            "eventos_melhoria": []}
+    medicoes = [
+        {**base, "seed": 1},
+        {**base, "seed": 2, "primeiro_piso": None},
+        {**base, "seed": 3, "primeiro_piso": {
+            "iteracao": 0, "tempo_total_s": 7, "no_prazo": True}},
+        {**base, "seed": 4, "primeiro_piso": {
+            "iteracao": 4758, "tempo_total_s": 480.01, "no_prazo": False}},
+        {**base, "seed": 1, "braco": "brkga_1chave"},
+    ]
+    marcos = resumir(medicoes)["marcos_ufes"]
+    assert [(m["situacao_piso"], m["iteracao_piso"], m["tempo_total_piso_s"]) for m in marcos] == [
+        ("sem_medicao", None, None), ("nao_atingido", None, None),
+        ("atingido_no_prazo", 0, 7), ("atingido_fora_do_prazo", 4758, 480.01),
+        ("nao_se_aplica", None, None),
+    ]
+
+
 def test_selecao_iccsa_no_treino_sem_abrir_o_teste():
     p = modelo("itc2007_cbctt", "alns", iccsa=True)
     assert p["particoes"]["validacao"] == [] and p["escopo_selecao"] == "treino"

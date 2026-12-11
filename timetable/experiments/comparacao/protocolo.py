@@ -111,6 +111,11 @@ def validar_plano(
     if plano.get("versao") != 1 or plano.get("problema") not in {"ufes", "itc2007_cbctt"}:
         raise ValueError("Versão ou problema do plano inválido")
     conferir_protocolo_ativo(plano)
+    if "avaliacao_ufes" in plano and (
+        plano["problema"] != "ufes" or plano["etapa"] not in ETAPAS_FINAIS
+        or plano["avaliacao_ufes"] not in ("prospectiva", "independente")
+    ):
+        raise ValueError("Modalidade de avaliação reservada às etapas finais UFES")
     if plano.get("metodo") not in {"alns", "brkga"} or plano.get("etapa") not in ETAPAS:
         raise ValueError("Método ou etapa inválido")
     from .motor_brkga import conferir_motor
@@ -357,9 +362,16 @@ def conferir_origem(plano: dict, codigo: dict) -> None:
     if campo not in plano:
         raise ValueError(f"Etapa exige procedência: {campo}")
     ref = plano[campo]
-    pasta = Path(ref["pasta"])
     from timetable.experiments.revisoes import raiz_dados
 
+    if ref.get("tipo") == "elites_iccsa_ufes":
+        from .avaliacao_ufes_iccsa import conferir_origem_ufes_iccsa
+
+        if campo != "selecao_origem":
+            raise ValueError("A origem de elites ICCSA exige a avaliação final UFES")
+        conferir_origem_ufes_iccsa(plano, raiz_dados(), codigo)
+        return
+    pasta = Path(ref["pasta"])
     if not pasta.is_absolute():
         pasta = raiz_dados() / pasta
     m = json.loads((pasta / "manifesto.json").read_bytes())

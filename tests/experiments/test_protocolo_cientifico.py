@@ -68,7 +68,16 @@ def test_exposicao_comprovada_impede_independencia_sem_acervo_local(tmp_path):
              "aprovacoes_ufes": {nome: vigente["aprovacoes_ufes"][nome]}}
     assert not (tmp_path / "outputs").exists()
     assert usos_locais(tmp_path, [nome])["instancias"][nome] == []
-    with pytest.raises(ValueError, match="uso anterior em sintonia.*não é independente"):
+    with pytest.raises(ValueError, match="não atesta independência histórica"):
+        conferir_teste_ufes(plano, tmp_path)
+    plano["avaliacao_ufes"] = "prospectiva"
+    conferir_teste_ufes(plano, tmp_path)
+    salvar(tmp_path / "outputs/desconhecido/plano.json",
+           {"etapa": "sintonia", "instancias": [nome]})
+    with pytest.raises(ValueError, match="escolha de parâmetros"):
+        conferir_teste_ufes(plano, tmp_path)
+    entrada.write_bytes(b"dados alterados")
+    with pytest.raises(ValueError, match="confirmar instituição"):
         conferir_teste_ufes(plano, tmp_path)
 
 

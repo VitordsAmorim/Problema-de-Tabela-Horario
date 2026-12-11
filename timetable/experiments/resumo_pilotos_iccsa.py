@@ -25,6 +25,21 @@ def trajetoria(medicao: dict) -> list[float | None]:
     return pontos
 
 
+def _marco_piso(medicao: dict) -> dict:
+    evento = medicao.get("primeiro_piso")
+    if medicao["braco"] != "alns":
+        situacao = "nao_se_aplica"
+    elif "primeiro_piso" not in medicao:
+        situacao = "sem_medicao"
+    elif evento is None:
+        situacao = "nao_atingido"
+    else:
+        situacao = "atingido_no_prazo" if evento["no_prazo"] else "atingido_fora_do_prazo"
+    return {"situacao_piso": situacao,
+            "iteracao_piso": evento["iteracao"] if evento else None,
+            "tempo_total_piso_s": evento["tempo_total_s"] if evento else None}
+
+
 def resumir(medicoes: list[dict], pasta: Path | None = None) -> dict:
     """Consolida buscas concluídas. Tempos de preparação já integram os eventos."""
     ufes = defaultdict(list)
@@ -50,7 +65,7 @@ def resumir(medicoes: list[dict], pasta: Path | None = None) -> dict:
             serie = trajetoria(m)
             valores.append(serie)
             marcos.append({"instancia": instancia, "braco": braco, "seed": m["seed"],
-                           **{f"fo_{t}s": serie[t] for t in MARCOS}})
+                           **{f"fo_{t}s": serie[t] for t in MARCOS}, **_marco_piso(m)})
         for a, b in ((180, 360), (360, 480), (180, 480)):
             pares = [(s[a], s[b]) for s in valores if s[a] is not None and s[b] is not None]
             absolutos = [antes - depois for antes, depois in pares]

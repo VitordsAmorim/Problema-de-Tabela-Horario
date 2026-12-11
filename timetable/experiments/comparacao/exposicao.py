@@ -8,6 +8,8 @@ from pathlib import Path
 
 from timetable.experiments.persistencia import sha256_bytes
 
+from .protocolo import identidade
+
 TREINO_UFES_HISTORICO = ("ALG_20232", "ALG_20241", "VIX_20232", "VIX_20241")
 TREINO_UFES = tuple(tomllib.loads(
     (Path(__file__).resolve().parents[3] / "config/ufes/protocolo.toml")
@@ -51,12 +53,20 @@ def usos_locais(raiz: Path, nomes: list[str]) -> dict:
             for nome in usados:
                 etapa = p.get("etapa", m.get("tipo", m.get("metodo", "não classificado")))
                 treino = nome in p.get("particoes", {}).get("treino", [])
-                evidencias[nome].append({
+                uso = {
                     "arquivo": origem, "sha256": sha256_bytes(bruto), "etapa": etapa,
                     "escolha_parametros": treino or etapa in {"sintonia", "selecao"}
                     or "irace" in str(etapa) or "selecao_elites" in str(etapa),
-                })
-        except (ValueError, TypeError, AttributeError) as exc:
+                }
+                ref = p.get("selecao_origem", {})
+                if (etapa == "avaliacao_final" and p.get("avaliacao_ufes") == "prospectiva"
+                        and ref.get("tipo") == "elites_iccsa_ufes"
+                        and m.get("sha256") == identidade({k: v for k, v in m.items()
+                                                          if k != "sha256"})):
+                    decisao = ref["decisao"]
+                    uso["decisao_iccsa"] = (decisao, p["fontes_auxiliares_sha256"][decisao])
+                evidencias[nome].append(uso)
+        except (ValueError, TypeError, AttributeError, KeyError) as exc:
             erros.append({"arquivo": origem, "erro": str(exc)})
 
     for base in (raiz / "outputs", raiz / "to_delete/campanhas"):
@@ -78,15 +88,24 @@ def usos_locais(raiz: Path, nomes: list[str]) -> dict:
 
 
 def conferir_teste_ufes(plano: dict, raiz: Path) -> None:
-    """Aprovação nominal e por hash; piloto conhecido exige declaração de não influência."""
+    """Confere aprovações e mantém a independência como exigência padrão."""
     finais = plano["particoes"]["avaliacao_final"]
     if not finais:
         raise ValueError("Teste UFES independente ainda não declarado")
+    prospectiva = plano.get("avaliacao_ufes") == "prospectiva"
+    origem = plano.get("selecao_origem", {})
+    decisao = origem.get("decisao") if origem.get("tipo") == "elites_iccsa_ufes" else None
+    usos_prospectivos = {}
     fonte = raiz / "config/ufes/protocolo.toml"
+    if prospectiva and not fonte.is_file():
+        raise ValueError("Avaliação prospectiva exige o protocolo UFES vigente")
     if fonte.exists():
         vigente = protocolo_ufes(raiz)
+        if prospectiva:
+            usos_prospectivos = vigente["usos_prospectivos_sha256"]
         if not set(finais) <= set(vigente["avaliacao_final"]) or any(
             plano.get("aprovacoes_ufes", {}).get(n) != vigente["aprovacoes_ufes"].get(n)
+            or plano["entradas"][n]["arquivo"] != vigente["instancias"][n]["arquivo"]
             for n in finais
         ):
             raise ValueError("Aprovações ou partições divergem do protocolo UFES vigente")
@@ -103,9 +122,9 @@ def conferir_teste_ufes(plano: dict, raiz: Path) -> None:
         if nome in TREINO_UFES or sha in treino_hashes:
             raise ValueError("Instância UFES usada no treino não pode ser teste independente")
         a = plano.get("aprovacoes_ufes", {}).get(nome, {})
-        if a.get("independencia_historica") is False:
-            raise ValueError(
-                f"{nome}: uso anterior em sintonia; teste prospectivo não é independente")
+        aceita_exposicao = prospectiva and a.get("avaliacao_prospectiva") is True
+        if a.get("independencia_historica") is False and not aceita_exposicao:
+            raise ValueError(f"{nome}: a aprovação prospectiva não atesta independência histórica")
         if a.get("sha256") != sha or not all(
             isinstance(a.get(k), str) and a[k].strip() and not a[k].startswith("PREENCHER")
             for k in ("confirmacao_institucional", "auditoria_outras_maquinas")
@@ -116,9 +135,19 @@ def conferir_teste_ufes(plano: dict, raiz: Path) -> None:
             if isinstance(e.get("justificativa"), str) and e["justificativa"].strip()
         }
         for e in auditoria["instancias"][nome]:
-            if e["etapa"] in {
-                "avaliacao_final", "ablacao", "controle_referencia", "iniciais_citaveis",
-            }:
+            if not e["escolha_parametros"]:
+                if decisao:
+                    if ((e["etapa"] == "iniciais_citaveis"
+                         and e["arquivo"] == plano["entradas"][nome].get("manifesto"))
+                            or e.get("decisao_iccsa") == (
+                                decisao, plano["fontes_auxiliares_sha256"][decisao])):
+                        continue
+                elif e["etapa"] in {
+                    "avaliacao_final", "ablacao", "controle_referencia", "iniciais_citaveis",
+                }:
+                    continue
+            if (usos_prospectivos.get(e["arquivo"]) == e["sha256"]
+                    and (not e["escolha_parametros"] or aceita_exposicao)):
                 continue
             if e["escolha_parametros"]:
                 raise ValueError(f"{nome}: exposição a escolha de parâmetros: {e['arquivo']}")

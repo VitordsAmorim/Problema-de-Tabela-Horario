@@ -178,4 +178,5 @@ def montar_resultado(execucao: ExecucaoALNS) -> ResultadoALNS:
     )
     if isinstance(resultado, ResultadoALNSTemporal):
         resultado.tentativa_interrompida = acompanhamento.tentativa_interrompida
+        resultado.primeiro_piso = controle.primeiro_piso
     return resultado

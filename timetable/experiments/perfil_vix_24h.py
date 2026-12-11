@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import csv
 import json
+import tomllib
 from pathlib import Path
 
 from timetable.experiments.artefatos import sha256_arquivo
 from timetable.experiments.comparacao.adaptadores import parametros
 from timetable.experiments.comparacao.exposicao import protocolo_ufes
 from timetable.experiments.comparacao.protocolo import assinatura_lock, caminho, identidade
-from timetable.experiments.registros import ler_registro, listar_registros
+from timetable.experiments.registros import ler_semente_busca, listar_registros
 
 PERFIL = "config/ufes/comparacao_vix_24h.json"
 
@@ -82,14 +84,42 @@ def _sementes_declaradas(valor: object) -> set[int]:
     return usadas
 
 
-def auditar_sementes(raiz: Path, perfil: dict, *, problema: str = "ufes") -> dict:
+def _auditar_csv_irace(arquivo: Path, reservadas: set[int]) -> int:
+    with arquivo.open(encoding="utf-8-sig", newline="") as f:
+        leitor = csv.DictReader(f, strict=True)
+        try:
+            campos = leitor.fieldnames or []
+            if campos != ["seed"] and sorted(campos) != ["instanceID", "seed"]:
+                raise ValueError("Cabeçalho de sementes do irace inválido")
+            linhas = 0
+            for row in leitor:
+                seed = int(row["seed"])
+                if (None in row or not 0 <= seed < 2**32
+                        or ("instanceID" in campos and int(row["instanceID"]) < 1)):
+                    raise ValueError("Linha inválida")
+                if seed in reservadas:
+                    raise ValueError(f"Semente já sorteada pelo irace: {seed}")
+                linhas += 1
+        except (TypeError, ValueError, csv.Error) as erro:
+            raise ValueError(f"{arquivo}, linha {leitor.line_num}: {erro}") from erro
+        if not linhas:
+            raise ValueError(f"CSV de sementes do irace sem linhas de dados: {arquivo}")
+        return linhas
+
+
+def auditar_sementes(
+    raiz: Path, perfil: dict, *, problema: str = "ufes", excluir_propria: bool = True,
+) -> dict:
     """Audita as duas buscas no acervo disponível, inclusive tarefas irace e planos."""
     raiz = raiz.resolve()
     reservadas = set(perfil["sementes"])
     if problema not in {"ufes", "itc"}:
         raise ValueError("A auditoria exige o acervo UFES ou ITC")
     configs = "config/ufes" if problema == "ufes" else "config/itc2007/cb_ctt"
-    arquivos = set((raiz / configs).glob("*.json")) - {raiz / PERFIL}
+    arquivos = {p for p in (raiz / configs).rglob("*") if p.suffix in {".json", ".toml"}}
+    if excluir_propria and perfil["nome"] == "comparacao_alns_brkga_vix_24h":
+        arquivos.discard(raiz / PERFIL)
+    csv_irace: set[Path] = set()
     registros: list[Path] = []
     for metodo in ("alns", "brkga"):
         atual = raiz / "outputs" / problema / metodo
@@ -97,34 +127,32 @@ def auditar_sementes(raiz: Path, perfil: dict, *, problema: str = "ufes") -> dic
         for base in (atual, raiz / "outputs/acervo" / problema / "legacy" / metodo):
             if not base.is_dir():
                 continue
-            for nome in ("manifesto.json", "plano.json", "conclusao.json"):
-                arquivos.update(arq for arq in base.rglob(nome) if not arq.is_relative_to(propria))
-            registros.extend(r for r in listar_registros(base) if not r.is_relative_to(propria))
-    registros_com_recibo: set[Path] = set()
+            for nome in ("manifesto.json", "plano.json", "pedido.json", "conclusao.json",
+                         "sementes.csv"):
+                destino = csv_irace if nome == "sementes.csv" else arquivos
+                destino.update(arq for arq in base.rglob(nome)
+                               if not excluir_propria or not arq.is_relative_to(propria))
+            registros.extend(r for r in listar_registros(base, estrito=True)
+                             if not excluir_propria or not r.is_relative_to(propria))
     for arquivo in sorted(arquivos):
-        meta = json.loads(arquivo.read_bytes())
+        if arquivo.suffix == ".toml":
+            meta = tomllib.loads(arquivo.read_text(encoding="utf-8"))
+        else:
+            meta = json.loads(arquivo.read_bytes())
         conflito = reservadas & _sementes_declaradas(meta)
         if conflito:
             raise ValueError(f"Sementes já usadas ou reservadas em {arquivo}: {sorted(conflito)}")
-        if arquivo.name == "conclusao.json":
-            tarefa = meta.get("pedido", meta).get("tarefa", {})
-            if type(tarefa.get("seed")) is int:
-                relativo = meta.get("registro") or (
-                    f"resultados/{tarefa['instancia']}/{tarefa['id']}.json"
-                )
-                path = caminho(arquivo.parent, relativo.replace("\\", "/"))
-                if path.stem == tarefa["id"]:
-                    registros_com_recibo.add(path)
+    buscas = 0
+    sorteios = sum(_auditar_csv_irace(arq, reservadas) for arq in sorted(csv_irace))
     for registro in registros:
-        # O recibo da tentativa contém a semente da execução e o hash do registro.
-        # Sua leitura evita carregar milhares de grades para consultar um inteiro.
-        if registro in registros_com_recibo:
+        semente = ler_semente_busca(registro)
+        if semente is None:
             continue
-        r = ler_registro(registro)
-        conflito = reservadas.intersection((r.get("seed_alns"), r.get("seed_brkga")))
-        if conflito:
-            raise ValueError(f"Semente já usada em {registro}: {sorted(conflito)}")
-    return {"arquivos": len(arquivos), "registros": len(registros),
+        buscas += 1
+        if semente in reservadas:
+            raise ValueError(f"Semente já usada em {registro}: {semente}")
+    return {"arquivos": len(arquivos), "registros": len(registros), "registros_busca": buscas,
+            "csv_irace": len(csv_irace), "linhas_csv_irace": sorteios,
             "sementes_sha256": identidade(perfil["sementes"]), "colisoes": 0,
             "escopo": f"Planos {problema.upper()} versionados e acervos ALNS/BRKGA presentes nesta raiz."}
 

@@ -10,6 +10,14 @@ from timetable.problems.ufes.evaluation.avaliador import ResultadoAvaliacao
 EtapaTentativa = Literal["geracao", "avaliacao", "copia_incumbente"]
 
 
+class AlcancePiso(TypedDict):
+    """Primeira temperatura igual ao piso, observada no relógio da busca."""
+
+    iteracao: int
+    tempo_s: float
+    no_prazo: bool
+
+
 class TentativaInterrompida(TypedDict):
     """Etapa após a qual o relógio acusou expiração; tempo relativo ao início do orçamento."""
 
@@ -106,3 +114,4 @@ class ResultadoALNSTemporal(ResultadoALNS):
     """Telemetria do prazo. O resultado histórico por iterações conserva seu formato."""
 
     tentativa_interrompida: TentativaInterrompida | None = None
+    primeiro_piso: AlcancePiso | None = field(default=None, compare=False)

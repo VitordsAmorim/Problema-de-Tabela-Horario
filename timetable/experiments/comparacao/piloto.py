@@ -371,6 +371,13 @@ def medir_tarefa(p: dict, tarefa: dict, codigo: dict, pasta: Path) -> dict:
         ],
         "ultima_melhoria_s": historico[-1][0] if historico else None,
     }
+    if metodo == "alns" and p["problema"] == "ufes" and "primeiro_piso" in r["alns"]:
+        piso = r["alns"]["primeiro_piso"]
+        linha["primeiro_piso"] = None if piso is None else {
+            "iteracao": piso["iteracao"],
+            "tempo_total_s": conta["deslocamento_curva_s"] + piso["tempo_s"],
+            "no_prazo": piso["no_prazo"],
+        }
     if preservar_registros_alns(p):
         linha.update(
             registro=paths[0].relative_to(pasta).as_posix(),

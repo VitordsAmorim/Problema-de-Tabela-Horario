@@ -207,7 +207,25 @@ def ler_registro(path: Path | str, *, detalhar: bool = False) -> dict:
     return registro
 
 
-def listar_registros(base: Path | str) -> list[Path]:
+def ler_semente_busca(path: Path | str) -> int | None:
+    """Lê a semente do envelope, inclusive em ponteiros e coleções com SHA verificado."""
+    from timetable.experiments.catalogo import caminho_output
+
+    path = caminho_output(path)
+    registro = _ler_bruto(path)
+    tipo = registro.get("tipo")
+    if tipo in {"execucao_milp", "execucao_cplex", "execucao_construtivo"}:
+        return None
+    campo = {"execucao_alns": "seed_alns", "execucao_brkga": "seed_brkga"}.get(tipo)
+    if (campo is None or registro.get("versao") not in (1, 2)
+            or type(registro.get(campo)) is not int):
+        raise ValueError(f"Envelope sem semente de busca válida: {path}")
+    if "run_id" in registro and registro["run_id"] != path.stem:
+        raise ValueError(f"Identificador divergente ao ler a semente de busca: {path}")
+    return registro[campo]
+
+
+def listar_registros(base: Path | str, *, estrito: bool = False) -> list[Path]:
     """Lista apenas execuções, omitindo metadados, objetos e fontes congeladas."""
     from timetable.experiments.catalogo import caminho_output
 
@@ -220,7 +238,9 @@ def listar_registros(base: Path | str) -> list[Path]:
             continue
         try:
             registro = desserializar_json(path.read_bytes())
-        except (ValueError, UnicodeDecodeError):
+        except (ValueError, UnicodeDecodeError) as erro:
+            if estrito:
+                raise ValueError(f"JSON ilegível na auditoria de registros: {path}") from erro
             continue
         if isinstance(registro, dict) and registro.get("tipo") in {
             "execucao_alns",

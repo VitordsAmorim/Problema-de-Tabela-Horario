@@ -8,6 +8,8 @@ import pytest
 
 from tests.apoio.ufes import contexto, inserir
 from timetable.problems.ufes.solution.solucao import Solucao
+from timetable.solver.alns.mecanismos import Orcamento
+from timetable.solver.alns.ufes import algoritmo
 from timetable.solver.alns.ufes.algoritmo import alns_search
 from timetable.solver.alns.ufes.parametros import ParametrosALNS
 from timetable.solver.alns.ufes.preparacao import preparar_busca
@@ -63,3 +65,39 @@ def test_execucao_temporal_continua_apos_horizonte_termico_no_piso():
     assert resultado.trajetoria.temperatura[:2] == pytest.approx([10, 1])
     assert set(resultado.trajetoria.temperatura[2:]) == {1.0}
     assert resultado.avaliacao_final.hard_ok
+
+
+@pytest.mark.parametrize(("termico", "instantes", "esperado"), [
+    ({"temperatura_inicial_modo": "fixo", "temperatura_inicial": 1}, [106, 109],
+     {"iteracao": 0, "tempo_s": 2, "no_prazo": True}),
+    ({"iters": 2}, [106, 109, 115], {"iteracao": 2, "tempo_s": 9, "no_prazo": True}),
+    ({"iters": 8}, [106, 109], None),
+    ({"iters": 1}, [120], {"iteracao": 1, "tempo_s": 20, "no_prazo": False}),
+])
+def test_instante_do_primeiro_piso_no_relogio_da_busca(monkeypatch, termico, instantes, esperado):
+    ctx, sol = contexto(), Solucao()
+    inserir(ctx, sol)
+    parametros = ParametrosALNS.de_mapeamento({
+        "temperatura_inicial": 4, "temperatura_minima": 1, "tempo_max_s": 20,
+        "max_iters_sem_melhoria": None, **termico,
+    })
+    agora = 102
+    relogio = Orcamento(None, 20, None, 100, lambda: agora, prazo_monotonico=120)
+    resfriar = algoritmo.resfriar
+    passos = iter(instantes)
+
+    def atualizar(*args):
+        nonlocal agora
+        agora = next(passos)
+        return resfriar(*args)
+
+    def progresso(info):
+        nonlocal agora
+        if info["iteracao"] == len(instantes):
+            agora = 120
+
+    monkeypatch.setattr(algoritmo, "resfriar", atualizar)
+    r = alns_search(sol, ctx, parametros=parametros, rng=random.Random(42), progresso=progresso,
+                    criterio_parada="tempo", orcamento_temporal=relogio)
+    assert r.primeiro_piso == esperado
+    assert r.iteracoes == len(instantes)

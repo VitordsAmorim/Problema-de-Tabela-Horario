@@ -294,6 +294,7 @@ def test_piloto_prepara_iniciais_e_mede_metodos(repositorio, monkeypatch, proble
     p = piloto.plano_piloto(problema, 10, [101], metodos=metodos)
     if problema == "ufes":
         p["instancias"] = ["toy_UFES"]
+        p["horizonte_resfriamento_iteracoes"] = 2
         p["entradas"] = {"toy_UFES": {"arquivo": "data/instances/ufes/toy_UFES.ctt"}}
     else:
         p["instancias"] = ["comp01"]
@@ -326,6 +327,16 @@ def test_piloto_prepara_iniciais_e_mede_metodos(repositorio, monkeypatch, proble
             if medicao["metodo"] == "alns":
                 assert "trajetoria" in salvo["alns"]
                 assert salvo["orcamento"]["cronograma_efetivo"] == medicao["cronograma_efetivo"]
+                piso = salvo["alns"]["primeiro_piso"]
+                temperaturas = salvo["alns"]["trajetoria"]["temperatura"]
+                minima = medicao["cronograma_efetivo"]["temperatura_minima"]
+                assert piso["iteracao"] == temperaturas.index(minima) + 1
+                preparacao = medicao["construcao_creditada_s"] + medicao["preparacao_s"]
+                assert medicao["primeiro_piso"] == {
+                    "iteracao": piso["iteracao"],
+                    "tempo_total_s": pytest.approx(piso["tempo_s"] + preparacao),
+                    "no_prazo": True,
+                }
         for inicial in resultado["iniciais"].values():
             assert (saida / inicial["arquivo"]).is_file()
     else:

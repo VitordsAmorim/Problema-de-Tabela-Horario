@@ -26,6 +26,16 @@ As cinco sementes de busca do piloto não apareceram na consulta aos arquivos de
 dos resultados disponíveis na Brisingr, nos worktrees, nas entregas externas e nos oito
 ZIPs abaixo. Essa consulta cobre os arquivos pesquisáveis recebidos nesta máquina.
 
+Em 11/12/2026, a auditoria dos planos, pedidos, conclusões e registros deste checkout
+conferiu as sementes UFES `76381011`, `76381012` e `76381013` em 3.538 arquivos de
+metadados e 6.485 registros, dos quais 6.085 eram de busca. A auditoria também percorreu
+432 linhas em três arquivos `sementes.csv` das rodadas do irace UFES. No ITC, conferiu `862601`
+e `862602` em 34 arquivos de metadados e 330 registros de busca. Houve zero colisões
+nos dois grupos. A consulta lê a semente gravada no registro de execução e verifica os
+hashes das coleções e dos ponteiros. Assim foi possível conferir inclusive a semente 11
+do registro histórico de `comp01`, cuja grade inicial está ausente. A confirmação na
+VIX exige repetir a consulta sobre o acervo próprio daquela máquina.
+
 ### Entregas compactadas
 
 A leitura integral dos oito ZIPs abaixo conferiu o CRC de todos os arquivos internos.
@@ -42,6 +52,16 @@ ZIP dentro do acervo ITC. Os prefixos SHA-256 servem para localizar a cópia con
 | `../comparacao_alns_brkga_vix_24h.zip` | 1.013 | `313de5372626915f` |
 | `../resultados_vix_5dias_20261123_172012.zip` | 10.592 | `476639c57aa2d1f4` |
 | `outputs/acervo/itc/legacy/alns/irace/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip` | 19 | `0b655a2301655211` |
+
+A conferência complementar das cinco sementes nos oito ZIPs encontrou **zero colisões**.
+Foram lidos 5.410 arquivos JSON/TOML, 13 CSVs com colunas de sementes (11.087 linhas)
+e 5.103 bancos SQLite. Os hashes dos 35.498 itens dos bancos conferiram. Entre os
+registros lógicos havia 5.226 buscas com semente, sendo 3.131 ALNS e 2.095 BRKGA.
+Em dez arquivos de rodada do irace, a leitura de Rdata recuperou 1.429 pares
+instância–semente, incluindo cópias. Um Rdata adicional continha somente parâmetros
+de elite. Dois CSVs da entrega expandida ao lado do checkout trouxeram mais 216 linhas
+conferidas. Há cópias entre os suportes, portanto essas contagens descrevem a cobertura
+da auditoria. [Conferência dos arquivos do checkout](#acervo-conferido-na-brisingr).
 
 [Layout de saídas e acervo](../../outputs/README.md) ·
 [Destino e modelo do artigo ICCSA](../../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md).
@@ -71,10 +91,19 @@ $revisaoPilotos = git rev-parse HEAD
 if ($revisaoPilotos -ne (git rev-parse origin/development)) { throw 'A revisão local difere do remoto.' }
 $revisaoPilotos
 .\scripts\experimentos\pilotos_iccsa_vix.bat conferir
+.\scripts\experimentos\pilotos_iccsa_vix.bat auditar-sementes
 ```
 
-O último comando confere a matriz, a revisão, a máquina, a versão do Python, as
-dependências e a disponibilidade do compilador. Para um checkout novo, criar a
+O comando `conferir` verifica a matriz, a revisão, a máquina, a versão do Python, as
+dependências e a disponibilidade do compilador. O comando `auditar-sementes` consulta os
+planos, sorteios de rodadas do irace e resultados presentes no checkout da própria máquina
+e imprime um resumo para
+UFES e ITC. Ambos os comandos podem ser usados com a campanha parada. Para concluir a
+conferência das sementes na VIX, registrar a revisão e as contagens impressas para os
+dois problemas. Uma colisão ou um erro de leitura interrompe a auditoria e identifica o
+registro que precisa de revisão.
+
+Para um checkout novo, criar a
 `.venv` Python **3.11.9** e instalar o projeto conforme o [guia Windows](../EXECUCAO_WINDOWS.md#instalação).
 O piloto usa `g++` para a API BRKGA e para o validador oficial. R e irace entram na entrega 3.
 

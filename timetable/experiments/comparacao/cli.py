@@ -30,6 +30,14 @@ def main() -> int:
         s.add_argument("--nome", required=True)
         s.add_argument("--sementes", type=int, nargs="+", required=True)
         s.add_argument("--saida", type=Path, required=True)
+        if nome == "final":
+            s.add_argument("--avaliacao-ufes", choices=["independente", "prospectiva"])
+    s = subs.add_parser("final-ufes-iccsa")
+    s.add_argument("--nome", required=True)
+    s.add_argument("--metodo", choices=["alns", "brkga"], required=True)
+    s.add_argument("--entradas", type=Path, required=True, help="Referências UFES medidas na VIX")
+    s.add_argument("--decisao", type=Path, required=True, help="Decisão após o piloto na VIX")
+    s.add_argument("--saida", type=Path, required=True)
     s = subs.add_parser("comparar")
     s.add_argument("pastas", type=Path, nargs="+")
     s.add_argument("--saida", type=Path, required=True)
@@ -58,7 +66,7 @@ def main() -> int:
                    help="UFES ALNS usa alns_ufes_11 por padrão; padrao preserva o espaço histórico")
     s.add_argument("--saida", type=Path, required=True)
     args = ap.parse_args()
-    gera_plano = {"modelo", "selecao", "final", "controle-referencia"}
+    gera_plano = {"modelo", "selecao", "final", "final-ufes-iccsa", "controle-referencia"}
     if args.comando in gera_plano and args.saida.exists():
         raise FileExistsError("Use outro caminho; planos gerados não são sobrescritos")
     raiz = raiz_dados()
@@ -124,33 +132,21 @@ def main() -> int:
 
         gravar(args.saida, plano_selecao(args.arquivo, nome=args.nome, sementes=args.sementes))
     elif args.comando == "final":
-        from .analise import resumir
-        from .planejamento import conferir_sementes_planejadas
-        from .protocolo import identidade
+        from .sintonia import plano_final
 
-        m = ler(args.arquivo / "manifesto.json")
-        r = resumir(args.arquivo)
-        if m["plano"]["etapa"] != "selecao" or r["vencedor_sem_empate"] is None:
-            raise ValueError(
-                "É necessária seleção concluída, factível e sem empate no primeiro posto"
-            )
-        p = m["plano"]
-        conferir_sementes_planejadas(p, "avaliacao_final", args.sementes)
-        p.update(
-            nome=args.nome,
-            etapa="avaliacao_final",
-            parallel=1,
-            configuracoes=[c for c in p["configuracoes"] if c["id"] == r["vencedor_sem_empate"]],
-            sementes_utilizadas=sorted(set(p.get("sementes_utilizadas", []) + p["sementes"])),
-            sementes=args.sementes,
-            instancias=p["particoes"]["avaliacao_final"],
-            selecao_origem={
-                "pasta": str(args.arquivo),
-                "manifesto_sha256": m["sha256"],
-                "resumo_sha256": identidade(r),
-            },
-        )
+        p = plano_final(args.arquivo, nome=args.nome, sementes=args.sementes)
+        if args.avaliacao_ufes:
+            if p["problema"] != "ufes":
+                ap.error("--avaliacao-ufes se aplica apenas à UFES")
+            p["avaliacao_ufes"] = args.avaliacao_ufes
         gravar(args.saida, p)
+    elif args.comando == "final-ufes-iccsa":
+        from .avaliacao_ufes_iccsa import plano_final_ufes_iccsa
+
+        gravar(args.saida, plano_final_ufes_iccsa(
+            raiz, metodo=args.metodo, nome=args.nome, entradas=ler(args.entradas),
+            decisao=args.decisao,
+        ))
     elif args.comando == "comparar":
         from .analise import comparar
 
