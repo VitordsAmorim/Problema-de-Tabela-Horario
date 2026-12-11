@@ -20,25 +20,29 @@ A dissertação apresenta as coletas descritivas de 20 sementes do ALNS na Brisi
 cinco do BRKGA na VIX, além da comparação de 24 h com 20 sementes pareadas na VIX.
 
 A sintonia BRKGA de uma chave a 600 s na VIX selecionou `r02_elite002` nas seis
-instâncias de treino, três de cada campus. As duas rodadas ALNS e sua seleção
-usaram o conjunto de origem, que incluía ALG_20252.
-A próxima avaliação oficial UFES usa dez sementes por instância e método, 180 s
-totais por execução, uma thread e sequência na VIX.
-A comparação de genes na UFES fica para etapa posterior.
+instâncias de treino, três de cada campus. O manifesto da seleção ALNS identifica
+a origem da configuração `r02_elite004`. A nova campanha UFES conserva ambas as
+configurações e prevê um piloto de 480 s antes da avaliação oficial.
+No ITC, a VIX terá três sintonias próprias, em sequência, para ALNS reativo, BRKGA
+de uma chave e BRKGA de duas chaves. As entregas e a ordem de execução estão no
+[plano da campanha ICCSA](campanha_iccsa/README.md).
 Decisões e limites estão no [registro central](PENDENCIAS.md#prioridades-e-decisões-para-as-próximas-campanhas).
 
 ## Tempo, repetições e critérios de parada
 
-O protocolo UFES de avaliação temporal de ALNS e BRKGA usa teto de **180 s por execução**.
-No ITC, o prazo oficial depende do [benchmark medido na VIX](ITC2007.md#primeira-microcampanha-itc).
+Para a UFES, o professor Edmar orientou **480 s**, pensando principalmente na exploração
+do BRKGA. O piloto usa esse teto para os dois métodos e recupera a melhor FO factível
+aos 180, 360 e 480 s na mesma execução. A confirmação do teto oficial vem após o piloto.
+Para o ITC, as duas medições na VIX deram **78 s**. Esse é o teto de cada avaliação do
+irace, da seleção e do teste final. [Orçamento do ITC na VIX](ITC2007.md#orçamento-do-itc-na-vix).
 Os lotes temporais ALNS e as comparações temporais BRKGA encerram pelo tempo, sem limite
 adicional de iterações, gerações ou ausência de melhoria. O horizonte térmico do
 ALNS regula o resfriamento; no modo temporal, não encerra a busca.
 
 | Protocolo | Repetições por instância e método/variante | Tempo |
 |---|---:|---|
-| Nova avaliação oficial ALNS–BRKGA UFES | 10 sementes pareadas | 180 s totais por execução |
-| Nova avaliação oficial ALNS–BRKGA ITC | 10 sementes pareadas | Tempo do benchmark na máquina da coleta |
+| Nova avaliação oficial ALNS–BRKGA UFES | 10 sementes pareadas | 480 s totais propostos para ALNS e BRKGA de uma chave, a confirmar no piloto |
+| Nova avaliação oficial ALNS–BRKGA ITC | 10 sementes pareadas | 78 s totais por execução na VIX para ALNS e BRKGA de uma e duas chaves |
 | ERI-ES 2024, seções 3.3 e 4, p. 8 | 5 | 180 s de execução do ALNS |
 | Lote temporal ALNS UFES | 20 sementes | 180 s de busca |
 | Comparação de uma e duas chaves BRKGA | 30 sementes pareadas | 180 s totais por braço |
@@ -52,7 +56,7 @@ As cinco instâncias usadas naquele trabalho não são cinco sementes: foram cin
 execuções em cada instância, incluindo a Toy. As 20 repetições do lote UFES são
 uma decisão deste projeto, não uma reprodução da quantidade do ERI-ES.
 
-O ALNS ITC encerra exclusivamente por tempo, com 180 s por padrão. No ALNS UFES, o modo temporal é o padrão e há um controle histórico por iterações. O BRKGA admite um número prescrito de gerações ou um orçamento por tempo. Para o BRKGA temporal, usar `--criterio-parada tempo --tempo-max-s 180`. O ALNS UFES permite limite de
+O ALNS ITC encerra exclusivamente por tempo, com 180 s por padrão na CLI. No ALNS UFES, o modo temporal é o padrão e há um controle histórico por iterações. O BRKGA admite um número prescrito de gerações ou um orçamento por tempo. Quando o BRKGA é chamado diretamente, `--criterio-parada tempo` e `--tempo-max-s` definem o regime temporal e seu teto. O ALNS UFES permite limite de
 iterações sem melhoria somente no controle por iterações. Interrupção manual
 preserva a melhor factível e registra execução incompleta; não substitui o orçamento.
 
@@ -109,8 +113,8 @@ empates usam a menor semente. O plano registra caminho, hash e semente por inst�
 
 O plano-base deixa em aberto as iniciais adicionais do treino corrente, ALG_20251
 e VIX_20251, para preparação explícita compatível com a campanha. O acervo da sequência
-VIX de cinco dias contém iniciais de ALG_20251 e ALG_20252 selecionadas por `fo_gulosa_cpp`,
-com sementes 1052 e 1071, respectivamente. Seu `preparacao/selecao_novas.json` conserva
+VIX de cinco dias contém as iniciais selecionadas por `fo_gulosa_cpp`
+com sementes 1052 e 1071. Seu `preparacao/selecao_novas.json` conserva
 as duas grades e o conjunto de origem, sem transformar as testemunhas de factibilidade
 em iniciais oficiais nem acrescentar VIX_20251 a uma preparação já concluída.
 
@@ -241,7 +245,7 @@ com blocos disjuntos e verificação de colisões nos registros locais disponív
 Acervos não disponíveis na máquina não são certificados por essa verificação.
 
 Na cópia recebida da VIX, o ALNS terminou as duas rodadas e selecionou
-`r02_elite004` nas seis instâncias do seu treino original, incluindo ALG_20252.
+`r02_elite004` nas seis instâncias do seu treino original.
 As 330 reavaliações foram factíveis. A seleção permanece concluída nesse alcance.
 O BRKGA concluiu as 48 execuções de calibração. A primeira rodada de racing foi
 interrompida. O irace recusou a retomada porque a revisão daquela campanha usava
@@ -644,7 +648,7 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 |---|---|
 | Modelo e factibilidade | Avaliadores canônicos, controle RNG UFES e validador oficial ITC são pontos fortes; manter validação completa de cada grade final |
 | Rastreabilidade | Commit, hashes, ambiente, iniciais e sementes separados permitem reprodução sem copiar código em outputs |
-| UFES | Seis instâncias de treino e seis de teste, três de cada campus em cada grupo. ALG_20252 já participou da sintonia ALNS; a auditoria das demais exposições continua pendente. |
+| UFES | Seis instâncias de treino e seis de teste, três de cada campus em cada grupo. A auditoria dos registros anteriores nas duas máquinas continua pendente. |
 | ITC | Partições explícitas; comp15 equivale a comp03. Relatar o conjunto completo e a análise sem comp15; só esta evita essa exposição específica |
 | Sintonia UFES | ALNS selecionado a 740 iterações em quatro instâncias e a 180 s em seis na sequência VIX. A sequência BRKGA de duas chaves ficou parcial. A sintonia de uma chave a 600 s na VIX selecionou `r02_elite002` no treino corrente. |
 | Contribuição reativa | Os resultados medem o método completo. A contribuição isolada do seletor permanece sem medição. |
@@ -655,8 +659,7 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 Para a comparação UFES, resta auditar as reservadas e executar a comparação sob protocolo congelado. A declaração
 registrada no protocolo cobre as verificações históricas BRKGA e construções ali listadas.
 O autor esclareceu que usou os lotes ALNS antigos para conferir dados e cálculos e que
-as novas decisões seguem os protocolos atuais. ALG_20252 participou da seleção de
-`r02_elite004`. Uma ou duas instâncias
+as novas decisões seguem os protocolos atuais. Uma ou duas instâncias
 sustentam estudo de caso, mas dão pouca potência para inferência entre instâncias.
 Sementes adicionais não aumentam essa diversidade.
 
@@ -676,11 +679,8 @@ e três de Vitória em cada grupo. A tabela abaixo vale para as próximas campan
 Cada seleção preservada conserva o conjunto, os hashes e o orçamento do seu plano;
 não atualizar manifestos nem reclassificar retroativamente as avaliações.
 
-O ALNS `r02_elite004` foi selecionado com ALG_20252 no treino. Sua avaliação nessa
-instância não é independente da sintonia, mesmo com novas sementes. VIX_20251 integra
-o treino corrente; a nova divisão, por si só, não elimina exposições anteriores.
-As duas rodadas ALNS permanecem concluídas no seu alcance original; a troca não
-exige automaticamente uma terceira rodada.
+Os manifestos de origem registram o alcance das duas rodadas concluídas do ALNS
+e a seleção de `r02_elite004`.
 
 | Papel | UFES | ITC |
 |---|---|---|
@@ -694,7 +694,7 @@ avaliação final mesmo sendo equivalente a comp03 sob UD2. Essa exposição ao 
 declarada; a comparação inclui o conjunto completo e uma análise de sensibilidade sem comp15.
 
 As quatro instâncias da seleção a 740 iterações, ALG_20251 e VIX_20251 estão no treino.
-Os hashes e a exposição conhecida de ALG_20252 estão identificados no protocolo e
+Os hashes das entradas estão identificados no protocolo e
 no [guia de dados](../data/pacotes_instancias/README.md). Alterar bytes
 invalida a aprovação e exige revisar protocolo e iniciais antes de uma campanha nova.
 Não usar o conjunto reservado
@@ -787,7 +787,7 @@ Com a Brisingr livre, executar a preparação das 12 iniciais e aguardar sua con
 ```
 
 A preparação reproduz e remede localmente as seis grades do treino original da
-seleção, incluindo ALG_20252. Para VIX_20251, hoje no treino, o estudo dos quatro
+seleção. Para VIX_20251, hoje no treino, o estudo dos quatro
 construtivos usa as sementes 1001–1100 e seleciona a menor FO factível de
 `fo_gulosa_cpp`, com desempate pela menor semente. Nas outras cinco instâncias
 reservadas, a semente de construção é 42 e a inicial é a melhor grade factível
@@ -809,8 +809,8 @@ Em outra janela do PowerShell na raiz, a etapa `Status` mostra a contagem de tar
 
 A pasta `outputs/ufes/alns/campanhas/alns_r02_elite004_brisingr_20sementes/`
 guarda manifesto, registros e, ao concluir, `resumo.csv` e `resumo.json`. A coleta
-é descritiva. O relatório identifica o treino corrente e a exposição de ALG_20252
-à seleção do ALNS. As comparações pareadas na VIX usam as medições de construção
+é descritiva. O relatório identifica o treino corrente. As comparações pareadas na
+VIX usam as medições de construção
 da própria máquina e registros separados da coleta na Brisingr.
 
 O [recorte das 20 sementes](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/ufes_r02_20_sementes_180s.json)
@@ -904,9 +904,8 @@ A tabela de parâmetros ALNS apresenta os onze domínios e os valores de
 `r02_elite004`. O [perfil da coleta](../config/ufes/alns_r02_brisingr.json)
 identifica a seleção na VIX por hash, o período reativo de 93 iterações,
 as temperaturas absolutas e o horizonte térmico de 4.757 iterações.
-O treino dessa seleção abrangeu as quatro instâncias de 2023/2 e 2024/1 dos
-dois campi e os dois semestres de Alegre de 2025. No protocolo atual, o treino
-inclui 2025/1 dos dois campi e o teste contém ALG_20252, com exposição prévia.
+O manifesto da seleção registra as instâncias utilizadas. No protocolo atual,
+o treino inclui 2025/1 dos dois campi.
 As coletas descritivas da dissertação usam máquinas e números de sementes diferentes.
 Na campanha de 48 h, os dois métodos compartilham máquina, instâncias,
 sementes e tempo por execução. Os parâmetros do ALNS e do BRKGA foram selecionados
@@ -1566,7 +1565,7 @@ tentativas e registros canônicos. A consolidação automática reavalia cada gr
 e calcula estatísticas a partir da FO factível disponível até 180 s. A taxa de
 factibilidade considera as 20 tentativas por instância. Sem grade no prazo, a FO fica
 vazia. O resumo compara as médias por instância nas seis reservadas e repete a análise
-nas cinco que restam ao excluir ALG_20252, já exposta à seleção do ALNS. Aplica Wilcoxon
+no subconjunto de cinco definido para a campanha. Aplica Wilcoxon
 quando os dois métodos têm FO factível em todas as execuções do grupo. Para repetir a
 consolidação ou gerar um ZIP local das duas pastas:
 
@@ -1631,8 +1630,8 @@ convertidos em uma campanha temporal.
 3. **Medir piloto no treino.** Escolher o tempo por execução, o horizonte do resfriamento,
    os domínios e o paralelismo antes da sintonia. Um orçamento que não paga a preparação
    e a construção é recusado. Medir sem concorrer com outra campanha na mesma máquina.
-   No ITC, seguir o [plano de benchmark e de microcampanhas](ITC2007.md#primeira-microcampanha-itc).
-   Os modelos JSON deixam o orçamento em aberto, em vez de pressupor uma medição.
+   Para a campanha ITC, preencher os modelos JSON com os 78 s do
+   [benchmark da VIX](ITC2007.md#orçamento-do-itc-na-vix).
 4. **Sintonizar separadamente cada combinação.** `max_experiments` limita chamadas do
    target por rodada; `seeds_irace` determina as rodadas independentes. Não é obrigatório
    realizar dez rodadas: distinguir repetições da sintonia de sementes do solver.

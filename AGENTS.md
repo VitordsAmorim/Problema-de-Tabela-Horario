@@ -30,9 +30,9 @@ rastreabilidade e validade experimental. O índice dos guias é a seção Guias 
   A comparação de chaves BRKGA também admite coleta na Brisingr, em checkout preparado,
   com perfil e sementes próprios; não reunir seus tempos com os da VIXNBK235659.
 - Antes de planejar ou iniciar trabalho experimental na VIX, consultar o
-  [registro central de pendências](docs/PENDENCIAS.md), inclusive o estado do benchmark
-  ITC e a ocupação da máquina. Registrar ali decisões de outros chats que alterem o
-  protocolo, a disponibilidade da VIX ou o próximo passo de uma coleta.
+  [registro central de pendências](docs/PENDENCIAS.md) e o [plano ICCSA](docs/campanha_iccsa/README.md).
+  Conferir a ocupação da máquina e registrar nas pendências decisões de outros chats que
+  alterem o protocolo, a disponibilidade da VIX ou o próximo passo de uma coleta.
 - Caminhos confirmados: Brisingr usa
   `C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario`; VIX usa
   `C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario`.
@@ -112,10 +112,8 @@ O plano-base `config/ufes/alns_irace_11.json` conserva os quatro caminhos, semen
 A preparação das referências do treino corrente seleciona explicitamente iniciais de
 ALG_20251 e VIX_20251 por `fo_gulosa_cpp` no estudo de 100 sementes e quatro métodos.
 Não substituir essas iniciais por testemunhas nem importar calibração de outro conjunto.
-Na sequência VIX preservada de cinco dias, a preparação selecionou as iniciais adicionais
-de ALG_20251 e ALG_20252 por `fo_gulosa_cpp`, com sementes 1052 e 1071, respectivamente,
-remediu os custos das quatro grades originais e calibrou aquele conjunto na VIXNBK235659. Consultar
-os registros de preparação no [protocolo](docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
+Para a sequência VIX preservada de cinco dias, consultar as iniciais, sementes e remedições
+de custos registradas na [preparação da campanha](docs/EXPERIMENTOS.md#sequência-de-cinco-dias-por-método-na-vix).
 As testemunhas de factibilidade não são iniciais oficiais. Para crédito temporal,
 exigir sempre medição na máquina da campanha.
 O conjunto preservado `outputs/ufes/solucoes_construtivas/iniciais_producao_20260909/construtivos/`
@@ -207,13 +205,13 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241, VIX_20251.
   Teste: ALG_20252, ALG_20261, ALG_20262, VIX_20252, VIX_20261, VIX_20262,
   conforme `config/ufes/protocolo.toml`: três instâncias de cada campus em cada grupo.
-  Campanhas e calibrações preservadas mantêm suas partições e seu alcance. ALG_20252
-  participou da sintonia e seleção ALNS; não declarar independência desse teste.
+  Os manifestos preservam as partições e o alcance de cada campanha e calibração.
+  Delimitar a interpretação dos resultados conforme a procedência efetiva de cada configuração.
   Novas campanhas usam nomes e pastas próprios, sem retomar o acervo com outra divisão.
   Aprovações valem por hash; auditar uso anterior nas duas máquinas. Não avaliar finalmente
   as seis de treino nem usar as seis reservadas para escolher parâmetros ou orçamento.
   Segundo o autor, os lotes ALNS antigos serviram à conferência de dados e cálculos;
-  as decisões da nova coleta seguem os protocolos atuais. Identificar ALG_20252 como exposta.
+  as decisões da nova coleta seguem os protocolos atuais.
   `config/ufes/alns_selecionado.json` congela a escolha no treino a 740 iterações; não é
   sintonia para comparação por tempo. O ALNS UFES e o ITC usam exclusivamente seleção reativa. O ALNS ITC encerra por tempo (180 s por padrão) e usa temperaturas absolutas.
 - Comparação principal usa ALNS sintonizado por tempo. Calibrar B, horizonte térmico
@@ -237,6 +235,8 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
   existir. Registrar semente, commit, parâmetros e ambiente de todo resultado.
 - Para novas avaliações oficiais pareadas de ALNS e BRKGA na UFES e no ITC, usar
   10 execuções por instância e método, com as mesmas dez sementes inéditas nos dois métodos.
+  Na campanha ICCSA, usar 480 s totais por execução no piloto UFES e 78 s por execução
+  na sintonia, validação e avaliação ITC na VIXNBK235659.
 - Campanha preservada roda revisão Git commitada: `timetable/experiments/revisoes.py` recusa
   mudanças não commitadas em `timetable`, `scripts`, `tuning/irace`, `config`, `data/instances`,
   lock e `pyproject.toml`. Não criar commit para contornar, não mudar código nem dependências

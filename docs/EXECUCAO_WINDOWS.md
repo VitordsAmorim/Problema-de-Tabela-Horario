@@ -101,8 +101,7 @@ seis entradas, calibra a população com uma chave e realiza a sintonia e a sele
 O preparo inclui 800 construções em ALG_20251 e VIX_20251 (quatro métodos e 100 sementes
 por instância), além da conferência das quatro grades preservadas. A estimativa de
 cinco dias da sintonia é acrescida desse preparo; não é prazo rígido.
-ALG_20252 fica fora desta sintonia e VIX_20251 participa dela. A nova coleta não
-reutiliza o cache nem a calibração de campanhas com outra divisão.
+A sintonia usa a partição de treino corrente e exige cache e calibração próprios.
 
 ```powershell
 .\scripts\experimentos\iniciar_irace_brkga_uma_chave.bat executar
@@ -118,8 +117,8 @@ retome com `executar` na mesma revisão e ambiente. Os arquivos da nova campanha
 **Sequência ALNS → BRKGA API, cinco dias estimados por método:** esta alternativa
 usa o treino corrente com três instâncias de cada campus e pastas `_treino_3x3`.
 Não é etapa obrigatória depois das duas rodadas ALNS concluídas; para o próximo BRKGA,
-usar o fluxo de uma chave acima. A coleta preservada que inclui ALG_20252 no treino
-exige sua revisão original para retomada. Para uma nova sequência, preparar a VIX com
+usar o fluxo de uma chave acima. A retomada da coleta preservada exige a revisão
+original registrada no manifesto. Para uma nova sequência, preparar a VIX com
 a revisão commitada que contém
 [`iniciar_irace_ufes_5dias.bat`](../scripts/experimentos/iniciar_irace_ufes_5dias.bat),
 a `.venv` local e R/irace nas versões acima. Não copiar a `.venv` da Brisingr.

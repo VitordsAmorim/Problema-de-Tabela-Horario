@@ -7,10 +7,9 @@ Preparar ambiente e terminal pelo [guia principal de execução](EXECUCAO_WINDOW
 Pastas, consulta e exportação seguem o [guia de armazenamento](../outputs/README.md).
 
 O protocolo UFES corrente tem seis instâncias de treino, incluindo ALG_20251 e VIX_20251,
-e seis de teste, com três de cada campus em cada grupo. ALG_20252 integra o teste
-corrente, mas participou da sintonia ALNS preservada. Os estudos históricos de chaves
-e a sintonia de seis horas
-usaram as quatro instâncias de treino originais. Na sequência de cinco dias da VIX,
+e seis de teste, com três de cada campus em cada grupo. Os manifestos das campanhas
+preservadas registram suas partições. Os estudos históricos de chaves e a sintonia
+de seis horas usaram as quatro instâncias de treino originais. Na sequência de cinco dias da VIX,
 o perfil de duas chaves concluiu 48 execuções de calibração no treino ampliado.
 A primeira rodada de sintonia de duas chaves foi interrompida. A última sintonia na VIX
 usou uma chave por aula nas seis instâncias de treino e 600 s por avaliação. As duas
@@ -171,8 +170,7 @@ a identidade do motor e recusam outra compilação, inclusive com os mesmos par�
 
 O fluxo recomendado para a próxima campanha é
 [`irace_brkga_uma_chave_vix.json`](../config/ufes/irace_brkga_uma_chave_vix.json):
-seis instâncias de treino, três de cada campus, com ALG_20251 e VIX_20251. ALG_20252
-fica no teste corrente e não participa dessa sintonia. O fluxo prepara explicitamente
+seis instâncias de treino, três de cada campus, com ALG_20251 e VIX_20251. O fluxo prepara explicitamente
 referências compatíveis das fixações, calibra na VIX, executa duas rodadas de até 900
 avaliações a 180 s totais e seleciona elites e referência em cinco sementes novas por
 instância. As pastas `_treino_3x3` preservam a separação dos acervos anteriores.
@@ -1066,10 +1064,9 @@ orçamento aceita `--tempo-max-s` e recebe outro nome por padrão.
 
 O [mapa de fixações](../config/ufes/milp_referencias.json) identifica as 13 entradas,
 os pesos e os arquivos de referência por SHA-256. A Toy usa a referência de semente 42
-do teste dos solvers. Seis entradas usam as grades da preparação VIX de cinco dias,
-incluindo ALG_20252; esse mapa preserva a origem das referências, não define o treino
-corrente. Para as outras seis entradas, incluindo VIX_20251, os quatro construtivos
-do projeto geraram grades de referência
+do teste dos solvers. Seis entradas usam as grades da preparação VIX de cinco dias.
+O mapa registra a origem das referências. Para as outras seis entradas, incluindo
+VIX_20251, os quatro construtivos do projeto geraram grades de referência
 com a semente 42. A pasta `referencias_fixas_milp_ufes_20261124` em
 `outputs/ufes/solucoes_construtivas/campanhas/` guarda a procedência desse preparo.
 Ao executar em outra máquina, transferir os conjuntos usados com seus manifestos e

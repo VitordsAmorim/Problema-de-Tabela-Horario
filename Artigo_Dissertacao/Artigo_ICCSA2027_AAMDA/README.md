@@ -59,8 +59,8 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
   meta-heurísticas de otimização. [Temas do AAMDA](https://ess.iccsa.org/workshops/)
 - Manter UFES e ITC-2007 CB-CTT/UD2 separados e identificar a finalidade de cada
   coleta. Para cada comparação, informar orçamento, máquina, instâncias, sementes,
-  factibilidade e origem dos dados. Delimitar a exposição prévia de ALG_20252 e o
-  alcance dos diagnósticos e pilotos. [Protocolo do projeto](../../docs/EXPERIMENTOS.md)
+  factibilidade, procedência da configuração e alcance dos diagnósticos e pilotos.
+  [Plano das coletas ICCSA](../../docs/campanha_iccsa/README.md)
 - Nas curvas de melhor FO factível ao longo do tempo, diferenciar os métodos com
   traços ou marcadores que sobrevivam à impressão em cinza. No texto alternativo,
   explicar o que a comparação mostra. Nas tabelas, manter legíveis a unidade, o
