@@ -1,8 +1,10 @@
 # Referências
 
 Fontes externas para a dissertação e o artigo; não descrevem o código atual.
-Chaves verificáveis em [tabela_horario.bib](../../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.bib)
-e [bibliografia.bib](../../Artigo_Dissertacao/dissertacao_mestrado/bibliografia.bib).
+Chaves verificáveis na [bibliografia da versão SBPO preservada](../../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.bib)
+e na [bibliografia da dissertação](../../Artigo_Dissertacao/dissertacao_mestrado/bibliografia.bib).
+A preparação bibliográfica do artigo segue as
+[orientações LNCS do ICCSA 2027](../../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md).
 A revisão é narrativa e articula formulações, mecanismos e validade experimental;
 não declara uma busca bibliográfica sistemática exaustiva.
 
@@ -29,13 +31,13 @@ PDFs principais nesta pasta; subpastas são consulta bibliográfica. Só citar f
 sustentem afirmações concretas. Valores finais publicados não justificam atribuir ranges
 inteiros ao autor. Melhores valores conhecidos não comprovam ótimo nem tempo comparável.
 O capítulo de literatura da dissertação reúne uma síntese comparativa das fontes
-e explicita quais perguntas exigem avaliação própria no projeto. A revisão do artigo
+e explicita quais perguntas exigem avaliação própria no projeto. A revisão da versão SBPO
 concentra essa discussão na contribuição do ALNS reativo e no alcance das comparações.
 O crédito convencional por eventos de sucesso e a média dos custos das candidatas são
 descritos como mecanismos distintos. A comparação reativa--uniforme avalia a retirada da
 adaptação em uma configuração congelada; ela não compara regras adaptativas diferentes
 nem variantes ressintonizadas separadamente. O ERI-ES é antecedente institucional em prosa
-no artigo, sem confronto numérico entre modelos e entradas distintos.
+na versão SBPO, sem confronto numérico entre modelos e entradas distintos.
 
 Pei, Mei, Liu, Zhang e Yao, *Adaptive Operator Selection for Meta-Heuristics: A Survey*,
 IEEE Transactions on Artificial Intelligence, 6(8):1991–2012, 2025, DOI

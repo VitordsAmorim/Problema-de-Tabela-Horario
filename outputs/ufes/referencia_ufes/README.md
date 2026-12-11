@@ -2,7 +2,7 @@
 
 Finalidade: calcular, com a função objetivo atual do projeto, o valor das grades de horário
 que a UFES ofertou em Vitória (CC e EC) em 2023/2, 2024/1, 2025/1, 2025/2, 2026/1 e 2026/2.
-É a referência "Manual" do artigo e da dissertação. Os scripts específicos, as escolhas de
+É a referência "Manual" da versão SBPO preservada e da dissertação. Os scripts específicos, as escolhas de
 sala, as soluções, os resultados e o arquivo numérico consumido pelos dois documentos ficam
 nesta pasta. O fluxo lê as entradas aprovadas em `data/` e os pesos em `config/`, identificados
 por SHA-256 no manifesto, e reutiliza o avaliador canônico de `timetable/`. Essas dependências
@@ -18,7 +18,7 @@ Cadastro vigente: LabGrad1
 com 44 lugares, LabGrad2 com 30, LabGrad3 com 45 e LabGrad4 com 45 a partir de 2024/1.
 TXT, CSV, Excel, valores LaTeX e manifesto usam a mesma avaliação no Python 3.11.9.
 O manifesto registra a execução e os hashes. Os PDF finais permanecem nas pastas de
-compilação do artigo e da dissertação, que consomem `resultados/valores_manual.tex`.
+compilação da versão SBPO e da dissertação, que consomem `resultados/valores_manual.tex`.
 
 As ambiguidades de sala são decisões de reconstrução: escolhe-se um recurso admissível,
 priorizando os locais publicados. Uma escolha automática não confirma o local histórico.
@@ -73,7 +73,7 @@ substituir a avaliação corrente nem permitir comparação entre entradas difer
 | `salas/VIX_*.csv` | Por aula: sala escolhida, origem da escolha, locais publicados e célula da matriz |
 | `resultados/fo_ufes.csv` | FO, factibilidade, parcelas ponderadas e contagem de aulas por origem |
 | `resultados/penalidades.csv` | Cada penalidade soft, com entidade, dia, horário e motivo |
-| `resultados/valores_manual.tex` | Valores gerados, lidos pelo artigo e pela dissertação; não editar à mão |
+| `resultados/valores_manual.tex` | Valores gerados, lidos pela versão SBPO preservada e pela dissertação; não editar à mão |
 | `excel/UFES_VIX_*.xlsx` | Planilha no layout das soluções do ALNS: Salas, Curriculos, Professores e Análise FO, com o nome do currículo por extenso (gerada com `--excel`; fora do Git) |
 | `historico/v20261109/` | Saídas das quatro VIX novas na versão de 09/11/2026 (antes da turma regular) |
 | `historico/v20261111_lab2_20/` | Saídas de VIX_20232 e VIX_20241 com `Lab2` de 20 lugares (antes de 11/11/2026) |
@@ -108,18 +108,16 @@ código na geração atual. A reavaliação confere a identidade de curso, dia, 
 professor com a referência e executa a validação completa do modelo. Uma referência
 incompleta ou infactível interrompe o fluxo antes da publicação dos valores LaTeX.
 
-Após o cálculo, compilar os consumidores nas respectivas pastas:
+Após o cálculo, compilar a dissertação em `Artigo_Dissertacao/dissertacao_mestrado`:
 
 ```powershell
-latexmk -pdf -jobname=tabela_horario_atualizado tabela_horario.tex
 latexmk -pdf dissertacao-vitor_amorim.tex
 ```
 
-O primeiro comando é executado em `artigo_dissertacao/Artigo_SBPO2026_LaTeX` e o segundo,
-em `artigo_dissertacao/dissertacao_mestrado`. As tabelas de resultados preliminares
-do artigo e a tabela Manual da dissertação usam as mesmas macros para a FO institucional.
-A explicação das simplificações permanece
-nos respectivos textos. Os PDF são produzidos em `build/` de cada documento.
+O PDF da dissertação é produzido em `build/`. As tabelas de resultados preliminares
+da versão SBPO preservada e a tabela Manual da dissertação usam as mesmas macros para
+a FO institucional. A preparação do manuscrito para o
+[ICCSA 2027](../../../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md) tem seu próprio guia.
 
 ## Sensibilidade da compactação
 

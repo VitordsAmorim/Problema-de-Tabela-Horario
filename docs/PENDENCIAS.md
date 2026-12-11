@@ -9,6 +9,10 @@ configuração BRKGA de uma chave. Os dados dessa sintonia permanecem na pasta r
 
 ## Prioridades e decisões para as próximas campanhas
 
+O artigo segue para o **ICCSA 2027, workshop AAMDA 2027**, com prazo em **23 de março de
+2027**. O [template LNCS e as regras da submissão](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md)
+orientam as pendências de escrita. Os materiais do SBPO 2026 são de consulta histórica.
+
 O padrão e a referência BRKGA UFES são **uma chave por aula com API C++**. Duas chaves
 continuam disponíveis como opção explícita para trabalho comparativo posterior.
 A máquina definida é a **VIXNBK235659**, com **180 s totais, uma thread e execução
@@ -85,7 +89,7 @@ Essa organização não inicia campanhas nem encerra as pendências de evidênci
   evidência parcial na revisão `07ecb53d9910929c3eb10b2aef0c0967af34f06b`,
   com 487 avaliações em cache na primeira rodada.
 - [x] ~~Sintonizar o BRKGA de uma chave na VIX.~~ A campanha a 600 s por avaliação
-  selecionou `r02_elite002` no treino corrente. A [ficha do artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json)
+  selecionou `r02_elite002` no treino corrente. A [ficha preservada na pasta SBPO](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json)
   identifica a escolha após as duas rodadas e a reavaliação com cinco sementes novas.
 - [ ] Preparar o próximo plano de avaliação comum na VIX com dez sementes por instância e
   método. A preparação identifica o commit executável, a compilação e as medições locais
@@ -261,17 +265,16 @@ resultados ainda sem evidência permanecem pendentes no texto.
 - [ ] **5. Revisar linguagem, resumo e abstract** (prompts 15 e 16).
   Estabilizar antes o conteúdo técnico e conferir terminologia, números e força das
   conclusões nas versões em português e inglês.
-- [ ] **6. Conferir PDF e coerência com o artigo SBPO** (prompts 17 e 20).
+- [ ] **6. Conferir PDF e coerência com o futuro manuscrito do ICCSA** (prompts 17 e 20).
   Verificar apresentação, referências cruzadas e compatibilidade das afirmações comuns
   entre os textos. Registrar o que foi conferido e o que ainda depende de evidência.
 
-#### Fechamento da escrita do artigo SBPO
+#### Preparação do manuscrito para o ICCSA 2027
 
-A contribuição, o catálogo dos operadores e o pseudocódigo já estão redigidos no
-[artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex).
-As pendências abaixo correspondem aos campos **D1–D5** da análise confirmatória e da
-conclusão. Retomar conforme a evidência necessária estiver disponível; concluir uma
-coleta de sintonia não encerra automaticamente a escrita da avaliação final.
+A [pasta do ICCSA](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md) contém o
+template LNCS. A criação do manuscrito será feita em etapa posterior. As pendências
+abaixo registram as perguntas da análise confirmatória e da conclusão. Retomar conforme
+a evidência necessária estiver disponível.
 
 - [ ] **D1 — Incorporar a procedência dos resultados recebidos.** Identificar etapa,
   revisão, máquina/hardware, entradas, pesos, iniciais, representação BRKGA, configuração,
@@ -291,16 +294,15 @@ coleta de sintonia não encerra automaticamente a escrita da avaliação final.
   Concluir com fontes e estatísticas identificadas, declarando dados ausentes, estabilidade
   condicionada à inicial e alcance da referência institucional reconstruída. Frequência
   de uso não comprova contribuição causal; distribuição final não reconstrói a trajetória.
-- [ ] **D5 — Atualizar conclusão, resumo e abstract em conjunto.** Substituir a síntese
-  pendente pelas respostas sustentadas a Q1–Q3. Concluir quando direção, magnitude,
-  configurações, números e limitações concordarem nos três trechos e nas duas línguas,
-  inclusive se não houver vantagem reativa. Manter identificada a evidência exploratória.
+- [ ] **D5 — Alinhar a conclusão e o resumo.** Responder a Q1–Q3 no artigo do ICCSA
+  e manter coerência com o resumo, o abstract e a conclusão da dissertação. Conferir
+  direção, magnitude, configurações, números e limitações. Identificar a evidência exploratória.
 - [x] ~~Delimitar o diagnóstico ITC apresentado no artigo.~~ O texto identifica a única
   semente por método e instância e a equivalência de comp03 e comp15 sob renomeação
   das salas. O [planejamento do ITC](#planejamento-do-itc-2007-na-vix) define o trabalho
   para publicar a nova avaliação dos métodos no artigo e na dissertação.
 - [ ] **Resolver o descompasso de orçamento do BRKGA entre sintonia e avaliação.**
-  A legenda da Tabela 4 do artigo (`tab:calibracao-brkga`) registra que a configuração
+  A legenda da Tabela 4 da versão SBPO (`tab:calibracao-brkga`) registra que a configuração
   `r02_elite002` foi selecionada a 600 s e aplicada a 180 s na Tabela 9
   (`tab:ufes-48h-brkga`). O ALNS foi sintonizado e avaliado a 180 s. Opções: reselecionar
   os finalistas do BRKGA a 180 s no treino, ou manter e declarar a limitação no texto.
@@ -308,9 +310,8 @@ coleta de sintonia não encerra automaticamente a escrita da avaliação final.
   ou quando a limitação estiver declarada nas seções de sintonia e de resultados.
 - [ ] **Fechar a revisão editorial após incorporar os dados.** Conferir referências e
   fontes primárias das afirmações centrais, legendas, referências cruzadas e coerência
-  com a dissertação. O PDF do artigo em `ac50813` tem 15 páginas. Condensar o trabalho
-  completo para o [limite de 12 páginas do SBPO](https://eventos.galoa.com.br/sbpo-2026/page/7689-informacoes-gerais)
-  com as tabelas definitivas, compilar e conferir o PDF e a documentação.
+  com a dissertação. Definir a categoria, conferir o limite de páginas do ICCSA,
+  compilar e conferir o PDF LNCS com as tabelas definitivas.
   Retirar cada marcador D1–D5 somente após cumprir seu critério de fechamento.
 
 Para discussão futura, comparar o crédito convencional ou variar as iniciais exigiria desenho próprio. A aceitação institucional

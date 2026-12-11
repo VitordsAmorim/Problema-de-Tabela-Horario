@@ -2,7 +2,8 @@
 
 Cada desenho tem um arquivo-fonte TikZ (`.tex`), uma figura vetorial para o LaTeX
 (`.pdf`) e uma imagem para abrir no navegador ou usar em apresentações (`.svg`).
-Os dois manuscritos incluem os PDFs desta pasta.
+A dissertação e a versão SBPO preservada incluem PDFs desta pasta. Para o manuscrito
+do ICCSA, consultar as [orientações LNCS sobre figuras](../Artigo_ICCSA2027_AAMDA/README.md).
 
 | Desenho | O que mostra | Imagem | Fonte |
 |---|---|---|---|
@@ -30,7 +31,7 @@ As alocações e métricas do movimento vêm do
 [exemplo validado](../Artigo_SBPO2026_LaTeX/figuras/metodo/exemplo_validado.json).
 O [gerador do exemplo](../../scripts/analises/gerar_figuras_metodo_artigo.py)
 reavalia os três estados com o avaliador UFES e atualiza também as duas cópias de
-compatibilidade em `Artigo_SBPO2026_LaTeX/figuras/metodo/`. Os números da figura de
+compatibilidade da versão SBPO em `Artigo_SBPO2026_LaTeX/figuras/metodo/`. Os números da figura de
 chaves ilustram a decodificação. Os números do irace correspondem à seleção histórica
 documentada no [capítulo de sintonia](../dissertacao_mestrado/capitulos/protocolo_sintonia.tex).
 

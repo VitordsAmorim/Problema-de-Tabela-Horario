@@ -5,6 +5,9 @@ O ITC-2007 está em [ITC2007.md](ITC2007.md), os métodos de comparação em
 [BRKGA_E_CPLEX.md](BRKGA_E_CPLEX.md), a execução em [EXECUCAO_WINDOWS.md](EXECUCAO_WINDOWS.md)
 e os parâmetros da sintonia em [espaco_de_busca.md](espaco_de_busca.md).
 
+As menções ao artigo neste guia documentam a versão SBPO preservada. A preparação
+da nova submissão fica na [pasta do ICCSA 2027](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md).
+
 ## Arquitetura
 
 `problems/ufes/` define entrada, domínios, restrições, FO e solução;
@@ -336,13 +339,13 @@ quando `hard_ok` é verdadeiro e 10¹² diante de violação rígida. O π da ta
 
 ## Texto acadêmico
 
-### O código segue o Algoritmo 1 do artigo
+### Comparação com o Algoritmo 1 da versão SBPO
 
 O Algoritmo 1, “Estrutura do ALNS UFES com orçamento temporal”, e a equação de seleção
 reativa descrevem o portfólio completo com inicial factível. **A lógica de busca confere.**
 O quadro registra a comparação com a implementação da revisão `b045f9a28645`. Para o
 prazo e a contagem das execuções atuais, ver [Registro e interrupção](#registro-e-interrupção).
-[Artigo, seção Busca e seleção reativa](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex#L336)
+[Fonte preservado do SBPO, seção Busca e seleção reativa](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabela_horario.tex#L336)
 
 | Trecho conferido | Resultado da comparação |
 |---|---|

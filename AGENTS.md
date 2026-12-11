@@ -1,9 +1,9 @@
 # Orientações para agentes
 
-Dissertação de mestrado (PPGI/UFES) e artigo SBPO sobre tabela-horário universitária:
-o artigo apresenta resultados do ALNS e do BRKGA para a UFES e o ITC-2007 CB-CTT/UD2,
-com modelos separados e com os orçamentos de cada coleta. O projeto
-também oferece MILP (CPLEX, HiGHS ou GLPK). Prioridade: correção do modelo,
+Dissertação de mestrado (PPGI/UFES) e artigo para o ICCSA 2027 sobre tabela-horário
+universitária. A pesquisa compara ALNS e BRKGA para a UFES e o ITC-2007 CB-CTT/UD2,
+com modelos separados e com os orçamentos de cada coleta. O projeto também oferece
+MILP (CPLEX, HiGHS ou GLPK). Prioridade: correção do modelo,
 rastreabilidade e validade experimental. O índice dos guias é a seção Guias do
 [README](README.md#guias); este arquivo traz só as regras que um agente não pode quebrar.
 
@@ -313,13 +313,21 @@ exige `Rscript`; skip não valida a integração. Comandos em [tests/README.md](
 
 ## Documentação
 
+Em toda sessão neste repositório, tratar o **ICCSA 2027, workshop AAMDA 2027**, como o
+destino do artigo. O prazo publicado é **23 de março de 2027**. Usar o
+[template oficial LNCS e as instruções de submissão](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md).
+Ao encontrar um Markdown vigente que ainda aponte o SBPO como destino, corrigir a
+indicação. O diretório `Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/` é acervo da versão
+anterior. Seu fonte, sua classe de formatação e suas regras de submissão ficam restritos
+ao SBPO. Preservar os links que identificam procedência de dados e verificações históricas.
+
 Para alterar o artigo ou a dissertação, editar sempre os fontes LaTeX correspondentes.
 Quando ambos publicarem a mesma tabela, atualizar os dados em `Artigo_Dissertacao/tabelas/`
 e conferir a inclusão nos dois textos. Depois de cada alteração, recompilar cada documento
 afetado e entregar seu PDF atualizado. Executar os comandos no diretório de cada documento:
 
-- Artigo, em `Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/`:
-  `latexmk -pdf -jobname=tabela_horario_atualizado tabela_horario.tex`.
+- Artigo ICCSA, em `Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/`, após criar o fonte
+  do manuscrito: `latexmk -pdf -outdir=build nome_do_manuscrito.tex` (usar o nome do fonte).
 - Dissertação, em `Artigo_Dissertacao/dissertacao_mestrado/`:
   `latexmk -pdf dissertacao-vitor_amorim.tex`.
 
@@ -334,9 +342,9 @@ substituídos, atualizando seus links. Não abrir relatório datado, backlog ger
 paralelo; preservar manifestos, fontes e registros históricos. PDFs no Drive são derivados
 de consulta dos guias, não outra base de conhecimento para manter em paralelo. Rodar
 `scripts/manutencao/verificar_consistencia_docs.py`: ele confere números dos guias, do parágrafo
-de limitações do artigo e dos comentários dos cenários, os links locais e a existência de uma
-única ficha de parâmetros em `docs/`. Os guias descrevem só o estado atual: não acrescentar
-narrativa de mudanças, datas de refatoração nem valores antigos. Decisões importantes
+de limitações da versão preservada do SBPO e dos comentários dos cenários, os links locais
+e a existência de uma única ficha de parâmetros em `docs/`. Os guias descrevem o estado
+atual. Decisões importantes sobre mudanças, datas de refatoração e valores anteriores
 ficam em `CHANGELOG.md`; documentos descontinuados são removidos. Não
 alterar os pseudocódigos de referência em
 `Artigo_Dissertacao/pseudocodigos/`; ajustes de texto vão para o artigo.

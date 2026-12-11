@@ -56,3 +56,6 @@ data/instances_historicas/** -text -whitespace
 outputs/ufes/referencia_ufes/** -text -whitespace
 
 timetable/solver/brkga/native/upstream/** -text -whitespace
+
+# Template oficial LNCS: preservar os bytes extraídos do ZIP da Springer.
+Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/template_lncs/** -text -whitespace

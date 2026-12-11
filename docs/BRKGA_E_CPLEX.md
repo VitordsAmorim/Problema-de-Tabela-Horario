@@ -1144,7 +1144,7 @@ tempo nas doze execuções. Das oito execuções acima do alvo, três foram obse
 10.800 s e cinco retornaram de 0,02 a 0,13 s antes desse corte. A
 [tabela da dissertação](../Artigo_Dissertacao/tabelas/tempo_ate_otimo_milp_ufes.tex)
 registra o tempo até a melhor FO, até o alvo, até a prova e até o retorno do solver.
-A [Tabela 7 do artigo](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/milp_ufes_consolidado.tex)
+A [Tabela 7 da versão SBPO preservada](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/milp_ufes_consolidado.tex)
 reúne as 39 execuções da referência e as 14 da complementar. Cada par solver e instância
 tem a melhor FO factível obtida e, quando houve certificado próprio, o tempo de otimização
 até a prova. O CPLEX certificou as 13 instâncias na referência. O HiGHS certificou 11

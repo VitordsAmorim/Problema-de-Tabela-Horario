@@ -9,11 +9,12 @@ Fontes de verdade: `config/ufes/protocolo.toml`, `config/ufes/pesos_soft.toml`,
 `config/itc2007/cb_ctt/protocolo.toml`. O cenário
 `tuning/irace/scenarios/alns_reativo_740_4inst/` permanece para reprodução.
 
-O artigo apresenta ALNS para ITC-2007 UD2 e as adaptações UFES, com modelos e resultados
-separados e referências externas de qualidade. A tabela de resultados MILP informa, por
+O [artigo para o ICCSA 2027](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md)
+será preparado em LNCS. A versão SBPO preservada descreve o ALNS para ITC-2007 UD2 e
+as adaptações UFES, com modelos e resultados separados. Sua tabela de MILP informa, por
 instância e solver, a melhor FO das duas campanhas e o tempo até a prova de ótimo.
 O CPLEX e o HiGHS certificaram as 13 instâncias. O GLPK encerrou por tempo nas 13.
-As tabelas de ALNS e BRKGA do artigo apresentam a campanha de 48 h na VIXNBK235659,
+As tabelas de ALNS e BRKGA da versão SBPO registram a campanha de 48 h na VIXNBK235659,
 com 40 sementes pareadas em cada uma das 12 instâncias UFES e 180 s por execução.
 A dissertação apresenta as coletas descritivas de 20 sementes do ALNS na Brisingr e
 cinco do BRKGA na VIX, além da comparação de 24 h com 20 sementes pareadas na VIX.
@@ -73,7 +74,7 @@ Roteiro reunido no [registro central de pendências](PENDENCIAS.md#pendências-d
 
 ## Percentuais das tabelas temporais UFES
 
-Nas [tabelas da campanha de 48 h](../Artigo_Dissertacao/tabelas/resultados_ufes_vix_48h.tex) do artigo, o desvio percentual da melhor FO em relação
+Nas [tabelas da campanha de 48 h](../Artigo_Dissertacao/tabelas/resultados_ufes_vix_48h.tex) usadas na versão SBPO, o desvio percentual da melhor FO em relação
 à grade Manual é `gap_M = 100 * (FO_best - FO_manual) / FO_manual`. Como a FO é
 minimizada, um valor negativo indica melhora, zero indica a mesma FO e um valor
 positivo indica piora. A dissertação aplica a mesma medida às coletas descritivas
@@ -649,7 +650,7 @@ a pequena diferença não demonstra superioridade estatística. Essa escolha val
 | Contribuição reativa | Os resultados medem o método completo. A contribuição isolada do seletor permanece sem medição. |
 | Comparação | Registrar os custos de sintonia dos dois métodos e comparar sob tempo total comum e mesma máquina. |
 | Estatística | Agregar sementes por instância para inferência entre métodos; publicar efeitos, dispersão e factibilidade, além de p-valores |
-| Artigo | O texto é rascunho com resultados exploratórios. Não apresenta avaliação final nem comprovação de superioridade |
+| Artigo ICCSA | Template LNCS preparado. A avaliação final ainda depende de novas coletas e da auditoria de exposição |
 
 Para a comparação UFES, resta auditar as reservadas e executar a comparação sob protocolo congelado. A declaração
 registrada no protocolo cobre as verificações históricas BRKGA e construções ali listadas.
@@ -887,9 +888,9 @@ dos 100 registros canônicos. A FO é a melhor factível disponível no prazo, D
 e o recorte registra `gap_C` em relação à inicial. Esse perfil preserva as quatro
 instâncias da sintonia de 24 h e as seis adicionais da coleta.
 
-### Resultados temporais apresentados nos dois textos
+### Resultados temporais da versão SBPO e da dissertação
 
-As curvas do artigo usam as 40 sementes pareadas da campanha de 48 h na VIX
+As curvas da versão SBPO usam as 40 sementes pareadas da campanha de 48 h na VIX
 (314027021 a 314027060). Em cada instância, a média e a faixa mínimo–máximo
 começam quando há uma FO factível nas 40 sementes do método e seguem até 180 s.
 Em ALG_20262, o painel do BRKGA identifica que nenhuma busca encontrou grade
@@ -907,11 +908,11 @@ O treino dessa seleção abrangeu as quatro instâncias de 2023/2 e 2024/1 dos
 dois campi e os dois semestres de Alegre de 2025. No protocolo atual, o treino
 inclui 2025/1 dos dois campi e o teste contém ALG_20252, com exposição prévia.
 As coletas descritivas da dissertação usam máquinas e números de sementes diferentes.
-Na campanha de 48 h do artigo, os dois métodos compartilham máquina, instâncias,
+Na campanha de 48 h, os dois métodos compartilham máquina, instâncias,
 sementes e tempo por execução. Os parâmetros do ALNS e do BRKGA foram selecionados
 a 180 s e 600 s, respectivamente.
 
-O artigo compara os métodos completos na campanha de 48 h. A contribuição isolada
+A campanha de 48 h compara os métodos completos. A contribuição isolada
 da seleção reativa depende de uma ablação. A dispersão do
 ALNS é condicionada à inicial fixa, e os ganhos contra a referência institucional
 reconstruída medem penalidades do modelo, sem comprovar aceitação dos coordenadores.
