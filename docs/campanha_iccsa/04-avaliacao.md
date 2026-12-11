@@ -8,7 +8,7 @@ As configurações, os prazos, os contrastes e a análise devem estar congelados
 
 | Problema e métodos | Instâncias reservadas | Sementes por instância e método | Buscas | Prazo total por busca | Tempo nominal |
 |---|---|---:|---:|---:|---:|
-| UFES · ALNS reativo e BRKGA de uma chave | 2025/2, 2026/1 e 2026/2 em Alegre e Vitória | 10 | 120 | 480 s, sujeito à confirmação no piloto | 16 h |
+| UFES · ALNS reativo e BRKGA de uma chave | 2025/2, 2026/1 e 2026/2 em Alegre e Vitória | 10 | 120 | 480 s | 16 h |
 | ITC · ALNS reativo e BRKGA de uma chave | `comp15`–`comp21` | 10 | 140 | 78 s | 3 h 02 min |
 | ITC · BRKGA de duas chaves, adicional | As mesmas sete | 10 | 70 | 78 s | 1 h 31 min |
 | **ITC completo** | **7** | **10** | **210** | **78 s** | **4 h 33 min** |
@@ -30,14 +30,14 @@ os bytes e a procedência dos usos anteriores nas cópias locais. Um uso adicion
 encontrado na VIX exige conferência antes de preparar a avaliação.
 [Aprovações e metadados conferidos](../../config/ufes/protocolo.toml).
 
-Depois de examinar as 36 buscas de treino, gravar a decisão UFES em um JSON na pasta
-de decisões da campanha em `outputs/`. O documento registra `tempo_total_s`,
-`horizonte_resfriamento_iteracoes`, `sementes` (as dez finais, na ordem pareada)
-e `justificativa`. Os campos `manifesto_piloto_sha256` e `resumo_pilotos_sha256`
-contêm os hashes SHA-256 dos bytes de `manifesto.json` e `resumo_pilotos.json`
-do piloto ICCSA na VIX. A decisão vale para os dois métodos. A fila confere a revisão,
-a cobertura das seis instâncias, as três sementes, as elites e a API de uma chave.
-Este fluxo conserva o horizonte de 4.757 iterações avaliado no treino.
+Após as 36 buscas do estudo térmico, o coordenador revalida os recibos de treino
+e grava automaticamente `ufes.json` junto de `itc.json` na pasta de decisões da fila.
+O prazo é 480 s e o horizonte selecionado será 4.757 ou 9.514 iterações conforme a
+regra prospectiva. A decisão registra as dez sementes finais, os hashes dos dois
+manifestos e dos resumos do piloto e do estudo, e a revisão em que o estudo ocorreu.
+A mesma decisão acompanha os dois planos UFES. As sementes da comparação de horizontes
+ficam excluídas da avaliação. [Decisão e regra térmica](02-piloto-ufes.md) ·
+[Dez sementes UFES](../../config/ufes/iccsa_avaliacao.json).
 
 Com as referências das seis reservadas medidas na VIX, a fila monta os dois planos.
 Também se pode gerar cada plano sem executar buscas com
@@ -100,11 +100,13 @@ Uma retomada confere os artefatos existentes antes de reaproveitar o certificado
   para dois métodos, quando aplicável, e Friedman para o conjunto ITC de três versões,
   com correção de Holm para os contrastes pareados da família. Com médias ausentes,
   apresentar factibilidade e qualidade condicional, indicando a cobertura disponível.
+- Na **análise de sensibilidade ITC**, repetir os contrastes e as estatísticas descritivas
+  nas seis instâncias restantes após excluir `comp15`, equivalente a `comp03` de treino
+  por renomeação das salas. O resultado principal usa as sete reservadas.
 - Na **publicação**, vincular cada tabela aos registros por execução, à configuração, ao
   commit e aos hashes dos dados. Nas tabelas UFES, identificar o tipo de referência
-  (Manual, ótimo certificado ou limite inferior) e na comparação ITC distinguir ótimo
-  comprovado de melhor valor conhecido. Preservar a origem de cada grade e verificar os
-  números nos dois documentos após a compilação.
+  (Manual, ótimo certificado ou limite inferior). Nas tabelas ITC, distinguir ótimo
+  comprovado de melhor valor conhecido.
 
 [Protocolo de análise](../EXPERIMENTOS.md#inferência-e-referências) ·
 [Próxima entrega · tabelas e manuscrito](05-artigo.md)

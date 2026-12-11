@@ -40,6 +40,29 @@ def test_conferir_nao_cria_campanha_e_recusa_sobreposicao(tmp_path, decisoes):
         fila.main(["conferir", str(decisoes)])
 
 
+def test_janelas_explicitas_separam_racing_selecao_e_teste(tmp_path, decisoes, monkeypatch):
+    itc = ler(decisoes / "itc.json")
+    planos = [{"nome": nome, "decisoes_experimentais": itc} for nome in fila.BRACOS]
+    monkeypatch.setattr(fila, "congelar_plano", lambda raiz, p: raiz / p["nome"])
+    rodadas, selecoes = [], []
+    monkeypatch.setattr(fila, "rodar_irace", lambda p, _: rodadas.append(p.name))
+    monkeypatch.setattr(fila, "executar_plano", lambda p: selecoes.append(p.name))
+    monkeypatch.setattr(sintonia, "coletar_elites", lambda _: ([{}], [123]))
+    monkeypatch.setattr(fila, "plano_selecao", lambda _, *, nome, sementes: {
+        "nome": nome, "sementes_utilizadas": [123]})
+    monkeypatch.setattr(sintonia, "plano_final", lambda _, *, nome, sementes: {"nome": nome})
+    fila.selecionar_itc(tmp_path, planos, "", "racing", None)
+    assert rodadas == list(fila.BRACOS) and selecoes == []
+    fila.selecionar_itc(tmp_path, planos, "", "selecao", "brkga_duas_chaves")
+    assert selecoes == ["brkga_duas_chaves_selecao"]
+    finais = fila.selecionar_itc(tmp_path, planos, "", "avaliacao", None)
+    assert [p["nome"] for p in finais] == [f"{b}_final" for b in fila.BRACOS]
+    assert rodadas == list(fila.BRACOS) and len(selecoes) == 1
+    monkeypatch.setattr(sintonia, "coletar_elites", lambda _: ([{}], itc["sementes_final"]))
+    with pytest.raises(ValueError, match="Semente futura"):
+        fila.selecionar_itc(tmp_path, planos, "", "selecao", "alns")
+
+
 def test_fila_respeita_selecao_e_retoma_com_os_mesmos_planos(decisoes, tmp_path, monkeypatch):
     from timetable.experiments import certificacao_iccsa
     from timetable.experiments.comparacao import avaliacao_ufes_iccsa

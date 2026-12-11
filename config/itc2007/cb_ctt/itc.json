@@ -1,0 +1,18 @@
+{
+  "nome": "iccsa2027_itc_vix_78s",
+  "max_experiments": 300,
+  "seeds_irace": {
+    "alns": [863101, 863102],
+    "brkga_uma_chave": [863201, 863202],
+    "brkga_duas_chaves": [863301, 863302]
+  },
+  "sementes_selecao": [864001, 864002, 864003, 864004, 864005],
+  "sementes_final": [865001, 865002, 865003, 865004, 865005, 865006, 865007, 865008, 865009, 865010],
+  "resumos_piloto_sha256": {
+    "alns": "d56af770ad39339b3bd75558a148754ae63618aeccd989dc316ae1cb02b10fea",
+    "brkga_uma_chave": "67077d68a99366e1c7b918ad3c83cc3bc1755785a99d3edbc8d35dc40be393d1",
+    "brkga_duas_chaves": "e0404287123f3b5c004e5adb1b8f9e3b783ed0e6a81138fc6be1708103cdb1a8"
+  },
+  "decisao_treino": "Pilotos da VIX a 78 s em comp01–14. ALNS com B de 60 a 140 e H de 5.738 iterações. Populações de 3 a 16 para uma chave e de 3 a 40 para duas. Reavaliar todas as elites distintas e a referência por braço nas 14 instâncias com cinco sementes comuns.",
+  "justificativa_orcamento": "Duas rodadas independentes de 300 chamadas solicitadas por cenário, com 78 s por chamada e um processo por vez. Orçamento comum igual ao mínimo do ALNS no irace 4.4.3. Reservar 39 h nominais para as seis rodadas e 1 h 31 min por configuração na seleção, além da margem de operação."
+}

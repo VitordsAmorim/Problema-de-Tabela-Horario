@@ -8,6 +8,7 @@ import subprocess
 import sys
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from timetable.experiments.persistencia import travar_diretorio
 from timetable.experiments.registros import ler_registro, listar_registros
@@ -122,6 +123,49 @@ def _conferir_rodada(pasta: Path, manifesto_sha256: str, seed: int) -> None:
             raise ValueError("Rodada concluída alterada")
 
 
+def _entradas_rodada(plano: dict) -> dict[str, str]:
+    base, rcl = parametros(plano, plano["configuracoes"][0])
+    base = asdict(base) if is_dataclass(base) else base
+    base["rcl_tamanho"] = rcl
+    nomes = list(dominios(plano))
+    return {
+        "parameters.txt": texto_parametros(plano),
+        "default.txt": " ".join(nomes) + "\n" + " ".join(str(base[k]) for k in nomes) + "\n",
+        "treino.txt": "\n".join(plano["instancias"]) + "\n",
+    }
+
+
+def _comando_rodada(
+    plano: dict, rscript: str, pasta: Path, rodada: Path, seed: int,
+) -> list[str]:
+    racing = plano["racing"]
+    valores = [racing[k] for k in ("firstTest", "blockSize", "eachTest", "mu", "confidence",
+                                    "elitist", "postselection", "testType")]
+    if "nbIterations" in racing:
+        valores.extend([racing["nbIterations"], racing["minNbSurvival"]])
+    return [
+        rscript, "--vanilla", str(RAIZ / "tuning/irace/comparacao/executar.R"), str(pasta),
+        str(rodada), sys.executable, str(RAIZ), str(plano["max_experiments"]), str(seed),
+        str(plano["parallel"]), *(str(int(v)) if type(v) is bool else str(v) for v in valores),
+    ]
+
+
+def conferir_orcamento_irace(plano: dict, rscript: str) -> dict[str, int]:
+    """Confere no pacote instalado o cenário, a referência e o piso, sem executar o target."""
+    with TemporaryDirectory() as temporario:
+        pasta = Path(temporario)
+        for nome, texto in _entradas_rodada(plano).items():
+            (pasta / nome).write_text(texto, encoding="utf-8", newline="\n")
+        comando = _comando_rodada(plano, rscript, pasta, pasta, plano["seeds_irace"][0])
+        proc = subprocess.run(
+            [*comando, "--conferir-orcamento"], capture_output=True, text=True,
+            encoding="utf-8", errors="replace", timeout=90,
+        )
+        if proc.returncode:
+            raise ValueError(f"Conferência do orçamento irace falhou: {proc.stdout}{proc.stderr}")
+        return json.loads(proc.stdout.strip().splitlines()[-1])
+
+
 def rodar_irace(
     pasta: Path, rscript: str, *, numero_rodada: int | None = None, check: bool = False
 ) -> None:
@@ -139,10 +183,7 @@ def rodar_irace(
         rodadas = [rodadas[numero_rodada - 1]]
     elif check:
         rodadas = rodadas[:1]
-    base, rcl = parametros(p, p["configuracoes"][0])
-    base = asdict(base) if is_dataclass(base) else base
-    base["rcl_tamanho"] = rcl
-    nomes = list(dominios(p))
+    entradas = _entradas_rodada(p)
     with travar_diretorio(pasta / "coordenador"):
         for n, seed in rodadas:
             area = "verificacao_irace" if check else "rodadas"
@@ -155,14 +196,6 @@ def rodar_irace(
                 registrar_tarefa(pasta, f"rodada{n:02d}", valido=True)
                 continue
             # Escrever apenas na primeira preparação da rodada; recuperação preserva bytes.
-            entradas = {
-                "parameters.txt": texto_parametros(p),
-                "default.txt": " ".join(nomes)
-                + "\n"
-                + " ".join(str(base[k]) for k in nomes)
-                + "\n",
-                "treino.txt": "\n".join(p["instancias"]) + "\n",
-            }
             for nome, conteudo in entradas.items():
                 arq = rodada / nome
                 if arq.exists() and arq.read_text(encoding="utf-8") != conteudo:
@@ -173,27 +206,10 @@ def rodar_irace(
                   f"orçamento de {p['max_experiments']} avaliações; "
                   f"log: {rodada / 'execucao.log'}",
                   flush=True)
+            comando = _comando_rodada(p, rscript, pasta, rodada, seed)
             with (rodada / "execucao.log").open("ab") as log:
                 processo = subprocess.run(
-                    [
-                        rscript,
-                        "--vanilla",
-                        str(RAIZ / "tuning/irace/comparacao/executar.R"),
-                        str(pasta),
-                        str(rodada),
-                        sys.executable,
-                        str(RAIZ),
-                        str(p["max_experiments"]),
-                        str(seed),
-                        str(p["parallel"]),
-                        *(str(int(p["racing"][k])) if type(p["racing"][k]) is bool
-                          else str(p["racing"][k]) for k in (
-                              "firstTest", "blockSize", "eachTest", "mu", "confidence",
-                              "elitist", "postselection", "testType")),
-                        *([str(p["racing"][k]) for k in ("nbIterations", "minNbSurvival")]
-                          if "nbIterations" in p["racing"] else []),
-                        *(["--check"] if check else []),
-                    ],
+                    [*comando, "--check"] if check else comando,
                     stdout=log,
                     stderr=log,
                     check=False,
@@ -236,6 +252,10 @@ def rodar_irace(
             from timetable.experiments.catalogo import registrar_tarefa
 
             registrar_tarefa(pasta, f"rodada{n:02d}", valido=True)
+            if (rodada / "orcamento_irace.json").exists():
+                orcamento = ler(rodada / "orcamento_irace.json")
+                print(f"Chamadas realizadas/solicitadas: {orcamento['realizadas']}/"
+                      f"{orcamento['solicitadas']}.", flush=True)
             print(f'Rodada {n}/{len(p["seeds_irace"])} concluída.', flush=True)
 
 

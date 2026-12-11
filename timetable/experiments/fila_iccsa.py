@@ -7,12 +7,13 @@ import shutil
 import sys
 from pathlib import Path
 
+from .artefatos import sha256_arquivo
 from .comparacao.campanha import codigo_atual, executar_plano, ler, preparar
 from .comparacao.execucao_pareada import executar_comparacao, identificar_braco
 from .comparacao.exposicao import protocolo_ufes
 from .comparacao.planejamento import montar_plano, sementes_validas
 from .comparacao.protocolo import identidade, nome_seguro
-from .comparacao.sintonia import plano_selecao, rodar_irace
+from .comparacao.sintonia import conferir_orcamento_irace, plano_selecao, rodar_irace
 from .execucao_dedicada import impedir_suspensao, proteger_processos
 from .irace_sequencia import conferir_ambiente, congelar
 from .perfil_vix_24h import auditar_sementes
@@ -20,7 +21,6 @@ from .persistencia import travar_diretorio
 from .pilotos_iccsa import ITC, pasta_braco, preparar_itc
 from .referencias_vix_24h import preparar_referencias
 from .revisoes import raiz_dados, relancar
-
 
 BRACOS = ("alns", "brkga_uma_chave", "brkga_duas_chaves")
 
@@ -48,7 +48,11 @@ def conferir_decisoes(itc: dict, ufes: dict) -> None:
 def planos_itc(raiz: Path, decisao: dict) -> list[dict]:
     planos = []
     for braco in BRACOS:
-        resumo = ler(pasta_braco(raiz, ITC, braco) / "resumo.json")
+        arquivo = pasta_braco(raiz, ITC, braco) / "resumo.json"
+        if ("resumos_piloto_sha256" in decisao
+                and sha256_arquivo(arquivo) != decisao["resumos_piloto_sha256"][braco]):
+            raise ValueError(f"Bytes do resumo original da VIX divergentes: {braco}")
+        resumo = ler(arquivo)
         metodo = resumo["plano"]["metodo"]
         if identificar_braco(resumo["plano"]) != braco:
             raise ValueError(f"O resumo do piloto pertence a outro cenário: {braco}")
@@ -68,7 +72,11 @@ def planos_itc(raiz: Path, decisao: dict) -> list[dict]:
 
 
 def sementes_da_fila(itc: dict, ufes: dict) -> dict:
-    return {"ufes": ufes["sementes"], "itc": itc["sementes_selecao"] + itc["sementes_final"]}
+    sementes = itc["sementes_selecao"] + itc["sementes_final"]
+    if "resumos_piloto_sha256" in itc:
+        sementes += [s for braco in BRACOS for s in itc["seeds_irace"][braco]]
+        sementes_validas(sementes)
+    return {"ufes": ufes["sementes"], "itc": sementes}
 
 
 def congelar_plano(raiz: Path, plano: dict) -> Path:
@@ -79,31 +87,58 @@ def congelar_plano(raiz: Path, plano: dict) -> Path:
     return pasta
 
 
-def selecionar_itc(raiz: Path, planos: list[dict], rscript: str) -> list[dict]:
-    from .comparacao.sintonia import plano_final
+def selecionar_itc(
+    raiz: Path, planos: list[dict], rscript: str, etapa: str, braco: str | None,
+) -> list[dict]:
+    from .comparacao.sintonia import coletar_elites, plano_final
 
     sintonias = [congelar_plano(raiz, p) for p in planos]
+    if etapa in ("selecao", "avaliacao"):
+        for p, sintonia in zip(planos, sintonias, strict=True):
+            _, usadas = coletar_elites(sintonia)
+            d = p["decisoes_experimentais"]
+            if set(usadas) & set(d["sementes_selecao"] + d["sementes_final"]):
+                raise ValueError("Semente futura sorteada no racing")
     finais = []
-    for p, sintonia in zip(planos, sintonias, strict=True):
-        rodar_irace(sintonia, rscript)
+    for nome, p, sintonia in zip(BRACOS, planos, sintonias, strict=True):
+        if etapa == "racing":
+            if braco is None or braco == nome:
+                rodar_irace(sintonia, rscript)
+                candidatas, usadas = coletar_elites(sintonia)
+                d = p["decisoes_experimentais"]
+                if set(usadas) & set(d["sementes_selecao"] + d["sementes_final"]):
+                    raise ValueError("Semente futura sorteada no racing")
+                print(f"{nome}: {len(candidatas)} configurações na seleção, "
+                      f"{91 * len(candidatas)} min nominais.", flush=True)
+            continue
+        if etapa == "executar":
+            rodar_irace(sintonia, rscript)
         decisao = p["decisoes_experimentais"]
         selecao = plano_selecao(
             sintonia, nome=f"{p['nome']}_selecao", sementes=decisao["sementes_selecao"]
         )
         if set(decisao["sementes_final"]) & set(selecao["sementes_utilizadas"]):
             raise ValueError("Semente reservada à avaliação foi sorteada pelo irace")
+        if braco is not None and braco != nome:
+            continue
         pasta = congelar_plano(raiz, selecao)
-        executar_plano(pasta)
+        if etapa != "avaliacao":
+            executar_plano(pasta)
         finais.append(plano_final(
             pasta, nome=f"{p['nome']}_final", sementes=decisao["sementes_final"]
         ))
     return finais
 
 
-def executar_fila(raiz: Path, decisoes: Path, rscript: str) -> None:
+def executar_fila(
+    raiz: Path, decisoes: Path, rscript: str, *, etapa: str = "executar", braco: str | None = None,
+) -> None:
     from .certificacao_iccsa import certificar_avaliacao
     from .comparacao.avaliacao_ufes_iccsa import conferir_decisao_ufes, plano_final_ufes_iccsa
 
+    if etapa not in ("racing", "selecao", "avaliacao", "executar") or (
+            braco is not None and (braco not in BRACOS or etapa not in ("racing", "selecao"))):
+        raise ValueError("Etapa ou braço inválido para a fila ICCSA")
     itc, ufes = ler(decisoes / "itc.json"), ler(decisoes / "ufes.json")
     conferir_decisoes(itc, ufes)
     atual = conferir_ambiente(raiz, {"maquina": "VIXNBK235659"}, rscript)
@@ -128,7 +163,13 @@ def executar_fila(raiz: Path, decisoes: Path, rscript: str) -> None:
             if prova["colisoes"] or prova["sementes_sha256"] != identidade(sementes):
                 raise ValueError(f"Auditoria incompatível com as sementes da fila {grupo}")
 
-        finais = selecionar_itc(raiz, planos, rscript)
+        if "resumos_piloto_sha256" in itc:
+            orcamentos = {b: conferir_orcamento_irace(p, rscript)
+                          for b, p in zip(BRACOS, planos, strict=True)}
+            congelar(controle / "orcamentos.json", orcamentos)
+        finais = selecionar_itc(raiz, planos, rscript, etapa, braco)
+        if etapa in ("racing", "selecao"):
+            return
         # Somente depois de obter uma vencedora elegível nos três cenários, abrir o teste.
         alns = finais[0]
         alns["entradas"].update(preparar_itc(raiz, controle / "iniciais_itc", alns, codigo))

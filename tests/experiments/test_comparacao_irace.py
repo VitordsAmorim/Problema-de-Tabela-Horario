@@ -1,40 +1,25 @@
 """Integração do executor R com irace real; função sintética, sem campanha científica."""
 
+import json
 import shutil
 import subprocess
-import sys
-from dataclasses import asdict, is_dataclass
 
 import pytest
 
 from tests.apoio.caminhos import RAIZ
-from timetable.experiments.comparacao.adaptadores import parametros
 from timetable.experiments.comparacao.dados import modelo
-from timetable.experiments.comparacao.sintonia import arquivo_parametros, dominios
+from timetable.experiments.comparacao.sintonia import (
+    _comando_rodada, _entradas_rodada, conferir_orcamento_irace,
+)
 
 pytestmark = pytest.mark.integracao
 
 
-@pytest.mark.parametrize(
-    "problema,metodo", [("ufes", "alns"), ("itc2007_cbctt", "alns"), ("itc2007_cbctt", "brkga")]
-)
-def test_rdata_elites_sementes_e_paralelismo(tmp_path, problema, metodo):
-    rscript = shutil.which("Rscript")
-    if not rscript:
-        pytest.skip("Exige Rscript e irace 4.4.3")
-    p = modelo(problema, metodo)
-    p["tempo_total_s"] = 2
-    cfg, rcl = parametros(p, p["configuracoes"][0])
-    base = asdict(cfg) if is_dataclass(cfg) else cfg
-    base["rcl_tamanho"] = rcl
-    nomes = list(dominios(p))
+def executar_r_sintetico(tmp_path, plano, seed_irace, rscript):
     rodada = tmp_path / "rodada com espacos"
     rodada.mkdir()
-    (rodada / "parameters.txt").write_bytes(arquivo_parametros(p).read_bytes())
-    (rodada / "default.txt").write_text(
-        " ".join(nomes) + "\n" + " ".join(str(base[k]) for k in nomes) + "\n", encoding="utf-8"
-    )
-    (rodada / "treino.txt").write_text("a\nb\nc\nd\ne\n", encoding="utf-8")
+    for nome, conteudo in _entradas_rodada(plano).items():
+        (rodada / nome).write_text(conteudo, encoding="utf-8")
     driver = tmp_path / "auditoria.R"
     driver.write_text(
         """args <- commandArgs(trailingOnly = TRUE)
@@ -54,7 +39,7 @@ for (expr in expressoes) {
 res <- irace::read_logfile(file.path(rodada, "irace.Rdata"))
 stopifnot(nrow(irace::getFinalElites(res, n=0)) > 0,
           nrow(read.csv(file.path(rodada, "sementes.csv"))) > 0,
-          sum(!is.na(res$experiments)) > 0, res$scenario$parallel == 2L,
+          sum(!is.na(res$experiments)) > 0, res$scenario$parallel == as.integer(args[7]),
           res$scenario$firstTest == 5L, res$scenario$blockSize == 1L,
           res$scenario$eachTest == 1L, res$scenario$mu == 5L,
           res$scenario$confidence == .95, isTRUE(res$scenario$elitist),
@@ -62,27 +47,68 @@ stopifnot(nrow(irace::getFinalElites(res, n=0)) > 0,
 """,
         encoding="utf-8",
     )
-    proc = subprocess.run(
-        [
-            rscript,
-            "--vanilla",
-            str(driver),
-            str(tmp_path),
-            str(rodada),
-            sys.executable,
-            str(RAIZ),
-            "500",
-            "1942",
-            "2",
-            *(str(int(p["racing"][k])) if type(p["racing"][k]) is bool
-              else str(p["racing"][k]) for k in (
-                  "firstTest", "blockSize", "eachTest", "mu", "confidence",
-                  "elitist", "postselection", "testType")),
-        ],
+    comando = _comando_rodada(plano, rscript, tmp_path, rodada, seed_irace)
+    comando[2] = str(driver)
+    return subprocess.run(
+        comando,
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
         timeout=90,
     )
+
+
+@pytest.fixture
+def rscript():
+    executavel = shutil.which("Rscript")
+    if not executavel:
+        pytest.skip("Exige Rscript e irace 4.4.3")
+    return executavel
+
+
+@pytest.mark.parametrize(
+    "problema,metodo", [("ufes", "alns"), ("itc2007_cbctt", "alns"), ("itc2007_cbctt", "brkga")]
+)
+def test_rdata_elites_sementes_e_paralelismo(tmp_path, rscript, problema, metodo):
+    p = modelo(problema, metodo)
+    p.update(tempo_total_s=2, parallel=2, max_experiments=500,
+             instancias=["a", "b", "c", "d", "e"])
+    proc = executar_r_sintetico(tmp_path, p, 1942, rscript)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+
+@pytest.mark.parametrize("braco", ["alns", "brkga_uma_chave", "brkga_duas_chaves"])
+@pytest.mark.parametrize("rodada", [0, 1])
+def test_cenarios_iccsa_orcamento_real_com_custo_sintetico(tmp_path, rscript, braco, rodada):
+    decisao = json.loads((RAIZ / "config/itc2007/cb_ctt/itc.json").read_bytes())
+    alns = braco == "alns"
+    p = modelo("itc2007_cbctt", "alns" if alns else "brkga", iccsa=True)
+    p.update(seeds_irace=decisao["seeds_irace"][braco],
+             max_experiments=decisao["max_experiments"])
+    if alns:
+        p["calibracao_temporal"] = {"dominio": [60, 140]}
+        p["horizonte_resfriamento_iteracoes"] = 5738
+        p["configuracoes"][0]["parametros"]["selecao_reativa_b"] = 60
+    else:
+        duas = braco == "brkga_duas_chaves"
+        if duas:
+            p.update(genes_por_aula=2, decodificador_brkga="itc_duas_chaves_mrv_posicoes_rcl_v2")
+        p["calibracao_temporal"] = {"dominio": [3, 40 if duas else 16]}
+        p["configuracoes"][0]["parametros"]["populacao"] = 30 if duas else 16
+    if rodada == 0:
+        minimo = 300 if alns else 180
+        assert conferir_orcamento_irace(p, rscript) == {
+            "minimo": minimo, "solicitado": 300, "parametros": 9 if alns else 5,
+            "iteracoes": 5 if alns else 4, "sobreviventes": 5 if alns else 4,
+        }
+        with pytest.raises(ValueError, match=str(minimo)):
+            conferir_orcamento_irace({**p, "max_experiments": minimo - 1}, rscript)
+        # O racing real recusa o orçamento insuficiente antes da primeira chamada.
+        abaixo = tmp_path / "abaixo_do_piso"
+        abaixo.mkdir()
+        insuficiente = {**p, "max_experiments": 200 if alns else minimo - 1}
+        proc = executar_r_sintetico(abaixo, insuficiente, p["seeds_irace"][rodada], rscript)
+        assert proc.returncode != 0 and f"at least '{minimo}'" in proc.stdout + proc.stderr
+    proc = executar_r_sintetico(tmp_path, p, p["seeds_irace"][rodada], rscript)
     assert proc.returncode == 0, proc.stdout + proc.stderr

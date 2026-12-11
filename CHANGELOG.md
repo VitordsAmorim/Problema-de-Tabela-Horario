@@ -13,6 +13,16 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 11/12/2026 — Protocolo ICCSA após os pilotos da VIX
+
+As 288 buscas de treino em `2477d81` sustentam um prazo comum de 480 s na UFES
+e a calibração dos três cenários ITC a 78 s. Na UFES, 18/18 ALNS chegaram ao piso
+térmico antes de 201 s. Um estudo pareado com 36 buscas decide o horizonte por regra
+registrada antes da execução. As três ausências de grade do ITC ocorreram em comp05
+com o BRKGA de população três. O racing usa duas rodadas por cenário e 300 chamadas
+solicitadas em cada. A avaliação depende do congelamento das três vencedoras e do
+horizonte UFES. [Protocolo e janelas](docs/campanha_iccsa/README.md).
+
 ## 11/12/2026 — Preparação da avaliação prospectiva e dos pilotos ICCSA
 
 Alegre 2025/2 integra as seis instâncias da avaliação prospectiva UFES por aprovação

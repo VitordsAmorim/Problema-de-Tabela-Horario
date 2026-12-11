@@ -1,11 +1,12 @@
 # Pendências do projeto
 
-**A campanha permanece parada a pedido do autor.** Antes do piloto, faltam a
-conferência técnica e a auditoria das sementes na VIXNBK235659, computador do
-experimento. A disponibilidade de até 60 horas consecutivas está confirmada.
-Na Brisingr, o modo de consulta do lançador reconheceu as 36 buscas UFES e as
-252 ITC previstas e contou zero recibos nos dois grupos. A ocupação atual da VIX
-precisa ser verificada lá.
+**Os pilotos de treino na VIX estão concluídos.** A revisão `2477d81` executou
+36 buscas UFES a 480 s e 252 ITC a 78 s. O consolidado chegou na `development`
+em `b611491`. O manifesto e os três resumos detalhados estão nas pastas canônicas.
+A próxima coleta é o estudo pareado de horizontes no treino UFES. A ocupação da VIX
+e a liberação da janela devem ser confirmadas lá. A conferência do histórico das
+reservadas está concluída nos itens 6a e 6b.
+[Diagnóstico das 288 buscas](../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/diagnostico_pilotos.json).
 
 Este é o arquivo único para acompanhar o que falta. Cada caixa indica a etapa em
 que precisa ser fechada e a evidência necessária. Os cinco [guias da campanha](campanha_iccsa/README.md)
@@ -28,13 +29,18 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   [Resumo por marco](../timetable/experiments/resumo_pilotos_iccsa.py).
 - [x] **2a. Disponibilidade da VIX confirmada pelo autor.** Há janelas de 12, 24, 48
   ou até 60 horas ininterruptas, conforme a necessidade. Os dois pilotos somam
-  **10 h 15 min 36 s** nominais. Em 12 h sobram 1 h 44 min 24 s para preparação,
-  validação e gravação. O início continua suspenso a pedido do autor.
-- [ ] **2b. Conferir o ambiente na própria VIX.** Verificar ocupação, revisão Git,
-  Python 3.11.9, dependências, compilador e execução com uma thread. Preservar qualquer
-  lote em andamento. O modo `conferir` do [lançador](../scripts/experimentos/pilotos_iccsa_vix.bat)
-  permite inspecionar a matriz sem iniciar a coleta. Guardar a identificação da máquina
-  e a saída da verificação. [Preparação na VIX](campanha_iccsa/01-preparacao.md).
+  **10 h 15 min 36 s** nominais e estão concluídos.
+- [x] **2b. Ambiente dos pilotos conferido na VIX.** Na saída enviada pelo autor,
+  o [lançador](../scripts/experimentos/pilotos_iccsa_vix.bat) confirmou a revisão
+  `2477d81f2994c231b82c3a3791dbe45a26251962` na VIXNBK235659. Passaram as
+  verificações da venv Python 3.11.9, das dependências, da configuração de uma thread
+  e da disponibilidade de `g++`. A matriz mostrou 36 buscas UFES previstas a 480 s
+  e 252 ITC a 78 s, com zero recibos publicados em ambos os grupos.
+- [ ] **2c. Confirmar a ocupação ao iniciar a janela dedicada.** Em 11/12/2026, o autor
+  verificou na VIXNBK235659, na revisão `2477d81`, que não havia experimento em
+  execução naquele momento. Quando o autor liberar o início, conferir novamente se a
+  máquina está livre de outros lotes e cargas intensivas.
+  [Preparação na VIX](campanha_iccsa/01-preparacao.md).
 - [x] **3a. Cinco sementes conferidas no acervo da Brisingr, zero colisões.** Na UFES,
   `76381011`, `76381012` e `76381013` foram conferidas em 3.538 arquivos de metadados,
   em 6.485 registros (6.085 buscas) e em três CSVs do irace com 432 linhas de sementes.
@@ -44,11 +50,12 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   dos [oito ZIPs transferidos](campanha_iccsa/01-preparacao.md#entregas-compactadas)
   também deu zero colisões, inclusive nas 5.226 buscas registradas em SQLite e nos
   arquivos de rodadas do irace. Há cópias entre os ZIPs e o checkout.
-- [ ] **3b. Repetir a conferência no acervo próprio da VIX.** O comando
-  `scripts\experimentos\pilotos_iccsa_vix.bat auditar-sementes` consulta os arquivos
-  e imprime contagens sem iniciar buscas. Se houver colisão em qualquer máquina,
-  escolher uma substituta e conferir a nova lista em ambas. O executor exige a auditoria
-  local antes da primeira busca.
+- [x] **3b. Cinco sementes conferidas no checkout da VIX, zero colisões.** O modo
+  `auditar-sementes` examinou 31 arquivos de metadados UFES e 6 ITC. Nos dois grupos,
+  encontrou zero registros de execução e zero CSVs de rodadas do irace nessa raiz.
+  Os hashes das listas coincidem com as sementes do item 3a. Na UFES, o SHA-256 é
+  `e504c9c02c611c97a2691edf933f9adc2446298ebd56ad9ab63bc9d68c5f53f2`.
+  No ITC, é `6b3e743e8f343fb7d5e89d232911b2f74e72ca040dc5cab0891ffa48066dab55`.
   [Inventário da Brisingr](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr) ·
   [Auditoria de sementes](../timetable/experiments/perfil_vix_24h.py).
 
@@ -76,26 +83,38 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   ocorrências para `ALG_20252` e 24 para cada uma das outras cinco, sem erros de leitura.
   Uma coleta pode aparecer em vários registros. No ITC, as 21 entradas já apareceram
   em coletas históricas e `comp15` é equivalente a `comp03` por renomeação de salas.
-- [ ] **6b. Conferir na VIX o material que só existe naquela máquina.** O comando
-  `python -m timetable.experiments.comparacao.cli auditar --problema ufes`, na venv
-  local, lista o uso das instâncias. Registrar o alcance de qualquer uso adicional
-  antes da avaliação oficial. Na publicação, manter o resultado ITC completo
-  e a análise de sensibilidade sem `comp15`. [Protocolo UFES](../config/ufes/protocolo.toml) ·
+- [x] **6b. Histórico das reservadas conferido na VIX.** O relatório `vix-6b.json`
+  do único checkout listado pelo Git na VIX (`development`, revisão `2477d81`)
+  contém 12 entradas UFES e zero erros de auditoria. Para Alegre e Vitória em
+  2025/2, 2026/1 e 2026/2, os seis hashes SHA-256 coincidem com os do protocolo
+  e com os arquivos da Brisingr. Cada reservada tem zero usos registrados no
+  acervo consultado na VIX. O autor confirmou que todo o material externo já foi
+  conferido ou transferido para a Brisingr. O inventário consolidado mantém as
+  ocorrências documentadas no item 6a.
+  Na publicação, manter o resultado ITC completo e a análise de sensibilidade sem
+  `comp15`. [Protocolo UFES](../config/ufes/protocolo.toml) ·
   [Registro experimental](EXPERIMENTOS.md#estado-e-revisão-científica) · [Modelo e referências ITC](ITC2007.md).
-- [ ] **7. Depois dos pilotos de treino, decidir prazo e orçamento.** Na UFES, avaliar
-  a mesma trajetória aos 180, 360 e 480 s, contar novas grades factíveis e medir a redução
-  de custo nas sementes comparáveis. A proposta é manter **480 s para ambos**. A resposta
-  do treino dirá se vale outro estudo de horizonte. No ITC, os **78 s** já foram medidos
-  pelo benchmark na VIX. Faltam as faixas baseadas na vazão de cada método e o teto comum
-  de chamadas por rodada que cabe na janela escolhida. Duas rodadas por cenário e
-  cinco sementes novas para reavaliar as finalistas são a proposta. **Fecha com** relatório
-  dos dois pilotos e decisão do autor congelada antes de consultar o teste. O exemplo de
-  200 chamadas por rodada equivale a 26 h de sintonia se as seis rodadas usarem todo
-  o teto. Nessa hipótese, a fila completa soma **61 h 21 min 36 s nominais** com os
-  pilotos, uma candidata reavaliada por braço e a avaliação UFES a 480 s. Decidir
-  a divisão das janelas ou o teto efetivo quando se conhecer a vazão.
-  [Critérios UFES](campanha_iccsa/02-piloto-ufes.md#leitura-do-ganho-e-decisão) ·
-  [Custos e seleção ITC](campanha_iccsa/03-sintonia-itc.md).
+- [x] **7a. Fechar prazos, domínios e orçamento antes do teste.** UFES a 480 s para os
+  dois métodos. ITC a 78 s, ALNS com período reativo 60–140 e horizonte 5.738,
+  populações 3–16 e 3–40 para os BRKGAs de uma e duas chaves. Cada braço terá duas
+  rodadas de 300 chamadas solicitadas e seleção com cinco sementes novas. O orçamento
+  nominal de racing é 39 h e cada finalista distinta custa 1 h 31 min no treino.
+  A VIX fará a conferência local dos três certificados sem grade de `comp05`.
+  [Domínios e dimensionamento](campanha_iccsa/03-sintonia-itc.md).
+- [ ] **7b. Executar o estudo térmico e congelar a escolha.** São 36 buscas de treino,
+  H = 4.757 ou 9.514, três sementes pareadas e 480 s. A regra prévia considera
+  factibilidade e os seis ganhos medianos por instância. Fechar com os 36 recibos
+  e o resumo térmico conferido na VIX. [Regra de decisão](campanha_iccsa/02-piloto-ufes.md).
+- [ ] **7c. Concluir os três racings e a seleção ITC.** Reservar as janelas por etapa,
+  auditar localmente as novas sementes e preservar o realizado por rodada. Cada braço
+  precisa de vencedora única com 70/70 grades factíveis no treino antes das reservadas.
+  [Comandos e sequência](campanha_iccsa/README.md#execução-a-partir-dos-pilotos-concluídos).
+- [x] **7d. Conferir na Brisingr as 34 sementes do novo protocolo.** O checkout, os
+  quatro worktrees, três entregas externas expandidas e onze ZIPs distintos deram
+  zero colisões nos acervos disponíveis. O registro identifica duplicatas, cobertura
+  de SQLite e sorteios do irace, e quatro ZIPs externos ausentes nos caminhos anteriores.
+  A VIX fará sua auditoria com os dados locais antes de cada bloco.
+  [Auditoria da Brisingr](../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/auditoria_sementes_brisingr.json).
 - [ ] **8. Congelar os planos e executar a avaliação depois da seleção.** Registrar as
   três configurações selecionadas no ITC, o custo de construção medido na VIX, as iniciais
   e referências de fixações, os hashes, a revisão, a ordem e as dez sementes inéditas comuns

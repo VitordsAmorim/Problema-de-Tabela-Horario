@@ -1,0 +1,21 @@
+{
+  "revisao_pilotos": "2477d81f2994c231b82c3a3791dbe45a26251962",
+  "blobs_git": {
+    "config/itc2007/cb_ctt/itc.json": "fb1f1c45255d275b173126588913181ba6ee749a",
+    "config/ufes/iccsa_avaliacao.json": "101906862b65f9e289bc6502675480f5e23123e7",
+    "config/ufes/iccsa_horizontes.json": "899a4a4fbee8ca10c7599adf88b79bef53713db4",
+    "scripts/README.md": "935a7aa73026a3ea77a64fdd2fadccc2c7eed130",
+    "scripts/analises/diagnosticar_pilotos_iccsa.py": "bea9f773fbe6cbd9cec29a7d98b18796716fed44",
+    "scripts/manutencao/conferir_transicao_iccsa.py": "5bc649e71c4a7a3d9a5742d387cd8aa404d8c3b0",
+    "timetable/experiments/comparacao/avaliacao_ufes_iccsa.py": "238a74012b95a24c4066c897ff68dca07eef1334",
+    "timetable/experiments/comparacao/piloto.py": "1327738990e977eb949aa6b925ab36ccb4274c8d",
+    "timetable/experiments/comparacao/sintonia.py": "759b503912184b712d23c0e61c430c7646cb8f04",
+    "timetable/experiments/compatibilidade_pilotos_iccsa.py": "ba01c232bf2d93d13fde08b754a6ee8aeb15b352",
+    "timetable/experiments/diagnostico_pilotos_iccsa.py": "e3becd8b26460b841b7ac308111198124a3e98f6",
+    "timetable/experiments/fila_iccsa.py": "950aa8c8427e66e36ef0acd408d5c6bfe7902b35",
+    "timetable/experiments/horizontes_iccsa.py": "293bb2532bbdd5995ba64167a53b3ca7ff2ed294",
+    "timetable/experiments/perfil_vix_24h.py": "90ff2445378018d260a4d0949be18c22516856a3",
+    "timetable/experiments/pos_pilotos_iccsa.py": "34188f24cf5dd93aa3bd4d16c0cce52357db82df",
+    "tuning/irace/comparacao/executar.R": "5e4254e74413fa903463a37fbeef9f8b238d29dc"
+  }
+}

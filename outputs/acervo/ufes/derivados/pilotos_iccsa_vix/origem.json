@@ -1,0 +1,16 @@
+{
+  "maquina": "VIXNBK235659",
+  "commit_pilotos": "2477d81f2994c231b82c3a3791dbe45a26251962",
+  "pacote_recebido": "dados_iccsa_vix.zip",
+  "pacote_sha256": "815c4049f771f2f515baa02d87547b1e4c454ca4ef79c99dcba97e008feb9b49",
+  "arquivos_do_pacote_sha256": {
+    "outputs/ufes/alns/campanhas/pilotos_iccsa_vix/manifesto.json": "35c5a214f14be8b29d8c74f56b930305f3747ef6f814cc87e576fe0885b82ba2",
+    "outputs/itc/alns/campanhas/pilotos_iccsa_vix/resumo.json": "d56af770ad39339b3bd75558a148754ae63618aeccd989dc316ae1cb02b10fea",
+    "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_uma_chave/resumo.json": "67077d68a99366e1c7b918ad3c83cc3bc1755785a99d3edbc8d35dc40be393d1",
+    "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_duas_chaves/resumo.json": "e0404287123f3b5c004e5adb1b8f9e3b783ed0e6a81138fc6be1708103cdb1a8"
+  },
+  "commit_consolidado": "b61149162cff9633ea3c0cdd5da699d577a940b6",
+  "consolidado": "selecionados/resumo_pilotos.json",
+  "consolidado_sha256": "5902bd8ec89de1ac12a2c2c2f427b388963770758f79221a32027104a1c277ed",
+  "escopo": "Manifesto e resumos das 288 buscas de treino. Os registros por tentativa, certificados, grades e objetos das iniciais ficam no checkout da VIX."
+}

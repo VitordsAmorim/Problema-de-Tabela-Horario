@@ -9,7 +9,7 @@ minutos adicionais de 180 a 360 s e os dois minutos adicionais de 360 a 480 s.
 | Máquina | VIXNBK235659 dedicada, uma thread e uma execução por vez |
 | Treino | `ALG_20232`, `ALG_20241`, `ALG_20251`, `VIX_20232`, `VIX_20241`, `VIX_20251` |
 | Avaliação reservada para a entrega final | `ALG_20252`, `ALG_20261`, `ALG_20262`, `VIX_20252`, `VIX_20261`, `VIX_20262` |
-| Sementes de busca propostas para o piloto | `76381011`, `76381012`, `76381013`, comuns aos dois métodos. Conferir com os manifestos das duas máquinas antes de congelar o lote |
+| Sementes de busca do piloto concluído | `76381011`, `76381012`, `76381013`, comuns aos dois métodos e auditadas nas duas máquinas |
 | Configurações herdadas | ALNS reativo `r02_elite004` (seleção a 180 s), BRKGA de uma chave `r02_elite002` (seleção a 600 s) |
 | Tamanho e custo | 6 instâncias de treino × 3 sementes × 2 métodos = **36 buscas**. A 480 s, **4 h 48 min nominais**, mais verificações e persistência |
 
@@ -54,13 +54,83 @@ orçamento. Em ambos, a busca continua até o prazo e conserva os eventos da mel
    algum método obtém factibilidade adicional ou redução mediana de pelo menos 5% no
    último intervalo. Para o critério percentual, exigir duas sementes comparáveis em cada
    instância. Mostrar os valores individuais inclusive quando ficarem abaixo do limiar.
-4. Manter **480 s para ambos** como prazo proposto para a avaliação oficial. Se o tempo
-   até o piso e as curvas motivarem um teste de horizonte diferente no ALNS, declarar a
-   hipótese, usar sementes novas no treino e registrar o horizonte escolhido antes de
-   consultar as reservadas. O lote principal usa as dez sementes de avaliação acordadas,
-   distintas das sementes deste piloto.
+4. Adotar **480 s para ambos** na avaliação oficial. O lote principal usa as dez sementes
+   de avaliação acordadas, distintas das sementes deste piloto e do estudo térmico.
 
 **Saída.** Um relatório de treino com a cobertura das 36 buscas, trajetórias, parâmetros
 efetivamente usados, hashes das iniciais, tempos debitados e a decisão sobre o prazo e o
 horizonte. As tabelas históricas a 180 s continuam identificadas com sua revisão, máquina
 e sementes de origem. Os novos ganhos entre marcos vêm das 36 trajetórias do mesmo lote.
+
+## Resultado do piloto e hipótese térmica
+
+As 36 buscas da revisão `2477d81` chegaram a uma grade factível. Aos 480 s, o ALNS
+obteve FO menor nos 18 pares de treino. Entre 360 e 480 s houve melhora em 2/18 buscas
+do ALNS e em 11/18 do BRKGA. Nenhum método atingiu o limiar descritivo de ganho mediano
+de 5% em duas instâncias nesse intervalo. O orçamento comum de 480 s permite contabilizar
+as melhorias tardias observadas. [Resultados por marco e instância](../../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/diagnostico_pilotos.json).
+
+As células mostram a mediana da FO nas três sementes. As 36 buscas já tinham
+grade factível aos 180 s. O ganho percentual é calculado dentro de cada semente
+antes de tomar a mediana. No último intervalo, a maior mediana do BRKGA foi
+4,26%, em Alegre 2024/1. As seis medianas do ALNS foram zero.
+
+| Treino | ALNS 180 s | 360 s | 480 s | BRKGA 180 s | 360 s | 480 s |
+|---|---:|---:|---:|---:|---:|---:|
+| ALG_20232 | 1.315 | 1.305 | 1.295 | 1.570 | 1.555 | 1.550 |
+| ALG_20241 | 115 | 115 | 115 | 230 | 220 | 215 |
+| ALG_20251 | 730 | 725 | 720 | 960 | 930 | 930 |
+| VIX_20232 | 135 | 135 | 135 | 300 | 270 | 265 |
+| VIX_20241 | 35 | 30 | 30 | 200 | 185 | 180 |
+| VIX_20251 | 530 | 530 | 530 | 755 | 725 | 720 |
+
+As 18 buscas do ALNS atingiram o piso de 1,895995 na iteração 4.758. O primeiro piso
+ocorreu entre 134,92 e 200,65 s, com mediana de 173,03 s e 11 ocorrências até 180 s.
+O piloto mediu um único horizonte. Uma explicação possível para as poucas melhorias
+tardias é que resfriar mais devagar favoreça a exploração no tempo restante. A comparação
+interna abaixo mede diretamente o efeito de mudar esse parâmetro.
+
+## Comparação pareada de horizontes no treino
+
+Na VIX dedicada, executar 36 buscas de ALNS a 480 s, com a elite `r02_elite004`,
+nas seis instâncias de treino. Comparar **H = 4.757 e H = 9.514** iterações. Usar as
+mesmas três sementes novas (`76382011`, `76382012`, `76382013`) nos dois braços.
+Cada horizonte começa nove dos dezoito pares. Somente H e a taxa geométrica dele derivada
+mudam entre os braços. As seis grades de partida seguem as receitas e os hashes de
+alocações do piloto. A revisão nova mede novamente a construção na VIX e debita o
+mesmo custo aos dois horizontes em cada instância. A busca usa uma thread. Reservar
+**4 h 48 min nominais**, mais a preparação e a certificação.
+
+A decisão usa a melhor FO factível até 480 s. Em cada um dos dezoito pares, calcular
+`100 × (FO_4757 − FO_9514) / FO_4757`. Obter a mediana das três diferenças percentuais
+em cada instância. Escolher 9.514 somente quando as 36 buscas tiverem FO factível,
+as 18 FO de referência forem positivas, pelo menos duas medianas atingirem 5% e a mediana
+das seis medianas for estritamente positiva. Nos demais resultados completos, conservar
+4.757. Informar diferenças absolutas também quando uma FO for zero. Ausência de medição
+ou falha técnica requer recuperar a busca antes de aplicar a regra. Esse limiar é uma
+decisão prática de treino. Com três sementes por instância, a escolha não constitui
+uma estimativa confirmatória de superioridade.
+
+Relatar os dezoito pares, a cobertura de cada horizonte, a FO aos 180/360/480 s e o
+primeiro piso por execução. Um piso não atingido no prazo é uma observação censurada;
+o instante de chegada fica indisponível para aquela busca. As curvas completas de
+incumbentes, o custo debitado, a composição da FO e a validação ficam nos registros
+individuais. As seis reservadas só entram na comparação oficial após o congelamento.
+[Plano e auditoria da Brisingr](../../config/ufes/iccsa_horizontes.json).
+
+Com a revisão de execução publicada e os pilotos preservados nos caminhos originais,
+o Python da própria instalação aciona o estudo na raiz do checkout da VIX.
+
+```powershell
+.\.venv\Scripts\python.exe -m timetable.experiments.horizontes_iccsa conferir
+.\.venv\Scripts\python.exe -m timetable.experiments.horizontes_iccsa executar
+```
+
+O modo `conferir` lê os arquivos e verifica a matriz. O modo `executar` ajusta as
+variáveis de ambiente relançando o mesmo Python quando necessário, verifica a revisão
+e o ambiente, audita as sementes no acervo da VIX e grava os resultados em
+`outputs/ufes/alns/campanhas/horizontes_iccsa_vix/`. Uma retomada usa o mesmo comando,
+preserva cada tentativa e confere os hashes dos recibos existentes. O relatório
+`resumo_horizontes.json` identifica a decisão, o manifesto e a revisão do estudo.
+O [executor](../../timetable/experiments/horizontes_iccsa.py) também aceita
+`auditar-sementes` para consultar o acervo local e `status` para contar recibos publicados.

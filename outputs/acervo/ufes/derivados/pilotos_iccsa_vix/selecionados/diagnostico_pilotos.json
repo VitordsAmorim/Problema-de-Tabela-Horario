@@ -1,0 +1,1008 @@
+{
+  "revisao_pilotos": {
+    "checkout_sha256": "1a07e0b19dff0056a2cb86cd34eba20d7c0b09ee89c02331f3ec7c2555f2da28",
+    "commit": "2477d81f2994c231b82c3a3791dbe45a26251962",
+    "escopo": [
+      "timetable",
+      "scripts",
+      "tuning/irace",
+      "config",
+      "data/instances",
+      "requirements-lock.txt",
+      "pyproject.toml"
+    ],
+    "estado_working_tree": "limpo",
+    "serializacao": "checkout_bytes_v1",
+    "tipo": "revisao_git"
+  },
+  "ambiente_pilotos": {
+    "cpu_logicas": 14,
+    "lock_serializacao": "lf_v1",
+    "lock_sha256": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8",
+    "maquina": "VIXNBK235659",
+    "plataforma": "Windows-10-10.0.26200-SP0",
+    "processador": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "python": "3.11.9",
+    "pythonhashseed": "0"
+  },
+  "fontes_sha256": {
+    "outputs/ufes/alns/campanhas/pilotos_iccsa_vix/manifesto.json": "35c5a214f14be8b29d8c74f56b930305f3747ef6f814cc87e576fe0885b82ba2",
+    "outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/resumo_pilotos.json": "5902bd8ec89de1ac12a2c2c2f427b388963770758f79221a32027104a1c277ed",
+    "outputs/itc/alns/campanhas/pilotos_iccsa_vix/resumo.json": "d56af770ad39339b3bd75558a148754ae63618aeccd989dc316ae1cb02b10fea",
+    "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_uma_chave/resumo.json": "67077d68a99366e1c7b918ad3c83cc3bc1755785a99d3edbc8d35dc40be393d1",
+    "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_duas_chaves/resumo.json": "e0404287123f3b5c004e5adb1b8f9e3b783ed0e6a81138fc6be1708103cdb1a8"
+  },
+  "ufes": {
+    "comparacoes_pareadas_480s": {
+      "alns": 18
+    },
+    "horizonte_resfriamento_iteracoes": 4757,
+    "temperatura_minima": 1.895995,
+    "piso_atingido_no_prazo": 18,
+    "iteracoes_de_chegada": {
+      "4758": 18
+    },
+    "piso_ate_180s": 11,
+    "tempo_piso_s": {
+      "min": 134.91767370000161,
+      "mediana": 173.0301321500001,
+      "max": 200.64795369999956
+    },
+    "por_instancia": {
+      "ALG_20232": {
+        "alns": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 1315.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 1305.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 1295.0,
+          "ganho_180_360s": {
+            "melhorias": 2,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.7604562737642585
+          },
+          "ganho_360_480s": {
+            "melhorias": 1,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_180_480s": {
+            "melhorias": 2,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 1.520912547528517
+          }
+        },
+        "brkga_uma_chave": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 1570.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 1555.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 1550.0,
+          "ganho_180_360s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 1.2461059190031152
+          },
+          "ganho_360_480s": {
+            "melhorias": 2,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.3215434083601286
+          },
+          "ganho_180_480s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 1.2861736334405145
+          }
+        }
+      },
+      "ALG_20241": {
+        "alns": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 115.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 115.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 115.0,
+          "ganho_180_360s": {
+            "melhorias": 0,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_360_480s": {
+            "melhorias": 0,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_180_480s": {
+            "melhorias": 0,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          }
+        },
+        "brkga_uma_chave": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 230.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 220.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 215.0,
+          "ganho_180_360s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 4.444444444444445
+          },
+          "ganho_360_480s": {
+            "melhorias": 2,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 4.25531914893617
+          },
+          "ganho_180_480s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 10.0
+          }
+        }
+      },
+      "ALG_20251": {
+        "alns": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 730.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 725.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 720.0,
+          "ganho_180_360s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.684931506849315
+          },
+          "ganho_360_480s": {
+            "melhorias": 1,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_180_480s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 1.36986301369863
+          }
+        },
+        "brkga_uma_chave": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 960.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 930.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 930.0,
+          "ganho_180_360s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 3.125
+          },
+          "ganho_360_480s": {
+            "melhorias": 1,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_180_480s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 3.932584269662921
+          }
+        }
+      },
+      "VIX_20232": {
+        "alns": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 135.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 135.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 135.0,
+          "ganho_180_360s": {
+            "melhorias": 1,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_360_480s": {
+            "melhorias": 0,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_180_480s": {
+            "melhorias": 1,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          }
+        },
+        "brkga_uma_chave": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 300.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 270.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 265.0,
+          "ganho_180_360s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 9.836065573770492
+          },
+          "ganho_360_480s": {
+            "melhorias": 1,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_180_480s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 9.836065573770492
+          }
+        }
+      },
+      "VIX_20241": {
+        "alns": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 35.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 30.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 30.0,
+          "ganho_180_360s": {
+            "melhorias": 1,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_360_480s": {
+            "melhorias": 0,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_180_480s": {
+            "melhorias": 1,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          }
+        },
+        "brkga_uma_chave": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 200.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 185.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 180.0,
+          "ganho_180_360s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 7.5
+          },
+          "ganho_360_480s": {
+            "melhorias": 2,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 2.6315789473684212
+          },
+          "ganho_180_480s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 9.75609756097561
+          }
+        }
+      },
+      "VIX_20251": {
+        "alns": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 530.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 530.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 530.0,
+          "ganho_180_360s": {
+            "melhorias": 0,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_360_480s": {
+            "melhorias": 0,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          },
+          "ganho_180_480s": {
+            "melhorias": 0,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.0
+          }
+        },
+        "brkga_uma_chave": {
+          "buscas": 3,
+          "factiveis_180s": 3,
+          "mediana_fo_180s": 755.0,
+          "factiveis_360s": 3,
+          "mediana_fo_360s": 725.0,
+          "factiveis_480s": 3,
+          "mediana_fo_480s": 720.0,
+          "ganho_180_360s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 3.2679738562091503
+          },
+          "ganho_360_480s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 0.6944444444444444
+          },
+          "ganho_180_480s": {
+            "melhorias": 3,
+            "novas_factiveis": 0,
+            "pares_com_percentual": 3,
+            "mediana_pct": 4.57516339869281
+          }
+        }
+      }
+    }
+  },
+  "itc": {
+    "alns": {
+      "buscas": 84,
+      "factiveis": 84,
+      "sem_grade": 0,
+      "recomendacao": {
+        "criterio": "5 observações uniformes esperadas/operador; >=5 segmentos",
+        "dominio": [
+          60,
+          140
+        ],
+        "horizonte_resfriamento_iteracoes": 5738,
+        "iteracoes_minimas": 700,
+        "limite_s": 78,
+        "metodo": "alns",
+        "motivo": null,
+        "parallel": 1
+      },
+      "por_perfil": {
+        "referencia": {
+          "buscas": 28,
+          "factiveis": 28,
+          "unidade": "iteracoes",
+          "min_passos": 3039,
+          "mediana_passos": 5619.0,
+          "mediana_primeira_grade_nas_factiveis_s": 0.8711660500011931
+        },
+        "leve": {
+          "buscas": 28,
+          "factiveis": 28,
+          "unidade": "iteracoes",
+          "min_passos": 6448,
+          "mediana_passos": 12538.5,
+          "mediana_primeira_grade_nas_factiveis_s": 0.870207849999133
+        },
+        "ampla": {
+          "buscas": 28,
+          "factiveis": 28,
+          "unidade": "iteracoes",
+          "min_passos": 700,
+          "mediana_passos": 1271.0,
+          "mediana_primeira_grade_nas_factiveis_s": 0.8692304500036698
+        }
+      }
+    },
+    "brkga_uma_chave": {
+      "buscas": 84,
+      "factiveis": 82,
+      "sem_grade": 2,
+      "recomendacao": {
+        "criterio": "População inicial + >=5 gerações, sem creditar elites; margem 10%",
+        "dominio": [
+          3,
+          16
+        ],
+        "limite_s": 78,
+        "metodo": "brkga",
+        "motivo": null,
+        "parallel": 1
+      },
+      "por_perfil": {
+        "referencia": {
+          "buscas": 28,
+          "factiveis": 28,
+          "unidade": "geracoes",
+          "min_passos": 18,
+          "mediana_passos": 44.0,
+          "mediana_primeira_grade_nas_factiveis_s": 0.374285099998815
+        },
+        "leve": {
+          "buscas": 28,
+          "factiveis": 26,
+          "unidade": "geracoes",
+          "min_passos": 226,
+          "mediana_passos": 541.5,
+          "mediana_primeira_grade_nas_factiveis_s": 0.38415509999686037
+        },
+        "ampla": {
+          "buscas": 28,
+          "factiveis": 28,
+          "unidade": "geracoes",
+          "min_passos": 4,
+          "mediana_passos": 12.0,
+          "mediana_primeira_grade_nas_factiveis_s": 0.3613480999993044
+        }
+      }
+    },
+    "brkga_duas_chaves": {
+      "buscas": 84,
+      "factiveis": 83,
+      "sem_grade": 1,
+      "recomendacao": {
+        "criterio": "População inicial + >=5 gerações, sem creditar elites; margem 10%",
+        "dominio": [
+          3,
+          40
+        ],
+        "limite_s": 78,
+        "metodo": "brkga",
+        "motivo": null,
+        "parallel": 1
+      },
+      "por_perfil": {
+        "referencia": {
+          "buscas": 28,
+          "factiveis": 28,
+          "unidade": "geracoes",
+          "min_passos": 14,
+          "mediana_passos": 44.5,
+          "mediana_primeira_grade_nas_factiveis_s": 0.35700954999992973
+        },
+        "leve": {
+          "buscas": 28,
+          "factiveis": 27,
+          "unidade": "geracoes",
+          "min_passos": 195,
+          "mediana_passos": 541.0,
+          "mediana_primeira_grade_nas_factiveis_s": 0.3766801999954623
+        },
+        "ampla": {
+          "buscas": 28,
+          "factiveis": 28,
+          "unidade": "geracoes",
+          "min_passos": 3,
+          "mediana_passos": 12.0,
+          "mediana_primeira_grade_nas_factiveis_s": 0.40498794999803067
+        }
+      }
+    }
+  },
+  "itc_sem_grade": [
+    "p074",
+    "p200",
+    "p206"
+  ],
+  "comparacoes_brkga_nas_instancias_com_ausencia": [
+    {
+      "id": "p073",
+      "instancia": "comp05",
+      "braco": "brkga_uma_chave",
+      "genes_por_aula": 1,
+      "configuracao": "referencia",
+      "seed": 862601,
+      "factivel": true,
+      "fo": 1143,
+      "preparacao_s": 0.26573410000128206,
+      "limite_busca_s": 77.73426589999872,
+      "tempo_real_s": 78.25091930000053,
+      "avaliacoes": 2230,
+      "populacao_inicial_avaliada": 30,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_uma_chave/tarefas/p073/001/p073/resultado/comp05/p073.json",
+      "registro_sha256": "b1244b716ad6e3a32f0e20df0f095a7884850888e5db1c72cec965a601debe43",
+      "decodificador_brkga": "itc_chave_compartilhada_mrv_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 30,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.73426589999872
+      },
+      "parametros_perfil": {},
+      "geracoes_completas": 91,
+      "composicao_por_geracao": {
+        "elite": 6,
+        "mutantes": 3,
+        "descendentes": 21
+      },
+      "populacao_inicial_s": 1.111112200000207,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.2876731999786,
+      "primeira_factivel_s": 1.8340423999979976
+    },
+    {
+      "id": "p074",
+      "instancia": "comp05",
+      "braco": "brkga_uma_chave",
+      "genes_por_aula": 1,
+      "configuracao": "leve",
+      "seed": 862601,
+      "factivel": false,
+      "fo": null,
+      "preparacao_s": 0.2587576000005356,
+      "limite_busca_s": 77.74124239999946,
+      "tempo_real_s": 78.2760425000015,
+      "avaliacoes": 2230,
+      "populacao_inicial_avaliada": 3,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_uma_chave/tarefas/p074/001/p074/resultado/comp05/p074.json",
+      "registro_sha256": "fe60f94187aa3ed7f7db2acb005e3fd2ecdcc32c97f43bba8d5d9e796db50709",
+      "decodificador_brkga": "itc_chave_compartilhada_mrv_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 3,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.74124239999946
+      },
+      "parametros_perfil": {
+        "populacao": 3,
+        "rcl_tamanho": 2
+      },
+      "geracoes_completas": 1113,
+      "composicao_por_geracao": {
+        "elite": 1,
+        "mutantes": 0,
+        "descendentes": 2
+      },
+      "populacao_inicial_s": 0.12297899999975925,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.45599840000068,
+      "primeira_factivel_s": null
+    },
+    {
+      "id": "p075",
+      "instancia": "comp05",
+      "braco": "brkga_uma_chave",
+      "genes_por_aula": 1,
+      "configuracao": "ampla",
+      "seed": 862601,
+      "factivel": true,
+      "fo": 1774,
+      "preparacao_s": 0.24209400000108872,
+      "limite_busca_s": 77.75790599999891,
+      "tempo_real_s": 78.23141410000244,
+      "avaliacoes": 2158,
+      "populacao_inicial_avaliada": 100,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_uma_chave/tarefas/p075/001/p075/resultado/comp05/p075.json",
+      "registro_sha256": "0d3f15d4d192daddedc7e00c207a818f3f5daa2d6a895e3f173f80419d9ada63",
+      "decodificador_brkga": "itc_chave_compartilhada_mrv_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 100,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.75790599999891
+      },
+      "parametros_perfil": {
+        "populacao": 100,
+        "rcl_tamanho": 8
+      },
+      "geracoes_completas": 25,
+      "composicao_por_geracao": {
+        "elite": 20,
+        "mutantes": 10,
+        "descendentes": 70
+      },
+      "populacao_inicial_s": 3.4610367999994196,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.44516900004965,
+      "primeira_factivel_s": 0.6785847999999532
+    },
+    {
+      "id": "p076",
+      "instancia": "comp05",
+      "braco": "brkga_duas_chaves",
+      "genes_por_aula": 2,
+      "configuracao": "referencia",
+      "seed": 862601,
+      "factivel": true,
+      "fo": 939,
+      "preparacao_s": 0.2898071000017808,
+      "limite_busca_s": 77.71019289999822,
+      "tempo_real_s": 78.28322010000556,
+      "avaliacoes": 2256,
+      "populacao_inicial_avaliada": 30,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_duas_chaves/tarefas/p076/001/p076/resultado/comp05/p076.json",
+      "registro_sha256": "2a1581827691041082a176e48e2838ce0e46961e7828b9554b30e7dbf0c761c1",
+      "decodificador_brkga": "itc_duas_chaves_mrv_posicoes_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 30,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.71019289999822
+      },
+      "parametros_perfil": {},
+      "geracoes_completas": 92,
+      "composicao_por_geracao": {
+        "elite": 6,
+        "mutantes": 3,
+        "descendentes": 21
+      },
+      "populacao_inicial_s": 1.0528478999985964,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.31640529992,
+      "primeira_factivel_s": 0.6543555000025663
+    },
+    {
+      "id": "p077",
+      "instancia": "comp05",
+      "braco": "brkga_duas_chaves",
+      "genes_por_aula": 2,
+      "configuracao": "leve",
+      "seed": 862601,
+      "factivel": true,
+      "fo": 1760,
+      "preparacao_s": 0.24090820000128588,
+      "limite_busca_s": 77.75909179999871,
+      "tempo_real_s": 78.25690220000251,
+      "avaliacoes": 2195,
+      "populacao_inicial_avaliada": 3,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_duas_chaves/tarefas/p077/001/p077/resultado/comp05/p077.json",
+      "registro_sha256": "1852244f094790aaf386d4ba54b5f6c9a658c85d3875e70603091761cce0b926",
+      "decodificador_brkga": "itc_duas_chaves_mrv_posicoes_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 3,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.75909179999871
+      },
+      "parametros_perfil": {
+        "populacao": 3,
+        "rcl_tamanho": 2
+      },
+      "geracoes_completas": 1096,
+      "composicao_por_geracao": {
+        "elite": 1,
+        "mutantes": 0,
+        "descendentes": 2
+      },
+      "populacao_inicial_s": 0.11825509999471251,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.2808603000376,
+      "primeira_factivel_s": 0.430281399996602
+    },
+    {
+      "id": "p078",
+      "instancia": "comp05",
+      "braco": "brkga_duas_chaves",
+      "genes_por_aula": 2,
+      "configuracao": "ampla",
+      "seed": 862601,
+      "factivel": true,
+      "fo": 1029,
+      "preparacao_s": 0.270693400001619,
+      "limite_busca_s": 77.72930659999838,
+      "tempo_real_s": 78.29776570000104,
+      "avaliacoes": 2207,
+      "populacao_inicial_avaliada": 100,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_duas_chaves/tarefas/p078/001/p078/resultado/comp05/p078.json",
+      "registro_sha256": "69ccce051f6ac40a033fd505f00e1475a82d23d6627ba4409ad0f2669b5051f2",
+      "decodificador_brkga": "itc_duas_chaves_mrv_posicoes_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 100,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.72930659999838
+      },
+      "parametros_perfil": {
+        "populacao": 100,
+        "rcl_tamanho": 8
+      },
+      "geracoes_completas": 26,
+      "composicao_por_geracao": {
+        "elite": 20,
+        "mutantes": 10,
+        "descendentes": 70
+      },
+      "populacao_inicial_s": 3.558926399993652,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.39844539995829,
+      "primeira_factivel_s": 0.8520559999960824
+    },
+    {
+      "id": "p199",
+      "instancia": "comp05",
+      "braco": "brkga_duas_chaves",
+      "genes_por_aula": 2,
+      "configuracao": "referencia",
+      "seed": 862602,
+      "factivel": true,
+      "fo": 946,
+      "preparacao_s": 0.22093289999611443,
+      "limite_busca_s": 77.77906710000389,
+      "tempo_real_s": 78.22175209999841,
+      "avaliacoes": 1993,
+      "populacao_inicial_avaliada": 30,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_duas_chaves/tarefas/p199/001/p199/resultado/comp05/p199.json",
+      "registro_sha256": "a9009e0c02b71880e9862f4b95c490073200b34a8c60fe0bc27dca4094dfd645",
+      "decodificador_brkga": "itc_duas_chaves_mrv_posicoes_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 30,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.77906710000389
+      },
+      "parametros_perfil": {},
+      "geracoes_completas": 81,
+      "composicao_por_geracao": {
+        "elite": 6,
+        "mutantes": 3,
+        "descendentes": 21
+      },
+      "populacao_inicial_s": 1.0796885000017937,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.28630279994104,
+      "primeira_factivel_s": 2.94361100000242
+    },
+    {
+      "id": "p200",
+      "instancia": "comp05",
+      "braco": "brkga_duas_chaves",
+      "genes_por_aula": 2,
+      "configuracao": "leve",
+      "seed": 862602,
+      "factivel": false,
+      "fo": null,
+      "preparacao_s": 0.2185165000046254,
+      "limite_busca_s": 77.78148349999537,
+      "tempo_real_s": 78.26070130000153,
+      "avaliacoes": 2116,
+      "populacao_inicial_avaliada": 3,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_duas_chaves/tarefas/p200/001/p200/resultado/comp05/p200.json",
+      "registro_sha256": "986ddb632c65f5325360965e8ca7a99f30d4f6fa3a3b3476d4b04f8486f9ba8c",
+      "decodificador_brkga": "itc_duas_chaves_mrv_posicoes_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 3,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.78148349999537
+      },
+      "parametros_perfil": {
+        "populacao": 3,
+        "rcl_tamanho": 2
+      },
+      "geracoes_completas": 1056,
+      "composicao_por_geracao": {
+        "elite": 1,
+        "mutantes": 0,
+        "descendentes": 2
+      },
+      "populacao_inicial_s": 0.1324492999992799,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.42307130002155,
+      "primeira_factivel_s": null
+    },
+    {
+      "id": "p201",
+      "instancia": "comp05",
+      "braco": "brkga_duas_chaves",
+      "genes_por_aula": 2,
+      "configuracao": "ampla",
+      "seed": 862602,
+      "factivel": true,
+      "fo": 1475,
+      "preparacao_s": 0.2276930000007269,
+      "limite_busca_s": 77.77230699999927,
+      "tempo_real_s": 78.288555799998,
+      "avaliacoes": 2077,
+      "populacao_inicial_avaliada": 100,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_duas_chaves/tarefas/p201/001/p201/resultado/comp05/p201.json",
+      "registro_sha256": "24510174d410d8981017dad60bd07987bc9f732cd66f1e037deecb8ffc23b83d",
+      "decodificador_brkga": "itc_duas_chaves_mrv_posicoes_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 100,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.77230699999927
+      },
+      "parametros_perfil": {
+        "populacao": 100,
+        "rcl_tamanho": 8
+      },
+      "geracoes_completas": 24,
+      "composicao_por_geracao": {
+        "elite": 20,
+        "mutantes": 10,
+        "descendentes": 70
+      },
+      "populacao_inicial_s": 3.8220511000035913,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.39699939999991,
+      "primeira_factivel_s": 0.5033351000020048
+    },
+    {
+      "id": "p205",
+      "instancia": "comp05",
+      "braco": "brkga_uma_chave",
+      "genes_por_aula": 1,
+      "configuracao": "referencia",
+      "seed": 862602,
+      "factivel": true,
+      "fo": 1377,
+      "preparacao_s": 0.26319470000453293,
+      "limite_busca_s": 77.73680529999547,
+      "tempo_real_s": 78.30978429999959,
+      "avaliacoes": 1973,
+      "populacao_inicial_avaliada": 30,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_uma_chave/tarefas/p205/001/p205/resultado/comp05/p205.json",
+      "registro_sha256": "a346848c2560d7307808ad03e1f2636060115e69e354ec821fd0d003476e459a",
+      "decodificador_brkga": "itc_chave_compartilhada_mrv_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 30,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.73680529999547
+      },
+      "parametros_perfil": {},
+      "geracoes_completas": 80,
+      "composicao_por_geracao": {
+        "elite": 6,
+        "mutantes": 3,
+        "descendentes": 21
+      },
+      "populacao_inicial_s": 1.1174299999984214,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.44551759972819,
+      "primeira_factivel_s": 0.9861124000017298
+    },
+    {
+      "id": "p206",
+      "instancia": "comp05",
+      "braco": "brkga_uma_chave",
+      "genes_por_aula": 1,
+      "configuracao": "leve",
+      "seed": 862602,
+      "factivel": false,
+      "fo": null,
+      "preparacao_s": 0.24518130000069505,
+      "limite_busca_s": 77.7548186999993,
+      "tempo_real_s": 78.2662113999977,
+      "avaliacoes": 2087,
+      "populacao_inicial_avaliada": 3,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_uma_chave/tarefas/p206/001/p206/resultado/comp05/p206.json",
+      "registro_sha256": "a20309b615b297a7908f0a231a79255ab7711a10d28f6a300b58df3b926a6310",
+      "decodificador_brkga": "itc_chave_compartilhada_mrv_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 3,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.7548186999993
+      },
+      "parametros_perfil": {
+        "populacao": 3,
+        "rcl_tamanho": 2
+      },
+      "geracoes_completas": 1042,
+      "composicao_por_geracao": {
+        "elite": 1,
+        "mutantes": 0,
+        "descendentes": 2
+      },
+      "populacao_inicial_s": 0.12459390000003623,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.37998519988469,
+      "primeira_factivel_s": null
+    },
+    {
+      "id": "p207",
+      "instancia": "comp05",
+      "braco": "brkga_uma_chave",
+      "genes_por_aula": 1,
+      "configuracao": "ampla",
+      "seed": 862602,
+      "factivel": true,
+      "fo": 2027,
+      "preparacao_s": 0.2714348000008613,
+      "limite_busca_s": 77.72856519999914,
+      "tempo_real_s": 78.37494490000245,
+      "avaliacoes": 1943,
+      "populacao_inicial_avaliada": 100,
+      "registro": "outputs/itc/brkga/campanhas/pilotos_iccsa_vix/brkga_uma_chave/tarefas/p207/001/p207/resultado/comp05/p207.json",
+      "registro_sha256": "f2eba08908889d34fc765800bcfaa742ed69bc10252392c41c90525784ac2784",
+      "decodificador_brkga": "itc_chave_compartilhada_mrv_rcl_v2",
+      "parametros_motor": {
+        "criterio_parada": "tempo",
+        "fracao_elite": 0.2,
+        "fracao_mutantes": 0.1,
+        "geracoes": 30,
+        "populacao": 100,
+        "probabilidade_elite": 0.7,
+        "tempo_max_s": 77.72856519999914
+      },
+      "parametros_perfil": {
+        "populacao": 100,
+        "rcl_tamanho": 8
+      },
+      "geracoes_completas": 23,
+      "composicao_por_geracao": {
+        "elite": 20,
+        "mutantes": 10,
+        "descendentes": 70
+      },
+      "populacao_inicial_s": 3.914836500000092,
+      "populacao_inicial_completa": true,
+      "decodificacao_total_s": 73.43274789985298,
+      "primeira_factivel_s": 1.2463014999957522
+    }
+  ],
+  "certificados_sem_grade_conferidos": null
+}

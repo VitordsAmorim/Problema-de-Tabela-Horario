@@ -805,7 +805,20 @@ def conferir_calibracao(plano: dict) -> None:
         if c["ambiente"][campo] != atual[campo]:
             raise ValueError(f"Calibração foi medida em outro ambiente: {campo}")
     if c["codigo"]["fontes_sha256"] != assinatura_execucao():
-        raise ValueError("Código mudou após medir a calibração")
+        from timetable.experiments.compatibilidade_pilotos_iccsa import (
+            FONTES_PILOTO, conferir_codigo_piloto,
+        )
+
+        from .campanha import codigo_atual
+
+        if (not plano.get("protocolo_iccsa") or plano["problema"] != "itc2007_cbctt"
+                or c["codigo"]["fontes_sha256"] != FONTES_PILOTO):
+            raise ValueError("Código mudou após medir a calibração")
+        anterior = {k: v for k, v in c["codigo"].items() if k != "fontes_sha256"}
+        atual_codigo = codigo_atual()
+        if anterior == atual_codigo:
+            raise ValueError("Fontes alteradas na própria revisão do piloto")
+        conferir_codigo_piloto(RAIZ, anterior, atual_codigo)
     if (
         plano["metodo"] == "alns"
         and c["horizonte_resfriamento_iteracoes"] != plano["horizonte_resfriamento_iteracoes"]

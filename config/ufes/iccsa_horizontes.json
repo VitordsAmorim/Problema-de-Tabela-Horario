@@ -1,0 +1,20 @@
+{
+  "nome": "horizontes_iccsa_vix",
+  "manifesto_piloto_sha256": "35c5a214f14be8b29d8c74f56b930305f3747ef6f814cc87e576fe0885b82ba2",
+  "sementes": [76382011, 76382012, 76382013],
+  "tempo_total_s": 480,
+  "horizontes": [4757, 9514],
+  "ganho_minimo_pct": 5,
+  "minimo_instancias_com_ganho": 2,
+  "auditoria_brisingr": {
+    "maquina": "Brisingr",
+    "arquivos": 3539,
+    "registros": 6485,
+    "registros_busca": 6085,
+    "csv_irace": 3,
+    "linhas_csv_irace": 432,
+    "sementes_sha256": "ca723af591129152f39e4047cd0bcd478549932560c083a790c3ecdc04fb0949",
+    "colisoes": 0,
+    "escopo": "Planos UFES versionados e acervos ALNS/BRKGA presentes nesta raiz."
+  }
+}

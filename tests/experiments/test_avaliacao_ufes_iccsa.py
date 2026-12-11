@@ -8,14 +8,18 @@ from tests.apoio.caminhos import RAIZ
 from timetable.experiments.artefatos import sha256_arquivo
 from timetable.experiments.comparacao import adaptadores
 from timetable.experiments.comparacao.avaliacao_ufes_iccsa import (
-    conferir_decisao_ufes, plano_final_ufes_iccsa,
+    conferir_decisao_ufes,
+    plano_final_ufes_iccsa,
 )
 from timetable.experiments.comparacao.campanha import gravar, ler
 from timetable.experiments.comparacao.execucao_pareada import conferir_comparabilidade
 from timetable.experiments.comparacao.protocolo import (
-    conferir_origem, identidade, tarefas, validar_plano,
+    conferir_origem,
+    identidade,
+    tarefas,
+    validar_plano,
 )
-from timetable.experiments.perfil_vix_24h import PERFIL, carregar_perfil
+from timetable.experiments.perfil_vix_24h import PERFIL, PERFIL_HORIZONTES, carregar_perfil
 from timetable.experiments.pilotos_iccsa import pasta_braco, planos_pilotos
 
 pytestmark = pytest.mark.rapido
@@ -144,3 +148,52 @@ def test_pareamento_exige_mesma_decisao_mesmo_com_sementes_iguais(tmp_path, pilo
     manifestos[1]["entradas_sha256"][decisao.relative_to(tmp_path).as_posix()] = "outro_hash"
     with pytest.raises(ValueError, match="mesma decisão"):
         conferir_comparabilidade(manifestos)
+
+
+def test_horizonte_escolhido_chega_ao_executor_e_preserva_provas(tmp_path, piloto, monkeypatch):
+    from timetable.experiments import horizontes_iccsa
+
+    entradas, decisao, codigo_piloto, _ = piloto
+    antes = ler(decisao)
+    codigo = {"commit": "revisao-do-estudo"}
+    config = ler(RAIZ / PERFIL_HORIZONTES)
+    gravar(tmp_path / PERFIL_HORIZONTES, config)
+    pasta = horizontes_iccsa.pasta_estudo(tmp_path)
+    manifesto, resumo = pasta / "manifesto.json", pasta / "resumo_horizontes.json"
+    gravar(manifesto, {"codigo": codigo})
+    gravar(resumo, {"horizonte_selecionado": 9514, "sementes": config["sementes"],
+                    "codigo": codigo, "manifesto_piloto_sha256": antes["manifesto_piloto_sha256"]})
+    prova = {"codigo": codigo, "manifesto_sha256": sha256_arquivo(manifesto),
+             "resumo_sha256": sha256_arquivo(resumo)}
+    d = {**antes, "horizonte_resfriamento_iteracoes": 9514, "estudo_termico": prova}
+    gravar(decisao, d)
+    monkeypatch.setattr(horizontes_iccsa, "conferir_resultado", lambda *args: ler(resumo))
+    transicoes = []
+    monkeypatch.setattr("timetable.experiments.comparacao.avaliacao_ufes_iccsa."
+                        "conferir_codigo_piloto", lambda *args: transicoes.append(args))
+    conferir_decisao_ufes(tmp_path, decisao, codigo)
+    assert transicoes == [(tmp_path, codigo_piloto, codigo)]
+    kwargs = dict(metodo="alns", nome="final", entradas=entradas, decisao=decisao)
+    plano = plano_final_ufes_iccsa(tmp_path, **kwargs)
+    for p in (manifesto, resumo):
+        assert plano["fontes_auxiliares_sha256"][p.relative_to(tmp_path).as_posix()] == (
+            sha256_arquivo(p))
+    assert set(config["sementes"]) <= set(plano["sementes_utilizadas"])
+    monkeypatch.setattr("timetable.experiments.runner.run_instance", lambda **kw: kw["config"])
+    chamada = adaptadores.executar(plano, tarefas(plano)[0], plano["configuracoes"][0],
+                                   codigo=codigo, destino=tmp_path)
+    assert chamada.parametros_alns["iters"] == 9514 and chamada.criterio_parada == "tempo"
+    assert chamada.tempo_total_s == 480
+
+    with pytest.raises(ValueError, match="revisão da fila"):
+        conferir_decisao_ufes(tmp_path, decisao, codigo_piloto)
+    gravar(decisao, {**d, "sementes": [config["sementes"][0], *d["sementes"][1:]]})
+    with pytest.raises(ValueError, match="inéditas"):
+        plano_final_ufes_iccsa(tmp_path, **kwargs)
+    gravar(decisao, {**d, "horizonte_resfriamento_iteracoes": 4757})
+    with pytest.raises(ValueError, match="horizonte confirmado"):
+        plano_final_ufes_iccsa(tmp_path, **kwargs)
+    gravar(decisao, d)
+    gravar(resumo, {**ler(resumo), "horizonte_selecionado": 4757})
+    with pytest.raises(ValueError, match="arquivos do estudo"):
+        plano_final_ufes_iccsa(tmp_path, **kwargs)

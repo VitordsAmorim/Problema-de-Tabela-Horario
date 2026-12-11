@@ -14,6 +14,7 @@ from timetable.experiments.comparacao.protocolo import assinatura_lock, caminho,
 from timetable.experiments.registros import ler_semente_busca, listar_registros
 
 PERFIL = "config/ufes/comparacao_vix_24h.json"
+PERFIL_HORIZONTES = "config/ufes/iccsa_horizontes.json"
 
 
 def carregar_perfil(raiz: Path) -> dict:
@@ -119,6 +120,19 @@ def auditar_sementes(
     arquivos = {p for p in (raiz / configs).rglob("*") if p.suffix in {".json", ".toml"}}
     if excluir_propria and perfil["nome"] == "comparacao_alns_brkga_vix_24h":
         arquivos.discard(raiz / PERFIL)
+    if excluir_propria and perfil["nome"] == "horizontes_iccsa_vix":
+        proprio = raiz / PERFIL_HORIZONTES
+        if json.loads(proprio.read_bytes()) == perfil:
+            arquivos.discard(proprio)
+    if perfil["nome"] == "iccsa2027_itc_vix_78s":
+        propria_reserva = raiz / configs / ("itc.json" if problema == "itc" else
+                                            "iccsa_avaliacao.json")
+        decisao = json.loads(propria_reserva.read_bytes())
+        previstas = (decisao["sementes_selecao"] + decisao["sementes_final"] +
+                     [s for rodada in decisao["seeds_irace"].values() for s in rodada]
+                     if problema == "itc" else decisao["sementes"])
+        if set(previstas) == reservadas:
+            arquivos.discard(propria_reserva)
     csv_irace: set[Path] = set()
     registros: list[Path] = []
     for metodo in ("alns", "brkga"):

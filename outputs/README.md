@@ -68,6 +68,15 @@ em vez de criar PDFs explicativos soltos. Arquivos brutos continuam no acervo ci
 
 ## Campanhas preservadas
 
+Os pilotos ICCSA da VIX têm um manifesto em `ufes/alns/campanhas/pilotos_iccsa_vix/`
+e três resumos nas pastas de campanha de ALNS e BRKGA em `itc/`. O
+[inventário da transferência](acervo/ufes/derivados/pilotos_iccsa_vix/origem.json)
+identifica os quatro destinos e os hashes dos arquivos originais. O consolidado e o
+[diagnóstico pareado](acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/diagnostico_pilotos.json)
+ficam nos derivados selecionados. As tentativas completas e os objetos das iniciais
+permanecem na VIX. A transferência de código para a próxima etapa é um Git bundle
+local em `acervo/ufes/derivados/pilotos_iccsa_vix/transferencia/`.
+
 Layout: `outputs/<ufes|itc>/<metodo>/{campanhas,irace}/<nome>/`.
 Métodos: `solucoes_construtivas`, `alns`, `brkga`, `milp` (UFES).
 O caminho é estável; estado e finalidade ficam nos metadados.

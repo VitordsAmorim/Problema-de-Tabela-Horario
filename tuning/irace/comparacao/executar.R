@@ -1,7 +1,8 @@
 # Cada rodada tem seus próprios logs, sementes, elites e estado recuperável.
 args <- commandArgs(trailingOnly = TRUE)
 modo_check <- length(args) > 0L && identical(tail(args, 1L), "--check")
-if (modo_check) args <- head(args, -1L)
+modo_orcamento <- identical(tail(args, 1L), "--conferir-orcamento")
+if (modo_check || modo_orcamento) args <- head(args, -1L)
 if (!length(args) %in% c(15L, 17L)) stop("Argumentos do executor inválidos")
 pasta <- normalizePath(args[1], winslash = "/", mustWork = TRUE)
 rodada <- normalizePath(args[2], winslash = "/", mustWork = TRUE)
@@ -56,6 +57,23 @@ if (length(args) == 17L) {
   }
 }
 if (isTRUE(scenario$postselection)) stop("Racing não declarado")
+if (modo_orcamento) {
+  # Mesma política do irace_run na versão 4.4.3 exigida acima, sem chamar o target.
+  s <- irace::checkScenario(scenario)
+  referencia <- irace::readConfigurationsFile(s$configurationsFile, s$parameters)
+  if (nrow(referencia) != 1L) stop("A rodada requer uma referência declarada")
+  n <- s$parameters$nbVariable
+  iter <- if (s$nbIterations > 0L) s$nbIterations else floor(irace:::computeNbIterations(n))
+  surv <- if (s$minNbSurvival > 0L) s$minNbSurvival else floor(irace:::computeTerminationOfRace(n))
+  minimo <- irace:::computeMinimumBudget(s, surv, iter, s$elitistNewInstances * s$blockSize)
+  if (s$maxExperiments < minimo) {
+    stop(sprintf("maxExperiments=%d abaixo do mínimo %d para %d parâmetros", s$maxExperiments,
+                 minimo, n))
+  }
+  cat(sprintf('{"minimo":%d,"solicitado":%d,"parametros":%d,"iteracoes":%d,"sobreviventes":%d}\n',
+              minimo, s$maxExperiments, n, iter, surv))
+  quit(status = 0L)
+}
 if (modo_check) {
   set.seed(scenario$seed)
   if (!isTRUE(irace::checkIraceScenario(scenario))) stop("Verificação irace falhou")

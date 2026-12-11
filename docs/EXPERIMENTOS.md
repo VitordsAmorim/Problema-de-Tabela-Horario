@@ -21,8 +21,9 @@ cinco do BRKGA na VIX, além da comparação de 24 h com 20 sementes pareadas na
 
 A sintonia BRKGA de uma chave a 600 s na VIX selecionou `r02_elite002` nas seis
 instâncias de treino, três de cada campus. O manifesto da seleção ALNS identifica
-a origem da configuração `r02_elite004`. A nova campanha UFES conserva ambas as
-configurações e prevê um piloto de 480 s antes da avaliação oficial.
+a origem da configuração `r02_elite004`. A VIX completou o piloto UFES de 480 s
+com as duas elites. O estudo de treino seguinte escolhe entre dois horizontes
+térmicos para a mesma elite ALNS.
 No ITC, a VIX terá três sintonias próprias, em sequência, para ALNS reativo, BRKGA
 de uma chave e BRKGA de duas chaves. As entregas e a ordem de execução estão no
 [plano da campanha ICCSA](campanha_iccsa/README.md).
@@ -31,8 +32,8 @@ Decisões e limites estão no [registro central](PENDENCIAS.md#prioridades-e-dec
 ## Tempo, repetições e critérios de parada
 
 Para a UFES, o professor Edmar orientou **480 s**, pensando principalmente na exploração
-do BRKGA. O piloto usa esse teto para os dois métodos e recupera a melhor FO factível
-aos 180, 360 e 480 s na mesma execução. A confirmação do teto oficial vem após o piloto.
+do BRKGA. O piloto mediu a melhor FO factível aos 180, 360 e 480 s da mesma
+execução. A comparação oficial adota 480 s totais para cada um dos dois métodos.
 Para o ITC, as duas medições na VIX deram **78 s**. Esse é o teto de cada avaliação do
 irace, da seleção e do teste final. [Orçamento do ITC na VIX](ITC2007.md#orçamento-do-itc-na-vix).
 Os lotes temporais ALNS e as comparações temporais BRKGA encerram pelo tempo, sem limite
@@ -41,7 +42,7 @@ ALNS regula o resfriamento; no modo temporal, não encerra a busca.
 
 | Protocolo | Repetições por instância e método/variante | Tempo |
 |---|---:|---|
-| Nova avaliação oficial ALNS–BRKGA UFES | 10 sementes pareadas | 480 s totais propostos para ALNS e BRKGA de uma chave, a confirmar no piloto |
+| Nova avaliação oficial ALNS–BRKGA UFES | 10 sementes pareadas | 480 s totais para ALNS e BRKGA de uma chave |
 | Nova avaliação oficial ALNS–BRKGA ITC | 10 sementes pareadas | 78 s totais por execução na VIX para ALNS e BRKGA de uma e duas chaves |
 | ERI-ES 2024, seções 3.3 e 4, p. 8 | 5 | 180 s de execução do ALNS |
 | Lote temporal ALNS UFES | 20 sementes | 180 s de busca |

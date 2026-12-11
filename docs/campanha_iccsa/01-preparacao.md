@@ -68,66 +68,53 @@ da auditoria. [Conferência dos arquivos do checkout](#acervo-conferido-na-brisi
 
 ## Ordem de execução na VIX
 
-### 1. Sincronizar a cópia de trabalho
+Os 288 pilotos estão concluídos. No checkout original da VIX, preservar a revisão
+`2477d81`, a DLL, as iniciais, as medições e as pastas de campanha até conferir
+a transição. A cópia da Brisingr contém quatro arquivos do pacote e o consolidado.
+A VIX guarda os certificados, recibos e registros que o coordenador consulta.
 
-No **PowerShell da VIX**, com as campanhas anteriores encerradas, execute o bloco
-abaixo no checkout existente. Ele traz a `development` publicada na Brisingr e confere
-se a revisão local coincide com o remoto. O Git preserva a `.venv` e os resultados
-ignorados. Se a cópia tiver mudanças rastreadas ou commits locais divergentes, o bloco
-interrompe a atualização. Compare o hash impresso com o da entrega antes de lançar buscas.
+### Conferência antes de trocar a revisão
+
+Copiar o pacote local `pos_pilotos_iccsa.bundle` para a pasta **vizinha** ao
+checkout da VIX. Na raiz do checkout, verificar que a máquina está livre e que
+a branch ativa é `development`. O bloco lê o script do commit entregue e o
+executa com os módulos da revisão **ainda instalada**.
+Ele confere o SHA-256 do manifesto e a assinatura do checkout efetivamente usado
+no piloto. O recibo de hashes individuais é gravado na pasta do novo estudo térmico.
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario' -ErrorAction Stop
 git status --short --branch
+if ((git branch --show-current) -ne 'development') { throw 'Conferir a branch.' }
 git diff --quiet HEAD --
-if ($LASTEXITCODE -ne 0) { throw 'Conferir as alterações locais antes de sincronizar.' }
-git fetch origin development
-if ($LASTEXITCODE -ne 0) { throw 'Falha ao consultar origin/development.' }
-git switch development
-if ($LASTEXITCODE -ne 0) { throw 'Falha ao selecionar a development.' }
-git merge --ff-only origin/development
-if ($LASTEXITCODE -ne 0) { throw 'As revisões divergiram. Conservar o checkout para conferência.' }
-$revisaoPilotos = git rev-parse HEAD
-if ($revisaoPilotos -ne (git rev-parse origin/development)) { throw 'A revisão local difere do remoto.' }
-$revisaoPilotos
-.\scripts\experimentos\pilotos_iccsa_vix.bat conferir
-.\scripts\experimentos\pilotos_iccsa_vix.bat auditar-sementes
+if ($LASTEXITCODE -ne 0) { throw 'Preservar e conferir as alterações locais.' }
+git bundle verify ..\pos_pilotos_iccsa.bundle
+if ($LASTEXITCODE -ne 0) { throw 'Pacote incompatível com o checkout.' }
+git fetch ..\pos_pilotos_iccsa.bundle development
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao ler a revisão entregue.' }
+$entrega = git rev-parse FETCH_HEAD
+git cat-file -e "${entrega}:scripts/manutencao/conferir_transicao_iccsa.py"
+if ($LASTEXITCODE -ne 0) { throw 'A revisão entregue está incompleta.' }
+git show "${entrega}:scripts/manutencao/conferir_transicao_iccsa.py" | .\.venv\Scripts\python.exe -
+if ($LASTEXITCODE -ne 0) { throw 'Conferir o recibo na revisão original.' }
+git merge --ff-only $entrega
+if ($LASTEXITCODE -ne 0) { throw 'As revisões divergiram.' }
+.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa conferir
 ```
 
-O comando `conferir` verifica a matriz, a revisão, a máquina, a versão do Python, as
-dependências e a disponibilidade do compilador. O comando `auditar-sementes` consulta os
-planos, sorteios de rodadas do irace e resultados presentes no checkout da própria máquina
-e imprime um resumo para
-UFES e ITC. Ambos os comandos podem ser usados com a campanha parada. Para concluir a
-conferência das sementes na VIX, registrar a revisão e as contagens impressas para os
-dois problemas. Uma colisão ou um erro de leitura interrompe a auditoria e identifica o
-registro que precisa de revisão.
+O bundle incremental parte do commit dos pilotos `2477d81` e inclui o consolidado
+de `b611491`. Se a mesma entrega já estiver publicada em `origin/development`,
+usar `git fetch origin development` no lugar da verificação e leitura do bundle
+e confirmar que `$entrega` corresponde ao hash informado na entrega.
 
-Para um checkout novo, criar a
-`.venv` Python **3.11.9** e instalar o projeto conforme o [guia Windows](../EXECUCAO_WINDOWS.md#instalação).
-O piloto usa `g++` para a API BRKGA e para o validador oficial. R e irace entram na entrega 3.
+O coordenador compara os arquivos de orquestração alterados com os objetos Git
+declarados na transição e recompõe a assinatura original das entradas e do
+código de busca. Confere ambiente, compilação da API, calibração ITC e os três
+registros sem incumbente. Cada campanha nova grava sua própria revisão. A
+retomada usa essa mesma revisão e os recibos dessa campanha.
+[Conferência da transição](../../scripts/manutencao/conferir_transicao_iccsa.py) ·
+[Blocos de execução e janelas](README.md#execução-a-partir-dos-pilotos-concluídos).
 
-### 2. Executar os pilotos quando houver uma janela dedicada
-
-Na mesma pasta, uma chamada executa as **36 buscas UFES e 252 buscas ITC**, uma por vez.
-O prazo nominal soma **10 h 15 min 36 s**. Reservar também tempo para compilação, construção
-e conferência das grades, inicialização de processos e persistência.
-
-```powershell
-.\scripts\experimentos\pilotos_iccsa_vix.bat executar
-```
-
-Para consultar o andamento em outro terminal, usar `pilotos_iccsa_vix.bat status` no
-diretório do BAT ou chamá-lo pelo caminho acima com `status`. Após uma interrupção,
-repetir `executar` na mesma revisão para aproveitar as buscas concluídas e certificadas.
-A entrega do piloto termina em `outputs/ufes/alns/campanhas/pilotos_iccsa_vix/resumo_pilotos.json`,
-acompanhada de `marcos_ufes.csv`, `ganhos_ufes.csv` e dos resumos por braço do ITC.
-
-### 3. Ler os resultados antes da próxima fila
-
-Usar os ganhos UFES para decidir o limite final e as medições ITC para fixar domínios,
-horizonte e teto do irace. A [entrega 3](03-sintonia-itc.md) prepara a fila de sintonia.
-A [entrega 4](04-avaliacao.md) usa dez sementes em cada instância de teste e a
-[entrega 5](05-artigo.md) atualiza as tabelas. A promoção de uma revisão à `main` requer a
-aprovação do autor pelo hash. A remoção dos resultados antigos da VIX é uma operação
-separada da sincronização. Conferir o inventário local e o alvo exato antes dessa limpeza.
+A auditoria do histórico das seis reservadas está registrada no item 6b. As listas de
+sementes dos novos blocos têm auditoria própria, com identificação do acervo consultado
+em cada máquina. A ocupação da VIX deve ser reconferida no início de cada janela.
+[Pendências](../PENDENCIAS.md).

@@ -25,23 +25,36 @@ os chats pelo [registro central de pendências](../PENDENCIAS.md).
 | [4 · Avaliação oficial](04-avaliacao.md) | Executar os dois métodos na UFES e as três configurações no ITC com as dez sementes. Validar grades e consolidar as comparações previstas. | Resultados por instância e semente, magnitudes dos efeitos e referências. |
 | [5 · Tabelas e manuscrito](05-artigo.md) | Substituir no ICCSA as tabelas provisórias pelos resultados validados e atualizar as tabelas compartilhadas com a dissertação. | Tabelas rastreáveis e PDFs conferidos. |
 
-**Operação na VIX.** A coleta aguarda o fechamento dos itens de preparação no
-[registro de pendências](../PENDENCIAS.md). Após a liberação, a primeira chamada,
-`scripts\experimentos\pilotos_iccsa_vix.bat executar`, reúne a
-conferência do ambiente, o piloto UFES e as medições do treino ITC. Ao terminar, apresenta
-as curvas UFES e as medições de vazão do ITC para dimensionar o custo do irace.
-Nesse ponto o autor pode confirmar o prazo
-UFES e o esforço de sintonia que cabe na janela da máquina, antes de conhecer resultados
-de teste. A segunda chamada percorre ALNS, BRKGA de uma chave e BRKGA de duas chaves em
-sequência, seleciona as configurações e executa as avaliações oficiais autorizadas. Empate
-sem vencedor pela regra registrada, ausência de configuração elegível ou falha irrecuperável
-devolvem a decisão ao autor. Recibos por etapa permitem retomar o trabalho concluído.
-A [segunda chamada](../../scripts/experimentos/fila_iccsa_vix.bat) recebe a pasta das
-decisões tomadas após os pilotos. A VIX poderá trabalhar por 12, 24, 48 ou até 60 horas
-ininterruptas. O autor determinará o teto de sintonia ao conhecer a vazão e dimensionar a
-reavaliação das elites. A disponibilidade está confirmada e o início continua suspenso.
-O comando de pilotos encerra após o relatório de treino.
-As instruções de sincronização e conferência estão na [entrega 1](01-preparacao.md).
+## Execução a partir dos pilotos concluídos
+
+A VIX concluiu as 288 buscas na revisão `2477d81`. A Brisingr recebeu o manifesto,
+os três resumos ITC e o consolidado. Os quatro arquivos do ZIP estão nas pastas de
+campanha indicadas no inventário. A VIX conserva as tentativas e os certificados.
+[Procedência e SHA-256](../../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/origem.json) ·
+[Diagnóstico por busca e instância](../../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/diagnostico_pilotos.json).
+
+**Antes de atualizar o checkout da VIX**, conferir os bytes da coleta original conforme
+a [preparação da revisão](01-preparacao.md#ordem-de-execução-na-vix).
+Com a nova revisão publicada, a VIX livre e a janela liberada pelo autor, chamar
+o Python da venv na raiz do projeto. Cada linha corresponde a uma etapa separada.
+
+```powershell
+.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa conferir
+.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa termico
+.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa racing
+.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa selecao
+.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa avaliacao
+```
+
+`conferir` lê os resultados na Brisingr. Na VIX, também verifica ambiente,
+revisão, registros e certificados das três ausências, os domínios e o piso do irace.
+`termico` mede os horizontes no treino. `racing` congela a decisão térmica a partir dos
+recibos e imprime o número de finalistas e o tempo de seleção por cenário. Para
+distribuir o trabalho por janelas, `racing` e `selecao` aceitam
+`--braco alns`, `--braco brkga_uma_chave` ou `--braco brkga_duas_chaves`.
+Após interrupção, repetir a etapa na mesma revisão. A avaliação exige três vencedoras
+elegíveis no treino. Empate no primeiro posto ou cobertura incompleta da vencedora
+devolve a decisão ao autor antes das buscas nas reservadas.
 
 ## Instâncias e escolha de parâmetros
 
@@ -81,19 +94,17 @@ A divisão entre treino e teste é uma decisão deste estudo.
 |---|---:|---:|---:|
 | Piloto UFES, seis instâncias e três sementes | 36 | 480 s | 4 h 48 min |
 | Piloto de vazão ITC, 14 instâncias, três perfis e duas sementes por braço | 252 | 78 s | 5 h 27 min 36 s |
-| Irace ITC, três cenários, proposta de duas rodadas por cenário | Até 6 × N chamadas | 78 s | Até 6 × N × 78 s |
-| Seleção no treino ITC, 14 instâncias e cinco sementes propostas | 70 × C | 78 s | 1 h 31 min × C |
+| Estudo do horizonte UFES, seis instâncias e três sementes | 36 | 480 s | 4 h 48 min |
+| Irace ITC, três cenários e duas rodadas | 6 × 300 chamadas solicitadas | 78 s | 39 h nominais |
+| Seleção ITC, 14 instâncias e cinco sementes | 70 × C | 78 s | 1 h 31 min × C |
 | Oficial UFES, dois métodos | 120 | 480 s | 16 h |
 | Oficial ITC, ALNS e BRKGA de uma chave | 140 | 78 s | 3 h 02 min |
 | Oficial ITC, BRKGA de duas chaves | 70 adicionais | 78 s | 1 h 31 min |
 | **Total das avaliações oficiais** | **330** | | **20 h 33 min** |
 
-`N` é o teto por rodada, igual nos três cenários,
-e `C` soma as configurações de cada cenário que chegam à seleção, incluindo as referências
-e removendo duplicatas dentro de cada cenário. Com **200 chamadas por rodada**, por
-exemplo, os seis racings têm teto nominal de **26 h**. O número efetivo será fixado
-conforme a vazão, os requisitos do irace e a janela disponível na VIX. O total oficial
-mais os dois pilotos soma **30 h 48 min 36 s**. O comando dos pilotos reúne **288 buscas**
-e ocupa **10 h 15 min 36 s nominais**. Acrescentar racing, seleção,
-validação externa, gravação e eventuais retomadas ao reservar a máquina. As 70 buscas do BRKGA de
-uma chave no ITC alimentam os dois contrastes.
+Os pilotos concluídos somaram 10 h 15 min 36 s nominais. A partir deles, prever
+**64 h 21 min + 1 h 31 min × C**. `C` soma as referências e as elites distintas
+dentro de cada braço. A fila informa o valor observado ao terminar os racings.
+Reservar uma janela para o estudo térmico, 48 h para os três racings, uma ou mais
+janelas para a seleção e 24 h para a avaliação. Medir separadamente chamadas efetivas,
+validação, gravação, inicialização de processos e tempo de parede.
