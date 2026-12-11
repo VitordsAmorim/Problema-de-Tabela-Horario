@@ -1,0 +1,1 @@
+1 (Fig. 1) - Medianas e intervalos interquartis de custo acima do ótimo em doze instâncias da UFES. Nas onze instâncias com grades de ambos os métodos, os intervalos do ALNS ficam inteiramente à esquerda dos do BRKGA. A mediana mais distante do ótimo é a do BRKGA em Alegre 2025/1, com 1212,5 pontos. Em Alegre 2026/2, o BRKGA não obteve grade factível.
