@@ -50,7 +50,12 @@ def montar_plano(
     if (set(sementes_selecao) & (usadas | set(sementes_final))
             or set(sementes_final) & usadas):
         raise ValueError("Seleção e final exigem blocos inéditos e disjuntos do piloto/check")
-    plano = modelo(problema, metodo)
+    piloto_iccsa = resumo.get("plano", {}).get("protocolo_iccsa", False)
+    plano = modelo(problema, metodo, iccsa=piloto_iccsa)
+    if piloto_iccsa and metodo == "brkga":
+        representacao = resumo["plano"]["perfil_brkga"]
+        for campo in ("genes_por_aula", "motor_brkga", "decodificador_brkga"):
+            plano[campo] = representacao[campo]
     plano.update(
         nome=nome, etapa="sintonia", tempo_total_s=tempo_total_s, parallel=parallel,
         max_experiments=max_experiments, seeds_irace=seeds_irace,

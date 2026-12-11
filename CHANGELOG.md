@@ -13,6 +13,15 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 10/12/2026 — Duas partições e pilotos ICCSA em uma chamada na VIX
+
+A campanha ICCSA reúne `comp01`–`comp14` no treino e reserva `comp15`–`comp21`
+para o teste. As elites são reavaliadas no treino com novas sementes. A UFES mantém
+seis instâncias por partição. O comando de pilotos encadeia 36 buscas na UFES e 252
+no ITC e distingue cada representação do BRKGA. O inventário identifica as fontes
+necessárias na Brisingr e as lacunas do acervo histórico.
+[Preparação e comandos](docs/campanha_iccsa/01-preparacao.md).
+
 ## 10/12/2026 — Orçamentos UFES e ITC para o ICCSA 2027
 
 O autor informou dois resultados de 78 s no benchmark ITC da VIXNBK235659. Esse limite

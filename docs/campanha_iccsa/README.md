@@ -21,11 +21,11 @@ os chats pelo [registro central de pendências](../PENDENCIAS.md).
 |---|---|---|
 | [1 · Preparação](01-preparacao.md) | Inventariar o acervo nas duas máquinas, testar o executor e publicar a revisão. Preparar a instalação limpa na VIX após conferir o que já chegou à Brisingr. | Inventário enxuto e identificação da revisão, entradas, ambiente e máquina. |
 | [2 · Piloto UFES](02-piloto-ufes.md) | Executar os dois métodos no treino com as configurações selecionadas e três sementes comuns. Ler cada trajetória em 180, 360 e 480 s. | Ganho de qualidade e de factibilidade por intervalo e por método. |
-| [3 · Sintonia ITC](03-sintonia-itc.md) | Medir a vazão dos três métodos no treino. Fixar os domínios e a janela. Encadear os três cenários do irace e reavaliar os finalistas em validação. | Três configurações congeladas, com custo e procedência da escolha. |
+| [3 · Sintonia ITC](03-sintonia-itc.md) | Fixar os domínios e a janela a partir do piloto de vazão. Encadear os três cenários do irace e reavaliar os finalistas no treino com novas sementes. | Três configurações congeladas, com custo e procedência da escolha. |
 | [4 · Avaliação oficial](04-avaliacao.md) | Executar os dois métodos na UFES e as três configurações no ITC com as dez sementes. Validar grades e consolidar as comparações previstas. | Resultados por instância e semente, magnitudes dos efeitos e referências. |
 | [5 · Tabelas e manuscrito](05-artigo.md) | Substituir no ICCSA as tabelas provisórias pelos resultados validados e atualizar as tabelas compartilhadas com a dissertação. | Tabelas rastreáveis e PDFs conferidos. |
 
-**Operação proposta para a VIX após instalar a revisão.** A primeira chamada reúne a
+**Operação na VIX após sincronizar a revisão.** A primeira chamada, `scripts\experimentos\pilotos_iccsa_vix.bat executar`, reúne a
 conferência do ambiente, o piloto UFES e as medições do treino ITC. Ao terminar, apresenta
 as curvas UFES e o custo previsto do irace. Nesse ponto o autor pode confirmar o prazo
 UFES e o esforço de sintonia que cabe na janela da máquina, antes de conhecer resultados
@@ -33,24 +33,25 @@ de teste. A segunda chamada percorre ALNS, BRKGA de uma chave e BRKGA de duas ch
 sequência, seleciona as configurações e executa as avaliações oficiais autorizadas. Empate
 sem vencedor pela regra registrada, ausência de configuração elegível ou falha irrecuperável
 devolvem a decisão ao autor. Recibos por etapa permitem retomar o trabalho concluído.
-As duas chamadas são um requisito para a implementação do lançador. A instalação inicial
-e a confirmação da substituição do checkout são operações próprias da preparação.
+A segunda chamada pertence à entrega de sintonia, ainda em planejamento.
+O comando de pilotos encerra após o relatório de treino.
+As instruções de sincronização e conferência estão na [entrega 1](01-preparacao.md).
 
 ## Instâncias e escolha de parâmetros
 
-| Problema | Piloto e sintonia | Seleção da configuração | Avaliação oficial |
-|---|---|---|---|
-| UFES | Piloto nos semestres 2023/2, 2024/1 e 2025/1 em Alegre e Vitória | Preservar as elites existentes de ALNS e BRKGA de uma chave | 2025/2, 2026/1 e 2026/2 nos dois campi |
-| ITC | `comp01`–`comp07` para pilotos e irace | `comp08`–`comp14` para escolher entre os finalistas de cada método | `comp15`–`comp21` para avaliar as três configurações congeladas |
+| Problema | Treino | Teste |
+|---|---|---|
+| UFES | 2023/2, 2024/1 e 2025/1 em Alegre e Vitória. Piloto com as duas elites herdadas. | 2025/2, 2026/1 e 2026/2 nos dois campi. |
+| ITC | `comp01`–`comp14` para piloto, irace e seleção das elites. | `comp15`–`comp21` para as três configurações congeladas. |
 
-No **treino ITC**, o irace testa muitas combinações e elimina candidatas. Na **validação**,
-a lista de candidatas já está fechada. As elites e a referência de cada método rodam nas
-mesmas sete outras instâncias, com sementes comuns, para escolher uma configuração por
-método. Na **avaliação final**, as escolhas já foram feitas. Essa separação responde à
+O ITC tem duas partições. No **treino**, o irace elimina candidatas e as elites disputam
+com a configuração de referência nas mesmas 14 instâncias, com sementes novas comuns.
+Essa reavaliação mede estabilidade às sementes dentro do treino. No **teste**, as
+configurações já estão congeladas. Essa separação responde à
 pergunta do artigo sobre o desempenho após a sintonia e mantém as sete instâncias finais
 fora das decisões sobre domínio, orçamento e configuração. Apresentar resultados por
 instância e declarar o alcance desse recorte ao comparar com artigos que usaram as 21.
-[Partição UFES](../../config/ufes/protocolo.toml) · [Partição ITC](../../config/itc2007/cb_ctt/protocolo.toml).
+[Partição UFES](../../config/ufes/protocolo.toml) · [Partição ITC do ICCSA](../../config/itc2007/cb_ctt/protocolo_iccsa.toml).
 
 **Walace de Souza Rocha (2013).** Para escolher parâmetros, usou três ou quatro instâncias
 que representassem graus de dificuldade fácil, intermediário e difícil. O trecho metodológico
@@ -62,10 +63,9 @@ com sementes distintas e limite de **324 s** indicado pelo benchmark de sua máq
 **Kiefer, Hartl e Schnell (2017).** Variaram um parâmetro por vez e compararam a penalidade
 média de cinco execuções por instância nas 21 `comp`. Repetiram o ajuste até estabilizar a
 escolha. Na avaliação do ALNS, usaram **dez execuções em cada uma das mesmas 21 instâncias**
-e **480 s** dados pelo benchmark do equipamento deles. Os grupos históricos de liberação
-da competição diferem das funções que atribuímos às três partes no projeto.
+e **480 s** dados pelo benchmark do equipamento deles.
 Adotamos dos dois trabalhos as dez repetições e a relação entre prazo e máquina.
-A divisão treino–validação–avaliação é uma decisão deste estudo.
+A divisão entre treino e teste é uma decisão deste estudo.
 [Artigo, seções 4.1–4.3, especialmente p. 272](../referencias/ALNS_Kiefer.pdf#page=18) ·
 [DOI](https://doi.org/10.1007/s10479-016-2151-2).
 
@@ -74,9 +74,9 @@ A divisão treino–validação–avaliação é uma decisão deste estudo.
 | Bloco | Quantidade de buscas | Prazo por busca | Tempo nominal sequencial |
 |---|---:|---:|---:|
 | Piloto UFES, seis instâncias e três sementes | 36 | 480 s | 4 h 48 min |
-| Piloto de vazão ITC proposto, sete instâncias, três perfis e duas sementes por método | 126 | 78 s | 2 h 43 min 48 s |
+| Piloto de vazão ITC, 14 instâncias, três perfis e duas sementes por braço | 252 | 78 s | 5 h 27 min 36 s |
 | Irace ITC, três cenários, proposta de duas rodadas por cenário | Até 6 × N chamadas | 78 s | Até 6 × N × 78 s |
-| Seleção ITC, sete instâncias e cinco sementes propostas | 35 × C | 78 s | 45 min 30 s × C |
+| Seleção no treino ITC, 14 instâncias e cinco sementes propostas | 70 × C | 78 s | 1 h 31 min × C |
 | Oficial UFES, dois métodos | 120 | 480 s | 16 h |
 | Oficial ITC, ALNS e BRKGA de uma chave | 140 | 78 s | 3 h 02 min |
 | Oficial ITC, BRKGA de duas chaves | 70 adicionais | 78 s | 1 h 31 min |
@@ -87,6 +87,7 @@ e `C` soma as configurações de cada cenário que chegam à seleção, incluind
 e removendo duplicatas dentro de cada cenário. Com **200 chamadas por rodada**, por
 exemplo, os seis racings têm teto nominal de **26 h**. O número efetivo será fixado
 conforme a vazão, os requisitos do irace e a janela disponível na VIX. O total oficial
-mais os dois pilotos propostos soma **28 h 04 min 48 s**. Acrescentar racing, seleção,
+mais os dois pilotos soma **30 h 48 min 36 s**. O comando dos pilotos reúne **288 buscas**
+e ocupa **10 h 15 min 36 s nominais**. Acrescentar racing, seleção,
 validação externa, gravação e eventuais retomadas ao reservar a máquina. As 70 buscas do BRKGA de
 uma chave no ITC alimentam os dois contrastes.

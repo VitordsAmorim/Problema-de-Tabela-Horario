@@ -17,8 +17,8 @@ minutos adicionais de 180 a 360 s e os dois minutos adicionais de 360 a 480 s.
 
 ## Um lançamento para o piloto
 
-O lançador a preparar deverá congelar revisão, parâmetros e sementes, gerar a matriz e
-executar os dezoito pares em sequência. Cada método começa nove pares. Em cada instância,
+O [lançador dos pilotos](../../scripts/experimentos/pilotos_iccsa_vix.bat) congela revisão,
+parâmetros e sementes e executa os dezoito pares em sequência. Cada método começa nove pares. Em cada instância,
 alternar a ordem entre sementes e contrabalançar qual método começa entre as seis instâncias.
 Uma retomada deve aproveitar os pares já certificados e manter a ordem prevista.
 

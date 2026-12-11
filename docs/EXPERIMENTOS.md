@@ -614,9 +614,9 @@ O módulo `planejamento` recebe `--problema itc2007_cbctt` e o resumo de
 sob `outputs/itc/`; confirmar aprovação dos dados com `--dados-aprovados` ao gerar
 o plano destinado à avaliação final. O espaço padrão ITC tem seus próprios parâmetros.
 
-Repetir iniciais, check e rodadas com o novo plano. Após gerar `selecao.json`, há uma
-etapa adicional obrigatória: medir iniciais de **comp08–comp14** antes de preparar
-a seleção; UFES reutiliza as do treino nesta etapa.
+No perfil ICCSA, os pilotos e o racing cobrem comp01–14. Na reavaliação das elites,
+usar as iniciais já medidas no treino com novas sementes de busca. O comando a seguir
+atende ao protocolo histórico que tinha um conjunto específico de validação.
 
 ```powershell
 # Neste bloco, $planos e $nome devem apontar para o estudo ITC.
@@ -626,8 +626,8 @@ a seleção; UFES reutiliza as do treino nesta etapa.
 .\.venv\Scripts\python.exe -m timetable.experiments.comparacao.cli preparar "$planos/selecao_iniciais.json"
 ```
 
-Sintonia: comp01–comp07; seleção: comp08–comp14; final: comp15–comp21. O custo da
-seleção é configurações × sete × sementes. Criar as iniciais finais só depois da
+No ICCSA, o custo da seleção é configurações × 14 × sementes. Criar as iniciais finais
+para comp15–21 só depois da
 seleção. Relatar o conjunto final completo e a análise sem comp15, equivalente a comp03.
 O piloto histórico ITC de 84 avaliações não substitui essa nova sintonia temporal.
 
@@ -684,12 +684,11 @@ e a seleção de `r02_elite004`.
 
 | Papel | UFES | ITC |
 |---|---|---|
-| Treino e escolha de parâmetros | ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241, VIX_20251 | comp01 a comp07 |
-| Validação | Reavaliação das elites no próprio treino | comp08 a comp14, sementes 31 e 47 |
+| Treino e escolha de parâmetros | ALG_20232, ALG_20241, ALG_20251, VIX_20232, VIX_20241, VIX_20251 | comp01 a comp14. Reavaliar as elites no próprio treino com novas sementes. |
 | Teste | ALG_20252, ALG_20261, ALG_20262, VIX_20252, VIX_20261, VIX_20262 | comp15 a comp21 |
 | Verificação funcional | toy_UFES | Não se aplica |
 
-A coluna ITC coincide com `protocolo.toml`. Por decisão do autor, comp15 integra a
+A coluna ITC segue o [protocolo ICCSA](../config/itc2007/cb_ctt/protocolo_iccsa.toml). Por decisão do autor, comp15 integra a
 avaliação final mesmo sendo equivalente a comp03 sob UD2. Essa exposição ao treino fica
 declarada; a comparação inclui o conjunto completo e uma análise de sensibilidade sem comp15.
 
@@ -1617,8 +1616,8 @@ convertidos em uma campanha temporal.
 ### Protocolo antes da execução
 
 1. **Auditar dados e definir partições.** `auditar` lê as entradas sem modificá-las.
-   O plano ITC usa comp01–07 para treino, comp08–14 para validação e comp15–21
-   para avaliação, conforme decisão do autor. A equivalência UD2 entre comp03 e comp15
+   O plano ITC ICCSA usa comp01–14 para treino e comp15–21 para avaliação.
+   A equivalência UD2 entre comp03 e comp15
    é conferida pelo parser, ignorando nomes de salas, e registrada em
    `equivalencias_declaradas`. O relatório principal conserva comp15 e informa a exposição
    ao treino; apresenta também uma análise sem ela. Outros pares equivalentes são recusados.
@@ -1640,7 +1639,7 @@ convertidos em uma campanha temporal.
    desativados; as avaliações têm limite de tempo individual.
 5. **Reavaliar elites com sementes inéditas.** Todas as elites finais são deduplicadas pelos
    parâmetros efetivos e reunidas à referência. O comando `selecao` produz um novo plano
-   com validação ITC ou treino UFES (`escopo_selecao="treino"`), preservando o teste final.
+   com reavaliação no treino da UFES e do ITC ICCSA (`escopo_selecao="treino"`).
    Reavaliar no treino permanece seleção interna, sem inferência confirmatória.
 6. **Congelar e avaliar.** `final` exige seleção completa e vencedor factível sem empate
    no primeiro posto. Produz um plano com uma configuração por método, novas sementes
@@ -1848,7 +1847,7 @@ sua avaliação permanecem no registro canônico. Não antecipar melhorias nas c
 Cada método requer sintonia temporal própria e seleção com sementes inéditas antes de
 gerar seu plano `final`. Na UFES, `escopo_selecao="treino"` reavalia elites nas
 instâncias de treino do plano (seis na sequência VIX de cinco dias). As seis reservadas
-permanecem excluídas da seleção. No ITC, selecionar na validação.
+permanecem excluídas da seleção. No ITC ICCSA, selecionar no treino.
 Construir iniciais na máquina da comparação e declarar esse custo; valores históricos de
 outra máquina não servem para o tempo total. Congelar as quantidades de sementes antes de rodar.
 `iniciais` constrói o conjunto explicitamente e grava um comprovante de ambiente, revisão,

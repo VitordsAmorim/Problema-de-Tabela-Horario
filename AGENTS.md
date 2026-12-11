@@ -164,8 +164,10 @@ são soft; pesos oficiais fixos 1/5/2/1 (capacidade, mínimo de dias, compactaç
 sala); professor dado pela disciplina. Não importar regras nem FO da UFES. Conferir as oito parcelas
 com o validador oficial em `tests/fixtures/itc2007/` (exige `g++`); preservar os bytes das 21
 entradas. Iniciais ITC são objetos com hash, nunca incompletas nem reconstruídas ao carregar.
-A penalidade interna por faltantes não entra na FO oficial. Respeitar `config/itc2007/cb_ctt/protocolo.toml`:
-comp01 a comp07 treino, comp08 a comp14 validação, comp15 a comp21 avaliação final. Testes de
+A penalidade interna por faltantes não entra na FO oficial. Para o ICCSA, respeitar
+`config/itc2007/cb_ctt/protocolo_iccsa.toml`: comp01 a comp14 para piloto, sintonia
+e seleção no treino, comp15 a comp21 para teste. O piloto histórico mantém seu próprio
+`protocolo.toml` e as partições de origem. Testes de
 correção nas 21 não escolhem parâmetros. O piloto de sintonia não é conclusão competitiva.
 
 **BRKGA** ([guia](docs/BRKGA_E_CPLEX.md#brkga)). Motor clássico sem busca local; decodificadores
@@ -236,7 +238,7 @@ parâmetros e domínios: [docs/espaco_de_busca.md](docs/espaco_de_busca.md).
 - Para novas avaliações oficiais pareadas de ALNS e BRKGA na UFES e no ITC, usar
   10 execuções por instância e método, com as mesmas dez sementes inéditas nos dois métodos.
   Na campanha ICCSA, usar 480 s totais por execução no piloto UFES e 78 s por execução
-  na sintonia, validação e avaliação ITC na VIXNBK235659.
+  na sintonia, seleção no treino e avaliação ITC na VIXNBK235659.
 - Campanha preservada roda revisão Git commitada: `timetable/experiments/revisoes.py` recusa
   mudanças não commitadas em `timetable`, `scripts`, `tuning/irace`, `config`, `data/instances`,
   lock e `pyproject.toml`. Não criar commit para contornar, não mudar código nem dependências

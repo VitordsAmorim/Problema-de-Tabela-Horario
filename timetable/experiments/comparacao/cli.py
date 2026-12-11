@@ -50,6 +50,7 @@ def main() -> int:
     s = subs.add_parser("auditar")
     s.add_argument("--problema", choices=["ufes", "itc2007_cbctt"], required=True)
     s = subs.add_parser("modelo")
+    s.add_argument("--iccsa", action="store_true", help="ITC na VIX com treino e teste, a 78 s")
     s.add_argument("--problema", choices=["ufes", "itc2007_cbctt"], required=True)
     s.add_argument("--metodo", choices=["alns", "brkga"], required=True)
     s.add_argument("--espaco-parametros",
@@ -175,7 +176,8 @@ def main() -> int:
             raise FileExistsError("O modelo não sobrescreve um plano existente")
         from .sintonia import arquivo_parametros
 
-        p = modelo(args.problema, args.metodo, espaco_parametros=args.espaco_parametros)
+        p = modelo(args.problema, args.metodo, espaco_parametros=args.espaco_parametros,
+                   iccsa=args.iccsa)
         arquivo_parametros(p)
         gravar(args.saida, p)
         print("Rascunho criado: preencher orçamento, iniciais e aprovação das partições.")

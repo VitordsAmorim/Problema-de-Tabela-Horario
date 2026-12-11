@@ -82,16 +82,19 @@ def _sementes_declaradas(valor: object) -> set[int]:
     return usadas
 
 
-def auditar_sementes(raiz: Path, perfil: dict) -> dict:
+def auditar_sementes(raiz: Path, perfil: dict, *, problema: str = "ufes") -> dict:
     """Audita as duas buscas no acervo disponível, inclusive tarefas irace e planos."""
     raiz = raiz.resolve()
     reservadas = set(perfil["sementes"])
-    arquivos = set((raiz / "config/ufes").glob("*.json")) - {raiz / PERFIL}
+    if problema not in {"ufes", "itc"}:
+        raise ValueError("A auditoria exige o acervo UFES ou ITC")
+    configs = "config/ufes" if problema == "ufes" else "config/itc2007/cb_ctt"
+    arquivos = set((raiz / configs).glob("*.json")) - {raiz / PERFIL}
     registros: list[Path] = []
     for metodo in ("alns", "brkga"):
-        atual = raiz / "outputs/ufes" / metodo
+        atual = raiz / "outputs" / problema / metodo
         propria = atual / "campanhas" / perfil["nome"]
-        for base in (atual, raiz / "outputs/acervo/ufes/legacy" / metodo):
+        for base in (atual, raiz / "outputs/acervo" / problema / "legacy" / metodo):
             if not base.is_dir():
                 continue
             for nome in ("manifesto.json", "plano.json", "conclusao.json"):
@@ -123,7 +126,7 @@ def auditar_sementes(raiz: Path, perfil: dict) -> dict:
             raise ValueError(f"Semente já usada em {registro}: {sorted(conflito)}")
     return {"arquivos": len(arquivos), "registros": len(registros),
             "sementes_sha256": identidade(perfil["sementes"]), "colisoes": 0,
-            "escopo": "Planos UFES versionados e acervos ALNS/BRKGA presentes nesta raiz."}
+            "escopo": f"Planos {problema.upper()} versionados e acervos ALNS/BRKGA presentes nesta raiz."}
 
 
 def planos_metodos(raiz: Path, perfil: dict, entradas: dict, compilacao: dict) -> dict:

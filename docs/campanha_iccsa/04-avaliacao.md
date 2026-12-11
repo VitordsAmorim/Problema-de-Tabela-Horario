@@ -21,11 +21,9 @@ distintas entre si e das etapas anteriores, e aplicar a mesma lista aos métodos
 
 ## Identificação e ordem das buscas
 
-O coordenador e o analisador atuais identificam o método pelo campo `metodo`. Ambos os
-planos de BRKGA têm `metodo=brkga`. Assim, ao receber os três planos ITC, o coordenador
-recusa o segundo BRKGA com a mensagem `Método repetido`. O analisador também usa o
-nome do método como chave das médias e curvas. Cada representação já pode executar e
-ser sintonizada individualmente.
+O coordenador e o analisador distinguem o método e a representação declarada. As séries
+são `alns`, `brkga_uma_chave` e `brkga_duas_chaves`. A comparação identifica cada
+série nas médias e nas curvas e conserva a procedência de cada plano.
 [Coordenador](../../timetable/experiments/comparacao/execucao_pareada.py) ·
 [Analisador](../../timetable/experiments/comparacao/analise.py).
 

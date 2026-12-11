@@ -47,6 +47,20 @@ def test_recusa_semente_de_historico_declarado(argumentos):
         planejamento.montar_plano(**argumentos, sementes_utilizadas=[4002])
 
 
+def test_resumo_iccsa_preserva_treino_e_representacao_do_brkga(argumentos):
+    from timetable.solver.brkga.itc2007 import decodificador_itc
+
+    perfil = {"genes_por_aula": 2, "motor_brkga": "api_cpp",
+              "decodificador_brkga": decodificador_itc(2).versao}
+    resumo = {"sementes": [862601, 862602],
+              "plano": {"protocolo_iccsa": True, "perfil_brkga": perfil}}
+    p = planejamento.montar_plano(**{**argumentos, "problema": "itc2007_cbctt",
+                                     "tempo_total_s": 78, "metodo": "brkga", "resumo": resumo})
+    assert p["protocolo_iccsa"] and p["particoes"]["validacao"] == []
+    assert p["instancias"] == p["particoes"]["treino"]
+    assert p["genes_por_aula"] == 2 and p["decodificador_brkga"] == perfil["decodificador_brkga"]
+
+
 def test_ampliar_amostra_depois_do_racing_nao_e_permitido(argumentos):
     p = planejamento.montar_plano(**argumentos)
     planejamento.conferir_sementes_planejadas(p, "selecao", [4001, 4002])

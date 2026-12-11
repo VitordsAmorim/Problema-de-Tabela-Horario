@@ -7,20 +7,23 @@ Esse é o orçamento total de cada chamada do irace, da seleção e da avaliaç�
 
 ## O que precisa estar decidido antes da fila
 
-1. Medir a vazão no treino (`comp01`–`comp07`) na revisão da campanha, a 78 s e com
+1. Medir a vazão no treino (`comp01`–`comp14`) na revisão da campanha, a 78 s e com
    uma thread. Usar as iniciais ITC salvas com hash e custo de construção medido na VIX.
    Para o ALNS, estimar o horizonte térmico e a faixa do período de atualização reativa.
    Para **cada** BRKGA, medir decodificações e gerações completas e derivar sua faixa de
    população. Usar a mesma API C++, compilação e decodificação em Python, identificando
    a versão do decodificador de cada representação.
-   A primeira microcampanha proposta cobre as **sete instâncias de treino**, com
+   O piloto cobre as **14 instâncias de treino**, com
    perfis leve, de referência e amplo em cada método e as sementes de busca
    `862601` e `862602` em todos os braços. Conferir as sementes no inventário
-   antes do congelamento. São 7 × 3 perfis × 2 sementes × 3 braços = **126 chamadas**,
-   ou **2 h 43 min 48 s** nominais. Registrar factibilidade, tempo da primeira grade,
+   antes do congelamento. São 14 × 3 perfis × 2 sementes × 3 braços = **252 chamadas**,
+   ou **5 h 27 min 36 s** nominais. Registrar factibilidade, tempo da primeira grade,
    melhor FO aos 78 s e iterações ou gerações completadas. Usar esses dados para fixar
    os domínios e verificar se a inicialização cabe no prazo de cada instância.
 2. Fixar os espaços do ALNS (nove parâmetros) e dos dois BRKGAs (cinco por versão).
+   Usar os três resumos de calibração produzidos pelo lançador, um por braço na sua
+   pasta. A sintonia precisa usar o mesmo código medido, ambiente e DLL que geraram a
+   calibração. O orquestrador posterior pode chamar a revisão preparada na VIX.
    Manter as condições operacionais e o protocolo de racing comparáveis. Congelar o
    número de rodadas, o teto de chamadas por rodada, as sementes do irace e as de seleção.
    A proposta prevê duas rodadas independentes por cenário e cinco sementes novas de busca
@@ -33,7 +36,7 @@ Esse é o orçamento total de cada chamada do irace, da seleção e da avaliaç�
    O teto efetivo depende da janela disponível e da viabilidade do cenário no irace.
    Registrar chamadas solicitadas e realizadas por cenário. Orçar também verificações,
    pilotos, seleção e gravação. Com cinco sementes de seleção, cada configuração distinta
-   reavaliada nas sete instâncias acrescenta 35 execuções, ou 45 min 30 s nominais.
+   reavaliada nas 14 instâncias de treino acrescenta 70 execuções, ou 1 h 31 min nominais.
 
 ## Uma chamada de terminal para a fila de sintonia
 
@@ -54,8 +57,8 @@ factível disponível no prazo e atribui o custo externo de $10^{12}$ quando nen
 factível chega a tempo. A construção creditada do ALNS e a população inicial do BRKGA
 consomem parte dos respectivos 78 s.
 
-No treino, o irace **gera, compara e elimina** configurações. Na validação
-(`comp08`–`comp14`), **apenas os finalistas** de cada cenário e sua referência competem
+No treino, o irace **gera, compara e elimina** configurações. Ainda nas mesmas instâncias
+de treino, **apenas os finalistas** de cada cenário e sua referência competem
 com sementes de busca novas, comuns às candidatas. Reunir as elites das rodadas, eliminar
 duplicatas por parâmetros efetivos e selecionar pelo menor posto médio nos blocos
 instância–semente. Para congelar a escolha, o fluxo requer vencedor sem empate na primeira
@@ -69,5 +72,5 @@ quando a seleção fica inconclusiva ou quando uma falha impede a retomada. A tr
 algoritmo na fila deve ocorrer automaticamente.
 
 [Fluxo de sintonia e seleção no guia de experimentos](../EXPERIMENTOS.md#campanhas-comparáveis-de-alns-e-brkga) ·
-[Partições do ITC](../../config/itc2007/cb_ctt/protocolo.toml) ·
+[Partições do ITC no ICCSA](../../config/itc2007/cb_ctt/protocolo_iccsa.toml) ·
 [Próxima entrega](04-avaliacao.md)

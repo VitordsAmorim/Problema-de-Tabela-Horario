@@ -68,6 +68,10 @@ Na VIX, o repositório está em
 Na Brisingr, está em `C:\Users\Vitor\Documents\Mestrado UFES\Problema-de-Tabela-Horario`.
 O BAT da sequência resolve a raiz pelo próprio arquivo, independente da pasta aberta no terminal.
 
+Para os pilotos ICCSA, seguir a [sincronização e execução em uma chamada](campanha_iccsa/01-preparacao.md#ordem-de-execução-na-vix).
+O comando `scripts\experimentos\pilotos_iccsa_vix.bat conferir` valida o ambiente da VIX;
+`executar` inicia ou retoma exclusivamente os pilotos UFES e ITC.
+
 ### Nova sintonia BRKGA com uma chave na VIX
 
 Depois da promoção à `main`, use o PowerShell da VIX. Primeiro confira se a campanha

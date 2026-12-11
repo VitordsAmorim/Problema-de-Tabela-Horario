@@ -6,7 +6,7 @@ from pathlib import Path
 from timetable.experiments.persistencia import sha256_bytes
 
 from .exposicao import TREINO_UFES_HISTORICO, protocolo_ufes, usos_locais
-from .protocolo import identidade_ud2
+from .protocolo import identidade_ud2, protocolo_itc_iccsa
 
 
 def referencia_ufes_11() -> dict:
@@ -66,9 +66,14 @@ def auditar(raiz: Path, problema: str) -> dict:
     }
 
 
-def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) -> dict:
+def modelo(
+    problema: str, metodo: str, *, espaco_parametros: str | None = None, iccsa: bool = False
+) -> dict:
+    if iccsa and problema != "itc2007_cbctt":
+        raise ValueError("O protocolo ICCSA de duas partições se refere ao ITC")
     novo_ufes = problema == "ufes" and metodo == "alns"
     alns_itc = problema == "itc2007_cbctt" and metodo == "alns"
+    tempo = 180.0 if alns_itc else None
     espaco = espaco_parametros or ("alns_ufes_11" if novo_ufes else "padrao")
     if alns_itc and espaco_parametros is None:
         espaco = "alns_itc_absoluto"
@@ -86,6 +91,8 @@ def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) 
             "avaliacao_final": [f"comp{i:02d}" for i in range(15, 22)],
             "descritivo": [],
         }
+        if iccsa:
+            particoes, tempo = protocolo_itc_iccsa(Path(__file__).resolve().parents[3])
         entradas = {
             f"comp{i:02d}": {
                 "arquivo": f"data/instances/itc2007/cb_ctt/comp{i:02d}.ctt",
@@ -134,7 +141,8 @@ def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) 
         "etapa": "piloto",
         "dados_aprovados": problema == "ufes",
         "particoes_aprovadas": True,
-        "escopo_selecao": "treino" if problema == "ufes" else "validacao",
+        **({"protocolo_iccsa": True} if iccsa else {}),
+        "escopo_selecao": "treino" if problema == "ufes" or iccsa else "validacao",
         "aprovacoes_ufes": vigente["aprovacoes_ufes"] if problema == "ufes" else {},
         "equivalencias_declaradas": (
             [{"treino": "comp03", "avaliacao_final": "comp15"}]
@@ -153,7 +161,7 @@ def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) 
         "sementes": [101, 211, 307],
         "sementes_utilizadas": [],
         "parallel": 1,
-        "tempo_total_s": 180.0 if alns_itc else None,
+        "tempo_total_s": tempo,
         "horizonte_resfriamento_iteracoes": 740,
         "configuracoes": [
             {
@@ -169,7 +177,8 @@ def modelo(problema: str, metodo: str, *, espaco_parametros: str | None = None) 
         "max_experiments": None,
         "seeds_irace": [],
         "notas": [
-            "Rascunho: orçamento e horizonte devem ser decididos pelo piloto.",
+            ("ICCSA: calibrar o horizonte no treino a 78 s." if iccsa else
+             "Rascunho: orçamento e horizonte devem ser decididos pelo piloto."),
             *([referencia["descricao"]] if referencia else []),
             *(
                 ["comp15 equivale ao treino comp03; relatar análise sem comp15."]

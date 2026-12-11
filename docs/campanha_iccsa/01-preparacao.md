@@ -1,59 +1,104 @@
 # Entrega 1 · Acervo e preparação da VIX
 
-Esta entrega prepara a revisão que rodará na VIXNBK235659 e identifica as evidências que
-continuarão disponíveis na Brisingr. A preparação dos lançadores e a substituição do
-checkout da VIX são atividades futuras. A janela de uso da VIX e o andamento das entregas
-ficam no [registro do projeto](../PENDENCIAS.md).
+As seis iniciais UFES, as duas configurações de referência e as entradas dos pilotos
+chegam à VIX pelo Git. A preparação deve medir localmente a construção creditada à UFES e
+preparar as iniciais do ITC. Os arquivos históricos abaixo servem à escrita e à auditoria
+na Brisingr. Combinar a janela de máquina pelo [registro do projeto](../PENDENCIAS.md).
 
-## Acervo para estruturar o artigo
+## Acervo conferido na Brisingr
 
-1. Inventariar as campanhas encerradas nas duas máquinas, inclusive as entregas recebidas
-   fora do checkout da Brisingr. Para cada lote, identificar máquina, problema, método,
-   revisão, sementes, orçamento, caminho da coleção e hash do manifesto ou dos arquivos.
-   Usar o commit no Git como referência do código de cada coleta.
-2. Manter na Brisingr as tabelas e resultados antigos usados como material provisório de
-   edição, com uma observação nas tabelas de trabalho do ICCSA, por exemplo “Dados da
-   campanha anterior do SBPO, usados para estruturar a tabela. Aguardando a coleta ICCSA”.
-   As dez novas sementes comporão outra amostra. Identificar as quarenta sementes da
-   comparação anterior pela campanha de origem.
-3. Preservar os caminhos ainda consumidos pelo projeto para a referência Manual, os
-   certificados MILP, as iniciais oficiais, os manifestos e as duas elites UFES.
-   Identificar o que pode sair da área de trabalho pelos índices já existentes em
-   `outputs/acervo/ufes/legacy/` e `outputs/acervo/itc/legacy/`. Quando houver
-   necessidade de mover uma coleção, levar juntos índices, registros e objetos referenciados,
-   conferir os hashes na Brisingr e verificar a leitura de uma solução de cada coleção.
-   O inventário e o commit dispensam réplicas do código por campanha.
+| Evidência | Conferência executada | Disponibilidade para o ICCSA |
+|---|---|---|
+| Iniciais UFES do treino | Os seis arquivos coincidem com os seis SHA-256 do perfil. O manifesto do conjunto tem SHA-256 `b0203e3b77e196959d5117f3b05f9698b3c667680252d24ff36078b61e996fa8`. | Git, em [referências de treino 3×3](../../data/pacotes_instancias/ufes/referencias_irace_treino_3x3/manifesto.json). |
+| ALNS UFES `r02_elite004`, escolhido a 180 s | Conferidos o hash da ficha e os três hashes de origem do manifesto, resumo e conclusão no recorte local `outputs/ufes/alns/irace/alns_ufes_11_vix_5dias/`. | [Ficha com parâmetros e procedência](../../config/ufes/alns_r02_brisingr.json) no Git. |
+| BRKGA UFES `r02_elite002`, uma chave, escolhido a 600 s | Conferidos o hash da ficha e os sete hashes de origem de orçamento, parâmetros, elites e seleção na entrega externa `brkga_api_uma_chave_vix_5dias_600s_treino_3x3/`. | [Ficha do BRKGA](../../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json) no Git. |
+| Referência Manual | Seis grades factíveis de Vitória, 456 aulas. As seis planilhas e os três arquivos de publicação conferem com os hashes do manifesto. | [Referência e resultados](../../outputs/ufes/referencia_ufes/README.md) no Git. |
+| Referência MILP | Leitura pela API do acervo dos 39 registros de `referencia_milp_ufes_3600s` e dos 14 da extensão `tempo_ate_otimo_milp_ufes_10800s`. O consolidado do primeiro lote registra pelo menos um ótimo comprovado para cada uma das 12 reais e a Toy. | Manter as coleções em `outputs/ufes/milp/campanhas/` na Brisingr para consulta dos certificados. |
+| Comparação UFES de 48 h | O resumo registra 960 buscas concluídas, 920 factíveis, com 40 sementes. O ZIP de origem passou na leitura integral e no CRC. | [Resumo usado no SBPO](../../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/resumo_ufes_vix_48h.json) no Git. Identificar no rascunho ICCSA como dado provisório da campanha SBPO. |
+| Acervos históricos dos dois problemas | Na UFES, as seis árvores conferem com o índice, incluindo 4.301 arquivos. No ITC, os 61 arquivos dos seis conjuntos conferem em SHA-256. | Preservar `outputs/acervo/{ufes,itc}/legacy/` na Brisingr para consulta. |
+
+O índice geral `outputs/acervo/indice.json` ainda identifica nove pacotes históricos cujos
+ZIPs estão ausentes nos caminhos nele registrados. No ITC, o índice local explicita duas
+lacunas: o pacote completo das 252 execuções de diagnóstico e os objetos das 14 iniciais
+de um piloto antigo. O resumo preservado e os índices identificam seu alcance histórico.
+
+As cinco sementes de busca do piloto não apareceram na consulta aos arquivos de texto
+dos resultados disponíveis na Brisingr, nos worktrees, nas entregas externas e nos oito
+ZIPs abaixo. Essa consulta cobre os arquivos pesquisáveis recebidos nesta máquina.
+
+### Entregas compactadas
+
+A leitura integral dos oito ZIPs abaixo conferiu o CRC de todos os arquivos internos.
+`../` designa a pasta vizinha ao checkout **na Brisingr**. A última linha identifica o
+ZIP dentro do acervo ITC. Os prefixos SHA-256 servem para localizar a cópia conferida.
+
+| ZIP | Arquivos | SHA-256, primeiros 16 dígitos |
+|---|---:|---|
+| `comparacao_alns_brkga_vix_18h.zip` | 791 | `0de1049a85fd36da` |
+| `comparacao_alns_brkga_vix_48h.zip` | 1.991 | `5cb02a54f443d08f` |
+| `sintonia_irace_ufes_vix_essencial.zip` | 9 | `7981f21cd67ddafc` |
+| `../brkga_api_uma_chave_r02_vix_180s_5sementes.zip` | 207 | `6bcdc3a88ceeae51` |
+| `../brkga_api_uma_chave_vix_5dias_600s_treino_3x3.zip` | 1.860 | `4d5541336f1f54db` |
+| `../comparacao_alns_brkga_vix_24h.zip` | 1.013 | `313de5372626915f` |
+| `../resultados_vix_5dias_20261123_172012.zip` | 10.592 | `476639c57aa2d1f4` |
+| `outputs/acervo/itc/legacy/alns/irace/orcamentos_360_720_1440_2880_s101_211_307_anterior.zip` | 19 | `0b655a2301655211` |
 
 [Layout de saídas e acervo](../../outputs/README.md) ·
 [Destino e modelo do artigo ICCSA](../../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md).
 
-## Publicação da revisão e instalação na VIX
+## Ordem de execução na VIX
 
-1. Na Brisingr, desenvolver os lançadores na `development` e revisar o estado do
-   checkout antes do commit. Testar a preparação do ambiente, a contabilidade do prazo,
-   a retomada de uma interrupção e a distinção das representações do BRKGA. Rodar os
-   controles Toy pertinentes, a regressão congelada e a verificação documental. Registrar
-   o hash do commit e os resultados. Enviar a `development` ao remoto e apresentar o
-   commit ao autor para aprovação da promoção à `main`.
-2. Após a aprovação do hash, promover à `main`, publicar e conferir que o remoto contém
-   a revisão destinada à campanha. Abrir a substituição da VIX somente com essa revisão
-   disponível e com as evidências necessárias já conferidas na Brisingr.
-3. Na VIX, identificar o checkout pelo caminho absoluto
-   `C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario`, conferir o remoto,
-   os trabalhos em andamento, alterações locais, arquivos ignorados e dependências ainda
-   necessárias. Mostrar ao autor o alvo exato e o inventário antes da operação destrutiva.
-   A pasta irmã `Timetabling\benchmark_machine`, os demais projetos e as instalações de
-   Python, R e compilador ficam fora do alvo. Substituir o checkout confirmado por uma
-   instalação limpa do commit publicado, inclusive com a remoção local dos lotes antigos
-   já inventariados. Disponibilizar as entradas e iniciais que viajam fora do Git.
-4. Preparar a `.venv` Python 3.11.9 a partir do lock, conferir R e irace para a sintonia,
-   compilar e identificar a API C++ do BRKGA e o validador ITC. Conferir os hashes dos
-   perfis, das entradas, dos pesos e das iniciais. No ITC, registrar as duas medições do
-   benchmark informadas pelo autor na própria VIX, ambas de **78 s**. Na UFES, os custos
-   creditados à construção devem ter comprovação local aplicável às iniciais utilizadas.
+### 1. Sincronizar a cópia de trabalho
 
-**Interação prevista.** Um lançamento de preparação na VIX deverá reunir as verificações
-repetíveis e emitir um recibo com máquina, commit, versões, hashes e estado das referências.
-A aprovação da promoção e a confirmação do alvo da limpeza são decisões distintas das
-verificações automáticas. A saída desta entrega é o inventário referenciado na Brisingr e
-o recibo de prontidão da VIX para o piloto.
+No **PowerShell da VIX**, com as campanhas anteriores encerradas, execute o bloco
+abaixo no checkout existente. Ele traz a `development` publicada na Brisingr e confere
+se a revisão local coincide com o remoto. O Git preserva a `.venv` e os resultados
+ignorados. Se a cópia tiver mudanças rastreadas ou commits locais divergentes, o bloco
+interrompe a atualização. Compare o hash impresso com o da entrega antes de lançar buscas.
+
+```powershell
+Set-Location -LiteralPath 'C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario' -ErrorAction Stop
+git status --short --branch
+git diff --quiet HEAD --
+if ($LASTEXITCODE -ne 0) { throw 'Conferir as alterações locais antes de sincronizar.' }
+git fetch origin development
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao consultar origin/development.' }
+git switch development
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao selecionar a development.' }
+git merge --ff-only origin/development
+if ($LASTEXITCODE -ne 0) { throw 'As revisões divergiram. Conservar o checkout para conferência.' }
+$revisaoPilotos = git rev-parse HEAD
+if ($revisaoPilotos -ne (git rev-parse origin/development)) { throw 'A revisão local difere do remoto.' }
+$revisaoPilotos
+.\scripts\experimentos\pilotos_iccsa_vix.bat conferir
+```
+
+O último comando confere a matriz, a revisão, a máquina, a versão do Python, as
+dependências e a disponibilidade do compilador. Para um checkout novo, criar a
+`.venv` Python **3.11.9** e instalar o projeto conforme o [guia Windows](../EXECUCAO_WINDOWS.md#instalação).
+O piloto usa `g++` para a API BRKGA e para o validador oficial. R e irace entram na entrega 3.
+
+### 2. Executar os pilotos quando houver uma janela dedicada
+
+Na mesma pasta, uma chamada executa as **36 buscas UFES e 252 buscas ITC**, uma por vez.
+O prazo nominal soma **10 h 15 min 36 s**. Reservar também tempo para compilação, construção
+e conferência das grades, inicialização de processos e persistência.
+
+```powershell
+.\scripts\experimentos\pilotos_iccsa_vix.bat executar
+```
+
+Para consultar o andamento em outro terminal, usar `pilotos_iccsa_vix.bat status` no
+diretório do BAT ou chamá-lo pelo caminho acima com `status`. Após uma interrupção,
+repetir `executar` na mesma revisão para aproveitar as buscas concluídas e certificadas.
+A entrega do piloto termina em `outputs/ufes/alns/campanhas/pilotos_iccsa_vix/resumo_pilotos.json`,
+acompanhada de `marcos_ufes.csv`, `ganhos_ufes.csv` e dos resumos por braço do ITC.
+
+### 3. Ler os resultados antes da próxima fila
+
+Usar os ganhos UFES para decidir o limite final e as medições ITC para fixar domínios,
+horizonte e teto do irace. A [entrega 3](03-sintonia-itc.md) prepara a fila de sintonia.
+A [entrega 4](04-avaliacao.md) usa dez sementes em cada instância de teste e a
+[entrega 5](05-artigo.md) atualiza as tabelas. A promoção de uma revisão à `main` requer a
+aprovação do autor pelo hash. A remoção dos resultados antigos da VIX é uma operação
+separada da sincronização. Conferir o inventário local e o alvo exato antes dessa limpeza.

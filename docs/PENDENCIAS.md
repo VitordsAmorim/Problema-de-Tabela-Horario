@@ -25,14 +25,19 @@ O protocolo oficial prevê dez sementes inéditas por instância e por método o
   e obteve **78 s nas duas medições**. A saída da ferramenta está transcrita no
   [registro do benchmark](ITC2007.md#orçamento-do-itc-na-vix). Aplicar 78 s por
   chamada do irace, por reavaliação e por busca final das três variantes.
-- [ ] **Preparar o ambiente e o acervo.** Inventariar e conferir os resultados necessários
-  na Brisingr. Usar o acervo SBPO para estruturar o ICCSA e manter Manual e MILP como
-  referências. Publicar a revisão acordada e preparar a VIX para as novas coletas.
-- [ ] **Habilitar as duas representações na comparação final.** Identificar cada
-  combinação de método e número de chaves no executor, nos recibos e na análise.
+- [x] **Conferir o acervo na Brisingr.** Verificados as iniciais de treino, as duas
+  elites UFES, a referência Manual, os certificados MILP e as fontes históricas
+  disponíveis. O [inventário](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr)
+  identifica os pacotes ausentes.
+- [ ] **Sincronizar e conferir a VIX.** A revisão da entrega 1 inclui o BAT de pilotos.
+  A ocupação e o estado do checkout precisam ser conferidos na própria VIX.
+- [x] **Distinguir as séries do BRKGA.** O executor e a análise identificam cada
+  representação na comparação pareada. A [entrega 1](campanha_iccsa/01-preparacao.md)
+  reúne a conferência do acervo e as instruções para sincronizar a VIX e lançar os pilotos.
 - [ ] **Calibrar e sintonizar em sequência.** Preparar um lançamento que encadeie
   ALNS reativo, BRKGA de uma chave e BRKGA de duas chaves, com esforço comparável.
-  Usar `comp01`–`comp07` no treino e reavaliar finalistas em `comp08`–`comp14`.
+  Usar `comp01`–`comp14` para treino e reavaliação das elites com novas sementes.
+  O teste tem sete instâncias. [Divisão do ICCSA](../config/itc2007/cb_ctt/protocolo_iccsa.toml).
 - [ ] **Avaliar e publicar.** Nas sete reservadas, executar dez sementes por variante,
   validar as grades e gerar as tabelas. O contraste principal usa ALNS e BRKGA de uma
   chave. O secundário compara as duas representações do BRKGA após sintonia própria.
