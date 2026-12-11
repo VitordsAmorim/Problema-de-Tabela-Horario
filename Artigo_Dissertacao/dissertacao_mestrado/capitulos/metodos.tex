@@ -356,8 +356,11 @@ currículo e indisponibilidade. Salas pequenas continuam candidatas, com seu
 custo de excesso de alunos. O delta soma capacidade, dias, compactação e
 estabilidade com pesos oficiais $1/5/2/1$.
 
-O ruído é escalado pela maior quantidade de alunos das disciplinas e afeta
-a decisão de inserção. A FO avaliada continua sendo a oficial, sem ruído.
+Nos reparos com ruído, o custo de inserção recebe uma perturbação uniforme.
+O intervalo é $[-\eta n_{\max},\eta n_{\max}]$, com $\eta=0{,}1$ no
+perfil-base e $n_{\max}$ igual ao maior número de alunos de uma disciplina
+na instância.
+A FO avaliada continua sendo a oficial, sem ruído.
 O custo interno para parciais acrescenta $\lambda u(s)$ e a aceitação usa
 esse custo. A verificação completa ocorre periodicamente, com intervalo
 de referência de 25 iterações, e antes da publicação da solução final.
