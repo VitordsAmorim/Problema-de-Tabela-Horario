@@ -83,7 +83,12 @@ em [diagnóstico](../tabelas/itc_diagnostico_21.tex) e [comparação de chaves](
 | [Bibliografia de trabalho](referencias.bib) | O rascunho cita 18 artigos científicos. O catálogo de dados OptHub é identificado em nota de rodapé na seção 6.1. |
 
 Para a versão em inglês, o autor escreve o texto a partir das fontes e dos resultados validados.
-Registrar o uso de assistência na preparação conforme a política editorial aplicável.
+A [seção 2 das instruções da Springer](instrucoes_autores_springer.pdf) remete à
+[política de IA para livros e anais](https://www.springernature.com/gp/policies/book-publishing-policies).
+Houve assistência de IA na redação preliminar e na comparação dos resultados com a
+literatura. Antes da submissão, os autores devem conferir as fontes, os números e a
+interpretação e declarar a assistência efetivamente utilizada. A seção 2 não exige
+uma nota sobre a revisão pendente do rascunho.
 A compilação da versão de trabalho, a partir desta pasta, gera `build/rascunho_pt.pdf`.
 
 ```powershell
