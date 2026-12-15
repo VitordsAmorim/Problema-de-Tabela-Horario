@@ -5,44 +5,58 @@
 \usepackage[varvw]{newtxmath}
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage{tikz}
 \usepackage{url}
 \usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
 \hypersetup{
-  pdftitle={Factibilidade e qualidade de tabelas-horário universitárias com ALNS e BRKGA},
+  pdftitle={Factibilidade e custo de tabelas-horário universitárias com ALNS reativo e BRKGA},
+  pdfauthor={Vitor Dos Santos Amorim, Maria Claudia Silva Boeres, Edmar Hell Kampke},
   pdfsubject={Rascunho em português para o workshop AAMDA do ICCSA 2027},
   pdflang={pt-BR}
 }
 
 \addto\captionsbrazil{%
+  \renewcommand{\andname}{e}%
+  \renewcommand{\lastandname}{ e}%
   \renewcommand{\abstractname}{Resumo.}%
   \renewcommand{\keywordname}{\textbf{Palavras-chave:}}%
 }
 
 \begin{document}
-\title{Factibilidade e qualidade de tabelas-horário universitárias com ALNS e BRKGA}
-\titlerunning{Factibilidade e qualidade de tabelas-horário universitárias}
-\subtitle{Um estudo na UFES e no ITC-2007}
-\author{Autoria a confirmar}
-\authorrunning{Rascunho em português}
-\institute{Universidade Federal do Espírito Santo}
+\title{Factibilidade e custo de tabelas-horário universitárias com ALNS reativo e BRKGA}
+\titlerunning{Factibilidade e custo de tabelas-horário}
+\subtitle{Do ITC-2007 à Aplicação na UFES}
+\author{Vitor~Dos~Santos~Amorim\inst{1,*}\orcidID{\href{https://orcid.org/0000-0002-8405-4369}{\textrm{0000-0002-8405-4369}}} \and
+Maria~Claudia~Silva~Boeres\inst{1}\orcidID{\href{https://orcid.org/0000-0001-9801-2410}{\textrm{0000-0001-9801-2410}}} \and
+Edmar~Hell~Kampke\inst{2}\orcidID{\href{https://orcid.org/0000-0001-5276-1483}{\textrm{0000-0001-5276-1483}}}}
+\authorrunning{V. D. S. Amorim et al.}
+\institute{Programa de Pós-Graduação em Informática\\
+Universidade Federal do Espírito Santo, Vitória, ES, Brasil\\
+\textsuperscript{*}Autor correspondente: \email{vitor.amorim@edu.ufes.br}\\
+\email{boeres@inf.ufes.br}
+\and Departamento de Computação\\
+Universidade Federal do Espírito Santo, Alegre, ES, Brasil\\
+\email{edmar.kampke@ufes.br}}
 \maketitle
 
 \begin{abstract}
-Uma coordenação de curso que precisa publicar seu horário dentro de um prazo enfrenta
-duas questões distintas. Com que frequência um algoritmo entrega uma grade completa
-e que penalidades permanecem nessa grade? Investigamos essas questões para a busca
-adaptativa em vizinhança ampla (ALNS) e o algoritmo genético de chaves aleatórias
-enviesadas (BRKGA). Na Universidade Federal do Espírito Santo (UFES), o modelo
-representa turnos, laboratórios, docentes elegíveis e aulas fixas. No benchmark
-ITC-2007, o modelo curricular UD2 adota quatro penalidades oficiais. Em uma coleta
-anterior com 12 instâncias da UFES e 180 segundos por busca, o ALNS entregou grades
-factíveis em 480 de 480 execuções e o BRKGA em 440 de 480. As 40 ausências se
-concentraram em um único semestre de Alegre. No diagnóstico do ITC, o ALNS obteve
-menor custo nos 21 pares observados, com apenas uma semente por instância e método.
-A nova avaliação prevê dez sementes comuns por instância. Permanecem em aberto o
-ganho obtido ao prolongar a busca na UFES e o desempenho das duas representações
-do BRKGA após sintonia no tempo calibrado para o ITC. A análise distingue a
-frequência de entrega de uma grade factível da qualidade das grades entregues.
+Quando o prazo para preparar uma tabela-horário é limitado, com que frequência
+cada método entrega uma grade factível e quanto se ganha ao prolongar a busca?
+Comparamos uma busca adaptativa em vizinhança ampla (ALNS) e um algoritmo
+genético de chaves aleatórias enviesadas (BRKGA). A seleção reativa do ALNS
+considera o custo das candidatas após o reparo, inclusive das rejeitadas.
+No diagnóstico histórico do ITC-2007, com 180 segundos por execução e uma
+semente por instância, os dois métodos entregaram grades factíveis nas 21
+instâncias. O ALNS obteve menor custo em todas. Na Universidade Federal do
+Espírito Santo (UFES), a capacidade das salas é obrigatória. Em uma coleta
+histórica de 180 segundos nas 12 instâncias institucionais, o ALNS entregou
+480 grades em 480 buscas e o BRKGA, 440. As 40 buscas sem grade concentraram-se
+em um semestre de Alegre. Em um piloto separado nas seis instâncias de treino
+da UFES, todas as 36 buscas já tinham grade factível aos 180 segundos.
+Entre 360 e 480 segundos, o BRKGA reduziu o custo em 11 de 18 buscas e o
+ALNS em duas. O ALNS terminou com menor custo nos 18 pares. Nesse piloto,
+o tempo adicional permitiu refinar grades já disponíveis. A avaliação com
+dez sementes nas instâncias reservadas permanece pendente.
 \keywords{Tabela-horário universitária \and Busca adaptativa \and Chaves aleatórias
 \and Otimização combinatória}
 \end{abstract}
@@ -50,78 +64,132 @@ frequência de entrega de uma grade factível da qualidade das grades entregues.
 \section{Introdução}
 \label{sec:introducao}
 
-Uma grade universitária pode alocar todas as aulas sem conflitos e ainda impor a um
-professor uma espera de três períodos entre dois encontros. Também pode aproveitar
-bem o tempo docente e deixar um grupo de estudantes com uma única aula isolada em
-vários dias. Para a coordenação que elabora o horário, saber que a grade é viável e
-entender quais inconvenientes subsistem são informações igualmente importantes.
-Em um procedimento de busca com tempo limitado, surge ainda uma questão operacional.
-A coordenação dispõe de uma grade utilizável quando o relógio para?
+Uma turma de 45 alunos pode ocupar uma sala de 40 lugares? Na formulação UD2
+do problema de tabela-horário curricular (\emph{Curriculum-Based Course
+Timetabling}, CB-CTT) do ITC-2007, essa alocação custa cinco pontos por aula.
+Na Universidade Federal do Espírito Santo (UFES), ela impede a entrega da grade.
+Se a última sala com lugares suficientes já estiver ocupada, será preciso rever
+uma escolha anterior. Para quem organiza os horários, o valor de esperar mais
+alguns minutos depende de a busca ainda precisar acomodar a turma ou já poder
+se dedicar a melhorar uma grade completa.
 
-Estudamos essa questão nos cursos de Computação da Universidade Federal do Espírito
-Santo (UFES), em Alegre e Vitória. A escolha de um laboratório pode restringir o
-horário de outras aulas que dependem do mesmo ambiente. Em uma disciplina com docentes
-alternativos, atribuir um encontro a outro docente pode abrir ou fechar uma janela
-em sua jornada. Para verificar como os métodos se comportam em um problema
-com convenções públicas de avaliação, examinamos ainda o \emph{Curriculum-Based Course
-Timetabling} (CB-CTT) da competição ITC-2007, na formulação UD2. Os dois problemas
-compartilham a alocação de aulas no tempo e no espaço, mas atribuem consequências
-diferentes à mesma decisão. Uma sala pequena, por exemplo, elimina uma opção na
-UFES e aumenta o custo de uma opção admissível no ITC.
+Investigamos duas perguntas. \emph{Com que frequência cada método entrega uma
+grade factível até o prazo? Entre as buscas que já produziram uma grade, quanto
+o custo diminui com o tempo adicional?} A primeira pergunta exige considerar
+todas as tentativas concluídas. A segunda exige acompanhar a mesma busca em
+instantes diferentes. Para comparar os custos entre métodos, identificamos
+ainda os pares de execuções em que ambos entregaram uma grade.
 
-Comparamos duas formas de produzir grades. O ALNS modifica uma grade inicial pela
-remoção e reinserção de aulas. O BRKGA evolui instruções de construção e precisa obter
-uma grade completa ao decodificá-las. Essa diferença leva a três perguntas. Primeiro,
-em quais instâncias e com que frequência cada método entrega uma grade factível até o
-prazo? Segundo, para as grades entregues, qual é a diferença de qualidade entre os
-métodos e em relação às referências disponíveis? Terceiro, como a qualidade evolui
-com mais tempo na UFES, e o que muda no ITC quando o BRKGA distingue a prioridade
-de uma aula da escolha de sua posição?
+Partimos da busca adaptativa em vizinhança ampla (\emph{Adaptive Large
+Neighborhood Search}, ALNS) de Kiefer, Hartl e Schnell~\cite{kiefer:17}.
+Em cada iteração, um operador remove aulas e outro tenta reinseri-las.
+Duas tentativas rejeitadas podem ter produzido resultados muito diferentes.
+Uma pode ter deixado várias aulas pendentes e a outra, uma grade completa
+apenas um pouco mais cara que a atual. A variante que desenvolvemos para o
+ITC usa essa informação para escolher os operadores nas iterações seguintes.
 
-A evidência já disponível permite localizar as ausências de grades e comparar custos
-sob as condições das coletas anteriores. No ITC, por exemplo, há tanto um diagnóstico
-dos dois algoritmos quanto um experimento próprio sobre as chaves. Cada um responde a
-uma parte diferente das perguntas. Descrevemos a amostra e o orçamento junto ao
-resultado correspondente. A avaliação com sementes novas, cujas etapas pendentes
-estão indicadas na Seção~\ref{sec:pendente}, foi desenhada para estimar a dispersão e
-a evolução temporal que esses dados ainda deixam em aberto.
+Comparamos a variante com um algoritmo genético de chaves aleatórias
+enviesadas (\emph{Biased Random-Key Genetic Algorithm}, BRKGA). No ITC,
+estudamos também o que muda quando o BRKGA usa chaves distintas para
+desempatar a prioridade de uma aula e escolher sua inserção na grade.
+Na aplicação aos cursos de Computação da UFES, em Alegre e Vitória, adaptamos
+os operadores e o decodificador à escolha de professores elegíveis, aos turnos
+e às aulas fixas. Uma escolha de professor pode tanto restringir a próxima
+alocação quanto criar períodos vagos na jornada docente.
 
-\section{Trabalhos relacionados}
+A contribuição experimental consiste em relacionar as decisões de construção
+com as falhas de entrega e medir, nas trajetórias factíveis, a frequência e a
+magnitude das melhorias. A comparação avalia os métodos completos. A
+Seção~\ref{sec:resultados} apresenta as coletas históricas a 180~s.
+A Seção~\ref{sec:treino} examina os resultados de treino da campanha ICCSA.
+A Seção~\ref{sec:pendente} delimita o que depende da avaliação reservada.
 
-A escolha da formulação determina o significado de um resultado em tabela-horário.
-Bonutti et al.~\cite{bonutti:12} sistematizaram formulações, instâncias e procedimentos
-de validação para o CB-CTT. Ceschia et al.~\cite{ceschia:23} situam esses benchmarks
-no conjunto mais amplo de problemas de horários educacionais. No UD2, há uma definição
-pública de aula isolada e um peso fixo para essa ocorrência. No caso institucional,
-a função objetivo também precisa traduzir prioridades locais, como evitar certos
-pares de turnos na jornada docente. Por isso, os resultados publicados para o UD2
-fornecem referências de qualidade diretamente utilizáveis apenas nas instâncias
-correspondentes do benchmark.
+\section{Trabalhos Relacionados}
 
-Ropke e Pisinger~\cite{ropke:06} exploraram a seleção adaptativa de múltiplos
-operadores de remoção e reparo. Kiefer et al.~\cite{kiefer:17} aplicaram o ALNS
-ao CB-CTT e Lima et al.~\cite{lima:24} estudaram seu uso nos cursos de Computação
-da UFES. Esses antecedentes motivam operadores que atuem sobre dificuldades
-observáveis na grade, como salas subdimensionadas no ITC e esperas docentes na
-UFES. Atribuir uma vantagem especificamente à adaptação requer um experimento
-controlado sobre esse mecanismo, questão examinada em estudos de ablação e na
-meta-análise de Turkeš et al.~\cite{turkes:21}. A comparação aqui descrita mede
-o desempenho conjunto da construção, dos operadores, da seleção e da aceitação.
+\subsubsection{Da primeira grade ao refinamento.}
+Bonutti et al.~\cite{bonutti:12} sistematizaram as formulações e a validação
+do CB-CTT. Ceschia et al.~\cite{ceschia:23} reúnem referências de custo para
+problemas de horários educacionais. Mesmo sob as mesmas regras, os métodos
+diferem no momento em que produzem uma grade utilizável. No ITC-2007,
+Müller~\cite{muller:09} procura primeiro uma solução completa e depois a
+refina por busca local. Lü e Hao~\cite{luhao:10} constroem uma grade
+factível por uma heurística gulosa e alternam intensificação por busca tabu
+e diversificação por perturbações. Em nosso estudo, o ALNS começa com uma
+grade factível e pode atravessar estados parciais. O BRKGA precisa obter
+sua primeira grade factível ao decodificar os indivíduos da população.
 
-O BRKGA de Gonçalves e Resende~\cite{goncalves:11} permite usar o mesmo mecanismo
-evolutivo com diferentes decodificadores. Na tabela-horário, isso torna possível
-investigar uma decisão bastante específica. Uma chave pode servir tanto para
-desempatar a próxima aula quanto para selecionar uma de suas posições. Duas chaves
-permitem variar essas decisões separadamente. A qualidade dessa representação depende
-do tempo disponível para avaliar indivíduos e dos parâmetros da população. A
-sintonia com \emph{irace}~\cite{lopez-ibanez:16} e a separação entre seleção e
-avaliação têm aqui por objetivo verificar se a diferença observada entre
-as representações persiste quando cada uma dispõe de sua própria configuração.
+\subsubsection{Que informação orienta a busca?}
+A seleção adaptativa de operadores integra o ALNS de Ropke e
+Pisinger~\cite{ropke:06}. No CB-CTT, Kiefer et al.~\cite{kiefer:17} atribuem
+recompensas por eventos como encontrar uma nova melhor solução ou aceitar uma
+solução inédita. A cada 100 iterações, combinam o peso anterior de cada
+operador com a recompensa média por uso. Nos reparos, consideram também o
+tempo médio de execução.
 
-\section{Modelos e instâncias}
+Conservamos os sorteios separados de remoção e reparo e a aceitação por
+recozimento simulado. Calculamos as probabilidades diretamente a partir dos
+custos médios das candidatas no último segmento, incluindo as rejeitadas e
+sem ponderar pelo tempo de reparo. Para quantificar o efeito isolado dessa
+regra seria necessário comparar variantes do ALNS que diferissem apenas
+na seleção, questão examinada na literatura sobre o benefício da adaptação
+no ALNS~\cite{turkes:21}.
+
+\subsubsection{O papel da decodificação.}
+O BRKGA de Gonçalves e Resende~\cite{goncalves:11} separa a evolução dos
+cromossomos da construção das soluções. Na revisão de Londe et
+al.~\cite{londe:25}, o escalonamento é a aplicação mais frequente e a busca
+local é a forma mais comum de hibridização. Para o CB-CTT, Sena et
+al.~\cite{sena:22} combinam chaves aleatórias e uma construção por grau de
+saturação com um recozimento que desloca e troca aulas. O custo final inclui
+esse refinamento. Usamos o BRKGA clássico sem busca local para estudar como
+as chaves afetam a ordem e a posição das inserções. Com parâmetros comuns,
+podemos variar apenas a representação. A sintonia própria de cada versão
+responde a outra pergunta, sobre a qualidade que cada uma alcança após o
+ajuste dos seus parâmetros.
+
+\subsubsection{Tempo e qualidade da grade.}
+Lü, Hao e Glover~\cite{lu:11} avaliam quatro vizinhanças do CB-CTT pela
+frequência de vizinhos melhores, intensidade da melhoria e passos de busca.
+Adotamos uma distinção semelhante em outra escala. Observamos quantas
+execuções reduzem o custo entre dois prazos e quanto economizam. A análise
+da qualidade em tempos fixos complementa a medição do tempo para atingir uma
+meta~\cite{lopez:14}. Aqui a primeira meta é obter uma grade factível.
+
+Na UFES, Lima et al.~\cite{lima:24} já aplicaram o ALNS aos cursos de
+Computação. Para interpretar a qualidade institucional, distinguimos o custo
+modelado da avaliação por quem utiliza a grade. Na Universidade da Cidade do
+Cabo, Thompson et al.~\cite{thompson:23} compararam os horários com a grade de
+2022 e os submeteram aos responsáveis pelo curso. Em Vitória, dispomos de
+grades institucionais reconstruídas e podemos medir as diferenças segundo
+os pesos adotados. A aceitação pelos usuários exigiria uma avaliação própria.
+
+\section{Modelos e Instâncias}
 \label{sec:modelos}
 
-\subsection{A alocação na UFES}
+\subsection{O Modelo Curricular do ITC-2007}
+
+O CB-CTT distribui as aulas de cada disciplina ao longo da semana, com um professor
+já associado à disciplina. A grade completa deve respeitar as indisponibilidades,
+a ocupação de salas e os conflitos de currículo, professor e disciplina. Para o UD2,
+a função objetivo (FO) oficial é dada por
+\begin{equation}
+ f_{\mathrm{UD2}}(s)=C(s)+5D(s)+2I(s)+R(s).
+ \label{eq:ud2}
+\end{equation}
+A parcela $C$ soma, em cada aula, o número de alunos que excede a capacidade da sala.
+A parcela $D$ soma, por disciplina, os dias que faltam para o mínimo exigido. A
+parcela $I$ conta aulas isoladas por currículo e dia. Por fim, $R$ soma, para cada
+disciplina, o número de salas distintas além da primeira. Uma aula pode contribuir
+para o isolamento em mais de um currículo.
+
+Na turma de 45 alunos da introdução, cada aula na sala de 40 lugares
+acrescenta cinco pontos a $C$. Mudar uma aula para uma sala maior pode
+eliminar esses cinco pontos e acrescentar um a $R$ se a disciplina passar
+a usar uma sala adicional. No ITC, o algoritmo pode comparar os custos das
+duas opções. Na UFES, a capacidade mínima restringe as opções antes mesmo
+do cálculo do custo.
+
+\subsection{A Alocação na UFES}
 
 Cada encontro semanal de uma disciplina constitui uma aula. Uma alocação associa à
 aula um dia, um índice de horário nesse dia, um recurso físico e um professor elegível.
@@ -148,10 +216,10 @@ adotados e explica por que é preciso olhar as parcelas ao interpretar uma difer
 no custo total.
 
 \begin{table}
-\caption{Parcelas da função objetivo (FO) institucional, em pontos por ocorrência.}
+\caption{Parcelas da função objetivo (FO) institucional, em pontos por ocorrência}
 \label{tab:parcelas-ufes}
 \centering\small
-\begin{tabular}{@{}lrl@{}}
+\begin{tabular}{@{}l@{\quad}r@{\quad}l@{}}
 \toprule
 Parcela & Peso & Unidade contabilizada \\
 \midrule
@@ -173,7 +241,15 @@ Para validar uma grade, o avaliador percorre novamente as alocações e reconstr
 os conflitos. Só depois dessa conferência a FO pode representar a qualidade de uma
 solução entregue.
 
+% A matriz é compartilhada com a dissertação. A legenda abaixo é específica do artigo.
+\begingroup
+\setlength{\tabcolsep}{6pt}
+\let\legendaLNCS\caption
+\renewcommand{\caption}[1]{\legendaLNCS{As colunas indicam o número de disciplinas (D),
+aulas semanais (A), currículos (C), salas (S), laboratórios (L) e aulas fixas (F)
+por instância da UFES.}}
 \input{../tabelas/instancias_ufes}
+\endgroup
 
 A Tabela~\ref{tab:instancias-ufes} caracteriza as 12 instâncias de acordo com a
 partição do novo protocolo. O código identifica o campus, o ano e o semestre.
@@ -185,251 +261,359 @@ Nos quatro semestres de Vitória de 2025 e 2026, as instâncias representam a tu
 regular, com os períodos da paridade do semestre e o primeiro subgrupo nos
 laboratórios. A comparação nesses casos se refere ao recorte efetivamente modelado.
 
-\subsection{O modelo curricular do ITC-2007}
-
-O CB-CTT distribui as aulas de cada disciplina ao longo da semana, com um professor
-já associado à disciplina. A grade completa deve respeitar as indisponibilidades,
-a ocupação de salas e os conflitos de currículo, professor e disciplina. Para o UD2,
-a FO oficial é dada por
-\begin{equation}
- f_{\mathrm{UD2}}(s)=C(s)+5D(s)+2I(s)+R(s).
- \label{eq:ud2}
-\end{equation}
-A parcela $C$ soma, em cada aula, o número de alunos que excede a capacidade da sala.
-A parcela $D$ soma, por disciplina, os dias que faltam para o mínimo exigido. A
-parcela $I$ conta aulas isoladas por currículo e dia. Por fim, $R$ soma, para cada
-disciplina, o número de salas distintas além da primeira. Uma aula pode contribuir
-para o isolamento em mais de um currículo.
-
-Considere uma disciplina de 45 alunos alocada a uma sala de 40 lugares em um período
-livre de conflitos. No ITC essa aula contribui com cinco pontos em $C$.
-Mudar a aula para uma sala maior pode recuperar esses pontos e ao mesmo tempo
-introduzir um ponto em $R$ se a disciplina passar a usar uma sala adicional. No
-modelo da UFES, a primeira alocação já seria recusada pela capacidade. A validação
-e as distâncias a valores de referência devem, portanto, acompanhar a formulação de
-origem. Essa é também a razão para apresentar as análises dos dois problemas em
-suas próprias unidades.
-
 \input{metodos_pt}
 
-\section{Desenho experimental}
+\section{Desenho Experimental}
 \label{sec:protocolo}
 
-\subsection{Orçamento, pareamento e validação}
+\subsection{Cobertura e Custo no Prazo}
 
-Uma execução tem dois resultados de interesse. Registra-se se há uma grade factível até o
-prazo e, se ela existir, o menor custo alcançado até aquele instante. Denotamos por
-$t_1$ o tempo da primeira grade factível e por $b(t)$ a menor FO factível encontrada
-até $t$. Para $t<t_1$, $b(t)$ é indefinida. A partir de $t_1$, a curva só pode
-permanecer constante ou decrescer porque registra a melhor grade acumulada. Uma
-execução que encontra a primeira grade no fim do prazo melhora a cobertura do método,
-mesmo que ainda não tenha conseguido aperfeiçoá-la.
+Denotamos por $t_1$ o instante da primeira grade factível e por $b(t)$ a menor
+FO factível encontrada até $t$. Antes de $t_1$, $b(t)$ é indefinida. A
+\emph{cobertura} em $t$ é a fração de buscas concluídas que já entregaram uma
+grade factível nesse prazo. Uma busca que termina sem grade entra no denominador
+da cobertura e fica fora do cálculo de custo.
 
-O relógio abrange a preparação da busca. No ALNS, o tempo de construção da grade
-inicial é medido na máquina da campanha e debitado do prazo, mesmo quando a mesma
-grade salva é reutilizada em várias sementes. No BRKGA, a construção e a avaliação
-da primeira população consomem parte do tempo total. Comparar uma iteração do ALNS
-com uma geração do BRKGA seria inadequado, pois uma geração exige múltiplas
-decodificações. O orçamento em tempo responde diretamente à questão da coordenação
-sobre a grade disponível até um limite. Seus valores só são comparáveis entre
-execuções da mesma campanha quando máquina, carga e condições de execução também
-estão documentadas.
+Entre dois marcos $t_a<t_b$ da mesma trajetória, contamos as primeiras entregas
+no intervalo e, para as buscas com grade nos dois marcos, as reduções de custo.
+O ganho de cada busca é $b(t_a)-b(t_b)$. Para $b(t_a)>0$, dividimos esse ganho
+por $b(t_a)$ antes de calcular a mediana percentual entre as sementes. Em cada
+par com duas grades, definimos $d(t)=b_{\rm BRKGA}(t)-b_{\rm ALNS}(t)$.
+Valores positivos favorecem o ALNS. A mediana das diferenças preserva os pares,
+que podem ser perdidos ao subtrair medianas calculadas separadamente.
 
-Cada observação é identificada por problema, instância, método, representação,
-configuração e semente de busca. A semente que constrói a grade do ALNS tem
-registro próprio. O pareamento emprega o mesmo identificador de semente nos métodos
-dentro da instância. Como os algoritmos consomem números aleatórios de formas
-distintas, o pareamento organiza as repetições sem pressupor que realizem as mesmas
-escolhas. A certificação da grade entregue usa o avaliador completo de cada modelo.
-No ITC, o validador oficial confere também as quatro categorias de violações rígidas
+\subsection{Orçamento, Pareamento e Validação}
+
+O tempo total inclui a preparação. Debitamos do ALNS o custo da construção da
+grade inicial medido na máquina da campanha, mesmo quando reutilizamos a grade
+salva. No BRKGA, a primeira população é construída e avaliada dentro do prazo.
+Medimos o tempo em segundos porque cada geração pode exigir muitas decodificações.
+
+O pareamento usa a mesma semente de busca dentro da instância e da coleta.
+Os algoritmos consomem números aleatórios de formas distintas. As sementes da
+construção e do configurador automático \emph{irace}~\cite{lopez-ibanez:16}
+têm registros próprios. A certificação usa o avaliador completo de cada modelo.
+No ITC, o validador oficial confere as quatro categorias de violações rígidas
 e as quatro parcelas da FO.
 
-\subsection{Quais dados sustentam cada comparação}
+\subsection{Coletas e Referências de Qualidade}
 
-Os resultados da Seção~\ref{sec:resultados} provêm de três coletas anteriores, todas
-a 180~s por execução. A primeira comparou as duas meta-heurísticas nas 12 instâncias
-da UFES na máquina VIXNBK235659. A segunda as comparou nas 21 instâncias do ITC-2007
-na máquina Brisingr. A terceira investigou a representação do BRKGA nessas mesmas
-21 instâncias, também na Brisingr. As duas últimas têm diferentes sementes e revisões
-da implementação. O diagnóstico dos métodos e o experimento sobre as representações
-constituem, portanto, dois conjuntos distintos de pares.
+As três coletas históricas usaram Python 3.11.9 e 180~s por execução. Na
+Brisingr (Intel, família 6, modelo 186), o diagnóstico ITC e o estudo de chaves
+usaram, respectivamente, as revisões \texttt{c09b98e7} e \texttt{bf0b0d14}.
+Os dois lotes diferem em sementes e revisão, o que impede parear execuções de
+um lote com as do outro. Na VIXNBK235659 (Intel, família 6, modelo 170), o
+manifesto da campanha de 48~h da UFES identifica a revisão-base
+\texttt{b0db1d2c} e a assinatura do código com prefixo SHA-256 \texttt{fa28a44d}.
+Não agregamos tempos de máquinas diferentes.
 
-Os três lotes usaram Python 3.11.9. Os manifestos identificam processadores Intel
-de família 6, modelo 170 na VIXNBK235659 e modelo 186 na Brisingr. Na UFES, o
-manifesto identifica a revisão-base \texttt{b0db1d2c} e a assinatura do código
-executado, com prefixo SHA-256 \texttt{fa28a44d}. No ITC, as revisões
-\texttt{c09b98e7} e \texttt{bf0b0d14} identificam, respectivamente, o diagnóstico
-dos dois métodos e a comparação das chaves. O prazo de 180~s descreve as
-condições de cada lote. A equivalência temporal entre os dois computadores
-exigiria uma calibração própria.
+Na campanha ICCSA, os pilotos de ambos os problemas usaram a revisão
+\texttt{2477d81} na VIXNBK235659. O estudo térmico da UFES e as rodadas de
+sintonia do ITC usaram \texttt{b61c3076} na mesma máquina. Executamos uma busca
+por vez, com uma thread. A Tabela~\ref{tab:perfis} identifica os perfis da
+UFES mantidos da campanha de 48~h para o piloto. O prazo da seleção original
+indica em que condições cada configuração foi escolhida.
 
-Na UFES, associamos a cada instância seu ótimo certificado por programação inteira
-mista e, nos seis semestres de Vitória, a grade institucional reconstruída. Para
-uma grade de custo $f$ e um ótimo $z^*$, $f-z^*$ mede o custo que ainda poderia
-ser eliminado segundo o modelo. Já a diferença em relação à grade institucional
-quantifica o quanto seria possível alterar a FO da referência usada pela coordenação
-no recorte reconstruído. No ITC, a referência pode ser a melhor grade publicada.
-Quando a otimalidade está em aberto, a diferença indica onde a solução se situa em
-relação àquela grade conhecida. Quando a referência vale zero, relatamos a diferença
-em pontos.
-
-\section{Resultados das coletas históricas}
-\label{sec:resultados}
-
-\input{resultados_ufes_pt}
-\input{resultados_itc_pt}
-
-\section{Nova coleta e questões em aberto}
-\label{sec:pendente}
-
-\textit{Situação do rascunho.} A Tabela~\ref{tab:plano} descreve buscas previstas.
-Os custos e as taxas de factibilidade da seção anterior identificam o que já foi
-observado a 180~s. Os marcos do piloto UFES, as três configurações do ITC selecionadas
-a 78~s e as estatísticas da avaliação oficial aguardam execução e validação. Nesta
-seção indicamos qual observação permitirá responder a cada questão em aberto.
-
+% Parâmetros do manifesto de pilotos, outputs/ufes/alns/campanhas/pilotos_iccsa_vix/.
+% A população usa frações antes da conversão para números inteiros de indivíduos.
 \begin{table}[!htb]
-\caption{Avaliação oficial pendente, com dez sementes comuns por instância,
-uma busca por vez e uma thread na VIXNBK235659.}
-\label{tab:plano}
+\caption{Configurações da UFES na comparação histórica e no piloto. Os prazos
+de seleção são por execução. O piloto concedeu 480~s a ambos os métodos.}
+\label{tab:perfis}
 \centering\small
-\begin{tabular}{@{}llrrr@{}}
+\begin{tabular}{@{}llp{6.7cm}@{}}
 \toprule
-Problema & Método & Instâncias & Buscas & Prazo por busca \\
+Método e perfil & Seleção & Parâmetros de busca \\
 \midrule
-UFES & ALNS e BRKGA de uma chave & 6 & 120 & 480~s$^*$ \\
-ITC-2007 & ALNS e BRKGA de uma chave & 7 & 140 & 78~s \\
-ITC-2007 & BRKGA de duas chaves & 7 & 70 & 78~s \\
+ALNS reativo & 180~s & $B=93$, $\delta=11{,}282131$, $\pi=1584{,}037399$, \\
+\texttt{r02\_elite004} & & $T_0=30{,}362505$, $T_{\min}=1{,}895995$, \\
+ & & $H=4.757$, fração removida $0{,}163563$. \\
+\addlinespace
+BRKGA de uma chave & 600~s & 46 indivíduos, fração de elite $0{,}3012$, \\
+\texttt{r02\_elite002} & & fração de mutantes $0{,}114$, $\rho=0{,}8156$, $L=2$. \\
 \bottomrule
-\end{tabular}\par\smallskip
-\begin{minipage}{\linewidth}\footnotesize
-$^*$ Prazo proposto, sujeito à confirmação com o piloto da UFES. No ITC, as mesmas
-70 buscas do BRKGA de uma chave participam dos dois contrastes.
-\end{minipage}
+\end{tabular}
 \end{table}
 
-\subsection{UFES: evolução entre três e oito minutos}
+No ITC, comparamos cada custo ao ótimo certificado ou ao custo de uma grade
+publicada quando a otimalidade permanece em aberto. Com referência zero,
+expressamos a diferença em pontos. Na UFES, a programação inteira mista
+fornece um ótimo certificado $z^*$ para cada instância. O excesso $f-z^*$
+de uma grade de custo $f$ mede quanto ainda se pode reduzir a FO. Em Vitória,
+comparamos também os custos com os das grades institucionais reconstruídas.
 
-O piloto usa as seis instâncias de treino da Tabela~\ref{tab:instancias-ufes} e
-três sementes comuns por instância. As 36 buscas previstas conservam os parâmetros
-dos perfis anteriores, inclusive o horizonte térmico de 4.757 iterações do ALNS.
-Para cada semente, os valores aos 180, 360 e 480~s serão recuperados de uma única
-trajetória. A diferença entre dois marcos mede, assim, o ganho obtido continuando
-a busca que já estava em curso. Iniciar três buscas independentes responderia a uma
-pergunta diferente.
+\section{Resultados das Coletas Históricas}
+\label{sec:resultados}
 
-Entre dois marcos $t_a<t_b$, serão contadas as sementes que passam a ter uma primeira
-incumbente. Nas sementes com incumbente em ambos, a redução é
-$b(t_a)-b(t_b)$. Quando $b(t_a)>0$, também se pode expressá-la como porcentagem do
-primeiro valor. Essa decomposição permite interpretar, por exemplo, uma mudança de
-uma para três grades factíveis em três tentativas. Somente a primeira dessas
-trajetórias permite estimar melhora de custo em relação ao marco anterior. Para o
-ALNS, o piloto também registra quando a temperatura atinge o piso. Isso indica quanto
-do prazo adicional o algoritmo passou nessa parte do regime de aceitação. O eventual
-efeito de alterar o horizonte precisaria de um teste próprio no treino.
+\input{resultados_itc_pt}
+\input{resultados_ufes_pt}
 
-A avaliação oficial reserva 2025/2, 2026/1 e 2026/2 nos dois campi. O protocolo
-alterna a ordem de execução dentro de cada instância para que cada método comece em
-cinco das dez sementes. Embora a partição separe treino e teste na campanha atual,
-a exposição anterior de ALG\_20252 à seleção do ALNS e o uso descritivo das demais
-instâncias limitam alegações sobre condições inteiramente inéditas. O novo resultado
-de interesse é o desempenho das configurações congeladas, nas sementes e no prazo
-predeterminados.
+\section{Resultados de Treino da Campanha ICCSA}
+\label{sec:treino}
 
-\subsection{ITC: representações após sintonia temporal}
+\subsection{ITC-2007 a 78 Segundos}
 
-Duas medições do benchmark da competição na VIXNBK235659 indicaram 78~s por
-execução. O mesmo prazo vale para a sintonia, a seleção e a avaliação. O treino usa
-\texttt{comp01} a \texttt{comp14}. O piloto mede, para cada representação do BRKGA,
-quantas decodificações e gerações cabem nesse tempo. Uma população maior oferece
-mais indivíduos por geração, mas também consome mais tempo antes de gerar os
-primeiros descendentes. Para o ALNS, o piloto mede o número de iterações e orienta
-a escolha do horizonte de resfriamento e do intervalo entre atualizações reativas.
+O programa de calibração do ITC indicou 78~s nas duas medições na VIXNBK235659.
+Esse prazo vale para o piloto, a sintonia, a seleção e o teste. Bellio et
+al.~\cite{bellio:16} relacionam os parâmetros do recozimento às características
+das instâncias para ajustá-los em novos casos. Nosso desenho busca uma única
+configuração por método e representação nas 14 instâncias de treino
+(\texttt{comp01} a \texttt{comp14}).
 
-O desenho prevê três cenários de \emph{irace}, para o ALNS e para cada uma das
-representações do BRKGA. A etapa de seleção reavalia no treino as configurações
-finalistas com sementes novas, comuns às candidatas de cada cenário. As configurações
-de cada rodada são identificadas por seus parâmetros efetivos para que a mesma
-candidata possa ser reconhecida quando reaparece. O plano exige uma vencedora sem
-empate no menor posto médio e com grade factível em todas as suas reavaliações.
-O esforço de sintonia será informado pelo número de chamadas efetivamente executadas
-por cenário. A avaliação final usa \texttt{comp15} a \texttt{comp21}. Ela permite
-comparar os dois algoritmos e, reutilizando as mesmas 70 buscas de uma chave,
-comparar as duas representações após a seleção de cada uma.
+No piloto, avaliamos três perfis de cada versão com duas sementes comuns
+(862601 e 862602), totalizando 252 buscas. O número de iterações do ALNS
+orientou a fixação de $H=5.738$ e a faixa de $B$. No BRKGA, a quantidade de
+decodificações que cabe no prazo orientou os limites da população. Para cada
+versão, a sintonia prevê duas rodadas de até 300 chamadas do \emph{irace}
+4.4.3. A Tabela~\ref{tab:sintonia} distingue a cobertura do piloto das chamadas
+efetuadas durante a eliminação progressiva de configurações (\emph{racing}).
 
-\subsection{Análise dos resultados ainda pendentes}
+% Diretório outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/.
+% racing_alns_itc.json e racing_brkga_uma_chave_itc.json. Sementes do irace
+% 863101 e 863102 no ALNS, 863201 e 863202 no BRKGA de uma chave.
+\begin{table}[!htb]
+\caption{Treino do ITC a 78~s. Piloto e rodadas indicam grades factíveis
+por chamada. A última coluna conta configurações distintas para a seleção,
+incluindo a referência.}
+\label{tab:sintonia}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrr@{}}
+\toprule
+Versão & Faixa ajustada & Piloto & Rodada 1 & Rodada 2 & Candidatas \\
+\midrule
+ALNS & $B$ de 60 a 140 & 84/84 & 298/298 & 293/293 & 9 \\
+BRKGA, 1 chave & 3 a 16 indivíduos & 82/84 & 284/300 & 299/299 & 9 \\
+BRKGA, 2 chaves & 3 a 40 indivíduos & 83/84 &
+\multicolumn{3}{c}{Aguardando sintonia} \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
-Em cada instância e método, a cobertura será a fração das dez buscas que entregarem
-grade factível dentro do prazo. Uma execução completa sem incumbente informa sobre
-a busca. Uma interrupção ou falha técnica informa sobre a execução do experimento e
-precisa ser identificada separadamente antes de consolidar o lote. Para as grades
-factíveis, serão apresentados média, mediana, desvio padrão amostral, melhor e pior
-FO, com o número de observações. Uma média baseada em uma única grade tem significado
-diferente de uma média acompanhada de dez entregas em dez tentativas.
+As duas rodadas do ALNS produziram grades factíveis nas 591 chamadas.
+O BRKGA de uma chave entregou 583 grades em 599 chamadas. As 16 buscas sem
+grade ocorreram em \texttt{comp05}, na primeira rodada. Nessa instância, com
+a semente 757141676, nenhuma das 16 configurações com $L=2$ completou a grade
+e as quatro com $L=3$ a completaram. Outros parâmetros também variaram.
+Quando uma busca termina sem grade, o executor devolve $10^{12}$ ao
+\emph{irace} para classificar a tentativa. Esse valor fica fora da FO oficial.
 
-Com matriz integralmente factível, cada instância fornecerá um bloco para a inferência,
-usando a média das dez FOs por método. São seis blocos na UFES e sete no ITC. As
-sementes estimam a variabilidade dentro de um bloco. Para dois métodos está previsto
-o teste pareado de Wilcoxon, quando aplicável. Para as três versões do ITC, o plano
-prevê Friedman e ajuste de Holm nos contrastes pareados da família. Com essa
-quantidade de instâncias, diferenças por bloco, sua magnitude e cobertura são
-importantes para a interpretação, qualquer que seja o resultado dos testes.
-Com valores ausentes, a análise relatará a cobertura e a qualidade condicional
-observada, preservando a informação sobre quais instâncias originaram cada valor.
+As oito elites distintas do BRKGA de uma chave usam $L=2$ e a referência
+usa $L=3$. As eliminações determinam a distribuição das chamadas.
+A segunda rodada, por exemplo, não avaliou \texttt{comp05}. Só na seleção
+todas as candidatas enfrentarão as mesmas instâncias e sementes.
 
-\section{Discussão e limites da evidência}
+\subsection{UFES entre Três e Oito Minutos}
 
-Os registros da UFES permitem interpretar o custo em termos de escolhas concretas.
-Em ALG\_20262, o BRKGA repetiu o mesmo impasse nas quarenta sementes. A construção
-não reservou as salas grandes para as aulas que dependiam delas. Já em ALG\_20261
-houve uma execução completa de cada método na qual a ordem de qualidade habitual
-se inverteu. A contribuição da sobrecarga docente para a FO do ALNS ajuda a entender
-essa observação. Os dois episódios apontam para perguntas distintas na análise de
-uma execução problemática. No primeiro caso, é preciso localizar a alocação que
-impede completar a grade. No segundo, é preciso identificar qual preferência torna
-uma grade completa mais custosa que outra.
+% Fontes em outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/.
+% resumo_pilotos.json, marcos_ufes, SHA-256
+% 5902bd8ec89de1ac12a2c2c2f427b388963770758f79221a32027104a1c277ed
+% diagnostico_pilotos.json, ufes.por_instancia, SHA-256
+% 9e4921b936cdf6a39af208cd77bcd111250b7cdc5fb9e3bda623351dd1beabc2
+No piloto da UFES, as 36 buscas nas seis instâncias de treino já tinham
+grade factível aos 180~s. De 180 a 360~s, o ALNS melhorou em 7 das 18
+buscas e o BRKGA nas 18. Por instância, a redução mediana variou de zero
+a 10 pontos no ALNS e de 10 a 30 no BRKGA. De 360 a 480~s, o ALNS melhorou
+em 2 buscas e o BRKGA em 11. As reduções medianas foram nulas no ALNS
+e variaram de zero a 10 pontos no BRKGA.
 
-No ITC, as duas representações produziram grades factíveis nas 252 buscas do estudo
-de chaves. Aqui a diferença observada recaiu sobre a qualidade. O ganho médio
-expressivo em \texttt{comp05} e as inversões em \texttt{comp06} e \texttt{comp08}
-reforçam a conveniência de preservar a instância como unidade de análise. Uma decisão
-de projeto que beneficia muitas instâncias ainda pode produzir custo maior em uma
-instância específica. Uma explicação causal para a heterogeneidade exigiria
-controlar características das entradas ou registrar a sequência das inserções.
-Separar os resultados por instância permite identificar quais casos investigar.
+Entre 180 e 480~s, a diferença $d(t)$ diminuiu em 17 pares e permaneceu
+constante em um (Figura~\ref{fig:piloto}). O ALNS obteve menor FO nos
+18 pares nos três marcos.
 
-Há três limites para a transferência desses achados. Primeiro, na UFES, cada
-resultado depende das ofertas, dos vínculos e dos pesos codificados. Uma redução
-da FO em relação à grade reconstruída de Vitória quantifica preferências formais.
-Uma coordenação que altere a prioridade da sobrecarga ou represente outras turmas
-estará resolvendo outro problema. Segundo, a comparação a 180~s fixa o tempo de
-avaliação, mas os dois perfis institucionais foram selecionados com prazos diferentes.
-A ordenação observada inclui esse efeito e a vantagem operacional de o ALNS dispor
-de uma construção factível cujo tempo é debitado. Terceiro, uma única semente por
-instância no diagnóstico do ITC descreve aquela execução. Estimar a dispersão após
-sintonia própria e verificar se as diferenças persistem em 78~s são objetivos
-da nova campanha.
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
+  \node at (32,39) {\textbf{ALNS}};
+  \node at (64,39) {\textbf{BRKGA}};
+  \node at (99,39) {\textbf{Diferença pareada}};
+  \node[anchor=west] at (0,33.5) {Instância};
+  \foreach \x in {32,64}{
+    \node at (\x-10,33.5) {180};
+    \node at (\x,33.5) {360};
+    \node at (\x+10,33.5) {480};
+  }
+  \draw (17,36.5) -- (47,36.5) (49,36.5) -- (79,36.5) (81,36.5) -- (117,36.5);
+  \draw (0,30.5) -- (117,30.5);
+  \foreach \v in {100,150,200,250}{
+    \draw[black!25] ({83+0.17*(\v-100)},-1) -- ++(0,31);
+    \node at ({83+0.17*(\v-100)},33.5) {\v};
+  }
+  % Medianas por método nos três marcos, depois medianas de d(180) e d(480).
+  \foreach \id/\y/\ai/\am/\af/\bi/\bm/\bfim/\di/\df in {
+    ALG\_20232/27/1315/1305/1295/1570/1555/1550/265/245,
+    ALG\_20241/22/115/115/115/230/220/215/115/100,
+    ALG\_20251/17/730/725/720/960/930/930/225/200,
+    VIX\_20232/11/135/135/135/300/270/265/165/135,
+    VIX\_20241/6/35/30/30/200/185/180/170/150,
+    VIX\_20251/1/530/530/530/755/725/720/225/190}{
+    \node[anchor=west] at (0,\y) {\id};
+    \foreach \x/\valor in {22/\ai,32/\am,42/\af,54/\bi,64/\bm,74/\bfim}
+      \node at (\x,\y) {\valor};
+    \coordinate (inicio) at ({83+0.17*(\di-100)},\y);
+    \coordinate (fim) at ({83+0.17*(\df-100)},\y);
+    \draw[thick] (inicio) -- (fim);
+    \draw[fill=white,thick] (inicio) ++(-.85,-.85) rectangle ++(1.7,1.7);
+    \fill (fim) circle (1mm);
+  }
+  \draw (0,-2) -- (117,-2);
+  \node at (48,-5.5) {Tempo total (s)};
+  \draw[fill=white,thick] (81,-6.35) rectangle ++(1.7,1.7);
+  \node[anchor=west] at (83,-5.5) {180 s};
+  \fill (100,-5.5) circle (1mm);
+  \node[anchor=west] at (101.5,-5.5) {480 s};
+\end{tikzpicture}
+\Description{Nas seis instâncias de treino da UFES a diferença mediana entre
+BRKGA e ALNS permanece positiva e diminui de 180 a 480 segundos. Em Vitória
+2025/1, por exemplo, cai de 225 para 190 pontos.}
+\caption{Piloto da UFES na VIXNBK235659, sementes 76381011 a 76381013.
+À esquerda, mediana da melhor FO factível em cada prazo. À direita,
+mediana das diferenças de custo por par (BRKGA menos ALNS), em pontos.}
+\label{fig:piloto}
+\end{figure}
+
+Em ALG\_20241, o BRKGA passou de 220 para 205, de 215 para 215 e de 235
+para 225 pontos nas três sementes entre 360 e 480~s. A mediana das reduções
+percentuais foi 4,26\%, a maior entre as seis instâncias. A queda de 220
+para 215 entre as medianas da figura daria 2,27\%, pois a busca que ocupa
+a posição central mudou. Em ALG\_20251, a mediana permaneceu em 930, embora
+uma das buscas tenha reduzido o custo de 1.985 para 1.925. No ALNS, as seis
+medianas de redução percentual nesse intervalo foram zero.
+
+\subsubsection{Quanto tempo o ALNS passa na temperatura mínima?}
+% Estudo independente. Ver horizontes_ufes.json em
+% outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/.
+Em um estudo separado, mantivemos o perfil do ALNS e variamos o horizonte
+$H$ e a taxa de resfriamento que dele decorre. Nas mesmas seis instâncias,
+com três novas sementes (76382011 a 76382013), comparamos 4.757 e 9.514
+iterações até o piso térmico, sempre com 480~s totais. As 36 buscas
+entregaram grades factíveis. Dobrar $H$ adiou a chegada ao piso de 167,74
+para 338,89~s em mediana. Aos 480~s, o horizonte maior melhorou a FO em
+cinco pares, empatou em seis e piorou em sete.
+
+Para adotar o horizonte maior, exigimos que o ganho percentual pareado
+relativo ao horizonte original tivesse mediana de pelo menos 5\% em duas ou
+mais instâncias e que a mediana das seis medianas fosse positiva. Nenhuma
+instância atingiu 5\% e a mediana das medianas foi zero. Mantivemos
+$H=4.757$ para o teste. Essa decisão de treino permite avaliar o tempo
+adicional com o horizonte original do ALNS.
+
+\section{Discussão e Limites da Evidência}
+\label{sec:discussao}
+
+A capacidade de sala tem efeitos distintos nos dois modelos. No ITC,
+o BRKGA entregou uma grade com lugares insuficientes em \texttt{comp05}
+e pagou a penalidade correspondente. Em Alegre, o uso de uma sala grande por
+uma turma que caberia em S9 consumiu uma posição necessária a outra aula.
+Naquela configuração, prolongar a busca preservaria a regra que excluiu S9
+da primeira escolha. O ótimo certificado e as grades do ALNS comprovam a
+existência de solução factível para o semestre.
+
+No treino da UFES, a cobertura já era completa no primeiro marco. A redução
+na diferença entre os métodos indica que o tempo adicional permitiu ao BRKGA
+recuperar parte da desvantagem inicial. Como cada método começou de forma
+distinta e seus perfis foram selecionados com prazos diferentes, o resultado
+se aplica às configurações avaliadas. O piloto deixa em aberto se uma busca
+ainda sem grade aos três minutos conseguiria completá-la nos cinco minutos
+seguintes.
+
+A comparação entre representações também depende de quais fatores permanecem
+fixos. No estudo histórico, o BRKGA de duas chaves teve menor média em 19 das
+21 instâncias com população de 30 indivíduos. No ITC a 78~s, essa população
+está fora da faixa de sintonia de uma chave e dentro da faixa de duas.
+Uma eventual diferença no teste incluirá a configuração selecionada para cada
+representação. Nem esse contraste nem o confronto com o BRKGA permitem
+atribuir um ganho isolado à seleção reativa do ALNS.
+
+\section{Avaliação Reservada e Resultados Pendentes}
+\label{sec:pendente}
+
+\subsubsection{Sintonia e seleção pendentes no ITC.}
+Faltam as duas rodadas do BRKGA de duas chaves e a seleção das três
+configurações finais. Em cada versão, as candidatas distintas, incluindo a
+referência, serão reavaliadas nas 14 instâncias de treino com cinco sementes
+novas e comuns. São 70 buscas por candidata, ou 630 para cada um dos dois
+grupos com nove candidatas já identificadas. A seleção exige uma vencedora
+única pelo menor posto médio e 70 grades factíveis em 70 buscas. Os parâmetros
+finais e o custo total de seleção dependem dessa etapa.
+
+\subsubsection{Testes pendentes nos dois problemas.}
+A Tabela~\ref{tab:plano} identifica as 330 buscas previstas na VIXNBK235659.
+A comparação principal contrasta o ALNS com o BRKGA de uma chave em cada
+problema. O contraste secundário do ITC reutiliza as mesmas 70 buscas de
+uma chave para compará-las às de duas chaves após sintonia própria.
+
+\begin{table}[!htb]
+\caption{Avaliação ainda pendente. Cada método usará as mesmas dez sementes
+inéditas por instância, uma busca por vez e uma thread.}
+\label{tab:plano}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Conjunto reservado & Versões & Buscas & Prazo total por busca \\
+\midrule
+ITC, \texttt{comp15} a \texttt{comp21} & ALNS e BRKGA de uma chave & 140 & 78~s \\
+ITC, mesmas sete & BRKGA de duas chaves & 70 & 78~s \\
+UFES, seis semestres & ALNS e BRKGA de uma chave & 120 & 480~s \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Na UFES, o teste abrange 2025/2, 2026/1 e 2026/2 nos dois campi. Cada método
+iniciará cinco dos dez pares por instância. No ITC, a análise principal usará
+as sete reservadas. Repetiremos os contrastes em seis instâncias, excluindo
+\texttt{comp15} pela equivalência com \texttt{comp03} do treino. A exposição
+histórica das instâncias limita alegações de generalização a casos inéditos.
+
+\subsubsection{Análise estatística após a certificação.}
+Separaremos interrupções e falhas técnicas de buscas concluídas sem grade.
+Por método e instância, apresentaremos a cobertura em dez buscas, a média,
+a mediana, o desvio padrão amostral, a melhor e a pior FO entre as grades
+factíveis, com o número de observações. Indicaremos o número de pares com duas
+grades e as diferenças de custo em pontos. Quando as sementes com entrega
+diferirem entre métodos, as médias condicionais poderão abranger conjuntos
+distintos de buscas.
+
+Com a matriz integralmente factível, cada instância fornecerá um bloco com
+a média das dez FOs por versão. As sementes medem variação dentro do bloco.
+Usaremos Wilcoxon pareado para duas versões, quando aplicável, e Friedman
+para as três versões do ITC, com ajuste de Holm nos contrastes pareados
+da família~\cite{derrac:11}. Com apenas seis ou sete blocos, apresentaremos
+também a magnitude e o sentido de cada diferença por instância. Com matriz
+incompleta, a análise ficará restrita à cobertura e à qualidade condicional.
+Os testes e as conclusões sobre as instâncias reservadas aguardam a coleta.
 
 \section{Conclusão}
 
-Na coleta histórica da UFES, o ALNS entregou uma grade em todas as 480 buscas.
-O BRKGA entregou 440 e suas 40 buscas sem grade se concentraram em um único semestre.
-Nos 440 pares com duas grades, o ALNS teve menor custo em 439. O caso restante mostra
-por que a análise por parcela importa mesmo quando a tendência agregada é clara.
-No ITC, o ALNS obteve menor FO nos 21 pares do diagnóstico de uma semente. Na
-comparação separada entre representações, duas chaves produziram menor FO em 99 dos
-126 pares a 180~s, com variação de direção entre instâncias. Os dados sustentam essas
-conclusões nas respectivas coletas.
+A frequência de entrega, o custo final e a resposta ao tempo adicional
+descrevem aspectos diferentes de uma busca. No diagnóstico histórico do
+ITC a 180~s, os dois métodos completaram as 21 instâncias e o ALNS obteve
+menor custo nas 21, com uma única semente. No estudo separado do BRKGA,
+duas chaves reduziram a FO em 99 dos 126 pares com parâmetros comuns.
 
-Duas perguntas permanecem decisivas para a aplicação. Na UFES, os minutos adicionais
-produzem novas grades factíveis ou sobretudo refinam grades que já estavam disponíveis?
-No ITC, a diferença entre uma e duas chaves persiste quando as duas populações são
-sintonizadas no prazo calibrado? O piloto temporal e as avaliações pareadas descritas
-neste rascunho fornecerão as observações necessárias para responder a ambas.
+Na campanha histórica da UFES a 180~s, o ALNS obteve menor custo em 439
+dos 440 pares com duas grades. Essa comparação deixa de fora justamente
+o semestre em que o BRKGA não entregou grade em 40 tentativas. A análise
+da primeira decisão de sala explica por que a cobertura precisa acompanhar
+a comparação de custos.
 
-\subsubsection*{Nota sobre a preparação do rascunho.}
+No treino da UFES, as 36 buscas já tinham grade aos três minutos. Esperar
+até oito minutos reduziu a diferença de custo em 17 dos 18 pares, mantendo
+a vantagem do ALNS nos 18. Para a coordenação, o ganho observado foi refinar
+grades disponíveis. A avaliação reservada permitirá verificar o alcance desse
+resultado em outros semestres e comparar, no ITC, os métodos sintonizados
+no prazo de 78~s.
+
+\begin{credits}
+\subsubsection{Preparação do Rascunho.}
 A organização e a redação preliminar deste texto em português tiveram assistência
 de IA generativa. A revisão científica e editorial pelos autores está pendente.
+
+\subsubsection{Financiamento.}
+Este estudo não recebeu financiamento.
+
+\subsubsection{Declaração de Conflitos de Interesse.}
+Os autores declaram não haver conflitos de interesse relacionados a este trabalho.
+\end{credits}
 
 \bibliographystyle{splncs04}
 \bibliography{referencias}

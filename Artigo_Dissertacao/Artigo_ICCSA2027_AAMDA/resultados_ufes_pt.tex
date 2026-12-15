@@ -8,23 +8,26 @@
 % Certificados: outputs/ufes/milp/campanhas/referencia_milp_ufes_3600s/
 % e tempo_ate_otimo_milp_ufes_10800s/. Manual: manifesto e resultados em
 % outputs/ufes/referencia_ufes/. Inventário e conferência em docs/campanha_iccsa/01-preparacao.md.
-\subsection{Qualidade e cobertura nas doze instâncias da UFES}
+\subsection{Da Capacidade das Salas à Factibilidade na UFES}
 \label{sec:resultados-historicos-ufes}
 
-A campanha anterior de 48 horas permite examinar duas questões distintas.
-Em quantas execuções cada método entregou uma grade completa dentro de 180~s?
-Quando os dois entregaram uma grade, quanto diferiram os custos? Em cada uma das
-doze instâncias reais, os dois métodos usaram as mesmas 40 sementes de busca
-(314027021 a 314027060) na VIXNBK235659. A medida de cada execução foi o
-menor valor da função objetivo (FO) entre as grades factíveis disponíveis até o
-corte temporal. O tempo total incluiu a preparação, com o custo medido da
-construção da inicial no ALNS e a formação da população no BRKGA. As 40 buscas
-do ALNS em cada instância partiram da mesma grade construtiva. A dispersão do
-método mede, portanto, a variação da busca a partir daquela inicial.
+Em \texttt{comp05}, os 610 pontos por falta de lugares faziam parte do
+custo de uma grade válida. Na UFES, o avaliador recusaria qualquer alocação
+desse tipo. Por isso, antes de comparar os custos, verificamos em quantas
+execuções cada método conseguiu acomodar todas as turmas em salas ou
+laboratórios adequados e satisfazer as demais restrições.
+
+Na campanha histórica de 48 horas na VIXNBK235659, o ALNS reativo e o BRKGA
+de uma chave usaram as mesmas 40 sementes de busca (314027021 a 314027060)
+em cada uma das 12 instâncias. Registramos a menor FO factível até 180~s,
+incluindo no prazo a construção da grade inicial do ALNS ou a formação da
+população do BRKGA. As 40 buscas do ALNS em cada instância partiram da mesma
+grade construtiva. Sua dispersão mede, portanto, a variação da busca a partir
+daquela inicial.
 
 \begin{table}[!htb]
 \centering
-\caption{Campanha histórica da UFES a 180~s. As colunas de cada método
+\caption{Na campanha histórica da UFES a 180~s, as colunas de cada método
 mostram a menor FO e a média das melhores FO individuais entre as execuções
 factíveis. A última coluna informa quantas das 40 execuções do BRKGA produziram
 grade factível. O ALNS atingiu 40 em todas as linhas.}
@@ -37,26 +40,26 @@ grade factível. O ALNS atingiu 40 em todas as linhas.}
  & & & \multicolumn{2}{c}{ALNS} & \multicolumn{3}{c}{BRKGA, uma chave} \\
 Instância & $z^*$ & Manual & Melhor & Média & Melhor & Média & Factíveis \\
 \hline
-ALG\_20232 & 1290 & --- & 1290 & 1306,63 & 1475 & 1575,00 & 40 \\
-ALG\_20241 & 115  & --- & 115  & 118,13  & 205  & 235,00  & 40 \\
-ALG\_20251 & 715  & --- & 720  & 731,00  & 920  & 1854,75 & 40 \\
-ALG\_20252 & 1495 & --- & 1515 & 1526,25 & 1685 & 1792,75 & 40 \\
-ALG\_20261 & 715  & --- & 720  & 770,00  & 875  & 937,25  & 40 \\
-ALG\_20262 & 1495 & --- & 1510 & 1527,38 & ---  & ---     & 0 \\
+ALG\_20232 & 1290 & s/r & 1290 & 1306,63 & 1475 & 1575,00 & 40/40 \\
+ALG\_20241 & 115  & s/r & 115  & 118,13  & 205  & 235,00  & 40/40 \\
+ALG\_20251 & 715  & s/r & 720  & 731,00  & 920  & 1854,75 & 40/40 \\
+ALG\_20252 & 1495 & s/r & 1515 & 1526,25 & 1685 & 1792,75 & 40/40 \\
+ALG\_20261 & 715  & s/r & 720  & 770,00  & 875  & 937,25  & 40/40 \\
+ALG\_20262 & 1495 & s/r & 1510 & 1527,38 & ---  & ---     & 0/40 \\
 \hline
-VIX\_20232 & 125 & \ManualFO{VIX_20232} & 130 & 134,63 & 265 & 286,75 & 40 \\
-VIX\_20241 & 20  & \ManualFO{VIX_20241} & 30  & 33,25  & 185 & 197,38 & 40 \\
-VIX\_20251 & 515 & \ManualFO{VIX_20251} & 525 & 529,25 & 720 & 758,00 & 40 \\
-VIX\_20252 & 425 & \ManualFO{VIX_20252} & 430 & 438,88 & 510 & 566,25 & 40 \\
-VIX\_20261 & 310 & \ManualFO{VIX_20261} & 320 & 325,88 & 535 & 600,88 & 40 \\
-VIX\_20262 & 425 & \ManualFO{VIX_20262} & 435 & 439,50 & 580 & 598,25 & 40 \\
+VIX\_20232 & 125 & \ManualFO{VIX_20232} & 130 & 134,63 & 265 & 286,75 & 40/40 \\
+VIX\_20241 & 20  & \ManualFO{VIX_20241} & 30  & 33,25  & 185 & 197,38 & 40/40 \\
+VIX\_20251 & 515 & \ManualFO{VIX_20251} & 525 & 529,25 & 720 & 758,00 & 40/40 \\
+VIX\_20252 & 425 & \ManualFO{VIX_20252} & 430 & 438,88 & 510 & 566,25 & 40/40 \\
+VIX\_20261 & 310 & \ManualFO{VIX_20261} & 320 & 325,88 & 535 & 600,88 & 40/40 \\
+VIX\_20262 & 425 & \ManualFO{VIX_20262} & 435 & 439,50 & 580 & 598,25 & 40/40 \\
 \hline
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
 $z^*$ é a FO ótima certificada. Manual é a FO da grade institucional
-reconstruída. O traço indica referência manual indisponível em Alegre ou
-ausência de grade factível do BRKGA em ALG\_20262.
+reconstruída. Em Alegre, s/r indica que não há referência manual.
+O traço indica custo indefinido por ausência de grade factível.
 \end{minipage}
 \end{table}
 
@@ -89,15 +92,15 @@ doze instâncias da UFES. Nas onze instâncias com grades de ambos os métodos,
 os intervalos do ALNS ficam inteiramente à esquerda dos do BRKGA. A mediana
 mais distante do ótimo é a do BRKGA em Alegre 2025/1, com 1212,5 pontos.
 Em Alegre 2026/2, o BRKGA não obteve grade factível.}
-\caption{Dispersão do excesso de FO sobre o ótimo certificado aos 180~s.
-Cada símbolo marca a mediana e cada segmento vai do primeiro ao terceiro
+\caption{Os símbolos mostram o excesso mediano de FO sobre o ótimo certificado
+aos 180~s. Cada segmento vai do primeiro ao terceiro
 quartil das 40 sementes, com interpolação linear. O eixo usa escala de raiz
 quadrada e indica valores na unidade original da FO. A anotação 0/40 registra
 a ausência de grade factível.}
 \label{fig:ufes-dispersao-48h}
 \end{figure}
 
-\subsubsection{O que a falha em Alegre revela sobre a construção.}
+\subsubsection{O Que a Falha em Alegre Revela sobre a Construção.}
 Em ALG\_20262, vinte aulas noturnas com mais de quarenta alunos disputam vinte
 posições nas duas salas que têm capacidade suficiente, S1 e S4. Os dois
 encontros fixos de ALGONUM têm 32 alunos e também cabem em S9. Para completar
@@ -112,7 +115,7 @@ completou as quarenta execuções. A diferença identifica uma limitação da
 combinação entre a ordem de inserção e a lista de tamanho dois naquela
 configuração.
 
-\subsubsection{Distância ao ótimo e à grade institucional.}
+\subsubsection{Distância ao Ótimo e à Grade Institucional.}
 O CPLEX certificou os valores $z^*$ das doze instâncias na campanha de
 referência com limite de 3600~s. O HiGHS também os certificou, com execução
 complementar iniciada do zero para ALG\_20261 e ALG\_20262. Esses valores
@@ -133,21 +136,20 @@ ALNS reduziu o custo entre 66,35\% e 96,83\%. No BRKGA, as reduções variaram d
 quantificam as preferências representadas na FO. A aceitação de uma grade
 por docentes e coordenações exigiria observação própria.
 
-\subsubsection{Quanto a busca ainda melhorava perto do corte?}
+\subsubsection{Quanto a Busca Ainda Melhorava perto do Corte?}
 % Contagem das incumbentes em fo_ate_45s, fo_ate_135s e fo_ate_180s no CSV individual.
 No primeiro marco registrado, aos 45~s, já havia grade factível nas 480 buscas
 do ALNS e nas 440 buscas do BRKGA que chegaram ao fim com uma grade. Entre 135
 e 180~s, 149 das 480 buscas do ALNS e 371 das 440 buscas factíveis do BRKGA
-ainda reduziram a FO. Essas contagens comparam a mesma execução em dois instantes
-e dão informação adicional à tabela de custos finais. O BRKGA melhorou com maior
-frequência nesse último intervalo, embora o ALNS tenha terminado com menor FO
-na maioria dos pares. Os registros terminam aos 180~s. A magnitude do ganho
-nos minutos seguintes depende do novo piloto.
+ainda reduziram a FO. O BRKGA melhorou com maior frequência nesse
+intervalo, embora o ALNS tenha terminado com menor FO na maioria dos pares.
+As trajetórias históricas terminam aos 180~s. Para investigar o efeito de
+prolongar a busca, a Seção~\ref{sec:treino} acompanha um piloto independente
+até 480~s nas seis instâncias de treino.
 
-Dois aspectos da procedência limitam a extrapolação dos resultados. O perfil
-do ALNS (\texttt{r02\_elite004}) foi selecionado a 180~s, e o do BRKGA
-(\texttt{r02\_elite002}) a 600~s. Além disso, ALG\_20252 participou da
-seleção histórica do ALNS, embora integre hoje a partição reservada.
-A cobertura e as diferenças de custo quantificam o desempenho daqueles
-perfis na campanha anterior. Verificar como essas diferenças evoluem com o
-tempo disponível e com sementes inéditas é uma questão da nova coleta.
+A cobertura observada depende das condições de partida. O ALNS usou uma
+inicial factível e o BRKGA construiu cada grade a partir das chaves. Os
+perfis haviam sido selecionados com prazos diferentes, indicados na
+Tabela~\ref{tab:perfis}. Além disso, ALG\_20252 participou da seleção histórica
+do ALNS e integra hoje a partição reservada. Esses fatos limitam a extrapolação
+para semestres inteiramente inéditos.

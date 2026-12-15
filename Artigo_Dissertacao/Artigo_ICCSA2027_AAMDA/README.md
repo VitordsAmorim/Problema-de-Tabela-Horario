@@ -53,6 +53,13 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
 
 ## Pontos para a escrita do trabalho
 
+Antes de revisar o artigo, consultar o [estudo comparativo do ICCSA 2025](../../docs/referencias/comparacao_iccsa_2025.md).
+O diagnóstico do estudo se refere à versão anterior. Na próxima coleta, conferir a
+[procedência e a certificação dos resultados](../../docs/campanha_iccsa/05-artigo.md)
+e substituir a previsão da seção 9 pelos resultados validados. Atualizar também o
+resumo, a discussão e a conclusão. As tabelas históricas completas do ITC continuam
+em [diagnóstico](../tabelas/itc_diagnostico_21.tex) e [comparação de chaves](../tabelas/itc_brkga_chaves_21.tex).
+
 - O encaixe mais próximo no AAMDA é a análise de dados dos experimentos com
   tabelas-horário. Convém explicitar no resumo qual pergunta a análise responde e
   como os resultados se aplicam ao planejamento. Descrever ALNS e BRKGA como
@@ -70,10 +77,10 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
 
 | Arquivo | Uso |
 |---|---|
-| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | Manuscrito LNCS com as coletas históricas identificadas e uma seção sobre os resultados que aguardam a campanha ICCSA. |
+| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 6 reúne os dados históricos a 180 s. A seção 7 apresenta o treino do ITC a 78 s e os estudos de tempo e resfriamento da UFES a 480 s. A seção 9 identifica a sintonia de duas chaves, a seleção do ITC, as 330 buscas reservadas e as análises ainda pendentes. |
 | [Métodos](metodos_pt.tex) · [Resultados UFES](resultados_ufes_pt.tex) · [Resultados ITC](resultados_itc_pt.tex) | Seções incluídas pelo fonte principal. As tabelas e os comentários de procedência identificam os dados usados. |
 | [Modelo em inglês](modelo_en.tex) | Estrutura LNCS com campos para o autor escrever. Substituir as marcações `\draftfield` e os campos de autoria, título e palavras-chave. |
-| [Bibliografia de trabalho](referencias.bib) | Fontes citadas no rascunho, disponíveis para uso no manuscrito em inglês após conferência pelo autor. |
+| [Bibliografia de trabalho](referencias.bib) | O rascunho cita 18 artigos científicos. O catálogo de dados OptHub é identificado em nota de rodapé na seção 6.1. |
 
 Para a versão em inglês, o autor escreve o texto a partir das fontes e dos resultados validados.
 Registrar o uso de assistência na preparação conforme a política editorial aplicável.
