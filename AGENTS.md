@@ -323,6 +323,13 @@ indicação. O diretório `Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/` é acervo 
 anterior. Seu fonte, sua classe de formatação e suas regras de submissão ficam restritos
 ao SBPO. Preservar os links que identificam procedência de dados e verificações históricas.
 
+Antes de qualquer alteração no artigo ICCSA ou na dissertação, ler o
+[estudo comparativo do ICCSA 2025](docs/referencias/comparacao_iccsa_2025.md).
+Isso inclui versões em português e inglês, tabelas compartilhadas, figuras e bibliografia.
+Conferir o diagnóstico com os fontes atuais e aplicar as recomendações pertinentes ao pedido.
+Os exemplos publicados orientam a escrita. As regras de submissão, os protocolos e os
+registros validados do projeto prevalecem sobre os exemplos.
+
 Para alterar o artigo ou a dissertação, editar sempre os fontes LaTeX correspondentes.
 Quando ambos publicarem a mesma tabela, atualizar os dados em `Artigo_Dissertacao/tabelas/`
 e conferir a inclusão nos dois textos. Depois de cada alteração, recompilar cada documento

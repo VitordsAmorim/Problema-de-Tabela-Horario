@@ -8,6 +8,11 @@ A preparação bibliográfica do artigo segue as
 A revisão é narrativa e articula formulações, mecanismos e validade experimental;
 não declara uma busca bibliográfica sistemática exaustiva.
 
+Antes de editar o artigo ou a dissertação, consultar o
+[estudo comparativo dos artigos do ICCSA 2025](comparacao_iccsa_2025.md).
+Ele reúne a análise dos oito trabalhos do AAMDA e de três estudos de otimização,
+com exemplos para a redação, a apresentação dos resultados e a discussão dos limites.
+
 | Trabalho | Uso |
 |---|---|
 | Lima et al., ERI-ES 2024 | Antecedente COMP-UFES; 180 s e cinco execuções por instância (p. 8); explicitar diferenças da formulação vigente |
