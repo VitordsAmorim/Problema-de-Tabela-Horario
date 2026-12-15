@@ -13,6 +13,16 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 14/12/2026 — Escolha do horizonte UFES e candidatas do ALNS ITC
+
+A coleta da VIX em `b61c3076` manteve H = 4.757 na UFES. Dobrar o horizonte adiou
+o piso térmico, com ganho mediano de 0% entre as seis instâncias. No ITC, as duas
+rodadas do ALNS consumiram 591 das 600 chamadas solicitadas, com grade factível em
+todas. A referência sobreviveu nas duas rodadas e segue com oito outras candidatas
+para a seleção. A próxima janela cabe aos racings dos dois BRKGAs na mesma revisão.
+[Decisão UFES](docs/campanha_iccsa/02-piloto-ufes.md#resultado-do-estudo-térmico) ·
+[Elites do ALNS ITC](docs/campanha_iccsa/03-sintonia-itc.md#resultado-do-racing-do-alns).
+
 ## 11/12/2026 — Protocolo ICCSA após os pilotos da VIX
 
 As 288 buscas de treino em `2477d81` sustentam um prazo comum de 480 s na UFES

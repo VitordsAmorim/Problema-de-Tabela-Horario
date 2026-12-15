@@ -33,28 +33,38 @@ campanha indicadas no inventário. A VIX conserva as tentativas e os certificado
 [Procedência e SHA-256](../../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/origem.json) ·
 [Diagnóstico por busca e instância](../../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/diagnostico_pilotos.json).
 
-**Antes de atualizar o checkout da VIX**, conferir os bytes da coleta original conforme
-a [preparação da revisão](01-preparacao.md#ordem-de-execução-na-vix).
-Com a nova revisão publicada, a VIX livre e a janela liberada pelo autor, chamar
-o Python da venv na raiz do projeto. Cada linha corresponde a uma etapa separada.
+Na revisão de execução `b61c3076`, a VIX concluiu o estudo térmico UFES e as duas
+rodadas do racing do ALNS no ITC. O horizonte UFES ficou em **4.757**. O ALNS ITC
+tem **nove candidatas** para a seleção. Os registros das duas etapas e as iniciais
+de treino do ITC já estão na Brisingr.
+[Estudo térmico](02-piloto-ufes.md#resultado-do-estudo-térmico) ·
+[Rodadas do ALNS](03-sintonia-itc.md#resultado-do-racing-do-alns).
 
-```powershell
-.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa conferir
-.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa termico
-.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa racing
-.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa selecao
-.\.venv\Scripts\python.exe -m timetable.experiments.pos_pilotos_iccsa avaliacao
+**Próxima janela na VIX.** Com a máquina disponível, usar o mesmo checkout
+`b61c3076` e colar a linha abaixo no **CMD**. O segundo racing começa quando o
+primeiro termina com sucesso. Os dois somam 1.200 chamadas solicitadas de 78 s,
+ou 26 h nominais, mais a inicialização e a gravação. Cada rodada publica a
+quantidade de chamadas que o irace efetivamente usou.
+
+```cmd
+cd /d "C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario" && ".venv\Scripts\python.exe" -m timetable.experiments.pos_pilotos_iccsa racing --braco brkga_uma_chave && ".venv\Scripts\python.exe" -m timetable.experiments.pos_pilotos_iccsa racing --braco brkga_duas_chaves
 ```
 
-`conferir` lê os resultados na Brisingr. Na VIX, também verifica ambiente,
-revisão, registros e certificados das três ausências, os domínios e o piso do irace.
-`termico` mede os horizontes no treino. `racing` congela a decisão térmica a partir dos
-recibos e imprime o número de finalistas e o tempo de seleção por cenário. Para
-distribuir o trabalho por janelas, `racing` e `selecao` aceitam
-`--braco alns`, `--braco brkga_uma_chave` ou `--braco brkga_duas_chaves`.
-Após interrupção, repetir a etapa na mesma revisão. A avaliação exige três vencedoras
-elegíveis no treino. Empate no primeiro posto ou cobertura incompleta da vencedora
-devolve a decisão ao autor antes das buscas nas reservadas.
+Depois dos dois racings, somar as candidatas distintas de cada braço e reservar
+**1 h 31 min por candidata**. A parcela do ALNS já soma 13 h 39 min. Na raiz do
+checkout, a seleção dos três braços usa o comando abaixo. A etapa aceita também
+`--braco alns`, `--braco brkga_uma_chave` ou `--braco brkga_duas_chaves` para
+dividir a seleção entre janelas, depois de concluídos os três racings.
+
+```cmd
+".venv\Scripts\python.exe" -m timetable.experiments.pos_pilotos_iccsa selecao
+```
+
+Uma retomada usa o comando da etapa na mesma revisão. A avaliação
+(`pos_pilotos_iccsa avaliacao`) exige uma vencedora única com 70/70 grades
+factíveis no treino em cada braço. Empate no primeiro posto ou cobertura
+incompleta devolve a decisão ao autor. Os recibos da preparação e a comparação
+com os pilotos estão no [histórico da revisão](01-preparacao.md#ordem-de-execução-na-vix).
 
 ## Instâncias e escolha de parâmetros
 
@@ -102,9 +112,9 @@ A divisão entre treino e teste é uma decisão deste estudo.
 | Oficial ITC, BRKGA de duas chaves | 70 adicionais | 78 s | 1 h 31 min |
 | **Total das avaliações oficiais** | **330** | | **20 h 33 min** |
 
-Os pilotos concluídos somaram 10 h 15 min 36 s nominais. A partir deles, prever
-**64 h 21 min + 1 h 31 min × C**. `C` soma as referências e as elites distintas
-dentro de cada braço. A fila informa o valor observado ao terminar os racings.
-Reservar uma janela para o estudo térmico, 48 h para os três racings, uma ou mais
-janelas para a seleção e 24 h para a avaliação. Medir separadamente chamadas efetivas,
+Os pilotos somaram 10 h 15 min 36 s nominais. Com o estudo térmico e o racing do
+ALNS concluídos, faltam **26 h** de racing BRKGA, **13 h 39 min** de seleção ALNS
+e **20 h 33 min** de avaliação oficial, além de **1 h 31 min por candidata
+distinta de cada BRKGA**, incluindo sua referência. A fila informa a quantidade ao
+terminar os racings. Os valores são nominais. Medir separadamente chamadas efetivas,
 validação, gravação, inicialização de processos e tempo de parede.

@@ -73,9 +73,18 @@ e três resumos nas pastas de campanha de ALNS e BRKGA em `itc/`. O
 [inventário da transferência](acervo/ufes/derivados/pilotos_iccsa_vix/origem.json)
 identifica os quatro destinos e os hashes dos arquivos originais. O consolidado e o
 [diagnóstico pareado](acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/diagnostico_pilotos.json)
-ficam nos derivados selecionados. As tentativas completas e os objetos das iniciais
-permanecem na VIX. A transferência de código para a próxima etapa é um Git bundle
+ficam nos derivados selecionados. As tentativas completas desses pilotos
+permanecem na VIX. A transferência de código para a etapa seguinte usou um Git bundle
 local em `acervo/ufes/derivados/pilotos_iccsa_vix/transferencia/`.
+
+Da revisão `b61c3076`, a Brisingr recebeu os 36 registros UFES em
+`ufes/alns/campanhas/horizontes_iccsa_vix/`, as iniciais ITC em
+`itc/alns/campanhas/pilotos_iccsa_vix/referencias/`, as decisões e o controle da
+fila em `itc/alns/irace/iccsa2027_itc_vix_78s/` e as duas rodadas completas em
+`itc/alns/irace/iccsa2027_itc_vix_78s_alns/`. Cada recibo acompanha sua coleção
+ou grade TXT. O inventário identifica os quatro conjuntos, os arquivos de controle
+e os resultados conferidos que acompanham o Git.
+[Inventário da transferência pós-pilotos](acervo/ufes/derivados/pos_pilotos_iccsa_vix/origem.json).
 
 Layout: `outputs/<ufes|itc>/<metodo>/{campanhas,irace}/<nome>/`.
 Métodos: `solucoes_construtivas`, `alns`, `brkga`, `milp` (UFES).

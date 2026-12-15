@@ -1,0 +1,127 @@
+{
+  "campanha": "ICCSA 2027, estudo térmico UFES e racing ALNS ITC",
+  "data_conferencia_brisingr": "2026-12-14",
+  "maquina_coleta": "VIXNBK235659",
+  "ambiente_coleta": {
+    "python": "3.11.9",
+    "pythonhashseed": "0",
+    "r": "4.6.1",
+    "irace": "4.4.3",
+    "threads": {
+      "MKL_NUM_THREADS": "1",
+      "NUMEXPR_NUM_THREADS": "1",
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1"
+    },
+    "lock_sha256": "d2353f0272da230ed27faf88f2e47f758b8ecef1083ff0c95ca8bb1a088798d8"
+  },
+  "commit_execucao": "b61c3076e000cca4ca3a89ed4441ca45fe0e7468",
+  "commit_pilotos": "2477d81f2994c231b82c3a3791dbe45a26251962",
+  "pacote_recebido": {
+    "nome": "iccsa_vix_termico_racing_alns_31222_146.zip",
+    "bytes": 12306745,
+    "sha256": "0e9587229ce0d97aad852047d85c9b3e70480e4c3233716e3ca28051c4b9e113",
+    "arquivos": 3918,
+    "diretorios_explicitos": 2600,
+    "bytes_descompactados": 25620237,
+    "destinos": {
+      "outputs/ufes/alns/campanhas/horizontes_iccsa_vix": {
+        "arquivos": 242,
+        "inventario_sha256": "e1e170e70b026a4f54cf964607aeda818942064a3c80fca55cb93553254f77a8"
+      },
+      "outputs/itc/alns/campanhas/pilotos_iccsa_vix/referencias": {
+        "arquivos": 98,
+        "inventario_sha256": "70f5732e143e2c0f2b28985a937dd40baca0c0c584cb29b79181bf6151b582fc"
+      },
+      "outputs/itc/alns/irace/iccsa2027_itc_vix_78s": {
+        "arquivos": 7,
+        "inventario_sha256": "5170146d8b894ab796072c4f4361f9d533a917fc3388d3b2e6c8156a446706be"
+      },
+      "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns": {
+        "arquivos": 3571,
+        "inventario_sha256": "8e938b80b477bf46ea2c24d278f6ffac8b0579d978f5fd3cfc37106ce648f30a"
+      }
+    },
+    "algoritmo_inventario": "SHA-256 dos bytes UTF-8 das linhas 'sha256  caminho/relativo\\n', ordenadas por caminho, com LF e sem BOM."
+  },
+  "conferencia_transferencia": {
+    "local_hash_do_zip": "Brisingr",
+    "sha256_zip_fornecido_pela_vix": null,
+    "procedimento": "CRC de cada arquivo do ZIP, SHA-256 por arquivo após extração e nova conferência das quatro árvores ao encerrar a análise."
+  },
+  "fontes_execucao": {
+    "checkout_brisingr": "f3d13f8c46c2366bc205c01b2c563f95559811ef39778c171243055eb4df0205",
+    "checkout_vix": "938dedd216bf55c352ea7df9093e9d751f1794b76e1a9595f8ea8d689033db11",
+    "digest_git_com_fins_de_linha_windows": "938dedd216bf55c352ea7df9093e9d751f1794b76e1a9595f8ea8d689033db11",
+    "fontes_com_fim_de_linha_distinto": {
+      "config/ufes/iccsa_horizontes.json": {
+        "git_blob": "899a4a4fbee8ca10c7599adf88b79bef53713db4",
+        "sha256_brisingr": "c4c8e17db95e85d488469432168a25769d55f97c566913838d25f60089a8b9fd",
+        "sha256_vix": "b919736b8ba2ef5305bc1e459d76277f02c123fbda95c051418c7ae6fb0a8b4b",
+        "terminacao_vix": "CRLF"
+      },
+      "config/ufes/alns_r02_brisingr.json": {
+        "git_blob": "a4a94db4875ff1e1f6e1b5d9965d8b944b2d2ddf",
+        "sha256_brisingr": "cdc4c9f284f9d28108e4a501c53b6fafa3a0adcc17bc112d405c0e14fae2f1c3",
+        "sha256_vix": "e4f329f9c71e719bdc36c5b20591fc5e5f8d95b9325c68763aade13bceda0f5e",
+        "terminacao_vix": "CRLF"
+      },
+      "config/ufes/referencias_vix_24h.json": {
+        "git_blob": "786c75eb4c56ba0875a81e3a16e823d71b5f115e",
+        "sha256_brisingr": "012e3eb628cf514604fee27d1e5bcba33a9b4ea08ab7a5ac14872c066c0fa7a1",
+        "sha256_vix": "3847a098336fec8026360994fc356c8330b70d199e01109a957c9f6bc03b4ae4",
+        "terminacao_vix": "CRLF"
+      },
+      "tuning/irace/comparacao/alns_itc_parameters.txt": {
+        "git_blob": "f5cae0de3903e8023f343a3095d7a49846d0085e",
+        "sha256_brisingr": "043a697b4627743b8e6974c420672bd3ec210bf0df285b9b6e489a2f1c914134",
+        "sha256_vix": "cd09e8923ffb2d6c815535e81f1f22bf245e104630aec4465efc39af15f750da",
+        "terminacao_vix": "CRLF"
+      }
+    }
+  },
+  "controles_originais_sha256": {
+    "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/manifesto.json": "cada64a2c1420ada86bbeef48a044fbe008e0e416fe6235ed14c7458b93783b6",
+    "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/resumo_horizontes.json": "69b46b976c5311b0cf1efba7ee223538a5baa5dc10cef0ebce8cc93dc251e364",
+    "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/auditoria_vix.json": "2639ff0be3054cbd8079692283e488581424438ba730855f5069a53256c7836e",
+    "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/certificados_piloto.json": "2ff322337fe1627e29f2124814bbbe1fb5eb0be492393f333f98ca7c45a02de4",
+    "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/referencias/medicao_construcao.json": "c083e4776106276773a53f13f735cf3646643ce6b68e432cf575c9e01ef911cc",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s/decisoes/itc.json": "7f66c5926ceb7b0ef090be1ffaa4c147c4c5c7930d29aeadad88cc6702df517d",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s/decisoes/ufes.json": "55ce91bb0481e0afeb1761f2bb1188de19ac893f7f0a41f631ff020cb06f8c8f",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s/fila/decisoes.json": "d01883e27f0aceba280876c2cd948930bbedaef8ef22c0f6a061c46a04709bbc",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s/fila/orcamentos.json": "9b50cfdfe03a7b768daeca9d3fb1be97c2bffcb3826b340e1009d5998701d4df",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s/fila/sementes_itc.json": "30728151664404ac24d14acff7c30606f7f5d6c696a0d7eb954d03da376c8164",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s/fila/sementes_ufes.json": "d6b5ed91d274c0aea6288f3592e6c3b27e320d45a6c9a7105ee6eb7d197f4472",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/manifesto.json": "29d4a43fb6022e614260b50a33d4c7f7d66b37d0cc6c9e4b43ff9dd1992d2f8f",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/estado.json": "74fd0db137c7e7115588368730ff42f4aec31d47859677e32221c143ba000a60",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r01/concluida.json": "7ec59e4cbf0cecdc01acefe21e6592fcf6597121d007ce0d2d30fe5797f84f93",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r01/elites.csv": "e1077b228615a2a4c912205e8d9fdaeac9c057c5e06a7492c4d2c9729cef9dea",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r01/irace.Rdata": "2a5c3e36ddb5d7ae23e019c5f9e2c814bb686670d64a7b8abfe4af6dbc0b3f26",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r01/orcamento_irace.json": "fc27e7727d3fef9d14d0186647f44d7748d12b78dfd675515af677cc23bbfacb",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r01/sementes.csv": "af403af5e7179b0d9f3d941be0ce5d4c01d9a2e5320d4af15367bec0e0263bb7",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r01/versao_irace.txt": "627bcb3d394a3fe73962727376a5c654ed5d35a8663b579ecd19bb5fa9d34db4",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r02/concluida.json": "cc98e048cadfa0ad99afe44679ef03c8454ba159c0f881f0b426198b1ab447bb",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r02/elites.csv": "b5bf316a103395226279feea931f97aca75c4d0c12b56e44c6bbf79a277415bf",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r02/irace.Rdata": "47af32366ce1ccca6e82d2a0912fb62cff8199cd43c531cd1fe9117fe1dcb866",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r02/orcamento_irace.json": "59afdeb19985d85d6dc6e97d353c13a7434724fa828ae5301dfd8c77d8e404be",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r02/sementes.csv": "abce0745727d50da28819156c5147c7b8dcc8238901c74148f21573f5707932b",
+    "outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns/rodadas/r02/versao_irace.txt": "627bcb3d394a3fe73962727376a5c654ed5d35a8663b579ecd19bb5fa9d34db4"
+  },
+  "conferencia_ufes": {
+    "grades_reavaliadas": 36,
+    "pares": 18,
+    "referencias_conferidas": 6,
+    "decisao_reconstruida_dos_recibos": true,
+    "itens": "Inventários, pedidos, sementes, iniciais, custos creditados, cronogramas, trajetória, restrições, fixações, seis parcelas da FO e decisão publicada na fila."
+  },
+  "conferencia_itc": {
+    "grades_reavaliadas": 591,
+    "referencias_conferidas": 14,
+    "custos_matrizes_rdata_conferidos": 591,
+    "itens": "Sementes e elites exportadas do Rdata, parâmetros, instâncias, recibos e hashes dos registros, grades TXT, quatro parcelas hard e quatro soft, FO factível no prazo de 78 s."
+  },
+  "selecionados_sha256": {
+    "selecionados/horizontes_ufes.json": "3f54518254ca53e81ffc046b8d35cbc357f6b9d109d1665569f637fb4faeed42",
+    "selecionados/racing_alns_itc.json": "786e590d16c262f00cd66364cdbc0a1f249d0f2e81a1bbd78ddfd66e1a52d536"
+  }
+}

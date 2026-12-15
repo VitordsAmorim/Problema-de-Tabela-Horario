@@ -1,0 +1,274 @@
+{
+  "maquina": "VIXNBK235659",
+  "commit_execucao": "b61c3076e000cca4ca3a89ed4441ca45fe0e7468",
+  "manifesto_identidade": "eea66605d00b84554977c4a82b6b34d93614940f9f78dc4fada9830c41998a56",
+  "matrizes_conferidas": "Custos em irace.Rdata, por configuração, instância e semente, contra os recibos e o histórico até 78 s. Cada grade TXT foi reavaliada pelo validador oficial e pelo avaliador Python nas quatro parcelas hard e quatro soft.",
+  "motivo_fim_das_rodadas": "Orçamento remanescente insuficiente para disputar outra rodada com o número mínimo de configurações.",
+  "metodo": "alns",
+  "etapa": "sintonia",
+  "irace": "4.4.3",
+  "instancias_treino": [
+    "comp01",
+    "comp02",
+    "comp03",
+    "comp04",
+    "comp05",
+    "comp06",
+    "comp07",
+    "comp08",
+    "comp09",
+    "comp10",
+    "comp11",
+    "comp12",
+    "comp13",
+    "comp14"
+  ],
+  "limite_por_busca_s": 78,
+  "horizonte_iteracoes": 5738,
+  "rodadas": [
+    {
+      "rodada": "r01",
+      "seed_irace": 863101,
+      "chamadas_solicitadas": 300,
+      "chamadas_realizadas": 298,
+      "configuracoes_avaliadas": 43,
+      "grades_factiveis_validadas": 298,
+      "avaliacoes_por_instancia": {
+        "comp01": 18,
+        "comp02": 29,
+        "comp03": 24,
+        "comp04": 9,
+        "comp05": 16,
+        "comp06": 38,
+        "comp07": 31,
+        "comp08": 16,
+        "comp09": 6,
+        "comp10": 39,
+        "comp11": 43,
+        "comp13": 6,
+        "comp14": 23
+      },
+      "elites": [
+        {
+          "id_irace": 1,
+          "id_selecao": "referencia"
+        },
+        {
+          "id_irace": 15,
+          "id_selecao": "r01_elite002"
+        },
+        {
+          "id_irace": 28,
+          "id_selecao": "r01_elite003"
+        },
+        {
+          "id_irace": 38,
+          "id_selecao": "r01_elite004"
+        },
+        {
+          "id_irace": 41,
+          "id_selecao": "r01_elite005"
+        }
+      ],
+      "tempo_parede_irace_s": 24118.36,
+      "tempo_total_contabilizado_s": {
+        "min": 78.00278410000101,
+        "mediana": 78.01422549999916,
+        "max": 78.03891710001153
+      }
+    },
+    {
+      "rodada": "r02",
+      "seed_irace": 863102,
+      "chamadas_solicitadas": 300,
+      "chamadas_realizadas": 293,
+      "configuracoes_avaliadas": 36,
+      "grades_factiveis_validadas": 293,
+      "avaliacoes_por_instancia": {
+        "comp01": 33,
+        "comp02": 36,
+        "comp03": 12,
+        "comp04": 6,
+        "comp05": 24,
+        "comp06": 8,
+        "comp07": 33,
+        "comp08": 7,
+        "comp09": 19,
+        "comp10": 11,
+        "comp11": 29,
+        "comp12": 16,
+        "comp13": 27,
+        "comp14": 32
+      },
+      "elites": [
+        {
+          "id_irace": 1,
+          "id_selecao": "referencia"
+        },
+        {
+          "id_irace": 24,
+          "id_selecao": "r02_elite002"
+        },
+        {
+          "id_irace": 30,
+          "id_selecao": "r02_elite003"
+        },
+        {
+          "id_irace": 31,
+          "id_selecao": "r02_elite004"
+        },
+        {
+          "id_irace": 36,
+          "id_selecao": "r02_elite005"
+        }
+      ],
+      "tempo_parede_irace_s": 23737.95,
+      "tempo_total_contabilizado_s": {
+        "min": 78.0026009000103,
+        "mediana": 78.01376180000443,
+        "max": 78.02247770000213
+      }
+    }
+  ],
+  "candidatas_distintas_incluindo_referencia": 9,
+  "configuracoes_para_selecao": [
+    {
+      "id": "referencia",
+      "parametros": {
+        "destroy_fracao_max": 0.08,
+        "destroy_kappa": 5.0,
+        "regret_k": 5,
+        "ruido": 0.1,
+        "selecao_reativa_b": 60,
+        "selecao_reativa_delta": 2.0,
+        "temperatura_inicial": 50.0,
+        "temperatura_minima": 0.05,
+        "penalidade_nao_alocada": 1000.0
+      },
+      "referencia": true
+    },
+    {
+      "id": "r01_elite002",
+      "parametros": {
+        "destroy_fracao_max": 0.0459,
+        "destroy_kappa": 2.8764,
+        "regret_k": 6,
+        "ruido": 0.0902,
+        "selecao_reativa_b": 116,
+        "selecao_reativa_delta": 2.8842,
+        "temperatura_inicial": 228.1964,
+        "temperatura_minima": 0.208,
+        "penalidade_nao_alocada": 1125.7462
+      }
+    },
+    {
+      "id": "r01_elite003",
+      "parametros": {
+        "destroy_fracao_max": 0.0422,
+        "destroy_kappa": 2.534,
+        "regret_k": 5,
+        "ruido": 0.066,
+        "selecao_reativa_b": 126,
+        "selecao_reativa_delta": 2.9525,
+        "temperatura_inicial": 145.4701,
+        "temperatura_minima": 0.2706,
+        "penalidade_nao_alocada": 1521.6723
+      }
+    },
+    {
+      "id": "r01_elite004",
+      "parametros": {
+        "destroy_fracao_max": 0.0595,
+        "destroy_kappa": 4.4062,
+        "regret_k": 8,
+        "ruido": 0.1361,
+        "selecao_reativa_b": 68,
+        "selecao_reativa_delta": 1.7116,
+        "temperatura_inicial": 82.8764,
+        "temperatura_minima": 0.258,
+        "penalidade_nao_alocada": 2173.5308
+      }
+    },
+    {
+      "id": "r01_elite005",
+      "parametros": {
+        "destroy_fracao_max": 0.0437,
+        "destroy_kappa": 3.7324,
+        "regret_k": 3,
+        "ruido": 0.0978,
+        "selecao_reativa_b": 71,
+        "selecao_reativa_delta": 0.5319,
+        "temperatura_inicial": 413.1462,
+        "temperatura_minima": 0.1238,
+        "penalidade_nao_alocada": 122.0053
+      }
+    },
+    {
+      "id": "r02_elite002",
+      "parametros": {
+        "destroy_fracao_max": 0.066,
+        "destroy_kappa": 3.5618,
+        "regret_k": 7,
+        "ruido": 0.14,
+        "selecao_reativa_b": 129,
+        "selecao_reativa_delta": 2.6604,
+        "temperatura_inicial": 252.4685,
+        "temperatura_minima": 0.4257,
+        "penalidade_nao_alocada": 723.5537
+      }
+    },
+    {
+      "id": "r02_elite003",
+      "parametros": {
+        "destroy_fracao_max": 0.0645,
+        "destroy_kappa": 4.1439,
+        "regret_k": 5,
+        "ruido": 0.0751,
+        "selecao_reativa_b": 62,
+        "selecao_reativa_delta": 1.5237,
+        "temperatura_inicial": 44.5765,
+        "temperatura_minima": 0.8513,
+        "penalidade_nao_alocada": 723.0707
+      }
+    },
+    {
+      "id": "r02_elite004",
+      "parametros": {
+        "destroy_fracao_max": 0.0639,
+        "destroy_kappa": 3.698,
+        "regret_k": 5,
+        "ruido": 0.0755,
+        "selecao_reativa_b": 67,
+        "selecao_reativa_delta": 2.8796,
+        "temperatura_inicial": 88.5095,
+        "temperatura_minima": 0.1254,
+        "penalidade_nao_alocada": 7499.5349
+      }
+    },
+    {
+      "id": "r02_elite005",
+      "parametros": {
+        "destroy_fracao_max": 0.0476,
+        "destroy_kappa": 7.0189,
+        "regret_k": 6,
+        "ruido": 0.1265,
+        "selecao_reativa_b": 61,
+        "selecao_reativa_delta": 2.4054,
+        "temperatura_inicial": 136.4266,
+        "temperatura_minima": 1.0083,
+        "penalidade_nao_alocada": 277.3531
+      }
+    }
+  ],
+  "sementes_selecao": [
+    864001,
+    864002,
+    864003,
+    864004,
+    864005
+  ],
+  "buscas_previstas_selecao": 630,
+  "colisoes_sementes_irace_com_selecao_ou_teste": 0,
+  "validador_oficial_fonte_sha256": "994234100519ace008926c55e08ede9c638dbb5fb054b7b2cda02de468cd345a",
+  "tempo_nominal_selecao_s": 49140
+}

@@ -30,10 +30,10 @@ os bytes e a procedência dos usos anteriores nas cópias locais. Um uso adicion
 encontrado na VIX exige conferência antes de preparar a avaliação.
 [Aprovações e metadados conferidos](../../config/ufes/protocolo.toml).
 
-Após as 36 buscas do estudo térmico, o coordenador revalida os recibos de treino
-e grava automaticamente `ufes.json` junto de `itc.json` na pasta de decisões da fila.
-O prazo é 480 s e o horizonte selecionado será 4.757 ou 9.514 iterações conforme a
-regra prospectiva. A decisão registra as dez sementes finais, os hashes dos dois
+Após as 36 buscas do estudo térmico, o coordenador revalidou os recibos de treino
+e gravou `ufes.json` junto de `itc.json` na pasta de decisões da fila. A avaliação
+UFES usará **480 s** por método e **H = 4.757 iterações** no ALNS. A escolha segue
+a regra registrada antes das buscas. A decisão registra as dez sementes finais, os hashes dos dois
 manifestos e dos resumos do piloto e do estudo, e a revisão em que o estudo ocorreu.
 A mesma decisão acompanha os dois planos UFES. As sementes da comparação de horizontes
 ficam excluídas da avaliação. [Decisão e regra térmica](02-piloto-ufes.md) ·

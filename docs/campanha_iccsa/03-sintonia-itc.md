@@ -30,6 +30,33 @@ na contagem do treino. A decisão ITC identifica por SHA-256 os três resumos or
 usados para calibrar esses domínios. [Decisão ITC](../../config/itc2007/cb_ctt/itc.json) ·
 [Diagnóstico das buscas](../../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/diagnostico_pilotos.json).
 
+### Resultado do racing do ALNS
+
+Na revisão `b61c3076`, o ALNS concluiu as duas rodadas na VIX. A Brisingr
+conferiu cada custo das matrizes `irace.Rdata` contra o recibo, a melhor FO dentro
+dos 78 s e a grade TXT. O validador oficial e o avaliador Python concordaram nas
+oito parcelas e na FO de todas as 591 grades. As duas rodadas encerraram porque
+o saldo do orçamento já era insuficiente para outra disputa.
+
+| Rodada | Semente do irace | Chamadas realizadas / solicitadas | Configurações avaliadas | Instâncias visitadas | Elites finais |
+|---|---:|---:|---:|---:|---:|
+| 1 | 863101 | 298 / 300 | 43 | 13 | 5 |
+| 2 | 863102 | 293 / 300 | 36 | 14 | 5 |
+
+Os logs do irace somam 13 h 17 min 36 s de tempo de parede. O campo geral de
+`estado.json` ainda indica `em_andamento`. Nesse mesmo arquivo, `rodada01` e
+`rodada02` constam como concluídas e válidas. Ambas têm `concluida.json`,
+com hashes que conferem com as matrizes R, as elites, as sementes e o orçamento.
+
+A referência permaneceu entre as cinco elites das duas rodadas. As outras oito
+configurações são distintas. A distribuição das chamadas varia por candidata e
+por instância. As avaliações de `comp12`, por exemplo, ocorreram apenas na segunda
+rodada. A seleção coloca as **nove candidatas** nos mesmos 70
+blocos de treino, incluindo `comp12`. São **630 buscas**, ou **13 h 39 min
+nominais**, para decidir o braço ALNS. As sementes sorteadas nas duas rodadas
+são distintas das reservadas à seleção e ao teste.
+[Elites, parâmetros e cobertura por rodada](../../outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/racing_alns_itc.json).
+
 ### As quatro buscas do perfil leve em comp05
 
 Todas iniciaram os três indivíduos. Com fração elite 0,2, fração mutante 0,1,

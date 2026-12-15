@@ -1,12 +1,13 @@
 # Pendências do projeto
 
-**Os pilotos de treino na VIX estão concluídos.** A revisão `2477d81` executou
-36 buscas UFES a 480 s e 252 ITC a 78 s. O consolidado chegou na `development`
-em `b611491`. O manifesto e os três resumos detalhados estão nas pastas canônicas.
-A próxima coleta é o estudo pareado de horizontes no treino UFES. A ocupação da VIX
-e a liberação da janela devem ser confirmadas lá. A conferência do histórico das
-reservadas está concluída nos itens 6a e 6b.
-[Diagnóstico das 288 buscas](../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/diagnostico_pilotos.json).
+**A próxima coleta na VIX é o racing do BRKGA de uma chave e depois do BRKGA de
+duas chaves no ITC.** Usar o checkout de execução `b61c3076` e reservar 26 h nominais,
+além da preparação e da gravação. Conferir a disponibilidade da máquina na VIX.
+Após os 288 pilotos de `2477d81`, a VIX fechou o horizonte UFES em 4.757 e as duas
+rodadas do ALNS no ITC. A Brisingr recebeu as 36 buscas UFES e as 591 avaliações ITC.
+As nove candidatas do ALNS aguardam a seleção no treino. O histórico das reservadas
+consta nos itens 6a e 6b. [Comando para a VIX](campanha_iccsa/README.md#execução-a-partir-dos-pilotos-concluídos) ·
+[Procedência da coleta](../outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/origem.json).
 
 Este é o arquivo único para acompanhar o que falta. Cada caixa indica a etapa em
 que precisa ser fechada e a evidência necessária. Os cinco [guias da campanha](campanha_iccsa/README.md)
@@ -99,15 +100,18 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   populações 3–16 e 3–40 para os BRKGAs de uma e duas chaves. Cada braço terá duas
   rodadas de 300 chamadas solicitadas e seleção com cinco sementes novas. O orçamento
   nominal de racing é 39 h e cada finalista distinta custa 1 h 31 min no treino.
-  A VIX fará a conferência local dos três certificados sem grade de `comp05`.
+  A VIX conferiu os três certificados sem grade de `comp05` e registrou os hashes
+  de `p074`, `p200` e `p206` em `certificados_piloto.json` do estudo térmico.
   [Domínios e dimensionamento](campanha_iccsa/03-sintonia-itc.md).
-- [ ] **7b. Executar o estudo térmico e congelar a escolha.** São 36 buscas de treino,
-  H = 4.757 ou 9.514, três sementes pareadas e 480 s. A regra prévia considera
-  factibilidade e os seis ganhos medianos por instância. Fechar com os 36 recibos
-  e o resumo térmico conferido na VIX. [Regra de decisão](campanha_iccsa/02-piloto-ufes.md).
-- [ ] **7c. Concluir os três racings e a seleção ITC.** Reservar as janelas por etapa,
-  auditar localmente as novas sementes e preservar o realizado por rodada. Cada braço
-  precisa de vencedora única com 70/70 grades factíveis no treino antes das reservadas.
+- [x] **7b. Horizonte UFES congelado em 4.757.** Na revisão `b61c3076`, 36/36
+  grades factíveis a 480 s. Ao dobrar H, o ganho mediano atingiu 5% em 0/6 instâncias
+  e a mediana das seis medianas foi 0%. A Brisingr reconstruiu a decisão pelos
+  recibos e reavaliou as 36 grades. [Resultados por instância](campanha_iccsa/02-piloto-ufes.md#resultado-do-estudo-térmico).
+- [ ] **7c. Concluir os racings dos BRKGAs e a seleção dos três braços ITC.**
+  ALNS concluído com 298 e 293 chamadas efetivas, cinco elites em cada rodada e
+  nove candidatas distintas incluindo a referência. Seu bloco de seleção custa
+  630 buscas. Dimensionar a seleção dos BRKGAs pelas elites que suas rodadas
+  devolverem. Exigir vencedora única com 70/70 grades factíveis em cada braço.
   [Comandos e sequência](campanha_iccsa/README.md#execução-a-partir-dos-pilotos-concluídos).
 - [x] **7d. Conferir na Brisingr as 34 sementes do novo protocolo.** O checkout, os
   quatro worktrees, três entregas externas expandidas e onze ZIPs distintos deram

@@ -1,0 +1,1178 @@
+{
+  "maquina": "VIXNBK235659",
+  "commit_execucao": "b61c3076e000cca4ca3a89ed4441ca45fe0e7468",
+  "manifesto_sha256": "cada64a2c1420ada86bbeef48a044fbe008e0e416fe6235ed14c7458b93783b6",
+  "resumo_vix_sha256": "69b46b976c5311b0cf1efba7ee223538a5baa5dc10cef0ebce8cc93dc251e364",
+  "regra": "Adotar H=9514 com 36 grades factíveis, 18 FO de base positivas, ganho pareado mediano de pelo menos 5% em duas ou mais instâncias e mediana das seis medianas positiva.",
+  "configuracao": "r02_elite004",
+  "sementes": [
+    76382011,
+    76382012,
+    76382013
+  ],
+  "limite_s": 480,
+  "horizonte_selecionado": 4757,
+  "factiveis_por_horizonte": {
+    "4757": 18,
+    "9514": 18
+  },
+  "mediana_das_medianas_pct": 0.0,
+  "instancias_com_ganho_de_pelo_menos_5pct": 0,
+  "resultado_de_h9514_nos_pares": {
+    "melhor": 5,
+    "igual": 6,
+    "pior": 7
+  },
+  "piso_por_horizonte": {
+    "4757": {
+      "atingiram_piso_no_prazo": 18,
+      "total": 18,
+      "mediana_tempo_piso_s_entre_as_que_atingiram": 167.7409717000046
+    },
+    "9514": {
+      "atingiram_piso_no_prazo": 18,
+      "total": 18,
+      "mediana_tempo_piso_s_entre_as_que_atingiram": 338.88689989999693
+    }
+  },
+  "por_instancia": [
+    {
+      "instancia": "ALG_20232",
+      "pares_com_percentual": 3,
+      "mediana_ganho_pct": 0.0,
+      "por_horizonte": {
+        "4757": {
+          "mediana_fo_por_marco": {
+            "180": 1295.0,
+            "360": 1290.0,
+            "480": 1290.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 166.65143830000306
+        },
+        "9514": {
+          "mediana_fo_por_marco": {
+            "180": 1315.0,
+            "360": 1290.0,
+            "480": 1290.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 337.36141179999686
+        }
+      }
+    },
+    {
+      "instancia": "ALG_20241",
+      "pares_com_percentual": 3,
+      "mediana_ganho_pct": -4.3478260869565215,
+      "por_horizonte": {
+        "4757": {
+          "mediana_fo_por_marco": {
+            "180": 120.0,
+            "360": 120.0,
+            "480": 115.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 156.54785039999115
+        },
+        "9514": {
+          "mediana_fo_por_marco": {
+            "180": 120.0,
+            "360": 120.0,
+            "480": 120.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 280.2428454999899
+        }
+      }
+    },
+    {
+      "instancia": "ALG_20251",
+      "pares_com_percentual": 3,
+      "mediana_ganho_pct": 0.0,
+      "por_horizonte": {
+        "4757": {
+          "mediana_fo_por_marco": {
+            "180": 735.0,
+            "360": 730.0,
+            "480": 725.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 181.37693829998898
+        },
+        "9514": {
+          "mediana_fo_por_marco": {
+            "180": 740.0,
+            "360": 730.0,
+            "480": 725.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 381.45083289999457
+        }
+      }
+    },
+    {
+      "instancia": "VIX_20232",
+      "pares_com_percentual": 3,
+      "mediana_ganho_pct": 0.0,
+      "por_horizonte": {
+        "4757": {
+          "mediana_fo_por_marco": {
+            "180": 135.0,
+            "360": 135.0,
+            "480": 135.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 177.38955420001002
+        },
+        "9514": {
+          "mediana_fo_por_marco": {
+            "180": 135.0,
+            "360": 135.0,
+            "480": 135.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 323.5966531000013
+        }
+      }
+    },
+    {
+      "instancia": "VIX_20241",
+      "pares_com_percentual": 3,
+      "mediana_ganho_pct": 0.0,
+      "por_horizonte": {
+        "4757": {
+          "mediana_fo_por_marco": {
+            "180": 35.0,
+            "360": 30.0,
+            "480": 30.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 172.19146529999853
+        },
+        "9514": {
+          "mediana_fo_por_marco": {
+            "180": 35.0,
+            "360": 35.0,
+            "480": 35.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 346.5474845999852
+        }
+      }
+    },
+    {
+      "instancia": "VIX_20251",
+      "pares_com_percentual": 3,
+      "mediana_ganho_pct": 0.0,
+      "por_horizonte": {
+        "4757": {
+          "mediana_fo_por_marco": {
+            "180": 530.0,
+            "360": 530.0,
+            "480": 530.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 167.22183809999842
+        },
+        "9514": {
+          "mediana_fo_por_marco": {
+            "180": 530.0,
+            "360": 530.0,
+            "480": 530.0
+          },
+          "atingiram_piso_no_prazo": 3,
+          "total": 3,
+          "mediana_tempo_piso_s_entre_as_que_atingiram": 324.00158559999545
+        }
+      }
+    }
+  ],
+  "pares": [
+    {
+      "instancia": "ALG_20232",
+      "seed": 76382011,
+      "fo_base": 1290.0,
+      "fo_longo": 1295.0,
+      "ganho_fo": -5.0,
+      "ganho_pct": -0.3875968992248062
+    },
+    {
+      "instancia": "ALG_20232",
+      "seed": 76382012,
+      "fo_base": 1290.0,
+      "fo_longo": 1290.0,
+      "ganho_fo": 0.0,
+      "ganho_pct": 0.0
+    },
+    {
+      "instancia": "ALG_20232",
+      "seed": 76382013,
+      "fo_base": 1300.0,
+      "fo_longo": 1290.0,
+      "ganho_fo": 10.0,
+      "ganho_pct": 0.7692307692307693
+    },
+    {
+      "instancia": "ALG_20241",
+      "seed": 76382011,
+      "fo_base": 115.0,
+      "fo_longo": 120.0,
+      "ganho_fo": -5.0,
+      "ganho_pct": -4.3478260869565215
+    },
+    {
+      "instancia": "ALG_20241",
+      "seed": 76382012,
+      "fo_base": 120.0,
+      "fo_longo": 115.0,
+      "ganho_fo": 5.0,
+      "ganho_pct": 4.166666666666667
+    },
+    {
+      "instancia": "ALG_20241",
+      "seed": 76382013,
+      "fo_base": 115.0,
+      "fo_longo": 120.0,
+      "ganho_fo": -5.0,
+      "ganho_pct": -4.3478260869565215
+    },
+    {
+      "instancia": "ALG_20251",
+      "seed": 76382011,
+      "fo_base": 720.0,
+      "fo_longo": 730.0,
+      "ganho_fo": -10.0,
+      "ganho_pct": -1.3888888888888888
+    },
+    {
+      "instancia": "ALG_20251",
+      "seed": 76382012,
+      "fo_base": 730.0,
+      "fo_longo": 725.0,
+      "ganho_fo": 5.0,
+      "ganho_pct": 0.684931506849315
+    },
+    {
+      "instancia": "ALG_20251",
+      "seed": 76382013,
+      "fo_base": 725.0,
+      "fo_longo": 725.0,
+      "ganho_fo": 0.0,
+      "ganho_pct": 0.0
+    },
+    {
+      "instancia": "VIX_20232",
+      "seed": 76382011,
+      "fo_base": 135.0,
+      "fo_longo": 130.0,
+      "ganho_fo": 5.0,
+      "ganho_pct": 3.7037037037037037
+    },
+    {
+      "instancia": "VIX_20232",
+      "seed": 76382012,
+      "fo_base": 135.0,
+      "fo_longo": 135.0,
+      "ganho_fo": 0.0,
+      "ganho_pct": 0.0
+    },
+    {
+      "instancia": "VIX_20232",
+      "seed": 76382013,
+      "fo_base": 130.0,
+      "fo_longo": 135.0,
+      "ganho_fo": -5.0,
+      "ganho_pct": -3.8461538461538463
+    },
+    {
+      "instancia": "VIX_20241",
+      "seed": 76382011,
+      "fo_base": 30.0,
+      "fo_longo": 35.0,
+      "ganho_fo": -5.0,
+      "ganho_pct": -16.666666666666668
+    },
+    {
+      "instancia": "VIX_20241",
+      "seed": 76382012,
+      "fo_base": 30.0,
+      "fo_longo": 30.0,
+      "ganho_fo": 0.0,
+      "ganho_pct": 0.0
+    },
+    {
+      "instancia": "VIX_20241",
+      "seed": 76382013,
+      "fo_base": 35.0,
+      "fo_longo": 35.0,
+      "ganho_fo": 0.0,
+      "ganho_pct": 0.0
+    },
+    {
+      "instancia": "VIX_20251",
+      "seed": 76382011,
+      "fo_base": 530.0,
+      "fo_longo": 530.0,
+      "ganho_fo": 0.0,
+      "ganho_pct": 0.0
+    },
+    {
+      "instancia": "VIX_20251",
+      "seed": 76382012,
+      "fo_base": 525.0,
+      "fo_longo": 530.0,
+      "ganho_fo": -5.0,
+      "ganho_pct": -0.9523809523809523
+    },
+    {
+      "instancia": "VIX_20251",
+      "seed": 76382013,
+      "fo_base": 530.0,
+      "fo_longo": 525.0,
+      "ganho_fo": 5.0,
+      "ganho_pct": 0.9433962264150944
+    }
+  ],
+  "marcos_individuais": [
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 1290.0,
+      "fo_360s": 1290.0,
+      "fo_480s": 1290.0,
+      "horizonte": 4757,
+      "id": "p001",
+      "instancia": "ALG_20232",
+      "iteracoes": 13553,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 166.60572999999567
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p001/001/p001/resultado/ALG_20232/p001.json",
+      "registro_sha256": "0f4e5d63548bdb41809720e66dc69e39b5c8d20e4697e9d916041c2516d73e7e",
+      "seed": 76382011
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 1315.0,
+      "fo_360s": 1295.0,
+      "fo_480s": 1295.0,
+      "horizonte": 9514,
+      "id": "p002",
+      "instancia": "ALG_20232",
+      "iteracoes": 14053,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 323.66189610000583
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p002/001/p002/resultado/ALG_20232/p002.json",
+      "registro_sha256": "1c2fb8f50b5add7e12f8793de357b2547bcbef1967e85f04f38f29b1c85b5e49",
+      "seed": 76382011
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 120.0,
+      "fo_360s": 120.0,
+      "fo_480s": 120.0,
+      "horizonte": 9514,
+      "id": "p003",
+      "instancia": "ALG_20241",
+      "iteracoes": 15924,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 279.7375141000084
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p003/001/p003/resultado/ALG_20241/p003.json",
+      "registro_sha256": "c6bbdf76357d12633f3dd3486064e95e7b1a595f4f24b086069a3da26d8f2c01",
+      "seed": 76382011
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 120.0,
+      "fo_360s": 120.0,
+      "fo_480s": 115.0,
+      "horizonte": 4757,
+      "id": "p004",
+      "instancia": "ALG_20241",
+      "iteracoes": 15199,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 158.24421520000033
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p004/001/p004/resultado/ALG_20241/p004.json",
+      "registro_sha256": "02b33a3874ddd613bec1519897a46c1bc92bf1a2cea2df242a6a011ff22d2c17",
+      "seed": 76382011
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 735.0,
+      "fo_360s": 720.0,
+      "fo_480s": 720.0,
+      "horizonte": 4757,
+      "id": "p005",
+      "instancia": "ALG_20251",
+      "iteracoes": 12317,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 181.37693829998898
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p005/001/p005/resultado/ALG_20251/p005.json",
+      "registro_sha256": "2d07a10fd1348e1c8eb08702153a379095f5eeb5f66337ad5b5b986e6aa4f904",
+      "seed": 76382011
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 735.0,
+      "fo_360s": 730.0,
+      "fo_480s": 730.0,
+      "horizonte": 9514,
+      "id": "p006",
+      "instancia": "ALG_20251",
+      "iteracoes": 11936,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 380.8433862999955
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p006/001/p006/resultado/ALG_20251/p006.json",
+      "registro_sha256": "e80f574de8529cc4e8e719c88f499922cfaece7d85f04686ecb4351519f61fce",
+      "seed": 76382011
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 130.0,
+      "fo_360s": 130.0,
+      "fo_480s": 130.0,
+      "horizonte": 9514,
+      "id": "p007",
+      "instancia": "VIX_20232",
+      "iteracoes": 13477,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 323.5966531000013
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p007/001/p007/resultado/VIX_20232/p007.json",
+      "registro_sha256": "6a87c402a95bb0912a3284963adb5dc29f44d2334c7782267b4ac7dd7d65cf8a",
+      "seed": 76382011
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 135.0,
+      "fo_360s": 135.0,
+      "fo_480s": 135.0,
+      "horizonte": 4757,
+      "id": "p008",
+      "instancia": "VIX_20232",
+      "iteracoes": 13649,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 177.38955420001002
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p008/001/p008/resultado/VIX_20232/p008.json",
+      "registro_sha256": "69229a94a055d9c7ffec32e88e228249e36683591cc48100e23e24c288592668",
+      "seed": 76382011
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 35.0,
+      "fo_360s": 30.0,
+      "fo_480s": 30.0,
+      "horizonte": 4757,
+      "id": "p009",
+      "instancia": "VIX_20241",
+      "iteracoes": 13408,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 172.19146529999853
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p009/001/p009/resultado/VIX_20241/p009.json",
+      "registro_sha256": "0149cd1c4c36e7f9d5fe8178093af6e5e128860d305957a8b74c550e9f6dbd8f",
+      "seed": 76382011
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 35.0,
+      "fo_360s": 35.0,
+      "fo_480s": 35.0,
+      "horizonte": 9514,
+      "id": "p010",
+      "instancia": "VIX_20241",
+      "iteracoes": 13183,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 351.635437799996
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p010/001/p010/resultado/VIX_20241/p010.json",
+      "registro_sha256": "7703c5faf3e5ca1f2851fd1bafab16994aaab7ade0e2c5652bcd059cf8119bdf",
+      "seed": 76382011
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 530.0,
+      "fo_360s": 530.0,
+      "fo_480s": 530.0,
+      "horizonte": 9514,
+      "id": "p011",
+      "instancia": "VIX_20251",
+      "iteracoes": 14137,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 324.00158559999545
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p011/001/p011/resultado/VIX_20251/p011.json",
+      "registro_sha256": "eeb035fbf779a108d1ecf85fba418bbc5a3d27e7a4c809604f34f162cd9fccff",
+      "seed": 76382011
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 530.0,
+      "fo_360s": 530.0,
+      "fo_480s": 530.0,
+      "horizonte": 4757,
+      "id": "p012",
+      "instancia": "VIX_20251",
+      "iteracoes": 14014,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 151.27322319999803
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p012/001/p012/resultado/VIX_20251/p012.json",
+      "registro_sha256": "f14cf61b61532897efe88d52a784baa7da8e05e417e6775236fa15b45db2c65d",
+      "seed": 76382011
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 1310.0,
+      "fo_360s": 1290.0,
+      "fo_480s": 1290.0,
+      "horizonte": 9514,
+      "id": "p013",
+      "instancia": "ALG_20232",
+      "iteracoes": 12976,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 355.4745108999923
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p013/001/p013/resultado/ALG_20232/p013.json",
+      "registro_sha256": "6d23e2da385c1fdad369fc8200c98289a3eef26e5a2d733e28b5c9dd294f9c0e",
+      "seed": 76382012
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 1295.0,
+      "fo_360s": 1290.0,
+      "fo_480s": 1290.0,
+      "horizonte": 4757,
+      "id": "p014",
+      "instancia": "ALG_20232",
+      "iteracoes": 13038,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 183.6339430999942
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p014/001/p014/resultado/ALG_20232/p014.json",
+      "registro_sha256": "183807202c5ff1622ce258c5c7e8e6ab2553c504d9c9bc464a273210a9e3328b",
+      "seed": 76382012
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 120.0,
+      "fo_360s": 120.0,
+      "fo_480s": 120.0,
+      "horizonte": 4757,
+      "id": "p015",
+      "instancia": "ALG_20241",
+      "iteracoes": 15078,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 156.54785039999115
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p015/001/p015/resultado/ALG_20241/p015.json",
+      "registro_sha256": "d2c826fe7650f0bef3557905d50abce58aec1a3478f27dcf0a7ebb24e94254f8",
+      "seed": 76382012
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 120.0,
+      "fo_360s": 115.0,
+      "fo_480s": 115.0,
+      "horizonte": 9514,
+      "id": "p016",
+      "instancia": "ALG_20241",
+      "iteracoes": 16431,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 280.2428454999899
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p016/001/p016/resultado/ALG_20241/p016.json",
+      "registro_sha256": "a206e46e5f519e2fed13ba8fa8655b1b8760fd8a93bc3a60059313bcd3913e44",
+      "seed": 76382012
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 750.0,
+      "fo_360s": 725.0,
+      "fo_480s": 725.0,
+      "horizonte": 9514,
+      "id": "p017",
+      "instancia": "ALG_20251",
+      "iteracoes": 12022,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 381.45083289999457
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p017/001/p017/resultado/ALG_20251/p017.json",
+      "registro_sha256": "3e71f273cc512d18f9ced64d9bfa965a445866ee358890eabd38ce0783728ccb",
+      "seed": 76382012
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 745.0,
+      "fo_360s": 735.0,
+      "fo_480s": 730.0,
+      "horizonte": 4757,
+      "id": "p018",
+      "instancia": "ALG_20251",
+      "iteracoes": 11426,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 201.35379749999265
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p018/001/p018/resultado/ALG_20251/p018.json",
+      "registro_sha256": "d08e718ec41931e49e3da43605fc4c36b1726c78891dcf1337de4ca7a1cde17b",
+      "seed": 76382012
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 135.0,
+      "fo_360s": 135.0,
+      "fo_480s": 135.0,
+      "horizonte": 4757,
+      "id": "p019",
+      "instancia": "VIX_20232",
+      "iteracoes": 13518,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 185.32062060000317
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p019/001/p019/resultado/VIX_20232/p019.json",
+      "registro_sha256": "23c17d4d1f9220acd812bc12da8df241a66ffa94f0b388512be36ded8d649059",
+      "seed": 76382012
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 135.0,
+      "fo_360s": 135.0,
+      "fo_480s": 135.0,
+      "horizonte": 9514,
+      "id": "p020",
+      "instancia": "VIX_20232",
+      "iteracoes": 14127,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 322.99910760000057
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p020/001/p020/resultado/VIX_20232/p020.json",
+      "registro_sha256": "90331f968481a062f5dfd420c1b08f59785356aa1281bb9fe148483f98b0ef40",
+      "seed": 76382012
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 30.0,
+      "fo_360s": 30.0,
+      "fo_480s": 30.0,
+      "horizonte": 9514,
+      "id": "p021",
+      "instancia": "VIX_20241",
+      "iteracoes": 13548,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 346.5474845999852
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p021/001/p021/resultado/VIX_20241/p021.json",
+      "registro_sha256": "4f40e53a76a58fddc8a9715d465841a20eb1571d77ec36e2965b06961576af70",
+      "seed": 76382012
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 30.0,
+      "fo_360s": 30.0,
+      "fo_480s": 30.0,
+      "horizonte": 4757,
+      "id": "p022",
+      "instancia": "VIX_20241",
+      "iteracoes": 13223,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 173.33491449999565
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p022/001/p022/resultado/VIX_20241/p022.json",
+      "registro_sha256": "0e6aeae56f6f4fe9d78b57956c52e53605150cd95321b2bdf507cd49f5be92c3",
+      "seed": 76382012
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 525.0,
+      "fo_360s": 525.0,
+      "fo_480s": 525.0,
+      "horizonte": 4757,
+      "id": "p023",
+      "instancia": "VIX_20251",
+      "iteracoes": 14397,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 168.26010530001076
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p023/001/p023/resultado/VIX_20251/p023.json",
+      "registro_sha256": "6aa860f6776a256d882a65f654f9e138cb149944c183fb3c265aebf6e2c56274",
+      "seed": 76382012
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 530.0,
+      "fo_360s": 530.0,
+      "fo_480s": 530.0,
+      "horizonte": 9514,
+      "id": "p024",
+      "instancia": "VIX_20251",
+      "iteracoes": 13200,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 355.7681484999921
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p024/001/p024/resultado/VIX_20251/p024.json",
+      "registro_sha256": "2770c70ec1f22273e1f127ac1b7f365ef89daf5cfec11543108b1c4b9bbbf41b",
+      "seed": 76382012
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 1315.0,
+      "fo_360s": 1300.0,
+      "fo_480s": 1300.0,
+      "horizonte": 4757,
+      "id": "p025",
+      "instancia": "ALG_20232",
+      "iteracoes": 14109,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 166.65143830000306
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p025/001/p025/resultado/ALG_20232/p025.json",
+      "registro_sha256": "d6d8d172754a00d65b1404f1db4d067e28a4a3ccc9298b6a19b7461e92c3cb11",
+      "seed": 76382013
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 1325.0,
+      "fo_360s": 1290.0,
+      "fo_480s": 1290.0,
+      "horizonte": 9514,
+      "id": "p026",
+      "instancia": "ALG_20232",
+      "iteracoes": 13470,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 337.36141179999686
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p026/001/p026/resultado/ALG_20232/p026.json",
+      "registro_sha256": "2b7fef983a8d914cdd4882cdc27b560f9c74a9be9c60aa6dc2f649f01340bf9a",
+      "seed": 76382013
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 120.0,
+      "fo_360s": 120.0,
+      "fo_480s": 120.0,
+      "horizonte": 9514,
+      "id": "p027",
+      "instancia": "ALG_20241",
+      "iteracoes": 16062,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 292.1661912999989
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p027/001/p027/resultado/ALG_20241/p027.json",
+      "registro_sha256": "dd0050e9bc71c2b9be511b57a928ed52d3556846ce31838dd98b2367bcc41568",
+      "seed": 76382013
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 115.0,
+      "fo_360s": 115.0,
+      "fo_480s": 115.0,
+      "horizonte": 4757,
+      "id": "p028",
+      "instancia": "ALG_20241",
+      "iteracoes": 15279,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 138.67488970000704
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p028/001/p028/resultado/ALG_20241/p028.json",
+      "registro_sha256": "5f4ccb54acd3c82c9e235a947cb39a7c936e1b0c49c24560df33995e38d2e777",
+      "seed": 76382013
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 735.0,
+      "fo_360s": 730.0,
+      "fo_480s": 725.0,
+      "horizonte": 4757,
+      "id": "p029",
+      "instancia": "ALG_20251",
+      "iteracoes": 12061,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 180.3111110000027
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p029/001/p029/resultado/ALG_20251/p029.json",
+      "registro_sha256": "c8d799e2da06d7afb5552ef22bf84332d2557fd24bd4532b9a4650618513217a",
+      "seed": 76382013
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 740.0,
+      "fo_360s": 730.0,
+      "fo_480s": 725.0,
+      "horizonte": 9514,
+      "id": "p030",
+      "instancia": "ALG_20251",
+      "iteracoes": 11832,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 394.3619706999889
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p030/001/p030/resultado/ALG_20251/p030.json",
+      "registro_sha256": "3eb9bfce3bce6e2df1bb575247a89357af6ef081a0c119ab45ed23aa1e8d319d",
+      "seed": 76382013
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 135.0,
+      "fo_360s": 135.0,
+      "fo_480s": 135.0,
+      "horizonte": 9514,
+      "id": "p031",
+      "instancia": "VIX_20232",
+      "iteracoes": 13163,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 352.2229126999882
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p031/001/p031/resultado/VIX_20232/p031.json",
+      "registro_sha256": "bb06da6e0081cbdf6583752966001c9b4e8a4a11c3e4af5812f8a66efae227ef",
+      "seed": 76382013
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 135.0,
+      "fo_360s": 135.0,
+      "fo_480s": 130.0,
+      "horizonte": 4757,
+      "id": "p032",
+      "instancia": "VIX_20232",
+      "iteracoes": 13757,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 165.77980679999746
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p032/001/p032/resultado/VIX_20232/p032.json",
+      "registro_sha256": "7e6ad61921b919d46df28db1331b8a3bfb7f4d499f7a409b6817668f142a1dd5",
+      "seed": 76382013
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 35.0,
+      "fo_360s": 35.0,
+      "fo_480s": 35.0,
+      "horizonte": 4757,
+      "id": "p033",
+      "instancia": "VIX_20241",
+      "iteracoes": 13826,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 166.52844319998985
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p033/001/p033/resultado/VIX_20241/p033.json",
+      "registro_sha256": "559f96f557cf15f4ea59367f518fb412f0961dbd723ac6b3f5fcb8f681e70770",
+      "seed": 76382013
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 35.0,
+      "fo_360s": 35.0,
+      "fo_480s": 35.0,
+      "horizonte": 9514,
+      "id": "p034",
+      "instancia": "VIX_20241",
+      "iteracoes": 13548,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 340.412387999997
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p034/001/p034/resultado/VIX_20241/p034.json",
+      "registro_sha256": "bf3df69a9d90f6e5db87869949f153a5519b7f03fa36430473f1a7ec867cc099",
+      "seed": 76382013
+    },
+    {
+      "braco": "h9514",
+      "factivel": true,
+      "fo_180s": 530.0,
+      "fo_360s": 530.0,
+      "fo_480s": 525.0,
+      "horizonte": 9514,
+      "id": "p035",
+      "instancia": "VIX_20251",
+      "iteracoes": 14788,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 9515,
+        "no_prazo": true,
+        "tempo_total_s": 303.17650549998507
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p035/001/p035/resultado/VIX_20251/p035.json",
+      "registro_sha256": "d99611cde18da69572d2223eb496a97b943e20fa80b535d14bbbdeaac5078407",
+      "seed": 76382013
+    },
+    {
+      "braco": "h4757",
+      "factivel": true,
+      "fo_180s": 530.0,
+      "fo_360s": 530.0,
+      "fo_480s": 530.0,
+      "horizonte": 4757,
+      "id": "p036",
+      "instancia": "VIX_20251",
+      "iteracoes": 13536,
+      "limite_s": 480,
+      "metodo": "alns",
+      "parallel": 1,
+      "primeiro_piso": {
+        "iteracao": 4758,
+        "no_prazo": true,
+        "tempo_total_s": 167.22183809999842
+      },
+      "problema": "ufes",
+      "registro": "outputs/ufes/alns/campanhas/horizontes_iccsa_vix/tarefas/p036/001/p036/resultado/VIX_20251/p036.json",
+      "registro_sha256": "fc6330aa9a36c11cff21d16b797d90693e21a05af20424459cead8d54796d6d8",
+      "seed": 76382013
+    }
+  ]
+}

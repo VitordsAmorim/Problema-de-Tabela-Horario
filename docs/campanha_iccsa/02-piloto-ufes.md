@@ -134,3 +134,30 @@ preserva cada tentativa e confere os hashes dos recibos existentes. O relatório
 `resumo_horizontes.json` identifica a decisão, o manifesto e a revisão do estudo.
 O [executor](../../timetable/experiments/horizontes_iccsa.py) também aceita
 `auditar-sementes` para consultar o acervo local e `status` para contar recibos publicados.
+
+### Resultado do estudo térmico
+
+A VIX executou os 18 pares na revisão `b61c3076`. As 36 grades passaram pela
+reavaliação completa na Brisingr. A decisão congelada mantém **H = 4.757** na
+comparação oficial UFES a 480 s. A tabela mostra a mediana da função objetivo (FO)
+das três sementes em cada marco. A última coluna usa o ganho de H = 9.514, calculado
+separadamente em cada par antes de tomar a mediana. FO menor indica melhor grade.
+
+| Treino | H = 4.757 aos 180 / 360 / 480 s | H = 9.514 aos 180 / 360 / 480 s | Ganho pareado mediano aos 480 s |
+|---|---:|---:|---:|
+| ALG_20232 | 1.295 / 1.290 / 1.290 | 1.315 / 1.290 / 1.290 | 0,00% |
+| ALG_20241 | 120 / 120 / 115 | 120 / 120 / 120 | −4,35% |
+| ALG_20251 | 735 / 730 / 725 | 740 / 730 / 725 | 0,00% |
+| VIX_20232 | 135 / 135 / 135 | 135 / 135 / 135 | 0,00% |
+| VIX_20241 | 35 / 30 / 30 | 35 / 35 / 35 | 0,00% |
+| VIX_20251 | 530 / 530 / 530 | 530 / 530 / 530 | 0,00% |
+
+As 18 FO de referência foram positivas. H = 9.514 melhorou a FO em cinco pares,
+empatou em seis e piorou em sete. Nenhuma instância atingiu o limiar de ganho
+mediano de 5%, e a mediana das seis medianas foi 0%. Em VIX_20241, por exemplo,
+duas sementes empataram e a terceira passou de 30 para 35.
+
+Todas as buscas chegaram à temperatura mínima dentro do prazo. Dobrar H adiou
+esse instante de 167,74 s para 338,89 s em mediana, sem o ganho de FO exigido pela
+regra de treino. Os 18 pares e os marcos individuais permitem conferir a decisão.
+[Dados do estudo térmico](../../outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/horizontes_ufes.json).
