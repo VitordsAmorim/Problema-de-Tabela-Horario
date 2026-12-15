@@ -40,23 +40,26 @@ Universidade Federal do Espírito Santo, Alegre, ES, Brasil\\
 \maketitle
 
 \begin{abstract}
-Quando o prazo para preparar uma tabela-horário é limitado, com que frequência
-cada método entrega uma grade factível e quanto se ganha ao prolongar a busca?
-Comparamos uma busca adaptativa em vizinhança ampla (ALNS) e um algoritmo
-genético de chaves aleatórias enviesadas (BRKGA). A seleção reativa do ALNS
-considera o custo das candidatas após o reparo, inclusive das rejeitadas.
+Na universidade, montar o quadro de aulas de cada semestre exige conciliar
+os horários das turmas e dos professores com a disponibilidade de salas e
+laboratórios. Mudar uma aula para o único
+horário livre de um laboratório pode obrigar estudantes a escolher entre
+duas disciplinas ou deixar um professor com várias horas vagas entre aulas.
+Com que frequência é possível obter, dentro do prazo, uma grade que atenda
+a todas as regras obrigatórias? Vale a pena esperar mais para melhorá-la?
+Comparamos uma busca adaptativa em vizinhança ampla com seleção reativa
+(ALNS) e um algoritmo genético de chaves aleatórias enviesadas (BRKGA).
+O custo da grade é a soma das penalidades por preferências não atendidas.
 No diagnóstico histórico do ITC-2007, com 180 segundos por execução e uma
-semente por instância, os dois métodos entregaram grades factíveis nas 21
-instâncias. O ALNS obteve menor custo em todas. Na Universidade Federal do
-Espírito Santo (UFES), a capacidade das salas é obrigatória. Em uma coleta
-histórica de 180 segundos nas 12 instâncias institucionais, o ALNS entregou
-480 grades em 480 buscas e o BRKGA, 440. As 40 buscas sem grade concentraram-se
-em um semestre de Alegre. Em um piloto separado nas seis instâncias de treino
-da UFES, todas as 36 buscas já tinham grade factível aos 180 segundos.
+semente por instância, ambos produziram grades factíveis nas 21 instâncias.
+O ALNS obteve menor custo em todas. Nos cursos de Computação da Universidade
+Federal do Espírito Santo (UFES), uma coleta histórica com o mesmo prazo
+abrangeu 12 instâncias. O ALNS entregou grades factíveis em todas as 480
+buscas e o BRKGA, em 440. Em um piloto separado nas seis instâncias de
+treino da UFES, todas as 36 buscas já tinham grade factível aos 180 segundos.
 Entre 360 e 480 segundos, o BRKGA reduziu o custo em 11 de 18 buscas e o
-ALNS em duas. O ALNS terminou com menor custo nos 18 pares. Nesse piloto,
-o tempo adicional permitiu refinar grades já disponíveis. A avaliação com
-dez sementes nas instâncias reservadas permanece pendente.
+ALNS, em duas. Ao final, o ALNS obteve menor custo nos 18 pares.
+A avaliação com dez sementes nas instâncias reservadas permanece pendente.
 \keywords{Tabela-horário universitária \and Busca adaptativa \and Chaves aleatórias
 \and Otimização combinatória}
 \end{abstract}
