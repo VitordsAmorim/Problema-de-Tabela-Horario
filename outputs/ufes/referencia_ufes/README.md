@@ -91,6 +91,16 @@ quinta no 3. Essas cinco violações ocorrem em todas as atribuições de `FPW`,
 de segunda e quarta no horário 4 admitem Gio ou Simone.
 [Instância ALG_20241](../../../data/instances/ufes/ALG_20241.txt).
 
+Para propor uma correção de 2024/1, foram comparadas as realocações que mudam o período
+de `EMPRENDCC` e de apenas uma das duas aulas que ocupavam a S4 na quinta no horário 3.
+As demais mudanças restringem-se à troca de sala nos quatro conflitos identificados.
+Entre as 42 grades factíveis nesse recorte, uma única atingiu a menor FO, **9.175**,
+nas quatro atribuições possíveis de `FPW`. Nela, `EMPRENDCC` vai para quinta no horário 3
+e `LOGCOMP1` para sexta no horário 0, ambas na S4. A S9 recebe `ALGNUM` no horário 2
+e `LINAUT` no horário 3, na quinta e na sexta. A proposta aloca as 79 aulas e sua
+correspondência com a oferta praticada depende de confirmação do professor Edmar.
+[TXT proposto para conferência](conferencia/proposta_ALG_20241.txt).
+
 Para conferir os dois originais na raiz do repositório, execute
 `.\.venv\Scripts\python.exe scripts/analises/avaliar_manual_ufes.py`.
 A opção `--grade INSTANCIA TXT` permite avaliar um arquivo com docentes explícitos.
