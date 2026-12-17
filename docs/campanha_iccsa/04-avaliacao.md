@@ -82,6 +82,9 @@ Uma retomada confere os artefatos existentes antes de reaproveitar o certificado
 - O **contraste principal** em cada problema compara ALNS reativo e BRKGA de uma chave.
   O **contraste secundário ITC** compara uma e duas chaves depois das sintonias próprias.
   Condicionar a interpretação aos respectivos modelos, instâncias e prazos.
+  No ITC, declarar o [esforço adicional de sintonia de uma chave](03-sintonia-itc.md#justificativa-para-manter-a-sintonia-de-duas-chaves)
+  nos dois contrastes. O contraste secundário compara as configurações selecionadas
+  para cada representação. O efeito isolado do número de chaves permanece em aberto.
 - Para medir **factibilidade**, contar quantas das dez buscas chegaram a uma grade factível no
   prazo. Registrar a ausência de incumbente, interrupções e falhas técnicas separadamente.
   Conferir a matriz completa antes de consolidar. Manter um registro por tentativa.

@@ -22,6 +22,10 @@ reserva os dois períodos obrigatórios de `Bibgra`. As oito elites falharam nas
 seleção de `b61c3076` permanece inconclusiva. A revisão mantém o decodificador,
 o prazo de 78 s e a regra de seleção. As duas novas rodadas e a nova seleção
 usam sementes e pastas próprias. Relatar separadamente esse esforço adicional.
+O autor manteve o racing e a seleção originais de duas chaves com RCL 2–8.
+As chaves independentes permitiram obter grades factíveis em todas as 15 buscas
+com RCL 2 em `comp05` no racing. O estudo controlado sobre o número de chaves ficou
+como pendência complementar da dissertação.
 [Diagnóstico e protocolo](docs/campanha_iccsa/03-sintonia-itc.md#revisão-de-uma-chave-após-comp05).
 
 ## 14/12/2026 — Escolha do horizonte UFES e candidatas do ALNS ITC

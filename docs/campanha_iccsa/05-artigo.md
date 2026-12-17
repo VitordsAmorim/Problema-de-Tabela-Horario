@@ -17,6 +17,12 @@ referência da coleta que ele descreve.
 | Avaliação ITC | Para as sete instâncias finais, resumir factibilidade e FO das dez buscas por método em 78 s. Usar as mesmas linhas de BRKGA de uma chave para o contraste principal e para o contraste entre representações. |
 | Síntese para o texto | Relatar efeitos por instância, dispersão entre sementes, cobertura e incerteza. Identificar nas comparações com a literatura o conjunto de instâncias, a medida publicada e o benchmark de cada máquina. |
 
+Ao descrever o treino no artigo e na dissertação, recuperar a
+[justificativa para manter a sintonia de duas chaves](03-sintonia-itc.md#justificativa-para-manter-a-sintonia-de-duas-chaves).
+Relatar a seleção inconclusiva, o diagnóstico de `comp05` no treino e o custo
+adicional efetivamente incorrido na revisão de uma chave. Distinguir o orçamento
+de 78 s por busca do esforço acumulado de ajuste de cada versão.
+
 ## Fechamento da entrega
 
 1. Conferir os 120 registros oficiais da UFES e os 210 do ITC contra o plano congelado.

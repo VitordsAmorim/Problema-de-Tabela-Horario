@@ -144,6 +144,42 @@ sem garantia de sucesso em 78 s. A reconstrução não integra a amostra da VIX.
   Antes dele, conferir a procedência das três seleções em suas respectivas revisões.
   [Execução na VIX](README.md#novo-treino-de-uma-chave-no-itc).
 
+### Justificativa para manter a sintonia de duas chaves
+
+A decisão de repetir apenas o treino de uma chave decorre do diagnóstico em
+`comp05`, instância do conjunto de treinamento. Com duas chaves, a prioridade da
+aula e a posição na lista restrita de candidatos (RCL) são codificadas separadamente.
+Essa independência permite sequências de inserção inacessíveis à chave compartilhada
+com RCL 2. O exemplo validado e as 15 grades factíveis em 15 buscas do racing de
+duas chaves com RCL 2 em `comp05` demonstram que esse valor é admissível nessa
+representação. Excluí-lo eliminaria uma opção viável. Por isso, mantêm-se o domínio
+2–8, as duas rodadas originais e a seleção já iniciada para duas chaves. A decisão
+foi tomada antes de conhecer os resultados dessa seleção e das instâncias reservadas.
+
+**Alcance da comparação no artigo e na dissertação.** A pergunta é qual desempenho
+cada representação entrega em 78 s após sua própria sintonia. Os domínios de
+população também diferem (3–16 e 3–40, respectivamente). A repetição de uma chave
+acrescenta esforço e aproveita informação obtida no treino original. Assim, as
+diferenças observadas na avaliação refletem o conjunto de escolhas de cada versão.
+Atribuir uma diferença exclusivamente ao número de chaves exige um estudo controlado
+separado, registrado nas [pendências da dissertação](../PENDENCIAS.md#pendências-de-escrita-e-melhoria-do-trabalho).
+
+**Contabilização.** Informar por braço as chamadas solicitadas e realizadas, as
+buscas de seleção e o tempo de máquina. A primeira sintonia de uma chave consumiu
+599 das 600 chamadas solicitadas e a seleção inconclusiva consumiu 630 buscas.
+A revisão prevê outras 600 chamadas e 70 buscas por candidata distinta. Em duas
+chaves, o racing consumiu 586 das 600 chamadas e a seleção prevê 630 buscas.
+Apresentar o custo acumulado de cada braço, mesmo preservando em separado os
+resultados da primeira tentativa. O mesmo prazo por busca não iguala esses totais.
+
+Na campanha ICCSA da VIX, o limite de **78 s por busca** consta nas 84 medições
+do piloto de cada BRKGA, nas 1.185 avaliações dos dois racings originais e nas 630
+buscas da seleção original de uma chave. A seleção de duas chaves e o novo treino
+de uma chave mantêm esse limite por plano. O tempo total registrado pode incluir
+o encerramento e a validação. O [avaliador do prazo](../../timetable/experiments/comparacao/adaptadores.py)
+considera a melhor solução factível disponível até o limite, incluindo o tempo
+gasto na formação da população inicial.
+
 ## Orçamento do irace e janelas de máquina
 
 Cada braço recebe **duas rodadas independentes com `maxExperiments = 300` por rodada**.

@@ -152,6 +152,18 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
 
 ### Pendências de escrita e melhoria do trabalho
 
+- [ ] **8a. Estudo de sensibilidade do número de chaves no BRKGA ITC para a dissertação.**
+  Investigar quanto muda a factibilidade e a qualidade ao variar apenas a representação.
+  Planejar um estudo complementar em `comp01`–`comp14`, separado da escolha das elites
+  e da avaliação oficial. Fixar previamente valores comuns de população, frações de
+  elite e de mutantes, probabilidade de herança e RCL na faixa compartilhada de 3 a 8.
+  Parear as duas versões por instância e sementes inéditas, com a mesma API, máquina,
+  uma thread e 78 s por busca. Comparar cobertura no prazo, tempo até a primeira
+  grade factível e FO das grades factíveis, com dispersão e resultados por instância.
+  **Fecha com** plano prévio, registros identificados e análise pareada. É um estudo
+  opcional, independente da análise oficial sem `comp15`, sem nova sintonia de duas
+  chaves ou condição adicional para o ICCSA.
+  [Justificativa e limites da comparação](campanha_iccsa/03-sintonia-itc.md#justificativa-para-manter-a-sintonia-de-duas-chaves).
 - [ ] **9. Reconciliar as tabelas do artigo e da dissertação com a coleta oficial.**
   Comparar qualidade com a referência Manual, os certificados MILP e as referências UD2
   aplicáveis. Mostrar cobertura, dispersão, diferenças por instância e evolução da FO.
