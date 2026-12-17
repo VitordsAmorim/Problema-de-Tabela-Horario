@@ -1,13 +1,11 @@
-# Reconstrução Manual das grades UFES de Vitória
+# Referência Manual das grades da UFES
 
-Finalidade: calcular, com a função objetivo atual do projeto, o valor das grades de horário
-que a UFES ofertou em Vitória (CC e EC) em 2023/2, 2024/1, 2025/1, 2025/2, 2026/1 e 2026/2.
-É a referência "Manual" da versão SBPO preservada e da dissertação. Os scripts específicos, as escolhas de
-sala, as soluções, os resultados e o arquivo numérico consumido pelos dois documentos ficam
-nesta pasta. O fluxo lê as entradas aprovadas em `data/` e os pesos em `config/`, identificados
-por SHA-256 no manifesto, e reutiliza o avaliador canônico de `timetable/`. Essas dependências
-compartilhadas não são duplicadas. O recálculo não altera entradas, parâmetros, iniciais ou
-campanhas, nem executa o ALNS.
+O artigo para o ICCSA 2027 e a dissertação usam como referência Manual a FO da grade
+institucional avaliada no modelo UFES. Para Vitória (CC e EC), há valores publicados para
+2023/2, 2024/1, 2025/1, 2025/2, 2026/1 e 2026/2. O manifesto identifica por SHA-256
+as instâncias, as grades, os pesos e as saídas. A seção sobre os dois TXT de Alegre registra
+a cobertura, a factibilidade e a docência que cada semestre permite determinar.
+[Grades recebidas de Alegre](#grades-recebidas-de-alegre).
 
 ## Resultado atual
 
@@ -17,8 +15,8 @@ curso, sem optativas, um perfil por período. VIX_20232 e VIX_20241 mantêm seu 
 Cadastro vigente: LabGrad1
 com 44 lugares, LabGrad2 com 30, LabGrad3 com 45 e LabGrad4 com 45 a partir de 2024/1.
 TXT, CSV, Excel, valores LaTeX e manifesto usam a mesma avaliação no Python 3.11.9.
-O manifesto registra a execução e os hashes. Os PDF finais permanecem nas pastas de
-compilação da versão SBPO e da dissertação, que consomem `resultados/valores_manual.tex`.
+O manifesto registra a execução e os hashes. O artigo ICCSA, a dissertação e a versão
+preservada do SBPO leem `resultados/valores_manual.tex`.
 
 As ambiguidades de sala são decisões de reconstrução: escolhe-se um recurso admissível,
 priorizando os locais publicados. Uma escolha automática não confirma o local histórico.
@@ -61,6 +59,45 @@ substituir a avaliação corrente nem permitir comparação entre entradas difer
   (seg/qua 15h-17h) é de outra professora. Pelo turno do currículo, COMPSOC_CC recebe essa
   turma e as duas janelas de JOSE na quarta (100 na FO) decorrem dessa simplificação da
   instância, que vale igualmente para o ALNS.
+
+## Grades recebidas de Alegre
+
+Em 17/12/2026, o professor Edmar enviou ao autor as grades de 2023/2 e 2024/1. Os pacotes
+de cada instância preservam os bytes dos originais. Cada linha informa disciplina, recurso,
+dia e horário, com índices a partir de zero. O TXT avaliado em Vitória contém também uma
+quinta coluna com o professor. Para Alegre, o cadastro identifica o docente quando há um
+único elegível. Nos demais encontros, o diagnóstico considera cada atribuição permitida
+pelo modelo, mantendo os horários e os recursos recebidos.
+[TXT de 2023/2](../../../data/pacotes_instancias/ufes/ALG_20232/fontes_originais/ALG_20232_SolManual.txt) ·
+[TXT de 2024/1](../../../data/pacotes_instancias/ufes/ALG_20241/fontes_originais/ALG_20241_SolManual.txt).
+
+| Instância | Disciplinas | Aulas recebidas / previstas | Atribuições docentes factíveis | FO |
+|---|---:|---:|---:|---|
+| ALG_20232 | 50 | 94/94 | 16/16 | Dez valores possíveis entre 11.535 e 12.885 |
+| ALG_20241 | 43 | 79/79 | 0/4 | Indisponível por violação de restrições obrigatórias |
+
+Em 2023/2, a instância determina o docente de 90 das 94 aulas. Falta identificar quem
+ministrou cada encontro de `INTROINFO` (Larice ou Alex,
+quarta no horário 5 e sexta no 4) e de `PROG1SI` (Dayan ou Edmar, segunda e quinta no 5).
+As atribuições afetam as janelas e a sobrecarga docente. O diagnóstico identifica os quatro
+encontros pela linha do TXT e informa as seis parcelas ponderadas de cada atribuição factível.
+[Docentes da instância](../../../data/instances/ufes/ALG_20232.txt) ·
+[Diagnóstico e hashes das entradas](resultados/diagnostico_manual_alegre.json).
+
+Em 2024/1, a sala S4 recebe simultaneamente `CIRCDIG` e `ALGNUM` na quinta no horário 2,
+`LOGCOMP1` e `LINAUT` na quinta no 3, `CALCB` e `ALGNUM` na sexta no 2, e `ALGLIN` e
+`LINAUT` na sexta no 3. `EMPRENDCC` aparece na terça no horário 2 e a instância a fixa na
+quinta no 3. Essas cinco violações ocorrem em todas as atribuições de `FPW`, cujos encontros
+de segunda e quarta no horário 4 admitem Gio ou Simone.
+[Instância ALG_20241](../../../data/instances/ufes/ALG_20241.txt).
+
+Para conferir os dois originais na raiz do repositório, execute
+`.\.venv\Scripts\python.exe scripts/analises/avaliar_manual_ufes.py`.
+A opção `--grade INSTANCIA TXT` permite avaliar um arquivo com docentes explícitos.
+`--saida ARQUIVO.json` grava as atribuições e os hashes em um novo arquivo. O comando
+retorna 0 quando determina a FO Manual de todas as grades, e 1 quando alguma depende de
+confirmação docente ou é infactível.
+[Script de avaliação](../../../scripts/analises/avaliar_manual_ufes.py).
 
 ## Conteúdo
 

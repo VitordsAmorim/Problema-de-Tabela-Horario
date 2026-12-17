@@ -171,6 +171,10 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   cada célula ligada a execuções ou certificados, resumo e conclusão coerentes com os
   resultados e PDFs dos dois textos conferidos. As etapas antigas D1–D5 ficam cobertas
   pelos itens 6, 8 e 9. [Entrega dos textos](campanha_iccsa/05-artigo.md).
+  Para fechar a referência Manual de Alegre em 2023/2, confirmar com Edmar a docência
+  dos quatro encontros de `INTROINFO` e `PROG1SI`. Em 2024/1, conferir os quatro
+  choques da sala S4, a fixação de `EMPRENDCC` e os docentes dos dois encontros de `FPW`.
+  [Fontes e avaliação dos dois semestres](../outputs/ufes/referencia_ufes/README.md#grades-recebidas-de-alegre).
 - [ ] **10. Fechar a revisão autoral e a submissão.** Conferir contribuições, fontes,
   descrição dos métodos, limitações e linguagem em português. Depois, o autor prepara o inglês.
   Confirmar categoria no ESS, autoria, ordem, afiliações, correspondente, ORCIDs e declarações

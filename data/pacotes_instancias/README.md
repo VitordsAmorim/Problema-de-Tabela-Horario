@@ -255,6 +255,8 @@ favorecendo a estabilidade de sala. A **referência Manual** do artigo e da diss
 prioriza os locais publicados e já está concluída para os seis semestres de Vitória.
 Em VIX_20262, por exemplo, a FO da referência projetada é 1.535 e a do Manual é 1.555.
 As comparações com o Manual usam as mesmas entradas e pesos e conservam as premissas de
-salas, malha de duas horas, perfis e vínculos. Para Alegre, o `gap_M` fica indisponível
-enquanto faltarem grades institucionais completas comparáveis.
-[Resultados e premissas do Manual](../../outputs/ufes/referencia_ufes/README.md).
+salas, malha de duas horas, perfis e vínculos. Em Alegre, os TXT recebidos do professor
+Edmar estão em `ALG_20232/fontes_originais/` e `ALG_20241/fontes_originais/` sob `ufes/`.
+O cálculo do `gap_M` em 2023/2 aguarda a identificação dos docentes. Em 2024/1, a
+grade recebida apresenta conflitos de sala e uma divergência de horário fixo.
+[Resultados e premissas do Manual](../../outputs/ufes/referencia_ufes/README.md#grades-recebidas-de-alegre).
