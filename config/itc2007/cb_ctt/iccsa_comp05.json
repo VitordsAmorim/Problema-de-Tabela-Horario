@@ -1,0 +1,20 @@
+{
+  "nome": "iccsa2027_itc_vix_78s_brkga_uma_chave_rcl3",
+  "rcl_tamanho": [3, 8],
+  "seeds_irace": [863211, 863212],
+  "sementes_selecao": [864011, 864012, 864013, 864014, 864015],
+  "auditoria_brisingr": {
+    "sementes_sha256": "6f2119ccb4d811831af43433c9ce03a4828122ff1e30f9c0c877b8c83c6fc080",
+    "colisoes": 0,
+    "checkout": {"arquivos": 3090, "registros_busca": 3366, "csv_irace": 6, "linhas_csv_irace": 476},
+    "worktrees_adicionais": 4
+  },
+  "origem": {
+    "revisao": "b61c3076e000cca4ca3a89ed4441ca45fe0e7468",
+    "racing_sha256": "81a7827503d68158511bcb16aea906ccb7127853e9f1869a72d4461cd441d3bc",
+    "selecao_sha256": "4a2b4e523616a39a8e49d543a4d51458042d4932d6213e2fdabc61f61b58a2ff",
+    "resumo_sha256": "50d81da2ceeb36926698d32517aef07dac97da65a213011293c5040b0c491dac"
+  },
+  "decisao_treino": "A seleção original de uma chave foi inconclusiva. Em comp05, nenhum dos 26 prefixos com RCL 2 permite alocar Bibgra nos dois horários exclusivos. Restringir a RCL a 3–8 nas 14 instâncias de treino, mantendo população 3–16 e o decodificador original.",
+  "justificativa_orcamento": "Esforço adicional exclusivo do BRKGA de uma chave no ITC. Duas rodadas de 300 chamadas solicitadas, 78 s por busca, uma thread. Reavaliar as elites distintas e a referência em cinco sementes comuns às candidatas, com 70 blocos por candidata."
+}

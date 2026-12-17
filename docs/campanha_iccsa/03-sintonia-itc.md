@@ -80,6 +80,70 @@ uma hipótese sobre diversidade. As duas sementes não isolam o efeito de cada f
 nem sustentam um novo corte da população. As ausências contam na taxa de sucesso
 e ficam sem FO oficial. A conferência na VIX lê as coleções e os certificados originais.
 
+## Revisão de uma chave após comp05
+
+O autor aprovou refazer somente o racing e a seleção do BRKGA de uma chave no ITC.
+A seleção original de `b61c3076` permanece inconclusiva. As oito elites tiveram
+0/40 buscas factíveis em `comp05` e zero indivíduos factíveis em 76.917 avaliações
+de cromossomos. A referência com RCL 3 obteve 5/5. As demais 13 instâncias tiveram
+585/585. As 16 buscas sem grade do racing original ocorreram na mesma instância,
+todas com RCL 2. O racing de duas chaves obteve 15/15 com RCL 2 nessa instância.
+Essas contagens descrevem as buscas da VIX. A demonstração abaixo isola a causa.
+
+### Por que a construção fica bloqueada
+
+Em [comp05](../../data/instances/itc2007/cb_ctt/comp05.ctt), seis disciplinas
+conflitam duas a duas. `LetIta1`, `LinLetLat1`, `StoCon`, `StoMod1` e `StoArtMod1`
+somam 13 aulas com 14 períodos na união das disponibilidades. `Bibgra` acrescenta
+três aulas e somente dois períodos exclusivos. As 16 aulas exigem os 16 períodos
+distintos. Portanto, `Bibgra` precisa usar o 5º e o 6º períodos do 3º dia
+(`2 4` e `2 5` no arquivo, com índices a partir de zero). A preferência por dias
+distintos é uma restrição suave.
+
+O [decodificador](../../timetable/solver/brkga/itc2007.py) prioriza o menor número
+de combinações disponíveis de dia, período e sala. `Bibgra` e `BibgraCS` empatam
+inicialmente com 54 cada. Uma vez escolhido o primeiro curso, o critério determina
+as seis primeiras alocações em dois grupos de três. `BibgraCS` influencia a escolha
+das salas e está fora do conjunto de seis disciplinas acima.
+
+Com uma chave compartilhada, as aulas de cada curso entram em ordem crescente das
+chaves. Para uma lista de dois candidatos, as posições possíveis são `111`, `112`,
+`122` e `222`. Entre os 16 pares de sequências por ordem dos cursos, três exigiriam
+que a primeira chave no intervalo superior precedesse uma do inferior. Restam 13
+pares por ordem, ou 26 prefixos. Em 25 deles, `Bibgra` perde ambos os períodos
+exclusivos. No restante, perde um. Sem realocação posterior, nenhum cromossomo
+com uma chave e RCL 2 completa a grade, qualquer que seja a duração da busca.
+
+O [teste reproduzível](../../tests/itc2007/test_comp05.py) enumera esses prefixos
+e verifica a prioridade a cada inserção. Os registros compactos da VIX preservam
+as métricas da melhor solução inicial. Na reconstrução local, essas métricas
+coincidiram nas 45 buscas. Com o mesmo quarto cromossomo da semente `864001`,
+o validador oficial confirmou 150/152 aulas com RCL 2 e 152/152 com RCL 3.
+Também foram verificadas grades factíveis com chaves reescaladas para RCL 4–8
+e com duas chaves independentes e RCL 2. São exemplos de alcançabilidade,
+sem garantia de sucesso em 78 s. A reconstrução não integra a amostra da VIX.
+
+### Decisão para a nova coleta
+
+- [Decisão congelada](../../config/itc2007/cb_ctt/iccsa_comp05.json) e
+  [espaço exclusivo](../../tuning/irace/comparacao/brkga_itc_uma_chave_rcl3_parameters.txt).
+  RCL inteira **3–8** em todo o treino de uma chave. População 3–16, referência
+  com população 16 e RCL 3, demais parâmetros, API C++, decodificador, instâncias,
+  pesos e limite de 78 s permanecem iguais. O braço de duas chaves mantém RCL 2–8. ALNS e
+  UFES seguem seus planos originais.
+- Duas rodadas novas com `maxExperiments = 300`, sementes `863211` e `863212`.
+  Apenas as elites distintas dessas rodadas e a referência disputam os mesmos
+  70 blocos de `comp01`–`comp14` com `864011`–`864015`. As sete novas sementes
+  passaram pela auditoria local. A VIX confere seu acervo antes de gravar o
+  primeiro manifesto. Conferir também os sorteios reais antes da seleção.
+- Mantém-se o menor posto médio único com **70/70** buscas factíveis. Empate
+  ou cobertura insuficiente da primeira colocada encerra a etapa sem vencedora.
+  Preservar os dois lotes separadamente e relatar o esforço adicional de sintonia
+  de uma chave. A seleção inicial não fornece candidatas nem observações à nova.
+- Reservam-se `comp15`–`comp21` e `865001`–`865010` para o teste oficial.
+  Antes dele, conferir a procedência das três seleções em suas respectivas revisões.
+  [Execução na VIX](README.md#novo-treino-de-uma-chave-no-itc).
+
 ## Orçamento do irace e janelas de máquina
 
 Cada braço recebe **duas rodadas independentes com `maxExperiments = 300` por rodada**.
@@ -95,7 +159,7 @@ BRKGAs é **180** (quatro e quatro). A biblioteca recusa a proposta de 200 no AL
 O esforço comum de 300 atende ao piso técnico e à janela disponível. A estabilidade
 da escolha será medida no treino com as duas rodadas e as reavaliações. O
 [teste com custo sintético](../../tests/experiments/test_comparacao_irace.py)
-executa as seis rodadas no pacote instalado, com os espaços e as sementes do protocolo.
+exercita as seis rodadas originais e as duas da revisão no pacote instalado.
 [Manual do irace](https://cloud.r-project.org/web/packages/irace/refman/irace.html).
 
 | Etapa | Buscas ou chamadas previstas | Tempo nominal | Janela |
@@ -113,7 +177,7 @@ candidatas, a conclusão dos blocos e o trabalho fora do target afetam o tempo d
 
 ## Seleção e retomada
 
-Os seis valores de `seeds_irace` identificam rodadas independentes. O irace sorteia
+Na coleta original, os seis valores de `seeds_irace` identificam rodadas independentes. O irace sorteia
 internamente as sementes das buscas de cada rodada e as exporta em `sementes.csv`.
 A seleção aplica as mesmas cinco sementes (`864001`–`864005`) a cada configuração
 finalista nas 14 instâncias de treino. As dez oficiais (`865001`–`865010`) ficam

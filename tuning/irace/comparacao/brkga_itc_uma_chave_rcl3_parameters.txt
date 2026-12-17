@@ -1,0 +1,6 @@
+# ICCSA, revisão de uma chave após comp05. População calibrada na VIX.
+populacao             "" i (3, 16)
+fracao_elite          "" r (0.10, 0.35)
+fracao_mutantes       "" r (0.05, 0.30)
+probabilidade_elite   "" r (0.55, 0.90)
+rcl_tamanho           "" i (3, 8)

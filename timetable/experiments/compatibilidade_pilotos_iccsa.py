@@ -14,10 +14,13 @@ MANIFESTO = "outputs/ufes/alns/campanhas/pilotos_iccsa_vix/manifesto.json"
 MANIFESTO_SHA = "35c5a214f14be8b29d8c74f56b930305f3747ef6f814cc87e576fe0885b82ba2"
 FONTES_PILOTO = "f125d92472ce2d17b5bac7efefb1fab1870a6b1a6082ff28cbf922732d6e4c3c"
 TRANSICAO = "config/ufes/iccsa_transicao_pilotos.json"
+TRANSICAO_COMP05 = "config/itc2007/cb_ctt/iccsa_transicao_comp05.json"
 
 
 @lru_cache(maxsize=4)
-def _conferir_transicao(raiz: Path, revisao: str, checkout_anterior: str) -> None:
+def _conferir_transicao(
+    raiz: Path, revisao: str, checkout_anterior: str, *, comp05: bool = False,
+) -> None:
     def git(*args: str) -> bytes:
         return subprocess.check_output(["git", *args], cwd=raiz, timeout=60)
 
@@ -25,10 +28,11 @@ def _conferir_transicao(raiz: Path, revisao: str, checkout_anterior: str) -> Non
         raise ValueError("A revisão em execução diverge do checkout")
     # Cada alteração anterior à entrega foi revisada. Recusar alterações posteriores
     # em fontes de busca, domínios, dependências e nos próprios módulos de coordenação.
-    previstos = json.loads((raiz / TRANSICAO).read_bytes())["blobs_git"]
+    tabela = TRANSICAO_COMP05 if comp05 else TRANSICAO
+    previstos = json.loads((raiz / tabela).read_bytes())["blobs_git"]
     caminhos = git("diff", "--name-only", "--no-renames", "-z", PILOTO, revisao, "--", *CAMINHOS)
     mudaram = {p.decode() for p in caminhos.split(b"\0") if p}
-    if mudaram != set(previstos) | {TRANSICAO}:
+    if mudaram != set(previstos) | {tabela}:
         raise ValueError("A revisão difere da transição documentada dos pilotos ICCSA")
     for nome, blob in previstos.items():
         if git("rev-parse", f"{revisao}:{nome}").decode().strip() != blob:
@@ -52,7 +56,9 @@ def _conferir_transicao(raiz: Path, revisao: str, checkout_anterior: str) -> Non
         raise ValueError("Bytes das fontes comuns incompatíveis com o checkout original da VIX")
 
 
-def conferir_codigo_piloto(raiz: Path, codigo_piloto: dict, codigo: dict) -> None:
+def conferir_codigo_piloto(
+    raiz: Path, codigo_piloto: dict, codigo: dict, *, comp05: bool = False,
+) -> None:
     """Uma campanha nova pode citar o piloto; cada retomada conserva seu próprio commit."""
     if codigo == codigo_piloto:
         return
@@ -63,4 +69,5 @@ def conferir_codigo_piloto(raiz: Path, codigo_piloto: dict, codigo: dict) -> Non
     if (sha256_arquivo(manifesto) != MANIFESTO_SHA
             or json.loads(manifesto.read_bytes())["codigo"] != codigo_piloto):
         raise ValueError("Código ou manifesto do piloto da VIX divergente")
-    _conferir_transicao(raiz.resolve(), codigo["commit"], codigo_piloto["checkout_sha256"])
+    _conferir_transicao(raiz.resolve(), codigo["commit"], codigo_piloto["checkout_sha256"],
+                        comp05=comp05)

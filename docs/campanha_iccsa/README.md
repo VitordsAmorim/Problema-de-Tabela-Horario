@@ -6,7 +6,8 @@ especialmente no BRKGA. Adotar o mesmo limite total para os dois permite compara
 que cada método entrega pelo mesmo tempo de máquina. No ITC-2007 CB-CTT/UD2, a pergunta
 principal compara esses dois métodos após sintonia própria a **78 s**. O estudo secundário
 pergunta qual BRKGA entrega melhores grades após sintonizar cada representação, de uma e de
-duas chaves por aula, com o mesmo esforço computacional disponível.
+duas chaves por aula, com o mesmo prazo por busca. A revisão de uma chave
+acrescenta esforço de sintonia a esse braço, registrado separadamente.
 
 O autor executou o benchmark duas vezes na VIXNBK235659 e obteve 78 s nas duas vezes.
 O limite vale para **uma execução em uma instância**, inclusive quando o irace a solicita.
@@ -40,31 +41,58 @@ de treino do ITC já estão na Brisingr.
 [Estudo térmico](02-piloto-ufes.md#resultado-do-estudo-térmico) ·
 [Rodadas do ALNS](03-sintonia-itc.md#resultado-do-racing-do-alns).
 
-**Próxima janela na VIX.** Com a máquina disponível, usar o mesmo checkout
-`b61c3076` e colar a linha abaixo no **CMD**. O segundo racing começa quando o
-primeiro termina com sucesso. Os dois somam 1.200 chamadas solicitadas de 78 s,
-ou 26 h nominais, mais a inicialização e a gravação. Cada rodada publica a
-quantidade de chamadas que o irace efetivamente usou.
+**Seleções do BRKGA.** A seleção de uma chave terminou com 630 buscas e 590 grades
+factíveis. A primeira colocada obteve 65/70 grades, o que mantém a seleção
+[inconclusiva](03-sintonia-itc.md#revisão-de-uma-chave-após-comp05).
+A seleção de duas chaves começou em 17/12/2026 na VIX, em `b61c3076`. O comando
+abaixo identifica essa execução. Conferir a ocupação em
+[Pendências](../PENDENCIAS.md) antes de qualquer retomada.
 
 ```cmd
-cd /d "C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario" && ".venv\Scripts\python.exe" -m timetable.experiments.pos_pilotos_iccsa racing --braco brkga_uma_chave && ".venv\Scripts\python.exe" -m timetable.experiments.pos_pilotos_iccsa racing --braco brkga_duas_chaves
-```
-
-Depois dos dois racings, somar as candidatas distintas de cada braço e reservar
-**1 h 31 min por candidata**. A parcela do ALNS já soma 13 h 39 min. Na raiz do
-checkout, a seleção dos três braços usa o comando abaixo. A etapa aceita também
-`--braco alns`, `--braco brkga_uma_chave` ou `--braco brkga_duas_chaves` para
-dividir a seleção entre janelas, depois de concluídos os três racings.
-
-```cmd
-".venv\Scripts\python.exe" -m timetable.experiments.pos_pilotos_iccsa selecao
+cd /d "C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario" && ".venv\Scripts\python.exe" -m timetable.experiments.pos_pilotos_iccsa selecao --braco brkga_duas_chaves
 ```
 
 Uma retomada usa o comando da etapa na mesma revisão. A avaliação
-(`pos_pilotos_iccsa avaliacao`) exige uma vencedora única com 70/70 grades
+exige uma vencedora única com 70/70 grades
 factíveis no treino em cada braço. Empate no primeiro posto ou cobertura
 incompleta devolve a decisão ao autor. Os recibos da preparação e a comparação
 com os pilotos estão no [histórico da revisão](01-preparacao.md#ordem-de-execução-na-vix).
+
+## Novo treino de uma chave no ITC
+
+A [revisão de comp05](03-sintonia-itc.md#revisão-de-uma-chave-após-comp05) substitui
+apenas a próxima sintonia e seleção de uma chave. Aguardar o encerramento da
+seleção de duas chaves em `b61c3076`, conferir seus 630 recibos, o resumo e a
+ausência de processos de busca. Só depois, com a VIX livre, sincronizar a revisão
+publicada de `development` e preservar as pastas originais, a DLL, a venv e os
+recibos de transição. A nova coleta usa a calibração original da VIX.
+
+Conferir o ambiente, as origens, o orçamento e as reservas no CMD, sem iniciar buscas.
+
+```cmd
+cd /d "C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario" && ".venv\Scripts\python.exe" -B -m timetable.experiments.revisao_comp05 conferir
+```
+
+Quando houver uma janela dedicada, o comando abaixo repete as conferências e
+encadeia apenas o racing e a seleção revisados. Encerra após o resumo do treino.
+
+```cmd
+cd /d "C:\Users\vitors\Documents\Git Projects\Problema-de-Tabela-Horario" && ".venv\Scripts\python.exe" -B -m timetable.experiments.revisao_comp05 executar
+```
+
+Para dividir a janela, usar `racing` e depois `selecao` no lugar de `executar`.
+Uma retomada repete o comando na mesma revisão e no mesmo ambiente. Os resultados
+ficam em `outputs/itc/brkga/irace/`, nas pastas
+`iccsa2027_itc_vix_78s_brkga_uma_chave_rcl3` e
+`iccsa2027_itc_vix_78s_brkga_uma_chave_rcl3_selecao`.
+O custo adicional nominal é **13 h** de racing mais **1 h 31 min por candidata**
+distinta na seleção. Com nove candidatas, seriam 26 h 39 min antes das despesas
+operacionais. A quantidade efetiva depende das novas elites.
+
+O [executor](../../timetable/experiments/revisao_comp05.py) recusa buscas fora
+da VIX. O modo `conferir` da Brisingr valida os planos e o cenário R local.
+O comando antigo `pos_pilotos_iccsa avaliacao` aponta para a seleção inconclusiva.
+Manter o teste fechado até validar a nova escolha e integrar as três procedências.
 
 ## Instâncias e escolha de parâmetros
 
@@ -112,9 +140,10 @@ A divisão entre treino e teste é uma decisão deste estudo.
 | Oficial ITC, BRKGA de duas chaves | 70 adicionais | 78 s | 1 h 31 min |
 | **Total das avaliações oficiais** | **330** | | **20 h 33 min** |
 
-Os pilotos somaram 10 h 15 min 36 s nominais. Com o estudo térmico e o racing do
-ALNS concluídos, faltam **26 h** de racing BRKGA, **13 h 39 min** de seleção ALNS
-e **20 h 33 min** de avaliação oficial, além de **1 h 31 min por candidata
-distinta de cada BRKGA**, incluindo sua referência. A fila informa a quantidade ao
-terminar os racings. Os valores são nominais. Medir separadamente chamadas efetivas,
-validação, gravação, inicialização de processos e tempo de parede.
+Os pilotos somaram 10 h 15 min 36 s nominais. As seis rodadas do irace consumiram
+1.776 das 1.800 chamadas solicitadas (591 do ALNS, 599 de uma chave e 586 de duas
+chaves). Cada braço tem nove candidatas. Cada seleção exige **630 buscas e
+13 h 39 min nominais**. A Brisingr conferiu as seleções do ALNS e do BRKGA
+de uma chave. A seleção de duas chaves ocupa uma janela separada.
+Reservar **20 h 33 min** para as avaliações oficiais. Medir separadamente a
+validação, a gravação, a inicialização de processos e o tempo de parede.

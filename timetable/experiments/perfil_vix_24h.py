@@ -118,6 +118,12 @@ def auditar_sementes(
         raise ValueError("A auditoria exige o acervo UFES ou ITC")
     configs = "config/ufes" if problema == "ufes" else "config/itc2007/cb_ctt"
     arquivos = {p for p in (raiz / configs).rglob("*") if p.suffix in {".json", ".toml"}}
+    if problema == "itc" and perfil["nome"] == "iccsa2027_itc_vix_78s_brkga_uma_chave_rcl3":
+        reserva = raiz / configs / "iccsa_comp05.json"
+        decisao = json.loads(reserva.read_bytes())
+        if (decisao["nome"] == perfil["nome"]
+                and perfil["sementes"] == decisao["seeds_irace"] + decisao["sementes_selecao"]):
+            arquivos.discard(reserva)
     if excluir_propria and perfil["nome"] == "comparacao_alns_brkga_vix_24h":
         arquivos.discard(raiz / PERFIL)
     if excluir_propria and perfil["nome"] == "horizontes_iccsa_vix":

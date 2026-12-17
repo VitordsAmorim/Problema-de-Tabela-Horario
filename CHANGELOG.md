@@ -13,6 +13,17 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/12/2026 — Revisão do treino do BRKGA de uma chave no ITC
+
+O autor aprovou restringir a RCL de 2–8 para 3–8 somente neste braço.
+Em `comp05`, nenhum dos 26 prefixos possíveis com chave compartilhada e RCL 2
+reserva os dois períodos obrigatórios de `Bibgra`. As oito elites falharam nas
+40 buscas dessa instância. A primeira colocada atingiu 65/70 no treino e a
+seleção de `b61c3076` permanece inconclusiva. A revisão mantém o decodificador,
+o prazo de 78 s e a regra de seleção. As duas novas rodadas e a nova seleção
+usam sementes e pastas próprias. Relatar separadamente esse esforço adicional.
+[Diagnóstico e protocolo](docs/campanha_iccsa/03-sintonia-itc.md#revisão-de-uma-chave-após-comp05).
+
 ## 14/12/2026 — Escolha do horizonte UFES e candidatas do ALNS ITC
 
 A coleta da VIX em `b61c3076` manteve H = 4.757 na UFES. Dobrar o horizonte adiou

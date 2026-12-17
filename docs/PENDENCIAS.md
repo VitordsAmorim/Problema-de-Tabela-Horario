@@ -1,13 +1,11 @@
 # Pendências do projeto
 
-**A próxima coleta na VIX é o racing do BRKGA de uma chave e depois do BRKGA de
-duas chaves no ITC.** Usar o checkout de execução `b61c3076` e reservar 26 h nominais,
-além da preparação e da gravação. Conferir a disponibilidade da máquina na VIX.
-Após os 288 pilotos de `2477d81`, a VIX fechou o horizonte UFES em 4.757 e as duas
-rodadas do ALNS no ITC. A Brisingr recebeu as 36 buscas UFES e as 591 avaliações ITC.
-As nove candidatas do ALNS aguardam a seleção no treino. O histórico das reservadas
-consta nos itens 6a e 6b. [Comando para a VIX](campanha_iccsa/README.md#execução-a-partir-dos-pilotos-concluídos) ·
-[Procedência da coleta](../outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/origem.json).
+**Ocupação da VIX.** A seleção do BRKGA de duas chaves começou em 17/12/2026 às
+11h30min58s (Brasília) em `b61c3076`. Antes de liberar a máquina, conferir os
+630 recibos, o resumo e a ausência de processos da seleção. Os registros da
+seleção de uma chave já estão na Brisingr. A coleta terminou sem vencedora
+elegível. O autor aprovou refazer o treino de uma chave com RCL 3–8.
+Preservar o checkout atual da VIX até a liberação da máquina (itens 7c e 7g).
 
 Este é o arquivo único para acompanhar o que falta. Cada caixa indica a etapa em
 que precisa ser fechada e a evidência necessária. Os cinco [guias da campanha](campanha_iccsa/README.md)
@@ -107,11 +105,11 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   grades factíveis a 480 s. Ao dobrar H, o ganho mediano atingiu 5% em 0/6 instâncias
   e a mediana das seis medianas foi 0%. A Brisingr reconstruiu a decisão pelos
   recibos e reavaliou as 36 grades. [Resultados por instância](campanha_iccsa/02-piloto-ufes.md#resultado-do-estudo-térmico).
-- [ ] **7c. Concluir os racings dos BRKGAs e a seleção dos três braços ITC.**
-  ALNS concluído com 298 e 293 chamadas efetivas, cinco elites em cada rodada e
-  nove candidatas distintas incluindo a referência. Seu bloco de seleção custa
-  630 buscas. Dimensionar a seleção dos BRKGAs pelas elites que suas rodadas
-  devolverem. Exigir vencedora única com 70/70 grades factíveis em cada braço.
+- [ ] **7c. Conferir a seleção de duas chaves e resolver a de uma chave no ITC.**
+  O ALNS já tem vencedora no treino. Em uma chave, `r02_elite003` ficou em
+  primeiro lugar, com 65/70 grades factíveis. Só a referência alcançou 70/70,
+  em nono lugar. Preservar a seleção inconclusiva. Conferir a mesma regra
+  nas 630 buscas do BRKGA de duas chaves e registrar a cobertura de `comp05`.
   [Comandos e sequência](campanha_iccsa/README.md#execução-a-partir-dos-pilotos-concluídos).
 - [x] **7d. Conferir na Brisingr as 34 sementes do novo protocolo.** O checkout, os
   quatro worktrees, três entregas externas expandidas e onze ZIPs distintos deram
@@ -119,6 +117,26 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   de SQLite e sorteios do irace, e quatro ZIPs externos ausentes nos caminhos anteriores.
   A VIX fará sua auditoria com os dados locais antes de cada bloco.
   [Auditoria da Brisingr](../outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/auditoria_sementes_brisingr.json).
+- [x] **7e. Investigar as buscas sem grade do BRKGA de uma chave em `comp05`.**
+  No racing, as 16 buscas sem solução factível ocorreram exclusivamente em `comp05`.
+  Na primeira rodada, com a semente `757141676`, as 16 configurações com lista
+  restrita de tamanho 2 terminaram sem grade, inclusive as quatro elites. As quatro
+  configurações com lista de tamanho 3 entregaram grades factíveis. A segunda rodada
+  não visitou essa instância. Na seleção, as oito elites ficaram sem grade nas
+  cinco sementes de `comp05` (0/40). A referência obteve 5/5. Nas outras 13
+  instâncias, as nove candidatas obtiveram 585/585. Nenhum dos 26 prefixos
+  alcançáveis com uma chave e RCL 2 usa os dois períodos exclusivos de `Bibgra`.
+  A Brisingr confirmou exemplos factíveis para RCL 3–8 e conferiu as sete novas
+  sementes no acervo ITC local e nos quatro worktrees, sem colisões.
+  [Demonstração e decisão](campanha_iccsa/03-sintonia-itc.md#revisão-de-uma-chave-após-comp05).
+- [ ] **7g. Executar o novo treino do BRKGA de uma chave no ITC.** Após liberar
+  a VIX e sincronizar a revisão publicada, conferir ambiente, 630 recibos e resumo
+  de duas chaves. Auditar as sete sementes na VIX. Rodar apenas a revisão com RCL
+  3–8 em duas rodadas de 300 chamadas solicitadas a 78 s, seguidas de 70 buscas
+  por candidata distinta. Conferir os sorteios e o resumo. Manter o teste fechado
+  se faltar vencedora única com 70/70. Antes da avaliação, integrar as origens
+  das três seleções sem retomar as campanhas antigas em revisão diferente.
+  [Conferência e execução](campanha_iccsa/README.md#novo-treino-de-uma-chave-no-itc).
 - [ ] **8. Congelar os planos e executar a avaliação depois da seleção.** Registrar as
   três configurações selecionadas no ITC, o custo de construção medido na VIX, as iniciais
   e referências de fixações, os hashes, a revisão, a ordem e as dez sementes inéditas comuns

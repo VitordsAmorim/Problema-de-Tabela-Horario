@@ -1,0 +1,27 @@
+{
+  "revisao_pilotos": "2477d81f2994c231b82c3a3791dbe45a26251962",
+  "blobs_git": {
+    "config/itc2007/cb_ctt/iccsa_comp05.json": "b8735b2aeecf733b15d2fedb511cb10d13f3451b",
+    "config/itc2007/cb_ctt/itc.json": "fb1f1c45255d275b173126588913181ba6ee749a",
+    "config/ufes/iccsa_avaliacao.json": "101906862b65f9e289bc6502675480f5e23123e7",
+    "config/ufes/iccsa_horizontes.json": "899a4a4fbee8ca10c7599adf88b79bef53713db4",
+    "config/ufes/iccsa_transicao_pilotos.json": "fe18718f2d61685a7c3e2517c96dd0be216d51ea",
+    "scripts/analises/diagnosticar_pilotos_iccsa.py": "bea9f773fbe6cbd9cec29a7d98b18796716fed44",
+    "scripts/analises/gerar_dispersao_ufes_iccsa.py": "86c03fa8206523c5bfe0d9164c3c4483cd4d3dd9",
+    "scripts/manutencao/conferir_transicao_iccsa.py": "5bc649e71c4a7a3d9a5742d387cd8aa404d8c3b0",
+    "scripts/README.md": "c2ac89d7a33ba85ae27fa3a804cb4d759e31019d",
+    "timetable/experiments/comparacao/avaliacao_ufes_iccsa.py": "238a74012b95a24c4066c897ff68dca07eef1334",
+    "timetable/experiments/comparacao/motor_brkga.py": "ffa39cf3630cc04bb31dd66c833ff9131257f521",
+    "timetable/experiments/comparacao/piloto.py": "cdd629626c1d03414e83aca15ac5162bae9c739a",
+    "timetable/experiments/comparacao/sintonia.py": "a8ef2320a099b1e16b66b3ea6d5edbad3706b266",
+    "timetable/experiments/compatibilidade_pilotos_iccsa.py": "26e0af5eb249773b647ccd7b0a33543e35a1c979",
+    "timetable/experiments/diagnostico_pilotos_iccsa.py": "e3becd8b26460b841b7ac308111198124a3e98f6",
+    "timetable/experiments/fila_iccsa.py": "950aa8c8427e66e36ef0acd408d5c6bfe7902b35",
+    "timetable/experiments/horizontes_iccsa.py": "293bb2532bbdd5995ba64167a53b3ca7ff2ed294",
+    "timetable/experiments/perfil_vix_24h.py": "f2160e2c9bbc6d12eb035f15ec0466266067c8fb",
+    "timetable/experiments/pos_pilotos_iccsa.py": "34188f24cf5dd93aa3bd4d16c0cce52357db82df",
+    "timetable/experiments/revisao_comp05.py": "34eb5182ca6eb9c6a7b91491a1ed9a41d731a65a",
+    "tuning/irace/comparacao/brkga_itc_uma_chave_rcl3_parameters.txt": "5701edf2e5df44e80c0c479760dd6609bd3e21ee",
+    "tuning/irace/comparacao/executar.R": "5e4254e74413fa903463a37fbeef9f8b238d29dc"
+  }
+}

@@ -806,7 +806,8 @@ def conferir_calibracao(plano: dict) -> None:
             raise ValueError(f"Calibração foi medida em outro ambiente: {campo}")
     if c["codigo"]["fontes_sha256"] != assinatura_execucao():
         from timetable.experiments.compatibilidade_pilotos_iccsa import (
-            FONTES_PILOTO, conferir_codigo_piloto,
+            FONTES_PILOTO,
+            conferir_codigo_piloto,
         )
 
         from .campanha import codigo_atual
@@ -818,7 +819,13 @@ def conferir_calibracao(plano: dict) -> None:
         atual_codigo = codigo_atual()
         if anterior == atual_codigo:
             raise ValueError("Fontes alteradas na própria revisão do piloto")
-        conferir_codigo_piloto(RAIZ, anterior, atual_codigo)
+        if plano.get("decisoes_experimentais", {}).get("revisao_comp05") is not None:
+            from .motor_brkga import conferir_motor
+
+            conferir_motor(plano)
+            conferir_codigo_piloto(RAIZ, anterior, atual_codigo, comp05=True)
+        else:
+            conferir_codigo_piloto(RAIZ, anterior, atual_codigo)
     if (
         plano["metodo"] == "alns"
         and c["horizonte_resfriamento_iteracoes"] != plano["horizonte_resfriamento_iteracoes"]

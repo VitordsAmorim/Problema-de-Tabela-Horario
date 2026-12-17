@@ -6,6 +6,17 @@ def conferir_motor(plano: dict, *, binario: bool = False) -> None:
     if motor not in {"python", "api_cpp"}:
         raise ValueError("Motor BRKGA desconhecido")
     genes = plano.get("genes_por_aula", 2)
+    revisao = plano.get("decisoes_experimentais", {}).get("revisao_comp05")
+    if revisao is not None:
+        if (plano.get("problema") != "itc2007_cbctt" or plano.get("metodo") != "brkga"
+                or not plano.get("protocolo_iccsa") or genes != 1 or motor != "api_cpp"
+                or plano.get("espaco_parametros", "padrao") != "padrao"
+                or revisao["rcl_tamanho"] != [3, 8]):
+            raise ValueError("Revisão comp05 exclusiva do BRKGA ICCSA ITC de uma chave")
+        for cfg in plano["configuracoes"]:
+            rcl = cfg["parametros"].get("rcl_tamanho", 3)
+            if type(rcl) is not int or not 3 <= rcl <= 8:
+                raise ValueError("Revisão comp05 exige RCL inteira de 3 a 8")
     if plano.get("metodo") == "brkga":
         if type(genes) is not int or genes not in {1, 2}:
             raise ValueError("BRKGA exige um ou dois genes por aula")

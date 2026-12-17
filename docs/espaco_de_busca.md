@@ -278,7 +278,7 @@ protocolo, fixados antes do irace.
 | BRKGA UFES/ITC | fração elite | 0,10–0,35 |
 | BRKGA UFES/ITC | fração mutantes | 0,05–0,30 |
 | BRKGA UFES/ITC | probabilidade de herança elite | 0,55–0,90 |
-| BRKGA | tamanho da RCL | ITC de uma chave e espaços da API UFES: 2–8. Espaço genérico UFES: 1–8. |
+| BRKGA | tamanho da RCL | [Revisão ICCSA de uma chave no ITC](campanha_iccsa/03-sintonia-itc.md#revisão-de-uma-chave-após-comp05) 3–8. ITC original, duas chaves e API UFES 2–8. Espaço genérico UFES 1–8. |
 | ALNS ITC | fração máxima removida | 0,04–0,20 |
 | ALNS ITC | kappa | 1–10 |
 | ALNS ITC | regret-k | inteiro 2–8 |

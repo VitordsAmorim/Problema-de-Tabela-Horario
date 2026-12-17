@@ -24,6 +24,11 @@ ARQUIVOS_RODADA = ("irace.Rdata", "elites.csv", "sementes.csv", "versao_irace.tx
 
 def arquivo_parametros(plano: dict) -> Path:
     espaco = plano.get("espaco_parametros", "padrao")
+    if plano.get("decisoes_experimentais", {}).get("revisao_comp05") is not None:
+        from .motor_brkga import conferir_motor
+
+        conferir_motor(plano)
+        return RAIZ / "tuning/irace/comparacao/brkga_itc_uma_chave_rcl3_parameters.txt"
     if plano["problema"] == "itc2007_cbctt" and plano["metodo"] == "alns":
         if espaco != "alns_itc_absoluto":
             raise ValueError("Plano histórico ALNS-ITC: use a revisão da coleta")
