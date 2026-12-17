@@ -82,12 +82,30 @@ A seção 6 retoma essa grade para explicar as parcelas do custo. A Figura 1 usa
 Os Algoritmos 1 e 2 comparam o método de Kiefer et al. com a seleção reativa.
 O Algoritmo 3 mostra como o BRKGA constrói e avalia cada grade.
 
-Na Tabela 4, o tempo nominal de seleção soma os prazos das reavaliações das
-finalistas e da referência. Foram 330 buscas de 180 s no ALNS da UFES, 150 de
-600 s no BRKGA da UFES e 630 de 78 s no ALNS do ITC. As duas coletas da Tabela 5
-usam sementes distintas. A Tabela 6 mede a diferença em pontos e em relação ao
-custo do BRKGA, apenas nos pares com duas grades. A comparação com a grade
-institucional usa a mediana das 40 buscas por método e semestre.
+Na Tabela 4, o tempo nominal soma os prazos das reavaliações das finalistas e da
+referência. Na UFES, foram 330 buscas de 180 s para o ALNS e 150 de 600 s para o
+BRKGA. No ITC, foram 630 de 78 s para o ALNS e outras 630 para o BRKGA de uma
+chave, 13 h 39 min por versão. O perfil `r02_elite003` do BRKGA é o primeiro
+colocado no treino. A seleção foi inconclusiva.
+
+As duas coletas da Tabela 5 usam sementes distintas. A Tabela 6 mede a diferença
+em pontos e em relação ao custo do BRKGA, apenas nos pares com duas grades.
+A comparação com a grade institucional usa a mediana das 40 buscas por método
+e semestre.
+
+A Tabela 7 distingue o piloto, as duas rodadas de sintonia e a seleção no treino.
+O tempo de sintonia inclui as verificações das rodadas. Os [resultados da seleção
+de uma chave](../../outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/selecao_brkga_uma_chave_itc.json)
+identificam o manifesto e os hashes dos arquivos da VIX na revisão `b61c3076`.
+Para conferir a seção 7.1, consultar `eventos_melhoria.csv` em
+`outputs/itc/brkga/irace/iccsa2027_itc_vix_78s_brkga_uma_chave_selecao/`.
+Usar o menor custo até cada instante por configuração, instância e semente.
+Contar todas as 630 buscas para a cobertura. Aos 78 s, há 65 pares factíveis
+entre `r02_elite003` e a referência. Subtrair o custo da líder do custo da
+referência em cada par e calcular o percentual sobre a própria referência.
+Tomar as medianas das diferenças em pontos e em percentual separadamente.
+A [regra da seleção](../../docs/campanha_iccsa/03-sintonia-itc.md) exige
+primeiro lugar sem empate e 70 grades factíveis em 70 buscas.
 
 Na Tabela 8 e na Figura 4, os três instantes pertencem às mesmas buscas do piloto.
 Calcular os ganhos percentuais em cada trajetória antes de obter a mediana por
@@ -113,7 +131,7 @@ e ao custo da sintonia de cada configuração selecionada.
 
 | Arquivo | Uso |
 |---|---|
-| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 6 apresenta a cobertura, as diferenças pareadas e as parcelas de custo nas coletas históricas a 180 s. A seção 7 analisa a sintonia, a seleção do ALNS no ITC a 78 s e os estudos de tempo e resfriamento da UFES a 480 s. A seção 9 registra as configurações pendentes e as 330 buscas reservadas. |
+| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 6 apresenta a cobertura, as diferenças pareadas e as parcelas de custo nas coletas históricas a 180 s. A seção 7 analisa a sintonia, a seleção do ALNS e a seleção inconclusiva do BRKGA de uma chave no ITC a 78 s e os estudos de tempo e resfriamento da UFES a 480 s. A seção 9 registra as configurações pendentes e as 330 buscas reservadas. |
 | [Métodos](metodos_pt.tex) · [Resultados ITC](resultados_itc_pt.tex) · [Resultados UFES](resultados_ufes_pt.tex) | Seções incluídas pelo fonte principal. As tabelas e os comentários de procedência identificam os dados usados. |
 | [Artigo em inglês (PDF)](build/modelo_en.pdf) · [Fonte principal](modelo_en.tex) | Tradução da versão em português para revisão dos autores. Inclui [métodos](metodos_en.tex), [resultados do ITC](resultados_itc_en.tex) e [resultados da UFES](resultados_ufes_en.tex). A Tabela 3 usa os dados compartilhados com o português e a dissertação. |
 | [Bibliografia de trabalho](referencias.bib) | O rascunho cita 20 artigos e uma monografia. [Moreira et al.](../../docs/referencias/SBPO16/156004.pdf) fundamentam o exemplo de Alegre e [Souza](../../docs/referencias/Souza-TCC-MBV-GRASP.pdf) apresenta a regra adaptada para a seleção reativa. O catálogo de dados OptHub é identificado em nota de rodapé na seção 6.1. |
