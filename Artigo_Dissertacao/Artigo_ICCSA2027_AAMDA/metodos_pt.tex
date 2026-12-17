@@ -1,29 +1,80 @@
-\section{Métodos de solução}
+\section{Busca Adaptativa em Vizinhança Ampla (ALNS)}
 \label{sec:metodos}
 
-\subsection{Da busca em vizinhança ampla ao ALNS reativo}
+\subsection{Construção da solução inicial}
 
-Para eliminar uma janela de um professor, nem sempre basta antecipar a
-aula seguinte. Se a sala já estiver ocupada, pode ser preciso remanejar
-outras turmas. A busca em vizinhança ampla (\emph{Large Neighborhood
-Search}, LNS) permite rever essas decisões em conjunto. Um operador de
-remoção retira aulas de uma cópia da grade atual $s$. Um operador de
-reparo tenta reinserir essas aulas e as que já estavam pendentes. A grade
-resultante $s'$ é a candidata a substituir $s$.
+Kiefer et al.~\cite{kiefer:17} admitem uma grade inicial incompleta e
+priorizam menos aulas pendentes, com desempate pelo custo. Nosso ALNS
+parte de uma grade factível $s_0$, construída e validada antes da busca.
 
-Na Figura~\ref{fig:movimento}, um professor ministra quatro disciplinas
-na mesma sala para um único currículo. As duas janelas custam 100 pontos
-e a aula isolada A custa outros 100. Retirar B, C e D elimina as janelas,
-mas deixa três aulas pendentes. Para levar em conta essas ausências
-durante a busca, calculamos a pontuação interna
+No ITC, priorizamos disciplinas com menor folga entre períodos disponíveis
+e aulas pendentes e minimizamos o custo adicional. Na UFES, começamos
+pela aula com menos opções. A inserção gulosa de menor custo gerou as seis
+grades do piloto e 11 das 12 iniciais históricas. Em ALG\_20262, preferimos
+a inserção que menos restringia as demais aulas.
+
+% UFES: fo_gulosa_cpp, exceto ALG_20262 (guloso_restricao_mrv_lcv).
+% Iniciais nos manifestos de comparacao_alns_brkga_vix_48h e pilotos_iccsa_vix.
+
+O limite de tempo por busca inclui a construção no ALNS, mesmo quando reutilizamos a grade (1,25 a
+7,30~s na máquina da coleta histórica da UFES), e a criação e avaliação da
+população inicial no BRKGA.
+
+\subsection{Operadores de remoção e reparo}
+
+Para eliminar uma janela, pode ser preciso remanejar a turma que ocupa a
+sala no horário desejado. A cada iteração, um operador $d$ retira aulas de
+uma cópia da grade $s$ e outro, $r$, tenta reinseri-las junto com as
+pendentes. O resultado é a candidata $s'$.
+
+\emph{Remoção.} Nos dois modelos, implementamos a remoção aleatória de
+aulas e as remoções por período, sala-dia e professor da mesma forma que
+Kiefer et al.~\cite{kiefer:17}. Seguimos também seus critérios de seleção
+por disciplina mais penalizada e por currículo, com os custos de cada modelo.
+
+No ITC, sorteamos a fração de aulas a retirar. Um bloco pode exceder a meta.
+Dos 12 operadores, dois combinam, respectivamente, isolamento e capacidade,
+e dias mínimos e estabilidade de sala. Se todos os pesos forem nulos,
+o sorteio é uniforme. Um operador favorece as aulas cuja retirada mais
+reduz o custo. Outro busca aulas semelhantes a uma única aula de referência
+por disciplina, conflitos, dia, horário e sala. Um terceiro sorteia aulas
+pela penalidade individual. O último sorteia uma aula pendente e prioriza
+aulas da mesma disciplina ou de disciplinas em conflito com ela.
+
+Na UFES, a fração é fixa, com mínimo de três aulas quando possível. Dos
+16 operadores, um também segue Kiefer et al. ao sortear entre disciplinas
+penalizadas. A similaridade considera docentes habilitados em comum e
+permite aulas da mesma disciplina. O isolamento é tratado sem a capacidade
+e a estabilidade combina sala e horário. Seis operadores priorizam,
+respectivamente, as maiores reduções de custo em uma amostra de retiradas simuladas, as aulas
+que impedem inserções pendentes, os turnos de maior custo, a primeira e a última aula
+de dias com janelas, os docentes sobrecarregados e as optativas fora do turno.
+
+\emph{Reparo.} No ITC, os cinco operadores avaliam a variação do custo UD2.
+O guloso segue uma ordem aleatória de aulas. A melhor inserção compara o
+acréscimo de custo entre disciplinas. O arrependimento prioriza aulas com
+poucas opções e, depois, as que mais perderiam se a melhor opção deixasse
+de estar disponível. O guloso e o arrependimento têm variantes com ruído.
+
+Na UFES, três dos 11 reparos percorrem as aulas em ordem fixa e escolhem
+a primeira posição admissível, a de menor custo ou a de menor custo com
+ruído. O arrependimento e o reparo em duas etapas têm versões com e sem
+ruído. Kiefer et al. escolhem primeiro os períodos e depois as salas.
+Na UFES, alocamos horário, sala e professor em conjunto e depois revemos
+apenas as salas. Os quatro reparos restantes minimizam, cada um, sobrecarga,
+isolamentos, janelas ou optativas fora do turno, com desempate pelo custo total.
+
+Na Figura~\ref{fig:movimento}, quatro disciplinas compartilham professor,
+sala e currículo. Duas janelas custam 100 pontos e a aula isolada A, mais
+100. Retirar B, C e D elimina as janelas, mas deixa três aulas pendentes.
+Durante a busca, usamos a pontuação
 \begin{equation}
  F(s)=f(s)+\pi u(s),
  \label{eq:metodo-pontuacao}
 \end{equation}
-em que $f$ soma as penalidades das aulas alocadas, $u$ conta as aulas
-pendentes e $\pi$ penaliza cada ausência. Ao reinserir B, C e D logo após
-A, o reparo elimina as duas janelas e o isolamento. A grade volta a ser
-completa, agora com custo zero. Nas grades factíveis, $F(s)=f(s)$.
+em que $f$ soma as penalidades das aulas alocadas e $\pi$ penaliza cada
+uma das $u$ pendentes. Reinserir B, C e D logo após A elimina as janelas
+e o isolamento. Em grades factíveis, $F(s)=f(s)$.
 
 % Exemplo didático conferido em
 % ../Artigo_SBPO2026_LaTeX/figuras/metodo/exemplo_validado.json.
@@ -50,28 +101,66 @@ completa, agora com custo zero. Nas grades factíveis, $F(s)=f(s)$.
 \end{tikzpicture}
 \Description{A ocupa o primeiro período. B, C e D saem dos períodos 4, 5 e 6 e
 voltam nos períodos 2, 3 e 4. A pontuação passa de 200 a 3.100 e depois a zero.}
-\caption{Remoção e reparo em seis períodos de um dia. Neste exemplo da UFES,
-$\pi=1.000$. As células vazias representam períodos livres.}
+\caption{Exemplo hipotético de remoção e reparo no ALNS, com as penalidades
+da UFES e $\pi=1.000$. As células vazias indicam períodos livres.}
 \label{fig:movimento}
 \end{figure}
 
-No ITC, o ALNS usa 12 operadores de remoção e cinco de reparo. Alguns
-retiram aulas isoladas ou alocadas em salas pequenas. A fração de aulas
-a retirar é sorteada a cada iteração e a remoção de um bloco pode superar
-essa meta. Na UFES, há 16 operadores de remoção e 11 de reparo. A fração
-é fixa, com mínimo de três aulas quando possível. Podemos, por exemplo,
-retirar aulas de um professor e reinseri-las para reduzir suas janelas.
+\subsection{Estratégia reativa de seleção dos operadores}
 
-\subsubsection{Escolha dos operadores.}
-Na linha 5 dos Algoritmos~\ref{alg:kiefer} e~\ref{alg:reativo}, $d$
-retira aulas com meta $k$ e $r$ tenta reinseri-las. A grade inicial $s_0$
-de Kiefer et al.~\cite{kiefer:17} pode estar incompleta. Ao atualizar
-$s^\star$, os autores priorizam o menor número de aulas pendentes e, em
-caso de empate, o menor custo. Partimos de uma grade factível já validada.
+Tanto Kiefer et al.~\cite{kiefer:17} quanto nossa variante adaptam as
+probabilidades de seleção dos operadores durante a busca~\cite{ropke:06}.
+Kiefer et al. sorteiam cada operador em proporção ao seu peso. A cada
+100 iterações, atualizam $w_i\gets0{,}84w_i+0{,}16a_i$, em que $a_i$ é o
+prêmio médio por uso no bloco. Uma nova melhor solução rende 30 pontos.
+Outras soluções aceitas pela primeira vez rendem 15 se melhoram a atual
+e 18 se a pioram. Nos reparos, o prêmio médio é multiplicado pela razão
+entre os tempos médios do reparo de referência e do reparo $i$.
 
-% Os pseudocódigos são sínteses para o artigo. A coluna da esquerda segue o
-% Algoritmo 1 e as seções 3.1 e 3.4 de Kiefer et al. (2017).
-% Na direita, a ordem de registro é a do ITC. Na UFES, o registro e a atualização
+Nossa contribuição é adaptar à seleção de operadores do ALNS a regra
+que Souza~\cite{souza:25} usa para escolher $\alpha$ no GRASP reativo.
+Atribuímos a $d$ e $r$ a pontuação $F(s')$ de cada candidata, aceita ou
+rejeitada. A cada $B$ iterações, recalculamos as probabilidades só com as
+pontuações do bloco, sem usar pesos anteriores nem tempos de execução.
+
+Em cada grupo $G$ (remoção ou reparo), sorteamos uniformemente e sem
+reposição até usar cada operador uma vez. Depois, seguimos as probabilidades
+vigentes. Seja $M_i$ a média de $F(s')$ nos usos de $i$ no bloco.
+Operadores sem uso recebem a média das médias observadas no grupo.
+Para o próximo bloco, a probabilidade de escolher $i$ é
+\begin{equation}
+ P_i=\frac{\max(M_i,\varepsilon)^{-\delta}}
+ {\sum_{j\in G}\max(M_j,\varepsilon)^{-\delta}},
+ \qquad \varepsilon=10^{-9}.
+ \label{eq:metodo-reativo}
+\end{equation}
+O piso $\varepsilon$ evita dividir por zero. Aumentar $\delta$ favorece
+menores médias, que dependem dos pares sorteados. Zeramos somas e
+contagens após cada atualização.
+
+Suponha que dois reparos, usados uma vez cada, gerem candidatas rejeitadas
+com 120 e 180 pontos. Nenhum recebe prêmio em Kiefer et al. Com $\delta=2$,
+a nossa regra atribui ao primeiro uma probabilidade de seleção
+$(180/120)^2=2{,}25$ vezes a do segundo.
+
+\subsection{Critério de aceitação e resfriamento}
+
+Aceitamos uma candidata admissível se ela melhora a melhor grade factível
+$s^\star$ ou se $F(s')\leq F(s)$. Nos demais casos admissíveis, o recozimento
+simulado aceita a piora $\Delta=F(s')-F(s)$ com probabilidade $\exp(-\Delta/T)$.
+Assim, podemos explorar grades incompletas e preservar $s^\star$.
+
+Kiefer et al.~\cite{kiefer:17} reaquecem a busca e restauram o tamanho
+máximo da remoção após estagnação. Adotamos um único resfriamento
+geométrico de $T_0$ a $T_{\min}$ em $H$ iterações, mantendo $T_{\min}$
+até o fim. Sem reaquecimento, evitamos calibrar parâmetros adicionais
+de estagnação e reinício.
+
+\subsection{Algoritmo proposto}
+
+O Algoritmo~\ref{alg:reativo} resume o ALNS reativo. A aceitação determina
+a próxima grade, mas toda candidata entra no recálculo das probabilidades.
+% A ordem de registro é a do ITC. Na UFES, o registro e a atualização
 % antecedem a aceitação, com a mesma pontuação e efeito sobre o próximo sorteio.
 \newcounter{algoritmo}
 \newcounter{linhaalgo}
@@ -84,138 +173,64 @@ caso de empate, o menor custo. Partimos de uma grade factível já validada.
   \makebox[1.3em][r]{\scriptsize\thelinhaalgo}\hspace{.5em}\hspace{#1em}#2\par}
 
 \begin{center}
-\begin{minipage}[t]{.485\linewidth}
-\footnotesize\raggedright
-\tituloalg{alg:kiefer}{ALNS de Kiefer et al.~\cite{kiefer:17}}
-\passo{$s\gets s_0$, $s^\star\gets s_0$, pesos iguais}
-\passo{\textbf{enquanto} houver tempo \textbf{faça}}
-\passo[1]{Sortear $d$ e $r$ pelos seus pesos}
-\passo[1]{Sortear $k$ entre 1 e $k_{\max}$}
-\passo[1]{$s'\gets r(d(s,k))$}
-\passo[1]{\textbf{se} aceitar $s'$ \textbf{então} $s\gets s'$}
-\passo[1]{\textbf{se} $s'$ superar $s^\star$ \textbf{então} $s^\star\gets s'$}
-\passo[1]{Acumular prêmios e tempos de uso}
-\passo[1]{\textbf{a cada} 100 iterações \textbf{faça}}
-\passo[2]{Rever pesos e zerar acumuladores}
-\passo[1]{Reduzir $T$ e $k_{\max}$}
-\passo[1]{\textbf{se} estagnar, reaquecer e repor $k_{\max}$}
-\passo{\textbf{devolver} $s^\star$}
-\smallskip\hrule
-\end{minipage}\hfill
-\begin{minipage}[t]{.485\linewidth}
+\begin{minipage}{\linewidth}
 \footnotesize\raggedright
 \tituloalg{alg:reativo}{ALNS reativo proposto}
 \passo{$s\gets s_0$, $s^\star\gets s_0$, $T\gets T_0$}
 \passo{\textbf{enquanto} houver tempo \textbf{faça}}
 \passo[1]{Sortear $d$ e $r$ separadamente}
-\passo[1]{Calcular $k$ conforme o modelo}
+\passo[1]{Definir o número de aulas $k$ a retirar conforme o modelo}
 \passo[1]{$s'\gets r(d(s,k))$}
 \passo[1]{Calcular $F(s')$ e decidir a aceitação}
 \passo[1]{\textbf{se} $s'$ for factível e $f(s')<f(s^\star)$}
-\passo[2]{Validar e guardar $s^\star\gets s'$ no prazo}
+\passo[2]{Validar e guardar $s^\star\gets s'$ dentro do limite de tempo}
 \passo[1]{\textbf{se} aceitar $s'$ \textbf{então} $s\gets s'$}
 \passo[1]{Registrar $F(s')$ para $d$ e $r$}
-\passo[1]{\textbf{a cada} $B$ iterações, aplicar (\ref{eq:metodo-reativo})}
+\passo[1]{\textbf{a cada} $B$ iterações, recalcular $P_i$ por (\ref{eq:metodo-reativo})}
 \passo[1]{Resfriar $T$ até $T_{\min}$}
 \passo{\textbf{devolver} $s^\star$}
 \smallskip\hrule
 \end{minipage}
 \end{center}
 
-A cada 100 iterações, Kiefer et al. combinam o peso anterior de cada
-operador com o prêmio médio por uso. Nos reparos, consideram também o
-tempo de execução. Adaptamos à escolha de operadores a regra que
-Souza~\cite{souza:25} usa para ajustar um parâmetro do GRASP reativo.
+\section{Algoritmo Genético de Chaves Aleatórias Enviesadas (BRKGA)}
+\label{sec:brkga}
 
-Em cada grupo $G$ (remoção ou reparo), sorteamos uniformemente e sem
-reposição até usar cada operador uma vez. Depois, seguimos as probabilidades
-vigentes. A cada $B$ iterações, calculamos a média $M_i$ de $F(s')$ nas
-tentativas do operador $i$, inclusive nas rejeitadas. Operadores sem uso
-recebem a média das médias dos operadores usados no grupo. No próximo bloco,
-a probabilidade de escolher $i$ é
-\begin{equation}
- P_i=\frac{\max(M_i,\varepsilon)^{-\delta}}
- {\sum_{j\in G}\max(M_j,\varepsilon)^{-\delta}},
- \qquad \varepsilon=10^{-9}.
- \label{eq:metodo-reativo}
-\end{equation}
-O piso $\varepsilon$ evita dividir por zero. Aumentar $\delta$ favorece
-operadores de menor média. Zeramos as somas e contagens após cada
-atualização. Se um reparo gerou uma candidata aceita com 120 pontos e
-outra rejeitada com 180, sua média é 150. Como a remoção recebe a mesma
-pontuação que o reparo, as médias dependem dos pares sorteados.
+O BRKGA separa evolução e construção das soluções~\cite{goncalves:11}.
+A busca local é a técnica mais usada em conjunto com o BRKGA~\cite{londe:25}. No CB-CTT,
+Sena et al.~\cite{sena:22} combinam chaves aleatórias, saturação e recozimento
+simulado. Usamos o BRKGA clássico, sem busca local.
 
-\subsubsection{Aceitação.}
-Uma candidata que respeite as restrições das aulas já alocadas substitui
-a grade corrente se melhorar $s^\star$ ou se $F(s')\leq F(s)$. Nos demais
-casos admissíveis, o recozimento simulado aceita a piora
-$\Delta=F(s')-F(s)$ com probabilidade $\exp(-\Delta/T)$. A temperatura
-decresce geometricamente de $T_0$ a $T_{\min}$ em $H$ iterações e se mantém
-nesse valor até o fim do prazo. Assim, a busca pode passar por grades
-incompletas sem perder a melhor solução factível já encontrada.
+\subsection{Representação das soluções}
 
-\subsection{BRKGA e construção da grade}
+Cada vetor de chaves reais em $[0,1)$ determina uma grade. Com uma chave
+por aula, o mesmo valor desempata a prioridade e escolhe a posição. Uma
+chave de $0{,}20$ escolhe a primeira de três opções. Com duas chaves,
+podemos manter a prioridade e usar $0{,}80$ para escolher a terceira.
 
-No BRKGA~\cite{goncalves:11}, o decodificador transforma cada indivíduo,
-um vetor de chaves reais em $[0,1)$, em uma grade. Para os mesmos dados,
-o mesmo vetor sempre produz a mesma grade. A cada geração de $N$ indivíduos
-(Algoritmo~\ref{alg:brkga}), preservamos os $e$ melhores (a elite) e
-introduzimos $m$ mutantes com chaves aleatórias uniformes. Cada filho tem
-um genitor da elite e outro de fora dela, ambos sorteados. Em cada posição,
-herda a chave do primeiro com probabilidade $\rho>0{,}5$ e a do segundo
-com probabilidade $1-\rho$.
+\subsection{Decodificação dos cromossomos}
 
-\begin{center}
-\begin{minipage}{\linewidth}
-\small\raggedright
-\tituloalg{alg:brkga}{BRKGA com avaliação de cada indivíduo dentro do prazo}
-\passo{$s^\star\gets\varnothing$}
-\passo{$P\gets$ avaliar $N$ vetores de chaves gerados ao acaso}
-\passo{\textbf{enquanto} houver tempo \textbf{faça}}
-\passo[1]{$E\gets$ os $e$ melhores indivíduos de $P$}
-\passo[1]{$Q\gets$ copiar $E$ e acrescentar $m$ mutantes avaliados}
-\passo[1]{\textbf{enquanto} $|Q|<N$ \textbf{faça}}
-\passo[2]{Sortear $x\in E$ e $y\in P\setminus E$}
-\passo[2]{$z\gets$ cruzar $x$ e $y$ com probabilidade de herança $\rho$}
-\passo[2]{Avaliar $z$ e acrescentá-lo a $Q$}
-\passo[1]{$P\gets Q$}
-\passo{\textbf{ao esgotar o prazo}, devolver $s^\star$ ou informar que não se obteve grade factível}
-\smallskip\hrule\smallskip
-\passo{\textbf{procedimento} Avaliar$(z)$}
-\passo[1]{$s\gets$ grade vazia}
-\passo[1]{\textbf{para cada} aula, na ordem definida pelo decodificador, \textbf{faça}}
-\passo[2]{Formar a lista das melhores inserções admissíveis em $s$}
-\passo[2]{\textbf{se} a lista não for vazia, inserir a aula na posição indicada por $z$}
-\passo[1]{Conferir a grade $s$ e classificar $z$}
-\passo[1]{\textbf{se} $s$ for factível e ($s^\star=\varnothing$ ou $f(s)<f(s^\star)$),
-  guardar $s^\star\gets s$ no prazo}
-\smallskip\hrule
-\end{minipage}
-\end{center}
+Escolhemos a aula com menos opções, desempatando pela menor chave e
+depois pelo identificador. Sem opção, a aula fica pendente. No ITC, cada
+opção é um par período--sala. Na UFES, inclui o docente. As aulas fixas
+têm precedência. A grade de referência preserva as fixações e fica fora
+da população.
 
-\subsubsection{Qual aula inserir?}
-A cada passo, o decodificador escolhe a aula com menos opções admissíveis.
-No ITC, cada opção é um par período--sala. Na UFES, inclui também o professor.
-As aulas fixas da UFES têm precedência. A grade de referência serve apenas
-para preservar as fixações e fica fora da população. Em caso de empate,
-escolhemos a menor chave de prioridade e, persistindo o empate, o menor
-identificador. Se a aula não tem opção admissível, ela fica sem alocação
-e passamos à seguinte.
+No GRASP para a UFES, Kampke e Müller~\cite{kampkemuller:22} sorteiam
+uma posição na lista restrita. Aqui, mantemos até $L$ opções de menor
+acréscimo de custo no ITC ou menor custo após inserção na UFES.
+Em uma lista de tamanho $\ell>0$, a chave $q$ indica a posição
+$1+\lfloor\ell q\rfloor$. Eliminamos as opções incompatíveis com a inserção.
 
-\subsubsection{Onde inserir a aula?}
-Na construção do GRASP para a UFES, Kampke e Müller~\cite{kampkemuller:22}
-sorteiam uma posição em uma lista restrita de candidatos. No nosso
-decodificador, a chave do indivíduo determina a escolha. Ordenamos as
-opções pelo acréscimo na FO do ITC ou pelo custo da grade após a inserção
-na UFES. Retemos até $L$ opções de menor custo. Numa lista de tamanho
-$\ell>0$, a chave $q$ indica a posição $1+\lfloor\ell q\rfloor$.
-Eliminamos então as opções incompatíveis com a nova alocação.
+Classificamos por factibilidade, outras violações obrigatórias, aulas
+pendentes e custo, nessa ordem. Guardamos a melhor grade factível mesmo
+na última geração incompleta.
 
-Com uma chave por aula, o mesmo valor desempata a prioridade e escolhe
-a posição. Se uma aula vencer o desempate com chave $0{,}20$, será
-alocada na primeira opção de uma lista de três. Com duas chaves, podemos
-manter a prioridade e usar $0{,}80$ para escolher a terceira opção.
+\subsection{Processo evolutivo}
 
-Classificamos os indivíduos por factibilidade, número de outras violações
-obrigatórias, aulas pendentes e custo, nessa ordem. Guardamos a melhor
-grade factível a cada avaliação, mesmo na última geração incompleta.
+A \texttt{brkgaAPI} adaptada de Toso e Resende~\cite{toso:15} cria a população
+e conduz a evolução em C++. Para cada novo indivíduo, chama o decodificador
+em Python, que constrói, avalia e valida a grade. Dos $N$ indivíduos,
+preservamos os $e$ melhores e introduzimos $m$ mutantes aleatórios. Para
+cada filho, sorteamos um genitor da elite e outro de fora dela. Cada chave
+vem do primeiro com probabilidade $\rho>0{,}5$ e do segundo com $1-\rho$.

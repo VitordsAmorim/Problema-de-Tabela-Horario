@@ -1,142 +1,223 @@
-\subsection{Comparação entre o ALNS e o BRKGA no ITC-2007}
+\subsection{Resultados do ITC-2007}
 \label{sec:itc-historico}
 
-Na Brisingr, alternamos a ordem dos métodos com parâmetros de referência,
-sem sintonia (semente de
-busca 7). O ALNS partiu da grade da semente 42. O BRKGA usou uma chave
-por aula e 30 indivíduos. O validador oficial confirmou a factibilidade
-e o custo das 42 grades.
+O diagnóstico foi uma comparação inicial sem sintonia. Em cada instância,
+executamos uma busca do ALNS e uma do BRKGA de uma chave, com 30 indivíduos.
+Alternamos a ordem dos métodos e usamos a semente de busca 7 e o limite
+de 180~s. O ALNS partiu da grade construída com a semente 42. O validador
+oficial confirmou a factibilidade e o custo das 42 grades.
 
-O ALNS teve menor custo nas 21 instâncias (medianas de 245 pontos e
-72,84\% do custo do BRKGA). Atingiu o ótimo em \texttt{comp01} (5 pontos
+O ALNS apresentou menor custo nas 21 instâncias. A diferença mediana
+foi de 245 pontos, e a redução percentual mediana foi de 72,84\% em
+relação ao BRKGA. O ALNS atingiu o ótimo em \texttt{comp01} (5 pontos
 aos 71,02~s) e \texttt{comp11} (0 aos 7,65~s). A Tabela~\ref{tab:itc-historico}
-também mostra a coleta independente sobre as chaves.
+também mostra uma segunda coleta, restrita ao BRKGA. As duas coletas
+de 180~s usaram uma máquina distinta da empregada no treino de 78~s.
 
 % Duas coletas independentes na Brisingr. Colunas selecionadas das tabelas
 % ../tabelas/itc_diagnostico_21.tex e ../tabelas/itc_brkga_chaves_21.tex.
 % Fontes com SHA-256 e revisões nos respectivos cabeçalhos.
-\begin{table}[!hp]
-\caption{ITC-2007 a 180~s por execução na Brisingr. O diagnóstico usa a
-semente 7. Para cada representação do BRKGA, a média e o desvio padrão
-amostral (DP) usam as sementes 1001 a 1006. Menores custos são melhores.}
+% Python 3.11.9, Intel família 6 modelo 186, c09b98e7 e bf0b0d14.
+% Médias de Kiefer, Hartl e Schnell, Tabela 4, coluna ALNS/Average (p. 273).
+% Limites publicados em config/itc2007/cb_ctt/referencias_publicadas.json.
+\begin{table}[!htb]
+\caption{ITC-2007 a 180~s por busca. ALNS e BRKGA de uma chave usaram a
+semente 7. A comparação das chaves usou as sementes 1001 a 1006. DP é o desvio padrão amostral.}
 \label{tab:itc-historico}
-\centering\small
+\centering\footnotesize
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
 \toprule
- & & \multicolumn{2}{c}{Diagnóstico} & \multicolumn{2}{c}{Uma chave}
- & \multicolumn{2}{c}{Duas chaves} & Pares \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-Instância & Ref. & ALNS & BRKGA & Média & DP & Média & DP & 1/E/2 \\
+ & \multicolumn{2}{c}{Literatura} & \multicolumn{2}{c}{Comparação inicial}
+ & \multicolumn{2}{c}{BRKGA, 1 chave} & \multicolumn{2}{c}{BRKGA, 2 chaves} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+Instância & Referência & Kiefer & ALNS & BRKGA & Média & DP & Média & DP \\
 \midrule
-comp01 & \textbf{5} & 5 & 300 & 336,33 & 38,42 & 214,83 & 41,09 & 0/0/6 \\
-comp02 & \textbf{24} & 121 & 355 & 350,83 & 17,05 & 317,67 & 16,21 & 0/0/6 \\
-comp03 & 64 & 120 & 327 & 338,17 & 10,34 & 319,00 & 23,17 & 1/0/5 \\
-comp04 & \textbf{35} & 60 & 255 & 274,17 & 7,05 & 262,00 & 8,65 & 1/0/5 \\
-comp05 & 283 & 398 & 1426 & 1379,83 & 53,72 & 870,83 & 113,89 & 0/0/6 \\
-comp06 & \textbf{27} & 106 & 391 & 379,50 & 17,48 & 396,17 & 15,14 & 4/1/1 \\
-comp07 & \textbf{6} & 80 & 447 & 446,50 & 19,30 & 442,17 & 15,94 & 3/0/3 \\
+comp01 & \textbf{5} & 5,0 & 5 & 300 & 336,33 & 38,42 & 214,83 & 41,09 \\
+comp02 & \textbf{24} & 44,1 & 121 & 355 & 350,83 & 17,05 & 317,67 & 16,21 \\
+comp03 & 64 & 75,0 & 120 & 327 & 338,17 & 10,34 & 319,00 & 23,17 \\
+comp04 & \textbf{35} & 35,2 & 60 & 255 & 274,17 & 7,05 & 262,00 & 8,65 \\
+comp05 & 283 & 307,8 & 398 & 1426 & 1379,83 & 53,72 & 870,83 & 113,89 \\
+comp06 & \textbf{27} & 48,4 & 106 & 391 & 379,50 & 17,48 & 396,17 & 15,14 \\
+comp07 & \textbf{6} & 19,3 & 80 & 447 & 446,50 & 19,30 & 442,17 & 15,94 \\
 \addlinespace[2pt]
-comp08 & \textbf{37} & 53 & 269 & 291,83 & 14,15 & 306,00 & 6,66 & 5/0/1 \\
-comp09 & \textbf{96} & 134 & 373 & 368,33 & 8,26 & 352,83 & 15,18 & 2/0/4 \\
-comp10 & \textbf{4} & 71 & 339 & 362,00 & 15,58 & 356,00 & 10,99 & 3/0/3 \\
-comp11 & \textbf{0} & 0 & 98 & 97,17 & 25,76 & 61,00 & 14,25 & 1/0/5 \\
-comp12 & 289 & 386 & 975 & 955,00 & 28,04 & 860,50 & 22,10 & 0/0/6 \\
-comp13 & \textbf{59} & 78 & 323 & 335,83 & 14,69 & 333,33 & 6,86 & 2/0/4 \\
-comp14 & \textbf{51} & 87 & 314 & 341,33 & 8,04 & 327,33 & 11,24 & 0/0/6 \\
+comp08 & \textbf{37} & 41,4 & 53 & 269 & 291,83 & 14,15 & 306,00 & 6,66 \\
+comp09 & \textbf{96} & 103,0 & 134 & 373 & 368,33 & 8,26 & 352,83 & 15,18 \\
+comp10 & \textbf{4} & 14,9 & 71 & 339 & 362,00 & 15,58 & 356,00 & 10,99 \\
+comp11 & \textbf{0} & 0,0 & 0 & 98 & 97,17 & 25,76 & 61,00 & 14,25 \\
+comp12 & 289 & 324,8 & 386 & 975 & 955,00 & 28,04 & 860,50 & 22,10 \\
+comp13 & \textbf{59} & 63,4 & 78 & 323 & 335,83 & 14,69 & 333,33 & 6,86 \\
+comp14 & \textbf{51} & 54,9 & 87 & 314 & 341,33 & 8,04 & 327,33 & 11,24 \\
 \addlinespace[2pt]
-comp15 & 62 & 120 & 327 & 333,33 & 12,40 & 314,33 & 13,00 & 1/0/5 \\
-comp16 & \textbf{18} & 92 & 353 & 357,67 & 13,49 & 352,67 & 10,52 & 1/0/5 \\
-comp17 & \textbf{56} & 110 & 405 & 400,00 & 12,28 & 374,50 & 17,76 & 0/0/6 \\
-comp18 & \textbf{61} & 104 & 212 & 229,50 & 9,61 & 205,17 & 7,39 & 0/0/6 \\
-comp19 & \textbf{57} & 102 & 335 & 326,50 & 10,31 & 303,50 & 10,52 & 0/0/6 \\
-comp20 & \textbf{4} & 110 & 515 & 537,17 & 13,85 & 525,50 & 10,31 & 2/0/4 \\
-comp21 & \textbf{74} & 162 & 411 & 424,17 & 12,72 & 398,83 & 10,30 & 0/0/6 \\
-\midrule
-\multicolumn{8}{@{}l}{Total de pares na comparação das chaves} & 26/1/99 \\
+comp15 & 62 & 74,7 & 120 & 327 & 333,33 & 12,40 & 314,33 & 13,00 \\
+comp16 & \textbf{18} & 36,1 & 92 & 353 & 357,67 & 13,49 & 352,67 & 10,52 \\
+comp17 & \textbf{56} & 75,6 & 110 & 405 & 400,00 & 12,28 & 374,50 & 17,76 \\
+comp18 & \textbf{61} & 67,5 & 104 & 212 & 229,50 & 9,61 & 205,17 & 7,39 \\
+comp19 & \textbf{57} & 66,0 & 102 & 335 & 326,50 & 10,31 & 303,50 & 10,52 \\
+comp20 & \textbf{4} & 26,2 & 110 & 515 & 537,17 & 13,85 & 525,50 & 10,31 \\
+comp21 & \textbf{74} & 98,5 & 162 & 411 & 424,17 & 12,72 & 398,83 & 10,30 \\
 \bottomrule
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-Ref. indica o ótimo comprovado (negrito) ou o custo de uma solução publicada.
-A última coluna conta, nessa ordem, vitórias de uma chave, empates e vitórias
-de duas chaves na mesma instância e semente.
+Referência mostra custos publicados. Os limites dos 17 ótimos em negrito coincidem
+(Tabela~13 de Ceschia et al.~\cite{ceschia:23}). Kiefer mostra a média do ALNS em dez buscas de
+480~s por instância em outra máquina (Tabela~4 de Kiefer et al.~\cite{kiefer:17}).
 \end{minipage}
 \end{table}
 
-\begin{figure}[!p]
-\centering
-\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
-  \node[anchor=west] at (0,22) {Parcela};
-  \node[anchor=east] at (39,22) {ALNS};
-  \node[anchor=east] at (55,22) {BRKGA};
-  \node[anchor=west] at (61,22) {BRKGA menos ALNS (pontos)};
-  \draw (0,19) -- (116,19);
-  \foreach \rotulo/\linha/\a/\b/\dif in
-    {Capacidade/15/0/610/610,Dias mínimos/10/185/140/-45,
-     Isolamento/5/210/636/426,Estabilidade/0/3/40/37}{
-    \node[anchor=west] at (0,\linha) {\rotulo};
-    \node[anchor=east] at (39,\linha) {\a};
-    \node[anchor=east] at (55,\linha) {\b};
-    \ifnum\dif<0
-      \draw[fill=white] (70,\linha-1) rectangle ({70+0.055*\dif},\linha+1);
-      \node[anchor=east] at ({70+0.055*\dif},\linha) {$\dif$};
-    \else
-      \fill[black!70] (70,\linha-1) rectangle ({70+0.055*\dif},\linha+1);
-      \node[anchor=west] at ({70+0.055*\dif},\linha) {$+\dif$};
-    \fi
-  }
-  \draw (70,-2) -- (70,18);
-  \draw (0,-3) -- (116,-3);
-  \node[anchor=west] at (0,-6) {\textbf{FO total}};
-  \node[anchor=east] at (39,-6) {\textbf{398}};
-  \node[anchor=east] at (55,-6) {\textbf{1.426}};
-  \node[anchor=west] at (70,-6) {\textbf{+1.028}};
-\end{tikzpicture}
-\Description{Em comp05 o BRKGA economiza 45 pontos em dias mínimos, mas acrescenta
-610 por capacidade, 426 por isolamento e 37 por estabilidade de sala.}
-\caption{Diferença de custo por parcela ponderada em \texttt{comp05}
-(semente 7, 180~s). A barra à esquerda do zero favorece o BRKGA.}
-\label{fig:itc-parcelas}
-\end{figure}
-
-As referências incluem 17 ótimos comprovados e quatro custos de grades
-conhecidas. Usamos Ceschia et al.~\cite{ceschia:23} e, em \texttt{comp05}
-e \texttt{comp12}, o OptHub da Universidade de Udine\footnote{%
+Os custos de referência vêm de Ceschia et al.~\cite{ceschia:23}, exceto em
+\texttt{comp05} e \texttt{comp12}, para as quais usamos o OptHub da Universidade de Udine\footnote{%
 \href{https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2}%
 {OptHub, \emph{Curriculum-Based Course Timetabling}, UD2}.
 Consulta em 1º de outubro de 2026.}. Os custos publicados de \texttt{comp03}
 (64) e \texttt{comp15} (62) diferem apesar da equivalência das instâncias
 após renomear as salas~\cite{decoster:22}.
 
+% Parcelas ponderadas confirmadas pelo validador em
+% outputs/itc/alns/campanhas/diagnostico_21_180s/execucoes.csv, semente 7.
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1mm,y=.95mm,font=\sffamily\footnotesize,inner sep=1pt]
+  \node[anchor=west] at (0,22) {Parcela da FO};
+  \foreach \x/\inst in {0/comp05,42/comp15}{
+    \begin{scope}[xshift=\x mm]
+      \node at (53,27) {\textbf{\inst}};
+      \draw (32,24.5) -- (73,24.5);
+      \node[anchor=east] at (41,22) {ALNS};
+      \node[anchor=east] at (54,22) {BRKGA};
+      \node at (64,22) {Diferença};
+      \draw (62,-2) -- (62,18);
+    \end{scope}
+  }
+  \draw (0,19) -- (116,19);
+  \foreach \rotulo/\linha in
+    {Lugares em falta ($C$)/15,Dias em falta ($5D$)/10,
+     Aulas isoladas ($2I$)/5,Salas adicionais ($R$)/0}{
+    \node[anchor=west] at (0,\linha) {\rotulo};
+  }
+  \foreach \x/\linha/\a/\b/\dif in
+    {0/15/0/610/610,0/10/185/140/-45,0/5/210/636/426,0/0/3/40/37,
+     42/15/0/8/8,42/10/20/165/145,42/5/100/82/-18,42/0/0/72/72}{
+    \begin{scope}[xshift=\x mm]
+      \node[anchor=east] at (41,\linha) {\a};
+      \node[anchor=east] at (54,\linha) {\b};
+      \ifnum\dif<0
+        \draw[fill=white] (62,\linha-1) rectangle ({62+0.013*\dif},\linha+1);
+        \node[anchor=east] at ({62+0.013*\dif},\linha) {$\dif$};
+      \else
+        \fill[black!70] (62,\linha-1) rectangle ({62+0.013*\dif},\linha+1);
+        \node[anchor=west] at ({62+0.013*\dif},\linha) {$+\dif$};
+      \fi
+    \end{scope}
+  }
+  \draw (0,-3) -- (116,-3);
+  \node[anchor=west] at (0,-6) {\textbf{FO total}};
+  \foreach \x/\a/\b/\dif in {0/398/1.426/1.028,42/120/327/207}{
+    \begin{scope}[xshift=\x mm]
+      \node[anchor=east] at (41,-6) {\textbf{\a}};
+      \node[anchor=east] at (54,-6) {\textbf{\b}};
+      \node[anchor=west] at (62,-6) {\textbf{+\dif}};
+    \end{scope}
+  }
+\end{tikzpicture}
+\Description{O BRKGA de uma chave soma 1.028 pontos a mais que o ALNS em
+comp05 e 207 a mais em comp15. O BRKGA economiza 45 pontos em dias mínimos
+em comp05 e 18 em aulas isoladas em comp15.}
+\caption{Parcelas da função objetivo do ITC-2007 com os pesos da Tabela~\ref{tab:parcelas-itc}
+(180~s, semente 7). A diferença em pontos é o custo do BRKGA de uma chave menos o do ALNS.}
+\label{fig:itc-parcelas}
+\end{figure}
+
 Em \texttt{comp05}, 21 das 152 aulas têm mais de 200 alunos e só uma
 das nove salas os comporta. Frente ao ALNS, o BRKGA poupou 45 pontos
 em dias mínimos, mas somou mais 610 por falta de lugares, 426 por aulas
 isoladas e 37 por mudanças de sala (saldo de 1.028 pontos,
-Figura~\ref{fig:itc-parcelas}). Uma semente não permite estimar a variação
-entre buscas.
+Figura~\ref{fig:itc-parcelas}). Em \texttt{comp15}, a maior diferença foi
+de 145 pontos por dias mínimos. Os oito pontos por falta de lugares vêm
+da aula de GesAziGv (Tabela~\ref{tab:grade-itc}). Uma semente não permite
+estimar a variação entre buscas.
 
-\subsection{Uma ou duas chaves por aula?}
 \label{sec:itc-historico-chaves}
 
-Na segunda coleta, variamos apenas a representação. Mantivemos 30
-indivíduos, $L=3$, o motor de evolução em C++ e a decodificação e avaliação
-em Python. Alternamos a ordem das versões e usamos seis sementes comuns
-por instância. O validador oficial confirmou as 252 grades.
+Na segunda coleta, variamos só o número de chaves, com 30 indivíduos e
+$L=3$. Alternamos a ordem das versões. O validador oficial confirmou
+as 252 grades factíveis.
 
 % outputs/itc/brkga/campanhas/chaves_21_6sementes_180s/comparacao.csv
 % SHA-256 98035d528708d0ca1083fb550dd01b3a6ca4e67a24c511672adcc785de09ccb6.
 % Agregar FO(1) - FO(2) e 100 * [FO(1) - FO(2)] / FO(1) após parear.
 % Capacidade das turmas e salas em data/instances/itc2007/cb_ctt/comp05.ctt.
-Duas chaves reduziram o custo em 99 dos 126 pares, com um empate e 26
-perdas. As diferenças medianas foram 20,5 pontos e 5,34\% do custo com
-uma chave. A média caiu em 19 instâncias. Em \texttt{comp05}, a redução
-mediana foi de 38,02\%. A falta de lugares respondeu por 402,5 dos 509
-pontos de economia média, embora o custo por dias mínimos tenha subido
-39,17 pontos. Mesmo a pior grade com duas chaves (1.039) custou menos que
-a melhor com uma (1.312).
+Em 126 pares, duas chaves reduziram o custo em 99, empataram em um e
+aumentaram em 26 (reduções medianas de 20,5 pontos e 5,34\%). A média
+caiu em 19 das 21 instâncias. Em \texttt{comp05}, a redução mediana foi
+38,02\%. A capacidade respondeu por 402,5 dos 509 pontos de redução média,
+apesar do aumento de 39,17 por dias mínimos. A pior grade com duas chaves
+(1.039) superou a melhor com uma (1.312).
 
-Em \texttt{comp06} e \texttt{comp08}, o custo aumentou com duas chaves.
-Os aumentos medianos foram de 4,72\% e 5,77\%, respectivamente. Em ambas,
-a penalidade média por aulas isoladas cresceu mais do que se economizou
-com a estabilidade de sala.
+Em \texttt{comp06} e \texttt{comp08}, o custo subiu com duas chaves
+(medianas de 4,72\% e 5,77\%). O aumento médio por aulas isoladas superou
+a economia com estabilidade de sala.
+
+\subsubsection{Treino da campanha ICCSA a 78~s por busca.}
+\label{sec:treino}
+Na sintonia em \texttt{comp05}, o BRKGA de uma chave (semente 757141676)
+entregou 0/16 grades com $L=2$ e 4/4 com $L=3$. Com duas chaves, entregou
+68/68 com outros parâmetros e sementes.
+
+% Treino na revisão b61c3076. Arquivos em
+% outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/:
+% racing_alns_itc.json, racing_brkga_uma_chave_itc.json e
+% racing_duas_chaves_selecao_alns_itc.json (inclui a classificação do ALNS).
+% Sementes do irace: 863101/2 (ALNS), 863201/2 (uma chave), 863301/2 (duas).
+% Tempo de parede do BRKGA de duas chaves: 23855,87 + 24190,89 s (logs em
+% outputs/itc/brkga/irace/iccsa2027_itc_vix_78s_brkga_duas_chaves/rodadas/).
+\begin{table}[!htb]
+\caption{Treino do ITC a 78~s por busca. As frações mostram quantas buscas produziram
+grade factível em cada etapa.
+Após a sintonia, a seleção compara oito finalistas e uma referência em 14 instâncias
+com cinco sementes cada (630 buscas por versão). O traço indica seleção pendente.}
+\label{tab:sintonia}
+\centering\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Versão & Faixa & Rodada 1 & Rodada 2 & Seleção \\
+\midrule
+ALNS & $60\leq B\leq 140$ & 298/298 & 293/293 & 630/630 \\
+BRKGA, 1 chave & $3\leq N\leq 16$ & 284/300 & 299/299 & 590/630 \\
+BRKGA, 2 chaves & $3\leq N\leq 40$ & 291/291 & 295/295 & --- \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Na seleção do ALNS, venceu
+\texttt{r01\_elite004} (3,93), ante 4,91 da referência ($B=60$, $T_0=50$,
+$T_{\min}=0{,}05$).
+% Seleção do ALNS ITC: eventos_melhoria.csv (SHA-256
+% a9029d3284418fa388a671cdc43e654d8613ce4620ba64007890f5d56a17cd52).
+% Mínimo de fo até t por configuração, instância e semente (tempo_total_s <= t).
+Aos 19,5~s, a vencedora tinha custo maior em 40 dos 70 pares. Aos 78~s,
+teve custo maior em 23, igual em 13 e menor em 34 (diferença mediana zero).
+Nos últimos 19,5~segundos, o custo diminuiu em 56 das 70 buscas, com
+redução mediana de cinco pontos nas 70.
+
+% Seleção em outputs/itc/brkga/irace/iccsa2027_itc_vix_78s_brkga_uma_chave_selecao/.
+% Manifesto lógico 4a2b4e523616a39a8e49d543a4d51458042d4932d6213e2fdabc61f61b58a2ff.
+% SHA-256 de eventos_melhoria.csv:
+% b83ca0d9536539213202c7f2a23fac3c557ee47953b26b3c5cecec843bf8fe5a.
+% Mínimo de fo até t (tempo_total_s <= t), por configuração, instância e semente.
+% 65 pares com grade a 78 s. d = FO(referencia) - FO(r02_elite003).
+% Medianas de d e de 100*d/FO(referencia) calculadas separadamente.
+% As cinco ausências da líder em comp05 contam na cobertura e no posto, sem FO.
+No BRKGA de uma chave, a cobertura atingiu 590/630 aos 19,5~s e não
+mudou até os 78~s. Em \texttt{comp05}, as oito finalistas com $L=2$
+entregaram 0/40 grades e a referência com $L=3$, 5/5. Nas outras 13
+instâncias, as 585 buscas produziram grades factíveis. Não houve falhas técnicas.
+
+A primeira colocada, \texttt{r02\_elite003} (4,29), entregou 65/70 grades.
+Só a referência, nona (7,17), entregou 70/70. Nos 65 pares em que ambas
+as configurações produziram grades factíveis,
+a primeira teve custo menor em 57, igual em um e maior em sete. As
+reduções medianas foram 26 pontos e 7,08\% do custo da referência.
+Nenhuma das nove configurações cumpriu os dois critérios de seleção.
