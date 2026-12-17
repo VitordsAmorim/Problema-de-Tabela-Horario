@@ -2,13 +2,14 @@
 \usepackage[T1]{fontenc}
 \usepackage{newtxtext}
 \usepackage[varvw]{newtxmath}
+\usepackage[shrink=30,step=1]{microtype}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{tikz}
 \usepackage{url}
 \usepackage[hidelinks,unicode,bookmarksnumbered]{hyperref}
 \hypersetup{
-  pdftitle={Feasibility and Cost of University Timetables with Reactive ALNS and BRKGA},
+  pdftitle={Feasibility and Cost of University Timetables with ALNS and BRKGA},
   pdfauthor={Vitor Dos Santos Amorim, Maria Claudia Silva Boeres, Edmar Hell Kampke},
   pdfsubject={Working draft for the AAMDA workshop at ICCSA 2027},
   pdflang={en}
@@ -16,9 +17,9 @@
 
 \begin{document}
 
-\title{Feasibility and Cost of University Timetables with Reactive ALNS and BRKGA}
+\title{Feasibility and Cost of University Timetables with ALNS and BRKGA}
 \titlerunning{Feasibility and Cost of University Timetables}
-\subtitle{From ITC-2007 to the Federal University of Espírito Santo}
+\subtitle{From ITC-2007 to an Application at UFES}
 \author{Vitor~Dos~Santos~Amorim\inst{1,*}\orcidID{\href{https://orcid.org/0000-0002-8405-4369}{\textrm{0000-0002-8405-4369}}} \and
 Maria~Claudia~Silva~Boeres\inst{1}\orcidID{\href{https://orcid.org/0000-0001-9801-2410}{\textrm{0000-0001-9801-2410}}} \and
 Edmar~Hell~Kampke\inst{2}\orcidID{\href{https://orcid.org/0000-0001-5276-1483}{\textrm{0000-0001-5276-1483}}}}
@@ -27,180 +28,203 @@ Edmar~Hell~Kampke\inst{2}\orcidID{\href{https://orcid.org/0000-0001-5276-1483}{\
 Federal University of Espírito Santo, Vitória, ES, Brazil\\
 \textsuperscript{*}Corresponding author: \email{vitor.amorim@edu.ufes.br}\\
 \email{boeres@inf.ufes.br}
-\and Department of Computing\\
+\and Postgraduate Program in Computer Science\\
 Federal University of Espírito Santo, Alegre, ES, Brazil\\
 \email{edmar.kampke@ufes.br}}
 \maketitle
+% Match the Portuguese draft's paragraph settings, excluding the bibliography.
+\AddToHook{para/begin}{\ifnum\tolerance<1000 \looseness=-1\relax\fi}
 
 \begin{abstract}
-Universities must schedule classes when students, instructors and
-suitable rooms are available. Even without conflicts, students may travel
-to campus for one lecture and instructors may face long gaps between
-classes. We ask how often two methods find feasible timetables by a
-deadline, which penalties explain cost differences and how much extra
-search time helps. Our variant of adaptive large neighborhood search
-(ALNS) selects operators by the average score of their candidates,
-including rejected candidates. We compare it with a biased random-key
-genetic algorithm (BRKGA). In an ITC-2007 diagnostic study with one seed
-per instance and 180~s per run, both methods found feasible timetables on
-all 21 instances. ALNS had a lower cost on every instance. In training
-at 78~s, the top-ranked one-key BRKGA configuration delivered 65 of the
-70 required timetables. Selection was inconclusive. For computing programs
-at the Federal University of Espírito Santo (UFES), ALNS found feasible
-timetables in all 480 runs of 180~s and BRKGA in 440. Compared with
-the reconstructed university timetables in Vitória, BRKGA reduced gaps
-in instructors' schedules but increased the total number of extra rooms
-used across courses. Between minutes three and eight of the UFES pilot,
-costs fell in all 18 BRKGA runs and seven ALNS runs. ALNS still had a
-lower cost in all 18 pairs. Evaluation on the reserved instances is pending.
-\keywords{University timetabling \and Adaptive large neighborhood search
-\and Random keys \and Combinatorial optimization}
+Building a university timetable means matching the schedules of student
+groups and instructors with the availability of classrooms and labs.
+Even without conflicts, students may travel to campus for a single
+lecture and instructors may have long gaps between lectures. Hours of
+idle time can leave students tired and make it harder to concentrate
+in the next class. We ask how often two methods find feasible timetables
+within the time limit per run, which penalties affect timetable quality
+most and how much quality improves with more search time.
+Our variant of adaptive large neighborhood search (ALNS) selects operators
+based on the mean score of their candidate solutions. We compare ALNS with
+a biased random-key genetic algorithm (BRKGA). In the initial ITC-2007
+comparison, both methods found feasible timetables on all 21 instances
+within the 180~s limit per run. ALNS achieved a lower cost on every
+instance, with a median difference of 245 points in the weighted sum of
+penalties. In training with 78~s per run, the top-ranked one-key BRKGA
+configuration produced 65 of the 70 required timetables.
+For computing programs at the Federal University of Espírito Santo (UFES),
+ALNS found feasible timetables in all 480 runs of 180~s and BRKGA in 440.
+The UFES pilot covered six instances with three runs per method on each.
+Between minutes three and eight, the objective value fell in all 18 BRKGA
+runs and in 7 of 18 ALNS runs.
+\keywords{University timetabling \and Adaptive search \and Random keys
+\and Combinatorial optimization}
 \end{abstract}
 
 \section{Introduction}
 \label{sec:introducao}
 
-A student may have to postpone a required course even when seats are
-available. Suppose two courses in the same semester each have only one
-section and meet at the same time. Before enrollment opens, the coordinator
-must find another time when the instructor and a suitable room are free.
-If a class needs the only lab, other classes may have to move as well.
+A student may have to postpone taking a required course even when seats
+are available. Suppose two courses in the same semester each have only
+one section and meet at the same time. Before enrollment opens, the
+program coordinator must find another time when the instructor and a
+suitable room are free. If the lecture requires the program's only lab,
+other classes may have to move as well.
 
 These decisions form the university timetabling problem~\cite{ceschia:23}.
-A \emph{feasible} timetable assigns every lecture and meets all hard
-constraints. The schedule also affects daily life on campus. In Alegre,
-Moreira et al.~\cite{moreira:16} sought to reduce gaps in student schedules
-and avoid assigning instructors to teach in the evening and again the
-next morning. The \emph{cost} of a timetable is the weighted sum of
-penalties for unmet preferences.
+A \emph{feasible} timetable assigns every lecture and satisfies all hard
+constraints. The timetable also affects daily life on campus. Teaching
+in the evening and again the next morning can leave instructors little
+time to rest. Article~66 of Brazil's Consolidation of Labor Laws (CLT)
+guarantees workers covered by the law at least 11 consecutive hours of
+rest between workdays~\cite{brasil:clt}.
 
-Coordinators need a timetable before enrollment opens. They must then
-decide whether a better one is worth the wait. We ask three questions.
-\emph{How often does each method find a feasible timetable by the deadline?
-Which penalties explain the cost difference? How much does a longer
-search improve the timetable?}
+The model for the Federal University of Espírito Santo (UFES) treats this
+sequence of shifts as instructor overload without measuring the interval
+in hours. We express preferences such as avoiding overload through
+\emph{soft constraints}. Violating a soft constraint incurs a penalty
+but leaves the timetable feasible. The \emph{cost} of a timetable is the
+weighted sum of these penalties. The lower the cost, the better the
+timetable under the model.
 
+Coordinators need a feasible timetable before enrollment opens. Once
+they have one, they must decide whether to continue the search. Three
+questions guide this decision.
+\emph{How often does each method find a feasible timetable within the
+time limit per run? Which penalties contribute most to the cost difference
+between timetables? How much does solution quality improve with more
+search time?}
+
+Each \emph{instance} contains the data needed to build a timetable.
+We study the 21 instances from Track~3 of the 2007 \emph{International
+Timetabling Competition} (ITC-2007), based on data from the University
+of Udine, Italy~\cite{bonutti:12}. We then apply the methods to computing
+programs at the Alegre and Vitória campuses of UFES.
+
+For the ITC, Bonutti et al.~\cite{bonutti:12} described how to validate
+timetables and Ceschia et al.~\cite{ceschia:23} compiled reference costs.
+Müller~\cite{muller:09} improves a complete timetable by local search.
+Lü and Hao~\cite{luhao:10} alternate tabu search and perturbations after
+greedy construction. Thompson et al.~\cite{thompson:23} compared solutions
+with the University of Cape Town timetable and consulted program staff.
+At UFES, Lima et al.~\cite{lima:24} compared timetables from adaptive large
+neighborhood search (ALNS) with those prepared by hand or by a constructive
+heuristic.
+
+Final cost alone tells us little about when a feasible timetable first
+becomes available or how much it improves. We track both stages and, in
+Vitória, compare solutions with reconstructed institutional timetables.
+
+We propose a variant of the ALNS of Kiefer, Hartl and Schnell~\cite{kiefer:17}.
+Our reactive strategy selects removal and repair operators using the mean
+score of their candidates, including rejected ones. We compare reactive
+ALNS with a biased random-key genetic algorithm (BRKGA)~\cite{goncalves:11}
+with one key per lecture. A secondary analysis compares one-key and two-key
+BRKGA on the ITC instances.
+
+\section{Problem Description}
+\label{sec:problema}
+
+\subsection{The University Timetabling Problem}
+
+Each lecture occupies a room and a period, defined by a day and a time.
 In curriculum-based course timetabling (CB-CTT), courses in the same
-curriculum must meet at different times. This prevents the conflict above
-without individual enrollment data. Each dataset for a timetable is an
-\emph{instance}. We study the 21 instances from Track~3 of the 2007
-International Timetabling Competition (ITC-2007), based on data from the
-University of Udine, Italy~\cite{bonutti:12}. We then apply the methods to
-computing programs at the Federal University of Espírito Santo (UFES)
-in Alegre and Vitória, Brazil.
+curriculum may meet at the same time on different days but never in the
+same period. This prevents overlaps without individual enrollment data.
 
-In the ITC, each course has a designated instructor. At UFES, we may need
-to choose among eligible instructors. Under the ITC's UD2 formulation,
-assigning 45 students to a room with 40 seats costs five points per
-lecture. At UFES, the same assignment makes the timetable infeasible.
+\subsection{ITC-2007 Formulation}
 
-We propose a variant of the adaptive large neighborhood search (ALNS)
-of Kiefer, Hartl and Schnell~\cite{kiefer:17}. Our reactive rule also uses
-rejected candidates to select the operators that remove and reinsert
-lectures. Our main comparison is between reactive ALNS and a biased
-random-key genetic algorithm (BRKGA)~\cite{goncalves:11} with one key
-per lecture. A secondary analysis compares one-key and two-key BRKGA
-on the ITC instances only.
-
-We report earlier experiments (Section~\ref{sec:resultados}), training
-results (Section~\ref{sec:treino}) and the planned evaluation
-(Section~\ref{sec:pendente}) separately.
-
-\section{Related Work}
-\label{sec:related}
-
-\subsubsection{From the first timetable to a better one.}
-Bonutti et al.~\cite{bonutti:12} described how to validate CB-CTT
-solutions, and Ceschia et al.~\cite{ceschia:23} compiled reference costs.
-For the ITC, Müller~\cite{muller:09} first finds a complete solution
-and then improves it through local search. Lü and Hao~\cite{luhao:10}
-build a feasible timetable with a greedy heuristic, then alternate
-between tabu search and perturbations. In our study, ALNS starts with
-a feasible timetable, while BRKGA must construct one.
-
-\subsubsection{What guides the search?}
-Adaptive operator selection is part of the ALNS proposed by Ropke and
-Pisinger~\cite{ropke:06}. In CB-CTT, Kiefer et al.~\cite{kiefer:17}
-reward events such as finding a new best solution or accepting a
-previously unseen solution. Two rejected candidates may differ greatly.
-One may leave several lectures unassigned, while the other assigns all
-lectures at a slightly higher cost. Our rule uses the operators' scores
-to distinguish these cases.
-
-\subsubsection{The role of the decoder.}
-BRKGA separates chromosome evolution from solution
-construction~\cite{goncalves:11}. Local search is the method most often
-combined with BRKGA~\cite{londe:25}. For CB-CTT, Sena et al.~\cite{sena:22}
-construct timetables using random keys and saturation degree, then use
-simulated annealing to move and swap lectures. We use the classical
-BRKGA without local search to study how keys guide the order and
-placement of lectures.
-
-\subsubsection{Search time and timetable quality.}
-Lü, Hao and Glover~\cite{lu:11} measure how often and by how much four
-CB-CTT neighborhoods improve a solution. We measure both quantities at
-fixed intervals during the search. This complements studies of the time
-needed to reach a target cost~\cite{lopez:14}.
-
-At UFES, Lima et al.~\cite{lima:24} compared ALNS timetables with those
-prepared by hand or by a constructive heuristic. We compare how often
-reactive ALNS and one-key BRKGA find feasible timetables by the deadline
-and track how much the cost falls in each run after the first feasible timetable.
-
-At the University of Cape Town, Thompson et al.~\cite{thompson:23}
-compared the timetables they generated with the 2022 timetable and
-asked program staff to review them. In Vitória, we compare costs against
-the university timetables we reconstructed.
-
-\section{Models and Instances}
-\label{sec:modelos}
-
-\subsection{The ITC-2007 Timetabling Problem}
-
-The ITC-2007 instances contain 138 to 434 weekly lectures over five
-or six days. Each lecture needs a room and a period when the course is
-available. Simultaneous lectures cannot share a room, instructor, course
-or curriculum. For a feasible timetable $s$, we minimize the UD2
-objective function~\cite{bonutti:12}
+In the UD2 formulation~\cite{bonutti:12}, each course has a designated
+instructor. Hard constraints require scheduling each lecture exactly once,
+respecting course availability and avoiding room, instructor, course and
+curriculum conflicts. For a feasible timetable $s$, we minimize the weighted
+cost of the four soft constraints in Table~\ref{tab:parcelas-itc}.
 \begin{equation}
  f_{\mathrm{UD2}}(s)=C(s)+5D(s)+2I(s)+R(s).
  \label{eq:ud2}
 \end{equation}
-$C$ counts missing seats across lectures. $D$ sums the number of days
-by which each course falls short of its required minimum. For each
-curriculum, $I$ counts lectures with no other lecture in that curriculum
-in the preceding or following period of the same day. $R$ sums the
-number of distinct rooms each course uses beyond the first. Suppose a
-class of 45 always meets in a room with 40 seats. Moving just one
-lecture to a room with 50 seats at the same time reduces $C$ by five
-and increases $R$ by one. The total cost falls by four points.
 
-\subsection{Timetables for Computing Programs at UFES}
+\begin{table}[!ht]
+\caption{ITC-2007 (UD2) penalties and weights in points per occurrence}
+\label{tab:parcelas-itc}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl@{}}
+\toprule
+Component & Weight & What counts as one occurrence \\
+\midrule
+Room capacity ($C$) & 1 & One missing seat for a lecture \\
+Minimum working days ($D$) & 5 & One day short of a course's minimum \\
+Isolated lectures ($I$) & 2 & No adjacent lecture in the same curriculum \\
+Room stability ($R$) & 1 & Each extra room used by a course \\
+\bottomrule
+\end{tabular*}
+\end{table}
 
-At UFES, the room with 40 seats would be ruled out. Each room must be
-of the right type and have enough seats. Each lecture needs an eligible
-instructor. Different instructors may teach different lectures of the
-same course.
+We count isolated lectures by curriculum and day. Assigning 45 students to
+a room with 40 seats costs five points per lecture. If the class always uses that
+room, moving one lecture to a room with 50 seats reduces $C$ by five and
+raises $R$ by one.
 
-We assign each lecture exactly once. We enforce the same rules on
-simultaneous lectures and course availability. Curriculum conflicts
-include electives. If a course is required in at least one curriculum,
-its lectures must fall within a teaching shift in which it is required.
-For fixed lectures, we keep the assigned day, time, instructor and, if
-specified, room. The minimum number of teaching days is recorded for
-information only.
+% comp15.ctt, sala rG, 216 lugares. Dias e períodos 0--4 convertidos para 1--5.
+% outputs/itc/brkga/campanhas/diagnostico_21_180s/tarefas/comp15/seed7/t1/
+% resultados/comp15/seed7.txt, SHA-256
+% fdefcec4562ae06dcce46258dbf0ea247d9530f55e11c30745adde4244eb87c5.
+On \texttt{comp15}, BRKGA assigned a GesAziGv lecture with 224 students
+to room rG, which seats 216 (Table~\ref{tab:grade-itc}).
+The eight missing seats add eight points to the timetable cost.
 
-The UFES objective function combines six penalties $p_k$ with the
-weights $w_k$ in Table~\ref{tab:parcelas-ufes}.
+\begin{table}[!ht]
+\caption{Use of room rG in the one-key BRKGA timetable for \texttt{comp15}
+(seed 7, 180~s). A dash marks a free period. Bold type identifies the lecture
+with too few seats.}
+\label{tab:grade-itc}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+Period & Day 1 & Day 2 & Day 3 & Day 4 & Day 5 \\
+\midrule
+1 & MecRazCn & DisComEsG2n & OrgPro1Gv & --- & --- \\
+2 & MecRazCn & ChiStaEn & MecRazCn & \textbf{GesAziGv} & --- \\
+3 & --- & --- & --- & --- & --- \\
+4 & DisAssMv & --- & TeoRetEn & IngConAn & --- \\
+5 & --- & --- & --- & --- & --- \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{UFES Formulation}
+
+In Alegre, Computer Science classes meet in the morning and afternoon,
+and Information Systems classes in the evening~\cite{lima:24}. Instructors
+who teach in both programs may finish in the evening and return the next
+morning. In Vitória, the Computer Science and Computer Engineering classes
+in our study meet during the day.
+
+\emph{Shared constraints.} We keep the ITC rules for scheduling each lecture
+once, respecting availability and avoiding conflicts. Curriculum conflicts
+include electives. We assign different weights to isolated lectures and
+extra rooms.
+
+\emph{Changes to ITC rules.} Room capacity becomes a hard constraint.
+A room with 40 seats cannot take 45 students. We drop the minimum working
+days penalty and choose an eligible instructor for each lecture.
+
+\emph{Additional constraints.} The room type must suit the lecture. For fixed
+lectures, we keep the day, time, instructor and room, if specified. Required
+courses must meet during a shift in which they are compulsory. We add
+penalties for changes in time of day, instructor gaps and overload, and
+electives outside their shifts. The objective function combines six
+penalties $p_k$ with the weights $w_k$ in Table~\ref{tab:parcelas-ufes}.
 \begin{equation}
  f_{\mathrm{UFES}}(s)=\sum_{k=1}^{6} w_k p_k(s).
  \label{eq:ufes}
 \end{equation}
 
-\begin{table}[!htb]
+\begin{table}[!ht]
 \caption{UFES penalties and weights in points per occurrence}
 \label{tab:parcelas-ufes}
-\centering\small
+\centering\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrl@{}}
 \toprule
@@ -209,34 +233,31 @@ Component & Weight & What counts as one occurrence \\
 Room stability & 5 & An extra room used by a course \\
 Time stability & 5 & A lecture outside the course's most frequent slot \\
 Instructor gaps & 50 & A free period between lectures on the same day \\
-Curriculum compactness & 100 & A single lecture on a day, counted per curriculum \\
+Curriculum compactness & 100 & An isolated lecture on a day, per curriculum \\
 Elective shift & 100 & An elective lecture outside its assigned shift \\
 Instructor overload & 1,000 & Morning and evening, or evening and next morning \\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Gaps include free periods between shifts. An instructor who teaches
-only in the second and fifth periods of a day has two gaps, worth 100
-points. One overload counts as much as twenty gaps. We do not pair the
-last day of the week with the first. We count a shift violation for
-each curriculum that lists the course as an elective, provided no
-curriculum requires it.
+We count idle periods even between shifts. One overload penalty
+equals twenty idle periods. We do not pair the last day of the week
+with the first. If no curriculum requires a course, we count shift
+violations separately for each curriculum that lists it as an elective.
 
 % Sala208 in outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt, SHA-256
 % 299f2969a2ccb1b5bb6aea87b6d8b0a2f9ec42dc929a5a4b9d05f54358db7995.
 % Room choices in outputs/ufes/referencia_ufes/salas/VIX_20241.csv.
 In room 208 in Vitória (Table~\ref{tab:grade-vix}), both BD1 lectures
 start at 13:00. AOC starts at 17:00 on Wednesday and 13:00 on Friday.
-Both courses keep the same room, but the change in start time for AOC
-costs five points. To identify a gap, we also need to check the
-instructor's lectures in other rooms.
+Both courses keep the same room, but AOC's change of time costs five
+points.
 
-\begin{table}[!htb]
-\caption{Room 208 in the reconstructed university timetable for Vitória,
+\begin{table}[!ht]
+\caption{Room 208 in the reconstructed institutional timetable for Vitória,
 2024/1. Codes identify courses. A dash indicates a free room.}
 \label{tab:grade-vix}
-\centering\small
+\centering\footnotesize
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
 \toprule
 Time & Monday & Tuesday & Wednesday & Thursday & Friday \\
@@ -249,12 +270,21 @@ Time & Monday & Tuesday & Wednesday & Thursday & Friday \\
 \end{tabular*}
 \end{table}
 
-Each UFES instance represents one semester in Alegre (ALG) or Vitória
-(VIX). The first four digits give the year and the last digit gives
-the semester (Table~\ref{tab:instancias-ufes}). In Vitória, the 2025
-and 2026 data cover the regular sections for odd-numbered semesters of
-the degree in the first half of the year and even-numbered semesters
-in the second half. For labs, the data include the first subgroup.
+\input{metodos_en}
+
+\section{Computational Experiments}
+\label{sec:protocolo}
+
+\subsection{Instance Characteristics and Computing Environment}
+
+ITC-2007 instances have 138 to 434 weekly lectures over five or six days.
+We sought one configuration per version on \texttt{comp01} to \texttt{comp14} in training.
+
+Each UFES instance covers one semester in Alegre (ALG) or Vitória (VIX).
+The first four digits give the year and the last gives the semester (Table~\ref{tab:instancias-ufes}).
+For Vitória in 2025 and 2026, we include the regular sections for odd
+semesters of the degree in the first half of each year and even semesters
+in the second, using the first subgroup for labs.
 
 % Read the same generated rows as the Portuguese article and dissertation.
 % Translate only the caption, column headings and split names.
@@ -273,51 +303,78 @@ Lectures and fixed lectures are weekly counts. The split is for the ICCSA study.
 \ExplSyntaxOff
 \endgroup
 
-\input{metodos_en}
+% Seleção do BRKGA de uma chave em outputs/itc/brkga/irace/
+% iccsa2027_itc_vix_78s_brkga_uma_chave_selecao/manifesto.json (ambiente e código).
+% Coletas anteriores: 48 h UFES, b0db1d2c (prefixo SHA-256 fa28a44d).
+% Pilotos ICCSA, 2477d81. Estudo térmico da UFES e treino ITC, b61c3076.
+ITC training used VIXNBK235659, with a 64-bit Intel processor (family 6,
+model 170, 14 logical processors), Windows build 26200 and Python 3.11.9.
+We ran one search at a time on one thread, allowing 78~s
+per run (code revision \texttt{b61c3076}).
 
-\section{Experimental Design}
-\label{sec:protocolo}
+\subsection{Experimental Protocol and Statistical Analysis}
+\label{sec:pendente}
 
-\subsection{Search Time and Solution Quality}
+Construction, search and tuning use separate seeds. Alongside the
+evaluator for each model, we use the official ITC validator to check
+all four types of hard constraint violations and all four cost components.
 
-\emph{Coverage} at $t$ is the fraction of completed runs that found a
-feasible timetable by $t$. Suppose nine runs succeed and the tenth is
-interrupted before finding a timetable. Coverage is 100\% (9/9), but only
-90\% (9/10) of planned runs succeed. For each run, $b(t)$ is the lowest
-feasible cost by $t$. Until a feasible timetable is found, $b(t)$ is undefined and excluded from the mean.
+Lü, Hao and Glover~\cite{lu:11} measure the frequency and size of
+improvements in four neighborhoods. We measure both over fixed intervals
+to complement time-to-target analysis~\cite{lopez:14}. \emph{Coverage} is the
+proportion of completed runs that produced a feasible timetable by $t$.
+The best cost $b(t)$ is defined only from the first such timetable onward.
+The gain within a run is $b(t_a)-b(t_b)$, including zero gains.
 
-Between $t_a$ and $t_b$, we distinguish finding a first feasible timetable
-from improving an existing one. In the latter case we measure
-$b(t_a)-b(t_b)$ within the same run, including zero reductions.
+We pair runs by instance and seed within each experiment. With two feasible
+timetables, a positive $d(t)=b_{\mathrm{BRKGA}}(t)-b_{\mathrm{ALNS}}(t)$
+favors ALNS. For BRKGA, we subtract the two-key cost from the one-key cost.
+We divide differences by the BRKGA cost or, for the key comparison, the
+one-key cost. For gains over time, we use $b(t_a)$. We compute percentages
+only for positive denominators and then take the median. The gap above the
+optimum $z^\star$ is $b(t)-z^\star$.
 
-We pair runs by instance and seed within each experiment. With two
-feasible timetables, $d(t)=b_{\mathrm{BRKGA}}(t)-b_{\mathrm{ALNS}}(t)$
-favors ALNS if positive. For BRKGA, we subtract the two-key cost from
-the one-key cost. We divide each difference by the BRKGA cost or, when
-comparing representations, the one-key cost. For gains over time, we use
-$b(t_a)$. We use only positive denominators and compute percentages
-before taking the median. The gap above the optimum $z^\star$ is $b(t)-z^\star$.
+On VIXNBK235659, all methods will share ten new seeds per reserved
+instance. On \texttt{comp15} to \texttt{comp21}, we will compare one-key
+BRKGA with ALNS and two-key BRKGA at 78~s per run (210 runs). We will
+repeat the analysis without \texttt{comp15}, equivalent to the training
+instance \texttt{comp03}~\cite{decoster:22}. On the six reserved UFES instances,
+ALNS and one-key BRKGA will have 480~s per run (120 runs). All six appeared
+in earlier experiments, including ALG\_20252 in ALNS configuration selection.
 
-\subsection{Experimental Conditions}
+For each method and instance, we will report coverage and how many of the
+ten planned runs found a feasible timetable within the time limit. We distinguish
+technical failures, interruptions and completed runs without a feasible
+timetable. For feasible costs, we will report the count, mean, median,
+sample standard deviation, minimum and maximum. We will compare costs
+only in pairs with two feasible timetables.
 
-The ALNS time limit includes building the initial timetable. We timed
-construction on the same machine even when reusing the timetable (1.25 to
-7.30~s in the earlier UFES study). BRKGA's limit includes building and
-evaluating its first population. Construction, search and tuning use
-separate seeds. Alongside our evaluators, the official ITC validator
-checks all four hard constraints and four cost components.
+For each problem, we will test cost differences only if all ten runs
+finish within the time limit with feasible timetables for every method and instance.
+Otherwise, we will report descriptive results only. We will use the
+instance as the unit of analysis, taking each method's mean over ten
+timetables. We will apply the Wilcoxon signed-rank test for two methods
+when applicable and the Friedman test for the three ITC versions, with
+Holm's adjustment for pairwise tests~\cite{derrac:11}.
 
-The earlier experiments used Python 3.11.9 and 180~s per run. On Brisingr
-(Intel family 6, model 186), we used revision \texttt{c09b98e7} for the ITC
-diagnostic study and \texttt{bf0b0d14} for the key comparison. The 48~h
-UFES experiment on VIXNBK235659 (Intel family 6, model 170) used base
-revision \texttt{b0db1d2c} (SHA-256 prefix \texttt{fa28a44d}).
+\subsection{Algorithm Calibration and Tuning}
 
-On VIXNBK235659, ICCSA runs use one thread and proceed one at a time.
-We used \texttt{2477d81} for pilots and \texttt{b61c3076} for UFES cooling
-and subsequent ITC training. In Table~\ref{tab:perfis}, $\kappa$ favors
-lectures near the top of the removal list. Regret order determines how
-many insertion options the repair operator considers.
+Two measurements on VIXNBK235659 gave a limit of 78~s per ITC run.
+Bellio et al.~\cite{bellio:16} tune simulated annealing by instance.
+In our pilot (three configurations per version, seeds 862601 and 862602),
+iteration counts guided $H$ and the range for $B$. The number of individuals
+decoded guided the range for $N$ (Table~\ref{tab:sintonia}). We used
+\emph{irace} 4.4.3~\cite{lopez-ibanez:16} to tune nine ALNS parameters and
+five per BRKGA version in two independent rounds of up to 300 runs each
+per version. The score was the lowest feasible cost found within 78~s,
+or $10^{12}$ if the run produced no feasible timetable.
+
+For each instance and seed (864001 to 864005), we ranked eight finalists
+and one reference by feasibility and cost, averaging ranks for ties.
+Selection required the lowest mean rank without a tie and feasible
+timetables in all 70 runs. In Table~\ref{tab:perfis}, $\kappa$ favors
+lectures near the top of the removal list. The regret order sets the
+number of insertions considered during repair.
 
 % UFES: manifestos da coleta de 48 h e de pilotos_iccsa_vix.
 % Tempos da construção: comparacao_alns_brkga_vix_48h/preparacao/medicao_construcao.json.
@@ -328,35 +385,35 @@ many insertion options the repair operator considers.
 % ITC: outputs/itc/alns/irace/iccsa2027_itc_vix_78s_alns_selecao/manifesto.json.
 \begin{table}[!htb]
 \caption{Configurations for UFES (earlier study and pilot) and ITC training.
-Selection gives the time limit per run and total reevaluation budget.}
+Selection shows the time limit per run and, below it, the planned total time.}
 \label{tab:perfis}
 \centering\small
 \setlength{\tabcolsep}{3pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
-Configuration & Selection & Search parameters \\
+Profile & Selection & Search parameters \\
 \midrule
-UFES, ALNS & 180~s & $B=93$, $\delta=11.282131$, $\pi=1584.037399$, $H=4{,}757$ \\
+\textbf{UFES, ALNS} & 180~s/run & $B=93$, $\delta=11.282131$, $\pi=1584.037399$, $H=4{,}757$ \\
 \texttt{r02\_elite004} & 16~h~30~min & $T_0=30.362505$, $T_{\min}=1.895995$, removal $16.3563\%$ \\
  & & $\kappa=4.081251$, sample of 37 lectures, regret order 3 \\
  & & Insertion noise $0.004885$, priority noise 8 \\
-\addlinespace[2pt]
-UFES, BRKGA & 600~s & One key, $N=46$, elite $30.12\%$, mutants $11.4\%$ \\
+\addlinespace[3pt]\midrule\addlinespace[3pt]
+\textbf{UFES, BRKGA} & 600~s/run & One key, $N=46$, elite $30.12\%$, mutants $11.4\%$ \\
 \texttt{r02\_elite002} & 25~h & $\rho=0.8156$, $L=2$ \\
-\addlinespace[2pt]
-ITC, ALNS & 78~s & $B=68$, $\delta=1.7116$, $\pi=2173.5308$, $H=5{,}738$ \\
+\addlinespace[3pt]\midrule\addlinespace[3pt]
+\textbf{ITC, ALNS} & 78~s/run & $B=68$, $\delta=1.7116$, $\pi=2173.5308$, $H=5{,}738$ \\
 \texttt{r01\_elite004} & 13~h~39~min & $T_0=82.8764$, $T_{\min}=0.258$, removal $2\%$ to $5.95\%$ \\
  & & $\kappa=4.4062$, regret order 8, noise $0.1361$ \\
 % BRKGA ITC, uma chave: outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/
 % selecionados/selecao_brkga_uma_chave_itc.json. Sem vencedora no treino.
 % 9 configurações x 14 instâncias x 5 sementes x 78 s = 13 h 39 min por versão.
 \midrule
-\multicolumn{3}{@{}l@{}}{\emph{%
-ITC, one-key BRKGA. Inconclusive selection (78~s per run, 13~h~39~min budget).}}\\
+\multicolumn{3}{@{}l@{}}{\textbf{ITC, one-key BRKGA.}
+Inconclusive selection (78~s per run, 13~h~39~min in total).}\\
 \end{tabular*}\par\nointerlineskip
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
 \addlinespace[2pt]
-Configuration & $N$ & Elite & Mutants & $\rho$ & $L$ & Mean rank & Feasible \\
+Profile & $N$ & Elite & Mutants & $\rho$ & $L$ & Mean rank & Feasible \\
 \cmidrule(lr){1-8}
 \texttt{r02\_elite003} & 14 & 28.17\% & 24.28\% & 0.6634 & 2 & 4.29 & 65/70 \\
 Reference & 16 & 20\% & 10\% & 0.7 & 3 & 7.17 & 70/70 \\
@@ -364,113 +421,30 @@ Reference & 16 & 20\% & 10\% & 0.7 & 3 & 7.17 & 70/70 \\
 \end{tabular*}
 \end{table}
 
-\section{Earlier Experiments with 180 Seconds per Run}
+\subsection{Analysis of the Time Limit per Run}
 \label{sec:resultados}
 
-\input{resultados_itc_en}
-\input{resultados_ufes_en}
-
-\section{Training Results for the ICCSA Study}
-\label{sec:treino}
-
-For the ITC, we seek one configuration per version on \texttt{comp01} to
-\texttt{comp14}. At UFES, we measure the value of extending the search
-from three to eight minutes.
-
-\subsection{Calibration, Tuning and Selection on ITC-2007}
-
-Two calibration runs on VIXNBK235659 gave a limit of 78~s. Bellio
-et al.~\cite{bellio:16} adapt cooling to each instance. In our pilot (three
-configurations per version, seeds 862601 and 862602), iteration counts
-guided $H$ and the range for $B$. The number of individuals decoded guided
-the range for $N$ (Table~\ref{tab:sintonia}).
-
-% Treino na revisão b61c3076. Arquivos em
-% outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/:
-% racing_alns_itc.json, racing_brkga_uma_chave_itc.json e
-% racing_duas_chaves_selecao_alns_itc.json (inclui a classificação do ALNS).
-% Sementes do irace: 863101/2 (ALNS), 863201/2 (uma chave), 863301/2 (duas).
-% Tempo de parede do BRKGA de duas chaves: 23855,87 + 24190,89 s (logs em
-% outputs/itc/brkga/irace/iccsa2027_itc_vix_78s_brkga_duas_chaves/rodadas/).
-\begin{table}[!htb]
-\caption{ITC training at 78~s per run. Fractions show runs with a feasible timetable.
-Tuning time (h:mm:ss) covers both rounds and their checks. The dash indicates pending selection.}
-\label{tab:sintonia}
-\centering\small
-\setlength{\tabcolsep}{2pt}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
-\toprule
-Version & Range & Pilot & Round 1 & Round 2 & Tuning & Selection \\
-\midrule
-ALNS & $60\leq B\leq 140$ & 84/84 & 298/298 & 293/293 & 13:17:36 & 630/630 \\
-BRKGA, 1 key & $3\leq N\leq 16$ & 82/84 & 284/300 & 299/299 & 13:43:22 & 590/630 \\
-BRKGA, 2 keys & $3\leq N\leq 40$ & 83/84 & 291/291 & 295/295 & 13:20:47 & --- \\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-We tuned nine ALNS parameters and five per BRKGA version with
-\emph{irace} 4.4.3~\cite{lopez-ibanez:16} in two independent rounds of
-up to 300 runs each per version. The score was the lowest feasible cost
-by the deadline or $10^{12}$ if no timetable was found. On \texttt{comp05},
-one-key BRKGA (seed 757141676) found feasible timetables in 0/16 runs
-with $L=2$ and 4/4 with $L=3$. Two-key BRKGA succeeded in 68/68 runs
-with different settings and seeds.
-
-\subsubsection{Selection on the training set.}
-For each instance and seed (864001 to 864005), we ranked eight finalists
-and a reference by feasibility and cost, averaging ranks for ties.
-Selection requires the unique lowest mean rank and 70/70 feasible
-timetables. For ALNS, \texttt{r01\_elite004} ranked first (3.93 versus
-4.91 for the reference with $B=60$, $T_0=50$ and $T_{\min}=0.05$).
-% Seleção do ALNS ITC: eventos_melhoria.csv (SHA-256
-% a9029d3284418fa388a671cdc43e654d8613ce4620ba64007890f5d56a17cd52).
-% Mínimo de fo até t por configuração, instância e semente (tempo_total_s <= t).
-Its cost exceeded the reference cost in 40 of 70 pairs at 19.5~s. At 78~s,
-it was higher in 23, equal in 13 and lower in 34 (median difference zero).
-It improved in 56 runs over the last 19.5~s, with a median reduction of
-five points across all 70.
-
-% Seleção em outputs/itc/brkga/irace/iccsa2027_itc_vix_78s_brkga_uma_chave_selecao/.
-% Manifesto lógico 4a2b4e523616a39a8e49d543a4d51458042d4932d6213e2fdabc61f61b58a2ff.
-% SHA-256 de eventos_melhoria.csv:
-% b83ca0d9536539213202c7f2a23fac3c557ee47953b26b3c5cecec843bf8fe5a.
-% Mínimo de fo até t (tempo_total_s <= t), por configuração, instância e semente.
-% 65 pares com grade a 78 s. d = FO(referencia) - FO(r02_elite003).
-% Medianas de d e de 100*d/FO(referencia) calculadas separadamente.
-% As cinco ausências da líder em comp05 contam na cobertura e no posto, sem FO.
-One-key BRKGA coverage reached 590/630 by 19.5~s and stayed there through
-78~s. On \texttt{comp05}, the eight finalists with $L=2$ succeeded in
-0/40 runs and the reference with $L=3$ in 5/5. All 585 runs on the other
-13 instances succeeded. There were no technical failures.
-
-The leader, \texttt{r02\_elite003} (4.29), succeeded in 65/70 runs.
-Only the reference, ranked ninth (7.17), succeeded in 70/70. In the 65
-feasible pairs, the leader had a lower cost in 57, tied in one and had a
-higher cost in seven. Median reductions were 26 points and 7.08\% of the
-reference cost. Neither met both criteria.
-
-\subsection{How Much Do Five More Minutes Help at UFES?}
-
+To assess the benefit of extending UFES runs from 180 to 480~s, we observed
+the same 36 runs at three times (Table~\ref{tab:piloto}).
 % Fontes em outputs/acervo/ufes/derivados/pilotos_iccsa_vix/selecionados/.
 % resumo_pilotos.json, marcos_ufes, SHA-256
 % 5902bd8ec89de1ac12a2c2c2f427b388963770758f79221a32027104a1c277ed.
 % diagnostico_pilotos.json, ufes.por_instancia, SHA-256
 % 9e4921b936cdf6a39af208cd77bcd111250b7cdc5fb9e3bda623351dd1beabc2.
-All 36 runs had a feasible timetable by minute three. By minute six, seven
-ALNS runs and all 18 BRKGA runs had improved. The two ALNS runs and
-eleven BRKGA runs that improved in the final two minutes had also improved
-in the previous interval.
+All runs had produced a feasible timetable by 180~s. From 180 to 360~s,
+costs fell in 7 of 18 ALNS runs and all 18 BRKGA runs. Of these, 2 ALNS
+runs and 11 BRKGA runs improved again between 360 and 480~s.
 
 % G = mediana de 100*(fo_180s - fo_480s)/fo_180s nas três sementes.
 % n = contagem de fo_360s > fo_480s nessas mesmas trajetórias.
 \begin{table}[!htb]
-\caption{UFES pilot with seeds 76381011 to 76381013. For each method,
-we report the median best cost at each time, the median percentage
-reduction from 180 to 480~s ($G$) and the number of runs that improved
-from 360 to 480~s ($n$).}
+\caption{UFES pilot. Both methods used the same three seeds (76381011,
+76381012 and 76381013), with one run per seed on each of six instances
+(36 runs). The medians at all three times come from the same runs.
+$G$ is the median percentage reduction from 180 to 480~s and $n$ counts
+runs that improved from 360 to 480~s.}
 \label{tab:piloto}
-\centering\small
+\centering\footnotesize
 \setlength{\tabcolsep}{2pt}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrrr@{}}
 \toprule
@@ -493,7 +467,7 @@ VIX\_20251 & 530 & 530 & 530 & 0.00 & 0 & 755 & 725 & 720 & 4.58 & 3 \\
 % Em cada painel, x é proporcional ao tempo. O mesmo eixo vertical serve aos dois.
 \begin{figure}[!htb]
 \centering
-\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
+\begin{tikzpicture}[x=1mm,y=.85mm,font=\sffamily\footnotesize]
   \node[rotate=90] at (-4,20) {Difference (points)};
   \foreach \x/\cidade in {0/Alegre,58/Vitória}{
     \begin{scope}[xshift=\x mm]
@@ -530,7 +504,7 @@ VIX\_20251 & 530 & 530 & 530 & 0.00 & 0 & 755 & 725 & 720 & 4.58 & 3 \\
       \fill (\x+\i,{(\v-80)*.21}) ++(0,.81) -- ++(-.8,-1.35) -- ++(1.6,0) -- cycle;
     \node[anchor=west] at (\x+41,{(\c-80)*.21}) {2025/1};
   }
-  \node at (54,-8.5) {Elapsed time (s)};
+  \node at (54,-8.5) {Total time (s)};
 \end{tikzpicture}
 \Description{Median paired cost differences between BRKGA and ALNS at
 180, 360 and 480 seconds. In Alegre, the differences are 265, 250 and
@@ -543,114 +517,92 @@ three seeds per method.}
 \label{fig:piloto}
 \end{figure}
 
-From 180 to 480~s, median reductions per instance ranged from 0 to 20
-points for ALNS and 20 to 35 for BRKGA (Table~\ref{tab:piloto}). On
-ALG\_20241, BRKGA had its largest median gain (10\%) and ALNS had reached
-the optimum of 115 twice by 180~s. The gap narrowed in 17 pairs and held
-steady in one. ALNS cost less in all 18 pairs at all three times
+From 180 to 480~s, median cost reductions per instance ranged from 0
+to 20 points for ALNS and 20 to 35 for BRKGA.
+On ALG\_20241, BRKGA had its largest median percentage gain (10\%).
+ALNS had already reached the optimum of 115 points in two runs by 180~s.
+The cost difference narrowed in 17 of the 18 pairs and stayed the same
+in one. ALNS had a lower cost in all 18 pairs at all three times
 (Fig.~\ref{fig:piloto}).
 
 From 360 to 480~s on ALG\_20241, BRKGA costs went from 220 to 205, 215
 to 215 and 235 to 225. The median reduction was 4.26\%, the largest in
-this interval. Comparing medians gives 2.27\% (220 to 215) because the
-middle run changed. All six ALNS medians were zero. Despite median gains
-below 5\%, we kept 480~s to capture late gains. Three seeds per instance
-limit precision.
+this interval. Comparing median costs (220 and 215) gives only 2.27\%
+because different runs set the two medians. All six ALNS median reductions
+were zero. Neither method reached a median gain of 5\% on two instances.
+We kept the common 480~s limit to capture late gains. Three seeds per
+instance do not establish an optimal time limit.
 
-\subsubsection{ALNS cooling schedule.}
 % Estudo independente. Ver horizontes_ufes.json em
 % outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/.
-We doubled $H$ from 4,757 to 9,514 iterations in a separate study,
-keeping the other parameters and the 480~s limit fixed. All 36 runs
-(seeds 76382011 to 76382013) found feasible timetables. The median time
-to reach the minimum temperature rose from 167.74 to 338.89~s. Final
-cost fell in five pairs, stayed the same in six and rose in seven.
-We required a median gain of at least 5\% on two instances and a positive
-median across the six instance medians. None reached 5\% and the overall
-median was zero. We kept $H=4{,}757$ for this configuration.
+In a separate ALNS study, we doubled the cooling horizon $H$ from
+4,757 to 9,514 iterations, keeping all other parameters and the 480~s
+limit fixed. All 36 runs (seeds 76382011 to 76382013) produced feasible
+timetables. Median time to minimum temperature rose from 167.74 to
+338.89~s. Across 18 pairs, final costs fell in five, held steady in six
+and rose in seven. We required a median gain of at least 5\% on two
+instances and a positive median across the six instance medians. None
+reached 5\% and the overall median was zero. We kept $H=4{,}757$ for
+this configuration.
 
-\section{Discussion}
+\input{resultados_itc_en}
+\input{resultados_ufes_en}
+
+\subsection{Discussion and Limitations}
 \label{sec:discussao}
 
-On \texttt{comp05}, a comparison of feasible costs alone would leave out
-all eight one-key BRKGA finalists. List size varied with other parameters
-(Table~\ref{tab:perfis}), so we cannot isolate its effect. In Alegre in
-2026/2, the list of two options excluded room S9 at the first step. One
-idea worth testing is to reserve large rooms for classes that need them.
+On \texttt{comp05}, comparing only the costs of feasible timetables
+would exclude all eight one-key BRKGA finalists. List size varied along
+with other parameters (Table~\ref{tab:perfis}), so we cannot isolate its
+effect. In Alegre in 2026/2, the list of two options excluded room S9
+from the first lecture onward.
 
-The value of waiting depends on the timetable already available. In
-the UFES pilot, all three BRKGA runs for Vitória in 2025/1 improved in
-the last two minutes. Yet the median gap in favor of ALNS fell only
-from 195 to 190 points.
+For coordinators, the value of extra search time depends on the quality
+of the timetable already available. In the Vitória pilot for 2025/1,
+costs fell in all three BRKGA runs during the final two minutes. Even so,
+the median cost difference in favor of ALNS fell only from 195 to 190 points.
 
-In the earlier study in Vitória, BRKGA reduced gaps in instructors'
-schedules compared with the university timetables, but the total number
-of extra rooms used across courses increased. Our weights quantify this
-trade-off.
-To learn which schedules students and instructors prefer, we would need
-to ask them.
+In the earlier Vitória study, BRKGA reduced gaps in instructors' schedules
+relative to the institutional timetables but increased the total number
+of extra rooms used across courses. The weights quantify this trade-off.
+To find out whether it reflects the preferences of instructors and
+students, we would need to ask them.
 
-ALNS started with a feasible timetable. BRKGA built each one from its
-keys. At UFES, time limits for configuration selection also differed.
-We compared the methods as a whole. To isolate the effect of reactive
-selection, we would need to vary only this rule in ALNS~\cite{turkes:21}.
-
-\section{Evaluation on Reserved Instances}
-\label{sec:pendente}
+ALNS started with a feasible timetable and BRKGA built each timetable
+from its keys. At UFES, the time limits per run during configuration
+selection also differed, at 180~s for ALNS and 600~s for BRKGA.
+The results compare the methods as a whole. To measure the contribution
+of the reactive rule, we would need to vary only that rule in
+ALNS~\cite{turkes:21}.
 
 ITC testing awaits a decision on the inconclusive one-key selection and
-the outcome of two-key selection. We tuned the versions separately.
-Only the two-key range includes the earlier population of 30. We still
-need to select the UFES configurations.
+the outcome of two-key selection. We tuned the versions independently.
+Only the two-key range includes the population size of 30 used in the
+earlier experiments. We still need to select the final UFES configurations.
 
-On VIXNBK235659, methods will share ten new seeds per instance. On
-\texttt{comp15} to \texttt{comp21}, we will compare one-key BRKGA with
-ALNS and with two-key BRKGA at 78~s (210 runs). We will repeat the
-analysis without \texttt{comp15}, equivalent to the training instance
-\texttt{comp03}~\cite{decoster:22}. At UFES, ALNS and one-key BRKGA
-will have 480~s on six reserved instances (120 runs). All six appeared
-in earlier experiments, including ALG\_20252 in ALNS selection.
+\section{Conclusions}
 
-For each method and instance, we will report coverage and how many of
-the ten planned runs produced a feasible timetable by the deadline.
-We will distinguish technical failures, interruptions and completed runs
-without a feasible timetable. For feasible costs, we will report the
-sample size, mean, median, sample standard deviation, minimum and maximum.
-We will compute paired differences only when both runs yield feasible
-timetables.
+Coordinators need a feasible timetable before enrollment opens. In Alegre,
+the first room choice prevented BRKGA from completing 40 timetables.
+In Vitória, BRKGA reduced instructor gaps relative to the institutional
+timetables but used more rooms per course.
 
-For each problem, we will test cost differences only if all ten runs
-finish and produce a feasible timetable by the deadline for every method
-on every instance. Otherwise, we will report descriptive results only.
-The unit of analysis will be the instance, using the mean cost of ten
-runs per method. We will use the Wilcoxon signed-rank test for two methods
-when applicable and the Friedman test for the three ITC versions, with
-Holm's adjustment for pairwise tests~\cite{derrac:11}.
+In the earlier 180~s runs, reactive ALNS had a lower cost on all 21 ITC
+instances and in 439 of 440 feasible UFES pairs. On the ITC, two keys
+reduced BRKGA costs in 99 of 126 pairs (median reduction of 5.34\%).
+In training at 78~s per run, the top-ranked one-key configuration produced
+no feasible timetable in any of the five runs on \texttt{comp05}.
 
-\section{Conclusion}
-
-Coordinators need a timetable on time and must consider how it affects
-instructors and students. In Alegre, BRKGA's first room choice prevented
-it from completing 40 timetables. In Vitória, BRKGA reduced gaps in
-instructors' schedules relative to the university timetables but increased
-the number of extra rooms used across courses.
-
-At 180~s, reactive ALNS had a lower cost in all 21 ITC diagnostic pairs
-and in 439 of 440 UFES pairs with two feasible timetables. In the ITC
-key comparison, with all other parameters fixed, two keys reduced costs
-in 99 of 126 pairs. The median reduction was 5.34\%.
-
-In ITC training at 78~s, the top-ranked one-key BRKGA configuration failed
-on all five runs of \texttt{comp05}. In the UFES pilot, five extra minutes
-improved all 18 BRKGA timetables (median reductions of 1.29\% to 10\% per
-instance) and seven ALNS timetables. ALNS still had a lower cost in all
-18 pairs. The 330 runs on reserved instances are pending.
+In the UFES pilot, costs fell between 180 and 480~s in all 18 BRKGA runs
+and 7 of 18 ALNS runs. Despite median BRKGA gains ranging from 1.29\% to
+10\% per instance, ALNS retained the lower cost in all 18 pairs. The 330
+runs on the reserved instances are pending.
 
 \begin{credits}
-\subsubsection{Manuscript Preparation.}
-The authors used ChatGPT to help organize and revise the Portuguese
-draft, analyze experimental results and translate the manuscript into
-English. Scientific and editorial review by the authors is pending.
+% \subsubsection{Manuscript Preparation.}
+% The authors used ChatGPT to help organize and revise the Portuguese
+% draft, analyze experimental results and translate the manuscript into
+% English.
 \subsubsection{Funding.}
 This study received no funding.
 \subsubsection{\discintname}

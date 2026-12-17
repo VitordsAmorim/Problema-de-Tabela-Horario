@@ -8,27 +8,26 @@
 % Certificados: outputs/ufes/milp/campanhas/referencia_milp_ufes_3600s/
 % e tempo_ate_otimo_milp_ufes_10800s/. Manual: manifesto e resultados em
 % outputs/ufes/referencia_ufes/. Inventário e conferência em docs/campanha_iccsa/01-preparacao.md.
-\subsection{Results at the Two UFES Campuses}
+\subsection{UFES Results}
 \label{sec:resultados-historicos-ufes}
 
-We ran the 48~h experiment on VIXNBK235659 with 40 seeds per instance
-(314027021 to 314027060). BRKGA used one key per lecture. For each
-instance, all ALNS runs started from the same timetable. Their spread
-reflects how the search varied from that starting point.
+In the earlier 48~h study on VIXNBK235659, we used 40 seeds per instance
+(314027021 to 314027060) and 180~s per run. BRKGA used one key per lecture.
+For each campus and semester, all ALNS runs started from the same timetable,
+so their spread reflects variation in the search.
 
-ALNS found feasible timetables in all 480 runs and BRKGA in 440
-(91.67\%). All 40 runs without a timetable were in Alegre in 2026/2.
-ALNS had a lower cost in 439 of the 440 pairs with two timetables.
-Across instances, median paired differences ranged from 115 to
-1,195 points and relative medians from 14.98\% to 82.93\%
-(Table~\ref{tab:ufes-historico-custo}).
+ALNS found feasible timetables in 480/480 runs (100\%) and BRKGA in
+440/480 (91.67\%). All 40 unsuccessful runs were in Alegre in 2026/2.
+ALNS had a lower cost in 439 of the 440 feasible pairs. Across instances,
+median paired differences ranged from 115 to 1,195 points and median
+relative differences from 14.98\% to 82.93\% (Table~\ref{tab:ufes-historico-custo}).
 
 \begin{table}[!htb]
 \caption{UFES at 180~s. Costs of feasible timetables and median paired
 differences in points ($d$) and as a percentage of the BRKGA cost.
 ALNS produced 40 feasible timetables per instance.}
 \label{tab:ufes-historico-custo}
-\centering\small
+\centering\footnotesize
 \setlength{\tabcolsep}{2pt}
 \input{../../outputs/ufes/referencia_ufes/resultados/valores_manual.tex}
 \pgfkeys{/pgf/number format/.cd,1000 sep={,},min exponent for 1000 sep=3}
@@ -37,7 +36,7 @@ ALNS produced 40 feasible timetables per instance.}
  & \multicolumn{2}{c}{References} & \multicolumn{2}{c}{ALNS}
  & \multicolumn{3}{c}{BRKGA} & \multicolumn{2}{c}{Pairs} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}\cmidrule(l){9-10}
-Instance & $z^\star$ & Manual & Best & Mean & Best & Mean & Feasible & $d$ & \% \\
+Instance & $z^\star$ & Manual & Best & Mean & Best & Mean & Coverage & $d$ & \% \\
 \midrule
 ALG\_20232 & 1,290 & n/a & 1,290 & 1,306.63 & 1,475 & 1,575.00 & 40/40 & 270 & 17.03 \\
 ALG\_20241 & 115  & n/a & 115  & 118.13  & 205  & 235.00  & 40/40 & 115 & 48.94 \\
@@ -62,42 +61,38 @@ VIX\_20262 & 425 & \pgfmathprintnumber{\ManualFO{VIX_20262}}
 \end{tabular*}
 \par\smallskip
 \begin{minipage}{\linewidth}\footnotesize
-$z^\star$ denotes the certified optimum. Manual gives the cost of the
-reconstructed institutional timetable, unavailable in Alegre (n/a).
-A dash indicates that a cost or difference could not be computed because
-BRKGA found no feasible timetable.
+CPLEX certified the optimal cost $z^\star$ with fixed lectures in place,
+and HiGHS confirmed it. Manual gives the cost of the reconstructed
+institutional timetable, unavailable in Alegre (n/a). A dash indicates
+that no feasible timetable was available for the calculation.
 \end{minipage}
 \end{table}
 
-\subsubsection{Why Did BRKGA Run Out of Rooms in Alegre?}
-In ALG\_20262, twenty evening lectures with more than 40 students
-required rooms S1 and S4, each with 70 seats. Each room was available
-for ten periods, so the twenty lectures needed every available slot.
-ALGONUM, a course with 32 students and two lectures at fixed times,
-also fit in room S9, which seats 40. Both lectures had to take place
-in S9 to accommodate all courses.
+On ALG\_20262, twenty evening lectures with over 40 students needed
+rooms S1 and S4 (70 seats each). Each room was available for ten periods,
+leaving no slots to spare. Both fixed lectures of ALGONUM (32 students)
+therefore had to use room S9 (40 seats).
 
-The decoder scheduled fixed lectures first. For the first ALGONUM lecture,
-all three rooms had the same cost. Breaking ties by room code placed S1
-and S4 ahead of S9. With $L=2$, the list excluded S9, so every key led
-to a larger room. This left at most 19 slots for the twenty lectures.
-The decoder never revisited that decision. The initial ALNS timetable
-already assigned both lectures to S9. In ALG\_20252, an instance of the
-same size (Table~\ref{tab:instancias-ufes}), only 18 lectures required
-the larger rooms. BRKGA completed all 40 timetables.
+The decoder scheduled fixed lectures first. All three rooms had equal
+cost for the first ALGONUM lecture. Breaking ties by room code put S1
+and S4 ahead of S9. With $L=2$, every key selected a larger room, leaving
+at most 19 slots for twenty lectures. The decoder never revised this choice.
+The initial ALNS timetable assigned both lectures to S9. On ALG\_20252,
+an instance of the same size (Table~\ref{tab:instancias-ufes}), only 18
+lectures needed the larger rooms. All 40 BRKGA runs were feasible.
 
-\subsubsection{Variation Across Seeds.}
-BRKGA won only one of 440 pairs, on ALG\_20261 with seed 314027039.
-It scored 915 points against 1,815 for ALNS, including 1,000 for
-instructor overload. ALNS finished 1,100 points above the optimum in
-this run. For the middle half of its runs that semester, the gap was
-20 to 35 points (Fig.~\ref{fig:ufes-dispersao-48h}).
+BRKGA had a lower cost in just one of 440 pairs (ALG\_20261, seed 314027039).
+BRKGA scored 915 points. ALNS scored 1,815, including 1,000 for
+instructor overload. The middle half of ALNS runs that semester finished
+20 to 35 points above the optimum (Fig.~\ref{fig:ufes-dispersao-48h}).
+This run finished 1,100 points above it.
 
-% scripts/analises/gerar_dispersao_ufes_iccsa.py --idioma en verifies the SHA-256
-% hashes of the 48 h run table and the 3,600 s MILP reference table.
-\begin{figure}[!htb]
+% Gerador: scripts/analises/gerar_dispersao_ufes_iccsa.py. A leitura verifica
+% os SHA-256 de execucoes.csv da campanha de 48 h e da referência MILP de 3600 s.
+% English figure generated with --idioma en.
+\begin{figure}[!tb]
 \centering
-\includegraphics[width=\linewidth]{figuras/dispersao_ufes_48h_en.pdf}
+\includegraphics[width=.85\linewidth]{figuras/dispersao_ufes_48h_en.pdf}
 \Description{Medians and interquartile ranges of cost above the optimum
 on twelve UFES instances. On all eleven instances for which both methods
 found feasible timetables, the ALNS intervals lie entirely to the left
@@ -111,55 +106,53 @@ in points. BRKGA found no feasible timetable on ALG\_20262.}
 \label{fig:ufes-dispersao-48h}
 \end{figure}
 
-On ALG\_20251, costs ranged from 720 to 750 for ALNS and from 920 to
+On ALG\_20251, costs ranged from 720 to 750 for ALNS and 920 to
 2,950 for BRKGA (sample standard deviations of 7.53 and 448.46).
-ALNS avoided instructor overload in all 40 timetables. Of the BRKGA
-timetables, 31 incurred one overload penalty and two incurred two
-penalties, each worth 1,000 points.
+ALNS avoided instructor overload in all 40 runs. For BRKGA, 31
+timetables incurred one overload penalty and two incurred two penalties
+of 1,000 points each.
 
-\subsubsection{Distance to the Optimum.}
-CPLEX proved optimality on all twelve instances within 3,600~s per
-instance. HiGHS confirmed these values, with additional runs from
-scratch on ALG\_20261 and ALG\_20262. Only ALNS reached the optimum,
-once on ALG\_20232 and 17 times on ALG\_20241. The median distance to
-the optimum ranged from 5 to 32.5 points for ALNS and from 120 to
-1,212.5 for BRKGA on the eleven instances where it found feasible
-timetables. In Vitória, the best ALNS timetable was ten points above
-the optimum in both 2024/1 and 2025/1. This difference amounted to
-50\% of the optimum in 2024/1 and 1.94\% in 2025/1.
+CPLEX proved optimality on all twelve instances within 3,600~s each.
+HiGHS confirmed the optima, with fresh runs on ALG\_20261 and ALG\_20262.
+Only ALNS reached the optimum (1/40 runs on ALG\_20232 and 17/40 on
+ALG\_20241). Median gaps above the optimum ranged from 5 to 32.5 points
+for ALNS and 120 to 1,212.5 for BRKGA on the eleven instances where it
+found a feasible timetable.
+In Vitória, the best ALNS cost exceeded the optimum by ten points in both
+2024/1 and 2025/1, a gap of 50\% and 1.94\%, respectively.
 
 % Referência: outputs/ufes/referencia_ufes/resultados/fo_ufes.csv, SHA-256
 % d55d82a2d4f947d1eb9ed2bbd72b693e899785c942909aa2521c81b9fc47b48a.
 % Coleta de 48 h: fo = fo_ate_180s nas 920 grades. Dividir as parcelas
-% ponderadas pelos pesos da Tabela 1 antes de contar ocorrências.
-\subsubsection{How Did the Timetables Change in Vitória?}
-We reconstructed and validated the six institutional timetables
-(456 lectures), assigning eligible rooms where the records were
-ambiguous. All 240 runs of each method reduced the cost relative to
-the corresponding semester's timetable. Across semesters, the median
-reduction over 40 runs ranged from 66.03\% to 96.30\% for ALNS and
-from 51.76\% to 78.84\% for BRKGA.
+% ponderadas pelos pesos de tab:parcelas-ufes antes de contar ocorrências.
+\subsubsection{Comparison with institutional timetables.}
 
-ALNS reduced the number of isolated lectures per timetable by seven
-to nine and BRKGA by five to eight. ALNS eliminated instructor gaps in
-all 240 timetables and BRKGA in 221 of 240. Each remaining timetable
-had one idle period.
+We reconstructed and validated six institutional timetables in Vitória
+(456 lectures), assigning eligible rooms where records were ambiguous.
+All 240 runs per method lowered the cost. Across semesters, the median
+reduction over 40 runs ranged from 66.03\% to 96.30\% for ALNS and
+51.76\% to 78.84\% for BRKGA.
+
+ALNS reduced the count of isolated lectures by seven to nine per timetable
+and BRKGA by five to eight. ALNS eliminated instructor gaps in all 240 timetables
+and BRKGA in 221. Each of the other 19 had one idle period.
 
 In 2024/1 (Table~\ref{tab:grade-vix}), seven isolated lectures cost
-700 points, four instructor gaps cost 200 and deviations from the most
-frequent lecture time for each course cost 45. Only six such deviations
-remained in the 30-point ALNS timetable (seed 314027025).
+700 points, four instructor gaps cost 200 and deviations from each
+course's most frequent time cost 45. Only six deviations remained in
+the 30-point ALNS timetable (seed 314027025).
 
-BRKGA increased the total number of additional rooms used across courses
-in all 240 timetables. In 2025/1, for example, the institutional timetable
-used three additional rooms. With seed 314027049, BRKGA used twelve and
-ALNS used none. Both eliminated all four instructor gaps. The number of
-isolated lectures fell from 13 to six with BRKGA and to five with ALNS.
+BRKGA increased the total number of extra rooms across courses in all
+240 timetables. In 2025/1, the institutional timetable used three extra
+rooms. With seed 314027049, BRKGA used twelve and ALNS none. Both
+eliminated all four instructor gaps. Isolated lectures fell from 13 to
+six with BRKGA and five with ALNS.
 
-\subsubsection{Effect of Search Time.}
-All 920 runs that produced a feasible timetable had already found one
-by 45~s. Over the next three 45~s intervals, costs fell in 204, 169 and
-149 of the 480 ALNS runs and in 386, 376 and 371 of the 440 BRKGA runs.
-From 135 to 180~s, the median reduction among runs that improved was
-ten points for both methods. Including runs with no improvement brought
-the median to zero for ALNS and left it at ten for BRKGA.
+\subsubsection{Cost over time in the 180~s runs.}
+
+In the earlier 180~s UFES study, 920 of 960 runs produced feasible
+timetables within 45~s. In the next three 45~s intervals, costs fell
+in 204, 169 and 149 of 480 ALNS runs and in 386, 376 and 371 of 440
+feasible BRKGA runs. From 135 to 180~s, the median reduction among runs
+that improved was ten points for both methods. Including unchanged costs
+lowered the ALNS median to zero and left the BRKGA median at ten.
