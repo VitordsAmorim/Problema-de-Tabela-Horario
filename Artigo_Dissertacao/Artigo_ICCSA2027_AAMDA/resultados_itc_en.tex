@@ -1,17 +1,16 @@
 \subsection{Comparing ALNS and BRKGA on ITC-2007}
 \label{sec:itc-historico}
 
-On Brisingr, we alternated the order of the two methods and used search
-seed 7 and the reference parameters without tuning. ALNS started from
-a timetable constructed with seed 42. BRKGA used one key per lecture and
-a population of 30 individuals. The official validator confirmed the
-feasibility and cost of all 42 timetables.
+On Brisingr, we alternated method order and used the reference
+settings without tuning (search seed 7). ALNS
+started from a timetable built with seed 42. BRKGA used one key per
+lecture and 30 individuals. The official validator confirmed feasibility
+and cost for all 42 timetables.
 
-ALNS achieved a lower cost on all 21 instances in the diagnostic study
-(Table~\ref{tab:itc-historico}). The median differences were 245 points
-and 72.84\% of the BRKGA cost. ALNS reached the optimum of five points
-on \texttt{comp01} after 71.02~s and zero on \texttt{comp11} after 7.65~s.
-The remaining columns compare two BRKGA representations in a separate study.
+ALNS cost less on all 21 instances (median differences of 245 points and
+72.84\% of BRKGA cost). It reached the optimum on \texttt{comp01}
+(5 points at 71.02~s) and \texttt{comp11} (0 at 7.65~s).
+Table~\ref{tab:itc-historico} also reports a separate study of BRKGA keys.
 
 % Duas coletas independentes na Brisingr. Colunas selecionadas das tabelas
 % ../tabelas/itc_diagnostico_21.tex e ../tabelas/itc_brkga_chaves_21.tex.
@@ -65,7 +64,7 @@ in that order, for runs paired by instance and seed.
 \end{minipage}
 \end{table}
 
-\begin{figure}[!hp]
+\begin{figure}[!p]
 \centering
 \begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
   \node[anchor=west] at (0,22) {Component};
@@ -102,22 +101,20 @@ lectures and 37 more for room stability.}
 \label{fig:itc-parcelas}
 \end{figure}
 
-The reference costs match proven lower bounds on 17 instances. For the
-other four, we used the cost of a known timetable. Our sources were
-Ceschia et al.~\cite{ceschia:23} and, for \texttt{comp05} and
+Reference costs include 17 proven optima and four known solutions.
+We used Ceschia et al.~\cite{ceschia:23} and, for \texttt{comp05} and
 \texttt{comp12}, the University of Udine's OptHub catalog\footnote{%
 \href{https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2}%
 {OptHub, \emph{Curriculum-Based Course Timetabling}, UD2}.
-Accessed on 1 October 2026.}. We retained the published values for
-\texttt{comp03} (64) and \texttt{comp15} (62), although the two instances
-differ only in room names~\cite{decoster:22}.
+Accessed on 1 October 2026.}. Published costs differ for \texttt{comp03}
+(64) and \texttt{comp15} (62) although only room names
+change~\cite{decoster:22}.
 
-On \texttt{comp05}, 21 of the 152 lectures have more than 200 students.
-Only one of the nine rooms can accommodate these groups. BRKGA incurred
-45 fewer penalty points than ALNS for minimum working days but 610 more
-for insufficient seats, 426 more for isolated lectures and 37 more for
-room changes (Fig.~\ref{fig:itc-parcelas}). The total difference was
-1,028 points. With one seed, we cannot estimate variation across runs.
+On \texttt{comp05}, 21 of 152 lectures have over 200 students. Only
+one of nine rooms is large enough. BRKGA incurred 45 fewer points than ALNS for
+minimum working days but 610 more for capacity, 426 more for isolated
+lectures and 37 more for room changes (net difference of 1,028 points,
+Fig.~\ref{fig:itc-parcelas}). One seed cannot capture variation across runs.
 
 \subsection{One or Two Keys per Lecture?}
 \label{sec:itc-historico-chaves}
