@@ -56,9 +56,9 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
 | Item das instruções | Situação nos fontes |
 |---|---|
 | Autoria e contato (§§ 4.1, 5.2–5.3, 6.2) | Os dois cabeçalhos identificam Vitor Dos Santos Amorim como único correspondente. Os três e-mails acompanham as respectivas afiliações. Os ORCIDs de Maria Claudia Silva Boeres e Edmar Hell Kampke coincidem com os que publicaram no ICCSA. O ORCID de Vitor, [0000-0002-8405-4369](https://orcid.org/0000-0002-8405-4369), foi informado pelo autor e incluído nos dois cabeçalhos. |
-| Estrutura e extensão (§§ 4.1–4.4) | Ambos usam a classe LNCS, as fontes do exemplo, título curto, resumo e palavras-chave. As versões em português e inglês têm dez seções e 18 páginas cada, incluindo as referências. A seção 9 apresenta o plano de avaliação nas instâncias reservadas. |
-| Acessibilidade e apresentação (§§ 3, 4.5–4.8) | Cada versão contém oito tabelas, quatro equações e três pseudocódigos editáveis. As quatro figuras são vetoriais, legíveis em escala de cinza e têm descrições alternativas no fonte. O texto remete a cada tabela, figura e algoritmo. |
-| Referências e declarações (§§ 4, 4.9, 10) | Os dois textos geram as referências citadas com BibTeX e `splncs04`. Os créditos em português registram a ausência de financiamento e de conflitos de interesse. O texto em inglês também inclui uma declaração provisória sobre o uso de IA. |
+| Estrutura e extensão (§§ 4.1–4.4) | Ambos usam a classe LNCS, as fontes do exemplo, título curto, resumo e palavras-chave. Com as referências, cada versão tem 18 páginas. Os dois textos têm seis seções e apresentam o plano de avaliação nas instâncias reservadas na seção 5.2. |
+| Acessibilidade e apresentação (§§ 3, 4.5–4.8) | Cada versão contém dez tabelas, quatro equações e um pseudocódigo editável. As quatro figuras são vetoriais, legíveis em escala de cinza e têm descrições alternativas no fonte. O texto remete a cada tabela, figura e algoritmo. |
+| Referências e declarações (§§ 4, 4.9, 10) | Os dois textos geram as referências citadas com BibTeX e `splncs04`. Os créditos em português registram a ausência de financiamento e de conflitos de interesse. No fonte em inglês, a declaração provisória sobre o uso de IA está comentada e não aparece no PDF. |
 | Entrega e prova (§§ 5–10) | Para a versão definitiva, faltam incorporar os resultados da avaliação, revisar o inglês, confirmar pelos coautores a representação dos nomes para indexação e reunir PDF, fontes, figuras e bibliografia correspondentes. A licença assinada e a revisão da prova são etapas posteriores da publicação. |
 
 A grafia completa de Maria e os dois identificadores dos coautores constam no mesmo
@@ -72,32 +72,44 @@ de Computação em Alegre. [Capítulo do ICCSA](https://doi.org/10.1007/978-3-03
 Antes de revisar o artigo, consultar o [estudo comparativo do ICCSA 2025](../../docs/referencias/comparacao_iccsa_2025.md).
 O diagnóstico do estudo se refere à versão anterior. Na próxima coleta, conferir a
 [procedência e a certificação dos resultados](../../docs/campanha_iccsa/05-artigo.md)
-e substituir a previsão da seção 9 pelos resultados validados. Atualizar também o
+e substituir a previsão (seção 5.2) pelos resultados validados. Atualizar também o
 resumo, a discussão e a conclusão. As tabelas históricas completas do ITC continuam
 em [diagnóstico](../tabelas/itc_diagnostico_21.tex) e [comparação de chaves](../tabelas/itc_brkga_chaves_21.tex).
 
-Na seção 3, o exemplo da sala 208 vem da [grade institucional de Vitória em 2024/1](../../outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt).
-A seção 6 retoma essa grade para explicar as parcelas do custo. A Figura 1 usa um
+Na seção 2.3, o exemplo da sala 208 vem da [grade institucional de Vitória em 2024/1](../../outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt).
+A seção 5.6 retoma essa grade para explicar as parcelas do custo. A Figura 1 usa um
 [exemplo didático de remoção e reparo](../Artigo_SBPO2026_LaTeX/figuras/metodo/exemplo_validado.json).
-Os Algoritmos 1 e 2 comparam o método de Kiefer et al. com a seleção reativa.
-O Algoritmo 3 mostra como o BRKGA constrói e avalia cada grade.
+A seção 3 compara os operadores, a atualização das probabilidades e o resfriamento
+com Kiefer et al. O Algoritmo 1 descreve o ALNS reativo proposto. A seção 4
+apresenta a representação, a decodificação e a evolução do BRKGA.
 
-Na Tabela 4, o tempo nominal soma os prazos das reavaliações das finalistas e da
+Nos dois idiomas, as Tabelas 1 e 2 mostram os pesos do ITC e o uso da sala rG
+em `comp15` pelo BRKGA de uma chave (semente 7). As Tabelas 3 e 4 mostram os pesos da UFES
+e a sala 208 em Vitória. A Tabela 5 traz as instâncias da UFES.
+
+Na Tabela 6, o tempo nominal soma os limites das reavaliações das finalistas e da
 referência. Na UFES, foram 330 buscas de 180 s para o ALNS e 150 de 600 s para o
 BRKGA. No ITC, foram 630 de 78 s para o ALNS e outras 630 para o BRKGA de uma
 chave, 13 h 39 min por versão. O perfil `r02_elite003` do BRKGA é o primeiro
 colocado no treino. A seleção foi inconclusiva.
 
-As duas coletas da Tabela 5 usam sementes distintas. A Tabela 6 mede a diferença
-em pontos e em relação ao custo do BRKGA, apenas nos pares com duas grades.
-A comparação com a grade institucional usa a mediana das 40 buscas por método
-e semestre.
+Na Tabela 7 e na Figura 2, os três instantes pertencem às
+mesmas 36 buscas do piloto. Cada método usou as sementes 76381011, 76381012 e 76381013
+em cada uma das seis instâncias de treino.
+Calcular os ganhos percentuais em cada trajetória antes de obter a mediana por
+instância. O mesmo cuidado vale para os recortes da seleção do ALNS no ITC.
 
-A Tabela 7 distingue o piloto, as duas rodadas de sintonia e a seleção no treino.
-O tempo de sintonia inclui as verificações das rodadas. Os [resultados da seleção
+As duas coletas da Tabela 8 usam sementes distintas.
+A coluna Kiefer usa as médias da coluna ALNS da Tabela 4 de
+[Kiefer et al.](../../docs/referencias/ALNS_Kiefer.pdf), p. 273. São dez buscas de 480 s
+por instância em outro computador. Os ótimos em negrito decorrem da igualdade dos
+[limites publicados](../../docs/ITC2007.md#referências-numéricas).
+
+A Tabela 9 distingue as duas rodadas de sintonia e a seleção no treino.
+Os [resultados da seleção
 de uma chave](../../outputs/acervo/ufes/derivados/pos_pilotos_iccsa_vix/selecionados/selecao_brkga_uma_chave_itc.json)
 identificam o manifesto e os hashes dos arquivos da VIX na revisão `b61c3076`.
-Para conferir a seção 7.1, consultar `eventos_melhoria.csv` em
+Para conferir o treino do ITC (seção 5.5), consultar `eventos_melhoria.csv` em
 `outputs/itc/brkga/irace/iccsa2027_itc_vix_78s_brkga_uma_chave_selecao/`.
 Usar o menor custo até cada instante por configuração, instância e semente.
 Contar todas as 630 buscas para a cobertura. Aos 78 s, há 65 pares factíveis
@@ -107,9 +119,11 @@ Tomar as medianas das diferenças em pontos e em percentual separadamente.
 A [regra da seleção](../../docs/campanha_iccsa/03-sintonia-itc.md) exige
 primeiro lugar sem empate e 70 grades factíveis em 70 buscas.
 
-Na Tabela 8 e na Figura 4, os três instantes pertencem às mesmas buscas do piloto.
-Calcular os ganhos percentuais em cada trajetória antes de obter a mediana por
-instância. O mesmo cuidado vale para os recortes da seleção do ALNS no ITC.
+A Tabela 10 mede a diferença em pontos e em relação ao custo do BRKGA,
+apenas nos pares com duas grades.
+A comparação com a grade institucional usa a mediana das 40 buscas por método
+e semestre.
+
 Na versão de submissão, dar prioridade às diferenças por instância no teste
 e ao custo da sintonia de cada configuração selecionada.
 
@@ -131,13 +145,13 @@ e ao custo da sintonia de cada configuração selecionada.
 
 | Arquivo | Uso |
 |---|---|
-| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 6 apresenta a cobertura, as diferenças pareadas e as parcelas de custo nas coletas históricas a 180 s. A seção 7 analisa a sintonia, a seleção do ALNS e a seleção inconclusiva do BRKGA de uma chave no ITC a 78 s e os estudos de tempo e resfriamento da UFES a 480 s. A seção 9 registra as configurações pendentes e as 330 buscas reservadas. |
+| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 5.2 descreve o protocolo das 330 buscas reservadas. A seção 5.4 apresenta o piloto e o estudo do resfriamento a 480 s na UFES. A seção 5.5 reúne o diagnóstico do ITC a 180 s e o treino a 78 s. A seção 5.6 apresenta a coleta histórica da UFES a 180 s e a comparação com as grades institucionais. A seção 5.7 discute as limitações e as configurações pendentes. |
 | [Métodos](metodos_pt.tex) · [Resultados ITC](resultados_itc_pt.tex) · [Resultados UFES](resultados_ufes_pt.tex) | Seções incluídas pelo fonte principal. As tabelas e os comentários de procedência identificam os dados usados. |
-| [Artigo em inglês (PDF)](build/modelo_en.pdf) · [Fonte principal](modelo_en.tex) | Tradução da versão em português para revisão dos autores. Inclui [métodos](metodos_en.tex), [resultados do ITC](resultados_itc_en.tex) e [resultados da UFES](resultados_ufes_en.tex). A Tabela 3 usa os dados compartilhados com o português e a dissertação. |
-| [Bibliografia de trabalho](referencias.bib) | O rascunho cita 20 artigos e uma monografia. [Moreira et al.](../../docs/referencias/SBPO16/156004.pdf) fundamentam o exemplo de Alegre e [Souza](../../docs/referencias/Souza-TCC-MBV-GRASP.pdf) apresenta a regra adaptada para a seleção reativa. O catálogo de dados OptHub é identificado em nota de rodapé na seção 6.1. |
+| [Artigo em inglês (PDF)](build/modelo_en.pdf) · [Fonte principal](modelo_en.tex) | Tradução da versão em português para revisão dos autores. Inclui [métodos](metodos_en.tex), [resultados do ITC](resultados_itc_en.tex) e [resultados da UFES](resultados_ufes_en.tex). A Tabela 5 usa os dados compartilhados com o português e a dissertação. |
+| [Bibliografia de trabalho](referencias.bib) | Os dois textos citam 22 referências. O art. 66 da CLT contextualiza o descanso entre jornadas e [Souza](../../docs/referencias/Souza-TCC-MBV-GRASP.pdf) apresenta a regra adaptada para a seleção reativa. O catálogo de dados OptHub é identificado em nota de rodapé na seção 5.5. |
 
 Ao atualizar o artigo, manter os resultados, os prazos e o alcance de cada coleta coerentes
-nos dois idiomas. A [Figura 3 em inglês](figuras/dispersao_ufes_48h_en.pdf) usa o
+nos dois idiomas. A [Figura 4 em inglês](figuras/dispersao_ufes_48h_en.pdf) usa o
 [mesmo gerador](../../scripts/analises/gerar_dispersao_ufes_iccsa.py) da versão em português
 com a opção `--idioma en`.
 A [seção 2 das instruções da Springer](instrucoes_autores_springer.pdf) remete à
