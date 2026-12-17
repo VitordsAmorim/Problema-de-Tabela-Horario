@@ -51,6 +51,22 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
 [PDF de instruções fornecido](instrucoes_autores_springer.pdf) ·
 [Página oficial da Springer LNCS](https://link.springer.com/series/558/information-for-authors-and-editors)
 
+### Conferência dos rascunhos
+
+| Item das instruções | Situação nos fontes |
+|---|---|
+| Autoria e contato (§§ 4.1, 5.2–5.3, 6.2) | Os dois cabeçalhos identificam Vitor Dos Santos Amorim como único correspondente. Os três e-mails acompanham as respectivas afiliações. Os ORCIDs de Maria Claudia Silva Boeres e Edmar Hell Kampke coincidem com os que publicaram no ICCSA. O ORCID de Vitor, [0000-0002-8405-4369](https://orcid.org/0000-0002-8405-4369), foi informado pelo autor e incluído nos dois cabeçalhos. |
+| Estrutura e extensão (§§ 4.1–4.4) | Ambos usam a classe LNCS, as fontes do exemplo, título curto, resumo e palavras-chave. O rascunho em português ocupa 18 páginas com as referências, no limite do artigo completo do workshop. O inglês é uma estrutura de redação com seções ainda por preencher. |
+| Acessibilidade e apresentação (§§ 3, 4.5–4.8) | O texto em português contém oito tabelas, quatro equações e três pseudocódigos editáveis. As quatro figuras são vetoriais, legíveis em escala de cinza e têm descrições alternativas no fonte. O texto remete a cada tabela, figura e algoritmo. |
+| Referências e declarações (§§ 4, 4.9, 10) | Os dois textos geram as referências citadas com BibTeX e `splncs04`. Os créditos em português registram a ausência de financiamento e de conflitos de interesse. O modelo em inglês também inclui uma nota provisória sobre o uso de IA. |
+| Entrega e prova (§§ 5–10) | Para a versão definitiva, faltam concluir e revisar o inglês, confirmar pelos coautores a representação dos nomes para indexação e reunir PDF, fontes, figuras e bibliografia correspondentes. A licença assinada e a revisão da prova são etapas posteriores da publicação. |
+
+A grafia completa de Maria e os dois identificadores dos coautores constam no mesmo
+capítulo publicado pela Springer. As unidades são o PPGI em Vitória e o Departamento
+de Computação em Alegre. [Capítulo do ICCSA](https://doi.org/10.1007/978-3-030-24302-9_16) ·
+[PPGI da UFES](https://informatica.ufes.br/en/pos-graduacao/PPGI) ·
+[Departamento de Computação da UFES](https://ccens.ufes.br/ccens/departamento-de-computacao).
+
 ## Pontos para a escrita do trabalho
 
 Antes de revisar o artigo, consultar o [estudo comparativo do ICCSA 2025](../../docs/referencias/comparacao_iccsa_2025.md).
@@ -60,12 +76,32 @@ e substituir a previsão da seção 9 pelos resultados validados. Atualizar tamb
 resumo, a discussão e a conclusão. As tabelas históricas completas do ITC continuam
 em [diagnóstico](../tabelas/itc_diagnostico_21.tex) e [comparação de chaves](../tabelas/itc_brkga_chaves_21.tex).
 
+Na seção 3, o exemplo da sala 208 vem da [grade institucional de Vitória em 2024/1](../../outputs/ufes/referencia_ufes/solucoes/VIX_20241.txt).
+A seção 6 retoma essa grade para explicar as parcelas do custo. A Figura 1 usa um
+[exemplo didático de remoção e reparo](../Artigo_SBPO2026_LaTeX/figuras/metodo/exemplo_validado.json).
+Os Algoritmos 1 e 2 comparam o método de Kiefer et al. com a seleção reativa.
+O Algoritmo 3 mostra como o BRKGA constrói e avalia cada grade.
+
+Na Tabela 4, o tempo nominal de seleção soma os prazos das reavaliações das
+finalistas e da referência. Foram 330 buscas de 180 s no ALNS da UFES, 150 de
+600 s no BRKGA da UFES e 630 de 78 s no ALNS do ITC. As duas coletas da Tabela 5
+usam sementes distintas. A Tabela 6 mede a diferença em pontos e em relação ao
+custo do BRKGA, apenas nos pares com duas grades. A comparação com a grade
+institucional usa a mediana das 40 buscas por método e semestre.
+
+Na Tabela 8 e na Figura 4, os três instantes pertencem às mesmas buscas do piloto.
+Calcular os ganhos percentuais em cada trajetória antes de obter a mediana por
+instância. O mesmo cuidado vale para os recortes da seleção do ALNS no ITC.
+Na versão de submissão, dar prioridade às diferenças por instância no teste
+e ao custo da sintonia de cada configuração selecionada.
+
 - O encaixe mais próximo no AAMDA é a análise de dados dos experimentos com
   tabelas-horário. Convém explicitar no resumo qual pergunta a análise responde e
   como os resultados se aplicam ao planejamento. Descrever ALNS e BRKGA como
   meta-heurísticas de otimização. [Temas do AAMDA](https://ess.iccsa.org/workshops/)
-- Manter UFES e ITC-2007 CB-CTT/UD2 separados e identificar a finalidade de cada
-  coleta. Para cada comparação, informar orçamento, máquina, instâncias, sementes,
+- Apresentar primeiro a variante do ALNS de Kiefer, Hartl e Schnell no ITC-2007
+  CB-CTT/UD2 e depois a aplicação à UFES. Manter os dois modelos separados e
+  identificar a finalidade de cada coleta. Para cada comparação, informar orçamento, máquina, instâncias, sementes,
   factibilidade, procedência da configuração e alcance dos diagnósticos e pilotos.
   [Plano das coletas ICCSA](../../docs/campanha_iccsa/README.md)
 - Nas curvas de melhor FO factível ao longo do tempo, diferenciar os métodos com
@@ -77,10 +113,10 @@ em [diagnóstico](../tabelas/itc_diagnostico_21.tex) e [comparação de chaves](
 
 | Arquivo | Uso |
 |---|---|
-| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 6 reúne os dados históricos a 180 s. A seção 7 apresenta o treino do ITC a 78 s e os estudos de tempo e resfriamento da UFES a 480 s. A seção 9 identifica a sintonia de duas chaves, a seleção do ITC, as 330 buscas reservadas e as análises ainda pendentes. |
-| [Métodos](metodos_pt.tex) · [Resultados UFES](resultados_ufes_pt.tex) · [Resultados ITC](resultados_itc_pt.tex) | Seções incluídas pelo fonte principal. As tabelas e os comentários de procedência identificam os dados usados. |
-| [Modelo em inglês](modelo_en.tex) | Estrutura LNCS com campos para o autor escrever. Substituir as marcações `\draftfield` e os campos de autoria, título e palavras-chave. |
-| [Bibliografia de trabalho](referencias.bib) | O rascunho cita 18 artigos científicos. O catálogo de dados OptHub é identificado em nota de rodapé na seção 6.1. |
+| [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 6 apresenta a cobertura, as diferenças pareadas e as parcelas de custo nas coletas históricas a 180 s. A seção 7 analisa a sintonia, a seleção do ALNS no ITC a 78 s e os estudos de tempo e resfriamento da UFES a 480 s. A seção 9 registra as configurações pendentes e as 330 buscas reservadas. |
+| [Métodos](metodos_pt.tex) · [Resultados ITC](resultados_itc_pt.tex) · [Resultados UFES](resultados_ufes_pt.tex) | Seções incluídas pelo fonte principal. As tabelas e os comentários de procedência identificam os dados usados. |
+| [Modelo em inglês (PDF)](build/modelo_en.pdf) · [Fonte em inglês](modelo_en.tex) | Cabeçalho, resumo, palavras-chave, referências e declarações preenchidos. As marcações `\draftfield` identificam os trechos que o autor ainda vai redigir. |
+| [Bibliografia de trabalho](referencias.bib) | O rascunho cita 20 artigos e uma monografia. [Moreira et al.](../../docs/referencias/SBPO16/156004.pdf) fundamentam o exemplo de Alegre e [Souza](../../docs/referencias/Souza-TCC-MBV-GRASP.pdf) apresenta a regra adaptada para a seleção reativa. O catálogo de dados OptHub é identificado em nota de rodapé na seção 6.1. |
 
 Para a versão em inglês, o autor escreve o texto a partir das fontes e dos resultados validados.
 A [seção 2 das instruções da Springer](instrucoes_autores_springer.pdf) remete à
@@ -89,10 +125,12 @@ Houve assistência de IA na redação preliminar e na comparação dos resultado
 literatura. Antes da submissão, os autores devem conferir as fontes, os números e a
 interpretação e declarar a assistência efetivamente utilizada. A seção 2 não exige
 uma nota sobre a revisão pendente do rascunho.
-A compilação da versão de trabalho, a partir desta pasta, gera `build/rascunho_pt.pdf`.
+A classe LNCS grava o texto alternativo dos dois arquivos no mesmo
+`build/DescriptionTexts.txt`. Ao compilar ambos, terminar pelo português, que contém as quatro figuras.
 
 ```powershell
-latexmk -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex
+latexmk -pdf -interaction=nonstopmode -halt-on-error modelo_en.tex
+latexmk -g -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex
 ```
 
 `template_lncs/` guarda a extração integral do ZIP da Springer. O arquivo
