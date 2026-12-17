@@ -56,10 +56,10 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
 | Item das instruções | Situação nos fontes |
 |---|---|
 | Autoria e contato (§§ 4.1, 5.2–5.3, 6.2) | Os dois cabeçalhos identificam Vitor Dos Santos Amorim como único correspondente. Os três e-mails acompanham as respectivas afiliações. Os ORCIDs de Maria Claudia Silva Boeres e Edmar Hell Kampke coincidem com os que publicaram no ICCSA. O ORCID de Vitor, [0000-0002-8405-4369](https://orcid.org/0000-0002-8405-4369), foi informado pelo autor e incluído nos dois cabeçalhos. |
-| Estrutura e extensão (§§ 4.1–4.4) | Ambos usam a classe LNCS, as fontes do exemplo, título curto, resumo e palavras-chave. O rascunho em português ocupa 18 páginas com as referências, no limite do artigo completo do workshop. O inglês é uma estrutura de redação com seções ainda por preencher. |
-| Acessibilidade e apresentação (§§ 3, 4.5–4.8) | O texto em português contém oito tabelas, quatro equações e três pseudocódigos editáveis. As quatro figuras são vetoriais, legíveis em escala de cinza e têm descrições alternativas no fonte. O texto remete a cada tabela, figura e algoritmo. |
-| Referências e declarações (§§ 4, 4.9, 10) | Os dois textos geram as referências citadas com BibTeX e `splncs04`. Os créditos em português registram a ausência de financiamento e de conflitos de interesse. O modelo em inglês também inclui uma nota provisória sobre o uso de IA. |
-| Entrega e prova (§§ 5–10) | Para a versão definitiva, faltam concluir e revisar o inglês, confirmar pelos coautores a representação dos nomes para indexação e reunir PDF, fontes, figuras e bibliografia correspondentes. A licença assinada e a revisão da prova são etapas posteriores da publicação. |
+| Estrutura e extensão (§§ 4.1–4.4) | Ambos usam a classe LNCS, as fontes do exemplo, título curto, resumo e palavras-chave. As versões em português e inglês têm dez seções e 18 páginas cada, incluindo as referências. A seção 9 apresenta o plano de avaliação nas instâncias reservadas. |
+| Acessibilidade e apresentação (§§ 3, 4.5–4.8) | Cada versão contém oito tabelas, quatro equações e três pseudocódigos editáveis. As quatro figuras são vetoriais, legíveis em escala de cinza e têm descrições alternativas no fonte. O texto remete a cada tabela, figura e algoritmo. |
+| Referências e declarações (§§ 4, 4.9, 10) | Os dois textos geram as referências citadas com BibTeX e `splncs04`. Os créditos em português registram a ausência de financiamento e de conflitos de interesse. O texto em inglês também inclui uma declaração provisória sobre o uso de IA. |
+| Entrega e prova (§§ 5–10) | Para a versão definitiva, faltam incorporar os resultados da avaliação, revisar o inglês, confirmar pelos coautores a representação dos nomes para indexação e reunir PDF, fontes, figuras e bibliografia correspondentes. A licença assinada e a revisão da prova são etapas posteriores da publicação. |
 
 A grafia completa de Maria e os dois identificadores dos coautores constam no mesmo
 capítulo publicado pela Springer. As unidades são o PPGI em Vitória e o Departamento
@@ -115,21 +115,27 @@ e ao custo da sintonia de cada configuração selecionada.
 |---|---|
 | [Rascunho em português (PDF)](build/rascunho_pt.pdf) · [Fonte principal](rascunho_pt.tex) | A seção 6 apresenta a cobertura, as diferenças pareadas e as parcelas de custo nas coletas históricas a 180 s. A seção 7 analisa a sintonia, a seleção do ALNS no ITC a 78 s e os estudos de tempo e resfriamento da UFES a 480 s. A seção 9 registra as configurações pendentes e as 330 buscas reservadas. |
 | [Métodos](metodos_pt.tex) · [Resultados ITC](resultados_itc_pt.tex) · [Resultados UFES](resultados_ufes_pt.tex) | Seções incluídas pelo fonte principal. As tabelas e os comentários de procedência identificam os dados usados. |
-| [Modelo em inglês (PDF)](build/modelo_en.pdf) · [Fonte em inglês](modelo_en.tex) | Cabeçalho, resumo, palavras-chave, referências e declarações preenchidos. As marcações `\draftfield` identificam os trechos que o autor ainda vai redigir. |
+| [Artigo em inglês (PDF)](build/modelo_en.pdf) · [Fonte principal](modelo_en.tex) | Tradução da versão em português para revisão dos autores. Inclui [métodos](metodos_en.tex), [resultados do ITC](resultados_itc_en.tex) e [resultados da UFES](resultados_ufes_en.tex). A Tabela 3 usa os dados compartilhados com o português e a dissertação. |
 | [Bibliografia de trabalho](referencias.bib) | O rascunho cita 20 artigos e uma monografia. [Moreira et al.](../../docs/referencias/SBPO16/156004.pdf) fundamentam o exemplo de Alegre e [Souza](../../docs/referencias/Souza-TCC-MBV-GRASP.pdf) apresenta a regra adaptada para a seleção reativa. O catálogo de dados OptHub é identificado em nota de rodapé na seção 6.1. |
 
-Para a versão em inglês, o autor escreve o texto a partir das fontes e dos resultados validados.
+Ao atualizar o artigo, manter os resultados, os prazos e o alcance de cada coleta coerentes
+nos dois idiomas. A [Figura 3 em inglês](figuras/dispersao_ufes_48h_en.pdf) usa o
+[mesmo gerador](../../scripts/analises/gerar_dispersao_ufes_iccsa.py) da versão em português
+com a opção `--idioma en`.
 A [seção 2 das instruções da Springer](instrucoes_autores_springer.pdf) remete à
 [política de IA para livros e anais](https://www.springernature.com/gp/policies/book-publishing-policies).
-Houve assistência de IA na redação preliminar e na comparação dos resultados com a
-literatura. Antes da submissão, os autores devem conferir as fontes, os números e a
+Houve assistência de IA na redação preliminar, na análise dos resultados e na tradução. Antes da submissão, os autores devem conferir as fontes, os números e a
 interpretação e declarar a assistência efetivamente utilizada. A seção 2 não exige
 uma nota sobre a revisão pendente do rascunho.
-A classe LNCS grava o texto alternativo dos dois arquivos no mesmo
-`build/DescriptionTexts.txt`. Ao compilar ambos, terminar pelo português, que contém as quatro figuras.
+
+A classe LNCS grava as quatro descrições das figuras em `build/DescriptionTexts.txt`.
+Para preservar as [descrições em inglês](build/DescriptionTexts_en.txt), copiar o arquivo
+após a compilação em inglês e terminar pela versão em português. A opção `-g` força a
+regeneração das descrições mesmo quando o PDF já está atualizado.
 
 ```powershell
-latexmk -pdf -interaction=nonstopmode -halt-on-error modelo_en.tex
+latexmk -g -pdf -interaction=nonstopmode -halt-on-error modelo_en.tex
+Copy-Item -LiteralPath build/DescriptionTexts.txt -Destination build/DescriptionTexts_en.txt
 latexmk -g -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex
 ```
 

@@ -1,0 +1,226 @@
+\section{Solution Methods}
+\label{sec:metodos}
+
+\subsection{From Large Neighborhood Search to Reactive ALNS}
+
+Moving a lecture to an earlier period may close a gap in an instructor's
+timetable. If the room is already in use, other lectures may also have to
+move. Large neighborhood search (LNS) revises these assignments together.
+A removal operator takes lectures out of a copy of the current timetable $s$.
+A repair operator tries to reinsert them and any previously unassigned
+lectures. The resulting timetable $s'$ is a candidate to replace $s$.
+
+In Fig.~\ref{fig:movimento}, one instructor teaches four courses in the
+same room for a single curriculum. The two instructor gaps cost 100 points
+and isolated lecture A costs another 100. Removing B, C and D closes the
+gaps but leaves three lectures unassigned. To account for unassigned
+lectures during the search, we use the internal score
+\begin{equation}
+ F(s)=f(s)+\pi u(s),
+ \label{eq:metodo-pontuacao}
+\end{equation}
+where $f$ sums the penalties for scheduled lectures, $u$ counts unassigned
+lectures and $\pi$ is the penalty for each unassigned lecture. Reinserting
+B, C and D immediately after A eliminates both gaps and the isolated
+lecture. The timetable is complete again, now at zero cost. For feasible
+timetables, $F(s)=f(s)$.
+
+% Example checked against
+% ../Artigo_SBPO2026_LaTeX/figuras/metodo/exemplo_validado.json.
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
+  \foreach \x/\titulo/\conta in {
+    0/Current timetable/{200},
+    42/After removal/{100+3\times 1{,}000=3{,}100},
+    84/After repair/{0}}{
+    \node at (\x+16.5,14) {\textbf{\titulo}};
+    \foreach \j in {1,...,6}{
+      \node at ({\x+5.5*(\j-.5)},8.8) {\j};
+      \draw[black!60] ({\x+5.5*(\j-1)},0) rectangle ++(5.5,6);
+    }
+    \node at (\x+16.5,-4.5) {$F=\conta$};
+  }
+  \foreach \x/\j/\aula in {0/1/A,0/4/B,0/5/C,0/6/D,42/1/A,
+                            84/1/A,84/2/B,84/3/C,84/4/D}{
+    \fill[black!14] ({\x+5.5*(\j-1)+.2},.2) rectangle ++(5.1,5.6);
+    \node at ({\x+5.5*(\j-.5)},3) {\textbf{\aula}};
+  }
+  \foreach \x in {34.5,76.5} \draw[->,thick] (\x,3) -- ++(6,0);
+\end{tikzpicture}
+\Description{A stays in period 1. The operators remove B, C and D from periods
+4, 5 and 6 and reinsert them in periods 2, 3 and 4. The score rises from 200
+to 3,100 and then falls to zero.}
+\caption{Removal and repair over six periods in one day. In this UFES example,
+$\pi=1{,}000$. Empty cells represent free periods.}
+\label{fig:movimento}
+\end{figure}
+
+For ITC, ALNS uses 12 removal and five repair operators. Some target
+isolated lectures or lectures assigned to small rooms. At each iteration,
+we draw the fraction of lectures to remove. Removing an entire block may
+exceed this target. For UFES, we use 16 removal and 11 repair operators
+and a fixed removal fraction, with a minimum of three lectures when
+possible. For example, we can remove and reinsert an instructor's lectures
+to reduce gaps.
+
+\subsubsection{Operator selection.}
+In line 5 of Algorithms~\ref{alg:kiefer} and~\ref{alg:reativo}, $d$ aims
+to remove $k$ lectures and $r$ tries to reinsert them. Kiefer et
+al.~\cite{kiefer:17} allow an incomplete initial timetable $s_0$. When
+updating the best timetable $s^\star$, they prefer fewer unassigned
+lectures and break ties by cost. We start from a validated feasible timetable.
+
+% The left column summarizes Algorithm 1 and Sects. 3.1 and 3.4 of Kiefer et al. (2017).
+% The right column follows the ITC implementation. At UFES, scores are recorded
+% and probabilities updated before acceptance, with the same effect on the next draw.
+\newcounter{algoritmo}
+\newcounter{linhaalgo}
+\newcommand{\tituloalg}[2]{%
+  \refstepcounter{algoritmo}\label{#1}\setcounter{linhaalgo}{0}%
+  \hrule\smallskip\textbf{Algorithm \thealgoritmo.} #2\par\smallskip\hrule\smallskip}
+\newcommand{\passo}[2][0]{%
+  \stepcounter{linhaalgo}%
+  \par\noindent\hangindent=\dimexpr 1.8em+#1em\relax
+  \makebox[1.3em][r]{\scriptsize\thelinhaalgo}\hspace{.5em}\hspace{#1em}#2\par}
+
+\begin{center}
+\begin{minipage}[t]{.485\linewidth}
+\footnotesize\raggedright
+\tituloalg{alg:kiefer}{ALNS of Kiefer et al.~\cite{kiefer:17}}
+\passo{$s\gets s_0$, $s^\star\gets s_0$, equal weights}
+\passo{\textbf{while} time remains \textbf{do}}
+\passo[1]{Draw $d$ and $r$ by weight}
+\passo[1]{Draw $k$ between 1 and $k_{\max}$}
+\passo[1]{$s'\gets r(d(s,k))$}
+\passo[1]{\textbf{if} $s'$ is accepted \textbf{then} $s\gets s'$}
+\passo[1]{\textbf{if} $s'$ improves on $s^\star$ \textbf{then} $s^\star\gets s'$}
+\passo[1]{Accumulate rewards and run times}
+\passo[1]{\textbf{every} 100 iterations \textbf{do}}
+\passo[2]{Update weights and reset totals}
+\passo[1]{Reduce $T$ and $k_{\max}$}
+\passo[1]{\textbf{if} stalled, reheat and reset $k_{\max}$}
+\passo{\textbf{return} $s^\star$}
+\smallskip\hrule
+\end{minipage}\hfill
+\begin{minipage}[t]{.485\linewidth}
+\footnotesize\raggedright
+\tituloalg{alg:reativo}{Proposed reactive ALNS}
+\passo{$s\gets s_0$, $s^\star\gets s_0$, $T\gets T_0$}
+\passo{\textbf{while} time remains \textbf{do}}
+\passo[1]{Draw $d$ and $r$ separately}
+\passo[1]{Set $k$ according to the model}
+\passo[1]{$s'\gets r(d(s,k))$}
+\passo[1]{Score $s'$ and decide whether to accept it}
+\passo[1]{\textbf{if} $s'$ is feasible and $f(s')<f(s^\star)$}
+\passo[2]{Check and save $s^\star\gets s'$ in time}
+\passo[1]{\textbf{if} $s'$ is accepted \textbf{then} $s\gets s'$}
+\passo[1]{Record $F(s')$ for $d$ and $r$}
+\passo[1]{\textbf{every} $B$ iterations, apply (\ref{eq:metodo-reativo})}
+\passo[1]{Cool $T$ down to $T_{\min}$}
+\passo{\textbf{return} $s^\star$}
+\smallskip\hrule
+\end{minipage}
+\end{center}
+
+Every 100 iterations, Kiefer et al. combine each operator's previous
+weight with its mean reward per use. For repair operators, they also
+consider run time. For reactive operator selection, we adapt the rule
+Souza~\cite{souza:25} uses to adjust a parameter in reactive GRASP.
+
+Within each group $G$ (removal or repair), we sample uniformly without
+replacement until we have used every operator once. We then draw operators
+according to their current probabilities. Every $B$ iterations, we compute
+$M_i$, the mean of $F(s')$ over all candidates produced with operator $i$
+in that block, including rejected candidates. For unused operators, we
+average the $M_j$ values of the operators used in the group. The probability of
+selecting $i$ in the next block is
+\begin{equation}
+ P_i=\frac{\max(M_i,\varepsilon)^{-\delta}}
+ {\sum_{j\in G}\max(M_j,\varepsilon)^{-\delta}},
+ \qquad \varepsilon=10^{-9}.
+ \label{eq:metodo-reativo}
+\end{equation}
+The floor $\varepsilon$ prevents division by zero. Increasing $\delta$
+favors operators with lower mean scores. We reset sums and counts after
+each update. If a repair operator produces an accepted candidate scoring
+120 and a rejected one scoring 180, its mean is 150. The removal and repair
+operators receive the same score, so their means depend on the pairs drawn.
+
+\subsubsection{Acceptance.}
+A candidate that satisfies the hard constraints on scheduled lectures
+replaces the current timetable if it improves on $s^\star$ or if
+$F(s')\leq F(s)$. Otherwise, for an admissible candidate, simulated
+annealing accepts an increase $\Delta=F(s')-F(s)$ with probability
+$\exp(-\Delta/T)$. The temperature decreases geometrically from $T_0$ to
+$T_{\min}$ over $H$ iterations and stays there until the time limit.
+The search can thus visit incomplete timetables while retaining the best
+feasible timetable found so far.
+
+\subsection{Timetable Construction with BRKGA}
+
+In BRKGA~\cite{goncalves:11}, the decoder turns each individual, a vector
+of real keys in $[0,1)$, into a timetable. For a given instance, the same
+vector always yields the same timetable. In each generation of $N$
+individuals (Algorithm~\ref{alg:brkga}), we retain the best $e$ individuals
+(the elite) and add $m$ mutants with uniformly distributed random keys.
+For each offspring, we draw one parent from the elite and one from the
+rest of the population. At each position, the offspring inherits the
+first parent's key with probability $\rho>0.5$ and the second parent's
+key with probability $1-\rho$.
+
+\begin{center}
+\begin{minipage}{\linewidth}
+\small\raggedright
+\tituloalg{alg:brkga}{BRKGA with a time check for each individual}
+\passo{$s^\star\gets\varnothing$}
+\passo{$P\gets$ evaluate $N$ random key vectors}
+\passo{\textbf{while} time remains \textbf{do}}
+\passo[1]{$E\gets$ the best $e$ individuals in $P$}
+\passo[1]{$Q\gets$ a copy of $E$ plus $m$ evaluated mutants}
+\passo[1]{\textbf{while} $|Q|<N$ \textbf{do}}
+\passo[2]{Draw $x\in E$ and $y\in P\setminus E$}
+\passo[2]{$z\gets$ cross $x$ and $y$ with inheritance probability $\rho$}
+\passo[2]{Evaluate $z$ and add it to $Q$}
+\passo[1]{$P\gets Q$}
+\passo{\textbf{at the time limit}, return $s^\star$ or report that no feasible timetable was found}
+\smallskip\hrule\smallskip
+\passo{\textbf{procedure} Evaluate$(z)$}
+\passo[1]{$s\gets$ empty timetable}
+\passo[1]{\textbf{for each} lecture in the order chosen by the decoder \textbf{do}}
+\passo[2]{List the best admissible insertions in $s$}
+\passo[2]{\textbf{if} the list is nonempty, insert the lecture as indicated by $z$}
+\passo[1]{Check timetable $s$ and rank $z$}
+\passo[1]{\textbf{if} $s$ is feasible and ($s^\star=\varnothing$ or $f(s)<f(s^\star)$),
+  save $s^\star\gets s$ within the time limit}
+\smallskip\hrule
+\end{minipage}
+\end{center}
+
+\subsubsection{Which lecture comes next?}
+At each step, the decoder selects the lecture with the fewest admissible
+assignments. In ITC, each assignment specifies a period and a room.
+At UFES, it also specifies an instructor. Fixed lectures at UFES take
+priority. The reference timetable serves only to preserve fixed assignments
+and stays out of the population. We break ties by the smallest priority key
+and then by the smallest lecture identifier. If a lecture has no admissible
+assignment, we leave it unscheduled and move on.
+
+\subsubsection{Where should the lecture go?}
+In the construction phase of their GRASP for UFES, Kampke and
+Müller~\cite{kampkemuller:22} draw a position at random from a restricted
+candidate list. In our decoder, a key determines the choice. We rank
+assignments by the increase in cost for ITC or the cost after insertion
+for UFES. We retain up to $L$ of the lowest-cost assignments. For a list
+of length $\ell>0$, key $q$ selects position $1+\lfloor\ell q\rfloor$.
+We then discard assignments incompatible with the new placement.
+
+With one key per lecture, the same value breaks priority ties and selects
+a position. A lecture that wins a tie with key $0.20$ takes the first
+position on a list of three. With two keys, we can keep the same priority
+and use $0.80$ to select the third position.
+
+We rank individuals first by feasibility, then by the number of other
+hard constraint violations, the number of unassigned lectures and cost,
+in that order. We retain the best feasible timetable after each evaluation,
+even if the final generation is incomplete.

@@ -1,0 +1,146 @@
+\subsection{Comparing ALNS and BRKGA on ITC-2007}
+\label{sec:itc-historico}
+
+On Brisingr, we alternated the order of the two methods and used search
+seed 7 and the reference parameters without tuning. ALNS started from
+a timetable constructed with seed 42. BRKGA used one key per lecture and
+a population of 30 individuals. The official validator confirmed the
+feasibility and cost of all 42 timetables.
+
+ALNS achieved a lower cost on all 21 instances in the diagnostic study
+(Table~\ref{tab:itc-historico}). The median differences were 245 points
+and 72.84\% of the BRKGA cost. ALNS reached the optimum of five points
+on \texttt{comp01} after 71.02~s and zero on \texttt{comp11} after 7.65~s.
+The remaining columns compare two BRKGA representations in a separate study.
+
+% Duas coletas independentes na Brisingr. Colunas selecionadas das tabelas
+% ../tabelas/itc_diagnostico_21.tex e ../tabelas/itc_brkga_chaves_21.tex.
+% Fontes com SHA-256 e revisões nos respectivos cabeçalhos.
+\begin{table}[!hp]
+\caption{ITC-2007 results with 180~s per run on Brisingr. The diagnostic
+study used seed 7. For each BRKGA representation, the mean and sample
+standard deviation (SD) cover seeds 1001 to 1006. Lower costs are better.}
+\label{tab:itc-historico}
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Diagnostic} & \multicolumn{2}{c}{One key}
+ & \multicolumn{2}{c}{Two keys} & Pairs \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Instance & Ref. & ALNS & BRKGA & Mean & SD & Mean & SD & 1/T/2 \\
+\midrule
+comp01 & \textbf{5} & 5 & 300 & 336.33 & 38.42 & 214.83 & 41.09 & 0/0/6 \\
+comp02 & \textbf{24} & 121 & 355 & 350.83 & 17.05 & 317.67 & 16.21 & 0/0/6 \\
+comp03 & 64 & 120 & 327 & 338.17 & 10.34 & 319.00 & 23.17 & 1/0/5 \\
+comp04 & \textbf{35} & 60 & 255 & 274.17 & 7.05 & 262.00 & 8.65 & 1/0/5 \\
+comp05 & 283 & 398 & 1,426 & 1,379.83 & 53.72 & 870.83 & 113.89 & 0/0/6 \\
+comp06 & \textbf{27} & 106 & 391 & 379.50 & 17.48 & 396.17 & 15.14 & 4/1/1 \\
+comp07 & \textbf{6} & 80 & 447 & 446.50 & 19.30 & 442.17 & 15.94 & 3/0/3 \\
+\addlinespace[2pt]
+comp08 & \textbf{37} & 53 & 269 & 291.83 & 14.15 & 306.00 & 6.66 & 5/0/1 \\
+comp09 & \textbf{96} & 134 & 373 & 368.33 & 8.26 & 352.83 & 15.18 & 2/0/4 \\
+comp10 & \textbf{4} & 71 & 339 & 362.00 & 15.58 & 356.00 & 10.99 & 3/0/3 \\
+comp11 & \textbf{0} & 0 & 98 & 97.17 & 25.76 & 61.00 & 14.25 & 1/0/5 \\
+comp12 & 289 & 386 & 975 & 955.00 & 28.04 & 860.50 & 22.10 & 0/0/6 \\
+comp13 & \textbf{59} & 78 & 323 & 335.83 & 14.69 & 333.33 & 6.86 & 2/0/4 \\
+comp14 & \textbf{51} & 87 & 314 & 341.33 & 8.04 & 327.33 & 11.24 & 0/0/6 \\
+\addlinespace[2pt]
+comp15 & 62 & 120 & 327 & 333.33 & 12.40 & 314.33 & 13.00 & 1/0/5 \\
+comp16 & \textbf{18} & 92 & 353 & 357.67 & 13.49 & 352.67 & 10.52 & 1/0/5 \\
+comp17 & \textbf{56} & 110 & 405 & 400.00 & 12.28 & 374.50 & 17.76 & 0/0/6 \\
+comp18 & \textbf{61} & 104 & 212 & 229.50 & 9.61 & 205.17 & 7.39 & 0/0/6 \\
+comp19 & \textbf{57} & 102 & 335 & 326.50 & 10.31 & 303.50 & 10.52 & 0/0/6 \\
+comp20 & \textbf{4} & 110 & 515 & 537.17 & 13.85 & 525.50 & 10.31 & 2/0/4 \\
+comp21 & \textbf{74} & 162 & 411 & 424.17 & 12.72 & 398.83 & 10.30 & 0/0/6 \\
+\midrule
+\multicolumn{8}{@{}l}{Total pairs in the comparison of BRKGA representations} & 26/1/99 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{\linewidth}\footnotesize
+Ref. denotes the proven optimum (bold) or the cost of a published solution.
+The last column counts wins with one key, ties and wins with two keys,
+in that order, for runs paired by instance and seed.
+\end{minipage}
+\end{table}
+
+\begin{figure}[!hp]
+\centering
+\begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
+  \node[anchor=west] at (0,22) {Component};
+  \node[anchor=east] at (39,22) {ALNS};
+  \node[anchor=east] at (55,22) {BRKGA};
+  \node[anchor=west] at (61,22) {BRKGA minus ALNS (points)};
+  \draw (0,19) -- (116,19);
+  \foreach \rotulo/\linha/\a/\b/\dif in
+    {Room capacity/15/0/610/610,Minimum days/10/185/140/-45,
+     Isolated lectures/5/210/636/426,Room stability/0/3/40/37}{
+    \node[anchor=west] at (0,\linha) {\rotulo};
+    \node[anchor=east] at (39,\linha) {\a};
+    \node[anchor=east] at (55,\linha) {\b};
+    \ifnum\dif<0
+      \draw[fill=white] (70,\linha-1) rectangle ({70+0.055*\dif},\linha+1);
+      \node[anchor=east] at ({70+0.055*\dif},\linha) {$\dif$};
+    \else
+      \fill[black!70] (70,\linha-1) rectangle ({70+0.055*\dif},\linha+1);
+      \node[anchor=west] at ({70+0.055*\dif},\linha) {$+\dif$};
+    \fi
+  }
+  \draw (70,-2) -- (70,18);
+  \draw (0,-3) -- (116,-3);
+  \node[anchor=west] at (0,-6) {\textbf{Total cost}};
+  \node[anchor=east] at (39,-6) {\textbf{398}};
+  \node[anchor=east] at (55,-6) {\textbf{1,426}};
+  \node[anchor=west] at (70,-6) {\textbf{+1,028}};
+\end{tikzpicture}
+\Description{On comp05, BRKGA incurs 45 fewer penalty points than ALNS for
+minimum working days but 610 more for room capacity, 426 more for isolated
+lectures and 37 more for room stability.}
+\caption{Cost difference by weighted component on \texttt{comp05}
+(seed 7, 180~s). The bar to the left of zero favors BRKGA.}
+\label{fig:itc-parcelas}
+\end{figure}
+
+The reference costs match proven lower bounds on 17 instances. For the
+other four, we used the cost of a known timetable. Our sources were
+Ceschia et al.~\cite{ceschia:23} and, for \texttt{comp05} and
+\texttt{comp12}, the University of Udine's OptHub catalog\footnote{%
+\href{https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2}%
+{OptHub, \emph{Curriculum-Based Course Timetabling}, UD2}.
+Accessed on 1 October 2026.}. We retained the published values for
+\texttt{comp03} (64) and \texttt{comp15} (62), although the two instances
+differ only in room names~\cite{decoster:22}.
+
+On \texttt{comp05}, 21 of the 152 lectures have more than 200 students.
+Only one of the nine rooms can accommodate these groups. BRKGA incurred
+45 fewer penalty points than ALNS for minimum working days but 610 more
+for insufficient seats, 426 more for isolated lectures and 37 more for
+room changes (Fig.~\ref{fig:itc-parcelas}). The total difference was
+1,028 points. With one seed, we cannot estimate variation across runs.
+
+\subsection{One or Two Keys per Lecture?}
+\label{sec:itc-historico-chaves}
+
+In the second study, we varied only the representation. Both versions used
+a population of 30, $L=3$, a C++ evolutionary engine and Python code for
+decoding and evaluation. We alternated the order of the two versions and
+used the same six seeds for each instance. The official validator confirmed
+the feasibility of all 252 timetables.
+
+% outputs/itc/brkga/campanhas/chaves_21_6sementes_180s/comparacao.csv
+% SHA-256 98035d528708d0ca1083fb550dd01b3a6ca4e67a24c511672adcc785de09ccb6.
+% Agregar FO(1) - FO(2) e 100 * [FO(1) - FO(2)] / FO(1) após parear.
+% Capacidade das turmas e salas em data/instances/itc2007/cb_ctt/comp05.ctt.
+Two keys yielded a lower cost in 99 of 126 pairs, with one tie and 26
+losses. The median differences were 20.5 points and 5.34\% of the cost
+with one key. Mean cost fell on 19 instances. On \texttt{comp05}, the
+median reduction was 38.02\%. Fewer seat shortages accounted for 402.5
+of the 509 points saved on average, although the mean penalty for minimum
+working days rose by 39.17 points. Even the worst timetable with two keys
+(1,039) cost less than the best with one key (1,312).
+
+On \texttt{comp06} and \texttt{comp08}, two keys increased the cost by
+a median of 4.72\% and 5.77\%, respectively. In both cases, the increase
+in the mean penalty for isolated lectures outweighed the savings from
+greater room stability.

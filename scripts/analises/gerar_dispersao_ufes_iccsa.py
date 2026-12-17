@@ -1,11 +1,12 @@
 """Gera a figura de dispersão da campanha histórica de 48 h para o artigo ICCSA.
 
-Executar na raiz: python scripts/analises/gerar_dispersao_ufes_iccsa.py
+Executar na raiz: python scripts/analises/gerar_dispersao_ufes_iccsa.py [--idioma en]
 Requer os CSVs locais das campanhas de meta-heurísticas e de referência MILP.
 """
 
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 from pathlib import Path
@@ -53,7 +54,12 @@ def carregar_excessos() -> dict[tuple[str, str], list[float]]:
     return excessos
 
 
-def gerar() -> None:
+def gerar(idioma: str = "pt") -> None:
+    rotulo, titulo = {
+        "pt": ("Excesso sobre o ótimo (pontos de FO)", "Dispersão da FO na UFES a 180 s"),
+        "en": ("Cost above the optimum (points)", "UFES timetable costs at 180 s"),
+    }[idioma]
+    saida = SAIDA if idioma == "pt" else SAIDA.with_stem(f"{SAIDA.stem}_{idioma}")
     excessos = carregar_excessos()
     plt.rcParams.update({"font.size": 8.5, "pdf.fonttype": 42})
     fig, eixo = plt.subplots(figsize=(122 / 25.4, 89 / 25.4))
@@ -79,7 +85,7 @@ def gerar() -> None:
     eixo.set_yticks(range(len(INSTANCIAS)), labels=INSTANCIAS)
     eixo.set_xlim(-0.5, 40.55)
     eixo.set_ylim(len(INSTANCIAS) - 0.45, -0.5)
-    eixo.set_xlabel("Excesso sobre o ótimo (pontos de FO)", labelpad=3)
+    eixo.set_xlabel(rotulo, labelpad=3)
     eixo.grid(axis="x", color="0.87", linewidth=0.5)
     eixo.set_axisbelow(True)
     eixo.axhline(5.5, color="0.68", linewidth=0.55)
@@ -89,11 +95,12 @@ def gerar() -> None:
     eixo.tick_params(axis="x", length=3, color="0.45", pad=2)
     eixo.legend(handles=legenda, loc="lower center", bbox_to_anchor=(0.49, 1.00),
                 ncols=2, frameon=False, borderpad=0, handlelength=1.5)
-    SAIDA.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(SAIDA, metadata={"Title": "Dispersão da FO na UFES a 180 s",
-                                 "CreationDate": None, "ModDate": None})
+    saida.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(saida, metadata={"Title": titulo, "CreationDate": None, "ModDate": None})
     plt.close(fig)
 
 
 if __name__ == "__main__":
-    gerar()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--idioma", choices=("pt", "en"), default="pt")
+    gerar(parser.parse_args().idioma)
