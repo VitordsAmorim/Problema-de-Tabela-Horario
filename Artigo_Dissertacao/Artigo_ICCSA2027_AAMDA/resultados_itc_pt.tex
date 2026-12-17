@@ -1,17 +1,16 @@
 \subsection{Comparação entre o ALNS e o BRKGA no ITC-2007}
 \label{sec:itc-historico}
 
-Na Brisingr, alternamos a ordem dos métodos e usamos a semente de busca
-7 e os parâmetros de referência, sem sintonia. O ALNS partiu da grade
-construída com a semente 42. O BRKGA usou uma chave por aula e população
-de 30 indivíduos. O validador oficial confirmou a factibilidade e o custo
-das 42 grades.
+Na Brisingr, alternamos a ordem dos métodos com parâmetros de referência,
+sem sintonia (semente de
+busca 7). O ALNS partiu da grade da semente 42. O BRKGA usou uma chave
+por aula e 30 indivíduos. O validador oficial confirmou a factibilidade
+e o custo das 42 grades.
 
-Na Tabela~\ref{tab:itc-historico}, o ALNS obteve o menor custo nas 21
-instâncias do diagnóstico. As medianas das diferenças foram 245 pontos
-e 72,84\% do custo do BRKGA. O ALNS atingiu os ótimos de cinco pontos em
-\texttt{comp01} aos 71,02~s e de zero em \texttt{comp11} aos 7,65~s.
-As demais colunas comparam duas representações do BRKGA em outra coleta.
+O ALNS teve menor custo nas 21 instâncias (medianas de 245 pontos e
+72,84\% do custo do BRKGA). Atingiu o ótimo em \texttt{comp01} (5 pontos
+aos 71,02~s) e \texttt{comp11} (0 aos 7,65~s). A Tabela~\ref{tab:itc-historico}
+também mostra a coleta independente sobre as chaves.
 
 % Duas coletas independentes na Brisingr. Colunas selecionadas das tabelas
 % ../tabelas/itc_diagnostico_21.tex e ../tabelas/itc_brkga_chaves_21.tex.
@@ -65,7 +64,7 @@ de duas chaves na mesma instância e semente.
 \end{minipage}
 \end{table}
 
-\begin{figure}[!hp]
+\begin{figure}[!p]
 \centering
 \begin{tikzpicture}[x=1mm,y=1mm,font=\sffamily\footnotesize]
   \node[anchor=west] at (0,22) {Parcela};
@@ -101,22 +100,21 @@ de duas chaves na mesma instância e semente.
 \label{fig:itc-parcelas}
 \end{figure}
 
-Em 17 instâncias, as referências coincidem com limites inferiores
-comprovados. Nas outras quatro, usamos o custo de uma grade conhecida.
-Consultamos Ceschia et al.~\cite{ceschia:23} e, para \texttt{comp05} e
-\texttt{comp12}, o catálogo OptHub da Universidade de Udine\footnote{%
+As referências incluem 17 ótimos comprovados e quatro custos de grades
+conhecidas. Usamos Ceschia et al.~\cite{ceschia:23} e, em \texttt{comp05}
+e \texttt{comp12}, o OptHub da Universidade de Udine\footnote{%
 \href{https://opthub.uniud.it/problems/timetabling/edutt/ctt/cb-ctt-ud2}%
 {OptHub, \emph{Curriculum-Based Course Timetabling}, UD2}.
-Consulta em 1º de outubro de 2026.}. Mantivemos os valores publicados
-para \texttt{comp03} (64) e \texttt{comp15} (62), embora as instâncias
-sejam equivalentes após renomear as salas~\cite{decoster:22}.
+Consulta em 1º de outubro de 2026.}. Os custos publicados de \texttt{comp03}
+(64) e \texttt{comp15} (62) diferem apesar da equivalência das instâncias
+após renomear as salas~\cite{decoster:22}.
 
-Em \texttt{comp05}, 21 das 152 aulas têm mais de 200 estudantes. Só uma
-das nove salas comporta essas turmas. O BRKGA economizou 45 pontos em
-dias mínimos frente ao ALNS, mas somou mais 610 por falta de lugares,
-426 por aulas isoladas e 37 por mudanças de sala
-(Figura~\ref{fig:itc-parcelas}). A diferença foi de 1.028 pontos.
-Com uma semente, não podemos estimar a variação entre buscas.
+Em \texttt{comp05}, 21 das 152 aulas têm mais de 200 alunos e só uma
+das nove salas os comporta. Frente ao ALNS, o BRKGA poupou 45 pontos
+em dias mínimos, mas somou mais 610 por falta de lugares, 426 por aulas
+isoladas e 37 por mudanças de sala (saldo de 1.028 pontos,
+Figura~\ref{fig:itc-parcelas}). Uma semente não permite estimar a variação
+entre buscas.
 
 \subsection{Uma ou duas chaves por aula?}
 \label{sec:itc-historico-chaves}
