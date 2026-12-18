@@ -1,0 +1,6 @@
+/.tmp/
+/outputs/
+/.venv/
+/entrega*.zip
+__pycache__/
+*.pyc

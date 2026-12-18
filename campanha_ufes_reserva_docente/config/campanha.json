@@ -1,0 +1,114 @@
+{
+  "treino": [
+    "ALG_20232",
+    "ALG_20241",
+    "ALG_20251",
+    "VIX_20232",
+    "VIX_20241",
+    "VIX_20251"
+  ],
+  "reservadas": [
+    "ALG_20252",
+    "ALG_20261",
+    "ALG_20262",
+    "VIX_20252",
+    "VIX_20261",
+    "VIX_20262"
+  ],
+  "metadados_reservadas": {
+    "ALG_20252": {
+      "arquivo": "data/instances/ufes/ALG_20252.txt",
+      "sha256": "8337b2a44aa2a6bd5b22007090dc0dd7822446bac56a3a86c2a78a8fd426fa8f",
+      "estado": "teste_com_exposicao_previa",
+      "aprovacao": {
+        "confirmacao_institucional": "Autor autoriza esta entrada no bloco de teste prospectivo.",
+        "auditoria_outras_maquinas": "O autor confirma o uso prospectivo do hash aprovado. A independência histórica desta entrada não foi atestada.",
+        "avaliacao_prospectiva": true,
+        "independencia_historica": false
+      }
+    },
+    "ALG_20261": {
+      "arquivo": "data/instances/ufes/ALG_20261.txt",
+      "sha256": "987fb1fca21e818172e2de25fb1a2073d5ac40926f816793bac23be1896807ab"
+    },
+    "ALG_20262": {
+      "arquivo": "data/instances/ufes/ALG_20262.txt",
+      "sha256": "ad866a7b08b72d3414870564aaf4fc9632c1584a90a5d07ac77417a280ad00f2"
+    },
+    "VIX_20252": {
+      "arquivo": "data/instances/ufes/VIX_20252.txt",
+      "sha256": "23a5517c0ab032c77e6cf4e9e602dc26ff92e7d39062a2913465d99590aab900"
+    },
+    "VIX_20261": {
+      "arquivo": "data/instances/ufes/VIX_20261.txt",
+      "sha256": "34385326dc805b60164f224ff7b0b11eae2d39e240f42cc36f04c55c6e7d84e2"
+    },
+    "VIX_20262": {
+      "arquivo": "data/instances/ufes/VIX_20262.txt",
+      "sha256": "2f89a2010249ffd7cd37939dd2a19ac1531ad4d09747c09bd5e5c64de1bf3de6"
+    }
+  },
+  "construcao_reservadas": {
+    "ALG_20252": 1071,
+    "ALG_20261": 42,
+    "ALG_20262": 42,
+    "VIX_20252": 42,
+    "VIX_20261": 42,
+    "VIX_20262": 42
+  },
+  "horizonte": 4757,
+  "avaliacoes_por_rodada": 750,
+  "tempo_racing_s": 180,
+  "horas_por_metodo": 100,
+  "horas_totais": 336,
+  "marcos_s": [
+    480,
+    720,
+    960
+  ],
+  "ganho_percentual": 5,
+  "min_instancias_ganho": 2,
+  "solvers": [
+    "cplex",
+    "highs"
+  ],
+  "milp_s": 3600,
+  "milp_complementar_s": 10800,
+  "max_complementares": 2,
+  "seeds_irace": {
+    "alns": [
+      1946280011,
+      1946280013
+    ],
+    "brkga": [
+      1946280021,
+      1946280023
+    ]
+  },
+  "seeds_selecao": [
+    1946280101,
+    1946280102,
+    1946280103,
+    1946280104,
+    1946280105
+  ],
+  "seeds_confirmacao": [
+    1946280201,
+    1946280202,
+    1946280203,
+    1946280204,
+    1946280205
+  ],
+  "seeds_finais": [
+    1946280301,
+    1946280302,
+    1946280303,
+    1946280304,
+    1946280305,
+    1946280306,
+    1946280307,
+    1946280308,
+    1946280309,
+    1946280310
+  ]
+}

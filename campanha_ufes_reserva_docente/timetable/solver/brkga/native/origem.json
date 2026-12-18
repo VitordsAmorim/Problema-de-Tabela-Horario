@@ -1,0 +1,12 @@
+{
+  "repositorio": "https://github.com/rfrancotoso/brkgaAPI",
+  "commit": "c0c6460a37db396eaf9094869a002ece97c61583",
+  "doi": "10.1080/10556788.2014.890197",
+  "arquivos": {
+    "BRKGA.h": "1a18ff7849e04aa95cffb1f226643981f5c0fa3f0be6d915b654df8d39d673fa",
+    "COPYING.txt": "f8bcd959298fc1348ee7969fa25fe0553157e36596604098c3cee9562bdeaafe",
+    "MTRand.h": "8fb32e569dcd28f548aaafe60e9a133d2fd94980db687dc98f3d7309c945cbc8",
+    "Population.cpp": "a67af27dc399b0574b1f375a6aa79096bb54a2cf41318da4bf817eb282a49fc4",
+    "Population.h": "e798b6c05640d1cbc2d3cdfd718f055d5508ec3d4cb4b68c8f22e1943ba17318"
+  }
+}

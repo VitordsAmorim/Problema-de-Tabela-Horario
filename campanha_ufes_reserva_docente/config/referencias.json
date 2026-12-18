@@ -1,0 +1,67 @@
+{
+  "alns": {
+    "campanha": "professor_14dias_alns",
+    "sha256_concluido": "989de079d284e292aef1c4efab125e769f7e9b1d707559d89026e47ee82ea4df",
+    "id": "r02_elite002",
+    "parametros": {
+      "avaliacao_incremental": true,
+      "debug": false,
+      "destroy_beta": 1.0,
+      "destroy_kappa": 5.065525,
+      "destroy_limit_decrescente": false,
+      "destroy_ops_ativos": null,
+      "fracao_destroy": 0.147577,
+      "minimo_destroy": 3,
+      "penalidade_adaptativa": false,
+      "penalidade_nao_alocada": 2661.286724,
+      "reheat_ativo": false,
+      "repair_k_regret": 6,
+      "repair_noise_insercao": 0.005104,
+      "repair_noise_prioridade": 12,
+      "repair_ops_ativos": null,
+      "repair_p_max_noise": null,
+      "selecao_operador": "selecao_reativa",
+      "selecao_reativa_b": 113,
+      "selecao_reativa_delta": 8.374111,
+      "temperatura_inicial": 295.83094,
+      "temperatura_minima": 0.138051,
+      "worst_sample_size": 43
+    },
+    "racing": {
+      "firstTest": 6,
+      "blockSize": 1,
+      "eachTest": 1,
+      "mu": 6,
+      "confidence": 0.95,
+      "elitist": true,
+      "postselection": false,
+      "testType": "friedman",
+      "nbIterations": 5,
+      "minNbSurvival": 5
+    }
+  },
+  "brkga": {
+    "campanha": "professor_14dias_brkga",
+    "sha256_concluido": "3d1896ce03b4d44b118c1c6c5df6dfd0466a3dbde00183169f4cd3164358575d",
+    "id": "r02_elite002",
+    "parametros": {
+      "fracao_elite": 0.2973,
+      "fracao_mutantes": 0.1399,
+      "populacao": 32,
+      "probabilidade_elite": 0.5987,
+      "rcl_tamanho": 2
+    },
+    "racing": {
+      "firstTest": 1,
+      "blockSize": 6,
+      "eachTest": 1,
+      "mu": 6,
+      "confidence": 0.95,
+      "elitist": true,
+      "postselection": false,
+      "testType": "friedman",
+      "nbIterations": 4,
+      "minNbSurvival": 4
+    }
+  }
+}
