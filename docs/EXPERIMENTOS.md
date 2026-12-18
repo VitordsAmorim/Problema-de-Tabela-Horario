@@ -33,7 +33,8 @@ Decisões e limites estão no [registro central](PENDENCIAS.md#prioridades-e-dec
 
 Para a UFES, o professor Edmar orientou **480 s**, pensando principalmente na exploração
 do BRKGA. O piloto mediu a melhor FO factível aos 180, 360 e 480 s da mesma
-execução. A comparação oficial adota 480 s totais para cada um dos dois métodos.
+execução. Antes de fixar o limite comum dos dois métodos na avaliação, o autor
+avaliará ganhos além de 480 s nas [instâncias de treino](campanha_iccsa/02-piloto-ufes.md).
 Para o ITC, as duas medições na VIX deram **78 s**. Esse é o teto de cada avaliação do
 irace, da seleção e do teste final. [Orçamento do ITC na VIX](ITC2007.md#orçamento-do-itc-na-vix).
 Os lotes temporais ALNS e as comparações temporais BRKGA encerram pelo tempo, sem limite
@@ -42,7 +43,7 @@ ALNS regula o resfriamento; no modo temporal, não encerra a busca.
 
 | Protocolo | Repetições por instância e método/variante | Tempo |
 |---|---:|---|
-| Nova avaliação oficial ALNS–BRKGA UFES | 10 sementes pareadas | 480 s totais para ALNS e BRKGA de uma chave |
+| Nova avaliação oficial ALNS–BRKGA UFES | 10 sementes pareadas | Limite comum a definir no treino. Referência do piloto de 480 s |
 | Nova avaliação oficial ALNS–BRKGA ITC | 10 sementes pareadas | 78 s totais por execução na VIX para ALNS e BRKGA de uma e duas chaves |
 | ERI-ES 2024, seções 3.3 e 4, p. 8 | 5 | 180 s de execução do ALNS |
 | Lote temporal ALNS UFES | 20 sementes | 180 s de busca |

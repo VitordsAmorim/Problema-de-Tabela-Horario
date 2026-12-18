@@ -1,9 +1,10 @@
 # Plano experimental do ICCSA 2027 na VIX
 
 Na UFES, a pergunta é quanto o ALNS reativo e o BRKGA de uma chave ganham ao prolongar
-a busca com as configurações já selecionadas. O professor Edmar indicou **480 s**, pensando
-especialmente no BRKGA. Adotar o mesmo limite total para os dois permite comparar a qualidade
-que cada método entrega pelo mesmo tempo de máquina. No ITC-2007 CB-CTT/UD2, a pergunta
+a busca com as configurações já selecionadas. O professor Edmar indicou **480 s** para
+o piloto, pensando especialmente no BRKGA. O autor quer avaliar tempos maiores nas
+seis instâncias de treino antes de fixar o mesmo limite para os dois métodos.
+No ITC-2007 CB-CTT/UD2, a pergunta
 principal compara esses dois métodos após sintonia própria a **78 s**. O estudo secundário
 pergunta qual BRKGA entrega melhores grades após sintonizar cada representação, de uma e de
 duas chaves por aula, com o mesmo prazo por busca. A revisão de uma chave
@@ -135,7 +136,7 @@ A divisão entre treino e teste é uma decisão deste estudo.
 | Estudo do horizonte UFES, seis instâncias e três sementes | 36 | 480 s | 4 h 48 min |
 | Irace ITC, três cenários e duas rodadas | 6 × 300 chamadas solicitadas | 78 s | 39 h nominais |
 | Seleção ITC, 14 instâncias e cinco sementes | 70 × C | 78 s | 1 h 31 min × C |
-| Oficial UFES, dois métodos | 120 | 480 s | 16 h |
+| Oficial UFES, dois métodos | 120 | 480 s (estimativa) | 16 h |
 | Oficial ITC, ALNS e BRKGA de uma chave | 140 | 78 s | 3 h 02 min |
 | Oficial ITC, BRKGA de duas chaves | 70 adicionais | 78 s | 1 h 31 min |
 | **Total das avaliações oficiais** | **330** | | **20 h 33 min** |
@@ -145,5 +146,6 @@ Os pilotos somaram 10 h 15 min 36 s nominais. As seis rodadas do irace consumira
 chaves). Cada braço tem nove candidatas. Cada seleção exige **630 buscas e
 13 h 39 min nominais**. A Brisingr conferiu as seleções do ALNS e do BRKGA
 de uma chave. A seleção de duas chaves ocupa uma janela separada.
-Reservar **20 h 33 min** para as avaliações oficiais. Medir separadamente a
+O total de **20 h 33 min** pressupõe 480 s por busca na UFES. Rever a estimativa
+após o estudo no treino. Medir separadamente a
 validação, a gravação, a inicialização de processos e o tempo de parede.

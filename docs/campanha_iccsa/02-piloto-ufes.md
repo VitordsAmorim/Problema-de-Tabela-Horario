@@ -54,8 +54,11 @@ orçamento. Em ambos, a busca continua até o prazo e conserva os eventos da mel
    algum método obtém factibilidade adicional ou redução mediana de pelo menos 5% no
    último intervalo. Para o critério percentual, exigir duas sementes comparáveis em cada
    instância. Mostrar os valores individuais inclusive quando ficarem abaixo do limiar.
-4. Adotar **480 s para ambos** na avaliação oficial. O lote principal usa as dez sementes
-   de avaliação acordadas, distintas das sementes deste piloto e do estudo térmico.
+4. Usar os **480 s** do piloto como referência. Antes de fixar o limite comum da
+   avaliação, testar tempos maiores nas seis instâncias de treino. Definir previamente
+   os marcos e o que será considerado um ganho relevante. Medir o ganho adicional
+   entre marcos na mesma trajetória e a cobertura por método e instância. Preservar
+   as dez sementes da avaliação, distintas das usadas no treino.
 
 **Saída.** Um relatório de treino com a cobertura das 36 buscas, trajetórias, parâmetros
 efetivamente usados, hashes das iniciais, tempos debitados e a decisão sobre o prazo e o
@@ -138,8 +141,8 @@ O [executor](../../timetable/experiments/horizontes_iccsa.py) também aceita
 ### Resultado do estudo térmico
 
 A VIX executou os 18 pares na revisão `b61c3076`. As 36 grades passaram pela
-reavaliação completa na Brisingr. A decisão congelada mantém **H = 4.757** na
-comparação oficial UFES a 480 s. A tabela mostra a mediana da função objetivo (FO)
+reavaliação completa na Brisingr. A decisão congelada para o orçamento de 480 s
+mantém **H = 4.757**. A tabela mostra a mediana da função objetivo (FO)
 das três sementes em cada marco. A última coluna usa o ganho de H = 9.514, calculado
 separadamente em cada par antes de tomar a mediana. FO menor indica melhor grade.
 

@@ -5,7 +5,8 @@ com modelos independentes. O diagnóstico ITC inclui 21 execuções do ALNS e 21
 de uma chave por aula, com semente 7 e 180 s por execução. O projeto da dissertação
 PPGI/UFES também oferece MILP (CPLEX, HiGHS ou GLPK).
 
-O artigo será submetido ao **ICCSA 2027, workshop AAMDA 2027**, com prazo em
+O artigo será submetido ao **ICCSA 2027**, no workshop
+[Computational Optimization and Applications (COA 2027)](https://iccsa.org/workshops), com prazo em
 **23 de março de 2027**. A [pasta do artigo ICCSA](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md)
 reúne o [rascunho em português (PDF)](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/build/rascunho_pt.pdf),
 o template LNCS e as instruções. A versão SBPO 2026 fica

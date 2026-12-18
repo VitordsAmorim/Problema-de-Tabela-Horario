@@ -13,6 +13,14 @@ substituídas e medições antigas. Para executar o projeto atual, usar o
 
 ---
 
+## 17/12/2026 — Artigo do ICCSA 2027 no COA
+
+O autor escolheu o workshop [Computational Optimization and Applications](https://iccsa.org/workshops)
+para apresentar a contribuição em otimização combinatória e a aplicação universitária.
+O prazo continua em 23 de março de 2027. A pasta do artigo conserva o nome histórico.
+O piloto de 480 s permanece documentado. O limite comum da UFES será reavaliado
+no treino antes da comparação oficial. [Pendências](docs/PENDENCIAS.md).
+
 ## 17/12/2026 — Referências manuais de Alegre em 2023/2 e 2024/1
 
 O autor adotou duas grades reconstruídas a partir dos TXT enviados por Edmar. Em 2023/2,

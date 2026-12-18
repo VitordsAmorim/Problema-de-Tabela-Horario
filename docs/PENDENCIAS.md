@@ -93,8 +93,8 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   Na publicação, manter o resultado ITC completo e a análise de sensibilidade sem
   `comp15`. [Protocolo UFES](../config/ufes/protocolo.toml) ·
   [Registro experimental](EXPERIMENTOS.md#estado-e-revisão-científica) · [Modelo e referências ITC](ITC2007.md).
-- [x] **7a. Fechar prazos, domínios e orçamento antes do teste.** UFES a 480 s para os
-  dois métodos. ITC a 78 s, ALNS com período reativo 60–140 e horizonte 5.738,
+- [x] **7a. Registrar os limites e os domínios iniciais.** Piloto UFES a 480 s para
+  os dois métodos. ITC a 78 s, ALNS com período reativo 60–140 e horizonte 5.738,
   populações 3–16 e 3–40 para os BRKGAs de uma e duas chaves. Cada braço terá duas
   rodadas de 300 chamadas solicitadas e seleção com cinco sementes novas. O orçamento
   nominal de racing é 39 h e cada finalista distinta custa 1 h 31 min no treino.
@@ -129,19 +129,45 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   A Brisingr confirmou exemplos factíveis para RCL 3–8 e conferiu as sete novas
   sementes no acervo ITC local e nos quatro worktrees, sem colisões.
   [Demonstração e decisão](campanha_iccsa/03-sintonia-itc.md#revisão-de-uma-chave-após-comp05).
-- [ ] **7g. Executar o novo treino do BRKGA de uma chave no ITC.** Após liberar
-  a VIX e sincronizar a revisão publicada, conferir ambiente, 630 recibos e resumo
+- [ ] **7f. Comparar no treino UFES as configurações do professor e da VIX após os
+  experimentos atuais do ITC.** A entrega de 14 dias (revisão `1ebd5862`) foi
+  conferida na Brisingr, com 5.275 avaliações e hashes íntegros. Na VIX livre,
+  comparar o ALNS `r02_elite004` e o BRKGA de uma chave `r02_elite002` da VIX
+  com as respectivas vencedoras do professor, ambas chamadas `r02_elite002`.
+  Identificar cada configuração pela campanha e pelo hash dos parâmetros.
+  Proposta para as seis instâncias de treino da UFES, com dez sementes inéditas
+  comuns às quatro configurações e 480 s por busca na mesma máquina, totalizando
+  240 buscas e 32 h nominais. Fixar antes da coleta o critério de escolha e conferir
+  cobertura, FO pareada e dispersão por instância, em especial em `ALG_20251`.
+  A comparação serve apenas à decisão interna do autor sobre qual campanha levar
+  ao artigo. Registrar a escolha antes de abrir as seis reservadas da UFES.
+  A [fila atual](../timetable/experiments/fila_iccsa.py) avalia a UFES antes do ITC
+  no comando `avaliacao`. Conferir a ordem antes de disparar os testes oficiais.
+  [Estudo do professor](IRACE_PROFESSOR.md) · [Piloto UFES](campanha_iccsa/02-piloto-ufes.md).
+- [ ] **7g. Repetir a sintonia e a seleção somente do BRKGA de uma chave no ITC.**
+  A decisão está tomada e a execução continua pendente. Elevar o mínimo da lista
+  restrita de 2 para 3, mantendo o máximo de 8. Em duas chaves, manter a sintonia
+  com lista de 2 a 8. Após liberar a VIX e sincronizar a revisão publicada,
+  conferir ambiente, 630 recibos e resumo
   de duas chaves. Auditar as sete sementes na VIX. Rodar apenas a revisão com RCL
   3–8 em duas rodadas de 300 chamadas solicitadas a 78 s, seguidas de 70 buscas
   por candidata distinta. Conferir os sorteios e o resumo. Manter o teste fechado
   se faltar vencedora única com 70/70. Antes da avaliação, integrar as origens
   das três seleções sem retomar as campanhas antigas em revisão diferente.
   [Conferência e execução](campanha_iccsa/README.md#novo-treino-de-uma-chave-no-itc).
-- [ ] **8. Congelar os planos e executar a avaliação depois da seleção.** Registrar as
+- [ ] **7h. Reavaliar o limite de tempo da UFES no treino.** Nas seis instâncias
+  de treino, observar as buscas além de 480 s. Definir os marcos e o critério de
+  ganho relevante antes da coleta. Comparar cobertura e redução de custo entre
+  marcos na mesma busca, por método e instância. Manter as reservadas fora da
+  escolha. **Fecha com** o limite comum justificado e os planos conferidos antes
+  da avaliação. Os 480 s continuam como referência do [piloto](campanha_iccsa/02-piloto-ufes.md).
+- [ ] **8. Consolidar as configurações definitivas e congelar os planos (essencial).** Registrar as
   três configurações selecionadas no ITC, o custo de construção medido na VIX, as iniciais
   e referências de fixações, os hashes, a revisão, a ordem e as dez sementes inéditas comuns
-  aos métodos em cada problema. **Fecha com** a matriz de 120 buscas UFES e 210 ITC
-  conferida, recibos de todas as tentativas, melhor grade factível de cada execução com
+  aos métodos em cada problema.
+- [ ] **8.1. Executar e incorporar as 330 buscas oficiais (essencial).** Conferir
+  as 120 buscas da UFES e as 210 do ITC. Preservar os recibos de todas as tentativas,
+  a melhor grade factível de cada execução com
   suas exportações aplicáveis e registros separados
   de ausência de grade, falha e interrupção. As mesmas 70 buscas do BRKGA de uma chave no ITC
   servem aos dois contrastes. Em `ALG_20262`, o BRKGA ficou sem grade em 40/40 tentativas
@@ -176,8 +202,24 @@ recibos. Ao fechar um item, registrar aqui a decisão e a revisão, o teste ou o
   em 2024/1. A comparação com a oferta histórica deve identificar as escolhas de docência
   e os ajustes de horário e sala como decisões de reconstrução.
   [Fontes e avaliação dos dois semestres](../outputs/ufes/referencia_ufes/README.md#grades-recebidas-de-alegre).
-- [ ] **10. Fechar a revisão autoral e a submissão.** Conferir contribuições, fontes,
-  descrição dos métodos, limitações e linguagem em português. Depois, o autor prepara o inglês.
+- [ ] **9a. Decidir sobre a Figura 5.** O autor avaliará posteriormente se vale
+  acrescentar um diagrama com dois painéis para os bloqueios do decodificador em
+  `comp05` e `ALG_20262`. Preservar a distinção entre o treino do ITC e a coleta
+  histórica da UFES. A análise das 26 sequências já está concluída (item 7e).
+  [Análise das sequências](campanha_iccsa/03-sintonia-itc.md#por-que-a-construção-fica-bloqueada).
+- [ ] **9b. Realizar a análise estatística das buscas oficiais (essencial).**
+  Verificar cobertura e usar as médias por instância. Seguir o [plano de análise](campanha_iccsa/04-avaliacao.md)
+  a 5%, incluindo os dois contrastes do ITC com correção de Holm. Se faltar
+  cobertura completa, limitar a análise do respectivo problema à descrição.
+- [ ] **9c. Atualizar a magnitude dos efeitos (essencial).** Relatar diferenças
+  pareadas em pontos, reduções percentuais quando definidas, dispersão, distância
+  ao ótimo e significado prático das parcelas por instância na avaliação oficial.
+- [ ] **9d. Avaliar isoladamente a estratégia reativa (muito desejável).**
+  Planejar um estudo controlado no treino em que só mude a regra de seleção dos
+  operadores. Fixar iniciais, operadores, sementes, orçamento e ambiente. A comparação
+  entre ALNS e BRKGA mede os métodos completos.
+- [ ] **10. Fechar a revisão autoral e a submissão ao COA 2027.** Conferir contribuições,
+  fontes, descrição dos métodos, limitações e linguagem em português e inglês.
   Confirmar categoria no ESS, autoria, ordem, afiliações, correspondente, ORCIDs e declarações
   de assistência de IA e conflitos. **Fecha com** texto revisado pelos autores e PDF LNCS
   definitivo dentro do limite da categoria. Na dissertação, a ficha catalográfica fica para
@@ -197,18 +239,18 @@ cada afirmação e sua fonte fica no item 10. [Exemplo da Toy](../notebooks/brkg
 
 | Assunto | Evidência conferida e consequência |
 | --- | --- |
-| Instâncias e referências UFES | Divisão de seis para treino e seis para teste, três por campus. As duas Alegre de 2025 têm testemunhas factíveis. Há seis iniciais oficiais de treino, seis grades manuais de Vitória (456 aulas) e ótimos MILP certificados nas 12 instâncias reais. [Cadastro e hashes](../data/pacotes_instancias/README.md) · [Inventário](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr). |
+| Instâncias e referências UFES | Divisão de seis para treino e seis para teste, três por campus. As duas Alegre de 2025 têm testemunhas factíveis. Há seis iniciais oficiais de treino, oito grades manuais reconstruídas (duas de Alegre e seis de Vitória) e ótimos MILP certificados nas 12 instâncias reais. [Cadastro e hashes](../data/pacotes_instancias/README.md) · [Inventário](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr). |
 | Escolha das configurações UFES | O ALNS completou duas rodadas com 889 e 835 avaliações e seleção com 330 buscas factíveis, escolhendo `r02_elite004` a 180 s. O BRKGA de uma chave concluiu a seleção de `r02_elite002` a 600 s. O piloto mantém essas elites. [Seleção ALNS](../config/ufes/alns_r02_brisingr.json) · [Seleção BRKGA](../Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/tabelas/brkga_irace_uma_chave_600s.json). |
 | Benchmark e validação ITC | Duas medições deram 78 s na VIX. A divisão do ICCSA é `comp01–14` para treino e `comp15–21` para teste. O catálogo já registra limites e soluções para as 21 instâncias, com 17 ótimos comprovados. Isso resolve a caixa antiga ainda visível no manifesto de origem. O validador oficial confere quatro parcelas rígidas e quatro de custo. [Partição](../config/itc2007/cb_ctt/protocolo_iccsa.toml) · [Catálogo](../config/itc2007/cb_ctt/referencias_publicadas.json) · [Testes do validador](../tests/itc2007/README.md). |
 | Lançador do piloto | O BAT, a matriz de 288 buscas, os três braços ITC, as identidades das representações e a retomada por recibos já estão implementados. Nesta revisão, 14 testes rápidos passaram na Brisingr e dois testes adicionais confirmaram a proteção das reservadas. [BAT](../scripts/experimentos/pilotos_iccsa_vix.bat) · [Testes de pareamento](../tests/experiments/test_bracos_comparacao.py). |
-| Artigo e procedência histórica | O rascunho ICCSA em português tem 17 páginas LNCS e modelo separado em inglês. As tabelas identificam os 40 pares de sementes por instância da campanha UFES de 48 h, o diagnóstico ITC de uma semente e o estudo das chaves. A dissertação também descreve lotes diferentes, como o de 24 h e o recorte de cinco sementes. A procedência histórica e os prazos das elites estão identificados. [Artigo ICCSA](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md) · [Capítulo de avaliação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch4-avaliacao.tex). |
+| Artigo e procedência histórica | As duas versões do artigo para o COA 2027 têm 18 páginas LNCS. As tabelas identificam os 40 pares de sementes por instância da campanha UFES de 48 h, o diagnóstico ITC de uma semente e o estudo das chaves. A dissertação também descreve lotes diferentes, como o de 24 h e o recorte de cinco sementes. A procedência histórica e os prazos das elites estão identificados. [Artigo ICCSA](../Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md) · [Capítulo de avaliação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch4-avaliacao.tex). |
 
 ### Pedidos antigos que saem da fila da campanha
 
 | Pedido de origem | Destino e condição para retomar |
 | --- | --- |
 | Aumentar a sintonia UFES, rever bordas de parâmetros ou retomar 740/1.480 iterações | O piloto combinado usa elites fixas. Estabilidade das elites, evolução do racing e bordas de kappa e regret só motivam outro estudo se houver uma pergunta no treino. A seleção concluída permanece válida para sua configuração e seu orçamento. [Espaço de busca](espaco_de_busca.md). |
-| Completar o BRKGA UFES de duas chaves, comparar configurações 3 e 7 ou trocar a API | A sintonia antiga ficou parcial com 487 avaliações. O ICCSA usa uma chave na UFES e compara duas representações no ITC. A alternativa de fitness escalar e o efeito isolado do seletor do ALNS exigiriam outro desenho se passarem a ser contribuição da dissertação. [Métodos](BRKGA_E_CPLEX.md) · [Objetivos da dissertação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch1-introducao.tex). |
+| Completar o BRKGA UFES de duas chaves, comparar configurações 3 e 7 ou trocar a API | A sintonia antiga ficou parcial com 487 avaliações. O ICCSA usa uma chave na UFES e compara duas representações no ITC. A alternativa de fitness escalar exigiria outro desenho. O estudo do seletor do ALNS está no item 9d. [Métodos](BRKGA_E_CPLEX.md) · [Objetivos da dissertação](../Artigo_Dissertacao/dissertacao_mestrado/capitulos/ch1-introducao.tex). |
 | Refazer campanhas de 20 sementes ou exportar Excel do lote antigo | A avaliação oficial adotou dez sementes por método e instância. A inspeção em Excel de um caso de Alegre e outro de Vitória no lote ALNS antigo continua sem comprovação. As planilhas da campanha de 48 h pertencem a outro lote. Retomar a exportação histórica se houver demanda de apresentação. [Coletas e orçamentos](EXPERIMENTOS.md). |
 | Completar o Manual dos demais semestres de Alegre, alterar entradas ou inferir aceitação institucional | Para os semestres além de 2023/2 e 2024/1, o cálculo depende da grade institucional correspondente. As imputações EPR em Vitória 2025/1, o recorte e os tipos de sala de Vitória 2026/2 e as premissas de Alegre 2026/1 permanecem documentados. Fonte institucional nova pode justificar outra versão por hash. A aceitação da grade por pessoas exigiria avaliação própria. [Premissas dos dados](../data/pacotes_instancias/README.md#premissas-a-revisar-se-houver-alteração-das-entradas). |
 | Recuperar o acervo antigo, limpar a VIX ou aguardar os 14 dias do professor | Há lacunas identificadas no acervo histórico do ITC. Recuperar se uma análise exigir essas fontes. O estudo de 14 dias no computador do professor tem protocolo e destino próprios, com entrega ainda sem comprovação neste checkout. A limpeza da VIX é uma operação separada. [Acervo conferido](campanha_iccsa/01-preparacao.md#acervo-conferido-na-brisingr) · [Estudo do professor](IRACE_PROFESSOR.md). |

@@ -12,6 +12,9 @@ Antes de editar o artigo ou a dissertação, consultar o
 [estudo comparativo dos artigos do ICCSA 2025](comparacao_iccsa_2025.md).
 Ele reúne a análise dos oito trabalhos do AAMDA e de três estudos de otimização,
 com exemplos para a redação, a apresentação dos resultados e a discussão dos limites.
+O destino atual é o [COA 2027](https://iccsa.org/workshops). Preservar a identificação
+dos trabalhos publicados no AAMDA 2025 como amostra histórica. Nas próximas revisões,
+avaliar a contribuição em otimização combinatória e a aplicação universitária.
 
 | Trabalho | Uso |
 |---|---|

@@ -315,8 +315,9 @@ exige `Rscript`; skip não valida a integração. Comandos em [tests/README.md](
 
 ## Documentação
 
-Em toda sessão neste repositório, tratar o **ICCSA 2027, workshop AAMDA 2027**, como o
-destino do artigo. O prazo publicado é **23 de março de 2027**. Usar o
+Em toda sessão neste repositório, tratar o **ICCSA 2027, workshop Computational
+Optimization and Applications (COA 2027)**, como o destino do artigo. O prazo
+publicado é **23 de março de 2027**. O nome histórico da pasta foi preservado. Usar o
 [template oficial LNCS e as instruções de submissão](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/README.md).
 Ao encontrar um Markdown vigente que ainda aponte o SBPO como destino, corrigir a
 indicação. O diretório `Artigo_Dissertacao/Artigo_SBPO2026_LaTeX/` é acervo da versão
@@ -339,7 +340,8 @@ afetado e entregar seu PDF atualizado. Executar os comandos no diretório de cad
   o [rascunho em português](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/rascunho_pt.tex).
   Identificar a coleta de cada resultado e marcar o que aguarda a campanha ICCSA.
   Compilar com `latexmk -pdf -interaction=nonstopmode -halt-on-error rascunho_pt.tex`.
-  O autor escreverá a versão em inglês na etapa final.
+  Manter o [texto em inglês](Artigo_Dissertacao/Artigo_ICCSA2027_AAMDA/modelo_en.tex)
+  alinhado ao português. Para recompilá-lo, usar o mesmo comando com `modelo_en.tex`.
 - Dissertação, em `Artigo_Dissertacao/dissertacao_mestrado/`:
   `latexmk -pdf dissertacao-vitor_amorim.tex`.
 

@@ -8,13 +8,13 @@ As configurações, os prazos, os contrastes e a análise devem estar congelados
 
 | Problema e métodos | Instâncias reservadas | Sementes por instância e método | Buscas | Prazo total por busca | Tempo nominal |
 |---|---|---:|---:|---:|---:|
-| UFES · ALNS reativo e BRKGA de uma chave | 2025/2, 2026/1 e 2026/2 em Alegre e Vitória | 10 | 120 | 480 s | 16 h |
+| UFES · ALNS reativo e BRKGA de uma chave | 2025/2, 2026/1 e 2026/2 em Alegre e Vitória | 10 | 120 | 480 s (estimativa) | 16 h |
 | ITC · ALNS reativo e BRKGA de uma chave | `comp15`–`comp21` | 10 | 140 | 78 s | 3 h 02 min |
 | ITC · BRKGA de duas chaves, adicional | As mesmas sete | 10 | 70 | 78 s | 1 h 31 min |
 | **ITC completo** | **7** | **10** | **210** | **78 s** | **4 h 33 min** |
 
-Com 480 s confirmados para a UFES, as duas coletas oficiais somam **330 buscas e
-20 h 33 min nominais**. O cálculo exclui pilotos, sintonia, seleção, preparação externa,
+Com a referência de 480 s do piloto da UFES, as duas coletas oficiais somariam
+**330 buscas e 20 h 33 min nominais**. O cálculo exclui pilotos, sintonia, seleção, preparação externa,
 certificação e gravação. No ITC, reutilizar as mesmas 70 execuções do BRKGA de uma chave
 nos dois contrastes. Em cada problema, registrar dez sementes de busca inéditas,
 distintas entre si e das etapas anteriores, e aplicar a mesma lista aos métodos.
@@ -31,9 +31,10 @@ encontrado na VIX exige conferência antes de preparar a avaliação.
 [Aprovações e metadados conferidos](../../config/ufes/protocolo.toml).
 
 Após as 36 buscas do estudo térmico, o coordenador revalidou os recibos de treino
-e gravou `ufes.json` junto de `itc.json` na pasta de decisões da fila. A avaliação
-UFES usará **480 s** por método e **H = 4.757 iterações** no ALNS. A escolha segue
-a regra registrada antes das buscas. A decisão registra as dez sementes finais, os hashes dos dois
+e gravou `ufes.json` junto de `itc.json` na pasta de decisões da fila. O plano registrado
+prevê **480 s** por método e **H = 4.757 iterações** no ALNS. Antes da avaliação, rever
+o limite comum com os [testes de maior duração no treino](02-piloto-ufes.md) e conferir
+os planos. A decisão original registra as dez sementes finais, os hashes dos dois
 manifestos e dos resumos do piloto e do estudo, e a revisão em que o estudo ocorreu.
 A mesma decisão acompanha os dois planos UFES. As sementes da comparação de horizontes
 ficam excluídas da avaliação. [Decisão e regra térmica](02-piloto-ufes.md) ·
@@ -100,8 +101,10 @@ Uma retomada confere os artefatos existentes antes de reaproveitar o certificado
    blocos UFES e sete ITC. As dez repetições estimam a variabilidade dentro de cada bloco.
    Relatar magnitudes por instância, acompanhadas da evolução da
   melhor FO factível no prazo. Nas matrizes integralmente factíveis, usar Wilcoxon pareado
-  para dois métodos, quando aplicável, e Friedman para o conjunto ITC de três versões,
-  com correção de Holm para os contrastes pareados da família. Com médias ausentes,
+  para dois métodos, quando aplicável, e Friedman para as três versões no ITC.
+  Adotar nível de significância de 5%. Aplicar a correção de Holm aos dois contrastes
+  pareados do ITC como uma família (ALNS reativo contra BRKGA de uma chave e
+  BRKGA de uma contra duas chaves). Com médias ausentes,
   apresentar factibilidade e qualidade condicional, indicando a cobertura disponível.
 - Na **análise de sensibilidade ITC**, repetir os contrastes e as estatísticas descritivas
   nas seis instâncias restantes após excluir `comp15`, equivalente a `comp03` de treino

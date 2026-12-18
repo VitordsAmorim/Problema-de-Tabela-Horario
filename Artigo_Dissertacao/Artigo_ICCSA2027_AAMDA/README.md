@@ -1,10 +1,10 @@
-# Artigo para o ICCSA 2027 · AAMDA 2027
+# Artigo para o ICCSA 2027 · COA 2027
 
-O destino de submissão é o **Workshop on Advancements in Applied Machine-learning and
-Data Analytics (AAMDA 2027)**, da 27ª International Conference on Computational Science
+O destino de submissão é o workshop **Computational Optimization and Applications
+(COA 2027)** da 27ª International Conference on Computational Science
 and Its Applications. O prazo publicado pelo workshop é **23 de março de 2027**. A
 conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
-[Lista de workshops](https://ess.iccsa.org/workshops/) · [Datas do ICCSA](https://iccsa.org/important-dates)
+[Lista de workshops](https://iccsa.org/workshops) · [Datas do ICCSA](https://iccsa.org/important-dates)
 
 ## Regras de submissão do ICCSA
 
@@ -12,7 +12,7 @@ conferência acontece de **22 a 25 de junho de 2027**, em Bali, Indonésia.
   A categoria de artigo curto aceita **8 a 11 páginas** e se destina a resultados
   preliminares. A categoria do manuscrito ainda está em aberto.
   [Chamada](https://iccsa.org/call-for-papers)
-- **Envio inicial.** Cadastrar o resumo no ESS, selecionar **AAMDA 2027**, vincular os
+- **Envio inicial.** Cadastrar o resumo no ESS, selecionar **COA 2027**, vincular os
   coautores já cadastrados e validados no sistema e enviar o artigo em PDF na segunda
   etapa. A lista do workshop publica a data, sem informar a hora de fechamento.
   [Instruções do ICCSA](https://iccsa.org/instructions-for-authors) · [ESS](https://ess.iccsa.org/)
@@ -131,10 +131,11 @@ e semestre.
 Na versão de submissão, dar prioridade às diferenças por instância no teste
 e ao custo da sintonia de cada configuração selecionada.
 
-- O encaixe mais próximo no AAMDA é a análise de dados dos experimentos com
-  tabelas-horário. Convém explicitar no resumo qual pergunta a análise responde e
-  como os resultados se aplicam ao planejamento. Descrever ALNS e BRKGA como
-  meta-heurísticas de otimização. [Temas do AAMDA](https://ess.iccsa.org/workshops/)
+- O [COA 2027](https://iccsa.org/workshops) inclui otimização discreta, algoritmos
+  estocásticos, meta-heurísticas e estudos de caso. Explicar como o ALNS atribui
+  crédito aos operadores e como o decodificador do BRKGA limita a construção.
+  Interpretar os custos em termos das decisões de alocação na universidade.
+  A pasta conserva a sigla antiga para preservar os caminhos locais e os links.
 - Apresentar primeiro a variante do ALNS de Kiefer, Hartl e Schnell no ITC-2007
   CB-CTT/UD2 e depois a aplicação à UFES. Manter os dois modelos separados e
   identificar a finalidade de cada coleta. Para cada comparação, informar orçamento, máquina, instâncias, sementes,
